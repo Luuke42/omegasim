@@ -14572,11 +14572,11 @@
       try { localStorage.setItem(VF_STRECKE_STORE, ''); localStorage.setItem(VF_RICHTUNG_STORE, 'normal'); } catch (e) { /* egal */ }
       konsoleFahrenZeichnen();
       const l = vfStreckenListe();
-      if (l.join(',') !== ',indeq,indeqBruecke') f.push('Liste ' + l.join(','));
-      if (kQuadPunkte('bahn').anzahl !== 3) f.push('Punkte ' + kQuadPunkte('bahn').anzahl);
+      if (l.join(',') !== ',indeq,indeqBruecke,toerner3') f.push('Liste ' + l.join(','));   // + Toernerschleife V3
+      if (kQuadPunkte('bahn').anzahl !== 4) f.push('Punkte ' + kQuadPunkte('bahn').anzahl);   // gebaute Bahn + 3 Rollrennstrecken
       if ($('fa-strecke-titel').textContent !== t('Gebaute Bahn')) f.push('Titel ' + $('fa-strecke-titel').textContent);
       if ($('fa-scan').hidden !== true || $('fa-richtung').hidden) f.push('Knoepfe: Scan ' + !$('fa-scan').hidden + ', Richtung ' + !$('fa-richtung').hidden);
-      for (let i = 0; i < 2; i++) {
+      for (let i = 0; i < 3; i++) {
         konsoleQuadWechsel('bahn', 1);
         const k = vfFreiWahl();
         await vfFreiLaden(k);

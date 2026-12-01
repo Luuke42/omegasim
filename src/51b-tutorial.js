@@ -113,8 +113,27 @@
     { tab: 'fahren', ziel: null, bild: 'fahren', titel: 'Andere ueberholen automatisch',
       text: 'Nach Gruen ueberholen die anderen Autos das Safety Car automatisch und fahren weiter. Es wartet am Rand auf die naechste gelbe Phase.' },
   ];
+  // v1.7.8 BESTELLT: "fuer virtuelles Fahren ein anderes Tutorial erstellen". Eine Kartenfuehrung ueber FAHREN im Modus
+  // Virtuell (unten links, Kachel Tutorial).
+  const K_VIRTUELL = [
+    { ton: 'vk_modus', tab: 'fahren', ziel: ['#fa-modus'], bild: 'fahren', titel: 'Virtuell fahren',
+      text: 'Hier schaltest du zwischen echtem und virtuellem Fahren um. Virtuell fährst du ohne Carrera-Auto auf deiner gebauten Bahn oder einer freien Strecke.' },
+    { ton: 'vk_auto', tab: 'fahren', ziel: ['#fa-auto'], bild: 'fahren', titel: 'Dein virtuelles Auto',
+      text: 'Die Autos-Kachel zeigt dein virtuelles Auto. Garage öffnet die virtuelle Garage: Auto, Lackfarbe, Fahrgefühl, NPCs und Grafik.' },
+    { ton: 'vk_strecke', tab: 'fahren', ziel: ['#fa-strecke'], bild: 'fahren', titel: 'Strecke',
+      text: 'Die gebaute Bahn aus dem Editor oder eine freie Strecke wie die Törnerschleife, dazu die Fahrtrichtung.' },
+    { ton: 'vk_renn', tab: 'fahren', ziel: ['#fa-renn'], bild: 'rennoptionen', titel: 'Rennmodus',
+      text: 'Training, Runden, Time Attack und mehr. Meisterschaft und Karriere fahren virtuell mit drei NPCs.' },
+    { ton: 'vk_start', tab: 'fahren', ziel: ['#fa-start'], bild: 'start', titel: 'Losfahren',
+      text: 'Startet die Fahrt. Lenken mit Gamepad, Tastatur (Pfeile) oder am Handy mit Touch oder Neigen; die Lenkkurve stellst du in Optionen > Virtuell ein.' },
+    { ton: 'vk_fahrt', tab: 'fahren', ziel: null, bild: 'fahren', titel: 'In der Fahrt',
+      text: 'Oben die Knöpfe: Box, Gelbe Flagge, Licht, Wetter, Kamera, Zurücksetzen und automatisches Zurücksetzen. Options beendet die Fahrt, nach einem Rennen siehst du das Ergebnis.' },
+    // v1.7.10: danach die Probefahrt (vfTutStarten, 60d-virtuell.js), gestartet aus konsoleTourZu.
+    { ton: 'vk_probe', tab: 'fahren', ziel: null, bild: 'start', titel: 'Probefahrt',
+      text: 'Mit „Los geht\'s“ startet eine kurze Probefahrt mit dem Vulture auf Balkonia: losfahren, lenken, eine Runde, Drift und zum Schluss der Helikopter. Deine Einstellungen kommen danach zurück.' },
+  ];
   const K_MEISTER = [
-    { tab: 'fahren', ziel: ['#fa-profil'], bild: 'rennen', titel: 'Meisterschaft',
+    { tab: 'fahren', ziel: ['#fa-meister'], bild: 'rennen', titel: 'Meisterschaft',
       text: 'Mehrere Rennen hintereinander. Unter der Kachel Meisterschaft waehlst du die Rennen und siehst den Punktestand.' },
     { tab: 'fahren', ziel: null, bild: 'start', titel: 'Punkte und Aufstellung',
       text: 'Je Platzierung gibt es Punkte. Die Startaufstellung des naechsten Rennens richtet sich nach dem Zwischenstand.' },
@@ -208,11 +227,14 @@
   }
   function konsoleTourZu(fertig) {
     kTourOffen = false;
+    tutVerstummen();   // v1.7.28
     const d = $('k-tour');
     if (d) d.hidden = true;
     document.querySelectorAll('.menu-nav-sel').forEach((el) => el.classList.remove('menu-nav-sel'));
     menuNavEnsureContext();
     if (fertig && K_TOUR_ENDE.get(kTourListe) === 'bleiben') return;
+    // v1.7.10: nach den Karten des virtuellen Tutorials die Probefahrt.
+    if (fertig && kTourListe === K_VIRTUELL && typeof vfTutStarten === 'function') { setTimeout(vfTutStarten, 0); return; }
     if (fertig || kAktiverTab() !== 'fahren') konsoleZeige('fahren');
     setTimeout(() => { menuNavEnsureContext(); konsoleFokusAuf('fa-auto'); }, 0);
   }
@@ -255,6 +277,9 @@
     $('k-tour-taste').classList.remove('gedrueckt');
     $('k-tour-titel').textContent = t(s.titel);
     $('k-tour-text').textContent = t(s.text);
+    // v1.7.28: Karten mit Clip (virtuelle Fuehrung) sprechen; erst laden, dann sprechen (die erste Karte wartet kurz).
+    if (s.ton) { const ton = s.ton, text = s.text; Promise.resolve(tutClipsLaden()).then(() => { if (kTourOffen && kTourListe[kTourSchritt] && kTourListe[kTourSchritt].ton === ton) tutSprechenEcht(ton, text); }); }
+    else tutVerstummen();
     // Eine Taste statt eines Bildes (Steuerung), sonst das Foto.
     $('k-tour-taste').hidden = !s.taste;
     $('k-tour-taste').textContent = s.taste || '';
@@ -368,7 +393,8 @@
   // Manifest) mit Lautschreibung fuer englische Woerter. GEMELDET: "'Tutorial / App' wird deutsch
   // ausgesprochen. Nimm dann lieber deutsche Begriffe 'Einfuehrung' und 'Aepp'."
   const TUT_SPRUCH = {
-    voraussetzung: 'Für die Einführung brauchst du ein verbundenes Auto und ein Gamepad. Ich warte, bis beides bereit ist.',
+    // v1.7.38 BESTELLT: "Für die Einführung brauchst du ein verbundenes *Carrera Hybrid* Auto und einen Controller ..."
+    voraussetzung: 'Für die Einführung brauchst du ein verbundenes Carrera Hybrid Auto und einen Controller. Ich warte, bis beides bereit ist.',
     willkommen: 'Willkommen bei OmegaSim! In dieser Einführung lernst du die App kennen und drehst deine ersten Runden.',
     gas: 'Drücke die Gas-Taste, um zu beschleunigen.',
     bremse: 'Drücke jetzt die Bremstaste, um zu bremsen.',
@@ -523,6 +549,10 @@
   }
   let tutVoiceGain = null, tutQuelle = null;
   const tutBuffers = new Map();
+  // v1.7.28 BESTELLT: "add voice recordings for the tutorial but not guided setup". Die Clips der virtuellen Fuehrung
+  // (Karten von K_VIRTUELL, Feld ton) und der Probefahrt (VF_TUT_SCHRITTE, 60d-virtuell.js). Wortlaut = Kartentext.
+  const TUT_TON_VIRTUELL = ['vk_modus', 'vk_auto', 'vk_strecke', 'vk_renn', 'vk_start', 'vk_fahrt', 'vk_probe',
+    'vt_gas', 'vt_lenk', 'vt_runde', 'vt_drift', 'vt_heli', 'vt_fertig'];
   let tutManifest = null, tutLadenLaeuft = null, tutSprache = null;
   // Wie die Rennintro-Clips (80d-rennintro.js): Manifest, dann hoechstens sechs Downloads
   // gleichzeitig. Ein fehlender Clip laesst nur seinen Ton aus. Seit 1.3.94 gibt es auch
@@ -543,7 +573,7 @@
         const sp = (lang === 'en') ? 'en' : 'de';
         if (tutSprache !== sp) { tutBuffers.clear(); tutSprache = sp; }
         const katalog = tutManifest[sp] || {};
-        const keys = Object.keys(TUT_SPRUCH).filter((k) => !tutBuffers.has(k) && katalog[k]);
+        const keys = Object.keys(TUT_SPRUCH).concat(TUT_TON_VIRTUELL).filter((k) => !tutBuffers.has(k) && katalog[k]);
         let i = 0;
         await Promise.all(Array.from({ length: Math.min(6, keys.length) }, async () => {
           while (i < keys.length) {
@@ -594,8 +624,9 @@
   }
   // Spricht `key` und gibt die Dauer in Sekunden zurueck (bei speechSynthesis geschaetzt; das
   // Ende kuerzt den Schritt dann ueber tutClipFertig()).
-  function tutSprechenEcht(key) {
-    const de = TUT_SPRUCH[key] || '';
+  // v1.7.28: deText fuer Clips ausserhalb von TUT_SPRUCH (virtuelle Fuehrung, Probefahrt).
+  function tutSprechenEcht(key, deText) {
+    const de = deText || TUT_SPRUCH[key] || '';
     tutVerstummen();
     if (typeof soundEnabled !== 'undefined' && !soundEnabled) return tutLesedauer(t(de));
     // DE und EN: fertige Aufnahme, aber nur aus dem Satz der eigenen Sprache (tutSprache) - nach einem

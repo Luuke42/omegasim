@@ -1,0 +1,26 @@
+{
+  "_zweck": "Nur Klaenge des Autos (BESTELLT 01.12.2026: \"There shouldn't be any sounds except car sounds\"). tools/manylaps_export.py schreibt audio/loops.json und audio/fx.json gefiltert und kopiert nur die darin genannten Dateien. pit bleibt, weil loadFxSamples ihn verlangt; Boxenstopps gibt es in der Studie nicht (requestPitStop ist aus).",
+  "loops": [
+    "c5r",
+    "sd_v5r"
+  ],
+  "fx": [
+    "crash",
+    "crash_sd",
+    "backfire",
+    "brake",
+    "tyre",
+    "offroad",
+    "pit",
+    "shift",
+    "launch_curve",
+    "gears"
+  ],
+  "fx_start": [
+    "c5r",
+    "sd_v5r"
+  ],
+  "dazu": [
+    "CREDITS.md"
+  ]
+}

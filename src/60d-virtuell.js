@@ -196,8 +196,14 @@
     // wie marmoriert, nicht schwarz". Nahtlos kachelbare Flaeche 120 x 60 cm, ohne Fugen.
     { id: 'stein', name: 'Stein grau marmoriert', art: 'flaeche', breiteCm: 60, laengeCm: 120, spalten: 1, zeilen: 1,
       ton: [[104, 104, 107]], hell: [130, 130, 133], ader: [70, 70, 75], glanz: 0.34 },
-    { id: 'rasen', name: 'Rasen', art: 'rasen', breiteCm: 120, laengeCm: 120, spalten: 2, zeilen: 1,
+    { id: 'rasen', name: 'Rasen (klassisch)', art: 'rasen', breiteCm: 120, laengeCm: 120, spalten: 2, zeilen: 1,
       ton: [[46, 78, 32], [72, 106, 44], [104, 116, 58]], maser: [0, 0, 0], kontrast: 0, ringCm: 1, poren: 0, ast: 0, glanz: 0.0 },
+    // v1.7.32 BESTELLT: "mache einen weiteren Untergrund RoRe. Hier soll der Rasen wie auf dem 2. Screenshot aussehen und der
+    // Asphalt auch wie die Strasse dort (Rollrennstrecke)". Gedeckteres, olives Gras mit dunklen Bueschelflecken, gelbbraunen
+    // trockenen Stellen und Erdflecken (erde); die Fahrbahn wird dazu grauer Asphalt (vfBahnArt).
+    { id: 'rore', name: 'Rasen (RoRe)', art: 'rasen', breiteCm: 120, laengeCm: 120, spalten: 2, zeilen: 1,
+      ton: [[50, 66, 34], [88, 102, 56], [128, 118, 74]], erde: [112, 98, 74], trockenAb: 0.58, halmKontrast: 1.7,
+      maser: [0, 0, 0], kontrast: 0, ringCm: 1, poren: 0, ast: 0, glanz: 0.0 },
   ];
   const VF_ATLAS_B = 2048, VF_ATLAS_H = 1024;   // Bodenatlas (8 MB, mit Mipmaps 10,7 MB)
   // v1.5.88 BESTELLT: "Textur der Strecke verbessern (höhere Auflösung des Belages und der Randstreifen) - sieht vor allem
@@ -216,11 +222,50 @@
   const vfTexZaehler = { bahn: 0, rand: 0, boden: 0 };
   function vfBodenWahl() {
     // Freie Strecken (nur virtuell) liegen immer auf Rasen.
-    if (VF.frei || (!VF.aktiv && VF.frei === undefined && typeof vfFreiWahl === 'function' && vfFreiWahl())) return 'rasen';
+    // v1.7.32: dort auch RoRe (die Toernerschleife ist eine Rollrennstrecke).
+    if (VF.frei || (!VF.aktiv && VF.frei === undefined && typeof vfFreiWahl === 'function' && vfFreiWahl())) {
+      try { return localStorage.getItem(VF_BODEN_STORE) === 'rasen' ? 'rasen' : 'rore'; } catch (e) { return 'rore'; }
+    }
     // v1.5: Rasen ist der Standard (ohne gespeicherte Wahl).
-    try { const v = localStorage.getItem(VF_BODEN_STORE); return VF_BOEDEN.some((b) => b.id === v) ? v : 'rasen'; } catch (e) { return 'rasen'; }
+    // v1.7.34 BESTELLT: "replace the original gras with the new one" und "allow me to choose between the original and the new
+    // grass": ohne Wahl der neue Rasen (RoRe), der alte bleibt als "Rasen (klassisch)".
+    try { const v = localStorage.getItem(VF_BODEN_STORE); return VF_BOEDEN.some((b) => b.id === v) ? v : 'rore'; } catch (e) { return 'rore'; }
   }
   function vfBodenSetzen(id) { try { localStorage.setItem(VF_BODEN_STORE, id); } catch (e) { /* privat */ } }
+  // v1.7.32 BESTELLT: "Mache eine weitere Textur fuer den schwarzen Teil der Strecke, der moeglichst nah am Ideal sein soll
+  // (siehe Foto)" - die Carrera-HYBRID-Matte: tiefschwarz, glatter und glaenzender als die Kunststoffteile, nur feine
+  // Stossfugen, kaum Kratzer. RoRe (Boden) faehrt immer auf grauem Asphalt.
+  const VF_BAHN_STORE = 'omegasim-vf-bahn';
+  // v1.7.34 BESTELLT: "Allow me to choose the asphalt track type for all floors" - Asphalt ist eine eigene Fahrbahn fuer jeden Boden.
+  const VF_BAHNEN = [{ id: 'kunststoff', name: 'Carrera-Kunststoff' }, { id: 'matte', name: 'Carrera-Matte' }, { id: 'asphalt', name: 'Asphalt' }];
+  // v1.7.38 BESTELLT: "Make the plastic track default for built track and asphalt for RoRe (törnerring)". Je Streckenart
+  // eine eigene Wahl: gebaute Bahn (Vorgabe Kunststoff, Schluessel wie bisher) und Toernerringe (Vorgabe Asphalt). Ohne
+  // Angabe gilt die Strecke der laufenden Fahrt (VF.frei ist dort gesetzt, auch null), sonst die Wahl in der Garage.
+  const VF_BAHN_FREI_STORE = 'omegasim-vf-bahn-frei';
+  function vfBahnFreiJetzt() { return (typeof VF !== 'undefined' && VF.frei !== undefined) ? !!VF.frei : !!vfFreiWahl(); }
+  function vfBahnArt(frei) {
+    if (frei === undefined) frei = vfBahnFreiJetzt();
+    const std = frei ? 'asphalt' : 'kunststoff';
+    try { const v = localStorage.getItem(frei ? VF_BAHN_FREI_STORE : VF_BAHN_STORE); return VF_BAHNEN.some((b) => b.id === v) ? v : std; } catch (e) { return std; }
+  }
+  // Glanz der Fahrbahn je Art (Flaechenshader: Fresnel-Schimmer und Sonnenglanzpunkt).
+  // v1.7.38 BESTELLT: "Carrera-Kunststoff sollte noch glänzender sein und dunkler" (0,42 -> 0,5; dazu mehr Glanz in der
+  // Textur und ein dunklerer Grund - zusammen etwas mehr Schimmer, ohne dass die Bahn vom Himmel hell wird).
+  function vfBahnGlanz() { const a = vfBahnArt(); return a === 'kunststoff' ? 0.5 : a === 'matte' ? 0.3 : 0.05; }
+  // v1.7.38 BESTELLT: "die trapeze sollten schwach durchscheinen". Das Sensormuster der echten Carrera-Hybrid-Teile
+  // (tools/make_pattern_sheets.py): Keile nebeneinander laengs der Fahrbahn, quer ueber die ganze Breite, am einen Rand
+  // ~5 mm und am anderen ~20 mm breit, die Luecken dieselbe Form kopfueber (Takt 25 mm). Schwarz auf Schwarz - auf der
+  // Bahn nur als etwas mattere, eine Spur dunklere Flaeche im Glanz zu sehen. Ergebnis: Deckung 0..1 (Kante geglaettet).
+  const VF_TRAPEZ_TAKT_CM = 2.5;
+  function vfTrapez(querCm, laengsCm, pxJeCm) {
+    const w = 0.5 + 1.5 * Math.max(0, Math.min(1, querCm / 25));
+    const P = VF_TRAPEZ_TAKT_CM, ph = ((laengsCm % P) + P) % P - P / 2;
+    return Math.max(0, Math.min(1, (w / 2 - Math.abs(ph)) * pxJeCm + 0.5));
+  }
+  function vfBahnSetzen(id, frei) {
+    if (frei === undefined) frei = vfBahnFreiJetzt();
+    try { localStorage.setItem(frei ? VF_BAHN_FREI_STORE : VF_BAHN_STORE, id); } catch (e) { /* privat */ }
+  }
   function vfBodenArt(id) { return VF_BOEDEN.find((b) => b.id === id) || VF_BOEDEN[0]; }
   // Gleichverteilte Zufallszahlen mit Startwert (mulberry32): dieselbe Strecke sieht jedes Mal gleich aus.
   function vfZufall(seed) {
@@ -272,7 +317,7 @@
   function* vfGrasStueck(d, AW, x0, y0, w, h, P, rnd) {
     x0 = Math.round(x0); y0 = Math.round(y0); w = Math.round(w); h = Math.round(h);
     const lage = (n, gew) => { const g = new Float32Array(n * n); for (let i = 0; i < g.length; i++) g[i] = rnd(); return { n, gew, g }; };
-    const lagen = [lage(6, 0.45), lage(14, 0.33), lage(40, 0.22)], trocken = lage(5, 1);
+    const lagen = [lage(6, 0.45), lage(14, 0.33), lage(40, 0.22)], trocken = lage(5, 1), erdeL = lage(7, 1), fleckL = lage(28, 1);
     const glatt = (t) => t * t * (3 - 2 * t);
     const rausch = (L, u, v) => {
       const n = L.n, x = u * n, y = v * n, xi = Math.floor(x), yi = Math.floor(y), fx = glatt(x - xi), fy = glatt(y - yi);
@@ -286,9 +331,15 @@
         const u = x / w, v = y / h;
         let n = 0;
         for (const L of lagen) n += rausch(L, u, v) * L.gew;
-        const t = Math.max(0, Math.min(1, (n - 0.25) * 1.9)), tr = Math.max(0, rausch(trocken, u, v) - 0.62) * 1.6;
+        const t = Math.max(0, Math.min(1, (n - 0.25) * 1.9)), tr = Math.max(0, rausch(trocken, u, v) - (P.trockenAb || 0.62)) * 1.6;
         const i = ((y0 + y) * AW + x0 + x) * 4;
         for (let k = 0; k < 3; k++) d[i + k] = (dunkel[k] + (hell[k] - dunkel[k]) * t) * (1 - tr) + gelb[k] * tr;
+        // v1.7.32 (RoRe): Erdflecken und dunkle Bueschel.
+        if (P.erde) {
+          const e = Math.max(0, Math.min(0.75, (rausch(erdeL, u, v) - 0.58) * 2.2)), fl = rausch(fleckL, u, v);
+          for (let k = 0; k < 3; k++) d[i + k] = d[i + k] * (1 - e) + P.erde[k] * e;
+          if (fl < 0.38) { const dk = 0.7 + fl * 0.75; d[i] *= dk; d[i + 1] *= dk; d[i + 2] *= dk; }
+        }
         d[i + 3] = a;
       }
       if ((y & 63) === 63) yield;
@@ -298,7 +349,8 @@
     for (let k = 0; k < halme; k++) {
       let x = rnd() * w, y = rnd() * h;
       const lang = 3 + rnd() * 9, wi = rnd() * Math.PI * 2, dx = Math.cos(wi), dy = Math.sin(wi);
-      const f = rnd() < 0.55 ? 1.08 + rnd() * 0.12 : 0.78 + rnd() * 0.12;
+      const hk = P.halmKontrast || 1;
+      const f = rnd() < 0.55 ? 1 + (0.08 + rnd() * 0.12) * hk : 1 - (0.1 + rnd() * 0.12) * hk;
       for (let s = 0; s < lang; s++, x += dx, y += dy) {
         const xi = ((Math.floor(x) % w) + w) % w, yi = ((Math.floor(y) % h) + h) % h;
         const i = ((y0 + yi) * AW + x0 + xi) * 4;
@@ -446,17 +498,19 @@
   // eine Spalte: drei Gebrauchsgrade und das Start/Ziel-Teil mit der karierten Linie wie auf dem Foto.
   // Die Steckfuge liegt an beiden Enden (je 2 px = 0,8 mm dunkel, mit heller Kante daneben).
   function vfBahnLauf() {
-    if (!vfTexLauf.bahn) { vfTexZaehler.bahn++; vfTexLauf.bahn = vfBahnBau(); }
+    const art = vfBahnArt();
+    if (!vfTexLauf.bahn || vfTexLauf.bahnArt !== art) { vfTexZaehler.bahn++; vfTexLauf.bahn = vfBahnBau(art); vfTexLauf.bahnArt = art; }
     return vfTexLauf.bahn;
   }
   function vfBahnTexturDaten() {
-    if (vfTexDaten.bahn) return vfTexDaten.bahn;
+    if (vfTexDaten.bahn && vfTexDaten.bahnArt === vfBahnArt()) return vfTexDaten.bahn;
     const L = vfBahnLauf();
     while (!L.next().done) { /* naechste Spalte */ }
     vfTexLauf.bahn = null;
     return vfTexDaten.bahn;
   }
-  function* vfBahnBau() {
+  function* vfBahnBau(art) {
+    art = art || 'kunststoff';
     const W = VF_BAHN_TEX, H = VF_BAHN_TEX, SW = VF_BAHN_SPALTE;
     const cv = document.createElement('canvas');
     cv.width = W; cv.height = H;
@@ -480,10 +534,31 @@
           // Korn in zwei Groessen: das alte (je VF_TEX_K Pixel) und ein feines darin, das erst nah sichtbar wird.
           let v = 30 + fleck[fi] * 2.6 + (vfHash(s * 256 + (x / VF_TEX_K | 0), y / VF_TEX_K | 0) - 0.5) * 5
             + (vfHash(s * SW + x + 7001, y + 3001) - 0.5) * 3.5 - sp * 1.6;
-          let gl = 0.36 + 0.24 * glanzF[fi] + 0.12 * (sp > 1 ? 1 : sp);
-          if (fuge) { v = 12; gl = 0; } else if (halb) { v = 21; gl = 0.1; } else if (fase) { v = 40; gl = 0.2; }
+          // v1.7.34 BESTELLT: "The plastic track should be much more shiny and plastic like" - glatter Glanz, weniger Korn.
+          // v1.7.38: noch dunkler (30 -> 18) und glaenzender (0,66 -> 0,8).
+          v = 18 + fleck[fi] * 1.3 + (v - 30 - fleck[fi] * 2.6) * 0.42;
+          let gl = 0.8 + 0.14 * glanzF[fi] + 0.06 * (sp > 1 ? 1 : sp);
+          let fr = 0.95, fg = 0.98, fb = 1.07;
+          if (art === 'matte') {
+            // v1.7.32: Matte - tiefschwarz, fein, gleichmaessig glaenzend; nur eine feine Stossfuge.
+            v = 15 + fleck[fi] * 1.0 + (vfHash(s * 256 + (x / VF_TEX_K | 0), y / VF_TEX_K | 0) - 0.5) * 2.2 + (vfHash(s * SW + x + 7001, y + 3001) - 0.5) * 1.6 - sp * 0.5;
+            gl = 0.55 + 0.18 * glanzF[fi] + 0.06 * (sp > 1 ? 1 : sp);
+            if (fuge) { v = 9; gl = 0.25; }
+            fr = 0.97; fg = 0.98; fb = 1.03;
+          } else if (art === 'asphalt') {
+            // v1.7.32 (RoRe): grauer Asphalt mit Splitt - helle und dunkle Koerner, leicht fleckig, matt, ohne Fugen.
+            const fein = vfHash(s * SW + x + 9001, y + 5003);
+            v = 94 + fleck[fi] * 6 + (vfHash(s * 512 + (x / (2 * VF_TEX_K) | 0), y / (2 * VF_TEX_K) | 0) - 0.5) * 16 + (fein - 0.5) * 22 - sp * 3;
+            if (fein > 0.94) v *= 0.55; else if (fein < 0.035) v *= 1.32;
+            gl = 0.06 + 0.05 * glanzF[fi];
+            fr = 1.0; fg = 1.0; fb = 0.97;
+          } else if (fuge) { v = 9; gl = 0; } else if (halb) { v = 16; gl = 0.25; } else if (fase) { v = 36; gl = 0.55; }
+          if (art === 'kunststoff' && !fuge && !halb && !fase) {
+            const tz = vfTrapez(x / SW * 25, y / H * 43, H / 43);
+            if (tz > 0) { v -= 1.0 * tz; gl *= 1 - 0.09 * tz; }
+          }
           const i = (y * W + s * SW + x) * 4;
-          d[i] = v * 0.96; d[i + 1] = v * 0.98; d[i + 2] = v * 1.05; d[i + 3] = 255;
+          d[i] = v * fr; d[i + 1] = v * fg; d[i + 2] = v * fb; d[i + 3] = 255;
           glanz[y * W + s * SW + x] = gl * 255;
         }
       }
@@ -507,7 +582,7 @@
         g.fillRect(0.3, y0 + kl + 0.08, 24.4, 0.2);
       }
       // Kratzer: kurz, gut die Haelfte laengs (Autos und Raeder), der Rest kreuz und quer.
-      const anzahl = [16, 32, 55, 32][s];
+      const anzahl = Math.round([16, 32, 55, 32][s] * (art === 'matte' ? 0.3 : art === 'asphalt' ? 0 : 1));
       for (let k = 0; k < anzahl; k++) {
         const x = 0.5 + rnd() * 24, y = 0.4 + rnd() * 42.2;
         const lang = 0.2 + Math.pow(rnd(), 3) * 3.2;
@@ -545,6 +620,7 @@
       out[i + 3] = fertig[i + 1] - d[i + 1] > 5 ? glanz[p] * 0.3 : glanz[p];
     }
     vfTexDaten.bahn = { d: out, w: W, h: H };
+    vfTexDaten.bahnArt = art;
   }
   // Randstreifen: weiss mit blauen (links) bzw. roten (rechts) Pfeilen wie auf den Bahnteilen
   // (photos/startgerade.jpg; Masse wie echtRandstreifen in 60-track.js: Pfeil 75 % der Streifenbreite,
@@ -621,7 +697,7 @@
       if (VF.aktiv) { vfVorbereiten = false; return; }
       do {
         const P = vfBodenArt(vfBodenWahl());
-        if (!vfTexDaten.bahn) { if (vfBahnLauf().next().done) vfTexLauf.bahn = null; }
+        if (!(vfTexDaten.bahn && vfTexDaten.bahnArt === vfBahnArt())) { if (vfBahnLauf().next().done) vfTexLauf.bahn = null; }
         else if (!vfTexDaten.rand) vfRandTexturDaten();
         else if (!(vfTexDaten.boden && vfTexDaten.bodenId === P.id)) { if (vfBodenLauf(P).next().done) vfTexLauf.boden = null; }
         else { vfVorbereiten = false; return; }
@@ -683,13 +759,19 @@
       // Mantisse) nur auf Einheiten genau - der Schatten traf daneben, der Glanz flackerte nahe der Kamera.
       // Licht: Boden waagerecht, Sonne (0.35, 0.9, 0.25) normiert -> N.L = 0.9022 (fest, eingesetzt).
       gl.attachShader(p, vfShader(gl, gl.VERTEX_SHADER,
-        'attribute vec3 p; attribute vec2 uv; attribute vec3 c; uniform mat4 m; uniform mat4 schM; uniform vec3 auge;'
-        + 'varying vec2 vuv; varying vec3 vc; varying float vd; varying vec3 vv; varying vec3 vsp; varying float vsd;'
-        + 'void main(){ gl_Position = m * vec4(p, 1.0); vuv = uv; vc = c; vd = gl_Position.w; vv = auge - p;'
+        'attribute vec3 p; attribute vec2 uv; attribute vec3 c; uniform mat4 m; uniform mat4 schM; uniform vec3 auge; uniform vec4 lmB;'
+        + 'varying vec2 vuv; varying vec3 vc; varying float vd; varying vec3 vv; varying vec3 vsp; varying float vsd; varying vec2 vlm; varying vec2 vwp;'
+        + 'void main(){ gl_Position = m * vec4(p, 1.0); vuv = uv; vc = c; vd = gl_Position.w; vv = auge - p; vlm = (p.xz - lmB.xy) * lmB.zw; vwp = p.xz;'
         + ' vsp = (schM * vec4(p, 1.0)).xyz * 0.5 + 0.5;' + ' vec2 dd_ = p.xz - auge.xz; vsd = max(dot(dd_, vec2(0.8137, 0.5812)), 0.0) * inversesqrt(dot(dd_, dd_) + 0.0001);' + '}'));
       gl.attachShader(p, vfShader(gl, gl.FRAGMENT_SHADER,
         'precision mediump float;\n' + VF_HP
         + 'varying HP vec2 vuv; varying HP vec3 vsp; varying vec3 vc; varying float vd; varying vec3 vv; varying float vsd; uniform vec3 dunst;'
+        + 'varying HP vec2 vlm; uniform sampler2D lm; uniform float lmAn;'
+        // v1.7.26 (Ultra): Wolkenschatten (Wertrauschen, zieht mit der Zeit) und nasse Fahrbahn.
+        + 'varying HP vec2 vwp; uniform float nass; uniform float wzeit;'
+        + 'HP float h21(HP vec2 q){ return fract(sin(dot(q, vec2(127.1, 311.7))) * 43758.5453); }'
+        + 'float rausch(HP vec2 q){ HP vec2 i = floor(q); vec2 f = fract(q); f = f * f * (3.0 - 2.0 * f);'
+        + ' return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y); }'
         + 'uniform sampler2D tx; uniform vec3 nebel; uniform sampler2D sch; uniform float schatt; uniform float glanz;'
         + 'uniform float belichtung; uniform float bump; uniform HP float bias; uniform HP float biasPixel; uniform vec3 sonne;'
         + 'vec3 filmic(vec3 x){ return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14), 0.0, 1.0); }'
@@ -698,7 +780,14 @@
         + ' vec4 t = vuv.y < -0.5 ? vec4(0.93, 0.93, 0.94, 1.0) : texture2D(tx, vuv);'
         + ' vec3 c = pow(t.rgb, vec3(2.2)) * vc * (vec3(0.32, 0.32, 0.34) + 0.85 * 0.9022);'
         + ' float e = 1.0 - max(normalize(vv).y, 0.0); c += vec3(0.80, 0.86, 0.95) * (glanz * e * e * e * t.a);'
+        // v1.7.34: Glanzpunkt der Sonne auf glatten Flaechen (Kunststoff, Holz): Blinn-Phong mit waagerechter Flaeche.
+        + ' vec3 hs = normalize(vec3(0.35, 0.9, 0.25) + normalize(vv)); c += vec3(1.0, 0.97, 0.92) * pow(max(hs.y, 0.0), 90.0) * glanz * t.a * 3.0;'
         + ' if (bump > 0.01 && vuv.y > -0.5) { float dU = texture2D(tx, vuv + vec2(1.0/512.0, 0.0)).r - t.r; c += vec3(dU) * bump * 0.8; }'
+        // v1.7.20 (Ultra): eingebranntes Licht (60g-ultra.js), Grauwert 204 = 1.
+        + ' if (lmAn > 0.5) { c *= texture2D(lm, vlm).rgb * 1.25;'
+        + '   float wo = smoothstep(0.52, 0.78, rausch(vwp * 0.0045 + vec2(wzeit * 0.010, wzeit * 0.006)) * 0.7 + rausch(vwp * 0.013 - vec2(wzeit * 0.004, 0.0)) * 0.3);'
+        + '   c *= mix(1.0, 0.72, wo);'
+        + '   c *= 1.0 - 0.22 * nass; float fr = pow(1.0 - max(normalize(vv).y, 0.0), 4.0); c += vec3(0.55, 0.60, 0.70) * nass * fr * 0.5; }'
         // max(0): das Relief zieht an dunklen Fugen unter 0, und filmic(x < 0) kippt einzelne Kanaele
         // auf 0 oder 1 (lila Linien am Boden in 1.3.124-1.3.131).
         + ' c = pow(filmic(max(c, vec3(0.0)) * belichtung), vec3(1.0/2.2)) * sonne;'
@@ -712,7 +801,7 @@
     gl.linkProgram(p);
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
     const u = {};
-    ['m', 'auge', 'glanz', 'tx', 'nebel', 'dunst', 'sonne', 'sch', 'schM', 'schatt', 'belichtung', 'bump', 'bias', 'biasPixel'].forEach((k) => { u[k] = gl.getUniformLocation(p, k); });
+    ['m', 'auge', 'glanz', 'tx', 'nebel', 'dunst', 'sonne', 'sch', 'schM', 'schatt', 'belichtung', 'bump', 'bias', 'biasPixel', 'lm', 'lmAn', 'lmB', 'nass', 'wzeit'].forEach((k) => { u[k] = gl.getUniformLocation(p, k); });
     return { p, u, qual: !!qual, ap: gl.getAttribLocation(p, 'p'), auv: gl.getAttribLocation(p, 'uv'), ac: gl.getAttribLocation(p, 'c') };
   }
   // Letzter Rueckfall, wenn kein Flaechenshader kompiliert: das einfache Eckfarben-Programm (VF.prog)
@@ -809,8 +898,38 @@
   // auf sein Ende). Fahrbahn: v = 0..1 ueber das Teil, eine zufaellige Spalte (Gebrauchsgrad), zufaellig
   // gespiegelt, Helligkeit je Teil leicht anders. Randstein: eine ganze Zahl Pfeiltakte je Teil und
   // Seite (wie im Editor), an beiden Enden ein dunkles Stueck als Steckfuge. Rein (ohne WebGL).
+  // ManyLaps-Ausgabe (BESTELLT: "outer kerbs only"): in Kurven nur der Randstein an der Aussenseite, Geraden behalten
+  // beide. Nur in der Ausgabe (window.OMEGA_EDITION), OmegaSim baut wie bisher.
+  function vfNurAussenKerbs() { return typeof window !== 'undefined' && window.OMEGA_EDITION === 'manylaps'; }
+  // Aussenseite eines Teils (Punkte i0..i1+1): +1/-1 in Richtung nrm, 0 = Gerade (Pfeilhoehe unter 4 % der Sehne).
+  function vfKurvenAussen(pts, nrm, i0, i1) {
+    const a = pts[i0], b = pts[i1 + 1], m = (i0 + i1 + 1) >> 1;
+    const sehne = Math.hypot(b.x - a.x, b.y - a.y);
+    if (!(sehne > 1e-6)) return 0;
+    const cx = (a.x + b.x) / 2 - pts[m].x, cy = (a.y + b.y) / 2 - pts[m].y;   // zur Sehnenmitte = nach innen
+    const innen = cx * nrm[m].x + cy * nrm[m].y;
+    if (Math.abs(innen) < sehne * 0.04) return 0;
+    return innen > 0 ? -1 : 1;
+  }
+  // Je Punkt der Mittellinie die Seite OHNE Randstein (Innenseite einer Kurve: +1/-1 in Richtung nrm, 0 = beide Seiten
+  // haben einen). null ausserhalb der ManyLaps-Ausgabe. Dort ist innen gleich hinter der Fahrbahnkante Rasen: kein
+  // Rattern, und "neben der Bahn" beginnt dort, wo sonst der Randstein endet, schon an der Kante.
+  function vfOhneKerbBauen(pts, nrm) {
+    if (!vfNurAussenKerbs() || !pts || !nrm) return null;
+    const n = pts.length, seite = new Int8Array(n);
+    let i0 = 0;
+    for (let i = 0; i < n - 1; i++) {
+      const ende = i === n - 2 || pts[i + 2].tile !== pts[i + 1].tile;
+      if (!ende) continue;
+      const a = vfKurvenAussen(pts, nrm, i0, i);
+      if (a) for (let k = i0; k <= i + 1 && k < n; k++) seite[k] = -a;
+      i0 = i + 1;
+    }
+    return seite;
+  }
   function vfBahnGeometrie(pts, nrm, tiles, ao) {
     const strasse = [], rand = [];
+    const nurAussen = vfNurAussenKerbs();
     const half = TRACK_HALF_W, kw = TRACK_KERB_W, ky = 0.09, n = pts.length;
     const rnd = vfZufall(4242 + tiles.length * 31 + Math.round(Math.abs(pts[n - 1].x) * 7));
     const off = (i, d) => [pts[i].x + nrm[i].x * d, pts[i].y + nrm[i].y * d];
@@ -884,7 +1003,9 @@
           vfViereck(strasse, [e0[0], 0, e0[1], kante, v0], [e1[0], 0, e1[1], kante, v1], [f1[0], 0, f1[1], uq(bucht[i + 1]), v1], [f0[0], 0, f0[1], uq(bucht[i]), v0], ct);
         }
       }
+      const aussenSg = nurAussen ? vfKurvenAussen(pts, nrm, tl.i0, tl.i1) : 0;
       for (const sg of [1, -1]) {
+        if (aussenSg && sg !== aussenSg) continue;   // ManyLaps: kein Randstein innen
         if (freiT) {
           // Freie Strecke (nur virtuell): statt Carrera-Randstein Asphalt bis zur Kante (die Rumpelzone, so breit
           // wie ein Carrera-Randstein) und ein SCHMALER weisser Strich direkt an der Fahrbahnkante (BESTELLT
@@ -1131,6 +1252,56 @@
   // 12 bis 34 Einheiten hoch), Licht fest eingerechnet (Sonne wie im Shader), Farbe je Baum leicht gestreut. Ein
   // Zeichenaufruf mit dem einfachen Farbprogramm (VF.prog); der Nebel laesst die fernen im Horizont verschwimmen.
   const VF_BAUM_N = 420, VF_BAUM_BAND = [140, 820];
+  // v1.7.34: Waende eines Zimmers um die Strecke (Holzboeden: hell, Sockelleiste, Fenster, Tuer) oder Betonleitplanken mit
+  // rot-weissem Band (Steinboden). Kante = Ende des Bodens minus 15 Einheiten; Hoehe 2,5 m echt (Zimmer) bzw. 0,9 m (Planken).
+  // 6 Zahlen je Ecke wie die Baeume (Ort, Farbe mit eingerechnetem Sonnenlicht).
+  function vfWaendeBauen(pts, art) {
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    pts.forEach((p) => { minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x); minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y); });
+    const R = (art.art === 'fischgraet' ? VF_BODEN_RAND_FG : VF_BODEN_RAND) - 15;
+    const x0 = minX - R, x1 = maxX + R, z0 = minY - R, z1 = maxY + R, cm = TRACK_UNITS_PER_CM;
+    const zimmer = art.art !== 'flaeche';
+    const H = (zimmer ? 250 : 90) * cm;
+    const a = [];
+    const S = [0.35, 0.9, 0.25], sl = Math.hypot(S[0], S[2]);
+    const quad = (p0, p1, y0, y1, farbe, n, ein) => {
+      // p0, p1: [x, z] am Boden; n: Normale nach innen [nx, nz]; ein: Abstand nach innen (Fenster, Leisten).
+      const k = 0.72 + 0.28 * Math.max(0, (n[0] * S[0] + n[1] * S[2]) / sl), f = [farbe[0] * k, farbe[1] * k, farbe[2] * k];
+      const e = ein || 0, ax = p0[0] + n[0] * e, az = p0[1] + n[1] * e, bx = p1[0] + n[0] * e, bz = p1[1] + n[1] * e;
+      [[ax, y0, az], [bx, y0, bz], [bx, y1, bz], [ax, y0, az], [bx, y1, bz], [ax, y1, az]].forEach((q) => a.push(q[0], q[1], q[2], f[0], f[1], f[2]));
+    };
+    const seiten = [[[x0, z0], [x1, z0], [0, 1]], [[x1, z0], [x1, z1], [-1, 0]], [[x1, z1], [x0, z1], [0, -1]], [[x0, z1], [x0, z0], [1, 0]]];
+    seiten.forEach(([p0, p1, n], si) => {
+      const len = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]), ux = (p1[0] - p0[0]) / len, uz = (p1[1] - p0[1]) / len;
+      const an = (t) => [p0[0] + ux * t, p0[1] + uz * t];
+      if (zimmer) {
+        quad(p0, p1, 0, H, [0.86, 0.84, 0.80], n);                                  // Wand
+        quad(p0, p1, 0, 9 * cm, [0.96, 0.95, 0.93], n, 1.2);                        // Sockelleiste
+        quad(p0, p1, H - 4 * cm, H, [0.93, 0.92, 0.89], n, 0.8);                   // Deckenleiste
+        // Fenster (zwei je Wand) und eine Tuer auf der ersten Wand.
+        for (const t of [0.3, 0.7]) {
+          const m = len * t, b = 120 * cm;
+          quad(an(m - b / 2), an(m + b / 2), 90 * cm, 220 * cm, [0.93, 0.93, 0.92], n, 0.6);            // Rahmen
+          quad(an(m - b / 2 + 5 * cm), an(m + b / 2 - 5 * cm), 95 * cm, 215 * cm, [0.62, 0.74, 0.88], n, 0.9);  // Glas (Himmel)
+          quad(an(m - 2 * cm), an(m + 2 * cm), 95 * cm, 215 * cm, [0.93, 0.93, 0.92], n, 1.0);         // Sprosse
+        }
+        if (si === 0) {
+          const m = len * 0.5, b = 90 * cm;
+          quad(an(m - b / 2), an(m + b / 2), 0, 205 * cm, [0.70, 0.55, 0.40], n, 0.7);               // Tuer (Holz)
+        }
+      } else {
+        // Betonleitplanken mit Fugen alle 3 m und einem rot-weissen Band oben.
+        quad(p0, p1, 0, H, [0.62, 0.62, 0.60], n);
+        const seg = 300 * cm;
+        for (let t = 0; t < len; t += seg) {
+          quad(an(t), an(Math.min(len, t + 2 * cm)), 0, H, [0.40, 0.40, 0.39], n, 0.5);
+          const rot = Math.floor(t / seg) % 2 === 0;
+          quad(an(t), an(Math.min(len, t + seg)), H - 18 * cm, H - 6 * cm, rot ? [0.80, 0.14, 0.12] : [0.95, 0.95, 0.93], n, 0.6);
+        }
+      }
+    });
+    return a;
+  }
   function vfBaeumeBauen(pts) {
     let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
     pts.forEach((p) => { minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x); minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y); });
@@ -1303,7 +1474,7 @@
   function vfUmweltMalen(gl, dt) {
     if (VF.umwKaputt) return;
     if (!VF.umw) {
-      const N = VF_UMW.groesse, tex = gl.createTexture();
+      const N = VF.ultra ? 128 : VF_UMW.groesse, tex = gl.createTexture();   // v1.7.26: Ultra feiner
       gl.bindTexture(gl.TEXTURE_CUBE_MAP, tex);
       for (let i = 0; i < 6; i++) gl.texImage2D(gl.TEXTURE_CUBE_MAP_POSITIVE_X + i, 0, gl.RGBA, N, N, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
       gl.texParameteri(gl.TEXTURE_CUBE_MAP, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
@@ -1313,6 +1484,11 @@
       VF.umw = { tex, fb, N, uhr: 1e9, fertig: false };
     }
     const U = VF.umw;
+    // v1.7.26 (Ultra): Spiegelungen mit Boden, Strecke und Baeumen - eine Seite je Bild (vfUltraUmwelt).
+    if (vfUltraAn() && !U.ultraKaputt && VF.flaeche) {
+      if (!VF.himmelProg) { VF.himmelProg = vfProgrammHimmel(gl); VF.himmel = vfHimmel(gl); }
+      try { if (vfUltraUmwelt(gl, U)) return; } catch (e) { U.ultraKaputt = true; gl.bindFramebuffer(gl.FRAMEBUFFER, null); }
+    }
     U.uhr += dt;
     if (U.uhr < VF_UMW.alle) return;
     U.uhr = 0;
@@ -1391,7 +1567,7 @@
       // v1.5.88: Fahrbahn und Randstein unter flachem Blick (Motorhaube) anisotrop: Quality 8-fach, Performance 2-fach.
       txBahn: vfTexturHoch(gl, vfBahnTexturDaten(), false, q ? 8 : 2, q), txRand: vfTexturHoch(gl, vfRandTexturDaten(), true, q ? 8 : 2, true),
       txBoden: vfTexturHoch(gl, TB, false, q ? 8 : 2, q),
-      strasse: vfPufferF(gl, bahn.strasse), rand: vfPufferF(gl, bahn.rand), boden: vfPufferF(gl, boden.daten),
+      strasse: vfPufferF(gl, bahn.strasse), rand: vfPufferF(gl, bahn.rand), boden: vfPufferF(gl, boden.daten), glanzBahn: vfBahnGlanz(),
     };
   }
   // Je Bild: Boden (ohne Tiefe schreiben, liegt unter allem), Fahrbahn, Randsteine. Keine Allokation.
@@ -1422,6 +1598,14 @@
       gl.uniform1f(u.biasPixel, VF.schatte ? VF_SCHATTEN_PCF / VF.schatte.size : 0);
       gl.activeTexture(gl.TEXTURE1);
       gl.bindTexture(gl.TEXTURE_2D, VF.schatte ? VF.schatte.tex : null);
+      // v1.7.20 (Ultra): eingebranntes Licht auf Einheit 3.
+      const lmAn = !!(VF.lm && vfUltraAn());
+      gl.uniform1f(u.lmAn, lmAn ? 1 : 0);
+      gl.uniform1i(u.lm, 3);
+      if (VF.lm) gl.uniform4f(u.lmB, VF.lm.b[0], VF.lm.b[1], VF.lm.b[2], VF.lm.b[3]);
+      gl.uniform1f(u.nass, lmAn ? vfRegenStaerke() : 0); gl.uniform1f(u.wzeit, (performance.now() / 1000) % 3600);   // v1.7.26
+      gl.activeTexture(gl.TEXTURE3);
+      gl.bindTexture(gl.TEXTURE_2D, lmAn ? VF.lm.tex : null);
       gl.activeTexture(gl.TEXTURE0);
     }
     gl.enableVertexAttribArray(P.ap); gl.enableVertexAttribArray(P.ac);
@@ -1440,7 +1624,7 @@
     // im Tiefentest weg, bevor sie gerechnet werden. Damit er nirgends durch die Bahn schimmert (auch
     // nicht bei 16-Bit-Tiefe), liegt er 0,5 mm tiefer UND wird per polygonOffset nach hinten geschoben;
     // er schreibt selbst keine Tiefe. Glanz je Flaeche wie 1.3.92, der Boden nach seiner Art.
-    zeichne(F.strasse, F.txBahn, 0.16, VF_BUMP_BAHN);
+    zeichne(F.strasse, F.txBahn, F.glanzBahn || 0.16, VF_BUMP_BAHN);   // v1.7.34: Glanz je Fahrbahnart
     zeichne(F.rand, F.txRand, 0.10, 0);
     // v1.6.60: in AR kein Boden - dort ist der echte Fussboden zu sehen (v1.6.67: auch in der Marker-AR).
     if (!VF.ar && !VF.marker) {
@@ -1744,11 +1928,12 @@
   // ---- DAS AUTO AUS SPEED DREAMS (v1.1.9) ------------------------------------------------------
   // BESTELLT: "Baue das v5r Auto aus Speeddreams ein. Das Auto soll auch Lichter und Bremslichter haben
   // und sich beim Lenken, Gas geben und Bremsen entsprechend verhalten durch Neigung ueber simulierte
-  // Stossdaempfer." Der Vulture V5R (ls1-vulture-v5r, GPL-2+), umgewandelt mit tools/sd_auto.py nach
+  // Stossdaempfer." Der Vulture V5R (ls1-vulture-v5r, Free Art License 1.3 fuer Modell und Texturen,
+  // Fahrzeugdaten GPL-2.0-or-later), umgewandelt mit tools/sd_auto.py nach
   // img/autos/v5r/: Modell ohne Innenraum, Rad, Lichtorte und die Fahrzeugdaten aus der .xml. Laengen in
   // Metern, im Auto +x links, +y oben, +z vorn; gezeichnet mal VF_AUTO.L / Laenge (so lang wie der Kasten).
   const VF_AUTO_STORE = 'omegasim-vf-auto';
-  const VF_MODELL_PFADE = { v5r: 'img/autos/v5r/', lynx220: 'img/autos/lynx220/', fmcgt4: 'img/autos/fmcgt4/', boxer96: 'img/autos/boxer96/', kaefer: 'img/autos/kaefer/', spider: 'img/autos/spider/', caravelle: 'img/autos/caravelle/', audirs5: 'img/autos/audirs5/' };
+  const VF_MODELL_PFADE = { v5r: 'img/autos/v5r/', lynx220: 'img/autos/lynx220/', fmcgt4: 'img/autos/fmcgt4/', boxer96: 'img/autos/boxer96/', kaefer: 'img/autos/kaefer/', spider: 'img/autos/spider/', caravelle: 'img/autos/caravelle/', audirs5: 'img/autos/audirs5/', cavallo360: 'img/autos/cavallo360/', nsx: 'img/autos/nsx/', spirit300: 'img/autos/spirit300/', archerr9: 'img/autos/archerr9/', morley900: 'img/autos/morley900/', vortexgt: 'img/autos/vortexgt/', kongei: 'img/autos/kongei/', carson96: 'img/autos/carson96/', fmccentre04: 'img/autos/fmccentre04/', saxxon: 'img/autos/saxxon/', p992gt3r: 'img/autos/p992gt3r/' };
   // v1.6.27 (Issue #15): der RC Stunt Copter in der Garage. Er ist KEIN Auto: er hat kein
   // auto.json/auto.bin (VF_MODELL_PFADE), sondern wird als eigener Hubschrauber gebaut und
   // mit zwei Sticks geflogen. Ueberall, wo ein Auto-Modell oder ein Fahrprofil gebraucht wird,
@@ -1777,6 +1962,13 @@
     const n = l[(j + (dir || 1) + l.length) % l.length];
     try { localStorage.setItem(VF_STRECKE_STORE, n); } catch (e) { /* egal */ }
     if (n) vfFreiLaden(n).catch(() => {});
+    return n;
+  }
+  // v1.7.22: Strecke direkt setzen ('' = gebaute Bahn), freie Strecke vorladen.
+  function vfStreckeSetzen(k) {
+    const n = vfStreckenListe().indexOf(k) >= 0 ? k : '';
+    try { localStorage.setItem(VF_STRECKE_STORE, n); } catch (e) { /* egal */ }
+    if (n) vfFreiLaden(n).then(() => { if (typeof konsoleFahrenZeichnen === 'function') konsoleFahrenZeichnen(); }, () => {});
     return n;
   }
   function vfFreiWahl() { try { const v = localStorage.getItem(VF_STRECKE_STORE) || ''; return VF_FREIE[v] ? v : ''; } catch (e) { return ''; } }
@@ -1874,10 +2066,66 @@
   }
   function vfLackSetzen(hex) { try { localStorage.setItem(VF_LACK_STORE, hex || ''); } catch (e) { /* egal */ } }
   function vfLackId(hex) { const f = VF_LACK_FARBEN.find((x) => x.v === (hex || '')); return f ? f.id : 'auto'; }
+  // v1.6.85 (Issue #17): alternate liveries of the Speed Dreams cars. A livery is an alternate body
+  // texture that shares the base paint's UV layout, so the app swaps the body texture for it. The
+  // livery and the colour tint (Lackfarbe) are mutually exclusive: picking one clears the other.
+  const VF_LIVREE_STORE = 'omegasim-vf-livree';
+  // Per car the livery id and its display label (proper names, not translated). The texture names
+  // live in auto.json under "livree" (written by tools/sd_auto.py).
+  const VF_LIVREES = {
+    cavallo360: [['bee', 'Bee'], ['tsubashi', 'Tsubashi']],
+    nsx: [['amami', 'Amami'], ['tribal', 'Tribal']],
+    // v1.7.10: Carrera-HYBRID-Look (tools/p992_livree.py): schwarz mit rotem Streifen ist die Grundlackierung, dazu diese drei.
+    p992gt3r: [['rot', 'Rot / Silber'], ['blau', 'Blau / Silber'], ['weiss', 'Weiß / Rot']],
+    spirit300: [['GTR', 'GTR'], ['sport', 'Sport']],
+    // v1.6.96: die elf Lackierungen des Archer R-9 (Namen aus Speed Dreams, die Texturen liegen
+    // in auto.json unter "livree"; sie ersetzen die Karosserietextur).
+    archerr9: [['dango', 'Dango'], ['dearly', 'Dearly'], ['eclipse', 'Eclipse'], ['imas', 'Imas'],
+               ['march', 'March'], ['march2', 'March 2'], ['taiyaki', 'Taiyaki'], ['tsubashi', 'Tsubashi'],
+               ['tsubashi2', 'Tsubashi 2'], ['uguu', 'Uguu'], ['yuyuko', 'Yuyuko']],
+  };
+  // Selected livery id for a car ('' if none). Stored as "<car>:<id>" so switching cars resets it.
+  function vfLivree(auto) {
+    auto = auto || vfAutoWahl();
+    const l = VF_LIVREES[auto];
+    if (!l) return '';
+    try {
+      const v = localStorage.getItem(VF_LIVREE_STORE) || '';
+      if (!v.startsWith(auto + ':')) return '';
+      const id = v.slice(auto.length + 1);
+      return l.some(([x]) => x === id) ? id : '';
+    } catch (e) { return ''; }
+  }
+  function vfLivreeSetzen(id) { try { localStorage.setItem(VF_LIVREE_STORE, id ? vfAutoWahl() + ':' + id : ''); } catch (e) { /* egal */ } }
+  // v1.6.85 (Issue #17): die Auswahl in der Zeile "Lackfarbe" ist Original, dann die Lackfarben und
+  // (wenn das Auto welche hat) die Lackierungen. Farbe und Lackierung schließen sich gegenseitig aus
+  // (die eine Auswahl löscht die andere), deshalb hat jede Option entweder v (Farbe) oder livree (id).
+  function vfLackOptionen(auto) {
+    const farbListe = VF_LACK_FARBEN.filter((f) => f.v);
+    const livreeListe = VF_LIVREES[auto] || [];
+    return [
+      { v: '', livree: '', n: 'Original' },
+      ...farbListe.map((f) => ({ v: f.v, livree: '', n: f.n })),
+      ...livreeListe.map(([id, name]) => ({ v: '', livree: id, n: name })),
+    ];
+  }
+  // Der Index der aktuellen Wahl (Farbe oder Lackierung) in vfLackOptionen(auto).
+  function vfLackIndex(auto) {
+    const livAkt = vfLivree(auto);
+    const nFarben = VF_LACK_FARBEN.filter((f) => f.v).length;
+    if (livAkt) {
+      const li = (VF_LIVREES[auto] || []).findIndex(([id]) => id === livAkt);
+      return 1 + nFarben + (li >= 0 ? li : 0);
+    }
+    const ci = VF_LACK_FARBEN.filter((f) => f.v).findIndex((f) => f.v === vfLack());
+    return ci >= 0 ? 1 + ci : 0;
+  }
   // Die Farbe der Karosserie: Der Shader faerbt sie um (Helligkeit des Texels mal Lackfarbe, uniform lack = 1), statt zu
   // multiplizieren - sonst wuerde Rot auf einem gelben Auto Orange. Ohne Farbe bleibt das Modell, wie es ist.
-  // v1.5.104: Beim Umfaerben ist die Helligkeit des Texels auf 0,82 begrenzt (Shader, min(...)): helle Grundlacke (gelber
-  // Kaefer und Spider) wurden sonst ausgewaschen, Rot wurde Rosa und Blau Tuerkis.
+  // v1.5.104: Beim Umfaerben ist die Helligkeit des Texels begrenzt (Shader, min(...)): helle Grundlacke (gelber
+  // Kaefer und Spider) wurden sonst ausgewaschen, Rot wurde Rosa und Blau Tuerkis. v1.6.112: die Grenze von 0,82
+  // auf 0,62 gesenkt - der Filmc-Tonemapper hob dunkle Lackfarben sonst stark an (Schwarz wurde Grau, Rot Rosa),
+  // und die Umgebungsreflexion wusch sie zusaetzlich aus.
   function vfLackTint(hex) { return hex ? vfHex(hex) : VF_WEISS; }
   // Eine gespeicherte Wahl, die es nicht mehr gibt (z. B. 'porsche', 1.3.94-1.3.131, entfernt), faellt
   // still auf den Vulture V5.R zurueck - kein 404 beim Laden und kein Absturz.
@@ -1890,6 +2138,27 @@
     return (vfHeliErlaubt() ? [{ v: 'hubschrauber', name: t('RC Stunt Copter') + ' (' + t('nur Training') + ', WIP)' }] : []).concat([
             { v: 'v5r', name: 'Vulture V5.R (Speed Dreams)' }, { v: 'lynx220', name: 'Lynx 220 (Jaguar XJ220, Speed Dreams)' },
             { v: 'fmcgt4', name: 'FMC GT4 (Ford GT40 Mk1, Speed Dreams)' }, { v: 'boxer96', name: 'Boxer 96 (Porsche 911 GT3, Speed Dreams)' },
+            // v1.6.85 (Issue #17): die drei weiteren Speed-Dreams-Autos (Modell und Texturen Free Art
+            // License 1.3, Fahrzeugdaten GPL-2.0-or-later), umgewandelt mit
+            // tools/sd_auto.py, siehe img/autos/<id>/LIZENZ.txt. Jeweils zwei Alternativ-Lackierungen,
+            // wählbar in der Garage in der Farbwahl („Lackfarbe“) - Fahrdaten aus der .xml, kein WIP noetig.
+            { v: 'cavallo360', name: 'Cavallo 360 (Ferrari 360 Modena, Speed Dreams)' },
+            { v: 'nsx', name: 'Murasama NSX (Honda/Acura NSX 1991, Speed Dreams)' },
+            { v: 'spirit300', name: 'Spirit 300 (Lotus M250, Speed Dreams)' },
+            // v1.6.96 BESTELLT: der Archer R-9 (Aston Martin DBR9) aus Speed Dreams, Modell und Texturen
+            // Free Art License 1.3, Fahrzeugdaten GPL-2.0-or-later,
+            // umgewandelt mit tools/sd_auto.py, siehe img/autos/archerr9/LIZENZ.txt. Elf Liveries.
+            { v: 'archerr9', name: 'Archer R-9 (Aston Martin DBR9, Speed Dreams)' },
+            // v1.6.99 BESTELLT: sechs weitere Speed-Dreams-Autos (Modell und Texturen Free Art License 1.3,
+            // Fahrzeugdaten GPL-2.0-or-later; beim Kongei CC-BY fuer das Originalmodell), umgewandelt mit
+            // tools/sd_auto.py, siehe img/autos/<id>/LIZENZ.txt. Jeweils zwei Alternativ-Lackierungen beim
+            // Morley R900 und Kongei KK8S, eine beim FMC Centre RS1; Fahrdaten aus der .xml, kein WIP noetig.
+            { v: 'morley900', name: 'Morley R900 (Speed Dreams)' },
+            { v: 'vortexgt', name: 'Vortex GT (Speed Dreams)' },
+            { v: 'kongei', name: 'Kongei KK8S (Koenigsegg CC8S, Speed Dreams)' },
+            { v: 'carson96', name: 'Boxer 96 Carson Tuners Edition (Porsche 911, Speed Dreams)' },
+            { v: 'fmccentre04', name: 'FMC Centre RS1 (Speed Dreams)' },
+            { v: 'saxxon', name: 'Saxxon Hatcho RS2 (Speed Dreams)' },
             // Eigenbau von Gnen54 (CC BY 4.0), WIP: Fahrdaten geschaetzt, siehe img/autos/kaefer/LIZENZ.txt
             { v: 'kaefer', name: t('VW Käfer 1303 RS mit Boxster-Motor (Gnen54, WIP)') },
             // v1.5.104: Eigenbau von Gnen54 auf der Modiplay-MP1-Karosserie (Freigabe Sturmkind, nicht kommerziell),
@@ -1900,7 +2169,10 @@
             { v: 'caravelle', name: t('VW Caravelle Oettinger (Gnen54, WIP)') },
             // v1.6.27: "2019 Audi RS5 DTM" von Dave Love (Sketchfab, CC BY 4.0), umgewandelt mit tools/glb_auto.py, siehe
             // img/autos/audirs5/LIZENZ.txt. WIP: Fahrdaten geschaetzt.
-            { v: 'audirs5', name: t('Audi RS5 DTM 2019 (Dave Love, WIP)') }]);
+            { v: 'audirs5', name: t('Audi RS5 DTM 2019 (Dave Love, WIP)') },
+            // v1.6.103: "Porsche 992 GT3 R" von vecarz (Sketchfab, CC BY-NC-SA 4.0), umgewandelt mit tools/glb_auto.py,
+            // siehe img/autos/p992gt3r/LIZENZ.txt. WIP: Fahrdaten geschaetzt.
+            { v: 'p992gt3r', name: t('Porsche 992 GT3 R (vecarz, WIP)') }]);
   }
   function vfAutoName(id) { const a = vfAutoListe().find((x) => x.v === id); return a ? a.name : id; }
   // Name der gewaehlten Strecke der virtuellen Fahrt (freie Strecke oder die gebaute Bahn).
@@ -1924,7 +2196,22 @@
   // Vulture V5.R = Corvette C5-R (das Vorbild), FMC GT4 = Ford GT40, Boxer 96 = Porsche 911 GT3 (Boxer-6), Lynx 220 =
   // Jaguar XJ220 mit V6-Biturbo (naechster Klang: Ferrari 296 GT3, V6), Audi RS5 DTM = sein eigener Reihen-4-Turbo.
   const VF_MOTOR_FEST = { kaefer: 'boxster986', spider: 'listerstorm', caravelle: 'boxster986',
-    v5r: 'c5r', fmcgt4: 'gt40', boxer96: 'p992gt3r', lynx220: 'f296gt3', audirs5: 'rs5dtm' };
+    v5r: 'c5r', fmcgt4: 'gt40', boxer96: 'p992gt3r', lynx220: 'f296gt3', audirs5: 'rs5dtm',
+    // v1.6.103: der Porsche 992 GT3 R nutzt denselben Boxer-6-Klang wie der Boxer 96 (Porsche 911 GT3).
+    p992gt3r: 'p992gt3r',
+    // v1.6.85 (Issue #17): Ferrarireihe (V8) bzw. V6 wie der Lynx 220 / Jaguar XJ220.
+    // v1.6.92 BESTELLT: die drei neuen Speed-Dreams-Autos mit ihrem eigenen Motorklang
+    // (sd_cavallo/sd_nsx/sd_spirit) statt der Ersatzmotoren.
+    cavallo360: 'sd_cavallo', nsx: 'sd_nsx', spirit300: 'sd_spirit',
+    // v1.6.96 BESTELLT: der Archer R-9 mit seinem eigenen V12 (sd_archer).
+    archerr9: 'sd_archer',
+    // v1.6.99 BESTELLT: sechs weitere Speed-Dreams-Autos. Der Morley R900 nennt in der .xml als engine
+    // sample v8-ears68.wav - dieselbe Aufnahme wie sd_v8muscle. Der Vortex GT, Kongei KK8S und die
+    // Carson Tuners Edition bekommen ihren eigenen Klang (sd_vortex/sd_kongei/sd_carson). FMC Centre 04
+    // und Saxxon Hatcho (2,0 l Reihen-4) haben ihre Aufnahme (ford2c.wav/206_engine.wav) nur in der
+    // geteilten data/sound, die hier nicht vorliegt - sie laufen mit dem Ford-Reihenmotor (capri_zakspeed).
+    morley900: 'sd_v8muscle', vortexgt: 'sd_vortex', kongei: 'sd_kongei', carson96: 'sd_carson',
+    fmccentre04: 'capri_zakspeed', saxxon: 'capri_zakspeed' };
   function vfMotorFest() { return VF_MOTOR_FEST[vfAutoWahl()] || ''; }
   // Die echte Neigung eines GT1 ist klein (0,5 Grad Rollen bei 1,5 g) und bei Modellgroesse unsichtbar.
   // Der Faktor vergroessert nur den AUSSCHLAG; Federraten, Daempfer und Zeitverhalten bleiben die echten.
@@ -1970,7 +2257,9 @@
   // So weit (s) voraus liest der NPC sein Zieltempo: die Bremse wirkt verhaeltnisgleich zum Fehlbetrag,
   // also traf er mit 0,3 s zu spaet ein (gemessen 15,6 m/s^2 statt 13 am Kurveneingang).
   const VF_NPC_VORAUS_S = 0.5;
+  var vfNpcFest = null;   // v1.7.8: Meisterschaft/Karriere legen die Zahl fest (3), sonst die Wahl in der Garage
   function vfNpcAnzahl() {
+    if (typeof vfNpcFest === 'number') return vfNpcFest;
     try { const v = +localStorage.getItem(VF_NPC_STORE); return (v >= 0 && v <= 3) ? v : 3; } catch (e) { return 3; }
   }
   // Handling-Modus (v1.1.52): das Fahrmodell wie in ACC, und eine zweite, insgesamt schnellere
@@ -1982,7 +2271,8 @@
   // ACC). Die Kennung 'gran' bleibt, damit eine gespeicherte Wahl weiter gilt.
   // v1.6.25 (Issue #9) BESTELLT: "Schnell" heisst "Pacejka" - die Kennung 'schnell' bleibt (gespeicherte Wahl).
   const VF_HANDLING_MODI = [{ id: 'gt3', name: 'GT3' }, { id: 'schnell', name: 'Pacejka (wie echte CH Autos, WIP)' },
-                            { id: 'librecorsa', name: 'LibreCorsa GT3 (WIP)' }, { id: 'drift', name: 'Drift (WIP)' }];
+                            { id: 'librecorsa', name: 'LibreCorsa GT3 (WIP)' }, { id: 'drift', name: 'Drift (WIP)' },
+                            { id: 'rcdrift', name: 'RC DRIFT (WIP)' }];
   // v1.5.25: Gran Hybrismo und Assetto Carrera sind entfernt; eine gespeicherte Wahl faehrt als LibreCorsa GT3.
   const VF_HANDLING_ENTFERNT = { gran: 'librecorsa', acc: 'librecorsa' };
   // Abtrieb fuer Profile ohne eigene Werte (VF_GT3 hat kein kV/kH): N je (m/s)^2 je Achse, etwa
@@ -2018,11 +2308,12 @@
   // aus, qualität (nicht performance)". Ohne eigene Wahl gilt Quality; die Bildraten-Wache (vfWacheMessen) schaltet auf
   // schwachen Geraeten Effekte ab. Wer Performance gewaehlt hat, behaelt es.
   const VF_GRAFIK_STORE = 'omegasim-vf-grafik';
-  const VF_GRAFIK_MODI = [{ id: 'perf', name: 'Performance' }, { id: 'qual', name: 'Quality' }];
+  // v1.7.17: dazu Ultra (WIP, 60g-ultra.js) - Quality plus Rauch-Sprites, Reifenspuren und mehr Aufloesung.
+  const VF_GRAFIK_MODI = [{ id: 'perf', name: 'Performance' }, { id: 'qual', name: 'Quality' }, { id: 'ultra', name: 'Ultra (WIP)' }];
   function vfGrafik() {
-    try { const v = localStorage.getItem(VF_GRAFIK_STORE); return v === 'perf' ? 'perf' : 'qual'; } catch (e) { return 'qual'; }
+    try { const v = localStorage.getItem(VF_GRAFIK_STORE); return v === 'perf' ? 'perf' : v === 'ultra' ? 'ultra' : 'qual'; } catch (e) { return 'qual'; }
   }
-  function vfGrafikQual() { return vfGrafik() === 'qual'; }
+  function vfGrafikQual() { return vfGrafik() !== 'perf'; }
   function vfGrafikSetzen(id) {
     try { localStorage.setItem(VF_GRAFIK_STORE, id); } catch (e) { /* egal */ }
   }
@@ -2256,6 +2547,13 @@
         // Gelbe Flagge / Einfuehrungsrunde: Zieltempo deckeln (wie die Geister unter ghostTick).
         if (gelb) ziel = Math.min(ziel, vfGelbZiel());
         else if (formation) ziel = Math.min(ziel, vfFormationZiel());
+        // v1.7.4: Abstand zum Auto davor in derselben Spur (vfNpcVerkehrPlanen): darunter dessen Tempo, je enger desto
+        // langsamer (Folgeabstand = halbe Wagenlaenge plus 0,45 s Fahrweg, wie LibreCorsa-NPCs mit Zeitluecke).
+        if (npc.vorder) {
+          const soll = VF_AUTO.L * VF_NPC_ABSTAND.min + Math.max(0, v) * K * VF_NPC_ABSTAND.zeit;
+          const lu = npc.vorder.luecke;
+          if (lu < soll) ziel = Math.min(ziel, npc.vorder.kmh * Math.max(0, Math.min(1, lu / soll)));
+        }
         const fehl = ziel - v;
         const throttle = fehl > 0 ? Math.min(1, fehl / (top * 0.06)) : 0;
         const brake = fehl < -top * 0.01 ? Math.min(1, -fehl / (top * 0.05)) : 0;
@@ -2273,6 +2571,8 @@
     const hier = vfNpcPunkt(B, npc.s, npc.idx);
     npc.idx = hier.j;
     npc.x = hier.x; npc.y = hier.y;
+    // v1.7.4: Spurwechsel zum Ueberholen/Ausweichen (npc.versatz quer zur eigenen Spur, vfNpcVerkehrPlanen).
+    if (npc.versatz && nrm && nrm[hier.j]) { npc.x += nrm[hier.j].x * npc.versatz; npc.y += nrm[hier.j].y * npc.versatz; }
     // Fahrtrichtung aus der Spur 1,5 Einheiten davor und dahinter: stetig, statt von Punkt zu Punkt
     // um bis zu 6 Grad zu springen.
     const a = vfNpcPunkt(B, npc.s - 1.5, hier.j), b = vfNpcPunkt(B, npc.s + 1.5, hier.j);
@@ -2288,6 +2588,431 @@
     const grenze = (npc.P ? npc.P.lenkGrad : 21) * Math.PI / 180;
     npc.lenkWinkel = Math.max(-grenze, Math.min(grenze, Math.atan(achse * k)));
     return npc;
+  }
+  // ---- v1.7.4: NPCs RESPEKTIEREN DEN SPIELER ------------------------------------------------------------------------
+  // GEMELDET: "virtuelle NPCs schieben mich weg -> machen, dass NPCs Abstand halten (entweder wie im echten Fahren oder
+  // wie bei LibreCorsa), ausweichen; auch NPC-Neigung auf min setzen, wenn ich sie hinten anstupse, sollen sie
+  // rausfliegen." Bisher kannte jeder NPC nur seine Spur: kein Abstand, kein Ausweichen, und bei Kontakt wurde nur der
+  // Spieler weggeschoben. Jetzt je Bild (vfNpcVerkehrPlanen): alle Autos auf einer gemeinsamen Laengsachse (Bogenlaenge
+  // der Mittellinie) und quer zur Mittellinie; je NPC das naechste Auto VOR ihm in seiner Breite -> Folgeabstand
+  // (vfNpcSteuern). Ist es langsamer und die andere Spur frei, wechselt er hinueber (npc.versatz, 1,2 s) und spaeter
+  // zurueck. Faehrt ein NPC auf, weicht ER (Kontakt in vfVerkehr). Stoesst der Spieler einen NPC kraeftig von hinten an,
+  // fliegt der NPC heraus (vfNpcRaus): er dreht sich neben der Bahn aus und setzt nach 2,6 s auf seiner Spur neu an.
+  const VF_NPC_ABSTAND = { zeit: 0.45, min: 0.5, voraus: 6, breite: 1.15, ueberhol: 2.5, spurS: 1.2 };
+  const VF_NPC_RAUS = { vnMs: 2.5, ms: 2600 };
+  const VF_NPC_NEIGUNG = 0.5;   // sichtbare Neigung der NPCs (das eigene Auto: Optionen "Neigung sichtbar", ab 1)
+  function vfNpcVerkehrPlanen(dt) {
+    const R = VF.npcRunde || 1, L = VF_AUTO.L, Bq = VF_AUTO.B * VF_NPC_ABSTAND.breite;
+    const autos = [];
+    if (VF.aktiv && !VF.hubschrauber && VF.pts && VF.pts[VF.idx] && VF.nrm[VF.idx]) {
+      const p = VF.pts[VF.idx], nr = VF.nrm[VF.idx];
+      autos.push({ wer: null, s: VF.npcBogen[VF.idx] || 0, q: (VF.x - p.x) * nr.x + (VF.y - p.y) * nr.y, kmh: Math.max(0, physEngine.state.speedKmh || 0) });
+    }
+    for (const n of VF.npcs) {
+      if (n.koAus || n.derbyAus || n.raus) continue;
+      autos.push({ wer: n, s: VF.npcBogen[n.idx] || 0, q: (n.offset || 0) + (n.versatz || 0), kmh: n.kmh || 0 });
+    }
+    const vorn = (a, b) => { let d = (b.s - a.s) % R; if (d < 0) d += R; return d; };   // wie weit b vor a liegt
+    for (const n of VF.npcs) {
+      n.vorder = null;
+      if (n.koAus || n.derbyAus || n.raus) continue;
+      const ich = autos.find((a) => a.wer === n);
+      if (!ich) continue;
+      let best = null;
+      for (const a of autos) {
+        if (a === ich || Math.abs(a.q - ich.q) >= Bq) continue;
+        const d = vorn(ich, a);
+        if (d > L * VF_NPC_ABSTAND.voraus) continue;
+        if (!best || d < best.d) best = { d, kmh: a.kmh, spieler: !a.wer };
+      }
+      if (best) n.vorder = { luecke: best.d - L, kmh: best.kmh, spieler: best.spieler };
+      const spurFrei = (q, vor, hinter) => !autos.some((a) => a !== ich && Math.abs(a.q - q) < Bq && (vorn(ich, a) < L * vor || vorn(a, ich) < L * hinter));
+      // Ausweichen, wenn das Auto davor langsamer ist als das, was der NPC hier fahren will (auch aus dem Stand: ein
+      // stehender Spieler mitten auf der Bahn). Ziele quer: die andere Spur und weiter aussen, aber auf dem Asphalt.
+      const will = (n.bahn && n.bahn.v ? n.bahn.v[n.idx] : (n.kmh || 0)) * (n.faktor || 1);
+      if (!n.versatzZiel && best && best.d < L * VF_NPC_ABSTAND.ueberhol && best.kmh < will * 0.9) {
+        const rand = TRACK_HALF_W - VF_AUTO.B / 2 - 0.4;
+        const ziele = [-(n.offset || 0), 7, -7, n.offset || 0].filter((q) => Math.abs(q) <= rand && Math.abs(q - ich.q) > 0.5)
+          .sort((p, q) => Math.abs(p - ich.q) - Math.abs(q - ich.q));
+        const frei = ziele.find((q) => spurFrei(q, 3, 1.5));
+        if (frei !== undefined) n.versatzZiel = frei - (n.offset || 0);
+      } else if (n.versatzZiel && (!best || best.d > L * 3) && spurFrei(n.offset || 0, 2, 1.5)) n.versatzZiel = 0;
+      const sp = 2 * Math.max(1, Math.abs(n.offset || 3)) / VF_NPC_ABSTAND.spurS;
+      const dv = (n.versatzZiel || 0) - (n.versatz || 0);
+      n.versatz = (n.versatz || 0) + Math.sign(dv) * Math.min(Math.abs(dv), sp * Math.max(0, dt || 0));
+    }
+  }
+  // v1.7.10: Motorstimmen der NPCs (vfNpcStimmeTick, 80-sound.js): Lautstaerke nach Abstand (voll bis 2 Wagenlaengen,
+  // still ab 14), Seite nach der Lage quer zum eigenen Auto. Ausgeschiedene NPCs verstummen.
+  function vfNpcStimmen() {
+    if (typeof vfNpcStimmeTick !== 'function' || !VF.npcs) return;
+    const h = VF.h * Math.PI / 180, latX = Math.cos(h), latY = Math.sin(h), L = VF_AUTO.L;
+    for (const n of VF.npcs) {
+      if (n.koAus || n.derbyAus) { if (n.stimme) vfNpcStimmeStopp(n); continue; }
+      const dx = n.x - VF.x, dy = n.y - VF.y, d = Math.hypot(dx, dy);
+      const nah = Math.max(0, Math.min(1, 1 - (d - 2 * L) / (12 * L)));
+      const pan = d > 0.01 ? (dx * latX + dy * latY) / d : 0;
+      vfNpcStimmeTick(n, VF_MOTOR_FEST[n.auto] || '', nah, pan);
+    }
+  }
+  // ---- GETEILTER BILDSCHIRM (v1.7.24, WIP) ---------------------------------------------------------------------------
+  // BESTELLT: "Split screen layout: side by side, only if two gamepads are connected, then automatically show split screen
+  // and give both players the same car and drive feel." Beim Start einer virtuellen Fahrt mit zwei Gamepads (gemappte
+  // zaehlen; Windows listet ein Pad manchmal zweimal) fahren zwei Spieler nebeneinander: links Spieler 1, rechts Spieler 2.
+  //   - Eingabe: der Zwei-Spieler-Modus der echten Fahrt (zweiSpieler, padsFuerSpieler): Pad 1 faehrt Spieler 1, Pad 2
+  //     (Belegung bindings2) Spieler 2 ueber p2Steer/p2Throttle. Waehrend der Fahrt an, danach zurueck.
+  //   - Motor: physEngine2 mit der Einstellung von Spieler 1 (gleiches Auto, gleiches Fahrgefuehl), gerechnet in
+  //     physicsStepVon(Platz 2) im 45-ms-Takt (vfPaket); sein Motorton ist die zweite Stimme (stimmeZwei).
+  //   - Fahrzeug: derselbe Schritt wie Spieler 1 (vfSpielerSchritt), mit dem Zustand von Spieler 2: vfSplitTausch tauscht
+  //     die Felder in VF_SPLIT_FELDER, steerX/throttleY mit p2Steer/p2Throttle und physEngine mit physEngine2 - und gleich
+  //     danach zurueck. So gelten Fahrphysik, Drift, Bruecke, Abseits und Randstein unveraendert fuer beide.
+  //   - Bild: zwei Haelften mit eigener Kamera (vfAnsichtMalen); jede zeigt auch das andere Auto; Schatten je Haelfte.
+  //   - Runden von Spieler 2 an der Ziellinie (VF.zielIdx), Anzeige rechts unten; Beruehrung schiebt beide auseinander.
+  //   - Ohne NPCs, ohne Box fuer Spieler 2, nicht in AR, Studie, Challenge/Rennen der App, Helikopter und Tutorial.
+  const VF_SPLIT_FELDER = ['x', 'y', 'h', 'idx', 'dyn', 'dp', 'dpKmh', 'lenkIst', 'lhV', 'lenkWinkel', 'physRest', 'teilschritte', 'raddreh', 'feder',
+    'pitch', 'ax', 'ay', 'tyreTemp', 'handbremse', 'rueckGas', 'rueckLief', 'rueckHalt', 'abseits', 'abseitsSeit', 'kerbJetzt', 'kerbSeit', 'wandSeit',
+    'spurLetzt', 'driftHitze', 'rauchSoll', 'splits', 'kam', 'dreh', 'drehLos', 'stick', 'stickL', 'tasten', 'fahrer', 'fahrerZoom', 'tv', 'kEff', 'fovPlus'];
+  function vfPadZahl() {
+    let l = [];
+    try { l = typeof padsSortiert === 'function' ? padsSortiert() : Array.from(navigator.getGamepads ? navigator.getGamepads() : []).filter(Boolean); } catch (e) { l = []; }
+    const g = l.filter((p) => p && p.mapping === 'standard');
+    return g.length || l.length;
+  }
+  function vfSplitMoeglich(opts) {
+    opts = opts || {};
+    if (opts.ar || opts.marker || opts.studie || opts.extern || VF.hubschrauber) return false;
+    if (typeof vfTutLaeuft === 'function' && vfTutLaeuft()) return false;
+    return vfPadZahl() >= 2;
+  }
+  function vfSplitKlon(v) { return v && typeof v === 'object' ? JSON.parse(JSON.stringify(v)) : v; }
+  function vfSplitStarten(start) {
+    // Spieler 2 eine Reihe hinter Spieler 1, seitlich versetzt (wie die erste NPC-Reihe).
+    const i2 = vfGridKachel(start, 1), p = VF.pts[i2], n = VF.nrm[i2], quer = Math.min(5.5, TRACK_HALF_W * 0.5);
+    const S = {};
+    VF_SPLIT_FELDER.forEach((k) => { S[k] = vfSplitKlon(VF[k]); });
+    Object.assign(S, { x: p.x + n.x * quer, y: p.y + n.y * quer, h: p.heading, idx: i2, dyn: { vy: 0, r: 0 }, dp: null, lenkIst: 0, physRest: 0,
+      raddreh: 0, feder: null, pitch: 0, ax: 0, ay: 0, abseits: false, kam: null, splits: [], stick: null, tasten: {}, spurLetzt: null, driftHitze: 0 });
+    VF.p2 = { s: S, idxVor: undefined, rundeAb: 0, letzte: null, beste: null, runden: 0, zweiVorher: typeof zweiSpieler !== 'undefined' ? zweiSpieler : false,
+      kontaktAt: 0, getauscht: false };
+    // Gleiches Auto, gleiches Fahrgefuehl: die Einstellung von Spieler 1 ohne die eigene Ueberlagerung von Spieler 2.
+    Object.assign(physEngine2.config, physEngine.config);
+    if (Array.isArray(physEngine.config.gears)) physEngine2.config.gears = physEngine.config.gears.map((g) => Object.assign({}, g));
+    if (typeof physEngine2.reset === 'function') physEngine2.reset();
+    if (typeof physEngine2.calibrateAccel === 'function') { try { physEngine2.calibrateAccel(); } catch (e) { /* egal */ } }
+    physEngine2.state.speedKmh = 0;
+    p2Steer = 0; p2Throttle = 0;
+    zweiSpieler = true;
+    try { const z = zusatzPlatz(2); z.lastTime = null; } catch (e) { /* egal */ }
+    if (VF.schicht) {
+      VF.schicht.classList.add('vf-split');
+      const d = document.createElement('div');
+      d.className = 'vf-p2hud vf-kachel';
+      d.setAttribute('data-i18n-skip', '');
+      d.innerHTML = '<div class="vf-p2-kopf">' + t('Spieler') + ' 2 <span class="wip-tag">WIP</span></div>'
+        + '<div class="vf-p2-werte"><b class="vf-p2-tempo">0</b><span>km/h</span><b class="vf-p2-gang">N</b></div>'
+        + '<div class="vf-p2-zeiten"><span>' + t('Runde') + ' <b class="vf-p2-runde">0</b></span><span>' + t('Letzte') + ' <b class="vf-p2-letzte">–</b></span>'
+        + '<span>' + t('Beste') + ' <b class="vf-p2-beste">–</b></span></div>';
+      VF.schicht.appendChild(d);
+      const l = document.createElement('div'); l.className = 'vf-p1-marke'; l.setAttribute('data-i18n-skip', ''); l.textContent = t('Spieler') + ' 1';
+      VF.schicht.appendChild(l);
+      VF.p2.hud = d;
+    }
+    showHudToast(t('Zwei Controller: geteilter Bildschirm (WIP)'));
+  }
+  // Tauscht Spieler 2 in VF hinein (und beim zweiten Ruf wieder heraus).
+  function vfSplitTausch() {
+    const P = VF.p2;
+    if (!P) return;
+    const S = P.s;
+    for (const k of VF_SPLIT_FELDER) { const a = VF[k]; VF[k] = S[k]; S[k] = a; }
+    const sx = steerX; steerX = p2Steer; p2Steer = sx;
+    const ty = throttleY; throttleY = p2Throttle; p2Throttle = ty;
+    const e = physEngine; physEngine = physEngine2; physEngine2 = e;
+    P.getauscht = !P.getauscht;
+  }
+  // Aus vfPaket (45 ms): Motor von Spieler 2 rechnen (nicht waehrend Laden, Ampel, Pause), zweite Stimme starten.
+  function vfSplitTakt() {
+    if (!VF.p2 || VF.laedt || VF.ampel || VF.p2.getauscht) return;
+    try { physicsStepVon(zusatzPlatz(2)); } catch (e) { /* beim Laden */ }
+    try {
+      if (typeof stimmeZwei !== 'undefined' && !stimmeZwei.nodes && typeof sampleEngine !== 'undefined' && sampleEngine.car && typeof stimmeZweiAusgang === 'function')
+        startSampleEngineIn(stimmeZwei, sampleEngine.car, stimmeZweiAusgang);
+    } catch (e) { /* ohne Ton */ }
+  }
+  // Aus vfBild: Spieler 2 einen Schritt fahren lassen, Runde zaehlen, Beruehrung, Anzeige.
+  function vfSplitSchritt(dt) {
+    const P = VF.p2;
+    if (!P) return;
+    vfSplitTausch();
+    try {
+      vfSpielerSchritt(dt, physEngine.state, 2);
+      vfSplitRunde(P);
+    } finally { vfSplitTausch(); }
+    vfSplitKontakt(P);
+    vfSplitHud(P);
+  }
+  // Runde von Spieler 2: Ueberfahrt der Ziellinie (VF.zielIdx) vorwaerts; die erste startet die Uhr.
+  function vfSplitRunde(P) {
+    const n = VF.pts.length, z = VF.zielIdx || 0, alt = P.idxVor, neu = VF.idx;
+    P.idxVor = neu;
+    if (alt === undefined) return false;
+    const d = ((neu - alt) % n + n) % n;
+    if (d === 0) return false;
+    // Weg seit der letzten Ueberfahrt (rueckwaerts zieht ab): eine Runde zaehlt erst nach mindestens halber Strecke,
+    // sonst gaebe Zuruecksetzen ueber die Linie und wieder vorwaerts eine Runde.
+    if (d > n / 2) { P.weg = (P.weg || 0) - (n - d); return false; }
+    P.weg = (P.weg || 0) + d;
+    const k = ((z - alt) % n + n) % n;
+    if (k === 0 || k > d) return false;
+    if (P.rundeAb && P.weg < n * 0.5) return false;
+    P.weg = 0;
+    const jetzt = rennZeitJetzt();
+    if (P.rundeAb) {
+      P.letzte = jetzt - P.rundeAb;
+      if (P.beste === null || P.letzte < P.beste) P.beste = P.letzte;
+      P.runden++;
+      padRumble(0.2, 0.2, 80, 'meldung', 2);
+    }
+    P.rundeAb = jetzt;
+    return true;
+  }
+  // Beruehrung der beiden Spielerautos: auseinanderschieben, beide etwas bremsen, Crash-Ton.
+  function vfSplitKontakt(P) {
+    const o = P.s, dx = o.x - VF.x, dy = o.y - VF.y, d = Math.hypot(dx, dy), min = VF_AUTO.B * 1.05;
+    if (!(d < min) || d < 1e-6) return false;
+    const ueber = (min - d) / 2, ux = dx / d, uy = dy / d;
+    VF.x -= ux * ueber; VF.y -= uy * ueber; o.x += ux * ueber; o.y += uy * ueber;
+    physEngine.state.speedKmh *= 0.9; physEngine2.state.speedKmh *= 0.9;
+    if (VF.dp) VF.dp.vx *= 0.9;
+    if (o.dp) o.dp.vx *= 0.9;
+    const jetzt = rennZeitJetzt();
+    if (jetzt - P.kontaktAt > 400) {
+      P.kontaktAt = jetzt;
+      if (typeof playCrashFxStaerke === 'function') playCrashFxStaerke(3);
+      vfUltraFunken((VF.x + o.x) / 2, (VF.y + o.y) / 2, 14, 0.6);   // v1.7.26
+      padRumble(0.5, 0.5, 60, 'crash', 1); padRumble(0.5, 0.5, 60, 'crash', 2);
+    }
+    return true;
+  }
+  function vfSplitHud(P) {
+    const d = P.hud;
+    if (!d) return;
+    const jetzt = performance.now();
+    if (P.hudAt && jetzt - P.hudAt < 90) return;
+    P.hudAt = jetzt;
+    const st = physEngine2.state || {};
+    const zeit = (ms) => (ms === null || ms === undefined ? '–' : (typeof vfZeitAcc === 'function' ? vfZeitAcc(ms, 3) : (ms / 1000).toFixed(3)));
+    const set = (sel, v) => { const e = d.querySelector(sel); if (e && e.textContent !== v) e.textContent = v; };
+    set('.vf-p2-tempo', String(Math.round(Math.abs(st.speedKmh || 0) * TACHO_SCALE * (VF.tempoFaktor || 1))));
+    set('.vf-p2-gang', st.gearLabel !== undefined ? String(st.gearLabel) : (st.driveMode === 'reverse' ? 'R' : String((st.currentGear || 0) + 1)));
+    set('.vf-p2-runde', String(P.runden));
+    set('.vf-p2-letzte', zeit(P.letzte));
+    set('.vf-p2-beste', zeit(P.beste));
+  }
+  // Das andere Spielerauto in der Szene (Spieler 2 in der linken, Spieler 1 in der rechten Haelfte).
+  function vfSplitAndererMalen(gl, pv, blick, auge) {
+    if (!VF.p2 || !VF.modell || !VF.tprog) return;
+    const o = VF.p2.s;
+    const bremst = !!(physEngine2.outputs && physEngine2.outputs.lights && physEngine2.outputs.lights.brake);
+    vfModellZeichnen(gl, pv, blick, VF.modell, VF.tprog, o.x, o.y, o.h, o.feder, o.lenkWinkel, o.raddreh, VF.radModell,
+      vfLichtMitHupe(!!headlightsOn), bremst, vfFederSicht(), o.pitch || 0, auge, vfLack(), null);
+  }
+  function vfSplitEnde() {
+    const P = VF.p2;
+    if (!P) return;
+    if (P.getauscht) vfSplitTausch();
+    zweiSpieler = P.zweiVorher;
+    p2Steer = 0; p2Throttle = 0;
+    try { if (typeof stimmeZweiStoppen === 'function') stimmeZweiStoppen(); } catch (e) { /* egal */ }
+    try { physEngine2.reset(); } catch (e) { /* egal */ }
+    VF.p2 = null; VF.splitWunsch = false;
+  }
+  // ---- v1.7.10: PROBEFAHRT IM VIRTUELLEN TUTORIAL (WIP) ---------------------------------------------------------------
+  // BESTELLT: "Erweitere das virtuelle Tutorial um das eigentliche Fahren (mit Vulture auf der Fallback Strecke). Dabei
+  // kurz fahren, lenken, normaler Fahrmodus, dann Drift Modus, dann Helikopter. Weiterhin nur Text." Nach den Karten von
+  // K_VIRTUELL (51b-tutorial.js) startet vfTutStarten eine Trainingsfahrt ohne NPCs auf Balkonia (VF_ERSATZ_CODE) mit
+  // dem Vulture. Eine Karte oben in der Mitte sagt den Schritt an; jeder Schritt prueft, was der Fahrer wirklich tut
+  // (vfTutTick aus vfBild). Der Helikopter braucht eine eigene Fahrt (er ist ein eigenes "Auto", nur im Training).
+  // Auto, Fahrgefuehl und Renntyp werden vorher gesichert und am Ende (auch bei Abbruch mit Options/Esc) zurueckgestellt.
+  const VF_TUT_SCHRITTE = [
+    { ton: 'vt_gas', id: 'gas', titel: 'Losfahren', text: 'Gib Gas, bis der Tacho 60 km/h zeigt: Gamepad R2, Tastatur Pfeil hoch, am Handy die rechte Fläche nach oben schieben.',
+      fertig: (z) => z.kmh >= 60 },
+    { ton: 'vt_lenk', id: 'lenk', titel: 'Lenken', text: 'Lenke einmal deutlich nach links und einmal nach rechts: Gamepad linker Stick, Tastatur Pfeile links und rechts, am Handy die linke Fläche oder Neigen.',
+      fertig: (z) => z.links && z.rechts },
+    { ton: 'vt_runde', id: 'runde', titel: 'Normales Fahren', text: 'Das ist der normale Fahrmodus (GT3). Fahr bis über Start/Ziel und bleib auf der Bahn. Bremsen: Gamepad L2, Tastatur Pfeil runter, am Handy die rechte Fläche nach unten.',
+      fertig: (z) => z.linie },
+    { ton: 'vt_drift', id: 'drift', titel: 'Drift-Modus', text: 'Jetzt der Drift-Modus: das Heck bricht leichter aus. In der Kurve einlenken, Gas geben und den Drift mit Gegenlenken halten, bis der Balken voll ist.',
+      hand: 'drift', dauer: 1.5, fertig: (z) => z.drift >= 1.5 },
+    { ton: 'vt_heli', id: 'heli', titel: 'Helikopter', text: 'Zum Schluss der RC Stunt Copter: linker Stick steigen und drehen, rechter Stick neigen und rollen. Flieg tief durch das erste Tor.',
+      heli: true, fertig: (z) => z.tore >= 1 },
+  ];
+  let vfTut = null;
+  function vfTutLaeuft() { return !!vfTut; }
+  function vfTutSichern() {
+    const ls = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+    const rm = $('race-mode');
+    return { auto: ls(VF_AUTO_STORE), hand: ls(VF_HANDLING_STORE), renntyp: rm ? rm.value : null };
+  }
+  function vfTutZurueck(s) {
+    if (!s) return;
+    const setz = (k, v) => { try { if (v === null || v === undefined) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* privat */ } };
+    setz(VF_AUTO_STORE, s.auto);
+    setz(VF_HANDLING_STORE, s.hand);
+    vfHandlingCache = null;
+    const rm = $('race-mode');
+    if (rm && s.renntyp !== null) rm.value = s.renntyp;
+  }
+  // Startet die Fahrt fuer den aktuellen Schritt (Auto oder Helikopter). Training, keine NPCs, Balkonia.
+  function vfTutFahrt() {
+    const s = VF_TUT_SCHRITTE[vfTut.i];
+    try { localStorage.setItem(VF_AUTO_STORE, s && s.heli ? VF_HELIKOPTER : 'v5r'); } catch (e) { /* privat */ }
+    vfHandlingSetzen((s && s.hand) || 'gt3');
+    const rm = $('race-mode');
+    if (rm) rm.value = 'practice';
+    vfNpcFest = 0;
+    const p = codeToTrack(VF_ERSATZ_CODE);
+    vfTut.heli = !!(s && s.heli);
+    vfTut.karte = null;
+    return virtuellStarten({ tiles: p && p.tiles });
+  }
+  function vfTutStarten() {
+    if (VF.aktiv || vfTut) return false;
+    vfTut = { i: 0, vorher: vfTutSichern(), z: null, wechsel: false, fertigAb: 0 };
+    vfTutSchrittNeu();
+    if (!vfTutFahrt()) { vfTutEnde(false); return false; }
+    return true;
+  }
+  function vfTutSchrittNeu() {
+    vfTut.z = { kmh: 0, links: false, rechts: false, linie: false, drift: 0, tore: 0, rundeAb: VF.rundeAb || null };
+    vfTut.karte = null;
+  }
+  // Die Karte in der Fahrt (in VF.schicht, neu nach jedem Neustart der Fahrt).
+  function vfTutKarte() {
+    if (!VF.schicht) return null;
+    if (vfTut.karte && vfTut.karte.isConnected) return vfTut.karte;
+    const s = VF_TUT_SCHRITTE[vfTut.i];
+    const d = document.createElement('div');
+    d.className = 'vf-tut';
+    d.setAttribute('data-i18n-skip', '');
+    // v1.7.38: standardmaessig zugeklappt (nur Kopfzeile am oberen Rand); der Knopf klappt auf, der Zustand gilt fuer
+    // die weiteren Schritte dieser Probefahrt (vfTut.offen).
+    const offen = !!vfTut.offen;
+    d.classList.toggle('vf-tut-zu', !offen);
+    d.innerHTML = '<div class="vf-tut-kopf"><span class="vf-tut-nr"></span><b class="vf-tut-titel"></b> <span class="wip-tag">WIP</span>'
+      + '<button type="button" class="vf-tut-klapp" aria-expanded="' + offen + '" aria-label="' + t(offen ? 'Einklappen' : 'Ausklappen') + '" title="' + t(offen ? 'Einklappen' : 'Ausklappen') + '">' + (offen ? '▴' : '▾') + '</button></div>'
+      + '<div class="vf-tut-text"></div><i class="vf-tut-bar"><i></i></i>'
+      + '<div class="vf-tut-knoepfe"><button type="button" class="vf-tut-weiter">' + t('Nächster Schritt') + ' ▶</button>'
+      + '<button type="button" class="vf-tut-ende">' + t('Tutorial beenden') + '</button></div>';
+    d.querySelector('.vf-tut-nr').textContent = s ? (vfTut.i + 1) + ' / ' + VF_TUT_SCHRITTE.length : '';
+    d.querySelector('.vf-tut-titel').textContent = s ? t(s.titel) : t('Probefahrt');
+    d.querySelector('.vf-tut-text').textContent = s ? t(s.text) : t('Geschafft! Deine Einstellungen sind wieder da.');
+    d.querySelector('.vf-tut-bar').hidden = !(s && s.dauer);
+    d.querySelector('.vf-tut-knoepfe').hidden = !s;
+    d.querySelector('.vf-tut-weiter').addEventListener('click', (e) => { e.stopPropagation(); vfTutWeiter(); });
+    d.querySelector('.vf-tut-klapp').addEventListener('click', (e) => { e.stopPropagation(); vfTutKlappen(d); });
+    d.querySelector('.vf-tut-ende').addEventListener('click', (e) => { e.stopPropagation(); setTimeout(() => vfTutEnde(true), 0); });
+    VF.schicht.appendChild(d);
+    vfTut.karte = d;
+    // v1.7.28: der Schritt wird vorgelesen (Clip; Spanisch ueber die Geraetestimme).
+    if (typeof tutSprechenEcht === 'function') {
+      const ton = s ? s.ton : 'vt_fertig', text = s ? s.text : 'Geschafft! Deine Einstellungen sind wieder da.';
+      Promise.resolve(typeof tutClipsLaden === 'function' ? tutClipsLaden() : null).then(() => { if (vfTut && vfTut.karte === d) tutSprechenEcht(ton, text); });
+    }
+    return d;
+  }
+  function vfTutKlappen(d) {
+    if (!vfTut) return;
+    vfTut.offen = !vfTut.offen;
+    d.classList.toggle('vf-tut-zu', !vfTut.offen);
+    const b = d.querySelector('.vf-tut-klapp');
+    if (b) {
+      const ti = t(vfTut.offen ? 'Einklappen' : 'Ausklappen');
+      b.textContent = vfTut.offen ? '▴' : '▾'; b.title = ti; b.setAttribute('aria-label', ti); b.setAttribute('aria-expanded', String(vfTut.offen));
+    }
+  }
+  // Aus vfBild, je Bild: Zustand messen, Schritt pruefen.
+  function vfTutTick(dt) {
+    if (!vfTut || !VF.aktiv || VF.laedt) return;
+    const karte = vfTutKarte();
+    const s = VF_TUT_SCHRITTE[vfTut.i];
+    if (!s) {   // fertig: die Abschlusskarte kurz zeigen, dann aufraeumen
+      if (!vfTut.fertigAb) vfTut.fertigAb = performance.now();
+      else if (performance.now() - vfTut.fertigAb > 2500) { vfTut.fertigAb = Infinity; setTimeout(() => vfTutEnde(true), 0); }
+      return;
+    }
+    const z = vfTut.z, st = (typeof physEngine !== 'undefined' && physEngine && physEngine.state) || {};
+    z.kmh = Math.abs(st.speedKmh || 0) * TACHO_SCALE * (VF.tempoFaktor || 1);
+    const l = VF.lenkIst || 0;
+    if (l < -0.5) z.links = true;
+    if (l > 0.5) z.rechts = true;
+    if (VF.rundeAb && VF.rundeAb !== z.rundeAb) z.linie = true;
+    if (VF.dp && VF.dp.vx > 4) {
+      const winkel = Math.atan2(Math.abs(VF.dp.vy || 0), VF.dp.vx) * 180 / Math.PI;
+      z.drift = winkel > 12 ? z.drift + dt : Math.max(0, z.drift - dt * 0.5);
+    } else z.drift = Math.max(0, z.drift - dt * 0.5);
+    z.tore = VF.hubTore ? VF.hubTore.naechstes : 0;
+    if (s.dauer && karte) { const b = karte.querySelector('.vf-tut-bar > i'); if (b) b.style.width = Math.round(Math.min(1, z.drift / s.dauer) * 100) + '%'; }
+    if (s.fertig(z)) vfTutWeiter();
+  }
+  function vfTutWeiter() {
+    if (!vfTut) return;
+    const war = VF_TUT_SCHRITTE[vfTut.i];
+    vfTut.i++;
+    const s = VF_TUT_SCHRITTE[vfTut.i];
+    if (typeof vfHubBling === 'function' && war) { try { vfHubBling(true); } catch (e) { /* ohne Ton */ } }
+    if (vfTut.karte) { vfTut.karte.remove(); vfTut.karte = null; }
+    vfTutSchrittNeu();
+    if (!s) return;
+    if (!!s.heli !== vfTut.heli) {
+      // Helikopter: eigene Fahrt. Erst nach dem Bild beenden (vfBild laeuft gerade), dann neu starten.
+      vfTut.wechsel = true;
+      setTimeout(() => {
+        if (!vfTut) return;
+        virtuellBeenden();
+        vfTut.wechsel = false;
+        if (!vfTutFahrt()) vfTutEnde(false);
+      }, 0);
+    } else vfHandlingSetzen(s.hand || 'gt3');
+  }
+  // Ende (fertig, abgebrochen oder Fahrt beendet): Einstellungen zurueck, nach FAHREN.
+  function vfTutEnde(fahrtBeenden) {
+    if (!vfTut) return;
+    if (typeof tutVerstummen === 'function') tutVerstummen();   // v1.7.28
+    const vorher = vfTut.vorher;
+    vfTut = null;
+    if (fahrtBeenden && VF.aktiv) virtuellBeenden();
+    vfTutZurueck(vorher);
+    vfNpcFest = null;
+    if (typeof konsoleZeige === 'function') { try { konsoleZeige('fahren'); } catch (e) { /* egal */ } }
+    else if (typeof showTab === 'function') showTab('fahren');
+  }
+  // Aus virtuellBeenden: wer die Fahrt selbst beendet (Options, Esc), beendet auch das Tutorial.
+  function vfTutFahrtZu() { if (vfTut && !vfTut.wechsel) setTimeout(() => vfTutEnde(false), 0); }
+  function vfNpcStimmenAus() { if (VF.npcs && typeof vfNpcStimmeStopp === 'function') VF.npcs.forEach(vfNpcStimmeStopp); }
+  function vfNpcRaus(npc, fwdX, fwdY, latX, latY, lat, kmh) {
+    const K = 100 * TRACK_UNITS_PER_CM / 3.6, vU = Math.max(0, kmh || 0) * K;
+    const seite = lat > 0.05 ? 1 : lat < -0.05 ? -1 : (npc.offset || 0) >= 0 ? 1 : -1;
+    npc.raus = { bis: rennZeitJetzt() + VF_NPC_RAUS.ms, vx: (fwdX * 0.75 + latX * seite * 0.45) * vU, vy: (fwdY * 0.75 + latY * seite * 0.45) * vU,
+      wr: seite * (240 + vU * 6) };
+    npc.kmh = 0; npc.vorder = null; npc.versatz = 0; npc.versatzZiel = 0;
+    if (npc.motor && npc.motor.state) npc.motor.state.speedKmh = 0;
+  }
+  function vfNpcRausSchritt(npc, dt) {
+    const r = npc.raus;
+    if (!r) return;
+    if (rennZeitJetzt() >= r.bis) {
+      // Wieder einsetzen: auf der eigenen Spur am naechsten Punkt, aus dem Stand.
+      const o = vfOrt(VF.pts, VF.nrm, npc.x, npc.y, npc.idx || 0);
+      npc.idx = o.idx; npc.s = null; npc.raus = null; npc.kmh = 0;
+      if (npc.motor && npc.motor.state) npc.motor.state.speedKmh = 0;
+      vfNpcSteuern(npc, 0, VF.pts, VF.nrm);
+      return;
+    }
+    const b = Math.exp(-1.6 * dt), w = Math.exp(-1.2 * dt);
+    npc.x += r.vx * dt; npc.y += r.vy * dt;
+    r.vx *= b; r.vy *= b;
+    npc.h = (npc.h + r.wr * dt) % 360; r.wr *= w;
+    npc.kmh = 0; npc.ax = 0; npc.ay = 0;
   }
   // NPCs anlegen: Anzahl aus der Garage, Skins zufaellig ohne Zuruecklegen aus den echten Modellen.
   function vfNpcStarten(gl, start) {
@@ -2319,6 +3044,7 @@
       vfModellDaten(VF_MODELL_PFADE[auto]).then((daten) => {
         if (!VF.aktiv || VF.gl !== gl) return;
         npc.modell = vfModellBauen(gl, daten, VF_MODELL_PFADE[auto]);
+        vfModellLodLaden(gl, npc.modell, VF_MODELL_PFADE[auto]);   // v1.7.32
         npc.P = vfHandlingProfil(vfPhysikAus(daten.meta.physik));
       }).catch(() => { npc.modellFehl = true; /* NPC ohne Modell bleibt unsichtbar */ });
     }
@@ -2386,14 +3112,54 @@
   // Pruefstand (Node, je 1/60 s): voller Einschlag + Vollgas ab 8-25 m/s: 15 Grad nach 0,6 s; danach Stick 0,3 / 0,6 / 1
   // bei Vollgas: Drift bei 5 / 30 / 54 Grad, kein Dreher in 8 s; Handbremse 0,4 s bei 20 m/s: 36 Grad; halbes Gas greift;
   // Vollbremsung 30 -> 0 m/s in 3,3 s; 5 -> 30 m/s in 5,2 s. Ohne Hilfe dreht Vollgas mit Einschlag das Auto ein.
+  // v1.6.90 GETRIEBE IM DRIFT: ein 5-Gang-Automatikgetriebe wie im echten Fahren. Die Uebersetzungen
+  // folgen derselben Regel wie die Getriebe in 30-input.js: ratio * topFrac = GEAR_PRODUCT fuer alle
+  // ausser dem letzten (luftwiderstandsbegrenzt, ratio 0,88) - der 5-Gang-Satz des P412, auf zwei
+  // Stellen gerundet (deshalb die 0,006-Toleranz im Selbsttest). Die Drehzahl steigt mit ratio * Tempo;
+  // daraus kommen die Schaltpunkte (Hochschalten bei upshiftRpm, Herunter bei downshiftRpm).
+  // BESTELLT (v1.6.90): "Multi-Gang-Automatik im Drift, aber der Drift darf nicht enden, weil das Auto
+  // automatisch hochschaltet." Deshalb haelt die Automatik den Gang, solange das Auto quer liegt
+  // (Schwimmwinkel > driftGrad); erst wenn es wieder gerade faehrt, schaltet sie hoch. Die KRAFT bleibt
+  // wie im Direktantrieb (min(fMax, leistung/w)) - das Getriebe ist Anzeige und Schicht, kein zweiter
+  // Hebel, denn sonst wuerde der fein abgestimmte Drift-Handling-Selbsttest (v1.6.54) kippen.
+  const VF_DRIFT_GEARS = [
+    { ratio: 3.17, topFrac: 0.30 },   // 1. bis 30 % von Vmax
+    { ratio: 2.11, topFrac: 0.45 },
+    { ratio: 1.53, topFrac: 0.62 },
+    { ratio: 1.17, topFrac: 0.81 },
+    { ratio: 0.88, topFrac: 1.00 },   // 5. (luftwiderstandsbegrenzt)
+  ];
+  const VF_DRIFT_TOPSPEED_MS = 62;    // Bezugstempo fuer die Drehzahl (m/s, echte Skala)
+  let VF_DRIFT_RPM_SCALE = 0;
+  for (const g of VF_DRIFT_GEARS) VF_DRIFT_RPM_SCALE = Math.max(VF_DRIFT_RPM_SCALE, g.ratio * g.topFrac);
+  VF_DRIFT_RPM_SCALE = REDLINE_RPM / VF_DRIFT_RPM_SCALE;
   const VF_DRIFT_AUTO = { m: 1250, Iz: 1500, a: 1.2, b: 1.35, h: 0.5, mu: 1.05, B: 9.5, C: 1.5, lastEmpf: 0.1,
-    lenkGrad: 50, leistung: 220000, fMax: 8200, mRad: 110, bremsG: 1.0, bremsVorn: 0.65, hand: 9000, luft: 0.55, roll: 0.012 };
+    lenkGrad: 50, leistung: 220000, fMax: 8200, mRad: 110, bremsG: 1.0, bremsVorn: 0.65, hand: 9000, luft: 0.55, roll: 0.012,
+    gears: VF_DRIFT_GEARS, topSpeedMs: VF_DRIFT_TOPSPEED_MS, rpmScale: VF_DRIFT_RPM_SCALE,
+    upshiftRpm: 7800, downshiftRpm: 3800, shiftMs: 0.05, driftGrad: 10 };
   const VF_DRIFT_HILFE = 1.6, VF_DRIFT_GYRO_R = 0.6;
-  function vfDriftHilfe() { const f = vfDriftGyro(); return { hilfe: VF_DRIFT_HILFE * f, gyro: VF_DRIFT_GYRO_R * f }; }
+  // v1.7.6 BESTELLT: "RC Drift fuer 1 Gang mit RC-1/10-Feeling einbauen (Name: RC DRIFT). Dabei keinen Motorsound abspielen,
+  // sondern einen Ton, wie er auch bei RC-Autos ist. Maximaler Lenkwinkel darf hier so wie bei RC-Autos sein." Dasselbe
+  // Driftmodell (vfDriftSchritt) mit einem RC-Driftauto: ein Gang (Direktantrieb wie ein Brushless-Motor), harte,
+  // rutschige Reifen (weniger Griff, flachere Kurve), ein leichteres Heck (schnelleres Eindrehen), 60 Grad Einschlag
+  // (RC-Driftchassis) und ein staerkerer Gyro (bei RC-Driftern ab Werk dabei). Statt des Motors der Brushless-Ton (vfRcTon).
+  // v1.7.10 GEMELDET: "RC Drift ist viel zu traege und langsam". Gemessen (vfDriftSchritt): 0 auf 30 m/s 9,7 s, Gierrate
+  // 0,3 s nach vollem Einschlag 0,61 rad/s. Jetzt leichter (850 kg, Gier-Traegheit 600), mehr Griff mit flacher Kurve (mu 1,2,
+  // B 6: rutscht frueh, aber zieht), doppelte Leistung, leichtes Rad, weniger Luft: 6,1 s und 1,45 rad/s. Der Gyro daempft
+  // weniger (0,4 statt 0,9), das Gegenlenken bleibt. Die Lenkung folgt doppelt so schnell (vfBild, 35 ms).
+  const VF_RCDRIFT_AUTO = Object.assign({}, VF_DRIFT_AUTO, { m: 850, Iz: 600, mu: 1.2, B: 6.0, lenkGrad: 60, leistung: 420000, fMax: 14000,
+    mRad: 70, luft: 0.38, gears: [{ ratio: 1, topFrac: 1 }], rpmScale: REDLINE_RPM, upshiftRpm: Infinity, downshiftRpm: -1, driftGrad: 90 });
+  const VF_RCDRIFT_HILFE = 2.1, VF_RCDRIFT_GYRO_R = 0.4;
+  function vfIstDrift() { const h = vfHandling(); return h === 'drift' || h === 'rcdrift'; }
+  function vfDriftAuto() { return vfHandling() === 'rcdrift' ? VF_RCDRIFT_AUTO : VF_DRIFT_AUTO; }
+  function vfDriftHilfe() {
+    const f = vfDriftGyro(), rc = vfHandling() === 'rcdrift';
+    return { hilfe: (rc ? VF_RCDRIFT_HILFE : VF_DRIFT_HILFE) * f, gyro: (rc ? VF_RCDRIFT_GYRO_R : VF_DRIFT_GYRO_R) * f };
+  }
   // Fuer alles, was VF.P liest (Raddarstellung, Quietschen, Kamera): Geometrie und Reifen des Driftautos.
-  const VF_DRIFT_PROFIL = (P) => ({ m: VF_DRIFT_AUTO.m, Iz: VF_DRIFT_AUTO.Iz, a: VF_DRIFT_AUTO.a, b: VF_DRIFT_AUTO.b, h: VF_DRIFT_AUTO.h,
-    muV: VF_DRIFT_AUTO.mu, muH: VF_DRIFT_AUTO.mu, BV: VF_DRIFT_AUTO.B, BH: VF_DRIFT_AUTO.B, C: VF_DRIFT_AUTO.C, lenkGrad: VF_DRIFT_AUTO.lenkGrad,
-    kV: 0, kH: 0, lastEmpf: VF_DRIFT_AUTO.lastEmpf, yawDamp: 0, tc: 1, abs: 1, bremsVorn: VF_DRIFT_AUTO.bremsVorn, antriebMax: (P && P.antriebMax) || 7 });
+  const VF_DRIFT_PROFIL = (P, A) => { A = A || VF_DRIFT_AUTO; return { m: A.m, Iz: A.Iz, a: A.a, b: A.b, h: A.h,
+    muV: A.mu, muH: A.mu, BV: A.B, BH: A.B, C: A.C, lenkGrad: A.lenkGrad,
+    kV: 0, kH: 0, lastEmpf: A.lastEmpf, yawDamp: 0, tc: 1, abs: 1, bremsVorn: A.bremsVorn, antriebMax: (P && P.antriebMax) || 7 }; };
   // Ein Schritt (dt in s, intern 2 ms). z: { vx, vy, r, w, ax } in echten m/s, rad/s. e: { lenk -1..1, gas 0..1,
   // bremse 0..1, hand (bool), hilfe, gyro, mu (Griff-Faktor) }. Schreibt z.d (Einschlag rad), z.aH, z.aV, z.kap, z.nutzung.
   function vfDriftSchritt(z, e, dt, P) {
@@ -2424,6 +3190,23 @@
       const F = DH * Math.sin(P.C * Math.atan(P.B * sl));
       const fxH = sl > 1e-9 ? F * kap / sl : 0, fyH = sl > 1e-9 ? -F * tA / sl : 0;
       // Hinterrad samt Motor: Antrieb gegen Reifenkraft; Bremse und Handbremse halten es hoechstens an (blockieren).
+      // v1.6.90 Getriebe (5-Gang-Automatik): die Drehzahl steigt mit ratio * Tempo, die Schaltpunkte haengen
+      // daran. Liegt das Auto quer (Schwimmwinkel > driftGrad), haelt die Automatik den Gang und schaltet
+      // nicht hoch - im Drift soll der Zug nicht abfallen. Die KRAFT bleibt dieselbe wie im Direktantrieb
+      // (min(fMax, leistung/w)); nur die Schaltpunkte und die Anzeige kommen aus den Gaengen.
+      const gN = P.gears.length;
+      let gear = Math.max(0, Math.min(gN - 1, z.gear | 0));
+      const ratio = P.gears[gear].ratio;
+      const rpm = P.rpmScale * ratio * (Math.max(0, z.w) / P.topSpeedMs);
+      const quer = Math.abs(Math.atan2(z.vy, Math.max(1, z.vx))) * 180 / Math.PI > P.driftGrad;
+      if (z.shift > 0) z.shift -= h;
+      else if (gear < gN - 1 && rpm > P.upshiftRpm && !quer) { gear++; z.shift = P.shiftMs; }
+      else if (gear > 0 && rpm < P.downshiftRpm) { gear--; z.shift = P.shiftMs; }
+      z.gear = gear;
+      // Die KRAFT bleibt dieselbe wie im Direktantrieb (min(fMax, leistung/w)). Das Getriebe ist eine
+      // Anzeige- und Schicht-Ebene: es waehlt den Gang nach der Drehzahl, haelt ihn aber im Drift. So
+      // endet ein Drift nie, weil die Automatik hochschaltet - der Zug faellt nicht ab, und der Gang
+      // bleibt, solange das Auto quer liegt.
       let antrieb = (e.gas || 0) * Math.min(P.fMax, P.leistung / Math.max(z.w, 4));
       // Anfahrhilfe: unter 6 m/s nimmt sie bei viel Schlupf Gas weg (wie ein Fahrer, der beim Anfahren dosiert),
       // sonst stuende das Auto mit Vollgas zwei Sekunden lang qualmend auf der Stelle. 0 -> 10 m/s in 1,9 s.
@@ -2453,10 +3236,10 @@
     return z;
   }
   // v1.6.58: im Drift braucht das virtuelle Auto keinen Sprit (kein Boxenstopp, X ist die Handbremse).
-  function vfDriftOhneSprit() { try { return !!(VF.aktiv && !VF.hubschrauber && vfHandling() === 'drift'); } catch (e) { return false; } }
+  function vfDriftOhneSprit() { try { return !!(VF.aktiv && !VF.hubschrauber && vfIstDrift()); } catch (e) { return false; } }
   // v1.6.54: X (Tastatur, Gamepad-Taste fuer Box/Gelb) ist im Drift die Handbremse. true = verbraucht.
   function vfHandbremse(an) {
-    if (!VF.aktiv || VF.hubschrauber || vfHandling() !== 'drift') { VF.handbremse = false; return false; }
+    if (!VF.aktiv || VF.hubschrauber || !vfIstDrift()) { VF.handbremse = false; return false; }
     VF.handbremse = !!an;
     return true;
   }
@@ -2467,7 +3250,7 @@
     // Von aussen auf 0 gesetzt (Zuruecksetzen, Box, Unfall): das Modell beginnt neu.
     // v1.6.58: kein Neustart mehr, wenn der Tacho 0 zeigt (das blockierte Hinterrad zeigte 0 und hielt das Auto an);
     // wer das Auto anhaelt (Zuruecksetzen, Derby), setzt VF.dp selbst zurueck.
-    if (!VF.dp) { const v0 = Math.max(0, (st.speedKmh || 0) * tf * zuReal); VF.dp = { vx: v0, vy: 0, r: 0, w: v0, ax: 0, d: 0 }; }
+    if (!VF.dp) { const v0 = Math.max(0, (st.speedKmh || 0) * tf * zuReal); VF.dp = { vx: v0, vy: 0, r: 0, w: v0, ax: 0, d: 0, gear: 0, shift: 0 }; }
     const z = VF.dp;
     const ty = typeof throttleY === 'number' ? throttleY : 0;
     let gas = Math.max(0, ty), bremse = Math.max(0, -ty);
@@ -2476,7 +3259,20 @@
     if (VF.abseits && typeof OFFTRACK_GAS === 'number') gas = Math.min(gas, OFFTRACK_GAS);
     const hh = vfDriftHilfe();
     const mu = (physEngine.config.gripScale || 1) * (VF.abseits ? 0.55 : 1);
-    vfDriftSchritt(z, { lenk, gas, bremse, hand: !!VF.handbremse, hilfe: hh.hilfe, gyro: hh.gyro, mu }, sdt, VF_DRIFT_AUTO);
+    const DA = vfDriftAuto();
+    vfDriftSchritt(z, { lenk, gas, bremse, hand: !!VF.handbremse, hilfe: hh.hilfe, gyro: hh.gyro, mu }, sdt, DA);
+    if (DA === VF_RCDRIFT_AUTO) vfRcTon.update(Math.max(0, z.w) / DA.topSpeedMs, gas);
+    // v1.6.90: Gang und Drehzahl fuer den Tacho-Block aus dem Drift-Getriebe. Das echte physEngine.update()
+    // laeuft im Drift nicht, also blieben Gang und Drehzahl sonst stehen.
+    if (st) {
+      const gH = Math.max(0, Math.min(DA.gears.length - 1, z.gear | 0));
+      const rH = DA.gears[gH].ratio;
+      const rpmH = DA.rpmScale * rH * (Math.max(0, z.w) / DA.topSpeedMs);
+      st.currentGear = gH;
+      st.driveMode = 'forward';
+      st.rpm = Math.max(IDLE_RPM, Math.min(REDLINE_RPM, rpmH));
+      st.rpmFrac = Math.max(0, Math.min(1, (st.rpm - IDLE_RPM) / (REDLINE_RPM - IDLE_RPM)));
+    }
     VF.ax = z.ax; VF.ay = z.vx * z.r;
     VF.pitch = Math.max(-0.03, Math.min(0.03, -(VF.ax || 0) * 0.0018));
     VF.h += z.r * sdt * 180 / Math.PI;
@@ -2512,7 +3308,7 @@
   // ab 4x ein noch feineres (320). 'auto' = 1x in Performance, 1,5x in Quality.
   const VF_RAUCH_STORE = 'omegasim-vf-rauch', VF_RAUCH_STUFEN = ['auto', 1, 1.5, 2, 4, 8];
   function vfRauchStufeWahl() { try { const v = localStorage.getItem(VF_RAUCH_STORE); if (v === null || v === 'auto') return 'auto'; const n = +v; return VF_RAUCH_STUFEN.indexOf(n) >= 0 ? n : 'auto'; } catch (e) { return 'auto'; } }
-  function vfRauchStufe() { const w = vfRauchStufeWahl(); return w === 'auto' ? (VF.grafik ? 1.5 : 1) : w; }
+  function vfRauchStufe() { const w = vfRauchStufeWahl(); return w === 'auto' ? (VF.ultra ? 2 : VF.grafik ? 1.5 : 1) : w; }
   function vfRauchHitze(H, schlupf, vMs, dt) {
     const arbeit = Math.min(1.2, Math.max(0, (Math.abs(schlupf) - 0.08) / 0.35) * Math.min(1, vMs / 15));
     const tau = arbeit > H ? 3 : 6;
@@ -2540,7 +3336,8 @@
       R.push({ x: VF.x - fx * hinten + rx * quer, y: 0.6, z: VF.y - fz * hinten + rz * quer, t: 0,
         leben: 1.2 + 0.9 * H + Math.random() * 0.4, steig: 1.2 + Math.random() * 0.8,
         vx: -fx * 1.5 + (Math.random() - 0.5) * 1.2, vz: -fz * 1.5 + (Math.random() - 0.5) * 1.2,
-        s0: (0.7 + Math.random() * 0.3) / Math.sqrt(L), s1: (2.6 + 3.2 * H) / Math.pow(L, 0.25), a0: Math.min(0.6, (0.10 + 0.45 * H) * Math.pow(L, 0.15)), dreh: Math.random() * 6.3 });
+        s0: (0.7 + Math.random() * 0.3) / Math.sqrt(L), s1: (2.6 + 3.2 * H) / Math.pow(L, 0.25), a0: Math.min(0.6, (0.10 + 0.45 * H) * Math.pow(L, 0.15)), dreh: Math.random() * 6.3,
+        spin: (Math.random() - 0.5) * 3 });   // v1.7.17: Drehung der Ultra-Sprites
     }
   }
   // Ein Ikosaeder mit Radius 1, Flaechen grau abgestuft (oben heller), 6 Zahlen je Ecke wie die Farbmodelle.
@@ -2579,6 +3376,7 @@
     const h = vfHandling();
     if (h === 'librecorsa') return Object.assign({}, VF_GT3, VF_LC_GT3);
     if (h === 'drift') return Object.assign({}, P, VF_DRIFT_PROFIL(P));
+    if (h === 'rcdrift') return Object.assign({}, P, VF_DRIFT_PROFIL(P, VF_RCDRIFT_AUTO));
     if (h === 'schnell') {
       // v1.6.25 Pacejka: der Formfaktor der Reifenkurve wie beim echten Fahren (physEngine.config.pacejkaC).
       const pc = typeof physEngine !== 'undefined' && physEngine && physEngine.config ? +physEngine.config.pacejkaC : NaN;
@@ -2654,6 +3452,11 @@
     const tv = d.reifen.vorn.spur / 2, th_ = d.reifen.hinten.spur / 2, fv = d.feder.vorn, fh = d.feder.hinten;
     // Ecken: x vom Schwerpunkt nach vorn, y nach rechts
     const ecken = [[d.a, tv, fv], [d.a, -tv, fv], [-d.b, th_, fh], [-d.b, -th_, fh]];
+    // v1.6.105: Unterteilung in 0,002-s-Schritte ist die Stabilitaetsgrenze des expliziten
+    // Euler-Schritts (Daempfung c < m/(2*hs)). Der Saxxon Hatcho RS2 und der Kongei KK8S
+    // kamen mit slow rebound 800 bzw. 330 kN/(m/s) aus Speed Dreams ueber diese Grenze; die
+    // Daempfung wurde zum Anti-Daempfer, die Federung explodierte und die Karosserie tauchte
+    // in die Raeder. Die Federwerte in img/autos/<auto>/auto.json liegen jetzt wieder darunter.
     const schritte = Math.max(1, Math.ceil(dt / 0.002)), hs = dt / schritte;
     for (let s = 0; s < schritte; s++) {
       const F = [];
@@ -2714,28 +3517,32 @@
         + 'void main(){ vec4 q = w * vec4(p, 1.0); gl_Position = m * q; vuv = uv; vn = nm * n; vd = gl_Position.w;' + ' vec2 dd_ = q.xz - aug.xz; vsd = max(dot(dd_, vec2(0.8137, 0.5812)), 0.0) * inversesqrt(dot(dd_, dd_) + 0.0001);' + '}'));
       gl.attachShader(p, vfShader(gl, gl.FRAGMENT_SHADER,
         'precision mediump float; varying vec2 vuv; varying vec3 vn; varying float vd; varying float vsd; uniform vec3 dunst;'
-        + 'uniform sampler2D tx; uniform vec3 tint; uniform float emis; uniform float alpha; uniform float am; uniform float licht; uniform vec3 nebel; uniform float lack; uniform vec3 sonne;'
-        + 'void main(){ vec4 t = texture2D(tx, vuv); vec3 tb = mix(t.rgb, vec3(min(dot(t.rgb, vec3(0.299, 0.587, 0.114)) * 1.7, 0.82)), lack); vec3 N = normalize(vn);'
+        + 'uniform sampler2D tx; uniform vec3 tint; uniform float emis; uniform float alpha; uniform float am; uniform float licht; uniform vec3 nebel; uniform float lack; uniform vec3 sonne; uniform float glas;'
+        + 'void main(){ vec4 t = texture2D(tx, vuv); vec3 tb = mix(t.rgb, vec3(min(dot(t.rgb, vec3(0.299, 0.587, 0.114)) * 1.7, 0.62)), lack); vec3 N = normalize(vn);'
         + ' float d = max(dot(N, normalize(vec3(0.35, 0.9, 0.25))), 0.0); float s = pow(max(dot(N, normalize(vec3(0.2, 0.75, -0.6))), 0.0), 24.0);'
         + ' float l = mix(1.0, 0.42 + 0.66 * d, licht); vec3 c = tb * tint * (l * sonne + emis) + vec3(s * 0.35 * licht) * sonne;'
+        // v1.7.30: Scheiben glaenzender (heller Himmelsschimmer und ein scharfer Glanzpunkt).
+        + ' c += (vec3(0.55, 0.65, 0.80) * (0.15 + 0.28 * max(N.y, 0.0)) + vec3(pow(s, 4.0) * 1.1)) * glas * sonne;'
         + ' float f = clamp((vd - 250.0) / 900.0, 0.0, 1.0); gl_FragColor = vec4(mix(c, mix(nebel, dunst, vsd * vsd), f), mix(alpha, alpha * t.a, am)); }'));
     } else {
       gl.attachShader(p, vfShader(gl, gl.VERTEX_SHADER,
         'attribute vec3 p; attribute vec3 n; attribute vec2 uv; uniform mat4 m; uniform mat4 w; uniform mat3 nm; uniform mat4 schM; uniform vec3 auge;'
-        + 'varying vec2 vuv; varying vec3 vn; varying float vd; varying vec3 vv; varying vec3 vsp; varying float vsd;'
+        + 'varying vec2 vuv; varying vec3 vn; varying float vd; varying vec3 vv; varying vec3 vsp; varying float vsd; varying float vhy;'
         + 'void main(){ vec4 q = w * vec4(p, 1.0); gl_Position = m * q; vuv = uv; vn = nm * n; vd = gl_Position.w;'
-        + ' vv = auge - q.xyz; vsp = (schM * q).xyz * 0.5 + 0.5;' + ' vec2 dd_ = q.xz - auge.xz; vsd = max(dot(dd_, vec2(0.8137, 0.5812)), 0.0) * inversesqrt(dot(dd_, dd_) + 0.0001);' + '}'));
+        + ' vhy = p.y; vv = auge - q.xyz; vsp = (schM * q).xyz * 0.5 + 0.5;' + ' vec2 dd_ = q.xz - auge.xz; vsd = max(dot(dd_, vec2(0.8137, 0.5812)), 0.0) * inversesqrt(dot(dd_, dd_) + 0.0001);' + '}'));
       gl.attachShader(p, vfShader(gl, gl.FRAGMENT_SHADER,
         '#ifdef GL_OES_standard_derivatives\n#extension GL_OES_standard_derivatives : enable\n#endif\n'
         + 'precision mediump float;\n' + VF_HP
         + 'varying vec2 vuv; varying vec3 vn; varying float vd; varying vec3 vv; varying HP vec3 vsp; varying float vsd; uniform vec3 dunst;'
-        + 'uniform samplerCube umw; uniform float umwAn;'
+        + 'uniform samplerCube umw; uniform float umwAn; uniform float dreck; uniform float nass; varying float vhy;'
         + 'uniform sampler2D tx; uniform vec3 tint; uniform float emis; uniform float alpha; uniform float am; uniform float licht; uniform vec3 nebel;'
         + 'uniform float klar; uniform float glas; uniform sampler2D sch; uniform float schatt; uniform HP float bias; uniform HP float biasPixel; uniform float lack; uniform vec3 sonne;'
         + 'uniform vec3 horizont; uniform vec3 zenit;'
         + 'vec3 filmic(vec3 x){ return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14), 0.0, 1.0); }'
         + 'HP float schTiefe(HP vec4 v){ return dot(v, vec4(1.0, 1.0/255.0, 1.0/65025.0, 1.0/16581375.0)); }'
-        + 'void main(){ vec4 t = texture2D(tx, vuv); vec3 tb = mix(t.rgb, vec3(min(dot(t.rgb, vec3(0.299, 0.587, 0.114)) * 1.7, 0.82)), lack); vec3 N = normalize(vn); vec3 L = normalize(vec3(0.35, 0.9, 0.25));'
+        + 'void main(){ vec4 t = texture2D(tx, vuv); vec3 tb = mix(t.rgb, vec3(min(dot(t.rgb, vec3(0.299, 0.587, 0.114)) * 1.7, 0.62)), lack); vec3 N = normalize(vn); vec3 L = normalize(vec3(0.35, 0.9, 0.25));'
+        // v1.7.26 (Ultra): Dreck unten am Lack (staubig), Naesse macht ihn dunkler (der Glanz kommt unten dazu).
+        + ' float dzz = dreck * (1.0 - smoothstep(0.12, 0.75, vhy)); tb = mix(tb, vec3(0.46, 0.41, 0.34), dzz * 0.8); tb *= 1.0 - 0.18 * nass;'
         + ' vec3 V = normalize(vv); float d = max(dot(N, L), 0.0); vec3 R = reflect(-L, N); float rv = max(dot(R, V), 0.0);'
         + ' vec3 amb = mix(vec3(0.30, 0.27, 0.23), vec3(0.55, 0.68, 0.90), N.y * 0.5 + 0.5);'
         + ' float sheen = pow(max(dot(N, normalize(L + V)), 0.0), 64.0) * 0.45;'
@@ -2749,8 +3556,11 @@
         + ' vec3 Rv = reflect(-V, N); vec3 env = pow(mix(horizont, zenit, clamp(Rv.y * 1.5 + 0.1, 0.0, 1.0)), vec3(2.2));'
         // v1.5.94 (G2): der echte Himmel (Wolken, Sonne, Boden) aus der Umgebungskarte, leicht unscharf.
         + ' if (umwAn > 0.5) env = pow(textureCube(umw, Rv, 1.5).rgb, vec3(2.2)) * 1.15;'
-        + ' c += env * klar * (0.05 + 0.6 * pow(1.0 - max(dot(N, V), 0.0), 5.0)) * 0.9;'
+        + ' c += env * klar * (1.0 - 0.5 * lack) * (0.05 + 0.6 * pow(1.0 - max(dot(N, V), 0.0), 5.0)) * 0.9 * (1.0 + 1.3 * nass);'
         + ' c += vec3(pow(1.0 - max(dot(N, V), 0.0), 5.0) * glas * 0.9);'
+        // v1.7.30 BESTELLT: "make the car windows more shiny". Scheiben spiegeln jetzt Himmel und Umgebung (Umgebungskarte,
+        // vorher nur ueber klar = 0 abgeschaltet) und haben einen scharfen Sonnenpunkt.
+        + ' c += env * glas * (0.32 + 0.8 * pow(1.0 - max(dot(N, V), 0.0), 3.0)) + vec3(pow(rv, 140.0) * 1.1 * glas * licht);'   // v1.7.32: etwas weniger
         + ' c = pow(filmic(c * 1.05), vec3(1.0/2.2));'
         // v1.5.158 (Review): Die Kerngroesse k VOR der Verzweigung (fwidth ist in einer ungleichmaessigen Verzweigung
         // undefiniert) und auf hoechstens 2 Texel begrenzt (sonst greift der Kern weit in die Karte: falscher Eigenschatten).
@@ -2777,7 +3587,7 @@
     gl.linkProgram(p);
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
     const u = {};
-    ['m', 'w', 'nm', 'tx', 'tint', 'emis', 'alpha', 'am', 'licht', 'nebel', 'sonne', 'horizont', 'zenit', 'auge', 'klar', 'glas', 'sch', 'schM', 'schatt', 'bias', 'biasPixel', 'lack', 'dunst', 'aug', 'umw', 'umwAn'].forEach((k) => { u[k] = gl.getUniformLocation(p, k); });
+    ['m', 'w', 'nm', 'tx', 'tint', 'emis', 'alpha', 'am', 'licht', 'nebel', 'sonne', 'horizont', 'zenit', 'auge', 'klar', 'glas', 'sch', 'schM', 'schatt', 'bias', 'biasPixel', 'lack', 'dunst', 'aug', 'umw', 'umwAn', 'dreck', 'nass'].forEach((k) => { u[k] = gl.getUniformLocation(p, k); });
     // Feste Zwischenspeicher fuer die Matrizen je Teil (keine Float32Array je Teil und Bild).
     return { p, u, qual: !!qual, f16: new Float32Array(16), f9: new Float32Array(9), pv: new Float32Array(16), schM: new Float32Array(16),
              ap: gl.getAttribLocation(p, 'p'), an: gl.getAttribLocation(p, 'n'), auv: gl.getAttribLocation(p, 'uv') };
@@ -2870,13 +3680,14 @@
     const matrix = (w) => { vfMalIn(SP.f16, schM, w); gl.uniformMatrix4fv(SP.m, false, SP.f16); };
     gl.useProgram(SP.p);
     matrix(aufbau);
-    gl.bindBuffer(gl.ARRAY_BUFFER, M.vbo);
+    const SQ = M.lod || M;   // v1.7.32 (Leistung): Schatten aus der leichten Fassung, wenn geladen
+    gl.bindBuffer(gl.ARRAY_BUFFER, SQ.vbo);
     gl.enableVertexAttribArray(SP.ap);
     gl.vertexAttribPointer(SP.ap, 3, gl.FLOAT, false, 32, 0);
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, M.ibo);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, SQ.ibo);
     // v1.5.104 (aus PR 3 von gnen54): die Indizes zaehlen je Teil ab dessen erster Ecke (ecke0) - wie im Farb-Durchgang
     // versetzen. Vorher warfen mehrteilige Modelle (Kaefer, Spider) falsche Schatten.
-    for (const t of M.aufbauTeile) {
+    for (const t of (SQ.schattenTeile || SQ.aufbauTeile)) {
       gl.vertexAttribPointer(SP.ap, 3, gl.FLOAT, false, 32, (t.ecke0 || 0) * 32);
       gl.drawElements(gl.TRIANGLES, t.indizes, gl.UNSIGNED_SHORT, t.index0 * 2);
     }
@@ -2940,14 +3751,48 @@
       gl.vertexAttribPointer(SP.ap, 3, gl.FLOAT, false, 24, 0);
       gl.drawArrays(gl.TRIANGLES, 0, VF.auto.n);
     }
+    // v1.7.24: das andere Spielerauto im geteilten Bildschirm.
+    if (VF.p2 && VF.modell && VF.tprog) {
+      const o = VF.p2.s;
+      vfModellSchatten(gl, SP, VF.modell, o.x, o.y, o.h, o.feder, o.lenkWinkel, o.raddreh, VF.radModell, vfFederSicht(), o.pitch || 0, VF.schM);
+    }
     if (VF.npcs && VF.tprog) {
       for (const npc of VF.npcs) {
         if (!npc.modell) continue;
-        vfModellSchatten(gl, SP, npc.modell, npc.x, npc.y, npc.h, npc.feder, npc.lenkWinkel, npc.raddreh, VF.radModell, 1, 0, VF.schM);
+        vfModellSchatten(gl, SP, npc.modell, npc.x, npc.y, npc.h, npc.feder, npc.lenkWinkel, npc.raddreh, VF.radModell, VF_NPC_NEIGUNG, 0, VF.schM);
       }
     }
     gl.disableVertexAttribArray(SP.ap);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  }
+  // v1.7.32 (Leistung): in Quality zusaetzlich die leichte Fassung (auto.json "perf", wie in Performance) laden - fuer die
+  // Schattenkarte und fuer Autos weiter als gut drei Wagenlaengen. Caravelle 1,67 Mio. -> 182 000 Dreiecke, 992 233 000 ->
+  // 104 000. Sie teilt die Texturen mit dem vollen Modell (gleiche Namen).
+  function vfModellLodLaden(gl, M, pfad) {
+    if (!VF.grafik || !M || !M.meta || !M.meta.perf || M.lodLaeuft) return;
+    M.lodLaeuft = true;
+    const p = pfad || vfModellPfad();
+    fetch(p + M.meta.perf + '.json').then((r) => (r.ok ? r.json() : null)).then((g) => {
+      if (!g || !g.teile) return null;
+      return fetch(p + M.meta.perf + '.bin').then((r) => (r.ok ? r.arrayBuffer() : null)).then((bin) => {
+        if (!bin || VF.gl !== gl || bin.byteLength < g.indexAb + g.indizes * 2) return;
+        if (g.teile.some((t) => !M.tex[t.tex])) return;   // nur mit denselben Texturen
+        const vbo = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(bin, 0, g.ecken * 8), gl.STATIC_DRAW);
+        const ibo = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(bin, g.indexAb, g.indizes), gl.STATIC_DRAW);
+        const teile = g.teile.map((t) => (t.rolle !== 'glas' && t.rolle !== 'scheinwerferglas' && vfIstScheibe(t)) ? Object.assign({}, t, { rolle: 'glas' }) : t);
+        const auf = teile.filter((t) => t.gruppe === 'auto' && t.rolle !== 'glas' && t.rolle !== 'scheinwerferglas');
+        M.lod = { vbo, ibo, aufbauTeile: auf, schattenTeile: auf.filter((t) => !vfIstInnen(t)), radTeile: teile.filter((t) => t.gruppe === 'rad'),
+          glasTeile: teile.filter((t) => t.rolle === 'glas' || t.rolle === 'scheinwerferglas'), dreiecke: g.indizes / 3 };
+      });
+    }).catch(() => { /* ohne leichte Fassung: voll wie bisher */ });
+  }
+  // v1.7.32 (Leistung): Teile des Innenraums (Namen INT_..., Lenkrad, Sitze).
+  function vfIstInnen(t) { return /^INT_|^INTERIOR|^SEAT|^STEER/i.test(String(t.name || '')); }
+  // v1.7.32: Scheibe nach Name oder Rolle (ohne Rahmen/Dichtung).
+  function vfIstScheibe(t) {
+    const n = String(t.name || '');
+    if (/BORDER|FRAME|RAHMEN/i.test(n)) return false;
+    return t.rolle === 'scheibe' || /^WIGLASS|^WINDOW_|^WIOUTSIDEWINDOWS/i.test(n);
   }
   // Daten einmal je Sitzung und Auto holen (fetch: ueber file:// nicht ladbar, dann bleibt der Kasten).
   let vfModellLaden = {};
@@ -2959,18 +3804,25 @@
     pfad = pfad || vfModellPfad();
     const perf = vfGrafik() === 'perf', schl = pfad + (perf ? '|perf' : '');
     if (!vfModellLaden[schl]) {
+      const perfMeta = (meta) => fetch(pfad + meta.perf + '.json').then((r) => (r.ok ? r.json() : null))
+        .then((g) => (g && g.teile ? Object.assign({}, meta, { teile: g.teile, ecken: g.ecken, indizes: g.indizes, indexAb: g.indexAb, lod: g.lod }) : null));
+      const binLaden = (meta, datei) => fetch(pfad + datei + '.bin').then((r) => { if (!r.ok) throw new Error(datei + '.bin ' + r.status); return r.arrayBuffer(); })
+        .then((bin) => {
+          if (bin.byteLength < meta.indexAb + meta.indizes * 2) throw new Error(datei + '.bin zu kurz');
+          return { meta, ecken: new Float32Array(bin, 0, meta.ecken * 8), indizes: new Uint16Array(bin, meta.indexAb, meta.indizes) };
+        });
       vfModellLaden[schl] = fetch(pfad + 'auto.json').then((r) => { if (!r.ok) throw new Error('auto.json ' + r.status); return r.json(); })
         .then((meta) => {
           if (!perf || !meta.perf) return [meta, 'auto'];
-          return fetch(pfad + meta.perf + '.json').then((r) => (r.ok ? r.json() : null))
-            .then((g) => (g && g.teile ? [Object.assign({}, meta, { teile: g.teile, ecken: g.ecken, indizes: g.indizes, indexAb: g.indexAb, lod: g.lod }), meta.perf] : [meta, 'auto']))
-            .catch(() => [meta, 'auto']);
+          return perfMeta(meta).then((m) => (m ? [m, meta.perf] : [meta, 'auto'])).catch(() => [meta, 'auto']);
         })
-        .then(([meta, datei]) => fetch(pfad + datei + '.bin').then((r) => { if (!r.ok) throw new Error(datei + '.bin ' + r.status); return r.arrayBuffer(); })
-          .then((bin) => {
-            if (bin.byteLength < meta.indexAb + meta.indizes * 2) throw new Error(datei + '.bin zu kurz');
-            return { meta, ecken: new Float32Array(bin, 0, meta.ecken * 8), indizes: new Uint16Array(bin, meta.indexAb, meta.indizes) };
-          }))
+        // v1.7.43: In der APK fehlen die grossen vollen Modelle (tools/apk_www.py: GitHub nimmt keine Datei ueber 100 MB, die
+        // APK war 112 MB). Bis die naechste Aktualisierung sie nachlaedt (OmegaUpdate laedt, was nicht kopierbar ist), faehrt
+        // das Auto mit der leichten Fassung.
+        .then(([meta, datei]) => binLaden(meta, datei).catch((e) => {
+          if (datei !== 'auto' || !meta.perf) throw e;
+          return perfMeta(meta).then((m) => { if (!m) throw e; return binLaden(m, meta.perf); });
+        }))
         .catch((e) => { vfModellLaden[schl] = null; throw e; });
     }
     return vfModellLaden[schl];
@@ -3059,9 +3911,22 @@
     // Eine kleine Flaeche fuer Schatten, Lichtkegel und Leuchten (wird je Bild neu beschrieben).
     const quad = gl.createBuffer();
     // Teillisten einmal hier statt je Bild per filter (Aufbau ohne Glas, Raeder, Glas).
-    const teile = daten.meta.teile;
+    // v1.7.32 GEMELDET: "Jaguar hat jetzt ein komisches Artefakt auf dem Dach (lynx)" und "Hintere Scheiben auch glaenzend".
+    // Einige Speed-Dreams-Autos fuehren ihre Scheiben als Karosserie (Lynx 220, FMC GT4: WIGLASS..., Kongei: Rolle
+    // "scheibe"): sie lagen deckungsgleich auf dem Dach (Z-Kampf, weisse Flecken) und glaenzten nicht. Sie zaehlen jetzt als Glas.
+    const teile = daten.meta.teile.map((t) => (t.rolle !== 'glas' && t.rolle !== 'scheinwerferglas' && vfIstScheibe(t)) ? Object.assign({}, t, { rolle: 'glas' }) : t);
+    // v1.6.85 (Issue #17): alternate liveries are loaded as separate textures so they can be swapped
+    // in for the base paint texture at draw time (see vfModellZeichnen).
+    const livree = daten.meta.livree || null;
+    const livreeTex = {};
+    if (livree) livree.list.forEach((l) => { livreeTex[l.id] = vfTextur(gl, pfad + l.tex); });
+    // v1.7.13: neutrale helle Grundtextur fuer eine Lackfarbe (sonst faerbt die Farbe eine dunkle Grundlackierung um).
+    if (livree && livree.neutral) livreeTex.__neutral = vfTextur(gl, pfad + livree.neutral);
     return { meta: daten.meta, d: daten.meta.physik, vbo, ibo, tex, schatten, glanz: vfGlanzTextur(gl), quad,
+             livree, livreeTex,
              aufbauTeile: teile.filter((t) => t.gruppe === 'auto' && t.rolle !== 'glas' && t.rolle !== 'scheinwerferglas'),
+             // v1.7.32 (Leistung): der Innenraum (INT_...) wirft keinen sichtbaren Schatten - nicht in die Schattenkarte.
+             schattenTeile: teile.filter((t) => t.gruppe === 'auto' && t.rolle !== 'glas' && t.rolle !== 'scheinwerferglas' && !vfIstInnen(t)),
              radTeile: teile.filter((t) => t.gruppe === 'rad'),
              glasTeile: teile.filter((t) => t.rolle === 'glas' || t.rolle === 'scheinwerferglas') };
   }
@@ -3080,6 +3945,7 @@
 
   // ---- Takt: Pakete wie ein echtes Auto --------------------------------------------------------
   function vfPaket() {
+    vfSplitTakt();   // v1.7.24: Motor von Spieler 2 im selben 45-ms-Takt
     if (rennPauseAktiv()) return;
     if (!VF.aktiv || !VF.car) return;
     // Der Vorpunkt vor Kachel 0 (tile -1) liegt auf dem letzten Punkt der Schleife. Bis 1.3.50 zaehlte er
@@ -3172,11 +4038,22 @@
       showHudToast(t('Streckenbestzeit') + ': ' + vfZeitAcc(e.beste, 3));
     }
   }
-  function vfZeitMerken(ms, splits) {
+  function vfZeitMerken(ms, splits, minMs) {
     const alle = vfZeitenAlle(), k = vfZeitenSchluessel();
     const e = alle[k] || (alle[k] = { beste: null, datum: null, runden: 0, letzte: [] });
     e.runden += 1;
-    e.letzte = [Math.round(ms)].concat(e.letzte || []).slice(0, 10);
+    const neuMs = Math.round(ms);
+    // v1.6.102: die beste 3er-Serie mitfuehren (Durchschnitt der drei schnellsten aufeinanderfolgenden
+    // Runden, wie die Online-Bestenliste). Vor dem Aktualisieren stehen in e.letzte[0]/[1] die zwei
+    // Runden davor; eine Runde unter der Mindestzeit verfaelscht die Serie nicht (z. B. 1 s, weil das
+    // Auto kaum fuhr). Fuer aeltere Eintraege ohne beste3 bleibt es beim Nullwert.
+    if (e.beste3 === undefined) e.beste3 = null;
+    const p1 = e.letzte[0], p2 = e.letzte[1], m = Number(minMs) || 1000;
+    if (p1 && p2 && p1 >= m && p2 >= m && neuMs >= m) {
+      const sum3 = p2 + p1 + neuMs;
+      if (e.beste3 === null || sum3 < e.beste3) e.beste3 = sum3;
+    }
+    e.letzte = [neuMs].concat(e.letzte || []).slice(0, 10);
     const neu = !(e.beste > 0) || ms < e.beste;
     if (neu) { e.beste = Math.round(ms); e.datum = Date.now(); e.splits = splits || null; }
     try { localStorage.setItem(VF_ZEITEN_STORE, JSON.stringify(alle)); } catch (err) { /* voll */ }
@@ -3207,7 +4084,7 @@
       else if (ort.indexOf('bahn:') === 0) strecke = t('Gebaute Bahn') + (ort.slice(5) === jetztBahn ? ' (' + t('aktuell') + ')' : ' ' + ort.slice(5, 11));
       if (gegen) strecke += ' (' + t('Gegenrichtung') + ')';
       const a = autos.find((x) => x.v === auto);
-      return { strecke, auto: a ? a.name : auto, beste: e.beste, runden: e.runden || 0, datum: e.datum };
+      return { strecke, auto: a ? a.name : auto, beste: e.beste, beste3: e.beste3, datum: e.datum };
     }).sort((x, y) => x.strecke.localeCompare(y.strecke) || x.beste - y.beste);
     if (!zeilen.length) {
       const p = document.createElement('p');
@@ -3220,13 +4097,14 @@
     tab.className = 'vf-besten-tab';
     tab.style.cssText = 'width:100%;border-collapse:collapse;font-size:0.9em';
     const kopf = tab.insertRow();
-    [t('Strecke'), t('Auto'), t('Bestzeit'), t('Runden'), t('Datum')].forEach((h) => {
+    [t('Strecke'), t('Auto'), t('Bestzeit'), t('Beste 3'), t('Datum')].forEach((h) => {
       const th = document.createElement('th'); th.textContent = h; th.style.textAlign = 'left'; kopf.appendChild(th);
     });
     const spr = (typeof lang === 'string' && lang) || 'de';
     zeilen.forEach((z) => {
       const r2 = tab.insertRow();
-      [z.strecke, z.auto, vfZeitAcc(z.beste, 3), String(z.runden), z.datum ? new Date(z.datum).toLocaleDateString(spr) : '–']
+      const drei = z.beste3 ? vfZeitAcc(Math.round(z.beste3 / 3), 3) : '–';
+      [z.strecke, z.auto, vfZeitAcc(z.beste, 3), drei, z.datum ? new Date(z.datum).toLocaleDateString(spr) : '–']
         .forEach((w) => { const c = r2.insertCell(); c.textContent = w; c.style.padding = '2px 6px 2px 0'; });
     });
     box.appendChild(tab);
@@ -3242,10 +4120,12 @@
       if (best) { VF.beste = VF.letzte; VF.besteSplits = VF.splits; }
       // v1.6.60: gespeicherte Zeit (Gnen54). Die Geisterlinie wird nicht gespeichert - nach einer geladenen Bestzeit
       // nimmt der Geist deshalb die erste Runde dieser Fahrt, bis die Bestzeit faellt.
-      if (!VF.extern && !VF.studie && vfZeitMerken(VF.letzte, VF.splits)) showHudToast(t('Neue Streckenbestzeit') + ': ' + vfZeitAcc(VF.letzte, 3));
+      if (!VF.extern && !VF.studie && vfZeitMerken(VF.letzte, VF.splits, VF.zeitLauf && VF.zeitLauf.minMs)) showHudToast(t('Neue Streckenbestzeit') + ': ' + vfZeitAcc(VF.letzte, 3));
       vfGeistRunde(best || !(VF.geist && VF.geist.beste));
       // Rundenrennen: nach der Ziel-Lap ist Schluss.
       VF.runden = (VF.runden || 0) + 1;
+      // ManyLaps-Ausgabe (editions/manylaps): bekommt jede volle Runde. In OmegaSim nie gesetzt.
+      if (typeof VF.rundeHook === 'function') { try { VF.rundeHook(Math.round(VF.letzte), VF.runden); } catch (e) { /* Ausgabe */ } }
       if (VF.modus === 'laps' && VF.runden >= VF.limit) vfRennenEnde();
       // Time Attack wertet hier NICHT: die Runde laeuft ueber onCarNotify in die Zeitnahme der App,
       // und 70-race.js ruft dort bestzeitRunde/bestzeitMeldung (bis 1.3.131 doppelt, mit der
@@ -3349,16 +4229,16 @@
     // weniger Einschlag wie ein Spiel-Lenkfilter; den Rest erledigt das Reifenmodell.
     const vVollL = Math.abs(kmh) * REAL_SCALE / 3.6;
     // v1.6.54: im Drift voller Einschlag bei jedem Tempo (Gegenlenken braucht ihn) und etwas schneller.
-    const lenkZiel = Math.max(-1, Math.min(1, typeof steerX === 'number' ? steerX : 0)) / (hand === 'drift' ? 1 : (1 + (vVollL / 55) * (vVollL / 55)));
+    const lenkZiel = vfLenkEingang(steerX) / ((hand === 'drift' || hand === 'rcdrift') ? 1 : (1 + (vVollL / 55) * (vVollL / 55)));   // v1.7.32: Totzone + Kurve
     // v1.5.101 (H1, nur LibreCorsa): Lenkhilfe fuer Gamepad und Tastatur, siehe vfLenkHilfe.
     const hilfe = hand === 'librecorsa' && Math.abs(kmh) > 0;
     if (hilfe) VF.lenkIst = vfLenkHilfe(lenkZiel, sdt, Math.max(0, kmh * REAL_SCALE / 3.6));
     else {
-      const schritt = sdt / (hand === 'drift' ? 0.07 : 0.09);
+      const schritt = sdt / (hand === 'rcdrift' ? 0.035 : hand === 'drift' ? 0.07 : 0.09);
       VF.lenkIst = (VF.lenkIst || 0) + Math.max(-schritt, Math.min(schritt, lenkZiel - (VF.lenkIst || 0)));
     }
     const lenk = VF.lenkIst;
-    const driftPhysik = hand === 'drift' && kmh >= 0 && st.driveMode !== 'reverse';
+    const driftPhysik = (hand === 'drift' || hand === 'rcdrift') && kmh >= 0 && st.driveMode !== 'reverse';
     if (!driftPhysik) VF.dp = null;
     if (driftPhysik) vfDriftTeil(sdt, st, lenk);
     else if (kmh < 0) {
@@ -3583,6 +4463,42 @@
   // Oszillatoren), der Heckrotor-Schlag und das Luftrauschen. Alles laeuft ueber die Drehzahl
   // F.rpm (0..1,15) wie im Vorbild: hohes Gas dreht den Rotor hoch, der Ton wird schneller/heller.
   // Der Klang haengt am gleichen audioCtx wie der Motorsound (80-sound.js), also an der Sound-Einstellung.
+  // v1.7.6: Ton eines Brushless-RC-Motors fuer RC DRIFT: Saegezahn (Grundton) plus Rechteck (Oktave), durch einen
+  // Bandpass, Tonhoehe mit der Raddrehzahl (220 bis 1900 Hz), dazu das feine Pfeifen des Reglers (PWM, 7,8 kHz, leise)
+  // beim Gasgeben. Lautstaerke mit dem Motorregler (engineVolume, falls vorhanden).
+  // v1.7.6, v1.7.10 GEMELDET: "der Sound ist zu hoch und nervig". Jetzt ein weicher Brushless-Ton: Dreieck (Grundton) plus
+  // leiser Sinus (Oktave), Tiefpass bei 900 Hz, Tonhoehe 80 bis 560 Hz mit der Raddrehzahl, leise; kein Regler-Pfeifen mehr.
+  const vfRcTon = {
+    ctx: null, o1: null, o2: null, f: null, g: null,
+    init() {
+      if (this.ctx || typeof audioCtx === 'undefined' || !audioCtx) return;
+      try {
+        const c = this.ctx = audioCtx;
+        this.o1 = c.createOscillator(); this.o1.type = 'triangle';
+        this.o2 = c.createOscillator(); this.o2.type = 'sine';
+        this.f = c.createBiquadFilter(); this.f.type = 'lowpass'; this.f.frequency.value = 900; this.f.Q.value = 0.7;
+        this.g = c.createGain(); this.g.gain.value = 0.0001;
+        const m2 = c.createGain(); m2.gain.value = 0.25;
+        this.o1.connect(this.f); this.o2.connect(m2).connect(this.f);
+        this.f.connect(this.g).connect(c.destination);
+        this.o1.start(); this.o2.start();
+      } catch (e) { this.ctx = null; }
+    },
+    update(anteil, gas) {
+      if (typeof soundEnabled !== 'undefined' && !soundEnabled) { this.aus(); return; }
+      this.init();
+      if (!this.ctx) return;
+      const t = this.ctx.currentTime, a = Math.max(0, Math.min(1.2, anteil || 0)), gg = Math.max(0, Math.min(1, gas || 0));
+      const hz = 80 + 480 * a;
+      const vol = (typeof engineVolume === 'number' ? Math.max(0.05, engineVolume) : 0.5);
+      this.o1.frequency.setTargetAtTime(hz, t, 0.04); this.o2.frequency.setTargetAtTime(hz * 2, t, 0.04);
+      this.g.gain.setTargetAtTime((a > 0.01 || gg > 0.02 ? 0.025 + 0.05 * gg + 0.03 * a : 0.0001) * vol, t, 0.06);
+    },
+    aus() {
+      if (!this.ctx) return;
+      this.g.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.06);
+    },
+  };
   const vfHubTon = {
     ctx: null, master: null, bvi: null, bviFilter: null, bviGain: null,
     tail: null, tailFilter: null, tailGain: null,
@@ -3910,6 +4826,7 @@
         if (VF.modusZeit >= VF.limit * 60) vfRennenEnde();
       }
       vfHubSchritt(dt);
+      vfTutTick(dt);   // v1.7.10: Probefahrt (Helikopter-Schritt)
       return;
     }
     // Zeitmodi (Endurance, Qualifying): laufen gegen die Rennzeit.
@@ -3917,6 +4834,73 @@
       VF.modusZeit += dt;
       if (VF.modusZeit >= VF.limit * 60) vfRennenEnde();
     }
+    const sp = vfSpielerSchritt(dt, st, 1);
+    const physMs = sp.physMs, ortMs = sp.ortMs;
+    vfSplitSchritt(dt);   // v1.7.24: Spieler 2 (geteilter Bildschirm)
+    vfUltraFxSchritt(dt);   // v1.7.26: Teilchen, Dreck, Bremsglut
+    // NPCs: folgen ihrer Spur mit Stufe-1-Tempo und bremsen vor Kurven (vfNpcSteuern).
+    // DIAGNOSE (temporaer, Latenz): Zeit fuer NPC-Steuerung + Kollision (vfVerkehr).
+    const tNpc0 = performance.now();
+    if (VF.npcs && VF.npcBogen) {
+      vfNpcVerkehrPlanen(dt);   // v1.7.4: Abstand, Spurwechsel
+      for (const npc of VF.npcs) {
+        if (npc.koAus || npc.derbyAus) continue;
+        if (npc.raus) { vfNpcRausSchritt(npc, dt); continue; }
+        vfNpcSteuern(npc, dt, VF.pts, VF.nrm);
+        if (npc.modell && npc.modell.d && npc.modell.d.reifen) vfFederung(npc.feder, npc.ax || 0, npc.ay || 0, dt, npc.modell.d, 0);
+      }
+    }
+    // v1.3.94: Kollision, Schaden und Windschatten (dreckige Luft) mit den NPCs.
+    vfVerkehr(dt);
+    vfNpcStimmen();   // v1.7.10: Motorstimmen der NPCs
+    vfTutTick(dt);   // v1.7.10: Probefahrt des virtuellen Tutorials
+    const npcMs = performance.now() - tNpc0;
+    // DIAGNOSE (temporaer, Latenz): wie lange das Malen dauert.
+    const tMal0 = performance.now();
+    vfMalen();
+    const malMs = performance.now() - tMal0;
+    // DIAGNOSE (temporaer, Latenz): Zeit fuer das Cockpit (vfHud).
+    const tHud0 = performance.now();
+    vfHud();
+    const hudMs = performance.now() - tHud0;
+    // DIAGNOSE (temporaer, Latenz): alle ~2 s die Frame-Aufteilung ausgeben - ist die 500-Hz-Physik
+    // (VF_TEIL.dt, hoechstens VF_TEIL.max Teilschritte) der Flaschenhals, oder das WebGL-Malen?
+    if (window.MT_DIAG) {
+      const D = window.MT_DIAG.vf || (window.MT_DIAG.vf = { n: 0, phys: 0, mal: 0, bild: 0, ort: 0, npc: 0, hud: 0, seit: performance.now() });
+      D.n++; D.phys += physMs; D.mal += malMs; D.ort += ortMs; D.npc += npcMs; D.hud += hudMs; D.bild += dt * 1000;
+      if (performance.now() - D.seit > 2000) {
+        const b = D.bild / D.n;
+        // DIAGNOSE (temporaer, Latenz): im Quality-Modus die Teilpaesse aufschluesseln, damit wir
+        // sehen, ob Schattenkarte, Umgebungskarte, Bloom oder Regen die Zeit fressen.
+        let pass = '';
+        if (VF.grafik) {
+          const P = window.MT_DIAG.vfP;
+          if (P && D.n > 0) {
+            pass = ' · Schatten ' + (P.sch / D.n).toFixed(2) + ' · Umgebung ' + (P.umw / D.n).toFixed(2)
+                 + ' · Bloom ' + (P.bloom / D.n).toFixed(2) + ' · Regen ' + (P.regen / D.n).toFixed(2);
+            P.sch = 0; P.umw = 0; P.bloom = 0; P.regen = 0;
+          }
+        }
+        // DIAGNOSE (temporaer, Latenz): Modell-Last (Teile/Indizes, Spieler+NPCs) und Canvas-Aufloesung,
+        // um zu sehen, ob das Ruckeln fill-lastig (grosse Aufloesung) oder vertex-/drawcall-lastig (viele Teile) ist.
+        let mTeile = 0, mIdx = 0;
+        const zaehle = (M) => { if (!M) return; const z = (arr) => { if (arr) for (const t of arr) { mTeile++; mIdx += (t.indizes || 0); } }; z(M.aufbauTeile); z(M.radTeile); };
+        zaehle(VF.modell);
+        if (VF.npcs) for (const npc of VF.npcs) zaehle(npc.modell);
+        const cv = VF.cv ? (VF.cv.width + 'x' + VF.cv.height) : '?';
+        log('Virtuell-Diagnose: ' + Math.round(1000 / b) + ' Bilder/s · Bild ' + b.toFixed(1) + ' ms · Physik '
+          + (D.phys / D.n).toFixed(2) + ' ms (' + VF.teilschritte + ' Teilschritte) · Malen ' + (D.mal / D.n).toFixed(2) + ' ms'
+          + ' · Ort ' + (D.ort / D.n).toFixed(2) + ' · NPC ' + (D.npc / D.n).toFixed(2) + ' · HUD ' + (D.hud / D.n).toFixed(2)
+          + pass + ' · Modell ' + mTeile + ' Teile/' + mIdx + ' Indizes · Canvas ' + cv, 'warn');
+        D.n = 0; D.phys = 0; D.mal = 0; D.ort = 0; D.npc = 0; D.hud = 0; D.bild = 0; D.seit = performance.now();
+      }
+    }
+  }
+  // v1.7.24: der Schritt EINES Spielers je Bild (bis 1.7.23 mitten in vfBild): Rueckwaertsgang, Fahrphysik, Spuren,
+  // Geist (nur Spieler 1), Einschlag der Raeder, Ort auf der Strecke, Bruecke, Box (nur Spieler 1), Abseits, Randstein.
+  // Fuer Spieler 2 laeuft er mit dessen Zustand in VF (vfSplitTausch). nr = Spieler (Rumpeln an dessen Pad).
+  function vfSpielerSchritt(dt, st, nr) {
+    const p1 = nr === 1;
     // Rueckwaertsgang raus wie auf der echten Bahn (aus PR 4 von gnen54: "Sobald er dann wieder steht und ich Gas
     // gebe, geht er aus dem Rueckwaertsgang raus"), nur Automatik: erst rueckwaerts gefahren, dann mit losgelassenem
     // Gas zum Stehen gekommen - der naechste Gasstoss legt den Vorwaertsgang ein. Ausgewertet wird der ANSTIEG des
@@ -3936,10 +4920,11 @@
     // DIAGNOSE (temporaer, Latenz): wie lange die Physik-Teilschritte dauern.
     const tPhys0 = performance.now();
     vfFahrPhysik(dt, kmh, st, hand, reifenModus);
+    vfUltraSpurenSchritt();   // v1.7.17
     const physMs = performance.now() - tPhys0;
     const lenk = VF.lenkIst;
     // Geist: jede Runde wird von Linie zu Linie aufgezeichnet; die beste faehrt als Kopie mit (vfGeistRunde).
-    if (VF.geist) {
+    if (p1 && VF.geist) {
       const g = VF.geist;
       if (VF.rundeAb && g.aufzeichnung.length < 20000) { g.aufzeichnung.push([VF.x, VF.y, VF.h, g.t]); g.t += dt; }
       if (g.aktiv && g.an && g.beste && g.beste.length > 1) {
@@ -4000,7 +4985,8 @@
         const zu = (Math.abs(o.quer) - grenze) * Math.sign(o.quer);
         VF.x -= VF.nrm[o.idx].x * zu; VF.y -= VF.nrm[o.idx].y * zu; o.quer -= zu;
         if (Math.abs(st.speedKmh) > 0.05 && (VF.wandSeit === undefined || rennZeitJetzt() - VF.wandSeit > 300)) {
-          VF.wandSeit = rennZeitJetzt(); padRumble(0.6, 0.4, 90, 'kerb', 1);
+          VF.wandSeit = rennZeitJetzt(); padRumble(0.6, 0.4, 90, 'kerb', nr);
+          vfUltraFunken(VF.x, VF.y, 8, 0.4);   // v1.7.26: Funken an der Brueckenwand
         }
         st.speedKmh *= Math.exp(-2.5 * dt);
         vfDriftExtern(Math.exp(-2.5 * dt), 0, 0);
@@ -4011,81 +4997,32 @@
     // v1.5.84: in der Boxenbucht ist die Fahrbahn auf der Boxenseite breiter. VF.boxSeite ist die Boxenseite in
     // Fahrtrichtung (in der Gegenrichtung die andere Seite der Mittellinie).
     const bucht = (VF.boxBucht && o.quer * (VF.boxSeite || VF_BOX_SEITE) > 0) ? VF.boxBucht.b[o.idx] : 0;
-    vfBoxDurchfahrt(o, bucht);
-    const ab = Math.abs(o.quer) > TRACK_HALF_W * 1.19 + bucht + VF_AUTO.B * 0.3;
+    if (p1) vfBoxDurchfahrt(o, bucht);   // v1.7.24: Box nur fuer Spieler 1
+    // ManyLaps-Ausgabe: auf der Innenseite einer Kurve liegt kein Randstein - dort beginnt "neben der Bahn" an der Kante.
+    if (VF.ohneKerbPts !== VF.pts) { VF.ohneKerb = vfOhneKerbBauen(VF.pts, VF.nrm); VF.ohneKerbPts = VF.pts; }
+    const ohneKerb = !!(VF.ohneKerb && VF.ohneKerb[o.idx] && Math.sign(o.quer) === VF.ohneKerb[o.idx]);
+    const ab = Math.abs(o.quer) > (ohneKerb ? TRACK_HALF_W : TRACK_HALF_W * 1.19) + bucht + VF_AUTO.B * 0.3;
     if (ab && !VF.abseits) VF.abseitsSeit = rennZeitJetzt();
     VF.abseits = ab;
     // Randstein (v1.2.62): der erhabene Stein links/rechts der Fahrbahn. Faehrt das Auto mit dem
     // Rand ueber ihn, rattert es und der Controller brummt.
     const q = Math.abs(o.quer);
     const kerbRand = TRACK_HALF_W * 2 * 0.095;
-    const kerb = !ab && q > TRACK_HALF_W + bucht - VF_AUTO.B * 0.5 && q < TRACK_HALF_W + bucht + kerbRand;
+    const kerb = !ab && !ohneKerb && q > TRACK_HALF_W + bucht - VF_AUTO.B * 0.5 && q < TRACK_HALF_W + bucht + kerbRand;
     VF.kerbJetzt = kerb;
     if (kerb && Math.abs(kmh) > 0.05) {
       if (VF.kerbSeit === undefined || rennZeitJetzt() - VF.kerbSeit > 70) {
         VF.kerbSeit = rennZeitJetzt();
-        padRumble(0.3, 0.25, 55, 'kerb', 1);
-        if (randsteinKlangAlt) vfRattern(0.10 + Math.min(0.10, Math.abs(kmh) / 40));
+        padRumble(0.3, 0.25, 55, 'kerb', nr);
+        if (p1 && randsteinKlangAlt) vfRattern(0.10 + Math.min(0.10, Math.abs(kmh) / 40));
       }
     }
-    vfRandsteinTon(kerb, q, kmh);   // v1.3.39: dumpfes Rumpeln, je Bild (billig), blendet selbst aus
+    if (p1) vfRandsteinTon(kerb, q, kmh);   // v1.3.39: dumpfes Rumpeln, je Bild (billig), blendet selbst aus
     if (ab) {
       if (vfAbseitsBremseAn()) st.speedKmh *= Math.exp(-VF_ABSEITS_BREMSE * dt);
       if (vfZuruecksetzenAn() && rennZeitJetzt() - VF.abseitsSeit > VF_ABSEITS_ZURUECK_MS) vfZuruecksetzen();
     }
-    // NPCs: folgen ihrer Spur mit Stufe-1-Tempo und bremsen vor Kurven (vfNpcSteuern).
-    // DIAGNOSE (temporaer, Latenz): Zeit fuer NPC-Steuerung + Kollision (vfVerkehr).
-    const tNpc0 = performance.now();
-    if (VF.npcs && VF.npcBogen) {
-      for (const npc of VF.npcs) {
-        if (npc.koAus || npc.derbyAus) continue;
-        vfNpcSteuern(npc, dt, VF.pts, VF.nrm);
-        if (npc.modell && npc.modell.d && npc.modell.d.reifen) vfFederung(npc.feder, npc.ax || 0, npc.ay || 0, dt, npc.modell.d, 0);
-      }
-    }
-    // v1.3.94: Kollision, Schaden und Windschatten (dreckige Luft) mit den NPCs.
-    vfVerkehr(dt);
-    const npcMs = performance.now() - tNpc0;
-    // DIAGNOSE (temporaer, Latenz): wie lange das Malen dauert.
-    const tMal0 = performance.now();
-    vfMalen();
-    const malMs = performance.now() - tMal0;
-    // DIAGNOSE (temporaer, Latenz): Zeit fuer das Cockpit (vfHud).
-    const tHud0 = performance.now();
-    vfHud();
-    const hudMs = performance.now() - tHud0;
-    // DIAGNOSE (temporaer, Latenz): alle ~2 s die Frame-Aufteilung ausgeben - ist die 500-Hz-Physik
-    // (VF_TEIL.dt, hoechstens VF_TEIL.max Teilschritte) der Flaschenhals, oder das WebGL-Malen?
-    if (window.MT_DIAG) {
-      const D = window.MT_DIAG.vf || (window.MT_DIAG.vf = { n: 0, phys: 0, mal: 0, bild: 0, ort: 0, npc: 0, hud: 0, seit: performance.now() });
-      D.n++; D.phys += physMs; D.mal += malMs; D.ort += ortMs; D.npc += npcMs; D.hud += hudMs; D.bild += dt * 1000;
-      if (performance.now() - D.seit > 2000) {
-        const b = D.bild / D.n;
-        // DIAGNOSE (temporaer, Latenz): im Quality-Modus die Teilpaesse aufschluesseln, damit wir
-        // sehen, ob Schattenkarte, Umgebungskarte, Bloom oder Regen die Zeit fressen.
-        let pass = '';
-        if (VF.grafik) {
-          const P = window.MT_DIAG.vfP;
-          if (P && D.n > 0) {
-            pass = ' · Schatten ' + (P.sch / D.n).toFixed(2) + ' · Umgebung ' + (P.umw / D.n).toFixed(2)
-                 + ' · Bloom ' + (P.bloom / D.n).toFixed(2) + ' · Regen ' + (P.regen / D.n).toFixed(2);
-            P.sch = 0; P.umw = 0; P.bloom = 0; P.regen = 0;
-          }
-        }
-        // DIAGNOSE (temporaer, Latenz): Modell-Last (Teile/Indizes, Spieler+NPCs) und Canvas-Aufloesung,
-        // um zu sehen, ob das Ruckeln fill-lastig (grosse Aufloesung) oder vertex-/drawcall-lastig (viele Teile) ist.
-        let mTeile = 0, mIdx = 0;
-        const zaehle = (M) => { if (!M) return; const z = (arr) => { if (arr) for (const t of arr) { mTeile++; mIdx += (t.indizes || 0); } }; z(M.aufbauTeile); z(M.radTeile); };
-        zaehle(VF.modell);
-        if (VF.npcs) for (const npc of VF.npcs) zaehle(npc.modell);
-        const cv = VF.cv ? (VF.cv.width + 'x' + VF.cv.height) : '?';
-        log('Virtuell-Diagnose: ' + Math.round(1000 / b) + ' Bilder/s · Bild ' + b.toFixed(1) + ' ms · Physik '
-          + (D.phys / D.n).toFixed(2) + ' ms (' + VF.teilschritte + ' Teilschritte) · Malen ' + (D.mal / D.n).toFixed(2) + ' ms'
-          + ' · Ort ' + (D.ort / D.n).toFixed(2) + ' · NPC ' + (D.npc / D.n).toFixed(2) + ' · HUD ' + (D.hud / D.n).toFixed(2)
-          + pass + ' · Modell ' + mTeile + ' Teile/' + mIdx + ' Indizes · Canvas ' + cv, 'warn');
-        D.n = 0; D.phys = 0; D.mal = 0; D.ort = 0; D.npc = 0; D.hud = 0; D.bild = 0; D.seit = performance.now();
-      }
-    }
+    return { physMs, ortMs };
   }
   // Kollision mit NPCs: Schaden, Abbremsen, Rumpeln; und Windschatten (dreckige Luft): dicht hinter
   // einem NPC in der Spur verliert das eigene Auto Grip vorn (wie dirtyAirLevel in 90-ghosts.js).
@@ -4172,8 +5109,9 @@
       const total = (VF.limit && (VF.modus === 'endurance' || VF.modus === 'qualifying' || VF.modus === 'practice')) ? VF.limit * 60000 : 5 * 60000;
       VF.wxEinmalAt = rennZeitJetzt() + total * (0.35 + (typeof wxZufall === 'function' ? wxZufall() : Math.random()) * 0.3);
     }
-    if ($('race-flying') && $('race-flying').checked) fehlt.push(t('fliegender Start'));
-    if ($('race-pit-required') && +$('race-pit-required').value > 0) fehlt.push(t('Pflichtboxenstopps'));
+    // v1.7.4: Rennen der App (VF.extern, Start ueber konsoleLosfahren) haben fliegenden Start und Pflichtstopps selbst.
+    if (!VF.extern && $('race-flying') && $('race-flying').checked) fehlt.push(t('fliegender Start'));
+    if (!VF.extern && $('race-pit-required') && +$('race-pit-required').value > 0) fehlt.push(t('Pflichtboxenstopps'));
     if ($('race-zev') && $('race-zev').checked) fehlt.push(t('Zufallsevents'));
     if ($('race-auto-gelb') && $('race-auto-gelb').value && $('race-auto-gelb').value !== 'aus') fehlt.push(t('automatische Gelbe Flagge'));
     if (fehlt.length) {
@@ -4195,6 +5133,19 @@
     setWeather(neu);
     showHudToast(t('Wetter') + ': ' + t(neu === 'rain' ? 'Regen' : 'Trocken'));
   }
+  // v1.7.4 BESTELLT: "virtuell moeglichst komplett verdrahten, sodass auch Meisterschaft und Challenges korrekt
+  // klappen". Ein Rennen (nicht Training) auf der gebauten Bahn startet ueber das Rennen der App (konsoleLosfahren):
+  // Startaufstellung, fliegender Start, Pflichtstopps, Wertung und Ergebnis wie beim echten Fahren. Training und die
+  // freien Strecken (ohne Carrera-Teile) bleiben die eigene virtuelle Fahrt.
+  function vfLosfahrenWahl() {
+    const rennen = typeof raceMode !== 'undefined' && raceMode !== 'practice';
+    const gebaut = !vfFreiWahl() && typeof currentTrackTiles !== 'undefined' && currentTrackTiles && currentTrackTiles.length >= 4;
+    if (rennen && gebaut && !vfHubschrauber() && typeof konsoleLosfahren === 'function' && typeof fahrModusVirtuell === 'function' && fahrModusVirtuell()) {
+      konsoleLosfahren();
+      return true;
+    }
+    return virtuellStarten();
+  }
   function vfRennEinstellungenZurueck() {
     if (VF.wxWechsel) { if (typeof wxWechselAt !== 'undefined') wxWechselAt = null; VF.wxWechsel = false; }
     VF.wxEinmalAt = null;
@@ -4209,7 +5160,7 @@
     const frist = (VF.modus === 'derby' || VF.modus === 'knockout') ? 600 : 1500;
     const vAbs = Math.abs(physEngine.state.speedKmh || 0);
     for (const npc of (VF.npcs || [])) {
-      if (npc.koAus || npc.derbyAus) continue;
+      if (npc.koAus || npc.derbyAus || npc.raus) continue;
       // Bruecke (aus PR 4 von gnen54): einer oben, einer unten durch - kein Kontakt, kein Windschatten.
       if (VF.hoehe && Math.abs(vfHz(npc.x, npc.y, npc.h).z - vfHzSpieler().z) > 1.5) { npc.kontakt = false; continue; }
       const dx = npc.x - VF.x, dy = npc.y - VF.y;
@@ -4223,8 +5174,15 @@
       if (Math.abs(long) > VF_AUTO.L * 1.6 || Math.abs(lat) > VF_AUTO.L * 1.6) { npc.kontakt = false; continue; }
       const k = vfKontakt(VF.x, VF.y, VF.h, npc.x, npc.y, npc.h, VF_AUTO.L, VF_AUTO.B);
       if (!k) { npc.kontakt = false; continue; }
-      // Auseinanderschieben: jedes Bild, solange sie sich durchdringen.
-      VF.x += k.nx * k.pen; VF.y += k.ny * k.pen;
+      // Auseinanderschieben: jedes Bild, solange sie sich durchdringen. v1.7.4: Ist der NPC von hinten aufgefahren
+      // (er liegt hinter dem Spieler), weicht ER: er faellt auf seiner Spur zurueck und nimmt Tempo raus; der Spieler
+      // wird nur noch leicht geschoben. Sonst wie bisher (der NPC faehrt auf Schienen und schiebt).
+      const npcHinten = long < -VF_AUTO.L * 0.25;
+      if (npcHinten) {
+        VF.x += k.nx * k.pen * 0.2; VF.y += k.ny * k.pen * 0.2;
+        npc.s = (npc.s || 0) - k.pen * 0.8;
+        if (npc.motor && npc.motor.state) npc.motor.state.speedKmh = Math.min(npc.motor.state.speedKmh || 0, vAbs * 0.9);
+      } else { VF.x += k.nx * k.pen; VF.y += k.ny * k.pen; }
       const neuerKontakt = !npc.kontakt;
       npc.kontakt = true;
       if (neuerKontakt && physEngine.state.speedKmh > 0) {
@@ -4239,6 +5197,13 @@
           if (npc.motor && npc.motor.state) npc.motor.state.speedKmh = Math.max(0, (npc.motor.state.speedKmh || 0) * (1 - Math.min(0.3, st.vnMs * 0.012)));
           padRumble(Math.min(1, 0.2 + st.vnMs * 0.03), Math.min(1, 0.2 + st.vnMs * 0.03), 40, 'crash', 1);
           npc.stossMs = st.vnMs;
+          if (typeof playCrashFxStaerke === 'function') playCrashFxStaerke(st.vnMs);   // v1.7.10: Crash-Ton bei Beruehrung
+          vfUltraFunken((VF.x + npc.x) / 2, (VF.y + npc.y) / 2, 8 + st.vnMs * 3, Math.min(1, st.vnMs / 10));   // v1.7.26
+          // v1.7.4: kraeftig von hinten angestossen (Spieler hinter dem NPC, schneller) -> der NPC fliegt raus.
+          if (VF.modus !== 'derby' && VF.modus !== 'knockout' && long > VF_AUTO.L * 0.25 && Math.abs(lat) < VF_AUTO.B
+              && st.vnMs >= VF_NPC_RAUS.vnMs && kmhAlt > (npc.kmh || 0)) {
+            vfNpcRaus(npc, fwdX, fwdY, latX, latY, lat, kmhAlt);
+          }
         }
       }
       if (rennZeitJetzt() >= VF.kollisionsBis && neuerKontakt) {
@@ -4326,7 +5291,35 @@
     const fehlt = vfPflichtGilt() ? Math.max(0, vfPflichtBox() - (VF.boxDurch || 0)) : 0;
     const strafe = fehlt ? ' · ' + t('Pflicht-Boxendurchfahrt fehlt') + ': +' + fehlt * (typeof racePitPenaltyS === 'number' ? racePitPenaltyS : 10) + ' s' : '';
     showHudToast((ergebnis || (t('Rennen beendet') + ': ' + was)) + strafe);
-    rennZeitTimeout(() => { if (VF.aktiv) virtuellBeenden(); }, 1600);
+    // v1.6.114 BESTELLT: "Rennen-Ende-Screen mit Ergebnissen wie beim echten Fahren". Die Daten jetzt sichern:
+    // virtuellBeenden raeumt die Fahrt ab.
+    const daten = { titel: ergebnis || (t('Rennen beendet') + ': ' + was), strafe,
+      runden: (VF.zeitLauf && Array.isArray(VF.zeitLauf.runden) ? VF.zeitLauf.runden.slice() : []),
+      beste: VF.beste, modus: VF.modus, zeitS: VF.modusZeit || 0, auto: typeof vfAutoName === 'function' ? vfAutoName(vfAutoWahl()) : '',
+      strecke: typeof vfStreckeName === 'function' ? vfStreckeName() : '' };
+    rennZeitTimeout(() => { if (VF.aktiv) { virtuellBeenden(); vfErgebnisZeigen(daten); } }, 1600);
+  }
+  function vfErgebnisHtml(d) {
+    const e = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    const beste = d.runden.filter((x) => x > 0).reduce((m, x) => (m === null || x < m ? x : m), null);
+    const md = (typeof RACE_MODES !== 'undefined' && RACE_MODES[d.modus]) ? t(RACE_MODES[d.modus].label) : d.modus;
+    let h = '<div class="vf-ergebnis"><div class="vf-erg-kopf"><b>' + e(md) + '</b> · ' + e(d.strecke) + ' · ' + e(d.auto) + '</div>'
+      + '<div class="vf-erg-werte"><span>' + e(t('Runden')) + '<b>' + d.runden.length + '</b></span>'
+      + '<span>' + e(t('Bestzeit')) + '<b>' + e(beste ? vfZeitAcc(beste, 3) : '–') + '</b></span>'
+      + (d.zeitS ? '<span>' + e(t('Fahrzeit')) + '<b>' + e(vfZeitAcc(d.zeitS * 1000, 1)) + '</b></span>' : '') + '</div>';
+    if (d.runden.length) {
+      h += '<table class="vf-erg-tab"><tr><th>' + e(t('Runde')) + '</th><th>' + e(t('Rundenzeit')) + '</th></tr>';
+      d.runden.slice(-12).forEach((ms, i) => {
+        const nr = d.runden.length - Math.min(12, d.runden.length) + i + 1;
+        h += '<tr' + (ms === beste ? ' class="vf-erg-beste"' : '') + '><td>' + nr + '</td><td>' + e(vfZeitAcc(ms, 3)) + '</td></tr>';
+      });
+      h += '</table>';
+    }
+    return h + '</div>';
+  }
+  function vfErgebnisZeigen(d) {
+    if (typeof konsoleFrage !== 'function') return;
+    konsoleFrage(t('Ergebnis'), d.titel + (d.strafe || ''), [[t('Nochmal'), () => { virtuellStarten(); }], [t('Schließen'), null]], false, vfErgebnisHtml(d));
   }
   // DIAGNOSE (temporaer, Latenz): misst die Quality-Teilpaesse (Schattenkarte, Umgebungskarte,
   // Bloom, Regen) einzeln, damit wir wissen, was auf dem Handy im Quality-Modus wirklich kostet.
@@ -4364,11 +5357,21 @@
       zeichne(VF.boxStriche, VF_EINS);
       gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
     }
+    vfUltraSpurenMalen(gl, L);   // v1.7.17: Reifenspuren (Ultra)
+    vfUltraKiesMalen(gl, pv);   // v1.7.26: Kiesbetten
+    vfUltraBodenMalen(gl, pv);   // v1.7.26: Kontaktschatten, Lichtkegel, Spiegelstreifen
     // v1.5: Baeume (nur auf Rasen), vor den Autos. v1.6.60: in AR keine (die echte Umgebung ist zu sehen).
     if (VF.ar || VF.marker) { /* ohne Baeume */ }
     else if (VF.weh && VF.weh.prog) vfWehenMalen(gl, pv);
     else if (VF.baeume) {
       zeichne(VF.baeume, VF_EINS);
+      gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
+    }
+    // v1.7.34: Waende des Zimmers bzw. Leitplanken (Boden ohne Rasen), weit draussen.
+    if (VF.waende && !VF.ar && !VF.marker) {
+      const cull = gl.isEnabled(gl.CULL_FACE); if (cull) gl.disable(gl.CULL_FACE);
+      zeichne(VF.waende, VF_EINS);
+      if (cull) gl.enable(gl.CULL_FACE);
       gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
     }
     const geistDa = !!(VF.geist && VF.geist.aktiv && VF.geist.an);
@@ -4395,13 +5398,13 @@
         vfT(0, -VF_HUB_HECK_NABE[0], -VF_HUB_HECK_NABE[1])));
       if (VF.hubTore) { if (!VF.hubTorPuffer) VF.hubTorPuffer = vfHubTorPufferBauen(gl); zeichne(VF.hubTorPuffer, vfT(0, 0, 0)); }
       gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
-    } else if (VF.modell && VF.tprog) vfModellMalen(gl, pv, blick, auge);
+    } else if (VF.modell && VF.tprog) { vfModellMalen(gl, pv, blick, auge); vfSplitAndererMalen(gl, pv, blick, auge); }
     else {
       zeichne(VF.auto, vfLage(VF.x, VF.y, VF.h));
       gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
     }
-    // v1.6.27: Drift-Rauch (halbdurchsichtig, schreibt keine Tiefe), mit dem Farbprogramm.
-    if (VF.rauch && VF.rauch.length) {
+    // v1.6.27: Drift-Rauch (halbdurchsichtig, schreibt keine Tiefe), mit dem Farbprogramm. v1.7.17: in Ultra als Sprites.
+    if (VF.rauch && VF.rauch.length && !vfUltraRauchMalen(gl, pv, blick, auge)) {
       gl.useProgram(VF.prog);
       if (!VF.rauchPuffer) VF.rauchPuffer = vfRauchPufferBauen(gl);
       gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
@@ -4421,9 +5424,10 @@
         // Neigung 1x: "Neigung sichtbar" gilt nur fuer das eigene Auto (v1.2.32 GEMELDET: "sollte auf
         // Stufe 1 sein"). Bremslicht, wenn das Fahrzeugmodell des NPC bremst.
         vfModellZeichnen(gl, pv, blick, npc.modell, VF.tprog, npc.x, npc.y, npc.h, npc.feder, npc.lenkWinkel, npc.raddreh, VF.radModell, true,
-          !!(npc.motor && npc.motor.outputs && npc.motor.outputs.lights && npc.motor.outputs.lights.brake), 1, 0, auge);
+          !!(npc.motor && npc.motor.outputs && npc.motor.outputs.lights && npc.motor.outputs.lights.brake), VF_NPC_NEIGUNG, 0, auge);
       }
     }
+    vfUltraFxMalen(gl, pv, blick, auge);   // v1.7.26: Funken, Gischt, Glut
     // v1.5.84: der Geist als durchscheinende Kopie des gewaehlten Autos, nach allen undurchsichtigen Autos.
     if (geistModell) vfGeistMalen(gl, pv, blick, auge);
   }
@@ -4437,7 +5441,7 @@
     // Handy (Touch): hoechstens 1,25-fache Aufloesung - die Pixelzahl ist auf dem Handy der teuerste Teil.
     // Quality (v1.3.113) darf mehr Pixel: bis 1,5 auf Touch, bis 2 auf Desktop.
     const qPix = VF.grafik && vfWacheStufe() < 2;   // v1.5: die Bildraten-Wache nimmt ab Stufe 2 die Quality-Aufloesung
-    const dpr = Math.min(navigator.maxTouchPoints > 0 ? (qPix ? 1.5 : 1.25) : (qPix ? 2 : 1.5), window.devicePixelRatio || 1);
+    const dpr = Math.min(navigator.maxTouchPoints > 0 ? (vfUltraAn() ? 2 : qPix ? 1.5 : 1.25) : (qPix ? 2 : 1.5), window.devicePixelRatio || 1);   // v1.7.17: Ultra bis 2x
     const w = Math.round(cv.clientWidth * dpr), h = Math.round(cv.clientHeight * dpr);
     if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
     gl.viewport(0, 0, w, h);
@@ -4446,21 +5450,42 @@
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     // Himmel: Vollbild-Quad, Farbverlauf im WELTRAUM (horizontfolgend beim Umsehen). Ganz hinten.
     if (!VF.himmelProg) { VF.himmelProg = vfProgrammHimmel(gl); VF.himmel = vfHimmel(gl); }
+    // v1.7.24: geteilter Bildschirm (zwei Gamepads) - links Spieler 1, rechts Spieler 2, je mit eigener Kamera.
+    if (VF.p2) {
+      const hw = Math.floor(w / 2);
+      vfSpiegelRahmen(null);
+      gl.enable(gl.SCISSOR_TEST);
+      try {
+        gl.viewport(0, 0, hw, h); gl.scissor(0, 0, hw, h);
+        vfAnsichtMalen(gl, 0, hw, h, false, true, true);
+        vfSplitTausch();
+        try { gl.viewport(hw, 0, w - hw, h); gl.scissor(hw, 0, w - hw, h); vfAnsichtMalen(gl, hw, w - hw, h, false, false, true); }
+        finally { vfSplitTausch(); }
+      } finally { gl.disable(gl.SCISSOR_TEST); gl.viewport(0, 0, w, h); }
+      return;
+    }
+    vfAnsichtMalen(gl, 0, w, h, true, true, false);
+  }
+  // v1.7.24: eine Ansicht (ganzes Bild oder eine Haelfte ab x0): Kamera, Himmel, Schatten, Szene, Regen. voll = ganzes
+  // Bild (dann auch Leuchten und Spiegel), erste = erste Ansicht des Bildes (Umgebungskarte), schere = Scissor ist an.
+  function vfAnsichtMalen(gl, x0, w, h, voll, erste, schere) {
     let k = vfKamera(VF.dtBild || 0.016);
     // v1.6.44 (gnen54, bb07959): waagerechter Bildwinkel (auto.json "haube": fovH) in den senkrechten fuer das aktuelle
     // Seitenverhaeltnis - so bleibt die Breite des Blicks auf jedem Schirm gleich.
-    if (k.fovH && VF.cv) k.fov = 2 * Math.atan(Math.tan(k.fovH * Math.PI / 360) / Math.max(0.2, VF.cv.width / Math.max(1, VF.cv.height))) * 180 / Math.PI;
+    if (k.fovH && VF.cv) k.fov = 2 * Math.atan(Math.tan(k.fovH * Math.PI / 360) / Math.max(0.2, w / Math.max(1, h))) * 180 / Math.PI;
     // v1.3.124 Studienmodus: festes Sichtfeld aus Bildschirmgroesse und Sitzabstand.
     if (VF_STUDIE) { const sf = vfStudieFov(); if (sf) k.fov = sf; }
     else k = vfKameraEffekt(k, VF.dtBild || 0.016);
     VF.augeJetzt = k.auge;
     // v1.5.94 (G2): Umgebungskarte fuer den Lack (nur Quality-Autoshader), alle 2 s neu (Wolken, Regen).
-    if (VF.tprog && VF.tprog.qual && vfWacheStufe() < 1) {
+    if (erste && VF.tprog && VF.tprog.qual && vfWacheStufe() < 1) {
+      if (schere) gl.disable(gl.SCISSOR_TEST);
       vfPassZeit('umw', () => {
         try { vfUmweltMalen(gl, VF.dtBild || 0.016); } catch (e) { VF.umw = null; VF.umwKaputt = true; }
         gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-        gl.viewport(0, 0, w, h);
+        gl.viewport(x0, 0, w, h);
       });
+      if (schere) { gl.enable(gl.SCISSOR_TEST); gl.scissor(x0, 0, w, h); }
     }
     gl.disable(gl.DEPTH_TEST);
     gl.useProgram(VF.himmelProg.p);
@@ -4498,20 +5523,26 @@
     // das liess den Schatten 1 Bild "nachziehen" -> Flackern bei schnellen Bewegungen.) Die GPU-Last wird
     // stattdessen ueber die Aufloesung geregelt: vfSchattenBauen nutzt 512 auf Touch, 1024 auf Desktop (v1.5.141).
     if (VF.grafik && VF.schatte && VF.schatteProg && vfWacheStufe() < 1) {
+      if (schere) gl.disable(gl.SCISSOR_TEST);
       vfPassZeit('sch', () => {
         VF.schM = vfSchattenMatrix([VF.x, 0, VF.y]);
         vfSchattenPass(gl);
         gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-        gl.viewport(0, 0, w, h);
+        gl.viewport(x0, 0, w, h);
       });
+      if (schere) { gl.enable(gl.SCISSOR_TEST); gl.scissor(x0, 0, w, h); }
     }
     vfSzeneMalen(gl, pv, blick, k.auge);
     // v1.5 (Quality): Bloom auf das fertige Bild, vor dem Regen. Scheitert er einmal, bleibt er fuer die Fahrt aus.
-    if (vfBloomAn()) vfPassZeit('bloom', () => { try { vfBloomMalen(gl, w, h); } catch (e) { VF.bloomKaputt = true; VF.bloom = null; gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); log('Virtuell: Bloom aus (' + e.message + ').', 'info'); } });
+    if (voll && vfBloomAn()) vfPassZeit('bloom', () => { try { vfBloomMalen(gl, w, h); } catch (e) { VF.bloomKaputt = true; VF.bloom = null; gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); log('Virtuell: Bloom aus (' + e.message + ').', 'info'); } });
+    // v1.7.26 (Ultra): Tiefenunschaerfe in den Kameras am Rand, Blendung Richtung Sonne.
+    // v1.7.43 BESTELLT: "Und das Verschwimmen wegmachen, was bei einigen Kamera-Perspektiven da ist im Ultra-Modus" - die
+    // Tiefenunschaerfe (TV- und Randkameras, vfUltraDofMalen) ist aus; die Blendung bleibt.
+    if (voll) vfUltraBlendung(k);
     // v1.5.19: Regen zuletzt (durchsichtig, ohne Tiefe zu schreiben).
     vfPassZeit('regen', () => { try { vfRegenMalen(gl, pv, k.auge, VF.dtBild || 0.016); } catch (e) { VF.regen = null; } });
-    try { vfSpiegelMalen(gl, w, h); } catch (e) { vfSpiegelRahmen(null); gl.disable(gl.SCISSOR_TEST); gl.viewport(0, 0, w, h); }
-  }
+    if (voll) { try { vfSpiegelMalen(gl, w, h); } catch (e) { vfSpiegelRahmen(null); gl.disable(gl.SCISSOR_TEST); gl.viewport(0, 0, w, h); } }
+    }
   // ---- RUECKSPIEGEL (aus PR 4 von gnen54, Idee von Luke) -----------------------------------------------
   // Nur in der Kamera "Motorhaube" und nur, wenn in der Garage eingeschaltet (jeder Spiegel zeichnet die Szene ein
   // weiteres Mal). Alle Autos ausser dem offenen Spider: ein Innenspiegel als SCHMALER Streifen ganz oben am
@@ -4610,7 +5641,7 @@
         for (const npc of (VF.npcs || [])) {
           if (!npc.modell || npc.koAus || npc.derbyAus) continue;
           vfModellZeichnen(gl, pv, blick, npc.modell, VF.tprog, npc.x, npc.y, npc.h, npc.feder, npc.lenkWinkel, npc.raddreh, VF.radModell, true,
-            !!(npc.motor && npc.motor.outputs && npc.motor.outputs.lights && npc.motor.outputs.lights.brake), 1, 0, auge);
+            !!(npc.motor && npc.motor.outputs && npc.motor.outputs.lights && npc.motor.outputs.lights.brake), VF_NPC_NEIGUNG, 0, auge);
         }
       }
     } finally {
@@ -4636,10 +5667,13 @@
     ['tx', 'px', 'schwelle', 'dir', 'staerke'].forEach((k) => { u[k] = gl.getUniformLocation(p, k); });
     return { p, u, a: gl.getAttribLocation(p, 'a') };
   }
-  function vfBloomTextur(gl, w, h) {
-    const tex = gl.createTexture();
+  // v1.7.30: rgb fuer die Kopie des Bildes. Die Leinwand hat keinen Alphakanal (alpha: false); eine Kopie
+  // (copyTexSubImage2D) in eine RGBA-Textur ist dann ungueltig (INVALID_OPERATION) - das Leuchten bekam bis 1.7.29 nie ein
+  // Bild und addierte nur Schwarz.
+  function vfBloomTextur(gl, w, h, rgb) {
+    const tex = gl.createTexture(), f = rgb ? gl.RGB : gl.RGBA;
     gl.bindTexture(gl.TEXTURE_2D, tex);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.texImage2D(gl.TEXTURE_2D, 0, f, w, h, 0, f, gl.UNSIGNED_BYTE, null);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
@@ -4681,7 +5715,7 @@
     [B.a && B.a.fbo, B.b && B.b.fbo].forEach((x) => { if (x) gl.deleteFramebuffer(x); });
     B.w = w; B.h = h;
     B.sw = Math.max(1, Math.round(w / VF_BLOOM.teiler)); B.sh = Math.max(1, Math.round(h / VF_BLOOM.teiler));
-    B.szene = vfBloomTextur(gl, w, h);
+    B.szene = vfBloomTextur(gl, w, h, true);   // v1.7.30: RGB, siehe vfBloomTextur
     B.a = vfBloomZiel(gl, B.sw, B.sh);
     B.b = vfBloomZiel(gl, B.sw, B.sh);
   }
@@ -4830,6 +5864,7 @@
                       { id: 'naeher', name: 'Seitennahe Kamera' }, { id: 'haube', name: 'Motorhaube' },
                       { id: 'oben', name: 'Von oben (Start/Ziel)' },
                       { id: 'fahrer', name: 'Fahrer am Rand', wip: true },
+                      { id: 'fahrerzoom', name: 'Fahrer am Rand (Zoom)', wip: true },
                       { id: 'tv', name: 'TV-Kamera', wip: true }];
   const VF_KAMERA_STORE = 'omegasim-vf-kamera';
   function vfKameraId() {
@@ -4868,7 +5903,7 @@
     return VF.dreh;
   }
   function vfDrehNull() { const D = vfDreh(); D.g = 0; D.n = 0; D.vg = 0; D.vn = 0; }
-  function vfDrehArt(id) { return id === 'haube' || id === 'fahrer' || id === 'tv' ? 'umsehen' : (id === 'oben' ? 'oben' : 'kreisen'); }
+  function vfDrehArt(id) { return id === 'haube' || id === 'fahrer' || id === 'fahrerzoom' || id === 'tv' ? 'umsehen' : (id === 'oben' ? 'oben' : 'kreisen'); }
   // Grenzen der Hoehe n (Bogenmass): kreisen = Erhebung gegen die Standardhoehe, oben = Neigung aus der
   // Senkrechten, umsehen = Blick nach unten (positiv) / oben (negativ).
   function vfDrehGrenzen(art) {
@@ -4979,6 +6014,8 @@
   // 1150 voll): Verhaeltnis 162, die Tiefe reicht auch fuer Randstein (0,09 hoch) gegen Fahrbahn.
   const VF_FAHRER_AUGE_CM = 100, VF_FAHRER_ABSTAND_CM = 75, VF_FAHRER_TAU = 0.25, VF_FAHRER_ZOOM_TAU = 0.8;
   const VF_FAHRER_FOV = 34, VF_FAHRER_FOV_FERN = 21;
+  // v1.6.91: "Fahrer am Rand (Zoom)" - dieselbe Position, aber ein engeres Sichtfeld (Tele) als der Fahrer.
+  const VF_FAHRER_ZOOM_FOV = 20, VF_FAHRER_ZOOM_FOV_FERN = 13;
   function vfFahrerOrt(pts, nrm, tiles) {
     const n = pts.length, rand = TRACK_HALF_W + TRACK_KERB_W, abst = VF_FAHRER_ABSTAND_CM * TRACK_UNITS_PER_CM;
     const s = Math.max(0, pts.findIndex((p) => p.tile >= 0 && tiles[p.tile] && tiles[p.tile].type === TILE_TYPE.START));
@@ -5008,12 +6045,16 @@
   // Liefert F.k = { auge, ziel, fov, nah, fern } (dieselben Arrays jedes Mal, keine Allokation je Bild).
   function vfFahrerKamera(F, x, y, dt) {
     const o = F.ort, z = F.z;
-    if (!F.k) F.k = { auge: [o.x, o.h, o.y], ziel: [0, 0, 0], fov: VF_FAHRER_FOV, nah: 8, fern: 1300 };
-    const dx = x - o.x, dz = y - o.y, dy = VF_AUTO.H * 0.5 - o.h, waag = Math.hypot(dx, dz);
+    // v1.6.91: F.fov / F.fovFern erlauben der "Fahrer am Rand"-Kamera ein eigenes (Tele-)Sichtfeld fuer die
+    // Zoom-Variante und die TV-Kamera; F.zielX / F.zielY verschieben den Zielpunkt nach vorn (Vorhalt).
+    if (!F.k) F.k = { auge: [o.x, o.h, o.y], ziel: [0, 0, 0], fov: F.fov || VF_FAHRER_FOV, nah: 8, fern: 1300 };
+    const fovNah = F.fov || VF_FAHRER_FOV, fovFern = F.fovFern || VF_FAHRER_FOV_FERN;
+    const tx = F.zielX !== undefined ? F.zielX : x, ty = F.zielY !== undefined ? F.zielY : y;
+    const dx = tx - o.x, dz = ty - o.y, dy = VF_AUTO.H * 0.5 - o.h, waag = Math.hypot(dx, dz);
     const gier = Math.atan2(dz, dx), nick = Math.atan2(dy, Math.max(1e-6, waag));
     const dist = Math.hypot(waag, dy);
     // v1.3.124 Studienmodus: der Zoom der Fahrer-Kamera laesst sich abschalten (fixes Sichtfeld).
-    const fovZiel = VF_STUDIE_ZOOM_AUS ? VF_FAHRER_FOV : VF_FAHRER_FOV - (VF_FAHRER_FOV - VF_FAHRER_FOV_FERN) * Math.max(0, Math.min(1, (dist - 150) / 300));
+    const fovZiel = VF_STUDIE_ZOOM_AUS ? fovNah : fovNah - (fovNah - fovFern) * Math.max(0, Math.min(1, (dist - 150) / 300));
     if (z.gier === undefined) { z.gier = gier; z.nick = nick; z.fov = fovZiel; }
     else {
       const a = 1 - Math.exp(-Math.max(0, dt) / VF_FAHRER_TAU), b = 1 - Math.exp(-Math.max(0, dt) / VF_FAHRER_ZOOM_TAU);
@@ -5030,9 +6071,16 @@
   // ---- v1.5 (WIP, Plan Paket 4 "TV-Kamera"): Kameras am Streckenrand, geschnitten wie im Fernsehen ----
   // Posten alle VF_TV_ABSTAND Teile aussen neben der Bahn (frei von der Strecke, nicht im Innenfeld), hoeher
   // als der Fahrer am Rand. Gezeigt wird der naechste Posten; gewechselt (harter Schnitt) erst, wenn ein
-  // anderer um VF_TV_HYST naeher ist und der aktuelle mindestens VF_TV_MIN_S lief. Jeder Posten folgt dem
-  // Auto wie die Fahrer-Kamera (vfFahrerKamera: weich schwenken, mit dem Abstand zoomen).
+  // anderer um VF_TV_HYST naeher ist und der aktuelle mindestens VF_TV_MIN_S lief.
+  // v1.6.91 BESTELLT: "change tv camera to be much more like the librecorsa.org camera." librecorsa
+  // (TracksideBroadcastDirector) faehrt den Posten als Dolly die Strecke entlang, der Blick eilt dem Auto
+  // voraus (Vorhalt) und das Sichtfeld ist ein Tele-Objektiv, das das Auto etwa gleich gross haelt. Das hier
+  // nachgeahmt: jeder Posten hat einen Dolly ueber seinen Sektor, die Kamera gleitet mit dem Auto mit, das
+  // Ziel liegt um VF_TV_VORHALT vor dem Auto (nur wenn es faehrt), und das FOV kommt aus der Entfernung.
   const VF_TV_ABSTAND = 3, VF_TV_HYST = 0.8, VF_TV_MIN_S = 1.5, VF_TV_HOEHE = 1.8;
+  const VF_TV_DOLLY = 6;                        // Punkte je Dolly
+  const VF_TV_FOV = 22, VF_TV_FOV_FERN = 15;    // Tele: enger als die Fahrer-Kamera (34..21)
+  const VF_TV_VORHALT = 12;                     // Blick-Vorhalt (Streckeneinheiten), mal Tempoanteil
   function vfTvPosten(pts, nrm, tiles) {
     const n = pts.length, rand = TRACK_HALF_W + TRACK_KERB_W, abst = VF_FAHRER_ABSTAND_CM * TRACK_UNITS_PER_CM * 1.5;
     const innen = (x, y) => {
@@ -5045,16 +6093,26 @@
     };
     const frei = (x, y) => { let d = Infinity; for (const q of pts) d = Math.min(d, Math.hypot(q.x - x, q.y - y)); return d - rand; };
     const schritt = Math.max(1, Math.round(TRACK_SAMPLES_PER_TILE * VF_TV_ABSTAND));
+    const halbe = schritt / 2;
     const out = [];
     for (let i = 0; i < n; i += schritt) {
       let best = null;
       for (const sg of [1, -1]) {
         const x = pts[i].x + nrm[i].x * sg * (rand + abst), y = pts[i].y + nrm[i].y * sg * (rand + abst);
         const wert = (frei(x, y) >= abst * 0.9 ? 0 : 1000) + (innen(x, y) ? 100 : 0);
-        if (!best || wert < best.wert) best = { x, y, wert };
+        if (!best || wert < best.wert) best = { x, y, wert, seite: sg };
       }
-      if (best.wert < 1000) out.push({ ort: { x: best.x, y: best.y, h: VF_FAHRER_AUGE_CM * TRACK_UNITS_PER_CM * VF_TV_HOEHE, idx: i }, z: {}, k: null });
+      if (best.wert < 1000) {
+        // Dolly: Punkte ueber den Sektor auf derselben Seite, damit die Kamera mit dem Auto mitgleitet.
+        const dolly = [];
+        for (let k = 0; k < VF_TV_DOLLY; k++) {
+          const j = Math.round((i - halbe + (k * 2 * halbe) / (VF_TV_DOLLY - 1)) % n + n) % n;
+          dolly.push({ x: pts[j].x + nrm[j].x * best.seite * (rand + abst), y: pts[j].y + nrm[j].y * best.seite * (rand + abst) });
+        }
+        out.push({ ort: { x: best.x, y: best.y, h: VF_FAHRER_AUGE_CM * TRACK_UNITS_PER_CM * VF_TV_HOEHE, idx: i }, z: {}, k: null, seite: best.seite, halbe, dolly });
+      }
     }
+    out.n = n;   // Gesamtzahl der Streckenpunkte, fuer den Sektorfortschritt des Dollys.
     return out;
   }
   // Welcher Posten (rein, fuer den Selbsttest): T = { posten, aktiv, seit }, Auto bei (x, y), jetzt in s.
@@ -5071,10 +6129,30 @@
     }
     return false;
   }
-  function vfTvKamera(T, x, y, dt) {
+  // Die TV-Kamera: Dolly-Position aus der Sektorlage des Autos, Vorhalt, Tele-Sichtfeld. idx = Index des
+  // Autos auf der Mittellinie (VF.idx), damit der Dolly weiss, wo im Sektor das Auto gerade ist.
+  function vfTvKamera(T, x, y, dt, idx) {
     T.uhr = (T.uhr || 0) + Math.max(0, dt || 0);
     vfTvWahl(T, x, y, T.uhr);
-    return vfFahrerKamera(T.posten[T.aktiv], x, y, dt);
+    const P = T.posten[T.aktiv];
+    let ex = P.ort.x, ey = P.ort.y;
+    const n = T.posten.n || 1;
+    if (P.dolly && P.dolly.length > 1 && idx !== undefined && P.halbe) {
+      let rel = ((idx - P.ort.idx) % n + n) % n;   // kuerzester Weg, damit die Runde umlaeuft
+      if (rel > n / 2) rel -= n;
+      const u = Math.max(0, Math.min(1, (rel + P.halbe) / (2 * P.halbe)));
+      const f = u * (P.dolly.length - 1), i0 = Math.floor(f), i1 = Math.min(P.dolly.length - 1, i0 + 1), ft = f - i0;
+      ex = P.dolly[i0].x + (P.dolly[i1].x - P.dolly[i0].x) * ft;
+      ey = P.dolly[i0].y + (P.dolly[i1].y - P.dolly[i0].y) * ft;
+    }
+    // Vorhalt: Blick ein Stueck vor das Auto, skaliert mit dem Tempo (steht das Auto, schaut es aufs Auto).
+    const r = (VF.h || 0) * Math.PI / 180, fx = Math.sin(r), fz = -Math.cos(r);
+    let kmh = 0; try { kmh = Math.abs((physEngine && physEngine.state && physEngine.state.speedKmh) || 0); } catch (e) { /* egal */ }
+    const vor = VF_TV_VORHALT * Math.max(0, Math.min(1, kmh / 60));
+    const F = { ort: { x: ex, y: ey, h: P.ort.h }, z: P.z, k: P.k, fov: VF_TV_FOV, fovFern: VF_TV_FOV_FERN, zielX: x + fx * vor, zielY: y + fz * vor };
+    const k = vfFahrerKamera(F, x, y, dt);
+    P.z = F.z; P.k = F.k;
+    return k;
   }
   function vfKamera(dt) {
     const r = VF.h * Math.PI / 180, fx = Math.sin(r), fz = -Math.cos(r);
@@ -5097,14 +6175,21 @@
     // der Rampe.
     const H = vfHzSpieler();
     if (!H.z && !H.p) return k;
-    const innen = id === 'haube' || id === 'fahrer';
+    const innen = id === 'haube' || id === 'fahrer' || id === 'fahrerzoom';
     const weit = Math.hypot(k.ziel[0] - k.auge[0], k.ziel[2] - k.auge[2]);
     return Object.assign({}, k, { auge: [k.auge[0], k.auge[1] + H.z, k.auge[2]],
       ziel: [k.ziel[0], k.ziel[1] + H.z + (innen ? Math.tan(H.p) * weit : 0), k.ziel[2]] });
   }
   function vfKameraBasis(id, fx, fz, dt, art, D) {
     if (id === 'fahrer' && VF.fahrer) { VF.kam = null; return vfFahrerKamera(VF.fahrer, VF.x, VF.y, dt); }
-    if (id === 'tv' && VF.tv && VF.tv.posten.length) { VF.kam = null; return vfTvKamera(VF.tv, VF.x, VF.y, dt); }
+    // v1.6.91 BESTELLT: "add another camera mode that is like 6 (fahrer) but has stronger zoom." Gleiche
+    // Position wie der Fahrer am Rand, aber ein deutlich engeres Sichtfeld (Tele) - eigener Zustand, damit
+    // sich die beiden Kameras nicht das Schwenken/Zoomen teilen.
+    if (id === 'fahrerzoom' && VF.fahrer) {
+      if (!VF.fahrerZoom) VF.fahrerZoom = { ort: VF.fahrer.ort, z: {}, k: null, fov: VF_FAHRER_ZOOM_FOV, fovFern: VF_FAHRER_ZOOM_FOV_FERN };
+      VF.kam = null; return vfFahrerKamera(VF.fahrerZoom, VF.x, VF.y, dt);
+    }
+    if (id === 'tv' && VF.tv && VF.tv.posten.length) { VF.kam = null; return vfTvKamera(VF.tv, VF.x, VF.y, dt, VF.idx); }
     if (id === 'haube') {
       // Auf der Motorhaube (Speed Dreams: Bonnet 0,75 m vor, 0,95 m hoch), fest am Auto.
       const s = VF.modell ? VF_AUTO.L / VF.modell.d.laenge : 2;
@@ -5187,11 +6272,26 @@
     const k = VF.schicht ? VF.schicht.querySelector('[data-vf="' + id + '"]') : null;
     if (k && !k.disabled) k.click();
   }
-  const vfFlagPad = { seit: null, gefeuert: false };
+  const vfFlagPad = { seit: null, gefeuert: false, gesperrt: false, losGesehen: false, schicht: null };
+  // v1.6.114 GEMELDET: "Wenn ich mit X Rennen starten druecke (DualShock), wird ein Boxenstopp getriggert." Dieselbe
+  // Taste bestaetigt den Startbildschirm (race-gridscreen); beim Loslassen lief sie schon in die virtuelle Fahrt und
+  // galt dort als "getippt" = Box. Jetzt zaehlt nur ein Druck, der in der bereiten Fahrt BEGANN: nicht beim Laden,
+  // nicht mit offenem Startbildschirm, nicht im Countdown, und erst nachdem die Taste in dieser Fahrt einmal los war.
+  function vfFlagTasteFrei() {
+    if (VF.laedt || VF.ampel) return false;
+    const g = $('race-gridscreen');
+    if (g && !g.hidden) return false;
+    try { if (raceState === 'countdown') return false; } catch (e) { /* egal */ }
+    return true;
+  }
   function vfFlagTaste(an) {
     // v1.6.54: im Drift ist die Taste die Handbremse (kein Boxenstopp, keine Gelbe Flagge).
     if (vfHandbremse(an)) { vfFlagPad.seit = null; return; }
+    if (vfFlagPad.schicht !== VF.schicht) { vfFlagPad.schicht = VF.schicht; vfFlagPad.losGesehen = false; vfFlagPad.gesperrt = false; vfFlagPad.seit = null; }
+    if (!an) vfFlagPad.losGesehen = true;
+    if (vfFlagPad.gesperrt) { if (!an) vfFlagPad.gesperrt = false; return; }
     const jetzt = performance.now();
+    if (an && vfFlagPad.seit === null && (!vfFlagPad.losGesehen || !vfFlagTasteFrei())) { vfFlagPad.gesperrt = true; return; }
     if (an && vfFlagPad.seit === null) { vfFlagPad.seit = jetzt; vfFlagPad.gefeuert = false; }
     if (an && !vfFlagPad.gefeuert && jetzt - vfFlagPad.seit >= 1000) { vfFlagPad.gefeuert = true; vfKnopf('flag'); }
     if (!an && vfFlagPad.seit !== null) {
@@ -5202,7 +6302,34 @@
   function vfModellMalen(gl, pv, blick, auge) {
     vfModellZeichnen(gl, pv, blick, VF.modell, VF.tprog, VF.x, VF.y, VF.h, VF.feder, VF.lenkWinkel, VF.raddreh, VF.radModell,
       vfLichtMitHupe(typeof headlightsOn === 'undefined' ? true : !!headlightsOn),
-      !!(physEngine.outputs && physEngine.outputs.lights && physEngine.outputs.lights.brake), vfFederSicht(), VF.pitch || 0, auge, vfLack());
+      !!(physEngine.outputs && physEngine.outputs.lights && physEngine.outputs.lights.brake), vfFederSicht(), VF.pitch || 0, auge, vfLack(), vfBoxAnim());
+  }
+  // v1.7.6 BESTELLT: "beim Boxenstopp soll das Auto aufgebockt werden (wie ueblich bei einem GT3-Auto), erstelle dann
+  // eine Animation, wie die Raeder abgehen nach aussen und neue drankommen". Waehrend des Reifenwechsels (pitState
+  // 'servicing' mit Reifen) hebt sich das ganze Auto um VF_BOX_HUB (Modellmass, ~10 cm) - weich in 0,4 s. Die Raeder,
+  // die der Boxenstopp gerade abgebaut hat (pitWheelsOff, erst hinten, dann vorn), gleiten nach aussen, sind kurz weg
+  // und das neue Rad gleitet herein. Nur das eigene Auto.
+  const VF_BOX_HUB = 0.1;
+  function vfBoxAnim() {
+    const jetzt = performance.now();
+    const dt = VF.boxAnimAt ? Math.min(0.1, (jetzt - VF.boxAnimAt) / 1000) : 0;
+    VF.boxAnimAt = jetzt;
+    let reifen = false;
+    try { reifen = pitState === 'servicing' && !!pitPlan && !!pitPlan.tyres && !!pitDone && !pitDone.tyres; } catch (e) { reifen = false; }
+    const ziel = reifen ? 1 : 0;
+    VF.boxHub = (VF.boxHub || 0) + Math.sign(ziel - (VF.boxHub || 0)) * Math.min(Math.abs(ziel - (VF.boxHub || 0)), dt / 0.4);
+    const raus = [0, 0, 0, 0], weg = [false, false, false, false];
+    if (reifen && typeof pitWheelsOff === 'function' && pitTyreTarget > 0) {
+      const ab = pitWheelsOff();
+      const anteil = Math.max(0, Math.min(0.999, pitTyreElapsed / pitTyreTarget)) * PIT_RAD_PAARE.length;
+      const u = (anteil - Math.floor(anteil)) / PIT_RAD_AB_ANTEIL;   // 0..1 im abgebauten Teil des Fensters
+      for (const i of ab) {
+        raus[i] = u < 0.35 ? u / 0.35 : u > 0.65 ? Math.max(0, (1 - u) / 0.35) : 1;
+        weg[i] = u >= 0.45 && u <= 0.55;
+      }
+    }
+    if (!(VF.boxHub > 0) && !raus.some((x) => x > 0)) return null;
+    return { hub: (VF.boxHub || 0) * VF_BOX_HUB, raus, weg };
   }
   // v1.5: wie weit der Reifen an einem Rad gequetscht ist (0 bis VF_REIFEN_Q.max), rein fuer den Selbsttest.
   // Absenkung des Aufbaus am Rad (x = Spurhaelfte mit Seite, zRel = Abstand zum Schwerpunkt laengs), aus Hub fez.z,
@@ -5215,14 +6342,21 @@
   }
   // Ein Modell an einer Stelle zeichnen. Wird fuer das Spielerauto und fuer jeden NPC benutzt:
   // M ist das gebaute Modell (vfModellBauen), T das Texturprogramm, fe der Federungszustand.
-  function vfModellZeichnen(gl, pv, blick, M, T, x, y, h, fe, lenkWinkel, raddreh, radModell, licht, bremst, fs, nick, auge, lackHex) {
+  function vfModellZeichnen(gl, pv, blick, M, T, x, y, h, fe, lenkWinkel, raddreh, radModell, licht, bremst, fs, nick, auge, lackHex, boxAnim) {
     const d = M.d, u = T.u;
+    // v1.6.85 (Issue #17): if a livery is chosen for this car, its body uses the livery texture
+    // instead of the base paint texture (same UV layout). Read per model so NPCs keep their own look.
+    const livreeId = (M.livree && M.livreeTex) ? vfLivree(M.meta.kennung) : '';
+    // v1.7.32 (Leistung): ab gut drei Wagenlaengen die leichte Fassung (falls geladen) und ohne Innenraum.
+    const fern = !!(auge && Math.hypot(auge[0] - x, auge[2] - y) > VF_AUTO.L * 3.2);
+    const Q = (fern && M.lod) ? M.lod : M;
     const s = VF_AUTO.L / d.laenge;
     const lage = vfMal(vfLage(x, y, h), vfS(s, s, s));
     const g = fs || 1, fez = fe || { z: 0, th: 0, ph: 0 };
     const zSp = d.vorderachse - d.a, boden = (d.reifen.vorn.bodenfreiheit + d.reifen.hinten.bodenfreiheit) / 2;
     // Aufbau: um den Schwerpunkt genickt und gerollt, eingefedert nach unten.
-    const aufbau = vfKette(lage, vfT(0, boden - fez.z * g, zSp), vfT(0, d.schwerpunktHoehe, 0), vfRx((fez.th + (nick || 0)) * g * 0.55), vfRz(fez.ph * g),
+    const hub = boxAnim ? boxAnim.hub : 0;   // v1.7.6: aufgebockt beim Boxenstopp (vfBoxAnim)
+    const aufbau = vfKette(lage, vfT(0, boden - fez.z * g + hub, zSp), vfT(0, d.schwerpunktHoehe, 0), vfRx((fez.th + (nick || 0)) * g * 0.55), vfRz(fez.ph * g),
       vfT(0, -d.schwerpunktHoehe, -zSp));
     gl.useProgram(T.p);
     for (let i = 0; i < 16; i++) T.pv[i] = pv[i];
@@ -5250,7 +6384,10 @@
       gl.activeTexture(gl.TEXTURE0);
     }
     gl.enableVertexAttribArray(T.ap); gl.enableVertexAttribArray(T.an); gl.enableVertexAttribArray(T.auv);
+    let dreckJetzt = 0;   // v1.7.26 (Ultra): Dreck nur auf Karosserieteilen
+    const nassJetzt = vfUltraAn() ? vfRegenStaerke() : 0;
     const setze = (w, tint, emis, alpha, am, hell, klar, glas, lackF) => {
+      if (u.dreck) { gl.uniform1f(u.dreck, dreckJetzt); gl.uniform1f(u.nass, nassJetzt); }
       for (let i = 0; i < 16; i++) T.f16[i] = w[i];
       gl.uniformMatrix4fv(u.w, false, T.f16);
       const nm = vfNormalen(w);
@@ -5258,15 +6395,22 @@
       gl.uniformMatrix3fv(u.nm, false, T.f9);
       gl.uniform3f(u.tint, tint[0], tint[1], tint[2]); gl.uniform1f(u.emis, emis);
       gl.uniform1f(u.alpha, vfGeistA ? alpha * vfGeistA : alpha); gl.uniform1f(u.am, am); gl.uniform1f(u.licht, hell); gl.uniform1f(u.lack, lackF || 0);
-      if (T.qual) { gl.uniform1f(u.klar, klar || 0); gl.uniform1f(u.glas, glas || 0); }
+      if (T.qual) gl.uniform1f(u.klar, klar || 0);
+      if (u.glas) gl.uniform1f(u.glas, glas || 0);   // v1.7.30: auch Performance (glaenzende Scheiben)
     };
     const teil = (t) => {
-      gl.bindBuffer(gl.ARRAY_BUFFER, M.vbo);
+      gl.bindBuffer(gl.ARRAY_BUFFER, Q.vbo);
       gl.vertexAttribPointer(T.ap, 3, gl.FLOAT, false, 32, t.ecke0 * 32);
       gl.vertexAttribPointer(T.an, 3, gl.FLOAT, false, 32, t.ecke0 * 32 + 12);
       gl.vertexAttribPointer(T.auv, 2, gl.FLOAT, false, 32, t.ecke0 * 32 + 24);
-      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, M.ibo);
-      gl.bindTexture(gl.TEXTURE_2D, M.tex[t.tex]);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, Q.ibo);
+      // v1.6.85 (Issue #17): swap the base paint texture for the chosen livery (same UV layout).
+      let tx = M.tex[t.tex];
+      if (livreeId && t.tex === M.livree.paint && M.livreeTex[livreeId]) tx = M.livreeTex[livreeId];
+      // v1.7.13 GEMELDET (Porsche 992): "There is always the black grounding underneath them" - mit einer Lackfarbe faerbte
+      // der Shader die schwarze Grundlackierung um, das Auto wurde dunkel. Mit Lackfarbe die neutrale helle Textur.
+      else if (lackHex && M.livree && t.tex === M.livree.paint && M.livreeTex.__neutral) tx = M.livreeTex.__neutral;
+      gl.bindTexture(gl.TEXTURE_2D, tx);
       gl.drawElements(gl.TRIANGLES, t.indizes, gl.UNSIGNED_SHORT, t.index0 * 2);
     };
     const flaeche = (ecken, tx) => {      // ecken: je Ecke x y z u v (Welt)
@@ -5302,33 +6446,60 @@
     // v1.6.81 GEMELDET: "Bremslicht in AR ist zu hell (und die anderen Lichter evtl. auch)". Vor dem Kamerabild
     // (AR, Marker-AR) leuchten Lichter schwaecher und die Lichtpunkte sind kleiner (VF_AR_LICHT).
     const arL = (VF.ar || VF.marker) ? VF_AR_LICHT : null;
-    const ruecklichtEmis = (bremst ? 1.7 : (licht ? 0.55 : 0)) * (arL ? arL.emis : 1);
+    // v1.7.32 GEMELDET: "Lichterleuchten realistischer machen (aktuell sehr extrem vor allem beim bremsen)". Seit 1.7.31
+    // wirkt auch das Leuchten (Bloom); Selbstleuchten, Lichtpunkte und Kegel sind deshalb deutlich zurueckgenommen.
+    const ruecklichtEmis = (bremst ? 0.9 : (licht ? 0.4 : 0)) * (arL ? arL.emis : 1);
     const lackTint = vfLackTint(lackHex);
-    for (const t of M.aufbauTeile) {
+    // v1.7.32 (Leistung): ab gut drei Wagenlaengen sieht man den Innenraum durch die Scheiben nicht mehr - weglassen.
+    for (const t of Q.aufbauTeile) {
+      if (fern && vfIstInnen(t)) continue;
       const emis = t.rolle === 'scheinwerfer' ? (licht ? 1.3 * (arL ? arL.emis : 1) : 0) : t.rolle === 'ruecklicht' ? ruecklichtEmis : 0;
       // Karosserie mit leichtem Clear-Coat-Glanz (klar, nur Quality), Scheiben/Glas dagegen nicht.
       // Der Lack betrifft nur Karosserieteile: Scheinwerfer, Ruecklichter und Scheiben bleiben unveraendert.
-      const lackTeil = !t.rolle || t.rolle === 'karosserie' || t.rolle === 'lack';
+      // v1.6.91 BESTELLT: "exhaust pipes, lights, etc. still get colored. this shouldn't happen." Die
+      // Auspuffrohre, der Motorraum, Antenne, Kennzeichen, Gitter, Unterboden und Scheibenwischer sind
+      // eigene Teile, aber in auto.json als 'karosserie' abgelegt - sie wuerden also mitgefärbt. Ihr
+      // Name beginnt mit einem Nicht-Lack-Praefix, deshalb bleiben sie beim Umfaerben unveraendert.
+      const lackTeil = (!t.rolle || t.rolle === 'karosserie' || t.rolle === 'lack')
+        && !/^(EXHAUST|ENGINE|ANTENNA|PLATE|GRILLE|REARGRILLE|WIPER|UNDER)/.test(t.name);
       // v1.5.157: klar 0.3 -> 0.5 (mehr Klarlack-Glanz in Quality). Die Raeder bleiben bei 0.2, das
       // Glas unveraendert - nur die Karosserie bekommt den naesseren Glanz.
+      dreckJetzt = lackTeil ? vfUltraDreckFuer(x, y) : 0;
       setze(aufbau, lackTeil ? lackTint : VF_WEISS, emis, 1, 0, 1, 0.5, 0, lackTeil && lackHex ? 1 : 0);
       teil(t);
     }
+    dreckJetzt = 0;
     // 3. Raeder: Mitte auf Reifenradius, vorn eingeschlagen, alle drehen; rechts gespiegelt (Muttern aussen)
-    const radTeile = M.radTeile;
+    const radTeile = Q.radTeile;
     const halbW = d.breite / 2;
     [[1, 'vorn', d.vorderachse], [-1, 'vorn', d.vorderachse], [1, 'hinten', d.hinterachse], [-1, 'hinten', d.hinterachse]].forEach(([seite, ax, z]) => {
       const r = d.reifen[ax];
+      // v1.7.6: Radwechsel - Index wie im Boxenstopp (0 vorn links, 1 vorn rechts, 2 hinten links, 3 hinten rechts).
+      const radNr = (ax === 'vorn' ? 0 : 2) + (seite === 1 ? 0 : 1);
+      const ab = boxAnim ? boxAnim.raus[radNr] : 0;
+      if (boxAnim && boxAnim.weg[radNr]) return;          // kurz ohne Rad: das alte ist ab, das neue noch nicht dran
+      const radX = seite * ab * r.breite * 2.2, radY = hub;
       const dreh = vfRy(ax === 'vorn' ? -(lenkWinkel || 0) : 0);
       // v1.5 (Quality): Reifenverformung. Der Reifen wird unten flacher und breiter, je tiefer der Aufbau an
       // diesem Rad einfedert (Hub, Wanken, Nicken aus fez wie beim Aufbau oben); die Mitte sinkt mit, damit
       // er auf dem Boden bleibt. Nicht drehend (vor vfRx), Performance unveraendert.
       const q = T.qual ? vfReifenQuetsch(fez, g, seite * r.spur / 2, z - zSp, r.radius, nick) : 0;
       const quetsch = q ? vfS(1 + 0.6 * q, 1 - q, 1) : VF_EINS;
-      const w = vfKette(lage, vfT(seite * r.spur / 2, r.radius * (1 - q), z), dreh, quetsch, vfRx(raddreh || 0),
+      const w = vfKette(lage, vfT(seite * r.spur / 2 + radX, r.radius * (1 - q) + radY, z), dreh, quetsch, vfRx(raddreh || 0),
         vfS(seite * r.breite, 2 * r.radius, 2 * r.radius));
       // v1.5.104 (aus PR 3 von gnen54): Teile mit "achse" (vorn/hinten) nur an dieser Achse - eigene Raeder je Achse (Spider NG1).
       radTeile.forEach((t) => { if (t.achse && t.achse !== ax) return; setze(w, [1, 1, 1], 0, 1, 0, 1, 0.2, 0); teil(t); });
+      // v1.7.26 (Ultra): Bewegungsunschaerfe - das Rad noch viermal leicht verdreht und durchscheinend.
+      const unsch = radTeile.length ? vfUltraRadUnschaerfe(x, y) : 0;
+      if (unsch > 0.05) {
+        gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+        for (const off of [-0.13, 0.13]) {   // v1.7.32 (Leistung): zwei statt vier Durchgaenge
+          const w2 = vfKette(lage, vfT(seite * r.spur / 2 + radX, r.radius * (1 - q) + radY, z), dreh, quetsch, vfRx((raddreh || 0) + off),
+            vfS(seite * r.breite, 2 * r.radius, 2 * r.radius));
+          radTeile.forEach((t) => { if (t.achse && t.achse !== ax) return; setze(w2, [1, 1, 1], 0, 0.3 * unsch, 0, 1, 0.2, 0); teil(t); });
+        }
+        gl.depthMask(true); gl.disable(gl.BLEND);
+      }
       if (!radTeile.length) {
         // Fallback: die echten Rad-Teile der Vulture V5.R (mit Reifen-/Felgen-Textur).
         const radM = radModell;
@@ -5336,7 +6507,7 @@
           // Mitte des Rads auf der halben Spur; bis 1.5.83 so weit nach aussen, dass es 12 cm UEBER die Karosserie
           // ragte (GEMELDET "stehen zu weit nach außen ab"). Jetzt endet der Reifen hoechstens 3 cm innerhalb der Flanke.
           const xW = seite * vfRadX(r, halbW);
-          const wF = vfKette(lage, vfT(xW, r.radius * (1 - q), z), dreh, quetsch, vfRx(raddreh || 0),
+          const wF = vfKette(lage, vfT(xW + radX, r.radius * (1 - q) + radY, z), dreh, quetsch, vfRx(raddreh || 0),
             vfS(seite * r.breite, 2 * r.radius, 2 * r.radius));
           setze(wF, [1, 1, 1], 0, 1, 0, 1, 0.2, 0);
           radM.teile.forEach((t) => {
@@ -5356,10 +6527,13 @@
     // v1.6.44 (gnen54, 59a9f1a): sitzt die Kamera IM Auto (Caravelle: hinter der Frontscheibe), nur ein Hauch Glas -
     // sonst waere das Bild durch die Toenung fast schwarz.
     const innen = auge && Math.hypot(auge[0] - x, auge[2] - y) < d.laenge * s * 0.45 && auge[1] < (d.hoehe || 1.4) * s;
-    for (const t of M.glasTeile) {
+    // v1.7.32: Glas leicht nach vorn geschoben - es liegt bei manchen Modellen deckungsgleich auf der Karosserie.
+    gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -2);
+    for (const t of Q.glasTeile) {
       if (t.rolle === 'glas') { setze(aufbau, VF_GLAS_TINT, 0, innen ? 0.12 : 0.86, 0, 1, 0, innen ? 0.2 : 1); teil(t); }
       else { setze(aufbau, VF_WEISS, licht ? 0.6 * (arL ? arL.emis : 1) : 0, 0.9, 1, 1, 0, 0.5); teil(t); }
     }
+    gl.disable(gl.POLYGON_OFFSET_FILL);
     // 5. Leuchten: Lichtpunkte (zur Kamera gedreht) und vorn der Lichtkegel auf der Bahn
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
     const rechts = [blick[0], blick[4], blick[8]], oben = [blick[1], blick[5], blick[9]];
@@ -5375,15 +6549,15 @@
       const vorn = d.laenge / 2 + zSp;
       const kegel = [[0.9, 0.02, vorn, 0.25, 0.5], [-0.9, 0.02, vorn, 0.75, 0.5], [-3.2, 0.02, vorn + 13, 1, 1], [3.2, 0.02, vorn + 13, 0, 1]]
         .map((p) => ort(lage, p).concat(p.slice(3)));
-      setze(VF_EINS, [1, 0.95, 0.82], 0, 0.30 * (arL ? arL.kegel : 1), 1, 0, 0, 0);
+      setze(VF_EINS, [1, 0.95, 0.82], 0, 0.22 * (arL ? arL.kegel : 1), 1, 0, 0, 0);
       flaeche([kegel[0], kegel[1], kegel[2], kegel[0], kegel[2], kegel[3]], M.glanz);
       (M.meta.lichter.front && M.meta.lichter.front.length ? M.meta.lichter.front : [[d.breite * 0.35, d.hoehe * 0.5, d.laenge / 2 - 0.15, 0.2], [-d.breite * 0.35, d.hoehe * 0.5, d.laenge / 2 - 0.15, 0.2]])
-        .forEach((l) => punkt(l, l[3] * 2.6, [1, 0.96, 0.85], 0.95));
+        .forEach((l) => punkt(l, l[3] * 1.8, [1, 0.96, 0.85], 0.6));
       (M.meta.lichter.rueck && M.meta.lichter.rueck.length ? M.meta.lichter.rueck : [[d.breite * 0.35, d.hoehe * 0.5, -d.laenge / 2 + 0.15, 0.15], [-d.breite * 0.35, d.hoehe * 0.5, -d.laenge / 2 + 0.15, 0.15]])
-        .forEach((l) => punkt(l, l[3] * 1.6, [1, 0.1, 0.06], 0.45));
+        .forEach((l) => punkt(l, l[3] * 1.1, [1, 0.1, 0.06], 0.3));
     }
     if (bremst) (M.meta.lichter.brems && M.meta.lichter.brems.length ? M.meta.lichter.brems : [[d.breite * 0.35, d.hoehe * 0.5, -d.laenge / 2 + 0.15, 0.2], [-d.breite * 0.35, d.hoehe * 0.5, -d.laenge / 2 + 0.15, 0.2]])
-      .forEach((l) => punkt(l, l[3] * 2.4, [1, 0.08, 0.04], 0.95));
+      .forEach((l) => punkt(l, l[3] * 1.4, [1, 0.08, 0.04], 0.5));
     gl.depthMask(true); gl.disable(gl.BLEND);
     [T.ap, T.an, T.auv].forEach((a) => gl.disableVertexAttribArray(a));
   }
@@ -5557,6 +6731,37 @@
     if (!(Math.hypot(sx, sy) >= 2)) return null;
     return Math.atan2(-sx, sy) * 180 / Math.PI;
   }
+  // v1.7.6 BESTELLT: "virtuelle Touch-Flaeche fuers Lenken so machen, dass eine kleine Totzone da ist und die Lenkung am
+  // Anfang nicht so sensitiv reagiert" und "Lenkungsstaerke nicht linear an Neigung/virtuellen Joystick koppeln, sondern
+  // so, dass am Anfang nicht so viel passiert". Kennlinie wie die Lenk-Expo des echten Fahrens (lenkKennlinie,
+  // 40-physics.js): Wert hoch g - kleine Ausschlaege lenken wenig, voller Ausschlag bleibt voller Einschlag. Waehlbar in
+  // Optionen > Virtuell ("Lenkkurve"), Vorgabe Sanft. Der Touch-Stick hat dazu 6 % Totzone, Neigen seine eigene.
+  const VF_LENKKURVE_STORE = 'omegasim-vf-lenkkurve';
+  const VF_LENKKURVEN = [{ id: 'linear', n: 'Linear', g: 1 }, { id: 'sanft', n: 'Sanft', g: 1.6 }, { id: 'stark', n: 'Stark', g: 2.2 }];
+  // v1.7.32 BESTELLT: "Lenkung nichtlinear machen, mit deadzone von 5 Grad (+-2,5 Grad nach links und rechts) und so, dass am
+  // Anfang relativ wenig gelenkt wird." Totzone und Kurve wirken jetzt im Lenkschritt der Fahrt (vfLenkEingang) fuer JEDE
+  // Eingabe (Gamepad, Tastatur, Touch, Neigen): +-2,5 Grad Radeinschlag in der Mitte tun nichts, danach die Lenkkurve. Touch
+  // und Neigen haben nur noch ihre kleine Eigen-Totzone (Zittern des Fingers, Neigen 2,5 Grad) und keine eigene Kurve mehr.
+  const VF_TOUCH_TOT = 0.02;
+  const VF_LENK_TOT_GRAD = 2.5;
+  function vfLenkEingang(x) {
+    const lock = (VF.P && VF.P.lenkGrad) || 45;
+    const tot = Math.min(0.2, VF_LENK_TOT_GRAD / lock);
+    const v = Math.max(-1, Math.min(1, typeof x === 'number' ? x : 0)), a = Math.abs(v);
+    if (a <= tot) return 0;
+    return vfLenkKurveAnwenden(Math.sign(v) * Math.min(1, (a - tot) / (1 - tot)));
+  }
+  function vfLenkkurve() {
+    let v = 'sanft';
+    try { v = localStorage.getItem(VF_LENKKURVE_STORE) || 'sanft'; } catch (e) { v = 'sanft'; }
+    return VF_LENKKURVEN.find((k) => k.id === v) || VF_LENKKURVEN[1];
+  }
+  function vfLenkKurveAnwenden(x) { return lenkKennlinie(x, vfLenkkurve().g); }
+  function vfTouchLenkwert(dx) {
+    const a = Math.abs(dx);
+    if (a < VF_TOUCH_TOT) return 0;
+    return Math.sign(dx) * Math.min(1, (a - VF_TOUCH_TOT) / (1 - VF_TOUCH_TOT));   // v1.7.32: Kurve im Lenkschritt
+  }
   function vfNeigungLenkwert(grad, mitte, tot) {
     const tz = tot === undefined ? vfNeigenTot() : tot;
     const d = ((grad - (mitte || 0) + 540) % 360) - 180, b = Math.abs(d);
@@ -5573,7 +6778,7 @@
     const w = vfNeigungWinkel(g.x, g.y, ang, vfIstIos);
     if (w === null) return;
     if (vfNeigMitte === null) vfNeigMitte = w;
-    applySteerInput(SRC.TOUCH, vfNeigungLenkwert(w, vfNeigMitte));
+    applySteerInput(SRC.TOUCH, vfNeigungLenkwert(w, vfNeigMitte));   // v1.7.32: Totzone und Kurve im Lenkschritt (vfLenkEingang)
   }
   window.addEventListener('devicemotion', vfNeigenEreignis);
   function vfTouchElement() { return VF.schicht ? VF.schicht.querySelector('.vf-touch') : null; }
@@ -5581,7 +6786,8 @@
     const el = vfTouchElement(), m = vfTouchModus(), heli = !!VF.hubschrauber;
     // v1.6.37 BESTELLT: "The rc helicopter must get its own dual stick virtual control on mobile (if no gamepad is
     // connected)". Im Hubschrauber zwei Sticks statt Lenkung und Pedal; Neigen gilt dort nicht (zaehlt als Touch).
-    if (el) { el.hidden = !an; el.classList.toggle('vf-touch-neigen', m === 'neigen' && !heli); el.classList.toggle('vf-touch-heli-an', heli); el.classList.toggle('vf-touch-drift', !heli && vfHandling() === 'drift'); }
+    if (el) { el.hidden = !an; el.classList.toggle('vf-touch-neigen', m === 'neigen' && !heli); el.classList.toggle('vf-touch-heli-an', heli); el.classList.toggle('vf-touch-drift', !heli && vfIstDrift()); }
+    if (VF.schicht) VF.schicht.classList.toggle('vf-mit-touch', !!an);   // v1.7.43: kleinerer Tacho-Block neben den Touch-Flaechen
     const kn = VF.schicht ? VF.schicht.querySelector('[data-vf="touch"]') : null;
     if (kn) {
       kn.classList.toggle('vf-an', an);
@@ -5654,7 +6860,7 @@
         const cx = rect.left + rect.width / 2, r = rect.width / 2;
         if (!(r > 0)) return;   // verborgen (Groesse 0): sonst 0/0 = NaN als Lenkwert
         const dx = Math.max(-1, Math.min(1, (e.clientX - cx) / r));
-        applySteerInput(SRC.TOUCH, dx);
+        applySteerInput(SRC.TOUCH, vfTouchLenkwert(dx));   // v1.7.6: Totzone und Lenkkurve
         const kn = lenk.querySelector('.vf-touch-knauf');
         if (kn) kn.style.transform = 'translateX(' + (dx * r * 0.55) + 'px)';
       };
@@ -5715,11 +6921,23 @@
     paddiag: '<path d="M6 9h12a3 3 0 0 1 3 3l-1 5a2 2 0 0 1-3.4 1L15 16H9l-1.6 2A2 2 0 0 1 4 17l-1-5a3 3 0 0 1 3-3z"/><path d="M8 12v3M6.5 13.5h3"/><circle cx="16.5" cy="12.5" r="1"/>',
     kam: '<rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8.5 7l1.5-3h4l1.5 3"/>',
     reset: '<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/>',
+    autoreset: '<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/><path d="M10 15.5l2-6 2 6"/><path d="M10.7 13.5h2.6"/>',
     touch: '<path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11M12 10V8.5a1.5 1.5 0 0 1 3 0V11M15 10.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-.5a6 6 0 0 1-5-2.7l-2.2-2.7a1.5 1.5 0 0 1 2.4-1.8L9 16"/>',
     zu: '<path d="M6 6l12 12M18 6L6 18"/>',
     leiste: '<path d="M4 7h16M4 12h16M4 17h16"/>',
   };
   function vfIkon(id) { return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + VF_IKONEN[id] + '</svg>'; }
+  // v1.6.114 BESTELLT: "virtuelles Fahren Schalter, kein Zuruecksetzen auf die Bahn -> einrichten": derselbe Schalter
+  // wie in Optionen > Virtuell ("Zuruecksetzen neben der Bahn", VF_ZURUECK_STORE), als Knopf in der Fahrt.
+  function vfAutoResetTitel() { return t('Automatisch zurücksetzen') + ': ' + (vfZuruecksetzenAn() ? t('An') : t('Aus')); }
+  function vfAutoResetUmschalten(b) {
+    const an = !vfZuruecksetzenAn();
+    try { localStorage.setItem(VF_ZURUECK_STORE, an ? 'an' : 'aus'); } catch (e) { /* egal */ }
+    VF.abseitsSeit = rennZeitJetzt();   // die 2,5 s laufen ab jetzt
+    if (b) { const ti = vfAutoResetTitel(); b.title = ti; b.setAttribute('aria-label', ti); b.setAttribute('aria-pressed', an ? 'true' : 'false'); }
+    showHudToast(vfAutoResetTitel());
+    if (typeof vfOptionenSeiteOffen === 'function' && vfOptionenSeiteOffen('opt-virtuell')) vfOptionenSeite('opt-virtuell');
+  }
   function vfLeisteZu() { try { return localStorage.getItem(VF_LEISTE_STORE) === 'zu'; } catch (e) { return false; } }
   // v1.6.20 (aus gnen54s testversion, 22.11.): F8 oder Knopf: Pad-Diagnose ueber der Fahrt (padDiagText, 90-ghosts.js).
   var vfPadDiagIv = 0;
@@ -5748,7 +6966,8 @@
     const zu = vfLeisteZu();
     return '<div class="vf-knoepfe' + (zu ? ' vf-knoepfe-zu' : '') + '" role="toolbar" aria-label="' + a(t('Knöpfe der virtuellen Fahrt')) + '">'
       + k('box', t('Box')) + k('flag', t('Gelbe Flagge')) + k('licht', t('Licht')) + k('wetter', t('Wetter')) + k('kam', t('Kamera')) + k('paddiag', t('Pad-Diagnose'))
-      + k('reset', t('Zurücksetzen')) + k('touch', t('Steuerung'), ' hidden') + k('zu', t('Beenden'))
+      + k('reset', t('Zurücksetzen')) + k('autoreset', vfAutoResetTitel(), ' aria-pressed="' + (vfZuruecksetzenAn() ? 'true' : 'false') + '"')
+      + k('touch', t('Steuerung'), ' hidden') + k('zu', t('Beenden'))
       + k('leiste', t(zu ? 'Knöpfe einblenden' : 'Knöpfe ausblenden'), ' aria-pressed="' + (zu ? 'true' : 'false') + '"')
       + '</div>';
   }
@@ -5895,8 +7114,27 @@
     VF.x = VF.startX; VF.y = VF.startY; VF.h = VF.startH;
     return true;
   }
+  // v1.6.91 BESTELLT: "In virtual driving, tank is not refilled on restart; make tank, tires, etc. always
+  // 100% at race start." Im virtuellen Fahren geht es ums Fahren, nicht um Sprit- und Reifenmanagement -
+  // jede Fahrt beginnt mit vollem Tank und frischen Reifen (wie ein Service vor dem Start). Nur die eigene
+  // Fahrt (nicht VF.extern): ein Rennen der App verwaltet Sprit und Reifen selbst.
+  function vfRennenFrisch() {
+    if (typeof fuel !== 'undefined' && fuel !== 100) fuel = 100;
+    if (!VF.hubschrauber) {
+      try {
+        if (typeof resetTyres === 'function') resetTyres(physEngine);
+        else if (physEngine && physEngine.state) {
+          const st = physEngine.state, amb = physEngine.config.tyreAmbientC;
+          st.tyreWear = 0; st.tyreWearL = 0; st.tyreWearR = 0; st.tyreGrip = 1; st.tyreTempC = amb;
+          for (let i = 0; i < 4; i++) { st.tyreWear4[i] = 0; st.tyreTemp4[i] = amb; }
+        }
+      } catch (e) { /* egal */ }
+    }
+    VF.tyreTemp = 0;   // das Reifengriff-Modell der virtuellen Fahrt beginnt ebenfalls kalt.
+  }
   function vfLadenEnde() {
     VF.laedt = false;
+    if (!VF.extern) vfRennenFrisch();   // v1.6.91: volle Tanks und frische Reifen zu Rennbeginn
     if (VF.modus && VF.modus !== 'practice' && !VF.studie && !VF.hubschrauber) {
       VF.ampel = { t0: performance.now(), aus: 5300 + Math.random() * 1200 };
       if (typeof startAnsageSprechen === 'function') startAnsageSprechen();   // v1.6.46 (gnen54): "Gentlemen, start your engines"
@@ -5985,6 +7223,8 @@
     VF_BOX_SEITE = frei ? frei.seite : -1;   // freie Strecken: Box auf der Seite der DXF (boxSeite)
     const tiles = frei ? frei.tiles : (opts.tiles && opts.tiles.length >= 3 ? opts.tiles : vfTilesWaehlen());
     if (!tiles) { vfStartHinweis(t('Erst eine Strecke bauen')); return false; }
+    // v1.6.102: Mindestzeit fuer die beste 3er-Serie (freie Strecke 1 s, sonst aus dem Code).
+    try { VF.zeitLauf.minMs = freiK ? 1000 : chMinRundeMs({ code: trackToCode(tiles), runden: 1 }); } catch (e) { VF.zeitLauf.minMs = 1000; }
     VF.studie = !!opts.studie;
     // v1.6.56: extern = ein Rennen der App (Challenge, Karriere, Meisterschaft) nutzt das virtuelle Auto; die virtuelle
     // Fahrt fuehrt dann kein eigenes Rennen (Training, keine eigene Ampel) und endet mit dem Rennen.
@@ -6021,6 +7261,8 @@
       + '<div class="vf-touch-heli vf-touch-heli-r"><div class="vf-touch-knauf"></div><span class="vf-touch-hinweis">' + t('Neigen / Rollen') + '</span></div></div>'
       + vfLadebildHtml((() => { try { return vfLadeKarteDrehen(vfLadeKarteSvg(tiles, frei ? frei.pts : null), window.innerWidth, window.innerHeight); } catch (e) { return ''; } })());
     schicht.classList.add('vf-laedt');
+    // v1.7.10 BESTELLT: im RC DRIFT Geschwindigkeit, Gang und Drehzahl ausblenden (CSS .vf-rcdrift .vf-acc-kern).
+    schicht.classList.toggle('vf-rcdrift', vfHandling() === 'rcdrift' && !vfHubschrauber());
     // v1.6.60: in AR liegt die Schicht im Wurzelelement der AR-Ueberlagerung (dom-overlay), durchsichtig.
     VF.ar = opts.ar || null;
     VF.marker = opts.marker || null;   // v1.6.67: Marker-AR (60f-ar-marker.js) - Kamerabild hinter durchsichtiger Leinwand
@@ -6079,6 +7321,7 @@
     gl.enable(gl.DEPTH_TEST);
     VF.gl = gl; VF.cv = cv; VF.schicht = schicht; VF.hud = schicht.querySelector('.vf-hud');
     VF.grafik = vfGrafikQual();   // v1.3.113: einmal je Fahrt, damit kein localStorage je Bild
+    VF.ultra = vfGrafikUltra(); VF.spuren = null; VF.spurLetzt = null; VF.ultraRauch = undefined;   // v1.7.17 (neuer Grafikkontext je Fahrt)
     VF.wache = null; VF.letztRoh = 0;   // v1.5: Bildraten-Wache je Fahrt neu
     VF.tz = vfTageszeit();              // v1.5: Tageszeit je Fahrt einmal
     VF.dunstF = vfDunstFarbe(vfTz());   // v1.5.94 (G3)
@@ -6109,7 +7352,7 @@
     // Aus PR 4 von gnen54: die Schliessstelle auch bei gebauten Bahnen kuerzen ("Pendel der NPCs" an der
     // Startlinie: schliessen die Teile nicht genau, lief die Spur ein Stueck ueber den Start hinaus und sprang
     // zurueck, ein NPC fuhr dort hin und her).
-    const ptsVoll = frei ? frei.pts : trackCenterline(tiles);
+    const ptsVoll = frei ? frei.pts : trackGeschlossen(trackCenterline(tiles));   // v1.6.114: Restluecke verteilt
     VF.pts = vfSchliessstelle(ptsVoll);
     VF.nrm = trackNormals(VF.pts);
     vfHoeheVorbereiten();   // Bruecke (freie Strecke): Hoehe je Abschnitt, sonst VF.hoehe = null
@@ -6124,17 +7367,32 @@
       const S = frei ? [] : vfBoxStriche(VF.pts, VF.nrm, tiles, VF.boxBucht);
       if (S.length) { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(S), gl.STATIC_DRAW); VF.boxStriche = { b, n: S.length / 6 }; }
     } catch (e) { VF.boxStriche = null; }
-    VF.baeume = null; VF.weh = null;
+    VF.baeume = null; VF.weh = null; VF.waende = null;
+    // v1.7.34 BESTELLT: "When the floor is not the grass, add barriers or walls on the horizon (but make sure that they are not
+    // limiting the track room size)". Am Rand des Bodens (VF_BODEN_RAND hinter der Strecke), nur zum Ansehen - keine Kollision.
+    if (VF.flaeche && VF.flaeche.art && VF.flaeche.art.art !== 'rasen' && !VF.ar && !VF.marker) {
+      try { const W = vfWaendeBauen(VF.pts, VF.flaeche.art); const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(W), gl.STATIC_DRAW); VF.waende = { b, n: W.length / 6 }; } catch (e) { VF.waende = null; }
+    }
     if (VF.flaeche && VF.flaeche.art && VF.flaeche.art.art === 'rasen') {
-      try { const B = vfBaeumeBauen(VF.pts); const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(B.daten), gl.STATIC_DRAW); VF.baeume = { b, n: B.daten.length / 6 };
+      try { const B = vfBaeumeBauen(VF.pts); VF.baumOrte = B.orte; const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(B.daten), gl.STATIC_DRAW); VF.baeume = { b, n: B.daten.length / 6 };
         // v1.5.94 (G4, nur Quality): Baeume und Grasbueschel wehen im Wind.
         if (VF.grafik) {
-          const G = vfGrasBueschel(VF.pts, VF.nrm, VF.boxBucht ? VF.boxBucht.b : null);
+          // v1.7.26 (Ultra): doppelt so viele Grasbueschel am Rand.
+          const jeAlt = VF_GRAS.je;
+          if (VF.ultra) VF_GRAS.je = jeAlt * 2;
+          let G;
+          try { G = vfGrasBueschel(VF.pts, VF.nrm, VF.boxBucht ? VF.boxBucht.b : null); } finally { VF_GRAS.je = jeAlt; }
           const bg = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bg); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(G.daten), gl.STATIC_DRAW);
           VF.weh = { prog: vfProgrammWehen(gl), baeume: vfWehPuffer(gl, B.daten, B.gewicht), gras: { b: bg, n: G.daten.length / 7 } };
         }
       } catch (e) { VF.baeume = VF.baeume || null; VF.weh = null; }
     }
+    // v1.7.20 (Ultra): Licht einbrennen (Baeume nur auf Rasen), nach den Baeumen.
+    VF.lm = null;
+    if (VF.ultra && VF.flaeche && VF.flaeche.qual) { try { VF.lm = vfUltraLichtBacken(gl, VF.pts, VF.nrm, VF.baeume ? VF.baumOrte : []); } catch (e) { VF.lm = null; log('Virtuell: Licht einbrennen: ' + e.message, 'warn'); } }
+    // v1.7.26 (Ultra): Kiesbetten, Teilchen, Dreck; die Programme gehoeren zum Grafikkontext dieser Fahrt.
+    VF.kies = null; VF.fx = []; VF.dreck = 0; VF.bremsGlut = 0; VF.ultra2 = undefined;
+    if (VF.ultra && VF.flaeche && VF.flaeche.qual) { try { VF.kies = vfUltraKiesBauen(gl, VF.pts, VF.nrm); } catch (e) { VF.kies = null; } }
     // Ziellinie und Startplatz in der gezeichneten Richtung; in der Gegenrichtung danach umgerechnet.
     const s = Math.max(0, VF.pts.findIndex((p) => p.tile >= 0 && tiles[p.tile] && tiles[p.tile].type === TILE_TYPE.START));
     let start = ((s - Math.round(TRACK_SAMPLES_PER_TILE / 2)) % VF.pts.length + VF.pts.length) % VF.pts.length;
@@ -6197,6 +7455,7 @@
         vfModellDaten().then((daten) => {
           if (!VF.aktiv || VF.gl !== gl) return;
           VF.modell = vfModellBauen(gl, daten);
+          vfModellLodLaden(gl, VF.modell);   // v1.7.32
           VF.P = vfHandlingProfil(vfPhysikAus(daten.meta.physik));
         }).catch(() => { if (VF.gl === gl) VF.modellFehl = true; showHudToast(t('Auto-Modell nicht ladbar – es fährt der Kasten')); });
       }
@@ -6214,6 +7473,10 @@
                         startX: VF.pts[start].x, startY: VF.pts[start].y, startH: VF.pts[start].heading });
     VF.besteGeladen = false;
     if (!VF.extern && !VF.studie) vfZeitenLaden();   // v1.6.60 (Gnen54): Bestzeit und Zwischenzeiten dieser Strecke
+    // v1.7.24: zwei Gamepads -> geteilter Bildschirm, dann ohne NPCs (sie wichen nur Spieler 1 aus).
+    VF.p2 = null;
+    VF.splitWunsch = vfSplitMoeglich(opts);
+    if (VF.splitWunsch) vfNpcFest = 0;
     if (!VF.hubschrauber) vfNpcStarten(gl, start);
     VF.hubTorPuffer = null;
     VF.hubTore = null;
@@ -6228,6 +7491,7 @@
       if (b.dataset.vf === 'zu' || b.dataset.vf === 'laden-zu') virtuellBeenden();
       else if (b.dataset.vf === 'leiste') vfLeisteUmschalten();
       else if (b.dataset.vf === 'reset') vfZuruecksetzen();
+      else if (b.dataset.vf === 'autoreset') vfAutoResetUmschalten(b);
       else if (b.dataset.vf === 'kam') vfKameraWechseln();
       else if (b.dataset.vf === 'paddiag') vfPadDiagUmschalten();
       else if (b.dataset.vf === 'touch') vfTouchUmschalten();
@@ -6296,6 +7560,7 @@
     if (VF.modus === 'knockout') showHudToast(t('NPC-Knockout') + ': ' + (VF.npcs ? VF.npcs.length : 0) + ' ' + t('Gegner') + ' · 3 ' + t('Leben'));
     else if (VF.modus === 'derby') showHudToast(t('Derby') + ': ' + (VF.npcs ? VF.npcs.length : 0) + ' ' + t('Gegner') + ' · ' + t('Health') + ' 100');
     if (!VF.hubschrauber) vfMotorsound();
+    if (VF.splitWunsch) { try { vfSplitStarten(start); } catch (e) { VF.p2 = null; log('Virtuell: geteilter Bildschirm: ' + e.message, 'warn'); } }
     vfAmbienceAnwenden();   // v1.6.46: Ambience-Schalter der virtuellen Fahrt
     if (typeof showTab === 'function') showTab('race');
     VF.takt = setInterval(vfPaket, VF_TAKT_MS);
@@ -6342,8 +7607,18 @@
   // Kachel und RC Heli Kachel)." Die Zeilen entstehen weiter in vfGarageOptionen; je Seite werden die passenden genommen:
   // Optionen > Virtuell die Einstellungen der Fahrt (VF_OPT_FAHRT), Optionen > RC Heli die des Hubschraubers (VF_OPT_HELI),
   // die virtuelle Garage den Rest (Auto, Lack, Boden, Strecke, Richtung, Handling, NPCs, Losfahren).
-  const VF_OPT_FAHRT = ['Schaltung', 'Grafik', 'Tageszeit', 'Sichtfeld mit Tempo', 'Geist folgt meiner Linie', 'Rückspiegel (Motorhaube)',
-    'Kein Tempoverlust neben der Bahn', 'Zurücksetzen neben der Bahn', 'Pflicht-Boxendurchfahrt', 'Neigung sichtbar', 'Drift-Gyro', 'Rauch-Auflösung', 'Strecken-Ambience', 'Totzone Neigen'];
+  // v1.7.38 BESTELLT: "move the options to virtual settings and an own sub-menu 'Appearance' where also the graphics go. Make
+  // a useful division of settings. The garage should of course still have the NPCs, car, driving feel." Optionen > Virtuell:
+  // Steuerung, Strecke und Regeln, Ton. Optionen > Darstellung: Grafik, Bahn und Umgebung, Kamera und Auto. Die Garage
+  // behaelt Auto, Lackfarbe, Strecke, Handling (Fahrgefuehl), Reifen und NPCs.
+  const VF_OPT_FAHRT_GRUPPEN = [['Steuerung', ['Schaltung', 'Lenkkurve', 'Totzone Neigen', 'Drift-Gyro']],
+    ['Strecke und Regeln', ['Kein Tempoverlust neben der Bahn', 'Zurücksetzen neben der Bahn', 'Pflicht-Boxendurchfahrt', 'Geist folgt meiner Linie']],
+    ['Ton', ['Strecken-Ambience']]];
+  const VF_OPT_DARSTELLUNG_GRUPPEN = [['Grafik', ['Grafik', 'Rauch-Auflösung']],
+    ['Bahn und Umgebung', ['Fahrbahn (gebaute Bahn)', 'Fahrbahn (Törnerringe)', 'Boden', 'Tageszeit']],
+    ['Kamera und Auto', ['Sichtfeld mit Tempo', 'Rückspiegel (Motorhaube)', 'Neigung sichtbar']]];
+  const VF_OPT_FAHRT = VF_OPT_FAHRT_GRUPPEN.flatMap((g) => g[1]);
+  const VF_OPT_DARSTELLUNG = VF_OPT_DARSTELLUNG_GRUPPEN.flatMap((g) => g[1]);
   // v1.6.46 BESTELLT: "fuer Strecken Ambience extra Option im virtuellen Fahren" (aus gnen54s 817c361: ab Werk aus).
   // Waehrend einer virtuellen Fahrt gilt dieser Schalter statt Optionen > Ton (ambienceAktiv, 80-sound.js).
   const VF_AMBIENCE_STORE = 'omegasim-vf-ambience';
@@ -6370,11 +7645,27 @@
     const tmp = document.createElement('div');
     vfGarageOptionen(tmp, { heliImmer: true });
     host.innerHTML = '';
-    vfZeilenWahl(tmp, key === 'opt-heli' ? VF_OPT_HELI : VF_OPT_FAHRT).forEach((z) => host.appendChild(z));
+    // v1.7.38: Optionen > Virtuell fuehrt oben zur Darstellung.
+    if (key === 'opt-virtuell') {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'vf-opt-weiter';
+      b.textContent = t('Darstellung') + ' ▸';
+      b.addEventListener('click', () => { if (typeof konsoleZeige === 'function') konsoleZeige('options', 'opt-vdarstellung'); else if (typeof showSubpage === 'function') showSubpage('opt-vdarstellung'); });
+      host.appendChild(b);
+    }
+    const gruppen = key === 'opt-heli' ? [['', VF_OPT_HELI]] : key === 'opt-vdarstellung' ? VF_OPT_DARSTELLUNG_GRUPPEN : VF_OPT_FAHRT_GRUPPEN;
+    for (const [kopf, liste] of gruppen) {
+      const zeilen = vfZeilenWahl(tmp, liste).sort((a, b) => liste.map((x) => t(x)).indexOf(vfZeileTitel(a)) - liste.map((x) => t(x)).indexOf(vfZeileTitel(b)));
+      if (!zeilen.length) continue;
+      if (kopf) { const h = document.createElement('div'); h.className = 'opt-head'; h.textContent = t(kopf); host.appendChild(h); }
+      zeilen.forEach((z) => host.appendChild(z));
+    }
     if (host.querySelector('.opt-label small:not(.opt-info-versteckt)') && typeof optInfoEinrichten === 'function') optInfoEinrichten();
   }
   function vfGarageNeu() {
     if (vfOptionenSeiteOffen('opt-virtuell')) vfOptionenSeite('opt-virtuell');
+    else if (vfOptionenSeiteOffen('opt-vdarstellung')) vfOptionenSeite('opt-vdarstellung');
     else if (vfOptionenSeiteOffen('opt-heli')) vfOptionenSeite('opt-heli');
     else if (vfGarageSeiteOffen()) vfGarageSeite();
     else renderGarage();
@@ -6389,7 +7680,7 @@
     host.innerHTML = '';
     vfGarageOptionen(host);
     // v1.6.41: Einstellungen der Fahrt und des Hubschraubers stehen in den Optionen (Kacheln Virtuell und RC Heli).
-    vfZeilenWahl(host, VF_OPT_FAHRT.concat(VF_OPT_HELI)).forEach((z) => z.remove());
+    vfZeilenWahl(host, VF_OPT_FAHRT.concat(VF_OPT_DARSTELLUNG, VF_OPT_HELI)).forEach((z) => z.remove());
     vor.innerHTML = '';
     // v1.6.56 BESTELLT: "Mach einfach den ganzen Hintergrund durchsichtig und die Menue-Hintergrundfarbe ist dann da" -
     // kein Boden mehr hinter dem Bild, nur das transparente Auto bzw. der Hubschrauber.
@@ -6445,11 +7736,22 @@
     // v1.5.10 (WIP): Vorschau des gewaehlten Autos (Seitenansicht in der Originalfarbe) und die Lackfarbe.
     // Die Vorschau ist ein Bild je Auto (img/autos/<modell>/vorschau.jpg, tools/vorschau_bilder.py);
     // fehlt ein Bild, verschwindet die Zeile still.
+    // v1.6.85 (Issue #17): Lackfarbe und die alternativen Lackierungen der Speed-Dreams-Autos sind eine
+    // gemeinsame Auswahl in der Zeile "Lackfarbe": mit den Pfeilen blättert man durch Original, die
+    // Lackfarben und (wenn das Auto welche hat) die Lackierungen. Farbe und Lackierung schließen sich
+    // gegenseitig aus (die eine Auswahl löscht die andere). Die Palette zeigt nur die Lackfarben als
+    // Punkte (schnelle Wahl); die Lackierungen sind eigene Texturen und nur über die Pfeile zu erreichen.
     {
-      const jl = Math.max(0, VF_LACK_FARBEN.findIndex((f) => f.v === vfLack()));
-      const lackWahl = (dd) => { vfLackSetzen(VF_LACK_FARBEN[(jl + dd + VF_LACK_FARBEN.length) % VF_LACK_FARBEN.length].v); vfGarageNeu(); };
-      const zeile = garWertZeile(t('Lackfarbe'), t(VF_LACK_FARBEN[jl].n), () => lackWahl(-1), () => lackWahl(1));
+      const optListe = vfLackOptionen(autos[ja].v);
+      const ji = vfLackIndex(autos[ja].v);
+      const lackWahl = (dd) => {
+        const o = optListe[(ji + dd + optListe.length) % optListe.length];
+        vfLackSetzen(o.v); vfLivreeSetzen(o.livree); vfGarageNeu();
+      };
+      const zeile = garWertZeile(t('Lackfarbe'), t(optListe[ji].n), () => lackWahl(-1), () => lackWahl(1));
       zeile.querySelector('.gk-l').insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span>');
+      // Palette: nur die Lackfarben; ist eine Lackierung gewaehlt, ist kein Punkt aktiv.
+      const jl = vfLivree() ? -1 : Math.max(0, VF_LACK_FARBEN.findIndex((f) => f.v === vfLack()));
       const palette = document.createElement('span');
       palette.className = 'vf-lack-palette';
       VF_LACK_FARBEN.forEach((f, i) => {
@@ -6458,7 +7760,7 @@
         b.className = 'vf-lack' + (i === jl ? ' aktiv' : '');
         b.style.background = f.v || 'linear-gradient(135deg,#c8102e 0%,#0057b8 50%,#e8e8e8 100%)';
         b.title = t(f.n); b.setAttribute('aria-label', t(f.n));
-        b.onclick = (e) => { e.stopPropagation(); vfLackSetzen(f.v); vfGarageNeu(); };
+        b.onclick = (e) => { e.stopPropagation(); vfLackSetzen(f.v); vfLivreeSetzen(''); vfGarageNeu(); };
         palette.appendChild(b);
       });
       zeile.querySelector('.gk-w').appendChild(palette);
@@ -6479,6 +7781,16 @@
     const bodenZeile = garWertZeile(t('Boden'), t(VF_BOEDEN[jb].name), () => bodenWahl(-1), () => bodenWahl(1));
     bodenZeile.dataset.vfBoden = '1';
     rechts.appendChild(bodenZeile);
+    // v1.7.32: Fahrbahn (Kunststoff, Carrera-Matte, Asphalt). v1.7.38: je Streckenart eine Zeile (gebaute Bahn: Vorgabe
+    // Kunststoff, Toernerringe: Vorgabe Asphalt); beide stehen in Optionen > Darstellung.
+    for (const frei of [false, true]) {
+      const art = vfBahnArt(frei), jj = Math.max(0, VF_BAHNEN.findIndex((b) => b.id === art));
+      const wahl = (dd) => { vfBahnSetzen(VF_BAHNEN[(jj + dd + VF_BAHNEN.length) % VF_BAHNEN.length].id, frei); vfGarageNeu(); };
+      const z = garWertZeile(t(frei ? 'Fahrbahn (Törnerringe)' : 'Fahrbahn (gebaute Bahn)'), t(VF_BAHNEN[jj].name), () => wahl(-1), () => wahl(1));
+      z.querySelector('.gk-l').insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span>');
+      z.dataset.vfBahn = frei ? 'frei' : 'bahn';
+      rechts.appendChild(z);
+    }
     // v1.5.150: freie Strecke (Törnerschleife, nur virtuell) oder die gebaute Bahn des Editors.
     const freiListe = vfStreckenListe();
     const jf = Math.max(0, freiListe.indexOf(vfFreiWahl()));
@@ -6511,8 +7823,10 @@
     // Grafik: Performance (wie bisher, fuer schwache Handys) oder Quality (Schatten, Tonemapping,
     // besseres Licht, Vignette).
     const gId = vfGrafik();
-    const gWahl = () => { vfGrafikSetzen(gId === 'perf' ? 'qual' : 'perf'); vfGarageNeu(); };
-    const grafikZeile = garWertZeile(t('Grafik'), t(vfGrafik() === 'perf' ? 'Performance' : 'Quality'), gWahl, gWahl);
+    // v1.7.17: drei Stufen, Performance - Quality - Ultra.
+    const gI = Math.max(0, VF_GRAFIK_MODI.findIndex((m) => m.id === gId));
+    const gWahl = (dd) => { vfGrafikSetzen(VF_GRAFIK_MODI[(gI + dd + VF_GRAFIK_MODI.length) % VF_GRAFIK_MODI.length].id); vfGarageNeu(); };
+    const grafikZeile = garWertZeile(t('Grafik'), t(VF_GRAFIK_MODI[gI].name), () => gWahl(-1), () => gWahl(1));
     grafikZeile.querySelector('.gk-l').insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span>');
     rechts.appendChild(grafikZeile);
     // v1.6.52 BESTELLT: "Reifenwahl einbauen, damit ich bei Regen fahren kann". Dieselbe Mischung wie beim echten Fahren (tyres,
@@ -6607,6 +7921,20 @@
       z.dataset.vfZurueck = '1';
       rechts.appendChild(z);
     }
+    // v1.7.6: Lenkkurve fuer Touch und Neigen, WIP.
+    {
+      const k = vfLenkkurve(), i = Math.max(0, VF_LENKKURVEN.indexOf(k));
+      const w = (dd) => {
+        const n = VF_LENKKURVEN[(i + dd + VF_LENKKURVEN.length) % VF_LENKKURVEN.length];
+        try { localStorage.setItem(VF_LENKKURVE_STORE, n.id); } catch (e) { /* egal */ }
+        vfGarageNeu();
+      };
+      const z = garWertZeile(t('Lenkkurve'), t(k.n), () => w(-1), () => w(1));
+      const l = z.querySelector('.gk-l'); l.classList.add('opt-label');
+      l.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('Wie stark kleine Lenkbewegungen lenken, mit Gamepad, Tastatur, Touch und Neigen. In der Mitte tun ±2,5 Grad Radeinschlag nichts (Totzone). Sanft und Stark: am Anfang wenig, zum Rand hin mehr; voller Ausschlag bleibt voller Einschlag.') + '</small>');
+      z.dataset.vfLenkkurve = '1';
+      rechts.appendChild(z);
+    }
     // v1.6.85: Totzone der Steuerung Neigen (Issue #11), WIP.
     {
       const tz = vfNeigenTot(), i = Math.max(0, VF_NEIGEN_TOT_WERTE.indexOf(tz));
@@ -6656,7 +7984,7 @@
     los.className = 'primary';
     los.dataset.vf = 'los';
     los.textContent = t('Losfahren');
-    los.onclick = () => virtuellStarten();
+    los.onclick = () => vfLosfahrenWahl();
     z.appendChild(los);
     // v1.6.60 (WIP): Augmented Reality (Chrome auf Android mit ARCore): Strecke und Auto bzw. Hubschrauber im Zimmer.
     {
@@ -6841,6 +8169,10 @@
     VF.hoehe = null;
     rennPauseBeenden();
     if (VF.hubschrauber) vfHubTon.ausblenden();
+    vfRcTon.aus();   // v1.7.6
+    vfNpcStimmenAus();   // v1.7.10
+    vfSplitEnde();   // v1.7.24
+    vfNpcFest = null;   // v1.7.8
     if (!VF.aktiv) return;
     setTimeout(vfAmbienceAnwenden, 0);   // v1.6.46: nach dem Ende wieder der Schalter unter Optionen > Ton
     // Laeuft eine Challenge (z. B. die Studienfahrt) mit dem virtuellen Auto, endet sie mit: abgebrochen,
@@ -6921,13 +8253,28 @@
     clearTimeout(vfFreigabeTimer);
     vfFreigabeTimer = setTimeout(vfSpeicherFreigeben, VF_FREIGABE_MS);
     vfSpiegelRahmen(null);
-    VF.schicht = null; VF.gl = null; VF.flaeche = null; VF.baeume = null; VF.weh = null; VF.umw = null; VF.boxStriche = null; VF.boxBucht = null; VF.fahrer = null; VF.tv = null; VF.ui = null; VF.wetterKnopf = null; VF.stick = null; VF.tasten = {};
+    VF.schicht = null; VF.gl = null; VF.flaeche = null; VF.baeume = null; VF.weh = null; VF.umw = null; VF.boxStriche = null; VF.boxBucht = null; VF.fahrer = null; VF.fahrerZoom = null; VF.tv = null; VF.ui = null; VF.wetterKnopf = null; VF.stick = null; VF.tasten = {};
     renderGarage();
     // Zurueck in die Garage, wo die Optionen der virtuellen Fahrt stehen (dort startet die naechste).
     // Eine Studienfahrt geht zurueck in die Studie (98f-studie.js zeigt sie selbst).
     if (VF.extern === 'challenge' && typeof showTab === 'function') showTab('challenges');
+    else if (VF.extern === 'rennen' && typeof raceState !== 'undefined' && raceState === 'finished' && typeof showTab === 'function') {
+      // v1.6.114 BESTELLT: "Rennen-Ende-Screen mit Ergebnissen wie beim echten Fahren anzeigen" und GEMELDET: "wenn ich
+      // ein Rennen beende und dann zurueck gehe, lande ich im realen Cockpit". Bisher sprang die Fahrt nach FAHREN, die
+      // Uebersicht mit den Ergebnissen (race-ovscreen) blieb ungesehen, und Options fuehrte dann ins Cockpit. Jetzt
+      // bleibt die Uebersicht offen; Options/Zurueck fuehrt von dort nach FAHREN (konsoleZumMenue mit kMenueRueck).
+      showTab('race');
+      if (typeof cockpitScreenZu === 'function') cockpitScreenZu('uebersicht');
+      if (typeof kMenueRueck !== 'undefined') kMenueRueck = { tab: 'fahren', sub: '' };
+      if (typeof kErgebnisWartet !== 'undefined') { kErgebnisWartet = false; const kb = $('k-ergebnis'); if (kb) kb.hidden = true; }
+    }
     else if (VF.extern && typeof showTab === 'function') showTab('fahren');
     else if (!VF.studie && typeof showTab === 'function') { showTab('vgarage'); vfGarageSeite(); }   // v1.6.32: zurueck in die virtuelle Garage
     VF.studie = false; VF.extern = null;
+    vfTutFahrtZu();   // v1.7.10
+    // ManyLaps-Ausgabe: erfaehrt, dass die Fahrt zu Ende ist (auch mit Escape/Beenden). In OmegaSim nie gesetzt.
+    const ende = VF.endeHook;
+    VF.endeHook = null; VF.rundeHook = null;
+    if (typeof ende === 'function') { try { ende(); } catch (e) { /* Ausgabe */ } }
   }
   window.addEventListener('keydown', (e) => { if (VF.aktiv && e.key === 'Escape') { e.stopImmediatePropagation(); virtuellBeenden(); } }, true);

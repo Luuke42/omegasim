@@ -1,0 +1,21 @@
+# Von tools/manylaps_dateien.py geschrieben: was manylaps/index.html laedt, plus Lizenztexte.
+LICENSE
+data/challenges.json
+img/autos/v5r/LIZENZ.txt
+img/autos/v5r/auto.bin
+img/autos/v5r/auto.json
+img/autos/v5r/carbon.jpg
+img/autos/v5r/frontlights.png
+img/autos/v5r/headlightscover.png
+img/autos/v5r/ls1-vulture-v5r.jpg
+img/autos/v5r/rearlights.jpg
+img/autos/v5r/rim.jpg
+img/autos/v5r/shadow.png
+img/autos/v5r/tyre.jpg
+img/autos/v5r/vorschau.png
+img/autos/v5r/windows.png
+img/titel-bg.jpg
+muster-gerade-a4.svg
+muster-kurve-60grad-a4.svg
+muster-kurve-60grad-versionb-a4.svg
+startziel-a4.svg

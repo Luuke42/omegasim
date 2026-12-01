@@ -117,6 +117,125 @@
     var fo = vfMkEuro1(f.form || (f.form = {}), form, t, RUHIG);
     return fo.map(function (w, i) { return w + m[i % 2]; });
   }
+  // ---- v1.7.15 (Paket 6, WIP): KREISEL ZWISCHEN DEN ERKENNUNGEN UND MEHRERE MARKER ---------------------------------------
+  // BESTELLT (Liste vom 29.11.): "AR: Stabilisieren, wenn man das Handy bewegt" und "Strecke zu gross -> mehrere Marker".
+  // KREISEL: die Erkennung braucht ein bis zwei Bilder; bisher zeigte das Bild deshalb das Kamerabild, aus dem die Lage
+  // stammt (synchron, aber verzoegert), und zwischen Erkennungen und waehrend der 1,5-s-Ueberbrueckung stand die Lage
+  // still. Jetzt dreht der Drehratensensor (devicemotion, rotationRate) die zuletzt erkannte Lage bis JETZT weiter:
+  // gezeigt wird das neueste Kamerabild, die Strecke folgt jeder Drehung sofort, und Aussetzer bis 3 s werden ueberbrueckt.
+  // Eine neue Erkennung (Lage zum Zeitpunkt ihres Bildes) wird mit der bis dahin weitergedrehten alten Lage gemischt.
+  // Verschiebungen des Handys misst der Kreisel nicht - die kommen weiter nur aus der Erkennung.
+  // Achsen: Geraet x rechts, y oben, z aus dem Schirm = GL-Kamera (Rueckkamera blickt nach -z). Im Querformat ist der
+  // Schirm um screen.orientation.angle gedreht: Bildschirmachsen = Rz(Winkel) * Geraeteachsen.
+  // MEHRERE MARKER: Marker 1..3 (ARUCO_MIP_36h12 Nummer 1..3) liegen in gleichen Abstaenden entlang der Strecke, mittig
+  // auf der Mittellinie, Oberkante in Fahrtrichtung (wie Marker 0 am Start). Jeder erkannte Marker k liefert ueber seine
+  // Lage relativ zu Marker 0 (T_k0, aus der Streckengeometrie) dieselbe Kameralage; genommen wird der groesste im Bild.
+  // Sind zwei Marker zugleich zu sehen, LERNT die App ihre wirkliche Lage zueinander (T_k0 = M_k^-1 * M_0) - ungenau
+  // hingelegte Blaetter fuehren dann nicht zu Spruengen beim Wechsel.
+  const VF_MK_KREISEL_STORE = 'omegasim-vf-ar-kreisel';
+  const VF_MK_ANZAHL_STORE = 'omegasim-vf-ar-marker';
+  const VF_MK_HALT_KREISEL_MS = 3000;
+  function vfMkKreiselAn() { try { return localStorage.getItem(VF_MK_KREISEL_STORE) !== 'aus'; } catch (e) { return true; } }
+  function vfMkAnzahl() { try { const n = +localStorage.getItem(VF_MK_ANZAHL_STORE); return n >= 1 && n <= 4 ? Math.round(n) : 1; } catch (e) { return 1; } }
+  const vfMkGyro = { proben: [], h: null };
+  function vfMkBildWinkel() {
+    const a = (screen.orientation && typeof screen.orientation.angle === 'number') ? screen.orientation.angle : (typeof window.orientation === 'number' ? window.orientation : 0);
+    return ((a % 360) + 360) % 360;
+  }
+  // Eine Probe: Drehrate in Grad/s um die Geraeteachsen x (beta), y (gamma), z (alpha) -> rad/s in Bildschirmachsen.
+  function vfMkGyroProbe(t, bx, gy, az, winkel) {
+    const a = (winkel === undefined ? vfMkBildWinkel() : winkel) * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), k = Math.PI / 180;
+    vfMkGyro.proben.push({ t, w: [(c * bx - s * gy) * k, (s * bx + c * gy) * k, az * k] });
+    while (vfMkGyro.proben.length && t - vfMkGyro.proben[0].t > 4000) vfMkGyro.proben.shift();
+  }
+  function vfMkGyroStart() {
+    if (vfMkGyro.h) return;
+    vfMkGyro.proben = [];
+    vfMkGyro.h = (e) => {
+      const r = e.rotationRate;
+      if (!r || (r.alpha === null && r.beta === null && r.gamma === null)) return;
+      vfMkGyroProbe(performance.now(), r.beta || 0, r.gamma || 0, r.alpha || 0);
+    };
+    try { if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') DeviceMotionEvent.requestPermission().catch(() => {}); } catch (e) { /* egal */ }
+    window.addEventListener('devicemotion', vfMkGyro.h);
+  }
+  function vfMkGyroStopp() { if (vfMkGyro.h) window.removeEventListener('devicemotion', vfMkGyro.h); vfMkGyro.h = null; vfMkGyro.proben = []; }
+  // Liefert der Kreisel gerade (letzte Probe juenger als 250 ms)?
+  function vfMkGyroLive(jetzt) { const p = vfMkGyro.proben; return vfMkKreiselAn() && p.length > 1 && jetzt - p[p.length - 1].t < 250; }
+  // Drehung der Kamera von t0 bis t1 (3x3, Zeilen), integriert aus den Proben (je Probe gilt die Rate bis zur naechsten).
+  function vfMkGyroDreh(t0, t1) {
+    const P = vfMkGyro.proben;
+    let R = [1, 0, 0, 0, 1, 0, 0, 0, 1];
+    if (!P.length || !(t1 > t0)) return R;
+    for (let i = 0; i < P.length; i++) {
+      const a = Math.max(t0, P[i].t), b = Math.min(t1, i + 1 < P.length ? P[i + 1].t : t1);
+      if (b <= a) continue;
+      const dt = (b - a) / 1000, w = P[i].w, wx = w[0] * dt, wy = w[1] * dt, wz = w[2] * dt;
+      const th = Math.hypot(wx, wy, wz);
+      if (th < 1e-9) continue;
+      const x = wx / th, y = wy / th, z = wz / th, c = Math.cos(th), s = Math.sin(th), C = 1 - c;
+      const D = [c + x * x * C, x * y * C - z * s, x * z * C + y * s, y * x * C + z * s, c + y * y * C, y * z * C - x * s, z * x * C - y * s, z * y * C + x * s, c + z * z * C];
+      const N = new Array(9);
+      for (let r = 0; r < 3; r++) for (let q = 0; q < 3; q++) N[r * 3 + q] = R[r * 3] * D[q] + R[r * 3 + 1] * D[3 + q] + R[r * 3 + 2] * D[6 + q];
+      R = N;
+    }
+    return R;
+  }
+  // Lage (Kamera <- Marker, GL, spaltenweise) zum Zeitpunkt t0 auf t1 weiterdrehen: Punkte im Kamerasystem p' = R^T p.
+  function vfMkGyroVor(pose, t0, t1) {
+    if (!pose || !(t1 > t0)) return pose;
+    const R = vfMkGyroDreh(t0, t1);
+    const RT = [R[0], R[1], R[2], 0, R[3], R[4], R[5], 0, R[6], R[7], R[8], 0, 0, 0, 0, 1];   // spaltenweise R^T
+    return vfMal(RT, pose);
+  }
+  // Starre 4x4 (spaltenweise) invertieren.
+  function vfMkStarrInv(M) {
+    const t = [M[12], M[13], M[14]], a = [M[0], M[1], M[2]], b = [M[4], M[5], M[6]], c = [M[8], M[9], M[10]];   // Spalten von R
+    const d = (u) => u[0] * t[0] + u[1] * t[1] + u[2] * t[2];
+    return [a[0], b[0], c[0], 0, a[1], b[1], c[1], 0, a[2], b[2], c[2], 0, -d(a), -d(b), -d(c), 1];   // R^T, -R^T t
+  }
+  // Ort und Richtung des Markers k (von n) auf der Mittellinie: gleiche Bogenabstaende ab Start/Ziel.
+  function vfMkMarkerOrt(k, n) {
+    if (!k) return { x: VF.startX !== undefined ? VF.startX : (VF.pts && VF.pts[0] ? VF.pts[0].x : 0),
+      y: VF.startY !== undefined ? VF.startY : (VF.pts && VF.pts[0] ? VF.pts[0].y : 0), h: VF.startH || 0 };
+    const P = VF.pts;
+    if (!P || P.length < 3) return null;
+    let L = 0;
+    const s = [0];
+    for (let i = 1; i < P.length; i++) { L += Math.hypot(P[i].x - P[i - 1].x, P[i].y - P[i - 1].y); s.push(L); }
+    const ziel = L * k / n;
+    let i = 1;
+    while (i < P.length - 1 && s[i] < ziel) i++;
+    const a = P[i - 1], b = P[i], f = (ziel - s[i - 1]) / Math.max(1e-9, s[i] - s[i - 1]);
+    const dx = b.x - a.x, dy = b.y - a.y;
+    return { x: a.x + dx * f, y: a.y + dy * f, h: Math.atan2(dx, -dy) * 180 / Math.PI };
+  }
+  // Welt -> Marker k (mm), wie vfMkWelt fuer Marker 0.
+  function vfMkWeltFuer(o) {
+    const s = 10 / TRACK_UNITS_PER_CM * vfMkMassstab();
+    const A = [1, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 1];
+    return vfKette(A, vfS(s, s, s), vfRy(o.h * Math.PI / 180), vfT(-o.x, 0, -o.y));
+  }
+  // T_k0: Marker 0 -> Marker k (mm, starr). Gelernt, wenn beide zugleich zu sehen waren, sonst aus der Geometrie.
+  function vfMkTk0(mk, k) {
+    if (!k) return null;
+    if (mk.lern && mk.lern[k]) return mk.lern[k];
+    const n = vfMkAnzahl(), o = vfMkMarkerOrt(k, n), o0 = vfMkMarkerOrt(0, n);
+    if (!o || !o0) return null;
+    // W_k * W_0^-1; der Massstab kuerzt sich (beide gleich), also W_0^-1 = (A S R T)^-1 ueber die starren Teile.
+    const s = 10 / TRACK_UNITS_PER_CM * vfMkMassstab();
+    const A = [1, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 1];
+    const W0starr = vfKette(A, vfRy(o0.h * Math.PI / 180), vfT(-o0.x * s, 0, -o0.y * s));
+    const Wkstarr = vfKette(A, vfRy(o.h * Math.PI / 180), vfT(-o.x * s, 0, -o.y * s));
+    return vfMal(Wkstarr, vfMkStarrInv(W0starr));
+  }
+  // Mittelpunkt von Marker k im Blatt von Marker 0 (cm: x rechts, y zur Oberkante) - fuer den Plan.
+  function vfMkPlanOrt(mk, k) {
+    const T = vfMkTk0(mk, k);
+    if (!T) return null;
+    const I = vfMkStarrInv(T);
+    return { x: I[12] / 10, y: I[13] / 10 };
+  }
   const VF_MK_MASSSTAB_STORE = 'omegasim-vf-ar-massstab';
   const VF_MK_MASSSTAEBE = [1, 0.5, 0.25];
   function vfMkMassstab() { try { const v = +localStorage.getItem(VF_MK_MASSSTAB_STORE); return VF_MK_MASSSTAEBE.indexOf(v) >= 0 ? v : 0.5; } catch (e) { return 0.5; } }
@@ -165,6 +284,7 @@
     const mk = { video, stream, det: null, posit: null, cnv: document.createElement('canvas'),
                  pose: null, zuletzt: 0, gesehen: 0, bilder: 0, worker: null, wartet: false, n: 0 };
     vfMkWorkerStarten(mk);
+    if (vfMkKreiselAn()) vfMkGyroStart();   // v1.7.15
     mk.ctx = mk.cnv.getContext('2d', { willReadFrequently: true });
     let ok = false;
     try { ok = virtuellStarten({ marker: mk }); } catch (e) { log('Marker-AR: ' + e.message, 'warn'); }
@@ -194,13 +314,39 @@
         msText();
       };
       msText();
-      const dr = document.createElement('a'); dr.className = 'vf-mk-drucken'; dr.href = 'ar-marker-a4.svg'; dr.target = '_blank'; dr.rel = 'noopener';
+      const dr = document.createElement('a'); dr.className = 'vf-mk-drucken'; dr.target = '_blank'; dr.rel = 'noopener';
       dr.textContent = t('Marker drucken');
-      leiste.appendChild(ms); leiste.appendChild(dr);
+      // v1.7.15 (WIP): Anzahl der Marker (1-4), Kreisel an/aus, Plan der Markerorte.
+      const an = document.createElement('button'); an.type = 'button'; an.className = 'vf-mk-anzahl';
+      const kr = document.createElement('button'); kr.type = 'button'; kr.className = 'vf-mk-kreisel';
+      const pl = document.createElement('button'); pl.type = 'button'; pl.className = 'vf-mk-plan-knopf';
+      const texte = () => {
+        an.textContent = t('Marker') + ': ' + vfMkAnzahl() + ' (WIP)';
+        kr.textContent = t('Kreisel') + ': ' + (vfMkKreiselAn() ? t('an') : t('aus')) + ' (WIP)';
+        pl.textContent = t('Marker-Plan');
+        pl.hidden = vfMkAnzahl() < 2;
+        dr.href = vfMkAnzahl() > 1 ? 'ar-marker-satz.html' : 'ar-marker-a4.svg';
+      };
+      an.onclick = (e) => {
+        e.stopPropagation();
+        try { localStorage.setItem(VF_MK_ANZAHL_STORE, String(vfMkAnzahl() % 4 + 1)); } catch (err) { /* egal */ }
+        if (VF.marker) VF.marker.lern = {};
+        texte(); vfMkPlanZeichnen(false);
+      };
+      kr.onclick = (e) => {
+        e.stopPropagation();
+        try { localStorage.setItem(VF_MK_KREISEL_STORE, vfMkKreiselAn() ? 'aus' : 'an'); } catch (err) { /* egal */ }
+        if (vfMkKreiselAn()) vfMkGyroStart(); else vfMkGyroStopp();
+        texte();
+      };
+      pl.onclick = (e) => { e.stopPropagation(); vfMkPlanZeichnen(!sch.querySelector('.vf-mk-plan:not([hidden])')); };
+      texte();
+      leiste.appendChild(ms); leiste.appendChild(an); leiste.appendChild(kr); leiste.appendChild(pl); leiste.appendChild(dr);
       sch.appendChild(leiste);
     }
   }
   function vfMkAufraeumen(mk) {
+    vfMkGyroStopp();   // v1.7.15
     if (!mk) return;
     try { if (mk.worker) mk.worker.terminate(); } catch (e) { /* egal */ }
     try { mk.stream.getTracks().forEach((tr) => tr.stop()); } catch (e) { /* egal */ }
@@ -220,9 +366,9 @@
     try {
       const u = (f) => new URL('lib/js-aruco2/' + f, location.href).href;
       const code = 'importScripts(' + ['cv.js', 'aruco.js', 'svd.js', 'posit1.js'].map((f) => JSON.stringify(u(f))).join(',') + ');\n'
-        + 'var det = new AR.Detector({ dictionaryName: "ARUCO_MIP_36h12", maxHammingDistance: ' + VF_MK.hamming + ' }), pos = null, pf = 0, filt = {};\n'
+        + 'var det = new AR.Detector({ dictionaryName: "ARUCO_MIP_36h12", maxHammingDistance: ' + VF_MK.hamming + ' }), pos = null, pf = 0, filt = {}, filtN = {};\n'
         + 'var vfMkVerfeinern = ' + vfMkVerfeinern.toString() + ';\nvar vfMkEuro1 = ' + vfMkEuro1.toString() + ';\nvar vfMkEinEuro = ' + vfMkEinEuro.toString() + ';\n'
-        + 'onmessage = function (e) { var d = e.data, r = { n: d.n, ok: false, buf: d.buf, w: d.w, h: d.h }, t0 = Date.now();\n'
+        + 'onmessage = function (e) { var d = e.data, r = { n: d.n, t: d.t, ok: false, buf: d.buf, w: d.w, h: d.h, alle: [] }, t0 = Date.now();\n'
         + '  try { if (!pos || pf !== d.f) { pos = new POS.Posit(d.mm, d.f); pf = d.f; }\n'
         + '    var ms = det.detect({ width: d.w, height: d.h, data: new Uint8ClampedArray(d.buf) }) || [], m = null;\n'
         + '    for (var i = 0; i < ms.length; i++) if (ms[i].id === d.id) m = ms[i];\n'
@@ -232,6 +378,16 @@
         + '      cs = [{ x: w8[0], y: w8[1] }, { x: w8[2], y: w8[3] }, { x: w8[4], y: w8[5] }, { x: w8[6], y: w8[7] }];\n'
         + '      r.ecken = cs.map(function (c) { return [c.x / d.w, c.y / d.h]; }); var ec = cs.map(function (c) { return { x: c.x - d.w / 2, y: d.h / 2 - c.y }; }); var p = pos.pose(ec);\n'
         + '      r.ok = true; r.r1 = p.bestRotation; r.t1 = p.bestTranslation; r.e1 = p.bestError; r.r2 = p.alternativeRotation; r.t2 = p.alternativeTranslation; r.e2 = p.alternativeError; }\n'
+        // v1.7.15: weitere Marker 1..n-1 (eigene Filter je Nummer), mit Groesse im Bild (Flaeche in Pixeln).
+        + '    for (i = 0; i < ms.length; i++) { var q = ms[i]; if (!(q.id >= 0 && q.id < (d.anzahl || 1))) continue;\n'
+        + '      var c2 = vfMkVerfeinern(det.grey, q.corners), f2 = filtN[q.id] || (filtN[q.id] = {});\n'
+        + '      var u8 = q.id === d.id && r.ecken ? null : vfMkEinEuro(f2, [c2[0].x, c2[0].y, c2[1].x, c2[1].y, c2[2].x, c2[2].y, c2[3].x, c2[3].y], d.t);\n'
+        + '      if (u8) c2 = [{ x: u8[0], y: u8[1] }, { x: u8[2], y: u8[3] }, { x: u8[4], y: u8[5] }, { x: u8[6], y: u8[7] }]; else c2 = r.ecken.map(function (c) { return { x: c[0] * d.w, y: c[1] * d.h }; });\n'
+        + '      var gr = 0; for (var j = 0; j < 4; j++) { var a1 = c2[j], b1 = c2[(j + 1) % 4]; gr += a1.x * b1.y - b1.x * a1.y; } gr = Math.abs(gr) / 2;\n'
+        + '      var p2 = q.id === d.id && r.r1 ? null : pos.pose(c2.map(function (c) { return { x: c.x - d.w / 2, y: d.h / 2 - c.y }; }));\n'
+        + '      r.alle.push(p2 ? { id: q.id, gr: gr, ecken: c2.map(function (c) { return [c.x / d.w, c.y / d.h]; }), r1: p2.bestRotation, t1: p2.bestTranslation, e1: p2.bestError, r2: p2.alternativeRotation, t2: p2.alternativeTranslation, e2: p2.alternativeError }\n'
+        + '        : { id: q.id, gr: gr, ecken: r.ecken, r1: r.r1, t1: r.t1, e1: r.e1, r2: r.r2, t2: r.t2, e2: r.e2 }); }\n'
+        + '    if (r.alle.length) r.ok = true;\n'
         + '  } catch (err) { r.fehler = String(err); }\n'
         + '  postMessage(r, [r.buf]); };\n';
       const w = new Worker(URL.createObjectURL(new Blob([code], { type: 'text/javascript' })));
@@ -289,13 +445,38 @@
   function vfMkAntwort(mk, r) {
     const S = mk.stat || (mk.stat = { gesendet: 0, erkannt: 0, verworfen: 0, ms: 0, dist: 0, w: 0, h: 0, kand: 0 });
     if (r) { if (r.ms !== undefined) S.ms = r.ms; if (r.w) { S.w = r.w; S.h = r.h; } if (r.kand !== undefined) S.kand = r.kand; if (r.ok) { S.fein = (S.fein || 0) + (r.fein ? 1 : 0); } }
-    if (!r || !r.ok || !r.r1 || !r.t1) { if (r && r.fehler && !mk.fehler) { mk.fehler = r.fehler; log('Marker-AR: ' + r.fehler, 'warn'); } return; }
+    if (!r || !r.ok || (!(r.r1 && r.t1) && !(r.alle && r.alle.length))) { if (r && r.fehler && !mk.fehler) { mk.fehler = r.fehler; log('Marker-AR: ' + r.fehler, 'warn'); } return; }
     const jetzt = performance.now();
-    const M = vfMkWaehlen(mk, r, jetzt);
+    // v1.7.15: der Zeitpunkt des Bildes (fuer den Kreisel), sonst jetzt.
+    const tBild = (r.t && r.t <= jetzt) ? r.t : jetzt;
+    // v1.7.15: mehrere Marker - jeden in eine Lage von Marker 0 umrechnen, den groessten nehmen, Lage zueinander lernen.
+    const alle = (r.alle && r.alle.length) ? r.alle : [{ id: VF_MK.id, gr: 1, ecken: r.ecken, r1: r.r1, t1: r.t1, e1: r.e1, r2: r.r2, t2: r.t2, e2: r.e2 }];
+    const gesehen = {};
+    for (const a of alle) {
+      if (!a.r1 || !a.t1) continue;
+      const Mk = vfMkWaehlen(mk, a, jetzt);
+      if (Mk) gesehen[a.id] = { M: Mk, gr: a.gr || 0, ecken: a.ecken };
+    }
+    vfMkLernen(mk, gesehen);
+    let best = null;
+    for (const id of Object.keys(gesehen)) {
+      const g = gesehen[id], k = +id;
+      const T = vfMkTk0(mk, k);
+      if (k && !T) continue;
+      const M0 = k ? vfMal(g.M, T) : g.M;
+      // Marker 0 bevorzugt, solange er nicht deutlich kleiner ist (er definiert die Welt).
+      const wert = g.gr * (k ? 1 : 1.5);
+      if (!best || wert > best.wert) best = { M: M0, wert, id: k, ecken: g.ecken };
+    }
+    mk.ids = Object.keys(gesehen).join(',');
+    const M = best ? best.M : null;
     if (!M) { S.verworfen++; return; }
     S.erkannt++; S.dist = Math.round(-M[14]);
-    mk.ecken = r.ecken || null; mk.eckenAt = jetzt;
-    const vor = mk.pose && jetzt - mk.zuletzt < VF_MK.verlorenMs ? mk.pose : null;
+    mk.ecken = best.ecken || r.ecken || null; mk.eckenAt = jetzt; mk.primaer = best.id;
+    // v1.7.15: die bisherige Lage mit dem Kreisel bis zum Zeitpunkt des neuen Bildes weiterdrehen, dann mischen.
+    if (mk.pose && mk.poseT !== undefined && vfMkGyroLive(jetzt) && tBild > mk.poseT) { mk.pose = vfMkGyroVor(mk.pose, mk.poseT, tBild); vfMkOrtho(mk.pose); }
+    mk.poseT = tBild;
+    const vor = mk.pose && jetzt - mk.zuletzt < (vfMkGyroLive(jetzt) ? VF_MK_HALT_KREISEL_MS : VF_MK.verlorenMs) ? mk.pose : null;
     // Glaettung je nach Bewegung: kleine Aenderung stark glaetten (Zittern), grosse fast sofort uebernehmen.
     if (vor) {
       const dt = Math.hypot(M[12] - vor[12], M[13] - vor[13], M[14] - vor[14]);
@@ -312,7 +493,53 @@
     mk.zuletzt = jetzt;
     mk.gesehen++;
   }
+  // v1.7.15: Lage der Marker zueinander lernen. Sind Marker 0 (oder ein schon gelernter) und k zugleich zu sehen, ist
+  // T_k0 = M_k^-1 * M_ref * T_ref0. Gleitend gemittelt (20 % je Bild), Drehteil orthonormal.
+  function vfMkLernen(mk, gesehen) {
+    const ids = Object.keys(gesehen).map(Number);
+    if (ids.length < 2) return;
+    mk.lern = mk.lern || {};
+    const ref = ids.indexOf(0) >= 0 ? 0 : ids.find((k) => mk.lern[k]);
+    if (ref === undefined) return;
+    const Mref0 = ref ? vfMal(gesehen[ref].M, mk.lern[ref]) : gesehen[0].M;
+    for (const k of ids) {
+      if (!k || k === ref) continue;
+      const neu = vfMal(vfMkStarrInv(gesehen[k].M), Mref0);
+      const alt = mk.lern[k];
+      if (!alt) { mk.lern[k] = neu; continue; }
+      for (let i = 0; i < 16; i++) alt[i] += (neu[i] - alt[i]) * 0.2;
+      vfMkOrtho(alt);
+    }
+  }
   // Je Bild: hat der Worker frei, das aktuelle Videobild verkleinert hinschicken (ohne Worker: hier erkennen).
+  // v1.7.15: Plan der Markerorte (Anzahl > 1): Mittellinie, Marker als nummerierte Quadrate mit Pfeil (Oberkante), dazu
+  // die Abstaende zu Marker 0 in cm (gelernt, sobald zwei zugleich zu sehen waren).
+  function vfMkPlanZeichnen(zeigen) {
+    const sch = VF.schicht, mk = VF.marker;
+    if (!sch || !mk) return;
+    let d = sch.querySelector('.vf-mk-plan');
+    if (!zeigen || vfMkAnzahl() < 2 || !VF.pts) { if (d) d.hidden = true; return; }
+    if (!d) { d = document.createElement('div'); d.className = 'vf-mk-plan'; d.addEventListener('click', (e) => { e.stopPropagation(); d.hidden = true; }); sch.appendChild(d); }
+    d.hidden = false;
+    const P = VF.pts, n = vfMkAnzahl();
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    P.forEach((p) => { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y); });
+    const pad = Math.max(x1 - x0, y1 - y0) * 0.08 + 1;
+    const pfad = P.map((p, i) => (i ? 'L' : 'M') + p.x.toFixed(1) + ' ' + p.y.toFixed(1)).join(' ') + ' Z';
+    const gr = VF_MK.mm / vfMkMassstab() / 10 * TRACK_UNITS_PER_CM;   // Kantenlaenge des Markers in Streckeneinheiten
+    let svg = '<svg viewBox="' + (x0 - pad) + ' ' + (y0 - pad) + ' ' + (x1 - x0 + 2 * pad) + ' ' + (y1 - y0 + 2 * pad) + '"><path d="' + pfad + '" fill="none" stroke="#fff" stroke-width="' + (gr * 0.25) + '" opacity=".6"/>';
+    const zeilen = [];
+    for (let k = 0; k < n; k++) {
+      const o = vfMkMarkerOrt(k, n);
+      if (!o) continue;
+      svg += '<g transform="translate(' + o.x.toFixed(1) + ' ' + o.y.toFixed(1) + ') rotate(' + o.h.toFixed(1) + ')"><rect x="' + (-gr / 2) + '" y="' + (-gr / 2) + '" width="' + gr + '" height="' + gr + '" fill="' + (k ? '#ffb020' : '#e53935') + '"/>'
+        + '<path d="M0 ' + (-gr * 0.95) + ' l' + (gr * 0.3) + ' ' + (gr * 0.4) + ' h' + (-gr * 0.6) + 'z" fill="#fff"/><text x="0" y="' + (gr * 0.18) + '" font-size="' + (gr * 0.55) + '" text-anchor="middle" fill="#000" transform="rotate(' + (-o.h).toFixed(1) + ')">' + k + '</text></g>';
+      if (k) { const q = vfMkPlanOrt(mk, k); if (q) zeilen.push(k + ': ' + Math.round(q.y) + ' cm ' + t('nach vorn') + ', ' + Math.abs(Math.round(q.x)) + ' cm ' + (q.x >= 0 ? t('nach rechts') : t('nach links')) + ((mk.lern && mk.lern[k]) ? ' ✓' : '')); }
+    }
+    svg += '</svg>';
+    d.innerHTML = '<b>' + t('Marker-Plan') + ' <span class="wip-tag">WIP</span></b>' + svg + '<small></small>';
+    d.querySelector('small').textContent = t('Von Marker 0 aus (Pfeil = Oberkante des Blatts, Fahrtrichtung):') + ' ' + zeilen.join(' · ') + '. ' + t('Sind zwei Marker zugleich im Bild, lernt die App ihre echte Lage (✓).');
+  }
   function vfMkErkennen(mk) {
     const v = mk.video;
     if (!(v.readyState >= 2 && v.videoWidth)) return;
@@ -334,7 +561,7 @@
       mk.ctx.drawImage(v, 0, 0, dw, dh);
       const bild = mk.ctx.getImageData(0, 0, dw, dh);
       mk.wartet = true; mk.bilder++;
-      mk.worker.postMessage({ n: ++mk.n, t: performance.now(), w: dw, h: dh, f, mm: VF_MK.mm, id: VF_MK.id, buf: bild.data.buffer }, [bild.data.buffer]);
+      mk.worker.postMessage({ n: ++mk.n, t: performance.now(), w: dw, h: dh, f, mm: VF_MK.mm, id: VF_MK.id, anzahl: vfMkAnzahl(), buf: bild.data.buffer }, [bild.data.buffer]);
       return;
     }
     // Rueckfall ohne Worker
@@ -414,8 +641,9 @@
     if (!(v.readyState >= 2 && v.videoWidth)) return;
     vfMkHgInit(gl, mk);
     const g = mk.hg;
-    // Ohne Worker oder vor der ersten Antwort: das neueste Bild.
-    if (!mk.worker || !mk.hgSync) vfMkHgLaden(gl, mk, mk.hgZeig || 0);
+    // Ohne Worker oder vor der ersten Antwort: das neueste Bild. v1.7.15: mit Kreisel immer das neueste (die Lage wird
+    // bis jetzt weitergedreht, vfMkMalen).
+    if (!mk.worker || !mk.hgSync || mk.kreiselLive) vfMkHgLaden(gl, mk, mk.hgZeig || 0);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, g.tx[mk.hgZeig || 0]);
     const vw = v.videoWidth, vh = v.videoHeight, sc = Math.max(W / vw, H / vh);
@@ -443,15 +671,18 @@
     gl.clearColor(0, 0, 0, 1);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     const jetzt = performance.now();
+    mk.kreiselLive = vfMkGyroLive(jetzt);   // v1.7.15
     try { vfMkErkennen(mk); } catch (e) { if (!mk.fehler) { mk.fehler = e; log('Marker-AR: ' + e.message, 'warn'); } }
     try { vfMkHintergrund(gl, mk, W, H); } catch (e) { if (!mk.hgFehler) { mk.hgFehler = e; log('Marker-AR Hintergrund: ' + e.message, 'warn'); } }
-    const sichtbar = !!(mk.pose && jetzt - mk.zuletzt < VF_MK.verlorenMs);
+    const sichtbar = !!(mk.pose && jetzt - mk.zuletzt < (mk.kreiselLive ? VF_MK_HALT_KREISEL_MS : VF_MK.verlorenMs));
     const h2 = VF.schicht && VF.schicht.querySelector('.vf-ar-hinweis');
     if (h2) h2.hidden = sichtbar;
     vfMkDiagnose(mk, W, H, jetzt);
     if (!sichtbar) return;
     gl.enable(gl.DEPTH_TEST);
-    const blick = vfMal(mk.pose, vfMkWelt());
+    // v1.7.15: mit Kreisel die Lage vom Zeitpunkt ihres Bildes bis jetzt weiterdrehen.
+    const pose = (mk.kreiselLive && mk.poseT !== undefined) ? vfMkGyroVor(mk.pose, mk.poseT, jetzt) : mk.pose;
+    const blick = vfMal(pose, vfMkWelt());
     const pv = vfMal(vfMkProjektion(mk, W, H, 20, 60000), blick);
     VF.augeJetzt = vfMkAuge(blick);
     vfSzeneMalen(gl, pv, blick, VF.augeJetzt);
@@ -474,7 +705,9 @@
       const S = mk.stat || {}, v = mk.video;
       d.textContent = t('Kamera') + ' ' + (v.videoWidth || 0) + '×' + (v.videoHeight || 0) + ' · ' + t('erkannt') + ' ' + (S.erkannt || 0) + '/' + (S.gesendet || mk.bilder || 0)
         + ' · ' + t('verworfen') + ' ' + (S.verworfen || 0) + ' · ' + t('Kandidaten') + ' ' + (S.kand || 0) + ' · ' + (S.ms || 0) + ' ms · '
-        + (S.dist ? Math.round(S.dist / 10) + ' cm' : '–') + ' · ' + t('fein') + ' ' + (S.fein || 0) + ' · ' + (mk.worker ? 'Worker' : t('Hauptthread')) + (mk.fehler ? ' · ⚠ ' + String(mk.fehler).slice(0, 60) : '');
+        + (S.dist ? Math.round(S.dist / 10) + ' cm' : '–') + ' · ' + t('fein') + ' ' + (S.fein || 0) + ' · ' + (mk.worker ? 'Worker' : t('Hauptthread'))
+        + ' · ' + t('Kreisel') + ' ' + (mk.kreiselLive ? t('an') : t('aus')) + (vfMkAnzahl() > 1 ? ' · ' + t('Marker') + ' ' + (mk.ids || '–') : '')
+        + (mk.fehler ? ' · ⚠ ' + String(mk.fehler).slice(0, 60) : '');
     }
     // Ecken: aus Bildanteilen (0..1 des Videos) in Schirmpixel (Ausschnitt wie object-fit: cover).
     let punkte = sch.querySelectorAll('.vf-mk-punkt');

@@ -1228,6 +1228,22 @@
    "anzahl": 0,
    "zeiten": []
   },
+  "wd09-brookfeld|hotlap|pro|v": {
+   "anzahl": 1,
+   "zeiten": [
+    {
+     "auto": "Porsche 992 GT3 R (vecarz, WIP)",
+     "fahrer": "Luuke",
+     "geraet": "g02zamyri9c6l",
+     "runden": 1,
+     "runden_ms": [
+      17820
+     ],
+     "zeit_ms": 17820,
+     "zeitpunkt": "2026-11-30T17:17:07.330Z"
+    }
+   ]
+  },
   "wd09-brookfeld|rennen|arcade": {
    "anzahl": 0,
    "zeiten": []
@@ -1429,5 +1445,5 @@
    "zeiten": []
   }
  },
- "stand": "2026-11-24T10:59:48Z"
+ "stand": "2026-12-01T02:19:02Z"
 }

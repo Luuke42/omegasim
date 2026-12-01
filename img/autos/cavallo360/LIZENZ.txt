@@ -1,0 +1,8 @@
+Cavallo 360 aus Speed Dreams (Speed Dreams, data/cars/models/sc-cavallo-360).
+
+Modell und Texturen: Free Art License 1.3 (https://artlibre.org/licence/lal/en/).
+Fahrzeugdaten: GNU General Public License, Version 2 oder spaeter (siehe den Kopf der
+Speed-Dreams-Datei sc-cavallo-360.xml). Umgewandelt mit tools/sd_auto.py: Innenraum entfernt, Texturen
+verkleinert, Koordinaten gedreht. Alternative Lackierungen (bee, tsubashi) beigelegt.
+https://artlibre.org/licence/lal/en/
+https://www.gnu.org/licenses/old-licenses/gpl-2.0.html

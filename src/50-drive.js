@@ -5,7 +5,9 @@
   // Kalibrierungslauf und die Aufnahme/Wiedergabe von Fahrten.
 
 
-  const physEngine = new CarreraPhysicsEngine();
+  // v1.7.24: let statt const - der geteilte Bildschirm der virtuellen Fahrt (60d-virtuell.js, vfSplitTausch) tauscht fuer
+  // die Rechnung von Spieler 2 kurz physEngine und physEngine2 (gleich danach zurueck, im selben Takt).
+  let physEngine = new CarreraPhysicsEngine();
   let physLastTime = null;
   // ---- DIE ZWEITE INSTANZ, fuer Spieler 2 ----------------------------------------
   //
@@ -17,7 +19,7 @@
   // beide Autos sollen sich gleich anfuehlen, sonst ist das Rennen entschieden, bevor es
   // losgeht. Die rund sechzig Regler im Optionentab schreiben weiterhin nur auf
   // physEngine.config - sie zu verdoppeln waere ein zweiter Ort fuer jede Zahl.
-  const physEngine2 = new CarreraPhysicsEngine();
+  let physEngine2 = new CarreraPhysicsEngine();
   let offtrack2RumbleAt = 0;
   // Den Physiktakt von Auto 2 vergessen. Dasselbe Bedürfnis wie beim Tank: ein
   // Prueflauf mit eigener Zeitbasis darf nicht ein dt zwischen zwei Uhren rechnen.

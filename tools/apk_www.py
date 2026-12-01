@@ -24,6 +24,26 @@ sys.path.insert(0, HERE)
 import app_update  # noqa: E402
 
 ZIEL = os.path.join(REPO, 'android-app', 'www')
+# v1.7.43: GitHub nimmt keine Datei ueber 100 MB (Luuke42/omegasim traegt apk/OmegaSim.apk), die APK war mit 1.7.42
+# 112 MB. Volle Automodelle ueber dieser Groesse, die eine leichte Fassung haben (auto.json "perf"), bleiben draussen:
+# die App faehrt diese Autos bis zur naechsten Aktualisierung mit der leichten Fassung (vfModellDaten), und OmegaUpdate
+# laedt jede Datei herunter, die es nicht aus der laufenden Fassung kopieren kann. app-update.json bleibt vollstaendig.
+APK_OHNE_AB = 4 * 1024 * 1024
+
+
+def ohne_in_apk(pfad):
+    teile = pfad.split('/')
+    if len(teile) != 4 or teile[:2] != ['img', 'autos'] or teile[3] != 'auto.bin':
+        return False
+    voll = os.path.join(REPO, *teile)
+    meta = os.path.join(REPO, 'img', 'autos', teile[2], 'auto.json')
+    try:
+        with open(meta, encoding='utf-8') as f:
+            perf = json.load(f).get('perf')
+    except (OSError, ValueError):
+        return False
+    return bool(perf) and os.path.isfile(os.path.join(REPO, 'img', 'autos', teile[2], perf + '.bin')) \
+        and os.path.getsize(voll) > APK_OHNE_AB
 
 
 def main():
@@ -31,8 +51,11 @@ def main():
         liste = json.load(f)
     if os.path.isdir(ZIEL):
         shutil.rmtree(ZIEL)
-    falsch = []
+    falsch, draussen = [], []
     for e in liste['dateien']:
+        if ohne_in_apk(e['p']):
+            draussen.append(e['p'])
+            continue
         b = app_update.inhalt(e['p'])
         if hashlib.sha256(b).hexdigest() != e['h']:
             falsch.append(e['p'])
@@ -45,7 +68,9 @@ def main():
         print('app-update.json passt nicht zu den Dateien (erst tools/build.py laufen lassen): '
               + ', '.join(falsch[:5]), file=sys.stderr)
         return 1
-    print('android-app/www: %d Dateien, Version %s' % (len(liste['dateien']), liste['version']))
+    print('android-app/www: %d Dateien, Version %s' % (len(liste['dateien']) - len(draussen), liste['version']))
+    if draussen:
+        print('nicht in der APK (leichte Fassung bis zur Aktualisierung): ' + ', '.join(draussen))
     return 0
 
 

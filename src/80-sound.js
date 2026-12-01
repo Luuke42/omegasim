@@ -149,13 +149,21 @@
     'sd_v8gt', 'sd_v10', 'sd_v8muscle', 'sd_v8alt', 'sd_v12', 'sd_v12weich',
     // v1.0.18 BESTELLT: "Toro R-GT einbauen" - aus den Speed-Dreams-Spieldaten, Free Art License.
     'sd_toro',
-    // v1.1.9 BESTELLT: der Vulture V5R aus Speed Dreams (virtuelle Fahrt), sein eigener V8 (GPL-2+).
+    // v1.1.9 BESTELLT: der Vulture V5R aus Speed Dreams (virtuelle Fahrt), sein eigener V8 (Free Art License 1.3).
     'sd_v5r',
     // v1.1.45 BESTELLT: die Lynx 220 (Jaguar XJ220), ihr eigener V6-Turbo (Free Art).
     'sd_lynx',
     // v1.1.45 BESTELLT: Ford GT40 Mk1 (FMC GT4, V8) und Porsche 911 GT3 (Boxer 96, Boxer-6).
     'sd_fmc',
     'sd_boxer',
+    // v1.6.92 BESTELLT: die drei neuen Speed-Dreams-Autos (virtuelle Fahrt) mit ihrem eigenen
+    // Klang statt der Ersatzmotoren: Cavallo 360 (V8), Murasama NSX (V6), Spirit 300 (V6).
+    'sd_cavallo', 'sd_nsx', 'sd_spirit',
+    // v1.6.96 BESTELLT: der Archer R-9 (Aston Martin DBR9, V12) aus Speed Dreams, sein eigener Klang.
+    'sd_archer',
+    // v1.6.99 BESTELLT: drei weitere Speed-Dreams-Motoren (virtuelle Fahrt) mit ihrem eigenen
+    // Klang: Vortex GT (V6), Kongei KK8S (V8) und Boxer 96 Carson Tuners Edition (Boxer-6).
+    'sd_vortex', 'sd_kongei', 'sd_carson',
     // ---- ZWEI AUFNAHMEN DES NUTZERS, aus photos/newaudio --------------------------
     // BESTELLT: eigene Aufnahmen; Drehzahlen aus der Video-Anzeige (siehe loops.json).
     // DIESELBE REIHENFOLGE wie im Menue (am Ende der Liste).
@@ -718,7 +726,7 @@
   // Akku: BESTELLT "Akku-Ansage < 25 %" - eine eigene Schwelle, nicht die 10 % oben.
   const AKKU_SCHWELLE = 0.25;
   const AKKU_HYSTERESE = 0.32;
-  const ansageAn = { lap: true, damage: false, fuel: false, tyre: false, rain: false, pit: true, battery: false, status: true, meister: true, sektor: true, start: true,
+  const ansageAn = { lap: true, damage: false, fuel: false, tyre: false, rain: false, pit: true, battery: false, status: true, meister: true, sektor: false, start: false,
                      batterycrit: true };
   const ansageLatch = { damage: false, fuel: false, tyre: false, rain: null, battery: false, batterycrit: false };
   // v1.6.60 (aus Gnen54s Fork, Zweig akku-kritisch) BESTELLT: "Bei Unterschreiten der 5 % Schwelle eine Ansage: Session
@@ -1897,6 +1905,50 @@
       }
     }
   }
+  // ---- v1.7.10: MOTORSTIMMEN DER VIRTUELLEN NPCs -------------------------------------------------------------------
+  // BESTELLT: "NPCs sollen eigene Motorsounds haben". Je NPC eine Stimme nach dem Muster der Ghost-Stimme: dieselben
+  // geteilten Schleifen, eigener Panner und eigene Lautstaerke. Der Motor ist der feste Klang seines Autos
+  // (VF_MOTOR_FEST), sonst ein geladener Rueckfall. Die Lautstaerke faellt mit dem Abstand zum eigenen Auto (nah 0..1),
+  // die Stereoseite folgt der Lage links/rechts. Gefuettert vom eigenen Motormodell des NPC (npc.motor).
+  function vfNpcStimmeModell(wunsch) {
+    const geladen = (k) => !!(k && sampleEngine.buffers[k] && powerBands(k).length);
+    if (geladen(wunsch)) return wunsch;
+    if (geladen(sampleEngine.car)) return sampleEngine.car;
+    for (const k of Object.keys(sampleEngine.buffers)) if (geladen(k)) return k;
+    return null;
+  }
+  function vfNpcStimmeTick(npc, wunsch, nah, pan) {
+    if (!soundEnabled || !audioCtx || !npc || !npc.motor || !npc.motor.state) return;
+    const st = npc.stimme || (npc.stimme = { master: null, pan: null, nodes: null, over: null, car: null, vol: null });
+    if (!st.vol) {
+      st.vol = audioCtx.createGain(); st.vol.gain.value = 0; st.vol.connect(audioCtx.destination);
+      st.pan = audioCtx.createStereoPanner ? audioCtx.createStereoPanner() : null;
+      if (st.pan) st.pan.connect(st.vol);
+    }
+    const modell = vfNpcStimmeModell(wunsch);
+    if (!modell) return;
+    if (!st.nodes || st.car !== modell) { if (!startSampleEngineIn(st, modell, () => st.pan || st.vol)) return; }
+    const t = audioCtx.currentTime;
+    st.vol.gain.setTargetAtTime(Math.max(0, Math.min(1, nah)) * GHOST_LEISE * (typeof engineVolume === 'number' ? engineVolume : 1), t, 0.08);
+    if (st.pan) st.pan.pan.setTargetAtTime(Math.max(-0.9, Math.min(0.9, pan || 0)), t, 0.08);
+    const eng = npc.motor, load = Math.max(0, Math.min(1, eng.state.engineLoad || 0));
+    const leise = load <= 0.01 && Math.abs(eng.state.speedKmh || 0) < 0.05;
+    updateSampleEngineIn(st, motorDrehzahl(eng.state, st.car), load, leise, eng, 1);
+  }
+  function vfNpcStimmeStopp(npc) {
+    const st = npc && npc.stimme;
+    if (!st || !audioCtx) return;
+    stopSampleEngineIn(st);
+    if (st.pan) { try { st.pan.disconnect(); } catch (e) { /* egal */ } }
+    if (st.vol) { try { st.vol.disconnect(); } catch (e) { /* egal */ } }
+    npc.stimme = null;
+  }
+  // v1.7.10 BESTELLT: "bei Beruehrungen bitte noch Crash-Sounds einbauen". Lautstaerke nach Aufprallstaerke (m/s).
+  function playCrashFxStaerke(ms) {
+    if (!soundEnabled || !audioCtx || !fxBuffers.crash.length) return false;
+    const i = Math.floor(Math.random() * fxBuffers.crash.length);
+    return playFx(fxBuffers.crash[i], Math.max(0.2, Math.min(0.95, 0.25 + (ms || 0) * 0.07)));
+  }
   let npcKlangAlt = false;
   if ($('setting-npc-klang-alt')) {
     const el = $('setting-npc-klang-alt');
@@ -2917,7 +2969,9 @@
     const uebs = cfg.gears[gang] ? cfg.gears[gang].ratio / Math.max(0.01, cfg.ratioRef) : 1;
     const whineHz = 140 + 1850 * vAnteil * Math.min(2.2, uebs);
     // Leise: es soll UNTER dem Motor liegen und nicht neben ihm.
-    const whineGain = vAnteil > 0.03 ? 0.028 * (0.4 + 0.6 * load) : 0;
+    // v1.6.114 GEMELDET: "beim Motorsound ist ein nerviges Pfeifen, bitte entfernen". Das Getriebesingen (Saegezahn bis
+    // ~4 kHz, mit dem Tempo) ist in der virtuellen Fahrt aus; beim echten Fahren bleibt es (Optionen > Ton > Extras).
+    const whineGain = (vAnteil > 0.03 && !(typeof vfAktiv === 'function' && vfAktiv())) ? 0.028 * (0.4 + 0.6 * load) : 0;
 
     // 6. Der Lader. Ein Ladedruck baut sich AUF und faellt nicht mit dem Gas zusammen -
     //    genau diese Verzoegerung ist das Turboloch, und ohne sie klingt es nach Sirene.
@@ -3049,7 +3103,8 @@
     // v1.6.27 (Issue #15): Der RC Stunt Copter hat keinen Motor, nur den Rotor-Ton (vfHubTon). Der
     // Motor-Ton darf dann weder laufen noch weiterspielen, auch wenn dieser Takt ihn treibt (W drueckt
     // im Helikopter das Gas, und ohne den Ausstieg hoerte man den Motor-Ton mitlaufen).
-    if (typeof VF !== 'undefined' && VF && VF.hubschrauber && audioCtx) {
+    // v1.7.6: RC DRIFT hat statt des Motors den Brushless-Ton (vfRcTon, 60d-virtuell.js).
+    if (typeof VF !== 'undefined' && VF && (VF.hubschrauber || (VF.aktiv && typeof vfHandling === 'function' && vfHandling() === 'rcdrift')) && audioCtx) {
       const t = audioCtx.currentTime;
       engineGain.gain.setTargetAtTime(0, t, 0.05);
       if (sampleEngine && sampleEngine.master) sampleEngine.master.gain.setTargetAtTime(0, t, 0.05);
@@ -3092,8 +3147,14 @@
     // latUse des Einspurmodells faengt das Rutschen nicht und wuerde auch bei normalem Kurven
     // faden quietschen. Ausserhalb der virtuellen Fahrt bleibt alles wie bisher.
     const vfAktivJetzt = typeof vfAktiv === 'function' && vfAktiv();
-    const vfNutzung = vfAktivJetzt && pst ? (pst.vfNutzung || 0) : -1;
-    if (vfNutzung >= 0) setTyreSqueal(tyreVfNutzung(vfNutzung, now), TYRE_SQUEAL_VF.start, TYRE_SQUEAL_VF.voll);
+    // v1.6.91 BESTELLT: "in virtual driving with drift mode, disable the tyre screeching sound."
+    // Im Fahrgefuehl Drift liegt das Auto die ganze Zeit quer, der Schraeglauf ist also dauerhaft
+    // ueber der Schwelle - das Quietschen waere ein Dauergeraeusch, kein Signal. Darum ist es im
+    // Drift komplett aus (kein Ton, kein Rumpeln).
+    const vfDriftJetzt = vfAktivJetzt && typeof vfIstDrift === 'function' && vfIstDrift();
+    // v1.6.114 BESTELLT: "im virtuellen Fahren komplett das Reifenquietschen ausschalten" - in jedem Fahrgefuehl,
+    // auch kein Quietsch-Rumpeln. (vfDriftJetzt bleibt fuer die Lesbarkeit der Geschichte stehen.)
+    if (vfAktivJetzt || vfDriftJetzt) { tyreVfGlatt = 0; tyreVfAt = 0; setTyreSqueal(0); }
     else { tyreVfGlatt = 0; tyreVfAt = 0; setTyreSqueal(Math.max(pst.latUse || 0, pacQuietsch)); }
     // Neben der Bahn: nur auf der Bahn messbar (Schiene meldet 0xff), lauter mit dem Tempo.
     const neben = typeof trackMode !== 'undefined' && trackMode === 'on'

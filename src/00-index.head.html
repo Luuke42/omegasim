@@ -1464,7 +1464,7 @@
   #fa-modus .k-modus-wahl b.an { background: rgba(0,163,224,.42); color: #fff; box-shadow: inset 0 -4px 0 #00a3e0; }
   /* v1.6.46 BESTELLT: "wenn virtuell = an, dann hellblaue Akzentfarbe durch rote ersetzen ueberall in den Menues auf der FAHREN
      Seite". Die Akzentfarbe ist --k-blau; im Modus Virtuell auf FAHREN und in der virtuellen Garage rot. */
-  body.fm-virtuell #tab-fahren, body.fm-virtuell #tab-vgarage, body.fm-virtuell #tab-challenges { --k-blau: #e53935; --k-blau-text: #fff; }
+  body.fm-virtuell #tab-fahren, body.fm-virtuell #tab-vgarage, body.fm-virtuell #tab-challenges, body.fm-virtuell #tab-options, body.fm-virtuell #tab-control { --k-blau: #e53935; --k-blau-text: #fff; }
   /* v1.6.56: Umschalter Echt | Virtuell oben auf der Challenge-Seite. */
   .ch-fahrt { display: inline-flex; margin-left: .6em; vertical-align: middle; border: 1px solid var(--k-blau); border-radius: 999px; overflow: hidden;
     padding: 0; background: rgba(0,0,0,.35); cursor: pointer; font: inherit; }
@@ -4039,6 +4039,20 @@
   .vf-mk-diag { position: absolute; left: max(8px, env(safe-area-inset-left)); bottom: calc(max(8px, env(safe-area-inset-bottom)) + 3.2em); z-index: 6;
     max-width: 70vw; padding: .25em .5em; border-radius: 6px; background: rgba(0,0,0,.6); color: #9f9; font: 11px/1.3 monospace; pointer-events: none; }
   .vf-mk-punkt { position: absolute; z-index: 6; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: #2f2; box-shadow: 0 0 0 2px #000; pointer-events: none; }
+  .vf-ikon[data-vf="autoreset"][aria-pressed="false"] { opacity: .5; }
+  .vf-ergebnis { text-align: left; }
+  .vf-erg-kopf { margin-bottom: 6px; }
+  .vf-erg-werte { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 8px; }
+  .vf-erg-werte span { display: flex; flex-direction: column; font-size: 12px; opacity: .85; }
+  .vf-erg-werte b { font-size: 18px; opacity: 1; }
+  .vf-erg-tab { border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .vf-erg-tab th, .vf-erg-tab td { padding: 2px 12px 2px 0; text-align: left; }
+  .vf-erg-beste td { color: #b388ff; font-weight: 700; }
+  /* v1.7.15: Plan der Markerorte (Marker-AR mit mehreren Markern) */
+  .vf-mk-plan { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 7; width: min(460px, calc(100% - 32px));
+    max-height: calc(100% - 32px); overflow: auto; background: rgba(8,10,14,.9); color: #fff; border: 1px solid var(--vf-linie); border-radius: 10px; padding: 10px 12px; }
+  .vf-mk-plan svg { width: 100%; height: auto; max-height: 50vh; display: block; margin: 6px 0; }
+  .vf-mk-plan small { display: block; font-size: 12px; opacity: .85; }
   .vf-mk-leiste { position: absolute; right: max(12px, env(safe-area-inset-right)); top: 22%; z-index: 5; display: flex; flex-direction: column; gap: 8px; }
   .vf-mk-leiste > * { padding: .45em .8em; border-radius: 8px; background: rgba(8,10,14,.72); color: #fff; border: 1px solid var(--vf-linie);
     font: inherit; font-size: calc(var(--vf-s) * .7); text-decoration: none; text-align: center; cursor: pointer; }
@@ -4111,6 +4125,14 @@
   /* Tacho-Block unten Mitte: Reifen | Kern | Tank */
   .vf-acc { position: absolute; left: 50%; bottom: max(8px, env(safe-area-inset-bottom)); transform: translateX(-50%);
     display: flex; align-items: stretch; gap: 3px; }
+  /* v1.7.43 BESTELLT: "die Geschwindigkeitsanzeige etwas verkleinern, sodass sich beide nicht überschneiden" - mit
+     Touch-Steuerung (vfTouchAnzeigen setzt vf-mit-touch) ist der Tacho-Block kleiner. */
+  .vf-schicht.vf-mit-touch .vf-acc { transform: translateX(-50%) scale(.8); transform-origin: 50% 100%; }
+  /* v1.7.43 BESTELLT: "Bei hochkant, kannst du das untere HUD ausblenden (Geschwindigkeit, Gang, usw)" - hochkant mit
+     Touch-Steuerung passt der Block nicht zwischen Lenkfeld und Gas/Bremse. */
+  @media (orientation: portrait) {
+    .vf-schicht.vf-mit-touch .vf-acc { display: none; }
+  }
   .vf-acc-kern { width: 14em; padding: .45em .6em .35em; display: grid; gap: .3em; }
   .vf-acc-dreh { position: relative; height: .5em;
     background: linear-gradient(90deg, rgba(255,255,255,.13) 0 calc(100% - 2px), transparent 0) 0 0 / 5% 100% repeat-x; }
@@ -4156,7 +4178,81 @@
   .vf-knoepfe.vf-knoepfe-zu > button:not([data-vf="leiste"]) { display: none; }
   /* v1.6.44 (gnen54): nach 4 s Ruhe ausgeblendet, bei Bewegung/Tippen wieder da. */
   .vf-knoepfe { transition: opacity .35s; }
-  .vf-knoepfe.vf-knoepfe-ruht { opacity: 0; pointer-events: none; }
+  /* v1.7.10 GEMELDET: "Pitbutton oben funktioniert nicht" - ausgeblendet war die Leiste unsichtbar UND nicht klickbar: ein Tipp
+     auf "Box" weckte nur die Leiste und landete auf dem Bild. Jetzt in Ruhe schwach sichtbar und klickbar. */
+  .vf-knoepfe.vf-knoepfe-ruht { opacity: .3; }
+  .vf-schicht.vf-rcdrift .vf-acc-kern { display: none; }
+  /* v1.7.26 (Ultra): Blendung beim Blick Richtung Sonne */
+  .vf-blendung { position: absolute; inset: 0; pointer-events: none; z-index: 1; opacity: 0; transition: opacity .35s;
+    background: radial-gradient(ellipse 75% 60% at var(--sx, 50%) -12%, rgba(255, 244, 214, .9), rgba(255, 226, 170, .32) 42%, rgba(255, 226, 170, 0) 78%); mix-blend-mode: screen; }
+  /* v1.7.24: geteilter Bildschirm - Trennstrich, Tacho von Spieler 1 in die linke Haelfte, Anzeige von Spieler 2 rechts */
+  .vf-schicht.vf-split::after { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 3px; transform: translateX(-50%);
+    background: rgba(0,0,0,.75); pointer-events: none; z-index: 2; }
+  .vf-schicht.vf-split .vf-acc { left: 25%; transform: translateX(-50%) scale(.82); transform-origin: bottom center; }
+  .vf-p2hud { position: absolute; left: 75%; bottom: max(8px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 3;
+    padding: 6px 12px; min-width: 190px; color: #fff; font-size: 13px; }
+  .vf-p2-kopf, .vf-p1-marke { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; opacity: .85; }
+  .vf-p1-marke { position: absolute; left: 25%; top: max(10px, env(safe-area-inset-top)); transform: translateX(-50%); z-index: 3;
+    color: #fff; text-shadow: 0 1px 3px #000; }
+  .vf-p2-werte { display: flex; align-items: baseline; gap: 6px; }
+  .vf-p2-werte b { font-size: 22px; }
+  .vf-p2-werte .vf-p2-gang { margin-left: auto; font-size: 24px; }
+  .vf-p2-zeiten { display: flex; gap: 10px; font-size: 12px; opacity: .9; }
+  /* v1.7.13 (Paket 5): Optionen - Startleiste, Ansicht Einfach/Erweitert, Suche, geaenderte Werte */
+  .opt-start { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 12px; margin: 4px 0 10px; }
+  @media (max-width: 640px) { .opt-start { grid-template-columns: 1fr; } }
+  .opt-setup-kachel { min-height: 120px; justify-content: flex-end; text-align: left; color: #fff;
+    background: linear-gradient(rgba(0,0,0,.15), rgba(0,0,0,.7)), url(img/optionen.jpg) center / cover no-repeat; }
+  .opt-setup-kachel span { color: rgba(255,255,255,.85); }
+  .opt-start-rechts { display: flex; flex-direction: column; gap: 8px; justify-content: center; }
+  .opt-stufe-zeile, .opt-schnell { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .opt-stufe-titel { font-weight: 700; min-width: 9em; }
+  .opt-stufe-wahl, .opt-schnell-knoepfe { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+  .opt-stufe-wahl button, .opt-schnell-knoepfe button { padding: 6px 12px; border-radius: 6px; }
+  .opt-stufe-wahl button.an { background: var(--k-blau, #00a3e0); color: var(--k-blau-text, #fff); border-color: transparent; }
+  .opt-stufe-hinweis { margin: 0; font-size: 13px; opacity: .8; }
+  .opt-suche { width: 100%; box-sizing: border-box; padding: 8px 12px; font-size: 15px; border-radius: 8px; }
+  .opt-suche-treffer { display: flex; flex-direction: column; gap: 6px; margin: 0 0 12px; }
+  .opt-treffer { display: flex; justify-content: space-between; gap: 12px; text-align: left; padding: 8px 12px; border-radius: 8px; }
+  .opt-treffer span { opacity: .65; font-size: 13px; white-space: nowrap; }
+  #sub-home-options.opt-sucht .opt-gruppe, #sub-home-options.opt-sucht > .k-zwischen, #sub-home-options.opt-sucht > .misc-grid { display: none; }
+  body.opt-einfach .opt-stufe-seite:not(.opt-alle) .opt-erw, body.opt-einfach #sub-home-options .misc-tile.opt-erw { display: none !important; }
+  body.fm-virtuell .opt-stufe-seite .opt-row.opt-echt { display: none !important; }
+  .opt-alle-knopf, .opt-reset-knopf { display: block; margin: 12px auto 0; padding: 8px 14px; border-radius: 8px; }
+  .opt-alle-knopf[hidden] { display: none; }
+  body:not(.opt-einfach) .opt-alle-knopf { display: none; }
+  .opt-row.opt-geaendert > .opt-label::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+    background: var(--k-blau, #00a3e0); margin-right: 6px; vertical-align: middle; }
+  .opt-row.opt-blitz { animation: opt-blitz 1.1s ease-in-out 2; }
+  @keyframes opt-blitz { 50% { background: rgba(255, 196, 0, .28); } }
+  body.opt-einfach .vf-z.vf-z-delta { display: none; }   /* schlankere Anzeige in Einfach */   /* v1.7.10: RC DRIFT ohne Tempo, Gang, Drehzahl */
+  /* v1.7.10: Probefahrt des virtuellen Tutorials - Karte oben in der Mitte, unter der Knopfleiste */
+  /* v1.7.38 BESTELLT: "Das Textfeld versperrt mir die Sicht, bitte automatisch nur ganz klein und oben am Rand mit Button zum
+     aus- und einklappen machen." Zu (Vorgabe): nur Schritt, Titel und Fortschritt in einer Zeile am oberen Rand. */
+  .vf-tut { position: absolute; left: 50%; top: 4px; transform: translateX(-50%); z-index: 6; width: min(440px, calc(100% - 32px));
+    background: rgba(12, 16, 22, .86); color: #fff; border: 1px solid rgba(255,255,255,.18); border-left: 4px solid var(--accent, #e3001b);
+    border-radius: 10px; padding: 10px 12px; font-size: 14px; line-height: 1.35; box-shadow: 0 6px 18px rgba(0,0,0,.35); }
+  .vf-tut-kopf { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+  .vf-tut-nr { font-size: 12px; opacity: .7; }
+  .vf-tut-titel { font-size: 16px; }
+  .vf-tut-bar { display: block; height: 6px; border-radius: 3px; background: rgba(255,255,255,.18); margin-top: 8px; overflow: hidden; }
+  .vf-tut-bar[hidden] { display: none; }
+  .vf-tut-bar > i { display: block; height: 100%; width: 0; background: #3ad16b; }
+  .vf-tut-knoepfe { display: flex; gap: 8px; margin-top: 8px; justify-content: flex-end; }
+  .vf-tut-knoepfe[hidden] { display: none; }
+  .vf-tut-knoepfe button { font: inherit; font-size: 13px; padding: 6px 10px; border-radius: 6px; border: 1px solid rgba(255,255,255,.3);
+    background: rgba(255,255,255,.1); color: #fff; cursor: pointer; }
+  @media (max-height: 420px) { .vf-tut { top: 4px; font-size: 12px; padding: 7px 10px; } .vf-tut-titel { font-size: 14px; } }
+  .vf-tut-kopf { align-items: center; }
+  .vf-opt-weiter { display: block; width: 100%; margin: 0 0 10px; padding: 10px 14px; text-align: left; font: inherit; font-weight: 700; cursor: pointer;
+    border-radius: 8px; border: 1px solid var(--line, #333); background: var(--card2, rgba(255,255,255,.05)); color: inherit; }
+  .vf-tut-klapp { margin-left: auto; flex: none; min-width: 34px; min-height: 28px; padding: 0 8px; border-radius: 6px; cursor: pointer;
+    border: 1px solid rgba(255,255,255,.3); background: rgba(255,255,255,.1); color: #fff; font: inherit; font-size: 13px; line-height: 1; }
+  .vf-tut.vf-tut-zu { width: auto; max-width: min(440px, calc(100% - 32px)); padding: 3px 6px 4px 10px; font-size: 12px; opacity: .92; }
+  .vf-tut.vf-tut-zu .vf-tut-text, .vf-tut.vf-tut-zu .vf-tut-knoepfe { display: none; }
+  .vf-tut.vf-tut-zu .vf-tut-kopf { margin-bottom: 0; gap: 6px; }
+  .vf-tut.vf-tut-zu .vf-tut-titel { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 52vw; }
+  .vf-tut.vf-tut-zu .vf-tut-bar { margin-top: 3px; height: 3px; }
   /* v1.6.44 (gnen54): Startampel im virtuellen Rennen und Start-Hinweis ausserhalb der Fahrt. */
   .vf-ampel { position: absolute; left: 50%; top: 22%; transform: translateX(-50%); z-index: 3; pointer-events: none; display: flex; gap: 12px;
     background: rgba(10,12,16,.88); padding: 12px 16px; border-radius: 12px; }
@@ -4201,7 +4297,8 @@
   /* v1.6.23: Neigen - gelenkt wird mit dem Handy, der Stick links entfaellt, das Pedal rechts bleibt. */
   .vf-touch.vf-touch-neigen .vf-touch-lenk { display: none; }
   /* v1.6.37: Hubschrauber - zwei Kreis-Sticks statt Lenkung und Pedal. */
-  .vf-touch-heli { display: none; position: absolute; bottom: max(14px, env(safe-area-inset-bottom)); width: min(36vw, 36vh, 200px); aspect-ratio: 1;
+  /* v1.7.38 BESTELLT: "RC Helicopter virtual sticks should be slightly bigger" (36vw/36vh/200px -> 42vw/44vh/240px). */
+  .vf-touch-heli { display: none; position: absolute; bottom: max(14px, env(safe-area-inset-bottom)); width: min(42vw, 44vh, 240px); aspect-ratio: 1;
     border-radius: 50%; background: rgba(255,255,255,.07); border: 2px solid rgba(255,255,255,.28); touch-action: none; pointer-events: auto; }
   .vf-touch-heli-l { left: max(14px, env(safe-area-inset-left)); }
   .vf-touch-heli-r { right: max(14px, env(safe-area-inset-right)); }
@@ -4210,30 +4307,37 @@
   .vf-touch.vf-touch-heli-an .vf-touch-lenk, .vf-touch.vf-touch-heli-an .vf-touch-gas { display: none; }
   .vf-touch.vf-touch-heli-an .vf-touch-heli { display: block; }
   /* v1.6.54: Handbremse im Drift, links neben dem Gaspedal. */
-  .vf-touch-hb { display: none; position: absolute; bottom: max(12px, env(safe-area-inset-bottom));
-    right: calc(max(12px, env(safe-area-inset-right)) + min(20vw, 26vh, 120px) + 12px);
+  .vf-touch-hb { display: none; position: absolute; bottom: max(36px, calc(env(safe-area-inset-bottom) + 24px));
+    right: calc(max(12px, env(safe-area-inset-right)) + min(24vw, 30vh, 140px) + 12px);
     width: min(18vw, 22vh, 96px); height: min(18vw, 22vh, 96px); border-radius: 50%; pointer-events: auto; touch-action: none;
     background: rgba(8,10,14,.5); border: 2px solid var(--vf-linie); color: var(--vf-dim); font-weight: 700;
     font-size: calc(var(--vf-s) * .48); text-transform: uppercase; letter-spacing: .06em; }
   .vf-touch.vf-touch-drift .vf-touch-hb { display: block; }
   .vf-touch-hb.vf-an { background: var(--vf-linie); color: var(--k-blau-text, #04070c); }
+  /* v1.6.113 BESTELLT: "Lenkknopf vergroessern" - groesserer Lenk-Kreis fuer leichteres Anfassen. */
   .vf-touch-lenk { position: absolute; left: max(12px, env(safe-area-inset-left)); bottom: max(12px, env(safe-area-inset-bottom));
-    width: min(34vw, 38vh, 190px); height: min(34vw, 38vh, 190px); border-radius: 50%;
+    /* v1.7.32 BESTELLT: "beide touch flaechen groesser (lenkung breiter, gas/bremse hoeher)" */
+    /* v1.7.38 BESTELLT: "Make the virtual touch stick for steering a rectangle with rounded edges rather than a circle". */
+    /* v1.7.43 BESTELLT: "die Höhe des virtuellen Lenksliders (links/rechts) etwas reduzieren" (38vw/42vh/220px). */
+    width: min(54vw, 62vh, 320px); height: min(30vw, 33vh, 175px); border-radius: 18px;
     background: rgba(8,10,14,.5); border: 2px solid var(--vf-linie); touch-action: none; pointer-events: auto;
     display: grid; place-items: center; }
   .vf-touch-lenk::before { content: ""; position: absolute; inset: 50% auto 0 50%; width: 1px; height: 50%;
     background: rgba(255,255,255,.12); transform: translateX(-50%); }
   .vf-touch-lenk::after { content: ""; position: absolute; inset: 0 50% 0 auto; width: 50%; height: 1px;
     background: rgba(255,255,255,.12); transform: translateY(-50%); }
-  .vf-touch-gas { position: absolute; right: max(12px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom));
-    width: min(20vw, 26vh, 120px); height: min(34vw, 38vh, 190px); border-radius: 12px;
+  /* v1.6.113 BESTELLT: "Gas/Bremse-Rechteck vergroessern und etwas anheben, damit die Bremse nicht
+     ganz am unteren Rand liegt." Groesser und um 24px angehoben (Bremse = unteres Ende des Rechtecks). */
+  .vf-touch-gas { position: absolute; right: max(12px, env(safe-area-inset-right)); bottom: max(36px, calc(env(safe-area-inset-bottom) + 24px));
+    /* v1.7.38 BESTELLT: "Reduce the height of the accelerate/break slider" (1.7.32 war 56vw/66vh/320px). */
+    width: min(26vw, 32vh, 150px); height: min(38vw, 44vh, 220px); border-radius: 12px;
     background: rgba(8,10,14,.5); border: 2px solid var(--vf-linie); touch-action: none; pointer-events: auto;
     display: grid; place-items: center; }
   .vf-touch-gas::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px;
     background: rgba(255,255,255,.12); transform: translateX(-50%); }
   .vf-touch-knauf { pointer-events: none; background: var(--vf-linie); opacity: .85; }
-  .vf-touch-lenk .vf-touch-knauf { width: 42%; height: 42%; border-radius: 50%; }
-  .vf-touch-gas .vf-touch-knauf { width: 70%; height: 32%; border-radius: 8px; }
+  .vf-touch-lenk .vf-touch-knauf { width: 33%; height: 48%; border-radius: 12px; }
+  .vf-touch-gas .vf-touch-knauf { width: 70%; height: 22%; border-radius: 8px; }
   .vf-touch-hinweis { position: absolute; pointer-events: none; color: var(--vf-dim); font-size: calc(var(--vf-s) * .52);
     font-weight: 700; text-transform: uppercase; letter-spacing: .12em; text-align: center; white-space: nowrap; }
   .vf-touch-lenk .vf-touch-hinweis { left: 50%; bottom: 7%; transform: translateX(-50%); }
@@ -6045,7 +6149,8 @@
       <span class="home-titel-text k-glitch-blau" data-text="OMEGA">OMEGA</span><span
         class="home-titel-text k-glitch-rot" data-text="SIM">SIM</span>
     </div>
-      <h2 class="k-slogan">Vollst&auml;ndige Gestaltungsfreiheit f&uuml;r deine Carrera Hybrid&nbsp;Bahn</h2>
+      <!-- v1.7.38 BESTELLT: neuer Slogan statt "Vollstaendige Gestaltungsfreiheit fuer deine Carrera Hybrid Bahn". -->
+      <h2 class="k-slogan">Die offene Simulation f&uuml;r echte und virtuelle Rennen</h2>
       <!-- TUTORIAL (51b-tutorial.js): Klick, Dreieck oder T. -->
       <div class="k-tutorial-reihe">
         <!-- BESTELLT: "Wiki" links neben Tutorial/Steuerung/Starten, so gross wie ein
@@ -6055,7 +6160,8 @@
              Start ausgewaehlt und blau ausgefuellt". Die Wahl fuehrt 96-home.js (homeFokus). -->
         <a class="k-tutorial-knopf k-wiki" id="k-wiki" href="https://omegasim.miraheze.org/wiki/Hauptseite"
            target="_blank" rel="noopener noreferrer" aria-label="Wiki">Wiki</a>
-        <button type="button" id="k-tutorial-start" class="k-tutorial-knopf">Tutorial</button>
+        <!-- v1.7.38 BESTELLT: "Tutorial Button von der Startseite entfernen, das ist ja jetzt in der FAHREN kachel." -->
+        <button type="button" id="k-tutorial-start" class="k-tutorial-knopf" hidden>Tutorial</button>
         <!-- BESTELLT: "neben dem Tutorial-Button noch einen Button zur Steuerung ... dass es nur
              mit Gamepad funktioniert, zeige die Tasten und am Ende, wo man das Bild vom
              Controller mit allen Tasten sieht und die Belegung aendern kann". -->
@@ -6093,7 +6199,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">1.6.84</span></span>
+        <span class="foot-ver">v<span id="app-version">1.7.46</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -6172,14 +6278,19 @@
         <span class="k-kopf"><span class="k-kt" id="fa-renn-titel"></span><span class="k-quad-punkte" id="fa-renn-punkte" aria-hidden="true"></span></span>
         <span class="k-kb" id="fa-renn-bild" style="background-image:url(img/rennoptionen.jpg)"></span>
         <span class="k-ki" id="fa-renn-info"></span>
+        <!-- v1.7.8 BESTELLT: "Meisterschaft erstellen Button als normalen grauen Button in der Rennmoduswahl (rechte Kachel
+             auf FAHREN), daneben auch die GT3 Challenge (Karriere, bisher nur unten unter Challenges)." -->
+        <span class="k-knopfreihe"><button type="button" class="k-knopf" id="fa-rennopt">Rennoptionen</button><button type="button" class="k-knopf" id="fa-meister">Meisterschaft erstellen</button><button type="button" class="k-knopf" id="fa-karriere">Karriere</button></span>
       </div>
       <div class="k-gitter k-fahren-unten">
       <!-- v0.10.5 BESTELLT: "Meisterschaft-Button unten links im FAHREN-Menue, Bild im Ordner
            (Ford und BMW von hinten), statt Fahrgefuehl (das ist ja in Garage und Optionen)."
            Die Kennung bleibt fa-profil, weil Menuefuehrung und Tutorial sie kennen. -->
+      <!-- v1.7.8 BESTELLT: "Unten links die Kachel behalten mit Bild, aber Tutorial nennen und das vom Startbildschirm machen
+           (bei echtem Fahren) und fuer virtuelles Fahren ein anderes Tutorial erstellen." Kennung bleibt fa-profil. -->
       <div class="k-kachel k-klein k-meister" id="fa-profil" role="button" tabindex="0">
-        <span class="k-kk">Meisterschaft</span>
-        <span class="k-kopf"><span class="k-kt">Meisterschaft erstellen</span></span>
+        <span class="k-kk">Tutorial</span>
+        <span class="k-kopf"><span class="k-kt" id="fa-tutorial-titel">Tutorial starten</span></span>
         <span class="k-ki"></span>
       </div>
       <!-- v1.5 BESTELLT: "den Start Race Button auf 66% der Breite reduzieren und links daneben (33% der aktuellen
@@ -7342,8 +7453,12 @@
       <ul class="dank-liste">
         <li><span class="dank-wer" data-i18n-skip>Luuke42</span>
           <span class="dank-rolle">Autor und Hauptentwickler von OmegaSim &ndash; die gesamte App: Programm, Fahrphysik, Sounds, Men&uuml;, Strecken, Selbsttest. Auch das Safety Car selbst (die urspr&uuml;ngliche Variante &bdquo;Fahrbahn&ldquo;: f&auml;hrt beim Start die erste Runde mit und h&auml;lt nach Gelb rechts an Start/Ziel).</span></li>
+        <li><span class="dank-wer" data-i18n-skip>Gnen54</span>
+          <span class="dank-rolle">Virtuelles Fahren: die Fahrzeuge VW K&#228;fer 1303 RS, Spider NG1 und VW Caravelle (OmegaSim CAD), die Umsetzung der T&#246;rnerschleife, Boxengasse und Boxenbucht, R&#252;ckw&#228;rtsgang, Ladebild, leichte Modelle f&#252;r Performance, gespeicherte Zeiten, die Hardware-Startampel, die Ansage &#8222;Akku kritisch&#8220; und die Streckenwerkzeuge. Dazu zahlreiche gefundene und berichtete Bugs.</span></li>
         <li><span class="dank-wer" data-i18n-skip>Playdater1974 (Bambi007)</span>
           <span class="dank-rolle">Zwei zus&auml;tzliche Parkmodi f&uuml;r das Safety Car: &bdquo;Fahrbahn, wartet bis Gelb&ldquo; (f&auml;hrt beim Start nicht mit) und &bdquo;Neben der Strecke von Hand&ldquo; (wartet neben der Strecke, kehrt nach Gelb zum Startpunkt zur&uuml;ck und verl&auml;sst die Bahn). Dazu die einstellbare Ausfahrt mit den Reglern und die Grenze, dass Folgeautos nie schneller sind als das Safety Car. Sp&auml;ter die robustere Ausfahrt (klappt auch, wenn der Kachelz&auml;hler die Ausfahrtkachel &uuml;berspringt) und der Regler &bdquo;Rand-Vorlauf&ldquo;, damit die Randfahrt fr&uuml;her beginnt als das Abbremsen. Au&szlig;erdem den experimentellen &bdquo;NPC: R&uuml;ckweg mit Lenkung&ldquo; (h&auml;ngt ein NPC fest, setzt er kurz zur&uuml;ck und lenkt zur Innenseite der Kurve). Gebaut und am Tisch getestet.</span></li>
+        <li><span class="dank-wer" data-i18n-skip>Mo Kamit</span>
+          <span class="dank-rolle">Hybrid-Dash 4.0 (MIT-Lizenz): die Cockpit-Ansicht &#8222;Mokamit&#8220; (Digital Dash), die KI-Pers&#246;nlichkeit der NPCs, der Showroom, die Karriere, die Vorfallkarte, die erweiterte Telemetrie-Analyse und der Modus mit zwei Laptops.</span></li>
       </ul>
       <h3>Danksagungen</h3>
       <p class="muted">Dieses Projekt steckt voller Dinge, die jemand anders herausgefunden, ausprobiert oder geduldig zur&uuml;ckgemeldet hat. Namentlich:</p>
@@ -7354,8 +7469,6 @@
           <span class="muted">F&uuml;rs Teilen seines Wissens zu den Bluetooth-Protokollen.</span></li>
         <li><span class="dank-wer" data-i18n-skip>Carrera Hybrid Players Discord</span>
           <span class="muted">Den Testern dort, f&uuml;r R&uuml;ckmeldungen aus echten Rennen, die keine Simulation liefert.</span></li>
-        <li><span class="dank-wer" data-i18n-skip>gnen54</span>
-          <span class="muted">F&uuml;r das Finden und Berichten zahlreicher Bugs.</span></li>
       </ul>
 
       <!-- BESTELLT: "in credits schreiben, dass manche der Bilder mit KI (Gemini Flash)
@@ -7382,17 +7495,19 @@
       <p class="dank-quelle" data-i18n-skip><a href="https://github.com/ange-yaghi/engine-sim"
          target="_blank" rel="noopener noreferrer">github.com/ange-yaghi/engine-sim</a> &middot; audio/CREDITS.md</p>
       <h3 style="font-size:14px; margin:18px 0 6px 0">Woher die 3D-Modelle kommen</h3>
-      <p class="muted">Die Autos der virtuellen Fahrt stammen aus dem freien Rennspiel Speed Dreams: Vulture V5.R, Lynx 220, FMC GT4 und Boxer 96. Modelle, Texturen und Fahrzeugdaten stehen unter der GNU General Public License, Version 2 oder sp&auml;ter. Umgewandelt mit tools/sd_auto.py (Innenraum entfernt, Texturen verkleinert); die Lizenz- und Quellenangabe liegt im Ordner des jeweiligen Autos.</p>
+      <p class="muted">Die Autos der virtuellen Fahrt stammen aus dem freien Rennspiel Speed Dreams: Vulture V5.R, Lynx 220, FMC GT4, Boxer 96, Cavallo 360, Murasama NSX, Spirit 300, Archer R-9, Morley R900, Vortex GT, Kongei KK8S, Boxer 96 Carson Tuners Edition, FMC Centre RS1 und Saxxon Hatcho RS2. Modelle und Texturen stehen unter der Free Art License 1.3 (beim Kongei KK8S mit CC-BY fuer das Originalmodell), die Fahrzeugdaten unter der GNU General Public License, Version 2 oder sp&auml;ter. Umgewandelt mit tools/sd_auto.py (Innenraum entfernt, Texturen verkleinert); die Lizenz- und Quellenangabe liegt im Ordner des jeweiligen Autos.</p>
       <p class="muted">Der VW K&auml;fer 1303 RS ist eine eigene Konstruktion von Gnen54 (OmegaSim CAD) und steht unter Creative Commons Namensnennung 4.0 (CC BY 4.0).</p>
       <p class="muted">Spider NG1: Aufbau von Gnen54 (OmegaSim CAD) auf der Karosserie MODIplay MP-1 Spider von Sturmkind, 3D-Daten f&uuml;r HYBRID von Thomas Strobel (FREAKPALACE Customs). Freigabe von Sturmkind am 16.11.2026: Verwendung erlaubt, solange die Karosserien nicht kommerziell verkauft werden. Eigene Teile, Farben und Fahrzeugdaten: Gnen54, CC BY 4.0.</p>
       <p class="muted">VW Caravelle (Bulli): Aufbau von Gnen54 (OmegaSim CAD) auf einer Karosserie von Vehicle World (Designerin Revantika), mit schriftlicher Erlaubnis von Vehicle World zur Weitergabe an die Carrera-Hybrid-Community. Eigene Teile, Farben und Fahrzeugdaten: Gnen54, CC BY 4.0.</p>
       <p class="muted">Audi RS5 DTM 2019: Modell „2019 Audi RS5 DTM“ von Dave Love (Sketchfab), Creative Commons Namensnennung 4.0 (CC BY 4.0). F&uuml;r OmegaSim umgewandelt und verkleinert, Fahrdaten gesch&auml;tzt. Marken und Logos auf der Lackierung geh&ouml;ren ihren Inhabern.</p>
       <p class="dank-quelle" data-i18n-skip><a href="https://skfb.ly/pMuFP" target="_blank" rel="noopener noreferrer">skfb.ly/pMuFP</a> &middot; img/autos/audirs5/LIZENZ.txt</p>
+      <p class="muted">Porsche 992 GT3 R: Modell &#8222;Porsche 992 GT3 R&#8220; von vecarz (Sketchfab), Creative Commons Namensnennung - Nicht kommerziell - Weitergabe unter gleichen Bedingungen 4.0 (CC BY-NC-SA 4.0). F&#252;r OmegaSim umgewandelt und verkleinert, Fahrdaten gesch&#228;tzt. Marken und Logos auf der Lackierung geh&#246;ren ihren Inhabern.</p>
+      <p class="dank-quelle" data-i18n-skip><a href="https://skfb.ly/pIJOp" target="_blank" rel="noopener noreferrer">skfb.ly/pIJOp</a> &middot; img/autos/p992gt3r/LIZENZ.txt</p>
       <p class="muted">Strecke T&ouml;rnerschleife 2.0: Streckenlayout von Driftstrecken.de (driftstrecken.de), schriftlich freigegeben am 18.11.2026 f&uuml;r OmegaSim unter Nennung der Urheberrechte; Umsetzung Gnen54.</p>
       <p class="muted">Der RC Stunt Copter in der virtuellen Fahrt: Modell &bdquo;RcHeli&ldquo; (TREX&nbsp;700) von Belzar Sirus (Sketchfab), Creative Commons Namensnennung 4.0 (CC BY 4.0). Umgewandelt mit tools/blend_to_vf.py (Koordinaten gedreht, Materialfarben als Eckenfarben, Massstab 1:50).</p>
       <p class="dank-quelle" data-i18n-skip><a href="https://skfb.ly/6BDFN" target="_blank" rel="noopener noreferrer">skfb.ly/6BDFN</a> &middot; img/vf/LIZENZ.txt</p>
       <p class="muted">Die Cockpit-Ansicht &bdquo;Mokamit&ldquo; (Digital Dash), die KI-Pers&ouml;nlichkeit der NPCs, der Showroom, die Karriere und der Modus mit zwei Laptops stammen aus Hybrid-Dash von Mo Kamit, MIT-Lizenz.</p>
-      <p class="dank-quelle" data-i18n-skip><a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html" target="_blank" rel="noopener noreferrer">gnu.org/licenses/old-licenses/gpl-2.0</a> &middot; img/autos/*/LIZENZ.txt</p>
+      <p class="dank-quelle" data-i18n-skip><a href="https://artlibre.org/licence/lal/en/" target="_blank" rel="noopener noreferrer">artlibre.org/licence/lal/en</a> &middot; <a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html" target="_blank" rel="noopener noreferrer">gnu.org/licenses/old-licenses/gpl-2.0</a> &middot; img/autos/*/LIZENZ.txt</p>
       <!-- BESTELLT: "in den Credits das GitHub von engine sim verlinken und ggf. die wiss.
            Artikel zu den Funktionen - aber nichts halluzinieren!" Nur Modelle, die im Code
            wirklich stecken, und jede Quelle per Suche bestaetigt (DOI/Verlag). -->
@@ -7417,8 +7532,37 @@
     <div class="card subpage" id="sub-patchnotes">
       <button class="misc-back goto-tab" data-tab="options">&larr; Optionen</button>
       <h2>Patchnotes</h2>
+      <p class="muted"><b><span data-i18n-skip>1.7</span></b></p>
+      <ul class="muted" id="patchnotes-17" style="padding-left:20px; line-height:1.7">
+        <li>FAHREN: Neues Bild auf der Startkachel im Modus Virtuell (Startgerade von oben).</li>
+        <li>Virtuell: Das Lenkfeld auf dem Touchscreen ist niedriger und der Tacho-Block mit Touch-Steuerung kleiner, damit sich beide nicht mehr &#252;berschneiden; hochkant ist das untere HUD (Tempo, Gang, Drehzahl) mit Touch-Steuerung ausgeblendet. Ultra: kein Verschwimmen mehr in der TV- und den Randkameras (die Tiefenunsch&#228;rfe ist aus). Android-App: Die APK ist deutlich kleiner (vorher 112 MB). Die gro&#223;en vollen Modelle von VW Caravelle, Spider NG1, Porsche 992 GT3 R und VW K&#228;fer sind nicht mehr eingebaut; diese Autos fahren nach einer Neuinstallation mit ihrer leichten Fassung, bis die n&#228;chste Aktualisierung in der App die vollen Modelle nachl&#228;dt. Im Browser &#228;ndert sich nichts.</li>
+        <li>Virtuell: Neues Untermen&#252; Optionen &gt; Darstellung (WIP) mit Grafik, Fahrbahn, Boden, Tageszeit und Kamera; Optionen &gt; Virtuell ist in Steuerung, Strecke und Regeln und Ton gegliedert; die Garage beh&#228;lt Auto, Lackfarbe, Strecke, Handling, Reifen und NPCs. Die Fahrbahn wird je Streckenart gew&#228;hlt: gebaute Bahn ab Werk Carrera-Kunststoff, T&#246;rnerringe ab Werk Asphalt. Der Carrera-Kunststoff ist dunkler und gl&#228;nzender, und die Trapeze des Sensormusters der echten Bahnteile scheinen schwach durch. Touch: Gas/Bremse niedriger, das Lenkfeld ein abgerundetes Rechteck statt eines Kreises, die Sticks des RC Heli etwas gr&#246;&#223;er. Die Karte des virtuellen Tutorials ist klein am oberen Rand und l&#228;sst sich mit &#9662;/&#9652; auf- und zuklappen. Startseite: kein Tutorial-Knopf mehr (das Tutorial steckt in der FAHREN-Kachel), neuer Slogan &#8222;Die offene Simulation f&#252;r echte und virtuelle Rennen&#8220;. Echtes Tutorial: &#8222;F&#252;r die Einf&#252;hrung brauchst du ein verbundenes Carrera Hybrid Auto und einen Controller&#8220; (Text und Stimme).</li>
+        <li>Virtuell: Die Heckscheibe des Vulture V5.R ist jetzt echtes Glas statt schwarz lackierter Karosserie. Sie spiegelt Himmel und Umgebung wie die anderen Scheiben, und man sieht durch sie hindurch.</li>
+        <li>Virtuell: Asphalt ist jetzt eine eigene Fahrbahn und auf jedem Boden w&#228;hlbar (Garage &gt; Fahrbahn: Kunststoff, Matte, Asphalt). Der neue Rasen ist Standard (Rasen (RoRe)), der alte bleibt als Rasen (klassisch) w&#228;hlbar. Die Kunststoff-Fahrbahn gl&#228;nzt deutlich mehr, mit Sonnenglanz. Auf B&#246;den ohne Rasen stehen am Horizont W&#228;nde eines Zimmers mit Fenstern und T&#252;r (Holzb&#246;den) bzw. Betonleitplanken (Stein), weit au&#223;erhalb der Strecke und ohne Einfluss aufs Fahren.</li>
+        <li>Virtuell: Die Lenkung hat f&#252;r jede Eingabe (Gamepad, Tastatur, Touch, Neigen) eine Totzone von &#177;2,5 Grad Radeinschlag und lenkt am Anfang wenig (Lenkkurve in Optionen &gt; Virtuell). Die Touch-Fl&#228;chen sind gr&#246;&#223;er: Lenken breiter, Gas/Bremse h&#246;her. Scheiben gl&#228;nzen etwas weniger stark; bei Lynx 220, FMC GT4 und Kongei sind die Scheiben jetzt echtes Glas (behebt das Muster auf dem Dach des Lynx). Bremslichter und Scheinwerfer leuchten dezenter. Neu: Fahrbahn Carrera-Matte (tiefschwarz, glatt, nach dem Vorbild der HYBRID-Matte) und Boden RoRe (Rollrennstrecke: olives Gras mit Erdflecken, grauer Asphalt). Schneller in Quality: Schattenkarte ohne Innenraum und aus der leichten Modellfassung, ferne Autos leichter, Ultra-Spiegelung und Radunsch&#228;rfe sparsamer.</li>
+        <li>Virtuell (Quality und Ultra): Das Leuchten heller Stellen (Bloom) wirkt jetzt wirklich. Bisher bekam es wegen eines Fehlers nie das Bild und blieb unsichtbar. Die Autoscheiben gl&#228;nzen: In Quality und Ultra spiegeln sie Himmel und Umgebung und haben einen scharfen Sonnenpunkt, in Performance einen hellen Schimmer.</li>
+        <li>Tutorial im Modus Virtuell: Die Karten der F&#252;hrung und die Schritte der Probefahrt werden jetzt vorgelesen, auf Deutsch (Kerstin) und Englisch (LJ Speech) als Aufnahme, auf Spanisch mit der Ger&#228;testimme. Das Geleitete Setup in den Optionen bleibt ohne Stimme.</li>
+        <li>Grafik Ultra (WIP), viele Zugaben: Der Lack spiegelt jetzt auch Boden, Strecke und B&#228;ume. Unter jedem Auto liegt ein weicher Kontaktschatten. Am Abend und im Regen werfen die Scheinwerfer Lichtkegel auf die Fahrbahn, Bremslichter leuchten, und auf nasser Fahrbahn spiegeln sich die Lichter. Der Lack wird unten staubig (neben der Bahn schneller) und im Regen dunkler und gl&#228;nzender, nach hartem Bremsen gl&#252;hen die Bremsscheiben. Die R&#228;der verschwimmen bei Tempo. Das eingebrannte Licht ist kr&#228;ftiger, mit Ideallinie (Gummiabrieb), Rissen und Flicken im Asphalt. Wolkenschatten ziehen &#252;ber die Strecke, die Fahrbahn gl&#228;nzt im Regen, und beim Blick Richtung Sonne blendet es. Am Rand w&#228;chst mehr Gras, au&#223;en in engen Kurven liegen Kiesbetten. Ber&#252;hrungen schlagen Funken, im Regen spr&#252;ht Gischt hinter den Autos. Die Kameras am Rand (TV, Fahrer am Rand) haben Tiefenunsch&#228;rfe.</li>
+        <li>Virtuell: Geteilter Bildschirm (WIP). Sind beim Start zwei Gamepads verbunden, fahren zwei Spieler nebeneinander: links Spieler 1, rechts Spieler 2 (zweites Pad, Belegung von Spieler 2), beide mit demselben Auto und Fahrgef&#252;hl. Jede H&#228;lfte hat ihre eigene Kamera und zeigt das andere Auto, Spieler 2 hat eine eigene Anzeige mit Tempo, Gang und Rundenzeiten, Ber&#252;hrungen schieben die Autos auseinander. In dieser Fahrt gibt es keine NPCs.</li>
+        <li>FAHREN: Die Strecke-Kachel &#246;ffnet im Modus Virtuell eine Auswahl (Gebaute Bahn, T&#246;rnerschleife 2.0, mit Br&#252;cke). Ohne gebaute Bahn zeigt die Kachel die Ersatzstrecke Balkonia, auch beim echten Fahren. Rennoptionen: Die Kn&#246;pfe Rennen starten, Rennen abbrechen und die Statuszeile oben sind weg; gestartet wird &#252;ber FAHREN.</li>
+        <li>Grafik Ultra (WIP): Beim Start der Fahrt wird Licht eingebrannt. Der Rasen hat sanfte Helligkeitsunterschiede, neben dem Streckenrand liegt ein weicher Kontaktschatten, B&#228;ume werfen Schatten in Sonnenrichtung und Br&#252;cken auf die Fahrbahn darunter. Die Fahrbahn selbst bleibt gleichm&#228;&#223;ig. Kostet je Bild nur einen Texturzugriff und wird mit den anderen Ultra-Zugaben abgeschaltet, wenn das Ger&#228;t nicht mitkommt.</li>
+        <li>Virtuell: neue Grafikstufe Ultra (WIP) &#252;ber Quality. Der Drift-Rauch ist aus weichen Wolken, die beim Aufsteigen wachsen und sich drehen. Rutschende Hinterr&#228;der hinterlassen Reifenspuren auf der Fahrbahn, und auf dem Handy gibt es bis zu doppelte Aufl&#246;sung. Kommt das Ger&#228;t nicht mit, schaltet die Bildraten-Wache zuerst diese Zugaben ab. Wahl in der Garage unter Grafik (Performance, Quality, Ultra).</li>
+        <li>Marker-AR (WIP): Der Kreisel des Handys dreht die erkannte Lage bis zum aktuellen Kamerabild weiter. Die Strecke folgt jeder Drehung sofort statt ein bis zwei Bilder sp&#228;ter, und Aussetzer bis 3 s werden &#252;berbr&#252;ckt (Knopf Kreisel an/aus). F&#252;r gro&#223;e Strecken gibt es bis zu vier Marker (Knopf Marker: 1-4): Marker 1-3 liegen in gleichen Abst&#228;nden auf der Strecke, der Marker-Plan zeigt wo, und der Druck-Link liefert alle Bl&#228;tter (ar-marker-satz.html). Sind zwei Marker zugleich im Bild, lernt die App ihre echte Lage zueinander.</li>
+        <li>Optionen neu geordnet (WIP): oben das Geleitete Setup (Schritt f&#252;r Schritt: Ansicht, Fahrgef&#252;hl, Rundenzeiten, Ambiente, Tank, Reifen, Schaden, Getriebe), die Ansicht Einfach/Erweitert (Einfach zeigt je Seite nur die wichtigsten Optionen, ohne WIP; "Alle Optionen dieser Seite zeigen" klappt den Rest auf), die Schnell-Einstellungen Einfach, Erweitert, Party und Simulation und eine Suche &#252;ber alle Optionen. Die Kacheln sind gruppiert in Fahren, Ton &amp; Ansagen, Virtuell, Ger&#228;te &amp; Daten und Hilfe; im Modus Virtuell steht Virtuell oben und die Optionen sind rot. Ein Punkt markiert Werte, die von der Werkseinstellung abweichen, und jede Seite hat "Seite zur&#252;cksetzen". Porsche 992: eine Lackfarbe f&#228;rbt jetzt eine helle Grundfarbe statt der schwarzen Grundlackierung, das Auto wird nicht mehr dunkel.</li>
+        <li>Virtuell: Die Knopfleiste oben bleibt in Ruhe halb sichtbar und reagiert sofort (der Boxen-Knopf ging vorher erst beim zweiten Tippen). Die Haarnadel im Ladebild und im Editor sieht wieder aus wie vorher. NPCs haben eigene Motorger&#228;usche (leiser mit Abstand, links/rechts) und bei Ber&#252;hrungen gibt es einen Crash-Ton. RC DRIFT (WIP) zieht deutlich flotter los und dreht schneller ein, der Ton ist tiefer und weicher, Tempo, Gang und Drehzahl sind ausgeblendet. Die Rennmodus-Kachel hat einen Knopf Rennoptionen. Porsche 992 GT3 R: Lackierungen wie die Carrera-HYBRID-Porsches (schwarz mit Silber und rotem Streifen als Grundlackierung, Rot/Silber, Blau/Silber, Wei&#223;/Rot). Das virtuelle Tutorial endet mit einer Probefahrt (WIP): losfahren, lenken, eine Runde, Drift-Modus und Helikopter, danach kommen deine Einstellungen zur&#252;ck.</li>
+        <li>FAHREN: "Meisterschaft erstellen" und "Karriere" (GT World Challenge) sind graue Kn&#246;pfe in der Kachel Rennoptionen; im Modus Virtuell fahren beide mit drei NPCs. Unten links hei&#223;t die Kachel jetzt Tutorial (mit Bild): beim echten Fahren startet sie das gef&#252;hrte Tutorial vom Startbildschirm, im Modus Virtuell eine eigene F&#252;hrung durch das virtuelle Fahren.</li>
+        <li>Virtuell fahren: Touch-Lenkrad mit kleiner Totzone und sanfter Lenkkurve (am Anfang wenig, zum Rand hin mehr, voller Ausschlag bleibt voller Einschlag), dieselbe Kurve beim Neigen; einstellbar in Optionen &gt; Virtuell &gt; Lenkkurve (Linear, Sanft, Stark). Beim Boxenstopp wird das Auto aufgebockt, die R&#228;der gleiten nach au&#223;en ab und die neuen herein (erst hinten, dann vorn). Neues Fahrgef&#252;hl RC DRIFT (WIP): ein Gang wie ein Brushless-Motor, harte rutschige Reifen, 60 Grad Einschlag und kr&#228;ftiger Gyro wie bei einem 1/10-RC-Drifter, statt Motorsound der Ton eines RC-Motors; Handbremse und kein Spritverbrauch wie im Drift.</li>
+        <li>Virtuelle NPCs halten Abstand zum Auto vor ihnen (auch zu dir), fahren um ein langsames oder stehendes Auto auf einer freien Linie herum und schieben dich nicht mehr weg: f&#228;hrt ein NPC auf, weicht er. St&#246;&#223;t du einen NPC kr&#228;ftig von hinten an, fliegt er heraus, dreht sich und setzt nach gut zwei Sekunden wieder ein. NPCs neigen sich weniger. Echtes Fahren: NPCs gehen langsamer in die gro&#223;e 30-Grad-Kurve (Radius 2), auch direkt hinter Start/Ziel, und Windschatten oder Gummiband schieben sie dort nicht mehr an. Fliegender Start: die Einf&#252;hrungsrunde ist etwas langsamer und gleichm&#228;&#223;ig (kein pl&#246;tzliches Abbremsen in Kurven), alle halten Abstand zum Vordermann und fahren abwechselnd links und rechts hintereinander, ohne Schl&#228;ngeln. Virtuell: Losfahren mit einem Rennmodus auf der gebauten Bahn startet das Rennen wie beim echten Fahren (Startaufstellung, fliegender Start, Pflichtstopps, Ergebnis).</li>
+        <li>Virtuell fahren: Nach einem Rennen bleibt die Ergebnis&#252;bersicht wie beim echten Fahren offen, Options/Zur&#252;ck f&#252;hrt von dort nach FAHREN (nicht mehr ins echte Cockpit); eigene Rennen der virtuellen Fahrt zeigen ein Ergebnis mit Rundenzeiten. X auf dem Startbildschirm l&#246;st keinen Boxenstopp mehr aus (es z&#228;hlt nur ein Druck, der in der laufenden Fahrt beginnt). Kein Reifenquietschen und kein Getriebesingen (Pfeifen) mehr im virtuellen Fahren. NPC Knockout und Demolition Derby sind im Modus Virtuell ausgeblendet. Neuer Knopf in der Fahrt: automatisches Zur&#252;cksetzen neben der Bahn an/aus. Rundenzeiten aus Rennen mit dem virtuellen Auto landen jetzt in den virtuellen Listen (vorher lehnte der Server sie ab); das Apps Script muss daf&#252;r neu bereitgestellt werden. Geschlossene Strecken haben an Start/Ziel keine sichtbare L&#252;cke mehr (virtuell und im Editor). Credits: Gnen54 und Mo Kamit bei den Codern, Porsche 992 GT3 R mit Lizenz.</li>
+      </ul>
       <p class="muted"><b><span data-i18n-skip>1.6</span></b></p>
       <ul class="muted" id="patchnotes-16" style="padding-left:20px; line-height:1.7">
+        <li>Virtuell fahren: sechs neue Autos aus Speed Dreams (Free Art License 1.3, beim Kongei KK8S mit CC-BY f&uuml;r das Originalmodell) in der Garage, umgewandelt mit tools/sd_auto.py: Morley R900 (7,0 l V8), Vortex GT (3,2 l V6), Kongei KK8S (Koenigsegg CC8S, 4,7 l V8), Boxer 96 Carson Tuners Edition (Porsche 911 GT3, 3,6 l Boxer-6), FMC Centre RS1 (Ford Focus WRC, 2,0 l Reihen-4) und Saxxon Hatcho RS2 (2,0 l Reihen-4). Morley R900 und Kongei KK8S haben je zwei Alternativ-Lackierungen, der FMC Centre RS1 eine; w&auml;hlbar in der Farbwahl (&#8222;Lackfarbe&#8220;). Fahrdaten, Federn, Reifen und Lichter kommen aus der .xml; die Vorschaubilder sind neu gezeichnet. Den Motorklang liefern die Aufnahmen der Autos aus Speed Dreams (sd_vortex, sd_kongei, sd_carson); der Morley R900 spielt sd_v8muscle (dieselbe Aufnahme), FMC Centre RS1 und Saxxon Hatcho RS2 den gerechneten Ford-Reihenmotor (capri_zakspeed).</li>
+        <li>Virtuell fahren: ein neues Auto aus Speed Dreams (Free Art License 1.3) in der Garage, umgewandelt mit tools/sd_auto.py: der Archer R-9 (Aston Martin DBR9, 6,0 l V12). Er hat elf Alternativ-Lackierungen aus Speed Dreams, die in der Garage in der Farbwahl (&#8222;Lackfarbe&#8220;) mit den Pfeilen w&auml;hlbar sind (die Lackierung ersetzt die Karosserietextur; Farbe und Lackierung schlie&szlig;en sich gegenseitig aus). Fahrdaten, Federn, Reifen und Lichter kommen aus der .xml; das Vorschaubild ist neu gezeichnet. Den Motorklang liefert die V12-Aufnahme des Autos aus Speed Dreams (statt des Ersatzmotors).</li>
+        <li>Virtuell fahren: Tank und Reifen sind zu Rennbeginn immer voll bzw. frisch &#8211; im virtuellen Fahren geht es ums Fahren, nicht um Sprit- und Reifenmanagement (bei jedem Start werden Tank und Reifen zur&#252;ckgesetzt). Das Reifenquietschen ist im Fahrgef&#252;hl Drift aus. Umf&#228;rben f&#228;rbt jetzt nur noch die Karosserie: Auspuff, Scheinwerfer, R&#252;cklichter, K&#252;hlergrill, Scheibenwischer und Motor bleiben unver&#228;ndert. Neue Kamera &#8222;Fahrer am Rand (Zoom)&#8220; (WIP, Kamera-Knopf oder R3): dieselbe Position wie &#8222;Fahrer am Rand&#8220;, aber mit deutlich engerem Sichtfeld. Die TV-Kamera f&#228;hrt jetzt wie bei librecorsa.org als Dolly die Strecke entlang, der Blick eilt dem Auto voraus (Vorhalt), und das Sichtfeld ist ein Tele-Objektiv, das das Auto etwa gleich gro&#223; h&#228;lt.</li>
+        <li>Virtuell fahren, Fahrgef&#252;hl Drift: ein 5-Gang-Automatikgetriebe. Es schaltet nach der Drehzahl (wie die Getriebe beim echten Fahren), und im Drift h&#228;lt es den Gang: solange das Auto quer liegt, schaltet es nicht hoch, damit der Drift nicht abbricht. Der Tacho zeigt Gang und Drehzahl aus dem Getriebe (die Drehzahl steigt mit dem Tempo und f&#228;llt beim Hochschalten).</li>
+        <li>Ansagen: Die Startansage &bdquo;Gentlemen, start your engines&ldquo; und die Ansage der Sektor-Bestzeiten sind jetzt ab Werk aus. Beide bleiben unter Optionen &gt; Ansagen einzeln schaltbar.</li>
+        <li>Virtuell fahren: drei neue Autos aus Speed Dreams (Free Art License 1.3) in der Garage, umgewandelt mit tools/sd_auto.py: Cavallo 360 (Ferrari 360 Modena, 3,6 l V8), Murasama NSX (Honda/Acura NSX 1991, 3,0 l V6) und Spirit 300 (Lotus M250, 3,0 l V6). Jedes hat zwei Alternativ-Lackierungen aus Speed Dreams, die in der Garage in der Farbwahl (&#8222;Lackfarbe&#8220;) mit den Pfeilen w&auml;hlbar sind (die Lackierung ersetzt die Karosserietextur; Farbe und Lackierung schlie&szlig;en sich gegenseitig aus). Scheiben und Lichter werden beim Umf&auml;rben nicht mitgef&auml;rbt. Fahrdaten, Federn, Reifen und Lichter kommen aus der .xml; die Vorschaubilder sind neu gezeichnet.</li>
         <li>Reifenquietschen in der virtuellen Fahrt: quietscht erst, wenn die Reifen wirklich rutschen (am Scheitel der Reifenkurve und etwas gehalten), nicht mehr bei jedem Lenkeinschlag. &#220;berall halb so laut und ohne mitsteigende Tonh&#246;he; das hohe Bremsenquietschen ist virtuell aus. Neu in Optionen &gt; Virtuell: Totzone f&#252;r die Steuerung &#8222;Neigen&#8220; (0 bis 15 Grad, Vorgabe 2,5).</li>
         <li>Vorschaubilder neu: grauer Hintergrund mit leichtem Verlauf f&#252;r alle Autos und den Hubschrauber (ein Skript f&#252;r alles: tools/vorschau_bilder.py). Bei Boxer 96, FMC GT4 und Lynx 220 sitzen die R&#228;der jetzt in den Radk&#228;sten (die Karosserie steht wie im Spiel um die Bodenfreiheit h&#246;her). Marker-AR: Kamerabild und Strecke geh&#246;ren jetzt immer zum selben Moment (das Bild wird erst mit der erkannten Lage gezeigt), die Lage folgt Bewegungen schneller, ohne im Stand mehr zu zittern. Brems-, R&#252;ck- und Scheinwerferlicht leuchten in AR schw&#228;cher.</li>
         <li>Freie virtuelle Strecken: Zur Auswahl stehen die T&#246;rnerschleife 2.0 mit und ohne Br&#252;cke. Bestenlisten zeigen nur noch Zeiten von Strecken, die es in der App gibt.</li>
@@ -7517,7 +7661,7 @@
         <li>Einf&#252;hrung: Die englische Stimme ist jetzt ljspeech (gemeinfrei, dieselbe Stimme wie die englischen Rennansagen) statt einer Stimme mit ungekl&#228;rter Lizenz.</li>
         <li>Latenz: Die Funkpriorit&#228;t (Spieler schnellstes Verbindungsintervall, NPCs, Safety Car und Reinigungswagen ausgewogen) wird jetzt auch im Training ohne Ampel, beim Losfahren, 5 s nach dem Verbinden und nach einem Rollenwechsel gesetzt; bisher bekamen dort alle Autos, auch die NPCs, das schnellste Intervall. Mit zwei Spielern zeichnet das Cockpit im Sendetakt ohne erzwungene Layout-Berechnungen (gemessen bei gedrosselter CPU: Arbeit je Takt p95 von 35 bis 85 ms auf 9 bis 15 ms, Takt stabil um 50 ms); die Rundenliste wird nur bei &#196;nderung neu gebaut, Telemetrie au&#223;erhalb der Funkverarbeitung gespeichert. Neu unter Optionen &#8594; System: &#8222;Funk je Auto&#8220; (WIP) mit Weg, Z&#228;hlern, Meldeabstand und Funkstufe f&#252;r jedes Auto.</li>
         <li>Einparken und Ausparken verbessert: Das Safety Car (und ein NPC mit Tankort &#8222;Rand&#8220;) z&#228;hlt Radius-2-Kurven, Engstelle und Boxengasse jetzt als freien Platz, beginnt das Einparken fr&#252;her statt das Gas zu drosseln und rechnet den Rollweg mit dem echten Tempo; es soll so auf dem gew&#228;hlten Teil und am Rand stehen. Beim Ein- und Ausparken bekommt das Safety Car kurz die schnellste Funkverbindung. Die Ausparkfolge aus der Box lenkt schw&#228;cher und k&#252;rzer (70 %), das Schl&#228;ngeln in der Einf&#252;hrungsrunde ist wieder wie vorher. Die Randphasen rollen trotz schnellerem Formationstempo denselben Weg. NPC: maximale Querlage (WIP) begrenzt nur noch die Au&#223;enseite der Kurve, innen fahren die NPCs voll. Fr&#252;hstart: Zusatzrunde nur f&#252;r den Bestraften (nur im Rundenrennen), Durchfahrt auch f&#252;r Spieler 2 und 3 und ohne Ableisten +20 s, Gas bei Rot auch im RC-Modus gesperrt, in Challenges immer 5 s. Einmalig wird eine noch gespeicherte H&#246;chstgeschwindigkeit aus 1.3.121 zur&#252;ckgesetzt. Apps Script: Die L&#246;schfunktion ist entfernt und eingesandte Texte sind besser gegen Formeln gesch&#252;tzt (bitte neu bereitstellen).</li>
-        <li>Virtuelles Fahren aufger&#228;umt: Das Porsche-Modell ist wieder entfernt (die App ist dadurch rund 10 MB kleiner, eine gespeicherte Porsche-Wahl f&#228;llt auf den V5.R zur&#252;ck); die Autos stammen alle aus Speed Dreams (GPL). Schaden und eine im virtuellen Fahren gesetzte gelbe Flagge wirken nach dem Beenden nicht mehr im echten Fahren, Time Attack wertet jede Runde nur einmal. Performance-Grafik wieder wie in 1.3.92 (mit Bodenglanz), Quality mit funktionierenden Schatten; scheitert ein Shader, f&#228;hrt die App mit einfacherer Grafik weiter, und ein Grafikverlust beendet die Fahrt mit Meldung. Die DualSense-Vibration auf R2 gilt nur noch im virtuellen Fahren. Das deutsche Tutorial bleibt ohne Clip still statt mit englischer Ger&#228;testimme. Fehlende &#220;bersetzungen erg&#228;nzt.</li>
+        <li>Virtuelles Fahren aufger&#228;umt: Das Porsche-Modell ist wieder entfernt (die App ist dadurch rund 10 MB kleiner, eine gespeicherte Porsche-Wahl f&#228;llt auf den V5.R zur&#252;ck); die Autos stammen alle aus Speed Dreams (Free Art License 1.3). Schaden und eine im virtuellen Fahren gesetzte gelbe Flagge wirken nach dem Beenden nicht mehr im echten Fahren, Time Attack wertet jede Runde nur einmal. Performance-Grafik wieder wie in 1.3.92 (mit Bodenglanz), Quality mit funktionierenden Schatten; scheitert ein Shader, f&#228;hrt die App mit einfacherer Grafik weiter, und ein Grafikverlust beendet die Fahrt mit Meldung. Die DualSense-Vibration auf R2 gilt nur noch im virtuellen Fahren. Das deutsche Tutorial bleibt ohne Clip still statt mit englischer Ger&#228;testimme. Fehlende &#220;bersetzungen erg&#228;nzt.</li>
         <li>Nachbesserungen zu 1.3.93 bis 1.3.131: Die Meisterschaftsansage (jetzt WIP) wartet, bis die Ergebnisansage gesprochen ist, statt sie abzubrechen, und sagt auf Englisch den Sieger richtig an. &#8222;Kein Tempoverlust neben der Bahn&#8220; ist als WIP gekennzeichnet. Die Patchnotes f&#252;r 1.3.93 bis 1.3.131 sind nachgetragen. Selbsttests wieder streng (Kachelphase), L3-Test in jeder Sprache, fehlende spanische Texte erg&#228;nzt; Wiki berichtigt (Zufallsevents-Tabelle, Abschnitt Sektoren, Fahrgef&#252;hl mit elf S&#228;tzen und den Modi Gran Hybrismo und Assetto Carrera, Versionsangaben).</li>
       </ul>
       <p class="muted"><b><span data-i18n-skip>1.3</span></b></p>
@@ -9739,29 +9883,67 @@
         <div class="snd-row"><audio controls preload="none" src="audio/sd_toro_mid.ogg"></audio><div><b>Speed Dreams: Lamborghini Murci&eacute;lago R-GT (Toro R-GT, 6,0 l V12), Mittelband (4872/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/sound/toro-rgt.wav): Speed-Dreams-Team, Free Art License 1.3 (artlibre.org/licence/lal/en), nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
         <div class="snd-row"><audio controls preload="none" src="audio/sd_toro_high.ogg"></audio><div><b>Speed Dreams: Lamborghini Murci&eacute;lago R-GT (Toro R-GT, 6,0 l V12), oberes Band (8000/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/sound/toro-rgt.wav): Speed-Dreams-Team, Free Art License 1.3 (artlibre.org/licence/lal/en), nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
         <div class="snd-row"><audio controls preload="none" src="audio/sd_toro_over.ogg"></audio><div><b>Speed Dreams: Lamborghini Murci&eacute;lago R-GT (Toro R-GT, 6,0 l V12), Schub (2966/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/sound/toro-rgt.wav): Speed-Dreams-Team, Free Art License 1.3 (artlibre.org/licence/lal/en), nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
-        <div class="snd-row"><audio controls preload="none" src="audio/sd_v5r_idle.ogg"></audio><div><b>Speed Dreams: Vulture V5.R (7,0 l V8), Leerlauf (1000/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/cars/models/ls1-vulture-v5r/v5r-v8.wav): Speed-Dreams-Team, GPL-2.0 oder sp&auml;ter, nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
-        <div class="snd-row"><audio controls preload="none" src="audio/sd_v5r_low.ogg"></audio><div><b>Speed Dreams: Vulture V5.R (7,0 l V8), Zwischenband (1612/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/cars/models/ls1-vulture-v5r/v5r-v8.wav): Speed-Dreams-Team, GPL-2.0 oder sp&auml;ter, nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
-        <div class="snd-row"><audio controls preload="none" src="audio/sd_v5r_low2.ogg"></audio><div><b>Speed Dreams: Vulture V5.R (7,0 l V8), zweites Zwischenband (2598/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/cars/models/ls1-vulture-v5r/v5r-v8.wav): Speed-Dreams-Team, GPL-2.0 oder sp&auml;ter, nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
-        <div class="snd-row"><audio controls preload="none" src="audio/sd_v5r_mid.ogg"></audio><div><b>Speed Dreams: Vulture V5.R (7,0 l V8), Mittelband (4188/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/cars/models/ls1-vulture-v5r/v5r-v8.wav): Speed-Dreams-Team, GPL-2.0 oder sp&auml;ter, nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
-        <div class="snd-row"><audio controls preload="none" src="audio/sd_v5r_high.ogg"></audio><div><b>Speed Dreams: Vulture V5.R (7,0 l V8), oberes Band (6750/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/cars/models/ls1-vulture-v5r/v5r-v8.wav): Speed-Dreams-Team, GPL-2.0 oder sp&auml;ter, nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
-        <div class="snd-row"><audio controls preload="none" src="audio/sd_v5r_over.ogg"></audio><div><b>Speed Dreams: Vulture V5.R (7,0 l V8), Schub (2598/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/cars/models/ls1-vulture-v5r/v5r-v8.wav): Speed-Dreams-Team, GPL-2.0 oder sp&auml;ter, nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
+        <div class="snd-row"><audio controls preload="none" src="audio/sd_v5r_idle.ogg"></audio><div><b>Speed Dreams: Vulture V5.R (7,0 l V8), Leerlauf (1000/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/cars/models/ls1-vulture-v5r/v5r-v8.wav): Speed-Dreams-Team, Free Art License 1.3 (artlibre.org/licence/lal/en), nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
+        <div class="snd-row"><audio controls preload="none" src="audio/sd_v5r_low.ogg"></audio><div><b>Speed Dreams: Vulture V5.R (7,0 l V8), Zwischenband (1612/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/cars/models/ls1-vulture-v5r/v5r-v8.wav): Speed-Dreams-Team, Free Art License 1.3 (artlibre.org/licence/lal/en), nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
+        <div class="snd-row"><audio controls preload="none" src="audio/sd_v5r_low2.ogg"></audio><div><b>Speed Dreams: Vulture V5.R (7,0 l V8), zweites Zwischenband (2598/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/cars/models/ls1-vulture-v5r/v5r-v8.wav): Speed-Dreams-Team, Free Art License 1.3 (artlibre.org/licence/lal/en), nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
+        <div class="snd-row"><audio controls preload="none" src="audio/sd_v5r_mid.ogg"></audio><div><b>Speed Dreams: Vulture V5.R (7,0 l V8), Mittelband (4188/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/cars/models/ls1-vulture-v5r/v5r-v8.wav): Speed-Dreams-Team, Free Art License 1.3 (artlibre.org/licence/lal/en), nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
+        <div class="snd-row"><audio controls preload="none" src="audio/sd_v5r_high.ogg"></audio><div><b>Speed Dreams: Vulture V5.R (7,0 l V8), oberes Band (6750/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/cars/models/ls1-vulture-v5r/v5r-v8.wav): Speed-Dreams-Team, Free Art License 1.3 (artlibre.org/licence/lal/en), nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
+        <div class="snd-row"><audio controls preload="none" src="audio/sd_v5r_over.ogg"></audio><div><b>Speed Dreams: Vulture V5.R (7,0 l V8), Schub (2598/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/cars/models/ls1-vulture-v5r/v5r-v8.wav): Speed-Dreams-Team, Free Art License 1.3 (artlibre.org/licence/lal/en), nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
         <div class="snd-row"><audio controls preload="none" src="audio/sd_lynx_idle.ogg"></audio><div><b>Speed Dreams: Lynx 220 (Jaguar XJ220, 3,5 l V6 Turbo), Leerlauf (1000/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/cars/models/sc-lynx-220/sc-lynx-220.wav): Speed-Dreams-Team, Free Art License 1.3 (artlibre.org/licence/lal/en), nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
         <div class="snd-row"><audio controls preload="none" src="audio/sd_lynx_low.ogg"></audio><div><b>Speed Dreams: Lynx 220 (Jaguar XJ220, 3,5 l V6 Turbo), Zwischenband (1638/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/cars/models/sc-lynx-220/sc-lynx-220.wav): Speed-Dreams-Team, Free Art License 1.3 (artlibre.org/licence/lal/en), nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
         <div class="snd-row"><audio controls preload="none" src="audio/sd_lynx_low2.ogg"></audio><div><b>Speed Dreams: Lynx 220 (Jaguar XJ220, 3,5 l V6 Turbo), zweites Zwischenband (2683/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/cars/models/sc-lynx-220/sc-lynx-220.wav): Speed-Dreams-Team, Free Art License 1.3 (artlibre.org/licence/lal/en), nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
         <div class="snd-row"><audio controls preload="none" src="audio/sd_lynx_mid.ogg"></audio><div><b>Speed Dreams: Lynx 220 (Jaguar XJ220, 3,5 l V6 Turbo), Mittelband (4395/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/cars/models/sc-lynx-220/sc-lynx-220.wav): Speed-Dreams-Team, Free Art License 1.3 (artlibre.org/licence/lal/en), nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
         <div class="snd-row"><audio controls preload="none" src="audio/sd_lynx_high.ogg"></audio><div><b>Speed Dreams: Lynx 220 (Jaguar XJ220, 3,5 l V6 Turbo), oberes Band (7200/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/cars/models/sc-lynx-220/sc-lynx-220.wav): Speed-Dreams-Team, Free Art License 1.3 (artlibre.org/licence/lal/en), nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
         <div class="snd-row"><audio controls preload="none" src="audio/sd_lynx_over.ogg"></audio><div><b>Speed Dreams: Lynx 220 (Jaguar XJ220, 3,5 l V6 Turbo), Schub (2683/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/cars/models/sc-lynx-220/sc-lynx-220.wav): Speed-Dreams-Team, Free Art License 1.3 (artlibre.org/licence/lal/en), nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
-        <div class="snd-row"><audio controls preload="none" src="audio/sd_fmc_idle.ogg"></audio><div><b>Speed Dreams: FMC GT4 (Ford GT40 Mk1, 4,7 l V8), Leerlauf (1000/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/cars/models/sc-fmc-gt4/sc-fmc-gt4.wav): Speed-Dreams-Team, GPL-2.0-or-later, nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
-        <div class="snd-row"><audio controls preload="none" src="audio/sd_fmc_low.ogg"></audio><div><b>Speed Dreams: FMC GT4 (Ford GT40 Mk1, 4,7 l V8), Zwischenband (1627/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/cars/models/sc-fmc-gt4/sc-fmc-gt4.wav): Speed-Dreams-Team, GPL-2.0-or-later, nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
-        <div class="snd-row"><audio controls preload="none" src="audio/sd_fmc_low2.ogg"></audio><div><b>Speed Dreams: FMC GT4 (Ford GT40 Mk1, 4,7 l V8), zweites Zwischenband (2646/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/cars/models/sc-fmc-gt4/sc-fmc-gt4.wav): Speed-Dreams-Team, GPL-2.0-or-later, nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
-        <div class="snd-row"><audio controls preload="none" src="audio/sd_fmc_mid.ogg"></audio><div><b>Speed Dreams: FMC GT4 (Ford GT40 Mk1, 4,7 l V8), Mittelband (4304/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/cars/models/sc-fmc-gt4/sc-fmc-gt4.wav): Speed-Dreams-Team, GPL-2.0-or-later, nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
-        <div class="snd-row"><audio controls preload="none" src="audio/sd_fmc_high.ogg"></audio><div><b>Speed Dreams: FMC GT4 (Ford GT40 Mk1, 4,7 l V8), oberes Band (7000/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/cars/models/sc-fmc-gt4/sc-fmc-gt4.wav): Speed-Dreams-Team, GPL-2.0-or-later, nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
-        <div class="snd-row"><audio controls preload="none" src="audio/sd_fmc_over.ogg"></audio><div><b>Speed Dreams: FMC GT4 (Ford GT40 Mk1, 4,7 l V8), Schub (2646/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/cars/models/sc-fmc-gt4/sc-fmc-gt4.wav): Speed-Dreams-Team, GPL-2.0-or-later, nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
-        <div class="snd-row"><audio controls preload="none" src="audio/sd_boxer_idle.ogg"></audio><div><b>Speed Dreams: Boxer 96 (Porsche 911 GT3, 3,6 l Boxer-6), Leerlauf (2000/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/cars/models/sc-boxer-96/sc-boxer-96.wav): Speed-Dreams-Team, GPL-2.0-or-later, nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
-        <div class="snd-row"><audio controls preload="none" src="audio/sd_boxer_low.ogg"></audio><div><b>Speed Dreams: Boxer 96 (Porsche 911 GT3, 3,6 l Boxer-6), Zwischenband (3240/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/cars/models/sc-boxer-96/sc-boxer-96.wav): Speed-Dreams-Team, GPL-2.0-or-later, nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
-        <div class="snd-row"><audio controls preload="none" src="audio/sd_boxer_mid.ogg"></audio><div><b>Speed Dreams: Boxer 96 (Porsche 911 GT3, 3,6 l Boxer-6), Mittelband (5248/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/cars/models/sc-boxer-96/sc-boxer-96.wav): Speed-Dreams-Team, GPL-2.0-or-later, nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
-        <div class="snd-row"><audio controls preload="none" src="audio/sd_boxer_high.ogg"></audio><div><b>Speed Dreams: Boxer 96 (Porsche 911 GT3, 3,6 l Boxer-6), oberes Band (8500/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/cars/models/sc-boxer-96/sc-boxer-96.wav): Speed-Dreams-Team, GPL-2.0-or-later, nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
-        <div class="snd-row"><audio controls preload="none" src="audio/sd_boxer_over.ogg"></audio><div><b>Speed Dreams: Boxer 96 (Porsche 911 GT3, 3,6 l Boxer-6), Schub (5248/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/cars/models/sc-boxer-96/sc-boxer-96.wav): Speed-Dreams-Team, GPL-2.0-or-later, nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
+        <div class="snd-row"><audio controls preload="none" src="audio/sd_fmc_idle.ogg"></audio><div><b>Speed Dreams: FMC GT4 (Ford GT40 Mk1, 4,7 l V8), Leerlauf (1000/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/cars/models/sc-fmc-gt4/sc-fmc-gt4.wav): Speed-Dreams-Team, Free Art License 1.3 (artlibre.org/licence/lal/en), nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
+        <div class="snd-row"><audio controls preload="none" src="audio/sd_fmc_low.ogg"></audio><div><b>Speed Dreams: FMC GT4 (Ford GT40 Mk1, 4,7 l V8), Zwischenband (1627/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/cars/models/sc-fmc-gt4/sc-fmc-gt4.wav): Speed-Dreams-Team, Free Art License 1.3 (artlibre.org/licence/lal/en), nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
+        <div class="snd-row"><audio controls preload="none" src="audio/sd_fmc_low2.ogg"></audio><div><b>Speed Dreams: FMC GT4 (Ford GT40 Mk1, 4,7 l V8), zweites Zwischenband (2646/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/cars/models/sc-fmc-gt4/sc-fmc-gt4.wav): Speed-Dreams-Team, Free Art License 1.3 (artlibre.org/licence/lal/en), nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
+        <div class="snd-row"><audio controls preload="none" src="audio/sd_fmc_mid.ogg"></audio><div><b>Speed Dreams: FMC GT4 (Ford GT40 Mk1, 4,7 l V8), Mittelband (4304/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/cars/models/sc-fmc-gt4/sc-fmc-gt4.wav): Speed-Dreams-Team, Free Art License 1.3 (artlibre.org/licence/lal/en), nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
+        <div class="snd-row"><audio controls preload="none" src="audio/sd_fmc_high.ogg"></audio><div><b>Speed Dreams: FMC GT4 (Ford GT40 Mk1, 4,7 l V8), oberes Band (7000/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/cars/models/sc-fmc-gt4/sc-fmc-gt4.wav): Speed-Dreams-Team, Free Art License 1.3 (artlibre.org/licence/lal/en), nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
+        <div class="snd-row"><audio controls preload="none" src="audio/sd_fmc_over.ogg"></audio><div><b>Speed Dreams: FMC GT4 (Ford GT40 Mk1, 4,7 l V8), Schub (2646/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/cars/models/sc-fmc-gt4/sc-fmc-gt4.wav): Speed-Dreams-Team, Free Art License 1.3 (artlibre.org/licence/lal/en), nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
+        <div class="snd-row"><audio controls preload="none" src="audio/sd_boxer_idle.ogg"></audio><div><b>Speed Dreams: Boxer 96 (Porsche 911 GT3, 3,6 l Boxer-6), Leerlauf (2000/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/cars/models/sc-boxer-96/sc-boxer-96.wav): Speed-Dreams-Team, Free Art License 1.3 (artlibre.org/licence/lal/en), nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
+        <div class="snd-row"><audio controls preload="none" src="audio/sd_boxer_low.ogg"></audio><div><b>Speed Dreams: Boxer 96 (Porsche 911 GT3, 3,6 l Boxer-6), Zwischenband (3240/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/cars/models/sc-boxer-96/sc-boxer-96.wav): Speed-Dreams-Team, Free Art License 1.3 (artlibre.org/licence/lal/en), nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
+        <div class="snd-row"><audio controls preload="none" src="audio/sd_boxer_mid.ogg"></audio><div><b>Speed Dreams: Boxer 96 (Porsche 911 GT3, 3,6 l Boxer-6), Mittelband (5248/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/cars/models/sc-boxer-96/sc-boxer-96.wav): Speed-Dreams-Team, Free Art License 1.3 (artlibre.org/licence/lal/en), nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
+        <div class="snd-row"><audio controls preload="none" src="audio/sd_boxer_high.ogg"></audio><div><b>Speed Dreams: Boxer 96 (Porsche 911 GT3, 3,6 l Boxer-6), oberes Band (8500/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/cars/models/sc-boxer-96/sc-boxer-96.wav): Speed-Dreams-Team, Free Art License 1.3 (artlibre.org/licence/lal/en), nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
+        <div class="snd-row"><audio controls preload="none" src="audio/sd_boxer_over.ogg"></audio><div><b>Speed Dreams: Boxer 96 (Porsche 911 GT3, 3,6 l Boxer-6), Schub (5248/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/cars/models/sc-boxer-96/sc-boxer-96.wav): Speed-Dreams-Team, Free Art License 1.3 (artlibre.org/licence/lal/en), nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
+        <div class="snd-row"><audio controls preload="none" src="audio/sd_cavallo_idle.ogg"></audio><div><b>Speed Dreams: Cavallo 360 (Ferrari 360 Modena, 3,6 l V8), Leerlauf (900/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/sound/f360.wav): Speed-Dreams-Team, Free Art License 1.3 (artlibre.org/licence/lal/en), nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
+        <div class="snd-row"><audio controls preload="none" src="audio/sd_cavallo_low.ogg"></audio><div><b>Speed Dreams: Cavallo 360 (Ferrari 360 Modena, 3,6 l V8), Zwischenband (1578/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/sound/f360.wav): Speed-Dreams-Team, Free Art License 1.3 (artlibre.org/licence/lal/en), nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
+        <div class="snd-row"><audio controls preload="none" src="audio/sd_cavallo_low2.ogg"></audio><div><b>Speed Dreams: Cavallo 360 (Ferrari 360 Modena, 3,6 l V8), zweites Zwischenband (2766/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/sound/f360.wav): Speed-Dreams-Team, Free Art License 1.3 (artlibre.org/licence/lal/en), nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
+        <div class="snd-row"><audio controls preload="none" src="audio/sd_cavallo_mid.ogg"></audio><div><b>Speed Dreams: Cavallo 360 (Ferrari 360 Modena, 3,6 l V8), Mittelband (4849/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/sound/f360.wav): Speed-Dreams-Team, Free Art License 1.3 (artlibre.org/licence/lal/en), nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
+        <div class="snd-row"><audio controls preload="none" src="audio/sd_cavallo_high.ogg"></audio><div><b>Speed Dreams: Cavallo 360 (Ferrari 360 Modena, 3,6 l V8), oberes Band (8500/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/sound/f360.wav): Speed-Dreams-Team, Free Art License 1.3 (artlibre.org/licence/lal/en), nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
+        <div class="snd-row"><audio controls preload="none" src="audio/sd_cavallo_over.ogg"></audio><div><b>Speed Dreams: Cavallo 360 (Ferrari 360 Modena, 3,6 l V8), Schub (2766/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/sound/f360.wav): Speed-Dreams-Team, Free Art License 1.3 (artlibre.org/licence/lal/en), nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
+        <div class="snd-row"><audio controls preload="none" src="audio/sd_nsx_idle.ogg"></audio><div><b>Speed Dreams: Murasama NSX (Honda NSX, 3,0 l V6), Leerlauf (2000/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/cars/models/sc-murasama-nsx/sc-murasama-nsx.wav): Speed-Dreams-Team, Free Art License 1.3 (artlibre.org/licence/lal/en), nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
+        <div class="snd-row"><audio controls preload="none" src="audio/sd_nsx_low.ogg"></audio><div><b>Speed Dreams: Murasama NSX (Honda NSX, 3,0 l V6), Zwischenband (3240/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/cars/models/sc-murasama-nsx/sc-murasama-nsx.wav): Speed-Dreams-Team, Free Art License 1.3 (artlibre.org/licence/lal/en), nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
+        <div class="snd-row"><audio controls preload="none" src="audio/sd_nsx_mid.ogg"></audio><div><b>Speed Dreams: Murasama NSX (Honda NSX, 3,0 l V6), Mittelband (5248/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/cars/models/sc-murasama-nsx/sc-murasama-nsx.wav): Speed-Dreams-Team, Free Art License 1.3 (artlibre.org/licence/lal/en), nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
+        <div class="snd-row"><audio controls preload="none" src="audio/sd_nsx_high.ogg"></audio><div><b>Speed Dreams: Murasama NSX (Honda NSX, 3,0 l V6), oberes Band (8500/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/cars/models/sc-murasama-nsx/sc-murasama-nsx.wav): Speed-Dreams-Team, Free Art License 1.3 (artlibre.org/licence/lal/en), nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
+        <div class="snd-row"><audio controls preload="none" src="audio/sd_nsx_over.ogg"></audio><div><b>Speed Dreams: Murasama NSX (Honda NSX, 3,0 l V6), Schub (5248/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/cars/models/sc-murasama-nsx/sc-murasama-nsx.wav): Speed-Dreams-Team, Free Art License 1.3 (artlibre.org/licence/lal/en), nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
+        <div class="snd-row"><audio controls preload="none" src="audio/sd_spirit_idle.ogg"></audio><div><b>Speed Dreams: Spirit 300 (3,0 l V6), Leerlauf (2000/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/sound/lotus.wav): Speed-Dreams-Team, Free Art License 1.3 (artlibre.org/licence/lal/en), nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
+        <div class="snd-row"><audio controls preload="none" src="audio/sd_spirit_low.ogg"></audio><div><b>Speed Dreams: Spirit 300 (3,0 l V6), Zwischenband (3240/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/sound/lotus.wav): Speed-Dreams-Team, Free Art License 1.3 (artlibre.org/licence/lal/en), nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
+        <div class="snd-row"><audio controls preload="none" src="audio/sd_spirit_mid.ogg"></audio><div><b>Speed Dreams: Spirit 300 (3,0 l V6), Mittelband (5248/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/sound/lotus.wav): Speed-Dreams-Team, Free Art License 1.3 (artlibre.org/licence/lal/en), nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
+        <div class="snd-row"><audio controls preload="none" src="audio/sd_spirit_high.ogg"></audio><div><b>Speed Dreams: Spirit 300 (3,0 l V6), oberes Band (8500/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/sound/lotus.wav): Speed-Dreams-Team, Free Art License 1.3 (artlibre.org/licence/lal/en), nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
+        <div class="snd-row"><audio controls preload="none" src="audio/sd_spirit_over.ogg"></audio><div><b>Speed Dreams: Spirit 300 (3,0 l V6), Schub (5248/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/sound/lotus.wav): Speed-Dreams-Team, Free Art License 1.3 (artlibre.org/licence/lal/en), nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
+        <div class="snd-row"><audio controls preload="none" src="audio/sd_archer_idle.ogg"></audio><div><b>Speed Dreams: Archer R-9 (Aston Martin DBR9, 6,0 l V12), Leerlauf (900/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/cars/models/ls1-archer-r9/archer-r9-v12.wav): Speed-Dreams-Team, Free Art License 1.3 (artlibre.org/licence/lal/en), nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
+        <div class="snd-row"><audio controls preload="none" src="audio/sd_archer_low.ogg"></audio><div><b>Speed Dreams: Archer R-9 (Aston Martin DBR9, 6,0 l V12), Zwischenband (1600/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/cars/models/ls1-archer-r9/archer-r9-v12.wav): Speed-Dreams-Team, Free Art License 1.3 (artlibre.org/licence/lal/en), nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
+        <div class="snd-row"><audio controls preload="none" src="audio/sd_archer_low2.ogg"></audio><div><b>Speed Dreams: Archer R-9 (Aston Martin DBR9, 6,0 l V12), zweites Zwischenband (2846/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/cars/models/ls1-archer-r9/archer-r9-v12.wav): Speed-Dreams-Team, Free Art License 1.3 (artlibre.org/licence/lal/en), nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
+        <div class="snd-row"><audio controls preload="none" src="audio/sd_archer_mid.ogg"></audio><div><b>Speed Dreams: Archer R-9 (Aston Martin DBR9, 6,0 l V12), Mittelband (5061/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/cars/models/ls1-archer-r9/archer-r9-v12.wav): Speed-Dreams-Team, Free Art License 1.3 (artlibre.org/licence/lal/en), nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
+        <div class="snd-row"><audio controls preload="none" src="audio/sd_archer_high.ogg"></audio><div><b>Speed Dreams: Archer R-9 (Aston Martin DBR9, 6,0 l V12), oberes Band (9000/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/cars/models/ls1-archer-r9/archer-r9-v12.wav): Speed-Dreams-Team, Free Art License 1.3 (artlibre.org/licence/lal/en), nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
+        <div class="snd-row"><audio controls preload="none" src="audio/sd_archer_over.ogg"></audio><div><b>Speed Dreams: Archer R-9 (Aston Martin DBR9, 6,0 l V12), Schub (2846/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/cars/models/ls1-archer-r9/archer-r9-v12.wav): Speed-Dreams-Team, Free Art License 1.3 (artlibre.org/licence/lal/en), nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
+        <div class="snd-row"><audio controls preload="none" src="audio/sd_vortex_idle.ogg"></audio><div><b>Speed Dreams: Vortex GT (3,2 l V6), Leerlauf (1000/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/cars/models/ls2-vortex-gt/venturi.wav): Speed-Dreams-Team, Free Art License 1.3 (artlibre.org/licence/lal/en), nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
+        <div class="snd-row"><audio controls preload="none" src="audio/sd_vortex_low.ogg"></audio><div><b>Speed Dreams: Vortex GT (3,2 l V6), Zwischenband (1627/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/cars/models/ls2-vortex-gt/venturi.wav): Speed-Dreams-Team, Free Art License 1.3 (artlibre.org/licence/lal/en), nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
+        <div class="snd-row"><audio controls preload="none" src="audio/sd_vortex_low2.ogg"></audio><div><b>Speed Dreams: Vortex GT (3,2 l V6), zweites Zwischenband (2646/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/cars/models/ls2-vortex-gt/venturi.wav): Speed-Dreams-Team, Free Art License 1.3 (artlibre.org/licence/lal/en), nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
+        <div class="snd-row"><audio controls preload="none" src="audio/sd_vortex_mid.ogg"></audio><div><b>Speed Dreams: Vortex GT (3,2 l V6), Mittelband (4304/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/cars/models/ls2-vortex-gt/venturi.wav): Speed-Dreams-Team, Free Art License 1.3 (artlibre.org/licence/lal/en), nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
+        <div class="snd-row"><audio controls preload="none" src="audio/sd_vortex_high.ogg"></audio><div><b>Speed Dreams: Vortex GT (3,2 l V6), oberes Band (7000/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/cars/models/ls2-vortex-gt/venturi.wav): Speed-Dreams-Team, Free Art License 1.3 (artlibre.org/licence/lal/en), nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
+        <div class="snd-row"><audio controls preload="none" src="audio/sd_vortex_over.ogg"></audio><div><b>Speed Dreams: Vortex GT (3,2 l V6), Schub (2646/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/cars/models/ls2-vortex-gt/venturi.wav): Speed-Dreams-Team, Free Art License 1.3 (artlibre.org/licence/lal/en), nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
+        <div class="snd-row"><audio controls preload="none" src="audio/sd_kongei_idle.ogg"></audio><div><b>Speed Dreams: Kongei KK8S (Koenigsegg CC8S, 4,7 l V8), Leerlauf (3000/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/cars/models/sc-kongei-kk8s/cc8s.wav): Speed-Dreams-Team, Free Art License 1.3 (artlibre.org/licence/lal/en), nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
+        <div class="snd-row"><audio controls preload="none" src="audio/sd_kongei_mid.ogg"></audio><div><b>Speed Dreams: Kongei KK8S (Koenigsegg CC8S, 4,7 l V8), Mittelband (4680/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/cars/models/sc-kongei-kk8s/cc8s.wav): Speed-Dreams-Team, Free Art License 1.3 (artlibre.org/licence/lal/en), nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
+        <div class="snd-row"><audio controls preload="none" src="audio/sd_kongei_high.ogg"></audio><div><b>Speed Dreams: Kongei KK8S (Koenigsegg CC8S, 4,7 l V8), oberes Band (7300/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/cars/models/sc-kongei-kk8s/cc8s.wav): Speed-Dreams-Team, Free Art License 1.3 (artlibre.org/licence/lal/en), nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
+        <div class="snd-row"><audio controls preload="none" src="audio/sd_kongei_over.ogg"></audio><div><b>Speed Dreams: Kongei KK8S (Koenigsegg CC8S, 4,7 l V8), Schub (4680/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/cars/models/sc-kongei-kk8s/cc8s.wav): Speed-Dreams-Team, Free Art License 1.3 (artlibre.org/licence/lal/en), nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
+        <div class="snd-row"><audio controls preload="none" src="audio/sd_carson_idle.ogg"></audio><div><b>Speed Dreams: Boxer 96 Carson Tuners Edition (Porsche 911 GT3, 3,6 l Boxer-6), Leerlauf (900/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/cars/models/sc-carson-96/996.wav): Speed-Dreams-Team, Free Art License 1.3 (artlibre.org/licence/lal/en), nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
+        <div class="snd-row"><audio controls preload="none" src="audio/sd_carson_low.ogg"></audio><div><b>Speed Dreams: Boxer 96 Carson Tuners Edition (Porsche 911 GT3, 3,6 l Boxer-6), Zwischenband (1578/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/cars/models/sc-carson-96/996.wav): Speed-Dreams-Team, Free Art License 1.3 (artlibre.org/licence/lal/en), nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
+        <div class="snd-row"><audio controls preload="none" src="audio/sd_carson_low2.ogg"></audio><div><b>Speed Dreams: Boxer 96 Carson Tuners Edition (Porsche 911 GT3, 3,6 l Boxer-6), zweites Zwischenband (2766/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/cars/models/sc-carson-96/996.wav): Speed-Dreams-Team, Free Art License 1.3 (artlibre.org/licence/lal/en), nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
+        <div class="snd-row"><audio controls preload="none" src="audio/sd_carson_mid.ogg"></audio><div><b>Speed Dreams: Boxer 96 Carson Tuners Edition (Porsche 911 GT3, 3,6 l Boxer-6), Mittelband (4849/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/cars/models/sc-carson-96/996.wav): Speed-Dreams-Team, Free Art License 1.3 (artlibre.org/licence/lal/en), nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
+        <div class="snd-row"><audio controls preload="none" src="audio/sd_carson_high.ogg"></audio><div><b>Speed Dreams: Boxer 96 Carson Tuners Edition (Porsche 911 GT3, 3,6 l Boxer-6), oberes Band (8500/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/cars/models/sc-carson-96/996.wav): Speed-Dreams-Team, Free Art License 1.3 (artlibre.org/licence/lal/en), nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
+        <div class="snd-row"><audio controls preload="none" src="audio/sd_carson_over.ogg"></audio><div><b>Speed Dreams: Boxer 96 Carson Tuners Edition (Porsche 911 GT3, 3,6 l Boxer-6), Schub (2766/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/cars/models/sc-carson-96/996.wav): Speed-Dreams-Team, Free Art License 1.3 (artlibre.org/licence/lal/en), nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
         <div class="snd-row"><audio controls preload="none" src="audio/amg_gt3_idle.ogg"></audio><div><b>AMG GT3 (V8, Cross-Plane), Leerlauf (2000/min)</b><br><span class="muted" style="font-size:11px">Aufnahme des Nutzers (photos/newaudio/amg_gt3.mp4), Drehzahl aus der Video-Anzeige</span></div></div>
         <div class="snd-row"><audio controls preload="none" src="audio/amg_gt3_low.ogg"></audio><div><b>AMG GT3 (V8, Cross-Plane), Zwischenband (3700/min)</b><br><span class="muted" style="font-size:11px">Aufnahme des Nutzers (photos/newaudio/amg_gt3.mp4), Drehzahl aus der Video-Anzeige</span></div></div>
         <div class="snd-row"><audio controls preload="none" src="audio/amg_gt3_mid.ogg"></audio><div><b>AMG GT3 (V8, Cross-Plane), Mittelband (5700/min)</b><br><span class="muted" style="font-size:11px">Aufnahme des Nutzers (photos/newaudio/amg_gt3.mp4), Drehzahl aus der Video-Anzeige</span></div></div>
@@ -10817,7 +10999,9 @@
            .danger-Klasse, die es bisher im Markup nirgends benutzte. -->
       <!-- ALS EINSTELLUNGSZEILE (v0.8.41), damit das Steuerkreuz sie erreicht (menuNavRows nimmt
            auf dieser Seite nur .opt-row). X loest den jeweils freien Knopf aus. -->
-      <div class="opt-row opt-breit"><div class="row" style="gap:10px; margin-bottom:6px">
+      <!-- v1.7.22 BESTELLT: "Nimm aus den Rennoptionen oben den Start/Abort und Status-Knopf weg (echt + virtuell)."
+           Versteckt, nicht geloescht: Code, Tasten und Tests nutzen die Knoepfe weiter (gestartet wird ueber FAHREN). -->
+      <div class="opt-row opt-breit" id="race-knopf-zeile" hidden><div class="row" style="gap:10px; margin-bottom:6px">
         <button id="race-start-btn" class="race-go">🏁 Rennen starten</button>
         <button id="race-stop-btn" class="danger" disabled>Rennen abbrechen</button>
         <span class="muted" id="race-clock" style="font-family:monospace"></span>
@@ -10836,7 +11020,7 @@
                schlaegt Textknoten als Ganzes nach. Ein zusammengesetzter Knoten hat keinen
                Eintrag und bleibt daher beim Sprachwechsel stehen, bis er sich das naechste
                Mal neu bildet - dann steht er richtig da. Veraltet, nicht falsch. -->
-          <div class="muted">Status: <b data-i18n-skip id="race-status">Bereit</b></div>
+          <div class="muted" id="race-status-zeile" hidden>Status: <b data-i18n-skip id="race-status">Bereit</b></div>
           <div class="muted" style="font-size:11.5px">L1: Bahn oder Ausdruck · R1: Automatik oder von Hand · Kreuz: tippen Boxenstopp, 1 s halten gelbe Flagge · Options: Menü · Select: Wetter umschalten</div>
           <div class="muted" id="race-lap-current-row" style="display:none">Aktuelle Runde: <b id="race-lap-current">-</b></div>
         </div>
@@ -11249,7 +11433,30 @@
     <div class="ch-sperre-hinweis" id="ch-sperre" hidden>W&auml;hrend einer Challenge sind die Einstellungen gesperrt.</div>
     <div class="card subpage-home" id="sub-home-options">
       <h2>Einstellungen</h2>
-      <div class="k-zwischen">Einstellungen</div>
+      <!-- v1.7.13 (Paket 5, WIP): Startleiste der Optionen - Geleitetes Setup, Ansicht Einfach/Erweitert, Schnell-Einstellung
+           und Suche (98o-optionen-stufe.js). Darunter die Kacheln neu gruppiert: Fahren, Ton & Ansagen, Virtuell,
+           Geraete & Daten, Hilfe. -->
+      <div class="opt-start">
+        <button class="misc-tile opt-setup-kachel" id="opt-setup" type="button">
+          <b>Geleitetes Setup <span class="wip-tag">WIP</span></b>
+          <span>Schritt f&uuml;r Schritt: Ansicht, Fahrgef&uuml;hl, Rundenzeiten, Ambiente, Tank, Reifen, Schaden und Getriebe.</span>
+        </button>
+        <div class="opt-start-rechts">
+          <div class="opt-stufe-zeile">
+            <span class="opt-stufe-titel">Ansicht <span class="wip-tag">WIP</span></span>
+            <span class="opt-stufe-wahl"><button type="button" data-stufe="einfach">Einfach</button><button type="button" data-stufe="erweitert">Erweitert</button></span>
+          </div>
+          <p class="opt-stufe-hinweis" id="opt-stufe-hinweis" hidden>Neu hier? Einfach zeigt nur die wichtigsten Optionen, Erweitert alle.</p>
+          <div class="opt-schnell" id="opt-schnell">
+            <span class="opt-stufe-titel">Schnell-Einstellung <span class="wip-tag">WIP</span></span>
+            <span class="opt-schnell-knoepfe"><button type="button" data-schnell="einfach">Einfach</button><button type="button" data-schnell="erweitert">Erweitert</button><button type="button" data-schnell="party">Party</button><button type="button" data-schnell="simulation">Simulation</button></span>
+          </div>
+          <input type="search" id="opt-suche" class="opt-suche" placeholder="Optionen durchsuchen &hellip;" autocomplete="off" data-preset-skip>
+        </div>
+      </div>
+      <div class="opt-suche-treffer" id="opt-suche-treffer" hidden></div>
+      <div class="opt-gruppe" id="opt-gruppe-fahren">
+      <div class="k-zwischen">Fahren</div>
       <div class="misc-grid">
         <button class="misc-tile subpage-open" data-sub="opt-general">
           <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4"
@@ -11273,24 +11480,6 @@
                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6v36"/><path d="M10 8h24l-5 7 5 7H10" fill="var(--bad)" stroke="var(--bad)" stroke-linejoin="round"/></svg>
           <b>Renneinstellungen</b>
           <span>Renntyp, Dauer, Wetter, Pflichtstopps, Rennen starten.</span>
-        </button>
-        <button class="misc-tile subpage-open" data-sub="opt-sound">
-          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4"
-               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 19h7l9-8v26l-9-8h-7z"/><path d="M32 17a10 10 0 0 1 0 14" stroke="var(--bad)"/><path d="M37 12a17 17 0 0 1 0 24" stroke="var(--bad)"/></svg>
-          <b>Ton</b>
-          <span>Motorsound, Ambience, Lautst&auml;rken &ndash; und die Motorwerkstatt.</span>
-        </button>
-        <button class="misc-tile subpage-open" data-sub="opt-ansagen">
-          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4"
-               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 10h32v20H22l-8 7v-7H8z"/><path d="M15 18h18M15 23h11" stroke="var(--bad)"/></svg>
-          <b>Ansagen</b>
-          <span>Rundenzeiten, Rennstand, Ergebnis und Warnungen zu Schaden, Tank, Reifen, Regen und Akku.</span>
-        </button>
-        <button class="misc-tile subpage-open" data-sub="opt-vibration">
-          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4"
-               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 18h20a7 7 0 0 1 7 7v3a5 5 0 0 1-9 3l-2-3H18l-2 3a5 5 0 0 1-9-3v-3a7 7 0 0 1 7-7z"/><path d="M4 12l3 3M44 12l-3 3M24 8v4" stroke="var(--bad)"/></svg>
-          <b>Vibration</b>
-          <span>Wann der Controller r&uuml;ttelt: Schalten, ABS, Quietschen, Unter- und &Uuml;bersteuern, Aufprall, Box.</span>
         </button>
         <button class="misc-tile subpage-open" data-sub="opt-ghosts">
           <!-- SYMMETRISCH NEU GEZEICHNET. Der alte Pfad war an drei Stellen schief, und
@@ -11321,11 +11510,69 @@
           <b>Safety Car</b>
           <span>Unter Gelb, Parken und Losfahren &ndash; alles an einem Ort.</span>
         </button>
+      </div>
+      </div>
+      <div class="opt-gruppe" id="opt-gruppe-ton">
+      <div class="k-zwischen">Ton &amp; Ansagen</div>
+      <div class="misc-grid">
+        <button class="misc-tile subpage-open" data-sub="opt-sound">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 19h7l9-8v26l-9-8h-7z"/><path d="M32 17a10 10 0 0 1 0 14" stroke="var(--bad)"/><path d="M37 12a17 17 0 0 1 0 24" stroke="var(--bad)"/></svg>
+          <b>Ton</b>
+          <span>Motorsound, Ambience, Lautst&auml;rken &ndash; und die Motorwerkstatt.</span>
+        </button>
+        <button class="misc-tile subpage-open" data-sub="opt-ansagen">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 10h32v20H22l-8 7v-7H8z"/><path d="M15 18h18M15 23h11" stroke="var(--bad)"/></svg>
+          <b>Ansagen</b>
+          <span>Rundenzeiten, Rennstand, Ergebnis und Warnungen zu Schaden, Tank, Reifen, Regen und Akku.</span>
+        </button>
+        <button class="misc-tile subpage-open" data-sub="opt-vibration">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 18h20a7 7 0 0 1 7 7v3a5 5 0 0 1-9 3l-2-3H18l-2 3a5 5 0 0 1-9-3v-3a7 7 0 0 1 7-7z"/><path d="M4 12l3 3M44 12l-3 3M24 8v4" stroke="var(--bad)"/></svg>
+          <b>Vibration</b>
+          <span>Wann der Controller r&uuml;ttelt: Schalten, ABS, Quietschen, Unter- und &Uuml;bersteuern, Aufprall, Box.</span>
+        </button>
+      </div>
+      </div>
+      <div class="opt-gruppe" id="opt-gruppe-virtuell">
+      <!-- v1.6.46 BESTELLT: "virtuelle Optionen fuer Fahren und Heli sollten unter den anderen Einstellungen mit eigener Ueberschrift sein".
+           v1.7.13: im Modus Virtuell steht die Gruppe oben (optModusOrdnen). -->
+      <div class="k-zwischen">Virtuell</div>
+      <div class="misc-grid">
+        <!-- v1.6.41 BESTELLT: "Menues fuer virtuelle Dinge in einer extra Kachel in den Optionen (zB VIRTUELL Kachel und RC Heli
+             Kachel)". Inhalt baut vfOptionenSeite (60d-virtuell.js) beim Oeffnen. -->
+        <button class="misc-tile subpage-open" data-sub="opt-virtuell">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="10" width="36" height="24" rx="3"/><path d="M16 40h16M24 34v6"/><path d="M13 28l7-9 5 6 4-4 6 7" stroke="var(--bad)"/></svg>
+          <b>Virtuell</b>
+          <span>Steuerung, Strecke und Regeln, Geist, Ambiente.</span>
+        </button>
+        <button class="misc-tile subpage-open" data-sub="opt-vdarstellung">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 24s7-12 20-12 20 12 20 12-7 12-20 12S4 24 4 24z"/><circle cx="24" cy="24" r="6" stroke="var(--bad)"/></svg>
+          <b>Darstellung</b>
+          <span>Grafik, Fahrbahn, Boden, Tageszeit, Kamera.</span>
+        </button>
+        <button class="misc-tile subpage-open" data-sub="opt-heli">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12h36M24 12v5"/><path d="M14 24a10 7 0 0 1 10-7h4a8 8 0 0 1 8 8v2a3 3 0 0 1-3 3H19a5 5 0 0 1-5-6z"/><path d="M36 25h8M44 21v8" stroke="var(--bad)"/><path d="M18 30l-2 6M30 30l2 6M12 36h24"/></svg>
+          <b>RC Heli</b>
+          <span>Gyro-Stabilisierung, Rollen und Nicken umkehren.</span>
+        </button>
+      </div>
+      </div>
+      <div class="opt-gruppe" id="opt-gruppe-geraete">
+      <div class="k-zwischen">Ger&auml;te &amp; Daten</div>
+      <div class="misc-grid">
         <button class="misc-tile subpage-open" data-sub="opt-pad">
           <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4"
                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="16" width="38" height="18" rx="9"/><path d="M14 22v6M11 25h6"/><circle cx="32" cy="23" r="2"/><circle cx="36" cy="27" r="2"/></svg>
           <b>Controller</b>
           <span>Erkennung, Tastenbelegung, eigene Zuordnung.</span>
+        </button>
+        <!-- v1.6.60 (aus Gnen54s Fork): echte Startampel am Tisch (Raspberry Pi / Pico, Bluetooth LE), 74c-startampel.js. -->
+        <button class="misc-tile subpage-open" data-sub="opt-addon">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="16" y="5" width="16" height="38" rx="4"/><circle cx="24" cy="14" r="3.5" fill="var(--bad)" stroke="var(--bad)"/><circle cx="24" cy="24" r="3.5"/><circle cx="24" cy="34" r="3.5" fill="var(--good)" stroke="var(--good)"/></svg>
+          <b>Startampel</b>
+          <span>Echte Startampel am Tisch (Raspberry Pi / Pico).</span>
         </button>
         <!-- ZWEI CONTROLLER, zwei Autos. Das Symbol ist absichtlich der Controller aus der
              Kachel darueber, zweimal und versetzt - nicht zwei Autos: was man verbindet,
@@ -11341,11 +11588,11 @@
           <b>Daten sichern</b>
           <span>Alle Daten in einer Datei: Einstellungen, Strecken, Zeiten, Autos und Tastenbelegung.</span>
         </button>
-        <button class="misc-tile subpage-open" data-sub="opt-zwei">
+        <button class="misc-tile subpage-open" data-sub="opt-online">
           <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4"
-               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="9" width="28" height="14" rx="7"/><path d="M11 14v4M9 16h4"/><circle cx="24" cy="16" r="1.8"/><rect x="17" y="25" width="28" height="14" rx="7" stroke="var(--bad)"/><path d="M25 30v4M23 32h4" stroke="var(--bad)"/><circle cx="38" cy="32" r="1.8" stroke="var(--bad)"/></svg>
-          <b>Mehrspieler</b>
-          <span>Zwei oder drei Autos, je ein Controller, alle Drehzahlen im Cockpit. Im Aufbau.</span>
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="24" r="16"/><path d="M8 24h32M24 8c6 5 6 27 0 32M24 8c-6 5-6 27 0 32" stroke="var(--bad)"/></svg>
+          <b>Online <span class="wip-tag">WIP</span></b>
+          <span>Dein Name in den Bestenlisten und ob Zeiten auf deinen Strecken online gespeichert werden.</span>
         </button>
         <button class="misc-tile subpage-open" data-sub="opt-stats">
           <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4"
@@ -11359,11 +11606,11 @@
           <b>Telemetrie <span class="wip-tag">WIP</span></b>
           <span>Deine Runden Teil f&uuml;r Teil: wo du Zeit gewinnst und verlierst, Tempo, Gas und Bremse.</span>
         </button>
-        <button class="misc-tile subpage-open" data-sub="opt-online">
+        <button class="misc-tile subpage-open" data-sub="opt-zwei">
           <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4"
-               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="24" r="16"/><path d="M8 24h32M24 8c6 5 6 27 0 32M24 8c-6 5-6 27 0 32" stroke="var(--bad)"/></svg>
-          <b>Online <span class="wip-tag">WIP</span></b>
-          <span>Dein Name in den Bestenlisten und ob Zeiten auf deinen Strecken online gespeichert werden.</span>
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="9" width="28" height="14" rx="7"/><path d="M11 14v4M9 16h4"/><circle cx="24" cy="16" r="1.8"/><rect x="17" y="25" width="28" height="14" rx="7" stroke="var(--bad)"/><path d="M25 30v4M23 32h4" stroke="var(--bad)"/><circle cx="38" cy="32" r="1.8" stroke="var(--bad)"/></svg>
+          <b>Mehrspieler</b>
+          <span>Zwei oder drei Autos, je ein Controller, alle Drehzahlen im Cockpit. Im Aufbau.</span>
         </button>
         <button class="misc-tile subpage-open" data-sub="opt-studie" id="opt-studie-kachel" hidden>
           <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4"
@@ -11371,6 +11618,11 @@
           <b>OmegaLab <span class="wip-tag">WIP</span></b>
           <span>Studien zum Fahrverhalten: kurz, freiwillig, mit Medaillen. Im Moment nur zum Testen, ohne Datensammlung.</span>
         </button>
+      </div>
+      </div>
+      <div class="opt-gruppe" id="opt-gruppe-hilfe">
+      <div class="k-zwischen">Hilfe</div>
+      <div class="misc-grid">
         <button class="misc-tile subpage-open" data-sub="opt-tutorials">
           <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4"
                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 8a8 8 0 0 0-8-6H8v34h10a8 8 0 0 1 6 3 8 8 0 0 1 6-3h8V2h-8a8 8 0 0 0-6 6z"/><path d="M24 8v31" stroke="var(--bad)"/></svg>
@@ -11378,34 +11630,10 @@
           <span>Alle F&uuml;hrungen: erste Schritte, Steuerung, Editor, Safety Car, Meisterschaft, Time Attack und Challenges.</span>
         </button>
       </div>
+      </div>
       <!-- INFO OHNE EIGENE EBENE (v0.8.35). BESTELLT: "Die Kacheln aus INFO alles einzeln
            auflisten, aber extra gruppiert mit Zwischenueberschrift, um klar zu unterscheiden
            und eine Menue-Ebene zu sparen." Die Unterseiten bleiben im Reiter Info. -->
-      <!-- v1.6.46 BESTELLT: "virtuelle Optionen fuer Fahren und Heli sollten unter den anderen Einstellungen mit eigener Ueberschrift sein". -->
-      <div class="k-zwischen">Virtuell</div>
-      <div class="misc-grid">
-        <!-- v1.6.41 BESTELLT: "Menues fuer virtuelle Dinge in einer extra Kachel in den Optionen (zB VIRTUELL Kachel und RC Heli
-             Kachel)". Inhalt baut vfOptionenSeite (60d-virtuell.js) beim Oeffnen. -->
-        <button class="misc-tile subpage-open" data-sub="opt-virtuell">
-          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="10" width="36" height="24" rx="3"/><path d="M16 40h16M24 34v6"/><path d="M13 28l7-9 5 6 4-4 6 7" stroke="var(--bad)"/></svg>
-          <b>Virtuell</b>
-          <span>Grafik, Tageszeit, Sicht, Geist, Spiegel, Schaltung, Boxendurchfahrt.</span>
-        </button>
-        <button class="misc-tile subpage-open" data-sub="opt-heli">
-          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12h36M24 12v5"/><path d="M14 24a10 7 0 0 1 10-7h4a8 8 0 0 1 8 8v2a3 3 0 0 1-3 3H19a5 5 0 0 1-5-6z"/><path d="M36 25h8M44 21v8" stroke="var(--bad)"/><path d="M18 30l-2 6M30 30l2 6M12 36h24"/></svg>
-          <b>RC Heli</b>
-          <span>Gyro-Stabilisierung, Rollen und Nicken umkehren.</span>
-        </button>
-      </div>
-      <div class="k-zwischen">Zusatz-Hardware</div>
-      <div class="misc-grid">
-        <!-- v1.6.60 (aus Gnen54s Fork): echte Startampel am Tisch (Raspberry Pi / Pico, Bluetooth LE), 74c-startampel.js. -->
-        <button class="misc-tile subpage-open" data-sub="opt-addon">
-          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="16" y="5" width="16" height="38" rx="4"/><circle cx="24" cy="14" r="3.5" fill="var(--bad)" stroke="var(--bad)"/><circle cx="24" cy="24" r="3.5"/><circle cx="24" cy="34" r="3.5" fill="var(--good)" stroke="var(--good)"/></svg>
-          <b>Startampel</b>
-          <span>Echte Startampel am Tisch (Raspberry Pi / Pico).</span>
-        </button>
-      </div>
       <div class="k-zwischen">Info</div>
       <div class="misc-grid">
         <button class="misc-tile info-open" data-sub="wozu">
@@ -11762,6 +11990,12 @@
       <button class="misc-back subpage-back" data-sub="">&larr; Optionen</button>
       <h2>Virtuell <span class="wip-tag">WIP</span></h2>
       <div class="vf-opt-seite" id="opt-virtuell-inhalt"></div>
+    </div>
+    <!-- v1.7.38 BESTELLT: eigenes Untermenue "Appearance" (Darstellung) fuer Grafik, Fahrbahn, Boden, Tageszeit und Kamera. -->
+    <div class="card subpage" id="sub-opt-vdarstellung">
+      <button class="misc-back subpage-back" data-sub="">&larr; Optionen</button>
+      <h2>Darstellung <span class="wip-tag">WIP</span></h2>
+      <div class="vf-opt-seite" id="opt-vdarstellung-inhalt"></div>
     </div>
     <div class="card subpage" id="sub-opt-addon">
       <button class="misc-back subpage-back" data-sub="">&larr; Optionen</button>
@@ -12466,9 +12700,16 @@
           <option value="sd_v12weich">Ferrari 599 GTB Fiorano: 6,0 l V12</option>
           <option value="sd_toro">Lamborghini Murci&eacute;lago R-GT (Toro R-GT): 6,0 l V12</option>
           <option value="sd_v5r">Vulture V5.R (Speed Dreams): 7,0 l V8</option>
-<option value="sd_lynx">Lynx 220 / Jaguar XJ220 (Speed Dreams): 3,5 l V6 Turbo</option>
-<option value="sd_fmc">FMC GT4 / Ford GT40 Mk1 (Speed Dreams): 4,7 l V8</option>
-<option value="sd_boxer">Boxer 96 / Porsche 911 GT3 (Speed Dreams): 3,6 l Boxer-6</option>
+          <option value="sd_lynx">Lynx 220 / Jaguar XJ220 (Speed Dreams): 3,5 l V6 Turbo</option>
+          <option value="sd_fmc">FMC GT4 / Ford GT40 Mk1 (Speed Dreams): 4,7 l V8</option>
+          <option value="sd_boxer">Boxer 96 / Porsche 911 GT3 (Speed Dreams): 3,6 l Boxer-6</option>
+          <option value="sd_cavallo">Cavallo 360 / Ferrari 360 Modena (Speed Dreams): 3,6 l V8</option>
+          <option value="sd_nsx">Murasama NSX / Honda NSX (Speed Dreams): 3,0 l V6</option>
+          <option value="sd_spirit">Spirit 300 (Speed Dreams): 3,0 l V6</option>
+          <option value="sd_archer">Archer R-9 / Aston Martin DBR9 (Speed Dreams): 6,0 l V12</option>
+          <option value="sd_vortex">Vortex GT (Speed Dreams): 3,2 l V6</option>
+          <option value="sd_kongei">Kongei KK8S / Koenigsegg CC8S (Speed Dreams): 4,7 l V8</option>
+          <option value="sd_carson">Boxer 96 Carson Tuners Edition / Porsche 911 GT3 (Speed Dreams): 3,6 l Boxer-6</option>
           </optgroup>
           <!-- BESTELLT: eigene Aufnahmen des Nutzers aus photos/newaudio; Drehzahlen aus der
                Video-Anzeige. tools/sd_engines.py-Verfahren, audio/loops.json. -->
@@ -12889,10 +13130,10 @@
         <label class="tgl"><input type="checkbox" id="setting-announce-pit" checked><span></span></label></div>
       <div class="opt-row"><div class="opt-label">Sektor-Bestzeiten ansagen <span class="wip-tag">WIP</span>
         <small>Wenn ein Sektor schneller war als jeder fr&uuml;here dieser Sitzung: &bdquo;Sektor 2, Bestzeit, 4,3 Sekunden&ldquo;. Der Sektor pulsiert dabei auf der Streckenkarte.</small></div>
-        <label class="tgl"><input type="checkbox" id="setting-announce-sektor" checked><span></span></label></div>
+        <label class="tgl"><input type="checkbox" id="setting-announce-sektor"><span></span></label></div>
       <div class="opt-row"><div class="opt-label">Startansage <span class="wip-tag">WIP</span>
         <small>Beim Start im Fenster &bdquo;Bringe die Autos in Position&ldquo; und an der Startampel der virtuellen Fahrt: &bdquo;Gentlemen, start your engines&ldquo; (immer englisch). Der Countdown beginnt, wenn der Satz gesprochen ist. Aus der Startampel von Gnen54.</small></div>
-        <label class="tgl"><input type="checkbox" id="setting-announce-start" checked><span></span></label></div>
+        <label class="tgl"><input type="checkbox" id="setting-announce-start"><span></span></label></div>
       <div class="opt-row"><div class="opt-label">Akku ansagen<small>Einmal, wenn der Akku unter 25&nbsp;% f&auml;llt. Erst nach dem Laden wieder scharf.</small></div>
         <label class="tgl"><input type="checkbox" id="setting-announce-battery"><span></span></label></div>
       <div class="opt-row"><div class="opt-label">Akku kritisch ansagen<small>Einmal je Auto, wenn der Akku auf 6&nbsp;% f&auml;llt, die letzte Stufe vor dem Stehenbleiben: &bdquo;Session abbrechen, Box anfahren!&ldquo; Erst nach dem Laden wieder scharf.</small></div>

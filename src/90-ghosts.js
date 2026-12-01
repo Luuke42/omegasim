@@ -3468,7 +3468,9 @@
   // v1.3.117 hatte die Amplitude auf 0,07 gesenkt, gemeint war mit "NPC ausparken ist zu viel gelenkt -
   // etwas schwaecher und kuerzer" aber das Ausparken aus der BOX. v1.3.132: wieder 0,10; geaendert ist
   // stattdessen die Ausparkfolge (SC_AUS_SKALA, scAusSkript).
-  const GHOST_WEAVE = 0.10;
+  // v1.7.4 BESTELLT: "fliegender Start ... lieber alle wie im Scan-Modus hintereinander abwechselnd links rechts
+  // fahren": kein Schlaengeln mehr, nur noch die Seite nach Startplatz (GHOST_GRID_OFFSET).
+  const GHOST_WEAVE = 0;
   // Der Versatz der Zweierkolonne, in derselben Einheit wie das Schlaengeln: ein Anteil des
   // vollen Lenkeinschlags. Etwas kleiner als die Schlaengelamplitude, damit die beiden
   // Bewegungen sich nicht aufheben - zusammen bleiben sie unter 0,4, also weit vom Anschlag.
@@ -3497,6 +3499,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   //
   // Das Maximum von beiden ist damit keine Bequemlichkeit, sondern die Bedingung dafuer, dass
   // die Einfuehrungsrunde ueberhaupt zu Ende geht.
+  const GHOST_FORMATION_ANTEIL = 0.93;   // v1.7.4: Einfuehrungsrunde etwas langsamer als formationPace() (0,42 -> 0,39)
   function formationPace() {
     // v1.3.114 BESTELLT: "Geschwindigkeit in der Einfuehrungsrunde bei fliegendem Start ist zu langsam."
     // Das Formationstempo ist das Tempo der Einfuehrungsrunde. Vorher max(PIT_SPEED_FACTOR, GHOST_READ_MIN)
@@ -10411,6 +10414,32 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     return out;
   }
 
+  // ---- v1.7.4: GROSSE 30-GRAD-KURVE ("RADIUS 2") HINTER EINER GERADEN ------------------------------------------
+  // GEMELDET: "NPCs im echten Fahren langsamer vor R2-Kurve, wenn davor Start/Ziel ist (ich hatte ein Setup, wo mir nach
+  // einer Kurve hinter Start/Ziel viele Autos rausgeflogen sind)". Gemessen mit ghostDriveProbe: auf WEIT_LEFT/RIGHT
+  // zielten die NPCs aufs volle Geradentempo (0,55 wie auf der Geraden), denn tileTightness() ist dort 0 - kein Abzug,
+  // und Windschatten, Angriff, Gummiband und Feldstaffel (Faktor ueber 1) blieben an. Nach der langen Start/Ziel-
+  // Geraden kamen sie mit Hoechsttempo an. Jetzt gilt unter und bis zwei Kacheln vor einer WEIT-Kachel eine Obergrenze:
+  // Grundtempo mal (1 - GHOST_R2_ABZUG * Kurvenabzug des Fahrers), und nichts schiebt darueber hinaus. MAX-NPCs haben
+  // ihre eigene R2-Grenze (ghostMaxWert('r2')).
+  const GHOST_R2_ABZUG = 0.6;
+  function ghostWeitInSicht(car, depth) {
+    const tiles = currentTrackTiles;
+    const weitCode = car.tileCode === TILE_TYPE.WEIT_LEFT || car.tileCode === TILE_TYPE.WEIT_RIGHT;
+    // Ohne Karte oder Ort: wenigstens die gerade gelesene Kachel.
+    if (!tiles || tiles.length < 2 || !car.ghost || car.ghost.tileIndex === null || car.ghost.tileIndex === undefined) return weitCode;
+    // Ab einer Kachel zurueck: tileIndex ist die zuletzt gezaehlte Kachel, das Auto kann noch auf der vorigen liegen.
+    for (let k = -1; k <= depth; k++) {
+      const t = tiles[((car.ghost.tileIndex + k) % tiles.length + tiles.length) % tiles.length];
+      if (t && (t.type === TILE_TYPE.WEIT_LEFT || t.type === TILE_TYPE.WEIT_RIGHT)) return true;
+    }
+    return weitCode;
+  }
+  function ghostWeitDeckel(car, target) {
+    if (!ghostWeitInSicht(car, 2) || ghostIstMax(car)) return target;
+    const abzug = Math.min(0.5, ghostCfg.curveSlow * ghostCharakter(car).kurvenAbzug * GHOST_R2_ABZUG);
+    return Math.min(target, (ghostCfg.speed || 0.55) * (1 - abzug));
+  }
   // Eigener, laengerer Vorausblick NUR fuer die Ueberholsperre vor der Haarnadel -
   // ghostAheadTightest() haelt die TIGHTESTE Kachel im Bereich fest und ueberschreibt
   // dabei ihre Distanz, sobald eine engere Kachel WEITER HINTEN gefunden wird. Fuer die
@@ -11656,7 +11685,12 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       // Einfuehrungsrunde: alle rollen im Formationstempo, was ihr eigener Regler auch
       // sagt. Das ist NICHT das Boxentempo - siehe formationPace(): darunter liest das Auto
       // die Bahn nicht mehr.
-      if (raceFormationLap) target = Math.min(target, formationPace());
+      // v1.7.4 GEMELDET: "Fliegender Start: vorher etwas langsamer fahren und mit ordentlich Abstand. In der Einfuehrungsrunde
+      // wird wie wild ueberholt und dann ploetzlich fahren Autos sehr langsam." Bisher: Formationstempo nur als Deckel ueber
+      // dem Kurvenabzug (in Kurven ploetzlich langsam, auf Geraden holten alle auf) und kein Abstand. Jetzt EIN ruhiges
+      // Tempo (GHOST_FORMATION_ANTEIL des Formationstempos), ohne Kurvenabzug (die Haarnadel-Obergrenze gilt unten
+      // weiter), mal Abstand zum Vordermann wie unter Gelb (gelbAbstandFaktor), nie unter der Leseschwelle.
+      if (raceFormationLap) target = Math.max(GHOST_READ_MIN, formationPace() * GHOST_FORMATION_ANTEIL * gelbAbstandFaktor(car));
       // Automatische Aufstellung (v0.9.22): im Formationstempo bis zum eigenen Startplatz.
       if (g.aufstellZiel !== undefined && g.aufstellZiel !== null) {
         // v1.0.33: die Fahrt nach dem Ziel hat ihre eigene Zeitgrenze (ohne aufstellenTimer).
@@ -11752,6 +11786,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       const scVorlaufRand = g.randHalt && g.randHalt.nominal && g.randHalt.phase === 'rand' && g.randHalt.tempoAb && g.scRest > g.randHalt.tempoAb;
       if (car.role === 'safetycar' && !scAufstellung && ((g.scHeim && !g.randHalt) || scVorlaufRand)) target = Math.max(SC_EINFAHRT_MIN, Math.min(target, scHeimTempo()));
       target = ghostHaarnadelDeckel(car, target, Math.max(tight, here));
+      if (ortOk !== false && !underYellow && !raceFormationLap) target = ghostWeitDeckel(car, target);   // v1.7.4
       const pz = pitZiel(car);
       if (pz !== null) {
         // Anfahrt neben der Strecke: das Einfahrtstempo ist eine OBERGRENZE, und in Kurven gilt dieselbe

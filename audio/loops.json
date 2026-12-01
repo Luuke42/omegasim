@@ -1802,7 +1802,7 @@
  "sd_v5r": {
   "label": "Speed Dreams: Vulture V5.R (7,0 l V8)",
   "cylinders": 8,
-  "source": "Aufnahme aus Speed Dreams 2.4 (data/cars/models/ls1-vulture-v5r/v5r-v8.wav): Speed-Dreams-Team (ls1-vulture-v5r), GPL-2.0-or-later",
+  "source": "Aufnahme aus Speed Dreams 2.4 (data/cars/models/ls1-vulture-v5r/v5r-v8.wav): Speed-Dreams-Team (ls1-vulture-v5r), Free Art License 1.3 (artlibre.org/licence/lal/en)",
   "crackle": 0.5,
   "turbo": false,
   "loops": {
@@ -1908,7 +1908,7 @@
  "sd_fmc": {
   "label": "Speed Dreams: FMC GT4 (Ford GT40 Mk1, 4,7 l V8)",
   "cylinders": 8,
-  "source": "Aufnahme aus Speed Dreams 2.4 (data/cars/models/sc-fmc-gt4/sc-fmc-gt4.wav): Speed-Dreams-Team (sc-fmc-gt4), GPL-2.0-or-later",
+  "source": "Aufnahme aus Speed Dreams 2.4 (data/cars/models/sc-fmc-gt4/sc-fmc-gt4.wav): Speed-Dreams-Team (sc-fmc-gt4), Free Art License 1.3 (artlibre.org/licence/lal/en)",
   "crackle": 0.45,
   "turbo": false,
   "loops": {
@@ -1961,7 +1961,7 @@
  "sd_boxer": {
   "label": "Speed Dreams: Boxer 96 (Porsche 911 GT3, 3,6 l Boxer-6)",
   "cylinders": 6,
-  "source": "Aufnahme aus Speed Dreams 2.4 (data/cars/models/sc-boxer-96/sc-boxer-96.wav): Speed-Dreams-Team (sc-boxer-96), GPL-2.0-or-later",
+  "source": "Aufnahme aus Speed Dreams 2.4 (data/cars/models/sc-boxer-96/sc-boxer-96.wav): Speed-Dreams-Team (sc-boxer-96), Free Art License 1.3 (artlibre.org/licence/lal/en)",
   "crackle": 0.4,
   "turbo": false,
   "loops": {
@@ -2049,5 +2049,348 @@
   },
   "idleRpm": 850,
   "limiterRpm": 6900
+ },
+ "sd_cavallo": {
+  "label": "Speed Dreams: Cavallo 360 (Ferrari 360 Modena, 3,6 l V8)",
+  "cylinders": 8,
+  "source": "Aufnahme aus Speed Dreams 2.4 (data/sound/f360.wav): Speed-Dreams-Team (sc-cavallo-360), Free Art License 1.3 (artlibre.org/licence/lal/en)",
+  "crackle": 0.45,
+  "turbo": false,
+  "loops": {
+   "idle": {
+    "file": "sd_cavallo_idle.ogg",
+    "baseRpm": 900,
+    "firingHz": 60.0,
+    "seconds": 11.2964,
+    "load": 1.0
+   },
+   "low": {
+    "file": "sd_cavallo_low.ogg",
+    "baseRpm": 1578,
+    "firingHz": 105.2,
+    "seconds": 6.4428,
+    "load": 1.0
+   },
+   "low2": {
+    "file": "sd_cavallo_low2.ogg",
+    "baseRpm": 2766,
+    "firingHz": 184.4,
+    "seconds": 3.6756,
+    "load": 1.0
+   },
+   "mid": {
+    "file": "sd_cavallo_mid.ogg",
+    "baseRpm": 4849,
+    "firingHz": 323.3,
+    "seconds": 2.0966,
+    "load": 1.0
+   },
+   "high": {
+    "file": "sd_cavallo_high.ogg",
+    "baseRpm": 8500,
+    "firingHz": 566.7,
+    "seconds": 1.1961,
+    "load": 1.0
+   },
+   "over": {
+    "file": "sd_cavallo_over.ogg",
+    "baseRpm": 2766,
+    "firingHz": 184.4,
+    "seconds": 3.6756,
+    "load": 0.0
+   }
+  },
+  "idleRpm": 900,
+  "limiterRpm": 8500
+ },
+ "sd_nsx": {
+  "label": "Speed Dreams: Murasama NSX (Honda NSX, 3,0 l V6)",
+  "cylinders": 6,
+  "source": "Aufnahme aus Speed Dreams 2.4 (data/cars/models/sc-murasama-nsx/sc-murasama-nsx.wav): Speed-Dreams-Team (sc-murasama-nsx), Free Art License 1.3 (artlibre.org/licence/lal/en)",
+  "crackle": 0.35,
+  "turbo": false,
+  "loops": {
+   "idle": {
+    "file": "sd_nsx_idle.ogg",
+    "baseRpm": 2000,
+    "firingHz": 100.0,
+    "seconds": 3.1633,
+    "load": 1.0
+   },
+   "low": {
+    "file": "sd_nsx_low.ogg",
+    "baseRpm": 3240,
+    "firingHz": 162.0,
+    "seconds": 1.9527,
+    "load": 1.0
+   },
+   "mid": {
+    "file": "sd_nsx_mid.ogg",
+    "baseRpm": 5248,
+    "firingHz": 262.4,
+    "seconds": 1.2055,
+    "load": 1.0
+   },
+   "high": {
+    "file": "sd_nsx_high.ogg",
+    "baseRpm": 8500,
+    "firingHz": 425.0,
+    "seconds": 0.7443,
+    "load": 1.0
+   },
+   "over": {
+    "file": "sd_nsx_over.ogg",
+    "baseRpm": 5248,
+    "firingHz": 262.4,
+    "seconds": 1.2055,
+    "load": 0.0
+   }
+  },
+  "idleRpm": 2000,
+  "limiterRpm": 8500
+ },
+ "sd_spirit": {
+  "label": "Speed Dreams: Spirit 300 (3,0 l V6)",
+  "cylinders": 6,
+  "source": "Aufnahme aus Speed Dreams 2.4 (data/sound/lotus.wav): Speed-Dreams-Team (sc-spirit-300), Free Art License 1.3 (artlibre.org/licence/lal/en)",
+  "crackle": 0.35,
+  "turbo": false,
+  "loops": {
+   "idle": {
+    "file": "sd_spirit_idle.ogg",
+    "baseRpm": 2000,
+    "firingHz": 100.0,
+    "seconds": 18.0194,
+    "load": 1.0
+   },
+   "low": {
+    "file": "sd_spirit_low.ogg",
+    "baseRpm": 3240,
+    "firingHz": 162.0,
+    "seconds": 11.1231,
+    "load": 1.0
+   },
+   "mid": {
+    "file": "sd_spirit_mid.ogg",
+    "baseRpm": 5248,
+    "firingHz": 262.4,
+    "seconds": 6.8672,
+    "load": 1.0
+   },
+   "high": {
+    "file": "sd_spirit_high.ogg",
+    "baseRpm": 8500,
+    "firingHz": 425.0,
+    "seconds": 4.2399,
+    "load": 1.0
+   },
+   "over": {
+    "file": "sd_spirit_over.ogg",
+    "baseRpm": 5248,
+    "firingHz": 262.4,
+    "seconds": 6.8672,
+    "load": 0.0
+   }
+  },
+  "idleRpm": 2000,
+  "limiterRpm": 8500
+ },
+ "sd_archer": {
+  "label": "Speed Dreams: Archer R-9 (Aston Martin DBR9, 6,0 l V12)",
+  "cylinders": 12,
+  "source": "Aufnahme aus Speed Dreams 2.4 (data/cars/models/ls1-archer-r9/archer-r9-v12.wav): Speed-Dreams-Team (ls1-archer-r9), Free Art License 1.3 (artlibre.org/licence/lal/en)",
+  "crackle": 0.35,
+  "turbo": false,
+  "loops": {
+   "idle": {
+    "file": "sd_archer_idle.ogg",
+    "baseRpm": 900,
+    "firingHz": 90.0,
+    "seconds": 25.9722,
+    "load": 1.0
+   },
+   "low": {
+    "file": "sd_archer_low.ogg",
+    "baseRpm": 1600,
+    "firingHz": 160.0,
+    "seconds": 14.6094,
+    "load": 1.0
+   },
+   "low2": {
+    "file": "sd_archer_low2.ogg",
+    "baseRpm": 2846,
+    "firingHz": 284.6,
+    "seconds": 8.2133,
+    "load": 1.0
+   },
+   "mid": {
+    "file": "sd_archer_mid.ogg",
+    "baseRpm": 5061,
+    "firingHz": 506.1,
+    "seconds": 4.6186,
+    "load": 1.0
+   },
+   "high": {
+    "file": "sd_archer_high.ogg",
+    "baseRpm": 9000,
+    "firingHz": 900.0,
+    "seconds": 2.5972,
+    "load": 1.0
+   },
+   "over": {
+    "file": "sd_archer_over.ogg",
+    "baseRpm": 2846,
+    "firingHz": 284.6,
+    "seconds": 8.2133,
+    "load": 0.0
+   }
+  },
+  "idleRpm": 900,
+  "limiterRpm": 9000
+ },
+ "sd_vortex": {
+  "label": "Speed Dreams: Vortex GT (3,2 l V6)",
+  "cylinders": 6,
+  "source": "Aufnahme aus Speed Dreams 2.4 (data/cars/models/ls2-vortex-gt/venturi.wav): Speed-Dreams-Team (ls2-vortex-gt), Free Art License 1.3 (artlibre.org/licence/lal/en)",
+  "crackle": 0.4,
+  "turbo": false,
+  "loops": {
+   "idle": {
+    "file": "sd_vortex_idle.ogg",
+    "baseRpm": 1000,
+    "firingHz": 50.0,
+    "seconds": 21.7744,
+    "load": 1.0
+   },
+   "low": {
+    "file": "sd_vortex_low.ogg",
+    "baseRpm": 1627,
+    "firingHz": 81.3,
+    "seconds": 13.3832,
+    "load": 1.0
+   },
+   "low2": {
+    "file": "sd_vortex_low2.ogg",
+    "baseRpm": 2646,
+    "firingHz": 132.3,
+    "seconds": 8.2292,
+    "load": 1.0
+   },
+   "mid": {
+    "file": "sd_vortex_mid.ogg",
+    "baseRpm": 4304,
+    "firingHz": 215.2,
+    "seconds": 5.0591,
+    "load": 1.0
+   },
+   "high": {
+    "file": "sd_vortex_high.ogg",
+    "baseRpm": 7000,
+    "firingHz": 350.0,
+    "seconds": 3.1106,
+    "load": 1.0
+   },
+   "over": {
+    "file": "sd_vortex_over.ogg",
+    "baseRpm": 2646,
+    "firingHz": 132.3,
+    "seconds": 8.2292,
+    "load": 0.0
+   }
+  },
+  "idleRpm": 1000,
+  "limiterRpm": 7000
+ },
+ "sd_carson": {
+  "label": "Speed Dreams: Boxer 96 Carson Tuners Edition (3,6 l Boxer-6)",
+  "cylinders": 6,
+  "source": "Aufnahme aus Speed Dreams 2.4 (data/cars/models/sc-carson-96/996.wav): Speed-Dreams-Team (sc-carson-96), Free Art License 1.3 (artlibre.org/licence/lal/en)",
+  "crackle": 0.4,
+  "turbo": false,
+  "loops": {
+   "idle": {
+    "file": "sd_carson_idle.ogg",
+    "baseRpm": 900,
+    "firingHz": 45.0,
+    "seconds": 9.6136,
+    "load": 1.0
+   },
+   "low": {
+    "file": "sd_carson_low.ogg",
+    "baseRpm": 1578,
+    "firingHz": 78.9,
+    "seconds": 5.483,
+    "load": 1.0
+   },
+   "low2": {
+    "file": "sd_carson_low2.ogg",
+    "baseRpm": 2766,
+    "firingHz": 138.3,
+    "seconds": 3.1281,
+    "load": 1.0
+   },
+   "mid": {
+    "file": "sd_carson_mid.ogg",
+    "baseRpm": 4849,
+    "firingHz": 242.4,
+    "seconds": 1.7843,
+    "load": 1.0
+   },
+   "high": {
+    "file": "sd_carson_high.ogg",
+    "baseRpm": 8500,
+    "firingHz": 425.0,
+    "seconds": 1.0179,
+    "load": 1.0
+   },
+   "over": {
+    "file": "sd_carson_over.ogg",
+    "baseRpm": 2766,
+    "firingHz": 138.3,
+    "seconds": 3.1281,
+    "load": 0.0
+   }
+  },
+  "idleRpm": 900,
+  "limiterRpm": 8500
+ },
+ "sd_kongei": {
+  "label": "Speed Dreams: Kongei KK8S (Koenigsegg CC8S, 4,7 l V8)",
+  "cylinders": 8,
+  "source": "Aufnahme aus Speed Dreams 2.4 (data/cars/models/sc-kongei-kk8s/cc8s.wav): Speed-Dreams-Team (sc-kongei-kk8s), Free Art License 1.3 (artlibre.org/licence/lal/en)",
+  "crackle": 0.5,
+  "turbo": false,
+  "loops": {
+   "idle": {
+    "file": "sd_kongei_idle.ogg",
+    "baseRpm": 3000,
+    "firingHz": 200.0,
+    "seconds": 2.0461,
+    "load": 1.0
+   },
+   "mid": {
+    "file": "sd_kongei_mid.ogg",
+    "baseRpm": 4680,
+    "firingHz": 312.0,
+    "seconds": 1.3116,
+    "load": 1.0
+   },
+   "high": {
+    "file": "sd_kongei_high.ogg",
+    "baseRpm": 7300,
+    "firingHz": 486.7,
+    "seconds": 0.8409,
+    "load": 1.0
+   },
+   "over": {
+    "file": "sd_kongei_over.ogg",
+    "baseRpm": 4680,
+    "firingHz": 312.0,
+    "seconds": 1.3116,
+    "load": 0.0
+   }
+  },
+  "idleRpm": 3000,
+  "limiterRpm": 7300
  }
 }

@@ -1,0 +1,505 @@
+  // ==================================================================================================
+  // GRAFIK ULTRA, ZWEITE STUFE (v1.7.26, WIP)
+  // ==================================================================================================
+  // BESTELLT: "Do all graphics improvements except More life around the track" (Vorschlagsliste vom 30.11.). Alles nur
+  // in Ultra (vfUltraAn: Ultra gewaehlt, Bildraten-Wache noch nicht heruntergeschaltet, nicht AR):
+  //   1. Spiegelungen: die Umgebungskarte zeigt neben dem Himmel auch Boden, Strecke und Baeume vom Auto aus (eine Seite
+  //      der Wuerfelkarte je Bild, vfUltraUmwelt);
+  //   2. Kontaktschatten: weicher dunkler Fleck unter jedem Auto (vfUltraBodenMalen);
+  //   3. Lichter: Scheinwerferkegel auf der Fahrbahn (Abend/Morgen/Regen), Bremslicht-Schein, im Regen Spiegelstreifen
+  //      der Lichter auf der nassen Fahrbahn;
+  //   4. Dreck und Naesse: der Lack wird unten staubig (mehr neben der Bahn), im Regen dunkler und glaenzender; gluehende
+  //      Bremsscheiben nach hartem Bremsen;
+  //   5. Bewegungsunschaerfe der Raeder bei Tempo (vfUltraRadUnschaerfe, in vfModellZeichnen);
+  //   6./7. Lichtbild staerker, dazu Ideallinie (dunkler Gummiabrieb), Risse und Flicken (vfUltraLichtMalen, 60g);
+  //      nasse Fahrbahn im Regen (Flaechenshader);
+  //   9. Wolkenschatten, die ueber die Strecke ziehen (Flaechenshader), Blendung beim Blick Richtung Sonne (vfUltraBlendung);
+  //  10. mehr Grasbueschel am Rand (vfGrasBueschel mit doppelter Dichte) und Kiesbetten aussen in engen Kurven;
+  //  11. Funken bei Beruehrungen und an der Brueckenwand, Gischt hinter den Autos im Regen;
+  //  12. Tiefenunschaerfe in den Kameras am Rand (TV, Fahrer am Rand): scharf in der Hoehe des Autos, oben und unten weich.
+
+  // ---- Bodenflecken (Kontaktschatten, Lichtkegel, Spiegelstreifen) ----
+  function vfUltra2Prog(gl) {
+    if (VF.ultra2 !== undefined) return VF.ultra2;
+    try {
+      const mk = (vs, fs, uni) => {
+        const p = gl.createProgram();
+        gl.attachShader(p, vfShader(gl, gl.VERTEX_SHADER, vs));
+        gl.attachShader(p, vfShader(gl, gl.FRAGMENT_SHADER, fs));
+        gl.linkProgram(p);
+        if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+        const u = {};
+        uni.forEach((k) => { u[k] = gl.getUniformLocation(p, k); });
+        return { p, u };
+      };
+      const fleck = mk(
+        'attribute vec2 e; uniform mat4 pv; uniform vec3 mitte; uniform vec2 vor; uniform vec2 gr; varying vec2 ve;'
+        + 'void main(){ ve = e; vec2 q = vor * (e.y * gr.x) + vec2(-vor.y, vor.x) * (e.x * gr.y); gl_Position = pv * vec4(mitte.x + q.x, mitte.y, mitte.z + q.y, 1.0); }',
+        'precision mediump float; varying vec2 ve; uniform vec3 farbe; uniform float alf; uniform float weich; uniform float spitz;'
+        + 'void main(){ float wx = mix(1.0, 0.3 + 0.7 * (ve.y * 0.5 + 0.5), spitz); float r = length(vec2(ve.x / wx, ve.y)); float a = alf * (1.0 - smoothstep(weich, 1.0, r)); if (a < 0.003) discard; gl_FragColor = vec4(farbe, a); }',
+        ['pv', 'mitte', 'vor', 'gr', 'farbe', 'alf', 'weich', 'spitz']);
+      fleck.a = gl.getAttribLocation(fleck.p, 'e');
+      const kies = mk(
+        'attribute vec3 p; attribute vec3 t; uniform mat4 pv; varying vec3 vt; void main(){ vt = t; gl_Position = pv * vec4(p, 1.0); }',
+        'precision mediump float; varying vec3 vt; uniform sampler2D tx; uniform vec3 sonne;'
+        + 'void main(){ vec3 c = texture2D(tx, vt.xy).rgb * sonne; gl_FragColor = vec4(c, vt.z); }',
+        ['pv', 'tx', 'sonne']);
+      kies.ap = gl.getAttribLocation(kies.p, 'p'); kies.at = gl.getAttribLocation(kies.p, 't');
+      const dof = mk('attribute vec2 a; varying vec2 vuv; void main(){ vuv = a * 0.5 + 0.5; gl_Position = vec4(a, 0.0, 1.0); }',
+        'precision mediump float; varying vec2 vuv; uniform sampler2D scharf; uniform sampler2D weich; uniform float fokus; uniform float breite;'
+        + 'void main(){ float m = smoothstep(breite, breite * 2.6, abs(vuv.y - fokus)); gl_FragColor = vec4(mix(texture2D(scharf, vuv).rgb, texture2D(weich, vuv).rgb, m), 1.0); }',
+        ['scharf', 'weich', 'fokus', 'breite']);
+      dof.a = gl.getAttribLocation(dof.p, 'a');
+      const quad = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, quad);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1]), gl.STATIC_DRAW);
+      VF.ultra2 = { fleck, kies, dof, quad, glut: vfUltraGlutTextur(gl), f16: new Float32Array(16) };
+    } catch (e) { VF.ultra2 = null; log('Virtuell: Ultra-Zusaetze: ' + e.message, 'warn'); }
+    return VF.ultra2;
+  }
+  // Runde, weiche Lichttextur (Funken, Glut, Bremslicht-Schein).
+  function vfUltraGlutTextur(gl) {
+    const N = 64, c = document.createElement('canvas'); c.width = N; c.height = N;
+    const x = c.getContext('2d'), g = x.createRadialGradient(N / 2, N / 2, 0, N / 2, N / 2, N / 2);
+    g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.25, 'rgba(255,255,255,0.75)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+    x.fillStyle = g; x.fillRect(0, 0, N, N);
+    const tx = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tx);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    return tx;
+  }
+  // Alle Autos der Szene: Ort, Richtung (Grad), Tempo in km/h (angezeigt), Bremse, Licht.
+  function vfUltraAutos() {
+    const a = [];
+    if (!VF.hubschrauber) {
+      const st = physEngine.state || {};
+      a.push({ x: VF.x, y: VF.y, h: VF.h, kmh: Math.abs(st.speedKmh || 0) * TACHO_SCALE, bremst: !!(physEngine.outputs && physEngine.outputs.lights && physEngine.outputs.lights.brake),
+        licht: !!headlightsOn, spieler: true });
+    }
+    if (VF.p2) {
+      const s2 = physEngine2.state || {}, o = VF.p2.s;
+      a.push({ x: o.x, y: o.y, h: o.h, kmh: Math.abs(s2.speedKmh || 0) * TACHO_SCALE, bremst: !!(physEngine2.outputs && physEngine2.outputs.lights && physEngine2.outputs.lights.brake), licht: !!headlightsOn, spieler: true });
+    }
+    for (const n of VF.npcs || []) {
+      if (n.koAus || n.derbyAus) continue;
+      a.push({ x: n.x, y: n.y, h: n.h, kmh: Math.abs(n.kmh || 0) * TACHO_SCALE, npc: n,
+        bremst: !!(n.motor && n.motor.outputs && n.motor.outputs.lights && n.motor.outputs.lights.brake), licht: true });
+    }
+    return a;
+  }
+  // Wie dunkel ist es fuer Lichter (0 Mittag ohne Regen .. ~1 Abend im Regen)?
+  function vfUltraDaemmer() {
+    const z = vfTz(), basis = z.id === 'abend' ? 0.85 : z.id === 'morgen' ? 0.5 : 0.18;
+    return Math.min(1.2, basis + 0.5 * vfRegenStaerke());
+  }
+  function vfUltraBodenMalen(gl, pv) {
+    if (!vfUltraAn() || VF.ar || VF.marker) return;
+    const U = vfUltra2Prog(gl);
+    if (!U) return;
+    const F = U.fleck;
+    gl.useProgram(F.p);
+    for (let i = 0; i < 16; i++) U.f16[i] = pv[i];
+    gl.uniformMatrix4fv(F.u.pv, false, U.f16);
+    gl.bindBuffer(gl.ARRAY_BUFFER, U.quad);
+    gl.enableVertexAttribArray(F.a);
+    gl.vertexAttribPointer(F.a, 2, gl.FLOAT, false, 8, 0);
+    gl.enable(gl.BLEND); gl.depthMask(false);
+    gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -6);
+    const cull = gl.isEnabled(gl.CULL_FACE); if (cull) gl.disable(gl.CULL_FACE);
+    const L = VF_AUTO.L, B = VF_AUTO.B, daemmer = vfUltraDaemmer(), nass = vfRegenStaerke();
+    const fleck = (x, hz, y, vx, vy, gl1, gl2, farbe, alf, weich, spitz) => {
+      gl.uniform3f(F.u.mitte, x, hz, y); gl.uniform2f(F.u.vor, vx, vy); gl.uniform2f(F.u.gr, gl1, gl2);
+      gl.uniform3f(F.u.farbe, farbe[0], farbe[1], farbe[2]); gl.uniform1f(F.u.alf, alf); gl.uniform1f(F.u.weich, weich); gl.uniform1f(F.u.spitz, spitz || 0);
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+    };
+    const autos = vfUltraAutos();
+    // Kontaktschatten (dunkel, normal gemischt).
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    for (const c of autos) {
+      const hz = (VF.hoehe ? vfHz(c.x, c.y, c.h).z : 0) + 0.03, w = c.h * Math.PI / 180, fx = Math.sin(w), fz = -Math.cos(w);
+      fleck(c.x, hz, c.y, fx, fz, L * 0.56, B * 0.62, [0, 0, 0], 0.5, 0.35, 0);
+    }
+    // Lichtkegel und Spiegelstreifen (addiert).
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+    for (const c of autos) {
+      const hz = (VF.hoehe ? vfHz(c.x, c.y, c.h).z : 0) + 0.04, w = c.h * Math.PI / 180, fx = Math.sin(w), fz = -Math.cos(w), rx = Math.cos(w), rz = Math.sin(w);
+      if (c.licht && daemmer > 0.25) {
+        const vorn = L * 1.9;
+        fleck(c.x + fx * vorn, hz, c.y + fz * vorn, fx, fz, L * 1.45, B * 1.15, [1.0, 0.93, 0.78], 0.16 * daemmer, 0.15, 0.6);
+      }
+      if (nass > 0.2) {
+        // Spiegelstreifen der Lichter auf nasser Fahrbahn, laenglich in Blickrichtung (zur Kamera hin).
+        const aug = VF.augeJetzt || [c.x, 0, c.y];
+        let bx = aug[0] - c.x, bz = aug[2] - c.y; const bl = Math.hypot(bx, bz) || 1; bx /= bl; bz /= bl;
+        const streifen = (ox, oz, farbe, st) => fleck(c.x + ox + bx * L * 0.5, hz, c.y + oz + bz * L * 0.5, bx, bz, L * 0.75, B * 0.09, farbe, st * nass, 0.0, 0);
+        if (c.licht && daemmer > 0.25) for (const s of [-1, 1]) streifen(fx * L * 0.5 + rx * B * 0.33 * s, fz * L * 0.5 + rz * B * 0.33 * s, [1, 0.9, 0.7], 0.22);
+        const rot = c.bremst ? 0.26 : (c.licht ? 0.1 : 0);
+        if (rot > 0) for (const s of [-1, 1]) streifen(-fx * L * 0.48 + rx * B * 0.3 * s, -fz * L * 0.48 + rz * B * 0.3 * s, [1, 0.12, 0.08], rot);
+      }
+    }
+    if (cull) gl.enable(gl.CULL_FACE);
+    gl.disable(gl.POLYGON_OFFSET_FILL);
+    gl.depthMask(true); gl.disable(gl.BLEND);
+    gl.disableVertexAttribArray(F.a);
+    gl.useProgram(VF.prog);
+  }
+
+  // ---- Teilchen: Funken, Gischt, Bremsglut, Bremslicht-Schein ----
+  const VF_FX_MAX = 260;
+  function vfUltraFunken(x, z, n, staerke) {
+    if (!vfUltraAn()) return 0;
+    const R = VF.fx || (VF.fx = []);
+    const k = Math.min(40, Math.round(n || 10));
+    for (let i = 0; i < k; i++) {
+      if (R.length >= VF_FX_MAX) R.shift();
+      const w = Math.random() * Math.PI * 2, v = (6 + Math.random() * 14) * (0.5 + (staerke || 0.5));
+      R.push({ art: 'funke', x, y: 0.6 + Math.random() * 0.8, z, vx: Math.cos(w) * v, vy: 3 + Math.random() * 7, vz: Math.sin(w) * v, t: 0,
+        leben: 0.25 + Math.random() * 0.35, gr: 0.18 + Math.random() * 0.2 });
+    }
+    return k;
+  }
+  // Je Bild: Teilchen bewegen, Gischt im Regen ausstossen, Dreck und Bremsglut nachfuehren.
+  function vfUltraFxSchritt(dt) {
+    const R = VF.fx || (VF.fx = []);
+    for (let i = R.length - 1; i >= 0; i--) {
+      const p = R[i];
+      p.t += dt;
+      if (p.t >= p.leben) { R.splice(i, 1); continue; }
+      p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
+      if (p.art === 'funke') { p.vy -= 30 * dt; if (p.y < 0.1) { p.y = 0.1; p.vy *= -0.35; p.vx *= 0.7; p.vz *= 0.7; } }
+      else { p.vx *= 1 - dt * 1.5; p.vz *= 1 - dt * 1.5; p.vy += dt * 0.6; }
+    }
+    if (!vfUltraAn()) return;
+    const nass = vfRegenStaerke();
+    // Dreck: langsam beim Fahren, schnell neben der Bahn; der Regen waescht ein wenig ab.
+    const st = physEngine.state || {}, kmh = Math.abs(st.speedKmh || 0) * TACHO_SCALE;
+    VF.dreck = Math.max(0, Math.min(1, (VF.dreck || 0) + dt * (kmh > 5 ? (VF.abseits ? 0.05 : 0.0015) : 0) - dt * 0.004 * nass));
+    // Bremsglut: heizt mit Bremse bei Tempo, kuehlt in ~4 s.
+    const bremst = !!(physEngine.outputs && physEngine.outputs.lights && physEngine.outputs.lights.brake);
+    VF.bremsGlut = Math.max(0, Math.min(1, (VF.bremsGlut || 0) + (bremst && kmh > 60 ? dt * 0.55 * Math.min(1, kmh / 200) : -dt * 0.25)));
+    if (nass < 0.25) return;
+    VF.gischtSoll = (VF.gischtSoll || 0);
+    for (const c of vfUltraAutos()) {
+      if (c.kmh < 40) continue;
+      const w = c.h * Math.PI / 180, fx = Math.sin(w), fz = -Math.cos(w), rx = Math.cos(w), rz = Math.sin(w);
+      let soll = dt * (8 + c.kmh / 12) * nass * (c.spieler ? 1 : 0.5);
+      while (soll > 0 && Math.random() < soll) {
+        soll -= 1;
+        if (R.length >= VF_FX_MAX) R.shift();
+        const s = Math.random() < 0.5 ? -1 : 1, hinten = VF_AUTO.L * 0.5, quer = VF_AUTO.B * 0.38 * s;
+        R.push({ art: 'gischt', x: c.x - fx * hinten + rx * quer, y: 0.5, z: c.y - fz * hinten + rz * quer, vx: -fx * c.kmh * 0.03 + (Math.random() - 0.5) * 2,
+          vy: 0.8 + Math.random(), vz: -fz * c.kmh * 0.03 + (Math.random() - 0.5) * 2, t: 0, leben: 0.6 + Math.random() * 0.4, gr: 1.6 + Math.random() * 1.4 });
+      }
+    }
+  }
+  function vfUltraFxMalen(gl, pv, blick, auge) {
+    if (!vfUltraAn()) return;
+    const R = VF.fx || [];
+    const U = vfUltra2Prog(gl);
+    if (VF.ultraRauch === undefined) VF.ultraRauch = vfUltraRauchProg(gl);
+    const P = VF.ultraRauch;
+    if (!U || !P) return;
+    // Zusaetzliche Glut-Lichter: Bremsscheiben (eigenes Auto) und Bremslicht-Schein (alle Autos, wenn es dunkel ist).
+    const glut = [];
+    const daemmer = vfUltraDaemmer(), autos = vfUltraAutos();
+    for (const c of autos) {
+      const w = c.h * Math.PI / 180, fx = Math.sin(w), fz = -Math.cos(w), rx = Math.cos(w), rz = Math.sin(w), hz = VF.hoehe ? vfHz(c.x, c.y, c.h).z : 0;
+      if (c.bremst) for (const s of [-1, 1]) glut.push({ x: c.x - fx * VF_AUTO.L * 0.49 + rx * VF_AUTO.B * 0.31 * s, y: hz + 1.3, z: c.y - fz * VF_AUTO.L * 0.49 + rz * VF_AUTO.B * 0.31 * s,
+        gr: 0.45 + 0.35 * daemmer, f: [1, 0.15, 0.08], a: 0.12 + 0.2 * daemmer });   // v1.7.32: dezenter
+      if (c === autos[0] && !VF.hubschrauber && (VF.bremsGlut || 0) > 0.15) for (const s of [-1, 1]) glut.push({ x: c.x + fx * VF_AUTO.L * 0.27 + rx * VF_AUTO.B * 0.4 * s, y: hz + 0.75,
+        z: c.y + fz * VF_AUTO.L * 0.27 + rz * VF_AUTO.B * 0.4 * s, gr: 0.55, f: [1, 0.38, 0.06], a: 0.55 * VF.bremsGlut });
+    }
+    if (!R.length && !glut.length) return;
+    gl.useProgram(P.p);
+    for (let i = 0; i < 16; i++) P.f16[i] = pv[i];
+    gl.uniformMatrix4fv(P.pv, false, P.f16);
+    gl.uniform3f(P.re, blick[0], blick[4], blick[8]);
+    gl.uniform3f(P.ob, blick[1], blick[5], blick[9]);
+    gl.uniform1i(P.tx, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, P.b);
+    gl.enableVertexAttribArray(P.e);
+    gl.vertexAttribPointer(P.e, 2, gl.FLOAT, false, 8, 0);
+    gl.enable(gl.BLEND); gl.depthMask(false);
+    gl.activeTexture(gl.TEXTURE0);
+    // Gischt: normal gemischt mit der Rauchtextur.
+    gl.bindTexture(gl.TEXTURE_2D, P.textur);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    for (const p of R) {
+      if (p.art !== 'gischt') continue;
+      const u = p.t / p.leben;
+      gl.uniform3f(P.mitte, p.x, p.y, p.z); gl.uniform1f(P.gr, p.gr * (1 + u * 1.5)); gl.uniform1f(P.dreh, u * 2);
+      gl.uniform1f(P.alf, 0.22 * (1 - u)); gl.uniform3f(P.farbe, 0.86, 0.89, 0.93);
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+    }
+    // Funken und Glut: addiert mit der runden Lichttextur.
+    gl.bindTexture(gl.TEXTURE_2D, U.glut);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+    for (const p of R) {
+      if (p.art !== 'funke') continue;
+      const u = p.t / p.leben;
+      gl.uniform3f(P.mitte, p.x, p.y, p.z); gl.uniform1f(P.gr, p.gr * (1 - 0.5 * u)); gl.uniform1f(P.dreh, 0);
+      gl.uniform1f(P.alf, 1 - u); gl.uniform3f(P.farbe, 1.0, 0.75 - 0.35 * u, 0.3 - 0.25 * u);
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+    }
+    for (const g of glut) {
+      gl.uniform3f(P.mitte, g.x, g.y, g.z); gl.uniform1f(P.gr, g.gr); gl.uniform1f(P.dreh, 0);
+      gl.uniform1f(P.alf, g.a); gl.uniform3f(P.farbe, g.f[0], g.f[1], g.f[2]);
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+    }
+    gl.depthMask(true); gl.disable(gl.BLEND);
+    gl.disableVertexAttribArray(P.e);
+    gl.useProgram(VF.prog);
+  }
+
+  // ---- Dreck und Raeder (fuer vfModellZeichnen) ----
+  function vfUltraDreckFuer(x, y) {
+    if (!vfUltraAn()) return 0;
+    if (x === VF.x && y === VF.y) return VF.dreck || 0;
+    return 0.12;
+  }
+  // Unschaerfe der Raeder 0..1 nach dem Tempo des Autos an (x, y).
+  function vfUltraRadUnschaerfe(x, y) {
+    if (!vfUltraAn()) return 0;
+    let kmh = 0;
+    if (x === VF.x && y === VF.y) kmh = Math.abs((physEngine.state || {}).speedKmh || 0) * TACHO_SCALE;
+    else if (VF.p2 && x === VF.p2.s.x && y === VF.p2.s.y) kmh = Math.abs((physEngine2.state || {}).speedKmh || 0) * TACHO_SCALE;
+    else return 0;   // v1.7.32 (Leistung): NPCs ohne Radunschaerfe
+    return Math.max(0, Math.min(1, (kmh - 50) / 140));
+  }
+
+  // ---- Kiesbetten aussen in engen Kurven ----
+  function vfUltraKiesTextur(gl) {
+    const N = 128, c = document.createElement('canvas'); c.width = N; c.height = N;
+    const x = c.getContext('2d');
+    x.fillStyle = '#a39780'; x.fillRect(0, 0, N, N);
+    let saat = 77;
+    const z = () => { saat = (saat * 16807) % 2147483647; return (saat - 1) / 2147483646; };
+    for (let i = 0; i < 1400; i++) {
+      const g = 120 + Math.round(z() * 110), r = 0.6 + z() * 1.6;
+      x.fillStyle = 'rgb(' + g + ',' + Math.round(g * 0.95) + ',' + Math.round(g * 0.84) + ')';
+      x.beginPath(); x.arc(z() * N, z() * N, r, 0, Math.PI * 2); x.fill();
+    }
+    const tx = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tx);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, c);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+    return tx;
+  }
+  // Kruemmung je Punkt (Richtungsaenderung je Einheit), geglaettet.
+  function vfUltraKruemmung(pts) {
+    const n = pts.length, k = new Array(n).fill(0);
+    for (let i = 0; i < n; i++) {
+      const a = pts[(i - 1 + n) % n], b = pts[i], c = pts[(i + 1) % n];
+      const h1 = Math.atan2(b.x - a.x, -(b.y - a.y)), h2 = Math.atan2(c.x - b.x, -(c.y - b.y));
+      let d = h2 - h1; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
+      k[i] = d / Math.max(0.01, Math.hypot(c.x - a.x, c.y - a.y) / 2);
+    }
+    const g = new Array(n).fill(0);
+    for (let i = 0; i < n; i++) { let s = 0; for (let j = -6; j <= 6; j++) s += k[(i + j + n) % n]; g[i] = s / 13; }
+    return g;
+  }
+  // Streifen aussen (Gegenseite der Kurve) vom Rand bis 9 Einheiten weiter, wo die Kurve eng ist; weich ein- und ausgeblendet.
+  function vfUltraKiesDaten(pts, nrm) {
+    const n = pts.length, k = vfUltraKruemmung(pts), aussen = TRACK_HALF_W + TRACK_KERB_W + 0.3, breit = 9, grenze = 0.022;
+    const a = [];
+    let u = 0;
+    for (let i = 0; i + 1 < n; i++) {
+      const k0 = k[i], k1 = k[i + 1];
+      if (Math.abs(k0) < grenze || Math.abs(k1) < grenze || Math.sign(k0) !== Math.sign(k1)) { u += Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y); continue; }
+      // Aussen: Normale mal Vorzeichen der Kruemmung (geprueft im Selbsttest v1.7.26 mit trackNormals).
+      const s = Math.sign(k0);
+      const al = (kk) => Math.min(1, (Math.abs(kk) - grenze) / grenze);
+      const e = (j, d) => [pts[j].x + nrm[j].x * d * s, (pts[j].z || 0) + 0.015, pts[j].y + nrm[j].y * d * s];
+      const du = Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y);
+      const A0 = e(i, aussen), A1 = e(i, aussen + breit), B0 = e(i + 1, aussen), B1 = e(i + 1, aussen + breit);
+      const t = (P, uu, v, al2) => a.push(P[0], P[1], P[2], uu / 6, v / 6, al2);
+      const a0 = al(k0), a1 = al(k1);
+      t(A0, u, 0, a0); t(A1, u, breit, a0 * 0.2); t(B1, u + du, breit, a1 * 0.2);
+      t(A0, u, 0, a0); t(B1, u + du, breit, a1 * 0.2); t(B0, u + du, 0, a1);
+      u += du;
+    }
+    return a;
+  }
+  function vfUltraKiesBauen(gl, pts, nrm) {
+    const d = vfUltraKiesDaten(pts, nrm);
+    if (!d.length) return null;
+    const b = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, b);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(d), gl.STATIC_DRAW);
+    return { b, n: d.length / 6, tx: vfUltraKiesTextur(gl) };
+  }
+  function vfUltraKiesMalen(gl, pv) {
+    const K = VF.kies;
+    if (!K || !vfUltraAn()) return;
+    const U = vfUltra2Prog(gl);
+    if (!U) return;
+    const P = U.kies;
+    gl.useProgram(P.p);
+    for (let i = 0; i < 16; i++) U.f16[i] = pv[i];
+    gl.uniformMatrix4fv(P.u.pv, false, U.f16);
+    const s = vfTz().sonne;
+    gl.uniform3f(P.u.sonne, s[0], s[1], s[2]);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, K.tx); gl.uniform1i(P.u.tx, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, K.b);
+    gl.enableVertexAttribArray(P.ap); gl.enableVertexAttribArray(P.at);
+    gl.vertexAttribPointer(P.ap, 3, gl.FLOAT, false, 24, 0);
+    gl.vertexAttribPointer(P.at, 3, gl.FLOAT, false, 24, 12);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+    gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -3);
+    const cull = gl.isEnabled(gl.CULL_FACE); if (cull) gl.disable(gl.CULL_FACE);
+    gl.drawArrays(gl.TRIANGLES, 0, K.n);
+    if (cull) gl.enable(gl.CULL_FACE);
+    gl.disable(gl.POLYGON_OFFSET_FILL); gl.depthMask(true); gl.disable(gl.BLEND);
+    gl.disableVertexAttribArray(P.ap); gl.disableVertexAttribArray(P.at);
+    gl.useProgram(VF.prog);
+  }
+
+  // ---- Spiegelungen: Umgebung (Boden, Strecke, Baeume) in der Wuerfelkarte, eine Seite je Bild ----
+  function vfUltraUmwelt(gl, U) {
+    // v1.7.32 (Leistung): nur jedes zweite Bild eine Seite (ganze Karte in 12 Bildern, ~0,2 s).
+    U.takt = ((U.takt || 0) + 1) % 2;
+    if (U.takt && U.fertig) return true;
+    if (!U.tiefe) {
+      U.tiefe = gl.createRenderbuffer();
+      gl.bindRenderbuffer(gl.RENDERBUFFER, U.tiefe);
+      gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, U.N, U.N);
+      U.seite = 0;
+    }
+    const i = U.seite % 6;
+    U.seite++;
+    const H = VF.himmelProg, z = vfTz(), d = VF.dunstF || z.horizont, un = vfUmweltUnten();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, U.fb);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_CUBE_MAP_POSITIVE_X + i, U.tex, 0);
+    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, U.tiefe);
+    if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) { U.ultraKaputt = true; gl.bindFramebuffer(gl.FRAMEBUFFER, null); return false; }
+    gl.viewport(0, 0, U.N, U.N);
+    gl.clear(gl.DEPTH_BUFFER_BIT);
+    // Himmel fuer diese Seite (wie vfUmweltMalen).
+    gl.disable(gl.DEPTH_TEST);
+    gl.useProgram(H.p);
+    gl.bindBuffer(gl.ARRAY_BUFFER, VF.himmel.b);
+    gl.enableVertexAttribArray(H.ap);
+    gl.vertexAttribPointer(H.ap, 3, gl.FLOAT, false, 12, 0);
+    gl.uniform3f(H.horizont, z.horizont[0], z.horizont[1], z.horizont[2]); gl.uniform3f(H.zenit, z.zenit[0], z.zenit[1], z.zenit[2]);
+    gl.uniform3f(H.dunst, d[0], d[1], d[2]); gl.uniform3f(H.unten, un[0], un[1], un[2]); gl.uniform1f(H.umwelt, 1);
+    gl.uniform1f(H.wolken, VF_WOLKEN); gl.uniform1f(H.zeit, (performance.now() / 1000) % 10000); gl.uniform1f(H.regen, vfRegenStaerke());
+    gl.uniform2f(H.halb, 1, 1);
+    const [f, r, o] = VF_UMW_SEITEN[i];
+    gl.uniform3f(H.fwd, f[0], f[1], f[2]); gl.uniform3f(H.right, r[0], r[1], r[2]); gl.uniform3f(H.up, o[0], o[1], o[2]);
+    gl.drawArrays(gl.TRIANGLES, 0, VF.himmel.n);
+    gl.disableVertexAttribArray(H.ap);
+    gl.enable(gl.DEPTH_TEST);
+    // Szene vom Dach des Autos aus: Boden, Strecke, Kies, Baeume (ohne Autos).
+    const auge = [VF.x, (VF.hoehe ? vfHzSpieler().z : 0) + 2.2, VF.y];
+    const blick = vfBlick(auge, [auge[0] + f[0], auge[1] + f[1], auge[2] + f[2]], o);
+    const pv = vfMal(vfPerspektive(Math.PI / 2, 1, 0.3, 900), blick);
+    vfFlaechenMalen(gl, pv, auge);
+    vfUltraKiesMalen(gl, pv);
+    if (VF.weh && VF.weh.prog) vfWehenMalen(gl, pv);
+    else if (VF.baeume && VF.loc) {
+      const L = VF.loc;
+      gl.useProgram(VF.prog);
+      for (let k = 0; k < 16; k++) { L.pv[k] = pv[k]; L.w16[k] = VF_EINS[k]; }
+      gl.uniformMatrix4fv(L.m, false, L.pv); gl.uniformMatrix4fv(L.w, false, L.w16);
+      vfTzSetzen(gl, L); gl.uniform1f(L.alf, 1.0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, VF.baeume.b);
+      gl.enableVertexAttribArray(L.p); gl.enableVertexAttribArray(L.c);
+      gl.vertexAttribPointer(L.p, 3, gl.FLOAT, false, 24, 0); gl.vertexAttribPointer(L.c, 3, gl.FLOAT, false, 24, 12);
+      gl.drawArrays(gl.TRIANGLES, 0, VF.baeume.n);
+      gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
+    }
+    if (VF.waende && VF.loc) {   // v1.7.34: Waende/Leitplanken spiegeln mit
+      const L = VF.loc;
+      gl.useProgram(VF.prog);
+      for (let k = 0; k < 16; k++) { L.pv[k] = pv[k]; L.w16[k] = VF_EINS[k]; }
+      gl.uniformMatrix4fv(L.m, false, L.pv); gl.uniformMatrix4fv(L.w, false, L.w16);
+      vfTzSetzen(gl, L); gl.uniform1f(L.alf, 1.0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, VF.waende.b);
+      gl.enableVertexAttribArray(L.p); gl.enableVertexAttribArray(L.c);
+      gl.vertexAttribPointer(L.p, 3, gl.FLOAT, false, 24, 0); gl.vertexAttribPointer(L.c, 3, gl.FLOAT, false, 24, 12);
+      const cull = gl.isEnabled(gl.CULL_FACE); if (cull) gl.disable(gl.CULL_FACE);
+      gl.drawArrays(gl.TRIANGLES, 0, VF.waende.n);
+      if (cull) gl.enable(gl.CULL_FACE);
+      gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
+    }
+    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, null);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.bindTexture(gl.TEXTURE_CUBE_MAP, U.tex);
+    gl.generateMipmap(gl.TEXTURE_CUBE_MAP);
+    gl.texParameteri(gl.TEXTURE_CUBE_MAP, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    if (U.seite >= 6) U.fertig = true;
+    return true;
+  }
+
+  // ---- Blendung beim Blick Richtung Sonne (Ueberlagerung im Bild) ----
+  function vfUltraBlendung(k) {
+    const sch = VF.schicht;
+    if (!sch) return;
+    let d = sch.querySelector('.vf-blendung');
+    const an = vfUltraAn() && !VF.p2 && vfRegenStaerke() < 0.3;
+    if (!an) { if (d) d.style.opacity = '0'; return; }
+    if (!d) { d = document.createElement('div'); d.className = 'vf-blendung'; sch.insertBefore(d, sch.querySelector('.vf-hud') || null); }
+    const S = [0.35, 0.9, 0.25], sl = Math.hypot(S[0], S[2]);
+    let fx = k.ziel[0] - k.auge[0], fz = k.ziel[2] - k.auge[2]; const fl = Math.hypot(fx, fz) || 1; fx /= fl; fz /= fl;
+    const vorn = (fx * S[0] + fz * S[2]) / sl;            // 1 = genau Richtung Sonne
+    const seite = (-fz * S[0] + fx * S[2]) / sl;          // links/rechts der Blickrichtung
+    const st = Math.max(0, vorn - 0.35) / 0.65 * (vfTz().id === 'abend' ? 0.75 : vfTz().id === 'morgen' ? 0.55 : 0.32);
+    d.style.opacity = st.toFixed(3);
+    d.style.setProperty('--sx', (50 + seite * 45).toFixed(1) + '%');
+  }
+
+  // ---- Tiefenunschaerfe in den Kameras am Rand ----
+  // v1.7.43: aus (BESTELLT: "das Verschwimmen wegmachen"); vfAnsichtMalen ruft vfUltraDofMalen nicht mehr.
+  function vfUltraDofAn() { return false; }
+  function vfUltraDofMalen(gl, w, h, pv) {
+    if (!vfUltraDofAn()) return false;
+    const U = vfUltra2Prog(gl);
+    if (!U) return false;
+    if (!VF.bloom) VF.bloom = vfBloomBauen(gl);
+    const B = VF.bloom;
+    vfBloomGroesse(gl, B, w, h);
+    gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
+    // Eigene RGB-Kopie des Bildes: die Leinwand hat keinen Alphakanal (alpha: false), eine Kopie in eine RGBA-Textur
+    // (copyTexSubImage2D) ist dann ungueltig und bleibt schwarz.
+    if (!U.szene || U.sw !== w || U.sh !== h) {
+      if (U.szene) gl.deleteTexture(U.szene);
+      U.szene = gl.createTexture(); U.sw = w; U.sh = h;
+      gl.bindTexture(gl.TEXTURE_2D, U.szene);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, w, h, 0, gl.RGB, gl.UNSIGNED_BYTE, null);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    }
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, U.szene);
+    gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 0, 0, w, h);
+    // Weich: verkleinert und zweimal in beide Richtungen verwischt.
+    vfBloomZug(gl, B, B.misch, U.szene, B.a, B.sw, B.sh, (u) => gl.uniform1f(u.staerke, 1.0));
+    for (const breit of [1, 2]) {
+      vfBloomZug(gl, B, B.weich, B.a.tex, B.b, B.sw, B.sh, (u) => gl.uniform2f(u.dir, breit / B.sw, 0));
+      vfBloomZug(gl, B, B.weich, B.b.tex, B.a, B.sw, B.sh, (u) => gl.uniform2f(u.dir, 0, breit / B.sh));
+    }
+    // Schaerfe in der Hoehe des Autos im Bild.
+    const q = [VF.x, 1, VF.y, 1], c = [0, 0, 0, 0];
+    for (let r = 0; r < 4; r++) c[r] = pv[r] * q[0] + pv[4 + r] * q[1] + pv[8 + r] * q[2] + pv[12 + r] * q[3];
+    const fokus = c[3] > 0.01 ? Math.max(0.05, Math.min(0.95, c[1] / c[3] * 0.5 + 0.5)) : 0.4;
+    const P = U.dof;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, w, h);
+    gl.useProgram(P.p);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, U.szene); gl.uniform1i(P.u.scharf, 0);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, B.a.tex); gl.uniform1i(P.u.weich, 1);
+    gl.uniform1f(P.u.fokus, fokus); gl.uniform1f(P.u.breite, 0.07);
+    gl.bindBuffer(gl.ARRAY_BUFFER, U.quad);
+    gl.enableVertexAttribArray(P.a);
+    gl.vertexAttribPointer(P.a, 2, gl.FLOAT, false, 8, 0);
+    gl.drawArrays(gl.TRIANGLES, 0, 6);
+    gl.disableVertexAttribArray(P.a);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.enable(gl.DEPTH_TEST);
+    return true;
+  }

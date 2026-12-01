@@ -2,7 +2,7 @@
  "name": "Vulture V5.R",
  "kennung": "v5r",
  "quelle": "Speed Dreams, data/cars/models/v5r_dl",
- "lizenz": "GPL-2.0-or-later (Speed Dreams)",
+ "lizenz": "Free Art License 1.3 (Modell, Texturen); GPL-2.0-or-later (Fahrzeugdaten)",
  "koordinaten": "m; +x links, +y oben, +z vorn",
  "ecken": 7262,
  "indizes": 38682,
@@ -137,7 +137,17 @@
    "ecke0": 2775,
    "ecken": 3671,
    "index0": 13806,
-   "indizes": 20484
+   "indizes": 20271
+  },
+  {
+   "name": "WIREARWINDOW",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "ls1-vulture-v5r.jpg",
+   "ecke0": 2775,
+   "ecken": 3671,
+   "index0": 34077,
+   "indizes": 213
   },
   {
    "name": "TYRE_s_3",

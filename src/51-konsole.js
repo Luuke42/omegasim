@@ -215,7 +215,7 @@
     if (offen) {
       const kacheln = [...(tab === 'info' ? document.querySelectorAll('#sub-home-options .misc-tile.info-open')
                                           : tp.querySelectorAll('.subpage-home .misc-tile.subpage-open'))]
-        .filter((k) => !k.hidden);
+        .filter((k) => !k.hidden && !(document.body.classList.contains('opt-einfach') && k.classList.contains('opt-erw')));
       if (kacheln.length >= 2) {
         return kacheln.map((k) => ({
           text: (k.querySelector('b') || k).textContent.trim(),
@@ -343,6 +343,7 @@
     try { localStorage.setItem(FAHR_MODUS_STORE, v ? 'virtuell' : 'echt'); } catch (e) { /* egal */ }
     konsoleFahrenZeichnen();
     if (typeof chFahrtGewechselt === 'function') chFahrtGewechselt();   // v1.6.56: Challenges zeigen die Zeiten des Modus
+    if (typeof renntypenFiltern === 'function') renntypenFiltern();     // v1.6.114: virtuell ohne Knockout und Derby
   }
   // Garage im passenden Modus oeffnen: virtuell mit den Optionen der virtuellen Fahrt rechts.
   // v1.6.32: im Modus Virtuell die eigenstaendige virtuelle Garage (#tab-vgarage, 60d-virtuell.js).
@@ -353,7 +354,8 @@
   }
   function konsoleVirtuellStarten() {
     if (kRennenLaeuft()) { showHudToast(t('Erst das laufende Rennen beenden')); return; }
-    if (typeof virtuellStarten === 'function') virtuellStarten();
+    if (typeof vfLosfahrenWahl === 'function') vfLosfahrenWahl();   // v1.7.4: Rennen ueber das Rennen der App
+    else if (typeof virtuellStarten === 'function') virtuellStarten();
   }
   function konsoleQuadWechsel(q, dir) {
     if (q === 'fahrmodus') {
@@ -612,6 +614,17 @@
     menuNavRender();
     konsoleZeichnen();
   }
+  // v1.7.22: Auswahl der Strecke fuer die virtuelle Fahrt (gebaute Bahn oder eine freie Strecke), Haken an der aktuellen.
+  function konsoleStreckeWaehlen() {
+    if (typeof vfStreckenListe !== 'function') return;
+    const jetzt = vfFreiWahl();
+    const knoepfe = vfStreckenListe().map((k) => {
+      const name = k ? t(VF_FREIE[k].name) : t('Gebaute Bahn');
+      return [(k === jetzt ? '✓ ' : '') + name, () => { vfStreckeSetzen(k); konsoleFahrenZeichnen(); }];
+    });
+    knoepfe.push([t('Abbrechen'), null]);
+    konsoleFrage(t('Strecke'), t('Welche Strecke fährst du virtuell?'), knoepfe);
+  }
   function konsoleFrageZu() {
     const d = $('k-frage');
     kFrageOffen = false;
@@ -697,6 +710,14 @@
     else konsoleZeige('fahren');
   }
   function konsoleInsCockpit(merken) {
+    // v1.6.114 GEMELDET: im Modus Virtuell fuehrte Options aus den Menues ins leere echte Cockpit. Ohne Fahrt, Rennen
+    // oder wartendes Ergebnis geht es dort nach FAHREN (Losfahren startet die virtuelle Fahrt).
+    if (typeof fahrModusVirtuell === 'function' && fahrModusVirtuell() && !kErgebnisWartet && !kRennenLaeuft()
+        && !(typeof vfAktiv === 'function' && vfAktiv())) {
+      if (kAktiverTab() !== 'fahren') konsoleZeige('fahren');
+      else if (typeof showHudToast === 'function') showHudToast(t('Im Modus Virtuell startet „Losfahren“ die Fahrt.'));
+      return;
+    }
     if (merken) {
       const offen = document.querySelector('.tabpage.active .subpage.on');
       kMenueRueck = { tab: kAktiverTab(), sub: offen ? offen.id.replace(/^sub-/, '') : '' };
@@ -901,6 +922,7 @@
     // v1.6.23 (Issue #7): Modus Virtuell - die Autos-Kachel zeigt das virtuelle Auto.
     const vfM = fahrModusVirtuell(), vfId = vfM && typeof vfAutoWahl === 'function' ? vfAutoWahl() : '';
     document.body.classList.toggle('fm-virtuell', vfM);
+    if (typeof optModusOrdnen === 'function') optModusOrdnen();   // v1.7.13: virtuelle Kacheln oben
     if (typeof chFahrtZeichnen === 'function') chFahrtZeichnen();   // v1.6.56: Umschalter auf der Challenge-Seite
     document.querySelectorAll('#fa-modus [data-fm]').forEach((b) => {
       const an = (b.dataset.fm === 'virtuell') === vfM;
@@ -1009,14 +1031,18 @@
     // zeigt das Band die Streckenvorschau aus dem Editor statt des Beispielbilds.
     let teileAn = 0;
     try { teileAn = currentTrackTiles.length; } catch (e) { teileAn = 0; }
-    const vorschauAn = (vfM ? !vfK : bahn) && teileAn >= 3 && typeof renderTrackPreview === 'function';
+    // v1.7.22 BESTELLT: "Bei BUILT TRACK soll immer direkt die gebaute Strecke angezeigt werden. Wenn keine da ist, zeig
+    // die Fallbackstrecke an (auch im REAL modus)." Ohne gebaute Bahn zeigt die Kachel Balkonia (VF_ERSATZ_CODE).
+    let vorschauTiles = teileAn >= 3 ? currentTrackTiles : null, ersatzVorschau = false;
+    if (!vorschauTiles) { try { const p = codeToTrack(VF_ERSATZ_CODE); if (p && p.tiles && p.tiles.length >= 3) { vorschauTiles = p.tiles; ersatzVorschau = true; } } catch (e) { /* ohne */ } }
+    const vorschauAn = (vfM ? !vfK : bahn) && !!vorschauTiles && typeof renderTrackPreview === 'function';
     const faStrecke = $('fa-strecke');
     if (faStrecke) faStrecke.classList.toggle('k-vorschau', vorschauAn || !!vfFreiKarte);
     // Im Ausdruck-Modus zeigt das Band das eigene Streckenfoto, sobald es eines gibt. Nur neu
     // setzen, wenn es sich geaendert hat: die Daten-URL ist einige hundert KB lang.
     let bildNeu;
     if (vorschauAn) {
-      try { bildNeu = 'karte:' + trackToCode(currentTrackTiles, trackRotationDeg); }
+      try { bildNeu = ersatzVorschau ? 'karte:ersatz' : 'karte:' + trackToCode(currentTrackTiles, trackRotationDeg); }
       catch (e) { bildNeu = 'karte'; }
     } else {
       bildNeu = !bahn && foto ? 'foto:' + foto.length : (bahn ? 'strecke-bahn' : 'strecke-frei');
@@ -1026,7 +1052,7 @@
       let gezeichnet = false;
       if (vorschauAn) {
         try {
-          const res = renderTrackPreview(currentTrackTiles, null, { detailed: true });
+          const res = renderTrackPreview(vorschauTiles, null, { detailed: true });
           bild.style.backgroundImage = 'none';
           bild.innerHTML = res.html;
           gezeichnet = true;
@@ -1044,9 +1070,9 @@
     }
     kZeilen($('fa-strecke-info'), vfM
       ? [[t('Fahrtrichtung'), typeof vfGegenAn === 'function' && vfGegenAn() ? t('Gegenrichtung') : t('Normal')],
-         vfK ? [t('Strecke'), t('nur virtuell')] : [t('Teile'), String(kTeile())]]
+         vfK ? [t('Strecke'), t('nur virtuell')] : ersatzVorschau ? [t('Strecke'), t('Ersatzstrecke Balkonia')] : [t('Teile'), String(kTeile())]]
       : bahn
-      ? [[t('Teile'), String(kTeile())], ['Code', kCode() || '–']]
+      ? (ersatzVorschau ? [[t('Strecke'), t('Ersatzstrecke Balkonia')], ['Code', '–']] : [[t('Teile'), String(kTeile())], ['Code', kCode() || '–']])
       : [[t('Modus'), t('Ausdruck, ohne Bahn')], [t('Streckenfoto'), foto ? t('hochgeladen') : t('keins')]]);
     // v0.9.45 BESTELLT: "zeige im FAHREN-Menue in der Streckenkachel (wenn sie auf Bahn
     // eingestellt ist) 'Raum' an".
@@ -1319,14 +1345,21 @@
     };
     kn('fa-renn', kachelKlick('renntyp', () => konsoleZeige('control')));
     // v1.6.23: im Modus Virtuell oeffnet das Bild die Optionen der virtuellen Fahrt (dort auch Strecke und Richtung).
-    kn('fa-strecke', kachelKlick('bahn', () => { if (fahrModusVirtuell()) konsoleGarageOeffnen(); else konsoleZeige('track'); }));
+    // v1.7.22 BESTELLT: "Wenn ich auf die TRACK Kachel druecke im virtuellen Modus, soll sich eine Auswahl oeffnen zwischen
+    // BUILT TRACK und den Toernerrings." (vorher: virtuelle Garage).
+    kn('fa-strecke', kachelKlick('bahn', () => { if (fahrModusVirtuell()) konsoleStreckeWaehlen(); else konsoleZeige('track'); }));
     kn('fa-richtung', () => { if (typeof vfRichtungWechseln === 'function') vfRichtungWechseln(); menuNavTonVerstellen(); konsoleFahrenZeichnen(); });
     kn('fa-scan', () => konsoleZeige('track', 'scan'));
     kn('fa-editor', () => konsoleZeige('track', 'edit'));
     kn('fa-laden', () => konsoleZeige('track', 'laden'));
     kn('fa-raum', () => konsoleZeige('track', 'raum'));
     kn('fa-druck', () => konsoleZeige('track', 'print'));
-    kn('fa-profil', () => meisterOeffnen());
+    // v1.7.8: unten links das Tutorial (echt: das gefuehrte vom Startbildschirm, virtuell: K_VIRTUELL); die Meisterschaft
+    // und die Karriere sind Knoepfe in der Rennoptionen-Kachel.
+    kn('fa-profil', () => { if (fahrModusVirtuell()) konsoleTourStart(K_VIRTUELL); else tutorialStarten(); });
+    kn('fa-rennopt', () => konsoleZeige('control'));   // v1.7.10 BESTELLT: eigener Knopf Rennoptionen (wie ein Tipp aufs Bild)
+    kn('fa-meister', () => meisterOeffnen());
+    kn('fa-karriere', () => { if (typeof karOeffnen === 'function') karOeffnen(); });
     // v1.0.45 BESTELLT: "Reinigungsfahrzeug starten" im Autos- und Strecken-Menue.
     kn('fa-reinig-stre', () => reinigStarten());
     // BESTELLT: "wenn ich auf den Header tippe, soll es zur naechsten Option schalten".

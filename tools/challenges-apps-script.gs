@@ -336,7 +336,9 @@ function streckenPost(d) {
   const teile = stTeile(code);
   if (!teile || teile.length < 3) return { ok: false, fehler: 'Streckencode unplausibel' };
   if (d.strecke && stSchluessel(d.strecke) !== stSchluessel(code)) return { ok: false, fehler: 'Strecke passt nicht zum Code' };
-  if (Number(d.teile) !== teile.length) return { ok: false, fehler: 'Teilezahl passt nicht zur Strecke' };
+  // Die Teilezahl zaehlt der Server selbst aus dem Code (teile oben). Die von der App mitgeschickte
+  // d.teile wird bewusst NICHT geprueft: Sie stammt aus codeToTrack(key) und kann bei nicht kodierten
+  // Kacheln oder einer anderen App-Version vom Serverwert abweichen -> "Teilezahl passt nicht zur Strecke".
   // Aeltere App-Versionen schicken kein Fahrgefuehl: dann 'unbekannt'. Ein unbekannter Wert wird abgelehnt.
   const fg = d.fahrgefuehl === undefined || d.fahrgefuehl === null || d.fahrgefuehl === '' ? 'unbekannt' : String(d.fahrgefuehl);
   if (ST_FAHRGEFUEHLE.indexOf(fg) < 0) return { ok: false, fehler: 'unbekanntes Fahrgefühl' };
@@ -730,7 +732,8 @@ function doPost(e) {
     const cs = 'k_' + String(d.geraet).slice(0, 40);
     if (cache.get(cs)) return antwort({ ok: false, fehler: 'zu schnell hintereinander' });
     cache.put(cs, '1', 15);
-    return antwort(d.fahrt === 'virtuell' ? svPost(d) : streckenPost(d));
+    // v1.6.114: auch Eintraege aelterer Apps mit vf-Fahrgefuehl ohne fahrt (lagen im Ausgang) sind virtuelle Zeiten.
+    return antwort((d.fahrt === 'virtuell' || /^vf-/.test(String(d.fahrgefuehl || ''))) ? svPost(d) : streckenPost(d));
   }
   if (d && (d.art === 'community-strecke' || d.art === 'community-zeit')) {
     const cache = CacheService.getScriptCache();

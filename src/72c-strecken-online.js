@@ -88,7 +88,9 @@
   // Das aktuelle Fahrgefuehl des Spielers. presetRead() liest alle Regler - nur nach dem Rennen
   // und beim Zeichnen einer Ansicht rufen, nie im Fahrtakt.
   function skFgAktuell() {
-    if (skVirtuellAn() && typeof vfFahrgefuehlId === 'function') return vfFahrgefuehlId();
+    // v1.6.114: nach der FAHRT, nicht nach dem Challenges-Schalter (mit dem Schalter auf Virtuell bekam ein echtes Rennen
+    // sonst ein vf-Fahrgefuehl und der Server lehnte es ab).
+    if (typeof vfAktiv === 'function' && vfAktiv() && typeof vfFahrgefuehlId === 'function') return vfFahrgefuehlId();
     let k = null;
     try { k = typeof presetAktiv === 'function' ? presetAktiv() : null; } catch (e) { k = null; }
     return k && SK_FAHRGEFUEHLE.indexOf(k) >= 0 ? k : 'eigen';
@@ -148,7 +150,12 @@
     if (typeof challengeLaeuft === 'function' && challengeLaeuft()) { skLauf = null; skGelesen = []; return; }
     if (i === 0 || !skLauf) {
       const tiles = (typeof currentTrackTiles !== 'undefined' && currentTrackTiles) || [];
-      skLauf = tiles.length >= 3 ? { tiles: tiles.slice(), runden: [] } : null;
+      // v1.6.114: merkt, ob mit dem virtuellen Auto gefahren wird (Rennen der App im Modus Virtuell) - dann gehen die
+      // Zeiten in die virtuellen Listen (skVirtuellFahrtEnde), nicht zu den echten.
+      const vfJetzt = typeof vfAktiv === 'function' && vfAktiv();
+      skLauf = tiles.length >= 3 ? { tiles: tiles.slice(), runden: [], virtuell: vfJetzt,
+        fahrgefuehl: vfJetzt && typeof vfFahrgefuehlId === 'function' ? vfFahrgefuehlId() : undefined,
+        auto: vfJetzt && typeof vfAutoName === 'function' ? vfAutoName(vfAutoWahl()) : '' } : null;
     }
     const gelesen = skGelesen;
     skGelesen = [];
@@ -181,6 +188,13 @@
     });
     const gueltig = runden.filter((x) => x > 0);
     if (!gueltig.length) return null;
+    // v1.6.114 GEMELDET: "Rundenzeiten im virtuellen Fahren wurden oft nicht gezaehlt". Rennen der App mit dem
+    // virtuellen Auto gingen als echte Streckenzeit mit vf-Fahrgefuehl hinaus; der Server lehnte sie ab ("unbekanntes
+    // Fahrgefuehl"). Jetzt in die virtuellen Listen, lokal und online (fahrt 'virtuell'), wie die eigene virtuelle Fahrt.
+    if (lauf.virtuell && typeof skVirtuellFahrtEnde === 'function') {
+      const vkey = skSchluessel(tiles);
+      return skVirtuellFahrtEnde({ key: vkey, name: skStreckenName(vkey), runden, fahrgefuehl: lauf.fahrgefuehl, auto: lauf.auto, minMs });
+    }
     const o = chOnline();
     const teilen = skSyncAn() && !!o.url;
     const e = { zeit: Math.min(...gueltig), runden, datum: Date.now(), fahrer: o.fahrer || '',
@@ -273,7 +287,10 @@
     return '';
   }
   function skHochladen(key, e, o) {
-    const p = codeToTrack(key);
+    // Die Teilezahl kommt aus dem GEFAHRENEN Code (d.code), denn der Server zaehlt mit stTeile(d.code).
+    // Vorher aus codeToTrack(key) konnte sie bei einer Abweichung zwischen key und code (z. B. durch
+    // nicht kodierte Kacheln) vom Serverwert abweichen -> "Teilezahl passt nicht zur Strecke".
+    const p = codeToTrack(e.code || key);
     const eintrag = { art: 'strecke-zeit', strecke: key, code: e.code || key, teile: p ? p.tiles.length : 0,
       zeit_ms: Math.round(e.zeit), runden_ms: e.runden.map(Math.round), fahrer: e.fahrer, auto: String(e.auto || '').slice(0, 40),
       geraet: e.geraet, quote: e.quote, fahrgefuehl: skFgGueltig(e.fahrgefuehl), streckenname: skStreckenName(key),

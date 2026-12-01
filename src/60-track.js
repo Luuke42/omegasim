@@ -538,6 +538,28 @@
     };
   }
 
+  // v1.6.114 GEMELDET: "virtuelle Strecke schliesst nicht perfekt, echte im Editor evtl. auch nicht". Eine Bahn gilt als
+  // geschlossen, wenn trackSchluss() Luecke <= TRACK_SCHLUSS_CM und Knick <= TRACK_SCHLUSS_GRAD meldet; die Restluecke
+  // blieb aber sichtbar (ein Keil an Start/Ziel). Hier wird sie gleichmaessig ueber die ganze Runde verteilt: erst eine
+  // Drehung um den Startpunkt, dann eine Verschiebung, je Punkt anteilig zur Bogenlaenge. Danach liegt der letzte Punkt
+  // genau auf dem ersten und laeuft in dieselbe Richtung. Offene Bahnen bleiben offen (Baufehler bleiben sichtbar).
+  // Nur fuers Zeichnen und die virtuelle Fahrt; trackSchluss() und alles Messen nehmen weiter trackCenterline().
+  function trackGeschlossen(pts) {
+    if (!pts || pts.length < 4) return pts;
+    const s = trackSchluss(pts);
+    if (!s.closed || (!(s.lueckeCm > 1e-4) && !(Math.abs(s.winkel) > 1e-4))) return pts;
+    const n = pts.length, L = [0];
+    for (let i = 1; i < n; i++) L.push(L[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y));
+    const tot = L[n - 1] || 1, ax = pts[0].x, ay = pts[0].y, phi = -s.winkel * Math.PI / 180;
+    const neu = pts.map((p, i) => {
+      const f = L[i] / tot, c = Math.cos(phi * f), sn = Math.sin(phi * f), dx = p.x - ax, dy = p.y - ay;
+      return Object.assign({}, p, { x: ax + dx * c - dy * sn, y: ay + dx * sn + dy * c,
+        heading: typeof p.heading === 'number' ? p.heading + phi * f * 180 / Math.PI : p.heading });
+    });
+    const ex = ax - neu[n - 1].x, ey = ay - neu[n - 1].y;
+    neu.forEach((p, i) => { const f = L[i] / tot; p.x += ex * f; p.y += ey * f; });
+    return neu;
+  }
   function trackCenterline(tiles) {
     const out = [];
     let x = 0, y = 0, heading = trackRotationDeg;
@@ -3270,6 +3292,9 @@
     if (!tiles || tiles.length === 0) {
       return { html: '<p class="muted">Keine Streckenteile.</p>', closed: false };
     }
+    // v1.7.10 GEMELDET: "die Haarnadelkurve im Ladebildschirm ist jetzt die haessliche Version". trackGeschlossen() dreht die
+    // Punkte leicht und macht die Geraden damit minimal krumm - die abgemessenen Haarnadel-Formen (nadelKerbs) erkennen dann
+    // Anlauf und Bogen nicht mehr. Im Editor und im Ladebild deshalb wieder die rohe Mittellinie; verteilt wird nur in 3D.
     const pts = trackCenterline(tiles);
     if (pts.length < 2) {
       return { html: '<p class="muted">Keine Streckenteile.</p>', closed: false };

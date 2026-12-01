@@ -61,7 +61,7 @@ STIMME_EN = 'en_US-ljspeech-medium'
 # Schluessel = Clipname in der App (TUT_SPRUCH in src/51b-tutorial.js). Keine Gedankenstriche.
 # Anzeigetext; was Piper sprechen soll, steht in SPRECH (fehlt ein Schluessel: derselbe Text).
 TEXTE = {
-    'voraussetzung': 'Für die Einführung brauchst du ein verbundenes Auto und ein Gamepad. '
+    'voraussetzung': 'Für die Einführung brauchst du ein verbundenes Carrera Hybrid Auto und einen Controller. '
                      'Ich warte, bis beides bereit ist.',
     'willkommen': 'Willkommen bei OmegaSim! In dieser Einführung lernst du die App kennen '
                   'und drehst deine ersten Runden.',
@@ -107,10 +107,24 @@ TEXTE = {
                 'Schalte mit der Hochschalt-Taste einen Gang hoch.',
     'runter': 'Und mit der Runterschalt-Taste wieder einen Gang runter.',
     'automatik': 'Ab jetzt schaltet wieder die Automatik.',
+    # v1.7.28: virtuelle Fuehrung (K_VIRTUELL, Feld ton) und Probefahrt (VF_TUT_SCHRITTE); Wortlaut = Kartentext.
+    'vk_modus': "Hier schaltest du zwischen echtem und virtuellem Fahren um. Virtuell fährst du ohne Carrera-Auto auf deiner gebauten Bahn oder einer freien Strecke.",
+    'vk_auto': "Die Autos-Kachel zeigt dein virtuelles Auto. Garage öffnet die virtuelle Garage: Auto, Lackfarbe, Fahrgefühl, NPCs und Grafik.",
+    'vk_strecke': "Die gebaute Bahn aus dem Editor oder eine freie Strecke wie die Törnerschleife, dazu die Fahrtrichtung.",
+    'vk_renn': "Training, Runden, Time Attack und mehr. Meisterschaft und Karriere fahren virtuell mit drei NPCs.",
+    'vk_start': "Startet die Fahrt. Lenken mit Gamepad, Tastatur (Pfeile) oder am Handy mit Touch oder Neigen; die Lenkkurve stellst du in Optionen > Virtuell ein.",
+    'vk_fahrt': "Oben die Knöpfe: Box, Gelbe Flagge, Licht, Wetter, Kamera, Zurücksetzen und automatisches Zurücksetzen. Options beendet die Fahrt, nach einem Rennen siehst du das Ergebnis.",
+    'vk_probe': "Mit „Los geht's“ startet eine kurze Probefahrt mit dem Vulture auf Balkonia: losfahren, lenken, eine Runde, Drift und zum Schluss der Helikopter. Deine Einstellungen kommen danach zurück.",
+    'vt_gas': "Gib Gas, bis der Tacho 60 km/h zeigt: Gamepad R2, Tastatur Pfeil hoch, am Handy die rechte Fläche nach oben schieben.",
+    'vt_lenk': "Lenke einmal deutlich nach links und einmal nach rechts: Gamepad linker Stick, Tastatur Pfeile links und rechts, am Handy die linke Fläche oder Neigen.",
+    'vt_runde': "Das ist der normale Fahrmodus (GT3). Fahr bis über Start/Ziel und bleib auf der Bahn. Bremsen: Gamepad L2, Tastatur Pfeil runter, am Handy die rechte Fläche nach unten.",
+    'vt_drift': "Jetzt der Drift-Modus: das Heck bricht leichter aus. In der Kurve einlenken, Gas geben und den Drift mit Gegenlenken halten, bis der Balken voll ist.",
+    'vt_heli': "Zum Schluss der RC Stunt Copter: linker Stick steigen und drehen, rechter Stick neigen und rollen. Flieg tief durch das erste Tor.",
+    'vt_fertig': "Geschafft! Deine Einstellungen sind wieder da.",
 }
 # Lautschreibung fuer Piper (nur die Aussprache; der Schirm zeigt TEXTE).
 SPRECH = {
-    'voraussetzung': 'Für die Einführung brauchst du ein verbundenes Auto und einen Kontroller. '
+    'voraussetzung': 'Für die Einführung brauchst du ein verbundenes Karrera Hei-brid Auto und einen Kontroller. '
                      'Ich warte, bis beides bereit ist.',
     'willkommen': 'Willkommen bei Omega-ßimm! In dieser Einführung lernst du die Äpp kennen '
                   'und drehst deine ersten Runden.',
@@ -123,6 +137,17 @@ SPRECH = {
     'abschluss': 'Du hast die Einführung abgeschlossen. Herzlich willkommen bei Omega-ßimm!',
     'arcade_boden': 'Fahr jetzt ein wenig herum, im Ahkehd-Modus. '
                     'Das Auto lenkt direkt ein und bremst kräftig.',
+    # v1.7.28: virtuelle Fuehrung und Probefahrt
+    'vk_modus': "Hier schaltest du zwischen echtem und virtuellem Fahren um. Virtuell fährst du ohne Karrera-Auto auf deiner gebauten Bahn oder einer freien Strecke.",
+    'vk_auto': "Die Autos-Kachel zeigt dein virtuelles Auto. Garasche öffnet die virtuelle Garasche: Auto, Lackfarbe, Fahrgefühl, N P Zehs und Grafik.",
+    'vk_renn': "Training, Runden, Taim Ättäck und mehr. Meisterschaft und Karriere fahren virtuell mit drei N P Zehs.",
+    'vk_start': "Startet die Fahrt. Lenken mit Kontroller, Tastatur (Pfeile) oder am Handy mit Touch oder Neigen; die Lenkkurve stellst du in Optionen, Virtuell ein.",
+    'vk_fahrt': "Oben die Knöpfe: Box, Gelbe Flagge, Licht, Wetter, Kamera, Zurücksetzen und automatisches Zurücksetzen. Opschens beendet die Fahrt, nach einem Rennen siehst du das Ergebnis.",
+    'vk_probe': "Mit „Los geht's“ startet eine kurze Probefahrt mit dem Waltscher auf Balkonia: losfahren, lenken, eine Runde, Drift und zum Schluss der Helikopter. Deine Einstellungen kommen danach zurück.",
+    'vt_gas': "Gib Gas, bis der Tacho 60 Kilometer pro Stunde zeigt: Kontroller R zwei, Tastatur Pfeil hoch, am Handy die rechte Fläche nach oben schieben.",
+    'vt_lenk': "Lenke einmal deutlich nach links und einmal nach rechts: Kontroller linker Stick, Tastatur Pfeile links und rechts, am Handy die linke Fläche oder Neigen.",
+    'vt_runde': "Das ist der normale Fahrmodus G T drei. Fahr bis über Start und Ziel und bleib auf der Bahn. Bremsen: Kontroller L zwei, Tastatur Pfeil runter, am Handy die rechte Fläche nach unten.",
+    'vt_heli': "Zum Schluss der R C Stant Kopter: linker Stick steigen und drehen, rechter Stick neigen und rollen. Flieg tief durch das erste Tor.",
 }
 # Piper length_scale: 1 = Modellvorgabe, kleiner = schneller. Kerstin spricht langsam; 0,9 bleibt
 # deutlich und haelt die ganze Einfuehrung kurz (hoechstens vier Minuten mit allen Zeitlimits).

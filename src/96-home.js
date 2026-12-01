@@ -52,7 +52,8 @@
   // blau ausgefuellt so wie aktuell, sodass ich X druecken kann zum Starten (oder A auf
   // Xbox-Controller)." Die Tasten kommen aus 51-konsole.js (konsolePadTitel und der
   // Tastatur-Zuhoerer); hier steht nur, WELCHER Knopf gewaehlt ist und was er tut.
-  const HOME_KNOEPFE = ['k-wiki', 'k-tutorial-start', 'k-steuerung-start', 'k-starten-start'];
+  // v1.7.38: der Tutorial-Knopf ist von der Startseite weg (das Tutorial steckt in der FAHREN-Kachel).
+  const HOME_KNOEPFE = ['k-wiki', 'k-steuerung-start', 'k-starten-start'];
   const HOME_START = HOME_KNOEPFE.indexOf('k-starten-start');
   let homeFokus = HOME_START;
   function homeFokusSetzen(i) {

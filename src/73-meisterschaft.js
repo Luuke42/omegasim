@@ -80,8 +80,8 @@
   }
   // Die FAHREN-Kachel sagt, ob eine Meisterschaft pausiert ist und wo es weitergeht.
   function meisterKachelText() {
-    const k = $('fa-profil');
-    const kt = k ? k.querySelector('.k-kt') : null;
+    // v1.7.8: der Knopf in der Rennoptionen-Kachel (fa-meister), nicht mehr die Kachel unten links.
+    const kt = $('fa-meister');
     if (!kt) return;
     const l = meister && meister.lauf;
     const txt = l && !l.fertig
@@ -510,7 +510,11 @@
     if (meisterMpAndere().length && typeof mpRennenFuerAlle === 'function') {
       showTab('race');
       mpRennenFuerAlle();
-    } else konsoleLosfahren();
+    } else {
+      // v1.7.8 BESTELLT: "Fuer beide (Meisterschaft, Karriere) bitte je 3 NPCs festlegen" - virtuell fahren drei NPCs mit.
+      if (typeof fahrModusVirtuell === 'function' && fahrModusVirtuell()) vfNpcFest = 3;
+      konsoleLosfahren();
+    }
   }
 
   // ---- EVENT ENDE --------------------------------------------------------------------------

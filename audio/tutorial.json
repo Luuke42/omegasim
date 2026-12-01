@@ -3,9 +3,9 @@
   "de": {
     "voraussetzung": {
       "datei": "tutorial_voraussetzung_de.ogg",
-      "dauer": 6.12,
-      "text": "Für die Einführung brauchst du ein verbundenes Auto und ein Gamepad. Ich warte, bis beides bereit ist.",
-      "sprech": "Für die Einführung brauchst du ein verbundenes Auto und einen Kontroller. Ich warte, bis beides bereit ist."
+      "dauer": 7.22,
+      "text": "Für die Einführung brauchst du ein verbundenes Carrera Hybrid Auto und einen Controller. Ich warte, bis beides bereit ist.",
+      "sprech": "Für die Einführung brauchst du ein verbundenes Karrera Hei-brid Auto und einen Kontroller. Ich warte, bis beides bereit ist."
     },
     "willkommen": {
       "datei": "tutorial_willkommen_de.ogg",
@@ -192,15 +192,93 @@
       "dauer": 2.31,
       "text": "Ab jetzt schaltet wieder die Automatik.",
       "sprech": "Ab jetzt schaltet wieder die Automatik."
+    },
+    "vk_modus": {
+      "datei": "tutorial_vk_modus_de.ogg",
+      "dauer": 8.42,
+      "text": "Hier schaltest du zwischen echtem und virtuellem Fahren um. Virtuell fährst du ohne Carrera-Auto auf deiner gebauten Bahn oder einer freien Strecke.",
+      "sprech": "Hier schaltest du zwischen echtem und virtuellem Fahren um. Virtuell fährst du ohne Karrera-Auto auf deiner gebauten Bahn oder einer freien Strecke."
+    },
+    "vk_auto": {
+      "datei": "tutorial_vk_auto_de.ogg",
+      "dauer": 9.12,
+      "text": "Die Autos-Kachel zeigt dein virtuelles Auto. Garage öffnet die virtuelle Garage: Auto, Lackfarbe, Fahrgefühl, NPCs und Grafik.",
+      "sprech": "Die Autos-Kachel zeigt dein virtuelles Auto. Garasche öffnet die virtuelle Garasche: Auto, Lackfarbe, Fahrgefühl, N P Zehs und Grafik."
+    },
+    "vk_strecke": {
+      "datei": "tutorial_vk_strecke_de.ogg",
+      "dauer": 5.82,
+      "text": "Die gebaute Bahn aus dem Editor oder eine freie Strecke wie die Törnerschleife, dazu die Fahrtrichtung.",
+      "sprech": "Die gebaute Bahn aus dem Editor oder eine freie Strecke wie die Törnerschleife, dazu die Fahrtrichtung."
+    },
+    "vk_renn": {
+      "datei": "tutorial_vk_renn_de.ogg",
+      "dauer": 6.22,
+      "text": "Training, Runden, Time Attack und mehr. Meisterschaft und Karriere fahren virtuell mit drei NPCs.",
+      "sprech": "Training, Runden, Taim Ättäck und mehr. Meisterschaft und Karriere fahren virtuell mit drei N P Zehs."
+    },
+    "vk_start": {
+      "datei": "tutorial_vk_start_de.ogg",
+      "dauer": 8.32,
+      "text": "Startet die Fahrt. Lenken mit Gamepad, Tastatur (Pfeile) oder am Handy mit Touch oder Neigen; die Lenkkurve stellst du in Optionen > Virtuell ein.",
+      "sprech": "Startet die Fahrt. Lenken mit Kontroller, Tastatur (Pfeile) oder am Handy mit Touch oder Neigen; die Lenkkurve stellst du in Optionen, Virtuell ein."
+    },
+    "vk_fahrt": {
+      "datei": "tutorial_vk_fahrt_de.ogg",
+      "dauer": 9.92,
+      "text": "Oben die Knöpfe: Box, Gelbe Flagge, Licht, Wetter, Kamera, Zurücksetzen und automatisches Zurücksetzen. Options beendet die Fahrt, nach einem Rennen siehst du das Ergebnis.",
+      "sprech": "Oben die Knöpfe: Box, Gelbe Flagge, Licht, Wetter, Kamera, Zurücksetzen und automatisches Zurücksetzen. Opschens beendet die Fahrt, nach einem Rennen siehst du das Ergebnis."
+    },
+    "vk_probe": {
+      "datei": "tutorial_vk_probe_de.ogg",
+      "dauer": 10.72,
+      "text": "Mit „Los geht's“ startet eine kurze Probefahrt mit dem Vulture auf Balkonia: losfahren, lenken, eine Runde, Drift und zum Schluss der Helikopter. Deine Einstellungen kommen danach zurück.",
+      "sprech": "Mit „Los geht's“ startet eine kurze Probefahrt mit dem Waltscher auf Balkonia: losfahren, lenken, eine Runde, Drift und zum Schluss der Helikopter. Deine Einstellungen kommen danach zurück."
+    },
+    "vt_gas": {
+      "datei": "tutorial_vt_gas_de.ogg",
+      "dauer": 8.52,
+      "text": "Gib Gas, bis der Tacho 60 km/h zeigt: Gamepad R2, Tastatur Pfeil hoch, am Handy die rechte Fläche nach oben schieben.",
+      "sprech": "Gib Gas, bis der Tacho 60 Kilometer pro Stunde zeigt: Kontroller R zwei, Tastatur Pfeil hoch, am Handy die rechte Fläche nach oben schieben."
+    },
+    "vt_lenk": {
+      "datei": "tutorial_vt_lenk_de.ogg",
+      "dauer": 8.82,
+      "text": "Lenke einmal deutlich nach links und einmal nach rechts: Gamepad linker Stick, Tastatur Pfeile links und rechts, am Handy die linke Fläche oder Neigen.",
+      "sprech": "Lenke einmal deutlich nach links und einmal nach rechts: Kontroller linker Stick, Tastatur Pfeile links und rechts, am Handy die linke Fläche oder Neigen."
+    },
+    "vt_runde": {
+      "datei": "tutorial_vt_runde_de.ogg",
+      "dauer": 11.62,
+      "text": "Das ist der normale Fahrmodus (GT3). Fahr bis über Start/Ziel und bleib auf der Bahn. Bremsen: Gamepad L2, Tastatur Pfeil runter, am Handy die rechte Fläche nach unten.",
+      "sprech": "Das ist der normale Fahrmodus G T drei. Fahr bis über Start und Ziel und bleib auf der Bahn. Bremsen: Kontroller L zwei, Tastatur Pfeil runter, am Handy die rechte Fläche nach unten."
+    },
+    "vt_drift": {
+      "datei": "tutorial_vt_drift_de.ogg",
+      "dauer": 8.52,
+      "text": "Jetzt der Drift-Modus: das Heck bricht leichter aus. In der Kurve einlenken, Gas geben und den Drift mit Gegenlenken halten, bis der Balken voll ist.",
+      "sprech": "Jetzt der Drift-Modus: das Heck bricht leichter aus. In der Kurve einlenken, Gas geben und den Drift mit Gegenlenken halten, bis der Balken voll ist."
+    },
+    "vt_heli": {
+      "datei": "tutorial_vt_heli_de.ogg",
+      "dauer": 7.82,
+      "text": "Zum Schluss der RC Stunt Copter: linker Stick steigen und drehen, rechter Stick neigen und rollen. Flieg tief durch das erste Tor.",
+      "sprech": "Zum Schluss der R C Stant Kopter: linker Stick steigen und drehen, rechter Stick neigen und rollen. Flieg tief durch das erste Tor."
+    },
+    "vt_fertig": {
+      "datei": "tutorial_vt_fertig_de.ogg",
+      "dauer": 2.64,
+      "text": "Geschafft! Deine Einstellungen sind wieder da.",
+      "sprech": "Geschafft! Deine Einstellungen sind wieder da."
     }
   },
   "en_stimme": "en_US-ljspeech-medium",
   "en": {
     "voraussetzung": {
       "datei": "tutorial_voraussetzung_en.ogg",
-      "dauer": 5.82,
-      "text": "For this introduction you need a connected car and a gamepad. I'll wait until both are ready.",
-      "sprech": "For this introduction you need a connected car and a gamepad. I'll wait until both are ready."
+      "dauer": 6.62,
+      "text": "For this introduction you need a connected Carrera Hybrid car and a controller. I'll wait until both are ready.",
+      "sprech": "For this introduction you need a connected Carrera Hybrid car and a controller. I'll wait until both are ready."
     },
     "willkommen": {
       "datei": "tutorial_willkommen_en.ogg",
@@ -387,6 +465,84 @@
       "dauer": 2.23,
       "text": "From now on the automatic shifts again.",
       "sprech": "From now on the automatic shifts again."
+    },
+    "vk_modus": {
+      "datei": "tutorial_vk_modus_en.ogg",
+      "dauer": 8.02,
+      "text": "Here you switch between real and virtual driving. Virtually you drive without a Carrera car on your built track or on a free track.",
+      "sprech": "Here you switch between real and virtual driving. Virtually you drive without a Carrera car on your built track or on a free track."
+    },
+    "vk_auto": {
+      "datei": "tutorial_vk_auto_en.ogg",
+      "dauer": 9.62,
+      "text": "The cars tile shows your virtual car. Garage opens the virtual garage: car, paint colour, handling, NPCs and graphics.",
+      "sprech": "The cars tile shows your virtual car. Garage opens the virtual garage: car, paint colour, handling, N P Cs and graphics."
+    },
+    "vk_strecke": {
+      "datei": "tutorial_vk_strecke_en.ogg",
+      "dauer": 5.82,
+      "text": "The track built in the editor or a free track like the Törnerschleife, plus the driving direction.",
+      "sprech": "The track built in the editor or a free track like the Toerner Shlyfe, plus the driving direction."
+    },
+    "vk_renn": {
+      "datei": "tutorial_vk_renn_en.ogg",
+      "dauer": 7.82,
+      "text": "Practice, laps, Time Attack and more. Championship and career run with three NPCs in virtual mode.",
+      "sprech": "Practice, laps, Time Attack and more. Championship and career run with three N P Cs in virtual mode."
+    },
+    "vk_start": {
+      "datei": "tutorial_vk_start_en.ogg",
+      "dauer": 8.32,
+      "text": "Starts the drive. Steer with a gamepad, the keyboard (arrows) or on a phone with touch or tilt; set the steering curve in Options > Virtual.",
+      "sprech": "Starts the drive. Steer with a gamepad, the keyboard (arrows) or on a phone with touch or tilt; set the steering curve in Options > Virtual."
+    },
+    "vk_fahrt": {
+      "datei": "tutorial_vk_fahrt_en.ogg",
+      "dauer": 11.72,
+      "text": "The buttons at the top: pit, yellow flag, lights, weather, camera, reset and automatic reset. Options ends the drive; after a race you see the result.",
+      "sprech": "The buttons at the top: pit, yellow flag, lights, weather, camera, reset and automatic reset. Options ends the drive; after a race you see the result."
+    },
+    "vk_probe": {
+      "datei": "tutorial_vk_probe_en.ogg",
+      "dauer": 10.52,
+      "text": "\"Let's go\" starts a short test drive with the Vulture on Balkonia: drive off, steer, one lap, drift and finally the helicopter. Your settings come back afterwards.",
+      "sprech": "Let's go starts a short test drive with the Vulture on Balkonia: drive off, steer, one lap, drift and finally the helicopter. Your settings come back afterwards."
+    },
+    "vt_gas": {
+      "datei": "tutorial_vt_gas_en.ogg",
+      "dauer": 9.42,
+      "text": "Accelerate until the speedometer shows 60 km/h: gamepad R2, keyboard arrow up, on the phone push the right pad upwards.",
+      "sprech": "Accelerate until the speedometer shows 60 kilometres per hour: gamepad R two, keyboard arrow up, on the phone push the right pad upwards."
+    },
+    "vt_lenk": {
+      "datei": "tutorial_vt_lenk_en.ogg",
+      "dauer": 9.02,
+      "text": "Steer clearly left once and right once: gamepad left stick, keyboard arrows left and right, on the phone the left pad or tilting.",
+      "sprech": "Steer clearly left once and right once: gamepad left stick, keyboard arrows left and right, on the phone the left pad or tilting."
+    },
+    "vt_runde": {
+      "datei": "tutorial_vt_runde_en.ogg",
+      "dauer": 11.82,
+      "text": "This is the normal handling (GT3). Drive across start/finish and stay on the track. Braking: gamepad L2, keyboard arrow down, on the phone the right pad downwards.",
+      "sprech": "This is the normal handling G T three. Drive across start finish and stay on the track. Braking: gamepad L two, keyboard arrow down, on the phone the right pad downwards."
+    },
+    "vt_drift": {
+      "datei": "tutorial_vt_drift_en.ogg",
+      "dauer": 8.92,
+      "text": "Now the drift mode: the rear steps out more easily. Turn in at a corner, accelerate and hold the drift with countersteering until the bar is full.",
+      "sprech": "Now the drift mode: the rear steps out more easily. Turn in at a corner, accelerate and hold the drift with countersteering until the bar is full."
+    },
+    "vt_heli": {
+      "datei": "tutorial_vt_heli_en.ogg",
+      "dauer": 8.72,
+      "text": "Finally the RC Stunt Copter: left stick climbs and turns, right stick pitches and rolls. Fly low through the first gate.",
+      "sprech": "Finally the R C Stunt Copter: left stick climbs and turns, right stick pitches and rolls. Fly low through the first gate."
+    },
+    "vt_fertig": {
+      "datei": "tutorial_vt_fertig_en.ogg",
+      "dauer": 2.05,
+      "text": "Done! Your settings are back.",
+      "sprech": "Done! Your settings are back."
     }
   }
 }

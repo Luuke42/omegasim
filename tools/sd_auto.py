@@ -5,8 +5,9 @@
 
 BESTELLT (v1.1.9): "Baue das v5r Auto aus Speeddreams ein. Das Auto soll auch Lichter und Bremslichter
 haben und sich beim Lenken, Gas geben und Bremsen entsprechend verhalten durch Neigung ueber simulierte
-Stossdaempfer." Quelle: der Vulture V5R (ls1-vulture-v5r) aus dem Speed-Dreams-SVN, GPL-2 oder spaeter
-(siehe den Kopf der .xml). Die Ergebnisse stehen unter derselben Lizenz; LIZENZ.txt liegt daneben.
+Stossdaempfer." Quelle: der Vulture V5R (ls1-vulture-v5r) aus dem Speed-Dreams-SVN. Modell und
+Texturen stehen unter der Free Art License 1.3 (https://artlibre.org/licence/lal/en/), die
+Fahrzeugdaten unter GPL-2.0-or-later (siehe den Kopf der .xml); LIZENZ.txt liegt daneben.
 
 Geschrieben wird nach img/autos/<Kennung>/:
   auto.bin   alle Ecken (Float32: x y z nx ny nz u v) und danach alle Indizes (Uint16)
@@ -37,6 +38,14 @@ ROLLEN = [
     ('WIOUTSIDE', 'glas'), ('WIHEADLIGHTS', 'scheinwerferglas'), ('HL', 'scheinwerfer'), ('RL', 'ruecklicht'),
     ('BLINK', 'blinker'), ('MIR', 'karosserie'), ('MET', 'karosserie'), ('CFOUTSIDE', 'karosserie'),
     ('BDYCARBODY', 'karosserie'), ('BDYREARWING', 'karosserie'), ('BDYOUTERBANNER', 'karosserie'), ('BDYWIPER', 'karosserie'),
+    # v1.6.85 (Issue #17): the newer SD cars name their glass/light objects differently. They share the
+    # body texture, but a role that is not 'karosserie'/'lack' keeps them out of the paint tint, so the
+    # lights and windows stay their own colour. 'scheibe' = window, opaque but not tinted (the windows are
+    # part of the body texture, not separate transparent glass).
+    ('WIPER', 'karosserie'), ('WFRAME', 'karosserie'),
+    ('WI', 'scheibe'), ('WIS', 'scheibe'), ('OUTSIDE', 'scheibe'),
+    ('HEADLIGHT', 'scheinwerfer'), ('FRONTLIGHT', 'scheinwerfer'), ('LIGHTS', 'scheinwerfer'),
+    ('TAILLIGHT', 'ruecklicht'), ('REARLIGHT', 'ruecklicht'), ('TL', 'ruecklicht'),
 ]
 WEG = ('INT', 'DASH', 'DIS', 'FLOOR', 'TRANSTUNNEL', 'CFINTERIOR', 'WIINSIDE', 'BDYINNERBANNER', 'BDYCOLCHASSIS', 'GRILL')
 # Texturgroesse in der App (lange Seite). Die Lackierung traegt Schrift und braucht am meisten.
@@ -91,16 +100,22 @@ def acc_lesen(pfad):
 
 
 def xml_lesen(pfad):
+    # Manche aelteren Speed-Dreams-Fahrzeugdaten (z. B. die RS-Klasse) schreiben die Attribute
+    # mit max=/min= VOR name=; der Parser darf die Reihenfolge nicht voraussetzen.
     s = re.sub(r'<!--.*?-->', '', open(pfad, encoding='utf-8').read(), flags=re.S)
     werte, pfadteile = {}, []
-    for m in re.finditer(r'<section name="([^"]+)">|</section>|<att(num|str) name="([^"]+)"([^>]*)/>', s):
+    for m in re.finditer(r'<section name="([^"]+)">|</section>|<att(num|str)\b[^>]*?/>', s):
         if m.group(1):
             pfadteile.append(m.group(1))
         elif m.group(0) == '</section>':
             pfadteile.pop()
         else:
-            v = re.search(r'val="([^"]*)"', m.group(4))
-            werte['/'.join(pfadteile + [m.group(3)])] = v.group(1) if v else ''
+            tag = m.group(0)
+            nm = re.search(r'\bname="([^"]+)"', tag)
+            if not nm:
+                continue
+            v = re.search(r'\bval="([^"]*)"', tag)
+            werte['/'.join(pfadteile + [nm.group(1)])] = v.group(1) if v else ''
     return werte
 
 
@@ -133,6 +148,24 @@ def textur_schreiben(quelle, ziel_ordner, name, max_seite):
         datei = os.path.splitext(name)[0] + '.png'
         bild.save(os.path.join(ziel_ordner, datei), optimize=True)
     return datei
+
+
+def livery_erkennen(quelle, basis):
+    """Find livery (alternate paint scheme) textures of a car: files named <basis>-<name>.png,
+    excluding the interior/rpm/speed/preview helpers. A livery shares the body's UV layout, so the
+    app swaps the body texture for the chosen livery."""
+    aus = []
+    if not basis:
+        return aus
+    for f in os.listdir(quelle):
+        m = re.match(re.escape(basis) + r'-([A-Za-z0-9]+)\.png$', f)
+        if not m:
+            continue
+        name = m.group(1).lower()
+        if name.startswith(('int', 'rpm', 'speed', 'preview')):
+            continue
+        aus.append((m.group(1), f))
+    return aus
 
 
 def main(quelle, kennung):
@@ -178,6 +211,20 @@ def main(quelle, kennung):
     if os.path.exists(os.path.join(quelle, 'shadow.png')):
         schatten = textur_schreiben(os.path.join(quelle, 'shadow.png'), ziel, 'shadow.png', 128)
 
+    # v1.6.84: alternate liveries. Each replaces the main body (paint) texture, which is the texture
+    # most body (karosserie) parts use. Written to img/autos/<id>/ and listed in auto.json as "livree".
+    basis = os.path.splitext(os.path.basename(modell))[0]
+    livery_teile = livery_erkennen(quelle, basis)
+    from collections import Counter
+    zaehl = Counter(t['tex'] for t in teile if t['rolle'] == 'karosserie')
+    lack_tex = zaehl.most_common(1)[0][0] if zaehl else None
+    livree = None
+    if livery_teile and lack_tex:
+        livree = {'paint': lack_tex, 'list': []}
+        for lid, lfile in livery_teile:
+            tex = textur_schreiben(os.path.join(quelle, lfile), ziel, lfile, TEXTUR_MAX.get('karosserie', 1024))
+            livree['list'].append({'id': lid, 'name': lid, 'tex': tex})
+
     roh = b''.join(struct.pack('<8f', *e) for e in ecken)
     pad = (-len(roh)) % 4
     roh += b'\0' * pad
@@ -193,7 +240,14 @@ def main(quelle, kennung):
     for achse, sek in (('vorn', 'Front Right Wheel'), ('hinten', 'Rear Right Wheel')):
         felge = zahl(w, sek + '/rim diameter') * 0.0254 / 2
         breite = zahl(w, sek + '/tire width') / 1000
-        flanke = breite * zahl(w, sek + '/tire height-width ratio')
+        # Some Speed Dreams models give the tyre sidewall as a height/width ratio, others as an
+        # absolute height in mm; both lead to the tyre radius used below (e.g. the NSX).
+        if w.get(sek + '/tire height-width ratio'):
+            flanke = breite * float(w[sek + '/tire height-width ratio'])
+        elif w.get(sek + '/tire height'):
+            flanke = float(w[sek + '/tire height']) / 1000
+        else:
+            raise SystemExit('fehlt in der .xml: ' + sek + '/tire height-width ratio')
         reifen[achse] = {'radius': round(felge + flanke, 4), 'breite': round(breite, 4), 'spur': round(2 * abs(zahl(w, sek + '/ypos')), 4),
                          'bodenfreiheit': zahl(w, sek + '/ride height') / 1000,
                          'mu': zahl(w, sek + '/Compounds/medium/mu', zahl(w, sek + '/mu', 1.2))}
@@ -202,6 +256,17 @@ def main(quelle, kennung):
         feder[achse] = {'k': zahl(w, sek + '/spring') * kn, 'druck': zahl(w, sek + '/slow bump') * kn,
                         'zug': zahl(w, sek + '/slow rebound') * kn, 'weg': zahl(w, sek + '/suspension course', 0.1),
                         'stab': zahl(w, stab + '/spring', 0) * kn}
+    # vfFederung integriert die Federung explizit mit hs ~ 0,002 s; die Daempfung darf die
+    # Stabilitaetsgrenze c < m/(2*hs) nicht ueberschreiten, sonst wird sie zum Anti-Daempfer,
+    # die Federung explodiert und die Karosserie taucht in die Raeder (z. B. Saxxon Hatcho RS2:
+    # slow rebound = 800 kN/(m/s)). Auf die halbe Grenze begrenzen, damit auch das Nicken und
+    # Rollen stabil bleibt; normale Autos (k = 40..200 kN/m, druck/zug < 20 kN/(m/s)) bleiben
+    # unveraendert.
+    c_grenze = zahl(w, 'Car/mass') / (2 * 0.002) / 2
+    for achse in feder.values():
+        for k in ('druck', 'zug'):
+            if achse[k] > c_grenze:
+                achse[k] = round(c_grenze, 1)
     lichter = {'brems': [], 'rueck': [], 'front': []}
     for k in range(1, 40):
         p = 'Graphic Objects/Light/%d/' % k
@@ -231,18 +296,25 @@ def main(quelle, kennung):
     meta = {
         'name': re.search(r'<params name="([^"]+)"', open(os.path.join(quelle, xmls[0]), encoding='utf-8').read()).group(1),
         'kennung': kennung, 'quelle': 'Speed Dreams, data/cars/models/' + os.path.basename(os.path.normpath(quelle)),
-        'lizenz': 'GPL-2.0-or-later (Speed Dreams)', 'koordinaten': 'm; +x links, +y oben, +z vorn',
+        'lizenz': 'Free Art License 1.3 (Modell, Texturen); GPL-2.0-or-later (Fahrzeugdaten)', 'koordinaten': 'm; +x links, +y oben, +z vorn',
         'ecken': len(ecken), 'indizes': len(indizes), 'indexAb': index_ab, 'schritt': 32,
         'teile': teile, 'schatten': schatten, 'lichter': lichter, 'physik': physik,
+        'livree': livree,
     }
     json.dump(meta, open(os.path.join(ziel, 'auto.json'), 'w', encoding='utf-8', newline='\n'), ensure_ascii=False, indent=1)
+    lizenz_text = ('%s aus Speed Dreams (%s).\n\n'
+                   'Modell und Texturen: Free Art License 1.3 (https://artlibre.org/licence/lal/en/).\n'
+                   'Fahrzeugdaten: GNU General Public License, Version 2 oder spaeter (siehe den Kopf der\n'
+                   'Speed-Dreams-Datei %s). Umgewandelt mit tools/sd_auto.py: Innenraum entfernt, Texturen\n'
+                   'verkleinert, Koordinaten gedreht.')
+    if livree:
+        lizenz_text += ' Alternative Lackierungen (%s) beigelegt.' % ', '.join(l['id'] for l in livree['list'])
+    lizenz_text += '\nhttps://artlibre.org/licence/lal/en/\nhttps://www.gnu.org/licenses/old-licenses/gpl-2.0.html\n'
     open(os.path.join(ziel, 'LIZENZ.txt'), 'w', encoding='utf-8', newline='\n').write(
-        '%s aus Speed Dreams (%s).\n\nModell, Texturen und Fahrzeugdaten: GNU General Public License, Version 2 oder\n'
-        'spaeter (siehe den Kopf der Speed-Dreams-Datei %s). Umgewandelt mit tools/sd_auto.py:\nInnenraum entfernt, '
-        'Texturen verkleinert, Koordinaten gedreht.\nhttps://www.gnu.org/licenses/old-licenses/gpl-2.0.html\n'
-        % (meta['name'], meta['quelle'], xmls[0]))
-    print('%s: %d Teile, %d Ecken, %d Dreiecke, auto.bin %d KB, Texturen %s'
-          % (meta['name'], len(teile), len(ecken), len(indizes) // 3, len(roh) // 1024, sorted(set(texturen.values()))))
+        lizenz_text % (meta['name'], meta['quelle'], xmls[0]))
+    print('%s: %d Teile, %d Ecken, %d Dreiecke, auto.bin %d KB, Texturen %s, Lackierungen %s'
+          % (meta['name'], len(teile), len(ecken), len(indizes) // 3, len(roh) // 1024,
+             sorted(set(texturen.values())), [l['id'] for l in (livree['list'] if livree else [])]))
 
 
 if __name__ == '__main__':

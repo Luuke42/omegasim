@@ -29,7 +29,7 @@ OUT = os.path.join(REPO, 'app-update.json')
 
 # Was die Web-App zur Laufzeit laedt. sw.js fehlt absichtlich: in der App meldet 91-pwa.js
 # keinen Service Worker an, er wuerde dort nur eine zweite, veraltende Ablage bilden.
-EINZELN = ['index.html', 'mp-overview.html', 'manifest.webmanifest', 'favicon.svg']
+EINZELN = ['index.html', 'mp-overview.html', 'manifest.webmanifest', 'favicon.svg', 'ar-marker-satz.html']   # v1.7.16: Marker-Satz (Marker-AR)
 ORDNER = ['icons', 'audio', 'img', 'hilfe', 'lib']   # lib/: js-aruco2 fuer die Marker-AR (v1.6.67)   # hilfe/: Anleitung virtuelles Fahren (Fenster in der Garage)
 TEXT = ('.html', '.json', '.webmanifest', '.svg', '.js', '.css', '.txt', '.md')
 

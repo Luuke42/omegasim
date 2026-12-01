@@ -157,6 +157,7 @@
     karSchliessen();
     showHudToast(t('Karriere') + ' · ' + runde.ort + ' · ' + karSessionName(session, runde));
     karTaktStellen();
+    if (typeof fahrModusVirtuell === 'function' && fahrModusVirtuell()) vfNpcFest = 3;   // v1.7.8: virtuell drei NPCs
     konsoleLosfahren();
   }
   function karriereAktiv() { return !!(karD && karD.laeuft); }

@@ -135,7 +135,8 @@ const CHALLENGES = {
   'dauer-balkonia': { runden: 100, min: 4180 },
 };
 const MODI = ['hotlap', 'rennen'];
-const PRESETS = ['pro', 'arcade'];
+// v1.7.76: Challenges fahren ab jetzt mit Pacejka ('propacejka'); 'pro' bleibt fuer die alten Zeiten gueltig.
+const PRESETS = ['pro', 'arcade', 'propacejka'];
 const MAX_ZEILEN_ANTWORT = 500;
 
 function antwort(obj) {

@@ -3785,6 +3785,7 @@
 
   .opt-slider { display: flex; align-items: center; gap: 8px; }
   .opt-slider input[type=range] { width: clamp(90px, 18vw, 180px); }
+  .vf-ui-groesse .gk-w input[type=range] { width: clamp(90px, 22vw, 200px); }
   /* Der Griff wird SELBST gezeichnet, nicht dem Browser ueberlassen.
      accent-color stand hier vorher allein, und gemessen war sie auch gesetzt: 33 von 35
      Reglern trugen rgb(90,169,255) bei color-scheme dark. Trotzdem blieb der Griff auf dem
@@ -4065,6 +4066,8 @@
   .vg-vorschau .vf-los-zeile { flex-wrap: wrap; }
   .vg-vorschau .vf-los-zeile .primary { flex: 1 1 0; min-width: 0; }
   .vf-ar-knopf { order: 3; flex: 1 1 100%; min-height: 40px; padding: 0 12px; }
+  /* v1.7.55: AR mit Marker und Gyro-AR nebeneinander unter Losfahren (ARCore, wo es das gibt, darunter) */
+  .vf-ar-knopf[data-vf="ar"], .vf-ar-knopf[data-vf="ar-gyro"] { flex: 1 1 calc(50% - 5px); min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   /* v1.1.11: Streckenbild gross zeigen (Screenshot oder lange druecken), statt nur herunterzuladen. */
   .sb-schau { position: fixed; inset: 0; z-index: 500; background: rgba(5,7,12,.95); display: flex; flex-direction: column;
     align-items: center; justify-content: center; gap: 10px; padding: max(10px, env(safe-area-inset-top)) 12px 12px; }
@@ -4097,7 +4100,8 @@
      Akzentlinie in --k-blau, kleine gesperrte Grossbuchstaben, grosse Zahlen in der schmalen App-Schrift.
      Eine Groesse (--vf-s) fuer alles, aus Breite UND Hoehe: auf dem Handy quer (800x370) etwa 13 px, am
      Desktop 17 px. Bewegt wird je Bild nur clip-path/transform (kein Layout). */
-  .vf-schicht { --vf-s: clamp(10px, calc(1.1vw + 1.2vh), 20px); --vf-bg: rgba(8,10,14,.8); --vf-linie: var(--k-blau, #00a3e0);
+  /* v1.7.68 BESTELLT: UI immer so klein wie die kleinere Touch-Fassung, Groesse per Schieber (--vf-skala, 0,8 = 100 %). */
+  .vf-schicht { --vf-s: calc(clamp(10px, calc(1.1vw + 1.2vh), 20px) * var(--vf-skala, .8)); --vf-bg: rgba(8,10,14,.8); --vf-linie: var(--k-blau, #00a3e0);
     --vf-dim: var(--k-dim, #a3acbd); font-family: var(--k-font); }
   .vf-kachel { background: var(--vf-bg); color: #f3f4f6; border-top: 2px solid var(--vf-linie); font-size: var(--vf-s);
     font-variant-numeric: tabular-nums; line-height: 1.1; }
@@ -4127,7 +4131,7 @@
     display: flex; align-items: stretch; gap: 3px; }
   /* v1.7.43 BESTELLT: "die Geschwindigkeitsanzeige etwas verkleinern, sodass sich beide nicht überschneiden" - mit
      Touch-Steuerung (vfTouchAnzeigen setzt vf-mit-touch) ist der Tacho-Block kleiner. */
-  .vf-schicht.vf-mit-touch .vf-acc { transform: translateX(-50%) scale(.8); transform-origin: 50% 100%; }
+  /* v1.7.68: die Verkleinerung gilt jetzt fuer alles (--vf-skala), hier nicht mehr zusaetzlich. */
   /* v1.7.43 BESTELLT: "Bei hochkant, kannst du das untere HUD ausblenden (Geschwindigkeit, Gang, usw)" - hochkant mit
      Touch-Steuerung passt der Block nicht zwischen Lenkfeld und Gas/Bremse. */
   @media (orientation: portrait) {
@@ -4254,9 +4258,13 @@
   .vf-tut.vf-tut-zu .vf-tut-titel { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 52vw; }
   .vf-tut.vf-tut-zu .vf-tut-bar { margin-top: 3px; height: 3px; }
   /* v1.6.44 (gnen54): Startampel im virtuellen Rennen und Start-Hinweis ausserhalb der Fahrt. */
-  .vf-ampel { position: absolute; left: 50%; top: 22%; transform: translateX(-50%); z-index: 3; pointer-events: none; display: flex; gap: 12px;
-    background: rgba(10,12,16,.88); padding: 12px 16px; border-radius: 12px; }
-  .vf-ampel > span { width: 38px; height: 38px; border-radius: 50%; background: #3a1010; box-shadow: inset 0 0 6px #000; }
+  /* v1.7.68 GEMELDET: "die overlay Startampel sollte in allen Faellen nicht ueber ihren Hintergrund hinaus gehen". Bei
+     left: 50% bekam der Kasten nur die halbe Breite als Platz, schmale Schirme quetschten ihn, und die Lampen ragten
+     heraus. Jetzt so breit wie sein Inhalt, Lampen feste Groesse aus --vf-s (hoechstens 11vw), nie geschrumpft. */
+  .vf-ampel { position: absolute; left: 50%; top: 22%; transform: translateX(-50%); z-index: 3; pointer-events: none; display: flex;
+    width: max-content; max-width: calc(100vw - 16px); box-sizing: border-box; gap: min(calc(var(--vf-s) * .8), 2.2vw);
+    background: rgba(10,12,16,.88); padding: min(calc(var(--vf-s) * .8), 2.5vw) min(calc(var(--vf-s) * 1.1), 3vw); border-radius: 12px; }
+  .vf-ampel > span { flex: 0 0 auto; width: min(calc(var(--vf-s) * 2.4), 11vw); height: min(calc(var(--vf-s) * 2.4), 11vw); border-radius: 50%; background: #3a1010; box-shadow: inset 0 0 6px #000; }
   .vf-ampel > span.an { background: #ff2a1a; box-shadow: 0 0 14px #ff3a20; }
   .vf-start-hinweis { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 99999; max-width: 90vw;
     background: #b8860b; color: #100c02; padding: 10px 16px; border-radius: 6px; font-weight: 600; text-align: center; }
@@ -4721,6 +4729,16 @@
   .tp-sek-leiste .tp-sek-text small { color: var(--muted); font-size: 11px; }
   .tp-sek-leiste .tp-sek-zahl { color: #3ddc84; font-size: 15px; white-space: nowrap; }
   body.track-sek #track-fs-host > .tp-actions { display: none; }
+  /* v1.7.64 (WIP): Deko-Editor */
+  #track-deko { position: relative; }
+  #track-deko .wip-tag { position: absolute; top: -6px; right: -8px; font-size: 7px; padding: 0 2px; }
+  #track-deko-leiste[hidden] { display: none !important; }
+  .tp-deko-leiste { gap: 8px 10px; flex-wrap: wrap; }
+  .tp-deko-leiste .tp-sek-text { display: flex; flex-direction: column; max-width: 30em; }
+  .tp-deko-leiste .tp-sek-text small { color: var(--muted); font-size: 11px; }
+  .tp-deko-leiste .tp-opt-knopf:disabled { opacity: .4; }
+  body.track-deko #track-fs-host > .tp-actions { display: none; }
+  body.track-deko #track-palette { visibility: hidden; }
   body.track-sek #track-palette { visibility: hidden; }
   /* Mit dem Sektoren-Knopf sind es 15 Knoepfe: auf 800 px Breite rutschte "Schliessen" in eine
      zweite Zeile. Schmaler Abstand und Knopf, nur auf schmalen Schirmen. */
@@ -5414,8 +5432,12 @@
     display: none; position: fixed; left: 50%; top: 50%;
     transform: translate(-50%, -50%) scale(.94);
     z-index: 60; pointer-events: none;
-    width: min(50vw, 50vh);
-    padding: clamp(8px, 1.6vw, 22px) clamp(8px, 1.6vw, 24px) clamp(10px, 2vw, 28px);
+    /* v1.7.76 GEMELDET: "die virtuelle startampel hat so ein hintergrundfeld, auf dem die punkte sind. Das feld ist kleiner
+       als die flaeche, die die punkte einnehmen." Der Kasten war fest min(50vw, 50vh) breit, die Lampen wuchsen mit der
+       Breite (6.5vw) - quer auf dem Handy (915x412) 206 px Kasten fuer ~360 px Lampen. Jetzt so breit wie sein Inhalt, und
+       Lampen, Abstaende und Rand skalieren mit der kuerzeren Seite (vmin): passt hoch, quer und gedreht (race-turn). */
+    width: max-content; max-width: 94vmin; box-sizing: border-box;
+    padding: clamp(8px, 1.6vmin, 22px) clamp(8px, 1.6vmin, 24px) clamp(10px, 2vmin, 28px);
     border-radius: 0 0 clamp(10px, 2vw, 26px) clamp(10px, 2vw, 26px);
     background: linear-gradient(180deg, #0c0e13, #05070a);
     border: 1px solid #22262f; border-top: 0;
@@ -5430,10 +5452,10 @@
   body.race-fs #race-gantry { z-index: 250; }
   body.race-fs.race-turn #ampel-overlay { transform: translate(-50%, -50%) rotate(90deg) scale(.94); }
   body.race-fs.race-turn #ampel-overlay.on { transform: translate(-50%, -50%) rotate(90deg) scale(1); }
-  .ampel-beam { display: flex; gap: clamp(6px, 1.4vw, 22px); justify-content: center; align-items: flex-end; }
-  .ampel-col { display: flex; flex-direction: column; gap: clamp(5px, 1vw, 14px); }
+  .ampel-beam { display: flex; gap: clamp(6px, 1.4vmin, 22px); justify-content: center; align-items: flex-end; }
+  .ampel-col { display: flex; flex-direction: column; gap: clamp(5px, 1vmin, 14px); }
   .ampel-lamp {
-    width: clamp(16px, 6.5vw, 84px); height: clamp(16px, 6.5vw, 84px);
+    flex: 0 0 auto; width: clamp(14px, min(6.5vw, 12vh), 84px); height: clamp(14px, min(6.5vw, 12vh), 84px);
     border-radius: 50%; background: #16181e;
     box-shadow: inset 0 0 0 1px #2b303a;
     transition: background .06s linear, box-shadow .06s linear;
@@ -6199,7 +6221,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">1.7.46</span></span>
+        <span class="foot-ver">v<span id="app-version">1.7.77</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -7104,7 +7126,7 @@
       <div class="misc-grid ch-kacheln ch-v-gitter" id="ch-v-gitter">
         <button class="misc-tile subpage-open ch-kachel ch-v-fest ch-alle" id="ch-v-alle" data-sub="ch-community" type="button"
                 title="Alle Challenges und Strecken mit Zeiten." hidden><b hidden>Community</b>
-          <b class="ch-k-name">Alle anzeigen</b>
+          <b class="ch-k-name">Alle zeigen</b>
           <span class="ch-mini" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="13" height="13"/><rect x="27" y="8" width="13" height="13"/><rect x="8" y="27" width="13" height="13"/><path d="M27 33.5h13M33.5 27v13" stroke="var(--accent)"/></svg></span>
           <em class="ch-k-anzahl" data-i18n-skip></em></button>
         <button class="misc-tile ch-kachel ch-v-fest" id="ch-v-einreichen" type="button"
@@ -7227,7 +7249,7 @@
       <h2><span id="sk-titel" data-i18n-skip></span> <span class="wip-tag">WIP</span></h2>
       <div class="sk-karte" id="sk-karte" aria-hidden="true"></div>
       <p class="muted" id="sk-fakten" data-i18n-skip></p>
-      <div class="row"><button type="button" class="primary" id="sk-laden">In den Editor laden</button></div>
+      <div class="row"><button type="button" class="primary" id="sk-zeitfahren">Zeit fahren</button><button type="button" id="sk-laden">In den Editor laden</button></div>
       <div id="sk-detail-inhalt"></div>
     </div>
     <div class="card subpage" id="sub-ch-online">
@@ -7534,6 +7556,19 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.7</span></b></p>
       <ul class="muted" id="patchnotes-17" style="padding-left:20px; line-height:1.7">
+        <li>NPC-Boxenstopp mit Tankort &#8222;Streckenrand &#252;ber Querlage&#8220;: volle Querlage, ohne Tr&#228;gheit sofort gesetzt, und das Auto zieht schon ein Bahnteil vor seinem Platz an den Rand (gehalten wird weiter auf dem Platz). T&#246;rnerschleifen virtuell: graue Boxenmauer auf dem wei&#223;en Streifen zwischen Fahrbahn und Boxengasse, mit Aufprall. Wer ein laufendes virtuelles Rennen verl&#228;sst und zur&#252;ckkehrt, landet wieder im virtuellen Fahren statt im echten Cockpit. Die Startampel der App (5 &#215; 2 Lampen) bleibt in jeder Lage in ihrem Kasten, im Querformat auf dem Handy ragten die Lampen heraus. Audi RS5 (und K&#228;fer, Spider) im Performance-Modus: die leichte Fassung beh&#228;lt die Beschriftung (DEKRA, 51, Castrol), statt sie zu verschmieren. Community: In der virtuellen Liste stehen immer alle T&#246;rnerschleifen; jede Strecke hat &#8222;Zeit fahren&#8220; (Liste und Streckenseite); &#8222;Alle zeigen&#8220; statt &#8222;Alle anzeigen&#8220;, und die Liste sortiert nach Spielern, Anzahl Zeiten oder Bahnl&#228;nge (nochmal tippen kehrt um). Challenges werden ab jetzt mit Pacejka gefahren (neue Bestenlisten). Apps Script bitte neu bereitstellen, sonst werden Pacejka-Zeiten der Challenges abgelehnt.</li>
+        <li>Virtuelles Fahren: Die Scheinwerfer leuchten nachts deutlich heller, weiter und breiter (abends und bei Bew&#246;lkung etwas mehr als mittags). Mit Ultra-Grafik fehlte nachts der Lichtkegel auf der Fahrbahn ganz; er ist jetzt da.</li>
+        <li>Virtuelles Fahren: Nachts sind die Sterne deutlich zu sehen (gr&#246;&#223;er, heller, etwas mehr), und &#8222;Bew&#246;lkt&#8220; ist klar vom klaren Himmel zu unterscheiden (grau verhangener Himmel, dichtere graue Wolken).</li>
+        <li>Virtuelles Fahren: Neue Tageszeit &#8222;Nacht&#8220; (Mondlicht, Sterne, das Licht der Autos ist an) und eine eigene Wahl &#8222;Himmel&#8220;: klar oder bew&#246;lkt (graue Wolkendecke, ged&#228;mpfte Sonne), unabh&#228;ngig von der Tageszeit, beide in Optionen &gt; Virtuell &gt; Darstellung. Flutlichter aus dem Deko-Editor leuchten jetzt wie die Scheinwerfer der Autos: helle Lampen und ein Lichtfleck auf der Strecke, abends und nachts voll. Im Deko-Editor zeigt ein Pfeil, wohin jedes Objekt schaut (Trib&#252;ne und Flutlicht zur Strecke, die Lampen der Startampel zu den anfahrenden Autos); die Mauer zeigt eine Linie in L&#228;ngsrichtung.</li>
+        <li>Virtuelles Fahren: R3 am Gamepad stellt eine gedrehte Kamera wieder gerade und macht dabei weiterhin die Lichthupe. Eine Startampel aus dem Deko-Editor leuchtet jetzt mit der Startampel des Rennens (eine Lampe je Sekunde, alle aus = Start). Die eingeblendete Startampel bleibt auf jedem Bildschirm in ihrem dunklen Kasten (vorher ragten die Lampen auf schmalen Schirmen heraus). Alle Anzeigen der Fahrt sind jetzt so kompakt wie bisher nur mit Touch-Steuerung; in Optionen &gt; Virtuell &gt; Darstellung stellt &#8222;Gr&#246;&#223;e der Anzeigen&#8220; sie zwischen 60 und 130 % ein.</li>
+        <li>Gyro-AR (WIP) ruhiger: Die Strecke kippt nicht mehr um (wie ein Kippbild), zuckt nicht mehr und wackelt deutlich weniger. Die Lage wird jetzt von der vorigen aus fortgeschrieben und an den Bodenpunkten verfeinert, die Schwerkraft aus dem Lagesensor h&#228;lt die Neigung fest. Das Kamerabild l&#228;uft immer mit voller Bildrate, die Strecke dreht zwischen den Bodenmessungen mit dem Kreisel mit, und neue Messungen werden weich eingemischt. Die Kn&#246;pfe Platzieren (Stecknadel), Handyh&#246;he und Ma&#223;stab sitzen jetzt oben in der Knopfleiste und verschwinden mit &#8222;Kn&#246;pfe ausblenden&#8220;.</li>
+        <li>Neu im Streckeneditor: der Deko-Editor (WIP, Knopf &#8222;Deko&#8220; neben &#8222;Sektoren&#8220;). W&#228;hle Startampel, Mauer, Flutlicht oder Trib&#252;ne und tippe auf die Karte, um sie neben die gebaute Strecke zu stellen. Ein Objekt antippen w&#228;hlt es aus; dann setzt ein Tipp auf die Karte es dorthin, die Pfeile drehen es in 15-Grad-Schritten (Q/E), &#8222;L&#246;schen&#8220; entfernt es. Auf Fahrbahn und Randstein l&#228;sst sich nichts stellen; die Startampel rastet quer &#252;ber der Fahrbahn ein, Trib&#252;nen und Flutlichter schauen zur Strecke. Beim virtuellen Fahren stehen die Objekte in 3D an der Strecke, und Autos prallen an Mauer, Ampelpfosten, Mastfu&#223; und Trib&#252;ne ab (frontal fast bis zum Stillstand, streifend kaum gebremst). Die Deko geh&#246;rt zur Strecke und wird beim Speichern der Strecke mitgespeichert.</li>
+        <li>Gyro-AR (WIP) wackelt nicht mehr: Die Strecke haftet jetzt am Boden im Kamerabild. Beim Platzieren sucht die App markante Punkte auf dem Boden und verfolgt sie in jedem Bild; daraus berechnet sie, wo die Kamera steht. Gezeigt wird genau das Bild, das ausgewertet wurde, deshalb l&#228;uft die Strecke dem Bild nicht mehr voraus oder hinterher. Du kannst damit auch umhergehen, solange der Boden Muster hat (Teppich, Holz, Fugen). Auf glattem einfarbigem Boden h&#228;lt der Kreisel die Strecke kurz, danach wieder nur der Lagesensor. Unten links zeigt eine Zeile, woher die Lage gerade kommt und wie viele Bodenpunkte passen.</li>
+        <li>Virtuelles Fahren (aus PR 24 von gnen54): Die Autos haben jetzt ihre echte 1:50-Gr&#246;&#223;e aus den Ma&#223;en des jeweiligen Modells (vorher war jedes Auto pauschal gut 10 cm lang); Kollision, Randstein und Kameras rechnen mit diesen Ma&#223;en. Die T&#246;rnerschleifen haben ihre echte Bahnbreite (280 bzw. 268 mm). Neu ist die T&#246;rnerschleife V3 als dritte Rollrennstrecke mit Startaufstellung, Boxen, Pfeil und gestrichelter Ein- und Ausfahrt; die T&#246;rnerschleife 2.0 bekommt dieselben Markierungen. Vor der Boxeneinfahrt der Rollrennstrecken steht &#8222;PIT&#8220; auf der Fahrbahn.</li>
+        <li>Virtuelle Garage: Zwei AR-Kn&#246;pfe nebeneinander, &#8222;AR mit Marker&#8220; (wie bisher mit dem ausgedruckten Marker) und neu &#8222;Gyro-AR&#8220; (WIP): AR ohne Marker und ohne ARCore, in der App und im Browser. Handy schr&#228;g auf den Boden richten und &#8222;Hier platzieren&#8220; tippen; Start/Ziel liegt dann dort, wo die Bildmitte den Boden trifft, und die Strecke f&#252;hrt von dir weg. Beim Drehen und Neigen des Handys bleibt sie liegen. Verfolgt wird nur die Drehung, nicht die Bewegung: gehst du umher, wandert die Strecke mit, dann &#8222;Neu platzieren&#8220;. &#8222;Handyh&#246;he&#8220; (40 bis 160 cm) stellt ein, wie hoch du das Handy h&#228;ltst, &#8222;Ma&#223;stab&#8220; wie bei der Marker-AR. Wo Chrome AR mit ARCore anbietet, gibt es daf&#252;r einen dritten Knopf &#8222;AR mit ARCore&#8220;.</li>
+        <li>Virtuelles Fahren: Die Boxengasse ist jetzt genauso breit wie im Editor (vorher etwa 15 % breiter, auf der Ersatzstrecke Balkonia kam sie dadurch anderen Teilen zu nah). Gras w&#228;chst nicht mehr in der Boxenbucht.</li>
+        <li>Intern: Der Selbsttest Kontrast (WCAG) misst Emoji und reine Zierde nicht mehr (die Flagge im Sprachknopf, das gro&#223;e Omega hinter dem Titel) und ist damit gr&#252;n. Alle anderen Texte der Startseite erf&#252;llen den Mindestkontrast.</li>
+        <li>Intern: Die Ausgabe ManyLaps (eigenes Repo) bekommt eigene Schalter f&#252;r Randsteinfarben und feste Fahrdaten. In OmegaSim &#228;ndert sich dadurch nichts.</li>
         <li>FAHREN: Neues Bild auf der Startkachel im Modus Virtuell (Startgerade von oben).</li>
         <li>Virtuell: Das Lenkfeld auf dem Touchscreen ist niedriger und der Tacho-Block mit Touch-Steuerung kleiner, damit sich beide nicht mehr &#252;berschneiden; hochkant ist das untere HUD (Tempo, Gang, Drehzahl) mit Touch-Steuerung ausgeblendet. Ultra: kein Verschwimmen mehr in der TV- und den Randkameras (die Tiefenunsch&#228;rfe ist aus). Android-App: Die APK ist deutlich kleiner (vorher 112 MB). Die gro&#223;en vollen Modelle von VW Caravelle, Spider NG1, Porsche 992 GT3 R und VW K&#228;fer sind nicht mehr eingebaut; diese Autos fahren nach einer Neuinstallation mit ihrer leichten Fassung, bis die n&#228;chste Aktualisierung in der App die vollen Modelle nachl&#228;dt. Im Browser &#228;ndert sich nichts.</li>
         <li>Virtuell: Neues Untermen&#252; Optionen &gt; Darstellung (WIP) mit Grafik, Fahrbahn, Boden, Tageszeit und Kamera; Optionen &gt; Virtuell ist in Steuerung, Strecke und Regeln und Ton gegliedert; die Garage beh&#228;lt Auto, Lackfarbe, Strecke, Handling, Reifen und NPCs. Die Fahrbahn wird je Streckenart gew&#228;hlt: gebaute Bahn ab Werk Carrera-Kunststoff, T&#246;rnerringe ab Werk Asphalt. Der Carrera-Kunststoff ist dunkler und gl&#228;nzender, und die Trapeze des Sensormusters der echten Bahnteile scheinen schwach durch. Touch: Gas/Bremse niedriger, das Lenkfeld ein abgerundetes Rechteck statt eines Kreises, die Sticks des RC Heli etwas gr&#246;&#223;er. Die Karte des virtuellen Tutorials ist klein am oberen Rand und l&#228;sst sich mit &#9662;/&#9652; auf- und zuklappen. Startseite: kein Tutorial-Knopf mehr (das Tutorial steckt in der FAHREN-Kachel), neuer Slogan &#8222;Die offene Simulation f&#252;r echte und virtuelle Rennen&#8220;. Echtes Tutorial: &#8222;F&#252;r die Einf&#252;hrung brauchst du ein verbundenes Carrera Hybrid Auto und einen Controller&#8220; (Text und Stimme).</li>
@@ -14463,6 +14498,19 @@
           <button type="button" class="tp-opt-knopf primary" id="track-sek-fertig">Fertig</button>
           <button type="button" class="tp-opt-knopf" id="track-sek-abbrechen">Abbrechen</button>
         </div>
+        <!-- v1.7.64 (WIP): Deko-Editor ersetzt solange die Aktionsleiste (body.track-deko, 60k-deko.js). -->
+        <div class="tp-bar tp-deko-leiste" id="track-deko-leiste" hidden>
+          <span class="tp-sek-text"><b>Deko <span class="wip-tag">WIP</span></b>
+            <small id="track-deko-info" data-i18n-skip></small></span>
+          <button type="button" class="tp-opt-knopf" data-deko="ampel">Startampel</button>
+          <button type="button" class="tp-opt-knopf" data-deko="mauer">Mauer</button>
+          <button type="button" class="tp-opt-knopf" data-deko="flutlicht">Flutlicht</button>
+          <button type="button" class="tp-opt-knopf" data-deko="tribuene">Tribüne</button>
+          <button type="button" class="tp-opt-knopf" id="track-deko-links" title="Nach links drehen (Q)" aria-label="Nach links drehen">&#10226; 15°</button>
+          <button type="button" class="tp-opt-knopf" id="track-deko-rechts" title="Nach rechts drehen (E)" aria-label="Nach rechts drehen">15° &#10227;</button>
+          <button type="button" class="tp-opt-knopf" id="track-deko-weg">Löschen</button>
+          <button type="button" class="tp-opt-knopf primary" id="track-deko-fertig">Fertig</button>
+        </div>
         <div class="tp-bar tp-actions">
           <!-- Speichern (BESTELLT): oben LINKS, damit man nicht aus Versehen auf
                "Schliessen" statt "Speichern" klickt. Fragt nach einem Namen; bleibt das Feld
@@ -14531,6 +14579,12 @@
                  stroke-linecap="round" aria-hidden="true"><path d="M3 17c4-9 14-9 18 0"/>
               <path class="tp-akzent" d="M8.2 9.8l1.6 2.8M15.8 9.8l-1.6 2.8" stroke="#3ddc84"/></svg>
             <span class="tp-cap">Sektoren</span><span class="wip-tag">WIP</span></button>
+          <!-- v1.7.64 BESTELLT: "zusaetzlich zum streckeneditor bitte einen deko-editor einfuegen" -->
+          <button class="tp-btn" id="track-deko" title="Deko: Startampel, Mauer, Flutlicht und Tribüne an die Strecke stellen" aria-label="Deko-Editor">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V9l8-5 8 5v11"/>
+              <path d="M8 20v-6h8v6"/><path class="tp-akzent" d="M10 10h4" stroke="#f2d64b"/></svg>
+            <span class="tp-cap">Deko</span><span class="wip-tag">WIP</span></button>
           <button class="tp-btn" id="track-random" title="Zuf&auml;llige Strecke aus den vorhandenen Teilen bauen" aria-label="Zufaellige Strecke bauen">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

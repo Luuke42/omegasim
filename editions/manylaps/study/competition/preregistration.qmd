@@ -1,0 +1,139 @@
+---
+title: "ManyLaps study 3: Do players drive faster with an opponent?"
+subtitle: "Preregistration (draft) of a replication of Triplett (1898) in a virtual racing game"
+date: 2026-12-01
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    toc-location: left
+    number-sections: true
+    embed-resources: true
+    code-fold: false
+    code-tools: true
+    theme: cosmo
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+```{r setup}
+#| include: false
+source("analysis.R")
+library(pwr)
+```
+
+::: {.callout-warning}
+**Draft.** This preregistration is not final and not yet submitted. The study runs in test mode: no data is collected
+until an ethics approval exists. All results below come from simulated mock data (`mock_data.csv`).
+:::
+
+# Summary
+
+Triplett (1898) noticed that racing cyclists were faster with a pacemaker or an opponent than alone, and tested the idea
+in what is often called the first experiment of social psychology. Here players drive one practice lap alone and then
+three timed laps, either alone or with one opponent car on the track. We compare their lap times.
+
+# Original study
+
+| | |
+|---|---|
+| Reference | Triplett, N. (1898). The dynamogenic factors in pacemaking and competition. *The American Journal of Psychology, 9*(4), 507-533. |
+| Observation | Official cycling records were faster with a pacemaker and in races than in unpaced trials against the clock. |
+| Experiment | Children turned fishing reels as fast as possible, alone and in pairs competing with each other. Many were faster in competition. |
+| Later work | A reanalysis of the reel data (Strube, 2005) found the effect small and not reliable. Social facilitation research since Zajonc (1965) suggests that the presence of others helps on easy, well-learned tasks and can hurt on difficult ones. |
+
+: The original study. Details and numbers are to be verified against the sources before submission. {tbl-colwidths="[25,75]"}
+
+# Replication
+
+Players open the study from the ManyLaps start page, choose a car model (all drive the same), and drive one practice lap
+alone. They are randomly assigned to drive the three timed laps alone or with one opponent car (a Vulture V5.R driven by
+the game). All other conditions are identical: same track, same handling, dry weather, no settings.
+
+## Comparison with the original
+
+| Aspect | Original (Triplett, 1898) | Replication (ManyLaps) |
+|---|---|---|
+| Task | Turning a fishing reel; cycling records | Driving laps in a virtual racing game |
+| Co-actor | Another child or another cyclist | One computer-controlled opponent car |
+| Design | Within subjects (alone and in competition) | Between subjects, random assignment, practice lap as covariate |
+| Outcome | Time to complete the task | Mean of three timed laps |
+| Setting | Laboratory and race track | Browser game, alone at home |
+
+The opponent can also block or touch the player's car. A faster time with the opponent therefore tests the net effect
+of driving with another car, not a pure audience effect.
+
+# Hypotheses
+
+- **H1 (replication).** The mean timed lap is faster with an opponent than alone, controlling for the practice lap.
+- **H1b (secondary).** The same comparison without the covariate.
+
+# Design and measures
+
+- **Condition** (`bedingung`): alone or opponent, randomly assigned with equal probability.
+- **Outcome** (`mittel_ms`): mean of the three timed laps, log transformed.
+- **Covariate** (`uebung_ms`): practice lap, always driven alone, log transformed.
+- **Counting**: only the first run of each participant counts.
+
+# Sampling plan
+
+```{r power}
+h1 <- pwr.t.test(d = 0.3, sig.level = 0.05, power = 0.80, type = "two.sample", alternative = "greater")
+ceiling(h1$n)
+```
+
+We aim for **150 included participants per condition** (300 in total). Without the covariate this gives power .80 for
+d = 0.3; the practice lap explains much of the variance in lap times, so the ANCOVA has more power. Data collection
+stops when 300 participants are included or after 12 months.
+
+# Exclusion criteria
+
+1. Not the first run of the participant in this study.
+2. Younger than 18.
+3. Missing practice lap or timed laps.
+4. Practice lap or mean timed lap more than 3.5 median absolute deviations above the median.
+
+# Analysis on mock data
+
+```{r data}
+d_all <- simulate_mock_data()
+write.csv(d_all, "mock_data.csv", row.names = FALSE)
+ex <- apply_exclusions(d_all)
+d <- ex$data
+ex$steps
+table(d$bedingung)
+```
+
+## H1: faster with an opponent
+
+```{r h1}
+r1 <- test_h1(d)
+r1$fit$coefficients
+```
+
+With an opponent the mean lap was `r round(-r1$percent, 1)` % faster after adjusting for the practice lap
+(one-sided p `r fmt_p(r1$p)`).
+
+```{r h1b}
+test_h1b(d)
+```
+
+```{r h1-plot}
+#| fig-cap: "Mean timed lap against the practice lap by condition (mock data)."
+plot(d$uebung_ms / 1000, d$mittel_ms / 1000, pch = ifelse(d$bedingung == "gegner", 16, 1),
+     xlab = "Practice lap (s)", ylab = "Mean timed lap (s)")
+legend("topleft", c("alone", "opponent"), pch = c(1, 16), bty = "n")
+```
+
+# Deviations and data sharing
+
+Any deviation from this plan will be reported. Anonymised data and this analysis code will be published in the
+ManyLaps repository once the study is complete.
+
+# Session information
+
+```{r session}
+sessionInfo()$R.version$version.string
+```

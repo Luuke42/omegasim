@@ -1,8 +1,8 @@
 {
- "lod": "Performance-Fassung: 101148 statt 197162 Dreiecke (tools/modell_perf.py, Quadrik)",
- "ecken": 92777,
- "indizes": 303444,
- "indexAb": 2968864,
+ "lod": "Performance-Fassung: 95450 statt 197162 Dreiecke (tools/modell_perf.py, Quadrik)",
+ "ecken": 89313,
+ "indizes": 286350,
+ "indexAb": 2858016,
  "teile": [
   {
    "name": "Karosserie",
@@ -10,68 +10,68 @@
    "gruppe": "auto",
    "tex": "spider_gelb.png",
    "ecke0": 0,
-   "ecken": 20869,
+   "ecken": 9737,
    "index0": 0,
-   "indizes": 68556
+   "indizes": 31890
   },
   {
    "name": "Heck",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "spider_schwarz.png",
-   "ecke0": 20869,
-   "ecken": 11772,
-   "index0": 68556,
-   "indizes": 41424
+   "ecke0": 9737,
+   "ecken": 5293,
+   "index0": 31890,
+   "indizes": 19296
   },
   {
    "name": "Chassis",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "spider_schwarz.png",
-   "ecke0": 32641,
-   "ecken": 3929,
-   "index0": 109980,
-   "indizes": 13332
+   "ecke0": 15030,
+   "ecken": 1445,
+   "index0": 51186,
+   "indizes": 7038
   },
   {
    "name": "Frontspoiler",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "spider_schwarz.png",
-   "ecke0": 36570,
-   "ecken": 3851,
-   "index0": 123312,
-   "indizes": 20454
+   "ecke0": 16475,
+   "ecken": 2414,
+   "index0": 58224,
+   "indizes": 10053
   },
   {
    "name": "Anbauteile",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "spider_schwarz.png",
-   "ecke0": 40421,
-   "ecken": 12193,
-   "index0": 143766,
-   "indizes": 42603
+   "ecke0": 18889,
+   "ecken": 5362,
+   "index0": 68277,
+   "indizes": 19752
   },
   {
    "name": "Cockpit",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "spider_cockpit.png",
-   "ecke0": 52614,
-   "ecken": 10316,
-   "index0": 186369,
-   "indizes": 29682
+   "ecke0": 24251,
+   "ecken": 4341,
+   "index0": 88029,
+   "indizes": 13896
   },
   {
    "name": "Scheinwerfer",
    "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "spider_reflektor.png",
-   "ecke0": 62930,
+   "ecke0": 28592,
    "ecken": 4718,
-   "index0": 216051,
+   "index0": 101925,
    "indizes": 9120
   },
   {
@@ -79,9 +79,9 @@
    "rolle": "scheinwerferglas",
    "gruppe": "auto",
    "tex": "spider_scheinwerfer.png",
-   "ecke0": 67648,
+   "ecke0": 33310,
    "ecken": 954,
-   "index0": 225171,
+   "index0": 111045,
    "indizes": 1680
   },
   {
@@ -89,9 +89,9 @@
    "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "spider_ruecklicht.png",
-   "ecke0": 68602,
+   "ecke0": 34264,
    "ecken": 1003,
-   "index0": 226851,
+   "index0": 112725,
    "indizes": 4776
   },
   {
@@ -99,9 +99,9 @@
    "rolle": "scheinwerferglas",
    "gruppe": "auto",
    "tex": "spider_ruecklichtglas.png",
-   "ecke0": 69605,
+   "ecke0": 35267,
    "ecken": 1014,
-   "index0": 231627,
+   "index0": 117501,
    "indizes": 4776
   },
   {
@@ -110,10 +110,10 @@
    "gruppe": "rad",
    "tex": "spider_reifen.png",
    "achse": "vorn",
-   "ecke0": 70619,
-   "ecken": 7390,
-   "index0": 236403,
-   "indizes": 17997
+   "ecke0": 36281,
+   "ecken": 28827,
+   "index0": 122277,
+   "indizes": 75483
   },
   {
    "name": "Felge vorn",
@@ -121,10 +121,10 @@
    "gruppe": "rad",
    "tex": "spider_felge.png",
    "achse": "vorn",
-   "ecke0": 78009,
-   "ecken": 6307,
-   "index0": 254400,
-   "indizes": 18000
+   "ecke0": 65108,
+   "ecken": 11939,
+   "index0": 197760,
+   "indizes": 41235
   },
   {
    "name": "Reifen hinten",
@@ -132,10 +132,10 @@
    "gruppe": "rad",
    "tex": "spider_reifen.png",
    "achse": "hinten",
-   "ecke0": 84316,
-   "ecken": 2708,
-   "index0": 272400,
-   "indizes": 13044
+   "ecke0": 77047,
+   "ecken": 1228,
+   "index0": 238995,
+   "indizes": 6042
   },
   {
    "name": "Felge hinten",
@@ -143,10 +143,10 @@
    "gruppe": "rad",
    "tex": "spider_felge.png",
    "achse": "hinten",
-   "ecke0": 87024,
-   "ecken": 5753,
-   "index0": 285444,
-   "indizes": 18000
+   "ecke0": 78275,
+   "ecken": 11038,
+   "index0": 245037,
+   "indizes": 41313
   }
  ]
 }

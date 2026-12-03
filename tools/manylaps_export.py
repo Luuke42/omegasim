@@ -60,6 +60,43 @@ def klang():
     return {'audio/loops.json': loops, 'audio/fx.json': fx2}, sorted(dateien)
 
 
+def autos_und_studien():
+    """Die Speed-Dreams-Modelle der Autowahl (ML_AUTOS in 98z-manylaps.js, alle Dateien ihres Ordners) und der Ordner
+    study/ (Praeregistrierungen, Analysecode, Scheindaten), als Liste (Quelle in btsr, Pfad im Ziel)."""
+    import re
+    with open(os.path.join(AUSGABE, '98z-manylaps.js'), encoding='utf-8') as f:
+        js = f.read()
+    m = re.search(r'const ML_AUTOS = \[([^\]]*)\]', js)
+    if not m:
+        raise SystemExit('FEHLER: ML_AUTOS nicht gefunden')
+    paare = []
+    for id_ in re.findall(r"'([a-z0-9]+)'", m.group(1)):
+        ordner = os.path.join(REPO, 'img', 'autos', id_)
+        if not os.path.isdir(ordner):
+            raise SystemExit('FEHLER: Modell %s fehlt' % id_)
+        for n in sorted(os.listdir(ordner)):
+            if os.path.isfile(os.path.join(ordner, n)):
+                paare.append((os.path.join(ordner, n), 'img/autos/%s/%s' % (id_, n)))
+    # Bilder des Ladebilds (editions/manylaps/lade.html): url(...) und href="img/..." - sie laden oft erst, wenn das Ladebild
+    # schon weg ist, und fehlen dann in der aufgezeichneten Liste.
+    with open(os.path.join(AUSGABE, 'lade.html'), encoding='utf-8') as f:
+        lade = f.read()
+    for rel in sorted(set(re.findall(r'url\((img/[^)]+)\)', lade) + re.findall(r'href="(img/[^"]+)"', lade))):
+        paare.append((os.path.join(REPO, *rel.split('/')), rel))
+    # Bilder der Studienkarten (ML_STUDIEN bild: img/manylaps/studie-<id>.jpg), Aufnahmen aus dem virtuellen Fahren.
+    bilder = os.path.join(AUSGABE, 'img')
+    for n in sorted(os.listdir(bilder)) if os.path.isdir(bilder) else []:
+        if n.lower().endswith(('.jpg', '.png', '.webp')):
+            paare.append((os.path.join(bilder, n), 'img/manylaps/' + n))
+    studie = os.path.join(AUSGABE, 'study')
+    for wurzel, ordner, dateien in os.walk(studie):
+        ordner[:] = [o for o in ordner if not o.endswith('_files') and not o.startswith('.')]
+        for n in sorted(dateien):
+            q = os.path.join(wurzel, n)
+            paare.append((q, 'study/' + os.path.relpath(q, studie).replace(os.sep, '/')))
+    return paare
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--ziel', required=True, help='Zielordner (z. B. der lokale Klon von manylaps)')
@@ -72,7 +109,8 @@ def main():
     if not os.path.isfile(seite):
         raise SystemExit('FEHLER: erst python tools/build_manylaps.py')
     manifeste, klangdateien = klang()
-    soll = ['index.html', 'README.md', '.nojekyll', 'BUILD.txt'] + liste() + list(manifeste) + klangdateien
+    extra = autos_und_studien()
+    soll = ['index.html', 'README.md', '.nojekyll', 'BUILD.txt'] + liste() + list(manifeste) + klangdateien + [z for _q, z in extra]
     os.makedirs(ziel, exist_ok=True)
     # Veraltetes entfernen (nie .git).
     behalten = set(soll) | set(a.behalten)
@@ -100,6 +138,10 @@ def main():
         z = os.path.join(ziel, rel)
         os.makedirs(os.path.dirname(z), exist_ok=True)
         shutil.copyfile(q, z)
+    for q, rel in extra:
+        z = os.path.join(ziel, rel)
+        os.makedirs(os.path.dirname(z), exist_ok=True)
+        shutil.copyfile(q, z)
     try:
         commit = subprocess.check_output(['git', 'rev-parse', '--short', 'HEAD'], cwd=REPO, text=True).strip()
         sauber = not subprocess.check_output(['git', 'status', '--porcelain', '--', 'src', 'editions', 'tools'], cwd=REPO, text=True).strip()
@@ -108,6 +150,7 @@ def main():
     with open(os.path.join(ziel, 'BUILD.txt'), 'w', encoding='utf-8', newline='\n') as f:
         f.write('Built from LukasRoeseler/btsr commit %s%s on %s with tools/build_manylaps.py and tools/manylaps_export.py.\n'
                 % (commit, '' if sauber else ' (plus uncommitted changes)', datetime.date.today().isoformat()))
+    soll = sorted(set(soll))
     groesse = sum(os.path.getsize(os.path.join(ziel, r)) for r in soll if os.path.isfile(os.path.join(ziel, r)))
     print('%d Dateien, %.1f MB -> %s' % (len(soll), groesse / 1e6, ziel))
 

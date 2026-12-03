@@ -670,7 +670,46 @@
     tx.appendChild(b); tx.appendChild(em);
     auf.appendChild(tx);
     row.appendChild(auf);
+    // v1.7.76 BESTELLT: "Ausserdem moechte ich den 'Zeit fahren' button ueberall haben."
+    const z = document.createElement('button');
+    z.type = 'button';
+    z.className = 'sk-zeitfahren';
+    z.textContent = t('Zeit fahren');
+    z.onclick = () => skZeitFahren(s);
+    row.appendChild(z);
     return row;
+  }
+  // Eine Strecke der Liste auf Zeit fahren: echte Bahn = Strecke in den Editor und Bestzeit-Rennen; virtuell = gebaute
+  // Strecke oder Toernerschleife (frei:<id>, ggf. Gegenrichtung) direkt starten, ebenfalls als Bestzeit.
+  function skZeitFahren(s) {
+    if (!s) return false;
+    if (kRennenLaeuft()) { showHudToast(t('Erst das laufende Rennen beenden')); return false; }
+    if (typeof challengeLaeuft === 'function' && challengeLaeuft()) { showHudToast(t('Erst die laufende Challenge beenden')); return false; }
+    const key = String(s.strecke || ''), code = skCodeTeil(key), virt = skIstV(key);
+    const rm = $('race-mode');
+    if (rm && [...rm.options].some((o) => o.value === 'bestzeit')) { rm.value = 'bestzeit'; rm.dispatchEvent(new Event('change', { bubbles: true })); }
+    if (code.indexOf('frei:') === 0) {
+      const teile = code.slice(5).split('|'), id = teile[0];
+      if (typeof VF_FREIE === 'undefined' || !VF_FREIE[id]) return false;
+      if (typeof fahrModusSetzen === 'function' && !fahrModusVirtuell()) fahrModusSetzen('virtuell');
+      vfStreckeSetzen(id);
+      try { localStorage.setItem(VF_RICHTUNG_STORE, teile.indexOf('gegen') >= 0 ? 'gegen' : 'normal'); } catch (e) { /* egal */ }
+      return vfFreiLaden(id).then(() => virtuellStarten({}), () => false);
+    }
+    const p = codeToTrack(code);
+    if (!p) return false;
+    currentTrackTiles = p.tiles;
+    trackRotationDeg = 0;
+    if ($('track-name')) $('track-name').value = s.name || '';
+    refreshTrackPreview();
+    if (virt) {
+      if (typeof fahrModusSetzen === 'function' && !fahrModusVirtuell()) fahrModusSetzen('virtuell');
+      if (typeof vfStreckeSetzen === 'function') vfStreckeSetzen('');
+      return virtuellStarten({ tiles: p.tiles });
+    }
+    if (typeof konsoleZeige === 'function') konsoleZeige('fahren');
+    if (typeof konsoleLosfahren === 'function') konsoleLosfahren();
+    return true;
   }
   // Eine Strecke aus der Liste: Karte, Zeiten, In den Editor laden.
   let skDetail = null;
@@ -723,6 +762,7 @@
   if ($('on-sync')) $('on-sync').addEventListener('change', () => skOptSetzen({ sync: !!$('on-sync').checked, gefragt: true }));
   if ($('sk-zurueck')) $('sk-zurueck').addEventListener('click', () => showSubpage('ch-community'));
   if ($('sk-laden')) $('sk-laden').addEventListener('click', skInEditorLaden);
+  if ($('sk-zeitfahren')) $('sk-zeitfahren').addEventListener('click', () => skZeitFahren(skDetail));   // v1.7.76
   if ($('sk-editor-auffrischen')) {
     $('sk-editor-auffrischen').addEventListener('click', () => {
       const tiles = currentTrackTiles || [];

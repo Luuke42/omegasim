@@ -348,6 +348,7 @@
   function vfMkAufraeumen(mk) {
     vfMkGyroStopp();   // v1.7.15
     if (!mk) return;
+    if (mk.oriH) window.removeEventListener('deviceorientation', mk.oriH);   // v1.7.55: Gyro-AR
     try { if (mk.worker) mk.worker.terminate(); } catch (e) { /* egal */ }
     try { mk.stream.getTracks().forEach((tr) => tr.stop()); } catch (e) { /* egal */ }
     try { mk.video.remove(); } catch (e) { /* egal */ }
@@ -671,6 +672,12 @@
     gl.clearColor(0, 0, 0, 1);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     const jetzt = performance.now();
+    // v1.7.55: Gyro-AR (60i-ar-gyro.js) - Kamerabild wie hier, die Lage kommt vom Lagesensor statt vom Marker.
+    if (mk.gyro) {
+      try { vfMkHintergrund(gl, mk, W, H); } catch (e) { if (!mk.hgFehler) { mk.hgFehler = e; log('Gyro-AR Hintergrund: ' + e.message, 'warn'); } }
+      vfGyMalen(gl, mk, W, H, jetzt);
+      return;
+    }
     mk.kreiselLive = vfMkGyroLive(jetzt);   // v1.7.15
     try { vfMkErkennen(mk); } catch (e) { if (!mk.fehler) { mk.fehler = e; log('Marker-AR: ' + e.message, 'warn'); } }
     try { vfMkHintergrund(gl, mk, W, H); } catch (e) { if (!mk.hgFehler) { mk.hgFehler = e; log('Marker-AR Hintergrund: ' + e.message, 'warn'); } }

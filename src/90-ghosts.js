@@ -967,6 +967,7 @@
   // left/right = steering damping (left = direct, right = sluggish).
   const DPAD = { up: 12, down: 13, left: 14, right: 15 };
   const prevDpad = { up: false, down: false, left: false, right: false };
+  let prevR3Zentrieren = false;   // v1.7.68
   let prevLightFlash = false, prevPitstop = false, prevTrackReadMode = false;
   let prevRaceStart = false, prevTrackView = false, prevResetCar = false, prevVfKamera = false;
   let prevStatus = false;
@@ -5490,8 +5491,16 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   // (npcTankort 'rand') zog mit voller Querlage bis an die Kante. Jetzt 75 % davon, also rund ein Viertel
   // weniger Querweg - dieselbe Groessenordnung wie die kalibrierte Einparkfolge (SC_EIN_RECHTS, -24 %).
   // Gerade steht das Auto dort von selbst: die Querlage fuehrt die Firmware an der Spur, ohne Radeinschlag.
-  const PIT_RAND_ORT = 0.75;
+  // v1.7.76 BESTELLT: "npc pit stops: ueber Querlage soll hier die maximale Querlage sein ohne Traegheit und mit 1 Bahnteil
+  // Vorlauf". Beim Tankort 'rand' wieder die volle Querlage (1,0), sofort gesetzt (pitRandSofort: keine Quertraegheit), und
+  // das Ziehen an den Rand beginnt ein Teil vor dem Boxenplatz (Phase 'rand' mit p.vorlauf, gehalten wird erst am Platz).
+  const PIT_RAND_ORT = 1.0;
   function pitRandQuer(p) { return p && p.ort === 'rand' ? PIT_RAND_ORT : PIT_RAND; }
+  // Querlage ohne Traegheit: Querlagen-Tankort vom Rand-Ziehen bis zum Ende der Standzeit.
+  function pitRandSofort(car) {
+    const p = car && car.ghost && car.ghost.pit;
+    return !!(p && p.ort === 'rand' && (p.phase === 'rand' || p.phase === 'halt' || p.phase === 'stand'));
+  }
   // ---- DIE BREMSPHASE IST EINE ZEIT UND KEINE SCHWELLE -------------------------------
   //
   // ZWEI ANLAEUFE HABEN DAS FALSCH GEMACHT, und die Messung sagt warum. Erst stand hier
@@ -6354,9 +6363,11 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       // v1.2.67 BESTELLT: "Fuer NPCs als Tankort 'Streckenrand ueber Querlage' einstellen (Standard sollte das
       // aktuelle sein)." Der Querlagen-Weg sind die Phasen rand > halt > stand > raus von vor v1.2.4 (pitQuer und
       // pitZiel bedienen sie weiter); Standard bleibt die Einparkfolge.
-      if (g.tileIndex === pk && npcTankort() === 'rand') {
-        p.ort = 'rand'; p.phase = 'rand'; p.at = now;
-        log(garageLabel(car) + ': zieht per Querlage an den Rand der Box.', 'info');
+      const nT = (typeof currentTrackTiles !== 'undefined' && currentTrackTiles) ? currentTrackTiles.length : 0;
+      const vorPk = nT > 1 ? (pk - 1 + nT) % nT : pk;
+      if ((g.tileIndex === pk || g.tileIndex === vorPk) && npcTankort() === 'rand') {
+        p.ort = 'rand'; p.phase = 'rand'; p.at = now; p.vorlauf = g.tileIndex !== pk;   // v1.7.76: ein Teil Vorlauf
+        log(garageLabel(car) + ': zieht per Querlage an den Rand der Box' + (p.vorlauf ? ' (ein Teil vorher).' : '.'), 'info');
         return true;
       }
       if (g.tileIndex === pk) {
@@ -6371,6 +6382,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     }
     if (p.phase === 'einparken') return true;     // die Folge laeuft (randHaltTick)
     if (p.phase === 'rand') {
+      // v1.7.76: mit Vorlauf erst am eigenen Platz weiter (dort beginnt die Zeit), bis dahin nur am Rand fahren.
+      if (p.vorlauf) { if (g.tileIndex !== pk) return true; p.vorlauf = false; p.at = now; }
       // BIS AN DEN RAND, und erst dann abbremsen - nicht blind nach PIT_RAND_MS. Ein
       // langsames Auto (kleines tempoAnteil) erreicht die Breite erst spaeter; ein
       // schnelles faehrt nach dem Erreichen die restliche Mindestzeit am Rand weiter.
@@ -12078,7 +12091,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         const querMax = Math.max(0, ghostCfg.querTempo) * dt * tempoAnteil;
         const querAlt = g.querIst === undefined ? querRohSumme : g.querIst;
         const querDiff = querRohSumme - querAlt;
-        g.querIst = Math.abs(querDiff) <= querMax
+        g.querIst = (Math.abs(querDiff) <= querMax || pitRandSofort(car))   // v1.7.76: Querlagen-Box ohne Traegheit
           ? querRohSumme
           : querAlt + Math.sign(querDiff) * querMax;
         steer = g.querIst;
@@ -12135,7 +12148,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         // das Auto selbst: bei v = 0 friert er komplett ein.
         const querSollFaktor = (1 - Math.pow(0.75, dt / (CONTROL_SEND_INTERVAL_MS / 1000)))
                               * tempoAnteil;
-        g.querSoll = (g.querSoll || 0) + (querRoh - (g.querSoll || 0)) * querSollFaktor;
+        g.querSoll = pitRandSofort(car) ? querRoh : (g.querSoll || 0) + (querRoh - (g.querSoll || 0)) * querSollFaktor;
         // BESTELLT (diese Runde): "querlage bei boxenstopps klappt nicht, die autos
         // bleiben mitten auf der strecke stehen." Gefunden bei der Umstellung des
         // Ideallinien-Vorgabewerts auf innen3: die Klemme oben (steer = min(steer, 0))
@@ -13491,6 +13504,12 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       // Kamera hat eine eigene Taste (bindings.vfkamera, unten), dazu Knopf und Taste C.
       const imVf = typeof vfAktiv === 'function' && vfAktiv();
       if (flashNow && !prevLightFlash) triggerHeadlightFlash();
+      // v1.7.68 BESTELLT: "R3 Stick auf Gamepad sollte Kamera wieder zentrieren (und gleichzeitig weiterhin Lichthupe
+      // machen)". In der virtuellen Fahrt setzt R3 (bzw. die Lichthupen-Belegung) eine gedrehte Kamera zurueck; die
+      // Lichthupe kommt trotzdem. Nicht gedreht: nur die Lichthupe (kein Kamerawechsel).
+      const r3Roh = !!(pad.mapping === 'standard' && pad.buttons && pad.buttons[11] && pad.buttons[11].pressed);
+      if (imVf && ((flashNow && !prevLightFlash) || (r3Roh && !prevR3Zentrieren)) && typeof vfKameraGedreht === 'function' && vfKameraGedreht()) vfKameraStandard();
+      prevR3Zentrieren = r3Roh;
       prevLightFlash = flashNow;
       // Rechter Stick dreht in der virtuellen Fahrt die Kamera (nur unbelegte Achsen, siehe vfStickSetzen).
       if (imVf) vfStickSetzen(pad, bindings);

@@ -1229,7 +1229,7 @@
    "zeiten": []
   },
   "wd09-brookfeld|hotlap|pro|v": {
-   "anzahl": 1,
+   "anzahl": 2,
    "zeiten": [
     {
      "auto": "Porsche 992 GT3 R (vecarz, WIP)",
@@ -1241,6 +1241,23 @@
      ],
      "zeit_ms": 17820,
      "zeitpunkt": "2026-11-30T17:17:07.330Z"
+    },
+    {
+     "auto": "Lynx 220 (Jaguar XJ220, Speed Dreams)",
+     "fahrer": "De_Olli",
+     "geraet": "g918vfrom9hxk",
+     "runden": 7,
+     "runden_ms": [
+      25565,
+      25245,
+      22950,
+      104582,
+      22228,
+      27408,
+      19575
+     ],
+     "zeit_ms": 19575,
+     "zeitpunkt": "2026-12-01T22:37:28.141Z"
     }
    ]
   },
@@ -1445,5 +1462,5 @@
    "zeiten": []
   }
  },
- "stand": "2026-12-01T02:19:02Z"
+ "stand": "2026-12-02T16:52:01Z"
 }

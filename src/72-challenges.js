@@ -296,7 +296,10 @@
   }
   // v0.8.80: Arcade entfernt. Challenges laufen nur mit dem Pro-Preset; der Schluessel der
   // Bestenliste behaelt das |pro|, damit die vorhandenen Zeiten weiter gelten.
-  const chPreset = 'pro';
+  // v1.7.76 BESTELLT: "das Fahrgefuehl statt Pro bitte Pacejka nehmen fuer die Challenges ab jetzt". Neue Bestenlisten
+  // unter |propacejka| (die Pro-Zeiten bleiben im Blatt, gelten aber fuer die neuen Listen nicht). Apps Script: PRESETS
+  // um 'propacejka' ergaenzt (neu bereitstellen, sonst lehnt es die Zeiten ab).
+  const chPreset = 'propacejka';
   let chLauf = null;               // laufende Challenge, siehe challengeStarten()
   let chWaechter = null;
   let chLetzt = null;              // letztes Ergebnis, fuer die Anzeige auf der Seite
@@ -473,7 +476,7 @@
   function chKachelRang(def) {
     let best = null;
     for (const modus of ['hotlap', 'rennen']) {
-      const schl = chSchluessel(def.id, modus, 'pro');
+      const schl = chSchluessel(def.id, modus, chPreset);
       const lok = chLokal(schl);
       const eig = lok.filter((z) => z.zeit > 0);
       if (!eig.length) continue;
@@ -875,6 +878,28 @@
     return row;
   }
   let commFilter = 'alle';          // Filter der Community-Seite: alle | challenges | strecken
+  // v1.7.76 BESTELLT: "lass mich dort zB nach Anzahl Zeiten und Spieler und Bahnlaenge sortieren". Ein zweiter Tipp auf
+  // dieselbe Sortierung kehrt die Richtung um.
+  let commSort = 'spieler', commSortAuf = false;
+  function commLaenge(e) {
+    try {
+      const code = e.art === 'challenge' ? e.tr.code : skCodeTeil(e.s.strecke);
+      if (String(code).indexOf('frei:') === 0) {
+        const id = String(code).slice(5).split('|')[0];
+        const fr = typeof vfFreiCache !== 'undefined' && vfFreiCache[id];
+        if (!fr || !fr.pts) return 0;
+        let l = 0; for (let i = 1; i < fr.pts.length; i++) l += Math.hypot(fr.pts[i].x - fr.pts[i - 1].x, fr.pts[i].y - fr.pts[i - 1].y);
+        return l / TRACK_UNITS_PER_CM / 100;
+      }
+      const p = codeToTrack(code);
+      return p ? trackLaengeM(p.tiles) : 0;
+    } catch (e2) { return 0; }
+  }
+  function commSortieren(liste) {
+    const wert = (e) => commSort === 'zeiten' ? e.laeufe : commSort === 'laenge' ? commLaenge(e) : e.spieler;
+    const r = liste.map((e, i) => [e, i, wert(e)]).sort((a, b) => (commSortAuf ? a[2] - b[2] : b[2] - a[2]) || (a[1] - b[1]));
+    return r.map((x) => x[0]);
+  }
   function communityZeichnen() {
     const bereich = $('community-bereich');
     if (!bereich) return;
@@ -922,8 +947,24 @@
       chips.appendChild(c);
     });
     bereich.appendChild(chips);
-    const eintraege = commEintraege(data).filter((e) => commFilter === 'alle'
-      || (commFilter === 'challenges' ? e.art === 'challenge' : e.art === 'strecke'));
+    // v1.7.76: Sortieren nach Spielern, Anzahl Zeiten oder Bahnlaenge.
+    const sort = document.createElement('div');
+    sort.className = 'sk-chips comm-sort';
+    sort.setAttribute('role', 'group');
+    sort.setAttribute('aria-label', t('Sortieren'));
+    [['spieler', t('Spieler')], ['zeiten', t('Anzahl Zeiten')], ['laenge', t('Bahnlänge')]].forEach(([k, txt]) => {
+      const c = document.createElement('button');
+      c.type = 'button';
+      c.className = 'sk-chip' + (commSort === k ? ' an' : '');
+      c.dataset.sort = k;
+      c.setAttribute('aria-pressed', commSort === k ? 'true' : 'false');
+      c.textContent = txt + (commSort === k ? (commSortAuf ? ' ▲' : ' ▼') : '');
+      c.onclick = () => { if (commSort === k) commSortAuf = !commSortAuf; else { commSort = k; commSortAuf = k === 'laenge' ? false : false; } communityZeichnen(); };
+      sort.appendChild(c);
+    });
+    bereich.appendChild(sort);
+    const eintraege = commSortieren(commEintraege(data).filter((e) => commFilter === 'alle'
+      || (commFilter === 'challenges' ? e.art === 'challenge' : e.art === 'strecke')));
     if (!eintraege.length) {
       const p = document.createElement('p');
       p.className = 'muted';
@@ -2226,7 +2267,7 @@
     const st = $('ch-test-status');
     if (!chOnline().url) { st.textContent = t('Erst die Adresse eintragen.'); return; }
     st.textContent = t('Prüfe …');
-    const schl = chSchluessel('oval', 'hotlap', 'pro');
+    const schl = chSchluessel('oval', 'hotlap', chPreset);
     chListeLaden(schl, true).then(() => {
       const l = chListen[schl];
       st.textContent = l && l.online ? t('Verbunden.') + ' ' + (l.anzahl || 0) + ' ' + t('Zeiten auf der Liste.')

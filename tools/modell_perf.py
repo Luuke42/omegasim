@@ -14,7 +14,13 @@ Verfahren je Teil (Teile und Texturen bleiben, nur weniger Dreiecke):
 - Normale und Texturkoordinate jeder neuen Ecke vom naechsten Originalpunkt desselben Teils (cKDTree).
 - Ecken je Teil <= 65 535 (Indizes uint16).
 
-Aufruf: python tools/modell_perf.py <ordner> <ziel_dreiecke_gesamt>
+v1.7.76 GEMELDET: "der audi rs5 im performance modus sieht uebel aus". Die Beschriftung (DEKRA, 51, Castrol) zerfiel: die
+neuen Ecken lagen an Quadrik-Orten, Normale und Texturkoordinate kamen vom naechsten Originalpunkt - an jeder
+vereinfachten Stelle verrutschte die Lackierung. Jetzt (Vorgabe, --alt fuer das alte Verfahren) wird jeder Kantenkollaps
+auf eine VORHANDENE Ecke gelegt (Halbkanten-Kollaps aus der Kollaps-Folge von fast_simplification): jede verbleibende
+Ecke ist eine Originalecke mit ihrer Texturkoordinate und Normale, die Lackierung bleibt, wo sie war.
+
+Aufruf: python tools/modell_perf.py <ordner> <ziel_dreiecke_gesamt> [--alt]
         z. B. python tools/modell_perf.py img/autos/audirs5 30000
 Setzt in auto.json "perf": "auto_perf".
 """
@@ -41,6 +47,36 @@ def lade(d):
     return meta, E, I
 
 
+HALBKANTE = True
+
+
+def halbkanten(Vk, Tk, a_t):
+    """Kollaps-Folge der Quadrik-Vereinfachung, aber jede Ecke faellt auf eine Originalecke (Union-Find). Rueckgabe
+    (V2, T2) mit Originalattributen; entartete und doppelte Dreiecke fallen weg."""
+    _P, _F, coll = fast_simplification.simplify(Vk[:, :3].astype(np.float32), Tk.astype(np.int32), target_reduction=1 - a_t,
+                                               return_collapses=True)
+    eltern = np.arange(len(Vk))
+    def wurzel(i):
+        while eltern[i] != i:
+            eltern[i] = eltern[eltern[i]]
+            i = eltern[i]
+        return i
+    for i0, i1 in coll:
+        a, b = wurzel(int(i0)), wurzel(int(i1))
+        if a != b:
+            eltern[b] = a
+    W = np.array([wurzel(i) for i in range(len(Vk))])
+    T2 = W[Tk]
+    gut = (T2[:, 0] != T2[:, 1]) & (T2[:, 1] != T2[:, 2]) & (T2[:, 0] != T2[:, 2])
+    T2 = T2[gut]
+    if len(T2):
+        T2 = np.unique(np.sort(T2, axis=1), axis=0, return_index=True)[1]
+        T2 = W[Tk][gut][np.sort(T2)]
+    bleib = np.unique(T2)
+    neu = np.full(len(Vk), -1, dtype=np.int64); neu[bleib] = np.arange(len(bleib))
+    return np.asarray(Vk[bleib], dtype=np.float32), neu[T2]
+
+
 def vereinfache_teil(V, T, a_t):
     """Jede zusammenhaengende Flaeche des Teils fuer sich mit demselben Anteil (v1.6.48: der Heckfluegel des Audi ist eine
     eigene kleine Flaeche und verschwand, wenn das ganze Teil gemeinsam vereinfacht wurde). Flaechen unter KLEIN_FLAECHE
@@ -62,7 +98,11 @@ def vereinfache_teil(V, T, a_t):
         ecken = np.unique(Tk)
         neu = np.full(len(V), -1, dtype=np.int64); neu[ecken] = np.arange(len(ecken))
         Vk = V[ecken]; Tk = neu[Tk]
-        if len(Tk) > KLEIN_FLAECHE:
+        if len(Tk) > KLEIN_FLAECHE and HALBKANTE:
+            V2, T2 = halbkanten(Vk, Tk, a_t)
+            if len(T2) >= 4:
+                Vk, Tk = V2, T2
+        elif len(Tk) > KLEIN_FLAECHE:
             P, F = fast_simplification.simplify(Vk[:, :3].astype(np.float32), Tk.astype(np.int32), target_reduction=1 - a_t)
             if len(F) >= 4:
                 nah = cKDTree(Vk[:, :3]).query(P)[1]
@@ -76,7 +116,10 @@ def main():
     if len(sys.argv) < 3:
         print(__doc__)
         return 1
+    global HALBKANTE
     d, ziel = sys.argv[1], int(sys.argv[2])
+    if '--alt' in sys.argv[3:]:
+        HALBKANTE = False
     meta, E, I = lade(d)
     gesamt = meta['indizes'] // 3
     gross = sum(t['indizes'] // 3 for t in meta['teile'] if t['indizes'] // 3 > KLEIN and t.get('rolle') not in BLEIBT)

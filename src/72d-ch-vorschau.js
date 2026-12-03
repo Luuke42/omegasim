@@ -51,6 +51,12 @@
       on.push({ strecke: k + '|v', name: (l.find((z) => z.name) || {}).name || k, fahrer: 1, beste_ms: Math.min(...l.map((z) => z.zeit)),
         beste_fahrer: l[0].fahrer || '', laeufe: l.length, eigene: true, je });
     });
+    // v1.7.76 GEMELDET: "bei virtuell fehlt toernerring". Die Rollrennstrecken (VF_FREIE) stehen immer in der Liste,
+    // auch ohne Zeiten - zum Zeitfahren und um die Bestenliste zu sehen.
+    if (typeof VF_FREIE !== 'undefined') Object.keys(VF_FREIE).forEach((id) => {
+      if (on.some((s) => String(s.strecke).indexOf('frei:' + id + '|') === 0)) return;
+      on.push({ strecke: 'frei:' + id + '|v', name: t(VF_FREIE[id].name), fahrer: 0, beste_ms: 0, beste_fahrer: '', laeufe: 0, eigene: false, je: {}, frei: true });
+    });
     return on;
   }
   function commEintraege(data, strecken) {

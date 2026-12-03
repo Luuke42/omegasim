@@ -92,8 +92,9 @@
   }
   // Wie dunkel ist es fuer Lichter (0 Mittag ohne Regen .. ~1 Abend im Regen)?
   function vfUltraDaemmer() {
-    const z = vfTz(), basis = z.id === 'abend' ? 0.85 : z.id === 'morgen' ? 0.5 : 0.18;
-    return Math.min(1.2, basis + 0.5 * vfRegenStaerke());
+    // v1.7.74: Nacht fehlte (zaehlte wie Mittag - kein Lichtkegel); jetzt am dunkelsten, bewoelkt etwas dunkler.
+    const z = vfTz(), basis = z.id === 'nacht' ? 1.6 : z.id === 'abend' ? 0.85 : z.id === 'morgen' ? 0.5 : 0.18;
+    return Math.min(1.8, basis + 0.5 * vfRegenStaerke() + (z.bedeckt ? 0.25 : 0));
   }
   function vfUltraBodenMalen(gl, pv) {
     if (!vfUltraAn() || VF.ar || VF.marker) return;
@@ -127,8 +128,8 @@
     for (const c of autos) {
       const hz = (VF.hoehe ? vfHz(c.x, c.y, c.h).z : 0) + 0.04, w = c.h * Math.PI / 180, fx = Math.sin(w), fz = -Math.cos(w), rx = Math.cos(w), rz = Math.sin(w);
       if (c.licht && daemmer > 0.25) {
-        const vorn = L * 1.9;
-        fleck(c.x + fx * vorn, hz, c.y + fz * vorn, fx, fz, L * 1.45, B * 1.15, [1.0, 0.93, 0.78], 0.16 * daemmer, 0.15, 0.6);
+        const nl = vfNachtLicht(), vorn = L * (1.9 + 0.9 * nl);
+        fleck(c.x + fx * vorn, hz, c.y + fz * vorn, fx, fz, L * (1.45 + 0.8 * nl), B * (1.15 + 0.5 * nl), [1.0, 0.93, 0.78], 0.16 * daemmer, 0.15, 0.6);
       }
       if (nass > 0.2) {
         // Spiegelstreifen der Lichter auf nasser Fahrbahn, laenglich in Blickrichtung (zur Kamera hin).
@@ -305,7 +306,7 @@
   }
   // Streifen aussen (Gegenseite der Kurve) vom Rand bis 9 Einheiten weiter, wo die Kurve eng ist; weich ein- und ausgeblendet.
   function vfUltraKiesDaten(pts, nrm) {
-    const n = pts.length, k = vfUltraKruemmung(pts), aussen = TRACK_HALF_W + TRACK_KERB_W + 0.3, breit = 9, grenze = 0.022;
+    const n = pts.length, k = vfUltraKruemmung(pts), aussen = vfHalbW() + TRACK_KERB_W + 0.3, breit = 9, grenze = 0.022;
     const a = [];
     let u = 0;
     for (let i = 0; i + 1 < n; i++) {
@@ -387,7 +388,7 @@
     gl.vertexAttribPointer(H.ap, 3, gl.FLOAT, false, 12, 0);
     gl.uniform3f(H.horizont, z.horizont[0], z.horizont[1], z.horizont[2]); gl.uniform3f(H.zenit, z.zenit[0], z.zenit[1], z.zenit[2]);
     gl.uniform3f(H.dunst, d[0], d[1], d[2]); gl.uniform3f(H.unten, un[0], un[1], un[2]); gl.uniform1f(H.umwelt, 1);
-    gl.uniform1f(H.wolken, VF_WOLKEN); gl.uniform1f(H.zeit, (performance.now() / 1000) % 10000); gl.uniform1f(H.regen, vfRegenStaerke());
+    vfHimmelWetter(gl, H); gl.uniform1f(H.zeit, (performance.now() / 1000) % 10000);   // v1.7.70
     gl.uniform2f(H.halb, 1, 1);
     const [f, r, o] = VF_UMW_SEITEN[i];
     gl.uniform3f(H.fwd, f[0], f[1], f[2]); gl.uniform3f(H.right, r[0], r[1], r[2]); gl.uniform3f(H.up, o[0], o[1], o[2]);

@@ -1,0 +1,19 @@
+{{Stand|app=1.7.48|appdatum=2026-12-01}}
+'''ManyLaps''' ist ein Forschungsprojekt: Replikationsstudien psychologischer Befunde in einem virtuellen Rennspiel. Das Motto lautet „ManyLaps: Play a virtual racing game for science!“. ManyLaps ist aus [[OmegaSim]] gebaut (gleiche Quellen, eigene Ausgabe) und läuft nur im Browser.
+
+== Aufbau ==
+* Auf der Startseite gibt man einmal Einwilligung, Alter und Geschlecht an und wählt dann eine Studie. Dort stehen auch die eigenen Ergebnisse.
+* Es gilt nur der erste Durchgang je Studie; wer nochmal spielt, wird nicht gewertet.
+* Alle fahren unter gleichen Bedingungen: eine Strecke (Balkonia ohne Boxengasse, Asphalt, rot-gelbe Randsteine), ein Fahrverhalten für alle Autos, trocken am Mittag, keine anderen Autos, keine Einstellungen. Das Auto wird über ein Bild gewählt; alle Modelle stammen aus Speed Dreams und fahren gleich.
+* Zu hören ist nur das Auto.
+
+== Studie 1 ==
+Die erste Studie wiederholt den Better-than-average-Effekt (Svenson, 1981): Die meisten Menschen halten sich für bessere Autofahrer als der Durchschnitt. Die Spieler schätzen vor und nach drei gewerteten Runden ein, wie viel Prozent der anderen schlechter fahren als sie. Die Präregistrierung mit Analysecode und Scheindaten liegt im Ordner ''study'' des Projekts.
+
+== Stand ==
+ManyLaps ist in Arbeit und läuft im Testbetrieb: Bis ein Ethikvotum vorliegt, werden keine Daten gesendet. Die Quellen liegen im Repository ''LukasRoeseler/manylaps'' auf GitHub (Link auf der [[Hauptseite]]).
+
+== Siehe auch ==
+* [[Virtuelles Fahren]]
+
+[[Kategorie:OmegaSim]]

@@ -1,0 +1,163 @@
+---
+title: "ManyLaps study 5: Do players value a car more when they chose it?"
+subtitle: "Preregistration (draft) of a replication of Langer (1975) in a virtual racing game"
+date: 2026-12-01
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    toc-location: left
+    number-sections: true
+    embed-resources: true
+    code-fold: false
+    code-tools: true
+    theme: cosmo
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+```{r setup}
+#| include: false
+source("analysis.R")
+library(pwr)
+```
+
+::: {.callout-warning}
+**Draft.** This preregistration is not final and not yet submitted. The study runs in test mode: no data is collected
+until an ethics approval exists. All results below come from simulated mock data (`mock_data.csv`).
+:::
+
+# Summary
+
+Langer (1975) found that people who chose a lottery ticket themselves asked a much higher price to sell it than people
+who were handed a ticket, although the chance of winning was the same. She called this the illusion of control. In
+ManyLaps all car models drive exactly the same, and players are told so. Half of the players choose their car, the
+other half get one drawn by lot. After a practice lap we ask how much they like driving the car and offer to swap it
+for a random other one.
+
+# Original study
+
+| | |
+|---|---|
+| Reference | Langer, E. J. (1975). The illusion of control. *Journal of Personality and Social Psychology, 32*(2), 311-328. |
+| Design (lottery experiment) | Office workers bought a lottery ticket (a football card). Some chose their card, others were handed one. Before the draw they were asked for how much they would sell it. |
+| Finding | People who had chosen their card asked a much higher price than people who had been handed one. |
+| Later work | Reluctance to exchange lottery tickets was studied by Bar-Hillel and Neter (1996) and Risen and Gilovich (2007). Klusowski, Small, and Simmons (2021) tested in many experiments whether choice causes an illusion of control. |
+
+: The original study. Details, prices and later findings are to be verified against the sources before submission. {tbl-colwidths="[25,75]"}
+
+# Replication
+
+Players open the study from the ManyLaps start page. They are randomly assigned to one of two conditions:
+
+- **Chosen** (`gewaehlt`): the usual grid of car pictures; they pick one.
+- **Drawn** (`zugelost`): "Your car was drawn by lot", with the picture of a randomly drawn car.
+
+Both groups read "All cars drive exactly the same, only the look differs." They drive one practice lap, then answer
+"How much do you like driving your car?" on a slider from 0 (not at all) to 100 (very much). Then they are offered to
+swap the car for a random other one before the three timed laps (keep or swap).
+
+## Comparison with the original
+
+| Aspect | Original (Langer, 1975) | Replication (ManyLaps) |
+|---|---|---|
+| Object | Lottery ticket (football card) | Car model in a racing game |
+| Choice | Choose a card or be handed one | Choose a car or get one drawn by lot |
+| Chance | Same winning chance for every card | All cars drive exactly the same (stated to all players) |
+| Outcome | Selling price before the draw | Liking (0 to 100) and the decision to swap |
+| Stakes | Real money (cost of the ticket, prize) | None |
+| Setting | Office, real lottery | Browser game, alone at home |
+
+Choosing lets players pick a car they find good-looking, as people in the original could pick a card they liked. The
+replication therefore tests the combined effect of choice, as the original did, not a pure effect of control.
+
+# Hypotheses
+
+- **H1 (replication).** Players who chose their car like driving it more than players whose car was drawn.
+- **H2 (replication).** Players who chose their car swap it less often.
+- **Exploratory.** Lap times do not differ between conditions (all cars drive the same).
+
+# Design and measures
+
+- **Condition** (`bedingung`): chosen or drawn, randomly assigned with equal probability.
+- **Liking** (`gefallen`): 0 to 100, after the practice lap.
+- **Swap** (`tausch`): TRUE or FALSE, after the liking question.
+- **Counting**: only the first run of each participant counts.
+
+# Sampling plan
+
+```{r power}
+h1 <- pwr.t.test(d = 0.3, sig.level = 0.05, power = 0.80, type = "two.sample", alternative = "greater")
+h2 <- pwr.2p.test(h = ES.h(0.38, 0.25), sig.level = 0.05, power = 0.80, alternative = "greater")
+c(h1 = ceiling(h1$n), h2 = ceiling(h2$n))
+```
+
+We aim for **180 included participants per condition** (360 in total). This gives power .80 for d = 0.3 on liking and
+for a difference in swap rates of 38 % against 25 %. Data collection stops when 360 participants are included or after
+12 months.
+
+# Exclusion criteria
+
+1. Not the first run of the participant in this study.
+2. Younger than 18.
+3. Missing liking rating or swap decision.
+
+Lap times are not used for exclusion, because the hypotheses do not depend on them.
+
+# Analysis on mock data
+
+```{r data}
+d_all <- simulate_mock_data()
+write.csv(d_all, "mock_data.csv", row.names = FALSE)
+ex <- apply_exclusions(d_all)
+d <- ex$data
+ex$steps
+table(d$bedingung)
+```
+
+## H1: liking
+
+```{r h1}
+r1 <- test_h1(d)
+r1$means
+r1$test
+```
+
+Players who chose their car rated it `r round(r1$means[1], 1)` against `r round(r1$means[2], 1)`
+(d = `r round(r1$d, 2)`, one-sided p `r fmt_p(r1$test$p.value)`).
+
+```{r h1-plot}
+#| fig-cap: "Liking of the car by condition (mock data)."
+boxplot(gefallen ~ factor(bedingung, levels = c("gewaehlt", "zugelost"), labels = c("chosen", "drawn")), data = d,
+        ylab = "How much do you like driving your car? (0 to 100)", xlab = "")
+```
+
+## H2: swapping
+
+```{r h2}
+r2 <- test_h2(d)
+r2$rates
+r2$test
+```
+
+`r round(100 * r2$rates[1])` % of players who chose their car swapped it, against `r round(100 * r2$rates[2])` % of
+players whose car was drawn (one-sided p `r fmt_p(r2$test$p.value)`).
+
+## Exploratory: lap times
+
+```{r explo}
+t.test(mittel_ms ~ bedingung, data = d)
+```
+
+# Deviations and data sharing
+
+Any deviation from this plan will be reported. Anonymised data and this analysis code will be published in the
+ManyLaps repository once the study is complete.
+
+# Session information
+
+```{r session}
+sessionInfo()$R.version$version.string
+```

@@ -34,7 +34,17 @@
     try { return localStorage.getItem(VF_ABSEITS_BREMSE_STORE) !== 'aus'; } catch (e) { return true; }
   }
   const VF_TAKT_MS = 45;            // Paketfolge wie ein echtes Auto
-  const VF_AUTO = { L: 9.6, B: 4.4, H: 2.4 };
+  // Autos in echter 1:50-Groesse (aus dem Fork gnen54, Vergleich mit Fusion: Autos waren zu gross). Bisher war jedes
+  // Auto pauschal 9,6 Einheiten lang (gut 10 cm echt). 1 m am Vorbild = 20 mm = 1,86 Einheiten (TRACK_UNITS_PER_CM 0,930).
+  // VF_AUTO (Kasten, Kollision, Rand) wird beim Laden des Modells auf dessen Masse gesetzt; Startwert 4,4 x 2,0 x 1,3 m.
+  const VF_EINHEITEN_JE_M = 1000 / 50 * 0.093023;
+  const VF_AUTO = { L: 4.4 * VF_EINHEITEN_JE_M, B: 2.0 * VF_EINHEITEN_JE_M, H: 1.3 * VF_EINHEITEN_JE_M };
+  function vfAutoMasseSetzen(d) {
+    if (!d || !(d.laenge > 0)) return;
+    VF_AUTO.L = d.laenge * VF_EINHEITEN_JE_M;
+    if (d.breite > 0) VF_AUTO.B = d.breite * VF_EINHEITEN_JE_M;
+    if (d.hoehe > 0) VF_AUTO.H = d.hoehe * VF_EINHEITEN_JE_M;
+  }
   const VF = { aktiv: false, car: null, vorherRolle: null, vorherSpieler: null, schicht: null, cv: null, hud: null,
                gl: null, prog: null, bahn: null, auto: null, pts: null, nrm: null, tiles: null, zu: false,
                x: 0, y: 0, h: 0, idx: 0, zaehler: 0, kachel: -2, abseits: false, abseitsSeit: 0, raf: 0, takt: 0,
@@ -109,7 +119,7 @@
       // einer gedachten Wolkendecke, die langsam zieht, und ein Schein um die Sonne. highp, wo es das gibt: das Rauschen
       // braucht die Genauigkeit (mediump liefert auf Handys Streifen).
       '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n'
-      + 'varying vec3 vdir; uniform vec3 horizont; uniform vec3 zenit; uniform float wolken; uniform float zeit; uniform float regen;'
+      + 'varying vec3 vdir; uniform vec3 horizont; uniform vec3 zenit; uniform float wolken; uniform float zeit; uniform float regen; uniform float dunkel; uniform float nacht;'
       + 'uniform vec3 dunst; uniform float umwelt; uniform vec3 unten;'
       + 'float hs(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }'
       + 'float rs(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);'
@@ -121,13 +131,19 @@
       // v1.5.94 (G3): zur Sonne hin heller und waermer in Horizontnaehe (dieselbe Farbe wie der Dunst in der Ferne).
       + ' vec2 hz = d.xz * inversesqrt(dot(d.xz, d.xz) + 0.0001); float sd = max(dot(hz, vec2(0.8137, 0.5812)), 0.0);'
       + ' c = mix(c, dunst, sd * sd * pow(1.0 - h, 3.0));'
-      + ' float s = max(dot(d, normalize(vec3(0.35, 0.9, 0.25))), 0.0); c += vec3(1.0, 0.92, 0.78) * (pow(s, 48.0) * 0.45 + pow(s, 5.0) * 0.10);'
+      // v1.7.70: Sonnenschein nachts aus, unter Wolken/Regen gedaempft.
+      + ' float s = max(dot(d, normalize(vec3(0.35, 0.9, 0.25))), 0.0); c += vec3(1.0, 0.92, 0.78) * (pow(s, 48.0) * 0.45 + pow(s, 5.0) * 0.10) * (1.0 - dunkel) * (1.0 - 0.8 * regen);'
+      + ' float dd = 0.0;'
       + ' if (d.y > 0.015 && wolken > 0.0) {'
       + '  vec2 uv = d.xz / d.y * 0.55 + vec2(zeit * 0.006, zeit * 0.002);'
       + '  float n = fbm(uv * 1.6);'
       + '  float dichte = smoothstep(0.62 - 0.22 * regen - 0.18 * wolken, 0.92, n) * smoothstep(0.015, 0.22, d.y);'
-      + '  vec3 wf = mix(mix(vec3(0.98), horizont, 0.25), vec3(0.52, 0.55, 0.60), regen) * (0.82 + 0.18 * smoothstep(0.4, 0.9, n));'
-      + '  c = mix(c, wf, clamp(dichte, 0.0, 1.0) * 0.92); }'
+      + '  vec3 wf = mix(mix(vec3(0.98), horizont, 0.25), vec3(0.52, 0.55, 0.60), regen) * (0.82 + 0.18 * smoothstep(0.4, 0.9, n)) * (1.0 - dunkel);'
+      + '  dd = clamp(dichte, 0.0, 1.0); c = mix(c, wf, dd * 0.92); }'
+      // v1.7.70: Sterne (nur nachts): ein runder Punkt in wenigen Zellen eines Gitters am Himmel, unter Wolken weg.
+      + ' if (nacht > 0.0 && d.y > 0.02) { vec2 sp = d.xz / (d.y + 0.25) * 140.0; float st = hs(floor(sp));'
+      + '  float b = step(0.994, st) * smoothstep(0.46, 0.05, length(fract(sp) - 0.5)) * (1.0 - dd) * smoothstep(0.02, 0.2, d.y);'
+      + '  c += vec3(0.9, 0.93, 1.0) * b * nacht * (1.1 + 0.9 * fract(st * 977.0)); }'
       // Nur fuer die Umgebungskarte (G2): unter dem Horizont der Boden.
       + ' if (umwelt > 0.5 && d.y < 0.0) c = mix(c, unten, smoothstep(0.0, 0.1, -d.y));'
       + ' gl_FragColor = vec4(c, 1.0); }'));
@@ -137,6 +153,7 @@
              up: gl.getUniformLocation(p, 'up'), fwd: gl.getUniformLocation(p, 'fwd'), halb: gl.getUniformLocation(p, 'halb'),
              horizont: gl.getUniformLocation(p, 'horizont'), zenit: gl.getUniformLocation(p, 'zenit'),
              wolken: gl.getUniformLocation(p, 'wolken'), zeit: gl.getUniformLocation(p, 'zeit'), regen: gl.getUniformLocation(p, 'regen'),
+             dunkel: gl.getUniformLocation(p, 'dunkel'), nacht: gl.getUniformLocation(p, 'nacht'),
              dunst: gl.getUniformLocation(p, 'dunst'), umwelt: gl.getUniformLocation(p, 'umwelt'), unten: gl.getUniformLocation(p, 'unten') };
   }
   function vfHimmel(gl) {
@@ -635,15 +652,19 @@
     const g = cv.getContext('2d', { willReadFrequently: true });
     const bild = g.createImageData(W, H), d = bild.data;
     const rnd = vfZufall(7717), fleck = vfFeld(rnd, 4, 24, W, H);
+    // Ausgaben (z. B. ManyLaps, BESTELLT: "make them all red and yellow") setzen window.OMEGA_RAND_FARBEN = { grund: [r,g,b],
+    // pfeile: ['css-farbe links', 'css-farbe rechts'] }. OmegaSim: weiss mit blauen und roten Pfeilen.
+    const RF = (typeof window !== 'undefined' && window.OMEGA_RAND_FARBEN) || null;
     for (let y = 0; y < H; y++) {
       for (let x = 0; x < W; x++) {
         const p = y * W + x, v = 236 + fleck[p] * 5 + (vfHash(x / VF_TEX_K | 0, (y / VF_TEX_K | 0) + 9000) - 0.5) * 6, i = p * 4;
+        if (RF) { d[i] = RF.grund[0] + v - 236; d[i + 1] = RF.grund[1] + v - 236; d[i + 2] = RF.grund[2] + v - 236; d[i + 3] = 255; continue; }
         d[i] = v - 2; d[i + 1] = v - 1; d[i + 2] = v + 1; d[i + 3] = 255;
       }
     }
     g.putImageData(bild, 0, 0);
     const ph = SB * ECHT_PFEIL_H, pl = TK * (ECHT_PFEIL_L / ECHT_TAKT), kerbe = pl * 0.5 / ECHT_PFEIL_L;
-    [['rgb(33,158,218)', 0], ['rgb(222,38,32)', SB]].forEach(([farbe, x0]) => {
+    [[RF ? RF.pfeile[0] : 'rgb(33,158,218)', 0], [RF ? RF.pfeile[1] : 'rgb(222,38,32)', SB]].forEach(([farbe, x0]) => {
       for (let p = 0; p < 4; p++) {
         const cx = x0 + SB / 2, cy = p * TK + TK / 2, l = pl / 2, hh = ph / 2;
         g.fillStyle = farbe;
@@ -822,7 +843,13 @@
   // zurueckgeht. In der Bucht weisse Parkstriche, an der Fahrbahnkante eine Punktreihe. Seite wie im Editor (-1 = rechts,
   // siehe 60-track.js "Pit bulge").
   let VF_BOX_SEITE = -1;   // Boxenseite: -1 = rechts (Editor), freie Strecken setzen sie um (boxSeite)
-  const VF_BOX_TIEFE = 1.1, VF_BOX_RAMPE = 0.2;
+  // v1.7.52 GEMELDET: "Die Boxengasse ist im virtuellen fahren breiter als im editor (ueberlagert sich auf der fallbackstrecke
+  // mit einem anderen teil)". Die Bucht war 1,1 halbe Breiten tief (Editor 0,95) mit 20 % Rampe (Editor 19 %). Jetzt dieselben
+  // Masse wie der Editor (BOX_BUCHT, BOX_RAMPE in 60-track.js), damit beide nicht wieder auseinanderlaufen.
+  const VF_BOX_TIEFE = BOX_BUCHT, VF_BOX_RAMPE = BOX_RAMPE;
+  // Halbe Fahrbahnbreite: Carrera-Kacheln TRACK_HALF_W (25 cm), freie Strecke aus ihrer JSON ("halb", aus dem Fork
+  // gnen54: Toernerschleife in echter Bahnbreite 280/268 mm statt Carrera-25 cm). Ohne Angabe wie bisher.
+  function vfHalbW() { return (VF.frei && VF.frei.halb > 0) ? VF.frei.halb : TRACK_HALF_W; }
   function vfBoxForm(u) {
     const sm = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
     return u < VF_BOX_RAMPE ? sm(u / VF_BOX_RAMPE) : u > 1 - VF_BOX_RAMPE ? sm((1 - u) / VF_BOX_RAMPE) : 1;
@@ -843,7 +870,7 @@
         for (let k = i; k <= j + 1; k++) {
           const uu = acc[k - i] / L; u[k] = uu;
           // v1.5.150: freie Strecken bringen die Bucht-Tiefe je Punkt mit (echte Boxengasse der DXF).
-          const tiefe = pts[k].bucht !== undefined ? pts[k].bucht : VF_BOX_TIEFE * TRACK_HALF_W * vfBoxForm(uu);
+          const tiefe = pts[k].bucht !== undefined ? pts[k].bucht : VF_BOX_TIEFE * vfHalbW() * vfBoxForm(uu);
           b[k] = Math.max(b[k], tiefe);
         }
       }
@@ -859,7 +886,7 @@
   // Parkstriche und Punktreihe als Farb-Dreiecke (6 Zahlen je Ecke, wie die Baeume), knapp ueber der Fahrbahn.
   // Je Haelfte 8 Striche quer: in der ersten Haelfte von u 0,26 bis 0,47 kuerzer werdend, in der zweiten gespiegelt.
   function vfBoxStriche(pts, nrm, tiles, bucht) {
-    const a = [], y = 0.02, half = TRACK_HALF_W, w = [0.93, 0.93, 0.93];
+    const a = [], y = 0.02, half = vfHalbW(), w = [0.93, 0.93, 0.93];
     const B = bucht || vfBoxBucht(pts, tiles), n = pts.length;
     const quad = (p0, p1, p2, p3) => { for (const e of [p0, p1, p2, p0, p2, p3]) a.push(e[0], y, e[1], w[0], w[1], w[2]); };
     // Punkt bei Anteil uu in einem Boxenteil (Index-Bereich i0..i1): Ort und Laengsrichtung.
@@ -898,9 +925,9 @@
   // auf sein Ende). Fahrbahn: v = 0..1 ueber das Teil, eine zufaellige Spalte (Gebrauchsgrad), zufaellig
   // gespiegelt, Helligkeit je Teil leicht anders. Randstein: eine ganze Zahl Pfeiltakte je Teil und
   // Seite (wie im Editor), an beiden Enden ein dunkles Stueck als Steckfuge. Rein (ohne WebGL).
-  // ManyLaps-Ausgabe (BESTELLT: "outer kerbs only"): in Kurven nur der Randstein an der Aussenseite, Geraden behalten
-  // beide. Nur in der Ausgabe (window.OMEGA_EDITION), OmegaSim baut wie bisher.
-  function vfNurAussenKerbs() { return typeof window !== 'undefined' && window.OMEGA_EDITION === 'manylaps'; }
+  // Randsteine nur aussen (in Kurven nur an der Aussenseite, Geraden beidseitig). v1.7.38 fuer ManyLaps gebaut; seit 1.7.47
+  // (BESTELLT: "kerbs should be inside and outside") ein eigener Schalter window.OMEGA_KERBS = 'aussen', den niemand setzt.
+  function vfNurAussenKerbs() { return typeof window !== 'undefined' && window.OMEGA_KERBS === 'aussen'; }
   // Aussenseite eines Teils (Punkte i0..i1+1): +1/-1 in Richtung nrm, 0 = Gerade (Pfeilhoehe unter 4 % der Sehne).
   function vfKurvenAussen(pts, nrm, i0, i1) {
     const a = pts[i0], b = pts[i1 + 1], m = (i0 + i1 + 1) >> 1;
@@ -927,10 +954,45 @@
     }
     return seite;
   }
+  // Striche der Buchstaben P, I, T in einem Feld 0..1 (u quer nach rechts, v in Fahrtrichtung, v = 0 zum Fahrer).
+  const VF_PIT_GLYPHEN = {
+    P: [[0, 0, 0, 1], [0, 1, 1, 1], [1, 1, 1, 0.5], [1, 0.5, 0, 0.5]],
+    I: [[0.5, 0, 0.5, 1]],
+    T: [[0, 1, 1, 1], [0.5, 1, 0.5, 0]],
+  };
+  function vfPitSchrift(rand, pts, nrm, bucht, seite0, half, um) {
+    const n = pts.length; if (n < 10) return;
+    // Einfahrt: erster Punkt mit Bucht nach einem ohne
+    let e = -1;
+    for (let i = 0; i < n; i++) { const a = bucht[(i - 1 + n) % n] || 0, b = bucht[i] || 0; if (b > 0.5 && a <= 0.5) { e = i; break; } }
+    if (e < 0) return;
+    // 18 Einheiten davor
+    let j = e, weg = 0;
+    while (weg < 18 && j > e - n) { const p = pts[((j % n) + n) % n], q = pts[(((j - 1) % n) + n) % n]; weg += Math.hypot(p.x - q.x, p.y - q.y); j--; }
+    j = ((j % n) + n) % n;
+    const p = pts[j], q = pts[(j + 1) % n];
+    let tx = q.x - p.x, ty = q.y - p.y; const tl = Math.hypot(tx, ty) || 1; tx /= tl; ty /= tl;
+    const nm = nrm[j], seite = seite0;
+    // Mitte der Schrift: auf der Haelfte zur Gasse
+    const cx = p.x + nm.x * seite * half * 0.5, cy = p.y + nm.y * seite * half * 0.5;
+    const rx = -ty, ry = tx;                            // quer zur Fahrt (Richtung fuer "links nach rechts")
+    const W = 2.6, H = 6.5, LUECKE = 1.2, STRICH = 0.55, text = 'PIT';
+    const breit = text.length * W + (text.length - 1) * LUECKE;
+    for (let k = 0; k < text.length; k++) {
+      const u0 = -breit / 2 + k * (W + LUECKE);
+      for (const s of VF_PIT_GLYPHEN[text[k]]) {
+        const pt = (u, v) => [cx + rx * (u0 + u * W) + tx * (v - 0.5) * H, cy + ry * (u0 + u * W) + ty * (v - 0.5) * H];
+        // Enden um den halben Strich verlaengert, damit die Ecken geschlossen sind
+        const a = pt(s[0], s[1]), b = pt(s[2], s[3]); let dx = b[0] - a[0], dy = b[1] - a[1]; const l = Math.hypot(dx, dy) || 1; dx /= l; dy /= l;
+        const h = STRICH / 2;
+        vfBand(rand, [[a[0] - dx * h, a[1] - dy * h], [b[0] + dx * h, b[1] + dy * h]], h, 0.013, um, [1, 1, 1]);
+      }
+    }
+  }
   function vfBahnGeometrie(pts, nrm, tiles, ao) {
     const strasse = [], rand = [];
     const nurAussen = vfNurAussenKerbs();
-    const half = TRACK_HALF_W, kw = TRACK_KERB_W, ky = 0.09, n = pts.length;
+    const half = vfHalbW(), kw = TRACK_KERB_W, ky = 0.09, n = pts.length;
     const rnd = vfZufall(4242 + tiles.length * 31 + Math.round(Math.abs(pts[n - 1].x) * 7));
     const off = (i, d) => [pts[i].x + nrm[i].x * d, pts[i].y + nrm[i].y * d];
     const lerp = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
@@ -1015,11 +1077,14 @@
           const lw = kw * 0.3, uk = sg > 0 ? ua : ub, um = (sg > 0 ? 4 : 132) / VF_RAND_B;
           const E0 = kante(sg, 0), EK = kante(sg, kw), EL = kante(sg, lw);
           for (let i = tl.i0; i <= tl.i1; i++) {
-            const offen = !!gasse && [0.5, 1.0].some((f) => vfInGasse(gasse, off(i, (half + kw * f) * sg)) || vfInGasse(gasse, off(i + 1, (half + kw * f) * sg)));
+            // Mit eigenen Markierungen (gestrichelte Ein-/Ausfahrt aus der DXF) bleibt die Kante an der Muendung offen,
+            // auch knapp innerhalb geprueft - dort, wo die Gasse spitz einmuendet (aus dem Fork gnen54).
+            const mk_ = !!(VF.frei && VF.frei.markierungen);
+            const offen = !!gasse && (mk_ ? [-0.5, 0, 0.5, 1.0] : [0.5, 1.0]).some((f) => vfInGasse(gasse, off(i, (half + kw * f) * sg)) || vfInGasse(gasse, off(i + 1, (half + kw * f) * sg)));
             const iA = E0[i], iB = E0[i + 1], oA = EK[i], oB = EK[i + 1], lA = EL[i], lB = EL[i + 1];
             const zA = zz(i), zB = zz(i + 1);
             vfViereck(strasse, [iA[0], zA, iA[1], uk, 0.3], [iB[0], zB, iB[1], uk, 0.4], [oB[0], zB, oB[1], uk, 0.4], [oA[0], zA, oA[1], uk, 0.3], ct);
-            if (!offen || i % 2 === 0) vfViereck(rand, [iA[0], zA + 0.012, iA[1], um, -1], [iB[0], zB + 0.012, iB[1], um, -1], [lB[0], zB + 0.012, lB[1], um, -1], [lA[0], zA + 0.012, lA[1], um, -1], [1, 1, 1]);
+            if (!offen || (i % 2 === 0 && !mk_)) vfViereck(rand, [iA[0], zA + 0.012, iA[1], um, -1], [iB[0], zB + 0.012, iB[1], um, -1], [lB[0], zB + 0.012, lB[1], um, -1], [lA[0], zA + 0.012, lA[1], um, -1], [1, 1, 1]);
             if (zA > 0 || zB > 0) {
               // Bruecke (aus PR 4 von gnen54): Bordwand aussen (grau) bis 1,3 ueber die Fahrbahn, unten so tief wie
               // die Platte - darunter bleibt die Durchfahrt offen; an den flachen Rampenenden reicht sie bis zum
@@ -1084,7 +1149,8 @@
       let bMax = 0;
       for (let i = 0; i < n; i++) bMax = Math.max(bMax, bucht[i] || 0);
       const drin = (i) => (bucht[((i % n) + n) % n] || 0) > bMax * 0.3;
-      if (bMax > 0) for (let i = 0; i < n; i++) {
+      // Nicht auf Strecken mit eigenen Markierungen - dort stand die Querlinie mitten in der Boxeneinfahrt.
+      if (bMax > 0 && !(VF.frei && VF.frei.markierungen)) for (let i = 0; i < n; i++) {
         if (!drin(i) || (drin(i - 1) && drin(i + 1))) continue;
         const sg = VF_BOX_SEITE, tief = half + bMax * 1.3, sl = kw * 0.5, lw = kw * 0.12;
         const zi = zz(i), e = [nrm[i].x * sg, nrm[i].y * sg], q = [-e[1] * lw, e[0] * lw];
@@ -1100,6 +1166,44 @@
     // (aus PR 4 von gnen54, "Unschoener Bogen": lose Rechtecke je Segment liefen an den Knicken zickzack).
     const steg = (tiles.find((x) => x && x.steg) || {}).steg;
     if (steg && steg.pts && steg.pts.length > 1) vfBand(rand, steg.pts, (steg.b || 2) / 2, 0.012, 4 / VF_RAND_B, [0.88, 0.88, 0.89]);
+    const um = 4 / VF_RAND_B;
+    // Startaufstellung einer freien Strecke (25.11., BESTELLT Gnen54: "Markierung fuer die Startaufstellung
+    // auf dem virtuellen Heckenhoim"): weisse Klammern, Linien aus der DXF.
+    if (VF.frei && VF.frei.gitter && Array.isArray(VF.frei.gitter.linien)) {
+      for (const l of VF.frei.gitter.linien) vfBand(rand, [[l[0], l[1]], [l[2], l[3]]], (VF.frei.gitter.b || 0.3) / 2, 0.013, um, [1, 1, 1]);
+    }
+    // 28.11. (BESTELLT Gnen54, Toernerschleife V3): weitere Markierungen aus der DXF - Linienzuege mit Farbe,
+    // wahlweise gestrichelt ("strich": [an, aus] in Einheiten), z. B. Boxen und Ein-/Ausfahrt der Gasse.
+    if (VF.frei && VF.frei.markierungen) {
+      for (const mk of VF.frei.markierungen) {
+        const P = mk.pts || [], hb = (mk.b || 0.37) / 2, fb = mk.farbe || [1, 1, 1];
+        if (P.length < 2) continue;
+        if (!mk.strich) { vfBand(rand, P, hb, 0.013, um, fb); continue; }
+        const an = mk.strich[0] || 2, aus = mk.strich[1] || 2;
+        let zug = [P[0].slice(0, 2)], rest = an, zeichnen = true;
+        for (let i = 1; i < P.length; i++) {
+          let a = P[i - 1], b = P[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]), pos = 0;
+          while (l - pos > rest) {
+            pos += rest; const q = [a[0] + (b[0] - a[0]) * pos / l, a[1] + (b[1] - a[1]) * pos / l];
+            if (zeichnen) { zug.push(q); if (zug.length > 1) vfBand(rand, zug, hb, 0.013, um, fb); }
+            zeichnen = !zeichnen; rest = zeichnen ? an : aus; zug = [q];
+          }
+          rest -= l - pos; if (zeichnen) zug.push([b[0], b[1]]);
+        }
+        if (zeichnen && zug.length > 1) vfBand(rand, zug, hb, 0.013, um, fb);
+      }
+    }
+    // 28.11. (BESTELLT Gnen54): gefuellte Flaechen aus der DXF, z. B. der Pfeil an der Boxeneinfahrt (V3)
+    if (VF.frei && VF.frei.flaechen) for (const fl of VF.frei.flaechen) {
+      const fb = fl.farbe || [1, 1, 1];
+      for (const d of fl.dreiecke || []) {
+        const e = (k) => [d[2 * k], 0.013, d[2 * k + 1], um, -1];
+        vfViereck(rand, e(0), e(1), e(2), e(2), fb);
+      }
+    }
+    // "PIT" als Schrift auf der Fahrbahn vor der Boxeneinfahrt freier Strecken (aus dem Fork gnen54, wie auf der
+    // Original-Rennrollstrecke - nach einer engen Kurve verpasst man die Einfahrt sonst leicht).
+    if (tiles[0] && tiles[0].frei) vfPitSchrift(rand, pts, nrm, bucht, (tiles.find((x) => x && x.seite) || {}).seite || -1, half, 4 / VF_RAND_B);
     return { strasse, rand, teile: teile.length };
   }
   // Liegt ein Kartenpunkt q in der Boxengasse (Dreiecke aus der DXF)? Aus PR 4 von gnen54: fuer Ein- und Ausfahrt,
@@ -1305,7 +1409,7 @@
   function vfBaeumeBauen(pts) {
     let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
     pts.forEach((p) => { minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x); minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y); });
-    const R0 = TRACK_HALF_W + TRACK_KERB_W;
+    const R0 = vfHalbW() + TRACK_KERB_W;
     minX -= R0; maxX += R0; minY -= R0; maxY += R0;
     const rnd = vfZufall(4242 + pts.length), a = [], orte = [], gewicht = [];
     let hochAkt = 1;   // v1.5.94 (G4): Hoehe des gerade gebauten Baums, fuer das Gewicht je Ecke
@@ -1360,6 +1464,8 @@
       else { x = minX - ab; z = maxY - (t - 2 * W - H); }
       x += (rnd() - 0.5) * 60; z += (rnd() - 0.5) * 60;
       const hoch = 12 + rnd() * 22, j = 0.85 + rnd() * 0.3;
+      // v1.7.64: kein Baum in einer Tribuene oder Mauer (Deko-Editor).
+      if (VF.dekoOrte && VF.dekoOrte.some((o) => Math.hypot(o[0] - x, o[1] - z) < o[2] + 6)) continue;
       hochAkt = hoch;
       orte.push([x, z, hoch]);
       stamm(x, z, hoch * 0.32, hoch * 0.045, [0.32 * j, 0.22 * j, 0.13 * j]);
@@ -1383,10 +1489,18 @@
   const VF_GRAS = { je: 3, halme: 4, hoch: [0.5, 1.15], ab: [0.4, 7] };
   function vfGrasBueschel(pts, nrm, bucht) {
     const a = [], n = pts.length, rnd = vfZufall(5557 + n);
-    const rand = TRACK_HALF_W + TRACK_KERB_W, frei = rand + 0.25, frei2 = frei * frei;
+    const rand = vfHalbW() + TRACK_KERB_W, frei = rand + 0.25, frei2 = frei * frei;
     const S = [0.35, 0.9, 0.25], sl = Math.hypot(S[0], S[1], S[2]);
+    // v1.7.52 GEMELDET: "es waechst gras durch" (in der Boxenbucht). Die Pruefung kannte die Bucht nicht: Bueschel von den
+    // Nachbarpunkten (laengs verstreut) lagen in der Bucht. Jetzt auf der Boxenseite jeder Punkt mit Rand plus Buchttiefe.
     const zuNah = (x, z) => {
-      for (let i = 0; i < n; i += 2) { const dx = pts[i].x - x, dz = pts[i].y - z; if (dx * dx + dz * dz < frei2) return true; }
+      for (let i = 0; i < n; i++) {
+        const b = bucht ? bucht[i] : 0;
+        if (!b && i % 2) continue;
+        const dx = x - pts[i].x, dz = z - pts[i].y, q = dx * dx + dz * dz;
+        if (q < frei2) return true;
+        if (b > 0 && (dx * nrm[i].x + dz * nrm[i].y) * VF_BOX_SEITE > 0) { const r = frei + b; if (q < r * r) return true; }
+      }
       return false;
     };
     let bueschel = 0;
@@ -1503,7 +1617,7 @@
     gl.vertexAttribPointer(H.ap, 3, gl.FLOAT, false, 12, 0);
     gl.uniform3f(H.horizont, z.horizont[0], z.horizont[1], z.horizont[2]); gl.uniform3f(H.zenit, z.zenit[0], z.zenit[1], z.zenit[2]);
     gl.uniform3f(H.dunst, d[0], d[1], d[2]); gl.uniform3f(H.unten, un[0], un[1], un[2]); gl.uniform1f(H.umwelt, 1);
-    gl.uniform1f(H.wolken, VF_WOLKEN); gl.uniform1f(H.zeit, (performance.now() / 1000) % 10000); gl.uniform1f(H.regen, vfRegenStaerke());
+    vfHimmelWetter(gl, H); gl.uniform1f(H.zeit, (performance.now() / 1000) % 10000);
     gl.uniform2f(H.halb, 1, 1);
     for (let i = 0; i < 6; i++) {
       gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_CUBE_MAP_POSITIVE_X + i, U.tex, 0);
@@ -1792,7 +1906,7 @@
   function vfHz(x, y, h) {
     if (!VF.hoehe) return VF_HZ_NULL;
     const r = h * Math.PI / 180, fx = Math.sin(r), fy = -Math.cos(r);
-    let best = null, bq = TRACK_HALF_W + TRACK_KERB_W + VF_AUTO.B;
+    let best = null, bq = vfHalbW() + TRACK_KERB_W + VF_AUTO.B;
     for (const sg of VF.hoehe) {
       const t = ((x - sg.ax) * sg.ex + (y - sg.ay) * sg.ey) / sg.l;
       if (t < -0.3 || t > 1.3) continue;
@@ -1952,7 +2066,10 @@
   const VF_STRECKE_STORE = 'omegasim-vf-strecke';
   // Aus PR 4 von gnen54: dieselbe Strecke auch mit Bruecke (die Bahn kreuzt sich, Hoehe z je Punkt).
   const VF_FREIE = { indeq: { name: 'Törnerschleife 2.0', pfad: 'img/strecken/indeq-ring.json' },
-    indeqBruecke: { name: 'Törnerschleife 2.0 mit Brücke', pfad: 'img/strecken/indeq-bruecke.json' } };
+    indeqBruecke: { name: 'Törnerschleife 2.0 mit Brücke', pfad: 'img/strecken/indeq-bruecke.json' },
+    // Dritte Variante der Toernerschleife (aus dem Fork gnen54, Toernerschleife_V3.dxf): Startplaetze, Boxen,
+    // Pfeil und gestrichelte Ein-/Ausfahrt als Markierungen aus der DXF.
+    toerner3: { name: 'Törnerschleife V3', pfad: 'img/strecken/toerner3.json' } };
   // v1.6.23 BESTELLT: "Wenn ich auf virtuell geschaltet habe, moechte ich bei der Streckenwahl auch die Rollrennstrecken
   // auswaehlen koennen (Toernerring, Toernerring mit Bruecke; jeweils mit Fahrtrichtungsoption)."
   // Die Strecken-Kachel auf FAHREN blaettert im Modus Virtuell durch: gebaute Bahn, dann die freien Strecken.
@@ -1994,7 +2111,10 @@
         const m = pts.length - 1, a = pts[(i - 1 + m) % m], c = pts[(i + 1) % m];
         p.heading = Math.atan2(c.x - a.x, -(c.y - a.y)) * 180 / Math.PI;
       });
-      vfFreiCache[k] = { name: d.name, tiles, pts, seite: d.boxSeite || -1 };
+      // Startaufstellung und Markierungen aus der DXF (aus dem Fork gnen54)
+      const gitter = d.gitter && Array.isArray(d.gitter.plaetze) && d.gitter.plaetze.length ? d.gitter : null;
+      vfFreiCache[k] = { name: d.name, tiles, pts, seite: d.boxSeite || -1, halb: d.halb > 0 ? d.halb : 0, gitter,
+        markierungen: Array.isArray(d.markierungen) ? d.markierungen : null, flaechen: Array.isArray(d.flaechen) ? d.flaechen : null };
       return vfFreiCache[k];
     });
   }
@@ -2014,7 +2134,7 @@
       const quer = Math.abs((p.x - p0.x) * -dy + (p.y - p0.y) * dx);
       const sl = Math.hypot(p.x - q.x, p.y - q.y) || 1;
       const gleich = ((p.x - q.x) * dx + (p.y - q.y) * dy) / sl > 0.7;
-      if (vor > -0.3 && quer < TRACK_HALF_W && gleich) ende--; else break;
+      if (vor > -0.3 && quer < vfHalbW() && gleich) ende--; else break;
     }
     return ende < n ? pts.slice(0, ende) : pts;
   }
@@ -2036,7 +2156,7 @@
     // beginnt nur in der Bucht, und "in der Bucht" hiess: mehr als halb so tief drin wie die Bucht breit ist. Wer neben der
     // Bucht am Fahrbahnrand hielt, bekam nur "In die Boxengasse fahren". Jetzt genuegt es, mit dem Auto in die Bucht zu
     // ragen (ueber den Fahrbahnrand hinaus, auf Hoehe der Bucht).
-    const drin = zus > VF.boxMax * 0.3 && Math.abs(o.quer) > TRACK_HALF_W * 0.85;
+    const drin = zus > VF.boxMax * 0.3 && Math.abs(o.quer) > vfHalbW() * 0.85;
     VF.inBox = drin;
     if (drin) { if (!VF.boxBesucht) VF.boxBesucht = { von: o.idx, bis: o.idx }; else VF.boxBesucht.bis = o.idx; return; }
     if (!VF.boxBesucht) return;
@@ -2251,6 +2371,17 @@
   // v1.3.94 Startaufstellung: ein Feld hinter der Startlinie, zwei Reihen (links/rechts), Abstand
   // zwischen den Reihen. Die Autos spawnen direkt auf ihren Startplaetzen statt verstreut.
   const VF_GRID_REIHE = Math.max(2, Math.round((typeof TRACK_SAMPLES_PER_TILE !== 'undefined' ? TRACK_SAMPLES_PER_TILE : 8) * 1.5));
+  function vfGitterPlatz(i) {
+    const g = VF.frei && VF.frei.gitter, p = g && g.plaetze[i];
+    if (!p || !VF.pts || !VF.nrm) return null;
+    let best = 0, bd = Infinity;
+    for (let j = 0; j < VF.pts.length; j++) { const d = Math.hypot(VF.pts[j].x - p[0], VF.pts[j].y - p[1]); if (d < bd) { bd = d; best = j; } }
+    // Liegt der naechste Punkt vor dem Platz, den davor nehmen - sonst steht der NPC ueber der Klammer.
+    const m = VF.pts.length, nx = VF.pts[(best + 1) % m], tx = nx.x - VF.pts[best].x, ty = nx.y - VF.pts[best].y;
+    if ((p[0] - VF.pts[best].x) * tx + (p[1] - VF.pts[best].y) * ty < 0) best = (best - 1 + m) % m;
+    const q = VF.pts[best], n = VF.nrm[best];
+    return { idx: best, x: p[0], y: p[1], offset: (p[0] - q.x) * n.x + (p[1] - q.y) * n.y };
+  }
   function vfGridKachel(start, reihe) {
     return ((start - reihe * VF_GRID_REIHE) % VF.pts.length + VF.pts.length) % VF.pts.length;
   }
@@ -2336,7 +2467,46 @@
     { id: 'mittag', name: 'Mittag', sonne: [1, 1, 1], horizont: [0.66, 0.78, 0.90], zenit: [0.18, 0.36, 0.66] },
     { id: 'morgen', name: 'Morgen', sonne: [1.0, 0.93, 0.86], horizont: [0.88, 0.80, 0.74], zenit: [0.34, 0.50, 0.78] },
     { id: 'abend', name: 'Abend', sonne: [0.98, 0.72, 0.52], horizont: [0.96, 0.62, 0.42], zenit: [0.22, 0.24, 0.48] },
+    // v1.7.70 BESTELLT: "add the option to select 'night' apart from day, morning, and evening". Mondlicht (blaeulich,
+    // dunkel), Sterne im Himmel, Licht der Autos ist an, Flutlichter leuchten voll.
+    { id: 'nacht', name: 'Nacht', sonne: [0.26, 0.29, 0.40], horizont: [0.07, 0.09, 0.15], zenit: [0.012, 0.02, 0.05], dunkel: 0.82, nacht: 1 },
   ];
+  // v1.7.70 BESTELLT: "a cloudy option that is a separate choice from time of day (as opposed to the clear blue sky version;
+  // can be a skybox - use what works best for performance)". Die Wolken rechnet der Himmels-Shader schon (Rauschen, nur im
+  // Himmel); Bewoelkt dreht ihre Dichte hoch, faerbt Himmel grau und daempft die Sonne - keine Textur, kein zusaetzlicher
+  // Durchgang. Klar = das bisherige Bild.
+  const VF_HIMMEL_STORE = 'omegasim-vf-himmel';
+  const VF_HIMMEL = [{ id: 'klar', name: 'Klar' }, { id: 'bewoelkt', name: 'Bewölkt' }];
+  function vfHimmelArt() { try { return localStorage.getItem(VF_HIMMEL_STORE) === 'bewoelkt' ? 'bewoelkt' : 'klar'; } catch (e) { return 'klar'; } }
+  function vfHimmelSetzen(id) { try { localStorage.setItem(VF_HIMMEL_STORE, id); } catch (e) { /* egal */ } }
+  // Tageszeit mit Bewoelkung verrechnet (eigene Kopie, id bleibt die der Tageszeit).
+  function vfTzMitHimmel(z, art) {
+    if (art !== 'bewoelkt') return z;
+    const hell = (v) => (v[0] + v[1] + v[2]) / 3, grau = [0.60, 0.63, 0.67];
+    const lh = hell(z.horizont) / 0.78, lz = hell(z.zenit) / 0.40;
+    const mix = (a, b, f) => a.map((x, i) => x + (b[i] - x) * f);
+    const ls = hell(z.sonne);
+    return Object.assign({}, z, {
+      horizont: mix(z.horizont, grau.map((g) => g * Math.min(1.1, lh)), 0.85),
+      zenit: mix(z.zenit, grau.map((g) => g * 0.86 * Math.min(1.1, lz)), 0.93),
+      sonne: mix(z.sonne, [ls, ls, ls], 0.5).map((x) => x * 0.74),
+      wolken: 1, bedeckt: 1 });
+  }
+  // v1.7.74 BESTELLT: "Das Autolicht soll nachts auch heller werden". Dunkelheit fuer die Scheinwerfer: 0 am Mittag,
+  // Morgen 0,15, Abend 0,35, Nacht 1, bewoelkt +0,2.
+  function vfNachtLicht() {
+    const z = vfTz();
+    const b = z.id === 'nacht' ? 1 : z.id === 'abend' ? 0.35 : z.id === 'morgen' ? 0.15 : 0;
+    return Math.min(1, b + (z.bedeckt ? 0.2 : 0));
+  }
+  // Wolken, Regen-Grau, Nacht und Sterne fuer den Himmels-Shader (alle drei Stellen: Bild, Umgebungskarte, Ultra).
+  function vfHimmelWetter(gl, H) {
+    const z = vfTz();
+    gl.uniform1f(H.wolken, z.wolken !== undefined ? z.wolken : VF_WOLKEN);
+    gl.uniform1f(H.regen, Math.max(vfRegenStaerke(), z.bedeckt ? 0.62 : 0));
+    if (H.dunkel) gl.uniform1f(H.dunkel, z.dunkel || 0);
+    if (H.nacht) gl.uniform1f(H.nacht, z.nacht || 0);
+  }
   function vfTageszeit() {
     let v = 'mittag';
     try { v = localStorage.getItem(VF_TZ_STORE) || 'mittag'; } catch (e) { v = 'mittag'; }
@@ -2577,14 +2747,14 @@
     // um bis zu 6 Grad zu springen.
     const a = vfNpcPunkt(B, npc.s - 1.5, hier.j), b = vfNpcPunkt(B, npc.s + 1.5, hier.j);
     npc.h = Math.atan2(b.x - a.x, -(b.y - a.y)) * 180 / Math.PI;
-    npc.raddreh = ((npc.raddreh || 0) + weg / (VF_AUTO.L / 4.64 * 0.335)) % (Math.PI * 2);
+    npc.raddreh = ((npc.raddreh || 0) + weg / (0.335 * VF_EINHEITEN_JE_M)) % (Math.PI * 2);
     // Querbeschleunigung aus der Kruemmung, zwischen zwei Punkten eingeblendet: Gierrate = k * v_E.
     const k = B.kr[hier.j] + (B.kr[(hier.j + 1) % n] - B.kr[hier.j]) * hier.f;
     npc.ay = npc.kmh * REAL_SCALE / 3.6 * k * vE;
     // Vorderraeder: Einschlag des Einspurmodells, delta = atan(Radstand * k), Radstand des Modells
     // in Streckeneinheiten (Laenge wie gezeichnet, VF_AUTO.L).
     const d = npc.modell && npc.modell.d;
-    const achse = d ? (d.a + d.b) * VF_AUTO.L / d.laenge : VF_ACHSE;
+    const achse = d ? (d.a + d.b) * VF_EINHEITEN_JE_M : VF_ACHSE;
     const grenze = (npc.P ? npc.P.lenkGrad : 21) * Math.PI / 180;
     npc.lenkWinkel = Math.max(-grenze, Math.min(grenze, Math.atan(achse * k)));
     return npc;
@@ -2631,7 +2801,7 @@
       // stehender Spieler mitten auf der Bahn). Ziele quer: die andere Spur und weiter aussen, aber auf dem Asphalt.
       const will = (n.bahn && n.bahn.v ? n.bahn.v[n.idx] : (n.kmh || 0)) * (n.faktor || 1);
       if (!n.versatzZiel && best && best.d < L * VF_NPC_ABSTAND.ueberhol && best.kmh < will * 0.9) {
-        const rand = TRACK_HALF_W - VF_AUTO.B / 2 - 0.4;
+        const rand = vfHalbW() - VF_AUTO.B / 2 - 0.4;
         const ziele = [-(n.offset || 0), 7, -7, n.offset || 0].filter((q) => Math.abs(q) <= rand && Math.abs(q - ich.q) > 0.5)
           .sort((p, q) => Math.abs(p - ich.q) - Math.abs(q - ich.q));
         const frei = ziele.find((q) => spurFrei(q, 3, 1.5));
@@ -2687,7 +2857,7 @@
   function vfSplitKlon(v) { return v && typeof v === 'object' ? JSON.parse(JSON.stringify(v)) : v; }
   function vfSplitStarten(start) {
     // Spieler 2 eine Reihe hinter Spieler 1, seitlich versetzt (wie die erste NPC-Reihe).
-    const i2 = vfGridKachel(start, 1), p = VF.pts[i2], n = VF.nrm[i2], quer = Math.min(5.5, TRACK_HALF_W * 0.5);
+    const i2 = vfGridKachel(start, 1), p = VF.pts[i2], n = VF.nrm[i2], quer = Math.min(5.5, vfHalbW() * 0.5);
     const S = {};
     VF_SPLIT_FELDER.forEach((k) => { S[k] = vfSplitKlon(VF[k]); });
     Object.assign(S, { x: p.x + n.x * quer, y: p.y + n.y * quer, h: p.heading, idx: i2, dyn: { vy: 0, r: 0 }, dp: null, lenkIst: 0, physRest: 0,
@@ -3030,10 +3200,12 @@
       const auto = pool[k];
       // Startaufstellung: Zeile 1 hinter der Startlinie (k=0,1), Zeile 2 (k=2,3), ...; links/rechts.
       const reihe = Math.floor((k + 1) / 2);
-      const startIdx = vfGridKachel(start, reihe);
+      // Freie Strecke mit Startaufstellung: NPC k auf Platz k+1 (hinter dem Spieler auf der Pole).
+      const platz = VF.gegen ? null : vfGitterPlatz(k + 1);
+      const startIdx = platz ? platz.idx : vfGridKachel(start, reihe);
       const npc = {
         auto, modell: null, P: null, idx: startIdx, s: null, kmh: 0, motor: vfNpcMotor(), bahn: null,
-        offset: (k % 2 === 0) ? 3.0 : -3.0,
+        offset: platz ? platz.offset : (k % 2 === 0) ? 3.0 : -3.0,
         faktor: 0.97 + 0.03 * k,
         x: 0, y: 0, h: 0, raddreh: 0, lenkWinkel: 0, ay: 0, ax: 0,
         feder: { z: 0, vz: 0, th: 0, vth: 0, ph: 0, vph: 0 },
@@ -3671,7 +3843,7 @@
   const VF_RAD_KARTENSCHATTEN = false;   // v1.5.19: Raeder ohne Schatten in der Schattenkarte (siehe unten)
   function vfModellSchatten(gl, SP, M, x, y, h, fe, lenkWinkel, raddreh, radModell, fs, nick, schM) {
     const d = M.d;
-    const s = VF_AUTO.L / d.laenge;
+    const s = VF_EINHEITEN_JE_M;
     const lage = vfMal(vfLage(x, y, h), vfS(s, s, s));
     const g = fs || 1, fez = fe || { z: 0, th: 0, ph: 0 };
     const zSp = d.vorderachse - d.a, boden = (d.reifen.vorn.bodenfreiheit + d.reifen.hinten.bodenfreiheit) / 2;
@@ -4282,7 +4454,7 @@
     // Raeder drehen mit dem Weg, Federung folgt Laengs- und Querbeschleunigung (neben der Bahn ruettelt es).
     // v1.6.54: im Drift mit dem Hinterrad (dreht es durch, drehen die Raeder sichtbar schneller).
     const wegE = (VF.dp ? VF.dp.w / REAL_SCALE * 3.6 : kmh) / 3.6 * 100 * TRACK_UNITS_PER_CM * sdt;
-    VF.raddreh = ((VF.raddreh || 0) + wegE / (VF_AUTO.L / 4.64 * 0.335)) % (Math.PI * 2);
+    VF.raddreh = ((VF.raddreh || 0) + wegE / (0.335 * VF_EINHEITEN_JE_M)) % (Math.PI * 2);
     if (VF.modell) {
       if (!VF.feder) VF.feder = { z: 0, vz: 0, th: 0, vth: 0, ph: 0, vph: 0 };
       // Zufallsstoesse neben der Bahn: je Teilschritt einer; mit sqrt(Bild/Teilschritt) so stark wie vorher einer je Bild.
@@ -4707,7 +4879,7 @@
     if (!idx.length) idx = [Math.round(n / 3), Math.round(2 * n / 3)].map((d) => (z + d) % n);
     idx.sort((a, b) => ((a - z + n) % n) - ((b - z + n) % n));
     idx.push(z);
-    const r = TRACK_HALF_W + TRACK_KERB_W + 1.5;
+    const r = vfHalbW() + TRACK_KERB_W + 1.5;
     return { naechstes: 0, sfAt: 0, liste: idx.map((i, j) => ({ i, sf: j === idx.length - 1,
       l: [pts[i].x + nrm[i].x * r, pts[i].y + nrm[i].y * r], r: [pts[i].x - nrm[i].x * r, pts[i].y - nrm[i].y * r] })) };
   }
@@ -4920,6 +5092,7 @@
     // DIAGNOSE (temporaer, Latenz): wie lange die Physik-Teilschritte dauern.
     const tPhys0 = performance.now();
     vfFahrPhysik(dt, kmh, st, hand, reifenModus);
+    if (VF.dekoKasten && VF.dekoKasten.length) vfDekoStoss(st, nr, dt);   // v1.7.64: Deko-Kollision
     vfUltraSpurenSchritt();   // v1.7.17
     const physMs = performance.now() - tPhys0;
     const lenk = VF.lenkIst;
@@ -4980,7 +5153,7 @@
     // Steigung bremst bergauf und beschleunigt bergab (g mal sin, verkleinert um REAL_SCALE wie die Physik).
     const Hb = vfHzSpieler();
     if (Hb.z > 0.3) {
-      const grenze = TRACK_HALF_W + TRACK_KERB_W - VF_AUTO.B * 0.5;
+      const grenze = vfHalbW() + TRACK_KERB_W - VF_AUTO.B * 0.5;
       if (Math.abs(o.quer) > grenze) {
         const zu = (Math.abs(o.quer) - grenze) * Math.sign(o.quer);
         VF.x -= VF.nrm[o.idx].x * zu; VF.y -= VF.nrm[o.idx].y * zu; o.quer -= zu;
@@ -5001,14 +5174,14 @@
     // ManyLaps-Ausgabe: auf der Innenseite einer Kurve liegt kein Randstein - dort beginnt "neben der Bahn" an der Kante.
     if (VF.ohneKerbPts !== VF.pts) { VF.ohneKerb = vfOhneKerbBauen(VF.pts, VF.nrm); VF.ohneKerbPts = VF.pts; }
     const ohneKerb = !!(VF.ohneKerb && VF.ohneKerb[o.idx] && Math.sign(o.quer) === VF.ohneKerb[o.idx]);
-    const ab = Math.abs(o.quer) > (ohneKerb ? TRACK_HALF_W : TRACK_HALF_W * 1.19) + bucht + VF_AUTO.B * 0.3;
+    const ab = Math.abs(o.quer) > (ohneKerb ? vfHalbW() : vfHalbW() * 1.19) + bucht + VF_AUTO.B * 0.3;
     if (ab && !VF.abseits) VF.abseitsSeit = rennZeitJetzt();
     VF.abseits = ab;
     // Randstein (v1.2.62): der erhabene Stein links/rechts der Fahrbahn. Faehrt das Auto mit dem
     // Rand ueber ihn, rattert es und der Controller brummt.
     const q = Math.abs(o.quer);
-    const kerbRand = TRACK_HALF_W * 2 * 0.095;
-    const kerb = !ab && !ohneKerb && q > TRACK_HALF_W + bucht - VF_AUTO.B * 0.5 && q < TRACK_HALF_W + bucht + kerbRand;
+    const kerbRand = vfHalbW() * 2 * 0.095;
+    const kerb = !ab && !ohneKerb && q > vfHalbW() + bucht - VF_AUTO.B * 0.5 && q < vfHalbW() + bucht + kerbRand;
     VF.kerbJetzt = kerb;
     if (kerb && Math.abs(kmh) > 0.05) {
       if (VF.kerbSeit === undefined || rennZeitJetzt() - VF.kerbSeit > 70) {
@@ -5367,6 +5540,15 @@
       zeichne(VF.baeume, VF_EINS);
       gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
     }
+    // v1.7.64: Deko (Startampel, Mauer, Flutlicht, Tribuene), beidseitig gezeichnet.
+    if (VF.deko) {
+      const cull = gl.isEnabled(gl.CULL_FACE); if (cull) gl.disable(gl.CULL_FACE);
+      zeichne(VF.deko, VF_EINS);
+      if (VF.dekoLampen) { const an = VF.ampelAn || 0; for (let i = 0; i < 5; i++) { const pu = (i < an ? VF.dekoLampen.an : VF.dekoLampen.aus)[i]; if (pu) zeichne(pu, VF_EINS); } }
+      if (VF.dekoLicht && typeof vfDekoLichtMalen === 'function') { if (cull) gl.enable(gl.CULL_FACE); vfDekoLichtMalen(gl, L, zeichne, blick); if (cull) gl.disable(gl.CULL_FACE); }
+      if (cull) gl.enable(gl.CULL_FACE);
+      gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
+    }
     // v1.7.34: Waende des Zimmers bzw. Leitplanken (Boden ohne Rasen), weit draussen.
     if (VF.waende && !VF.ar && !VF.marker) {
       const cull = gl.isEnabled(gl.CULL_FACE); if (cull) gl.disable(gl.CULL_FACE);
@@ -5507,9 +5689,8 @@
       gl.uniform3f(VF.himmelProg.fwd, fx, fy, fz);
       gl.uniform2f(VF.himmelProg.halb, th * w / Math.max(1, h), th);
       // v1.5: Wolken (Bewoelkung mittel, im Regen dichter und grauer), Zeit fuer das Ziehen.
-      gl.uniform1f(VF.himmelProg.wolken, VF_WOLKEN);
+      vfHimmelWetter(gl, VF.himmelProg);   // v1.7.70: Bewoelkung, Nacht
       gl.uniform1f(VF.himmelProg.zeit, (performance.now() / 1000) % 10000);
-      gl.uniform1f(VF.himmelProg.regen, vfRegenStaerke());
       { const d = VF.dunstF || vfTz().horizont; gl.uniform3f(VF.himmelProg.dunst, d[0], d[1], d[2]); }
       gl.uniform1f(VF.himmelProg.umwelt, 0);
     }
@@ -5600,7 +5781,7 @@
   }
   function vfSpiegelMalen(gl, w, h) {
     if (!vfSpiegelSichtbar()) { if (VF.spiegelRahmen) vfSpiegelRahmen(null); return; }
-    const d = VF.modell.d, s = VF_AUTO.L / d.laenge, Hz = vfHzSpieler();
+    const d = VF.modell.d, s = VF_EINHEITEN_JE_M, Hz = vfHzSpieler();
     const r = VF.h * Math.PI / 180, fx = Math.sin(r), fz = -Math.cos(r), lx = fz, lz = -fx;
     const dpr = VF.cv.width / Math.max(1, VF.cv.clientWidth);
     const auto = vfAutoWahl(), liste = vfSpiegelRechtecke(w, h, auto, dpr);
@@ -6017,7 +6198,7 @@
   // v1.6.91: "Fahrer am Rand (Zoom)" - dieselbe Position, aber ein engeres Sichtfeld (Tele) als der Fahrer.
   const VF_FAHRER_ZOOM_FOV = 20, VF_FAHRER_ZOOM_FOV_FERN = 13;
   function vfFahrerOrt(pts, nrm, tiles) {
-    const n = pts.length, rand = TRACK_HALF_W + TRACK_KERB_W, abst = VF_FAHRER_ABSTAND_CM * TRACK_UNITS_PER_CM;
+    const n = pts.length, rand = vfHalbW() + TRACK_KERB_W, abst = VF_FAHRER_ABSTAND_CM * TRACK_UNITS_PER_CM;
     const s = Math.max(0, pts.findIndex((p) => p.tile >= 0 && tiles[p.tile] && tiles[p.tile].type === TILE_TYPE.START));
     const innen = (x, y) => {
       let c = false;
@@ -6082,7 +6263,7 @@
   const VF_TV_FOV = 22, VF_TV_FOV_FERN = 15;    // Tele: enger als die Fahrer-Kamera (34..21)
   const VF_TV_VORHALT = 12;                     // Blick-Vorhalt (Streckeneinheiten), mal Tempoanteil
   function vfTvPosten(pts, nrm, tiles) {
-    const n = pts.length, rand = TRACK_HALF_W + TRACK_KERB_W, abst = VF_FAHRER_ABSTAND_CM * TRACK_UNITS_PER_CM * 1.5;
+    const n = pts.length, rand = vfHalbW() + TRACK_KERB_W, abst = VF_FAHRER_ABSTAND_CM * TRACK_UNITS_PER_CM * 1.5;
     const innen = (x, y) => {
       let c = false;
       for (let i = 0, j = n - 1; i < n; j = i++) {
@@ -6192,7 +6373,7 @@
     if (id === 'tv' && VF.tv && VF.tv.posten.length) { VF.kam = null; return vfTvKamera(VF.tv, VF.x, VF.y, dt, VF.idx); }
     if (id === 'haube') {
       // Auf der Motorhaube (Speed Dreams: Bonnet 0,75 m vor, 0,95 m hoch), fest am Auto.
-      const s = VF.modell ? VF_AUTO.L / VF.modell.d.laenge : 2;
+      const s = VF.modell ? VF_EINHEITEN_JE_M : 2;
       // Ein Modell darf die Kamera selbst setzen (auto.json "haube": {vor, hoch} in m), wenn die
       // Haube hoeher liegt als die Speed-Dreams-Werte (z. B. Kaefer: Kofferraumhaube ~1,1 m hoch).
       const hb = VF.modell && VF.modell.meta && VF.modell.meta.haube;
@@ -6350,7 +6531,7 @@
     // v1.7.32 (Leistung): ab gut drei Wagenlaengen die leichte Fassung (falls geladen) und ohne Innenraum.
     const fern = !!(auge && Math.hypot(auge[0] - x, auge[2] - y) > VF_AUTO.L * 3.2);
     const Q = (fern && M.lod) ? M.lod : M;
-    const s = VF_AUTO.L / d.laenge;
+    const s = VF_EINHEITEN_JE_M;   // aus PR 24 von gnen54: echte 1:50-Groesse
     const lage = vfMal(vfLage(x, y, h), vfS(s, s, s));
     const g = fs || 1, fez = fe || { z: 0, th: 0, ph: 0 };
     const zSp = d.vorderachse - d.a, boden = (d.reifen.vorn.bodenfreiheit + d.reifen.hinten.bodenfreiheit) / 2;
@@ -6547,12 +6728,14 @@
     };
     if (licht) {
       const vorn = d.laenge / 2 + zSp;
-      const kegel = [[0.9, 0.02, vorn, 0.25, 0.5], [-0.9, 0.02, vorn, 0.75, 0.5], [-3.2, 0.02, vorn + 13, 1, 1], [3.2, 0.02, vorn + 13, 0, 1]]
+      // v1.7.74: nachts heller, laenger und breiter (vfNachtLicht).
+      const nl = vfNachtLicht(), weit = 13 + 11 * nl, breit = 3.2 + 2.2 * nl;
+      const kegel = [[0.9, 0.02, vorn, 0.25, 0.5], [-0.9, 0.02, vorn, 0.75, 0.5], [-breit, 0.02, vorn + weit, 1, 1], [breit, 0.02, vorn + weit, 0, 1]]
         .map((p) => ort(lage, p).concat(p.slice(3)));
-      setze(VF_EINS, [1, 0.95, 0.82], 0, 0.22 * (arL ? arL.kegel : 1), 1, 0, 0, 0);
+      setze(VF_EINS, [1, 0.95, 0.82], 0, 0.22 * (1 + 1.8 * nl) * (arL ? arL.kegel : 1), 1, 0, 0, 0);
       flaeche([kegel[0], kegel[1], kegel[2], kegel[0], kegel[2], kegel[3]], M.glanz);
       (M.meta.lichter.front && M.meta.lichter.front.length ? M.meta.lichter.front : [[d.breite * 0.35, d.hoehe * 0.5, d.laenge / 2 - 0.15, 0.2], [-d.breite * 0.35, d.hoehe * 0.5, d.laenge / 2 - 0.15, 0.2]])
-        .forEach((l) => punkt(l, l[3] * 1.8, [1, 0.96, 0.85], 0.6));
+        .forEach((l) => punkt(l, l[3] * 1.8 * (1 + 0.35 * vfNachtLicht()), [1, 0.96, 0.85], 0.6 * (1 + 0.7 * vfNachtLicht())));
       (M.meta.lichter.rueck && M.meta.lichter.rueck.length ? M.meta.lichter.rueck : [[d.breite * 0.35, d.hoehe * 0.5, -d.laenge / 2 + 0.15, 0.15], [-d.breite * 0.35, d.hoehe * 0.5, -d.laenge / 2 + 0.15, 0.15]])
         .forEach((l) => punkt(l, l[3] * 1.1, [1, 0.1, 0.06], 0.3));
     }
@@ -6929,6 +7112,28 @@
   function vfIkon(id) { return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + VF_IKONEN[id] + '</svg>'; }
   // v1.6.114 BESTELLT: "virtuelles Fahren Schalter, kein Zuruecksetzen auf die Bahn -> einrichten": derselbe Schalter
   // wie in Optionen > Virtuell ("Zuruecksetzen neben der Bahn", VF_ZURUECK_STORE), als Knopf in der Fahrt.
+  const VF_UI_GROESSE_STORE = 'omegasim-vf-ui-groesse';
+  function vfUiGroesse() { try { const v = +localStorage.getItem(VF_UI_GROESSE_STORE); return v >= 60 && v <= 130 ? v : 100; } catch (e) { return 100; } }
+  // --vf-skala multipliziert --vf-s (alle Groessen des HUDs haengen daran): 0,8 = die kleinere Touch-Fassung bei 100 %.
+  function vfUiGroesseAnwenden(sch) { const s = sch || VF.schicht; if (s) s.style.setProperty('--vf-skala', (0.8 * vfUiGroesse() / 100).toFixed(3)); }
+  function vfUiGroesseZeile() {
+    const z = document.createElement('div');
+    z.className = 'opt-row gk-zeile vf-ui-groesse';
+    z.innerHTML = '<span class="gk-l opt-label"></span><span class="gk-w"><input type="range" min="60" max="130" step="5"><b></b></span>';
+    const l = z.querySelector('.gk-l');
+    l.textContent = t('Größe der Anzeigen');
+    l.insertAdjacentHTML('beforeend', '<small>' + t('Tacho, Rundenzeiten und Knöpfe beim virtuellen Fahren. 100 % ist die kompakte Größe.') + '</small>');
+    const r = z.querySelector('input'), b = z.querySelector('b');
+    r.value = String(vfUiGroesse()); r.setAttribute('aria-label', t('Größe der Anzeigen'));
+    b.textContent = vfUiGroesse() + ' %';
+    r.addEventListener('input', () => {
+      const v = Math.max(60, Math.min(130, Math.round(+r.value / 5) * 5));
+      try { localStorage.setItem(VF_UI_GROESSE_STORE, String(v)); } catch (e) { /* egal */ }
+      b.textContent = v + ' %';
+      vfUiGroesseAnwenden();
+    });
+    return z;
+  }
   function vfAutoResetTitel() { return t('Automatisch zurücksetzen') + ': ' + (vfZuruecksetzenAn() ? t('An') : t('Aus')); }
   function vfAutoResetUmschalten(b) {
     const an = !vfZuruecksetzenAn();
@@ -7093,10 +7298,10 @@
   function vfAmpelSchritt(now) {
     const A = VF.ampel, schicht = VF.schicht;
     let el = schicht ? schicht.querySelector('.vf-ampel') : null;
-    if (!A) { if (el) el.remove(); return false; }
+    if (!A) { VF.ampelAn = 0; if (el) el.remove(); return false; }
     const dt = now - A.t0;
     if (dt >= A.aus) {
-      VF.ampel = null; VF.letzt = 0;
+      VF.ampel = null; VF.letzt = 0; VF.ampelAn = 0;
       if (el) el.remove();
       try { showHudToast(t('Los!')); } catch (e) { /* ohne */ }
       return false;
@@ -7109,6 +7314,7 @@
       schicht.appendChild(el);
     }
     const an = Math.min(5, Math.floor(dt / 1000) + 1);
+    VF.ampelAn = an;   // v1.7.68: die Startampel aus dem Deko-Editor leuchtet mit (vfSzeneMalen)
     if (el) [...el.children].forEach((l, i) => l.classList.toggle('an', i < an));
     if (physEngine && physEngine.state) physEngine.state.speedKmh = 0;
     VF.x = VF.startX; VF.y = VF.startY; VF.h = VF.startH;
@@ -7263,6 +7469,7 @@
     schicht.classList.add('vf-laedt');
     // v1.7.10 BESTELLT: im RC DRIFT Geschwindigkeit, Gang und Drehzahl ausblenden (CSS .vf-rcdrift .vf-acc-kern).
     schicht.classList.toggle('vf-rcdrift', vfHandling() === 'rcdrift' && !vfHubschrauber());
+    vfUiGroesseAnwenden(schicht);   // v1.7.68
     // v1.6.60: in AR liegt die Schicht im Wurzelelement der AR-Ueberlagerung (dom-overlay), durchsichtig.
     VF.ar = opts.ar || null;
     VF.marker = opts.marker || null;   // v1.6.67: Marker-AR (60f-ar-marker.js) - Kamerabild hinter durchsichtiger Leinwand
@@ -7323,7 +7530,7 @@
     VF.grafik = vfGrafikQual();   // v1.3.113: einmal je Fahrt, damit kein localStorage je Bild
     VF.ultra = vfGrafikUltra(); VF.spuren = null; VF.spurLetzt = null; VF.ultraRauch = undefined;   // v1.7.17 (neuer Grafikkontext je Fahrt)
     VF.wache = null; VF.letztRoh = 0;   // v1.5: Bildraten-Wache je Fahrt neu
-    VF.tz = vfTageszeit();              // v1.5: Tageszeit je Fahrt einmal
+    VF.tz = vfTzMitHimmel(vfTageszeit(), vfHimmelArt());   // v1.5: Tageszeit je Fahrt einmal; v1.7.70 mit Bewoelkung
     VF.dunstF = vfDunstFarbe(vfTz());   // v1.5.94 (G3)
     VF.sichtAn = vfSichtTempoAn();      // v1.5.94 (G7)
     VF.fovPlus = 0; VF.kerbJetzt = false; VF.umw = null; VF.umwKaputt = false;
@@ -7368,6 +7575,25 @@
       if (S.length) { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(S), gl.STATIC_DRAW); VF.boxStriche = { b, n: S.length / 6 }; }
     } catch (e) { VF.boxStriche = null; }
     VF.baeume = null; VF.weh = null; VF.waende = null;
+    // v1.7.64 (WIP): Deko aus dem Deko-Editor (60k-deko.js) - nur auf der gebauten Strecke, vor den Baeumen (die meiden sie).
+    VF.deko = null; VF.dekoKasten = []; VF.dekoOrte = null; VF.dekoLampen = null; VF.ampelAn = 0; VF.dekoLicht = null; VF.dekoFleck = null; VF.dekoGlanz = null;
+    // v1.7.76: Rollrennstrecken (frei) bekommen eine graue Boxenmauer auf dem Steg, mit Stosskaesten wie die Deko.
+    if (tiles[0] && tiles[0].frei && typeof vfBoxMauerBauen === 'function') {
+      try {
+        const M = vfBoxMauerBauen(tiles);
+        if (M) { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(M.daten), gl.STATIC_DRAW); VF.deko = { b, n: M.daten.length / 6 }; VF.dekoKasten = M.kasten; }
+      } catch (e) { VF.deko = null; VF.dekoKasten = []; log('Boxenmauer: ' + e.message, 'warn'); }
+    }
+    if (!(tiles[0] && tiles[0].frei) && typeof vfDekoBauen === 'function') {
+      try {
+        const D = vfDekoBauen(tiles);
+        if (D) { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(D.daten), gl.STATIC_DRAW); VF.deko = { b, n: D.daten.length / 6 }; VF.dekoKasten = D.kasten; VF.dekoOrte = D.orte;
+          // v1.7.68: Lampen der Startampel(n) je Lampe an/aus als eigene Puffer (leuchten mit der Startampel der Fahrt).
+          const puffer = (arr) => { if (!arr.length) return null; const bb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW); return { b: bb, n: arr.length / 6 }; };
+          VF.dekoLampen = D.lampen ? { an: D.lampen.an.map(puffer), aus: D.lampen.aus.map(puffer) } : null;
+          VF.dekoLicht = D.licht || null; }   // v1.7.70: Licht der Flutlichter
+      } catch (e) { VF.deko = null; VF.dekoKasten = []; log('Deko: ' + e.message, 'warn'); }
+    }
     // v1.7.34 BESTELLT: "When the floor is not the grass, add barriers or walls on the horizon (but make sure that they are not
     // limiting the track room size)". Am Rand des Bodens (VF_BODEN_RAND hinter der Strecke), nur zum Ansehen - keine Kollision.
     if (VF.flaeche && VF.flaeche.art && VF.flaeche.art.art !== 'rasen' && !VF.ar && !VF.marker) {
@@ -7456,7 +7682,11 @@
           if (!VF.aktiv || VF.gl !== gl) return;
           VF.modell = vfModellBauen(gl, daten);
           vfModellLodLaden(gl, VF.modell);   // v1.7.32
-          VF.P = vfHandlingProfil(vfPhysikAus(daten.meta.physik));
+          // Ausgaben mit festem Fahrverhalten (ManyLaps, BESTELLT: "say that they all drive the same") setzen
+          // window.OMEGA_PHYSIK (Fahrdaten eines Autos); jedes Modell faehrt dann damit. OmegaSim: die Daten des Modells.
+          // PR 24 (gnen54): Kasten (Kollision, Rand) aus den Massen des Modells; mit festen Fahrdaten aus diesen.
+          vfAutoMasseSetzen((typeof window !== 'undefined' && window.OMEGA_PHYSIK) || daten.meta.physik);
+          VF.P = vfHandlingProfil(vfPhysikAus((typeof window !== 'undefined' && window.OMEGA_PHYSIK) || daten.meta.physik));
         }).catch(() => { if (VF.gl === gl) VF.modellFehl = true; showHudToast(t('Auto-Modell nicht ladbar – es fährt der Kasten')); });
       }
     }
@@ -7468,9 +7698,12 @@
       if (bb) for (let i = 0; i < bb.length; i++) bm = Math.max(bm, bb[i] || 0);
       VF.boxMax = bm; VF.boxN = bm > 0 ? Array.prototype.filter.call(bb, (x) => (x || 0) > bm * 0.5).length : 0;
       VF.boxDurch = 0; VF.boxBesucht = null; VF.inBox = false; }
-    Object.assign(VF, { x: VF.pts[start].x, y: VF.pts[start].y, h: VF.pts[start].heading, idx: start, zaehler: 0, kachel: -2,
+    // Freie Strecke mit Startaufstellung (aus dem Fork gnen54): der Spieler steht auf dem ersten Platz (Pole).
+    const pole = VF.gegen ? null : vfGitterPlatz(0);
+    if (pole) start = pole.idx;
+    Object.assign(VF, { x: pole ? pole.x : VF.pts[start].x, y: pole ? pole.y : VF.pts[start].y, h: VF.pts[start].heading, idx: start, zaehler: 0, kachel: -2,
                         abseits: false, letzt: 0, kam: null, rundeAb: 0, letzte: null, beste: null, aktiv: true,
-                        startX: VF.pts[start].x, startY: VF.pts[start].y, startH: VF.pts[start].heading });
+                        startX: pole ? pole.x : VF.pts[start].x, startY: pole ? pole.y : VF.pts[start].y, startH: VF.pts[start].heading });
     VF.besteGeladen = false;
     if (!VF.extern && !VF.studie) vfZeitenLaden();   // v1.6.60 (Gnen54): Bestzeit und Zwischenzeiten dieser Strecke
     // v1.7.24: zwei Gamepads -> geteilter Bildschirm, dann ohne NPCs (sie wichen nur Spieler 1 aus).
@@ -7546,6 +7779,8 @@
     // Fahrens kommt beim Beenden zurueck.
     VF.lichtVorher = (typeof headlightsOn === 'undefined') ? null : headlightsOn;
     if (VF.lichtVorher !== null) { headlightsOn = false; const cbL = $('dash-head-toggle'); if (cbL) cbL.checked = false; }
+    // v1.7.70: nachts faehrt man mit Licht.
+    if (VF.lichtVorher !== null && VF.tz && VF.tz.id === 'nacht') { headlightsOn = true; const cbL = $('dash-head-toggle'); if (cbL) cbL.checked = true; }
     if (typeof damage === 'number') damage = 0;
     vfRennEinstellungen();
     // Zustand der virtuellen Wertung (derby/knockout): Spieler und NPCs.
@@ -7615,8 +7850,8 @@
     ['Strecke und Regeln', ['Kein Tempoverlust neben der Bahn', 'Zurücksetzen neben der Bahn', 'Pflicht-Boxendurchfahrt', 'Geist folgt meiner Linie']],
     ['Ton', ['Strecken-Ambience']]];
   const VF_OPT_DARSTELLUNG_GRUPPEN = [['Grafik', ['Grafik', 'Rauch-Auflösung']],
-    ['Bahn und Umgebung', ['Fahrbahn (gebaute Bahn)', 'Fahrbahn (Törnerringe)', 'Boden', 'Tageszeit']],
-    ['Kamera und Auto', ['Sichtfeld mit Tempo', 'Rückspiegel (Motorhaube)', 'Neigung sichtbar']]];
+    ['Bahn und Umgebung', ['Fahrbahn (gebaute Bahn)', 'Fahrbahn (Törnerringe)', 'Boden', 'Tageszeit', 'Himmel']],
+    ['Kamera und Auto', ['Sichtfeld mit Tempo', 'Rückspiegel (Motorhaube)', 'Neigung sichtbar']], ['Anzeigen', ['Größe der Anzeigen']]];
   const VF_OPT_FAHRT = VF_OPT_FAHRT_GRUPPEN.flatMap((g) => g[1]);
   const VF_OPT_DARSTELLUNG = VF_OPT_DARSTELLUNG_GRUPPEN.flatMap((g) => g[1]);
   // v1.6.46 BESTELLT: "fuer Strecken Ambience extra Option im virtuellen Fahren" (aus gnen54s 817c361: ab Werk aus).
@@ -7874,6 +8109,14 @@
     tzZeile.querySelector('.gk-l').insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span>');
     tzZeile.dataset.feld = 'tageszeit';
     rechts.appendChild(tzZeile);
+    {
+      const hA = VF_HIMMEL.findIndex((x) => x.id === vfHimmelArt());
+      const hWahl = () => { vfHimmelSetzen(VF_HIMMEL[(hA + 1) % VF_HIMMEL.length].id); vfGarageNeu(); };
+      const hz = garWertZeile(t('Himmel'), t(VF_HIMMEL[hA].name), hWahl, hWahl);
+      hz.querySelector('.gk-l').insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span>');
+      hz.dataset.feld = 'himmel';
+      rechts.appendChild(hz);
+    }
     // v1.5.94 (G7) BESTELLT: abschaltbar. Erklaerung im (i).
     const sichtAn = vfSichtTempoAn();
     const sichtWahl = () => { try { localStorage.setItem(VF_SICHT_STORE, sichtAn ? 'aus' : 'an'); } catch (e) { /* egal */ } vfGarageNeu(); };
@@ -7968,6 +8211,10 @@
       pflZeile.dataset.feld = 'pflicht-box';
       rechts.appendChild(pflZeile);
     }
+    // v1.7.68 BESTELLT: "das UI im virtuellen Fahren verkleinern, sodass es immer so gross ist wie die kleinere Version im
+    // Touch Modus ... Fuege in den passenden virtuellen Funktionen einen Slider fuer die Groesse ein." 100 % = die bisherige
+    // kleinere Fassung (80 % der alten Groesse), 60 bis 130 %.
+    rechts.appendChild(vfUiGroesseZeile());
     {
       const jf = VF_FEDER_WERTE.indexOf(vfFederSicht());
       const federWahl = (dd) => {
@@ -7986,18 +8233,29 @@
     los.textContent = t('Losfahren');
     los.onclick = () => vfLosfahrenWahl();
     z.appendChild(los);
-    // v1.6.60 (WIP): Augmented Reality (Chrome auf Android mit ARCore): Strecke und Auto bzw. Hubschrauber im Zimmer.
+    // v1.6.60 (WIP): Augmented Reality: Strecke und Auto bzw. Hubschrauber im Zimmer.
+    // v1.7.55 BESTELLT: "Add another AR button and call them "AR with Marker" and "Gyro AR"." Zwei Knoepfe nebeneinander:
+    // Marker-AR (60f-ar-marker.js, ueberall mit Kamera) und Gyro-AR (60i-ar-gyro.js, Kamera und Lagesensor). Die
+    // WebXR-AR mit ARCore (60e-ar.js) bleibt als dritter Knopf, nur wo Chrome sie anbietet (nicht in der App).
     {
-      const ar = document.createElement('button');
-      ar.type = 'button';
-      ar.className = 'vf-ar-knopf';
-      ar.dataset.vf = 'ar';
-      ar.innerHTML = 'AR <span class="wip-tag">WIP</span>';
-      ar.title = t('Augmented Reality: die Strecke im Zimmer (Chrome auf Android mit ARCore)');
-      ar.onclick = (e) => { e.stopPropagation(); if (typeof vfArStarten === 'function') vfArStarten(); };
-      // v1.6.67: auch ohne WebXR-AR (Marker-AR mit der Kamera, 60f-ar-marker.js) - also ueberall, wo es eine Kamera gibt.
-      ar.hidden = !((typeof vfArMoeglich === 'function' && vfArMoeglich()) || !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia));
-      z.appendChild(ar);
+      const kamera = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+      const knopf = (vf, text, titel, los, sichtbar) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'vf-ar-knopf';
+        b.dataset.vf = vf;
+        b.innerHTML = text + ' <span class="wip-tag">WIP</span>';
+        b.title = titel;
+        b.onclick = (e) => { e.stopPropagation(); los(); };
+        b.hidden = !sichtbar;
+        z.appendChild(b);
+      };
+      knopf('ar', t('AR mit Marker'), t('AR mit ausgedrucktem Marker: die Strecke liegt auf dem Marker, du kannst um sie herumgehen.'),
+        () => { if (typeof vfMarkerStarten === 'function') vfMarkerStarten(); }, kamera);
+      knopf('ar-gyro', t('Gyro-AR'), t('AR ohne Marker: die Strecke wird auf den Boden gesetzt und bleibt beim Drehen des Handys liegen (nicht beim Umhergehen).'),
+        () => { if (typeof vfGyroArStarten === 'function') vfGyroArStarten(); }, typeof vfGyMoeglich === 'function' && vfGyMoeglich());
+      knopf('ar-xr', t('AR mit ARCore'), t('Augmented Reality: die Strecke im Zimmer (Chrome auf Android mit ARCore)'),
+        () => { if (typeof vfArStarten === 'function') vfArStarten(); }, typeof vfArMoeglich === 'function' && vfArMoeglich());
     }
     // v1.6.60 (aus Gnen54s Fork): Bestzeiten je Strecke und Auto, zugeklappt unter den Optionen der Garage.
     try { rechts.appendChild(vfBestenliste(vfAutoListe())); } catch (e) { /* ohne */ }
@@ -8065,7 +8323,7 @@
   }
   function vfRandsteinMenge(kerb, q, kmh) {
     if (!kerb || randsteinKlangAlt || !(Math.abs(kmh) > 0.05)) return 0;
-    const tiefe = Math.max(0, Math.min(1, (q - (TRACK_HALF_W - VF_AUTO.B * 0.5)) / (VF_AUTO.B * 0.5)));
+    const tiefe = Math.max(0, Math.min(1, (q - (vfHalbW() - VF_AUTO.B * 0.5)) / (VF_AUTO.B * 0.5)));
     return (0.45 + 0.55 * tiefe) * Math.min(1, 0.35 + Math.abs(kmh) * TACHO_SCALE / 160);
   }
   function vfRandsteinTon(kerb, q, kmh) {
@@ -8253,7 +8511,7 @@
     clearTimeout(vfFreigabeTimer);
     vfFreigabeTimer = setTimeout(vfSpeicherFreigeben, VF_FREIGABE_MS);
     vfSpiegelRahmen(null);
-    VF.schicht = null; VF.gl = null; VF.flaeche = null; VF.baeume = null; VF.weh = null; VF.umw = null; VF.boxStriche = null; VF.boxBucht = null; VF.fahrer = null; VF.fahrerZoom = null; VF.tv = null; VF.ui = null; VF.wetterKnopf = null; VF.stick = null; VF.tasten = {};
+    VF.deko = null; VF.dekoKasten = []; VF.dekoOrte = null; VF.schicht = null; VF.gl = null; VF.flaeche = null; VF.baeume = null; VF.weh = null; VF.umw = null; VF.boxStriche = null; VF.boxBucht = null; VF.fahrer = null; VF.fahrerZoom = null; VF.tv = null; VF.ui = null; VF.wetterKnopf = null; VF.stick = null; VF.tasten = {};
     renderGarage();
     // Zurueck in die Garage, wo die Optionen der virtuellen Fahrt stehen (dort startet die naechste).
     // Eine Studienfahrt geht zurueck in die Studie (98f-studie.js zeigt sie selbst).

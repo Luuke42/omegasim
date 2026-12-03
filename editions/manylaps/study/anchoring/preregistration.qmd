@@ -1,0 +1,148 @@
+---
+title: "ManyLaps study 2: Does a random number change how fast players expect to be?"
+subtitle: "Preregistration (draft) of a replication of the anchoring effect (Tversky & Kahneman, 1974) in a virtual racing game"
+date: 2026-12-01
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    toc-location: left
+    number-sections: true
+    embed-resources: true
+    code-fold: false
+    code-tools: true
+    theme: cosmo
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+```{r setup}
+#| include: false
+source("analysis.R")
+library(pwr)
+```
+
+::: {.callout-warning}
+**Draft.** This preregistration is not final and not yet submitted. The study runs in test mode: no data is collected
+until an ethics approval exists. All results below come from simulated mock data (`mock_data.csv`).
+:::
+
+# Summary
+
+When people first judge whether a quantity is above or below a given number, their later estimate of that quantity
+moves towards the number. This is the anchoring effect. Here players drive a practice lap, answer whether their best
+timed lap will be faster or slower than a low or a high number of seconds, estimate their best lap, and then drive
+three timed laps.
+
+# Original study
+
+| | |
+|---|---|
+| Reference | Tversky, A., & Kahneman, D. (1974). Judgment under uncertainty: Heuristics and biases. *Science, 185*(4157), 1124-1131. |
+| Task | Participants saw a number from a wheel of fortune, judged whether the percentage of African countries in the United Nations was higher or lower than that number, and then estimated the percentage. |
+| Main result | Estimates were higher after the high number than after the low number. Commonly cited medians: 25 after the anchor 10 and 45 after the anchor 65. |
+| Replications | Anchoring replicated with large effects in Many Labs 1 (Klein et al., 2014). |
+
+: The original study. The figures are to be verified against the article before submission. {tbl-colwidths="[25,75]"}
+
+# Replication
+
+Players open the study from the ManyLaps start page, choose a car model (all drive the same), and drive one practice
+lap. They are randomly assigned to a low or a high anchor. The anchor is their own practice lap time multiplied by 0.7
+(low) or 1.5 (high), rounded to whole seconds. They answer "Will your best of the three timed laps be faster or slower
+than X seconds?", then type their estimate in seconds, and then drive three timed laps. At the end they see their
+estimate next to their best lap.
+
+## Comparison with the original
+
+| Aspect | Original (Tversky & Kahneman, 1974) | Replication (ManyLaps) |
+|---|---|---|
+| Quantity estimated | A general knowledge fact | The player's own best lap time |
+| Anchor | Number from a wheel of fortune (clearly random) | 0.7 or 1.5 times the own practice lap (not explained as random) |
+| Design | Between subjects | Between subjects, random assignment |
+| Outcome checkable | Yes, against the true percentage | Yes, against the actual best lap |
+| Setting | Paper questionnaire | Browser game, after one practice lap |
+
+Unlike the original, the anchor here is tied to the practice lap and may look informative. The test is therefore
+whether a comparison number moves estimates of one's own performance, not whether an obviously random number does.
+
+# Hypotheses
+
+- **H1 (replication).** Estimates relative to the own practice lap are higher after the high anchor than after the low
+  anchor.
+- **H2 (exploratory).** The estimate minus the actual best lap is larger after the high anchor.
+
+# Design and measures
+
+- **Condition** (`bedingung`): low (0.7) or high (1.5), randomly assigned with equal probability.
+- **Estimate** (`schaetzung_s`): free number between 5 and 600 seconds.
+- **Outcome for H1**: log of estimate divided by practice lap time. The ratio removes differences in skill; the log
+  makes the effect multiplicative.
+- **Counting**: only the first run of each participant counts.
+
+# Sampling plan
+
+```{r power}
+h1 <- pwr.t.test(d = 0.5, sig.level = 0.05, power = 0.95, type = "two.sample", alternative = "greater")
+ceiling(h1$n)
+```
+
+We aim for **100 included participants per condition** (200 in total), enough for d = 0.5 with power .95. Data
+collection stops when 200 participants are included or after 12 months.
+
+# Exclusion criteria
+
+1. Not the first run of the participant in this study.
+2. Younger than 18.
+3. Missing practice lap, estimate or timed laps.
+4. Practice lap more than 3.5 median absolute deviations above the median.
+5. Estimate below 0.2 or above 5 times the own practice lap.
+
+# Analysis on mock data
+
+```{r data}
+d_all <- simulate_mock_data()
+write.csv(d_all, "mock_data.csv", row.names = FALSE)
+ex <- apply_exclusions(d_all)
+d <- ex$data
+ex$steps
+table(d$bedingung)
+```
+
+## H1: estimates follow the anchor
+
+```{r h1}
+r1 <- test_h1(d)
+r1$t
+round(r1$median_ratio, 3)
+```
+
+d = `r round(r1$d, 2)`, p `r fmt_p(r1$t$p.value)`.
+
+```{r h1-plot}
+#| fig-cap: "Estimate relative to the practice lap by anchor condition (mock data)."
+boxplot(schaetzung_s * 1000 / uebung_ms ~ factor(bedingung, levels = c("niedrig", "hoch"), labels = c("low anchor", "high anchor")),
+        data = d, ylab = "Estimate / practice lap", xlab = "", col = "grey85")
+abline(h = 1, lty = 2)
+```
+
+## H2: error of the estimate (exploratory)
+
+```{r h2}
+r2 <- test_h2(d)
+r2$t
+round(r2$mean_error, 2)
+```
+
+# Deviations and data sharing
+
+Any deviation from this plan will be reported. Anonymised data and this analysis code will be published in the
+ManyLaps repository once the study is complete.
+
+# Session information
+
+```{r session}
+sessionInfo()$R.version$version.string
+```

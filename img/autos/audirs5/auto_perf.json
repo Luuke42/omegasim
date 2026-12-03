@@ -1,8 +1,8 @@
 {
- "lod": "Performance-Fassung: 55752 statt 107213 Dreiecke (tools/modell_perf.py, Quadrik)",
- "ecken": 45653,
- "indizes": 167256,
- "indexAb": 1460896,
+ "lod": "Performance-Fassung: 62601 statt 107213 Dreiecke (tools/modell_perf.py, Quadrik)",
+ "ecken": 51286,
+ "indizes": 187803,
+ "indexAb": 1641152,
  "teile": [
   {
    "name": "EXT_CarPaint",
@@ -10,28 +10,28 @@
    "gruppe": "auto",
    "tex": "audirs5_ext_carpaint.jpg",
    "ecke0": 0,
-   "ecken": 9690,
+   "ecken": 11362,
    "index0": 0,
-   "indizes": 43533
+   "indizes": 51495
   },
   {
    "name": "EXT_Misc",
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "audirs5_ext_misc.jpg",
-   "ecke0": 9690,
-   "ecken": 11297,
-   "index0": 43533,
-   "indizes": 33204
+   "ecke0": 11362,
+   "ecken": 11734,
+   "index0": 51495,
+   "indizes": 34872
   },
   {
    "name": "AUDI_RS5_GRILL",
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "audirs5_audi_rs5_grill.jpg",
-   "ecke0": 20987,
+   "ecke0": 23096,
    "ecken": 346,
-   "index0": 76737,
+   "index0": 86367,
    "indizes": 354
   },
   {
@@ -39,9 +39,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "audirs5_mirror.jpg",
-   "ecke0": 21333,
+   "ecke0": 23442,
    "ecken": 98,
-   "index0": 77091,
+   "index0": 86721,
    "indizes": 276
   },
   {
@@ -49,10 +49,10 @@
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "audirs5_ext_rims.jpg",
-   "ecke0": 21431,
-   "ecken": 1058,
-   "index0": 77367,
-   "indizes": 4500,
+   "ecke0": 23540,
+   "ecken": 1394,
+   "index0": 86997,
+   "indizes": 5391,
    "achse": "vorn"
   },
   {
@@ -60,10 +60,10 @@
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "audirs5_ext_rims.jpg",
-   "ecke0": 22489,
-   "ecken": 1065,
-   "index0": 81867,
-   "indizes": 4500,
+   "ecke0": 24934,
+   "ecken": 1404,
+   "index0": 92388,
+   "indizes": 5391,
    "achse": "hinten"
   },
   {
@@ -71,10 +71,10 @@
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "audirs5_ext_rim_hub.jpg",
-   "ecke0": 23554,
-   "ecken": 958,
-   "index0": 86367,
-   "indizes": 3261,
+   "ecke0": 26338,
+   "ecken": 1009,
+   "index0": 97779,
+   "indizes": 3465,
    "achse": "vorn"
   },
   {
@@ -82,10 +82,10 @@
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "audirs5_ext_rim_hub.jpg",
-   "ecke0": 24512,
-   "ecken": 957,
-   "index0": 89628,
-   "indizes": 3258,
+   "ecke0": 27347,
+   "ecken": 1006,
+   "index0": 101244,
+   "indizes": 3465,
    "achse": "hinten"
   },
   {
@@ -93,9 +93,9 @@
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "audirs5_ext_tire.jpg",
-   "ecke0": 25469,
+   "ecke0": 28353,
    "ecken": 542,
-   "index0": 92886,
+   "index0": 104709,
    "indizes": 2160,
    "achse": "vorn"
   },
@@ -104,9 +104,9 @@
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "audirs5_ext_tire.jpg",
-   "ecke0": 26011,
+   "ecke0": 28895,
    "ecken": 542,
-   "index0": 95046,
+   "index0": 106869,
    "indizes": 2160,
    "achse": "hinten"
   },
@@ -115,9 +115,9 @@
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "audirs5_ext_tire_tread.jpg",
-   "ecke0": 26553,
+   "ecke0": 29437,
    "ecken": 549,
-   "index0": 97206,
+   "index0": 109029,
    "indizes": 2880,
    "achse": "vorn"
   },
@@ -126,9 +126,9 @@
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "audirs5_ext_tire_tread.jpg",
-   "ecke0": 27102,
+   "ecke0": 29986,
    "ecken": 549,
-   "index0": 100086,
+   "index0": 111909,
    "indizes": 2880,
    "achse": "hinten"
   },
@@ -137,9 +137,9 @@
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "audirs5_ext_tire_inside.jpg",
-   "ecke0": 27651,
+   "ecke0": 30535,
    "ecken": 240,
-   "index0": 102966,
+   "index0": 114789,
    "indizes": 1080,
    "achse": "vorn"
   },
@@ -148,9 +148,9 @@
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "audirs5_ext_tire_inside.jpg",
-   "ecke0": 27891,
+   "ecke0": 30775,
    "ecken": 240,
-   "index0": 104046,
+   "index0": 115869,
    "indizes": 1080,
    "achse": "hinten"
   },
@@ -159,29 +159,29 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "audirs5_int_carbon.jpg",
-   "ecke0": 28131,
-   "ecken": 4431,
-   "index0": 105126,
-   "indizes": 12627
+   "ecke0": 31015,
+   "ecken": 6831,
+   "index0": 116949,
+   "indizes": 19920
   },
   {
    "name": "INT_Cage",
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "audirs5_int_cage.jpg",
-   "ecke0": 32562,
-   "ecken": 2827,
-   "index0": 117753,
-   "indizes": 10401
+   "ecke0": 37846,
+   "ecken": 3176,
+   "index0": 136869,
+   "indizes": 11832
   },
   {
    "name": "INT_Dash",
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "audirs5_int_dash.jpg",
-   "ecke0": 35389,
+   "ecke0": 41022,
    "ecken": 1337,
-   "index0": 128154,
+   "index0": 148701,
    "indizes": 4410
   },
   {
@@ -189,9 +189,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "audirs5_int_steer_carbon.jpg",
-   "ecke0": 36726,
+   "ecke0": 42359,
    "ecken": 492,
-   "index0": 132564,
+   "index0": 153111,
    "indizes": 2133
   },
   {
@@ -199,9 +199,9 @@
    "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "audirs5_ext_lights.jpg",
-   "ecke0": 37218,
+   "ecke0": 42851,
    "ecken": 3078,
-   "index0": 134697,
+   "index0": 155244,
    "indizes": 10836
   },
   {
@@ -209,9 +209,9 @@
    "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "audirs5_ext_lights.jpg",
-   "ecke0": 40296,
+   "ecke0": 45929,
    "ecken": 2731,
-   "index0": 145533,
+   "index0": 166080,
    "indizes": 9000
   },
   {
@@ -219,9 +219,9 @@
    "rolle": "glas",
    "gruppe": "auto",
    "tex": "audirs5_ext_windows.jpg",
-   "ecke0": 43027,
+   "ecke0": 48660,
    "ecken": 1739,
-   "index0": 154533,
+   "index0": 175080,
    "indizes": 8829
   },
   {
@@ -229,9 +229,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "audirs5_ext_windows_frame.jpg",
-   "ecke0": 44766,
+   "ecke0": 50399,
    "ecken": 879,
-   "index0": 163362,
+   "index0": 183909,
    "indizes": 3882
   },
   {
@@ -239,9 +239,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "audirs5_ext_number.jpg",
-   "ecke0": 45645,
+   "ecke0": 51278,
    "ecken": 8,
-   "index0": 167244,
+   "index0": 187791,
    "indizes": 12
   }
  ]

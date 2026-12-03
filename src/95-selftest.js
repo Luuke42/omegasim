@@ -875,6 +875,13 @@
       // einen Wert, der zufaellig durchging - die Ausnahme ist also neu aufgeschrieben und
       // nicht neu erfunden.
       if (el.closest('.gt3-marke')) continue;
+      // v1.7.49 (BESTELLT: "Fix the kontrast check"): Emoji und reine Zeichen ohne Buchstaben oder Ziffern (Flaggen,
+      // Pfeile) zeichnet der Browser in eigenen Farben - die CSS-Textfarbe, die hier gemessen wird, sagt ueber sie nichts.
+      // Bis 1.7.48 war deshalb die Flagge im Sprachknopf mit 1,00:1 der "schlechteste" Text und der Test immer rot.
+      if (!/[\p{L}\p{N}]/u.test(el.textContent)) continue;
+      // Reine Zierde ist nach WCAG 1.4.3 ausgenommen ("incidental text"): was aria-hidden traegt, ist fuer niemanden
+      // Auskunft, z. B. das grosse Omega hinter dem Titel (.home-omega).
+      if (el.closest('[aria-hidden="true"]')) continue;
       if (!sichtbar(el)) continue;
       const vg = stParse(getComputedStyle(el).color);
       if (!vg) continue;
@@ -6410,6 +6417,54 @@
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Standard Einparkfolge; Querlage: anfahrt > rand > halt > stand > raus ohne Lenkfolge' };
   });
 
+  stAdd('Virtuell v1.7.76: Boxenmauer auf dem Steg der Toernerschleife (grau, mit Stosskaesten)', async () => {
+    const f = [];
+    const fr = await vfFreiLaden('indeq');
+    const M = fr && vfBoxMauerBauen(fr.tiles);
+    const steg = fr && (fr.tiles.find((x) => x && x.steg) || {}).steg;
+    if (!M || !steg) return { ok: false, mass: 'keine Mauer/kein Steg' };
+    if (M.kasten.length < 10 || M.daten.length % 6) f.push('Kaesten ' + M.kasten.length);
+    // Jeder Kasten liegt auf dem Steg (naechster Stegpunkt unter einer halben Stegbreite plus Abschnitt).
+    const weg = M.kasten.map((k) => Math.min(...steg.pts.map((q) => Math.hypot(q[0] - k.x, q[1] - k.y)))).reduce((a, b) => Math.max(a, b), 0);
+    if (weg > 2.5) f.push('Kasten neben dem Steg (' + weg.toFixed(2) + ')');
+    const dick = M.kasten[0].B;
+    if (!(dick < (steg.b || 2))) f.push('Mauer breiter als der Steg');
+    let hoch = 0; for (let i = 1; i < M.daten.length; i += 6) hoch = Math.max(hoch, M.daten[i]);
+    if (!(hoch > 1.5)) f.push('zu niedrig ' + hoch);
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : M.kasten.length + ' Kaesten auf dem Steg, ' + dick.toFixed(2) + ' breit (Steg ' + steg.b + '), ' + hoch.toFixed(1) + ' hoch' };
+  });
+  stAdd('NPC v1.7.76: Querlagen-Box mit voller Querlage, ohne Traegheit, ein Teil Vorlauf', () => {
+    const f = [];
+    const sel = $('ghost-pit-ort');
+    const merk = { tiles: currentTrackTiles, wert: sel && sel.value, garage: garage.slice() };
+    try {
+      currentTrackTiles = codeToTrack('SG3R2G3R2').tiles;
+      if (sel) sel.value = 'rand';
+      const pk = pitKachelFuer(0), n = currentTrackTiles.length, vor = (pk - 1 + n) % n;
+      const car = { role: 'ghost', device: { id: 'probe-vorlauf' }, ghost: { tileIndex: vor, querSoll: 0,
+        pit: { phase: 'anfahrt', platz: 0, laenge: 1000, at: rennZeitJetzt() } } };
+      garage.push(car);
+      const p = car.ghost.pit;
+      pitTick(car);
+      if (p.phase !== 'rand' || !p.vorlauf) f.push('kein Vorlauf ein Teil vorher (' + p.phase + ')');
+      if (pitQuer(car) !== 1) f.push('Querlage ' + pitQuer(car) + ' statt 1');
+      if (!pitRandSofort(car)) f.push('mit Traegheit');
+      // Noch vor dem Platz: auch lange am Rand haelt es nicht an.
+      p.at = rennZeitJetzt() - PIT_RAND_MAX_MS - 1; pitTick(car);
+      if (p.phase !== 'rand') f.push('haelt schon vor dem Platz (' + p.phase + ')');
+      // Am Platz: die Zeit beginnt dort, dann wie bisher halt.
+      car.ghost.tileIndex = pk; pitTick(car);
+      if (p.vorlauf || p.phase !== 'rand') f.push('Platz erreicht: ' + p.phase);
+      p.at = rennZeitJetzt() - PIT_RAND_MAX_MS - 1; pitTick(car);
+      if (p.phase !== 'halt') f.push('haelt am Platz nicht (' + p.phase + ')');
+      npcBoxKlang(car, false);
+    } finally {
+      currentTrackTiles = merk.tiles; if (sel) sel.value = merk.wert;
+      garage.length = 0; merk.garage.forEach((c) => garage.push(c));
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'ein Teil vorher an den Rand, Querlage 1,0 ohne Traegheit, Halt erst am Platz' };
+  });
+
   // v1.3.15 GEFRAGT: Bluetooth-Verbindungen vor dem Start "sortieren" - als Prioritaet je Rolle zu Beginn
   // der Startampel (funkPrioritaetVorStart, 90-ghosts.js). Mit Attrappen-Bruecke und Attrappen-Autos.
   stAdd('Funk v1.3.15: Prioritaet je Rolle beim Start - Spieler hoch, NPC ausgewogen, gestaffelt', () => {
@@ -6875,7 +6930,7 @@
       if (scEinPassend(0, scParkTempo()).skript !== SC_EIN_FOLGE) f.push('Safety Car ohne kalibrierte Folge');
     } finally { currentTrackTiles = merk; }
     if (String(pitTick).indexOf('const sk = SC_EIN_FOLGE') < 0) f.push('NPC-Box ohne kalibrierte Folge');
-    if (!(PIT_RAND_ORT >= 0.7 && PIT_RAND_ORT <= 0.8) || pitRandQuer({ ort: 'rand' }) !== PIT_RAND_ORT || pitRandQuer({ ort: 'folge' }) !== PIT_RAND) f.push('Tankort Rand: Querlage ' + PIT_RAND_ORT);
+    if (!(PIT_RAND_ORT === 1) || pitRandQuer({ ort: 'rand' }) !== PIT_RAND_ORT || pitRandQuer({ ort: 'folge' }) !== PIT_RAND) f.push('Tankort Rand: Querlage ' + PIT_RAND_ORT);
     return { ok: !f.length, mass: f.length ? f.join(' | ') : zeilen.join('; ') + '; Tankort Rand Querlage ' + PIT_RAND_ORT };
   });
 
@@ -14328,7 +14383,7 @@
     let alt = null;
     try { alt = localStorage.getItem(CH_STORE); } catch (e) { return { skip: true, mass: 'kein Speicher' }; }
     try {
-      chLokalSpeichern({ id: imo.id, modus: 'hotlap', preset: 'pro', zeit: 4639, gueltig: true, auto: 'Test', geraet: 'x', fahrer: 'Test', runden: [4639] });
+      chLokalSpeichern({ id: imo.id, modus: 'hotlap', preset: chPreset, zeit: 4639, gueltig: true, auto: 'Test', geraet: 'x', fahrer: 'Test', runden: [4639] });
       const r = chKachelRang(imo);
       if (!r || r.st !== 3) f.push('Kachel-Rang ist kein Gold bei 4639 ms');
       const txt = chRangKachelText(r);
@@ -14514,7 +14569,7 @@
     try { alt = localStorage.getItem(CH_STORE); } catch (e) { return { skip: true, mass: 'kein Speicher' }; }
     try {
       const idB = CHALLENGES[1].id;
-      localStorage.setItem(CH_STORE, JSON.stringify({ [idB + '|hotlap|pro']: [{ zeit: 4200, auto: 'Test', geraet: 'x' }, { zeit: 4800, auto: 'Test', geraet: 'y' }] }));
+      localStorage.setItem(CH_STORE, JSON.stringify({ [idB + '|hotlap|' + chPreset]: [{ zeit: 4200, auto: 'Test', geraet: 'x' }, { zeit: 4800, auto: 'Test', geraet: 'y' }] }));
       showTab('challenges');
       showSubpage('ch-b');
       if (!$('sub-ch-b').contains($('ch-detail')) || $('ch-detail').hidden) f.push('Inhalt nicht in der Seite');
@@ -14531,7 +14586,7 @@
       if ($('ch-histo').children.length < 3) f.push('kein Histogramm');
       // Warten auf Stillstand, dann Rennen-Taste: abbrechen, keine Ampel.
       const merkLauf = chMerken();
-      chLauf = { id: idB, modus: 'hotlap', preset: 'pro', phase: 'stehen', stillSeit: 0, hinweisAt: 0, merk: merkLauf };
+      chLauf = { id: idB, modus: 'hotlap', preset: chPreset, phase: 'stehen', stillSeit: 0, hinweisAt: 0, merk: merkLauf };
       toggleRace();
       if (chLauf) f.push('Challenge laeuft nach der Rennen-Taste weiter');
       if (raceState !== 'idle' && raceState !== 'finished') f.push('Ampel trotzdem gestartet (' + raceState + ')');
@@ -14573,11 +14628,11 @@
       try { localStorage.setItem(VF_STRECKE_STORE, ''); localStorage.setItem(VF_RICHTUNG_STORE, 'normal'); } catch (e) { /* egal */ }
       konsoleFahrenZeichnen();
       const l = vfStreckenListe();
-      if (l.join(',') !== ',indeq,indeqBruecke') f.push('Liste ' + l.join(','));
-      if (kQuadPunkte('bahn').anzahl !== 3) f.push('Punkte ' + kQuadPunkte('bahn').anzahl);
+      if (l.join(',') !== ',indeq,indeqBruecke,toerner3') f.push('Liste ' + l.join(','));   // + Toernerschleife V3
+      if (kQuadPunkte('bahn').anzahl !== 4) f.push('Punkte ' + kQuadPunkte('bahn').anzahl);   // gebaute Bahn + 3 Rollrennstrecken
       if ($('fa-strecke-titel').textContent !== t('Gebaute Bahn')) f.push('Titel ' + $('fa-strecke-titel').textContent);
       if ($('fa-scan').hidden !== true || $('fa-richtung').hidden) f.push('Knoepfe: Scan ' + !$('fa-scan').hidden + ', Richtung ' + !$('fa-richtung').hidden);
-      for (let i = 0; i < 2; i++) {
+      for (let i = 0; i < 3; i++) {
         konsoleQuadWechsel('bahn', 1);
         const k = vfFreiWahl();
         await vfFreiLaden(k);
@@ -15299,6 +15354,9 @@
     const G = [0, 1, 2, 3].map((k) => ({ x: k, y: 0 })), GN = G.map(() => ({ x: 0, y: 1 }));
     if (vfKurvenAussen(G, GN, 0, 2) !== 0) f.push('Gerade nicht 0');
     if (vfOhneKerbBauen(P, N) !== null) f.push('Innenseite ohne Randstein ausserhalb der Ausgabe');
+    // v1.7.47: Randstein-Farben und feste Fahrdaten nur, wenn eine Ausgabe sie setzt.
+    if (window.OMEGA_RAND_FARBEN || window.OMEGA_PHYSIK || window.OMEGA_KERBS) f.push('Ausgabe-Schalter in OmegaSim gesetzt');
+    if (vfRandTexturDaten.toString().indexOf('OMEGA_RAND_FARBEN') < 0) f.push('Randstein-Farben ohne Schalter');
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'aus in OmegaSim, Kurvenseite stimmt' };
   });
   stAdd('v1.7.38: Touch (Gas niedriger, Lenkfeld eckig), Kunststoff mit Trapezen, Tutorial-Karte klein, Startseite, Slogan', async () => {
@@ -15365,7 +15423,8 @@
     const titel = (id) => [...$(id).querySelectorAll('.gk-zeile')].map((z) => vfZeileTitel(z));
     const d = titel('opt-vdarstellung-inhalt');
     for (const x of ['Grafik', 'Fahrbahn (gebaute Bahn)', 'Fahrbahn (Törnerringe)', 'Boden', 'Tageszeit']) if (d.indexOf(t(x)) < 0) f.push('Darstellung ohne ' + x);
-    if ($('opt-vdarstellung-inhalt').querySelectorAll('.opt-head').length !== 3) f.push('Darstellung ohne Gruppen');
+    // v1.7.68: vierte Gruppe "Anzeigen" (Groesse der Anzeigen).
+    if ($('opt-vdarstellung-inhalt').querySelectorAll('.opt-head').length !== 4) f.push('Darstellung ohne Gruppen');
     vfOptionenSeite('opt-virtuell');
     const v = titel('opt-virtuell-inhalt');
     if (v.indexOf(t('Grafik')) >= 0 || v.indexOf(t('Boden')) >= 0) f.push('Grafik/Boden noch unter Virtuell');
@@ -15392,7 +15451,9 @@
     const r = (sel) => css.find((x) => x.selectorText === sel);
     const lenk = r('.vf-touch-lenk'), acc = r('.vf-schicht.vf-mit-touch .vf-acc');
     if (!lenk || lenk.style.height.indexOf('175px') < 0) f.push('Lenkfeld-Hoehe ' + (lenk && lenk.style.height));
-    if (!acc || acc.style.transform.indexOf('scale') < 0) f.push('Tacho mit Touch nicht kleiner');
+    // v1.7.68: die kleinere Touch-Fassung gilt jetzt fuer alles (--vf-skala 0,8 an --vf-s), nicht mehr nur fuer den Tacho.
+    const schR = css.find((x) => x.selectorText === '.vf-schicht' && x.style.getPropertyValue('--vf-s'));
+    if (acc || !schR || schR.style.getPropertyValue('--vf-s').indexOf('--vf-skala') < 0) f.push('Tacho mit Touch nicht kleiner');
     if (vfTouchAnzeigen.toString().indexOf('vf-mit-touch') < 0) f.push('Klasse vf-mit-touch wird nicht gesetzt');
     const hoch = css.find((x) => x.media && x.conditionText && x.conditionText.indexOf('portrait') >= 0
       && [...x.cssRules].some((y) => y.selectorText === '.vf-schicht.vf-mit-touch .vf-acc' && y.style.display === 'none'));
@@ -15421,6 +15482,28 @@
       Object.assign(vfModellLaden, alt);
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'ohne auto.bin faehrt der Kaefer mit auto_perf' };
+  });
+  stAdd('Virtuell v1.7.52: Boxenbucht so breit wie im Editor, kein Gras in der Bucht (Balkonia)', () => {
+    const f = [];
+    if (VF_BOX_TIEFE !== BOX_BUCHT || VF_BOX_RAMPE !== BOX_RAMPE) f.push('Masse ' + VF_BOX_TIEFE + '/' + VF_BOX_RAMPE + ' statt ' + BOX_BUCHT + '/' + BOX_RAMPE);
+    const tiles = codeToTrack(VF_ERSATZ_CODE).tiles;
+    const pts = vfSchliessstelle(trackGeschlossen(trackCenterline(tiles))), nrm = trackNormals(pts);
+    const B = vfBoxBucht(pts, tiles);
+    let maxB = 0; for (const v of B.b) maxB = Math.max(maxB, v);
+    if (Math.abs(maxB - BOX_BUCHT * TRACK_HALF_W) > 1e-3) f.push('Bucht ' + maxB.toFixed(2) + ' statt ' + (BOX_BUCHT * TRACK_HALF_W).toFixed(2));
+    const G = vfGrasBueschel(pts, nrm, B.b), rand = TRACK_HALF_W + TRACK_KERB_W;
+    let drin = 0;
+    for (let k = 0; k < G.daten.length; k += 21) {
+      const x = G.daten[k], z = G.daten[k + 2];
+      for (let i = 0; i < pts.length; i++) {
+        if (!(B.b[i] > 0)) continue;
+        const dx = x - pts[i].x, dz = z - pts[i].y, quer = (dx * nrm[i].x + dz * nrm[i].y) * VF_BOX_SEITE;
+        const laengs = Math.abs(Math.hypot(dx, dz) * Math.sqrt(Math.max(0, 1 - Math.pow(quer / (Math.hypot(dx, dz) || 1), 2))));
+        if (quer > 0 && quer < rand + B.b[i] && laengs < 1.5) { drin++; break; }
+      }
+    }
+    if (drin) f.push(drin + ' Grasbueschel in der Boxenbucht');
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Bucht ' + maxB.toFixed(1) + ' (Editor-Mass), kein Gras darin' };
   });
   stAdd('Grafik v1.7.30: Leuchten (Bloom) bekommt das Bild (RGB-Kopie ohne GL-Fehler), Scheiben spiegeln', () => {
     const f = [];
@@ -15733,12 +15816,303 @@
     const box = document.createElement('div'); vfGarageOptionen(box);
     const k = box.querySelector('[data-vf="ar"]');
     const kamera = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
-    if (!k || k.hidden !== !(vfArMoeglich() || kamera)) f.push('AR-Knopf ' + (k ? (k.hidden ? 'verborgen' : 'sichtbar') : 'fehlt'));
+    // v1.7.55: der Knopf "ar" ist jetzt "AR mit Marker" (nur Marker-AR), sichtbar mit Kamera.
+    if (!k || k.hidden !== !kamera) f.push('AR-Knopf ' + (k ? (k.hidden ? 'verborgen' : 'sichtbar') : 'fehlt'));
     // Marker-Blatt und Bibliothek liegen bei.
     for (const u of ['ar-marker-a4.svg', 'lib/js-aruco2/aruco.js', 'lib/js-aruco2/posit1.js', 'lib/js-aruco2/LICENSE.txt']) {
       try { const r = await fetch(u, { method: 'HEAD', cache: 'no-store' }); if (!r.ok) f.push(u + ' ' + r.status); } catch (e) { f.push(u + ' nicht erreichbar'); }
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Hoehe aus dem Papier, Kameraort, orthonormal, AR-Knopf ' + (k && !k.hidden ? 'sichtbar' : 'verborgen') + ', Marker-Blatt und js-aruco2 da' };
+  });
+  stAdd('Virtuell v1.7.55: Knoepfe AR mit Marker und Gyro-AR, Gyro-Lage aus dem Lagesensor', () => {
+    const f = [];
+    // 1. Knoepfe: Marker (Kamera), Gyro (Kamera + Lagesensor), ARCore nur mit WebXR.
+    const box = document.createElement('div'); vfGarageOptionen(box);
+    const kamera = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+    const k = (v) => box.querySelector('.vf-ar-knopf[data-vf="' + v + '"]');
+    if (!k('ar') || k('ar').textContent.indexOf(t('AR mit Marker')) < 0 || k('ar').hidden !== !kamera) f.push('Knopf AR mit Marker');
+    if (!k('ar-gyro') || k('ar-gyro').textContent.indexOf(t('Gyro-AR')) < 0 || k('ar-gyro').hidden !== !vfGyMoeglich()) f.push('Knopf Gyro-AR');
+    if (!k('ar-xr') || k('ar-xr').hidden !== !vfArMoeglich()) f.push('Knopf ARCore');
+    if (!k('ar-gyro') || !k('ar-gyro').querySelector('.wip-tag')) f.push('Gyro-AR ohne WIP');
+    if (I18N_EN['AR mit Marker'] !== 'AR with Marker' || I18N_EN['Gyro-AR'] !== 'Gyro AR') f.push('Englische Namen');
+    // 2. Handy aufrecht (beta 90): Blick waagerecht -> kein Bodenpunkt.
+    if (vfGyPlatz(vfGyDreh(0, 90, 0, 0), 1000)) f.push('Bodenpunkt beim Blick zum Horizont');
+    // 3. Handy 45 Grad geneigt (beta 45), 100 cm hoch: Bodenpunkt 100 cm voraus, Start in der Bildmitte, Strecke fuehrt
+    //    vom Betrachter weg (im Bild nach oben und in die Tiefe).
+    const C = vfGyDreh(0, 45, 0, 0), p = vfGyPlatz(C, 1000);
+    if (!p || Math.abs(p.x) > 1e-6 || Math.abs(p.y - 1000) > 1e-6) f.push('Bodenpunkt ' + JSON.stringify(p));
+    else {
+      const P = vfGyPose(C, p);
+      if (Math.abs(P[12]) > 1e-6 || Math.abs(P[13]) > 1e-6 || Math.abs(P[14] + 1414.2136) > 1e-3) f.push('Start nicht in der Bildmitte: ' + [P[12], P[13], P[14]].map((v) => v.toFixed(1)));
+      if (!(P[5] > 0.5 && P[6] < -0.5)) f.push('Fahrtrichtung im Bild ' + [P[4], P[5], P[6]].map((v) => v.toFixed(2)));
+      // Drehung orthonormal
+      const d = P[0] * P[4] + P[1] * P[5] + P[2] * P[6], l = Math.hypot(P[0], P[1], P[2]);
+      if (Math.abs(d) > 1e-9 || Math.abs(l - 1) > 1e-9) f.push('Lage nicht starr');
+    }
+    // 4. Quer (Bildschirm 90 Grad gedreht) und flach nach unten (beta 0): Blick senkrecht nach unten, Bodenpunkt unter dem Handy.
+    const q = vfGyPlatz(vfGyDreh(0, 0, 0, 90), 700);
+    if (!q || Math.hypot(q.x, q.y) > 1e-6) f.push('Blick nach unten ' + JSON.stringify(q));
+    // 5. Verzug: die Probe nicht nach t.
+    const pr = [{ t: 0, a: 1 }, { t: 30, a: 2 }, { t: 60, a: 3 }];
+    if (vfGyProbe(pr, 45).a !== 2 || vfGyProbe(pr, 100).a !== 3 || vfGyProbe(pr, -5).a !== 1) f.push('Probe zum Zeitpunkt');
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Marker ' + (kamera ? 'sichtbar' : 'verborgen') + ', Gyro ' + (vfGyMoeglich() ? 'sichtbar' : 'verborgen') + ', ARCore ' + (vfArMoeglich() ? 'sichtbar' : 'verborgen') + '; 45 Grad: Start 100 cm voraus in der Bildmitte, Strecke fuehrt weg' };
+  });
+  stAdd('Virtuell v1.7.62: Gyro-AR Bodenverfolgung - Lage aus kuenstlichen Bodenbildern (Drehung, Verschiebung, Kreisel-Vorhersage)', () => {
+    const f = [], W = 320, H = 240, fp = (W / 2) / Math.tan(VF_MK.bildwinkel * Math.PI / 360);
+    // Bodentextur: Zufall, zweimal weichgezeichnet, kontrastreich; 12 mm je Texel, wiederholt.
+    const T = 256, tex = new Float32Array(T * T);
+    let z = 987654321;
+    const zuf = () => { z = (z * 1664525 + 1013904223) >>> 0; return z / 4294967296; };
+    for (let i = 0; i < tex.length; i++) tex[i] = zuf();
+    for (let durch = 0; durch < 2; durch++) {
+      const a = tex.slice();
+      for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) {
+        let s = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) s += a[((y + dy + T) % T) * T + (x + dx + T) % T];
+        tex[y * T + x] = s / 9;
+      }
+    }
+    let lo = Infinity, hi = -Infinity; for (const v of tex) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
+    let fleck = null;   // v1.7.66: nur ein kleines Stueck Boden mit Muster (Kippbild-Falle)
+    const probe = (X, Y) => {
+      if (fleck && (Math.abs(X - fleck[0]) > fleck[2] || Math.abs(Y - fleck[1]) > fleck[2])) return 128;
+      const u = X / 12 + 1e4 * T, v = Y / 12 + 1e4 * T, x0 = Math.floor(u), y0 = Math.floor(v), fx = u - x0, fy = v - y0;
+      const g = (xx, yy) => tex[(yy % T) * T + (xx % T)];
+      const s = (g(x0, y0) * (1 - fx) + g(x0 + 1, y0) * fx) * (1 - fy) + (g(x0, y0 + 1) * (1 - fx) + g(x0 + 1, y0 + 1) * fx) * fy;
+      return Math.round(20 + 215 * (s - lo) / (hi - lo));
+    };
+    const malen = (M) => {
+      const g = new Uint8Array(W * H);
+      for (let v = 0; v < H; v++) for (let u = 0; u < W; u++) {
+        const q = vfGyFlussRueck(M, (u - W / 2) / fp, (H / 2 - v) / fp);
+        g[v * W + u] = q ? probe(q[0], q[1]) : 128;
+      }
+      return g;
+    };
+    const fehler = (E, M) => {
+      const dt = Math.hypot(E[12] - M[12], E[13] - M[13], E[14] - M[14]);
+      const tr = E[0] * M[0] + E[1] * M[1] + E[2] * M[2] + E[4] * M[4] + E[5] * M[5] + E[6] * M[6] + E[8] * M[8] + E[9] * M[9] + E[10] * M[10];
+      return { mm: dt, grad: Math.acos(Math.max(-1, Math.min(1, (tr - 1) / 2))) * 180 / Math.PI };
+    };
+    const P0 = vfGyPose(vfGyDreh(0, 45, 0, 0), vfGyPlatz(vfGyDreh(0, 45, 0, 0), 1000));
+    // Bodennormale im Kamerasystem (dritte Spalte), wahlweise um schief Grad um die Kamera-x-Achse verfaelscht.
+    const schwer = (M, schief) => { const n = [M[8], M[9], M[10]]; if (!schief) return n; const a = schief * Math.PI / 180, c = Math.cos(a), s = Math.sin(a); return [n[0], c * n[1] - s * n[2], s * n[1] + c * n[2]]; };
+    const lauf = (name, yawGrad, nickGrad, querMm, vorhersage, bilder, sensor, schief) => {
+      const S = {};
+      const r0 = vfGyFlussSchritt(S, { art: 'start', n: 0, t: 0, w: W, h: H, f: fp, pose: P0, grau: malen(P0) });
+      if (!r0.ok) { f.push(name + ': Start mit ' + r0.anz + ' Punkten'); return null; }
+      let M = P0, schlimm = { mm: 0, grad: 0 }, inl = 0;
+      for (let k = 1; k <= bilder; k++) {
+        const D = vfMal(vfT(querMm, 0, 0), vfMal(vfRy(yawGrad * Math.PI / 180), vfRx(nickGrad * Math.PI / 180)));
+        M = vfMal(D, M);
+        const dreh = vorhersage ? [D[0], D[1], D[2], D[4], D[5], D[6], D[8], D[9], D[10]] : null;
+        const r = vfGyFlussSchritt(S, { art: 'bild', n: k, t: k, w: W, h: H, f: fp, dreh, grau: malen(M), grav: sensor ? schwer(M, schief || 0) : null });
+        if (!r.ok) { f.push(name + ': Bild ' + k + ' verloren (' + r.inl + '/' + r.verfolgt + ')'); return null; }
+        const e = fehler(r.pose, M);
+        schlimm = { mm: Math.max(schlimm.mm, e.mm), grad: Math.max(schlimm.grad, e.grad) }; inl = r.inl;
+      }
+      if (schlimm.mm > (fleck ? 60 : 20) || schlimm.grad > (fleck ? 1.5 : 0.6)) f.push(name + ': Abweichung ' + schlimm.mm.toFixed(1) + ' mm, ' + schlimm.grad.toFixed(2) + ' Grad');
+      return name + ' ' + schlimm.mm.toFixed(1) + ' mm/' + schlimm.grad.toFixed(2) + ' Grad (' + inl + ' Punkte)';
+    };
+    const a = lauf('Zittern', 0.4, 0.3, 4, false, 10);
+    const b = lauf('Schwenk mit Kreisel', 2.5, 0, 0, true, 8);
+    const c = lauf('Lagesensor 1,5 Grad daneben', 0.4, 0.3, 4, true, 8, true, 1.5);
+    fleck = [0, 1000, 600];
+    const d = lauf('Kleiner Fleck mit Lagesensor', 0.5, 0.4, 3, true, 8, true, 0.5);
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'max. Abweichung: ' + a + ', ' + b + ', ' + c + ', ' + d };
+  });
+  stAdd('Editor v1.7.64: Deko-Editor - setzen (nicht auf die Fahrbahn), Ampel quer, speichern, 3D-Bau, Aufprall an der Mauer', () => {
+    const f = [], merkStore = localStorage.getItem(DEKO_STORE);
+    const merkVF = { k: VF.dekoKasten, x: VF.x, y: VF.y, h: VF.h, dp: VF.dp, at: VF.dekoStossAt }, merkD = typeof damage === 'number' ? damage : null;
+    try {
+      const tiles = codeToTrack(VF_ERSATZ_CODE).tiles, pts = trackGeschlossen(trackCenterline(tiles)), nrm = trackNormals(pts);
+      const halb = TRACK_HALF_W, kerb = TRACK_KERB_W, p = pts[30], n = nrm[30];
+      // 1. Mauer 22 Einheiten neben der Mittellinie: erlaubt. Auf der Mittellinie: nicht.
+      const mauer = dekoAusPunkt('mauer', p.x - n.x * 22, p.y - n.y * 22, pts);
+      if (!mauer || dekoAufBahn(mauer, pts, halb, kerb)) f.push('Mauer neben der Bahn abgelehnt');
+      const drauf = dekoAusPunkt('mauer', p.x, p.y, pts);
+      if (!drauf || !dekoAufBahn(drauf, pts, halb, kerb)) f.push('Mauer auf der Fahrbahn erlaubt');
+      // 2. Ampel rastet auf der Mitte ein, Pfosten neben dem Randstein.
+      const ampel = dekoAusPunkt('ampel', p.x + n.x * 5, p.y + n.y * 5, pts);
+      const ao = ampel && dekoOrt(ampel, pts);
+      if (!ampel || Math.hypot(ao.x - p.x, ao.y - p.y) > 3 || dekoAufBahn(ampel, pts, halb, kerb)) f.push('Ampel ' + JSON.stringify(ampel));
+      // 3. Tribuene links der Bahn schaut zur Bahn (180 Grad), rechts ohne Drehung.
+      const links = dekoAusPunkt('tribuene', p.x + n.x * 30, p.y + n.y * 30, pts), rechts = dekoAusPunkt('tribuene', p.x - n.x * 30, p.y - n.y * 30, pts);
+      if (!links || !rechts || links.w !== 180 || rechts.w !== 0) f.push('Tribuene Blickrichtung ' + (links && links.w) + '/' + (rechts && rechts.w));
+      // 4. Speichern je Strecke, 3D-Bau mit Stosskaesten (Mauer 1, Ampel 2 Pfosten, Tribuene 1).
+      dekoSpeichern(tiles, [mauer, ampel, rechts]);
+      if (dekoListe(tiles).length !== 3) f.push('gespeichert: ' + dekoListe(tiles).length);
+      const D = vfDekoBauen(tiles);
+      if (!D || !(D.daten.length > 0) || D.daten.length % 6 || D.kasten.length !== 4) f.push('3D-Bau: ' + (D ? D.daten.length + ' Zahlen, ' + D.kasten.length + ' Kaesten' : 'nichts'));
+      // 5. Frontal gegen die Mauer: Auto ragt 1 Einheit hinein, faehrt auf sie zu -> stark gebremst, herausgeschoben.
+      if (D) {
+        const w = D.kasten.find((k) => k.L > 15);
+        const r = w.h * Math.PI / 180, R = [Math.cos(r), Math.sin(r)];
+        VF.dekoKasten = [w]; VF.dp = null; VF.dekoStossAt = undefined;
+        VF.x = w.x + R[0] * (w.B / 2 + VF_AUTO.L * 0.46 - 1); VF.y = w.y + R[1] * (w.B / 2 + VF_AUTO.L * 0.46 - 1); VF.h = w.h - 90;
+        const st = { speedKmh: 5 };
+        vfDekoStoss(st, 1, 1 / 60);
+        if (!(st.speedKmh < 1)) f.push('frontal: Tempo ' + st.speedKmh.toFixed(2));
+        if (vfDekoKontakt(VF.x, VF.y, VF.h, VF_AUTO.L * 0.92, VF_AUTO.B * 0.92, w)) f.push('steckt noch in der Mauer');
+        // Streifend (parallel zur Mauer): kaum gebremst.
+        VF.h = w.h; VF.x = w.x + R[0] * (w.B / 2 + VF_AUTO.B * 0.46 - 0.3); VF.y = w.y + R[1] * (w.B / 2 + VF_AUTO.B * 0.46 - 0.3);
+        const st2 = { speedKmh: 5 };
+        vfDekoStoss(st2, 1, 1 / 60);
+        if (!(st2.speedKmh > 4.5)) f.push('streifend: Tempo ' + st2.speedKmh.toFixed(2));
+      }
+    } finally {
+      try { if (merkStore === null) localStorage.removeItem(DEKO_STORE); else localStorage.setItem(DEKO_STORE, merkStore); } catch (e) { /* egal */ }
+      VF.dekoKasten = merkVF.k; VF.x = merkVF.x; VF.y = merkVF.y; VF.h = merkVF.h; VF.dp = merkVF.dp; VF.dekoStossAt = merkVF.at;
+      if (merkD !== null) damage = merkD;
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Mauer neben der Bahn ja, auf der Bahn nein; Ampel quer auf der Mitte; Tribuene schaut zur Bahn; 3 Objekte gespeichert, 4 Stosskaesten; frontal gebremst und herausgeschoben, streifend kaum' };
+  });
+  stAdd('Virtuell v1.7.68: Ampel-Overlay bleibt im Hintergrund, Deko-Ampel leuchtet mit, Groesse der Anzeigen', () => {
+    const f = [], merk = { sch: VF.schicht, ampel: VF.ampel, an: VF.ampelAn, x: VF.x, y: VF.y, h: VF.h }, merkG = localStorage.getItem(VF_UI_GROESSE_STORE);
+    const merkDeko = localStorage.getItem(DEKO_STORE), merkKmh = physEngine.state.speedKmh;
+    const boxen = [];
+    try {
+      // 1. Overlay in einem schmalen (300 px) und einem breiten Rahmen: alle Lampen innerhalb des Kastens.
+      for (const [bw, bh] of [[300, 600], [1200, 700]]) {
+        const sch = document.createElement('div');
+        sch.className = 'vf-schicht';
+        sch.style.cssText = 'position:fixed;left:0;top:0;width:' + bw + 'px;height:' + bh + 'px;visibility:hidden';
+        document.body.appendChild(sch); boxen.push(sch);
+        vfUiGroesseAnwenden(sch);
+        VF.schicht = sch; VF.ampel = { t0: performance.now() - 4500, aus: 99999 };
+        vfAmpelSchritt(performance.now());
+        const el = sch.querySelector('.vf-ampel');
+        if (!el) { f.push('kein Overlay'); continue; }
+        const r = el.getBoundingClientRect(), L = [...el.children].map((s) => s.getBoundingClientRect());
+        const raus = L.filter((q) => q.left < r.left - 0.5 || q.right > r.right + 0.5 || q.top < r.top - 0.5 || q.bottom > r.bottom + 0.5).length;
+        if (raus) f.push(bw + ' px: ' + raus + ' Lampen ausserhalb');
+        if (L.some((q) => Math.abs(q.width - q.height) > 0.5)) f.push(bw + ' px: Lampen nicht rund');
+        if (VF.ampelAn !== 5) f.push('ampelAn ' + VF.ampelAn);
+      }
+      // 2. Deko-Startampel: fuenf Lampen je an/aus als eigene Felder, nicht im festen Teil.
+      const tiles = codeToTrack(VF_ERSATZ_CODE).tiles, pts = trackGeschlossen(trackCenterline(tiles));
+      dekoSpeichern(tiles, [dekoAusPunkt('ampel', pts[20].x, pts[20].y, pts)]);
+      const D = vfDekoBauen(tiles);
+      if (!D || !D.lampen || D.lampen.an.some((x) => !x.length) || D.lampen.aus.some((x) => !x.length)) f.push('Lampenfelder fehlen');
+      else {
+        const rot = (arr) => { let m = 0; for (let i = 3; i < arr.length; i += 6) m = Math.max(m, arr[i]); return m; };
+        if (!(rot(D.lampen.an[0]) > 0.9 && rot(D.lampen.aus[0]) < 0.3)) f.push('an/aus nicht unterscheidbar');
+      }
+      // v1.7.70: Flutlicht mit Leuchtpunkten (6 Lampen) und Lichtfleck; Pfeile im Editor-Bild.
+      const p30 = pts[30], n30 = trackNormals(pts)[30];
+      dekoSpeichern(tiles, [dekoAusPunkt('flutlicht', p30.x - n30.x * 24, p30.y - n30.y * 24, pts)]);
+      const DF = vfDekoBauen(tiles);
+      if (!DF || !DF.licht || DF.licht.punkte.length !== 6 || DF.licht.flecken.length !== 1) f.push('Flutlicht-Licht ' + (DF && DF.licht ? DF.licht.punkte.length : 'fehlt'));
+      else {
+        const fl = DF.licht.flecken[0], m = DF.orte[0];
+        // Der Fleck liegt naeher an der Mittellinie als der Mast (Licht zur Fahrbahn).
+        const nah = (x, y) => Math.min(...pts.map((q) => Math.hypot(q.x - x, q.y - y)));
+        if (!(nah(fl.x, fl.y) < nah(m[0], m[1]))) f.push('Lichtfleck nicht zur Fahrbahn');
+        if (vfDekoFleckenDaten(DF.licht, 1).length % 18 || vfDekoPunkteDaten(DF.licht.punkte, VF_EINS, 2, 1).length !== 6 * 12 * 18) f.push('Lichtdaten');
+      }
+      // 3. Groesse der Anzeigen: 100 % = 0,8 (kompakt), 130 % = 1,04.
+      localStorage.setItem(VF_UI_GROESSE_STORE, '130'); vfUiGroesseAnwenden(boxen[0]);
+      if (boxen[0].style.getPropertyValue('--vf-skala') !== '1.040') f.push('130 %: ' + boxen[0].style.getPropertyValue('--vf-skala'));
+      localStorage.removeItem(VF_UI_GROESSE_STORE); vfUiGroesseAnwenden(boxen[0]);
+      if (boxen[0].style.getPropertyValue('--vf-skala') !== '0.800') f.push('100 %: ' + boxen[0].style.getPropertyValue('--vf-skala'));
+      const zeile = vfUiGroesseZeile();
+      if (!zeile.querySelector('input[type=range]') || vfZeileTitel(zeile) !== t('Größe der Anzeigen')) f.push('Schieber-Zeile');
+      if (VF_OPT_DARSTELLUNG.indexOf('Größe der Anzeigen') < 0) f.push('nicht in Darstellung');
+    } finally {
+      boxen.forEach((b) => b.remove());
+      VF.schicht = merk.sch; VF.ampel = merk.ampel; VF.ampelAn = merk.an; VF.x = merk.x; VF.y = merk.y; VF.h = merk.h; physEngine.state.speedKmh = merkKmh;
+      try { if (merkG === null) localStorage.removeItem(VF_UI_GROESSE_STORE); else localStorage.setItem(VF_UI_GROESSE_STORE, merkG); } catch (e) { /* egal */ }
+      try { if (merkDeko === null) localStorage.removeItem(DEKO_STORE); else localStorage.setItem(DEKO_STORE, merkDeko); } catch (e) { /* egal */ }
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Lampen im Kasten bei 300 und 1200 px, Deko-Ampel 5 Lampen an/aus, 100 % = 0,8, 130 % = 1,04, Schieber in Darstellung' };
+  });
+  stAdd('Virtuell v1.7.70: Nacht als Tageszeit, Himmel klar/bewoelkt getrennt waehlbar, Himmels-Shader mit Sternen', () => {
+    const f = [], merk = localStorage.getItem(VF_HIMMEL_STORE), merkTz = VF.tz;
+    try {
+      const nacht = VF_TAGESZEITEN.find((x) => x.id === 'nacht');
+      if (!nacht || !(nacht.sonne[0] < 0.4) || !nacht.nacht) f.push('keine Nacht');
+      const mittag = VF_TAGESZEITEN[0], b = vfTzMitHimmel(mittag, 'bewoelkt');
+      if (vfTzMitHimmel(mittag, 'klar') !== mittag) f.push('klar veraendert die Tageszeit');
+      // v1.7.74: Scheinwerfer nachts heller (vfNachtLicht), Ultra-Daemmerung nachts am staerksten.
+      VF.tz = nacht; const nlN = vfNachtLicht(), dN = vfUltraDaemmer();
+      VF.tz = mittag; const nlM = vfNachtLicht(), dM = vfUltraDaemmer();
+      if (!(nlN === 1 && nlM === 0 && dN > 1 && dN > dM)) f.push('Nachtlicht ' + nlN + '/' + nlM + ', Daemmer ' + dN + '/' + dM);
+      if (!(b.wolken === 1 && b.bedeckt && b.id === 'mittag' && b.sonne[0] < mittag.sonne[0] && b.zenit[2] < mittag.zenit[2])) f.push('bewoelkt: ' + JSON.stringify(b.sonne));
+      const bn = vfTzMitHimmel(nacht, 'bewoelkt');
+      if (!(bn.horizont[0] < 0.2)) f.push('bewoelkte Nacht zu hell: ' + bn.horizont[0].toFixed(2));
+      vfHimmelSetzen('bewoelkt'); if (vfHimmelArt() !== 'bewoelkt') f.push('Speichern');
+      if (VF_OPT_DARSTELLUNG.indexOf('Himmel') < 0) f.push('Himmel nicht in Darstellung');
+      const box = document.createElement('div'); vfGarageOptionen(box);
+      const z = [...box.querySelectorAll('.gk-zeile')].find((x) => vfZeileTitel(x) === t('Himmel'));
+      if (!z || z.querySelector('b').textContent !== t('Bewölkt')) f.push('Zeile Himmel');
+      // Shader uebersetzt (mit Sternen und Nacht-Uniformen)
+      const cv = document.createElement('canvas'), gl = cv.getContext('webgl');
+      if (gl) { const H = vfProgrammHimmel(gl); if (!H.dunkel || !H.nacht) f.push('Uniforms dunkel/nacht fehlen'); }
+    } catch (e) { f.push(String(e).slice(0, 120)); }
+    finally {
+      try { if (merk === null) localStorage.removeItem(VF_HIMMEL_STORE); else localStorage.setItem(VF_HIMMEL_STORE, merk); } catch (e) { /* egal */ }
+      VF.tz = merkTz;
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Nacht mit Mondlicht und Sternen; bewoelkt: Wolken voll, Sonne gedaempft, Himmel grau; Zeile Himmel in Darstellung; Shader uebersetzt' };
+  });
+  stAdd('v1.7.76: Zurueck ins virtuelle Rennen, App-Startampel passt in ihren Kasten', () => {
+    const f = [];
+    // 1. Virtuell, Rennen laeuft, Fahrt geschlossen: Losfahren/zurueck oeffnet die virtuelle Fahrt (nicht das Cockpit).
+    const merk = { rs: raceState, vs: virtuellStarten, modus: fahrModusVirtuell(), tiles: currentTrackTiles, tab: kAktiverTab() };
+    let aufruf = null;
+    try {
+      if (!merk.modus) fahrModusSetzen('virtuell');
+      currentTrackTiles = codeToTrack('SG2RLGR3LGHLGLJR4G3R2').tiles;
+      raceState = 'racing';
+      virtuellStarten = (o) => { aufruf = o; return true; };
+      konsoleInsCockpit();
+      if (!aufruf || aufruf.extern !== 'rennen') f.push('oeffnet die virtuelle Fahrt nicht (' + JSON.stringify(aufruf) + ')');
+    } catch (e) { f.push(String(e).slice(0, 100)); }
+    finally {
+      virtuellStarten = merk.vs; raceState = merk.rs; currentTrackTiles = merk.tiles;
+      if (!merk.modus) fahrModusSetzen('echt');
+      try { if (kAktiverTab() !== merk.tab) konsoleZeige(merk.tab); } catch (e) { /* egal */ }
+    }
+    // 2. App-Startampel (#ampel-overlay): alle 10 Lampen im Kasten, im aktuellen Fenster.
+    const o = $('ampel-overlay'), eltern = o && o.parentNode, naechster = o && o.nextSibling;
+    if (o) {
+      const warOn = o.classList.contains('on');
+      try {
+        document.body.appendChild(o); o.classList.add('on'); o.style.transition = 'none';
+        const r = o.getBoundingClientRect(), L = [...o.querySelectorAll('.ampel-lamp')].map((x) => x.getBoundingClientRect());
+        const raus = L.filter((q) => q.left < r.left - 0.5 || q.right > r.right + 0.5 || q.top < r.top - 0.5 || q.bottom > r.bottom + 0.5).length;
+        if (raus || L.length !== 10) f.push(raus + ' Lampen ausserhalb (' + L.length + ')');
+      } finally {
+        o.classList.toggle('on', warOn); o.style.transition = '';
+        if (eltern) eltern.insertBefore(o, naechster);
+      }
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Rennen laeuft: zurueck in die virtuelle Fahrt (extern); Startampel: 10 Lampen im Kasten' };
+  });
+  stAdd('Challenges v1.7.76: Pacejka, Toernerschleifen in der virtuellen Liste, Sortierung, Zeit fahren ueberall', () => {
+    const f = [];
+    if (chPreset !== 'propacejka') f.push('Challenges fahren ' + chPreset);
+    const v = skVirtuelleStrecken().map((s) => s.strecke);
+    for (const id of Object.keys(VF_FREIE)) if (!v.some((k) => k.indexOf('frei:' + id + '|') === 0)) f.push('fehlt virtuell: ' + id);
+    // Sortierung nach Laenge (abwaerts, dann aufwaerts) und nach Zeiten.
+    const e = [{ art: 'strecke', s: { strecke: 'SG2' }, spieler: 3, laeufe: 1 }, { art: 'strecke', s: { strecke: 'SG2RLGR3LGHLGLJR4G3R2' }, spieler: 1, laeufe: 9 },
+      { art: 'strecke', s: { strecke: 'SGRGR' }, spieler: 2, laeufe: 4 }];
+    const merk = { s: commSort, a: commSortAuf };
+    try {
+      commSort = 'laenge'; commSortAuf = false;
+      if (commSortieren(e)[0] !== e[1]) f.push('Laenge abwaerts');
+      commSortAuf = true;
+      if (commSortieren(e)[0] !== e[0]) f.push('Laenge aufwaerts');
+      commSort = 'zeiten'; commSortAuf = false;
+      if (commSortieren(e).map((x) => x.laeufe).join() !== '9,4,1') f.push('Zeiten');
+      commSort = 'spieler';
+      if (commSortieren(e).map((x) => x.spieler).join() !== '3,2,1') f.push('Spieler');
+    } finally { commSort = merk.s; commSortAuf = merk.a; }
+    const zeile = skZeile({ strecke: 'SGRGR', name: 'Test', fahrer: 1, beste_ms: 0 }, 'propacejka');
+    if (!zeile.querySelector('.sk-zeitfahren') || zeile.querySelector('.sk-zeitfahren').textContent !== t('Zeit fahren')) f.push('Zeile ohne Zeit fahren');
+    if (!$('sk-zeitfahren')) f.push('Streckenseite ohne Zeit fahren');
+    const alle = $('ch-v-alle');
+    if (!alle || alle.querySelector('.ch-k-name').textContent !== t('Alle zeigen')) f.push('Kachel heisst nicht Alle zeigen');
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Pacejka; ' + Object.keys(VF_FREIE).length + ' Rollrennstrecken virtuell gelistet; Sortierung Spieler/Zeiten/Laenge; Zeit fahren in Liste und Streckenseite; Alle zeigen' };
   });
   stAdd('Startampel v1.6.60: Befehle fuer Start, Toene, Gruen, Gelb, Fruehstart und Ende (Attrappe)', async () => {
     const f = [], gesendet = [];
@@ -29171,7 +29545,9 @@
     if (!diag) f.push('gedrehter Kasten schneidet nicht');
     if (diagAchs) f.push('Gegenprobe: ungedreht waere es frei');
     // Vertauscht gibt dieselbe Tiefe mit umgekehrter Normale.
-    const a = vfKontakt(0, 0, 10, 3, -8, 30, L, B), b = vfKontakt(3, -8, 30, 0, 0, 10, L, B);
+    // Abstaende relativ zur Autolaenge (seit der echten 1:50-Groesse ist VF_AUTO.L nicht mehr fest 9,6).
+    const kL = L / 9.6;
+    const a = vfKontakt(0, 0, 10, 3 * kL, -8 * kL, 30, L, B), b = vfKontakt(3 * kL, -8 * kL, 30, 0, 0, 10, L, B);
     if (!a || !b) f.push('vertauscht: Kontakt fehlt'); else if (Math.abs(a.pen - b.pen) > 1e-9 || a.nx * b.nx + a.ny * b.ny > -0.999) f.push('vertauscht nicht symmetrisch');
     // 2. Stoss: frontal auf einen stehenden NPC.
     const frontal = vfStossRechnen(60, 0, 0, 0, 0, 1, true);          // n zeigt vom NPC (vorn) nach hinten

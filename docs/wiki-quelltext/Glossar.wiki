@@ -1,4 +1,4 @@
-{{Stand|app=1.5.107|appdatum=2026-11-17}}
+{{Stand|app=1.7.48|appdatum=2026-12-01}}
 Das '''Glossar''' erklärt die Fachbegriffe, die in [[OmegaSim]], beim [[Carrera HYBRID]] und in den Artikeln dieses Wikis vorkommen, in alphabetischer Reihenfolge. Jeder Eintrag gibt eine kurze Erklärung und verweist auf den Artikel, in dem der Begriff ausführlich behandelt wird. Begriffe aus der Technik (Bluetooth, Zahlensysteme, Programmierung) sind so erklärt, dass sie ohne Vorwissen verständlich sind; Zahlen stammen aus dem Quellcode von OmegaSim 1.5.107.
 
 == Auf einen Blick ==
@@ -77,6 +77,8 @@ Das '''Glossar''' erklärt die Fachbegriffe, die in [[OmegaSim]], beim [[Carrera
 : In der Android-App die Schnittstelle ''OmegaDirekt'', über die die Seite Fahrbefehle am Android-Hauptfaden vorbei an [[OmegaBle]] übergibt (ab APK 0.10.4).
 ; Drift
 : Fahrzustand, in dem das Heck ausbricht und das Auto quer zur Fahrtrichtung rutscht. OmegaSim hatte einen Drift-Modus mit Gegenlenken gegen das gemessene Drehsignal; er wurde entfernt, seine Stellung „Aus“ heißt seitdem RC. Siehe [[Fahrverhalten]].
+; Darstellung
+: Untermenü der Optionen (seit 1.7.42) für Grafik, Fahrbahn, Boden, Tageszeit und Kamera der virtuellen Fahrt. Siehe [[Optionen]].
 
 == E ==
 ; Einführungsrunde
@@ -113,6 +115,8 @@ Das '''Glossar''' erklärt die Fachbegriffe, die in [[OmegaSim]], beim [[Carrera
 : Frühere Bezeichnung für ''NPC''. Seit Version 1.0 heißen Ghosts in der App NPCs; im Quellcode (etwa <code>90-ghosts.js</code>) steht der alte Name weiter. Siehe [[NPC-Fahrverhalten]].
 ; Gummiband
 : Einstellung für Challenger und NPCs, bei der ein Gegner langsamer fährt, wenn er vorn liegt, und schneller, wenn er zurückliegt, damit das Rennen eng bleibt. Siehe [[Rennarten]].
+; Geteilter Bildschirm
+: Zwei Spieler fahren virtuell nebeneinander auf einem Bildschirm, wenn beim Start zwei Gamepads verbunden sind (WIP).
 
 == H ==
 ; Haarnadel
@@ -161,6 +165,10 @@ Das '''Glossar''' erklärt die Fachbegriffe, die in [[OmegaSim]], beim [[Carrera
 : Kleines Geschicklichkeitsspiel innerhalb der App; gemeint ist meist das Boxen-Minigame. Siehe [[Boxenstopp]].
 ; MTU
 : ''Maximum Transmission Unit'': größte Nachricht, die Bluetooth in einem Stück überträgt. Ohne Aushandlung bleiben 20 Byte Nutzlast, genau die Länge des Fahrbefehls. Siehe [[Bluetooth Low Energy]].
+; ManyLaps
+: Forschungsprojekt mit Replikationsstudien in einem virtuellen Rennspiel, gebaut aus OmegaSim. Siehe [[ManyLaps]].
+; Marker-AR
+: AR ohne ARCore: Die App erkennt einen ausgedruckten Marker im Kamerabild und legt die Strecke darauf. Siehe [[AR und Marker-AR]].
 
 == N ==
 ; Nibble
@@ -211,6 +219,8 @@ Das '''Glossar''' erklärt die Fachbegriffe, die in [[OmegaSim]], beim [[Carrera
 : Garagenrolle (in der App „Reinigungsfahrzeug“, in Arbeit), mit der ein Auto die Bahn in drei Runden über ihre ganze Breite abfährt. Siehe [[Safety Car und Reinigungswagen]].
 ; Rennwürze
 : Sammlung zuschaltbarer Verhaltensweisen der NPCs, etwa Überholmanöver, Abstand halten, Tagesform, Fahrfehler, Windschatten und Verteidigen. Siehe [[NPC-Fahrverhalten]].
+; RoRe
+: Kurz für Rollrennstrecke. In OmegaSim ein Rasenboden (Standard) und das Vorbild für den Asphalt der Törnerringe.
 
 == S ==
 ; Safety Car
@@ -237,10 +247,16 @@ Das '''Glossar''' erklärt die Fachbegriffe, die in [[OmegaSim]], beim [[Carrera
 : Wahl für jeden NPC in der Garage: einfach, mittel (Standard), schnell oder MAX. Siehe [[NPC-Fahrverhalten]].
 ; Time Attack
 : Renntyp (experimentell), in dem auf Bestzeit gefahren wird, mit Medaillen nach der Gold-Formel; früher „Bestzeit“. Siehe [[Rennarten]].
+; Törnerring
+: Freie virtuelle Strecke (Törnerschleife 2.0, mit und ohne Brücke), nur virtuell befahrbar; ab Werk mit Asphalt.
+; Trapezmuster
+: Sensormuster der echten Carrera-Hybrid-Bahnteile: Keile nebeneinander, am einen Rand etwa 5 mm, am anderen etwa 20 mm breit. Auf der virtuellen Kunststoffbahn schwach sichtbar.
 
 == U ==
 ; UUID
 : ''Universally Unique Identifier'': 128-Bit-Kennung, geschrieben als 32 Hex-Ziffern, mit der Bluetooth Dienste und Charakteristiken benennt, etwa <code>6e400001-b5a3-f393-e0a9-e50e24dcca9e</code> für den Nordic UART Service. Siehe [[Bluetooth Low Energy]].
+; Ultra
+: Höchste Grafikstufe der virtuellen Fahrt (WIP), über Quality: Rauch, Reifenspuren, eingebranntes Licht, Blendung.
 
 == V ==
 ; Verbindungsintervall

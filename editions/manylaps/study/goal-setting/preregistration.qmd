@@ -1,0 +1,160 @@
+---
+title: "ManyLaps study 4: Does a clear goal make players faster?"
+subtitle: "Preregistration (draft) of a replication of the goal setting effect (Locke & Latham) in a virtual racing game"
+date: 2026-12-01
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    toc-location: left
+    number-sections: true
+    embed-resources: true
+    code-fold: false
+    code-tools: true
+    theme: cosmo
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+```{r setup}
+#| include: false
+source("analysis.R")
+library(pwr)
+```
+
+::: {.callout-warning}
+**Draft.** This preregistration is not final and not yet submitted. The study runs in test mode: no data is collected
+until an ethics approval exists. All results below come from simulated mock data (`mock_data.csv`).
+:::
+
+# Summary
+
+Goal setting theory states that specific, difficult goals lead to better performance than vague goals such as "do your
+best". Here players drive one practice lap and then three timed laps. Half of them get a specific target time (90 % of
+their own practice lap), the other half are asked to do their best. We compare their lap times.
+
+# Original study
+
+| | |
+|---|---|
+| Reference | Locke, E. A., & Latham, G. P. (2002). Building a practically useful theory of goal setting and task motivation: A 35-year odyssey. *American Psychologist, 57*(9), 705-717. |
+| Early experiments | Locke, E. A. (1968). Toward a theory of task motivation and incentives. *Organizational Behavior and Human Performance, 3*(2), 157-189. |
+| Typical design | Participants work on a task (for example brainstorming uses for objects, simple arithmetic, or work tasks in the field) with either a specific hard goal or the instruction to do their best. |
+| Finding | Specific hard goals led to higher performance than "do your best" in many laboratory and field studies. A meta-analysis (Mento, Steel, & Karren, 1987) reported medium effects. |
+| Limits | The effect depends on commitment to the goal, feedback during the task, and the ability to reach the goal. On complex new tasks it can be smaller. |
+
+: The original work. Exact numbers and effect sizes are to be verified against the sources before submission. {tbl-colwidths="[25,75]"}
+
+# Replication
+
+Players open the study from the ManyLaps start page, choose a car model (all drive the same), and drive one practice
+lap. They are then randomly assigned to one of two instructions for the three timed laps:
+
+- **Goal** (`ziel`): "Drive each of the three laps in *x* seconds or faster", where *x* is 90 % of their own practice
+  lap, rounded to whole seconds. The target time is shown again during the drive next to the lap counter.
+- **Do your best** (`bestes`): "Do your best."
+
+Both groups also read "Drive as fast as you safely can. All three laps count." All other conditions are identical:
+same track, same handling, dry weather, no other cars, no settings.
+
+## Comparison with the original
+
+| Aspect | Original (goal setting research) | Replication (ManyLaps) |
+|---|---|---|
+| Task | Brainstorming, arithmetic, work output | Driving laps in a virtual racing game |
+| Goal | Set by the experimenter, often from pretest norms | 90 % of each player's own practice lap |
+| Control | "Do your best" | "Do your best" |
+| Feedback | Varies by study | Lap time shown after every lap |
+| Design | Mostly between subjects | Between subjects, random assignment, practice lap as covariate |
+| Outcome | Amount or quality of output | Mean of three timed laps |
+| Setting | Laboratory and workplace | Browser game, alone at home |
+
+A goal from the player's own practice lap should be difficult for most players but reachable. The mock data assume
+timed laps about 7 % faster than the practice lap; this assumption, and with it the 90 % goal, is to be checked in a
+pilot before data collection. Lap times are shown after every lap in both conditions, so both groups
+get the same feedback.
+
+# Hypotheses
+
+- **H1 (replication).** The mean timed lap is faster with a specific goal than with "do your best", controlling for the
+  practice lap.
+- **H1b (secondary).** The same comparison without the covariate.
+- **Exploratory.** Share of timed laps at or below 90 % of the practice lap in each condition.
+
+# Design and measures
+
+- **Condition** (`bedingung`): goal or do your best, randomly assigned with equal probability.
+- **Outcome** (`mittel_ms`): mean of the three timed laps, log transformed.
+- **Covariate** (`uebung_ms`): practice lap, driven before the instruction, log transformed.
+- **Counting**: only the first run of each participant counts.
+
+# Sampling plan
+
+```{r power}
+h1 <- pwr.t.test(d = 0.3, sig.level = 0.05, power = 0.80, type = "two.sample", alternative = "greater")
+ceiling(h1$n)
+```
+
+We aim for **150 included participants per condition** (300 in total). Without the covariate this gives power .80 for
+d = 0.3, smaller than the effects in the goal setting literature because the task is short and the instruction is
+brief. The practice lap explains much of the variance in lap times, so the ANCOVA has more power. Data collection stops
+when 300 participants are included or after 12 months.
+
+# Exclusion criteria
+
+1. Not the first run of the participant in this study.
+2. Younger than 18.
+3. Missing practice lap or timed laps.
+4. Practice lap or mean timed lap more than 3.5 median absolute deviations above the median.
+
+# Analysis on mock data
+
+```{r data}
+d_all <- simulate_mock_data()
+write.csv(d_all, "mock_data.csv", row.names = FALSE)
+ex <- apply_exclusions(d_all)
+d <- ex$data
+ex$steps
+table(d$bedingung)
+```
+
+## H1: faster with a goal
+
+```{r h1}
+r1 <- test_h1(d)
+r1$fit$coefficients
+```
+
+With a specific goal the mean lap was `r round(-r1$percent, 1)` % faster after adjusting for the practice lap
+(one-sided p `r fmt_p(r1$p)`).
+
+```{r h1b}
+test_h1b(d)
+```
+
+```{r h1-plot}
+#| fig-cap: "Mean timed lap against the practice lap by condition (mock data). The dashed line marks the goal (90 % of the practice lap)."
+plot(d$uebung_ms / 1000, d$mittel_ms / 1000, pch = ifelse(d$bedingung == "ziel", 16, 1),
+     xlab = "Practice lap (s)", ylab = "Mean timed lap (s)")
+abline(0, 0.9, lty = 2)
+legend("topleft", c("do your best", "goal"), pch = c(1, 16), bty = "n")
+```
+
+## Exploratory: laps at the goal
+
+```{r explo}
+goal_reached(d)
+```
+
+# Deviations and data sharing
+
+Any deviation from this plan will be reported. Anonymised data and this analysis code will be published in the
+ManyLaps repository once the study is complete.
+
+# Session information
+
+```{r session}
+sessionInfo()$R.version$version.string
+```

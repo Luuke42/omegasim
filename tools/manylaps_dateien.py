@@ -69,14 +69,15 @@ def durchlauf(br, html, sprache, pfade):
         for k in range(runden):
             p.evaluate('(n) => window.__x.vf().rundeHook(70000 + n, n)', k + 1)
         time.sleep(3)
-    p.check('#ml-18'); p.check('#ml-ok'); p.click('#ml-weiter')
+    p.check('#ml-18'); p.check('#ml-ok')
     p.fill('#ml-alter', '30'); p.select_option('#ml-geschlecht', 'k'); p.click('#ml-weiter')
-    p.click('[data-ml-farbe="blau"]'); p.click('[data-ml="weiter"]')
+    p.click('[data-ml="start"][data-studie="btae"]')
+    p.click('[data-ml-auto="archerr9"]'); p.click('[data-ml="weiter"]')
     p.click('[data-ml="uebung"]'); fahrt(1)
     p.evaluate("() => { const r = document.getElementById('ml-regler'); r.value = 50; r.dispatchEvent(new Event('input', { bubbles: true })); }")
     p.click('#ml-weiter'); p.click('[data-ml="messung"]'); fahrt(3)
     p.evaluate("() => { const r = document.getElementById('ml-regler'); r.value = 50; r.dispatchEvent(new Event('input', { bubbles: true })); }")
-    p.click('#ml-weiter'); p.click('[data-ml="weiter"]')
+    p.click('#ml-weiter'); p.click('[data-ml="portal"]')
     time.sleep(1)
     p.context.close()
 

@@ -61,6 +61,15 @@ Die übrigen Sätze (dazu LibreCorsa, das auch im FAHREN-Menü steht) liegen unt
 | '''LibreCorsa (WIP)''' || wie der GT3 aus dem freien Rennsimulator LibreCorsa (nach dessen veröffentlichten Messwerten, kein Code übernommen): viel Grip, der mit dem Tempo durch Abtrieb weiter wächst, kräftiger Antritt, sehr starke Bremse mit ABS, leichtes Untersteuern am Limit, Reifenfenster. Eigener Steuerungsmodus „LibreCorsa“.
 |}
 
+== Fahrgefühle der virtuellen Fahrt ==
+Im [[Virtuelles Fahren|virtuellen Fahren]] heißt das Fahrgefühl ''Handling'' und steht in der virtuellen Garage:
+* '''GT3''' (Standard): das Fahrmodell aus den Fahrdaten des Autos.
+* '''Pacejka''' (WIP): wie die echten Carrera-Hybrid-Autos, mit Tempofaktor.
+* '''LibreCorsa GT3''' (WIP): nachgebaut nach veröffentlichten Messwerten, mit Lenkhilfe für Gamepad und Tastatur.
+* '''Drift''' (WIP): physikbasiertes Driften mit Gyro.
+* '''RC DRIFT''' (WIP): wie ein RC-Driftauto im Maßstab 1:10, ohne Tempo- und Drehzahlanzeige.
+Lenkkurve und Totzone stehen unter Optionen → Virtuell.
+
 == Der Steuerungsmodus ==
 Hinter jedem Fahrgefühl steht ein '''Steuerungsmodus''' (Rechenweg der Fahrphysik). Er ist seit 1.0.22 ausgeblendet und hängt am Fahrgefühl, ist aber der eigentliche Unterschied zwischen den Sätzen:
 

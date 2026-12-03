@@ -29,8 +29,9 @@
       if (navigator.xr && navigator.xr.isSessionSupported) {
         navigator.xr.isSessionSupported('immersive-ar').then((ja) => {
           vfArUnterstuetzt = !!ja;
-          const k = document.querySelector('[data-vf="ar"]');
-          if (k) k.hidden = !(ja || (navigator.mediaDevices && navigator.mediaDevices.getUserMedia));
+          // v1.7.55: der ARCore-Knopf (WebXR) erscheint nur, wo der Browser es anbietet; Marker und Gyro haben eigene Knoepfe.
+          const k = document.querySelector('[data-vf="ar-xr"]');
+          if (k) k.hidden = !ja;
         }).catch(() => { vfArUnterstuetzt = false; });
       }
     } catch (e) { vfArUnterstuetzt = false; }
@@ -65,7 +66,7 @@
     else showHudToast(titel + ': ' + text);
   }
   function vfArKnopf(text) {
-    document.querySelectorAll('[data-vf="ar"]').forEach((b) => {
+    document.querySelectorAll('.vf-ar-knopf').forEach((b) => {   // v1.7.55: alle AR-Knoepfe (Marker, Gyro, ARCore)
       if (!b.dataset.text) b.dataset.text = b.innerHTML;
       b.innerHTML = text || b.dataset.text;
       b.disabled = !!text;

@@ -210,7 +210,7 @@
     const S = [0.35, 0.9, 0.25], sl = Math.hypot(S[0], S[1], S[2]);
     const dx = -S[0] / S[1], dz = -S[2] / S[1];   // Schattenversatz je Einheit Hoehe
     const kante = (d) => pts.map((p, i) => [p.x + nrm[i].x * d, p.y + nrm[i].y * d]);
-    const aussen = TRACK_HALF_W + TRACK_KERB_W;
+    const aussen = vfHalbW() + TRACK_KERB_W;
     const L = kante(aussen), Rr = kante(-aussen);
     const pfad = (P) => { P.forEach((q, i) => (i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]))); c.closePath(); };
     const weich = (r) => { if ('filter' in c) c.filter = 'blur(' + Math.max(1, r * px).toFixed(1) + 'px)'; };
@@ -229,19 +229,19 @@
     c.globalCompositeOperation = 'multiply';
     weich(1.2);
     c.strokeStyle = vfLmFarbe(0.86); c.lineWidth = 2.2;
-    const innen = TRACK_HALF_W - 1.0;
+    const innen = vfHalbW() - 1.0;
     c.beginPath(); pfad(kante(innen)); c.stroke();
     c.beginPath(); pfad(kante(-innen)); c.stroke();
     if (typeof vfUltraKruemmung === 'function') {
       const kr = vfUltraKruemmung(pts);
-      const ideal = pts.map((p, i) => { const off = Math.max(-0.62, Math.min(0.62, kr[i] * 22)) * TRACK_HALF_W * VF_LM_INNEN; return [p.x + nrm[i].x * off, p.y + nrm[i].y * off]; });
+      const ideal = pts.map((p, i) => { const off = Math.max(-0.62, Math.min(0.62, kr[i] * 22)) * vfHalbW() * VF_LM_INNEN; return [p.x + nrm[i].x * off, p.y + nrm[i].y * off]; });
       weich(2.4);
       c.strokeStyle = vfLmFarbe(0.84); c.lineWidth = VF_AUTO.B * 0.9;
       c.beginPath(); pfad(ideal); c.stroke();
     }
     scharf();
     for (let i = 0; i < Math.min(140, pts.length); i++) {
-      const k = Math.floor(zufall() * pts.length), p = pts[k], n = nrm[k], q = (zufall() - 0.5) * 1.6 * TRACK_HALF_W;
+      const k = Math.floor(zufall() * pts.length), p = pts[k], n = nrm[k], q = (zufall() - 0.5) * 1.6 * vfHalbW();
       const x = p.x + n.x * q, z = p.y + n.y * q, w = Math.atan2(n.y, n.x);
       if (zufall() < 0.45) {
         // Flicken: ein Rechteck, dunkler oder heller.

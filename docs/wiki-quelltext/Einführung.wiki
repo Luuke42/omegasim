@@ -1,11 +1,14 @@
-{{Stand|app=1.4.80|appdatum=15.11.2026}}
-'''Einführung''' (früher ''Tutorial'') ist eine geführte Fahrt in [[OmegaSim]], die neue Fahrer Schritt für Schritt mit der Bedienung vertraut macht. Sie wird über den Knopf ''Tutorial'' auf dem Titel oder unter '''Optionen → Tutorials''' gestartet.
+{{Stand|app=1.7.48|appdatum=2026-12-01}}
+'''Einführung''' (früher ''Tutorial'') ist eine geführte Fahrt in [[OmegaSim]], die neue Fahrer Schritt für Schritt mit der Bedienung vertraut macht. Sie wird seit 1.7.38 über die Kachel '''Tutorial''' auf FAHREN (unten links) oder unter '''Optionen → Tutorials''' gestartet; den Knopf ''Tutorial'' auf dem Titel gibt es nicht mehr.
 
 == Überblick ==
-Die Einführung benötigt ein verbundenes Auto mit der Rolle Spieler 1 und ein Gamepad. Sie ist eine Zustandsmaschine im Cockpit und dauert höchstens vier Minuten. Die Stimme ist auf Deutsch mit der Stimme ''Kerstin'' vorab aufgenommen; auf Englisch und Spanisch spricht die Stimme des Geräts. Während der Fahrt gesetzte Einstellungen werden am Ende wiederhergestellt, und die Einführung rollt automatisch ins Menü zurück.
+Die Einführung benötigt ein verbundenes Carrera Hybrid Auto mit der Rolle Spieler 1 und einen Controller (so sagt es auch die Ansage). Sie ist eine Zustandsmaschine im Cockpit und dauert höchstens vier Minuten. Die Stimme ist auf Deutsch mit der Stimme ''Kerstin'' vorab aufgenommen; auf Englisch und Spanisch spricht die Stimme des Geräts. Während der Fahrt gesetzte Einstellungen werden am Ende wiederhergestellt, und die Einführung rollt automatisch ins Menü zurück.
 
 == Ablauf ==
 Die geführte Fahrt erklärt nacheinander: die Wahl zwischen Bahn und Boden, Gas, Bremse, Lenken, Licht, die Fahrgefühle Arcade und Pacejka, Beschleunigung und Untersteuern, den Rückwärtsgang, Wetterwechsel und Regenreifen, den Boxenstopp mit Minispiel, das manuelle Schalten und wieder die Automatik sowie den Wechsel des Motorklangs. Zum Abschluss gibt es Hinweise auf Garage und Optionen.
+
+== Virtuelle Einführung ==
+Im Modus Virtuell startet die Kachel ''Tutorial'' eine virtuelle Probefahrt ohne echtes Auto. Ihre Schritte werden vorgelesen (Deutsch und Englisch als Aufnahme, Spanisch mit der Stimme des Geräts). Die Karte mit dem Text steht klein am oberen Rand; mit ▾ wird sie aufgeklappt, mit ▴ wieder zu.
 
 == Beenden ==
 Die Einführung lässt sich über den Knopf ''Beenden'', mit Options oder Esc beenden. Wer das Cockpit verlässt oder zum Titel geht, bricht sie ebenfalls ab. Abbrechen geht vor dem Cockpit mit Kreis oder Esc.

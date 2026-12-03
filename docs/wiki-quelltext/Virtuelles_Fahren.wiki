@@ -1,19 +1,19 @@
-{{Stand|app=1.5.107|appdatum=2026-11-17}}
+{{Stand|app=1.7.48|appdatum=2026-12-01}}
 [[Datei:OmegaSim-Garage.png|mini|Die Garage von OmegaSim, in der die virtuelle Fahrt gestartet wird]]
 '''Virtuelles Fahren''' (in der App „Virtuell fahren“, in Arbeit) ist ein Modus von [[OmegaSim]], in dem ein simuliertes Auto ohne Bluetooth-Verbindung in einer 3D-Ansicht über die Strecke aus dem [[Strecken- und Raum-Editor]] fährt. Das virtuelle Auto ist für die App ein gewöhnliches Garagenauto, das sich seine Funkmeldungen selbst erzeugt; dadurch laufen Rundenzeit, Rennen, Telemetrie und Motorklang unverändert mit. Gefahren wird mit dem Tempo des gewählten Fahrgefühls und einem Querdynamikmodell nach dem Vorbild eines GT3-Rennwagens. Verwandt, aber getrennt davon ist '''Rennen simulieren''': Dort fahren NPC-Attrappen ohne Hardware mit der echten NPC-Steuerung (siehe [[NPC-Fahrverhalten]]); beides wird auf dieser Seite beschrieben, weil beide Autos ohne [[Carrera HYBRID]]-Hardware bewegen.
 
 [[Datei:OmegaSim-Virtuell-Fahren.png|mini|Die virtuelle Fahrt: der Vulture V5.R aus Speed Dreams in der 3D-Ansicht, mit Verfolgerkamera über die Strecke aus dem Editor.]]
 [[Datei:OmegaSim-Virtuell-Auto.png|mini|Das virtuelle Auto, der Vulture V5.R aus [https://www.speed-dreams.org/ Speed Dreams] (nahe Verfolgerkamera).]]
 
-Das '''Fahrzeugmodell''' stammt für das Standard-Auto aus '''[https://www.speed-dreams.org/ Speed Dreams]''', einem freien Rennsimulator: Das Modell <code>ls1-vulture-v5r</code> (Vulture V5.R) wird mit <code>tools/sd_auto.py</code> übernommen – samt Lichtorten, Rädern und den Fahrzeugdaten (Masse, Schwerpunkt, Radstand, Einschlag, Bremsbalance, Abtrieb) aus der <code>.xml</code>-Datei des Originals. Modell und Texturen stehen unter der Free Art License 1.3, die Fahrzeugdaten unter GPL-2.0-or-later (siehe <code>img/autos/v5r/LIZENZ.txt</code>). Einige weitere Modelle folgen demselben Schema ([[#Einstellungen|siehe Auto-Auswahl]]).
+Das '''Fahrzeugmodell''' stammt für das Standard-Auto aus '''[https://www.speed-dreams.org/ Speed Dreams]''', einem freien Rennsimulator (GPL-2+): Das Modell <code>ls1-vulture-v5r</code> (Vulture V5.R) wird mit <code>tools/sd_auto.py</code> übernommen – samt Lichtorten, Rädern und den Fahrzeugdaten (Masse, Schwerpunkt, Radstand, Einschlag, Bremsbalance, Abtrieb) aus der <code>.xml</code>-Datei des Originals. Einige weitere Modelle folgen demselben Schema ([[#Einstellungen|siehe Auto-Auswahl]]).
 
 == Auf einen Blick ==
 {| class="wikitable"
 ! Merkmal !! Wert
 |-
-| Menüpfad || '''FAHREN → Autos → Garage''', ganz unten '''Virtuell fahren''' (Optionen rechts, dann '''Losfahren'''); Rennsimulation: '''Optionen → NPCs → Rennen simulieren'''
+| Menüpfad || '''FAHREN''', Umschalter '''Echt | Virtuell''' auf ''Virtuell'', dann '''Garage''' (Auto, Lackfarbe, Strecke, Handling, Reifen, NPCs) und '''Losfahren'''; Einstellungen unter '''Optionen → Virtuell''' und '''Optionen → Darstellung'''; Rennsimulation: '''Optionen → NPCs → Rennen simulieren'''
 |-
-| Wichtigste Optionen (Standard) || Auto: Vulture V5.R · Schaltung: Automatik · Handling: GT3 · Boden: Rasen · Grafik: Quality · Licht: aus · Geist folgt meiner Linie: an · NPCs: 3 · Neigung sichtbar: 1× · Motorsound: Motor des gewählten Autos
+| Wichtigste Optionen (Standard) || Auto: Vulture V5.R, Schaltung: Automatik, Handling: GT3, Grafik: Quality, Fahrbahn: Carrera-Kunststoff (gebaute Bahn) bzw. Asphalt (Törnerringe), Boden: Rasen (RoRe), Licht: aus, NPCs: 3, Lenkkurve: Sanft
 |-
 | Status || in Arbeit (WIP-Zeichen im Bild); Rennsimulation experimentell
 |-
@@ -21,6 +21,19 @@ Das '''Fahrzeugmodell''' stammt für das Standard-Auto aus '''[https://www.speed
 |-
 | Beteiligte Quelldateien || <code>src/60d-virtuell.js</code> (virtuelle Fahrt), <code>src/90b-sim.js</code> (Rennen simulieren), <code>src/60-track.js</code> (Mittellinie, Maße, Fahrzeugmaße), <code>src/40-physics.js</code> (Fahrzeugmodell), <code>src/51-konsole.js</code> (Tasten), <code>src/90-ghosts.js</code> (Rollen, <code>onCarNotify</code>)
 |}
+
+== Neu seit 1.6 ==
+Seit dem Stand 1.5.107 hat sich die virtuelle Fahrt stark erweitert. Die Einzelheiten stehen in den Patchnotes der App (Optionen → Patchnotes, Abschnitte 1.6 und 1.7).
+* '''Bedienung:''' Auf FAHREN schaltet ein Umschalter zwischen ''Echt'' und ''Virtuell''. Die virtuelle Garage ist eine eigene Seite (auch fürs Handy): links das Vorschaubild mit Losfahren, rechts Auto, Lackfarbe, Strecke, Handling, Reifen und NPCs.
+* '''Autos:''' über 20 Modelle, darunter viele aus Speed Dreams (Free Art License 1.3), der Audi RS5 DTM und der Porsche 992 GT3 R (WIP), teils mit Alternativ-Lackierungen und Lackfarben. Jedes Auto hat einen festen Motorklang.
+* '''Strecken:''' die gebaute Bahn aus dem Editor (ohne Bahn die Ersatzstrecke Balkonia) und die Törnerschleife 2.0 mit und ohne Brücke. Die Kachel ''Strecke'' öffnet im Modus Virtuell die Auswahl.
+* '''Fahrbahn und Boden:''' Carrera-Kunststoff (dunkel, glänzend, mit schwach sichtbaren Trapezen des Sensormusters), Carrera-Matte und Asphalt, je Streckenart eigens gewählt; Böden Rasen (RoRe), Rasen (klassisch), Holz und Stein mit Wänden bzw. Leitplanken am Horizont.
+* '''Grafik:''' Performance, Quality und Ultra (WIP: Rauch, Reifenspuren, eingebranntes Licht, Blendung). Die Tiefenunschärfe in Ultra ist seit 1.7.44 aus.
+* '''Steuerung:''' Lenkkurve mit Totzone von ±2,5 Grad für alle Eingaben. Touch: das Lenkfeld ist ein abgerundetes Rechteck, Gas und Bremse ein Balken; hochkant ist das untere HUD ausgeblendet.
+* '''Mehr Spieler und Gegner:''' geteilter Bildschirm, wenn beim Start zwei Gamepads verbunden sind (WIP). Virtuelle NPCs halten Abstand und weichen aus.
+* '''Rennen:''' fliegender Start, Boxenstopp mit Animation, Ergebnisübersicht wie beim echten Fahren; Meisterschaft, Karriere und Challenges auch virtuell.
+* '''Weitere Modi:''' [[RC Stunt Copter]], RC DRIFT, [[AR und Marker-AR]].
+* '''Tutorial:''' eine virtuelle Probefahrt mit Stimme; ihre Karte ist klein am oberen Rand und lässt sich aufklappen.
 
 == Grundlagen ==
 === Simulation mit festem Takt ===
@@ -71,6 +84,19 @@ Die Rennsimulation prüft Berührungen mit einem einfachen Rechteckvergleich: Zw
 # '''Simulation starten'''. Auf der Karte wandern die Punkte, darunter steht eine Zeitentabelle. '''Abbrechen''' beendet vorzeitig.
 
 == Einstellungen ==
+Seit 1.7.42 sind die Einstellungen so aufgeteilt:
+{| class="wikitable"
+! Ort !! Einstellungen
+|-
+| Virtuelle Garage || Auto, Lackfarbe, Strecke, Handling (Fahrgefühl), Reifen, NPCs
+|-
+| Optionen → Virtuell || ''Steuerung:'' Schaltung, Lenkkurve, Totzone Neigen, Drift-Gyro; ''Strecke und Regeln:'' Kein Tempoverlust neben der Bahn, Zurücksetzen neben der Bahn, Pflicht-Boxendurchfahrt, Geist folgt meiner Linie; ''Ton:'' Strecken-Ambience
+|-
+| Optionen → Darstellung || ''Grafik:'' Grafik, Rauch-Auflösung; ''Bahn und Umgebung:'' Fahrbahn (gebaute Bahn), Fahrbahn (Törnerringe), Boden, Tageszeit; ''Kamera und Auto:'' Sichtfeld mit Tempo, Rückspiegel (Motorhaube), Neigung sichtbar
+|-
+| Optionen → RC Heli || Gyro-Stabilisierung, Rollen umkehren, Nicken umkehren
+|}
+Siehe auch [[Optionen]]. Die folgende Tabelle beschreibt ältere Einzelheiten (Stand 1.5.107).
 Die Optionen der virtuellen Fahrt werden je Gerät im Browser gespeichert.
 {| class="wikitable"
 ! Name in der App !! Werte !! Standard !! Wirkung laut Code !! Schlüssel
@@ -254,12 +280,30 @@ Zwei Simulations-NPCs liegen 5&nbsp;cm hintereinander (d_längs = 4,65 Einheiten
 | 1.5.101 || Lenkhilfe im Handling LibreCorsa; kalte Bremsscheiben bremsen bis zu 10 % schwächer; dreckige Luft kostet Grip an der Vorderachse.
 |-
 | 1.5.107 || Rasen als Standardboden, Grafik „Quality“ ab Werk, Licht aus beim Start, Tageszeit, TV-Kamera, Bloom und Lackreflexe, Dunst zur Sonne, wehendes Gras, Sichtfeld mit Tempo, 3D-Regen mit Wetter-Knopf, Boxengasse auf Balkonia, Ziellinie bei 80 %, Geist = gewähltes Auto, feste 500-Hz-Schritte; neue Autos VW Käfer 1303 RS und Spider NG1 (Gnen54).
+|-
+| 1.6.32 || Virtuelle Garage als eigene Seite (WIP)
+|-
+| 1.6.41 || Kacheln Virtuell und RC Heli in den Optionen
+|-
+| 1.6.67 || Marker-AR ohne ARCore (Prototyp)
+|-
+| 1.7.17 || Grafikstufe Ultra (WIP)
+|-
+| 1.7.24 || Geteilter Bildschirm mit zwei Gamepads (WIP)
+|-
+| 1.7.42 || Untermenü Optionen → Darstellung; Fahrbahn je Streckenart; Kunststoff mit Trapezen
+|-
+| 1.7.44 || Touch-Bedienung überarbeitet, Ultra ohne Tiefenunschärfe, kleinere APK
 |}
 
 == Einzelnachweise ==
 <references />
 
 == Siehe auch ==
+* [[Optionen]]
+* [[AR und Marker-AR]]
+* [[RC Stunt Copter]]
+* [[ManyLaps]]
 * [[Fahrverhalten]]
 * [[NPC-Fahrverhalten]]
 * [[Strecken- und Raum-Editor]]

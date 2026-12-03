@@ -718,6 +718,14 @@
       else if (typeof showHudToast === 'function') showHudToast(t('Im Modus Virtuell startet „Losfahren“ die Fahrt.'));
       return;
     }
+    // v1.7.76 GEMELDET: "wenn ich aus dem virtuellen rennen rausgehe und wieder rein, lande ich im echten cockpit statt im
+    // virtuellen fahren". Das Rennen laeuft weiter, wenn die virtuelle Fahrt geschlossen wird; zurueck geht es jetzt wieder
+    // in die virtuelle Fahrt (wie beim Start: extern, das Rennen fuehrt die App), nicht ins leere echte Cockpit.
+    if (typeof fahrModusVirtuell === 'function' && fahrModusVirtuell() && !kErgebnisWartet && kRennenLaeuft()
+        && typeof virtuellStarten === 'function' && !(typeof vfAktiv === 'function' && vfAktiv())
+        && currentTrackTiles && currentTrackTiles.length >= 4) {
+      if (virtuellStarten({ tiles: currentTrackTiles, extern: 'rennen' })) return;
+    }
     if (merken) {
       const offen = document.querySelector('.tabpage.active .subpage.on');
       kMenueRueck = { tab: kAktiverTab(), sub: offen ? offen.id.replace(/^sub-/, '') : '' };

@@ -1,0 +1,38 @@
+{{Stand|app=1.7.48|appdatum=2026-12-01}}
+Die '''Optionen''' von [[OmegaSim]] sammeln alle Einstellungen der App. Seit 1.7.13 sind sie neu geordnet (WIP).
+
+== Aufbau ==
+* '''Geleitetes Setup''' (oben): führt Schritt für Schritt durch Ansicht, Fahrgefühl, Rundenzeiten, Ambiente, Tank, Reifen, Schaden und Getriebe.
+* '''Ansicht Einfach oder Erweitert''': Einfach zeigt je Seite nur die wichtigsten Einstellungen.
+* '''Schnell-Einstellungen''': ''Einfach'', ''Erweitert'', ''Party'' und ''Simulation'' setzen Werte über mehrere Seiten auf einmal. Die übrigen Einstellungen bleiben.
+* '''Suche''': findet jede Einstellung nach Name und Erklärung und öffnet die passende Seite.
+* '''Seite zurücksetzen''' und eine Markierung für Werte, die von der Werkseinstellung abweichen.
+
+== Gruppen ==
+{| class="wikitable"
+! Gruppe !! Seiten
+|-
+| Fahren || Allgemein, Fahrgefühl, Renneinstellungen, NPCs, Safety Car
+|-
+| Ton & Ansagen || Ton, Ansagen, Vibration
+|-
+| Virtuell || Virtuell (Steuerung, Strecke und Regeln, Ton), Darstellung (Grafik, Fahrbahn, Boden, Tageszeit, Kamera), RC Heli
+|-
+| Geräte & Daten || Controller, Startampel, System, Daten sichern, Online, Statistiken, Telemetrie, Mehrspieler, OmegaLab
+|-
+| Hilfe || Tutorials
+|-
+| Info || Wozu?, Was du brauchst, Funktionen, Rechtliches, Credits, Patchnotes, Wiki
+|}
+Im Modus Virtuell steht die Gruppe ''Virtuell'' oben.
+
+== Virtuell und Darstellung ==
+Seit 1.7.42 gibt es für die virtuelle Fahrt zwei Seiten. ''Virtuell'' enthält Steuerung (Schaltung, Lenkkurve, Totzone Neigen, Drift-Gyro), Strecke und Regeln (Kein Tempoverlust neben der Bahn, Zurücksetzen neben der Bahn, Pflicht-Boxendurchfahrt, Geist folgt meiner Linie) und Ton (Strecken-Ambience). ''Darstellung'' enthält Grafik (Grafik, Rauch-Auflösung), Bahn und Umgebung (Fahrbahn für die gebaute Bahn und für die Törnerringe, Boden, Tageszeit) sowie Kamera und Auto (Sichtfeld mit Tempo, Rückspiegel, Neigung sichtbar). Auto, Lackfarbe, Strecke, Handling, Reifen und NPCs stehen in der virtuellen Garage.
+
+== Siehe auch ==
+* [[Virtuelles Fahren]]
+* [[Fahrgefuehl]]
+* [[Glossar]]
+
+[[Kategorie:OmegaSim]]
+[[Kategorie:Hilfe]]

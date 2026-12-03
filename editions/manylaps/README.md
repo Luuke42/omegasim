@@ -2,48 +2,68 @@
 
 A set of replication studies of psychological findings using an online racing game setting.
 
-The studies run in the browser only (online, nothing to install). Everyone drives the same car on the same track with
-the same handling and weather; there are no settings to change and nothing is heard except the car.
+**ManyLaps: Play a virtual racing game for science!**
 
-## Study 1: better-than-average effect (WIP)
+ManyLaps runs in the browser only. There is nothing to install. Players give consent, age and gender once on the start
+page, then choose a study from the list. The start page lists every study they have played and shows their results.
+Only the first run of each study counts; players may play again, but repeated runs are marked as not counted.
 
-A short study with virtual driving: a replication of the **better-than-average effect**
-(Svenson, 1981, *Acta Psychologica*, 47, 143-148). Participants rate how well they drive compared with the other
-participants, drive one practice lap and three timed laps on a Carrera track, rate themselves again and get feedback.
+Everyone drives under the same conditions: the same track (Balkonia with two straights instead of the pit lane, asphalt, red and yellow kerbs on both sides), the
+same handling for every car, dry weather at midday, no other cars (except the opponent in study 3). Players choose a car model from Speed Dreams by its picture (in study 5 half of them get one drawn by lot); all
+models drive exactly the same. There are no settings to change and nothing is heard except the car.
 
-**Test mode.** There is no ethics approval yet, so the study collects nothing: no data is sent anywhere. A record stays
-in the participant's browser only and can be deleted on the last screen. The page enforces this three times:
-a Content-Security-Policy (connections only to this site), a guard that refuses every POST and every request to another
-host, and `MANYLAPS_SENDEN = false` in the study code. There is no analytics, no service worker, no Bluetooth and no
-speech output.
+## Studies
 
-### Procedure (draft, to be confirmed)
+| Study | Original | Preregistration |
+|---|---|---|
+| 1. Do players think they drive better than average? | Svenson (1981) | [study/btae/preregistration.html](study/btae/preregistration.html) |
+| 2. Does a random number change how fast players expect to be? | Tversky & Kahneman (1974) | [study/anchoring/preregistration.html](study/anchoring/preregistration.html) |
+| 3. Do players drive faster with an opponent? | Triplett (1898) | [study/competition/preregistration.html](study/competition/preregistration.html) |
+| 4. Does a clear goal make players faster? | Locke & Latham (2002) | [study/goal-setting/preregistration.html](study/goal-setting/preregistration.html) |
+| 5. Do players value a car more when they chose it? | Langer (1975) | [study/illusion-of-control/preregistration.html](study/illusion-of-control/preregistration.html) |
 
-1. Welcome and consent (placeholder text until the ethics approval), 18+ confirmation
-2. Age (18 to 99) and gender (female, male, diverse, prefer not to say)
-3. Car colour (the colour row of the OmegaSim garage), car is always the Vulture V5.R
-4. Track and controls (keyboard, gamepad, touch)
-5. One practice lap (not counted)
-6. Rating before: "How well do you drive on this track compared with the other participants?" as a percentile slider
-   (0 % = worse than everyone, 50 % = average, 100 % = better than everyone)
-7. Three timed laps
-8. The same rating again
-9. Feedback: own lap times, best and mean lap, both ratings, a short explanation of the effect
-10. Thanks, participant code, delete the local record
+The `study` folder holds one folder per study with the preregistration (HTML with table of contents), the Quarto
+source, the analysis code in R and mock data. See [study/README.md](study/README.md).
 
-### Fixed conditions
+## Test mode
 
-- One car (Vulture V5.R, colour of choice), one track (Balkonia), kerbs on the outside of corners only (the inside of
-  a corner is grass right at the track edge).
-- One handling (GT3, automatic gearbox), one weather (dry, midday, lights off).
-- No fuel use, no tyre wear, no damage, no pit stops, no other cars, no ghost.
-- No settings: during the drive only "Reset" (puts the car back on the track) and "Exit" are available; camera, weather,
-  lights and the other OmegaSim options are switched off, on screen, keyboard and gamepad.
-- Only car sounds: engine, start, gear shifts, brakes, tyres, off-track, crashes and backfire. No announcements, lap
-  chimes, menu tones, ambience or music; the page only ships the car's sound files.
+There is no ethics approval yet, so ManyLaps collects nothing. No data is sent anywhere. Records stay in the player's
+browser and can be deleted on the start page. The page enforces this three times: a Content-Security-Policy
+(connections only to this site), a guard that refuses every POST and every request to another host, and
+`MANYLAPS_SENDEN = false` in the study code. There is no analytics, no service worker, no Bluetooth and no speech
+output.
 
-Record fields (local only): code, time, version, language, age, gender, colour, rating before, rating after,
-practice lap, the three laps, best lap, mean lap, input device, screen size class, number of aborted drives.
+## Studies 2 to 5 (draft)
+
+- **Study 2, anchoring.** After the practice lap, players are randomly shown a low or a high number (0.7 or 1.5 times
+  their practice lap) and asked whether their best timed lap will be faster or slower. Then they estimate their best
+  lap in seconds and drive three timed laps. The results show the estimate next to the best lap.
+- **Study 3, competition.** Players drive the practice lap alone, then three timed laps either alone or with one
+  opponent car (randomly assigned).
+- **Study 4, goal setting.** After the practice lap, players randomly get either a specific target time for the three
+  timed laps (90 % of their practice lap, also shown next to the lap counter while driving) or the instruction to do
+  their best.
+- **Study 5, illusion of control.** Players either choose their car or get one drawn by lot (randomly assigned). After
+  the practice lap they rate how much they like driving it (0 to 100) and are offered to swap it for a random other
+  car before the three timed laps.
+
+Each study card on the start page shows a picture from the game (`img/`, taken on the ManyLaps track).
+
+## Study 1: procedure (draft)
+
+1. Start page: consent (placeholder text until the ethics approval), 18+ confirmation, age, gender (only once)
+2. Choose a car model
+3. Track and controls (keyboard, gamepad, touch)
+4. One practice lap (not counted)
+5. Rating before: "How well do you drive on this track compared with the other participants?" as a slider from 0 to
+   100 (% of the others who drive worse; 50 means average)
+6. Three timed laps
+7. The same rating again
+8. Results: lap times, best and mean lap, both ratings, a short explanation of the effect; back to the start page
+
+Stored per run (local only): study, participant code, time, version, language, age, gender, car model, both ratings,
+practice lap, the three laps, best and mean lap, input device, screen size class, number of aborted drives, counted
+(first run) or not.
 
 Languages: German, English, Spanish.
 
@@ -59,12 +79,12 @@ python tools/manylaps_export.py --ziel <this folder>
 python tools/manylaps_test.py --ordner <this folder>
 ```
 
-`BUILD.txt` names the btsr commit. Run it locally with any static web server (for example
-`python -m http.server`), not from `file://`.
+`BUILD.txt` names the btsr commit. Run it locally with any static web server (for example `python -m http.server`),
+not from `file://`.
 
 ## Licences
 
 - Code: OmegaSim, GNU Affero General Public License v3.0 (`LICENSE`). The complete source is in the btsr repository.
-- Car model and textures (Vulture V5.R, Speed Dreams): Free Art License 1.3; vehicle data GPL-2.0-or-later
-  (`img/autos/v5r/LIZENZ.txt`).
+- Car models and textures (Speed Dreams): Free Art License 1.3; vehicle data GPL-2.0-or-later (`LIZENZ.txt` in each
+  folder under `img/autos/`).
 - Sounds: see `audio/CREDITS.md`.

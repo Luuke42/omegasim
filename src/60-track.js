@@ -4159,6 +4159,7 @@
     $('track-preview-svg').innerHTML = result.html;
     trackZoomAnwenden();
     trackEditorGeo = result.geo || null;
+    if (typeof dekoSvgEinfuegen === 'function') { try { dekoSvgEinfuegen(); } catch (e) { /* ohne Deko */ } }   // v1.7.64
     trackInfoZeichnen();
     editorSchalterZeigen();
     renderTrackPalette();
@@ -5055,6 +5056,7 @@
     { id: 'track-rotate-right' },
     { id: 'track-clear' },
     { id: 'track-sektoren' },
+    { id: 'track-deko' },
     { id: 'track-tour' },
     { id: 'track-fs-toggle' },
   ];
@@ -6103,6 +6105,8 @@
     pt.x = e.clientX; pt.y = e.clientY;
     const q = pt.matrixTransform(m.inverse());
     const g = trackEditorGeo;
+    // v1.7.64: im Deko-Editor setzt/waehlt ein Tipp Deko statt eines Teils.
+    if (typeof dekoModus !== 'undefined' && dekoModus && typeof dekoKlick === 'function') { dekoKlick(q.x - g.ox, q.y - g.oy); return; }
     let best = null, bestD = Infinity;
     g.pts.forEach((p) => {
       if (p.tile < 0) return;
@@ -6245,6 +6249,10 @@
     if (!currentTrackTiles.length || currentTrackTiles[0].type !== TILE_TYPE.START) {
       currentTrackTiles.unshift({ type: TILE_TYPE.START }); // older saves may predate the anchor
     }
+    // v1.7.64: mit der Strecke gespeicherte Deko zurueck (60k-deko.js).
+    if (Array.isArray(store[name].deko) && typeof dekoSpeichern === 'function') {
+      try { dekoLetzterSchluessel = null; dekoSpeichern(currentTrackTiles, store[name].deko); } catch (e) { /* ohne Deko */ }
+    }
     $('track-name').value = name;
     refreshTrackPreview();
     // BESTELLT: "bei Strecken laden einen Ton abspielen, wenn die Strecke erfolgreich geladen
@@ -6269,6 +6277,8 @@
     const store = loadTrackStore();
     const now = new Date().toISOString();
     store[name] = { id: name, name, tiles: currentTrackTiles, rotation: trackRotationDeg, createdAt: store[name]?.createdAt || now, updatedAt: now };
+    // v1.7.64: Deko der Strecke mitspeichern (60k-deko.js).
+    try { const d = typeof dekoListe === 'function' ? dekoListe(currentTrackTiles) : []; if (d.length) store[name].deko = d; } catch (e) { /* ohne Deko */ }
     saveTrackStore(store);
     refreshTrackList();
     log(`Strecke "${name}" gespeichert (${currentTrackTiles.length} Teile).`, 'info');

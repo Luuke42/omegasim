@@ -1,0 +1,20 @@
+{{Stand|app=1.7.48|appdatum=2026-12-01}}
+Der '''RC Stunt Copter''' (WIP) ist ein ferngesteuerter Hubschrauber im [[Virtuelles Fahren|virtuellen Fahren]] von [[OmegaSim]]. Er wurde von DeepSeek gebaut und geprüft und fliegt im freien Training über die Strecke.
+
+== Steuerung ==
+* Zwei Sticks wie bei einer RC-Fernsteuerung im Mode 2; Tastatur W/S, A/D und Pfeiltasten.
+* Am Handy ohne Gamepad zwei Touch-Sticks: links Steigen und Drehen, rechts Neigen und Rollen. Seit 1.7.42 sind sie etwas größer.
+* Höhe und Tempo stehen im HUD; Runden zählen an Toren.
+
+== Optionen ==
+Unter '''Optionen → RC Heli''': Gyro-Stabilisierung (richtet den Hubschrauber ohne Eingabe von selbst auf), Rollen umkehren, Nicken umkehren.
+
+== Modell ==
+Das 3D-Modell ist der TREX 700 von Belzar Sirus (CC BY 4.0). Dazu kommt ein eigener Rotorklang.
+
+== Siehe auch ==
+* [[Virtuelles Fahren]]
+* [[Optionen]]
+
+[[Kategorie:OmegaSim]]
+[[Kategorie:Spielfunktionen]]

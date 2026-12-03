@@ -54,6 +54,8 @@ def bauen():
     kopf, n = re.subn(r'<script data-goatcounter="[^"]*"\s+async src="https://gc\.zgo\.at/count\.js"></script>', '', kopf)
     if n != 1:
         raise SystemExit('FEHLER: GoatCounter-Element %d-mal gefunden' % n)
+    # Ladebild von ManyLaps gleich nach <body>: sichtbar, waehrend das grosse Skript laedt (98z blendet es aus).
+    kopf = ersetze_einmal(kopf, '<body>', '<body>\n' + lesen(os.path.join(AUSGABE, 'lade.html')), 'body')
     mitte = ''.join(lesen(p) for p in teile[1:-1])
     studie = lesen(os.path.join(AUSGABE, '98z-manylaps.js'))
     html = kopf + mitte + studie + lesen(teile[-1])

@@ -1,0 +1,22 @@
+{{Stand|app=1.7.48|appdatum=2026-12-01}}
+'''AR und Marker-AR''' (WIP) legen die [[Virtuelles Fahren|virtuelle Fahrt]] in [[OmegaSim]] über das Kamerabild des Handys, sodass das virtuelle Auto auf dem Tisch oder Boden fährt.
+
+== AR mit ARCore ==
+In Chrome auf Android startet der Knopf ''AR'' in der virtuellen Garage eine AR-Sitzung (WebXR mit Google ARCore). Der Knopf zeigt „AR startet …“; lehnt Chrome ab oder antwortet nicht, erscheint ein Fenster mit dem Grund und Hinweisen.
+
+== Marker-AR ohne ARCore ==
+Für Handys ohne ARCore gibt es seit 1.6.67 die Marker-AR (Prototyp), in der App und im Browser:
+* Den Marker in Originalgröße ausdrucken (in der AR-Ansicht: ''Marker drucken''). Der Marker ist Start und Ziel; das Auto steht beim Start darauf und fährt Richtung Blatt-Oberkante los.
+* Die App sucht die Ecken des Markers im Kamerabild genau auf Bruchteile eines Pixels und glättet die Lage.
+* Der Kreisel des Handys dreht die Lage zwischen zwei Erkennungen weiter. So folgt die Strecke jeder Drehung sofort, und kurze Aussetzer bis 3 s werden überbrückt.
+* Für große Strecken gibt es einen Satz aus mehreren Markern (an Start und Sektoren), aus denen die App eine gemeinsame Lage berechnet.
+
+== Grenzen ==
+Die Marker-AR ist ein Prototyp. Ohne Marker erkennt sie die gebaute Bahn nicht (ungeprüft, ob das künftig geht).
+
+== Siehe auch ==
+* [[Virtuelles Fahren]]
+* [[Glossar]]
+
+[[Kategorie:OmegaSim]]
+[[Kategorie:Spielfunktionen]]

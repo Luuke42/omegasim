@@ -1,7 +1,7 @@
 {
- "lod": "Performance-Fassung: 64017 statt 144070 Dreiecke (tools/modell_perf.py, Quadrik)",
+ "lod": "Performance-Fassung: 64012 statt 144070 Dreiecke (tools/modell_perf.py, Quadrik)",
  "ecken": 45947,
- "indizes": 192051,
+ "indizes": 192036,
  "indexAb": 1470304,
  "teile": [
   {
@@ -22,7 +22,7 @@
    "ecke0": 3598,
    "ecken": 3489,
    "index0": 17847,
-   "indizes": 17847
+   "indizes": 17844
   },
   {
    "name": "Streifen vorn",
@@ -31,7 +31,7 @@
    "tex": "kaefer_gelb.png",
    "ecke0": 7087,
    "ecken": 1025,
-   "index0": 35694,
+   "index0": 35691,
    "indizes": 3669
   },
   {
@@ -41,7 +41,7 @@
    "tex": "kaefer_schwarz.png",
    "ecke0": 8112,
    "ecken": 895,
-   "index0": 39363,
+   "index0": 39360,
    "indizes": 3147
   },
   {
@@ -51,7 +51,7 @@
    "tex": "kaefer_unterboden.png",
    "ecke0": 9007,
    "ecken": 1412,
-   "index0": 42510,
+   "index0": 42507,
    "indizes": 6873
   },
   {
@@ -61,7 +61,7 @@
    "tex": "kaefer_gelb.png",
    "ecke0": 10419,
    "ecken": 491,
-   "index0": 49383,
+   "index0": 49380,
    "indizes": 1674
   },
   {
@@ -71,7 +71,7 @@
    "tex": "kaefer_schwarz.png",
    "ecke0": 10910,
    "ecken": 1333,
-   "index0": 51057,
+   "index0": 51054,
    "indizes": 4500
   },
   {
@@ -81,7 +81,7 @@
    "tex": "kaefer_ruecklicht.png",
    "ecke0": 12243,
    "ecken": 874,
-   "index0": 55557,
+   "index0": 55554,
    "indizes": 1044
   },
   {
@@ -91,7 +91,7 @@
    "tex": "kaefer_glas.png",
    "ecke0": 13117,
    "ecken": 4313,
-   "index0": 56601,
+   "index0": 56598,
    "indizes": 9000
   },
   {
@@ -101,7 +101,7 @@
    "tex": "kaefer_scheinwerfer.png",
    "ecke0": 17430,
    "ecken": 2021,
-   "index0": 65601,
+   "index0": 65598,
    "indizes": 7200
   },
   {
@@ -111,7 +111,7 @@
    "tex": "kaefer_rad.png",
    "ecke0": 19451,
    "ecken": 940,
-   "index0": 72801,
+   "index0": 72798,
    "indizes": 4560
   },
   {
@@ -121,7 +121,7 @@
    "tex": "kaefer_felge.png",
    "ecke0": 20391,
    "ecken": 8108,
-   "index0": 77361,
+   "index0": 77358,
    "indizes": 31152
   },
   {
@@ -131,8 +131,8 @@
    "tex": "kaefer_schwarz.png",
    "ecke0": 28499,
    "ecken": 11282,
-   "index0": 108513,
-   "indizes": 46626
+   "index0": 108510,
+   "indizes": 46614
   },
   {
    "name": "Scheinwerfer",
@@ -141,7 +141,7 @@
    "tex": "kaefer_reflektor.png",
    "ecke0": 39781,
    "ecken": 6158,
-   "index0": 155139,
+   "index0": 155124,
    "indizes": 36900
   },
   {
@@ -151,7 +151,7 @@
    "tex": "kaefer_kennzeichen.png",
    "ecke0": 45939,
    "ecken": 8,
-   "index0": 192039,
+   "index0": 192024,
    "indizes": 12
   }
  ]

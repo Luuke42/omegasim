@@ -1,0 +1,28 @@
+<!-- ManyLaps loading screen (01.12.2026: "make the first page (while stuff loads) be ManyLaps themed with name and glitch
+     effect and race track in the background"). tools/build_manylaps.py puts it right after <body>, so it shows while the
+     large script loads; 98z-manylaps.js fades it out once the start page is drawn. -->
+<link rel="preload" as="image" href="img/virtuell-fahren-start.jpg">
+<div id="ml-lade" role="status" aria-label="ManyLaps">
+<style>
+#ml-lade{position:fixed;inset:0;z-index:2147483600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
+  background:linear-gradient(180deg,rgba(5,8,12,.45),rgba(5,8,12,.88)),url(img/virtuell-fahren-start.jpg) center/cover no-repeat #05080c;
+  color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:center;padding:16px;transition:opacity .45s ease}
+#ml-lade.ml-weg{opacity:0;pointer-events:none}
+#ml-lade .ml-lade-titel{font-weight:900;font-size:clamp(46px,13vw,150px);letter-spacing:.06em;line-height:1;text-transform:uppercase;display:flex;gap:.25em;flex-wrap:wrap;justify-content:center}
+#ml-lade .ml-gl{position:relative;display:inline-block;text-shadow:0 4px 30px rgba(0,0,0,.6)}
+#ml-lade .ml-gl::before,#ml-lade .ml-gl::after{content:attr(data-text);position:absolute;inset:0;pointer-events:none}
+#ml-lade .ml-gl::before{color:#00e0ff;transform:translate(-3px,0);mix-blend-mode:screen;animation:ml-gl-a 2.6s infinite steps(1)}
+#ml-lade .ml-gl::after{color:#ff1f3d;transform:translate(3px,0);mix-blend-mode:screen;animation:ml-gl-b 2.6s infinite steps(1)}
+#ml-lade .ml-gl-rot{color:#ffd21a}
+@keyframes ml-gl-a{0%,88%,100%{clip-path:inset(0 0 0 0);transform:translate(-3px,0)}90%{clip-path:inset(12% 0 58% 0);transform:translate(-9px,-2px)}93%{clip-path:inset(62% 0 8% 0);transform:translate(7px,2px)}96%{clip-path:inset(35% 0 40% 0);transform:translate(-5px,0)}}
+@keyframes ml-gl-b{0%,88%,100%{clip-path:inset(0 0 0 0);transform:translate(3px,0)}90%{clip-path:inset(55% 0 20% 0);transform:translate(8px,1px)}93%{clip-path:inset(8% 0 70% 0);transform:translate(-7px,-1px)}96%{clip-path:inset(40% 0 30% 0);transform:translate(5px,0)}}
+#ml-lade .ml-lade-motto{font-size:clamp(16px,2.6vw,26px);font-weight:600;max-width:900px;text-shadow:0 2px 12px rgba(0,0,0,.8)}
+#ml-lade .ml-lade-balken{width:min(320px,70vw);height:4px;border-radius:2px;background:rgba(255,255,255,.18);overflow:hidden}
+#ml-lade .ml-lade-balken i{display:block;height:100%;width:35%;background:linear-gradient(90deg,#ffd21a,#ff1f3d);animation:ml-lade-lauf 1.3s ease-in-out infinite}
+@keyframes ml-lade-lauf{0%{transform:translateX(-110%)}100%{transform:translateX(320%)}}
+@media (prefers-reduced-motion:reduce){#ml-lade .ml-gl::before,#ml-lade .ml-gl::after,#ml-lade .ml-lade-balken i{animation:none}}
+</style>
+<div class="ml-lade-titel"><span class="ml-gl" data-text="MANY">MANY</span><span class="ml-gl ml-gl-rot" data-text="LAPS">LAPS</span></div>
+<div class="ml-lade-motto">Play a virtual racing game for science!</div>
+<div class="ml-lade-balken"><i></i></div>
+</div>

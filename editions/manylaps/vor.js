@@ -12,6 +12,9 @@
 (function () {
   'use strict';
   window.OMEGA_EDITION = 'manylaps';
+  // Kerbs on both sides, all red and yellow (01.12.2026: "make them all red and yellow not blue/white and red/white"):
+  // yellow base with red arrows on the left and the right edge (60d-virtuell.js, vfRandTexturDaten).
+  window.OMEGA_RAND_FARBEN = { grund: [246, 196, 18], pfeile: ['rgb(214,36,30)', 'rgb(214,36,30)'] };
   var blockiert = window.__mlBlockiert = [];
   var hier = location.origin;
   function eigen(url) {

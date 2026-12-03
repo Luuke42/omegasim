@@ -1,0 +1,174 @@
+---
+title: "ManyLaps study 1: Do players think they drive better than average?"
+subtitle: "Preregistration (draft) of a replication of the better-than-average effect (Svenson, 1981) in a virtual racing game"
+date: 2026-12-01
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    toc-location: left
+    number-sections: true
+    embed-resources: true
+    code-fold: false
+    code-tools: true
+    theme: cosmo
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+```{r setup}
+#| include: false
+source("analysis.R")
+library(pwr)
+```
+
+::: {.callout-warning}
+**Draft.** This preregistration is not final and not yet submitted. The study runs in test mode: no data is collected
+until an ethics approval exists. All results below come from simulated mock data (`mock_data.csv`) and only show
+that the analysis code runs.
+:::
+
+# Summary
+
+People tend to rate their own abilities above the average of their peers. Svenson (1981) asked students how skilled and
+how safe they were as drivers compared with the others in the room, and most placed themselves above the median. Here
+we test the same comparison in an online racing game. Players rate their skill relative to the other participants, drive
+timed laps, and rate themselves again. Because lap times are measured, we can also compare each rating with the
+player's actual rank.
+
+# Original study
+
+| | |
+|---|---|
+| Reference | Svenson, O. (1981). Are we all less risky and more skillful than our fellow drivers? *Acta Psychologica, 47*(2), 143-148. |
+| Samples | Students in the United States and in Sweden (about 80 per country). |
+| Task | Participants placed themselves on a scale of percentile groups relative to the other people in the room, once for driving skill and once for driving safety. |
+| Main result | A clear majority placed themselves above the median. Commonly cited: 93 % of the US sample and 69 % of the Swedish sample for skill, 88 % and 77 % for safety. |
+| Behaviour measured | None. Only self-ratings. |
+
+: The original study. Sample sizes and percentages are to be verified against the article before submission. {tbl-colwidths="[25,75]"}
+
+# Replication
+
+Players open ManyLaps in the browser, give consent, age and gender once, and choose the study. They pick a car model
+(all models drive the same), drive one practice lap, rate themselves, drive three timed laps on the same track and rate
+themselves again. At the end they see their lap times and both ratings.
+
+## Comparison with the original
+
+| Aspect | Original (Svenson, 1981) | Replication (ManyLaps) |
+|---|---|---|
+| Domain | Real road driving | Driving in a virtual racing game |
+| Population | University students in two countries | Online players, 18 or older |
+| Reference group | The other people in the room | The other participants of the study |
+| Rating scale | Percentile groups | Slider from 0 to 100 (% of others who drive worse) |
+| Dimensions | Skill and safety | Skill only |
+| Timing | Once | Before and after the timed laps |
+| Performance measured | No | Yes: three timed laps, mean lap time |
+| Setting | Paper questionnaire in a group session | Browser, alone, keyboard, gamepad or touch |
+
+The core claim tested is the same: most people place themselves above the middle of the reference group. The
+replication adds a behavioural measure, which allows tests of calibration that the original could not run.
+
+# Hypotheses
+
+- **H1 (replication).** The mean self-rating before the timed laps is above 50. As a secondary check, more than half of
+  the participants rate themselves above 50.
+- **H2.** After the timed laps, ratings are closer to the actual percentile than before (smaller absolute error).
+- **H3 (exploratory).** Self-rating and actual percentile correlate positively, and overestimation is larger for
+  slower drivers.
+
+# Design and measures
+
+- **Self-rating** (`einschaetzung_vorher`, `einschaetzung_nachher`): "How well do you drive on this track compared with
+  the other participants? Set what percentage of the others drive worse than you. 50 % means exactly average." The
+  slider has no default; it must be moved.
+- **Performance** (`mittel_ms`): mean of the three timed laps. The practice lap does not count.
+- **Actual percentile**: percentage of the other included participants with a slower mean lap time (ties count half).
+- **Conditions**: same track, same handling for every car model, dry, daylight, no other cars, no settings.
+- **Counting**: only the first run of each participant counts (`gewertet`). Later runs are stored but excluded.
+
+# Sampling plan
+
+```{r power}
+h1 <- pwr.t.test(d = 0.30, sig.level = 0.05, power = 0.95, type = "one.sample", alternative = "greater")
+h2 <- pwr.t.test(d = 0.25, sig.level = 0.05, power = 0.90, type = "paired", alternative = "greater")
+c(H1 = ceiling(h1$n), H2 = ceiling(h2$n))
+```
+
+We aim for **200 included participants** after exclusions. This covers H1 (d = 0.30, power .95) and H2 (d = 0.25,
+power .90). Data collection stops when 200 participants are included or after 12 months, whichever comes first.
+
+# Exclusion criteria
+
+1. Not the first run of the participant in this study.
+2. Younger than 18.
+3. Missing ratings or lap times.
+4. Mean lap time more than 3.5 median absolute deviations above the median (for example a player who left the game
+   standing).
+
+# Analysis on mock data
+
+```{r data}
+d_all <- simulate_mock_data()
+write.csv(d_all, "mock_data.csv", row.names = FALSE)
+ex <- apply_exclusions(d_all)
+d <- ex$data
+d$actual <- actual_percentile(d$mittel_ms)
+ex$steps
+nrow(d)
+```
+
+## H1: rating above 50
+
+```{r h1}
+r1 <- test_h1(d)
+r1$t
+```
+
+Mean rating `r round(mean(d$einschaetzung_vorher), 1)`, d = `r round(r1$d, 2)`, p `r fmt_p(r1$t$p.value)`.
+`r round(100 * r1$share_above)` % rated themselves above 50 (binomial test p `r fmt_p(r1$binom$p.value)`).
+
+```{r h1-plot}
+#| fig-cap: "Self-ratings before the timed laps (mock data). The dashed line marks 50."
+hist(d$einschaetzung_vorher, breaks = seq(0, 100, 5), main = "", xlab = "Self-rating (% of others who drive worse)",
+     col = "grey80", border = "white")
+abline(v = 50, lty = 2)
+```
+
+## H2: ratings move toward the actual rank
+
+```{r h2}
+r2 <- test_h2(d)
+r2$t
+```
+
+Mean absolute error before `r round(r2$mean_before, 1)`, after `r round(r2$mean_after, 1)`, d = `r round(r2$d, 2)`.
+
+## H3: calibration (exploratory)
+
+```{r h3}
+r3 <- test_h3(d)
+r3$r
+r3$fit$coefficients
+```
+
+```{r h3-plot}
+#| fig-cap: "Self-rating before the timed laps against the actual percentile (mock data). Points above the diagonal overestimate."
+plot(d$actual, d$einschaetzung_vorher, xlim = c(0, 100), ylim = c(0, 100), pch = 16, col = rgb(0, 0, 0, 0.35),
+     xlab = "Actual percentile", ylab = "Self-rating before")
+abline(0, 1, lty = 2)
+```
+
+# Deviations and data sharing
+
+Any deviation from this plan will be reported. Anonymised data (without code and time) and this analysis code will be
+published in the ManyLaps repository once the study is complete.
+
+# Session information
+
+```{r session}
+sessionInfo()$R.version$version.string
+```

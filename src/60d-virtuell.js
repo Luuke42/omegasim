@@ -2731,7 +2731,10 @@
   // img/autos/v5r/: Modell ohne Innenraum, Rad, Lichtorte und die Fahrzeugdaten aus der .xml. Laengen in
   // Metern, im Auto +x links, +y oben, +z vorn; gezeichnet mal VF_AUTO.L / Laenge (so lang wie der Kasten).
   const VF_AUTO_STORE = 'omegasim-vf-auto';
-  const VF_MODELL_PFADE = { v5r: 'img/autos/v5r/', lynx220: 'img/autos/lynx220/', fmcgt4: 'img/autos/fmcgt4/', boxer96: 'img/autos/boxer96/', kaefer: 'img/autos/kaefer/', spider: 'img/autos/spider/', caravelle: 'img/autos/caravelle/', audirs5: 'img/autos/audirs5/', cavallo360: 'img/autos/cavallo360/', nsx: 'img/autos/nsx/', spirit300: 'img/autos/spirit300/', archerr9: 'img/autos/archerr9/', morley900: 'img/autos/morley900/', vortexgt: 'img/autos/vortexgt/', kongei: 'img/autos/kongei/', carson96: 'img/autos/carson96/', fmccentre04: 'img/autos/fmccentre04/', saxxon: 'img/autos/saxxon/', p992gt3r: 'img/autos/p992gt3r/', mustanggt3: 'img/autos/mustanggt3/', formel26: 'img/autos/formel26/' };
+  const VF_MODELL_PFADE = { v5r: 'img/autos/v5r/', lynx220: 'img/autos/lynx220/', fmcgt4: 'img/autos/fmcgt4/', boxer96: 'img/autos/boxer96/', kaefer: 'img/autos/kaefer/', spider: 'img/autos/spider/', caravelle: 'img/autos/caravelle/', audirs5: 'img/autos/audirs5/', cavallo360: 'img/autos/cavallo360/', nsx: 'img/autos/nsx/', spirit300: 'img/autos/spirit300/', archerr9: 'img/autos/archerr9/', morley900: 'img/autos/morley900/', vortexgt: 'img/autos/vortexgt/', kongei: 'img/autos/kongei/', carson96: 'img/autos/carson96/', fmccentre04: 'img/autos/fmccentre04/', saxxon: 'img/autos/saxxon/', p992gt3r: 'img/autos/p992gt3r/', mustanggt3: 'img/autos/mustanggt3/', formel26: 'img/autos/formel26/',
+    // PR von gnen54 (07.12.2026): Porsche 911 GT3 und Mercedes-AMG GT, Karosserien von Vehicle World (Freigabe der
+    // Designerin am 07.12.2026), siehe img/autos/gt3/LIZENZ.txt und img/autos/amggt/LIZENZ.txt.
+    gt3: 'img/autos/gt3/', amggt: 'img/autos/amggt/' };
   // v1.6.27 (Issue #15): der RC Stunt Copter in der Garage. Er ist KEIN Auto: er hat kein
   // auto.json/auto.bin (VF_MODELL_PFADE), sondern wird als eigener Hubschrauber gebaut und
   // mit zwei Sticks geflogen. Ueberall, wo ein Auto-Modell oder ein Fahrprofil gebraucht wird,
@@ -2990,6 +2993,10 @@
             // v1.6.103: "Porsche 992 GT3 R" von vecarz (Sketchfab, CC BY-NC-SA 4.0), umgewandelt mit tools/glb_auto.py,
             // siehe img/autos/p992gt3r/LIZENZ.txt. WIP: Fahrdaten geschaetzt.
             { v: 'p992gt3r', name: t('Porsche 992 GT3 R (vecarz, WIP)') },
+            // PR von gnen54 (07.12.2026): Eigenbauten auf Karosserien von Vehicle World (Freigabe 07.12.2026), siehe
+            // img/autos/gt3/LIZENZ.txt und img/autos/amggt/LIZENZ.txt. WIP: Fahrdaten geschaetzt.
+            { v: 'gt3', name: t('Porsche 911 GT3 (Gnen54, WIP)') },
+            { v: 'amggt', name: t('Mercedes-AMG GT (Gnen54, WIP)') },
             // v1.7.90 BESTELLT: "Mustang as a car" - "Mustang GT3-77" von toddeppe (Sketchfab, CC BY 4.0), aus dem USDZ mit
             // tools/usdz_glb.py und tools/glb_auto.py, siehe img/autos/mustanggt3/LIZENZ.txt. WIP: Fahrdaten geschaetzt.
             { v: 'mustanggt3', name: t('Mustang GT3 (toddeppe, WIP)') },
@@ -3039,7 +3046,9 @@
     // v1.7.90: Mustang GT3 (5,4 l V8) mit dem V8-Muscle-Klang wie der Morley R900.
     mustanggt3: 'sd_v8muscle',
     // v1.7.115: der Formelwagen mit dem gerechneten Formel-1-Motor nach dem Reglement 2026 (V6-Turbo-Hybrid).
-    formel26: 'f1_2026' };
+    formel26: 'f1_2026',
+    // PR von gnen54 (07.12.2026): GT3 = Boxer 96 tiefer gestimmt, AMG GT = AMG-GT3-Aufnahme tiefer gestimmt.
+    gt3: 'sd_boxer_dunkel', amggt: 'amg_gt3_dunkel' };
   function vfMotorFest() { return VF_MOTOR_FEST[vfAutoWahl()] || ''; }
   // Die echte Neigung eines GT1 ist klein (0,5 Grad Rollen bei 1,5 g) und bei Modellgroesse unsichtbar.
   // Der Faktor vergroessert nur den AUSSCHLAG; Federraten, Daempfer und Zeitverhalten bleiben die echten.
@@ -9548,6 +9557,14 @@
           // PR 24 (gnen54): Kasten (Kollision, Rand) aus den Massen des Modells; mit festen Fahrdaten aus diesen.
           vfAutoMasseSetzen((typeof window !== 'undefined' && window.OMEGA_PHYSIK) || daten.meta.physik);
           VF.P = vfHandlingProfil(vfPhysikAus((typeof window !== 'undefined' && window.OMEGA_PHYSIK) || daten.meta.physik));
+          // PR von gnen54 (06.12.2026): eigene Rueckschaltdrehzahl je Auto (physik.rueckschaltRpm), z. B. AMG GT
+          // schaltet frueher herunter. Hoechstens 5300 U/min (mindestens 1000 U/min unter der kleinsten Drehzahl nach dem
+          // Hochschalten, GT3-Getriebe 5585), sonst schaltet die Automatik hoch und sofort wieder herunter. Beim Beenden zurueck.
+          const phR = daten.meta.physik || {};
+          if (phR.rueckschaltRpm && physEngine && physEngine.config) {
+            if (VF.downshiftVorher === undefined) VF.downshiftVorher = physEngine.config.downshiftRpm;
+            physEngine.config.downshiftRpm = Math.min(phR.rueckschaltRpm, 5300);
+          }
         }).catch(() => { if (VF.gl === gl) VF.modellFehl = true; showHudToast(t('Auto-Modell nicht ladbar – es fährt der Kasten')); });
       }
     }
@@ -9824,10 +9841,62 @@
     name.setAttribute('data-i18n-skip', '');
     name.textContent = vfAutoName(vfAutoWahl()) + ' · ' + vfStreckeName();
     vor.appendChild(name);
+    vfSteckbriefZeigen(vor, vfAutoWahl());
     const los = host.querySelector('.vf-los-zeile');
     if (los) vor.appendChild(los);
     host.scrollTop = y;
     if (host.querySelector('.opt-label small:not(.opt-info-versteckt)') && typeof optInfoEinrichten === 'function') optInfoEinrichten();
+  }
+  // STECKBRIEF (WIP, BESTELLT Gnen54 06.12.2026: "Steckbrief der Fahrzeuge, damit der Fahrer weiss, mit welchem
+  // Fahrverhalten er zu rechnen hat"). Unter dem Vorschaubild der Garage: Lenkung, Gewicht und Kurvenlage als
+  // Fuenferskala, gerechnet aus den Fahrdaten des Autos (physik.lenkGrad, masse, schwerpunktHoehe), dazu Charakter und
+  // Motor aus auto.json "steckbrief" ({de, en, es}), wenn das Auto einen hat. Die Spannen decken die Autos der App ab.
+  const VF_STECKBRIEF_SKALEN = [
+    { k: 'lenkGrad', name: 'Lenkung', lo: 20, hi: 45, links: 'träge', rechts: 'direkt' },
+    { k: 'masse', name: 'Gewicht', lo: 900, hi: 1750, links: 'leicht', rechts: 'schwer' },
+    { k: 'schwerpunktHoehe', name: 'Kurvenlage', lo: 0.2, hi: 0.6, links: 'satt', rechts: 'wankend' },
+  ];
+  const vfSteckbriefDaten = {};
+  function vfSteckbriefStufe(wert, lo, hi) {
+    const f = Math.max(0, Math.min(1, (wert - lo) / (hi - lo)));
+    return 1 + Math.round(f * 4);   // 1..5
+  }
+  function vfSteckbriefText(x) {
+    if (!x) return '';
+    if (typeof x === 'string') return x;
+    const sp = typeof lang !== 'undefined' ? lang : 'de';
+    return x[sp] || x.en || x.de || '';
+  }
+  function vfSteckbriefZeigen(vor, auto) {
+    if (!vor || !auto || auto === VF_HELIKOPTER) return;
+    const kasten = document.createElement('div');
+    kasten.className = 'vg-steckbrief';
+    kasten.setAttribute('data-i18n-skip', '');
+    vor.appendChild(kasten);
+    const fuellen = (meta) => {
+      const ph = (meta && meta.physik) || {};
+      const sb = (meta && meta.steckbrief) || {};
+      let html = '<div class="vg-sb-kopf">' + t('Steckbrief') + ' <span class="wip-tag">WIP</span></div>';
+      for (const sk of VF_STECKBRIEF_SKALEN) {
+        if (typeof ph[sk.k] !== 'number') continue;
+        const st = vfSteckbriefStufe(ph[sk.k], sk.lo, sk.hi);
+        let punkte = '';
+        for (let i = 1; i <= 5; i++) punkte += '<i class="' + (i <= st ? 'an' : '') + '"></i>';
+        html += '<div class="vg-sb-zeile"><span class="vg-sb-name">' + t(sk.name) + '</span><span class="vg-sb-l">'
+          + t(sk.links) + '</span><span class="vg-sb-punkte">' + punkte + '</span><span class="vg-sb-r">' + t(sk.rechts) + '</span></div>';
+      }
+      const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+      const ch = vfSteckbriefText(sb.charakter), mo = vfSteckbriefText(sb.motor);
+      if (ch) html += '<div class="vg-sb-text"><b>' + t('Charakter') + ':</b> ' + esc(ch) + '</div>';
+      if (mo) html += '<div class="vg-sb-text"><b>' + t('Motor') + ':</b> ' + esc(mo) + '</div>';
+      kasten.innerHTML = html;
+    };
+    if (vfSteckbriefDaten[auto]) { fuellen(vfSteckbriefDaten[auto]); return; }
+    fetch(vfModellPfad(auto) + 'auto.json').then((r) => (r.ok ? r.json() : null)).then((meta) => {
+      if (!meta) { kasten.remove(); return; }
+      vfSteckbriefDaten[auto] = { physik: meta.physik, steckbrief: meta.steckbrief };
+      fuellen(vfSteckbriefDaten[auto]);
+    }).catch(() => kasten.remove());
   }
   function vfGarageZeigen() {
     if (typeof fahrModusSetzen === 'function' && !fahrModusVirtuell()) fahrModusSetzen('virtuell');
@@ -10476,6 +10545,8 @@
     trackMode = VF.trackModeVorher || trackMode;
     if (VF.autoShiftVorher !== undefined) physEngine.config.autoShift = VF.autoShiftVorher;
     VF.autoShiftVorher = undefined;
+    if (VF.downshiftVorher !== undefined && physEngine && physEngine.config) physEngine.config.downshiftRpm = VF.downshiftVorher;
+    VF.downshiftVorher = undefined;
     // v1.3.66 BESTELLT: "Wenn ich aus dem virtuellen Fahren zurueckkomme, das Auto-Tempo auf 0 km/h
     // zuruecksetzen." Die Fahrphysik ist dieselbe wie im Cockpit; ohne Reset stand dort noch das
     // Tempo (und der Gang) der virtuellen Fahrt, bis das echte Auto sich bewegte.

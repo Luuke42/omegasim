@@ -4480,6 +4480,16 @@
      v1.6.81: das Bild bringt seinen grauen Verlauf selbst mit (tools/vorschau_bilder.py), abgerundet. */
   .vg-vorschau .vf-vorschau-bild { position: relative; z-index: 1; width: 100%; height: 100%; max-width: none; max-height: none; object-fit: cover; object-position: center; border-radius: 8px; }
   .vg-name { font-weight: 700; font-size: clamp(13px, 1.8vw, 18px); text-align: center; }
+  /* Steckbrief (WIP, 06.12.2026): Fahrverhalten unter dem Vorschaubild. */
+  .vg-steckbrief { display: flex; flex-direction: column; gap: 3px; font-size: 0.86em; padding: 6px 8px; border-radius: 8px; background: rgba(127,127,127,0.10); }
+  .vg-sb-kopf { font-weight: 700; margin-bottom: 2px; }
+  .vg-sb-zeile { display: grid; grid-template-columns: minmax(70px, 28%) minmax(44px, 16%) auto minmax(44px, 16%); align-items: center; gap: 6px; }
+  .vg-sb-l { text-align: right; opacity: 0.75; }
+  .vg-sb-r { opacity: 0.75; }
+  .vg-sb-punkte { display: inline-flex; gap: 3px; }
+  .vg-sb-punkte i { width: 14px; height: 8px; border-radius: 2px; background: rgba(127,127,127,0.30); }
+  .vg-sb-punkte i.an { background: var(--accent, #e0a800); }
+  .vg-sb-text { line-height: 1.35; }
   .vg-vorschau .vf-los-zeile { display: flex; gap: 8px; justify-content: center; border: 0; padding: 0; }
   .vg-vorschau .vf-los-zeile .primary { flex: 1 1 auto; min-height: 44px; font-size: 1.05em; }
   .vg-optionen { min-width: 0; }
@@ -7530,6 +7540,8 @@
       <p class="muted">Der VW K&auml;fer 1303 RS ist eine eigene Konstruktion von Gnen54 (OmegaSim CAD) und steht unter Creative Commons Namensnennung 4.0 (CC BY 4.0).</p>
       <p class="muted">Spider NG1: Aufbau von Gnen54 (OmegaSim CAD) auf der Karosserie MODIplay MP-1 Spider von Sturmkind, 3D-Daten f&uuml;r HYBRID von Thomas Strobel (FREAKPALACE Customs). Freigabe von Sturmkind am 16.11.2026: Verwendung erlaubt, solange die Karosserien nicht kommerziell verkauft werden. Eigene Teile, Farben und Fahrzeugdaten: Gnen54, CC BY 4.0.</p>
       <p class="muted">VW Caravelle (Bulli): Aufbau von Gnen54 (OmegaSim CAD) auf einer Karosserie von Vehicle World (Designerin Revantika), mit schriftlicher Erlaubnis von Vehicle World zur Weitergabe an die Carrera-Hybrid-Community. Eigene Teile, Farben und Fahrzeugdaten: Gnen54, CC BY 4.0.</p>
+      <p class="muted">Porsche 911 GT3: Aufbau von Gnen54 (OmegaSim CAD) auf der Karosserie Porsche 911 GT3R 2019 (1/24) von Vehicle World (Designerin Revantika). Freigabe von Vehicle World am 07.12.2026 (Cults-Nachricht). Eigene Teile, Farben und Fahrzeugdaten: Gnen54, CC BY 4.0. Siehe img/autos/gt3/LIZENZ.txt.</p>
+      <p class="muted">Mercedes-AMG GT: Aufbau von Gnen54 (OmegaSim CAD) auf einer Karosserie von Vehicle World (Designerin Revantika). Freigabe von Vehicle World am 07.12.2026 (Cults-Nachricht). Eigene Teile, Farben und Fahrzeugdaten: Gnen54, CC BY 4.0. Siehe img/autos/amggt/LIZENZ.txt.</p>
       <p class="muted">Audi RS5 DTM 2019: Modell „2019 Audi RS5 DTM“ von Dave Love (Sketchfab), Creative Commons Namensnennung 4.0 (CC BY 4.0). F&uuml;r OmegaSim umgewandelt und verkleinert, Fahrdaten gesch&auml;tzt. Marken und Logos auf der Lackierung geh&ouml;ren ihren Inhabern.</p>
       <p class="dank-quelle" data-i18n-skip><a href="https://skfb.ly/pMuFP" target="_blank" rel="noopener noreferrer">skfb.ly/pMuFP</a> &middot; img/autos/audirs5/LIZENZ.txt</p>
       <p class="muted">Porsche 992 GT3 R: Modell &#8222;Porsche 992 GT3 R&#8220; von vecarz (Sketchfab), Creative Commons Namensnennung - Nicht kommerziell - Weitergabe unter gleichen Bedingungen 4.0 (CC BY-NC-SA 4.0). F&#252;r OmegaSim umgewandelt und verkleinert, Fahrdaten gesch&#228;tzt. Marken und Logos auf der Lackierung geh&#246;ren ihren Inhabern.</p>
@@ -12799,6 +12811,7 @@
           <option value="sd_lynx">Lynx 220 / Jaguar XJ220 (Speed Dreams): 3,5 l V6 Turbo</option>
           <option value="sd_fmc">FMC GT4 / Ford GT40 Mk1 (Speed Dreams): 4,7 l V8</option>
           <option value="sd_boxer">Boxer 96 / Porsche 911 GT3 (Speed Dreams): 3,6 l Boxer-6</option>
+          <option value="sd_boxer_dunkel">Porsche 911 GT3: Boxer-6, dunkel (Speed Dreams)</option>
           <option value="sd_cavallo">Cavallo 360 / Ferrari 360 Modena (Speed Dreams): 3,6 l V8</option>
           <option value="sd_nsx">Murasama NSX / Honda NSX (Speed Dreams): 3,0 l V6</option>
           <option value="sd_spirit">Spirit 300 (Speed Dreams): 3,0 l V6</option>
@@ -12811,6 +12824,7 @@
                Video-Anzeige. tools/sd_engines.py-Verfahren, audio/loops.json. -->
           <optgroup label="Aufnahmen des Nutzers (WIP)">
           <option value="amg_gt3">AMG GT3: V8, Cross-Plane (Aufnahme)</option>
+          <option value="amg_gt3_dunkel">AMG GT3: V8, dunkel (Mercedes-AMG GT)</option>
           <option value="huracan_gt3_evo">Hurac&aacute;n GT3 Evo: V10, Split-Pin (Aufnahme)</option>
           </optgroup>
         </select></div>

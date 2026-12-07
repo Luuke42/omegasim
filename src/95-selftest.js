@@ -22174,6 +22174,29 @@
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'geradeaus ' + soll.toFixed(1) + ' E/s, Haftgrenze 1 g, Ort und Codes stimmen' };
   });
 
+  stAdd('Virtuell Steckbrief (PR gnen54, 07.12.2026): Skala 1..5 aus den Fahrdaten, Spider direkter als Caravelle', async () => {
+    const f = [];
+    if (vfSteckbriefStufe(10, 20, 45) !== 1 || vfSteckbriefStufe(99, 20, 45) !== 5 || vfSteckbriefStufe(32.5, 20, 45) !== 3) f.push('Stufen falsch');
+    const lade = async (a) => (await (await fetch(vfModellPfad(a) + 'auto.json', { cache: 'no-store' })).json());
+    const sp = await lade('spider'), ca = await lade('caravelle');
+    if (!(sp.steckbrief && sp.steckbrief.charakter && sp.steckbrief.charakter.de)) f.push('Spider ohne Steckbrief');
+    if (!(sp.physik.lenkGrad > ca.physik.lenkGrad)) f.push('Spider lenkt nicht direkter als Caravelle');
+    if (!(ca.physik.masse > sp.physik.masse)) f.push('Caravelle nicht schwerer als Spider');
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Skala und Daten stimmen' };
+  });
+  stAdd('Virtuell GT3 und AMG GT (PR gnen54, 07.12.2026): in der Liste, Modell, Lizenz, Vorschau und fester Klang da', async () => {
+    if (location.protocol === 'file:') return { skip: true, mass: 'file://, der Browser verbietet das Laden' };
+    const f = [];
+    for (const [a, klang] of [['gt3', 'sd_boxer_dunkel'], ['amggt', 'amg_gt3_dunkel']]) {
+      if (!vfAutoListe().some((x) => x.v === a)) f.push(a + ' nicht in der Liste');
+      if (VF_MOTOR_FEST[a] !== klang) f.push(a + ' Klang ' + VF_MOTOR_FEST[a]);
+      for (const d of ['auto.json', 'auto.bin', 'auto_perf.json', 'auto_perf.bin', 'LIZENZ.txt', 'vorschau.png']) {
+        const r = await fetch(vfModellPfad(a) + d, { method: 'HEAD', cache: 'no-store' });
+        if (!r.ok) f.push(a + '/' + d + ' fehlt');
+      }
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'beide Autos vollstaendig' };
+  });
   stAdd('Virtuell: Auto-Modell (V5R) laedt, Teile passen zu auto.bin, Texturen und Lichter da', async () => {
     if (location.protocol === 'file:') return { skip: true, mass: 'file://, der Browser verbietet das Laden' };
     const f = [];

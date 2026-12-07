@@ -265,5 +265,6 @@
   "vor": 0.75,
   "hoch": 1.23
  },
- "perf": "auto_perf"
+ "perf": "auto_perf",
+ "steckbrief": {"charakter": {"de": "Kurzer Radstand und Heckmotor: dreht willig ein, braucht am Kurvenausgang Gefühl am Gas.", "en": "Short wheelbase and rear engine: turns in eagerly, needs a gentle throttle on corner exit.", "es": "Batalla corta y motor trasero: entra con ganas en la curva, pide tacto con el gas a la salida."}, "motor": {"de": "2,5-l-Boxer-Sechszylinder (Porsche Boxster)", "en": "2.5 l flat six (Porsche Boxster)", "es": "Bóxer de seis cilindros de 2,5 l (Porsche Boxster)"}}
 }

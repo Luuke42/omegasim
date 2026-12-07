@@ -461,5 +461,6 @@
    "indizes": 89163
   }
  ],
- "perf": "auto_perf"
+ "perf": "auto_perf",
+ "steckbrief": {"charakter": {"de": "Schwer und hoch: gutmütig, neigt sich aber deutlich in Kurven. Früh bremsen.", "en": "Heavy and tall: good-natured, but leans clearly in corners. Brake early.", "es": "Pesado y alto: noble, pero se inclina mucho en curva. Frena pronto."}, "motor": {"de": "Boxer-Sechszylinder, sportlicher Bulli nach Oettinger", "en": "Flat six, sporty van in Oettinger style", "es": "Bóxer de seis cilindros, furgoneta deportiva al estilo Oettinger"}}
 }

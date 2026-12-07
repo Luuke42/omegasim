@@ -158,6 +158,8 @@
     // v1.1.45 BESTELLT: Ford GT40 Mk1 (FMC GT4, V8) und Porsche 911 GT3 (Boxer 96, Boxer-6).
     'sd_fmc',
     'sd_boxer',
+    // PR von gnen54: Boxer 96 tiefer gestimmt fuer den Porsche 911 GT3 (Gnen54).
+    'sd_boxer_dunkel',
     // v1.6.92 BESTELLT: die drei neuen Speed-Dreams-Autos (virtuelle Fahrt) mit ihrem eigenen
     // Klang statt der Ersatzmotoren: Cavallo 360 (V8), Murasama NSX (V6), Spirit 300 (V6).
     'sd_cavallo', 'sd_nsx', 'sd_spirit',
@@ -170,6 +172,8 @@
     // BESTELLT: eigene Aufnahmen; Drehzahlen aus der Video-Anzeige (siehe loops.json).
     // DIESELBE REIHENFOLGE wie im Menue (am Ende der Liste).
     'amg_gt3', 'huracan_gt3_evo',
+    // PR von gnen54: AMG GT3 tiefer, mehr Grummeln, fuer den Mercedes-AMG GT (Gnen54).
+    'amg_gt3_dunkel',
   ];
   // KEINE FESTE LISTE MEHR. Bis v0.4.55 stand hier ['idle','mid','high'], und genau diese
   // Liste war die Annahme, die den Ton kaputt gemacht hat: sie kannte drei Namen, also konnte

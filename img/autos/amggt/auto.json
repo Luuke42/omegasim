@@ -1,0 +1,303 @@
+{
+ "name": "Mercedes-AMG GT (Gnen54)",
+ "kennung": "amggt",
+ "quelle": "Karosserie Body 1-24Scale.stl von Gnen54 (Mercedes-AMG GT 2021), 1:50 für das Carrera-HYBRID-Chassis, ×50 auf Originalgröße; Räder und Chassis vom GT3. Nur privat, keine Freigabe.",
+ "lizenz": "siehe LIZENZ.txt",
+ "koordinaten": "m; +x links, +y oben, +z vorn",
+ "ecken": 473733,
+ "indizes": 1499292,
+ "indexAb": 15159456,
+ "schritt": 32,
+ "schatten": "shadow.png",
+ "lichter": {
+  "front": [
+   [
+    0.7000000000000001,
+    0.635,
+    1.5625,
+    0.16
+   ],
+   [
+    -0.7000000000000001,
+    0.635,
+    1.5625,
+    0.16
+   ]
+  ],
+  "rueck": [
+   [
+    0.42500000000000004,
+    0.71,
+    -2.2875,
+    0.045
+   ],
+   [
+    0.6000000000000001,
+    0.71,
+    -2.2875,
+    0.045
+   ],
+   [
+    0.775,
+    0.71,
+    -2.2875,
+    0.045
+   ],
+   [
+    -0.42500000000000004,
+    0.71,
+    -2.2875,
+    0.045
+   ],
+   [
+    -0.6000000000000001,
+    0.71,
+    -2.2875,
+    0.045
+   ],
+   [
+    -0.775,
+    0.71,
+    -2.2875,
+    0.045
+   ]
+  ],
+  "brems": [
+   [
+    0.42500000000000004,
+    0.71,
+    -2.2875,
+    0.05
+   ],
+   [
+    0.6000000000000001,
+    0.71,
+    -2.2875,
+    0.05
+   ],
+   [
+    0.775,
+    0.71,
+    -2.2875,
+    0.05
+   ],
+   [
+    -0.42500000000000004,
+    0.71,
+    -2.2875,
+    0.05
+   ],
+   [
+    -0.6000000000000001,
+    0.71,
+    -2.2875,
+    0.05
+   ],
+   [
+    -0.775,
+    0.71,
+    -2.2875,
+    0.05
+   ]
+  ]
+ },
+ "haube": {
+  "vor": 0.6,
+  "hoch": 1.12
+ },
+ "physik": {
+  "masse": 1280.0,
+  "schwerpunktHoehe": 0.30,
+  "radstand": 2.515,
+  "a": 1.333,
+  "b": 1.182,
+  "vorderachse": 1.0375,
+  "hinterachse": -1.4775,
+  "laenge": 4.393,
+  "breite": 2.011,
+  "hoehe": 1.235,
+  "massenVerteilung": 0.85,
+  "lenkGrad": 40.0,
+  "bremsVorn": 0.6,
+  "cx": 0.38,
+  "stirnflaeche": 2.05,
+  "auftriebVorn": 0.36,
+  "auftriebHinten": 0.44,
+  "fluegelVorn": 0.2,
+  "fluegelHinten": 0.5,
+  "leerlauf": 900.0,
+  "begrenzer": 7200.0,
+  "reifen": {
+   "vorn": {
+    "radius": 0.325,
+    "breite": 0.28,
+    "spur": 1.62,
+    "bodenfreiheit": 0.0,
+    "mu": 1.25
+   },
+   "hinten": {
+    "radius": 0.35000000000000003,
+    "breite": 0.405,
+    "spur": 1.525,
+    "bodenfreiheit": 0.0,
+    "mu": 1.25
+   }
+  },
+  "feder": {
+   "vorn": {
+    "k": 194444.0,
+    "druck": 17361.0,
+    "zug": 26389.0,
+    "weg": 0.09,
+    "stab": 83333.0
+   },
+   "hinten": {
+    "k": 159722.0,
+    "druck": 12500.0,
+    "zug": 23611.0,
+    "weg": 0.09,
+    "stab": 30556.0
+   }
+  },
+  "gefedert": 1180.0,
+  "rueckschaltRpm": 5200
+ },
+ "teile": [
+  {
+   "name": "Karosserie 1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "amggt_rot.png",
+   "ecke0": 0,
+   "ecken": 64437,
+   "index0": 0,
+   "indizes": 188604
+  },
+  {
+   "name": "Karosserie 2",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "amggt_rot.png",
+   "ecke0": 64437,
+   "ecken": 58750,
+   "index0": 188604,
+   "indizes": 188601
+  },
+  {
+   "name": "Karosserie 3",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "amggt_rot.png",
+   "ecke0": 123187,
+   "ecken": 57844,
+   "index0": 377205,
+   "indizes": 188601
+  },
+  {
+   "name": "Karosserie 4",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "amggt_rot.png",
+   "ecke0": 181031,
+   "ecken": 59759,
+   "index0": 565806,
+   "indizes": 188601
+  },
+  {
+   "name": "Karosserie 5",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "amggt_rot.png",
+   "ecke0": 240790,
+   "ecken": 64595,
+   "index0": 754407,
+   "indizes": 188601
+  },
+  {
+   "name": "Scheiben",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "amggt_glas.png",
+   "ecke0": 305385,
+   "ecken": 25137,
+   "index0": 943008,
+   "indizes": 121392
+  },
+  {
+   "name": "Scheinwerfer",
+   "rolle": "scheinwerfer",
+   "gruppe": "auto",
+   "tex": "amggt_reflektor.png",
+   "ecke0": 330522,
+   "ecken": 17488,
+   "index0": 1064400,
+   "indizes": 45462
+  },
+  {
+   "name": "Rücklichter",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "amggt_ruecklicht.png",
+   "ecke0": 348010,
+   "ecken": 9673,
+   "index0": 1109862,
+   "indizes": 21960
+  },
+  {
+   "name": "Chassis",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "amggt_schwarz.png",
+   "ecke0": 357683,
+   "ecken": 4634,
+   "index0": 1131822,
+   "indizes": 13338
+  },
+  {
+   "name": "Reifen vorn",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "amggt_reifen.png",
+   "achse": "vorn",
+   "ecke0": 362317,
+   "ecken": 55692,
+   "index0": 1145160,
+   "indizes": 162927
+  },
+  {
+   "name": "Felge vorn",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "amggt_felge.png",
+   "achse": "vorn",
+   "ecke0": 418009,
+   "ecken": 27782,
+   "index0": 1308087,
+   "indizes": 88998
+  },
+  {
+   "name": "Reifen hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "amggt_reifen.png",
+   "achse": "hinten",
+   "ecke0": 445791,
+   "ecken": 2708,
+   "index0": 1397085,
+   "indizes": 13044
+  },
+  {
+   "name": "Felge hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "amggt_felge.png",
+   "achse": "hinten",
+   "ecke0": 448499,
+   "ecken": 25234,
+   "index0": 1410129,
+   "indizes": 89163
+  }
+ ],
+ "perf": "auto_perf",
+  "steckbrief": {"charakter": {"de": "Kraftvoller GT: stabil und satt, etwas schwerer als die Rennwagen.", "en": "Powerful GT: stable and planted, a little heavier than the race cars.", "es": "GT potente: estable y asentado, algo más pesado que los coches de carreras."}, "motor": {"de": "4,0-l-V8 Biturbo", "en": "4.0 l twin-turbo V8", "es": "V8 biturbo de 4,0 l"}}
+}

@@ -215,7 +215,7 @@
   "breite": 2.239,
   "hoehe": 1.186,
   "massenVerteilung": 0.85,
-  "lenkGrad": 21.0,
+  "lenkGrad": 40.0,
   "bremsVorn": 0.58,
   "cx": 0.33,
   "stirnflaeche": 1.85,
@@ -257,7 +257,9 @@
     "stab": 22000.0
    }
   },
-  "gefedert": 800.0
+  "gefedert": 800.0,
+  "rueckschaltRpm": 5200
  },
- "perf": "auto_perf"
+ "perf": "auto_perf",
+ "steckbrief": {"charakter": {"de": "Leicht und flach: sehr direkt und giftig, verzeiht aber wenig.", "en": "Light and low: very direct and lively, but not very forgiving.", "es": "Ligero y bajo: muy directo y nervioso, pero perdona poco."}, "motor": {"de": "V12 nach dem Lister Storm", "en": "V12 modelled on the Lister Storm", "es": "V12 inspirado en el Lister Storm"}}
 }

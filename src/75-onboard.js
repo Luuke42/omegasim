@@ -123,13 +123,17 @@
   // Strom in manchen WebViews nicht angezeigt (naturalWidth bleibt 0), deshalb lesen wir ihn selbst
   // und geben jede Part als einzelnen JPEG-BLOB ins <img> - das funktioniert ueberall und haelt
   // auch die Aufnahme am Laufen (onbQuelleBild nutzt naturalWidth des <img>).
+  // v1.8.13 (Issue #19): wachsender Puffer mit Verdopplung statt je Netzwerk-Stueck den ganzen Puffer zu kopieren
+  // (war O(n^2) im Hauptthread waehrend der Fahrt). Daten liegen in buf[von..ende); die Suche nach "Content-Length: "
+  // setzt dort fort, wo die letzte endete (suchAb), und nicht bei jedem Stueck von vorn.
   function onbM5Parser() {
-    let buf = new Uint8Array(0);
+    let buf = new Uint8Array(65536);
+    let von = 0, ende = 0, suchAb = 0;
     const enc = new TextEncoder().encode('Content-Length: ');
     const crlf = new TextEncoder().encode('\r\n');
-    function suchen(hay, needle, von) {
-      const n = needle.length, h = hay.length;
-      for (let i = von || 0; i + n <= h; i++) {
+    function suchen(hay, needle, ab, bis) {
+      const n = needle.length;
+      for (let i = ab; i + n <= bis; i++) {
         let passt = true;
         for (let j = 0; j < n; j++) if (hay[i + j] !== needle[j]) { passt = false; break; }
         if (passt) return i;
@@ -137,16 +141,29 @@
       return -1;
     }
     function anhaengen(chunk) {
-      const neu = new Uint8Array(buf.length + chunk.length);
-      neu.set(buf, 0); neu.set(chunk, buf.length);
-      buf = neu;
-      if (buf.length > 3000000) buf = buf.slice(-65536);   // Notbremse gegen entgleiste Daten
+      const frei = buf.length - ende;
+      if (chunk.length > frei) {
+        const lang = ende - von;
+        if (lang + chunk.length <= buf.length && von > 0) {
+          buf.copyWithin(0, von, ende);           // Platz vorn schaffen, ohne neu anzulegen
+        } else {
+          let kap = buf.length;
+          while (kap < lang + chunk.length) kap *= 2;
+          const neu = new Uint8Array(kap);
+          neu.set(buf.subarray(von, ende), 0);
+          buf = neu;
+        }
+        suchAb -= von; ende = lang; von = 0;
+      }
+      buf.set(chunk, ende);
+      ende += chunk.length;
+      if (ende - von > 3000000) { von = ende - 65536; suchAb = von; }   // Notbremse gegen entgleiste Daten
     }
     function extrahiere() {
-      const s = suchen(buf, enc);
-      if (s < 0) return null;
+      const s = suchen(buf, enc, Math.max(von, suchAb), ende);
+      if (s < 0) { suchAb = Math.max(von, ende - enc.length + 1); return null; }
       const numStart = s + enc.length;
-      const numEnd = suchen(buf, crlf, numStart);
+      const numEnd = suchen(buf, crlf, numStart, ende);
       if (numEnd < 0) return null;
       let N = 0;
       for (let i = numStart; i < numEnd; i++) {
@@ -154,13 +171,14 @@
         if (c < 48 || c > 57) return null;
         N = N * 10 + (c - 48);
       }
-      if (numEnd + 4 > buf.length) return null;              // "\r\n\r\n" noch nicht komplett
+      if (numEnd + 4 > ende) return null;                    // "\r\n\r\n" noch nicht komplett
       if (buf[numEnd] !== 13 || buf[numEnd + 1] !== 10 || buf[numEnd + 2] !== 13 || buf[numEnd + 3] !== 10) return null;
       const jpegStart = numEnd + 4;
       const jpegEnd = jpegStart + N;
-      if (buf.length < jpegEnd) return null;                 // Part noch nicht vollstaendig
+      if (ende < jpegEnd) return null;                       // Part noch nicht vollstaendig
       const jpeg = buf.slice(jpegStart, jpegEnd);
-      buf = buf.slice(jpegEnd);
+      von = jpegEnd; suchAb = von;
+      if (von === ende) { von = 0; ende = 0; suchAb = 0; }
       return jpeg;
     }
     return { anhaengen, extrahiere };

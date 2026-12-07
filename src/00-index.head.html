@@ -3140,6 +3140,11 @@
     letter-spacing: .1em; text-transform: uppercase; font-size: 11.5px; background: rgba(0,163,224,.12); }
   .k-apk:hover, .k-apk:focus-visible { background: var(--k-blau); color: var(--k-blau-text); }
   .k-apk[hidden] { display: none; }
+  /* v1.8.13: Zeiten-Knopf direkt ueber dem Patchnotes-Knopf; gruen = Rundenzeiten werden online gespeichert, sonst grau. */
+  .home-online-knopf { bottom: 62px; color: #8a8f99; border-color: #8a8f99; }
+  .home-online-knopf:hover, .home-online-knopf:focus-visible { background: #8a8f99; color: #14161c; }
+  .home-online-knopf.an { color: #3ddc84; border-color: #3ddc84; }
+  .home-online-knopf.an:hover, .home-online-knopf.an:focus-visible { background: #3ddc84; color: #14161c; }
   .k-apk svg { width: 15px; height: 15px; }
   .k-tutorial-knopf { font-family: var(--k-font); letter-spacing: .12em; text-transform: uppercase; font-size: 13px;
     background: rgba(10,12,18,.7); color: #fff; border: 2px solid var(--k-blau); border-radius: 0; padding: 6px 16px; }
@@ -4191,7 +4196,9 @@
   .vf-knoepfe { transition: opacity .35s; }
   /* v1.7.10 GEMELDET: "Pitbutton oben funktioniert nicht" - ausgeblendet war die Leiste unsichtbar UND nicht klickbar: ein Tipp
      auf "Box" weckte nur die Leiste und landete auf dem Bild. Jetzt in Ruhe schwach sichtbar und klickbar. */
-  .vf-knoepfe.vf-knoepfe-ruht { opacity: .3; }
+  .vf-knoepfe.vf-knoepfe-ruht { opacity: 0; pointer-events: none; }
+  /* v1.8.13 BESTELLT: nach 5 s Ruhe ganz ausgeblendet (Fokus zeigt sie wieder, siehe focusin in 60d-virtuell.js). */
+  .vf-knoepfe.vf-knoepfe-ruht:focus-within { opacity: 1; }
   .vf-schicht.vf-rcdrift .vf-acc-kern { display: none; }
   /* v1.7.26 (Ultra): Blendung beim Blick Richtung Sonne */
   .vf-blendung { position: absolute; inset: 0; pointer-events: none; z-index: 1; opacity: 0; transition: opacity .35s;
@@ -4480,6 +4487,16 @@
      v1.6.81: das Bild bringt seinen grauen Verlauf selbst mit (tools/vorschau_bilder.py), abgerundet. */
   .vg-vorschau .vf-vorschau-bild { position: relative; z-index: 1; width: 100%; height: 100%; max-width: none; max-height: none; object-fit: cover; object-position: center; border-radius: 8px; }
   .vg-name { font-weight: 700; font-size: clamp(13px, 1.8vw, 18px); text-align: center; }
+  /* Steckbrief (WIP, 06.12.2026): Fahrverhalten unter dem Vorschaubild. */
+  .vg-steckbrief { display: flex; flex-direction: column; gap: 3px; font-size: 0.86em; padding: 6px 8px; border-radius: 8px; background: rgba(127,127,127,0.10); }
+  .vg-sb-kopf { font-weight: 700; margin-bottom: 2px; }
+  .vg-sb-zeile { display: grid; grid-template-columns: minmax(70px, 28%) minmax(44px, 16%) auto minmax(44px, 16%); align-items: center; gap: 6px; }
+  .vg-sb-l { text-align: right; opacity: 0.75; }
+  .vg-sb-r { opacity: 0.75; }
+  .vg-sb-punkte { display: inline-flex; gap: 3px; }
+  .vg-sb-punkte i { width: 14px; height: 8px; border-radius: 2px; background: rgba(127,127,127,0.30); }
+  .vg-sb-punkte i.an { background: var(--accent, #e0a800); }
+  .vg-sb-text { line-height: 1.35; }
   .vg-vorschau .vf-los-zeile { display: flex; gap: 8px; justify-content: center; border: 0; padding: 0; }
   .vg-vorschau .vf-los-zeile .primary { flex: 1 1 auto; min-height: 44px; font-size: 1.05em; }
   .vg-optionen { min-width: 0; }
@@ -6227,7 +6244,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">1.7.139</span></span>
+        <span class="foot-ver">v<span id="app-version">1.8.71</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -6240,6 +6257,10 @@
     <!-- Patchnotes-Knopf unten rechts: oeffnet die letzten drei Versions-Abschnitte. -->
     <button type="button" id="home-patchnotes" class="home-patchnotes-knopf" aria-label="Patchnotes anzeigen">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+    <!-- v1.8.13 BESTELLT: "Zeiten-Knopf im Menue unten rechts ueber dem Patchnotes-Knopf als Symbol, gruen wenn gespeichert (online), sonst grau, gleiche Funktion (und WIP-Label weg)." -->
+    <button type="button" class="home-patchnotes-knopf home-online-knopf" id="home-online" title="Optionen &gt; Online" aria-label="Optionen &gt; Online" data-i18n-skip>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9M9.5 2.5h5M12 2.5v3.5"/></svg>
     </button>
     <div id="home-patchnotes-ueber" class="home-patchnotes-ueber" hidden>
       <div class="home-patchnotes-fenster" role="dialog" aria-label="Patchnotes">
@@ -7530,6 +7551,8 @@
       <p class="muted">Der VW K&auml;fer 1303 RS ist eine eigene Konstruktion von Gnen54 (OmegaSim CAD) und steht unter Creative Commons Namensnennung 4.0 (CC BY 4.0).</p>
       <p class="muted">Spider NG1: Aufbau von Gnen54 (OmegaSim CAD) auf der Karosserie MODIplay MP-1 Spider von Sturmkind, 3D-Daten f&uuml;r HYBRID von Thomas Strobel (FREAKPALACE Customs). Freigabe von Sturmkind am 16.11.2026: Verwendung erlaubt, solange die Karosserien nicht kommerziell verkauft werden. Eigene Teile, Farben und Fahrzeugdaten: Gnen54, CC BY 4.0.</p>
       <p class="muted">VW Caravelle (Bulli): Aufbau von Gnen54 (OmegaSim CAD) auf einer Karosserie von Vehicle World (Designerin Revantika), mit schriftlicher Erlaubnis von Vehicle World zur Weitergabe an die Carrera-Hybrid-Community. Eigene Teile, Farben und Fahrzeugdaten: Gnen54, CC BY 4.0.</p>
+      <p class="muted">Porsche 911 GT3: Aufbau von Gnen54 (OmegaSim CAD) auf der Karosserie Porsche 911 GT3R 2019 (1/24) von Vehicle World (Designerin Revantika). Freigabe von Vehicle World am 07.12.2026 (Cults-Nachricht). Eigene Teile, Farben und Fahrzeugdaten: Gnen54, CC BY 4.0. Siehe img/autos/gt3/LIZENZ.txt.</p>
+      <p class="muted">Mercedes-AMG GT: Aufbau von Gnen54 (OmegaSim CAD) auf einer Karosserie von Vehicle World (Designerin Revantika). Freigabe von Vehicle World am 07.12.2026 (Cults-Nachricht). Eigene Teile, Farben und Fahrzeugdaten: Gnen54, CC BY 4.0. Siehe img/autos/amggt/LIZENZ.txt.</p>
       <p class="muted">Audi RS5 DTM 2019: Modell „2019 Audi RS5 DTM“ von Dave Love (Sketchfab), Creative Commons Namensnennung 4.0 (CC BY 4.0). F&uuml;r OmegaSim umgewandelt und verkleinert, Fahrdaten gesch&auml;tzt. Marken und Logos auf der Lackierung geh&ouml;ren ihren Inhabern.</p>
       <p class="dank-quelle" data-i18n-skip><a href="https://skfb.ly/pMuFP" target="_blank" rel="noopener noreferrer">skfb.ly/pMuFP</a> &middot; img/autos/audirs5/LIZENZ.txt</p>
       <p class="muted">Porsche 992 GT3 R: Modell &#8222;Porsche 992 GT3 R&#8220; von vecarz (Sketchfab), Creative Commons Namensnennung - Nicht kommerziell - Weitergabe unter gleichen Bedingungen 4.0 (CC BY-NC-SA 4.0). F&#252;r OmegaSim umgewandelt und verkleinert, Fahrdaten gesch&#228;tzt. Marken und Logos auf der Lackierung geh&#246;ren ihren Inhabern.</p>
@@ -7539,7 +7562,12 @@
       <p class="dank-quelle" data-i18n-skip><a href="https://sketchfab.com/3d-models/mustang-gt3-77-00d3930b7f384859bef0ec32eacd74fe" target="_blank" rel="noopener noreferrer">sketchfab.com/3d-models/mustang-gt3-77</a> &middot; img/autos/mustanggt3/LIZENZ.txt</p>
       <p class="muted">Bäume und Deko der virtuellen Fahrt: „Tree low poly lowpoly“ von 00amza, „Tree Animate“ von RandyGF und „Race Track/ Stadium Viewing Stand and Seating“ von William Prosser (alle Sketchfab, Creative Commons Namensnennung 4.0, CC BY 4.0), für OmegaSim umgewandelt und verkleinert. Der Reifenstapel ist selbst gebaut nach dem Vorbild von „Race track tire wall“ von Jack Kelly (Sketchfab); vom Vorbild ist nichts übernommen.</p>
       <p class="dank-quelle" data-i18n-skip><a href="https://sketchfab.com/3d-models/tree-low-poly-lowpoly-73201f05280d48dcb10ed4ca362d69f8" target="_blank" rel="noopener noreferrer">00amza</a> &middot; <a href="https://sketchfab.com/3d-models/tree-animate-f0f9eb5e6c104bbb8e1f41c97019e6f2" target="_blank" rel="noopener noreferrer">RandyGF</a> &middot; <a href="https://sketchfab.com/3d-models/race-track-stadium-viewing-stand-and-seating-f47b51bcda6e449495795c66eb7089a9" target="_blank" rel="noopener noreferrer">William Prosser</a> &middot; <a href="https://sketchfab.com/3d-models/race-track-tire-wall-32391f2710b846e58f7b998dee618acb" target="_blank" rel="noopener noreferrer">Jack Kelly</a> &middot; img/baeume/*/LIZENZ.txt, img/deko/*/LIZENZ.txt</p>
+      <p class="muted">Tanksäule (Shell) im Deko-Editor: Modell von einem Mitentwickler, für OmegaSim bereitgestellt (img/deko/tanksaeule/LIZENZ.txt); wird als GLB direkt geladen.</p>
       <p class="muted">Strecke T&ouml;rnerschleife 2.0: Streckenlayout von Driftstrecken.de (driftstrecken.de), schriftlich freigegeben am 18.11.2026 f&uuml;r OmegaSim unter Nennung der Urheberrechte; Umsetzung Gnen54.</p>
+      <p class="muted">Strecke Hockenheimring (WIP): Modell „Hockenheimring“ von SidewalkNZ (Sketchfab), Creative Commons Namensnennung 4.0 (CC BY 4.0). Aus dem Modell wurden Mittellinie, Fahrbahnbreite, Randsteine und Szenerie (Tribünen, Boxengebäude, Leitplanken) entnommen, für OmegaSim verkleinert, vereinfacht und verändert.</p>
+      <p class="dank-quelle" data-i18n-skip><a href="https://sketchfab.com/3d-models/hockenheimring-baaf504a7b8b4a2aa04e0fde5d6f9866" target="_blank" rel="noopener noreferrer">sketchfab.com/3d-models/hockenheimring</a> &middot; img/strecken/LIZENZ.txt</p>
+      <p class="muted">Strecke Circuit Zolder (WIP): Streckenverlauf aus OpenStreetMap-Daten (© OpenStreetMap contributors, Open Database License, ODbL). Aus den Rennstrecken-Wegen wurde die Mittellinie abgeleitet, geglättet, verkleinert und verändert; aus den Gebäudeumrissen, Wäldern und Zäunen kamen Gebäude und Baumorte dazu; Randsteine, Leitplanken und Boxenmauer sind geschätzt.</p>
+      <p class="dank-quelle" data-i18n-skip><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">openstreetmap.org/copyright</a> &middot; img/strecken/LIZENZ.txt</p>
       <p class="muted">Der RC Stunt Copter in der virtuellen Fahrt: Modell &bdquo;RcHeli&ldquo; (TREX&nbsp;700) von Belzar Sirus (Sketchfab), Creative Commons Namensnennung 4.0 (CC BY 4.0). Umgewandelt mit tools/blend_to_vf.py (Koordinaten gedreht, Materialfarben als Eckenfarben, Massstab 1:50).</p>
       <p class="dank-quelle" data-i18n-skip><a href="https://skfb.ly/6BDFN" target="_blank" rel="noopener noreferrer">skfb.ly/6BDFN</a> &middot; img/vf/LIZENZ.txt</p>
       <p class="muted">Die Cockpit-Ansicht &bdquo;Mokamit&ldquo; (Digital Dash), die KI-Pers&ouml;nlichkeit der NPCs, der Showroom, die Karriere und der Modus mit zwei Laptops stammen aus Hybrid-Dash von Mo Kamit, MIT-Lizenz.</p>
@@ -7568,6 +7596,14 @@
     <div class="card subpage" id="sub-patchnotes">
       <button class="misc-back goto-tab" data-tab="options">&larr; Optionen</button>
       <h2>Patchnotes</h2>
+      <p class="muted"><b><span data-i18n-skip>1.8</span></b></p>
+      <ul class="muted" id="patchnotes-18" style="padding-left:20px; line-height:1.7">
+        <li>Virtuell: zwei neue Autos von Gnen54, Porsche 911 GT3 und Mercedes-AMG GT (Karosserien von Vehicle World), jeweils mit eigenem, tiefer gestimmtem Motorklang. Unter dem Vorschaubild in der Garage steht jetzt ein Steckbrief (WIP) mit Lenkung, Gewicht und Kurvenlage, dazu Charakter und Motor. Jedes Auto kann eine eigene R&#252;ckschaltdrehzahl haben, der Spider lenkt mit 40 Grad ein.</li>
+        <li>Virtuell: Ein Tipp auf Strecke in der virtuellen Garage &#246;ffnet ein Men&#252; mit allen Strecken (gebaute Bahn aus dem Editor, T&#246;rnerschleifen, Hockenheim, Zolder), auch mit dem Gamepad bedienbar. Die Pfeile bl&#228;ttern weiter wie bisher. Zolder hat jetzt Geb&#228;ude (Boxengeb&#228;ude, VIP-Turm, Trib&#252;ne), B&#228;ume aus den Waldfl&#228;chen, Randsteine in den Kurven, eine Boxenmauer und Leitplanken an den Stellen aus OpenStreetMap (WIP, Geb&#228;ude als einfache Bl&#246;cke).</li>
+        <li>Virtuell: Hockenheimring mit Trib&#252;nen, Boxengeb&#228;uden und Leitplanken aus dem Modell, Randsteinen an den echten Stellen, Boxengasse mit Mauer, Start und Ziel wie auf der echten Strecke und einem gemalten Himmel mit Baumring am Horizont statt der Zimmerw&#228;nde, dazu gr&#246;&#223;ere Sichtweite. Neue freie Strecke Circuit Zolder (WIP, nur Streckenverlauf, aus OpenStreetMap). LibreCorsa ist gutm&#252;tiger: das Heck bricht weicher aus, Gegenlenken f&#228;ngt es leichter, Randsteine sto&#223;en weniger, Traktionskontrolle und ABS ab Werk auf 5. Die beiden Regler erscheinen nur noch beim Fahrgef&#252;hl LibreCorsa. Schnee steht in der Garage jetzt direkt unter Wetter. Ultra: Spiegelungen auf der Bahn nicht mehr k&#246;rnig, und die Beschleunigung aus 1.8.44 (Aufl&#246;sungsbudget, Spiegelungen in Viertelaufl&#246;sung) ist jetzt wirklich drin.</li>
+        <li>Startseite: Der Zeiten-Knopf sitzt jetzt als Stoppuhr-Symbol unten rechts &#252;ber dem Patchnotes-Knopf, gr&#252;n wenn Rundenzeiten online gespeichert werden, sonst grau. Echtes Fahren: Der Links-Rechts-Impuls bei der Box &#252;ber die Querlage kommt jetzt erst nach dem Boxenstopp, wenn danach eine Linkskurve folgt. Motorklang und Getriebe folgen dem in der Garage gew&#228;hlten Fahrzeug, unter Optionen &gt; Ton kannst du auf Eigene umstellen. Der linke Stick sagt den Status an (Position, letzte Runde, Abst&#228;nde), die Auswahl steht in den erweiterten Optionen. Neu (WIP): echtes Auto durch Neigen des Handys lenken. Virtuell: Das Flugzeug hat bewegte H&#246;hen-, Seiten- und Querruder, zerbricht beim Absturz in Teile wie der Heli und klingt tiefer und knatternder. Select wechselt die Kamera, die Knopfleiste oben verschwindet nach 5 Sekunden. Neben Regen gibt es Schnee (bleibt nicht liegen) und eine Option f&#252;r flache Randstreifen wie auf der echten Bahn. Die Bahn sieht den Fotos &#228;hnlicher (dunkle Oberfl&#228;che, Randfarben, schwarze Punkte an den St&#246;&#223;en, neue Eichenb&#246;den). Neue freie Strecke Hockenheimring (WIP, nur Streckenverlauf, Modell von SidewalkNZ, CC BY 4.0). Shell-Tanks&#228;ule im Deko-Editor. LibreCorsa: Vierrad-Modell mit &#220;bersteuern, Traktionskontrolle und ABS in Stufen und Reifenquietschen je Reifen, dessen Tonh&#246;he mit der Rutschgeschwindigkeit steigt. Pacejka zeigt Gang und Drehzahl passend zum Tempo. Ultra l&#228;uft schneller (Aufl&#246;sungsbudget, Spiegelungen in Viertelaufl&#246;sung, Raumspiegelung im Stand seltener). Scheibent&#246;nung der Autos w&#228;hlbar. Virtuelle Boxenstopps h&#228;ngen nicht mehr am echten Ausl&#246;ser. Sonstiges: Sicherung speichern fragt in Chrome und Edge nach dem Speicherort und merkt ihn sich. Das echte Auto bekommt beim Start und Ende einer virtuellen Fahrt einen Halt-Befehl. Kamerastream sparsamer, DualSense-Rumpeln auch mit &#228;lterer Firmware und als zweites Pad.</li>
+        <li>Streckenzeiten: Ob deine Rundenzeiten online gespeichert werden, fragt die App einmal beim ersten Start, danach nur noch unter Optionen &gt; Online (nicht mehr bei jeder Challenge). Die Startseite zeigt, ob gerade online gespeichert wird, ein Tipp darauf &#246;ffnet die Einstellung. Bestzeiten im Zeitfahren erscheinen auch f&#252;r nicht gespeicherte Strecken (unter dem Streckencode). Zeiten derselben Strecke werden zusammengef&#252;hrt, auch beim Wiederherstellen einer Sicherung. Challenges lassen sich nach Neueste Zeiten sortieren. Echtes Fahren: F&#228;hrt ein NPC &#252;ber die Querlage an den Streckenrand in die Box und kommt davor eine Linkskurve, gibt er wie das Safety-Car erst einen kurzen Links-Rechts-Impuls. Spieler 2 (und 3) bekommt nach dem Ende der Gelbphase keinen Temposchub mehr. Virtuell: Mit zwei USB-Gamepads startet der geteilte Bildschirm jetzt auch mit gemischten Pads und auch, wenn das zweite Pad erst w&#228;hrend der Fahrt gedr&#252;ckt wird. AR: Die Strecke ist nicht mehr blass (es lag wieder Nebel &#252;ber dem Bild).</li>
+      </ul>
       <p class="muted"><b><span data-i18n-skip>1.7</span></b></p>
       <ul class="muted" id="patchnotes-17" style="padding-left:20px; line-height:1.7">
         <li>Virtuell: Das RC Flugzeug startet wieder. Der Ladebildschirm wartete auf die R&#228;der der Autos, die das Flugzeug gar nicht braucht, und hing deshalb bis zu einer Minute. Jetzt ist es nach wenigen Sekunden startklar.</li>
@@ -10026,6 +10062,16 @@
         <div class="snd-row"><audio controls preload="none" src="audio/huracan_gt3_evo_mid.ogg"></audio><div><b>Hurac&aacute;n GT3 Evo (V10, Split-Pin), Mittelband (6000/min)</b><br><span class="muted" style="font-size:11px">Aufnahme des Nutzers (photos/newaudio/huracan_gt3_evo.mp4), Drehzahl aus der Video-Anzeige</span></div></div>
         <div class="snd-row"><audio controls preload="none" src="audio/huracan_gt3_evo_high.ogg"></audio><div><b>Hurac&aacute;n GT3 Evo (V10, Split-Pin), oberes Band (8600/min)</b><br><span class="muted" style="font-size:11px">Aufnahme des Nutzers (photos/newaudio/huracan_gt3_evo.mp4), Drehzahl aus der Video-Anzeige</span></div></div>
         <div class="snd-row"><audio controls preload="none" src="audio/huracan_gt3_evo_over.ogg"></audio><div><b>Hurac&aacute;n GT3 Evo (V10, Split-Pin), Schub (6000/min)</b><br><span class="muted" style="font-size:11px">Aufnahme des Nutzers (photos/newaudio/huracan_gt3_evo.mp4), aus dem Mittelband abgedunkelt</span></div></div>
+        <div class="snd-row"><audio controls preload="none" src="audio/sd_boxer_dunkel_idle.ogg"></audio><div><b>Porsche 911 GT3 von Gnen54 (Boxer-6, dunkel), Leerlauf</b><br><span class="muted" style="font-size:11px">aus Speed Dreams Boxer 96 tiefer gestimmt (Gnen54), Free Art License 1.3</span></div></div>
+        <div class="snd-row"><audio controls preload="none" src="audio/sd_boxer_dunkel_low.ogg"></audio><div><b>Porsche 911 GT3 von Gnen54 (Boxer-6, dunkel), Zwischenband</b><br><span class="muted" style="font-size:11px">aus Speed Dreams Boxer 96 tiefer gestimmt (Gnen54), Free Art License 1.3</span></div></div>
+        <div class="snd-row"><audio controls preload="none" src="audio/sd_boxer_dunkel_mid.ogg"></audio><div><b>Porsche 911 GT3 von Gnen54 (Boxer-6, dunkel), Mittelband</b><br><span class="muted" style="font-size:11px">aus Speed Dreams Boxer 96 tiefer gestimmt (Gnen54), Free Art License 1.3</span></div></div>
+        <div class="snd-row"><audio controls preload="none" src="audio/sd_boxer_dunkel_high.ogg"></audio><div><b>Porsche 911 GT3 von Gnen54 (Boxer-6, dunkel), oberes Band</b><br><span class="muted" style="font-size:11px">aus Speed Dreams Boxer 96 tiefer gestimmt (Gnen54), Free Art License 1.3</span></div></div>
+        <div class="snd-row"><audio controls preload="none" src="audio/sd_boxer_dunkel_over.ogg"></audio><div><b>Porsche 911 GT3 von Gnen54 (Boxer-6, dunkel), Schub</b><br><span class="muted" style="font-size:11px">aus Speed Dreams Boxer 96 tiefer gestimmt (Gnen54), Free Art License 1.3</span></div></div>
+        <div class="snd-row"><audio controls preload="none" src="audio/amg_gt3_dunkel_idle.ogg"></audio><div><b>Mercedes-AMG GT von Gnen54 (V8, dunkel), Leerlauf</b><br><span class="muted" style="font-size:11px">aus der AMG-GT3-Aufnahme des Nutzers tiefer gestimmt (Gnen54)</span></div></div>
+        <div class="snd-row"><audio controls preload="none" src="audio/amg_gt3_dunkel_low.ogg"></audio><div><b>Mercedes-AMG GT von Gnen54 (V8, dunkel), Zwischenband</b><br><span class="muted" style="font-size:11px">aus der AMG-GT3-Aufnahme des Nutzers tiefer gestimmt (Gnen54)</span></div></div>
+        <div class="snd-row"><audio controls preload="none" src="audio/amg_gt3_dunkel_mid.ogg"></audio><div><b>Mercedes-AMG GT von Gnen54 (V8, dunkel), Mittelband</b><br><span class="muted" style="font-size:11px">aus der AMG-GT3-Aufnahme des Nutzers tiefer gestimmt (Gnen54)</span></div></div>
+        <div class="snd-row"><audio controls preload="none" src="audio/amg_gt3_dunkel_high.ogg"></audio><div><b>Mercedes-AMG GT von Gnen54 (V8, dunkel), oberes Band</b><br><span class="muted" style="font-size:11px">aus der AMG-GT3-Aufnahme des Nutzers tiefer gestimmt (Gnen54)</span></div></div>
+        <div class="snd-row"><audio controls preload="none" src="audio/amg_gt3_dunkel_over.ogg"></audio><div><b>Mercedes-AMG GT von Gnen54 (V8, dunkel), Schub</b><br><span class="muted" style="font-size:11px">aus der AMG-GT3-Aufnahme des Nutzers tiefer gestimmt (Gnen54)</span></div></div>
       </div>
       <p class="muted" style="font-size:11.5px">
         Vollst&auml;ndige Herkunftsangaben in <code>audio/CREDITS.md</code>.
@@ -12445,6 +12491,26 @@
           <button type="button" data-step="1" aria-label="mehr">+</button>
           <span class="opt-val" id="setting-steer-voll-val">90%</span>
         </div></div>
+      <!-- v1.8.13 BESTELLT (Luuke42/omegasim #23): "Real driving should offer the same phone controls as virtual driving:
+           tilt steering with calibrated centre and dead zone". Touch-Lenkstick und Gas-Schieber hat die echte Fahrt schon
+           (stick-outer / throttle-outer, Zeigerereignisse), neu ist das Lenken durch Neigen. Totzone: derselbe Speicher wie
+           in der virtuellen Fahrt (vfNeigenTot). Die Lenkkennlinie davor gilt dafuer wie fuer jede Eingabe. -->
+      <div class="opt-row"><div class="opt-label">Lenken durch Neigen (Handy) <span class="wip-tag">WIP</span>
+          <small>Echtes Auto per Handy-Neigung lenken, wie ein Lenkrad (Handy quer halten). Die Mitte wird beim Einschalten mit der ersten Messung geeicht. Gas und Bremse bleiben auf dem Schieber und dem Gamepad. Auf dem iPhone fragt das Gerät beim Einschalten nach der Bewegungs-Erlaubnis. Ein Gamepad oder die Tastatur haben beim Lenken Vorrang, solange sie bewegt werden.</small></div>
+        <label class="tgl"><input type="checkbox" id="setting-neigen" data-preset-skip><span></span></label></div>
+      <div class="opt-row"><div class="opt-label">Totzone Neigen <span class="wip-tag">WIP</span>
+          <small>Steuerung „Neigen“: so viele Grad um die Mitte lenkt das Auto noch nicht. Größer = ruhiger geradeaus, kleiner = feiner. Voller Einschlag bleibt bei 35°. Derselbe Wert gilt in der virtuellen Fahrt.</small></div>
+        <select id="setting-neigen-tot" data-preset-skip>
+          <option value="0">0&deg;</option>
+          <option value="2.5">2,5&deg;</option>
+          <option value="5">5&deg;</option>
+          <option value="7.5">7,5&deg;</option>
+          <option value="10">10&deg;</option>
+          <option value="15">15&deg;</option>
+        </select></div>
+      <div class="opt-row"><div class="opt-label">Mitte neu eichen <span class="wip-tag">WIP</span>
+          <small>Neigen: die aktuelle Handyhaltung wird die neue Mitte (geradeaus). Tippe darauf, wenn du das Handy so hältst, wie du geradeaus fahren willst.</small></div>
+        <button type="button" id="setting-neigen-mitte">Eichen</button></div>
       <!-- BESTELLT: "bei gas lenkstärke noch besser machen und mir einen slider geben
            (minimal weniger abschwächen die Lenkung)." Betrifft NUR die Gas-Seite des
            Reibkreises (capRaw in 40-physics.js, wirkt nur bei uF < 1, also beim
@@ -12622,6 +12688,10 @@
       <h2>Ton</h2>
 <div class="opt-head">Ton</div>
       <div class="opt-row"><div class="opt-label">Motorsound</div><label class="tgl"><input type="checkbox" id="sound-enable" checked><span></span></label></div>
+      <!-- v1.8.13 BESTELLT: "Real driving: tie the sounds and gearbox to the car selection, and add another option 'Custom' where I can choose the sound myself." -->
+      <div class="opt-row"><div class="opt-label">Motorsound und Getriebe <span class="wip-tag">WIP</span>
+          <small>&bdquo;Nach Fahrzeug&ldquo;: Beim echten Fahren folgen Motorklang und Getriebe dem Modell, das du in der Garage (Marke / Modell) f&uuml;r das Auto gew&auml;hlt hast, wie beim virtuellen Fahren. &bdquo;Eigene&ldquo;: du w&auml;hlst Klang und Getriebe frei. Wer einen Klang von Hand w&auml;hlt, steht automatisch auf Eigene.</small></div>
+        <select id="sound-modus" data-preset-skip><option value="modell" selected>Nach Fahrzeug</option><option value="eigene">Eigene</option></select></div>
       <div class="opt-row"><div class="opt-label">NPC-Motorsound
           <small>Jeder NPC bekommt eine eigene Motorstimme: 40&nbsp;% leiser als dein Auto und
           je Garagenplatz auf die Stereob&uuml;hne verteilt, damit ein Feld aus mehreren Motoren
@@ -12799,6 +12869,7 @@
           <option value="sd_lynx">Lynx 220 / Jaguar XJ220 (Speed Dreams): 3,5 l V6 Turbo</option>
           <option value="sd_fmc">FMC GT4 / Ford GT40 Mk1 (Speed Dreams): 4,7 l V8</option>
           <option value="sd_boxer">Boxer 96 / Porsche 911 GT3 (Speed Dreams): 3,6 l Boxer-6</option>
+          <option value="sd_boxer_dunkel">Porsche 911 GT3: Boxer-6, dunkel (Speed Dreams)</option>
           <option value="sd_cavallo">Cavallo 360 / Ferrari 360 Modena (Speed Dreams): 3,6 l V8</option>
           <option value="sd_nsx">Murasama NSX / Honda NSX (Speed Dreams): 3,0 l V6</option>
           <option value="sd_spirit">Spirit 300 (Speed Dreams): 3,0 l V6</option>
@@ -12811,6 +12882,7 @@
                Video-Anzeige. tools/sd_engines.py-Verfahren, audio/loops.json. -->
           <optgroup label="Aufnahmen des Nutzers (WIP)">
           <option value="amg_gt3">AMG GT3: V8, Cross-Plane (Aufnahme)</option>
+          <option value="amg_gt3_dunkel">AMG GT3: V8, dunkel (Mercedes-AMG GT)</option>
           <option value="huracan_gt3_evo">Hurac&aacute;n GT3 Evo: V10, Split-Pin (Aufnahme)</option>
           </optgroup>
         </select></div>
@@ -13253,8 +13325,17 @@
       <div class="opt-row"><div class="opt-label">L3-Statusansage <span class="wip-tag">WIP</span>
         <small>Ein Druck auf L3 (linken Stick) sagt den aktuellen Stand an. Inhalt darunter w&auml;hlbar; die Bestzeit ist die Vorgabe.</small></div>
         <label class="tgl"><input type="checkbox" id="setting-status-announce" checked><span></span></label></div>
+      <!-- v1.8.13 BESTELLT: "Real driving: the left stick should announce status (exact choice in the advanced options menu)." -->
+      <div class="opt-row"><div class="opt-label">Position ansagen <span class="wip-tag">WIP</span><small>Dein Platz im Feld, z.&nbsp;B. &bdquo;Platz 2 von 4&ldquo;. Nur mit mindestens zwei Autos im Rennen.</small></div>
+        <label class="tgl"><input type="checkbox" id="setting-status-position" checked><span></span></label></div>
+      <div class="opt-row"><div class="opt-label">Letzte Runde ansagen <span class="wip-tag">WIP</span><small>Die zuletzt gefahrene Rundenzeit.</small></div>
+        <label class="tgl"><input type="checkbox" id="setting-status-letzte"><span></span></label></div>
       <div class="opt-row"><div class="opt-label">Bestzeit ansagen<small>Die beste Rundenzeit des laufenden Rennens bzw. der letzten Messungen.</small></div>
         <label class="tgl"><input type="checkbox" id="setting-status-best" checked><span></span></label></div>
+      <div class="opt-row"><div class="opt-label">Abstand nach vorn ansagen <span class="wip-tag">WIP</span><small>Zeitabstand zum Auto direkt vor dir. Wird nur gesagt, wenn er sich messen l&auml;sst.</small></div>
+        <label class="tgl"><input type="checkbox" id="setting-status-vorn"><span></span></label></div>
+      <div class="opt-row"><div class="opt-label">Abstand nach hinten ansagen <span class="wip-tag">WIP</span><small>Zeitabstand zum Auto direkt hinter dir. Wird nur gesagt, wenn er sich messen l&auml;sst.</small></div>
+        <label class="tgl"><input type="checkbox" id="setting-status-hinten"><span></span></label></div>
       <div class="opt-row"><div class="opt-label">Restzeit / Restrunden ansagen<small>Noch verbleibende Runden bzw. Zeit bis zum Rennende, je nach Modus.</small></div>
         <label class="tgl"><input type="checkbox" id="setting-status-rest"><span></span></label></div>
       <div class="opt-row"><div class="opt-label">Tank ansagen<small>F&uuml;llstand in Litern.</small></div>
@@ -14287,6 +14368,7 @@
       <div class="row" style="gap:8px; flex-wrap:wrap">
         <button class="primary" id="sich-export">Sicherung speichern</button>
         <button id="sich-import">Sicherung laden</button>
+        <button id="sich-ort" hidden>Speicherort w&auml;hlen <span class="wip-tag">WIP</span></button>
         <input type="file" id="sich-datei" accept=".json,application/json" hidden>
       </div>
       <div class="muted" id="sich-status" style="margin-top:8px; font-size:12px"
@@ -14573,6 +14655,7 @@
           <button type="button" class="tp-opt-knopf" data-deko="baum">Baum</button>
           <button type="button" class="tp-opt-knopf" data-deko="stadion">Stadion</button>
           <button type="button" class="tp-opt-knopf" data-deko="reifen">Reifenstapel</button>
+          <button type="button" class="tp-opt-knopf" data-deko="tanksaeule">Tanksäule (Shell)</button>
           <button type="button" class="tp-opt-knopf" id="track-deko-links" title="Nach links drehen (Q)" aria-label="Nach links drehen">&#10226; 15°</button>
           <button type="button" class="tp-opt-knopf" id="track-deko-rechts" title="Nach rechts drehen (E)" aria-label="Nach rechts drehen">15° &#10227;</button>
           <button type="button" class="tp-opt-knopf" id="track-deko-weg">Löschen</button>

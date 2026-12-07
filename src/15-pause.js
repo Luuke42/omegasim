@@ -140,6 +140,7 @@
     for (const c of garage) if (c.ghost) rennPauseMotorHalten(c.ghost.engine);
     if (typeof VF !== 'undefined' && VF.aktiv) {
       VF.dyn = { vy: 0, r: 0 }; VF.ax = 0; VF.ay = 0;
+      if (typeof lcQuietschStopp === 'function') lcQuietschStopp();   // v1.8.13
     }
     if (typeof simState !== 'undefined' && simState) simState.wandZuvor = rennZeitJetzt();
   }

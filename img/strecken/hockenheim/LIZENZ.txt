@@ -1,0 +1,5 @@
+Hockenheimring (Szenerie und Streckenverlauf)
+Modell "Hockenheimring" von SidewalkNZ (Sketchfab), Lizenz Creative Commons Namensnennung 4.0 (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/
+Veraendert: Tribuenen, Boxengebaeude, Leitplanken und weitere Objekte ausgewaehlt, stark vereinfacht (Dreiecke reduziert), Texturen verkleinert,
+in Karteneinheiten umgerechnet. Mittellinie, Fahrbahnbreite, Randsteine und Boxengasse aus dem Modell abgeleitet (../hockenheim.json).
+Werkzeuge: tools/strecken/hockenheim_*.py.

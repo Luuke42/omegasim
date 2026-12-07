@@ -113,6 +113,7 @@
     const n = $('on-fahrer'), s = $('on-sync');
     if (n && document.activeElement !== n) n.value = chOnline().fahrer || '';
     if (s) s.checked = skSyncAn();
+    skHomeZeichnen();
   }
   // BESTELLT: beim ersten Speichern einer Strecke im Editor einmal fragen. Ja schaltet das
   // Synchronisieren ein, Nein laesst es aus; gefragt wird nur einmal (gemerkt). Rueckgabe true,
@@ -123,18 +124,50 @@
     chSchreiben(SK_OPT_STORE, Object.assign(o, { gefragt: true }));
     if (o.sync) return false;
     konsoleFrage(t('Zeiten online speichern?'),
-      t('Zeiten zu dieser Strecke online speichern? Dann werden dein Name und die Strecke öffentlich gespeichert.')
+      t('Rundenzeiten online speichern? Dann werden dein Name und die Strecke öffentlich gespeichert.')
         + '\n' + t('Ändern kannst du das jederzeit unter Optionen > Online.'),
       [[t('Ja, online speichern'), () => {
          const feld = $('k-frage-eingabe-feld');
          const name = ((feld ? feld.value : '') || kFrageWert || '').trim();
          if (name) skNameSetzen(name);
-         skOptSetzen({ sync: true });
+         skOnlineSetzen(true);
          showHudToast(t('Zeiten werden online gespeichert'));
        }],
-       [t('Nein, nur lokal'), () => skOptZeichnen()]], true, null,
+       [t('Nein, nur lokal'), () => skOnlineSetzen(false)]], true, null,
       { label: t('Name in der Bestenliste'), wert: chOnline().fahrer || '' });
     return true;
+  }
+  // v1.7.140 BESTELLT: "Beim allerersten Start nach dem Online-Speichern fragen, sonst nur im vorhandenen Menue (Optionen >
+  // Online), nicht extra bei jeder Challenge." Die Frage kommt einmal beim ersten Start (nicht mehr beim ersten Speichern einer
+  // Strecke); ein Fenster, das gerade offen ist, wird abgewartet. Mit WebDriver (Tests) nie von selbst.
+  function skErsteStartFrage(n) {
+    try { if (navigator.webdriver) return false; } catch (e) { /* egal */ }
+    if (skOpt().gefragt) return false;
+    if (typeof kFrageOffen !== 'undefined' && kFrageOffen) {
+      if ((n || 0) < 30) setTimeout(() => skErsteStartFrage((n || 0) + 1), 3000);
+      return false;
+    }
+    return skErsteStreckeFrage();
+  }
+  // Ein Schalter fuer beides: Streckenzeiten (sync) und Challenge-Upload (hochladen im Online-Speicher der Challenges).
+  function skOnlineSetzen(an) {
+    skOptSetzen({ sync: !!an, gefragt: true });
+    try {
+      const o = chOnline();
+      o.hochladen = !!an;
+      chSchreiben(CH_ONLINE_STORE, o);
+      const h = $('ch-hochladen');
+      if (h) h.checked = !!an;
+    } catch (e) { /* egal */ }
+  }
+  // v1.7.140 BESTELLT: Startseite zeigt, ob Rundenzeiten online gespeichert werden; ein Tipp fuehrt zu Optionen > Online.
+  function skHomeZeichnen() {
+    // v1.8.13 BESTELLT: "Zeiten-Knopf ... als Symbol, gruen wenn online gespeichert, sonst grau": nur Symbol, der Satz steht im Titel.
+    const b = $('home-online');
+    if (!b) return;
+    const satz = skSyncAn() ? t('Rundenzeiten werden online gespeichert') : t('Rundenzeiten werden nicht online gespeichert');
+    b.title = satz; b.setAttribute('aria-label', satz);
+    b.classList.toggle('an', skSyncAn());
   }
 
   // ---- Aufzeichnen im Rennen (nur Felder fuellen) ----
@@ -214,18 +247,52 @@
   function skMigrieren(d) {
     let v = null;
     try { v = localStorage.getItem(SK_STORE_V); } catch (e) { v = '2'; }
-    if (v === '2') return d;
+    if (v === '3') return d;
     const neu = {};
     Object.keys(d).forEach((k) => {
       (Array.isArray(d[k]) ? d[k] : []).forEach((e) => {
         const nk = skSchluesselAusCode(e.code || k) || k;
-        (neu[nk] = neu[nk] || []).push(e);
+        neu[nk] = skMischenListen(neu[nk], [e]);   // v1.7.140: gleiche Schluessel zusammengefuehrt, Doppelte raus
       });
     });
-    Object.keys(neu).forEach((k) => { neu[k].sort((a, b) => a.zeit - b.zeit); neu[k] = neu[k].slice(0, 30); });
     chSchreiben(SK_STORE, neu);
-    try { localStorage.setItem(SK_STORE_V, '2'); } catch (e) { /* privat */ }
+    try { localStorage.setItem(SK_STORE_V, '3'); } catch (e) { /* privat */ }
     return neu;
+  }
+  // v1.7.140 BESTELLT: "Wenn zwei Strecken mit demselben Code dazukommen, sollen ihre Zeiten zusammengefuehrt werden."
+  // Mehrere Zeitlisten zu einer: gleiche Eintraege (Zeit, Datum, Fahrer, Geraet, Runden) nur einmal, schnellste zuerst,
+  // hoechstens 30 (die Bestzeiten bleiben).
+  function skMischenListen() {
+    const gesehen = new Set(), raus = [];
+    [].slice.call(arguments).forEach((l) => (Array.isArray(l) ? l : []).forEach((e) => {
+      if (!e || !(+e.zeit > 0)) return;
+      const k = [Math.round(e.zeit), e.datum || 0, e.fahrer || '', e.geraet || '', Array.isArray(e.runden) ? e.runden.join(',') : ''].join('|');
+      if (gesehen.has(k)) return;
+      gesehen.add(k);
+      raus.push(e);
+    }));
+    return raus.sort((a, b) => a.zeit - b.zeit).slice(0, 30);
+  }
+  // Zwei Ablagen { Schluessel: [Eintraege] } zusammenfuehren; Schluessel verschiedener Schreibweise (gedreht, gespiegelt)
+  // mit demselben skSchluesselNorm landen in einer Liste.
+  function skStoreVereinen(a, b) {
+    const neu = {};
+    [a, b].forEach((d) => {
+      if (!d || typeof d !== 'object' || Array.isArray(d)) return;
+      Object.keys(d).forEach((k) => {
+        const nk = skSchluesselNorm(k) || k;
+        neu[nk] = skMischenListen(neu[nk], d[k]);
+      });
+    });
+    return neu;
+  }
+  // Fuer das Einlesen einer Sicherung (98b-sicherung.js): die gesicherte Ablage mit der vorhandenen vereinen.
+  function skStoreMischen(storeKey, json) {
+    try {
+      const fremd = JSON.parse(json);
+      const hier = chLesen(storeKey, {});
+      return JSON.stringify(skStoreVereinen(hier, fremd));
+    } catch (e) { return json; }
   }
   function skLokalAlle() {
     const d = chLesen(SK_STORE, {});
@@ -233,7 +300,7 @@
   }
   function skLokalSpeichern(key, e) {
     const alle = skLokalAlle();
-    alle[key] = (Array.isArray(alle[key]) ? alle[key] : []).concat([e]).sort((a, b) => a.zeit - b.zeit).slice(0, 30);
+    alle[key] = skMischenListen(alle[key], [e]);
     const keys = Object.keys(alle);
     if (keys.length > 200) {
       const neu = (k) => Math.max(0, ...alle[k].map((x) => x.datum || 0));
@@ -248,7 +315,7 @@
   function skVLokalAlle() { const d = chLesen(SK_V_STORE, {}); return d && typeof d === 'object' && !Array.isArray(d) ? d : {}; }
   function skVLokalSpeichern(key, e) {
     const alle = skVLokalAlle();
-    alle[key] = (Array.isArray(alle[key]) ? alle[key] : []).concat([e]).sort((a, b) => a.zeit - b.zeit).slice(0, 30);
+    alle[key] = skMischenListen(alle[key], [e]);
     const keys = Object.keys(alle);
     if (keys.length > 100) keys.sort((a, b) => Math.max(0, ...alle[b].map((x) => x.datum || 0)) - Math.max(0, ...alle[a].map((x) => x.datum || 0)))
       .slice(100).forEach((k) => { delete alle[k]; });
@@ -448,6 +515,20 @@
   // Eigene Strecken (lokal gespeicherte Zeiten) als Eintraege wie aus ?strecken=1.
   function skEigeneStrecken() {
     const alle = skLokalAlle();
+    // v1.7.140 BESTELLT: Zeiten auch ohne gespeicherte Strecke unter ihrem Code zeigen. Time-Attack-Bestzeiten
+    // (omegasim-bestzeiten) einer Strecke ohne Rennzeiten standen bisher nicht in der Liste.
+    try {
+      const bz = typeof bestzeitLesen === 'function' ? bestzeitLesen() : {};
+      Object.keys(bz).forEach((k0) => {
+        const e0 = bz[k0];
+        if (!e0 || !e0.fahrer) return;
+        const k = skSchluesselAusCode(e0.code || k0);
+        if (!k || (Array.isArray(alle[k]) && alle[k].length)) return;
+        const l = Object.values(e0.fahrer).filter((f) => f && f.beste > 0)
+          .map((f) => ({ zeit: +f.beste, fahrer: chOnline().fahrer || '', auto: f.name || '', datum: f.datum || 0, fahrgefuehl: 'unbekannt', runden: [] }));
+        if (l.length) alle[k] = l;
+      });
+    } catch (e) { /* ohne */ }
     return Object.keys(alle).filter((k) => Array.isArray(alle[k]) && alle[k].length && codeToTrack(k)).map((k) => {
       const je = {};
       alle[k].forEach((e) => {
@@ -817,7 +898,12 @@
 
   // ---- Verdrahtung ----
   if ($('on-fahrer')) $('on-fahrer').addEventListener('change', () => skNameSetzen($('on-fahrer').value));
-  if ($('on-sync')) $('on-sync').addEventListener('change', () => skOptSetzen({ sync: !!$('on-sync').checked, gefragt: true }));
+  if ($('on-sync')) $('on-sync').addEventListener('change', () => skOnlineSetzen(!!$('on-sync').checked));
+  if ($('home-online')) $('home-online').addEventListener('click', () => {
+    if (typeof konsoleZeige === 'function') konsoleZeige('options', 'opt-online'); else if (typeof showTab === 'function') { showTab('options'); showSubpage('opt-online'); }
+  });
+  if (typeof i18nOnLangChange === 'function') i18nOnLangChange(() => { try { skHomeZeichnen(); } catch (e) { /* egal */ } });
+  setTimeout(skErsteStartFrage, 4000);
   if ($('sk-zurueck')) $('sk-zurueck').addEventListener('click', () => showSubpage('ch-community'));
   if ($('sk-laden')) $('sk-laden').addEventListener('click', skInEditorLaden);
   if ($('sk-zeitfahren')) $('sk-zeitfahren').addEventListener('click', () => skZeitFahren(skDetail));   // v1.7.76

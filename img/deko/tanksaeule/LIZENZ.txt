@@ -1,0 +1,6 @@
+Tanksaeule (Shell) (img/deko/tanksaeule/) - Deko-Objekt fuer die virtuelle Fahrt in OmegaSim
+
+Modell (tanksaeule.glb) von einem Mitentwickler, fuer OmegaSim bereitgestellt (Weitergabe mit dem Projekt ausdruecklich
+gewollt). Erzeugt mit dem Skript "deko_glb.py" des Mitentwicklers; Einheit Meter, Nullpunkt Mitte der Grundflaeche am Boden,
+Farben als lineare Materialfarben, Stosskasten in extras.kollision. Wird zur Laufzeit direkt geladen (src/60k2-deko-glb.js).
+Lizenz wie OmegaSim (AGPL-3.0). "Shell" ist eine Marke der jeweiligen Inhaber; das Modell ist nur Deko und nicht von Shell.

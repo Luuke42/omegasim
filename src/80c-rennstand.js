@@ -783,7 +783,7 @@
     if (!rennstandErlaubt()) return false;
     // Boxen-Doppeltrigger erst nach der moeglichen Rundenruecknahme auswerten.
     const token = rennstandMessGeneration;
-    if (pitLaneEnabled && pitTrigger === 'double' && pitDoubleRunden === 0) {
+    if (pitLaneEnabled && pitTriggerWirksam() === 'double' && pitDoubleRunden === 0) {
       setTimeout(() => {
         if (token === rennstandMessGeneration) rennstandMessungPruefen();
       }, PIT_DOUBLE_WINDOW_MS + 50);

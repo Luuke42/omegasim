@@ -908,8 +908,23 @@
       return p ? trackLaengeM(p.tiles) : 0;
     } catch (e2) { return 0; }
   }
+  // v1.7.140 BESTELLT: "Challenges nach 'neueste Zeiten' sortieren": der Zeitpunkt der juengsten Zeit einer Strecke
+  // (lokal, geladene Online-Zeiten, Time Attack). Challenges tragen ihn schon in e.neuste.
+  function commNeuste(e, lokR, lokV) {
+    if (e.art === 'challenge') return e.neuste || 0;
+    const s = e.s, key = String(s.strecke || '');
+    let m = 0;
+    const maxl = (l) => (Array.isArray(l) ? l : []).forEach((z) => { m = Math.max(m, +z.datum || 0); });
+    if (skIstV(key)) maxl(lokV[key.slice(0, -2)]); else maxl(lokR[key]);
+    const on = skOnline.zeiten[key];
+    if (on && Array.isArray(on.zeiten)) on.zeiten.forEach((z) => { m = Math.max(m, Date.parse(z.zeitpunkt) || 0); });
+    const zu = +s.zuletzt || Date.parse(s.zuletzt) || 0;
+    return Math.max(m, zu);
+  }
   function commSortieren(liste) {
-    const wert = (e) => commSort === 'zeiten' ? e.laeufe : commSort === 'laenge' ? commLaenge(e) : e.spieler;
+    const lokR = commSort === 'neu' ? skLokalAlle() : null, lokV = commSort === 'neu' ? skVLokalAlle() : null;
+    const wert = (e) => commSort === 'zeiten' ? e.laeufe : commSort === 'laenge' ? commLaenge(e)
+      : commSort === 'neu' ? commNeuste(e, lokR, lokV) : e.spieler;
     const r = liste.map((e, i) => [e, i, wert(e)]).sort((a, b) => (commSortAuf ? a[2] - b[2] : b[2] - a[2]) || (a[1] - b[1]));
     return r.map((x) => x[0]);
   }
@@ -989,7 +1004,7 @@
     sort.className = 'sk-chips comm-sort';
     sort.setAttribute('role', 'group');
     sort.setAttribute('aria-label', t('Sortieren'));
-    [['spieler', t('Spieler')], ['zeiten', t('Anzahl Zeiten')], ['laenge', t('Bahnlänge')]].forEach(([k, txt]) => {
+    [['spieler', t('Spieler')], ['zeiten', t('Anzahl Zeiten')], ['laenge', t('Bahnlänge')], ['neu', t('Neueste Zeiten')]].forEach(([k, txt]) => {
       const c = document.createElement('button');
       c.type = 'button';
       c.className = 'sk-chip' + (commSort === k ? ' an' : '');
@@ -1498,6 +1513,9 @@
   }
   function challengeStartenDialog() {
     const o = chOnline();
+    // v1.7.140 BESTELLT: nicht bei jeder Challenge erneut fragen. Ist der Name schon bekannt oder wird nichts online
+    // gespeichert, geht es direkt los; Name und Online-Speichern stehen unter Optionen > Online.
+    if (o.fahrer || !(o.url && o.hochladen)) { challengeStarten(); return; }
     const auto = playerCar ? garageLabel(playerCar) : '';
     konsoleFrage(t('Challenge starten'),
       (auto ? t('Auto: {auto}').replace('{auto}', auto) + '\n' : '')

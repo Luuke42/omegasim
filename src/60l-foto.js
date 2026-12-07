@@ -180,7 +180,10 @@
   }
   // Ueberabtastung: kleine Schirme bis 1,5-fach, grosse nicht ueber ~5 Mio. Pixel.
   // Handy/Tablet (Touch): keine Ueberabtastung, Ultra rechnet dort schon mit bis zu 2-facher Aufloesung (vfMalen).
-  function vfFotoFaktor(w, h, touch) { return touch ? 1 : Math.max(1, Math.min(1.5, Math.sqrt(5.0e6 / Math.max(1, w * h)))); }
+  // v1.8.12 (Leistung): Pixelbudget 3,6 Mio. statt 5 Mio.; sehr grosse Leinwaende (4K) rechnen mit 0,75-fach und werden beim
+  // Ausgeben hochskaliert (Bild bleibt scharf genug, Kosten sinken auf die Haelfte).
+  const VF_FOTO_PIXEL = 3.6e6;
+  function vfFotoFaktor(w, h, touch) { return touch ? 1 : Math.max(0.75, Math.min(1.5, Math.sqrt(VF_FOTO_PIXEL / Math.max(1, w * h)))); }
   // Puffer fuer ein Bild w x h (Leinwand). Liefert F oder null (dann zeichnet vfMalen wie bisher).
   function vfFotoZiel(gl, w, h) {
     if (VF.foto === undefined || (VF.foto && VF.foto.gl !== gl)) {
@@ -202,7 +205,7 @@
         F.S = vfFotoFb(gl, vfFotoTex(gl, W, H, false, typ), F.tz);
         F.C = vfFotoFb(gl, vfFotoTex(gl, W, H, false, typ));
         F.A1 = vfFotoFb(gl, vfFotoTex(gl, hw, hh)); F.A2 = vfFotoFb(gl, vfFotoTex(gl, hw, hh));
-        F.R1 = vfFotoFb(gl, vfFotoTex(gl, hw, hh, false, typ)); F.R2 = vfFotoFb(gl, vfFotoTex(gl, hw, hh, false, typ));
+        F.R1 = vfFotoFb(gl, vfFotoTex(gl, qw, qh, false, typ)); F.R2 = vfFotoFb(gl, vfFotoTex(gl, qw, qh, false, typ));   // v1.8.12: Viertelaufloesung
         F.H1 = vfFotoFb(gl, vfFotoTex(gl, qw, qh, false, typ)); F.H2 = vfFotoFb(gl, vfFotoTex(gl, qw, qh, false, typ));
       };
       weg();
@@ -288,12 +291,13 @@
     // 1. Verdeckung, 2. Spiegelung (halbe Aufloesung), je zweimal weich.
     vfFotoZug(gl, F, F.ao, F.A1, F.hw, F.hh, [T], (u) => { allg(u); gl.uniform2f(u.px, 1 / F.W, 1 / F.H); gl.uniform1f(u.rad, 1.6 * TRACK_UNITS_PER_CM); gl.uniform1f(u.fpx, fpx); });
     const b = K.blick;
-    vfFotoZug(gl, F, F.ssr, F.R1, F.hw, F.hh, [T, ['szene', F.S.tex]], (u) => { allg(u); gl.uniform3f(u.oben, b[4], b[5], b[6]); });
+    vfFotoZug(gl, F, F.ssr, F.R1, F.qw, F.qh, [T, ['szene', F.S.tex]], (u) => { allg(u); gl.uniform3f(u.oben, b[4], b[5], b[6]); });
     // v1.7.116: die Spiegelung zweimal (ohne die Tiefenunschaerfe fiel ihr Treffer/Fehltreffer-Rauschen auf).
     // v1.7.124: die Spiegelung dreimal und breiter (matter, "reflections should be a bit blurred").
-    for (const [A, B, d] of [[F.A1, F.A2, 1.5]].concat(VF_FOTO_SSR_WEICH.map((w) => [F.R1, F.R2, w]))) {
-      vfFotoZug(gl, F, F.weich, B, F.hw, F.hh, [T, ['tx', A.tex]], (u) => { allg(u); gl.uniform2f(u.dir, d / F.hw, 0); });
-      vfFotoZug(gl, F, F.weich, A, F.hw, F.hh, [T, ['tx', B.tex]], (u) => { allg(u); gl.uniform2f(u.dir, 0, d / F.hh); });
+    // v1.8.12: Spiegelung + Weichzeichner in Viertelaufloesung (Schritte halbiert, gleiche Breite im Bild).
+    for (const [A, B, d, bw, bh] of [[F.A1, F.A2, 1.5, F.hw, F.hh]].concat(VF_FOTO_SSR_WEICH.map((w) => [F.R1, F.R2, w * 0.5, F.qw, F.qh]))) {
+      vfFotoZug(gl, F, F.weich, B, bw, bh, [T, ['tx', A.tex]], (u) => { allg(u); gl.uniform2f(u.dir, d / bw, 0); });
+      vfFotoZug(gl, F, F.weich, A, bw, bh, [T, ['tx', B.tex]], (u) => { allg(u); gl.uniform2f(u.dir, 0, d / bh); });
     }
     // 3. Zusammensetzen in C.
     vfFotoZug(gl, F, F.misch, F.C, F.W, F.H, [['szene', F.S.tex], ['ao', F.A1.tex], ['refl', F.R1.tex]], (u) => { gl.uniform1f(u.aoK, 0.85); });

@@ -403,6 +403,13 @@
     // v1.7.32 (Leistung): nur jedes zweite Bild eine Seite (ganze Karte in 12 Bildern, ~0,2 s).
     U.takt = ((U.takt || 0) + 1) % 2;
     if (U.takt && U.fertig) return true;
+    // v1.8.12 (Leistung): die Karte ist fertig und das Auto steht (fast): hoechstens alle 3 s einen Durchgang (Wolken, Regen).
+    // Beim Fahren wie bisher, damit der Aufnahmeort mitwandert.
+    if (U.fertig && U.seite % 6 === 0) {
+      const jetzt = performance.now(), dx = VF.x - (U.vx === undefined ? 1e9 : U.vx), dz = VF.y - (U.vz === undefined ? 1e9 : U.vz);
+      if (dx * dx + dz * dz < 4 && jetzt - (U.vt || 0) < 3000) return true;
+      U.vx = VF.x; U.vz = VF.y; U.vt = jetzt;
+    }
     if (!U.tiefe) {
       U.tiefe = gl.createRenderbuffer();
       gl.bindRenderbuffer(gl.RENDERBUFFER, U.tiefe);

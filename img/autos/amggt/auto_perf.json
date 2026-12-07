@@ -1,0 +1,122 @@
+{
+ "lod": "Performance-Fassung: 152345 statt 499764 Dreiecke (tools/modell_perf.py, Quadrik)",
+ "ecken": 198452,
+ "indizes": 457035,
+ "indexAb": 6350464,
+ "teile": [
+  {
+   "name": "Karosserie 1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "amggt_rot.png",
+   "ecke0": 0,
+   "ecken": 65535,
+   "index0": 0,
+   "indizes": 139161
+  },
+  {
+   "name": "Karosserie 2",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "amggt_rot.png",
+   "ecke0": 65535,
+   "ecken": 65534,
+   "index0": 139161,
+   "indizes": 139869
+  },
+  {
+   "name": "Karosserie 3",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "amggt_rot.png",
+   "ecke0": 131069,
+   "ecken": 16085,
+   "index0": 279030,
+   "indizes": 34092
+  },
+  {
+   "name": "Scheiben",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "amggt_glas.png",
+   "ecke0": 147154,
+   "ecken": 11424,
+   "index0": 313122,
+   "indizes": 41337
+  },
+  {
+   "name": "Scheinwerfer",
+   "rolle": "scheinwerfer",
+   "gruppe": "auto",
+   "tex": "amggt_reflektor.png",
+   "ecke0": 158578,
+   "ecken": 9140,
+   "index0": 354459,
+   "indizes": 15477
+  },
+  {
+   "name": "Rücklichter",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "amggt_ruecklicht.png",
+   "ecke0": 167718,
+   "ecken": 4757,
+   "index0": 369936,
+   "indizes": 7476
+  },
+  {
+   "name": "Chassis",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "amggt_schwarz.png",
+   "ecke0": 172475,
+   "ecken": 3797,
+   "index0": 377412,
+   "indizes": 12582
+  },
+  {
+   "name": "Reifen vorn",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "amggt_reifen.png",
+   "achse": "vorn",
+   "ecke0": 176272,
+   "ecken": 7388,
+   "index0": 389994,
+   "indizes": 17997
+  },
+  {
+   "name": "Felge vorn",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "amggt_felge.png",
+   "achse": "vorn",
+   "ecke0": 183660,
+   "ecken": 6309,
+   "index0": 407991,
+   "indizes": 18000
+  },
+  {
+   "name": "Reifen hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "amggt_reifen.png",
+   "achse": "hinten",
+   "ecke0": 189969,
+   "ecken": 2708,
+   "index0": 425991,
+   "indizes": 13044
+  },
+  {
+   "name": "Felge hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "amggt_felge.png",
+   "achse": "hinten",
+   "ecke0": 192677,
+   "ecken": 5775,
+   "index0": 439035,
+   "indizes": 18000
+  }
+ ]
+}

@@ -2070,9 +2070,14 @@
     } catch (e) { /* egal */ }
   }
   setTimeout(speicherPruefen, 4000);
+  // v1.8.12: Drehzahlanteil, wie ihn der Fahrer sieht und hoert. Im virtuellen Pacejka-Modus rechnet vfAnzeigeAntrieb
+  // (60d-virtuell.js) ihn aus dem Tempo mit Tempofaktor (st.anzRpmFrac); sonst ist es der Wert der Physik.
+  function anzRpmFrac(st) { return st.anzRpmFrac !== undefined ? st.anzRpmFrac : st.rpmFrac; }
   function gearLabel(st) {
     if (st.driveMode === 'reverse') return 'R';
     if (st.driveMode === 'neutral') return 'N';
+    // v1.8.12: Anzeigegang (Pacejka virtuell, siehe vfAnzeigeAntrieb in 60d-virtuell.js), sonst der Gang der Physik.
+    if (st.anzGang !== undefined) return String(st.anzGang + 1);
     return String(st.currentGear + 1);
   }
 
@@ -2103,7 +2108,7 @@
     const st = motor.state;
     // Die Schaltlichter aus SEINER Drehzahl. Dieselbe Funktion wie die grosse Leiste im
     // Cockpit - siehe schaltLampen(), dort steht auch die Farbregel.
-    schaltLampen($(pre + '-shift'), st.rpmFrac, st.onLimiter);
+    schaltLampen($(pre + '-shift'), anzRpmFrac(st), st.onLimiter);
     // Latenz (WIP): laufend wechselnde Werte (Tempo, Tank, Temperaturen, Akku) ohne Versatz-Animation -
     // nur Text bei Aenderung. Der Versatz bleibt bei Werten, die SPRINGEN (Gang, Name, Zustand, Runden).
     schreibeWert($(pre + '-speed'), Math.round(Math.abs(st.speedKmh) * TACHO_SCALE), true);
@@ -2460,7 +2465,7 @@
     // Shift LEDs. Green, then red, then BLUE for the last two. The blue pair above red,
     // not below it, is what real GT3 wheels use for "shift now", and it makes the strip
     // readable without counting lamps.
-    const frac = Math.max(0, Math.min(1, st.rpmFrac));
+    const frac = Math.max(0, Math.min(1, anzRpmFrac(st)));
     schaltLampen($('race-shift'), frac, st.onLimiter);
 
     // ABS is a real flag in the model, so it earns a cell. Traction control does not exist
@@ -3178,6 +3183,22 @@
     }
     log('Autopilot aus: Tempo uebernommen (Faktor ' + f.toFixed(2) + '), Auto rollt von dort aus.', 'info');
   }
+  // v1.7.140 GEMELDET: "Spieler 2 bekommt nach dem Ende der Gelbphase einen starken Schub, bei Spieler 1 war das mal so."
+  // Ursache: die Uebergabe aus v1.0.39 (apUebergabe) gab es nur fuer Spieler 1. Unter Autopilot geht das Gas ungestreckt
+  // hinaus, danach kommen topSpeedScale und Akku-Ausgleich wieder drauf, und dasselbe Modelltempo ergab bis zu 1,8-mal so
+  // viel Gas. Jetzt dieselbe Teilung fuer jeden Zusatzspieler (z.apVorher), im RC-Modus ueber seinen Auslaufwert.
+  function apUebergabeVon(z) {
+    const f = Math.max(0.05, (topSpeedScale || 1)
+      * (typeof batteryCompensationScale === 'function' ? batteryCompensationScale() : 1));
+    if (spielerPhysikAn(z)) {
+      const st = z.motor.state;
+      st.speedKmh /= f;
+      if (typeof st.virtualSpeed === 'number') st.virtualSpeed /= f;
+    } else if (z.rcLage) {
+      z.rcLage.wert = Math.max(0, Math.min(1, (z.outThrottle || 0) / f));
+    }
+    log('Autopilot aus (Spieler ' + z.nr + '): Tempo uebernommen (Faktor ' + f.toFixed(2) + '), Auto rollt von dort aus.', 'info');
+  }
   function autopilotGreiftFuer(wer) {
     const zPl = wer >= 2 ? zusatzPlatz(wer) : null;
     const car = zPl ? zPl.car : playerCar;
@@ -3853,7 +3874,7 @@
     z.apTakt = false;
     // v1.2.4: eigener Modus je Spieler (spielerPhysikAn, 49-spieler.js).
     if (!spielerPhysikAn(z)) {
-      if (!autopilotGreiftFuer(z.nr)) { z.lastTime = null; return; }
+      if (!autopilotGreiftFuer(z.nr)) { if (z.apVorher) apUebergabeVon(z); z.apVorher = false; z.lastTime = null; return; }
       z.apTakt = true;
       if (z.lastTime === null) apEinstieg(z.motor, Math.max(0, z.throttle || 0));
     }
@@ -3910,6 +3931,8 @@
     let lenkung = fahrhilfeVollGilt(z.car) ? 0 : z.steer;
     let bremse = gasKennlinie(Math.max(0, -z.throttle), z.motor.config.brakeGamma);
     const ap2 = autopilot(bremse, z.nr);
+    if (!ap2 && z.apVorher) apUebergabeVon(z);   // v1.7.140: Uebergabe ohne Temposprung auch fuer Spieler 2/3
+    z.apVorher = !!ap2;
     if (ap2) {
       gas = ap2.throttle;
       bremse = ap2.brake;
@@ -4068,6 +4091,68 @@
   // Versuch praeziser. SRC.TILT bleibt in der Quellenliste stehen, die Schiedsstelle in
   // 30-input.js kennt sie generisch und braucht keine Pflege.
   //
+  // v1.8.13 BESTELLT (Luuke42/omegasim #23): "Real driving should offer the same phone controls as virtual driving: tilt
+  // steering ... centre calibrated on the first reading, including the dead-zone setting". Die Neigungslenkung der echten
+  // Fahrt war frueher entfernt (zu ungenau gegen den Schieber); jetzt als Schalter (WIP, aus) wieder da und mit der
+  // virtuellen Fahrt geteilt: gleiche Rechnung (vfNeigungWinkel, vfNeigungLenkwert aus 60d-virtuell.js), gleiche Totzone
+  // (VF_NEIGEN_TOT_STORE), voller Einschlag bei 35 Grad. Quelle SRC.TILT: ein Gamepad oder die Tastatur sind in der
+  // Schiedsstelle gleichberechtigt (die zuletzt bewegte Quelle schreibt). Gas und Bremse bleiben auf Schieber und Pad. Der
+  // Touch-Lenkstick (#stick-outer) und der Gas-Schieber (#throttle-outer) laufen schon ueber Zeigerereignisse und damit auch
+  // per Finger. Waehrend der virtuellen Fahrt gilt die virtuelle Steuerung (Knopf Steuerung), nicht dieser Schalter.
+  const NEIGEN_ECHT_STORE = 'omegasim-neigen-echt';
+  let neigenEchtAn = false, neigenEchtMitte = null, neigenEchtLetzt = null;
+  function neigenEchtLesen() { try { return localStorage.getItem(NEIGEN_ECHT_STORE) === 'an'; } catch (e) { return false; } }
+  function neigenEchtLoslassen() { neigenEchtMitte = null; neigenEchtLetzt = null; try { releaseSteerInput(SRC.TILT); } catch (e) { /* egal */ } }
+  function neigenEchtSetzen(an, fragen) {
+    neigenEchtAn = !!an;
+    try { localStorage.setItem(NEIGEN_ECHT_STORE, an ? 'an' : 'aus'); } catch (e) { /* privat */ }
+    neigenEchtLoslassen();
+    // iOS 13+: Bewegungsdaten nur nach Erlaubnis, und die Frage nur aus einem Tipp heraus.
+    if (an && fragen) {
+      try { if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') DeviceMotionEvent.requestPermission().catch(() => {}); } catch (e) { /* egal */ }
+    }
+  }
+  // Je Messung: Lenkwert aus der Handyneigung (Mitte = erste Messung bzw. Eichen). Rein, ohne Seiteneffekt: gibt den
+  // Lenkwert -1..1 zurueck oder null ohne Messung (Handy flach).
+  function neigenEchtWert(x, y, winkelGrad, ios) {
+    const w = vfNeigungWinkel(x, y, winkelGrad, ios);
+    if (w === null) return null;
+    neigenEchtLetzt = w;
+    if (neigenEchtMitte === null) neigenEchtMitte = w;
+    return vfNeigungLenkwert(w, neigenEchtMitte);
+  }
+  function neigenEchtEreignis(e) {
+    if (!neigenEchtAn) return;
+    if (typeof VF !== 'undefined' && VF && VF.aktiv) return;   // virtuelle Fahrt: eigene Steuerung
+    const g = e.accelerationIncludingGravity;
+    if (!g || typeof g.x !== 'number' || typeof g.y !== 'number') return;
+    const ang = screen.orientation && typeof screen.orientation.angle === 'number' ? screen.orientation.angle : (+window.orientation || 0);
+    const v = neigenEchtWert(g.x, g.y, ang, vfIstIos);
+    if (v === null) return;
+    applySteerInput(SRC.TILT, v);
+  }
+  window.addEventListener('devicemotion', neigenEchtEreignis);
+  // Im Hintergrund oder beim Verbinden: loslassen und neu eichen, sonst bleibt die letzte Lenkung stehen.
+  document.addEventListener('visibilitychange', () => { if (document.hidden) neigenEchtLoslassen(); });
+  if ($('setting-neigen')) {
+    neigenEchtAn = neigenEchtLesen();
+    $('setting-neigen').checked = neigenEchtAn;
+    $('setting-neigen').addEventListener('change', (e) => {
+      neigenEchtSetzen(e.target.checked, true);
+      showHudToast(e.target.checked ? t('Neigen') + ' (WIP) - ' + t('Handy quer halten und wie ein Lenkrad drehen') : t('Neigen') + ': ' + t('Aus'));
+    });
+  }
+  if ($('setting-neigen-tot')) {
+    setTimeout(() => { $('setting-neigen-tot').value = String(vfNeigenTot()); }, 0);   // vfNeigenTot liest Konstanten aus 60d (noch nicht initialisiert)
+    $('setting-neigen-tot').addEventListener('change', (e) => { try { localStorage.setItem(VF_NEIGEN_TOT_STORE, String(parseFloat(e.target.value))); } catch (err) { /* privat */ } });
+  }
+  if ($('setting-neigen-mitte')) {
+    $('setting-neigen-mitte').addEventListener('click', () => {
+      neigenEchtMitte = neigenEchtLetzt;   // ohne Messung: die naechste wird die Mitte
+      showHudToast(neigenEchtLetzt === null ? t('Noch keine Neigungsmessung') : t('Mitte geeicht'));
+    });
+  }
+
   // Nicht zu verwechseln mit gyroRaw in 70-race.js: das sind die rohen Bewegungsbytes des
   // AUTOS aus dem Meldekanal, und die speisen weiterhin den gruenen Punkt im G-Diagramm.
 

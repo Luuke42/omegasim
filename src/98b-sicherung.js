@@ -192,7 +192,9 @@
     for (const [k, v] of Object.entries(b.ablagen || {})) {
       if (!SICHERUNG_PRAEFIXE.some((pf) => k.indexOf(pf) === 0)) continue;
       if (typeof v !== 'string') continue;
-      try { localStorage.setItem(k, v); nAblagen++; } catch (e) { /* voll oder privat */ }
+      // v1.7.140: Streckenzeiten werden mit den vorhandenen zusammengefuehrt (gleicher Code = eine Liste), nicht ersetzt.
+      const w = (k === SK_STORE || k === SK_V_STORE) && typeof skStoreMischen === 'function' ? skStoreMischen(k, v) : v;
+      try { localStorage.setItem(k, w); nAblagen++; } catch (e) { /* voll oder privat */ }
     }
     let nRegler = 0;
     for (const [id, val] of Object.entries(b.regler || {})) {
@@ -563,49 +565,162 @@
     return t;
   }
 
+  // ---- v1.8.13 (Issue #27) BESTELLT: "Sicherungspfad: Der Pfad zum Ablegen und Laden der Sicherung sollte frei waehlbar sein.
+  // Das direkte Ablegen, z.b. auf einem USB-Stick, ohne nachtraegliches Umkopieren vom Download Ordner ..." ------------------
+  // Chrome/Edge am Rechner (File System Access API): beim Speichern fragt der Dateidialog nach Ort und Namen, die Datei wird
+  // gemerkt (IndexedDB; Griffe lassen sich dort ablegen, localStorage kann das nicht) und die naechste Sicherung geht ohne
+  // Dialog dorthin, nach einer einmaligen Rueckfrage des Browsers. "Speicherort waehlen" waehlt neu. Laden oeffnet den Dialog
+  // am gemerkten Ort. Ohne die API (Firefox, Safari, Android-WebView mit Plugin im Block unten) bleibt es beim
+  // Download und der Dateiauswahl wie bisher.
+  const SICH_IDB = 'omegasim-sicherung-ort';
+  let sichGriffSitzung = null;   // Rueckfall, wenn der Griff nicht in IndexedDB passt (und fuer den Selbsttest)
+  function sichFsaSpeichernAn() { return typeof window.showSaveFilePicker === 'function' && !sichNativ(); }
+  function sichFsaOeffnenAn() { return typeof window.showOpenFilePicker === 'function' && !sichNativ(); }
+  function sichIdb() {
+    return new Promise((ja, nein) => {
+      try {
+        const q = indexedDB.open(SICH_IDB, 1);
+        q.onupgradeneeded = () => q.result.createObjectStore('griffe');
+        q.onsuccess = () => ja(q.result);
+        q.onerror = () => nein(q.error);
+      } catch (e) { nein(e); }
+    });
+  }
+  async function sichGriffLesen() {
+    if (sichGriffSitzung) return sichGriffSitzung;
+    try {
+      const db = await sichIdb();
+      return await new Promise((ja) => {
+        const q = db.transaction('griffe').objectStore('griffe').get('datei');
+        q.onsuccess = () => { db.close(); ja(q.result || null); };
+        q.onerror = () => { db.close(); ja(null); };
+      });
+    } catch (e) { return null; }
+  }
+  async function sichGriffMerken(h) {
+    sichGriffSitzung = h;
+    try {
+      const db = await sichIdb();
+      await new Promise((ja) => {
+        const tx = db.transaction('griffe', 'readwrite');
+        if (h) tx.objectStore('griffe').put(h, 'datei'); else tx.objectStore('griffe').delete('datei');
+        tx.oncomplete = () => { db.close(); ja(); };
+        tx.onerror = () => { db.close(); ja(); };
+        tx.onabort = () => { db.close(); ja(); };
+      });
+    } catch (e) { /* Griff nicht ablegbar: gilt nur bis zum Neuladen */ }
+  }
+  async function sichFsaErlaubnis(h, modus) {
+    try {
+      if (!h || typeof h.queryPermission !== 'function') return !!h;
+      if ((await h.queryPermission({ mode: modus })) === 'granted') return true;
+      return (await h.requestPermission({ mode: modus })) === 'granted';
+    } catch (e) { return false; }
+  }
+  const SICH_FSA_TYPEN = [{ description: 'OmegaSim-Sicherung', accept: { 'application/json': ['.json'] } }];
+  // Schreibt in die gemerkte Datei oder fragt nach einer. Rueckgabe: Dateiname, '' = abgebrochen. Wirft bei echten Fehlern.
+  async function sichFsaSpeichern(txt, neuWaehlen) {
+    let h = neuWaehlen ? null : await sichGriffLesen();
+    if (h && await sichFsaErlaubnis(h, 'readwrite')) {
+      try {
+        const w = await h.createWritable(); await w.write(txt); await w.close();
+        return h.name || '';
+      } catch (e) { /* Datei oder Stick weg: neu fragen */ }
+    }
+    const alt = h || await sichGriffLesen();
+    const opt = { suggestedName: 'omegasim-sicherung-' + new Date().toISOString().slice(0, 10) + '.json', types: SICH_FSA_TYPEN };
+    if (alt) opt.startIn = alt; else opt.startIn = 'documents';
+    try { h = await window.showSaveFilePicker(opt); }
+    catch (e) {
+      if (e && e.name === 'AbortError') return '';
+      if (alt && opt.startIn === alt) { delete opt.startIn; h = await window.showSaveFilePicker(opt); } else throw e;
+    }
+    const w = await h.createWritable(); await w.write(txt); await w.close();
+    await sichGriffMerken(h);
+    return h.name || '';
+  }
+  // Rueckgabe: ein File, null = abgebrochen, undefined = Auswahl ueber das <input> (keine API).
+  async function sichFsaOeffnen() {
+    if (!sichFsaOeffnenAn()) return undefined;
+    const alt = await sichGriffLesen();
+    const opt = { types: SICH_FSA_TYPEN, multiple: false };
+    if (alt) opt.startIn = alt;
+    let l;
+    try { l = await window.showOpenFilePicker(opt); }
+    catch (e) {
+      if (e && e.name === 'AbortError') return null;
+      return undefined;
+    }
+    return l && l[0] ? await l[0].getFile() : null;
+  }
+  function sicherungDownload(txt) {
+    const blob = new Blob([txt], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'omegasim-sicherung-' + new Date().toISOString().slice(0, 10) + '.json';
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+  async function sicherungExport(neuWaehlen) {
+    const b = sicherungLesen();
+    const txt = JSON.stringify(b, null, 2);
+    const wie = Object.keys(b.regler).length + ' Einstellungen und '
+      + Object.keys(b.ablagen).length + ' Ablagen gesichert (' + Math.round(txt.length / 1024) + ' kB).';
+    if (sichFsaSpeichernAn()) {
+      try {
+        const name = await sichFsaSpeichern(txt, neuWaehlen);
+        if (name === '') return;   // Dialog abgebrochen: nichts gesichert, nichts gesagt
+        sicherungSagen(t('Gespeichert: {o}').replace('{o}', name) + ' - ' + wie, 'ok');
+        return;
+      } catch (e) { log('Sicherung: Dateidialog nicht nutzbar, Download stattdessen: ' + (e && e.message), 'warn'); }
+    }
+    sicherungDownload(txt);
+    sicherungSagen(wie, 'ok');
+  }
+  async function sicherungImportDatei(datei) {
+    let b;
+    try {
+      b = JSON.parse(await datei.text());
+    } catch (err) {
+      sicherungSagen('Die Datei ist nicht lesbar: ' + err.message, 'bad');
+      return;
+    }
+    const r = sicherungAnwenden(b);
+    sicherungSagen(sicherungBericht(r), r.fehler ? 'bad' : 'ok');
+    // Der Bestand hat sich gerade geaendert - die Lage neu hinschreiben.
+    lageZeichnen();
+    if (!r.fehler) {
+      // Die Ablagen werden erst beim Laden gelesen - Strecken, Sitzungen, Autonamen,
+      // Gamepad. Ehrlich hingeschrieben statt selbst neu zu laden: ein erzwungenes
+      // Neuladen mitten in einer Verbindung trennt das Auto.
+      sicherungSagen(sicherungBericht(r)
+        + ' Strecken, Rundenzeiten, Autonamen und Tastenbelegung sind nach einem Neuladen'
+        + ' der Seite da.', 'ok');
+      lageZeichnen();
+    }
+  }
+
   if ($('sich-export')) {
-    $('sich-export').onclick = () => {
-      const b = sicherungLesen();
-      const txt = JSON.stringify(b, null, 2);
-      const blob = new Blob([txt], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'omegasim-sicherung-' + new Date().toISOString().slice(0, 10) + '.json';
-      a.click();
-      URL.revokeObjectURL(url);
-      sicherungSagen(Object.keys(b.regler).length + ' Einstellungen und '
-                     + Object.keys(b.ablagen).length + ' Ablagen gesichert ('
-                     + Math.round(txt.length / 1024) + ' kB).', 'ok');
-    };
+    $('sich-export').onclick = () => { sicherungExport(false); };
+    if ($('sich-ort') && sichFsaSpeichernAn()) {
+      $('sich-ort').hidden = false;
+      $('sich-ort').onclick = () => { sicherungExport(true); };
+    }
   }
 
   if ($('sich-import')) {
-    $('sich-import').onclick = () => $('sich-datei').click();
+    $('sich-import').onclick = async () => {
+      const f = await sichFsaOeffnen();
+      if (f === null) return;
+      if (f) { sicherungImportDatei(f); return; }
+      $('sich-datei').click();
+    };
     $('sich-datei').onchange = async (e) => {
       const datei = e.target.files[0];
       e.target.value = '';
       if (!datei) return;
-      let b;
-      try {
-        b = JSON.parse(await datei.text());
-      } catch (err) {
-        sicherungSagen('Die Datei ist nicht lesbar: ' + err.message, 'bad');
-        return;
-      }
-      const r = sicherungAnwenden(b);
-      sicherungSagen(sicherungBericht(r), r.fehler ? 'bad' : 'ok');
-      // Der Bestand hat sich gerade geaendert - die Lage neu hinschreiben.
-      lageZeichnen();
-      if (!r.fehler) {
-        // Die Ablagen werden erst beim Laden gelesen - Strecken, Sitzungen, Autonamen,
-        // Gamepad. Ehrlich hingeschrieben statt selbst neu zu laden: ein erzwungenes
-        // Neuladen mitten in einer Verbindung trennt das Auto.
-        sicherungSagen(sicherungBericht(r)
-          + ' Strecken, Rundenzeiten, Autonamen und Tastenbelegung sind nach einem Neuladen'
-          + ' der Seite da.', 'ok');
-        lageZeichnen();
-      }
+      sicherungImportDatei(datei);
     };
   }
 

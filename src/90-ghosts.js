@@ -968,7 +968,7 @@
   const DPAD = { up: 12, down: 13, left: 14, right: 15 };
   const prevDpad = { up: false, down: false, left: false, right: false };
   let prevR3Zentrieren = false;   // v1.7.68
-  let prevLightFlash = false, prevPitstop = false, prevTrackReadMode = false;
+  let prevLightFlash = false, prevPitstop = false, prevTrackReadMode = false, vfPadMaskeVor = 0;
   let prevRaceStart = false, prevTrackView = false, prevResetCar = false, prevVfKamera = false;
   let prevStatus = false;
   let gridPadVorher = false;
@@ -1125,6 +1125,8 @@
     const i = CAR_MODELLE.findIndex((m) => m.id === carModellWert(car.modellId));
     car.modellId = CAR_MODELLE[(i + dir + CAR_MODELLE.length) % CAR_MODELLE.length].id;
     carRemember(car);
+    // v1.8.13: Motorsound und Getriebe folgen dem Modell (98q-echt-ton.js), sofort statt erst beim naechsten Abgleich.
+    if (typeof echtTonAnwenden === 'function') echtTonAnwenden();
     renderGarage();
     renderRaceGrid();
   }
@@ -5509,7 +5511,34 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   const PIT_RAND_BREMS_RAMPE_MS = 100;
   const PIT_RAND_KURZ_MS = 500;
   function pitRandTempo() { return Math.max(GHOST_READ_MIN * 1.05, formationPace() * PIT_RAND_LANGSAM); }
-  function pitRandByte(car) { return pitRandSofort(car) ? pitQuer(car) : null; }
+  // v1.7.140 BESTELLT: "Beim Pitten ueber Querlage: kommt als naechstes eine Linkskurve, erst einen Links-Rechts-Impuls wie
+  // beim Safety Car." Liegt beim Beginn der Randfahrt auf dem aktuellen oder dem naechsten Teil eine Linkskurve (rechts ist dort
+  // aussen), geht das Querlagen-Byte zuerst SC_AUSPARK_LINKS_MS voll links, dann SC_AUSPARK_RECHTS_MS voll rechts (dieselben
+  // Zeiten wie beim Losfahren des Safety Cars) und dann wie bisher voll rechts.
+  // v1.8.13 BESTELLT: "Links-Rechts-Impuls-Korrektur: soll NACH dem Pitstop kommen, wenn NACH dem Pit-Teil eine Linkskurve
+  // kommt, NICHT davor." Kein Impuls mehr vor dem Halt; stattdessen beim Losfahren (Phase 'raus' des Querlagen-Tankorts),
+  // wenn das Teil NACH dem Boxenteil eine Linkskurve ist: dann SC_AUSPARK_LINKS_MS links, SC_AUSPARK_RECHTS_MS rechts
+  // wie beim Losfahren des Safety Cars.
+  function pitLinksKurveVoraus(g, p) {
+    const t = (typeof currentTrackTiles !== 'undefined' && currentTrackTiles) ? currentTrackTiles : null;
+    if (!t || t.length < 2 || !g || !p) return false;
+    const nach = (pitKachelFuer(p.platz) + 1) % t.length;
+    return ghostTurnOf(t[nach].type) === -1;
+  }
+  function pitRandImpuls(p, now) {
+    if (!p || !p.lrAt) return 0;
+    const seit = now - p.lrAt;
+    if (seit < 0 || seit >= SC_AUSPARK_LINKS_MS + SC_AUSPARK_RECHTS_MS) return 0;
+    return seit < SC_AUSPARK_LINKS_MS ? -1 : 1;
+  }
+  function pitRandByte(car) {
+    const p = car && car.ghost && car.ghost.pit;
+    const lr = pitRandImpuls(p, rennZeitJetzt());
+    // v1.8.13: der Impuls kommt beim Losfahren (Phase 'raus'), danach blendet die Querlage wie bisher aus.
+    if (lr && p.ort === 'rand' && p.phase === 'raus') return lr;
+    if (!pitRandSofort(car)) return null;
+    return pitQuer(car);
+  }
   // Querlage ohne Traegheit: Querlagen-Tankort vom Rand-Ziehen bis zum Ende der Standzeit.
   function pitRandSofort(car) {
     const p = car && car.ghost && car.ghost.pit;
@@ -6382,6 +6411,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       const vorPk = nT > 1 ? (pk - 1 + nT) % nT : pk;
       if ((g.tileIndex === pk || g.tileIndex === vorPk) && npcTankort() === 'rand') {
         p.ort = 'rand'; p.phase = 'rand'; p.at = now; p.vorlauf = g.tileIndex !== pk;   // v1.7.76: ein Teil Vorlauf
+        p.lrAt = 0;   // v1.8.13: kein Impuls vor dem Halt, er kommt beim Losfahren
         log(garageLabel(car) + ': zieht per Querlage an den Rand der Box' + (p.vorlauf ? ' (ein Teil vorher).' : '.'), 'info');
         return true;
       }
@@ -6435,6 +6465,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     if (p.phase === 'stand') {
       if (now - p.at >= p.laenge) {
         p.phase = 'raus'; p.at = now;
+        if (p.ort === 'rand' && pitLinksKurveVoraus(g, p)) p.lrAt = now;   // v1.8.13: Linkskurve nach dem Boxenteil: Links-Rechts-Impuls
         npcBoxKlang(car, false);
         // v1.2.4: Ausparken wie das Safety Car (scAus, mit dem Gasfaktor), ohne Halt in das normale Fahren.
         // v1.2.67: beim Querlagen-Tankort heraus ueber die Querlage (pitQuer blendet in PIT_RAUS_MS aus).
@@ -13574,11 +13605,24 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       // #setting-ontrack umschalten und ein change-Ereignis feuern, keine zweite Fassung
       // der Umschalt-Logik.
       const trmNow = readBindingValue(pad, bindings.trackReadMode) > BUTTON_CAPTURE_THRESHOLD;
-      if (trmNow && !prevTrackReadMode) {
+      // v1.8.13 BESTELLT: "Virtuelles Fahren: Select / Stick soll die Kamera wechseln." In der virtuellen Fahrt schaltet die
+      // Select-Taste (Belegung "Bahn-Lesemodus", ab Werk Knopf 8) die Kamera weiter; der Lesemodus ist dort ohne Bedeutung.
+      // Eine eigene Belegung "Kamera wechseln (virtuell)" (bindings.vfkamera) hat Vorrang und wird nicht doppelt gezaehlt.
+      if (trmNow && !prevTrackReadMode && imVf) {
+        const eigene = bindings.vfkamera && bindings.vfkamera.type !== 'none';
+        if (!eigene && typeof vfKameraTaste === 'function') vfKameraTaste();
+      } else if (trmNow && !prevTrackReadMode) {
         const sw = $('setting-ontrack');
         if (sw) { sw.checked = !sw.checked; sw.dispatchEvent(new Event('change', { bubbles: true })); }
       }
       prevTrackReadMode = trmNow;
+      // v1.8.13: jede Pad-Taste (ausser Gas/Bremse, die dauernd gehalten werden) zeigt die ausgeblendete Knopfleiste wieder.
+      if (imVf && typeof vfLeisteWecken === 'function') {
+        let maske = 0;
+        for (let i = 0; i < Math.min(17, (pad.buttons || []).length); i++) if (i !== 6 && i !== 7 && padButtonPressed(pad, i)) maske |= (1 << i);
+        if (maske & ~vfPadMaskeVor) vfLeisteWecken();
+        vfPadMaskeVor = maske;
+      }
 
       // Pit stop only from a standstill — a real crew does not service a moving car.
       // LB und RB machen nur noch Autodinge. Sie blaetterten ausserhalb des Cockpits durch

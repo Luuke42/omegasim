@@ -4,3 +4,26 @@ Streckenlayout: "Toernerschleife 2.0" von Driftstrecken.de (https://driftstrecke
 Freigabe: schriftlich (E-Mail) von Driftstrecken.de am 18.11.2026, das Streckenlayout unter Nennung
 der Urheberrechte im Open-Source-Projekt OmegaSim (Steuerung - Garage - Virtuell fahren) zu verwenden.
 Umsetzung (DXF, Mittellinie, Start/Ziel, Boxengasse): Gnen54.
+
+Hockenheimring (img/strecken/hockenheim.json) - Strecke nur fuer die virtuelle Fahrt in OmegaSim
+
+This work is based on "Hockenheimring" (https://sketchfab.com/3d-models/hockenheimring-baaf504a7b8b4a2aa04e0fde5d6f9866)
+by SidewalkNZ (https://sketchfab.com/SidewalkNZ) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/).
+Changes: from the 3D model only the centre line, the road width and the pit lane position of the racing surface were
+extracted (tools/strecken/hockenheim_*.py), smoothed, resampled, scaled to slot-car size and stored as points in
+hockenheim.json. The model itself and its textures are not part of OmegaSim.
+
+Circuit Zolder (img/strecken/zolder.json) - Strecke nur fuer die virtuelle Fahrt in OmegaSim
+
+Contains information from OpenStreetMap, (c) OpenStreetMap contributors, made available under the Open Database
+License (ODbL, https://opendatacommons.org/licenses/odbl/1-0/); see https://www.openstreetmap.org/copyright.
+Changes (derived database): from the OSM ways highway=raceway of Circuit Zolder (Belgium) only the course was taken,
+chained into one closed loop, smoothed, resampled, scaled to slot-car size (1 m = 1.845 units) and stored as points in
+zolder.json; the track width, the start/finish line and the pit bay are estimates (OSM has no widths).
+Script: tools/strecken/zolder_build_json.py. Buildings and scenery are not part of OmegaSim.
+
+Circuit Zolder, Szenerie (img/strecken/zolder/, v1.8.63): Gebaeude, Leitplanken und Zaeune sowie die Baumorte in zolder.json stammen
+ebenfalls aus OpenStreetMap-Daten (building=*, natural=wood, landuse=forest, natural=tree_row, barrier=fence), (c) OpenStreetMap
+contributors, ODbL. Aenderungen: Umrisse zu einfachen Quadern mit Flachdach extrudiert (Hoehe nach Art geschaetzt), Waldflaechen zu
+einzelnen Baumorten ausgeduennt, Leitplanken ausserhalb der Kurven, Randsteine und Boxenmauer nach der Kruemmung der Mittellinie
+geschaetzt (OSM hat dort keine). Skripte: tools/strecken/zolder_szene.py, zolder_osm_lib.py, zolder_build_json.py.

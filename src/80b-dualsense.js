@@ -112,8 +112,11 @@
     const anMitNull = dsGripLetzt;
     dsGripLetzt = gl > 0 || gr > 0;
     if (gl > 0 || gr > 0 || anMitNull) {
-      f0 |= 0x02;                // HAPTICS_SELECT: die beiden Grippmotor-Bytes gelten
-      c[38] |= 0x04;             // COMPATIBLE_VIBRATION2: ueberarbeitete Rumble-Auslegung
+      // v1.8.13 (Issue #20): Rueckfall fuer aeltere Firmware (< 2.21), die COMPATIBLE_VIBRATION2 nicht kennt: zusaetzlich
+      // Bit 0 von valid_flag0 (COMPATIBLE_VIBRATION, die alte Auslegung). Neue Firmware nimmt weiter Bit 2 von valid_flag2;
+      // beide Flags zugleich zu setzen macht auch der Linux-Treiber hid-playstation.
+      f0 |= 0x03;                // HAPTICS_SELECT (0x02): die Grippmotor-Bytes gelten, COMPATIBLE_VIBRATION (0x01): alte Auslegung
+      c[38] |= 0x04;             // COMPATIBLE_VIBRATION2: ueberarbeitete Rumble-Auslegung (Firmware >= 2.21)
       c[3] = Math.round(gl * 255);   // linker Grippmotor (niedrig/schwer)
       c[2] = Math.round(gr * 255);   // rechter Grippmotor (hoch/leicht)
     }
@@ -245,8 +248,19 @@
   }
   // Ob die Richtungshaptik den Unter-/Uebersteuer-Rumble uebernimmt. 50-drive.js fragt das, damit das
   // Unter-/Uebersteuern nicht ZUSAETZLICH ueber den allgemeinen Pad-Rumble geht (doppelte Staerke).
+  // v1.8.13 (Issue #20): nur, wenn der DualSense auch das Pad von Spieler 1 ist. Im Zwei-Spieler-Modus kann ein ANDERES Pad
+  // Spieler 1 sein (der DualSense ist dann Spieler 2): dessen Pad-Rumble von Spieler 1 darf nicht abgeschaltet werden.
+  function dsPadIstDualSense(p) {
+    return !!(p && p.id && /dualsense|054c/i.test(String(p.id)));
+  }
+  function dsIstSpieler1() {
+    if (typeof zweiSpieler === 'undefined' || !zweiSpieler || typeof padsFuerSpieler !== 'function') return true;
+    let p1 = null;
+    try { p1 = padsFuerSpieler().p1; } catch (e) { return true; }
+    return !p1 || dsPadIstDualSense(p1);   // kein Pad bekannt: wie bisher
+  }
   function dsGripAktiv() {
-    return !!(dsGeraet || dsUsb.offen) && rumbleOn;
+    return !!(dsGeraet || dsUsb.offen) && rumbleOn && dsIstSpieler1();
   }
   function dsTick() {
     if (!dsGeraet && !dsUsb.offen) return;
@@ -254,7 +268,7 @@
     const a = dsTriggerArt(dsEingang());
     const l = dsBremseLinks() ? dsHalten('links', a.links, jetzt) : 'aus';
     const r = dsGasRechts() ? dsHalten('rechts', a.rechts, jetzt) : 'aus';
-    const grip = dsGripCue();
+    const grip = dsIstSpieler1() ? dsGripCue() : { links: 0, rechts: 0 };   // v1.8.13: die Griffe folgen Spieler 1 nur an dessen Pad
     // Auf ganze 8-Bit-Werte gerundet, damit ein nur um 1/255 schwankender Rutsch nicht neu sendet.
     const gl = Math.round(grip.links * 255);
     const gr = Math.round(grip.rechts * 255);

@@ -70,7 +70,8 @@
       const key = skSchluesselAusCode(tr.code) || tr.code;
       if (schluessel.has(key)) continue;
       schluessel.add(key);
-      raus.push({ art: 'challenge', tr, key, spieler: communitySpieler(d, tr.id), laeufe: (d.times[tr.id] || []).length });
+      raus.push({ art: 'challenge', tr, key, spieler: communitySpieler(d, tr.id), laeufe: (d.times[tr.id] || []).length,
+        neuste: Math.max(0, ...(d.times[tr.id] || []).map((z) => +z.datum || 0)) });
     }
     for (const s of liste || []) {
       const key = skSchluesselAusCode(s.strecke) || s.strecke;

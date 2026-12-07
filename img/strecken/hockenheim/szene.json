@@ -1,0 +1,525 @@
+{
+ "v": 2,
+ "titel": "Hockenheimring Szenerie",
+ "texturen": [
+  {
+   "datei": "m0.jpg",
+   "wdh": true
+  },
+  {
+   "datei": "m34.jpg",
+   "wdh": true
+  },
+  {
+   "datei": "m44.png",
+   "wdh": true
+  },
+  {
+   "datei": "m45.jpg",
+   "wdh": true
+  },
+  {
+   "datei": "m46.jpg",
+   "wdh": true
+  },
+  {
+   "datei": "m49.jpg",
+   "wdh": true
+  },
+  {
+   "datei": "m50.jpg",
+   "wdh": true
+  },
+  {
+   "datei": "m62.jpg",
+   "wdh": true
+  },
+  {
+   "datei": "m63.jpg",
+   "wdh": true
+  },
+  {
+   "datei": "m64.jpg",
+   "wdh": true
+  },
+  {
+   "datei": "m65.jpg",
+   "wdh": true
+  },
+  {
+   "datei": "m25.png",
+   "wdh": true
+  },
+  {
+   "datei": "m26.jpg",
+   "wdh": true
+  },
+  {
+   "datei": "m27.jpg",
+   "wdh": true
+  },
+  {
+   "datei": "m28.jpg",
+   "wdh": true
+  },
+  {
+   "datei": "m29.jpg",
+   "wdh": true
+  },
+  {
+   "datei": "m31.jpg",
+   "wdh": true
+  },
+  {
+   "datei": "m32.jpg",
+   "wdh": true
+  },
+  {
+   "datei": "m33.jpg",
+   "wdh": true
+  },
+  {
+   "datei": "m43.jpg",
+   "wdh": true
+  },
+  {
+   "datei": "m47.jpg",
+   "wdh": true
+  },
+  {
+   "datei": "m48.png",
+   "wdh": true
+  },
+  {
+   "datei": "m52.jpg",
+   "wdh": true
+  },
+  {
+   "datei": "m54.jpg",
+   "wdh": true
+  },
+  {
+   "datei": "m58.jpg",
+   "wdh": true
+  },
+  {
+   "datei": "m59.jpg",
+   "wdh": true
+  },
+  {
+   "datei": "m66.jpg",
+   "wdh": true
+  },
+  {
+   "datei": "m83.jpg",
+   "wdh": true
+  }
+ ],
+ "varianten": 1,
+ "teile": [
+  {
+   "name": "m0",
+   "variante": 0,
+   "tex": 0,
+   "ecke0": 0,
+   "ecken": 5258,
+   "index0": 0,
+   "indizes": 26859,
+   "stufe": "p"
+  },
+  {
+   "name": "m34",
+   "variante": 0,
+   "tex": 1,
+   "ecke0": 5258,
+   "ecken": 36,
+   "index0": 26859,
+   "indizes": 69,
+   "stufe": "p"
+  },
+  {
+   "name": "m44",
+   "variante": 0,
+   "tex": 2,
+   "ecke0": 5294,
+   "ecken": 1566,
+   "index0": 26928,
+   "indizes": 3732,
+   "stufe": "p"
+  },
+  {
+   "name": "m45",
+   "variante": 0,
+   "tex": 3,
+   "ecke0": 6860,
+   "ecken": 2969,
+   "index0": 30660,
+   "indizes": 15339,
+   "stufe": "p"
+  },
+  {
+   "name": "m46",
+   "variante": 0,
+   "tex": 4,
+   "ecke0": 9829,
+   "ecken": 46,
+   "index0": 45999,
+   "indizes": 102,
+   "stufe": "p"
+  },
+  {
+   "name": "m49",
+   "variante": 0,
+   "tex": 5,
+   "ecke0": 9875,
+   "ecken": 2994,
+   "index0": 46101,
+   "indizes": 12360,
+   "stufe": "p"
+  },
+  {
+   "name": "m50",
+   "variante": 0,
+   "tex": 6,
+   "ecke0": 12869,
+   "ecken": 2579,
+   "index0": 58461,
+   "indizes": 11634,
+   "stufe": "p"
+  },
+  {
+   "name": "m62",
+   "variante": 0,
+   "tex": 7,
+   "ecke0": 15448,
+   "ecken": 72,
+   "index0": 70095,
+   "indizes": 192,
+   "stufe": "p"
+  },
+  {
+   "name": "m63",
+   "variante": 0,
+   "tex": 8,
+   "ecke0": 15520,
+   "ecken": 1863,
+   "index0": 70287,
+   "indizes": 6882,
+   "stufe": "p"
+  },
+  {
+   "name": "m64",
+   "variante": 0,
+   "tex": 9,
+   "ecke0": 17383,
+   "ecken": 1214,
+   "index0": 77169,
+   "indizes": 6348,
+   "stufe": "p"
+  },
+  {
+   "name": "m65",
+   "variante": 0,
+   "tex": 10,
+   "ecke0": 18597,
+   "ecken": 1565,
+   "index0": 83517,
+   "indizes": 9006,
+   "stufe": "p"
+  },
+  {
+   "name": "m0",
+   "variante": 0,
+   "tex": 0,
+   "ecke0": 20162,
+   "ecken": 14301,
+   "index0": 92523,
+   "indizes": 72462,
+   "stufe": "q"
+  },
+  {
+   "name": "m25",
+   "variante": 0,
+   "tex": 11,
+   "ecke0": 34463,
+   "ecken": 426,
+   "index0": 164985,
+   "indizes": 885,
+   "stufe": "q"
+  },
+  {
+   "name": "m26",
+   "variante": 0,
+   "tex": 12,
+   "ecke0": 34889,
+   "ecken": 12992,
+   "index0": 165870,
+   "indizes": 41697,
+   "stufe": "q"
+  },
+  {
+   "name": "m27",
+   "variante": 0,
+   "tex": 13,
+   "ecke0": 47881,
+   "ecken": 6609,
+   "index0": 207567,
+   "indizes": 12447,
+   "stufe": "q"
+  },
+  {
+   "name": "m28",
+   "variante": 0,
+   "tex": 14,
+   "ecke0": 54490,
+   "ecken": 11255,
+   "index0": 220014,
+   "indizes": 38730,
+   "stufe": "q"
+  },
+  {
+   "name": "m29",
+   "variante": 0,
+   "tex": 15,
+   "ecke0": 65745,
+   "ecken": 1099,
+   "index0": 258744,
+   "indizes": 6492,
+   "stufe": "q"
+  },
+  {
+   "name": "m31",
+   "variante": 0,
+   "tex": 16,
+   "ecke0": 66844,
+   "ecken": 2580,
+   "index0": 265236,
+   "indizes": 12144,
+   "stufe": "q"
+  },
+  {
+   "name": "m32",
+   "variante": 0,
+   "tex": 17,
+   "ecke0": 69424,
+   "ecken": 100,
+   "index0": 277380,
+   "indizes": 270,
+   "stufe": "q"
+  },
+  {
+   "name": "m33",
+   "variante": 0,
+   "tex": 18,
+   "ecke0": 69524,
+   "ecken": 1028,
+   "index0": 277650,
+   "indizes": 7269,
+   "stufe": "q"
+  },
+  {
+   "name": "m34",
+   "variante": 0,
+   "tex": 1,
+   "ecke0": 70552,
+   "ecken": 88,
+   "index0": 284919,
+   "indizes": 297,
+   "stufe": "q"
+  },
+  {
+   "name": "m43",
+   "variante": 0,
+   "tex": 19,
+   "ecke0": 70640,
+   "ecken": 3103,
+   "index0": 285216,
+   "indizes": 14478,
+   "stufe": "q"
+  },
+  {
+   "name": "m44",
+   "variante": 0,
+   "tex": 2,
+   "ecke0": 73743,
+   "ecken": 3905,
+   "index0": 299694,
+   "indizes": 7965,
+   "stufe": "q"
+  },
+  {
+   "name": "m45",
+   "variante": 0,
+   "tex": 3,
+   "ecke0": 77648,
+   "ecken": 6296,
+   "index0": 307659,
+   "indizes": 33189,
+   "stufe": "q"
+  },
+  {
+   "name": "m46",
+   "variante": 0,
+   "tex": 4,
+   "ecke0": 83944,
+   "ecken": 46,
+   "index0": 340848,
+   "indizes": 102,
+   "stufe": "q"
+  },
+  {
+   "name": "m47",
+   "variante": 0,
+   "tex": 20,
+   "ecke0": 83990,
+   "ecken": 9612,
+   "index0": 340950,
+   "indizes": 45798,
+   "stufe": "q"
+  },
+  {
+   "name": "m48",
+   "variante": 0,
+   "tex": 21,
+   "ecke0": 93602,
+   "ecken": 2922,
+   "index0": 386748,
+   "indizes": 5643,
+   "stufe": "q"
+  },
+  {
+   "name": "m49",
+   "variante": 0,
+   "tex": 5,
+   "ecke0": 96524,
+   "ecken": 4584,
+   "index0": 392391,
+   "indizes": 17274,
+   "stufe": "q"
+  },
+  {
+   "name": "m50",
+   "variante": 0,
+   "tex": 6,
+   "ecke0": 101108,
+   "ecken": 4878,
+   "index0": 409665,
+   "indizes": 21717,
+   "stufe": "q"
+  },
+  {
+   "name": "m52",
+   "variante": 0,
+   "tex": 22,
+   "ecke0": 105986,
+   "ecken": 1795,
+   "index0": 431382,
+   "indizes": 9030,
+   "stufe": "q"
+  },
+  {
+   "name": "m54",
+   "variante": 0,
+   "tex": 23,
+   "ecke0": 107781,
+   "ecken": 1615,
+   "index0": 440412,
+   "indizes": 7188,
+   "stufe": "q"
+  },
+  {
+   "name": "m58",
+   "variante": 0,
+   "tex": 24,
+   "ecke0": 109396,
+   "ecken": 308,
+   "index0": 447600,
+   "indizes": 696,
+   "stufe": "q"
+  },
+  {
+   "name": "m59",
+   "variante": 0,
+   "tex": 25,
+   "ecke0": 109704,
+   "ecken": 3457,
+   "index0": 448296,
+   "indizes": 15345,
+   "stufe": "q"
+  },
+  {
+   "name": "m62",
+   "variante": 0,
+   "tex": 7,
+   "ecke0": 113161,
+   "ecken": 72,
+   "index0": 463641,
+   "indizes": 192,
+   "stufe": "q"
+  },
+  {
+   "name": "m63",
+   "variante": 0,
+   "tex": 8,
+   "ecke0": 113233,
+   "ecken": 3812,
+   "index0": 463833,
+   "indizes": 14673,
+   "stufe": "q"
+  },
+  {
+   "name": "m64",
+   "variante": 0,
+   "tex": 9,
+   "ecke0": 117045,
+   "ecken": 2745,
+   "index0": 478506,
+   "indizes": 14769,
+   "stufe": "q"
+  },
+  {
+   "name": "m65",
+   "variante": 0,
+   "tex": 10,
+   "ecke0": 119790,
+   "ecken": 3685,
+   "index0": 493275,
+   "indizes": 18969,
+   "stufe": "q"
+  },
+  {
+   "name": "m66",
+   "variante": 0,
+   "tex": 26,
+   "ecke0": 123475,
+   "ecken": 4528,
+   "index0": 512244,
+   "indizes": 17307,
+   "stufe": "q"
+  },
+  {
+   "name": "m83",
+   "variante": 0,
+   "tex": 27,
+   "ecke0": 128003,
+   "ecken": 2484,
+   "index0": 529551,
+   "indizes": 13866,
+   "stufe": "q"
+  }
+ ],
+ "ecken": 130487,
+ "indizes": 543417,
+ "groesse": {
+  "breite": 1,
+  "tiefe": 1,
+  "hoehe": 1
+ },
+ "quelle": "https://sketchfab.com/3d-models/hockenheimring-baaf504a7b8b4a2aa04e0fde5d6f9866",
+ "autor": "SidewalkNZ",
+ "lizenz": "CC BY 4.0",
+ "dreiecke": {
+  "q": 150298,
+  "p": 30841
+ }
+}

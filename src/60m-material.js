@@ -22,7 +22,7 @@
     // (i mean reflections should be a bit blurred)". dunkel = Anteil, um den die Flaeche dunkler wird; rau0 hoeher
     // (breiterer Glanz), dazu die Zimmer-Spiegelung unschaerfer (VF_ULTRA_UMW_LOD) und die Bildschirm-Spiegelung (60l)
     // breiter verwischt und schwaecher.
-    bahn: { relief: 0.15, rau0: 0.30, rauVar: 0.5, korn: 0.0, abnutz: 0.25, staub: 1.0, dunkel: 0.25 },
+    bahn: { relief: 0.15, rau0: 0.30, rauVar: 0.5, korn: 0.22, abnutz: 0.25, staub: 1.0, dunkel: 0.25 },
     rand: { relief: 0.5, rau0: 0.36, rauVar: 0.4, korn: 0.0, abnutz: 0.25, staub: 0.7, dunkel: 0.1 },
     boden: { relief: 1.6, rau0: 0.28, rauVar: 0.55, korn: 0.02, abnutz: 0.9 },
     rasen: { relief: 1.0, rau0: 0.85, rauVar: 0.1, korn: 0.0, abnutz: 0.35 },
@@ -31,6 +31,8 @@
   const VF_FENSTER_LICHT = 1.4, VF_FENSTER_SPIEGEL = 3.0;
   // Grund-Unschaerfe (Mip-Stufe) der Zimmer-Spiegelung auf Bahn und Boden; v1.7.124 3,0 statt 1,6 (matter).
   const VF_ULTRA_UMW_LOD = 3.0;
+  // v1.8.45: Anteil der Feinnormalen (Sandkorn) an der Richtung der Zimmer-Spiegelung; 0,12 liess die Fensterbilder koernig flimmern.
+  const VF_ULTRA_UMW_NORMAL = 0.02;
 
   // Normalen (RGB) und Rauheit (A) aus einer RGBA-Textur {w, h, d}: Sobel auf der Helligkeit, Rauheit aus dem Glanzkanal.
   function vfNormalKarteDaten(t, M) {
@@ -158,20 +160,24 @@
       + ' vec3 hs = normalize(L + V); float nh = max(dot(n, hs), 0.0); float ex = mix(260.0, 30.0, rau);'
       + ' c += vec3(1.0, 0.97, 0.92) * pow(nh, ex) * gl2 * 3.0 * (ex / 90.0);'
       + ' c += vec3(1.0, 0.98, 0.95) * pow(nh, 16.0) * gl2 * 0.3;'
+      // v1.8.45: Staubkoerner und -film VOR der Spiegelung, damit sie die Fensterbilder nicht als dunkle Striche durchloechern.
+      + ' c = mix(c, vec3(0.36, 0.34, 0.31) * (0.32 + 0.85 * nl), stb * 0.8);'
+      + ' c = mix(c, vec3(0.46, 0.45, 0.43) * (0.32 + 0.85 * nl), sd * 0.34);'
       // Zimmer in der Spiegelung (kastenkorrigiert), unscharf nach Rauheit.
       + ' vec3 env = ' + glanzFarbe + ';'
       // v1.7.124: die Spiegelung mit geglaetteter Rauheit (sonst fleckig je Pixel), unschaerfer.
       + ' float rauG = mix(rau, 0.45, 0.7);'
       // Fuer die Spiegelung nur ein Teil der Feinnormalen: die scharfen Fensterkanten der Karte rauschten sonst Pixel fuer Pixel.
-      + ' if (umwUAn > 0.5) { vec3 R = reflect(-V, normalize(mix(vec3(0.0, 1.0, 0.0), n, 0.12))); R.y = max(R.y, 0.02); R += vec3(1e-4, 0.0, 1e-4);'
+      + ' if (umwUAn > 0.5) { vec3 R = reflect(-V, normalize(mix(vec3(0.0, 1.0, 0.0), n, ' + VF_ULTRA_UMW_NORMAL.toFixed(3) + '))); R.y = max(R.y, 0.02); R += vec3(1e-4, 0.0, 1e-4);'
       + '  HP vec3 tA = (boxMax - P) / R; HP vec3 tB = (boxMin - P) / R; HP vec3 tm = max(tA, tB); HP float tt = min(min(tm.x, tm.y), tm.z);'
       + '  HP vec3 D = P + R * tt - umwOrt; vec3 eS = textureCube(umwU, vec3(D), ' + VF_ULTRA_UMW_LOD.toFixed(1) + ' + rauG * 3.0).rgb;'
       // v1.7.124: Fenster weich hervorheben (breite Rampe statt Schwelle; die Schwelle schaerfte die unscharfe Spiegelung nach).
       + '  float feS = smoothstep(0.55, 1.0, eS.b) * smoothstep(0.0, 0.15, eS.b - eS.r); env = pow(eS, vec3(2.2)) * (1.0 + 2.0 * feS); }'
       + ' float gl2S = mix(gl2, glanz * (1.0 - 0.8 * sd), 0.6);'   // v1.7.124: Glanzflecken in der Spiegelung geglaettet
-      + ' c += env * gl2S * (e3 * (1.0 - 0.5 * rauG) * 0.6 + 0.01);'   // satiniert, nicht nass
-      + ' c = mix(c, vec3(0.36, 0.34, 0.31) * (0.32 + 0.85 * nl), stb * 0.8);'
-      + ' c = mix(c, vec3(0.46, 0.45, 0.43) * (0.32 + 0.85 * nl), sd * 0.34);';
+      // v1.8.45: Fresnel der Spiegelung aus der geglaetteten Normalen (die Sandkorn-Normale machte ihn bei flachem Blick koernig).
+      + ' float frS = 1.0 - max(dot(normalize(mix(vec3(0.0, 1.0, 0.0), n, ' + VF_ULTRA_UMW_NORMAL.toFixed(3) + ')), V), 0.0); float e3S = frS * frS * frS;'
+      + ' c += env * gl2S * (e3S * (1.0 - 0.5 * rauG) * 0.6 + 0.01);'   // satiniert, nicht nass
+      + '';
   }
   // Ende des Flaechenprogramms: Tonemapping wie bisher, dazu der Anteil ueber Weiss (nur im Halbfloat-Puffer).
   const VF_ULTRA_FLAECHE_TON = ' vec3 cl = max(c, vec3(0.0)) * belichtung; c = (foto(pow(filmic(cl), vec3(1.0/2.2))) + max(cl - vec3(2.0), vec3(0.0)) * ueberK) * sonne;';

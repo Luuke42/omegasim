@@ -703,7 +703,12 @@
     if (!sel || !v || sel.value === v) return;
     if (![...sel.options].some((o) => o.value === v)) return;
     sel.value = v;
-    sel.dispatchEvent(new Event('change', { bubbles: true }));
+    // v1.8.13: das Tutorial wechselt den Klang nur zum Vorfuehren und stellt ihn zurueck - das ist keine Handwahl und
+    // darf "Motorsound und Getriebe" (98q-echt-ton.js) nicht auf Eigene umstellen.
+    const vorher = typeof echtTonAnwendend !== 'undefined' ? echtTonAnwendend : false;
+    if (typeof echtTonAnwendend !== 'undefined') echtTonAnwendend = true;
+    try { sel.dispatchEvent(new Event('change', { bubbles: true })); }
+    finally { if (typeof echtTonAnwendend !== 'undefined') echtTonAnwendend = vorher; }
   }
   const TUT_ECHT = {
     jetzt: () => performance.now(),

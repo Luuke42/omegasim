@@ -2928,6 +2928,7 @@
 
   $('race-wx-start').addEventListener('change', (e) => {
     raceWxStart = e.target.value;
+    if (typeof vfSchneeSetzen === 'function') vfSchneeSetzen(false);   // v1.8.45: Schnee ist nur virtuell; die virtuelle Garage setzt ihn danach selbst
     // Sofort planen, nicht erst bei der naechsten Rennvorbereitung - sonst passiert im
     // freien Fahren nie etwas.
     if (raceWxStart === 'wechsel' && wxWechselAt === null) wxWechselPlanen(weather === 'rain');
@@ -3195,7 +3196,7 @@
       // Und im Doppelausdruck-Modus loest er gar nichts aus - das steht dann AUF dem
       // Knopf, statt dass ein Druck nur eine Meldung erzeugt. Ein Knopf, der aussieht wie
       // immer und nichts tut, ist die Bedienung, die man fuer kaputt haelt.
-      const nurDoppelt = pitTrigger === 'double' && pitState === 'off';
+      const nurDoppelt = pitTriggerWirksam() === 'double' && pitState === 'off';
       const strafe = typeof rammStrafeOffen === 'function' ? rammStrafeOffen(playerCar) : 0;
       // BESTELLT (v0.9.21): "Direkt nach dem Rammen wird das auf dem Pit-Button schon
       // eingeblendet in rot." Im Stand zaehlt der Knopf die Strafe herunter.
@@ -4950,6 +4951,14 @@
   //             damit war jeder Abflug eine Boxeneinfahrt.
   // 'double'    Experimentell: zwei Ausdrucke im Abstand von 50 cm.
   let pitTrigger = 'anywhere';
+  // v1.8.13 GEMELDET (Luuke42/omegasim #26, gnen54): "Der Boxenstopp wird nicht ausgefuehrt, da in den Einstellungen fuer
+  // reelles Fahren nicht Boxenstopp an allen Stellen auf der Strecke eingestellt ist." Die Ausloeser "Neben der Strecke"
+  // (Byte 12) und "Doppelter Ausdruck" gibt es nur mit dem echten Auto. In der virtuellen Fahrt gilt immer "ueberall
+  // halten"; wo der Service beginnt, entscheidet dort die Boxenbucht (vfBoxOrtOk).
+  function pitTriggerWirksam() {
+    try { if (typeof VF !== 'undefined' && VF && VF.aktiv) return 'anywhere'; } catch (e) { /* VF noch nicht da */ }
+    return pitTrigger;
+  }
   // Wieviele Runden ein Paar (Boxeneinfahrt) zaehlt. 1 (Vorgabe): der erste Kontakt ist die
   // Runde, der zweite loest nur die Box aus. 0: auch der erste wird zurueckgenommen - fuer
   // eine Boxengasse, die NICHT parallel zu Start/Ziel liegt.
@@ -5061,7 +5070,7 @@
     // 80 km/h der Boxengasse. Beide Faktoren werden HIER gewaehlt, damit es weiter genau
     // eine Stelle gibt, an der das Boxenlimit gesetzt wird.
     limitPit = (next === 'off') ? 1
-             : (pitTrigger === 'double' ? PIT_DOUBLE_SPEED_FACTOR : PIT_SPEED_FACTOR);
+             : (pitTriggerWirksam() === 'double' ? PIT_DOUBLE_SPEED_FACTOR : PIT_SPEED_FACTOR);
     applySpeedLimit();
     // ---- DER NACHLAUF-WECKER IST WEG, UND ZWAR WEIL ER DEN FALSCHEN FALL TRAF ------
     //
@@ -5178,7 +5187,7 @@
     return alle.length ? Math.min.apply(null, alle) : Infinity;
   }
   function pitDoubleCheck(jetzt) {
-    if (!pitLaneEnabled || pitTrigger !== 'double') return false;
+    if (!pitLaneEnabled || pitTriggerWirksam() !== 'double') return false;
     const seit = jetzt - pitDoubleFirstAt;
     // Eine sehr kurze Runde darf nicht als Paar gelten: liegt der zweite Kontakt spaeter
     // als eine halbe beste Runde, ist er die naechste Runde und keine Boxeneinfahrt. Sonst
@@ -5230,7 +5239,7 @@
     // Variante 'double': das 4-Sekunden-Fenster laeuft ab. Wer in dieser Zeit nicht anhaelt,
     // faehrt durch - und dann ist die Boxengasse wieder aus, statt dass das Tempolimit
     // haengen bleibt.
-    if (pitTrigger === 'double' && pitDoubleArmedUntil
+    if (pitTriggerWirksam() === 'double' && pitDoubleArmedUntil
         && now > pitDoubleArmedUntil && pitState === 'limited') {
       pitDoubleArmedUntil = 0;
       setPitState('off');
@@ -5260,7 +5269,7 @@
     // Virtuelle Fahrt (aus PR 4 von gnen54): hat die Strecke eine Boxengasse, gibt es Service nur dort
     // (vfBoxOrtOk, 60d-virtuell.js), nicht mitten auf der Strecke.
     const vfOrtOk = typeof vfBoxOrtOk !== 'function' || vfBoxOrtOk();
-    const amOrt = (pitTrigger !== 'offtrack' || istAbseits()) && vfOrtOk;
+    const amOrt = (pitTriggerWirksam() !== 'offtrack' || istAbseits()) && vfOrtOk;
     if (pitState === 'limited' && stopped && amOrt) { setPitState('servicing'); return; }
     if (pitState === 'limited' && stopped && !amOrt && !pitOrtGemeldet) {
       pitOrtGemeldet = true;
@@ -8372,7 +8381,7 @@
     pitLastPress = now;
 
     if (pitState === 'off') {
-      if (pitTrigger === 'double') {
+      if (pitTriggerWirksam() === 'double') {
         showHudToast('NUR ÜBER DEN DOPPELTEN AUSDRUCK');
         log('Boxenstopp per Knopf abgelehnt: die Ausloesung steht auf "doppelter '
             + 'Ausdruck". Zweimal ueber den Start-Ausdruck fahren, innerhalb von '

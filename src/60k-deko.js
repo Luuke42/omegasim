@@ -70,14 +70,18 @@
       { x: 0, z: 0, y0: 0, sx: 16.2, sy: 16, sz: 39.3, c: [0.6, 0.6, 0.62], kol: true, unsichtbar: true }] },
     reifen: { name: 'Reifenstapel', farbe: '#c8403a', modell: { id: 'reifen', hoch: 1.8, gedreht: true }, kaesten: () => [
       { x: 0, z: 0, y0: 0, sx: 1.25, sy: 1.8, sz: 20, c: [0.7, 0.2, 0.2], kol: true, unsichtbar: true }] },
+    // v1.8.13 BESTELLT: "Build in the Shell petrol pump (attached file)". Deko-GLB (img/deko/tanksaeule/, Lader in 60k2-deko-glb.js):
+    // Masse in Metern, Stosskasten aus extras.kollision der Datei, Massstab DEKO_M wie alle Deko.
+    tanksaeule: { name: 'Tanksäule (Shell)', farbe: '#e8c53a', modell: { id: 'tanksaeule', gedreht: true, get hoch() { return dekoGlbHoch('tanksaeule'); } },
+      kaesten: () => dekoGlbKaesten('tanksaeule') },
   };
-  const DEKO_REIHE = ['ampel', 'mauer', 'flutlicht', 'tribuene', 'baum', 'stadion', 'reifen'];
+  const DEKO_REIHE = ['ampel', 'mauer', 'flutlicht', 'tribuene', 'baum', 'stadion', 'reifen', 'tanksaeule'];
   // v1.7.70 BESTELLT: "Die Richtung, in die Deko-Assets aufgestellt werden, sollte im Editor klar werden." Vorderseite im
   // eigenen System (x quer, z laengs): Tribuene und Flutlicht schauen nach -x (zur Fahrbahn), die Lampen der Startampel
   // nach -z (zu den anfahrenden Autos). Die Mauer hat keine Vorderseite (Linie in Laengsrichtung).
   // v1.7.78 GEMELDET: "Ampel mit Pfeil entgegen Startrichtung ist sehr verwirrend" - der Pfeil der Startampel zeigt jetzt in
   // Fahrtrichtung (wie die Strecke laeuft), nicht mehr dorthin, wohin die Lampen leuchten.
-  const DEKO_VORN = { ampel: [0, 1], tribuene: [-1, 0], flutlicht: [-1, 0], mauer: null, baum: null, stadion: [-1, 0], reifen: null };
+  const DEKO_VORN = { ampel: [0, 1], tribuene: [-1, 0], flutlicht: [-1, 0], mauer: null, baum: null, stadion: [-1, 0], reifen: null, tanksaeule: null };
   var dekoModus = null;   // { typ, sel } im Editor; var: der Klick-Handler in 60-track.js liest es
 
   function dekoSchluessel(tiles) {
@@ -322,6 +326,7 @@
   }
   function dekoTyp(art) {
     if (!dekoModus || !DEKO_ARTEN[art]) return;
+    if (typeof dekoGlbVorladen === 'function') dekoGlbVorladen();   // v1.8.13
     dekoModus.typ = art; dekoModus.sel = -1;
     refreshTrackPreview(); dekoLeisteZeigen();
   }
@@ -345,6 +350,7 @@
   function vfDekoBauen(tiles) {
     const liste = dekoListe(tiles);
     if (!liste.length) return null;
+    if (typeof dekoGlbVorladen === 'function') dekoGlbVorladen();   // v1.8.13: Deko-GLB-Masse fuer den naechsten Aufbau
     const pts = trackGeschlossen(trackCenterline(tiles)), halb = typeof vfHalbW === 'function' ? vfHalbW() : TRACK_HALF_W;
     const a = [], kasten = [], orte = [], baeume = [], lampen = { an: [[], [], [], [], []], aus: [[], [], [], [], []] }, licht = { punkte: [], flecken: [] };
     let ziel = a;   // v1.7.68: Lampen der Startampel in eigene Felder (an/aus je Lampe)

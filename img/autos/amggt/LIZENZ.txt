@@ -1,0 +1,7 @@
+Mercedes-AMG GT (2021) – Aufbau von Gnen54 (OmegaSim CAD) auf Basis einer Karosserie von Vehicle World.
+Grundform: Mercedes-AMG-GT-Karosserie 1:24 von Vehicle World (Designerin Revantika).
+Freigabe: Vehicle World hat am 07.12.2026 per Cults-Nachricht die Nutzung erlaubt („Hey, yes you can.“), gilt für GT3 und AMG GT.
+Eigene Teile (Scheiben, Leuchten, Farben, Fahrzeugdaten): Gnen54, CC BY 4.0.
+Räder, Chassis, Glas- und Leuchtentexturen vom Porsche 911 GT3 (img/autos/gt3).
+Umgewandelt für die virtuelle Fahrt: ×50 auf Originalgröße, reduziert.
+Fahrzeugdaten geschätzt, Motorklang amg_gt3_dunkel (siehe audio/CREDITS.md).

@@ -168,6 +168,7 @@
     if (typeof showFensterOffen === 'function' && showFensterOffen()) { showSchliessen(); return true; }
     if (typeof karFensterOffen === 'function' && karFensterOffen()) { karSchliessen(); return true; }
     if (typeof zlFensterOffen === 'function' && zlFensterOffen()) { zlFensterSchliessen(); return true; }
+    if (typeof vfStreckePopupOffen === 'function' && vfStreckePopupOffen()) { vfStreckePopupZu(); return true; }
     // Challenge-Karte im Vollbild: Kreis verkleinert sie, statt die Unterseite zu schliessen.
     if (typeof chKarteVollOffen === 'function' && chKarteVollOffen()) {
       if (typeof chKarteVoll === 'function') chKarteVoll();

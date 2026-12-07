@@ -6285,9 +6285,8 @@
     saveTrackStore(store);
     refreshTrackList();
     log(`Strecke "${name}" gespeichert (${currentTrackTiles.length} Teile).`, 'info');
-    // v1.3.15 BESTELLT: beim ersten Speichern einer Strecke einmal fragen, ob ihre Zeiten online
-    // gespeichert werden sollen (72c-strecken-online.js, gemerkt, nur einmal).
-    if (typeof skErsteStreckeFrage === 'function') skErsteStreckeFrage();
+    // v1.7.140: die Frage nach dem Online-Speichern kommt nicht mehr hier, sondern einmal beim ersten Start
+    // (skErsteStartFrage in 72c-strecken-online.js); sonst nur unter Optionen > Online.
   }
   $('track-save').onclick = () => {
     const name = $('track-name').value.trim();

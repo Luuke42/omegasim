@@ -254,16 +254,56 @@ def eigenes_modell():
     rumpf(V, I, [(-4.85, 0.07, 0.40, 0.08), (-3.2, 0.22, 0.30, 0.26), (-1.2, 0.40, 0.22, 0.44), (0.9, 0.44, 0.20, 0.47),
                  (2.3, 0.38, 0.22, 0.40), (3.0, 0.28, 0.25, 0.30)])
     teile.append(('Rumpf', 'rcflug_gelb.png', GELB, V, I, False))
+    # v1.8.13 BESTELLT: "Make the plane crash like the heli (parts fall apart)": jede Tragflaechenhaelfte und das Hoehenleitwerk
+    # sind eigene Teile, damit sie im Wrack (vfFlugWrackBauen) einzeln wegfliegen. Rechts = -x (Modell: +x links).
+    # v1.8.13 BESTELLT: "Beim Modellflugzeug noch animierte hoehen und seitenruder einfuegen": Hoehenruder, Seitenruder und
+    # (gleich mit) die Querruder sind eigene Teile mit Scharnierachse (meta 'scharnier' = [a, b], Modellmeter, Vorderkante der
+    # Klappe) und 'ruder' = hoehe | seite | quer; vfFlugModellMatrizen dreht sie um diese Achse (a nach b, Rechte-Hand-Regel).
+    GELB_T = 'rcflug_gelb.png'
+    for name, qname, sx in (('Flaeche links', 'Querruder links', 1), ('Flaeche rechts', 'Querruder rechts', -1)):
+        def sek(u, c):   # Punkt der Tragflaeche bei Spannweitenanteil u und Sehnenanteil c (0 = Vorderkante): (x, y unten, y oben, z)
+            zv, zh = 0.92 - 0.40 * u, -0.62 + 0.36 * u
+            y, d = -0.02 + 0.26 * u, 0.18 - 0.11 * u
+            return (sx * 4.84 * u, y - d / 2, y + d / 2, zv + c * (zh - zv))
+
+        def keil(V, I, u0, u1, c0, c1):
+            e = []
+            for u in (u0, u1):
+                a_, b_ = sek(u, c0), sek(u, c1)
+                e.append([(a_[0], a_[1], a_[3]), (b_[0], b_[1], b_[3])])
+                e.append([(a_[0], a_[2], a_[3]), (b_[0], b_[2], b_[3])])
+            (wu, wo, su, so) = e
+            koerper(V, I, [wu[0], wu[1], su[1], su[0], wo[0], wo[1], so[1], so[0]])
+        CH, U0 = 0.68, 0.45   # Scharnier bei 68 % der Sehne, Querruder von 45 % bis zur Spitze
+        V, I = [], []
+        keil(V, I, 0.0, 1.0, 0.0, CH)       # Vorderteil ueber die ganze Spannweite
+        keil(V, I, 0.0, U0, CH, 1.0)        # Hinterkante innen (feste Klappe)
+        teile.append((name, 'rcflug_blau.png', BLAU, V, I, False))
+        V, I = [], []
+        keil(V, I, U0, 1.0, CH, 1.0)
+        pa, pb = sek(U0, CH), sek(1.0, CH)
+        ya, yb = (pa[1] + pa[2]) / 2, (pb[1] + pb[2]) / 2
+        teile.append((qname, GELB_T, GELB, V, I, False,
+                      {'ruder': 'quer', 'scharnier': [[round(pa[0], 4), round(ya, 4), round(pa[3], 4)], [round(pb[0], 4), round(yb, 4), round(pb[3], 4)]]}))
+    # Hoehenleitwerk: feste Flosse bis z -4,35, dahinter das Hoehenruder (gerade Scharnierlinie quer durch den Rumpf)
     V, I = [], []
     for sx in (1, -1):
-        profil(V, I, (0.0, -0.02, 0.92, -0.62, 0.18), (sx * 4.84, 0.24, 0.52, -0.26, 0.07))
-        profil(V, I, (0.0, 0.32, -3.75, -4.85, 0.06), (sx * 1.8, 0.36, -4.15, -4.72, 0.04))
-    profil(V, I, (0.0, 0.32, -3.6, -4.85, 0.07), (0.0, 0.36, -3.6, -4.85, 0.07))   # Ausgleich in der Mitte
-    teile.append(('Flaechen', 'rcflug_blau.png', BLAU, V, I, False))
+        profil(V, I, (0.0, 0.32, -3.75, -4.35, 0.06), (sx * 1.8, 0.36, -4.15, -4.35, 0.04))
+    profil(V, I, (0.0, 0.32, -3.6, -4.35, 0.07), (0.0, 0.36, -3.6, -4.35, 0.07))   # Ausgleich in der Mitte
+    teile.append(('Hoehenleitwerk', 'rcflug_blau.png', BLAU, V, I, False))
     V, I = [], []
-    koerper(V, I, [(0.03, 0.35, -3.65), (0.03, 0.35, -4.85), (-0.03, 0.35, -4.85), (-0.03, 0.35, -3.65),
-                   (0.02, 2.1, -4.25), (0.02, 2.1, -4.78), (-0.02, 2.1, -4.78), (-0.02, 2.1, -4.25)])
+    for sx in (1, -1):
+        profil(V, I, (0.0, 0.32, -4.35, -4.85, 0.06), (sx * 1.8, 0.36, -4.35, -4.72, 0.04))
+    teile.append(('Hoehenruder', GELB_T, GELB, V, I, False, {'ruder': 'hoehe', 'scharnier': [[0.0, 0.34, -4.35], [1.0, 0.34, -4.35]]}))
+    # Seitenleitwerk: Flosse bis z -4,5, dahinter das Seitenruder (senkrechte Scharnierlinie)
+    V, I = [], []
+    koerper(V, I, [(0.03, 0.35, -3.65), (0.03, 0.35, -4.5), (-0.03, 0.35, -4.5), (-0.03, 0.35, -3.65),
+                   (0.02, 2.1, -4.25), (0.02, 2.1, -4.5), (-0.02, 2.1, -4.5), (-0.02, 2.1, -4.25)])
     teile.append(('Seitenleitwerk', 'rcflug_gelb2.png', GELB, V, I, False))
+    V, I = [], []
+    koerper(V, I, [(0.03, 0.35, -4.5), (0.03, 0.35, -4.85), (-0.03, 0.35, -4.85), (-0.03, 0.35, -4.5),
+                   (0.02, 2.1, -4.5), (0.02, 2.1, -4.78), (-0.02, 2.1, -4.78), (-0.02, 2.1, -4.5)])
+    teile.append(('Seitenruder', 'rcflug_gelb2.png', GELB, V, I, False, {'ruder': 'seite', 'scharnier': [[0.0, 0.35, -4.5], [0.0, 1.35, -4.5]]}))
     V, I = [], []
     rumpf(V, I, [(0.1, 0.05, 0.62, 0.02), (0.6, 0.24, 0.66, 0.24), (1.2, 0.26, 0.68, 0.30), (1.8, 0.10, 0.62, 0.06)], 10)
     teile.append(('Kabine', 'rcflug_kabine.png', DUNKEL, V, I, False))
@@ -288,7 +328,7 @@ def main():
     ecken, indizes, teile = [], [], []
     e0 = i0 = 0
     prop_pts = []
-    for name, tex, farbe, V, I, prop in eigenes_modell():
+    for name, tex, farbe, V, I, prop, *ex in eigenes_modell():
         einfarbig(tex, farbe)
         V = np.array(V, np.float64)
         if prop:
@@ -296,7 +336,7 @@ def main():
         ecken.append(V.astype('<f4'))
         indizes.append(np.array(I, '<u2'))
         teile.append({'name': name, 'rolle': 'anbau', 'gruppe': 'auto', 'tex': tex, 'ecke0': e0, 'ecken': len(V),
-                      'index0': i0, 'indizes': len(I), **({'prop': True} if prop else {})})
+                      'index0': i0, 'indizes': len(I), **({'prop': True} if prop else {}), **(ex[0] if ex else {})})
         e0 += len(V)
         i0 += len(I)
     # Fahrwerk anbauen

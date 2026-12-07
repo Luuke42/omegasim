@@ -99,6 +99,8 @@
     if (typeof showFensterOffen === 'function' && showFensterOffen()) return $('show-fenster');
     if (typeof karFensterOffen === 'function' && karFensterOffen()) return $('kar-fenster');
     if (typeof zlFensterOffen === 'function' && zlFensterOffen()) return $('zl-fenster');
+    // v1.8.63: das Streckenmenue der virtuellen Garage (60d-virtuell.js).
+    if (typeof vfStreckePopupOffen === 'function' && vfStreckePopupOffen()) return $('vf-strecke-popup');
     // Die Mehrspieler-Anzeige "Info-Screen" liegt ueber allem (v0.8.41): sonst lief die Auswahl
     // unsichtbar darunter weiter.
     const mi = $('mp-info');
@@ -254,7 +256,7 @@
   // Zeile gemerkt, beim Zurueckkommen steht die Auswahl wieder dort. Nicht fuer Dialoge
   // (#k-frage, Tutorial): die fangen immer oben an.
   const menuNavMerk = {};
-  const MENU_NAV_OHNE_MERK = ['k-frage', 'k-tour-karte', 'mp-ready-screen', 'setup-fenster', 'ki-fenster', 'show-fenster', 'kar-fenster', 'zl-fenster'];
+  const MENU_NAV_OHNE_MERK = ['k-frage', 'k-tour-karte', 'mp-ready-screen', 'setup-fenster', 'ki-fenster', 'show-fenster', 'kar-fenster', 'zl-fenster', 'vf-strecke-popup'];
   function menuNavMerkLeeren() { Object.keys(menuNavMerk).forEach((k) => { delete menuNavMerk[k]; }); }
   function menuNavEnsureContext() {
     const key = menuNavContextNow();
@@ -484,6 +486,10 @@
     // passenden Zeile, statt das Feld zu "bewaffnen". v1.1.11: vorher waehlt die Zeile sich selbst
     // (_vorSprung, z. B. das markierte Auto), dann ist rechts schon das Richtige zu sehen.
     if (menuNavSprung(row, false)) return;
+    // v1.8.63: Zeile mit eigener Bestaetigung (Streckenzeile der virtuellen Garage oeffnet ein Menue).
+    if (row.el && typeof row.el._bestaetigen === 'function') {
+      row.el._bestaetigen(); menuNavTonAktivieren(); return;
+    }
     if (row.kind === 'range' || row.kind === 'select') {
       menuNavArmed = !menuNavArmed;
       menuNavRender();

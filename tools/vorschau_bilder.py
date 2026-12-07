@@ -372,8 +372,21 @@ def zeichne(meta, verts, daten, textur):
     boden = (ph["reifen"]["vorn"].get("bodenfreiheit", 0) + ph["reifen"]["hinten"].get("bodenfreiheit", 0)) / 2
     kverts = verts.copy()
     kverts[:, 1] += boden
+    # v1.7.132: das RC Flugzeug (meta.flugzeug) liegt auf dem Bauch (meta.unten) und hat keine Raeder.
+    flug = bool(meta.get("flugzeug"))
+    if flug:
+        fw = meta.get("fahrwerk")
+        if fw:
+            # auf drei Raedern: um die Querachse Nase hoch, bis Haupt- und Spornrad den Boden beruehren
+            th = np.arctan2(fw["heck"][1] - fw["haupt"][1], fw["haupt"][2] - fw["heck"][2])
+            y0, z0 = kverts[:, 1].copy(), kverts[:, 2].copy()
+            kverts[:, 1] = y0 * np.cos(th) + z0 * np.sin(th)
+            kverts[:, 2] = z0 * np.cos(th) - y0 * np.sin(th)
+            kverts[:, 1] -= fw["haupt"][1] * np.cos(th) + fw["haupt"][2] * np.sin(th)
+        else:
+            kverts[:, 1] -= meta.get("unten", 0.0)
     rahmen = [kverts[koerper_idx, :3]]
-    for ax in ("vorn", "hinten"):
+    for ax in (() if flug else ("vorn", "hinten")):
         r = ph["reifen"][ax]
         for dz, y in ((-r["radius"], 0.0), (r["radius"], 0.0), (0.0, 2 * r["radius"])):
             rahmen.append(np.array([[0.0, y, achs[ax] + dz]], dtype=np.float32))
@@ -383,7 +396,7 @@ def zeichne(meta, verts, daten, textur):
     # Eigene Raeder des Modells, sonst der gemeinsame Rad-Fallback (Vulture V5.R) wie im Spiel,
     # damit auch Modelle ohne eigene Rad-Geometrie (FMC GT4, Boxer 96, Lynx 220) Raeder zeigen.
     rad_teile = [t for t in teile if t.get("gruppe") == "rad"]
-    rad_quelle = (verts, textur, rad_teile) if rad_teile else _lade_fallback_rad()
+    rad_quelle = (verts, textur, rad_teile) if rad_teile else (None if flug else _lade_fallback_rad())
 
     def rad_zeichne(quelle, seite, ax):
         if quelle is None:

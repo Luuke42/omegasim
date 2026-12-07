@@ -1,0 +1,211 @@
+{
+ "v": 2,
+ "titel": "Tree Animate",
+ "texturen": [
+  {
+   "datei": "branch.png",
+   "wdh": false
+  },
+  {
+   "datei": "leaf.png",
+   "wdh": false
+  },
+  {
+   "datei": "bark.jpg",
+   "wdh": true
+  }
+ ],
+ "varianten": 3,
+ "teile": [
+  {
+   "name": "Branch",
+   "variante": 0,
+   "tex": 0,
+   "ecke0": 0,
+   "ecken": 615,
+   "index0": 0,
+   "indizes": 2061,
+   "stufe": "q"
+  },
+  {
+   "name": "Branch",
+   "variante": 0,
+   "tex": 0,
+   "ecke0": 615,
+   "ecken": 176,
+   "index0": 2061,
+   "indizes": 594,
+   "stufe": "p"
+  },
+  {
+   "name": "Branch",
+   "variante": 1,
+   "tex": 0,
+   "ecke0": 791,
+   "ecken": 364,
+   "index0": 2655,
+   "indizes": 1092,
+   "stufe": "q"
+  },
+  {
+   "name": "Branch",
+   "variante": 1,
+   "tex": 0,
+   "ecke0": 1155,
+   "ecken": 105,
+   "index0": 3747,
+   "indizes": 315,
+   "stufe": "p"
+  },
+  {
+   "name": "Branch",
+   "variante": 2,
+   "tex": 0,
+   "ecke0": 1260,
+   "ecken": 259,
+   "index0": 4062,
+   "indizes": 777,
+   "stufe": "q"
+  },
+  {
+   "name": "Branch",
+   "variante": 2,
+   "tex": 0,
+   "ecke0": 1519,
+   "ecken": 77,
+   "index0": 4839,
+   "indizes": 231,
+   "stufe": "p"
+  },
+  {
+   "name": "Leaf",
+   "variante": 0,
+   "tex": 1,
+   "ecke0": 1596,
+   "ecken": 4695,
+   "index0": 5070,
+   "indizes": 8451,
+   "stufe": "q"
+  },
+  {
+   "name": "Leaf",
+   "variante": 0,
+   "tex": 1,
+   "ecke0": 6291,
+   "ecken": 1880,
+   "index0": 13521,
+   "indizes": 3384,
+   "stufe": "p"
+  },
+  {
+   "name": "Leaf",
+   "variante": 1,
+   "tex": 1,
+   "ecke0": 8171,
+   "ecken": 3305,
+   "index0": 16905,
+   "indizes": 5949,
+   "stufe": "q"
+  },
+  {
+   "name": "Leaf",
+   "variante": 1,
+   "tex": 1,
+   "ecke0": 11476,
+   "ecken": 1325,
+   "index0": 22854,
+   "indizes": 2385,
+   "stufe": "p"
+  },
+  {
+   "name": "Leaf",
+   "variante": 2,
+   "tex": 1,
+   "ecke0": 12801,
+   "ecken": 2325,
+   "index0": 25239,
+   "indizes": 4185,
+   "stufe": "q"
+  },
+  {
+   "name": "Leaf",
+   "variante": 2,
+   "tex": 1,
+   "ecke0": 15126,
+   "ecken": 930,
+   "index0": 29424,
+   "indizes": 1674,
+   "stufe": "p"
+  },
+  {
+   "name": "Bark",
+   "variante": 0,
+   "tex": 2,
+   "ecke0": 16056,
+   "ecken": 809,
+   "index0": 31098,
+   "indizes": 3336,
+   "stufe": "q"
+  },
+  {
+   "name": "Bark",
+   "variante": 0,
+   "tex": 2,
+   "ecke0": 16865,
+   "ecken": 100,
+   "index0": 34434,
+   "indizes": 477,
+   "stufe": "p"
+  },
+  {
+   "name": "Bark",
+   "variante": 1,
+   "tex": 2,
+   "ecke0": 16965,
+   "ecken": 795,
+   "index0": 34911,
+   "indizes": 3291,
+   "stufe": "q"
+  },
+  {
+   "name": "Bark",
+   "variante": 1,
+   "tex": 2,
+   "ecke0": 17760,
+   "ecken": 94,
+   "index0": 38202,
+   "indizes": 444,
+   "stufe": "p"
+  },
+  {
+   "name": "Bark",
+   "variante": 2,
+   "tex": 2,
+   "ecke0": 17854,
+   "ecken": 589,
+   "index0": 38646,
+   "indizes": 2379,
+   "stufe": "q"
+  },
+  {
+   "name": "Bark",
+   "variante": 2,
+   "tex": 2,
+   "ecke0": 18443,
+   "ecken": 88,
+   "index0": 41025,
+   "indizes": 414,
+   "stufe": "p"
+  }
+ ],
+ "ecken": 18531,
+ "indizes": 41439,
+ "groesse": {
+  "breite": 79.766,
+  "tiefe": 86.667,
+  "hoehe": 64.77
+ },
+ "quelle": "https://sketchfab.com/3d-models/tree-animate-f0f9eb5e6c104bbb8e1f41c97019e6f2",
+ "autor": "RandyGF",
+ "lizenz": "CC BY 4.0"
+}

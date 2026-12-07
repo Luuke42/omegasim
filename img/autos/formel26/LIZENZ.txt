@@ -1,0 +1,13 @@
+Formel 2026 (img/autos/formel26/) - Modell fuer die virtuelle Fahrt in OmegaSim
+
+This work is based on "NEW F1 CAR 2026 NEW CAR" (https://sketchfab.com/3d-models/new-f1-car-2026-new-car-a5bd945a823e43ea958edb930548bd3b) by Abu Saif (https://sketchfab.com/abuhossain844) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+
+Aenderungen (OmegaSim, 04.12.2026, v1.7.115): mit tools/f1_auto.py aus scene.gltf in das Format der App umgewandelt
+(auto.json, auto.bin; leichte Fassung auto_perf.* mit tools/modell_perf.py): auf Formel-Masse skaliert (x1,17),
+Ursprung in der Mitte der Laenge, verkehrt herum liegende Dreiecke gedreht, Kleinteile (Schrauben, Radnaben, Bremsen,
+Kamera an der Nasenspitze) weggelassen und alles von 1,6 Mio. auf rund 167 000 Dreiecke vereinfacht. Das Modell hatte
+keine Texturen: die Karosserie hat neue UVs (Atlas) und neu gemalte Lackierungen ohne Markennamen und Logos (Original
+nachtblau/rot/gelb, Papaya / Blau, Rot / Weiss, Silber / Tuerkis; Farben frei erfunden), Unterboden und Stangen sind
+Carbon, die Reifen tragen den Fantasie-Schriftzug FRANELLI. Je Achse ein Rad (Reifen und Radabdeckung) als Einheitsrad,
+eine kleine Regenleuchte hinten neu gebaut, Schattenfleck (shadow.png) und Vorschaubild (vorschau.png) neu gezeichnet.
+Die Fahrdaten in auto.json (physik) sind geschaetzt (WIP) und nicht Teil des Modells.

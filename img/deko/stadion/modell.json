@@ -1,0 +1,84 @@
+{
+ "v": 2,
+ "titel": "Race Track/ Stadium Viewing Stand and Seating",
+ "texturen": [
+  {
+   "datei": "seats_white.jpg",
+   "wdh": false
+  },
+  {
+   "datei": "lambert3.jpg",
+   "wdh": false
+  },
+  {
+   "datei": "barriers_and_railings.jpg",
+   "wdh": false
+  },
+  {
+   "datei": "stand_and_holders.jpg",
+   "wdh": false
+  },
+  {
+   "datei": "adverts.jpg",
+   "wdh": false
+  }
+ ],
+ "varianten": 1,
+ "teile": [
+  {
+   "name": "Seats_white",
+   "variante": 0,
+   "tex": 0,
+   "ecke0": 0,
+   "ecken": 6048,
+   "index0": 0,
+   "indizes": 12960
+  },
+  {
+   "name": "lambert3",
+   "variante": 0,
+   "tex": 1,
+   "ecke0": 6048,
+   "ecken": 8064,
+   "index0": 12960,
+   "indizes": 17280
+  },
+  {
+   "name": "Barriers_and_railings",
+   "variante": 0,
+   "tex": 2,
+   "ecke0": 14112,
+   "ecken": 2877,
+   "index0": 30240,
+   "indizes": 7632
+  },
+  {
+   "name": "stand_and_holders",
+   "variante": 0,
+   "tex": 3,
+   "ecke0": 16989,
+   "ecken": 1790,
+   "index0": 37872,
+   "indizes": 4080
+  },
+  {
+   "name": "Adverts",
+   "variante": 0,
+   "tex": 4,
+   "ecke0": 18779,
+   "ecken": 48,
+   "index0": 41952,
+   "indizes": 72
+  }
+ ],
+ "ecken": 18827,
+ "indizes": 42024,
+ "groesse": {
+  "breite": 28.304,
+  "tiefe": 68.725,
+  "hoehe": 28.007
+ },
+ "quelle": "https://sketchfab.com/3d-models/race-track-stadium-viewing-stand-and-seating-f47b51bcda6e449495795c66eb7089a9",
+ "autor": "William Prosser",
+ "lizenz": "CC BY 4.0"
+}

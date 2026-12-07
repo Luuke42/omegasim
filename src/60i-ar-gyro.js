@@ -1,6 +1,8 @@
   // ==================================================================================================
   // GYRO-AR (v1.7.55, WIP) - AR ohne Marker und ohne ARCore
   // ==================================================================================================
+  // v1.7.115: heisst jetzt "AR-Gyro" (die Marker-AR "AR-Ausdruck") und verfolgt die Kamera in 6 Freiheitsgraden: Drehung
+  // aus dem Kreisel, Ort aus der Bodenverfolgung (60j-ar-boden.js). Der Abschnitt hier unten beschreibt den Stand 1.7.55.
   // BESTELLT (02.12.2026): "build option 1 as wip mode. Add another AR button and call them "AR with Marker" and "Gyro
   // AR"." Option 1 aus der Abschaetzung: verfolgt wird nur die DREHUNG des Handys (Lagesensor, deviceorientation: Neigung
   // gegen die Schwerkraft, Richtung relativ zum Start), keine Bewegung im Raum. Die Strecke wird einmal auf den Boden
@@ -102,9 +104,12 @@
     };
     window.addEventListener('deviceorientation', mk.oriH);
     let ok = false;
-    try { ok = virtuellStarten({ marker: mk }); } catch (e) { log('Gyro-AR: ' + e.message, 'warn'); }
+    try { ok = (await vfArFreiVorladen()) && virtuellStarten({ marker: mk }); } catch (e) { log('Gyro-AR: ' + e.message, 'warn'); }
+    // v1.7.116: ein verzoegerter Start (true, aber noch ohne Schicht) zaehlt als nicht gestartet.
+    if (ok && !vfArStartEcht(() => VF.marker === mk)) ok = false;
     vfArKnopf('');
     vfGyLaeuft = false;
+    if (!ok && VF.marker === mk && !VF.aktiv) VF.marker = null; // v1.7.116
     if (!ok) { window.removeEventListener('deviceorientation', mk.oriH); vfMkGyroStopp(); try { if (mk.worker) mk.worker.terminate(); } catch (e) { /* egal */ } stream.getTracks().forEach((tr) => tr.stop()); return; }
     if (VF.schicht) VF.schicht.insertBefore(video, VF.schicht.firstChild);
     video.play().catch(() => { /* autoplay: muted, sollte gehen */ });
@@ -138,7 +143,7 @@
     };
     pl.onclick = (e) => {
       e.stopPropagation();
-      if (mk.platz) { mk.platz = null; mk.flussGesetzt = false; mk.vpose = null; mk.anz = null; }
+      if (mk.platz) { mk.platz = null; mk.flussGesetzt = false; mk.vpose = null; mk.anz = null; mk.vC = null; mk.vposeC = null; mk.flussBehalten = false; }
       else if (mk.vorschau) { mk.platz = Object.assign({}, mk.vorschau); mk.platzT = performance.now(); mk.flussGesetzt = false; }
       texte();
     };
@@ -149,7 +154,7 @@
       // Der Bodenpunkt liegt auf demselben Blickstrahl, nur tiefer bzw. hoeher: alles mit neu/alt strecken.
       if (mk.platz) { const f = neu / alt; mk.platz.x *= f; mk.platz.y *= f; mk.platz.h = neu * 10; }
       // v1.7.62: mit Bodenverfolgung die Kamera im selben Verhaeltnis hoeher/tiefer setzen und neu anfangen.
-      if (mk.anz) { const f = neu / alt, q = mk.anz.slice(); q[12] *= f; q[13] *= f; q[14] *= f; mk.anz = q; mk.flussStart = q.slice(); }
+      if (mk.anz) { const f = neu / alt, q = mk.anz.slice(); q[12] *= f; q[13] *= f; q[14] *= f; mk.anz = q; mk.flussStart = q.slice(); mk.flussBehalten = false; mk.vC = null; mk.vposeC = null; }
       texte();
     };
     ms.onclick = (e) => {
@@ -181,7 +186,7 @@
     const hin = VF.schicht && VF.schicht.querySelector('.vf-ar-hinweis');
     if (hin) {
       let text = '';
-      if (!live) text = jetzt - mk.t0 > 3000 ? t('Dieses Gerät liefert keine Lagedaten. Gyro-AR braucht einen Lagesensor (Handy oder Tablet).') : t('Lagesensor startet …');
+      if (!live) text = jetzt - mk.t0 > 3000 ? t('Dieses Gerät liefert keine Lagedaten. AR-Gyro braucht einen Lagesensor (Handy oder Tablet).') : t('Lagesensor startet …');
       else if (!mk.platz) text = t('Handy schräg auf den Boden richten und oben die Stecknadel („Hier platzieren“) tippen. Start/Ziel liegt in der Bildmitte.');
       else if (mk.worker && mk.verlorenSeit && jetzt - mk.verlorenSeit > 800 && jetzt - mk.platzT > 1500) text = t('Boden nicht erkannt: mehr Muster ins Bild (Teppich, Holz, Fugen) oder langsamer bewegen.');
       else if (jetzt - mk.platzT < 6000) text = mk.worker ? t('Die Strecke haftet am Boden, solange die Kamera Muster auf dem Boden sieht. Du kannst auch umhergehen.') : t('Die Strecke bleibt beim Drehen des Handys liegen. Gehst du umher, wandert sie mit: dann „Neu platzieren“.');
@@ -205,10 +210,11 @@
     if (mk.platz && mk.worker) {
       if (!mk.flussGesetzt) { const s0 = vfGyPose(C, p); mk.flussStart = s0; mk.flussGesetzt = true; mk.vpose = null; mk.verlorenSeit = 0; mk.anz = s0.slice(); mk.anzT = jetzt; }
       // v1.7.66: die angezeigte Lage dreht je Bild mit dem Kreisel weiter (fluessig, auch zwischen den Bodenmessungen);
-      // die Bodenverfolgung korrigiert sie weich (vfGyMischen). Ohne Kreisel bleibt sie bis zur naechsten Messung stehen.
-      if (mk.anz && mk.anzT !== undefined && jetzt > mk.anzT && vfMkGyroLive(jetzt)) { mk.anz = vfMkGyroVor(mk.anz, mk.anzT - VF_GY_VERZUG_MS, jetzt - VF_GY_VERZUG_MS); vfMkOrtho(mk.anz); }
-      mk.anzT = jetzt;
+      // die Bodenverfolgung korrigiert sie (vfGyMischen). v1.7.115: auch der Kameraort wandert mit der gemessenen
+      // Geschwindigkeit weiter (vfGyAnzeigeSchritt, 60j-ar-boden.js).
+      vfGyAnzeigeSchritt(mk, jetzt);
       vfGyFlussTakt(mk, jetzt);
+      vfGyAnzeigeLot(mk, [C[6], C[7], C[8]]);
       pose = mk.anz;
     }
     if (!pose) pose = vfGyPose(C, p);

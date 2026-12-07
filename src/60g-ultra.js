@@ -101,7 +101,8 @@
       gl.uniform1f(P.dreh, p.dreh + u * (p.spin || 1.2));
       gl.uniform1f(P.alf, Math.min(0.42, p.a0 * 0.8) * (1 - u) * Math.min(1, u * 6));
       const g = 0.86 - 0.12 * u;
-      gl.uniform3f(P.farbe, g, g, g * 1.02);
+      if (p.farbe) gl.uniform3f(P.farbe, p.farbe[0] * (1.15 - 0.15 * u), p.farbe[1] * (1.15 - 0.15 * u), p.farbe[2] * (1.15 - 0.15 * u));   // v1.7.95: Staub
+      else gl.uniform3f(P.farbe, g, g, g * 1.02);
       gl.drawArrays(gl.TRIANGLES, 0, 6);
     }
     gl.depthMask(true); gl.disable(gl.BLEND);
@@ -133,7 +134,9 @@
       const ecken = [[a[0] + nx, a[1], a[2] + nz], [a[0] - nx, a[1], a[2] - nz], [b[0] - nx, b[1], b[2] - nz],
         [a[0] + nx, a[1], a[2] + nz], [b[0] - nx, b[1], b[2] - nz], [b[0] + nx, b[1], b[2] + nz]];
       const o = S.i * 36;
-      for (let j = 0; j < 6; j++) { S.daten.set([ecken[j][0], ecken[j][1], ecken[j][2], 0.04, 0.04, 0.045], o + j * 6); }
+      if (!S.neu) S.von = S.i;   // v1.7.116: nur die neuen Stuecke hochladen (statt 230 KB je Bild)
+      S.neu = (S.neu || 0) + 1;
+      for (let j = 0; j < 6; j++) { const q = o + j * 6, e = ecken[j]; S.daten[q] = e[0]; S.daten[q + 1] = e[1]; S.daten[q + 2] = e[2]; S.daten[q + 3] = 0.04; S.daten[q + 4] = 0.04; S.daten[q + 5] = 0.045; }
       S.i = (S.i + 1) % VF_SPUR_MAX;
       S.n = Math.min(VF_SPUR_MAX, S.n + 1);
       S.schmutzig = true;
@@ -142,9 +145,15 @@
   function vfUltraSpurenMalen(gl, L) {
     const S = VF.spuren;
     if (!vfUltraAn() || !S || !S.n) return;
-    if (!S.b) { S.b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, S.b); gl.bufferData(gl.ARRAY_BUFFER, S.daten.byteLength, gl.DYNAMIC_DRAW); S.schmutzig = true; }
+    if (!S.b) { S.b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, S.b); gl.bufferData(gl.ARRAY_BUFFER, S.daten.byteLength, gl.DYNAMIC_DRAW); S.schmutzig = true; S.ganz = true; }
     gl.bindBuffer(gl.ARRAY_BUFFER, S.b);
-    if (S.schmutzig) { gl.bufferSubData(gl.ARRAY_BUFFER, 0, S.daten); S.schmutzig = false; }
+    if (S.schmutzig) {
+      const a = S.von || 0, m = S.neu || 0;
+      if (S.ganz || !m || m >= VF_SPUR_MAX) gl.bufferSubData(gl.ARRAY_BUFFER, 0, S.daten);
+      else if (a + m <= VF_SPUR_MAX) gl.bufferSubData(gl.ARRAY_BUFFER, a * 144, S.daten.subarray(a * 36, (a + m) * 36));
+      else { gl.bufferSubData(gl.ARRAY_BUFFER, a * 144, S.daten.subarray(a * 36)); gl.bufferSubData(gl.ARRAY_BUFFER, 0, S.daten.subarray(0, (a + m - VF_SPUR_MAX) * 36)); }
+      S.schmutzig = false; S.ganz = false; S.neu = 0;
+    }
     gl.useProgram(VF.prog);
     for (let i = 0; i < 16; i++) L.w16[i] = VF_EINS[i];
     gl.uniformMatrix4fv(L.w, false, L.w16);

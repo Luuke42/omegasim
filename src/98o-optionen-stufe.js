@@ -207,7 +207,7 @@
   // ---- Suche ----
   function optFalten(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ß/g, 'ss'); }
   function optSucheIndex() {
-    if (typeof vfOptionenSeite === 'function') { try { vfOptionenSeite('opt-virtuell'); vfOptionenSeite('opt-vdarstellung'); vfOptionenSeite('opt-heli'); } catch (e) { /* egal */ } }
+    if (typeof vfOptionenSeite === 'function') { try { vfOptionenSeite('opt-virtuell'); vfOptionenSeite('opt-vstrecke'); vfOptionenSeite('opt-vdarstellung'); vfOptionenSeite('opt-heli'); } catch (e) { /* egal */ } }
     optStufeMarkieren();
     const liste = [];
     document.querySelectorAll('#tab-options .subpage .opt-row, #tab-control .opt-row').forEach((r) => {

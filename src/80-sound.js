@@ -73,6 +73,8 @@
       engineGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.05);
       if (sampleEngine.master) sampleEngine.master.gain.setTargetAtTime(0, audioCtx.currentTime, 0.05);
     }
+    // v1.7.116: Brems-, Reifen- und Offroad-Schleifen laufen sonst nach "Ton aus" weiter.
+    if (!soundEnabled) schleifenStoppen();
   });
 
   // Der ERSATZMOTOR, seit v0.5 nicht mehr im Menue. Vier Oszillator-Charaktere, live
@@ -348,7 +350,16 @@
                       start: {}, shift: {}, horns: {}, backfire: [] };
   let brakeNode = null, brakeGain = null;
 
-  async function loadFxSamples() {
+  // v1.7.116: das Laden nur einmal je AudioContext anstossen; bei einem Fehler wird es zurueckgesetzt.
+  let fxLadeP = null, fxLadeCtx = null;
+  function loadFxSamples() {
+    if (!audioCtx) return Promise.resolve();
+    if (fxLadeP && fxLadeCtx === audioCtx) return fxLadeP;
+    fxLadeCtx = audioCtx;
+    fxLadeP = fxSamplesLaden();
+    return fxLadeP;
+  }
+  async function fxSamplesLaden() {
     if (!audioCtx) return;
     try {
       const res = await fetch('audio/fx.json', { cache: 'reload' });
@@ -413,6 +424,7 @@
       log('Effektsounds geladen (' + fxBuffers.crash.length + ' Crash-Varianten).', 'info');
     } catch (err) {
       log('Keine Effektsounds gefunden, synthetische Töne bleiben aktiv.', 'info');
+      fxLadeP = null; // v1.7.116: ein spaeterer Aufruf darf es erneut versuchen
     }
   }
 
@@ -428,7 +440,16 @@
   // sagen - das bleibt live speechSynthesis und faellt ohne sie einfach aus, wie bisher.
   const voiceBuffers = {};
 
-  async function loadVoiceSamples() {
+  // v1.7.116: wie loadFxSamples, nur einmal je AudioContext laden.
+  let voiceLadeP = null, voiceLadeCtx = null;
+  function loadVoiceSamples() {
+    if (!audioCtx) return Promise.resolve();
+    if (voiceLadeP && voiceLadeCtx === audioCtx) return voiceLadeP;
+    voiceLadeCtx = audioCtx;
+    voiceLadeP = voiceSamplesLaden();
+    return voiceLadeP;
+  }
+  async function voiceSamplesLaden() {
     if (!audioCtx) return;
     try {
       const res = await fetch('audio/voice.json', { cache: 'reload' });
@@ -446,6 +467,7 @@
       // Duldsam wie loadFxSamples(): ohne audio/voice.json bleibt der Funk-Ersatz einfach
       // aus, und Browser MIT speechSynthesis sind davon ohnehin nicht betroffen.
       log('Keine Ansage-Aufnahmen gefunden, Funk-Ersatz bleibt aus.', 'info');
+      voiceLadeP = null; // v1.7.116
     }
   }
 
@@ -1261,6 +1283,19 @@
       const node = offroadNode;
       offroadNode = null; offroadGain = null;
       setTimeout(() => { try { node.stop(); } catch (e) { /* schon gestoppt */ } }, 500);
+    }
+  }
+
+  // v1.7.116: die drei Dauerschleifen (Bremse, Reifen, Offroad) sofort beenden, z. B. bei "Ton aus".
+  function schleifenStoppen() {
+    const knoten = [brakeNode, tyreNode, offroadNode];
+    brakeNode = null; brakeGain = null;
+    tyreNode = null; tyreGain = null;
+    offroadNode = null; offroadGain = null;
+    for (const n of knoten) {
+      if (!n) continue;
+      try { n.stop(); } catch (e) { /* schon gestoppt */ }
+      try { n.disconnect(); } catch (e) { /* schon getrennt */ }
     }
   }
 
@@ -3181,13 +3216,19 @@
   }
 
   // Short synthesized impact: a burst of white noise through a fast decay envelope.
+  const crashPufferCache = {};
   function playCrashSound() {
     if (!soundEnabled || !audioCtx) return;
     const dur = 0.45;
-    const buffer = audioCtx.createBuffer(1, Math.floor(audioCtx.sampleRate * dur), audioCtx.sampleRate);
-    const data = buffer.getChannelData(0);
-    for (let i = 0; i < data.length; i++) {
-      data[i] = (Math.random() * 2 - 1) * (1 - i / data.length); // noise, decaying
+    // v1.7.116: den Rauschpuffer je Abtastrate einmal anlegen statt bei jedem Crash neu zu fuellen.
+    let buffer = crashPufferCache[audioCtx.sampleRate];
+    if (!buffer) {
+      buffer = audioCtx.createBuffer(1, Math.floor(audioCtx.sampleRate * dur), audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < data.length; i++) {
+        data[i] = (Math.random() * 2 - 1) * (1 - i / data.length); // noise, decaying
+      }
+      crashPufferCache[audioCtx.sampleRate] = buffer;
     }
     const src = audioCtx.createBufferSource();
     src.buffer = buffer;

@@ -1,0 +1,246 @@
+{
+ "name": "RC Flugzeug",
+ "kennung": "rcflug",
+ "quelle": "eigenes Modell, erzeugt mit tools/rcflug.py",
+ "lizenz": "wie OmegaSim (eigenes Modell, siehe LIZENZ.txt)",
+ "koordinaten": "m; +x links, +y oben, +z vorn",
+ "ecken": 1542,
+ "indizes": 3072,
+ "indexAb": 49344,
+ "schritt": 32,
+ "teile": [
+  {
+   "name": "Rumpf",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "rcflug_gelb.png",
+   "ecke0": 0,
+   "ecken": 312,
+   "index0": 0,
+   "indizes": 432
+  },
+  {
+   "name": "Flaechen",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "rcflug_blau.png",
+   "ecke0": 312,
+   "ecken": 112,
+   "index0": 432,
+   "indizes": 168
+  },
+  {
+   "name": "Seitenleitwerk",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "rcflug_gelb2.png",
+   "ecke0": 424,
+   "ecken": 24,
+   "index0": 600,
+   "indizes": 36
+  },
+  {
+   "name": "Kabine",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "rcflug_kabine.png",
+   "ecke0": 448,
+   "ecken": 180,
+   "index0": 636,
+   "indizes": 240
+  },
+  {
+   "name": "Spinner",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "rcflug_spinner.png",
+   "ecke0": 628,
+   "ecken": 140,
+   "index0": 876,
+   "indizes": 180,
+   "prop": true
+  },
+  {
+   "name": "Propeller",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "rcflug_prop.png",
+   "ecke0": 768,
+   "ecken": 48,
+   "index0": 1056,
+   "indizes": 72,
+   "prop": true
+  },
+  {
+   "name": "Fahrwerk Streben",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "rcflug_strebe.png",
+   "ecke0": 816,
+   "ecken": 144,
+   "index0": 1128,
+   "indizes": 216
+  },
+  {
+   "name": "Rad links Reifen",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "rcflug_reifen.png",
+   "ecke0": 960,
+   "ecken": 144,
+   "index0": 1344,
+   "indizes": 432,
+   "nabe": [
+    1.05,
+    -1.2,
+    1.0
+   ],
+   "radR": 0.38
+  },
+  {
+   "name": "Rad links Felge",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "rcflug_felge.png",
+   "ecke0": 1104,
+   "ecken": 50,
+   "index0": 1776,
+   "indizes": 144,
+   "nabe": [
+    1.05,
+    -1.2,
+    1.0
+   ],
+   "radR": 0.38
+  },
+  {
+   "name": "Rad rechts Reifen",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "rcflug_reifen.png",
+   "ecke0": 1154,
+   "ecken": 144,
+   "index0": 1920,
+   "indizes": 432,
+   "nabe": [
+    -1.05,
+    -1.2,
+    1.0
+   ],
+   "radR": 0.38
+  },
+  {
+   "name": "Rad rechts Felge",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "rcflug_felge.png",
+   "ecke0": 1298,
+   "ecken": 50,
+   "index0": 2352,
+   "indizes": 144,
+   "nabe": [
+    -1.05,
+    -1.2,
+    1.0
+   ],
+   "radR": 0.38
+  },
+  {
+   "name": "Spornrad Reifen",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "rcflug_reifen.png",
+   "ecke0": 1348,
+   "ecken": 144,
+   "index0": 2496,
+   "indizes": 432,
+   "nabe": [
+    0.0,
+    -0.12,
+    -4.15
+   ],
+   "radR": 0.15
+  },
+  {
+   "name": "Spornrad Felge",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "rcflug_felge.png",
+   "ecke0": 1492,
+   "ecken": 50,
+   "index0": 2928,
+   "indizes": 144,
+   "nabe": [
+    0.0,
+    -0.12,
+    -4.15
+   ],
+   "radR": 0.15
+  }
+ ],
+ "flugzeug": true,
+ "prop": [
+  0.0,
+  0.25,
+  3.17
+ ],
+ "unten": -1.58,
+ "fahrwerk": {
+  "haupt": [
+   1.05,
+   -1.58,
+   1.0
+  ],
+  "heck": [
+   0.0,
+   -0.27,
+   -4.15
+  ],
+  "rHaupt": 0.38,
+  "rHeck": 0.15,
+  "spitze": [
+   4.84,
+   0.3,
+   0.1
+  ],
+  "propR": 1.25,
+  "oben": [
+   [
+    0.0,
+    1.0,
+    1.2
+   ],
+   [
+    0.0,
+    2.1,
+    -4.5
+   ]
+  ]
+ },
+ "physik": {
+  "masse": 1.0,
+  "schwerpunktHoehe": 0.0,
+  "radstand": 4.224999904632568,
+  "a": 2.112499952316284,
+  "b": 2.112499952316284,
+  "vorderachse": 2.112499952316284,
+  "hinterachse": -2.112499952316284,
+  "laenge": 8.45,
+  "breite": 9.68,
+  "hoehe": 3.68,
+  "reifen": {
+   "vorn": {
+    "radius": 0.3,
+    "breite": 0.2,
+    "spur": 1.0,
+    "bodenfreiheit": 0.0
+   },
+   "hinten": {
+    "radius": 0.3,
+    "breite": 0.2,
+    "spur": 1.0,
+    "bodenfreiheit": 0.0
+   }
+  }
+ }
+}

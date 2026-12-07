@@ -425,6 +425,16 @@
    "indizes": 1584
   },
   {
+   "name": "EXT_Carpaint_Schwarz",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "p992gt3r_ext_schwarz.jpg",
+   "ecke0": 31788,
+   "ecken": 17455,
+   "index0": 169959,
+   "indizes": 29223
+  },
+  {
    "name": "EXT_Carpaint_Inst",
    "rolle": "karosserie",
    "gruppe": "auto",
@@ -432,7 +442,7 @@
    "ecke0": 31788,
    "ecken": 17455,
    "index0": 120225,
-   "indizes": 78957
+   "indizes": 49734
   },
   {
    "name": "EXT_Mechanics",
@@ -590,5 +600,6 @@
    "indizes": 3360,
    "achse": "vorn"
   }
- ]
+ ],
+ "schwarzTeile": true
 }

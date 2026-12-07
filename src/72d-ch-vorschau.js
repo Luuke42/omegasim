@@ -213,7 +213,7 @@
         jobs.push(ladeAnzeigeMit('ch-community', communityHolen(false)));
       }
       if (typeof skCacheLaden === 'function') skCacheLaden();
-      if (skUrl() && !skOnline.listeLaedt && (!skOnline.liste || Date.now() - skOnline.listeAt > SK_LISTE_MS)) {
+      if (skUrl() && !skOnline.listeLaedt && (!skOnline.liste || commListeVeraltet())) {
         jobs.push(ladeAnzeigeMit('ch-strecken', skListeHolen(false)));
       }
     }

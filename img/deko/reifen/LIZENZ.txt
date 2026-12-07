@@ -1,0 +1,7 @@
+Reifenstapel (img/deko/reifen/) - Deko-Objekt fuer die virtuelle Fahrt in OmegaSim
+
+Selbst gebaut mit tools/reifenstapel.py (Geometrie und Textur im Skript erzeugt), Lizenz wie OmegaSim (AGPL-3.0).
+Vorbild war "Race track tire wall" von Jack Kelly (https://sketchfab.com/SecretImbecile),
+https://sketchfab.com/3d-models/race-track-tire-wall-32391f2710b846e58f7b998dee618acb (Sketchfab Standard).
+Vom Vorbild ist nichts uebernommen (keine Geometrie, keine Textur), nur die Idee: Stapel aus fuenf Reifen, abwechselnd rot
+und weiss, in einer Reihe.

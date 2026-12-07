@@ -2687,6 +2687,7 @@
   .k-kopf .k-kt { flex: 0 1 auto; background: none; min-width: 0; overflow: hidden;
     text-overflow: ellipsis; white-space: nowrap; line-height: 1.1; padding: 0 6px; }
   .k-kopf .k-quad-punkte { flex: 0 0 auto; margin-left: 6px; }
+  .k-kopf .k-zeiten-marke { flex: 0 0 auto; margin-left: 6px; color: var(--k-blau); font-size: .95em; line-height: 1; }
   .k-quad-punkte { display: inline-flex; gap: 4px; margin-left: 10px; align-items: center; vertical-align: middle; }
   .k-quad-punkte i { width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid var(--k-blau); box-sizing: border-box; }
   .k-quad-punkte i.an { background: var(--k-blau); }
@@ -4047,6 +4048,12 @@
   .vf-erg-werte span { display: flex; flex-direction: column; font-size: 12px; opacity: .85; }
   .vf-erg-werte b { font-size: 18px; opacity: 1; }
   .vf-erg-tab { border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .vf-erg-feld { margin-top: 10px; }
+  .vf-erg-feld .vf-erg-ich td { color: var(--accent, #4aa3ff); font-weight: 700; }
+  /* v1.7.95: Helm neben NPCs mit Drivatar (dvHelmHtml) */
+  .dv-helm { display: inline-flex; align-items: center; gap: 3px; margin-left: 6px; vertical-align: -0.12em; color: #f2c94c; font-size: 0.86em; white-space: nowrap; }
+  .dv-helm-bild { width: 1.15em; height: 1.15em; flex: none; }
+  .dv-helm-name { color: inherit; opacity: 0.95; }
   .vf-erg-tab th, .vf-erg-tab td { padding: 2px 12px 2px 0; text-align: left; }
   .vf-erg-beste td { color: #b388ff; font-weight: 700; }
   /* v1.7.15: Plan der Markerorte (Marker-AR mit mehreren Markern) */
@@ -4293,9 +4300,6 @@
     background: var(--vf-bg); color: var(--vf-dim); border-left: 2px solid var(--vf-linie); font-size: calc(var(--vf-s) * .62);
     text-transform: uppercase; letter-spacing: .12em; padding: .35em .7em; white-space: nowrap; }
   .vf-kamfrei[hidden] { display: none; }
-  .vf-wip { position: absolute; left: max(8px, env(safe-area-inset-left)); bottom: max(8px, env(safe-area-inset-bottom));
-    background: var(--vf-bg); color: var(--vf-dim); font-size: calc(var(--vf-s) * .62); font-weight: 700; text-transform: uppercase;
-    letter-spacing: .12em; padding: .3em .6em; }
   /* v1.3.122: Beruehrungs-Steuerung (Touch) fuer die virtuelle Fahrt. Links lenken, rechts Gas/Bremse -
      oben Gas, unten Bremse. Beide analog wie Stick und Pedal im Cockpit. Erscheint nur auf Touch-
      Geraeten ohne Gamepad (siehe vfTouch in 60d-virtuell.js); ueber den Knopf "Steuerung" oben rechts
@@ -4360,7 +4364,6 @@
     .vf-reifen { grid-template-columns: repeat(2, 2em); gap: 2px .3em; }
     .vf-acc-reifen, .vf-acc-tank { padding: .35em .4em; }
     .vf-acc-tank { min-width: 3.8em; }
-    .vf-wip { bottom: auto; top: calc(max(8px, env(safe-area-inset-top)) + var(--vf-s) * 9.5); }
   }
   /* v1.1.3: Autobild und Versatz - rechts stehende Autos (P1, P3 ...) nach rechts, links stehende
      nach links geschoben, wie auf einem Startplan. */
@@ -4698,6 +4701,9 @@
   .community-mini svg { width: 100%; height: 100%; }
   .community-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
   .community-stand { margin: 6px 0 0; font-size: 12px; }
+  /* v1.7.119: Ladeanimation in der Community-Liste, solange Listen und Zeiten unterwegs sind. */
+  .comm-lade { display: flex; align-items: center; gap: 10px; margin: 10px 0 4px; font-size: 12px; opacity: .8; }
+  .comm-lade .lade-dreh { width: 30px; height: 30px; flex: none; }
   .community-zeile { display: flex; align-items: center; justify-content: space-between;
     gap: 10px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px;
     background: var(--panel-2); }
@@ -6221,7 +6227,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">1.7.77</span></span>
+        <span class="foot-ver">v<span id="app-version">1.7.139</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -6279,7 +6285,8 @@
       </div>
       <div class="k-kachel " id="fa-strecke" role="button" tabindex="0" data-quad="bahn">
         <span class="k-kk">Strecke</span>
-        <span class="k-kopf"><span class="k-kt" id="fa-strecke-titel"></span><span class="k-quad-punkte" id="fa-strecke-punkte" aria-hidden="true"></span></span>
+        <!-- v1.7.130: Zeichen "Zeiten vorhanden" (konsoleFahrenZeichnen, skFahrenEintrag). -->
+        <span class="k-kopf"><span class="k-kt" id="fa-strecke-titel"></span><span class="k-zeiten-marke" id="fa-strecke-zeiten" hidden title="Zeiten vorhanden">&#9201;</span><span class="k-quad-punkte" id="fa-strecke-punkte" aria-hidden="true"></span></span>
         <span class="k-kb" id="fa-strecke-bild" style="background-image:url(img/strecke-bahn.jpg)"></span>
         <span class="k-ki" id="fa-strecke-info"></span>
         <span class="k-knopfreihe">
@@ -6293,6 +6300,8 @@
           <button type="button" class="k-knopf" id="fa-foto-weg" hidden>Foto löschen</button>
           <!-- v1.6.23: Fahrtrichtung der virtuellen Fahrt (nur im Modus Virtuell, Text setzt konsoleFahrenZeichnen). -->
           <button type="button" class="k-knopf" id="fa-richtung" hidden data-i18n-skip>Normal</button>
+          <!-- v1.7.130 BESTELLT: "Zeiten anzeigen" fuehrt zur Seite der Strecke unter Challenges (nur wenn es Zeiten gibt). -->
+          <button type="button" class="k-knopf" id="fa-zeiten" hidden>Zeiten anzeigen</button>
         </span>
       </div>
       <div class="k-kachel " id="fa-renn" role="button" tabindex="0" data-quad="renntyp">
@@ -7525,6 +7534,11 @@
       <p class="dank-quelle" data-i18n-skip><a href="https://skfb.ly/pMuFP" target="_blank" rel="noopener noreferrer">skfb.ly/pMuFP</a> &middot; img/autos/audirs5/LIZENZ.txt</p>
       <p class="muted">Porsche 992 GT3 R: Modell &#8222;Porsche 992 GT3 R&#8220; von vecarz (Sketchfab), Creative Commons Namensnennung - Nicht kommerziell - Weitergabe unter gleichen Bedingungen 4.0 (CC BY-NC-SA 4.0). F&#252;r OmegaSim umgewandelt und verkleinert, Fahrdaten gesch&#228;tzt. Marken und Logos auf der Lackierung geh&#246;ren ihren Inhabern.</p>
       <p class="dank-quelle" data-i18n-skip><a href="https://skfb.ly/pIJOp" target="_blank" rel="noopener noreferrer">skfb.ly/pIJOp</a> &middot; img/autos/p992gt3r/LIZENZ.txt</p>
+      <p class="muted">Mustang GT3: Modell „Mustang GT3-77“ von toddeppe (Sketchfab), Creative Commons Namensnennung 4.0 (CC BY 4.0). Für OmegaSim umgewandelt und verkleinert, Fahrdaten geschätzt. Marken und Logos auf der Lackierung gehören ihren Inhabern.</p>
+      <p class="muted">Formel 2026: Modell „NEW F1 CAR 2026 NEW CAR“ von Abu Saif (Sketchfab), Creative Commons Namensnennung 4.0 (CC BY 4.0). Für OmegaSim umgewandelt, verkleinert und neu lackiert, Fahrdaten geschätzt.</p>
+      <p class="dank-quelle" data-i18n-skip><a href="https://sketchfab.com/3d-models/mustang-gt3-77-00d3930b7f384859bef0ec32eacd74fe" target="_blank" rel="noopener noreferrer">sketchfab.com/3d-models/mustang-gt3-77</a> &middot; img/autos/mustanggt3/LIZENZ.txt</p>
+      <p class="muted">Bäume und Deko der virtuellen Fahrt: „Tree low poly lowpoly“ von 00amza, „Tree Animate“ von RandyGF und „Race Track/ Stadium Viewing Stand and Seating“ von William Prosser (alle Sketchfab, Creative Commons Namensnennung 4.0, CC BY 4.0), für OmegaSim umgewandelt und verkleinert. Der Reifenstapel ist selbst gebaut nach dem Vorbild von „Race track tire wall“ von Jack Kelly (Sketchfab); vom Vorbild ist nichts übernommen.</p>
+      <p class="dank-quelle" data-i18n-skip><a href="https://sketchfab.com/3d-models/tree-low-poly-lowpoly-73201f05280d48dcb10ed4ca362d69f8" target="_blank" rel="noopener noreferrer">00amza</a> &middot; <a href="https://sketchfab.com/3d-models/tree-animate-f0f9eb5e6c104bbb8e1f41c97019e6f2" target="_blank" rel="noopener noreferrer">RandyGF</a> &middot; <a href="https://sketchfab.com/3d-models/race-track-stadium-viewing-stand-and-seating-f47b51bcda6e449495795c66eb7089a9" target="_blank" rel="noopener noreferrer">William Prosser</a> &middot; <a href="https://sketchfab.com/3d-models/race-track-tire-wall-32391f2710b846e58f7b998dee618acb" target="_blank" rel="noopener noreferrer">Jack Kelly</a> &middot; img/baeume/*/LIZENZ.txt, img/deko/*/LIZENZ.txt</p>
       <p class="muted">Strecke T&ouml;rnerschleife 2.0: Streckenlayout von Driftstrecken.de (driftstrecken.de), schriftlich freigegeben am 18.11.2026 f&uuml;r OmegaSim unter Nennung der Urheberrechte; Umsetzung Gnen54.</p>
       <p class="muted">Der RC Stunt Copter in der virtuellen Fahrt: Modell &bdquo;RcHeli&ldquo; (TREX&nbsp;700) von Belzar Sirus (Sketchfab), Creative Commons Namensnennung 4.0 (CC BY 4.0). Umgewandelt mit tools/blend_to_vf.py (Koordinaten gedreht, Materialfarben als Eckenfarben, Massstab 1:50).</p>
       <p class="dank-quelle" data-i18n-skip><a href="https://skfb.ly/6BDFN" target="_blank" rel="noopener noreferrer">skfb.ly/6BDFN</a> &middot; img/vf/LIZENZ.txt</p>
@@ -7556,6 +7570,28 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.7</span></b></p>
       <ul class="muted" id="patchnotes-17" style="padding-left:20px; line-height:1.7">
+        <li>Virtuell: Das RC Flugzeug startet wieder. Der Ladebildschirm wartete auf die R&#228;der der Autos, die das Flugzeug gar nicht braucht, und hing deshalb bis zu einer Minute. Jetzt ist es nach wenigen Sekunden startklar.</li>
+        <li>Virtuell: Neu im Training ist ein RC Flugzeug (noch in Arbeit). Es steht auf einem Fahrwerk mit Spornrad: die R&#228;der drehen sich, das Spornrad lenkt mit dem Seitenruder, beim Anrollen hebt sich das Heck, dann hebt es ab. Der Gashebel bleibt wie am RC-Sender stehen. Zu hart aufgesetzt springt es oder geht zu Bruch, ebenso mit der Fl&#228;chenspitze, dem Propeller oder einem Kopfstand. Das Modell ist selbst gebaut. Pacejka (wie echte CH Autos) f&#252;hlt sich auf den Geraden weniger schnell an: weniger Endtempo und Beschleunigung, daf&#252;r etwas mehr Griff in den Kurven, die Rundenzeiten bleiben gleich.</li>
+        <li>Virtuell: Pacejka (wie echte CH Autos) neu abgeglichen mit den neuen Zeiten auf euren eigenen Strecken (echt und virtuell auf derselben Strecke): virtuell war es rund 19 % zu schnell, jetzt etwa so schnell wie das echte Auto (Tempo und Griff etwas niedriger). Die TV-Kamera h&#228;ngt nicht mehr: sie f&#228;hrt bis zum Schnitt mit dem Auto mit, auch dort, wo kein Kameraposten Platz hat, und h&#228;lt das Auto auch bei hohem Tempo im Bild. Die Motorhaubenkamera des Mustang sitzt weiter vorn. FAHREN: Die Strecken-Kachel zeigt ein kleines Uhr-Zeichen, wenn es f&#252;r die Strecke Zeiten gibt, und der neue Knopf &#8222;Zeiten anzeigen&#8220; &#246;ffnet die Seite der Strecke unter Challenges.</li>
+        <li>Virtuell: Der Porsche in Blau / Silber hat nur noch einen schwarzen Streifen statt zwei (wie Schwarz / Silber). Der K&#252;hlerauslass in der Fronthaube, die L&#252;ftung hinter dem Vorderrad und die Halter des Heckfl&#252;gels sind jetzt blau statt schwarz. In der Grafikstufe Performance bleiben diese Teile schwarz.</li>
+        <li>Virtuell (Ultra): Die Kunststoff-Bahn ist etwas dunkler (der Rand etwas weniger), und ihre Spiegelungen sind matter: Fenster und Zimmer spiegeln sich unscharf und weich statt klar wie in einem Spiegel, ohne harte Kanten und Flecken, und auch die Spiegelbilder der Autos auf Bahn und Boden sind weicher und etwas schw&#228;cher.</li>
+        <li>NPCs beim echten Fahren, Boxenstopp mit Tankort Streckenrand &#252;ber Querlage: Auf dem Teil vor dem Boxenteil f&#228;hrt der NPC jetzt langsamer und schon mit voller Querlage nach rechts, sodass er am Anfang des Boxenteils ganz rechts steht. Dort bremst er sofort und abrupt (Bremse in 0,1 s voll statt 0,35 s) und h&#228;lt m&#246;glichst noch auf demselben Teil, statt zwei bis drei Teile weiterzurollen. Die Querlage rechts geht dabei voll an das Auto, ohne die Begrenzung durch die Lenk-Einstellungen und die Option NPC: maximale Querlage.</li>
+        <li>Virtuell: Das Fahrgef&#252;hl Pacejka (wie echte CH Autos) ist jetzt auf die Rundenzeiten der echten Autos abgeglichen (WIP): Das Auto beschleunigt, bremst und f&#228;hrt auf den Geraden deutlich schneller (Tempofaktor 6 statt 1,15) und hat in den Kurven mehr Griff, sodass eine gute Runde auf Balkonia wie mit dem echten Auto etwa 16 s dauert (bisher etwa 28 s), Imolina etwa 4,6 s und Macaolo etwa 11,3 s. Die virtuellen NPCs fahren in Pacejka mit demselben Tempofaktor und Griff, bleiben also so stark wie bisher im Verh&#228;ltnis zu dir, und Zusammenst&#246;&#223;e rechnen mit dem echten Tempo. Die Medaillenzeiten der Challenges im Modus Virtuell sind jetzt dieselben wie beim echten Fahren (bisher 1,75-mal so lang). Das Fahrgef&#252;hl GT3 und die anderen bleiben unver&#228;ndert.</li>
+        <li>Behoben: Challenges &gt; Alle anzeigen lie&#223; die App im Modus Virtuell h&#228;ngen und schlie&#223;lich abst&#252;rzen (die Liste zeichnete sich ohne Ende neu). Jetzt &#246;ffnet die Liste sofort, eine drehende Ladeanimation zeigt, dass Strecken und Zeiten noch geladen werden, und danach erscheinen die Zeiten. Die Liste baut sich au&#223;erdem schneller auf, und virtuelle Strecken zeigen ihr Streckenbild. Virtuell: Ultra-Grafik gibt den Autos den Kunststoff-Look der echten Modelle (WIP): Der Lack spiegelt das Zimmer mit den Fenstern am richtigen Ort, von vorn wenig und an den Kanten stark, dazu ein kleiner, harter Glanzpunkt; Reifen und Scheiben bleiben wie bisher. Virtuell: Auf der Bahn liegt in Ultra jetzt vor allem feiner Staub statt K&#246;rnern und Fusseln (WIP): Er ist anfangs kaum zu sehen und wird mit der Fahrzeit mehr, macht die Bahn matter und heller, und wo die Autos fahren, wischen sie ihn weg, sodass sich eine gl&#228;nzende Ideallinie bildet; abseits davon staubt es langsam wieder ein. Nur Optik, das Fahrverhalten &#228;ndert sich nicht.</li>
+        <li>Virtuell: Ultra-Grafik wirkt echter (WIP): Helle Stellen wie Fenster und Sonnenglanz d&#252;rfen heller als Wei&#223; sein und bekommen einen weichen Lichthof, statt flach abgeschnitten zu werden. Bahn und Boden spiegeln jetzt das Zimmer mit W&#228;nden und Fenstern an der richtigen Stelle statt eines Himmels. Die Fenster leuchten die Autos als weiche Fl&#228;chenlichter an (wandernde Glanzstreifen auf Lack und Scheiben). Bahn, Randstreifen und Boden haben feines Relief und je nach Stelle mattere oder gl&#228;nzendere Oberfl&#228;che, dazu leichte Gebrauchsspuren (Staub, Fusseln, abgegriffene Stellen) und bei Rasenmatten die Knickfalten vom Aufrollen. Die Tiefenunsch&#228;rfe in Ultra ist entfernt, sie machte alles au&#223;er dem eigenen Auto unscharf; damit entf&#228;llt auch die Option Fotolinse (Ultra). Schneller: Ultra mit Fotolook braucht auf einem Laptop mit Intel-Grafik rund ein Drittel weniger Zeit je Bild, die Reifenspuren laden nur noch die neuen St&#252;cke hoch. Behoben: Not-Aus setzt die Fernsteuerung sauber zur&#252;ck; nach einer Pause springt die Zeitmessung nicht mehr; der DualSense sendet Licht und Vibration nach einem Fehler erneut; Bestzeiten ignorieren zu kurze Runden; Meisterschaft und Sitzungen z&#228;hlen ein Rennen nur einmal; Sounds stoppen beim Beenden zuverl&#228;ssig; virtuelle NPCs verbrauchen Sprit passend zur gefahrenen Strecke, im Derby fahren sie nicht an die Box, und nach einem Grafikfehler wird der Fotolook bei der n&#228;chsten Fahrt wieder versucht. Dazu weitere kleine Fehler und Speicherlecks in AR, Onboard-Aufnahme und Streckenvorschau.</li>
+        <li>Virtuell: Ultra-Grafik mit Fotolook (WIP): Die Szene bekommt Schatten in Ecken und unter den Autos, Bahn und Boden spiegeln Autos, W&#228;nde und Fenster, dazu Tiefenunsch&#228;rfe wie bei einem Foto (das eigene Auto bleibt scharf), leichte Vignette und feines Korn, und das Zimmer hat eine Decke. Neue Option Fotolinse (Ultra) unter Optionen &gt; Virtuell &gt; Grafik: Handy (Vorgabe), Kamera (st&#228;rker) oder Aus. Kostet auf einem Laptop mit Intel-Grafik rund 60 % mehr Rechenzeit je Bild; die Bildraten-Wache schaltet es bei Bedarf ab. Neues virtuelles Auto (WIP): Formel 2026, nach dem Modell &#8222;NEW F1 CAR 2026 NEW CAR&#8220; von Abu Saif (Sketchfab, CC BY 4.0), mit Formel-1-Motorklang 2026, vier Lackierungen ohne Marken (Original Nachtblau, Papaya / Blau, Rot / Wei&#223;, Silber / T&#252;rkis), w&#228;hlbarer Lackfarbe und leichter Fassung f&#252;r Performance; Fahrdaten gesch&#228;tzt. Virtuelle NPCs fahren an die Box (WIP): Sie verbrauchen Sprit und Reifen wie dein Auto, kommen rein, wenn der Tank nicht bis ins Ziel reicht oder die Reifen abgefahren sind, werden aufgebockt, tanken, bekommen neue Reifen und f&#228;deln erst bei freier Spur wieder ein; in der letzten Runde bleiben sie drau&#223;en, die Pflicht-Boxendurchfahrt gilt auch f&#252;r sie. Das HUD zeigt BOX, das Ergebnis die Boxenbesuche. Neue Seite Optionen &gt; Virtuelle NPCs mit Anzahl, NPC-St&#228;rke, Drivataren und dem Schalter f&#252;r die NPC-Boxenstopps. AR: Die Kn&#246;pfe hei&#223;en jetzt AR-Ausdruck (mit dem ausgedruckten Marker) und AR-Gyro. AR-Gyro (WIP) verfolgt das Handy jetzt in allen Richtungen: die Strecke bleibt auf dem Boden liegen, wenn du das Handy drehst, seitlich bewegst, hebst, senkst oder damit umhergehst, schwimmt beim schnellen Drehen nicht mehr hinterher und wird nach kurzem Verlust des Bodens an gemerkten Stellen wiedergefunden.</li>
+        <li>Virtuell (WIP): Am Porsche 992 GT3 R sind jetzt die Teile schwarz, die auch am echten Auto schwarz sind, egal welche Lackierung oder Lackfarbe: Frontsplitter, Seitenschweller, die L&#252;ftung hinter den Vorderr&#228;dern, der Lufteinlass vor den Hinterr&#228;dern, Gitter und Lamellen in den Front&#246;ffnungen, die Canards an der Front, die Rahmen der hinteren Seitenfenster und die Halter des Heckfl&#252;gels. In der Grafikstufe Performance bleiben jetzt auch Heckfl&#252;gel und Diffusor schwarz (bisher wurden sie mitlackiert).</li>
+        <li>Virtuell (WIP): Am Porsche 992 GT3 R stehen keine echten Markennamen mehr: Auf der Heckscheibe steht bORSCH3 statt PORSCHE, auf den Reifen FRANELLI und F NULLA statt der Reifenmarke, auf der Haube sitzt ein eigenes Wappen (Gold, rot-schwarze Streifen, kleiner L&#246;we, bORSCH3) und die grauen Schilder tragen bORSCH3. Das gilt f&#252;r alle Porsche-Lackierungen. Die Lackierung &#8222;Orange / Grau&#8220; hat dazu erfundene Sponsoren in der Art des Fotos: LYONSPEED GP unten an der T&#252;r, Carlotta MANAGEMENT auf der T&#252;r und FALKO zwischen T&#252;r und Vorderrad, auf beiden Seiten lesbar.</li>
+        <li>Virtuell (WIP): Die Porsche-Lackierung &#8222;Orange / Grau&#8220; ist &#252;berarbeitet und n&#228;her am Foto des Lionspeed-GP-911 #24: vorn trennt jetzt eine gerade Schr&#228;glinie Orange und Grau (von unter dem rechten Scheinwerfer quer &#252;ber die Haube zur linken A-S&#228;ule; links ist die Front bis zur T&#252;r orange, rechts sitzt der Scheinwerfer im Grau), hinten eine Schr&#228;glinie von der Heckscheibe zur Sch&#252;rze. Hinter beiden T&#252;ren und auf dem Dach prangt ein schwarzer L&#246;wenkopf im Stammesstil mit wehender M&#228;hne, dazu kleine graue Schwalben. Weiterhin ohne Markennamen, Nummern und Team-Logos.</li>
+        <li>Virtuell (WIP): Der Porsche 992 GT3 R hat eine neue Lackierung &#8222;Orange / Grau&#8220; nach dem Foto des 911 GT3 R #24, ohne Markennamen, Nummern und Team-Logos: hellgrau mit orangeroter Front (Sto&#223;f&#228;nger, Kotfl&#252;gel unter den Scheinwerfern, Haubenspitze) und orangerotem Heck, eine schwarze M&#228;hne aus geschwungenen Pinselstrichen um die Hinterr&#228;der, schwarze Kratzer auf dem Dach und kleine graue Pfeilspitzen. W&#228;hlbar unter Lackfarbe.</li>
+        <li>Virtuell (WIP): Auf dem Rasenboden wirbelt das Auto neben der Bahn erdbraunen Staub auf (mehr mit Tempo und beim Rutschen, im Regen wenig). Die &#8222;Mauern an der Strecke&#8220; stehen jetzt gut 1,6 m hinter dem Randstein und sehen aus wie an einer echten Rennstrecke: Betonmauer mit Fangzaun oder doppelte Leitplanke mit Fangzaun dahinter (wie an der Nordschleife), ohne rot-wei&#223;e Streifen; B&#228;ume r&#252;cken dahinter. NPCs mit Drivatar tragen einen Helm mit dem Namen der Person im Ergebnis, auf der Zeittafel und auf dem Siegerbild; das virtuelle Ergebnis zeigt jetzt auch das Feld. Der RC-Heli zerbricht beim Crash: Rotorbl&#228;tter fliegen davon, Heckausleger, Haube und Kufen brechen ab, Splitter springen, alles kippt und rollt nach echter Physik und bleibt liegen, der Rumpf qualmt; nach gut 4 Sekunden steht er wieder auf der Bahn. Der Mustang GT3 hat als &#8222;Original&#8220; wieder eine Lackierung im Stil des Vorstellungsautos, ohne Markennamen: vorn wei&#223;, hinten dunkelblau, Schr&#228;gstreifen in Rot, Wei&#223; und Blau, hellblaue Pfeile auf Haube, Dach und Heck; schwarz sind die Front zwischen den Scheinwerfern, Grillrahmen, Frontlippe, Schweller, Heckblende und Diffusor (auch mit einer Lackfarbe). Neu als zweite Lackierung &#8222;Indigo&#8220; (nach dem Foto des Mustang GT3 #64, ohne Nummern und Schriftz&#252;ge): indigo mit hellblauer Schraffur auf Haube und Kotfl&#252;geln, wei&#223;es Heck mit einem Verlauf aus wei&#223;en Linien, rote Heckecken und ein wei&#223;er Streifen unten an der Seite. Dabei behoben: alle Mustang-Texturen sa&#223;en gespiegelt, deshalb waren R&#252;cklichter grau und die Scheiben fleckig; die Reifen tragen keine Markenschrift mehr.</li>
+        <li>Virtuell aufger&#228;umt (WIP): Neues Men&#252; Optionen &gt; Strecke und Umgebung mit Fahrbahn, Boden, B&#228;umen, Waldpostern, Tageszeit und Himmel; Grafik (Ultra/Quality/Performance, Rauch), Kamera und Anzeigen stehen jetzt unter Optionen &gt; Grafik. Neu dort: &#8222;Mauern an der Strecke&#8220; (ab Werk aus) stellt Betonmauern knapp hinter dem Randstein auf beide Seiten der gebauten Bahn, mit Ansto&#223;en; wo sie auf die Bahn k&#228;me oder Deko steht, bleibt eine L&#252;cke. Deko l&#228;sst sich nicht mehr auf die Fahrbahn stellen: die Pr&#252;fung deckt jetzt den ganzen Grundriss ab, St&#252;cke auf der Bahn (etwa nach einer Strecken&#228;nderung) sind im Editor rot und werden virtuell nicht gebaut. Der Mustang hat statt der Folie eine einfarbige Lackierung (Lackfarbe w&#228;hlbar), die Waldposter reichen bis zum Boden (kein grauer Streifen mehr), und das Schild &#8222;Virtuell WIP&#8220; unten links ist weg.</li>
+        <li>Neue Assets (WIP): Der Mustang GT3 (Modell &#8222;Mustang GT3-77&#8220; von toddeppe, Sketchfab, CC BY 4.0) steht als Auto in der virtuellen Garage, mit V8-Klang; Fahrdaten gesch&#228;tzt. Unter Optionen &gt; Darstellung &gt; Bahn und Umgebung &gt; &#8222;B&#228;ume&#8220; gibt es jetzt auch &#8222;Laubb&#228;ume&#8220; (&#8222;Tree Animate&#8220; von RandyGF, CC BY 4.0): drei B&#228;ume, deren Kronen im Wind wiegen, in Performance leichter. Im Deko-Editor neu: &#8222;Stadion&#8220; (Trib&#252;ne von William Prosser, CC BY 4.0) und &#8222;Reifenstapel&#8220; (selbst gebaut nach dem Vorbild von Jack Kelly), beide mit Ansto&#223;en. Quellen stehen in den Credits.</li>
+        <li>Neue B&#228;ume (WIP): &#8222;Tree low poly lowpoly&#8220; von 00amza (Sketchfab, CC BY 4.0), zwei Laubb&#228;ume mit Blattkarten. Unter Optionen &gt; Darstellung &gt; Bahn und Umgebung hat &#8222;B&#228;ume&#8220; jetzt drei Stufen: Modellb&#228;ume (wie bisher), Low-Poly (diese B&#228;ume an denselben Orten, in Performance halb so viele) und Aus; wirkt sofort. Im Deko-Editor gibt es den &#8222;Baum&#8220; zum Setzen auf jedem Boden, mit Stamm zum Ansto&#223;en.</li>
+        <li>Drivatare jetzt auch im virtuellen Fahren (WIP): Jeder virtuelle NPC bekommt einen Drivatar dieser Strecke (schnellster zuerst) und f&#228;hrt auf jedem Bahnteil so schnell, dass er dort die Zeit der Person erreicht, schon ab der ersten Runde, und misst Runde f&#252;r Runde nach. F&#252;r diese NPCs ersetzt das die NPC-St&#228;rke; unter Gelb und in der Einf&#252;hrungsrunde wirkt es nicht. Schalter und Namen in der Garage bei den NPCs (&#8222;Drivatare&#8220;, ab Werk an), nur gebaute Strecken in normaler Richtung. Waldposter: unter Optionen &gt; Darstellung &gt; Bahn und Umgebung l&#228;sst sich statt der gemalten Bilder ein echtes Waldfoto w&#228;hlen (Birken in Maine, Wikimedia Commons, CC0); gilt sofort, auch w&#228;hrend der Fahrt.</li>
+        <li>Virtuelles Fahren: Die B&#228;ume lassen sich ausblenden (Optionen &gt; Darstellung &gt; Bahn und Umgebung &gt; &#8222;B&#228;ume&#8220;, ab Werk an). Nur auf Rasen; aus gibt freie Sicht und etwas mehr Bildrate auf dem Handy, die Grasb&#252;schel bleiben. Wirkt sofort, auch w&#228;hrend der Fahrt.</li>
+        <li>Virtuelle Grafik realistischer, ohne den Performance-Modus auf dem Handy zu bremsen: Im Zimmer sind die W&#228;nde am Boden und in den Ecken dunkler, die Fenster hell wie der Himmel drau&#223;en, am Boden liegen Sonnenflecken der Scheiben und ein Himmelsschein (je Tageszeit, auch in Performance, ein Zeichenaufruf). Kein Schatten mehr neben der Bahn (sie liegt flach auf). Randsteine mit Profil (abgerundete, dunklere Kanten) und etwas gl&#228;nzender, die Bahn spiegelt das Umfeld satiniert. Dielenfugen ohne Rotstich. In Quality ein weicher Kontaktschatten unter jedem Auto. Rasen wird zur Modellanlage im Zimmer: W&#228;nde mit Waldpostern, Modellb&#228;ume aus Schaumstoff-Klumpen und Modelltannen in Gruppen an der Strecke, Streugras-Flock und feine Grasb&#252;schel, die (wie im Modell) stillstehen.</li>
+        <li>Drivatare (WIP): Aus den Zeiten je Bahnteil der schnellsten Runde entsteht ein Drivatar, von selbst beim Hochladen eigener Zeiten (Challenges, Community, Streckenzeiten) und beim Laden fremder Spuren (Schalter unter Optionen &gt; Online, ab Werk an). In der Garage hat jedes echte NPC-Auto unter &#8222;KI-Pers&#246;nlichkeit&#8220; die Zeile &#8222;Drivatar&#8220; und den Knopf &#8222;Online-Drivatare laden&#8220;: der NPC misst seine Teilzeiten und f&#228;hrt dort schneller, wo die Person im Verh&#228;ltnis schneller war, und dort langsamer, wo sie vorsichtig war (85 bis 104 %, nie unter Gelb, in der Box oder in der Startrunde). Streckenzeiten schicken die Spur jetzt mit (Apps Script neu bereitstellen). Virtuelle NPCs: NPC-St&#228;rke Leicht (wie bisher), Mittel (rund 12 % schneller) und Dynamisch (Gummiband). Virtuelle Garage: Tageszeit, Himmel und Wetter statt der Bestenliste. Deko-Editor: &#8222;Alle l&#246;schen&#8220; (zweimal tippen), Leeren und Zufallsstrecke entfernen auch die Deko, der Pfeil der Startampel zeigt in Fahrtrichtung. Grafik: weiche, runde Schattenr&#228;nder statt Treppen (Quality und Ultra), im Zimmer kein Dunst mehr &#252;ber dem Boden und ein Fotolook (Kontrast, Farbe, drinnen etwas w&#228;rmer), ohne zus&#228;tzlichen Rechendurchgang. Die TV-Kamera zuckt nicht mehr (Kamerafahrt stufenlos, Blick weich). Gyro-AR: die Bodenverfolgung korrigiert langsamer, und die Senkrechte der Strecke wird zum Lagesensor gezogen (weniger Wackeln und Kippen). Challenges &#246;ffnen schneller (weniger erzwungene Layouts).</li>
         <li>NPC-Boxenstopp mit Tankort &#8222;Streckenrand &#252;ber Querlage&#8220;: volle Querlage, ohne Tr&#228;gheit sofort gesetzt, und das Auto zieht schon ein Bahnteil vor seinem Platz an den Rand (gehalten wird weiter auf dem Platz). T&#246;rnerschleifen virtuell: graue Boxenmauer auf dem wei&#223;en Streifen zwischen Fahrbahn und Boxengasse, mit Aufprall. Wer ein laufendes virtuelles Rennen verl&#228;sst und zur&#252;ckkehrt, landet wieder im virtuellen Fahren statt im echten Cockpit. Die Startampel der App (5 &#215; 2 Lampen) bleibt in jeder Lage in ihrem Kasten, im Querformat auf dem Handy ragten die Lampen heraus. Audi RS5 (und K&#228;fer, Spider) im Performance-Modus: die leichte Fassung beh&#228;lt die Beschriftung (DEKRA, 51, Castrol), statt sie zu verschmieren. Community: In der virtuellen Liste stehen immer alle T&#246;rnerschleifen; jede Strecke hat &#8222;Zeit fahren&#8220; (Liste und Streckenseite); &#8222;Alle zeigen&#8220; statt &#8222;Alle anzeigen&#8220;, und die Liste sortiert nach Spielern, Anzahl Zeiten oder Bahnl&#228;nge (nochmal tippen kehrt um). Challenges werden ab jetzt mit Pacejka gefahren (neue Bestenlisten). Apps Script bitte neu bereitstellen, sonst werden Pacejka-Zeiten der Challenges abgelehnt.</li>
         <li>Virtuelles Fahren: Die Scheinwerfer leuchten nachts deutlich heller, weiter und breiter (abends und bei Bew&#246;lkung etwas mehr als mittags). Mit Ultra-Grafik fehlte nachts der Lichtkegel auf der Fahrbahn ganz; er ist jetzt da.</li>
         <li>Virtuelles Fahren: Nachts sind die Sterne deutlich zu sehen (gr&#246;&#223;er, heller, etwas mehr), und &#8222;Bew&#246;lkt&#8220; ist klar vom klaren Himmel zu unterscheiden (grau verhangener Himmel, dichtere graue Wolken).</li>
@@ -11582,10 +11618,23 @@
           <b>Virtuell</b>
           <span>Steuerung, Strecke und Regeln, Geist, Ambiente.</span>
         </button>
+        <!-- v1.7.115 BESTELLT (04.12.2026): "there should be virtual npc options like there are normal npc options. you can also put
+             the difficulty option there". Inhalt baut vfOptionenSeite (60d-virtuell.js) beim Oeffnen. -->
+        <button class="misc-tile subpage-open" data-sub="opt-vnpc">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 30l4-9a4 4 0 0 1 4-3h16a4 4 0 0 1 4 3l4 9v6H8z"/><circle cx="15" cy="36" r="3"/><circle cx="33" cy="36" r="3"/><path d="M20 10h8M24 10v8" stroke="var(--bad)"/></svg>
+          <b>Virtuelle NPCs</b>
+          <span>Anzahl, Stärke, Drivatare, Boxenstopps.</span>
+        </button>
+        <!-- v1.7.93 BESTELLT: eigenes Untermenue fuer die Strecke (Boden, Baeume, Hintergrund, Tageszeit ...), Grafik in einem anderen. -->
+        <button class="misc-tile subpage-open" data-sub="opt-vstrecke">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 40l9-30M42 40l-9-30"/><path d="M24 12v4M24 22v5M24 33v6" stroke="var(--bad)"/><circle cx="38" cy="9" r="3"/></svg>
+          <b>Strecke und Umgebung</b>
+          <span>Fahrbahn, Boden, Bäume, Poster, Mauern, Tageszeit, Himmel.</span>
+        </button>
         <button class="misc-tile subpage-open" data-sub="opt-vdarstellung">
           <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 24s7-12 20-12 20 12 20 12-7 12-20 12S4 24 4 24z"/><circle cx="24" cy="24" r="6" stroke="var(--bad)"/></svg>
-          <b>Darstellung</b>
-          <span>Grafik, Fahrbahn, Boden, Tageszeit, Kamera.</span>
+          <b>Grafik</b>
+          <span>Ultra, Quality oder Performance, Rauch, Kamera, Anzeigen.</span>
         </button>
         <button class="misc-tile subpage-open" data-sub="opt-heli">
           <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12h36M24 12v5"/><path d="M14 24a10 7 0 0 1 10-7h4a8 8 0 0 1 8 8v2a3 3 0 0 1-3 3H19a5 5 0 0 1-5-6z"/><path d="M36 25h8M44 21v8" stroke="var(--bad)"/><path d="M18 30l-2 6M30 30l2 6M12 36h24"/></svg>
@@ -12026,10 +12075,22 @@
       <h2>Virtuell <span class="wip-tag">WIP</span></h2>
       <div class="vf-opt-seite" id="opt-virtuell-inhalt"></div>
     </div>
-    <!-- v1.7.38 BESTELLT: eigenes Untermenue "Appearance" (Darstellung) fuer Grafik, Fahrbahn, Boden, Tageszeit und Kamera. -->
+    <!-- v1.7.115: Virtuelle NPCs (Anzahl, Staerke, Drivatare, Boxenstopps). -->
+    <div class="card subpage" id="sub-opt-vnpc">
+      <button class="misc-back subpage-back" data-sub="">&larr; Optionen</button>
+      <h2>Virtuelle NPCs <span class="wip-tag">WIP</span></h2>
+      <div class="vf-opt-seite" id="opt-vnpc-inhalt"></div>
+    </div>
+    <!-- v1.7.93 BESTELLT: Strecke und Umgebung (Fahrbahn, Boden, Baeume, Poster, Mauern, Tageszeit, Himmel). -->
+    <div class="card subpage" id="sub-opt-vstrecke">
+      <button class="misc-back subpage-back" data-sub="">&larr; Optionen</button>
+      <h2>Strecke und Umgebung <span class="wip-tag">WIP</span></h2>
+      <div class="vf-opt-seite" id="opt-vstrecke-inhalt"></div>
+    </div>
+    <!-- v1.7.38 BESTELLT: eigenes Untermenue "Appearance" (Darstellung). v1.7.93: nur noch Grafik (Stufe, Rauch), Kamera, Anzeigen. -->
     <div class="card subpage" id="sub-opt-vdarstellung">
       <button class="misc-back subpage-back" data-sub="">&larr; Optionen</button>
-      <h2>Darstellung <span class="wip-tag">WIP</span></h2>
+      <h2>Grafik <span class="wip-tag">WIP</span></h2>
       <div class="vf-opt-seite" id="opt-vdarstellung-inhalt"></div>
     </div>
     <div class="card subpage" id="sub-opt-addon">
@@ -14257,6 +14318,9 @@
       <div class="opt-row"><div class="opt-label">Zeiten online synchronisieren
           <small>Aus (Standard): deine Zeiten bleiben auf diesem Ger&auml;t. Sie stehen trotzdem in derselben Liste wie die Online-Zeiten, markiert als &bdquo;nur lokal&ldquo;. An: gewertete Runden auf deinen Strecken gehen an die gemeinsame Liste, mit Streckencode, Streckenname, Rundenzeiten, Autoname, deinem Namen und einer zuf&auml;lligen Ger&auml;tekennung. Name und Strecke sind dann &ouml;ffentlich.</small></div>
         <label class="tgl"><input type="checkbox" id="on-sync" data-preset-skip><span></span></label></div>
+      <div class="opt-row"><div class="opt-label">Drivatare aus Online-Zeiten <span class="wip-tag">WIP</span>
+          <small>An (Standard): Jede hochgeladene eigene Zeit und jede geladene fremde Spur wird ein Drivatar: die schnellste Runde mit den Zeiten je Bahnteil. In der Garage kann jeder NPC unter &bdquo;KI-Pers&ouml;nlichkeit&ldquo; einen Drivatar fahren.</small></div>
+        <label class="tgl"><input type="checkbox" id="on-drivatar" data-preset-skip><span></span></label></div>
     </div>
     <div class="card subpage" id="sub-opt-stats">
       <button class="misc-back subpage-back" data-sub="">&larr; Optionen</button>
@@ -14506,9 +14570,13 @@
           <button type="button" class="tp-opt-knopf" data-deko="mauer">Mauer</button>
           <button type="button" class="tp-opt-knopf" data-deko="flutlicht">Flutlicht</button>
           <button type="button" class="tp-opt-knopf" data-deko="tribuene">Tribüne</button>
+          <button type="button" class="tp-opt-knopf" data-deko="baum">Baum</button>
+          <button type="button" class="tp-opt-knopf" data-deko="stadion">Stadion</button>
+          <button type="button" class="tp-opt-knopf" data-deko="reifen">Reifenstapel</button>
           <button type="button" class="tp-opt-knopf" id="track-deko-links" title="Nach links drehen (Q)" aria-label="Nach links drehen">&#10226; 15°</button>
           <button type="button" class="tp-opt-knopf" id="track-deko-rechts" title="Nach rechts drehen (E)" aria-label="Nach rechts drehen">15° &#10227;</button>
           <button type="button" class="tp-opt-knopf" id="track-deko-weg">Löschen</button>
+          <button type="button" class="tp-opt-knopf" id="track-deko-alle">Alle löschen</button>
           <button type="button" class="tp-opt-knopf primary" id="track-deko-fertig">Fertig</button>
         </div>
         <div class="tp-bar tp-actions">

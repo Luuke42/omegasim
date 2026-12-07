@@ -56,12 +56,28 @@
       K.push({ x: -0.5, z: 0, y0: 12, sx: D + 3, sy: 0.5, sz: L + 1, c: [0.86, 0.87, 0.89] });
       return K;
     } },
+    // v1.7.88 BESTELLT: "add these trees" - Low-Poly-Baum von 00amza (CC BY 4.0), gezeichnet von vfKbaumMalen (60d). Die Kaesten
+    // sind unsichtbar: der Stamm stoesst, die Krone zeigt den Platz in der Karte.
+    baum: { name: 'Baum', farbe: '#3f8f3a', baum: { hoch: 18 }, kaesten: () => [
+      { x: 0, z: 0, y0: 0, sx: 0.9, sy: 5, sz: 0.9, c: [0.4, 0.3, 0.2], kol: true, unsichtbar: true },
+      { x: 0, z: 0, y0: 6, sx: 9, sy: 0.1, sz: 9, c: [0.25, 0.5, 0.2], unsichtbar: true }] },
+    // v1.7.90 BESTELLT: "Stadium and tire wall as deko". Stadion = "Race Track/ Stadium Viewing Stand and Seating" von William
+    // Prosser (Sketchfab, CC BY 4.0, img/deko/stadion/LIZENZ.txt), Reifenstapel = selbst gebaut nach dem Vorbild von "Race
+    // track tire wall" von Jack Kelly (tools/reifenstapel.py). Beide gezeichnet von vfKbaumMalen (60d) aus ihren Modelldateien
+    // (Hoehe 1, skaliert auf modell.hoch); gedreht: Vorderseite des Modells bei -x wie die Tribuene. Die Kaesten sind
+    // unsichtbar: Grundriss in der Karte und Stosskasten.
+    stadion: { name: 'Stadion', farbe: '#7d8fb0', modell: { id: 'stadion', hoch: 16, gedreht: true }, kaesten: () => [
+      { x: 0, z: 0, y0: 0, sx: 16.2, sy: 16, sz: 39.3, c: [0.6, 0.6, 0.62], kol: true, unsichtbar: true }] },
+    reifen: { name: 'Reifenstapel', farbe: '#c8403a', modell: { id: 'reifen', hoch: 1.8, gedreht: true }, kaesten: () => [
+      { x: 0, z: 0, y0: 0, sx: 1.25, sy: 1.8, sz: 20, c: [0.7, 0.2, 0.2], kol: true, unsichtbar: true }] },
   };
-  const DEKO_REIHE = ['ampel', 'mauer', 'flutlicht', 'tribuene'];
+  const DEKO_REIHE = ['ampel', 'mauer', 'flutlicht', 'tribuene', 'baum', 'stadion', 'reifen'];
   // v1.7.70 BESTELLT: "Die Richtung, in die Deko-Assets aufgestellt werden, sollte im Editor klar werden." Vorderseite im
   // eigenen System (x quer, z laengs): Tribuene und Flutlicht schauen nach -x (zur Fahrbahn), die Lampen der Startampel
   // nach -z (zu den anfahrenden Autos). Die Mauer hat keine Vorderseite (Linie in Laengsrichtung).
-  const DEKO_VORN = { ampel: [0, -1], tribuene: [-1, 0], flutlicht: [-1, 0], mauer: null };
+  // v1.7.78 GEMELDET: "Ampel mit Pfeil entgegen Startrichtung ist sehr verwirrend" - der Pfeil der Startampel zeigt jetzt in
+  // Fahrtrichtung (wie die Strecke laeuft), nicht mehr dorthin, wohin die Lampen leuchten.
+  const DEKO_VORN = { ampel: [0, 1], tribuene: [-1, 0], flutlicht: [-1, 0], mauer: null, baum: null, stadion: [-1, 0], reifen: null };
   var dekoModus = null;   // { typ, sel } im Editor; var: der Klick-Handler in 60-track.js liest es
 
   function dekoSchluessel(tiles) {
@@ -116,17 +132,35 @@
       return { ecken: e, kol: !!K.kol, c: K.c, x: cx, y: cy, h: o.h, L: K.sz, B: K.sx, hoch: K.y0 + K.sy };
     });
   }
+  // Kleinster Abstand des Punkts (qx, qy) zur Mittellinie pts (Strecken zwischen den Punkten, nicht nur die Punkte).
+  function dekoAbstBahn(qx, qy, pts) {
+    let best = Infinity;
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[i], b = pts[i + 1 < pts.length ? i + 1 : i];
+      const ux = b.x - a.x, uy = b.y - a.y, l2 = ux * ux + uy * uy;
+      const t = l2 > 1e-9 ? Math.max(0, Math.min(1, ((qx - a.x) * ux + (qy - a.y) * uy) / l2)) : 0;
+      const dx = a.x + ux * t - qx, dy = a.y + uy * t - qy, d2 = dx * dx + dy * dy;
+      if (d2 < best) best = d2;
+    }
+    return Math.sqrt(best);
+  }
   // Steht ein Stueck auf Fahrbahn oder Randstein? (Ampel: nur ihre Pfosten zaehlen.)
+  // v1.7.93 BESTELLT: "Make sure deko/props cannot be placed on the track". Vorher wurden nur Mitte und Rand jedes Kastens mit den
+  // Punkten der Mittellinie verglichen - bei langen geraden Teilen liegen die Punkte weit auseinander, und ein Kasten konnte
+  // dazwischen auf die Fahrbahn ragen. Jetzt: ein Raster ueber den ganzen Grundriss (alle 2 Einheiten, Rand eingeschlossen)
+  // gegen die Strecken zwischen den Punkten.
   function dekoAufBahn(d, pts, halb, kerb) {
-    const grenze = halb + kerb + 0.6, g2 = grenze * grenze;
+    const grenze = halb + kerb + 0.6;
     for (const K of dekoGrundriss(d, pts, halb)) {
       if (d.art === 'ampel' && !K.kol) continue;
-      const e = K.ecken, proben = [[K.x, K.y]];
-      for (let i = 0; i < 4; i++) {
-        const a = e[i], b = e[(i + 1) % 4], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 2));
-        for (let s = 0; s < n; s++) proben.push([a[0] + (b[0] - a[0]) * s / n, a[1] + (b[1] - a[1]) * s / n]);
+      const e = K.ecken, nu = Math.max(1, Math.ceil(K.B / 2)), nv = Math.max(1, Math.ceil(K.L / 2));
+      for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) {
+        // bilinear zwischen den vier Ecken (Reihenfolge wie dekoGrundriss: [-1,-1], [1,-1], [1,1], [-1,1])
+        const u = i / nu, v = j / nv;
+        const qx = (e[0][0] * (1 - u) + e[1][0] * u) * (1 - v) + (e[3][0] * (1 - u) + e[2][0] * u) * v;
+        const qy = (e[0][1] * (1 - u) + e[1][1] * u) * (1 - v) + (e[3][1] * (1 - u) + e[2][1] * u) * v;
+        if (dekoAbstBahn(qx, qy, pts) < grenze) return true;
       }
-      for (const q of proben) for (const p of pts) { const dx = p.x - q[0], dy = p.y - q[1]; if (dx * dx + dy * dy < g2) return true; }
     }
     return false;
   }
@@ -145,7 +179,7 @@
     }
     const a = (x - B.x) * F[0] + (y - B.y) * F[1], b = (x - B.x) * R[0] + (y - B.y) * R[1];
     // Tribuene und Flutlicht schauen zur Fahrbahn (ihre Vorderseite ist links im eigenen System).
-    const w = (art === 'tribuene' || art === 'flutlicht') && b < 0 ? 180 : 0;
+    const w = (art === 'tribuene' || art === 'flutlicht' || art === 'stadion') && b < 0 ? 180 : 0;
     return { art, k, a, b, w };
   }
 
@@ -161,10 +195,13 @@
     const g = trackEditorGeo, halb = dekoHalb(), sel = dekoModus ? dekoModus.sel : -1;
     let h = '<g class="tp-deko" transform="translate(' + g.ox.toFixed(2) + ' ' + g.oy.toFixed(2) + ')">';
     liste.forEach((d, i) => {
-      const fb = DEKO_ARTEN[d.art].farbe;
+      // v1.7.93: Stuecke, die (nach einer Aenderung der Strecke) auf der Fahrbahn liegen, rot gestrichelt - sie werden in der
+      // virtuellen Fahrt nicht gebaut (vfDekoBauen).
+      const auf = dekoAufBahn(d, pts, halb, TRACK_KERB_W);
+      const fb = auf ? '#e0463c' : DEKO_ARTEN[d.art].farbe;
       for (const K of dekoGrundriss(d, pts, halb)) {
         const pkt = K.ecken.map((e) => e[0].toFixed(1) + ',' + e[1].toFixed(1)).join(' ');
-        h += '<polygon points="' + pkt + '" fill="' + fb + '" fill-opacity="' + (K.kol ? 0.95 : 0.55) + '" stroke="' + (i === sel ? '#ffe14d' : '#0b0d12') + '" stroke-width="' + (i === sel ? 1.2 : 0.4) + '"/>';
+        h += '<polygon' + (auf ? ' class="tp-deko-aufbahn"' : '') + ' points="' + pkt + '" fill="' + fb + '" fill-opacity="' + (auf ? 0.35 : K.kol ? 0.95 : 0.55) + '" stroke="' + (i === sel ? '#ffe14d' : auf ? '#e0463c' : '#0b0d12') + '" stroke-width="' + (i === sel ? 1.2 : auf ? 0.8 : 0.4) + '"' + (auf ? ' stroke-dasharray="1.5 1"' : '') + '/>';
       }
     });
     // Richtung: Pfeil von der Mitte zur Vorderseite (weiss auf dunklem Rand), bei der Mauer eine Linie in Laengsrichtung.
@@ -199,7 +236,10 @@
     const z = $('track-deko-info');
     if (z) {
       const n = dekoListe(currentTrackTiles).length;
-      z.textContent = (dekoModus.sel >= 0 ? t('Ausgewählt: tippe auf die Karte, um es dorthin zu setzen.') : dekoModus.typ ? t('Tippe auf die Karte, um es zu setzen.') : t('Objekt wählen oder antippen.')) + ' ' + t('{n} Objekte').replace('{n}', n);
+      const pts = dekoPts(), halb = dekoHalb();
+      const auf = pts ? dekoListe(currentTrackTiles).filter((d) => dekoAufBahn(d, pts, halb, TRACK_KERB_W)).length : 0;
+      z.textContent = (dekoModus.sel >= 0 ? t('Ausgewählt: tippe auf die Karte, um es dorthin zu setzen.') : dekoModus.typ ? t('Tippe auf die Karte, um es zu setzen.') : t('Objekt wählen oder antippen.')) + ' ' + t('{n} Objekte').replace('{n}', n)
+        + (auf ? ' ' + t('{n} auf der Fahrbahn (rot, wird nicht gebaut)').replace('{n}', auf) : '');
     }
   }
   function dekoStart() {
@@ -253,6 +293,26 @@
     liste[dekoModus.sel] = neu;
     dekoSpeichern(currentTrackTiles, liste); refreshTrackPreview(); dekoLeisteZeigen();
   }
+  // v1.7.78 BESTELLT: "alle zu entfernen" / "reset all Knopf". Zweimal tippen (der erste Tipp fragt nach).
+  let dekoAlleFrage = 0;
+  function dekoAlleLoeschen() {
+    if (!dekoModus) return;
+    const n = dekoListe(currentTrackTiles).length;
+    if (!n) { showHudToast(t('Keine Deko auf dieser Strecke')); return; }
+    if (Date.now() - dekoAlleFrage > 3000) { dekoAlleFrage = Date.now(); showHudToast(t('Nochmal tippen: alle {n} Objekte entfernen').replace('{n}', n)); return; }
+    dekoAlleFrage = 0;
+    dekoModus.sel = -1;
+    dekoSpeichern(currentTrackTiles, []);
+    refreshTrackPreview(); dekoLeisteZeigen();
+    showHudToast(t('Alle Deko entfernt'));
+  }
+  // v1.7.78 BESTELLT: "beim Leeren der Strecke oder Zufallsbutton soll auch Deko verschwinden". Vor dem Wechsel gerufen: die
+  // Deko der bisherigen Strecke faellt weg und wandert nicht auf die neue mit (dekoStreckeGeaendert).
+  function dekoVerwerfen() {
+    try { dekoSpeichern(currentTrackTiles, []); } catch (e) { /* egal */ }
+    dekoLetzterSchluessel = null;
+    if (dekoModus) dekoModus.sel = -1;
+  }
   function dekoLoeschen() {
     if (!dekoModus || dekoModus.sel < 0) return;
     const liste = dekoListe(currentTrackTiles);
@@ -270,6 +330,7 @@
   if ($('track-deko-links')) $('track-deko-links').onclick = () => dekoDrehen(-15);
   if ($('track-deko-rechts')) $('track-deko-rechts').onclick = () => dekoDrehen(15);
   if ($('track-deko-weg')) $('track-deko-weg').onclick = () => dekoLoeschen();
+  if ($('track-deko-alle')) $('track-deko-alle').onclick = () => dekoAlleLoeschen();   // v1.7.78
   document.querySelectorAll('#track-deko-leiste [data-deko]').forEach((b) => { b.onclick = () => dekoTyp(b.dataset.deko); });
   window.addEventListener('keydown', (e) => {
     if (!dekoModus || !document.body.classList.contains('track-fs')) return;
@@ -285,7 +346,7 @@
     const liste = dekoListe(tiles);
     if (!liste.length) return null;
     const pts = trackGeschlossen(trackCenterline(tiles)), halb = typeof vfHalbW === 'function' ? vfHalbW() : TRACK_HALF_W;
-    const a = [], kasten = [], orte = [], lampen = { an: [[], [], [], [], []], aus: [[], [], [], [], []] }, licht = { punkte: [], flecken: [] };
+    const a = [], kasten = [], orte = [], baeume = [], lampen = { an: [[], [], [], [], []], aus: [[], [], [], [], []] }, licht = { punkte: [], flecken: [] };
     let ziel = a;   // v1.7.68: Lampen der Startampel in eigene Felder (an/aus je Lampe)
     const flaeche = (P, c) => { for (const i of [0, 1, 2, 0, 2, 3]) ziel.push(P[i][0], P[i][1], P[i][2], c[0], c[1], c[2]); };
     const kasten6 = (ecke, y0, y1, s) => {
@@ -295,9 +356,13 @@
       flaeche([ecke(-1, y0, -1), ecke(-1, y0, 1), ecke(-1, y1, 1), ecke(-1, y1, -1)], s(0.7));
       flaeche([ecke(1, y0, -1), ecke(1, y0, 1), ecke(1, y1, 1), ecke(1, y1, -1)], s(0.92));
     };
+    const kerb = typeof TRACK_KERB_W === 'number' ? TRACK_KERB_W : 2.2;
     for (const d of liste) {
       const o = dekoOrt(d, pts);
       if (!o) continue;
+      // v1.7.93 BESTELLT: "Make sure deko/props cannot be placed on the track" - auch alte oder nach einer Streckenaenderung
+      // verrutschte Stuecke: was in der virtuellen Strecke auf Fahrbahn oder Randstein laege, wird nicht gebaut.
+      if (dekoAufBahn(d, pts, halb, kerb)) continue;
       const r = o.h * Math.PI / 180, F = [Math.sin(r), -Math.cos(r)], R = [Math.cos(r), Math.sin(r)];
       let rad = 0;
       for (const K of DEKO_ARTEN[d.art].kaesten(halb)) {
@@ -310,7 +375,7 @@
           ziel = lampen.an[li]; kasten6(ecke, y0, y1, (f) => [Math.min(1, 1.0 * f), 0.16 * f, 0.1 * f]);
           ziel = lampen.aus[li]; kasten6(ecke, y0, y1, (f) => [0.26 * f, 0.04 * f, 0.04 * f]);
           ziel = a;
-        } else kasten6(ecke, y0, y1, s);
+        } else if (!K.unsichtbar) kasten6(ecke, y0, y1, s);
         if (K.kol) {
           const cx = o.x + R[0] * K.x + F[0] * K.z, cy = o.y + R[1] * K.x + F[1] * K.z;
           kasten.push({ x: cx, y: cy, h: o.h, L: K.sz, B: K.sx, r: Math.hypot(K.sx, K.sz) / 2 });
@@ -318,6 +383,10 @@
         rad = Math.max(rad, Math.hypot(K.x, K.z) + Math.hypot(K.sx, K.sz) / 2);
       }
       orte.push([o.x, o.y, rad]);
+      if (DEKO_ARTEN[d.art].baum) baeume.push([o.x, o.y, o.h, DEKO_ARTEN[d.art].baum.hoch, (d.k + Math.round(Math.abs(d.a))) % 2, null]);   // v1.7.88
+      // v1.7.90: Modelle aus Dateien; Winkel im Sinn des Shaders (Modell +x = rechts im eigenen System).
+      const M = DEKO_ARTEN[d.art].modell;
+      if (M) baeume.push([o.x, o.y, M.gedreht ? -o.h : o.h, M.hoch, 0, M.id]);
       // v1.7.70 BESTELLT: "Flutlichter sollten richtiges Licht haben (so wie Autos)": Leuchtpunkte an den Lampen und ein
       // Lichtfleck auf dem Boden vor dem Mast (additiv, wie Scheinwerfer und Lichtkegel der Autos).
       if (d.art === 'flutlicht') {
@@ -328,7 +397,7 @@
         licht.flecken.push({ x: o.x + R[0] * -15 + F[0] * 0, y: o.y + R[1] * -15, R, F, quer: 17, laengs: 23 });
       }
     }
-    return a.length ? { daten: a, kasten, orte, lampen: lampen.an.some((x) => x.length) ? lampen : null, licht: licht.punkte.length ? licht : null } : null;
+    return (a.length || baeume.length) ? { daten: a, kasten, orte, baeume, lampen: lampen.an.some((x) => x.length) ? lampen : null, licht: licht.punkte.length ? licht : null } : null;
   }
   // Auto (Mitte, Kurs, Laenge, Breite) gegen Kasten k: Eindringtiefe und Normale vom Kasten zum Auto, sonst null.
   function vfDekoKontakt(ax, ay, ah, L, B, k) {
@@ -429,6 +498,182 @@
     gl.depthMask(true); gl.disable(gl.BLEND);
     gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
     vfTzSetzen(gl, L);
+  }
+
+  // ---- Mauern an der Strecke (v1.7.93, v1.7.95 echter) ----
+  // BESTELLT (v1.7.93): "Include an option where walls are automatically placed close to the track". Auf Wunsch (Optionen >
+  // Strecke und Umgebung > Mauern an der Strecke) laeuft auf beiden Seiten eine Begrenzung hinter dem Randstein mit, mit
+  // Stosskaesten wie die Deko (vfDekoStoss). Ausgelassen wird, wo sie auf eine andere Stelle der Bahn kaeme (enge
+  // Innenkurven, nahe Geraden, Kreuzungen) und wo Deko steht. In der Boxenbucht rueckt sie um die Buchttiefe nach aussen.
+  // v1.7.95 BESTELLT: "the walls should be a bit further away and look much more realistic. Eg you can remove the white/red
+  // arrows on the top. Should be a wall as you would expect it on a race track (can also be a security fence like on
+  // Nordschleife)". Zwei Arten, beide 3 Einheiten (gut 1,6 m) hinter dem Randstein:
+  //   'beton'      Betonmauer (gut 1,1 m, Vorderseite leicht geneigt, Fugen alle 4 m mit etwas anderem Grau, Reifenspuren
+  //                unten) mit Fangzaun darauf (Pfosten alle 3 m, oben zur Bahn geneigt, drei Seile, Gitter durchscheinend).
+  //   'leitplanke' doppelte Stahlleitplanke wie an der Nordschleife (zwei W-Profile auf Pfosten alle 2 m) und dahinter ein
+  //                Fangzaun.
+  // Ecke: x y z r g b. 'daten' undurchsichtig, 'gitter' halbdurchsichtig (Zaungitter, gezeichnet mit VF_AUTOMAUER.gitterAlf).
+  const VF_MAUERN_STORE = 'omegasim-vf-mauern';
+  const VF_MAUERN_ARTEN = [{ id: 'aus', name: 'Aus' }, { id: 'an', name: 'Betonmauer mit Fangzaun' }, { id: 'leitplanke', name: 'Leitplanke mit Fangzaun' }];
+  const VF_AUTOMAUER = { abstand: 3.0, gitterAlf: 0.42,
+    beton: { hoch: 2.1, fuss: 0.95, neig: 0.12, fuge: 7.4, grau: [0.71, 0.71, 0.69], schmutz: [0.47, 0.46, 0.44], tief: 0.95 },
+    planke: { takt: 3.7, y: [0.72, 1.42], hoch: 0.58, stahl: [0.76, 0.78, 0.8], pfosten: [0.42, 0.44, 0.47], tief: 0.6 },
+    zaun: { takt: 5.6, hoch: 5.2, neig: 0.7, dick: 0.14, stahl: [0.5, 0.52, 0.55], seil: [0.3, 0.31, 0.33], gitter: [0.2, 0.21, 0.22] } };
+  function vfMauernArt() { try { const v = localStorage.getItem(VF_MAUERN_STORE); return v === 'an' || v === 'leitplanke' ? v : 'aus'; } catch (e) { return 'aus'; } }
+  function vfAutoMauernAn() { return vfMauernArt() !== 'aus'; }
+  // Wie weit Baeume von der Mittellinie bleiben muessen, wenn Mauern stehen (vfBaeumeBauen): bis hinter den Zaun.
+  function vfAutoMauernRand() { return vfAutoMauernAn() ? VF_AUTOMAUER.abstand + (vfMauernArt() === 'leitplanke' ? 2.2 : 1.6) : 0; }
+  // pts/nrm: Mittellinie und Normalen der Fahrt, bucht: Buchttiefe je Punkt (oder null), halb: halbe Fahrbahnbreite,
+  // frei: Kaesten der Deko, die frei bleiben sollen, boxSeite: Seite der Bucht (+-1), art: 'an' (Beton) oder 'leitplanke'.
+  // Liefert { daten, gitter, kasten } oder null.
+  function vfAutoMauernBauen(pts, nrm, bucht, halb, frei, boxSeite, art) {
+    const n = pts.length;
+    if (n < 4) return null;
+    art = art === 'leitplanke' ? 'leitplanke' : 'an';
+    const M = VF_AUTOMAUER, B = M.beton, P = M.planke, Z = M.zaun, kerb = typeof TRACK_KERB_W === 'number' ? TRACK_KERB_W : 2.2;
+    // grenze: so nah darf keine Stelle der Bahn kommen (enge Innenkurven, andere Abschnitte) - sonst eine Luecke.
+    const vorn0 = halb + kerb + M.abstand, grenze = halb + kerb + Math.min(2.4, M.abstand);
+    const tief = art === 'leitplanke' ? P.tief : B.tief;
+    const leicht = (() => { try { return typeof vfGrafikQual === 'function' && !vfGrafikQual(); } catch (e) { return false; } })();
+    const a = [], gitter = [], kasten = [];
+    const vier = (ziel, q, c, f) => { for (const i of [0, 1, 2, 0, 2, 3]) ziel.push(q[i][0], q[i][1], q[i][2], Math.min(1, c[0] * f), Math.min(1, c[1] * f), Math.min(1, c[2] * f)); };
+    // Pseudo-Zufall je Zahl (gleiche Mauer bei jedem Start).
+    const rnd = (k) => { const x = Math.sin(k * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+    // Liegt (x, y) in einem Deko-Kasten (mit Rand)?
+    const inDeko = (x, y) => (frei || []).some((k) => {
+      if (Math.abs(x - k.x) > k.r + 3 || Math.abs(y - k.y) > k.r + 3) return false;
+      const r = k.h * Math.PI / 180, dx = x - k.x, dy = y - k.y;
+      const l = dx * Math.sin(r) - dy * Math.cos(r), q = dx * Math.cos(r) + dy * Math.sin(r);
+      return Math.abs(l) < k.L / 2 + 1.0 && Math.abs(q) < k.B / 2 + 1.0;
+    });
+    for (const sg of [1, -1]) {
+      // Vorderkante (zur Bahn) je Punkt und Richtung nach aussen; gueltig, wenn keine andere Stelle der Bahn zu nah ist.
+      const V = [], E = [], ok = [];
+      for (let i = 0; i < n; i++) {
+        const d = vorn0 + ((bucht && sg === boxSeite) ? (bucht[i] || 0) : 0);
+        const ex = nrm[i].x * sg, ey = nrm[i].y * sg;
+        V.push([pts[i].x + ex * d, pts[i].y + ey * d]); E.push([ex, ey]);
+        const hx = V[i][0] + ex * (tief + 1.4), hy = V[i][1] + ey * (tief + 1.4);   // hinten samt Zaun
+        ok.push(dekoAbstBahn(V[i][0], V[i][1], pts) >= grenze && dekoAbstBahn(hx, hy, pts) >= grenze && !inDeko(V[i][0] + ex * tief / 2, V[i][1] + ey * tief / 2));
+      }
+      // Punkt im Abschnitt i..i+1 bei Anteil t, "off" Einheiten hinter der Vorderkante.
+      let i0 = 0, i1 = 1;
+      const ort = (t, off) => [V[i0][0] + E[i0][0] * off + (V[i1][0] + E[i1][0] * off - V[i0][0] - E[i0][0] * off) * t,
+                               V[i0][1] + E[i0][1] * off + (V[i1][1] + E[i1][1] * off - V[i0][1] - E[i0][1] * off) * t];
+      // Streifen laengs von t0 bis t1, im Querschnitt von (off0, y0) bis (off1, y1).
+      const band = (ziel, t0, t1, off0, y0, off1, y1, c, f) => {
+        const p0 = ort(t0, off0), p1 = ort(t1, off0), q1 = ort(t1, off1), q0 = ort(t0, off1);
+        vier(ziel, [[p0[0], y0, p0[1]], [p1[0], y0, p1[1]], [q1[0], y1, q1[1]], [q0[0], y1, q0[1]]], c, f);
+      };
+      // Pfosten bei t: Querschnitt-Mitte unten (offU, yU), oben (offO, yO), Kantenlaenge w (laengs) mal w2 (quer).
+      const pfosten = (t, offU, yU, offO, yO, w, w2, c) => {
+        const u = [V[i1][0] - V[i0][0], V[i1][1] - V[i0][1]], ul = Math.hypot(u[0], u[1]) || 1; u[0] /= ul; u[1] /= ul;
+        const e = E[i0], ecke = (off, y, su, se) => { const m = ort(t, off); return [m[0] + u[0] * su * w / 2 + e[0] * se * w2 / 2, y, m[1] + u[1] * su * w / 2 + e[1] * se * w2 / 2]; };
+        const S = [[-1, -1], [1, -1], [1, 1], [-1, 1]], f = [0.72, 0.9, 1.0, 0.82];
+        for (let k = 0; k < 4; k++) {
+          const s0 = S[k], s1 = S[(k + 1) % 4];
+          vier(a, [ecke(offU, yU, s0[0], s0[1]), ecke(offU, yU, s1[0], s1[1]), ecke(offO, yO, s1[0], s1[1]), ecke(offO, yO, s0[0], s0[1])], c, f[k]);
+        }
+        vier(a, [ecke(offO, yO, -1, -1), ecke(offO, yO, 1, -1), ecke(offO, yO, 1, 1), ecke(offO, yO, -1, 1)], c, 1.05);
+      };
+      // Fangzaun auf (offU, yU) bis yU + Z.hoch, oben Z.neig zur Bahn: Gitter und drei Seile fuer t0..t1.
+      const zaunStueck = (t0, t1, offU, yU) => {
+        const yO = yU + Z.hoch, offO = offU - Z.neig, h = Z.hoch;
+        band(gitter, t0, t1, offU, yU + 0.05, offO, yO, Z.gitter, 1);
+        for (const r of [0.06, 0.5, 0.98]) {
+          const y = yU + h * r, off = offU - Z.neig * r;
+          band(a, t0, t1, off - 0.03, y - 0.05, off - 0.03, y + 0.05, Z.seil, 0.9);
+        }
+      };
+      let lauf = 0, offen = false, pfostenB = 0, pfostenZ = 0;
+      const zaunPfosten = (t0, t1, lV, offU, yU) => {
+        while (pfostenZ <= lauf + (t1 - t0) * lV + 1e-6) {
+          const tp = t0 + (lV > 1e-6 ? (pfostenZ - lauf) / lV : 0);
+          if (tp >= t0 - 1e-6 && tp <= t1 + 1e-6) pfosten(Math.min(1, Math.max(0, tp)), offU, yU, offU - Z.neig, yU + Z.hoch, Z.dick, Z.dick, Z.stahl);
+          pfostenZ += Z.takt;
+        }
+      };
+      const deckel = (k) => {
+        if (art === 'leitplanke') return;
+        i0 = k; i1 = Math.min(n - 1, k + 1);
+        const p = ort(0, 0), q = ort(0, B.fuss), r = ort(0, B.neig);
+        vier(a, [[p[0], 0, p[1]], [q[0], 0, q[1]], [q[0], B.hoch, q[1]], [r[0], B.hoch, r[1]]], B.grau, 0.8);
+      };
+      for (let i = 0; i + 1 < n; i++) {
+        i0 = i; i1 = i + 1;
+        let gut = ok[i] && ok[i1];
+        if (gut) {
+          // Abschnitt selbst pruefen (Mitte), und nicht rueckwaerts laufen (ueberschlagene Innenkante).
+          const mx = (V[i][0] + V[i1][0]) / 2, my = (V[i][1] + V[i1][1]) / 2;
+          const tx = pts[i1].x - pts[i].x, ty = pts[i1].y - pts[i].y, ux = V[i1][0] - V[i][0], uy = V[i1][1] - V[i][1];
+          gut = dekoAbstBahn(mx, my, pts) >= grenze && ux * tx + uy * ty > 0 && Math.hypot(ux, uy) < 4 * (Math.hypot(tx, ty) + 1);
+        }
+        if (!gut) { if (offen) deckel(i); offen = false; continue; }
+        if (!offen) { deckel(i); offen = true; pfostenB = lauf; pfostenZ = lauf; }
+        i0 = i; i1 = i + 1;
+        const lV = Math.hypot(V[i1][0] - V[i][0], V[i1][1] - V[i][1]);
+        const takt = art === 'leitplanke' ? P.takt : B.fuge;
+        let t0 = 0;
+        while (t0 < 1 - 1e-6) {
+          // Rest bis zur naechsten Fuge; Rundungsreste (fast 0 oder fast takt) nicht als eigenes Stueck.
+          let rest = takt - (lauf % takt); if (rest < 1e-3) rest = takt;
+          const t1 = lV > 1e-6 ? Math.min(1, Math.max(t0 + 1e-4, t0 + rest / lV)) : 1;
+          const stk = Math.floor(lauf / takt + 1e-3);   // Nummer des Stuecks (Fuge bzw. Pfostenfeld)
+          if (art === 'leitplanke') {
+            // Zwei W-Profile: Querschnitt (off, y) von unten nach oben; Licht nach der Neigung der Flaeche.
+            // Performance (Handy): vereinfachtes Profil mit 3 statt 6 Flaechen.
+            const W = leicht ? [[0.16, 0], [0.02, 0.18], [0.02, 0.4], [0.16, 0.58]] : [[0.16, 0], [0.02, 0.12], [0.02, 0.2], [0.13, 0.29], [0.02, 0.38], [0.02, 0.46], [0.16, 0.58]];
+            for (const y0 of P.y) {
+              for (let k = 0; k + 1 < W.length; k++) {
+                const A = W[k], C = W[k + 1], dy = C[1] - A[1], doff = C[0] - A[0], l = Math.hypot(dy, doff) || 1;
+                const f = 0.78 + 0.3 * (-doff / l) + 0.12 * (dy / l);   // nach oben gewandt heller
+                band(a, t0, t1, A[0], y0 + A[1] * P.hoch / 0.58, C[0], y0 + C[1] * P.hoch / 0.58, P.stahl, f);
+              }
+              band(a, t0, t1, 0.2, y0, 0.2, y0 + P.hoch, P.stahl, 0.6);   // Rueckseite
+              band(a, t0, t1, 0.02, y0 + P.hoch, 0.2, y0 + P.hoch, P.stahl, 1.05);   // Oberkante
+            }
+            // Pfosten (Sigma-Profil, hier ein Kasten) hinter den Planken.
+            while (pfostenB <= lauf + (t1 - t0) * lV + 1e-6) {
+              const tp = t0 + (lV > 1e-6 ? (pfostenB - lauf) / lV : 0);
+              if (tp >= t0 - 1e-6 && tp <= t1 + 1e-6) pfosten(Math.min(1, Math.max(0, tp)), 0.36, 0, 0.36, P.y[1] + P.hoch + 0.05, 0.2, 0.3, P.pfosten);
+              pfostenB += P.takt;
+            }
+            zaunPfosten(t0, t1, lV, P.tief + 1.0, 0);   // Zaun hinter der Leitplanke
+            zaunStueck(t0, t1, P.tief + 1.0, 0);
+          } else {
+            // Beton: Vorderseite (unten Reifenabrieb und Schmutz), Oberseite, Rueckseite; jedes Stueck etwas anderes Grau.
+            const g = 0.95 + 0.1 * rnd(stk * 7 + sg), c = [B.grau[0] * g, B.grau[1] * g, B.grau[2] * g];
+            const yS = 0.38, nS = B.neig * yS / B.hoch;
+            band(a, t0, t1, 0, 0, nS, yS, B.schmutz, 0.92);
+            band(a, t0, t1, nS, yS, B.neig, B.hoch, c, 0.9);
+            band(a, t0, t1, B.neig, B.hoch, B.fuss - 0.08, B.hoch, c, 1.08);
+            band(a, t0, t1, B.fuss - 0.08, B.hoch, B.fuss, B.hoch - 0.15, c, 0.95);
+            band(a, t0, t1, B.fuss, 0, B.fuss, B.hoch - 0.15, c, 0.74);
+            // Fuge am Anfang eines Stuecks: schmaler dunkler Streifen.
+            if (((lauf % takt) < 1e-3 || takt - (lauf % takt) < 1e-3) && lV > 0.2) {
+              const tf = Math.min(t1, t0 + 0.06 / lV);
+              band(a, t0, tf, -0.012, 0, B.neig - 0.012, B.hoch, c, 0.55);
+            }
+            // Reifenspur (jedes dritte Stueck ungefaehr): dunkler Wisch unten vorn.
+            if (rnd(stk * 13 + sg * 5) < 0.33 && t1 - t0 > 0.05) {
+              const ta = t0 + (t1 - t0) * 0.15, tb = t0 + (t1 - t0) * (0.5 + 0.4 * rnd(stk));
+              const y1 = 0.18 + 0.35 * rnd(stk * 3), y2 = y1 + 0.18;
+              band(a, ta, tb, B.neig * y1 / B.hoch - 0.015, y1, B.neig * y2 / B.hoch - 0.015, y2, [0.16, 0.16, 0.17], 1);
+            }
+            zaunPfosten(t0, t1, lV, B.fuss * 0.55, B.hoch);   // Zaun auf der Mauer
+            zaunStueck(t0, t1, B.fuss * 0.55, B.hoch);
+          }
+          // Stosskasten: Mitte des Stuecks, laengs entlang der Begrenzung.
+          const v0 = ort(t0, 0), v1 = ort(t1, 0), h0 = ort(t0, tief), h1 = ort(t1, tief);
+          const cx = (v0[0] + v1[0] + h0[0] + h1[0]) / 4, cy = (v0[1] + v1[1] + h0[1] + h1[1]) / 4;
+          const dx = (v1[0] + h1[0] - v0[0] - h0[0]) / 2, dy = (v1[1] + h1[1] - v0[1] - h0[1]) / 2, l = Math.hypot(dx, dy);
+          if (l > 1e-4) kasten.push({ x: cx, y: cy, h: Math.atan2(dx, -dy) * 180 / Math.PI, L: l + 0.1, B: tief, r: l / 2 + tief });
+          lauf += (t1 - t0) * lV; t0 = t1;
+        }
+      }
+      if (offen) deckel(n - 1);
+    }
+    return a.length ? { daten: a, gitter, kasten } : null;
   }
 
   // ---- Boxenmauer der Rollrennstrecken (v1.7.76) ----

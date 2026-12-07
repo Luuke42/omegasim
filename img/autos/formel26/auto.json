@@ -1,0 +1,235 @@
+{
+ "name": "Formel 2026 (Abu Saif, WIP)",
+ "kennung": "formel26",
+ "quelle": "\"NEW F1 CAR 2026 NEW CAR\" (https://sketchfab.com/3d-models/new-f1-car-2026-new-car-a5bd945a823e43ea958edb930548bd3b) von Abu Saif, Sketchfab; umgewandelt mit tools/f1_auto.py (vereinfacht, eigene UVs und Lackierungen)",
+ "lizenz": "CC BY 4.0, siehe LIZENZ.txt",
+ "koordinaten": "m; +x links, +y oben, +z vorn",
+ "ecken": 117970,
+ "indizes": 500685,
+ "indexAb": 3775040,
+ "schritt": 32,
+ "schatten": "shadow.png",
+ "lichter": {
+  "front": [
+   [
+    0.02,
+    0.179,
+    2.724,
+    0.03
+   ],
+   [
+    -0.02,
+    0.179,
+    2.724,
+    0.03
+   ]
+  ],
+  "rueck": [
+   [
+    0.012,
+    0.366,
+    -2.795,
+    0.05
+   ],
+   [
+    -0.012,
+    0.366,
+    -2.795,
+    0.05
+   ]
+  ],
+  "brems": [
+   [
+    0.012,
+    0.366,
+    -2.795,
+    0.07
+   ],
+   [
+    -0.012,
+    0.366,
+    -2.795,
+    0.07
+   ]
+  ]
+ },
+ "haube": {
+  "vor": -0.3,
+  "hoch": 1.24
+ },
+ "physik": {
+  "masse": 800.0,
+  "schwerpunktHoehe": 0.27,
+  "radstand": 3.4235,
+  "a": 1.8829,
+  "b": 1.5406,
+  "vorderachse": 1.5217,
+  "hinterachse": -1.9018,
+  "laenge": 5.569,
+  "breite": 1.892,
+  "hoehe": 1.112,
+  "massenVerteilung": 0.75,
+  "lenkGrad": 22.0,
+  "bremsVorn": 0.56,
+  "cx": 0.85,
+  "stirnflaeche": 1.45,
+  "auftriebVorn": 0.9,
+  "auftriebHinten": 1.05,
+  "fluegelVorn": 0.65,
+  "fluegelHinten": 0.9,
+  "leerlauf": 4500.0,
+  "begrenzer": 15000.0,
+  "reifen": {
+   "vorn": {
+    "radius": 0.3342,
+    "breite": 0.3236,
+    "spur": 1.5345,
+    "bodenfreiheit": 0.01,
+    "mu": 1.4
+   },
+   "hinten": {
+    "radius": 0.3342,
+    "breite": 0.4289,
+    "spur": 1.4292,
+    "bodenfreiheit": 0.01,
+    "mu": 1.4
+   }
+  },
+  "feder": {
+   "vorn": {
+    "k": 200000.0,
+    "druck": 9000.0,
+    "zug": 14000.0,
+    "weg": 0.03,
+    "stab": 90000.0
+   },
+   "hinten": {
+    "k": 180000.0,
+    "druck": 8500.0,
+    "zug": 13000.0,
+    "weg": 0.03,
+    "stab": 60000.0
+   }
+  },
+  "gefedert": 700.0
+ },
+ "livree": {
+  "paint": "formel26_lack.jpg",
+  "neutral": "formel26_lack_neutral.jpg",
+  "list": [
+   {
+    "id": "papaya",
+    "name": "Papaya / Blau",
+    "tex": "formel26_livree_papaya.jpg"
+   },
+   {
+    "id": "rosso",
+    "name": "Rot / Weiß",
+    "tex": "formel26_livree_rosso.jpg"
+   },
+   {
+    "id": "silber",
+    "name": "Silber / Türkis",
+    "tex": "formel26_livree_silber.jpg"
+   }
+  ]
+ },
+ "teile": [
+  {
+   "name": "F1_Lack",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "formel26_lack.jpg",
+   "ecke0": 0,
+   "ecken": 54204,
+   "index0": 0,
+   "indizes": 226467
+  },
+  {
+   "name": "F1_Lack",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "formel26_lack.jpg",
+   "ecke0": 54204,
+   "ecken": 23617,
+   "index0": 226467,
+   "indizes": 113235
+  },
+  {
+   "name": "F1_Carbon",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "formel26_carbon.jpg",
+   "ecke0": 77821,
+   "ecken": 34613,
+   "index0": 339702,
+   "indizes": 133065
+  },
+  {
+   "name": "Radabdeckung hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "formel26_felge.jpg",
+   "ecke0": 112434,
+   "ecken": 578,
+   "index0": 472767,
+   "indizes": 2094,
+   "achse": "hinten"
+  },
+  {
+   "name": "Reifen hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "formel26_reifen.jpg",
+   "ecke0": 113012,
+   "ecken": 2047,
+   "index0": 474861,
+   "indizes": 10794,
+   "achse": "hinten"
+  },
+  {
+   "name": "Radabdeckung vorn",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "formel26_felge.jpg",
+   "ecke0": 115059,
+   "ecken": 466,
+   "index0": 485655,
+   "indizes": 2100,
+   "achse": "vorn"
+  },
+  {
+   "name": "Radabdeckung vorn",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "formel26_felge.jpg",
+   "ecke0": 115525,
+   "ecken": 578,
+   "index0": 487755,
+   "indizes": 2094,
+   "achse": "vorn"
+  },
+  {
+   "name": "Reifen vorn",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "formel26_reifen.jpg",
+   "ecke0": 116103,
+   "ecken": 1843,
+   "index0": 489849,
+   "indizes": 10800,
+   "achse": "vorn"
+  },
+  {
+   "name": "Regenleuchte",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "formel26_regenlicht.jpg",
+   "ecke0": 117946,
+   "ecken": 24,
+   "index0": 500649,
+   "indizes": 36
+  }
+ ],
+ "perf": "auto_perf"
+}

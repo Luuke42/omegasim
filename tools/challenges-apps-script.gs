@@ -359,6 +359,8 @@ function streckenPost(d) {
     stBlatt().appendRow([new Date(), textSicher(d.fahrer, 16), stSchluessel(code), Math.round(z),
       JSON.stringify(r.map(Math.round)), teile.length, textSicher(d.version, 20), textSicher(d.geraet, 40),
       textSicher(d.auto, 40), Math.round(quote * 100) / 100, textSicher(d.streckenname, 32), fg, stCode(teile)]);
+    // v1.7.78: Spur der schnellsten Runde (Teilzeiten fuer Drivatare), Liste 'strecke|<schluessel>'.
+    if (d.spur) { try { spurSpeichern('strecke|' + stSchluessel(code), d, Math.min.apply(null, gueltig), 40); } catch (e) { /* Zeit zaehlt ohne Spur */ } }
   } finally { lock.releaseLock(); }
   return { ok: true };
 }

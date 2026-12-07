@@ -29,6 +29,7 @@ von aussen kaum zu sehen und gut ein Drittel aller Dreiecke.
 Die aus dem Modell gemessenen Werte (laenge, breite, hoehe, radstand, vorderachse/hinterachse, reifen) bleiben
 davon unberuehrt. --quelle / --lizenz ersetzen die Angaben in auto.json.
 """
+import hashlib
 import io
 import json
 import math
@@ -58,6 +59,14 @@ ROLLEN = [
     ('EXT_Disc', None), ('EXT_CALIPER', 'anbau'), ('EXT_Banner', 'anbau'), ('EXT_Details', 'anbau'),
     ('EXT_Grid', 'anbau'), ('EXT_Mechanics', 'anbau'), ('EXT_RADIATOR', 'anbau'), ('EXT_TAMP', 'anbau'),
     ('EXT_EXALTS', 'anbau'), ('AUX_LIGHT', 'anbau'), ('WorldGrid', None), ('LED_RACELOGIC', None),
+    # v1.7.90: Mustang GT3-77 (toddeppe), aus dem USDZ mit tools/usdz_glb.py --praefix MUS_ (Material = Knotenname).
+    ('MUS_Body_Body', 'karosserie'), ('MUS_Body_', 'anbau'), ('MUS_Glass_Glass', 'glas'),
+    ('MUS_Glass_TailLightMount', 'anbau'), ('MUS_Glass_TailLight', 'licht'), ('MUS_Glass_HeadLights', 'licht'),
+    ('MUS_Glass_LED', 'licht'), ('MUS_Glass_', 'anbau'), ('MUS_Chassis_', 'anbau'), ('MUS_Cockpit_', 'anbau'),
+    ('MUS_Tire_', 'rad'), ('MUS_WheelFront_Caliper', 'anbau'), ('MUS_WheelRear_L_Caliper', 'anbau'),
+    ('MUS_WheelRear_R_Caliper', 'anbau'), ('MUS_WheelFront_Disc', None), ('MUS_WheelRear_L_Disc', None),
+    ('MUS_WheelRear_R_Disc', None), ('MUS_WheelFront_ValveStem', None), ('MUS_WheelRear_L_ValveStem', None),
+    ('MUS_WheelRear_R_ValveStem', None), ('MUS_WheelFront_', 'rad'), ('MUS_WheelRear_', 'rad'),
 ]
 
 
@@ -95,7 +104,13 @@ def textur_speichern(mat, ziel, kennung, schon):
     # Nur Materialien mit alphaMode BLEND/MASK brauchen den Alphakanal; OPAQUE ignoriert ihn (beim Lack steht dort 0).
     modus = str(getattr(mat, 'alphaMode', None) or 'OPAQUE').upper()
     braucht_alpha = modus in ('BLEND', 'MASK') and im.getchannel('A').getextrema()[0] < 250
+    # v1.7.90: gleiche Bilder nur einmal speichern (im Mustang-USDZ teilen sich viele Knoten eine Textur).
+    inhalt = hashlib.md5(im.tobytes()).hexdigest() + str(braucht_alpha)
+    if inhalt in schon:
+        schon[name] = schon[inhalt]
+        return schon[inhalt]
     datei = kennung + '_' + name + ('.png' if braucht_alpha else '.jpg')
+    schon[inhalt] = datei
     if braucht_alpha:
         im.save(os.path.join(ziel, datei), optimize=True)
     else:

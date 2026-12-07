@@ -1,0 +1,5 @@
+RC Flugzeug (img/autos/rcflug/)
+
+Eigenes Modell: Geometrie (Rumpf, Flaechen, Leitwerk, Kabine, Spinner, Propeller, Fahrwerk) und einfarbige
+4x4-Texturen werden vollstaendig von tools/rcflug.py erzeugt. Es gilt dieselbe Lizenz wie fuer OmegaSim.
+Fahrdaten in auto.json sind Platzhalter; geflogen wird mit vfFlugPhysik.

@@ -1,0 +1,32 @@
+{
+ "v": 2,
+ "titel": "Reifenstapel",
+ "texturen": [
+  {
+   "datei": "reifen.jpg",
+   "wdh": false
+  }
+ ],
+ "varianten": 1,
+ "teile": [
+  {
+   "name": "Reifen",
+   "variante": 0,
+   "tex": 0,
+   "ecke0": 0,
+   "ecken": 3744,
+   "index0": 0,
+   "indizes": 13824
+  }
+ ],
+ "ecken": 3744,
+ "indizes": 13824,
+ "groesse": {
+  "breite": 1.25,
+  "tiefe": 20.0,
+  "hoehe": 1.7999999999999998
+ },
+ "quelle": "selbst gebaut (tools/reifenstapel.py), nach dem Vorbild von \"Race track tire wall\" von Jack Kelly (https://sketchfab.com/3d-models/race-track-tire-wall-32391f2710b846e58f7b998dee618acb)",
+ "autor": "OmegaSim",
+ "lizenz": "wie die App (AGPL-3.0); vom Vorbild ist nichts uebernommen"
+}

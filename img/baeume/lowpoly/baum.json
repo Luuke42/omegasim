@@ -1,0 +1,26 @@
+{
+ "v": 1,
+ "teile": [
+  {
+   "name": "Tree 1",
+   "ecke0": 0,
+   "ecken": 906,
+   "index0": 0,
+   "indizes": 2448,
+   "radius": 0.3403
+  },
+  {
+   "name": "Tree 2",
+   "ecke0": 906,
+   "ecken": 854,
+   "index0": 2448,
+   "indizes": 2439,
+   "radius": 0.2999
+  }
+ ],
+ "ecken": 1760,
+ "indizes": 4887,
+ "quelle": "https://sketchfab.com/3d-models/tree-low-poly-lowpoly-73201f05280d48dcb10ed4ca362d69f8",
+ "autor": "00amza",
+ "lizenz": "CC BY 4.0"
+}

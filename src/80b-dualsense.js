@@ -157,7 +157,7 @@
     const b = dsBericht(links, rechts, dsBt, dsFolge, gripL, gripR);
     dsFolge = (dsFolge + 1) & 0x0f;
     try { await dsGeraet.sendReport(b.id, b.daten); dsFehler = ''; }
-    catch (e) { dsFehler = e.message || String(e); }
+    catch (e) { dsFehler = e.message || String(e); dsZustand = null; /* v1.7.116: naechster Takt sendet erneut */ }
     dsLageZeigen();
   }
   function dsLageZeigen() {
@@ -192,15 +192,18 @@
   }
   // v1.5.29: der Drehzahl-Hinweis auf dem Gas (v1.3.107) entfaellt; LibreCorsa zeigt die Drehzahl am Leuchtbalken,
   // nicht am Trigger, und ein summendes Gas stoerte beim echten Fahren die feine Dosierung.
+  const dsVibEl = { trig: null, abs: null };
   function dsEingang() {
     const st = physEngine && physEngine.state;
-    const an = !!($('vib-trigger') ? $('vib-trigger').checked : true);
+    // v1.7.116: Elemente zwischenspeichern (dsEingang laeuft im Takt).
+    if (!dsVibEl.trig || !dsVibEl.trig.isConnected) dsVibEl.trig = $('vib-trigger');
+    const an = !!(dsVibEl.trig ? dsVibEl.trig.checked : true);
     if (!an || !physicsEnabled || !st) return { physik: false };
     return {
       physik: true,
       bremse: dsBremseLinks() ? Math.max(0, -(st.longUse || 0)) : 0,
       gas: dsGasRechts() ? Math.max(0, st.longUse || 0) : 0,
-      abs: !!st.absActive && !!($('vib-abs') ? $('vib-abs').checked : true),
+      abs: !!st.absActive && !!(dsVibEl.abs && dsVibEl.abs.isConnected ? dsVibEl.abs.checked : (dsVibEl.abs = $('vib-abs')) ? dsVibEl.abs.checked : true),
       absAn: true,
       tcAn: (st.setupTc || 0) > 0,
       nutzV: st.pacNutzV || 0, nutzH: st.pacNutzH || 0,

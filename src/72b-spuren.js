@@ -49,6 +49,8 @@
       .then((j) => {
         if (!j || !j.ok || !j.spur || !Array.isArray(j.spur.teile)) return null;
         spurCache[k] = j;
+        // v1.7.78: jede geladene fremde Spur wird ein Drivatar (Optionen > Online).
+        try { if (typeof dvAusSpur === 'function') dvAusSpur(j.spur, j.fahrer, j.geraet, j.geraet === chGeraet() ? 'eigen' : 'online'); } catch (e) { /* egal */ }
         return j;
       })
       .catch(() => null);

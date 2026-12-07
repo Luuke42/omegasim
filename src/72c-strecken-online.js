@@ -295,6 +295,11 @@
       zeit_ms: Math.round(e.zeit), runden_ms: e.runden.map(Math.round), fahrer: e.fahrer, auto: String(e.auto || '').slice(0, 40),
       geraet: e.geraet, quote: e.quote, fahrgefuehl: skFgGueltig(e.fahrgefuehl), streckenname: skStreckenName(key),
       version: ($('app-version') || {}).textContent || '' };
+    // v1.7.78: die Spur der schnellsten Runde geht mit (Teilzeiten fuer Drivatare); daraus auch der eigene Drivatar.
+    try {
+      const spur = typeof teleSpurFuerUpload === 'function' ? teleSpurFuerUpload(e.runden.map((x) => (x > 0 ? x : Infinity))) : null;
+      if (spur) { eintrag.spur = spur; if (typeof dvAusSpur === 'function') dvAusSpur(spur, e.fahrer, e.geraet, 'eigen'); }
+    } catch (e2) { /* ohne Spur */ }
     eintrag.nr = Date.now() + '-' + Math.random().toString(36).slice(2, 7);
     eintrag.url = o.url;
     chAusgangSchreiben(chAusgangLesen().concat([eintrag]));
@@ -645,10 +650,8 @@
     const mini = document.createElement('span');
     mini.className = 'community-mini';
     mini.setAttribute('aria-hidden', 'true');
-    try {
-      const p = codeToTrack(s.strecke);
-      if (p) { const merk = trackRotationDeg; trackRotationDeg = 0; try { mini.innerHTML = renderTrackPreview(p.tiles, null, {}).html; } finally { trackRotationDeg = merk; } }
-    } catch (e) { /* ohne Bild */ }
+    // v1.7.119: virtuelle Strecken (Schluessel <code>|v) bekommen ihr Bild auch (der Zusatz stoerte codeToTrack).
+    mini.innerHTML = commMiniHtml(skCodeTeil(s.strecke));
     auf.appendChild(mini);
     const tx = document.createElement('div');
     tx.className = 'community-text';
@@ -709,6 +712,61 @@
     }
     if (typeof konsoleZeige === 'function') konsoleZeige('fahren');
     if (typeof konsoleLosfahren === 'function') konsoleLosfahren();
+    return true;
+  }
+  // v1.7.130 BESTELLT: "im fahren menue in streckenkachel kleines symbol anzeigen, wenn es zeiten gibt. Button einfuegen
+  // 'Zeiten anzeigen', der zur seite der strecke im challenges menue fuehrt". Schluessel der Strecke in der FAHREN-Kachel
+  // wie beim Hochladen: echt (nur auf der Bahn) skSchluessel der gebauten Bahn; virtuell gebaute Bahn (sonst Balkonia)
+  // oder Rollrennstrecke frei:<id>, mit |gegen in Gegenrichtung, dazu |v.
+  function skFahrenSchluessel() {
+    if (typeof fahrModusVirtuell === 'function' && fahrModusVirtuell()) {
+      const id = typeof vfFreiWahl === 'function' ? vfFreiWahl() : '';
+      let k = '';
+      if (id) k = 'frei:' + id;
+      else {
+        let tl = currentTrackTiles && currentTrackTiles.length >= 3 ? currentTrackTiles : null;
+        if (!tl && typeof VF_ERSATZ_CODE !== 'undefined') { const p = codeToTrack(VF_ERSATZ_CODE); tl = p && p.tiles; }
+        if (tl && tl.length >= 3) k = skSchluessel(tl);
+      }
+      return k ? k + (typeof vfGegenAn === 'function' && vfGegenAn() ? '|gegen' : '') + '|v' : '';
+    }
+    if (!($('setting-ontrack') || {}).checked) return '';
+    return currentTrackTiles && currentTrackTiles.length >= 3 ? skSchluessel(currentTrackTiles) : '';
+  }
+  // Schluessel vergleichbar machen: der Code-Teil gespiegelt/gedreht wie skSchluessel (Server-Eintraege sind schon so).
+  function skSchluesselNorm(k) {
+    const teile = String(k || '').split('|');
+    if (teile[0] && teile[0].indexOf('frei:') !== 0) teile[0] = skSchluesselAusCode(teile[0]) || teile[0];
+    return teile.join('|');
+  }
+  // Der Listeneintrag (wie in Challenges > Community) zur Strecke der Kachel, nur wenn er Zeiten hat; sonst null.
+  function skFahrenEintrag() {
+    let key = '';
+    try { key = skFahrenSchluessel(); } catch (e) { key = ''; }
+    if (!key) return null;
+    skCacheLaden();
+    const liste = skIstV(key) ? (typeof skVirtuelleStrecken === 'function' ? skVirtuelleStrecken() : (skOnline.listeV || []))
+      : (skOnline.liste || []).concat(skEigeneStrecken());
+    const hatZeit = (s) => +s.beste_ms > 0 || (s.je && Object.keys(s.je).some((fg) => s.je[fg] && +s.je[fg].beste_ms > 0));
+    for (const s of liste) {
+      if (s && typeof s.strecke === 'string' && hatZeit(s) && (s.strecke === key || skSchluesselNorm(s.strecke) === key)) return s;
+    }
+    return null;
+  }
+  // Liste im Hintergrund nachladen (hoechstens alle SK_LISTE_MS, auch nach einem Fehler), danach die Kachel neu zeichnen.
+  function skFahrenListeAuffrischen() {
+    if (!skUrl() || skOnline.listeLaedt || typeof chNetzErlaubt !== 'function' || !chNetzErlaubt()) return false;
+    const virt = typeof fahrModusVirtuell === 'function' && fahrModusVirtuell();
+    if (Date.now() - ((virt ? skOnline.listeVAt : skOnline.listeAt) || 0) < SK_LISTE_MS) return false;
+    skListeHolen(false).then(() => { if (typeof konsoleFahrenZeichnen === 'function') konsoleFahrenZeichnen(); });
+    return true;
+  }
+  // "Zeiten anzeigen": die Seite der Strecke unter Challenges (Challenges im selben Modus Echt / Virtuell wie FAHREN).
+  function skFahrenZeitenZeigen() {
+    const s = skFahrenEintrag();
+    if (!s) return false;
+    if (typeof showTab === 'function') showTab('challenges');
+    skDetailOeffnen(s);
     return true;
   }
   // Eine Strecke aus der Liste: Karte, Zeiten, In den Editor laden.

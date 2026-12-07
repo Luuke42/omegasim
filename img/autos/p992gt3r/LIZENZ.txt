@@ -10,3 +10,16 @@ Anzeigen, unscharfe Felge, Bremsen und Bremsscheiben weggelassen, je Achse ein R
 vorn/hinten getrennt, Schattenfleck (shadow.png) und Vorschaubild (vorschau.png) neu gezeichnet. Die Fahrdaten in
 auto.json (physik) sind geschaetzt (WIP) und nicht Teil des Modells. Marken und Logos auf der Lackierung gehoeren
 ihren Inhabern.
+Seit 1.7.97: Lackierung "Orange / Grau" (p992gt3r_livree_loewe.jpg, BESTELLT mit Foto des Porsche 911 GT3 R #24,
+"without brand names"), mit tools/p992_livree.py gemalt, ohne Schriftzuege, Nummern und Team-Logos.
+Seit 1.7.99 (GEMELDET: "there should be a diagonal line ... include something like the lion"): vorn eine gerade
+Schraeglinie wie auf dem Foto (links orange bis zur Tuer, rechts grau um den Scheinwerfer), ein schwarzer Loewenkopf im
+Profil (selbst gezeichnet, Stammesstil) hinter beiden Tueren und auf dem Dach, kleine graue Schwalben.
+Seit 1.7.102 (BESTELLT: "change PORSCHE with bORSCH3 and PIRELLI with FRANELLI"): tools/p992_marken.py hat in den
+Texturen des Modells die Markennamen ersetzt (Heckscheibe bORSCH3, Reifen FRANELLI / F NULLA, eigenes Wappen auf der
+Haube, Schilder bORSCH3). Auf "Orange / Grau" erfundene Aufkleber LYONSPEED GP, Carlotta MANAGEMENT und FALKO (keine
+echten Marken).
+Seit 1.7.104 (BESTELLT: "parts of the porsche that are black IRL ... are also black"): tools/p992_schwarz.py hat
+Frontsplitter, Seitenschweller, die Lueftung hinter den Vorderraedern, den Einlass vor den Hinterraedern, Gitter und
+Lamellen der Frontoeffnungen, Canards, Rahmen der hinteren Seitenfenster und die Fluegelhalter in den schwarzen Teil
+EXT_Carpaint_Schwarz verschoben (volle und Performance-Fassung).

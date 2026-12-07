@@ -1,0 +1,10 @@
+Low-Poly-Baeume (img/baeume/lowpoly/) - Baeume fuer die virtuelle Fahrt in OmegaSim
+
+"Tree low poly lowpoly" (https://sketchfab.com/3d-models/tree-low-poly-lowpoly-73201f05280d48dcb10ed4ca362d69f8)
+by 00amza, Sketchfab, is licensed under Creative Commons Attribution 4.0 International (CC BY 4.0),
+http://creativecommons.org/licenses/by/4.0/
+
+Aenderungen (OmegaSim, 04.12.2026): aus der FBX-Datei des Downloads umgewandelt mit tools/fbx_baum.py - Format der App
+(baum.json, baum.bin: Ecken mit Normale und uv, Indizes), beide Baeume auf Hoehe 1 normiert und in den Ursprung gesetzt,
+v-Koordinate gespiegelt. Die Textur (baum.png = Tree.png) ist unveraendert. In der App: Optionen > Darstellung > Bahn
+und Umgebung > Baeume > Low-Poly, und als "Baum" im Deko-Editor.

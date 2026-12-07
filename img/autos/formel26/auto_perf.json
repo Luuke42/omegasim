@@ -1,0 +1,103 @@
+{
+ "lod": "Performance-Fassung: 92300 statt 166895 Dreiecke (tools/modell_perf.py, Quadrik)",
+ "ecken": 59626,
+ "indizes": 276900,
+ "indexAb": 1908032,
+ "teile": [
+  {
+   "name": "F1_Lack",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "formel26_lack.jpg",
+   "ecke0": 0,
+   "ecken": 28818,
+   "index0": 0,
+   "indizes": 137934
+  },
+  {
+   "name": "F1_Lack",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "formel26_lack.jpg",
+   "ecke0": 28818,
+   "ecken": 8239,
+   "index0": 137934,
+   "indizes": 40011
+  },
+  {
+   "name": "F1_Carbon",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "formel26_carbon.jpg",
+   "ecke0": 37057,
+   "ecken": 19582,
+   "index0": 177945,
+   "indizes": 85077
+  },
+  {
+   "name": "Radabdeckung hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "formel26_felge.jpg",
+   "ecke0": 56639,
+   "ecken": 578,
+   "index0": 263022,
+   "indizes": 2094,
+   "achse": "hinten"
+  },
+  {
+   "name": "Reifen hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "formel26_reifen.jpg",
+   "ecke0": 57217,
+   "ecken": 692,
+   "index0": 265116,
+   "indizes": 3774,
+   "achse": "hinten"
+  },
+  {
+   "name": "Radabdeckung vorn",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "formel26_felge.jpg",
+   "ecke0": 57909,
+   "ecken": 466,
+   "index0": 268890,
+   "indizes": 2100,
+   "achse": "vorn"
+  },
+  {
+   "name": "Radabdeckung vorn",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "formel26_felge.jpg",
+   "ecke0": 58375,
+   "ecken": 578,
+   "index0": 270990,
+   "indizes": 2094,
+   "achse": "vorn"
+  },
+  {
+   "name": "Reifen vorn",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "formel26_reifen.jpg",
+   "ecke0": 58953,
+   "ecken": 649,
+   "index0": 273084,
+   "indizes": 3780,
+   "achse": "vorn"
+  },
+  {
+   "name": "Regenleuchte",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "formel26_regenlicht.jpg",
+   "ecke0": 59602,
+   "ecken": 24,
+   "index0": 276864,
+   "indizes": 36
+  }
+ ]
+}

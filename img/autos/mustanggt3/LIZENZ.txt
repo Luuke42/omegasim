@@ -1,0 +1,21 @@
+Mustang GT3 (img/autos/mustanggt3/) - Modell fuer die virtuelle Fahrt in OmegaSim
+
+This work is based on "Mustang GT3-77" (https://sketchfab.com/3d-models/mustang-gt3-77-00d3930b7f384859bef0ec32eacd74fe)
+by toddeppe (https://sketchfab.com/toddeppe) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+
+Aenderungen (OmegaSim, 04.12.2026): aus der .usdz mit tools/usdz_glb.py in eine GLB und dann mit tools/glb_auto.py in das
+Format der App umgewandelt (auto.json, auto.bin; leichte Fassung auto_perf.* mit tools/modell_perf.py), cm -> m,
+Texturen verkleinert (hoechstens 1024 px), Innenraum bis auf Sitz und Lenkrad, Bremsscheiben und Ventile weggelassen,
+je Achse ein Rad als Einheitsrad, Lichter vorn/hinten getrennt, Schattenfleck (shadow.png) und Vorschaubild
+(vorschau.png) neu gezeichnet. Die Fahrdaten in auto.json (physik) sind geschaetzt (WIP) und nicht Teil des Modells.
+Seit 1.7.93 (GEMELDET: "The mustang's livery looks bad"): die Lackierung #77 ist durch einen einfarbigen Lack ersetzt
+(mustanggt3_lack.jpg, blau; mustanggt3_lack_neutral.jpg fuer die Lackfarben der App), Fluegel, Spiegel, Schweller und
+Splitter einfarbig carbonschwarz (mustanggt3_carbon.jpg).
+Seit 1.7.95 (BESTELLT: "certain parts should be black, like the area between the lights. As "Original" livery, try to
+recreate the classic blue/white/red livery from the presentation car but without brand names"): tools/mustang_livree.py
+malt die Lackierung neu nach der alten Folie (vorn weiss, hinten navy, Schraegstreifen in Rot/Weiss/Navy, hellblaue
+Pfeile auf Haube, Dach und Heck), ohne Schriftzuege, Nummern und Logos; schwarz sind die Front zwischen den
+Scheinwerfern, Kuehlergrill-Rahmen, Frontlippe, Schweller, Heckblende und Diffusor. Die Markenschrift auf den
+Reifenflanken ist entfernt. Die UVs (v) sind fuer die App gespiegelt, vorher sassen alle Texturen verkehrt.
+Zweite Lackierung "Indigo" (mustanggt3_livree_indigo.jpg, BESTELLT mit Foto des Mustang GT3 #64), ebenfalls mit
+tools/mustang_livree.py gemalt, ohne Nummern und Schriftzuege.

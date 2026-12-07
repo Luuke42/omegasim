@@ -309,6 +309,28 @@
    "anzahl": 0,
    "zeiten": []
   },
+  "wa10-mugellino|hotlap|pro|v": {
+   "anzahl": 1,
+   "zeiten": [
+    {
+     "auto": "Audi RS5 DTM 2019 (Dave Love, WIP)",
+     "fahrer": "Luuke",
+     "geraet": "g02zamyri9c6l",
+     "runden": 7,
+     "runden_ms": [
+      14939,
+      9951,
+      10569,
+      10672,
+      10169,
+      10261,
+      11159
+     ],
+     "zeit_ms": 9951,
+     "zeitpunkt": "2026-12-03T05:01:16.495Z"
+    }
+   ]
+  },
   "wa10-mugellino|rennen|arcade": {
    "anzahl": 0,
    "zeiten": []
@@ -1462,5 +1484,5 @@
    "zeiten": []
   }
  },
- "stand": "2026-12-02T16:52:01Z"
+ "stand": "2026-12-06T10:28:32Z"
 }

@@ -1102,6 +1102,13 @@
       ['fa-scan', 'fa-raum', 'fa-druck', 'fa-foto', 'fa-foto-weg', 'fa-reinig-stre'].forEach((id) => { if ($(id)) $(id).hidden = true; });
       ['fa-editor', 'fa-laden'].forEach((id) => { if ($(id)) $(id).hidden = !!vfK; });
     }
+    // v1.7.130 BESTELLT: "im fahren menue in streckenkachel kleines symbol anzeigen, wenn es zeiten gibt. Button einfuegen
+    // 'Zeiten anzeigen', der zur seite der strecke im challenges menue fuehrt". Gesucht wird in den Listen von Challenges >
+    // Community (echt bzw. virtuell, online und lokal), die Liste wird hoechstens alle SK_LISTE_MS nachgeladen.
+    const zEintrag = typeof skFahrenEintrag === 'function' ? skFahrenEintrag() : null;
+    if ($('fa-strecke-zeiten')) { $('fa-strecke-zeiten').hidden = !zEintrag; $('fa-strecke-zeiten').title = t('Zeiten vorhanden'); }
+    if ($('fa-zeiten')) $('fa-zeiten').hidden = !zEintrag;
+    if (typeof skFahrenListeAuffrischen === 'function') skFahrenListeAuffrischen();
     const faR = $('fa-richtung');
     if (faR) {
       faR.hidden = !vfM;
@@ -1357,6 +1364,7 @@
     // BUILT TRACK und den Toernerrings." (vorher: virtuelle Garage).
     kn('fa-strecke', kachelKlick('bahn', () => { if (fahrModusVirtuell()) konsoleStreckeWaehlen(); else konsoleZeige('track'); }));
     kn('fa-richtung', () => { if (typeof vfRichtungWechseln === 'function') vfRichtungWechseln(); menuNavTonVerstellen(); konsoleFahrenZeichnen(); });
+    kn('fa-zeiten', () => { if (typeof skFahrenZeitenZeigen === 'function') skFahrenZeitenZeigen(); });   // v1.7.130
     kn('fa-scan', () => konsoleZeige('track', 'scan'));
     kn('fa-editor', () => konsoleZeige('track', 'edit'));
     kn('fa-laden', () => konsoleZeige('track', 'laden'));

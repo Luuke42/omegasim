@@ -148,6 +148,44 @@
     gl.useProgram(VF.prog);
   }
 
+  // v1.7.81: Kontaktschatten in Quality. Die Schattenkarte wirft den Sonnenschatten, aber direkt unter dem Auto fehlte die
+  // Verdeckung (das Auto "schwebte" auf hellem Boden). Ein weicher dunkler Fleck je Auto mit dem Fleck-Programm von Ultra,
+  // enger und dunkler im Kern als der Blob von Performance. Nicht in Ultra (dort vfUltraBodenMalen), nicht in Performance
+  // (dort der Blob in vfModellZeichnen), nicht in AR.
+  function vfKontaktAn() { return !!(VF.grafik && VF.schatte && VF.schatteProg && !vfUltraAn() && !VF.ar && !VF.marker); }
+  function vfKontaktMalen(gl, pv) {
+    if (!vfKontaktAn()) return;
+    const U = vfUltra2Prog(gl);
+    if (!U) return;
+    const F = U.fleck;
+    gl.useProgram(F.p);
+    for (let i = 0; i < 16; i++) U.f16[i] = pv[i];
+    gl.uniformMatrix4fv(F.u.pv, false, U.f16);
+    gl.bindBuffer(gl.ARRAY_BUFFER, U.quad);
+    gl.enableVertexAttribArray(F.a);
+    gl.vertexAttribPointer(F.a, 2, gl.FLOAT, false, 8, 0);
+    gl.enable(gl.BLEND); gl.depthMask(false);
+    gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -6);
+    const cull = gl.isEnabled(gl.CULL_FACE); if (cull) gl.disable(gl.CULL_FACE);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    const L = VF_AUTO.L, B = VF_AUTO.B;
+    for (const c of vfUltraAutos()) {
+      const hz = (VF.hoehe ? vfHz(c.x, c.y, c.h).z : 0) + 0.03, w = c.h * Math.PI / 180, fx = Math.sin(w), fz = -Math.cos(w);
+      const setz = (gl1, gl2, farbe, alf, weich) => {
+        gl.uniform3f(F.u.mitte, c.x, hz, c.y); gl.uniform2f(F.u.vor, fx, fz); gl.uniform2f(F.u.gr, gl1, gl2);
+        gl.uniform3f(F.u.farbe, farbe[0], farbe[1], farbe[2]); gl.uniform1f(F.u.alf, alf); gl.uniform1f(F.u.weich, weich); gl.uniform1f(F.u.spitz, 0);
+        gl.drawArrays(gl.TRIANGLES, 0, 6);
+      };
+      setz(L * 0.62, B * 0.68, [0, 0, 0], 0.3, 0.2);    // weiter Hof
+      setz(L * 0.5, B * 0.5, [0, 0, 0], 0.4, 0.45);     // dunkler Kern unter dem Boden des Autos
+    }
+    if (cull) gl.enable(gl.CULL_FACE);
+    gl.disable(gl.POLYGON_OFFSET_FILL);
+    gl.depthMask(true); gl.disable(gl.BLEND);
+    gl.disableVertexAttribArray(F.a);
+    gl.useProgram(VF.prog);
+  }
+
   // ---- Teilchen: Funken, Gischt, Bremsglut, Bremslicht-Schein ----
   const VF_FX_MAX = 260;
   function vfUltraFunken(x, z, n, staerke) {
@@ -377,7 +415,8 @@
     gl.bindFramebuffer(gl.FRAMEBUFFER, U.fb);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_CUBE_MAP_POSITIVE_X + i, U.tex, 0);
     gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, U.tiefe);
-    if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) { U.ultraKaputt = true; gl.bindFramebuffer(gl.FRAMEBUFFER, null); return false; }
+    if (!U.fbGeprueft && gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) { U.ultraKaputt = true; gl.bindFramebuffer(gl.FRAMEBUFFER, VF.zielFb || null); return false; }
+    U.fbGeprueft = true;   // v1.7.116: Status nur einmal pruefen (synchrone Abfrage)
     gl.viewport(0, 0, U.N, U.N);
     gl.clear(gl.DEPTH_BUFFER_BIT);
     // Himmel fuer diese Seite (wie vfUmweltMalen).
@@ -398,8 +437,13 @@
     // Szene vom Dach des Autos aus: Boden, Strecke, Kies, Baeume (ohne Autos).
     const auge = [VF.x, (VF.hoehe ? vfHzSpieler().z : 0) + 2.2, VF.y];
     const blick = vfBlick(auge, [auge[0] + f[0], auge[1] + f[1], auge[2] + f[2]], o);
-    const pv = vfMal(vfPerspektive(Math.PI / 2, 1, 0.3, 900), blick);
-    vfFlaechenMalen(gl, pv, auge);
+    // v1.7.116: Sichtweite bis zur fernsten Zimmerecke (vorher fest 900: in grossen Zimmern fehlten die fernen Waende,
+    // dort stand in der Spiegelung der blaue Himmel).
+    const RB = VF.flaeche && VF.flaeche.raum, weit = RB ? Math.min(6000, Math.max(900, 1.1 * Math.hypot(RB.max[0] - RB.min[0], RB.max[2] - RB.min[2], RB.max[1] - RB.min[1]))) : 900;
+    const pv = vfMal(vfPerspektive(Math.PI / 2, 1, weit > 900 ? 1.0 : 0.3, weit), blick);
+    U.ort = auge;   // v1.7.116: Aufnahmeort fuer die kastenkorrigierte Spiegelung (60m-material.js)
+    VF.umwPass = true;   // die Flaechen lesen die Karte nicht, waehrend in sie gezeichnet wird
+    try { vfFlaechenMalen(gl, pv, auge); } finally { VF.umwPass = false; }
     vfUltraKiesMalen(gl, pv);
     if (VF.weh && VF.weh.prog) vfWehenMalen(gl, pv);
     else if (VF.baeume && VF.loc) {
@@ -414,6 +458,7 @@
       gl.drawArrays(gl.TRIANGLES, 0, VF.baeume.n);
       gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
     }
+    if (VF.kbaum && typeof vfKbaumMalen === 'function') vfKbaumMalen(gl, pv);   // v1.7.88: Low-Poly-Baeume spiegeln mit
     if (VF.waende && VF.loc) {   // v1.7.34: Waende/Leitplanken spiegeln mit
       const L = VF.loc;
       gl.useProgram(VF.prog);
@@ -429,7 +474,7 @@
       gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
     }
     gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, null);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, VF.zielFb || null);
     gl.bindTexture(gl.TEXTURE_CUBE_MAP, U.tex);
     gl.generateMipmap(gl.TEXTURE_CUBE_MAP);
     gl.texParameteri(gl.TEXTURE_CUBE_MAP, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);

@@ -196,7 +196,9 @@
 
   // ---- Der Haken: Faktor auf das Zieltempo eines NPCs (ghostTick, 90-ghosts.js) ----
   function kiTempo(car) {
-    if (!kiAn(car) || !car.ghost || !kiLage(car)) return 1;
+    // v1.7.78: Drivatar (98p-drivatar.js) - gilt auch ohne "Menschliche KI".
+    const dv = typeof dvTempo === 'function' ? dvTempo(car) : 1;
+    if (!kiAn(car) || !car.ghost || !kiLage(car)) return dv;
     const n = currentTrackTiles ? currentTrackTiles.length : 0;
     const ti = car.ghost.tileIndex;
     if (!n || ti === null || ti === undefined) return 1;
@@ -238,7 +240,7 @@
         else if (r.verloren > r.vorbei + 2) f *= 0.992;
       } else if (nah.vorn.gap < 1.2) f *= 1 + 0.008 * P.mut;
     }
-    f = kiKlemme(f, KI_GRENZE[0], KI_GRENZE[1]);
+    f = kiKlemme(f * dv, KI_GRENZE[0], KI_GRENZE[1]);
     st.faktor = f;
     return f;
   }
@@ -345,6 +347,7 @@
     d.appendChild(kiWertZeile('ki-an', t('Menschliche KI'),
       t('Ab Werk aus. An: dieser NPC lernt die Strecke Kachel für Kachel, merkt sich Abflüge und Überholstellen und fährt mit den Eigenschaften unten. Das Tempo bleibt in engen Grenzen um die eingestellte Stufe (85 bis 104 %), unter Gelb, in der Box und in der Startrunde gilt es nicht.'),
       esc(P.an ? t('An') : t('Aus')), schalten, schalten));
+    if (typeof dvKiZeilen === 'function') dvKiZeilen(car, d, esc);   // v1.7.78
     // Die fuenf Eigenschaften
     KI_EIGENSCHAFTEN.forEach((e) => {
       const w = P[e.id];
@@ -399,6 +402,7 @@
       if (sk && dd.strecken[sk]) { delete dd.strecken[sk].fahrer[kiAutoId(car)]; kiSchmutzig = true; kiSichern(); }
       kiZeichnen();
     }, !m);
+    if (typeof dvLadenKnopf === 'function') dvLadenKnopf(knopf);   // v1.7.78
     knopf('ki-zu', t('Schließen'), kiSchliessen);
     d.appendChild(knoepfe);
     // Erklaerungen nur hinter dem (i), wie ueberall (98c-opt-info.js).
@@ -413,7 +417,9 @@
     b.type = 'button';
     b.dataset.act = 'ki';
     const P = kiPerson(car);
-    b.appendChild(document.createTextNode(t('KI-Persönlichkeit') + ' · ' + (P.an ? t(P.typ.name) : t('Aus'))));
+    const dvx = typeof dvWahl === 'function' ? dvWahl(car) : null;
+    b.appendChild(document.createTextNode(t('KI-Persönlichkeit') + ' · ' + (P.an ? t(P.typ.name) : (dvx ? '' : t('Aus')))
+      + (dvx ? (P.an ? ' + ' : '') + t('Drivatar') + ' ' + dvx.fahrer : '')));
     const w = document.createElement('span');
     w.className = 'wip-tag';
     w.textContent = 'WIP';

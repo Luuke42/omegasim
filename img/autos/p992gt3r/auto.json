@@ -541,8 +541,8 @@
    "tex": "p992gt3r_ext_schwarz.jpg",
    "ecke0": 71007,
    "ecken": 46913,
-   "index0": 483117,
-   "indizes": 29487
+   "index0": 434613,
+   "indizes": 77991
   },
   {
    "name": "EXT_Carpaint_Inst",
@@ -552,7 +552,7 @@
    "ecke0": 71007,
    "ecken": 46913,
    "index0": 294585,
-   "indizes": 188532
+   "indizes": 140028
   },
   {
    "name": "EXT_Mechanics",
@@ -724,13 +724,24 @@
    {
     "id": "blau",
     "name": "Blau / Silber",
-    "tex": "p992gt3r_livree_blau.jpg"
+    "tex": "p992gt3r_livree_blau.jpg",
+    "anbauTex": {
+     "p992gt3r_ext_schwarz.jpg": "p992gt3r_schwarz_blau.jpg",
+     "p992gt3r_ext_radiator.jpg": "p992gt3r_kuehler_blau.jpg"
+    }
    },
    {
     "id": "weiss",
     "name": "Weiß / Rot",
     "tex": "p992gt3r_livree_weiss.jpg"
+   },
+   {
+    "id": "loewe",
+    "name": "Orange / Grau",
+    "tex": "p992gt3r_livree_loewe.jpg"
    }
   ]
- }
+ },
+ "markenErsetzt": true,
+ "schwarzTeile": true
 }

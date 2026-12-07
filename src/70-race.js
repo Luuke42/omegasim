@@ -727,6 +727,8 @@
     limitFormation = 1; applySpeedLimit();
     updateFlagUi();
     raceLapStart = rennZeitJetzt();
+    // v1.7.116: das Zeitlimit zaehlt erst ab Freigabe, nicht schon in der Einfuehrungsrunde.
+    if (raceStartedAt !== null) raceStartedAt = raceLapStart;
     garage.forEach(c => { if (c.race) c.race.lapStart = rennZeitJetzt(); });
     setRaceLights('go');
     playTone(1046, 0.30, 'square', 0.22);
@@ -1364,7 +1366,7 @@
       const st = x.st, isBest = st.best === fastest;
       return `<tr>
         <td style="${td}">${i + 1}</td>
-        <td style="${td}">${ergDot(x.c)}${x.c.name}${x.c.role === 'ghost' ? ' <span class="muted">(NPC)</span>' : ''}${rammerLabel(x.c)}</td>
+        <td style="${td}">${ergDot(x.c)}${x.c.name}${x.c.role === 'ghost' ? ' <span class="muted">(NPC)</span>' : ''}${typeof dvHelmFuerAuto === 'function' ? dvHelmFuerAuto(x.c) : ''}${rammerLabel(x.c)}</td>
         <td style="${tdr}">${st.n}</td>
         <td style="${tdr}${isBest ? '; color:var(--good); font-weight:700' : ''}">${formatLapTime(st.best)}</td>
         <td style="${tdr}">${formatLapTime(Math.round(st.mean))}</td>
@@ -2193,6 +2195,12 @@
     if (raceState !== 'idle' && raceState !== 'finished') return; // ignore while armed/racing
     if (!knockoutBereit(true)) return;
     if (!bestzeitBereit(true)) return;
+    // v1.7.116: eine noch ausstehende Sitzung des Vorrennens zuerst ablegen, dann die Nachziel-Reste loeschen,
+    // sonst stoppt die alte Frist die NPCs des neuen Rennens.
+    sessionNachZielBuchen();
+    rennLaufNr++;
+    nachZielBis = 0; ghostAuslaufBis = 0;
+    for (const c of garage) if (c.ghost) c.ghost.auslauf = false;
     // Rennuhr = Wanduhr ab hier (siehe rennUhrNullen in 15-pause.js): die Mehrspieler-Zielzeit
     // gruenZiel ist Wanduhr und wird unten direkt gegen rennZeitJetzt() gelegt.
     rennUhrNullen();
@@ -2565,6 +2573,18 @@
   const NACHZIEL_FORTSCHRITT_MS = 2500;
   let ghostAuslaufBis = 0;
   let nachZielBis = 0;
+  // v1.7.116: Zaehler je Rennende (gegen verspaetete Timer des Vorrennens) und die noch nicht
+  // abgelegte Sitzung, solange NPCs ihre Auslaufrunde fahren.
+  let rennLaufNr = 0;
+  let sessionAusstehend = false;
+  function sessionNachZielBuchen() {
+    if (!sessionAusstehend) return;
+    sessionAusstehend = false;
+    if (typeof sessionRecord === 'function') {
+      sessionRecord();
+      if (typeof renderSessions === 'function') renderSessions();
+    }
+  }
 
   // `auslaufen` = die Ghosts duerfen ihre angefangene Runde zu Ende fahren. Vorgabe ja;
   // requestRaceStop() uebergibt ausdruecklich false.
@@ -2714,7 +2734,9 @@
     // Online-Streckenzeiten (72c-strecken-online.js): nicht fuer Challenges, die haben eigene Listen.
     if (typeof skSitzungEnde === 'function' && !(typeof challengeLaeuft === 'function' && challengeLaeuft())) skSitzungEnde();
     // v1.6.56: ein Rennen mit dem virtuellen Auto (konsoleLosfahren im Modus Virtuell) beendet die virtuelle Fahrt mit.
-    if (typeof VF !== 'undefined' && VF.aktiv && VF.extern === 'rennen') setTimeout(() => { if (VF.aktiv && VF.extern === 'rennen') virtuellBeenden(); }, 1200);
+    // v1.7.116: nur beenden, wenn seitdem kein neues Rennen begonnen hat (rennLaufNr).
+    const laufNrEnde = ++rennLaufNr;
+    if (typeof VF !== 'undefined' && VF.aktiv && VF.extern === 'rennen') setTimeout(() => { if (laufNrEnde === rennLaufNr && raceState === 'finished' && VF.aktiv && VF.extern === 'rennen') virtuellBeenden(); }, 1200);
     if (typeof challengeRennenEnde === 'function' && challengeRennenEnde(willAuslaufen)) { /* erledigt */ }
     else if (typeof konsoleRennenBeendet === 'function') konsoleRennenBeendet();
     else {
@@ -2726,10 +2748,9 @@
     // Und ablegen. Hier, weil dies die eine Stelle ist, an der ein Rennen wirklich vorbei
     // ist - und nach showRaceSummary(), damit ein Fehlschlag beim Speichern das Ergebnis
     // nicht verdeckt.
-    if (typeof sessionRecord === 'function') {
-      sessionRecord();
-      if (typeof renderSessions === 'function') renderSessions();
-    }
+    // v1.7.116: rollen noch NPCs aus, wird erst nach deren Zielrunden abgelegt (ghostAuslaufFertig, nachZielTick).
+    sessionAusstehend = true;
+    if (!garage.some(c => c.role === 'ghost' && c.ghost && c.ghost.auslauf)) sessionNachZielBuchen();
   }
 
   // Wenn der letzte Ghost angekommen ist, steht das Ergebnis fest - also neu zeichnen.
@@ -2741,6 +2762,7 @@
     renderRaceResults();
     renderPositionPlot();
     showHudToast(t('Alle im Ziel'));
+    sessionNachZielBuchen(); // v1.7.116
   }
 
   // Die Grenze. Ein eigener, langsamer Takt reicht: hier wird auf Sekunden gewartet und
@@ -2753,6 +2775,9 @@
   // Der Takt prueft das jede Sekunde weiter, bis kein NPC mehr unterwegs ist.
   function nachZielTick(jetzt) {
     if (rennPauseAktiv()) return;
+    // v1.7.116: nur nach einem Rennende; zuerst ausstehende Sitzung ablegen, wenn niemand mehr ausrollt.
+    if (raceState !== 'finished') return 0;
+    if (sessionAusstehend && !garage.some(c => c.role === 'ghost' && c.ghost && c.ghost.auslauf)) sessionNachZielBuchen();
     const now = jetzt || rennZeitJetzt();
     if (!nachZielBis || now < nachZielBis) return 0;
     let n = 0, gestoppt = 0, unterwegs = 0;
@@ -2779,6 +2804,7 @@
       renderRaceResults();
       renderPositionPlot();
     }
+    sessionNachZielBuchen(); // v1.7.116: alle Auslaeufer sind jetzt gestoppt
     return gestoppt;
   }
 
@@ -4430,7 +4456,10 @@
 
   function wxRadarDraw() {
     const cv = $('race-wx-radar');
-    if (!cv || document.hidden || !cv.clientWidth || !wxRadarAn()) return;
+    // v1.7.78: erst ohne Layout pruefen (Cockpit-Tab aktiv), dann clientWidth - das erzwang sonst auf jeder anderen Seite
+    // regelmaessig ein Layout (Challenges: gemessen 61 ms je 8 s).
+    const rt = $('tab-race');
+    if (!cv || document.hidden || (rt && !rt.classList.contains('active')) || !wxRadarAn() || !cv.clientWidth) return;
     if (typeof vfAktiv === 'function' && vfAktiv()) return;   // v1.6.48: unter der virtuellen Fahrt unsichtbar
     const mitKarte = false;   // v1.2.39: Strecke im Radar entfernt (Latenz), siehe wxRadarAn()
     // Auf die tatsaechliche Anzeigegroesse ziehen: ein Canvas mit falscher Pufferbreite wird
@@ -7693,6 +7722,7 @@
         luecke = '\u2014';
       }
       return { pos: i + 1, name: x.c.name, farbe: x.c.farbe, rolle: x.c.role, id: x.c.id,
+               dv: typeof dvHelmFuerAuto === 'function' ? dvHelmFuerAuto(x.c, true) : '',   // v1.7.95: Helm bei Drivatar
                runden: x.n, summe: x.summe, luecke, letzte: x.letzte, beste: x.beste,
                // Die schnellste Runde des ganzen Feldes wird hervorgehoben, wie auf einer
                // Zeittafel. Verglichen wird SPAETER, wenn alle Zeilen vorliegen.
@@ -7801,7 +7831,7 @@
     const fertig = raceState === 'finished';
     if (!fertig || zeilen.length < 1) {
       host.hidden = true;
-      if (host.innerHTML) host.innerHTML = '';
+      if (host.innerHTML) { host.innerHTML = ''; host._html = ''; }
       return;
     }
     host.hidden = false;
@@ -7812,7 +7842,7 @@
       return car ? gridAutoBild(car).replace('class="grid-auto"', 'class="grid-auto ov-auto"') : '';
     };
     const nameHtml = (z) => bildHtml(z) + '<span class="name"><i class="ov-farbe" style="background:'
-      + (z.farbe || 'transparent') + '"></i>' + z.name + '</span>';
+      + (z.farbe || 'transparent') + '"></i>' + z.name + (z.dv || '') + '</span>';
     let html;
     if (zeilen.length === 1) {
       const z = zeilen[0];
@@ -7846,7 +7876,7 @@
       }).join('');
       host.classList.toggle('zwei', zeilen.length === 2); host.classList.remove('solo');
     }
-    if (host.innerHTML !== html) host.innerHTML = html;
+    if (host._html !== html) { host._html = html; host.innerHTML = html; } // v1.7.116: gegen den Cache vergleichen, nicht gegen das umkodierte innerHTML
   }
 
   function ovScreenRender() {
@@ -7883,6 +7913,7 @@
     if (!zeilen.length) {
       if (tab.dataset.leer !== '1') {
         tab.dataset.leer = '1';
+        tab._html = null; // v1.7.116: Cache verwerfen, der Inhalt wird ersetzt
         tab.innerHTML = '<div class="ov-zeile"><span class="ov-pos"></span>'
           + '<span></span><span class="ov-name" data-i18n-skip>'
           + t('Noch keine Runde gefahren') + '</span>'
@@ -7939,7 +7970,7 @@
       return '<div class="ov-zeile' + (eigen ? ' ov-ich' : '') + '">'
         + '<span class="ov-pos">' + z.pos + '</span>'
         + '<span class="ov-farbe" style="background:' + (z.farbe || 'transparent') + '"></span>'
-        + '<span class="ov-name" data-i18n-skip>' + z.name + '</span>'
+        + '<span class="ov-name" data-i18n-skip>' + z.name + (z.dv || '') + '</span>'
         + '<span class="ov-runden">' + z.runden + '</span>'
         + '<span class="ov-pit">' + p + '</span>'
         + mix
@@ -7991,7 +8022,7 @@
     tab.classList.toggle('ov-mit-strafe', mitStrafe);
     // Die Mischungsfarbe steht als eigener Balken NEBEN der Zeile, weil sie eine Farbe und
     // keine Zahl ist. Sie wird hier eingesetzt, damit die Spaltenbreiten fest bleiben.
-    if (tab.innerHTML !== zusammen) tab.innerHTML = zusammen;
+    if (tab._html !== zusammen) { tab._html = zusammen; tab.innerHTML = zusammen; } // v1.7.116: gegen den Cache vergleichen, nicht gegen das umkodierte innerHTML
     const fuss = $('ov-fuss');
     if (fuss) {
       fuss.textContent = 'Platz \u00b7 Runden \u00b7 Stopps \u00b7 Mischung'
@@ -8025,7 +8056,7 @@
     if (ovDiagrammArt > 0 && sektorAnzeigeZahl() <= 1) ovDiagrammArt = 0;
     const reihen = ovDiagrammReihen();
     const alle = reihen.flatMap((r) => r.werte).sort((a, b) => a - b);
-    if (!alle.length) { if (host.innerHTML) host.innerHTML = ''; return; }
+    if (!alle.length) { if (host.innerHTML) { host.innerHTML = ''; host._html = ''; } return; }
     const W = 300, H = 110, L = 30, R = 6, T = 8, B = 16;
     const nMax = Math.max.apply(null, reihen.map((r) => r.werte.length));
     // Obergrenze nach Tukey (drittes Quartil + 1,5 x Quartilsabstand), gedeckelt aufs
@@ -8084,7 +8115,7 @@
       + ' aria-label="' + t('Zeiten je Runde') + '">' + g + linien
       + '<text x="' + (W - R) + '" y="' + (T + 7) + '" text-anchor="end" class="ov-dia-titel">'
       + titel + ' [s]</text></svg>';
-    if (host.innerHTML !== html) host.innerHTML = html;
+    if (host._html !== html) { host._html = html; host.innerHTML = html; } // v1.7.116: gegen den Cache vergleichen, nicht gegen das umkodierte innerHTML
   }
   if ($('ov-diagramm')) {
     $('ov-diagramm').addEventListener('click', () => {
@@ -8104,7 +8135,7 @@
     const host = $('ov-sektoren');
     if (!host) return;
     const sz = sektorAnzeigeZahl();
-    if (sz <= 1) { if (host.innerHTML) host.innerHTML = ''; return; }
+    if (sz <= 1) { if (host.innerHTML) { host.innerHTML = ''; host._html = ''; } return; }
     // v1.3.81: automatische Sektoren eine Nachkommastelle kuerzer (Meldegenauigkeit); die
     // Rundenspalte bleibt bei zweien. Ungueltige (null) fallen schon aus dem Filter unten.
     const sekStellen = sektorZiel() <= 1 ? 1 : 2;
@@ -8118,7 +8149,7 @@
       beste.push(runden.length ? Math.min.apply(null, runden) : null);
       return { name: c.name, farbe: c.farbe, werte: beste };
     });
-    if (!autos.length) { if (host.innerHTML) host.innerHTML = ''; return; }
+    if (!autos.length) { if (host.innerHTML) { host.innerHTML = ''; host._html = ''; } return; }
     const spalten = sz + 1;
     const grenzen = [];
     for (let k = 0; k < spalten; k++) {
@@ -8136,7 +8167,7 @@
         return '<td' + cls + '>' + (v === null ? '&ndash;' : (v / 1000).toFixed(k < sz ? sekStellen : 2)) + '</td>';
       }).join('') + '</tr>').join('');
     const html = '<table class="ov-sek-tab">' + kopf + zeilen + '</table>';
-    if (host.innerHTML !== html) host.innerHTML = html;
+    if (host._html !== html) { host._html = html; host.innerHTML = html; } // v1.7.116: gegen den Cache vergleichen, nicht gegen das umkodierte innerHTML
   }
 
   // FINGER UND PAD AUF EINEM WEG. Ein Tipp auf eine Zeile waehlt sie an und schaltet sie -

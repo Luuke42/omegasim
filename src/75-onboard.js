@@ -388,7 +388,10 @@
     return e.quelle;
   }
 
+  // v1.7.116: Zaehler gegen verspaetete getUserMedia-Antworten (sonst bleibt ein Strom offen).
+  let onbStartGen = 0;
   function onbStoppen() {
+    onbStartGen++;
     onbVollbild(false);
     const z = onbZustand();
     if (z.rec) onbAufnahmeStopp(false);
@@ -429,8 +432,10 @@
       return false;
     }
     if (z.stream) onbStoppen();
+    const meineGen = ++onbStartGen;
     onbStatus(t('Suche …'));
     const id = await onbQuelleSuchen();
+    if (meineGen !== onbStartGen) return false; // v1.7.116: ein neuerer Start oder Stopp ueberholte diesen
     const video = { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } };
     let stream = null;
     try {
@@ -444,6 +449,11 @@
           ? t('Kamera nicht gefunden.') : ((err && err.message) || String(err));
       log('Onboard-Kamera: ' + z.fehler, 'err');
       onbStatus();
+      return false;
+    }
+    // v1.7.116: kam der Strom zu spaet an (neuer Start/Stopp) oder ist die Kamera inzwischen aus, sofort freigeben.
+    if (meineGen !== onbStartGen || !onbEinst().an) {
+      try { stream.getTracks().forEach((tr) => { try { tr.stop(); } catch (e2) { /* weg */ } }); } catch (e2) { /* weg */ }
       return false;
     }
     z.stream = stream;
@@ -861,7 +871,11 @@
       z.wache = setInterval(() => onbWache(), 250);
       const bild = () => {
         if (!z.wache) { z.malTakt = 0; return; }
-        if (z.rec) onbCanvasMalen(z.rec);
+        // v1.7.116: das Aufnahmebild auf etwa 30 Bilder/s drosseln (die Anzeige laeuft weiter im Bildtakt).
+        if (z.rec) {
+          const jetztMs = performance.now();
+          if (jetztMs - (z.recMalZeit || 0) >= 30) { z.recMalZeit = jetztMs; onbCanvasMalen(z.rec); }
+        }
         if (typeof cockpitScreenIst === 'function' && cockpitScreenIst().id === 'onboard') onbHudMalen();
         z.malTakt = requestAnimationFrame(bild);
       };

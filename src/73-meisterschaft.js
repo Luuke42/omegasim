@@ -192,7 +192,9 @@
       const key = c.id ? 'c:' + c.id : 'c:spieler';
       // v1.4.54: Farbe/Modell/Name fuer die Sieger- und Meisteransage (meisterNameFolge).
       info[key] = { name: c.name, farbe: c.farbe, rolle: c.role, farbeId: c.farbeId, modellId: c.modellId, alias: c.alias || '' };
-      return { key, laps: ms.length, total, beste: ms.length ? Math.min.apply(null, ms) : Infinity, rolle: c.role };
+      // v1.7.116: Runden unter rundeMinMs() (Fehlzaehlung) nicht als schnellste Runde werten.
+      const msGueltig = typeof rundeMinMs === 'function' ? ms.filter((x) => x >= rundeMinMs()) : ms;
+      return { key, laps: ms.length, total, beste: msGueltig.length ? Math.min.apply(null, msGueltig) : Infinity, rolle: c.role };
     });
     const andere = meisterMpAndere();
     if (!andere.length) return { reihe: meisterKlassieren(lokal, quali), info, lokal };
@@ -541,6 +543,8 @@
     const bis = Date.now() + 95000, ab = Date.now() + (meisterMpAndere().length ? 3500 : 0);
     if (meisterWarten) clearInterval(meisterWarten);
     meisterWarten = setInterval(() => {
+      // v1.7.116: hat inzwischen ein neues Rennen begonnen, sofort werten (sonst zaehlt die Messung vom naechsten Rennen).
+      if (raceState !== 'finished') { clearInterval(meisterWarten); meisterWarten = null; meisterWerten(); return; }
       const rollt = garage.some((c) => c.role === 'ghost' && c.ghost && c.ghost.auslauf);
       if ((rollt || Date.now() < ab) && Date.now() < bis) {
         if (meisterMpAndere().length && typeof mpHolen === 'function') mpHolen(true);

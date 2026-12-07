@@ -556,6 +556,8 @@
     // Befehl weiter, auch neben der Bahn.
     if (rennPauseAktiv() && !rennPauseWache()) {
       physLastTime = null;
+      // v1.7.116: auch die Zusatzspieler brauchen nach der Pause einen frischen Zeitstempel (kein riesiges dt).
+      for (const z of zusatzPlaetze()) z.lastTime = null;
       rennPauseSenden();
       if (typeof cockpitNachSenden === 'function') {
         cockpitMalFaellig = true; cockpitNachSenden();
@@ -586,7 +588,8 @@
       // v1.1.26: eine laufende Fahrtenwiedergabe sendet genau das Aufgenommene (siehe runPlayback).
       const mw = typeof macroWiedergabeWert === 'function' ? macroWiedergabeWert() : null;
       if (mw) { steer = mw.steer; throttle = mw.throttle; }
-      sendControlValue(steer, throttle);
+      // v1.7.116: abgelehnte Zusagen nicht verschlucken.
+      sendControlValue(steer, throttle).catch(e => log('Senden fehlgeschlagen: ' + (e && e.message || e), 'err'));
       spielerZweiSenden();
     } finally {
       // v0.9.57: die Ghost-Takte aus demselben Herzschlag, NACH dem Spielerpaket.
@@ -706,11 +709,16 @@
   const R = 75; // usable radius for stick center travel
   let stickDragging = false;
 
+  // v1.7.116: Anzeigeelemente zwischenspeichern und DOM nur bei geaendertem Wert schreiben.
+  let stickReadoutEl = null, stickLetztNx = NaN;
   function setStick(nx, ny) {
     steerX = nx;
+    if (nx === stickLetztNx) return;
+    stickLetztNx = nx;
+    if (!stickReadoutEl) stickReadoutEl = $('stick-readout');
     stickInner.style.left = (75 + nx * R) + 'px';
     stickInner.style.top = (75 + ny * R * 0.0) + 'px'; // vertical fixed for steering-only stick
-    $('stick-readout').textContent = `x: ${nx.toFixed(2)}`;
+    stickReadoutEl.textContent = `x: ${nx.toFixed(2)}`;
   }
   function stickPointer(e) {
     const rect = stickOuter.getBoundingClientRect();
@@ -758,12 +766,15 @@
   // Boxen-Minigame (70-race.js): waehrend des ganzen Stopps weder Gas noch Rueckwaerts.
   let pitVollSperre = false;
 
+  let thrReadoutEl = null, thrLetztNy = NaN;
   function setThrottle(ny) {
     // Wheels off: the request is dropped rather than damped, and the pedal snaps back to
     // zero so the display does not show a throttle the car is not getting.
     if (pitThrottleLock && -ny > 0) { ny = 0; }
     if (pitVollSperre) { ny = 0; }
     throttleY = -ny; // up = positive
+    if (ny === thrLetztNy) return; // v1.7.116: unveraenderter Wert, keine DOM-Schreibzugriffe
+    thrLetztNy = ny;
     const topPx = 93 + ny * TR;
     throttleInner.style.top = topPx + 'px';
     if (ny < 0) {
@@ -773,7 +784,8 @@
       throttleFill.style.bottom = (50 - ny * TR / 220 * 100) + '%';
       throttleFill.style.height = (ny * TR) + 'px';
     }
-    $('throttle-readout').textContent = `y: ${throttleY.toFixed(2)}`;
+    if (!thrReadoutEl) thrReadoutEl = $('throttle-readout');
+    thrReadoutEl.textContent = `y: ${throttleY.toFixed(2)}`;
   }
 
   // Logical-space setter (forward = positive), for input sources that already think in

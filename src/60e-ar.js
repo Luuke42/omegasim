@@ -62,7 +62,7 @@
   function vfArMeldung(titel, text, ar) {
     const prot = ar && ar.protokoll && ar.protokoll.length ? '\n\n' + t('Protokoll:') + '\n' + ar.protokoll.slice(-12).join('\n') : '';
     if (typeof konsoleFrage === 'function') konsoleFrage(titel, text + prot, [[t('Nochmal'), () => vfArStarten()],
-      [t('Marker-AR (ohne ARCore)'), () => vfMarkerStarten()], [t('Schließen'), null]], true);
+      [t('AR-Ausdruck (ohne ARCore)'), () => vfMarkerStarten()], [t('Schließen'), null]], true);
     else showHudToast(titel + ': ' + text);
   }
   function vfArKnopf(text) {
@@ -141,10 +141,15 @@
         });
       }).catch((e) => { vfArLog(ar, 'AR-Ebene: ' + (e && e.message)); session.end().catch(() => {}); });
       // 2. Die virtuelle Fahrt einen Takt spaeter (uebernimmt ar.cv).
-      setTimeout(() => {
+      setTimeout(async () => {
         if (ar.beendet) return;
         let ok = false;
-        try { ok = virtuellStarten({ ar }); } catch (e) { vfArLog(ar, 'Start der Fahrt: ' + e.message); }
+        // v1.7.116: freie Strecke vorher laden, damit der Start nicht verzoegert wird (virtuellStarten meldet dann true ohne Schicht).
+        const geladen = await vfArFreiVorladen();
+        if (ar.beendet) return;
+        try { ok = geladen && virtuellStarten({ ar }); } catch (e) { vfArLog(ar, 'Start der Fahrt: ' + e.message); }
+        if (ok && !vfArStartEcht(() => VF.ar === ar)) ok = false;
+        if (!ok && VF.ar === ar && !VF.aktiv) VF.ar = null;
         vfArLog(ar, ok ? 'virtuelle Fahrt gestartet' : 'virtuelle Fahrt startet nicht');
         if (!ok) { session.end().catch(() => {}); return; }
         vfArHinweis(ar);

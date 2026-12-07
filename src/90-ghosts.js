@@ -5496,6 +5496,20 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   // das Ziehen an den Rand beginnt ein Teil vor dem Boxenplatz (Phase 'rand' mit p.vorlauf, gehalten wird erst am Platz).
   const PIT_RAND_ORT = 1.0;
   function pitRandQuer(p) { return p && p.ort === 'rand' ? PIT_RAND_ORT : PIT_RAND; }
+  // v1.7.124 BESTELLT: "am rand pitstop bei npcs im echten fahren: abrupter bremsen, vorher langsamer, am anfang des
+  // geradenteils maximale rechts querlage und moeglichst auf demselben teil halten. Die rechtslage soll dabei nicht von
+  // max querlage begrenzt werden". Beim Tankort 'rand':
+  //  - Auf dem Vorlauf-Teil langsamer (PIT_RAND_LANGSAM des Formationstempos, nie unter der Leseschwelle), damit das Auto
+  //    am Anfang des Boxenteils schon voll rechts steht und dort kurz anhalten kann.
+  //  - Am Anfang des Boxenteils sofort bremsen (keine Randphase mehr auf dem Teil), die Bremse in PIT_RAND_BREMS_RAMPE_MS
+  //    voll statt in PIT_BREMS_RAMPE_MS. Ohne Vorlauf (erst auf dem Boxenteil geortet) nur PIT_RAND_KURZ_MS am Rand.
+  //  - Die Querlage geht vom Vorlauf bis zum Ende der Standzeit direkt aufs Byte (pitRandByte): voll rechts (127), am
+  //    Servoweg vorbei (Expo, Tempobeschneidung, Lenk-Kalibrierung) und ohne die NPC-Grenze "maximale Querlage".
+  const PIT_RAND_LANGSAM = 0.85;
+  const PIT_RAND_BREMS_RAMPE_MS = 100;
+  const PIT_RAND_KURZ_MS = 500;
+  function pitRandTempo() { return Math.max(GHOST_READ_MIN * 1.05, formationPace() * PIT_RAND_LANGSAM); }
+  function pitRandByte(car) { return pitRandSofort(car) ? pitQuer(car) : null; }
   // Querlage ohne Traegheit: Querlagen-Tankort vom Rand-Ziehen bis zum Ende der Standzeit.
   function pitRandSofort(car) {
     const p = car && car.ghost && car.ghost.pit;
@@ -5804,6 +5818,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     if (!p) return null;
     // 'rand' faehrt weiter - das ist der Sinn der Phase: eine Sekunde am Rand ROLLEN,
     // damit die Querbewegung ueberhaupt stattfinden kann.
+    if (p.phase === 'rand' && p.ort === 'rand') return pitRandTempo();   // v1.7.124: vorher langsamer
     if (p.phase === 'anfahrt' || p.phase === 'rand') return formationPace();
     if (p.phase === 'halt' || p.phase === 'stand') return 0;
     return null;               // 'raus' laeuft ueber die Anfahrrampe
@@ -5836,7 +5851,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     // um seine Hochachse, statt gerade stehen zu bleiben. Ueber PIT_BREMS_RAMPE_MS
     // hochgefahren bleibt es "abrupt" (ein Drittel der Haltephase) und trotzdem gerade.
     const seit = rennZeitJetzt() - (p.at || 0);
-    return Math.max(0, Math.min(1, seit / PIT_BREMS_RAMPE_MS));
+    return Math.max(0, Math.min(1, seit / (p.ort === 'rand' ? PIT_RAND_BREMS_RAMPE_MS : PIT_BREMS_RAMPE_MS)));
   }
 
   // ---- UND DER DOPPELBLITZ BEIM HERAUSFAHREN -------------------------------------
@@ -6383,14 +6398,21 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     if (p.phase === 'einparken') return true;     // die Folge laeuft (randHaltTick)
     if (p.phase === 'rand') {
       // v1.7.76: mit Vorlauf erst am eigenen Platz weiter (dort beginnt die Zeit), bis dahin nur am Rand fahren.
-      if (p.vorlauf) { if (g.tileIndex !== pk) return true; p.vorlauf = false; p.at = now; }
+      if (p.vorlauf) {
+        if (g.tileIndex !== pk) return true;
+        // v1.7.124: seit dem Vorlauf-Teil voll rechts - am Anfang des Boxenteils gleich bremsen, damit es darauf steht.
+        p.vorlauf = false; p.phase = 'halt'; p.at = now;
+        log(garageLabel(car) + ': am Anfang des Boxenteils, bremst ab.', 'info');
+        return true;
+      }
       // BIS AN DEN RAND, und erst dann abbremsen - nicht blind nach PIT_RAND_MS. Ein
       // langsames Auto (kleines tempoAnteil) erreicht die Breite erst spaeter; ein
       // schnelles faehrt nach dem Erreichen die restliche Mindestzeit am Rand weiter.
       const seit = now - p.at;
       // v1.4.54: relativ zur verlangten Querlage (PIT_RAND_ORT), sonst waere 0,95 nie erreicht.
       const amRand = (g.querSoll || 0) >= pitRandQuer(p) * PIT_RAND_TARGET;
-      if ((seit >= randWegMs(PIT_RAND_MS) && amRand) || seit >= PIT_RAND_MAX_MS) {
+      const randMin = p.ort === 'rand' ? PIT_RAND_KURZ_MS : randWegMs(PIT_RAND_MS);   // v1.7.124: Querlagen-Box kurz
+      if ((seit >= randMin && amRand) || seit >= PIT_RAND_MAX_MS) {
         p.phase = 'halt'; p.at = now;
         log(garageLabel(car) + ': am Rand, bremst ab.', 'info');
       }
@@ -12293,8 +12315,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     // feste Versatz direkt auf Byte 7, und die Anzeige daneben ist dann wirklich das, was
     // ankommt. Das Gas laeuft weiter durch die Physik - gemessen wird die Querlage, nicht
     // die Beschleunigung.
+    const randByte = pitRandByte(car);   // v1.7.124: Querlagen-Box voll rechts, am Servoweg vorbei
     const lenkAus = ghostQuerTestAn() ? ghostQuerTest
-                  : ((armed && !offTrack) ? out.servoAngle : 0);
+                  : ((armed && !offTrack) ? (randByte !== null ? randByte : out.servoAngle) : 0);
     // v1.0.29: zum Abstellen (Safety Car) zuletzt mit eingeschlagenen Raedern, ohne Spur-Bytes.
     let radLenk = randHaltRadLenk(car);
     let driveOut = drive;

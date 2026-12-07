@@ -201,8 +201,10 @@
       // solche: ein Ghost fuhr nicht genau dieselbe Linie.
       e.km = +(e.km + eigenSim).toFixed(3);
       e.realKm = +(e.realKm + eigenReal).toFixed(4);
-      if (c.laps.length) {
-        const beste = Math.min.apply(null, c.laps.map(l => l.ms));
+      // v1.7.116: Runden unter der kuerzesten moeglichen Zeit (Fehlzaehlung) zaehlen nicht als Bestzeit.
+      const gueltigeMs = c.laps.map(l => l.ms).filter(ms => typeof rundeMinMs !== 'function' || ms >= rundeMinMs());
+      if (gueltigeMs.length) {
+        const beste = Math.min.apply(null, gueltigeMs);
         if (e.besteMs === null || beste < e.besteMs) e.besteMs = beste;
       }
       // Exakte Buchung fuer selektives Loeschen: nicht aus den letzten 200
@@ -613,7 +615,9 @@
       && ['racing', 'finishing', 'finished'].indexOf(raceState) >= 0;
     const zeiten = imRennen ? raceLapTimes.map((l) => l.ms)
       : ((typeof dashLapTimes !== 'undefined' && dashLapTimes) || []);
-    const beste = zeiten.length ? Math.min.apply(null, zeiten) / 1000 : null;
+    // v1.7.116: Runden unter rundeMinMs() (Fehlzaehlung) nicht als beste Runde melden.
+    const gueltigZ = typeof rundeMinMs === 'function' ? zeiten.filter((ms) => ms >= rundeMinMs()) : zeiten;
+    const beste = gueltigZ.length ? Math.min.apply(null, gueltigZ) / 1000 : null;
     const letzte = zeiten.length ? zeiten[zeiten.length - 1] / 1000 : null;
     // v1.0.12: Gesamtzeit und Strafe fuer verpasste Pflichtstopps (Meisterschaft des Leiters).
     // v1.4.54: ab Gruen (Vorlauf bis zur ersten Runde), wie die lokale Wertung.

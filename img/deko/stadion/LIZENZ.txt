@@ -1,0 +1,8 @@
+Stadion (img/deko/stadion/) - Deko-Objekt fuer die virtuelle Fahrt in OmegaSim
+
+This work is based on "Race Track/ Stadium Viewing Stand and Seating"
+(https://sketchfab.com/3d-models/race-track-stadium-viewing-stand-and-seating-f47b51bcda6e449495795c66eb7089a9)
+by William Prosser (https://sketchfab.com/william.p7) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+
+Aenderungen (OmegaSim, 04.12.2026): mit tools/gltf_modell.py umgewandelt (modell.json/modell.bin), alle Teile je
+Material zusammengefasst, auf Hoehe 1 normiert, nur die Grundfarb-Texturen, verkleinert (hoechstens 512 px).

@@ -288,27 +288,174 @@
       S.punkte.push({ u: c.u, v: c.v, X: b[0], Y: b[1] });
     }
   }
-  // Ein Schritt des Workers. d: { art: 'start' | 'bild', n, t, w, h, f, buf (RGBA), pose (bei start), dreh (3x3 Zeilen:
-  // Drehung der Kamera seit dem vorigen Bild, Punkte p' = R^T p) }. S: Zustand zwischen den Bildern.
+  // v1.7.115 BESTELLT (04.12.2026): "Improve the AR-gyro mode and call the other one "AR-printout". The track moves when I
+  // move my phone (should be 6dof if possible)." Ursachen im Bestand: (1) die angezeigte Lage wurde zwischen den
+  // Bodenmessungen nur mit dem Kreisel GEDREHT, eine Verschiebung des Handys kam erst ueber die Messungen an und wurde dort
+  // nur zu 12 bis 40 % je Messung eingemischt (vfGyMischen) - die Strecke lief so mit dem Handy mit und kroch erst danach
+  // zurueck; (2) nach einem Aussetzer wurden neue Bodenpunkte von der bis dahin abgedrifteten Lage aus gesetzt, die
+  // Strecke blieb dann verschoben liegen. Jetzt: Lage = Drehung + Kameraort auf dem Boden (6 Freiheitsgrade); der Ort
+  // kommt aus der Bodenmessung, zwischen den Messungen mit der gemessenen Geschwindigkeit fortgeschrieben, und wird stark
+  // eingemischt (vfGyMischen); die Drehung traegt der Kreisel. Die Vorhersage im Worker rechnet die Verschiebung mit
+  // (bessere Startwerte fuer den Fluss). Schluesselbilder (S.kf) merken sich Bodenpunkte mit ihren urspruenglichen
+  // Bodenkoordinaten: nach einem Aussetzer findet der Worker die Strecke dort wieder (vfGyFlussReloc), und alle paar
+  // Bilder gleicht er die laufende Verfolgung an ihnen ab, damit sich keine Drift aufsummiert. Der Beschleunigungssensor
+  // taugt nicht fuer den Weg (doppelt integriertes Rauschen: nach 1 s schon Dezimeter daneben) und wird dafuer nicht benutzt.
+  // Kameraort auf dem Boden (mm) aus der Lage M (Kamera <- Boden, spaltenweise): C = -R^T t.
+  function vfGyZentrum(M) {
+    var t0 = M[12], t1 = M[13], t2 = M[14];
+    return [-(M[0] * t0 + M[1] * t1 + M[2] * t2), -(M[4] * t0 + M[5] * t1 + M[6] * t2), -(M[8] * t0 + M[9] * t1 + M[10] * t2)];
+  }
+  // Dieselbe Drehung, Kamera an den Bodenort C: t = -R C.
+  function vfGyMitZentrum(M, C) {
+    var o = M.slice();
+    for (var i = 0; i < 3; i++) o[12 + i] = -(M[i] * C[0] + M[4 + i] * C[1] + M[8 + i] * C[2]);
+    return o;
+  }
+  // Bodenpunkt (X, Y) mit der Lage M ins Bild (Pixel, K: f, cx, cy); null hinter der Kamera.
+  function vfGyFlussProj(M, X, Y, K) {
+    var x = M[0] * X + M[4] * Y + M[12], y = M[1] * X + M[5] * Y + M[13], z = -(M[2] * X + M[6] * Y + M[14]);
+    if (!(z > 1)) return null;
+    return [K.cx + K.f * x / z, K.cy - K.f * y / z];
+  }
+  // Blickrichtung der Kamera in Bodenkoordinaten (Kamera -z).
+  function vfGyFlussBlick(M) { return [-M[2], -M[6], -M[10]]; }
+  // Schluesselbild merken: Bildpyramide, Punkte (Pixel dieses Bildes + Bodenkoordinaten), Ort und Blick. Das erste bleibt
+  // immer (es ist der Bezug der Strecke), sonst hoechstens 10, das aelteste danach faellt weg.
+  function vfGyFlussKfNeu(S, P, M) {
+    S.kf.push({ P: P, pts: S.punkte.map(function (q) { return { u: q.u, v: q.v, X: q.X, Y: q.Y }; }), C: vfGyZentrum(M), z: vfGyFlussBlick(M) });
+    if (S.kf.length > 10) S.kf.splice(1, 1);
+  }
+  // Braucht es ein neues Schluesselbild? Ja, wenn alle gemerkten mehr als 25 cm entfernt sind oder anders blicken (17 Grad).
+  function vfGyFlussKfNoetig(S, M) {
+    var C = vfGyZentrum(M), z = vfGyFlussBlick(M);
+    for (var i = 0; i < S.kf.length; i++) {
+      var k = S.kf[i], d = Math.hypot(k.C[0] - C[0], k.C[1] - C[1], k.C[2] - C[2]), c = k.z[0] * z[0] + k.z[1] * z[1] + k.z[2] * z[2];
+      if (d < 250 && c > 0.956) return false;
+    }
+    return true;
+  }
+  // Grobsuche fuer das Wiederfinden: wo liegt die Kamera auf dem Boden, wenn sie waehrend eines Aussetzers verschoben wurde
+  // (die Drehung kennt der Kreisel)? Kameraort von V in 2-cm-Schritten bis 36 cm verschieben, die Punkte des
+  // Schluesselbilds in der groebsten Stufe (1/4) vergleichen (5x5-Flecken, Helligkeit ausgeglichen). Rueckgabe die
+  // verschobene Lage, wenn das beste Ergebnis deutlich besser ist als ein typisches, sonst null.
+  function vfGyFlussGrob(kf, P, K, V) {
+    var L = P.length - 1, sk = 1 / (1 << L), A = kf.P[L], B = P[L], pts = [], i, k;
+    var schritt = Math.max(1, Math.floor(kf.pts.length / 60));
+    for (i = 0; i < kf.pts.length; i += schritt) {
+      var q = kf.pts[i], x = Math.round(q.u * sk), y = Math.round(q.v * sk);
+      if (x < 3 || y < 3 || x > A.w - 4 || y > A.h - 4) continue;
+      var f = new Float32Array(25), mw = 0, j = 0;
+      for (var dy = -2; dy <= 2; dy++) for (var dx = -2; dx <= 2; dx++) { f[j] = A.g[(y + dy) * A.w + x + dx]; mw += f[j]; j++; }
+      mw /= 25; for (j = 0; j < 25; j++) f[j] -= mw;
+      pts.push({ X: q.X, Y: q.Y, f: f });
+    }
+    if (pts.length < 15) return null;
+    var C = vfGyZentrum(V), best = null, bs = 1e9, alle = [];
+    for (var oy = -360; oy <= 360; oy += 20) for (var ox = -360; ox <= 360; ox += 20) {
+      var W = vfGyMitZentrum(V, [C[0] + ox, C[1] + oy, C[2]]), su = 0, n = 0;
+      for (i = 0; i < pts.length; i++) {
+        var pr = vfGyFlussProj(W, pts[i].X, pts[i].Y, K);
+        if (!pr) continue;
+        var u = Math.round(pr[0] * sk), v = Math.round(pr[1] * sk);
+        if (u < 3 || v < 3 || u > B.w - 4 || v > B.h - 4) continue;
+        var g = pts[i].f, mb = 0, s = 0;
+        for (k = 0, j = 0; k < 5; k++) { var o = (v - 2 + k) * B.w + u - 2; mb += B.g[o] + B.g[o + 1] + B.g[o + 2] + B.g[o + 3] + B.g[o + 4]; }
+        mb /= 25;
+        for (var yy = -2; yy <= 2; yy++) for (var xx = -2; xx <= 2; xx++) { s += Math.abs(B.g[(v + yy) * B.w + u + xx] - mb - g[j]); j++; }
+        su += s; n++;
+      }
+      if (n < Math.max(12, pts.length * 0.5)) continue;
+      var sc = su / n; alle.push(sc);
+      if (sc < bs) { bs = sc; best = W; }
+    }
+    if (!best || alle.length < 20) return null;
+    alle.sort(function (a, b) { return a - b; });
+    return bs < alle[Math.floor(alle.length / 2)] * 0.7 ? best : null;
+  }
+  // Wiederfinden: das Schluesselbild, das der Lage V am naechsten ist; seine Punkte mit V ins aktuelle Bild vorhersagen,
+  // mit dem Fluss (hin und zurueck) suchen, Homographie (RANSAC) und von V aus verfeinern. Rueckgabe { M, punkte, inl }
+  // (Punkte mit den Bodenkoordinaten des Schluesselbilds) oder null.
+  function vfGyFlussReloc(S, P, K, V, grav, grob) {
+    if (!S.kf || !S.kf.length || !V) return null;
+    var C = vfGyZentrum(V), z = vfGyFlussBlick(V), best = null, bs = 1e9, i;
+    for (i = 0; i < S.kf.length; i++) {
+      var k = S.kf[i], d = Math.hypot(k.C[0] - C[0], k.C[1] - C[1], k.C[2] - C[2]), c = k.z[0] * z[0] + k.z[1] * z[1] + k.z[2] * z[2];
+      var sc = d / 300 + Math.acos(Math.max(-1, Math.min(1, c))) / 0.35;
+      if (sc < bs) { bs = sc; best = k; }
+    }
+    if (!best || bs > 2.5) return null;
+    var W = vfGyFlussRelocKf(S, best, P, K, V, grav), V2;
+    // Nicht gefunden: die Kamera wurde wohl waehrend des Aussetzers verschoben - grob suchen und von dort nochmal.
+    if (!W && grob && (V2 = vfGyFlussGrob(best, P, K, V))) W = vfGyFlussRelocKf(S, best, P, K, V2, grav);
+    if (W) W.kfi = S.kf.indexOf(best);
+    return W;
+  }
+  function vfGyFlussRelocKf(S, best, P, K, V, grav) {
+    var auswahl = [], p0 = [], gs = [], i;
+    for (i = 0; i < best.pts.length; i++) {
+      var q = best.pts[i], g = vfGyFlussProj(V, q.X, q.Y, K);
+      if (!g || g[0] < 8 || g[1] < 8 || g[0] > P[0].w - 9 || g[1] > P[0].h - 9) continue;
+      auswahl.push(q); p0.push(q.u, q.v); gs.push(g[0], g[1]);
+    }
+    if (auswahl.length < 15) return null;
+    var a0 = new Float32Array(p0), A = vfGyFlussLK(best.P, P, a0, new Float32Array(gs), 6, 12), B = vfGyFlussLK(P, best.P, A.p, a0, 6, 12);
+    var m = [];
+    for (i = 0; i < auswahl.length; i++) {
+      if (!A.ok[i] || !B.ok[i]) continue;
+      if (Math.hypot(B.p[2 * i] - a0[2 * i], B.p[2 * i + 1] - a0[2 * i + 1]) > 1.5) continue;
+      m.push({ u: A.p[2 * i], v: A.p[2 * i + 1], X: auswahl[i].X, Y: auswahl[i].Y });
+    }
+    if (m.length < 15) return null;
+    var src = new Float64Array(2 * m.length), dst = new Float64Array(2 * m.length);
+    for (i = 0; i < m.length; i++) { src[2 * i] = m[i].X; src[2 * i + 1] = m[i].Y; dst[2 * i] = (m[i].u - K.cx) / K.f; dst[2 * i + 1] = (K.cy - m[i].v) / K.f; }
+    S.seed = ((S.seed || 1) * 69069 + 7) >>> 0;
+    var E = vfGyFlussH(src, dst, m.length, 3.0 / K.f, 80, S.seed);
+    if (!E || E.inl < 15) return null;
+    var G = vfGyFlussVerfeinern(V, src, dst, E.liste, grav || null, 0.065 * Math.sqrt(E.liste.length), 10, 2.5 / K.f);
+    if (!G || !(G.M[14] < -50) || G.rms > 3 / K.f) {
+      var H0 = vfGyFlussPose(E.H);
+      G = H0 ? vfGyFlussVerfeinern(H0, src, dst, E.liste, grav || null, 0.065 * Math.sqrt(E.liste.length), 10, 2.5 / K.f) : null;
+      if (!G || !(G.M[14] < -50) || G.rms > 3 / K.f) return null;
+    }
+    return { M: G.M, punkte: E.liste.map(function (j) { return m[j]; }), inl: E.inl, n: m.length };
+  }
+  // Ein Schritt des Workers. d: { art: 'start' | 'bild', n, t, w, h, f, buf (RGBA), pose (bei start), behalten (bei
+  // start: Schluesselbilder behalten, nach einem Aussetzer), dreh (3x3 Zeilen: Drehung der Kamera seit dem vorigen Bild,
+  // Punkte p' = R^T p), grav }. S: Zustand zwischen den Bildern.
   function vfGyFlussSchritt(S, d) {
     var t0 = Date.now(), r = { n: d.n, t: d.t, ok: false };
     var g = d.grau || vfGyFlussGrau(new Uint8Array(d.buf), d.w, d.h), P = vfGyFlussPyr(g, d.w, d.h, 3);
     var K = { f: d.f, cx: d.w / 2, cy: d.h / 2 };
     if (d.art === 'start') {
-      S.pose = d.pose; S.punkte = []; S.pyr = P; S.seed = 1;
+      if (!d.behalten || !S.kf) S.kf = [];
+      S.pose = d.pose; S.punkte = []; S.pyr = P; S.seed = S.seed || 1; S.vC = null; S.Cp = null; S.tp = d.t; S.zaehl = 0;
+      // v1.7.115: nach einem Aussetzer zuerst an den Schluesselbildern wiederfinden (gleicher Bezug wie vorher).
+      var W0 = S.kf.length ? vfGyFlussReloc(S, P, K, S.pose, d.grav, true) : null;
+      if (W0) { S.pose = W0.M; S.punkte = W0.punkte; r.wieder = true; }
       vfGyFlussNachfuellen(S, P, K, 150);
+      if (!S.kf.length && S.punkte.length >= 12) vfGyFlussKfNeu(S, P, S.pose);
       r.ok = S.punkte.length >= 12; r.pose = S.pose; r.anz = S.punkte.length; r.inl = S.punkte.length; r.ms = Date.now() - t0;
       return r;
     }
     if (!S.pyr || !S.pose || !S.punkte) { r.ms = Date.now() - t0; return r; }
-    var alt = S.punkte, n = alt.length, p0 = new Float32Array(2 * n), rat = d.dreh ? new Float32Array(2 * n) : null, R = d.dreh, i;
+    var R = d.dreh, i;
+    // Vorhersage: vorige Lage mit dem Kreisel gedreht (Punkte p' = R^T p) und mit der gemessenen Geschwindigkeit
+    // verschoben (hoechstens 6 cm je Bild).
+    var V = S.pose.slice();
+    if (R) {
+      var RT = [R[0], R[3], R[6], R[1], R[4], R[7], R[2], R[5], R[8]], sp = [[V[0], V[1], V[2]], [V[4], V[5], V[6]], [V[8], V[9], V[10]], [V[12], V[13], V[14]]];
+      for (var s = 0; s < 4; s++) { var u = sp[s]; for (var z2 = 0; z2 < 3; z2++) V[s * 4 + z2] = RT[z2 * 3] * u[0] + RT[z2 * 3 + 1] * u[1] + RT[z2 * 3 + 2] * u[2]; }
+    }
+    if (S.vC && d.t > S.tp) {
+      var dtv = d.t - S.tp, w0 = S.vC[0] * dtv, w1 = S.vC[1] * dtv, w2 = S.vC[2] * dtv, wl = Math.hypot(w0, w1, w2), wk = wl > 60 ? 60 / wl : 1, CV = vfGyZentrum(V);
+      V = vfGyMitZentrum(V, [CV[0] + w0 * wk, CV[1] + w1 * wk, CV[2] + w2 * wk]);
+    }
+    var alt = S.punkte, n = alt.length, p0 = new Float32Array(2 * n), rat = new Float32Array(2 * n);
     for (i = 0; i < n; i++) {
       p0[2 * i] = alt[i].u; p0[2 * i + 1] = alt[i].v;
-      if (rat) {
-        var x = (alt[i].u - K.cx) / K.f, y = (K.cy - alt[i].v) / K.f;
-        var v0 = R[0] * x + R[3] * y - R[6], v1 = R[1] * x + R[4] * y - R[7], v2 = R[2] * x + R[5] * y - R[8];
-        if (v2 < -1e-6) { rat[2 * i] = K.cx + K.f * v0 / -v2; rat[2 * i + 1] = K.cy - K.f * v1 / -v2; } else { rat[2 * i] = alt[i].u; rat[2 * i + 1] = alt[i].v; }
-      }
+      // Startwert fuer den Fluss: Bewegung des Bodenpunkts von der vorigen Lage zur Vorhersage (6 Freiheitsgrade).
+      var qa = vfGyFlussProj(S.pose, alt[i].X, alt[i].Y, K), qv = vfGyFlussProj(V, alt[i].X, alt[i].Y, K);
+      if (qa && qv) { rat[2 * i] = alt[i].u + qv[0] - qa[0]; rat[2 * i + 1] = alt[i].v + qv[1] - qa[1]; } else { rat[2 * i] = alt[i].u; rat[2 * i + 1] = alt[i].v; }
     }
     var A = vfGyFlussLK(S.pyr, P, p0, rat, 6, 10), B = vfGyFlussLK(P, S.pyr, A.p, p0, 6, 10);
     var bleib = [];
@@ -323,32 +470,79 @@
     S.seed = (S.seed * 69069 + 1) >>> 0;
     var E = vfGyFlussH(src, dst, m, 2.0 / K.f, 70, S.seed);
     r.verfolgt = m; r.ms = Date.now() - t0;
-    if (!E || E.inl < 12) { S.punkte = bleib; r.anz = m; r.inl = E ? E.inl : 0; return r; }
-    // v1.7.66: Vorhersage (vorige Lage, mit dem Kreisel gedreht: Punkte p' = R^T p) und von dort verfeinern.
-    var V = S.pose.slice();
-    if (R) {
-      var RT = [R[0], R[3], R[6], R[1], R[4], R[7], R[2], R[5], R[8]], sp = [[V[0], V[1], V[2]], [V[4], V[5], V[6]], [V[8], V[9], V[10]], [V[12], V[13], V[14]]];
-      for (var s = 0; s < 4; s++) { var u = sp[s]; for (var z2 = 0; z2 < 3; z2++) V[s * 4 + z2] = RT[z2 * 3] * u[0] + RT[z2 * 3 + 1] * u[1] + RT[z2 * 3 + 2] * u[2]; }
+    var G = (E && E.inl >= 12) ? vfGyFlussVerfeinern(V, src, dst, E.liste, d.grav || null, 0.065 * Math.sqrt(E.liste.length), 8, 2.5 / K.f) : null;
+    if (!G || !(G.M[14] < -50) || G.rms > 3 / K.f) {
+      // v1.7.115: verloren - an einem Schluesselbild wiederfinden; sonst die Vorhersage (nur gedreht) weiterfuehren.
+      S.verlZ = (S.verlZ || 0) + 1;
+      var W1 = vfGyFlussReloc(S, P, K, V, d.grav, S.verlZ % 2 === 0);
+      if (W1) {
+        S.pose = W1.M; S.punkte = W1.punkte; S.vC = null; S.Cp = vfGyZentrum(W1.M); S.tp = d.t;
+        vfGyFlussNachfuellen(S, P, K, 150);
+        r.ok = true; r.wieder = true; r.pose = W1.M; r.inl = W1.inl; r.anz = S.punkte.length; r.ms = Date.now() - t0;
+        return r;
+      }
+      if (R) S.pose = vfGyMitZentrum(V, vfGyZentrum(S.pose));
+      S.vC = null; S.Cp = null;
+      S.punkte = bleib; r.anz = m; r.inl = E ? E.inl : 0; r.ms = Date.now() - t0;
+      return r;
     }
-    var G = vfGyFlussVerfeinern(V, src, dst, E.liste, d.grav || null, 0.065 * Math.sqrt(E.liste.length), 8, 2.5 / K.f);
-    r.ms = Date.now() - t0;
-    if (!G || !(G.M[14] < -50) || G.rms > 3 / K.f) { S.punkte = bleib; r.anz = m; r.inl = E.inl; return r; }
-    var M = G.M;
+    var M = G.M, Cn = vfGyZentrum(M);
+    // Geschwindigkeit (mm/ms) aus zwei Messungen, geglaettet; nach Spruengen oder langen Pausen neu.
+    if (S.Cp && d.t > S.tp && d.t - S.tp < 400) {
+      var dt = d.t - S.tp, vi = [(Cn[0] - S.Cp[0]) / dt, (Cn[1] - S.Cp[1]) / dt, (Cn[2] - S.Cp[2]) / dt];
+      S.vC = S.vC ? [S.vC[0] + (vi[0] - S.vC[0]) * 0.7, S.vC[1] + (vi[1] - S.vC[1]) * 0.7, S.vC[2] + (vi[2] - S.vC[2]) * 0.7] : vi;
+    } else S.vC = null;
+    S.Cp = Cn; S.tp = d.t;
     S.pose = M;
     S.punkte = E.liste.map(function (j) { return bleib[j]; });
+    // v1.7.115: alle 6 Messungen am naechsten Schluesselbild abgleichen; passt es (20+ Punkte), gelten dessen
+    // Bodenkoordinaten, und die verfolgten Punkte werden mit dieser Lage neu auf den Boden gerechnet (keine Drift).
+    S.zaehl = (S.zaehl || 0) + 1;
+    if (S.kf && S.kf.length && S.zaehl % 6 === 0) {
+      var W2 = vfGyFlussReloc(S, P, K, M, d.grav);
+      if (W2 && W2.inl >= 20) {
+        var Ck = vfGyZentrum(W2.M), sprung = Math.hypot(Ck[0] - Cn[0], Ck[1] - Cn[1], Ck[2] - Cn[2]);
+        // Wie weit springt der Boden im Bild (Pixel, Mittel ueber die verfolgten Punkte)? Der Kameraort allein taugt nicht
+        // als Mass: entlang der Blickrichtung ist er unsicher, ohne dass sich das Bild aendert. Unter 1,5 Pixel ist es
+        // Messrauschen; ueber 10 Pixel (waehrend die Verfolgung lief, ist das viel) erst uebernehmen, wenn der naechste
+        // Abgleich denselben Versatz bestaetigt - eine einzelne Fehlzuordnung soll die Strecke nicht versetzen.
+        var pxs = 0, pxn = 0, dk = [0, 0];
+        for (i = 0; i < S.punkte.length && pxn < 60; i += 2) {
+          var pa = vfGyFlussProj(M, S.punkte[i].X, S.punkte[i].Y, K), pb = vfGyFlussProj(W2.M, S.punkte[i].X, S.punkte[i].Y, K);
+          if (pa && pb) { pxs += Math.hypot(pb[0] - pa[0], pb[1] - pa[1]); dk[0] += pb[0] - pa[0]; dk[1] += pb[1] - pa[1]; pxn++; }
+        }
+        var px = pxn ? pxs / pxn : 0;
+        if (pxn) { dk[0] /= pxn; dk[1] /= pxn; }
+        var bestaetigt = px <= 10 || (S.korrKand && Math.hypot(dk[0] - S.korrKand[0], dk[1] - S.korrKand[1]) < 3);
+        S.korrKand = px > 10 && !bestaetigt ? dk : null;
+        if (px > 1.5 && bestaetigt) {
+          M = W2.M; S.pose = M;
+          var neu = [];
+          for (i = 0; i < S.punkte.length; i++) {
+            var q2 = S.punkte[i], bb = vfGyFlussRueck(M, (q2.u - K.cx) / K.f, (K.cy - q2.v) / K.f);
+            if (bb && bb[2] < 5000) neu.push({ u: q2.u, v: q2.v, X: bb[0], Y: bb[1] });
+          }
+          S.punkte = neu; S.Cp = Ck; r.korr = sprung; r.kfi = W2.kfi;
+        }
+      }
+    }
     if (S.punkte.length < 100) vfGyFlussNachfuellen(S, P, K, 150);
-    r.ok = true; r.pose = M; r.inl = E.inl; r.anz = S.punkte.length; r.ms = Date.now() - t0;
+    if (S.kf && E.inl >= 30 && vfGyFlussKfNoetig(S, M)) vfGyFlussKfNeu(S, P, M);
+    r.ok = true; r.pose = M; r.inl = E.inl; r.anz = S.punkte.length; r.kf = S.kf ? S.kf.length : 0; r.ms = Date.now() - t0;
     return r;
   }
   // Der Worker: Quelltext der Funktionen oben, je Nachricht ein Schritt; das Bild (RGBA) geht zurueck an den Hauptthread.
   function vfGyFlussWorker(mk) {
     try {
       const fns = [vfGyFlussGrau, vfGyFlussPyr, vfGyFlussEcken, vfGyFlussLK, vfGyFlussLoesen8, vfGyFlussDLT, vfGyFlussAbb, vfGyFlussH,
-        vfGyFlussPose, vfGyFlussRueck, vfGyFlussNachfuellen, vfGyFlussSchritt, vfGyFlussLoesenN, vfGyFlussVerfeinern];
+        vfGyFlussPose, vfGyFlussRueck, vfGyFlussNachfuellen, vfGyFlussSchritt, vfGyFlussLoesenN, vfGyFlussVerfeinern, vfGyFlussGrob,
+        vfGyZentrum, vfGyMitZentrum, vfGyFlussProj, vfGyFlussBlick, vfGyFlussKfNeu, vfGyFlussKfNoetig, vfGyFlussReloc, vfGyFlussRelocKf];
       const code = fns.map((f) => f.toString()).join('\n') + '\nvar S = {};\nonmessage = function (e) { var r;\n'
         + '  try { r = vfGyFlussSchritt(S, e.data); } catch (err) { r = { n: e.data.n, t: e.data.t, ok: false, fehler: String(err) }; }\n'
         + '  postMessage(r); };\n';
-      const w = new Worker(URL.createObjectURL(new Blob([code], { type: 'text/javascript' })));
+      const wUrl = URL.createObjectURL(new Blob([code], { type: 'text/javascript' }));
+      const w = new Worker(wUrl);
+      URL.revokeObjectURL(wUrl); // v1.7.116: die Blob-Adresse wird nach dem Start nicht mehr gebraucht
       w.onmessage = (e) => vfGyFlussAntwort(mk, e.data);
       w.onerror = (e) => { log('Gyro-AR: Bodenverfolgung aus (' + (e.message || 'Fehler') + ')', 'warn'); try { w.terminate(); } catch (err) { /* egal */ } mk.worker = null; mk.wartet = false; };
       mk.worker = w;
@@ -367,8 +561,8 @@
     // zwischen festgehaltenem und neuestem Bild liess es zucken) - gezeigt wird immer das neueste, die Lage folgt dem Kreisel.
     mk.fctx.drawImage(v, 0, 0, w, h);
     const bild = mk.fctx.getImageData(0, 0, w, h);
-    let art = 'bild', pose = null;
-    if (mk.flussStart) { art = 'start'; pose = mk.flussStart; mk.flussStart = null; }
+    let art = 'bild', pose = null, behalten = false;
+    if (mk.flussStart) { art = 'start'; pose = mk.flussStart; mk.flussStart = null; behalten = !!mk.flussBehalten; mk.flussBehalten = false; }
     const dreh = (art === 'bild' && mk.tGesendet && vfMkGyroLive(jetzt)) ? vfMkGyroDreh(mk.tGesendet, jetzt) : null;
     // Bodennormale im Kamerasystem aus dem Lagesensor, zum Zeitpunkt des Bildes (Anker gegen das Kippen).
     const o = vfGyProbe(mk.proben, jetzt - VF_GY_VERZUG_MS);
@@ -377,7 +571,7 @@
     mk.tGesendet = jetzt; mk.gesendetAt = jetzt; mk.wartet = true;
     const S = mk.fstat || (mk.fstat = { bilder: 0, ok: 0, inl: 0, anz: 0, ms: 0 });
     S.bilder++;
-    mk.worker.postMessage({ art, n: ++mk.n, t: jetzt, w, h, f, pose, dreh, grav, buf: bild.data.buffer }, [bild.data.buffer]);
+    mk.worker.postMessage({ art, n: ++mk.n, t: jetzt, w, h, f, pose, behalten, dreh, grav, buf: bild.data.buffer }, [bild.data.buffer]);
   }
   function vfGyFlussAntwort(mk, r) {
     mk.wartet = false;
@@ -386,30 +580,98 @@
     if (r.fehler && !mk.fehler) { mk.fehler = r.fehler; log('Gyro-AR Boden: ' + r.fehler, 'warn'); }
     if (r.ok && r.pose) {
       S.ok++;
+      if (r.wieder) S.wieder = (S.wieder || 0) + 1;
+      if (r.korr) S.korr = (S.korr || 0) + 1;
       // Die Lage gehoert zum Bild von r.t; mit dem Kreisel bis jetzt weiterdrehen und in die angezeigte Lage mischen.
       const L = VF_GY_VERZUG_MS, live = vfMkGyroLive(jetzt);
-      const ziel = live ? vfMkGyroVor(r.pose, r.t - L, jetzt - L) : r.pose.slice();
+      let ziel = live ? vfMkGyroVor(r.pose, r.t - L, jetzt - L) : r.pose.slice();
+      // v1.7.115: Geschwindigkeit des Kameraorts (mm/ms) aus aufeinanderfolgenden Messungen; damit den Ort vom Zeitpunkt
+      // des Bildes bis jetzt fortschreiben (Rechenzeit des Workers), hoechstens 6 cm. Nach Spruengen (Wiederfinden,
+      // Abgleich) neu anfangen.
+      const Cm = vfGyZentrum(r.pose);
+      if (r.wieder || r.korr) { /* Sprung: die Geschwindigkeit bleibt, sie wird diesmal nicht neu gemessen */ }
+      else if (mk.vposeC && r.t > mk.vposeT && r.t - mk.vposeT < 400) {
+        const dt = r.t - mk.vposeT, vi = [0, 1, 2].map((i) => (Cm[i] - mk.vposeC[i]) / dt);
+        mk.vC = mk.vC ? mk.vC.map((x, i) => x + (vi[i] - x) * 0.7) : vi;
+      } else mk.vC = null;
+      if (mk.vC) ziel = vfGyMitZentrum(ziel, vfGyVorZentrum(Cm, mk.vC, jetzt - r.t));
+      // v1.7.115: die angezeigte Lage stammt vom letzten Bild; erst bis jetzt fortschreiben, dann mischen. Vorher wurde
+      // eine Lage von bis zu einem Bild frueher mit dem Ziel von jetzt gemischt: beim Drehen ging so je Messung ein Teil der
+      // Drehung des letzten Bildes verloren, und die Strecke schwamm dem Bild hinterher.
+      vfGyAnzeigeSchritt(mk, jetzt);
       mk.anz = vfGyMischen(mk.anz, ziel);
-      mk.anzT = jetzt; mk.vpose = r.pose; mk.vposeAt = jetzt; mk.vposeT = r.t; mk.verlorenSeit = 0;
+      mk.anzT = jetzt; mk.vpose = r.pose; mk.vposeAt = jetzt; mk.vposeT = r.t; mk.vposeC = Cm; mk.verlorenSeit = 0;
       return;
     }
-    // Verloren: die angezeigte Lage laeuft mit dem Kreisel weiter; nach 0,6 s mit ihr neu anfangen.
+    // Verloren: die angezeigte Lage laeuft mit dem Kreisel weiter; nach 0,6 s mit ihr neu anfangen. v1.7.115: die
+    // Schluesselbilder bleiben dabei (flussBehalten), der Worker sucht die Strecke dort zuerst wieder.
+    mk.vC = null; mk.vposeC = null;
     if (!mk.verlorenSeit) mk.verlorenSeit = jetzt;
     if (mk.anz && jetzt - mk.verlorenSeit > 600 && !mk.flussStart) {
-      mk.flussStart = mk.anz.slice();
+      mk.flussStart = mk.anz.slice(); mk.flussBehalten = true;
       mk.verlorenSeit = jetzt;
     }
+  }
+  // v1.7.115: Kameraort C mit der Geschwindigkeit v (mm/ms) um dt ms fortschreiben, hoechstens 6 cm.
+  function vfGyVorZentrum(C, v, dt) {
+    if (!v || !(dt > 0)) return C.slice();
+    const w = [v[0] * dt, v[1] * dt, v[2] * dt], l = Math.hypot(w[0], w[1], w[2]), k = l > 60 ? 60 / l : 1;
+    return [C[0] + w[0] * k, C[1] + w[1] * k, C[2] + w[2] * k];
+  }
+  // v1.7.115: ein Bild der angezeigten Lage (aus vfGyMalen): mit dem Kreisel drehen, den Kameraort mit der gemessenen
+  // Geschwindigkeit verschieben (nur bis 0,3 s nach der letzten Bodenmessung), die Senkrechte zum Lagesensor ziehen.
+  function vfGyAnzeigeSchritt(mk, jetzt) {
+    if (mk.anz && mk.anzT !== undefined && jetzt > mk.anzT) {
+      if (vfMkGyroLive(jetzt)) { mk.anz = vfMkGyroVor(mk.anz, mk.anzT - VF_GY_VERZUG_MS, jetzt - VF_GY_VERZUG_MS); vfMkOrtho(mk.anz); }
+      if (mk.vC && jetzt - (mk.vposeAt || 0) < 300) mk.anz = vfGyMitZentrum(mk.anz, vfGyVorZentrum(vfGyZentrum(mk.anz), mk.vC, jetzt - mk.anzT));
+    }
+    mk.anzT = jetzt;
+  }
+  function vfGyAnzeigeLot(mk, grav) {
+    // v1.7.78: Senkrechte zum Lagesensor ziehen (8 % je Bild, etwa 0,2 s), gegen Kippen und Wackeln. Dreht um die
+    // Kamera, der Kameraort auf dem Boden bleibt.
+    if (mk.anz && grav) mk.anz = vfGyLot(mk.anz, grav, 0.08);
   }
   // Neue Bodenlage in die angezeigte mischen: kleine Unterschiede (Rauschen) zu 30 %, mittlere (Gehen, ~1 cm, ~1 Grad)
   // zu 70 %, grosse sofort - so zittert sie nicht und zieht beim Gehen nicht nach.
   function vfGyMischen(alt, neu) {
     if (!alt) return neu.slice();
-    const dt = Math.hypot(neu[12] - alt[12], neu[13] - alt[13], neu[14] - alt[14]);
     const tr = neu[0] * alt[0] + neu[1] * alt[1] + neu[2] * alt[2] + neu[4] * alt[4] + neu[5] * alt[5] + neu[6] * alt[6] + neu[8] * alt[8] + neu[9] * alt[9] + neu[10] * alt[10];
     const grad = Math.acos(Math.max(-1, Math.min(1, (tr - 1) / 2))) * 180 / Math.PI;
-    const a = (dt > 120 || grad > 8) ? 1 : (dt > 8 || grad > 0.8) ? 0.7 : 0.3;
-    const o = alt.map((x, i) => x + (neu[i] - x) * a);
+    // v1.7.78 BESTELLT: "gyro noch mehr stabilisieren". Der Kreisel traegt die kurzen Drehungen; die Bodenmessung
+    // korrigiert die Drehung nur langsam (12 % bzw. 40 % je Messung), grosse Spruenge sofort.
+    // v1.7.115: getrennt nach Drehung und KAMERAORT (6 Freiheitsgrade). Der Kreisel misst keine Verschiebung, der Ort
+    // kommt nur aus der Bodenmessung: er wird zu mindestens 55 % je Messung uebernommen (ab 2 cm Unterschied ganz),
+    // sonst laeuft die Strecke mit dem Handy mit. Das Rauschen des Orts liegt bei 1 bis 2 mm, das bleibt unsichtbar.
+    const ar = grad > 8 ? 1 : grad > 0.8 ? 0.4 : 0.12;
+    const Ca = vfGyZentrum(alt), Cn = vfGyZentrum(neu), dC = Math.hypot(Cn[0] - Ca[0], Cn[1] - Ca[1], Cn[2] - Ca[2]);
+    const ac = Math.min(1, 0.55 + dC / 45);
+    const o = alt.map((x, i) => x + (neu[i] - x) * ar);
     vfMkOrtho(o);
+    return vfGyMitZentrum(o, [Ca[0] + (Cn[0] - Ca[0]) * ac, Ca[1] + (Cn[1] - Ca[1]) * ac, Ca[2] + (Cn[2] - Ca[2]) * ac]);
+  }
+  // v1.7.78: Lot-Anker fuer die angezeigte Lage. Die Senkrechte der Strecke (z-Spalte) wird je Bild um einen Anteil a
+  // zur Senkrechten des Lagesensors gedreht (Drehung um die Kamera, wie ein Fehler der Kamerahaltung). Der Lagesensor
+  // kippt nicht wie ein Kippbild; so kann die Bodenverfolgung die Strecke nicht mehr schief stellen.
+  function vfGyLot(pose, g, a) {
+    if (!pose || !g) return pose;
+    const n = [pose[8], pose[9], pose[10]], gl = Math.hypot(g[0], g[1], g[2]), nl = Math.hypot(n[0], n[1], n[2]);
+    if (gl < 1e-6 || nl < 1e-6) return pose;
+    const u = [n[0] / nl, n[1] / nl, n[2] / nl], v = [g[0] / gl, g[1] / gl, g[2] / gl];
+    const ax = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+    const s = Math.hypot(ax[0], ax[1], ax[2]), c = u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
+    if (s < 1e-7) return pose;
+    let w = Math.atan2(s, c);
+    if (w > 0.35) return pose;   // ueber 20 Grad: eher falscher Sensorwert, nicht anfassen
+    w *= a;
+    const k = [ax[0] / s, ax[1] / s, ax[2] / s], cw = Math.cos(w), sw = Math.sin(w), t1 = 1 - cw;
+    const R = [cw + k[0] * k[0] * t1, k[0] * k[1] * t1 - k[2] * sw, k[0] * k[2] * t1 + k[1] * sw,
+      k[1] * k[0] * t1 + k[2] * sw, cw + k[1] * k[1] * t1, k[1] * k[2] * t1 - k[0] * sw,
+      k[2] * k[0] * t1 - k[1] * sw, k[2] * k[1] * t1 + k[0] * sw, cw + k[2] * k[2] * t1];
+    const o = pose.slice();
+    const dreh = (i) => { const x = pose[i], y = pose[i + 1], z = pose[i + 2];
+      o[i] = R[0] * x + R[1] * y + R[2] * z; o[i + 1] = R[3] * x + R[4] * y + R[5] * z; o[i + 2] = R[6] * x + R[7] * y + R[8] * z; };
+    dreh(0); dreh(4); dreh(8); dreh(12);
     return o;
   }
   // Leichte Glaettung: in Ruhe (unter ~1,5 mm und 0,15 Grad) ein Drittel je Bild gegen das Rauschen, bei Bewegung sofort.

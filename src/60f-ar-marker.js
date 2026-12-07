@@ -255,6 +255,20 @@
     return vfMkLibs;
   }
 
+  // v1.7.116: virtuellStarten() gibt true zurueck, solange es noch eine freie Strecke laedt (Start verzoegert, VF.schicht
+  // noch leer). Die AR-Starts laden die gewaehlte freie Strecke deshalb vorher selbst und werten den Start nur als
+  // gelungen, wenn die Schicht wirklich steht (vfArStartEcht).
+  async function vfArFreiVorladen() {
+    try {
+      const k = typeof vfFreiWahl === 'function' ? vfFreiWahl() : '';
+      if (k && !vfFreiCache[k]) await vfFreiLaden(k);
+      return true;
+    } catch (e) { log('AR: Strecke konnte nicht geladen werden: ' + ((e && e.message) || e), 'warn'); return false; }
+  }
+  function vfArStartEcht(pruefe) {
+    return !!(VF.schicht && VF.schicht.isConnected && pruefe());
+  }
+
   let vfMkLaeuft = false;
   async function vfMarkerStarten() {
     if (VF.aktiv || vfMkLaeuft) return;
@@ -287,10 +301,17 @@
     if (vfMkKreiselAn()) vfMkGyroStart();   // v1.7.15
     mk.ctx = mk.cnv.getContext('2d', { willReadFrequently: true });
     let ok = false;
-    try { ok = virtuellStarten({ marker: mk }); } catch (e) { log('Marker-AR: ' + e.message, 'warn'); }
+    try { ok = (await vfArFreiVorladen()) && virtuellStarten({ marker: mk }); } catch (e) { log('Marker-AR: ' + e.message, 'warn'); }
+    // v1.7.116: ein verzoegerter Start (true, aber noch ohne Schicht) zaehlt als nicht gestartet.
+    if (ok && !vfArStartEcht(() => VF.marker === mk)) ok = false;
     vfArKnopf('');
     vfMkLaeuft = false;
-    if (!ok) { stream.getTracks().forEach((tr) => tr.stop()); return; }
+    if (!ok) {
+      // v1.7.116: Worker, Bewegungssensor, Kamera und Video freigeben und den Marker zuruecknehmen.
+      vfMkAufraeumen(mk);
+      if (VF.marker === mk && !VF.aktiv) VF.marker = null;
+      return;
+    }
     if (VF.schicht) VF.schicht.insertBefore(video, VF.schicht.firstChild);
     video.play().catch(() => { /* autoplay: muted, sollte gehen */ });
     vfMkOberflaeche();
@@ -391,7 +412,9 @@
         + '    if (r.alle.length) r.ok = true;\n'
         + '  } catch (err) { r.fehler = String(err); }\n'
         + '  postMessage(r, [r.buf]); };\n';
-      const w = new Worker(URL.createObjectURL(new Blob([code], { type: 'text/javascript' })));
+      const wUrl = URL.createObjectURL(new Blob([code], { type: 'text/javascript' }));
+      const w = new Worker(wUrl);
+      URL.revokeObjectURL(wUrl); // v1.7.116: die Blob-Adresse wird nach dem Start nicht mehr gebraucht
       w.onmessage = (e) => { mk.wartet = false; vfMkHgUmschalten(mk); vfMkAntwort(mk, e.data); };
       w.onerror = (e) => { log('Marker-AR: Worker ' + (e.message || 'Fehler') + ' - Erkennung im Hauptthread', 'warn'); try { w.terminate(); } catch (err) { /* egal */ } mk.worker = null; mk.wartet = false; };
       mk.worker = w;
@@ -555,7 +578,8 @@
       // kommt aus einem Bild, das 1-2 Bilder alt ist, das Kamerabild dahinter war aber das neueste - die Strecke lief
       // dem Bild hinterher. Jetzt wird genau das Bild, das zur Erkennung geht, in eine zweite Textur geladen und erst
       // mit der Antwort gezeigt: Kamerabild und Strecke gehoeren immer zum selben Moment.
-      try { vfMkHgLaden(VF.gl, mk, 1 - (mk.hgZeig || 0)); mk.hgWartend = 1 - (mk.hgZeig || 0); } catch (e) { mk.hgWartend = undefined; }
+      // v1.7.116: mit Kreisel zeigt vfMkHintergrund ohnehin immer das neueste Bild; der zweite Upload entfaellt.
+      if (!mk.kreiselLive) { try { vfMkHgLaden(VF.gl, mk, 1 - (mk.hgZeig || 0)); mk.hgWartend = 1 - (mk.hgZeig || 0); } catch (e) { mk.hgWartend = undefined; } }
       mk.gesendetAt = performance.now();
       const S = mk.stat || (mk.stat = { gesendet: 0, erkannt: 0, verworfen: 0, ms: 0, dist: 0, w: 0, h: 0, kand: 0 });
       S.gesendet++;
@@ -705,8 +729,10 @@
   function vfMkDiagnose(mk, W, H, jetzt) {
     const sch = VF.schicht;
     if (!sch) return;
-    let d = sch.querySelector('.vf-mk-diag');
+    // v1.7.116: Diagnose-Elemente an mk zwischenspeichern (nicht je Bild neu suchen).
+    let d = mk.diagEl && mk.diagEl.isConnected && mk.diagSch === sch ? mk.diagEl : sch.querySelector('.vf-mk-diag');
     if (!d) { d = document.createElement('div'); d.className = 'vf-mk-diag'; sch.appendChild(d); }
+    mk.diagEl = d; mk.diagSch = sch;
     if (!mk.diagAt || jetzt - mk.diagAt > 250) {
       mk.diagAt = jetzt;
       const S = mk.stat || {}, v = mk.video;
@@ -717,8 +743,9 @@
         + (mk.fehler ? ' · ⚠ ' + String(mk.fehler).slice(0, 60) : '');
     }
     // Ecken: aus Bildanteilen (0..1 des Videos) in Schirmpixel (Ausschnitt wie object-fit: cover).
-    let punkte = sch.querySelectorAll('.vf-mk-punkt');
+    let punkte = mk.diagPunkte && mk.diagPunkte.length >= 4 && mk.diagPunkte[0].isConnected && mk.diagSch === sch ? mk.diagPunkte : sch.querySelectorAll('.vf-mk-punkt');
     if (punkte.length < 4) { for (let i = punkte.length; i < 4; i++) { const p = document.createElement('i'); p.className = 'vf-mk-punkt'; sch.appendChild(p); } punkte = sch.querySelectorAll('.vf-mk-punkt'); }
+    mk.diagPunkte = punkte;
     const zeigen = !!(mk.ecken && jetzt - (mk.eckenAt || 0) < 400 && mk.video.videoWidth);
     const vw = mk.video.videoWidth || 1, vh = mk.video.videoHeight || 1, sc = Math.max(W / vw, H / vh);
     punkte.forEach((p, i) => {

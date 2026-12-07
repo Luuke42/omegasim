@@ -2392,5 +2392,97 @@
   },
   "idleRpm": 3000,
   "limiterRpm": 7300
+ },
+ "sd_boxer_dunkel": {
+  "label": "Boxer 96 dunkel (Porsche 911 GT3 von Gnen54)",
+  "cylinders": 6,
+  "source": "Aufnahme aus Speed Dreams 2.4 (data/cars/models/sc-boxer-96/sc-boxer-96.wav): Speed-Dreams-Team (sc-boxer-96), GPL-2.0-or-later; fuer Gnen54s GT3 um den Faktor 0,84 tiefer gestimmt, Hoehen ab 2,6 kHz gedaempft, Bass +3 dB (ffmpeg, 17.11.2026)",
+  "crackle": 0.4,
+  "turbo": false,
+  "loops": {
+   "idle": {
+    "file": "sd_boxer_dunkel_idle.ogg",
+    "baseRpm": 2000,
+    "firingHz": 84.0,
+    "seconds": 3.6565,
+    "load": 1.0
+   },
+   "low": {
+    "file": "sd_boxer_dunkel_low.ogg",
+    "baseRpm": 3240,
+    "firingHz": 136.1,
+    "seconds": 2.2571,
+    "load": 1.0
+   },
+   "mid": {
+    "file": "sd_boxer_dunkel_mid.ogg",
+    "baseRpm": 5248,
+    "firingHz": 220.4,
+    "seconds": 1.3935,
+    "load": 1.0
+   },
+   "high": {
+    "file": "sd_boxer_dunkel_high.ogg",
+    "baseRpm": 8500,
+    "firingHz": 357.0,
+    "seconds": 0.8603,
+    "load": 1.0
+   },
+   "over": {
+    "file": "sd_boxer_dunkel_over.ogg",
+    "baseRpm": 5248,
+    "firingHz": 220.4,
+    "seconds": 1.3935,
+    "load": 0.0
+   }
+  },
+  "idleRpm": 2000,
+  "limiterRpm": 8500
+ },
+ "amg_gt3_dunkel": {
+  "label": "AMG GT3 dunkel (Mercedes-AMG GT von Gnen54)",
+  "cylinders": 8,
+  "source": "Aufnahme des Nutzers (photos/newaudio/amg_gt3.mp4), stetige Segmente; Drehzahlen aus der Video-Anzeige; fuer Gnen54s AMG GT um den Faktor 0,9 tiefer gestimmt, Hoehen ab 3 kHz gedaempft, Bass +6 dB, leicht verdichtet, mehr Knallen im Schub (ffmpeg, 29.11.2026)",
+  "crackle": 0.75,
+  "turbo": false,
+  "loops": {
+   "idle": {
+    "file": "amg_gt3_dunkel_idle.ogg",
+    "baseRpm": 2000,
+    "firingHz": 120.0,
+    "seconds": 1.8889,
+    "load": 1.0
+   },
+   "low": {
+    "file": "amg_gt3_dunkel_low.ogg",
+    "baseRpm": 3700,
+    "firingHz": 222.0,
+    "seconds": 1.8889,
+    "load": 1.0
+   },
+   "mid": {
+    "file": "amg_gt3_dunkel_mid.ogg",
+    "baseRpm": 5700,
+    "firingHz": 342.0,
+    "seconds": 1.8889,
+    "load": 1.0
+   },
+   "high": {
+    "file": "amg_gt3_dunkel_high.ogg",
+    "baseRpm": 7600,
+    "firingHz": 456.0,
+    "seconds": 1.8889,
+    "load": 1.0
+   },
+   "over": {
+    "file": "amg_gt3_dunkel_over.ogg",
+    "baseRpm": 5700,
+    "firingHz": 342.0,
+    "seconds": 1.8889,
+    "load": 0.0
+   }
+  },
+  "idleRpm": 2000,
+  "limiterRpm": 7600
  }
 }

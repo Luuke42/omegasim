@@ -649,3 +649,14 @@ Dieselbe Nachbearbeitung (Funkfilter ohne Knacken aus `voice_zahlen.py`) und das
 Format wie die Rennereignis-Clips; keine Nutzerstimme und kein Onlinedienst.
 21 feste Bausteine je Sprache (Willkommen, Event-Intro, Sieger, Meister); Zahlen und
 Autonamen setzt die App aus den vorhandenen Zahlen- und Rennstand-Clips zusammen.
+
+## Abgeleitete Klaenge fuer die Eigenbauten von Gnen54 (PR vom 07.12.2026)
+
+`audio/sd_boxer_dunkel_*.ogg` (Porsche 911 GT3 von Gnen54) sind aus `sd_boxer_*.ogg` gerechnet (Speed Dreams 2.4,
+`sc-boxer-96.wav`, Speed-Dreams-Team, gleiche Lizenz wie die Quelle, siehe `audio/loops.json` „sd_boxer“): um den
+Faktor 0,84 tiefer gestimmt, Hoehen ab 2,6 kHz gedaempft, Bass +3 dB (ffmpeg, Schleifen nahtlos aus der dreifach
+wiederholten Schleife geschnitten).
+
+`audio/amg_gt3_dunkel_*.ogg` (Mercedes-AMG GT von Gnen54) sind aus `amg_gt3_*.ogg` gerechnet (Aufnahme des Nutzers,
+siehe `audio/loops.json` „amg_gt3“): um den Faktor 0,9 tiefer gestimmt, Hoehen ab 3 kHz gedaempft, Bass +6 dB, leicht
+verdichtet (ffmpeg, Schleifen wie oben).

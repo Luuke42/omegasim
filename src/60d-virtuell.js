@@ -8542,7 +8542,9 @@
     // v1.7.32: Glas leicht nach vorn geschoben - es liegt bei manchen Modellen deckungsgleich auf der Karosserie.
     gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -2);
     for (const t of Q.glasTeile) {
-      if (t.rolle === 'glas') { setze(aufbau, VF_GLAS_TINT, 0, innen ? 0.12 : 0.86, 0, 1, 0, innen ? 0.2 : 1); teil(t); }
+      // PR von gnen54 (08.12.2026): "Scheiben meiner Fahrzeuge leicht grau toenen, bei einem weissen Fahrzeug sieht es so nicht gut aus".
+      // Ein Auto kann in auto.json "glas": {"tint": [r, g, b], "alpha": a, "glanz": g} eigene Toenung, Deckkraft und Spiegelung mitbringen.
+      if (t.rolle === 'glas') { const gm = (M.meta && M.meta.glas) || null; setze(aufbau, (gm && gm.tint) || VF_GLAS_TINT, 0, innen ? 0.12 : ((gm && gm.alpha) || 0.86), 0, 1, 0, innen ? 0.2 : ((gm && gm.glanz) || 1)); teil(t); }
       else { setze(aufbau, VF_WEISS, licht ? 0.6 * (arL ? arL.emis : 1) : 0, 0.9, 1, 1, 0, 0.5); teil(t); }
     }
     gl.disable(gl.POLYGON_OFFSET_FILL);

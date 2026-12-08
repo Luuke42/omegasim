@@ -498,5 +498,6 @@
   "gefedert": 1150.0
  },
  "perf": "auto_perf",
-  "steckbrief": {"charakter": {"de": "Ausgewogener Rennwagen: präzise und berechenbar.", "en": "Balanced race car: precise and predictable.", "es": "Coche de carreras equilibrado: preciso y previsible."}, "motor": {"de": "4,0-l-Boxer-Sechszylinder", "en": "4.0 l flat six", "es": "Bóxer de seis cilindros de 4,0 l"}}
+  "steckbrief": {"charakter": {"de": "Ausgewogener Rennwagen: präzise und berechenbar.", "en": "Balanced race car: precise and predictable.", "es": "Coche de carreras equilibrado: preciso y previsible."}, "motor": {"de": "4,0-l-Boxer-Sechszylinder", "en": "4.0 l flat six", "es": "Bóxer de seis cilindros de 4,0 l"}},
+ "glas": {"tint": [0.03, 0.04, 0.045], "alpha": 0.86}
 }

@@ -299,5 +299,6 @@
   }
  ],
  "perf": "auto_perf",
-  "steckbrief": {"charakter": {"de": "Kraftvoller GT: stabil und satt, etwas schwerer als die Rennwagen.", "en": "Powerful GT: stable and planted, a little heavier than the race cars.", "es": "GT potente: estable y asentado, algo más pesado que los coches de carreras."}, "motor": {"de": "4,0-l-V8 Biturbo", "en": "4.0 l twin-turbo V8", "es": "V8 biturbo de 4,0 l"}}
+  "steckbrief": {"charakter": {"de": "Kraftvoller GT: stabil und satt, etwas schwerer als die Rennwagen.", "en": "Powerful GT: stable and planted, a little heavier than the race cars.", "es": "GT potente: estable y asentado, algo más pesado que los coches de carreras."}, "motor": {"de": "4,0-l-V8 Biturbo", "en": "4.0 l twin-turbo V8", "es": "V8 biturbo de 4,0 l"}},
+ "glas": {"tint": [0.03, 0.04, 0.045], "alpha": 0.86}
 }

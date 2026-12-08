@@ -3034,5 +3034,79 @@
   },
   "idleRpm": 2000,
   "limiterRpm": 7600
+ },
+ "fusca1500": {
+  "label": "VW Fusca 1500 Oettinger (Boxer-4, Saugmotor, Gnen54)",
+  "cylinders": 4,
+  "source": "Schleifen von impreza99 (synthetisiert, Modell nach engine-sim, MIT); fuer Gnen54s Fusca ohne Turbo-Abblasen und mit wenig Schubknallen (06.12.2026)",
+  "crackle": 0.12,
+  "turbo": false,
+  "loops": {
+   "idle": {
+    "file": "impreza99_idle.ogg",
+    "baseRpm": 850,
+    "firingHz": 28.3,
+    "seconds": 1.9765,
+    "load": 1.0,
+    "samples": 43581,
+    "rate": 22050
+   },
+   "low": {
+    "file": "impreza99_low.ogg",
+    "baseRpm": 1267,
+    "firingHz": 42.2,
+    "seconds": 1.989,
+    "load": 1.0,
+    "samples": 43856,
+    "rate": 22050
+   },
+   "low2": {
+    "file": "impreza99_low2.ogg",
+    "baseRpm": 1889,
+    "firingHz": 63.0,
+    "seconds": 1.9693,
+    "load": 1.0,
+    "samples": 43423,
+    "rate": 22050
+   },
+   "low3": {
+    "file": "impreza99_low3.ogg",
+    "baseRpm": 2817,
+    "firingHz": 93.9,
+    "seconds": 2.0021,
+    "load": 1.0,
+    "samples": 44147,
+    "rate": 22050
+   },
+   "mid": {
+    "file": "impreza99_mid.ogg",
+    "baseRpm": 4200,
+    "firingHz": 140.0,
+    "seconds": 2.0,
+    "load": 1.0,
+    "samples": 44100,
+    "rate": 22050
+   },
+   "high": {
+    "file": "impreza99_high.ogg",
+    "baseRpm": 7500,
+    "firingHz": 250.0,
+    "seconds": 2.0,
+    "load": 1.0,
+    "samples": 44100,
+    "rate": 22050
+   },
+   "over": {
+    "file": "impreza99_over.ogg",
+    "baseRpm": 4200,
+    "firingHz": 140.0,
+    "seconds": 2.0,
+    "load": 0.0,
+    "samples": 44100,
+    "rate": 22050
+   }
+  },
+  "idleRpm": 850,
+  "limiterRpm": 7500
  }
 }

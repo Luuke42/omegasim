@@ -1,0 +1,7 @@
+VW Fusca 1500 Oettinger – eigene Konstruktion von Gnen54 (OmegaSim CAD), gleiche Basis wie der VW Käfer 1303 RS.
+Modell, Farben und Fahrzeugdaten: Creative Commons Namensnennung 4.0 (CC BY 4.0),
+Namensnennung „Gnen54 (OmegaSim CAD)“, https://github.com/gnen54/omegasim-cad
+https://creativecommons.org/licenses/by/4.0/deed.de
+Umgewandelt für die virtuelle Fahrt: ×50 auf Originalgröße, Karosserie neu vernetzt (Vertex-Clustering) und reduziert.
+Karosserie in sieben Längsteilen (blau/weiß, Rallyestreifen), Innenraum, Fahrer, Lenkrad, Scheiben, Leuchten, Außenspiegel,
+Auspuff, eigene Felgen und Reifen, Kasten im vorderen Kofferraum. Fahrzeugdaten (Masse, Federn usw.) sind Schätzwerte.

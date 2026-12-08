@@ -4,9 +4,9 @@
  "quelle": "Karosserie von Vehicle World (Designerin Revantika), Aufbau und Anbauteile von Gnen54, 1:50 für das Carrera-HYBRID-Chassis, ×50 auf Originalgröße",
  "lizenz": "siehe LIZENZ.txt",
  "koordinaten": "m; +x links, +y oben, +z vorn",
- "ecken": 1407990,
- "indizes": 6070482,
- "indexAb": 45055680,
+ "ecken": 236251,
+ "indizes": 839928,
+ "indexAb": 7560032,
  "schritt": 32,
  "schatten": "shadow.png",
  "lichter": {
@@ -112,249 +112,69 @@
    "gruppe": "auto",
    "tex": "gt3_weiss.png",
    "ecke0": 0,
-   "ecken": 49824,
+   "ecken": 65535,
    "index0": 0,
-   "indizes": 246060
+   "indizes": 157788
   },
   {
    "name": "Karosserie 2",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "gt3_weiss.png",
-   "ecke0": 49824,
-   "ecken": 53195,
-   "index0": 246060,
-   "indizes": 245817
+   "ecke0": 65535,
+   "ecken": 65535,
+   "index0": 157788,
+   "indizes": 261687
   },
   {
    "name": "Karosserie 3",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "gt3_weiss.png",
-   "ecke0": 103019,
-   "ecken": 56741,
-   "index0": 491877,
-   "indizes": 241257
+   "ecke0": 131070,
+   "ecken": 34223,
+   "index0": 419475,
+   "indizes": 139773
   },
   {
-   "name": "Karosserie 4",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "gt3_weiss.png",
-   "ecke0": 159760,
-   "ecken": 51222,
-   "index0": 733134,
-   "indizes": 233598
-  },
-  {
-   "name": "Karosserie 5",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "gt3_weiss.png",
-   "ecke0": 210982,
-   "ecken": 63224,
-   "index0": 966732,
-   "indizes": 236100
-  },
-  {
-   "name": "Karosserie 6",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "gt3_weiss.png",
-   "ecke0": 274206,
-   "ecken": 56901,
-   "index0": 1202832,
-   "indizes": 246753
-  },
-  {
-   "name": "Karosserie 7",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "gt3_weiss.png",
-   "ecke0": 331107,
-   "ecken": 55512,
-   "index0": 1449585,
-   "indizes": 246582
-  },
-  {
-   "name": "Karosserie 8",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "gt3_weiss.png",
-   "ecke0": 386619,
-   "ecken": 53918,
-   "index0": 1696167,
-   "indizes": 244818
-  },
-  {
-   "name": "Karosserie 9",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "gt3_weiss.png",
-   "ecke0": 440537,
-   "ecken": 53576,
-   "index0": 1940985,
-   "indizes": 245526
-  },
-  {
-   "name": "Karosserie 10",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "gt3_weiss.png",
-   "ecke0": 494113,
-   "ecken": 55178,
-   "index0": 2186511,
-   "indizes": 245001
-  },
-  {
-   "name": "Karosserie 11",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "gt3_weiss.png",
-   "ecke0": 549291,
-   "ecken": 56794,
-   "index0": 2431512,
-   "indizes": 243279
-  },
-  {
-   "name": "Karosserie 12",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "gt3_weiss.png",
-   "ecke0": 606085,
-   "ecken": 57219,
-   "index0": 2674791,
-   "indizes": 246777
-  },
-  {
-   "name": "Karosserie 13",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "gt3_weiss.png",
-   "ecke0": 663304,
-   "ecken": 59679,
-   "index0": 2921568,
-   "indizes": 245835
-  },
-  {
-   "name": "Karosserie 14",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "gt3_weiss.png",
-   "ecke0": 722983,
-   "ecken": 64607,
-   "index0": 3167403,
-   "indizes": 184863
-  },
-  {
-   "name": "Karosserie 15",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "gt3_weiss.png",
-   "ecke0": 787590,
-   "ecken": 60252,
-   "index0": 3352266,
-   "indizes": 231576
-  },
-  {
-   "name": "Karosserie 16",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "gt3_weiss.png",
-   "ecke0": 847842,
-   "ecken": 54564,
-   "index0": 3583842,
-   "indizes": 246888
-  },
-  {
-   "name": "Karosserie 17",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "gt3_weiss.png",
-   "ecke0": 902406,
-   "ecken": 47909,
-   "index0": 3830730,
-   "indizes": 246894
-  },
-  {
-   "name": "Rote Lackierung 1",
+   "name": "Rote Lackierung",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "gt3_rot.png",
-   "ecke0": 950315,
-   "ecken": 60658,
-   "index0": 4077624,
-   "indizes": 262272
+   "ecke0": 165293,
+   "ecken": 31771,
+   "index0": 559248,
+   "indizes": 108060
   },
   {
-   "name": "Rote Lackierung 2",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "gt3_rot.png",
-   "ecke0": 1010973,
-   "ecken": 58579,
-   "index0": 4339896,
-   "indizes": 263328
-  },
-  {
-   "name": "Rote Lackierung 3",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "gt3_rot.png",
-   "ecke0": 1069552,
-   "ecken": 60524,
-   "index0": 4603224,
-   "indizes": 262302
-  },
-  {
-   "name": "Heckflügel 1",
+   "name": "Heckflügel",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "gt3_schwarz.png",
-   "ecke0": 1130076,
-   "ecken": 33063,
-   "index0": 4865526,
-   "indizes": 175809
+   "ecke0": 197064,
+   "ecken": 9092,
+   "index0": 667308,
+   "indizes": 48240
   },
   {
-   "name": "Heckflügel 2",
+   "name": "Diffusor",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "gt3_schwarz.png",
-   "ecke0": 1163139,
-   "ecken": 34393,
-   "index0": 5041335,
-   "indizes": 175971
-  },
-  {
-   "name": "Diffusor 1",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "gt3_schwarz.png",
-   "ecke0": 1197532,
-   "ecken": 34919,
-   "index0": 5217306,
-   "indizes": 169443
-  },
-  {
-   "name": "Diffusor 2",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "gt3_schwarz.png",
-   "ecke0": 1232451,
-   "ecken": 29505,
-   "index0": 5386749,
-   "indizes": 135201
+   "ecke0": 206156,
+   "ecken": 8805,
+   "index0": 715548,
+   "indizes": 41760
   },
   {
    "name": "Chassis",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "gt3_schwarz.png",
-   "ecke0": 1261956,
-   "ecken": 4634,
-   "index0": 5521950,
-   "indizes": 13338
+   "ecke0": 214961,
+   "ecken": 1230,
+   "index0": 757308,
+   "indizes": 4494
   },
   {
    "name": "Reifen vorn",
@@ -362,10 +182,10 @@
    "gruppe": "rad",
    "tex": "gt3_reifen.png",
    "achse": "vorn",
-   "ecke0": 1266590,
-   "ecken": 55692,
-   "index0": 5535288,
-   "indizes": 162927
+   "ecke0": 216191,
+   "ecken": 6659,
+   "index0": 761802,
+   "indizes": 22341
   },
   {
    "name": "Felge vorn",
@@ -373,10 +193,10 @@
    "gruppe": "rad",
    "tex": "gt3_felge.png",
    "achse": "vorn",
-   "ecke0": 1322282,
-   "ecken": 27782,
-   "index0": 5698215,
-   "indizes": 88998
+   "ecke0": 222850,
+   "ecken": 4023,
+   "index0": 784143,
+   "indizes": 12204
   },
   {
    "name": "Reifen hinten",
@@ -384,10 +204,10 @@
    "gruppe": "rad",
    "tex": "gt3_reifen.png",
    "achse": "hinten",
-   "ecke0": 1350064,
-   "ecken": 2708,
-   "index0": 5787213,
-   "indizes": 13044
+   "ecke0": 226873,
+   "ecken": 1025,
+   "index0": 796347,
+   "indizes": 4500
   },
   {
    "name": "Felge hinten",
@@ -395,50 +215,50 @@
    "gruppe": "rad",
    "tex": "gt3_felge.png",
    "achse": "hinten",
-   "ecke0": 1352772,
-   "ecken": 25234,
-   "index0": 5800257,
-   "indizes": 89163
+   "ecke0": 227898,
+   "ecken": 3863,
+   "index0": 800847,
+   "indizes": 12228
   },
   {
    "name": "Rücklichter",
    "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "gt3_ruecklicht.png",
-   "ecke0": 1378006,
-   "ecken": 2984,
-   "index0": 5889420,
-   "indizes": 18039
+   "ecke0": 231761,
+   "ecken": 738,
+   "index0": 813075,
+   "indizes": 4497
   },
   {
    "name": "Scheinwerfer",
    "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "gt3_reflektor.png",
-   "ecke0": 1380990,
-   "ecken": 8342,
-   "index0": 5907459,
-   "indizes": 52065
+   "ecke0": 232499,
+   "ecken": 1006,
+   "index0": 817572,
+   "indizes": 7140
   },
   {
    "name": "Scheinwerferglas",
    "rolle": "scheinwerferglas",
    "gruppe": "auto",
    "tex": "gt3_scheinwerfer.png",
-   "ecke0": 1389332,
-   "ecken": 8342,
-   "index0": 5959524,
-   "indizes": 52065
+   "ecke0": 233505,
+   "ecken": 1006,
+   "index0": 824712,
+   "indizes": 7140
   },
   {
    "name": "Scheiben",
    "rolle": "glas",
    "gruppe": "auto",
    "tex": "gt3_glas.png",
-   "ecke0": 1397674,
-   "ecken": 10316,
-   "index0": 6011589,
-   "indizes": 58893
+   "ecke0": 234511,
+   "ecken": 1740,
+   "index0": 831852,
+   "indizes": 8076
   }
  ],
  "physik": {
@@ -498,5 +318,17 @@
   "gefedert": 1150.0
  },
  "perf": "auto_perf",
-  "steckbrief": {"charakter": {"de": "Ausgewogener Rennwagen: präzise und berechenbar.", "en": "Balanced race car: precise and predictable.", "es": "Coche de carreras equilibrado: preciso y previsible."}, "motor": {"de": "4,0-l-Boxer-Sechszylinder", "en": "4.0 l flat six", "es": "Bóxer de seis cilindros de 4,0 l"}}
+ "steckbrief": {
+  "charakter": {
+   "de": "Ausgewogener Rennwagen: präzise und berechenbar.",
+   "en": "Balanced race car: precise and predictable.",
+   "es": "Coche de carreras equilibrado: preciso y previsible."
+  },
+  "motor": {
+   "de": "4,0-l-Boxer-Sechszylinder",
+   "en": "4.0 l flat six",
+   "es": "Bóxer de seis cilindros de 4,0 l"
+  }
+ },
+ "lodVoll": "v1.8.78: 279976 statt 2023494 Dreiecke (tools/modell_klein.py)"
 }

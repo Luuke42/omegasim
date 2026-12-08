@@ -33,7 +33,8 @@ from scipy.sparse.csgraph import connected_components
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import p992_livree as L   # noqa: E402
 
-ANBAU_FARBIG = ('blau',)
+# v1.8.95: Blau / Silber ist ersetzt (tools/p992_livree.py LIVREEN); keine Lackierung braucht mehr eigene Anbauteile.
+ANBAU_FARBIG = ()
 
 
 def teil_dreiecke(name, teil):

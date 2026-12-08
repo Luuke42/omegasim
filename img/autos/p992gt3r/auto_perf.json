@@ -2,7 +2,7 @@
  "lod": "Performance-Fassung: 104068 statt 233145 Dreiecke (tools/modell_perf.py, Quadrik)",
  "ecken": 85067,
  "indizes": 312204,
- "indexAb": 2722144,
+ "indexAb": 1190938,
  "teile": [
   {
    "name": "EXT_Mechanics_1",
@@ -88,7 +88,7 @@
    "name": "EXT_Windows_0",
    "rolle": "glas",
    "gruppe": "auto",
-   "tex": "p992gt3r_ext_windows_0.png",
+   "tex": "p992gt3r_ext_windows_0.webp",
    "ecke0": 13185,
    "ecken": 79,
    "index0": 49047,
@@ -148,7 +148,7 @@
    "name": "EXT_Windows_0",
    "rolle": "glas",
    "gruppe": "auto",
-   "tex": "p992gt3r_ext_windows_0.png",
+   "tex": "p992gt3r_ext_windows_0.webp",
    "ecke0": 15841,
    "ecken": 79,
    "index0": 61704,
@@ -488,7 +488,7 @@
    "name": "EXT_Windows",
    "rolle": "glas",
    "gruppe": "auto",
-   "tex": "p992gt3r_ext_windows.png",
+   "tex": "p992gt3r_ext_windows.webp",
    "ecke0": 62885,
    "ecken": 1112,
    "index0": 240156,
@@ -518,7 +518,7 @@
    "name": "EXT_Glass_Emissive_Front",
    "rolle": "glas",
    "gruppe": "auto",
-   "tex": "p992gt3r_ext_glass_emissive_front.png",
+   "tex": "p992gt3r_ext_glass_emissive_front.webp",
    "ecke0": 75279,
    "ecken": 2208,
    "index0": 274032,
@@ -528,7 +528,7 @@
    "name": "EXT_Glass_Emissive_Rear",
    "rolle": "glas",
    "gruppe": "auto",
-   "tex": "p992gt3r_ext_glass_emissive_rear.png",
+   "tex": "p992gt3r_ext_glass_emissive_rear.webp",
    "ecke0": 77487,
    "ecken": 1087,
    "index0": 280242,
@@ -601,5 +601,22 @@
    "achse": "vorn"
   }
  ],
- "schwarzTeile": true
+ "schwarzTeile": true,
+ "format": "k16",
+ "quant": {
+  "pos": [
+   0.005518913269042969,
+   0.3720853328704834,
+   -2.6941299438476562e-05,
+   3.054857828846514e-05,
+   2.6614744495086012e-05,
+   7.108106463851974e-05
+  ],
+  "uv": [
+   -12.4375,
+   26.53827667236328,
+   0.004221091341898861,
+   0.0017623610320000877
+  ]
+ }
 }

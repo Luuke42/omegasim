@@ -198,7 +198,7 @@
    "name": "EXT_Windows_0",
    "rolle": "glas",
    "gruppe": "auto",
-   "tex": "p992gt3r_ext_windows_0.png",
+   "tex": "p992gt3r_ext_windows_0.webp",
    "ecke0": 38928,
    "ecken": 79,
    "index0": 161769,
@@ -258,7 +258,7 @@
    "name": "EXT_Windows_0",
    "rolle": "glas",
    "gruppe": "auto",
-   "tex": "p992gt3r_ext_windows_0.png",
+   "tex": "p992gt3r_ext_windows_0.webp",
    "ecke0": 48846,
    "ecken": 79,
    "index0": 209877,
@@ -598,7 +598,7 @@
    "name": "EXT_Windows",
    "rolle": "glas",
    "gruppe": "auto",
-   "tex": "p992gt3r_ext_windows.png",
+   "tex": "p992gt3r_ext_windows.webp",
    "ecke0": 138655,
    "ecken": 1112,
    "index0": 579087,
@@ -628,7 +628,7 @@
    "name": "EXT_Glass_Emissive_Front",
    "rolle": "glas",
    "gruppe": "auto",
-   "tex": "p992gt3r_ext_glass_emissive_front.png",
+   "tex": "p992gt3r_ext_glass_emissive_front.webp",
    "ecke0": 151049,
    "ecken": 2208,
    "index0": 612963,
@@ -638,7 +638,7 @@
    "name": "EXT_Glass_Emissive_Rear",
    "rolle": "glas",
    "gruppe": "auto",
-   "tex": "p992gt3r_ext_glass_emissive_rear.png",
+   "tex": "p992gt3r_ext_glass_emissive_rear.webp",
    "ecke0": 153257,
    "ecken": 1087,
    "index0": 619173,
@@ -717,28 +717,35 @@
   "neutral": "p992gt3r_livree_neutral.jpg",
   "list": [
    {
-    "id": "rot",
-    "name": "Rot / Silber",
-    "tex": "p992gt3r_livree_rot.jpg"
+    "id": "loewe",
+    "name": "Orange / Grau",
+    "tex": "p992gt3r_livree_loewe.jpg",
+    "vorschau": "vorschau.webp"
    },
    {
-    "id": "blau",
-    "name": "Blau / Silber",
-    "tex": "p992gt3r_livree_blau.jpg",
-    "anbauTex": {
-     "p992gt3r_ext_schwarz.jpg": "p992gt3r_schwarz_blau.jpg",
-     "p992gt3r_ext_radiator.jpg": "p992gt3r_kuehler_blau.jpg"
+    "id": "drache",
+    "name": "Rot / Gold",
+    "tex": "p992gt3r_livree_drache.jpg",
+    "vorschau": "vorschau_drache.webp",
+    "glanz": 1.8,
+    "radTex": {
+     "p992gt3r_ext_rim.jpg": "p992gt3r_felge_gold.jpg",
+     "p992gt3r_ext_rim_0.jpg": "p992gt3r_felge_gold.jpg",
+     "p992gt3r_ext_rim_1.jpg": "p992gt3r_felge_gold.jpg",
+     "p992gt3r_ext_rim_2.jpg": "p992gt3r_felge_gold.jpg"
     }
    },
    {
-    "id": "weiss",
-    "name": "Weiß / Rot",
-    "tex": "p992gt3r_livree_weiss.jpg"
+    "id": "gelb",
+    "name": "Gelb / Schwarz",
+    "tex": "p992gt3r_livree_gelb.jpg",
+    "vorschau": "vorschau_gelb.webp"
    },
    {
-    "id": "loewe",
-    "name": "Orange / Grau",
-    "tex": "p992gt3r_livree_loewe.jpg"
+    "id": "wrs",
+    "name": "Weiß / Rot / Schwarz",
+    "tex": "p992gt3r_livree_wrs.jpg",
+    "vorschau": "vorschau_wrs.webp"
    }
   ]
  },

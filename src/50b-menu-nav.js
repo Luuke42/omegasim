@@ -101,6 +101,10 @@
     if (typeof zlFensterOffen === 'function' && zlFensterOffen()) return $('zl-fenster');
     // v1.8.63: das Streckenmenue der virtuellen Garage (60d-virtuell.js).
     if (typeof vfStreckePopupOffen === 'function' && vfStreckePopupOffen()) return $('vf-strecke-popup');
+    // v1.8.70: die Fahrzeug- und Farbwahl der virtuellen Garage (60d2-wahl-popup.js).
+    if (typeof vfAutoPopupOffen === 'function' && vfAutoPopupOffen()) return $('vf-auto-popup');
+    // v1.8.95: die Rennmodus-Wahl auf FAHREN (70c-renntyp-wahl.js).
+    if (typeof renntypPopupOffen === 'function' && renntypPopupOffen()) return $('renntyp-popup');
     // Die Mehrspieler-Anzeige "Info-Screen" liegt ueber allem (v0.8.41): sonst lief die Auswahl
     // unsichtbar darunter weiter.
     const mi = $('mp-info');
@@ -256,7 +260,7 @@
   // Zeile gemerkt, beim Zurueckkommen steht die Auswahl wieder dort. Nicht fuer Dialoge
   // (#k-frage, Tutorial): die fangen immer oben an.
   const menuNavMerk = {};
-  const MENU_NAV_OHNE_MERK = ['k-frage', 'k-tour-karte', 'mp-ready-screen', 'setup-fenster', 'ki-fenster', 'show-fenster', 'kar-fenster', 'zl-fenster', 'vf-strecke-popup'];
+  const MENU_NAV_OHNE_MERK = ['k-frage', 'k-tour-karte', 'mp-ready-screen', 'setup-fenster', 'ki-fenster', 'show-fenster', 'kar-fenster', 'zl-fenster', 'vf-strecke-popup', 'vf-auto-popup', 'renntyp-popup'];
   function menuNavMerkLeeren() { Object.keys(menuNavMerk).forEach((k) => { delete menuNavMerk[k]; }); }
   function menuNavEnsureContext() {
     const key = menuNavContextNow();

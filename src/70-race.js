@@ -2288,6 +2288,7 @@
     // their times belong in the table.
     garage.forEach(c => { c.race = { laps: [], lapStart: null, pending: null, seen: 0,
                                      lastActed: 0, lastCount: null }; });
+    if (typeof npcVerbrauchRennstart === 'function') npcVerbrauchRennstart();   // v1.8.105: NPC-Tank voll, neue Reifen
     raceLapTimes = [];
     // v1.3.81: die Sektorzeiten gehoeren zum Rennen wie die Rundenzeiten - die Zeitentabelle
     // ordnet sectorHistory[k] der Runde k zu, und Runden aus dem freien Fahren davor
@@ -4883,7 +4884,8 @@
 
   function pitMischungWeiter() {
     mischungWunsch = mischungNaechste(pitMischungWahl());
-    showHudToast(t('Reifenwahl') + ': ' + mischungName(mischungWunsch));
+    // v1.8.95: in der virtuellen Fahrt Reifen- und Tanksymbol (pitWahlAnzeigen, 70c-renntyp-wahl.js) statt des HUD-Texts.
+    if (!(typeof pitWahlAnzeigen === 'function' && pitWahlAnzeigen('reifen'))) showHudToast(t('Reifenwahl') + ': ' + mischungName(mischungWunsch));
     return mischungWunsch;
   }
 
@@ -6701,6 +6703,7 @@
       // v1.4.54: setupVerbrauch = Motorkennfeld aus dem Setup (98i-setup.js), sonst 1.
       // v1.5: Karriere-Upgrade Spritverbrauch (98l-karriere.js), ausserhalb der Karriere 1.
       fuel = Math.max(0, fuel - Math.abs(throttle) * dt * fuelDrainPerSec * zevVerbrauch[1] * (physEngine.state.setupVerbrauch || 1)
+        * (typeof vfSpritFaktor === 'function' ? vfSpritFaktor() : 1)   // v1.8.78: Tankverbrauch der virtuellen Garage (ausserhalb 1)
         * (typeof karriereUpgrade === 'function' ? karriereUpgrade('sprit') : 1)
         // v1.6.58 BESTELLT: im virtuellen Drift (X ist die Handbremse, kein Boxenstopp) kein Spritverbrauch.
         * (typeof vfDriftOhneSprit === 'function' && vfDriftOhneSprit() ? 0 : 1));
@@ -6739,7 +6742,8 @@
       // dieselbe Sache - und ungleiche Regeln waeren schlimmer als keine, das ist die
       // Zusage, unter der dieser Modus gebaut ist.
       z.tank.stand = Math.max(0, z.tank.stand
-                                   - Math.abs(throttle) * dt * fuelDrainPerSec * zevVerbrauch[z.nr] * (z.motor.state.setupVerbrauch || 1));
+                                   - Math.abs(throttle) * dt * fuelDrainPerSec * zevVerbrauch[z.nr] * (z.motor.state.setupVerbrauch || 1)
+                                   * (typeof vfSpritFaktor === 'function' ? vfSpritFaktor() : 1));   // v1.8.78
       // Flankengetriggert, wie bei Auto 1: ohne das brummte es in jedem 45-ms-Takt neu.
       if (vorher > 0 && z.tank.stand <= 0) {
         padRumble(0.2, 0.12, 160, 'meldung', z.nr);
@@ -6933,7 +6937,7 @@
     return mean + sd * Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
   }
 
-  function fuelSimOn() { return fuelDrainPerSec > 0; }
+  function fuelSimOn() { return fuelDrainPerSec > 0 && (typeof vfSpritFaktor !== 'function' || vfSpritFaktor() > 0); }   // v1.8.78: virtuell mit Tankverbrauch Aus: wie Regler 0
   function tyreSimOn() { return physEngine.config.tyreEffect > 0; }
 
   // ====================================================================================
@@ -7271,6 +7275,7 @@
     // stehen, und beides ist richtig. Genau so entstehen zwei Wahrheiten.
     if (pitState === 'servicing' && pitPlan) {
       pitToggle(which);
+      if (which === 'refuel' && typeof pitWahlAnzeigen === 'function') pitWahlAnzeigen('tank');   // v1.8.95
       return pitPlan[which];
     }
     const jetzt = pitVorwahlIst(which);
@@ -7280,7 +7285,8 @@
       // DREI STUFEN, also durchschalten und nicht umschalten.
       const naechste = tankZielWeiter(jetzt);
       pitVorwahl.refuel = naechste;
-      showHudToast(t('Tanken') + ': ' + tankZielWort(naechste));
+      // v1.8.95: virtuell Tank- und Reifensymbol mit der Menge in Litern (pitWahlAnzeigen) statt des HUD-Texts.
+      if (!(typeof pitWahlAnzeigen === 'function' && pitWahlAnzeigen('tank'))) showHudToast(t('Tanken') + ': ' + tankZielWort(naechste));
     } else {
       pitVorwahl[which] = !jetzt;
       showHudToast(t(which === 'tyres' ? 'Reifen wechseln' : 'Reparieren')
@@ -7967,7 +7973,11 @@
       + '<span class="ov-luecke">' + t('Rückst.') + '</span><span class="ov-strafe">' + t('Strafe') + '</span></div>';
     const html = zeilen.map((z) => {
       const eigen = z.rolle === 'player';
-      const stops = eigen ? racePitDone : 0;
+      // v1.8.105: NPCs haben Tank und Reifen (90a-npc-verbrauch.js) - ihre Stopps zaehlen, und klein unter dem Namen
+      // stehen Tank und Reifenrest in Prozent (nur solange ihr Verbrauch gilt).
+      const npcAuto = !eigen && z.id ? garage.find((c) => c.ghost && c.device && String(c.device.id) === z.id) : null;
+      const npcVr = npcAuto && typeof npcVerbrauchKurz === 'function' ? npcVerbrauchKurz(npcAuto) : '';
+      const stops = eigen ? racePitDone : ((npcAuto && npcAuto.ghost.npcStopps) || 0);
       // EIN P UND EINE ZAHL, wie gewuenscht: das P sagt "war drin", die Zahl wie oft. Bei
       // genau einem Stopp bleibt die 1 weg - eine 1 neben einem P liest man als Platz.
       const p = stops > 0 ? 'P' + (stops > 1 ? '<b>' + stops + '</b>' : '') : '';
@@ -7979,7 +7989,8 @@
       return '<div class="ov-zeile' + (eigen ? ' ov-ich' : '') + '">'
         + '<span class="ov-pos">' + z.pos + '</span>'
         + '<span class="ov-farbe" style="background:' + (z.farbe || 'transparent') + '"></span>'
-        + '<span class="ov-name" data-i18n-skip>' + z.name + (z.dv || '') + '</span>'
+        + '<span class="ov-name" data-i18n-skip>' + z.name + (z.dv || '')
+        + (npcVr ? '<small class="ov-npc-vr">' + npcVr + '</small>' : '') + '</span>'
         + '<span class="ov-runden">' + z.runden + '</span>'
         + '<span class="ov-pit">' + p + '</span>'
         + mix

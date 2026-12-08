@@ -2072,6 +2072,7 @@
   setTimeout(speicherPruefen, 4000);
   // v1.8.12: Drehzahlanteil, wie ihn der Fahrer sieht und hoert. Im virtuellen Pacejka-Modus rechnet vfAnzeigeAntrieb
   // (60d-virtuell.js) ihn aus dem Tempo mit Tempofaktor (st.anzRpmFrac); sonst ist es der Wert der Physik.
+  // v1.8.80: vfAnzeigeAntrieb setzt keine Anzeigewerte mehr (Anzeige ohne Tempofaktor), es gilt immer die Physik.
   function anzRpmFrac(st) { return st.anzRpmFrac !== undefined ? st.anzRpmFrac : st.rpmFrac; }
   function gearLabel(st) {
     if (st.driveMode === 'reverse') return 'R';
@@ -3638,8 +3639,14 @@
     return abseitsJetzt();
   }
 
+  // v1.8.95 BESTELLT: "Standardmäßig sollen virtuelle Autos neben der Strecke nicht ausgebremst werden." In der virtuellen Fahrt
+  // gilt der Gasdeckel neben der Bahn nur mit dem Schalter (Optionen > Virtuell > Kein Tempoverlust neben der Bahn); das echte Auto
+  // bleibt wie es war.
+  function offtrackVirtuellFrei() {
+    try { return typeof vfAktiv === 'function' && vfAktiv() && typeof vfAbseitsBremseAn === 'function' && !vfAbseitsBremseAn(); } catch (e) { return false; }
+  }
   function offtrackGiltFuer(wer) {
-    return offtrackEffekt && abseitsJetztFuer(wer);
+    return offtrackEffekt && abseitsJetztFuer(wer) && !offtrackVirtuellFrei();
   }
 
   function abseitsZaehlerFuer(wer) {
@@ -3663,7 +3670,7 @@
   }
 
   function offtrackGilt() {
-    return offtrackEffekt && abseitsJetzt();
+    return offtrackEffekt && abseitsJetzt() && !offtrackVirtuellFrei();
   }
 
   function offtrackAnzeige() {

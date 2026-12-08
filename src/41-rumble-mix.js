@@ -39,7 +39,7 @@
     const c = { kerb: 0, schieben: 0, heck: 0, abs: 0, boden: 0 };
     if (typeof VF !== 'undefined' && VF.aktiv) {
       const P = VF.P || (typeof VF_GT3 !== 'undefined' ? VF_GT3 : null), z = VF.dyn || {};
-      const kmh = Math.abs((physEngine.state.speedKmh || 0) * TACHO_SCALE * (VF.tempoFaktor || 1));
+      const kmh = Math.abs((physEngine.state.speedKmh || 0) * TACHO_SCALE);   // v1.8.80: angezeigtes Tempo, ohne Weg-Faktor
       if (VF.kerbJetzt && kmh > 3) c.kerb = (0.55 + 0.35 * Math.min(1, kmh / 300));
       if (P && P.C && P.BV) {
         const spV = Math.tan(Math.PI / (2 * P.C)) / P.BV, spH = Math.tan(Math.PI / (2 * P.C)) / P.BH;

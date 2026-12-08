@@ -329,11 +329,14 @@
     + '  vec3 eR = textureCube(umw, vec3(Rb), umwSchaerfe).rgb; float feA = smoothstep(0.86, 0.97, eR.b) * smoothstep(0.02, 0.12, eR.b - eR.r);'
     + '  env = umwLin(eR) * 1.15; envP = pow(eR, vec3(2.2)) * (1.0 + 10.0 * feA) * 1.15; }'
     + ' float pk = smoothstep(0.3, 0.5, klar) * (1.0 - 0.35 * lack);'
-    + ' float NV = max(dot(N, V), 0.0); float Fp = 0.06 + 0.94 * pow(1.0 - NV, 5.0);'
+    // v1.8.105: Lackierung mit Glanz (auto.json list[].glanz, klar ueber 0,5): hoeherer Grundreflex (F0 bis 12 %), hellere
+    // Spiegelung und Sonnenpunkt ("sehr glänzend (glänzender Lack)"). klar 0,5 (alle anderen Autos): pg = 0, wie bisher.
+    + ' float pg = clamp((klar - 0.5) / 0.4, 0.0, 1.0);'
+    + ' float NV = max(dot(N, V), 0.0); float Fp = 0.06 + 0.06 * pg + (0.94 - 0.06 * pg) * pow(1.0 - NV, 5.0);'
     + ' HP vec3 Hh = normalize(vec3(L) + vec3(V)); HP float nh = max(dot(vec3(N), Hh), 0.0);'
     + ' c *= 1.0 - Fp * pk;'
-    + ' c += envP * pk * Fp * (1.0 + 1.3 * nass);'
-    + ' c += sonne * licht * pk * float(pow(nh, 300.0) * 3.0 + pow(nh, 40.0) * 0.22);'
+    + ' c += envP * pk * Fp * (1.0 + 1.3 * nass) * (1.0 + 0.5 * pg);'
+    + ' c += sonne * licht * pk * float(pow(nh, 300.0) * 3.0 + pow(nh, 40.0) * 0.22) * (1.0 + pg);'
     // Raeder und alles ohne Kunststoffschicht wie bisher.
     + ' c += vec3(pow(rv, 45.0) * 0.72 * licht + sheen * licht) * (1.0 - pk);'
     + ' c += vec3(0.06, 0.07, 0.08) * klar * pow(rv, 45.0) * 1.6 * (1.0 - pk);'

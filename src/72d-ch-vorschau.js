@@ -38,7 +38,8 @@
   // v1.6.60: virtuelle Strecken fuer die Community-Liste: online (skOnline.listeV) plus die eigenen lokalen virtuellen
   // Zeiten, die online noch fehlen (gleicher Aufbau wie ?strecken=1).
   function skVirtuelleStrecken() {
-    const on = (skOnline.listeV || []).slice();
+    // v1.8.105: Eintraege mit demselben neuen Schluessel (Boxengasse = zwei Geraden) vereint, siehe skListeVereinen.
+    const on = skListeVereinen(skOnline.listeV).slice();
     const lokal = skVLokalAlle();
     Object.keys(lokal).forEach((k) => {
       if (on.some((s) => s.strecke === k + '|v')) return;

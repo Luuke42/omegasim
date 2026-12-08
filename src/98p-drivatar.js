@@ -104,6 +104,8 @@
     if (!tiles || tiles.length < 3 || typeof spurListeHolen !== 'function') return Promise.resolve(0);
     const listen = [];
     try { listen.push('strecke|' + skSchluessel(tiles)); } catch (e) { /* egal */ }
+    // v1.8.105: Spuren von vor dem neuen Schluessel (Boxengasse = zwei Geraden) liegen unter dem alten.
+    try { const alt = 'strecke|' + skSchluesselAlt(tiles); if (listen.indexOf(alt) < 0) listen.push(alt); } catch (e) { /* egal */ }
     try {
       const code = trackToCode(tiles, 0), sp = trackToCode(chSpiegelTiles(tiles), 0);
       if (typeof communityStrecken === 'function') communityStrecken().forEach((s) => { const c = String(s.code || '').split('@')[0]; if (c === code || c === sp) listen.push('community|' + s.id); });

@@ -29,9 +29,13 @@
   function vfZuruecksetzenAn() { try { return localStorage.getItem(VF_ZURUECK_STORE) !== 'aus'; } catch (e) { return true; } }
   // v1.3.125: Option "Kein Tempoverlust neben der Bahn" (Vorgabe Aus = das Auto bremst wie bisher).
   // 'aus' schaltet den Tempoverlust ab, das Auto faehrt neben der Bahn ungebremst weiter.
+  // v1.8.95 BESTELLT: "Standardmäßig sollen virtuelle Autos neben der Strecke nicht ausgebremst werden." Die Bremse ist jetzt nur noch
+  // an, wenn der Wert ausdruecklich 'an' ist (nur der Schalter schreibt 'an'). Wer nie geschaltet hat (kein Eintrag) bekommt die neue
+  // Vorgabe ohne Umstellung; wer 'aus' oder 'an' gewaehlt hat, behaelt seine Wahl. 'an' = Tempoverlust, Gasdeckel und Griffverlust
+  // neben der Bahn (auf echten Strecken auch die Kiesbremse); aus = das Auto faehrt ungebremst weiter.
   const VF_ABSEITS_BREMSE_STORE = 'omegasim-vf-abseits-bremse';
   function vfAbseitsBremseAn() {
-    try { return localStorage.getItem(VF_ABSEITS_BREMSE_STORE) !== 'aus'; } catch (e) { return true; }
+    try { return localStorage.getItem(VF_ABSEITS_BREMSE_STORE) === 'an'; } catch (e) { return false; }
   }
   const VF_TAKT_MS = 45;            // Paketfolge wie ein echtes Auto
   // Autos in echter 1:50-Groesse (aus dem Fork gnen54, Vergleich mit Fusion: Autos waren zu gross). Bisher war jedes
@@ -61,14 +65,18 @@
   // v1.5.84 BESTELLT: "Fallback-Strecke soll eine Boxengasse haben (ersten beiden Geraden nach Start/Ziel kannst du durch
   // Boxengasse ersetzen)". Balkonia wie in der Challenge (SG2RLGR3...), nur G2 -> B: das Boxenteil ist so lang wie zwei
   // Geraden, die Form der Strecke bleibt. Die Challenge selbst bleibt unveraendert.
+  // v1.8.105: VF_ERSATZ_CODE ist nur noch der letzte Rueckfall (und die Strecke der Probefahrt). Ohne gebaute Bahn faehrt
+  // Virtuell auf der Strecke der neuesten echten Zeiten mit Boxengasse vor Start/Ziel (vfErsatzCode, 72c-strecken-online.js).
   const VF_ERSATZ_CODE = 'SBRLGR3LGHLGLJR4G3R2@270';
   function vfTilesWaehlen() {
     if (currentTrackTiles && currentTrackTiles.length >= 3) return currentTrackTiles;
-    const p = codeToTrack(VF_ERSATZ_CODE);
+    let p = null, fest = true;
+    try { const e = vfErsatzInfo(); p = codeToTrack(e.code); fest = e.quelle === 'fest'; } catch (e) { p = null; }
+    if (!p || !p.tiles || p.tiles.length < 3) { p = codeToTrack(VF_ERSATZ_CODE); fest = true; }
     if (p && p.tiles && p.tiles.length >= 3) {
       currentTrackTiles = p.tiles;
       if (typeof refreshTrackPreview === 'function') refreshTrackPreview();
-      showHudToast(t('Keine Strecke im Editor - es geht auf Balkonia'));
+      showHudToast(fest ? t('Keine Strecke im Editor - es geht auf Balkonia') : t('Keine Strecke im Editor - es geht auf die Strecke mit den neuesten Zeiten'));
       return p.tiles;
     }
     return null;
@@ -224,12 +232,12 @@
     const p = gl.createProgram();
     gl.attachShader(p, vfShader(gl, gl.VERTEX_SHADER,
       'attribute vec3 p; attribute vec2 uv; uniform mat4 m; uniform vec3 aug; uniform vec3 mass; varying vec2 vuv; varying float vh;'
-      + 'void main(){ vec3 q = vec3(aug.x + p.x * mass.x, p.y, aug.z + p.z * mass.x); gl_Position = m * vec4(q, 1.0); vuv = uv; vh = uv.y; }'));
+      + 'void main(){ vec3 q = vec3(aug.x + p.x * mass.x, p.y * mass.y + mass.z, aug.z + p.z * mass.x); gl_Position = m * vec4(q, 1.0); vuv = uv; vh = uv.y; }'));   // v1.8.95: mass.y = Hoehenfaktor; v1.8.105: mass.z = Absenkung
     gl.attachShader(p, vfShader(gl, gl.FRAGMENT_SHADER,
-      'precision mediump float; uniform sampler2D tx; uniform vec3 nebel; uniform vec3 sonne; varying vec2 vuv; varying float vh;'
+      'precision mediump float; uniform sampler2D tx; uniform vec3 nebel; uniform vec3 sonne; uniform float fuss; varying vec2 vuv; varying float vh;'
       // Farbe mal Tageslicht; zum Horizont (unten im Band) in den Dunst des Himmels gemischt
       + 'void main(){ vec4 t = texture2D(tx, vuv); if (t.a < 0.04) discard;'
-      + ' float dunst = clamp(0.30 + 0.70 * smoothstep(0.55, 1.0, vh), 0.0, 1.0);'
+      + ' float dunst = clamp(0.30 + fuss * smoothstep(0.55, 1.0, vh), 0.0, 1.0);'   // v1.8.105: fuss (0,7 echte Strecken)
       + ' vec3 c = mix(t.rgb * (0.35 + 0.65 * sonne), nebel, dunst * 0.8);'
       + ' gl_FragColor = vec4(c, t.a); }'));
     gl.linkProgram(p);
@@ -245,7 +253,7 @@
     const vbo = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(a), gl.STATIC_DRAW);
     const tx = vfTexturHoch(gl, vfHimmelBaeumeBild(), false, 2, true);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
-    const u = {}; ['m', 'aug', 'mass', 'tx', 'nebel', 'sonne'].forEach((x) => { u[x] = gl.getUniformLocation(p, x); });
+    const u = {}; ['m', 'aug', 'mass', 'tx', 'nebel', 'sonne', 'fuss'].forEach((x) => { u[x] = gl.getUniformLocation(p, x); });
     return { gl, p, u, vbo, n: a.length / 5, tx, ap: gl.getAttribLocation(p, 'p'), auv: gl.getAttribLocation(p, 'uv'), pv: new Float32Array(16) };
   }
   function vfHimmelBaeumeMalen(gl, pv, auge) {
@@ -257,7 +265,17 @@
     gl.uniformMatrix4fv(H.u.m, false, H.pv);
     vfTzSetzen(gl, H.u);
     gl.uniform3f(H.u.aug, auge[0], auge[1], auge[2]);   // nach vfTzSetzen (das schreibt aug aus dem Auge des Spielers)
-    gl.uniform3f(H.u.mass, VF_HIMMEL_BAUM_R, 0, 0);
+    // v1.8.95: ohne Zimmer (Carrera-Bahnen) naeher (3400, in die ferne Ebene von 4000) und im selben Winkel (Hoehe mal 3400/5200).
+    // v1.8.105 BESTELLT: "virtuelles Fahren: am Horizont ist ein weißer Streifen - schiebe ggf den bäume-horizont etwas runter,
+    // damit der da nicht ist". Der untere Teil des Rings ist stark in den Horizontdunst gemischt (dunst bis 0,8); weil der Boden
+    // die Ringkante erst knapp unter der Hoehe 0 verdeckt, stand dieser fast weisse Dunststreifen sichtbar zwischen Boden und
+    // Baeumen. Der Ring sitzt jetzt VF_HIMMEL_RING_SENK Einheiten tiefer (der dunstigste Fuss liegt hinter dem Boden), und der
+    // Dunst steigt zum Fuss nur noch um VF_HIMMEL_RING_FUSS statt 0,7: die Baeume stehen gruen auf dem Boden. Nur Carrera-Bahnen
+    // (echte Strecken behalten ihren Ring). Kein Zusatzaufwand: ein Uniform, gleicher Zeichenaufruf.
+    const ring = VF.himmelRaum && !(VF.frei && VF.frei.himmel);
+    if (ring) gl.uniform3f(H.u.mass, VF_HIMMEL_RING_R, VF_HIMMEL_RING_R / VF_HIMMEL_BAUM_R, -VF_HIMMEL_RING_SENK);
+    else gl.uniform3f(H.u.mass, VF_HIMMEL_BAUM_R, 1, 0);
+    gl.uniform1f(H.u.fuss, ring ? VF_HIMMEL_RING_FUSS : 0.7);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, H.tx); gl.uniform1i(H.u.tx, 0);
     gl.bindBuffer(gl.ARRAY_BUFFER, H.vbo);
     gl.enableVertexAttribArray(H.ap); gl.vertexAttribPointer(H.ap, 3, gl.FLOAT, false, 20, 0);
@@ -390,6 +408,18 @@
     if (VF.autoMauerKasten) { const weg = new Set(VF.autoMauerKasten); VF.dekoKasten = (VF.dekoKasten || []).filter((k) => !weg.has(k)); }
     for (const pu of [VF.autoMauer, VF.autoMauerGitter]) if (pu && gl) { try { gl.deleteBuffer(pu.b); } catch (e) { /* egal */ } }
     VF.autoMauer = null; VF.autoMauerGitter = null; VF.autoMauerKasten = null;
+    // v1.8.70: echte Strecke - Mauern, Leitplanken, Reifenstapel und Zaeune aus den Streckendaten (immer, unabhaengig von der
+    // Option), mit Stosskaesten wie die automatischen Mauern.
+    if (gl && VF.gel && VF.frei && VF.frei.echt && !VF.ar && !VF.marker) {
+      try {
+        const leicht = (() => { try { return !vfGrafikQual(); } catch (e) { return false; } })();
+        const AM = vfEchtMauernBauen(VF.frei.echt, leicht);
+        if (AM.daten.length) VF.autoMauer = vfPuffer(gl, AM.daten);
+        if (AM.gitter.length) VF.autoMauerGitter = vfPuffer(gl, AM.gitter);
+        VF.autoMauerKasten = AM.kasten; VF.dekoKasten = (VF.dekoKasten || []).concat(AM.kasten); VF.echtMauern = AM.zahl;
+      } catch (e) { VF.autoMauer = null; VF.autoMauerGitter = null; VF.autoMauerKasten = null; log('Mauern (echt): ' + e.message, 'warn'); }
+      return;
+    }
     if (!gl || !tiles || (tiles[0] && tiles[0].frei) || VF.ar || VF.marker || typeof vfAutoMauernAn !== 'function' || !vfAutoMauernAn()) return;
     try {
       // v1.7.95: Art (Betonmauer oder Leitplanke, beide mit Fangzaun); das Zaungitter ist ein eigener, halbdurchsichtiger Puffer.
@@ -964,15 +994,31 @@
   // Beides wird beim Bau des Programms eingesetzt (eine Fahrt = ein GL-Kontext), es kostet je Bild nichts extra.
   // v1.7.81: auch der Rasen ist jetzt eine Modellanlage im Zimmer (Waende mit Waldpostern) - alle Boeden sind drinnen.
   function vfDrinnen() { return true; }
+  // v1.8.95 BESTELLT: "Entferne die Wände des Raumes und nimm stattdessen nur die prozedural generierte Skybox (im gemalten Stil)."
+  // Ab Werk steht die Bahn ohne Zimmerwaende unter dem gemalten Himmel (Verlauf, Wolken, Sonne, Baumring am Horizont wie bei den
+  // echten Strecken, vfHimmelBaeumeMalen). Der Boden fadet im Nebel in den Horizont und wird in 4000 Einheiten abgeschnitten. Wer
+  // das alte Zimmer will, schaltet Optionen > Strecke und Umgebung > Zimmerwaende ein (Store, gilt ab der naechsten Fahrt).
+  // Die echten Strecken (VF_FREIE mit himmel) hatten das schon. AR und Marker-AR zeichnen weder Waende noch Himmel: unveraendert.
+  const VF_ZIMMER_STORE = 'omegasim-vf-zimmer';
+  const VF_HIMMEL_FERN = 4000, VF_HIMMEL_RING_R = 3400;
+  // v1.8.105: Ring tiefer (Welt-Einheiten) und schwaecherer Dunst am Fuss (Anstieg 0,7 -> VF_HIMMEL_RING_FUSS), siehe vfHimmelBaeumeMalen
+  const VF_HIMMEL_RING_SENK = 50, VF_HIMMEL_RING_FUSS = 0.25;
+  function vfZimmerAn() { try { return localStorage.getItem(VF_ZIMMER_STORE) === 'an'; } catch (e) { return false; } }
+  // true: Himmel statt Zimmerwaenden (echte Strecken mit himmel, sonst die je Fahrt gesetzte Wahl VF.himmelRaum).
+  function vfHimmelStatt() {
+    try { return !!(VF && ((VF.frei && VF.frei.himmel) || VF.himmelRaum)); } catch (e) { return false; }
+  }
   function vfNebelF() {
     // v1.8.45 BESTELLT: "In Hockenheim, the Sichtweite is too short". Grosse freie Strecken (VF_FREIE.nebel > 1) schieben
     // Beginn und Laenge des Nebels um diesen Faktor hinaus (Hockenheim 2,5: ab 1500, volle Wirkung bei 8000 Einheiten).
     const w = (typeof VF !== 'undefined' && VF && VF.frei && VF.frei.nebel > 1) ? VF.frei.nebel : 1;
     if (w > 1 && vfDrinnen()) return '(clamp((vd - ' + (600 * w).toFixed(1) + ') / ' + (2600 * w).toFixed(1) + ', 0.0, 1.0) * 0.55)';
+    // v1.8.95: ohne Zimmer deckt der Nebel den Boden bis 2000 Einheiten voll zu (Horizontfarbe), sonst saehe man seine Kante.
+    if (typeof VF !== 'undefined' && VF && VF.himmelRaum) return '(clamp((vd - 200.0) / 1800.0, 0.0, 1.0))';
     return vfDrinnen() ? '(clamp((vd - 600.0) / 2600.0, 0.0, 1.0) * 0.55)' : 'clamp((vd - 250.0) / 900.0, 0.0, 1.0)';
   }
   // Ferne Ebene der Kamera: 1300 Einheiten, grosse freie Strecken bringen ihre eigene mit (VF_FREIE.fern).
-  function vfFern() { return (typeof VF !== 'undefined' && VF && VF.frei && VF.frei.fern > 1300) ? VF.frei.fern : 1300; }
+  function vfFern() { return (typeof VF !== 'undefined' && VF && VF.frei && VF.frei.fern > 1300) ? VF.frei.fern : ((typeof VF !== 'undefined' && VF && VF.himmelRaum) ? VF_HIMMEL_FERN : 1300); }
   // v1.7.140: Shaderquelle ohne Nebel (AR): der aktuelle Nebelterm und der alte Draussen-Term werden zu 0.0.
   function vfOhneNebel(src, nebel) {
     return String(src).split(nebel || vfNebelF()).join('0.0').replace(/clamp\(\(vd - 250\.0\) \/ 900\.0, 0\.0, 1\.0\)/g, '0.0');
@@ -1033,6 +1079,7 @@
         + ' return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y); }'
         + 'uniform sampler2D tx; uniform vec3 nebel; uniform sampler2D sch; uniform float schatt; uniform float glanz;'
         + 'uniform float belichtung; uniform float bump; uniform HP float bias; uniform HP float biasPixel; uniform vec3 sonne;'
+        + (ULT ? '' : 'uniform vec4 qb;')   // v1.8.105: Fahrbahn in Quality (x dunkel, y glatt, z mittlerer Glanz, w Spiegelung)
         + 'vec3 filmic(vec3 x){ return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14), 0.0, 1.0); }'
         + 'HP float schTiefe(HP vec4 v){ return dot(v, vec4(1.0, 1.0/255.0, 1.0/65025.0, 1.0/16581375.0)); }'
         + vfSchattenWeichGlsl()   // v1.7.78: weicher Schattenrand
@@ -1041,11 +1088,13 @@
         + 'void main(){'
         + ' vec4 t = vuv.y < -0.5 ? vec4(0.93, 0.93, 0.94, 1.0) : texture2D(tx, vuv);'
         + (ULT ? vfUltraFlaecheGlsl(vfGlanzFarbe()) : ''
-        + ' vec3 c = pow(t.rgb, vec3(2.2)) * vc * (vec3(0.32, 0.32, 0.34) + 0.85 * 0.9022);'
-        + ' float e = 1.0 - max(normalize(vv).y, 0.0); c += ' + vfGlanzFarbe() + ' * (glanz * 0.6 * e * e * e * e * t.a);'   // v1.8.13: e^4 statt e^3, 0,6
+        + ' vec3 c = pow(t.rgb, vec3(2.2)) * vc * (1.0 - qb.x) * (vec3(0.32, 0.32, 0.34) + 0.85 * 0.9022);'
+        // v1.8.105: Glanzkorn (Sandkorn im Glanzkanal) zum mittleren Glanz hin geglaettet, Spiegelung der Fahrbahn schwaecher.
+        + ' float ga = mix(t.a, qb.z, qb.y);'
+        + ' float e = 1.0 - max(normalize(vv).y, 0.0); c += ' + vfGlanzFarbe() + ' * (glanz * 0.6 * e * e * e * e * ga * qb.w);'   // v1.8.13: e^4 statt e^3, 0,6
         // v1.7.34: Glanzpunkt der Sonne auf glatten Flaechen (Kunststoff, Holz): Blinn-Phong mit waagerechter Flaeche.
-        + ' vec3 hs = normalize(vec3(0.35, 0.9, 0.25) + normalize(vv)); c += vec3(1.0, 0.97, 0.92) * pow(max(hs.y, 0.0), 90.0) * glanz * t.a * 3.0;'
-        + ' c += vec3(1.0, 0.98, 0.95) * pow(max(hs.y, 0.0), 16.0) * glanz * t.a * 0.3;'   // v1.7.81: Satin-Glanzhof
+        + ' vec3 hs = normalize(vec3(0.35, 0.9, 0.25) + normalize(vv)); c += vec3(1.0, 0.97, 0.92) * pow(max(hs.y, 0.0), 90.0) * glanz * ga * 3.0;'
+        + ' c += vec3(1.0, 0.98, 0.95) * pow(max(hs.y, 0.0), 16.0) * glanz * ga * 0.3;'   // v1.7.81: Satin-Glanzhof
         // v1.7.81: Relief als Faktor statt Summand. Vorher zog es an dunklen Fugen von allen drei Kanaelen gleich viel ab;
         // Gruen und Blau landeten zuerst bei 0 und die Dielenfugen leuchteten rot (Quality, Ultra). So bleibt der Farbton.
         + ' if (bump > 0.01 && vuv.y > -0.5) { float dU = texture2D(tx, vuv + vec2(1.0/512.0, 0.0)).r - t.r; c *= max(1.0 + dU * bump * 2.0, 0.0); }')
@@ -1068,7 +1117,7 @@
     gl.linkProgram(p);
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
     const u = {};
-    ['m', 'auge', 'glanz', 'tx', 'nebel', 'dunst', 'sonne', 'sch', 'schM', 'schatt', 'belichtung', 'bump', 'bias', 'biasPixel', 'lm', 'lmAn', 'lmB', 'nass', 'wzeit',
+    ['m', 'auge', 'glanz', 'tx', 'nebel', 'dunst', 'sonne', 'sch', 'schM', 'schatt', 'belichtung', 'bump', 'bias', 'biasPixel', 'lm', 'lmAn', 'lmB', 'nass', 'wzeit', 'qb',
       'nmTx', 'nmAn', 'umwU', 'umwUAn', 'boxMin', 'boxMax', 'umwOrt', 'ueberK', 'abnutz', 'falten', 'staubTx', 'staubBox', 'staubZeit', 'staub', 'dunkel'].forEach((k) => { u[k] = gl.getUniformLocation(p, k); });
     return { p, u, qual: !!qual, ultra: ULT, ap: gl.getAttribLocation(p, 'p'), auv: gl.getAttribLocation(p, 'uv'), ac: gl.getAttribLocation(p, 'c') };
   }
@@ -1263,6 +1312,9 @@
     const off = (i, d) => [pts[i].x + nrm[i].x * d, pts[i].y + nrm[i].y * d];
     const lerp = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
     const zz = (i) => pts[i].z || 0;   // Hoehe (Bruecke der freien Strecke), sonst 0
+    // v1.8.70 (echte Strecke): Asphalttextur kachelbar im Weltmassstab (VF_ECHT_TEX.bahn Einheiten je Wiederholung), u quer
+    // ueber die Bahn, v laengs (je Pseudo-Kachel eine ganze Zahl von Wiederholungen, keine Naht), eine Farbe fuer alle Kacheln.
+    const echt = !!(typeof VF !== 'undefined' && VF.gel), SB = typeof VF_ECHT_TEX !== 'undefined' ? VF_ECHT_TEX.bahn : 10;
     // v1.5.84: halbe Breite je Punkt und Seite (Boxenbucht auf VF_BOX_SEITE).
     const bucht = vfBoxBucht(pts, tiles).b;
     // Freie Strecken mit echter Boxengasse aus der DXF (aus PR 4 von gnen54): die Gasse ist eine eigene Flaeche
@@ -1306,12 +1358,13 @@
     teile.forEach((tl) => {
       const start = !!(tiles[tl.T] && tiles[tl.T].type === TILE_TYPE.START);
       const sp = start ? 3 : Math.floor(rnd() * 3), fu = !start && rnd() < 0.5, fv = !start && rnd() < 0.5;
-      const hell = 0.93 + rnd() * 0.14, ct = [hell, hell, hell * (0.98 + rnd() * 0.04)];
+      const hell = 0.93 + rnd() * 0.14, ctR = [hell, hell, hell * (0.98 + rnd() * 0.04)], ct = echt ? [1, 1, 1] : ctR;
       const acc = [0];
       for (let i = tl.i0; i <= tl.i1; i++) acc.push(acc[acc.length - 1] + Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y));
       const L = acc[acc.length - 1] || 1;
       const uL = (sp * VF_BAHN_SPALTE + 0.5) / VF_BAHN_TEX, uR = ((sp + 1) * VF_BAHN_SPALTE - 0.5) / VF_BAHN_TEX;
       const ua = fu ? uR : uL, ub = fu ? uL : uR;
+      const Sk = L / Math.max(1, Math.round(L / SB)), qa = echt ? 0 : ua, qb = echt ? 2 * half / SB : ub;   // v1.8.70
       const freiT = !!(tiles[tl.T] && tiles[tl.T].frei);
       for (let i = tl.i0; i <= tl.i1; i++) {
         let v0 = acc[i - tl.i0] / L, v1 = acc[i - tl.i0 + 1] / L;
@@ -1320,13 +1373,14 @@
         // oberen und unteren Rand jeder Texturspalte nicht mitnehmen, sonst laeuft an jeder Pseudo-Kachel und an
         // Start/Ziel eine dunkle Querfuge ueber die Bahn.
         if (freiT) { v0 = 0.012 + v0 * 0.976; v1 = 0.012 + v1 * 0.976; }
+        if (echt) { v0 = acc[i - tl.i0] / Sk; v1 = acc[i - tl.i0 + 1] / Sk; }
         const a = off(i, half), b = off(i + 1, half), c = off(i + 1, -half), d = off(i, -half);
         const z0 = zz(i), z1 = zz(i + 1);
-        vfViereck(strasse, [a[0], z0, a[1], ua, v0], [b[0], z1, b[1], ua, v1], [c[0], z1, c[1], ub, v1], [d[0], z0, d[1], ub, v0], ct);
+        vfViereck(strasse, [a[0], z0, a[1], qa, v0], [b[0], z1, b[1], qa, v1], [c[0], z1, c[1], qb, v1], [d[0], z0, d[1], qb, v0], ct);
         // Boxenbucht: ein Streifen neben der Fahrbahn, die Textur an der Kante gespiegelt (keine Naht).
         if (!gasse && (bucht[i] > 0 || bucht[i + 1] > 0)) {
-          const sd = VF_BOX_SEITE, kante = sd > 0 ? ua : ub, innen = sd > 0 ? ub : ua;
-          const uq = (bb) => kante + (innen - kante) * Math.min(1, bb / (2 * half));
+          const sd = VF_BOX_SEITE, kante = echt ? (sd > 0 ? 0 : qb) : (sd > 0 ? ua : ub), innen = sd > 0 ? ub : ua;
+          const uq = (bb) => echt ? kante + (sd > 0 ? -bb : bb) / SB : kante + (innen - kante) * Math.min(1, bb / (2 * half));
           const e0 = off(i, sd * half), e1 = off(i + 1, sd * half), f1 = off(i + 1, sd * hw(i + 1, sd)), f0 = off(i, sd * hw(i, sd));
           vfViereck(strasse, [e0[0], 0, e0[1], kante, v0], [e1[0], 0, e1[1], kante, v1], [f1[0], 0, f1[1], uq(bucht[i + 1]), v1], [f0[0], 0, f0[1], uq(bucht[i]), v0], ct);
         }
@@ -1349,7 +1403,12 @@
             const offen = !!gasse && (mk_ ? [-0.5, 0, 0.5, 1.0] : [0.5, 1.0]).some((f) => vfInGasse(gasse, off(i, (half + kw * f) * sg)) || vfInGasse(gasse, off(i + 1, (half + kw * f) * sg)));
             const iA = E0[i], iB = E0[i + 1], oA = EK[i], oB = EK[i + 1], lA = EL[i], lB = EL[i + 1];
             const zA = zz(i), zB = zz(i + 1);
-            vfViereck(strasse, [iA[0], zA, iA[1], uk, 0.3], [iB[0], zB, iB[1], uk, 0.4], [oB[0], zB, oB[1], uk, 0.4], [oA[0], zA, oA[1], uk, 0.3], ct);
+            if (echt) {
+              // v1.8.70: Rumpelzone mit derselben Asphalttextur, u weiter ueber die Kante hinaus
+              const uI = (j) => sg > 0 ? -(hw(j, sg) - half) / SB : qb + (hw(j, sg) - half) / SB, uO = (j) => uI(j) + (sg > 0 ? -kw : kw) / SB;
+              const w0 = acc[i - tl.i0] / Sk, w1 = acc[i - tl.i0 + 1] / Sk;
+              vfViereck(strasse, [iA[0], zA, iA[1], uI(i), w0], [iB[0], zB, iB[1], uI(i + 1), w1], [oB[0], zB, oB[1], uO(i + 1), w1], [oA[0], zA, oA[1], uO(i), w0], ct);
+            } else vfViereck(strasse, [iA[0], zA, iA[1], uk, 0.3], [iB[0], zB, iB[1], uk, 0.4], [oB[0], zB, oB[1], uk, 0.4], [oA[0], zA, oA[1], uk, 0.3], ct);
             if (!offen || (i % 2 === 0 && !mk_)) vfViereck(rand, [iA[0], zA + 0.012, iA[1], um, -1], [iB[0], zB + 0.012, iB[1], um, -1], [lB[0], zB + 0.012, lB[1], um, -1], [lA[0], zA + 0.012, lA[1], um, -1], [1, 1, 1]);
             if (zA > 0 || zB > 0) {
               // Bruecke (aus PR 4 von gnen54): Bordwand aussen (grau) bis 1,3 ueber die Fahrbahn, unten so tief wie
@@ -1421,8 +1480,14 @@
       // Boxengasse aus der DXF (aus PR 4 von gnen54): Dreiecke als Asphalt (etwas heller) und die weissen Waende als
       // geglaettete, durchgehende Baender (vorher ein Rechteck je Segment: in Boegen ein Saegezahn).
       const t = gasse.tri, ur = (0.5 * VF_BAHN_SPALTE) / VF_BAHN_TEX, cb = [0.88, 0.88, 0.9], uk = 4 / VF_RAND_B;
+      // v1.8.70 (echte Strecke): Gasse mit der Asphalttextur, Koordinaten ab der Ecke der Gasse (kleine Zahlen fuer mediump).
+      let gx0 = Infinity, gz0 = Infinity;
+      if (echt) for (let j = 0; j + 1 < t.length; j += 2) { gx0 = Math.min(gx0, t[j]); gz0 = Math.min(gz0, t[j + 1]); }
       for (let j = 0; j + 5 < t.length; j += 6) {
-        for (const k of [0, 2, 4]) strasse.push(t[j + k], 0, t[j + k + 1], ur, 0.5, cb[0], cb[1], cb[2]);
+        for (const k of [0, 2, 4]) {
+          if (echt) strasse.push(t[j + k], 0, t[j + k + 1], (t[j + k] - gx0) / SB, (t[j + k + 1] - gz0) / SB, 0.97, 0.97, 0.97);
+          else strasse.push(t[j + k], 0, t[j + k + 1], ur, 0.5, cb[0], cb[1], cb[2]);
+        }
       }
       for (const L0 of (gasse.rand || [])) if (L0 && L0.length > 1) vfBand(rand, L0, kw * 0.15, 0.012, uk, [1, 1, 1]);
       // Anfang und Ende des Tankbereichs: fein gestrichelte Querlinie (Gnen54: "sonst stehst du zu weit vorne,
@@ -1903,7 +1968,7 @@
   // Waehrend der Fahrt umschalten: die Poster neu bauen (nur Rasen, nicht im einfachen Programm).
   function vfPosterNeu() {
     const F = VF.aktiv && VF.gl && VF.flaeche;
-    if (!F || F.prog.einfach || !F.posterPts || (VF.frei && VF.frei.himmel)) return;
+    if (!F || F.prog.einfach || !F.posterPts || vfHimmelStatt()) return;
     const alt = F.poster;   // v1.7.116: alten Puffer und Textur freigeben
     try { if (alt && alt.puffer && alt.puffer.b) VF.gl.deleteBuffer(alt.puffer.b); if (alt && alt.tx) VF.gl.deleteTexture(alt.tx); } catch (e) {}
     F.poster = vfPosterBauen(VF.gl, F.posterPts, F.art, F.qual);
@@ -2323,18 +2388,19 @@
   function vfKbaumProgramm(gl) {
     const p = gl.createProgram();
     gl.attachShader(p, vfShader(gl, gl.VERTEX_SHADER,
-      'attribute vec3 p; attribute vec3 n; attribute vec2 uv; attribute vec4 inst; uniform mat4 m; uniform vec3 aug; uniform vec4 einzeln; uniform float instAn;'
+      'attribute vec3 p; attribute vec3 n; attribute vec2 uv; attribute vec4 inst; attribute float ih; uniform mat4 m; uniform vec3 aug; uniform vec4 einzeln; uniform float einzelnH; uniform float instAn;'
       + ' uniform float wind; uniform float zeit; uniform float schatten; uniform vec2 schR;'
       + 'varying vec2 vuv; varying float vl; varying float vd; varying float vsd;'
-      + 'void main(){ vec4 I = instAn > 0.5 ? inst : einzeln; float c = cos(I.z), s = sin(I.z);'
-      + ' vec3 q = vec3(c * p.x + s * p.z, p.y, -s * p.x + c * p.z) * I.w + vec3(I.x, 0.0, I.y);'
+      + 'void main(){ vec4 I = instAn > 0.5 ? inst : einzeln; float H0 = instAn > 0.5 ? ih : einzelnH; float c = cos(I.z), s = sin(I.z);'
+      // v1.8.70: H0 = Gelaendehoehe der Instanz (echte Strecken), sonst 0
+      + ' vec3 q = vec3(c * p.x + s * p.z, p.y, -s * p.x + c * p.z) * I.w + vec3(I.x, H0, I.y);'
       // v1.7.90: Krone schwankt (oben am meisten), Phase je Baum aus seinem Ort.
       + ' float ph = I.x * 0.071 + I.y * 0.053;'
       + ' q.xz += wind * I.w * p.y * p.y * vec2(sin(zeit * 1.3 + ph) + 0.35 * sin(zeit * 3.1 + ph * 1.7), 0.6 * cos(zeit * 1.1 + ph * 1.3));'
       + ' vec3 nn = vec3(c * n.x + s * n.z, n.y, -s * n.x + c * n.z);'
       + ' vl = (0.5 + 0.55 * abs(dot(nn, vec3(0.35, 0.86, 0.36)))) * (0.7 + 0.35 * p.y);'
       // v1.8.13: Bodenschatten: Punkt entlang der Sonnenrichtung (schR = Sonne xz / y) auf den Boden geklappt.
-      + ' if (schatten > 0.5) { q.xz -= q.y * schR; q.y = 0.04; }'
+      + ' if (schatten > 0.5) { q.xz -= (q.y - H0) * schR; q.y = H0 + 0.04; }'
       + ' gl_Position = m * vec4(q, 1.0); vuv = uv; vd = gl_Position.w;'
       + ' vec2 dd_ = q.xz - aug.xz; vsd = max(dot(dd_, vec2(0.8137, 0.5812)), 0.0) * inversesqrt(dot(dd_, dd_) + 0.0001); }'));
     gl.attachShader(p, vfShader(gl, gl.FRAGMENT_SHADER,
@@ -2347,8 +2413,8 @@
     gl.linkProgram(p);
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
     const u = {};
-    ['m', 'aug', 'einzeln', 'instAn', 'tx', 'nebel', 'dunst', 'sonne', 'wind', 'zeit', 'schatten', 'schR'].forEach((x) => { u[x] = gl.getUniformLocation(p, x); });
-    return { p, u, ap: gl.getAttribLocation(p, 'p'), an: gl.getAttribLocation(p, 'n'), auv: gl.getAttribLocation(p, 'uv'), ai: gl.getAttribLocation(p, 'inst'), pv: new Float32Array(16) };
+    ['m', 'aug', 'einzeln', 'einzelnH', 'instAn', 'tx', 'nebel', 'dunst', 'sonne', 'wind', 'zeit', 'schatten', 'schR'].forEach((x) => { u[x] = gl.getUniformLocation(p, x); });
+    return { p, u, ap: gl.getAttribLocation(p, 'p'), an: gl.getAttribLocation(p, 'n'), auv: gl.getAttribLocation(p, 'uv'), ai: gl.getAttribLocation(p, 'inst'), aih: gl.getAttribLocation(p, 'ih'), pv: new Float32Array(16) };
   }
   // Orte der Szene [x, z, hoch] -> Instanzen; Performance (Handy) nimmt jeden zweiten.
   function vfKbaumOrte(orte) {
@@ -2365,8 +2431,10 @@
     const stil = VF.kbaumStil === 'laub' ? 'laub' : 'lowpoly';
     const quellen = {};
     const dazu = (id, e) => { (quellen[id] = quellen[id] || []).push(e); };
-    (VF.kbaumSzene || []).forEach((o, i) => dazu(stil, [o[0], o[1], ((i * 137.508) % 360) * Math.PI / 180, o[2], i]));
-    (VF.kbaumDeko || []).forEach((o) => dazu(o[5] || stil, [o[0], o[1], o[2] * Math.PI / 180, o[3], o[4] || 0]));
+    // v1.8.70: sechste Zahl = Bodenhoehe der Instanz (echte Strecke: Gelaende g; die Szenerie-Modelle haben ihre Hoehe schon).
+    const hB = (x, z, id) => (VF.gel && !(VF_KMODELLE[id] && VF_KMODELLE[id].basis === 'szene')) ? vfGelG(x, z) : 0;
+    (VF.kbaumSzene || []).forEach((o, i) => dazu(stil, [o[0], o[1], ((i * 137.508) % 360) * Math.PI / 180, o[2], i, hB(o[0], o[1], stil)]));
+    (VF.kbaumDeko || []).forEach((o) => dazu(o[5] || stil, [o[0], o[1], o[2] * Math.PI / 180, o[3], o[4] || 0, hB(o[0], o[1], o[5] || stil)]));
     const weg = () => { if (VF.kbaum) VF.kbaum.liste.forEach((L) => L.inst.forEach((I) => { if (I.b) gl.deleteBuffer(I.b); })); VF.kbaum = null; };
     const ids = Object.keys(quellen);
     if (!ids.length) { weg(); return Promise.resolve(null); }
@@ -2391,12 +2459,12 @@
           G.m[id] = { vbo, ibo, tx };
         }
         const listen = Array.from({ length: D.nVar }, () => []);
-        quellen[id].forEach((e) => { listen[(e[4] | 0) % D.nVar].push(e[0], e[1], e[2], e[3]); });
+        quellen[id].forEach((e) => { listen[(e[4] | 0) % D.nVar].push(e[0], e[1], e[2], e[3], e[5] || 0); });
         const inst = listen.map((arr) => {
           const f = new Float32Array(arr);
           if (!f.length) return { b: null, a: f, n: 0 };
           const bb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bb); gl.bufferData(gl.ARRAY_BUFFER, f, gl.STATIC_DRAW);
-          return { b: bb, a: f, n: f.length / 4 };
+          return { b: bb, a: f, n: f.length / 5 };
         });
         liste.push(Object.assign({ id, teile: D.teile.filter((T) => !T.stufe || T.stufe === stufe), inst, wind: VF_KMODELLE[id].wind || 0, schatten: !!VF_KMODELLE[id].schatten }, G.m[id]));
       });
@@ -2432,15 +2500,18 @@
         if (ext && P.ai >= 0) {
           gl.uniform1f(u.instAn, 1);
           gl.bindBuffer(gl.ARRAY_BUFFER, I.b);
-          gl.enableVertexAttribArray(P.ai); gl.vertexAttribPointer(P.ai, 4, gl.FLOAT, false, 16, 0);
+          gl.enableVertexAttribArray(P.ai); gl.vertexAttribPointer(P.ai, 4, gl.FLOAT, false, 20, 0);
           ext.vertexAttribDivisorANGLE(P.ai, 1);
+          if (P.aih >= 0) { gl.enableVertexAttribArray(P.aih); gl.vertexAttribPointer(P.aih, 1, gl.FLOAT, false, 20, 16); ext.vertexAttribDivisorANGLE(P.aih, 1); }
           ext.drawElementsInstancedANGLE(gl.TRIANGLES, T.indizes, gl.UNSIGNED_SHORT, T.index0 * 2, I.n);
           ext.vertexAttribDivisorANGLE(P.ai, 0); gl.disableVertexAttribArray(P.ai);
+          if (P.aih >= 0) { ext.vertexAttribDivisorANGLE(P.aih, 0); gl.disableVertexAttribArray(P.aih); }
         } else {
           gl.uniform1f(u.instAn, 0);
           if (P.ai >= 0) gl.vertexAttrib4f(P.ai, 0, 0, 0, 1);
+          if (P.aih >= 0) gl.vertexAttrib1f(P.aih, 0);
           const A = I.a;
-          for (let k = 0; k < I.n; k++) { gl.uniform4f(u.einzeln, A[k * 4], A[k * 4 + 1], A[k * 4 + 2], A[k * 4 + 3]); gl.drawElements(gl.TRIANGLES, T.indizes, gl.UNSIGNED_SHORT, T.index0 * 2); }
+          for (let k = 0; k < I.n; k++) { gl.uniform4f(u.einzeln, A[k * 5], A[k * 5 + 1], A[k * 5 + 2], A[k * 5 + 3]); gl.uniform1f(u.einzelnH, A[k * 5 + 4]); gl.drawElements(gl.TRIANGLES, T.indizes, gl.UNSIGNED_SHORT, T.index0 * 2); }
         }
       });
       gl.uniform1f(u.schatten, 0); teile();
@@ -2528,16 +2599,16 @@
   // VF_SICHT.kmh angezeigten km/h, gedaempft), und auf dem Randstein ruckelt das Bild leicht senkrecht. Die Kamera selbst
   // bleibt unberuehrt: geaendert wird eine Kopie (feste Arrays, keine Allokation je Bild).
   const VF_SICHT_STORE = 'omegasim-vf-sicht-tempo';
-  const VF_SICHT = { plus: 9, kmh: 260, kmhPacejka: 340, wackeln: 0.06 };   // v1.8.12: in Pacejka mehr Luft nach oben
+  const VF_SICHT = { plus: 9, kmh: 260, wackeln: 0.06 };   // v1.8.80: kmhPacejka (340) entfallen, Tacho wie GT3
   function vfSichtTempoAn() { try { return localStorage.getItem(VF_SICHT_STORE) !== 'aus'; } catch (e) { return true; } }
   function vfKameraEffekt(k, dt) {
     const id = vfKameraId();
     if (!VF.sichtAn || !(id === 'verfolger' || id === 'nah' || id === 'haube')) { VF.fovPlus = 0; return k; }
-    const kmh = Math.abs(physEngine.state.speedKmh || 0) * TACHO_SCALE * (VF.tempoFaktor || 1);
+    const kmh = vfAnzeigeKmh(physEngine.state.speedKmh);   // v1.8.80: angezeigtes Tempo, ohne Weg-Faktor
     // v1.8.12 GEMELDET: "Autos fuehlen sich auf dem Handy viel schneller an". In Pacejka (Tempofaktor 3,4) lag der Tacho
     // schon bei normaler Fahrt (~230) an der Sichtfeld-Grenze von 260, das Bild war ab dem Start voll geweitet.
-    const sichtRef = (VF.tempoFaktor || 1) > 1 ? VF_SICHT.kmhPacejka : VF_SICHT.kmh;
-    const ziel = VF_SICHT.plus * Math.pow(Math.min(1, kmh / sichtRef), 1.3);
+    // v1.8.80: der Tacho zeigt in Pacejka das Modelltempo wie GT3, also gilt dieselbe Grenze (VF_SICHT.kmh).
+    const ziel = VF_SICHT.plus * Math.pow(Math.min(1, kmh / VF_SICHT.kmh), 1.3);
     VF.fovPlus = (VF.fovPlus || 0) + (ziel - (VF.fovPlus || 0)) * Math.min(1, dt * 3);
     const E = VF.kEff || (VF.kEff = { auge: [0, 0, 0], ziel: [0, 0, 0] });
     let ruck = 0;
@@ -2567,18 +2638,23 @@
     const q = prog.qual;
     const art = vfBodenArt(vfBodenWahl());
     const TB = vfBodenTexturDaten(art.id);
-    const bahn = vfBahnGeometrie(pts, nrm, tiles, q ? VF_AO_INNEN : 1), boden = vfBodenGeometrie(pts, TB, art);
+    const bahn = vfBahnGeometrie(pts, nrm, tiles, q ? VF_AO_INNEN : 1);
+    // v1.8.70 (echte Strecke): Boden als Gelaende (unterteilte Rasenkacheln), Bahn und Raender angehoben, Belag als Auflage.
+    const echt = !!VF.gel, boden = echt ? vfGelBodenGeometrie(pts, TB, art) : vfBodenGeometrie(pts, TB, art);
+    if (echt) vfEchtBahnNach(bahn, pts, nrm, tiles);
     return {
       prog, art, qual: q, pv: new Float32Array(16), schM: new Float32Array(16),
       // v1.5.88: Fahrbahn und Randstein unter flachem Blick (Motorhaube) anisotrop: Quality 8-fach, Performance 2-fach.
-      txBahn: vfTexturHoch(gl, vfBahnTexturDaten(), false, q ? 8 : 2, q), txRand: vfTexturHoch(gl, vfRandTexturDaten(), true, q ? 8 : 2, true),
+      txBahn: echt ? vfEchtTextur(gl, 'bahn', q) : vfTexturHoch(gl, vfBahnTexturDaten(), false, q ? 8 : 2, q), txRand: vfTexturHoch(gl, vfRandTexturDaten(), true, q ? 8 : 2, true),
       txBoden: vfTexturHoch(gl, TB, false, q ? 8 : 2, q),
-      strasse: vfPufferF(gl, bahn.strasse), rand: vfPufferF(gl, bahn.rand), boden: vfPufferF(gl, boden.daten), glanzBahn: vfBahnGlanz(),
-      auflage: prog.einfach ? null : vfAuflageBauen(gl, pts, art),   // v1.7.81: Fensterlicht, Schatten am Wandfuss
-      poster: (prog.einfach || (VF.frei && VF.frei.himmel)) ? null : vfPosterBauen(gl, pts, art, q),   // v1.8.45: mit Himmel keine Poster   // v1.7.81: Waldposter an den Waenden (Rasen)
+      strasse: vfPufferF(gl, bahn.strasse), rand: vfPufferF(gl, bahn.rand), boden: vfPufferF(gl, boden.daten), glanzBahn: echt ? 0.05 : vfBahnGlanz(),
+      bahnQ: (q && !prog.ultra && !echt) ? vfQualBahn() : null,   // v1.8.105: Fahrbahn in Quality dunkler und glatter
+      belag: echt ? vfEchtBelagPuffer(gl, q) : null, bodenDreiecke: boden.dreiecke || boden.daten.length / 24,   // v1.8.70
+      auflage: (prog.einfach || echt || vfHimmelStatt()) ? null : vfAuflageBauen(gl, pts, art),   // v1.8.95: ohne Zimmer kein Fensterlicht und kein Wandfuss-Schatten   // v1.7.81: Fensterlicht, Schatten am Wandfuss
+      poster: (prog.einfach || vfHimmelStatt()) ? null : vfPosterBauen(gl, pts, art, q),   // v1.8.45: mit Himmel keine Poster   // v1.7.81: Waldposter an den Waenden (Rasen)
       posterPts: pts,   // v1.7.86: zum Umschalten der Poster waehrend der Fahrt
       // v1.7.116 (Ultra, 60m-material.js): Normalen-/Rauheitskarten, Zimmerkasten und Fenster.
-      nm: prog.ultra ? vfUltraNormalKarten(gl, art, TB) : null, raum: (prog.ultra && !(VF.frei && VF.frei.himmel)) ? vfUltraRaum(pts, art) : null,
+      nm: prog.ultra ? vfUltraNormalKarten(gl, art, TB) : null, raum: (prog.ultra && !vfHimmelStatt()) ? vfUltraRaum(pts, art) : null,
     };
   }
   // Je Bild: Boden (ohne Tiefe schreiben, liegt unter allem), Fahrbahn, Randsteine. Keine Allokation.
@@ -2623,9 +2699,10 @@
     gl.enableVertexAttribArray(P.ap); gl.enableVertexAttribArray(P.ac);
     if (P.auv >= 0) gl.enableVertexAttribArray(P.auv);
     const nmK = F.nm || {};
-    const zeichne = (pu, tx, glanz, bump, nm, ab, st, dk) => {
+    const zeichne = (pu, tx, glanz, bump, nm, ab, st, dk, qb) => {
       if (!P.einfach) gl.uniform1f(u.glanz, glanz);
       if (P.qual) gl.uniform1f(u.bump, bump);
+      if (P.qual && !P.ultra) { if (qb) gl.uniform4f(u.qb, qb[0], qb[1], qb[2], qb[3]); else gl.uniform4f(u.qb, 0, 0, 0, 1); }   // v1.8.105
       if (P.ultra) vfUltraFlaecheTeil(gl, F, u, nm, ab || 0, st || 0, dk || 0);
       gl.bindTexture(gl.TEXTURE_2D, tx);
       gl.bindBuffer(gl.ARRAY_BUFFER, pu.b);
@@ -2638,16 +2715,24 @@
     // im Tiefentest weg, bevor sie gerechnet werden. Damit er nirgends durch die Bahn schimmert (auch
     // nicht bei 16-Bit-Tiefe), liegt er 0,5 mm tiefer UND wird per polygonOffset nach hinten geschoben;
     // er schreibt selbst keine Tiefe. Glanz je Flaeche wie 1.3.92, der Boden nach seiner Art.
-    zeichne(F.strasse, F.txBahn, F.glanzBahn || 0.16, VF_BUMP_BAHN, nmK.bahn, VF_MATERIAL.bahn.abnutz, VF_MATERIAL.bahn.staub, VF_MATERIAL.bahn.dunkel);   // v1.7.34: Glanz je Fahrbahnart
+    zeichne(F.strasse, F.txBahn, F.glanzBahn || 0.16, F.bahnQ ? VF_BUMP_BAHN * VF_QUAL_BAHN.bump : VF_BUMP_BAHN, nmK.bahn, VF_MATERIAL.bahn.abnutz, VF_MATERIAL.bahn.staub, VF_MATERIAL.bahn.dunkel, F.bahnQ);   // v1.7.34: Glanz je Fahrbahnart
     zeichne(F.rand, F.txRand, VF_RAND_GLANZ, 0, nmK.rand, VF_MATERIAL.rand.abnutz, VF_MATERIAL.rand.staub, VF_MATERIAL.rand.dunkel);   // v1.7.81: geformter Kunststoff glaenzt (vorher 0,10)
     // v1.6.60: in AR kein Boden - dort ist der echte Fussboden zu sehen (v1.6.67: auch in der Marker-AR).
     if (!VF.ar && !VF.marker) {
-      gl.depthMask(!!VF.zielFb);   // Fotolook (60l): Tiefe auch fuer den Boden
+      gl.depthMask(!!VF.zielFb || !!VF.gel);   // Fotolook (60l): Tiefe auch fuer den Boden; v1.8.70: echte Strecke (Huegel verdecken)
       gl.enable(gl.POLYGON_OFFSET_FILL);
       gl.polygonOffset(2, 16);
       zeichne(F.boden, F.txBoden, F.art.glanz, F.art.art === 'rasen' ? 0 : VF_BUMP_BODEN, nmK.boden, F.art.art === 'rasen' ? VF_MATERIAL.rasen.abnutz : VF_MATERIAL.boden.abnutz);   // v1.5: Rasen ohne Relief (Halme waeren helle Striche)
       gl.disable(gl.POLYGON_OFFSET_FILL);
       gl.depthMask(true);
+      // v1.8.70: Auslaufzonen (Kies, Asphalt, Beton) knapp ueber dem Rasen, nach vorn geschoben.
+      if (F.belag && F.belag.length) {
+        if (P.qual) gl.uniform1f(u.lmAn, 0);
+        gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -4);
+        for (const B of F.belag) zeichne(B.pu, B.tx, B.glanz, 0, null, 0);
+        gl.disable(gl.POLYGON_OFFSET_FILL);
+        if (P.qual) gl.uniform1f(u.lmAn, VF.lm && vfUltraAn() ? 1 : 0);
+      }
       // v1.7.81: Waldposter (senkrecht, schreiben Tiefe; die Wand dahinter faellt im Tiefentest weg). Ohne Lichtbild.
       if (F.poster && F.poster.tx) { if (P.qual) gl.uniform1f(u.lmAn, 0); if (P.ultra) gl.uniform1f(u.falten, 0); zeichne(F.poster.puffer, F.poster.tx, 0, 0, null, 0); }
     }
@@ -2805,7 +2890,9 @@
       const dx = P[i + 1].x - P[i].x, dy = P[i + 1].y - P[i].y, l = Math.hypot(dx, dy) || 1;
       seg.push({ i, ax: P[i].x, ay: P[i].y, ex: dx / l, ey: dy / l, l, z0: P[i].z || 0, z1: P[i + 1].z || 0 });
     }
-    VF.hoehe = seg.length ? seg : null;
+    // v1.8.70: echte Strecke - keine Bruecke, aber VF.hoehe gesetzt (leer), damit alle Stellen mit "VF.hoehe ? vfHz(...)" die
+    // Gelaendehoehe nehmen (vfHz und vfHzSpieler fragen dann das Raster).
+    VF.hoehe = seg.length ? seg : (VF.gel ? [] : null);
   }
   const VF_HZ_NULL = { z: 0, p: 0 };
   function vfHzSeg(sg, x, y, vor) {
@@ -2814,6 +2901,7 @@
     return { z: sg.z0 + (sg.z1 - sg.z0) * t, p: vor ? p : -p };
   }
   function vfHz(x, y, h) {
+    if (VF.gel) return vfGelHz(x, y, h);   // v1.8.70: echte Strecke
     if (!VF.hoehe) return VF_HZ_NULL;
     const r = h * Math.PI / 180, fx = Math.sin(r), fy = -Math.cos(r);
     let best = null, bq = vfHalbW() + TRACK_KERB_W + VF_AUTO.B;
@@ -2828,6 +2916,7 @@
   }
   // Eigenes Auto: ueber den Bahnpunkt (auch quer stehend auf der Bruecke eindeutig).
   function vfHzSpieler() {
+    if (VF.gel) return vfGelHz(VF.x, VF.y, VF.h);   // v1.8.70: echte Strecke
     if (!VF.hoehe || !VF.pts) return VF_HZ_NULL;
     const i = VF.idx || 0, n = VF.pts.length;
     let best = null, bd = Infinity;
@@ -2845,7 +2934,9 @@
     const th = Math.PI - h * Math.PI / 180, c = Math.cos(th), s = Math.sin(th);
     const H = VF.hoehe ? (x === VF.x && y === VF.y ? vfHzSpieler() : vfHz(x, y, h)) : VF_HZ_NULL;
     const m = [c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, x, H.z, y, 1];
-    return H.p ? vfMal(m, vfRx(-H.p)) : m;
+    const mp = H.p ? vfMal(m, vfRx(-H.p)) : m;
+    // v1.8.70: Querneigung (H.r > 0 = rechte Seite hoeher). Lokal +x ist links, vfRz(+a) hebt die linke Seite.
+    return H.r ? vfMal(mp, vfRz(-H.r)) : mp;
   }
   const VF_EINS = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
   const VF_OBEN = [0, 1, 0], VF_WEISS = [1, 1, 1], VF_GLAS_TINT = [0.18, 0.22, 0.27];
@@ -3159,14 +3250,18 @@
     // correct places", "Sichtweite ... Go for a skybox instead with trees on the horizon". szene = Modell aus VF_KMODELLE (Gebaeude,
     // Tribuenen, Leitplanken des Sketchfab-Modells, in Karteneinheiten eingebacken), himmel 'baeume' = Himmel mit gemaltem
     // Baumring am Horizont statt der Zimmerwaende, fern = ferne Ebene, nebel = Faktor fuer Nebelbeginn und -laenge.
-    hockenheim: { name: 'Hockenheimring (WIP)', pfad: 'img/strecken/hockenheim.json', szene: 'hockszene', himmel: 'baeume', fern: 7500, nebel: 2.5 },
+    // v1.8.80: massstab = Einheiten je echtem Meter (Strecke in echter Groesse, siehe vfMassstabFaktor).
+    hockenheim: { name: 'Hockenheimring (WIP)', pfad: 'img/strecken/hockenheim.json', szene: 'hockszene', himmel: 'baeume', fern: 7500, nebel: 2.5, massstab: 1.845 },
     // v1.8.45 BESTELLT: "Rebuild Zolder from openstreetmap." Mittellinie aus den OSM-Wegen highway=raceway
     // (c) OpenStreetMap contributors, ODbL (img/strecken/LIZENZ.txt; tools/strecken/zolder_build_json.py), nur Streckenverlauf.
     // Himmel mit Baumring, Sichtweite und Nebel wie Hockenheim (grosse Strecke).
     // v1.8.63 BESTELLT: "Fuege bei Zolder auch an den richtigen Stellen Gebaeude und Baeume, sowie Randstreifen und Mauern ein."
     // szene = Gebaeude, Leitplanken und Zaeune aus OSM (zoldszene); baeume 'osm' = Baeume nur an den OSM-Waldorten (zolder.json baeume) statt
     // zufaellig am Streckenrand; Randsteine (markierungen) nach Kruemmung und Boxenmauer (steg) stehen in zolder.json.
-    zolder: { name: 'Circuit Zolder (WIP)', pfad: 'img/strecken/zolder.json', szene: 'zoldszene', baeume: 'osm', himmel: 'baeume', fern: 7500, nebel: 2.5 } };
+    // v1.8.70 BESTELLT: "Hockenheim und Zolder über openmaps so machen, dass die Strecke wie die echte aussieht (Belag, Steigung,
+    // Schräglage, Randstreifen, Mauern)." Beide JSON tragen seitdem echt-Daten (Hoehe, Querneigung, Belag, Mauern;
+    // tools/strecken/echt_bau.py), gezeichnet und gefahren ueber 60d3-echt-strecke.js.
+    zolder: { name: 'Circuit Zolder (WIP)', pfad: 'img/strecken/zolder.json', szene: 'zoldszene', baeume: 'osm', himmel: 'baeume', fern: 7500, nebel: 2.5, massstab: 1.845 } };
   // v1.6.23 BESTELLT: "Wenn ich auf virtuell geschaltet habe, moechte ich bei der Streckenwahl auch die Rollrennstrecken
   // auswaehlen koennen (Toernerring, Toernerring mit Bruecke; jeweils mit Fahrtrichtungsoption)."
   // Die Strecken-Kachel auf FAHREN blaettert im Modus Virtuell durch: gebaute Bahn, dann die freien Strecken.
@@ -3200,7 +3295,9 @@
       // buchtPkt: Tiefe der Boxengasse je Punkt (Karteneinheiten jenseits der halben Bahn) - die feste Tiefe
       // mit S-Rampe ueberschlug sich sonst in der Kurve vor der Gasse (GEMELDET Gnen54).
       const bp = Array.isArray(d.buchtPkt) ? d.buchtPkt : null;
-      const pts = d.pts.map((q, i) => ({ x: q[0], y: q[1], tile: q[2], z: q[3] || 0, bucht: bp ? (bp[i] || 0) : undefined }));
+      // v1.8.70: echte Strecken (d.echt) tragen in q[3] die Gelaendehoehe, keine Bruecke - die Bahn bleibt flach (z = 0) und
+      // wird ueber das Hoehenraster angehoben (60d3-echt-strecke.js).
+      const pts = d.pts.map((q, i) => ({ x: q[0], y: q[1], tile: q[2], z: d.echt ? 0 : (q[3] || 0), bucht: bp ? (bp[i] || 0) : undefined }));
       // geschlossen wie trackCenterline: letzter Punkt = erster (sonst fehlt das letzte Stueck Bahn).
       pts.push({ x: pts[0].x, y: pts[0].y, tile: pts[pts.length - 1].tile, z: pts[0].z, bucht: pts[0].bucht });
       // Fahrtrichtung wie trackCenterline: Richtung (sin h, -cos h), h in Grad.
@@ -3213,7 +3310,9 @@
       vfFreiCache[k] = { name: d.name, tiles, pts, seite: d.boxSeite || -1, halb: d.halb > 0 ? d.halb : 0, gitter,
         szene: VF_FREIE[k].szene || '', himmel: VF_FREIE[k].himmel || '', fern: VF_FREIE[k].fern || 0, nebel: VF_FREIE[k].nebel || 1,
         baeume: VF_FREIE[k].baeume || '', baeumeOrte: Array.isArray(d.baeume) ? d.baeume : null,   // v1.8.63: Baumorte aus OSM
-        markierungen: Array.isArray(d.markierungen) ? d.markierungen : null, flaechen: Array.isArray(d.flaechen) ? d.flaechen : null };
+        massstab: VF_FREIE[k].massstab > 0 ? VF_FREIE[k].massstab : 0,   // v1.8.80: Einheiten je echtem Meter (vfMassstabFaktor)
+        markierungen: Array.isArray(d.markierungen) ? d.markierungen : null, flaechen: Array.isArray(d.flaechen) ? d.flaechen : null,
+        echt: vfEchtDaten(d) };   // v1.8.70: Gelaende, Querneigung, Belag, Mauern (vfEchtDaten, sonst null)
       return vfFreiCache[k];
     });
   }
@@ -3294,14 +3393,19 @@
   const VF_LIVREES = {
     cavallo360: [['bee', 'Bee'], ['tsubashi', 'Tsubashi']],
     nsx: [['amami', 'Amami'], ['tribal', 'Tribal']],
-    // v1.7.10: Carrera-HYBRID-Look (tools/p992_livree.py): schwarz mit rotem Streifen ist die Grundlackierung, dazu diese drei.
+    // v1.7.10: Carrera-HYBRID-Look (tools/p992_livree.py): schwarz mit rotem Streifen ist die Grundlackierung (Original).
     // v1.7.97 BESTELLT (Foto Porsche #24): "create this livery for the porsche without brand names" - Orange / Grau.
-    p992gt3r: [['rot', 'Rot / Silber'], ['blau', 'Blau / Silber'], ['weiss', 'Weiß / Rot'], ['loewe', 'Orange / Grau']],
-    // v1.7.95 BESTELLT (Foto Mustang GT3 #64): "Also build this livery" - indigo mit hellblauer Schraffur und weissem Heck
-    // (tools/mustang_livree.py, ohne Nummern und Schriftzuege).
-    mustanggt3: [['indigo', 'Indigo']],
+    // v1.8.95 BESTELLT (Fotos): "Replace the liveries of the ford and porsche cars with these." Rot / Silber, Blau / Silber
+    // und Weiss / Rot sind ersetzt durch Rot / Gold (Drache), Gelb / Schwarz und Weiss / Rot / Schwarz.
+    p992gt3r: [['loewe', 'Orange / Grau'], ['drache', 'Rot / Gold'], ['gelb', 'Gelb / Schwarz'], ['wrs', 'Weiß / Rot / Schwarz']],
+    // v1.7.95 BESTELLT: "Also build this livery" - Indigo (tools/mustang_livree.py, ohne Nummern und Schriftzuege).
+    // v1.8.95 BESTELLT (Fotos #55, #88, #64, #44): dazu Hellblau / Weiss, Schwarz / Gold, Weiss / Rot / Blau, Gelb / Schwarz.
+    mustanggt3: [['indigo', 'Indigo'], ['hellblau', 'Hellblau / Weiß'], ['gold', 'Schwarz / Gold'], ['bunt', 'Weiß / Rot / Blau'], ['gelb', 'Gelb / Schwarz']],
     // v1.7.115 BESTELLT: "Add the F1 car" - eigene Lackierungen ohne Marken und Logos (tools/f1_auto.py), Original nachtblau.
     formel26: [['papaya', 'Papaya / Blau'], ['rosso', 'Rot / Weiß'], ['silber', 'Silber / Türkis']],
+    // v1.8.105 BESTELLT (vier Fotos): "Und füge für den Audi RS5 noch die Lackierungen aus den Bildern hinzu (alle anderen
+    // ausblenden)" - tools/audirs5_livree.py, nur Farbflaechen (keine Schriftzuege, Logos, Ringe oder Startnummern).
+    audirs5: [['weiss', 'Weiß / Rot'], ['schwarz', 'Schwarz / Rot'], ['rot', 'Rot / Weiß'], ['blau', 'Blau / Neongelb']],
     spirit300: [['GTR', 'GTR'], ['sport', 'Sport']],
     // v1.6.96: die elf Lackierungen des Archer R-9 (Namen aus Speed Dreams, die Texturen liegen
     // in auto.json unter "livree"; sie ersetzen die Karosserietextur).
@@ -3309,25 +3413,69 @@
                ['march', 'March'], ['march2', 'March 2'], ['taiyaki', 'Taiyaki'], ['tsubashi', 'Tsubashi'],
                ['tsubashi2', 'Tsubashi 2'], ['uguu', 'Uguu'], ['yuyuko', 'Yuyuko']],
   };
+  // v1.8.95 BESTELLT: "Indigo sollte der Default beim mustang sein. Orange/grau sollte der Default beim Porsche sein. Dafuer
+  // sollten auch die Vorschaubilder angezeigt werden." Die Vorgabe gilt, solange fuer das Auto nichts gewaehlt ist (auch
+  // fuer NPCs); vorschau.webp dieser Autos zeigt die Vorgabe, vorschau_<id>.webp die anderen Lackierungen und
+  // vorschau_original.webp die Grundlackierung (tools/vorschau_bilder.py).
+  // v1.8.105: beim Audi RS5 ist Weiss / Rot die Vorgabe (vorschau.webp).
+  const VF_LIVREE_VORGABE = { mustanggt3: 'indigo', p992gt3r: 'loewe', audirs5: 'weiss' };
+  // v1.8.95 BESTELLT: "for each livery, you can replace a solid color." Bei diesen Autos ersetzt jede Lackierung im
+  // Farbraster eine einfarbige Lackfarbe aehnlichen Tons (Lackierung -> Farbe-id in VF_LACK_FARBEN).
+  const VF_LIVREE_STATT_FARBE = {
+    mustanggt3: { indigo: 'violett', hellblau: 'blau', gold: 'schwarz', bunt: 'weiss', gelb: 'gelb' },
+    p992gt3r: { loewe: 'orange', drache: 'rot', gelb: 'gelb', wrs: 'weiss' },
+  };
+  // v1.8.105 BESTELLT: "Zeige für den Mustang und Porsche nur die custom liveries und nicht die soliden Farben (die kannst du
+  // einfach droppen)." Autos in VF_NUR_LIVREES bieten nur ihre Lackierungen an: keine Lackfarben, kein "Original" (die
+  // Grundlackierung) - im Farbraster des Auto-Popups, in der Garage (Pfeile und Palette) und beim Zeichnen (eine gespeicherte
+  // Lackfarbe faerbt sie nicht um). Eine alte Wahl (Lackfarbe, Original oder eine fehlende Lackierung) faellt auf die
+  // Vorgabe (VF_LIVREE_VORGABE) zurueck. Allgemein: fuer ein weiteres Auto (als naechstes der Audi RS5) seine id hier
+  // eintragen, dazu seine Lackierungen in VF_LIVREES und die Vorgabe in VF_LIVREE_VORGABE.
+  // v1.8.105 BESTELLT: "Und füge für den Audi RS5 noch die Lackierungen aus den Bildern hinzu (alle anderen ausblenden)" -
+  // der Audi zeigt nur seine vier Lackierungen (keine Lackfarben, kein Original mit der alten Grundtextur).
+  const VF_NUR_LIVREES = ['mustanggt3', 'p992gt3r', 'audirs5'];
+  function vfNurLivrees(auto) { return VF_NUR_LIVREES.indexOf(auto) >= 0 && !!(VF_LIVREES[auto] && VF_LIVREES[auto].length) && !!VF_LIVREE_VORGABE[auto]; }
+  // Die Lackfarben (mit Farbe, ohne Original), die fuer dieses Auto waehlbar sind.
+  function vfLackFarbenFuer(auto) {
+    if (vfNurLivrees(auto)) return [];   // v1.8.105
+    const weg = Object.values(VF_LIVREE_STATT_FARBE[auto] || {});
+    return VF_LACK_FARBEN.filter((f) => f.v && weg.indexOf(f.id) < 0);
+  }
   // Selected livery id for a car ('' if none). Stored as "<car>:<id>" so switching cars resets it.
+  // v1.8.95: "<car>:" = fuer dieses Auto ausdruecklich keine Lackierung (Original oder eine Lackfarbe). Steht im Speicher
+  // ein anderes Auto (oder nichts), gilt die Vorgabe; eine nicht mehr vorhandene Lackierung (Porsche rot/blau/weiss) faellt
+  // ebenfalls auf die Vorgabe. Fuer das eigene Auto mit einer alten Lackfarbe (vor v1.8.95 gespeichert) bleibt die Farbe;
+  // ist diese Farbe bei dem Auto durch eine Lackierung ersetzt (VF_LIVREE_STATT_FARBE), gilt diese Lackierung, damit Bild
+  // und Auswahl in der Garage zusammenpassen.
   function vfLivree(auto) {
     auto = auto || vfAutoWahl();
     const l = VF_LIVREES[auto];
     if (!l) return '';
+    const vorgabe = VF_LIVREE_VORGABE[auto] || '';
+    const stattLack = () => {
+      if (!vorgabe || auto !== vfAutoWahl() || !vfLack()) return '';
+      const st = VF_LIVREE_STATT_FARBE[auto] || {}, c = vfLackId(vfLack());
+      return Object.keys(st).find((k) => st[k] === c) || '';
+    };
     try {
       const v = localStorage.getItem(VF_LIVREE_STORE) || '';
-      if (!v.startsWith(auto + ':')) return '';
+      // v1.8.105: nur Lackierungen - gespeichert eine gueltige Lackierung dieses Autos, sonst die Vorgabe (auch fuer eine
+      // alte Lackfarbe oder Original).
+      if (vfNurLivrees(auto)) { const id = v.startsWith(auto + ':') ? v.slice(auto.length + 1) : ''; return l.some(([x]) => x === id) ? id : vorgabe; }
+      if (!v.startsWith(auto + ':')) return (vorgabe && auto === vfAutoWahl() && vfLack()) ? stattLack() : vorgabe;
       const id = v.slice(auto.length + 1);
-      return l.some(([x]) => x === id) ? id : '';
-    } catch (e) { return ''; }
+      if (!id) return stattLack();
+      return l.some(([x]) => x === id) ? id : vorgabe;
+    } catch (e) { return vorgabe; }
   }
-  function vfLivreeSetzen(id) { try { localStorage.setItem(VF_LIVREE_STORE, id ? vfAutoWahl() + ':' + id : ''); } catch (e) { /* egal */ } }
+  function vfLivreeSetzen(id) { try { localStorage.setItem(VF_LIVREE_STORE, vfAutoWahl() + ':' + (id || '')); } catch (e) { /* egal */ } }
   // v1.6.85 (Issue #17): die Auswahl in der Zeile "Lackfarbe" ist Original, dann die Lackfarben und
   // (wenn das Auto welche hat) die Lackierungen. Farbe und Lackierung schließen sich gegenseitig aus
   // (die eine Auswahl löscht die andere), deshalb hat jede Option entweder v (Farbe) oder livree (id).
   function vfLackOptionen(auto) {
-    const farbListe = VF_LACK_FARBEN.filter((f) => f.v);
+    const farbListe = vfLackFarbenFuer(auto);   // v1.8.95: ohne die durch Lackierungen ersetzten Farben
     const livreeListe = VF_LIVREES[auto] || [];
+    if (vfNurLivrees(auto)) return livreeListe.map(([id, name]) => ({ v: '', livree: id, n: name }));   // v1.8.105: ohne Original
     return [
       { v: '', livree: '', n: 'Original' },
       ...farbListe.map((f) => ({ v: f.v, livree: '', n: f.n })),
@@ -3335,15 +3483,11 @@
     ];
   }
   // Der Index der aktuellen Wahl (Farbe oder Lackierung) in vfLackOptionen(auto).
+  // v1.8.105: direkt in der Liste gesucht (gleiches Ergebnis wie bisher, gilt auch ohne Original bei VF_NUR_LIVREES).
   function vfLackIndex(auto) {
-    const livAkt = vfLivree(auto);
-    const nFarben = VF_LACK_FARBEN.filter((f) => f.v).length;
-    if (livAkt) {
-      const li = (VF_LIVREES[auto] || []).findIndex(([id]) => id === livAkt);
-      return 1 + nFarben + (li >= 0 ? li : 0);
-    }
-    const ci = VF_LACK_FARBEN.filter((f) => f.v).findIndex((f) => f.v === vfLack());
-    return ci >= 0 ? 1 + ci : 0;
+    const livAkt = vfLivree(auto), opts = vfLackOptionen(auto);
+    const i = livAkt ? opts.findIndex((o) => o.livree === livAkt) : opts.findIndex((o) => !o.livree && o.v === vfLack());
+    return i >= 0 ? i : 0;
   }
   // Die Farbe der Karosserie: Der Shader faerbt sie um (Helligkeit des Texels mal Lackfarbe, uniform lack = 1), statt zu
   // multiplizieren - sonst wuerde Rot auf einem gelben Auto Orange. Ohne Farbe bleibt das Modell, wie es ist.
@@ -3359,10 +3503,35 @@
   // nicht in der Liste, und eine gespeicherte Wahl faehrt dort als Vulture (vfAutoWahl) - gespeichert bleibt sie.
   function vfHeliErlaubt() { const rm = typeof $ === 'function' ? $('race-mode') : null; return !!(rm && rm.value === 'practice'); }
   function vfAutoListe() {
-    // v1.6.27 (Issue #15): der RC Stunt Copter zuoberst - er wird nicht gefahren, sondern geflogen.
-    // v1.7.132: das RC Flugzeug gleich danach, ebenfalls nur im Training.
-    return (vfHeliErlaubt() ? [{ v: 'hubschrauber', name: t('RC Stunt Copter') + ' (' + t('nur Training') + ', WIP)' },
-      { v: VF_FLUGZEUG, name: t('RC Flugzeug') + ' (' + t('nur Training') + ', WIP)' }] : []).concat([
+    // v1.8.78 BESTELLT: "autos neu sortieren: flugzeug heli am ende; gt3 am anfang, dann f1, dann gen54 danach, dann die speeddreams".
+    // Reihenfolge: GT3/DTM-Modellautos, Formel, Gnen54-Eigenbauten, alle Speed-Dreams-Autos, ganz am Ende (nur im Training)
+    // der RC Stunt Copter und das RC Flugzeug. Die Vorgabe vfAutoWahl() ist weiter 'v5r' (per Id, nicht per Index).
+    return [
+            // v1.6.103: "Porsche 992 GT3 R" von vecarz (Sketchfab, CC BY-NC-SA 4.0), umgewandelt mit tools/glb_auto.py,
+            // siehe img/autos/p992gt3r/LIZENZ.txt. WIP: Fahrdaten geschaetzt.
+            { v: 'p992gt3r', name: t('Porsche 992 GT3 R (vecarz, WIP)') },
+            // v1.7.90 BESTELLT: "Mustang as a car" - "Mustang GT3-77" von toddeppe (Sketchfab, CC BY 4.0), aus dem USDZ mit
+            // tools/usdz_glb.py und tools/glb_auto.py, siehe img/autos/mustanggt3/LIZENZ.txt. WIP: Fahrdaten geschaetzt.
+            { v: 'mustanggt3', name: t('Mustang GT3 (toddeppe, WIP)') },
+            // v1.6.27: "2019 Audi RS5 DTM" von Dave Love (Sketchfab, CC BY 4.0), umgewandelt mit tools/glb_auto.py, siehe
+            // img/autos/audirs5/LIZENZ.txt. WIP: Fahrdaten geschaetzt.
+            { v: 'audirs5', name: t('Audi RS5 DTM 2019 (Dave Love, WIP)') },
+            // v1.7.115 BESTELLT: "Add the F1 car" - "NEW F1 CAR 2026 NEW CAR" von Abu Saif (Sketchfab, CC BY 4.0), mit
+            // tools/f1_auto.py vereinfacht (1,6 Mio. -> 167 000 Dreiecke), eigene UVs und Lackierungen, siehe
+            // img/autos/formel26/LIZENZ.txt. WIP: Fahrdaten geschaetzt (800 kg, viel Abtrieb).
+            { v: 'formel26', name: t('Formel 2026 (Abu Saif, WIP)') },
+            // PR von gnen54 (07.12.2026): Eigenbauten auf Karosserien von Vehicle World (Freigabe 07.12.2026), siehe
+            // img/autos/gt3/LIZENZ.txt und img/autos/amggt/LIZENZ.txt. WIP: Fahrdaten geschaetzt.
+            { v: 'gt3', name: t('Porsche 911 GT3 (Gnen54, WIP)') },
+            { v: 'amggt', name: t('Mercedes-AMG GT (Gnen54, WIP)') },
+            // Eigenbau von Gnen54 (CC BY 4.0), WIP: Fahrdaten geschaetzt, siehe img/autos/kaefer/LIZENZ.txt
+            { v: 'kaefer', name: t('VW Käfer 1303 RS mit Boxster-Motor (Gnen54, WIP)') },
+            // v1.5.104: Eigenbau von Gnen54 auf der Modiplay-MP1-Karosserie (Freigabe Sturmkind, nicht kommerziell),
+            // PR 3 auf Luuke42/omegasim. WIP: Fahrdaten geschaetzt (Lister Storm LMP), siehe img/autos/spider/LIZENZ.txt
+            { v: 'spider', name: t('Spider NG1 (Gnen54, WIP)') },
+            // v1.5.150: Eigenbau von Gnen54 auf der Vehicle-World-Karosserie (schriftliche Freigabe),
+            // siehe img/autos/caravelle/LIZENZ.txt. WIP: Fahrdaten geschaetzt.
+            { v: 'caravelle', name: t('VW Caravelle Oettinger (Gnen54, WIP)') },
             { v: 'v5r', name: 'Vulture V5.R (Speed Dreams)' }, { v: 'lynx220', name: 'Lynx 220 (Jaguar XJ220, Speed Dreams)' },
             { v: 'fmcgt4', name: 'FMC GT4 (Ford GT40 Mk1, Speed Dreams)' }, { v: 'boxer96', name: 'Boxer 96 (Porsche 911 GT3, Speed Dreams)' },
             // v1.6.85 (Issue #17): die drei weiteren Speed-Dreams-Autos (Modell und Texturen Free Art
@@ -3385,32 +3554,10 @@
             { v: 'kongei', name: 'Kongei KK8S (Koenigsegg CC8S, Speed Dreams)' },
             { v: 'carson96', name: 'Boxer 96 Carson Tuners Edition (Porsche 911, Speed Dreams)' },
             { v: 'fmccentre04', name: 'FMC Centre RS1 (Speed Dreams)' },
-            { v: 'saxxon', name: 'Saxxon Hatcho RS2 (Speed Dreams)' },
-            // Eigenbau von Gnen54 (CC BY 4.0), WIP: Fahrdaten geschaetzt, siehe img/autos/kaefer/LIZENZ.txt
-            { v: 'kaefer', name: t('VW Käfer 1303 RS mit Boxster-Motor (Gnen54, WIP)') },
-            // v1.5.104: Eigenbau von Gnen54 auf der Modiplay-MP1-Karosserie (Freigabe Sturmkind, nicht kommerziell),
-            // PR 3 auf Luuke42/omegasim. WIP: Fahrdaten geschaetzt (Lister Storm LMP), siehe img/autos/spider/LIZENZ.txt
-            { v: 'spider', name: t('Spider NG1 (Gnen54, WIP)') },
-            // v1.5.150: Eigenbau von Gnen54 auf der Vehicle-World-Karosserie (schriftliche Freigabe),
-            // siehe img/autos/caravelle/LIZENZ.txt. WIP: Fahrdaten geschaetzt.
-            { v: 'caravelle', name: t('VW Caravelle Oettinger (Gnen54, WIP)') },
-            // v1.6.27: "2019 Audi RS5 DTM" von Dave Love (Sketchfab, CC BY 4.0), umgewandelt mit tools/glb_auto.py, siehe
-            // img/autos/audirs5/LIZENZ.txt. WIP: Fahrdaten geschaetzt.
-            { v: 'audirs5', name: t('Audi RS5 DTM 2019 (Dave Love, WIP)') },
-            // v1.6.103: "Porsche 992 GT3 R" von vecarz (Sketchfab, CC BY-NC-SA 4.0), umgewandelt mit tools/glb_auto.py,
-            // siehe img/autos/p992gt3r/LIZENZ.txt. WIP: Fahrdaten geschaetzt.
-            { v: 'p992gt3r', name: t('Porsche 992 GT3 R (vecarz, WIP)') },
-            // PR von gnen54 (07.12.2026): Eigenbauten auf Karosserien von Vehicle World (Freigabe 07.12.2026), siehe
-            // img/autos/gt3/LIZENZ.txt und img/autos/amggt/LIZENZ.txt. WIP: Fahrdaten geschaetzt.
-            { v: 'gt3', name: t('Porsche 911 GT3 (Gnen54, WIP)') },
-            { v: 'amggt', name: t('Mercedes-AMG GT (Gnen54, WIP)') },
-            // v1.7.90 BESTELLT: "Mustang as a car" - "Mustang GT3-77" von toddeppe (Sketchfab, CC BY 4.0), aus dem USDZ mit
-            // tools/usdz_glb.py und tools/glb_auto.py, siehe img/autos/mustanggt3/LIZENZ.txt. WIP: Fahrdaten geschaetzt.
-            { v: 'mustanggt3', name: t('Mustang GT3 (toddeppe, WIP)') },
-            // v1.7.115 BESTELLT: "Add the F1 car" - "NEW F1 CAR 2026 NEW CAR" von Abu Saif (Sketchfab, CC BY 4.0), mit
-            // tools/f1_auto.py vereinfacht (1,6 Mio. -> 167 000 Dreiecke), eigene UVs und Lackierungen, siehe
-            // img/autos/formel26/LIZENZ.txt. WIP: Fahrdaten geschaetzt (800 kg, viel Abtrieb).
-            { v: 'formel26', name: t('Formel 2026 (Abu Saif, WIP)') }]);
+            { v: 'saxxon', name: 'Saxxon Hatcho RS2 (Speed Dreams)' }]
+      // v1.6.27 (Issue #15) und v1.7.132: RC Stunt Copter und RC Flugzeug, nur im Training, jetzt ganz am Ende.
+      .concat(vfHeliErlaubt() ? [{ v: 'hubschrauber', name: t('RC Stunt Copter') + ' (' + t('nur Training') + ', WIP)' },
+        { v: VF_FLUGZEUG, name: t('RC Flugzeug') + ' (' + t('nur Training') + ', WIP)' }] : []);
   }
   function vfAutoName(id) { const a = vfAutoListe().find((x) => x.v === id); return a ? a.name : id; }
   // Name der gewaehlten Strecke der virtuellen Fahrt (freie Strecke oder die gebaute Bahn).
@@ -3647,13 +3794,90 @@
   // v1.7.132 GEMELDET: "racing with pacejka in virtual still feels too fast" (gewaehlt: nur auf den Geraden langsamer). Tempo
   // 3,4 und Griff 2,5 geben dieselben Rundenzeiten (Punktmassen-Runde, je Strecke hoechstens 1,2 % Abweichung), aber rund
   // 10 % weniger Spitzentempo und Beschleunigung; die Kurven sind etwas schneller.
-  const VF_PACEJKA_TEMPO = 3.4, VF_PACEJKA_GRIFF = 2.5;
-  function vfTempoFaktor() { return vfHandling() === 'schnell' ? VF_PACEJKA_TEMPO : 1.0; }
+  // v1.8.105 BESTELLT: "Calibrate again the virtual handling 'pacejka like real cars' since you should have enough times
+  // now." Online-Listen vom 08.12.2026: drei Strecken mit echten (propacejka) und virtuellen (vf-schnell) Zeiten, die
+  // lange SGQ2RHLGRGJGR2W2R2L3R3GRG mit 3,4 / 2,5 gefahren, die zwei kurzen eigenen mit 6 / 3,25 (per Punktmassen-Runde
+  // auf 3,4 / 2,5 umgerechnet). Virtuell war im Mittel (beste Runde und Median der fuenf besten) rund 5,5 % langsamer als
+  // echt (1,03 / 0,98 / 1,10 bei der besten Runde). Die Punktmassen-Runde zeigt: der Tempofaktor wirkt auf diesen Bahnen
+  // kaum auf die Rundenzeit (3,4 -> 3,8 nur 1 %), die Kurven bestimmen sie. Daher nur der Griff: 2,5 -> 2,8 macht alle
+  // vier Messstrecken 5 % schneller, Geraden, Spitzentempo, Deckel und Anzeige bleiben wie in 1.7.132 gewaehlt. NPCs folgen
+  // ueber vfNpcQuerMax, Strecken in echter Groesse behalten ihren Weg-Faktor (vfMassstabFaktor), nur die Kurven werden
+  // dort ebenso griffiger. Werkzeug und Tabelle: omegasim-werkzeug/pacejka-kalibrierung (README, Abschnitt 1.8.105).
+  const VF_PACEJKA_TEMPO = 3.4, VF_PACEJKA_GRIFF = 2.8;
+  // v1.8.80 BESTELLT: "Hast du die reale Geschwindigkeit so angepasst, dass die angezeigten KMH und Beschleunigung natürlich
+  // sind (nicht innerhalb von 1s 5 Gänge hochschalten) und sich das Auto nur eben nicht maßstabsgetreu sondern schneller
+  // bewegt (virtuell: pajecka wie echte CH autos)?"
+  // Ursache: der Tempofaktor (3,4) ging bis 1.8.77 in Weg UND Anzeige ein. Tacho, Anzeigegang, Drehzahl, Motorton,
+  // Sichtfeld, Rumpeln und Tutorial liefen also mit dem 3,4-fachen Modelltempo, die angezeigte Beschleunigung war 3,4-mal
+  // die von GT3: 0-100 in 0,63 s statt 2,6 s, Gang 2 bis 6 in 1,6 s. Jetzt ist VF.tempoFaktor NUR der Weg-Faktor (wie
+  // schnell sich das Auto auf der Bahn bewegt, vfPfadK, NPCs, Stoesse, Querdynamik). Alles Angezeigte rechnet mit dem
+  // Modelltempo mal TACHO_SCALE wie in GT3 (vfAnzeigeKmh): dieselbe Beschleunigung, dieselben Schaltpunkte, dieselbe
+  // Hoechstgeschwindigkeit des Autos. Die Rundenzeiten auf den kleinen Bahnen bleiben (Weg unveraendert).
+  // Freie Strecken in echter Groesse (VF_FREIE massstab, Hockenheim und Zolder): dort waere ein Weg mit 3,4-fachem Tempo
+  // gegenueber dem Tacho absurd. Der Weg-Faktor ist dort der, mit dem das Auto genau so schnell faehrt, wie der Tacho zeigt.
+  function vfMassstabFaktor(frei) {
+    const m = frei && frei.massstab;
+    // angezeigte km/h -> m/s -> Einheiten je s, geteilt durch Modell-km/h -> Einheiten je s (vfPfadK ohne Faktor)
+    return m > 0 ? TACHO_SCALE * m / (100 * TRACK_UNITS_PER_CM) : 0;
+  }
+  // frei: Strecke der Fahrt (VF_FREIE-Eintrag aus vfFreiCache, null = gebaute Bahn); ohne Angabe VF.frei.
+  function vfTempoFaktor(frei) {
+    if (vfHandling() !== 'schnell') return 1.0;
+    const fr = frei !== undefined ? frei : (typeof VF !== 'undefined' && VF ? VF.frei : null);
+    return vfMassstabFaktor(fr) || VF_PACEJKA_TEMPO;
+  }
+  // Angezeigtes Tempo (Tacho, HUD, Sichtfeld, Rumpeln, Tutorial) aus dem Modelltempo: in allen Modi ohne Weg-Faktor.
+  function vfAnzeigeKmh(kmhModell) { return Math.abs(kmhModell || 0) * TACHO_SCALE; }
   // Modell-km/h (physEngine) -> Bahneinheiten je s auf der Fahrspur, mit dem Tempofaktor der Fahrt. NPCs und Stoesse
   // rechnen damit wie das eigene Auto (Weg = km/h mal Tempofaktor), sonst kroechen sie in Pacejka hinterher.
   function vfPfadK() { return 100 * TRACK_UNITS_PER_CM / 3.6 * (VF.tempoFaktor || 1); }
   // Quergriff der NPCs: in Pacejka mit demselben Griff-Faktor wie das eigene Auto.
   function vfNpcQuerMax() { return VF_NPC_QUER_MAX * (vfHandling() === 'schnell' ? VF_PACEJKA_GRIFF : 1); }
+  // v1.8.70 BESTELLT: "beim virtuellen fahren pacejka fahren die autos >400kmh. Das sollte wie bei den kleinen autos
+  // gedeckelt sein und die normale Übersetzung haben - nur halt anders skaliert sein".
+  // Ursache: in Pacejka laufen Weg, Tacho, Telemetrie und Anzeigegang mit Modelltempo mal Tempofaktor (3,4), physEngine
+  // selbst aber deckelt nur das Modelltempo auf topSpeedKmh (4,0). Angezeigt wurden also bis zu 4,0 * 68,1 * 3,4 = 926 km/h.
+  // Auf den kleinen Strecken begrenzt die Beschleunigung (Balkonia hoechstens rund 224 km/h), auf langen Geraden (freie
+  // Strecken Hockenheim und Zolder, grosse eigene Bahnen) lief das Auto weit ueber 400, und der Anzeigegang stand ab
+  // 272 km/h im letzten Gang am Begrenzer. Der Massstab der freien Strecken (1,845 Einheiten je Meter) geht nicht ein.
+  // Jetzt: das Tempo MIT Faktor (das, was Weg, Tacho und Anzeigegang sehen) laeuft wie in den anderen Modi gegen die
+  // Hoechstgeschwindigkeit des Autos, die physEngine im letzten Gang erreicht (Schub = Widerstand, vfDeckelKmh). Darunter
+  // bleibt alles wie bisher: der Zuwachs wird erst ab VF_DECKEL_AB (75 %) dieser Grenze weich auf null gefuehrt
+  // (v1.8.80: entfallen, siehe vfTempoDeckeln)
+  // (Smoothstep). Die Punktmassen-Runde zeigt auf den Abgleich-Strecken hoechstens 0,02 % langsamere Runden. Die Gaenge
+  // (vfAnzeigeAntrieb) schalten damit bei denselben angezeigten km/h wie in GT3 und erreichen den letzten Gang unter dem
+  // Begrenzer. Gilt fuer das eigene Auto (vfSpielerSchritt) und die NPCs (vfNpcSteuern); die echte Fahrt bleibt unberuehrt.
+  // Hoechstgeschwindigkeit des Motors e im letzten Gang bei Vollgas, in Modell-km/h (ohne Tempofaktor): Nullstelle von
+  // Schub minus Widerstand (dieselben Formeln wie physEngine.update). Je Motor zwischengespeichert.
+  function vfDeckelKmh(e, drag) {
+    const cfg = e.config, top = cfg.topSpeedKmh || 4, gears = cfg.gears;
+    if (!gears || !gears.length || typeof e.thrustAt !== 'function' || typeof e.resistAt !== 'function') return top;
+    const A = e.accelScale(), g = gears.length - 1, dk = drag > 0 ? drag : 1;
+    const C = e.vfDeckel;
+    if (C && C.top === top && C.gears === gears && C.A === A && C.dk === dk && C.rs === cfg.rpmScale && C.rr === cfg.ratioRef) return C.v;
+    const f = (v) => e.thrustAt(v, g, 1, A) - e.resistAt(v, A, true, g, dk);
+    let lo = 0.3 * top, hi = 1.3 * top, v = top;
+    if (!(f(lo) > 0)) v = lo;
+    else {
+      let gef = false;
+      for (let x = lo + 0.01 * top; x <= hi + 1e-9; x += 0.01 * top) { if (!(f(x) > 0)) { hi = x; lo = x - 0.01 * top; gef = true; break; } }
+      if (gef) { for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (f(m) > 0) lo = m; else hi = m; } v = lo; } else v = hi;
+    }
+    e.vfDeckel = { top, gears, A, dk, rs: cfg.rpmScale, rr: cfg.ratioRef, v };
+    return v;
+  }
+  // Ein Schritt des Deckels: vorher = Modelltempo vor dem Physikschritt. Nur in Pacejka (Tempofaktor > 1) und vorwaerts.
+  // v1.8.80: die Anzeige rechnet nicht mehr mit dem Tempofaktor (vfAnzeigeKmh). Die Grenze ist daher wieder die
+  // Hoechstgeschwindigkeit des Autos im MODELLtempo (angezeigt = die des Autos, 272 km/h), nicht mehr ein Drittel davon,
+  // und der weiche Uebergang ab 75 % entfaellt (die angezeigte Beschleunigung soll wie in GT3 sein). Auf den kleinen Bahnen
+  // begrenzt die Beschleunigung, der Deckel greift dort nie: die Rundenzeiten sind die abgeglichenen von 1.7.132. Was bleibt,
+  // ist die harte Grenze: das Modelltempo steigt nie ueber die Hoechstgeschwindigkeit (Gefaelle, Stoss).
+  function vfTempoDeckeln(e, vorher) {
+    const tf = VF.tempoFaktor || 1, st = e && e.state;
+    if (!st || !(tf > 1.0001) || !(st.speedKmh > 0)) return;
+    const vMax = Math.min(vfDeckelKmh(e, st.setupDrag), (e.config.topSpeedKmh || 4) * (st.setupVmax || 1));
+    if (st.speedKmh > vMax) st.speedKmh = Math.max(vMax, Math.min(st.speedKmh, Math.max(0, vorher || 0)));
+  }
   // Grafik der virtuellen Fahrt: Performance (wie bisher, fuer schwache Handys) oder Quality (besseres
   // Licht, Tonemapping, Schatten, Vignette). v1.5.90 BESTELLT: "Virtuelles Fahren Standardeinstellungen ändern: Licht
   // aus, qualität (nicht performance)". Ohne eigene Wahl gilt Quality; die Bildraten-Wache (vfWacheMessen) schaltet auf
@@ -3765,6 +3989,24 @@
   const VF_BELICHTUNG = vfReglerLesen('omegasim-vf-belichtung', 1.0);
   const VF_BUMP_BODEN = vfReglerLesen('omegasim-vf-bump-boden', 1.0);
   const VF_BUMP_BAHN = vfReglerLesen('omegasim-vf-bump-bahn', 0.6);
+  // v1.8.105 BESTELLT: "Grafik bei High macht, dass die Strecke etwas zu rau aussieht und zu hell". Ursache: in Quality (High)
+  // spiegelt die Fahrbahn den Himmel mit dem Glanzkanal der Textur je Pixel (Sandkorn 0,7..1,3), das Korn blitzte in der
+  // ganzen Spiegelung als helles Rauschen; dazu fehlte die Abdunklung, die Ultra hat (VF_MATERIAL.bahn.dunkel). Nur die
+  // Carrera-Fahrbahn in Quality: Grundfarbe um dunkel dunkler wie in Ultra, Glanzkorn zu glatt Teilen zum mittleren Glanz
+  // der Textur (wie gl2S in Ultra), Himmelsspiegelung mal spiegel, Relief mal bump. Performance und Ultra bleiben, kein
+  // zusaetzlicher Texturzugriff (ein vec4-Uniform je Zeichenaufruf).
+  const VF_QUAL_BAHN = { dunkel: 0.25, glatt: 0.75, spiegel: 0.7, bump: 0.5 };
+  // Mittlerer Glanz (Alphakanal) der Fahrbahntextur, je Bahnart einmal (jedes 7. Pixel reicht).
+  const vfQualBahnMittel = {};
+  function vfQualBahn() {
+    const art = vfBahnArt();
+    if (vfQualBahnMittel[art] === undefined) {
+      let m = 0.64;
+      try { const d = vfBahnTexturDaten().d; let s = 0, n = 0; for (let i = 3; i < d.length; i += 28) { s += d[i]; n++; } if (n) m = s / n / 255; } catch (e) { /* Vorgabe */ }
+      vfQualBahnMittel[art] = m;
+    }
+    return [VF_QUAL_BAHN.dunkel, VF_QUAL_BAHN.glatt, vfQualBahnMittel[art], VF_QUAL_BAHN.spiegel];
+  }
   const VF_AO_INNEN = vfReglerLesen('omegasim-vf-ao-innen', 0.6);
   const VF_SCHATTEN_BIAS = vfReglerLesen('omegasim-vf-schatten-bias', 0.0015);
   // v1.5.151: PCF-Kernradius in Texeln (statt der festen 0.0004 in UV). Der Kern wird im Draw-Pfad mit der
@@ -3921,9 +4163,43 @@
   //     mit Tempolimit raus und erst zurueck auf die eigene Spur, wenn sie frei ist (vfNpcVerkehrPlanen).
   //   - Kein Speicher je Schritt: der Zustand steht in npc.box (einmal je Fahrt angelegt), die Orte je Spur in npc.box.geo.
   const VF_NPC_BOX_STORE = 'omegasim-vf-npc-box';
+  // v1.8.78 BESTELLT: "in der virtuellen garage bitte tankverbrauch einstellen lassen, sonst hält er in zolder nichtmal eine runde".
+  // Tankverbrauch der virtuellen Fahrt: Aus / 0,5x / 1x / 2x. Der echte Regler (setting-fuel-drain, % je Sekunde bei Vollgas)
+  // gilt fuer das echte Fahren unveraendert; in der virtuellen Fahrt (VF.aktiv) multipliziert vfSpritFaktor() ihn mit der
+  // Stufe und mit einem Streckenfaktor: der Regler ist auf kurze Carrera-Bahnen mit Runden von wenigen Sekunden gedacht,
+  // Zolder oder Hockenheim brauchen rund 100 s je Runde und leerten den Tank in einer Runde. Darum gilt der Verbrauch bis
+  // VF_SPRIT_REF_E Zeicheneinheiten Rundenlaenge (rund 645 m) unveraendert und sinkt darueber im Verhaeltnis der Laenge
+  // (Tank je Runde bleibt wie auf der Referenzbahn). Zolder (7340 E): Faktor 0,16, rund 8 Runden je Tank bei 1x.
+  const VF_SPRIT_STORE = 'omegasim-vf-sprit';
+  const VF_SPRIT_REF_E = 1200, VF_SPRIT_MIN = 0.04;
+  const VF_SPRIT_STUFEN = [{ id: 'aus', f: 0, name: 'Aus' }, { id: 'halb', f: 0.5, name: '0,5x' }, { id: 'eins', f: 1, name: '1x' }, { id: 'zwei', f: 2, name: '2x' }];
+  function vfSpritStufe() {
+    try { const v = localStorage.getItem(VF_SPRIT_STORE); const s = VF_SPRIT_STUFEN.find((x) => x.id === v); if (s) return s; } catch (e) { /* egal */ }
+    return VF_SPRIT_STUFEN[2];   // Vorgabe 1x
+  }
+  // Laenge der gefahrenen Mittellinie in Zeicheneinheiten (je VF.pts einmal gerechnet).
+  function vfBahnLaengeE() {
+    const P = VF.pts;
+    if (!P || P.length < 3) return 0;
+    if (VF.sprLen && VF.sprLen.pts === P) return VF.sprLen.L;
+    let L = 0;
+    for (let i = 1; i < P.length; i++) L += Math.hypot(P[i].x - P[i - 1].x, P[i].y - P[i - 1].y);
+    L += Math.hypot(P[0].x - P[P.length - 1].x, P[0].y - P[P.length - 1].y);
+    VF.sprLen = { pts: P, L };
+    return L;
+  }
+  function vfSpritStreckenFaktor() {
+    const L = vfBahnLaengeE();
+    return L > VF_SPRIT_REF_E ? Math.max(VF_SPRIT_MIN, VF_SPRIT_REF_E / L) : 1;
+  }
+  // Faktor auf den echten Verbrauchsregler: 1 ausserhalb der virtuellen Fahrt (echtes Fahren, BLE, unveraendert).
+  function vfSpritFaktor() {
+    if (typeof VF === 'undefined' || !VF || !VF.aktiv) return 1;
+    return vfSpritStufe().f * vfSpritStreckenFaktor();
+  }
   const VF_NPC_BOX = { reifenMax: 0.7, reifenNaechste: 0.9, reserve: 0.35, ziel: 0.15, spiel: 0.85, rand: 0.6, langsam: 0.12 };
   function vfNpcBoxAn() { try { return localStorage.getItem(VF_NPC_BOX_STORE) !== 'aus'; } catch (e) { return true; } }
-  function vfNpcSpritAn() { return fuelDrainPerSec > 0 && !(typeof vfDriftOhneSprit === 'function' && vfDriftOhneSprit()); }
+  function vfNpcSpritAn() { return fuelDrainPerSec > 0 && vfSpritFaktor() > 0 && !(typeof vfDriftOhneSprit === 'function' && vfDriftOhneSprit()); }
   function vfNpcReifenAn() { return VF.npcVerschleiss > 0 && tyreSimOn(); }
   // Einmal je Fahrt (vfNpcStarten): Schalter, Verschleissrate der Mischung des Spielers, Starttank wie der Spieler.
   function vfNpcBoxRennen() {
@@ -4087,7 +4363,7 @@
   function vfNpcBoxWeg(npc, X, G, e, d, h, gas) {
     const ph = X.phase;
     if (ph !== 'stand') {
-      if (vfNpcSpritAn()) npc.tank = Math.max(0, npc.tank - Math.abs(gas) * h * fuelDrainPerSec);
+      if (vfNpcSpritAn()) npc.tank = Math.max(0, npc.tank - Math.abs(gas) * h * fuelDrainPerSec * vfSpritFaktor());   // v1.8.78: wie der Spieler
       if (vfNpcReifenAn()) {
         const v = Math.max(0, e.state.speedKmh || 0), top = e.config.topSpeedKmh || 4;
         const arbeit = Math.min(1, (Math.min(1, Math.abs(npc.ay || 0) / vfNpcQuerMax()) + Math.abs(e.state.longUse || 0)) * v / top);
@@ -4238,7 +4514,9 @@
         const fehl = ziel - v;
         const throttle = fehl > 0 ? Math.min(1, fehl / (top * 0.06)) : 0;
         const brake = fehl < -top * 0.01 ? Math.min(1, -fehl / (top * 0.05)) : 0;
+        const vVor = e.state.speedKmh;
         e.update({ throttle, brake, steering: 0, headlights: false }, h);
+        vfTempoDeckeln(e, vVor);   // v1.8.70: in Pacejka dieselbe Hoechstgeschwindigkeit wie das eigene Auto
         const inBox = X && (X.phase === 'rein' || X.phase === 'stand' || X.phase === 'raus');
         let d = Math.max(0, e.state.speedKmh || 0) * K * h * (inBox ? 1 : staerke);
         if (X) d = vfNpcBoxWeg(npc, X, G, e, d, h, throttle);
@@ -4544,7 +4822,7 @@
     const st = physEngine2.state || {};
     const zeit = (ms) => (ms === null || ms === undefined ? '–' : (typeof vfZeitAcc === 'function' ? vfZeitAcc(ms, 3) : (ms / 1000).toFixed(3)));
     const set = (sel, v) => { const e = d.querySelector(sel); if (e && e.textContent !== v) e.textContent = v; };
-    set('.vf-p2-tempo', String(Math.round(Math.abs(st.speedKmh || 0) * TACHO_SCALE * (VF.tempoFaktor || 1))));
+    set('.vf-p2-tempo', String(Math.round(vfAnzeigeKmh(st.speedKmh))));   // v1.8.80: ohne Weg-Faktor
     set('.vf-p2-gang', st.gearLabel !== undefined ? String(st.gearLabel) : (st.driveMode === 'reverse' ? 'R' : String((st.anzGang !== undefined ? st.anzGang : (st.currentGear || 0)) + 1)));
     set('.vf-p2-runde', String(P.runden));
     set('.vf-p2-letzte', zeit(P.letzte));
@@ -4682,7 +4960,7 @@
       return;
     }
     const z = vfTut.z, st = (typeof physEngine !== 'undefined' && physEngine && physEngine.state) || {};
-    z.kmh = Math.abs(st.speedKmh || 0) * TACHO_SCALE * (VF.tempoFaktor || 1);
+    z.kmh = vfAnzeigeKmh(st.speedKmh);   // v1.8.80: angezeigtes Tempo
     const l = VF.lenkIst || 0;
     if (l < -0.5) z.links = true;
     if (l > 0.5) z.rechts = true;
@@ -5009,9 +5287,9 @@
     let gas = Math.max(0, ty), bremse = Math.max(0, -ty);
     try { gas = gasKennlinie(gas, physEngine.config.throttleGamma); bremse = gasKennlinie(bremse, physEngine.config.brakeGamma); } catch (e) { /* roh */ }
     try { if (typeof fuelDamageDerate === 'function' && typeof fuelCut !== 'undefined') gas = fuelDamageDerate(gas, fuelCut); } catch (e) { /* egal */ }
-    if (VF.abseits && typeof OFFTRACK_GAS === 'number') gas = Math.min(gas, OFFTRACK_GAS);
+    if (VF.abseits && vfAbseitsBremseAn() && typeof OFFTRACK_GAS === 'number') gas = Math.min(gas, OFFTRACK_GAS);   // v1.8.95: nur mit Tempoverlust
     const hh = vfDriftHilfe();
-    const mu = (physEngine.config.gripScale || 1) * (VF.abseits ? 0.55 : 1);
+    const mu = (physEngine.config.gripScale || 1) * (VF.abseits ? vfAbseitsGriff() : 1);
     const DA = vfDriftAuto();
     vfDriftSchritt(z, { lenk, gas, bremse, hand: !!VF.handbremse, hilfe: hh.hilfe, gyro: hh.gyro, mu }, sdt, DA);
     if (DA === VF_RCDRIFT_AUTO) vfRcTon.update(Math.max(0, z.w) / DA.topSpeedMs, gas);
@@ -5101,7 +5379,7 @@
   // dichter beim Rutschen (Schraeglauf). Im Regen wenig (nasser Boden), dunkler (Schlamm). Mit der Rauch-Aufloesung skaliert.
   const VF_STAUB_FARBE = [0.62, 0.52, 0.38], VF_STAUB_NASS = [0.36, 0.30, 0.22];
   function vfStaubAufRasen() {
-    return !!(VF.abseits && !VF.hubschrauber && VF.flaeche && VF.flaeche.art && VF.flaeche.art.art === 'rasen' && !(VF.hoehe && vfHzSpieler && vfHzSpieler().z > 0.3));
+    return !!(VF.abseits && !VF.hubschrauber && VF.flaeche && VF.flaeche.art && VF.flaeche.art.art === 'rasen' && !(VF.hoehe && !VF.gel && vfHzSpieler && vfHzSpieler().z > 0.3));
   }
   function vfStaubSchritt(dt, vMs) {
     const R = VF.rauch || (VF.rauch = []);
@@ -5602,8 +5880,9 @@
       return fetch(p + M.meta.perf + '.bin').then((r) => (r.ok ? r.arrayBuffer() : null)).then((bin) => {
         if (!bin || VF.gl !== gl || bin.byteLength < g.indexAb + g.indizes * 2) return;
         if (g.teile.some((t) => !M.tex[t.tex])) return;   // nur mit denselben Texturen
-        const vbo = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(bin, 0, g.ecken * 8), gl.STATIC_DRAW);
-        const ibo = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(bin, g.indexAb, g.indizes), gl.STATIC_DRAW);
+        const ent = vfBinEntpacken(g, bin);   // v1.8.78: auch das kompakte Format k16
+        const vbo = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.bufferData(gl.ARRAY_BUFFER, ent.ecken, gl.STATIC_DRAW);
+        const ibo = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, ent.indizes, gl.STATIC_DRAW);
         const teile = g.teile.map((t) => (t.rolle !== 'glas' && t.rolle !== 'scheinwerferglas' && vfIstScheibe(t)) ? Object.assign({}, t, { rolle: 'glas' }) : t);
         const auf = teile.filter((t) => t.gruppe === 'auto' && t.rolle !== 'glas' && t.rolle !== 'scheinwerferglas');
         M.lod = { vbo, ibo, aufbauTeile: auf, schattenTeile: auf.filter((t) => !vfIstInnen(t)), radTeile: teile.filter((t) => t.gruppe === 'rad'),
@@ -5621,6 +5900,23 @@
   }
   // Daten einmal je Sitzung und Auto holen (fetch: ueber file:// nicht ladbar, dann bleibt der Kasten).
   let vfModellLaden = {};
+  // v1.8.78 BESTELLT: "the new app is over 100mb big ... Can you not simplify it? Should be less than 50 mb ideally".
+  // Leichte Fassungen koennen im kompakten Format "k16" liegen (tools/bin_kompakt.py: Lage int16, Normale int8, Textur
+  // int16 mit Massstab aus g.quant, 14 statt 32 Byte je Ecke). Hier zurueck in das Float-Format (x y z nx ny nz u v), das
+  // vfModellBauen und die Grafikkarte erwarten. Ohne Merker: float32 wie bisher.
+  function vfBinEntpacken(g, bin) {
+    const indizes = new Uint16Array(bin, g.indexAb, g.indizes);
+    if (g.format !== 'k16') return { ecken: new Float32Array(bin, 0, g.ecken * 8), indizes };
+    const n = g.ecken, q = g.quant, P = new Int16Array(bin, 0, n * 3), N = new Int8Array(bin, n * 6, n * 4), U = new Int16Array(bin, n * 10, n * 2);
+    const E = new Float32Array(n * 8), ps = q.pos, us = q.uv;
+    for (let i = 0; i < n; i++) {
+      const o = i * 8, a = i * 3, b = i * 4, c = i * 2;
+      E[o] = ps[0] + P[a] * ps[3]; E[o + 1] = ps[1] + P[a + 1] * ps[4]; E[o + 2] = ps[2] + P[a + 2] * ps[5];
+      E[o + 3] = N[b] / 127; E[o + 4] = N[b + 1] / 127; E[o + 5] = N[b + 2] / 127;
+      E[o + 6] = us[0] + U[c] * us[2]; E[o + 7] = us[1] + U[c + 1] * us[3];
+    }
+    return { ecken: E, indizes };
+  }
   // v1.6.44 aus gnen54s testversion (296240d, GEMELDET am Android-Tablet: Spider und Bulli "furchtbar zu fahren"): im
   // Grafikmodus Performance die leichte Fassung, die auto.json unter "perf" nennt (auto_perf.json/.bin, Quadrik-Vereinfachung,
   // 0,1-0,2 Mio. statt bis 1,7 Mio. Dreiecke). Sie bringt NUR die Geometrie; alles andere bleibt aus auto.json. Fehlt sie,
@@ -5630,11 +5926,11 @@
     const perf = vfGrafik() === 'perf', schl = pfad + (perf ? '|perf' : '');
     if (!vfModellLaden[schl]) {
       const perfMeta = (meta) => fetch(pfad + meta.perf + '.json').then((r) => (r.ok ? r.json() : null))
-        .then((g) => (g && g.teile ? Object.assign({}, meta, { teile: g.teile, ecken: g.ecken, indizes: g.indizes, indexAb: g.indexAb, lod: g.lod, perfFassung: true }) : null));
+        .then((g) => (g && g.teile ? Object.assign({}, meta, { teile: g.teile, ecken: g.ecken, indizes: g.indizes, indexAb: g.indexAb, lod: g.lod, perfFassung: true, format: g.format, quant: g.quant }) : null));
       const binLaden = (meta, datei) => fetch(pfad + datei + '.bin').then((r) => { if (!r.ok) throw new Error(datei + '.bin ' + r.status); return r.arrayBuffer(); })
         .then((bin) => {
           if (bin.byteLength < meta.indexAb + meta.indizes * 2) throw new Error(datei + '.bin zu kurz');
-          return { meta, ecken: new Float32Array(bin, 0, meta.ecken * 8), indizes: new Uint16Array(bin, meta.indexAb, meta.indizes) };
+          return Object.assign({ meta }, vfBinEntpacken(meta, bin));
         });
       vfModellLaden[schl] = fetch(pfad + 'auto.json').then((r) => { if (!r.ok) throw new Error('auto.json ' + r.status); return r.json(); })
         .then((meta) => {
@@ -5749,10 +6045,17 @@
     // Textur }, z. B. schwarze Anbauteile und Kuehler des Porsche), nur fuer die volle Fassung (die Performance-Fassung hat
     // ueberlappende UV-Flaechen, tools/p992_anbau.py).
     if (livree && !daten.meta.perfFassung) livree.list.forEach((l) => { Object.keys(l.anbauTex || {}).forEach((b) => { livreeTex[l.id + ':' + b] = vfTextur(gl, pfad + l.anbauTex[b]); }); });
+    // v1.8.105 BESTELLT: "der rote Porsche mit Drachen sollte etwas dunkelroter sein, goldene Felgen haben, und sehr glänzend
+    // sein (glänzender Lack)". list[].radTex = { Basis-Textur eines Radteils: Textur je Lackierung } (goldene Felgen), in beiden
+    // Fassungen (einfarbige Felgentexturen, die UV-Lage spielt keine Rolle; tools/p992_livree.py). list[].glanz = Faktor fuer
+    // den Klarlack der Karosserie (vfModellZeichnen), je Lackierung in livreeGlanz.
+    if (livree) livree.list.forEach((l) => { Object.keys(l.radTex || {}).forEach((b) => { livreeTex[l.id + ':' + b] = vfTextur(gl, pfad + l.radTex[b]); }); });
+    const livreeGlanz = {};
+    if (livree) livree.list.forEach((l) => { if (l.glanz > 0) livreeGlanz[l.id] = l.glanz; });
     // v1.7.13: neutrale helle Grundtextur fuer eine Lackfarbe (sonst faerbt die Farbe eine dunkle Grundlackierung um).
     if (livree && livree.neutral) livreeTex.__neutral = vfTextur(gl, pfad + livree.neutral);
     return { meta: daten.meta, d: daten.meta.physik, vbo, ibo, tex, schatten, glanz: vfGlanzTextur(gl), quad,
-             livree, livreeTex,
+             livree, livreeTex, livreeGlanz,
              ecken: daten.meta.flugzeug ? daten.ecken : null,   // v1.8.13: fuer das Flugzeug-Wrack (vfFlugWrackBauen)
              aufbauTeile: teile.filter((t) => t.gruppe === 'auto' && t.rolle !== 'glas' && t.rolle !== 'scheinwerferglas'),
              // v1.7.32 (Leistung): der Innenraum (INT_...) wirft keinen sichtbaren Schatten - nicht in die Schattenkarte.
@@ -6086,7 +6389,7 @@
       // des Modellauto-Tempos - das beschleunigt umgerechnet weit ueber jedes echte Auto.
       const ax = (st.gLong || 0) * 15;
       if (!VF.dyn) VF.dyn = { vy: 0, r: 0 };
-      let mu = (physEngine.config.gripScale || 1) * (VF.abseits ? 0.55 : 1);
+      let mu = (physEngine.config.gripScale || 1) * (VF.abseits ? vfAbseitsGriff() : 1);
       if (reifenModus) {
         // Reifentemperatur (v1.2.62, Korrektur v1.3.5): kalt = weniger Griff, warm = optimal,
         // ueberhitzt = weniger. Bis 1.3.4 heizte sie mit bis zu 0,25/s und kuehlte nur mit
@@ -6533,6 +6836,33 @@
         setTimeout(() => this.ton(310, 140, 0.10, 'triangle', 0.15 * amp), 140);
       } catch (e) { /* egal */ }
     },
+    // v1.8.78 BESTELLT: "Flugzeugcrashtöne sind blips. Mach solche wie beim Heli": ein einzelner Aufprall (Wrackteil, Landestoss) mit
+    // denselben Bausteinen wie crash() - Rausch-Stoss (Tiefpass faellt), tiefer Sinus-Stoss, bei Metall ein Klang -, aber
+    // skaliert: staerke 0..1,4 bestimmt Laenge (0,12 bis 0,5 s), Lautstaerke und Tiefe. Nie ein kurzer Piepser: auch der
+    // leichteste Stoss hat Rauschen und mindestens 0,12 s Abklang. Die Teile des Wracks rufen es oft, darum zaehlt eine
+    // Mindestpause (VF_AUFPRALL_PAUSE) und eine Obergrenze gleichzeitiger Stoesse.
+    aufprall(staerke, art) {
+      if (!this.ctx || this.ctx.state !== 'running') return false;
+      const now = this.ctx.currentTime;
+      if (now - (this.aufprallAt || -9) < VF_AUFPRALL_PAUSE) return false;
+      this.aufprallAt = now;
+      try {
+        const st = Math.min(1.4, Math.max(0.15, staerke || 0.5)), dur = 0.12 + 0.38 * Math.min(1, st);
+        if (!this.crashBuf) this.crashBuf = this.rausch(0.6, true);
+        const src = this.ctx.createBufferSource(); src.buffer = this.crashBuf;
+        const lp = this.ctx.createBiquadFilter(); lp.type = 'lowpass';
+        lp.frequency.setValueAtTime(art === 'metall' ? 2400 : 1300, now);
+        lp.frequency.exponentialRampToValueAtTime(220, now + dur);
+        const g = this.ctx.createGain();
+        g.gain.setValueAtTime(0.6 * st, now);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        src.connect(lp).connect(g).connect(this.ctx.destination); src.start(now, Math.random() * 0.1);
+        src.stop(now + dur + 0.02);
+        this.ton(95 + 40 / (0.5 + st), 30, 0.14 + 0.2 * Math.min(1, st), 'sine', 0.46 * st);
+        if (art === 'metall') this.ton(380 + Math.random() * 120, 170, 0.09 + 0.05 * st, 'triangle', 0.13 * st);
+        return true;
+      } catch (e) { return false; }
+    },
     ausblenden() {
       if (!this.ctx || this.ctx.state !== 'running') return;
       const now = this.ctx.currentTime;
@@ -6542,6 +6872,12 @@
       this.airGain.gain.setTargetAtTime(0.0001, now, 0.07);
     }
   };
+  const VF_AUFPRALL_PAUSE = 0.08;   // v1.8.78: Mindestpause zwischen zwei Wrack-Stoessen (s)
+  // v1.8.78: Der Ton eines Flugzeug-Stosses ueber den Heli-Klang (vfHubTon): staerke 0..1,4, art 'metall' oder 'dumpf'.
+  // Ohne Ton oder ohne Audio nichts. Liefert true, wenn ein Stoss gespielt wurde.
+  function vfFlugAufprallTon(staerke, art) {
+    try { if (!soundEnabled || !audioCtx) return false; vfHubTon.init(); return !!vfHubTon.aufprall(staerke, art); } catch (e) { return false; }
+  }
   // Crash: Ton, und der Copter wird auf die Bahn zurueckgesetzt (wie das Auto).
   // v1.7.95 BESTELLT: "add a crash animation for the heli, maybe something cool like physics-based breaking as you would expect
   // from a real RC heli". Bei einem harten Aufprall zerlegt sich das Modell (vfHubWrackBauen) in starre Teile: die Rotorblaetter
@@ -6710,7 +7046,16 @@
           T.v = vfV.add(T.v, vfV.mul(tt, jt / T.m)); T.w = vfV.add(T.w, invIW(vfV.mul(rt, jt)));
         }
         // Klappern beim Aufschlag (nicht zu oft je Teil).
-        if (vn < -10 && W.t - T.tonAt > 0.18 && soundEnabled && typeof playTone === 'function' && T.art !== 'splitter') {
+        if (W.flug) {
+          // v1.8.78 BESTELLT: "Flugzeugcrashtöne sind blips. Mach solche wie beim Heli": Wrackteile des Flugzeugs poltern mit
+          // dem Stoss-Klang des Heli-Crashs (vfHubTon.aufprall), nach Aufprallgeschwindigkeit und Teilart skaliert, statt 50-ms-Piepsern.
+          if (vn < -4 && W.t - T.tonAt > 0.12 && T.art !== 'splitter') {
+            T.tonAt = W.t;
+            const st = Math.min(1.2, -vn / 22) * (T.art === 'rumpf' ? 1 : 0.75);
+            vfFlugAufprallTon(st, T.art === 'rumpf' ? 'dumpf' : 'metall');
+            if (T.art === 'rumpf' && vn < -10) vfHubWrackWolke(T.p[0], T.p[2], 5, true);
+          }
+        } else if (vn < -10 && W.t - T.tonAt > 0.18 && soundEnabled && typeof playTone === 'function' && T.art !== 'splitter') {
           T.tonAt = W.t;
           playTone(140 + Math.random() * 260, 0.05, 'square', Math.min(0.12, 0.02 + -vn * 0.002));
           if (T.art === 'rumpf' || T.art === 'heck') vfHubWrackWolke(T.p[0], T.p[2], 5, true);
@@ -6962,6 +7307,8 @@
     if (VF.flugRaum && VF.flugRaum.pts === VF.pts) return VF.flugRaum.K;
     let K = null;
     try { K = VF.flaeche && VF.flaeche.art ? vfRaumKasten(VF.pts, VF.flaeche.art) : null; } catch (e) { K = null; }
+    // v1.8.95: ohne Zimmerwaende gibt es keine Waende und keine Decke zum Anstossen: offener Raum, nur "Ausser Reichweite" bleibt.
+    if (K && vfHimmelStatt()) K = Object.assign({}, K, { zimmer: false, H: 0 });
     VF.flugRaum = { pts: VF.pts, K };
     return K;
   }
@@ -6973,9 +7320,15 @@
     let W = null;
     try { W = VF.aktiv && VF.gl && VF.modell && VF.modell.ecken ? vfFlugWrackBauen() : null; } catch (e) { W = null; log('Flugzeug-Wrack: ' + e.message, 'warn'); }
     if (W) VF.hubWrack = W;
+    // v1.8.78 BESTELLT: "Flugzeugcrashtöne sind blips. Mach solche wie beim Heli": derselbe Crash-Klang wie beim Heli
+    // (vfHubTon.crash: Rausch-Knall, tiefer Stoss, Klaenge), die Staerke folgt dem Tempo beim Aufschlag (0,6 bis 1,4); ein
+    // Propeller- oder Flaechenschlag (Metall) bekommt dazu den Metall-Stoss, damit auch der Kopfstand und die Flaechenspitze
+    // nicht nur ein Piepser sind. Vorher war es ein fester Wert von 0,8 und das Wrack klapperte nur mit 50-ms-Rechtecken.
+    const aufT = Math.hypot(S.v[0], S.v[1], S.v[2]), aufSt = Math.min(1.4, 0.6 + aufT / 60);
+    VF.flugCrashTon = { staerke: aufSt, tempo: aufT, grund: grund || '' };
     S.crash = VF_FLUG.crashS; S.v = [0, 0, 0]; S.gas = 0; S.rpm = 0;
     VF.hubLuft = false;
-    try { if (soundEnabled) { vfHubTon.init(); vfHubTon.crash(0.8); } } catch (e) { /* ohne Ton */ }
+    try { if (soundEnabled) { vfHubTon.init(); vfHubTon.crash(aufSt); setTimeout(() => vfFlugAufprallTon(aufSt * 0.7, 'metall'), 90); } } catch (e) { /* ohne Ton */ }
     vfRcTon.aus(); vfFlugTon.aus();
     showHudToast(grund || 'Crash!');
   }
@@ -7141,6 +7494,8 @@
         const quer = Math.abs(Math.asin(Math.max(-1, Math.min(1, S.L[1]))));
         if (sinkt > C.landVz || quer > C.landLage || S.U[1] < 0.3) { vfFlugCrash(t('Fahrwerk abgerissen')); return; }
         VF.z -= tief;
+        // v1.8.78: Bodenstoss hoerbar wie der Heli-Aufprall, nach Sinkgeschwindigkeit skaliert (Huepfer deutlich, weiche Landung leise).
+        if (sinkt > 2) vfFlugAufprallTon(Math.min(1, 0.2 + sinkt / C.landVz * 0.9), 'dumpf');
         if (sinkt > C.huepf) { S.v[1] = sinkt * 0.35; S.p *= 0.5; }   // springt (federndes Fahrwerk)
         else {
           S.boden = true; S.v[1] = 0;
@@ -7345,26 +7700,11 @@
   // MIT Faktor mit derselben Gangtabelle und Schaltschwellen (mit Hysterese) gerechnet. Ergebnis in st.anzGang und
   // st.anzRpmFrac (gelesen von gearLabel, anzRpmFrac, motorDrehzahl). Ausser Pacejka (Faktor 1), im Rueckwaerts- und
   // Leerlauf, bei Handschaltung, im Drift (eigenes Getriebe) und im Hubschrauber bleiben beide undefiniert.
+  // v1.8.80: die Anzeige rechnet mit dem Modelltempo (vfAnzeigeKmh), also ist der Gang der Physik der angezeigte Gang
+  // (Gangziffer, Drehzahl, Schaltlicht und Motorton schalten wie in GT3). Der eigene Anzeigegang entfaellt; die Funktion
+  // raeumt nur noch die Felder ab, damit gearLabel / anzRpmFrac / motorDrehzahl die Werte der Physik lesen.
   function vfAnzeigeAntrieb(st) {
-    const cfg = physEngine.config, tf = VF.tempoFaktor || 1;
-    if (!(tf > 1.0001) || !cfg.autoShift || VF.hubschrauber || VF.dp || st.driveMode !== 'forward' || !cfg.gears || !cfg.gears.length) {
-      st.anzGang = undefined; st.anzRpmFrac = undefined; return;
-    }
-    const n = cfg.gears.length, v = Math.abs(st.speedKmh || 0) * tf;
-    const gas = (typeof throttleY === 'number' ? throttleY : 0) > 0.05;
-    let g = Math.max(0, Math.min(n - 1, st.anzGang | 0));
-    const rpmIn = (gi) => cfg.rpmScale * cfg.gears[gi].ratio * (v / cfg.topSpeedKmh);
-    for (let i = 0; i < n; i++) {
-      const r = rpmIn(g);
-      if (g < n - 1 && r >= cfg.upshiftRpm && gas) g++;
-      else if (g > 0 && r <= cfg.downshiftRpm) g--;
-      else break;
-    }
-    st.anzGang = g;
-    const rpm = Math.max(IDLE_RPM, Math.min(REDLINE_RPM, rpmIn(g)));
-    let frac = (rpm - IDLE_RPM) / (REDLINE_RPM - IDLE_RPM);
-    if (g === 0) frac = Math.max(frac, st.rpmFrac || 0);   // Anfahren: Kupplungsdrehzahl der Physik
-    st.anzRpmFrac = Math.max(0, Math.min(1, frac));
+    if (st) { st.anzGang = undefined; st.anzRpmFrac = undefined; }
   }
   // v1.7.24: der Schritt EINES Spielers je Bild (bis 1.7.23 mitten in vfBild): Rueckwaertsgang, Fahrphysik, Spuren,
   // Geist (nur Spieler 1), Einschlag der Raeder, Ort auf der Strecke, Bruecke, Box (nur Spieler 1), Abseits, Randstein.
@@ -7384,7 +7724,10 @@
       if (gas && v > 0.04) VF.rueckHalt = false;
       VF.rueckGas = gas;
     } else { VF.rueckLief = false; VF.rueckHalt = false; VF.rueckGas = false; }
-    const kmh = (st.speedKmh || 0) * (VF.tempoFaktor || 1);
+    // v1.8.70: Pacejka-Deckel (vfTempoDeckeln). Der Zuwachs seit dem letzten Bild (Physiktakt, Steigung) wird gedeckelt.
+    if (physEngine && physEngine.state === st) vfTempoDeckeln(physEngine, st.vfDeckelVor);
+    st.vfDeckelVor = st.speedKmh;
+    const kmh = (st.speedKmh || 0) * (VF.tempoFaktor || 1);   // Weg-Tempo (v1.8.80: nur Bewegung, nicht Anzeige)
     const hand = vfHandling();
     const reifenModus = hand === 'gran' || hand === 'acc' || hand === 'librecorsa';
     // DIAGNOSE (temporaer, Latenz): wie lange die Physik-Teilschritte dauern.
@@ -7459,7 +7802,7 @@
     // Bruecke und Rampen (aus PR 4 von gnen54): seitlich begrenzt (Bordwand), herunterfallen gibt es nicht. Die
     // Steigung bremst bergauf und beschleunigt bergab (g mal sin, verkleinert um REAL_SCALE wie die Physik).
     const Hb = vfHzSpieler();
-    if (Hb.z > 0.3) {
+    if (Hb.z > 0.3 && !VF.gel) {   // v1.8.70: auf echten Strecken ist die Hoehe Gelaende, keine Bruecke
       const grenze = vfHalbW() + TRACK_KERB_W - VF_AUTO.B * 0.5;
       if (Math.abs(o.quer) > grenze) {
         const zu = (Math.abs(o.quer) - grenze) * Math.sign(o.quer);
@@ -7474,6 +7817,12 @@
     }
     if (Hb.p) st.speedKmh -= 9.81 * Math.sin(Hb.p) * 3.6 * dt / REAL_SCALE;
     if (Hb.p && VF.dp) VF.dp.vx = Math.max(0, VF.dp.vx - 9.81 * Math.sin(Hb.p) * dt);
+    // v1.8.70: Querneigung (Hb.r > 0 = rechte Autoseite hoeher): die Hangabtriebskraft schiebt quer zur tieferen Seite
+    // (vy rechts +), die Reifen halten dagegen. Gleich fuer das Einspur- und das Driftmodell.
+    if (Hb.r && VF.gel) {
+      const dvy = -9.81 * Math.sin(Hb.r) * dt;
+      if (VF.dp) vfDriftExtern(1, dvy, 0); else if (VF.dyn) VF.dyn.vy += dvy;
+    }
     // v1.5.84: in der Boxenbucht ist die Fahrbahn auf der Boxenseite breiter. VF.boxSeite ist die Boxenseite in
     // Fahrtrichtung (in der Gegenrichtung die andere Seite der Mittellinie).
     const bucht = (VF.boxBucht && o.quer * (VF.boxSeite || VF_BOX_SEITE) > 0) ? VF.boxBucht.b[o.idx] : 0;
@@ -7501,8 +7850,16 @@
     }
     if (p1) vfRandsteinTon(kerb, q, kmh);   // v1.3.39: dumpfes Rumpeln, je Bild (billig), blendet selbst aus
     if (ab) {
-      if (vfAbseitsBremseAn()) st.speedKmh *= Math.exp(-VF_ABSEITS_BREMSE * dt);
-      if (vfZuruecksetzenAn() && rennZeitJetzt() - VF.abseitsSeit > VF_ABSEITS_ZURUECK_MS) vfZuruecksetzen();
+      // v1.8.70 (echte Strecke): Kies bremst immer stark, Asphalt- und Betonauslauf gar nicht (dort auch kein Zuruecksetzen),
+      // Rasen wie bisher nach der Option.
+      const bel = VF.gel ? vfGelBelag(VF.x, VF.y) : 0, hart = bel === 2 || bel === 3 || bel === VF_BELAG_BAHN;
+      // v1.8.95 BESTELLT: "Standardmäßig sollen virtuelle Autos neben der Strecke nicht ausgebremst werden." Auch die Kiesbremse
+      // der echten Strecken gehoert dazu: ohne den Schalter kein Tempoverlust, weder auf Rasen noch im Kies.
+      const abBremse = vfAbseitsBremseAn();
+      if (bel === 1) { if (abBremse) st.speedKmh *= Math.exp(-VF_KIES_BREMSE * dt); }
+      else if (!hart && abBremse) st.speedKmh *= Math.exp(-VF_ABSEITS_BREMSE * dt);
+      if (hart) VF.abseitsSeit = rennZeitJetzt();
+      else if (vfZuruecksetzenAn() && rennZeitJetzt() - VF.abseitsSeit > VF_ABSEITS_ZURUECK_MS) vfZuruecksetzen();
     }
     return { physMs, ortMs };
   }
@@ -8099,7 +8456,7 @@
     const blick = vfBlick(k.auge, k.ziel, k.oben || VF_OBEN);
     const pv = vfMal(vfPerspektive(k.fov * Math.PI / 180, w / Math.max(1, h), k.nah, k.fern || vfFern()), blick);
     if (foto) VF.fotoKam = { k, blick, pv, fov: k.fov, nah: k.nah, fern: k.fern || vfFern(), auge: k.auge, haube: vfKameraId() === 'haube' };
-    if (VF.frei && VF.frei.himmel === 'baeume') { try { vfHimmelBaeumeMalen(gl, pv, k.auge); } catch (e) { VF.himBaeume = { gl, kaputt: true }; } }   // v1.8.45
+    if ((VF.frei && VF.frei.himmel === 'baeume') || VF.himmelRaum) { try { vfHimmelBaeumeMalen(gl, pv, k.auge); } catch (e) { VF.himBaeume = { gl, kaputt: true }; } }   // v1.8.45
     // v1.3.113 Quality: echte Schatten aus der Schattenkarte (Spielerauto + NPCs), vor dem Boden.
     // v1.5.140: Die Schattenkarte wird wieder jedes Bild gerendert. (1.5.139 rendert sie nur jedes 2. Bild,
     // das liess den Schatten 1 Bild "nachziehen" -> Flackern bei schnellen Bewegungen.) Die GPU-Last wird
@@ -8107,7 +8464,7 @@
     if (VF.grafik && VF.schatte && VF.schatteProg && vfWacheStufe() < 1) {
       if (schere) gl.disable(gl.SCISSOR_TEST);
       vfPassZeit('sch', () => {
-        VF.schM = vfSchattenMatrix([VF.x, 0, VF.y]);
+        VF.schM = vfSchattenMatrix([VF.x, VF.gel ? vfHzSpieler().z : 0, VF.y]);   // v1.8.70: Mitte auf der Hoehe des Autos
         vfSchattenPass(gl);
         gl.bindFramebuffer(gl.FRAMEBUFFER, VF.zielFb || null);
         gl.viewport(x0, 0, w, h);
@@ -8694,7 +9051,9 @@
     if (!F.k) F.k = { auge: [o.x, o.h, o.y], ziel: [0, 0, 0], fov: F.fov || VF_FAHRER_FOV, nah: 8, fern: 1300 };
     const fovNah = F.fov || VF_FAHRER_FOV, fovFern = F.fovFern || VF_FAHRER_FOV_FERN;
     const tx = F.zielX !== undefined ? F.zielX : x, ty = F.zielY !== undefined ? F.zielY : y;
-    const dx = tx - o.x, dz = ty - o.y, dy = VF_AUTO.H * 0.5 - o.h, waag = Math.hypot(dx, dz);
+    // v1.8.70 (echte Strecke): Standort auf dem Gelaende, Blick auf die Hoehe des Autos.
+    const gA = VF.gel ? vfGelG(o.x, o.y) : 0, zA = VF.gel ? vfHzSpieler().z : 0;
+    const dx = tx - o.x, dz = ty - o.y, dy = VF_AUTO.H * 0.5 + zA - o.h - gA, waag = Math.hypot(dx, dz);
     const gier = Math.atan2(dz, dx), nick = Math.atan2(dy, Math.max(1e-6, waag));
     const dist = Math.hypot(waag, dy);
     // v1.3.124 Studienmodus: der Zoom der Fahrer-Kamera laesst sich abschalten (fixes Sichtfeld).
@@ -8707,8 +9066,8 @@
       z.fov += (fovZiel - z.fov) * b;
     }
     const k = F.k, cn = Math.cos(z.nick);
-    k.auge[0] = o.x; k.auge[1] = o.h; k.auge[2] = o.y;
-    k.ziel[0] = o.x + Math.cos(z.gier) * cn * 100; k.ziel[1] = o.h + Math.sin(z.nick) * 100; k.ziel[2] = o.y + Math.sin(z.gier) * cn * 100;
+    k.auge[0] = o.x; k.auge[1] = o.h + gA; k.auge[2] = o.y;
+    k.ziel[0] = o.x + Math.cos(z.gier) * cn * 100; k.ziel[1] = o.h + gA + Math.sin(z.nick) * 100; k.ziel[2] = o.y + Math.sin(z.gier) * cn * 100;
     k.fov = z.fov;
     return k;
   }
@@ -8888,6 +9247,17 @@
     // Bruecke (aus PR 4 von gnen54): die Kamera faehrt mit hoch; im Auto (Haube, Fahrer) neigt sich der Blick mit
     // der Rampe.
     const H = vfHzSpieler();
+    if (VF.gel) {
+      // v1.8.70 (echte Strecke): Fahrer am Rand und TV stehen auf dem Gelaende (vfFahrerKamera rechnet selbst); die
+      // Verfolger bleiben ueber dem Boden; im Auto neigt sich der Blick mit Steigung und Querneigung.
+      if (id === 'fahrer' || id === 'fahrerzoom' || id === 'tv') return k;
+      const innenE = id === 'haube', weitE = Math.hypot(k.ziel[0] - k.auge[0], k.ziel[2] - k.auge[2]);
+      const auge = [k.auge[0], k.auge[1] + H.z, k.auge[2]];
+      if (!innenE) auge[1] = Math.max(auge[1], vfGelG(auge[0], auge[2]) + 1.2);
+      const E = Object.assign({}, k, { auge, ziel: [k.ziel[0], k.ziel[1] + H.z + (innenE ? Math.tan(H.p) * weitE : 0), k.ziel[2]] });
+      if (innenE && H.r) { const w = VF.h * Math.PI / 180; E.oben = [Math.cos(w) * Math.sin(H.r) * -1, Math.cos(H.r), Math.sin(w) * Math.sin(H.r) * -1]; }
+      return E;
+    }
     if (!H.z && !H.p) return k;
     const innen = id === 'haube' || id === 'fahrer' || id === 'fahrerzoom';
     const weit = Math.hypot(k.ziel[0] - k.auge[0], k.ziel[2] - k.auge[2]);
@@ -9059,6 +9429,7 @@
   // Ein Modell an einer Stelle zeichnen. Wird fuer das Spielerauto und fuer jeden NPC benutzt:
   // M ist das gebaute Modell (vfModellBauen), T das Texturprogramm, fe der Federungszustand.
   function vfModellZeichnen(gl, pv, blick, M, T, x, y, h, fe, lenkWinkel, raddreh, radModell, licht, bremst, fs, nick, auge, lackHex, boxAnim) {
+    if (lackHex && M && M.meta && vfNurLivrees(M.meta.kennung)) lackHex = '';   // v1.8.105: nur Lackierungen, keine Lackfarbe
     const d = M.d, u = T.u;
     // v1.6.85 (Issue #17): if a livery is chosen for this car, its body uses the livery texture
     // instead of the base paint texture (same UV layout). Read per model so NPCs keep their own look.
@@ -9176,6 +9547,9 @@
     // wirkt auch das Leuchten (Bloom); Selbstleuchten, Lichtpunkte und Kegel sind deshalb deutlich zurueckgenommen.
     const ruecklichtEmis = (bremst ? 0.9 : (licht ? 0.4 : 0)) * (arL ? arL.emis : 1);
     const lackTint = vfLackTint(lackHex);
+    // v1.8.105: Glanz der Lackierung (auto.json list[].glanz): Klarlack der lackierten Karosserie 0,5 * glanz (Quality; Ultra
+    // liest klar ueber 0,5 als staerkere Spiegelung, VF_ULTRA_AUTO_PLASTIK). Performance hat keinen Klarlack: unveraendert.
+    const klarLack = 0.5 * ((livreeId && !lackHex && M.livreeGlanz && M.livreeGlanz[livreeId]) || 1);
     // v1.7.32 (Leistung): ab gut drei Wagenlaengen sieht man den Innenraum durch die Scheiben nicht mehr - weglassen.
     for (const t of Q.aufbauTeile) {
       if (fern && vfIstInnen(t)) continue;
@@ -9191,7 +9565,7 @@
       // v1.5.157: klar 0.3 -> 0.5 (mehr Klarlack-Glanz in Quality). Die Raeder bleiben bei 0.2, das
       // Glas unveraendert - nur die Karosserie bekommt den naesseren Glanz.
       dreckJetzt = lackTeil ? vfUltraDreckFuer(x, y) : 0;
-      setze(M.wrackW && M.wrackW.get(t) ? M.wrackW.get(t) : M.stellW && M.stellW.get(t) ? M.stellW.get(t) : t.prop && M.propW ? M.propW : t.nabe && M.radW && M.radW.get(t) ? M.radW.get(t) : aufbau, lackTeil ? lackTint : VF_WEISS, emis, 1, 0, 1, 0.5, 0, lackTeil && lackHex ? 1 : 0);
+      setze(M.wrackW && M.wrackW.get(t) ? M.wrackW.get(t) : M.stellW && M.stellW.get(t) ? M.stellW.get(t) : t.prop && M.propW ? M.propW : t.nabe && M.radW && M.radW.get(t) ? M.radW.get(t) : aufbau, lackTeil ? lackTint : VF_WEISS, emis, 1, 0, 1, (M.livree && t.tex === M.livree.paint) ? klarLack : 0.5, 0, lackTeil && lackHex ? 1 : 0);
       teil(t);
     }
     dreckJetzt = 0;
@@ -9333,7 +9707,7 @@
     }
     const A = u.alt, st = physEngine.state;
     const txt = (el, key, v) => { if (A[key] !== v) { A[key] = v; el.textContent = v; } };
-    const kmh = Math.round(Math.abs(st.speedKmh || 0) * TACHO_SCALE * (VF.tempoFaktor || 1));   // wie im Cockpit (race-speed)
+    const kmh = Math.round(vfAnzeigeKmh(st.speedKmh));   // wie im Cockpit (race-speed); v1.8.80: ohne Weg-Faktor
     // Zeiten: Rundenzeit in 0,1 s, das Delta mit ihr.
     const lauf = VF.rundeAb ? rennZeitJetzt() - VF.rundeAb : null;
     const lq = lauf === null ? null : Math.floor(lauf / 100) * 100;
@@ -10036,6 +10410,7 @@
     vfUiGroesseAnwenden(schicht);   // v1.7.68
     // v1.6.60: in AR liegt die Schicht im Wurzelelement der AR-Ueberlagerung (dom-overlay), durchsichtig.
     VF.ar = opts.ar || null;
+    VF.himmelRaum = false;   // v1.8.95: wird unten gesetzt (nach VF.marker), vor dem Bau der Programme
     VF.marker = opts.marker || null;   // v1.6.67: Marker-AR (60f-ar-marker.js) - Kamerabild hinter durchsichtiger Leinwand
     if (VF.ar) { schicht.classList.add('vf-ar'); (VF.ar.wurzel || document.body).appendChild(schicht); }
     else document.body.appendChild(schicht);
@@ -10100,6 +10475,8 @@
       showHudToast(t('Grafik verloren: virtuelle Fahrt beendet'));
       virtuellBeenden();
     });
+    // v1.8.95: ohne Zimmerwaende (Vorgabe) unter dem gemalten Himmel; nicht in AR und nicht bei den echten Strecken (die haben es).
+    VF.himmelRaum = !VF.ar && !VF.marker && !(frei && frei.himmel) && !vfZimmerAn();
     try {
       VF.prog = vfProgramm(gl);
     } catch (e) { schicht.remove(); showHudToast('WebGL: ' + e.message); return false; }
@@ -10142,6 +10519,8 @@
     // Startlinie: schliessen die Teile nicht genau, lief die Spur ein Stueck ueber den Start hinaus und sprang
     // zurueck, ein NPC fuhr dort hin und her).
     const ptsVoll = frei ? frei.pts : trackGeschlossen(trackCenterline(tiles));   // v1.6.114: Restluecke verteilt
+    // v1.8.70: echte Strecke (Hockenheim, Zolder): Hoehenraster vor allem anderen (Bahn, Boden, Baeume, Mauern lesen es).
+    try { VF.gel = frei ? vfEchtVorbereiten(frei) : null; } catch (e) { VF.gel = null; log('Gelaende: ' + e.message, 'warn'); }
     VF.pts = vfSchliessstelle(ptsVoll);
     VF.nrm = trackNormals(VF.pts);
     vfHoeheVorbereiten();   // Bruecke (freie Strecke): Hoehe je Abschnitt, sonst VF.hoehe = null
@@ -10165,6 +10544,7 @@
     if (tiles[0] && tiles[0].frei && typeof vfBoxMauerBauen === 'function') {
       try {
         const M = vfBoxMauerBauen(tiles);
+        if (M && VF.gel) vfGelAnheben(M.daten, 6, 'h');   // v1.8.70: Boxenmauer auf der Hoehe der Bahn
         if (M) { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(M.daten), gl.STATIC_DRAW); VF.deko = { b, n: M.daten.length / 6 }; VF.dekoKasten = M.kasten; }
       } catch (e) { VF.deko = null; VF.dekoKasten = []; log('Boxenmauer: ' + e.message, 'warn'); }
     }
@@ -10186,7 +10566,7 @@
     // v1.7.34 BESTELLT: "When the floor is not the grass, add barriers or walls on the horizon (but make sure that they are not
     // limiting the track room size)". Am Rand des Bodens (VF_BODEN_RAND hinter der Strecke), nur zum Ansehen - keine Kollision.
     // v1.7.81: auch auf Rasen (Modellanlage im Zimmer, Waende mit Waldpostern).
-    if (VF.flaeche && VF.flaeche.art && !VF.ar && !VF.marker && !(frei && frei.himmel)) {   // v1.8.45: mit Himmel keine Zimmerwaende
+    if (VF.flaeche && VF.flaeche.art && !VF.ar && !VF.marker && !vfHimmelStatt()) {   // v1.8.45: mit Himmel keine Zimmerwaende (v1.8.95: auch Carrera ab Werk)
       try { const W = vfWaendeBauen(VF.pts, VF.flaeche.art); if (VF.ultra) Array.prototype.push.apply(W, vfDeckeDaten(VF.pts, VF.flaeche.art)); const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(W), gl.STATIC_DRAW); VF.waende = { b, n: W.length / 6 }; } catch (e) { VF.waende = null; }
     }
     if (VF.flaeche && VF.flaeche.art && VF.flaeche.art.art === 'rasen') {
@@ -10194,6 +10574,7 @@
       // v1.7.88: Stil (Modell, Low-Poly, aus); Low-Poly nur die Orte, gezeichnet von vfKbaumMalen.
       const stil = vfBaumStil(); VF.kbaumStil = stil;   // v1.7.90: auch 'laub'
       try { const B = stil === 'aus' ? { daten: [], orte: [], gewicht: [], anzahl: 0 } : vfBaeumeBauen(VF.pts, { nurOrte: vfBaumDatei(stil) }); VF.baumOrte = B.orte;
+        if (VF.gel) vfGelAnheben(B.daten, 6, 'g');   // v1.8.70: Baeume auf dem Gelaende
         if (vfBaumDatei(stil)) VF.kbaumSzene = vfKbaumOrte(B.orte); const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(B.daten), gl.STATIC_DRAW); VF.baeume = B.daten.length ? { b, n: B.daten.length / 6 } : null;
         // v1.5.94 (G4, nur Quality): Baeume und Grasbueschel wehen im Wind.
         if (VF.grafik) {
@@ -10202,6 +10583,7 @@
           if (VF.ultra) VF_GRAS.je = jeAlt * 2;
           let G;
           try { G = vfGrasBueschel(VF.pts, VF.nrm, VF.boxBucht ? VF.boxBucht.b : null); } finally { VF_GRAS.je = jeAlt; }
+          if (VF.gel) { G.daten = vfGelNurRasen(G.daten, 7); vfGelAnheben(G.daten, 7, 'g'); }   // v1.8.70: kein Gras im Kies
           const bg = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bg); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(G.daten), gl.STATIC_DRAW);
           VF.weh = { prog: vfProgrammWehen(gl), baeume: vfWehPuffer(gl, B.daten, B.gewicht), gras: { b: bg, n: G.daten.length / 7 } };
         }
@@ -10214,7 +10596,8 @@
     if (VF.ultra && VF.flaeche && VF.flaeche.qual) { try { VF.lm = vfUltraLichtBacken(gl, VF.pts, VF.nrm, VF.baeume ? VF.baumOrte : []); } catch (e) { VF.lm = null; log('Virtuell: Licht einbrennen: ' + e.message, 'warn'); } }
     // v1.7.26 (Ultra): Kiesbetten, Teilchen, Dreck; die Programme gehoeren zum Grafikkontext dieser Fahrt.
     VF.kies = null; VF.fx = []; VF.dreck = 0; VF.bremsGlut = 0; VF.ultra2 = undefined;
-    if (VF.ultra && VF.flaeche && VF.flaeche.qual) { try { VF.kies = vfUltraKiesBauen(gl, VF.pts, VF.nrm); } catch (e) { VF.kies = null; } }
+    // v1.8.70: echte Strecken haben ihre Kiesbetten aus OSM (Belag), kein erfundenes Ultra-Kies.
+    if (VF.ultra && VF.flaeche && VF.flaeche.qual && !VF.gel) { try { VF.kies = vfUltraKiesBauen(gl, VF.pts, VF.nrm); } catch (e) { VF.kies = null; } }
     // Ziellinie und Startplatz in der gezeichneten Richtung; in der Gegenrichtung danach umgerechnet.
     const s = Math.max(0, VF.pts.findIndex((p) => p.tile >= 0 && tiles[p.tile] && tiles[p.tile].type === TILE_TYPE.START));
     let start = ((s - Math.round(TRACK_SAMPLES_PER_TILE / 2)) % VF.pts.length + VF.pts.length) % VF.pts.length;
@@ -10479,7 +10862,7 @@
   const VF_OPT_DARSTELLUNG_GRUPPEN = [['Bildqualität', ['Grafik', 'Rauch-Auflösung']],
     ['Kamera und Auto', ['Sichtfeld mit Tempo', 'Rückspiegel (Motorhaube)', 'Neigung sichtbar', 'Scheibentönung']], ['Anzeigen', ['Größe der Anzeigen']]];
   const VF_OPT_STRECKE_GRUPPEN = [['Belag der Bahn', ['Fahrbahn (gebaute Bahn)', 'Fahrbahn (Törnerringe)']],
-    ['Rund um die Bahn', ['Boden', 'Bäume', 'Waldposter', 'Mauern an der Strecke', 'Randstreifen eben']],
+    ['Rund um die Bahn', ['Boden', 'Bäume', 'Waldposter', 'Zimmerwände', 'Mauern an der Strecke', 'Randstreifen eben']],
     ['Tageszeit und Wetter', ['Tageszeit', 'Himmel']]];
   // v1.7.115 BESTELLT (04.12.2026): "there should be virtual npc options like there are normal npc options. you can also put
   // the difficulty option there". Optionen > Virtuelle NPCs (opt-vnpc): Anzahl, Staerke, Drivatare und die Boxenstopps. Die
@@ -10555,28 +10938,22 @@
   }
   function vfStreckePopupWaehlen(k) {
     try { localStorage.setItem(VF_STRECKE_STORE, k); } catch (e) { /* egal */ }
-    if (k) vfFreiLaden(k).catch(() => {});
+    // v1.8.95: das Popup oeffnet jetzt auch die Kachel STRECKE auf FAHREN; deren Bild und Name nach dem Laden neu zeichnen.
+    const fahren = () => { if (typeof konsoleFahrenZeichnen === 'function' && typeof kAktiverTab === 'function' && kAktiverTab() === 'fahren') konsoleFahrenZeichnen(); };
+    if (k) vfFreiLaden(k).then(fahren, () => {});
     vfStreckePopupZu();
     vfGarageNeu();
+    fahren();
+    if (typeof kAktiverTab === 'function' && kAktiverTab() === 'fahren' && typeof konsoleFokusAuf === 'function') konsoleFokusAuf('fa-strecke');
   }
+  // v1.8.70 BESTELLT: "Strecken-Popup im virtuellen fahren mit kacheln und bildern der streckenlayouts ersetzen." Kachelraster
+  // (src/60d2-wahl-popup.js): je Strecke das Layout von oben (aus ihren eigenen Daten gezeichnet, gemerkt) und der Name; die
+  // aktuelle Strecke ist markiert. Die freien Strecken werden dafuer vorgeladen und ihre Kachel danach gefuellt.
   function vfStreckePopupOeffnen() {
     let f = document.getElementById('vf-strecke-popup');
     if (!f) {
-      const st = document.createElement('style');
-      st.textContent = `
-        .vf-sp .k-pause-dialog { width: min(420px, 94vw); max-height: 94vh; overflow-y: auto; box-sizing: border-box; padding: 10px 14px 12px; }
-        .vf-sp h2 { display: flex; align-items: center; gap: 6px; font-size: 16px; }
-        .vf-sp h2 .wip-tag { font-size: 9px; }
-        .vf-sp .k-pause-dialog .opt-row.vf-sp-zeile { padding: 0; border: 0; min-height: 0; background: none; box-shadow: none; display: block; }
-        .vf-sp .opt-row.menu-nav-sel { outline: 2px solid #fff; outline-offset: 2px; background: none; }
-        .vf-sp .vf-sp-zeile button { width: 100%; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 15px; box-sizing: border-box; }
-        .vf-sp .vf-sp-zeile button.aktuell { border-color: var(--k-blau); }
-        .vf-sp .vf-sp-zeile button .haken { font-weight: 700; }
-        @media (max-height: 420px) { .vf-sp .vf-sp-zeile button { padding-top: 6px; padding-bottom: 6px; } }
-      `;
-      document.head.appendChild(st);
       f = document.createElement('div');
-      f.className = 'k-pause vf-sp'; f.id = 'vf-strecke-popup'; f.hidden = true;
+      f.className = 'k-pause vf-gp'; f.id = 'vf-strecke-popup'; f.hidden = true;
       f.setAttribute('role', 'dialog'); f.setAttribute('aria-modal', 'true');
       f.addEventListener('click', (e) => { if (e.target === f) vfStreckePopupZu(); });
       document.body.appendChild(f);
@@ -10586,33 +10963,25 @@
       if (typeof i18nOnLangChange === 'function') i18nOnLangChange(() => { if (vfStreckePopupOffen()) vfStreckePopupOeffnen(); });
     }
     const jetzt = vfFreiWahl();
-    f.innerHTML = '<div class="k-pause-dialog"><h2>Strecke wählen <span class="wip-tag">WIP</span></h2></div>';
-    const d = f.firstChild;
+    const G = vfWahlGeruest(f, 'Strecke wählen', '', t('Schließen'), () => vfStreckePopupZu());
+    const E = vfEditorBahnTeile();
     vfStreckePopupListe().forEach((k) => {
-      const z = document.createElement('div');
-      z.className = 'opt-row vf-sp-zeile';
-      const b = document.createElement('button');
-      b.type = 'button'; b.dataset.strecke = k;
-      if (k === jetzt) { b.classList.add('aktuell'); b.setAttribute('aria-current', 'true'); }
-      const n = document.createElement('span');
-      n.textContent = k ? t(VF_FREIE[k].name) : t('Gebaute Bahn');
-      b.appendChild(n);
-      if (k === jetzt) { const h = document.createElement('span'); h.className = 'haken'; h.textContent = '✓'; b.appendChild(h); }
-      b.onclick = () => vfStreckePopupWaehlen(k);
-      z.appendChild(b); d.appendChild(z);
+      const kachel = vfWahlKachel({
+        daten: { strecke: k }, name: k ? t(VF_FREIE[k].name) : t('Gebaute Bahn') + (E.ersatz ? ' (' + vfErsatzName() + ')' : ''),
+        aktuell: k === jetzt, bildHtml: vfStreckenBildSvg(k), onclick: () => vfStreckePopupWaehlen(k),
+      });
+      G.raster.appendChild(kachel);
+      if (k && !vfStreckenBildSvg(k)) {
+        kachel.classList.add('laedt');
+        vfFreiLaden(k).then(() => {
+          const svg = vfStreckenBildSvg(k);
+          if (svg) { kachel.querySelector('.vf-gk-bild').innerHTML = svg; kachel.classList.remove('laedt'); }
+        }).catch(() => { kachel.classList.remove('laedt'); });
+      }
     });
-    const zz = document.createElement('div');
-    zz.className = 'opt-row vf-sp-zeile';
-    zz.innerHTML = '<button type="button" id="vf-sp-zu">Schließen</button>';
-    zz.firstChild.onclick = () => vfStreckePopupZu();
-    d.appendChild(zz);
     if (typeof i18nApply === 'function') i18nApply(f);
     f.hidden = false;
-    if (typeof menuNavEnsureContext === 'function') {
-      menuNavEnsureContext();
-      const idx = Math.max(0, vfStreckePopupListe().indexOf(jetzt));
-      menuNavIndex = idx; menuNavGezeigt = true; menuNavArmed = false; menuNavRender();
-    }
+    vfWahlFokus(Math.max(0, vfStreckePopupListe().indexOf(jetzt)));
     return true;
   }
   function vfGarageNeu() {
@@ -10626,7 +10995,16 @@
   }
   // v1.6.56 BESTELLT: "In der Vorschau in der Garage bei virtuell fehlt das Helikopter Modell": eigenes Bild
   // (tools/heli_vorschau.py), die Autos wie bisher aus tools/vorschau_bilder.py.
-  function vfVorschauUrl(id) { return id === VF_HELIKOPTER ? 'img/vf/vorschau.png' : vfModellPfad(id) + 'vorschau.png'; }
+  // v1.8.78 (BESTELLT: "the new app is over 100mb big ... Should be less than 50 mb ideally"): die Autos als WebP
+  // (tools/bilder_klein.py, tools/vorschau_bilder.py), ein Zehntel der PNG-Groesse; der Hubschrauber bleibt PNG.
+  function vfVorschauUrl(id) { return id === VF_HELIKOPTER ? 'img/vf/vorschau.png' : vfLivreeVorschauUrl(id, vfLivree(id)); }
+  // v1.8.95: das Vorschaubild eines Autos in einer Lackierung ('' = Grundlackierung). Nur Autos mit Vorgabe-Lackierung
+  // haben Bilder je Lackierung; sonst immer vorschau.webp.
+  function vfLivreeVorschauUrl(id, livree) {
+    const p = vfModellPfad(id), vg = VF_LIVREE_VORGABE[id];
+    if (!vg || livree === vg) return p + 'vorschau.webp';
+    return p + 'vorschau_' + (livree || 'original') + '.webp';
+  }
   function vfGarageSeite() {
     const host = $('vg-optionen'), vor = $('vg-vorschau');
     if (!host || !vor) return;
@@ -10736,11 +11114,19 @@
     // v1.1.9: welches Auto, und wie deutlich die Federung sichtbar neigt.
     const autos = vfAutoListe();
     const ja = Math.max(0, autos.findIndex((a) => a.v === vfAutoWahl()));
-    const autoWahl = (dd) => {
-      try { localStorage.setItem(VF_AUTO_STORE, autos[(ja + dd + autos.length) % autos.length].v); } catch (e) { /* egal */ }
-      vfGarageNeu();
-    };
-    rechts.appendChild(garWertZeile(t('Auto'), autos[ja].name, () => autoWahl(-1), () => autoWahl(1)));
+    // v1.8.70 BESTELLT: "in virtueller garage so ein popup fuer die fahrzeugwahl machen statt pfeile links/rechts. also, ich druecke
+    // auf das fahrzeug thumbnail, dann waehle ich aus allen bildern der autos aus (hoch und runterscrollen) und dann waehle ich
+    // die farbe aus aus einem weiteren grid." Keine Pfeile mehr: die Zeile (Tipp oder Bestaetigen) und das Vorschaubild
+    // oeffnen das Fahrzeugpopup (src/60d2-wahl-popup.js).
+    {
+      const z = garWertZeile(t('Auto'), autos[ja].name, () => {}, () => {});
+      z.querySelectorAll('[data-d], .gk-pad').forEach((x) => x.remove());
+      z.dataset.vfAuto = '1';
+      z.classList.add('vf-wahl-zeile');
+      z.onclick = () => vfAutoPopupOeffnen();
+      z._bestaetigen = () => vfAutoPopupOeffnen();
+      rechts.appendChild(z);
+    }
     // v1.6.32: die Steuer-Optionen des RC Stunt Copters stehen in der virtuellen Garage (vorher Optionen > Virtuell).
     if (vfHubschrauber() || (opts && opts.heliImmer)) {
       const umsch = (lbl, an, key, info) => {
@@ -10774,10 +11160,12 @@
       const zeile = garWertZeile(t('Lackfarbe'), t(optListe[ji].n), () => lackWahl(-1), () => lackWahl(1));
       zeile.querySelector('.gk-l').insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span>');
       // Palette: nur die Lackfarben; ist eine Lackierung gewaehlt, ist kein Punkt aktiv.
-      const jl = vfLivree() ? -1 : Math.max(0, VF_LACK_FARBEN.findIndex((f) => f.v === vfLack()));
+      // v1.8.95: ohne die Farben, die bei diesem Auto eine Lackierung ersetzt (vfLackFarbenFuer).
+      const paletteFarben = [VF_LACK_FARBEN[0]].concat(vfLackFarbenFuer(autos[ja].v));
+      const jl = vfLivree() ? -1 : Math.max(0, paletteFarben.findIndex((f) => f.v === vfLack()));
       const palette = document.createElement('span');
       palette.className = 'vf-lack-palette';
-      VF_LACK_FARBEN.forEach((f, i) => {
+      paletteFarben.forEach((f, i) => {
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'vf-lack' + (i === jl ? ' aktiv' : '');
@@ -10786,7 +11174,7 @@
         b.onclick = (e) => { e.stopPropagation(); vfLackSetzen(f.v); vfLivreeSetzen(''); vfGarageNeu(); };
         palette.appendChild(b);
       });
-      zeile.querySelector('.gk-w').appendChild(palette);
+      if (!vfNurLivrees(autos[ja].v)) zeile.querySelector('.gk-w').appendChild(palette);   // v1.8.105: nur Lackierungen - keine Farbpunkte
       const vor = document.createElement('div');
       vor.className = 'opt-row opt-breit vf-vorschau';
       const img = document.createElement('img');
@@ -10795,6 +11183,16 @@
       img.src = vfVorschauUrl(autos[ja].v);   // grauer Verlauf seit v1.6.81 (alles: python tools/vorschau_bilder.py)
       img.onerror = () => { vor.remove(); };
       vor.appendChild(img);
+      // v1.8.70: Tipp auf das Vorschaubild (oder Bestaetigen per Gamepad) oeffnet die Fahrzeugwahl.
+      const hint = document.createElement('span');
+      hint.className = 'vf-vorschau-hinweis';
+      hint.textContent = t('Fahrzeug wählen') + ' ▾';
+      vor.appendChild(hint);
+      vor.dataset.vfAutoWahl = '1';
+      vor.setAttribute('role', 'button'); vor.tabIndex = 0;
+      vor.setAttribute('aria-label', t('Fahrzeug wählen'));
+      vor.onclick = () => vfAutoPopupOeffnen();
+      vor.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); vfAutoPopupOeffnen(); } };
       rechts.appendChild(vor);
       rechts.appendChild(zeile);
     }
@@ -10824,6 +11222,17 @@
       const l = z.querySelector('.gk-l'); l.classList.add('opt-label');
       l.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('Nur auf Rasen: was die Poster an den Wänden zeigen. Gemalt: im Spiel erzeugte Waldbilder. Foto: echtes Waldfoto (Wikimedia Commons, CC0). Gilt sofort, auch während der Fahrt.') + '</small>');
       z.dataset.vfPoster = '1';
+      rechts.appendChild(z);
+    }
+    // v1.8.95 BESTELLT: "Entferne die Wände des Raumes und nimm stattdessen nur die prozedural generierte Skybox (im gemalten Stil)."
+    // Das alte Zimmer (Waende, Fenster, Poster, Decke in Ultra) bleibt als Schalter, ab Werk aus.
+    {
+      const an = vfZimmerAn();
+      const w = () => { try { localStorage.setItem(VF_ZIMMER_STORE, an ? 'aus' : 'an'); } catch (e) { /* egal */ } vfGarageNeu(); };
+      const z = garWertZeile(t('Zimmerwände'), an ? t('An') : t('Aus'), w, w);
+      const l = z.querySelector('.gk-l'); l.classList.add('opt-label');
+      l.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('Aus (Vorgabe): keine Wände, Fenster und Waldposter, die Bahn steht unter dem gemalten Himmel mit Baumring am Horizont, der Boden verläuft im Dunst. An: das alte Zimmer mit Wänden, Fenstern, Postern und Fensterlicht. Gilt ab der nächsten Fahrt. Echte Strecken (Hockenheim, Zolder) haben immer den Himmel.') + '</small>');
+      z.dataset.vfZimmer = '1';
       rechts.appendChild(z);
     }
     // v1.7.93 BESTELLT: "Include an option where walls are automatically placed close to the track".
@@ -11000,7 +11409,7 @@
       vfGarageNeu();
     };
     const abseitsZeile = garWertZeile(t('Kein Tempoverlust neben der Bahn'), abseitsBremse ? t('Aus') : t('An'), abseitsWahl, abseitsWahl);
-    abseitsZeile.querySelector('.gk-l').insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span>');
+    abseitsZeile.querySelector('.gk-l').insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('An (Vorgabe): neben der Bahn bremst nichts das Auto, weder Rasen noch Kies. Aus: neben der Bahn verliert das Auto Tempo, Gas und Griff (auf den echten Strecken auch im Kiesbett). Gilt sofort.') + '</small>');
     rechts.appendChild(abseitsZeile);
     // v1.6.69: automatisches Zuruecksetzen neben der Bahn abschaltbar.
     {
@@ -11091,6 +11500,16 @@
       const l = z.querySelector('.gk-l'); l.classList.add('opt-label');
       l.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('Die NPCs verbrauchen Sprit und Reifen wie dein Auto und fahren an die Box, wenn der Tank nicht bis ins Ziel reicht oder die Reifen abgefahren sind (in der letzten Runde nicht mehr). Sie halten in der Boxenbucht, tanken und wechseln die Reifen etwa so schnell wie du und erfüllen auch die Pflicht-Boxendurchfahrt. Ist Spritverbrauch oder Reifenverschleiß aus, zählt das auch für sie.') + '</small>');
       z.dataset.feld = 'npc-box';
+      rechts.appendChild(z);
+    }
+    // v1.8.78 BESTELLT: "in der virtuellen garage bitte tankverbrauch einstellen lassen, sonst hält er in zolder nichtmal eine runde".
+    {
+      // Die Stufe wird beim Tippen frisch gelesen (nicht beim Zeichnen), damit zwei schnelle Tipps nacheinander weiterschalten.
+      const w = (d) => { const sI = Math.max(0, VF_SPRIT_STUFEN.findIndex((x) => x.id === vfSpritStufe().id)); try { localStorage.setItem(VF_SPRIT_STORE, VF_SPRIT_STUFEN[(sI + d + VF_SPRIT_STUFEN.length) % VF_SPRIT_STUFEN.length].id); } catch (e) { /* egal */ } vfGarageNeu(); };
+      const z = garWertZeile(t('Tankverbrauch'), vfSpritStufe().f === 0 ? t('Aus') : vfSpritStufe().name, () => w(-1), () => w(1));
+      const l = z.querySelector('.gk-l'); l.classList.add('opt-label');
+      l.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('Wie schnell der Tank in der virtuellen Fahrt leerläuft (Aus, 0,5x, 1x, 2x). Auf langen Strecken wie Zolder oder Hockenheim wird der Verbrauch automatisch an die Rundenlänge angepasst, so dass ein Tank bei 1x für mehrere Runden reicht. Gilt auch für die NPCs. Das echte Fahren bleibt unverändert.') + '</small>');
+      z.dataset.feld = 'sprit';
       rechts.appendChild(z);
     }
     // v1.7.78: Wetter zum Start, dieselbe Auswahl wie in den Renneinstellungen (race-wx-start, gilt auch virtuell).
@@ -11348,9 +11767,11 @@
     if (VF.ar) { const ar = VF.ar; VF.ar = null; try { if (typeof vfArAufraeumen === 'function') vfArAufraeumen(ar); } catch (e) { /* egal */ } }
     if (VF.marker) { const mk = VF.marker; VF.marker = null; try { if (typeof vfMkAufraeumen === 'function') vfMkAufraeumen(mk); } catch (e) { /* egal */ } }
     VF.frei = undefined;
+    VF.himmelRaum = false;   // v1.8.95
     VF.freiId = '';
     VF_BOX_SEITE = -1;   // zurueck auf die Editor-Boxenseite (rechts)
     VF.hoehe = null;
+    VF.gel = null;   // v1.8.70
     rennPauseBeenden();
     if (VF.hubschrauber) vfHubTon.ausblenden();
     vfRcTon.aus(); vfFlugTon.aus();   // v1.7.6

@@ -28,7 +28,10 @@ ZIEL = os.path.join(REPO, 'android-app', 'www')
 # 112 MB. Volle Automodelle ueber dieser Groesse, die eine leichte Fassung haben (auto.json "perf"), bleiben draussen:
 # die App faehrt diese Autos bis zur naechsten Aktualisierung mit der leichten Fassung (vfModellDaten), und OmegaUpdate
 # laedt jede Datei herunter, die es nicht aus der laufenden Fassung kopieren kann. app-update.json bleibt vollstaendig.
-APK_OHNE_AB = 4 * 1024 * 1024
+# v1.8.78 BESTELLT: "the new app is over 100mb big ... Can you not simplify it? Should be less than 50 mb ideally".
+# Jetzt bleibt JEDE volle Fassung draussen, die eine leichte hat (bisher nur ueber 4 MB; drin war noch der Audi RS5 mit
+# 3,3 MB). Nach der ersten Aktualisierung laedt die App die volle Fassung nach.
+APK_OHNE_AB = 0
 
 
 def ohne_in_apk(pfad):
@@ -43,7 +46,7 @@ def ohne_in_apk(pfad):
     except (OSError, ValueError):
         return False
     return bool(perf) and os.path.isfile(os.path.join(REPO, 'img', 'autos', teile[2], perf + '.bin')) \
-        and os.path.getsize(voll) > APK_OHNE_AB
+        and os.path.getsize(voll) >= APK_OHNE_AB
 
 
 def main():

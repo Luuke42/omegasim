@@ -22,6 +22,7 @@
   //     Reihenfolge bleibt) gilt der kleinere. Ein Spiegelbild ist dieselbe Strecke.
   //   - RUECKWAERTS gefahren (Reihenfolge umgekehrt) ist eine ANDERE Strecke.
   //   - Die Lage von Start/Ziel bleibt Teil des Codes.
+  //   - v1.8.105: Eine Boxengasse (B) zaehlt wie zwei Geraden (skBoxAlsGeraden), siehe unten bei skSchluessel.
   // bestzeitSchluessel() (70-race.js) bleibt unveraendert: an ihm haengen die lokalen Time-Attack-
   // Bestzeiten, die Telemetrie und die Statistik-Bereinigung; ein anderer Schluessel dort wuerde
   // gespeicherte Daten verwaisen lassen. Das Apps Script rechnet denselben Schluessel (stSchluessel)
@@ -36,6 +37,8 @@
   // (skSitzungEnde -> setTimeout), Abrufe nur beim Oeffnen einer Ansicht, mit Zwischenspeicher.
   const SK_STORE = 'omegasim-strecken-zeiten';
   const SK_STORE_V = 'omegasim-strecken-zeiten-v';
+  // v1.8.105: '4' = Schluessel mit Boxengasse als zwei Geraden (vorher '3'). Wanderung in skMigrieren.
+  const SK_STORE_VERSION = '4';
   const SK_OPT_STORE = 'omegasim-strecken-online';
   const SK_CACHE_STORE = 'omegasim-strecken-cache';
   // v1.3.25 BESTELLT: "Nicht nur Strecken mit 3 Personen anzeigen, sondern alle." Vorher 4.
@@ -69,10 +72,27 @@
     };
     return tiles.map((x) => (tausch[x.type] !== undefined ? Object.assign({}, x, { type: tausch[x.type] }) : x));
   }
-  function skSchluessel(tiles) {
+  // v1.8.105 BESTELLT: "Für die Zeiten, führe strecken, die statt einer Geradenfolge eine Boxengasse haben, zusammen, aber
+  // wenn eine Strecke start/ziel an anderer stelle hat, sollen die streckenzeiten nicht zusammengelegt werden."
+  // Die Boxengasse (B, TILE_TYPE.PIT) ist gerade und so lang wie zwei Geraden (TRACK_STEP * 2, 0,86 m = 2 x 0,43 m).
+  // Fuer den Schluessel wird sie deshalb zu zwei Geraden; Start/Ziel bleibt an seiner Stelle im Code (er beginnt immer
+  // mit S). Also: "SBR..." und "SG2R..." sind EINE Strecke, "...G2S" (Start/Ziel zwei Geraden spaeter) bleibt eine
+  // andere. Die Engstelle (E) bleibt ein eigenes Teil. Das Apps Script rechnet genauso (stSchluessel, ST_BOX_ALS).
+  function skBoxAlsGeraden(tiles) {
+    const raus = [];
+    (tiles || []).forEach((x) => {
+      if (x && x.type === TILE_TYPE.PIT) raus.push({ type: TILE_TYPE.STRAIGHT }, { type: TILE_TYPE.STRAIGHT });
+      else raus.push(x);
+    });
+    return raus;
+  }
+  // Der Schluessel bis 1.8.104 (Boxengasse mit eigenem Buchstaben). Nur noch fuer den Server mit dem alten Skript (seine
+  // Pruefung "Strecke passt nicht zum Code" beim Senden) und um alte Spuren derselben Strecke zu finden.
+  function skSchluesselAlt(tiles) {
     const a = trackToCode(tiles, 0), b = trackToCode(skSpiegelLR(tiles), 0);
     return a < b ? a : b;
   }
+  function skSchluessel(tiles) { return skSchluesselAlt(skBoxAlsGeraden(tiles)); }
   function skSchluesselAusCode(code) {
     const p = codeToTrack(code);
     return p && p.tiles.length >= 3 ? skSchluessel(p.tiles) : '';
@@ -244,19 +264,26 @@
   // ---- Lokale Zeiten ----
   // Einmalig: Ablagen aus 1.3.20 hatten den alten Schluessel (rueckwaerts = dieselbe). Neu
   // einsortiert nach dem gefahrenen Code, wenn er dabei ist, sonst nach dem alten Schluessel.
+  // v1.8.105 (Version '4'): derselbe Weg rechnet jetzt den Schluessel mit Boxengasse = zwei Geraden; Listen, die dabei
+  // denselben Schluessel bekommen, werden mit skMischenListen vereint (Doppelte raus). Die virtuelle Ablage
+  // (SK_V_STORE: Schluessel ohne '|v', 'frei:<id>', '|gegen') wandert im selben Schritt (skStoreVereinen).
   function skMigrieren(d) {
     let v = null;
     try { v = localStorage.getItem(SK_STORE_V); } catch (e) { v = '2'; }
-    if (v === '3') return d;
+    if (v === SK_STORE_VERSION) return d;
     const neu = {};
     Object.keys(d).forEach((k) => {
       (Array.isArray(d[k]) ? d[k] : []).forEach((e) => {
-        const nk = skSchluesselAusCode(e.code || k) || k;
+        const nk = skSchluesselAusCode(e.code || k) || skSchluesselNorm(k) || k;
         neu[nk] = skMischenListen(neu[nk], [e]);   // v1.7.140: gleiche Schluessel zusammengefuehrt, Doppelte raus
       });
     });
     chSchreiben(SK_STORE, neu);
-    try { localStorage.setItem(SK_STORE_V, '3'); } catch (e) { /* privat */ }
+    try {
+      const vd = chLesen(SK_V_STORE, {});
+      if (vd && typeof vd === 'object' && !Array.isArray(vd) && Object.keys(vd).length) chSchreiben(SK_V_STORE, skStoreVereinen(vd));
+    } catch (e) { /* ohne */ }
+    try { localStorage.setItem(SK_STORE_V, SK_STORE_VERSION); } catch (e) { /* privat */ }
     return neu;
   }
   // v1.7.140 BESTELLT: "Wenn zwei Strecken mit demselben Code dazukommen, sollen ihre Zeiten zusammengefuehrt werden."
@@ -312,7 +339,14 @@
   // (omegasim-bestzeiten), deren gespeicherter Code auf denselben Schluessel fuehrt.
   // v1.6.60: virtuelle Zeiten liegen getrennt (SK_V_STORE), Schluessel ohne '|v'.
   const SK_V_STORE = 'omegasim-vf-strecken-zeiten';
-  function skVLokalAlle() { const d = chLesen(SK_V_STORE, {}); return d && typeof d === 'object' && !Array.isArray(d) ? d : {}; }
+  function skVLokalAlle() {
+    // v1.8.105: erst wandern (skMigrieren, ueber skLokalAlle), falls die echte Ablage noch nicht gelesen wurde.
+    let v = SK_STORE_VERSION;
+    try { v = localStorage.getItem(SK_STORE_V); } catch (e) { v = SK_STORE_VERSION; }
+    if (v !== SK_STORE_VERSION) skLokalAlle();
+    const d = chLesen(SK_V_STORE, {});
+    return d && typeof d === 'object' && !Array.isArray(d) ? d : {};
+  }
   function skVLokalSpeichern(key, e) {
     const alle = skVLokalAlle();
     alle[key] = skMischenListen(alle[key], [e]);
@@ -358,7 +392,11 @@
     // Vorher aus codeToTrack(key) konnte sie bei einer Abweichung zwischen key und code (z. B. durch
     // nicht kodierte Kacheln) vom Serverwert abweichen -> "Teilezahl passt nicht zur Strecke".
     const p = codeToTrack(e.code || key);
-    const eintrag = { art: 'strecke-zeit', strecke: key, code: e.code || key, teile: p ? p.tiles.length : 0,
+    // v1.8.105: 'strecke' im Schluessel bis 1.8.104 (Boxengasse = B). Das Skript bis 1.8.104 prueft
+    // stSchluessel(strecke) === stSchluessel(code) mit seiner alten Regel und lehnte den neuen Schluessel bei einer
+    // Strecke mit Boxengasse ab; das neue Skript rechnet beide mit der neuen Regel und speichert ohnehin seinen eigenen.
+    const streckeSenden = p && p.tiles.length >= 3 ? skSchluesselAlt(p.tiles) : key;
+    const eintrag = { art: 'strecke-zeit', strecke: streckeSenden, code: e.code || key, teile: p ? p.tiles.length : 0,
       zeit_ms: Math.round(e.zeit), runden_ms: e.runden.map(Math.round), fahrer: e.fahrer, auto: String(e.auto || '').slice(0, 40),
       geraet: e.geraet, quote: e.quote, fahrgefuehl: skFgGueltig(e.fahrgefuehl), streckenname: skStreckenName(key),
       version: ($('app-version') || {}).textContent || '' };
@@ -403,6 +441,7 @@
     return { key: lauf.key, eintrag: e, gesendet: teilen };
   }
   function skNachUpload(key) {
+    key = skSchluesselNorm(key) || key;   // v1.8.105: gesendet wird der alte Schluessel (skHochladen), gemerkt der neue
     const z = skOnline.zeiten[key];
     if (z) z.at = 0;
     skOnline.listeAt = 0;
@@ -459,23 +498,109 @@
       }).catch(() => { skOnline.listeVFehler = true; })
         .then(() => { skOnline.listeLaedt = false; skOnline.listeVAt = Date.now(); return skOnline.listeV; });
     }
+    return skEchteListeLaden().then(() => { skOnline.listeLaedt = false; return skOnline.liste; });
+  }
+  // Die echte Liste (?strecken=1). v1.8.105: auch aus dem Modus Virtuell (skFahrenListeAuffrischen), denn die
+  // Ersatzstrecke kommt aus den neuesten ECHTEN Zeiten; danach wird sie neu gewaehlt (skErsatzNeu).
+  function skEchteListeLaden() {
+    if (skOnline.echtLaedt) return Promise.resolve(skOnline.liste);
+    skOnline.echtLaedt = true;
     return skGet('strecken=1&geraet=' + encodeURIComponent(chGeraet())).then((j) => {
       if (!j || !j.ok || !Array.isArray(j.strecken)) throw new Error((j && j.fehler) || 'keine Antwort');
       skOnline.liste = j.strecken; skOnline.listeFehler = false;
       skCacheSchreiben();
+      skErsatzNeu();
     }).catch(() => { skOnline.listeFehler = true; })
-      .then(() => { skOnline.listeLaedt = false; skOnline.listeAt = Date.now(); return skOnline.liste; });
+      .then(() => { skOnline.echtLaedt = false; skOnline.listeAt = Date.now(); return skOnline.liste; });
+  }
+  // ---- v1.8.105: Listen und Zeiten des Servers auf den neuen Schluessel bringen ----
+  // Solange das Apps Script von 1.8.105 nicht eingespielt ist, fuehrt der Server eine Strecke mit Boxengasse und dieselbe
+  // mit zwei Geraden unter zwei Schluesseln. Die App vereint sie beim Lesen: Listeneintraege mit demselben neuen Schluessel
+  // werden EIN Eintrag (skListeVereinen, 'varianten' = die Schluessel des Servers), und die Zeiten einer Strecke werden
+  // von allen Varianten geholt und ohne Doppelte vereint (skZeitenHolen). Mit dem neuen Skript gibt es je Strecke nur
+  // noch einen Schluessel; dann ist das eine einzige Abfrage wie vorher. So geht vor und nach dem Einspielen keine Zeit
+  // verloren oder verschwindet.
+  function skEintragVereinen(a, b) {
+    const je = {};
+    [a.je, b.je].forEach((q) => {
+      if (!q || typeof q !== 'object') return;
+      Object.keys(q).forEach((fg) => {
+        const y = q[fg];
+        if (!y) return;
+        const x = je[fg];
+        if (!x) { je[fg] = Object.assign({}, y); return; }
+        const neu = +y.beste_ms > 0 && (!(+x.beste_ms > 0) || +y.beste_ms < +x.beste_ms);
+        je[fg] = { fahrer: Math.max(+x.fahrer || 0, +y.fahrer || 0), beste_ms: neu ? +y.beste_ms : +x.beste_ms,
+                   beste_fahrer: neu ? y.beste_fahrer : x.beste_fahrer };
+      });
+    });
+    const bNeu = +b.beste_ms > 0 && (!(+a.beste_ms > 0) || +b.beste_ms < +a.beste_ms);
+    const zu = (s) => +s.zuletzt || Date.parse(s.zuletzt) || 0;
+    // Fahrer: dieselben Geraete koennen unter beiden Schluesseln stehen; der groessere Wert zaehlt sie nicht doppelt.
+    return Object.assign({}, a, { fahrer: Math.max(+a.fahrer || 0, +b.fahrer || 0), laeufe: (+a.laeufe || 0) + (+b.laeufe || 0),
+      beste_ms: bNeu ? +b.beste_ms : +a.beste_ms, beste_fahrer: bNeu ? b.beste_fahrer : a.beste_fahrer,
+      eigene: !!(a.eigene || b.eigene), name: a.name || b.name || '', je, zuletzt: Math.max(zu(a), zu(b)),
+      varianten: (a.varianten || []).concat((b.varianten || []).filter((v) => (a.varianten || []).indexOf(v) < 0)) });
+  }
+  const skVereintMerk = new WeakMap();
+  function skListeVereinen(liste) {
+    if (!Array.isArray(liste)) return [];
+    const m = skVereintMerk.get(liste);
+    if (m && m.n === liste.length) return m.raus;
+    const je = new Map();
+    liste.forEach((s) => {
+      if (!s || typeof s.strecke !== 'string') return;
+      const k = skSchluesselNorm(s.strecke) || s.strecke;
+      const s2 = Object.assign({}, s, { strecke: k, varianten: [s.strecke] });
+      je.set(k, je.has(k) ? skEintragVereinen(je.get(k), s2) : s2);
+    });
+    const raus = [...je.values()];
+    skVereintMerk.set(liste, { n: liste.length, raus });
+    return raus;
+  }
+  // Weitere Schreibweisen eines Schluessels (z. B. der alte der Strecke im Editor), bevor die Liste geladen ist.
+  const skVariantenExtra = {};
+  function skVariantenMerken(key, tiles) {
+    if (!key || skIstV(key)) return;
+    try {
+      const alt = skSchluesselAlt(tiles);
+      if (!alt || alt === key) return;
+      const l = skVariantenExtra[key] || (skVariantenExtra[key] = []);
+      if (l.indexOf(alt) < 0) l.push(alt);
+    } catch (e) { /* ohne */ }
+  }
+  function skVarianten(key) {
+    const raus = [key];
+    const dazu = (v) => { if (typeof v === 'string' && v && raus.indexOf(v) < 0) raus.push(v); };
+    skListeVereinen(skIstV(key) ? skOnline.listeV : skOnline.liste).forEach((s) => { if (s.strecke === key) (s.varianten || []).forEach(dazu); });
+    (skVariantenExtra[key] || []).forEach(dazu);
+    return raus.slice(0, 6);
   }
   // Zeiten einer Strecke: ?strecke=<code> -> { ok, strecke, anzahl, zeiten: [...] }
+  // v1.8.105: von jeder Variante des Schluessels (skVarianten), vereint ohne Doppelte.
   function skZeitenHolen(key, frisch) {
     skCacheLaden();
     const z = skOnline.zeiten[key] || (skOnline.zeiten[key] = { zeiten: null, at: 0 });
     if (!skUrl() || z.laedt || !chNetzErlaubt()) return Promise.resolve(z);
     if (!frisch && z.zeiten && Date.now() - z.at < SK_ZEITEN_MS) return Promise.resolve(z);
     z.laedt = true;
-    return skGet(skIstV(key) ? 'vstrecke=' + encodeURIComponent(key.slice(0, -2)) : 'strecke=' + encodeURIComponent(key)).then((j) => {
+    const abfrage = (k) => skGet(skIstV(k) ? 'vstrecke=' + encodeURIComponent(k.slice(0, -2)) : 'strecke=' + encodeURIComponent(k)).then((j) => {
       if (!j || !j.ok || !Array.isArray(j.zeiten)) throw new Error((j && j.fehler) || 'keine Antwort');
-      z.zeiten = j.zeiten; z.fehler = false; z.stand = Date.now(); z.anzahl = j.anzahl || j.zeiten.length;
+      return j;
+    });
+    const varianten = skVarianten(key);
+    // Die erste (der Schluessel selbst) muss gehen; eine fehlende weitere Variante kostet nur ihre Zeiten.
+    return Promise.all(varianten.map((k, i) => abfrage(k).catch((e) => { if (i === 0) throw e; return null; }))).then((js) => {
+      const gesehen = new Set(), zeiten = [];
+      js.forEach((j) => (j ? j.zeiten : []).forEach((x) => {
+        const id = [x.geraet, x.zeit_ms, x.zeitpunkt, x.fahrer, x.fahrgefuehl].join('|');
+        if (gesehen.has(id)) return;
+        gesehen.add(id);
+        zeiten.push(x);
+      }));
+      zeiten.sort((a, b) => (+a.zeit_ms || 0) - (+b.zeit_ms || 0));
+      z.zeiten = zeiten; z.fehler = false; z.stand = Date.now();
+      z.anzahl = js.length === 1 ? (js[0].anzahl || zeiten.length) : zeiten.length;
       skCacheSchreiben();
     }).catch(() => { z.fehler = true; })
       .then(() => { z.laedt = false; z.at = Date.now(); return z; });
@@ -546,12 +671,11 @@
   function skCommunityGefiltert(liste, eigene) {
     const raus = [];
     const gesehen = {};
-    (Array.isArray(liste) ? liste : []).forEach((s) => {
-      if (!s || typeof s.strecke !== 'string' || !codeToTrack(s.strecke)) return;
-      const k = skSchluesselAusCode(s.strecke) || s.strecke;
-      if (gesehen[k]) return;
-      gesehen[k] = Object.assign({}, s, { strecke: k, eigene: !!s.eigene });
-      raus.push(gesehen[k]);
+    // v1.8.105: Eintraege mit demselben neuen Schluessel werden vereint (skListeVereinen), nicht mehr verworfen.
+    skListeVereinen(liste).forEach((s) => {
+      if (!s || typeof s.strecke !== 'string' || !codeToTrack(s.strecke) || gesehen[s.strecke]) return;
+      gesehen[s.strecke] = Object.assign({}, s, { eigene: !!s.eigene });
+      raus.push(gesehen[s.strecke]);
     });
     (Array.isArray(eigene) ? eigene : []).forEach((s) => {
       if (gesehen[s.strecke]) { gesehen[s.strecke].eigene = true; if (!gesehen[s.strecke].name && s.name) gesehen[s.strecke].name = s.name; return; }
@@ -687,6 +811,7 @@
       return;
     }
     const key = skSchluessel(tiles);
+    skVariantenMerken(key, tiles);
     skZeichnen(host, key);
     const z = skOnline.zeiten[key];
     if (skUrl() && !(z && z.laedt) && !(z && z.zeiten && Date.now() - z.at < SK_ZEITEN_MS)) {
@@ -806,7 +931,7 @@
       if (id) k = 'frei:' + id;
       else {
         let tl = currentTrackTiles && currentTrackTiles.length >= 3 ? currentTrackTiles : null;
-        if (!tl && typeof VF_ERSATZ_CODE !== 'undefined') { const p = codeToTrack(VF_ERSATZ_CODE); tl = p && p.tiles; }
+        if (!tl) { const p = codeToTrack(vfErsatzCode()); tl = p && p.tiles; }   // v1.8.105: Ersatzstrecke
         if (tl && tl.length >= 3) k = skSchluessel(tl);
       }
       return k ? k + (typeof vfGegenAn === 'function' && vfGegenAn() ? '|gegen' : '') + '|v' : '';
@@ -826,8 +951,9 @@
     try { key = skFahrenSchluessel(); } catch (e) { key = ''; }
     if (!key) return null;
     skCacheLaden();
-    const liste = skIstV(key) ? (typeof skVirtuelleStrecken === 'function' ? skVirtuelleStrecken() : (skOnline.listeV || []))
-      : (skOnline.liste || []).concat(skEigeneStrecken());
+    // v1.8.105: die vereinten Listen (eine Zeile je neuem Schluessel), wie in Challenges > Community.
+    const liste = skIstV(key) ? (typeof skVirtuelleStrecken === 'function' ? skVirtuelleStrecken() : skListeVereinen(skOnline.listeV))
+      : skCommunityGefiltert(skOnline.liste, skEigeneStrecken());
     const hatZeit = (s) => +s.beste_ms > 0 || (s.je && Object.keys(s.je).some((fg) => s.je[fg] && +s.je[fg].beste_ms > 0));
     for (const s of liste) {
       if (s && typeof s.strecke === 'string' && hatZeit(s) && (s.strecke === key || skSchluesselNorm(s.strecke) === key)) return s;
@@ -839,7 +965,10 @@
     if (!skUrl() || skOnline.listeLaedt || typeof chNetzErlaubt !== 'function' || !chNetzErlaubt()) return false;
     const virt = typeof fahrModusVirtuell === 'function' && fahrModusVirtuell();
     if (Date.now() - ((virt ? skOnline.listeVAt : skOnline.listeAt) || 0) < SK_LISTE_MS) return false;
-    skListeHolen(false).then(() => { if (typeof konsoleFahrenZeichnen === 'function') konsoleFahrenZeichnen(); });
+    // v1.8.105: im Modus Virtuell ohne gebaute Bahn auch die echte Liste (fuer die Ersatzstrecke), danach.
+    const echtDazu = virt && !(currentTrackTiles && currentTrackTiles.length >= 3) && Date.now() - (skOnline.listeAt || 0) >= SK_LISTE_MS;
+    skListeHolen(false).then(() => (echtDazu && !skOnline.listeLaedt ? skEchteListeLaden() : null))
+      .then(() => { if (typeof konsoleFahrenZeichnen === 'function') konsoleFahrenZeichnen(); });
     return true;
   }
   // "Zeiten anzeigen": die Seite der Strecke unter Challenges (Challenges im selben Modus Echt / Virtuell wie FAHREN).
@@ -850,6 +979,91 @@
     skDetailOeffnen(s);
     return true;
   }
+  // ---- v1.8.105: ERSATZSTRECKE fuer Virtuell (keine Strecke gebaut) ----
+  // BESTELLT: "nimm als Fallback-Strecke diejenige, von der die neuesten realen Zeiten kommen (nur, dass du den
+  // gerade-ziel-gerade Teil durch pit1, pit2, ziel ersetzt (dazu müsste es online-zeiten geben)."
+  // Wahl (skErsatzWaehlen): (1) online die ECHTE Strecke (nicht '|v') mit der juengsten Zeit: Feld 'zuletzt' der Liste
+  // (Apps Script ab 1.8.105), sonst der juengste 'zeitpunkt' schon geladener Zeiten; (2) sonst die eigenen lokalen echten
+  // Zeiten (datum, auch Time Attack); (3) sonst Balkonia (VF_ERSATZ_CODE). Die Strecke kommt aus ihrem Schluessel.
+  // Umbau (skMitBoxengasse): Gerade - Start/Ziel - Gerade wird Boxengasse (B, so lang wie zwei Geraden = "pit1, pit2")
+  // und dahinter Start/Ziel. Die Form bleibt gleich (drei Einheiten gerade); Start/Ziel rueckt eine Gerade weiter, die
+  // Zeiten darauf gehen also an den Schluessel dieser Strecke (nicht der Originalstrecke, siehe skSchluessel). Ohne
+  // Gerade auf beiden Seiten: zwei Geraden vor Start/Ziel (B S, Start/Ziel bleibt), sonst zwei danach; sonst unveraendert.
+  // Eine Strecke, die nicht schliesst (trackSchluss), wird uebersprungen.
+  // Fest fuer die Sitzung (skErsatz); neu gewaehlt nur, wenn die echte Online-Liste neu geladen wurde und gerade keine
+  // virtuelle Fahrt laeuft (skErsatzNeu).
+  // var statt let: die FAHREN-Kachel (51-konsole.js) kann schon fragen, bevor diese Datei gelaufen ist.
+  var skErsatz = null;
+  function skMitBoxengasse(tiles) {
+    const T = tiles || [], n = T.length;
+    if (n < 4 || !T[0] || T[0].type !== TILE_TYPE.START || T.some((x) => x && x.type === TILE_TYPE.PIT)) return null;
+    const G = (i) => !!(T[i] && T[i].type === TILE_TYPE.STRAIGHT);
+    const S = { type: TILE_TYPE.START }, B = { type: TILE_TYPE.PIT };
+    if (G(n - 1) && G(1) && n >= 4) return [S].concat(T.slice(2, n - 1), [B]);          // G S G -> B S
+    if (G(n - 1) && G(n - 2)) return [S].concat(T.slice(1, n - 2), [B]);                 // G G S -> B S
+    if (G(1) && G(2)) return [S].concat(T.slice(3), [B]);                                // S G G -> B S
+    return null;
+  }
+  function skErsatzSchliesst(tiles) {
+    try { return typeof trackSchluss !== 'function' || !!trackSchluss(trackCenterline(tiles)).closed; } catch (e) { return false; }
+  }
+  // Kandidaten, juengste zuerst: erst online, dann lokal.
+  function skErsatzKandidaten() {
+    skCacheLaden();
+    const on = {}, lok = {};
+    const merk = (m, k, at, name) => {
+      if (!k || skIstV(k) || k.indexOf('frei:') === 0 || !(at > 0) || !codeToTrack(k)) return;
+      if (!m[k] || at > m[k].at) m[k] = { key: k, at, name: name || (m[k] && m[k].name) || '' };
+    };
+    skListeVereinen(skOnline.liste).forEach((s) => merk(on, s.strecke, +s.zuletzt || Date.parse(s.zuletzt) || 0, s.name));
+    Object.keys(skOnline.zeiten || {}).forEach((k) => {
+      const z = skOnline.zeiten[k];
+      if (!z || !Array.isArray(z.zeiten)) return;
+      const at = Math.max(0, ...z.zeiten.map((x) => Date.parse(x.zeitpunkt) || 0));
+      merk(on, skSchluesselNorm(k) || k, at, '');
+    });
+    const lokal = skLokalAlle();
+    Object.keys(lokal).forEach((k) => merk(lok, k, Math.max(0, ...(lokal[k] || []).map((e) => +e.datum || 0)), ''));
+    try {
+      const bz = typeof bestzeitLesen === 'function' ? bestzeitLesen() : {};
+      Object.keys(bz).forEach((k0) => {
+        const e0 = bz[k0];
+        if (!e0 || !e0.fahrer) return;
+        merk(lok, skSchluesselAusCode(e0.code || k0), Math.max(0, ...Object.values(e0.fahrer).map((f) => (f && f.beste > 0 ? +f.datum || 0 : 0))), '');
+      });
+    } catch (e) { /* ohne */ }
+    const sortiert = (m, quelle) => Object.values(m).sort((a, b) => b.at - a.at).map((c) => Object.assign(c, { quelle }));
+    return sortiert(on, 'online').concat(sortiert(lok, 'lokal'));
+  }
+  function skErsatzWaehlen() {
+    const k = skErsatzKandidaten();
+    for (let i = 0; i < k.length && i < 12; i++) {
+      const p = codeToTrack(k[i].key);
+      if (!p || p.tiles.length < 3) continue;
+      const tl = skMitBoxengasse(p.tiles) || p.tiles;
+      if (!skErsatzSchliesst(tl)) continue;
+      return { code: trackToCode(tl, 0), quelle: k[i].quelle, key: k[i].key, at: k[i].at,
+               name: k[i].name || skStreckenName(k[i].key) || '' };
+    }
+    return { code: VF_ERSATZ_CODE, quelle: 'fest', key: '', at: 0, name: '' };
+  }
+  function vfErsatzInfo() {
+    if (skErsatz) return skErsatz;
+    // Ein Fehler (z. B. noch nicht geladen) wird nicht gemerkt: beim naechsten Mal wird neu gewaehlt.
+    try { skErsatz = skErsatzWaehlen(); return skErsatz; } catch (e) { return { code: VF_ERSATZ_CODE, quelle: 'fest', key: '', at: 0, name: '' }; }
+  }
+  function vfErsatzCode() { return vfErsatzInfo().code; }
+  // Anzeige-Name der Ersatzstrecke (FAHREN-Kachel, Streckenwahl).
+  function vfErsatzName() {
+    const e = vfErsatzInfo();
+    return e.quelle === 'fest' ? t('Ersatzstrecke Balkonia') : t('Ersatzstrecke (neueste Zeiten)') + (e.name ? ': ' + e.name : '');
+  }
+  function skErsatzNeu() {
+    if (typeof vfAktiv === 'function' && vfAktiv()) return false;
+    skErsatz = null;
+    return true;
+  }
+
   // Eine Strecke aus der Liste: Karte, Zeiten, In den Editor laden.
   let skDetail = null;
   function skDetailOeffnen(s) {
@@ -912,6 +1126,7 @@
       const tiles = currentTrackTiles || [];
       if (tiles.length < 3) { skEditorZeichnen(); return; }
       const key = skSchluessel(tiles);
+      skVariantenMerken(key, tiles);
       skZeitenHolen(key, true).then(() => skEditorZeichnen());
       skEditorZeichnen();
     });

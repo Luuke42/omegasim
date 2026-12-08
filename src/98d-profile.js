@@ -24,6 +24,7 @@
     { id: 'ansagen', root: 'sub-opt-ansagen', titel: 'Ansagen' },
     { id: 'vibration', root: 'sub-opt-vibration', titel: 'Vibration' },
     { id: 'ghosts', root: 'sub-opt-ghosts', titel: 'NPCs' },
+    { id: 'npcbox', root: 'sub-opt-npcbox', titel: 'NPC-Boxenstopp' },   // v1.8.105: eigener Abschnitt
     { id: 'safetycar', root: 'sub-opt-safetycar', titel: 'Safety Car' },
     { id: 'pad', root: 'sub-opt-pad', titel: 'Controller', pad: true },
     { id: 'race', root: 'tab-control', titel: 'Renneinstellungen' },

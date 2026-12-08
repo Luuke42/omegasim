@@ -2,14 +2,25 @@
 Format wie tools/gltf_modell.py (v2), eine Variante, ein Teil je Material und Stufe ('q' Quality, 'p' Performance).
 Alle Koordinaten sind schon Karteneinheiten (Meter mal Massstab minus Versatz der Strecke), durch 100 geteilt (die App
 zeichnet das Modell mit Instanz-Skalierung 100 am Ursprung).
-Aufruf: szene.py <rohordner> <zielordner>"""
+Aufruf: szene.py <rohordner> <zielordner> [versatz.json [hockenheim.json]]
+v1.8.70 (echte Strecke): mit hockenheim.json (echt-Daten) steht jedes Objekt auf dem Gelaende (gleiches Raster wie die App,
+echt_lib.gel_aus_strecke): kleine Objekte (bis 60 m) als Ganzes auf der tiefsten Bodenhoehe ihres Grundrisses (kein Schweben, der
+Rest steckt als Fundament im Boden), lange (Tribuenen, Boxengebaeude) folgen dem Boden je Ecke. Leitplanken, Betonmauern,
+Reifenstapel und Bandenreifen des Modells entfallen dann: die Begrenzungen kommen aus OSM (hockenheim.json 'mauern')."""
 import sys, re, os, json, collections, numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from gl import G
+try:
+    from gl import G
+except ImportError:
+    from hockenheim_gl import G
 from PIL import Image
 R, ZIEL = sys.argv[1], sys.argv[2]
 T = os.path.dirname(os.path.abspath(__file__))
-vj = json.load(open(T + '/versatz.json')); SC = vj['sc']; VX, VZ = vj['versatz']
+vj = json.load(open(sys.argv[3] if len(sys.argv) > 3 else T + '/versatz.json')); SC = vj['sc']; VX, VZ = vj['versatz']
+GEL = None
+if len(sys.argv) > 4:
+    from echt_lib import gel_aus_strecke, gel_wert
+    GEL = gel_aus_strecke(sys.argv[4])
 g = G(R); d = g.d
 os.makedirs(ZIEL, exist_ok=True)
 # Auswahl: (Regex auf den Namen, Stufe: 'pq' beide, 'q' nur Quality, Ziel-Anteil Quality, Ziel-Anteil Performance)
@@ -20,9 +31,10 @@ REGELN = [
     (r'^marquee_lrg', 'q', 0.5, 1.0), (r'^hoc_marshall_hut', 'q', 0.3, 1.0),
     (r'^hoc_portacabin', 'q', 0.5, 1.0), (r'^hoc_toilet_block', 'q', 0.5, 1.0), (r'^crane_platform', 'q', 0.4, 1.0),
     (r'^camera_stand', 'q', 0.4, 1.0), (r'^recovery_crane', 'q', 0.5, 1.0), (r'^hoc_track_lights', 'q', 0.5, 1.0),
+] + ([] if len(sys.argv) > 4 else [
     (r'^armco_white|^hoc_armco', 'q', 0.45, 1.0), (r'^concrete_base|^concrete_end|^fence_concrete', 'q', 0.4, 1.0),
     (r'^tyrewall', 'q', 0.4, 1.0), (r'^hoc_sponsor_tyre', 'q', 0.5, 1.0),
-]
+])
 def regel(n):
     for rx, st, fq, fp in REGELN:
         if re.search(rx, n): return st, fq, fp
@@ -74,6 +86,12 @@ kat = collections.Counter(); katn = collections.Counter()
 for name, I in inst.items():
     st, fq, fp = I['r']
     allV = np.concatenate([p[1] for p in I['prims']]); ymin = allV[:, 1].min()
+    # v1.8.70: Bodenhoehe (Karteneinheiten) je Objekt bzw. je Ecke
+    fest = None
+    if GEL is not None:
+        gx = allV[:, 0] * SC - VX; gz = allV[:, 2] * SC - VZ
+        ausd = max(np.ptp(allV[:, 0]), np.ptp(allV[:, 2]))
+        fest = float(gel_wert(GEL, gx, gz).min()) if ausd < 60 else None
     # Instanz auf den Boden (die Karte ist flach)
     tris = sum(len(p[2]) for p in I['prims'])
     for stufe, anteil in (('q', fq), ('p', fp)):
@@ -83,6 +101,9 @@ for name, I in inst.items():
         for mat, V, F, uv, N in I['prims']:
             if N is None: N = np.tile([0.0, 1.0, 0.0], (len(V), 1))
             Vw = V.copy(); Vw[:, 1] -= ymin
+            if GEL is not None:
+                # Bodenhoehe in Modell-Metern dazu (Karteneinheiten / SC)
+                Vw[:, 1] += (fest if fest is not None else gel_wert(GEL, V[:, 0] * SC - VX, V[:, 2] * SC - VZ)) / SC
             ziel = max(2, int(round(len(F) * anteil)))
             V2, N2, UV2, F2 = cluster(Vw, N, uv.astype(float), F, ziel) if anteil < 0.98 and len(F) > 60 else (Vw, N, uv.astype(float), F)
             # Karteneinheiten, geteilt durch 100

@@ -17,8 +17,9 @@ Ausserdem: die v-Koordinaten der Karosserie liegen im Modell bei -1..0; die App 
 landete bisher jedes Texel auf der ersten Zeile. Das Skript schiebt sie (einmalig) um +1 nach 0..1 - in auto.bin und
 auto_perf.bin.
 
-Schreibt: p992gt3r_ext_carpaint_inst.jpg (= schwarz, die neue Standardlackierung), p992gt3r_livree_rot.jpg,
-p992gt3r_livree_weiss.jpg und den Eintrag "livree" in auto.json.
+Schreibt: p992gt3r_ext_carpaint_inst.jpg (= schwarz, die Grundlackierung "Original"), die Lackierungen aus LIVREEN
+(v1.8.95: Orange / Grau, Rot / Gold, Gelb / Schwarz, Weiss / Rot / Schwarz; Rot / Silber, Blau / Silber und Weiss / Rot
+sind ersetzt) und den Eintrag "livree" in auto.json.
 Aufruf (aus dem Repo): python tools/p992_livree.py
 """
 import json
@@ -59,6 +60,8 @@ def lade(name):
 
 def v_verschieben(meta, daten):
     """v der Karosserie-Ecken um +1, wenn sie noch negativ liegen. True, wenn geaendert."""
+    if meta.get('format') == 'k16':
+        return False          # v1.8.95: kompakte leichte Fassung (tools/bin_kompakt.py) ist laengst verschoben
     n = meta['ecken']
     v = np.frombuffer(bytes(daten[:n * 32]), dtype='<f4').reshape(n, 8).copy()
     geaendert = False
@@ -252,6 +255,170 @@ def farbe_loewe(pos, nrm):
     return c.astype(np.uint8)
 
 
+
+
+# ---- v1.8.95: drei neue Lackierungen statt Rot / Silber, Blau / Silber und Weiss / Rot ----------------------------------
+# BESTELLT mit Fotos: "Replace the liveries of the ford and porsche cars with these. look up pictures from behind if needed.
+# for each livery, you can replace a solid color." und "Orange/grau sollte der Default beim Porsche sein." Nach den Fotos
+# (#25 rot mit goldenem Drachen, gelb mit zwei schwarzen Streifen, #14 weiss / rot / schwarz), ohne Marken, Nummern,
+# Namen und Sponsoren; der Drache ist eine eigene, abstrakte Zeichnung (drache_seite).
+from mustang_livree import rauschen, schraffur, _glatt   # noqa: E402
+
+# v1.8.105 BESTELLT: "der rote Porsche mit Drachen sollte etwas dunkelroter sein, goldene Felgen haben, und sehr glänzend sein
+# (glänzender Lack)". Tiefrot statt Orangerot (vorher 188, 24, 28); goldene Felgen und Glanz siehe LIVREE_EXTRA.
+ROT25 = np.array([142, 10, 20]); GOLD25 = np.array([222, 176, 82]); GOLD25_D = np.array([150, 108, 40])
+GELB_P = np.array([250, 184, 18]); WEISS14 = np.array([238, 238, 236]); ROT14 = np.array([208, 24, 32])
+SCHWARZ14 = np.array([22, 22, 26])
+
+
+def drache_seite():
+    """Eigener Drache im Profil, Kopf nach rechts (+z = vorn), 1 px = 1 mm, 2700 x 820 (0 = Gold, 255 = frei).
+    Koerper als Umriss mit Schuppen, Stacheln auf dem Ruecken, Kopf mit Hoernern und Barteln, einige Wolkenschnoerkel."""
+    W, H = 2700, 820
+    im = Image.new('L', (W, H), 255); d = ImageDraw.Draw(im)
+    # Mittellinie des Koerpers (u = (z + 1.9) * 1000, v = (1.07 - y) * 1000)
+    lauf = _glatt([(70, 260), (350, 520), (720, 560), (980, 330), (1320, 260), (1640, 470), (1950, 520), (2260, 380)], 24, zu=False)
+    t = np.linspace(0, 1, len(lauf))
+    breite = 22 + 165 * np.clip(t * 3, 0, 1) ** 0.8 * (1 - 0.3 * t)
+    tg = np.gradient(lauf, axis=0); nv = np.stack([-tg[:, 1], tg[:, 0]], 1); nv /= np.linalg.norm(nv, axis=1, keepdims=True) + 1e-9
+    a = lauf + nv * breite[:, None] / 2; b = lauf - nv * breite[:, None] / 2
+    koerper = Image.new('L', (W, H), 0)
+    ImageDraw.Draw(koerper).polygon([tuple(q) for q in np.vstack([a, b[::-1]])], fill=255)
+    K = np.asarray(koerper) > 128
+    # Schuppen im Koerper: versetzte Halbkreisboegen.
+    vv, uu = np.mgrid[0:H, 0:W]
+    reihe = np.floor(vv / 34.0)
+    du = np.mod(uu + 22 * np.mod(reihe, 2), 44) - 22
+    dv = np.mod(vv, 34) - 4
+    r = np.hypot(du, dv)
+    schuppe = (np.abs(r - 20) < 3.6) & (dv > 0)
+    # Koerper golden, die Schuppen als rote Boegen darin (vom Rand etwas Abstand).
+    from PIL import ImageFilter
+    innen = np.asarray(koerper.filter(ImageFilter.MinFilter(31))) > 128
+    gold = K & ~(innen & schuppe)
+    out = np.where(gold, 0, 255).astype(np.uint8)
+    im = Image.fromarray(out); d = ImageDraw.Draw(im)
+    # Stacheln auf dem Ruecken (Seite -nv, oben im Bild).
+    for i in range(20, len(lauf) - 12, 7):
+        p, n_ = lauf[i], -nv[i] if nv[i][1] < 0 else nv[i]
+        if n_[1] > 0:
+            n_ = -n_
+        rand = p + n_ * breite[i] / 2
+        tang = tg[i] / (np.linalg.norm(tg[i]) + 1e-9)
+        spitze = rand + n_ * (40 + 0.35 * breite[i]) - tang * 30
+        d.polygon([tuple(rand - tang * 22), tuple(spitze), tuple(rand + tang * 22)], fill=0)
+    # Kopf am vorderen Ende: Schaedel, offenes Maul, Hoerner, Barteln, Auge.
+    hx, hy = lauf[-1]
+    kopf = _glatt([(hx - 56, hy - 98), (hx + 84, hy - 133), (hx + 238, hy - 84), (hx + 350, hy - 42), (hx + 378, hy),
+                   (hx + 238, hy + 14), (hx + 350, hy + 56), (hx + 322, hy + 98), (hx + 154, hy + 84), (hx - 14, hy + 98)])
+    d.polygon([tuple(q) for q in kopf], fill=0)
+    d.ellipse([hx + 112, hy - 77, hx + 157, hy - 35], fill=255)
+    for k in range(2):
+        hp = _glatt([(hx + 28, hy - 112 + 20 * k), (hx - 112, hy - 224 + 25 * k), (hx - 308, hy - 245 + 30 * k), (hx - 462, hy - 196 + 35 * k)], 12, zu=False)
+        d.line([tuple(q) for q in hp], fill=0, width=30 - 8 * k, joint='curve')
+    for k in range(2):
+        bp = _glatt([(hx + 357, hy + 7 + 40 * k), (hx + 462, hy + 84 + 40 * k), (hx + 532, hy + 224 + 30 * k), (hx + 462, hy + 322 + 20 * k)], 12, zu=False)
+        d.line([tuple(q) for q in bp], fill=0, width=16, joint='curve')
+    # Krallen: zwei dreizehige Fuesse unter dem Koerper.
+    for i in (int(len(lauf) * 0.3), int(len(lauf) * 0.72)):
+        p = lauf[i] + np.array([0, breite[i] / 2 + 10])
+        for k in (-1, 0, 1):
+            d.line([tuple(p), (p[0] + 60 * k + 30, p[1] + 90)], fill=0, width=16)
+    # Wolkenschnoerkel um den Drachen.
+    for (cx, cy, rr) in ((520, 120, 60), (1180, 640, 55), (1830, 150, 65), (2450, 650, 50)):
+        for k in range(3):
+            q = rr - 18 * k
+            d.arc([cx - q, cy - q, cx + q, cy + q], 180 + 40 * k, 360 + 160 - 30 * k, fill=0, width=12)
+    return np.asarray(im)
+
+
+DRACHE = drache_seite()
+
+
+def wolken_kachel():
+    """Wolkenspiralen, 360 x 360 mm (0 = Linie)."""
+    im = Image.new('L', (360, 360), 255); d = ImageDraw.Draw(im)
+    for (cx, cy) in ((90, 90), (270, 250)):
+        for k in range(3):
+            q = 70 - 20 * k
+            d.arc([cx - q, cy - q, cx + q, cy + q], 160 + 30 * k, 420 - 20 * k, fill=0, width=9)
+    return np.asarray(im)
+
+
+WOLKEN = wolken_kachel()
+
+
+def farbe_drache(pos, nrm):
+    """Rot mit goldenem Drachen ueber Tuer und hinterem Kotfluegel (beide Seiten, Kopf nach vorn), goldene
+    Wolkenspiralen vorn auf der Haube und an den Ecken des Stossfaengers, goldene Linie unten an der Seite (Foto #25)."""
+    x, y, z = pos[:, 0], pos[:, 1], pos[:, 2]
+    ax = np.abs(x); nx, ny = nrm[:, 0], nrm[:, 1]
+    c = np.empty((len(x), 3), np.float32); c[:] = ROT25
+    seite = (ax > 0.6) & (np.abs(nx) > 0.3)
+    c[seite & abtasten(DRACHE, (z + 1.9) * 1000, (1.07 - y) * 1000)] = GOLD25
+    vorn = ((z > 1.55) & (ny > 0.4) & (ax > 0.3)) | ((z > 1.95) & (ax > 0.45) & (y < 0.62))
+    u = np.mod(z * 1000, 360); v = np.where(np.abs(ny) > 0.5, np.mod(x * 1000, 360), np.mod(y * 1000, 360))
+    c[vorn & abtasten(WOLKEN, u, v)] = GOLD25_D
+    c[seite & (z > -1.6) & (z < 1.0) & (np.abs(y - 0.31) < 0.008)] = GOLD25
+    return c.astype(np.uint8)
+
+
+def farbe_gelb(pos, nrm):
+    """Gelb mit zwei schwarzen Laengsstreifen ueber Front, Fronthaube, Dach und Heckdeckel."""
+    x, y, z = pos[:, 0], pos[:, 1], pos[:, 2]
+    ax = np.abs(x); ny, nz = nrm[:, 1], nrm[:, 2]
+    c = np.empty((len(x), 3), np.float32); c[:] = GELB_P
+    oben = (ny > 0.35) & (y > 0.55) & (ax < 0.6)
+    front = (z > 1.9) & (nz > 0.25) & (y > 0.2)
+    streifen = (ax > 0.04) & (ax < 0.115)
+    c[(oben | front) & streifen] = SCHWARZ14
+    return c.astype(np.uint8)
+
+
+def farbe_wrs(pos, nrm):
+    """Weiss / Rot / Schwarz nach Foto #14: weiss, Dach und Mitte der Fronthaube schwarz; unten rot, die rote Flaeche
+    steigt von der Front ueber die Tuer nach hinten an und nimmt den hinteren Kotfluegel ein, mit einer schwarzen Kante
+    zum Weiss; rote untere Ecken an Front und Heck."""
+    x, y, z = pos[:, 0], pos[:, 1], pos[:, 2]
+    ax = np.abs(x); nx, ny = nrm[:, 0], nrm[:, 1]
+    c = np.empty((len(x), 3), np.float32); c[:] = WEISS14
+    # Grenze rot/weiss an der Seite: vorn 0,5 m, an der Tuer tief (0,36 m), nach hinten ansteigend bis 0,86 m.
+    zz = np.clip(z, -2.3, 2.4)
+    grenze = np.interp(zz, [-2.3, -1.7, -1.0, -0.2, 0.55, 1.0, 1.6, 2.4], [0.70, 0.84, 0.84, 0.58, 0.36, 0.40, 0.50, 0.46])
+    unten = y < grenze
+    seite = (ax > 0.55) & (np.abs(nx) > 0.25)
+    rot = unten & (seite | (z > 1.9) | (z < -1.9))
+    c[rot] = ROT14
+    kante = (y >= grenze) & (y < grenze + 0.035) & (seite | (z > 1.9) | (z < -1.9))
+    c[kante] = SCHWARZ14
+    # Front: Mitte oberhalb der Lippe weiss lassen (wie auf dem Foto nur die Ecken rot).
+    c[(z > 1.9) & (ax < 0.42) & (y > 0.3) & ~seite] = WEISS14
+    # Schwarz: Dach und Mitte der Fronthaube (keilfoermig nach vorn).
+    dach = (ny > 0.6) & (ax < 0.62) & (z > -1.2) & (z <= 0.75) & (y > 0.9)
+    haube = (ny > 0.45) & (z > 0.75) & (z < 2.05) & (y > 0.55) & (ax < 0.36 - 0.08 * (z - 0.75))
+    c[dach | haube] = SCHWARZ14
+    return c.astype(np.uint8)
+
+
+FARBEN.update({'drache': {'wagen': tuple(ROT25)}, 'gelb': {'wagen': tuple(GELB_P)}, 'wrs': {'wagen': tuple(WEISS14)}})
+NEUE_ARTEN = {'drache': farbe_drache, 'gelb': farbe_gelb, 'wrs': farbe_wrs}
+# v1.8.95: die Lackierungen des Porsche (id, Name, Datei); Orange / Grau ist die Vorgabe (VF_LIVREE_VORGABE).
+LIVREEN = [('loewe', 'Orange / Grau', 'p992gt3r_livree_loewe.jpg'),
+           ('drache', 'Rot / Gold', 'p992gt3r_livree_drache.jpg'),
+           ('gelb', 'Gelb / Schwarz', 'p992gt3r_livree_gelb.jpg'),
+           ('wrs', 'Weiß / Rot / Schwarz', 'p992gt3r_livree_wrs.jpg')]
+
+
+# v1.8.105: Zusaetze je Lackierung in auto.json (list[]): glanz = Faktor fuer den Klarlack der Karosserie (1 = wie alle Autos;
+# Quality: klar 0,5 * glanz, Ultra: staerkere Kunststoffspiegelung, vfModellZeichnen), radTex = { Basis-Textur eines Radteils:
+# Textur je Lackierung } wie anbauTex, aber auch fuer die Performance-Fassung (die Felgentexturen sind einfarbig 4 x 4, die
+# ueberlappenden UV-Flaechen von auto_perf spielen keine Rolle). Gold wie GOLD25, etwas satter fuer Metall.
+FELGE_GOLD = (214, 166, 58)
+FELGE_GOLD_DATEI = 'p992gt3r_felge_gold.jpg'
+FELGEN = ['p992gt3r_ext_rim.jpg', 'p992gt3r_ext_rim_0.jpg', 'p992gt3r_ext_rim_1.jpg', 'p992gt3r_ext_rim_2.jpg']
+LIVREE_EXTRA = {'drache': {'glanz': 1.8, 'radTex': {f: FELGE_GOLD_DATEI for f in FELGEN}}}
+
+
 def farbe_fuer(pos, nrm, art):
     """pos, nrm: (k,3). Liefert (k,3) uint8.
 
@@ -266,6 +433,8 @@ def farbe_fuer(pos, nrm, art):
     """
     if art == 'loewe':
         return farbe_loewe(pos, nrm)
+    if art in NEUE_ARTEN:
+        return NEUE_ARTEN[art](pos, nrm)
     F = FARBEN[art]
     x, y, z, ny = pos[:, 0], pos[:, 1], pos[:, 2], nrm[:, 1]
     ax = np.abs(x)
@@ -328,8 +497,8 @@ def main():
     print(len(D), 'Dreiecke')
     # v1.7.128: mit Namen als Argumente nur diese Lackierungen neu malen (python tools/p992_livree.py blau).
     nur = set(sys.argv[1:])
-    for art, datei in (('schwarz', 'p992gt3r_ext_carpaint_inst.jpg'), ('rot', 'p992gt3r_livree_rot.jpg'), ('blau', 'p992gt3r_livree_blau.jpg'), ('weiss', 'p992gt3r_livree_weiss.jpg'),
-                      ('loewe', 'p992gt3r_livree_loewe.jpg')):
+    # v1.8.95: Rot / Silber, Blau / Silber und Weiss / Rot ersetzt (FARBEN behaelt ihre Farben, sie werden nicht mehr gemalt).
+    for art, datei in [('schwarz', 'p992gt3r_ext_carpaint_inst.jpg')] + [(a, f) for a, _, f in LIVREEN]:
         if nur and art not in nur:
             continue
         malen(D, art).save(os.path.join(ORDNER, datei), quality=90)
@@ -338,12 +507,23 @@ def main():
     # Grundlackierung um (Shader: Helligkeit des Texels mal Farbe), das Auto wurde dunkel. Mit Lackfarbe nimmt die App
     # deshalb diese neutrale helle Textur (einfarbig, Helligkeit ueber der Kappe des Shaders).
     Image.new('RGB', (8, 8), (205, 205, 205)).save(os.path.join(ORDNER, 'p992gt3r_livree_neutral.jpg'), quality=95)
+    # v1.8.105: goldene Felge (einfarbig 4 x 4 wie die Original-Felgentexturen)
+    if not nur or 'drache' in nur:
+        Image.new('RGB', (4, 4), FELGE_GOLD).save(os.path.join(ORDNER, FELGE_GOLD_DATEI), quality=95)
+        print('drache ->', FELGE_GOLD_DATEI)
     # v1.7.128: anbauTex (Texturen der Anbauteile je Lackierung: { Basis-Textur: Lackierungs-Textur }) schreibt tools/p992_anbau.py.
-    meta['livree'] = {'paint': 'p992gt3r_ext_carpaint_inst.jpg', 'neutral': 'p992gt3r_livree_neutral.jpg',
-                      'list': [{'id': 'rot', 'name': 'Rot / Silber', 'tex': 'p992gt3r_livree_rot.jpg'},
-                               {'id': 'blau', 'name': 'Blau / Silber', 'tex': 'p992gt3r_livree_blau.jpg', 'anbauTex': {'p992gt3r_ext_schwarz.jpg': 'p992gt3r_schwarz_blau.jpg', 'p992gt3r_ext_radiator.jpg': 'p992gt3r_kuehler_blau.jpg'}},
-                               {'id': 'weiss', 'name': 'Weiß / Rot', 'tex': 'p992gt3r_livree_weiss.jpg'},
-                               {'id': 'loewe', 'name': 'Orange / Grau', 'tex': 'p992gt3r_livree_loewe.jpg'}]}
+    # v1.8.95: anbauTex gab es nur fuer Blau / Silber (tools/p992_anbau.py); vorschau = Garagenbild je Lackierung
+    # (tools/vorschau_bilder.py).
+    # v1.8.105: anbauTex (tools/p992_anbau.py) aus dem alten Eintrag behalten, LIVREE_EXTRA dazu.
+    alt = {e['id']: e for e in (meta.get('livree') or {}).get('list', [])}
+    liste = []
+    for i, (a, n, f) in enumerate(LIVREEN):
+        e = {'id': a, 'name': n, 'tex': f, 'vorschau': 'vorschau.webp' if i == 0 else 'vorschau_' + a + '.webp'}
+        if alt.get(a, {}).get('anbauTex'):
+            e['anbauTex'] = alt[a]['anbauTex']
+        e.update(LIVREE_EXTRA.get(a, {}))
+        liste.append(e)
+    meta['livree'] = {'paint': 'p992gt3r_ext_carpaint_inst.jpg', 'neutral': 'p992gt3r_livree_neutral.jpg', 'list': liste}
     json.dump(meta, open(os.path.join(ORDNER, 'auto.json'), 'w', encoding='utf-8', newline='\n'), ensure_ascii=False, indent=1)
     print('auto.json: livree eingetragen')
 

@@ -341,8 +341,10 @@
   // ramp at the start where the tail has not built up yet - which would click on every pass
   // of the loop. So three copies of the train go in and only the MIDDLE one comes out: by
   // then the tail is in steady state and the result is genuinely periodic.
-  async function mwRender() {
-    const c = mwRead();
+  // v1.8.105: `c` optional, damit auch ein gespeicherter Motor (Optionen > Ton > Motorton, 98q-echt-ton.js)
+  // gerechnet werden kann, ohne die Regler zu verstellen. Ohne `c` wie bisher die Regler.
+  async function mwRender(c) {
+    c = c || mwRead();
     const cycleS = 120 / c.rpm;
     const cycles = Math.max(1, Math.round(1.6 / cycleS));
     const n = Math.round(cycles * cycleS * MW_SR);
@@ -675,6 +677,37 @@
     mwBusy = false;
   }
 
+  // v1.8.105: drei Leistungsbaender aus EINER Einstellung, ohne die Regler anzufassen. Wie beim Uebernehmen
+  // (mw-adopt): je Band neu gerechnet bei 30 %, 100 % und 175 % der eingestellten Drehzahl. `preset` ist die
+  // Kennung eines der sieben Rennmotoren, dessen Zuendfolge gelten soll (gespeichert mit dem Platz); sie wird
+  // nur fuer den synchronen Teil von mwRender (Pulsfolge) gesetzt, also vor dem ersten await zurueckgestellt.
+  async function mwBaenderRechnen(c, preset) {
+    const rpms = [Math.max(700, Math.round(c.rpm * 0.30)), c.rpm,
+                  Math.min(18000, Math.round(c.rpm * 1.75))];
+    const bands = ['idle', 'mid', 'high'];
+    const built = {};
+    const p = preset ? MW_PRESETS.find((x) => x.id === preset) || null : null;
+    for (let i = 0; i < 3; i++) {
+      const alt = mwPreset;
+      if (preset !== undefined) mwPreset = p;
+      let lauf;
+      try { lauf = mwRender(Object.assign({}, c, { rpm: rpms[i] })); } finally { mwPreset = alt; }
+      const out = await lauf;
+      // Ohne laufenden AudioContext (Ton noch nie angeschaltet) direkt als AudioBuffer.
+      const buf = audioCtx ? audioCtx.createBuffer(1, out.data.length, MW_SR)
+        : new AudioBuffer({ length: out.data.length, numberOfChannels: 1, sampleRate: MW_SR });
+      buf.getChannelData(0).set(out.data);
+      built[bands[i]] = { buffer: buf, baseRpm: rpms[i] };
+    }
+    return { built, rpms };
+  }
+  // v1.8.105: Optionen > Ton > Motorton (98q-echt-ton.js) ueber jede Aenderung der Ablage unterrichten.
+  function mwAblageGeaendert(was) {
+    if (typeof echtMotortonAblageGeaendert === 'function') {
+      try { echtMotortonAblageGeaendert(was); } catch (e) { /* nie die Werkstatt stoeren */ }
+    }
+  }
+
   // ---- Ablegen im Browser
   function mwSlots() {
     try { return JSON.parse(localStorage.getItem(MW_STORE) || '{}'); } catch (e) { return {}; }
@@ -745,17 +778,8 @@
       // alternative - resampling a single loop across the whole rev range - stops sounding
       // like an engine about an octave out, which is exactly what the bands are for.
       const c = mwRead();
-      const rpms = [Math.max(700, Math.round(c.rpm * 0.30)), c.rpm,
-                    Math.min(18000, Math.round(c.rpm * 1.75))];
-      const bands = ['idle', 'mid', 'high'];
-      const built = {};
-      for (let i = 0; i < 3; i++) {
-        mwEl('rpm').value = rpms[i];
-        const out = await mwRender();
-        const buf = audioCtx.createBuffer(1, out.data.length, MW_SR);
-        buf.getChannelData(0).set(out.data);
-        built[bands[i]] = { buffer: buf, baseRpm: rpms[i] };
-      }
+      // v1.8.105: dieselbe Rechnung wie fuer gespeicherte Motoren im echten Fahren (mwBaenderRechnen).
+      const { built, rpms } = await mwBaenderRechnen(c);
       // Unter dem Namen des gewaehlten Motors, sonst unter dem freien Werkstattplatz.
       // Sieben Eintraege gleich beim Laden anzubieten waere ehrlicher aussehend als es
       // ist: es waeren einundzwanzig Renderlaeufe, bevor die App das erste Mal etwas
@@ -792,10 +816,14 @@
     if (!name) { mwSay('Erst einen Namen eintragen.'); return; }
     const all = mwSlots();
     all[name] = mwRead();
+    // v1.8.105: die Zuendfolge eines gewaehlten Rennmotors mit ablegen, damit der Motor im echten Fahren
+    // (Optionen > Ton > Motorton) genauso klingt wie hier.
+    if (mwOrderActive(all[name])) all[name].preset = mwPreset.id;
     if (!mwSlotsWrite(all)) return;
     mwRefreshSlots();
     mwEl('slots').value = name;
-    mwSay('abgelegt als \u201e' + name + '\u201c');
+    mwSay(t('gespeichert als') + ' \u201e' + name + '\u201c');
+    mwAblageGeaendert({ gespeichert: name });
   });
 
   mwEl('load-slot').addEventListener('click', () => {
@@ -803,6 +831,8 @@
     if (!name) { mwSay('Erst einen abgelegten Motor ausw\u00e4hlen.'); return; }
     const cfg = mwSlots()[name];
     if (!cfg) { mwSay('Nicht gefunden.'); return; }
+    // v1.8.105: die mitgespeicherte Zuendfolge wieder aktiv setzen (sonst gilt die des zuletzt gewaehlten Motors).
+    mwPreset = (cfg.preset && MW_PRESETS.find((p) => p.id === cfg.preset)) || null;
     mwWrite(cfg);
     mwEl('name').value = name;
     mwSay('geladen: \u201e' + name + '\u201c');
@@ -826,6 +856,27 @@
     if (!mwSlotsWrite(all)) return;
     mwRefreshSlots();
     mwSay('gel\u00f6scht: \u201e' + name + '\u201c');
+    mwAblageGeaendert({ geloescht: name });
+  });
+
+  // v1.8.105 BESTELLT: "... im Engine-Sim dann auch Konfigurationen speichern, die dann in der Auswahl vorkommen
+  // unter dem von mir ausgesuchten Namen" - dazu Umbenennen: der gewaehlte Platz bekommt den Namen aus dem Feld.
+  mwEl('rename').addEventListener('click', () => {
+    const alt = mwEl('slots').value;
+    const neu = mwEl('name').value.trim();
+    if (!alt) { mwSay(t('Erst einen gespeicherten Motor ausw\u00e4hlen.')); return; }
+    if (!neu) { mwSay(t('Erst einen Namen eintragen.')); return; }
+    if (neu === alt) { mwSay(t('Der Name ist schon so.')); return; }
+    const all = mwSlots();
+    if (!all[alt]) { mwSay('Nicht gefunden.'); return; }
+    if (all[neu]) { mwSay(t('Diesen Namen gibt es schon.')); return; }
+    all[neu] = all[alt];
+    delete all[alt];
+    if (!mwSlotsWrite(all)) return;
+    mwRefreshSlots();
+    mwEl('slots').value = neu;
+    mwSay(t('umbenannt in') + ' \u201e' + neu + '\u201c');
+    mwAblageGeaendert({ alt, neu });
   });
 
   mwEl('export').addEventListener('click', () => {

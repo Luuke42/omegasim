@@ -28,14 +28,14 @@
     'tab-control': ['race-mode', 'race-limit', 'race-flying', 'race-wx-start', 'race-wx-change', 'race-pit-required', 'race-fuel-start', 'sector-count'],
   };
   // Kacheln, die Einfach ausblendet (data-sub).
-  const OPT_KACHEL_ERW = ['opt-vibration', 'opt-ghosts', 'opt-safetycar', 'opt-zwei', 'opt-telemetrie', 'opt-online', 'opt-studie', 'opt-addon'];
+  const OPT_KACHEL_ERW = ['opt-vibration', 'opt-ghosts', 'opt-npcbox', 'opt-safetycar', 'opt-zwei', 'opt-telemetrie', 'opt-online', 'opt-studie', 'opt-addon'];
   // Zeilen nur fuer das echte Auto (im Modus Virtuell ausgeblendet).
   const OPT_NUR_ECHT = ['setting-ontrack', 'setting-battery-comp', 'setting-battery-ref', 'setting-announce-battery', 'setting-announce-battery-crit', 'pit-trigger'];
   // Regler ohne sinnvolle Werkseinstellung (kein Punkt, kein Zuruecksetzen).
   const OPT_OHNE_WERK = ['setting-sprache', 'setting-announce-stand-browser-voice', 'setting-announce-stand-browser-voice-key', 'ghost-motor', 'mw-cyl',
     'sess-plot-pick', 'race-wx-seed', 'sim-ghosts', 'sim-laps', 'sim-fast'];
   // Seiten mit Zuruecksetzen-Knopf.
-  const OPT_SEITEN = ['sub-opt-general', 'sub-opt-feel', 'sub-opt-sound', 'sub-opt-ansagen', 'sub-opt-vibration', 'sub-opt-ghosts', 'sub-opt-safetycar', 'tab-control'];
+  const OPT_SEITEN = ['sub-opt-general', 'sub-opt-feel', 'sub-opt-sound', 'sub-opt-ansagen', 'sub-opt-vibration', 'sub-opt-ghosts', 'sub-opt-npcbox', 'sub-opt-safetycar', 'tab-control'];   // v1.8.105: NPC-Boxenstopp
 
   function optStufe() { try { const v = localStorage.getItem(OPT_STUFE_STORE); return v === 'einfach' ? 'einfach' : 'erweitert'; } catch (e) { return 'erweitert'; } }
   function optStufeGewaehlt() { try { return !!localStorage.getItem(OPT_STUFE_STORE); } catch (e) { return true; } }

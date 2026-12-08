@@ -4,9 +4,9 @@
  "quelle": "Karosserie von Vehicle World (Designerin Revantika), Innenraum, Fahrer, Kamera und Aufbau von Gnen54, 1:50 für das Carrera-HYBRID-Chassis, ×50 auf Originalgröße",
  "lizenz": "siehe LIZENZ.txt",
  "koordinaten": "m; +x links, +y oben, +z vorn",
- "ecken": 1095724,
- "indizes": 4998549,
- "indexAb": 35063168,
+ "ecken": 169578,
+ "indizes": 839958,
+ "indexAb": 5426496,
  "schritt": 32,
  "schatten": "shadow.png",
  "lichter": {
@@ -172,248 +172,128 @@
    "gruppe": "auto",
    "tex": "caravelle_weiss.png",
    "ecke0": 0,
-   "ecken": 50325,
+   "ecken": 65535,
    "index0": 0,
-   "indizes": 269736
+   "indizes": 350211
   },
   {
    "name": "Karosserie 2",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "caravelle_weiss.png",
-   "ecke0": 50325,
-   "ecken": 53939,
-   "index0": 269736,
-   "indizes": 269697
-  },
-  {
-   "name": "Karosserie 3",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "caravelle_weiss.png",
-   "ecke0": 104264,
-   "ecken": 59447,
-   "index0": 539433,
-   "indizes": 268815
-  },
-  {
-   "name": "Karosserie 4",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "caravelle_weiss.png",
-   "ecke0": 163711,
-   "ecken": 57907,
-   "index0": 808248,
-   "indizes": 269271
-  },
-  {
-   "name": "Karosserie 5",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "caravelle_weiss.png",
-   "ecke0": 221618,
-   "ecken": 58900,
-   "index0": 1077519,
-   "indizes": 269397
-  },
-  {
-   "name": "Karosserie 6",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "caravelle_weiss.png",
-   "ecke0": 280518,
-   "ecken": 55307,
-   "index0": 1346916,
-   "indizes": 269289
-  },
-  {
-   "name": "Karosserie 7",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "caravelle_weiss.png",
-   "ecke0": 335825,
-   "ecken": 59830,
-   "index0": 1616205,
-   "indizes": 269517
-  },
-  {
-   "name": "Karosserie 8",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "caravelle_weiss.png",
-   "ecke0": 395655,
-   "ecken": 54549,
-   "index0": 1885722,
-   "indizes": 269502
-  },
-  {
-   "name": "Karosserie 9",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "caravelle_weiss.png",
-   "ecke0": 450204,
-   "ecken": 54950,
-   "index0": 2155224,
-   "indizes": 269610
-  },
-  {
-   "name": "Karosserie 10",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "caravelle_weiss.png",
-   "ecke0": 505154,
-   "ecken": 53986,
-   "index0": 2424834,
-   "indizes": 269724
-  },
-  {
-   "name": "Karosserie 11",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "caravelle_weiss.png",
-   "ecke0": 559140,
-   "ecken": 54813,
-   "index0": 2694558,
-   "indizes": 269736
-  },
-  {
-   "name": "Karosserie 12",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "caravelle_weiss.png",
-   "ecke0": 613953,
-   "ecken": 56961,
-   "index0": 2964294,
-   "indizes": 269412
-  },
-  {
-   "name": "Karosserie 13",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "caravelle_weiss.png",
-   "ecke0": 670914,
-   "ecken": 56031,
-   "index0": 3233706,
-   "indizes": 269346
-  },
-  {
-   "name": "Karosserie 14",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "caravelle_weiss.png",
-   "ecke0": 726945,
-   "ecken": 54846,
-   "index0": 3503052,
-   "indizes": 269622
+   "ecke0": 65535,
+   "ecken": 50822,
+   "index0": 350211,
+   "indizes": 275352
   },
   {
    "name": "Dach",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "caravelle_schwarz.png",
-   "ecke0": 781791,
-   "ecken": 47709,
-   "index0": 3772674,
-   "indizes": 192624
+   "ecke0": 116357,
+   "ecken": 7915,
+   "index0": 625563,
+   "indizes": 31932
   },
   {
    "name": "Innenraum",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "caravelle_innen.png",
-   "ecke0": 829500,
-   "ecken": 15578,
-   "index0": 3965298,
-   "indizes": 49908
+   "ecke0": 124272,
+   "ecken": 2831,
+   "index0": 657495,
+   "indizes": 8274
   },
   {
    "name": "Armaturenbrett",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "caravelle_innen.png",
-   "ecke0": 845078,
-   "ecken": 53696,
-   "index0": 4015206,
-   "indizes": 253164
+   "ecke0": 127103,
+   "ecken": 8067,
+   "index0": 665769,
+   "indizes": 41976
   },
   {
    "name": "Fahrer",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "caravelle_fahrer.png",
-   "ecke0": 898774,
-   "ecken": 40884,
-   "index0": 4268370,
-   "indizes": 140928
+   "ecke0": 135170,
+   "ecken": 4803,
+   "index0": 707745,
+   "indizes": 23364
   },
   {
    "name": "Chassis",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "caravelle_chassis.png",
-   "ecke0": 939658,
-   "ecken": 15279,
-   "index0": 4409298,
-   "indizes": 70410
+   "ecke0": 139973,
+   "ecken": 3004,
+   "index0": 731109,
+   "indizes": 11670
   },
   {
    "name": "Scheiben",
    "rolle": "glas",
    "gruppe": "auto",
    "tex": "caravelle_glas.png",
-   "ecke0": 954937,
-   "ecken": 18940,
-   "index0": 4479708,
-   "indizes": 109290
+   "ecke0": 142977,
+   "ecken": 3425,
+   "index0": 742779,
+   "indizes": 18120
   },
   {
    "name": "Rücklichter",
    "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "caravelle_ruecklicht.png",
-   "ecke0": 973877,
-   "ecken": 2446,
-   "index0": 4588998,
-   "indizes": 13893
+   "ecke0": 146402,
+   "ecken": 879,
+   "index0": 760899,
+   "indizes": 4500
   },
   {
    "name": "Scheinwerfer",
    "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "caravelle_reflektor.png",
-   "ecke0": 976323,
-   "ecken": 3322,
-   "index0": 4602891,
-   "indizes": 18507
+   "ecke0": 147281,
+   "ecken": 979,
+   "index0": 765399,
+   "indizes": 4497
   },
   {
    "name": "Scheinwerferglas",
    "rolle": "scheinwerferglas",
    "gruppe": "auto",
    "tex": "caravelle_scheinwerfer.png",
-   "ecke0": 979645,
-   "ecken": 3322,
-   "index0": 4621398,
-   "indizes": 18507
+   "ecke0": 148260,
+   "ecken": 979,
+   "index0": 769896,
+   "indizes": 4497
   },
   {
    "name": "Diffusor/Auspuff (Käfer)",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "caravelle_schwarz.png",
-   "ecke0": 982967,
+   "ecke0": 149239,
    "ecken": 1333,
-   "index0": 4639905,
+   "index0": 774393,
    "indizes": 4500
   },
   {
    "name": "Kennzeichen",
    "rolle": "karosserie",
    "gruppe": "auto",
-   "tex": "caravelle_kennzeichen.png",
-   "ecke0": 984300,
+   "tex": "caravelle_kennzeichen.webp",
+   "ecke0": 150572,
    "ecken": 8,
-   "index0": 4644405,
+   "index0": 778893,
    "indizes": 12
   },
   {
@@ -422,10 +302,10 @@
    "gruppe": "rad",
    "achse": "vorn",
    "tex": "caravelle_reifen.png",
-   "ecke0": 984308,
-   "ecken": 55692,
-   "index0": 4644417,
-   "indizes": 162927
+   "ecke0": 150580,
+   "ecken": 8532,
+   "index0": 778905,
+   "indizes": 27015
   },
   {
    "name": "Felge vorn",
@@ -433,10 +313,10 @@
    "gruppe": "rad",
    "achse": "vorn",
    "tex": "caravelle_felge.png",
-   "ecke0": 1040000,
-   "ecken": 27782,
-   "index0": 4807344,
-   "indizes": 88998
+   "ecke0": 159112,
+   "ecken": 4875,
+   "index0": 805920,
+   "indizes": 14754
   },
   {
    "name": "Reifen hinten",
@@ -444,10 +324,10 @@
    "gruppe": "rad",
    "achse": "hinten",
    "tex": "caravelle_reifen.png",
-   "ecke0": 1067782,
-   "ecken": 2708,
-   "index0": 4896342,
-   "indizes": 13044
+   "ecke0": 163987,
+   "ecken": 1025,
+   "index0": 820674,
+   "indizes": 4500
   },
   {
    "name": "Felge hinten",
@@ -455,12 +335,24 @@
    "gruppe": "rad",
    "achse": "hinten",
    "tex": "caravelle_felge.png",
-   "ecke0": 1070490,
-   "ecken": 25234,
-   "index0": 4909386,
-   "indizes": 89163
+   "ecke0": 165012,
+   "ecken": 4566,
+   "index0": 825174,
+   "indizes": 14784
   }
  ],
  "perf": "auto_perf",
- "steckbrief": {"charakter": {"de": "Schwer und hoch: gutmütig, neigt sich aber deutlich in Kurven. Früh bremsen.", "en": "Heavy and tall: good-natured, but leans clearly in corners. Brake early.", "es": "Pesado y alto: noble, pero se inclina mucho en curva. Frena pronto."}, "motor": {"de": "Boxer-Sechszylinder, sportlicher Bulli nach Oettinger", "en": "Flat six, sporty van in Oettinger style", "es": "Bóxer de seis cilindros, furgoneta deportiva al estilo Oettinger"}}
+ "steckbrief": {
+  "charakter": {
+   "de": "Schwer und hoch: gutmütig, neigt sich aber deutlich in Kurven. Früh bremsen.",
+   "en": "Heavy and tall: good-natured, but leans clearly in corners. Brake early.",
+   "es": "Pesado y alto: noble, pero se inclina mucho en curva. Frena pronto."
+  },
+  "motor": {
+   "de": "Boxer-Sechszylinder, sportlicher Bulli nach Oettinger",
+   "en": "Flat six, sporty van in Oettinger style",
+   "es": "Bóxer de seis cilindros, furgoneta deportiva al estilo Oettinger"
+  }
+ },
+ "lodVoll": "v1.8.78: 279986 statt 1666183 Dreiecke (tools/modell_klein.py)"
 }

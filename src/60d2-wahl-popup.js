@@ -1,0 +1,220 @@
+  // ============ WAHL-POPUPS DER VIRTUELLEN GARAGE (Kachelraster, v1.8.70, WIP) ==========================
+  //
+  // v1.8.70 BESTELLT: "Strecken-Popup im virtuellen fahren mit kacheln und bildern der streckenlayouts ersetzen. Außerdem in
+  // virtueller garage so ein popup für die fahrzeugwahl machen statt pfeile links/rechts. also, ich drücke auf das fahrzeug
+  // thumbnail, dann wähle ich aus allen bildern der autos aus (hoch und runterscrollen) und dann wähle ich die farbe aus aus
+  // einem weiteren grid."
+  //
+  // Zwei Popups mit demselben Kachelraster:
+  //   1. Strecke (vfStreckePopupOeffnen in 60d-virtuell.js): je Kachel das Layout von oben und der Name. Das Bild wird aus den
+  //      Daten der Strecke selbst gezeichnet (Mittellinie bzw. Teile, derselbe Zeichner wie das Ladebild: vfLadeKarteSvg), die
+  //      Editor-Strecke also immer in ihrem aktuellen Stand, und je Strecke gemerkt (vfStreckenBildCache).
+  //   2. Fahrzeug (#vf-auto-popup): erst alle Autos (vorschau.webp und Name, hoch und runter scrollbar), dann ein zweites Raster
+  //      mit den Farben und Lackierungen des gewaehlten Autos. Erst die Farbe uebernimmt Auto und Farbe zusammen; hat ein Auto
+  //      nur eine Farbe, entfaellt das zweite Raster. Zurueck aus dem Farbraster fuehrt ins Autoraster.
+  //
+  // Bedienung: Tippen/Maus (Kachel anklicken, daneben tippen schliesst), Tastatur (Esc) und Gamepad: jede Kachel ist ein
+  // .k-knopf, die Menuefuehrung (50b-menu-nav.js) schaltet im Container deshalb in den Kachelmodus (raeumliches Steuerkreuz,
+  // Bestaetigen waehlt, Kreis = konsoleZurueck schliesst bzw. geht eine Stufe zurueck).
+
+  // Eine Kachel: Bild (HTML oder URL), Name, Marke fuer die aktuelle Wahl.
+  function vfWahlKachel(opt) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'k-knopf vf-gk' + (opt.aktuell ? ' aktuell' : '');
+    Object.keys(opt.daten || {}).forEach((k) => { b.dataset[k] = opt.daten[k]; });
+    if (opt.aktuell) b.setAttribute('aria-current', 'true');
+    if (opt.titel) b.title = opt.titel;
+    const bild = document.createElement('span');
+    bild.className = 'vf-gk-bild';
+    if (opt.bildUrl) {
+      const img = document.createElement('img');
+      img.alt = ''; img.loading = 'lazy'; img.decoding = 'async'; img.draggable = false;
+      img.src = opt.bildUrl;
+      img.onerror = () => { img.style.visibility = 'hidden'; };
+      bild.appendChild(img);
+    } else if (opt.bildHtml) bild.innerHTML = opt.bildHtml;
+    if (opt.bildStil) bild.style.cssText += opt.bildStil;
+    b.appendChild(bild);
+    const n = document.createElement('span');
+    n.className = 'vf-gk-name';
+    n.setAttribute('data-i18n-skip', '');
+    n.textContent = opt.name;
+    b.appendChild(n);
+    if (opt.aktuell) { const h = document.createElement('span'); h.className = 'vf-gk-haken'; h.textContent = '✓'; b.appendChild(h); }
+    b.onclick = opt.onclick;
+    return b;
+  }
+  // Das Popup selbst (einmal im Dokument): Kopf, scrollbares Raster, Knopf unten. Gibt { raster, zu } zurueck.
+  // v1.8.95: ohneWip = true laesst die WIP-Marke weg (Rennmodus-Popup, 70c-renntyp-wahl.js).
+  function vfWahlGeruest(f, titel, untertitel, zuText, zuFn, ohneWip) {
+    f.innerHTML = '<div class="k-pause-dialog vf-gp-dialog"><h2></h2><div class="vf-gp-unter" hidden></div><div class="vf-gp-raster" tabindex="-1"></div></div>';
+    const d = f.firstChild;
+    d.querySelector('h2').innerHTML = t(titel) + (ohneWip ? '' : ' <span class="wip-tag">WIP</span>');
+    if (untertitel) { const u = d.querySelector('.vf-gp-unter'); u.hidden = false; u.setAttribute('data-i18n-skip', ''); u.textContent = untertitel; }
+    const zu = document.createElement('button');
+    zu.type = 'button'; zu.className = 'k-knopf vf-gp-zu'; zu.textContent = zuText;
+    zu.onclick = zuFn;
+    d.appendChild(zu);
+    return { raster: d.querySelector('.vf-gp-raster'), zu };
+  }
+  // Auswahl in der Menuefuehrung auf die i-te Kachel setzen (die Kacheln sind die Zeilen, in DOM-Reihenfolge).
+  function vfWahlFokus(idx, f) {
+    if (typeof menuNavEnsureContext !== 'function' || (f && f.hidden)) return;   // erst wenn das Popup sichtbar ist (sonst gilt noch die Garage)
+    menuNavEnsureContext();
+    menuNavIndex = Math.max(0, idx); menuNavGezeigt = true; menuNavArmed = false; menuNavRender();
+  }
+
+  // ---- Streckenbilder ------------------------------------------------------------------------------------------------
+  // Je Strecke das SVG des Layouts von oben. Die gebaute Bahn wird nach ihrem Code gemerkt (ein Eintrag, aendert sich der
+  // Code, wird neu gezeichnet), die freien Strecken je Schluessel (die Mittellinie wird dafuer auf hoechstens 480 Punkte
+  // ausgeduennt: ein Kachelbild braucht keine 3000 Segmente).
+  const vfStreckenBildCache = {};
+  function vfStreckenBildDuenn(pts) {
+    const n = pts.length, schritt = Math.max(1, Math.ceil(n / 480));
+    if (schritt === 1) return pts;
+    const r = [];
+    for (let i = 0; i < n; i += schritt) r.push(pts[i]);
+    return r;
+  }
+  // Editor-Strecke: ihre Teile, sonst (noch nichts gebaut) die Ersatzstrecke Balkonia wie die Strecken-Kachel auf FAHREN.
+  function vfEditorBahnTeile() {
+    let tiles = null, ersatz = false;
+    try { if (typeof currentTrackTiles !== 'undefined' && currentTrackTiles.length >= 3) tiles = currentTrackTiles; } catch (e) { tiles = null; }
+    if (!tiles) {
+      // v1.8.105: die Ersatzstrecke der neuesten echten Zeiten (vfErsatzCode), sonst Balkonia.
+      try { const p = codeToTrack(vfErsatzCode()); if (p && p.tiles && p.tiles.length >= 3) { tiles = p.tiles; ersatz = true; } } catch (e) { /* ohne */ }
+    }
+    return { tiles, ersatz };
+  }
+  function vfStreckenBildSvg(k) {
+    if (k) {
+      if (vfStreckenBildCache[k]) return vfStreckenBildCache[k];
+      const D = typeof vfFreiCache !== 'undefined' ? vfFreiCache[k] : null;
+      if (!D || !D.pts) return '';
+      let svg = '';
+      try { svg = vfLadeKarteSvg(null, vfStreckenBildDuenn(vfSchliessstelle(D.pts))); } catch (e) { svg = ''; }
+      if (svg) vfStreckenBildCache[k] = svg;
+      return svg;
+    }
+    const E = vfEditorBahnTeile();
+    if (!E.tiles) return '';
+    let code = '';
+    try { code = (E.ersatz ? 'ersatz:' : '') + trackToCode(E.tiles, E.ersatz ? 0 : trackRotationDeg); } catch (e) { code = E.tiles.length + ''; }
+    const c = vfStreckenBildCache[''];
+    if (c && c.code === code) return c.svg;
+    let svg = '';
+    try { svg = vfLadeKarteSvg(E.tiles, null); } catch (e) { svg = ''; }
+    if (svg) vfStreckenBildCache[''] = { code, svg };
+    return svg;
+  }
+
+  // ---- Fahrzeugwahl ---------------------------------------------------------------------------------------------------
+  let vfAutoPopupStufe = 'auto';   // 'auto' = Raster der Fahrzeuge, 'farbe' = Raster der Farben des gewaehlten Fahrzeugs
+  let vfAutoPopupAuto = '';        // das Fahrzeug, dessen Farben gerade gezeigt werden
+  function vfAutoPopupOffen() { const f = document.getElementById('vf-auto-popup'); return !!(f && !f.hidden); }
+  function vfAutoPopupZu() {
+    const f = document.getElementById('vf-auto-popup');
+    if (!f || f.hidden) return false;
+    f.hidden = true;
+    vfAutoPopupStufe = 'auto'; vfAutoPopupAuto = '';
+    if (typeof menuNavEnsureContext === 'function') { menuNavEnsureContext(); menuNavRender(); }
+    return true;
+  }
+  // Kreis / Esc: aus dem Farbraster ins Autoraster, aus dem Autoraster raus. true = es war offen.
+  function vfAutoPopupZurueck() {
+    if (!vfAutoPopupOffen()) return false;
+    if (vfAutoPopupStufe === 'farbe') { vfAutoPopupZeichnen('auto', vfAutoPopupAuto); return true; }
+    return vfAutoPopupZu();
+  }
+  // Fahrzeug UND Farbe uebernehmen (erst jetzt, nicht schon bei der Wahl des Fahrzeugs), Popup zu, Garage neu.
+  function vfAutoPopupUebernehmen(autoId, o) {
+    try { localStorage.setItem(VF_AUTO_STORE, autoId); } catch (e) { /* egal */ }
+    // vfLivreeSetzen merkt sich die Lackierung zum gewaehlten Auto: erst das Auto setzen, dann Farbe/Lackierung.
+    vfLackSetzen(o ? o.v : ''); vfLivreeSetzen(o ? o.livree : '');
+    vfAutoPopupZu();
+    vfGarageNeu();
+  }
+  function vfAutoPopupFarbBild(autoId, o) {
+    // v1.8.95 BESTELLT: "Dafuer sollten auch die Vorschaubilder angezeigt werden." Autos mit Vorgabe-Lackierung (Mustang,
+    // Porsche) zeigen je Lackierung und fuer Original das Vorschaubild des Autos statt der Textur.
+    if (VF_LIVREE_VORGABE[autoId] && !o.v) return { bildUrl: vfLivreeVorschauUrl(autoId, o.livree) };
+    if (o.livree) {
+      const L = VF_LIVREEN_TEX[autoId] && VF_LIVREEN_TEX[autoId][o.livree];
+      if (L) return { bildStil: 'background:#222 url("' + vfModellPfad(autoId) + L + '") center/cover no-repeat;' };
+      return { bildStil: 'background:repeating-linear-gradient(135deg,#d8d8d8 0 10px,#2a2a2a 10px 20px);' };
+    }
+    if (o.v) return { bildStil: 'background:linear-gradient(135deg,rgba(255,255,255,.22),rgba(0,0,0,.28)),' + o.v + ';' };
+    return { bildStil: 'background:linear-gradient(135deg,#c8102e 0%,#0057b8 50%,#e8e8e8 100%);' };
+  }
+  // Die Textur je Lackierung (auto.json livree.list[].tex) fuer das Farbfeld; wird beim ersten Oeffnen gelesen.
+  const VF_LIVREEN_TEX = {};
+  function vfAutoPopupLivreenLesen(autoId, danach) {
+    if (!VF_LIVREES[autoId] || VF_LIVREEN_TEX[autoId]) { danach(); return; }
+    fetch(vfModellPfad(autoId) + 'auto.json').then((r) => (r.ok ? r.json() : null)).then((m) => {
+      const z = {};
+      ((m && m.livree && m.livree.list) || []).forEach((l) => { if (l.id && l.tex) z[l.id] = l.tex; });
+      VF_LIVREEN_TEX[autoId] = z;
+    }).catch(() => { VF_LIVREEN_TEX[autoId] = {}; }).then(danach);
+  }
+  function vfAutoPopupZeichnen(stufe, autoId) {
+    const f = document.getElementById('vf-auto-popup');
+    if (!f) return;
+    vfAutoPopupStufe = stufe; vfAutoPopupAuto = autoId || '';
+    if (stufe === 'farbe') {
+      const opts = vfLackOptionen(autoId);
+      const jetzt = autoId === vfAutoWahl() ? vfLackIndex(autoId) : -1;
+      const G = vfWahlGeruest(f, 'Farbe wählen', vfAutoName(autoId), t('Zurück'), () => vfAutoPopupZurueck());
+      opts.forEach((o, i) => {
+        G.raster.appendChild(vfWahlKachel(Object.assign({
+          daten: { farbe: String(i) }, name: t(o.n), aktuell: i === jetzt,
+          onclick: () => vfAutoPopupUebernehmen(autoId, o),
+        }, vfAutoPopupFarbBild(autoId, o))));
+      });
+      if (typeof i18nApply === 'function') i18nApply(f);
+      vfWahlFokus(Math.max(0, jetzt), f);
+      // Die Lackierungs-Texturen werden nachgeladen (sie sind nur fuer die Farbfelder): danach neu zeichnen, aber nur,
+      // wenn man noch im selben Raster steht.
+      if (VF_LIVREES[autoId] && !VF_LIVREEN_TEX[autoId]) {
+        vfAutoPopupLivreenLesen(autoId, () => { if (vfAutoPopupOffen() && vfAutoPopupStufe === 'farbe' && vfAutoPopupAuto === autoId) vfAutoPopupZeichnen('farbe', autoId); });
+      }
+      return;
+    }
+    const liste = vfAutoListe(), jetzt = vfAutoWahl();
+    const G = vfWahlGeruest(f, 'Fahrzeug wählen', '', t('Schließen'), () => vfAutoPopupZu());
+    liste.forEach((a) => {
+      G.raster.appendChild(vfWahlKachel({
+        daten: { auto: a.v }, name: a.name, titel: a.name, aktuell: a.v === jetzt, bildUrl: vfVorschauUrl(a.v),
+        onclick: () => {
+          // Nur eine Farbe: nichts mehr zu waehlen, das Fahrzeug gilt gleich (mit der aktuellen Farbe).
+          const o = vfLackOptionen(a.v);
+          if (o.length <= 1) vfAutoPopupUebernehmen(a.v, o[0] || null);
+          else vfAutoPopupZeichnen('farbe', a.v);
+        },
+      }));
+    });
+    if (typeof i18nApply === 'function') i18nApply(f);
+    vfWahlFokus(Math.max(0, liste.findIndex((a) => a.v === jetzt)), f);
+  }
+  function vfAutoPopupOeffnen() {
+    let f = document.getElementById('vf-auto-popup');
+    if (!f) {
+      f = document.createElement('div');
+      f.className = 'k-pause vf-gp'; f.id = 'vf-auto-popup'; f.hidden = true;
+      f.setAttribute('role', 'dialog'); f.setAttribute('aria-modal', 'true');
+      f.addEventListener('click', (e) => { if (e.target === f) vfAutoPopupZu(); });
+      document.body.appendChild(f);
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && vfAutoPopupOffen()) { e.preventDefault(); e.stopImmediatePropagation(); vfAutoPopupZurueck(); }
+      }, true);
+      if (typeof i18nOnLangChange === 'function') i18nOnLangChange(() => { if (vfAutoPopupOffen()) vfAutoPopupZeichnen(vfAutoPopupStufe, vfAutoPopupAuto); });
+    }
+    vfAutoPopupZeichnen('auto', '');
+    f.hidden = false;
+    if (typeof menuNavEnsureContext === 'function') {
+      // hidden=false erst nach dem Zeichnen: jetzt gilt der Container, Auswahl auf das aktuelle Fahrzeug neu setzen.
+      const liste = vfAutoListe(), jetzt = vfAutoWahl();
+      vfWahlFokus(Math.max(0, liste.findIndex((a) => a.v === jetzt)));
+    }
+    return true;
+  }

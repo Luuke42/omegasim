@@ -169,6 +169,9 @@
     if (typeof karFensterOffen === 'function' && karFensterOffen()) { karSchliessen(); return true; }
     if (typeof zlFensterOffen === 'function' && zlFensterOffen()) { zlFensterSchliessen(); return true; }
     if (typeof vfStreckePopupOffen === 'function' && vfStreckePopupOffen()) { vfStreckePopupZu(); return true; }
+    // v1.8.70: Farbwahl -> Fahrzeugwahl -> zu.
+    if (typeof vfAutoPopupOffen === 'function' && vfAutoPopupOffen()) { vfAutoPopupZurueck(); return true; }
+    if (typeof renntypPopupOffen === 'function' && renntypPopupOffen()) { renntypPopupZu(); return true; }   // v1.8.95
     // Challenge-Karte im Vollbild: Kreis verkleinert sie, statt die Unterseite zu schliessen.
     if (typeof chKarteVollOffen === 'function' && chKarteVollOffen()) {
       if (typeof chKarteVoll === 'function') chKarteVoll();
@@ -616,7 +619,12 @@
     konsoleZeichnen();
   }
   // v1.7.22: Auswahl der Strecke fuer die virtuelle Fahrt (gebaute Bahn oder eine freie Strecke), Haken an der aktuellen.
+  // v1.8.95 BESTELLT: "Im virtuellen Fahren Menü "TRACK": Wenn ich draufklicke, zeige nicht eine Liste der Strecken an sondern
+  // kacheln mit bilder von den Layouts (so ähnlich wie bei der Fahrzeugauswahl)." Die Garage oeffnete das Kachel-Popup schon
+  // (v1.8.70), die Kachel STRECKE auf FAHREN aber noch diese Knopfliste. Jetzt oeffnet auch sie vfStreckePopupOeffnen(); die
+  // Liste bleibt nur als Rueckfall, falls das Popup fehlt.
   function konsoleStreckeWaehlen() {
+    if (typeof vfStreckePopupOeffnen === 'function') { vfStreckePopupOeffnen(); return; }
     if (typeof vfStreckenListe !== 'function') return;
     const jetzt = vfFreiWahl();
     const knoepfe = vfStreckenListe().map((k) => {
@@ -1043,7 +1051,15 @@
     // v1.7.22 BESTELLT: "Bei BUILT TRACK soll immer direkt die gebaute Strecke angezeigt werden. Wenn keine da ist, zeig
     // die Fallbackstrecke an (auch im REAL modus)." Ohne gebaute Bahn zeigt die Kachel Balkonia (VF_ERSATZ_CODE).
     let vorschauTiles = teileAn >= 3 ? currentTrackTiles : null, ersatzVorschau = false;
-    if (!vorschauTiles) { try { const p = codeToTrack(VF_ERSATZ_CODE); if (p && p.tiles && p.tiles.length >= 3) { vorschauTiles = p.tiles; ersatzVorschau = true; } } catch (e) { /* ohne */ } }
+    // v1.8.105: Ersatzstrecke = Strecke der neuesten echten Zeiten mit Boxengasse (vfErsatzCode), sonst Balkonia.
+    let ersatzCode = '', ersatzName = t('Ersatzstrecke Balkonia');
+    if (!vorschauTiles) {
+      try {
+        ersatzCode = vfErsatzCode();
+        const p = codeToTrack(ersatzCode);
+        if (p && p.tiles && p.tiles.length >= 3) { vorschauTiles = p.tiles; ersatzVorschau = true; ersatzName = vfErsatzName(); }
+      } catch (e) { /* ohne */ }
+    }
     const vorschauAn = (vfM ? !vfK : bahn) && !!vorschauTiles && typeof renderTrackPreview === 'function';
     const faStrecke = $('fa-strecke');
     if (faStrecke) faStrecke.classList.toggle('k-vorschau', vorschauAn || !!vfFreiKarte);
@@ -1051,7 +1067,7 @@
     // setzen, wenn es sich geaendert hat: die Daten-URL ist einige hundert KB lang.
     let bildNeu;
     if (vorschauAn) {
-      try { bildNeu = ersatzVorschau ? 'karte:ersatz' : 'karte:' + trackToCode(currentTrackTiles, trackRotationDeg); }
+      try { bildNeu = ersatzVorschau ? 'karte:ersatz:' + ersatzCode : 'karte:' + trackToCode(currentTrackTiles, trackRotationDeg); }
       catch (e) { bildNeu = 'karte'; }
     } else {
       bildNeu = !bahn && foto ? 'foto:' + foto.length : (bahn ? 'strecke-bahn' : 'strecke-frei');
@@ -1079,9 +1095,9 @@
     }
     kZeilen($('fa-strecke-info'), vfM
       ? [[t('Fahrtrichtung'), typeof vfGegenAn === 'function' && vfGegenAn() ? t('Gegenrichtung') : t('Normal')],
-         vfK ? [t('Strecke'), t('nur virtuell')] : ersatzVorschau ? [t('Strecke'), t('Ersatzstrecke Balkonia')] : [t('Teile'), String(kTeile())]]
+         vfK ? [t('Strecke'), t('nur virtuell')] : ersatzVorschau ? [t('Strecke'), ersatzName] : [t('Teile'), String(kTeile())]]
       : bahn
-      ? (ersatzVorschau ? [[t('Strecke'), t('Ersatzstrecke Balkonia')], ['Code', '–']] : [[t('Teile'), String(kTeile())], ['Code', kCode() || '–']])
+      ? (ersatzVorschau ? [[t('Strecke'), ersatzName], ['Code', '–']] : [[t('Teile'), String(kTeile())], ['Code', kCode() || '–']])
       : [[t('Modus'), t('Ausdruck, ohne Bahn')], [t('Streckenfoto'), foto ? t('hochgeladen') : t('keins')]]);
     // v0.9.45 BESTELLT: "zeige im FAHREN-Menue in der Streckenkachel (wenn sie auf Bahn
     // eingestellt ist) 'Raum' an".
@@ -1359,7 +1375,11 @@
       if (e.target.closest('.k-kk, .k-kopf')) { konsoleQuadWechsel(quad, 1); return; }
       oeffnen();
     };
-    kn('fa-renn', kachelKlick('renntyp', () => konsoleZeige('control')));
+    // v1.8.95 BESTELLT: "Wenn ich im Fahren Bildschirm (virtuell und echt) auf RACE OPTIONS klicke, dann öffne erst ein Fenster
+    // mit den verfügbaren Rennmodi. Zeige darunter dann einen Button an mit "Erweiterte Einstellungen"." Bild und Knopf
+    // Rennoptionen oeffnen das Kachel-Popup (70c-renntyp-wahl.js), von dort geht es auf die bisherige Seite.
+    const rennOptionen = () => { if (typeof renntypPopupOeffnen === 'function') renntypPopupOeffnen(); else konsoleZeige('control'); };
+    kn('fa-renn', kachelKlick('renntyp', rennOptionen));
     // v1.6.23: im Modus Virtuell oeffnet das Bild die Optionen der virtuellen Fahrt (dort auch Strecke und Richtung).
     // v1.7.22 BESTELLT: "Wenn ich auf die TRACK Kachel druecke im virtuellen Modus, soll sich eine Auswahl oeffnen zwischen
     // BUILT TRACK und den Toernerrings." (vorher: virtuelle Garage).
@@ -1374,7 +1394,7 @@
     // v1.7.8: unten links das Tutorial (echt: das gefuehrte vom Startbildschirm, virtuell: K_VIRTUELL); die Meisterschaft
     // und die Karriere sind Knoepfe in der Rennoptionen-Kachel.
     kn('fa-profil', () => { if (fahrModusVirtuell()) konsoleTourStart(K_VIRTUELL); else tutorialStarten(); });
-    kn('fa-rennopt', () => konsoleZeige('control'));   // v1.7.10 BESTELLT: eigener Knopf Rennoptionen (wie ein Tipp aufs Bild)
+    kn('fa-rennopt', () => rennOptionen());   // v1.7.10 BESTELLT: eigener Knopf Rennoptionen (wie ein Tipp aufs Bild); v1.8.95 Popup
     kn('fa-meister', () => meisterOeffnen());
     kn('fa-karriere', () => { if (typeof karOeffnen === 'function') karOeffnen(); });
     // v1.0.45 BESTELLT: "Reinigungsfahrzeug starten" im Autos- und Strecken-Menue.

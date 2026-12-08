@@ -14,24 +14,24 @@
    "variante": 0,
    "tex": 0,
    "ecke0": 0,
-   "ecken": 11521,
+   "ecken": 5809,
    "index0": 0,
-   "indizes": 16269,
+   "indizes": 7701,
    "stufe": "q"
   },
   {
    "name": "palette",
    "variante": 0,
    "tex": 0,
-   "ecke0": 11521,
-   "ecken": 8036,
-   "index0": 16269,
-   "indizes": 11124,
+   "ecke0": 5809,
+   "ecken": 5240,
+   "index0": 7701,
+   "indizes": 6930,
    "stufe": "p"
   }
  ],
- "ecken": 19557,
- "indizes": 27393,
+ "ecken": 11049,
+ "indizes": 14631,
  "groesse": {
   "breite": 1,
   "tiefe": 1,
@@ -41,7 +41,7 @@
  "autor": "OpenStreetMap contributors",
  "lizenz": "ODbL",
  "dreiecke": {
-  "q": 5423,
-  "p": 3708
+  "q": 2567,
+  "p": 2310
  }
 }

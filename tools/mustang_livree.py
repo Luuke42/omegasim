@@ -14,8 +14,15 @@ aufgefuellt, damit keine Naehte blitzen). Nachgebaut nach der alten Folie (Vorst
     rot/weissen Kanten; Heckdeckel mit hellblauen Pfeilen; navy Schraffur unten an den Tueren, rote Gurtlinie vorn;
   - schwarz: Front zwischen den Scheinwerfern und um den Kuehlergrill, Frontlippe, Schweller, Heckblende zwischen den
     Ruecklichtern, Diffusor.
-Dazu die Lackierung "Indigo" (mustanggt3_livree_indigo.jpg; BESTELLT mit Foto: "Also build this livery", Mustang
-GT3 #64), siehe farbe64. Keine Schriftzuege, Nummern oder Logos; auch die Reifenflanken (mustanggt3_tire.jpg) verlieren ihre Markenschrift.
+Dazu die Lackierung "Indigo" (mustanggt3_livree_indigo.jpg; BESTELLT mit Foto: "Also build this livery"), siehe
+farbe_indigo.
+
+v1.8.95 BESTELLT mit acht Fotos: "Replace the liveries of the ford and porsche cars with these. look up pictures from behind
+if needed." und "Die Rueckseite des einen Ford mustangs ist uebrigens falsch (siehe bild; farbe: indigo). Bitte korrigieren.
+Indigo sollte der Default beim mustang sein." Neu: Hellblau / Weiss (#55), Schwarz / Gold (#88), Weiss / Rot / Blau (#64),
+Gelb / Schwarz (#44), Indigo mit dem Heck nach #65 (rot, weiss, Schraegstreifen); Liste LIVREEN. Ein eigenes
+gezeichnetes Pferd (pferd_maske), keine Marken, Nummern oder Namen.
+Nur einzelne Lackierungen neu malen: python tools/mustang_livree.py gelb indigo Keine Schriftzuege, Nummern oder Logos; auch die Reifenflanken (mustanggt3_tire.jpg) verlieren ihre Markenschrift.
 
 Schreibt mustanggt3_lack.jpg (Original) und mustanggt3_lack_neutral.jpg (hell fuer die Lackfarbe, die schwarzen Teile
 bleiben schwarz). Die App liest Texturen ohne Spiegelung (Zeile 0 = v 0); die UVs aus tools/usdz_glb.py +
@@ -143,45 +150,306 @@ def farbe(pos, nrm):
 
 
 INDIGO = np.array([32, 24, 70])
+# v1.8.95: Farben der neuen Lackierungen
+HELLBLAU2 = np.array([46, 184, 226]); GOLD = np.array([190, 152, 70]); GOLD_D = np.array([120, 94, 44])
+GELB = np.array([246, 206, 22]); BLAU64 = np.array([28, 96, 196]); GELB64 = np.array([248, 196, 24])
+TIEFSCHWARZ = np.array([20, 20, 23])
 
 
+# ---- v1.8.95: Hilfen fuer Schraffuren, Pinselkanten und das Pferd ------------------------------------------------------
+def rauschen(p, s, saat=0.0):
+    """Glattes Wertrauschen 0..1 an den Orten p (k,3), Massstab s in m (deterministisch)."""
+    q = p / s
+    i = np.floor(q); f = q - i
+    f = f * f * (3 - 2 * f)
+
+    def h(dx, dy, dz):
+        a = (i[:, 0] + dx) * 127.1 + (i[:, 1] + dy) * 311.7 + (i[:, 2] + dz) * 74.7 + saat * 19.19
+        return np.mod(np.sin(a) * 43758.5453, 1.0)
+    r = 0.0
+    for dx in (0, 1):
+        for dy in (0, 1):
+            for dz in (0, 1):
+                w = (f[:, 0] if dx else 1 - f[:, 0]) * (f[:, 1] if dy else 1 - f[:, 1]) * (f[:, 2] if dz else 1 - f[:, 2])
+                r = r + w * h(dx, dy, dz)
+    return r
 
 
-def farbe64(pos, nrm):
-    """Zweite Lackierung "Indigo" nach einem Foto des Nutzers (Mustang GT3 #64, ohne Nummern und Schriftzuege):
-    indigo, Heck weiss mit einem Verlauf aus weissen Linien davor, rote Heckecken, weisser Streifen unten an der
-    Seite, weisse Linie an der Frontlippe, hellblaue Schraffur auf der Haube und hinter dem Vorderrad."""
+def schraffur(s, periode, dichte):
+    """Streifen quer zur Koordinate s: Anteil dichte (0..1) je Periode gefuellt."""
+    return np.mod(s / periode, 1.0) < dichte
+
+
+def _glatt(pts, n=10, zu=True):
+    P = np.array(pts, float); k = len(P); out = []
+    for i in (range(k) if zu else range(k - 1)):
+        p0 = P[i - 1] if (zu or i > 0) else P[0]
+        p1, p2 = P[i], P[(i + 1) % k]
+        p3 = P[(i + 2) % k] if (zu or i + 2 < k) else P[-1]
+        for t in np.linspace(0, 1, n, endpoint=False):
+            t2, t3 = t * t, t * t * t
+            out.append(0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (-p0 + 3 * p1 - 3 * p2 + p3) * t3))
+    if not zu:
+        out.append(P[-1])
+    return np.array(out)
+
+
+def pferd_maske():
+    """Eigenes galoppierendes Pferd (kein Markenlogo), Blick nach rechts (+z = vorn), 1 px = 1 mm, 1000 x 640.
+    0 = Pferd, 255 = frei."""
+    from PIL import ImageDraw
+    im = Image.new('L', (1000, 640), 255); d = ImageDraw.Draw(im)
+
+    def flaeche(pts):
+        d.polygon([tuple(q) for q in _glatt(pts)], fill=0)
+
+    def bein(pts, w0, w1):
+        P = _glatt(pts, zu=False)
+        for i in range(len(P) - 1):
+            w = w0 + (w1 - w0) * i / (len(P) - 1)
+            d.line([tuple(P[i]), tuple(P[i + 1])], fill=0, width=int(w))
+            d.ellipse([P[i][0] - w / 2, P[i][1] - w / 2, P[i][0] + w / 2, P[i][1] + w / 2], fill=0)
+
+    def strich(pts, w0):
+        P = _glatt(pts, zu=False)
+        tg = np.gradient(P, axis=0); nv = np.stack([-tg[:, 1], tg[:, 0]], 1)
+        nv /= np.linalg.norm(nv, axis=1, keepdims=True) + 1e-9
+        w = (w0 / 2) * (1 - np.linspace(0, 1, len(P))) ** 0.8
+        d.polygon([tuple(q) for q in np.vstack([P + nv * w[:, None], (P - nv * w[:, None])[::-1]])], fill=0)
+    flaeche([(250, 250), (360, 232), (500, 240), (610, 225), (690, 250), (720, 320), (690, 390), (600, 400), (480, 392),
+             (360, 400), (270, 390), (215, 330)])                                                   # Rumpf
+    flaeche([(600, 250), (650, 175), (720, 110), (770, 90), (800, 120), (770, 170), (735, 250), (715, 330), (650, 320)])   # Hals
+    flaeche([(745, 92), (790, 70), (840, 92), (890, 140), (918, 178), (908, 202), (870, 204), (830, 180), (790, 160), (755, 140)])  # Kopf
+    d.polygon([(772, 82), (782, 28), (806, 78)], fill=0)                                              # Ohr
+    bein([(690, 360), (760, 420), (830, 430), (880, 470), (905, 490)], 70, 26)
+    bein([(640, 370), (680, 450), (640, 500), (600, 545), (585, 560)], 62, 24)
+    bein([(290, 350), (230, 430), (150, 480), (90, 520), (70, 535)], 90, 26)
+    bein([(360, 370), (380, 450), (330, 520), (360, 580), (372, 600)], 74, 24)
+    strich([(240, 260), (170, 250), (110, 280), (60, 340), (40, 400)], 70)                           # Schweif
+    for k, (x0, y0) in enumerate(((640, 200), (670, 160), (705, 125), (735, 100))):                   # Maehne
+        strich([(x0, y0), (x0 - 60, y0 - 25), (x0 - 130, y0 - 15), (x0 - 180, y0 + 10)], 46 - 4 * k)
+    return np.asarray(im)
+
+
+def pferd_umriss(breite=25):
+    """Nur der Umriss des Pferds (fuer Indigo, wie auf dem Foto #65 eine weisse Linie)."""
+    from PIL import ImageFilter
+    im = Image.fromarray(PFERD)
+    aussen = np.asarray(im.filter(ImageFilter.MinFilter(breite)))       # Pferd waechst (0 = Pferd)
+    innen = np.asarray(im.filter(ImageFilter.MaxFilter(3)))
+    return np.where((aussen < 128) & (innen >= 128), 0, 255).astype(np.uint8)
+
+
+PFERD = pferd_maske()
+PFERD_RAND = pferd_umriss()
+
+
+def pferd_an(maske, z, y, zc, yc, laenge):
+    """True, wo das Pferd (Mitte zc/yc in m, laenge in m) an der Seite liegt; Kopf nach vorn auf beiden Seiten."""
+    H, W = maske.shape
+    sk = laenge / 1.0                                   # Maske ist 1000 mm lang
+    u = (z - zc) * 1000 / sk + W / 2
+    v = (yc - y) * 1000 / sk + H / 2
+    iu = np.clip(u.astype(int), 0, W - 1); iv = np.clip(v.astype(int), 0, H - 1)
+    return (u >= 0) & (u < W) & (v >= 0) & (v < H) & (maske[iv, iu] < 128)
+
+
+def _teile(pos, nrm):
     x, y, z = pos[:, 0], pos[:, 1], pos[:, 2]
-    ax = np.abs(x)
     nx, ny, nz = nrm[:, 0], nrm[:, 1], nrm[:, 2]
+    ax = np.abs(x)
+    T = {'x': x, 'y': y, 'z': z, 'ax': ax, 'nx': nx, 'ny': ny, 'nz': nz}
+    T['seite'] = (ax > 0.7) & (np.abs(nx) > 0.45)
+    T['dach'] = (y > 1.05) & (ny > 0.5) & (z > -1.15)
+    T['haube'] = (z > 0.95) & (z < 2.3) & (ny > 0.35) & (y > 0.62)
+    T['deck'] = (z < -1.3) & (ny > 0.45) & (y > 0.8)
+    T['heckflaeche'] = (z < -1.9) & (nz < -0.3)
+    return T
+
+
+def farbe_indigo(pos, nrm):
+    """Lackierung "Indigo" (v1.7.95, Foto des Nutzers). v1.8.95 GEMELDET mit Foto (Mustang GT3 #65 von hinten): "Die
+    Rueckseite des einen Ford mustangs ist uebrigens falsch (siehe bild; farbe: indigo). Bitte korrigieren." Wie auf dem
+    Foto: Heckdeckel und obere Heckpartie weiss, davor ein Verlauf aus weissen Linien ins Indigo; Heckblende und
+    Stossfaenger rot (auch zwischen den Ruecklichtern, nicht mehr schwarz), um die Heckecken rot/weisse Schraegstreifen;
+    Diffusor schwarz. Dazu wie auf dem Foto ein weisser Pferde-Umriss auf der Tuer und ein weisser Balken unten an der
+    Tuer. Indigo bleibt vorn wie bisher (hellblaue Schraffur auf Haube und Kotfluegel)."""
+    T = _teile(pos, nrm)
+    x, y, z, ax, nx, ny = T['x'], T['y'], T['z'], T['ax'], T['nx'], T['ny']
     c = np.empty((len(x), 3), np.float32); c[:] = INDIGO
-    dach = (y > 1.05) & (ny > 0.5) & (z > -1.15)
-    # Heck: weiss, davor ein Verlauf aus weissen Linien (zum Heck hin breiter).
+    dach = T['dach']
+    # Hinten weiss, davor ein Verlauf aus weissen Linien (zum Heck hin breiter).
     ph = np.mod((z + 0.3 * y) / 0.06, 1.0)
     breite = np.clip((-0.55 - (z + 0.3 * (y - 0.7))) / 0.95, 0.0, 1.0)
-    weiss = (ph < breite) & ~dach
-    c[weiss] = WEISS
-    # Rote Heckecken.
-    c[(z < -1.85) & (y < 0.78) & (ax > 0.5)] = ROT
-    # Weisser Streifen unten an der Seite, steigt hinten an.
-    seite = (ax > 0.7) & (np.abs(nx) > 0.45)
-    lauf = 0.36 + np.clip(-0.55 - z, 0, None) * 0.35
-    c[seite & (z > -1.1) & (z < 1.2) & (np.abs(y - lauf) < 0.03)] = WEISS
+    c[(ph < breite) & ~dach] = WEISS
+    seite = T['seite']
+    # Heckblende und Stossfaenger rot bis unter die Kante des Heckdeckels, um die Ecken herum.
+    c[T['heckflaeche'] & (y < 0.9)] = ROT
+    ecke = (z < -1.75) & (y < 0.86) & (ax > 0.62) & ~T['deck']
+    c[ecke] = ROT
+    # Rot/weisse Schraegstreifen an der unteren hinteren Seite, zur Ecke hin dichter (rote Linien auf Weiss).
+    rq = seite & (z < -1.2) & (z >= -1.75) & (y < 0.8)
+    dichte = np.clip((-1.2 - z) / 0.55, 0, 1) ** 1.3
+    c[rq] = WEISS
+    c[rq & schraffur(z - 0.7 * y, 0.05, 0.12 + 0.75 * dichte)] = ROT
+    # Weisser Balken unten an der Tuer (hinter dem Vorderrad bis vor das Hinterrad).
+    c[seite & (z > -0.95) & (z < 0.85) & (y > 0.33) & (y < 0.39)] = WEISS
     # Weisse Linie an der Frontlippe.
     c[(z > 1.9) & (y >= 0.26) & (y < 0.29)] = WEISS
     # Hellblaue Schraffur auf der Haube: je Seite ein schraeges Band aus duennen Linien.
     haube = (z > 1.0) & (z < 2.05) & (ny > 0.35) & (y > 0.62)
     mitte = 0.24 + 0.2 * (z - 1.0)
     band = haube & (np.abs(ax - mitte) < 0.11 + 0.03 * (z - 1.0))
-    linien = np.mod((z - 0.9 * ax) / 0.032, 1.0) < 0.42
-    c[band & linien] = HELLBLAU
+    c[band & (np.mod((z - 0.9 * ax) / 0.032, 1.0) < 0.42)] = HELLBLAU
     # Hellblaue Schraffur hinter dem Vorderrad (Kotfluegel/Tuer vorn), nach hinten ausduennend.
     kot = seite & (z > 0.45) & (z < 1.15) & (y > 0.42) & (y < 0.86)
     dicht = np.clip((z - 0.45) / 0.7, 0, 1)
     c[kot & (np.mod((z - 0.35 * y) / 0.035, 1.0) < 0.15 + 0.4 * dicht)] = HELLBLAU
+    # Weisser Pferde-Umriss auf der Tuer, Kopf nach vorn.
+    c[seite & pferd_an(PFERD_RAND, z, y, -0.15, 0.63, 1.0)] = WEISS
+    Z = zonen(pos, nrm)
+    for k, mm in Z.items():
+        if k != 'heckblende':
+            c[mm] = SCHWARZ
+    return c.astype(np.uint8)
+
+
+def farbe55(pos, nrm):
+    """v1.8.95 BESTELLT mit Foto (Mustang GT3 #55): hellblau, Dach und Mitte der Haube schwarz, weisse Schraffur
+    unten an Kotfluegel und Tuer und vor dem Hinterrad, weisse Pinselstriche vorn auf der Haube neben den
+    Scheinwerfern, ein helles Pferd vor dem Hinterrad. Ohne Schriftzuege, Nummern und Logos."""
+    T = _teile(pos, nrm)
+    x, y, z, ax, nx, ny = T['x'], T['y'], T['z'], T['ax'], T['nx'], T['ny']
+    c = np.empty((len(x), 3), np.float32); c[:] = HELLBLAU2
+    seite = T['seite']
+    # Schwarz: Dach und ein Keil auf der Haube zur Kabine hin.
+    c[T['dach'] & (z < 0.75)] = TIEFSCHWARZ
+    keil = T['haube'] & (z < 1.75) & (ax < 0.40 - 0.22 * np.clip(z - 0.95, 0, None))
+    c[keil] = TIEFSCHWARZ
+    # Weisse Pinselstriche vorn auf der Haube (Schraeglinien, nach vorn dichter).
+    vorn = T['haube'] & (z > 1.55) & (ax > 0.28) & (ax < 0.72)
+    c[vorn & schraffur(z + 1.2 * ax, 0.05, 0.15 + 0.45 * np.clip((z - 1.55) / 0.6, 0, 1))] = WEISS
+    # Weisse Schraffur unten an Kotfluegel und Tuer: nach unten dichter.
+    unten = seite & (z > -0.9) & (z < 1.35) & (y < 0.66)
+    d = np.clip((0.66 - y) / 0.3, 0, 1)
+    r = rauschen(pos, 0.06, 1)
+    c[unten & schraffur(z + 0.45 * y, 0.045, 0.1 + 0.8 * d * (0.6 + 0.4 * r))] = WEISS
+    # Weisse Spritzer vor und ueber dem Hinterrad (oben ausduennend).
+    hinten = seite & (z < -0.85) & (z > -2.0) & (y > 0.55) & (y < 0.95)
+    c[hinten & (rauschen(pos, 0.025, 2) > 0.62 + 0.25 * np.clip((y - 0.55) / 0.4, 0, 1))] = WEISS
+    # Helles Pferd vor dem Hinterrad.
+    c[seite & pferd_an(PFERD, z, y, -0.5, 0.68, 0.8)] = np.array([226, 243, 250])
+    # Weisser Strich an der Frontlippe.
+    c[(z > 1.9) & (y >= 0.26) & (y < 0.29)] = WEISS
     for mm in zonen(pos, nrm).values():
         c[mm] = SCHWARZ
     return c.astype(np.uint8)
+
+
+def farbe88(pos, nrm):
+    """v1.8.95 BESTELLT mit Foto (Mustang GT3 #88): schwarz mit Gold. Dach gold, auf der Haube je Seite ein Band aus
+    goldenen Schraeglinien, goldene Schraffur hinter dem Vorderrad und am hinteren Kotfluegel, eine goldene Linie unter
+    den Seitenfenstern und am Schweller. Ohne Schriftzuege, Nummern und Logos."""
+    T = _teile(pos, nrm)
+    x, y, z, ax, nx, ny = T['x'], T['y'], T['z'], T['ax'], T['nx'], T['ny']
+    c = np.empty((len(x), 3), np.float32); c[:] = TIEFSCHWARZ
+    seite = T['seite']
+    dach = T['dach'] & (z < 0.75)
+    c[dach] = GOLD
+    c[dach & (ax > 0.47)] = GOLD_D
+    # Haube: je Seite ein Band aus goldenen Schraeglinien zur Kabine hin.
+    hb = T['haube'] & (ax > 0.22) & (ax < 0.6)
+    c[hb & schraffur(z - 1.4 * ax, 0.07, 0.4)] = GOLD
+    # Hinter dem Vorderrad: goldene Schraeglinien, nach hinten ausduennend.
+    kot = seite & (z > 0.35) & (z < 1.2) & (y > 0.42) & (y < 0.9)
+    c[kot & schraffur(z + 0.6 * y, 0.05, 0.1 + 0.4 * np.clip((z - 0.35) / 0.8, 0, 1))] = GOLD
+    # Hinterer Kotfluegel: goldene Schraeglinien, nach hinten dichter.
+    hk = seite & (z < -0.7) & (z > -2.0) & (y > 0.5) & (y < 0.92)
+    c[hk & schraffur(z - 0.6 * y, 0.05, 0.1 + 0.45 * np.clip((-0.7 - z) / 1.0, 0, 1))] = GOLD
+    # Goldene Linie unter den Seitenfenstern und am Schweller.
+    c[seite & (z > -1.5) & (z < 0.9) & (np.abs(y - 0.93 + 0.05 * z) < 0.012)] = GOLD
+    c[seite & (z > -1.0) & (z < 1.0) & (y > 0.30) & (y < 0.322)] = GOLD
+    # Deckel hinten: goldene Kante.
+    c[T['deck'] & (z < -1.95)] = GOLD_D
+    for mm in zonen(pos, nrm).values():
+        c[mm] = SCHWARZ
+    return c.astype(np.uint8)
+
+
+def farbe64(pos, nrm):
+    """v1.8.95 BESTELLT mit Foto (Mustang GT3 #64): bunt mit Pinselkanten, von vorn nach hinten weiss, gelb (unten am
+    Kotfluegel), rot (Tuer), blau (hinten). Auf der Haube rote Schraeglinien, auf dem Dach rot mit schwarzen
+    Pinselstrichen, auf der roten Tuer ein weisser Pinselstrich. Ohne Schriftzuege, Nummern und Logos."""
+    T = _teile(pos, nrm)
+    x, y, z, ax, nx, ny = T['x'], T['y'], T['z'], T['ax'], T['nx'], T['ny']
+    c = np.empty((len(x), 3), np.float32); c[:] = WEISS
+    seite = T['seite']
+    r = rauschen(pos, 0.09, 3); r2 = rauschen(pos, 0.03, 4)
+    s = z + 0.45 * (y - 0.6) + 0.16 * (r - 0.5) + 0.05 * (r2 - 0.5)
+    gelb = (s < 1.25) & (s >= 0.45) & (y < 0.66)
+    rot = (s < 0.45) & (s >= -0.75)
+    blau = s < -0.75
+    c[gelb & ~T['haube']] = GELB64
+    c[rot] = ROT
+    c[blau] = BLAU64
+    # Uebergaenge: schwarze Pinselspritzer entlang der Kanten.
+    for kante in (0.45, -0.75):
+        nahe = np.abs(s - kante) < 0.09
+        c[nahe & (r2 > 0.66) & ~T['haube']] = TIEFSCHWARZ
+    # Haube: rote Schraeglinien in der hinteren Haelfte.
+    hb = T['haube'] & (z < 1.75)
+    c[hb & schraffur(z + 0.25 * ax, 0.05, 0.3) & (r > 0.35)] = ROT
+    # Dach: rot, nach hinten schwarze Pinselstriche, ganz hinten schwarz.
+    dach = T['dach'] & (z < 0.75)
+    c[dach] = ROT
+    c[dach & ((z < -0.55) | (schraffur(z + 0.3 * ax, 0.06, 0.45) & (rauschen(pos, 0.05, 5) > 0.45 - 0.5 * np.clip(-z / 0.6, 0, 1))))] = TIEFSCHWARZ
+    # Weisser Pinselstrich auf der roten Tuer.
+    c[seite & rot & (np.abs(y - 0.66 - 0.18 * (z + 0.2)) < 0.05 * (0.4 + r)) & (z > -0.6) & (z < 0.25)] = WEISS
+    # Front: blaue untere Ecken am Stossfaenger.
+    c[(z > 1.95) & (y < 0.5) & (ax > 0.55)] = BLAU64
+    for mm in zonen(pos, nrm).values():
+        c[mm] = SCHWARZ
+    return c.astype(np.uint8)
+
+
+def farbe44(pos, nrm):
+    """v1.8.95 BESTELLT mit Foto (Mustang GT3 #44): gelb mit zwei schwarzen Laengsstreifen ueber Front, Haube, Dach und
+    Heck, schwarzes Feld unten an der Tuer, schwarze Zebrastreifen hinter dem Vorderrad und um den hinteren Kotfluegel
+    und ein grosses schwarzes Pferd vor dem Hinterrad. Ohne Schriftzuege, Nummern und Logos."""
+    T = _teile(pos, nrm)
+    x, y, z, ax, nx, ny, nz = T['x'], T['y'], T['z'], T['ax'], T['nx'], T['ny'], T['nz']
+    c = np.empty((len(x), 3), np.float32); c[:] = GELB
+    seite = T['seite']
+    # Zwei Streifen laengs (je 0,1 m breit, 0,1 m Abstand) oben und vorn bis zur Lippe, hinten bis zur Heckblende.
+    oben = (ny > 0.3) & (y > 0.6)
+    front = (z > 1.95) & (nz > 0.2) & (y > 0.3)
+    streifen = (ax > 0.05) & (ax < 0.15)
+    c[(oben | front) & streifen] = TIEFSCHWARZ
+    # Schwarzes Feld unten an der Tuer, vordere Kante schraeg.
+    feld = seite & (y < 0.47) & (z > -1.0) & (z < 0.55 + 0.6 * (0.47 - y))
+    c[feld] = TIEFSCHWARZ
+    wz = z + 0.025 * np.sin(y * 40)
+    # Zebrastreifen hinter dem Vorderrad (nach hinten dichter) ...
+    kot = seite & (z > 0.35) & (z < 1.25) & (y > 0.4) & (y < 0.86)
+    tk = np.clip((z - 0.35) / 0.9, 0, 1)
+    c[kot & schraffur(wz + 0.25 * y, 0.045, 0.62 * np.clip(np.sin(np.pi * tk), 0, 1) ** 0.7 * (0.55 + 0.45 * rauschen(pos, 0.08, 6)))] = TIEFSCHWARZ
+    # ... und um den hinteren Kotfluegel (hinten fast geschlossen).
+    hk = seite & (z < -0.95) & (y < 0.95)
+    d = np.clip((-0.95 - z) / 0.7, 0, 1)
+    c[hk & schraffur(wz - 0.35 * y, 0.045, 0.2 + 0.8 * d)] = TIEFSCHWARZ
+    # Grosses schwarzes Pferd vor dem Hinterrad, Kopf nach vorn.
+    c[seite & pferd_an(PFERD, z, y, -0.55, 0.68, 0.85)] = TIEFSCHWARZ
+    for mm in zonen(pos, nrm).values():
+        c[mm] = SCHWARZ
+    return c.astype(np.uint8)
+
+
+# v1.8.95: alle Lackierungen (id, Name, Datei, Farbfunktion); Indigo ist die Vorgabe des Mustang (VF_LIVREE_VORGABE).
+LIVREEN = [('indigo', 'Indigo', 'mustanggt3_livree_indigo.jpg', farbe_indigo),
+           ('hellblau', 'Hellblau / Weiß', 'mustanggt3_livree_hellblau.jpg', farbe55),
+           ('gold', 'Schwarz / Gold', 'mustanggt3_livree_gold.jpg', farbe88),
+           ('bunt', 'Weiß / Rot / Blau', 'mustanggt3_livree_bunt.jpg', farbe64),
+           ('gelb', 'Gelb / Schwarz', 'mustanggt3_livree_gelb.jpg', farbe44)]
 
 
 def auffuellen(bild, m, schritte=6):
@@ -255,21 +523,35 @@ def uv_spiegeln():
 
 
 def main():
+    import sys
     if uv_spiegeln():
         print('auto.bin/auto_perf.bin: v gespiegelt')
+    nur = set(sys.argv[1:])
     D = dreiecke()
     pos, nrm, m = karte(D, N * UEBER)
     print(len(D), 'Dreiecke,', int(m.sum()), 'Texel')
-    textur(pos, nrm, m, farbe).save(ORD + 'mustanggt3_lack.jpg', quality=90)
-    textur(pos, nrm, m, neutral).save(ORD + 'mustanggt3_lack_neutral.jpg', quality=90)
-    textur(pos, nrm, m, farbe64).save(ORD + 'mustanggt3_livree_indigo.jpg', quality=90)
-    print('mustanggt3_lack.jpg, mustanggt3_lack_neutral.jpg und mustanggt3_livree_indigo.jpg geschrieben')
+    if not nur or 'original' in nur:
+        textur(pos, nrm, m, farbe).save(ORD + 'mustanggt3_lack.jpg', quality=90)
+        textur(pos, nrm, m, neutral).save(ORD + 'mustanggt3_lack_neutral.jpg', quality=90)
+        print('mustanggt3_lack.jpg und mustanggt3_lack_neutral.jpg geschrieben')
+    for lid, _, datei, fn in LIVREEN:
+        if nur and lid not in nur:
+            continue
+        # v1.8.95: nicht groesser als die alte Indigo-Textur (118 KB, APK klein): Qualitaet 76, bei Bedarf weniger.
+        im = textur(pos, nrm, m, fn)
+        for q in (76, 72, 68, 64):
+            im.save(ORD + datei, quality=q)
+            if os.path.getsize(ORD + datei) <= 118 * 1024:
+                break
+        print(lid, '->', datei)
     meta = json.load(open(ORD + 'auto.json', encoding='utf-8'))
-    liste = [{'id': 'indigo', 'name': 'Indigo', 'tex': 'mustanggt3_livree_indigo.jpg'}]
+    # vorschau: Garagenbild je Lackierung (tools/vorschau_bilder.py); die Vorgabe (erste) ist vorschau.webp.
+    liste = [{'id': lid, 'name': name, 'tex': datei, 'vorschau': 'vorschau.webp' if i == 0 else 'vorschau_' + lid + '.webp'}
+             for i, (lid, name, datei, _) in enumerate(LIVREEN)]
     if meta['livree'].get('list') != liste:
         meta['livree']['list'] = liste
         json.dump(meta, open(ORD + 'auto.json', 'w', encoding='utf-8', newline='\n'), ensure_ascii=False, indent=1)
-        print('auto.json: Lackierung Indigo eingetragen')
+        print('auto.json: Lackierungen eingetragen')
     if reifen():
         print('mustanggt3_tire.jpg: Markenschrift entfernt')
 

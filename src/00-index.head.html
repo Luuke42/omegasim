@@ -2380,6 +2380,8 @@
   .ov-farbe { width: 1em; height: 1em; border-radius: 50%; align-self: center;
     box-shadow: inset 0 0 0 1px rgba(255,255,255,.35); }
   .ov-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* v1.8.105: Tank und Reifenrest der NPCs, klein unter dem Namen */
+  .ov-name .ov-npc-vr { display: block; font-size: 0.72em; opacity: 0.75; font-weight: 400; line-height: 1.1; }
   .ov-runden { text-align: right; }
   /* Das gelbe P fuer Boxenstopps. Gelb wie im Rennsport, und mit Anzahl statt mehrfach. */
   .ov-pit { text-align: center; color: #ffd83d; font-weight: 700; }
@@ -4511,6 +4513,76 @@
     .vg-vorschau { position: static; }
     .vg-vorschau .vf-vorschau { max-height: 28vh; }
   }
+  /* v1.8.70 BESTELLT: Strecken- und Fahrzeugwahl der virtuellen Garage als Kachelraster (src/60d2-wahl-popup.js, WIP). */
+  .vg-optionen .vf-wahl-zeile, .vf-vorschau[data-vf-auto-wahl] { cursor: pointer; }
+  .vg-optionen .vf-wahl-zeile .gk-w > b::after { content: ' \25BE'; opacity: .6; }
+  .vf-vorschau[data-vf-auto-wahl] { position: relative; }
+  .vf-vorschau-hinweis { position: absolute; z-index: 2; right: 6px; bottom: 6px; padding: 3px 9px; border-radius: 12px; font-size: 12px; line-height: 1.3;
+    background: rgba(0,0,0,.62); color: #fff; pointer-events: none; }
+  .vf-vorschau[data-vf-auto-wahl]:hover .vf-vorschau-hinweis, .vf-vorschau[data-vf-auto-wahl].menu-nav-sel .vf-vorschau-hinweis { background: var(--k-blau); color: var(--k-blau-text); }
+  .vf-gp .k-pause-dialog { width: min(800px, 96vw); max-height: 94vh; max-height: 94dvh; box-sizing: border-box; overflow: hidden; padding: 10px 12px 10px; gap: 8px; }
+  .vf-gp h2 { display: flex; align-items: center; gap: 6px; font-size: 16px; margin: 0; flex: 0 0 auto; }
+  .vf-gp h2 .wip-tag { font-size: 9px; }
+  .vf-gp-unter { flex: 0 0 auto; margin-top: -4px; font-size: 13px; opacity: .8; }
+  .vf-gp-unter[hidden] { display: none; }
+  .vf-gp-raster { --gk-min: 150px; display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--gk-min), 1fr)); gap: 8px; align-content: start; grid-auto-rows: max-content;
+    flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; -webkit-overflow-scrolling: touch; padding: 3px; outline: 0; }
+  .vf-gp .k-pause-dialog .vf-gk { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 0; padding: 0; min-height: 0; overflow: visible;
+    text-align: center; text-transform: none; letter-spacing: .01em; font-size: 12.5px; line-height: 1.25; background: #1b1e26; border: 2px solid transparent; color: #fff; }
+  .vf-gp .k-pause-dialog .vf-gk.aktuell { border-color: var(--k-blau); }
+  .vf-gp .k-pause-dialog .vf-gk:hover { background: #252a36; border-color: #fff; color: #fff; }
+  .vf-gp .k-pause-dialog .vf-gk.menu-nav-sel { background: #252a36; border-color: #fff; color: #fff; outline: 0; transform: none; }
+  .vf-gk-bild { position: relative; flex: none; display: block; aspect-ratio: 16 / 9; width: 100%; background: #0b0d11; overflow: hidden; }
+  .vf-gk-bild img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+  .vf-gk-bild .tp-karte { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: none; max-height: none; background: none; border: 0; padding: 5px; box-sizing: border-box; }
+  .vf-gk.laedt .vf-gk-bild::after { content: ''; position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%;
+    border: 3px solid rgba(255,255,255,.25); border-top-color: #fff; animation: vfGkDreh .9s linear infinite; }
+  @keyframes vfGkDreh { to { transform: rotate(360deg); } }
+  .vf-gk-name { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; padding: 5px 6px; min-height: 2.6em; font-weight: 600; overflow-wrap: anywhere; }
+  .vf-gk-haken { position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; line-height: 22px; border-radius: 50%; text-align: center; font-weight: 700;
+    background: var(--k-blau); color: var(--k-blau-text); font-size: 14px; }
+  .vf-gp .k-pause-dialog .vf-gp-zu { flex: 0 0 auto; text-align: center; min-height: 40px; }
+  @media (max-height: 480px) {
+    .vf-gp .k-pause-dialog { padding: 6px 10px 6px; gap: 5px; }
+    .vf-gp h2 { font-size: 13px; }
+    .vf-gp-unter { font-size: 11px; margin-top: -3px; }
+    .vf-gp-raster { --gk-min: 118px; gap: 6px; }
+    .vf-gk-name { font-size: 11px; padding: 3px 4px; min-height: 0; -webkit-line-clamp: 2; }
+    .vf-gk-haken { width: 18px; height: 18px; line-height: 18px; font-size: 12px; }
+    .vf-gp .k-pause-dialog .vf-gp-zu { min-height: 30px; padding: 3px 12px; }
+  }
+  /* v1.8.95: Rennmodus-Popup auf FAHREN (70c-renntyp-wahl.js): Kachelraster wie Strecke/Fahrzeug, darunter Erweiterte
+     Einstellungen und Schliessen nebeneinander. */
+  .renntyp-popup .vf-gp-raster { --gk-min: 140px; }
+  .renntyp-popup .vf-gk-bild svg.renntyp-bild { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+  .renntyp-knoepfe { display: flex; gap: 8px; flex: 0 0 auto; }
+  .renntyp-popup .k-pause-dialog .renntyp-knoepfe .vf-gp-zu { flex: 1 1 0; min-width: 0; }
+  .renntyp-popup .k-pause-dialog .renntyp-knoepfe .renntyp-erweitert { flex-grow: 2; }
+  .renntyp-popup .k-pause-dialog .renntyp-knoepfe .renntyp-schliessen { flex: 0 0 auto; white-space: nowrap; overflow-wrap: normal; padding-left: 16px; padding-right: 16px; }
+  @media (max-height: 480px) { .renntyp-popup .vf-gp-raster { --gk-min: 112px; } }
+  /* v1.8.95: Anzeige der Boxenwahl in der virtuellen Fahrt (pitWahlAnzeigen): rechts oben unter der Knopfleiste, weg von der
+     Fahrbahnmitte; zwei Zeilen Tank und Reifen, die gerade verstellte hervorgehoben. */
+  .pit-wahl { position: fixed; z-index: 400; right: max(10px, env(safe-area-inset-right)); top: calc(max(8px, env(safe-area-inset-top)) + clamp(52px, 12vh, 110px));
+    display: flex; flex-direction: column; gap: 6px; pointer-events: none; font-family: inherit; animation: pitWahlEin .18s ease-out; transition: opacity .25s, transform .25s; }
+  .pit-wahl[hidden] { display: none; }
+  .pit-wahl.zu { opacity: 0; transform: translateX(14px); }
+  @keyframes pitWahlEin { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+  .pit-wahl-zeile { display: flex; align-items: center; gap: 10px; min-width: 150px; padding: 6px 12px 6px 8px; background: rgba(8,10,14,.82); color: #f3f4f6;
+    border-left: 3px solid rgba(255,255,255,.18); opacity: .78; }
+  .pit-wahl-zeile.neu { border-left-color: var(--k-blau, #00a3e0); opacity: 1; background: rgba(8,10,14,.9); }
+  .pit-wahl-zeile.aus b { opacity: .7; }
+  .pit-wahl-ikon { flex: none; width: 34px; height: 34px; color: #f3f4f6; }
+  .pit-wahl-zeile.neu .pit-wahl-ikon { color: var(--k-blau, #00a3e0); }
+  .pit-wahl-ikon svg { display: block; width: 100%; height: 100%; }
+  .pit-wahl-text { display: flex; flex-direction: column; line-height: 1.1; }
+  .pit-wahl-text small { font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; opacity: .75; }
+  .pit-wahl-text b { font-size: 20px; font-weight: 800; letter-spacing: .02em; font-variant-numeric: tabular-nums; text-transform: capitalize; }
+  @media (max-height: 480px) {
+    .pit-wahl { gap: 4px; }
+    .pit-wahl-zeile { min-width: 124px; padding: 4px 10px 4px 6px; gap: 8px; }
+    .pit-wahl-ikon { width: 26px; height: 26px; }
+    .pit-wahl-text b { font-size: 16px; }
+  }
   /* v1.6.50: Wisch-Animationen beim Wechsel der Seiten und Unterseiten (kWischen, 10-ble-explorer.js). */
   @keyframes kWischVor { from { transform: translateX(7%); opacity: 0; } to { transform: none; opacity: 1; } }
   @keyframes kWischZurueck { from { transform: translateX(-7%); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -6244,7 +6316,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">1.8.71</span></span>
+        <span class="foot-ver">v<span id="app-version">1.8.121</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -7139,7 +7211,8 @@
     <div class="home-lade" id="ch-lade" role="status" aria-label="Lädt …" hidden>
       <span class="home-lade-dreh" id="ch-lade-dreh"></span><span class="home-lade-text" id="ch-lade-text" data-i18n-skip></span></div>
     <div class="card subpage-home" id="sub-home-challenges">
-      <h2>Challenges <span class="wip-tag">experimentell</span>
+      <!-- v1.8.95 BESTELLT: "Nimm das Experimental label bei challenges raus." -->
+      <h2>Challenges
         <button type="button" class="ch-fahrt" id="ch-fahrt" aria-label="Echt oder virtuell" title="Echte oder virtuelle Zeiten und Fahrten (wie der Fahrmodus auf FAHREN)."><b data-fahrt="echt">Echt</b><b data-fahrt="virtuell">Virtuell</b></button></h2>
       <!-- v1.3.58 BESTELLT: "Strukturiere die Challenges um ... Der Community-Tab ganz oben (vor
            woechentlichen Challenges) und Network ganz unten. Fuege eine Vorschau der jeweils
@@ -7263,20 +7336,20 @@
     </div>
     <div class="card subpage" id="sub-ch-community">
       <button class="misc-back subpage-back" data-sub="">&larr; Challenges</button>
-      <h2>Community <span class="wip-tag">experimentell</span></h2>
+      <h2>Community</h2>
       <div id="community-bereich"></div>
     </div>
     <!-- v0.9.49: EINE Community-Strecke (chCommunitySeite). Keine Kachel und kein Reiter -
          die Strecken wechseln; geoeffnet wird aus der Liste, Zurueck fuehrt dorthin. -->
     <div class="card subpage" id="sub-ch-strecke">
       <button class="misc-back" id="ch-strecke-zurueck" type="button">&larr; Community</button>
-      <h2><span class="ch-titel" data-i18n-skip></span> <span class="wip-tag">experimentell</span></h2>
+      <h2><span class="ch-titel" data-i18n-skip></span></h2>
       <div class="ch-platz"></div>
     </div>
     <!-- v1.3.15: eine Strecke mit Zeiten (72c-strecken-online.js). Ihre Liste ist seit v1.3.62 die Community-Seite. -->
     <div class="card subpage" id="sub-ch-sk">
       <button class="misc-back" id="sk-zurueck" type="button">&larr; Community</button>
-      <h2><span id="sk-titel" data-i18n-skip></span> <span class="wip-tag">WIP</span></h2>
+      <h2><span id="sk-titel" data-i18n-skip></span></h2>
       <div class="sk-karte" id="sk-karte" aria-hidden="true"></div>
       <p class="muted" id="sk-fakten" data-i18n-skip></p>
       <div class="row"><button type="button" class="primary" id="sk-zeitfahren">Zeit fahren</button><button type="button" id="sk-laden">In den Editor laden</button></div>
@@ -7598,6 +7671,20 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.8</span></b></p>
       <ul class="muted" id="patchnotes-18" style="padding-left:20px; line-height:1.7">
+        <li>Virtuell: Der wei&#223;e Streifen am Horizont ist weg (Baumring tiefer, weniger Dunst am Fu&#223;). Die Grafikstufe Hoch zeigt die Bahn glatter und dunkler. Der Porsche Rot / Gold mit Drache ist dunkler rot, hat goldene Felgen und stark gl&#228;nzenden Lack. Mustang und Porsche bieten nur noch ihre Lackierungen an, keine Einfarbigen mehr.</li>
+        <li>Virtuell: Der Audi RS5 hat vier neue Lackierungen nach euren Fotos (Wei&#223; / Rot als Vorgabe, Schwarz / Rot, Rot / Wei&#223;, Blau / Neongelb), ohne Markennamen. Andere Farben gibt es f&#252;r ihn nicht mehr.</li>
+        <li>Streckenzeiten: Eine Boxengasse z&#228;hlt jetzt wie zwei Geraden, Strecken, die sich nur darin unterscheiden, teilen sich die Zeiten. Liegt Start/Ziel woanders, bleiben die Zeiten getrennt. Ohne eigene Strecke f&#228;hrt Virtuell auf der echten Strecke mit den neuesten Zeiten (mit Boxengasse vor dem Ziel).</li>
+        <li>Echtes Fahren: Jedes Auto hat jetzt seinen festen Motorklang. Unter Optionen &gt; Ton &gt; Motorton l&#228;sst sich je Auto ein anderer Motor oder ein eigener aus der Motorwerkstatt w&#228;hlen. Die Motorwerkstatt speichert unter einem eigenen Namen und kann umbenennen. Die Motorsound-Zeile in der Garage ist ausgeblendet.</li>
+        <li>Virtuell Pacejka: neu abgeglichen mit den Online-Zeiten, mehr Griff in Kurven (Runden etwa 5 % schneller, H&#246;chsttempo unver&#228;ndert).</li>
+        <li>Echte NPCs: Die Boxenstopp-Einstellungen haben einen eigenen Bereich NPC-Boxenstopp. Ab Werk verbrauchen NPCs Sprit und Reifen etwa wie dein Auto und kommen rechtzeitig an die Box. Ist die Box belegt, versuchen sie es in der n&#228;chsten Runde, mit leerem Tank werden sie langsam.</li>
+        <li>Virtuell: Neue Lackierungen nach euren Fotos. Mustang: Hellblau / Wei&#223;, Schwarz / Gold, Wei&#223; / Rot / Blau und Gelb / Schwarz, Indigo mit &#252;berarbeitetem Heck ist jetzt die Vorgabe. Porsche: Rot / Gold mit Drache, Gelb / Schwarz mit Doppelstreifen und Wei&#223; / Rot / Schwarz ersetzen Rot / Silber, Blau / Silber und Wei&#223; / Rot, Orange / Grau ist die Vorgabe. Jede Lackierung hat ein eigenes Vorschaubild.</li>
+        <li>Virtuell: Die W&#228;nde des Zimmers sind weg, die Bahn steht jetzt unter dem gemalten Himmel mit Baumring am Horizont. Das alte Zimmer gibt es unter Optionen &gt; Strecke und Umgebung &gt; Zimmerw&#228;nde. Neben der Bahn wird das Auto ab Werk nicht mehr gebremst (Rasen und Kies), das l&#228;sst sich in den Optionen wieder einschalten.</li>
+        <li>Hockenheim (virtuell): Die asphaltierten Auslaufzonen, zum Beispiel an der Haarnadel, in der Nordkurve und an der Mercedes-Arena, sind jetzt da, wo sie auch an der echten Strecke sind. Sie sehen aus wie Asphalt und haben vollen Griff, die Kiesbetten bleiben Kies.</li>
+        <li>Men&#252;s: TRACK im virtuellen Fahren &#246;ffnet jetzt die Kacheln mit den Streckenbildern. Rennoptionen &#246;ffnet Kacheln f&#252;r den Rennmodus, darunter Erweiterte Einstellungen. Beim Boxenstopp zeigt virtuell ein kurzes Symbol, wie viel getankt wird (0 l, 55 l, 110 l) und welche Reifenmischung gew&#228;hlt ist. Challenges sind nicht mehr als experimentell markiert.</li>
+        <li>App deutlich kleiner: die Android-App ist nur noch rund halb so gro&#223;. Die leichten Automodelle sind schlanker und in einem kompakten Format gespeichert, die vollen Modelle der gro&#223;en Autos von Gnen54 sind stark vereinfacht und kommen erst mit der Aktualisierung. Bilder sind als WebP gespeichert, Hintergr&#252;nde und T&#246;ne kleiner kodiert. Motorschleifen laufen jetzt ohne Knacken an der Nahtstelle. GT3 und Caravelle laufen jetzt auch in Quality.</li>
+        <li>Pacejka (virtuell): Tacho, Beschleunigung, Gangwechsel, Drehzahl und Motorton sind jetzt wie bei einem echten Auto (wie im Modus GT3: 0 auf 100 in rund 2,6 s, G&#228;nge Sekunden auseinander). Das Auto bewegt sich auf den Carrera-Strecken weiter schneller als ma&#223;stabsgetreu, die Rundenzeiten bleiben gleich; auf kurzen Strecken zeigt der Tacho deshalb weniger an. In Hockenheim und Zolder (echte Gr&#246;&#223;e) f&#228;hrt das Auto so schnell, wie der Tacho zeigt.</li>
+        <li>Virtuell: Hockenheim und Zolder sehen aus wie die echten Strecken: H&#246;henverlauf aus Gel&#228;ndedaten (Zolder mit seinen Steigungen und Gef&#228;llen), Querneigung in den Kurven, Asphalt, Kiesbetten, Gras und asphaltierte Auslaufzonen an den Stellen aus OpenStreetMap mit eigenem Griff (Kies bremst stark), Randsteine und Mauern, Leitplanken und Z&#228;une an den echten Orten; Mauern bremsen beim Anprall. Keine echten Sponsoren- oder Markennamen mehr auf den Banden. Flugzeug: Crash, Wrackteile und harte Landungen klingen jetzt wie beim Heli statt nach Piepsern. Neue Einstellung Tankverbrauch in der virtuellen Garage (Aus, 0,5x, 1x, 2x); auf langen Strecken reicht ein Tank jetzt f&#252;r mehrere Runden. Die Autoliste ist neu sortiert: GT3 und DTM, Formel, die Autos von Gnen54, Speed Dreams, am Ende Heli und Flugzeug.</li>
+        <li>Virtuell: Die Streckenwahl zeigt jetzt Kacheln mit dem Streckenverlauf von oben. Ein Tipp auf das Fahrzeugbild in der Garage &#246;ffnet eine Bildauswahl aller Fahrzeuge zum Durchbl&#228;ttern, danach ein Raster mit den Farben und Lackierungen des Autos; die Pfeile beim Auto entfallen. Beides geht auch mit dem Gamepad. Pacejka: Die Autos fahren nicht mehr &#252;ber 400 km/h, die H&#246;chstgeschwindigkeit ist wie bei GT3 begrenzt und die G&#228;nge wechseln bei denselben km/h. Auf den kleinen Strecken bleiben die Rundenzeiten gleich, auf langen Geraden, in Hockenheim und Zolder wird es langsamer.</li>
         <li>Virtuell: zwei neue Autos von Gnen54, Porsche 911 GT3 und Mercedes-AMG GT (Karosserien von Vehicle World), jeweils mit eigenem, tiefer gestimmtem Motorklang. Unter dem Vorschaubild in der Garage steht jetzt ein Steckbrief (WIP) mit Lenkung, Gewicht und Kurvenlage, dazu Charakter und Motor. Jedes Auto kann eine eigene R&#252;ckschaltdrehzahl haben, der Spider lenkt mit 40 Grad ein.</li>
         <li>Virtuell: Ein Tipp auf Strecke in der virtuellen Garage &#246;ffnet ein Men&#252; mit allen Strecken (gebaute Bahn aus dem Editor, T&#246;rnerschleifen, Hockenheim, Zolder), auch mit dem Gamepad bedienbar. Die Pfeile bl&#228;ttern weiter wie bisher. Zolder hat jetzt Geb&#228;ude (Boxengeb&#228;ude, VIP-Turm, Trib&#252;ne), B&#228;ume aus den Waldfl&#228;chen, Randsteine in den Kurven, eine Boxenmauer und Leitplanken an den Stellen aus OpenStreetMap (WIP, Geb&#228;ude als einfache Bl&#246;cke).</li>
         <li>Virtuell: Hockenheimring mit Trib&#252;nen, Boxengeb&#228;uden und Leitplanken aus dem Modell, Randsteinen an den echten Stellen, Boxengasse mit Mauer, Start und Ziel wie auf der echten Strecke und einem gemalten Himmel mit Baumring am Horizont statt der Zimmerw&#228;nde, dazu gr&#246;&#223;ere Sichtweite. Neue freie Strecke Circuit Zolder (WIP, nur Streckenverlauf, aus OpenStreetMap). LibreCorsa ist gutm&#252;tiger: das Heck bricht weicher aus, Gegenlenken f&#228;ngt es leichter, Randsteine sto&#223;en weniger, Traktionskontrolle und ABS ab Werk auf 5. Die beiden Regler erscheinen nur noch beim Fahrgef&#252;hl LibreCorsa. Schnee steht in der Garage jetzt direkt unter Wetter. Ultra: Spiegelungen auf der Bahn nicht mehr k&#246;rnig, und die Beschleunigung aus 1.8.44 (Aufl&#246;sungsbudget, Spiegelungen in Viertelaufl&#246;sung) ist jetzt wirklich drin.</li>
@@ -11621,6 +11708,13 @@
           <b>NPCs</b>
           <span>NPCs: Tempo, Linie, Rennw&uuml;rze, Lernen. Teilweise noch im Aufbau.</span>
         </button>
+        <!-- v1.8.105 BESTELLT: eigener Abschnitt fuer die NPC-Boxenstopps. -->
+        <button class="misc-tile subpage-open" data-sub="opt-npcbox">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 42V10a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v32"/><path d="M7 42h26"/><path d="M15 14h10v8H15z" stroke="var(--warn)"/><path d="M30 17l6 5v12a3 3 0 0 0 6 0V20l-5-6"/></svg>
+          <b>NPC-Boxenstopp <span class="wip-tag">WIP</span></b>
+          <span>Wann NPCs an die Box fahren: Tank, Reifen, Tankort, Standzeit.</span>
+        </button>
         <button class="misc-tile subpage-open" data-sub="opt-safetycar">
           <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4"
                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 30l3-9a4 4 0 0 1 4-3h18a4 4 0 0 1 4 3l3 9v6H8z"/><path d="M8 30h32"/><circle cx="15" cy="36" r="3"/><circle cx="33" cy="36" r="3"/><path d="M19 13h10" stroke="#ffb020"/><path d="M21 13v-3h6v3" stroke="#ffb020"/></svg>
@@ -12689,7 +12783,16 @@
 <div class="opt-head">Ton</div>
       <div class="opt-row"><div class="opt-label">Motorsound</div><label class="tgl"><input type="checkbox" id="sound-enable" checked><span></span></label></div>
       <!-- v1.8.13 BESTELLT: "Real driving: tie the sounds and gearbox to the car selection, and add another option 'Custom' where I can choose the sound myself." -->
-      <div class="opt-row"><div class="opt-label">Motorsound und Getriebe <span class="wip-tag">WIP</span>
+      <!-- v1.8.105 BESTELLT: "Blende die Sound-Spalte aus, aber erlaube Sound-Einstellungen im T&ouml;ne-Men&uuml; (dort will ich
+           die anderen T&ouml;ne ausw&auml;hlen k&ouml;nnen und im Engine-Sim dann auch Konfigurationen speichern, die dann in der
+           Auswahl vorkommen unter dem von mir ausgesuchten Namen)". Die Wahl Nach Fahrzeug / Eigene (#sound-modus) bleibt
+           als Datenhaltung, sichtbar ist jetzt #echt-motorton (98q-echt-ton.js fuellt die Liste). -->
+      <!-- v1.8.105 BESTELLT: "Motorton be a separate choice per car": eine Zeile je Fahrzeugmodell (98q-echt-ton.js baut
+           die Zeilen in #echt-motorton-liste); gespeichert als { Modell: Wahl } in omegasim-echt-motorton. -->
+      <div class="opt-row" id="echt-motorton-zeile"><div class="opt-label">Motorton <span class="wip-tag">WIP</span>
+          <small>Beim echten Fahren, f&uuml;r jedes Auto einzeln: &bdquo;Passend zum Auto&ldquo; nimmt den Motor und das Getriebe, die zum Modell geh&ouml;ren, das du in der Garage (Marke / Modell) f&uuml;r das Auto gew&auml;hlt hast. Oder du w&auml;hlst f&uuml;r dieses Modell einen anderen Motor oder einen in der Motorwerkstatt gespeicherten; er klingt bei jedem Spieler, der ein Auto dieses Modells f&auml;hrt, und das Getriebe bleibt dann, wie es ist.</small></div></div>
+      <div id="echt-motorton-liste"></div>
+      <div class="opt-row" hidden style="display:none"><div class="opt-label">Motorsound und Getriebe <span class="wip-tag">WIP</span>
           <small>&bdquo;Nach Fahrzeug&ldquo;: Beim echten Fahren folgen Motorklang und Getriebe dem Modell, das du in der Garage (Marke / Modell) f&uuml;r das Auto gew&auml;hlt hast, wie beim virtuellen Fahren. &bdquo;Eigene&ldquo;: du w&auml;hlst Klang und Getriebe frei. Wer einen Klang von Hand w&auml;hlt, steht automatisch auf Eigene.</small></div>
         <select id="sound-modus" data-preset-skip><option value="modell" selected>Nach Fahrzeug</option><option value="eigene">Eigene</option></select></div>
       <div class="opt-row"><div class="opt-label">NPC-Motorsound
@@ -13049,13 +13152,19 @@
       <h3 style="margin:16px 0 6px 0; font-size:13px">Speichern und austauschen</h3>
       <div class="row" style="gap:8px; flex-wrap:wrap">
         <input type="text" id="mw-name" placeholder="Name" maxlength="28" style="width:150px">
-        <button id="mw-save">Ablegen</button>
+        <!-- v1.8.105 BESTELLT: "im Engine-Sim dann auch Konfigurationen speichern, die dann in der Auswahl
+             vorkommen unter dem von mir ausgesuchten Namen": Speichern unter dem Namen im Feld, Umbenennen;
+             gespeicherte Motoren stehen in Optionen > Ton > Motorton. -->
+        <button id="mw-save">Speichern unter &hellip;</button>
         <select id="mw-slots"><option value="">-- abgelegte Motoren --</option></select>
         <button id="mw-load-slot">Laden</button>
+        <button id="mw-rename">Umbenennen <span class="wip-tag">WIP</span></button>
         <button id="mw-del-slot">L&ouml;schen</button>
       </div>
       <p class="muted" style="font-size:11.5px; margin:8px 0 4px 0">
-        Ablegen speichert im Browser, bleibt also auf diesem Ger&auml;t. Zum Weitergeben der
+        Speichern legt den Motor unter dem Namen im Feld im Browser ab, er bleibt also auf diesem Ger&auml;t
+        und ist in der Sicherung enthalten. Gespeicherte Motoren lassen sich unter Optionen &gt; Ton &gt; Motorton
+        f&uuml;rs echte Fahren w&auml;hlen. Zum Weitergeben der
         Text unten, kopieren, verschicken, einf&uuml;gen, <b>&Uuml;bernehmen</b>.
       </p>
       <textarea id="mw-json" spellcheck="false"></textarea>
@@ -13702,30 +13811,6 @@
           <span class="opt-val" id="ghost-gasdyn-val">1.0</span>
         </div></div>
 
-      <div class="opt-row"><div class="opt-label">NPC: Boxenstopp
-          <span class="wip-tag">experimentell</span>
-          <small>Ein NPC parkt zum Stopp wie das Safety Car: Einfahrt mit dessen Einparkfolge an den
-          rechten Rand, im Stand l&auml;uft die Ratsche, Ausfahrt mit der Ausparkfolge (seit v1.2.4). Es steht
-          immer nur ein Auto in der Box; wer gleichzeitig f&auml;llig ist, wartet, bis sie frei ist. Die Box liegt
-          auf der Start/Ziel-Kachel &ndash; steht ein Safety Car in der Garage, auf dem ersten St&uuml;ck mit zwei
-          Geraden ab drei Teilen hinter dessen Parkplatz, damit sich beide nicht in die Quere kommen. Die
-          Anfahrt beginnt schon auf der Kachel davor, im Formationstempo. Standardm&auml;&szlig;ig AUS: ein Auto, das
-          mitten im Rennen stehen bleibt, liest man beim ersten Start als Fehler und nicht als Feature.
-          <br>Die anderen weichen auf der Boxenkachel nach links aus, und ihre Querlage ist
-          dort nach rechts gesperrt. Dein eigenes Auto ist nicht steuerbar; es
-          gibt eine Meldung und den Punkt auf der Karte, mehr geht nicht.
-          <br>Was der Stopp nicht kann: wissen, wo der Rand ist. Das Auto meldet seine
-          Querlage nicht, voller Ausschlag ist ein Befehl und keine Messung.
-          <br>Regenreifen: setzt Regen ein, kommt jeder NPC so früh wie möglich herein und rüstet um &ndash; und beim Wechsel zurück auf trocken genauso. Solange die falschen Reifen drauf sind, fährt er langsamer: 0,64 gegen 0,85 mit Regenreifen im Regen, abgeleitet aus derselben Grifftabelle, die dein Auto benutzt. Bei leichtem Regen ist der Slick noch vorn &ndash; der Nachteil kommt mit dem Wasser, nicht mit der Meldung. Ist dieser Schalter aus, können NPCs keine falschen Reifen haben, sonst kröchen sie nach dem ersten Regen ohne Ausweg.</small></div>
-        <label class="tgl"><input type="checkbox" id="ghost-pit"><span></span></label></div>
-      <div class="opt-row"><div class="opt-label">NPC: Tankort <span class="wip-tag">WIP</span><small>Wie ein NPC zum
-          Boxenstopp an den Rand f&auml;hrt. Einparkfolge (Standard): wie das Safety Car mit der aufgenommenen Ein- und
-          Ausparkfolge. Streckenrand &uuml;ber Querlage: das Auto zieht auf dem Boxenteil per Querlage an den rechten Rand,
-          bremst dort, steht und zieht danach per Querlage wieder auf die Fahrbahn &ndash; ohne Lenkfolge.</small></div>
-        <select id="ghost-pit-ort">
-          <option value="folge" selected>Einparkfolge (wie Safety Car)</option>
-          <option value="rand">Streckenrand &uuml;ber Querlage</option>
-        </select></div>
       <div class="opt-row"><div class="opt-label">NPC: maximale Querlage<span class="wip-tag">WIP</span>
         <small>Wie weit ein NPC auf der Au&szlig;enseite einer Kurve fahren darf; die Innenseite bleibt
           voll. Das Firmware-Update erlaubt den NPCs, weit au&szlig;en zu fahren, sodass sie &ouml;fter
@@ -13738,49 +13823,6 @@
           <option value="0.85">85&nbsp;%</option>
           <option value="0.8">80&nbsp;%</option>
         </select></div>
-      <div class="opt-row"><div class="opt-label">NPC: Boxenstopp im freien Fahren
-          <small>Ob auch au&szlig;erhalb eines Rennens gepittet wird. Beim Losfahren aus der
-          Garage stellt man meist Regler ein, und ein Auto, das dabei zehn Sekunden steht,
-          sieht nach einem Fehler aus &ndash; deshalb getrennt abschaltbar. Im Rennen und in
-          der Rennsimulation gilt der Schalter dar&uuml;ber.</small></div>
-        <label class="tgl"><input type="checkbox" id="ghost-pit-free" checked><span></span></label></div>
-      <div class="opt-row"><div class="opt-label">NPC: Boxenstopp-L&auml;nge
-          <span class="wip-tag">experimentell</span>
-          <small>Wie lange ein NPC steht. 5&nbsp;s ist die Mitte des Bandes und keine
-          Messung &ndash; wie lang ein Boxenstopp aussehen soll, ist Geschmack. Der eigene
-          Boxenstopp braucht zum Vergleich 4&nbsp;s f&uuml;r die Reifen und mindestens
-          3&nbsp;s Standzeit, wenn er vorgeschrieben ist.</small></div>
-        <div class="opt-slider">
-          <button type="button" data-step="-1" aria-label="weniger">&minus;</button>
-          <input type="range" id="ghost-pit-sec" min="3" max="10" step="0.5" value="5">
-          <button type="button" data-step="1" aria-label="mehr">+</button>
-          <span class="opt-val" id="ghost-pit-sec-val">5.0 s</span>
-        </div></div>
-      <div class="opt-row"><div class="opt-label">NPC: Boxenstopp fr&uuml;hestens nach
-          <span class="wip-tag">experimentell</span>
-          <small>Die untere Grenze des Bandes, aus dem jeder NPC seine n&auml;chste
-          F&auml;lligkeit zieht &ndash; in Runden, nach jedem Stopp neu gezogen. Dieselbe
-          Bauform wie der Wetterwechsel, damit nicht alle im Gleichschritt pitten. Schiebt
-          man diesen Regler &uuml;ber den n&auml;chsten, geht der mit.</small></div>
-        <div class="opt-slider">
-          <button type="button" data-step="-1" aria-label="weniger">&minus;</button>
-          <input type="range" id="ghost-pit-min" min="2" max="20" step="1" value="5">
-          <button type="button" data-step="1" aria-label="mehr">+</button>
-          <span class="opt-val" id="ghost-pit-min-val">5</span>
-        </div></div>
-      <div class="opt-row"><div class="opt-label">NPC: Boxenstopp sp&auml;testens nach
-          <span class="wip-tag">experimentell</span>
-          <small>Die obere Grenze desselben Bandes, in Runden. Bei gleichen Werten pittet
-          jeder NPC genau nach dieser Rundenzahl &ndash; dann ist nichts mehr zuf&auml;llig,
-          und das ist eine g&uuml;ltige Einstellung. Nicht an den Reifenverschlei&szlig;
-          gebunden: NPCs haben keinen, ihre Motoren werden ohne Reifen- und Tankmodell
-          gebaut.</small></div>
-        <div class="opt-slider">
-          <button type="button" data-step="-1" aria-label="weniger">&minus;</button>
-          <input type="range" id="ghost-pit-max" min="2" max="20" step="1" value="9">
-          <button type="button" data-step="1" aria-label="mehr">+</button>
-          <span class="opt-val" id="ghost-pit-max-val">9</span>
-        </div></div>
       <div class="opt-row opt-breit"><div class="opt-label">NPC: Linienmodell
           <small>Alle drei benutzen seit v0.5.43 dieselbe Form &ndash; vier Zahlen
           je Kurve: Eingang, Scheitel, Ausgang und Scheitellage, dazwischen eine Kubik in der
@@ -13932,6 +13974,101 @@
         <div class="sim-tafel" id="sim-tafel" data-i18n-skip></div>
       </div>
 
+    </div>
+    <!-- v1.8.105 BESTELLT: "Real NPCs: Move the pitstop settings into their own NPC pitstop section." Die Zeilen standen
+         vorher unter NPCs; ids und Ablage (chc.auto.v1) sind dieselben, eingestellte Werte bleiben also. -->
+    <div class="card subpage" id="sub-opt-npcbox">
+      <button class="misc-back subpage-back" data-sub="">&larr; Optionen</button>
+      <h2>NPC-Boxenstopp <span class="wip-tag">WIP</span></h2>
+      <div class="opt-head" style="margin-top:0">Boxenstopp</div>
+      <div class="opt-row"><div class="opt-label">NPC: Boxenstopp
+          <span class="wip-tag">experimentell</span>
+          <small>Ein NPC parkt zum Stopp wie das Safety Car: Einfahrt mit dessen Einparkfolge an den
+          rechten Rand, im Stand l&auml;uft die Ratsche, Ausfahrt mit der Ausparkfolge (seit v1.2.4). Es steht
+          immer nur ein Auto in der Box; wer gleichzeitig f&auml;llig ist, wartet, bis sie frei ist. Die Box liegt
+          auf der Start/Ziel-Kachel &ndash; steht ein Safety Car in der Garage, auf dem ersten St&uuml;ck mit zwei
+          Geraden ab drei Teilen hinter dessen Parkplatz, damit sich beide nicht in die Quere kommen. Die
+          Anfahrt beginnt schon auf der Kachel davor, im Formationstempo. Standardm&auml;&szlig;ig AN (seit v1.8.105): die NPCs
+          verbrauchen Sprit und Reifen etwa wie dein Auto und kommen rechtzeitig zum Stopp.
+          <br>Die anderen weichen auf der Boxenkachel nach links aus, und ihre Querlage ist
+          dort nach rechts gesperrt. Dein eigenes Auto ist nicht steuerbar; es
+          gibt eine Meldung und den Punkt auf der Karte, mehr geht nicht.
+          <br>Was der Stopp nicht kann: wissen, wo der Rand ist. Das Auto meldet seine
+          Querlage nicht, voller Ausschlag ist ein Befehl und keine Messung.
+          <br>Regenreifen: setzt Regen ein, kommt jeder NPC so früh wie möglich herein und rüstet um &ndash; und beim Wechsel zurück auf trocken genauso. Solange die falschen Reifen drauf sind, fährt er langsamer: 0,64 gegen 0,85 mit Regenreifen im Regen, abgeleitet aus derselben Grifftabelle, die dein Auto benutzt. Bei leichtem Regen ist der Slick noch vorn &ndash; der Nachteil kommt mit dem Wasser, nicht mit der Meldung. Ist dieser Schalter aus, können NPCs keine falschen Reifen haben, sonst kröchen sie nach dem ersten Regen ohne Ausweg.</small></div>
+        <label class="tgl"><input type="checkbox" id="ghost-pit" checked><span></span></label></div>
+      <div class="opt-row"><div class="opt-label">NPC: Boxenstopp im freien Fahren
+          <small>Ob auch au&szlig;erhalb eines Rennens gepittet wird. Beim Losfahren aus der
+          Garage stellt man meist Regler ein, und ein Auto, das dabei zehn Sekunden steht,
+          sieht nach einem Fehler aus &ndash; deshalb getrennt abschaltbar. Im Rennen und in
+          der Rennsimulation gilt der Schalter dar&uuml;ber.</small></div>
+        <label class="tgl"><input type="checkbox" id="ghost-pit-free" checked><span></span></label></div>
+      <div class="opt-head">Tank und Reifen</div>
+      <!-- v1.8.105 BESTELLT: "Default should be that NPC fuel and tyres is depleted at approximately the speed of player
+           cars' fuel, so that the cars go for a pit stop in time or slow down when the box is blocked and they are out of
+           fuel." Faktor auf das Verbrauchsmodell des Spielers (90a-npc-verbrauch.js). -->
+      <div class="opt-row"><div class="opt-label">NPC: Verbrauch <span class="wip-tag">WIP</span>
+          <small>Wie schnell Tank und Reifen der NPCs leer werden, gemessen an deinem Auto. Wie Spieler (Vorgabe):
+          dasselbe Modell mit denselben Reglern wie bei dir (Tankverbrauch, Reifenverschlei&szlig;, Mischung) &ndash;
+          ein voller Tank reicht f&uuml;r einen NPC also etwa so viele Runden wie f&uuml;r dich. Die NPCs planen ihren
+          Stopp rechtzeitig: reicht der Tank bis ins Ziel, kommen sie nicht herein. Ist die Box besetzt, versuchen sie es
+          in der n&auml;chsten Runde; mit leerem Tank kriechen sie wie dein Auto, bis sie hineinkommen. Abgefahrene
+          Reifen kosten in Kurven Tempo, beim Stopp gibt es neue und einen vollen Tank. Weniger: halb so schnell, Mehr:
+          1,5-fach. Aus: kein Verbrauch, dann entscheidet allein das Rundenband unten (wie bisher). Wirkt nur mit
+          eingeschaltetem NPC-Boxenstopp; ist dein Tankverbrauch oder dein Reifenmodell aus, gilt das auch f&uuml;r die
+          NPCs.</small></div>
+        <select id="npc-verbrauch">
+          <option value="spieler" selected>Wie Spieler</option>
+          <option value="weniger">Weniger (0,5x)</option>
+          <option value="mehr">Mehr (1,5x)</option>
+          <option value="aus">Aus (Rundenband)</option>
+        </select></div>
+      <div class="opt-head">Ablauf in der Box</div>
+      <div class="opt-row"><div class="opt-label">NPC: Tankort <span class="wip-tag">WIP</span><small>Wie ein NPC zum
+          Boxenstopp an den Rand f&auml;hrt. Einparkfolge (Standard): wie das Safety Car mit der aufgenommenen Ein- und
+          Ausparkfolge. Streckenrand &uuml;ber Querlage: das Auto zieht auf dem Boxenteil per Querlage an den rechten Rand,
+          bremst dort, steht und zieht danach per Querlage wieder auf die Fahrbahn &ndash; ohne Lenkfolge.</small></div>
+        <select id="ghost-pit-ort">
+          <option value="folge" selected>Einparkfolge (wie Safety Car)</option>
+          <option value="rand">Streckenrand &uuml;ber Querlage</option>
+        </select></div>
+      <div class="opt-row"><div class="opt-label">NPC: Boxenstopp-L&auml;nge
+          <span class="wip-tag">experimentell</span>
+          <small>Wie lange ein NPC steht. 5&nbsp;s ist die Mitte des Bandes und keine
+          Messung &ndash; wie lang ein Boxenstopp aussehen soll, ist Geschmack. Der eigene
+          Boxenstopp braucht zum Vergleich 4&nbsp;s f&uuml;r die Reifen und mindestens
+          3&nbsp;s Standzeit, wenn er vorgeschrieben ist.</small></div>
+        <div class="opt-slider">
+          <button type="button" data-step="-1" aria-label="weniger">&minus;</button>
+          <input type="range" id="ghost-pit-sec" min="3" max="10" step="0.5" value="5">
+          <button type="button" data-step="1" aria-label="mehr">+</button>
+          <span class="opt-val" id="ghost-pit-sec-val">5.0 s</span>
+        </div></div>
+      <div class="opt-row"><div class="opt-label">NPC: Boxenstopp fr&uuml;hestens nach
+          <span class="wip-tag">experimentell</span>
+          <small>Die untere Grenze des Bandes, aus dem jeder NPC seine n&auml;chste
+          F&auml;lligkeit zieht &ndash; in Runden, nach jedem Stopp neu gezogen. Dieselbe
+          Bauform wie der Wetterwechsel, damit nicht alle im Gleichschritt pitten. Schiebt
+          man diesen Regler &uuml;ber den n&auml;chsten, geht der mit.</small></div>
+        <div class="opt-slider">
+          <button type="button" data-step="-1" aria-label="weniger">&minus;</button>
+          <input type="range" id="ghost-pit-min" min="2" max="20" step="1" value="5">
+          <button type="button" data-step="1" aria-label="mehr">+</button>
+          <span class="opt-val" id="ghost-pit-min-val">5</span>
+        </div></div>
+      <div class="opt-row"><div class="opt-label">NPC: Boxenstopp sp&auml;testens nach
+          <span class="wip-tag">experimentell</span>
+          <small>Die obere Grenze desselben Bandes, in Runden. Bei gleichen Werten pittet
+          jeder NPC genau nach dieser Rundenzahl &ndash; dann ist nichts mehr zuf&auml;llig,
+          und das ist eine g&uuml;ltige Einstellung. Mit &bdquo;NPC: Verbrauch&ldquo; Aus
+          bestimmt dieses Band allein den Stopp. Mit Verbrauch entscheiden Tank und Reifen,
+          und das Band gilt nur noch, wenn du es selbst verstellt hast (seit v1.8.105).</small></div>
+        <div class="opt-slider">
+          <button type="button" data-step="-1" aria-label="weniger">&minus;</button>
+          <input type="range" id="ghost-pit-max" min="2" max="20" step="1" value="9">
+          <button type="button" data-step="1" aria-label="mehr">+</button>
+          <span class="opt-val" id="ghost-pit-max-val">9</span>
+        </div></div>
     </div>
     <!-- v1.1.15 BESTELLT: "Sammle alle Safety-Car-Optionen in einem eigenen Menue, das ist gerade voellig
          chaotisch an verschiedenen Orten. Es soll eine eigene Kachel in den Optionen bekommen." Vorher NPCs

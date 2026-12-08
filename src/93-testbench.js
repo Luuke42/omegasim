@@ -6371,7 +6371,10 @@
           // nurEiner: die anderen sind NICHT faellig. Gebraucht seit die Boxengasse mehrere
           // Plaetze hat - sonst pitten alle drei, und dann gibt es keine Umstehenden mehr,
           // an denen das Ausweichen zu pruefen waere.
-          car.ghost.pitFaellig = (o.nurEiner && i > 0) ? 500 : 0;
+          car.ghost.pitFaellig = ((o.nurEiner && i > 0) || o.ohnePlan) ? 500 : 0;
+          // v1.8.105: mit NPC-Verbrauch gilt das Rundenband nur selbst verstellt (npcBandGilt). Diese Sonde erzwingt
+          // den Planstopp wie bisher; o.ohnePlan laesst nur Tank und Reifen entscheiden.
+          car.ghost.pitPlanFest = !o.ohnePlan;
           car.ghost.laps = 9;
           car.ghost.freeRun = true;
           // Auf die letzte Kachel vor Start/Ziel stellen. Start/Ziel ist Kachel 0, also ist
@@ -6387,6 +6390,7 @@
           autos.push(car);
           garage.push(car);
         }
+        if (o.vorbereiten) o.vorbereiten(autos, uhr);   // v1.8.105: Verbrauchsfaelle (Tank leer, Box besetzt)
         const spur = [];
         const takte = o.takte || 600;
         for (let t = 0; t < takte; t++) {
@@ -6408,6 +6412,7 @@
             }
             ghostTick(car);
           }
+          if (o.jeTakt) o.jeTakt(autos, t, uhr);   // v1.8.105
           // ---- WAS DIE ANDEREN TUN, WAEHREND DIE SPERRE GILT --------------------------
           //
           // Der Endwert taugt dafuer nicht: nach dem Stopp stehen die anderen wieder auf

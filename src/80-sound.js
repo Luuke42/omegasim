@@ -266,6 +266,19 @@
     return b.idle + f * (b.limiter - b.idle);
   }
 
+  // v1.8.78 (zu BESTELLT: "the new app is over 100mb big ... Should be less than 50 mb ideally"): Chrome/WebView
+  // dekodiert Ogg Vorbis sampleidentisch zu ffmpeg, kuerzt aber den letzten Block nicht auf die Laenge, die in der Datei
+  // steht - jede Motorschleife bekam 100-450 Samples Fuellung angehaengt, die beim Schleifen jedes Mal mitspielten (schon
+  // vor v1.8.78). loops.json nennt je Schleife die genaue Laenge ("samples" bei "rate" Hz, tools/audio_klein.py); der Puffer
+  // wird darauf gekuerzt. Ohne Angabe bleibt er, wie er ist.
+  function tonSchleifeKuerzen(buf, loop, ctx) {
+    if (!buf || !loop || !(loop.samples > 0)) return buf;
+    const soll = Math.round(loop.samples * buf.sampleRate / (loop.rate || 22050));
+    if (!(soll > 0 && soll < buf.length)) return buf;
+    const neu = (ctx || audioCtx).createBuffer(buf.numberOfChannels, soll, buf.sampleRate);
+    for (let k = 0; k < buf.numberOfChannels; k++) neu.getChannelData(k).set(buf.getChannelData(k).subarray(0, soll));
+    return neu;
+  }
   async function loadEngineSamples() {
     if (sampleEngine.ready || sampleEngine.loading || !audioCtx) return;
     sampleEngine.loading = true;
@@ -326,7 +339,7 @@
           const r = await fetch('audio/' + loop.file);
           if (!r.ok) throw new Error(loop.file);
           sampleEngine.buffers[car][band] = {
-            buffer: await audioCtx.decodeAudioData(await r.arrayBuffer()),
+            buffer: tonSchleifeKuerzen(await audioCtx.decodeAudioData(await r.arrayBuffer()), loop),
             baseRpm: loop.baseRpm,
           };
         }

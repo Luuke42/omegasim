@@ -277,6 +277,9 @@ function communityGet() {
 // "fahrgefuehl" und "code" (der gefahrene Code) hinten angehaengt; die Kopfzeile eines schon
 // vorhandenen Blatts wird ergaenzt. Beim Lesen wird der Schluessel aus code (sonst strecke) neu
 // gerechnet, statt der gespeicherten Spalte zu trauen.
+// v1.8.105: Boxengasse = zwei Geraden im Schluessel (ST_BOX_ALS). Weil beim Lesen neu gerechnet wird, landen alte Zeilen
+// beider Schreibweisen nach dem Einspielen automatisch unter einem Schluessel; am Blatt muss nichts geaendert werden.
+// ?strecken=1 liefert je Strecke zusaetzlich 'zuletzt' (ms der juengsten Zeit).
 const ST_BLATT = 'Strecken';
 const ST_KOPF = ['zeitpunkt', 'fahrer', 'strecke', 'zeit_ms', 'runden_ms', 'teile', 'version', 'geraet', 'auto', 'quote',
   'streckenname', 'fahrgefuehl', 'code'];
@@ -289,6 +292,11 @@ const ST_LAENGE_M = { S: 0.43, G: 0.43, E: 0.43, B: 0.86, R: 0.38746, L: 0.38746
                       W: 0.58643, Q: 0.58643, H: 0.80034, J: 0.80034 };
 // Spiegelbild: jedes Teil links/rechts getauscht, Reihenfolge bleibt (wie skSpiegelLR in der App).
 const ST_SPIEGEL = { R: 'L', L: 'R', H: 'J', J: 'H', W: 'Q', Q: 'W', K: 'M', M: 'K' };
+// v1.8.105 BESTELLT: "Für die Zeiten, führe strecken, die statt einer Geradenfolge eine Boxengasse haben, zusammen, aber
+// wenn eine Strecke start/ziel an anderer stelle hat, sollen die streckenzeiten nicht zusammengelegt werden."
+// Im Schluessel zaehlt die Boxengasse (B, 0,86 m) wie zwei Geraden (G, je 0,43 m); Start/Ziel bleibt an seiner Stelle.
+// Wie skBoxAlsGeraden in der App (src/72c-strecken-online.js); der Selbsttest "Strecken v1.8.105: ... Skript" vergleicht.
+const ST_BOX_ALS = ['G', 'G'];
 function stTeile(code) {
   const m = String(code || '').toUpperCase().match(/^([SGRLBHJWQKME0-9]+)(?:@[0-9]{1,3})?$/);
   if (!m) return null;
@@ -316,8 +324,10 @@ function stCode(teile) {
 }
 // Derselbe Schluessel wie skSchluessel in der App: ohne Drehung, von Code und Spiegelbild der kleinere.
 function stSchluessel(code) {
-  const a = stTeile(code);
-  if (!a) return '';
+  const roh = stTeile(code);
+  if (!roh) return '';
+  const a = [];
+  roh.forEach((x) => { if (x === 'B') ST_BOX_ALS.forEach((y) => a.push(y)); else a.push(x); });
   const b = a.map((x) => ST_SPIEGEL[x] || x);
   const ca = stCode(a), cb = stCode(b);
   return ca < cb ? ca : cb;
@@ -441,7 +451,7 @@ function streckenListe(geraet, virtuell) {
   const ich = String(geraet || '').slice(0, 40);
   streckenZeilen(virtuell).forEach((z) => {
     const s = je[z.strecke] || (je[z.strecke] = { strecke: z.strecke, geraete: {}, beste_ms: 0, beste_fahrer: '', laeufe: 0,
-      name: '', nameAt: 0, eigene: false, fg: {} });
+      name: '', nameAt: 0, eigene: false, fg: {}, zuletzt: 0 });
     const wer = z.geraet || ('?' + z.fahrer);
     s.geraete[wer] = true;
     s.laeufe++;
@@ -451,6 +461,7 @@ function streckenListe(geraet, virtuell) {
     f.geraete[wer] = true;
     if (!f.beste_ms || z.zeit_ms < f.beste_ms) { f.beste_ms = z.zeit_ms; f.beste_fahrer = z.fahrer; }
     const at = new Date(z.zeitpunkt).getTime() || 0;
+    if (at > s.zuletzt) s.zuletzt = at;
     if (z.streckenname && at >= s.nameAt) { s.name = z.streckenname; s.nameAt = at; }
   });
   const strecken = Object.keys(je).map((k) => {
@@ -460,7 +471,8 @@ function streckenListe(geraet, virtuell) {
       jeFg[fg] = { fahrer: Object.keys(s.fg[fg].geraete).length, beste_ms: s.fg[fg].beste_ms, beste_fahrer: s.fg[fg].beste_fahrer };
     });
     return { strecke: s.strecke, name: s.name, fahrer: Object.keys(s.geraete).length, beste_ms: s.beste_ms,
-             beste_fahrer: s.beste_fahrer, laeufe: s.laeufe, eigene: s.eigene, je: jeFg };
+             beste_fahrer: s.beste_fahrer, laeufe: s.laeufe, eigene: s.eigene, je: jeFg,
+             zuletzt: s.zuletzt };   // v1.8.105: ms der juengsten Zeit (Ersatzstrecke der App, Sortierung "Neueste")
   }).filter((s) => s.fahrer >= ST_MIN_FAHRER || s.eigene)
     .sort((a, b) => (b.fahrer - a.fahrer) || (a.beste_ms - b.beste_ms));
   return { ok: true, strecken: strecken.slice(0, MAX_ZEILEN_ANTWORT) };

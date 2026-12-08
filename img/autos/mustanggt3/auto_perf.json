@@ -1,8 +1,8 @@
 {
- "lod": "Performance-Fassung: 75512 statt 155511 Dreiecke (tools/modell_perf.py, Quadrik)",
- "ecken": 64635,
- "indizes": 226536,
- "indexAb": 2068320,
+ "lod": "Performance-Fassung: 57091 statt 155511 Dreiecke (tools/modell_klein.py, Quadrik)",
+ "ecken": 51944,
+ "indizes": 171273,
+ "indexAb": 727216,
  "teile": [
   {
    "name": "MUS_WheelRear_R_Caliper",
@@ -39,53 +39,53 @@
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "mustanggt3_wheelrear.jpg",
+   "achse": "hinten",
    "ecke0": 2502,
-   "ecken": 2835,
+   "ecken": 1235,
    "index0": 7668,
-   "indizes": 9645,
-   "achse": "hinten"
+   "indizes": 4497
   },
   {
    "name": "MUS_WheelRear_L_Nut hinten",
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "mustanggt3_wheelrear.jpg",
-   "ecke0": 5337,
+   "achse": "hinten",
+   "ecke0": 3737,
    "ecken": 898,
-   "index0": 17313,
-   "indizes": 2517,
-   "achse": "hinten"
+   "index0": 12165,
+   "indizes": 2517
   },
   {
    "name": "MUS_WheelRear_L_Hub hinten",
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "mustanggt3_wheelrear.jpg",
-   "ecke0": 6235,
+   "achse": "hinten",
+   "ecke0": 4635,
    "ecken": 209,
-   "index0": 19830,
-   "indizes": 792,
-   "achse": "hinten"
+   "index0": 14682,
+   "indizes": 792
   },
   {
    "name": "MUS_Tire_LR hinten",
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "mustanggt3_tire.jpg",
-   "ecke0": 6444,
-   "ecken": 509,
-   "index0": 20622,
-   "indizes": 2415,
-   "achse": "hinten"
+   "achse": "hinten",
+   "ecke0": 4844,
+   "ecken": 955,
+   "index0": 15474,
+   "indizes": 4500
   },
   {
    "name": "MUS_WheelFront_Caliper_L",
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "mustanggt3_wheelfront.jpg",
-   "ecke0": 6953,
+   "ecke0": 5799,
    "ecken": 834,
-   "index0": 23037,
+   "index0": 19974,
    "indizes": 2556
   },
   {
@@ -93,53 +93,53 @@
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "mustanggt3_wheelfront.jpg",
-   "ecke0": 7787,
-   "ecken": 2854,
-   "index0": 25593,
-   "indizes": 9708,
-   "achse": "vorn"
+   "achse": "vorn",
+   "ecke0": 6633,
+   "ecken": 1232,
+   "index0": 22530,
+   "indizes": 4500
   },
   {
    "name": "MUS_WheelFront_Nut_L vorn",
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "mustanggt3_wheelfront.jpg",
-   "ecke0": 10641,
+   "achse": "vorn",
+   "ecke0": 7865,
    "ecken": 898,
-   "index0": 35301,
-   "indizes": 2517,
-   "achse": "vorn"
+   "index0": 27030,
+   "indizes": 2517
   },
   {
    "name": "MUS_WheelFront_Hub_L vorn",
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "mustanggt3_wheelfront.jpg",
-   "ecke0": 11539,
+   "achse": "vorn",
+   "ecke0": 8763,
    "ecken": 209,
-   "index0": 37818,
-   "indizes": 792,
-   "achse": "vorn"
+   "index0": 29547,
+   "indizes": 792
   },
   {
    "name": "MUS_Tire_LF vorn",
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "mustanggt3_tire.jpg",
-   "ecke0": 11748,
-   "ecken": 509,
-   "index0": 38610,
-   "indizes": 2418,
-   "achse": "vorn"
+   "achse": "vorn",
+   "ecke0": 8972,
+   "ecken": 955,
+   "index0": 30339,
+   "indizes": 4500
   },
   {
    "name": "MUS_Body_GurneyFlap",
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "mustanggt3_carbon.jpg",
-   "ecke0": 12257,
+   "ecke0": 9927,
    "ecken": 60,
-   "index0": 41028,
+   "index0": 34839,
    "indizes": 150
   },
   {
@@ -147,9 +147,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "mustanggt3_carbon.jpg",
-   "ecke0": 12317,
+   "ecke0": 9987,
    "ecken": 260,
-   "index0": 41178,
+   "index0": 34989,
    "indizes": 1236
   },
   {
@@ -157,49 +157,49 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "mustanggt3_carbon.jpg",
-   "ecke0": 12577,
+   "ecke0": 10247,
    "ecken": 652,
-   "index0": 42414,
+   "index0": 36225,
    "indizes": 3396
   },
   {
    "name": "Scheinwerfer",
    "rolle": "scheinwerfer",
    "gruppe": "auto",
-   "tex": "mustanggt3_glass.png",
-   "ecke0": 13229,
-   "ecken": 1845,
-   "index0": 45810,
-   "indizes": 7140
+   "tex": "mustanggt3_glass.webp",
+   "ecke0": 10899,
+   "ecken": 3268,
+   "index0": 39621,
+   "indizes": 10041
   },
   {
    "name": "MUS_Glass_RainLight",
    "rolle": "anbau",
    "gruppe": "auto",
-   "tex": "mustanggt3_glass.png",
-   "ecke0": 15074,
+   "tex": "mustanggt3_glass.webp",
+   "ecke0": 14167,
    "ecken": 20,
-   "index0": 52950,
+   "index0": 49662,
    "indizes": 54
   },
   {
    "name": "Ruecklichter",
    "rolle": "ruecklicht",
    "gruppe": "auto",
-   "tex": "mustanggt3_glass.png",
-   "ecke0": 15094,
-   "ecken": 384,
-   "index0": 53004,
-   "indizes": 1008
+   "tex": "mustanggt3_glass.webp",
+   "ecke0": 14187,
+   "ecken": 934,
+   "index0": 49716,
+   "indizes": 3342
   },
   {
    "name": "MUS_Glass_Camera",
    "rolle": "anbau",
    "gruppe": "auto",
-   "tex": "mustanggt3_glass.png",
-   "ecke0": 15478,
+   "tex": "mustanggt3_glass.webp",
+   "ecke0": 15121,
    "ecken": 67,
-   "index0": 54012,
+   "index0": 53058,
    "indizes": 198
   },
   {
@@ -207,39 +207,39 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "mustanggt3_carbon.jpg",
-   "ecke0": 15545,
-   "ecken": 701,
-   "index0": 54210,
-   "indizes": 3396
+   "ecke0": 15188,
+   "ecken": 978,
+   "index0": 53256,
+   "indizes": 4500
   },
   {
    "name": "MUS_Body_CarbonFiber",
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "mustanggt3_carbon.jpg",
-   "ecke0": 16246,
-   "ecken": 5481,
-   "index0": 57606,
-   "indizes": 23316
+   "ecke0": 16166,
+   "ecken": 2487,
+   "index0": 57756,
+   "indizes": 9009
   },
   {
    "name": "MUS_Glass_PlasticBlackGloss",
    "rolle": "anbau",
    "gruppe": "auto",
-   "tex": "mustanggt3_glass.png",
-   "ecke0": 21727,
-   "ecken": 2069,
-   "index0": 80922,
-   "indizes": 6645
+   "tex": "mustanggt3_glass.webp",
+   "ecke0": 18653,
+   "ecken": 1412,
+   "index0": 66765,
+   "indizes": 4500
   },
   {
    "name": "MUS_Chassis_PlasticBlack",
    "rolle": "anbau",
    "gruppe": "auto",
-   "tex": "mustanggt3_chassis.png",
-   "ecke0": 23796,
+   "tex": "mustanggt3_chassis.webp",
+   "ecke0": 20065,
    "ecken": 479,
-   "index0": 87567,
+   "index0": 71265,
    "indizes": 1374
   },
   {
@@ -247,109 +247,109 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "mustanggt3_carbon.jpg",
-   "ecke0": 24275,
-   "ecken": 1011,
-   "index0": 88941,
-   "indizes": 3939
+   "ecke0": 20544,
+   "ecken": 1150,
+   "index0": 72639,
+   "indizes": 4497
   },
   {
    "name": "MUS_Chassis_AnodizedRed",
    "rolle": "anbau",
    "gruppe": "auto",
-   "tex": "mustanggt3_chassis.png",
-   "ecke0": 25286,
+   "tex": "mustanggt3_chassis.webp",
+   "ecke0": 21694,
    "ecken": 48,
-   "index0": 92880,
+   "index0": 77136,
    "indizes": 132
   },
   {
    "name": "MUS_Chassis_PaintSilver",
    "rolle": "anbau",
    "gruppe": "auto",
-   "tex": "mustanggt3_chassis.png",
-   "ecke0": 25334,
+   "tex": "mustanggt3_chassis.webp",
+   "ecke0": 21742,
    "ecken": 1265,
-   "index0": 93012,
+   "index0": 77268,
    "indizes": 3297
   },
   {
    "name": "MUS_Chassis_Steel",
    "rolle": "anbau",
    "gruppe": "auto",
-   "tex": "mustanggt3_chassis.png",
-   "ecke0": 26599,
-   "ecken": 2657,
-   "index0": 96309,
-   "indizes": 5772
+   "tex": "mustanggt3_chassis.webp",
+   "ecke0": 23007,
+   "ecken": 2451,
+   "index0": 80565,
+   "indizes": 5286
   },
   {
    "name": "MUS_Chassis_PaintRed",
    "rolle": "anbau",
    "gruppe": "auto",
-   "tex": "mustanggt3_chassis.png",
-   "ecke0": 29256,
+   "tex": "mustanggt3_chassis.webp",
+   "ecke0": 25458,
    "ecken": 196,
-   "index0": 102081,
+   "index0": 85851,
    "indizes": 768
   },
   {
    "name": "MUS_Chassis_PaintBlack",
    "rolle": "anbau",
    "gruppe": "auto",
-   "tex": "mustanggt3_chassis.png",
-   "ecke0": 29452,
-   "ecken": 1705,
-   "index0": 102849,
-   "indizes": 4260
+   "tex": "mustanggt3_chassis.webp",
+   "ecke0": 25654,
+   "ecken": 1719,
+   "index0": 86619,
+   "indizes": 4497
   },
   {
    "name": "MUS_Chassis_Radiator",
    "rolle": "anbau",
    "gruppe": "auto",
-   "tex": "mustanggt3_chassis.png",
-   "ecke0": 31157,
+   "tex": "mustanggt3_chassis.webp",
+   "ecke0": 27373,
    "ecken": 24,
-   "index0": 107109,
+   "index0": 91116,
    "indizes": 36
   },
   {
    "name": "MUS_Chassis_Towhook",
    "rolle": "anbau",
    "gruppe": "auto",
-   "tex": "mustanggt3_chassis.png",
-   "ecke0": 31181,
+   "tex": "mustanggt3_chassis.webp",
+   "ecke0": 27397,
    "ecken": 432,
-   "index0": 107145,
+   "index0": 91152,
    "indizes": 1272
   },
   {
    "name": "MUS_Chassis_Underbody",
    "rolle": "anbau",
    "gruppe": "auto",
-   "tex": "mustanggt3_chassis.png",
-   "ecke0": 31613,
-   "ecken": 1108,
-   "index0": 108417,
-   "indizes": 3099
+   "tex": "mustanggt3_chassis.webp",
+   "ecke0": 27829,
+   "ecken": 1678,
+   "index0": 92424,
+   "indizes": 4500
   },
   {
    "name": "MUS_Glass_FuelCover",
    "rolle": "anbau",
    "gruppe": "auto",
-   "tex": "mustanggt3_glass.png",
-   "ecke0": 32721,
-   "ecken": 652,
-   "index0": 111516,
-   "indizes": 2925
+   "tex": "mustanggt3_glass.webp",
+   "ecke0": 29507,
+   "ecken": 1087,
+   "index0": 96924,
+   "indizes": 4497
   },
   {
    "name": "MUS_Glass_Fuel",
    "rolle": "anbau",
    "gruppe": "auto",
-   "tex": "mustanggt3_glass.png",
-   "ecke0": 33373,
+   "tex": "mustanggt3_glass.webp",
+   "ecke0": 30594,
    "ecken": 537,
-   "index0": 114441,
+   "index0": 101421,
    "indizes": 1518
   },
   {
@@ -357,190 +357,167 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "mustanggt3_carbon.jpg",
-   "ecke0": 33910,
-   "ecken": 1778,
-   "index0": 115959,
-   "indizes": 4626
+   "ecke0": 31131,
+   "ecken": 1644,
+   "index0": 102939,
+   "indizes": 4500
   },
   {
    "name": "MUS_Chassis_Black",
    "rolle": "anbau",
    "gruppe": "auto",
-   "tex": "mustanggt3_chassis.png",
-   "ecke0": 35688,
+   "tex": "mustanggt3_chassis.webp",
+   "ecke0": 32775,
    "ecken": 402,
-   "index0": 120585,
+   "index0": 107439,
    "indizes": 1044
   },
   {
    "name": "MUS_Chassis_Exhaust",
    "rolle": "anbau",
    "gruppe": "auto",
-   "tex": "mustanggt3_chassis.png",
-   "ecke0": 36090,
-   "ecken": 774,
-   "index0": 121629,
-   "indizes": 2334
+   "tex": "mustanggt3_chassis.webp",
+   "ecke0": 33177,
+   "ecken": 1350,
+   "index0": 108483,
+   "indizes": 4500
   },
   {
    "name": "MUS_Body_Electric",
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "mustanggt3_carbon.jpg",
-   "ecke0": 36864,
+   "ecke0": 34527,
    "ecken": 1208,
-   "index0": 123963,
+   "index0": 112983,
    "indizes": 4158
   },
   {
    "name": "MUS_Glass_TailLightMount",
    "rolle": "anbau",
    "gruppe": "auto",
-   "tex": "mustanggt3_glass.png",
-   "ecke0": 38072,
-   "ecken": 1193,
-   "index0": 128121,
-   "indizes": 2253
-  },
-  {
-   "name": "Scheinwerfer",
-   "rolle": "scheinwerfer",
-   "gruppe": "auto",
-   "tex": "mustanggt3_glass.png",
-   "ecke0": 39265,
-   "ecken": 1398,
-   "index0": 130374,
-   "indizes": 2868
-  },
-  {
-   "name": "Ruecklichter",
-   "rolle": "ruecklicht",
-   "gruppe": "auto",
-   "tex": "mustanggt3_glass.png",
-   "ecke0": 40663,
-   "ecken": 480,
-   "index0": 133242,
-   "indizes": 2160
-  },
-  {
-   "name": "Scheinwerfer",
-   "rolle": "scheinwerfer",
-   "gruppe": "auto",
-   "tex": "mustanggt3_glass.png",
-   "ecke0": 41143,
-   "ecken": 924,
-   "index0": 135402,
-   "indizes": 3534
-  },
-  {
-   "name": "Ruecklichter",
-   "rolle": "ruecklicht",
-   "gruppe": "auto",
-   "tex": "mustanggt3_glass.png",
-   "ecke0": 42067,
-   "ecken": 70,
-   "index0": 138936,
-   "indizes": 174
+   "tex": "mustanggt3_glass.webp",
+   "ecke0": 35735,
+   "ecken": 1978,
+   "index0": 117141,
+   "indizes": 4500
   },
   {
    "name": "MUS_Chassis_Grill",
    "rolle": "anbau",
    "gruppe": "auto",
-   "tex": "mustanggt3_chassis.png",
-   "ecke0": 42137,
+   "tex": "mustanggt3_chassis.webp",
+   "ecke0": 37713,
    "ecken": 98,
-   "index0": 139110,
+   "index0": 121641,
    "indizes": 234
   },
   {
    "name": "MUS_Chassis_Wiper",
    "rolle": "anbau",
    "gruppe": "auto",
-   "tex": "mustanggt3_chassis.png",
-   "ecke0": 42235,
+   "tex": "mustanggt3_chassis.webp",
+   "ecke0": 37811,
    "ecken": 1817,
-   "index0": 139344,
+   "index0": 121875,
    "indizes": 4416
   },
   {
    "name": "MUS_Glass_Mirror",
    "rolle": "anbau",
    "gruppe": "auto",
-   "tex": "mustanggt3_glass.png",
-   "ecke0": 44052,
+   "tex": "mustanggt3_glass.webp",
+   "ecke0": 39628,
    "ecken": 70,
-   "index0": 143760,
+   "index0": 126291,
    "indizes": 198
   },
   {
    "name": "MUS_Cockpit_Seat",
    "rolle": "anbau",
    "gruppe": "auto",
-   "tex": "mustanggt3_cockpit.png",
-   "ecke0": 44122,
-   "ecken": 1353,
-   "index0": 143958,
-   "indizes": 6660
+   "tex": "mustanggt3_cockpit.webp",
+   "ecke0": 39698,
+   "ecken": 946,
+   "index0": 126489,
+   "indizes": 4497
   },
   {
    "name": "MUS_Chassis_CarbonFiber",
    "rolle": "anbau",
    "gruppe": "auto",
-   "tex": "mustanggt3_chassis.png",
-   "ecke0": 45475,
-   "ecken": 4328,
-   "index0": 150618,
-   "indizes": 14178
+   "tex": "mustanggt3_chassis.webp",
+   "ecke0": 40644,
+   "ecken": 1468,
+   "index0": 130986,
+   "indizes": 4497
   },
   {
    "name": "MUS_Body_Black",
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "mustanggt3_carbon.jpg",
-   "ecke0": 49803,
-   "ecken": 1894,
-   "index0": 164796,
-   "indizes": 4872
+   "ecke0": 42112,
+   "ecken": 1662,
+   "index0": 135483,
+   "indizes": 4491
   },
   {
    "name": "MUS_Cockpit_SteeringWheel",
    "rolle": "anbau",
    "gruppe": "auto",
-   "tex": "mustanggt3_cockpit.png",
-   "ecke0": 51697,
-   "ecken": 893,
-   "index0": 169668,
-   "indizes": 3453
+   "tex": "mustanggt3_cockpit.webp",
+   "ecke0": 43774,
+   "ecken": 1198,
+   "index0": 139974,
+   "indizes": 4497
   },
   {
    "name": "MUS_Body_Body",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "mustanggt3_lack.jpg",
-   "ecke0": 52590,
-   "ecken": 8607,
-   "index0": 173121,
-   "indizes": 42555
+   "ecke0": 44972,
+   "ecken": 4202,
+   "index0": 144471,
+   "indizes": 17817
   },
   {
    "name": "MUS_Body_WingMount",
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "mustanggt3_carbon.jpg",
-   "ecke0": 61197,
-   "ecken": 678,
-   "index0": 215676,
-   "indizes": 2088
+   "ecke0": 49174,
+   "ecken": 1364,
+   "index0": 162288,
+   "indizes": 4488
   },
   {
    "name": "MUS_Glass_Glass",
    "rolle": "glas",
    "gruppe": "auto",
-   "tex": "mustanggt3_glass.png",
-   "ecke0": 61875,
-   "ecken": 2760,
-   "index0": 217764,
-   "indizes": 8772
+   "tex": "mustanggt3_glass.webp",
+   "ecke0": 50538,
+   "ecken": 1406,
+   "index0": 166776,
+   "indizes": 4497
   }
- ]
+ ],
+ "format": "k16",
+ "quant": {
+  "pos": [
+   0.0002040266990661621,
+   0.46755313873291016,
+   0.08583188056945801,
+   3.1207925680264545e-05,
+   2.9528279632951146e-05,
+   7.717550541224083e-05
+  ],
+  "uv": [
+   0.49999380111694336,
+   0.5001310110092163,
+   1.525906555732729e-05,
+   1.5230741208934165e-05
+  ]
+ }
 }

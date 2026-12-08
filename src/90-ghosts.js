@@ -1102,6 +1102,7 @@
     { wort: 'Lambda', zeichen: '\u03bb' }, { wort: 'My', zeichen: '\u03bc' },
   ];
 
+  const GAR_MOTOR_ZEILE = false;   // v1.8.105: Motorsound-Zeile der Garage ausgeblendet (siehe garageAufZeile)
   // Fahrzeugidentitaet, unabhaengig von Alias, Motorsound und Physik.
   const CAR_MODELLE = [
     { id: '', name: 'Nicht zugeordnet' },
@@ -1949,7 +1950,11 @@
       // anzeigen und motorsound." Presets stehen in der Leiste darunter (#gar-preset); hier
       // kommt der Motorsound des gesteuerten Autos dazu (pro Spieler: sound-profile bzw.
       // sound-profile-2 fuer Spieler 2).
-      if (/^player\d?$/.test(car.role)) box.appendChild(garMotorZeile(car));
+      // v1.8.105 BESTELLT: "Blende die Sound-Spalte aus, aber erlaube Sound-Einstellungen im Töne-Menü": die Zeile
+      // Motorsound steht nicht mehr in der Garage (der Motor folgt dem Modell, 98q-echt-ton.js; andere Motoren unter
+      // Optionen > Ton > Motorton). Die Daten (#sound-profile, -2, -3) und garMotorZeile bleiben; GAR_MOTOR_ZEILE = true
+      // zeigt sie wieder.
+      if (GAR_MOTOR_ZEILE && /^player\d?$/.test(car.role)) box.appendChild(garMotorZeile(car));
       // v1.1.3 BESTELLT: "Selbstlenkmodus in der Garage einstellbar." Je Auto; "wie Optionen"
       // folgt Optionen > Fahrgefuehl > "Fahrhilfe: Auto lenkt selbst".
       if (/^player\d?$/.test(car.role)) {
@@ -4111,7 +4116,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     // STANDARD AUS, wie bestellt. Ein Boxenstopp ist ein Auto, das mitten im Rennen
     // stehen bleibt - wer die App zum ersten Mal startet, liest das als Fehler und nicht
     // als Feature. Wer ihn will, schaltet ihn ein.
-    pitAn: false,
+    // v1.8.105 BESTELLT: "Default should be that NPC fuel and tyres is depleted at approximately the speed of player
+    // cars' fuel, so that the cars go for a pit stop in time" - dafuer muss der Boxenstopp ab Werk an sein.
+    pitAn: true,
     // Getrennt fuer das freie Fahren, und zwar auf Wunsch: dort stellt man Regler ein und
     // probiert aus, und ein Auto, das dabei ploetzlich zehn Sekunden steht, sieht nach einem
     // Fehler aus. Vorgabe an, damit es nicht versteckt ist.
@@ -6484,6 +6491,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         // die bei laufendem Regen Slicks aufzieht, weil der Stopp anders begruendet war,
         // gibt es nicht. Damit erledigt ein Planstopp den Reifenwechsel gleich mit, und der
         // Ghost braucht nicht zweimal herein.
+        npcBoxDienst(car);   // v1.8.105: voller Tank, neue Reifen
         const will = reifenPassend();
         if (g.reifen !== will) {
           log(garageLabel(car) + ': ' + reifenName(will) + 'reifen aufgezogen.', 'info');
@@ -10757,6 +10765,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     // Die erste Faelligkeit ziehen. Ohne sie steht pitFaellig auf 0 und der Ghost pittet in
     // der ersten Runde - ein Boxenstopp, bevor jemand eine Runde gefahren ist.
     pitFaelligZiehen(car.ghost);
+    npcVerbrauchInit(car.ghost);   // v1.8.105: Tank wie der Spieler beim Start, neue Reifen
+    npcVerbrauchUebernehmen(altG, car.ghost);   // v1.8.105: Neustart mitten im Rennen tankt nicht auf
     // Den ersten Versuch ziehen, wenn gelernt werden soll. Ohne ihn steht tryPace auf null,
     // und learnSettle() kehrt in genau diesem Fall frueh zurueck, OHNE einen zu ziehen - das
     // Lernen kaeme also auch mit der neuen Rundenbilanz nie in Gang. Der Schalter selbst ruft
@@ -11182,6 +11192,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         g.tileIndex %= currentTrackTiles.length;
         if (g.tileIndex === 0) {
           g.laps++; lmRundeVoll = true;
+          npcVerbrauchRunde(car, now);   // v1.8.105: Tank und Reifen je Runde (90a-npc-verbrauch.js)
           // DIE RUNDENBILANZ DES LERNENS, und sie hatte bis hier keinen Aufrufer im
           // Fahrbetrieb. learnSettle() stand fertig da und wurde nur vom Prueflauf gerufen -
           // also zog das Lernen nie Bilanz, behielt seinen ersten Zufallsversuch fuer immer
@@ -11240,11 +11251,19 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       // und ein Feld von vier ist nach vier Runden umgeruestet. Genau das Bild, das ein
       // Regenschauer im Rennsport macht.
       const reifenNot = !reifenPassen(car);
-      const planFaellig = (g.laps || 0) >= (g.pitFaellig || 0);
-      if (pk0 >= 0 && g.tileIndex !== null
-          && (g.tileIndex + 1) % currentTrackTiles.length === pk0
-          && (planFaellig || reifenNot)
-          && pitErlaubt(car)) {
+      // v1.8.105: Tank und Reifen (90a-npc-verbrauch.js). Mit Verbrauch gilt das Rundenband nur, wenn es selbst
+      // verstellt ist (npcBandGilt); der Verbrauchsgrund ('sprit', 'verschleiss') wird wie der Reifengrund mitgefuehrt.
+      const vorBox = pk0 >= 0 && g.tileIndex !== null && (g.tileIndex + 1) % currentTrackTiles.length === pk0;
+      const verbrauchGrund = vorBox ? npcBoxGrund(car) : '';
+      const planFaellig = (g.laps || 0) >= (g.pitFaellig || 0) && npcBandGilt(car);
+      const boxFrei = vorBox && (planFaellig || reifenNot || verbrauchGrund) && pitErlaubt(car);
+      // Box besetzt oder gesperrt (Gelb, anderes Auto im Platz): weiterfahren und in der naechsten Runde wieder fragen.
+      if (vorBox && verbrauchGrund && !boxFrei && !g.pit) {
+        g.npcWartet = (g.npcWartet || 0) + 1;
+        log(garageLabel(car) + ': will in die Box (' + (verbrauchGrund === 'sprit' ? 'Tank' : 'Reifen')
+            + '), sie ist besetzt – nächste Runde.', 'info');
+      }
+      if (boxFrei) {
         // EINEN PLATZ NEHMEN, den niedrigsten freien. pitErlaubt() hat gerade geprueft, dass
         // einer da ist - der Aufruf hier ist derselbe und liefert deshalb keine -1.
         const platz = pitPlatzSuchen(car);
@@ -11255,10 +11274,11 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
                   // Der Grund wird MITGEFUEHRT und nicht am Ende neu erfragt: bis der Stopp
                   // vorbei ist, kann das Wetter schon wieder gewechselt haben, und dann
                   // haette ein Reifenstopp rueckblickend keinen Grund gehabt.
-                  grund: reifenNot ? 'reifen' : 'plan' };
+                  grund: reifenNot ? 'reifen' : (verbrauchGrund || 'plan') };
         log(garageLabel(car) + ': f\u00e4hrt in die Box, Platz ' + (platz + 1)
             + ' (Kachel ' + pitKachelFuer(platz) + '), h\u00e4lt rechts am Rand'
-            + (reifenNot ? ' \u2013 ' + reifenName(reifenPassend()) + 'reifen.' : '.'),
+            + (reifenNot ? ' \u2013 ' + reifenName(reifenPassend()) + 'reifen.'
+               : verbrauchGrund === 'sprit' ? ' \u2013 tanken.' : verbrauchGrund === 'verschleiss' ? ' \u2013 neue Reifen.' : '.'),
             'info');
         showHudToast(garageLabel(car).toUpperCase()
                      + (reifenNot ? ' HOLT ' + reifenName(reifenPassend()).toUpperCase()
@@ -11743,6 +11763,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       // Ausdruecklich MULTIPLIKATIV zum Kurvenabzug und nicht als zweiter Deckel: nass ist
       // eine Kurve langsamer als trocken, und beides zusammen ist mehr als jedes einzeln.
       target *= ghostReifenTempo(car);
+      // v1.8.105: leerer Tank (bis zur Leseschwelle) und abgefahrene Reifen in Kurven (90a-npc-verbrauch.js).
+      target = npcVerbrauchTempo(car, target, tight > 0, dt);
       // Erfolgsballast der Meisterschaft (73-meisterschaft.js): ein beim Rennstart gesetzter Faktor, hier nur
       // die Multiplikation. Nicht unter Gelb - dort fahren alle gleich schnell.
       if (!underYellow) target *= car.ballastTempo || 1;
@@ -12295,6 +12317,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     // has to mean stops, not eases off — the car is somewhere it should not be.
     // Safety Car neben der Strecke: der Gegenschub in der Bremsphase geht auch ABSEITS hinaus (sonst hart null).
     const drive = scGegenschubDrive(car, (armed && !offTrack) ? out.motorPWM : 0);
+    npcVerbrauchTakt(car, drive, dt);   // v1.8.105: Tank und Reifen mit dem Byte, das hinausgeht
     if (!armed || offTrack) { e.state.speedKmh = 0; e.state.virtualSpeed = 0; }
     let lights = car.railLight !== null && car.railLight !== undefined
       ? car.railLight

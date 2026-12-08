@@ -5,7 +5,10 @@ Mauern: Leitplanken ausserhalb der Kurven (nach Kruemmung, OSM kennt dort keine)
 Format wie tools/gltf_modell.py (v2): Karteneinheiten / 100, Instanz mit Skalierung 100; EINE Palettentextur (128 x 8), Farbe je Flaeche
 ueber die UV (konstant je Flaeche), Teile je Stufe 'q' / 'p'. Die Baeume stehen nicht hier: zolder.json 'baeume' (Orte), gezeichnet
 von vfBaeumeBauen im gewaehlten Baumstil.
-Aufruf: python -I zolder_szene.py <zolder.json> <overpass_szene.json> <zielordner>"""
+Aufruf: python -I zolder_szene.py <zolder.json> <overpass_szene.json> <zielordner>
+v1.8.70 (echte Strecke): traegt zolder.json echt-Daten (gelaende), steht alles auf dem Gelaende (gleiches Raster wie die App,
+echt_lib.gel_aus_strecke): Gebaeude auf der tiefsten Bodenhoehe ihres Grundrisses mit Fundament (0,6 m in den Boden), Zaeune je Ecke.
+Die geschaetzten Leitplanken nach Kruemmung entfallen dann (die Begrenzungen stehen in zolder.json 'mauern')."""
 import json, math, os, sys, zlib
 import numpy as np
 from PIL import Image
@@ -17,6 +20,14 @@ SC = 1.845; LAT0, LON0 = 50.9895, 5.2570
 KX = 111320 * math.cos(math.radians(LAT0)); KY = 110574
 zj = json.load(open(ZJ)); VERS = zj['versatz']
 proj = projektion(KX, KY, LAT0, LON0, SC, VERS)
+GEL = None
+if zj.get('gelaende'):
+    from echt_lib import gel_aus_strecke, gel_wert
+    GEL = gel_aus_strecke(ZJ)
+def boden(P):
+    """Bodenhoehe (Karteneinheiten) je Punkt [x, z]; ohne echt-Daten 0."""
+    P = np.asarray(P, float).reshape(-1, 2)
+    return gel_wert(GEL, P[:, 0], P[:, 1]) if GEL is not None else np.zeros(len(P))
 elems = lade(OSM)
 T = np.array([p[:2] for p in zj['pts']])           # Mittellinie in Karteneinheiten
 halb = zj['halb']; bucht = np.array(zj['buchtPkt'])
@@ -65,8 +76,8 @@ def ohr(poly):
     if len(idx) == 3: tri.append(tuple(idx))
     return tri
 
-def quader_poly(T_, ring, h, wand, dach):
-    """Wand und flaches Dach eines Rings (Karteneinheiten, geschlossen ohne Wiederholung) bis Hoehe h."""
+def quader_poly(T_, ring, h, wand, dach, y0=0.0, fund=0.0):
+    """Wand und flaches Dach eines Rings (Karteneinheiten, geschlossen ohne Wiederholung) von y0 - fund bis y0 + h."""
     n = len(ring)
     A = 0.5 * np.sum(ring[:, 0] * np.roll(ring[:, 1], -1) - np.roll(ring[:, 0], -1) * ring[:, 1])
     s = 1.0 if A > 0 else -1.0
@@ -74,9 +85,9 @@ def quader_poly(T_, ring, h, wand, dach):
         a = ring[i]; b = ring[(i + 1) % n]; ex, ez = b[0] - a[0], b[1] - a[1]; l = math.hypot(ex, ez)
         if l < 1e-6: continue
         nrm = (s * ez / l, 0.0, -s * ex / l)
-        T_.viereck((a[0], 0, a[1]), (b[0], 0, b[1]), (b[0], h, b[1]), (a[0], h, a[1]), nrm, wand)
+        T_.viereck((a[0], y0 - fund, a[1]), (b[0], y0 - fund, b[1]), (b[0], y0 + h, b[1]), (a[0], y0 + h, a[1]), nrm, wand)
     for (i0, i1, i2) in ohr(ring):
-        T_.dreieck((ring[i0][0], h, ring[i0][1]), (ring[i1][0], h, ring[i1][1]), (ring[i2][0], h, ring[i2][1]), dach)
+        T_.dreieck((ring[i0][0], y0 + h, ring[i0][1]), (ring[i1][0], y0 + h, ring[i1][1]), (ring[i2][0], y0 + h, ring[i2][1]), dach)
     # Dreiecke zeigen nach oben (Normale aus dem Kreuzprodukt kann nach unten zeigen): Normale der letzten Flaechen auf +y setzen
 def dach_oben(T_, ab):
     for k in range(ab, len(T_.e)):
@@ -84,16 +95,18 @@ def dach_oben(T_, ab):
         if e[4] < 0: T_.e[k] = e[:3] + (-e[3], -e[4], -e[5]) + e[6:]
 
 def band(T_, linie, dicke, hoehe, farbe, farbe_oben=None):
-    """Mauer/Leitplanke entlang eines Linienzugs (Karteneinheiten): Quader je Segment."""
+    """Mauer/Leitplanke entlang eines Linienzugs (Karteneinheiten): Quader je Segment. v1.8.70: Fuss je Ecke auf dem Gelaende."""
     h = dicke / 2
+    yb = boden(linie)
     for i in range(len(linie) - 1):
         a, b = linie[i], linie[i + 1]; ex, ez = b[0] - a[0], b[1] - a[1]; l = math.hypot(ex, ez)
         if l < 1e-6: continue
         nx, nz = -ez / l * h, ex / l * h
         L0 = (a[0] + nx, a[1] + nz); L1 = (b[0] + nx, b[1] + nz); R0 = (a[0] - nx, a[1] - nz); R1 = (b[0] - nx, b[1] - nz)
-        T_.viereck((L0[0], 0, L0[1]), (L1[0], 0, L1[1]), (L1[0], hoehe, L1[1]), (L0[0], hoehe, L0[1]), (-ez / l, 0, ex / l), farbe)
-        T_.viereck((R1[0], 0, R1[1]), (R0[0], 0, R0[1]), (R0[0], hoehe, R0[1]), (R1[0], hoehe, R1[1]), (ez / l, 0, -ex / l), farbe)
-        T_.viereck((L0[0], hoehe, L0[1]), (L1[0], hoehe, L1[1]), (R1[0], hoehe, R1[1]), (R0[0], hoehe, R0[1]), (0, 1, 0), farbe_oben if farbe_oben is not None else farbe)
+        ya, yb_ = float(yb[i]), float(yb[i + 1]); u = 0.3 if GEL is not None else 0.0   # unten etwas in den Boden
+        T_.viereck((L0[0], ya - u, L0[1]), (L1[0], yb_ - u, L1[1]), (L1[0], yb_ + hoehe, L1[1]), (L0[0], ya + hoehe, L0[1]), (-ez / l, 0, ex / l), farbe)
+        T_.viereck((R1[0], yb_ - u, R1[1]), (R0[0], ya - u, R0[1]), (R0[0], ya + hoehe, R0[1]), (R1[0], yb_ + hoehe, R1[1]), (ez / l, 0, -ex / l), farbe)
+        T_.viereck((L0[0], ya + hoehe, L0[1]), (L1[0], yb_ + hoehe, L1[1]), (R1[0], yb_ + hoehe, R1[1]), (R0[0], ya + hoehe, R0[1]), (0, 1, 0), farbe_oben if farbe_oben is not None else farbe)
 
 from scipy.spatial import cKDTree
 _KD = cKDTree(T)
@@ -139,9 +152,11 @@ for e in elems:
     mid = (ring + np.roll(ring, -1, axis=0)) / 2; dmid, bmid = abstand_mitte(mid)
     if np.any(dmid < halb + np.maximum(bmid - 3.0 * SC, 0) + 1.0 * SC): verw += 1; print('verworfen(Kante)', e['id'], t.get('name')); continue
     h, w, dch = art(t, A, e["id"]); h *= SC
+    # v1.8.70: auf die tiefste Bodenhoehe des Grundrisses (Ecken und Kantenmitten), Fundament 0,6 m
+    y0 = float(min(boden(ring).min(), boden(mid).min())) if GEL is not None else 0.0
     for st in ('q', 'p'):
         if st == 'p' and A < 40: continue
-        T_ = teile[st]; ab = len(T_.e); quader_poly(T_, ring, h, w, dch); dach_oben(T_, ab)
+        T_ = teile[st]; ab = len(T_.e); quader_poly(T_, ring, h, w, dch, y0, 0.6 * SC if GEL is not None else 0.0); dach_oben(T_, ab)
     bld += 1
 print('Gebaeude', bld, 'verworfen (auf der Bahn)', verw)
 
@@ -173,6 +188,7 @@ while i < n:
         i = j + 1
     else: i += 1
 pl = 0
+if GEL is not None: planke = []   # v1.8.70: Leitplanken stehen in zolder.json 'mauern'
 for lin in planke:
     for st in ('q', 'p'):
         L_ = lin if st == 'q' else lin[::2]

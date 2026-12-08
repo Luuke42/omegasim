@@ -174,6 +174,8 @@
     'amg_gt3', 'huracan_gt3_evo',
     // PR von gnen54: AMG GT3 tiefer, mehr Grummeln, fuer den Mercedes-AMG GT (Gnen54).
     'amg_gt3_dunkel',
+    // PR von gnen54 (08.12.2026): Boxer-4 fuer den VW Fusca 1500 Oettinger, Schleifen von impreza99 ohne Turbo, wenig Schubknallen.
+    'fusca1500',
   ];
   // KEINE FESTE LISTE MEHR. Bis v0.4.55 stand hier ['idle','mid','high'], und genau diese
   // Liste war die Annahme, die den Ton kaputt gemacht hat: sie kannte drei Namen, also konnte

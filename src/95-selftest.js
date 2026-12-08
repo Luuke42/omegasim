@@ -37797,11 +37797,11 @@
     const rm = $('race-mode'), merkRm = rm ? rm.value : null;
     const merkA = localStorage.getItem(VF_AUTO_STORE);
     try {
-      const gt3 = ['p992gt3r', 'mustanggt3', 'audirs5'], formel = ['formel26'], gnen = ['gt3', 'amggt', 'kaefer', 'spider', 'caravelle'];
+      const gt3 = ['p992gt3r', 'mustanggt3', 'audirs5'], formel = ['formel26'], gnen = ['gt3', 'amggt', 'kaefer', 'spider', 'caravelle', 'fusca'];
       rm.value = 'race';
       const L = vfAutoListe().map((a) => a.v);
-      if (L.slice(0, 9).join() !== gt3.concat(formel, gnen).join()) f.push('Kopf der Liste: ' + L.slice(0, 9).join());
-      const sd = L.slice(9);
+      if (L.slice(0, 10).join() !== gt3.concat(formel, gnen).join()) f.push('Kopf der Liste: ' + L.slice(0, 10).join());
+      const sd = L.slice(10);
       if (!sd.length || sd.some((id) => !/Speed Dreams/.test(vfAutoName(id)))) f.push('hinter Gnen54 nicht nur Speed Dreams: ' + sd.join());
       if (sd[0] !== 'v5r') f.push('Speed Dreams beginnt mit ' + sd[0]);
       if (new Set(L).size !== L.length) f.push('doppelte Autos');
@@ -38474,6 +38474,30 @@
   });
   // v1.8.105 BESTELLT: "der rote Porsche mit Drachen sollte etwas dunkelroter sein, goldene Felgen haben, und sehr glänzend sein
   // (glänzender Lack)"
+  stAdd('Virtuell PR Gnen54 (08.12.2026): VW Fusca 1500 Oettinger in der Liste mit Modell, leichter Fassung und eigenem Boxer-4-Klang; Kaefer 1303 mit Innenraum, Fahrer, Lenkrad und Fahrerkamera', async () => {
+    if (location.protocol === 'file:') return { skip: true, mass: 'file://, der Browser verbietet das Laden' };
+    const f = [], mass = [];
+    const hol = async (u, art) => { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) throw new Error(u + ' ' + r.status); return art === 'bin' ? r.arrayBuffer() : r.json(); };
+    try {
+      if (!vfAutoListe().some((a) => a.v === 'fusca')) f.push('Fusca fehlt in der Liste');
+      if (VF_MOTOR_FEST.fusca !== 'fusca1500') f.push('Fusca-Klang ' + VF_MOTOR_FEST.fusca);
+      const L = await hol('audio/loops.json');
+      if (!L.fusca1500 || L.fusca1500.turbo || !(L.fusca1500.crackle < 0.3)) f.push('fusca1500 in loops.json fehlt oder mit Turbo');
+      for (const a of ['fusca', 'kaefer']) {
+        const O = vfModellPfad(a), A = await hol(O + 'auto.json'), P = await hol(O + 'auto_perf.json');
+        const B = await hol(O + 'auto.bin', 'bin'), Bl = await hol(O + 'auto_perf.bin', 'bin');
+        if (B.byteLength !== A.indexAb + A.indizes * 2 || Bl.byteLength !== P.indexAb + P.indizes * 2) f.push(a + ' Dateilaenge');
+        if (P.format !== 'k16') f.push(a + ' leicht nicht kompakt');
+        for (const n of ['Innenraum', 'Lenkrad', 'Fahrer', 'Kasten Kofferraum']) {
+          const t = A.teile.find((x) => x.name === n);
+          if (!t) f.push(a + ' ohne ' + n); else if (t.rolle !== 'dekor') f.push(a + ' ' + n + ' wird mitlackiert');
+        }
+        if (!(A.haube && A.haube.vor < 0.5 && A.haube.seite > 0)) f.push(a + ' Kamera nicht auf dem Fahrerplatz');
+        mass.push(a + ' ' + (A.indizes / 3) + ' / ' + (P.indizes / 3) + ' Dreiecke');
+      }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
   stAdd('Virtuell v1.8.105: Porsche Rot / Gold dunkelrot, goldene Felgen (volle und Performance-Fassung), Glanzlack in Quality und Ultra', async () => {
     if (typeof vfModellBauen !== 'function' || typeof VF === 'undefined') return { skip: true, mass: 'kein virtuelles Fahren' };
     const f = [], m = [];

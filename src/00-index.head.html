@@ -4107,6 +4107,8 @@
     box-shadow: 0 2px 6px rgba(0,0,0,.45), inset 0 0 0 1px rgba(255,255,255,.18); }
   .vf-spiegel-innen { border-top: 0; border-radius: 0 0 8px 8px; }
   .vf-spiegel-links, .vf-spiegel-rechts { border-width: 4px; border-radius: 10px; }
+  /* gnen54: runde Kaefer-Aussenspiegel mit Chromrand. */
+  .vf-spiegel-rund { border-radius: 50%; border: 5px solid #c9ced6; box-shadow: 0 2px 6px rgba(0,0,0,.5), inset 0 0 0 2px #2a2d33; }
   /* v1.3.113 Quality: leichte Vignette (dunkle Bildraender) fuer den kinematografischen Look. */
   .vf-vignette { position: absolute; inset: 0; pointer-events: none;
     background: radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(0,0,0,.38) 100%); }
@@ -7671,6 +7673,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.8</span></b></p>
       <ul class="muted" id="patchnotes-18" style="padding-left:20px; line-height:1.7">
+        <li>Virtuell: Der R&#252;ckspiegel in der Motorhauben-Kamera hat jetzt drei Stufen: Aus, Innenspiegel oder zwei runde Au&#223;enspiegel links und rechts am Bildrand (bei allen Autos, von Gnen54).</li>
         <li>Virtuell: Der wei&#223;e Streifen am Horizont ist weg (Baumring tiefer, weniger Dunst am Fu&#223;). Die Grafikstufe Hoch zeigt die Bahn glatter und dunkler. Der Porsche Rot / Gold mit Drache ist dunkler rot, hat goldene Felgen und stark gl&#228;nzenden Lack. Mustang und Porsche bieten nur noch ihre Lackierungen an, keine Einfarbigen mehr.</li>
         <li>Virtuell: Der Audi RS5 hat vier neue Lackierungen nach euren Fotos (Wei&#223; / Rot als Vorgabe, Schwarz / Rot, Rot / Wei&#223;, Blau / Neongelb), ohne Markennamen. Andere Farben gibt es f&#252;r ihn nicht mehr.</li>
         <li>Streckenzeiten: Eine Boxengasse z&#228;hlt jetzt wie zwei Geraden, Strecken, die sich nur darin unterscheiden, teilen sich die Zeiten. Liegt Start/Ziel woanders, bleiben die Zeiten getrennt. Ohne eigene Strecke f&#228;hrt Virtuell auf der echten Strecke mit den neuesten Zeiten (mit Boxengasse vor dem Ziel).</li>

@@ -32489,7 +32489,7 @@
     if (VF.aktiv) return { skip: true, mass: 'virtuelle Fahrt laeuft gerade' };
     const f = [], merkTab = kAktiverTab();
     const W = 1280, H = 720;
-    const innen = vfSpiegelRechtecke(W, H, 'v5r', 1);
+    const innen = vfSpiegelRechtecke(W, H, 'v5r', 1, 'innen');
     if (innen.length !== 1 || innen[0].art !== 'innen') f.push('kein einzelner Innenspiegel');
     else {
       const q = innen[0].q;
@@ -32497,7 +32497,7 @@
       if (q[3] > H * 0.1) f.push('Innenspiegel ' + q[3] + ' px hoch (kein schmaler Streifen)');
       if (Math.abs(q[0] + q[2] / 2 - W / 2) > 1) f.push('Innenspiegel nicht mittig');
     }
-    const sp = vfSpiegelRechtecke(W, H, 'spider', 1);
+    const sp = vfSpiegelRechtecke(W, H, 'spider', 1, 'innen');
     if (sp.length !== 2 || !(sp[0].q[0] < W / 4) || !(sp[1].q[0] > W / 2) || sp.some((s) => s.q[1] + s.q[3] > H / 2)) f.push('Spider-Aussenspiegel: ' + JSON.stringify(sp.map((s) => s.q)));
     let mass = 'Innenspiegel ' + (innen[0] ? innen[0].q[2] + 'x' + innen[0].q[3] : '?') + ' oben mittig, Spider 2 Aussenspiegel';
     const roh = {};
@@ -32523,6 +32523,53 @@
           VF.kamera = 'verfolger'; vfMalen();
           if (VF.schicht.querySelector('.vf-spiegel')) f.push('Spiegel bleibt in der Verfolgerkamera');
           mass += ', live oben am Rand';
+        }
+      }
+    } finally {
+      if (VF.aktiv) { try { virtuellBeenden(); } catch (e) { /* weiter */ } }
+      VF.kamera = null;
+      for (const k of Object.keys(roh)) { try { if (roh[k] === null) localStorage.removeItem(k); else localStorage.setItem(k, roh[k]); } catch (e) { /* privat */ } }
+      if (merkTab) showTab(merkTab);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass };
+  });
+  // gnen54 (09.12.2026): dritte Stufe "Aussenspiegel" - zwei runde Spiegel links und rechts, ein Drittel ueber dem Bildrand.
+  stAdd('Virtuell PR Gnen54 (09.12.2026): Rueckspiegel dreistufig, runde Aussenspiegel bei allen Autos', async () => {
+    if (typeof virtuellStarten !== 'function' || typeof VF === 'undefined') return { skip: true, mass: 'kein virtuelles Fahren' };
+    if (VF.aktiv) return { skip: true, mass: 'virtuelle Fahrt laeuft gerade' };
+    const f = [], merkTab = kAktiverTab(), W = 1280, H = 720;
+    for (const a of ['v5r', 'spider']) {
+      const r = vfSpiegelRechtecke(W, H, a, 1, 'aussen');
+      if (r.length !== 2 || !r.every((s) => s.rund)) { f.push(a + ': nicht zwei runde Spiegel'); continue; }
+      const [l, re] = r;
+      if (l.q[2] !== l.q[3]) f.push(a + ': Spiegel nicht quadratisch');
+      if (!(l.q[0] < 0 && l.q[0] + l.q[2] > 0)) f.push(a + ': linker Spiegel nicht teils ueber dem Rand');
+      if (!(re.q[0] < W && re.q[0] + re.q[2] > W)) f.push(a + ': rechter Spiegel nicht teils ueber dem Rand');
+      if (l.q[1] + l.q[3] > H / 2) f.push(a + ': Spiegel zu hoch');
+    }
+    const roh = {};
+    for (const k of [VF_SPIEGEL_STORE, VF_KAMERA_STORE, VF_AUTO_STORE]) { try { roh[k] = localStorage.getItem(k); } catch (e) { roh[k] = null; } }
+    let mass = 'v5r und Spider je 2 runde Aussenspiegel am Rand';
+    try {
+      localStorage.setItem(VF_SPIEGEL_STORE, 'aussen');
+      if (vfSpiegelArt() !== 'aussen') f.push('Stufe aussen nicht erkannt');
+      localStorage.setItem(VF_SPIEGEL_STORE, 'an');
+      if (vfSpiegelArt() !== 'innen') f.push('bisheriger Wert an ist nicht mehr Innenspiegel');
+      localStorage.setItem(VF_SPIEGEL_STORE, 'aus');
+      if (vfSpiegelAn()) f.push('aus schaltet nicht ab');
+      localStorage.setItem(VF_SPIEGEL_STORE, 'aussen'); localStorage.setItem(VF_KAMERA_STORE, 'haube'); localStorage.setItem(VF_AUTO_STORE, 'v5r');
+      VF.kamera = null;
+      if (virtuellStarten({ tiles: codeToTrack('SG3R2G3R2').tiles, studie: true })) {
+        const t0 = performance.now();
+        while (!(VF.modell || VF.modellFehl) && performance.now() - t0 < 20000) await new Promise((r) => setTimeout(r, 100));
+        vfLadenEnde();
+        if (!VF.modell) mass += ', Live-Teil uebersprungen (kein Modell)';
+        else {
+          vfMalen();
+          const e = VF.schicht.querySelectorAll('.vf-spiegel-rund');
+          if (e.length !== 2) f.push(e.length + ' runde Spiegel live statt 2');
+          if (VF.schicht.querySelector('.vf-spiegel-innen')) f.push('Innenspiegel zusaetzlich sichtbar');
+          mass += ', live 2 runde Spiegel';
         }
       }
     } finally {

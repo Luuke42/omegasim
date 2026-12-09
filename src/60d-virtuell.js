@@ -8490,12 +8490,23 @@
   // Aussenspiegel unten links und rechts. Je Spiegel ein Bildausschnitt (Viewport + Scissor), die Szene von der
   // Spiegelstelle nach hinten, waagerecht gespiegelt (Projektion mit x mal -1). Der Rahmen ist HTML ueber dem Bild.
   const VF_SPIEGEL_STORE = 'omegasim-vf-spiegel';
-  function vfSpiegelAn() { try { return localStorage.getItem(VF_SPIEGEL_STORE) === 'an'; } catch (e) { return false; } }
+  // gnen54 (09.12.2026): drei Stufen - 'aus', 'an' (Innenspiegel, wie bisher gespeichert) und 'aussen' (zwei runde
+  // Aussenspiegel links und rechts am Bildrand, bei allen Autos). BESTELLT: "Option, entweder mit Rueckspiegel oder mit
+  // Aussenspiegel zu fahren", "bei allen Fahrzeugen diese kleinen runden Aussenspiegel".
+  function vfSpiegelArt() { try { const v = localStorage.getItem(VF_SPIEGEL_STORE); return v === 'an' ? 'innen' : v === 'aussen' ? 'aussen' : null; } catch (e) { return null; } }
+  function vfSpiegelAn() { return !!vfSpiegelArt(); }
   const VF_SPIEGEL_WINKEL = 12;     // Aussenspiegel: Grad nach aussen gedreht
   const VF_SPIEGEL_FOV = 26;        // Aussenspiegel: senkrechter Bildwinkel
   const VF_INNENSPIEGEL_FOVH = 46;  // Innenspiegel: waagerechter Bildwinkel (der senkrechte folgt aus dem Streifen)
   // Lage der Spiegel in Bildpunkten der Leinwand (x, y von unten links, Breite, Hoehe), rein fuer den Selbsttest.
-  function vfSpiegelRechtecke(w, h, auto, dpr) {
+  // gnen54 (09.12.2026): wahlweise zwei runde Aussenspiegel wie beim echten Kaefer statt Innenspiegel.
+  // BESTELLT: "im Seitenblick den Spiegel, damit ich erkennen kann, ob von hinten ein Fahrzeug kommt" - "rund".
+  function vfSpiegelRechtecke(w, h, auto, dpr, art) {
+    if ((art || vfSpiegelArt()) === 'aussen') {
+      // 09.12.: weit aussen, ein Drittel ragt ueber den Bildrand ("koennen ruhig nur 2/3 zu sehen sein").
+      const d = Math.round(Math.min(w * 0.15, h * 0.30)), y0 = Math.round(h * 0.16), raus = Math.round(d / 3);
+      return [{ art: 'links', q: [-raus, y0, d, d], sg: 1, rund: true }, { art: 'rechts', q: [w - d + raus, y0, d, d], sg: -1, rund: true }];
+    }
     if (auto !== 'spider') {
       const sw = Math.round(Math.min(w * 0.36, h * 1.1));
       const sh = Math.round(Math.max(16 * (dpr || 1), Math.min(h * 0.085, sw * 0.18)));
@@ -8520,7 +8531,7 @@
       if (VF.spiegelRahmen) VF.spiegelRahmen.forEach((e) => e.remove());
       r = VF.spiegelRahmen = liste.map((s) => {
         const e = document.createElement('div');
-        e.className = 'vf-spiegel vf-spiegel-' + s.art;
+        e.className = 'vf-spiegel vf-spiegel-' + s.art + (s.rund ? ' vf-spiegel-rund' : '');
         e.setAttribute('aria-hidden', 'true');
         (VF.cv.parentNode || document.body).insertBefore(e, VF.cv.nextSibling);
         return e;
@@ -8538,6 +8549,40 @@
       }
     });
   }
+  // Runder Spiegel (gnen54): die Ecken ausserhalb des Kreises bekommen die Tiefe 0 (nichts wird dort
+  // gemalt, das Fahrbild bleibt stehen), der Kreis die Hintergrundfarbe; danach malt die Szene nur im Kreis.
+  function vfSpiegelRundMaske(gl, farbe) {
+    if (!VF.spiegelMaske || VF.spiegelMaske.gl !== gl) {
+      const p = gl.createProgram();
+      gl.attachShader(p, vfShader(gl, gl.VERTEX_SHADER, 'attribute vec2 a; uniform float z; void main(){ gl_Position = vec4(a, z, 1.0); }'));
+      gl.attachShader(p, vfShader(gl, gl.FRAGMENT_SHADER, 'precision mediump float; uniform vec4 c; void main(){ gl_FragColor = c; }'));
+      gl.linkProgram(p);
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+      const ecken = [], n = 12;
+      [[1, 1], [-1, 1], [-1, -1], [1, -1]].forEach(([ex, ey], k) => {
+        for (let i = 0; i < n; i++) {
+          const w0 = (k + i / n) * Math.PI / 2, w1 = (k + (i + 1) / n) * Math.PI / 2;
+          ecken.push(ex, ey, Math.cos(w0), Math.sin(w0), Math.cos(w1), Math.sin(w1));
+        }
+      });
+      const quad = [-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1];
+      const buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(ecken.concat(quad)), gl.STATIC_DRAW);
+      VF.spiegelMaske = { gl, p, buf, a: gl.getAttribLocation(p, 'a'), z: gl.getUniformLocation(p, 'z'), c: gl.getUniformLocation(p, 'c'), nEcken: ecken.length / 2 };
+    }
+    const M = VF.spiegelMaske;
+    gl.clear(gl.DEPTH_BUFFER_BIT);
+    gl.useProgram(M.p); gl.bindBuffer(gl.ARRAY_BUFFER, M.buf);
+    gl.enableVertexAttribArray(M.a); gl.vertexAttribPointer(M.a, 2, gl.FLOAT, false, 8, 0);
+    const cull = gl.isEnabled(gl.CULL_FACE); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE);
+    gl.colorMask(false, false, false, false); gl.depthMask(true); gl.depthFunc(gl.ALWAYS);
+    gl.uniform1f(M.z, -1); gl.uniform4f(M.c, 0, 0, 0, 1);
+    gl.drawArrays(gl.TRIANGLES, 0, M.nEcken);
+    gl.colorMask(true, true, true, true); gl.depthMask(false); gl.depthFunc(gl.LESS);
+    gl.uniform1f(M.z, 0.999); gl.uniform4f(M.c, farbe[0], farbe[1], farbe[2], 1);
+    gl.drawArrays(gl.TRIANGLES, M.nEcken, 6);
+    gl.depthMask(true); if (cull) gl.enable(gl.CULL_FACE);
+  }
   function vfSpiegelMalen(gl, w, h) {
     if (!vfSpiegelSichtbar()) { if (VF.spiegelRahmen) vfSpiegelRahmen(null); return; }
     const d = VF.modell.d, s = VF_EINHEITEN_JE_M, Hz = vfHzSpieler();
@@ -8551,8 +8596,8 @@
       for (const S of liste) {
         const q = S.q;
         gl.viewport(q[0], q[1], q[2], q[3]); gl.scissor(q[0], q[1], q[2], q[3]);
-        gl.clearColor(tzH[0], tzH[1], tzH[2], 1);
-        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+        if (S.rund) vfSpiegelRundMaske(gl, tzH);
+        else { gl.clearColor(tzH[0], tzH[1], tzH[2], 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); }
         let auge, ziel, pr;
         const asp = q[2] / Math.max(1, q[3]);
         if (S.art === 'innen') {
@@ -8567,11 +8612,12 @@
           const vor = (sp && typeof sp.vor === 'number' ? sp.vor : (hb ? hb.vor : 0.75) - 0.25) * s;
           const hoch = (sp && typeof sp.hoch === 'number' ? sp.hoch : (hb ? hb.hoch : 1.0) - 0.12) * s;
           const seite = (sp && typeof sp.seite === 'number' ? sp.seite : d.breite / 2 + 0.06) * s;
-          const wi = VF_SPIEGEL_WINKEL * Math.PI / 180, sg = S.sg;
+          // 09.12.: runde Aussenspiegel weiter und tiefer, damit der Nahbereich neben dem Auto drin ist
+          const wi = (S.rund ? 16 : VF_SPIEGEL_WINKEL) * Math.PI / 180, sg = S.sg;
           auge = [VF.x + fx * vor + lx * seite * sg, hoch + Hz.z, VF.y + fz * vor + lz * seite * sg];
           const bx = -fx * Math.cos(wi) + lx * sg * Math.sin(wi), bz = -fz * Math.cos(wi) + lz * sg * Math.sin(wi);
-          ziel = [auge[0] + bx * 30, hoch + Hz.z - 0.6 - Math.tan(Hz.p) * 30, auge[2] + bz * 30];
-          pr = vfPerspektive(VF_SPIEGEL_FOV * Math.PI / 180, asp, 0.3, 900);
+          ziel = [auge[0] + bx * 30, hoch + Hz.z - (S.rund ? 2.2 : 0.6) - Math.tan(Hz.p) * 30, auge[2] + bz * 30];
+          pr = vfPerspektive((S.rund ? 40 : VF_SPIEGEL_FOV) * Math.PI / 180, asp, 0.3, 900);
         }
         for (let k = 0; k < 4; k++) pr[k * 4] = -pr[k * 4];          // waagerecht spiegeln
         const blick = vfBlick(auge, ziel, VF_OBEN);
@@ -11392,12 +11438,13 @@
     rechts.appendChild(garWertZeile(t('Geist folgt meiner Linie'), geistAn ? t('An') : t('Aus'), geistWahl, geistWahl));
     // Rueckspiegel in der Motorhauben-Kamera (aus PR 4 von gnen54, Standard aus).
     {
-      const spAn = vfSpiegelAn();
-      const spWahl = () => { try { localStorage.setItem(VF_SPIEGEL_STORE, spAn ? 'aus' : 'an'); } catch (e) { /* egal */ } vfGarageNeu(); };
-      const spZeile = garWertZeile(t('Rückspiegel (Motorhaube)'), spAn ? t('An') : t('Aus'), spWahl, spWahl);
+      const stufen = ['aus', 'an', 'aussen'], namen = { aus: t('Aus'), an: t('Innenspiegel'), aussen: t('Außenspiegel') };
+      const jetzt = ({ innen: 'an', aussen: 'aussen' })[vfSpiegelArt()] || 'aus';
+      const spWahl = (r) => () => { try { localStorage.setItem(VF_SPIEGEL_STORE, stufen[(stufen.indexOf(jetzt) + r + 3) % 3]); } catch (e) { /* egal */ } vfGarageNeu(); };
+      const spZeile = garWertZeile(t('Rückspiegel (Motorhaube)'), namen[jetzt], spWahl(-1), spWahl(1));
       const spL = spZeile.querySelector('.gk-l');
       spL.classList.add('opt-label');
-      spL.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('In der Kamera Motorhaube ein schmaler Rückspiegel ganz oben am Bildrand, beim offenen Spider zwei kleine Außenspiegel. Kostet etwas Bildrate.') + '</small>');
+      spL.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('In der Kamera Motorhaube: Innenspiegel als schmaler Streifen ganz oben am Bildrand (beim offenen Spider zwei kleine Außenspiegel) oder zwei runde Außenspiegel links und rechts am Bildrand. Kostet etwas Bildrate.') + '</small>');
       spZeile.dataset.feld = 'spiegel';
       rechts.appendChild(spZeile);
     }

@@ -321,5 +321,6 @@
    "en": "2.5 l flat six (Porsche Boxster)",
    "es": "Bóxer de seis cilindros de 2,5 l (Porsche Boxster)"
   }
- }
+ },
+ "spiegel": {"vor": 0.56, "hoch": 0.95, "seite": 0.84}
 }

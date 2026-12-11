@@ -247,7 +247,7 @@
  },
  "physik": {
   "masse": 950.0,
-  "schwerpunktHoehe": 0.44,
+  "schwerpunktHoehe": 0.36,
   "radstand": 2.515,
   "a": 1.5593,
   "b": 0.9557,
@@ -285,18 +285,18 @@
   },
   "feder": {
    "vorn": {
-    "k": 42000.0,
-    "druck": 4200.0,
-    "zug": 8400.0,
+    "k": 140000.0,
+    "druck": 12500.0,
+    "zug": 19000.0,
     "weg": 0.09,
-    "stab": 6000.0
+    "stab": 60000.0
    },
    "hinten": {
-    "k": 48000.0,
-    "druck": 4800.0,
-    "zug": 9600.0,
+    "k": 115000.0,
+    "druck": 9000.0,
+    "zug": 17000.0,
     "weg": 0.09,
-    "stab": 4000.0
+    "stab": 22000.0
    }
   },
   "gefedert": 860.0
@@ -322,5 +322,9 @@
    "es": "Bóxer de seis cilindros de 2,5 l (Porsche Boxster)"
   }
  },
- "spiegel": {"vor": 0.56, "hoch": 0.95, "seite": 0.84}
+ "spiegel": {
+  "vor": 0.56,
+  "hoch": 0.95,
+  "seite": 0.84
+ }
 }

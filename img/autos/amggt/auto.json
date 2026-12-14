@@ -160,7 +160,8 @@
    }
   },
   "gefedert": 1180.0,
-  "rueckschaltRpm": 5200
+  "rueckschaltRpm": 5200,
+  "leistungFaktor": 0.994
  },
  "teile": [
   {
@@ -289,6 +290,10 @@
    "de": "4,0-l-V8 Biturbo",
    "en": "4.0 l twin-turbo V8",
    "es": "V8 biturbo de 4,0 l"
+  },
+  "daten": {
+   "hubraum": 4.0,
+   "ps": 550
   }
  },
  "lodVoll": "v1.8.78: 249991 statt 499764 Dreiecke (tools/modell_klein.py)"

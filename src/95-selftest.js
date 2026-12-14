@@ -38777,6 +38777,46 @@
   });
   // v1.8.105 BESTELLT: "der rote Porsche mit Drachen sollte etwas dunkelroter sein, goldene Felgen haben, und sehr glänzend sein
   // (glänzender Lack)"
+  // PR Gnen54 (14.12.2026): Steckbrief mit Hubraum, Leistung, Gewicht; Motorleistung je Auto (physik.leistungFaktor/vmaxFaktor).
+  stAdd('Virtuell PR Gnen54 (14.12.2026): Motorleistung je Auto (leistungFaktor, Setup bleibt Basis) und Steckbrief mit Hubraum, PS, Gewicht', async () => {
+    const f = [], mass = [];
+    const merkL = VF.leistungF, merkV = VF.vmaxF, merkU = VF.momentU;
+    try {
+      const st = { setupLeistung: 1, setupVmax: 1 };
+      VF.leistungF = 0.6; VF.vmaxF = 0.75; VF.momentU = 0;
+      vfLeistungHalten(st); vfLeistungHalten(st);
+      if (Math.abs(st.setupLeistung - 0.6) > 1e-9 || Math.abs(st.setupVmax - 0.75) > 1e-9) f.push('neutral: ' + st.setupLeistung + '/' + st.setupVmax);
+      st.setupLeistung = 1.08; st.setupVmax = 1;   // Rennstart setzt das Setup neu
+      vfLeistungHalten(st);
+      if (Math.abs(st.setupLeistung - 1.08 * 0.6) > 1e-9) f.push('Setup nicht Basis: ' + st.setupLeistung);
+      vfLeistungZurueck(st);
+      if (st.setupLeistung !== 1.08 || st.setupVmax !== 1) f.push('Zurueck: ' + st.setupLeistung + '/' + st.setupVmax);
+      if (VF.leistungF !== 1 || VF.vmaxF !== 1) f.push('Faktoren nach dem Ende nicht 1');
+      const st2 = { setupLeistung: 1, setupVmax: 1 };
+      vfLeistungHalten(st2);
+      if (st2.setupLeistung !== 1 || st2.setupVmax !== 1 || st2.vfLeistSoll !== undefined) f.push('ohne Faktor veraendert');
+      mass.push('Faktor wirkt auf das Setup und kommt zurueck');
+      // Steckbrief: Daten-Zeile fuer ein Auto mit steckbrief.daten
+      if (location.protocol !== 'file:') {
+        const A = await fetch(vfModellPfad('fusca') + 'auto.json', { cache: 'no-store' }).then((r) => r.json());
+        if (!(A.steckbrief && A.steckbrief.daten && A.steckbrief.daten.ps > 0)) f.push('Fusca ohne steckbrief.daten');
+        if (!(A.physik.leistungFaktor > 0 && A.physik.leistungFaktor < 1)) f.push('Fusca ohne leistungFaktor');
+        delete vfSteckbriefDaten.fusca;
+        const vor = document.createElement('div'); document.body.appendChild(vor);
+        vfSteckbriefZeigen(vor, 'fusca');
+        const t0 = performance.now();
+        while (!vor.querySelector('.vg-sb-daten') && performance.now() - t0 < 5000) await new Promise((r) => setTimeout(r, 50));
+        const z = vor.querySelector('.vg-sb-daten');
+        if (!z) f.push('keine Daten-Zeile'); else {
+          const tx = z.textContent;
+          if (!/1,5 l|1\.5 l/.test(tx) || !/110 PS/.test(tx) || !/820 kg/.test(tx)) f.push('Daten-Zeile: ' + tx);
+          else mass.push(tx.replace(/\s+/g, ' ').trim());
+        }
+        vor.remove();
+      }
+    } catch (e) { f.push(String(e)); } finally { VF.leistungF = merkL; VF.vmaxF = merkV; VF.momentU = merkU; }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
   stAdd('Virtuell PR Gnen54 (08.12.2026): VW Fusca 1500 Oettinger in der Liste mit Modell, leichter Fassung und eigenem Boxer-4-Klang; Kaefer 1303 mit Innenraum, Fahrer, Lenkrad und Fahrerkamera', async () => {
     if (location.protocol === 'file:') return { skip: true, mass: 'file://, der Browser verbietet das Laden' };
     const f = [], mass = [];

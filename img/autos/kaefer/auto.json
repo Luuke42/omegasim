@@ -299,7 +299,8 @@
     "stab": 22000.0
    }
   },
-  "gefedert": 860.0
+  "gefedert": 860.0,
+  "leistungFaktor": 0.879
  },
  "haube": {
   "vor": 0.1,
@@ -320,6 +321,10 @@
    "de": "2,5-l-Boxer-Sechszylinder (Porsche Boxster)",
    "en": "2.5 l flat six (Porsche Boxster)",
    "es": "Bóxer de seis cilindros de 2,5 l (Porsche Boxster)"
+  },
+  "daten": {
+   "hubraum": 2.5,
+   "ps": 250
   }
  },
  "spiegel": {

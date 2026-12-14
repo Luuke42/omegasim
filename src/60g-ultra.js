@@ -116,12 +116,15 @@
     const S = VF.spuren || (VF.spuren = { daten: new Float32Array(VF_SPUR_MAX * 36), n: 0, i: 0, b: null, schmutzig: false });
     const vMs = Math.abs(VF.dp ? VF.dp.vx : ((typeof physEngine !== 'undefined' && physEngine.state ? physEngine.state.speedKmh || 0 : 0) * REAL_SCALE / 3.6));
     const aH = VF.dyn && VF.dyn.aH ? Math.abs(VF.dyn.aH) : 0;
+    const rad = VF.dyn && VF.dyn.rad ? VF.dyn.rad : null;
+    const lcSpurH = !!(rad && (Math.max(rad[2].kap || 0, rad[3].kap || 0) > 0.125 || Math.max(Math.abs(rad[2].alL || 0), Math.abs(rad[3].alL || 0)) > 0.16));
+    const lcBlockV = !!(rad && ((VF.dyn.blockV || 0) > 0.15 || Math.max(rad[0].kap || 0, rad[1].kap || 0) > 0.125));
     const driftW = VF.dp && VF.dp.vx > 1 ? Math.abs(Math.atan2(VF.dp.vy || 0, VF.dp.vx)) : 0;
-    const rutscht = vMs > 3 && (aH > 0.15 || driftW > 10 * Math.PI / 180);
+    const rutscht = vMs > 3 && (aH > 0.15 || driftW > 10 * Math.PI / 180 || lcSpurH || lcBlockV);
     const h = VF.h * Math.PI / 180, fx = Math.sin(h), fz = -Math.cos(h), rx = Math.cos(h), rz = Math.sin(h);
-    const hinten = VF_AUTO.L * 0.32, quer = VF_AUTO.B * 0.42;
+    const langs = (lcBlockV && !lcSpurH) ? -VF_AUTO.L * 0.30 : VF_AUTO.L * 0.32, quer = VF_AUTO.B * 0.42;
     const hz = (VF.hoehe && typeof vfHzSpieler === 'function') ? vfHzSpieler().z : 0;
-    const raeder = [-1, 1].map((seite) => [VF.x - fx * hinten + rx * quer * seite, hz + 0.03, VF.y - fz * hinten + rz * quer * seite]);
+    const raeder = [-1, 1].map((seite) => [VF.x - fx * langs + rx * quer * seite, hz + 0.03, VF.y - fz * langs + rz * quer * seite]);
     if (!rutscht) { VF.spurLetzt = null; return; }
     const L = VF.spurLetzt;
     VF.spurLetzt = raeder;
@@ -224,32 +227,43 @@
     const pfad = (P) => { P.forEach((q, i) => (i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]))); c.closePath(); };
     const weich = (r) => { if ('filter' in c) c.filter = 'blur(' + Math.max(1, r * px).toFixed(1) + 'px)'; };
     const scharf = () => { if ('filter' in c) c.filter = 'none'; };
-    // 2. Kontaktschatten am Aussenrand (auf dem Gras), dann die Strecke neutral darueber.
+    // 2. Kontaktschatten am Aussenrand: auf Rasen weiche Graskante, auf flachem Zimmerboden kaum Saum; danach die Strecke
+    // samt leichtem Sicherheitspuffer neutral darueber, damit kein dunkles Texel in den weissen Aussenrand blutet.
     c.globalCompositeOperation = 'multiply';
-    weich(2.2);
-    c.strokeStyle = vfLmFarbe(0.58); c.lineWidth = 5.5; c.lineJoin = 'round';   // v1.7.26: kraeftiger
-    c.beginPath(); pfad(L); c.stroke();
-    c.beginPath(); pfad(Rr); c.stroke();
-    scharf();
+    const istPlastik = typeof vfBahnArt === 'function' && vfBahnArt() !== 'asphalt' && !(typeof VF !== 'undefined' && VF.frei);
+    const flachPlastik = istPlastik && (typeof vfRandFlach !== 'function' || vfRandFlach());
+    const istRasen = typeof vfBodenArt === 'function' && typeof vfBodenWahl === 'function' && vfBodenArt(vfBodenWahl()).art === 'rasen';
+    if (istRasen || !flachPlastik) {
+      weich(istRasen ? 2.1 : (istPlastik ? 0.8 : 2.2));
+      c.strokeStyle = vfLmFarbe(istRasen ? (flachPlastik ? 0.62 : 0.56) : (istPlastik ? 0.86 : 0.58));
+      c.lineWidth = istRasen ? 5.5 : (istPlastik ? 1.4 : 5.5); c.lineJoin = 'round';
+      c.beginPath(); pfad(L); c.stroke();
+      c.beginPath(); pfad(Rr); c.stroke();
+      scharf();
+    }
     c.globalCompositeOperation = 'source-over';
     c.fillStyle = 'rgb(' + VF_LM_NEUTRAL + ',' + VF_LM_NEUTRAL + ',' + VF_LM_NEUTRAL + ')';
-    c.beginPath(); pfad(L); pfad(Rr); c.fill('evenodd');
-    // v1.7.26: Asphalt am Rand etwas dunkler, Ideallinie (Gummiabrieb zur Kurveninnenseite), Risse und Flicken.
+    const Lf = flachPlastik ? kante(aussen + 0.35) : L, Rf = flachPlastik ? kante(-(aussen + 0.35)) : Rr;
+    c.beginPath(); pfad(Lf); pfad(Rf); c.fill('evenodd');
+    // v1.7.26 / v1.8.197: auf Asphalt dunkler Rand, Gummiabrieb, Risse und Teerflicken; auf Carrera-Kunststoff nur dezente
+    // Fahrspur ohne Asphalt-Teerflicken oder Strassenrisse (Fotos 18056/21657).
     c.globalCompositeOperation = 'multiply';
-    weich(1.2);
-    c.strokeStyle = vfLmFarbe(0.86); c.lineWidth = 2.2;
-    const innen = vfHalbW() - 1.0;
-    c.beginPath(); pfad(kante(innen)); c.stroke();
-    c.beginPath(); pfad(kante(-innen)); c.stroke();
+    if (!istPlastik) {
+      weich(1.2);
+      c.strokeStyle = vfLmFarbe(0.86); c.lineWidth = 2.2;
+      const innen = vfHalbW() - 1.0;
+      c.beginPath(); pfad(kante(innen)); c.stroke();
+      c.beginPath(); pfad(kante(-innen)); c.stroke();
+    }
     if (typeof vfUltraKruemmung === 'function') {
       const kr = vfUltraKruemmung(pts);
       const ideal = pts.map((p, i) => { const off = Math.max(-0.62, Math.min(0.62, kr[i] * 22)) * vfHalbW() * VF_LM_INNEN; return [p.x + nrm[i].x * off, p.y + nrm[i].y * off]; });
       weich(2.4);
-      c.strokeStyle = vfLmFarbe(0.84); c.lineWidth = VF_AUTO.B * 0.9;
+      c.strokeStyle = vfLmFarbe(istPlastik ? 0.93 : 0.84); c.lineWidth = VF_AUTO.B * 0.9;
       c.beginPath(); pfad(ideal); c.stroke();
     }
     scharf();
-    for (let i = 0; i < Math.min(140, pts.length); i++) {
+    for (let i = 0; !istPlastik && i < Math.min(140, pts.length); i++) {
       const k = Math.floor(zufall() * pts.length), p = pts[k], n = nrm[k], q = (zufall() - 0.5) * 1.6 * vfHalbW();
       const x = p.x + n.x * q, z = p.y + n.y * q, w = Math.atan2(n.y, n.x);
       if (zufall() < 0.45) {

@@ -204,9 +204,10 @@ def maske_bauen(j, C, el, hin, A, L, halb, NAME_):
     for M in j.get('mauern', []): linien_zeichnen(mauer, M['pts'], x0, y0, 2)
     sperre = np.where(osm_a & (mauer == 0), 0, sperre).astype(np.uint8)
     # Fahrbahnkante: Saatband an der Kante (Bahn selbst ist Asphalt und verbindet sonst alles miteinander)
-    bahn = d < halb + 0.5
+    bahn_pad = 2.0 if NAME_ in ('sachsenring', 'meppen') else 0.5
+    bahn = d < halb + bahn_pad
     frei = (asph | osm_a) & (sperre == 0) & ~gasse & ~alt & ~bahn & (d < halb + AUSLAUF_MAX)
-    saat = frei & (d < halb + 4.0)
+    saat = frei & (d < halb + bahn_pad + 4.0)
     # geodaetisch wachsen: zusammenhaengende Flaechen, die das Saatband beruehren
     lab, nlab = ndi.label(frei, structure=np.ones((3, 3)))
     an = np.unique(lab[saat]); an = an[an > 0]
@@ -218,11 +219,14 @@ def maske_bauen(j, C, el, hin, A, L, halb, NAME_):
     m = cv2.morphologyEx(m.astype(np.uint8), cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))) > 0
     m |= osm_a & ~bahn                                              # OSM-Auslauf immer (Kies wird unten abgezogen)
     m &= (sperre == 0) & ~gasse & ~alt
-    # bis unter die Fahrbahnkante verlaengern, damit kein Rasenspalt bleibt
-    nahe = ndi.binary_dilation(m, iterations=4) & (d >= halb - 2.0) & (d < halb + 4.0) & ~gasse & ~alt & (sperre == 0)
-    m |= nahe
+    # bis unter die Fahrbahnkante verlaengern, damit kein Rasenspalt bleibt (bei Sachsenring/Meppen sauber ausserhalb der Kerbs/Linie)
+    if NAME_ in ('sachsenring', 'meppen'):
+        m &= (d >= halb + 2.0)
+    else:
+        nahe = ndi.binary_dilation(m, iterations=4) & (d >= halb - 2.0) & (d < halb + 4.0) & ~gasse & ~alt & (sperre == 0)
+        m |= nahe
     lab, nlab = ndi.label(m, structure=np.ones((3, 3)))
-    an = np.unique(lab[m & ((d < halb + 4.0) | osm_a)]); an = an[an > 0]
+    an = np.unique(lab[m & ((d < halb + bahn_pad + 5.0) | osm_a)]); an = an[an > 0]
     m = np.isin(lab, an)
     maske_bauen.sperre = sperre; maske_bauen.osm_a = osm_a
     zm2 = (ZEL / SC) ** 2
@@ -308,7 +312,7 @@ def main():
     hin, zur = lokal(NAME)
     el = lade_osm(OSM)
     O = raceway_punkte(NAME, el, hin)
-    if NAME == 'zolder':
+    if NAME in ('zolder', 'sachsenring') or 'versatz' in j:
         V = np.array(j['versatz']); vor = lambda U: (np.asarray(U) + V) / SC; rueck = lambda M: np.asarray(M) * SC - V
     else:
         vor, rueck, rms, _ = aehnlichkeit(C, O); print('Passung RMS %.2f m' % rms)

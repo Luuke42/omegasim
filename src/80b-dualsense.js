@@ -202,14 +202,18 @@
     if (!dsVibEl.trig || !dsVibEl.trig.isConnected) dsVibEl.trig = $('vib-trigger');
     const an = !!(dsVibEl.trig ? dsVibEl.trig.checked : true);
     if (!an || !physicsEnabled || !st) return { physik: false };
+    const lcAktiv = typeof VF !== 'undefined' && VF.aktiv && typeof vfHandling === 'function' && vfHandling() === 'librecorsa' && VF.dyn && VF.dyn.rad;
+    const lcStf = lcAktiv && typeof vfLcStufen === 'function' ? vfLcStufen() : null;
+    const absOk = !!(dsVibEl.abs && dsVibEl.abs.isConnected ? dsVibEl.abs.checked : (dsVibEl.abs = $('vib-abs')) ? dsVibEl.abs.checked : true);
     return {
       physik: true,
       bremse: dsBremseLinks() ? Math.max(0, -(st.longUse || 0)) : 0,
       gas: dsGasRechts() ? Math.max(0, st.longUse || 0) : 0,
-      abs: !!st.absActive && !!(dsVibEl.abs && dsVibEl.abs.isConnected ? dsVibEl.abs.checked : (dsVibEl.abs = $('vib-abs')) ? dsVibEl.abs.checked : true),
-      absAn: true,
-      tcAn: (st.setupTc || 0) > 0,
-      nutzV: st.pacNutzV || 0, nutzH: st.pacNutzH || 0,
+      abs: (lcAktiv ? ((VF.dyn.absAktiv || 0) > 0.08) : !!st.absActive) && absOk,
+      absAn: lcStf ? lcStf.abs > 0 : true,
+      tcAn: lcStf ? lcStf.tc > 0 : (st.setupTc || 0) > 0,
+      nutzV: lcAktiv ? Math.max(VF.dyn.nutzV || 0, (VF.dyn.blockV || 0) > 0.1 ? 1.2 : 0) : (st.pacNutzV || 0),
+      nutzH: lcAktiv ? Math.max(VF.dyn.nutzH || 0, (VF.dyn.tcAktiv || 0) > 0.08 ? 1.15 : 0) : (st.pacNutzH || 0),
       kmh: Math.abs(st.speedKmh || 0),
     };
   }

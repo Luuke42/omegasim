@@ -266,7 +266,8 @@
       autoGelb.fremd = '';
       return;
     }
-    if (typeof mp === 'undefined' || !mp.an) autoGelb.fremd = '';
+    // v1.8.105: das fremde Gelb kommt auch aus dem Internet-Raum (97c-internet.js, imGelbPruefen).
+    if ((typeof mp === 'undefined' || !mp.an) && !(typeof imGelbAktiv === 'function' && imGelbAktiv())) autoGelb.fremd = '';
     const jetzt = rennZeitJetzt();
     // Von aussen beendet (Knopf "Freigeben", Rennende) oder von Hand wieder Gelb waehrend der Anfahrt:
     // die Rennleitung von Hand geht vor. Die betroffenen Autos loesen fuer DIESEN Abflug nicht erneut aus.

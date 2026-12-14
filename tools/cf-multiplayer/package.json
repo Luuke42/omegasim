@@ -1,0 +1,12 @@
+{
+  "name": "omegasim-cf-multiplayer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Free, GDPR-compliant Cloudflare Workers + EU Durable Objects WebSocket multiplayer server for OmegaSim",
+  "scripts": {
+    "dev": "npx wrangler dev",
+    "deploy": "npx wrangler deploy",
+    "test": "node test_worker.mjs"
+  }
+}

@@ -46,9 +46,16 @@ def bauen():
     if namen[0] != '00-index.head.html' or namen[-1] != '99-index.tail.html':
         raise SystemExit('FEHLER: unerwartete Reihenfolge in src/ (%s ... %s)' % (namen[0], namen[-1]))
     kopf = lesen(teile[0])
+    # v1.8.188 BESTELLT: OmegaSim-Titelbild, Kopfzeile, Hauptinhalt und Frage-Dialog (#k-frage) in ManyLaps schon vor
+    # dem ersten Zeichnen von <body> ausblenden, damit weder beim Start noch beim Fahrtwechsel jemals ein OmegaSim-Bild aufblitzt.
+    vor_css = ('<style id="ml-vor-css">'
+               'html,body{background:#0d1117!important}'
+               '#k-bg,header#k-kopf,.k-titel,#tab-home,#k-frage,#k-pause,#home-patchnotes,#home-patchnotes-ueber,#app-update,#lang-toggle,#setting-sprache{display:none!important}'
+               'body:not(.vf-an)>main{display:none!important}'
+               '</style>\n')
     kopf = ersetze_einmal(kopf, '<title>OmegaSim</title>',
                           '<title>ManyLaps</title>\n<meta http-equiv="Content-Security-Policy" content="' + CSP + '">\n'
-                          '<script>\n' + lesen(os.path.join(AUSGABE, 'vor.js')) + '</script>', 'Titel')
+                          + vor_css + '<script>\n' + lesen(os.path.join(AUSGABE, 'vor.js')) + '</script>', 'Titel')
     kopf = ersetze_einmal(kopf, '<link rel="manifest" href="manifest.webmanifest">', '', 'Manifest')
     # GoatCounter: das ganze Skript-Element (zwei Zeilen) entfernen.
     kopf, n = re.subn(r'<script data-goatcounter="[^"]*"\s+async src="https://gc\.zgo\.at/count\.js"></script>', '', kopf)

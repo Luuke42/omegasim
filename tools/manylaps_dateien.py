@@ -37,7 +37,8 @@ def main():
         time.sleep(1)
         with sync_playwright() as pw:
             br = pw.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'])
-            for sprache in ('de', 'en', 'es'):
+            # v1.8.136: ManyLaps ist nur Englisch (BESTELLT), also nur ein Durchlauf; de/es-Ansagen werden nicht mehr geladen.
+            for sprache in ('en',):
                 durchlauf(br, html, sprache, pfade)
             br.close()
     finally:
@@ -57,7 +58,6 @@ def durchlauf(br, html, sprache, pfade):
     p.route('**/ml.html', lambda r: r.fulfill(status=200, content_type='text/html; charset=utf-8', body=html))
     p.goto('http://localhost:%d/ml.html' % PORT, wait_until='load')
     time.sleep(3)
-    p.click('[data-ml-sprache="%s"]' % sprache)
 
     def fahrt(runden):
         for _ in range(80):

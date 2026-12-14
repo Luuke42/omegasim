@@ -19,6 +19,7 @@
   // dort zeigen darauf, sobald es eines gibt - die GitHub-API sagt es (CORS erlaubt); bis dahin
   // und ohne Netz bleibt die Datei im Repo der Rueckfall.
   (function apkLinkZeigen() {
+    if (window.OMEGA_EDITION === 'manylaps') return;   // v1.8.188
     const a = $('home-apk');
     if (!a || (window.OMEGA_APP && window.OMEGA_APP.nativ)) return;
     if (/iPhone|iPad|iPod/.test(navigator.userAgent)) return;
@@ -36,6 +37,7 @@
   })();
 
   (function appAnbinden() {
+    if (window.OMEGA_EDITION === 'manylaps') return;   // v1.8.188: keine OmegaSim-App-Update-Banner in ManyLaps
     const APP = window.OMEGA_APP;
     if (!APP || !APP.nativ) return;
     const C = window.Capacitor;

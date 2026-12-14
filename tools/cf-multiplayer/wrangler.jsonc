@@ -1,0 +1,32 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "omegasim-mp",
+  "main": "src/index.js",
+  "compatibility_date": "2026-01-01",
+  // GDPR / DSGVO: disable server-side logs, metrics and request tracing completely.
+  "observability": {
+    "enabled": false
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "ROOM",
+        "class_name": "RoomDO"
+      },
+      {
+        "name": "LOBBY",
+        "class_name": "LobbyDO"
+      }
+    ]
+  },
+  // Required on the Cloudflare Workers Free plan; runtime code NEVER writes to SQLite (RAM-only).
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "RoomDO",
+        "LobbyDO"
+      ]
+    }
+  ]
+}

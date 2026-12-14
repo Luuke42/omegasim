@@ -164,20 +164,40 @@
   }
 
   // ---- WER FAEHRT MIT --------------------------------------------------------------------
-  function meisterMpAndere() {
+  // v1.8.162 BESTELLT: "Ausserdem soll der Host auch Meisterschaften starten koennen."
+  // Unterstuetzt jetzt sowohl WLAN-Mehrspieler (mp) als auch Internet-Mehrspieler (im, als Host).
+  function meisterWlanAndere() {
     try {
       if (typeof mp === 'undefined' || !mp.an || !mpLetzterStand) return [];
       return (mpLetzterStand.fahrer || []).filter((f) => f && f.id && f.id !== mp.id && mpAktiv(f));
     } catch (e) { return []; }
   }
+  function meisterImHost() {
+    try {
+      return typeof im !== 'undefined' && !!im && !!im.an && !!im.raum && typeof imIstHost === 'function' && imIstHost();
+    } catch (e) { return false; }
+  }
+  function meisterImAndere() {
+    try {
+      if (!meisterImHost()) return [];
+      return (im.raum.spieler || []).filter((p) => p && p.pid && p.pid !== im.pid && (typeof imAktiv !== 'function' || imAktiv(p)))
+        .map((p) => ({ id: p.pid, name: p.name || p.pid, _im: true, p }));
+    } catch (e) { return []; }
+  }
+  function meisterMpAndere() {
+    const w = meisterWlanAndere();
+    if (w.length) return w;
+    return meisterImAndere();
+  }
   function meisterLokalKey(c) { return 'c:' + c.id; }
   function meisterEigenKey() {
-    if (meisterMpAndere().length) return 'mp:' + mp.id;
+    if (meisterWlanAndere().length) return 'mp:' + mp.id;
+    if (meisterImHost() && im.pid) return 'im:' + im.pid;
     const p = garage.find((c) => c.role === 'player');
     return p ? 'c:' + String(p.device.id) : 'c:spieler';
   }
   function meisterNurSpieler() { return meisterGlobalWert('teilnehmer') === 'spieler'; }
-  function meisterDarfMit(rolle) { return !meisterNurSpieler() || /^player/.test(rolle || ''); }
+  function meisterDarfMit(rolle) { return rolle !== 'online' && (!meisterNurSpieler() || /^player/.test(rolle || '')); }
   // Das Feld dieses Events, gemessen: Rueckgabe { reihe, info: {key: {name, farbe, rolle, beste}} }.
   function meisterFeldMessen(ev) {
     const quali = ev.format === 'qualifying';
@@ -196,32 +216,67 @@
       const msGueltig = typeof rundeMinMs === 'function' ? ms.filter((x) => x >= rundeMinMs()) : ms;
       return { key, laps: ms.length, total, beste: msGueltig.length ? Math.min.apply(null, msGueltig) : Infinity, rolle: c.role };
     });
-    const andere = meisterMpAndere();
-    if (!andere.length) return { reihe: meisterKlassieren(lokal, quali), info, lokal };
-    const eigen = (mpLetzterStand.fahrer || []).find((f) => f.id === mp.id);
-    const fern = (mpLetzterStand.fahrer || []).filter((f) => f && f.id && (f.id === mp.id || mpAktiv(f))).map((f) => {
-      const key = 'mp:' + f.id;
-      info[key] = { name: f.name || f.id, farbe: null, rolle: f.id === mp.id ? 'player' : 'mp' };
-      // Neue Hosts melden Gesamtzeit und Strafe (v1.0.12); dann zaehlt beides wie lokal.
-      const total = Number.isFinite(f.summe) ? f.summe + (Number.isFinite(f.strafe) ? f.strafe : 0) : null;
-      return { key, laps: f.laps || 0, beste: Number.isFinite(f.beste) ? f.beste * 1000 : Infinity, total };
-    });
-    // Das eigene Auto: lokal gemessen, aber unter seinem Mehrspieler-Key (der Anker).
-    const p1 = lokal.find((x) => x.rolle === 'player');
-    const anker = 'mp:' + mp.id;
-    const rest = lokal.filter((x) => x !== p1);
-    if (p1) {
-      if (info[p1.key]) info[anker] = Object.assign({}, info[p1.key], { name: (eigen && eigen.name) || info[p1.key].name });
-      rest.push(Object.assign({}, p1, { key: anker }));
+    const wlanAndere = meisterWlanAndere();
+    if (wlanAndere.length) {
+      const eigen = (mpLetzterStand.fahrer || []).find((f) => f.id === mp.id);
+      const fern = (mpLetzterStand.fahrer || []).filter((f) => f && f.id && (f.id === mp.id || mpAktiv(f))).map((f) => {
+        const key = 'mp:' + f.id;
+        info[key] = { name: f.name || f.id, farbe: null, rolle: f.id === mp.id ? 'player' : 'mp' };
+        // Neue Hosts melden Gesamtzeit und Strafe (v1.0.12); dann zaehlt beides wie lokal.
+        const total = Number.isFinite(f.summe) ? f.summe + (Number.isFinite(f.strafe) ? f.strafe : 0) : null;
+        return { key, laps: f.laps || 0, beste: Number.isFinite(f.beste) ? f.beste * 1000 : Infinity, total };
+      });
+      // Das eigene Auto: lokal gemessen, aber unter seinem Mehrspieler-Key (der Anker).
+      const p1 = lokal.find((x) => x.rolle === 'player');
+      const anker = 'mp:' + mp.id;
+      const rest = lokal.filter((x) => x !== p1);
+      if (p1) {
+        if (info[p1.key]) info[anker] = Object.assign({}, info[p1.key], { name: (eigen && eigen.name) || info[p1.key].name });
+        rest.push(Object.assign({}, p1, { key: anker }));
+      }
+      // Kennt der Host von allen die Gesamtzeit, wird alles gemeinsam sortiert (mit Strafen);
+      // sonst nach Host-Reihenfolge mit dem eigenen Auto als Anker.
+      if (fern.every((x) => x.total !== null)) {
+        const alle = fern.filter((x) => x.key !== anker || !p1).concat(rest);
+        return { reihe: meisterKlassieren(alle, quali).filter((k, i, a) => a.indexOf(k) === i), info, lokal };
+      }
+      fern.forEach((x) => { if (x.total === null) x.total = 0; });
+      return { reihe: meisterMischen(fern, rest, anker, quali).filter((k, i, a) => a.indexOf(k) === i), info, lokal };
     }
-    // Kennt der Host von allen die Gesamtzeit, wird alles gemeinsam sortiert (mit Strafen);
-    // sonst nach Host-Reihenfolge mit dem eigenen Auto als Anker.
-    if (fern.every((x) => x.total !== null)) {
-      const alle = fern.filter((x) => x.key !== anker || !p1).concat(rest);
-      return { reihe: meisterKlassieren(alle, quali).filter((k, i, a) => a.indexOf(k) === i), info, lokal };
+    // v1.8.162: Internet-Mehrspieler (Host wertet alle aktiven Teilnehmer auf derselben Strecke wie im WLAN-MP).
+    const imAndere = meisterImAndere();
+    if (imAndere.length && im.raum) {
+      const nr = im.rennen ? im.rennen.nr : (im.raum.nr || 0);
+      const meinSk = typeof imStrecke === 'function' ? imStrecke().sk : '';
+      const eigen = (im.raum.spieler || []).find((p) => p && p.pid === im.pid);
+      const fern = (im.raum.spieler || []).filter((p) => {
+        if (!p || !p.pid) return false;
+        if (p.pid === im.pid) return true;
+        if (typeof imAktiv === 'function' && !imAktiv(p)) return false;
+        const sk = p.info && p.info.sk;
+        return !(meinSk && sk && sk !== meinSk);
+      }).map((p) => {
+        const s = (typeof imStandVon === 'function' ? imStandVon(p, nr) : p.s) || {};
+        const key = 'im:' + p.pid;
+        info[key] = { name: p.name || p.pid, farbe: null, rolle: p.pid === im.pid ? 'player' : 'mp' };
+        const total = Number.isFinite(s.z) ? s.z : null;
+        return { key, laps: s.n || 0, beste: Number.isFinite(s.b) && s.b > 0 ? s.b : Infinity, total };
+      });
+      const p1 = lokal.find((x) => x.rolle === 'player');
+      const anker = 'im:' + im.pid;
+      const rest = lokal.filter((x) => x !== p1);
+      if (p1) {
+        if (info[p1.key]) info[anker] = Object.assign({}, info[p1.key], { name: (eigen && eigen.name) || info[p1.key].name });
+        rest.push(Object.assign({}, p1, { key: anker }));
+      }
+      if (fern.every((x) => x.total !== null)) {
+        const alle = fern.filter((x) => x.key !== anker || !p1).concat(rest);
+        return { reihe: meisterKlassieren(alle, quali).filter((k, i, a) => a.indexOf(k) === i), info, lokal };
+      }
+      fern.forEach((x) => { if (x.total === null) x.total = 0; });
+      return { reihe: meisterMischen(fern, rest, anker, quali).filter((k, i, a) => a.indexOf(k) === i), info, lokal };
     }
-    fern.forEach((x) => { if (x.total === null) x.total = 0; });
-    return { reihe: meisterMischen(fern, rest, anker, quali).filter((k, i, a) => a.indexOf(k) === i), info, lokal };
+    return { reihe: meisterKlassieren(lokal, quali), info, lokal };
   }
 
   // ---- ERFOLGSBALLAST (v1.4.33, WIP) -------------------------------------------------------
@@ -282,6 +337,10 @@
       const m = karte['mp:' + mp.id];
       if (m > 0) return m;
     }
+    if (car.role === 'player' && typeof im !== 'undefined' && im && im.an && im.pid) {
+      const m = karte['im:' + im.pid];
+      if (m > 0) return m;
+    }
     return 0;
   }
   // Welche Karte gilt beim Rennstart: das laufende eigene Event, sonst die des Meisterschaftsleiters aus dem
@@ -321,6 +380,12 @@
       ballastGesetzt.push({ car: c, motor });
       if (c.role === 'player') eigen = kg;
     });
+    // v1.8.162: virtuell ohne BLE-Auto in der Garage greift der Ballast direkt auf physEngine.
+    if (karte && !eigen && typeof physEngine !== 'undefined' && physEngine) {
+      const kg = (typeof im !== 'undefined' && im && im.an && im.pid && karte['im:' + im.pid])
+        || (typeof mp !== 'undefined' && mp && mp.an && mp.id && karte['mp:' + mp.id]) || 0;
+      if (kg > 0) { physEngine.state.ballastFaktor = ballastFaktoren(kg).masse; eigen = kg; }
+    }
     meisterBallastCockpit(eigen);
   }
   // Aus startRaceCountdown (70-race.js): bei JEDEM Rennstart, ausserhalb der Meisterschaft also immer 0.
@@ -395,7 +460,13 @@
     const lauf = meister.lauf;
     const autos = garage.filter((c) => c.device && c.role !== 'safetycar' && c.role !== 'reinig' && c.role !== 'challenger' && c.role !== 'none');
     const id = (c) => String(c.device.id);
-    const keyVon = (c) => (meisterMpAndere().length && c.role === 'player') ? 'mp:' + mp.id : 'c:' + id(c);
+    const keyVon = (c) => {
+      if (c.role === 'player') {
+        if (meisterWlanAndere().length) return 'mp:' + mp.id;
+        if (meisterImHost() && im.pid) return 'im:' + im.pid;
+      }
+      return 'c:' + id(c);
+    };
     const a = meisterAufstAufgeloest(i);
     const nachListe = (liste) => {
       const pos = (c) => { const k = liste.indexOf(keyVon(c)); return k < 0 ? 999 : k; };
@@ -452,27 +523,38 @@
     if (typeof refreshTrackPreview === 'function') refreshTrackPreview();
     return true;
   }
-  // Die Strecke des Events: Rueckgabe { code, bahn } fuer den Mehrspieler-Plan.
+  // Die Strecke des Events: Rueckgabe { code, bahn, st } fuer den Mehrspieler-Plan (echt und virtuell).
   function meisterStreckeAnwenden(ev) {
     const lauf = meister.lauf;
-    if (ev.strecke === 'frei') { meisterBahn(false); return { code: '', bahn: false }; }
+    const virt = typeof fahrModusVirtuell === 'function' && fahrModusVirtuell();
+    if (ev.strecke === 'frei') {
+      if (!virt) meisterBahn(false);
+      return { code: '', bahn: false, st: virt && typeof imMenueStrecke === 'function' ? imMenueStrecke() : null };
+    }
     if (ev.strecke === 'aktuell') {
-      if (lauf && lauf.aktuellCode) meisterStreckeCodeSetzen(lauf.aktuellCode);
-      meisterBahn(lauf ? lauf.bahnVorher !== false : true);
+      if (!virt) {
+        if (lauf && lauf.aktuellCode) meisterStreckeCodeSetzen(lauf.aktuellCode);
+        meisterBahn(lauf ? lauf.bahnVorher !== false : true);
+      }
+      const code = currentTrackTiles && currentTrackTiles.length > 1 ? trackToCode(currentTrackTiles, trackRotationDeg) : '';
+      return { code, bahn: !!($('setting-ontrack') || {}).checked, st: typeof imMenueStrecke === 'function' ? imMenueStrecke() : null };
     } else if (meisterGespeicherte().indexOf(ev.strecke) >= 0) {
       trackLaden(ev.strecke);
-      meisterBahn(true);
+      if (!virt) meisterBahn(true);
+      const code = currentTrackTiles && currentTrackTiles.length > 1 ? trackToCode(currentTrackTiles, trackRotationDeg) : '';
+      const st = code ? { m: virt ? 'v' : 'r', f: '', g: 0, c: String(code).slice(0, 600), n: String(ev.strecke).slice(0, 32) } : null;
+      return { code, bahn: true, st };
     } else {
       msMeldung(t('Strecke nicht mehr gespeichert, es gilt die aktuelle'));
     }
     const code = currentTrackTiles && currentTrackTiles.length > 1 ? trackToCode(currentTrackTiles, trackRotationDeg) : '';
-    return { code, bahn: !!($('setting-ontrack') || {}).checked };
+    return { code, bahn: !!($('setting-ontrack') || {}).checked, st: typeof imMenueStrecke === 'function' ? imMenueStrecke() : null };
   }
   function meisterLaufNeu() {
     let code = '';
     try { code = currentTrackTiles && currentTrackTiles.length > 1 ? trackToCode(currentTrackTiles, trackRotationDeg) : ''; } catch (e) { code = ''; }
     return { id: Date.now(), idx: 0, fahrer: {}, quali: [], letztes: [], fertig: false, laeuft: null,
-             aktuellCode: code, bahnVorher: !!($('setting-ontrack') || {}).checked, mp: meisterMpAndere().length > 0 };
+             aktuellCode: code, bahnVorher: !!($('setting-ontrack') || {}).checked, mp: meisterMpAndere().length > 0 || meisterImHost() };
   }
   let meisterStreckeMp = null;
   function meisterEventStarten() {
@@ -509,9 +591,14 @@
     meisterIntroZeigen(lauf.idx);
     meisterAnsagen('intro', { nr: lauf.idx + 1, von: meister.plan.events.length, ev,
       ballast: !!(lauf.ballast && Object.keys(lauf.ballast.kg || {}).length) });
-    if (meisterMpAndere().length && typeof mpRennenFuerAlle === 'function') {
+    if (meisterWlanAndere().length && typeof mpRennenFuerAlle === 'function') {
       showTab('race');
       mpRennenFuerAlle();
+    } else if (meisterImHost() && typeof imStartFuerAlle === 'function') {
+      // v1.8.162 BESTELLT: "Ausserdem soll der Host auch Meisterschaften starten koennen."
+      // Startet das Event im Internet-Multiplayer-Raum fuer alle (echt und virtuell).
+      if (typeof fahrModusVirtuell === 'function' && fahrModusVirtuell()) vfNpcFest = 3;
+      imStartFuerAlle();
     } else {
       // v1.7.8 BESTELLT: "Fuer beide (Meisterschaft, Karriere) bitte je 3 NPCs festlegen" - virtuell fahren drei NPCs mit.
       if (typeof fahrModusVirtuell === 'function' && fahrModusVirtuell()) vfNpcFest = 3;
@@ -540,14 +627,15 @@
       return true;
     }
     msMeldung(t('Wertung, sobald alle im Ziel sind …'));
-    const bis = Date.now() + 95000, ab = Date.now() + (meisterMpAndere().length ? 3500 : 0);
+    const bis = Date.now() + 95000, ab = Date.now() + ((meisterMpAndere().length || meisterImHost()) ? 3500 : 0);
     if (meisterWarten) clearInterval(meisterWarten);
     meisterWarten = setInterval(() => {
       // v1.7.116: hat inzwischen ein neues Rennen begonnen, sofort werten (sonst zaehlt die Messung vom naechsten Rennen).
       if (raceState !== 'finished') { clearInterval(meisterWarten); meisterWarten = null; meisterWerten(); return; }
       const rollt = garage.some((c) => c.role === 'ghost' && c.ghost && c.ghost.auslauf);
       if ((rollt || Date.now() < ab) && Date.now() < bis) {
-        if (meisterMpAndere().length && typeof mpHolen === 'function') mpHolen(true);
+        if (meisterWlanAndere().length && typeof mpHolen === 'function') mpHolen(true);
+        else if (meisterImHost() && typeof imTakt === 'function') imTakt();
         return;
       }
       clearInterval(meisterWarten); meisterWarten = null;
@@ -579,8 +667,14 @@
       let flKey = null, fl = Infinity;
       const besteVon = {};
       m.lokal.forEach((x) => { besteVon[x.key] = x.beste; });
-      if (meisterMpAndere().length) {
+      if (meisterWlanAndere().length) {
         (mpLetzterStand.fahrer || []).forEach((f) => { if (Number.isFinite(f.beste)) besteVon['mp:' + f.id] = f.beste * 1000; });
+      } else if (meisterImAndere().length && im.raum) {
+        const nr = im.rennen ? im.rennen.nr : (im.raum.nr || 0);
+        (im.raum.spieler || []).forEach((p) => {
+          const s = typeof imStandVon === 'function' ? imStandVon(p, nr) : p.s;
+          if (s && Number.isFinite(s.b) && s.b > 0) besteVon['im:' + p.pid] = s.b;
+        });
       }
       m.reihe.forEach((k) => { if (besteVon[k] < fl) { fl = besteVon[k]; flKey = k; } });
       ergebnis = meisterPunkteVergeben(m.reihe, meisterGlobalWert('punkte'), flKey, meisterGlobalWert('fl') === 'ja');
@@ -600,7 +694,15 @@
     lauf.idx = idx + 1;
     lauf.fertig = lauf.idx >= meister.plan.events.length;
     meisterSpeichern();
-    if (lauf.fertig && meisterMpAndere().length) meisterMpEndstandSenden();
+    if (lauf.fertig && meisterWlanAndere().length) meisterMpEndstandSenden();
+    if (meisterImHost() && typeof imMeisterStandSenden === 'function') {
+      imMeisterStandSenden({
+        id: lauf.id, fertig: !!lauf.fertig, nr: Math.min(lauf.idx, meister.plan.events.length),
+        von: meister.plan.events.length,
+        titel: lauf.fertig ? t('Endstand') : (t('Zwischenstand') + ' · ' + lauf.idx + '/' + meister.plan.events.length),
+        stand: meisterStandKurz(lauf)
+      });
+    }
     // v1.3.129: Ansage am Event-Ende - welches Event es war und was als Naechstes kommt,
     // bzw. ganz am Ende, dass die Meisterschaft vorbei ist und wer gesamt gewonnen hat.
     // Gesprochen wird Deutsch oder Englisch (Spanisch nutzt die englische Stimme), darum

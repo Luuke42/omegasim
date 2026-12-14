@@ -4,9 +4,9 @@
  "quelle": "Eigene Konstruktion von Gnen54 (OmegaSim CAD), Karosserie für das Carrera-HYBRID-Porsche-Chassis 1:50, ×50 auf Originalgröße; getunt: 1303 RS mit Porsche-Boxster-Motor (2,5 l Boxer-6), Fahrdaten geschätzt",
  "lizenz": "CC BY 4.0 (Gnen54, OmegaSim CAD)",
  "koordinaten": "m; +x links, +y oben, +z vorn",
- "ecken": 109353,
- "indizes": 432210,
- "indexAb": 3499296,
+ "ecken": 143274,
+ "indizes": 637650,
+ "indexAb": 4584768,
  "schritt": 32,
  "teile": [
   {
@@ -158,6 +158,46 @@
    "ecken": 8,
    "index0": 432198,
    "indizes": 12
+  },
+  {
+   "name": "Kasten Kofferraum",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "kaefer_schwarz.png",
+   "ecke0": 109353,
+   "ecken": 36,
+   "index0": 432210,
+   "indizes": 36
+  },
+  {
+   "name": "Innenraum",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "kaefer_innen.png",
+   "ecke0": 109389,
+   "ecken": 1262,
+   "index0": 432246,
+   "indizes": 7764
+  },
+  {
+   "name": "Lenkrad",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "kaefer_lenkrad.png",
+   "ecke0": 110651,
+   "ecken": 25117,
+   "index0": 440010,
+   "indizes": 152640
+  },
+  {
+   "name": "Fahrer",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "kaefer_fahrer.png",
+   "ecke0": 135768,
+   "ecken": 7506,
+   "index0": 592650,
+   "indizes": 45000
   }
  ],
  "schatten": "shadow.png",
@@ -207,7 +247,7 @@
  },
  "physik": {
   "masse": 950.0,
-  "schwerpunktHoehe": 0.44,
+  "schwerpunktHoehe": 0.36,
   "radstand": 2.515,
   "a": 1.5593,
   "b": 0.9557,
@@ -245,25 +285,29 @@
   },
   "feder": {
    "vorn": {
-    "k": 42000.0,
-    "druck": 4200.0,
-    "zug": 8400.0,
+    "k": 140000.0,
+    "druck": 12500.0,
+    "zug": 19000.0,
     "weg": 0.09,
-    "stab": 6000.0
+    "stab": 60000.0
    },
    "hinten": {
-    "k": 48000.0,
-    "druck": 4800.0,
-    "zug": 9600.0,
+    "k": 115000.0,
+    "druck": 9000.0,
+    "zug": 17000.0,
     "weg": 0.09,
-    "stab": 4000.0
+    "stab": 22000.0
    }
   },
   "gefedert": 860.0
  },
  "haube": {
-  "vor": 0.75,
-  "hoch": 1.23
+  "vor": 0.1,
+  "hoch": 1.24,
+  "seite": 0.26,
+  "neigung": 6,
+  "fov": 70,
+  "fovH": 95
  },
  "perf": "auto_perf",
  "steckbrief": {
@@ -277,5 +321,10 @@
    "en": "2.5 l flat six (Porsche Boxster)",
    "es": "Bóxer de seis cilindros de 2,5 l (Porsche Boxster)"
   }
+ },
+ "spiegel": {
+  "vor": 0.56,
+  "hoch": 0.95,
+  "seite": 0.84
  }
 }

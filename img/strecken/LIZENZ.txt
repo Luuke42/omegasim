@@ -27,3 +27,36 @@ ebenfalls aus OpenStreetMap-Daten (building=*, natural=wood, landuse=forest, nat
 contributors, ODbL. Aenderungen: Umrisse zu einfachen Quadern mit Flachdach extrudiert (Hoehe nach Art geschaetzt), Waldflaechen zu
 einzelnen Baumorten ausgeduennt, Leitplanken ausserhalb der Kurven, Randsteine und Boxenmauer nach der Kruemmung der Mittellinie
 geschaetzt (OSM hat dort keine). Skripte: tools/strecken/zolder_szene.py, zolder_osm_lib.py, zolder_build_json.py.
+
+Sachsenring (img/strecken/sachsenring.json und img/strecken/sachsenring/, v1.8.261) - Strecke nur fuer die virtuelle Fahrt in OmegaSim
+
+Contains information from OpenStreetMap, (c) OpenStreetMap contributors, made available under the Open Database
+License (ODbL, https://opendatacommons.org/licenses/odbl/1-0/); see https://www.openstreetmap.org/copyright.
+Elevation data: EU-DEM v1.1 (25 m, Copernicus) via Open Topo Data (https://www.opentopodata.org).
+Changes (derived database): centre line (way 31321783, counter-clockwise), pit lane side, gravel traps, barriers, building
+outlines, pedestrian bridge and tree positions were extracted from OSM, smoothed, scaled (1 m = 1.845 units) and combined
+with elevation, estimated banking, kerbs, pit wall, grandstand and start gantry. Asphalt run-off polygons were derived
+offline from satellite imagery (Esri World Imagery; raw tiles are not part of OmegaSim). No sponsor names or logos.
+Scripts: tools/strecken/sachsenring_build_json.py, sachsenring_szene.py, echt_bau.py, echt_hoehen.py, auslauf_satellit.py.
+
+Racepark Meppen / Circuit Meppen (img/strecken/meppen.json und img/strecken/meppen/, v1.8.263) - Strecke nur fuer die virtuelle Fahrt in OmegaSim
+
+Contains information from OpenStreetMap, (c) OpenStreetMap contributors, made available under the Open Database
+License (ODbL, https://opendatacommons.org/licenses/odbl/1-0/); see https://www.openstreetmap.org/copyright.
+Elevation data: EU-DEM v1.1 (25 m, Copernicus) via Open Topo Data (https://www.opentopodata.org).
+Changes (derived database): centre line (way 206291135, clockwise), pit lane side, gravel traps, barriers, cooling tower
+(way 206289193), former power plant buildings and tree positions were extracted from OSM, smoothed, scaled (1 m = 1.845 units)
+and combined with elevation, estimated banking, kerbs, pit wall and start gantry. Asphalt run-off polygons were derived
+offline from satellite imagery (Esri World Imagery; raw tiles are not part of OmegaSim). No sponsor names or logos.
+Scripts: tools/strecken/meppen_build_json.py, meppen_szene.py, echt_bau.py, echt_hoehen.py, auslauf_satellit.py.
+
+Nuerburgring Nordschleife (img/strecken/nordschleife.json und img/strecken/nordschleife/, v1.8.270) - Strecke nur fuer die virtuelle Fahrt in OmegaSim
+
+Contains information from OpenStreetMap, (c) OpenStreetMap contributors, made available under the Open Database
+License (ODbL, https://opendatacommons.org/licenses/odbl/1-0/); see https://www.openstreetmap.org/copyright.
+Elevation data: EU-DEM v1.1 (25 m, Copernicus) via Open Topo Data (https://www.opentopodata.org).
+Changes (derived database): centre line (Relation 38566, 53 ways, clockwise ~20.7 km), T13 pit lane side, gravel traps,
+barriers, buildings and Eifel forest tree positions were extracted from OSM, smoothed, scaled (1 m = 1.845 units) and
+combined with real elevation (~283 m span), corner banking (including Karussell and Mini-Karussell), red-white kerbs,
+pit wall, overhead bridges, marshal posts and start gantry. No sponsor names or logos.
+Scripts: tools/strecken/nordschleife_build_json.py, nordschleife_szene.py, echt_bau.py, echt_hoehen.py.

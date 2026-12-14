@@ -525,7 +525,10 @@
     beton: { hoch: 2.1, fuss: 0.95, neig: 0.12, fuge: 7.4, grau: [0.71, 0.71, 0.69], schmutz: [0.47, 0.46, 0.44], tief: 0.95 },
     planke: { takt: 3.7, y: [0.72, 1.42], hoch: 0.58, stahl: [0.76, 0.78, 0.8], pfosten: [0.42, 0.44, 0.47], tief: 0.6 },
     zaun: { takt: 5.6, hoch: 5.2, neig: 0.7, dick: 0.14, stahl: [0.5, 0.52, 0.55], seil: [0.3, 0.31, 0.33], gitter: [0.2, 0.21, 0.22] } };
-  function vfMauernArt() { try { const v = localStorage.getItem(VF_MAUERN_STORE); return v === 'an' || v === 'leitplanke' ? v : 'aus'; } catch (e) { return 'aus'; } }
+  function vfMauernArt() {
+    if (typeof vfMpUmgWert === 'function') { const m = vfMpUmgWert('ma'); if (m) return m; }
+    try { const v = localStorage.getItem(VF_MAUERN_STORE); return v === 'an' || v === 'leitplanke' ? v : 'aus'; } catch (e) { return 'aus'; }
+  }
   function vfAutoMauernAn() { return vfMauernArt() !== 'aus'; }
   // Wie weit Baeume von der Mittellinie bleiben muessen, wenn Mauern stehen (vfBaeumeBauen): bis hinter den Zaun.
   function vfAutoMauernRand() { return vfAutoMauernAn() ? VF_AUTOMAUER.abstand + (vfMauernArt() === 'leitplanke' ? 2.2 : 1.6) : 0; }

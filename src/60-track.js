@@ -3803,9 +3803,11 @@
         'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') rotate(' + w.toFixed(1) + ')' + autoFormSkala(a.modell, gross));
       // Neu zeichnen nur bei anderem Modell oder anderer Farbe: zehnmal je Sekunde den
       // Inhalt zu ersetzen waere genau die Verwerfung, die diese Funktion vermeiden soll.
-      const form = (a.modell || '') + '|' + (a.farbe || '#ff5c5c');
+      const form = (a.modell || '') + '|' + (a.farbe || '#ff5c5c') + (a.fern ? (a.abseits ? '|eo|ab' : '|eo') : '');
       if (c.getAttribute('data-form') !== form) {
-        c.innerHTML = autoFormInnen(a.modell, a.farbe || '#ff5c5c');
+        const rFarbe = a.abseits ? '#ffb02e' : '#38bdf8';
+        const ring = a.fern ? '<circle cx="0" cy="0" r="8.5" fill="none" stroke="' + rFarbe + '" stroke-width="1.6" stroke-dasharray="2.5 1.8"/>' : '';
+        c.innerHTML = ring + autoFormInnen(a.modell, a.farbe || '#ff5c5c');
         c.setAttribute('data-form', form);
       }
       t.setAttribute('x', x.toFixed(1));
@@ -3976,46 +3978,43 @@
       if (typeof garage === 'undefined') return out;
       garage.forEach(c => {
         const g = c.ghost;
-        // DER ORT KOMMT AUS ghostOrt(), und das ist die Behebung des gemeldeten Huepfens.
-        // Hier stand eine EIGENE Phasenrechnung, und sie war die von vor v0.5.18: global
-        // gemitteltes tileMs mal geometrischem Laengenverhaeltnis, mit g.tileStart als Uhr.
-        // Seit v0.5.18 misst die App die Dauer je KACHELTYP, und die Karte zog nicht mit.
-        //
-        // Fuer eine Haarnadel ist die geometrische Vorhersage gemessen 1,43 mal zu kurz: die
-        // Karte hielt ihre Phase also nach 70 Prozent der Haarnadel fuer voll, deckelte auf
-        // 1 - und der Punkt stand den Rest der Kurve still und sprang dann. Dazu lief sie an
-        // einer zweiten Uhr: g.tileStart wird im ghostTick gesetzt, car.tileAt schon beim
-        // Eintreffen des Pakets, und dazwischen liegt bis zu ein Takt (45 ms).
         const ort = (typeof ghostOrt === 'function') ? ghostOrt(c) : null;
         if (ort !== null) {
           const kachel = Math.floor(ort);
-          // DIE RICHTIGEN ZUGRIFFE. Hier stand c.farbe und c.name - beides gibt es an
-          // einem Auto nicht, also fiel jeder Punkt auf Orange und jedes Kuerzel auf '?'
-          // zurueck. Gemeldet als "alle orange mit Fragezeichen daneben". Die Zuordnung war
-          // nie unklar: jeder Ghost hat seine eigene Verbindung und seinen eigenen
-          // Kachelzaehler - sie wurde nur nicht hingeschrieben.
+          // v1.8.166: echte Rolle beibehalten (spielerOrt legt g.nurOrt auf playerCar an; vorher stand
+          // hier fest 'ghost', weshalb imEchtOrt/mgPunktMitProbe das eigene Auto oft uebersahen).
+          const rolle = c.role === 'player' ? 'player' : (c.role === 'online' ? 'online' : 'ghost');
+          if (c.role === 'online') {
+            // v1.8.249: Der echte Online-Partner erscheint IMMER ueber eoKartenMarken() mit seiner wahren
+            // Online-Position (|eo). Ist zusaetzlich ein physischer Lokaler Zwilling aktiv und gebunden,
+            // wird er als eigener Zwillingspunkt (Z:<Name>, zwilling: true) daneben eingezeichnet, damit
+            // man sowohl die wahre Gegnerposition als auch den lokalen Zwilling samt Diskrepanz sieht.
+            const zwAn = typeof eoZwillingAktiv === 'function' ? eoZwillingAktiv() : true;
+            const eoG = zwAn && typeof eoBindung === 'function' ? eoBindung(c) : null;
+            if (!eoG) return;
+            const kz = typeof eoKartenKuerzel === 'function' ? ('Z' + eoKartenKuerzel(eoG).slice(0, 2)) : garageLabel(c).slice(0, 3);
+            out.push({ index: kachel, phase: ort - kachel, farbe: carColor(c).hex, modell: carModellWert(c.modellId),
+                       kuerzel: kz, quer: querSollAlsLage(g.querSoll), rolle: 'online',
+                       fern: false, zwilling: true, quelle: eoG.quelle, onlineId: eoG.key });
+            return;
+          }
           out.push({ index: kachel, phase: ort - kachel, farbe: carColor(c).hex, modell: carModellWert(c.modellId),
                      kuerzel: garageLabel(c).slice(0, 3),
-                     // Die ANGEFORDERTE Querlage. Das Auto meldet keine; was hier steht,
-                     // ist die Summe aus eigener Spur und Ideallinie, also die Lage, die
-                     // die App gerade will. Mehr ist ehrlich nicht zu haben.
-                     //
-                     // UMGEDREHT, weil querSoll ein Lenkbefehl ist und diese Karte entlang
-                     // der Normalen zeichnet - siehe querSollAlsLage().
-                     quer: querSollAlsLage(g.querSoll), rolle: 'ghost' });
+                     quer: querSollAlsLage(g.querSoll), rolle,
+                     fern: false, quelle: '', onlineId: '' });
         } else if (c.role === 'player' && typeof dashMinimapIndex === 'number') {
-          // Das eigene Auto lenkt die App nicht, es gibt also keine angeforderte QUERLAGE -
-          // quer bleibt 0, statt eine zu erfinden.
-          //
-          // Die PHASE dagegen gibt es, und sie stand hier fest auf 0,5: der eigene Punkt sass
-          // immer in der Mitte seiner Kachel und sprang bei jedem Wechsel eine ganze Kachel
-          // weit. dashTilePhase() war die ganze Zeit da und wurde nur nicht gefragt.
           out.push({ index: dashMinimapIndex,
                      phase: (typeof dashTilePhase === 'function') ? dashTilePhase() : 0.5,
                      farbe: carColor(c).hex, modell: carModellWert(c.modellId),
                      kuerzel: garageLabel(c).slice(0, 3), quer: 0, rolle: 'player' });
         }
       });
+      // v1.8.166/v1.8.249: alle aktiven echten Online-Gegner auf derselben Strecke (Modus 'r') IMMER mit ihrer
+      // wahren gemeldeten Position auf der Streckenkarte zeigen (auch wenn ein lokaler Zwilling mitfaehrt).
+      if (typeof eoKartenMarken === 'function') {
+        const fremde = eoKartenMarken();
+        for (let i = 0; i < fremde.length; i++) out.push(fremde[i]);
+      }
       // v1.0.21: der Soll-Punkt des Challengers (seine Spur), neben dem echten Auto.
       const soll = typeof challengerSollMarke === 'function' ? challengerSollMarke() : null;
       if (soll) out.push(soll);
@@ -4105,6 +4104,12 @@
       } catch (e) { /* voll oder privat */ }
     }, 800);
   }
+  function editorStreckeMerkenAbbrechen() {
+    if (editorStreckeFaellig !== null) {
+      clearTimeout(editorStreckeFaellig);
+      editorStreckeFaellig = null;
+    }
+  }
   // v1.3.81: die Sektoren der Strecke mit (Modus und manuelle Sektoranfaenge, siehe
   // trackSektorModus). Fehlt `sek`, ist die Strecke aelter: automatisch.
   function editorStreckeDaten() {
@@ -4132,10 +4137,11 @@
   // speichern (localStorage), die Palette neu zu bauen oder den Streckencode zu berechnen.
   function refreshTrackPreview(opts) {
     const nurAutos = !!(opts && opts.nurAutos === true);
+    const ohneSpeichern = !!(opts && opts.ohneSpeichern === true);
     // Waehrend die Strecke im Raum gezogen wird, nicht neu zeichnen - das setzte den Zug
     // zurueck (GEMELDET: "bewegt sich immer nur ein kleines bisschen"). Nach dem Loslassen.
     if (raumZug) { raumZug.nachher = true; return; }
-    if (!nurAutos) editorStreckeMerken();
+    if (!nurAutos && !ohneSpeichern) editorStreckeMerken();
     // v1.0.17: SIMULATOR-Linie fuer die neue Strecke im Hintergrund anstossen (61-simlinie.js).
     // Beim Laden laeuft das VOR 61-simlinie.js: simVorrechnen ist hochgezogen, und alles, was
     // es sofort anfasst, ist var - der Rest laeuft erst im Zeitgeber nach dem Aufbau.

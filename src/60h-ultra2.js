@@ -50,10 +50,23 @@
         + 'void main(){ float m = smoothstep(breite, breite * 2.6, abs(vuv.y - fokus)); gl_FragColor = vec4(mix(texture2D(scharf, vuv).rgb, texture2D(weich, vuv).rgb, m), 1.0); }',
         ['scharf', 'weich', 'fokus', 'breite']);
       dof.a = gl.getAttribLocation(dof.p, 'a');
+      const stapel = mk(
+        'attribute vec3 p; attribute vec2 e; attribute vec4 fa; attribute vec2 ws; uniform mat4 pv; varying vec2 ve; varying vec4 vfa; varying vec2 vws;'
+        + 'void main(){ ve = e; vfa = fa; vws = ws; gl_Position = pv * vec4(p, 1.0); }',
+        'precision mediump float; varying vec2 ve; varying vec4 vfa; varying vec2 vws;'
+        + 'void main(){ float wx = mix(1.0, 0.3 + 0.7 * (ve.y * 0.5 + 0.5), vws.y); float r = length(vec2(ve.x / wx, ve.y));'
+        + ' float a = vfa.a * (1.0 - smoothstep(vws.x, 1.0, r)); if (a < 0.003) discard; gl_FragColor = vec4(vfa.rgb, a); }',
+        ['pv']);
+      stapel.ap = gl.getAttribLocation(stapel.p, 'p'); stapel.ae = gl.getAttribLocation(stapel.p, 'e');
+      stapel.afa = gl.getAttribLocation(stapel.p, 'fa'); stapel.aws = gl.getAttribLocation(stapel.p, 'ws');
+      const stapelBuf = gl.createBuffer();
+      const stapelArr = new Float32Array(96 * 6 * 11);
+      gl.bindBuffer(gl.ARRAY_BUFFER, stapelBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, stapelArr.byteLength, gl.DYNAMIC_DRAW);
       const quad = gl.createBuffer();
       gl.bindBuffer(gl.ARRAY_BUFFER, quad);
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1]), gl.STATIC_DRAW);
-      VF.ultra2 = { fleck, kies, dof, quad, glut: vfUltraGlutTextur(gl), f16: new Float32Array(16) };
+      VF.ultra2 = { fleck, stapel, stapelBuf, stapelArr, kies, dof, quad, glut: vfUltraGlutTextur(gl), f16: new Float32Array(16) };
     } catch (e) { VF.ultra2 = null; log('Virtuell: Ultra-Zusaetze: ' + e.message, 'warn'); }
     return VF.ultra2;
   }
@@ -74,14 +87,15 @@
   // Alle Autos der Szene: Ort, Richtung (Grad), Tempo in km/h (angezeigt), Bremse, Licht.
   function vfUltraAutos() {
     const a = [];
+    const spLicht = typeof vfAutoLicht === 'function' ? vfAutoLicht(!!headlightsOn) : (headlightsOn ? 1 : 0);
     if (!VF.hubschrauber) {
       const st = physEngine.state || {};
       a.push({ x: VF.x, y: VF.y, h: VF.h, kmh: Math.abs(st.speedKmh || 0) * TACHO_SCALE, bremst: !!(physEngine.outputs && physEngine.outputs.lights && physEngine.outputs.lights.brake),
-        licht: !!headlightsOn, spieler: true });
+        licht: spLicht, spieler: true });
     }
     if (VF.p2) {
       const s2 = physEngine2.state || {}, o = VF.p2.s;
-      a.push({ x: o.x, y: o.y, h: o.h, kmh: Math.abs(s2.speedKmh || 0) * TACHO_SCALE, bremst: !!(physEngine2.outputs && physEngine2.outputs.lights && physEngine2.outputs.lights.brake), licht: !!headlightsOn, spieler: true });
+      a.push({ x: o.x, y: o.y, h: o.h, kmh: Math.abs(s2.speedKmh || 0) * TACHO_SCALE, bremst: !!(physEngine2.outputs && physEngine2.outputs.lights && physEngine2.outputs.lights.brake), licht: spLicht, spieler: true });
     }
     for (const n of VF.npcs || []) {
       if (n.koAus || n.derbyAus) continue;
@@ -96,94 +110,138 @@
     const z = vfTz(), basis = z.id === 'nacht' ? 1.6 : z.id === 'abend' ? 0.85 : z.id === 'morgen' ? 0.5 : 0.18;
     return Math.min(1.8, basis + 0.5 * vfRegenStaerke() + (z.bedeckt ? 0.25 : 0));
   }
-  function vfUltraBodenMalen(gl, pv) {
-    if (!vfUltraAn() || VF.ar || VF.marker) return;
+  // v1.8.197 BESTELLT (Fotos 18056.jpg, 21657.jpg): tiefer Kontaktschatten direkt unter Chassis und Reifen sowie analytische
+  // LED-Lichtspiegelungen auf der satinierten Kunststoffbahn (auch tagsueber drinnen!): vorn zwei kuehl-eisblaue LED-Flecken
+  // direkt unter den Scheinwerfern (18056.jpg), hinten ein kraeftig rot-oranger Rueck-/Bremslichtschein hinter dem Diffusor
+  // (21657.jpg). Skaliert mit dem Glanz der Fahrbahn (auf trockenem Asphalt tagsueber fast 0, auf Kunststoff und bei Naesse klar)
+  // und gilt ohne Extra-Durchgang in Ultra UND Quality.
+  const VF_FLECK_ECKEN = [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]];
+  function vfBodenFleckenMalen(gl, pv, ultra) {
     const U = vfUltra2Prog(gl);
-    if (!U) return;
-    const F = U.fleck;
-    gl.useProgram(F.p);
+    if (!U || !U.stapel) return;
+    const S = U.stapel, A = U.stapelArr, maxQ = (A.length / 66) | 0;
+    const L = VF_AUTO.L, B = VF_AUTO.B, daemmer = vfUltraDaemmer(), nass = vfRegenStaerke();
+    const glanzB = (VF.flaeche && VF.flaeche.glanzBahn !== undefined) ? VF.flaeche.glanzBahn : 0.62;
+    const spiegelK = Math.min(1.15, Math.max(0, (glanzB - 0.08) * 1.48) + nass * 0.75 + Math.max(0, daemmer - 0.22) * 0.45);
+    const aug = VF.augeJetzt || [VF.x, 2, VF.y], autos = vfUltraAutos();
+    let nQ = 0;
+    const push = (x, hz, z, vx, vz, gl1, gl2, r, g, b, alf, weich, spitz) => {
+      if (alf < 0.006 || nQ >= maxQ) return;
+      let o = nQ * 66; nQ++;
+      const rx = -vz * gl2, rz = vx * gl2, fx = vx * gl1, fz = vz * gl1;
+      for (let k = 0; k < 6; k++) {
+        const ex = VF_FLECK_ECKEN[k][0], ey = VF_FLECK_ECKEN[k][1];
+        A[o] = x + fx * ey + rx * ex; A[o + 1] = hz; A[o + 2] = z + fz * ey + rz * ex;
+        A[o + 3] = ex; A[o + 4] = ey;
+        A[o + 5] = r; A[o + 6] = g; A[o + 7] = b; A[o + 8] = alf;
+        A[o + 9] = weich; A[o + 10] = spitz || 0;
+        o += 11;
+      }
+    };
+    // 1. Alle Kontaktschatten in einem einzigen Pufferabschnitt sammeln (1 drawArrays statt 8).
+    for (const c of autos) {
+      const dxA = c.x - aug[0], dzA = c.y - aug[2];
+      if (dxA * dxA + dzA * dzA > 240 * 240) continue;
+      const hz = (VF.hoehe ? vfHz(c.x, c.y, c.h).z : 0) + 0.03, w = c.h * Math.PI / 180, fx = Math.sin(w), fz = -Math.cos(w);
+      const mx = c.x - fx * L * 0.025, mz = c.y - fz * L * 0.025;
+      push(mx, hz, mz, fx, fz, L * 0.61, B * 0.67, 0, 0, 0, ultra ? 0.36 : 0.40, 0.18, 0);
+      push(mx, hz, mz, fx, fz, L * 0.49, B * 0.50, 0, 0, 0, ultra ? 0.78 : 0.84, 0.52, 0);
+    }
+    const nSchatten = nQ;
+    // 2. Alle additiven LED-Spiegelungen (Spiegelbild-Schnittpunkt mit der Fahrbahnebene!) + Lichtkegel in Abschnitt 2 (1 drawArrays statt 20+).
+    if (spiegelK > 0.02 || daemmer > 0.25 || nass > 0.2) {
+      const hLamp = L * 0.165;   // effektive Satin-Spiegelhoehe (streckt den Reflex an den Stossfaengern vorbei zum Auge wie Fotos 18056/21657)
+      for (const c of autos) {
+        const dxA = c.x - aug[0], dzA = c.y - aug[2];
+        if (dxA * dxA + dzA * dzA > 180 * 180) continue;
+        const bodenY = VF.hoehe ? vfHz(c.x, c.y, c.h).z : 0, hz = bodenY + 0.04;
+        const w = c.h * Math.PI / 180, fx = Math.sin(w), fz = -Math.cos(w), rx = Math.cos(w), rz = Math.sin(w);
+        const augH = Math.max(0.35, (aug[1] || 2) - bodenY);
+        const tRef = hLamp / (augH + hLamp);
+        // Verschiebt den Spiegelpunkt vom Lampenort zum Auge hin (Spiegelgesetz, gedeckelt bei flacher Motorhaubenkamera).
+        const spiegelOrt = (lx, lz, maxShift) => {
+          let sx = (aug[0] - lx) * tRef, sz = (aug[2] - lz) * tRef;
+          const sl = Math.hypot(sx, sz);
+          if (sl > maxShift) { const k = maxShift / sl; sx *= k; sz *= k; }
+          return [lx + sx, lz + sz];
+        };
+        if (spiegelK > 0.02) {
+          // Foto 18056.jpg: zwei eisblau-weisse LED-Spiegelpunkte auf dem schwarzen Satin-Kunststoff direkt vor den Scheinwerfern
+          const lk = c.licht === true ? 1 : (c.licht || 0);
+          if (lk > 0) {
+            const stF = (0.52 + 0.26 * Math.min(1, daemmer)) * spiegelK * lk;
+            for (const s of [-1, 1]) {
+              const lx = c.x + fx * L * 0.48 + rx * B * 0.35 * s, lz = c.y + fz * L * 0.48 + rz * B * 0.35 * s;
+              const [px, pz] = spiegelOrt(lx, lz, L * 0.38);
+              push(px, hz, pz, fx, fz, L * 0.24, B * 0.16, 0.26, 0.66, 1.0, stF * 0.82, 0.0, 0);
+              push(px, hz, pz, fx, fz, L * 0.11, B * 0.085, 0.78, 0.93, 1.0, stF * 0.98, 0.10, 0);
+            }
+          }
+          // Foto 21657.jpg: leuchtend rot-oranges Rueck-/Bremslichtband, das hinter dem Diffusor auf den schwarzen Kunststoff strahlt
+          const stR = (c.bremst ? 0.68 : (lk > 0 ? 0.42 * lk : 0)) * spiegelK * (1 + 0.25 * Math.min(1, daemmer));
+          if (stR > 0.01) {
+            const [hx, hz2] = spiegelOrt(c.x - fx * L * 0.55, c.y - fz * L * 0.55, L * 0.42);
+            push(hx, hz, hz2, fx, fz, L * 0.34, B * 0.45, 1.0, 0.14, 0.03, stR * 0.85, 0.0, 0);
+            for (const s of [-1, 1]) {
+              const [rxp, rzp] = spiegelOrt(c.x - fx * L * 0.53 + rx * B * 0.24 * s, c.y - fz * L * 0.53 + rz * B * 0.24 * s, L * 0.42);
+              push(rxp, hz, rzp, fx, fz, L * 0.22, B * 0.15, 1.0, 0.22, 0.05, stR * 0.78, 0.05, 0);
+            }
+          }
+        }
+        if (ultra && c.licht >= 0.95 && daemmer > 0.25) {
+          const nl = vfNachtLicht(), vorn = L * (1.85 + 0.9 * nl);
+          push(c.x + fx * vorn, hz, c.y + fz * vorn, fx, fz, L * (1.4 + 0.8 * nl), B * (1.1 + 0.5 * nl), 0.84, 0.92, 1.0, 0.16 * daemmer, 0.15, 0.6);
+        }
+        if (ultra && nass > 0.2) {
+          let bx = aug[0] - c.x, bz = aug[2] - c.y; const bl = Math.hypot(bx, bz) || 1; bx /= bl; bz /= bl;
+          const streifen = (ox, oz, r, g, b, st) => push(c.x + ox + bx * L * 0.5, hz, c.y + oz + bz * L * 0.5, bx, bz, L * 0.75, B * 0.09, r, g, b, st * nass, 0.0, 0);
+          if (c.licht && daemmer > 0.25) for (const s of [-1, 1]) streifen(fx * L * 0.5 + rx * B * 0.33 * s, fz * L * 0.5 + rz * B * 0.33 * s, 0.82, 0.91, 1.0, 0.22);
+          const rot = c.bremst ? 0.26 : (c.licht ? 0.12 : 0);
+          if (rot > 0) for (const s of [-1, 1]) streifen(-fx * L * 0.48 + rx * B * 0.3 * s, -fz * L * 0.48 + rz * B * 0.3 * s, 1, 0.16, 0.06, rot);
+        }
+      }
+    }
+    if (!nQ) return;
+    gl.useProgram(S.p);
     for (let i = 0; i < 16; i++) U.f16[i] = pv[i];
-    gl.uniformMatrix4fv(F.u.pv, false, U.f16);
-    gl.bindBuffer(gl.ARRAY_BUFFER, U.quad);
-    gl.enableVertexAttribArray(F.a);
-    gl.vertexAttribPointer(F.a, 2, gl.FLOAT, false, 8, 0);
+    gl.uniformMatrix4fv(S.u.pv, false, U.f16);
+    gl.bindBuffer(gl.ARRAY_BUFFER, U.stapelBuf);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, A.subarray(0, nQ * 66));
+    gl.enableVertexAttribArray(S.ap); gl.enableVertexAttribArray(S.ae);
+    gl.enableVertexAttribArray(S.afa); gl.enableVertexAttribArray(S.aws);
+    gl.vertexAttribPointer(S.ap, 3, gl.FLOAT, false, 44, 0);
+    gl.vertexAttribPointer(S.ae, 2, gl.FLOAT, false, 44, 12);
+    gl.vertexAttribPointer(S.afa, 4, gl.FLOAT, false, 44, 20);
+    gl.vertexAttribPointer(S.aws, 2, gl.FLOAT, false, 44, 36);
     gl.enable(gl.BLEND); gl.depthMask(false);
     gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -6);
     const cull = gl.isEnabled(gl.CULL_FACE); if (cull) gl.disable(gl.CULL_FACE);
-    const L = VF_AUTO.L, B = VF_AUTO.B, daemmer = vfUltraDaemmer(), nass = vfRegenStaerke();
-    const fleck = (x, hz, y, vx, vy, gl1, gl2, farbe, alf, weich, spitz) => {
-      gl.uniform3f(F.u.mitte, x, hz, y); gl.uniform2f(F.u.vor, vx, vy); gl.uniform2f(F.u.gr, gl1, gl2);
-      gl.uniform3f(F.u.farbe, farbe[0], farbe[1], farbe[2]); gl.uniform1f(F.u.alf, alf); gl.uniform1f(F.u.weich, weich); gl.uniform1f(F.u.spitz, spitz || 0);
-      gl.drawArrays(gl.TRIANGLES, 0, 6);
-    };
-    const autos = vfUltraAutos();
-    // Kontaktschatten (dunkel, normal gemischt).
-    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-    for (const c of autos) {
-      const hz = (VF.hoehe ? vfHz(c.x, c.y, c.h).z : 0) + 0.03, w = c.h * Math.PI / 180, fx = Math.sin(w), fz = -Math.cos(w);
-      fleck(c.x, hz, c.y, fx, fz, L * 0.56, B * 0.62, [0, 0, 0], 0.5, 0.35, 0);
+    if (nSchatten > 0) {
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      gl.drawArrays(gl.TRIANGLES, 0, nSchatten * 6);
     }
-    // Lichtkegel und Spiegelstreifen (addiert).
-    gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
-    for (const c of autos) {
-      const hz = (VF.hoehe ? vfHz(c.x, c.y, c.h).z : 0) + 0.04, w = c.h * Math.PI / 180, fx = Math.sin(w), fz = -Math.cos(w), rx = Math.cos(w), rz = Math.sin(w);
-      if (c.licht && daemmer > 0.25) {
-        const nl = vfNachtLicht(), vorn = L * (1.9 + 0.9 * nl);
-        fleck(c.x + fx * vorn, hz, c.y + fz * vorn, fx, fz, L * (1.45 + 0.8 * nl), B * (1.15 + 0.5 * nl), [1.0, 0.93, 0.78], 0.16 * daemmer, 0.15, 0.6);
-      }
-      if (nass > 0.2) {
-        // Spiegelstreifen der Lichter auf nasser Fahrbahn, laenglich in Blickrichtung (zur Kamera hin).
-        const aug = VF.augeJetzt || [c.x, 0, c.y];
-        let bx = aug[0] - c.x, bz = aug[2] - c.y; const bl = Math.hypot(bx, bz) || 1; bx /= bl; bz /= bl;
-        const streifen = (ox, oz, farbe, st) => fleck(c.x + ox + bx * L * 0.5, hz, c.y + oz + bz * L * 0.5, bx, bz, L * 0.75, B * 0.09, farbe, st * nass, 0.0, 0);
-        if (c.licht && daemmer > 0.25) for (const s of [-1, 1]) streifen(fx * L * 0.5 + rx * B * 0.33 * s, fz * L * 0.5 + rz * B * 0.33 * s, [1, 0.9, 0.7], 0.22);
-        const rot = c.bremst ? 0.26 : (c.licht ? 0.1 : 0);
-        if (rot > 0) for (const s of [-1, 1]) streifen(-fx * L * 0.48 + rx * B * 0.3 * s, -fz * L * 0.48 + rz * B * 0.3 * s, [1, 0.12, 0.08], rot);
-      }
+    if (nQ > nSchatten) {
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+      gl.drawArrays(gl.TRIANGLES, nSchatten * 6, (nQ - nSchatten) * 6);
     }
     if (cull) gl.enable(gl.CULL_FACE);
     gl.disable(gl.POLYGON_OFFSET_FILL);
     gl.depthMask(true); gl.disable(gl.BLEND);
-    gl.disableVertexAttribArray(F.a);
+    gl.disableVertexAttribArray(S.ap); gl.disableVertexAttribArray(S.ae);
+    gl.disableVertexAttribArray(S.afa); gl.disableVertexAttribArray(S.aws);
     gl.useProgram(VF.prog);
   }
+  function vfUltraBodenMalen(gl, pv) {
+    if (!vfUltraAn() || VF.ar || VF.marker) return;
+    vfBodenFleckenMalen(gl, pv, true);
+  }
 
-  // v1.7.81: Kontaktschatten in Quality. Die Schattenkarte wirft den Sonnenschatten, aber direkt unter dem Auto fehlte die
-  // Verdeckung (das Auto "schwebte" auf hellem Boden). Ein weicher dunkler Fleck je Auto mit dem Fleck-Programm von Ultra,
-  // enger und dunkler im Kern als der Blob von Performance. Nicht in Ultra (dort vfUltraBodenMalen), nicht in Performance
-  // (dort der Blob in vfModellZeichnen), nicht in AR.
+  // v1.7.81: Kontaktschatten in Quality (seit v1.8.197 samt LED-Spiegelungen auf glatter Bahn wie in Ultra).
+  // Nicht in Ultra (dort vfUltraBodenMalen), nicht in Performance (dort der Blob in vfModellZeichnen), nicht in AR.
   function vfKontaktAn() { return !!(VF.grafik && VF.schatte && VF.schatteProg && !vfUltraAn() && !VF.ar && !VF.marker); }
   function vfKontaktMalen(gl, pv) {
     if (!vfKontaktAn()) return;
-    const U = vfUltra2Prog(gl);
-    if (!U) return;
-    const F = U.fleck;
-    gl.useProgram(F.p);
-    for (let i = 0; i < 16; i++) U.f16[i] = pv[i];
-    gl.uniformMatrix4fv(F.u.pv, false, U.f16);
-    gl.bindBuffer(gl.ARRAY_BUFFER, U.quad);
-    gl.enableVertexAttribArray(F.a);
-    gl.vertexAttribPointer(F.a, 2, gl.FLOAT, false, 8, 0);
-    gl.enable(gl.BLEND); gl.depthMask(false);
-    gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -6);
-    const cull = gl.isEnabled(gl.CULL_FACE); if (cull) gl.disable(gl.CULL_FACE);
-    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-    const L = VF_AUTO.L, B = VF_AUTO.B;
-    for (const c of vfUltraAutos()) {
-      const hz = (VF.hoehe ? vfHz(c.x, c.y, c.h).z : 0) + 0.03, w = c.h * Math.PI / 180, fx = Math.sin(w), fz = -Math.cos(w);
-      const setz = (gl1, gl2, farbe, alf, weich) => {
-        gl.uniform3f(F.u.mitte, c.x, hz, c.y); gl.uniform2f(F.u.vor, fx, fz); gl.uniform2f(F.u.gr, gl1, gl2);
-        gl.uniform3f(F.u.farbe, farbe[0], farbe[1], farbe[2]); gl.uniform1f(F.u.alf, alf); gl.uniform1f(F.u.weich, weich); gl.uniform1f(F.u.spitz, 0);
-        gl.drawArrays(gl.TRIANGLES, 0, 6);
-      };
-      setz(L * 0.62, B * 0.68, [0, 0, 0], 0.3, 0.2);    // weiter Hof
-      setz(L * 0.5, B * 0.5, [0, 0, 0], 0.4, 0.45);     // dunkler Kern unter dem Boden des Autos
-    }
-    if (cull) gl.enable(gl.CULL_FACE);
-    gl.disable(gl.POLYGON_OFFSET_FILL);
-    gl.depthMask(true); gl.disable(gl.BLEND);
-    gl.disableVertexAttribArray(F.a);
-    gl.useProgram(VF.prog);
+    vfBodenFleckenMalen(gl, pv, false);
   }
 
   // ---- Teilchen: Funken, Gischt, Bremsglut, Bremslicht-Schein ----
@@ -400,14 +458,16 @@
 
   // ---- Spiegelungen: Umgebung (Boden, Strecke, Baeume) in der Wuerfelkarte, eine Seite je Bild ----
   function vfUltraUmwelt(gl, U) {
-    // v1.7.32 (Leistung): nur jedes zweite Bild eine Seite (ganze Karte in 12 Bildern, ~0,2 s).
-    U.takt = ((U.takt || 0) + 1) % 2;
+    // v1.7.32 / v1.8.220 (Leistung): erster Aufbau schnell (jedes 2. Bild eine Seite, fertig in ~0,2 s); danach nur jedes
+    // 8. Bild eine Seite aktualisieren (Mip-LOD 3..5 der Umgebung ist weich verwischt; spart 75 % der Cubemap-Szenen-Draws + Mipmaps).
+    const teiler = U.fertig ? 8 : 2;
+    U.takt = ((U.takt || 0) + 1) % teiler;
     if (U.takt && U.fertig) return true;
-    // v1.8.12 (Leistung): die Karte ist fertig und das Auto steht (fast): hoechstens alle 3 s einen Durchgang (Wolken, Regen).
-    // Beim Fahren wie bisher, damit der Aufnahmeort mitwandert.
+    // v1.8.12 / v1.8.220: die Karte ist fertig und das Auto hat sich kaum bewegt: hoechstens alle 3,5 s neu (Wolken, Regen).
     if (U.fertig && U.seite % 6 === 0) {
       const jetzt = performance.now(), dx = VF.x - (U.vx === undefined ? 1e9 : U.vx), dz = VF.y - (U.vz === undefined ? 1e9 : U.vz);
-      if (dx * dx + dz * dz < 4 && jetzt - (U.vt || 0) < 3000) return true;
+      const schwelle2 = VF.gel ? 196 : 16;   // auf 1:1-Strecken reicht alle ~7,5 m ein neuer Umgebungszyklus
+      if (dx * dx + dz * dz < schwelle2 && jetzt - (U.vt || 0) < 3500) return true;
       U.vx = VF.x; U.vz = VF.y; U.vt = jetzt;
     }
     if (!U.tiefe) {
@@ -449,43 +509,49 @@
     const RB = VF.flaeche && VF.flaeche.raum, weit = RB ? Math.min(6000, Math.max(900, 1.1 * Math.hypot(RB.max[0] - RB.min[0], RB.max[2] - RB.min[2], RB.max[1] - RB.min[1]))) : 900;
     const pv = vfMal(vfPerspektive(Math.PI / 2, 1, weit > 900 ? 1.0 : 0.3, weit), blick);
     U.ort = auge;   // v1.7.116: Aufnahmeort fuer die kastenkorrigierte Spiegelung (60m-material.js)
-    VF.umwPass = true;   // die Flaechen lesen die Karte nicht, waehrend in sie gezeichnet wird
-    try { vfFlaechenMalen(gl, pv, auge); } finally { VF.umwPass = false; }
-    vfUltraKiesMalen(gl, pv);
-    if (VF.weh && VF.weh.prog) vfWehenMalen(gl, pv);
-    else if (VF.baeume && VF.loc) {
-      const L = VF.loc;
-      gl.useProgram(VF.prog);
-      for (let k = 0; k < 16; k++) { L.pv[k] = pv[k]; L.w16[k] = VF_EINS[k]; }
-      gl.uniformMatrix4fv(L.m, false, L.pv); gl.uniformMatrix4fv(L.w, false, L.w16);
-      vfTzSetzen(gl, L); gl.uniform1f(L.alf, 1.0);
-      gl.bindBuffer(gl.ARRAY_BUFFER, VF.baeume.b);
-      gl.enableVertexAttribArray(L.p); gl.enableVertexAttribArray(L.c);
-      gl.vertexAttribPointer(L.p, 3, gl.FLOAT, false, 24, 0); gl.vertexAttribPointer(L.c, 3, gl.FLOAT, false, 24, 12);
-      gl.drawArrays(gl.TRIANGLES, 0, VF.baeume.n);
-      gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
-    }
-    if (VF.kbaum && typeof vfKbaumMalen === 'function') vfKbaumMalen(gl, pv);   // v1.7.88: Low-Poly-Baeume spiegeln mit
-    if (VF.waende && VF.loc) {   // v1.7.34: Waende/Leitplanken spiegeln mit
-      const L = VF.loc;
-      gl.useProgram(VF.prog);
-      for (let k = 0; k < 16; k++) { L.pv[k] = pv[k]; L.w16[k] = VF_EINS[k]; }
-      gl.uniformMatrix4fv(L.m, false, L.pv); gl.uniformMatrix4fv(L.w, false, L.w16);
-      vfTzSetzen(gl, L); gl.uniform1f(L.alf, 1.0);
-      gl.bindBuffer(gl.ARRAY_BUFFER, VF.waende.b);
-      gl.enableVertexAttribArray(L.p); gl.enableVertexAttribArray(L.c);
-      gl.vertexAttribPointer(L.p, 3, gl.FLOAT, false, 24, 0); gl.vertexAttribPointer(L.c, 3, gl.FLOAT, false, 24, 12);
-      const cull = gl.isEnabled(gl.CULL_FACE); if (cull) gl.disable(gl.CULL_FACE);
-      gl.drawArrays(gl.TRIANGLES, 0, VF.waende.n);
-      if (cull) gl.enable(gl.CULL_FACE);
-      gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
-    }
+    VF.umwPass = true;   // die Flaechen lesen die Karte nicht, waehrend in sie gezeichnet wird; Grasbueschel entfallen im Mip-LOD
+    try {
+      vfFlaechenMalen(gl, pv, auge);
+      vfUltraKiesMalen(gl, pv);
+      if (VF.weh && VF.weh.prog) vfWehenMalen(gl, pv);
+      else if (VF.baeume && VF.loc) {
+        const L = VF.loc;
+        gl.useProgram(VF.prog);
+        for (let k = 0; k < 16; k++) { L.pv[k] = pv[k]; L.w16[k] = VF_EINS[k]; }
+        gl.uniformMatrix4fv(L.m, false, L.pv); gl.uniformMatrix4fv(L.w, false, L.w16);
+        vfTzSetzen(gl, L); gl.uniform1f(L.alf, 1.0);
+        gl.bindBuffer(gl.ARRAY_BUFFER, VF.baeume.b);
+        gl.enableVertexAttribArray(L.p); gl.enableVertexAttribArray(L.c);
+        gl.vertexAttribPointer(L.p, 3, gl.FLOAT, false, 24, 0); gl.vertexAttribPointer(L.c, 3, gl.FLOAT, false, 24, 12);
+        if (typeof vfZeichneTeile === 'function') vfZeichneTeile(gl, VF.baeume, typeof vfFrustumEbenen === 'function' ? vfFrustumEbenen(pv) : null, 0, null);
+        else gl.drawArrays(gl.TRIANGLES, 0, VF.baeume.n);
+        gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
+      }
+      if (VF.kbaum && typeof vfKbaumMalen === 'function') vfKbaumMalen(gl, pv);   // v1.7.88: Low-Poly-Baeume spiegeln mit
+      if (VF.waende && VF.loc) {   // v1.7.34: Waende/Leitplanken spiegeln mit
+        const L = VF.loc;
+        gl.useProgram(VF.prog);
+        for (let k = 0; k < 16; k++) { L.pv[k] = pv[k]; L.w16[k] = VF_EINS[k]; }
+        gl.uniformMatrix4fv(L.m, false, L.pv); gl.uniformMatrix4fv(L.w, false, L.w16);
+        vfTzSetzen(gl, L); gl.uniform1f(L.alf, 1.0);
+        gl.bindBuffer(gl.ARRAY_BUFFER, VF.waende.b);
+        gl.enableVertexAttribArray(L.p); gl.enableVertexAttribArray(L.c);
+        gl.vertexAttribPointer(L.p, 3, gl.FLOAT, false, 24, 0); gl.vertexAttribPointer(L.c, 3, gl.FLOAT, false, 24, 12);
+        const cull = gl.isEnabled(gl.CULL_FACE); if (cull) gl.disable(gl.CULL_FACE);
+        gl.drawArrays(gl.TRIANGLES, 0, VF.waende.n);
+        if (cull) gl.enable(gl.CULL_FACE);
+        gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
+      }
+    } finally { VF.umwPass = false; }
     gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, null);
     gl.bindFramebuffer(gl.FRAMEBUFFER, VF.zielFb || null);
-    gl.bindTexture(gl.TEXTURE_CUBE_MAP, U.tex);
-    gl.generateMipmap(gl.TEXTURE_CUBE_MAP);
-    gl.texParameteri(gl.TEXTURE_CUBE_MAP, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
     if (U.seite >= 6) U.fertig = true;
+    if (i === 5 || !U.mipFertig) {
+      gl.bindTexture(gl.TEXTURE_CUBE_MAP, U.tex);
+      gl.generateMipmap(gl.TEXTURE_CUBE_MAP);
+      gl.texParameteri(gl.TEXTURE_CUBE_MAP, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      if (U.fertig) U.mipFertig = true;
+    }
     return true;
   }
 

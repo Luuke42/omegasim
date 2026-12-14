@@ -1720,7 +1720,7 @@
     carRolleMerken(car);
     renderGarage();
     const name = role === 'player' ? 'Spieler 1' : zNeu ? 'Spieler ' + zNeu.nr
-               : role === 'ghost' ? 'NPC' : role === 'challenger' ? 'Challenger' : role === 'safetycar' ? 'Safety Car' : role === 'reinig' ? 'Reinigungsfahrzeug' : 'keine';
+               : role === 'ghost' ? 'NPC' : role === 'online' ? 'Online-Gegner' : role === 'challenger' ? 'Challenger' : role === 'safetycar' ? 'Safety Car' : role === 'reinig' ? 'Reinigungsfahrzeug' : 'keine';
     log(`${garageLabel(car)}: Rolle ${name}`, 'info');
     // Latenz (WIP): die Funkprioritaet folgt der Rolle - entprellt und nur, solange nichts faehrt.
     if (typeof funkPrioRolleGeaendert === 'function') funkPrioRolleGeaendert();
@@ -1752,6 +1752,9 @@
     // v1.0.45 BESTELLT: "Reinigungsfahrzeug (WIP) Modus in Garage, geht nur bei Fahren auf
     // Fahrbahn." Es faehrt eine Reinigungsrunde (Start/Ziel, dann mittig, links, rechts).
     { id: 'reinig', name: 'Reinigungsfahrzeug (WIP)', kurz: 'REINIGUNG' },
+    // v1.8.166 BESTELLT: Online-Gegner faehrt als eigenes physisches Auto auf der Matte (97e-echt-online.js).
+    // Vor "Ghost", damit der Pfeil von Ghost wie bisher zu "Aus" fuehrt.
+    { id: 'online', name: 'Online-Gegner (WIP)', kurz: 'ONLINE' },
     // v1.0.28: keine eigene Rolle "Challenger" mehr. BESTELLT: "Challenger und NPC
     // zusammenlegen, beim Time Attack gelten alle NPCs als Challenger" (90d-challenger.js).
     // Eine gemerkte Rolle 'challenger' ist damit nicht mehr frei und wird beim Verbinden NPC.
@@ -1760,8 +1763,8 @@
   ];
   // v1.0.21 BESTELLT: Safety Car (und der kommende Challenger) "sollten nur fuer Fahren auf
   // Bahn existieren" - beide fahren mit Spur-Bytes, im Ausdruck-Modus haelt sich kein Auto
-  // selbst auf der Bahn.
-  const BAHN_ROLLEN = ['safetycar', 'reinig'];
+  // selbst auf der Bahn. v1.8.166: ebenso Online-Gegner (braucht Kachelzaehler und Leitplanke).
+  const BAHN_ROLLEN = ['safetycar', 'reinig', 'online'];
   // Die Rollen, die dieses Auto bekommen darf: Spieler-Rollen nur, wenn kein ANDERES Auto sie hat.
   function garRollenFrei(car) {
     return GAR_ROLLEN.filter((r) => (!/^player\d?$|^safetycar$|^reinig$/.test(r.id)
@@ -1851,6 +1854,13 @@
     box.appendChild(garWertZeile('Farbe ' + garageLabel(car), f.name, () => farbe(-1), () => farbe(1)));
     box.appendChild(garWertZeile('Marke / Modell', t(carModellName(car.modellId)),
       () => garageModellWechsel(car, -1), () => garageModellWechsel(car, 1)));
+    if (car.role === 'online') {
+      const info = document.createElement('div');
+      info.className = 'opt-row gk-zeile';
+      info.innerHTML = `<span class="gk-l">${t('Online-Gegner')} <span class="wip-tag">WIP</span></span>`
+        + `<span class="muted" style="font-size:12px" data-i18n-skip>${typeof eoGarageStatus === 'function' ? eoGarageStatus(car) : ''}</span>`;
+      box.appendChild(info);
+    }
     if (car.role === 'ghost') {
       const st = GHOST_TEMPO_STUFEN;
       let stufe = (car.ghostStufe === undefined || car.ghostStufe === null)
@@ -2194,7 +2204,7 @@
       const row = document.createElement('div');
       row.className = 'opt-row gar-row gar-karte gar-a-zeile' + (car.role === 'player' ? ' is-player'
                                  : zusatzPlatzVonRolle(car.role) ? ' is-zwei'
-                                 : car.role === 'ghost' ? ' is-ghost' : car.role === 'safetycar' ? ' is-safety' : car.role === 'challenger' ? ' is-challenger' : '')
+                                 : car.role === 'ghost' ? ' is-ghost' : car.role === 'online' ? ' is-online' : car.role === 'safetycar' ? ' is-safety' : car.role === 'challenger' ? ' is-challenger' : '')
                     + (garAufAuto === car ? ' gk-auf' : '');
       row.dataset.xSprung = '.gar-a-rechts .opt-row';
       // v1.1.11 BESTELLT: "Das rechte soll automatisch gewaehlt werden, wenn ich ein Auto markiert habe
@@ -2402,7 +2412,7 @@
     const z = document.createElement('div');
     z.className = 'opt-row gk-zeile gar-a-rolle' + (car.role === 'player' ? ' is-player'
       : zusatzPlatzVonRolle(car.role) ? ' is-zwei' : car.role === 'ghost' ? ' is-ghost'
-      : car.role === 'safetycar' ? ' is-safety' : car.role === 'challenger' ? ' is-challenger' : '');
+      : car.role === 'online' ? ' is-online' : car.role === 'safetycar' ? ' is-safety' : car.role === 'challenger' ? ' is-challenger' : '');
     z.innerHTML = `<span class="gk-l">${t('Rolle')}</span>
       <span class="gk-w gk-rolle" data-rollen="${GAR_ROLLEN.map((r) => r.id).join(',')}" data-rolle="${rolle.id}">
         <button type="button" data-act="rolle" data-d="-1" aria-label="Rolle zurück">&#9664;</button>
@@ -2454,7 +2464,7 @@
     // 'Ghosts starten'-Button sein, wenn sie noch nicht fahren."
     const stop = $('gar-stop-ghosts');
     if (stop) {
-      const fahren = garage.filter(c => c.role === 'ghost' && c.ghost && c.ghost.running);
+      const fahren = garage.filter(c => (c.role === 'ghost' || c.role === 'online') && c.ghost && c.ghost.running);
       stop.disabled = !fahren.length && !ghosts;
       stop.textContent = fahren.length ? 'NPCs anhalten' : 'NPCs starten';
       stop.dataset.lage = fahren.length ? 'anhalten' : 'starten';
@@ -2476,11 +2486,11 @@
   // ersten, naemlich nichts Sichtbares, ist der naechste Fehlerbericht.
   $('gar-stop-ghosts').onclick = () => {
     // Faehrt keiner, startet derselbe Knopf sie (wie "Losfahren" es fuer die Ghosts tat).
-    if (!garage.some(c => c.role === 'ghost' && c.ghost && c.ghost.running)) {
+    if (!garage.some(c => (c.role === 'ghost' || c.role === 'online') && c.ghost && c.ghost.running)) {
       garageGhostsStarten();
       return;
     }
-    const ghosts = garage.filter(c => c.role === 'ghost' && c.ghost);
+    const ghosts = garage.filter(c => (c.role === 'ghost' || c.role === 'online') && c.ghost);
     if (!ghosts.length) return;
     const laufend = ghosts.filter(c => c.ghost.finish || (c.ghost.nachZiel && c.ghost.running));
     if (laufend.length) {
@@ -2511,7 +2521,7 @@
     // second press resets each ghost to the start of its behaviour rather than stacking a
     // second engine on the same car.
     let n = 0;
-    for (const c of garage) if (c.role === 'ghost') {
+    for (const c of garage) if (c.role === 'ghost' || (c.role === 'online' && (typeof eoZwillingAktiv === 'function' ? eoZwillingAktiv() : (typeof eoOptionAn !== 'function' || eoOptionAn())))) {
       startGhost(c);
       // Ohne das faehrt der Ghost nicht: ghostTick laesst ihn nur los, wenn ein Rennen
       // scharf ist. Freies Fahren ist genau der Fall, in dem keines laeuft.
@@ -5236,7 +5246,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   // niedrigere Tempi, das Safety Car seins.
   function ghostHaarnadelDeckel(car, target, tight) {
     const g = car && car.ghost;
-    if (!g || car.role !== 'ghost' || !(tight >= 2) || g.randHalt || g.pit) return target;
+    if (!g || (car.role !== 'ghost' && car.role !== 'online') || !(tight >= 2) || g.randHalt || g.pit) return target;
     const max = Number.isFinite(ghostCfg.haarnadelMax) ? ghostCfg.haarnadelMax : 0.35;
     return Math.min(target, max);
   }
@@ -5539,6 +5549,10 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     return seit < SC_AUSPARK_LINKS_MS ? -1 : 1;
   }
   function pitRandByte(car) {
+    if (car && car.role === 'online' && typeof eoRandByte === 'function') {
+      const eb = eoRandByte(car);
+      if (eb !== null) return eb;
+    }
     const p = car && car.ghost && car.ghost.pit;
     const lr = pitRandImpuls(p, rennZeitJetzt());
     // v1.8.13: der Impuls kommt beim Losfahren (Phase 'raus'), danach blendet die Querlage wie bisher aus.
@@ -5546,8 +5560,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     if (!pitRandSofort(car)) return null;
     return pitQuer(car);
   }
-  // Querlage ohne Traegheit: Querlagen-Tankort vom Rand-Ziehen bis zum Ende der Standzeit.
+  // Querlage ohne Traegheit: Querlagen-Tankort vom Rand-Ziehen bis zum Ende der Standzeit (sowie Online-Zwilling beim Randhalt).
   function pitRandSofort(car) {
+    if (car && car.role === 'online' && typeof eoRandSofort === 'function' && eoRandSofort(car)) return true;
     const p = car && car.ghost && car.ghost.pit;
     return !!(p && p.ort === 'rand' && (p.phase === 'rand' || p.phase === 'halt' || p.phase === 'stand'));
   }
@@ -6034,7 +6049,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   // Darf dieses Auto jetzt pitten? Die Geltung steht hier und nicht verstreut.
   function pitErlaubt(car) {
     const g = car.ghost;
-    if (!ghostCfg.pitAn || !g || g.pit || g.finish || car.parked) return false;
+    if (!ghostCfg.pitAn || !g || car.role === 'online' || g.pit || g.finish || car.parked) return false;
     if (raceFormationLap || flagState !== 'green') return false;
     if (pitKachel() < 0) return false;
     const imRennen = raceState === 'racing' || raceState === 'finishing';
@@ -10619,6 +10634,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
 
     // Ausnahmen, die NICHT vom Fahrer kommen duerfen:
     e.config.autoShift = true;        // ein Ghost schaltet nicht von Hand
+    // v1.8.136: die kluge Automatik (AUTO_KLUG, 40-physics.js) gilt nur fuer Fahrerautos; NPCs behalten ihre
+    // abgestimmte Regel (NPC_RUECKSCHALT_RPM), sonst aendern sich ihre Rundenzeiten.
+    e.config.autoKlug = false;
     // Der Boxenlimiter des Fahrers gilt nur fuer den Fahrer. Kopiert man ihn mit, kriecht
     // das ganze Feld, sobald der Fahrer in die Box faehrt.
     e.config.speedLimitFactor = 1;
@@ -10866,7 +10884,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   // Ghost-Zustand an, aber den Takt bekamen hier nur Autos mit der Rolle 'ghost' - das Safety
   // Car lief also auf dem Papier (safetyCarFaehrt() war wahr) und bekam nie ein Paket.
   function ghostPhasenSetzen() {
-    const fahren = garage.filter(c => (c.role === 'ghost' || c.role === 'safetycar' || c.role === 'challenger' || c.role === 'reinig') && c.ghost && c.ghost.running);
+    const fahren = garage.filter(c => (c.role === 'ghost' || c.role === 'online' || c.role === 'safetycar' || c.role === 'challenger' || c.role === 'reinig') && c.ghost && c.ghost.running);
     fahren.forEach((c, i) => ghostTaktSetzen(c, i + 1, fahren.length + 1));
   }
 
@@ -11441,7 +11459,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
                   && (car.tileCode === 0xff || car.tileCode === car.lastCode)
                   && (!car.tileAt || (now - car.tileAt) > GHOST_STUMM_MS) && (g.lastTarget || 0) > 0.2
                   && !g.offSince;
-    const parken = !gnade && !raceFormationLap
+    const parken = !gnade && !raceFormationLap && !(car.role === 'online' && g.onlineWartet)
                    && (offBestaetigt || stumm || (ghostCfg.needCode && noCode && !zaehlerLaeuft));
     // ---- RECOVERY: erst versuchen zurueckzufahren, dann erst parken ------------------
     //
@@ -11470,7 +11488,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
           // also auch auf der Bahn 0x00 und galt dann als \"Abgang\" - mit der Lenkung wurde zurueckgesetzt und
           // eingeschlagen. Jetzt nie beim Safety Car, nie bevor das Auto je einen gueltigen Code gelesen hat
           // (aus der Box: rwLetzteQuer undefined) und nie, wenn das Ziel unter der Leseschwelle lag.
-          const lenkErlaubt = ghostCfg.rueckwegLenkung && car.role !== 'safetycar' && g.rwLetzteQuer !== undefined
+          const lenkErlaubt = ghostCfg.rueckwegLenkung && car.role !== 'safetycar' && car.role !== 'online' && g.rwLetzteQuer !== undefined
                               && !(g.lastTarget !== undefined && g.lastTarget < GHOST_READ_MIN);
           const innen = lenkErlaubt ? rwInnen(car) : 0;
           const lenkAn = innen !== 0;
@@ -11516,7 +11534,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     // Boxengasse steht, wo pitAusweichenSetzen() ohnehin jede 400 ms schreibt. Unter Gelb
     // nicht: dort fahren alle mittig, und ein Ausweichbefehl waere wirkungslos (siehe die
     // Auswahl von `quer` weiter unten).
-    if (offTrack && !g.pit && flagState === 'green') hindernisSetzen(car);
+    if (offTrack && !g.pit && flagState === 'green' && car.role !== 'online') hindernisSetzen(car);
     // g.auslauf: das Rennen ist gewertet, dieses Auto faehrt aber seine angefangene Runde
     // noch zu Ende. Ohne diesen Zweig steht es in dem Moment still, in dem die Flagge
     // faellt - und genau das war der Bericht.
@@ -11543,7 +11561,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     // Knockout: ein Ghost, der faehrt, aber KOS_STEHT_MS lang keine Kachel mehr schafft,
     // steckt fest (an der Wand, quer in der Haarnadel) - auch das ist raus, nicht nur das
     // geparkte Auto. Nach der Startgnade, damit das Anrollen nicht zaehlt.
-    if (armed && !gnade && !g.pit && !g.finish && raceState === 'racing' && g.tileStart && now - g.tileStart > KO_STEHT_MS
+    if (armed && !gnade && !g.pit && !g.finish && car.role !== 'online' && raceState === 'racing' && g.tileStart && now - g.tileStart > KO_STEHT_MS
         && typeof knockoutGeistRaus === 'function') {
       knockoutGeistRaus(car);
     }
@@ -11561,6 +11579,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       // v0.9.56: die Ghost-Presets (Einfach/Mittel/Schnell) ersetzen die feine Prozentzahl.
       // Die Stufe aendert nur das Geradentempo, in der Kurve gilt immer das Mittel-Tempo.
       let target = ghostStufeFaktor(car);
+      // v1.8.151: Drivatar (98p-drivatar.js) einmal je Takt (misst dabei die Teilzeiten); wirkt erst unten nach allen
+      // Deckeln (dvZielTempo), auch bei MAX. Unter Gelb, in der Box und in der Startrunde 1.
+      const dvF = typeof dvTempo === 'function' ? dvTempo(car) : 1;
       // Der gelernte Tempofaktor. Er steht VOR der gelben Flagge, damit das Limit unter
       // Gelb wirklich das Limit ist: ein lernender Ghost darf sich nicht ueber eine
       // Neutralisierung hinwegsetzen.
@@ -11642,7 +11663,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       // ghostSpice().
       const haarnadelNah = ghostHaarnadelInSicht(car, SPICE_PASS_KEIN_HAARNADEL_VORAUS);
       // v1.0.38: das Safety Car setzt nie zum Ueberholen an (BESTELLT: "damit es niemanden ueberholt").
-      const spice = (underYellow || car.role === 'safetycar') ? { factor: 1, attack: 0 }
+      // v1.8.166: Online-Gegner ebenfalls ohne Wuerze/Fehler/Attacken (folgt nur dem fernen Spieler).
+      const spice = (underYellow || car.role === 'safetycar' || car.role === 'online') ? { factor: 1, attack: 0 }
                                  : ghostSpice(car, ahead, haarnadelNah);
       // v1.1.37 BESTELLT: "Fuer Ueberholmanoever wird die Geschwindigkeit hochgesetzt, was OK
       // ist, allerdings sollte das nicht fuer die Haarnadelkurve gelten." Ab vier Kacheln vor der
@@ -11650,7 +11672,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       const vorHaarnadel = haarnadelNah || here >= 2;
       target *= vorHaarnadel ? Math.min(1, spice.factor) : spice.factor;
       // v1.0.31: hinter einem fremden Paar und vor der Haarnadel hintereinander (ghostReiheFaktor).
-      if (!underYellow) target *= ghostReiheFaktor(car);
+      if (!underYellow && car.role !== 'online') target *= ghostReiheFaktor(car);
       // Was gilt: die Kachel unter dem Auto, oder die naechste enge in Reichweite. Die
       // Reichweite haengt von der Enge ab - vor einer Haarnadel zwei Kacheln, vor einer
       // normalen Kurve eine.
@@ -11816,9 +11838,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       // v0.9.55: AB GRUEN gezaehlt (raceGreenAt), nicht ab der ersten Bewegung des Fahrers
       // (raceStartedAt) - die steht bei Gruen noch auf null, die Staffel wirkte also nicht,
       // und wenn der Fahrer dann losfuhr, wurden schon rollende hintere Reihen gestoppt.
-      const reihenWarten = raceGreenAt ? ghostStaffelMs(car) : 0;
+      const reihenWarten = raceGreenAt && car.role !== 'online' ? ghostStaffelMs(car) : 0;
       if (reihenWarten && now - raceGreenAt < reihenWarten) target = 0;
-      if (ghostCfg.wuerzeStart && raceGreenAt && g.startReaktion) {
+      if (ghostCfg.wuerzeStart && raceGreenAt && g.startReaktion && car.role !== 'online') {
         const seitGruen = now - raceGreenAt;
         if (seitGruen < g.startReaktion) target = 0;
         else if (seitGruen < g.startReaktion + GHOST_START_VORSICHT_MS) {
@@ -11875,6 +11897,11 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (car.role === 'safetycar' && !scAufstellung && ((g.scHeim && !g.randHalt) || scVorlaufRand)) target = Math.max(SC_EINFAHRT_MIN, Math.min(target, scHeimTempo()));
       target = ghostHaarnadelDeckel(car, target, Math.max(tight, here));
       if (ortOk !== false && !underYellow && !raceFormationLap) target = ghostWeitDeckel(car, target);   // v1.7.4
+      // v1.8.151 BESTELLT: "drivatare: npcs schaffen nicht die zielzeiten, bitte pruefen". Der Drivatar-Faktor nach allen
+      // Deckeln, begrenzt auf das MAX-Profil an dieser Stelle (schneller kann das Auto nicht sicher) und den Fahrboden.
+      if (dvF !== 1 && typeof dvZielTempo === 'function') target = dvZielTempo(car, target, dvF);
+      // v1.8.166: Geschlossener Temporegler fuer physische Online-Gegner (97e-echt-online.js), gedeckelt durch das sichere Profil.
+      if (car.role === 'online' && typeof eoZielTempo === 'function') target = eoZielTempo(car, target, Math.max(tight, here), here, now);
       const pz = pitZiel(car);
       if (pz !== null) {
         // Anfahrt neben der Strecke: das Einfahrtstempo ist eine OBERGRENZE, und in Kurven gilt dieselbe
@@ -12056,8 +12083,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         // v1.0.37: Anfahrt zum Startplatz mittig (Querlage 0), siehe aufstellenPruefen.
         // v1.0.37: Anfahrt zum Startplatz mittig (Querlage 0); seit v1.1.19 bis zum Platz, dann der Impuls (aufstellenPruefen).
         const pqAuf = (g.aufstellZiel !== undefined && g.aufstellZiel !== null) ? 0 : null;
+        const pqEo = (car.role === 'online' && typeof eoRandQuer === 'function') ? eoRandQuer(car) : null;
         const pqRw = rwQuer(car, now);                                  // Rueckweg mit Lenkung: zur Innenseite
-        const pq = pqRw !== null ? pqRw : pqBox !== null ? pqBox : pqSc !== null ? pqSc : pqAuf !== null ? pqAuf : ghostPaarQuer(car);
+        const pq = pqEo !== null ? pqEo : pqRw !== null ? pqRw : pqBox !== null ? pqBox : pqSc !== null ? pqSc : pqAuf !== null ? pqAuf : ghostPaarQuer(car);
         // ====================================================================================
         // BEIM UEBERHOLEN GILT EIN 2-STUFEN-MODELL
         // ====================================================================================
@@ -12256,9 +12284,10 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
                          : (spice.attack || 0) !== 0 ? Math.sign(spice.attack)
                          : (weiche2 !== 0 ? Math.sign(weiche2) : 0);
         // Auch hier hat der Boxenstopp Vorrang - siehe die Rail-Verzweigung darueber.
+        const pqEo2 = (car.role === 'online' && typeof eoRandQuer === 'function') ? eoRandQuer(car) : null;
         const pqBox2 = pitQuer(car);
         const pqSc2 = pqBox2 === null ? scVorbeiQuer(car) : null;
-        const pq2 = pqBox2 !== null ? pqBox2 : pqSc2 !== null ? pqSc2
+        const pq2 = pqEo2 !== null ? pqEo2 : pqBox2 !== null ? pqBox2 : pqSc2 !== null ? pqSc2
           : (g.aufstellZiel !== undefined && g.aufstellZiel !== null) ? 0 : ghostPaarQuer(car);
         if (pq2 !== null) {
           // Im Boxenstopp ERSETZT der Randversatz alles - auch den Lenkwinkel, mit dem
@@ -12316,9 +12345,11 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     // down would keep a byte on the motor for another second or two, and "stops driving"
     // has to mean stops, not eases off — the car is somewhere it should not be.
     // Safety Car neben der Strecke: der Gegenschub in der Bremsphase geht auch ABSEITS hinaus (sonst hart null).
-    const drive = scGegenschubDrive(car, (armed && !offTrack) ? out.motorPWM : 0);
+    const drive = car.role === 'online'
+      ? Math.max(0, (armed && !offTrack && !g.onlineWartet) ? out.motorPWM : 0)
+      : scGegenschubDrive(car, (armed && !offTrack) ? out.motorPWM : 0);
     npcVerbrauchTakt(car, drive, dt);   // v1.8.105: Tank und Reifen mit dem Byte, das hinausgeht
-    if (!armed || offTrack) { e.state.speedKmh = 0; e.state.virtualSpeed = 0; }
+    if (!armed || offTrack || (car.role === 'online' && g.onlineWartet && drive === 0)) { e.state.speedKmh = 0; e.state.virtualSpeed = 0; }
     let lights = car.railLight !== null && car.railLight !== undefined
       ? car.railLight
       : (trackModeBit() | LIGHT_HEAD | (brake > 0.05 ? LIGHT_BRAKE : 0));
@@ -12348,6 +12379,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     pitBlinkSetzen(g, now);
     if (g.pitBlink) lights &= ~LIGHT_HEAD & 0xff;
     if (akkuBlinkAus(car, now)) lights &= ~(LIGHT_HEAD | LIGHT_BRAKE) & 0xff;
+    if (car.role === 'online' && typeof eoLichtSignal === 'function') {
+      lights = eoLichtSignal(car, lights, now);
+    }
     // Unter Gelb blinken alle, und ein stehendes Auto blinkt schneller - so findet man auf
     // dem Tisch sofort, welches gemeint ist.
     if (car.role === 'safetycar' && !car.parked) {
@@ -12666,7 +12700,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   // gemeldete Kachel stehen hinten: sie sind noch nicht losgefahren, und sie vorn
   // einzusortieren wuerde dem Feld einen Fuehrenden geben, der nicht faehrt.
   function ghostFeldStaffel(car) {
-    if (!ghostCfg.leaderBrake) return 1;
+    if (!ghostCfg.leaderBrake || (car && car.role === 'online')) return 1;
     // NUR FAHRENDE, und das ist gemessen und nicht vorsichtshalber. Ohne `running` zaehlten
     // auch Ghosts mit, die einmal gestartet und dann gestoppt wurden - `c.ghost` bleibt bei
     // ihnen stehen. Ein einzeln fahrendes Auto war damit "der Fuehrende" eines Feldes aus
@@ -13139,7 +13173,10 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     // zweimal "Ghosts losfahren" und "anhalten" drueckt, lief den Zaehler hoch, und ab dem
     // fuenften Einlauf steht die Rollzeit auf ihrem Boden. Dann staffelt nichts mehr.
     finishSeitenZaehlerZuruecksetzen();
-    garage.forEach(c => { if (c.role === 'ghost') startGhost(c); });
+    garage.forEach(c => {
+      if (c.role === 'ghost') startGhost(c);
+      else if (c.role === 'online' && (typeof eoZwillingAktiv === 'function' ? eoZwillingAktiv() : (typeof eoOptionAn !== 'function' || eoOptionAn()))) startGhost(c);
+    });
     const n = garage.filter(c => c.role === 'ghost').length;
     // Die haeufigste Ursache fuer "ich starte das Rennen und es passiert nichts": ohne
     // gedruckte Strecke unter dem Auto meldet es NIE einen Streckencode, und mit
@@ -13643,7 +13680,13 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (imVf && typeof vfLeisteWecken === 'function') {
         let maske = 0;
         for (let i = 0; i < Math.min(17, (pad.buttons || []).length); i++) if (i !== 6 && i !== 7 && padButtonPressed(pad, i)) maske |= (1 << i);
-        if (maske & ~vfPadMaskeVor) vfLeisteWecken();
+        const neu = maske & ~vfPadMaskeVor;
+        if (neu) vfLeisteWecken();
+        if (neu && typeof VF !== 'undefined' && VF.zuschauer) {
+          if ((neu & ((1 << 4) | (1 << 14))) && typeof vfZuschauerWechsel === 'function') vfZuschauerWechsel(-1);
+          else if ((neu & ((1 << 5) | (1 << 15))) && typeof vfZuschauerWechsel === 'function') vfZuschauerWechsel(1);
+          else if ((neu & (1 << 1)) && typeof virtuellBeenden === 'function') virtuellBeenden();
+        }
         vfPadMaskeVor = maske;
       }
 

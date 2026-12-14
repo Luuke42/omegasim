@@ -196,9 +196,9 @@
 
   // ---- Der Haken: Faktor auf das Zieltempo eines NPCs (ghostTick, 90-ghosts.js) ----
   function kiTempo(car) {
-    // v1.7.78: Drivatar (98p-drivatar.js) - gilt auch ohne "Menschliche KI".
-    const dv = typeof dvTempo === 'function' ? dvTempo(car) : 1;
-    if (!kiAn(car) || !car.ghost || !kiLage(car)) return dv;
+    // v1.7.78: Drivatar (98p-drivatar.js). v1.8.151: nicht mehr hier, sondern am Ende der Tempokette in ghostTick
+    // (dvZielTempo), damit Kurven- und Haarnadel-Deckel ihn nicht wieder auf das Mittel-Tempo druecken.
+    if (!kiAn(car) || !car.ghost || !kiLage(car)) return 1;
     const n = currentTrackTiles ? currentTrackTiles.length : 0;
     const ti = car.ghost.tileIndex;
     if (!n || ti === null || ti === undefined) return 1;
@@ -240,7 +240,7 @@
         else if (r.verloren > r.vorbei + 2) f *= 0.992;
       } else if (nah.vorn.gap < 1.2) f *= 1 + 0.008 * P.mut;
     }
-    f = kiKlemme(f * dv, KI_GRENZE[0], KI_GRENZE[1]);
+    f = kiKlemme(f, KI_GRENZE[0], KI_GRENZE[1]);
     st.faktor = f;
     return f;
   }

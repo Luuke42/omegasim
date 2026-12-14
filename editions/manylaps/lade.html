@@ -17,12 +17,17 @@
 @keyframes ml-gl-a{0%,88%,100%{clip-path:inset(0 0 0 0);transform:translate(-3px,0)}90%{clip-path:inset(12% 0 58% 0);transform:translate(-9px,-2px)}93%{clip-path:inset(62% 0 8% 0);transform:translate(7px,2px)}96%{clip-path:inset(35% 0 40% 0);transform:translate(-5px,0)}}
 @keyframes ml-gl-b{0%,88%,100%{clip-path:inset(0 0 0 0);transform:translate(3px,0)}90%{clip-path:inset(55% 0 20% 0);transform:translate(8px,1px)}93%{clip-path:inset(8% 0 70% 0);transform:translate(-7px,-1px)}96%{clip-path:inset(40% 0 30% 0);transform:translate(5px,0)}}
 #ml-lade .ml-lade-motto{font-size:clamp(16px,2.6vw,26px);font-weight:600;max-width:900px;text-shadow:0 2px 12px rgba(0,0,0,.8)}
+#ml-lade .ml-lade-felge{width:clamp(64px,16vmin,120px);height:clamp(64px,16vmin,120px)}
+#ml-lade .ml-lade-felge svg{display:block;width:100%;height:100%;animation:ml-felge-dreh 1s linear infinite;filter:drop-shadow(0 2px 8px rgba(0,0,0,.6))}
+@keyframes ml-felge-dreh{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
 #ml-lade .ml-lade-balken{width:min(320px,70vw);height:4px;border-radius:2px;background:rgba(255,255,255,.18);overflow:hidden}
 #ml-lade .ml-lade-balken i{display:block;height:100%;width:35%;background:linear-gradient(90deg,#ffd21a,#ff1f3d);animation:ml-lade-lauf 1.3s ease-in-out infinite}
 @keyframes ml-lade-lauf{0%{transform:translateX(-110%)}100%{transform:translateX(320%)}}
-@media (prefers-reduced-motion:reduce){#ml-lade .ml-gl::before,#ml-lade .ml-gl::after,#ml-lade .ml-lade-balken i{animation:none}}
+@media (prefers-reduced-motion:reduce){#ml-lade .ml-gl::before,#ml-lade .ml-gl::after,#ml-lade .ml-lade-balken i,#ml-lade .ml-lade-felge svg{animation:none}}
 </style>
 <div class="ml-lade-titel"><span class="ml-gl" data-text="MANY">MANY</span><span class="ml-gl ml-gl-rot" data-text="LAPS">LAPS</span></div>
 <div class="ml-lade-motto">Play a virtual racing game for science!</div>
+<div class="ml-lade-felge" id="ml-lade-felge" aria-hidden="true"></div>
 <div class="ml-lade-balken"><i></i></div>
+<script>(function(){var e=document.getElementById('ml-lade-felge');if(e&&window.OMEGA_LADE_EBENE)e.innerHTML=window.OMEGA_LADE_EBENE;})();</script>
 </div>

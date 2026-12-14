@@ -8,6 +8,9 @@
   // v1.7.24: let statt const - der geteilte Bildschirm der virtuellen Fahrt (60d-virtuell.js, vfSplitTausch) tauscht fuer
   // die Rechnung von Spieler 2 kurz physEngine und physEngine2 (gleich danach zurueck, im selben Takt).
   let physEngine = new CarreraPhysicsEngine();
+  // v1.8.136: kluge Automatik (40-physics.js, AUTO_KLUG) fuer die Fahrerautos, echt und virtuell; Zusatzspieler bekommen
+  // sie ueber den Abgleich (Object.assign der Abstimmung). NPCs, Ghosts und Zeitmodelle bleiben bei der alten Regel.
+  physEngine.config.autoKlug = true;
   let physLastTime = null;
   // ---- DIE ZWEITE INSTANZ, fuer Spieler 2 ----------------------------------------
   //
@@ -25,6 +28,7 @@
   // Prueflauf mit eigener Zeitbasis darf nicht ein dt zwischen zwei Uhren rechnen.
   function phys2TaktVergessen() { phys2LastTime = null; }
   physEngine2.spieler = 2;   // siehe den Konstruktor: Meldung, Ruck und Ton gehen dorthin
+  physEngine2.config.autoKlug = true;   // v1.8.136
   let phys2LastTime = null;
   // AN als Standard, weil die Original-App es praktisch immer an hat und ein beleuchtetes
   // Auto auf dem Tisch besser zu sehen ist.
@@ -1246,6 +1250,20 @@
   // liegen in 70-race.js, also einer SPAETEREN Datei. Bei function-Deklarationen greift die
   // Hochziehung zwar ohnehin, aber ein Verweis im Array wuerde beim Aufbau ausgewertet, und
   // diese Datei hat schon fuenf Ladeabbrueche an genau dieser Falle gekostet.
+  // v1.9.5 BESTELLT: "Den 2. Screen des echten Cockpits (Pit-Planung) bitte ausblenden und in erweiterten Optionen die
+  // Moeglichkeit zum Einblenden geben." Der Boxenschirm (id 'pit') ist ab jetzt fuer ALLE ausgeblendet, auch fuer
+  // bestehende Nutzer: ein neuer Schluessel ohne Altwert, Vorgabe aus. Ausgeblendet heisst wie beim Onboard-Schirm ohne
+  // Kamera: beim Blaettern (Pfeil, Wischen, Steuerkreuz) uebersprungen, kein Punkt, und automatische Spruenge
+  // (cockpitScreenZu, Wiederherstellen nach dem Vollbild) landen nie auf ihm. Die Boxenstopps selbst haengen nicht am
+  // Schirm (Boxengasse, pitPlan, pitToggle, Box-Menue) und laufen unveraendert. Schalter: Optionen > Allgemein,
+  // #setting-cockpit-boxschirm (nicht in OPT_WICHTIG, also nur in der erweiterten Ansicht).
+  const COCKPIT_BOXSCHIRM_STORE = 'omegasim-cockpit-boxschirm';
+  function cockpitBoxSchirmAn() {
+    const el = $('setting-cockpit-boxschirm');
+    if (el) return !!el.checked;
+    try { return localStorage.getItem(COCKPIT_BOXSCHIRM_STORE) === '1'; } catch (e) { return false; }
+  }
+
   const COCKPIT_SCREENS = [
     // BESTELLT: "statt einem extra cockpit screen für 2 spieler, mach es so dass der
     // standard cockpit screen sich zum 2-spieler screen ändert, wenn in der garage zwei
@@ -1327,6 +1345,8 @@
     if (!s) return false;
     // Den Onboard-Schirm gibt es nur mit Kamera. typeof, weil 75-onboard.js spaeter steht.
     if (s.id === 'onboard') return typeof onboardAktiv === 'function' && onboardAktiv();
+    // v1.9.5: der Boxenschirm nur, wenn er in den erweiterten Optionen eingeblendet ist.
+    if (s.id === 'pit') return cockpitBoxSchirmAn();
     // Seit dem Cockpit-Umbau ist die Beide-Ansicht der morph(t)e Standardschirm (main)
     // selbst und kein eigener Schirm mehr - es gibt keinen Schirm mehr mit einer Sperre.
     return true;
@@ -1404,10 +1424,35 @@
   cockpitPunkteMalen();
 
   // Zu einem bestimmten Schirm springen, wenn er existiert. Gerufen beim Rennstart.
-  function cockpitScreenZu(id) {
+  // v1.9.5: nur auf einen blaetterbaren Schirm (cockpitScreenGilt), sonst bleibt der jetzige. erzwingen nur fuer den
+  // Prueftisch (OMEGA_TEST), der jeden Schirm messen muss.
+  function cockpitScreenZu(id, erzwingen) {
     const i = COCKPIT_SCREENS.findIndex((s) => s.id === id);
-    if (i >= 0) cockpitScreenSet(i);
+    if (i >= 0 && (erzwingen || cockpitScreenGilt(COCKPIT_SCREENS[i]))) cockpitScreenSet(i);
   }
+  function cockpitBoxSchirmSetzen(an) {
+    const v = !!an;
+    try { localStorage.setItem(COCKPIT_BOXSCHIRM_STORE, v ? '1' : '0'); } catch (e) { /* privat */ }
+    const el = $('setting-cockpit-boxschirm');
+    if (el && el.checked !== v) el.checked = v;
+    // Steht man gerade auf dem Boxenschirm und blendet ihn aus: zurueck zum Cockpit, nie auf einem verborgenen Schirm bleiben.
+    if (!v && cockpitScreenIst() && cockpitScreenIst().id === 'pit') cockpitScreenZu('main');
+    cockpitPunkteMalen();
+  }
+  // Beim Laden: nur ein ausdruecklich gespeichertes '1' blendet ein (kein Altwert = aus).
+  function cockpitBoxSchirmLaden() {
+    const el = $('setting-cockpit-boxschirm');
+    if (!el) return;
+    try { el.checked = localStorage.getItem(COCKPIT_BOXSCHIRM_STORE) === '1'; } catch (e) { el.checked = false; }
+    if (!el.checked && cockpitScreenIst() && cockpitScreenIst().id === 'pit') cockpitScreenZu('main');
+    cockpitPunkteMalen();
+  }
+  (function cockpitBoxSchirmInit() {
+    const el = $('setting-cockpit-boxschirm');
+    if (!el) return;
+    cockpitBoxSchirmLaden();
+    el.addEventListener('change', () => cockpitBoxSchirmSetzen(!!el.checked));
+  })();
 
   // ---- Das Cockpit auf die Bildschirmhoehe einpassen ---------------------------------
   //
@@ -2786,6 +2831,8 @@
         `<li><span>${l.lap}</span><span${l.ms === best ? ' class="gt3-ok"' : ''}>${formatLapTime(l.ms)}</span></li>`
       ).join('');
     }
+    // v1.8.179: Live-Verbindungsanzeige im echten Cockpit (max. 1 Hz, ausserhalb von controlHeartbeat).
+    if (typeof imHudBadgeUpdate === 'function') imHudBadgeUpdate();
   }
   const pitKachelCache = {};
   function pitKachelnVon(art) {

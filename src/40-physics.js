@@ -177,6 +177,34 @@
     return (pacBCache[key] = (lo + hi) / 2);
   }
 
+  // ---- KLUGE AUTOMATIK (v1.8.136) --------------------------------------------------------------------------------------
+  // BESTELLT (09.12.2026): "Also look at automatic gears. When I drive in the librecorsa or gt3 modes (virtual) and brake
+  // in sixth, the car doesn't shift down but tries to accelerate with very low RPMs. When you checked and potentially
+  // revised this, also check the automatic gear shifting for real cars."
+  // Gemessen (virtuell, LibreCorsa GT3 mit der Vorgabe Pacejka, pruef/probe_gang.py, Vollbremsung aus dem 5. Gang bei
+  // 208 km/h): die Automatik kannte nur "Drehzahl unter downshiftRpm (4200)", also einen Motor kurz vor dem Abwuergen.
+  // Sie blieb im 5. bis 106 km/h, im 4. bis 88, im 3. bis 70 und stand nach der Bremsung bei 51 km/h im 2. Gang mit
+  // 4249 U/min; das Gas danach zog dort mit Moment 0,69 statt 0,96 (1. Gang, 6550 U/min). Aus dem 6. bleibt sie bis
+  // 136 km/h drin (4200 U/min). Das echte Fahren rechnet mit derselben Klasse, hatte also denselben Fehler.
+  // Zwei Regeln dazu, beide nur ausserhalb der Schaltpause (isShifting, shiftMs) und beide mit Abstand zur
+  // Hochschaltdrehzahl, damit nichts pendelt:
+  //   Bremsen (Bremse > 2 %): herunter, sobald der naechstkleinere Gang hoechstens bremsAnteil * upshiftRpm dreht
+  //     (GT3 7480). Beim Anbremsen bleibt die Drehzahl damit zwischen rund 4750 und 7480, und am Kurvenausgang liegt der
+  //     passende Gang an. Hochschalten braucht Gas und 8800 U/min, also kein Hin und Her.
+  //   Kickdown (Gas > kickGas, keine Bremse): unter kickRpm (Spitzenmoment) einen Gang herunter, wenn der kleinere Gang
+  //     hoechstens upshiftRpm - kickAbstand dreht (GT3 7800). Direkt nach einem Hochschalten dreht der kleinere Gang genau
+  //     upshiftRpm, also nie ein Kickdown nach dem Hochschalten; Vollgas-Beschleunigung schaltet wie bisher.
+  //   Ausrollen ohne Pedal bleibt bei der alten Regel: die Motorbremse haengt am Gang, das Ausrollen soll bleiben.
+  // Ab Werk AUS (config.autoKlug), damit jede frische Instanz (NPCs, Ghosts, Zeitmodelle, die Fingerabdruecke der
+  // bitgleich-Tests) wie bisher schaltet; die Fahrerautos schalten sie in 50-drive.js ein.
+  const AUTO_KLUG = { bremsAnteil: 0.85, kickGas: 0.5, kickRpm: 6200, kickAbstand: 1000 };
+  // Eine Entscheidung, rein aus Zahlen (auch fuer das Drift-Getriebe in 60d-virtuell.js): r = Drehzahl im Gang, rU = im
+  // naechstkleineren, up = Hochschaltdrehzahl. true = einen Gang herunter.
+  function autoKlugRunter(r, rU, up, gas, bremse) {
+    if (bremse > 0.02) return rU <= AUTO_KLUG.bremsAnteil * up;
+    return gas > AUTO_KLUG.kickGas && r < AUTO_KLUG.kickRpm && rU <= up - AUTO_KLUG.kickAbstand;
+  }
+
   class CarreraPhysicsEngine {
     constructor() {
       // ---- WEM GEHOERT DIESE INSTANZ? --------------------------------------------------
@@ -244,6 +272,9 @@
         steerResponse: 3.0,      // live trim on the D-pad, 0.5 .. 3.0 in 10% steps.
         speedSteerReduction: 0.35, // and only weighted by gear, see update()
         autoShift: true,  // Automatik als Standard
+        // v1.8.136: kluge Automatik (AUTO_KLUG oben): beim Bremsen frueh herunter, Kickdown beim Gasgeben. Ab Werk aus,
+        // 50-drive.js schaltet sie fuer die Fahrerautos ein.
+        autoKlug: false,
 
         // Anchored to real-world numbers instead of abstract 0..1 units, so the feel can
         // be reasoned about: the car tops out around 4 km/h and should take about 3s to
@@ -2108,8 +2139,9 @@
       // der Grundrate.
       // v1.5: Karriere-Upgrade Reifenprogramm (98l-karriere.js), nur Auto 1, ausserhalb der Karriere 1.
       const karReifen = (typeof karriereUpgrade === 'function' && typeof physEngine !== 'undefined' && st === physEngine.state) ? karriereUpgrade('reifen') : 1;
+      const vfReifen = typeof vfReifenFaktor === 'function' ? vfReifenFaktor() : 1;
       const zuwachs = cfg.tyreWearRate * (cfg.tyreWearMix || 1) * pWear
-                      * cfg.tyreEffect * work * hotFactor * dt * karReifen;
+                      * cfg.tyreEffect * work * hotFactor * dt * karReifen * vfReifen;
       const asym = Math.max(0, Math.min(2, cfg.tyreAsymEffect));
       for (let i = 0; i < 4; i++) {
         const last = asym > 0 ? st.load4[i] : 1;
@@ -2360,6 +2392,10 @@
         if (st.currentGear < cfg.gears.length - 1 && r >= cfg.upshiftRpm && inputs.throttle > 0.05) {
           this.triggerShift(1, 'auto');
         } else if (st.currentGear > 0 && r <= cfg.downshiftRpm) {
+          this.triggerShift(-1, 'auto');
+        } else if (cfg.autoKlug && st.currentGear > 0
+                   && autoKlugRunter(r, this.rpmRawAt(st.speedKmh, st.currentGear - 1), cfg.upshiftRpm, inputs.throttle, inputs.brake)) {
+          // v1.8.136: kluge Automatik, siehe AUTO_KLUG
           this.triggerShift(-1, 'auto');
         }
       }

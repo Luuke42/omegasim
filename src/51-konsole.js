@@ -94,6 +94,7 @@
     // Nach dem Umschalten zeichnen, nicht davor: der neue Tab ist erst danach .active.
     setTimeout(() => {
       konsoleZeichnen();
+      if (typeof imBrowserTakt === 'function') imBrowserTakt();   // v1.8.162: Server-Browser nur pollen, wenn offen
       // Auf dem Fahren-Schirm ist die Auswahl von Anfang an sichtbar: AUTO ohne Auto und
       // RENNEN STARTEN mit Auto.
       if (neu === 'fahren') {
@@ -114,6 +115,7 @@
     if (mpg && platz && mpg.parentNode !== platz) platz.appendChild(mpg);
     setTimeout(() => {
       konsoleZeichnen();
+      if (typeof imBrowserTakt === 'function') imBrowserTakt();   // v1.8.162: Server-Browser nur pollen, wenn offen
       menuNavEnsureContext();
       if (menuNavGezeigt) menuNavRender();
     }, 0);
@@ -191,6 +193,12 @@
     // v1.3.15: eine Strecke mit Zeiten geht zurueck in die Liste (seit v1.3.62 die gemeinsame Community-Seite).
     if ($('sub-ch-sk') && $('sub-ch-sk').classList.contains('on')) { showSubpage('ch-community'); return true; }
     if (tab === 'info' && document.querySelector('#tab-info .subpage.on')) { konsoleZeige('fahren'); return true; }
+    if (tab === 'mp') {
+      const mpSub = document.querySelector('#tab-mp .subpage.on');
+      if (mpSub && (mpSub.id === 'sub-mp-pc' || mpSub.id === 'sub-mp-app')) { konsoleZeige('options', 'opt-zwei'); return true; }
+      if (kStapel.length) { const z = kStapel.pop(); kZurueckLaeuft = true; try { konsoleZeige(z.tab, z.sub); } finally { kZurueckLaeuft = false; } return true; }
+      konsoleZeige('fahren'); return true;
+    }
     if (document.querySelector('.tabpage.active .subpage.on')) { showSubpage(''); return true; }
     // v1.3.15: das gefuehrte Tutorial wartet auf Auto und Gamepad - Kreis/Esc bricht es ab.
     if (typeof tutLaeuft === 'function' && tutLaeuft()) { tutAbbrechen('Kreis/Esc'); return true; }
@@ -218,6 +226,7 @@
     const offen = tp.querySelector('.subpage.on');
     if (offen) {
       const kacheln = [...(tab === 'info' ? document.querySelectorAll('#sub-home-options .misc-tile.info-open')
+                                          : tab === 'mp' ? document.querySelectorAll('#sub-opt-zwei .mp-wege .misc-tile.subpage-open')
                                           : tp.querySelectorAll('.subpage-home .misc-tile.subpage-open'))]
         .filter((k) => !k.hidden && !(document.body.classList.contains('opt-einfach') && k.classList.contains('opt-erw')));
       if (kacheln.length >= 2) {
@@ -455,16 +464,32 @@
   // Zustand aendert, nie im Takt.
   function konsoleMpStatus() {
     const el = $('fa-mp-status');
-    if (!el) return;
-    let text = '';
+    const weg = $('fa-mp-weg');
+    let text = '', inRaum = false;
     try {
       const ohne = (h) => String(h || '').replace(/^https?:\/\//, '').replace(/\/+$/, '');
-      if (mpAppHost.laeuft) text = t('Host:') + ' ' + (ohne(mpAppHost.url) || t('keine WLAN-Adresse'));
-      else if (mp.an && mp.host) text = t('Verbunden mit') + ' ' + ohne(mp.host);
-      else if (mpi.an && mpi.host) text = t('Info-Screen:') + ' ' + ohne(mpi.host);
-    } catch (e) { text = ''; }
-    if (el.textContent !== text) el.textContent = text;
-    el.hidden = !text;
+      if (typeof im !== 'undefined' && im && im.an) {
+        inRaum = true;
+        const fest = !!(im.raum && im.raum.fest);
+        const rName = fest ? t(im.raum.rname || 'Tägliches Training') : (im.code || '');
+        const host = typeof imIstHost === 'function' && imIstHost();
+        text = (host ? t('Host:') : t('Raum:')) + ' ' + rName;
+      } else if (mpAppHost.laeuft) {
+        text = t('Host:') + ' ' + (ohne(mpAppHost.url) || t('keine WLAN-Adresse'));
+        inRaum = !!(mp && mp.an);
+      } else if (mp.an && mp.host) {
+        inRaum = true;
+        text = t('Verbunden mit') + ' ' + ohne(mp.host);
+      } else if (mpi.an && mpi.host) {
+        inRaum = true;
+        text = t('Info-Screen:') + ' ' + ohne(mpi.host);
+      }
+    } catch (e) { text = ''; inRaum = false; }
+    if (el) {
+      if (el.textContent !== text) el.textContent = text;
+      el.hidden = !text;
+    }
+    if (weg) weg.hidden = !inRaum;
   }
 
   // ---- Verbindungsfehler in der Autos-Kachel (v1.5, WIP) ------------------------------
@@ -568,6 +593,7 @@
   // `eingabe` ist optional { label, wert }: eine Namenseingabe; der aktuelle Wert steht
   // in kFrageWert und wird von der Klick-Funktion der Knoepfe gelesen.
   function konsoleFrage(titel, text, knoepfe, wip, bild, eingabe) {
+    if (window.OMEGA_EDITION === 'manylaps') return;   // v1.8.188: OmegaSim-Dialoge erscheinen nie in ManyLaps
     const d = $('k-frage');
     if (!d) return;
     $('k-frage-titel').textContent = titel;
@@ -730,6 +756,9 @@
     // v1.7.76 GEMELDET: "wenn ich aus dem virtuellen rennen rausgehe und wieder rein, lande ich im echten cockpit statt im
     // virtuellen fahren". Das Rennen laeuft weiter, wenn die virtuelle Fahrt geschlossen wird; zurueck geht es jetzt wieder
     // in die virtuelle Fahrt (wie beim Start: extern, das Rennen fuehrt die App), nicht ins leere echte Cockpit.
+    // v1.8.155: im gemeinsamen Internet-Rennen auf der Strecke des Plans (imVirtuellWieder), nicht auf der eigenen Bahn.
+    if (typeof fahrModusVirtuell === 'function' && fahrModusVirtuell() && !kErgebnisWartet && kRennenLaeuft()
+        && !(typeof vfAktiv === 'function' && vfAktiv()) && typeof imVirtuellWieder === 'function' && imVirtuellWieder()) return;
     if (typeof fahrModusVirtuell === 'function' && fahrModusVirtuell() && !kErgebnisWartet && kRennenLaeuft()
         && typeof virtuellStarten === 'function' && !(typeof vfAktiv === 'function' && vfAktiv())
         && currentTrackTiles && currentTrackTiles.length >= 4) {
@@ -755,8 +784,29 @@
     }
     kErgebnisWartet = true;
     const b = $('k-ergebnis');
-    if (b) b.hidden = false;
+    if (b) { b.hidden = false; kErgebnisPlatz(); }
   }
+  // v1.8.155 BESTELLT: "Der Button 'Rennen beendet, Ergebnisse anzeigen' ist außerdem hinter dem Header (FAHREN / CHALLENGES /
+  // OPTIONEN) versteckt." Die Einblendung stand fest 24 px unter dem oberen Rand, die Kopfzeile (#k-kopf, je nach Format
+  // 40 bis 64 px hoch, dazu die zweite Reiterleiste) lag darueber. Jetzt 8 px unter der Unterkante von Kopfzeile und
+  // sichtbarer zweiter Leiste, gemessen beim Zeigen und bei jeder Groessenaenderung (Drehen, Fenster). Rein: gibt top zurueck.
+  function kErgebnisOben() {
+    let unten = 0;
+    const els = [$('k-kopf')].concat([...document.querySelectorAll('.k-leiste2')]);
+    for (const el of els) {
+      if (!el || el.hidden) continue;
+      const r = el.getBoundingClientRect();
+      if (!(r.height > 0) || r.bottom > window.innerHeight * 0.6) continue;   // unsichtbar oder keine Kopfleiste
+      unten = Math.max(unten, r.bottom);
+    }
+    return Math.round(Math.max(unten, 0) + 8);
+  }
+  function kErgebnisPlatz() {
+    const b = $('k-ergebnis');
+    if (!b || b.hidden) return;
+    b.style.top = 'max(' + kErgebnisOben() + 'px, calc(env(safe-area-inset-top) + 8px))';
+  }
+  window.addEventListener('resize', () => kErgebnisPlatz());
 
   // ---- Reiterleisten fuellen, zweite Leiste als Fenster (v1.5.x) ----------------------
   // BESTELLT: "Darstellung der Submenü-Leiste: hier sind vor allem bei den Optionen zu viele
@@ -848,9 +898,9 @@
     document.body.classList.toggle('k-kacheln', tab === 'fahren');
     // v1.1.3: die Garage mit fester Hoehe und zwei Bildlaeufen (CSS: body.k-garage).
     document.body.classList.toggle('k-garage', tab === 'garage');
-    // Hintergrund
+    // Hintergrund (v1.8.188: in ManyLaps nicht laden/setzen, damit das OmegaSim-Titelbild nie aufblitzt)
     const bg = $('k-bg');
-    if (bg) {
+    if (bg && window.OMEGA_EDITION !== 'manylaps') {
       let name = K_BILD[tab] || 'mehrspieler';
       if (tab === 'track') name = ($('setting-ontrack') || {}).checked ? 'strecke-bahn' : 'strecke-frei';
       const url = 'url(img/' + name + '-bg.jpg)';
@@ -879,6 +929,7 @@
     // Sprachwechsel anderswo noch in der alten Sprache da ("Härte 50 %" im Englischen).
     konsoleFahrenZeichnen();
     if (tab === 'track') konsoleStreckeModus();
+    if (typeof kErgebnisPlatz === 'function') kErgebnisPlatz();   // v1.8.155: erst nach Kopfzeile/Leiste2 messen
   }
 
   // Keine Beschreibungszeile und keine Fussleiste mit Tastenbelegung mehr. BESTELLT: "Nimm den
@@ -946,7 +997,10 @@
       b.classList.toggle('an', an); b.setAttribute('aria-pressed', an ? 'true' : 'false');
     });
     if ($('fa-verbinden')) $('fa-verbinden').hidden = vfM;
-    if ($('fa-mp')) $('fa-mp').hidden = vfM;
+    // v1.8.130 BESTELLT: "Wifi Multiplayer: There is no multiplayer button in the garage box in the DRIVE menu for
+    // virtual driving." Der Mehrspieler-Knopf bleibt auch virtuell sichtbar: WLAN (seit 1.8.130 mit den Autos der
+    // Mitspieler, 97d-wlan-geister.js) und Internet Multiplayer gehen beide virtuell. Nur Verbinden (echte Autos) faellt weg.
+    if ($('fa-mp')) $('fa-mp').hidden = false;
     $('fa-auto-titel').textContent = vfM ? t('Virtuelles Auto') : autos.length ? autos.length + ' ' + t('verbunden') : t('Autos verbinden');
     // BESTELLT v0.8.126: mehrere verbundene Autos mit Fotos gemeinsam zeigen (die Garage auf dem
     // Fahren-Schirm). Erst ab zwei Fotos, sonst bleibt es beim einen Bild des Fahrer-Autos.
@@ -1031,7 +1085,7 @@
         const b = typeof bestzeitAktuell === 'function' ? bestzeitAktuell(playerCar) : null;
         return b ? formatLapTime(b.beste) + ' ' + (typeof chSterneZeichen === 'function' ? chSterneZeichen(b.medaille) : '') : '–';
       })()]
-      : rm.value === 'practice' ? [t('Dauer'), (+(($('race-limit') || {}).value) > 0 ? $('race-limit').value + ' min' : '∞')]
+      : rm.value === 'practice' ? [t('Dauer'), '∞']
         : [($('race-limit-label') || {}).textContent || t('Dauer'), ($('race-limit') || {}).value || '–'],
       [t('Wetter'), wx && wx.selectedOptions[0] ? wx.selectedOptions[0].textContent : '–'],
       [t('Pflichtboxenstopps'), ($('race-pit-required') || {}).value || '0'],
@@ -1138,6 +1192,7 @@
     $('fa-start-titel').textContent = kRennenLaeuft() ? t('Zurück ins Rennen')
       : vfM ? t('Virtuell fahren') : (training ? t('Training starten') : t('Rennen starten'));
     $('fa-start-unter').textContent = modus + ' · ' + (vfM ? t('virtuell') : bahn ? t('auf der Bahn') : t('frei'));
+    if (typeof imFahrenKachel === 'function') imFahrenKachel();   // v1.8.155: im Internet-Raum als Host "Rennen fuer alle starten"
     // Punkte rechts neben dem Wert (in derselben .k-kopf-Zeile): so viele, wie es
     // Schaltstellungen gibt, die gewaehlte gefuellt. Bei zu vielen (z. B. Motorsound mit
     // 27 Motoren) wuerden die Punkte nicht mehr passen - dort stehen Pfeile im Markup.
@@ -1353,12 +1408,23 @@
     });
     kn('fa-verbinden', () => { konsoleVerbinden(); });
     kn('fa-garage', () => konsoleGarageOeffnen());
-    kn('fa-mp', () => konsoleZeige('mp'));
+    kn('fa-mp', () => konsoleZeige('mp', 'mp-inet'));
+    kn('fa-mp-weg', () => {
+      if (typeof im !== 'undefined' && im && im.an && typeof imVerlassen === 'function') imVerlassen();
+      else if (typeof mp !== 'undefined' && mp && mp.an && typeof mpLeave === 'function') mpLeave();
+      else if (typeof mpi !== 'undefined' && mpi && mpi.an && typeof mpiLeave === 'function') mpiLeave();
+      konsoleMpStatus();
+      konsoleFahrenZeichnen();
+    });
+    kn('im-zurueck', () => { if (!konsoleZurueck()) konsoleZeige('fahren'); });
     kn('vg-zurueck', () => konsoleZeige('fahren'));
     kn('vg-einstellungen', () => konsoleZeige('options', 'opt-virtuell'));
     // v1.6.23: im Modus Virtuell startet die Startkachel die virtuelle Fahrt (die Kachel "Virtuell fahren" ist dem
     // Umschalter Echt | Virtuell gewichen). Ein Tipp auf eine Seite des Umschalters waehlt sie, sonst wechselt er.
-    kn('fa-start', () => { if (fahrModusVirtuell() && !kRennenLaeuft()) konsoleVirtuellStarten(); else konsoleLosfahren(); });
+    kn('fa-start', () => {
+      if (typeof imFahrenStart === 'function' && imFahrenStart()) return;   // v1.8.155: Internet-Raum, Host
+      if (fahrModusVirtuell() && !kRennenLaeuft()) konsoleVirtuellStarten(); else konsoleLosfahren();
+    });
     // v1.6.37 BESTELLT: "the real/virtual button should be as big as the box ... I click the box and it switches".
     kn('fa-modus', () => fahrModusSetzen(fahrModusVirtuell() ? 'echt' : 'virtuell'));
     // v1.1.3 BESTELLT: "Tippe ich bei der Kachel STRECKE auf STRECKE oder AUF DER BAHN, soll

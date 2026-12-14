@@ -384,6 +384,12 @@
     "name": "Blau / Neongelb",
     "tex": "audirs5_livree_blau.webp",
     "vorschau": "vorschau_blau.webp"
+   },
+   {
+    "id": "gruen",
+    "name": "Grün / Weiß",
+    "tex": "audirs5_livree_gruen.webp",
+    "vorschau": "vorschau_gruen.webp"
    }
   ]
  }

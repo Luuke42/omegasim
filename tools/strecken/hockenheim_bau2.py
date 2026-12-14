@@ -140,9 +140,9 @@ bp = np.interp(newk, np.arange(N0), b_m) * SC
 marks = []
 for sg, a, b in kerb_segs:
     ks = np.arange(a, b + 1, 2)
-    lat = HALB + KB_W / 2 - 0.1
+    lat = HALB + 0.785
     pts = [U(P1[k % N0] + nr[k % N0] * lat * sg) for k in ks]
-    marks.append({'b': round(KB_W * SC, 2), 'farbe': [0.16, 0.45, 0.82], 'farbe2': [0.93, 0.93, 0.93], 'streifen': round(1.0 * SC, 2),
+    marks.append({'b': 2.15, 'farbe': [0.78, 0.12, 0.12], 'farbe2': [0.92, 0.91, 0.89], 'streifen': round(1.0 * SC, 2),
                   'pts': [[round(float(v), 2) for v in q] for q in pts]})
 out = {'name': 'Hockenheimring', 'quelle': 'Hockenheimring von SidewalkNZ (CC BY 4.0), Mittellinie, Breite, Boxengasse und Randsteine aus dem 3D-Modell, 1 m = %.3f Einheiten' % SC,
        'breiteMm': round(2 * HALB * SC * 10.76, 1), 'halb': round(HALB * SC, 3), 'kacheln': tiles,

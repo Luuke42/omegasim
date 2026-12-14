@@ -20,6 +20,9 @@ STRECKEN = {
     'hockenheim': {'lat0': 49.329, 'lon0': 8.571,
                    'skip': ('Rallycross', 'Rico Anthes Quartermile', 'Boxengasse', 'Kleiner Kurs Kurzanbindung', 'Schikanenvariante')},
     'zolder': {'lat0': 50.9895, 'lon0': 5.2570, 'skip_ids': (179267542, 444633117, 288284741)},
+    'sachsenring': {'lat0': 50.7905, 'lon0': 12.6880, 'skip': ('Boxengasse',), 'skip_ids': (34402861,)},
+    'meppen': {'lat0': 52.7562, 'lon0': 7.2805, 'only_ids': (206291135,)},
+    'nordschleife': {'lat0': 50.3550, 'lon0': 6.9650, 'rel_id': 38566},
 }
 
 # ---- Hoehenraster: dieselben Konstanten wie VF_GEL in src/60d-virtuell.js ----
@@ -52,9 +55,16 @@ def geom(e, hin):
 def raceway_punkte(name, elems, hin):
     """Dichte Punkte (1 m) der Rennstrecken-Wege (ohne Boxengasse und Nebenkurse), ungeordnet."""
     s = STRECKEN[name]; P = []
+    rel_ids = None
+    if s.get('rel_id'):
+        rel = next((e for e in elems if e['type'] == 'relation' and e['id'] == s['rel_id']), None)
+        if rel:
+            rel_ids = {m['ref'] for m in rel.get('members', []) if m.get('type') == 'way'}
     for e in elems:
         t = e.get('tags', {})
         if e['type'] != 'way' or t.get('highway') != 'raceway' or 'geometry' not in e: continue
+        if rel_ids is not None and e['id'] not in rel_ids: continue
+        if s.get('only_ids') and e['id'] not in s['only_ids']: continue
         if t.get('name') in s.get('skip', ()) or e['id'] in s.get('skip_ids', ()): continue
         if t.get('name', '').lower().startswith(('boxen', 'pit')) or t.get('service') == 'pit_lane': continue
         G = geom(e, hin)
@@ -159,12 +169,12 @@ def smooth(e0, e1, x):
     return t * t * (3 - 2 * t)
 
 
-def gelaende_raster(C, z, quer, halb, bucht, seite, dem, flaechen_bbox=None):
+def gelaende_raster(C, z, quer, halb, bucht, seite, dem, flaechen_bbox=None, gel_d=None):
     """Hoehenraster wie vfGelaendeBauen (JS): Rueckgabe dict(x0, y0, d, nx, ny, h (Hoehe), g (Rasen = h - Absenkung)).
     C: Mittellinie (Einheiten, offen), z: Hoehe je Punkt, quer: tan(Querneigung) je Punkt (+ = rechts hoeher),
     halb: halbe Breite, bucht: Buchttiefe je Punkt (Einheiten, auf der Boxenseite), seite: Boxenseite (+1 rechts / -1 links
     im Sinne von 'rechts der Fahrtrichtung'), dem: dict(x0, y0, d, nx, ny, h) grobes Gelaende (Einheiten)."""
-    G = GEL; d = G['d']
+    G = GEL; d = float(gel_d) if gel_d and gel_d > 0 else G['d']
     R = halb + G['flach'] + G['blend'] + float(np.max(bucht))
     lo = C.min(0) - R - 40; hi = C.max(0) + R + 40
     if flaechen_bbox is not None: lo = np.minimum(lo, flaechen_bbox[0]); hi = np.maximum(hi, flaechen_bbox[1])
@@ -239,7 +249,8 @@ def gel_aus_strecke(pfad):
     if np.hypot(*(P[-1] - P[0])) < 0.5: n -= 1
     g = j['gelaende']; dem = {'x0': g['x0'], 'y0': g['y0'], 'd': g['d'], 'nx': g['nx'], 'ny': g['ny'], 'h': np.array(g['h'], float)}
     seite = 1 if (j.get('boxSeite') or -1) < 0 else -1
-    R = gelaende_raster(P[:n], z[:n], q[:n], j['halb'], b[:n], seite, dem)
+    gel_d = (j.get('echt') or {}).get('gelD')
+    R = gelaende_raster(P[:n], z[:n], q[:n], j['halb'], b[:n], seite, dem, gel_d=gel_d)
     R['dem'] = dem
     return R
 

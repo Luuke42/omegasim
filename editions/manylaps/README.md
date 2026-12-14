@@ -8,7 +8,7 @@ ManyLaps runs in the browser only. There is nothing to install. Players give con
 page, then choose a study from the list. The start page lists every study they have played and shows their results.
 Only the first run of each study counts; players may play again, but repeated runs are marked as not counted.
 
-Everyone drives under the same conditions: the same track (Balkonia with two straights instead of the pit lane, asphalt, red and yellow kerbs on both sides), the
+Everyone drives under the same conditions: the same track (study 6: a straight corridor with gates instead; otherwise Balkonia with two straights instead of the pit lane, asphalt, red and yellow kerbs on both sides), the
 same handling for every car, dry weather at midday, no other cars (except the opponent in study 3). Players choose a car model from Speed Dreams by its picture (in study 5 half of them get one drawn by lot); all
 models drive exactly the same. There are no settings to change and nothing is heard except the car.
 
@@ -21,6 +21,7 @@ models drive exactly the same. There are no settings to change and nothing is he
 | 3. Do players drive faster with an opponent? | Triplett (1898) | [study/competition/preregistration.html](study/competition/preregistration.html) |
 | 4. Does a clear goal make players faster? | Locke & Latham (2002) | [study/goal-setting/preregistration.html](study/goal-setting/preregistration.html) |
 | 5. Do players value a car more when they chose it? | Langer (1975) | [study/illusion-of-control/preregistration.html](study/illusion-of-control/preregistration.html) |
+| 6. The Big Five by car: can players answer a personality questionnaire by driving through gates? | Donnellan et al. (2006), Mini-IPIP | Draft, no preregistration yet: [study/big-five/README.md](study/big-five/README.md) |
 
 The `study` folder holds one folder per study with the preregistration (HTML with table of contents), the Quarto
 source, the analysis code in R and mock data. See [study/README.md](study/README.md).
@@ -33,7 +34,7 @@ browser and can be deleted on the start page. The page enforces this three times
 `MANYLAPS_SENDEN = false` in the study code. There is no analytics, no service worker, no Bluetooth and no speech
 output.
 
-## Studies 2 to 5 (draft)
+## Studies 2 to 6 (draft)
 
 - **Study 2, anchoring.** After the practice lap, players are randomly shown a low or a high number (0.7 or 1.5 times
   their practice lap) and asked whether their best timed lap will be faster or slower. Then they estimate their best
@@ -46,6 +47,12 @@ output.
 - **Study 5, illusion of control.** Players either choose their car or get one drawn by lot (randomly assigned). After
   the practice lap they rate how much they like driving it (0 to 100) and are offered to swap it for a random other
   car before the three timed laps.
+- **Study 6, the Big Five by car.** Instead of the race track, a long straight corridor (asphalt, walls left and right)
+  with one row of five gates at a time. A practice run through gates 1, 5, 3 checks whether players hit the gate
+  they mean to (errors are counted, nobody is excluded). Then 20 statements of the Mini-IPIP (IPIP, public domain), each
+  answered by driving through gate 1 (disagree strongly) to 5 (agree strongly); no time limit, braking and stopping
+  allowed, speed limited; the study ends with a big green finish gate. This study is the first card on the start page. The results show the five scores with percentiles and 95 % ranges against the norms of
+  Donnellan et al. (2006, Study 1, N = 2,663 US students), see [study/big-five/README.md](study/big-five/README.md).
 
 Each study card on the start page shows a picture from the game (`img/`, taken on the ManyLaps track).
 
@@ -65,7 +72,8 @@ Stored per run (local only): study, participant code, time, version, language, a
 practice lap, the three laps, best and mean lap, input device, screen size class, number of aborted drives, counted
 (first run) or not.
 
-Languages: German, English, Spanish.
+Language: ManyLaps is available in English only (portal, consent, all studies, results and the game's own menus), whatever
+the browser or device language is. There is no language switch. The language field of a stored run is always `en`.
 
 ## How this is built
 

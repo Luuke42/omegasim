@@ -8,6 +8,9 @@
 // 3. Own storage: GitHub Pages serves btsr (OmegaSim) and manylaps from the same origin (lukasroeseler.github.io), so
 //    both would share localStorage. Every key of this edition is stored as "manylaps:<key>"; OmegaSim's settings are
 //    neither read nor changed.
+// 3b. Loading symbol (v1.8.136, ordered: "nicht das streckenteil sondern eine sich drehende felge"): OmegaSim shows a spinning
+//    track piece while it loads (src/59-lade.js ladeAnimationHtml). In ManyLaps that function uses window.OMEGA_LADE_EBENE
+//    instead: a sporty multi-spoke wheel rim as small inline SVG (no brand names, no logos), also used by lade.html.
 // 4. No service worker (OmegaSim registers sw.js for offline use; the study is always loaded fresh).
 (function () {
   'use strict';
@@ -15,6 +18,30 @@
   // Kerbs on both sides, all red and yellow (01.12.2026: "make them all red and yellow not blue/white and red/white"):
   // yellow base with red arrows on the left and the right edge (60d-virtuell.js, vfRandTexturDaten).
   window.OMEGA_RAND_FARBEN = { grund: [246, 196, 18], pfeile: ['rgb(214,36,30)', 'rgb(214,36,30)'] };
+  // Felge: Reifen (dunkel mit hellem Rand), silberner Felgenrand, fuenf Doppelspeichen, Nabe mit fuenf Radmuttern, ein rotes
+  // Ventil (damit man die Drehung sieht). Gezeichnet in einem 100er Raster, Mitte (50, 50).
+  function felge() {
+    var P = function (r, w, a) { return [50 + r * Math.cos(a) - w * Math.sin(a), 50 + r * Math.sin(a) + w * Math.cos(a)]; };
+    var f = function (n) { return Math.round(n * 100) / 100; };
+    var s = '<svg class="ml-felge" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">'
+      + '<circle cx="50" cy="50" r="47.5" fill="#1d2127" stroke="#6b7684" stroke-width="2.2"/>'
+      + '<circle cx="50" cy="50" r="42" fill="none" stroke="#3a414b" stroke-width="1.4" stroke-dasharray="3.4 2.6"/>'
+      + '<circle cx="50" cy="50" r="38.5" fill="#e3e7ed" stroke="#8d97a4" stroke-width="1.4"/>'
+      + '<circle cx="50" cy="50" r="34.5" fill="#10141a"/>';
+    for (var k = 0; k < 5; k++) {
+      for (var d = -1; d <= 1; d += 2) {
+        var a = k * Math.PI * 2 / 5 + d * 0.2;
+        var q = [P(9, 3.6, a), P(35, 2.3, a), P(35, -2.3, a), P(9, -3.6, a)];
+        s += '<polygon fill="#dfe4ea" stroke="#9aa4b0" stroke-width="0.6" stroke-linejoin="round" points="' + q.map(function (p) { return f(p[0]) + ',' + f(p[1]); }).join(' ') + '"/>';
+      }
+    }
+    s += '<circle cx="50" cy="50" r="12" fill="#eef1f5" stroke="#7b8591" stroke-width="1.2"/><circle cx="50" cy="50" r="4.2" fill="#1b2027"/>';
+    for (var n = 0; n < 5; n++) { var b = P(8, 0, n * Math.PI * 2 / 5 + Math.PI / 5); s += '<circle cx="' + f(b[0]) + '" cy="' + f(b[1]) + '" r="1.7" fill="#505967"/>'; }
+    var v = P(36.5, 0, -Math.PI / 3);
+    s += '<circle cx="' + f(v[0]) + '" cy="' + f(v[1]) + '" r="2.1" fill="#d6241e" stroke="#fff" stroke-width="0.6"/></svg>';
+    return s;
+  }
+  window.OMEGA_LADE_EBENE = felge();
   var blockiert = window.__mlBlockiert = [];
   var hier = location.origin;
   function eigen(url) {

@@ -402,7 +402,7 @@
 
   // Beim Sprachwechsel neu zeichnen: die Fussnote des Plots wird im Code zusammengesetzt und
   // ist damit fuer den Textknoten-Uebersetzer unerreichbar.
-  if (typeof i18nOnLangChange === 'function') i18nOnLangChange(() => renderSessions());
+  if (typeof i18nOnLangChange === 'function') i18nOnLangChange(() => { renderSessions(); mpStartKnopfAktualisieren(); });
 
   function renderSessions() {
     const host = $('sess-list');
@@ -543,7 +543,7 @@
   const MP_POLL_MS = 1500;      // Rangliste holen
   const MP_HEARTBEAT_MS = 5000; // Lebenszeichen, damit die eigene Zeile nicht blass wird
   const mp = { host: '', name: '', id: '', an: false, timer: null, letzterBericht: 0,
-               zuschauer: 0, posTimer: null, bekannt: null };
+               zuschauer: 0, posTimer: null, bekannt: null, umg: null };
   // v1.3.5: laeuft dieses Telefon als Host (Plugin OmegaHost, 97b-app.js), und unter welcher
   // Adresse? Fuer den Stand in der Autos-Kachel (konsoleMpStatus).
   const mpAppHost = { laeuft: false, url: '' };
@@ -657,13 +657,25 @@
   // zwei Geräten steht noch aus - die Zustandsübertragung ist damit belegt, das Zusammenspiel
   // von Host und mehreren Fahrern plus Ghosts auf der Strecke bleibt Hardware-verifikation.
   function mpPositionen() {
-    const marken = (typeof trackCarMarks === 'function') ? trackCarMarks() : [];
-    return marken.filter((m) => m && m.index !== null && m.index !== undefined).slice(0, 8)
-      .map((m) => ({ i: m.index, f: Math.round((m.phase || 0) * 1000) / 1000,
-                     c: m.farbe || '#ffffff',
-                     k: String(m.rolle === 'player' ? (mp.name || m.kuerzel || '') : (m.kuerzel || ''))
-                          .slice(0, 3),
-                     g: m.rolle === 'ghost' ? 1 : 0 }));
+    let marken = ((typeof trackCarMarks === 'function') ? trackCarMarks() : [])
+      // v1.8.166/v1.8.249: WLAN-Gegner senden ihren Punkt selbst an den Host (kein Doppelpunkt auf dem Info-Screen),
+      // und lokale Zwillingsautos (zwilling: true) spiegeln nur einen ohnehin gemeldeten Gegner;
+      // Internet-Multiplayer-Gegner (quelle 'im') gehen mit g:1 durch, damit auch ein lokaler Info-Screen sie zeigt.
+      .filter((m) => m && m.index !== null && m.index !== undefined && !m.zwilling && !(m.fern && m.quelle === 'mp'));
+    // v1.8.130: die eigene Probe fuer die Mitspieler-Autos (97d-wlan-geister.js) haengt als Feld w am EIGENEN
+    // Punkt, der dafuer vorne steht (der PC-Host behaelt nur 8). Kein eigener Eintrag: ein Info-Screen, auch einer
+    // alter Fassung, zeichnet also keinen zusaetzlichen Punkt, und alte Telefone lesen w nicht.
+    if (typeof mgPunktMitProbe === 'function') marken = mgPunktMitProbe(marken);
+    return marken.slice(0, 8)
+      .map((m) => {
+        const o = { i: m.index, f: Math.round((m.phase || 0) * 1000) / 1000,
+                    c: m.farbe || '#ffffff',
+                    k: String(m.rolle === 'player' ? (mp.name || m.kuerzel || '') : (m.kuerzel || ''))
+                         .slice(0, 3),
+                    g: (m.rolle === 'ghost' || m.rolle === 'online') ? 1 : 0 };
+        if (m.w) o.w = m.w;
+        return o;
+      });
   }
 
   function mpStreckenCode() {
@@ -674,20 +686,31 @@
   }
 
   function mpPosBerichten() {
-    if (!mp.an || mp.zuschauer <= 0) return;
-    if (mpImRennen() && Date.now() - mp.posAt < MP_POS_RENNEN_MS - 40) return;
+    // v1.8.130/v1.8.175: in der virtuellen Fahrt (oder echt, wenn auf derselben Strecke jemand virtuell faehrt) auch ohne
+    // Zuschauer, im Takt von mgSendeMs (97d-wlan-geister.js). In-Flight-Sperre verhindert Request-Stau bei 50-ms-LAN-Takt.
+    const geist = typeof mgSendenSoll === 'function' && mgSendenSoll();
+    if (!mp.an || (mp.zuschauer <= 0 && !geist)) return;
+    const takt = geist ? mgSendeMs() : MP_POS_RENNEN_MS;
+    if (mp.posSendet && Date.now() - (mp.posAt || 0) < 2000) return;
+    if (geist ? Date.now() - mp.posAt < Math.max(0, takt - 10)
+      : (mpImRennen() && Date.now() - mp.posAt < MP_POS_RENNEN_MS - 40)) return;
     mp.posAt = Date.now();
+    mp.posSendet = true;
     fetch(mpUrl('/mp/report'), {
       method: 'POST', cache: 'no-store',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ id: mp.id, pos: mpPositionen(), strecke: mpStreckenCode() }),
-    }).catch(() => { /* naechster Takt */ });
+    }).catch(() => { /* naechster Takt */ }).finally(() => { mp.posSendet = false; });
   }
 
   function mpPosTakt() {
-    const soll = mp.an && mp.zuschauer > 0;
-    if (soll && mp.posTimer === null) mp.posTimer = setInterval(mpPosBerichten, MP_POS_MS);
-    if (!soll && mp.posTimer !== null) { clearInterval(mp.posTimer); mp.posTimer = null; }
+    // v1.8.130: mit eigener Probe fuer die Mitspieler-Autos eigener Takt (virtuell 250 ms, echt 500 ms); ohne sie
+    // wie bisher nur mit Zuschauer und MP_POS_MS.
+    const geist = typeof mgSendenSoll === 'function' && mgSendenSoll();
+    const soll = mp.an && (mp.zuschauer > 0 || geist);
+    const ms = geist ? mgSendeMs() : MP_POS_MS;
+    if (mp.posTimer !== null && (!soll || (mp.posTaktMs || MP_POS_MS) !== ms)) { clearInterval(mp.posTimer); mp.posTimer = null; }
+    if (soll && mp.posTimer === null) { mp.posTaktMs = ms; mp.posTimer = setInterval(mpPosBerichten, ms); }
   }
 
   // Aus playerLapCrossed gerufen. Eine Runde ist der Moment, in dem sich die Rangliste
@@ -785,6 +808,44 @@
       showHudToast(t('Rennen für alle beendet') + (r.plan.von ? ' (' + r.plan.von + ')' : ''));
     }
   }
+  // v1.8.257: Im WLAN-Mehrspieler bei bereits laufendem Rennen "Rennen beitreten" statt "Rennen fuer alle starten".
+  function mpKannLaufendemBeitreten(d) {
+    d = d || mpLetzterStand;
+    if (!mp.an || !d || !d.rennen) return false;
+    const r = d.rennen;
+    if (!r.id || !r.startAt || !r.plan || r.plan.ende) return false;
+    if (r.phase && r.phase !== 'start') return false;
+    const schl = (d.boot || '') + ':' + r.id;
+    if (mp.rennenId === schl && (typeof kRennenLaeuft === 'function' && kRennenLaeuft())) return false;
+    const lokal = r.startAt - mp.offset;
+    if (lokal >= Date.now() + 500) return false;
+    if (r.plan.modus === 'time' && Number(r.plan.limit) > 0 && Date.now() >= lokal + Number(r.plan.limit) * 60000) return false;
+    if (r.plan.modus === 'laps' && Number(r.plan.limit) > 0) {
+      const aktive = (d.fahrer || []).filter((f) => f && f.id && mpAktiv(f));
+      if (aktive.length && aktive.every((f) => (f.laps || 0) >= Number(r.plan.limit))) return false;
+    }
+    return true;
+  }
+  function mpStartKnopfAktualisieren(d) {
+    const btn = $('mp-rennen-alle');
+    if (!btn) return;
+    const beitreten = mpKannLaufendemBeitreten(d);
+    const html = (beitreten ? t('Rennen beitreten') : t('Rennen für alle starten'))
+      + ' <span class="wip-tag">' + t('experimentell') + '</span>';
+    if (btn._mpHtml !== html) {
+      btn._mpHtml = html;
+      btn.innerHTML = html;
+    }
+  }
+  function mpLaufendemRennenBeitreten() {
+    const d = mpLetzterStand;
+    if (!mpKannLaufendemBeitreten(d)) return false;
+    const r = d.rennen;
+    mp.rennenId = (d.boot || '') + ':' + r.id;
+    mpRennenUebernehmen(r.plan, Date.now(), { nachstieg: true });
+    mpStartKnopfAktualisieren(d);
+    return true;
+  }
   function mpRennenPruefen(r, boot) {
     if (!r || !r.id || !r.startAt || !r.plan) return false;
     if (r.phase && r.phase !== 'start') return false;
@@ -800,11 +861,13 @@
     mpRennenUebernehmen(r.plan, lokal);
     return true;
   }
-  function mpRennenUebernehmen(plan, lokal) {
+  function mpRennenUebernehmen(plan, lokal, opts) {
+    const nachstieg = !!(opts && opts.nachstieg);
     if (typeof challengeLaeuft === 'function' && challengeLaeuft()) challengeAbbrechen();
     if (raceState === 'racing' || raceState === 'countdown' || raceState === 'finishing') requestRaceStop();
     chSetzen('race-mode', plan.modus);
-    chSetzen('race-limit', plan.limit);   // nach dem Modus: der setzt die Laenge zurueck
+    // v1.8.175: Training ist immer ohne Limit (0), auch wenn ein alter Host einen Zahlenwert schickt.
+    chSetzen('race-limit', plan.modus === 'practice' ? 0 : plan.limit);   // nach dem Modus: der setzt die Laenge zurueck
     chSetzen('race-wx-start', plan.wx);
     chSetzen('race-wx-change', !!plan.wxChange);
     chSetzen('race-flying', !!plan.fliegend);
@@ -820,11 +883,12 @@
     if (plan.preset && typeof applyPreset === 'function') {
       try { applyPreset(plan.preset); } catch (e) { /* ohne Preset bleibt die eigene */ }
     }
+    mp.umg = (plan && plan.umg && typeof plan.umg === 'object') ? plan.umg : null;
     showTab('race');
-    startRaceCountdown(lokal, plan);
-    mpStartFeinabgleich(lokal);
-    showHudToast(t('Rennen für alle: Ampel kommt gleich'));
-    log('Mehrspieler: gemeinsamer Start in ' + Math.round((lokal - Date.now()) / 100) / 10 + ' s.', 'info');
+    startRaceCountdown(nachstieg ? Date.now() : lokal, plan);
+    if (!nachstieg) mpStartFeinabgleich(lokal);
+    showHudToast(nachstieg ? t('Laufendem Rennen beigetreten') : t('Rennen für alle: Ampel kommt gleich'));
+    log('Mehrspieler: ' + (nachstieg ? 'laufendem Rennen beigetreten.' : ('gemeinsamer Start in ' + Math.round((lokal - Date.now()) / 100) / 10 + ' s.')), 'info');
   }
   // Fehler sichtbar machen, wo man gerade ist: die Statuszeile steht nur im Mehrspieler-Reiter.
   function mpFehler(text) {
@@ -835,7 +899,7 @@
   // stimmten Wetter und Wind nicht mit dem angekuendigten Plan ueberein.
   function mpPlanBauen() {
     const w = Math.random() * 2 * Math.PI;
-    const plan = { modus: raceMode, limit: raceLimit, wx: raceWxStart, wxChange: raceWxChange,
+    const plan = { modus: raceMode, limit: raceMode === 'practice' ? 0 : raceLimit, wx: raceWxStart, wxChange: raceWxChange,
                    fliegend: raceFlying, pit: racePitRequired, tank: raceFuelStartL,
                    wetterPlan: wetterPlanBauen(), wind: { x: Math.cos(w), y: Math.sin(w) },
                    ampelVerzog: 1000 + Math.random() * 2000 };
@@ -862,6 +926,9 @@
         const p = meisterMpPreset();
         if (p) plan.preset = p;
       }
+    }
+    if (typeof vfMpUmgAktuell === 'function') {
+      plan.umg = vfMpUmgAktuell(!!(typeof vfFreiWahl === 'function' && vfFreiWahl()));
     }
     return plan;
   }
@@ -1003,6 +1070,14 @@
     const andere = ((mpLetzterStand && mpLetzterStand.fahrer) || [])
       .filter((f) => f && f.id && f.id !== mp.id && mpAktiv(f));
     if (!andere.length) return false;
+    if (mpKannLaufendemBeitreten(mpLetzterStand)) {
+      konsoleFrage(t('Mehrspieler-Rennen'),
+        t('Im Raum läuft bereits ein Rennen. Dem laufenden Rennen beitreten oder nur für dich fahren?'),
+        [[t('Rennen beitreten'), () => mpLaufendemRennenBeitreten()],
+         [t('Nur ich'), () => { mp.frageUmgehen = true; try { toggleRace(); } finally { mp.frageUmgehen = false; } }],
+         [t('Abbrechen'), null]], true);
+      return true;
+    }
     konsoleFrage(t('Mehrspieler-Rennen'),
       t('Für alle zugleich starten (gemeinsame Ampel, gleiches Wetter) oder nur für dich?'),
       [[t('Für alle'), () => mpRennenFuerAlle()],
@@ -1013,8 +1088,13 @@
 
   async function mpHolen(sofort) {
     if (!mp.an) return;
-    if (sofort !== true && mpImRennen() && Date.now() - mp.abrufAt < MP_POLL_RENNEN_MS - 100) return;
+    // v1.8.130: faehrt man virtuell und ein anderer auf derselben Strecke schickt Proben, alle MG_POLL_MS (auch im
+    // Rennen); dann auch keine zweite Abfrage, solange die vorige noch unterwegs ist.
+    const schnell = typeof mgPollMs === 'function' && mgPollMs() > 0;
+    if (sofort !== true && schnell && mp.holt && Date.now() - mp.abrufAt < 4000) return;
+    if (sofort !== true && !schnell && mpImRennen() && Date.now() - mp.abrufAt < MP_POLL_RENNEN_MS - 100) return;
     mp.abrufAt = Date.now();
+    mp.holt = true;
     // Lebenszeichen, wenn lange kein Rundenschluss war: ohne das wird die eigene Zeile im
     // Ueberblicksschirm nach zehn Sekunden blass, obwohl man faehrt.
     if (Date.now() - mp.letzterBericht > MP_HEARTBEAT_MS) mpBerichten();
@@ -1031,8 +1111,11 @@
       mpRennenPruefen(d.rennen, d.boot);
       mp.zuschauer = d.zuschauer || 0;
       mpLetzterStand = d;
+      if (typeof mgAufnehmen === 'function') mgAufnehmen(d);
       mpPosTakt();
+      mpPollTakt();
       mpZeichnen(d);
+      mpStartKnopfAktualisieren(d);
       mpEndePruefen(d);
       if (typeof autoGelbMpPruefen === 'function') autoGelbMpPruefen(d);
       mpZielPruefen(d);
@@ -1041,7 +1124,17 @@
             + t('Fahrer'));
     } catch (e) {
       mpSay(t('kein Kontakt zum Host') + ': ' + e.message, true);
-    }
+    } finally { mp.holt = false; }
+  }
+  // v1.8.130: den Abruftakt anpassen (schnell nur mit Mitspieler-Autos, sonst MP_POLL_MS). Legt nie selbst einen
+  // Takt an, nur mpJoin; so bleibt nach einem Selbsttest mit mp.an kein Zeitgeber zurueck.
+  function mpPollTakt() {
+    if (!mp.an || mp.timer === null) return;
+    const ms = (typeof mgPollMs === 'function' && mgPollMs()) || MP_POLL_MS;
+    if ((mp.pollMs || MP_POLL_MS) === ms) return;
+    clearInterval(mp.timer);
+    mp.pollMs = ms;
+    mp.timer = setInterval(mpHolen, ms);
   }
 
   function mpZeichnen(d) {
@@ -1091,7 +1184,7 @@
     mpSpeichern();
     mp.an = true;
     mp.bekannt = null;
-    if (mp.timer === null) mp.timer = setInterval(mpHolen, MP_POLL_MS);
+    if (mp.timer === null) { mp.pollMs = MP_POLL_MS; mp.timer = setInterval(mpHolen, MP_POLL_MS); }
     mpBerichten();
     mpHolen();
     log('Mehrspieler: bei ' + mp.host + ' angemeldet als "' + (mp.name || 'ohne Namen')
@@ -1110,11 +1203,18 @@
     mp.planBereit = null;
     mp.an = false;
     mp.bekannt = null;
+    mp.umg = null;
+    mpStartKnopfAktualisieren(null);
+    if (typeof mgZuruecksetzen === 'function') mgZuruecksetzen();
     mpPosTakt();
     if (mp.timer !== null) { clearInterval(mp.timer); mp.timer = null; }
+    // v1.8.276: Laufendes Mehrspieler-Rennen beim Verlassen sauber beenden, damit kein haengendes "Zurueck ins Rennen" bleibt.
+    try { if (typeof vfAktiv === 'function' && vfAktiv() && typeof virtuellBeenden === 'function') virtuellBeenden(); } catch (e) { /* egal */ }
+    try { if (typeof raceState !== 'undefined' && (raceState === 'racing' || raceState === 'countdown' || raceState === 'finishing') && typeof requestRaceStop === 'function') requestRaceStop(); } catch (e) { /* egal */ }
     mpSay(t('nicht verbunden'));
     log('Mehrspieler verlassen.', 'info');
     mpStatusMelden();
+    if (typeof konsoleFahrenZeichnen === 'function') { try { konsoleFahrenZeichnen(); } catch (e) { /* egal */ } }
   }
 
   // ============================== INFO-SCREEN ==============================
@@ -1178,10 +1278,14 @@
     }
     // Stuetzpunkte je Auto: Ort (Kachel + Anteil) zu dem Zeitpunkt, an dem er gemeldet wurde.
     const gesehen = new Set();
+    // v1.8.130: ein Punkt mit Probe (w, Mitspieler-Autos, 97d-wlan-geister.js) von einer ANDEREN Strecke als der
+    // gezeigten bleibt weg (virtuelle Fahrt auf einer anderen Strecke: Teil und Anteil passen nicht auf diese Karte).
+    const gezeigt = String(code).slice(0, 160);
     (d.fahrer || []).forEach((f) => {
       if (!f.pos || f.posAlter === undefined || f.posAlter > 3) return;
       const t0 = jetzt - f.posAlter * 1000;
       f.pos.forEach((p, k) => {
+        if (p && p.w && typeof p.w.c === 'string' && p.w.c !== gezeigt) return;
         const schl = f.id + ':' + k;
         gesehen.add(schl);
         const ort = (p.i || 0) + Math.max(0, Math.min(0.999, p.f || 0));
@@ -1318,7 +1422,10 @@
   if ($('mp-name')) $('mp-name').value = mp.name;
   if ($('mp-join')) $('mp-join').addEventListener('click', mpJoin);
   if ($('mp-leave')) $('mp-leave').addEventListener('click', mpLeave);
-  if ($('mp-rennen-alle')) $('mp-rennen-alle').addEventListener('click', mpRennenFuerAlle);
+  if ($('mp-rennen-alle')) $('mp-rennen-alle').addEventListener('click', () => {
+    if (mpKannLaufendemBeitreten()) mpLaufendemRennenBeitreten();
+    else mpRennenFuerAlle();
+  });
   if ($('mp-rennen-ende')) $('mp-rennen-ende').addEventListener('click', mpRennenBeendenFuerAlle);
   // BEREITSCHAFTSSCHIRM (v0.8.126).
   if ($('mp-ready-bereit')) $('mp-ready-bereit').addEventListener('click', mpBereitMelden);

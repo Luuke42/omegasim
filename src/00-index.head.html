@@ -1475,6 +1475,8 @@
   /* v1.6.37 BESTELLT: "background of the drive virtually box should be this image: drive_virtually". */
   body.fm-virtuell #fa-start { background-image: linear-gradient(rgba(0,0,0,.3), rgba(0,0,0,.3)), url(img/virtuell-fahren-start.jpg); background-size: cover; background-position: center 50%; }
   body.fm-virtuell #fa-auto-bild { background-size: cover; background-repeat: no-repeat; background-position: center 70%; background-color: #a9adb3; }
+  /* v1.8.130: Hinweis auf der Mehrspieler-Seite nur im Modus Virtuell. */
+  body:not(.fm-virtuell) #mp-virtuell-hinweis { display: none; }
   /* v1.5: kleine Symbole auf der Garagenkachel (zweiter Laptop, Onboard-Kamera). */
   .k-geraete { position: absolute; top: 6px; right: 8px; display: flex; gap: 6px; z-index: 2; pointer-events: none; }
   .k-geraete[hidden] { display: none; }
@@ -2616,6 +2618,8 @@
      bleiben dunkel, nur die Flaeche dazwischen laesst das Bild durch. */
   .card { background: rgba(14,16,22,.58); }
   .misc-grid.mp-wege { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  /* v1.8.105: dritte Kachel Internet Multiplayer: drei Spalten, wo Platz ist. */
+  @media (min-width: 900px) { .misc-grid.mp-wege { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   .mp-wege .misc-tile b { font-size: 17px; padding: 11px 10px; }
   .mp-wege .misc-tile svg { width: 84px; height: 84px; margin: 22px auto 22px; }
   .mp-wege .misc-tile span { display: block; font-size: 15px; padding: 0 14px 18px; text-align: center; }
@@ -3475,8 +3479,9 @@
   .gar-a-zeile.is-player .gk-rolle { background: var(--k-blau); color: var(--k-blau-text); }
   .gar-a-zeile.is-zwei .gk-rolle { background: #ffb02e; color: #1a1100; }
   .gar-a-zeile.is-ghost .gk-rolle { background: #6b5bd6; color: #fff; }
+  .gar-a-zeile.is-online .gk-rolle { background: #0284c7; color: #fff; }
   .gar-a-zeile.is-safety .gk-rolle { background: #f5c400; color: #1a1500; }
-  .gar-a-zeile.is-ghost .gk-rolle button, .gar-a-zeile.is-player .gk-rolle button { color: inherit; }
+  .gar-a-zeile.is-ghost .gk-rolle button, .gar-a-zeile.is-online .gk-rolle button, .gar-a-zeile.is-player .gk-rolle button { color: inherit; }
   /* v1.1.25: links nur das Etikett, eingestellt wird rechts in der ersten Zeile (gar-a-rolle). */
   .gar-a-zeile .gk-rolle.gk-rolle-nur { grid-template-columns: minmax(0, 1fr); padding: 6px 4px; }
   .gar-a-zeile .gk-rolle.gk-rolle-nur > b { grid-column: 1; }
@@ -3488,8 +3493,9 @@
   .gar-a-rolle.is-player .gk-rolle { background: var(--k-blau); color: var(--k-blau-text); }
   .gar-a-rolle.is-zwei .gk-rolle { background: #ffb02e; color: #1a1100; }
   .gar-a-rolle.is-ghost .gk-rolle { background: #6b5bd6; color: #fff; }
+  .gar-a-rolle.is-online .gk-rolle { background: #0284c7; color: #fff; }
   .gar-a-rolle.is-safety .gk-rolle { background: #f5c400; color: #1a1500; }
-  .gar-a-rolle.is-ghost .gk-rolle button, .gar-a-rolle.is-player .gk-rolle button { color: inherit; }
+  .gar-a-rolle.is-ghost .gk-rolle button, .gar-a-rolle.is-online .gk-rolle button, .gar-a-rolle.is-player .gk-rolle button { color: inherit; }
   .gar-a-aktion > button { width: 100%; text-align: left; }
   /* v1.5.86: die Knoepfe unter den Autos eng im Raster (zwei Spalten), nicht je eine Zeile mit Abstand. */
   .gar-a-knoepfe { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; flex-shrink: 0; }
@@ -4107,6 +4113,8 @@
     box-shadow: 0 2px 6px rgba(0,0,0,.45), inset 0 0 0 1px rgba(255,255,255,.18); }
   .vf-spiegel-innen { border-top: 0; border-radius: 0 0 8px 8px; }
   .vf-spiegel-links, .vf-spiegel-rechts { border-width: 4px; border-radius: 10px; }
+  /* gnen54: runde Kaefer-Aussenspiegel mit Chromrand. */
+  .vf-spiegel-rund { border-radius: 50%; border: 5px solid #c9ced6; box-shadow: 0 2px 6px rgba(0,0,0,.5), inset 0 0 0 2px #2a2d33; }
   /* v1.3.113 Quality: leichte Vignette (dunkle Bildraender) fuer den kinematografischen Look. */
   .vf-vignette { position: absolute; inset: 0; pointer-events: none;
     background: radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(0,0,0,.38) 100%); }
@@ -4122,14 +4130,14 @@
   .vf-lbl { color: var(--vf-dim); font-size: .62em; font-weight: 600; text-transform: uppercase; letter-spacing: .14em; white-space: nowrap; }
   /* Zeiten oben links */
   .vf-hud { position: absolute; left: max(8px, env(safe-area-inset-left)); top: max(8px, env(safe-area-inset-top));
-    display: grid; width: 11.5em; padding: 0 0 .35em; }
+    display: grid; grid-template-columns: minmax(0, 1fr); box-sizing: border-box; overflow: hidden; width: 11.5em; padding: 0 0 .35em; }
   .vf-modus { background: var(--vf-linie); color: var(--k-blau-text, #04070c); font-size: .64em; font-weight: 700; text-transform: uppercase;
     letter-spacing: .14em; padding: .3em .75em .25em; margin-bottom: .2em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .vf-modus:empty { display: none; }
-  .vf-z { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: .5em; padding: .12em .6em; }
-  .vf-z > :nth-child(2) { text-align: right; font-weight: 700; }
+  .vf-z { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: .5em; padding: .12em .6em; min-width: 0; }
+  .vf-z > :nth-child(2) { text-align: right; font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .vf-z-akt > b { font-size: 1.5em; line-height: 1.05; }
-  .vf-z-delta { grid-template-columns: auto 1fr; row-gap: .2em; }
+  .vf-z-delta { grid-template-columns: auto minmax(0, 1fr); row-gap: .2em; }
   .vf-delta { color: var(--vf-dim); }
   .vf-z-delta[data-d="schneller"] .vf-delta { color: #3ee07a; }
   .vf-z-delta[data-d="langsamer"] .vf-delta { color: #ff5a5a; }
@@ -4140,6 +4148,26 @@
   .vf-abseits { margin: .3em .6em 0; background: #ffb02e; color: #0b0c10; font-size: .7em; font-weight: 700; text-transform: uppercase;
     letter-spacing: .12em; padding: .25em .5em; text-align: center; }
   .vf-abseits[hidden] { display: none; }
+  /* v1.8.266/v1.8.269 BESTELLT: Server-Status und Mitspieler im selben Format direkt im virtuellen Info-Kasten (.vf-hud). */
+  .vf-hud.vf-mit-mp { width: 14.4em; max-width: calc(100vw - 16px); }
+  .vf-mp-block { margin-top: .28em; padding-top: .22em; border-top: 1px solid rgba(255,255,255,.14); display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
+  .vf-mp-block[hidden], .vf-mp-srv[hidden], .vf-mp-liste[hidden] { display: none; }
+  .vf-mp-srv { grid-template-columns: auto minmax(0, 1fr); }
+  .vf-mp-status { font-size: .82em; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .vf-mp-status.vf-mp-direct, .vf-mp-status.vf-mp-wlan { color: #3ee07a; }
+  .vf-mp-status.vf-mp-turn { color: #7dd3fc; }
+  .vf-mp-status.vf-mp-connecting { color: #ffc864; }
+  .vf-mp-status.vf-mp-relay { color: #cbd5e1; }
+  .vf-mp-status.vf-mp-host { color: #6ad3ff; }
+  .vf-mp-liste { margin-top: .18em; padding-top: .18em; border-top: 1px solid rgba(255,255,255,.1); display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
+  .vf-mp-kopf { grid-template-columns: auto minmax(0, 1fr); padding-bottom: .08em; }
+  .vf-mp-kopf > :nth-child(2) { font-size: .62em; font-weight: 600; color: var(--vf-dim); letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .vf-mp-spieler { grid-template-columns: minmax(0, 1fr) auto; font-size: .82em; gap: .4em; }
+  .vf-mp-spieler > :first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+  .vf-mp-spieler > :nth-child(2) { white-space: nowrap; overflow: visible; text-overflow: clip; }
+  .vf-mp-spieler.vf-mp-ich > :first-child, .vf-mp-spieler.vf-mp-ich > :nth-child(2) { color: #3ee07a; }
+  .vf-mp-spieler.vf-mp-blass { opacity: .5; }
+  .vf-mp-auto { font-size: .8em; font-weight: 400; color: var(--vf-dim); margin-left: .3em; }
   /* Tacho-Block unten Mitte: Reifen | Kern | Tank */
   .vf-acc { position: absolute; left: 50%; bottom: max(8px, env(safe-area-inset-bottom)); transform: translateX(-50%);
     display: flex; align-items: stretch; gap: 3px; }
@@ -4166,6 +4194,14 @@
   .vf-gang { min-width: 1.35em; text-align: center; font-size: 2.6em; font-weight: 700; line-height: 1; padding: .02em .12em 0;
     border-bottom: 2px solid var(--vf-linie); background: rgba(255,255,255,.05); }
   .vf-acc.vf-schalt .vf-gang { background: var(--vf-linie); color: var(--k-blau-text, #04070c); }
+  .vf-acc-elek { display: flex; justify-content: center; gap: .25em; margin-top: 0; }
+  .vf-acc-elek[hidden] { display: none !important; }
+  .vf-lc-btn { pointer-events: auto; cursor: pointer; font-family: inherit; font-weight: 700; font-size: .52em; line-height: 1.05;
+    letter-spacing: .04em; padding: 1px 4px; min-height: 0; min-width: 0; border-radius: 2px;
+    border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.06); color: #cfd6e2; }
+  .vf-lc-btn:hover { border-color: rgba(255,255,255,.38); background: rgba(255,255,255,.12); color: #fff; }
+  .vf-lc-tc.vf-lc-an { background: #f59e0b; border-color: #fbbf24; color: #111; }
+  .vf-lc-abs.vf-lc-an { background: #38bdf8; border-color: #7dd3fc; color: #081320; }
   .vf-acc-reifen, .vf-acc-tank { padding: .4em .55em; display: grid; align-content: start; gap: .3em; justify-items: center; }
   .vf-reifen { display: grid; grid-template-columns: repeat(2, 2.3em); gap: 3px .55em; }
   .vf-reifen > i { display: block; font-style: normal; font-weight: 700; font-size: .78em; text-align: center; padding: .28em 0;
@@ -4180,6 +4216,33 @@
   .vf-hub-k { padding: .4em .6em; display: grid; gap: .25em; justify-items: center; min-width: 5em; }
   .vf-hub-lbl { font-size: .78em; opacity: .7; text-transform: uppercase; letter-spacing: .12em; }
   .vf-hub-k b { font-size: 1.5em; font-weight: 700; line-height: 1; }
+  /* v1.8.276 BESTELLT: Zuschauer-Leiste im Multiplayer-Raum (Autos durchschalten + Zurueck zum Raum).
+     v1.9.5 BESTELLT: "Die Serverlatenz und andere neue Menüs sollen nicht oben drauf als neue UI-Elemente, sondern
+     in das bestehende UI integriert werden." Keine abgerundete Pille mehr ueber dem Bild: die Leiste steht im Platz
+     des Tacho-Blocks (.vf-acc, im Zuschauen ausgeblendet) und sieht aus wie er - Kachel mit blauer Oberkante
+     (.vf-kachel) fuer den Namen, die Knoepfe wie die Knopfleiste oben rechts (.vf-knoepfe button). */
+  .vf-zuschauer-bar { position: absolute; left: 50%; bottom: max(8px, env(safe-area-inset-bottom)); transform: translateX(-50%);
+    display: flex; align-items: stretch; gap: 3px; pointer-events: auto; z-index: 8;
+    max-width: calc(100vw - 16px); font-family: var(--k-font); }
+  .vf-zuschauer-bar[hidden] { display: none !important; }
+  .vf-zuschauer-bar button { pointer-events: auto; cursor: pointer; background: var(--vf-bg); color: #f3f4f6; border: 0;
+    border-top: 2px solid var(--vf-linie); border-radius: 0; font-family: var(--k-font); font-size: calc(var(--vf-s) * .72);
+    font-weight: 700; text-transform: uppercase; letter-spacing: .12em; padding: .55em 1em; min-height: max(2.6em, 36px);
+    min-width: max(2.6em, 36px); white-space: nowrap; }
+  .vf-zuschauer-bar button:hover, .vf-zuschauer-bar button:focus-visible { background: var(--vf-linie); color: var(--k-blau-text, #04070c); outline: 0; }
+  .vf-zuschauer-bar button.vf-z-raum { border-top-color: var(--bad, #e23e4a); }
+  .vf-zuschauer-bar button.vf-z-raum:hover, .vf-zuschauer-bar button.vf-z-raum:focus-visible { background: var(--bad, #e23e4a); color: #fff; }
+  .vf-z-info { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: .2em;
+    min-width: 9em; max-width: 16em; padding: .3em .8em; overflow: hidden; }
+  .vf-z-name { font-size: .95em; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .vf-z-meta { color: var(--vf-dim); font-size: .62em; font-weight: 600; text-transform: uppercase; letter-spacing: .1em;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .vf-schicht.vf-zuschauer .vf-acc, .vf-schicht.vf-zuschauer .vf-touch,
+  .vf-schicht.vf-zuschauer .vf-hud .vf-z-akt, .vf-schicht.vf-zuschauer .vf-hud .vf-z-delta,
+  .vf-schicht.vf-zuschauer .vf-hud .vf-z:not(.vf-mp-srv), .vf-schicht.vf-zuschauer .vf-hud .vf-abseits,
+  .vf-schicht.vf-zuschauer .vf-knoepfe [data-vf="reset"], .vf-schicht.vf-zuschauer .vf-knoepfe [data-vf="autoreset"],
+  .vf-schicht.vf-zuschauer .vf-knoepfe [data-vf="box"], .vf-schicht.vf-zuschauer .vf-knoepfe [data-vf="flag"],
+  .vf-schicht.vf-zuschauer .vf-knoepfe [data-vf="licht"], .vf-schicht.vf-zuschauer .vf-knoepfe [data-vf="touch"] { display: none !important; }
   /* Knoepfe oben rechts im selben Stil */
   .vf-knoepfe { position: absolute; right: max(8px, env(safe-area-inset-right)); top: max(8px, env(safe-area-inset-top)); display: flex; gap: 3px; flex-wrap: wrap; justify-content: flex-end; }
   .vf-knoepfe button { background: var(--vf-bg); color: #f3f4f6; border: 0; border-top: 2px solid var(--vf-linie); border-radius: 0;
@@ -5318,6 +5381,10 @@
     color: var(--muted); font-size: 13px; line-height: 1; border-radius: 50%; }
   .car-store-loeschen:hover { color: var(--bad); background: var(--panel-3); }
   .gar-row.is-ghost { border-color: #7a6bd0; }
+  .gar-row.is-online { border-color: #38bdf8; }
+  /* v1.8.166: Zeichen fuer ferne Online-Gegner in Rangliste und Ergebnis (97e-echt-online.js). */
+  .eo-badge { display: inline-flex; align-items: center; vertical-align: -2px; margin-left: 4px; color: #38bdf8; }
+  .eo-badge-mp { color: #34d399; }
   .gar-id { font-size: 11px; color: var(--muted); font-family: monospace; }
   /* Ein Segmentschalter statt drei einzelner Knoepfe: die drei Rollen schliessen sich
      gegenseitig aus, und drei getrennte Knoepfe sagen das nicht. Zusammengeschoben, mit
@@ -6316,7 +6383,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">1.8.121</span></span>
+        <span class="foot-ver">v<span id="app-version">1.9.12</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -6374,6 +6441,8 @@
           <button type="button" class="k-knopf" id="fa-garage">Garage</button>
           <!-- v1.3.5: der WLAN-Mehrspieler als Knopf statt als Reiter, darueber der Stand. -->
           <button type="button" class="k-knopf" id="fa-mp">Mehrspieler <span class="wip-tag">WIP</span></button>
+          <!-- v1.8.276 BESTELLT: Wenn in einem Raum, in der Fahrzeug-Kachel "Raum verlassen" einblenden. -->
+          <button type="button" class="k-knopf warn" id="fa-mp-weg" hidden>Raum verlassen</button>
         </span>
       </div>
       <div class="k-kachel " id="fa-strecke" role="button" tabindex="0" data-quad="bahn">
@@ -6486,6 +6555,8 @@
                stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5 16 12l-6.5 7"/>
           </svg></button>
         <span class="schirm-punkte" id="race-screen-dots" aria-hidden="true"></span>
+        <!-- v1.9.5: #race-mp-badge (Server und Latenz) sitzt nicht mehr hier oben als eigene Pille,
+             sondern in der Kopfzeile des Mehrspieler-Stands im Zeitenfeld (.gt3-right, #im-stand). -->
       </div>
       <div class="race-corner">
         <!-- v1.2.30 BESTELLT: "Pause-Button oben subtil und klein links neben den Beenden-Button und als
@@ -6598,6 +6669,16 @@
               <div class="gt3-val" id="race-lap-last">&ndash;</div></div>
             <div><div class="gt3-lbl">Beste Zeit</div>
               <div class="gt3-val gt3-ok" id="race-lap-best">&ndash;</div></div>
+          </div>
+          <!-- v1.9.5 BESTELLT: "Die Serverlatenz und andere neue Menüs sollen nicht oben drauf als neue
+               UI-Elemente, sondern in das bestehende UI integriert werden." Der Mehrspieler-Stand (#im-stand,
+               frueher eine schwebende Tafel oben rechts) steht jetzt im Zeitenfeld unter den drei Zeiten, mit
+               derselben Beschriftung (.gt3-lbl) und Haarlinie wie die Rundenliste; Server und Latenz
+               (#race-mp-badge) stehen rechts in seiner Kopfzeile. Solange er sichtbar ist, weicht die eigene
+               Rundenliste (gt3-mit-mp): die eigenen Zeiten stehen in der eigenen Zeile des Stands. -->
+          <div id="im-stand" class="gt3-mp" hidden data-i18n-skip>
+            <div class="gt3-lbl gt3-mp-kopf"><span class="im-stand-titel"></span>
+              <span class="race-mp-badge" id="race-mp-badge" hidden></span></div>
           </div>
           <ul class="gt3-laps" id="race-lap-list"></ul></div>
         <button type="button" class="gt3-act" id="race-act-start">Rennen starten</button>
@@ -7579,7 +7660,7 @@
         <li><span class="dank-wer" data-i18n-skip>Luuke42</span>
           <span class="dank-rolle">Autor und Hauptentwickler von OmegaSim &ndash; die gesamte App: Programm, Fahrphysik, Sounds, Men&uuml;, Strecken, Selbsttest. Auch das Safety Car selbst (die urspr&uuml;ngliche Variante &bdquo;Fahrbahn&ldquo;: f&auml;hrt beim Start die erste Runde mit und h&auml;lt nach Gelb rechts an Start/Ziel).</span></li>
         <li><span class="dank-wer" data-i18n-skip>Gnen54</span>
-          <span class="dank-rolle">Virtuelles Fahren: die Fahrzeuge VW K&#228;fer 1303 RS, Spider NG1 und VW Caravelle (OmegaSim CAD), die Umsetzung der T&#246;rnerschleife, Boxengasse und Boxenbucht, R&#252;ckw&#228;rtsgang, Ladebild, leichte Modelle f&#252;r Performance, gespeicherte Zeiten, die Hardware-Startampel, die Ansage &#8222;Akku kritisch&#8220; und die Streckenwerkzeuge. Dazu zahlreiche gefundene und berichtete Bugs.</span></li>
+          <span class="dank-rolle">Virtuelles Fahren: die Fahrzeuge VW K&#228;fer 1303 RS, VW Fusca 1500 Oettinger, Spider NG1 und VW Caravelle (OmegaSim CAD), die Umsetzung der T&#246;rnerschleife, Boxengasse und Boxenbucht, R&#252;ckw&#228;rtsgang, Ladebild, leichte Modelle f&#252;r Performance, gespeicherte Zeiten, die Hardware-Startampel, die Ansage &#8222;Akku kritisch&#8220; und die Streckenwerkzeuge. Dazu zahlreiche gefundene und berichtete Bugs.</span></li>
         <li><span class="dank-wer" data-i18n-skip>Playdater1974 (Bambi007)</span>
           <span class="dank-rolle">Zwei zus&auml;tzliche Parkmodi f&uuml;r das Safety Car: &bdquo;Fahrbahn, wartet bis Gelb&ldquo; (f&auml;hrt beim Start nicht mit) und &bdquo;Neben der Strecke von Hand&ldquo; (wartet neben der Strecke, kehrt nach Gelb zum Startpunkt zur&uuml;ck und verl&auml;sst die Bahn). Dazu die einstellbare Ausfahrt mit den Reglern und die Grenze, dass Folgeautos nie schneller sind als das Safety Car. Sp&auml;ter die robustere Ausfahrt (klappt auch, wenn der Kachelz&auml;hler die Ausfahrtkachel &uuml;berspringt) und der Regler &bdquo;Rand-Vorlauf&ldquo;, damit die Randfahrt fr&uuml;her beginnt als das Abbremsen. Au&szlig;erdem den experimentellen &bdquo;NPC: R&uuml;ckweg mit Lenkung&ldquo; (h&auml;ngt ein NPC fest, setzt er kurz zur&uuml;ck und lenkt zur Innenseite der Kurve). Gebaut und am Tisch getestet.</span></li>
         <li><span class="dank-wer" data-i18n-skip>Mo Kamit</span>
@@ -7621,13 +7702,15 @@
          target="_blank" rel="noopener noreferrer">github.com/ange-yaghi/engine-sim</a> &middot; audio/CREDITS.md</p>
       <h3 style="font-size:14px; margin:18px 0 6px 0">Woher die 3D-Modelle kommen</h3>
       <p class="muted">Die Autos der virtuellen Fahrt stammen aus dem freien Rennspiel Speed Dreams: Vulture V5.R, Lynx 220, FMC GT4, Boxer 96, Cavallo 360, Murasama NSX, Spirit 300, Archer R-9, Morley R900, Vortex GT, Kongei KK8S, Boxer 96 Carson Tuners Edition, FMC Centre RS1 und Saxxon Hatcho RS2. Modelle und Texturen stehen unter der Free Art License 1.3 (beim Kongei KK8S mit CC-BY fuer das Originalmodell), die Fahrzeugdaten unter der GNU General Public License, Version 2 oder sp&auml;ter. Umgewandelt mit tools/sd_auto.py (Innenraum entfernt, Texturen verkleinert); die Lizenz- und Quellenangabe liegt im Ordner des jeweiligen Autos.</p>
-      <p class="muted">Der VW K&auml;fer 1303 RS ist eine eigene Konstruktion von Gnen54 (OmegaSim CAD) und steht unter Creative Commons Namensnennung 4.0 (CC BY 4.0).</p>
+      <p class="muted">Der VW K&auml;fer 1303 RS und der VW Fusca 1500 Oettinger sind eigene Konstruktionen von Gnen54 (OmegaSim CAD) und stehen unter Creative Commons Namensnennung 4.0 (CC BY 4.0).</p>
       <p class="muted">Spider NG1: Aufbau von Gnen54 (OmegaSim CAD) auf der Karosserie MODIplay MP-1 Spider von Sturmkind, 3D-Daten f&uuml;r HYBRID von Thomas Strobel (FREAKPALACE Customs). Freigabe von Sturmkind am 16.11.2026: Verwendung erlaubt, solange die Karosserien nicht kommerziell verkauft werden. Eigene Teile, Farben und Fahrzeugdaten: Gnen54, CC BY 4.0.</p>
       <p class="muted">VW Caravelle (Bulli): Aufbau von Gnen54 (OmegaSim CAD) auf einer Karosserie von Vehicle World (Designerin Revantika), mit schriftlicher Erlaubnis von Vehicle World zur Weitergabe an die Carrera-Hybrid-Community. Eigene Teile, Farben und Fahrzeugdaten: Gnen54, CC BY 4.0.</p>
       <p class="muted">Porsche 911 GT3: Aufbau von Gnen54 (OmegaSim CAD) auf der Karosserie Porsche 911 GT3R 2019 (1/24) von Vehicle World (Designerin Revantika). Freigabe von Vehicle World am 07.12.2026 (Cults-Nachricht). Eigene Teile, Farben und Fahrzeugdaten: Gnen54, CC BY 4.0. Siehe img/autos/gt3/LIZENZ.txt.</p>
       <p class="muted">Mercedes-AMG GT: Aufbau von Gnen54 (OmegaSim CAD) auf einer Karosserie von Vehicle World (Designerin Revantika). Freigabe von Vehicle World am 07.12.2026 (Cults-Nachricht). Eigene Teile, Farben und Fahrzeugdaten: Gnen54, CC BY 4.0. Siehe img/autos/amggt/LIZENZ.txt.</p>
       <p class="muted">Audi RS5 DTM 2019: Modell „2019 Audi RS5 DTM“ von Dave Love (Sketchfab), Creative Commons Namensnennung 4.0 (CC BY 4.0). F&uuml;r OmegaSim umgewandelt und verkleinert, Fahrdaten gesch&auml;tzt. Marken und Logos auf der Lackierung geh&ouml;ren ihren Inhabern.</p>
       <p class="dank-quelle" data-i18n-skip><a href="https://skfb.ly/pMuFP" target="_blank" rel="noopener noreferrer">skfb.ly/pMuFP</a> &middot; img/autos/audirs5/LIZENZ.txt</p>
+      <p class="muted">Maserati MC12 GT1: Modell &#8222;2005 Maserati MC12 GT1 Redbull&#8220; von Dave Love SketchFab, Creative Commons Namensnennung 4.0 (CC BY 4.0). F&uuml;r OmegaSim umgewandelt, verkleinert und mit vier eigenen markenfreien Lackierungen versehen, Fahrdaten gesch&auml;tzt.</p>
+      <p class="dank-quelle" data-i18n-skip><a href="https://skfb.ly/pMuzJ" target="_blank" rel="noopener noreferrer">skfb.ly/pMuzJ</a> &middot; img/autos/mc12gt1/LIZENZ.txt</p>
       <p class="muted">Porsche 992 GT3 R: Modell &#8222;Porsche 992 GT3 R&#8220; von vecarz (Sketchfab), Creative Commons Namensnennung - Nicht kommerziell - Weitergabe unter gleichen Bedingungen 4.0 (CC BY-NC-SA 4.0). F&#252;r OmegaSim umgewandelt und verkleinert, Fahrdaten gesch&#228;tzt. Marken und Logos auf der Lackierung geh&#246;ren ihren Inhabern.</p>
       <p class="dank-quelle" data-i18n-skip><a href="https://skfb.ly/pIJOp" target="_blank" rel="noopener noreferrer">skfb.ly/pIJOp</a> &middot; img/autos/p992gt3r/LIZENZ.txt</p>
       <p class="muted">Mustang GT3: Modell „Mustang GT3-77“ von toddeppe (Sketchfab), Creative Commons Namensnennung 4.0 (CC BY 4.0). Für OmegaSim umgewandelt und verkleinert, Fahrdaten geschätzt. Marken und Logos auf der Lackierung gehören ihren Inhabern.</p>
@@ -7640,6 +7723,11 @@
       <p class="muted">Strecke Hockenheimring (WIP): Modell „Hockenheimring“ von SidewalkNZ (Sketchfab), Creative Commons Namensnennung 4.0 (CC BY 4.0). Aus dem Modell wurden Mittellinie, Fahrbahnbreite, Randsteine und Szenerie (Tribünen, Boxengebäude, Leitplanken) entnommen, für OmegaSim verkleinert, vereinfacht und verändert.</p>
       <p class="dank-quelle" data-i18n-skip><a href="https://sketchfab.com/3d-models/hockenheimring-baaf504a7b8b4a2aa04e0fde5d6f9866" target="_blank" rel="noopener noreferrer">sketchfab.com/3d-models/hockenheimring</a> &middot; img/strecken/LIZENZ.txt</p>
       <p class="muted">Strecke Circuit Zolder (WIP): Streckenverlauf aus OpenStreetMap-Daten (© OpenStreetMap contributors, Open Database License, ODbL). Aus den Rennstrecken-Wegen wurde die Mittellinie abgeleitet, geglättet, verkleinert und verändert; aus den Gebäudeumrissen, Wäldern und Zäunen kamen Gebäude und Baumorte dazu; Randsteine, Leitplanken und Boxenmauer sind geschätzt.</p>
+      <p class="dank-quelle" data-i18n-skip><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">openstreetmap.org/copyright</a> &middot; img/strecken/LIZENZ.txt</p>
+      <p class="muted">Strecke Sachsenring (WIP): Streckenverlauf, Kiesbetten, Barrieren, Gebäude und Baumorte aus OpenStreetMap-Daten (© OpenStreetMap contributors, ODbL), Höhenprofil aus Copernicus EU-DEM 25 m (Open Topo Data), Asphalt-Auslaufzonen anhand von Luftbildern abgeleitet; Randsteine, Querneigung und Startbrücke sind ergänzt.</p>
+      <p class="dank-quelle" data-i18n-skip><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">openstreetmap.org/copyright</a> &middot; img/strecken/LIZENZ.txt</p>
+      <p class="muted">Strecke Racepark Meppen (WIP): Streckenverlauf (Circuit Meppen), Kiesbetten, Barrieren, Kühlturm, Gebäude und Baumorte aus OpenStreetMap-Daten (© OpenStreetMap contributors, ODbL), Höhenprofil aus Copernicus EU-DEM 25 m (Open Topo Data), Asphalt-Auslaufzonen anhand von Luftbildern abgeleitet; Randsteine, Querneigung und Startbrücke sind ergänzt.</p>
+      <p class="muted">Strecke Nürburgring Nordschleife (WIP): Streckenverlauf (Relation 38566), Kiesbetten, Barrieren, Gebäude und Eifelwald-Baumorte aus OpenStreetMap-Daten (© OpenStreetMap contributors, ODbL), Höhenprofil aus Copernicus EU-DEM 25 m (Open Topo Data); Randsteine, Querneigung (inkl. Karussell), Streckenbrücken und Startbrücke sind ergänzt.</p>
       <p class="dank-quelle" data-i18n-skip><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">openstreetmap.org/copyright</a> &middot; img/strecken/LIZENZ.txt</p>
       <p class="muted">Der RC Stunt Copter in der virtuellen Fahrt: Modell &bdquo;RcHeli&ldquo; (TREX&nbsp;700) von Belzar Sirus (Sketchfab), Creative Commons Namensnennung 4.0 (CC BY 4.0). Umgewandelt mit tools/blend_to_vf.py (Koordinaten gedreht, Materialfarben als Eckenfarben, Massstab 1:50).</p>
       <p class="dank-quelle" data-i18n-skip><a href="https://skfb.ly/6BDFN" target="_blank" rel="noopener noreferrer">skfb.ly/6BDFN</a> &middot; img/vf/LIZENZ.txt</p>
@@ -7671,6 +7759,57 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.8</span></b></p>
       <ul class="muted" id="patchnotes-18" style="padding-left:20px; line-height:1.7">
+        <li>Cockpit (echtes Fahren): Der 2. Cockpit-Schirm zur Boxenstopp-Planung ist jetzt standardm&#228;&#223;ig ausgeblendet und wird beim Bl&#228;ttern &#252;bersprungen. Wer ihn braucht, blendet ihn unter Optionen &gt; Allgemein (Ansicht Erweitert) mit &#8222;Boxenschirm im Cockpit&#8220; wieder ein. Boxenstopps funktionieren unver&#228;ndert.</li>
+        <li>Mehrspieler: Keine schwebenden Anzeigen mehr &#252;ber dem Cockpit. Der Mehrspieler-Stand und die Serverlatenz stehen jetzt im Zeitenfeld des echten Cockpits (unter Aktuelle/Letzte/Beste Zeit), die Zuschauer-Leiste im virtuellen Fahren hat den Stil der &#252;brigen Anzeigen.</li>
+        <li>Internet-Mehrspieler: Der Lokale Zwilling (Garagenrolle Online-Gegner) f&#228;hrt jetzt auch los, wenn der Partner virtuell auf derselben gebauten Bahn f&#228;hrt. Bisher klappte es nur in eine Richtung: der virtuelle Gast sah das echte Auto des Hosts fahren, der Zwilling beim echten Host blieb aber stehen. Wartet ein Zwilling, steht der Grund in der Garagenkarte und in der Mehrspieler-Zeile im Cockpit (andere Strecke, noch keine oder veraltete Positionsdaten).</li>
+        <li>Internet Multiplayer: Die t&#228;glichen Trainingsr&#228;ume (Pacejka und GT3) fahren jetzt auf l&#228;ngeren Strecken. Jede der 13 Tagesstrecken ist mindestens so lang wie die Ersatzstrecke Balkonia (10,9 bis 13,5 m statt bisher oft unter 8 m) und hat eine Boxengasse f&#252;r den Pitstop. Die Challenge-Strecken f&#252;r Einzelfahrer bleiben unver&#228;ndert.</li>
+        <li>Virtuelles Fahren: Neues Fahrzeug Maserati MC12 GT1 (WIP, Modell &#8222;2005 Maserati MC12 GT1 Redbull&#8220; von Dave Love SketchFab, CC BY 4.0) mit kompaktem Performance-Modell, 6,0-l-V12-Motorklang, FIA-GT1-Fahrdaten und vier eigenen markenfreien Rennlackierungen (Wei&#223; / Blau als Vorgabe mit silbernen Felgen, Schwarz / Silber, Dunkelblau / Gelb sowie Rot / Wei&#223; mit goldenen Felgen) samt Studio-Vorschaubildern.</li>
+        <li>Mehrspieler (Verlassen-Fix, direkter Server-Browser &amp; Zuschauer-Modus): Nach dem Verlassen eines Mehrspieler-Raums oder einer virtuellen Mehrspieler-Fahrt wird das laufende Rennen jetzt sauber beendet, sodass im FAHREN-Men&#252; kein h&#228;ngendes &#8222;Zur&#252;ck ins Rennen&#8220; mehr stehen bleibt und sofort eine andere Strecke gestartet werden kann. Ein Klick auf &#8222;Mehrspieler&#8220; f&#252;hrt jetzt direkt zum Server-Browser (bzw. in den offenen Raum); ist man in einem Raum, erscheint in der Fahrzeuge-Kachel der Knopf &#8222;Raum verlassen&#8220; samt Raumstatus. Die Auswahl der drei Mehrspieler-Typen (Internet, Android-App, PC mit Python) liegt jetzt unter Optionen &gt; Mehrspieler. Au&#223;erdem gibt es im Mehrspieler-Raum den neuen Knopf &#8222;Zuschauen&#8220;, mit dem man andere Fahrer live auf der 3D-Strecke verfolgen, per Pfeilen / Tastatur / Gamepad durch alle aktiven Autos schalten, die Kamera wechseln und jederzeit zur&#252;ck zum Raum gehen kann.</li>
+        <li>Virtuelles Fahren (N&#252;rburgring Nordschleife): Gro&#223;e visuelle &#220;berarbeitung anhand aktueller Satellitenbilder und Streckenfotos bei stabilen 60 FPS in Ultra. Satelliten- und OSM-gepr&#252;fte Eifelwald- und Wiesenverteilung (dichte Gr&#252;ne-H&#246;lle-Waldwand u. a. in Fuchsr&#246;hre und Karussell, echte offene Felder und Wiesen an D&#246;ttinger H&#246;he, Flugplatz, T13 und Breidscheid) mit abgerundeten, tief belaubten Buchen-/Eichenkronen und schlanken Eifel-Fichten. Neue Wahrzeichen ohne Sponsorenlogos: Burg N&#252;rburg auf dem Gipfel, &#252;berdachte Trib&#252;ne 13 mit Sitzreihen und St&#252;tzen, T13-Boxen-/Rennleitungsgeb&#228;ude mit Startampel-Br&#252;cke, nahtlose Betonbr&#252;stung und verglaste Br&#252;cke in Breidscheid, Eifel-H&#228;user mit Satteld&#228;chern, Antoniusbuche- und Touristenfahrten-Gantries sowie 123 Kurven- und Bremsschilder. Au&#223;erdem: verwitterter Nordschleifen-Asphalt mit zwei Gummispuren ohne k&#252;nstliche Mittellinie, gealterte Karussell-Betonplatten mit sauberer Innenkante, verzinkte Doppel-Armco-Leitplanken, verwitterte ziegelrote/wei&#223;e Rattersteine ohne grellen Kunstrasen und l&#252;ckenloser Gel&#228;ndeboden ohne Himmelsl&#246;cher.</li>
+        <li>Virtuelles Fahren (Kamera, Streckenrand-Physik &amp; ACC-HUD): Die Verfolgerkameras (Verfolger, Nah, N&#228;her) und die Haubenkamera neigen sich jetzt bergauf und bergab weich mit der Fahrbahnsteigung mit, sodass Senken (z. B. Fuchsr&#246;hre, Sachsenring-Omega) und Kuppen frei einsehbar bleiben. Au&#223;erdem wurde die unnat&#252;rliche Stufenkante am Streckenrand (besonders auf der Nordschleife) durch eine stetige bilineare 4-Rad-Kontaktfl&#228;che ersetzt: Autos kippen beim &#220;berfahren von Randstein und Bankett nicht mehr pl&#246;tzlich schr&#228;g weg, die Neigung wird fahrwerksseitig gegl&#228;ttet, Asphalt-Auslaufzonen bleiben ruhig, weicher Rasen/Kies d&#228;mpft seitliches Wegrutschen realistischer und LibreCorsa GT3 berechnet den Belaggriff jetzt je Rad. Zudem sind die Live-TC/ABS-Anzeigen im ACC-HUD deutlich kleiner und kompakter.</li>
+        <li>Virtuelles Fahren (LibreCorsa GT3): Umfassende Physik- und Feedback-&#220;berarbeitung nach dem Vorbild von Assetto Corsa Competizione. Neues 4-Rad-Pirelli-DHE-Reifenmodell mit Pacejka-Kr&#252;mmung, glatter Reibellipse und vier unabh&#228;ngigen Reifentemperaturen (74-92 &#176;C Fenster live im HUD), Nick-Aero-Balance f&#252;r echtes Trail-Braking-Einlenken bei ~57 % GT3-Bremsbalance, getrenntes Lamellen-Sperrdifferenzial (Zug/Schub) und elektronische ACC-Traktionskontrolle (inkl. ~23 Hz Z&#252;ndunterbrechungs-Stottern im Motorton und progressivem TC 0-10), 14-Hz-ABS-Pulsation (und echtes Blockieren bei ABS 0 mit Radrauch und Ultra-Reifenspuren), vertikale Kuppen-Entlastung und Senken-Kompression auf echten H&#246;henstrecken, schnelleres Nachlauf-Gegenlenken, dezenter Fahrzeug-Schwerpunktcharakter, echte ABS/TC-Signale f&#252;r Gamepad-Rumble und DualSense-Trigger sowie anklickbare Live-TC/ABS-Anzeigen direkt im ACC-HUD.</li>
+        <li>Virtuelles Fahren (N&#252;rburgring Nordschleife): Rasen-Durchstiche auf steilen Streckenabschnitten vollst&#228;ndig behoben (feines 8x8-Gel&#228;nderaster direkt unter der Fahrbahn, st&#228;rkere Untergrund-Absenkung, Ausblenden verdeckter Unterbahn-Dreiecke und strengere Grasb&#252;schel-Freihaltung -&gt; 0 Durchstiche &#252;ber alle 20,7 km) sowie massiv verdichteter Eifelwald beidseitig direkt hinter den Leitplanken (ca. 4.900 voll belaubte Fichten und Laubb&#228;ume links und rechts mit 12x12-Frustum- und Entfernungs-Culling bei konstant 60 FPS in Ultra).</li>
+        <li>Virtuelles Fahren (N&#252;rburgring Nordschleife): Beidseitig dichter Eifelwald links und rechts entlang der gesamten 20,7-km-Runde (&#252;ber 2.500 B&#228;ume mit Entfernungs-Culling f&#252;r fl&#252;ssige 60 FPS), authentischer verwitterter Eifelasphalt mit dunklen Doppel-Reifenspuren, gl&#228;nzenden Teernaht-Flicken und wechselnden Sanierungsabschnitten sowie echte zweigeteilte Steilkurven im Caracciola-Karussell (18&#176;) und Kleinen Karussell (13&#176;) mit flacherem Au&#223;en-Asphalt und abgesenkter, segmentierter Betonplatten-Innenschale inklusive Querfugen und Ultra-Normalenkarte.</li>
+        <li>Virtuelles Fahren: Neue echte Rennstrecke N&#252;rburgring Nordschleife (WIP) aus OpenStreetMap (Relation 38566) und Copernicus-H&#246;henprofil (EU-DEM 25 m) im 1:1-GT3-Ma&#223;stab. Sie bietet die komplette ~20,7 km lange Schleife im Uhrzeigersinn mit ~283 m echtem H&#246;henunterschied (Breidscheid bis Hohe Acht), Querneigung in den Kurven inklusive der &#252;berh&#246;hten Steilkurven Caracciola-Karussell und Kleines Karussell, klassischen rot-wei&#223;en Randsteinen mit Kunstrasen, Kiesbetten, T13-Start/Ziel mit rechter Boxengasse, durchgehenden Leitplanken und Fangz&#228;unen sowie &#252;ber 1.000 Eifelwald-B&#228;umen und eigener 3D-Szenerie (Startampel-Gantry an T13, Streckenbr&#252;cken, Streckenposten und 110 OSM-Geb&#228;ude).</li>
+        <li>Internet Multiplayer &amp; virtuelles HUD: Deine eigene Strecke im Editor bleibt jetzt dauerhaft erhalten und als Fallback-Strecke gesch&#252;tzt &#8211; das Beitreten zu einem Mehrspieler- oder Tagesraum (DAY24/DAYGT) &#252;berschreibt deine gespeicherte Editor-Strecke nicht mehr und stellt sie beim Verlassen des Raums samt Solo-Streckenwahl wieder her. Au&#223;erdem wurde der Info-Kasten oben links im virtuellen Online-Fahren (Serverstatus, Mitspieler, Fahrzeugmodell und Rundenzeiten) sauber ins Raster eingepasst, sodass keine Texte oder Zeiten mehr &#252;ber den Rand hinausragen.</li>
+        <li>Internet Multiplayer: Jetzt zwei feste Trainingsr&#228;ume auf t&#228;glich wechselnden gebauten Carrera-Strecken mit Boxengasse &#8211; T&#228;gliches Training (Pacejka, DAY24) mit erzwungenem Pacejka-Fahrgef&#252;hl und T&#228;gliches Training (GT3, DAYGT) mit erzwungenem GT3-Fahrgef&#252;hl, jeweils mit erzwungenem Spritverbrauch und Reifenverschlei&#223;. Vor dem Erstellen eines eigenen Raums kannst du jetzt w&#228;hlen, was f&#252;r alle erzwungen wird (Fahrgef&#252;hl, Spritverbrauch, Reifenverschlei&#223;, Streckenumgebung, Fahrzeug; die Strecke ist immer identisch; Solo-Einstellungen der G&#228;ste bleiben unber&#252;hrt). Unterscheiden sich die gefahrenen Fahrzeuge, wird das Fahrzeugmodell zu den Zeiten gespeichert und in der Anzeige mitgef&#252;hrt. Au&#223;erdem zeigt das Mehrspieler-Men&#252; jetzt eine kompakte Layout-Vorschau der Strecke in Raumliste, Raum-&#220;berblick und vor dem Erstellen.</li>
+        <li>Internet Multiplayer: Neuer fester Trainingsraum T&#228;gliches Training (DAY24) f&#252;r bis zu 8 virtuelle Fahrer mit t&#228;glich wechselnden langen und abwechslungsreichen Strecken; Rundenzeiten werden wie gewohnt f&#252;r Streckenzeiten und Challenges gespeichert. Im virtuellen Fahren sitzen Server-Status und Mitspieler jetzt im gleichen Format direkt im Info-Kasten oben links. Au&#223;erdem integriert (von Gnen54): neues Auto VW Fusca 1500 Oettinger (mit eigenem Boxer-4-Klang), VW K&#228;fer 1303 RS mit Innenraum, Fahrer, Lenkrad, Fahrerkamera und Sportfahrwerk sowie dreistufige R&#252;ckspiegel (Aus, Innenspiegel, zwei runde Au&#223;enspiegel mit Chromrand).</li>
+        <li>Im virtuellen Mehrspieler &#252;bernehmen G&#228;ste jetzt die Streckenumgebung des Hosts (Boden wie Rasen oder Eiche, Fahrbahnbelag, Tageszeit, Bew&#246;lkung, Zimmerw&#228;nde, B&#228;ume, Leitplanken, flache oder erhabene Randstreifen und Schnee), ohne ihre eigenen Solo-Einstellungen zu &#252;berschreiben. RC Stunt Copter und RC Flugzeug funktionieren jetzt im Mehrspieler (Internet und WLAN) mit synchronisierter Umgebung, 20-Hz-Positions- und H&#246;hen&#252;bertragung sowie 3D-Darstellung fliegender Mitspieler inklusive drehender Rotoren bzw. Propeller.</li>
+        <li>Virtuelles Fahren: Neue echte Rennstrecke Racepark Meppen (WIP) aus OpenStreetMap (Circuit Meppen), Copernicus-H&#246;henprofil (EU-DEM 25 m) und Satelliten-Auslaufzonen im 1:1-GT3-Ma&#223;stab. Sie bietet den echten ~2,12 km langen Kurs im Uhrzeigersinn mit Querneigung, Kiesbetten, Asphalt-Auslaufzonen, schwarz-wei&#223;en Randsteinen mit Kunstrasen und Fahrwerksrattern, linker Boxengasse, Leitplanken und Reifenstapeln sowie der markanten 3D-Szenerie mit dem 131 m hohen bemalten K&#252;hlturm, dem ehemaligen Kraftwerk, Boxengeb&#228;ude, Startampel-Gantry und OSM-Waldg&#252;rtel.</li>
+        <li>Virtuelles Fahren: Neue echte Rennstrecke Sachsenring (WIP) aus OpenStreetMap, Copernicus-H&#246;henprofil (EU-DEM 25 m) und Satelliten-Auslaufzonen im 1:1-GT3-Ma&#223;stab. Sie bietet den echten Gegen-Uhrzeigersinn-Verlauf (~3,64 km, ~33 m H&#246;henunterschied mit Omega, Wasserfall und Queckenberg), Querneigung in den Kurven, 19 Kiesbetten, Asphalt-Auslaufzonen, rot-gelbe FIA-Randsteine mit Kunstrasen und Fahrwerksrattern, linke Boxengasse mit Boxenmauer, Sicherheitsbarrieren und Reifenstapel sowie eine eigene 3D-Szenerie (Boxenanlage, runder Start- und Zielturm, gestufte Haupttrib&#252;ne, blaue Fu&#223;g&#228;ngerbr&#252;cke, Startampel-Gantry und OSM-Waldfl&#228;chen).</li>
+        <li>Mehrspieler (Internet und WLAN): Trittst du einem Raum bei, in dem bereits ein Rennen l&#228;uft, hei&#223;t der Startknopf in der Lobby, auf der FAHREN-Startkachel und im Startdialog jetzt &#8222;Rennen beitreten&#8220; statt &#8222;Rennen f&#252;r alle starten&#8220; und l&#228;sst dich direkt ins laufende Rennen einsteigen.</li>
+        <li>Online-Mehrspieler im echten Fahren verfeinert (WIP): Die normale Cockpit-Ansicht bleibt frei von einer zus&#228;tzlichen Minikarte (die virtuelle Streckenkarte mit Online-Partner und Zwilling liegt ausschlie&#223;lich im 3. Cockpit-Screen &#8222;Rennen&#8220;). Au&#223;erdem lernt der Lokale Zwilling jetzt laufend den individuellen Kurven- und Bremsstil des Online-Partners je Streckenteil mit (fr&#252;hes Anbremsen, Kurvenschwung und Herausbeschleunigen bis zum sicheren Limit bei weiterhin abgeglichener Rundenzeit) und gibt am physischen Zwillingsauto klare Lichtsignale: ruhiges Warnblinken zwischen Scheinwerfern und Bremslicht beim Randhalt w&#228;hrend eines Partner-Abflugs, kurzer Doppelblitz beim Wiederanfahren sowie Live-Spiegelung von Bremslicht und Lichthupe des Partners.</li>
+        <li>Online-Mehrspieler im echten Fahren ausgebaut (WIP): Auch ohne zweites Auto werden im echten Cockpit jetzt neben den tats&#228;chlichen Rundenzeiten aller Mitspieler live eine einklappbare virtuelle Streckenkarte mit deren wahrer Position (inklusive Startaufstellung vor dem ersten Teil und Erhalt bereits abgewunkener Fahrer im Rennergebnis) angezeigt. Optional l&#228;sst sich ein zweites verbundenes Carrera-Auto mit der Rolle "Online-Gegner (WIP)" als physischer Lokaler Zwilling zuschalten (separat schaltbar unter Optionen &gt; Online &gt; "Lokaler Zwilling auf meiner Bahn"): Er kalibriert sein Grundtempo laufend auf m&#246;glichst identische Rundenzeiten zum Online-Partner, zieht bei einem Abflug des Partners kontrolliert an den rechten Streckenrand und wartet dort sicher im Stillstand statt ebenfalls abzufliegen, zeigt auf der Karte beide Punkte (wahrer Partner und lokaler Zwilling) und blendet die Live- sowie Rundenzeit-Diskrepanz in Cockpit, Renn&#252;bersicht und Garage ein.</li>
+        <li>Internet-Mehrspieler: Der schnelle EU-Server (~30 ms, jetzt 40 Hz) hat beim Erstellen und Beitreten immer Vorrang (kein unbeabsichtigter R&#252;ckfall auf den langsamen Kompatibilit&#228;ts-Server nach WLAN- oder VPN-Wechsel), und virtuelle Mitspieler-Autos stehen und drehen sich auf Innen-/Au&#223;enspur, Randstreifen, Boxengasse sowie im Drift millimetergenau an der echten 3D-Position.</li>
+        <li>Internet Multiplayer (Lobby-Anzeige &amp; schneller Server-Wechsel): Auch in der Raum-Lobby wird der Server-Modus (z. B. zwischen Heimnetz und Gastnetz oder hinter VPN ohne TURN) jetzt ruhig als "&#252;ber Server" angezeigt statt als "&#252;ber Server &#183; Zeit&#252;berschreitung (h:... checking)" (die technische ICE-Diagnose steht im Tooltip). Ohne eingerichteten TURN-Server wechselt die ICE-Pr&#252;fung zudem schon nach 5,5 s statt 15 s in den Server-Modus.</li>
+        <li>Internet Multiplayer (Server-Modus stabilisiert): Wiederholte Neuverbindungs-Schleifen ("verbindet ..." / "Zeit&#252;berschreitung") bei blockierter Direktverbindung (NAT/Firewall ohne TURN) behoben; nach erfolgter Signalisierung wechselt der Raum einmalig und dauerhaft in den ruhigen Server-Modus, und die Anzeige oben im Fahrbild zeigt schlicht "&#252;ber Server" statt "Server &#183; Zeit&#252;berschreitung". Au&#223;erdem springen und ruckeln Mitspieler-Autos im Server-Modus auf kurvigen Strecken nicht mehr vor und zur&#252;ck: die Hochrechnung gleicht Kurvenbremsen und Herausbeschleunigen sanft aufs mittlere Reisetempo aus, die Renn-Serveruhr gleicht Netzschwankungen sprungfrei aus, und der Abruftakt im Rennen ist um 25 % schneller.</li>
+        <li>Internet Multiplayer: Ger&#228;te in unterschiedlichen Netzen und hinter Firewalls finden sich jetzt zuverl&#228;ssig gegenseitig (gemeinsame Raumliste aus EU-Server und Kompatibilit&#228;ts-Server, automatischer Beitritts-R&#252;ckfall per Raumcode sowie nahtlose Host-Br&#252;cke).</li>
+        <li>Virtuelles Fahren: Die wei&#223;en Parkstriche und die Punktreihe auf dem Boxengassen-Streckenteil werden auch bei flachen Randstreifen wieder sichtbar dargestellt.</li>
+        <li>Virtuelles Fahren: Am Hockenheimring wurden die zuf&#228;llig platzierten B&#228;ume direkt neben der Strecke entfernt; Trib&#252;nen, Boxengeb&#228;ude und der ferne Waldhorizont bleiben erhalten.</li>
+        <li>Virtuelle Grafik-Leistung in allen Modi deutlich verbessert (Ultra l&#228;uft dank nativer Full-HD-Puffer mit FXAA, direkter Spiegelmaske ohne zweiten Geometriepass und gedrosselter Umgebungs-Cubemap auch auf normalen PCs fl&#252;ssig; Sichtkegel- und Entfernungs-Culling sowie geb&#252;ndelte Fahrzeug- und Schattendrawcalls sparen bis zu 65 Prozent der Dreiecke und Zeichenaufrufe).</li>
+        <li>Virtuell: Im Modus Pacejka (wie echte CH Autos) ist der Lenkwinkel bei niedrigem Tempo auf maximal 45 Grad begrenzt. In der virtuellen Garage l&#228;sst sich neben dem Tankverbrauch jetzt auch der Reifenverschlei&#223; einstellen (Aus, 0,5x, 1x, 2x), auf langen Strecken automatisch an die Rundenl&#228;nge angepasst. Hockenheimring und Zolder fahren in GT3 und LibreCorsa jetzt ma&#223;stabsgetreu 1:1 zu Tacho, Gang und Drehzahl, mit hochaufl&#246;sendem Rennasphalt samt Gummiabrieb auf der Ideallinie, &#252;berarbeiteten Auslauf- und Kiesbett-Texturen, klaren wei&#223;en Fahrbahnlinien, Startboxen sowie rot-wei&#223;en S&#228;gezahn-Randsteinen mit Kunstrasenstreifen und sp&#252;rbarem Fahrwerksrattern. AR-Gyro l&#228;uft im Stillstand ruhiger, erkennt feinere Bodenmuster und gleicht Kamerabilder sauberer mit dem Lagesensor ab.</li>
+        <li>Virtuelles Fahren: Das Fahrgef&#252;hl &#8222;RC DRIFT&#8220; ist ausgeblendet; das Fahrgef&#252;hl &#8222;Drift&#8220; reagiert direkter, l&#228;sst sich &#252;ber das Gas feiner im Winkel steuern und f&#252;hrt die Verfolgerkamera ruhig in Fahrtrichtung mit. Die Rasen-Texturen wurden &#252;berarbeitet und werden jetzt nahtlos ohne Kachellinien dargestellt.</li>
+        <li>Virtuelles Fahren: F&#252;r den Audi RS5 ist die klassische gr&#252;n-wei&#223;-rote Rennlackierung (&#8222;Gr&#252;n / Wei&#223;&#8220;, ohne Markennamen und Startnummern) wieder w&#228;hlbar.</li>
+        <li>Virtuell: Die Carrera-Kunststoffbahn spiegelt jetzt ruhig und seidenmatt statt k&#246;rnig, sodass das Trapezmuster im Lichtglanz wie auf der echten Bahn durchschimmert. Eine gerichtete Kantengl&#228;ttung (FXAA) und volle Desktop-Aufl&#246;sung in Quality beseitigen krizzelige Kanten beim Fahren. Die Randstreifen liegen ab Werk flach mit wei&#223;em Au&#223;enrand wie im Original (auch an flachen Streckenkreuzungen ohne &#220;berlappung auf die Fahrbahn), w&#228;hrend der Randstein-Sound erhalten bleibt; unter Optionen &gt; Strecke und Umgebung lassen sich die Randstreifen auf Erhaben (3D) umstellen. Fahrzeugscheiben sehen ab Werk undurchsichtig seidenmatt wie bei den echten 1:50-Autos aus und k&#246;nnen unter Optionen &gt; Grafik &gt; Scheibent&#246;nung auf durchsichtig gestellt werden.</li>
+        <li>Virtuelles Fahren: NPCs fahren im Rennen (FAHREN, Meisterschaft, Karriere, Internet Multiplayer) nicht mehr vor dem Erl&#246;schen der Startampel los; sie bleiben auf dem Startbildschirm und w&#228;hrend aller f&#252;nf roten Lichter stehen, und die 3D-Startampel an der Strecke schaltet synchron mit.</li>
+        <li>Virtuelles Fahren mit fotorealistischer Grafik bei gleicher bis h&#246;herer Bildrate: tiefschwarze, satinierte Carrera-Kunststoffbahn mit weichem Zimmerfenster-Glanzfleck, b&#252;ndig schimmernden Randstreifen und feiner Schattenkante auf dem nat&#252;rlichen Eichenboden, kr&#228;ftiger Kontaktschatten sowie eisblaue LED-Scheinwerfer- und rot-orange R&#252;cklichtspiegelungen direkt auf der Fahrbahn (in Quality und Ultra), getrennte Materialien f&#252;r Klarlack, mattschwarze Fl&#252;gel und Reifen, metallische Felgenr&#228;nder und schieferblaue Scheiben sowie sanftes filmisches Auslaufen heller Spitzlichter.</li>
+        <li>Internet Multiplayer (EU-Server): Wenn eine Firewall zwar HTTPS/HTTP3 durchlaesst, aber TCP-WebSockets blockiert (z. B. Uninetz), haengt die App nicht mehr dauerhaft auf 'verbindet ...', sondern erkennt die Blockade ueber eine leichte Kanten-Pruefung (/ws-ping) bzw. beim ersten WebSocket-Abbruch, meldet den halboffenen Raum ab und wechselt automatisch auf Apps Script; auch 'Testen' unter Optionen &gt; Online prueft nun echte WebSocket-Verbindungen.</li>
+        <li>Internet Multiplayer nutzt ab sofort standardmaessig den kostenlosen, DSGVO-konformen Cloudflare-EU-WebSocket-Server (https://omegasim-mp.omegasim.workers.dev) fuer echte und virtuelle Autos ohne eigene Einrichtung; leeres Feld unter Optionen &gt; Online wechselt gezielt auf Apps Script zurueck. Zusaetzlich verarbeitet die Sicherungspruefung nun auch nicht-leere Text- und URL-Felder in den Optionen sauber.</li>
+        <li>ManyLaps 0.6.1: Die Online-Speichern-Abfrage und das OmegaSim-Titelbild blitzen nach dem Ladebildschirm und beim Fahrtstart nicht mehr auf; Studien 1 bis 5 fahren ohne permanentes Tankgewicht und Bremsfading deutlich direkter; in Big Five gleitet das Auto mit sanftem Regler (75 km/h, 4. Gang) und griffigerem Korridor-Lenken sauber durch die Tore, die Aussage steht unten am Bildschirm frei von Vollbild-Hinweis und Touch-Feldern, und die Torreihen liegen spuerbar naeher beieinander (70 statt 110 Einheiten).</li>
+        <li>Internet-Mehrspieler (Cloudflare EU-WebSocket-Server, WIP): Neuer kostenloser, DSGVO-konformer Cloudflare-Workers-Server mit EU-Durable-Objects (jurisdiction 'eu') und WebSocket-Hibernation unter tools/cf-multiplayer/ fuer virtuelle Autos (~30 Hz) und echte Autos (~45-ms-BLE-Takt, sofort bei Kachelwechsel). Alle Raumdaten liegen ausschliesslich im Arbeitsspeicher (RAM), ohne Datenbank-/Disk-Speicherung, ohne Server-Logs, ohne Cookies und ohne IP-Weitergabe an Mitspieler; verlaesst der Host den Raum, wird er sofort geloescht. Im Client uebernimmt der EU-Server automatisch Server-Browser, Raum-Start/Plan/Stand/Meisterschaft und Positionssynchronisation ganz ohne Apps-Script-Polling, zeigt live 'EU-Server &#183; XX ms' in Lobby, virtuellem HUD und echtem Cockpit, passt die DSGVO-Zustimmung und Erklaerung an und faellt bei Ueberlastung (HTTP 429/503) oder leerer URL unter Optionen &gt; Online ('EU-Mehrspieler-Server URL' mit Testknopf) nahtlos auf Apps Script zurueck.</li>
+        <li>Internet-Mehrspieler (WebRTC &amp; echtes Fahren): Wiederholte Zeit&#252;berschreitungen beim Verbindungsaufbau (z. B. PC-Browser als Host und Handy-APK als Gast) behoben. Eingehende WebRTC-Signale kommen jetzt direkt Huckepack in der Antwort von sig_send zur&#252;ck, der Host ruft in der Lobby doppelt so schnell ab (1,5 s), das ICE-Sammeln l&#246;st fr&#252;h nach dem ersten STUN-/TURN-Kandidaten auf ohne Kandidaten zu verlieren, und ein zweiphasiges Zeitlimit (20 s Signalisierung plus frische 15 s rein f&#252;r ICE nach Offer/Answer) bricht laufende Verbindungen nicht mehr zu fr&#252;h ab. SDP-Fehler werden getrennt von Zeit&#252;berschreitungen gemeldet, und die Lobby zeigt kompakte ICE-Diagnosewerte. Neu: optionale TURN-Relay-Unterst&#252;tzung &#252;ber Apps-Script-Skripteigenschaften (Cloudflare Realtime TURN oder eigener TURN-Server) sowie lokale TURN-Felder unter Optionen &gt; Online (WIP); Lobby und HUD unterscheiden direkt, Relay und Server. Im echten Fahren nutzt WebRTC jetzt einen leichten 45-ms-Sendetakt (sofort bei Kachelwechsel, ohne den BLE-Takt zu ber&#252;hren), f&#252;ttert Online-Gegner mit geringer Verz&#246;gerung (60-150 ms) und zeigt das Live-Verbindungszeichen auch im echten Cockpit.</li>
+        <li>Training und Grafik: Training l&#228;uft wieder unbedingt ohne Zeitlimit (auch im Internet- und WLAN-Mehrspieler sowie im Server-Browser). Quality-Modus sp&#252;rbar schneller bei unver&#228;nderter Optik: 1024er Schattenkarte am Rechner (Ultra bleibt 2048), Schatten-PCF ohne Wurzel je Pixel (8/6 Abtastungen, Ultra 16), 2-Pass-Bloom, Culling nicht sichtbarer Autos, WebGL-Zustandscache sowie DPR- und Pixelbudget-Grenze (1,6 MP). Internet-Mehrspieler: Wenn der Host einen Raum verl&#228;sst oder die Seite schlie&#223;t, wird der Raum sofort geschlossen und verschwindet aus Raumliste und Code. WebRTC-Direktverbindung zuverl&#228;ssiger (Angebote vor dem Lobby-Abruf angenommen, fr&#252;he ICE-Kandidaten gepuffert, ICE-Pakete auf 6 begrenzt, Wiederholungen bei Drosselung, Cloudflare-STUN, Uhr-Ping &#252;ber den Positionskanal, Neu-verbinden-Knopf und konkreter Grund bei Server-R&#252;ckfall sowie kleine Verbindungsanzeige im virtuellen HUD). Genaues Vorw&#228;rtstempo direkt aus dem Physikschritt f&#252;r alle Modi (GT3, LibreCorsa, Pacejka, freie Ma&#223;stab-Strecken) und schneller 50/60-ms-LAN-Takt im virtuellen WLAN-Mehrspieler.</li>
+        <li>Internet Multiplayer (WIP): Deutlich geringere Verz&#246;gerung bei direkter WebRTC-Verbindung (Ziel 30 bis 80 ms &#252;ber das Internet, unter 50 ms lokal): eigener P2P-Uhrabgleich direkt gegen die Host-Uhr (v&#246;llig unabh&#228;ngig von langsamen Apps-Script-Antworten), 50 Hz Sendetakt mit R&#252;ckstau-Schutz, momentanes Tempo direkt aus der virtuellen Fahrphysik ohne Differenzen-Nachlauf und schnellere Gl&#228;ttung bei frischen Direktproben (Relais und WLAN bleiben sanft). Au&#223;erdem wird die Strecke des Hosts jetzt auf Gastger&#228;ten erzwungen (freie Strecken samt Gegenrichtung sowie gebaute Bahnen per Code, bei virtuellem Host inklusive automatischem Wechsel in den virtuellen Modus) und das Problem behoben, dass ein Gast-Handy beim Rennstart des Hosts nicht losfuhr (zur&#252;ckgesetzte Rennnummer bei Raumwechsel, P2P-Startzeit in der Host-Uhr, robusteres SDP-Trickling und Schlie&#223;en offener Dialoge). Kein neues Apps Script n&#246;tig.</li>
+        <li>Online-Gegner im echten Fahren (WIP): Fahren im Internet- oder WLAN-Mehrspieler zwei echte Autos auf genau derselben Strecke (gleicher Streckencode), kann eines deiner eigenen Carrera-Autos in der Garage die neue Rolle "Online-Gegner (WIP)" bekommen und dem fernen Mitspieler direkt auf deiner Matte hinterherfahren. Ein geschlossener Temporegler &#252;ber dem normalen NPC-Fahren (mit Kurven- und Haarnadeldeckel, sicherem Profil und Abgangsschutz, nie r&#252;ckw&#228;rts) schlie&#223;t den Abstand zur gegl&#228;tteten Position aus den Proben des Gegners (direkt &#252;ber WebRTC mit rund 20 Hz, &#252;ber das Relais oder per WLAN-Mehrspieler) und h&#228;lt sauber an, wenn die Proben ausbleiben. Ferne Mitspieler auf derselben Strecke erscheinen au&#223;erdem mit Namen, eigenem Online-/WLAN-Zeichen und ihren gemeldeten Rundenzeiten auf Karte, Cockpit-&#220;bersicht, Rangliste, Ergebnis und Info-Screen, ohne Kollision, Strafen oder lokales Gelb f&#252;r dein eigenes Auto. Abschaltbar unter Optionen &gt; Online &gt; "Online-Gegner als Auto zeigen" (Standard an; kein neues Apps Script und kein Host-Update n&#246;tig).</li>
+        <li>Internet Multiplayer (WIP) ausgebaut: direkte WebRTC-Sternverbindung zum Host (Datenkanal mit ~20 Hz f&#252;r Position, Lenkung, Bremse und Licht, zuverl&#228;ssiger Kanal f&#252;r Start, Plan, St&#228;nde und Meisterschaft) mit automatischem R&#252;ckfall auf den Server nach 8 s (Anzeige "direkt" oder "&#252;ber Server" je Spieler) und Hostwechsel; Signalisierung &#252;ber den Raumcode (Apps Script neu bereitstellen). Neuer Server-Browser (WIP) f&#252;r offene &#246;ffentliche R&#228;ume (&#246;ffentlich als Vorgabe oder privat nur per Code) mit Strecke, Spielerzahl, Fahrart, Status/Rennfortschritt (Lobby, Runde oder Restzeit, beendet) und Alter, nur aktiv solange ge&#246;ffnet. Im Raum stehen jetzt ein live aktualisierter Raum&#252;berblick (Strecke, Fahrzeugeinstellungen, Renn&#252;berblick) und der Meisterschafts-Start f&#252;r den Host (echt und virtuell, mit &#220;bernahme von Strecke, Preset, Ballast und Tabellenstand f&#252;r alle G&#228;ste). Die Kachel "Internet Multiplayer" steht im Mehrspieler-Men&#252; jetzt an erster Stelle; der Zustimmungstext erkl&#228;rt ehrlich, dass bei direkter Verbindung die anderen Ger&#228;te im Raum technisch die IP-Adresse erfahren (in der App nie angezeigt).</li>
+        <li>Internet Multiplayer virtuell (WIP) repariert: Der Host bestimmt die Strecke aus dem FAHREN-Men&#252; (auch freie Strecken wie T&#246;rnerschleife 2.0, Gegenrichtung oder gebaute Bahnen per Code); alle virtuellen G&#228;ste laden automatisch genau diese Strecke (kein falsches &#8222;andere Strecke&#8220; mehr), und das Ger&#228;t des Hosts startet selbst mit in das Rennen. Die Kachel &#8222;Rennen f&#252;r alle starten&#8220; erscheint f&#252;r den Host auch im FAHREN-Men&#252; und zeigt bis zur Startampel ein Ladesymbol (kein Doppeldruck). Der Knopf &#8222;Rennen beendet &#8211; Ergebnis ansehen&#8220; sitzt jetzt immer sichtbar unter der Kopfzeile. Sinnvolle Startaufstellung f&#252;r alle Teilnehmer: Spieler 1 (Host) auf der Pole, die anderen versetzt dahinter (abwechselnd rechts und links mit Abstand), NPCs hinter den Spielern. Beide Richtungen sichtbar (Host und Gast sehen sich gegenseitig, Streckeninfo wird im Raum laufend aktualisiert), deutlich kleinerer Lag durch schnelleres Abrufen, frische Probe je Aufruf und weiches Hochrechnen (Dead Reckoning, nie r&#252;ckw&#228;rts), und Synchronisation von Lenkwinkel, Bremslicht, Scheinwerfern und Lichthupe (auch im WLAN-Mehrspieler; kein neues Apps Script n&#246;tig).</li>
+        <li>Drivatare: NPCs fahren jetzt die Rundenzeit ihres Drivatars. Echte NPCs regeln ihr Tempo je Bahnteil auf die Zeiten der Person (nach einer Lernrunde auf etwa 3 % genau), auch schneller als ihre Stufe, h&#246;chstens bis zum MAX-Tempo. Schafft das Auto die Zeit nicht, f&#228;hrt es am Limit, und das KI-Fenster sagt es. Virtuelle NPCs mit Drivatar treffen die Zeit ab der zweiten Runde (vorher erst ab der vierten).</li>
+        <li>ManyLaps 0.6.0: Nur noch Englisch (kein Sprachwechsel, auch nicht in den OmegaSim-Menues). Big Five zuerst im Portal. Big Five Studie: Probefahrt nur durch die Tore 1, 5, 3, Tor-Reihen naeher beieinander (110 statt 150 Einheiten, immer noch gut 3 Sekunden zum Lesen und Lenken bei Tempo 60), die Aussage steht als ein ganzer Satz und wird nie abgeschnitten (auch auf kleinen Handys), weiche Tore ohne harte Kanten, am Ende ein grosses gruenes Zieltor, Auto-Anzeige (Tempo, Gang, Drehzahl) ausgeblendet. Ladeanimation: eine sich drehende Felge statt des Streckenteils.</li>
+        <li>Mehrspieler virtuell (WIP): Die anderen Spieler (WLAN und Internet Multiplayer) sind in der virtuellen Fahrt jetzt keine durchsichtigen Autos mehr, sondern fahren undurchsichtig mit Licht und Schatten wie die NPCs, in ihrem Auto mit ihrer Lackierung. &#220;ber jedem Auto schwebt ein halbdurchsichtiges Namensschild mit dem Namen des Spielers (h&#246;chstens 16 Zeichen), immer zur Kamera gedreht, in jeder Kamera und im geteilten Bildschirm; die Gr&#246;&#223;e passt sich der Entfernung an, sehr weit weg und hinter der Kamera ist es ausgeblendet. Wie bisher ohne Kollision, keine NPCs und ohne Einfluss auf deine Wertung.</li>
+        <li>Automatikgetriebe (echt und virtuell, auch Drift): Beim Bremsen schaltet die Automatik jetzt rechtzeitig herunter (die Drehzahl bleibt beim Anbremsen etwa zwischen 4700 und 7500 U/min statt bis 4200 abzufallen), und wer danach Gas gibt, ist im passenden Gang. Unter viel Gas schaltet sie bei niedriger Drehzahl herunter (Kickdown). Ausrollen und Teilgas bleiben wie bisher. ManyLaps Big Five: Das Auto schaltet trotz Tempogrenze in h&#246;here G&#228;nge.</li>
+        <li>WLAN-Mehrspieler virtuell (WIP): Wer virtuell f&#228;hrt, sieht die anderen Mitspieler auf derselben Strecke (gleicher Streckencode) jetzt als durchsichtige Autos mit ihrem Auto, ihrem Lack und ihrer Lackierung, ohne Kollision und fl&#252;ssig wie im Internet Multiplayer. Wer echt auf derselben Strecke f&#228;hrt, erscheint als V5R. Daf&#252;r meldet die App in der virtuellen Fahrt ihre Position viermal je Sekunde an den Host, auch ohne Info-Screen; ein Host-Update ist nicht n&#246;tig (PC und Android-App). Der Knopf Mehrspieler in der Autos-Kachel unter FAHREN ist jetzt auch im Modus Virtuell da und mit dem Gamepad erreichbar, und die Mehrspieler-Seite erkl&#228;rt dort, dass alle drei Wege virtuell gehen und zwei Gamepads beim Start den geteilten Bildschirm ergeben.</li>
+        <li>ManyLaps: Neue Studie 6, Die Big Five im Auto. In einem langen Korridor beantwortest du die 20 Aussagen des Mini-IPIP, indem du durch eines von f&#252;nf Toren f&#228;hrst (1 = stimme gar nicht zu bis 5 = stimme voll zu). Vorher pr&#252;ft eine Probefahrt durch die Tore 1, 5, 1, 2, 3, 4, ob du das gew&#252;nschte Tor triffst. Bremsen und Anhalten ist jederzeit erlaubt. Am Ende siehst du deine f&#252;nf Werte mit Prozentr&#228;ngen und 95 % Bereichen.</li>
+        <li>Internet Multiplayer (WIP): Unter Mehrspieler gibt es jetzt eine dritte Kachel. Ein Raumcode reicht, kein gemeinsames WLAN und kein VPN n&#246;tig, und niemand sieht die IP-Adresse der anderen (alles l&#228;uft &#252;ber den Server der Online-Zeiten). Jeder f&#228;hrt auf seiner eigenen Strecke, echt oder virtuell, mit gemeinsamem Start, Live-Rangliste und gemeinsamer gelber Flagge. Virtuell sieht man die anderen auf derselben Strecke als Geister ohne Kollision.</li>
         <li>Virtuell: Der wei&#223;e Streifen am Horizont ist weg (Baumring tiefer, weniger Dunst am Fu&#223;). Die Grafikstufe Hoch zeigt die Bahn glatter und dunkler. Der Porsche Rot / Gold mit Drache ist dunkler rot, hat goldene Felgen und stark gl&#228;nzenden Lack. Mustang und Porsche bieten nur noch ihre Lackierungen an, keine Einfarbigen mehr.</li>
         <li>Virtuell: Der Audi RS5 hat vier neue Lackierungen nach euren Fotos (Wei&#223; / Rot als Vorgabe, Schwarz / Rot, Rot / Wei&#223;, Blau / Neongelb), ohne Markennamen. Andere Farben gibt es f&#252;r ihn nicht mehr.</li>
         <li>Streckenzeiten: Eine Boxengasse z&#228;hlt jetzt wie zwei Geraden, Strecken, die sich nur darin unterscheiden, teilen sich die Zeiten. Liegt Start/Ziel woanders, bleiben die Zeiten getrennt. Ohne eigene Strecke f&#228;hrt Virtuell auf der echten Strecke mit den neuesten Zeiten (mit Boxengasse vor dem Ziel).</li>
@@ -10972,36 +11111,11 @@
        mitfaehrt und ueber welche Leitung. Als erste Karte in den Renneinstellungen
        schob er ausserdem Rennmodus, Rundenlogik und Ergebnisse unter den Rand. -->
   <section class="tabpage" id="tab-mp">
-    <!-- BESTELLT: "In Mehrspieler Menü: erstmal weitere Kacheln für die Modi: Über PC mit
-         Python, Über Android App, und dann darunter jeweils die Einstellungen". Beitreten,
-         Status und Rangliste gehoeren zu beiden Wegen: der Block #mp-gemeinsam wandert beim
-         Oeffnen in die jeweilige Unterseite (51-konsole.js) - so gibt es jede id nur einmal. -->
-    <div class="card subpage-home" id="sub-home-mp">
-      <h2>WLAN Mehrspieler <span class="wip-tag">experimentell</span></h2>
-      <p class="muted">
-        Mehrere Telefone, jedes mit eigenem Auto, eine gemeinsame Rangliste. Host ist entweder
-        ein PC mit einem kleinen Python-Programm oder ein Telefon mit der Android-App.
-      </p>
-      <!-- BESTELLT: "In Mehrspieler schreib dazu: Mehrspieler ist aktuell noch in der
-           Entwicklung und funktioniert nicht fehlerfrei." -->
-      <p class="mp-warnung">Mehrspieler ist aktuell noch in der Entwicklung und funktioniert nicht fehlerfrei.</p>
-
-      <!-- v1.0.22 BESTELLT: "Android App an erster Stelle und beides groesser". -->
-      <div class="misc-grid mp-wege">
-        <button class="misc-tile subpage-open" data-sub="mp-app">
-          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="15" y="4" width="18" height="40" rx="3"/><path d="M21 38h6" stroke="var(--bad)"/></svg>
-          <b>&Uuml;ber Android-App</b>
-          <span>Ein Telefon mit der App ist Host, ganz ohne PC.</span>
-        </button>
-        <button class="misc-tile subpage-open" data-sub="mp-pc">
-          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="9" width="36" height="23" rx="2"/><path d="M18 40h12M24 32v8" stroke="var(--bad)"/></svg>
-          <b>&Uuml;ber PC mit Python</b>
-          <span>Der PC tr&auml;gt die Rangliste, die Telefone treten im WLAN bei.</span>
-        </button>
-      </div>
-    </div>
+    <!-- v1.8.276 BESTELLT: Klick auf Mehrspieler fuehrt direkt zum Server-Browser (#sub-mp-inet);
+         die Auswahl mit den 3 Typen (Internet, Android-App, PC mit Python) steht unter Optionen -> Mehrspieler (#sub-opt-zwei). -->
+    <div class="card subpage-home" id="sub-home-mp" hidden></div>
     <div class="card subpage" id="sub-mp-pc">
-      <button class="misc-back subpage-back" data-sub="">&larr; Mehrspieler</button>
+      <button class="misc-back subpage-back" data-tab="options" data-sub="opt-zwei">&larr; Mehrspieler</button>
       <h2>&Uuml;ber PC mit Python</h2>
       <!-- ---- DIE ANLEITUNG, UND WARUM SIE HIER STEHT --------------------------------
            Das Skript war bisher nur als Fliesstext erwaehnt: kein Link, nichts zum
@@ -11103,7 +11217,7 @@
       <div class="mp-platz"></div>
     </div>
     <div class="card subpage" id="sub-mp-app">
-      <button class="misc-back subpage-back" data-sub="">&larr; Mehrspieler</button>
+      <button class="misc-back subpage-back" data-tab="options" data-sub="opt-zwei">&larr; Mehrspieler</button>
       <h2>&Uuml;ber Android-App</h2>
       <p class="muted" id="mp-app-hinweis">Nur in der Android-App: dieses Telefon wird Host, die anderen finden es im WLAN. Im Browser geht das nicht &ndash; dort den Weg &uuml;ber den PC nehmen. Wer im Browser mitspielen will, braucht f&uuml;r das Auto die App (Web Bluetooth verlangt einen secure context; das APK hat das eingebaut).</p>
       <!-- NUR IN DER ANDROID-APP: dieses Telefon wird Host, ohne PC. -->
@@ -11120,6 +11234,80 @@
         <div id="mp-gefunden" class="mp-gefunden"></div>
       </div>
       <div class="mp-platz"></div>
+    </div>
+    <!-- v1.8.105/v1.8.162: Internet Multiplayer (97c-internet.js). Direkte WebRTC-Sternverbindung mit Server-Rueckfall, Raumliste, Raumueberblick und Meisterschaften. -->
+    <div class="card subpage" id="sub-mp-inet">
+      <button type="button" class="misc-back" id="im-zurueck">&larr; Fahren</button>
+      <h2>Internet Multiplayer <span class="wip-tag">WIP</span>
+        <button type="button" class="opt-info-btn" id="im-erkl-knopf" aria-label="Erklärung anzeigen">i</button></h2>
+      <div class="mp-erkl" id="im-erkl" hidden>
+        <p class="muted">Jeder f&auml;hrt auf seiner eigenen Bahn oder virtuell, alle sehen die Zeiten der anderen. Der Host startet das Rennen (oder eine Meisterschaft), die Ampel kommt &uuml;berall zur selben Zeit.</p>
+        <p class="muted">Nach M&ouml;glichkeit verbinden sich die Ger&auml;te direkt mit dem Host (WebRTC, geringe Verz&ouml;gerung); klappt das im Netz nicht, l&auml;uft es automatisch weiter &uuml;ber den Server der Online-Zeiten. Bei einer direkten Verbindung erfahren die Ger&auml;te der anderen Spieler im Raum technisch deine IP-Adresse (sie wird in der App nie angezeigt). Google sieht die Server-Anfragen wie bei den Online-Zeiten. Alle Raumdaten liegen nur vor&uuml;bergehend im Zwischenspeicher (h&ouml;chstens 1 Stunde).</p>
+        <p class="muted">&Ouml;ffentliche R&auml;ume erscheinen in der Raumliste; private R&auml;ume sind nur mit Raumcode erreichbar. Gleiche Strecke wird gewertet, eine andere Strecke steht mit dem Vermerk darunter. In der virtuellen Fahrt siehst du die Autos der anderen auf derselben Strecke mit ihrem Namen dar&uuml;ber, ohne Kollision.</p>
+      </div>
+      <div id="im-aussen">
+        <div class="row" style="gap:10px; flex-wrap:wrap; align-items:flex-end">
+          <button type="button" class="primary" id="im-neu">Raum erstellen</button>
+          <label class="small">Raumname <input type="text" id="im-raumname" maxlength="24" autocomplete="off" placeholder="optional" data-preset-skip></label>
+          <label class="small im-pub-wahl"><input type="checkbox" id="im-pub" checked> &Ouml;ffentlich</label>
+        </div>
+        <!-- v1.8.267 BESTELLT: Optionen vor dem Erstellen, was fuer alle erzwungen wird (Strecke immer identisch). -->
+        <div class="im-zwang-box" id="im-zwang-vorher">
+          <div class="im-zwang-kopf"><span>F&uuml;r alle erzwingen</span> <span class="im-badge">Strecke: immer identisch</span> <span class="im-vorher-strecke" id="im-vorher-strecke" data-i18n-skip></span></div>
+          <div class="im-zwang-liste">
+            <label class="small im-force"><input type="checkbox" id="im-zw-fg" checked> Fahrgef&uuml;hl</label>
+            <label class="small im-force"><input type="checkbox" id="im-zw-spr"> Spritverbrauch</label>
+            <label class="small im-force"><input type="checkbox" id="im-zw-rei"> Reifenverschlei&szlig;</label>
+            <label class="small im-force"><input type="checkbox" id="im-zw-umg" checked> Streckenumgebung</label>
+            <label class="small im-force"><input type="checkbox" id="im-zw-auto"> Fahrzeug</label>
+          </div>
+        </div>
+        <div class="row" style="gap:10px; flex-wrap:wrap; align-items:flex-end; margin-top:8px">
+          <label class="small">Raumcode <input type="text" id="im-code-feld" maxlength="7" autocomplete="off" data-i18n-skip data-preset-skip></label>
+          <button type="button" id="im-bei">Raum beitreten</button>
+        </div>
+        <!-- v1.8.162 BESTELLT: Server-Browser mit Status und Rennfortschritt. -->
+        <div class="im-browser" id="im-browser">
+          <div class="im-browser-kopf">
+            <h3>Offene R&auml;ume <span class="wip-tag">WIP</span></h3>
+            <button type="button" id="im-liste-neu">Aktualisieren</button>
+          </div>
+          <div class="muted" id="im-liste-info" data-i18n-skip></div>
+          <table class="cm-tab im-browser-tab">
+            <thead><tr><th>Raum</th><th>Strecke</th><th>Spieler</th><th>Fahrt</th><th>Status</th><th>Alter</th><th></th></tr></thead>
+            <tbody id="im-liste" data-i18n-skip><tr><td colspan="7" class="muted">Keine offenen R&auml;ume.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+      <div id="im-innen" hidden>
+        <div class="im-code-zeile">Raumcode <b id="im-code" data-i18n-skip></b> <button type="button" id="im-code-kopieren">Kopieren</button> <span class="im-badge" id="im-vis" data-i18n-skip></span></div>
+        <div class="muted" id="im-plan" data-i18n-skip></div>
+        <!-- v1.8.162/v1.8.267 BESTELLT: Strecke (mit Layout-Vorschau), Fahrzeugeinstellungen und Rennueberblick im Raum anzeigen. -->
+        <div class="im-ueberblick" id="im-ueberblick" data-i18n-skip>
+          <div class="im-ov-karte"><div class="im-ov-k" id="im-ov-k-strecke">Strecke</div><div class="im-ov-strecke-zeile"><span class="im-ov-mini" id="im-ov-strecke-mini" hidden></span><div class="im-ov-v" id="im-ov-strecke">&ndash;</div></div></div>
+          <div class="im-ov-karte"><div class="im-ov-k" id="im-ov-k-auto">Fahrzeugeinstellungen</div><div class="im-ov-v" id="im-ov-auto">&ndash;</div></div>
+          <div class="im-ov-karte"><div class="im-ov-k" id="im-ov-k-rennen">Renn&uuml;berblick</div><div class="im-ov-v" id="im-ov-rennen">&ndash;</div></div>
+        </div>
+        <div class="im-meister" id="im-meister" hidden data-i18n-skip></div>
+        <table class="cm-tab"><thead><tr><th></th><th>Fahrer</th><th>Fahrt</th><th>Auto</th><th>Strecke</th><th>Verbindung</th></tr></thead>
+          <tbody id="im-lobby" data-i18n-skip></tbody></table>
+        <div class="row" style="gap:10px; flex-wrap:wrap; align-items:center; margin-top:8px">
+          <button type="button" class="primary" id="im-start">Rennen für alle starten</button>
+          <button type="button" id="im-zuschauen" hidden>Zuschauen</button>
+          <button type="button" id="im-meister-knopf">Meisterschaft <span class="wip-tag">WIP</span></button>
+          <button type="button" id="im-ende">Rennen für alle beenden</button>
+          <div class="im-zwang-liste im-force-gruppe" id="im-force-zeile">
+            <label class="small im-force" title="Die Strecke des Hosts gilt immer für alle; zusätzlich Fahrgefühl auf alle setzen"><input type="checkbox" id="im-force-preset" checked> Fahrgef&uuml;hl erzwingen</label>
+            <label class="small im-force"><input type="checkbox" id="im-in-zw-spr"> Spritverbrauch</label>
+            <label class="small im-force"><input type="checkbox" id="im-in-zw-rei"> Reifenverschlei&szlig;</label>
+            <label class="small im-force"><input type="checkbox" id="im-in-zw-umg" checked> Streckenumgebung</label>
+            <label class="small im-force"><input type="checkbox" id="im-in-zw-auto"> Fahrzeug</label>
+          </div>
+          <button type="button" id="im-p2p-neu" hidden>Neu verbinden</button>
+          <button type="button" class="warn" id="im-weg">Raum verlassen</button>
+        </div>
+      </div>
+      <div class="muted" id="im-status" style="margin-top:8px" data-i18n-skip></div>
     </div>
     <!-- Gemeinsam fuer beide Wege: beitreten, Status, Rangliste. -->
     <div id="mp-gemeinsam">
@@ -11163,6 +11351,9 @@
         Ueberfahrt startet die Uhr, erst die zweite ergibt eine Zeit. Nach drei Ueberfahrten
         stehen also zwei Runden da. Bei Gleichstand fuehrt, wer zuerst dort war.
       </p>
+      <!-- v1.8.130 BESTELLT: "Multiplayer for virtual driving (where you see each other's cars with the correct livery)
+           should also work" (97d-wlan-geister.js). -->
+      <p class="muted" style="font-size:11.5px"><span class="wip-tag">WIP</span> In der virtuellen Fahrt siehst du die anderen auf derselben Strecke (gleicher Streckencode) in ihrem Auto mit ihrer Lackierung und ihrem Namen darüber, ohne Kollision. Dafür geht in der virtuellen Fahrt viermal je Sekunde deine Position auf der Strecke an den Host, auch ohne Info-Screen.</p>
       </div>
     </div>
   </section>
@@ -11291,8 +11482,8 @@
       <!-- Ab hier senkrecht, in derselben Form wie die Optionen: eine Zeile je Einstellung,
            Beschriftung links, Bedienelement rechts. Vorher standen acht Einstellungen in
            zwei waagerechten Reihen, und auf dem Telefon brachen sie unvorhersehbar um. -->
-      <div class="opt-row"><div class="opt-label"><span id="race-limit-label">Minuten</span>
-          <small>Beim Training und bei Bestzeit: 0 hei&szlig;t ohne Ende.</small></div>
+      <div class="opt-row"><div class="opt-label"><span id="race-limit-label">ohne Limit</span>
+          <small>Training l&auml;uft ohne Limit; bei Time Attack hei&szlig;t 0 ohne Ende.</small></div>
         <span class="num-steuer"><button class="num-minus" type="button" aria-label="Minus eins">&#8722;</button><input type="number" id="race-limit" value="0" min="0" max="120" step="1" style="width:84px"><button class="num-plus" type="button" aria-label="Plus eins">+</button></span></div>
       <div class="opt-row"><div class="opt-label">Sektoren
           <span class="wip-tag">experimentell</span>
@@ -11971,6 +12162,11 @@
           <option value="klassiker">Klassiker: Walnuss und Chrom</option>
           <option value="mokamit">Mokamit: Digital Dash (WIP)</option>
         </select></div>
+      <!-- v1.9.5 BESTELLT: "Den 2. Screen des echten Cockpits (Pit-Planung) bitte ausblenden und in erweiterten Optionen die
+           Moeglichkeit zum Einblenden geben." Nicht in OPT_WICHTIG: nur in der Ansicht Erweitert. -->
+      <div class="opt-row"><div class="opt-label">Boxenschirm im Cockpit <span class="wip-tag">WIP</span>
+          <small>Der zweite Cockpit-Schirm zum Planen des Boxenstopps (Reifen, Tanken, Reparatur). Aus (Vorgabe): Er wird beim Bl&auml;ttern &uuml;bersprungen. Boxenstopps funktionieren in beiden F&auml;llen wie eingestellt.</small></div>
+        <label class="tgl"><input type="checkbox" id="setting-cockpit-boxschirm" data-preset-skip><span></span></label></div>
       <div class="opt-row"><div class="opt-label">Regenradar<small>Das Regenradar im Cockpit. Aus: die Kachel
           bleibt leer und das Radar wird gar nicht gezeichnet &ndash; das spart Rechenzeit auf schwachen Handys.</small></div>
         <label class="tgl"><input type="checkbox" id="setting-wx-radar" checked><span></span></label></div>
@@ -12986,6 +13182,7 @@
           <optgroup label="Aufnahmen des Nutzers (WIP)">
           <option value="amg_gt3">AMG GT3: V8, Cross-Plane (Aufnahme)</option>
           <option value="amg_gt3_dunkel">AMG GT3: V8, dunkel (Mercedes-AMG GT)</option>
+          <option value="fusca1500">Fusca 1500 Oettinger: Boxer-4 (Gnen54)</option>
           <option value="huracan_gt3_evo">Hurac&aacute;n GT3 Evo: V10, Split-Pin (Aufnahme)</option>
           </optgroup>
         </select></div>
@@ -14540,6 +14737,31 @@
       <div class="opt-row"><div class="opt-label">Drivatare aus Online-Zeiten <span class="wip-tag">WIP</span>
           <small>An (Standard): Jede hochgeladene eigene Zeit und jede geladene fremde Spur wird ein Drivatar: die schnellste Runde mit den Zeiten je Bahnteil. In der Garage kann jeder NPC unter &bdquo;KI-Pers&ouml;nlichkeit&ldquo; einen Drivatar fahren.</small></div>
         <label class="tgl"><input type="checkbox" id="on-drivatar" data-preset-skip><span></span></label></div>
+      <!-- v1.8.166 BESTELLT: Online-Gegner als physisches Auto auf meiner Bahn und auf Karte/Rangliste/Info-Screen (97e-echt-online.js). -->
+      <div class="opt-row"><div class="opt-label">Online-Gegner als Auto zeigen <span class="wip-tag">WIP</span>
+          <small>An (Standard): Im Internet- oder WLAN-Mehrspieler erscheinen echte Mitspieler auf derselben Strecke auf Karte, Rangliste und Info-Screen. Ein eigenes Auto mit der Rolle &bdquo;Online-Gegner&ldquo; in der Garage f&auml;hrt ihnen auf deiner Bahn hinterher (ohne Kollision oder Strafen f&uuml;r dein Auto).</small></div>
+        <label class="tgl"><input type="checkbox" id="on-echt-online" checked data-preset-skip><span></span></label></div>
+      <!-- v1.8.249 BESTELLT: Optionaler physischer Lokaler Zwilling getrennt von der Zeiten-/Kartenanzeige schaltbar. -->
+      <div class="opt-row"><div class="opt-label">Lokaler Zwilling auf meiner Bahn <span class="wip-tag">WIP</span>
+          <small>An (Standard): Verbindest du in der Garage optional ein zweites echtes Auto mit der Rolle &bdquo;Online-Gegner (WIP)&ldquo;, f&auml;hrt es dem Online-Partner auf deiner Bahn als lokaler Zwilling mit Fokus auf gleiche Rundenzeiten hinterher und h&auml;lt sicher am Streckenrand, wenn der Partner bei sich von der Bahn fliegt. Aus: Nur Zeiten und Kartenposition der Mitspieler anzeigen, kein physisches Zwillingsauto steuern.</small></div>
+        <label class="tgl"><input type="checkbox" id="on-echt-zwilling" checked data-preset-skip><span></span></label></div>
+      <!-- v1.8.183 BESTELLT: Kostenloser, DSGVO-konformer Cloudflare-EU-WebSocket-Server fuer echtes & virtuelles Fahren (97c-internet.js). -->
+      <div class="opt-row"><div class="opt-label">EU-Mehrspieler-Server URL <span class="wip-tag">WIP</span>
+          <small>Optionaler Cloudflare-EU-WebSocket-Server f&uuml;r Internet Multiplayer (echte und virtuelle Autos, ~20-50 ms, ohne IP-Weitergabe an Mitspieler, nur RAM in der EU). Leer = bisheriger Apps-Script-Weg; bei &Uuml;berlastung automatischer R&uuml;ckfall.</small></div>
+        <div class="on-cf-ctrl"><input type="url" id="on-cf-url" placeholder="https://omegasim-mp....workers.dev" autocomplete="off" data-i18n-skip data-preset-skip><button type="button" id="on-cf-test" class="on-cf-test">Testen</button><span id="on-cf-status" class="muted" data-i18n-skip></span></div></div>
+      <!-- v1.8.179: Optionale lokale TURN-Relay-Felder fuer strenge NATs / Mobilfunk (nur lokal in localStorage, nie an andere Spieler). -->
+      <details id="on-turn-box">
+        <summary>Eigener TURN-Server (WebRTC-Relay) <span class="wip-tag">WIP</span></summary>
+        <div class="opt-row"><div class="opt-label">TURN-Server URL
+            <small>Optional, falls direkte WebRTC-Verbindungen durch Mobilfunk oder Router blockiert sind (kommagetrennte turn:/turns:-Adressen). Wird nur lokal auf diesem Ger&auml;t gespeichert und nie an andere Spieler gesendet.</small></div>
+          <input type="text" id="on-turn-url" placeholder="turn:server:3478" autocomplete="off" data-i18n-skip data-preset-skip></div>
+        <div class="opt-row"><div class="opt-label">TURN-Benutzer
+            <small>Optionaler Benutzername f&uuml;r den eigenen TURN-Server (nur lokal gespeichert).</small></div>
+          <input type="text" id="on-turn-user" autocomplete="off" data-i18n-skip data-preset-skip></div>
+        <div class="opt-row"><div class="opt-label">TURN-Passwort
+            <small>Optionales Passwort bzw. Zugangsdaten f&uuml;r den eigenen TURN-Server (nur lokal gespeichert).</small></div>
+          <input type="password" id="on-turn-pass" autocomplete="off" data-i18n-skip data-preset-skip></div>
+      </details>
     </div>
     <div class="card subpage" id="sub-opt-stats">
       <button class="misc-back subpage-back" data-sub="">&larr; Optionen</button>
@@ -14558,6 +14780,31 @@
     <div class="card subpage" id="sub-opt-zwei">
       <button class="misc-back subpage-back" data-sub="">&larr; Optionen</button>
       <h2>Mehrspieler</h2>
+      <!-- v1.8.276 BESTELLT: Auswahl mit den 3 Mehrspieler-Typen in Optionen -> Mehrspieler. -->
+      <div class="opt-head">Mehrspieler-Typ w&auml;hlen</div>
+      <p class="muted">
+        Mehrere Telefone, jedes mit eigenem Auto, eine gemeinsame Rangliste. Host ist entweder
+        ein PC mit einem kleinen Python-Programm oder ein Telefon mit der Android-App.
+      </p>
+      <p class="mp-warnung">Mehrspieler ist aktuell noch in der Entwicklung und funktioniert nicht fehlerfrei.</p>
+      <p class="muted mp-virtuell-hinweis" id="mp-virtuell-hinweis"><span class="wip-tag">WIP</span> Virtuell gehen alle drei Wege: WLAN über Android-App oder PC und Internet Multiplayer. Wer dieselbe Strecke fährt, sieht die Autos der anderen mit ihrem Namen darüber, ohne Kollision. Zu zweit an einem Gerät: Sind beim Start zwei Gamepads verbunden, fahrt ihr im geteilten Bildschirm.</p>
+      <div class="misc-grid mp-wege">
+        <button class="misc-tile subpage-open" data-tab="mp" data-sub="mp-inet">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="24" r="17"/><path d="M7 24h34M24 7c-6 6-6 28 0 34M24 7c6 6 6 28 0 34" /><path d="M10 15h28M10 33h28" stroke="var(--bad)"/></svg>
+          <b>Internet Multiplayer <span class="wip-tag">WIP</span></b>
+          <span>&Uuml;ber das Internet, auf jedem Ger&auml;t, echt und virtuell. Raumliste oder Raumcode, direkt oder &uuml;ber Server.</span>
+        </button>
+        <button class="misc-tile subpage-open" data-tab="mp" data-sub="mp-app">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="15" y="4" width="18" height="40" rx="3"/><path d="M21 38h6" stroke="var(--bad)"/></svg>
+          <b>&Uuml;ber Android-App</b>
+          <span>Ein Telefon mit der App ist Host, ganz ohne PC.</span>
+        </button>
+        <button class="misc-tile subpage-open" data-tab="mp" data-sub="mp-pc">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="9" width="36" height="23" rx="2"/><path d="M18 40h12M24 32v8" stroke="var(--bad)"/></svg>
+          <b>&Uuml;ber PC mit Python</b>
+          <span>Der PC tr&auml;gt die Rangliste, die Telefone treten im WLAN bei.</span>
+        </button>
+      </div>
       <div class="opt-head">Der Modus</div>
       <div class="opt-row"><div class="opt-label">Mehrspieler-Modus (2&ndash;3 Spieler)<small>Zwei oder drei Autos, je ein Controller, ein
           Rennen auf derselben Strecke. In der Garage gibt es die Rollen &bdquo;Spieler&nbsp;2&ldquo;

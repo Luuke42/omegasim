@@ -139,6 +139,7 @@
   // Synchronisieren ein, Nein laesst es aus; gefragt wird nur einmal (gemerkt). Rueckgabe true,
   // wenn die Frage gezeigt wurde.
   function skErsteStreckeFrage() {
+    if (window.OMEGA_EDITION === 'manylaps') return false;   // v1.8.188: ManyLaps fragt nie nach Online-Speichern
     const o = skOpt();
     if (o.gefragt) return false;
     chSchreiben(SK_OPT_STORE, Object.assign(o, { gefragt: true }));
@@ -161,6 +162,7 @@
   // Online), nicht extra bei jeder Challenge." Die Frage kommt einmal beim ersten Start (nicht mehr beim ersten Speichern einer
   // Strecke); ein Fenster, das gerade offen ist, wird abgewartet. Mit WebDriver (Tests) nie von selbst.
   function skErsteStartFrage(n) {
+    if (window.OMEGA_EDITION === 'manylaps') return false;   // v1.8.188 BESTELLT: "save times online?" nie in ManyLaps
     try { if (navigator.webdriver) return false; } catch (e) { /* egal */ }
     if (skOpt().gefragt) return false;
     if (typeof kFrageOffen !== 'undefined' && kFrageOffen) {
@@ -1117,7 +1119,7 @@
     if (typeof konsoleZeige === 'function') konsoleZeige('options', 'opt-online'); else if (typeof showTab === 'function') { showTab('options'); showSubpage('opt-online'); }
   });
   if (typeof i18nOnLangChange === 'function') i18nOnLangChange(() => { try { skHomeZeichnen(); } catch (e) { /* egal */ } });
-  setTimeout(skErsteStartFrage, 4000);
+  if (window.OMEGA_EDITION !== 'manylaps') setTimeout(skErsteStartFrage, 4000);   // v1.8.188
   if ($('sk-zurueck')) $('sk-zurueck').addEventListener('click', () => showSubpage('ch-community'));
   if ($('sk-laden')) $('sk-laden').addEventListener('click', skInEditorLaden);
   if ($('sk-zeitfahren')) $('sk-zeitfahren').addEventListener('click', () => skZeitFahren(skDetail));   // v1.7.76

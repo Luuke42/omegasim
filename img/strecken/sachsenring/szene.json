@@ -1,0 +1,47 @@
+{
+ "v": 2,
+ "titel": "Sachsenring Szenerie",
+ "texturen": [
+  {
+   "datei": "palette.png",
+   "wdh": false
+  }
+ ],
+ "varianten": 1,
+ "teile": [
+  {
+   "name": "palette",
+   "variante": 0,
+   "tex": 0,
+   "ecke0": 0,
+   "ecken": 5449,
+   "index0": 0,
+   "indizes": 7431,
+   "stufe": "q"
+  },
+  {
+   "name": "palette",
+   "variante": 0,
+   "tex": 0,
+   "ecke0": 5449,
+   "ecken": 4681,
+   "index0": 7431,
+   "indizes": 6381,
+   "stufe": "p"
+  }
+ ],
+ "ecken": 10130,
+ "indizes": 13812,
+ "groesse": {
+  "breite": 1,
+  "tiefe": 1,
+  "hoehe": 1
+ },
+ "quelle": "https://www.openstreetmap.org/copyright",
+ "autor": "OpenStreetMap contributors",
+ "lizenz": "ODbL",
+ "dreiecke": {
+  "q": 2477,
+  "p": 2127
+ }
+}

@@ -1,0 +1,325 @@
+{
+ "name": "VW Fusca 1500 Oettinger (Gnen54)",
+ "kennung": "fusca",
+ "quelle": "Eigene Konstruktion von Gnen54 (OmegaSim CAD): VW Fusca/Käfer 1500 mit Oettinger-Tuning, 1:50 auf dem Carrera-HYBRID-Chassis (gleiche Basis wie der Käfer 1303 RS), ×50 auf Originalgröße, Karosserie neu vernetzt (Vertex-Clustering) und reduziert. Fahrdaten geschätzt.",
+ "lizenz": "CC BY 4.0, Namensnennung „Gnen54 (OmegaSim CAD)“",
+ "koordinaten": "m; +x links, +y oben, +z vorn",
+ "ecken": 169695,
+ "indizes": 1019106,
+ "indexAb": 5430240,
+ "schritt": 32,
+ "teile": [
+  {
+   "name": "Karosserie 1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "fusca_blau.png",
+   "ecke0": 0,
+   "ecken": 46633,
+   "index0": 0,
+   "indizes": 290388
+  },
+  {
+   "name": "Karosserie 2",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "fusca_blau.png",
+   "ecke0": 46633,
+   "ecken": 48495,
+   "index0": 290388,
+   "indizes": 290388
+  },
+  {
+   "name": "Rallyestreifen",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "fusca_weiss.png",
+   "ecke0": 95128,
+   "ecken": 16323,
+   "index0": 580776,
+   "indizes": 91929
+  },
+  {
+   "name": "Kennzeichen",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "fusca_kennzeichen.webp",
+   "ecke0": 111451,
+   "ecken": 4,
+   "index0": 672705,
+   "indizes": 6
+  },
+  {
+   "name": "Chassis",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "fusca_unterboden.png",
+   "ecke0": 111455,
+   "ecken": 5965,
+   "index0": 672711,
+   "indizes": 36000
+  },
+  {
+   "name": "Auspuff",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "fusca_schwarz.png",
+   "ecke0": 117420,
+   "ecken": 3000,
+   "index0": 708711,
+   "indizes": 18000
+  },
+  {
+   "name": "Innenraum",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "fusca_innen.png",
+   "ecke0": 120420,
+   "ecken": 1262,
+   "index0": 726711,
+   "indizes": 7764
+  },
+  {
+   "name": "Lenkrad",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "fusca_lenkrad.png",
+   "ecke0": 121682,
+   "ecken": 6038,
+   "index0": 734475,
+   "indizes": 38160
+  },
+  {
+   "name": "Fahrer",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "fusca_fahrer.png",
+   "ecke0": 127720,
+   "ecken": 7506,
+   "index0": 772635,
+   "indizes": 45000
+  },
+  {
+   "name": "Außenspiegel",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "fusca_chrom.png",
+   "ecke0": 135226,
+   "ecken": 3974,
+   "index0": 817635,
+   "indizes": 23994
+  },
+  {
+   "name": "Rücklichter",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "fusca_ruecklicht.png",
+   "ecke0": 139200,
+   "ecken": 178,
+   "index0": 841629,
+   "indizes": 1044
+  },
+  {
+   "name": "Scheinwerferglas",
+   "rolle": "scheinwerferglas",
+   "gruppe": "auto",
+   "tex": "fusca_scheinwerfer.png",
+   "ecke0": 139378,
+   "ecken": 6158,
+   "index0": 842673,
+   "indizes": 36900
+  },
+  {
+   "name": "Kasten Kofferraum",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "fusca_schwarz.png",
+   "ecke0": 145536,
+   "ecken": 8,
+   "index0": 879573,
+   "indizes": 36
+  },
+  {
+   "name": "Scheiben",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "fusca_glas.png",
+   "ecke0": 145544,
+   "ecken": 7837,
+   "index0": 879609,
+   "indizes": 41397
+  },
+  {
+   "name": "Reifen vorn",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "fusca_reifen.png",
+   "ecke0": 153381,
+   "ecken": 2176,
+   "index0": 921006,
+   "indizes": 13056,
+   "achse": "vorn"
+  },
+  {
+   "name": "Felge vorn",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "fusca_felge.png",
+   "ecke0": 155557,
+   "ecken": 5982,
+   "index0": 934062,
+   "indizes": 36000,
+   "achse": "vorn"
+  },
+  {
+   "name": "Reifen hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "fusca_reifen.png",
+   "ecke0": 161539,
+   "ecken": 2174,
+   "index0": 970062,
+   "indizes": 13044,
+   "achse": "hinten"
+  },
+  {
+   "name": "Felge hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "fusca_felge.png",
+   "ecke0": 163713,
+   "ecken": 5982,
+   "index0": 983106,
+   "indizes": 36000,
+   "achse": "hinten"
+  }
+ ],
+ "schatten": "shadow.png",
+ "lichter": {
+  "brems": [
+   [
+    0.676,
+    0.487,
+    -1.675,
+    0.12
+   ],
+   [
+    -0.676,
+    0.487,
+    -1.675,
+    0.12
+   ]
+  ],
+  "rueck": [
+   [
+    0.676,
+    0.487,
+    -1.675,
+    0.12
+   ],
+   [
+    -0.676,
+    0.487,
+    -1.675,
+    0.12
+   ]
+  ],
+  "front": [
+   [
+    0.631,
+    0.536,
+    1.771,
+    0.14
+   ],
+   [
+    -0.631,
+    0.536,
+    1.771,
+    0.14
+   ]
+  ]
+ },
+ "physik": {
+  "masse": 820.0,
+  "schwerpunktHoehe": 0.34,
+  "radstand": 2.515,
+  "a": 1.5593,
+  "b": 0.9557,
+  "vorderachse": 1.3415,
+  "hinterachse": -1.1735,
+  "laenge": 3.971,
+  "breite": 1.898,
+  "hoehe": 1.484,
+  "massenVerteilung": 0.8,
+  "lenkGrad": 40.0,
+  "bremsVorn": 0.62,
+  "cx": 0.46,
+  "stirnflaeche": 1.8,
+  "auftriebVorn": 0.3,
+  "auftriebHinten": 0.3,
+  "fluegelVorn": 0.0,
+  "fluegelHinten": 0.0,
+  "leerlauf": 850.0,
+  "begrenzer": 6900.0,
+  "reifen": {
+   "vorn": {
+    "radius": 0.34,
+    "breite": 0.27,
+    "spur": 1.435,
+    "bodenfreiheit": 0.07,
+    "mu": 1.2
+   },
+   "hinten": {
+    "radius": 0.35,
+    "breite": 0.31,
+    "spur": 1.435,
+    "bodenfreiheit": 0.07,
+    "mu": 1.2
+   }
+  },
+  "feder": {
+   "vorn": {
+    "k": 140000.0,
+    "druck": 12500.0,
+    "zug": 19000.0,
+    "weg": 0.09,
+    "stab": 60000.0
+   },
+   "hinten": {
+    "k": 115000.0,
+    "druck": 9000.0,
+    "zug": 17000.0,
+    "weg": 0.09,
+    "stab": 22000.0
+   }
+  },
+  "gefedert": 740.0,
+  "rueckschaltRpm": 5200
+ },
+ "haube": {
+  "vor": 0.1,
+  "hoch": 1.24,
+  "seite": 0.26,
+  "neigung": 6,
+  "fov": 70,
+  "fovH": 95
+ },
+ "steckbrief": {
+  "charakter": {
+   "de": "Tiefergelegter Klassiker: leicht und handlich, das Heck will mit Gefühl geführt werden.",
+   "en": "Lowered classic: light and nimble, the tail wants a gentle hand.",
+   "es": "Clásico rebajado: ligero y manejable, la zaga pide tacto."
+  },
+  "motor": {
+   "de": "1,5-l-Boxer-Vierzylinder, luftgekühlt, Oettinger-Tuning",
+   "en": "1.5 l air-cooled flat four, Oettinger tuning",
+   "es": "Bóxer de cuatro cilindros de 1,5 l refrigerado por aire, preparación Oettinger"
+  }
+ },
+ "perf": "auto_perf",
+ "spiegel": {
+  "vor": 0.56,
+  "hoch": 0.95,
+  "seite": 0.84
+ }
+}

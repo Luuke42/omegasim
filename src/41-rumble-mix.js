@@ -42,9 +42,21 @@
       const kmh = Math.abs((physEngine.state.speedKmh || 0) * TACHO_SCALE);   // v1.8.80: angezeigtes Tempo, ohne Weg-Faktor
       if (VF.kerbJetzt && kmh > 3) c.kerb = (0.55 + 0.35 * Math.min(1, kmh / 300));
       if (P && P.C && P.BV) {
-        const spV = Math.tan(Math.PI / (2 * P.C)) / P.BV, spH = Math.tan(Math.PI / (2 * P.C)) / P.BH;
-        c.schieben = 0.4 * rmSmooth(0.95, 1.3, Math.abs(z.aV || 0) / spV);
-        c.heck = 0.45 * rmSmooth(1.0, 1.6, Math.abs(z.aH || 0) / spH);
+        if (z.rad && z.rad.length === 4) {
+          // v1.8.273 (ACC): 4-Rad-Schlupf, pulsierendes ABS und TC-Eingriff direkt aus dem LibreCorsa-Zweispurmodell.
+          c.schieben = 0.44 * rmSmooth(0.88, 1.28, z.nutzV || 0);
+          c.heck = 0.48 * rmSmooth(0.92, 1.48, z.nutzH || 0);
+          if ((z.tcAktiv || 0) > 0.12) c.heck = Math.max(c.heck, 0.32 * z.tcAktiv);
+          if ((z.absAktiv || 0) > 0.08 && kmh > 8) {
+            c.abs = (0.35 + 0.35 * z.absAktiv) * (Math.sin((z.absPh || 0) * 6.2832) > -0.2 ? 1 : 0.35);
+          } else if ((z.blockV || 0) > 0.15 && kmh > 8) {
+            c.schieben = Math.max(c.schieben, 0.55 * z.blockV);
+          }
+        } else {
+          const spV = Math.tan(Math.PI / (2 * P.C)) / P.BV, spH = Math.tan(Math.PI / (2 * (P.CH || P.C))) / P.BH;
+          c.schieben = 0.4 * rmSmooth(0.95, 1.3, Math.abs(z.aV || 0) / spV);
+          c.heck = 0.45 * rmSmooth(1.0, 1.6, Math.abs(z.aH || 0) / spH);
+        }
       }
       if (VF.abseits) c.boden = 0.4 * 0.6 * rmSmooth(10, 90, kmh);
     } else {

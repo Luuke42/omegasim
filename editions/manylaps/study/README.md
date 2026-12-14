@@ -10,8 +10,9 @@ the analysis code and mock data.
 | 3. Do players drive faster with an opponent? | Triplett (1898), competition and social facilitation | [competition](competition/) | Draft, test mode, no data collection |
 | 4. Does a clear goal make players faster? | Locke & Latham (2002), goal setting | [goal-setting](goal-setting/) | Draft, test mode, no data collection |
 | 5. Do players value a car more when they chose it? | Langer (1975), illusion of control | [illusion-of-control](illusion-of-control/) | Draft, test mode, no data collection |
+| 6. The Big Five by car | Donnellan et al. (2006), Mini-IPIP | [big-five](big-five/) | Draft, test mode, no data collection; description only, no preregistration yet |
 
-Files in each study folder:
+Files in each study folder (study 6 has only a `README.md` with the description so far):
 
 - `preregistration.html`: description of the original and the replication, a comparison table, hypotheses, design,
   sampling plan, exclusion criteria and the full analysis with results on mock data. Open it in a browser.

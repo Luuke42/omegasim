@@ -57,10 +57,26 @@
     const t = [0, 1, 2].map((i) => CT[i * 3] * P[0] + CT[i * 3 + 1] * P[1] + CT[i * 3 + 2] * P[2]);
     return [M[0], M[3], M[6], 0, M[1], M[4], M[7], 0, M[2], M[5], M[8], 0, t[0], t[1], t[2], 1];
   }
-  // Der Sensorwert zum Zeitpunkt t: die letzte Probe nicht nach t (sonst die aelteste).
+  // Der Sensorwert zum Zeitpunkt t: linear zwischen den beiden Nachbarproben interpoliert (kurzer Winkelweg bei 360°-Sprung),
+  // damit 50-Hz-Lagesensor und 60/120-Hz-Bildtakt keine Schwebungs-Treppenstufen erzeugen (v1.8.214).
+  function vfGyWinkelLerp(a, b, f) {
+    let d = ((b - a + 540) % 360) - 180;
+    return a + d * f;
+  }
   function vfGyProbe(proben, t) {
-    if (!proben.length) return null;
-    for (let i = proben.length - 1; i >= 0; i--) if (proben[i].t <= t) return proben[i];
+    const n = proben.length;
+    if (!n) return null;
+    if (t <= proben[0].t) return proben[0];
+    if (t >= proben[n - 1].t) return proben[n - 1];
+    for (let i = n - 2; i >= 0; i--) {
+      const p0 = proben[i];
+      if (p0.t <= t) {
+        const p1 = proben[i + 1], dt = p1.t - p0.t;
+        if (!(dt > 0.1 && dt < 250)) return p0;
+        const f = Math.max(0, Math.min(1, (t - p0.t) / dt));
+        return { t, a: vfGyWinkelLerp(p0.a || 0, p1.a || 0, f), b: vfGyWinkelLerp(p0.b || 0, p1.b || 0, f), g: vfGyWinkelLerp(p0.g || 0, p1.g || 0, f) };
+      }
+    }
     return proben[0];
   }
 

@@ -1,0 +1,47 @@
+{
+ "v": 2,
+ "titel": "Racepark Meppen Szenerie",
+ "texturen": [
+  {
+   "datei": "palette.png",
+   "wdh": false
+  }
+ ],
+ "varianten": 1,
+ "teile": [
+  {
+   "name": "palette",
+   "variante": 0,
+   "tex": 0,
+   "ecke0": 0,
+   "ecken": 3728,
+   "index0": 0,
+   "indizes": 5382,
+   "stufe": "q"
+  },
+  {
+   "name": "palette",
+   "variante": 0,
+   "tex": 0,
+   "ecke0": 3728,
+   "ecken": 2600,
+   "index0": 5382,
+   "indizes": 3690,
+   "stufe": "p"
+  }
+ ],
+ "ecken": 6328,
+ "indizes": 9072,
+ "groesse": {
+  "breite": 1,
+  "tiefe": 1,
+  "hoehe": 1
+ },
+ "quelle": "https://www.openstreetmap.org/copyright",
+ "autor": "OpenStreetMap contributors",
+ "lizenz": "ODbL",
+ "dreiecke": {
+  "q": 1794,
+  "p": 1230
+ }
+}

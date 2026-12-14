@@ -22,7 +22,9 @@
     return [gerade];
   }
   function ladeAnimationHtml(text) {
-    const [gerade] = ladeTeileSvg();
+    // v1.8.136 BESTELLT (ManyLaps): "nicht das streckenteil sondern eine sich drehende felge". Nur die ManyLaps-Ausgabe setzt
+    // window.OMEGA_LADE_EBENE (editions/manylaps/vor.js, SVG-Text der Felge); OmegaSim zeigt weiter das drehende Streckenteil.
+    const gerade = typeof window.OMEGA_LADE_EBENE === 'string' && window.OMEGA_LADE_EBENE ? window.OMEGA_LADE_EBENE : ladeTeileSvg()[0];
     return '<div class="lade-dreh" aria-hidden="true">'
       + '<div class="lade-ebene lade-a">' + gerade + '</div></div>'
       + (text ? '<div class="lade-text">' + String(text).replace(/</g, '&lt;') + '</div>' : '');

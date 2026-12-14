@@ -61,7 +61,7 @@
       if (s > bs[z]) { bs[z] = s; bi[z] = i; }
       if (s > smax) smax = s;
     }
-    var grenze = Math.max(150, smax * 0.03), liste = [];
+    var grenze = Math.max(65, smax * 0.025), liste = [];
     for (var k = 0; k < bs.length; k++) if (bi[k] >= 0 && bs[k] > grenze) liste.push({ u: bi[k] % w, v: Math.floor(bi[k] / w), s: bs[k] });
     liste.sort(function (p, q) { return q.s - p.s; });
     return liste.slice(0, maxN);
@@ -487,10 +487,27 @@
       return r;
     }
     var M = G.M, Cn = vfGyZentrum(M);
-    // Geschwindigkeit (mm/ms) aus zwei Messungen, geglaettet; nach Spruengen oder langen Pausen neu.
+    // v1.8.214: unphysikalische Einzelsprung-Ausreisser (Kamera springt in einem Bild > 18 cm in der Hoehe oder kippt > 22°
+    // gegen das Lot des Lagesensors) abweisen, damit eine mehrdeutige Punktverteilung die Ebene nicht kurz schief kippt.
+    var schiefAus = false;
+    if (S.Cp && d.t > S.tp && d.t - S.tp < 250 && Math.abs(Cn[2] - S.Cp[2]) > 180) schiefAus = true;
+    if (!schiefAus && d.grav) {
+      var gl0 = Math.hypot(d.grav[0], d.grav[1], d.grav[2]);
+      if (gl0 > 0.5) {
+        var cLot = (M[8] * d.grav[0] + M[9] * d.grav[1] + M[10] * d.grav[2]) / gl0;
+        if (cLot < 0.927) schiefAus = true;
+      }
+    }
+    if (schiefAus) {
+      if (R) S.pose = vfGyMitZentrum(V, vfGyZentrum(S.pose));
+      S.vC = null; r.anz = m; r.inl = E ? E.inl : 0; r.ms = Date.now() - t0;
+      return r;
+    }
+    // Geschwindigkeit (mm/ms) aus zwei Messungen, geglaettet; unter 0,03 mm/ms (Handzittern im Stillstand) abdaempfen.
     if (S.Cp && d.t > S.tp && d.t - S.tp < 400) {
       var dt = d.t - S.tp, vi = [(Cn[0] - S.Cp[0]) / dt, (Cn[1] - S.Cp[1]) / dt, (Cn[2] - S.Cp[2]) / dt];
-      S.vC = S.vC ? [S.vC[0] + (vi[0] - S.vC[0]) * 0.7, S.vC[1] + (vi[1] - S.vC[1]) * 0.7, S.vC[2] + (vi[2] - S.vC[2]) * 0.7] : vi;
+      if (Math.hypot(vi[0], vi[1], vi[2]) < 0.03) vi = [0, 0, 0];
+      S.vC = S.vC ? [S.vC[0] + (vi[0] - S.vC[0]) * 0.65, S.vC[1] + (vi[1] - S.vC[1]) * 0.65, S.vC[2] + (vi[2] - S.vC[2]) * 0.65] : vi;
     } else S.vC = null;
     S.Cp = Cn; S.tp = d.t;
     S.pose = M;
@@ -553,6 +570,10 @@
     const v = mk.video;
     if (!mk.worker || !(v.readyState >= 2 && v.videoWidth)) return;
     if (mk.wartet && jetzt - (mk.gesendetAt || 0) < 1000) return;
+    // v1.8.214: kein identisches Video-Standbild doppelt mit neuer Kreisel-Drehung auswerten (30-fps-Kamera bei 60/120-Hz-Anzeige).
+    const vZeit = typeof v.currentTime === 'number' ? v.currentTime : -1;
+    if (!mk.flussStart && vZeit >= 0 && mk.letzteVideoZeit === vZeit && jetzt - (mk.gesendetAt || 0) < 90) return;
+    mk.letzteVideoZeit = vZeit;
     const w = VF_GY_FLUSS_BREITE, h = Math.round(w * v.videoHeight / v.videoWidth);
     const f = (w / 2) / Math.tan(VF_MK.bildwinkel * Math.PI / 360);
     if (!mk.fcnv) { mk.fcnv = document.createElement('canvas'); mk.fctx = mk.fcnv.getContext('2d', { willReadFrequently: true }); }
@@ -591,8 +612,11 @@
       const Cm = vfGyZentrum(r.pose);
       if (r.wieder || r.korr) { /* Sprung: die Geschwindigkeit bleibt, sie wird diesmal nicht neu gemessen */ }
       else if (mk.vposeC && r.t > mk.vposeT && r.t - mk.vposeT < 400) {
-        const dt = r.t - mk.vposeT, vi = [0, 1, 2].map((i) => (Cm[i] - mk.vposeC[i]) / dt);
-        mk.vC = mk.vC ? mk.vC.map((x, i) => x + (vi[i] - x) * 0.7) : vi;
+        const dt = r.t - mk.vposeT;
+        let vi = [0, 1, 2].map((i) => (Cm[i] - mk.vposeC[i]) / dt);
+        if (Math.hypot(vi[0], vi[1], vi[2]) < 0.035) vi = [0, 0, 0];   // v1.8.214: Sub-Pixel-Rauschen im Stillstand nicht als Bewegung fortschreiben
+        mk.vC = mk.vC ? mk.vC.map((x, i) => x + (vi[i] - x) * 0.65) : vi;
+        if (Math.hypot(mk.vC[0], mk.vC[1], mk.vC[2]) < 0.01) mk.vC = null;
       } else mk.vC = null;
       if (mk.vC) ziel = vfGyMitZentrum(ziel, vfGyVorZentrum(Cm, mk.vC, jetzt - r.t));
       // v1.7.115: die angezeigte Lage stammt vom letzten Bild; erst bis jetzt fortschreiben, dann mischen. Vorher wurde
@@ -645,7 +669,8 @@
     // sonst laeuft die Strecke mit dem Handy mit. Das Rauschen des Orts liegt bei 1 bis 2 mm, das bleibt unsichtbar.
     const ar = grad > 8 ? 1 : grad > 0.8 ? 0.4 : 0.12;
     const Ca = vfGyZentrum(alt), Cn = vfGyZentrum(neu), dC = Math.hypot(Cn[0] - Ca[0], Cn[1] - Ca[1], Cn[2] - Ca[2]);
-    const ac = Math.min(1, 0.55 + dC / 45);
+    // v1.8.214: unter 2,5 mm (Sub-Pixel-Rauschen bei ruhiger Hand) sanft filtern, beim Gehen (ab ~2 cm > 95 %) sofort mitnehmen.
+    const ac = dC < 2.5 ? 0.18 + 0.15 * (dC / 2.5) : Math.min(1, 0.33 + (dC - 2.5) / 28);
     const o = alt.map((x, i) => x + (neu[i] - x) * ar);
     vfMkOrtho(o);
     return vfGyMitZentrum(o, [Ca[0] + (Cn[0] - Ca[0]) * ac, Ca[1] + (Cn[1] - Ca[1]) * ac, Ca[2] + (Cn[2] - Ca[2]) * ac]);

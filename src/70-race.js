@@ -118,11 +118,10 @@
     // `timed: false` is what makes practice different: no limit is checked, so it runs
     // until it is stopped. Everything else about it is an ordinary session — the ghosts
     // drive, laps are recorded, the results table fills.
-    // v0.10.5 BESTELLT: "freies Fahren (= umbenennen in Training) braucht ein Zeitlimit; baue
-    // das ein und mach es standardmaessig auf 0 (= unendlich)". timed bleibt false: ohne Limit
-    // laeuft es weiter, mit Limit gilt raceLimitReached() wie bei Endurance.
-    practice:   { label: 'Training', unit: 'Minuten', timed: false,
-                  hint: 'Zeitlimit in Minuten, 0 = bis du beendest.' },
+    // v1.8.175 BESTELLT: "Training should have a duration of infinite like it was before"
+    // Training laeuft wieder unbedingt ohne Zeitlimit (0 = unendlich, bis zum manuellen Stopp).
+    practice:   { label: 'Training', unit: 'ohne Limit', timed: false,
+                  hint: 'Läuft ohne Zeitlimit, bis du beendest.' },
     endurance:  { label: 'Endurance', unit: 'Minuten', timed: true, hint: 'Meiste Runden in der Zeit.' },
     // v0.10.6 BESTELLT: "Medaillen fuer eigene Strecken: einen siebten Modus, der nur geht,
     // wenn ich eine Bahn habe (sonst Meldung wie bei NPC Knockout): Bestzeit fuer die
@@ -216,14 +215,17 @@
 
   function raceLimitReached() {
     if (raceState !== 'racing') return false;
-    // Training: mit Zeitlimit (> 0) endet es nach der Zeit, mit 0 nur von Hand.
-    if (raceMode === 'practice' || raceMode === 'bestzeit') {
+    // v1.8.175 BESTELLT: "Training should have a duration of infinite like it was before"
+    // Training endet nie ueber die Uhr; nur Time Attack (bestzeit) darf noch ein optionales Zeitlimit nutzen.
+    if (raceMode === 'practice') return false;
+    if (raceMode === 'bestzeit') {
       return raceLimit > 0 && raceStartedAt !== null && (rennZeitJetzt() - raceStartedAt) >= raceLimit * 60000;
     }
     if (!RACE_MODES[raceMode].timed) return false;
     if (raceMode === 'laps') {
       // Je Auto sein Ziel: Fruehstart-Zusatzrunde (v1.3.132) zaehlt nur fuer diesen Fahrer.
-      return raceAllCars().some(c => c.laps.length >= raceLimit + fruehstartZielPlus(spielerPlatzVonRolle(c.role)));
+      // v1.8.166: ferne Online-Gegner loesen das Ziel ueber imZielPruefen/mpZielPruefen aus.
+      return raceAllCars().some(c => c.role !== 'online' && c.laps.length >= raceLimit + fruehstartZielPlus(spielerPlatzVonRolle(c.role)));
     }
     return raceStartedAt !== null && (rennZeitJetzt() - raceStartedAt) >= raceLimit * 60000;
   }
@@ -1009,7 +1011,7 @@
     // diesen Fix blieb c.race.laps beim Spieler auf 0 stehen, raceLimitReached() konnte nur
     // ueber einen GHOST ausloesen, und ein Rundenrennen ohne (oder mit zu langsamen) Ghosts
     // endete nie.
-    const out = garage.filter(c => c.role !== 'safetycar' && c.role !== 'reinig').map(c => ({ name: garageLabel(c), role: c.role, id: String(c.device && c.device.id),
+    const out = garage.filter(c => c.role !== 'safetycar' && c.role !== 'reinig' && c.role !== 'online').map(c => ({ name: garageLabel(c), role: c.role, id: String(c.device && c.device.id),
                                    farbe: carColor(c).hex, farbeId: carColor(c).id, kennung: c.tag, modellId: carModellWert(c.modellId), alias: c.alias || '',
                                    // Der Ort auf der Schiene. Auto 2 geht ueber
                                    // ghostOrtGes(): es hat seit v0.6.46 einen eigenen
@@ -1036,6 +1038,11 @@
       // statt eine zu erfinden.
       out.unshift({ name: 'Spielerauto', role: 'player', farbe: null, kennung: null,
                     laps: raceLapTimes, sektoren: sectorHistory, vorlauf: raceVorlaufMs });
+    }
+    // v1.8.166: aktive Online-Gegner auf derselben Strecke mit ihren gemeldeten Runden/Zeiten (97e-echt-online.js).
+    if (typeof eoStandDaten === 'function') {
+      const fremde = eoStandDaten();
+      for (let i = 0; i < fremde.length; i++) out.push(fremde[i]);
     }
     return out;
   }
@@ -1307,6 +1314,8 @@
     });
     if (step !== 'go') for (let i = 1; i <= step; i++) { const el = $(`race-light-${i}`); if (el) el.classList.add('on-red'); }
     paintGantry(step);
+    // v1.8.200: 3D-Deko-Startampel im virtuellen App-Rennen synchron mit den App-Ampellichtern schalten.
+    if (typeof VF !== 'undefined' && VF.aktiv && !VF.ampel) VF.ampelAn = (step === 'go' || !step) ? 0 : Math.min(5, +step || 0);
   }
 
   // Same state, drawn as the gantry over the cockpit AND as the grosse GT3-Overlay.
@@ -1366,7 +1375,7 @@
       const st = x.st, isBest = st.best === fastest;
       return `<tr>
         <td style="${td}">${i + 1}</td>
-        <td style="${td}">${ergDot(x.c)}${x.c.name}${x.c.role === 'ghost' ? ' <span class="muted">(NPC)</span>' : ''}${typeof dvHelmFuerAuto === 'function' ? dvHelmFuerAuto(x.c) : ''}${rammerLabel(x.c)}</td>
+        <td style="${td}">${ergDot(x.c)}${x.c.name}${x.c.online && typeof eoBadgeHtml === 'function' ? ' ' + eoBadgeHtml(x.c.quelle) : (x.c.role === 'ghost' ? ' <span class="muted">(NPC)</span>' : '')}${typeof dvHelmFuerAuto === 'function' ? dvHelmFuerAuto(x.c) : ''}${rammerLabel(x.c)}</td>
         <td style="${tdr}">${st.n}</td>
         <td style="${tdr}${isBest ? '; color:var(--good); font-weight:700' : ''}">${formatLapTime(st.best)}</td>
         <td style="${tdr}">${formatLapTime(Math.round(st.mean))}</td>
@@ -1406,7 +1415,7 @@
       // Welche Spalte ist der Fahrer? Ueber die Rolle und nicht ueber den Namen - ein Auto
       // mit dem Namen "Fahrer" waere sonst genug, um die Zeiten der falschen Spalte
       // unterzuschieben.
-      const spielerIdx = cars.findIndex((c) => c.role !== 'ghost');
+      const spielerIdx = cars.findIndex((c) => c.role !== 'ghost' && c.role !== 'online');
       const sektorZeile = (k) => {
         if (!mehrere || spielerIdx < 0) return '';
         const r = sectorHistory[k];
@@ -1965,7 +1974,7 @@
     // nicht nur die, die gerade noch einen Startplatz suchen.
     if (raceState !== 'racing' && raceState !== 'finishing') {
       garage.forEach((c) => {
-        if ((c.role === 'ghost' || c.role === 'safetycar') && c.ghost && c.ghost.running) stopGhost(c);
+        if ((c.role === 'ghost' || c.role === 'online' || c.role === 'safetycar') && c.ghost && c.ghost.running) stopGhost(c);
       });
     }
     raceGridWeiter = null;
@@ -2055,9 +2064,11 @@
     const wer = car && car.device ? String(car.device.id) : 'spieler1';
     const f = e.fahrer[wer] || (e.fahrer[wer] = { name: '', beste: null, medaille: 0, runden: 0 });
     f.name = car ? garageLabel(car) : t('Spieler 1');
+    const autoName = (typeof vfAktiv === 'function' && vfAktiv() && typeof vfAutoName === 'function' && typeof vfAutoWahl === 'function')
+      ? vfAutoName(vfAutoWahl()) : (car ? garageLabel(car) : '');
     f.runden += 1;
     const neu = f.beste === null || ms < f.beste;
-    if (neu) { f.beste = Math.round(ms); f.datum = Date.now(); }
+    if (neu) { f.beste = Math.round(ms); f.datum = Date.now(); if (autoName) f.auto = autoName; }
     if (sterne > f.medaille) f.medaille = sterne;
     bestzeitSchreiben(alle);
     return { sterne, neu };
@@ -2092,7 +2103,9 @@
       h += '<div class="ta-stand">' + esc(t('Noch keine Zeit auf dieser Strecke.')) + '</div>';
     } else {
       h += '<div class="ta-kopf">' + esc(t('Bisher gewonnen')) + '</div><table class="ta-stand">'
-        + fahrer.map((f) => '<tr><td>' + esc(f.name || '?') + '</td><td>' + esc(formatLapTime(f.beste)) + '</td><td>'
+        + fahrer.map((f) => '<tr><td>' + esc(f.name || '?')
+          + (f.auto && f.auto !== f.name ? ' <span class="muted">(' + esc(f.auto) + ')</span>' : '')
+          + '</td><td>' + esc(formatLapTime(f.beste)) + '</td><td>'
           + (typeof chSterneText === 'function' ? chSterneText(f.medaille) : '') + ' '
           + esc(typeof chSterneName === 'function' ? chSterneName(f.medaille) : '') + '</td></tr>').join('')
         + '</table>';
@@ -2195,6 +2208,8 @@
     if (raceState !== 'idle' && raceState !== 'finished') return; // ignore while armed/racing
     if (!knockoutBereit(true)) return;
     if (!bestzeitBereit(true)) return;
+    // v1.8.175: Training hat unbedingt kein Limit (auch nicht aus alten Presets/Plaenen).
+    if (raceMode === 'practice') raceLimit = 0;
     // v1.7.116: eine noch ausstehende Sitzung des Vorrennens zuerst ablegen, dann die Nachziel-Reste loeschen,
     // sonst stoppt die alte Frist die NPCs des neuen Rennens.
     sessionNachZielBuchen();
@@ -2614,9 +2629,9 @@
     if (typeof ampelRennende === 'function') ampelRennende();   // v1.6.60: Startampel wieder Rot
     // Das Safety Car steht beim Rennende - es hat in keinem Ergebnis etwas zu suchen.
     garage.forEach((c) => {
-      if ((c.role === 'safetycar' || c.role === 'reinig') && c.ghost && c.ghost.running) {
+      if ((c.role === 'safetycar' || c.role === 'reinig' || c.role === 'online') && c.ghost && c.ghost.running) {
         stopGhost(c);
-        if (typeof safetyCarLichtAus === 'function') safetyCarLichtAus(c);
+        if (c.role === 'safetycar' && typeof safetyCarLichtAus === 'function') safetyCarLichtAus(c);
       }
     });
     raceGreenAt = null;
@@ -2830,9 +2845,16 @@
     // a control that vanishes makes people wonder whether they broke something.
     // DERBY (v0.8.126): das Limit ist das KILLS-ZIEL und wird deshalb aktiviert - sonst
     // koennte man es nicht auf 1 setzen. Die Voreinstellung setzt der Moduswechsel unten.
-    const ohneEnde = raceMode === 'practice' || raceMode === 'bestzeit';
-    $('race-limit').disabled = !m.timed && raceMode !== 'derby' && !ohneEnde;
-    $('race-limit').min = ohneEnde ? '0' : '1';
+    // v1.8.175: Training ist wieder unbedingt ohne Ende (Feld gesperrt, Wert 0); nur Time Attack erlaubt noch 0 oder Minuten.
+    const ohneEnde = raceMode === 'bestzeit';
+    if (raceMode === 'practice') { raceLimit = 0; $('race-limit').value = '0'; }
+    const limDis = !m.timed && raceMode !== 'derby' && !ohneEnde;
+    $('race-limit').disabled = limDis;
+    $('race-limit').min = (ohneEnde || raceMode === 'practice') ? '0' : '1';
+    const limSteuer = $('race-limit').closest('.num-steuer');
+    if (limSteuer) {
+      for (const btn of limSteuer.querySelectorAll('.num-minus, .num-plus')) btn.disabled = limDis;
+    }
     // Fruehstart-Zusatzrunde gibt es nur im Rundenrennen (sonst gilt Durchfahrt, fruehstartStrafe).
     const fsExtra = document.querySelector('#race-fruehstart-strafe option[value="extra"]');
     if (fsExtra) fsExtra.disabled = raceMode !== 'laps';
@@ -2874,7 +2896,7 @@
   // trotzdem welche in der Garage stehen - beim Rennstart und beim Meisterschafts-Event.
   function ausdruckNpcWarnung() {
     if (trackMode === 'on' || typeof garage === 'undefined') return '';
-    const n = garage.filter((c) => c.device && (c.role === 'ghost' || c.role === 'safetycar')).length;
+    const n = garage.filter((c) => c.device && (c.role === 'ghost' || c.role === 'online' || c.role === 'safetycar')).length;
     return n ? t('Ausdruck-Modus: NPCs und Safety Car fahren hier nicht') + ' (' + n + ')' : '';
   }
   function syncRaceModeTiles() {
@@ -2923,8 +2945,10 @@
   // v1.2.4: beim Laden einmal nach dem Sensormodus filtern (applyScanMode lief schon, bevor es diese Datei gab).
   renntypenFiltern();
   $('race-limit').addEventListener('input', (e) => {
+    // v1.8.175: Im Training bleibt das Limit immer 0 (unendlich), auch bei programmatischem Setzen.
+    if (raceMode === 'practice') { raceLimit = 0; e.target.value = '0'; return; }
     const v = parseInt(e.target.value, 10);
-    if (Number.isFinite(v) && (v >= 1 || (v === 0 && (raceMode === 'practice' || raceMode === 'bestzeit')))) raceLimit = v;
+    if (Number.isFinite(v) && (v >= 1 || (v === 0 && raceMode === 'bestzeit'))) raceLimit = v;
   });
 
   $('race-wx-start').addEventListener('change', (e) => {
@@ -2962,6 +2986,7 @@
     const steuer = input && input.closest('.num-steuer');
     if (!steuer) return;
     const steuern = (schritt) => {
+      if (input.disabled) return;
       if (schritt < 0) input.stepDown(); else input.stepUp();
       input.dispatchEvent(new Event('input', { bubbles: true }));
       input.dispatchEvent(new Event('change', { bubbles: true }));
@@ -2989,6 +3014,8 @@
     // Im Mehrspieler fragen: fuer alle zugleich oder nur fuer mich (97-sessions.js).
     const laeuft = raceState === 'racing' || raceState === 'countdown' || raceState === 'finishing';
     if (!laeuft && typeof mpRennenFrage === 'function' && mpRennenFrage()) { updateRaceActButtons(); return; }
+    // v1.8.105: im Internet-Raum ebenso (97c-internet.js, imRennenFrage).
+    if (!laeuft && typeof imRennenFrage === 'function' && imRennenFrage()) { updateRaceActButtons(); return; }
     const live = raceState === 'racing' || raceState === 'countdown' || raceState === 'finishing';
     if (live) requestRaceStop(); else raceGridAnzeigen(startRaceCountdown);
     updateRaceActButtons();
@@ -6938,7 +6965,7 @@
   }
 
   function fuelSimOn() { return fuelDrainPerSec > 0 && (typeof vfSpritFaktor !== 'function' || vfSpritFaktor() > 0); }   // v1.8.78: virtuell mit Tankverbrauch Aus: wie Regler 0
-  function tyreSimOn() { return physEngine.config.tyreEffect > 0; }
+  function tyreSimOn() { return physEngine.config.tyreEffect > 0 && (typeof vfReifenFaktor !== 'function' || vfReifenFaktor() > 0); }   // v1.8.214: virtuell mit Reifenverschleiss Aus: wie Regler 0
 
   // ====================================================================================
   // DIE TANKMENGE: DREI STUFEN STATT JA/NEIN
@@ -7737,6 +7764,7 @@
         luecke = '\u2014';
       }
       return { pos: i + 1, name: x.c.name, farbe: x.c.farbe, rolle: x.c.role, id: x.c.id,
+               online: !!x.c.online, quelle: x.c.quelle || '', fernId: x.c.fernId || '',
                dv: typeof dvHelmFuerAuto === 'function' ? dvHelmFuerAuto(x.c, true) : '',   // v1.7.95: Helm bei Drivatar
                runden: x.n, summe: x.summe, luecke, letzte: x.letzte, beste: x.beste,
                // Die schnellste Runde des ganzen Feldes wird hervorgehoben, wie auf einer
@@ -7976,7 +8004,8 @@
       // v1.8.105: NPCs haben Tank und Reifen (90a-npc-verbrauch.js) - ihre Stopps zaehlen, und klein unter dem Namen
       // stehen Tank und Reifenrest in Prozent (nur solange ihr Verbrauch gilt).
       const npcAuto = !eigen && z.id ? garage.find((c) => c.ghost && c.device && String(c.device.id) === z.id) : null;
-      const npcVr = npcAuto && typeof npcVerbrauchKurz === 'function' ? npcVerbrauchKurz(npcAuto) : '';
+      const eoZus = z.online && typeof eoOvZusatzText === 'function' ? eoOvZusatzText(z) : '';
+      const npcVr = eoZus || (npcAuto && typeof npcVerbrauchKurz === 'function' ? npcVerbrauchKurz(npcAuto) : '');
       const stops = eigen ? racePitDone : ((npcAuto && npcAuto.ghost.npcStopps) || 0);
       // EIN P UND EINE ZAHL, wie gewuenscht: das P sagt "war drin", die Zahl wie oft. Bei
       // genau einem Stopp bleibt die 1 weg - eine 1 neben einem P liest man als Platz.
@@ -7986,10 +8015,11 @@
       const mix = eigen
         ? '<span class="ov-mix" style="background:' + mischungFarbe(tyres) + '"></span>'
         : '<span class="ov-mix ov-mix-leer"></span>';
-      return '<div class="ov-zeile' + (eigen ? ' ov-ich' : '') + '">'
+      return '<div class="ov-zeile' + (eigen ? ' ov-ich' : '') + (z.online ? ' ov-online' : '') + '">'
         + '<span class="ov-pos">' + z.pos + '</span>'
         + '<span class="ov-farbe" style="background:' + (z.farbe || 'transparent') + '"></span>'
-        + '<span class="ov-name" data-i18n-skip>' + z.name + (z.dv || '')
+        + '<span class="ov-name" data-i18n-skip>' + z.name
+        + (z.online && typeof eoBadgeHtml === 'function' ? ' ' + eoBadgeHtml(z.quelle) : '') + (z.dv || '')
         + (npcVr ? '<small class="ov-npc-vr">' + npcVr + '</small>' : '') + '</span>'
         + '<span class="ov-runden">' + z.runden + '</span>'
         + '<span class="ov-pit">' + p + '</span>'
@@ -8013,8 +8043,12 @@
       const stand = mpStandJetzt;
       const leute = (stand && stand.fahrer) || [];
       const lokale = new Set();
+      const fernIds = new Set();
       if (typeof raceAllCars === 'function') {
-        raceAllCars().forEach((c) => { if (c && c.name) lokale.add(c.name); });
+        raceAllCars().forEach((c) => {
+          if (c && c.name) lokale.add(c.name);
+          if (c && c.fernId) fernIds.add(String(c.fernId));
+        });
       }
       const zeit = (x) => (x === null || x === undefined) ? '&ndash;'
         : formatLapTime(Math.round((x || 0) * 1000));
@@ -8022,7 +8056,8 @@
         // v0.9.41: der EIGENE Eintrag steht schon als lokale Zeile da (das eigene Auto). Der
         // Abgleich ueber den Namen griff nicht, weil der Fahrername nicht der Autoname ist -
         // GEMELDET: "es werden 3 Autos angezeigt: ich mit meinem Namen und dann das Auto".
-        if (f.id === mp.id || lokale.has(f.name)) return;
+        // v1.8.166: ferne Online-Gegner derselben Strecke stehen bereits ueber eoStandDaten() in zeilen.
+        if (f.id === mp.id || lokale.has(f.name) || fernIds.has(String(f.id))) return;
         const best = f.beste === null || f.beste === undefined;
         mpHtml += '<div class="ov-zeile ov-mp' + (f.id === mp.id ? ' ov-ich' : '') + '">'
           + '<span class="ov-pos">' + (i + 1) + '</span>'

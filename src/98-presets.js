@@ -740,9 +740,11 @@
       if (el.tagName === 'SELECT') {
         const w = id === 'phys-mode' && typeof physModusNormal === 'function' ? physModusNormal(val) : val;
         if (![].some.call(el.options, o => o.value === w)) bad.push(id + '=' + val);
-      } else {
+      } else if (el.type === 'range' || el.type === 'number') {
         const v = +val;
         if (!isFinite(v) || v < +el.min || v > +el.max) bad.push(id + '=' + val);
+      } else {
+        if (typeof val !== 'string') bad.push(id + '=' + val);
       }
     }
     return { bad, unknown };

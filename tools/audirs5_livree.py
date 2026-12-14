@@ -13,7 +13,10 @@ Ringe oder Startnummern):
   - rot    "Rot / Weiß":       rot, weisser Quadratrahmen auf dem Dach, weisse Linie quer ueber die Tueren, weisse Streifen
                                und Schraegfelder unten an der Seite, Front unten schwarz mit weissen Ecken;
   - blau   "Blau / Neongelb":  blau, neongelbe Linien auf Haube und Tuer, neongelbe Spiegel und Frontecken, unten an der
-                               hinteren Seite weiss mit blauen Schraegstreifen.
+                               hinteren Seite weiss mit blauen Schraegstreifen;
+  - gruen  "Grün / Weiß":      klassisches Gruen-Weiss-Rot aus der Grundtextur (gruene Karosserie, weisses Heck und
+                               weisse Front-Radlaeufe, rote Spiegel und Zierstreifen, weiss-rote Rennstreifen auf Tueren,
+                               Haube und Dach), vollstaendig bereinigt von allen Markennamen, Logos, Ringen und Startnummern.
 Schwarz bleibt in allen Lackierungen, was die Grundtextur schwarz zeigt (Luftauslaesse auf der Haube, Splitter,
 Schweller-Leitbleche, Diffusor; kleine Schrift wird vorher weggefiltert), dazu der Heckfluegel.
 
@@ -35,7 +38,7 @@ import os
 import sys
 
 import numpy as np
-from PIL import Image, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mustang_livree import karte, auffuellen, schraffur, rauschen   # noqa: E402
@@ -220,10 +223,164 @@ def farbe_blau(pos, nrm, dk):
     return c.astype(np.uint8)
 
 
+def textur_gruen():
+    """Gruen / Weiss: originalgetreues Gruen-Weiss-Rot-Design aus audirs5_ext_carpaint.webp (inkl. AO-Schattierung,
+    Fugen, roten Spiegeln, weisser Front/Heck-Partie und gelben Front-Flaps), bereinigt von saemtlichen Markennamen,
+    Logos, Ringen, Flaggen, Fahrernamen und Startnummern."""
+    im = Image.open(ORD + BASIS).convert('RGB')
+    a = np.asarray(im).astype(np.float32).copy()
+
+    def ist_gruen(s):
+        return (s[:, :, 1] > s[:, :, 0] + 42) & (s[:, :, 1] > 72)
+
+    def gruen_fuellen_x(x0, y0, x1, y1, rand=8):
+        """Fuellt ein Rechteck auf gruenem Lack horizontal nur aus echten gruenen Nachbarpixeln (ohne Schlieren)."""
+        for yy in range(y0, y1):
+            sl = a[yy:yy + 1, max(0, x0 - rand):x0]
+            sr = a[yy:yy + 1, x1:min(N, x1 + rand)]
+            ml, mr = ist_gruen(sl), ist_gruen(sr)
+            cl = np.median(sl[ml], axis=0) if ml.any() else None
+            cr = np.median(sr[mr], axis=0) if mr.any() else None
+            if cl is None and cr is None:
+                cl = cr = np.array([6, 152, 74], np.float32)
+            elif cl is None:
+                cl = cr
+            elif cr is None:
+                cr = cl
+            t = np.linspace(0.0, 1.0, x1 - x0, dtype=np.float32)[:, None]
+            a[yy, x0:x1] = cl * (1.0 - t) + cr * t
+
+    def gruen_fuellen_y(x0, y0, x1, y1, rand=8):
+        """Fuellt ein Rechteck auf gruenem Lack vertikal nur aus echten gruenen Nachbarpixeln (ignoriert Inselkanten)."""
+        for xx in range(x0, x1):
+            so = a[max(0, y0 - rand):y0, xx:xx + 1]
+            su = a[y1:min(N, y1 + rand), xx:xx + 1]
+            mo, mu = ist_gruen(so), ist_gruen(su)
+            co = np.median(so[mo], axis=0) if mo.any() else None
+            cu = np.median(su[mu], axis=0) if mu.any() else None
+            if co is None and cu is None:
+                co = cu = np.array([6, 152, 74], np.float32)
+            elif co is None:
+                co = cu
+            elif cu is None:
+                cu = co
+            t = np.linspace(0.0, 1.0, y1 - y0, dtype=np.float32)[:, None]
+            a[y0:y1, xx] = co * (1.0 - t) + cu * t
+
+    def weiss_insel_reinigen(x0, y0, x1, y1, behalte_gruen=False):
+        """Entfernt dunkle/bunte Schrift innerhalb einer weissen UV-Insel zeilenweise, ohne Aussenkanten anzutasten."""
+        for yy in range(y0, y1):
+            zeile = a[yy, x0:x1]
+            wm = (zeile.min(axis=1) > 206) & ((zeile.max(axis=1) - zeile.min(axis=1)) < 12)
+            xs = np.nonzero(wm)[0]
+            if len(xs) < 3:
+                continue
+            w_ton = np.median(zeile[wm], axis=0)
+            seg = zeile[xs.min():xs.max() + 1]
+            weg = (seg.min(axis=1) <= 206) | ((seg.max(axis=1) - seg.min(axis=1)) >= 12)
+            if behalte_gruen:
+                weg &= ~((seg[:, 1] > seg[:, 0] + 30) & (seg[:, 1] > 80))
+            seg[weg] = w_ton
+
+    # 1. Heckfluegel & Endplatten: "RS 5" und "Audi Sport" schwarz uebermalen.
+    fluegel_schwarz = np.median(a[110:155, 760:835].reshape(-1, 3), axis=0)
+    a[0:255, 755:975] = fluegel_schwarz
+    a[940:986, 905:972] = fluegel_schwarz
+
+    # 2. Gelbe Front-Diveplanes: Posthorn / Herz-Aufdruck innerhalb der gelben Flaeche spaltenweise entfernen.
+    for y0, y1 in ((506, 600), (786, 880)):
+        bx = a[y0:y1, 0:34]
+        gm = (bx[:, :, 0] > 180) & (bx[:, :, 1] > 145) & (bx[:, :, 2] < 55)
+        for xx in range(bx.shape[1]):
+            ys = np.nonzero(gm[:, xx])[0]
+            if len(ys) < 2:
+                continue
+            g_ton = np.median(bx[gm[:, xx], xx], axis=0)
+            seg = bx[ys.min():ys.max() + 1, xx]
+            seg[~gm[ys.min():ys.max() + 1, xx]] = g_ton
+
+    # 3. Weisse vordere Kotfluegel ("HANKOOK", "Castrol") und gruene Splitter-Ecken ("ABT").
+    weiss_insel_reinigen(38, 555, 76, 632)
+    weiss_insel_reinigen(38, 755, 76, 834)
+    for y0, y1 in ((555, 632), (755, 834)):
+        bx = a[y0:y1, 39:74]
+        wm = (bx.min(axis=2) > 206) & ((bx.max(axis=2) - bx.min(axis=2)) < 12)
+        w_ton = np.median(bx[wm], axis=0) if wm.any() else np.array([235, 236, 238], np.float32)
+        bunt = ((bx.max(axis=2) - bx.min(axis=2)) >= 14) & (bx.max(axis=2) > 55)
+        bx[bunt] = w_ton
+    gruen_fuellen_y(46, 404, 78, 420)
+    gruen_fuellen_y(45, 958, 77, 975)
+
+    # 4. Haube & Dach: Ringe, Startnummernfeld (51/DTM/DEKRA), Farbblock, Fahrername (+ MUELLER), EDGE und Castrol.
+    gruen_fuellen_x(82, 666, 114, 716)
+    gruen_fuellen_x(126, 606, 180, 792)
+    gruen_fuellen_x(210, 648, 298, 748)
+    gruen_fuellen_x(360, 640, 410, 816)
+    gruen_fuellen_y(525, 590, 579, 607)
+    gruen_fuellen_y(524, 771, 578, 802)
+    gruen_fuellen_x(543, 614, 629, 782)
+
+    # 5. Tueren: schwarze Tuergriffe sichern, dann Startnummern (51 / DTM / DEKRA) und Castrol-Feld glatt gruen fuellen.
+    griff_o = a[494:502, 530:567].copy()
+    griff_u = a[889:896, 530:567].copy()
+    gruen_fuellen_y(310, 448, 356, 535, rand=10)
+    gruen_fuellen_y(356, 448, 614, 505, rand=10)
+    gruen_fuellen_y(310, 860, 352, 942, rand=10)
+    gruen_fuellen_y(352, 882, 612, 942, rand=10)
+
+    # Schweller ("AKRAPOVIC") und C-Saeule ("MASCOT WORKWEAR" + Kreissymbol).
+    a[402:421, 516:560] = np.median(a[402:421, 495:514].reshape(-1, 3), axis=0)
+    a[963:985, 520:560] = np.median(a[963:985, 498:518].reshape(-1, 3), axis=0)
+    for y0, y1 in ((546, 586), (802, 842)):
+        bx = a[y0:y1, 684:766]
+        rein_gruen = (bx[:, :, 1] > bx[:, :, 0] + 105) & (bx[:, :, 0] < 32) & (bx[:, :, 1] > 95)
+        g_ton = np.median(bx[rein_gruen], axis=0) if rein_gruen.any() else np.array([6, 152, 74], np.float32)
+        rot_keil = (bx[:, :, 0] > 120) & (bx[:, :, 0] > bx[:, :, 1] + 45)
+        dunkel = bx.max(axis=2) < 52
+        bx[~rein_gruen & ~rot_keil & ~dunkel] = g_ton
+
+    # 6. Weisse Heckflanken ("#OwnEverySecond", "ABT") und Heckschuerze (Ringe, "DHL", "Castrol", "HANKOOK", "EDGE").
+    weiss_insel_reinigen(800, 414, 895, 455, behalte_gruen=True)
+    weiss_insel_reinigen(800, 935, 895, 976, behalte_gruen=True)
+    for x0, y0, x1, y1 in ((876, 656, 925, 736), (912, 556, 934, 599), (912, 793, 935, 835)):
+        wl = np.median(a[y0:y1, x0 - 4:x0], axis=1, keepdims=True)
+        wr = np.median(a[y0:y1, x1:x1 + 4], axis=1, keepdims=True)
+        t = np.linspace(0.0, 1.0, x1 - x0, dtype=np.float32)[None, :, None]
+        a[y0:y1, x0:x1] = wl * (1.0 - t) + wr * t
+    weiss_insel_reinigen(932, 594, 972, 796)
+
+    # 7. Markenfreie weiss-rote Rennstreifen-Felder an Tueren, Haube und Dach (erhaelt den ikonischen Gruen-Weiss-Rot-Look).
+    out = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).resize((N * 2, N * 2), Image.LANCZOS)
+    dr = ImageDraw.Draw(out)
+    W_FELD = (238, 240, 241)
+    R_STREIF = (206, 22, 32)
+    # Rechte Tuer (oben im UV) & linke Tuer (unten im UV): schraeges weisses Parallelogramm mit rotem Kernstreifen.
+    dr.polygon([(756, 912), (1204, 912), (1186, 988), (738, 988)], fill=W_FELD)
+    dr.polygon([(766, 932), (1194, 932), (1184, 968), (756, 968)], fill=R_STREIF)
+    dr.polygon([(738, 1798), (1186, 1798), (1204, 1874), (756, 1874)], fill=W_FELD)
+    dr.polygon([(756, 1818), (1184, 1818), (1194, 1854), (766, 1854)], fill=R_STREIF)
+    # Haube vorn (mittig auf y = 699 -> 2*y = 1398): schmaler weiss-roter Querstreifen.
+    dr.polygon([(268, 1244), (342, 1234), (342, 1562), (268, 1552)], fill=W_FELD)
+    dr.polygon([(290, 1258), (322, 1252), (322, 1544), (290, 1538)], fill=R_STREIF)
+    # Dach (mittig auf y = 695 -> 2*y = 1390): dezenter weiss-roter Streifen vor der Heckscheibe.
+    dr.polygon([(1172, 1244), (1238, 1236), (1238, 1544), (1172, 1536)], fill=W_FELD)
+    dr.polygon([(1194, 1256), (1220, 1252), (1220, 1528), (1194, 1524)], fill=R_STREIF)
+    out = out.resize((N, N), Image.LANCZOS)
+
+    # Schwarze Tuergriffe auf beiden Tueren wieder einsetzen.
+    arr = np.asarray(out).copy()
+    gmo = griff_o.max(axis=2) < 65
+    arr[494:502, 530:567][gmo] = griff_o[gmo].astype(np.uint8)
+    gmu = griff_u.max(axis=2) < 65
+    arr[889:896, 530:567][gmu] = griff_u[gmu].astype(np.uint8)
+    return Image.fromarray(arr)
+
+
 LIVREEN = [('weiss', 'Weiß / Rot', 'audirs5_livree_weiss.webp', farbe_weiss, None),
            ('schwarz', 'Schwarz / Rot', 'audirs5_livree_schwarz.webp', farbe_schwarz, 0.5),
            ('rot', 'Rot / Weiß', 'audirs5_livree_rot.webp', farbe_rot, None),
-           ('blau', 'Blau / Neongelb', 'audirs5_livree_blau.webp', farbe_blau, None)]
+           ('blau', 'Blau / Neongelb', 'audirs5_livree_blau.webp', farbe_blau, None),
+           ('gruen', 'Grün / Weiß', 'audirs5_livree_gruen.webp', None, None)]
 
 
 def textur(pos, nrm, m, dk, farbfn):
@@ -316,15 +473,19 @@ def main():
     meta = json.load(open(ORD + 'auto.json', encoding='utf-8'))
     if marken_ersetzen(meta):
         print('Scheiben, Reifen und Grill: Schriftzuege uebermalt')
-    D = dreiecke()
-    G = N * UEBER
-    pos, nrm, m = karte(D, G)
-    dk = basis_dunkel(G)
-    print(len(D), 'Dreiecke,', int(m.sum()), 'Texel')
+    if nur == {'gruen'}:
+        pos = nrm = m = dk = None
+    else:
+        D = dreiecke()
+        G = N * UEBER
+        pos, nrm, m = karte(D, G)
+        dk = basis_dunkel(G)
+        print(len(D), 'Dreiecke,', int(m.sum()), 'Texel')
     for lid, _, datei, fn, _g in LIVREEN:
         if nur and lid not in nur:
             continue
-        q = speichern(textur(pos, nrm, m, dk, fn), datei)
+        im = textur_gruen() if lid == 'gruen' else textur(pos, nrm, m, dk, fn)
+        q = speichern(im, datei)
         print(lid, '->', datei, os.path.getsize(ORD + datei), 'Byte, Qualitaet', q)
     # vorschau: Garagenbild je Lackierung (tools/vorschau_bilder.py), die Vorgabe (erste) ist vorschau.webp.
     liste = []

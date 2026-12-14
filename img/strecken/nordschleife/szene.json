@@ -1,0 +1,47 @@
+{
+ "v": 2,
+ "titel": "Nürburgring Nordschleife Szenerie",
+ "texturen": [
+  {
+   "datei": "palette.png",
+   "wdh": false
+  }
+ ],
+ "varianten": 1,
+ "teile": [
+  {
+   "name": "palette",
+   "variante": 0,
+   "tex": 0,
+   "ecke0": 0,
+   "ecken": 15791,
+   "index0": 0,
+   "indizes": 22599,
+   "stufe": "q"
+  },
+  {
+   "name": "palette",
+   "variante": 0,
+   "tex": 0,
+   "ecke0": 15791,
+   "ecken": 5518,
+   "index0": 22599,
+   "indizes": 7668,
+   "stufe": "p"
+  }
+ ],
+ "ecken": 21309,
+ "indizes": 30267,
+ "groesse": {
+  "breite": 1,
+  "tiefe": 1,
+  "hoehe": 1
+ },
+ "quelle": "https://www.openstreetmap.org/copyright",
+ "autor": "OpenStreetMap contributors",
+ "lizenz": "ODbL",
+ "dreiecke": {
+  "q": 7533,
+  "p": 2556
+ }
+}

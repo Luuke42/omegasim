@@ -174,6 +174,8 @@
     'amg_gt3', 'huracan_gt3_evo',
     // PR von gnen54: AMG GT3 tiefer, mehr Grummeln, fuer den Mercedes-AMG GT (Gnen54).
     'amg_gt3_dunkel',
+    // PR von gnen54 (08.12.2026): Boxer-4 fuer den VW Fusca 1500 Oettinger, Schleifen von impreza99 ohne Turbo, wenig Schubknallen.
+    'fusca1500',
   ];
   // KEINE FESTE LISTE MEHR. Bis v0.4.55 stand hier ['idle','mid','high'], und genau diese
   // Liste war die Annahme, die den Ton kaputt gemacht hat: sie kannte drei Namen, also konnte
@@ -2323,9 +2325,12 @@
     // v0.9.61 (D8): eine Stimme darf leiser sein als die Fahrerauto-Stimme (Ghosts: 0.6).
     if (store.laut) vol *= store.laut;
     if (motor.state.onLimiter) vol *= 0.8 + 0.2 * Math.sign(Math.sin(Date.now() / 18));
+    // v1.8.273 (ACC): GT3-Traktionskontrolle stottert ueber Zuendunterbrechung (~23 Hz), wenn LibreCorsa-TC eingreift.
+    const lcTc = motor === physEngine && typeof VF !== 'undefined' && VF.aktiv && typeof vfHandling === 'function' && vfHandling() === 'librecorsa' && VF.dyn ? (VF.dyn.tcAktiv || 0) : 0;
+    if (lcTc > 0.14 && !schaltet) vol *= 1 - 0.30 * lcTc * (0.5 + 0.5 * Math.sin(Date.now() * 0.145));
     // v1.2.5: die Zuendunterbrechung - kurz und hart hinein, weich wieder heraus.
     if (schaltet) vol *= SCHALT_EINBRUCH;
-    store.master.gain.setTargetAtTime(silent ? 0 : vol, t, schaltet ? 0.015 : 0.05);
+    store.master.gain.setTargetAtTime(silent ? 0 : vol, t, (schaltet || lcTc > 0.14) ? 0.015 : 0.05);
   }
 
   // ---- Der Takt der zweiten Stimme ---------------------------------------------------
@@ -3365,6 +3370,8 @@
     const freq = p.baseFreq + Math.max(0, Math.min(1, pitchNorm)) * p.freqSpan;
     let gain = p.gainBase * (0.35 + 0.65 * pitchNorm) + load * p.gainSpan;
     if (st.onLimiter) gain *= 0.75 + 0.25 * Math.sign(Math.sin(now / 18)); // limiter flutter
+    const lcTcS = vfAktivJetzt && typeof vfHandling === 'function' && vfHandling() === 'librecorsa' && VF.dyn ? (VF.dyn.tcAktiv || 0) : 0;
+    if (lcTcS > 0.14) gain *= 1 - 0.30 * lcTcS * (0.5 + 0.5 * Math.sin(now * 0.145)); // v1.8.273 ACC TC ignition-cut stutter
     if (silent) gain = 0;
     const t = audioCtx.currentTime;
     engineOsc.frequency.setTargetAtTime(freq, t, 0.03); // 0.03: don't smear the shift drop

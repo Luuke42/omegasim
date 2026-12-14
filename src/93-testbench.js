@@ -684,7 +684,7 @@
         tankZweiFuellen(vorher.tank);
         if (typeof vorher.fuel === 'number') fuel = vorher.fuel;
         if (typeof zweiSpielerSetzen === 'function') zweiSpielerSetzen(vorher.zwei);
-        cockpitScreenZu(vorher.schirm);
+        cockpitScreenZu(vorher.schirm, true);
       }
     },
 
@@ -1413,7 +1413,7 @@
                name3: $('vgl3-name').textContent, runde3: $('vgl3-runde').textContent };
     },
     schirmStep(d) { cockpitScreenStep(d); return cockpitScreenIst().id; },
-    schirmZu(id) { cockpitScreenZu(id); return cockpitScreenIst().id; },
+    schirmZu(id) { cockpitScreenZu(id, true); return cockpitScreenIst().id; },   // v1.9.5: auch verborgene Schirme messen
     // Onboard-Kamera (75-onboard.js): Zustand lesen und den Rennablauf nachstellen.
     onboardLage() {
       const z = onbZustand();
@@ -3753,7 +3753,7 @@
         if (pitServiceStart !== null) pitServiceStart = rennZeitJetzt() - pitStandElapsed * 1000;
         if (art === 'raus') setPitState('off');
       }
-      cockpitScreenZu('pit');
+      cockpitScreenZu('pit', true);
       pitScreenRender();
       return { lage: $('race-pitscreen').dataset.lage, spiel: pitSpielAktiv(), bereit: pitReady,
                bilanz: !!pitBilanz, stand: $('pit-stand') ? $('pit-stand').textContent : null };
@@ -3764,7 +3764,7 @@
       setPitState('off');
       pitModus = m.modus; pitLaneEnabled = m.an; pitTrigger = m.trig; zweiSpieler = m.zwei;
       fuel = m.fuel; damage = m.damage; racePitRequired = m.req; racePitDone = m.done; pitBilanz = m.bil;
-      cockpitScreenZu(m.schirm);
+      cockpitScreenZu(m.schirm, true);
       this._boxMerk = null;
       pitScreenRender();
       return true;
@@ -3782,7 +3782,7 @@
         sectorCount = m.sc;
         if (m.tiles) { currentTrackTiles = m.tiles; lineCache = null; }
         this.garageProbeWeg();
-        cockpitScreenZu(m.schirm);
+        cockpitScreenZu(m.schirm, true);
         this._rennMerk = null;
         ovScreenRender();
         return true;

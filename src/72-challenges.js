@@ -1761,7 +1761,7 @@
       // Online-Eintraege tragen runden_ms, lokale runden; beides auf runden_ms vereinheitlichen,
       // damit die 3er-Serie rechnen kann (chZeichneDreier liest z.runden_ms).
       const eintraege = (data.times[idC] || []).map((z) => ({ zeit_ms: +z.zeit, fahrer: z.fahrer || '',
-        geraet: z.geraet, auto: '', runden_ms: Array.isArray(z.runden_ms) ? z.runden_ms
+        geraet: z.geraet, auto: z.auto || '', runden_ms: Array.isArray(z.runden_ms) ? z.runden_ms
           : (Array.isArray(z.runden) ? z.runden : undefined) }));
       return { zeiten: eintraege.map((z) => z.zeit_ms), online: !!data.online, eintraege };
     }

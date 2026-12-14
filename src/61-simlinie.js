@@ -271,7 +271,8 @@
     const radstandU = (cfgQ.wheelbaseM || 2.6) * 100 / SIM_MODELL_CM * TRACK_UNITS_PER_CM;
     const lenk = k.map((x) => Math.max(-1, Math.min(1, Math.atan(radstandU * x) / (Math.PI / 4))));
     const e = new CarreraPhysicsEngine();
-    Object.assign(e.config, cfgQ, { autoShift: true });
+    // v1.8.136: autoKlug aus - die Linie ist fuer die NPCs, die bei der alten Schaltregel bleiben (AUTO_KLUG, 40-physics.js).
+    Object.assign(e.config, cfgQ, { autoShift: true, autoKlug: false });
     e.spieler = 9;
     e.meldung = () => {}; e.ruck = () => {}; e.schaltTon = () => {};
     // Erfolgsballast (73-meisterschaft.js): der Selbsttest misst damit die Rundenzeit-Wirkung.

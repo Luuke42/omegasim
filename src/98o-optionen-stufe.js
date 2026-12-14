@@ -28,7 +28,7 @@
     'tab-control': ['race-mode', 'race-limit', 'race-flying', 'race-wx-start', 'race-wx-change', 'race-pit-required', 'race-fuel-start', 'sector-count'],
   };
   // Kacheln, die Einfach ausblendet (data-sub).
-  const OPT_KACHEL_ERW = ['opt-vibration', 'opt-ghosts', 'opt-npcbox', 'opt-safetycar', 'opt-zwei', 'opt-telemetrie', 'opt-online', 'opt-studie', 'opt-addon'];
+  const OPT_KACHEL_ERW = ['opt-vibration', 'opt-ghosts', 'opt-npcbox', 'opt-safetycar', 'opt-telemetrie', 'opt-online', 'opt-studie', 'opt-addon'];
   // Zeilen nur fuer das echte Auto (im Modus Virtuell ausgeblendet).
   const OPT_NUR_ECHT = ['setting-ontrack', 'setting-battery-comp', 'setting-battery-ref', 'setting-announce-battery', 'setting-announce-battery-crit', 'pit-trigger'];
   // Regler ohne sinnvolle Werkseinstellung (kein Punkt, kein Zuruecksetzen).

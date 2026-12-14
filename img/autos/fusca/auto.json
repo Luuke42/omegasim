@@ -294,7 +294,8 @@
    }
   },
   "gefedert": 740.0,
-  "rueckschaltRpm": 5200
+  "rueckschaltRpm": 5200,
+  "leistungFaktor": 0.743
  },
  "haube": {
   "vor": 0.1,
@@ -314,6 +315,10 @@
    "de": "1,5-l-Boxer-Vierzylinder, luftgekühlt, Oettinger-Tuning",
    "en": "1.5 l air-cooled flat four, Oettinger tuning",
    "es": "Bóxer de cuatro cilindros de 1,5 l refrigerado por aire, preparación Oettinger"
+  },
+  "daten": {
+   "hubraum": 1.5,
+   "ps": 110
   }
  },
  "perf": "auto_perf",

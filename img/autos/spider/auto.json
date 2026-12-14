@@ -258,7 +258,8 @@
    }
   },
   "gefedert": 800.0,
-  "rueckschaltRpm": 5200
+  "rueckschaltRpm": 5200,
+  "leistungFaktor": 1.109
  },
  "perf": "auto_perf",
  "steckbrief": {
@@ -271,6 +272,10 @@
    "de": "V12 nach dem Lister Storm",
    "en": "V12 modelled on the Lister Storm",
    "es": "V12 inspirado en el Lister Storm"
+  },
+  "daten": {
+   "hubraum": 7.0,
+   "ps": 600
   }
  }
 }

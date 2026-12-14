@@ -328,6 +328,10 @@
    "de": "4,0-l-Boxer-Sechszylinder",
    "en": "4.0 l flat six",
    "es": "Bóxer de seis cilindros de 4,0 l"
+  },
+  "daten": {
+   "hubraum": 4.0,
+   "ps": 550
   }
  },
  "lodVoll": "v1.8.78: 279976 statt 2023494 Dreiecke (tools/modell_klein.py)"

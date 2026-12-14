@@ -8887,8 +8887,45 @@
   // v1.7.24: der Schritt EINES Spielers je Bild (bis 1.7.23 mitten in vfBild): Rueckwaertsgang, Fahrphysik, Spuren,
   // Geist (nur Spieler 1), Einschlag der Raeder, Ort auf der Strecke, Bruecke, Box (nur Spieler 1), Abseits, Randstein.
   // Fuer Spieler 2 laeuft er mit dessen Zustand in VF (vfSplitTausch). nr = Spieler (Rumpeln an dessen Pad).
+  // PR Gnen54 (14.12.2026): eigene Motorleistung je Auto. Das Fahrmodell ist fuer alle Autos auf
+  // einen GT3 abgestimmt; ein Auto mit physik.leistungFaktor / physik.vmaxFaktor (auto.json) faehrt mit weniger Antrieb
+  // und Hoechsttempo. Genutzt werden die Faktoren des Motorkennfelds (state.setupLeistung/setupVmax, 98i-setup.js): die
+  // Basis (Setup oder neutral) wird je Bild mit dem Faktor des Autos multipliziert. Setzt der Rennstart das Setup neu,
+  // wird der neue Wert die Basis. Beim Beenden kommt die Basis zurueck (vfLeistungZurueck). Ohne Faktor: nichts geschieht.
+  // Mehr Moment unten herum (physik.drehmomentUnten). Die gemeinsame Drehmomentkurve (torqueAt, 30-input.js) bleibt unveraendert; der
+  // Antrieb dieses Autos wird je Bild mit (m + u * (1 - m)) / m multipliziert, m = Moment bei der aktuellen Drehzahl.
+  // Am Spitzenmoment (6200 U/min) und darueber: Faktor 1, Hoechsttempo unveraendert.
+  function vfDrehmomentFaktor(st, u) {
+    if (!(u > 0) || !physEngine || typeof physEngine.rpmRawAt !== 'function') return 1;
+    const g = st.currentGear || 0;
+    if (g < 0) return 1;
+    const raw = physEngine.rpmRawAt(Math.abs(st.speedKmh || 0), g);
+    // wie thrustAt: im ersten Gang schleift die Kupplung bis zur Startdrehzahl, dort gilt schon das Spitzenmoment
+    if (g === 0 && raw < (physEngine.config.launchClutchRpm || 0)) return 1;
+    const m = torqueAt(Math.min(Math.max(raw, 0), REDLINE_RPM));
+    return m > 0 && m < 1 ? (m + u * (1 - m)) / m : 1;
+  }
+  function vfLeistungHalten(st) {
+    if (!st) return;
+    const fL = (VF.leistungF || 1) * vfDrehmomentFaktor(st, VF.momentU || 0), fV = VF.vmaxF || 1;
+    if (fL === 1 && fV === 1 && st.vfLeistSoll === undefined) return;
+    const bL = st.vfLeistSoll !== undefined && st.setupLeistung === st.vfLeistSoll ? st.vfLeistBasis : (st.setupLeistung || 1);
+    const bV = st.vfVmaxSoll !== undefined && st.setupVmax === st.vfVmaxSoll ? st.vfVmaxBasis : (st.setupVmax || 1);
+    st.vfLeistBasis = bL; st.vfVmaxBasis = bV;
+    st.setupLeistung = st.vfLeistSoll = bL * fL;
+    st.setupVmax = st.vfVmaxSoll = bV * fV;
+  }
+  function vfLeistungZurueck(st) {
+    if (st && st.vfLeistSoll !== undefined) {
+      if (st.setupLeistung === st.vfLeistSoll) st.setupLeistung = st.vfLeistBasis;
+      if (st.setupVmax === st.vfVmaxSoll) st.setupVmax = st.vfVmaxBasis;
+    }
+    if (st) { st.vfLeistSoll = st.vfVmaxSoll = st.vfLeistBasis = st.vfVmaxBasis = undefined; }
+    VF.leistungF = 1; VF.vmaxF = 1; VF.momentU = 0;
+  }
   function vfSpielerSchritt(dt, st, nr) {
     const p1 = nr === 1;
+    if (p1 && physEngine && physEngine.state === st) vfLeistungHalten(st);   // Motorleistung je Auto (PR Gnen54)
     // Rueckwaertsgang raus wie auf der echten Bahn (aus PR 4 von gnen54: "Sobald er dann wieder steht und ich Gas
     // gebe, geht er aus dem Rueckwaertsgang raus"), nur Automatik: erst rueckwaerts gefahren, dann mit losgelassenem
     // Gas zum Stehen gekommen - der naechste Gasstoss legt den Vorwaertsgang ein. Ausgewertet wird der ANSTIEG des
@@ -12225,6 +12262,11 @@
             if (VF.downshiftVorher === undefined) VF.downshiftVorher = physEngine.config.downshiftRpm;
             physEngine.config.downshiftRpm = Math.min(phR.rueckschaltRpm, 5300);
           }
+          // PR Gnen54 (14.12.2026): eigene Motorleistung je Auto (physik.leistungFaktor, physik.vmaxFaktor, physik.drehmomentUnten).
+          // Wirkt nur waehrend der virtuellen Fahrt, siehe vfLeistungHalten.
+          VF.leistungF = phR.leistungFaktor > 0 ? +phR.leistungFaktor : 1;
+          VF.vmaxF = phR.vmaxFaktor > 0 ? Math.min(1, +phR.vmaxFaktor) : 1;
+          VF.momentU = phR.drehmomentUnten > 0 ? Math.min(1, +phR.drehmomentUnten) : 0;
         }).catch(() => { if (VF.gl === gl) VF.modellFehl = true; showHudToast(t('Auto-Modell nicht ladbar – es fährt der Kasten')); });
       }
     }
@@ -12686,6 +12728,18 @@
         for (let i = 1; i <= 5; i++) punkte += '<i class="' + (i <= st ? 'an' : '') + '"></i>';
         html += '<div class="vg-sb-zeile"><span class="vg-sb-name">' + t(sk.name) + '</span><span class="vg-sb-l">'
           + t(sk.links) + '</span><span class="vg-sb-punkte">' + punkte + '</span><span class="vg-sb-r">' + t(sk.rechts) + '</span></div>';
+      }
+      // PR Gnen54 (14.12.2026: "Hubraum, Leistung und Gewicht, alles basierend auf der virtuellen Einstellung"):
+      // Vorbildwerte aus steckbrief.daten {hubraum (l), ps}, Gewicht aus physik.masse. Die virtuelle Motorleistung
+      // (physik.leistungFaktor) ist daraus abgeleitet: (PS/kg geteilt durch GT3 R 550 PS/1250 kg) hoch 0,25.
+      const dt = sb.daten;
+      if (dt && (dt.hubraum || dt.ps)) {
+        const zahl = (x, n) => (typeof lang !== 'undefined' && lang === 'en' ? x.toFixed(n) : x.toFixed(n).replace('.', ','));
+        const teile = [];
+        if (dt.hubraum) teile.push('<span><b>' + t('Hubraum') + '</b> ' + zahl(+dt.hubraum, 1) + ' l</span>');
+        if (dt.ps) teile.push('<span><b>' + t('Leistung') + '</b> ' + Math.round(dt.ps) + ' PS</span>');
+        if (typeof ph.masse === 'number') teile.push('<span><b>' + t('Gewicht') + '</b> ' + Math.round(ph.masse) + ' kg</span>');
+        html += '<div class="vg-sb-daten">' + teile.join('') + '</div>';
       }
       const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
       const ch = vfSteckbriefText(sb.charakter), mo = vfSteckbriefText(sb.motor);
@@ -13486,6 +13540,7 @@
     VF.autoShiftVorher = undefined;
     if (VF.downshiftVorher !== undefined && physEngine && physEngine.config) physEngine.config.downshiftRpm = VF.downshiftVorher;
     VF.downshiftVorher = undefined;
+    if (physEngine) vfLeistungZurueck(physEngine.state);   // Motorleistung je Auto (PR Gnen54)
     // v1.3.66 BESTELLT: "Wenn ich aus dem virtuellen Fahren zurueckkomme, das Auto-Tempo auf 0 km/h
     // zuruecksetzen." Die Fahrphysik ist dieselbe wie im Cockpit; ohne Reset stand dort noch das
     // Tempo (und der Gang) der virtuellen Fahrt, bis das echte Auto sich bewegte.

@@ -1,0 +1,219 @@
+{
+ "lod": "Performance-Fassung: 217363 statt 507826 Dreiecke (Karosserie per Quadrik-Vereinfachung, 13.12.2026)",
+ "ecken": 111207,
+ "indizes": 669687,
+ "indexAb": 1556898,
+ "teile": [
+  {
+   "name": "Karosserie",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "p356_silber.png",
+   "ecke0": 0,
+   "ecken": 44891,
+   "index0": 0,
+   "indizes": 269190
+  },
+  {
+   "name": "Rennstreifen",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "p356_blau.png",
+   "ecke0": 44891,
+   "ecken": 6814,
+   "index0": 269190,
+   "indizes": 39396
+  },
+  {
+   "name": "Kennzeichen",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "p356_kennzeichen.png",
+   "ecke0": 51705,
+   "ecken": 4,
+   "index0": 308586,
+   "indizes": 6
+  },
+  {
+   "name": "Stoßstangen",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "p356_stoss.png",
+   "ecke0": 51709,
+   "ecken": 2963,
+   "index0": 308592,
+   "indizes": 17994
+  },
+  {
+   "name": "Chassis",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "p356_unterboden.png",
+   "ecke0": 54672,
+   "ecken": 2902,
+   "index0": 326586,
+   "indizes": 17880
+  },
+  {
+   "name": "Innenraum",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "p356_innen.png",
+   "ecke0": 57574,
+   "ecken": 2603,
+   "index0": 344466,
+   "indizes": 15780
+  },
+  {
+   "name": "Armaturenbrett",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "p356_silber_d.png",
+   "ecke0": 60177,
+   "ecken": 2468,
+   "index0": 360246,
+   "indizes": 14808
+  },
+  {
+   "name": "Lenkrad",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "p356_lenkrad.png",
+   "ecke0": 62645,
+   "ecken": 1618,
+   "index0": 375054,
+   "indizes": 10794
+  },
+  {
+   "name": "Fahrer",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "p356_fahrer.png",
+   "ecke0": 64263,
+   "ecken": 2255,
+   "index0": 385848,
+   "indizes": 13494
+  },
+  {
+   "name": "Außenspiegel",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "p356_blau.png",
+   "ecke0": 66518,
+   "ecken": 1184,
+   "index0": 399342,
+   "indizes": 7200
+  },
+  {
+   "name": "Rücklichter",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "p356_ruecklicht.png",
+   "ecke0": 67702,
+   "ecken": 1168,
+   "index0": 406542,
+   "indizes": 6984
+  },
+  {
+   "name": "Scheinwerferglas",
+   "rolle": "scheinwerferglas",
+   "gruppe": "auto",
+   "tex": "p356_scheinwerfer.png",
+   "ecke0": 68870,
+   "ecken": 3419,
+   "index0": 413526,
+   "indizes": 20424
+  },
+  {
+   "name": "Blickschutz",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "p356_schwarz.png",
+   "ecke0": 72289,
+   "ecken": 8,
+   "index0": 433950,
+   "indizes": 36
+  },
+  {
+   "name": "Scheiben",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "p356_glas.png",
+   "ecke0": 72297,
+   "ecken": 5064,
+   "index0": 433986,
+   "indizes": 26997
+  },
+  {
+   "name": "Reifen vorn",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "p356_reifen.png",
+   "ecke0": 77361,
+   "ecken": 750,
+   "index0": 460983,
+   "indizes": 4500,
+   "achse": "vorn"
+  },
+  {
+   "name": "Felge vorn",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "p356_felge.png",
+   "ecke0": 78111,
+   "ecken": 12698,
+   "index0": 465483,
+   "indizes": 86796,
+   "achse": "vorn"
+  },
+  {
+   "name": "Reifen hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "p356_reifen.png",
+   "ecke0": 90809,
+   "ecken": 750,
+   "index0": 552279,
+   "indizes": 4500,
+   "achse": "hinten"
+  },
+  {
+   "name": "Felge hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "p356_felge.png",
+   "ecke0": 91559,
+   "ecken": 14556,
+   "index0": 556779,
+   "indizes": 95310,
+   "achse": "hinten"
+  },
+  {
+   "name": "Auspuff",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "p356_auspuff.png",
+   "ecke0": 106115,
+   "ecken": 5092,
+   "index0": 652089,
+   "indizes": 17598
+  }
+ ],
+ "format": "k16",
+ "quant": {
+  "pos": [
+   1.4543533325195312e-05,
+   0.4500814825296402,
+   -0.00870823860168457,
+   3.170621483516667e-05,
+   2.8992035651107286e-05,
+   6.99344260373827e-05
+  ],
+  "uv": [
+   0.5,
+   0.5,
+   1.5259254737998596e-05,
+   1.5259254737998596e-05
+  ]
+ }
+}

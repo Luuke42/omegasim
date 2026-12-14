@@ -38099,7 +38099,7 @@
     const rm = $('race-mode'), merkRm = rm ? rm.value : null;
     const merkA = localStorage.getItem(VF_AUTO_STORE);
     try {
-      const gt3 = ['p992gt3r', 'mustanggt3', 'audirs5', 'mc12gt1'], formel = ['formel26'], gnen = ['gt3', 'amggt', 'kaefer', 'spider', 'caravelle', 'fusca'];
+      const gt3 = ['p992gt3r', 'mustanggt3', 'audirs5', 'mc12gt1'], formel = ['formel26'], gnen = ['gt3', 'amggt', 'kaefer', 'spider', 'caravelle', 'fusca', 'p356'];
       const kopf = gt3.concat(formel, gnen);
       rm.value = 'race';
       const L = vfAutoListe().map((a) => a.v);
@@ -38777,6 +38777,23 @@
   });
   // v1.8.105 BESTELLT: "der rote Porsche mit Drachen sollte etwas dunkelroter sein, goldene Felgen haben, und sehr glänzend sein
   // (glänzender Lack)"
+  stAdd('Virtuell PR Gnen54 (14.12.2026): Porsche 356 A Rennversion in der Liste mit Modell, leichter Fassung, Boxer-Klang und Fahrerkamera', async () => {
+    if (location.protocol === 'file:') return { skip: true, mass: 'file://, der Browser verbietet das Laden' };
+    const f = [], hol = async (u, art) => { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) throw new Error(u + ' ' + r.status); return art === 'bin' ? r.arrayBuffer() : r.json(); };
+    let mass = '';
+    try {
+      if (!vfAutoListe().some((a) => a.v === 'p356')) f.push('356 fehlt in der Liste');
+      if (VF_MOTOR_FEST.p356 !== 'fusca1500') f.push('356-Klang ' + VF_MOTOR_FEST.p356);
+      const O = vfModellPfad('p356'), A = await hol(O + 'auto.json'), P = await hol(O + 'auto_perf.json');
+      const B = await hol(O + 'auto.bin', 'bin'), Bl = await hol(O + 'auto_perf.bin', 'bin');
+      if (B.byteLength !== A.indexAb + A.indizes * 2 || Bl.byteLength !== P.indexAb + P.indizes * 2) f.push('Dateilaenge');
+      if (P.format !== 'k16') f.push('leicht nicht kompakt');
+      for (const n of ['Innenraum', 'Lenkrad', 'Fahrer', 'Scheiben', 'Kennzeichen']) if (!A.teile.some((x) => x.name === n || x.name.indexOf(n + ' ') === 0)) f.push('ohne ' + n);
+      if (!(A.haube && A.haube.vor < 0.5 && A.haube.seite > 0)) f.push('Kamera nicht auf dem Fahrerplatz');
+      mass = (A.indizes / 3) + ' / ' + (P.indizes / 3) + ' Dreiecke';
+    } catch (e) { f.push(String(e)); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass };
+  });
   stAdd('Virtuell PR Gnen54 (08.12.2026): VW Fusca 1500 Oettinger in der Liste mit Modell, leichter Fassung und eigenem Boxer-4-Klang; Kaefer 1303 mit Innenraum, Fahrer, Lenkrad und Fahrerkamera', async () => {
     if (location.protocol === 'file:') return { skip: true, mass: 'file://, der Browser verbietet das Laden' };
     const f = [], mass = [];

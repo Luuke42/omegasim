@@ -4067,6 +4067,7 @@
   .dv-helm { display: inline-flex; align-items: center; gap: 3px; margin-left: 6px; vertical-align: -0.12em; color: #f2c94c; font-size: 0.86em; white-space: nowrap; }
   .dv-helm-bild { width: 1.15em; height: 1.15em; flex: none; }
   .dv-helm-name { color: inherit; opacity: 0.95; }
+  .dv-helm-herkunft { opacity: 0.7; margin-left: 3px; font-size: 0.85em; }   /* v1.9.14: Herkunft (Startaufstellung) */
   .vf-erg-tab th, .vf-erg-tab td { padding: 2px 12px 2px 0; text-align: left; }
   .vf-erg-beste td { color: #b388ff; font-weight: 700; }
   /* v1.7.15: Plan der Markerorte (Marker-AR mit mehreren Markern) */
@@ -4074,6 +4075,14 @@
     max-height: calc(100% - 32px); overflow: auto; background: rgba(8,10,14,.9); color: #fff; border: 1px solid var(--vf-linie); border-radius: 10px; padding: 10px 12px; }
   .vf-mk-plan svg { width: 100%; height: auto; max-height: 50vh; display: block; margin: 6px 0; }
   .vf-mk-plan small { display: block; font-size: 12px; opacity: .85; }
+  /* v1.9.13: Bildwinkel-Abgleich der AR-Gyro (unten, damit der Boden in der Bildmitte frei bleibt) */
+  .vf-gy-bw-feld { position: absolute; left: 50%; bottom: max(10px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 7;
+    width: min(440px, calc(100% - 32px)); background: rgba(8,10,14,.86); color: #fff; border: 1px solid var(--vf-linie); border-radius: 10px; padding: 8px 12px; }
+  .vf-gy-bw-feld small { display: block; font-size: 12px; opacity: .85; margin: 4px 0; }
+  .vf-gy-bw-zeile { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+  .vf-gy-bw-zeile input[type=range] { flex: 1; min-width: 0; }
+  .vf-gy-bw-wert { min-width: 7em; text-align: right; font-variant-numeric: tabular-nums; }
+  .vf-gy-bw-zeile button { flex: 1; padding: .4em .6em; border-radius: 8px; background: rgba(255,255,255,.12); color: #fff; border: 1px solid var(--vf-linie); font: inherit; }
   .vf-mk-leiste { position: absolute; right: max(12px, env(safe-area-inset-right)); top: 22%; z-index: 5; display: flex; flex-direction: column; gap: 8px; }
   .vf-mk-leiste > * { padding: .45em .8em; border-radius: 8px; background: rgba(8,10,14,.72); color: #fff; border: 1px solid var(--vf-linie);
     font: inherit; font-size: calc(var(--vf-s) * .7); text-decoration: none; text-align: center; cursor: pointer; }
@@ -6383,7 +6392,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">1.9.12</span></span>
+        <span class="foot-ver">v<span id="app-version">1.9.30</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -7759,6 +7768,10 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.8</span></b></p>
       <ul class="muted" id="patchnotes-18" style="padding-left:20px; line-height:1.7">
+        <li>Virtuelle G&#228;ste in einem echten Rennen fahren automatisch Pacejka (WIP): F&#228;hrt der Host im Internet-Multiplayer echte Autos und jemand tritt virtuell bei, f&#228;hrt der virtuelle Gast in diesem Raum automatisch "Pacejka (wie echte CH Autos)", damit der Lokale Zwilling des Hosts mithalten kann. Das gilt auch beim Einsteigen in ein laufendes Rennen und wenn der Host Einstellungen &#228;ndert. Die eigene Handling-Wahl des Gasts bleibt unver&#228;ndert und gilt wieder au&#223;erhalb des Raums. Hubschrauber und Flugzeug fahren wie gew&#228;hlt. Der Raum&#252;berblick nennt die Regel, und in der virtuellen Garage steht Handling im Raum als erzwungen. &#196;ltere App-Versionen laufen unver&#228;ndert weiter.</li>
+        <li>Lokaler Zwilling synchroner (WIP): Das Zwillingsauto folgt im Internet-Mehrspieler jetzt der hochgerechneten Lage deines Partners im selben Moment statt seiner Lage von vor 0,1 bis 2 Sekunden. Es lernt seine eigene Reaktionszeit (Bluetooth und Motor) und bremst oder beschleunigt um diese Zeit fr&#252;her, wenn der Partner ungewohnt bremst. &#220;ber den EU-Server und P2P liegt der Versatz in der Simulation im Mittel unter 0,1 s (vorher rund 0,1 s mit festem Nachlauf), &#252;ber das Apps-Script-Relais bei etwa 0,2 s statt 1,1 s. Beim langsamen Relais kann der Zwilling nach einer pl&#246;tzlichen Vollbremsung des Partners kurz vorbeirollen und wartet dann. Der aktuelle Versatz steht in der Zwillingszeile des Mehrspieler-Stands ("Versatz 0,12 s"). Weiterhin nie schneller als das sichere Profil, Randhalt bei Abflug des Partners bleibt.</li>
+        <li>Drivatare verbessert (WIP): "Online-Drivatare laden" findet jetzt auch die Community- und Challenge-Zeiten der gelegten Strecke (auch gespiegelt), nicht nur die Streckenzeiten. Jeder Drivatar hat einen eigenen Fahrcharakter aus der Spur der Person: wo sie sp&#228;t bremst oder fr&#252;h Gas gibt, und wie stark ihre Runden streuen. Echte NPCs werden dadurch nie schneller als das MAX-Profil, im Mittel fahren echte und virtuelle NPCs weiter die Zielzeit. Im Rennstand steht der Name der Person neben dem Helm, in der Startaufstellung mit Herkunft (Challenge, Community, Streckenzeiten), im virtuellen Fahren zeigt die Moduszeile den Drivatar vor dir. Das KI-Fenster nennt Herkunft, Brems-/Gaspunkte und Streuung. Mit dem neu bereitgestellten Apps Script l&#228;dt alles in einer Abfrage.</li>
+        <li>AR-Gyro (WIP) ruhiger und genauer: Die Lage des Handys wird jetzt mit Quaternionen gerechnet (kein Umkippen mehr beim Blick zum Horizont im Querformat), wo vorhanden direkt aus der Sensor-API. Ein One-Euro-Filter beruhigt die Strecke im Stillstand ohne Nachlauf beim Schwenken, der Kreisel sagt die Lage f&#252;r das gezeigte Kamerabild voraus, und der Kameraverzug wird w&#228;hrend der Bodenverfolgung gemessen und f&#252;r dieses Ger&#228;t gemerkt. Der Bildwinkel gilt jetzt f&#252;r die lange Bildseite (im Hochformat lag die Strecke vorher zu klein) und l&#228;sst sich in der AR-Leiste je Kamera abgleichen. Findet die Bodenverfolgung die Strecke wieder, gleitet sie an ihren Platz statt zu springen; Hoch- und Querformat wechseln ohne Sprung.</li>
         <li>Cockpit (echtes Fahren): Der 2. Cockpit-Schirm zur Boxenstopp-Planung ist jetzt standardm&#228;&#223;ig ausgeblendet und wird beim Bl&#228;ttern &#252;bersprungen. Wer ihn braucht, blendet ihn unter Optionen &gt; Allgemein (Ansicht Erweitert) mit &#8222;Boxenschirm im Cockpit&#8220; wieder ein. Boxenstopps funktionieren unver&#228;ndert.</li>
         <li>Mehrspieler: Keine schwebenden Anzeigen mehr &#252;ber dem Cockpit. Der Mehrspieler-Stand und die Serverlatenz stehen jetzt im Zeitenfeld des echten Cockpits (unter Aktuelle/Letzte/Beste Zeit), die Zuschauer-Leiste im virtuellen Fahren hat den Stil der &#252;brigen Anzeigen.</li>
         <li>Internet-Mehrspieler: Der Lokale Zwilling (Garagenrolle Online-Gegner) f&#228;hrt jetzt auch los, wenn der Partner virtuell auf derselben gebauten Bahn f&#228;hrt. Bisher klappte es nur in eine Richtung: der virtuelle Gast sah das echte Auto des Hosts fahren, der Zwilling beim echten Host blieb aber stehen. Wartet ein Zwilling, steht der Grund in der Garagenkarte und in der Mehrspieler-Zeile im Cockpit (andere Strecke, noch keine oder veraltete Positionsdaten).</li>

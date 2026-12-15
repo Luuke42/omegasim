@@ -48,7 +48,6 @@ img/autos/v5r/tyre.jpg
 img/autos/v5r/vorschau.webp
 img/autos/vortexgt/LIZENZ.txt
 img/autos/vortexgt/vorschau.webp
-img/titel-bg.jpg
 img/virtuell-fahren-start.jpg
 muster-gerade-a4.svg
 muster-kurve-60grad-a4.svg

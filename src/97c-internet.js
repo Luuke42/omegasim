@@ -1344,9 +1344,29 @@
     };
   }
   // Laufzeit-Zwang aus dem Plan fuer virtuellStarten({ zwang }) (ueberschreibt nie Solo-localStorage).
+  // v1.9.28 BESTELLT: "virtuelle Gaeste in einem echten Rennen fahren automatisch Pacejka (wie echte CH Autos)", damit der
+  // Lokale Zwilling des Hosts (er faehrt echte Autos) mithalten kann. Gilt nur fuer Auto-Gaeste: Hubschrauber/Flugzeug
+  // folgt der Zwilling ohnehin nicht, sie bleiben wie gewaehlt. Reine Laufzeit-Regel, die Solo-Wahl bleibt unberuehrt.
+  function imEchtHostPacejka(plan) {
+    const p = imPlanDaten(plan);
+    const fz = p && p.fz && typeof p.fz === 'object' ? p.fz : null;
+    if (!fz || fz.m !== 'r') return false;
+    try {
+      const a = typeof vfAutoWahl === 'function' ? vfAutoWahl() : '';
+      if (typeof VF_HELIKOPTER !== 'undefined' && a === VF_HELIKOPTER) return false;
+      if (typeof VF_FLUGZEUG !== 'undefined' && a === VF_FLUGZEUG) return false;
+    } catch (e) { /* Auto unbekannt: als Auto behandeln */ }
+    return true;
+  }
+  // Garage: im Raum eines echt fahrenden Hosts zeigt der virtuelle Gast Pacejka als erzwungen ('schnell') oder null.
+  function imGastHandlingZwang() {
+    if (!im.an || !im.raum || imIstHost()) return null;
+    return imEchtHostPacejka(im.raum.plan) ? 'schnell' : null;
+  }
   function imPlanZwang(plan) {
     const p = imPlanDaten(plan);
     const fz = p && p.fz && typeof p.fz === 'object' ? p.fz : null;
+    if (fz && fz.m === 'r') return imEchtHostPacejka(plan) ? { fg: 'schnell' } : null;
     if (!fz || fz.m !== 'v') return null;
     const o = {};
     const zwFg = fz.zwFg !== undefined ? !!fz.zwFg : !!fz.zw;
@@ -1369,7 +1389,7 @@
         typeof raceFlying !== 'undefined' ? !!raceFlying : false, typeof racePitRequired !== 'undefined' ? racePitRequired : 0,
         typeof raceFuelStartL !== 'undefined' ? raceFuelStartL : 0,
         typeof autoGelbModus === 'function' ? autoGelbModus() : 'aus',
-        fz.fg, fz.auto, fz.sprS, fz.reiS, fz.zwFg, fz.zwSpr, fz.zwRei, fz.zwUmg, fz.zwAuto, fz.sch, fz.spr, fz.rei, umg
+        fz.m, fz.fg, fz.auto, fz.sprS, fz.reiS, fz.zwFg, fz.zwSpr, fz.zwRei, fz.zwUmg, fz.zwAuto, fz.sch, fz.spr, fz.rei, umg
       ]);
     } catch (e) { return ''; }
   }
@@ -3887,6 +3907,8 @@
     const autoTeile = [];
     const zwFg = !!(p.preset || (fz && (fz.zwFg !== undefined ? fz.zwFg : fz.zw)));
     autoTeile.push(imFahrgefuehlName(fz, p.preset) + (zwFg ? ' (' + t('erzwungen') + ')' : ''));
+    // v1.9.28: Echter Host, virtuelle Gaeste fahren automatisch Pacejka (der Lokale Zwilling soll mithalten koennen).
+    if (fz && fz.m === 'r') autoTeile.push(t('Virtuelle Gäste fahren Pacejka (wie echte CH Autos), weil der Host echte Autos fährt'));
     if (fz && fz.zwAuto && fz.auto) {
       autoTeile.push(t('Fahrzeug') + ': ' + imAutoKurzName(fz.auto, fz.m === 'v') + ' (' + t('erzwungen') + ')');
     }

@@ -36,6 +36,20 @@
   const EO_WARN_BLINK_MS = 420;      // ruhiger Warnblinker am Streckenrand bei Partner-Abflug (Scheinwerfer <-> Bremslicht)
   const EO_WIEDER_BLINK_MS = 640;    // Doppelblitz am physischen Zwilling beim Wiederanfahren nach Partner-Rueckkehr
   const EO_FARBEN = ['#38bdf8', '#a78bfa', '#34d399', '#fbbf24', '#f472b6', '#fb923c'];
+  // v1.9.25 BESTELLT: "Verbessere die Synchronisation zwischen dem Online-Multiplayer-Gegner und dem lokalen Zwilling. Die
+  // Autos sollten am besten synchron fahren und nicht zeitlich versetzt reagieren." Der Zwilling folgt jetzt der
+  // HOCHGERECHNETEN Lage des Partners JETZT (statt tNow - 60..2200 ms) und handelt um seinen eigenen Stellverzug voraus.
+  const EO_VORHER_P2P_MS = 500;      // so weit wird bei frischen WebRTC/EU-Server-Proben voll hochgerechnet ...
+  const EO_VORHER_P2P_TAU = 200;     // ... darueber laeuft die Prognose weich aus (hoechstens + tau)
+  const EO_VORHER_RELAIS_MS = 1500;  // Apps-Script-Relais (Proben 0,6-3 s alt): voll hochgerechnet bis hier ...
+  const EO_VORHER_RELAIS_TAU = 1000;  // ... dann weicher Auslauf (kein Halten: sonst stockt der Zwilling zwischen den Abrufen)
+  const EO_SYNC_TAU_P2P = 0.10;      // s: Glaettung der Prognose-Korrektur bei frischen Proben
+  const EO_SYNC_TAU_RELAIS = 0.30;   // s: sanftere Korrektur beim Relais (groessere Prognosefehler)
+  const EO_PROFIL_TAU = 0.6;         // s: so schnell geht die Hochrechnung vom gemessenen Tempo aufs Partnerprofil ueber
+  const EO_LAG_START_MS = 250;       // angenommener Stellverzug des Zwillings (BLE + Motor), bis er gemessen ist
+  const EO_LAG_KAND = [80, 140, 200, 260, 320, 380, 450, 520, 600];   // Kandidaten der Verzugsschaetzung (ms)
+  const EO_KAL_SYNC_TEILE = 0.6;    // Grundtempo nur kalibrieren, solange der Zwilling so nah am Partner ist (nicht beim Aufholen)
+  const EO_KP_RELAIS = 0.7;          // Anteil von EO_KP bei alten Proben (Relais): sanfteres Folgen
 
   const eo = {
     liste: [],         // aktuelle ferne Echt-Gegner mit frischen Positionsproben auf derselben Strecke
@@ -244,6 +258,79 @@
     return { v: runden * n + k + f, q: 0, z: 0, r };
   }
 
+  // ---- v1.9.25: Prognose der Partnerlage JETZT fuer den Lokalen Zwilling ----------------------------
+  // Profiltempo (Teile/s) des Partners am Ort x aus seinen gelernten Durchfahrtszeiten (eoStil), stetig zwischen den
+  // Teilmitten interpoliert (kein Sprung an Teilgrenzen), sonst null.
+  function eoProfilRate(st, x) {
+    if (!st) return null;
+    const teil = (k) => { const ms = st.kachelMs[((k % st.n) + st.n) % st.n]; return ms > 0 ? 1000 / ms : null; };
+    const c = x - 0.5, k0 = Math.floor(c), f = c - k0;
+    const a = teil(k0), b = teil(k0 + 1);
+    if (a && b) return a + (b - a) * f;
+    return a || b || null;
+  }
+  function eoProfilBereit(st, n) {
+    return !!(st && st.n === n && st.gemessen >= Math.max(3, Math.ceil(n * 0.7)));
+  }
+  // Vom Ort x mit Tempo r (Teile/s) hMs weiterrechnen. Mit Profil geht das Tempo mit EO_PROFIL_TAU vom gemessenen
+  // Verhaeltnis zum Profil auf das Profil selbst ueber (Bremsen vor Kurven, Beschleunigen auf Geraden wie in seinen
+  // letzten Runden); ohne Profil mit dem letzten Tempo. Ein stehender Partner bleibt stehen.
+  function eoVorrechnen(st, x, r, hMs, n) {
+    const r0 = Math.max(0, Number.isFinite(r) ? r : 0);
+    if (!(hMs > 0)) return { v: x, r: r0 };
+    if (r0 < EO_STEHT_RATE) return { v: x, r: 0 };
+    if (!eoProfilBereit(st, n)) return { v: x + r0 * hMs / 1000, r: r0 };
+    const rp0 = eoProfilRate(st, x) || r0;
+    const s0 = Math.max(0.05, Math.min(1.6, r0 / rp0));
+    let v = x, t = 0, rJ = r0, sJ = s0;
+    while (t < hMs) {
+      const d = Math.min(20, hMs - t);
+      const rp = eoProfilRate(st, v) || rp0;
+      sJ = 1 + (s0 - 1) * Math.exp(-(t / 1000) / EO_PROFIL_TAU);
+      rJ = Math.max(0, rp * sJ);
+      v += rJ * d / 1000;
+      t += d;
+    }
+    return { v, r: rJ, s: sJ };
+  }
+  // Ein Takt der Sync-Prognose: e.syncOrt / e.syncRate = geglaettete Partnerlage zur WAHREN Jetzt-Zeit (abgeglichene
+  // Uhren, Probenzeit in der Uhr der Quelle, also inklusive Einweg-Latenz). Hochrechnung gedeckelt je Weg (P2P/EU kurz,
+  // Relais laenger); aeltere Proben halten die Prognose an (sanftes Folgen). Korrekturen verteilen sich ueber
+  // EO_SYNC_TAU_*; e.ort (Karte, Rangliste) bleibt unveraendert. Partner abseits: Prognose friert ein.
+  function eoSyncSchritt(e, g, tNow, d, n, mono, istAbseits) {
+    const P = g.proben, b = P[P.length - 1];
+    if (!b) return;
+    const frisch = !!(g.p2pAt && (mono - g.p2pAt) < 1800);
+    const hRoh = Math.max(0, tNow - b.t);
+    const c1 = frisch ? EO_VORHER_P2P_MS : EO_VORHER_RELAIS_MS, tauH = frisch ? EO_VORHER_P2P_TAU : EO_VORHER_RELAIS_TAU;
+    const h = hRoh <= c1 ? hRoh : c1 + tauH * (1 - Math.exp(-(hRoh - c1) / tauH));
+    const st = g.echt && g.eoStil && g.eoStil.n === n ? g.eoStil : null;
+    let ziel = null;
+    if (g.echt && eoProfilBereit(st, n)) {
+      ziel = eoVorrechnen(st, b.v, imGeistTempo(g), h, n);
+    } else {
+      const roh = imGeistZiel(g, b.t + h, frisch);
+      ziel = g.echt ? roh : eoVirtZiel(roh, n);
+      if (ziel && !(Math.max(0, ziel.r || 0) >= EO_STEHT_RATE)) ziel = { v: ziel.v, r: 0 };
+    }
+    if (!ziel || !Number.isFinite(ziel.v)) return;
+    e.syncH = hRoh;
+    e.syncFrisch = frisch;
+    e.syncProfil = !!(g.echt && eoProfilBereit(st, n));
+    if (istAbseits) { e.syncRate = 0; return; }
+    const rate = Math.max(0, Number.isFinite(ziel.r) ? ziel.r : 0);
+    if (!Number.isFinite(e.syncOrt) || Math.abs(ziel.v - e.syncOrt) > n * 0.45) {
+      e.syncOrt = ziel.v;
+    } else {
+      // Darf auch sanft zurueckkorrigieren (nur das Ziel, das Auto bremst dann; es faehrt nie rueckwaerts).
+      const tau = frisch ? EO_SYNC_TAU_P2P : EO_SYNC_TAU_RELAIS;
+      const korrMax = (0.9 * rate + 0.04 * n) * d;
+      const korr = Math.max(-korrMax, Math.min(korrMax, (ziel.v - e.syncOrt) * (1 - Math.exp(-d / tau))));
+      e.syncOrt += rate * d + korr;
+    }
+    e.syncRate = rate;
+  }
+
   // Ein Zeitschritt fuer den geglaetteten Sollort eines fernen Gegners: interpoliert aus dem
   // Probenpuffer (imGeistZiel mit adaptivem Verzug) und bewegt sich streng monoton (nie rueckwaerts).
   // v1.8.249: Meldet der Partner "neben der Bahn" (g.abseits), friert der Sollort am Abflugteil ein
@@ -288,6 +375,7 @@
     e.rate = rate;
     e.verzug = verzug;
     e.ortGes = (e.rundenN || 0) * n + w;
+    eoSyncSchritt(e, g, tNow, d, n, mono, istAbseits);   // v1.9.25
     return true;
   }
 
@@ -744,12 +832,12 @@
   }
 
   // ---- Geschlossener Temporegler fuer den Lokalen Zwilling (Prioritaet #1: gleiche Rundenzeiten!) ----
-  function eoReglerRechnen(basis, abw, maxSicher, gegnerRate) {
+  function eoReglerRechnen(basis, abw, maxSicher, gegnerRate, kpF) {
     const maxT = Math.max(0, Math.min(1, Number.isFinite(maxSicher) ? maxSicher : basis));
     const b = Math.max(0, Math.min(maxT, Number.isFinite(basis) ? basis : 0));
     if (gegnerRate !== undefined && gegnerRate < EO_STEHT_RATE && abw <= 0.15) return 0;
     const effAbw = Math.abs(abw) <= EO_TOTBAND ? 0 : (abw - Math.sign(abw) * EO_TOTBAND);
-    let soll = b + EO_KP * effAbw;
+    let soll = b + EO_KP * (Number.isFinite(kpF) && kpF > 0 ? kpF : 1) * effAbw;   // v1.9.25: kpF (Relais sanfter)
     if (abw < 0) {
       if (abw <= EO_HALT_ABW) {
         soll = Math.max(0, soll);
@@ -792,23 +880,34 @@
         if (Number.isFinite(fernMs) && fernMs >= 1500) {
           g.eoLetzteFernMs = Math.round(fernMs);
           g.eoRundeDiffMs = Math.round(twinMs - fernMs);
-          if (!g.eoRundeMitAbseits && twinMs <= fernMs * 2.2) {
+          // v1.9.25: nicht aus Runden lernen, in denen der Zwilling absichtlich aufgeholt oder gewartet hat.
+          if (!g.eoRundeMitAbseits && !g.eoRundeAufholen && twinMs <= fernMs * 2.2) {
             const verhaeltnis = Math.max(0.72, Math.min(1.38, twinMs / fernMs));
             g.eoGain = Math.max(0.40, Math.min(1.90, g.eoGain * (0.35 + 0.65 * verhaeltnis)));
           }
         }
       }
       g.eoRundeMitAbseits = !!gegner.abseits;
+      g.eoRundeAufholen = false;
     }
 
     // 2. Schnelle Kacheltempo-Anpassung schon in Runde 1 (einmal je gemessenem Kachelwechsel).
     const ring = Array.isArray(g.tileRing) ? g.tileRing : [];
-    if (!gegner.abseits && gegner.rateMittel > 0.25 && ring.length >= 2 && g.tilesTotal !== g.eoLastTileCal) {
+    if (Math.abs(abw) > EO_KAL_SYNC_TEILE) g.eoRundeAufholen = true;   // v1.9.25
+    if (!gegner.abseits && gegner.rateMittel > 0.25 && ring.length >= 2 && g.tilesTotal !== g.eoLastTileCal
+        && Math.abs(abw) <= EO_KAL_SYNC_TEILE) {
       g.eoLastTileCal = g.tilesTotal;
       const letzteTileMs = ring[ring.length - 1];
       if (letzteTileMs > 80 && letzteTileMs < 4000) {
         const twinRate = 1000 / letzteTileMs;
-        const rVerh = Math.max(0.80, Math.min(1.25, gegner.rateMittel / twinRate));
+        // v1.9.25: mit Partnerprofil dasselbe Teil vergleichen (vorher 0,9-s-Mittel gegen ein einzelnes Teil: auf Geraden
+        // immer "zu schnell", in Kurven "zu langsam" aber am Deckel gesperrt -> eoGain rutschte bis auf 0,40).
+        const pst = gegner.geist && gegner.geist.eoStil;
+        const nT = Array.isArray(typeof currentTrackTiles !== 'undefined' ? currentTrackTiles : null) ? currentTrackTiles.length : 0;
+        const kFertig = nT >= 3 ? ((((g.tileIndex || 0) - 1) % nT) + nT) % nT : -1;
+        const pMs = eoProfilBereit(pst, nT) && kFertig >= 0 ? pst.kachelMs[kFertig] : 0;
+        const fernRate = pMs > 0 ? 1000 / pMs : gegner.rateMittel;
+        const rVerh = Math.max(0.80, Math.min(1.25, fernRate / twinRate));
         const amDeckel = rVerh > 1 && (g.lastTarget || 0) >= maxSicher - 0.01;
         if (!amDeckel) {
           g.eoGain = Math.max(0.40, Math.min(1.90, g.eoGain * (0.86 + 0.14 * rVerh)));
@@ -905,22 +1004,31 @@
       g.onlineWartet = false;
       return Math.max(0, Math.min(basis, maxSicher));
     }
+    return eoZwillingKern(car, g, gegner, basis, maxSicher, ist, n, tJetzt, gnadeMs);
+  }
 
+  // v1.9.25: Kern des Zwillingsreglers ohne Uhr- und Profilabfragen (aus eoZielTempo herausgeloest), damit die
+  // Sync-Simulation im Selbsttest ihn mit einer kuenstlichen Uhr und einem Automodell fahren kann.
+  function eoZwillingKern(car, g, gegner, basis, maxSicher, ist, n, tJetzt, gnadeMs) {
+    // v1.9.25: Bezug ist die Prognose der Partnerlage JETZT (e.syncOrt), nicht mehr die verzoegerte Kartenlage e.ort.
+    const zielOrt = Number.isFinite(gegner.syncOrt) ? gegner.syncOrt : gegner.ort;
+    const zielRate = Number.isFinite(gegner.syncRate) ? gegner.syncRate : gegner.rate;
     // Stetige Ausrichtung ueber Runden ohne Sprung an der halben Runde.
     if (g.eoZielId !== gegner.key || g.eoLapShift === undefined || g.eoLapShift === null) {
       g.eoZielId = gegner.key;
-      g.eoLapShift = Math.round((gegner.ort - ist) / n);
+      g.eoLapShift = Math.round((zielOrt - ist) / n);
       g.eoGain = 1.0;
       g.eoTrim = 0;
       g.eoKalAt = tJetzt;
+      g.eoVersatzMs = null;
     }
-    let abw = (gegner.ort - g.eoLapShift * n) - ist;
+    let abw = (zielOrt - g.eoLapShift * n) - ist;
     if (Math.abs(abw) > n * 0.85) {
-      g.eoLapShift = Math.round((gegner.ort - ist) / n);
-      abw = (gegner.ort - g.eoLapShift * n) - ist;
+      g.eoLapShift = Math.round((zielOrt - ist) / n);
+      abw = (zielOrt - g.eoLapShift * n) - ist;
     }
     g.eoAbw = abw;
-    g.eoZielOrt = gegner.ort;
+    g.eoZielOrt = zielOrt;
     g.eoIstOrt = ist;
 
     if (gegner.fertig) {
@@ -929,17 +1037,114 @@
       return 0;
     }
 
+    // Angezeigter Versatz (s): Lagefehler JETZT durch das Partnertempo, ruhig geglaettet (Anzeige in #im-stand).
+    const bezugRate = Math.max(0.4, gegner.rateMittel || zielRate || 1.2);
+    const versatzRoh = abw / bezugRate * 1000;
+    const dtV = g.eoVersatzAt ? Math.max(0, Math.min(0.5, (tJetzt - g.eoVersatzAt) / 1000)) : 0.05;
+    g.eoVersatzAt = tJetzt;
+    g.eoVersatzMs = Number.isFinite(g.eoVersatzMs)
+      ? g.eoVersatzMs + (versatzRoh - g.eoVersatzMs) * (1 - Math.exp(-dtV / 1.0))
+      : versatzRoh;
+
     eoTwinKalibrieren(car, g, gegner, maxSicher, abw, tJetzt);
     const stilF = eoTwinStilFaktor(car, g, gegner, basis, maxSicher, tJetzt, n);
     const leseBoden = Math.min(basis, typeof GHOST_READ_MIN === 'number' ? GHOST_READ_MIN : 0.35);
-    const rohRef = basis * (g.eoGain || 1) * stilF + (g.eoTrim || 0);
-    const refBasis = Math.max(stilF < 1 ? leseBoden : 0.05, Math.min(maxSicher, rohRef));
-    const ziel = eoReglerRechnen(refBasis, abw, maxSicher, gegner.rate);
+
+    // Vorhalt um den eigenen Stellverzug (BLE + Motor, laufend geschaetzt): wo und wie schnell ist der Partner in lag ms?
+    // (Die Lagerueckfuehrung bleibt auf dem Fehler JETZT; das eigene Kacheltempo ist beim Bremsen zu alt fuer einen Vorhalt.)
+    const lagMs = eoLagSchaetzen(g, n);
+    const fg = gegner.geist;
+    const st = fg && fg.echt && fg.eoStil && fg.eoStil.n === n ? fg.eoStil : null;
+    const vor = eoVorrechnen(st, zielOrt, zielRate, lagMs, n);
+    const abwVor = abw;
+    g.eoAbwVor = abwVor;
+    g.eoLagMs = lagMs;
+
+    // Vorsteuerung: Tempo des Partners in lag ms relativ zu seinem gelernten Profil an dieser Stelle. Faehrt er wie
+    // sonst, bleibt es beim kalibrierten Grundtempo; bremst er ungewohnt (Fehler, Stau), folgt der Zwilling sofort.
+    let ffF = 1;
+    if (eoProfilBereit(st, n)) ffF = Number.isFinite(vor.s) ? Math.max(0, Math.min(1.35, vor.s)) : (zielRate < EO_STEHT_RATE ? 0 : 1);
+    g.eoFF = ffF;
+    const rohRef = basis * (g.eoGain || 1) * stilF * ffF + (g.eoTrim || 0) * Math.min(1, ffF);
+    const boden = (stilF < 1 && ffF >= 0.6) ? leseBoden : 0.05;
+    const refBasis = Math.max(boden, Math.min(maxSicher, rohRef));
+    const kpF = gegner.syncFrisch === false ? EO_KP_RELAIS : 1;
+    const ziel = eoReglerRechnen(refBasis, abwVor, maxSicher, zielRate, kpF);
+    eoLagMerken(g, tJetzt, ziel);
     g.onlineWartet = ziel <= 0.01;
     if (g.onlineWartet) {
       g.gnadeBis = Math.max(g.gnadeBis || 0, tJetzt + gnadeMs);
     }
     return ziel;
+  }
+
+  // v1.9.25: Stellverzug des Zwillings online schaetzen (Sollwert -> gemessene Kachelzeit). Je Kachelwechsel wird fuer
+  // jeden Verzugskandidaten das mittlere Soll im um den Kandidaten verschobenen Kachelfenster gebildet und gegen das
+  // gemessene Tempo (m/s) regressiert; der Kandidat mit der besten Korrelation (R^2, gleitend) gewinnt. Bis genug
+  // Kacheln gemessen sind gilt EO_LAG_START_MS.
+  function eoLagMerken(g, tJetzt, u) {
+    const s = g.eoLagS || (g.eoLagS = eoLagNeu(g));
+    s.hist.push({ t: tJetzt, u: Math.max(0, Number(u) || 0) });
+    while (s.hist.length > 2 && s.hist[1].t < tJetzt - 5000) s.hist.shift();
+    if (s.hist.length > 400) s.hist.splice(0, s.hist.length - 400);
+  }
+  function eoLagNeu(g) {
+    return {
+      hist: [], tiles: g.tilesTotal, ms: EO_LAG_START_MS, anz: 0,
+      sum: EO_LAG_KAND.map(() => ({ w: 0, u: 0, v: 0, uu: 0, vv: 0, uv: 0 })),
+    };
+  }
+  function eoLagMittelU(hist, a, b) {
+    if (!hist.length || a < hist[0].t || !(b > a)) return null;
+    let sum = 0;
+    for (let i = 0; i < hist.length; i++) {
+      const t0 = hist[i].t, t1 = i + 1 < hist.length ? hist[i + 1].t : Infinity;
+      const lo = Math.max(a, t0), hi = Math.min(b, t1);
+      if (hi > lo) sum += hist[i].u * (hi - lo);
+    }
+    return sum / (b - a);
+  }
+  function eoLagSchaetzen(g, n) {
+    const s = g.eoLagS || (g.eoLagS = eoLagNeu(g));
+    if (g.tilesTotal === s.tiles) return s.ms;
+    s.tiles = g.tilesTotal;
+    const ring = Array.isArray(g.tileRing) ? g.tileRing : [];
+    const dur = ring.length ? ring[ring.length - 1] : 0;
+    const tiles = typeof currentTrackTiles !== 'undefined' ? currentTrackTiles : null;
+    if (!(dur >= 80 && dur <= 4000) || !(g.tileStart > 0) || !tiles || tiles.length !== n
+        || g.eoAmRand || g.onlineWartet || (typeof flagState !== 'undefined' && flagState !== 'green')) return s.ms;
+    const T = eoTeilTabelle(tiles);
+    const kAlt = ((((g.tileIndex || 0) - 1) % n) + n) % n;
+    const len = T.cum[kAlt + 1] - T.cum[kAlt];
+    if (!(len > 0)) return s.ms;
+    const vM = len / (dur / 1000);
+    const t1 = g.tileStart, t0 = t1 - dur;
+    let gueltig = 0;
+    for (let i = 0; i < EO_LAG_KAND.length; i++) {
+      const uM = eoLagMittelU(s.hist, t0 - EO_LAG_KAND[i], t1 - EO_LAG_KAND[i]);
+      if (uM === null) continue;
+      const q = s.sum[i], f = 0.94;
+      q.w = q.w * f + 1; q.u = q.u * f + uM; q.v = q.v * f + vM;
+      q.uu = q.uu * f + uM * uM; q.vv = q.vv * f + vM * vM; q.uv = q.uv * f + uM * vM;
+      gueltig++;
+    }
+    if (gueltig === EO_LAG_KAND.length) s.anz++;
+    if (s.anz >= 12) {
+      let best = -1, bestR = -Infinity;
+      for (let i = 0; i < EO_LAG_KAND.length; i++) {
+        const q = s.sum[i];
+        if (!(q.w > 0)) continue;
+        const cu = q.uu / q.w - (q.u / q.w) ** 2, cv = q.vv / q.w - (q.v / q.w) ** 2, cuv = q.uv / q.w - (q.u / q.w) * (q.v / q.w);
+        if (!(cu > 1e-6 && cv > 1e-6)) continue;
+        const r2 = cuv > 0 ? (cuv * cuv) / (cu * cv) : 0;
+        if (r2 > bestR) { bestR = r2; best = i; }
+      }
+      if (best >= 0 && bestR > 0.25) {
+        s.ms += (EO_LAG_KAND[best] - s.ms) * 0.25;
+        s.r2 = bestR;
+      }
+    }
+    return s.ms;
   }
 
   // ---- Diskrepanz-Messung zwischen Online-Partner und Lokalem Zwilling ----------------------------
@@ -951,7 +1156,9 @@
     const amRand = g.eoAmRand || '';
     const abwTeile = Number.isFinite(g.eoAbw) ? g.eoAbw : null;
     const bezugRate = Math.max(0.4, gegner.rateMittel || gegner.rate || 1.2);
-    const abwMs = abwTeile !== null ? Math.round((abwTeile / bezugRate) * 1000) : null;
+    // v1.9.25: Versatz gegen die Partnerlage JETZT (Prognose), ruhig geglaettet aus eoZwillingKern.
+    const abwMs = abwTeile === null ? null
+      : (Number.isFinite(g.eoVersatzMs) ? Math.round(g.eoVersatzMs) : Math.round((abwTeile / bezugRate) * 1000));
     const rundeDiffMs = Number.isFinite(g.eoRundeDiffMs) ? g.eoRundeDiffMs : null;
     const twinLetzteMs = g.eoLetzteTwinMs || 0;
     const fernLetzteMs = g.eoLetzteFernMs || gegner.letzteMs || 0;
@@ -960,7 +1167,7 @@
       text = t('Am Rand (Partner neben der Bahn)');
     } else if (abwMs !== null) {
       const teileTxt = (abwTeile >= 0 ? '+' : '−') + Math.abs(abwTeile).toFixed(1).replace('.', ',') + ' ' + t('Teile');
-      text = 'Δ ' + eoVzMsText(abwMs) + ' (' + teileTxt + ')';
+      text = t('Versatz') + ' ' + (Math.abs(abwMs) / 1000).toFixed(2).replace('.', ',') + ' s (' + teileTxt + ')';
       if (rundeDiffMs !== null) text += ' · ' + t('Rd.-Δ') + ' ' + eoVzMsText(rundeDiffMs);
     } else if (rundeDiffMs !== null) {
       text = t('Rd.-Δ') + ' ' + eoVzMsText(rundeDiffMs);

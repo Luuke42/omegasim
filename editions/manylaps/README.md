@@ -75,6 +75,20 @@ practice lap, the three laps, best and mean lap, input device, screen size class
 Language: ManyLaps is available in English only (portal, consent, all studies, results and the game's own menus), whatever
 the browser or device language is. There is no language switch. The language field of a stored run is always `en`.
 
+## Version history
+
+- **0.6.2**: rebuilt on OmegaSim 1.9.15. Driving is unchanged for the studies: with the same scripted input, lap times, top
+  speed, acceleration, braking distance and the Big Five corridor speed match 0.6.1 within 1 %. The kerbs stay raised (with
+  rumble) as in 0.6.1; OmegaSim now defaults to flat kerbs. No new OmegaSim features are shown (no multiplayer, daily rooms,
+  new cars or new displays).
+- **0.6.1**: fixed speed and handling, no startup popup or image flash, Big Five banner at the bottom, closer gates.
+- **0.6**: English only; Big Five first in the list, practice run through gates 1, 5, 3, full-sentence statements, car
+  displays hidden, automatic gearbox downshifts when braking.
+- **0.5**: study 6, the Big Five by car (Mini-IPIP answered by driving through gates 1 to 5).
+- **0.4**: studies goal setting and illusion of control. **0.3**: studies anchoring and competition.
+- **0.2**: start page with all studies, consent once, own results; car model chosen by picture (all drive the same).
+- **0.1**: better-than-average study (test mode, no data collection).
+
 ## How this is built
 
 This repository is generated; do not edit it by hand. The source lives in

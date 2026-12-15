@@ -1787,7 +1787,8 @@
       row.innerHTML = `<span class="grid-pos">${i + 1}.</span>`
         + `<span class="grid-handle" draggable="true" title="Ziehen zum Umsortieren">&#8942;&#8942;</span>`
         + gridAutoBild(car)
-        + `<span class="grid-name">${carDot(car)}${garageLabel(car)} <small class="grid-wo">${wo}${typeof meisterBallastGridText === 'function' ? meisterBallastGridText(car) : ''}</small></span>`
+        // v1.9.14 BESTELLT: "Verbessere die Drivatars." NPC mit Drivatar: Helm, Name der Person und Herkunft.
+        + `<span class="grid-name">${carDot(car)}${garageLabel(car)}${typeof dvHelmFuerAuto === 'function' ? dvHelmFuerAuto(car, false, true) : ''} <small class="grid-wo">${wo}${typeof meisterBallastGridText === 'function' ? meisterBallastGridText(car) : ''}</small></span>`
         + `<span class="grid-move">`
         + `<button data-mv="up" ${i === 0 ? 'disabled' : ''} aria-label="nach vorn">&#9650;</button>`
         + `<button data-mv="down" ${i === cars.length - 1 ? 'disabled' : ''} aria-label="nach hinten">&#9660;</button>`
@@ -7765,7 +7766,9 @@
       }
       return { pos: i + 1, name: x.c.name, farbe: x.c.farbe, rolle: x.c.role, id: x.c.id,
                online: !!x.c.online, quelle: x.c.quelle || '', fernId: x.c.fernId || '',
-               dv: typeof dvHelmFuerAuto === 'function' ? dvHelmFuerAuto(x.c, true) : '',   // v1.7.95: Helm bei Drivatar
+               // v1.7.95: Helm bei Drivatar. v1.9.14 BESTELLT: "Verbessere die Drivatars." Mit dem Namen der Person (vorher nur
+               // im Tooltip, am Handy nicht zu sehen), die Herkunft im Tooltip.
+               dv: typeof dvHelmFuerAuto === 'function' ? dvHelmFuerAuto(x.c, 'name') : '',
                runden: x.n, summe: x.summe, luecke, letzte: x.letzte, beste: x.beste,
                // Die schnellste Runde des ganzen Feldes wird hervorgehoben, wie auf einer
                // Zeittafel. Verglichen wird SPAETER, wenn alle Zeilen vorliegen.

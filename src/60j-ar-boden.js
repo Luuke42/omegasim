@@ -575,7 +575,7 @@
     if (!mk.flussStart && vZeit >= 0 && mk.letzteVideoZeit === vZeit && jetzt - (mk.gesendetAt || 0) < 90) return;
     mk.letzteVideoZeit = vZeit;
     const w = VF_GY_FLUSS_BREITE, h = Math.round(w * v.videoHeight / v.videoWidth);
-    const f = (w / 2) / Math.tan(VF_MK.bildwinkel * Math.PI / 360);
+    const f = vfArBrennweite(mk, w, h);   // v1.9.13: Bildwinkel je Kamera (Abgleich), auf die lange Bildseite bezogen
     if (!mk.fcnv) { mk.fcnv = document.createElement('canvas'); mk.fctx = mk.fcnv.getContext('2d', { willReadFrequently: true }); }
     if (mk.fcnv.width !== w || mk.fcnv.height !== h) { mk.fcnv.width = w; mk.fcnv.height = h; }
     // v1.7.66: das Kamerabild wird nicht mehr bis zur Antwort festgehalten (Bildrate des Workers, und der Wechsel
@@ -586,9 +586,9 @@
     if (mk.flussStart) { art = 'start'; pose = mk.flussStart; mk.flussStart = null; behalten = !!mk.flussBehalten; mk.flussBehalten = false; }
     const dreh = (art === 'bild' && mk.tGesendet && vfMkGyroLive(jetzt)) ? vfMkGyroDreh(mk.tGesendet, jetzt) : null;
     // Bodennormale im Kamerasystem aus dem Lagesensor, zum Zeitpunkt des Bildes (Anker gegen das Kippen).
-    const o = vfGyProbe(mk.proben, jetzt - VF_GY_VERZUG_MS);
+    const o = vfGyProbe(mk.proben, jetzt - vfGyVerzug(mk));
     let grav = null;
-    if (o) { const C = vfGyDreh(o.a, o.b, o.g, vfMkBildWinkel()); grav = [C[6], C[7], C[8]]; }
+    if (o) { const C = vfGyQMat(vfGyLageQ(o, vfMkBildWinkel())); grav = [C[6], C[7], C[8]]; }   // v1.9.13: Quaternion
     mk.tGesendet = jetzt; mk.gesendetAt = jetzt; mk.wartet = true;
     const S = mk.fstat || (mk.fstat = { bilder: 0, ok: 0, inl: 0, anz: 0, ms: 0 });
     S.bilder++;
@@ -596,6 +596,7 @@
   }
   function vfGyFlussAntwort(mk, r) {
     mk.wartet = false;
+    if (mk.ignorBis && r.n <= mk.ignorBis) return;   // v1.9.13: Antwort von vor einer Bildschirmdrehung
     const S = mk.fstat || (mk.fstat = { bilder: 0, ok: 0, inl: 0, anz: 0, ms: 0 }), jetzt = performance.now();
     S.inl = r.inl || 0; S.anz = r.anz || 0; S.ms = r.ms || 0;
     if (r.fehler && !mk.fehler) { mk.fehler = r.fehler; log('Gyro-AR Boden: ' + r.fehler, 'warn'); }
@@ -604,7 +605,7 @@
       if (r.wieder) S.wieder = (S.wieder || 0) + 1;
       if (r.korr) S.korr = (S.korr || 0) + 1;
       // Die Lage gehoert zum Bild von r.t; mit dem Kreisel bis jetzt weiterdrehen und in die angezeigte Lage mischen.
-      const L = VF_GY_VERZUG_MS, live = vfMkGyroLive(jetzt);
+      const L = vfGyVerzug(mk), live = vfMkGyroLive(jetzt);
       let ziel = live ? vfMkGyroVor(r.pose, r.t - L, jetzt - L) : r.pose.slice();
       // v1.7.115: Geschwindigkeit des Kameraorts (mm/ms) aus aufeinanderfolgenden Messungen; damit den Ort vom Zeitpunkt
       // des Bildes bis jetzt fortschreiben (Rechenzeit des Workers), hoechstens 6 cm. Nach Spruengen (Wiederfinden,
@@ -623,7 +624,14 @@
       // eine Lage von bis zu einem Bild frueher mit dem Ziel von jetzt gemischt: beim Drehen ging so je Messung ein Teil der
       // Drehung des letzten Bildes verloren, und die Strecke schwamm dem Bild hinterher.
       vfGyAnzeigeSchritt(mk, jetzt);
-      mk.anz = vfGyMischen(mk.anz, ziel);
+      // v1.9.13: Kameraverzug aus Bild- gegen Kreiseldrehung lernen (nur ruhige Folgemessungen, keine Spruenge).
+      if (!(r.wieder || r.korr)) vfGyVerzugLernen(mk, mk.vpose, mk.vposeT, r.pose, r.t);
+      // v1.9.13: komplementaer und zeitbasiert mischen (vfGyMischen mit dt). Ein Sprung (Wiederfinden, Abgleich am
+      // Schluesselbild, ueber 8 Grad oder 6 cm) wird ganz uebernommen, aber per Sprungdaempfung ausgeglitten.
+      const dtM = mk.vposeAt ? jetzt - mk.vposeAt : 33;
+      const sprung = mk.anz && (r.wieder || r.korr || vfGyAbstand(mk.anz, ziel).grad > 8 || vfGyAbstand(mk.anz, ziel).mm > 60);
+      if (sprung) { const gez = vfGyGezeigt(mk); mk.anz = ziel.slice(); vfGySprungMerken(mk, gez, mk.anz, jetzt); }
+      else mk.anz = vfGyMischen(mk.anz, ziel, dtM, mk.vC ? Math.hypot(mk.vC[0], mk.vC[1], mk.vC[2]) * 1000 : 0);
       mk.anzT = jetzt; mk.vpose = r.pose; mk.vposeAt = jetzt; mk.vposeT = r.t; mk.vposeC = Cm; mk.verlorenSeit = 0;
       return;
     }
@@ -646,31 +654,47 @@
   // Geschwindigkeit verschieben (nur bis 0,3 s nach der letzten Bodenmessung), die Senkrechte zum Lagesensor ziehen.
   function vfGyAnzeigeSchritt(mk, jetzt) {
     if (mk.anz && mk.anzT !== undefined && jetzt > mk.anzT) {
-      if (vfMkGyroLive(jetzt)) { mk.anz = vfMkGyroVor(mk.anz, mk.anzT - VF_GY_VERZUG_MS, jetzt - VF_GY_VERZUG_MS); vfMkOrtho(mk.anz); }
+      const L = vfGyVerzug(mk);   // v1.9.13: gemessener Verzug
+      if (vfMkGyroLive(jetzt)) { mk.anz = vfMkGyroVor(mk.anz, mk.anzT - L, jetzt - L); vfMkOrtho(mk.anz); }
       if (mk.vC && jetzt - (mk.vposeAt || 0) < 300) mk.anz = vfGyMitZentrum(mk.anz, vfGyVorZentrum(vfGyZentrum(mk.anz), mk.vC, jetzt - mk.anzT));
     }
     mk.anzT = jetzt;
   }
-  function vfGyAnzeigeLot(mk, grav) {
+  function vfGyAnzeigeLot(mk, grav, jetzt) {
     // v1.7.78: Senkrechte zum Lagesensor ziehen (8 % je Bild, etwa 0,2 s), gegen Kippen und Wackeln. Dreht um die
     // Kamera, der Kameraort auf dem Boden bleibt.
-    if (mk.anz && grav) mk.anz = vfGyLot(mk.anz, grav, 0.08);
+    // v1.9.13: zeitbasiert (Zeitkonstante 0,2 s): bei 30, 60 oder 120 Bildern/s gleich stark (vorher je Bild 8 %).
+    const dt = jetzt !== undefined && mk.lotT !== undefined ? Math.max(0, Math.min(100, jetzt - mk.lotT)) : 16.7;
+    if (jetzt !== undefined) mk.lotT = jetzt;
+    if (mk.anz && grav && dt > 0) mk.anz = vfGyLot(mk.anz, grav, 1 - Math.exp(-dt / VF_GY_LOT_TAU));
+  }
+  const VF_GY_LOT_TAU = 200;   // ms
+  // v1.9.13: Unterschied zweier Lagen (Drehwinkel in Grad, Abstand der Kameraorte in mm).
+  function vfGyAbstand(A, B) {
+    const tr = A[0] * B[0] + A[1] * B[1] + A[2] * B[2] + A[4] * B[4] + A[5] * B[5] + A[6] * B[6] + A[8] * B[8] + A[9] * B[9] + A[10] * B[10];
+    const Ca = vfGyZentrum(A), Cb = vfGyZentrum(B);
+    return { grad: Math.acos(Math.max(-1, Math.min(1, (tr - 1) / 2))) * 180 / Math.PI, mm: Math.hypot(Cb[0] - Ca[0], Cb[1] - Ca[1], Cb[2] - Ca[2]) };
   }
   // Neue Bodenlage in die angezeigte mischen: kleine Unterschiede (Rauschen) zu 30 %, mittlere (Gehen, ~1 cm, ~1 Grad)
-  // zu 70 %, grosse sofort - so zittert sie nicht und zieht beim Gehen nicht nach.
-  function vfGyMischen(alt, neu) {
+  // zu 70 %, grosse sofort - so zittert sie nicht und zieht beim Gehen nicht nach. (v1.7.78 BESTELLT: "gyro noch mehr
+  // stabilisieren": der Kreisel traegt die kurzen Drehungen, die Bodenmessung korrigiert langsam. v1.7.115: Drehung und
+  // KAMERAORT getrennt; der Ort kommt nur aus der Bodenmessung und muss beim Gehen schnell folgen.)
+  // v1.9.13: statt fester Stufen (12/40/100 % Drehung, 18..100 % Ort je Messung) ein Komplementaerfilter mit stetiger,
+  // geschwindigkeitsabhaengiger Grenzfrequenz wie beim One-Euro-Filter: fc = fmin + beta * Tempo, Anteil
+  // 1 - exp(-2 pi fc dt), zeitbasiert. Tempo des Orts = gemessene Kamerageschwindigkeit (ortTempo, mm/s, aus mk.vC):
+  // so ist die Zeitkonstante bei 15 oder 30 Bodenmessungen/s dieselbe. Die Drehung (Kreisel traegt die Bewegung, die
+  // Bodenmessung nur die Drift) und Aufrufe ohne ortTempo nehmen die Abweichung je Zeit. Ohne dt wie vorher je Messung
+  // (33 ms): Rauschen (1 mm, 0,5 Grad) bleibt weich, Gehen (2 cm je Messung) wird zu gut 90 % uebernommen.
+  const VF_GY_MISCH = { drehMin: 0.6, drehBeta: 0.03, ortMin: 0.56, ortBeta: 0.02 };   // Hz, Hz je Grad/s bzw. mm/s
+  function vfGyMischen(alt, neu, dtMs, ortTempo) {
     if (!alt) return neu.slice();
-    const tr = neu[0] * alt[0] + neu[1] * alt[1] + neu[2] * alt[2] + neu[4] * alt[4] + neu[5] * alt[5] + neu[6] * alt[6] + neu[8] * alt[8] + neu[9] * alt[9] + neu[10] * alt[10];
-    const grad = Math.acos(Math.max(-1, Math.min(1, (tr - 1) / 2))) * 180 / Math.PI;
-    // v1.7.78 BESTELLT: "gyro noch mehr stabilisieren". Der Kreisel traegt die kurzen Drehungen; die Bodenmessung
-    // korrigiert die Drehung nur langsam (12 % bzw. 40 % je Messung), grosse Spruenge sofort.
-    // v1.7.115: getrennt nach Drehung und KAMERAORT (6 Freiheitsgrade). Der Kreisel misst keine Verschiebung, der Ort
-    // kommt nur aus der Bodenmessung: er wird zu mindestens 55 % je Messung uebernommen (ab 2 cm Unterschied ganz),
-    // sonst laeuft die Strecke mit dem Handy mit. Das Rauschen des Orts liegt bei 1 bis 2 mm, das bleibt unsichtbar.
-    const ar = grad > 8 ? 1 : grad > 0.8 ? 0.4 : 0.12;
-    const Ca = vfGyZentrum(alt), Cn = vfGyZentrum(neu), dC = Math.hypot(Cn[0] - Ca[0], Cn[1] - Ca[1], Cn[2] - Ca[2]);
-    // v1.8.214: unter 2,5 mm (Sub-Pixel-Rauschen bei ruhiger Hand) sanft filtern, beim Gehen (ab ~2 cm > 95 %) sofort mitnehmen.
-    const ac = dC < 2.5 ? 0.18 + 0.15 * (dC / 2.5) : Math.min(1, 0.33 + (dC - 2.5) / 28);
+    const dt = (dtMs > 0 ? Math.min(dtMs, 200) : 33) / 1000, K = VF_GY_MISCH;
+    // Beim Losgehen ist noch keine Geschwindigkeit gemessen: eine Abweichung deutlich ueber dem Rauschen (3 mm) zaehlt
+    // dann halb als Tempo, damit die Strecke nicht nachschleppt.
+    const ab = vfGyAbstand(alt, neu), tempo = ortTempo >= 0 ? Math.max(ortTempo, Math.max(0, ab.mm - 3) / dt * 0.5) : ab.mm / dt;
+    const ar = 1 - Math.exp(-2 * Math.PI * (K.drehMin + K.drehBeta * ab.grad / dt) * dt);
+    const ac = 1 - Math.exp(-2 * Math.PI * (K.ortMin + K.ortBeta * tempo) * dt);
+    const Ca = vfGyZentrum(alt), Cn = vfGyZentrum(neu);
     const o = alt.map((x, i) => x + (neu[i] - x) * ar);
     vfMkOrtho(o);
     return vfGyMitZentrum(o, [Ca[0] + (Cn[0] - Ca[0]) * ac, Ca[1] + (Cn[1] - Ca[1]) * ac, Ca[2] + (Cn[2] - Ca[2]) * ac]);

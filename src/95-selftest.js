@@ -18123,7 +18123,7 @@
       if (dvHelmFuerAuto({ id: 'npc1', role: 'ghost' }).indexOf('Bea') < 0) f.push('kein Helm am NPC-Auto mit Drivatar');
       if (dvHelmFuerAuto({ id: 'npc1', role: 'player' }) || dvHelmFuerAuto({ id: 'x', role: 'ghost' })) f.push('Helm ohne Drivatar oder am Spieler');
       const quelle = [...document.scripts].map((x) => x.textContent).join('\n');
-      for (const k of ["dvHelmFuerAuto(x.c) : ''", "dvHelmFuerAuto(x.c, true)", "z.name + (z.dv || '')"]) if (quelle.indexOf(k) < 0) f.push('Helm fehlt in der Rennauswertung: ' + k);
+      for (const k of ["dvHelmFuerAuto(x.c) : ''", "dvHelmFuerAuto(x.c, 'name')", "z.name + (z.dv || '')"])   // v1.9.14: im Rennstand mit Namen if (quelle.indexOf(k) < 0) f.push('Helm fehlt in der Rennauswertung: ' + k);
       Object.assign(VF, { npcs: [{ auto: 'mustanggt3', weg: 50, dv: { x: { fahrer: 'Anna' } } }, { auto: 'mustanggt3', weg: 10 }], weg: 30, npcRunde: 100, modus: 'laps' });
       const feld = vfErgebnisFeld();
       if (!feld || feld.map((x) => x.name).join() !== ['Anna', t('Du'), vfAutoName('mustanggt3')].join()) f.push('Feld ' + JSON.stringify(feld && feld.map((x) => x.name)));
@@ -41612,6 +41612,314 @@
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'nur gleicher Code, Modus r oder virtuell auf derselben Bahn (P2P + Relais), streng monoton, bei Stille entfernt' };
   });
 
+  // ---- v1.9.25 BESTELLT: "Verbessere die Synchronisation zwischen dem Online-Multiplayer-Gegner und dem lokalen Zwilling.
+  // Die Autos sollten am besten synchron fahren und nicht zeitlich versetzt reagieren." Sync-Simulation mit kuenstlicher Uhr:
+  // ein Partnerauto (Wunschtempo je Teil, Traegheit, Rundenstreuung, Vollbremsung bei 40 s) sendet Proben ueber EU-Server
+  // (45 ms, Jitter, Verlust), WebRTC (45 ms) oder Apps-Script-Relais (160-ms-Proben, Posten alle 640 ms, Abruf 1-1,5 s);
+  // der Lokale Zwilling (eoGegnerSchritt + eoZwillingKern) steuert ein Automodell (Gas-Rampe, BLE-Verzug, Motor-Traegheit,
+  // Kachelmeldung mit Sensorverzug). Gemessen: Zeitversatz Zwilling gegen den WAHREN Partner (+ = Zwilling hinten).
+  function stEoSyncSim(art, seed, opt) {
+    const o = Object.assign({ weg: 1.1, ble: 50, tauAuf: 0.30, tauAb: 0.16 }, opt || {});
+    let a = seed >>> 0;
+    const rnd = () => {
+      a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    const zw = (lo, hi) => lo + (hi - lo) * rnd();
+    const tr = codeToTrack('SG3R2HG2R2G2');
+    currentTrackTiles = tr.tiles;
+    const tiles = tr.tiles, n = tiles.length;
+    const L = tiles.map((x) => { const l = tileLengthM(x.type); return Number.isFinite(l) && l > 0 ? l : 0.43; });
+    const cum = [0];
+    for (let i = 0; i < n; i++) cum.push(cum[i] + L[i]);
+    const runde = cum[n];
+    const eng = tiles.map((x) => Math.min(2, tileTightness(x.type)));
+    const ortVon = (s) => {
+      const lap = Math.floor(s / runde), r = s - lap * runde;
+      let k = 0;
+      while (k < n - 1 && cum[k + 1] <= r) k++;
+      return { lap, k, f: (r - cum[k]) / L[k], teile: lap * n + k + (r - cum[k]) / L[k] };
+    };
+    const W = {
+      cf: { send: 45, lat: 38, jit: 18, loss: 0.03, uhr: 8 },
+      p2p: { send: 45, lat: 22, jit: 10, loss: 0.03, uhr: 4 },
+      relais: { send: 160, post: 640, hin: [250, 800], poll: [1000, 1500], zur: [150, 450], loss: 0, uhr: 60 },
+    }[art];
+    const uhrFehl = (rnd() * 2 - 1) * W.uhr;
+    const DT = 5, TICK = 45, ENDE = 80000, AB = 10000;
+    // Partner
+    const vWunsch = [1.8, 1.1, 0.6];
+    let sP = 0, vP = 0, lapF = 1, lapP = 0, lapStartP = 1000, kP = 0;
+    const histT = [0], histS = [0], histV = [0], partnerLaps = [], lapMeldung = [];
+    const pakete = [];
+    let nextSend = 1000, nextPost = 1000, puffer = [], nextPoll = zw(0, 1200), serverPuffer = [];
+    // Zwilling
+    const vMaxTw = 2.6, bleLag = o.ble, sensLag = 25;
+    let sT = 0, vT = 0, u = 0, pwm = 0, kTw = 0, lapTw = 0, lapStartTw = 1000;
+    const cmdQ = [], tileQ = [];
+    const car = { role: 'online', parked: false, race: { laps: [] }, ghost: null };
+    const g = car.ghost = { tileIndex: 0, tileStart: 0, tileMs: 0, tileRing: [], tilesTotal: 0, laps: 0, lastTarget: 0 };
+    const gP = imGeistNeu('sim');
+    gP.echt = true; gP.name = 'Sim';
+    const e = { key: 'im:sim', pid: 'sim', quelle: 'im', name: 'Sim', farbe: '#38bdf8', ort: null, ortGes: null, index: 0, phase: 0,
+      rate: 0, rateMittel: 0, verzug: 0, abseits: false, fertig: false, laps: [], vorlauf: 0, rundenN: 0, letzteMs: 0, besteMs: 0,
+      geist: gP, p2p: art !== 'relais', virt: false, alter: 0 };
+    const taus = [], bremsTaus = [];
+    let rueck = 0, ortAlt = -Infinity, maxVoraus = 0, maxVorausM = 0, bremsVorM = 0, wechsel = 0, richtungAlt = 1, uExt = 0;
+    let nextTick = 0;
+    const diag = { n: 0, cap: 0, abw: 0, ueber: 0 };
+    const capVon = (k) => [0.92, 0.70, 0.36][eng[((k % n) + n) % n]];
+    for (let T = 0; T <= ENDE; T += DT) {
+      // --- Partnerauto ---
+      const oP = ortVon(sP);
+      let wunsch = vWunsch[eng[oP.k]] * lapF;
+      if (oP.f > 0.62) wunsch = Math.min(wunsch, vWunsch[eng[(oP.k + 1) % n]] * lapF);
+      if (T < 1000 || (T >= 40000 && T < 41200)) wunsch = 0;
+      const tauP = wunsch > vP ? 0.25 : 0.12;
+      vP += (wunsch - vP) * (1 - Math.exp(-DT / 1000 / tauP));
+      sP += vP * DT / 1000;
+      histT.push(T); histS.push(sP);
+      const oP2 = ortVon(sP);
+      if (oP2.lap > lapP) {
+        lapP = oP2.lap;
+        partnerLaps.push(T - lapStartP);
+        lapMeldung.push({ t: T + 700, ms: T - lapStartP });
+        lapStartP = T;
+        lapF = zw(0.95, 1.05);
+      }
+      kP = oP2.k;
+      histV.push(vP);
+      // --- Sender ---
+      if (T >= nextSend) {
+        nextSend += W.send;
+        // Der Sender kennt seine Lage wie der Zwilling nur mit Sensorverzug (25 ms).
+        const iS = Math.max(0, histS.length - 1 - Math.round(sensLag / DT));
+        const oS = ortVon(histS[iS]);
+        const probe = imSampleEncode({ t: Math.round(T), v: oS.teile % n, q: 0, rate: (histV[iS] / L[oS.k]) / n, br: wunsch < vP - 0.05, mehr: true });
+        if (art === 'relais') puffer.push(probe);
+        else if (rnd() >= W.loss) pakete.push({ an: T + Math.max(3, W.lat + (rnd() * 2 - 1) * W.jit), p: probe });
+      }
+      if (art === 'relais') {
+        if (T >= nextPost) {
+          nextPost += W.post;
+          const da = T + zw(W.hin[0], W.hin[1]);
+          for (const p of puffer.slice(-4)) serverPuffer.push({ da, p });
+          puffer = [];
+        }
+        if (T >= nextPoll) {
+          nextPoll += zw(W.poll[0], W.poll[1]);
+          const zurueck = T + zw(W.zur[0], W.zur[1]);
+          const sichtbar = serverPuffer.filter((x) => x.da <= T);
+          serverPuffer = serverPuffer.filter((x) => x.da > T);
+          for (const x of sichtbar) pakete.push({ an: zurueck, p: x.p });
+        }
+      }
+      // --- Zwillingsauto: BLE-Verzug, Motor-Traegheit, Kachelmeldung mit Sensorverzug ---
+      while (cmdQ.length && cmdQ[0].t <= T) pwm = cmdQ.shift().u;
+      const vSoll = vMaxTw * Math.max(0, (pwm - 0.08) / 0.92);
+      const tauT = vSoll > vT ? o.tauAuf : o.tauAb;
+      vT += (vSoll - vT) * (1 - Math.exp(-DT / 1000 / tauT));
+      if (vT < 0) { vT = 0; rueck++; }
+      sT += vT * DT / 1000;
+      const oT = ortVon(sT);
+      if (oT.lap * n + oT.k > lapTw * n + kTw) {
+        tileQ.push({ t: T + sensLag, k: oT.k, lap: oT.lap });
+        kTw = oT.k; lapTw = oT.lap;
+      }
+      while (tileQ.length && tileQ[0].t <= T) {
+        const ev = tileQ.shift();
+        if (g.tileStart > 0 || g.tilesTotal > 0) {
+          const ms = ev.t - g.tileStart;
+          g.tileMs = ms;
+          g.tileRing.push(ms);
+          if (g.tileRing.length > 8) g.tileRing.shift();
+        }
+        if (ev.k === 0 && ev.lap > (g.laps || 0)) {
+          if (lapStartTw !== null) car.race.laps.push({ ms: ev.t - lapStartTw });
+          lapStartTw = ev.t;
+          g.laps = ev.lap;
+        }
+        g.tileIndex = ev.k; g.tileStart = ev.t; g.tilesTotal++; g.kachelWeg = 0;
+      }
+      g.kachelWeg = (g.kachelWeg || 0) + vT * o.weg * DT / 1000;   // Wegschaetzung aus dem Motormodell (Vorgabe 10 % zu hoch)
+      if (T < nextTick) continue;
+      nextTick += TICK;
+      // --- Empfang + Zwillingsregler (45-ms-Takt) ---
+      pakete.sort((x, y) => x.an - y.an);
+      const neu = [];
+      while (pakete.length && pakete[0].an <= T) neu.push(imSampleDecode(pakete.shift().p));
+      const tQuelle = T + uhrFehl;
+      if (neu.length) {
+        imGeistFuettern(gP, neu, n, tQuelle);
+        if (art !== 'relais') { gP.p2pAt = T; gP.p2pClock = true; }
+      }
+      while (lapMeldung.length && lapMeldung[0].t <= T) {
+        const l = lapMeldung.shift();
+        e.laps.push({ ms: l.ms }); e.rundenN = e.laps.length; e.letzteMs = l.ms;
+      }
+      let ziel = 0;
+      if (gP.proben.length && eoGegnerSchritt(e, gP, tQuelle, TICK / 1000, n, T)) {
+        if (e.ort < ortAlt - 1e-9) rueck++;
+        ortAlt = e.ort;
+        const phase = Math.min(0.97, g.kachelWeg / L[g.tileIndex % n]);
+        const ist = (g.laps || 0) * n + g.tileIndex + phase;
+        const basis = [0.62, 0.46, 0.33][eng[g.tileIndex % n]];
+        const maxSicher = phase >= 0.5 ? Math.min(capVon(g.tileIndex), capVon(g.tileIndex + 1)) : capVon(g.tileIndex);
+        ziel = eoZwillingKern(car, g, e, basis, maxSicher, ist, n, T, 3000);
+        if (ziel > maxSicher + 1e-9) diag.ueber++;
+        if (T >= AB) { diag.n++; if (ziel >= maxSicher - 0.01) diag.cap++; diag.abw += g.eoAbw || 0; }
+      }
+      g.lastTarget = ziel;
+      u = ziel > u ? Math.min(ziel, u + 1.6 * TICK / 1000) : Math.max(ziel, u - 4.0 * TICK / 1000);
+      cmdQ.push({ t: T + bleLag + (rnd() * 2 - 1) * 15, u });
+      cmdQ.sort((x, y) => x.t - y.t);
+      // Pendeln: Richtungswechsel des Gases mit mindestens 0,03 Hub (Hysterese).
+      if (richtungAlt >= 0) { if (u > uExt) uExt = u; else if (uExt - u >= 0.03) { if (richtungAlt > 0) wechsel++; richtungAlt = -1; uExt = u; } }
+      else { if (u < uExt) uExt = u; else if (u - uExt >= 0.03) { wechsel++; richtungAlt = 1; uExt = u; } }
+
+      // --- Messung: Zeitversatz gegen den wahren Partner ---
+      if (T >= AB) {
+        let tau;
+        if (sT <= sP) {
+          let lo = 0, hi = histS.length - 1;
+          while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (histS[mid] <= sT) lo = mid; else hi = mid - 1; }
+          const i = lo, j = Math.min(histS.length - 1, i + 1);
+          const f = histS[j] > histS[i] ? (sT - histS[i]) / (histS[j] - histS[i]) : 0;
+          tau = T - (histT[i] + f * (histT[j] - histT[i]));
+        } else {
+          tau = -(sT - sP) / Math.max(0.3, vP) * 1000;
+        }
+        if (T >= 40000 && T < 45000) {
+          bremsTaus.push(tau);
+          if (sT - sP > bremsVorM) bremsVorM = sT - sP;
+        } else {
+          taus.push(tau);
+          if (-tau > maxVoraus) maxVoraus = -tau;
+          if (sT - sP > maxVorausM) maxVorausM = sT - sP;
+        }
+      }
+    }
+    const mittel = taus.reduce((x, y) => x + y, 0) / taus.length;
+    const abs = taus.map(Math.abs).sort((x, y) => x - y);
+    const mittelAbs = abs.reduce((x, y) => x + y, 0) / abs.length;
+    const p95 = abs[Math.floor(abs.length * 0.95)];
+    const bremsMax = bremsTaus.length ? Math.max.apply(null, bremsTaus.map(Math.abs)) : 0;
+    let rdSum = 0, rdN = 0;
+    for (let i = 2; i < Math.min(partnerLaps.length, car.race.laps.length); i++) { rdSum += Math.abs(car.race.laps[i].ms - partnerLaps[i]); rdN++; }
+    return { art, mittel: Math.round(mittel), mittelAbs: Math.round(mittelAbs), p95: Math.round(p95), maxVoraus: Math.round(maxVoraus), vorausCm: Math.round(maxVorausM * 100),
+      bremsMax: Math.round(bremsMax), bremsCm: Math.round(bremsVorM * 100), rundeDiff: rdN ? Math.round(rdSum / rdN) : null, runden: car.race.laps.length, partnerRunden: partnerLaps.length,
+      rueck, wechselJeS: Math.round(wechsel / (ENDE / 1000) * 10) / 10,
+      amDeckel: Math.round(diag.cap / Math.max(1, diag.n) * 100), abwMittel: Math.round(diag.abw / Math.max(1, diag.n) * 100) / 100,
+      ueber: diag.ueber, lagMs: Math.round(g.eoLagMs || 0), gain: Math.round((g.eoGain || 0) * 100) / 100, trim: Math.round((g.eoTrim || 0) * 100) / 100 };
+  }
+  stAdd('Online-Echt v1.9.25: Sync-Simulation Lokaler Zwilling (EU-Server, P2P, Relais: Zeitversatz, Rundenzeit, Ueberschwingen)', () => {
+    const f = [], mass = [];
+    const m = stEoMerken();
+    try {
+      trackMode = 'on'; raceState = 'racing'; flagState = 'green'; raceFormationLap = false;
+      if (typeof VF !== 'undefined') VF.aktiv = false;
+      eoOptionSetzen(true); eoZuruecksetzen();
+      const faelle = [['cf', 11], ['p2p', 22], ['relais', 33],
+        ['cf', 44, { ble: 120, tauAuf: 0.45, tauAb: 0.25, weg: 1.0 }, 'cf traege'], ['p2p', 55, { weg: 0.92 }, 'p2p Weg -8 %']];
+      for (const [art, seed, opt, label] of faelle) {
+        const r = stEoSyncSim(art, seed, opt);
+        if (label) r.art = label;
+        console.log('T ' + JSON.stringify(r));
+        mass.push(r.art + ': Ø|Δt| ' + r.mittelAbs + ' ms (Ø ' + r.mittel + ', p95 ' + r.p95 + ', voraus max ' + r.maxVoraus + ' ms / ' + r.vorausCm + ' cm'
+          + ', Vollbremsung max ' + r.bremsMax + ' ms / ueberfahren ' + r.bremsCm + ' cm, Rd.-Δ ' + r.rundeDiff + ' ms, Runden ' + r.runden + '/' + r.partnerRunden + ', Gaswechsel/s ' + r.wechselJeS + ', am Deckel ' + r.amDeckel + ' %, Ø Teile ' + r.abwMittel + ', Verzug ' + r.lagMs + ' ms, Gain ' + r.gain + ', Trim ' + r.trim + ')');
+        if (!Number.isFinite(r.mittelAbs) || r.runden < 5) f.push(r.art + ': Zwilling faehrt nicht mit (' + r.runden + ' Runden)');
+        if (r.rueck) f.push(r.art + ': rueckwaerts ' + r.rueck);
+        if (r.ueber) f.push(r.art + ': ' + r.ueber + ' Takte ueber dem sicheren Profil');
+        // Ziel v1.9.25: Ø Zeitversatz < 150 ms ueber EU-Server/P2P (vorher ~110 ms mit +80-90 ms Nachlauf, Relais ~1100 ms).
+        const grenze = r.art === 'relais' ? 400 : (label ? 220 : 150);
+        if (!(r.mittelAbs < grenze)) f.push(r.art + ': Ø Versatz ' + r.mittelAbs + ' ms >= ' + grenze);
+        if (!(r.vorausCm <= 60)) f.push(r.art + ': faehrt im Normalbetrieb ' + r.vorausCm + ' cm vor');
+        if (r.art !== 'relais' && !(r.bremsCm <= 70)) f.push(r.art + ': ueberfaehrt Vollbremsung um ' + r.bremsCm + ' cm');
+        if (!(r.wechselJeS <= 3)) f.push(r.art + ': pendelt (' + r.wechselJeS + ' Gaswechsel/s)');
+      }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally { stEoZurueck(m); }
+    return { ok: !f.length, mass: (f.length ? f.join(' | ') + ' || ' : '') + mass.join('; ') };
+  });
+
+  stAdd('Online-Echt v1.9.25: Prognose JETZT statt Verzug, weicher Relais-Deckel, stehender Partner, Verzugsschaetzung, Versatz-Anzeige', () => {
+    const f = [], mass = [];
+    const m = stEoMerken();
+    try {
+      const tr = codeToTrack('SG3R2HG2R2G2');
+      currentTrackTiles = tr.tiles;
+      const n = tr.tiles.length;
+      trackMode = 'on'; raceState = 'racing'; flagState = 'green'; raceFormationLap = false;
+      if (typeof VF !== 'undefined') VF.aktiv = false;
+      eoOptionSetzen(true); eoZuruecksetzen();
+      const t0 = 5000000, mono = 900000;
+      const neuerGeist = (p2p, rate) => {
+        const g = imGeistNeu('x');
+        g.echt = true;
+        if (p2p) g.p2pAt = mono;
+        imGeistFuettern(g, [
+          imSampleDecode(imSampleEncode({ t: t0 - 90, v: 1.0 - rate * 0.09, q: 0, rate: rate / n, mehr: true })),
+          imSampleDecode(imSampleEncode({ t: t0 - 45, v: 1.0 - rate * 0.045, q: 0, rate: rate / n, mehr: true })),
+          imSampleDecode(imSampleEncode({ t: t0, v: 1.0, q: 0, rate: rate / n, mehr: true })),
+        ], n, t0);
+        return g;
+      };
+      const eintrag = (g) => ({ key: 'im:x', ort: null, rate: 0, rateMittel: 0, laps: [], rundenN: 0, letzteMs: 0, geist: g });
+      // 1. P2P/EU: Ziel = Lage JETZT (Probe + Tempo * Alter), die Karte (e.ort) bleibt beim alten Verzug.
+      const g1 = neuerGeist(true, 2.0), e1 = eintrag(g1);
+      eoGegnerSchritt(e1, g1, t0 + 300, 0.05, n, mono + 300);
+      e1.syncOrt = undefined;
+      eoSyncSchritt(e1, g1, t0 + 300, 0.05, n, mono + 300, false);
+      if (!(Math.abs(e1.syncOrt - 1.6) < 0.05)) f.push('P2P-Prognose ' + (e1.syncOrt || 0).toFixed(3) + ' statt 1,600');
+      if (!(e1.ort < e1.syncOrt - 0.08)) f.push('Karte nicht mehr verzoegert? ort ' + e1.ort + ' sync ' + e1.syncOrt);
+      // 2. Relais: weicher Deckel (1,5 s voll, dann Auslauf mit 1 s), kein Halten.
+      const g2 = neuerGeist(false, 2.0), e2 = eintrag(g2);
+      imGeistLag(g2, 2000);   // Relais: Proben ~2 s alt -> Horizont von imGeistZiel 3,5 s
+      eoSyncSchritt(e2, g2, t0 + 5000, 0.05, n, mono + 5000, false);
+      const hEff = EO_VORHER_RELAIS_MS + EO_VORHER_RELAIS_TAU * (1 - Math.exp(-(5000 - EO_VORHER_RELAIS_MS) / EO_VORHER_RELAIS_TAU));
+      if (!(Math.abs(e2.syncOrt - (1.0 + 2.0 * hEff / 1000)) < 0.05)) f.push('Relais-Deckel ' + (e2.syncOrt || 0).toFixed(3));
+      const vorher = e2.syncOrt;
+      eoSyncSchritt(e2, g2, t0 + 5500, 0.5, n, mono + 5500, false);
+      if (!(e2.syncOrt > vorher)) f.push('Relais-Prognose haelt an statt weich auszulaufen');
+      // 3. Stehender Partner: Prognose bleibt am Ort, Tempo 0.
+      const g3 = neuerGeist(true, 0), e3 = eintrag(g3);
+      eoSyncSchritt(e3, g3, t0 + 400, 0.05, n, mono + 400, false);
+      if (!(Math.abs(e3.syncOrt - 1.0) < 0.01) || e3.syncRate !== 0) f.push('stehender Partner wird hochgerechnet: ' + e3.syncOrt);
+      mass.push('Prognose P2P ' + e1.syncOrt.toFixed(2) + ' (Karte ' + e1.ort.toFixed(2) + '), Relais ' + e2.syncOrt.toFixed(2));
+      // 4. Verzugsschaetzung: Auto folgt dem Soll mit 300 ms Totzeit -> Schaetzung nahe 300 ms.
+      const T = eoTeilTabelle(tr.tiles);
+      const gz = { tileIndex: 0, tileStart: 1, tileRing: [], tilesTotal: 0, eoAmRand: '', onlineWartet: false };
+      const uVon = (t) => 0.35 + 0.5 * (Math.floor(t / 400) * 7919 % 13) / 12;
+      let s = 0, kalt = 0;
+      for (let t = 1; t < 60000; t += 45) {
+        eoLagMerken(gz, t, uVon(t));
+        s += 2.0 * (t >= 301 ? uVon(t - 300) : 0) * 0.045;
+        const r = s % T.total;
+        let k = 0;
+        while (k < n - 1 && T.cum[k + 1] <= r) k++;
+        if (k !== kalt) {
+          gz.tileRing.push(t - gz.tileStart);
+          if (gz.tileRing.length > 8) gz.tileRing.shift();
+          gz.tileIndex = k; gz.tileStart = t; gz.tilesTotal++;
+          kalt = k;
+        }
+        eoLagSchaetzen(gz, n);
+      }
+      const lag = gz.eoLagS.ms;
+      if (!(lag >= 230 && lag <= 380)) f.push('Verzugsschaetzung ' + Math.round(lag) + ' ms statt ~300');
+      mass.push('Verzug geschaetzt ' + Math.round(lag) + ' ms (echt 300)');
+      // 5. Anzeige: "Versatz 0,12 s" in der bestehenden Zwillingszeile (eoDiskrepanz -> #im-stand).
+      const car = { role: 'online', alias: 'Zwilling', ghost: { eoAbw: 0.3, eoVersatzMs: 123, eoAmRand: '' } };
+      const d = eoDiskrepanz({ key: 'im:x', name: 'Lisa', rate: 2, rateMittel: 2 }, car);
+      if (!d || d.text.indexOf(t('Versatz') + ' 0,12 s') !== 0) f.push('Anzeige: ' + (d && d.text));
+      mass.push('Anzeige "' + (d && d.text) + '"');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally { stEoZurueck(m); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
   // ---- v1.9.5 BESTELLT: "Die Serverlatenz und andere neue Menüs sollen nicht oben drauf als neue UI-Elemente, sondern in
   // das bestehende UI integriert werden." Der Mehrspieler-Stand (#im-stand) und Server/Latenz (#race-mp-badge) stehen im
   // Zeitenfeld des Cockpits statt schwebend ueber ihm, #vf-mp-badge gibt es nicht mehr, die Zuschauerleiste traegt den
@@ -44736,6 +45044,116 @@
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });
 
+  // v1.9.28 BESTELLT: virtuelle Gaeste in einem echten Rennen fahren automatisch Pacejka ('schnell'), damit der Lokale Zwilling
+  // des Hosts mithalten kann. Laufzeit-Zwang, Solo-Wahl unberuehrt; virtueller Host und Hubschrauber-Gast unveraendert.
+  stAdd('Online v1.9.28: echter Host -> virtueller Gast faehrt Pacejka (Laufzeit, Solo unberuehrt, Heli/virtueller Host unveraendert, Ueberblick)', () => {
+    const f = [], mass = [];
+    const imVor = { an: im.an, code: im.code, pid: im.pid, raum: im.raum, rennen: im.rennen, host: im.host };
+    const rsVor = raceState;
+    const tilesVor = currentTrackTiles;
+    const hVor = localStorage.getItem(VF_HANDLING_STORE);
+    const aVor = localStorage.getItem(VF_AUTO_STORE);
+    const stVor = localStorage.getItem(VF_STRECKE_STORE);
+    const fmVor = localStorage.getItem(FAHR_MODUS_STORE);
+    const rmEl = $('race-mode'), rmVor = rmEl ? rmEl.value : null;
+    const skVor = typeof skVirtuellFahrtEnde === 'function' ? skVirtuellFahrtEnde : null;
+    try {
+      if (typeof fahrModusSetzen === 'function') fahrModusSetzen('virtuell');
+      const testTiles = codeToTrack('SBRLGR3LGHLGLJR4G3R2').tiles;
+      currentTrackTiles = testTiles;
+      localStorage.removeItem(VF_STRECKE_STORE);
+      localStorage.setItem(VF_HANDLING_STORE, 'gt3');
+      localStorage.setItem(VF_AUTO_STORE, 'v5r');
+      vfHandlingCache = null;
+      if (rmEl) rmEl.value = 'laps';
+      const mkPlan = (fz, modus) => ({
+        modus: modus || 'laps', limit: modus === 'practice' ? 0 : 5, wx: 'dry', wxChange: false, fliegend: false, pit: 0, tank: 0, autoGelb: 'aus', preset: '',
+        x: JSON.stringify({ st: { m: fz.m, f: '', g: 0, c: 'SBRLGR3LGHLGLJR4G3R2', n: 'Balkonia 50 Kilometers' }, fz })
+      });
+      const planEcht = mkPlan({ m: 'r', fg: 'eigen', zw: 0, zwFg: 0, zwSpr: 0, zwRei: 0, zwUmg: 0, zwAuto: 0, sprS: '', reiS: '', spr: 0, rei: 0 });
+      const planVirtOhne = mkPlan({ m: 'v', fg: 'gt3', zw: 0, zwFg: 0, zwSpr: 0, zwRei: 0, zwUmg: 0, zwAuto: 0, sprS: 'aus', reiS: 'aus', spr: 0, rei: 0 });
+      const planVirtZw = mkPlan({ m: 'v', fg: 'librecorsa', zw: 1, zwFg: 1, zwSpr: 0, zwRei: 0, zwUmg: 0, zwAuto: 0, sprS: 'aus', reiS: 'aus', spr: 0, rei: 0 });
+
+      // 1. Plan -> Laufzeit-Zwang
+      const zE = imPlanZwang(planEcht);
+      if (!zE || zE.fg !== 'schnell' || Object.keys(zE).length !== 1) f.push('echter Host: kein Pacejka-Zwang fuer Auto-Gast: ' + JSON.stringify(zE));
+      if (imPlanZwang(planVirtOhne) !== null) f.push('virtueller Host ohne Zwang: es kam ein Zwang');
+      const zV = imPlanZwang(planVirtZw);
+      if (!zV || zV.fg !== 'librecorsa') f.push('virtueller Host: eigener Handling-Zwang veraendert: ' + JSON.stringify(zV));
+      if (imPlanZwang({ modus: 'laps', limit: 5, x: JSON.stringify({}) }) !== null) f.push('Plan ohne fz: Zwang trotz fehlender Angaben');
+
+      // 2. Hubschrauber/Flugzeug-Gast bleibt unberuehrt (Training: Heli erlaubt)
+      if (rmEl) rmEl.value = 'practice';
+      localStorage.setItem(VF_AUTO_STORE, VF_HELIKOPTER);
+      if (vfAutoWahl() !== VF_HELIKOPTER) f.push('Test-Voraussetzung: Heli nicht waehlbar');
+      else if (imPlanZwang(planEcht) !== null) f.push('Heli-Gast bekommt Pacejka-Zwang');
+      localStorage.setItem(VF_AUTO_STORE, VF_FLUGZEUG);
+      if (vfAutoWahl() === VF_FLUGZEUG && imPlanZwang(planEcht) !== null) f.push('Flugzeug-Gast bekommt Pacejka-Zwang');
+      localStorage.setItem(VF_AUTO_STORE, 'v5r');
+      if (rmEl) rmEl.value = 'laps';
+
+      // 3. Raum eines echten Hosts: Garage-Anzeige, Ueberblick, Laufzeit im Rennen (auch Nachstieg: gleiche Funktion)
+      im.an = true; im.code = 'ECHT1'; im.pid = 'p1'; im.host = 'h1';
+      im.raum = {
+        code: 'ECHT1', host: 'h1', max: 8, phase: 'rennen', rname: 'Echt-Raum', plan: planEcht,
+        start: { nr: 3001, at: Date.now() - 4000 },
+        spieler: [
+          { pid: 'h1', name: 'Hanna', info: { m: 'r', a: 'Porsche' }, alter: 0, s: { r: '3001', n: 1, b: 9000, l: 9100, f: 0 } },
+          { pid: 'p1', name: 'Alice', info: { m: 'v', a: 'v5r' }, alter: 0, s: { r: '3001', n: 1, b: 9500, l: 9600, f: 0, a: 'v5r' } }
+        ]
+      };
+      if (imGastHandlingZwang() !== 'schnell') f.push('Garage-Zwang fehlt im Raum eines echten Hosts');
+      im.pid = 'h1';
+      if (imGastHandlingZwang() !== null) f.push('Host selbst bekommt Garage-Zwang');
+      im.pid = 'p1';
+      im.raum.plan = planVirtOhne;
+      if (imGastHandlingZwang() !== null) f.push('Garage-Zwang im Raum eines virtuellen Hosts');
+      im.raum.plan = planEcht;
+      imZeichnen();
+      const ovAuto = ($('im-ov-auto') && $('im-ov-auto').textContent) || '';
+      if (ovAuto.indexOf('Pacejka') < 0 || ovAuto.indexOf(t('Virtuelle Gäste fahren Pacejka (wie echte CH Autos), weil der Host echte Autos fährt')) < 0) {
+        f.push('Raum-Ueberblick nennt Pacejka fuer virtuelle Gaeste nicht: ' + ovAuto);
+      }
+      im.raum.plan = planVirtOhne;
+      imZeichnen();
+      if ((($('im-ov-auto') && $('im-ov-auto').textContent) || '').indexOf('Pacejka (wie echte CH Autos), weil') >= 0) f.push('Ueberblick bei virtuellem Host nennt den Echt-Host-Hinweis');
+      im.raum.plan = planEcht;
+
+      im.rennen = { nr: 3001, at: Date.now() - 4000, gestartet: true, pt: 'v' };
+      raceState = 'racing';
+      if (skVor) skVirtuellFahrtEnde = () => {};
+      if (!virtuellStarten({ extern: 'rennen', tiles: testTiles, zwang: imPlanZwang(planEcht), mpZeiten: true })) {
+        f.push('virtuellStarten mit Pacejka-Zwang fehlgeschlagen');
+      } else {
+        if (vfHandling() !== 'schnell') f.push('Laufzeit-Handling nicht Pacejka: ' + vfHandling());
+        if (localStorage.getItem(VF_HANDLING_STORE) !== 'gt3') f.push('Solo-Handling waehrend der Fahrt ueberschrieben');
+        virtuellBeenden();
+      }
+      if (localStorage.getItem(VF_HANDLING_STORE) !== 'gt3') f.push('Solo-Handling nach dem Raum nicht gt3: ' + localStorage.getItem(VF_HANDLING_STORE));
+      vfHandlingCache = null;
+      if (vfHandling() !== 'gt3') f.push('Handling nach virtuellBeenden nicht zurueck auf Solo gt3: ' + vfHandling());
+      im.an = false; im.raum = null;
+      if (imGastHandlingZwang() !== null) f.push('Garage-Zwang ausserhalb eines Raums');
+      mass.push('echter Host -> Pacejka (Laufzeit, Solo unberuehrt), virtueller Host & Heli unveraendert, Ueberblick-Text');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally {
+      if (skVor) skVirtuellFahrtEnde = skVor;
+      if (VF.aktiv) virtuellBeenden();
+      im.an = imVor.an; im.code = imVor.code; im.pid = imVor.pid; im.raum = imVor.raum; im.rennen = imVor.rennen; im.host = imVor.host;
+      raceState = rsVor;
+      currentTrackTiles = tilesVor;
+      if (rmEl && rmVor !== null) rmEl.value = rmVor;
+      if (hVor === null) localStorage.removeItem(VF_HANDLING_STORE); else localStorage.setItem(VF_HANDLING_STORE, hVor);
+      if (aVor === null) localStorage.removeItem(VF_AUTO_STORE); else localStorage.setItem(VF_AUTO_STORE, aVor);
+      if (stVor === null) localStorage.removeItem(VF_STRECKE_STORE); else localStorage.setItem(VF_STRECKE_STORE, stVor);
+      if (fmVor === null) localStorage.removeItem(FAHR_MODUS_STORE); else localStorage.setItem(FAHR_MODUS_STORE, fmVor);
+      if (typeof fahrModusSetzen === 'function') fahrModusSetzen(fmVor === 'virtuell' ? 'virtuell' : 'echt');
+      vfHandlingCache = null;
+      imZeichnen();
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
   stAdd('Online v1.8.269: Eigene Editor-Strecke bleibt Fallback-Strecke und wird durch MP-/Tagesraeume nie ueberschrieben', () => {
     const f = [], mass = [];
     const imVor = { an: im.an, code: im.code, pid: im.pid, raum: im.raum, rennen: im.rennen, host: im.host, eigenVorher: im.eigenVorher };
@@ -45071,4 +45489,297 @@
       ok: !f.length,
       mass: f.length ? f.join(' | ') : 'MC12 GT1: ' + ((A.indizes || 0) / 3) + ' / ' + ((P.indizes || 0) / 3) + ' Dreiecke (k16), 4 Lackierungen, V12',
     };
+  });
+  // ---- v1.9.13: AR-Gyro verbessern (BESTELLT 15.12.2026: "Verbessere den Gyro-AR Modus.") ----------------------------
+  // Synthetische Sensorspuren (kein Geraet im Test): Euler-Werte wie deviceorientation sie meldet, Drehraten wie
+  // devicemotion, Bild-Lagen wie die Bodenverfolgung.
+  // W3C-Euler (alpha, beta, gamma; beta in [-180, 180), gamma in [-90, 90)) aus einer Quaternion Geraet -> Erde.
+  function stGyEuler(q) {
+    const R = vfGyQMat(q), r = 180 / Math.PI;
+    const sb = Math.max(-1, Math.min(1, R[7]));
+    let be = Math.asin(sb) * r, cb = Math.cos(be / r);
+    if (R[8] < 0) { be = (sb >= 0 ? 180 : -180) - be; cb = -cb; }
+    if (be >= 180) be -= 360;
+    const ga = Math.atan2(-R[6] / cb, R[8] / cb) * r, al = Math.atan2(-R[1] / cb, R[4] / cb) * r;
+    return [((al % 360) + 360) % 360, be, ga];
+  }
+  const stGyGrad = (a, b) => vfGyQWinkel(a, b) * 180 / Math.PI;
+  const stGyPoseGrad = (A, B) => vfGyAbstand(A, B).grad;
+
+  stAdd('AR-Gyro v1.9.13: Quaternionen - gleiche Matrix wie Euler, Slerp ohne Kardansprung, Bildschirmdrehung, Sensor-API-Quelle', () => {
+    const f = [], mass = [];
+    // 1. vfGyDreh ueber Quaternionen = alte Euler-Matrix (Rz Rx Ry Rz(-w)).
+    const r = Math.PI / 180;
+    const Rz = (a) => { const c = Math.cos(a), s = Math.sin(a); return [c, -s, 0, s, c, 0, 0, 0, 1]; };
+    const Rx = (a) => { const c = Math.cos(a), s = Math.sin(a); return [1, 0, 0, 0, c, -s, 0, s, c]; };
+    const Ry = (a) => { const c = Math.cos(a), s = Math.sin(a); return [c, 0, s, 0, 1, 0, -s, 0, c]; };
+    let maxD = 0, z = 13579;
+    const zuf = () => { z = (z * 1664525 + 1013904223) >>> 0; return z / 4294967296; };
+    for (let i = 0; i < 200; i++) {
+      const a = zuf() * 360, b = zuf() * 360 - 180, g = zuf() * 180 - 90, w = [0, 90, 180, 270][i % 4];
+      const alt = vfGy3(vfGy3(vfGy3(Rz(a * r), Rx(b * r)), Ry(g * r)), Rz(-w * r)), neu = vfGyDreh(a, b, g, w);
+      for (let k = 0; k < 9; k++) maxD = Math.max(maxD, Math.abs(alt[k] - neu[k]));
+      // Rueckweg Quaternion -> W3C-Euler -> Quaternion (Testhilfe) muss dieselbe Lage geben.
+      const q = vfGyQAusEuler(a, b, g), e = stGyEuler(q);
+      if (stGyGrad(q, vfGyQAusEuler(e[0], e[1], e[2])) > 1e-6) { f.push('Euler-Rueckweg ' + [a, b, g].map((x) => x.toFixed(1))); break; }
+      if (stGyGrad(q, vfGyQAusMat(vfGyQMat(q))) > 1e-6) { f.push('Matrix-Rueckweg'); break; }
+    }
+    if (maxD > 1e-9) f.push('Matrix weicht ab: ' + maxD.toExponential(2));
+    mass.push('Matrix wie Euler (max. ' + maxD.toExponential(1) + ')');
+    // 2. Kardansprung: Querformat, Blick zum Horizont, das Handy rollt um 4 Grad ueber gamma = 90 hinweg. deviceorientation
+    //    meldet dabei gamma 88 -> -88 und beta/alpha springen um 180 Grad. Das Zwischenbild (10 ms) muss die echte Lage
+    //    in der Mitte sein (Slerp), die alte Euler-Interpolation lag weit daneben.
+    const q0 = vfGyQAusEuler(20, 0, 88), q1 = vfGyQMal(q0, vfGyQAchse(0, 1, 0, 4 * r)), mitte = vfGyQMal(q0, vfGyQAchse(0, 1, 0, 2 * r));
+    const e0 = stGyEuler(q0), e1 = stGyEuler(q1);
+    if (!(e1[2] < -80 && Math.abs(Math.abs(e1[1]) - 180) < 1)) f.push('Testspur springt nicht wie erwartet: ' + e1.map((x) => x.toFixed(1)));
+    const pr = [{ t: 0, a: e0[0], b: e0[1], g: e0[2], q: vfGyQAusEuler(e0[0], e0[1], e0[2]) }, { t: 20, a: e1[0], b: e1[1], g: e1[2], q: vfGyQAusEuler(e1[0], e1[1], e1[2]) }];
+    const o = vfGyProbe(pr, 10), neuF = stGyGrad(vfGyLageQ(o, 0), mitte), altF = stGyGrad(vfGyQAusEuler(o.a, o.b, o.g), mitte);
+    if (!(neuF < 0.05)) f.push('Slerp ueber gamma 90: ' + neuF.toFixed(2) + ' Grad daneben');
+    if (!(altF > 20)) f.push('Euler-Vergleich unerwartet gut (' + altF.toFixed(1) + ')');
+    mass.push('ueber gamma 90: neu ' + neuF.toFixed(3) + ' Grad, Euler-Interpolation ' + altF.toFixed(0) + ' Grad daneben');
+    // 3. beta nahe 90 (Hochformat, Blick waagerecht): alpha und gamma tauschen sich aus; zwei Proben derselben Lage
+    //    mit verschiedenem alpha/gamma muessen als dieselbe Lage interpoliert werden.
+    const qa = vfGyQAusEuler(10, 89.95, 0), qb = vfGyQAusEuler(40, 89.95, -30);
+    const ob = vfGyProbe([{ t: 0, q: qa, a: 10, b: 89.95, g: 0 }, { t: 20, q: qb, a: 40, b: 89.95, g: -30 }], 10);
+    if (!(stGyGrad(vfGyLageQ(ob, 0), qa) < 0.1)) f.push('beta 90: Zwischenlage ' + stGyGrad(vfGyLageQ(ob, 0), qa).toFixed(2) + ' Grad daneben');
+    // 4. Bildschirmdrehung: Kamera_neu = Rz(w2 - w1) Kamera_alt, fuer alle Wechsel; vfGyBildschirmPruefen rechnet die
+    //    angezeigte Lage so um und startet die Bodenverfolgung neu.
+    const p = vfGyPlatz(vfGyDreh(0, 45, 0, 0), 1000);
+    let maxR = 0;
+    for (const [w1, w2] of [[0, 90], [90, 0], [0, 270], [270, 90], [90, 180]]) {
+      const A = vfGyPose(vfGyDreh(15, 45, 5, w1), p), B = vfGyPose(vfGyDreh(15, 45, 5, w2), p), U = vfMal(vfGyRz4(w2 - w1), A);
+      for (let k = 0; k < 16; k++) maxR = Math.max(maxR, Math.abs(U[k] - B[k]));
+    }
+    if (maxR > 1e-6) f.push('Bildschirmdrehung Rz(w2-w1): ' + maxR.toExponential(2));
+    const merkP = vfMkGyro.proben;
+    try {
+      const mk = { anz: vfGyPose(vfGyDreh(15, 45, 5, 0), p), worker: {}, n: 7, euro: { q: [1, 0, 0, 0] } };
+      vfGyBildschirmPruefen(mk, 0);
+      const um = vfGyBildschirmPruefen(mk, 90), soll = vfGyPose(vfGyDreh(15, 45, 5, 90), p);
+      if (!um || stGyPoseGrad(mk.anz, soll) > 1e-4 || vfGyAbstand(mk.anz, soll).mm > 1e-3) f.push('angezeigte Lage nach Drehung');
+      if (!mk.flussStart || mk.ignorBis !== 7 || mk.euro) f.push('Bodenverfolgung nicht neu gestartet');
+      // Antwort des Workers von vor der Drehung wird verworfen.
+      const vorher = mk.anz.slice();
+      vfGyFlussAntwort(mk, { ok: true, n: 6, t: performance.now(), pose: vfMal(vfT(50, 0, 0), vorher), inl: 50, anz: 50 });
+      if (mk.anz.some((x, i) => x !== vorher[i])) f.push('alte Antwort nach Drehung uebernommen');
+    } finally { vfMkGyro.proben = merkP; }
+    mass.push('Bildschirmdrehung exakt (' + maxR.toExponential(1) + ')');
+    // 5. Quellen: Sensor-API mit anderem Nullpunkt der Gier (40 Grad) wird nach 10 passenden Proben genommen, und die
+    //    Lage laeuft gierangeglichen nahtlos weiter. Ein Sensor mit falscher Konvention (konjugiert) wird nie genommen.
+    const doQ = vfGyQAusEuler(30, 50, -10), gier = vfGyQAchse(0, 0, 1, 40 * r);
+    const mk2 = { proben: [], t0: performance.now() };
+    for (let i = 0; i < 3; i++) vfGyQuelleProbe(mk2, 'do', i, doQ, [30, 50, -10]);
+    for (let i = 0; i < 12; i++) { vfGyQuelleProbe(mk2, 'do', 3 + i, doQ, [30, 50, -10]); vfGyQuelleProbe(mk2, 'gs', 3.5 + i, vfGyQMal(gier, doQ)); }
+    const letzte = mk2.proben[mk2.proben.length - 1];
+    if (mk2.quelle !== 'gs') f.push('Sensor-API nicht genommen (' + mk2.quelle + ', gut ' + mk2.gsGut + ')');
+    else if (stGyGrad(letzte.q, doQ) > 0.01) f.push('Gier nicht angeglichen: ' + stGyGrad(letzte.q, doQ).toFixed(2) + ' Grad');
+    const mk3 = { proben: [], t0: performance.now() };
+    const falsch = vfGyQAusEuler(0, 40, 25);
+    for (let i = 0; i < 30; i++) { vfGyQuelleProbe(mk3, 'do', i, falsch, [0, 40, 25]); vfGyQuelleProbe(mk3, 'gs', i + 0.5, vfGyQKonj(falsch)); }
+    if (mk3.quelle !== 'do') f.push('falsch gedrehter Sensor genommen');
+    mass.push('Sensor-API: ' + (mk2.quelle === 'gs' ? 'genommen, Gier angeglichen' : '-') + ', falsche Konvention abgelehnt');
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  stAdd('AR-Gyro v1.9.13: Bildwinkel - lange Bildseite, Zoom, Abgleich je Kamera gespeichert, Regler', () => {
+    const f = [], mass = [];
+    const merk = localStorage.getItem(VF_AR_BW_STORE);
+    try {
+      localStorage.removeItem(VF_AR_BW_STORE);
+      const mk = { kameraName: 'Testkamera hinten', video: { videoWidth: 720, videoHeight: 1280 } };
+      const soll = 640 / Math.tan(31.5 * Math.PI / 180);
+      // 1. Standard 63 Grad auf die lange Seite: Hoch- und Querformat dieselbe Brennweite (vorher Hochformat 360/tan).
+      const g0 = vfArBildwinkel(mk);
+      if (g0.grad !== 63 || g0.quelle !== 'standard') f.push('Standard ' + JSON.stringify(g0));
+      const fh = vfArBrennweite(mk, 720, 1280), fq = vfArBrennweite(mk, 1280, 720);
+      if (Math.abs(fh - soll) > 1e-6 || Math.abs(fq - soll) > 1e-6) f.push('Brennweite hoch/quer ' + fh.toFixed(1) + '/' + fq.toFixed(1));
+      const alt = 360 / Math.tan(31.5 * Math.PI / 180);
+      mass.push('Hochformat-Brennweite ' + alt.toFixed(0) + ' -> ' + fh.toFixed(0) + ' px');
+      // Projektion: Hochformat-Video auf Hochformat-Schirm, x-Skalierung = 2 f s / W mit derselben Brennweite.
+      const P = vfMkProjektion(mk, 540, 960, 20, 60000), s = Math.max(540 / 720, 960 / 1280);
+      if (Math.abs(P[0] - 2 * soll * s / 540) > 1e-9) f.push('Projektion Hochformat');
+      // 2. Zoom 2: doppelte Brennweite.
+      mk.zoom = 2;
+      if (Math.abs(vfArBrennweite(mk, 1280, 720) - 2 * soll) > 1e-6) f.push('Zoom');
+      mk.zoom = 1;
+      // 3. Kamera meldet einen Bildwinkel -> genommen; Abgleich geht vor; je Kameraname getrennt; Grenzen.
+      if (vfArBwAusKamera({ fieldOfView: 75 }) !== 75 || vfArBwAusKamera({ width: 1280 }) !== null || vfArBwAusKamera({ fov: 500 }) !== null) f.push('Kamera-Bildwinkel lesen');
+      mk.kameraBw = 75;
+      if (vfArBildwinkel(mk).quelle !== 'kamera' || vfArBildwinkel(mk).grad !== 75) f.push('Kamera-Bildwinkel nicht genommen');
+      vfArBwSetzen(mk, 70.3);
+      const g1 = vfArBildwinkel(mk);
+      if (g1.grad !== 70.5 || g1.quelle !== 'abgleich') f.push('Abgleich ' + JSON.stringify(g1));
+      if (vfArBildwinkel({ kameraName: 'Frontkamera' }).grad !== 63) f.push('Abgleich gilt fuer andere Kamera');
+      if (!(JSON.parse(localStorage.getItem(VF_AR_BW_STORE))['Testkamera hinten'] === 70.5)) f.push('nicht gespeichert');
+      vfArBwSetzen(mk, 200);
+      if (vfArBildwinkel(mk).quelle !== 'kamera') f.push('ungueltiger Wert nicht verworfen');
+      mk.kameraBw = null;
+      // 4. Regler: Wert beim Loslassen gespeichert, Bodenverfolgung mit der angezeigten Lage neu gestartet; Zuruecksetzen.
+      const sch = document.createElement('div');
+      mk.anz = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, -1000, 1]; mk.worker = {};
+      let neu = 0;
+      const feld = vfGyBwFeld(sch, mk, () => { neu++; });
+      const rg = feld.querySelector('input[type=range]');
+      if (!rg || +rg.value !== 63 || !feld.querySelector('.wip-tag') || !feld.querySelector('small').textContent) f.push('Reglerfeld');
+      rg.value = '68.5'; rg.dispatchEvent(new Event('input')); rg.dispatchEvent(new Event('change'));
+      if (vfArBildwinkel(mk).grad !== 68.5 || !mk.flussStart || !neu) f.push('Regler setzt nicht (' + vfArBildwinkel(mk).grad + ')');
+      if (feld.querySelector('.vf-gy-bw-wert').textContent.indexOf('68') < 0) f.push('Anzeige ' + feld.querySelector('.vf-gy-bw-wert').textContent);
+      feld.querySelector('[data-bw="zurueck"]').click();
+      if (vfArBildwinkel(mk).quelle !== 'standard') f.push('Zuruecksetzen');
+      feld.querySelector('[data-bw="fertig"]').click();
+      if (sch.querySelector('.vf-gy-bw-feld')) f.push('Fertig schliesst nicht');
+      if (I18N_EN['Bildwinkel abgleichen'] !== 'Calibrate field of view' || !I18N_ES['Bildwinkel']) f.push('Uebersetzung');
+      mass.push('Abgleich je Kamera, Regler, EN/ES');
+    } finally {
+      if (merk === null) localStorage.removeItem(VF_AR_BW_STORE); else localStorage.setItem(VF_AR_BW_STORE, merk);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  stAdd('AR-Gyro v1.9.13: One-Euro-Filter, Kreisel-Vorhersage und gemessener Kameraverzug (synthetische Spuren)', () => {
+    const f = [], mass = [];
+    let z = 24680;
+    const zuf = () => { z = (z * 1664525 + 1013904223) >>> 0; return z / 4294967296; };
+    const gauss = () => Math.sqrt(-2 * Math.log(zuf() + 1e-12)) * Math.cos(2 * Math.PI * zuf());
+    const r = Math.PI / 180;
+    // 1. In Ruhe: Lagesensor mit 0,15 Grad Rauschen je Achse, 60 Hz, 3 s. Der Filter muss das Zittern mehr als halbieren.
+    const ruhe = vfGyQAusEuler(0, 45, 0), st = {};
+    let qRoh = 0, qFil = 0, n = 0;
+    for (let i = 0; i < 180; i++) {
+      const q = vfGyQMal(ruhe, vfGyQAusRotvek([gauss() * 0.15 * r, gauss() * 0.15 * r, gauss() * 0.15 * r]));
+      const o = vfGyEuroQ(st, q, i * 16.67);
+      if (i >= 30) { qRoh += stGyGrad(q, ruhe) ** 2; qFil += stGyGrad(o, ruhe) ** 2; n++; }
+    }
+    qRoh = Math.sqrt(qRoh / n); qFil = Math.sqrt(qFil / n);
+    if (!(qFil < 0.5 * qRoh)) f.push('Ruhe: Zittern ' + qRoh.toFixed(3) + ' -> ' + qFil.toFixed(3) + ' Grad');
+    // 2. Schwenk 90 Grad/s: der Filter darf kaum nachlaufen (unter 1 Grad, also unter ~11 ms).
+    const st2 = {};
+    let nach = 0;
+    for (let i = 0; i < 90; i++) {
+      const q = vfGyQMal(ruhe, vfGyQAchse(1, 0, 0, 90 * r * i / 60));
+      const o = vfGyEuroQ(st2, q, i * 16.67);
+      if (i >= 45) nach = Math.max(nach, stGyGrad(o, q));
+    }
+    if (!(nach < 1)) f.push('Schwenk: Nachlauf ' + nach.toFixed(2) + ' Grad');
+    mass.push('One-Euro: Ruhe ' + qRoh.toFixed(2) + ' -> ' + qFil.toFixed(2) + ' Grad, Schwenk 90 Grad/s Nachlauf ' + nach.toFixed(2) + ' Grad (' + (nach / 90 * 1000).toFixed(0) + ' ms)');
+    const merkP = vfMkGyro.proben, merkKr = localStorage.getItem(VF_MK_KREISEL_STORE), merkV = localStorage.getItem(VF_GY_VERZUG_STORE);
+    try {
+      localStorage.removeItem(VF_MK_KREISEL_STORE);
+      // 3. Vorhersage: Drehung 60 Grad/s um die Bildschirm-y-Achse, letzte Lageprobe 100 ms alt, Bild von vor 50 ms.
+      //    Mit Kreisel liegt die Lage beim Bild, ohne laege sie 3 Grad zurueck.
+      const jetzt = performance.now(), w = 60 * r;
+      const C0 = vfGyQBildschirm(vfGyQAusEuler(10, 40, 0), 0), wahr = (t) => vfGyQMal(C0, vfGyQAchse(0, 1, 0, w * (t - (jetzt - 1000)) / 1000));
+      vfMkGyro.proben = [];
+      for (let t = jetzt - 1000; t <= jetzt; t += 5) vfMkGyro.proben.push({ t, w: [0, w, 0] });
+      const mk = { proben: [], verzug: 50 };
+      for (let t = jetzt - 600; t <= jetzt - 100; t += 20) mk.proben.push({ t, q: wahr(t) });   // Geraet = Kamera (Winkel 0)
+      const winkelMerk = vfMkBildWinkel();
+      if (winkelMerk === 0) {
+        const mit = vfGyLageJetzt(mk, jetzt), fehlMit = stGyGrad(mit, wahr(jetzt - 50));
+        vfMkGyro.proben = [];
+        mk.euro = null;
+        const ohne = vfGyLageJetzt(mk, jetzt), fehlOhne = stGyGrad(ohne, wahr(jetzt - 50));
+        if (!(fehlMit < 0.2)) f.push('Vorhersage ' + fehlMit.toFixed(2) + ' Grad daneben');
+        if (!(fehlOhne > 2.5)) f.push('Vergleich ohne Kreisel unerwartet ' + fehlOhne.toFixed(2));
+        mass.push('Vorhersage 50 ms: ' + fehlMit.toFixed(2) + ' statt ' + fehlOhne.toFixed(2) + ' Grad');
+      } else mass.push('Vorhersage: Bildschirm gedreht, Teil uebersprungen');
+      // 4. Kameraverzug messen: Kreisel 200 Hz (unregelmaessige Drehung), Bodenmessungen 30 Hz, deren Bilder 80 ms alt
+      //    sind. Die Drehung je Bildpaar kommt aus vfMkGyroDreh (eigener Rechenweg), plus Rauschen.
+      const T0 = 100000, LW = 80, rate = (t) => { const s = (t - T0) / 1000; return [0.6 * Math.sin(2 * Math.PI * 0.9 * s), 0.8 * Math.sin(2 * Math.PI * 1.3 * s + 1), 0.25 * Math.sin(2 * Math.PI * 0.5 * s)]; };
+      const spur = [];
+      for (let t = T0; t <= T0 + 4000; t += 5) spur.push({ t, w: rate(t) });
+      vfMkGyro.proben = spur;
+      const pose0 = vfGyPose(vfGyDreh(0, 45, 0, 0), vfGyPlatz(vfGyDreh(0, 45, 0, 0), 1000));
+      const posen = [];
+      for (let t = T0 + 400; t <= T0 + 3900; t += 33.3) {
+        let P = vfMkGyroVor(pose0, T0 + 200 - LW, t - LW);
+        P = vfMal(vfMal(vfRx(gauss() * 0.02 * r), vfRy(gauss() * 0.02 * r)), P);
+        posen.push({ t, P });
+      }
+      const paare = [];
+      for (let i = 1; i < posen.length; i++) {
+        const A = posen[i - 1].P, B = posen[i].P;
+        const R0 = [A[0], A[4], A[8], A[1], A[5], A[9], A[2], A[6], A[10]], R1 = [B[0], B[4], B[8], B[1], B[5], B[9], B[2], B[6], B[10]];
+        paare.push({ t0: posen[i - 1].t, t1: posen[i].t, v: vfGyQRotvek(vfGyQAusMat(vfGy3(R1, [R0[0], R0[3], R0[6], R0[1], R0[4], R0[7], R0[2], R0[5], R0[8]]))) });
+      }
+      const e = vfGyVerzugSchaetzen(paare.slice(-80), spur);
+      if (!e || Math.abs(e.ms - LW) > 8 || !(e.guete > 0.5)) f.push('Verzug geschaetzt: ' + JSON.stringify(e));
+      // Ruhig gehaltenes Handy: keine Schaetzung (zu wenig Bewegung).
+      if (vfGyVerzugSchaetzen(paare.map((p) => ({ t0: p.t0, t1: p.t1, v: [0.0001, 0, 0] })), spur)) f.push('Schaetzung ohne Bewegung');
+      // 5. Lernen im Betrieb (vfGyVerzugLernen): vom Startwert 50 ms Richtung 80 ms, gespeichert.
+      const mk2 = { verzug: 50 };
+      for (let i = 1; i < posen.length; i++) vfGyVerzugLernen(mk2, posen[i - 1].P, posen[i - 1].t, posen[i].P, posen[i].t);
+      if (!(mk2.verzug > 60 && mk2.verzug < 85)) f.push('gelernter Verzug ' + (mk2.verzug || 0).toFixed(1));
+      if (!(vfGyVerzugGespeichert() > 55)) f.push('Verzug nicht gespeichert');
+      mass.push('Verzug: echt ' + LW + ' ms, geschaetzt ' + (e ? e.ms.toFixed(1) + ' ms (Guete ' + e.guete.toFixed(2) + ')' : '-') + ', gelernt 50 -> ' + (mk2.verzug || 0).toFixed(0) + ' ms');
+    } finally {
+      vfMkGyro.proben = merkP;
+      if (merkKr === null) localStorage.removeItem(VF_MK_KREISEL_STORE); else localStorage.setItem(VF_MK_KREISEL_STORE, merkKr);
+      if (merkV === null) localStorage.removeItem(VF_GY_VERZUG_STORE); else localStorage.setItem(VF_GY_VERZUG_STORE, merkV);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  stAdd('AR-Gyro v1.9.13: Komplementaerfilter und Lot-Anker zeitbasiert, Wiederfinden gleitet statt zu springen', () => {
+    const f = [], mass = [];
+    const P0 = vfGyPose(vfGyDreh(0, 45, 0, 0), vfGyPlatz(vfGyDreh(0, 45, 0, 0), 1000)), C0 = vfGyZentrum(P0);
+    // 1. Kamera geht mit 60 mm/s (gemessene Geschwindigkeit als Tempo), ohne Fortschreiben: der mittlere Nachlauf ist bei
+    //    30 und bei 15 Bodenmessungen/s fast gleich (vorher feste Anteile je Messung: halbe Messrate, doppelter Nachlauf).
+    const nachlauf = (hz) => {
+      const dt = 1000 / hz, v = 60;
+      let A = P0, x = 0, vor = 0, nach = 0;
+      for (let k = 0; k < hz * 3; k++) {
+        x += v * dt / 1000;
+        vor = x - (vfGyZentrum(A)[0] - C0[0]);
+        A = vfGyMischen(A, vfGyMitZentrum(P0, [C0[0] + x, C0[1], C0[2]]), dt, v);
+        nach = x - (vfGyZentrum(A)[0] - C0[0]);
+      }
+      return (vor + nach) / 2;
+    };
+    const r30 = nachlauf(30), r15 = nachlauf(15);
+    if (!(Math.abs(r30 - r15) < 0.12 * r30)) f.push('Messrate aendert Nachlauf: ' + r30.toFixed(2) + ' / ' + r15.toFixed(2) + ' mm');
+    // Rauschen weich, Gehen (2 cm je Messung) fast ganz.
+    const a1 = vfGyZentrum(vfGyMischen(P0, vfGyMitZentrum(P0, [C0[0] + 1, C0[1], C0[2]])))[0] - C0[0];
+    const a20 = (vfGyZentrum(vfGyMischen(P0, vfGyMitZentrum(P0, [C0[0] + 20, C0[1], C0[2]])))[0] - C0[0]) / 20;
+    if (!(a1 < 0.3 && a20 > 0.9)) f.push('Anteile 1 mm/20 mm: ' + a1.toFixed(2) + '/' + a20.toFixed(2));
+    mass.push('Nachlauf bei 60 mm/s mit 30/15 Messungen/s: ' + r30.toFixed(2) + '/' + r15.toFixed(2) + ' mm');
+    // 2. Lot-Anker: 6 Grad Kippung, 0,4 s bei 30 und bei 120 Bildern/s -> gleicher Rest.
+    const g = [0, Math.sin(0.1), Math.cos(0.1)];
+    const lot = (fps) => {
+      const mk = { anz: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, -500, 1] };
+      for (let t = 0; t <= 400; t += 1000 / fps) vfGyAnzeigeLot(mk, g, t);
+      return Math.acos(Math.max(-1, Math.min(1, mk.anz[8] * g[0] + mk.anz[9] * g[1] + mk.anz[10] * g[2]))) * 180 / Math.PI;
+    };
+    const l30 = lot(30), l120 = lot(120);
+    if (!(Math.abs(l30 - l120) < 0.3 && l30 < 3)) f.push('Lot-Anker je Bildrate: ' + l30.toFixed(2) + ' / ' + l120.toFixed(2) + ' Grad');
+    mass.push('Lot nach 0,4 s bei 30/120 fps: ' + l30.toFixed(2) + '/' + l120.toFixed(2) + ' Grad');
+    // 3. Wiederfinden mit 10 cm und 12 Grad Versatz: die neue Lage gilt sofort (mk.anz), gezeigt wird aber zuerst die
+    //    alte, dann gleitet sie in gut 0,4 s hinueber, ohne Sprung zwischen zwei Bildern.
+    const merkP = vfMkGyro.proben;
+    try {
+      vfMkGyro.proben = [];
+      const jetzt = performance.now();
+      const neu = vfMal(vfMal(vfT(100, 0, 0), vfRy(12 * Math.PI / 180)), P0);
+      const mk = { anz: P0.slice(), anzT: jetzt, fstat: {} };
+      vfGyFlussAntwort(mk, { ok: true, wieder: true, n: 1, t: jetzt, pose: neu, inl: 40, anz: 60 });
+      if (vfGyAbstand(mk.anz, neu).mm > 1e-6 || stGyPoseGrad(mk.anz, neu) > 1e-4) f.push('neue Lage nicht uebernommen');
+      if (!mk.sprungE) f.push('keine Sprungdaempfung');
+      let vorher = vfGySprungAnzeige(mk, mk.anz, jetzt), maxMm = 0, maxGr = 0;
+      const start = vfGyAbstand(vorher, P0);
+      for (let t = 16.7; t <= 1200; t += 16.7) {
+        const z2 = vfGySprungAnzeige(mk, mk.anz, jetzt + t), d = vfGyAbstand(vorher, z2);
+        maxMm = Math.max(maxMm, d.mm); maxGr = Math.max(maxGr, d.grad); vorher = z2;
+      }
+      const ende = vfGyAbstand(vorher, neu);
+      if (start.mm > 0.01 || start.grad > 0.01) f.push('erstes Bild nicht die alte Lage (' + start.mm.toFixed(2) + ' mm)');
+      const ganz = vfGyAbstand(P0, neu);
+      if (!(maxGr < 0.15 * ganz.grad && maxMm < 0.15 * ganz.mm)) f.push('Sprung zwischen zwei Bildern: ' + maxGr.toFixed(2) + ' Grad / ' + maxMm.toFixed(1) + ' mm von ' + ganz.grad.toFixed(1) + ' Grad / ' + ganz.mm.toFixed(0) + ' mm');
+      if (!(ende.mm < 0.5 && ende.grad < 0.05) || mk.sprungE) f.push('nach 1,2 s nicht angekommen: ' + ende.mm.toFixed(2) + ' mm, ' + ende.grad.toFixed(3) + ' Grad');
+      mass.push('Wiederfinden 100 mm/12 Grad: je Bild max. ' + maxMm.toFixed(1) + ' mm/' + maxGr.toFixed(2) + ' Grad, nach 1,2 s ' + ende.mm.toFixed(2) + ' mm');
+      // Kleine Messung (normale Verfolgung) springt nie ueber die Daempfung.
+      const mk2 = { anz: P0.slice(), anzT: jetzt, fstat: {} };
+      vfGyFlussAntwort(mk2, { ok: true, n: 1, t: jetzt, pose: vfGyMitZentrum(P0, [C0[0] + 3, C0[1], C0[2]]), inl: 40, anz: 60 });
+      if (mk2.sprungE) f.push('normale Messung als Sprung behandelt');
+    } finally { vfMkGyro.proben = merkP; }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });

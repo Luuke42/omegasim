@@ -552,6 +552,35 @@ function spurGet(p) {
   return { ok: true, liste: liste, geraet: String(z[2]), fahrer: String(z[3]), zeit_ms: Number(z[4]), spur: spur };
 }
 
+// v1.9.14 BESTELLT: "Verbessere die Drivatars." ?spurstrecke=<code>[,<code>...]: je Geraet die schnellste Spur einer
+// Strecke ueber ALLE Listen (Challenges, Community, Streckenzeiten), hoechstens SP_STRECKE_MAX, schnellste zuerst, mit der
+// Spur selbst (spart der App eine Abfrage je Liste und je Geraet). Gleich heisst: der Code in der gespeicherten Spur ist
+// einer der gefragten (eine Drehung '@...' dahinter zaehlt mit). Die App schickt den Code und den gespiegelten.
+// Rueckwaertsvertraeglich: neue Abfrage, nichts Bestehendes aendert sich; eine alte App fragt sie nie.
+const SP_STRECKE_MAX = 12;
+function spurStrecke(p) {
+  const codes = String(p.spurstrecke || '').split(',').map((c) => c.trim()).filter((c) => /^[A-Z0-9]{3,200}$/.test(c)).slice(0, 4);
+  if (!codes.length) return { ok: false, fehler: 'kein Streckencode' };
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sh = ss ? ss.getSheetByName(SP_BLATT) : null;
+  const werte = sh ? sh.getDataRange().getValues().slice(1) : [];
+  const passt = (roh) => codes.some((c) => roh.indexOf('"code":"' + c + '"') >= 0 || roh.indexOf('"code":"' + c + '@') >= 0);
+  const je = {};
+  werte.forEach((z) => {
+    const roh = String(z[5] || ''), g = String(z[2]);
+    if (!g || !passt(roh)) return;
+    if (!je[g] || Number(z[4]) < Number(je[g][4])) je[g] = z;
+  });
+  const zeilen = Object.keys(je).map((g) => je[g]).sort((a, b) => Number(a[4]) - Number(b[4])).slice(0, SP_STRECKE_MAX);
+  const spuren = [];
+  zeilen.forEach((z) => {
+    let spur = null;
+    try { spur = JSON.parse(z[5]); } catch (e) { spur = null; }
+    if (spur) spuren.push({ liste: String(z[1]), geraet: String(z[2]), fahrer: String(z[3]), zeit_ms: Number(z[4]), spur: spur });
+  });
+  return { ok: true, spurstrecke: codes.join(','), spuren: spuren };
+}
+
 // ---- STUDIE (v1.1.3: NARQ-S und Fahrverhaltens-Challenge) ----
 // Eigenes Blatt "Studie2": die Spalten haben sich gegenueber v1.0 (18 NARQ-Items, Blatt "Studie")
 // geaendert, und ein Anhaengen nach Position an die alte Kopfzeile wuerde die Spalten verschieben.
@@ -1421,6 +1450,7 @@ function doGet(e) {
   // v1.1.3: Studie nur zusammengefasst oder anonymisiert (siehe studieZusammenfassung).
   if (p.studie === 'zusammenfassung') return antwort(studieZusammenfassung());
   if (p.studie === 'daten') return antwort(studieDatenOeffentlich());
+  if (p.spurstrecke) return antwort(spurStrecke(p));   // v1.9.14: alle Spuren einer Strecke ueber alle Listen
   if (p.spurliste || p.spur) return antwort(spurGet(p));
   const sp = spalten();
   const werte = blatt().getDataRange().getValues().slice(1);

@@ -297,6 +297,7 @@
     video.srcObject = stream;
     const mk = { video, stream, det: null, posit: null, cnv: document.createElement('canvas'),
                  pose: null, zuletzt: 0, gesehen: 0, bilder: 0, worker: null, wartet: false, n: 0 };
+    vfArKameraInfo(mk);   // v1.9.13: Bildwinkel-Abgleich gilt je Kamera auch hier
     vfMkWorkerStarten(mk);
     if (vfMkKreiselAn()) vfMkGyroStart();   // v1.7.15
     mk.ctx = mk.cnv.getContext('2d', { willReadFrequently: true });
@@ -370,15 +371,63 @@
     vfMkGyroStopp();   // v1.7.15
     if (!mk) return;
     if (mk.oriH) window.removeEventListener('deviceorientation', mk.oriH);   // v1.7.55: Gyro-AR
+    try { if (mk.gsensor) mk.gsensor.stop(); } catch (e) { /* egal */ }   // v1.9.13: Generic Sensor API
+    mk.gsensor = null;
     try { if (mk.worker) mk.worker.terminate(); } catch (e) { /* egal */ }
     try { mk.stream.getTracks().forEach((tr) => tr.stop()); } catch (e) { /* egal */ }
     try { mk.video.remove(); } catch (e) { /* egal */ }
   }
 
+  // ---- v1.9.13: BILDWINKEL JE KAMERA -----------------------------------------------------------------------------------
+  // BESTELLT (15.12.2026): "Verbessere den Gyro-AR Modus." Der Bildwinkel war fest 63 Grad und auf die VIDEOBREITE
+  // bezogen. Im Hochformat liefert die Kamera das Bild hochkant (Breite = kurze Seite): die Brennweite war dort um
+  // den Faktor 16:9 zu kurz, die Strecke lag zu klein und rutschte beim Neigen ueber den Boden. Jetzt gilt der Winkel
+  // fuer die LANGE Bildseite (so wie der Sensor ihn hat), mal Zoom der Kamera (getSettings().zoom). Woher er kommt:
+  // 1. Abgleich des Nutzers fuer diese Kamera (Regler in der AR-Gyro-Leiste, localStorage je Kameraname),
+  // 2. ein Bildwinkel aus den Kamera-Einstellungen, falls der Browser einen meldet (heute meldet Chrome keinen),
+  // 3. sonst 63 Grad (VF_MK.bildwinkel).
+  const VF_AR_BW_STORE = 'omegasim-vf-ar-bildwinkel';
+  const VF_AR_BW_MIN = 40, VF_AR_BW_MAX = 90;
+  function vfArBwSchluessel(mk) { return (mk && mk.kameraName) || 'kamera'; }
+  function vfArBwAlle() { try { const o = JSON.parse(localStorage.getItem(VF_AR_BW_STORE) || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } }
+  function vfArBwAbgleich(mk) { const v = +vfArBwAlle()[vfArBwSchluessel(mk)]; return v >= VF_AR_BW_MIN && v <= VF_AR_BW_MAX ? v : null; }
+  function vfArBwSetzen(mk, grad) {
+    const o = vfArBwAlle(), k = vfArBwSchluessel(mk);
+    if (grad === null || !(grad >= VF_AR_BW_MIN && grad <= VF_AR_BW_MAX)) delete o[k]; else o[k] = Math.round(grad * 2) / 2;
+    try { if (Object.keys(o).length) localStorage.setItem(VF_AR_BW_STORE, JSON.stringify(o)); else localStorage.removeItem(VF_AR_BW_STORE); } catch (e) { /* egal */ }
+  }
+  // Bildwinkel aus MediaTrackSettings, falls vorhanden (nicht standardisiert; einige Umgebungen melden ihn).
+  function vfArBwAusKamera(einst) {
+    if (!einst) return null;
+    for (const k of ['fieldOfView', 'horizontalFieldOfView', 'fov']) { const v = +einst[k]; if (v >= 30 && v <= 120) return v; }
+    return null;
+  }
+  function vfArKameraInfo(mk) {
+    try {
+      const tr = mk.stream && mk.stream.getVideoTracks ? mk.stream.getVideoTracks()[0] : null;
+      if (!tr) return;
+      const e = tr.getSettings ? tr.getSettings() : {};
+      mk.kameraName = String(tr.label || '').slice(0, 80);
+      mk.zoom = e.zoom > 0 ? +e.zoom : 1;
+      mk.kameraBw = vfArBwAusKamera(e);
+    } catch (e) { /* egal */ }
+  }
+  function vfArBildwinkel(mk) {
+    const a = vfArBwAbgleich(mk);
+    if (a) return { grad: a, quelle: 'abgleich' };
+    if (mk && mk.kameraBw) return { grad: mk.kameraBw, quelle: 'kamera' };
+    return { grad: VF_MK.bildwinkel, quelle: 'standard' };
+  }
+  // Brennweite in Pixeln eines Bildes w x h (Video oder verkleinertes Auswertebild).
+  function vfArBrennweite(mk, w, h) {
+    const z = mk && mk.zoom > 1 ? mk.zoom : 1;
+    return (Math.max(w, h) / 2) / Math.tan(vfArBildwinkel(mk).grad * Math.PI / 360) * z;
+  }
   // Projektion fuer den angezeigten Ausschnitt des Videos (object-fit: cover) und die Brennweite in Pixeln des Videos.
+  // v1.9.13: Brennweite aus vfArBildwinkel (vorher fest 63 Grad auf die Videobreite).
   function vfMkProjektion(mk, W, H, nah, fern) {
     const vw = mk.video.videoWidth || 1280, vh = mk.video.videoHeight || 720;
-    const fV = (vw / 2) / Math.tan(VF_MK.bildwinkel * Math.PI / 360);
+    const fV = vfArBrennweite(mk, vw, vh);
     const s = Math.max(W / vw, H / vh), f = fV * s;
     return [2 * f / W, 0, 0, 0, 0, 2 * f / H, 0, 0, 0, 0, (fern + nah) / (nah - fern), -1, 0, 0, 2 * fern * nah / (nah - fern), 0];
   }
@@ -569,7 +618,7 @@
     if (!(v.readyState >= 2 && v.videoWidth)) return;
     mk.stufe = ((mk.stufe || 0) + 1) % VF_MK.breiten.length;
     const dw = Math.min(VF_MK.breiten[mk.stufe], v.videoWidth), dh = Math.round(dw * v.videoHeight / v.videoWidth);
-    const f = (dw / 2) / Math.tan(VF_MK.bildwinkel * Math.PI / 360);
+    const f = vfArBrennweite(mk, dw, dh);   // v1.9.13
     if (mk.worker) {
       // Haengt der Worker (> 1 s ohne Antwort), weiter ohne ihn zu blockieren.
       if (mk.wartet && performance.now() - (mk.gesendetAt || 0) < 1000) return;

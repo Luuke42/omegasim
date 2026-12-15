@@ -405,7 +405,8 @@
     // v1.7.78: die Spur der schnellsten Runde geht mit (Teilzeiten fuer Drivatare); daraus auch der eigene Drivatar.
     try {
       const spur = typeof teleSpurFuerUpload === 'function' ? teleSpurFuerUpload(e.runden.map((x) => (x > 0 ? x : Infinity))) : null;
-      if (spur) { eintrag.spur = spur; if (typeof dvAusSpur === 'function') dvAusSpur(spur, e.fahrer, e.geraet, 'eigen'); }
+      // v1.9.14: mit Herkunft (Streckenzeiten) und Rundenzeiten (Streuung des Drivatars).
+      if (spur) { eintrag.spur = spur; if (typeof dvAusSpur === 'function') { let sl = ''; try { sl = 'strecke|' + skSchluessel(p.tiles); } catch (e3) { sl = 'strecke|'; } dvAusSpur(spur, e.fahrer, e.geraet, 'eigen', { liste: sl, runden: e.runden }); } }
     } catch (e2) { /* ohne Spur */ }
     eintrag.nr = Date.now() + '-' + Math.random().toString(36).slice(2, 7);
     eintrag.url = o.url;

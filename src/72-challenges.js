@@ -355,8 +355,26 @@
   // Messung hergibt: die Geraden bei gemessener Vollgasgeschwindigkeit, die Kurven langsamer
   // (kalibriert an der besten Imolina-Pro-Runde 4,639 s auf 3,18 m). Der Nutzer testet die
   // Werte und kann die beiden Faktoren unten nachziehen. Nur Pro (v0.8.80: Arcade entfernt).
+  // v1.9.33 BESTELLT: "Kannst du außerdem Medaillen kalibrieren?" (gewaehlt: Modell + Faktoren). Bis 1.9.32 kannte das
+  // Modell nur Geraden und Kurven (0,565 m/s, v0.8.79). Haarnadeln fehlten; weil beide Bezugspunkte (CH_GOLD_PUNKTE)
+  // welche haben, war Gold auf Strecken ohne Haarnadel viel zu leicht (Imolina 6,07 s bei einer Bestzeit von 4,64 s).
+  // Jetzt: eigenes Tempo fuer die weite 30-Grad-Kurve und ein fester Zuschlag je Haarnadel (Bremsen, enger Bogen,
+  // Herausbeschleunigen). Die Werte wirken nur im VERHAELTNIS: die Gold-Gerade durch die zwei Bezugspunkte streckt sie
+  // mit f = 1,405 und legt c = 0,95 s dazu. Auf der Bahn sind das also 1,17 m/s gerade, 0,78 m/s Kurve, 0,96 m/s weite
+  // Kurve und 1,5 s je Haarnadel.
+  // Angepasst (kleinste Quadrate auf den Logarithmen, ueber die vier Strecken ausgeglichen) an Gold = 1,03 x Bestzeit:
+  //   Imolina      SRRRGRRR              Bestzeit  4,639 s   Gold  4,65 s   -2,6 %
+  //   Omega Test 3 SG2R2GRG2RLR3G        Bestzeit  7,005 s   Gold  7,48 s   +3,7 %
+  //   Macaolo      SRRGHJRGRRLRRRGL      Bestzeit 11,301 s   Gold 12,18 s   +4,6 %
+  //   Largo Tracko SGRGHGLG3JR4LR3LRG2   Bestzeit 14,820 s   Gold 15,01 s   -1,7 %
+  // Gegenprobe an 14 weiteren echten Strecken (Pacejka, Stand 08.12.2026): 10 liegen innerhalb von 5 %, eine bei 7 %.
+  // Ausreisser: SGL4RGJG (-12 %, links/rechts vertauscht SGR4LGHG, dort gilt der Bezugspunkt 7,3 s), SL4RW2JGQ2G (-13 %, nur
+  // zwei Laeufe) und SGLGL3GR2L4G (+17 %, dieselben Teile wie SGL3RL2RGL3G2, das auf -3 % liegt). Die weite Kurve
+  // stammt nur aus dieser Gegenprobe. Engstelle und Boxengasse zaehlen ohne Messung weiter als Gerade.
   const CH_STERNE_V_GERADE = 1.64;        // m/s, gemessene Vollgasgeschwindigkeit
-  const CH_STERNE_V_KURVE = 0.565;        // m/s, kalibriert an Imolina-Pro
+  const CH_STERNE_V_KURVE = 1.10;         // m/s (Modell), 60-Grad- und kleine 30-Grad-Kurve, Bogen der Haarnadel
+  const CH_STERNE_V_WEIT = 1.35;          // m/s (Modell), weite 30-Grad-Kurve
+  const CH_STERNE_HAARNADEL_S = 1.05;     // s (Modell), Zuschlag je Haarnadel
   const CH_STERNE_SILBER_FAKTOR = 1.5;    // Silber = 50 % langsamer als Gold
   // ---- KALIBRIERUNG AN GEMESSENEN ZEITEN (v0.9.20) ----------------------------------
   // BESTELLT: "Balkonia sollte Gold ab 16 s vergeben - kalibriere die anderen Strecken
@@ -379,12 +397,43 @@
     return chKalibFaktor;
   }
   // v1.6.56: virtuell sind die Runden langsamer als mit dem Modellauto (Referenz des Nutzers: Pacejka auf Balkonia 28 s,
-  // Gold echt 16 s). Die Medaillenzeiten virtuell sind deshalb die echten mal CH_VIRTUELL_FAKTOR (vorlaeufig, bis die
+  // Gold echt 16 s). Die Medaillenzeiten virtuell sind deshalb die echten mal einem Faktor (vorlaeufig, bis die
   // Pacejka-Kalibrierung steht, omegasim-werkzeug/pacejka-kalibrierung).
   // v1.7.121: Pacejka ist jetzt auf die echten Zeiten abgeglichen (VF_PACEJKA_TEMPO/GRIFF, 60d-virtuell.js), also 1.
-  const CH_VIRTUELL_FAKTOR = 1.0;
-  function chSterneSchwellen(def, virtuell) {
-    const f = (virtuell === undefined ? chVirtuell() : virtuell) ? CH_VIRTUELL_FAKTOR : 1;
+  // v1.9.33 BESTELLT: "Modell + Faktoren": je Handling ein eigener Faktor auf die echte Gold-Zeit (Gold = 1,03 x Bestzeit,
+  // geometrisches Mittel). Das Preset der Challenge zaehlt nicht mit: virtuell bestimmt das Handling das Tempo auf der Bahn.
+  //   schnell (Pacejka): Norisburg 1,05, dazu drei eigene Strecken 0,97 bis 1,09 (nur Zeiten seit dem 05.12.2026, davor
+  //     war Pacejka eine andere Abstimmung; eine vierte mit zwei Laeufen, 1,28, zaehlt nicht mit). Norisburg (10,854 s) wurde noch mit der
+  //     alten Abstimmung (Tempo 6, Griff 3,25) gefahren und ist auf die heutige umgerechnet (x 1,20 x 0,95 = 12,37 s,
+  //     siehe VF_PACEJKA_TEMPO); unkorrigiert kaeme 0,92 heraus, und Gold waere heute kaum zu schaffen.
+  //   gt3: elf Zeitenlisten, 1,79 bis 2,28, Mittel 2,01. Vier davon sind Challenge-Zeiten ohne gespeichertes Handling
+  //     (Homington, Brookfeld, Mugellino, SR2GRG2RGR2G2; 1,79 bis 2,06), die zum GT3-Tempo passen.
+  //   librecorsa: VORLAEUFIG, nur zwei Strecken (1,66 und 1,94); dort rund 8 % schneller als GT3.
+  //   drift: VORLAEUFIG, drei Strecken mit wenigen Laeufen und grosser Streuung (2,0 bis 4,1).
+  //   heli (RC Heli und RC Flugzeug): VORLAEUFIG, eine Strecke (1,41); das Flugzeug ohne eigene Zeit.
+  const CH_VIRTUELL_FAKTOREN = { gt3: 2.0, schnell: 1.05, librecorsa: 1.8, drift: 2.8, heli: 1.4, flug: 1.4 };
+  // Das Handling, das gerade gewaehlt ist (Hubschrauber und Flugzeug fahren mit keinem davon).
+  function chHandlingAktuell() {
+    if (typeof vfHandling !== 'function') return 'gt3';
+    if (typeof vfFlugzeug === 'function' && vfFlugzeug()) return 'flug';
+    if (typeof vfHubschrauber === 'function' && vfHubschrauber()) return 'heli';
+    return vfHandling();
+  }
+  // Gespeicherte Angabe ('schnell' oder 'vf-schnell', auch entfernte wie 'acc') -> Kennung; ohne gueltige Angabe
+  // (alte Eintraege, fremde Online-Zeiten) das aktuell gewaehlte Handling, dasselbe wie im Medaillen-Hinweis.
+  function chHandlingId(fg) {
+    let id = String(fg || '').replace(/^vf-/, '');
+    if (typeof VF_HANDLING_ENTFERNT !== 'undefined' && VF_HANDLING_ENTFERNT[id]) id = VF_HANDLING_ENTFERNT[id];
+    return Object.prototype.hasOwnProperty.call(CH_VIRTUELL_FAKTOREN, id) ? id : chHandlingAktuell();
+  }
+  function chHandlingName(fg) {
+    const id = chHandlingId(fg);
+    return id === 'heli' ? t('RC Heli') : id === 'flug' ? t('RC Flugzeug') : vfHandlingName(id);
+  }
+  function chVirtuellFaktor(fg) { return CH_VIRTUELL_FAKTOREN[chHandlingId(fg)] || CH_VIRTUELL_FAKTOREN.gt3; }
+  // handling: das gefahrene Handling der Zeit (nur virtuell), ohne Angabe das aktuelle.
+  function chSterneSchwellen(def, virtuell, handling) {
+    const f = (virtuell === undefined ? chVirtuell() : virtuell) ? chVirtuellFaktor(handling) : 1;
     // Eine Strecke kann ihre Gold-Zeit weiter selbst vorgeben (sternGold, Sekunden je Runde).
     const fest = def.sternGold !== undefined ? def.sternGold : CH_GOLD_REFERENZ[def.id];
     if (fest !== undefined) {
@@ -419,24 +468,30 @@
     }
     return chGoldGerade.c + chGoldGerade.f * geoMs;
   }
-  // Die reine Geometrie-Zeit einer Runde (ms): Geraden bei Vollgas, Kurven langsamer.
+  // Die reine Geometrie-Zeit einer Runde (ms): Geraden bei Vollgas, Kurven langsamer, je Haarnadel ein Zuschlag (v1.9.33).
   function chGeoGold(def) {
     const tiles = chTiles(def);
-    let gerade = 0, kurve = 0;
+    let gerade = 0, kurve = 0, weit = 0, nadeln = 0;
     for (const t of tiles) {
       const len = tileLength(t.type);          // in TRACK_STEP-Einheiten
-      if (tileIsCurve(t.type)) kurve += len; else gerade += len;
+      if (t.type === TILE_TYPE.HAIRPIN || t.type === TILE_TYPE.HAIRPIN_LEFT) {
+        nadeln++; gerade += TRACK_HAIRPIN_LEAD; kurve += len - TRACK_HAIRPIN_LEAD;   // gerade Sektion + Bogen
+      } else if (t.type === TILE_TYPE.WEIT_LEFT || t.type === TILE_TYPE.WEIT_RIGHT) weit += len;
+      else if (tileIsCurve(t.type)) kurve += len;
+      else gerade += len;
     }
     const m = TRACK_UNITS_PER_CM * 100;        // Einheiten -> cm -> m
-    gerade /= m; kurve /= m;
-    return (gerade / CH_STERNE_V_GERADE + kurve / CH_STERNE_V_KURVE) * 1000;
+    gerade /= m; kurve /= m; weit /= m;
+    return (gerade / CH_STERNE_V_GERADE + kurve / CH_STERNE_V_KURVE + weit / CH_STERNE_V_WEIT
+      + nadeln * CH_STERNE_HAARNADEL_S) * 1000;
   }
   // 1 = Bronze (Challenge gefahren), 2 = Silber, 3 = Gold; 0 = keine Wertung.
   // Im Rennen (rennen) ist die Zeit die Summe ueber def.runden Runden, die Schwellen
   // werden entsprechend skaliert; Beste-Runde (hotlap) vergleicht eine einzelne Runde.
-  function chSterne(def, modus, zeitMs, virtuell) {
+  // handling (v1.9.33): womit die virtuelle Zeit gefahren wurde; echt ohne Bedeutung.
+  function chSterne(def, modus, zeitMs, virtuell, handling) {
     if (!(zeitMs > 0)) return 0;
-    const s = chSterneSchwellen(def, virtuell);
+    const s = chSterneSchwellen(def, virtuell, handling);
     const runden = modus === 'rennen' ? (def.runden || 1) : 1;
     if (zeitMs <= s.gold * runden) return 3;
     if (zeitMs <= s.silber * runden) return 2;
@@ -471,7 +526,9 @@
       + '<span class="ch-sterne" style="color:var(--silber)">' + chSterneZeichen(2) + '</span> ' + t('Silber')
       + ': ' + t('bis {zeit}').replace('{zeit}', silber) + '<br>'
       + '<span class="ch-sterne" style="color:var(--bronze)">' + chSterneZeichen(1) + '</span> ' + t('Bronze')
-      + ': ' + t('gefahren');
+      + ': ' + t('gefahren')
+      // v1.9.33: virtuell haengen die Zeiten am Handling, also sagen, fuer welches sie gelten.
+      + (chVirtuell() ? '<br><small class="ch-medaille-handling">' + t('Zeiten für Handling: {h}').replace('{h}', chHandlingName()) + '</small>' : '');
   }
   // Rang einer Kachel: erreichte Medaille + Perzentil ("TOP X %"). Beste der beiden Modi.
   function chKachelRang(def) {
@@ -482,7 +539,8 @@
       const eig = lok.filter((z) => z.zeit > 0);
       if (!eig.length) continue;
       const zeit = Math.min(...eig.map((z) => z.zeit));
-      const st = chSterne(def, modus, zeit);
+      // v1.9.33: virtuell zaehlt je Zeit ihr Handling; die beste Medaille muss nicht die schnellste Zeit sein.
+      const st = Math.max(...eig.map((z) => chSterne(def, modus, z.zeit, undefined, z.fahrgefuehl)));
       const a = chAlleZeiten(schl);
       let alle = a.zeiten.indexOf(zeit) >= 0 ? a.zeiten : a.zeiten.concat([zeit]);
       let meine = zeit;
@@ -689,7 +747,7 @@
       sicht.tracks.push({ id: tr.id, code: tr.code, name: tr.name, online: true,
                           preset: communityPresetGueltig(tr.preset || (lokalGleich && lokalGleich.preset)) });
       sicht.times[tr.id] = (on.zeiten[tr.id + (chVirtuell() ? '|v' : '')] || []).map((z) => ({ zeit: z.zeit_ms, fahrer: z.fahrer || '', geraet: z.geraet,
-        datum: Date.parse(z.zeitpunkt) || 0, runden_ms: Array.isArray(z.runden_ms) ? z.runden_ms.map(Number) : undefined }));
+        datum: Date.parse(z.zeitpunkt) || 0, runden_ms: Array.isArray(z.runden_ms) ? z.runden_ms.map(Number) : undefined, fahrgefuehl: z.fahrgefuehl || undefined }));
     }
     for (const tr of lokal.tracks) {
       const p = codeToTrack(tr.code);
@@ -699,7 +757,9 @@
                                        preset: communityPresetGueltig(tr.preset) });
       const liste = sicht.times[ziel] = sicht.times[ziel] || [];
       for (const z of (lokal.times[tr.id + (chVirtuell() ? '|v' : '')] || [])) {
-        if (!liste.some((x) => x.geraet === z.geraet && Math.abs(x.zeit - z.zeit) < 2)) liste.push(z);
+        const da = liste.find((x) => x.geraet === z.geraet && Math.abs(x.zeit - z.zeit) < 2);
+        if (!da) liste.push(z);
+        else if (z.fahrgefuehl && !da.fahrgefuehl) da.fahrgefuehl = z.fahrgefuehl;   // v1.9.33: das eigene Handling kennt nur das Geraet
       }
       liste.sort((a, b) => a.zeit - b.zeit);
     }
@@ -767,11 +827,11 @@
   // Tragt eine Zeit ein (beste je Geraet bleibt bestehen, die Liste ist sortiert). Die
   // Rundenzeiten (runden, ms) kommen mit, damit die 3er-Serie auch fuer Community-Strecken
   // rechnen kann; aeltere Eintraege ohne sie werden bei der 3er-Serie uebersprungen.
-  function communityZeit(data, trackId, zeit, fahrer, runden) {
+  function communityZeit(data, trackId, zeit, fahrer, runden, fahrgefuehl) {
     const geraet = chGeraet();
     const liste = data.times[trackId] = data.times[trackId] || [];
     liste.push({ zeit: Math.round(zeit), fahrer: (fahrer || '').slice(0, 16), geraet, datum: Date.now(),
-      runden: Array.isArray(runden) ? runden.map(Math.round) : undefined });
+      runden: Array.isArray(runden) ? runden.map(Math.round) : undefined, fahrgefuehl: fahrgefuehl || undefined });
     liste.sort((a, b) => a.zeit - b.zeit);
     if (liste.length > 50) liste.length = 50;
     communitySchreiben(data);
@@ -1469,7 +1529,7 @@
                hinweisAt: 0, fruehstart: false, probe: !playerCar, merk: chMerken(),
                gelesen: [], pruefung: [], geaendert: false, pruefAt: 0,
                community: !!def.community, virtuell: virt,
-               fahrgefuehl: virt && typeof vfHandling === 'function' ? vfHandling() : '' };
+               fahrgefuehl: virt ? chHandlingAktuell() : '' };
     void vfHier;
     chAnwenden(def, chModus, preset);
     chLauf.soll = chWachWerte(preset);
@@ -1691,7 +1751,7 @@
       // ist dieselbe Challenge-Maschinerie.
       if (lauf.community) {
         try { const sp = typeof teleSpurFuerUpload === 'function' ? teleSpurFuerUpload(erg.runden) : null; if (sp && typeof dvAusSpur === 'function') dvAusSpur(sp, erg.fahrer, chGeraet(), 'eigen', { liste: 'community|' + erg.id + (erg.virtuell ? '|v' : ''), runden: erg.runden }); } catch (e) { /* egal */ }   // v1.9.14 Herkunft
-        communityZeit(communityLesen(), erg.id + (erg.virtuell ? '|v' : ''), erg.zeit, erg.fahrer, erg.runden);
+        communityZeit(communityLesen(), erg.id + (erg.virtuell ? '|v' : ''), erg.zeit, erg.fahrer, erg.runden, erg.virtuell ? erg.fahrgefuehl : '');
         hochgeladen = (erg.virtuell ? chServerVirtuell(communityUrl()) : Promise.resolve(true)).then((darf) => (!darf ? { ok: false } : communityPost({ art: 'community-zeit', id: erg.id, zeit_ms: Math.round(erg.zeit), fahrer: erg.fahrer || '',
           fahrt: erg.virtuell ? 'virtuell' : undefined, fahrgefuehl: erg.virtuell ? erg.fahrgefuehl : undefined,
           runden_ms: Array.isArray(erg.runden) ? erg.runden.map(Math.round) : undefined,
@@ -1723,7 +1783,7 @@
       } else {
         text = erg.gueltig ? chRangText(schl, erg.zeit) : chGrundText(erg);
         if (erg.gueltig) {
-          const sterne = chSterne(def, erg.modus, erg.zeit, erg.virtuell);
+          const sterne = chSterne(def, erg.modus, erg.zeit, erg.virtuell, erg.fahrgefuehl);
           text += '\n\n' + chSterneName(sterne) + ' ' + chSterneZeichen(sterne);
           const o = chOnline();
           if (o.url && o.hochladen) {
@@ -1762,17 +1822,23 @@
       // Online-Eintraege tragen runden_ms, lokale runden; beides auf runden_ms vereinheitlichen,
       // damit die 3er-Serie rechnen kann (chZeichneDreier liest z.runden_ms).
       const eintraege = (data.times[idC] || []).map((z) => ({ zeit_ms: +z.zeit, fahrer: z.fahrer || '',
-        geraet: z.geraet, auto: z.auto || '', runden_ms: Array.isArray(z.runden_ms) ? z.runden_ms
+        geraet: z.geraet, auto: z.auto || '', fahrgefuehl: z.fahrgefuehl, runden_ms: Array.isArray(z.runden_ms) ? z.runden_ms
           : (Array.isArray(z.runden) ? z.runden : undefined) }));
       return { zeiten: eintraege.map((z) => z.zeit_ms), online: !!data.online, eintraege };
     }
     const l = chListen[schl];
     const lok = chLokal(schl).map((z) => ({ zeit_ms: z.zeit, auto: z.auto, fahrer: z.fahrer,
       geraet: z.geraet, runden: Array.isArray(z.runden) ? z.runden.length : undefined,
-      runden_ms: Array.isArray(z.runden) ? z.runden : undefined }));
+      runden_ms: Array.isArray(z.runden) ? z.runden : undefined, fahrgefuehl: z.fahrgefuehl }));
     if (l && l.online && l.zeiten) {
-      const da = (z) => l.zeiten.some((x) => x.geraet === z.geraet && Math.abs(+x.zeit_ms - z.zeit_ms) < 2);
-      const eintraege = l.zeiten.concat(lok.filter((z) => !da(z)));
+      const gleich = (x, z) => x.geraet === z.geraet && Math.abs(+x.zeit_ms - z.zeit_ms) < 2;
+      const da = (z) => l.zeiten.some((x) => gleich(x, z));
+      // v1.9.33: das Handling der eigenen Zeiten steht nur lokal, die Online-Liste liefert es nicht mit.
+      const online = l.zeiten.map((x) => {
+        const z = x.fahrgefuehl ? null : lok.find((y) => y.fahrgefuehl && gleich(x, y));
+        return z ? Object.assign({}, x, { fahrgefuehl: z.fahrgefuehl }) : x;
+      });
+      const eintraege = online.concat(lok.filter((z) => !da(z)));
       return { zeiten: eintraege.map((z) => +z.zeit_ms), online: true, eintraege };
     }
     return { zeiten: lok.map((z) => z.zeit_ms), online: false, eintraege: lok };
@@ -1925,7 +1991,7 @@
         + (def.community ? communityPresetName(chLetzt.preset) : 'Pro');
       $('ch-erg-zeit').textContent = chLetzt.gueltig ? chZeit(chLetzt.zeit) : t('Nicht gewertet');
       $('ch-erg-text').textContent = chLetzt.gueltig ? chRangText(schl, chLetzt.zeit) : chGrundText(chLetzt);
-      const ergSterne = chLetzt.gueltig ? chSterne(chDef(chWahl), chLetzt.modus, chLetzt.zeit) : 0;
+      const ergSterne = chLetzt.gueltig ? chSterne(chDef(chWahl), chLetzt.modus, chLetzt.zeit, !!chLetzt.virtuell, chLetzt.fahrgefuehl) : 0;
       const ergSt = $('ch-erg-sterne');
       if (ergSt) { ergSt.innerHTML = chSterneText(ergSterne); ergSt.hidden = !ergSterne; }
     } else e.hidden = true;
@@ -2017,7 +2083,7 @@
     anzeige.slice(0, 50).forEach((z, i) => {
       const tr = document.createElement('tr');
       if (z.geraet === ich && +z.zeit_ms === eigene) tr.className = 'du';
-      const sterne = chSterne(defS, chModus, +z.zeit_ms);
+      const sterne = chSterne(defS, chModus, +z.zeit_ms, undefined, z.fahrgefuehl);
       const zellen = [String(i + 1), (z.fahrer ? z.fahrer + ' · ' : '') + (z.auto || '–'), chZeit(+z.zeit_ms),
         i ? '+' + chZahl((z.zeit_ms - bester) / 1000, 3) : '–'];
       zellen.forEach((txt) => { const td = document.createElement('td'); td.textContent = txt; td.setAttribute('data-i18n-skip', ''); tr.appendChild(td); });

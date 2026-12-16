@@ -71,12 +71,13 @@
     try {
       const alle = chLesen(CH_STORE, {});
       for (const k of Object.keys(alle)) {
-        const [id, modus, preset] = k.split('|');
+        const [id, modus, preset, virt] = k.split('|');
         if (preset !== 'pro') continue;
         const def = CH_ALLE.find((x) => x.id === id);
         const l = alle[k];
         if (!def || !Array.isArray(l) || !l.length) continue;
-        const n = chSterne(def, modus, Math.min(...l.map((z) => z.zeit)));
+        // v1.9.33: Listen mit |v sind virtuelle Zeiten, jede mit ihrem Handling gewertet.
+        const n = Math.max(...l.map((z) => chSterne(def, modus, z.zeit, virt === 'v', z.fahrgefuehl)));
         if (n >= 1 && n <= 3) d.medaillen[n] += 1;
       }
     } catch (e) { /* ohne Challenge-Daten keine Medaillen */ }

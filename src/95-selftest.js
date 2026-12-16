@@ -14972,6 +14972,97 @@
     return { ok: !f.length, mass: f.length ? f.join('; ') : 'Faktor ' + k.toFixed(3) + ', Imolina Gold ' + chSterneSchwellen(imo).gold + ' ms' };
   });
 
+  // v1.9.33 BESTELLT: "Kannst du außerdem Medaillen kalibrieren?" (Modell + Faktoren): Gold = rund 1,03 x gemessene
+  // Bestzeit auf jeder echten Strecke mit Daten, virtuell ein Faktor je Handling, gewertet mit dem gefahrenen Handling.
+  stAdd('Challenges v1.9.33: Gold an echten Bestzeiten kalibriert (Haarnadeln), virtuell je Handling, Medaille nach gefahrenem Handling', () => {
+    const f = [], mass = [];
+    const lies = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+    const setz = (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* egal */ } };
+    const merk = { h: lies(VF_HANDLING_STORE), a: lies(VF_AUTO_STORE), m: lies(FAHR_MODUS_STORE), ch: lies(CH_STORE),
+                   zwang: vfMpZwang, wahl: chWahl, modus: chModus, letzt: chLetzt };
+    const schlImo = 'wa01-imolina|hotlap|' + chPreset + '|v', merkListe = chListen[schlImo];
+    try {
+      vfMpZwang = null;
+      // 1. Echt: Gold innerhalb von 5 % um 1,03 x Bestzeit, Silber = 1,5 x Gold.
+      for (const [name, code, best] of [['Imolina', 'SRRRGRRR', 4639], ['Omega Test 3', 'SG2R2GRG2RLR3G', 7005],
+        ['Macaolo', 'SRRGHJRGRRLRRRGL', 11301], ['Largo Tracko', 'SGRGHGLG3JR4LR3LRG2', 14820]]) {
+        const s = chSterneSchwellen({ id: 'x', code }, false), r = s.gold / (1.03 * best) - 1;
+        if (Math.abs(r) > 0.05) f.push(name + ': Gold ' + s.gold + ' ms, ' + (r * 100).toFixed(1) + ' % daneben');
+        if (Math.abs(s.silber / s.gold - 1.5) > 0.001) f.push(name + ': Silber ' + s.silber);
+        if (chSterne({ id: 'x', code }, 'hotlap', best, false) !== 3) f.push(name + ': die Bestzeit ist kein Gold');
+        mass.push(name + ' ' + (s.gold / 1000).toFixed(2) + ' s (' + (r > 0 ? '+' : '') + (r * 100).toFixed(1) + ' %)');
+      }
+      // Die zwei Vorgaben des Nutzers bleiben genau, auch ueber die Formel (ohne die feste Referenz).
+      const balk = chDef('dauer-balkonia');
+      if (chSterneSchwellen(balk, false).gold !== 16000) f.push('Balkonia ' + chSterneSchwellen(balk, false).gold);
+      if (Math.abs(chSterneSchwellen({ id: 'x', code: balk.code }, false).gold - 16000) > 1) f.push('Balkonia Formel');
+      if (Math.abs(chSterneSchwellen({ id: 'x', code: 'SGR4LGHG' }, false).gold - 7300) > 1) f.push('SGR4LGHG nicht 7,3 s');
+      // Haarnadel kostet mehr als dieselbe Laenge Kurve; gespiegelt dieselbe Zeit.
+      const gSp = chGeoGold({ code: trackToCode(chSpiegelTiles(codeToTrack('SGR4LGHG').tiles), 0) });
+      if (Math.abs(gSp - chGeoGold({ code: 'SGR4LGHG' })) > 0.01) f.push('gespiegelt andere Zeit');
+      if (!(chGeoGold({ code: 'SH' }) > chGeoGold({ code: 'SR3' }))) f.push('Haarnadel nicht langsamer als drei Kurven');
+      // 2. Virtuell: ein Faktor je Handling, und der Hinweis nennt das Handling.
+      const imo = chDef('wa01-imolina'), g = chSterneSchwellen(imo, false).gold;
+      setz(FAHR_MODUS_STORE, 'virtuell'); setz(VF_AUTO_STORE, 'p992gt3r');
+      for (const h of VF_HANDLING_MODI) {
+        const fk = CH_VIRTUELL_FAKTOREN[h.id];
+        if (!(fk >= 1 && fk < 4)) { f.push('kein Faktor fuer ' + h.id); continue; }
+        const v = chSterneSchwellen(imo, true, h.id);
+        if (Math.abs(v.gold - g * fk) > 2 || Math.abs(v.silber / v.gold - 1.5) > 0.001) f.push(h.id + ': ' + v.gold + ' / ' + v.silber);
+        if (chSterneSchwellen(imo, true, 'vf-' + h.id).gold !== v.gold) f.push('vf-' + h.id + ' nicht erkannt');
+        vfHandlingSetzen(h.id);
+        if (chSterneSchwellen(imo).gold !== v.gold) f.push(h.id + ': aktuelles Handling wirkt nicht');
+        const hin = chMedailleHinweis(imo, 'hotlap');
+        if (hin.indexOf(vfHandlingName(h.id)) < 0 || hin.indexOf(chSekunden(v.gold)) < 0) f.push(h.id + ': Hinweis ' + hin.slice(-120));
+      }
+      if (chHandlingId('acc') !== 'librecorsa' || chHandlingId('rcdrift') !== 'drift') f.push('entfernte Handlings');
+      if (!(CH_VIRTUELL_FAKTOREN.schnell < CH_VIRTUELL_FAKTOREN.librecorsa && CH_VIRTUELL_FAKTOREN.librecorsa <= CH_VIRTUELL_FAKTOREN.gt3
+        && CH_VIRTUELL_FAKTOREN.gt3 < CH_VIRTUELL_FAKTOREN.drift)) f.push('Reihenfolge der Faktoren');
+      setz(VF_AUTO_STORE, VF_HELIKOPTER);
+      if (chHandlingAktuell() !== 'heli' || chMedailleHinweis(imo, 'hotlap').indexOf(t('RC Heli')) < 0) f.push('Heli: ' + chHandlingAktuell());
+      setz(VF_AUTO_STORE, 'p992gt3r');
+      // Norisburg (Pacejka, auf die heutige Abstimmung umgerechnet 12,37 s) ist Gold und liegt knapp darunter.
+      const nor = chDef('wc10-norisburg'), nG = chSterneSchwellen(nor, true, 'schnell').gold;
+      if (Math.abs(nG / (1.03 * 12370) - 1) > 0.05) f.push('Norisburg Pacejka Gold ' + nG);
+      mass.push('Norisburg Pacejka ' + (nG / 1000).toFixed(2) + ' s');
+      // 3. Gewertet wird mit dem Handling der Fahrt, nicht mit dem gerade gewaehlten.
+      const z = Math.round(g * 1.9);   // mit GT3 Gold, mit Pacejka nur Bronze
+      vfHandlingSetzen('schnell');
+      if (chSterne(imo, 'hotlap', z, true, 'gt3') !== 3) f.push('GT3-Zeit kein Gold');
+      if (chSterne(imo, 'hotlap', z, true, 'schnell') !== 1) f.push('Pacejka-Zeit nicht Bronze');
+      if (chSterne(imo, 'hotlap', z, true) !== 1) f.push('ohne Angabe nicht das aktuelle Handling');
+      if (chSterne(imo, 'hotlap', z, false, 'gt3') !== 1) f.push('Handling wirkt auf echte Zeiten');
+      setz(CH_STORE, '{}'); delete chListen[schlImo];
+      const erg = (zeit, fg) => ({ id: imo.id, modus: 'hotlap', preset: chPreset, zeit, gueltig: true, auto: 'T', geraet: chGeraet(), fahrer: 'T', runden: [zeit], virtuell: true, fahrgefuehl: fg });
+      chLokalSpeichern(erg(z - 400, 'schnell'));   // schneller, aber mit Pacejka
+      chLokalSpeichern(erg(z, 'gt3'));
+      const r = chKachelRang(imo);
+      if (!r || r.st !== 3) f.push('Kachel-Rang ' + (r && r.st) + ' statt Gold aus der GT3-Zeit');
+      // Die Online-Liste nennt das Handling nicht: die eigene Zeit behaelt ihres aus dem Speicher.
+      chListen[schlImo] = { online: true, zeiten: [{ zeit_ms: z, geraet: chGeraet(), fahrer: 'T', auto: 'T' }] };
+      const e = chAlleZeiten(schlImo).eintraege;
+      if (e.length !== 2 || !e.every((x) => x.fahrgefuehl)) f.push('Handling in der Liste: ' + JSON.stringify(e.map((x) => x.fahrgefuehl)));
+      // Die Bestenliste der Seite und das letzte Ergebnis.
+      chWahl = imo.id; chModus = 'hotlap'; chLetzt = erg(z, 'gt3');
+      chZeichneDetail();
+      if (($('ch-erg-sterne').textContent.match(/★/g) || []).length !== 3) f.push('Ergebnis ' + $('ch-erg-sterne').textContent);
+      delete chListen[schlImo]; setz(CH_STORE, '{}'); chLokalSpeichern(erg(z, 'gt3')); chZeichneListe();
+      const zeile = $('ch-liste').querySelector('tr');
+      if (!zeile || (zeile.textContent.match(/★/g) || []).length !== 3) f.push('Liste ' + (zeile && zeile.textContent));
+      // Texte in allen Sprachen.
+      for (const [woe, n] of [[I18N_EN, 'EN'], [I18N_ES, 'ES']]) if (!woe['Zeiten für Handling: {h}']) f.push('Text fehlt: ' + n);
+    } catch (e) { f.push(String(e && e.stack || e).slice(0, 300)); }
+    finally {
+      vfMpZwang = merk.zwang;
+      setz(VF_HANDLING_STORE, merk.h); setz(VF_AUTO_STORE, merk.a); setz(FAHR_MODUS_STORE, merk.m); setz(CH_STORE, merk.ch);
+      vfHandlingCache = null;
+      if (merkListe === undefined) delete chListen[schlImo]; else chListen[schlImo] = merkListe;
+      chWahl = merk.wahl; chModus = merk.modus; chLetzt = merk.letzt;
+      try { konsoleFahrenZeichnen(); chZeichneDetail(); } catch (e) { /* egal */ }
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join(', ') + '; Balkonia 16 s, SGR4LGHG 7,3 s; Faktoren ' + JSON.stringify(CH_VIRTUELL_FAKTOREN) };
+  });
+
   // BESTELLT: "mirroring the track does not work. Check it for all existing ones in the
   // current challenges." Die Spiegelung (chSpiegelTiles) wird fuer alle bestehenden
   // Challenges geprueft: gueltige Geometrie, gleiche Laenge, und die Anti-Cheat-Pruefung
@@ -17834,10 +17925,10 @@
       const ist = bP.v[10] / bG.v[10];
       if (bG.v[10] < bG.vGerade && Math.abs(ist / soll - 1) > 0.02) f.push('NPC-Kurventempo ' + ist.toFixed(3) + ' statt ' + soll.toFixed(3));
       if (VF.tempoFaktor !== 1 || vfNpcQuerMax() !== VF_NPC_QUER_MAX) f.push('GT3 veraendert');
-      if (CH_VIRTUELL_FAKTOR !== 1) f.push('Medaillen virtuell x' + CH_VIRTUELL_FAKTOR);
+      if (!(CH_VIRTUELL_FAKTOREN.schnell >= 0.95 && CH_VIRTUELL_FAKTOREN.schnell <= 1.15)) f.push('Medaillen virtuell x' + CH_VIRTUELL_FAKTOREN.schnell);
     } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
     finally { if (merk === null) localStorage.removeItem(VF_HANDLING_STORE); else localStorage.setItem(VF_HANDLING_STORE, merk); vfHandlingCache = null; VF.tempoFaktor = merkTf; }
-    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Tempo x' + VF_PACEJKA_TEMPO + ', Griff x' + VF_PACEJKA_GRIFF + ', NPCs und Stoesse mit Tempofaktor, GT3 gleich, Medaillen virtuell x1' };
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Tempo x' + VF_PACEJKA_TEMPO + ', Griff x' + VF_PACEJKA_GRIFF + ', NPCs und Stoesse mit Tempofaktor, GT3 gleich, Medaillen virtuell x' + CH_VIRTUELL_FAKTOREN.schnell };
   });
   // v1.8.105 BESTELLT: "Calibrate again the virtual handling 'pacejka like real cars' since you should have enough times
   // now." Mit den Online-Zeiten (drei Strecken echt und virtuell) war virtuell rund 5 % langsamer; nur der Griff steigt
@@ -17880,10 +17971,10 @@
       if (vfTempoFaktor(null) !== 1 || vfNpcQuerMax() !== VF_NPC_QUER_MAX) f.push('GT3 veraendert');
       const PG = vfHandlingProfil(VF_GT3);
       if (PG.muV !== VF_GT3.muV) f.push('GT3-Griff ' + PG.muV);
-      if (CH_VIRTUELL_FAKTOR !== 1) f.push('Medaillen virtuell x' + CH_VIRTUELL_FAKTOR);
+      if (!(CH_VIRTUELL_FAKTOREN.schnell >= 0.95 && CH_VIRTUELL_FAKTOREN.schnell <= 1.15)) f.push('Medaillen virtuell x' + CH_VIRTUELL_FAKTOREN.schnell);
     } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
     finally { if (merk === null) localStorage.removeItem(VF_HANDLING_STORE); else localStorage.setItem(VF_HANDLING_STORE, merk); vfHandlingCache = null; VF.tempoFaktor = merkTf; }
-    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Griff x2,8, Tempo x3,4, NPC-Quergriff x2,8, ' + mass + ', GT3 gleich, Massstab und Anzeige ohne Faktor, Medaillen x1' };
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Griff x2,8, Tempo x3,4, NPC-Quergriff x2,8, ' + mass + ', GT3 gleich, Massstab und Anzeige ohne Faktor, Medaillen x' + CH_VIRTUELL_FAKTOREN.schnell };
   });
   // v1.7.119 BESTELLT: "Reflective mat looks good. Now also get that plastic look on the cars." Ultra-Autoprogramm mit
   // Kunststoffschicht (Fresnel, Zimmerkasten wie die Matte, helle Fenster), nur auf Karosserieteilen (klar 0,5).
@@ -18789,7 +18880,7 @@
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'frei:indeq und Bahn|gegen lokal, Upload nur mit Sync, Challenge zaehlt nicht, virtuelle Liste' };
   });
-  stAdd('Challenges v1.6.56: virtuell eigene Listen (|v), Medaillen x1,75, Upload erst mit faehigem Skript, Start mit dem virtuellen Auto, rote Akzente', async () => {
+  stAdd('Challenges v1.6.56: virtuell eigene Listen (|v), Medaillen je Handling, Upload erst mit faehigem Skript, Start mit dem virtuellen Auto, rote Akzente', async () => {
     const f = [];
     const lies = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
     const merkModus = lies(FAHR_MODUS_STORE), merkTab = kAktiverTab(), merkWahl = chWahl, merkMod = chModus, merkFetch = window.fetch;
@@ -18802,7 +18893,7 @@
       setzModus('virtuell');
       if (chSchluessel('x', 'hotlap', 'pro') !== 'x|hotlap|pro|v') f.push('virtuell: ' + chSchluessel('x', 'hotlap', 'pro'));
       if (chSchluessel('x', 'hotlap', 'pro', false) !== 'x|hotlap|pro') f.push('Angabe echt wirkt nicht');
-      if (Math.abs(chSterneSchwellen(def).gold / g0 - CH_VIRTUELL_FAKTOR) > 0.01) f.push('Medaillen virtuell nicht x' + CH_VIRTUELL_FAKTOR);
+      if (Math.abs(chSterneSchwellen(def).gold / g0 - chVirtuellFaktor()) > 0.01) f.push('Medaillen virtuell nicht x' + chVirtuellFaktor());
       // Rote Akzente und Umschalter.
       const kb = getComputedStyle($('tab-challenges')).getPropertyValue('--k-blau').trim().toLowerCase();
       if (kb !== '#e53935') f.push('Akzent virtuell ' + kb);
@@ -18838,7 +18929,7 @@
       konsoleFahrenZeichnen();
       if (merkTab) showTab(merkTab);
     }
-    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Listen |v, Medaillen x' + CH_VIRTUELL_FAKTOR + ', kein Upload an altes Skript, Start/Abbruch mit dem virtuellen Auto, rot' + (mass ? ' (' + mass + ')' : '') };
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Listen |v, Medaillen x' + chVirtuellFaktor() + ', kein Upload an altes Skript, Start/Abbruch mit dem virtuellen Auto, rot' + (mass ? ' (' + mass + ')' : '') };
   });
   stAdd('Virtuell v1.6.52: Reifenwahl in der Garage (Griff im Regen), Rauch-Aufloesung, Ladebalken unten links, Audi-Kamera vor dem Wischer', () => {
     const f = [];
@@ -45103,10 +45194,11 @@
         const len = laenge(pts);
         if (len < fbLen - 0.01) f.push(s.n + ': kuerzer als Fallback (' + meter(len) + ' < ' + meter(fbLen) + ' m)');
         minLen = Math.min(minLen, len); maxLen = Math.max(maxLen, len);
-        // Auch die geschaetzte Rundenzeit (Gold-Formel der Challenges) ist nicht kuerzer als auf Balkonia.
+        // Auch die geschaetzte Rundenzeit (Gold-Formel der Challenges) ist nicht kuerzer als auf Balkonia. v1.9.33: mit
+        // dem Haarnadel-Zuschlag liegt eine Strecke ohne Haarnadel (Hufeisenring, 14,8 s) etwas darunter, also bis 10 %.
         let gold = 0;
         try { gold = chSterneSchwellen({ code: s.c }, false).gold; } catch (e) { gold = 0; }
-        if (!(gold >= fbGold - 1)) f.push(s.n + ': Rundenschaetzung kuerzer als Fallback (' + gold + ' < ' + fbGold + ' ms)');
+        if (!(gold >= fbGold * 0.9)) f.push(s.n + ': Rundenschaetzung kuerzer als Fallback (' + gold + ' < ' + fbGold + ' ms)');
         zeilen.push(s.n + ' ' + meter(len) + ' m' + (gold ? ' ~' + (gold / 1000).toFixed(1).replace('.', ',') + ' s' : ''));
       }
       // Solo-Strecken unveraendert: Anzahl und Summe der Mittellinien aller Challenge-Strecken (v1.8.278 gemessen).

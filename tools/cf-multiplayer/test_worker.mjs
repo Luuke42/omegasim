@@ -782,6 +782,67 @@ await test('12. Two Daily Practice rooms (DAY24 Pacejka & DAYGT GT3): pinned, bu
   assert.equal(h.audit.storagePutCalls, 0);
 });
 
+await test('13. v1.9.31 printed-track room: name in list, photo host-only, on demand, size/type limits, never in broadcasts, gone with the room', async () => {
+  const h = createMockHarness();
+  const post = async (p, body) => { const r = await h.call(p, { method: 'POST', body: JSON.stringify(body) }); return { status: r.status, j: await r.json() }; };
+  const st = { m: 'r', f: '', g: 0, c: '', n: 'Wohnzimmer GP mit langem Namen 40 Zeichen', d: 1, ft: 1 };
+  const mk = await post('/rooms', { name: 'Host', info: { m: 'r', c: '', sk: 'druck:x', sn: 'Wohnzimmer' }, plan: { modus: 'laps', limit: 5, x: JSON.stringify({ st }) }, pub: true });
+  const host = mk.j, code = host.code;
+  assert.equal(host.raum.foto, 0);
+  const gast = (await post(`/rooms/${code}/join`, { name: 'Gast', info: { m: 'r' } })).j;
+  const eintrag = async () => (await (await h.call('/rooms')).json()).raeume.find((r) => r.code === code);
+  let e = await eintrag();
+  assert.equal(e.dr, 1);
+  assert.equal(e.ft, 0);
+  assert.equal(e.track, st.n.slice(0, 40));
+  assert.equal(e.tc, '');
+  assert.equal(e.tf, '');
+
+  const hostWs = (await h.call(`/ws?code=${code}&pid=${host.pid}&tok=${host.tok}`, { headers: { Upgrade: 'websocket' } })).webSocket;
+  const gastWs = (await h.call(`/ws?code=${code}&pid=${gast.pid}&tok=${gast.tok}`, { headers: { Upgrade: 'websocket' } })).webSocket;
+  hostWs.received.length = 0; gastWs.received.length = 0;
+  const F = 'data:image/jpeg;base64,/9j/' + 'A'.repeat(55000);
+
+  // Wrong token, guest, outsider, wrong type, script content and oversize are all rejected.
+  assert.equal((await post(`/rooms/${code}/foto`, { pid: host.pid, tok: 'falsch', foto: F })).status, 403);
+  assert.equal((await post(`/rooms/${code}/foto`, { pid: gast.pid, tok: gast.tok, foto: F })).status, 403);
+  assert.equal((await post(`/rooms/${code}/foto`, {})).status, 403);
+  for (const boese of ['data:image/svg+xml;base64,PHN2Zz4=', 'data:image/jpeg;base64,/9j/AA"><script>', 'https://example.org/x.jpg', 'data:image/jpeg;base64,iVBORw0K', 7, null]) {
+    assert.equal((await post(`/rooms/${code}/foto`, { pid: host.pid, tok: host.tok, foto: boese })).status, 400, String(boese));
+  }
+  assert.equal((await post(`/rooms/${code}/foto`, { pid: host.pid, tok: host.tok, foto: 'data:image/jpeg;base64,/9j/' + 'A'.repeat(64100) })).j.ok, false);
+  assert.equal((await eintrag()).ft, 0);
+
+  const set = await post(`/rooms/${code}/foto`, { pid: host.pid, tok: host.tok, foto: F });
+  assert.equal(set.j.ok, true);
+  assert.ok(set.j.ver > 0);
+  assert.equal((await post(`/rooms/${code}/foto`, { pid: host.pid, tok: host.tok, foto: F })).j.fehler, 'zu schnell');
+  // The broadcast only carries the version number, never the photo.
+  const msg = JSON.parse(gastWs.received[gastWs.received.length - 1]);
+  assert.equal(msg.t, 'raum');
+  assert.equal(msg.raum.foto, set.j.ver);
+  assert.ok(gastWs.received.every((x) => x.indexOf('base64') < 0 && x.length < 4096));
+  const liste = JSON.stringify(await (await h.call('/rooms')).json());
+  assert.ok(liste.indexOf('base64') < 0);
+  assert.equal((await eintrag()).ft, 1);
+  const hol = await post(`/rooms/${code}/foto`, { pid: gast.pid, tok: gast.tok });
+  assert.equal(hol.j.foto, F);
+  assert.equal(hol.j.ver, set.j.ver);
+
+  // Remove, then delete the room.
+  const { inst } = h.getRoomEntry(code);
+  inst.lastPhotoAt = 0;
+  assert.equal((await post(`/rooms/${code}/foto`, { pid: host.pid, tok: host.tok, foto: '' })).j.ver, 0);
+  assert.equal((await eintrag()).ft, 0);
+  inst.lastPhotoAt = 0;
+  await post(`/rooms/${code}/foto`, { pid: host.pid, tok: host.tok, foto: F });
+  await post(`/rooms/${code}/leave`, { pid: host.pid, tok: host.tok });
+  assert.equal(inst.raum, null);
+  assert.equal((await post(`/rooms/${code}/foto`, { pid: gast.pid, tok: gast.tok })).status, 404);
+  assert.equal(h.audit.storagePutCalls, 0);
+  assert.equal(h.audit.sqlExecCalls, 0);
+});
+
 if (!process.exitCode) {
   console.log(`\nALL ${passed} WORKER + GDPR TESTS PASSED.`);
 }

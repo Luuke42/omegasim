@@ -11,6 +11,7 @@ Free ($0/month, no credit card), GDPR/DSGVO-compliant WebSocket multiplayer serv
 3. **Zero persistent personal data (RAM-only):** `new_sqlite_classes` is declared in `wrangler.jsonc` only because Cloudflare's Free plan requires SQLite-backed DO classes. The server **never writes any room or player data to SQLite or disk** (`storage.sql.exec` and `storage.put` are never called). All room state lives strictly in RAM (+ minimal ephemeral WebSocket attachments for hibernation, cleared on close) with an automatic 1-hour inactivity cleanup alarm.
 4. **Zero IP reading, zero server logs, zero cookies:** The Worker never reads `CF-Connecting-IP` or `X-Forwarded-For`, disables Cloudflare observability (`"observability": { "enabled": false }`), sets no cookies, and rate-limits strictly per WebSocket connection in memory.
 5. **Immediate deletion on host leave:** When the host leaves (or disconnects for more than 15 s without reconnecting), the room is immediately deleted from RAM and the public `LOBBY` index, all guests receive `raum_zu`, and all WebSockets are closed.
+6. **Track photo (v1.9.31, optional):** In a printed-track room the host can share one small photo (JPEG re-encoded in the app, so no EXIF/GPS; max. 64,000 characters as data URL). `POST /rooms/<code>/foto` sets it (host only) or returns it (room members only). It is kept in RAM, is never part of broadcasts or the room list (these only carry a version number or a flag) and is deleted together with the room.
 
 ---
 
@@ -19,6 +20,7 @@ Free ($0/month, no credit card), GDPR/DSGVO-compliant WebSocket multiplayer serv
 - **EU-Standort:** Alle Raum- und Lobby-Instanzen laufen mit `jurisdiction("eu")` ausschliesslich in der EU.
 - **Keine IP-Weitergabe:** Mitspieler sehen deine IP-Adresse nie; die Verbindung laeuft ausschliesslich verschluesselt ueber den Cloudflare-Worker.
 - **Nur Arbeitsspeicher (RAM):** Keine Datenbank- oder Festplattenspeicherung von Raum- oder Spielerdaten, keine Server-Logs (`observability: false`), keine Cookies. Beim Verlassen des Hosts wird der Raum sofort geloescht (sonst spaetestens nach 1 Stunde Inaktivitaet).
+- **Streckenfoto (v1.9.31, freiwillig):** Im Raum auf Ausdruck kann der Host ein kleines Foto der Strecke teilen (in der App neu kodiert, also ohne Aufnahmeort und Kameradaten). Nur Mitglieder des Raums koennen es abrufen, es liegt nur im RAM und wird mit dem Raum geloescht.
 
 ---
 

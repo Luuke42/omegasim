@@ -78,6 +78,10 @@
     if (!rail && typeof bahnRollenPruefen === 'function') {
       try { bahnRollenPruefen(); } catch (e) { /* beim Laden: Garage noch nicht da */ }
     }
+    // v1.9.32: der Lokale Zwilling steht im Ausdruck-Modus und faehrt auf der Bahn wieder mit (97e-echt-online.js).
+    if (vorherModus !== trackMode && typeof eoBahnModusGewechselt === 'function') {
+      try { eoBahnModusGewechselt(); } catch (e) { /* beim Laden */ }
+    }
     const b = $('race-act-scan');
     if (b) {
       // NUR die Spanne, nicht der Knopf: er traegt jetzt ein Sensorbild, und textContent

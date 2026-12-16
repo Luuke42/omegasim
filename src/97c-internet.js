@@ -104,7 +104,8 @@
                geister: {}, frageUmgehen: false, zuletztOk: 0, planTimer: null, gelbToast: '', status: '',
                uebernehmen: null, startLaeuft: false, startUhr: null, infoGesendet: '', stGesendet: '', planGesendet: '',
                ortVor: null, ortVorMap: {}, stUebernommen: '', stHinweisCode: '', eigenVorher: null,
-               letzteServerZeit: 0, letzteServerLokal: 0, meisterStand: null, meisterStandId: 0 };
+               letzteServerZeit: 0, letzteServerLokal: 0, meisterStand: null, meisterStandId: 0,
+               druck: null, fotoVor: '', fotoVorText: '', foto: { ver: 0, daten: '', sendet: false, laedt: false, fehler: '', wartenBis: 0 } };   // v1.9.31: Raum auf Ausdruck (97bz-raum-ausdruck.js)
   const imP2p = { gen: 0, hostPid: '', peers: {}, pendingIce: {}, serverIce: [], grund: '', posMs: IM_P2P_POS_MS, posTimer: null, sigTimer: null, sigLaeuft: false,
                   pingTimer: null, burstTimers: [], autoRetryTimer: null, retryDone: false, hostP2pSet: {}, aktiv: true, rtcCtor: null,
                   clockProben: [], clockOff: 0, clockReady: false, clockRtt: null, lastPosSendAt: 0, lastVfOrtAt: 0,
@@ -718,6 +719,9 @@
   let imStreckeMerk = null;
   function imStrecke() {
     let tiles = null, frei = '', gegen = false;
+    // v1.9.31: echt auf Ausdruck im Raum einer Ausdruckstrecke: kein Code (keine Orte auf der Bahn), nur der Name zaehlt.
+    const druck = imIstEchtAusdruck() ? imDruckRaumName() : '';
+    if (druck) return { c: '', sk: imDruckSk(druck), n: 0, f: '', g: false, druck };
     if (imVirtuell()) { const w = imVirtWahl(); tiles = w.tiles; frei = w.f; gegen = !!w.g; }
     else tiles = typeof currentTrackTiles !== 'undefined' ? currentTrackTiles : null;
     const zu = gegen ? '|g' : '';
@@ -747,6 +751,8 @@
       try { c = w.tiles ? trackToCode(w.tiles) : ''; } catch (e) { c = ''; }
       return { m: 'v', f: '', g: w.g ? 1 : 0, c: String(c).slice(0, 600), n: '' };
     }
+    // v1.9.31: Raum auf Ausdruck: nur der Name (d: 1), ft: es gibt ein Foto.
+    if (im.druck && imIstEchtAusdruck()) return { m: 'r', f: '', g: 0, c: '', n: im.druck.name, d: 1, ft: (im.druck.foto === undefined ? im.druck.ft : im.druck.foto) ? 1 : 0 };
     const tiles = typeof currentTrackTiles !== 'undefined' ? currentTrackTiles : null;
     let c = '';
     try { c = tiles && tiles.length >= 3 ? trackToCode(tiles) : ''; } catch (e) { c = ''; }
@@ -756,6 +762,7 @@
   const imStSkMerk = new Map();
   function imStSk(st) {
     if (!st) return '';
+    if (st.d) return imDruckSk(st.n);
     const zu = st.g ? '|g' : '';
     if (st.f) return 'frei:' + st.f + zu;
     if (!st.c) return '';
@@ -776,13 +783,14 @@
     const x = typeof plan.x === 'string' ? plan.x : '';
     if (imPlanStMerk.x !== x) {
       let st = null;
-      try { const o = x ? JSON.parse(x) : null; st = o && o.st && typeof o.st === 'object' && (o.st.f || o.st.c) ? o.st : null; } catch (e) { st = null; }
+      try { const o = x ? JSON.parse(x) : null; st = o && o.st && typeof o.st === 'object' && (o.st.f || o.st.c || o.st.d) ? o.st : null; } catch (e) { st = null; }
       imPlanStMerk = { x, st };
     }
     return imPlanStMerk.st;
   }
   function imStName(st) {
     if (!st) return '';
+    if (st.d) return imDruckNameNorm(st.n) || t('Ausgedruckte Strecke');   // v1.9.31
     const name = st.f ? t((typeof VF_FREIE !== 'undefined' && VF_FREIE[st.f] ? VF_FREIE[st.f].name : st.n) || st.f)
       : st.m === 'r' ? t('Echte Bahn des Hosts') : t('Gebaute Bahn des Hosts');
     return name + (st.g ? ' (' + t('Gegenrichtung') + ')' : '');
@@ -790,6 +798,8 @@
   // Was ein virtueller Fahrer fuer das gemeinsame Rennen laedt: { frei, gegen } oder { tiles, gegen } oder { fehler }.
   // Ohne Strecke im Plan (Host mit alter Fassung): die eigene Wahl im Menue.
   function imPlanStreckeAufloesen(st) {
+    // v1.9.31: eine ausgedruckte Strecke hat kein virtuelles Modell. Nie still auf einer anderen Strecke starten.
+    if (st && st.d) return { fehler: t('Dieser Raum fährt auf einer ausgedruckten Strecke. Virtuell gibt es sie nicht, du kannst nur mit echtem Auto und derselben ausgedruckten Strecke mitfahren.') };
     if (!st || (!st.f && !st.c)) {
       const w = imVirtWahl();
       if (w.f) return { frei: w.f, gegen: !!w.g };
@@ -990,21 +1000,26 @@
   function imZustimmungText() {
     if (imCfUrl()) {
       return t('Internet Multiplayer verbindet sich über den Cloudflare EU-Mehrspieler-Server (Serverstandort EU). Übertragen werden dein Name, der Raumcode, die Strecke, dein Auto, deine Rundenzeiten und im Rennen deine Position.')
+        + '\n' + t('Bei einem Raum auf Ausdruck gehen auch der Name der Strecke und, nur wenn du eines auswählst, dein Foto der Strecke mit: verkleinert, ohne Aufnahmeort und Kameradaten, sichtbar für alle im Raum und gelöscht mit dem Raum.')
         + '\n' + t('Alle Raumdaten liegen ausschließlich vorübergehend im Arbeitsspeicher (RAM), es gibt keine Server-Logs und keine Cookies. Wenn der Host den Raum verlässt, wird der Raum sofort gelöscht (sonst spätestens nach 1 Stunde Inaktivität). Öffentliche Räume erscheinen mit Raumnamen, Strecke, Spielerzahl und Rennstatus in der Raumliste.')
         + '\n' + t('Hinweis zur IP-Adresse: Andere Spieler im Raum sehen deine IP-Adresse nie (keine Direktverbindung). Cloudflare verarbeitet deine IP-Adresse ausschließlich technisch, um die verschlüsselte WebSocket-Verbindung zuzustellen.');
     }
     return t('Internet Multiplayer verbindet die Geräte im Raum nach Möglichkeit direkt (WebRTC) und nutzt sonst den Server der Online-Zeiten (Google Apps Script). Übertragen werden dein Name, der Raumcode, die Strecke, dein Auto, deine Rundenzeiten und im Rennen deine Position.')
+      + '\n' + t('Bei einem Raum auf Ausdruck geht auch der Name der Strecke mit (ein Foto nur über den EU-Server).')
       + '\n' + t('Raumdaten auf dem Server liegen nur vorübergehend im Zwischenspeicher und sind spätestens nach 1 Stunde gelöscht. Öffentliche Räume erscheinen mit Raumnamen, Strecke, Spielerzahl und Rennstatus in der Raumliste.')
       + '\n' + t('Hinweis zur IP-Adresse: Bei einer direkten Verbindung erfahren die Geräte der anderen Spieler im Raum technisch deine IP-Adresse (sie wird in der App nie angezeigt). Google sieht die Anfragen an den Server wie bei den Online-Zeiten.');
+  }
+  function imErklDruckHtml() {
+    return '<p class="muted"><b>' + imEsc(t('Echtes Rennen auf Ausdruck')) + '</b> <span class="wip-tag">WIP</span> ' + imEsc(t('Alle fahren echte Autos auf derselben ausgedruckten Strecke, jeder zu Hause auf seinem eigenen Ausdruck. Du gibst der Strecke einen Namen und kannst ein Foto dazulegen, das die anderen im Raum sehen. Das Foto wird vor dem Senden verkleinert und neu gespeichert (ohne Aufnahmeort und Kameradaten), liegt nur im Arbeitsspeicher des EU-Servers und verschwindet mit dem Raum. Virtuell kann man in so einem Raum nicht mitfahren.')) + '</p>';
   }
   function imErklHtml() {
     if (imCfUrl()) {
       return '<p class="muted">' + imEsc(t('Jeder fährt auf seiner eigenen Bahn oder virtuell, alle sehen die Zeiten der anderen. Der Host startet das Rennen (oder eine Meisterschaft), die Ampel kommt überall zur selben Zeit.')) + '</p>'
         + '<p class="muted">' + imEsc(t('Die Verbindung läuft verschlüsselt über den Cloudflare EU-Mehrspieler-Server (Serverstandort EU, ~20-50 ms, für echte und virtuelle Autos). Andere Spieler sehen deine IP-Adresse nie. Alle Raumdaten liegen ausschließlich vorübergehend im Arbeitsspeicher (RAM), ohne Server-Logs und ohne Cookies, und werden sofort gelöscht, sobald der Host den Raum verlässt (sonst spätestens nach 1 Stunde).')) + '</p>'
-        + '<p class="muted">' + imEsc(t('Öffentliche Räume erscheinen in der Raumliste; private Räume sind nur mit Raumcode erreichbar. Gleiche Strecke wird gewertet, eine andere Strecke steht mit dem Vermerk darunter. In der virtuellen Fahrt siehst du die Autos der anderen auf derselben Strecke mit ihrem Namen darüber, ohne Kollision.')) + '</p>';
+        + '<p class="muted">' + imEsc(t('Öffentliche Räume erscheinen in der Raumliste; private Räume sind nur mit Raumcode erreichbar. Gleiche Strecke wird gewertet, eine andere Strecke steht mit dem Vermerk darunter. In der virtuellen Fahrt siehst du die Autos der anderen auf derselben Strecke mit ihrem Namen darüber, ohne Kollision.')) + '</p>' + imErklDruckHtml();
     }
     const el = $('im-erkl');
-    return el ? el.innerHTML : '';
+    return el ? el.innerHTML + imErklDruckHtml() : '';
   }
   function imVorbereiten(weiter) {
     const name = imNameLesen();
@@ -1061,6 +1076,7 @@
     const o = { m: virt ? 'v' : 'r', sk: st.sk, c: st.c, a: '', l: '', lv: '', sn: '' };
     // v1.8.155: Name der Strecke (freie Strecke) fuer die Lobby; das Skript kennt das Feld sn schon seit 1.8.105.
     try { if (st.f && typeof VF_FREIE !== 'undefined' && VF_FREIE[st.f]) o.sn = String(VF_FREIE[st.f].name).slice(0, 32); } catch (e) { o.sn = ''; }
+    if (st.druck) o.sn = st.druck.slice(0, 32);   // v1.9.31: aeltere Apps kennen st.d nicht und zeigen diesen Namen
     try {
       if (virt && typeof vfAutoWahl === 'function') {
         o.a = (typeof VF !== 'undefined' && VF.aktiv && VF.hubschrauber)
@@ -1091,6 +1107,7 @@
     im.infoGesendet = ''; im.stGesendet = ''; im.planGesendet = '';
     im.stUebernommen = ''; im.stHinweisCode = ''; im.ortVor = null; im.ortVorMap = {};
     im.meisterStand = null; im.meisterStandId = 0;
+    im.foto = imFotoNeu();
     imP2pAufraeumen();
     imCfAufraeumen();
     imP2p.serverIce = Array.isArray(j && j.iceServers) ? j.iceServers.filter((x) => x && x.urls) : [];
@@ -1113,9 +1130,17 @@
   }
   async function imErstellen(opts) {
     if (im.an) { imStatus(t('Du bist schon in einem Raum.')); return; }
+    // v1.9.31 BESTELLT: "Mach es so, dass ich auch einen Raum für ein echtes Rennen mit Ausdruck anlegen kann."
+    const druck = opts && opts.druck !== undefined ? opts.druck : imDruckVorLesen();
+    if (druck === false) { imDruckNameFehlt(); return; }
     imVorbereiten(async () => {
       imStatus(t('Raum wird erstellt …'));
       try {
+        if (druck) {
+          if (imAufAusdruckStellen()) showHudToast(t('Umgestellt auf echtes Fahren mit Ausdruck'));
+          try { localStorage.setItem(IM_DRUCK_STORE, druck.name); } catch (e) { /* privat */ }
+        }
+        im.druck = druck ? { name: druck.name, foto: druck.foto || '' } : null;
         const pubEl = $('im-pub');
         const pub = opts && opts.pub !== undefined ? !!opts.pub : (pubEl ? !!pubEl.checked : true);
         const rnEl = $('im-raumname');
@@ -1163,7 +1188,7 @@
           }
         }
         await appsScriptNeu();
-      } catch (e) { imStatus(t('Fehler') + ': ' + (e.message || e), true); }
+      } catch (e) { if (!im.an) im.druck = null; imStatus(t('Fehler') + ': ' + (e.message || e), true); }
     });
   }
   async function imBeitreten(roh, quelle) {
@@ -1172,6 +1197,7 @@
     if (im.an) { imStatus(t('Du bist schon in einem Raum.')); return; }
     imVorbereiten(async () => {
       imStatus(t('Trete bei …'));
+      im.druck = null;
       try {
         const alt = imGemerkt();
         const appsScriptBei = async () => {
@@ -1223,6 +1249,7 @@
     const warAktivRennen = !!(im.rennen || (typeof raceState !== 'undefined' && (raceState === 'racing' || raceState === 'countdown' || raceState === 'finishing')));
     im.an = false; im.raum = null; im.rennenNr = 0; im.rennen = null; im.geister = {}; im.posPuffer = [];
     im.meisterStand = null; im.meisterStandId = 0; im.planGesendet = '';
+    im.druck = null; im.foto = imFotoNeu();   // v1.9.31: Name und Foto gehoeren zum Raum
     im.stUebernommen = ''; im.stHinweisCode = ''; im.ortVor = null; im.ortVorMap = {};
     // v1.8.276 GEMELDET: Nach dem Verlassen eines Mehrspieler-Raums hing raceState weiter auf 'racing',
     // sodass "Zurueck ins Rennen" stehen blieb und keine andere Strecke gefahren werden konnte.
@@ -1424,7 +1451,7 @@
       if (p.meister && p.meister.strecke && p.meister.strecke.st) st = p.meister.strecke.st;
       else st = imMenueStrecke();
     } catch (e) { st = null; }
-    if (st && !st.f && !st.c) st = null;
+    if (st && !st.f && !st.c && !st.d) st = null;
     const mRoh = extraMeister || p.meister || null;
     const umg = fz.zwUmg && typeof vfMpUmgAktuell === 'function' ? vfMpUmgAktuell(!!(st && st.f)) : undefined;
     const x = { st: st || undefined, ord: imReihenfolge(), fz, umg, meister: imMeisterPlanKurz(mRoh), wetterPlan: p.wetterPlan, wind: p.wind, zev: p.zev };
@@ -1574,7 +1601,7 @@
     return { r: String(im.rennen.nr), n: e ? e.laps : 0, z: e && Number.isFinite(e.summe) ? Math.round(e.summe) : null,
              l: e && e.letzte ? Math.round(e.letzte * 1000) : null, b: besteMs,
              f: raceState === 'finished' && im.rennen.gestartet ? 1 : 0, g: imGelbFeld(),
-             pt: im.rennen.pt || 'v', a: imStandAutoAktualisieren(besteMs), p };
+             pt: im.rennen.pt || 'v', a: imStandAutoAktualisieren(besteMs), p: eoNpcInProben(p) };
   }
   async function imTakt() {
     im.timer = null;
@@ -1821,6 +1848,7 @@
     // Hostwechsel melden.
     if (im.host && raum.host !== im.host && raum.host === im.pid) showHudToast(t('Du bist jetzt Host des Raums.'));
     im.host = raum.host;
+    imFotoPruefen(raum);
     if (vorher && vorher.spieler) {
       const neu = (raum.spieler || []).filter((p) => !vorher.spieler.some((q) => q.pid === p.pid));
       neu.forEach((p) => { if (p.pid !== im.pid) showHudToast(t('Neu im Raum') + ': ' + p.name); });
@@ -2002,7 +2030,8 @@
     if (!virt || typeof virtuellStarten !== 'function') {
       // Echt: die eigene Bahn (oder vom Host geladen). Faehrt der Host eine andere, ein klarer Hinweis.
       const st = imPlanSt(plan), sk = imStSk(st), meins = imStrecke().sk;
-      if (sk && meins && sk !== meins) showHudToast(t('Der Host fährt eine andere Strecke. Du fährst auf deiner Bahn, gewertet wird getrennt.'));
+      if (st && st.d && sk !== meins) showHudToast(t('Der Host fährt auf der ausgedruckten Strecke') + ' ' + imStName(st) + '. ' + t('Deine App steht auf Bahn, gewertet wird getrennt.'));
+      else if (sk && meins && sk !== meins) showHudToast(t('Der Host fährt eine andere Strecke. Du fährst auf deiner Bahn, gewertet wird getrennt.'));
       showTab('race');
       return ampel();
     }
@@ -2054,7 +2083,7 @@
     const raum = im.raum;
     const plan = imPlanAuspacken(raum.plan || {});
     let st = imPlanSt(raum.plan);
-    if (!st || (!st.f && !st.c)) {
+    if (!st || (!st.f && !st.c && !st.d)) {
       const sp = (raum.spieler || []).find((p) => p && p.pid === raum.host && p.info && (p.info.c || p.info.f))
         || (raum.spieler || []).find((p) => p && p.info && (p.info.c || p.info.f));
       if (sp && sp.info) st = { c: sp.info.c || '', f: sp.info.f || '', g: sp.info.g ? 1 : 0, n: sp.info.n || '' };
@@ -2217,7 +2246,9 @@
       // wuerde den P2P-Puffer sonst vergiften). Bei P2P-Ausfall sauber auf Server-Uhr umschalten (anz bleibt glatt).
       if (!p2pFrisch && hatServerProben) {
         if (g.p2pClock) { g.p2pClock = false; g.proben.length = 0; g.lags.length = 0; }
-        imGeistFuettern(g, s.p.map(imSampleDecode), periode, jetzt);
+        // v1.9.32: NPC-Pakete des Mitspielers (negative Zeit) liegen in derselben Liste (97f-online-npcs.js).
+        s.p.filter(eoNpcIstPaket).forEach((q) => eoNpcEmpfang(p, q, jetzt, false));
+        imGeistFuettern(g, s.p.filter((q) => !eoNpcIstPaket(q)).map(imSampleDecode), periode, jetzt);
       }
     }
     Object.keys(im.geister).forEach((pid) => { if (!da[pid]) delete im.geister[pid]; });
@@ -3337,6 +3368,7 @@
     if (!p) return false;
     const meins = imStrecke(), info = p.info || {};
     if (!imIstZuschauer() && (!meins.c || info.c !== meins.c)) return false;
+    if (eoNpcIstPaket(sampleArr)) return eoNpcEmpfang(p, sampleArr, imP2pJetzt(), true);   // v1.9.32: NPC des Mitspielers (97f)
     const dec = imSampleDecode(sampleArr);
     if (!dec) return false;
     const g = im.geister[senderPid] || (im.geister[senderPid] = imGeistNeu(senderPid));
@@ -3745,12 +3777,17 @@
       const voll = (r.n || 0) >= (r.max || 8);
       const st = imBrowserStatusText(r, now);
       const alt = fest ? t('täglich') : imBrowserAlterText(r.alterS);
-      const trName = r.track ? t(r.track) : '–';
+      // v1.9.31: Raum auf Ausdruck: der Name ist Text des Hosts (nie uebersetzen), dazu Kennzeichen und Kamera.
+      const druck = imListeIstDruck(r);
+      const trName = r.track ? (druck ? imDruckNameNorm(r.track) : t(r.track)) : '–';
       const mini = (r.tc || r.tf) ? imStreckeVorschauHtml({ c: r.tc || '', f: r.tf || '' }) : '';
       return '<tr' + (fest ? ' class="im-fest-zeile"' : '') + '><td><b>' + imEsc(titel) + '</b>'
         + (fest ? ' <span class="im-badge">24/7</span>' : '') + '</td>'
         + '<td><div class="im-browser-strecke">' + (mini ? '<span class="im-browser-mini" aria-hidden="true">' + mini + '</span>' : '')
-        + '<span>' + imEsc(trName) + '</span></div></td>'
+        + '<span class="im-strecke-name">' + imEsc(trName) + '</span>'
+        + (druck ? ' <span class="im-badge">' + imEsc(t('Ausdruck')) + '</span>' : '')
+        + (druck && r.ft ? ' <span class="im-foto-zeichen" role="img" title="' + imEsc(t('Foto der Strecke')) + '" aria-label="' + imEsc(t('Foto der Strecke')) + '">📷</span>' : '')
+        + '</div></td>'
         + '<td>' + (r.n || 0) + '/' + (r.max || 8) + '</td>'
         + '<td title="' + imEsc(r.m === 'v' ? t('virtuell') : t('echt')) + '">' + IM_SYMBOL[r.m === 'v' ? 'v' : 'r'] + '</td>'
         + '<td><span class="im-phase im-phase-' + imEsc(r.phase || 'lobby') + '">' + imEsc(st) + '</span></td>'
@@ -3902,13 +3939,13 @@
       if (p.umg.sn) uTeile.push(t('Schnee'));
       if (uTeile.length) umgTxt = ' · ' + uTeile.join(' · ');
     }
-    const strecke = stName + ' · ' + (modusArt === 'v' ? t('Virtuell') : t('Echt')) + umgTxt + (st ? ' (' + t('erzwungen') + ')' : '');
+    const strecke = st && st.d ? stName + ' · ' + t('Echt') + ' · ' + t('Ausdruck') : stName + ' · ' + (modusArt === 'v' ? t('Virtuell') : t('Echt')) + umgTxt + (st ? ' (' + t('erzwungen') + ')' : '');
     // 2. Fahrzeugeinstellungen
     const autoTeile = [];
     const zwFg = !!(p.preset || (fz && (fz.zwFg !== undefined ? fz.zwFg : fz.zw)));
     autoTeile.push(imFahrgefuehlName(fz, p.preset) + (zwFg ? ' (' + t('erzwungen') + ')' : ''));
     // v1.9.28: Echter Host, virtuelle Gaeste fahren automatisch Pacejka (der Lokale Zwilling soll mithalten koennen).
-    if (fz && fz.m === 'r') autoTeile.push(t('Virtuelle Gäste fahren Pacejka (wie echte CH Autos), weil der Host echte Autos fährt'));
+    if (fz && fz.m === 'r' && !(st && st.d)) autoTeile.push(t('Virtuelle Gäste fahren Pacejka (wie echte CH Autos), weil der Host echte Autos fährt'));
     if (fz && fz.zwAuto && fz.auto) {
       autoTeile.push(t('Fahrzeug') + ': ' + imAutoKurzName(fz.auto, fz.m === 'v') + ' (' + t('erzwungen') + ')');
     }
@@ -3949,6 +3986,7 @@
       miniEl.hidden = !svg;
       if (miniEl._svg !== svg) { miniEl._svg = svg; miniEl.innerHTML = svg; }
     }
+    imDruckRaumZeichnen(raum);
     if ($('im-ov-auto')) $('im-ov-auto').textContent = d.auto;
     if ($('im-ov-rennen')) $('im-ov-rennen').textContent = d.rennen;
   }
@@ -3988,6 +4026,7 @@
     if (st) {
       if (raum && raum.fest) return imStName(st);
       if (p.pid === raum.host) return imStName(st);
+      if (st.d) return info.m === 'v' ? t('virtuell nicht möglich') : info.sk && info.sk === imStSk(st) ? t('gleicher Ausdruck') : t('steht auf Bahn');
       if (info.m === 'v') return t('Strecke des Hosts');
       const sk = imStSk(st);
       return !info.sk ? '–' : (sk && info.sk === sk ? t('gleiche Strecke') : t('andere Strecke'));
@@ -4058,7 +4097,8 @@
         const startTxt = beitreten ? (fest ? t('Training starten') : t('Rennen beitreten')) : t('Rennen für alle starten');
         if (startBtn.textContent !== startTxt) startBtn.textContent = startTxt;
       }
-      if ($('im-zuschauen')) $('im-zuschauen').hidden = false;
+      const stPlan = imPlanSt(raum.plan);
+      if ($('im-zuschauen')) $('im-zuschauen').hidden = !!(stPlan && stPlan.d);   // v1.9.31: ohne virtuelles Modell nichts zu sehen
       if ($('im-meister-knopf')) $('im-meister-knopf').hidden = !host;
       if ($('im-ende')) $('im-ende').hidden = !host;
       if ($('im-force-zeile')) $('im-force-zeile').hidden = !host;
@@ -4071,9 +4111,10 @@
       }
     } else {
       const vorSt = $('im-vorher-strecke');
+      const druckAn = imDruckVorZeichnen();
       if (vorSt) {
         let st = null;
-        try { st = imMenueStrecke(); } catch (e) { st = null; }
+        try { st = druckAn ? null : imMenueStrecke(); } catch (e) { st = null; }
         if (st && (st.f || st.c)) {
           const mini = imStreckeVorschauHtml(st);
           const html = (mini ? '<span class="im-browser-mini" aria-hidden="true">' + mini + '</span>' : '')
@@ -4612,6 +4653,7 @@
   }
   function imCfStandTakt() {
     if (!im.an || !imCfIstOffen()) return;
+    imFotoPruefen(im.raum);   // v1.9.31
     // Host-Aenderungen im Menue live ueber WebSocket in die Lobby schieben (0 HTTP-Polls).
     if (imIstHost() && !(im.raum && im.raum.phase === 'rennen' && im.rennen)) {
       let stJ = '';
@@ -4828,6 +4870,7 @@
     if (!p) return false;
     const meins = imStrecke(), info = p.info || {};
     if (!imIstZuschauer() && (!meins.c || info.c !== meins.c)) return false;
+    if (eoNpcIstPaket(sampleArr)) return eoNpcEmpfang(p, sampleArr, imCfJetzt(), true);   // v1.9.32: NPC des Mitspielers (97f)
     const dec = imSampleDecode(sampleArr);
     if (!dec) return false;
     const g = im.geister[senderPid] || (im.geister[senderPid] = imGeistNeu(senderPid));
@@ -4968,6 +5011,7 @@
     #sub-mp-inet #im-code { font: 700 26px/1.2 monospace; letter-spacing: .18em; margin: 0 6px; }
     #sub-mp-inet #im-code-feld { text-transform: uppercase; letter-spacing: .15em; font-family: monospace; width: 8em; }
     #sub-mp-inet #im-raumname { width: 13em; }
+    #sub-mp-inet #im-code-feld::placeholder { color: transparent; }
     #sub-mp-inet .im-pub-wahl, #sub-mp-inet .im-force { display: inline-flex; align-items: center; gap: 6px; }
     #sub-mp-inet .im-zwang-box { margin-top: 8px; padding: 8px 10px; border-radius: 8px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.09); }
     #sub-mp-inet .im-zwang-kopf { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; margin-bottom: 6px; color: var(--muted); }
@@ -5002,6 +5046,90 @@
     #sub-mp-inet .im-conn-host { background: rgba(0, 163, 224, .18); color: #6ad3ff; }
     #sub-mp-inet .im-conn-connecting { background: rgba(255, 176, 46, .18); color: #ffc864; }
     #sub-mp-inet .im-conn-relay { background: rgba(255, 255, 255, .08); color: var(--muted); }
+    /* v1.9.31: Raum auf Ausdruck (Name, Foto). */
+    #sub-mp-inet .im-druck-kopf { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    #sub-mp-inet .im-druck-felder { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 8px; }
+    #sub-mp-inet .im-druck-felder[hidden] { display: none; }
+    #sub-mp-inet #im-druck-name { width: min(20em, 60vw); }
+    #sub-mp-inet .im-foto-knopf { flex: 0 0 auto; width: 76px; height: 48px; min-height: 0; padding: 0; border-radius: 6px; overflow: hidden; background: rgba(0,0,0,.22); cursor: zoom-in; }
+    #sub-mp-inet .im-foto-knopf[hidden] { display: none; }
+    #sub-mp-inet .im-foto-knopf img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    #sub-mp-inet .im-ov-foto-info { font-size: 12px; font-weight: 400; color: var(--muted); }
+    #sub-mp-inet .im-ov-v, #sub-mp-inet .im-strecke-name { overflow-wrap: anywhere; }
+    #sub-mp-inet .im-druck-zeile { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; font-size: 13px; }
+    #sub-mp-inet .im-druck-zeile[hidden] { display: none; }
+    #sub-mp-inet #im-opt-knopf { display: none; }
+    #sub-mp-inet #im-mp-optionen { margin-left: auto; }
+    /* v1.9.31 BESTELLT: "Das Multiplayermenü für Online MP soll so aufgebaut sein, dass es auf dem Handy im Quermodus gut
+       navigierbar ist." Wenig Hoehe: alles Wichtige in die erste Zeile (Zurueck, Raum erstellen, Code, Optionen bzw.
+       Raumcode und Verlassen), die Einstellungen eingeklappt, die Raumliste als zweizeilige Zeilen statt als Tabelle. */
+    @media (orientation: landscape) and (max-height: 500px) {
+      #sub-mp-inet { padding: 6px 10px; }
+      #sub-mp-inet > h2 { display: none; }
+      #sub-mp-inet button, #sub-mp-inet input[type="text"] { min-height: 40px; font-size: 13px; }
+      #sub-mp-inet button { padding: 4px 9px; }
+      #sub-mp-inet #im-zurueck { position: absolute; left: 10px; top: 6px; width: 44px; padding: 0; margin: 0; overflow: hidden; white-space: nowrap;
+        font-size: 0; display: flex; align-items: center; justify-content: center; }
+      #sub-mp-inet #im-zurueck::before { content: '←'; font-size: 20px; }
+      #im-aussen:not([hidden]), #im-innen:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+      #im-aussen::before, #im-innen::before { content: ''; order: -1; flex: 0 0 40px; height: 40px; }
+      #im-aussen > .row, #im-innen > .row { display: contents; }
+      #sub-mp-inet #im-opt-knopf { display: inline-block; }
+      #sub-mp-inet #im-opt-knopf::after { content: ' ▾'; }
+      #sub-mp-inet #im-opt-knopf[aria-expanded="true"]::after { content: ' ▴'; }
+      #sub-mp-inet .im-code-wahl { font-size: 0; }
+      #sub-mp-inet #im-code-feld { width: 6.8em; padding-left: 8px; padding-right: 4px; }
+      #sub-mp-inet #im-code-feld::placeholder { letter-spacing: 0; text-transform: none; color: var(--muted); }
+      #im-aussen .im-vor-opt, #im-aussen .im-zwang-box { order: 1; }
+      #im-aussen .im-zwang-box { flex: 1 1 100%; margin: 0; padding: 4px 8px; }
+      #im-aussen:not(.im-opt-auf) .im-vor-opt, #im-aussen:not(.im-opt-auf) .im-zwang-box:not(.an) { display: none; }
+      #sub-mp-inet .im-force, #sub-mp-inet .im-pub-wahl { min-height: 40px; }
+      #sub-mp-inet .im-zwang-liste { gap: 0 14px; }
+      #sub-mp-inet .im-zwang-kopf { margin-bottom: 0; }
+      #sub-mp-inet .im-druck-box { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+      #sub-mp-inet .im-druck-felder { margin-top: 0; }
+      #sub-mp-inet #im-druck-name { width: 13em; }
+      #sub-mp-inet .im-foto-knopf { width: 60px; height: 40px; }
+      #im-aussen .im-browser { order: 2; flex: 1 1 100%; min-width: 0; margin: 0; padding-top: 4px; }
+      #sub-mp-inet .im-browser-kopf { margin: 0; justify-content: flex-start; }
+      #sub-mp-inet #im-liste-info { margin-top: -10px; font-size: 11.5px; line-height: 1.2; }
+      #sub-mp-inet .im-browser-kopf button { margin-left: auto; order: 2; }
+      #sub-mp-inet .im-browser-tab, #sub-mp-inet .im-browser-tab tbody { display: block; margin: 0; }
+      #sub-mp-inet .im-browser-tab thead { display: none; }
+      #sub-mp-inet .im-browser-tab tr { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center; column-gap: 10px;
+        min-height: 48px; padding: 3px 0; border-bottom: 1px solid var(--border); }
+      #sub-mp-inet .im-browser-tab td { border: 0; padding: 0; min-width: 0; }
+      #sub-mp-inet .im-browser-tab td[colspan] { grid-column: 1 / -1; }
+      #sub-mp-inet .im-browser-tab td:nth-child(1) { grid-area: 1 / 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; }
+      #sub-mp-inet .im-browser-tab td:nth-child(2) { grid-area: 2 / 1; }
+      #sub-mp-inet .im-browser-tab td:nth-child(3) { grid-area: 2 / 2; text-align: right; }
+      #sub-mp-inet .im-browser-tab td:nth-child(4) { grid-area: 2 / 3; width: 22px; text-align: right; }
+      #sub-mp-inet .im-browser-tab td:nth-child(5) { grid-area: 1 / 2 / 2 / 4; text-align: right; }
+      #sub-mp-inet .im-browser-tab td:nth-child(6) { display: none; }
+      #sub-mp-inet .im-browser-tab td:nth-child(7) { grid-area: 1 / 4 / 3 / 5; }
+      #sub-mp-inet .im-browser-tab .im-join-btn { min-width: 92px; }
+      #sub-mp-inet .im-browser-strecke { display: flex; gap: 6px; }
+      #sub-mp-inet .im-browser-mini { width: 32px; height: 20px; }
+      #sub-mp-inet .im-strecke-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      #im-innen > .im-code-zeile { flex: 1 1 auto; margin: 0; }
+      #sub-mp-inet #im-code { font-size: 22px; margin: 0 2px; }
+      #im-innen > #im-plan { display: none; }
+      /* Umbruch nach der ersten Zeile: "Raum verlassen" steht rechts oben, nicht neben dem Startknopf. */
+      #im-innen::after { content: ''; order: 0; flex: 0 0 100%; height: 0; margin-top: -6px; }
+      #im-innen > .row > button { order: 1; }
+      #im-innen > .row > #im-weg { order: 0; }
+      #im-innen > .im-ueberblick { order: 2; flex: 1 1 100%; margin: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+      #im-innen > .im-druck-zeile { order: 3; flex: 1 1 100%; margin: 0; }
+      #im-innen > .im-meister { order: 4; flex: 1 1 100%; margin: 0; }
+      #im-innen > .im-lobby-tab { order: 5; flex: 1 1 100%; margin: 0; }
+      #im-innen > .row > .im-force-gruppe { order: 6; flex: 1 1 100%; }
+      #sub-mp-inet .im-ov-karte { padding: 5px 8px; }
+      #sub-mp-inet .im-ov-v { font-size: 12px; line-height: 1.25; }
+      #sub-mp-inet .im-ov-strecke-zeile { flex-wrap: wrap; gap: 4px 8px; }
+      #sub-mp-inet .im-ov-strecke-zeile > .im-ov-v { flex: 1 1 7em; min-width: 0; }
+      #sub-mp-inet .im-ov-mini { width: 56px; height: 36px; }
+      #sub-mp-inet #im-status:not(:empty) { position: sticky; bottom: 0; z-index: 2; margin-top: 4px !important; padding: 3px 8px; background: rgba(14,16,22,.95); font-size: 12px; }
+    }
     /* v1.9.5: Server und Latenz als farbiger Wert rechts in der Kopfzeile von #im-stand, keine Pille mehr.
        #vf-mp-badge (seit v1.8.266 ohnehin nie sichtbar) gibt es nicht mehr. */
     .race-mp-badge { margin-left: auto; flex: 0 0 auto; color: #e2e8f0; font-variant-numeric: tabular-nums; white-space: nowrap;
@@ -5031,6 +5159,9 @@
     document.head.appendChild(stil);
     // v1.9.5: #im-stand steht im Markup des Cockpits (Zeitenfeld), #vf-mp-badge entfaellt (kein Overlay mehr).
     const kn = (id, fn) => { const b = $(id); if (b) b.addEventListener('click', fn); };
+    imDruckEinrichten();
+    // v1.9.31 BESTELLT: "die anderen Menüs sollen nur über das Multiplayer-Optionen-Submenü erreichbar sein."
+    kn('im-mp-optionen', () => konsoleZeige('options', 'opt-zwei'));
     kn('im-neu', () => imErstellen());
     kn('im-bei', () => imBeitreten());
     kn('im-weg', () => imVerlassen());

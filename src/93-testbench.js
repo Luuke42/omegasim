@@ -1723,6 +1723,7 @@
     padBelegungProbe(aktion, folge, o) {
       const opt = o || {};
       const merkB = JSON.parse(JSON.stringify(bindings));
+      const speicherZurueck = padBelegungSpeicherMerken();
       const merkL = listeningFor;
       try {
         const pad = (achsen, knoepfe) => ({
@@ -1747,6 +1748,7 @@
         bindRuhe = null;
         Object.keys(bindings).forEach((k) => delete bindings[k]);
         Object.keys(merkB).forEach((k) => { bindings[k] = merkB[k]; });
+        speicherZurueck();
       }
     },
 
@@ -1761,6 +1763,7 @@
       const merkB = JSON.parse(JSON.stringify(bindings));
       const merkB2 = JSON.parse(JSON.stringify(bindings2));
       const merkL = listeningFor, merkS = bindEditSpieler;
+      const speicherZurueck = padBelegungSpeicherMerken();
       try {
         const pad = (knopfIndex) => ({
           axes: [0, 0, 0, 0],
@@ -1796,6 +1799,7 @@
         Object.keys(merkB).forEach((k) => { bindings[k] = merkB[k]; });
         Object.keys(bindings2).forEach((k) => delete bindings2[k]);
         Object.keys(merkB2).forEach((k) => { bindings2[k] = merkB2[k]; });
+        speicherZurueck();
       }
     },
     // ---- Die Zustandsansagen, ohne Stimme und ohne Rennen -------------------------

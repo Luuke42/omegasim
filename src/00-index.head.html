@@ -5394,6 +5394,11 @@
   /* v1.8.166: Zeichen fuer ferne Online-Gegner in Rangliste und Ergebnis (97e-echt-online.js). */
   .eo-badge { display: inline-flex; align-items: center; vertical-align: -2px; margin-left: 4px; color: #38bdf8; }
   .eo-badge-mp { color: #34d399; }
+  /* v1.9.32: "faehrt bei dir" / "nur online" in der Rennuebersicht, NPCs der anderen ohne Platz (97f-online-npcs.js). */
+  .eo-wo { display: inline-block; margin-left: 4px; padding: 0 5px; border: 1px dashed #38bdf8; border-radius: 8px; font-size: 10px;
+    line-height: 1.4; font-weight: 400; color: #38bdf8; vertical-align: 1px; white-space: nowrap; }
+  .eo-wo-hier { border: 1px solid var(--muted); color: var(--muted); }
+  .ov-npc-fern { opacity: .8; }
   .gar-id { font-size: 11px; color: var(--muted); font-family: monospace; }
   /* Ein Segmentschalter statt drei einzelner Knoepfe: die drei Rollen schliessen sich
      gegenseitig aus, und drei getrennte Knoepfe sagen das nicht. Zusammengeschoben, mit
@@ -6392,7 +6397,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">1.9.30</span></span>
+        <span class="foot-ver">v<span id="app-version">1.9.43</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -7768,6 +7773,8 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.8</span></b></p>
       <ul class="muted" id="patchnotes-18" style="padding-left:20px; line-height:1.7">
+        <li>Lokaler Zwilling und NPCs der Mitspieler (WIP): Fliegt der Lokale Zwilling von der Bahn, bleibt er nach kurzer Zeit (0,5 bis 1,5 Sekunden) stehen und f&#228;hrt nicht mehr blind weiter. Er meldet &#8222;Zwilling abgeflogen, bitte zur&#252;cksetzen&#8220; und f&#228;hrt ruhig weiter, sobald er wieder die Bahn liest (sonst kurz sch&#252;tteln). Schneidet der Online-Gegner nur kurz eine Kurve, f&#228;hrt der Zwilling weiter; erst nach 1,5 Sekunden neben der Bahn zieht er an den Rand. Auf der Karte ist er jetzt der blasse Schatten des Online-Gegners, mit einer d&#252;nnen Linie, wenn beide auseinander liegen. Zeiten kommen immer vom Online-Gegner, die Runde des Zwillings steht nur klein darunter. Ohne Bahn (Ausdruck) steht der Zwilling. Lichtsignale: Scheinwerfer und Bremslicht schnell im Wechsel = abgeflogen; ruhig im Wechsel = wartet am Rand, der Gegner ist neben der Bahn; dunkel mit zwei kurzen Blitzen alle 2 Sekunden = wartet auf den Gegner; Doppelblitz beim Losfahren = es geht weiter. Neu: NPCs anderer Spieler erscheinen auf der Karte (hohl, mit Ring) und beim virtuellen Fahren mit Schild, ohne Kollision. In der Renn&#252;bersicht steht an jedem Auto &#8222;f&#228;hrt bei dir&#8220; oder &#8222;nur online&#8220;. Alle Mitspieler brauchen daf&#252;r diese Version.</li>
+        <li>Online-R&#228;ume gibt es jetzt auch f&#252;r echte Rennen auf einer ausgedruckten Strecke (WIP): Beim Erstellen gibst du den Namen der Strecke an und, wenn du willst, ein Foto vom Handy. Beides sehen die Mitspieler im Raum. Das Foto wird vorher verkleinert, enth&#228;lt keine Ortsdaten und liegt nur so lange im Arbeitsspeicher des EU-Servers, wie es den Raum gibt. Wer virtuell f&#228;hrt, bekommt in so einem Raum einen Hinweis statt einer falschen Strecke. Der Mehrspieler-Knopf f&#252;hrt jetzt direkt zum Online-Mehrspieler, die Wege &#252;ber App und PC findest du unter Optionen &gt; Mehrspieler. Auf dem Handy im Querformat passt die Seite jetzt: alles Wichtige steht in der ersten Zeile, die Raumoptionen sind eingeklappt und die Kn&#246;pfe sind gr&#246;&#223;er.</li>
         <li>Virtuelle G&#228;ste in einem echten Rennen fahren automatisch Pacejka (WIP): F&#228;hrt der Host im Internet-Multiplayer echte Autos und jemand tritt virtuell bei, f&#228;hrt der virtuelle Gast in diesem Raum automatisch "Pacejka (wie echte CH Autos)", damit der Lokale Zwilling des Hosts mithalten kann. Das gilt auch beim Einsteigen in ein laufendes Rennen und wenn der Host Einstellungen &#228;ndert. Die eigene Handling-Wahl des Gasts bleibt unver&#228;ndert und gilt wieder au&#223;erhalb des Raums. Hubschrauber und Flugzeug fahren wie gew&#228;hlt. Der Raum&#252;berblick nennt die Regel, und in der virtuellen Garage steht Handling im Raum als erzwungen. &#196;ltere App-Versionen laufen unver&#228;ndert weiter.</li>
         <li>Lokaler Zwilling synchroner (WIP): Das Zwillingsauto folgt im Internet-Mehrspieler jetzt der hochgerechneten Lage deines Partners im selben Moment statt seiner Lage von vor 0,1 bis 2 Sekunden. Es lernt seine eigene Reaktionszeit (Bluetooth und Motor) und bremst oder beschleunigt um diese Zeit fr&#252;her, wenn der Partner ungewohnt bremst. &#220;ber den EU-Server und P2P liegt der Versatz in der Simulation im Mittel unter 0,1 s (vorher rund 0,1 s mit festem Nachlauf), &#252;ber das Apps-Script-Relais bei etwa 0,2 s statt 1,1 s. Beim langsamen Relais kann der Zwilling nach einer pl&#246;tzlichen Vollbremsung des Partners kurz vorbeirollen und wartet dann. Der aktuelle Versatz steht in der Zwillingszeile des Mehrspieler-Stands ("Versatz 0,12 s"). Weiterhin nie schneller als das sichere Profil, Randhalt bei Abflug des Partners bleibt.</li>
         <li>Drivatare verbessert (WIP): "Online-Drivatare laden" findet jetzt auch die Community- und Challenge-Zeiten der gelegten Strecke (auch gespiegelt), nicht nur die Streckenzeiten. Jeder Drivatar hat einen eigenen Fahrcharakter aus der Spur der Person: wo sie sp&#228;t bremst oder fr&#252;h Gas gibt, und wie stark ihre Runden streuen. Echte NPCs werden dadurch nie schneller als das MAX-Profil, im Mittel fahren echte und virtuelle NPCs weiter die Zielzeit. Im Rennstand steht der Name der Person neben dem Helm, in der Startaufstellung mit Herkunft (Challenge, Community, Streckenzeiten), im virtuellen Fahren zeigt die Moduszeile den Drivatar vor dir. Das KI-Fenster nennt Herkunft, Brems-/Gaspunkte und Streuung. Mit dem neu bereitgestellten Apps Script l&#228;dt alles in einer Abfrage.</li>
@@ -11261,9 +11268,24 @@
       <div id="im-aussen">
         <div class="row" style="gap:10px; flex-wrap:wrap; align-items:flex-end">
           <button type="button" class="primary" id="im-neu">Raum erstellen</button>
-          <label class="small">Raumname <input type="text" id="im-raumname" maxlength="24" autocomplete="off" placeholder="optional" data-preset-skip></label>
-          <label class="small im-pub-wahl"><input type="checkbox" id="im-pub" checked> &Ouml;ffentlich</label>
+          <!-- v1.9.31: nur im Querformat auf dem Handy sichtbar, klappt alles Folgende bis zum Raumcode auf und zu. -->
+          <button type="button" id="im-opt-knopf" aria-expanded="false">Raumoptionen</button>
+          <label class="small im-vor-opt">Raumname <input type="text" id="im-raumname" maxlength="24" autocomplete="off" placeholder="optional" data-preset-skip></label>
+          <label class="small im-pub-wahl im-vor-opt"><input type="checkbox" id="im-pub" checked> &Ouml;ffentlich</label>
         </div>
+        <!-- v1.9.31 BESTELLT: "Mach es so, dass ich auch einen Raum für ein echtes Rennen mit Ausdruck anlegen kann."
+             Name und Foto der Ausdruckstrecke (97bz-raum-ausdruck.js). -->
+        <div class="im-zwang-box im-druck-box" id="im-druck-box">
+          <div class="im-druck-kopf"><label class="small im-force"><input type="checkbox" id="im-druck-an" data-preset-skip> Echtes Rennen auf Ausdruck</label> <span class="wip-tag">WIP</span></div>
+          <div class="im-druck-felder" id="im-druck-felder" hidden>
+            <label class="small">Name der Ausdruckstrecke <input type="text" id="im-druck-name" maxlength="40" autocomplete="off" data-preset-skip></label>
+            <button type="button" id="im-foto-knopf">Foto der Strecke</button>
+            <button type="button" class="im-foto-knopf" id="im-foto-mini" aria-label="Foto vergrößern" hidden><img alt=""></button>
+            <button type="button" id="im-foto-weg" hidden>Foto entfernen</button>
+            <span class="muted" id="im-foto-info" data-i18n-skip></span>
+          </div>
+        </div>
+        <input type="file" id="im-foto-datei" accept="image/*" hidden>
         <!-- v1.8.267 BESTELLT: Optionen vor dem Erstellen, was fuer alle erzwungen wird (Strecke immer identisch). -->
         <div class="im-zwang-box" id="im-zwang-vorher">
           <div class="im-zwang-kopf"><span>F&uuml;r alle erzwingen</span> <span class="im-badge">Strecke: immer identisch</span> <span class="im-vorher-strecke" id="im-vorher-strecke" data-i18n-skip></span></div>
@@ -11276,8 +11298,10 @@
           </div>
         </div>
         <div class="row" style="gap:10px; flex-wrap:wrap; align-items:flex-end; margin-top:8px">
-          <label class="small">Raumcode <input type="text" id="im-code-feld" maxlength="7" autocomplete="off" data-i18n-skip data-preset-skip></label>
+          <label class="small im-code-wahl">Raumcode <input type="text" id="im-code-feld" maxlength="7" autocomplete="off" placeholder="Raumcode" data-preset-skip></label>
           <button type="button" id="im-bei">Raum beitreten</button>
+          <!-- v1.9.31 BESTELLT: "die anderen Menüs sollen nur über das Multiplayer-Optionen-Submenü erreichbar sein." -->
+          <button type="button" id="im-mp-optionen">Mehrspieler-Optionen</button>
         </div>
         <!-- v1.8.162 BESTELLT: Server-Browser mit Status und Rennfortschritt. -->
         <div class="im-browser" id="im-browser">
@@ -11297,12 +11321,19 @@
         <div class="muted" id="im-plan" data-i18n-skip></div>
         <!-- v1.8.162/v1.8.267 BESTELLT: Strecke (mit Layout-Vorschau), Fahrzeugeinstellungen und Rennueberblick im Raum anzeigen. -->
         <div class="im-ueberblick" id="im-ueberblick" data-i18n-skip>
-          <div class="im-ov-karte"><div class="im-ov-k" id="im-ov-k-strecke">Strecke</div><div class="im-ov-strecke-zeile"><span class="im-ov-mini" id="im-ov-strecke-mini" hidden></span><div class="im-ov-v" id="im-ov-strecke">&ndash;</div></div></div>
+          <div class="im-ov-karte"><div class="im-ov-k" id="im-ov-k-strecke">Strecke</div><div class="im-ov-strecke-zeile"><span class="im-ov-mini" id="im-ov-strecke-mini" hidden></span><button type="button" class="im-foto-knopf" id="im-ov-foto" aria-label="Foto vergrößern" hidden><img alt=""></button><div class="im-ov-v" id="im-ov-strecke">&ndash;</div></div><div class="im-ov-foto-info" id="im-ov-foto-info" hidden></div></div>
           <div class="im-ov-karte"><div class="im-ov-k" id="im-ov-k-auto">Fahrzeugeinstellungen</div><div class="im-ov-v" id="im-ov-auto">&ndash;</div></div>
           <div class="im-ov-karte"><div class="im-ov-k" id="im-ov-k-rennen">Renn&uuml;berblick</div><div class="im-ov-v" id="im-ov-rennen">&ndash;</div></div>
         </div>
+        <!-- v1.9.31: Raum auf Ausdruck: wer was braucht, umstellen, Foto des Hosts. -->
+        <div class="im-druck-zeile" id="im-druck-zeile" data-i18n-skip hidden>
+          <span id="im-druck-text"></span>
+          <button type="button" id="im-druck-um" hidden></button>
+          <button type="button" id="im-in-foto" hidden></button>
+          <button type="button" id="im-in-foto-weg" hidden></button>
+        </div>
         <div class="im-meister" id="im-meister" hidden data-i18n-skip></div>
-        <table class="cm-tab"><thead><tr><th></th><th>Fahrer</th><th>Fahrt</th><th>Auto</th><th>Strecke</th><th>Verbindung</th></tr></thead>
+        <table class="cm-tab im-lobby-tab"><thead><tr><th></th><th>Fahrer</th><th>Fahrt</th><th>Auto</th><th>Strecke</th><th>Verbindung</th></tr></thead>
           <tbody id="im-lobby" data-i18n-skip></tbody></table>
         <div class="row" style="gap:10px; flex-wrap:wrap; align-items:center; margin-top:8px">
           <button type="button" class="primary" id="im-start">Rennen für alle starten</button>

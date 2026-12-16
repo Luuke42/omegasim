@@ -107,6 +107,7 @@
     if (typeof renntypPopupOffen === 'function' && renntypPopupOffen()) return $('renntyp-popup');
     // Die Mehrspieler-Anzeige "Info-Screen" liegt ueber allem (v0.8.41): sonst lief die Auswahl
     // unsichtbar darunter weiter.
+    if ($('im-foto-gross')) return $('im-foto-gross');   // v1.9.31: Foto der Ausdruckstrecke (97bz-raum-ausdruck.js)
     const mi = $('mp-info');
     if (mi && !mi.hidden) return mi;
     const mr = $('mp-ready-screen');

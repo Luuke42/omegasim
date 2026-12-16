@@ -657,23 +657,33 @@
   // zwei Geräten steht noch aus - die Zustandsübertragung ist damit belegt, das Zusammenspiel
   // von Host und mehreren Fahrern plus Ghosts auf der Strecke bleibt Hardware-verifikation.
   function mpPositionen() {
-    let marken = ((typeof trackCarMarks === 'function') ? trackCarMarks() : [])
+    const alle = (typeof trackCarMarks === 'function') ? trackCarMarks() : [];
+    let marken = alle
       // v1.8.166/v1.8.249: WLAN-Gegner senden ihren Punkt selbst an den Host (kein Doppelpunkt auf dem Info-Screen),
       // und lokale Zwillingsautos (zwilling: true) spiegeln nur einen ohnehin gemeldeten Gegner;
       // Internet-Multiplayer-Gegner (quelle 'im') gehen mit g:1 durch, damit auch ein lokaler Info-Screen sie zeigt.
       .filter((m) => m && m.index !== null && m.index !== undefined && !m.zwilling && !(m.fern && m.quelle === 'mp'));
+    if (typeof eoNpcWlanPunkte === 'function') marken = marken.concat(eoNpcWlanPunkte());   // v1.9.32: virtuelle NPCs (97f)
     // v1.8.130: die eigene Probe fuer die Mitspieler-Autos (97d-wlan-geister.js) haengt als Feld w am EIGENEN
     // Punkt, der dafuer vorne steht (der PC-Host behaelt nur 8). Kein eigener Eintrag: ein Info-Screen, auch einer
     // alter Fassung, zeichnet also keinen zusaetzlichen Punkt, und alte Telefone lesen w nicht.
     if (typeof mgPunktMitProbe === 'function') marken = mgPunktMitProbe(marken);
+    // v1.9.32: der Zwilling geht NICHT als eigener Punkt raus (ein alter Info-Screen zeichnete ihn als weiteres Auto), sondern als
+    // Feld zw am ersten Punkt: { i, f, p: Kennung des Vorbilds }. Ein neuer Info-Screen malt daraus den Schatten (mpiHolen).
+    const zw = alle.filter((m) => m && m.zwilling).slice(0, 4)
+      .map((m) => ({ i: m.index, f: Math.round((m.phase || 0) * 1000) / 1000, p: String(m.onlineId || '').slice(0, 60) }));
     return marken.slice(0, 8)
-      .map((m) => {
+      .map((m, k) => {
         const o = { i: m.index, f: Math.round((m.phase || 0) * 1000) / 1000,
                     c: m.farbe || '#ffffff',
                     k: String(m.rolle === 'player' ? (mp.name || m.kuerzel || '') : (m.kuerzel || ''))
                          .slice(0, 3),
                     g: (m.rolle === 'ghost' || m.rolle === 'online') ? 1 : 0 };
         if (m.w) o.w = m.w;
+        // v1.9.32: nur weitergereicht (o: 1, faehrt nicht hier), und Runden/Zeiten der eigenen NPCs (97f-online-npcs.js).
+        if (m.fern) { o.o = 1; if (zw.length) o.p = String(m.onlineId || '').slice(0, 60); }
+        if (k === 0 && zw.length) o.zw = zw;
+        if (m.nRunden) { o.n = m.nRunden; o.l = m.nLetzte || 0; o.b = m.nBeste || 0; }
         return o;
       });
   }
@@ -1288,6 +1298,13 @@
         if (p && p.w && typeof p.w.c === 'string' && p.w.c !== gezeigt) return;
         const schl = f.id + ':' + k;
         gesehen.add(schl);
+        // v1.9.32: der Lokale Zwilling dieses Telefons als Schatten seines Vorbilds (Feld zw, siehe mpPositionen).
+        (Array.isArray(p.zw) ? p.zw.slice(0, 4) : []).forEach((z, j) => {
+          const zs = schl + ':zw' + j, zOrt = (Number(z && z.i) || 0) + Math.max(0, Math.min(0.999, Number(z && z.f) || 0));
+          gesehen.add(zs);
+          const zAlt = mpi.spur.get(zs);
+          if (!zAlt || t0 > zAlt.t + 50) mpi.spur.set(zs, { ort: zOrt, t: t0, v: 0, c: '#ffffff', k: '', g: 1, zw: String((z && z.p) || '') });
+        });
         const ort = (p.i || 0) + Math.max(0, Math.min(0.999, p.f || 0));
         const alt = mpi.spur.get(schl);
         let v = 0;
@@ -1301,7 +1318,7 @@
         // Nur ein NEUER Bericht zaehlt (derselbe kann zweimal abgeholt werden). Steht das
         // Auto, ist v = 0, und der Punkt bleibt stehen.
         if (!alt || t0 > alt.t + 50) {
-          mpi.spur.set(schl, { ort, t: t0, v, c: p.c, k: p.k, g: p.g });
+          mpi.spur.set(schl, { ort, t: t0, v, c: p.c, k: p.k, g: p.g, id: p.p ? String(p.p) : (!p.g ? 'mp:' + f.id : '') });
         }
       });
     });
@@ -1369,8 +1386,11 @@
       let ort = s.ort + s.v * dt;
       ort = ((ort % mpi.n) + mpi.n) % mpi.n;
       const i = Math.floor(ort);
-      marken.push({ index: i, phase: ort - i, farbe: s.c, kuerzel: s.k, quer: 0 });
+      marken.push({ index: i, phase: ort - i, farbe: s.c, kuerzel: s.k, quer: 0, onlineId: s.zw || s.id || '', zwilling: !!s.zw });
     });
+    // v1.9.32: Schatten in der Farbe seines Vorbilds und unter allen Autos.
+    marken.forEach((m) => { const v = m.zwilling ? marken.find((x) => !x.zwilling && x.onlineId === m.onlineId) : null; if (v) m.farbe = v.farbe; });
+    marken.sort((a, b) => (b.zwilling ? 1 : 0) - (a.zwilling ? 1 : 0));
     karteAutosSetzen(svg, mpi.geo, marken);
   }
 

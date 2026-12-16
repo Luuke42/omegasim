@@ -138,6 +138,8 @@
     // Raumgestalter offen: die Zurueck-Taste schliesst ihn (v0.9.45, "komme nicht mehr raus").
     if (typeof raumDsOffen === 'function' && raumDsOffen()) { raumDsSchliessen(); return true; }
     if ($('mp-info') && !$('mp-info').hidden && typeof mpiStop === 'function') { mpiStop(); return true; }
+    // v1.9.31: ein grosses Bild (Strecke, Foto der Ausdruckstrecke) geht zuerst zu.
+    if (typeof streckenbildOffen === 'function' && streckenbildOffen()) { streckenbildZu(); return true; }
     // v1.0.22: die Zurueck-Taste schliesst auch die Meisterschaft (vorher kam man nur ueber das Kreuz raus).
     if (typeof meisterOffen === 'function' && meisterOffen()) { meisterSchliessen(); return true; }
     const imEditor = document.body.classList.contains('track-fs');
@@ -223,10 +225,12 @@
     const tab = kAktiverTab();
     const tp = document.querySelector('.tabpage.active');
     if (!tp || tab === 'home' || tab === 'race') return null;
+    // v1.9.31 BESTELLT: "Außerdem soll das Multiplayermenü direkt zum online multiplayer gehen und die anderen Menüs sollen
+    // nur über das Multiplayer-Optionen-Submenü erreichbar sein." Keine zweite Leiste mehr mit den drei Wegen.
+    if (tab === 'mp') return null;
     const offen = tp.querySelector('.subpage.on');
     if (offen) {
       const kacheln = [...(tab === 'info' ? document.querySelectorAll('#sub-home-options .misc-tile.info-open')
-                                          : tab === 'mp' ? document.querySelectorAll('#sub-opt-zwei .mp-wege .misc-tile.subpage-open')
                                           : tp.querySelectorAll('.subpage-home .misc-tile.subpage-open'))]
         .filter((k) => !k.hidden && !(document.body.classList.contains('opt-einfach') && k.classList.contains('opt-erw')));
       if (kacheln.length >= 2) {

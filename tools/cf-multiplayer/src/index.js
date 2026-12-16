@@ -20,6 +20,11 @@ const MAX_PLAYERS = 8;
 const MAX_ROOMS_INDEX = 40;
 const MAX_WS_BYTES = 4096;
 const MAX_HTTP_BYTES = 12000;
+// v1.9.31: optional photo of a printed track ("Ausdruck" rooms). One small JPEG per room, RAM only, HTTP on demand,
+// never part of room broadcasts, the room list or position frames. Deleted together with the room.
+const MAX_PHOTO_CHARS = 64000;   // length of the data URL
+const MAX_PHOTO_BODY = MAX_PHOTO_CHARS + 400;
+const PHOTO_SET_MS = 1500;       // min. gap between two photo uploads per room
 const ROOM_IDLE_MS = 3600_000;   // 1 hour inactivity cleanup
 const HOST_GRACE_MS = 15_000;    // 15 s unexpected host disconnect reconnect grace
 const LOBBY_THROTTLE_MS = 5_000; // throttle LobbyDO updates during active races
@@ -226,6 +231,12 @@ function sanitizeNum(x, min, max) {
   return Number.isFinite(v) ? Math.max(min, Math.min(max, v)) : null;
 }
 
+// Only a plain JPEG data URL (base64 of FF D8 FF ...) is accepted, '' otherwise.
+function sanitizePhoto(x) {
+  if (typeof x !== 'string' || x.length > MAX_PHOTO_CHARS) return '';
+  return /^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(x) ? x : '';
+}
+
 function sanitizeInfo(i) {
   i = i && typeof i === 'object' ? i : {};
   return {
@@ -323,6 +334,8 @@ function extractTrackMeta(raum) {
   try {
     const x = raum.plan && raum.plan.x ? JSON.parse(raum.plan.x) : null;
     if (x && x.st) {
+      // v1.9.31: printed track (x.st.d): only a name, there is no track code.
+      if (x.st.d) return { name: sanitizeText(x.st.n, 40), tc: '', tf: '', dr: 1 };
       name = sanitizeText(x.st.n || x.st.f || '', 32);
       if (x.st.f) tf = sanitizeText(x.st.f, 24);
       else if (x.st.c) tc = sanitizeText(x.st.c, 120);
@@ -381,6 +394,8 @@ function buildLobbyEntry(raum, now) {
     track: tm.name,
     tc: tm.tc,
     tf: tm.tf,
+    dr: tm.dr ? 1 : 0,
+    ft: tm.dr && raum.foto && raum.foto.daten ? 1 : 0,
     n: pids.length,
     max: MAX_PLAYERS,
     m: host.info && host.info.m === 'v' ? 'v' : 'r',
@@ -394,9 +409,9 @@ function buildLobbyEntry(raum, now) {
   };
 }
 
-async function readJsonBody(request) {
+async function readJsonBody(request, maxBytes = MAX_HTTP_BYTES) {
   const text = await request.text();
-  if (text.length > MAX_HTTP_BYTES) return { err: 'zu gross', status: 413 };
+  if (text.length > maxBytes) return { err: 'zu gross', status: 413 };
   if (!text) return { data: {} };
   try {
     const parsed = JSON.parse(text);
@@ -480,6 +495,8 @@ export class LobbyDO extends DurableObject {
           track: e.track || '',
           tc: e.tc || '',
           tf: e.tf || '',
+          dr: e.dr ? 1 : 0,
+          ft: e.ft ? 1 : 0,
           n: e.n || 0,
           max: e.max || MAX_PLAYERS,
           m: e.m === 'v' ? 'v' : 'r',
@@ -541,6 +558,7 @@ export class RoomDO extends DurableObject {
     this.lastLobbyPush = 0;
     this.hostOfflineAt = 0;
     this.closing = false;
+    this.lastPhotoAt = 0;
     this.buckets = new WeakMap();
     this.replacedSockets = new WeakSet();
   }
@@ -719,6 +737,8 @@ export class RoomDO extends DurableObject {
       pub: r.pub !== false,
       rname: r.rname || '',
       erstellt: r.erstellt || 0,
+      // Version of the track photo (0 = none); the photo itself is fetched on demand via POST /rooms/<code>/foto.
+      foto: r.foto && r.foto.daten ? r.foto.ver : 0,
       spieler
     };
   }
@@ -816,6 +836,7 @@ export class RoomDO extends DurableObject {
     this.hostOfflineAt = 0;
     this.lastActivity = 0;
     this.lastLobbyPush = 0;
+    this.lastPhotoAt = 0;
 
     if (code) await this.removeFromLobby(code);
     if (this.ctx && this.ctx.storage && typeof this.ctx.storage.deleteAlarm === 'function') {
@@ -981,6 +1002,39 @@ export class RoomDO extends DurableObject {
         await this.removeGuest(pid);
       }
       return Response.json({ ok: true, zeit: now });
+    }
+
+    // v1.9.31: track photo. Body { pid, tok, foto } sets it (host only, '' removes it), { pid, tok } returns it (members only).
+    if (request.method === 'POST' && url.pathname === '/foto') {
+      const body = await readJsonBody(request, MAX_PHOTO_BODY);
+      if (body.err) return Response.json({ ok: false, fehler: body.err, zeit: now }, { status: body.status });
+      if (!this.raum) return Response.json({ ok: false, fehler: 'Raum nicht gefunden', weg: true, zeit: now }, { status: 404 });
+      const d = body.data;
+      const pid = String(d.pid || '');
+      const p = this.raum.spieler[pid];
+      if (!p || p.tok !== String(d.tok || '')) {
+        return Response.json({ ok: false, fehler: 'nicht im Raum', weg: true, zeit: now }, { status: 403 });
+      }
+      if (d.foto === undefined) {
+        const f = this.raum.foto;
+        return Response.json({ ok: true, ver: f && f.daten ? f.ver : 0, foto: f ? f.daten : '', zeit: now });
+      }
+      if (this.raum.fest || pid !== this.raum.host) {
+        return Response.json({ ok: false, fehler: 'nur der Host', zeit: now }, { status: 403 });
+      }
+      if (this.lastPhotoAt && now - this.lastPhotoAt < PHOTO_SET_MS) {
+        return Response.json({ ok: false, fehler: 'zu schnell', zeit: now });
+      }
+      const daten = d.foto === '' ? '' : sanitizePhoto(d.foto);
+      if (d.foto !== '' && !daten) return Response.json({ ok: false, fehler: 'Foto ungueltig', zeit: now }, { status: 400 });
+      this.lastPhotoAt = now;
+      this.lastActivity = now;
+      // The version is the server time, so a re-upload after hibernation never reuses an old number.
+      this.raum.foto = daten ? { ver: now, daten } : null;
+      this.broadcast({ t: 'raum', raum: this.publicRoom(now), zeit: now });
+      await this.syncLobby(now, true);
+      await this.updateAlarm(now);
+      return Response.json({ ok: true, ver: daten ? now : 0, zeit: now });
     }
 
     if (request.method === 'GET' && url.pathname === '/ws') {
@@ -1350,6 +1404,22 @@ export default {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(Object.assign({}, body.data, { code }))
+      });
+      const data = await res.json();
+      return jsonRes(data, res.status);
+    }
+
+    const fotoMatch = path.match(/^\/rooms\/([^/]+)\/foto$/);
+    if (request.method === 'POST' && fotoMatch) {
+      const code = normCode(decodeURIComponent(fotoMatch[1]));
+      if (!code) return jsonRes({ ok: false, fehler: 'Code ungueltig', zeit: now }, 400);
+      const body = await readJsonBody(request, MAX_PHOTO_BODY);
+      if (body.err) return jsonRes({ ok: false, fehler: body.err, zeit: now }, body.status);
+      const room = euStub(env.ROOM, 'room:' + code);
+      const res = await room.fetch('https://room/foto', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body.data)
       });
       const data = await res.json();
       return jsonRes(data, res.status);

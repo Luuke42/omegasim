@@ -51,6 +51,39 @@
   const EO_KAL_SYNC_TEILE = 0.6;    // Grundtempo nur kalibrieren, solange der Zwilling so nah am Partner ist (nicht beim Aufholen)
   const EO_KP_RELAIS = 0.7;          // Anteil von EO_KP bei alten Proben (Relais): sanfteres Folgen
 
+  // v1.9.32 BESTELLT: "Lokaler Zwilling klappt noch nicht gut. Der Zwilling sollte, wenn er von der Bahn fliegt, unbedingt
+  // stehen bleiben. Er sollte, wenn das Vorbild kurz von der Bahn fährt (z.B. eine Kurve schneidet), nicht sofort anhalten.
+  // Wenn er wartet, dass das Vorbild eine Runde fährt, soll er Lichtsignale machen. Er soll im Streckenlayout angezeigt
+  // werden als "Schatten" des Vorbildes."
+  //
+  // LICHTSIGNALE DES ZWILLINGS (alle am echten Auto, Byte 14; hier steht die ganze Liste):
+  //   Abgeflogen       Scheinwerfer und Bremslicht im Wechsel, SCHNELL (260 ms, wie jeder geparkte NPC, 90-ghosts.js)
+  //   Randhalt         Scheinwerfer und Bremslicht im Wechsel, RUHIG (EO_WARN_BLINK_MS 420 ms): Vorbild neben der Bahn
+  //   Wartet           dunkel, alle EO_WARTE_PERIODE_MS (2 s) zwei kurze Blitze der Scheinwerfer, nie Bremslicht
+  //   Wiederanfahrt    einmaliger Doppelblitz nach dem Randhalt (dunkle Luecken im Dauerlicht, EO_WIEDER_BLINK_MS)
+  //   Normale Fahrt    Dauerlicht, dazu Bremslicht und Lichthupe des Vorbilds
+  //   Gelbe Flagge     Scheinwerfer und Bremslicht alle 520 ms wie alle NPCs (hat Vorrang)
+  const EO_AB_GNADE_MS = 1500;       // so lange muss das Vorbild durchgehend "neben der Bahn" melden, bevor der Randhalt beginnt
+  const EO_AB_STILL_MS = 600;        // virtuelles Vorbild: neben der Bahn UND so lange ohne Fortschritt = wirklich stehen geblieben
+  const EO_WARTE_PERIODE_MS = 2000;  // Wartesignal: Abstand der Doppelblitze
+  const EO_WARTE_BLITZ_MS = 140;     // Wartesignal: Laenge eines Blitzes (an, aus, an)
+  const EO_WARTE_NACH_MS = 500;      // kuerzere Halte (Bremsen hinter dem Vorbild) blinken nicht
+  // Eigener Abgangsmelder des Zwillings (eoAbflugTakt): gezaehlt wird nur Zeit, in der er GAS bekommt und 0x00 liest.
+  const EO_OFF_GERADE_MS = 500;      // laengste 0x00-Luecke auf sauberen Runden: 174 ms (gemessen, siehe GHOST_OFFTRACK_CONFIRM_MS)
+  const EO_OFF_KURVE_MS = 900;
+  const EO_OFF_HAARNADEL_MS = 1400;  // dort faehrt er an der Leseschwelle (0,35) und liest auch auf der Bahn 0x00
+  const EO_OFF_RAST_MS = 250;        // der Kachelzaehler rast: sicher auf dem Teppich
+  const EO_OFF_ANFAHR_MS = 1500;     // nach Start oder Stillstand: so lange darf er fahren, bis er das erste Teil liest
+  const EO_OFF_STUMM_MS = 2200;      // gar keine Meldung mehr (Dach, Funk weg), obwohl er fahren soll
+  const EO_OFF_LESEGAS = 0.33;       // ab diesem Ziel faehrt er schnell genug, um auf der Bahn Codes zu lesen
+  const EO_BLIND_MS = 220;           // liest er so lange nichts, holt er nicht mehr auf (EO_BLIND_TEMPO)
+  const EO_BLIND_TEMPO = 0.40;       // knapp ueber der Leseschwelle (GHOST_LESE_SCHUB): auf der Bahn liest er damit wieder
+  const EO_ZURUECK_MS = 700;         // so lange gueltige Codes nach dem Zuruecksetzen, dann faehrt er von selbst weiter
+  const EO_ZURUECK_RUHE_MS = 1200;   // fruehestens so lange nach dem Abflug (ausrollen, Hand weg)
+  const EO_RUHIG_AB_MS = 4000;       // ruhige Wiederanfahrt nach einem Abflug ...
+  const EO_RUHIG_MS = 1500;          // ... und nach Randhalt oder laengerem Warten: hoechstens EO_RUHIG_PLUS ueber dem Grundtempo
+  const EO_RUHIG_PLUS = 0.05;
+
   const eo = {
     liste: [],         // aktuelle ferne Echt-Gegner mit frischen Positionsproben auf derselben Strecke
     nachId: {},        // key -> Eintrag (behaelt geglaetteten Ort ueber Takte)
@@ -72,8 +105,30 @@
     if (el) return !!el.checked;
     try { return localStorage.getItem(EO_ZWILLING_STORE) !== '0'; } catch (e) { return true; }
   }
+  // v1.9.32 BESTELLT: "Lokaler Zwilling sollte außerdem nicht aktiv sein bei Rennen ohne Bahn." Im Ausdruck-Modus haelt sich
+  // kein Auto selbst auf der Bahn und es gibt keinen Kachelzaehler, dem er folgen koennte. Die Rolle bleibt, er steht nur.
+  function eoAufBahn() {
+    return typeof trackMode === 'undefined' || trackMode === 'on';
+  }
   function eoZwillingAktiv() {
-    return eoOptionAn() && eoZwillingAn();
+    return eoOptionAn() && eoZwillingAn() && eoAufBahn();
+  }
+  // Aus applyScanMode (50-drive.js) beim Wechsel Bahn <-> Ausdruck: anhalten bzw. im laufenden Rennen wieder losfahren.
+  function eoBahnModusGewechselt() {
+    if (typeof garage === 'undefined' || !Array.isArray(garage)) return;
+    if (!eoAufBahn()) eoZwillingeAnhalten();
+    else if (eoZwillingAktiv()) eoZwillingeStarten();
+    if (garage.some((c) => c && c.role === 'online') && typeof renderGarage === 'function') {
+      try { renderGarage(); } catch (e) { /* egal */ }
+    }
+  }
+  function eoZwillingeStarten() {
+    if (typeof raceState === 'undefined' || !(raceState === 'racing' || raceState === 'finishing') || typeof startGhost !== 'function') return;
+    for (const c of garage) {
+      if (c && c.role === 'online' && c.device && !(c.ghost && c.ghost.running)) {
+        try { startGhost(c); } catch (e) { /* egal */ }
+      }
+    }
   }
   function eoZwillingeAnhalten() {
     if (typeof garage === 'undefined' || !Array.isArray(garage) || typeof stopGhost !== 'function') return;
@@ -102,15 +157,7 @@
     const el = typeof $ === 'function' ? $('on-echt-zwilling') : null;
     if (el && el.checked !== v) el.checked = v;
     if (!v) eoZwillingeAnhalten();
-    else if (eoOptionAn() && typeof garage !== 'undefined' && Array.isArray(garage)
-             && typeof raceState !== 'undefined' && (raceState === 'racing' || raceState === 'finishing')
-             && typeof startGhost === 'function') {
-      for (const c of garage) {
-        if (c && c.role === 'online' && c.device && !(c.ghost && c.ghost.running)) {
-          try { startGhost(c); } catch (e) { /* egal */ }
-        }
-      }
-    }
+    else if (eoZwillingAktiv() && typeof garage !== 'undefined' && Array.isArray(garage)) eoZwillingeStarten();
     if (typeof renderGarage === 'function') { try { renderGarage(); } catch (e) { /* egal */ } }
   }
   (function eoOptionInit() {
@@ -134,6 +181,7 @@
     eo.letzteUhr = 0;
     eo.syncAt = 0;
     eo.grund = [];
+    if (typeof eoNpcZuruecksetzen === 'function') eoNpcZuruecksetzen();   // v1.9.32
   }
 
   function eoEsc(x) {
@@ -296,7 +344,8 @@
   // Ein Takt der Sync-Prognose: e.syncOrt / e.syncRate = geglaettete Partnerlage zur WAHREN Jetzt-Zeit (abgeglichene
   // Uhren, Probenzeit in der Uhr der Quelle, also inklusive Einweg-Latenz). Hochrechnung gedeckelt je Weg (P2P/EU kurz,
   // Relais laenger); aeltere Proben halten die Prognose an (sanftes Folgen). Korrekturen verteilen sich ueber
-  // EO_SYNC_TAU_*; e.ort (Karte, Rangliste) bleibt unveraendert. Partner abseits: Prognose friert ein.
+  // EO_SYNC_TAU_*; e.ort (Karte, Rangliste) bleibt unveraendert. Partner BESTAETIGT abseits: Prognose friert ein; waehrend der
+  // Gnade (v1.9.32, eoAbseitsEntprellen) laeuft sie mit seinem letzten Tempo bzw. Profil weiter.
   function eoSyncSchritt(e, g, tNow, d, n, mono, istAbseits) {
     const P = g.proben, b = P[P.length - 1];
     if (!b) return;
@@ -306,7 +355,9 @@
     const h = hRoh <= c1 ? hRoh : c1 + tauH * (1 - Math.exp(-(hRoh - c1) / tauH));
     const st = g.echt && g.eoStil && g.eoStil.n === n ? g.eoStil : null;
     let ziel = null;
-    if (g.echt && eoProfilBereit(st, n)) {
+    if (e.abGnade && !istAbseits) {
+      ziel = eoGnadeZiel(e, st, tNow, n);
+    } else if (g.echt && eoProfilBereit(st, n)) {
       ziel = eoVorrechnen(st, b.v, imGeistTempo(g), h, n);
     } else {
       const roh = imGeistZiel(g, b.t + h, frisch);
@@ -331,19 +382,63 @@
     e.syncRate = rate;
   }
 
+  // v1.9.32: "Neben der Bahn" des Vorbilds entprellen. Bis v1.9.31 zog der Zwilling beim ersten abseits-Paket an den Rand, auch
+  // wenn das Vorbild nur eine Kurve schnitt oder kurz nichts las. Jetzt gilt es EO_AB_GNADE_MS lang als "auf der Bahn":
+  // e.abGnade haelt die letzte gute Probe (Ort, Zeit, Tempo) fest, und Karte und Zwilling laufen von dort weiter. Ein virtuelles
+  // Vorbild, dessen Ort weiterlaeuft (Kurve geschnitten), bleibt ganz auf der Bahn; erst ohne Fortschritt zaehlt es.
+  // Gibt das BESTAETIGTE Abseits zurueck.
+  function eoAbseitsEntprellen(e, g, mono, n) {
+    const roh = !!(g.mehr && g.abseits);
+    if (!roh) { e.abSeit = null; e.abGnade = null; e.abVirt = null; return false; }
+    const P = g.proben, b = P[P.length - 1];
+    if (!Number.isFinite(e.abSeit)) {
+      e.abSeit = mono;
+      let gut = null;
+      for (let i = P.length - 1; i >= 0; i--) if (!P[i].abseits) { gut = P[i]; break; }
+      gut = gut || b;
+      const rVor = Math.max(0, Number.isFinite(gut.r) ? gut.r : 0);
+      // Das Tempo kurz vor dem Abseits: die letzte Probe kann schon auslaufen (der Ort steht, sobald kein Teil mehr kommt).
+      e.abGnade = { v: gut.v, t: gut.t, r: rVor < EO_STEHT_RATE ? 0 : Math.max(rVor, 0.8 * (e.rateMittel || 0)) };
+    }
+    if (!g.echt) {
+      const m = e.abVirt || (e.abVirt = { v: b.v, at: mono });
+      if (Math.abs(b.v - m.v) * n > 0.15) { m.v = b.v; m.at = mono; }
+      if (mono - m.at < EO_AB_STILL_MS) { e.abGnade = null; return false; }   // faehrt weiter: seine Proben gelten
+      e.abGnade = null;
+      return true;
+    }
+    if (mono - e.abSeit < EO_AB_GNADE_MS) return false;
+    return true;
+  }
+  // Wo waere das Vorbild zur Zeit tZiel, wenn es nach der letzten guten Probe normal weitergefahren waere?
+  function eoGnadeZiel(e, st, tZiel, n) {
+    const a = e.abGnade;
+    const h = Math.max(0, Math.min(EO_AB_GNADE_MS + 1500, tZiel - a.t));
+    let r = a.r;
+    if (r >= EO_STEHT_RATE && eoProfilBereit(st, n)) r = Math.max(r, 0.9 * (eoProfilRate(st, a.v) || 0));
+    return eoVorrechnen(st, a.v, r, h, n);
+  }
+
   // Ein Zeitschritt fuer den geglaetteten Sollort eines fernen Gegners: interpoliert aus dem
   // Probenpuffer (imGeistZiel mit adaptivem Verzug) und bewegt sich streng monoton (nie rueckwaerts).
   // v1.8.249: Meldet der Partner "neben der Bahn" (g.abseits), friert der Sollort am Abflugteil ein
-  // (statt blind weiterzulaufen), damit Karte und Lokaler Zwilling sofort reagieren.
+  // (statt blind weiterzulaufen), damit Karte und Lokaler Zwilling reagieren (v1.9.32: entprellt, eoAbseitsEntprellen).
   function eoGegnerSchritt(e, g, tNow, dt, n, mono) {
     if (!g || !g.proben || !g.proben.length || !(n >= 3)) return false;
     const verzug = eoAdaptiverVerzug(g, mono);
-    const zielRoh = imGeistZiel(g, tNow - verzug);
+    const istAbseits = eoAbseitsEntprellen(e, g, mono, n);   // v1.9.32: erst nach EO_AB_GNADE_MS
+    const warAbseits = !!e.abseits;
+    const stA = g.echt && g.eoStil && g.eoStil.n === n ? g.eoStil : null;
+    const zielRoh = e.abGnade && !istAbseits ? null : imGeistZiel(g, tNow - verzug);
     // v1.9.5: virtueller Partner (Periode 1, Rundenanteil) -> Teile der eigenen Bahn.
-    const ziel = g.echt ? zielRoh : eoVirtZiel(zielRoh, n);
+    const ziel = e.abGnade && !istAbseits ? eoGnadeZiel(e, stA, tNow - verzug, n) : (g.echt ? zielRoh : eoVirtZiel(zielRoh, n));
     if (!ziel || !Number.isFinite(ziel.v)) return false;
-    const istAbseits = !!(g.mehr && g.abseits);
     e.abseits = istAbseits;
+    // Bestaetigt: der Punkt auf der Karte gehoert an die Stelle des Abflugs, nicht dahin, wohin die Gnade ihn gerechnet hat.
+    if (istAbseits && !warAbseits && e.abGnade && Number.isFinite(e.ort)) {
+      const d0 = e.ort - e.abGnade.v;
+      e.ort -= Math.max(0, d0 - Math.round(d0 / n) * n);
+    }
     const rate = istAbseits ? 0 : Math.max(0, Number.isFinite(ziel.r) ? ziel.r : 0);
     const d = Math.max(0, Math.min(0.25, dt || 0));
     if (e.ort === null || e.ort === undefined) {
@@ -595,6 +690,19 @@
   //   1. Partner neben der Bahn (Zwilling zieht an den Rand / wartet am Rand): ruhiges Warnblinken (Scheinwerfer <-> Bremslicht alle 420 ms).
   //   2. Partner wieder auf der Bahn (Wiederanfahrt): kurzer Doppelblitz der Scheinwerfer (pitBlinkDunkel).
   //   3. Normale Fahrt: spiegelt live Bremslicht und Lichthupe des echten Online-Partners.
+  //   v1.9.32: 4. Er wartet auf das Vorbild: Doppelblitz aus dem Dunkeln alle 2 s. Alle Muster stehen oben bei EO_AB_GNADE_MS.
+  function eoWarteBlitz(seit) {
+    const p = ((seit % EO_WARTE_PERIODE_MS) + EO_WARTE_PERIODE_MS) % EO_WARTE_PERIODE_MS;
+    return p < EO_WARTE_BLITZ_MS || (p >= 2 * EO_WARTE_BLITZ_MS && p < 3 * EO_WARTE_BLITZ_MS);
+  }
+  // Wartet er gerade sichtbar auf das Vorbild? Nur im laufenden Rennen (oder freier Fahrt), nicht neben der Bahn, nicht nach
+  // dem Ziel des Vorbilds (dort gibt es nichts mehr zu erwarten: Standlicht).
+  function eoWartetSichtbar(car, tJetzt) {
+    const g = car && car.ghost;
+    if (!g || car.role !== 'online' || !g.onlineWartet || !g.eoWarteSeit || g.eoAmRand || car.parked || g.eoWarte === 'ziel') return false;
+    const laeuft = (typeof raceState !== 'undefined' && (raceState === 'racing' || raceState === 'finishing')) || g.freeRun;
+    return !!laeuft && tJetzt - g.eoWarteSeit >= EO_WARTE_NACH_MS;
+  }
   function eoLichtSignal(car, lights, now) {
     const g = car && car.ghost;
     if (!g || car.role !== 'online' || !eoZwillingAktiv()) {
@@ -619,6 +727,11 @@
         : ((seitWieder % 260) < 110 && seitWieder < 520);
       g.eoLichtModus = 'wieder';
       return dunkel ? (lights & ~headBit & 0xff) : lights;
+    }
+    if (car.parked) { g.eoLichtModus = 'abflug'; return lights; }   // 260-ms-Wechsel setzt ghostTick danach selbst
+    if (eoWartetSichtbar(car, tJetzt)) {
+      g.eoLichtModus = 'warte';
+      return (basisBit | (eoWarteBlitz(tJetzt - g.eoWarteSeit - EO_WARTE_NACH_MS) ? headBit : 0)) & 0xff;
     }
     const gegner = eoBindung(car);
     const fg = gegner && gegner.geist;
@@ -887,14 +1000,15 @@
           }
         }
       }
-      g.eoRundeMitAbseits = !!gegner.abseits;
+      g.eoRundeMitAbseits = !!(gegner.abseits || gegner.abGnade);
       g.eoRundeAufholen = false;
     }
 
     // 2. Schnelle Kacheltempo-Anpassung schon in Runde 1 (einmal je gemessenem Kachelwechsel).
     const ring = Array.isArray(g.tileRing) ? g.tileRing : [];
     if (Math.abs(abw) > EO_KAL_SYNC_TEILE) g.eoRundeAufholen = true;   // v1.9.25
-    if (!gegner.abseits && gegner.rateMittel > 0.25 && ring.length >= 2 && g.tilesTotal !== g.eoLastTileCal
+    if (gegner.abGnade) g.eoRundeMitAbseits = true;   // v1.9.32: geschaetzte Lage, daraus nichts lernen
+    if (!gegner.abseits && !gegner.abGnade && gegner.rateMittel > 0.25 && ring.length >= 2 && g.tilesTotal !== g.eoLastTileCal
         && Math.abs(abw) <= EO_KAL_SYNC_TEILE) {
       g.eoLastTileCal = g.tilesTotal;
       const letzteTileMs = ring[ring.length - 1];
@@ -927,13 +1041,115 @@
     }
   }
 
+  // ---- Abgangsmelder des Lokalen Zwillings (v1.9.32) ------------------------------------------------------------------
+  // BESTELLT: "Der Zwilling sollte, wenn er von der Bahn fliegt, unbedingt stehen bleiben."
+  //
+  // URSACHEN, warum er weiterfuhr: (1) Jedes Warten (Ziel 0, Randhalt, kein Partner) setzte g.gnadeBis auf jetzt + 3 s und
+  // g.onlineWartet, und beides ist ein Veto im Melder von ghostTick. Neben der Bahn zaehlt der Kachelzaehler weiter oder
+  // rast, der Zwilling hielt sich fuer voraus, wartete kurz, bekam 3 s Gnade, fuhr los, wartete wieder: der Melder kam nie
+  // dran. (2) Steht der Zaehler, waechst der Rueckstand und der Folgeregler gibt Gas bis an die Obergrenze. (3) Mit der Option
+  // Rueckweg (wuerzeRecovery) fuhr er nach dem bestaetigten Abflug noch 3 s blind weiter.
+  //
+  // Jetzt ein eigener Melder ohne Gnade und ohne Rueckweg: gezaehlt wird die Zeit, in der er Gas bekommt und 0x00 liest
+  // (g.eoNullMs); ein Warten haelt die Uhr an, setzt sie aber nicht zurueck. Nur ein gueltiger Code tut das. Nach Start oder
+  // Stillstand gilt die laengere Frist EO_OFF_ANFAHR_MS, weil ein stehendes Auto auch auf der Bahn 0x00 liest.
+  //
+  // WEITER geht es erst, wenn er wieder gueltige Codes liest: liegt er nach dem Zuruecksetzen EO_ZURUECK_MS auf einem lesbaren
+  // Muster, von selbst; sonst wie jeder NPC nach dem Schuetteln (unparkCar), dann rollt er hoechstens EO_OFF_ANFAHR_MS im
+  // Lesetempo an und steht wieder, wenn kein Code kommt.
+  function eoAbflugTakt(car, now, kurvenGrad, zaehlerRast) {
+    const g = car && car.ghost;
+    if (!g || car.role !== 'online') return false;
+    const dt = g.eoAbAt ? Math.max(0, Math.min(250, now - g.eoAbAt)) : 0;
+    g.eoAbAt = now;
+    const code = car.tileCode;
+    const null0 = code === 0;   // TILE_OFFTRACK
+    const liest = !null0 && code !== 0xff && code !== null && code !== undefined && !!car.lastCodeAt && now - car.lastCodeAt <= 600;
+    if (car.parked) {
+      if (!g.eoAbflug) return true;   // von anderswo geparkt: wie bisher nur Schuetteln
+      if (!liest) { g.eoAbflug.gutSeit = 0; return true; }
+      if (!g.eoAbflug.gutSeit) g.eoAbflug.gutSeit = now;
+      if (now - g.eoAbflug.gutSeit >= EO_ZURUECK_MS && now - g.eoAbflug.seit >= EO_ZURUECK_RUHE_MS && typeof unparkCar === 'function') {
+        unparkCar(car, 'liest wieder die Bahn');
+        return false;
+      }
+      return true;
+    }
+    if (g.eoAbflug) eoEntparkt(car, now);   // anderswo entparkt (Schuetteln)
+    if (liest) {
+      g.eoNullMs = 0; g.eoStummMs = 0; g.eoAnfahrt = false;
+      return false;
+    }
+    const gas = (g.eoGas || 0) > 0;
+    if (!gas) {
+      g.eoStehMs = (g.eoStehMs || 0) + dt;
+      if (g.eoStehMs > 300) g.eoAnfahrt = true;
+      return false;
+    }
+    g.eoStehMs = 0;
+    if (g.eoAnfahrt === undefined) g.eoAnfahrt = true;
+    const formation = typeof raceFormationLap !== 'undefined' && raceFormationLap ? 2 : 1;
+    // Unter der Lesegrenze (Kriechen hinter einem langsamen Vorbild) liest er auch auf der Bahn 0x00: dann zaehlt die Zeit nur zu einem Teil.
+    const gew = g.eoGas >= EO_OFF_LESEGAS ? 1 : 0.35;
+    if (null0) g.eoNullMs = (g.eoNullMs || 0) + dt * gew;
+    else g.eoStummMs = (g.eoStummMs || 0) + dt * gew;
+    const frist = zaehlerRast ? EO_OFF_RAST_MS
+      : g.eoAnfahrt ? EO_OFF_ANFAHR_MS
+        : (kurvenGrad >= 2 ? EO_OFF_HAARNADEL_MS : kurvenGrad > 0 ? EO_OFF_KURVE_MS : EO_OFF_GERADE_MS);
+    if ((g.eoNullMs || 0) < frist * formation && (g.eoStummMs || 0) < EO_OFF_STUMM_MS * formation) return false;
+    if (typeof parkCar === 'function') parkCar(car, 'Bahn verlassen');   // schreibt sofort Gas 0
+    g.eoAbflug = { seit: now, gutSeit: 0 };
+    g.onlineWartet = true;
+    g.eoWarteSeit = 0; g.eoWarte = '';
+    g.eoAmRand = ''; g.eoRandSeit = 0; g.eoRandQuer = null; g.eoWiederSeit = 0;
+    g.gnadeBis = 0; g.unparkAt = 0; g.recoverUntil = 0; g.iTerm = 0; g.eoGas = 0; g.lastTarget = 0;
+    if (typeof showHudToast === 'function') showHudToast(t('Zwilling abgeflogen, bitte zurücksetzen'));
+    return true;
+  }
+  // Nach dem Zuruecksetzen: Lage zum Vorbild neu ausrichten (die Hand kann ihn woanders hingestellt haben), ruhig anfahren.
+  function eoEntparkt(car, now) {
+    const g = car && car.ghost;
+    if (!g || car.role !== 'online') return;
+    g.eoAbflug = null;
+    g.eoNullMs = 0; g.eoStummMs = 0; g.eoStehMs = 0; g.eoAnfahrt = true;
+    g.eoLapShift = null;
+    g.eoVersatzMs = null;
+    g.eoTrim = 0;
+    g.eoRundeMitAbseits = true;
+    g.onlineWartet = false;
+    g.eoRuhigBis = now + EO_RUHIG_AB_MS;
+    if (g.eoTwinStil) { g.eoTwinStil.kachel = null; g.eoTwinStil.skip = 1; }
+  }
+
+  // Huelle um den Folgeregler: Wartezeit und Wartegrund (Licht, Anzeige), ruhige Wiederanfahrt, kein Aufholen ohne Lesung.
   function eoZielTempo(car, basis, tight, here, now) {
     const g = car && car.ghost;
     if (!g || car.role !== 'online') return basis;
     const tJetzt = now || (typeof rennZeitJetzt === 'function' ? rennZeitJetzt() : Date.now());
+    if (car.parked) { g.eoGas = 0; return 0; }   // neben der Bahn nie Gas, egal was der Regler moechte
+    const randVor = !!g.eoAmRand;
+    let z = eoZielTempoRegeln(car, basis, tight, here, tJetzt);
+    if (!(z > 0.01)) {
+      if (!g.eoWarteSeit) g.eoWarteSeit = tJetzt;
+    } else {
+      if (randVor && !g.eoAmRand) g.eoRuhigBis = Math.max(g.eoRuhigBis || 0, tJetzt + EO_RUHIG_MS);
+      else if (g.eoWarteSeit && tJetzt - g.eoWarteSeit > EO_RUHIG_MS) g.eoRuhigBis = Math.max(g.eoRuhigBis || 0, tJetzt + EO_RUHIG_MS);
+      g.eoWarteSeit = 0; g.eoWarte = '';
+      if (g.eoRuhigBis && !g.eoAmRand) {
+        if (tJetzt < g.eoRuhigBis) z = Math.min(z, Math.max(0, basis) + EO_RUHIG_PLUS);
+        else g.eoRuhigBis = 0;
+      }
+      if ((g.eoNullMs || 0) > EO_BLIND_MS) z = Math.min(z, EO_BLIND_TEMPO);
+    }
+    g.eoGas = z;
+    return z;
+  }
+  function eoZielTempoRegeln(car, basis, tight, here, tJetzt) {
+    const g = car.ghost;
     const gnadeMs = typeof GHOST_START_GNADE_MS === 'number' ? GHOST_START_GNADE_MS : 3000;
     if (!eoZwillingAktiv()) {
       g.onlineWartet = true;
+      g.eoWarte = 'aus';
       g.eoAmRand = '';
       g.eoRandSeit = 0;
       g.eoZielId = null;
@@ -945,6 +1161,7 @@
     const gegner = eoBindung(car);
     if (!gegner) {
       g.onlineWartet = true;
+      g.eoWarte = 'keiner';
       g.eoAmRand = '';
       g.eoRandSeit = 0;
       g.eoZielId = null;
@@ -998,6 +1215,7 @@
     if (ist === null || !(n >= 3)) {
       if (gegner.rate < EO_STEHT_RATE || gegner.fertig) {
         g.onlineWartet = true;
+        g.eoWarte = gegner.fertig ? 'ziel' : 'steht';
         g.gnadeBis = Math.max(g.gnadeBis || 0, tJetzt + gnadeMs);
         return 0;
       }
@@ -1033,6 +1251,7 @@
 
     if (gegner.fertig) {
       g.onlineWartet = true;
+      g.eoWarte = 'ziel';
       g.gnadeBis = Math.max(g.gnadeBis || 0, tJetzt + gnadeMs);
       return 0;
     }
@@ -1073,6 +1292,7 @@
     eoLagMerken(g, tJetzt, ziel);
     g.onlineWartet = ziel <= 0.01;
     if (g.onlineWartet) {
+      g.eoWarte = zielRate < EO_STEHT_RATE ? 'steht' : 'voraus';
       g.gnadeBis = Math.max(g.gnadeBis || 0, tJetzt + gnadeMs);
     }
     return ziel;
@@ -1163,8 +1383,14 @@
     const twinLetzteMs = g.eoLetzteTwinMs || 0;
     const fernLetzteMs = g.eoLetzteFernMs || gegner.letzteMs || 0;
     let text = '';
-    if (amRand || gegner.abseits) {
+    const abgeflogen = !!car.parked;
+    const warteText = eoWarteText(car);
+    if (abgeflogen) {
+      text = t('Zwilling abgeflogen, bitte zurücksetzen');
+    } else if (amRand || gegner.abseits) {
       text = t('Am Rand (Partner neben der Bahn)');
+    } else if (warteText) {
+      text = warteText;
     } else if (abwMs !== null) {
       const teileTxt = (abwTeile >= 0 ? '+' : '−') + Math.abs(abwTeile).toFixed(1).replace('.', ',') + ' ' + t('Teile');
       text = t('Versatz') + ' ' + (Math.abs(abwMs) / 1000).toFixed(2).replace('.', ',') + ' s (' + teileTxt + ')';
@@ -1176,18 +1402,37 @@
       name: gegner.name,
       autoName: typeof garageLabel === 'function' ? garageLabel(car) : (car.alias || 'Zwilling'),
       amRand,
-      abseits: !!gegner.abseits,
+      abgeflogen,
+      wartet: !!warteText && !abgeflogen,
+      abseits: !!gegner.abseits || abgeflogen,
       abwTeile,
       abwMs,
       twinLetzteMs,
       fernLetzteMs,
       rundeDiffMs,
-      gut: !amRand && !gegner.abseits && (abwMs === null || Math.abs(abwMs) <= 350),
+      gut: !amRand && !abgeflogen && !warteText && !gegner.abseits && (abwMs === null || Math.abs(abwMs) <= 350),
       text,
     };
   }
 
+  // v1.9.32: warum der Zwilling gerade steht (dieselbe Bedingung wie sein Wartelicht), sonst ''.
+  function eoWarteText(car) {
+    const g = car && car.ghost;
+    if (!g) return '';
+    const tJetzt = typeof rennZeitJetzt === 'function' ? rennZeitJetzt() : Date.now();
+    if (g.onlineWartet && g.eoWarte === 'ziel' && !car.parked) return t('Vorbild ist im Ziel');
+    if (!eoWartetSichtbar(car, tJetzt)) return '';
+    return g.eoWarte === 'steht' ? t('Wartet, Vorbild steht') : g.eoWarte === 'voraus' ? t('Wartet, bis das Vorbild aufschließt') : '';
+  }
+  function eoZwillingVorhanden() {
+    return typeof garage !== 'undefined' && Array.isArray(garage) && garage.some((c) => c && c.role === 'online');
+  }
+
   function eoDiskrepanzListe() {
+    // v1.9.32: im Ausdruck-Modus steht der Grund in der Zwillingszeile, statt dass sie wortlos verschwindet.
+    if (eoOptionAn() && eoZwillingAn() && !eoAufBahn() && eoZwillingVorhanden()) {
+      return [{ name: t('Online-Gegner'), text: t('Lokaler Zwilling nur auf der Bahn'), wartet: true, amRand: false, gut: false }];
+    }
     if (!eoZwillingAktiv()) return [];
     const liste = eoQuellenSync(false);
     const out = [];
@@ -1197,6 +1442,12 @@
     }
     // v1.9.5: Wartet ein Lokaler Zwilling ohne Partner, steht der Grund in derselben Zeile (#im-stand), kein neues Overlay.
     for (const w of eoWarteGruende()) out.push({ name: w.name, text: w.text, wartet: true, amRand: false, gut: false });
+    // v1.9.32: abgeflogen, waehrend kein Vorbild da ist: die Aufforderung darf trotzdem nicht fehlen.
+    for (const c of garage) {
+      if (c && c.role === 'online' && c.parked && !eoBindung(c)) {
+        out.unshift({ name: typeof garageLabel === 'function' ? garageLabel(c) : '', text: t('Zwilling abgeflogen, bitte zurücksetzen'), wartet: true, amRand: false, gut: false, abgeflogen: true });
+      }
+    }
     return out;
   }
 
@@ -1220,7 +1471,10 @@
     const e = eo.nachId[key];
     if (!e) return '';
     const d = eoDiskrepanz(e);
-    if (d && d.text) return eoEsc(t('Zwilling') + ': ' + d.text);
+    // v1.9.32 BESTELLT: "Die Zeiten sollten vom Vorbild angezeigt werden, nicht vom Zwilling (oder vom Zwilling separat)".
+    // Die Spalten der Zeile zeigen nur die gemeldeten Zeiten des Vorbilds; die letzte Runde des Zwillings steht hier klein.
+    // (vorn, weil die Zeile am Handy rechts abgeschnitten wird).
+    if (d && d.text) return eoEsc(t('Zwilling') + (d.twinLetzteMs > 0 ? ' ' + formatLapTime(d.twinLetzteMs) : '') + ': ' + d.text);
     if (e.abseits) return eoEsc(t('Neben der Bahn'));
     return '';
   }
@@ -1233,6 +1487,11 @@
 
   // Kartenpunkte fuer trackCarMarks() (60-track.js): alle aktiven fernen Gegner mit ihrer wahren
   // Online-Position (bei Abflug sichtbar an den Streckenrand gerueckt und bernsteinfarben markiert).
+  // v1.9.32: EINE Farbe je Online-Gegner fuer Punkt, Schatten (Zwilling) und Ranglistenzeile: die seines Zwillings, sonst die eigene.
+  function eoGegnerFarbe(e) {
+    const auto = eoAutoFuerGegner(e.key);
+    return auto && typeof carColor === 'function' ? carColor(auto).hex : e.farbe;
+  }
   function eoKartenMarken(schonGebunden) {
     const liste = eoQuellenSync(false);
     if (!liste.length) return [];
@@ -1244,7 +1503,7 @@
       out.push({
         index: e.index,
         phase: e.phase,
-        farbe: e.farbe,
+        farbe: eoGegnerFarbe(e),
         modell,
         kuerzel: eoKartenKuerzel(e) + (e.abseits ? '!' : ''),
         quer: e.abseits ? 0.85 : 0,
@@ -1253,6 +1512,7 @@
         fern: true,
         quelle: e.quelle,
         onlineId: e.key,
+        titel: e.name + ', ' + t('nur online'),
       });
     }
     return out;
@@ -1268,7 +1528,7 @@
     for (const e of liste) {
       gesehen.add(e.key);
       const auto = eoAutoFuerGegner(e.key);
-      const farbe = auto && typeof carColor === 'function' ? carColor(auto).hex : e.farbe;
+      const farbe = eoGegnerFarbe(e);
       const modellId = auto && typeof carModellWert === 'function' ? carModellWert(auto.modellId) : '';
       out.push({
         name: e.name,
@@ -1299,7 +1559,8 @@
         const key = 'im:' + p.pid;
         if (gesehen.has(key)) continue;
         const info = p.info || {};
-        if (!meins.c || info.c !== meins.c || info.m !== 'r') continue;
+        // v1.9.32: auch ein virtuelles Vorbild auf derselben Bahn behaelt seine Zeile, wenn seine Positionen gerade fehlen.
+        if (!meins.c || info.c !== meins.c || (info.m !== 'r' && info.m !== 'v')) continue;
         const s = typeof imStandVon === 'function' ? imStandVon(p, im.rennen.nr) : null;
         if (!s || !(s.n > 0 || s.f)) continue;
         if (!s.f && typeof imAktiv === 'function' && !imAktiv(p)) continue;
@@ -1332,6 +1593,8 @@
   function eoGarageStatus(car) {
     if (!eoOptionAn()) return t('Option „Online-Gegner als Auto zeigen“ ist aus');
     if (!eoZwillingAn()) return t('Lokaler Zwilling ist deaktiviert');
+    if (!eoAufBahn()) return t('Lokaler Zwilling nur auf der Bahn');   // v1.9.32
+    if (car && car.parked) return t('Zwilling abgeflogen, bitte zurücksetzen');
     const g = eoBindung(car);
     if (g) {
       const cfAn = typeof imCf !== 'undefined' && imCf && imCf.aktiv;

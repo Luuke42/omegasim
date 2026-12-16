@@ -6852,6 +6852,7 @@
     // v1.8.136: die Mitspieler (Internet und WLAN) sind jetzt undurchsichtig und werfen Schatten wie die NPCs.
     if (typeof imGeisterSchatten === 'function') imGeisterSchatten(gl, SP);
     if (typeof mgGeisterSchatten === 'function') mgGeisterSchatten(gl, SP);
+    if (typeof eoNpcSchatten === 'function') eoNpcSchatten(gl, SP);   // v1.9.32: NPCs der Mitspieler (97f)
     gl.disableVertexAttribArray(SP.ap);
     gl.bindFramebuffer(gl.FRAMEBUFFER, VF.zielFb || null);   // Fotolook (60l): zurueck in den Szenenpuffer
   }
@@ -9642,6 +9643,7 @@
     // v1.8.130 BESTELLT: "Multiplayer for virtual driving (where you see each other's cars with the correct livery) should
     // also work". Dasselbe fuer den WLAN-Mehrspieler (97d-wlan-geister.js), ebenfalls nicht in VF.npcs.
     if (typeof mgGeisterMalen === 'function') mgGeisterMalen(gl, pv, blick, auge);
+    if (typeof eoNpcMalen === 'function') eoNpcMalen(gl, pv, blick, auge);   // v1.9.32: NPCs der Mitspieler (97f)
   }
   function vfMalen() {
     const gl = VF.gl, cv = VF.cv;

@@ -2888,6 +2888,44 @@
     return k === 1 ? '' : ' scale(' + k.toFixed(4) + ')';
   };
 
+  // v1.9.32: EIN Zeichner fuer alle Karten, was in der Autogruppe steht (Uebersicht, Cockpit, Info-Screen: karteAutosSetzen;
+  // Editor: renderTrackPreview). BESTELLT: "Er soll im Streckenlayout angezeigt werden als "Schatten" des Vorbildes." und
+  // "markiere jeweils, welche Autos bei einem selbst mitfahren und welche nicht":
+  //   faehrt bei dir          volle Karosserie
+  //   Online-Gegner           volle Karosserie mit gestricheltem Ring (bernsteinfarben: neben der Bahn)
+  //   NPC eines anderen       hohl (nur Umriss) mit duennem gestricheltem Ring
+  //   Zwilling                Schatten seines Vorbilds: dieselbe Farbe, durchscheinend, etwas kleiner, ohne Ring
+  const AUTO_SCHATTEN_ALPHA = 0.5, AUTO_SCHATTEN_GROESSE = 0.82, AUTO_SCHATTEN_FREI = 11;
+  function autoMarkeForm(a) {
+    return (a.modell || '') + '|' + (a.farbe || '#ff5c5c') + (a.fern ? (a.abseits ? '|eo|ab' : '|eo') : '') + (a.npcFern ? '|npc' : '')
+      + (a.zwilling ? '|schatten' : '') + (a.titel ? '|' + a.titel : '');
+  }
+  function autoMarkeInnen(a) {
+    const farbe = a.farbe || '#ff5c5c', k = AUTO_FORMEN[a.modell] ? 1 / AUTO_FORM_SKALA : 1;   // Silhouetten liegen in einem groben Massstab
+    const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+    const titel = a.titel ? '<title>' + esc(a.titel) + '</title>' : '';
+    const ring = (r, f, w, d) => '<circle cx="0" cy="0" r="' + (r * k).toFixed(1) + '" fill="none" stroke="' + f + '" stroke-width="' + (w * k).toFixed(2)
+      + '" stroke-dasharray="' + d.map((x) => (x * k).toFixed(1)).join(' ') + '"/>';
+    const L = AUTO_LANG * k, B = AUTO_BREIT * k;
+    const umriss = (w) => '<rect x="' + (-L / 2).toFixed(2) + '" y="' + (-B / 2).toFixed(2) + '" width="' + L.toFixed(2) + '" height="' + B.toFixed(2)
+      + '" rx="' + (0.8 * k).toFixed(2) + '" fill="none" stroke="' + farbe + '" stroke-width="' + (w * k).toFixed(2) + '"/>';
+    if (a.zwilling) return titel + '<g class="auto-schatten" opacity="' + AUTO_SCHATTEN_ALPHA + '">' + autoFormInnen(a.modell, farbe) + '</g>';
+    if (a.npcFern) return titel + ring(7, '#38bdf8', 0.9, [1.4, 2]) + '<g opacity="0.18">' + autoFormInnen(a.modell, farbe) + '</g>' + umriss(1.3);
+    return titel + (a.fern ? ring(8.5, a.abseits ? '#ffb02e' : '#38bdf8', 1.6, [2.5, 1.8]) : '') + autoFormInnen(a.modell, farbe);
+  }
+  // Verbindungslinien Zwilling - Vorbild: nur wenn beide sichtbar auseinander liegen. orte[k] = { x, y } zu liste[k].
+  function autoSchattenLinien(liste, orte) {
+    const out = [];
+    liste.forEach((a, k) => {
+      if (!a || !a.zwilling || !orte[k]) return;
+      const j = a.onlineId ? liste.findIndex((b) => b && !b.zwilling && !b.npcFern && b.onlineId === a.onlineId) : -1;
+      if (j < 0 || !orte[j]) return;
+      const d = Math.hypot(orte[k].x - orte[j].x, orte[k].y - orte[j].y);
+      out.push({ k, x1: orte[j].x, y1: orte[j].y, x2: orte[k].x, y2: orte[k].y, farbe: a.farbe || '#ff5c5c', frei: d >= AUTO_SCHATTEN_FREI });
+    });
+    return out;
+  }
+
   // Die Fahrtrichtung an einem Abtastpunkt, in Grad. AUS DEN PUNKTEN und nicht aus der
   // Normalen: die Normale hat eine Vorzeichenkonvention, die in diesem Projekt schon zwei
   // Fehler gekostet hat. Zwei aufeinanderfolgende Punkte haben keine.
@@ -3597,7 +3635,8 @@
     // plus die Phase. Genauer geht es nicht: das Auto ortet sich nicht, es zaehlt Kacheln.
     // (PUNKT_R steht als Modulkonstante weiter oben - karteAutosSetzen() braucht denselben
     //  Wert, und zwei Zahlen fuer eine Punktgroesse waeren zwei Punktgroessen.)
-    const autoPunkt = (index, phase, farbe, kuerzel, quer, modell) => {
+    const autoPunkt = (a) => {
+      const { index, phase, kuerzel, quer, modell } = a;
       if (index === null || index === undefined) return '';
       const i = trackPunktIndex(kachelTab, pts, index, phase);
       const p = pts[i];
@@ -3615,10 +3654,11 @@
       // der schwarzen Bahn UND auf dem hellen Grund daneben.
       // v1.2.9: mit Silhouette, wenn das Modell eine hat (autoFormInnen), sonst das Rechteck.
       const w = trackWinkelBei(pts, i).toFixed(1);
-      let t = `<g transform="translate(${x} ${y}) rotate(${w})${autoFormSkala(modell)}">`
-            + autoFormInnen(modell, farbe || '#ff5c5c')
+      let t = `<g transform="translate(${x} ${y}) rotate(${w})${autoFormSkala(modell, a.zwilling ? AUTO_SCHATTEN_GROESSE : 1)}">`
+            + autoMarkeInnen(a)
             + `</g>`;
-      if (kuerzel) {
+      a.ort = { x: px + ox, y: py + oy };
+      if (kuerzel && !a.zwilling) {
         t += `<text x="${x}" y="${(py + oy - 6).toFixed(1)}" text-anchor="middle" `
            + `font-size="9" font-weight="700" fill="#fff" `
            + `stroke="#0b0c0f" stroke-width="2.5" paint-order="stroke"`
@@ -3626,9 +3666,14 @@
       }
       return t;
     };
-    if (currentIndex != null) body += autoPunkt(currentIndex, 0, '#ff5c5c', null, 0);
+    if (currentIndex != null) body += autoPunkt({ index: currentIndex, phase: 0, farbe: '#ff5c5c', kuerzel: null, quer: 0 });
     if (o.cars) {
-      for (const c of o.cars) body += autoPunkt(c.index, c.phase, c.farbe, c.kuerzel, c.quer, c.modell);
+      const kopien = o.cars.map((c) => Object.assign({}, c)), punkte = kopien.map(autoPunkt).join('');
+      // v1.9.32: die Linie zwischen Zwilling und Vorbild liegt UNTER den Autos.
+      for (const l of autoSchattenLinien(kopien, kopien.map((c) => c.ort))) {
+        if (l.frei) body += `<line class="auto-schatten-linie" x1="${l.x1.toFixed(1)}" y1="${l.y1.toFixed(1)}" x2="${l.x2.toFixed(1)}" y2="${l.y2.toFixed(1)}" stroke="${l.farbe}" stroke-width="1" stroke-opacity="0.6" stroke-dasharray="2 2"/>`;
+      }
+      body += punkte;
     }
 
     // KEIN style-ATTRIBUT MEHR, nur eine Klasse. Groesse, Grund und Rahmen entscheidet
@@ -3754,6 +3799,7 @@
       svg.appendChild(g);
     }
     const liste = cars || [];
+    const orte = [];   // v1.9.32: fuer die Linie Zwilling - Vorbild
     // Fehlende Knoten anlegen, ueberzaehlige verbergen. Nicht loeschen: die Zahl der Autos
     // wechselt selten, und ein verborgener Knoten kostet nichts.
     while (g.childNodes.length < liste.length * 2) {
@@ -3800,19 +3846,41 @@
       const y = p.y + n.y * q * geo.half + geo.oy;
       const w = trackWinkelBei(geo.pts, i);
       c.setAttribute('transform',
-        'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') rotate(' + w.toFixed(1) + ')' + autoFormSkala(a.modell, gross));
+        'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') rotate(' + w.toFixed(1) + ')' + autoFormSkala(a.modell, gross * (a.zwilling ? AUTO_SCHATTEN_GROESSE : 1)));
+      orte[k] = { x, y };
       // Neu zeichnen nur bei anderem Modell oder anderer Farbe: zehnmal je Sekunde den
       // Inhalt zu ersetzen waere genau die Verwerfung, die diese Funktion vermeiden soll.
-      const form = (a.modell || '') + '|' + (a.farbe || '#ff5c5c') + (a.fern ? (a.abseits ? '|eo|ab' : '|eo') : '');
+      const form = autoMarkeForm(a);
       if (c.getAttribute('data-form') !== form) {
-        const rFarbe = a.abseits ? '#ffb02e' : '#38bdf8';
-        const ring = a.fern ? '<circle cx="0" cy="0" r="8.5" fill="none" stroke="' + rFarbe + '" stroke-width="1.6" stroke-dasharray="2.5 1.8"/>' : '';
-        c.innerHTML = ring + autoFormInnen(a.modell, a.farbe || '#ff5c5c');
+        c.innerHTML = autoMarkeInnen(a);
         c.setAttribute('data-form', form);
       }
       t.setAttribute('x', x.toFixed(1));
       t.setAttribute('y', (y - 6).toFixed(1));
-      t.textContent = ohneText ? '' : (a.kuerzel || '');
+      t.textContent = ohneText || a.zwilling ? '' : (a.kuerzel || '');   // der Schatten traegt kein Kuerzel: es stuende auf dem des Vorbilds
+    }
+    // v1.9.32: duenne Linie vom Vorbild zu seinem Schatten, unter den Autos; Knoten wiederverwendet.
+    const linien = autoSchattenLinien(liste, orte);
+    let lg = svg.querySelector('g.karte-schatten');
+    if (linien.length && !lg) {
+      lg = document.createElementNS(NS_SVG, 'g');
+      lg.setAttribute('class', 'karte-schatten');
+      svg.insertBefore(lg, svg.querySelector('g.karte-ereignis') || g);
+    }
+    for (let k = 0; lg && k < Math.max(linien.length, lg.childNodes.length); k++) {
+      let l = lg.childNodes[k];
+      const w = linien[k];
+      if (!l) {
+        l = document.createElementNS(NS_SVG, 'line');
+        l.setAttribute('class', 'auto-schatten-linie');
+        l.setAttribute('stroke-width', '1'); l.setAttribute('stroke-opacity', '0.6'); l.setAttribute('stroke-dasharray', '2 2');
+        lg.appendChild(l);
+      }
+      if (!w || !w.frei) { l.setAttribute('visibility', 'hidden'); continue; }
+      l.removeAttribute('visibility');
+      l.setAttribute('x1', w.x1.toFixed(1)); l.setAttribute('y1', w.y1.toFixed(1));
+      l.setAttribute('x2', w.x2.toFixed(1)); l.setAttribute('y2', w.y2.toFixed(1));
+      l.setAttribute('stroke', w.farbe);
     }
     return liste.length;
   }
@@ -3993,15 +4061,21 @@
             const eoG = zwAn && typeof eoBindung === 'function' ? eoBindung(c) : null;
             if (!eoG) return;
             const kz = typeof eoKartenKuerzel === 'function' ? ('Z' + eoKartenKuerzel(eoG).slice(0, 2)) : garageLabel(c).slice(0, 3);
-            out.push({ index: kachel, phase: ort - kachel, farbe: carColor(c).hex, modell: carModellWert(c.modellId),
+            // v1.9.32: als Schatten des Vorbilds, also in DESSEN Farbe (eoGegnerFarbe, dieselbe wie sein Punkt und seine Zeile).
+            out.push({ index: kachel, phase: ort - kachel, farbe: typeof eoGegnerFarbe === 'function' ? eoGegnerFarbe(eoG) : carColor(c).hex, modell: carModellWert(c.modellId),
                        kuerzel: kz, quer: querSollAlsLage(g.querSoll), rolle: 'online',
-                       fern: false, zwilling: true, quelle: eoG.quelle, onlineId: eoG.key });
+                       fern: false, zwilling: true, quelle: eoG.quelle, onlineId: eoG.key,
+                       titel: t('Zwilling') + ': ' + eoG.name + ', ' + t('fährt bei dir') });
             return;
           }
+          const runden = rolle === 'ghost' && c.race && Array.isArray(c.race.laps) ? c.race.laps : null;
           out.push({ index: kachel, phase: ort - kachel, farbe: carColor(c).hex, modell: carModellWert(c.modellId),
                      kuerzel: garageLabel(c).slice(0, 3),
                      quer: querSollAlsLage(g.querSoll), rolle,
-                     fern: false, quelle: '', onlineId: '' });
+                     fern: false, quelle: '', onlineId: '',
+                     // v1.9.32: fuer die Mitspieler im WLAN (mpPositionen), nur bei NPCs.
+                     nRunden: runden ? runden.length : 0, nLetzte: runden && runden.length ? runden[runden.length - 1].ms : 0,
+                     nBeste: runden && runden.length ? Math.min.apply(null, runden.map((l) => l.ms)) : 0 });
         } else if (c.role === 'player' && typeof dashMinimapIndex === 'number') {
           out.push({ index: dashMinimapIndex,
                      phase: (typeof dashTilePhase === 'function') ? dashTilePhase() : 0.5,
@@ -4011,6 +4085,10 @@
       });
       // v1.8.166/v1.8.249: alle aktiven echten Online-Gegner auf derselben Strecke (Modus 'r') IMMER mit ihrer
       // wahren gemeldeten Position auf der Streckenkarte zeigen (auch wenn ein lokaler Zwilling mitfaehrt).
+      if (typeof eoNpcMarken === 'function') {   // v1.9.32: NPCs der anderen, unter den Online-Gegnern (97f-online-npcs.js)
+        const npcs = eoNpcMarken();
+        for (let i = 0; i < npcs.length; i++) out.push(npcs[i]);
+      }
       if (typeof eoKartenMarken === 'function') {
         const fremde = eoKartenMarken();
         for (let i = 0; i < fremde.length; i++) out.push(fremde[i]);

@@ -931,7 +931,8 @@
       }
       // Jedes NPC-/Zusatzspieler-Rundenereignis prueft die Fuehrungsrunde.
       // Spieler 1 erst im akzeptierten Dashboard-Zaehler (kein Doppeltrigger).
-      if (car !== playerCar && car.role !== 'player') rennstandRunde();
+      // v1.9.32: der Lokale Zwilling ist kein Teilnehmer, seine Runde zaehlt nicht.
+      if (car !== playerCar && car.role !== 'player' && car.role !== 'online') rennstandRunde();
       // Genau hier liegen Rundenzeit und Abgangszahl zusammen vor, und beides braucht die
       // Annahmeregel des Lernens: schneller UND heil. Eine Runde ist eine Auswertung.
       learnSettle(car, ms, offs);
@@ -8002,6 +8003,8 @@
       + '<span class="ov-pit">' + t('Stopps') + '</span><span>' + t('Mix') + '</span>'
       + '<span class="ov-zeit ov-letzte">' + t('Letzte') + '</span><span class="ov-zeit">' + t('Beste') + '</span>'
       + '<span class="ov-luecke">' + t('Rückst.') + '</span><span class="ov-strafe">' + t('Strafe') + '</span></div>';
+    // v1.9.32 BESTELLT: "markiere jeweils, welche Autos bei einem selbst mitfahren und welche nicht" (nur mit Online-Autos).
+    const mitWo = typeof eoWoHtml === 'function' && (zeilen.some((z) => z.online) || eoNpcFernDa());
     const html = zeilen.map((z) => {
       const eigen = z.rolle === 'player';
       // v1.8.105: NPCs haben Tank und Reifen (90a-npc-verbrauch.js) - ihre Stopps zaehlen, und klein unter dem Namen
@@ -8023,6 +8026,7 @@
         + '<span class="ov-farbe" style="background:' + (z.farbe || 'transparent') + '"></span>'
         + '<span class="ov-name" data-i18n-skip>' + z.name
         + (z.online && typeof eoBadgeHtml === 'function' ? ' ' + eoBadgeHtml(z.quelle) : '') + (z.dv || '')
+        + (mitWo ? ' ' + eoWoHtml(!z.online) : '')
         + (npcVr ? '<small class="ov-npc-vr">' + npcVr + '</small>' : '') + '</span>'
         + '<span class="ov-runden">' + z.runden + '</span>'
         + '<span class="ov-pit">' + p + '</span>'
@@ -8076,7 +8080,8 @@
           + '</div>';
       });
     }
-    const zusammen = kopfZeile + html + mpHtml;
+    // v1.9.32: die NPCs der anderen unter der Rangliste, ohne Platz (97f-online-npcs.js).
+    const zusammen = kopfZeile + html + mpHtml + (typeof eoNpcZeilenHtml === 'function' ? eoNpcZeilenHtml() : '');
     tab.classList.toggle('ov-mit-strafe', mitStrafe);
     // Die Mischungsfarbe steht als eigener Balken NEBEN der Zeile, weil sie eine Farbe und
     // keine Zahl ist. Sie wird hier eingesetzt, damit die Spaltenbreiten fest bleiben.
@@ -8086,7 +8091,8 @@
       fuss.textContent = 'Platz \u00b7 Runden \u00b7 Stopps \u00b7 Mischung'
         + (raceState === 'finished' ? '' : ' \u00b7 letzte')
         + ' \u00b7 beste \u00b7 R\u00fcckstand \u00b7 Reifen und Stopps nur f\u00fcr das'
-        + ' eigene Auto simuliert';
+        + ' eigene Auto simuliert'
+        + (mitWo ? ' \u00b7 ' + t('Karte: Ring = nur online, hohl = NPC eines anderen, blass = dein Zwilling') : '');
     }
   }
 

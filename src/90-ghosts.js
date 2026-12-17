@@ -6965,13 +6965,15 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     // Cockpit-Schirm gerade offen ist (der ist dann ohnehin nicht der aktive Tab).
     if (menuNavActive()) {
       if (flagNow && !prevYellowFlag) menuNavActivate();
-    } else if (cockpitScreenIst().id !== 'main') {
+    } else if (cockpitScreenIst().id !== 'main'
+        && !(cockpitScreenIst().id === 'uebersicht' && raceState !== 'finished')) {
       if (flagNow && !prevYellowFlag) cockpitScreenWaehlen();
     } else {
       // KREUZ TIPPEN = BOXENSTOPP, halten = gelbe Flagge wie bisher. BESTELLT: "X soll pit
-      // mode aktivieren (statt OPTIONS)". Getippt heisst: vor Ablauf der Haltesekunde
-      // losgelassen - gemessen an der eigenen Uhr des Drucks, weil flagHoldPress() waehrend
-      // der Neustart-Ampel gar nicht erst zu laden beginnt.
+      // mode aktivieren (statt OPTIONS)", v1.9.49 auch im Strecken-Screen (uebersicht) solange
+      // das Rennen nicht beendet ist (nach Rennende startet X dort weiter "Nochmal"). Getippt
+      // heisst: vor Ablauf der Haltesekunde losgelassen - gemessen an der eigenen Uhr des
+      // Drucks, weil flagHoldPress() waehrend der Neustart-Ampel gar nicht erst zu laden beginnt.
       if (flagNow && !prevYellowFlag) { padFlagFired = false; padKreuzSeit = rennZeitJetzt(); flagHoldPress(); }
       if (flagNow && !padFlagFired && flagHoldStart !== null
           && rennZeitJetzt() - flagHoldStart >= FLAG_HOLD_MS) {

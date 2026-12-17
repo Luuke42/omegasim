@@ -7948,6 +7948,27 @@
       : raceState === 'finishing' ? 'letzte Runde'
       // v1.3.78 BEHOBEN: nach der Zielflagge stand hier "laeuft" - 'finished' fehlte.
       : raceState === 'finished' ? 'beendet' : 'läuft'));
+    const bestEl = $('ov-eigen-beste');
+    const pitEl = $('ov-kopf-pit');
+    if (pitEl) {
+      const pitAktiv = pitState !== 'off';
+      pitEl.hidden = !pitAktiv;
+      if (pitAktiv) {
+        pitEl.classList.toggle('ov-kopf-pit-srv', pitState === 'servicing');
+        schreibeWert(pitEl, pitState === 'servicing' ? t('BOX SERVICE') : t('BOX AKTIV'));
+      }
+    }
+    const eigenZ = zeilen.find((z) => z.rolle === 'player') || null;
+    if (bestEl) {
+      const zeigen = !!(eigenZ && (eigenZ.beste !== null || raceState !== 'idle'));
+      bestEl.hidden = !zeigen;
+      if (zeigen) {
+        bestEl.classList.toggle('ov-feldbeste', !!eigenZ.istBeste);
+        const bestHtml = '<small>' + t('Beste') + '</small><b>'
+          + (eigenZ.beste === null ? '&ndash;' : formatLapTime(eigenZ.beste)) + '</b>';
+        if (bestEl._html !== bestHtml) { bestEl._html = bestHtml; bestEl.innerHTML = bestHtml; }
+      }
+    }
     // Die Kachel der Strecke traegt im ACC-Schirm eine Ueberschrift (CSS ::before aus
     // data-titel), damit sie uebersetzt werden kann.
     const karteEl = $('ov-karte');
@@ -7958,6 +7979,7 @@
     ovDiagrammMalen();
     ovSektorenMalen();
     if (!zeilen.length) {
+      if (tab.dataset.autos !== '1') tab.dataset.autos = '1';
       if (tab.dataset.leer !== '1') {
         tab.dataset.leer = '1';
         tab._html = null; // v1.7.116: Cache verwerfen, der Inhalt wird ersetzt
@@ -8042,6 +8064,7 @@
     // lokalen Zeilen (eigene Autos/Ghosts) bleiben; die anderen Geraete aus der Rangliste
     // kommen als zusaetzliche Zeilen dazu - jede mit ihren gemeldeten Runden/Zeiten.
     let mpHtml = '';
+    let mpZeilenZahl = 0;
     // try: mpStand liest mp aus 97-sessions.js - ein Aufruf vor dessen Auswertung (Sprachwechsel
     // beim Laden) waere sonst ein Fehler der Ladereihenfolge (temporale Todeszone).
     let mpStandJetzt = null;
@@ -8065,6 +8088,7 @@
         // GEMELDET: "es werden 3 Autos angezeigt: ich mit meinem Namen und dann das Auto".
         // v1.8.166: ferne Online-Gegner derselben Strecke stehen bereits ueber eoStandDaten() in zeilen.
         if (f.id === mp.id || lokale.has(f.name) || fernIds.has(String(f.id))) return;
+        mpZeilenZahl++;
         const best = f.beste === null || f.beste === undefined;
         mpHtml += '<div class="ov-zeile ov-mp' + (f.id === mp.id ? ' ov-ich' : '') + '">'
           + '<span class="ov-pos">' + (i + 1) + '</span>'
@@ -8081,7 +8105,13 @@
       });
     }
     // v1.9.32: die NPCs der anderen unter der Rangliste, ohne Platz (97f-online-npcs.js).
-    const zusammen = kopfZeile + html + mpHtml + (typeof eoNpcZeilenHtml === 'function' ? eoNpcZeilenHtml() : '');
+    const eoNpcHtml = typeof eoNpcZeilenHtml === 'function' ? eoNpcZeilenHtml() : '';
+    const eoNpcZahl = eoNpcHtml ? (eoNpcHtml.match(/class="ov-zeile/g) || []).length : 0;
+    const zeilenZahl = zeilen.length + mpZeilenZahl + eoNpcZahl;
+    const autosBucket = zeilenZahl <= 1 ? '1' : zeilenZahl === 2 ? '2' : zeilenZahl === 3 ? '3'
+      : zeilenZahl <= 4 ? '4' : zeilenZahl <= 6 ? '6' : 'viel';
+    if (tab.dataset.autos !== autosBucket) tab.dataset.autos = autosBucket;
+    const zusammen = kopfZeile + html + mpHtml + eoNpcHtml;
     tab.classList.toggle('ov-mit-strafe', mitStrafe);
     // Die Mischungsfarbe steht als eigener Balken NEBEN der Zeile, weil sie eine Farbe und
     // keine Zahl ist. Sie wird hier eingesetzt, damit die Spaltenbreiten fest bleiben.
@@ -8105,20 +8135,53 @@
   // doppelter Laenge wuerde sonst alle anderen zu einer flachen Linie zusammendruecken - sie
   // wird dann oben am Rand als Pfeil gezeigt. Antippen schaltet um zwischen Runde und den
   // einzelnen Sektoren (nur wenn Sektoren an sind).
+  // v1.9.49: Live zeigt der Plot nur die letzten 5 Runden, am Rennende alle Runden + Auswertung.
+  const OV_PLOT_LIVE_RUNDEN = 5;
   let ovDiagrammArt = 0;   // 0 = Runde, 1..n = Sektor n
   function ovDiagrammReihen() {
     return raceAllCars().map((c) => {
       const werte = ovDiagrammArt === 0
         ? c.laps.map((l) => l.ms)
         : (c.sektoren || []).map((sek) => sek[ovDiagrammArt - 1]).filter((v) => v > 0);
-      return { farbe: c.farbe || '#9aa4b8', werte: werte.map((ms) => ms / 1000) };
+      return { farbe: c.farbe || '#9aa4b8', rolle: c.role || '', werte: werte.map((ms) => ms / 1000) };
     }).filter((r) => r.werte.length);
+  }
+  function ovAuswertungHtml() {
+    if (raceState !== 'finished') return '';
+    const autos = raceAllCars();
+    const ziel = autos.find((c) => c.role === 'player' && c.laps.length)
+      || autos.find((c) => c.laps.length);
+    if (!ziel || !ziel.laps.length) return '';
+    const msListe = ziel.laps.map((l) => l.ms);
+    const n = msListe.length;
+    const bestMs = Math.min.apply(null, msListe);
+    const bestRunde = msListe.indexOf(bestMs) + 1;
+    const maxMs = Math.max.apply(null, msListe);
+    const schnittMs = Math.round(msListe.reduce((a, b) => a + b, 0) / n);
+    const stdMs = n > 1
+      ? Math.sqrt(msListe.reduce((s, v) => s + (v - schnittMs) * (v - schnittMs), 0) / n)
+      : 0;
+    return '<div class="ov-auswertung" id="ov-auswertung" data-runden="' + n + '">'
+      + '<span class="ov-ausw-feld"><small>' + t('Runden') + '</small><b>' + n + '</b></span>'
+      + '<span class="ov-ausw-feld ov-ausw-best"><small>' + t('Beste') + ' R' + bestRunde + '</small><b>'
+      + formatLapTime(bestMs) + '</b></span>'
+      + '<span class="ov-ausw-feld"><small>' + t('Schnitt') + '</small><b>' + formatLapTime(schnittMs) + '</b></span>'
+      + '<span class="ov-ausw-feld" title="' + t('Langsamste') + ' ' + formatLapTime(maxMs) + '"><small>'
+      + t('Konstanz') + '</small><b>' + (n > 1 ? '&plusmn;' + (stdMs / 1000).toFixed(2) + ' s' : '&ndash;')
+      + '</b></span></div>';
   }
   function ovDiagrammMalen() {
     const host = $('ov-diagramm');
     if (!host) return;
     if (ovDiagrammArt > 0 && sektorAnzeigeZahl() <= 1) ovDiagrammArt = 0;
-    const reihen = ovDiagrammReihen();
+    const alleReihen = ovDiagrammReihen();
+    if (!alleReihen.length) { if (host.innerHTML) { host.innerHTML = ''; host._html = ''; } return; }
+    const fertig = raceState === 'finished';
+    const nGesamt = Math.max.apply(null, alleReihen.map((r) => r.werte.length));
+    const ab = (!fertig && nGesamt > OV_PLOT_LIVE_RUNDEN) ? (nGesamt - OV_PLOT_LIVE_RUNDEN) : 0;
+    const reihen = alleReihen
+      .map((r) => ({ farbe: r.farbe, rolle: r.rolle, werte: r.werte.slice(ab) }))
+      .filter((r) => r.werte.length);
     const alle = reihen.flatMap((r) => r.werte).sort((a, b) => a - b);
     if (!alle.length) { if (host.innerHTML) { host.innerHTML = ''; host._html = ''; } return; }
     const W = 300, H = 110, L = 30, R = 6, T = 8, B = 16;
@@ -8144,7 +8207,7 @@
     const schritt = Math.max(1, Math.ceil(nMax / 8));
     for (let i = 0; i < nMax; i += schritt) {
       g += '<text x="' + sx(i).toFixed(1) + '" y="' + (H - 4) + '" text-anchor="middle"'
-         + ' class="ov-dia-text">' + (i + 1) + '</text>';
+         + ' class="ov-dia-text">' + (ab + i + 1) + '</text>';
     }
     let linien = '';
     // v0.9.43 GEMELDET: "In den Linienplots sieht man das Auto mit der schwarzen Farbe nicht."
@@ -8174,15 +8237,31 @@
             + r.farbe + '"/>';
       }
     }
+    if (fertig) {
+      const fokus = reihen.find((r) => r.rolle === 'player') || reihen[0];
+      if (fokus && fokus.werte.length) {
+        const minV = Math.min.apply(null, fokus.werte);
+        const minI = fokus.werte.indexOf(minV);
+        if (minI >= 0) {
+          linien += '<circle class="ov-dia-best" cx="' + sx(minI).toFixed(1) + '" cy="' + sy(minV).toFixed(1)
+            + '" r="4.4" fill="none" stroke="#d595ff" stroke-width="1.4"/>';
+        }
+      }
+    }
     const titel = ovDiagrammArt === 0 ? t('Runde') : 'S' + ovDiagrammArt;
+    const bereich = fertig
+      ? ' (' + t('alle') + ' ' + nGesamt + ')'
+      : (ab > 0 ? ' (' + t('letzte 5') + ')' : '');
     const html = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="ov-dia-svg" role="img"'
+      + ' data-modus="' + (fertig ? 'alle' : 'live5') + '" data-von="' + (ab + 1) + '" data-bis="' + nGesamt + '"'
       + ' aria-label="' + t('Zeiten je Runde') + '">' + g + linien
       + '<text x="' + (W - R) + '" y="' + (T + 7) + '" text-anchor="end" class="ov-dia-titel">'
-      + titel + ' [s]</text></svg>';
+      + titel + bereich + ' [s]</text></svg>' + ovAuswertungHtml();
     if (host._html !== html) { host._html = html; host.innerHTML = html; } // v1.7.116: gegen den Cache vergleichen, nicht gegen das umkodierte innerHTML
   }
   if ($('ov-diagramm')) {
-    $('ov-diagramm').addEventListener('click', () => {
+    $('ov-diagramm').addEventListener('click', (ev) => {
+      if (ev.target && ev.target.closest && ev.target.closest('.ov-auswertung')) return;
       const sz = sektorAnzeigeZahl();
       ovDiagrammArt = sz > 1 ? (ovDiagrammArt + 1) % (sz + 1) : 0;
       ovDiagrammMalen();

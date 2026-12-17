@@ -46623,3 +46623,151 @@
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'SPIELER_MAX=4, player4, p4-Pad, 4-Spalten-Cockpit, Motor/Pause/Fruehstart/Events ok' };
   });
+
+  // v1.9.49: Strecken-Screen Pitstop per X (DualSense), maximal grosse skalierende Zeiten,
+  // eigene Bestzeit auf einen Blick, Live-Plot nur letzte 5 Runden, Rennende-Auswertung ueber alle Runden.
+  stAdd('Cockpit v1.9.49: Strecken-Screen Pitstop per X, skalierende Zeiten, Bestzeit, 5-Runden-Plot & Rennende-Auswertung', () => {
+    const f = [];
+    const merkState = raceState, merkPit = pitState, merkTrig = pitTrigger;
+    const merkLaps = raceLapTimes.slice();
+    const merkGarage = garage.slice(), merkToggle = toggleRace;
+    const merkTab = document.querySelector('nav.tabs [data-tab].active');
+    const merkScreen = cockpitScreenIst().id;
+    try {
+      const raceTabBtn = document.querySelector('[data-tab="race"]');
+      if (raceTabBtn) raceTabBtn.click();
+      cockpitScreenZu('uebersicht');
+      raceState = 'racing';
+      pitTrigger = 'button';
+      if (pitState !== 'off') setPitState('off');
+
+      // 1) Pitstop per X (DualSense: flagTasteTick kurz getippt) im Strecken-Screen waehrend des Rennens
+      flagTasteTick(false);
+      flagTasteTick(true);
+      flagTasteTick(false);
+      if (pitState !== 'limited') f.push('X auf uebersicht loest Pitstop nicht aus (pitState=' + pitState + ')');
+      ovScreenRender();
+      const pitEl = $('ov-kopf-pit');
+      if (!pitEl || pitEl.hidden || !pitEl.textContent) f.push('Pitstop-Status im Strecken-Screen-Kopf fehlt');
+      // Nochmals X tippen bricht ab
+      flagTasteTick(true);
+      flagTasteTick(false);
+      if (pitState !== 'off') f.push('X auf uebersicht bricht Pitstop nicht ab (pitState=' + pitState + ')');
+
+      // Nach Rennende startet X auf uebersicht weiter Nochmal statt Pitstop
+      let restarts = 0;
+      toggleRace = () => { restarts++; };
+      raceState = 'finished';
+      flagTasteTick(true);
+      flagTasteTick(false);
+      if (restarts !== 1 || pitState !== 'off') f.push('X nach Rennende: restarts=' + restarts + ', pitState=' + pitState);
+
+      // 2) Live 8 Runden: Plot zeigt nur letzte 5 Runden (4..8), keine End-Auswertung; Bestzeit im Kopf sichtbar
+      raceState = 'racing';
+      const testLaps = [16400, 15900, 15500, 15200, 14800, 15100, 14500, 14900].map((ms, idx) => ({ lap: idx + 1, ms }));
+      raceLapTimes.length = 0;
+      testLaps.forEach((l) => raceLapTimes.push(l));
+      garage.length = 0;
+      ovScreenRender();
+
+      const tab = $('ov-tab');
+      const bestEl = $('ov-eigen-beste');
+      if (!bestEl || bestEl.hidden || bestEl.textContent.indexOf('14.50') < 0) {
+        f.push('Eigene Bestzeit im Kopf fehlt: ' + (bestEl && bestEl.textContent));
+      }
+      if (tab.dataset.autos !== '1') f.push('1 Auto: data-autos=' + tab.dataset.autos);
+      const fs1 = parseFloat(getComputedStyle(tab).fontSize) || 0;
+
+      const svgLive = $('ov-diagramm').querySelector('svg');
+      if (!svgLive) f.push('Live-Plot fehlt');
+      else {
+        if (svgLive.dataset.modus !== 'live5' || svgLive.dataset.von !== '4' || svgLive.dataset.bis !== '8') {
+          f.push('Live-Plot Fenster falsch: modus=' + svgLive.dataset.modus + ' ' + svgLive.dataset.von + '..' + svgLive.dataset.bis);
+        }
+        const ptsLive = svgLive.querySelectorAll('circle:not(.ov-dia-saum):not(.ov-dia-best)').length;
+        if (ptsLive !== 5) f.push('Live-Plot zeigt ' + ptsLive + ' statt 5 Punkte');
+      }
+      if ($('ov-auswertung')) f.push('Rennende-Auswertung schon live sichtbar');
+
+      // 3) Viele Autos (7): Schrift skaliert nach unten
+      for (let k = 2; k <= 7; k++) {
+        garage.push({
+          device: { id: 'ov-test-' + k }, role: 'ghost', alias: 'Gegner ' + k, color: '#ff6644',
+          race: { laps: [{ lap: 1, ms: 15800 + k * 100 }] }
+        });
+      }
+      ovScreenRender();
+      if (tab.dataset.autos !== 'viel') f.push('7 Autos: data-autos=' + tab.dataset.autos);
+      const fsViel = parseFloat(getComputedStyle(tab).fontSize) || 0;
+      if (fs1 > 0 && fsViel > 0 && !(fs1 > fsViel)) f.push('Schrift skaliert nicht: 1 Auto=' + fs1 + 'px vs 7 Autos=' + fsViel + 'px');
+
+      // 4) Rennende: Plot zeigt ALLE 8 Runden + #ov-auswertung mit Bestzeit, Schnitt & Konstanz
+      garage.length = 0;
+      raceState = 'finished';
+      ovScreenRender();
+      const svgEnd = $('ov-diagramm').querySelector('svg');
+      if (!svgEnd) f.push('Rennende-Plot fehlt');
+      else {
+        if (svgEnd.dataset.modus !== 'alle' || svgEnd.dataset.von !== '1' || svgEnd.dataset.bis !== '8') {
+          f.push('Rennende-Plot Fenster falsch: modus=' + svgEnd.dataset.modus + ' ' + svgEnd.dataset.von + '..' + svgEnd.dataset.bis);
+        }
+        const ptsEnd = svgEnd.querySelectorAll('circle:not(.ov-dia-saum):not(.ov-dia-best)').length;
+        if (ptsEnd !== 8) f.push('Rennende-Plot zeigt ' + ptsEnd + ' statt 8 Punkte');
+        if (!svgEnd.querySelector('.ov-dia-best')) f.push('Bestzeit-Ring im Rennende-Plot fehlt');
+      }
+      const ausw = $('ov-auswertung');
+      if (!ausw || ausw.dataset.runden !== '8') f.push('Rennende-Auswertung fehlt oder runden=' + (ausw && ausw.dataset.runden));
+      else if (ausw.textContent.indexOf('14.50') < 0 || ausw.textContent.indexOf('R7') < 0) {
+        f.push('Rennende-Auswertung ohne Bestzeit R7: ' + ausw.textContent);
+      }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 220)); }
+    finally {
+      toggleRace = merkToggle;
+      garage.length = 0; merkGarage.forEach((c) => garage.push(c));
+      raceLapTimes.length = 0; merkLaps.forEach((l) => raceLapTimes.push(l));
+      pitTrigger = merkTrig;
+      if (pitState !== merkPit) setPitState(merkPit);
+      raceState = merkState;
+      flagTasteTick(false);
+      cockpitScreenZu(merkScreen);
+      ovScreenRender();
+      if (merkTab) merkTab.click();
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Pitstop per X, 1-vs-7 Skalierung, Bestzeit, 5-Runden-Plot & Rennende-Auswertung ok' };
+  });
+
+  // v1.9.50: Ab 3 Spielern wird der Motorsound-Knopf in der Cockpit-Vergleichsansicht ausgeblendet.
+  stAdd('Cockpit v1.9.50: Motorsound-Knopf im Vergleichsschirm ab 3 Spielern ausgeblendet', () => {
+    const f = [];
+    const z2 = zusatzPlatz(2), z3 = zusatzPlatz(3), z4 = zusatzPlatz(4);
+    const merkC2 = z2.car, merkC3 = z3.car, merkC4 = z4.car, merkZwei = zweiSpieler;
+    const mkCar = (nr) => ({ device: { id: 'p3s-' + nr }, role: 'player' + nr, alias: 'Auto ' + nr, rx: { battery: 90 }, race: { laps: [] } });
+    const istAus = (id) => { const el = $(id); return !el || getComputedStyle(el).display === 'none'; };
+    try {
+      zweiSpieler = true;
+      // 2 Spieler: Motorsound-Knoepfe bleiben sichtbar
+      z2.car = mkCar(2); z3.car = null; z4.car = null;
+      p2ScreenRender();
+      if (istAus('vgl1-act-sound') || istAus('vgl-act-sound')) f.push('Bei 2 Spielern Motorsound versteckt');
+
+      // 3 Spieler: Motorsound-Knoepfe in allen 3 Spalten ausgeblendet
+      z3.car = mkCar(3); z4.car = null;
+      p2ScreenRender();
+      for (const id of ['vgl1-act-sound', 'vgl-act-sound', 'vgl3-act-sound']) {
+        if (!istAus(id)) f.push('Bei 3 Spielern sichtbar: ' + id);
+      }
+
+      // 4 Spieler: Motorsound-Knoepfe in allen 4 Spalten ausgeblendet
+      z4.car = mkCar(4);
+      p2ScreenRender();
+      for (const id of ['vgl1-act-sound', 'vgl-act-sound', 'vgl3-act-sound', 'vgl4-act-sound']) {
+        if (!istAus(id)) f.push('Bei 4 Spielern sichtbar: ' + id);
+      }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 220)); }
+    finally {
+      z2.car = merkC2; z3.car = merkC3; z4.car = merkC4;
+      zweiSpieler = merkZwei;
+      p2ScreenRender();
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : '2P sichtbar, 3P/4P ausgeblendet' };
+  });

@@ -2059,11 +2059,33 @@
   .vgl-grid.drei .vgl-spalte + .vgl-spalte { padding-left: clamp(6px, 1.2vw, 14px); }
   .vgl-grid.vier { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(4px, 0.9vw, 10px); }
   .vgl-grid.vier .vgl-spalte + .vgl-spalte { padding-left: clamp(4px, 0.9vw, 10px); }
+  /* v1.9.50: Ab 3 Spielern im Cockpit-Vergleichsschirm keinen Motorsound-Knopf mehr anzeigen. */
+  .vgl-grid.drei #vgl1-act-sound,
+  .vgl-grid.drei #vgl-act-sound,
+  .vgl-grid.drei #vgl3-act-sound,
+  .vgl-grid.vier #vgl1-act-sound,
+  .vgl-grid.vier #vgl-act-sound,
+  .vgl-grid.vier #vgl3-act-sound,
+  .vgl-grid.vier #vgl4-act-sound { display: none; }
   .vgl-spalte[hidden] { display: none; }
   @media (max-width: 1100px) {
-    .vgl-grid.vier { grid-template-columns: 1fr 1fr; gap: clamp(6px, 1.2vw, 12px); }
+    .vgl-grid.vier { grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+      gap: clamp(3px, .8vw, 8px); }
+    .vgl-grid.vier .vgl-spalte { min-height: 0; overflow: hidden; gap: 2px; }
     .vgl-grid.vier .vgl-spalte:nth-child(3) { border-left: 0; padding-left: 0; }
-    .vgl-grid.vier .vgl-spalte:nth-child(n+3) { border-top: 1px solid #262e3d; padding-top: 6px; }
+    .vgl-grid.vier .vgl-spalte:nth-child(n+3) { border-top: 1px solid #262e3d; padding-top: 3px; }
+    .vgl-grid.vier .vgl-shift { height: 4px; min-height: 4px; }
+    .vgl-grid.vier .vgl-tempo .gt3-val.big { font-size: clamp(16px, 4.4vh, 28px); }
+    .vgl-grid.vier .vgl-gang { font-size: clamp(13px, 3.2vh, 20px); }
+    .vgl-grid.vier .vgl-zeiten b { font-size: clamp(11px, 2.8vh, 18px); }
+    .vgl-grid.vier .vgl-einheit { font-size: clamp(7px, 1.5vh, 10px); }
+    .vgl-grid.vier .vgl-werte { gap: 3px; }
+    .vgl-grid.vier .vgl-werte > .gt3-box { padding: 2px 4px; gap: 1px; }
+    .vgl-grid.vier .vgl-werte > .gt3-box:nth-child(n+4) { display: none; }
+    .vgl-grid.vier .vgl-werte .gt3-val.sm { font-size: clamp(9.5px, 2.2vh, 13px); }
+    .vgl-grid.vier .vgl-werte .gt3-bar { height: 4px; }
+    .vgl-grid.vier .vgl-wahl { gap: 3px; }
+    .vgl-grid.vier .vgl-box { padding: 2px 4px; min-height: 0; font-size: clamp(8.5px, 1.8vh, 11px); }
   }
   @media (max-width: 900px) {
     .vgl-grid.drei .vgl-werte > .gt3-box:nth-child(n+4),
@@ -2094,7 +2116,7 @@
      Spezifitaet - eine einzelne Klasse hier wuerde dagegen verlieren, Reihenfolge hin
      oder her. #vgl1-shift/#vgl2-shift/#vgl3-shift sind die einzigen Traeger dieser Klasse und
      schlagen jede Klassenregel zuverlaessig. */
-  #vgl1-shift > span, #vgl2-shift > span, #vgl3-shift > span { aspect-ratio: auto; height: 100%;
+  #vgl1-shift > span, #vgl2-shift > span, #vgl3-shift > span, #vgl4-shift > span { aspect-ratio: auto; height: 100%;
     max-width: none; border-radius: 2px; transform: none; }
   .vgl-tempo { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
   .vgl-tempo .gt3-val.big { font-size: clamp(26px, 5.2vw, 48px); line-height: 1; }
@@ -2287,7 +2309,35 @@
     grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr) auto auto;
     grid-template-areas: "kopf kopf" "tab karte" "dia sek" "fuss fuss"; }
-  #race-ovscreen > .ov-diagramm { grid-area: dia; min-width: 0; cursor: pointer; }
+  #race-ovscreen > .ov-diagramm { grid-area: dia; min-width: 0; min-height: 0; cursor: pointer;
+    display: grid; grid-template-rows: minmax(0, 1fr) auto; align-items: stretch; overflow: hidden; }
+  #race-ovscreen > .schirm-kopf { align-items: center; white-space: nowrap; overflow: hidden; }
+  .ov-kopf-pit { display: inline-flex; align-items: center; padding: 0 .45em; border-radius: 3px;
+    background: rgba(255, 216, 61, .2); color: #ffd83d; border: 1px solid rgba(255, 216, 61, .55);
+    font-weight: 800; letter-spacing: .08em; font-size: .88em; line-height: 1.3; }
+  .ov-kopf-pit.ov-kopf-pit-srv { background: rgba(46, 224, 106, .22); color: #4ade80;
+    border-color: rgba(46, 224, 106, .6); }
+  .ov-kopf-pit[hidden], .ov-eigen-beste[hidden] { display: none; }
+  .ov-eigen-beste { display: inline-flex; align-items: baseline; gap: .35em;
+    padding: 0 .5em; border-radius: 3px; background: rgba(74, 222, 128, .13);
+    border: 1px solid rgba(74, 222, 128, .38); font-family: monospace; font-variant-numeric: tabular-nums;
+    line-height: 1.25; flex: none; }
+  .ov-eigen-beste small { font-size: .72em; text-transform: uppercase; letter-spacing: .1em;
+    color: var(--gt3-strip-ink, #9fb0cc); font-weight: 700; }
+  .ov-eigen-beste b { font-size: 1.22em; font-weight: 900; color: var(--gt3-ok, #4ade80); text-transform: none; }
+  .ov-eigen-beste.ov-feldbeste { background: rgba(199, 125, 255, .18); border-color: rgba(199, 125, 255, .55); }
+  .ov-eigen-beste.ov-feldbeste b { color: #d595ff; }
+  .ov-auswertung { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 3px; margin-top: 2px; padding-top: 2px; border-top: 1px solid rgba(255,255,255,.14);
+    font-family: monospace; font-variant-numeric: tabular-nums; cursor: default; }
+  .ov-ausw-feld { display: flex; flex-direction: column; align-items: center; min-width: 0;
+    padding: 1px 3px; border-radius: 3px; background: rgba(255,255,255,.05); overflow: hidden; }
+  .ov-ausw-feld small { font-size: clamp(6.5px, .82vw, 9.5px); text-transform: uppercase;
+    letter-spacing: .06em; color: var(--gt3-strip-ink, #9fb0cc); white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis; max-width: 100%; line-height: 1.1; }
+  .ov-ausw-feld b { font-size: clamp(8px, 1.08vw, 13px); font-weight: 800;
+    color: var(--gt3-tile-ink, #eef2f7); white-space: nowrap; line-height: 1.15; }
+  .ov-ausw-feld.ov-ausw-best b { color: #d595ff; }
   #race-ovscreen > .ov-sektoren { grid-area: sek; min-width: 0; overflow: auto; }
   /* PODEST: eine eigene Zeile ueber der Tabelle, sobald ein Rennen beendet ist. */
   #race-ovscreen > .ov-podest { grid-area: podium; }
@@ -2373,11 +2423,25 @@
   #race-ovscreen:has(.ov-karte:empty):has(.ov-sektoren:empty) {
     grid-template-areas: "kopf kopf" "tab tab" "dia dia" "fuss fuss"; }
   .ov-tab { display: grid; align-content: start; gap: 2px; overflow-y: auto;
-    font-family: monospace; font-size: clamp(9px, 1.35vw, 14px); }
+    container-type: inline-size;
+    font-family: monospace; font-variant-numeric: tabular-nums;
+    font-size: clamp(10px, min(4.2vh, 3.25cqw), 22px); }
+  .ov-tab[data-autos="1"] { font-size: clamp(12px, min(7.6vh, 3.55cqw), 38px); }
+  .ov-tab[data-autos="2"] { font-size: clamp(11.5px, min(6.2vh, 3.45cqw), 32px); }
+  .ov-tab[data-autos="3"] { font-size: clamp(10.5px, min(5.0vh, 3.35cqw), 27px); }
+  .ov-tab[data-autos="4"] { font-size: clamp(10px, min(4.2vh, 3.25cqw), 23px); }
+  .ov-tab[data-autos="6"] { font-size: clamp(9.5px, min(3.3vh, 3.05cqw), 18px); }
+  .ov-tab[data-autos="viel"] { font-size: clamp(8.5px, min(2.6vh, 2.85cqw), 14px); }
+  .ov-tab.ov-mit-strafe { font-size: clamp(9px, min(3.4vh, 2.75cqw), 18px); }
+  #race-ovscreen.ov-fertig .ov-tab[data-autos="1"] { font-size: clamp(11px, min(5.2vh, 3.9cqw), 30px); }
+  #race-ovscreen.ov-fertig .ov-tab[data-autos="2"] { font-size: clamp(10.5px, min(4.4vh, 3.7cqw), 26px); }
+  #race-ovscreen.ov-fertig .ov-tab[data-autos="3"] { font-size: clamp(10px, min(3.8vh, 3.5cqw), 22px); }
+  #race-ovscreen.ov-fertig .ov-tab[data-autos="4"] { font-size: clamp(9.5px, min(3.2vh, 3.3cqw), 19px); }
+  #race-ovscreen.ov-fertig .ov-tab.ov-mit-strafe { font-size: clamp(8.5px, min(3.0vh, 2.95cqw), 17px); }
   .ov-zeile { display: grid; align-items: center; position: relative;
-    grid-template-columns: 1.5em 1.1em minmax(0, 1fr) 2.2em 2.2em 1.4em 4.4em 4.4em 3.8em;
-    gap: clamp(2px, .55vw, 7px);
-    padding: clamp(1px, .35vw, 4px) clamp(3px, .8vw, 8px);
+    grid-template-columns: 1.4em 0.95em minmax(0, 1fr) 1.9em 1.8em 1.1em 4.8em 4.8em 3.8em;
+    gap: clamp(2px, .5vw, 6px);
+    padding: clamp(1px, .35vw, 4px) clamp(3px, .75vw, 8px);
     background: var(--gt3-tile); color: var(--gt3-tile-ink);
     border-radius: var(--gt3-radius); }
   /* Das eigene Auto: eine Akzentleiste links statt einer Umrandung - auf einen Blick. */
@@ -2385,7 +2449,7 @@
     width: 3px; background: var(--gt3-tile-ink);
     border-radius: var(--gt3-radius) 0 0 var(--gt3-radius); }
   /* NACH DEM RENNEN (ov-fertig): die Spalte "letzte" ausgeblendet, nur die beste zaehlt. */
-  #race-ovscreen.ov-fertig .ov-zeile { grid-template-columns: 1.5em 1.1em minmax(0, 1fr) 2.2em 2.2em 1.4em 4.4em 3.8em; }
+  #race-ovscreen.ov-fertig .ov-zeile { grid-template-columns: 1.4em 0.95em minmax(0, 1fr) 1.9em 1.8em 1.1em 4.8em 3.8em; }
   #race-ovscreen.ov-fertig .ov-zeile > .ov-letzte { display: none; }
   .ov-pos { color: var(--gt3-strip-ink); }
   /* Der Farbklecks des Autos, dieselbe Kennung wie in der Garage. */
@@ -2411,12 +2475,13 @@
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .ov-mit-strafe > .ov-zeile > .ov-strafe { display: block; }
   .ov-mit-strafe > .ov-zeile {
-    grid-template-columns: 1.5em 1.1em minmax(0, 1fr) 2.2em 2.2em 1.4em 4.4em 4.4em 3.8em 5em; }
+    grid-template-columns: 1.4em 0.95em minmax(0, 1fr) 1.9em 1.8em 1.1em 4.8em 4.8em 3.8em 4.8em; }
   #race-ovscreen.ov-fertig .ov-mit-strafe > .ov-zeile {
-    grid-template-columns: 1.5em 1.1em minmax(0, 1fr) 2.2em 2.2em 1.4em 4.4em 3.8em 5em; }
+    grid-template-columns: 1.4em 0.95em minmax(0, 1fr) 1.9em 1.8em 1.1em 4.8em 3.8em 4.8em; }
   /* Die zwei Bloecke des ACC-Boxenschirms (Entwurf B) gibt es nur in der Ansicht ACC. */
   .pit-mitte, .pit-werte { display: none; }
-  .ov-zeit { text-align: right; color: var(--gt3-strip-ink); }
+  .ov-zeit { text-align: right; color: var(--gt3-tile-ink); font-weight: 800; font-size: 1.18em; letter-spacing: -.01em; }
+  .ov-kopfz > .ov-zeit { font-size: 1em; font-weight: 600; color: var(--gt3-strip-ink); }
   /* Die schnellste Runde des Feldes violett, wie auf einer Zeittafel. */
   .ov-feldbeste { color: #c77dff; font-weight: 700; }
   /* Ein Ghost hat kein Reifenmodell: das Feld bleibt leer statt eine Farbe zu erfinden. */
@@ -3046,7 +3111,6 @@
     grid-template-rows: auto auto minmax(0, 1fr) auto auto;
     grid-template-areas: "kopf kopf" "podium podium" "tab tab" "dia dia" "fuss fuss"; }
   #race-ovscreen .ov-karte .tp-karte { width: 100%; height: 100%; }
-  #race-ovscreen .ov-tab { font-size: clamp(10.5px, 1.65vw, 18px); }
   #race-ovscreen > .schirm-kopf { font-size: clamp(10px, 1.6vw, 15px); }
   #race-ovscreen > .schirm-fuss { font-size: clamp(10px, 1.5vw, 14px); }
   #race-ovscreen .ov-sek-tab { font-size: clamp(10px, 1.5vw, 15px); }
@@ -3320,8 +3384,8 @@
      Stelle), lange Werte brechen in eine zweite Zeile um statt die Zeile zu sprengen. */
   .gk-w > b { display: inline-block; width: 10em; text-align: center; white-space: normal;
     overflow-wrap: anywhere; line-height: 1.15; }
-  #race-act-sound-txt, #vgl1-act-sound-txt, #vgl-act-sound-txt, #vgl3-act-sound-txt {
-    white-space: normal; overflow-wrap: anywhere; line-height: 1.1; }
+  #race-act-sound-txt, #vgl1-act-sound-txt, #vgl-act-sound-txt, #vgl3-act-sound-txt, #vgl4-act-sound-txt {
+    white-space: normal; overflow-wrap: break-word; line-height: 1.1; }
   .gar-akku { white-space: nowrap; }
   #race-gridscreen button.pad-fokus { outline: 3px solid var(--k-blau, #3d8bff); outline-offset: 2px; }
   /* v1.0.19: Time Attack auf dem Startschirm - Medaillenzeiten und bisher Gewonnenes. */
@@ -6069,13 +6133,21 @@
     grid-template-areas: "kopf kopf kopf" "podium podium podium" "tab dia dia" "fuss fuss nochmal"; }
   body[data-cockpit="acc"] #race-dash #race-ovscreen > .ov-nochmal { grid-area: nochmal; }
 
-  /* Kopf: RENNEN, der Zustand in Blau, rechts die Runde. */
+  /* Kopf: RENNEN, der Zustand in Blau, eigene Bestzeit, rechts die Runde. */
   body[data-cockpit="acc"] #race-dash #race-ovscreen > .schirm-kopf {
-    align-items: baseline; gap: clamp(6px, 1.2vw, 16px); letter-spacing: .2em; color: #8e99ab;
+    align-items: center; gap: clamp(5px, 1vw, 14px); letter-spacing: .18em; color: #8e99ab;
     font-size: clamp(10px, 1.3vw, 17px); font-size: clamp(10px, 3.6cqh, 17px); }
   body[data-cockpit="acc"] #race-dash #race-ovscreen > .schirm-kopf > b { color: #eef2f7; letter-spacing: .2em; }
   body[data-cockpit="acc"] #race-dash #race-ovscreen #ov-kopf-lage { color: var(--acc-blau); font-weight: 700; letter-spacing: .14em; }
   body[data-cockpit="acc"] #race-dash #race-ovscreen #ov-kopf-runde { color: #eef2f7; font-weight: 700; letter-spacing: .1em; }
+  body[data-cockpit="acc"] #race-dash #race-ovscreen .ov-kopf-pit { border-radius: 0; letter-spacing: .12em; }
+  body[data-cockpit="acc"] #race-dash #race-ovscreen .ov-eigen-beste {
+    border-radius: 0; font-family: var(--k-font); letter-spacing: .04em;
+    background: rgba(0, 163, 224, .16); border-color: rgba(0, 163, 224, .48); }
+  body[data-cockpit="acc"] #race-dash #race-ovscreen .ov-eigen-beste b { color: #eef2f7; }
+  body[data-cockpit="acc"] #race-dash #race-ovscreen .ov-eigen-beste.ov-feldbeste {
+    background: rgba(199, 125, 255, .2); border-color: rgba(199, 125, 255, .6); }
+  body[data-cockpit="acc"] #race-dash #race-ovscreen .ov-eigen-beste.ov-feldbeste b { color: #d595ff; }
 
   /* Die Kacheln: fast schwarz, kantig, Haarlinie oben; die Rangliste mit blauer Kopflinie. */
   body[data-cockpit="acc"] #race-dash #race-ovscreen > .ov-tab,
@@ -6088,17 +6160,41 @@
   body[data-cockpit="acc"] #race-dash #race-ovscreen > .ov-tab {
     background: linear-gradient(var(--acc-blau), var(--acc-blau)) 0 0 / 100% 2px no-repeat, var(--acc-feld);
     gap: 0; font-family: var(--k-font); font-variant-numeric: tabular-nums;
-    font-size: clamp(10px, 1.3vw, 18px); font-size: clamp(10px, 3.7cqh, 18px); }
+    font-size: clamp(10px, min(4.8cqh, 3.25cqw), 24px); }
+  body[data-cockpit="acc"] #race-dash #race-ovscreen > .ov-tab[data-autos="1"] {
+    font-size: clamp(12px, min(10.5cqh, 3.65cqw), 42px); }
+  body[data-cockpit="acc"] #race-dash #race-ovscreen > .ov-tab[data-autos="2"] {
+    font-size: clamp(11.5px, min(8.4cqh, 3.55cqw), 36px); }
+  body[data-cockpit="acc"] #race-dash #race-ovscreen > .ov-tab[data-autos="3"] {
+    font-size: clamp(11px, min(6.8cqh, 3.45cqw), 30px); }
+  body[data-cockpit="acc"] #race-dash #race-ovscreen > .ov-tab[data-autos="4"] {
+    font-size: clamp(10.5px, min(5.5cqh, 3.35cqw), 25px); }
+  body[data-cockpit="acc"] #race-dash #race-ovscreen > .ov-tab[data-autos="6"] {
+    font-size: clamp(9.5px, min(4.3cqh, 3.15cqw), 20px); }
+  body[data-cockpit="acc"] #race-dash #race-ovscreen > .ov-tab[data-autos="viel"] {
+    font-size: clamp(8.5px, min(2.9cqh, 2.85cqw), 14px); }
+  body[data-cockpit="acc"] #race-dash #race-ovscreen > .ov-tab.ov-mit-strafe {
+    font-size: clamp(9px, min(3.8cqh, 2.75cqw), 18px); }
+  body[data-cockpit="acc"] #race-dash #race-ovscreen.ov-fertig > .ov-tab[data-autos="1"] {
+    font-size: clamp(10.5px, min(6.0cqh, 3.9cqw), 30px); }
+  body[data-cockpit="acc"] #race-dash #race-ovscreen.ov-fertig > .ov-tab[data-autos="2"] {
+    font-size: clamp(10px, min(5.0cqh, 3.7cqw), 26px); }
+  body[data-cockpit="acc"] #race-dash #race-ovscreen.ov-fertig > .ov-tab[data-autos="3"] {
+    font-size: clamp(9.5px, min(4.2cqh, 3.5cqw), 22px); }
+  body[data-cockpit="acc"] #race-dash #race-ovscreen.ov-fertig > .ov-tab[data-autos="4"] {
+    font-size: clamp(9.5px, min(3.6cqh, 3.3cqw), 19px); }
+  body[data-cockpit="acc"] #race-dash #race-ovscreen.ov-fertig > .ov-tab.ov-mit-strafe {
+    font-size: clamp(8.5px, min(3.2cqh, 2.95cqw), 17px); }
   body[data-cockpit="acc"] #race-dash #race-ovscreen .ov-zeile {
-    grid-template-columns: 2.1em .8em minmax(0, 1fr) 2.1em 2.8em 1.7em 4.1em 4.1em 3.9em;
-    background: none; border-radius: 0; padding: .42em .45em .36em;
+    grid-template-columns: 1.85em .75em minmax(0, 1fr) 1.85em 2.1em 1.2em 4.6em 4.6em 3.8em;
+    background: none; border-radius: 0; padding: .38em .4em .32em;
     border-top: 1px solid rgba(255, 255, 255, .09); }
   body[data-cockpit="acc"] #race-dash #race-ovscreen.ov-fertig .ov-zeile {
-    grid-template-columns: 2.1em .8em minmax(0, 1fr) 2.1em 2.8em 1.7em 4.1em 3.9em; }
+    grid-template-columns: 1.85em .75em minmax(0, 1fr) 1.85em 2.1em 1.2em 4.6em 3.8em; }
   body[data-cockpit="acc"] #race-dash #race-ovscreen .ov-mit-strafe > .ov-zeile {
-    grid-template-columns: 2.1em .8em minmax(0, 1fr) 2.1em 2.8em 1.7em 4.1em 4.1em 3.9em 4.6em; }
+    grid-template-columns: 1.85em .75em minmax(0, 1fr) 1.85em 2.1em 1.2em 4.6em 4.6em 3.8em 4.6em; }
   body[data-cockpit="acc"] #race-dash #race-ovscreen.ov-fertig .ov-mit-strafe > .ov-zeile {
-    grid-template-columns: 2.1em .8em minmax(0, 1fr) 2.1em 2.8em 1.7em 4.1em 3.9em 4.6em; }
+    grid-template-columns: 1.85em .75em minmax(0, 1fr) 1.85em 2.1em 1.2em 4.6em 3.8em 4.6em; }
   body[data-cockpit="acc"] #race-dash #race-ovscreen .ov-zeile.ov-kopfz {
     display: grid; border-top: 0; border-bottom: 1px solid rgba(255, 255, 255, .14); padding-top: 0; }
   body[data-cockpit="acc"] #race-dash #race-ovscreen .ov-kopfz > span {
@@ -6184,12 +6280,17 @@
     text-transform: uppercase; color: #8e99ab; font-size: clamp(7.5px, 2.4cqh, 12px); }
   body[data-cockpit="acc"] #race-dash #race-ovscreen > .ov-karte:empty::before { content: none; }
   body[data-cockpit="acc"] #race-dash #race-ovscreen > .ov-karte .tp-karte { background: rgba(255, 255, 255, .05); border-radius: 0; }
-  body[data-cockpit="acc"] #race-dash #race-ovscreen > .ov-diagramm { display: grid; place-items: stretch; }
+  body[data-cockpit="acc"] #race-dash #race-ovscreen > .ov-diagramm {
+    display: grid; grid-template-rows: minmax(0, 1fr) auto; place-items: stretch; overflow: hidden; }
   body[data-cockpit="acc"] #race-dash #race-ovscreen > .ov-diagramm:empty { display: none; }
   body[data-cockpit="acc"] #race-dash #race-ovscreen .ov-dia-svg { width: 100%; height: 100%; max-height: none; min-height: 0; }
   body[data-cockpit="acc"] #race-dash #race-ovscreen .ov-dia-text { font-family: var(--k-font); font-size: 10px; fill: #8e99ab; }
   body[data-cockpit="acc"] #race-dash #race-ovscreen .ov-dia-titel { font-family: var(--k-font); font-size: 10px; letter-spacing: .08em; }
   body[data-cockpit="acc"] #race-dash #race-ovscreen .ov-dia-gitter { stroke: rgba(255, 255, 255, .1); }
+  body[data-cockpit="acc"] #race-dash #race-ovscreen .ov-auswertung { font-family: var(--k-font); gap: 2px; }
+  body[data-cockpit="acc"] #race-dash #race-ovscreen .ov-ausw-feld { border-radius: 0; background: rgba(255, 255, 255, .04); }
+  body[data-cockpit="acc"] #race-dash #race-ovscreen .ov-ausw-feld small { font-size: clamp(6.5px, 2.0cqh, 10px); }
+  body[data-cockpit="acc"] #race-dash #race-ovscreen .ov-ausw-feld b { font-size: clamp(8px, 2.6cqh, 13px); }
   body[data-cockpit="acc"] #race-dash #race-ovscreen > .ov-sektoren:empty { display: none; }
   body[data-cockpit="acc"] #race-dash #race-ovscreen .ov-sek-tab {
     font-family: var(--k-font); font-variant-numeric: tabular-nums; border-spacing: 2px;
@@ -6407,7 +6508,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">1.9.48</span></span>
+        <span class="foot-ver">v<span id="app-version">1.9.50</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -6996,6 +7097,8 @@
 
       <div class="gt3-schirm" id="race-ovscreen">
         <div class="schirm-kopf"><b>Rennen</b><span id="ov-kopf-lage" data-i18n-skip>&ndash;</span>
+          <span id="ov-kopf-pit" class="ov-kopf-pit" data-i18n-skip hidden></span>
+          <span id="ov-eigen-beste" class="ov-eigen-beste" data-i18n-skip hidden></span>
           <span style="margin-left:auto" id="ov-kopf-runde" data-i18n-skip></span></div>
         <!-- PODEST DER DREI BESTEN (BESTELLT: "Rennende-Mock-up umsetzen"). Erst das Podest,
              dann darunter die gewohnte Ergebnistabelle. Nur sichtbar, wenn ein Rennen
@@ -7825,6 +7928,8 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.8</span></b></p>
       <ul class="muted" id="patchnotes-18" style="padding-left:20px; line-height:1.7">
+        <li>Cockpit-Vergleichsschirm (ab 3 Spielern): Bei 3 oder 4 verbundenen Spielern wird der Motorsound-Knopf in den Cockpit-Spalten ausgeblendet, damit Reifen- und Tankvorwahl sauber nebeneinander passen (Motorklang bleibt wie gewohnt unter Optionen w&#228;hlbar).</li>
+        <li>Strecken-Screen im echten Cockpit: Mit Kreuz (X, DualSense) l&#228;sst sich jetzt auch auf dem Strecken-Screen ein Boxenstopp ausl&#246;sen und abbrechen (mit Statusanzeige im Kopf; nach Rennende startet X weiter Nochmal). Die Rundenzeiten in der Tabelle skalieren automatisch maximal gro&#223; und werden kleiner, wenn viele Autos mitfahren; die eigene Bestzeit steht zus&#228;tzlich direkt im Kopf auf einen Blick. Im Runden-Diagramm werden w&#228;hrend der Fahrt nur noch die letzten 5 Runden gezeigt, und am Rennende erscheint die Auswertung &#252;ber alle Runden samt Schnitt, bester Runde und Konstanz.</li>
         <li>4-Spieler-Modus auf einem Ger&#228;t (echtes Rennen): In der Garage gibt es jetzt zus&#228;tzlich die Rolle &#8222;Spieler 4&#8220; mit eigenem 4. Controller, eigener Tastenbelegung, eigener Physik, eigenem Motorsound, eigenem Tank-/Reifen-/Schaden- und Boxenstopp-Stand, Zufallsevents und Fr&#252;hstartpr&#252;fung. Der Vergleichsschirm im Cockpit zeigt mit Spieler 4 alle vier Autos nebeneinander (auf schmaleren Bildschirmen als 2x2-Raster).</li>
         <li>Medaillen neu kalibriert: Die Goldzeiten der Challenges und von Time Attack richten sich jetzt nach gemessenen Bestzeiten mit echten Autos, Gold liegt etwa 3 % &#252;ber der Bestzeit. Haarnadeln und weite Kurven werden dabei eigens gerechnet. Strecken ohne Haarnadel werden dadurch deutlich anspruchsvoller, Strecken mit mehreren Haarnadeln &#228;ndern sich kaum, und Balkonia (16 s) bleibt gleich. Silber ist weiter das 1,5-fache von Gold. Virtuell hat jedes Handling seine eigenen Medaillenzeiten: Pacejka fast wie echt, GT3 und LibreCorsa deutlich l&#228;nger, Drift am l&#228;ngsten (LibreCorsa, Drift und RC Heli vorl&#228;ufig). Gewertet wird mit dem Handling, mit dem du gefahren bist, und der Medaillen-Hinweis nennt es. Auch gespeicherte Challenge-Zeiten werden mit den neuen Zeiten bewertet, dabei kann sich eine Medaille &#228;ndern.</li>
         <li>Lokaler Zwilling und NPCs der Mitspieler (WIP): Fliegt der Lokale Zwilling von der Bahn, bleibt er nach kurzer Zeit (0,5 bis 1,5 Sekunden) stehen und f&#228;hrt nicht mehr blind weiter. Er meldet &#8222;Zwilling abgeflogen, bitte zur&#252;cksetzen&#8220; und f&#228;hrt ruhig weiter, sobald er wieder die Bahn liest (sonst kurz sch&#252;tteln). Schneidet der Online-Gegner nur kurz eine Kurve, f&#228;hrt der Zwilling weiter; erst nach 1,5 Sekunden neben der Bahn zieht er an den Rand. Auf der Karte ist er jetzt der blasse Schatten des Online-Gegners, mit einer d&#252;nnen Linie, wenn beide auseinander liegen. Zeiten kommen immer vom Online-Gegner, die Runde des Zwillings steht nur klein darunter. Ohne Bahn (Ausdruck) steht der Zwilling. Lichtsignale: Scheinwerfer und Bremslicht schnell im Wechsel = abgeflogen; ruhig im Wechsel = wartet am Rand, der Gegner ist neben der Bahn; dunkel mit zwei kurzen Blitzen alle 2 Sekunden = wartet auf den Gegner; Doppelblitz beim Losfahren = es geht weiter. Neu: NPCs anderer Spieler erscheinen auf der Karte (hohl, mit Ring) und beim virtuellen Fahren mit Schild, ohne Kollision. In der Renn&#252;bersicht steht an jedem Auto &#8222;f&#228;hrt bei dir&#8220; oder &#8222;nur online&#8220;. Alle Mitspieler brauchen daf&#252;r diese Version.</li>
@@ -17715,6 +17820,12 @@
     "Spieler 2": "Player 2",
     "Spieler 3": "Player 3",
     "Spieler 4": "Player 4",
+    "BOX AKTIV": "PIT ACTIVE",
+    "BOX SERVICE": "PIT SERVICE",
+    "letzte 5": "last 5",
+    "Langsamste": "Slowest",
+    "Cockpit-Vergleichsschirm (ab 3 Spielern): Bei 3 oder 4 verbundenen Spielern wird der Motorsound-Knopf in den Cockpit-Spalten ausgeblendet, damit Reifen- und Tankvorwahl sauber nebeneinander passen (Motorklang bleibt wie gewohnt unter Optionen wählbar).": "Cockpit comparison screen (3+ players): With 3 or 4 connected players, the engine-sound button is hidden in the cockpit columns so tyre and fuel presets fit cleanly side by side (engine sound remains selectable in Options).",
+    "Strecken-Screen im echten Cockpit: Mit Kreuz (X, DualSense) lässt sich jetzt auch auf dem Strecken-Screen ein Boxenstopp auslösen und abbrechen (mit Statusanzeige im Kopf; nach Rennende startet X weiter Nochmal). Die Rundenzeiten in der Tabelle skalieren automatisch maximal groß und werden kleiner, wenn viele Autos mitfahren; die eigene Bestzeit steht zusätzlich direkt im Kopf auf einen Blick. Im Runden-Diagramm werden während der Fahrt nur noch die letzten 5 Runden gezeigt, und am Rennende erscheint die Auswertung über alle Runden samt Schnitt, bester Runde und Konstanz.": "Track screen in real cockpit: Pressing Cross (X, DualSense) now also triggers and cancels a pit stop on the track screen (with a status badge in the header; after the race ends, X still restarts the race). Lap times in the standings scale up automatically as large as possible and shrink when many cars are racing; your own best lap is also highlighted right in the header at a glance. During the race the lap plot now shows only the last 5 laps, switching at race finish to an all-laps evaluation with average, best lap and consistency.",
     "4-Spieler-Modus auf einem Gerät (echtes Rennen): In der Garage gibt es jetzt zusätzlich die Rolle „Spieler 4“ mit eigenem 4. Controller, eigener Tastenbelegung, eigener Physik, eigenem Motorsound, eigenem Tank-/Reifen-/Schaden- und Boxenstopp-Stand, Zufallsevents und Frühstartprüfung. Der Vergleichsschirm im Cockpit zeigt mit Spieler 4 alle vier Autos nebeneinander (auf schmaleren Bildschirmen als 2x2-Raster).": "4-player mode on one device (real race): The garage now also offers the “Player 4” role with its own 4th controller, button bindings, physics, engine sound, fuel/tyre/damage/pit-stop state, random events and jump-start check. The cockpit comparison screen shows all four cars side by side (or as a 2x2 grid on narrower screens).",
     "Raum anzeigen": "Show room",
     "Größe der Haupttabs": "Size of the main tabs",
@@ -23643,6 +23754,12 @@
     "Spieler 2": "Jugador 2",
     "Spieler 3": "Jugador 3",
     "Spieler 4": "Jugador 4",
+    "BOX AKTIV": "BOX ACTIVO",
+    "BOX SERVICE": "SERVICIO BOX",
+    "letzte 5": "últimas 5",
+    "Langsamste": "Más lenta",
+    "Cockpit-Vergleichsschirm (ab 3 Spielern): Bei 3 oder 4 verbundenen Spielern wird der Motorsound-Knopf in den Cockpit-Spalten ausgeblendet, damit Reifen- und Tankvorwahl sauber nebeneinander passen (Motorklang bleibt wie gewohnt unter Optionen wählbar).": "Pantalla comparativa del cockpit (3+ jugadores): con 3 o 4 jugadores conectados, el botón de sonido de motor se oculta en las columnas del cockpit para que los ajustes de neumáticos y combustible quepan limpios (el sonido sigue eligiéndose en Opciones).",
+    "Strecken-Screen im echten Cockpit: Mit Kreuz (X, DualSense) lässt sich jetzt auch auf dem Strecken-Screen ein Boxenstopp auslösen und abbrechen (mit Statusanzeige im Kopf; nach Rennende startet X weiter Nochmal). Die Rundenzeiten in der Tabelle skalieren automatisch maximal groß und werden kleiner, wenn viele Autos mitfahren; die eigene Bestzeit steht zusätzlich direkt im Kopf auf einen Blick. Im Runden-Diagramm werden während der Fahrt nur noch die letzten 5 Runden gezeigt, und am Rennende erscheint die Auswertung über alle Runden samt Schnitt, bester Runde und Konstanz.": "Pantalla de circuito en el cockpit real: pulsar Equis (X, DualSense) ahora también activa y cancela una parada en boxes desde la pantalla del circuito (con indicador en la cabecera; al terminar la carrera, X sigue reiniciando). Los tiempos en la clasificación escalan automáticamente lo más grande posible y se reducen con más coches; tu mejor vuelta también aparece destacada en la cabecera de un vistazo. Durante la carrera el gráfico muestra solo las últimas 5 vueltas, y al finalizar aparece el resumen de todas las vueltas con media, mejor vuelta y constancia.",
     "4-Spieler-Modus auf einem Gerät (echtes Rennen): In der Garage gibt es jetzt zusätzlich die Rolle „Spieler 4“ mit eigenem 4. Controller, eigener Tastenbelegung, eigener Physik, eigenem Motorsound, eigenem Tank-/Reifen-/Schaden- und Boxenstopp-Stand, Zufallsevents und Frühstartprüfung. Der Vergleichsschirm im Cockpit zeigt mit Spieler 4 alle vier Autos nebeneinander (auf schmaleren Bildschirmen als 2x2-Raster).": "Modo de 4 jugadores en un dispositivo (carrera real): el garaje ahora también ofrece el rol «Jugador 4» con su propio cuarto mando, asignación de botones, física, sonido de motor, estado de combustible/neumáticos/daños/boxes, eventos aleatorios y control de salida falsa. La pantalla comparativa del cockpit muestra los cuatro coches juntos (o en cuadrícula 2x2 en pantallas estrechas).",
     "Raum anzeigen": "Mostrar habitación",
     "Größe der Haupttabs": "Tamaño de las pestañas principales",
@@ -27068,7 +27185,8 @@
       if (optInfoOffen()) optInfoSchliessen();
       else if (trackEditorPad('confirm')) { /* vom Editor verbraucht */ }
       else if (menuNavActive()) menuNavActivate();
-      else if (cockpitScreenIst().id !== 'main') cockpitScreenWaehlen();
+      else if (cockpitScreenIst().id !== 'main'
+        && !(cockpitScreenIst().id === 'uebersicht' && raceState !== 'finished')) cockpitScreenWaehlen();
       else if (typeof vfHandbremse === 'function' && vfHandbremse(true)) { /* v1.6.54: Handbremse im virtuellen Drift */ }
       else flagHoldPress();
     }
@@ -74395,6 +74513,27 @@
       : raceState === 'finishing' ? 'letzte Runde'
       // v1.3.78 BEHOBEN: nach der Zielflagge stand hier "laeuft" - 'finished' fehlte.
       : raceState === 'finished' ? 'beendet' : 'läuft'));
+    const bestEl = $('ov-eigen-beste');
+    const pitEl = $('ov-kopf-pit');
+    if (pitEl) {
+      const pitAktiv = pitState !== 'off';
+      pitEl.hidden = !pitAktiv;
+      if (pitAktiv) {
+        pitEl.classList.toggle('ov-kopf-pit-srv', pitState === 'servicing');
+        schreibeWert(pitEl, pitState === 'servicing' ? t('BOX SERVICE') : t('BOX AKTIV'));
+      }
+    }
+    const eigenZ = zeilen.find((z) => z.rolle === 'player') || null;
+    if (bestEl) {
+      const zeigen = !!(eigenZ && (eigenZ.beste !== null || raceState !== 'idle'));
+      bestEl.hidden = !zeigen;
+      if (zeigen) {
+        bestEl.classList.toggle('ov-feldbeste', !!eigenZ.istBeste);
+        const bestHtml = '<small>' + t('Beste') + '</small><b>'
+          + (eigenZ.beste === null ? '&ndash;' : formatLapTime(eigenZ.beste)) + '</b>';
+        if (bestEl._html !== bestHtml) { bestEl._html = bestHtml; bestEl.innerHTML = bestHtml; }
+      }
+    }
     // Die Kachel der Strecke traegt im ACC-Schirm eine Ueberschrift (CSS ::before aus
     // data-titel), damit sie uebersetzt werden kann.
     const karteEl = $('ov-karte');
@@ -74405,6 +74544,7 @@
     ovDiagrammMalen();
     ovSektorenMalen();
     if (!zeilen.length) {
+      if (tab.dataset.autos !== '1') tab.dataset.autos = '1';
       if (tab.dataset.leer !== '1') {
         tab.dataset.leer = '1';
         tab._html = null; // v1.7.116: Cache verwerfen, der Inhalt wird ersetzt
@@ -74489,6 +74629,7 @@
     // lokalen Zeilen (eigene Autos/Ghosts) bleiben; die anderen Geraete aus der Rangliste
     // kommen als zusaetzliche Zeilen dazu - jede mit ihren gemeldeten Runden/Zeiten.
     let mpHtml = '';
+    let mpZeilenZahl = 0;
     // try: mpStand liest mp aus 97-sessions.js - ein Aufruf vor dessen Auswertung (Sprachwechsel
     // beim Laden) waere sonst ein Fehler der Ladereihenfolge (temporale Todeszone).
     let mpStandJetzt = null;
@@ -74512,6 +74653,7 @@
         // GEMELDET: "es werden 3 Autos angezeigt: ich mit meinem Namen und dann das Auto".
         // v1.8.166: ferne Online-Gegner derselben Strecke stehen bereits ueber eoStandDaten() in zeilen.
         if (f.id === mp.id || lokale.has(f.name) || fernIds.has(String(f.id))) return;
+        mpZeilenZahl++;
         const best = f.beste === null || f.beste === undefined;
         mpHtml += '<div class="ov-zeile ov-mp' + (f.id === mp.id ? ' ov-ich' : '') + '">'
           + '<span class="ov-pos">' + (i + 1) + '</span>'
@@ -74528,7 +74670,13 @@
       });
     }
     // v1.9.32: die NPCs der anderen unter der Rangliste, ohne Platz (97f-online-npcs.js).
-    const zusammen = kopfZeile + html + mpHtml + (typeof eoNpcZeilenHtml === 'function' ? eoNpcZeilenHtml() : '');
+    const eoNpcHtml = typeof eoNpcZeilenHtml === 'function' ? eoNpcZeilenHtml() : '';
+    const eoNpcZahl = eoNpcHtml ? (eoNpcHtml.match(/class="ov-zeile/g) || []).length : 0;
+    const zeilenZahl = zeilen.length + mpZeilenZahl + eoNpcZahl;
+    const autosBucket = zeilenZahl <= 1 ? '1' : zeilenZahl === 2 ? '2' : zeilenZahl === 3 ? '3'
+      : zeilenZahl <= 4 ? '4' : zeilenZahl <= 6 ? '6' : 'viel';
+    if (tab.dataset.autos !== autosBucket) tab.dataset.autos = autosBucket;
+    const zusammen = kopfZeile + html + mpHtml + eoNpcHtml;
     tab.classList.toggle('ov-mit-strafe', mitStrafe);
     // Die Mischungsfarbe steht als eigener Balken NEBEN der Zeile, weil sie eine Farbe und
     // keine Zahl ist. Sie wird hier eingesetzt, damit die Spaltenbreiten fest bleiben.
@@ -74552,20 +74700,53 @@
   // doppelter Laenge wuerde sonst alle anderen zu einer flachen Linie zusammendruecken - sie
   // wird dann oben am Rand als Pfeil gezeigt. Antippen schaltet um zwischen Runde und den
   // einzelnen Sektoren (nur wenn Sektoren an sind).
+  // v1.9.49: Live zeigt der Plot nur die letzten 5 Runden, am Rennende alle Runden + Auswertung.
+  const OV_PLOT_LIVE_RUNDEN = 5;
   let ovDiagrammArt = 0;   // 0 = Runde, 1..n = Sektor n
   function ovDiagrammReihen() {
     return raceAllCars().map((c) => {
       const werte = ovDiagrammArt === 0
         ? c.laps.map((l) => l.ms)
         : (c.sektoren || []).map((sek) => sek[ovDiagrammArt - 1]).filter((v) => v > 0);
-      return { farbe: c.farbe || '#9aa4b8', werte: werte.map((ms) => ms / 1000) };
+      return { farbe: c.farbe || '#9aa4b8', rolle: c.role || '', werte: werte.map((ms) => ms / 1000) };
     }).filter((r) => r.werte.length);
+  }
+  function ovAuswertungHtml() {
+    if (raceState !== 'finished') return '';
+    const autos = raceAllCars();
+    const ziel = autos.find((c) => c.role === 'player' && c.laps.length)
+      || autos.find((c) => c.laps.length);
+    if (!ziel || !ziel.laps.length) return '';
+    const msListe = ziel.laps.map((l) => l.ms);
+    const n = msListe.length;
+    const bestMs = Math.min.apply(null, msListe);
+    const bestRunde = msListe.indexOf(bestMs) + 1;
+    const maxMs = Math.max.apply(null, msListe);
+    const schnittMs = Math.round(msListe.reduce((a, b) => a + b, 0) / n);
+    const stdMs = n > 1
+      ? Math.sqrt(msListe.reduce((s, v) => s + (v - schnittMs) * (v - schnittMs), 0) / n)
+      : 0;
+    return '<div class="ov-auswertung" id="ov-auswertung" data-runden="' + n + '">'
+      + '<span class="ov-ausw-feld"><small>' + t('Runden') + '</small><b>' + n + '</b></span>'
+      + '<span class="ov-ausw-feld ov-ausw-best"><small>' + t('Beste') + ' R' + bestRunde + '</small><b>'
+      + formatLapTime(bestMs) + '</b></span>'
+      + '<span class="ov-ausw-feld"><small>' + t('Schnitt') + '</small><b>' + formatLapTime(schnittMs) + '</b></span>'
+      + '<span class="ov-ausw-feld" title="' + t('Langsamste') + ' ' + formatLapTime(maxMs) + '"><small>'
+      + t('Konstanz') + '</small><b>' + (n > 1 ? '&plusmn;' + (stdMs / 1000).toFixed(2) + ' s' : '&ndash;')
+      + '</b></span></div>';
   }
   function ovDiagrammMalen() {
     const host = $('ov-diagramm');
     if (!host) return;
     if (ovDiagrammArt > 0 && sektorAnzeigeZahl() <= 1) ovDiagrammArt = 0;
-    const reihen = ovDiagrammReihen();
+    const alleReihen = ovDiagrammReihen();
+    if (!alleReihen.length) { if (host.innerHTML) { host.innerHTML = ''; host._html = ''; } return; }
+    const fertig = raceState === 'finished';
+    const nGesamt = Math.max.apply(null, alleReihen.map((r) => r.werte.length));
+    const ab = (!fertig && nGesamt > OV_PLOT_LIVE_RUNDEN) ? (nGesamt - OV_PLOT_LIVE_RUNDEN) : 0;
+    const reihen = alleReihen
+      .map((r) => ({ farbe: r.farbe, rolle: r.rolle, werte: r.werte.slice(ab) }))
+      .filter((r) => r.werte.length);
     const alle = reihen.flatMap((r) => r.werte).sort((a, b) => a - b);
     if (!alle.length) { if (host.innerHTML) { host.innerHTML = ''; host._html = ''; } return; }
     const W = 300, H = 110, L = 30, R = 6, T = 8, B = 16;
@@ -74591,7 +74772,7 @@
     const schritt = Math.max(1, Math.ceil(nMax / 8));
     for (let i = 0; i < nMax; i += schritt) {
       g += '<text x="' + sx(i).toFixed(1) + '" y="' + (H - 4) + '" text-anchor="middle"'
-         + ' class="ov-dia-text">' + (i + 1) + '</text>';
+         + ' class="ov-dia-text">' + (ab + i + 1) + '</text>';
     }
     let linien = '';
     // v0.9.43 GEMELDET: "In den Linienplots sieht man das Auto mit der schwarzen Farbe nicht."
@@ -74621,15 +74802,31 @@
             + r.farbe + '"/>';
       }
     }
+    if (fertig) {
+      const fokus = reihen.find((r) => r.rolle === 'player') || reihen[0];
+      if (fokus && fokus.werte.length) {
+        const minV = Math.min.apply(null, fokus.werte);
+        const minI = fokus.werte.indexOf(minV);
+        if (minI >= 0) {
+          linien += '<circle class="ov-dia-best" cx="' + sx(minI).toFixed(1) + '" cy="' + sy(minV).toFixed(1)
+            + '" r="4.4" fill="none" stroke="#d595ff" stroke-width="1.4"/>';
+        }
+      }
+    }
     const titel = ovDiagrammArt === 0 ? t('Runde') : 'S' + ovDiagrammArt;
+    const bereich = fertig
+      ? ' (' + t('alle') + ' ' + nGesamt + ')'
+      : (ab > 0 ? ' (' + t('letzte 5') + ')' : '');
     const html = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="ov-dia-svg" role="img"'
+      + ' data-modus="' + (fertig ? 'alle' : 'live5') + '" data-von="' + (ab + 1) + '" data-bis="' + nGesamt + '"'
       + ' aria-label="' + t('Zeiten je Runde') + '">' + g + linien
       + '<text x="' + (W - R) + '" y="' + (T + 7) + '" text-anchor="end" class="ov-dia-titel">'
-      + titel + ' [s]</text></svg>';
+      + titel + bereich + ' [s]</text></svg>' + ovAuswertungHtml();
     if (host._html !== html) { host._html = html; host.innerHTML = html; } // v1.7.116: gegen den Cache vergleichen, nicht gegen das umkodierte innerHTML
   }
   if ($('ov-diagramm')) {
-    $('ov-diagramm').addEventListener('click', () => {
+    $('ov-diagramm').addEventListener('click', (ev) => {
+      if (ev.target && ev.target.closest && ev.target.closest('.ov-auswertung')) return;
       const sz = sektorAnzeigeZahl();
       ovDiagrammArt = sz > 1 ? (ovDiagrammArt + 1) % (sz + 1) : 0;
       ovDiagrammMalen();
@@ -96153,13 +96350,15 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     // Cockpit-Schirm gerade offen ist (der ist dann ohnehin nicht der aktive Tab).
     if (menuNavActive()) {
       if (flagNow && !prevYellowFlag) menuNavActivate();
-    } else if (cockpitScreenIst().id !== 'main') {
+    } else if (cockpitScreenIst().id !== 'main'
+        && !(cockpitScreenIst().id === 'uebersicht' && raceState !== 'finished')) {
       if (flagNow && !prevYellowFlag) cockpitScreenWaehlen();
     } else {
       // KREUZ TIPPEN = BOXENSTOPP, halten = gelbe Flagge wie bisher. BESTELLT: "X soll pit
-      // mode aktivieren (statt OPTIONS)". Getippt heisst: vor Ablauf der Haltesekunde
-      // losgelassen - gemessen an der eigenen Uhr des Drucks, weil flagHoldPress() waehrend
-      // der Neustart-Ampel gar nicht erst zu laden beginnt.
+      // mode aktivieren (statt OPTIONS)", v1.9.49 auch im Strecken-Screen (uebersicht) solange
+      // das Rennen nicht beendet ist (nach Rennende startet X dort weiter "Nochmal"). Getippt
+      // heisst: vor Ablauf der Haltesekunde losgelassen - gemessen an der eigenen Uhr des
+      // Drucks, weil flagHoldPress() waehrend der Neustart-Ampel gar nicht erst zu laden beginnt.
       if (flagNow && !prevYellowFlag) { padFlagFired = false; padKreuzSeit = rennZeitJetzt(); flagHoldPress(); }
       if (flagNow && !padFlagFired && flagHoldStart !== null
           && rennZeitJetzt() - flagHoldStart >= FLAG_HOLD_MS) {
@@ -106439,6 +106638,63 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       const g = $('race-p2screen').querySelector('.vgl-grid');
       return { drei: g.classList.contains('drei'), spalte3: !$('vgl3-spalte').hidden,
                name3: $('vgl3-name').textContent, runde3: $('vgl3-runde').textContent };
+    },
+    // v1.9.49: Vergleichsschirm mit 4 verbundenen Spielern & 4 Controllern fuer Pruef-Screenshots.
+    vierSpaltenStellen(an) {
+      const z2 = zusatzPlatz(2), z3 = zusatzPlatz(3), z4 = zusatzPlatz(4);
+      if (an) {
+        if (!this._vierMerk) this._vierMerk = {
+          zwei: zweiSpieler, p1: playerCar, c2: z2.car, c3: z3.car, c4: z4.car,
+          gar: garage.slice(), lt: raceLapTimes.slice(),
+          b4: z4.box.lage, f1: fuel, f2: z2.tank.stand, f3: z3.tank.stand, f4: z4.tank.stand,
+          d1: damage, d2: z2.schaden.wert, d3: z3.schaden.wert, d4: z4.schaden.wert,
+          s1: physEngine.state.speedKmh, g1: physEngine.state.currentGear,
+          s2: z2.motor.state.speedKmh, g2: z2.motor.state.currentGear,
+          s3: z3.motor.state.speedKmh, g3: z3.motor.state.currentGear,
+          s4: z4.motor.state.speedKmh, g4: z4.motor.state.currentGear,
+          st: raceState, schirm: cockpitScreenIst().id
+        };
+        zweiSpieler = true;
+        const mk = (nr, name, color, bat, laps) => ({
+          device: { id: 'probe-v' + nr }, role: nr === 1 ? 'player' : 'player' + nr,
+          alias: name, color, tag: 'P' + nr, rx: { battery: bat },
+          race: { laps: laps.map((ms, i) => ({ lap: i + 1, ms })) }, testSenke: []
+        });
+        const c1 = mk(1, 'Porsche GT3', '#00a3e0', 88, [15420, 14980, 14510, 14790]);
+        const c2 = mk(2, 'Audi RS5', '#ff4d4d', 82, [15650, 15120, 14740, 14920]);
+        const c3 = mk(3, 'BMW M4 GT3', '#2ee06a', 76, [15890, 15380, 15020, 15180]);
+        const c4 = mk(4, 'Maserati MC12', '#f5c518', 91, [16100, 15590, 15210, 15390]);
+        garage.length = 0; garage.push(c1, c2, c3, c4);
+        raceLapTimes.length = 0; c1.race.laps.forEach((l) => raceLapTimes.push(l));
+        playerCar = c1; z2.car = c2; z3.car = c3; z4.car = c4;
+        const sc = typeof REAL_SCALE === 'number' && REAL_SCALE > 0 ? REAL_SCALE : 45;
+        physEngine.state.speedKmh = 184 / sc; physEngine.state.currentGear = 4; fuel = 74; damage = 8;
+        z2.motor.state.speedKmh = 172 / sc; z2.motor.state.currentGear = 4; z2.tank.stand = 69; z2.schaden.wert = 12;
+        z3.motor.state.speedKmh = 158 / sc; z3.motor.state.currentGear = 3; z3.tank.stand = 81; z3.schaden.wert = 4;
+        z4.motor.state.speedKmh = 149 / sc; z4.motor.state.currentGear = 3; z4.tank.stand = 62; z4.schaden.wert = 18;
+        z4.box.lage = 'limit';
+        raceState = 'racing';
+        cockpitScreenZu('main', true);
+        cockpitMainMalen();
+      } else if (this._vierMerk) {
+        const m = this._vierMerk;
+        garage.length = 0; m.gar.forEach((c) => garage.push(c));
+        raceLapTimes.length = 0; m.lt.forEach((l) => raceLapTimes.push(l));
+        zweiSpieler = m.zwei; playerCar = m.p1; z2.car = m.c2; z3.car = m.c3; z4.car = m.c4;
+        z4.box.lage = m.b4; fuel = m.f1; z2.tank.stand = m.f2; z3.tank.stand = m.f3; z4.tank.stand = m.f4;
+        damage = m.d1; z2.schaden.wert = m.d2; z3.schaden.wert = m.d3; z4.schaden.wert = m.d4;
+        physEngine.state.speedKmh = m.s1; physEngine.state.currentGear = m.g1;
+        z2.motor.state.speedKmh = m.s2; z2.motor.state.currentGear = m.g2;
+        z3.motor.state.speedKmh = m.s3; z3.motor.state.currentGear = m.g3;
+        z4.motor.state.speedKmh = m.s4; z4.motor.state.currentGear = m.g4;
+        raceState = m.st;
+        cockpitScreenZu(m.schirm, true);
+        cockpitMainMalen();
+        this._vierMerk = null;
+      }
+      p2ScreenRender();
+      const g = $('race-p2screen').querySelector('.vgl-grid');
+      return { vier: g.classList.contains('vier'), spalte4: !$('vgl4-spalte').hidden, screen: $('race-dash').dataset.screen };
     },
     schirmStep(d) { cockpitScreenStep(d); return cockpitScreenIst().id; },
     schirmZu(id) { cockpitScreenZu(id, true); return cockpitScreenIst().id; },   // v1.9.5: auch verborgene Schirme messen
@@ -161475,6 +161731,154 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       p2ScreenRender();
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'SPIELER_MAX=4, player4, p4-Pad, 4-Spalten-Cockpit, Motor/Pause/Fruehstart/Events ok' };
+  });
+
+  // v1.9.49: Strecken-Screen Pitstop per X (DualSense), maximal grosse skalierende Zeiten,
+  // eigene Bestzeit auf einen Blick, Live-Plot nur letzte 5 Runden, Rennende-Auswertung ueber alle Runden.
+  stAdd('Cockpit v1.9.49: Strecken-Screen Pitstop per X, skalierende Zeiten, Bestzeit, 5-Runden-Plot & Rennende-Auswertung', () => {
+    const f = [];
+    const merkState = raceState, merkPit = pitState, merkTrig = pitTrigger;
+    const merkLaps = raceLapTimes.slice();
+    const merkGarage = garage.slice(), merkToggle = toggleRace;
+    const merkTab = document.querySelector('nav.tabs [data-tab].active');
+    const merkScreen = cockpitScreenIst().id;
+    try {
+      const raceTabBtn = document.querySelector('[data-tab="race"]');
+      if (raceTabBtn) raceTabBtn.click();
+      cockpitScreenZu('uebersicht');
+      raceState = 'racing';
+      pitTrigger = 'button';
+      if (pitState !== 'off') setPitState('off');
+
+      // 1) Pitstop per X (DualSense: flagTasteTick kurz getippt) im Strecken-Screen waehrend des Rennens
+      flagTasteTick(false);
+      flagTasteTick(true);
+      flagTasteTick(false);
+      if (pitState !== 'limited') f.push('X auf uebersicht loest Pitstop nicht aus (pitState=' + pitState + ')');
+      ovScreenRender();
+      const pitEl = $('ov-kopf-pit');
+      if (!pitEl || pitEl.hidden || !pitEl.textContent) f.push('Pitstop-Status im Strecken-Screen-Kopf fehlt');
+      // Nochmals X tippen bricht ab
+      flagTasteTick(true);
+      flagTasteTick(false);
+      if (pitState !== 'off') f.push('X auf uebersicht bricht Pitstop nicht ab (pitState=' + pitState + ')');
+
+      // Nach Rennende startet X auf uebersicht weiter Nochmal statt Pitstop
+      let restarts = 0;
+      toggleRace = () => { restarts++; };
+      raceState = 'finished';
+      flagTasteTick(true);
+      flagTasteTick(false);
+      if (restarts !== 1 || pitState !== 'off') f.push('X nach Rennende: restarts=' + restarts + ', pitState=' + pitState);
+
+      // 2) Live 8 Runden: Plot zeigt nur letzte 5 Runden (4..8), keine End-Auswertung; Bestzeit im Kopf sichtbar
+      raceState = 'racing';
+      const testLaps = [16400, 15900, 15500, 15200, 14800, 15100, 14500, 14900].map((ms, idx) => ({ lap: idx + 1, ms }));
+      raceLapTimes.length = 0;
+      testLaps.forEach((l) => raceLapTimes.push(l));
+      garage.length = 0;
+      ovScreenRender();
+
+      const tab = $('ov-tab');
+      const bestEl = $('ov-eigen-beste');
+      if (!bestEl || bestEl.hidden || bestEl.textContent.indexOf('14.50') < 0) {
+        f.push('Eigene Bestzeit im Kopf fehlt: ' + (bestEl && bestEl.textContent));
+      }
+      if (tab.dataset.autos !== '1') f.push('1 Auto: data-autos=' + tab.dataset.autos);
+      const fs1 = parseFloat(getComputedStyle(tab).fontSize) || 0;
+
+      const svgLive = $('ov-diagramm').querySelector('svg');
+      if (!svgLive) f.push('Live-Plot fehlt');
+      else {
+        if (svgLive.dataset.modus !== 'live5' || svgLive.dataset.von !== '4' || svgLive.dataset.bis !== '8') {
+          f.push('Live-Plot Fenster falsch: modus=' + svgLive.dataset.modus + ' ' + svgLive.dataset.von + '..' + svgLive.dataset.bis);
+        }
+        const ptsLive = svgLive.querySelectorAll('circle:not(.ov-dia-saum):not(.ov-dia-best)').length;
+        if (ptsLive !== 5) f.push('Live-Plot zeigt ' + ptsLive + ' statt 5 Punkte');
+      }
+      if ($('ov-auswertung')) f.push('Rennende-Auswertung schon live sichtbar');
+
+      // 3) Viele Autos (7): Schrift skaliert nach unten
+      for (let k = 2; k <= 7; k++) {
+        garage.push({
+          device: { id: 'ov-test-' + k }, role: 'ghost', alias: 'Gegner ' + k, color: '#ff6644',
+          race: { laps: [{ lap: 1, ms: 15800 + k * 100 }] }
+        });
+      }
+      ovScreenRender();
+      if (tab.dataset.autos !== 'viel') f.push('7 Autos: data-autos=' + tab.dataset.autos);
+      const fsViel = parseFloat(getComputedStyle(tab).fontSize) || 0;
+      if (fs1 > 0 && fsViel > 0 && !(fs1 > fsViel)) f.push('Schrift skaliert nicht: 1 Auto=' + fs1 + 'px vs 7 Autos=' + fsViel + 'px');
+
+      // 4) Rennende: Plot zeigt ALLE 8 Runden + #ov-auswertung mit Bestzeit, Schnitt & Konstanz
+      garage.length = 0;
+      raceState = 'finished';
+      ovScreenRender();
+      const svgEnd = $('ov-diagramm').querySelector('svg');
+      if (!svgEnd) f.push('Rennende-Plot fehlt');
+      else {
+        if (svgEnd.dataset.modus !== 'alle' || svgEnd.dataset.von !== '1' || svgEnd.dataset.bis !== '8') {
+          f.push('Rennende-Plot Fenster falsch: modus=' + svgEnd.dataset.modus + ' ' + svgEnd.dataset.von + '..' + svgEnd.dataset.bis);
+        }
+        const ptsEnd = svgEnd.querySelectorAll('circle:not(.ov-dia-saum):not(.ov-dia-best)').length;
+        if (ptsEnd !== 8) f.push('Rennende-Plot zeigt ' + ptsEnd + ' statt 8 Punkte');
+        if (!svgEnd.querySelector('.ov-dia-best')) f.push('Bestzeit-Ring im Rennende-Plot fehlt');
+      }
+      const ausw = $('ov-auswertung');
+      if (!ausw || ausw.dataset.runden !== '8') f.push('Rennende-Auswertung fehlt oder runden=' + (ausw && ausw.dataset.runden));
+      else if (ausw.textContent.indexOf('14.50') < 0 || ausw.textContent.indexOf('R7') < 0) {
+        f.push('Rennende-Auswertung ohne Bestzeit R7: ' + ausw.textContent);
+      }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 220)); }
+    finally {
+      toggleRace = merkToggle;
+      garage.length = 0; merkGarage.forEach((c) => garage.push(c));
+      raceLapTimes.length = 0; merkLaps.forEach((l) => raceLapTimes.push(l));
+      pitTrigger = merkTrig;
+      if (pitState !== merkPit) setPitState(merkPit);
+      raceState = merkState;
+      flagTasteTick(false);
+      cockpitScreenZu(merkScreen);
+      ovScreenRender();
+      if (merkTab) merkTab.click();
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Pitstop per X, 1-vs-7 Skalierung, Bestzeit, 5-Runden-Plot & Rennende-Auswertung ok' };
+  });
+
+  // v1.9.50: Ab 3 Spielern wird der Motorsound-Knopf in der Cockpit-Vergleichsansicht ausgeblendet.
+  stAdd('Cockpit v1.9.50: Motorsound-Knopf im Vergleichsschirm ab 3 Spielern ausgeblendet', () => {
+    const f = [];
+    const z2 = zusatzPlatz(2), z3 = zusatzPlatz(3), z4 = zusatzPlatz(4);
+    const merkC2 = z2.car, merkC3 = z3.car, merkC4 = z4.car, merkZwei = zweiSpieler;
+    const mkCar = (nr) => ({ device: { id: 'p3s-' + nr }, role: 'player' + nr, alias: 'Auto ' + nr, rx: { battery: 90 }, race: { laps: [] } });
+    const istAus = (id) => { const el = $(id); return !el || getComputedStyle(el).display === 'none'; };
+    try {
+      zweiSpieler = true;
+      // 2 Spieler: Motorsound-Knoepfe bleiben sichtbar
+      z2.car = mkCar(2); z3.car = null; z4.car = null;
+      p2ScreenRender();
+      if (istAus('vgl1-act-sound') || istAus('vgl-act-sound')) f.push('Bei 2 Spielern Motorsound versteckt');
+
+      // 3 Spieler: Motorsound-Knoepfe in allen 3 Spalten ausgeblendet
+      z3.car = mkCar(3); z4.car = null;
+      p2ScreenRender();
+      for (const id of ['vgl1-act-sound', 'vgl-act-sound', 'vgl3-act-sound']) {
+        if (!istAus(id)) f.push('Bei 3 Spielern sichtbar: ' + id);
+      }
+
+      // 4 Spieler: Motorsound-Knoepfe in allen 4 Spalten ausgeblendet
+      z4.car = mkCar(4);
+      p2ScreenRender();
+      for (const id of ['vgl1-act-sound', 'vgl-act-sound', 'vgl3-act-sound', 'vgl4-act-sound']) {
+        if (!istAus(id)) f.push('Bei 4 Spielern sichtbar: ' + id);
+      }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 220)); }
+    finally {
+      z2.car = merkC2; z3.car = merkC3; z4.car = merkC4;
+      zweiSpieler = merkZwei;
+      p2ScreenRender();
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : '2P sichtbar, 3P/4P ausgeblendet' };
   });
   // ============================== HOME ==============================
   // Der Schirm beim Laden, erreichbar ueber das Logo. Die Zahl der Einstellungen wird

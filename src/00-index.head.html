@@ -2059,11 +2059,33 @@
   .vgl-grid.drei .vgl-spalte + .vgl-spalte { padding-left: clamp(6px, 1.2vw, 14px); }
   .vgl-grid.vier { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(4px, 0.9vw, 10px); }
   .vgl-grid.vier .vgl-spalte + .vgl-spalte { padding-left: clamp(4px, 0.9vw, 10px); }
+  /* v1.9.50: Ab 3 Spielern im Cockpit-Vergleichsschirm keinen Motorsound-Knopf mehr anzeigen. */
+  .vgl-grid.drei #vgl1-act-sound,
+  .vgl-grid.drei #vgl-act-sound,
+  .vgl-grid.drei #vgl3-act-sound,
+  .vgl-grid.vier #vgl1-act-sound,
+  .vgl-grid.vier #vgl-act-sound,
+  .vgl-grid.vier #vgl3-act-sound,
+  .vgl-grid.vier #vgl4-act-sound { display: none; }
   .vgl-spalte[hidden] { display: none; }
   @media (max-width: 1100px) {
-    .vgl-grid.vier { grid-template-columns: 1fr 1fr; gap: clamp(6px, 1.2vw, 12px); }
+    .vgl-grid.vier { grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+      gap: clamp(3px, .8vw, 8px); }
+    .vgl-grid.vier .vgl-spalte { min-height: 0; overflow: hidden; gap: 2px; }
     .vgl-grid.vier .vgl-spalte:nth-child(3) { border-left: 0; padding-left: 0; }
-    .vgl-grid.vier .vgl-spalte:nth-child(n+3) { border-top: 1px solid #262e3d; padding-top: 6px; }
+    .vgl-grid.vier .vgl-spalte:nth-child(n+3) { border-top: 1px solid #262e3d; padding-top: 3px; }
+    .vgl-grid.vier .vgl-shift { height: 4px; min-height: 4px; }
+    .vgl-grid.vier .vgl-tempo .gt3-val.big { font-size: clamp(16px, 4.4vh, 28px); }
+    .vgl-grid.vier .vgl-gang { font-size: clamp(13px, 3.2vh, 20px); }
+    .vgl-grid.vier .vgl-zeiten b { font-size: clamp(11px, 2.8vh, 18px); }
+    .vgl-grid.vier .vgl-einheit { font-size: clamp(7px, 1.5vh, 10px); }
+    .vgl-grid.vier .vgl-werte { gap: 3px; }
+    .vgl-grid.vier .vgl-werte > .gt3-box { padding: 2px 4px; gap: 1px; }
+    .vgl-grid.vier .vgl-werte > .gt3-box:nth-child(n+4) { display: none; }
+    .vgl-grid.vier .vgl-werte .gt3-val.sm { font-size: clamp(9.5px, 2.2vh, 13px); }
+    .vgl-grid.vier .vgl-werte .gt3-bar { height: 4px; }
+    .vgl-grid.vier .vgl-wahl { gap: 3px; }
+    .vgl-grid.vier .vgl-box { padding: 2px 4px; min-height: 0; font-size: clamp(8.5px, 1.8vh, 11px); }
   }
   @media (max-width: 900px) {
     .vgl-grid.drei .vgl-werte > .gt3-box:nth-child(n+4),
@@ -2094,7 +2116,7 @@
      Spezifitaet - eine einzelne Klasse hier wuerde dagegen verlieren, Reihenfolge hin
      oder her. #vgl1-shift/#vgl2-shift/#vgl3-shift sind die einzigen Traeger dieser Klasse und
      schlagen jede Klassenregel zuverlaessig. */
-  #vgl1-shift > span, #vgl2-shift > span, #vgl3-shift > span { aspect-ratio: auto; height: 100%;
+  #vgl1-shift > span, #vgl2-shift > span, #vgl3-shift > span, #vgl4-shift > span { aspect-ratio: auto; height: 100%;
     max-width: none; border-radius: 2px; transform: none; }
   .vgl-tempo { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
   .vgl-tempo .gt3-val.big { font-size: clamp(26px, 5.2vw, 48px); line-height: 1; }
@@ -2287,7 +2309,35 @@
     grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr) auto auto;
     grid-template-areas: "kopf kopf" "tab karte" "dia sek" "fuss fuss"; }
-  #race-ovscreen > .ov-diagramm { grid-area: dia; min-width: 0; cursor: pointer; }
+  #race-ovscreen > .ov-diagramm { grid-area: dia; min-width: 0; min-height: 0; cursor: pointer;
+    display: grid; grid-template-rows: minmax(0, 1fr) auto; align-items: stretch; overflow: hidden; }
+  #race-ovscreen > .schirm-kopf { align-items: center; white-space: nowrap; overflow: hidden; }
+  .ov-kopf-pit { display: inline-flex; align-items: center; padding: 0 .45em; border-radius: 3px;
+    background: rgba(255, 216, 61, .2); color: #ffd83d; border: 1px solid rgba(255, 216, 61, .55);
+    font-weight: 800; letter-spacing: .08em; font-size: .88em; line-height: 1.3; }
+  .ov-kopf-pit.ov-kopf-pit-srv { background: rgba(46, 224, 106, .22); color: #4ade80;
+    border-color: rgba(46, 224, 106, .6); }
+  .ov-kopf-pit[hidden], .ov-eigen-beste[hidden] { display: none; }
+  .ov-eigen-beste { display: inline-flex; align-items: baseline; gap: .35em;
+    padding: 0 .5em; border-radius: 3px; background: rgba(74, 222, 128, .13);
+    border: 1px solid rgba(74, 222, 128, .38); font-family: monospace; font-variant-numeric: tabular-nums;
+    line-height: 1.25; flex: none; }
+  .ov-eigen-beste small { font-size: .72em; text-transform: uppercase; letter-spacing: .1em;
+    color: var(--gt3-strip-ink, #9fb0cc); font-weight: 700; }
+  .ov-eigen-beste b { font-size: 1.22em; font-weight: 900; color: var(--gt3-ok, #4ade80); text-transform: none; }
+  .ov-eigen-beste.ov-feldbeste { background: rgba(199, 125, 255, .18); border-color: rgba(199, 125, 255, .55); }
+  .ov-eigen-beste.ov-feldbeste b { color: #d595ff; }
+  .ov-auswertung { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 3px; margin-top: 2px; padding-top: 2px; border-top: 1px solid rgba(255,255,255,.14);
+    font-family: monospace; font-variant-numeric: tabular-nums; cursor: default; }
+  .ov-ausw-feld { display: flex; flex-direction: column; align-items: center; min-width: 0;
+    padding: 1px 3px; border-radius: 3px; background: rgba(255,255,255,.05); overflow: hidden; }
+  .ov-ausw-feld small { font-size: clamp(6.5px, .82vw, 9.5px); text-transform: uppercase;
+    letter-spacing: .06em; color: var(--gt3-strip-ink, #9fb0cc); white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis; max-width: 100%; line-height: 1.1; }
+  .ov-ausw-feld b { font-size: clamp(8px, 1.08vw, 13px); font-weight: 800;
+    color: var(--gt3-tile-ink, #eef2f7); white-space: nowrap; line-height: 1.15; }
+  .ov-ausw-feld.ov-ausw-best b { color: #d595ff; }
   #race-ovscreen > .ov-sektoren { grid-area: sek; min-width: 0; overflow: auto; }
   /* PODEST: eine eigene Zeile ueber der Tabelle, sobald ein Rennen beendet ist. */
   #race-ovscreen > .ov-podest { grid-area: podium; }
@@ -2373,11 +2423,25 @@
   #race-ovscreen:has(.ov-karte:empty):has(.ov-sektoren:empty) {
     grid-template-areas: "kopf kopf" "tab tab" "dia dia" "fuss fuss"; }
   .ov-tab { display: grid; align-content: start; gap: 2px; overflow-y: auto;
-    font-family: monospace; font-size: clamp(9px, 1.35vw, 14px); }
+    container-type: inline-size;
+    font-family: monospace; font-variant-numeric: tabular-nums;
+    font-size: clamp(10px, min(4.2vh, 3.25cqw), 22px); }
+  .ov-tab[data-autos="1"] { font-size: clamp(12px, min(7.6vh, 3.55cqw), 38px); }
+  .ov-tab[data-autos="2"] { font-size: clamp(11.5px, min(6.2vh, 3.45cqw), 32px); }
+  .ov-tab[data-autos="3"] { font-size: clamp(10.5px, min(5.0vh, 3.35cqw), 27px); }
+  .ov-tab[data-autos="4"] { font-size: clamp(10px, min(4.2vh, 3.25cqw), 23px); }
+  .ov-tab[data-autos="6"] { font-size: clamp(9.5px, min(3.3vh, 3.05cqw), 18px); }
+  .ov-tab[data-autos="viel"] { font-size: clamp(8.5px, min(2.6vh, 2.85cqw), 14px); }
+  .ov-tab.ov-mit-strafe { font-size: clamp(9px, min(3.4vh, 2.75cqw), 18px); }
+  #race-ovscreen.ov-fertig .ov-tab[data-autos="1"] { font-size: clamp(11px, min(5.2vh, 3.9cqw), 30px); }
+  #race-ovscreen.ov-fertig .ov-tab[data-autos="2"] { font-size: clamp(10.5px, min(4.4vh, 3.7cqw), 26px); }
+  #race-ovscreen.ov-fertig .ov-tab[data-autos="3"] { font-size: clamp(10px, min(3.8vh, 3.5cqw), 22px); }
+  #race-ovscreen.ov-fertig .ov-tab[data-autos="4"] { font-size: clamp(9.5px, min(3.2vh, 3.3cqw), 19px); }
+  #race-ovscreen.ov-fertig .ov-tab.ov-mit-strafe { font-size: clamp(8.5px, min(3.0vh, 2.95cqw), 17px); }
   .ov-zeile { display: grid; align-items: center; position: relative;
-    grid-template-columns: 1.5em 1.1em minmax(0, 1fr) 2.2em 2.2em 1.4em 4.4em 4.4em 3.8em;
-    gap: clamp(2px, .55vw, 7px);
-    padding: clamp(1px, .35vw, 4px) clamp(3px, .8vw, 8px);
+    grid-template-columns: 1.4em 0.95em minmax(0, 1fr) 1.9em 1.8em 1.1em 4.8em 4.8em 3.8em;
+    gap: clamp(2px, .5vw, 6px);
+    padding: clamp(1px, .35vw, 4px) clamp(3px, .75vw, 8px);
     background: var(--gt3-tile); color: var(--gt3-tile-ink);
     border-radius: var(--gt3-radius); }
   /* Das eigene Auto: eine Akzentleiste links statt einer Umrandung - auf einen Blick. */
@@ -2385,7 +2449,7 @@
     width: 3px; background: var(--gt3-tile-ink);
     border-radius: var(--gt3-radius) 0 0 var(--gt3-radius); }
   /* NACH DEM RENNEN (ov-fertig): die Spalte "letzte" ausgeblendet, nur die beste zaehlt. */
-  #race-ovscreen.ov-fertig .ov-zeile { grid-template-columns: 1.5em 1.1em minmax(0, 1fr) 2.2em 2.2em 1.4em 4.4em 3.8em; }
+  #race-ovscreen.ov-fertig .ov-zeile { grid-template-columns: 1.4em 0.95em minmax(0, 1fr) 1.9em 1.8em 1.1em 4.8em 3.8em; }
   #race-ovscreen.ov-fertig .ov-zeile > .ov-letzte { display: none; }
   .ov-pos { color: var(--gt3-strip-ink); }
   /* Der Farbklecks des Autos, dieselbe Kennung wie in der Garage. */
@@ -2411,12 +2475,13 @@
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .ov-mit-strafe > .ov-zeile > .ov-strafe { display: block; }
   .ov-mit-strafe > .ov-zeile {
-    grid-template-columns: 1.5em 1.1em minmax(0, 1fr) 2.2em 2.2em 1.4em 4.4em 4.4em 3.8em 5em; }
+    grid-template-columns: 1.4em 0.95em minmax(0, 1fr) 1.9em 1.8em 1.1em 4.8em 4.8em 3.8em 4.8em; }
   #race-ovscreen.ov-fertig .ov-mit-strafe > .ov-zeile {
-    grid-template-columns: 1.5em 1.1em minmax(0, 1fr) 2.2em 2.2em 1.4em 4.4em 3.8em 5em; }
+    grid-template-columns: 1.4em 0.95em minmax(0, 1fr) 1.9em 1.8em 1.1em 4.8em 3.8em 4.8em; }
   /* Die zwei Bloecke des ACC-Boxenschirms (Entwurf B) gibt es nur in der Ansicht ACC. */
   .pit-mitte, .pit-werte { display: none; }
-  .ov-zeit { text-align: right; color: var(--gt3-strip-ink); }
+  .ov-zeit { text-align: right; color: var(--gt3-tile-ink); font-weight: 800; font-size: 1.18em; letter-spacing: -.01em; }
+  .ov-kopfz > .ov-zeit { font-size: 1em; font-weight: 600; color: var(--gt3-strip-ink); }
   /* Die schnellste Runde des Feldes violett, wie auf einer Zeittafel. */
   .ov-feldbeste { color: #c77dff; font-weight: 700; }
   /* Ein Ghost hat kein Reifenmodell: das Feld bleibt leer statt eine Farbe zu erfinden. */
@@ -3046,7 +3111,6 @@
     grid-template-rows: auto auto minmax(0, 1fr) auto auto;
     grid-template-areas: "kopf kopf" "podium podium" "tab tab" "dia dia" "fuss fuss"; }
   #race-ovscreen .ov-karte .tp-karte { width: 100%; height: 100%; }
-  #race-ovscreen .ov-tab { font-size: clamp(10.5px, 1.65vw, 18px); }
   #race-ovscreen > .schirm-kopf { font-size: clamp(10px, 1.6vw, 15px); }
   #race-ovscreen > .schirm-fuss { font-size: clamp(10px, 1.5vw, 14px); }
   #race-ovscreen .ov-sek-tab { font-size: clamp(10px, 1.5vw, 15px); }
@@ -3320,8 +3384,8 @@
      Stelle), lange Werte brechen in eine zweite Zeile um statt die Zeile zu sprengen. */
   .gk-w > b { display: inline-block; width: 10em; text-align: center; white-space: normal;
     overflow-wrap: anywhere; line-height: 1.15; }
-  #race-act-sound-txt, #vgl1-act-sound-txt, #vgl-act-sound-txt, #vgl3-act-sound-txt {
-    white-space: normal; overflow-wrap: anywhere; line-height: 1.1; }
+  #race-act-sound-txt, #vgl1-act-sound-txt, #vgl-act-sound-txt, #vgl3-act-sound-txt, #vgl4-act-sound-txt {
+    white-space: normal; overflow-wrap: break-word; line-height: 1.1; }
   .gar-akku { white-space: nowrap; }
   #race-gridscreen button.pad-fokus { outline: 3px solid var(--k-blau, #3d8bff); outline-offset: 2px; }
   /* v1.0.19: Time Attack auf dem Startschirm - Medaillenzeiten und bisher Gewonnenes. */
@@ -6069,13 +6133,21 @@
     grid-template-areas: "kopf kopf kopf" "podium podium podium" "tab dia dia" "fuss fuss nochmal"; }
   body[data-cockpit="acc"] #race-dash #race-ovscreen > .ov-nochmal { grid-area: nochmal; }
 
-  /* Kopf: RENNEN, der Zustand in Blau, rechts die Runde. */
+  /* Kopf: RENNEN, der Zustand in Blau, eigene Bestzeit, rechts die Runde. */
   body[data-cockpit="acc"] #race-dash #race-ovscreen > .schirm-kopf {
-    align-items: baseline; gap: clamp(6px, 1.2vw, 16px); letter-spacing: .2em; color: #8e99ab;
+    align-items: center; gap: clamp(5px, 1vw, 14px); letter-spacing: .18em; color: #8e99ab;
     font-size: clamp(10px, 1.3vw, 17px); font-size: clamp(10px, 3.6cqh, 17px); }
   body[data-cockpit="acc"] #race-dash #race-ovscreen > .schirm-kopf > b { color: #eef2f7; letter-spacing: .2em; }
   body[data-cockpit="acc"] #race-dash #race-ovscreen #ov-kopf-lage { color: var(--acc-blau); font-weight: 700; letter-spacing: .14em; }
   body[data-cockpit="acc"] #race-dash #race-ovscreen #ov-kopf-runde { color: #eef2f7; font-weight: 700; letter-spacing: .1em; }
+  body[data-cockpit="acc"] #race-dash #race-ovscreen .ov-kopf-pit { border-radius: 0; letter-spacing: .12em; }
+  body[data-cockpit="acc"] #race-dash #race-ovscreen .ov-eigen-beste {
+    border-radius: 0; font-family: var(--k-font); letter-spacing: .04em;
+    background: rgba(0, 163, 224, .16); border-color: rgba(0, 163, 224, .48); }
+  body[data-cockpit="acc"] #race-dash #race-ovscreen .ov-eigen-beste b { color: #eef2f7; }
+  body[data-cockpit="acc"] #race-dash #race-ovscreen .ov-eigen-beste.ov-feldbeste {
+    background: rgba(199, 125, 255, .2); border-color: rgba(199, 125, 255, .6); }
+  body[data-cockpit="acc"] #race-dash #race-ovscreen .ov-eigen-beste.ov-feldbeste b { color: #d595ff; }
 
   /* Die Kacheln: fast schwarz, kantig, Haarlinie oben; die Rangliste mit blauer Kopflinie. */
   body[data-cockpit="acc"] #race-dash #race-ovscreen > .ov-tab,
@@ -6088,17 +6160,41 @@
   body[data-cockpit="acc"] #race-dash #race-ovscreen > .ov-tab {
     background: linear-gradient(var(--acc-blau), var(--acc-blau)) 0 0 / 100% 2px no-repeat, var(--acc-feld);
     gap: 0; font-family: var(--k-font); font-variant-numeric: tabular-nums;
-    font-size: clamp(10px, 1.3vw, 18px); font-size: clamp(10px, 3.7cqh, 18px); }
+    font-size: clamp(10px, min(4.8cqh, 3.25cqw), 24px); }
+  body[data-cockpit="acc"] #race-dash #race-ovscreen > .ov-tab[data-autos="1"] {
+    font-size: clamp(12px, min(10.5cqh, 3.65cqw), 42px); }
+  body[data-cockpit="acc"] #race-dash #race-ovscreen > .ov-tab[data-autos="2"] {
+    font-size: clamp(11.5px, min(8.4cqh, 3.55cqw), 36px); }
+  body[data-cockpit="acc"] #race-dash #race-ovscreen > .ov-tab[data-autos="3"] {
+    font-size: clamp(11px, min(6.8cqh, 3.45cqw), 30px); }
+  body[data-cockpit="acc"] #race-dash #race-ovscreen > .ov-tab[data-autos="4"] {
+    font-size: clamp(10.5px, min(5.5cqh, 3.35cqw), 25px); }
+  body[data-cockpit="acc"] #race-dash #race-ovscreen > .ov-tab[data-autos="6"] {
+    font-size: clamp(9.5px, min(4.3cqh, 3.15cqw), 20px); }
+  body[data-cockpit="acc"] #race-dash #race-ovscreen > .ov-tab[data-autos="viel"] {
+    font-size: clamp(8.5px, min(2.9cqh, 2.85cqw), 14px); }
+  body[data-cockpit="acc"] #race-dash #race-ovscreen > .ov-tab.ov-mit-strafe {
+    font-size: clamp(9px, min(3.8cqh, 2.75cqw), 18px); }
+  body[data-cockpit="acc"] #race-dash #race-ovscreen.ov-fertig > .ov-tab[data-autos="1"] {
+    font-size: clamp(10.5px, min(6.0cqh, 3.9cqw), 30px); }
+  body[data-cockpit="acc"] #race-dash #race-ovscreen.ov-fertig > .ov-tab[data-autos="2"] {
+    font-size: clamp(10px, min(5.0cqh, 3.7cqw), 26px); }
+  body[data-cockpit="acc"] #race-dash #race-ovscreen.ov-fertig > .ov-tab[data-autos="3"] {
+    font-size: clamp(9.5px, min(4.2cqh, 3.5cqw), 22px); }
+  body[data-cockpit="acc"] #race-dash #race-ovscreen.ov-fertig > .ov-tab[data-autos="4"] {
+    font-size: clamp(9.5px, min(3.6cqh, 3.3cqw), 19px); }
+  body[data-cockpit="acc"] #race-dash #race-ovscreen.ov-fertig > .ov-tab.ov-mit-strafe {
+    font-size: clamp(8.5px, min(3.2cqh, 2.95cqw), 17px); }
   body[data-cockpit="acc"] #race-dash #race-ovscreen .ov-zeile {
-    grid-template-columns: 2.1em .8em minmax(0, 1fr) 2.1em 2.8em 1.7em 4.1em 4.1em 3.9em;
-    background: none; border-radius: 0; padding: .42em .45em .36em;
+    grid-template-columns: 1.85em .75em minmax(0, 1fr) 1.85em 2.1em 1.2em 4.6em 4.6em 3.8em;
+    background: none; border-radius: 0; padding: .38em .4em .32em;
     border-top: 1px solid rgba(255, 255, 255, .09); }
   body[data-cockpit="acc"] #race-dash #race-ovscreen.ov-fertig .ov-zeile {
-    grid-template-columns: 2.1em .8em minmax(0, 1fr) 2.1em 2.8em 1.7em 4.1em 3.9em; }
+    grid-template-columns: 1.85em .75em minmax(0, 1fr) 1.85em 2.1em 1.2em 4.6em 3.8em; }
   body[data-cockpit="acc"] #race-dash #race-ovscreen .ov-mit-strafe > .ov-zeile {
-    grid-template-columns: 2.1em .8em minmax(0, 1fr) 2.1em 2.8em 1.7em 4.1em 4.1em 3.9em 4.6em; }
+    grid-template-columns: 1.85em .75em minmax(0, 1fr) 1.85em 2.1em 1.2em 4.6em 4.6em 3.8em 4.6em; }
   body[data-cockpit="acc"] #race-dash #race-ovscreen.ov-fertig .ov-mit-strafe > .ov-zeile {
-    grid-template-columns: 2.1em .8em minmax(0, 1fr) 2.1em 2.8em 1.7em 4.1em 3.9em 4.6em; }
+    grid-template-columns: 1.85em .75em minmax(0, 1fr) 1.85em 2.1em 1.2em 4.6em 3.8em 4.6em; }
   body[data-cockpit="acc"] #race-dash #race-ovscreen .ov-zeile.ov-kopfz {
     display: grid; border-top: 0; border-bottom: 1px solid rgba(255, 255, 255, .14); padding-top: 0; }
   body[data-cockpit="acc"] #race-dash #race-ovscreen .ov-kopfz > span {
@@ -6184,12 +6280,17 @@
     text-transform: uppercase; color: #8e99ab; font-size: clamp(7.5px, 2.4cqh, 12px); }
   body[data-cockpit="acc"] #race-dash #race-ovscreen > .ov-karte:empty::before { content: none; }
   body[data-cockpit="acc"] #race-dash #race-ovscreen > .ov-karte .tp-karte { background: rgba(255, 255, 255, .05); border-radius: 0; }
-  body[data-cockpit="acc"] #race-dash #race-ovscreen > .ov-diagramm { display: grid; place-items: stretch; }
+  body[data-cockpit="acc"] #race-dash #race-ovscreen > .ov-diagramm {
+    display: grid; grid-template-rows: minmax(0, 1fr) auto; place-items: stretch; overflow: hidden; }
   body[data-cockpit="acc"] #race-dash #race-ovscreen > .ov-diagramm:empty { display: none; }
   body[data-cockpit="acc"] #race-dash #race-ovscreen .ov-dia-svg { width: 100%; height: 100%; max-height: none; min-height: 0; }
   body[data-cockpit="acc"] #race-dash #race-ovscreen .ov-dia-text { font-family: var(--k-font); font-size: 10px; fill: #8e99ab; }
   body[data-cockpit="acc"] #race-dash #race-ovscreen .ov-dia-titel { font-family: var(--k-font); font-size: 10px; letter-spacing: .08em; }
   body[data-cockpit="acc"] #race-dash #race-ovscreen .ov-dia-gitter { stroke: rgba(255, 255, 255, .1); }
+  body[data-cockpit="acc"] #race-dash #race-ovscreen .ov-auswertung { font-family: var(--k-font); gap: 2px; }
+  body[data-cockpit="acc"] #race-dash #race-ovscreen .ov-ausw-feld { border-radius: 0; background: rgba(255, 255, 255, .04); }
+  body[data-cockpit="acc"] #race-dash #race-ovscreen .ov-ausw-feld small { font-size: clamp(6.5px, 2.0cqh, 10px); }
+  body[data-cockpit="acc"] #race-dash #race-ovscreen .ov-ausw-feld b { font-size: clamp(8px, 2.6cqh, 13px); }
   body[data-cockpit="acc"] #race-dash #race-ovscreen > .ov-sektoren:empty { display: none; }
   body[data-cockpit="acc"] #race-dash #race-ovscreen .ov-sek-tab {
     font-family: var(--k-font); font-variant-numeric: tabular-nums; border-spacing: 2px;
@@ -6407,7 +6508,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">1.9.48</span></span>
+        <span class="foot-ver">v<span id="app-version">1.9.50</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -6996,6 +7097,8 @@
 
       <div class="gt3-schirm" id="race-ovscreen">
         <div class="schirm-kopf"><b>Rennen</b><span id="ov-kopf-lage" data-i18n-skip>&ndash;</span>
+          <span id="ov-kopf-pit" class="ov-kopf-pit" data-i18n-skip hidden></span>
+          <span id="ov-eigen-beste" class="ov-eigen-beste" data-i18n-skip hidden></span>
           <span style="margin-left:auto" id="ov-kopf-runde" data-i18n-skip></span></div>
         <!-- PODEST DER DREI BESTEN (BESTELLT: "Rennende-Mock-up umsetzen"). Erst das Podest,
              dann darunter die gewohnte Ergebnistabelle. Nur sichtbar, wenn ein Rennen
@@ -7825,6 +7928,8 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.8</span></b></p>
       <ul class="muted" id="patchnotes-18" style="padding-left:20px; line-height:1.7">
+        <li>Cockpit-Vergleichsschirm (ab 3 Spielern): Bei 3 oder 4 verbundenen Spielern wird der Motorsound-Knopf in den Cockpit-Spalten ausgeblendet, damit Reifen- und Tankvorwahl sauber nebeneinander passen (Motorklang bleibt wie gewohnt unter Optionen w&#228;hlbar).</li>
+        <li>Strecken-Screen im echten Cockpit: Mit Kreuz (X, DualSense) l&#228;sst sich jetzt auch auf dem Strecken-Screen ein Boxenstopp ausl&#246;sen und abbrechen (mit Statusanzeige im Kopf; nach Rennende startet X weiter Nochmal). Die Rundenzeiten in der Tabelle skalieren automatisch maximal gro&#223; und werden kleiner, wenn viele Autos mitfahren; die eigene Bestzeit steht zus&#228;tzlich direkt im Kopf auf einen Blick. Im Runden-Diagramm werden w&#228;hrend der Fahrt nur noch die letzten 5 Runden gezeigt, und am Rennende erscheint die Auswertung &#252;ber alle Runden samt Schnitt, bester Runde und Konstanz.</li>
         <li>4-Spieler-Modus auf einem Ger&#228;t (echtes Rennen): In der Garage gibt es jetzt zus&#228;tzlich die Rolle &#8222;Spieler 4&#8220; mit eigenem 4. Controller, eigener Tastenbelegung, eigener Physik, eigenem Motorsound, eigenem Tank-/Reifen-/Schaden- und Boxenstopp-Stand, Zufallsevents und Fr&#252;hstartpr&#252;fung. Der Vergleichsschirm im Cockpit zeigt mit Spieler 4 alle vier Autos nebeneinander (auf schmaleren Bildschirmen als 2x2-Raster).</li>
         <li>Medaillen neu kalibriert: Die Goldzeiten der Challenges und von Time Attack richten sich jetzt nach gemessenen Bestzeiten mit echten Autos, Gold liegt etwa 3 % &#252;ber der Bestzeit. Haarnadeln und weite Kurven werden dabei eigens gerechnet. Strecken ohne Haarnadel werden dadurch deutlich anspruchsvoller, Strecken mit mehreren Haarnadeln &#228;ndern sich kaum, und Balkonia (16 s) bleibt gleich. Silber ist weiter das 1,5-fache von Gold. Virtuell hat jedes Handling seine eigenen Medaillenzeiten: Pacejka fast wie echt, GT3 und LibreCorsa deutlich l&#228;nger, Drift am l&#228;ngsten (LibreCorsa, Drift und RC Heli vorl&#228;ufig). Gewertet wird mit dem Handling, mit dem du gefahren bist, und der Medaillen-Hinweis nennt es. Auch gespeicherte Challenge-Zeiten werden mit den neuen Zeiten bewertet, dabei kann sich eine Medaille &#228;ndern.</li>
         <li>Lokaler Zwilling und NPCs der Mitspieler (WIP): Fliegt der Lokale Zwilling von der Bahn, bleibt er nach kurzer Zeit (0,5 bis 1,5 Sekunden) stehen und f&#228;hrt nicht mehr blind weiter. Er meldet &#8222;Zwilling abgeflogen, bitte zur&#252;cksetzen&#8220; und f&#228;hrt ruhig weiter, sobald er wieder die Bahn liest (sonst kurz sch&#252;tteln). Schneidet der Online-Gegner nur kurz eine Kurve, f&#228;hrt der Zwilling weiter; erst nach 1,5 Sekunden neben der Bahn zieht er an den Rand. Auf der Karte ist er jetzt der blasse Schatten des Online-Gegners, mit einer d&#252;nnen Linie, wenn beide auseinander liegen. Zeiten kommen immer vom Online-Gegner, die Runde des Zwillings steht nur klein darunter. Ohne Bahn (Ausdruck) steht der Zwilling. Lichtsignale: Scheinwerfer und Bremslicht schnell im Wechsel = abgeflogen; ruhig im Wechsel = wartet am Rand, der Gegner ist neben der Bahn; dunkel mit zwei kurzen Blitzen alle 2 Sekunden = wartet auf den Gegner; Doppelblitz beim Losfahren = es geht weiter. Neu: NPCs anderer Spieler erscheinen auf der Karte (hohl, mit Ring) und beim virtuellen Fahren mit Schild, ohne Kollision. In der Renn&#252;bersicht steht an jedem Auto &#8222;f&#228;hrt bei dir&#8220; oder &#8222;nur online&#8220;. Alle Mitspieler brauchen daf&#252;r diese Version.</li>

@@ -403,7 +403,8 @@
       if (optInfoOffen()) optInfoSchliessen();
       else if (trackEditorPad('confirm')) { /* vom Editor verbraucht */ }
       else if (menuNavActive()) menuNavActivate();
-      else if (cockpitScreenIst().id !== 'main') cockpitScreenWaehlen();
+      else if (cockpitScreenIst().id !== 'main'
+        && !(cockpitScreenIst().id === 'uebersicht' && raceState !== 'finished')) cockpitScreenWaehlen();
       else if (typeof vfHandbremse === 'function' && vfHandbremse(true)) { /* v1.6.54: Handbremse im virtuellen Drift */ }
       else flagHoldPress();
     }

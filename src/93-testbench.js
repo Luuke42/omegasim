@@ -1412,6 +1412,63 @@
       return { drei: g.classList.contains('drei'), spalte3: !$('vgl3-spalte').hidden,
                name3: $('vgl3-name').textContent, runde3: $('vgl3-runde').textContent };
     },
+    // v1.9.49: Vergleichsschirm mit 4 verbundenen Spielern & 4 Controllern fuer Pruef-Screenshots.
+    vierSpaltenStellen(an) {
+      const z2 = zusatzPlatz(2), z3 = zusatzPlatz(3), z4 = zusatzPlatz(4);
+      if (an) {
+        if (!this._vierMerk) this._vierMerk = {
+          zwei: zweiSpieler, p1: playerCar, c2: z2.car, c3: z3.car, c4: z4.car,
+          gar: garage.slice(), lt: raceLapTimes.slice(),
+          b4: z4.box.lage, f1: fuel, f2: z2.tank.stand, f3: z3.tank.stand, f4: z4.tank.stand,
+          d1: damage, d2: z2.schaden.wert, d3: z3.schaden.wert, d4: z4.schaden.wert,
+          s1: physEngine.state.speedKmh, g1: physEngine.state.currentGear,
+          s2: z2.motor.state.speedKmh, g2: z2.motor.state.currentGear,
+          s3: z3.motor.state.speedKmh, g3: z3.motor.state.currentGear,
+          s4: z4.motor.state.speedKmh, g4: z4.motor.state.currentGear,
+          st: raceState, schirm: cockpitScreenIst().id
+        };
+        zweiSpieler = true;
+        const mk = (nr, name, color, bat, laps) => ({
+          device: { id: 'probe-v' + nr }, role: nr === 1 ? 'player' : 'player' + nr,
+          alias: name, color, tag: 'P' + nr, rx: { battery: bat },
+          race: { laps: laps.map((ms, i) => ({ lap: i + 1, ms })) }, testSenke: []
+        });
+        const c1 = mk(1, 'Porsche GT3', '#00a3e0', 88, [15420, 14980, 14510, 14790]);
+        const c2 = mk(2, 'Audi RS5', '#ff4d4d', 82, [15650, 15120, 14740, 14920]);
+        const c3 = mk(3, 'BMW M4 GT3', '#2ee06a', 76, [15890, 15380, 15020, 15180]);
+        const c4 = mk(4, 'Maserati MC12', '#f5c518', 91, [16100, 15590, 15210, 15390]);
+        garage.length = 0; garage.push(c1, c2, c3, c4);
+        raceLapTimes.length = 0; c1.race.laps.forEach((l) => raceLapTimes.push(l));
+        playerCar = c1; z2.car = c2; z3.car = c3; z4.car = c4;
+        const sc = typeof REAL_SCALE === 'number' && REAL_SCALE > 0 ? REAL_SCALE : 45;
+        physEngine.state.speedKmh = 184 / sc; physEngine.state.currentGear = 4; fuel = 74; damage = 8;
+        z2.motor.state.speedKmh = 172 / sc; z2.motor.state.currentGear = 4; z2.tank.stand = 69; z2.schaden.wert = 12;
+        z3.motor.state.speedKmh = 158 / sc; z3.motor.state.currentGear = 3; z3.tank.stand = 81; z3.schaden.wert = 4;
+        z4.motor.state.speedKmh = 149 / sc; z4.motor.state.currentGear = 3; z4.tank.stand = 62; z4.schaden.wert = 18;
+        z4.box.lage = 'limit';
+        raceState = 'racing';
+        cockpitScreenZu('main', true);
+        cockpitMainMalen();
+      } else if (this._vierMerk) {
+        const m = this._vierMerk;
+        garage.length = 0; m.gar.forEach((c) => garage.push(c));
+        raceLapTimes.length = 0; m.lt.forEach((l) => raceLapTimes.push(l));
+        zweiSpieler = m.zwei; playerCar = m.p1; z2.car = m.c2; z3.car = m.c3; z4.car = m.c4;
+        z4.box.lage = m.b4; fuel = m.f1; z2.tank.stand = m.f2; z3.tank.stand = m.f3; z4.tank.stand = m.f4;
+        damage = m.d1; z2.schaden.wert = m.d2; z3.schaden.wert = m.d3; z4.schaden.wert = m.d4;
+        physEngine.state.speedKmh = m.s1; physEngine.state.currentGear = m.g1;
+        z2.motor.state.speedKmh = m.s2; z2.motor.state.currentGear = m.g2;
+        z3.motor.state.speedKmh = m.s3; z3.motor.state.currentGear = m.g3;
+        z4.motor.state.speedKmh = m.s4; z4.motor.state.currentGear = m.g4;
+        raceState = m.st;
+        cockpitScreenZu(m.schirm, true);
+        cockpitMainMalen();
+        this._vierMerk = null;
+      }
+      p2ScreenRender();
+      const g = $('race-p2screen').querySelector('.vgl-grid');
+      return { vier: g.classList.contains('vier'), spalte4: !$('vgl4-spalte').hidden, screen: $('race-dash').dataset.screen };
+    },
     schirmStep(d) { cockpitScreenStep(d); return cockpitScreenIst().id; },
     schirmZu(id) { cockpitScreenZu(id, true); return cockpitScreenIst().id; },   // v1.9.5: auch verborgene Schirme messen
     // Onboard-Kamera (75-onboard.js): Zustand lesen und den Rennablauf nachstellen.

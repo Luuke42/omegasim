@@ -2407,6 +2407,7 @@
           schritt(k + 1);
           return;
         }
+        raceCountdownTimer = null;
         setRaceLights('go');
         ampelTon(880, 0.35, 'square', 0.22);
         raceGreen();

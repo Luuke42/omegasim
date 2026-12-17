@@ -25,7 +25,7 @@
     // v1.8.203 BESTELLT: glatt-satinierte Carrera-Kunststoffbahn ohne grobes Sandpapier-Glitzern (Fotos Image 2-4),
     // damit das Trapezmuster in der Spiegelung ruhig durchschimmert und weisse Randstreifen hell bleiben.
     bahn: { relief: 0.02, rau0: 0.28, rauVar: 0.46, korn: 0.008, abnutz: 0.06, staub: 1.0, dunkel: 0.32 },
-    echtBahn: { relief: 0.38, rau0: 0.66, rauVar: 0.20, korn: 0.018, abnutz: 0.04, staub: 0.0, dunkel: 0.0 },
+    echtBahn: { relief: 0.44, rau0: 0.44, rauVar: 0.32, korn: 0.028, abnutz: 0.14, staub: 0.0, dunkel: 0.0 },
     karussell: { relief: 0.72, rau0: 0.76, rauVar: 0.16, korn: 0.024, abnutz: 0.05, staub: 0.0, dunkel: 0.0 },
     rand: { relief: 0.05, rau0: 0.33, rauVar: 0.32, korn: 0.0, abnutz: 0.06, staub: 0.35, dunkel: 0.02 },
     boden: { relief: 1.6, rau0: 0.28, rauVar: 0.55, korn: 0.02, abnutz: 0.9 },
@@ -200,14 +200,15 @@
       + '    c += vec3(0.88, 0.93, 1.0) * (wF * 0.50) * gl2 * studio * (1.0 - boxAn); }'
       + '  vec3 env = ' + glanzFarbe + ' * mix(1.0, 0.085, studio);'
       + '  float rauG = mix(rau, 0.38, 0.25);'
-      + '  if (umwUAn > 0.5) { vec3 R = reflect(-V, normalize(mix(vec3(0.0, 1.0, 0.0), n, ' + VF_ULTRA_UMW_NORMAL.toFixed(3) + '))); R.y = max(R.y, 0.02); R += vec3(1e-4, 0.0, 1e-4);'
+      + '  if (umwUAn > 0.5) { vec3 R = reflect(-V, normalize(mix(vec3(0.0, 1.0, 0.0), n, mix(0.06, ' + VF_ULTRA_UMW_NORMAL.toFixed(3) + ', studio)))); R.y = max(R.y, 0.02); R += vec3(1e-4, 0.0, 1e-4);'
       + '   HP vec3 D = vec3(R); if (boxAn > 0.5) { HP vec3 tA = (boxMax - P) / R; HP vec3 tB = (boxMin - P) / R; HP vec3 tm = max(tA, tB); HP float tt = min(min(tm.x, tm.y), tm.z); D = P + R * tt - umwOrt; }'
-      + '   vec3 eS = textureCube(umwU, vec3(D), ' + VF_ULTRA_UMW_LOD.toFixed(1) + ' + rauG * 3.0).rgb;'
+      + '   vec3 eS = textureCube(umwU, vec3(D), mix(1.85, ' + VF_ULTRA_UMW_LOD.toFixed(1) + ', studio) + rauG * mix(2.2, 3.0, studio)).rgb;'
       + '   float feS = smoothstep(0.55, 1.0, eS.b) * smoothstep(0.0, 0.15, eS.b - eS.r);'
-      + '   env = pow(eS, vec3(2.2)) * (boxAn > 0.5 ? (1.0 + 2.0 * feS) : mix(0.85, 0.085, studio)); }'
+      + '   env = pow(eS, vec3(2.2)) * (boxAn > 0.5 ? (1.0 + 2.0 * feS) : mix(1.18, 0.085, studio)); }'
       + '  float gl2S = mix(gl2, glanz * (1.0 - 0.8 * sd), 0.18);'
-      + '  float frS = 1.0 - max(dot(normalize(mix(vec3(0.0, 1.0, 0.0), n, ' + VF_ULTRA_UMW_NORMAL.toFixed(3) + ')), V), 0.0); float e3S = frS * frS * frS;'
-      + '  c += env * gl2S * (e3S * (1.0 - 0.5 * rauG) * 0.55 + 0.008); }'
+      + '  float frS = 1.0 - max(dot(normalize(mix(vec3(0.0, 1.0, 0.0), n, mix(0.05, ' + VF_ULTRA_UMW_NORMAL.toFixed(3) + ', studio))), V), 0.0); float e3S = frS * frS * frS;'
+      + '  c += env * gl2S * (e3S * (1.0 - 0.46 * rauG) * mix(0.92, 0.55, studio) + mix(0.022, 0.008, studio));'
+      + '  c += vec3(1.0, 0.96, 0.88) * pow(nh, 36.0) * gl2 * (1.0 - studio) * (1.0 - istBahn) * 0.52; }'
       + '';
   }
   // Ende des Flaechenprogramms: Tonemapping wie bisher, dazu der Anteil ueber Weiss (nur im Halbfloat-Puffer).

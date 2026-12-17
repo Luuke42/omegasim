@@ -1702,7 +1702,7 @@
   // 'dreistufig' ist KEINE Optimierung und steht deshalb am Ende: die drei davor suchen
   // ein Optimum, dieses folgt einer Vorschrift. Die Begruendung steht bei dreiStufenLine().
   const LINE_MODELLE = ['curvature', 'laptime', 'lateapex', 'dreistufig', 'mitte', 'innen3',
-                        'aussenin', 'luuke', 'simulator'];
+                        'aussenin', 'luuke', 'simulator', 'neon4'];
 
   function setLineModel(m) {
     if (LINE_MODELLE.indexOf(m) < 0) return;
@@ -2333,6 +2333,544 @@
              apex: [], par: [], evals: 0, accepted: 0 };
   }
 
+  // ---- NEON 4 (v1.9.56): Hybrid-Ideallinie mit maximaler Aussenlage & Fahrgefuehl ----
+  //
+  // Beruecksichtigt gleichzeitig:
+  //   1. Maximale Aussenlage (Option "NPC: maximale Querlage", ghostCfg.npcQuer, Vorgabe 0,90)
+  //      als echten asymmetrischen Sicherheitskorridor [lo[i], hi[i]] VOR der Optimierung
+  //      (innen bis 95 % wie NPC_INNEN_MAX, aussen bis maxAussen; in 180-Grad-Haarnadeln aussen
+  //      auf 65 % von maxAussen gedrosselt, damit echte Hybrid-Autos nicht abfliegen).
+  //   2. Aktives Fahrgefuehl (physEngine.config): Griff, Aero-Abtrieb (granAeroK), Reibkreis
+  //      beim Herausbeschleunigen und Anbremsen (corneringLoad, throttleSteerRelief,
+  //      pacejkaUebersteuern, granLastGier), sowie Lenktraegheit & Querrate (steerResponse,
+  //      steerDaempfungMs, granYawTau, ghostCfg.querTempo).
+  const NEON4_INNEN_MAX = 0.95;
+  const NEON4_HAARNADEL_AUSSEN = 0.65;
+
+  function neon4MaxAussen(o) {
+    if (o && typeof o.maxAussen === 'number' && Number.isFinite(o.maxAussen)) {
+      return Math.max(0.5, Math.min(1, o.maxAussen));
+    }
+    try {
+      if (typeof npcQuerFaktor === 'function') {
+        const v = npcQuerFaktor();
+        if (typeof v === 'number' && v >= 0.5 && v <= 1) return v;
+      }
+    } catch (e) { /* 90-ghosts.js noch nicht geladen */ }
+    try {
+      const el = typeof document !== 'undefined' && document.getElementById('npc-querlage');
+      if (el) {
+        const v = +el.value;
+        if (v >= 0.5 && v <= 1) return v;
+      }
+    } catch (e) { /* egal */ }
+    return 0.9;
+  }
+
+  function neon4FahrProfil(o, g) {
+    let cfg = (o && o.physCfg) || null;
+    if (!cfg) {
+      try { cfg = (typeof physEngine !== 'undefined' && physEngine && physEngine.config) || null; } catch (e) { cfg = null; }
+    }
+    let gCfg = null;
+    try { gCfg = (typeof ghostCfg !== 'undefined' && ghostCfg) ? ghostCfg : null; } catch (e) { gCfg = null; }
+    const maxAussen = neon4MaxAussen(o);
+    const istGran = !!(cfg && cfg.gran);
+    const istPacejka = !!(cfg && cfg.pacejka && !cfg.gran);
+    const istRc = !!(cfg && !istGran && !istPacejka
+      && ((cfg.steerResponse || 0) >= 3.5 || (cfg.corneringLoad !== undefined && cfg.corneringLoad <= 0.45)));
+    const istArcade = !!(cfg && !istGran && !istPacejka && !istRc
+      && ((cfg.brakeDecelBase || 0.72) >= 1.4 || (cfg.corneringLoad !== undefined && cfg.corneringLoad <= 1.0)));
+
+    const modus = istGran ? 'librecorsa'
+      : istPacejka ? 'pacejka'
+      : istRc ? 'rc'
+      : istArcade ? 'arcade'
+      : 'physik';
+    const name = istGran ? (cfg.granArt === 'acc' ? 'LibreCorsa' : 'LibreCorsa GT3')
+      : istPacejka ? 'Pacejka'
+      : istRc ? 'RC'
+      : istArcade ? 'Arcade'
+      : 'Physik';
+
+    // Tempo-, Zug- und Bremsbasis aus dem aktiven Fahrzeug (o.physCfg ueberschreibt fahrGrenzen).
+    const vMax = (o && o.physCfg && cfg.topSpeedKmh > 0)
+      ? cfg.topSpeedKmh * KMH_TO_UNITS
+      : ((g && g.vMax) || ((cfg && cfg.topSpeedKmh) || 4) * KMH_TO_UNITS);
+    const aBrk = (o && o.physCfg && (cfg.brakeDecelBase || cfg.brakeDecelAero))
+      ? Math.max(1e-6, (cfg.brakeDecelBase || 0.72) + (cfg.brakeDecelAero || 0)) * KMH_TO_UNITS
+      : ((g && g.aBrk) || LT_A_BRK);
+    const accBasis = (g && g.aAcc) || LT_A_ACC;
+    const accFaktor = (o && o.physCfg && cfg.accelerationFactor > 0)
+      ? Math.max(0.4, Math.min(2.2, cfg.accelerationFactor))
+      : 1;
+    const aAcc = accBasis * accFaktor;
+
+    // Grundgriff auf der Hybrid-Bahn: bezogen auf reale NPC-Kurvenfahrt (60-Grad-Kurve TRACK_RADIUS)
+    // und moduliert durch das aktive Fahrgefuehl (Grip, Pacejka-Grenze, LibreCorsa-Griff, Naesse).
+    const gripScale = cfg && cfg.gripScale > 0 ? cfg.gripScale : 1.0;
+    const aquaplan = cfg && cfg.aquaplaning > 0 ? Math.min(1, cfg.aquaplaning) : 0;
+    const pacGrenze = istPacejka && cfg.pacejkaGrenze > 0 ? (cfg.pacejkaGrenze / 0.7) : 1.0;
+    const granGrip = istGran && cfg.granGripPlus > 0 ? cfg.granGripPlus : 1.0;
+    const arcadeBonus = istRc ? 1.38 : istArcade ? 1.18 : 1.0;
+    const gripMod = Math.max(0.42, Math.min(1.85,
+      gripScale * pacGrenze * granGrip * arcadeBonus * (1 - 0.52 * aquaplan)));
+
+    const npcAnteil = gCfg ? Math.max(0.32, Math.min(0.62, (gCfg.speed || 0.55) * (1 - Math.min(0.75, gCfg.curveSlow || 0.2)))) : 0.44;
+    const vRef = npcAnteil * vMax;
+    const aLat0 = Math.max((g && g.aLat) || LT_A_LAT, (vRef * vRef / TRACK_RADIUS) * gripMod);
+
+    // Abtrieb: hebt in LibreCorsa / Aero-Autos den Grip quadratisch mit (v / vMax)^2 an.
+    const aeroK = istGran
+      ? Math.max(0, Math.min(1.6, cfg.granAeroK || 0.65))
+      : (cfg && cfg.brakeDecelAero > 0 ? Math.min(0.45, cfg.brakeDecelAero / Math.max(0.25, cfg.brakeDecelBase || 0.72)) : 0);
+
+    // Reibkreis beim Beschleunigen (Kurvenausgang) und Anbremsen (Kurveneingang):
+    // hoher Wert => spaeter Scheitel & fruehes Oeffnen Richtung maxAussen lohnen sich messbar;
+    // kleiner Wert (Arcade/RC) => kuerzerer Weg innen gewinnt.
+    const cLoad = cfg && cfg.corneringLoad !== undefined ? Math.max(0.15, Math.min(2.6, cfg.corneringLoad)) : 1.5;
+    const relief = cfg && cfg.throttleSteerRelief !== undefined ? Math.max(0, Math.min(1, cfg.throttleSteerRelief)) : 0.75;
+    const ueber = (istPacejka && cfg.pacejkaUebersteuern) ? 0.14 : (istGran && cfg.granHeck > 0 ? 0.10 : 0);
+    const trail = istGran && cfg.granLastGier > 0 ? Math.min(0.28, cfg.granLastGier * 0.6) : 0;
+    const kreisAcc = Math.max(0.18, Math.min(0.95,
+      (istRc ? 0.22 : istArcade ? 0.36 : 0.42 + 0.22 * (cLoad / 1.8) + 0.20 * (1 - relief) + (istPacejka ? 0.16 : 0) + (istGran ? 0.12 : 0)) + ueber));
+    const kreisBrk = Math.max(0.14, Math.min(0.88,
+      (istRc ? 0.18 : istArcade ? 0.28 : 0.36 + 0.20 * (cLoad / 1.8) + (istPacejka ? 0.10 : 0)) - trail));
+
+    // Lenktraegheit & physische Querrate des Hybrid-Autos: verhindert unruhige Haken bei traege
+    // abgestimmter Lenkung und nutzt direkte Lenkung (Arcade/RC) sauber aus.
+    const steerResp = cfg && cfg.steerResponse > 0 ? cfg.steerResponse : 2.5;
+    const steerMs = cfg && cfg.steerDaempfungMs > 0 ? cfg.steerDaempfungMs : 80;
+    const yawTau = istGran && cfg.granYawTau > 0 ? cfg.granYawTau : 0.08;
+    const lenkTempo = istGran && cfg.granLenkTempo > 0 ? cfg.granLenkTempo : ((cfg && cfg.speedSteerReduction) || 0.35);
+    const querTempo = gCfg && gCfg.querTempo > 0 ? gCfg.querTempo : 4.0;
+    const querRateE = Math.max(8, querTempo * (TRACK_HALF_W - 3) * Math.max(0.65, Math.min(1.45, steerResp / 2.5)));
+    const lenkTraeg = Math.max(0.25, Math.min(2.5,
+      (steerMs / 85) * (2.6 / Math.max(0.8, steerResp)) * (1 + 1.4 * yawTau + 0.35 * lenkTempo)));
+
+    // Bevorzugter Scheitelbereich fuer Startpunkte aus dem Fahrgefuehl (Optimierer verfeinert frei).
+    const apexStart = Math.max(0.42, Math.min(0.72, 0.44 + 0.26 * kreisAcc - 0.05 * aeroK));
+
+    return {
+      modus, name, maxAussen, maxInnen: NEON4_INNEN_MAX,
+      vMax, aAcc, aBrk, aLat0, aeroK, kreisAcc, kreisBrk,
+      querRateE, lenkTraeg, apexStart,
+    };
+  }
+
+  function neon4Kennung(o) {
+    const g = fahrGrenzen();
+    const p = neon4FahrProfil(o, g);
+    return [
+      p.modus,
+      Math.round(p.maxAussen * 1000),
+      Math.round(p.vMax * 100),
+      Math.round(p.aAcc * 100),
+      Math.round(p.aBrk * 100),
+      Math.round(p.aLat0 * 100),
+      Math.round(p.aeroK * 1000),
+      Math.round(p.kreisAcc * 1000),
+      Math.round(p.kreisBrk * 1000),
+      Math.round(p.lenkTraeg * 1000),
+      Math.round(p.querRateE * 100),
+    ].join(':');
+  }
+
+  // Physikalisches Rundenzeitprofil fuer Neon 4: Aero-Abtrieb + Reibkreis (Laengs/Quer).
+  function neon4LapTime(path, closed, prof) {
+    const n = path.length;
+    const k = pathCurvature(path, closed);
+    const at = (i) => closed ? ((i % n) + n) % n : Math.max(0, Math.min(n - 1, i));
+    const ds = new Array(n);
+    for (let i = 0; i < n; i++) {
+      const a = path[i], b = path[at(i + 1)];
+      ds[i] = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    }
+    const vCap = prof.vMax;
+    const vCap2 = vCap * vCap;
+    const aLat0 = prof.aLat0;
+    const aeroK = prof.aeroK;
+    const v = new Array(n);
+    for (let i = 0; i < n; i++) {
+      const ki = k[i];
+      if (ki <= 1e-9) { v[i] = vCap; continue; }
+      // Exakte Loesung von v^2 * k = aLat0 * (1 + aeroK * v^2 / vCap^2)
+      const nenner = ki - (aLat0 * aeroK) / Math.max(1e-6, vCap2);
+      v[i] = nenner <= 1e-9 ? vCap : Math.min(vCap, Math.sqrt(aLat0 / nenner));
+    }
+    const laeufe = closed ? 2 : 1;
+    const kAcc = prof.kreisAcc, kBrk = prof.kreisBrk;
+    for (let r = 0; r < laeufe; r++) {
+      for (let i = 0; i < n; i++) {
+        const j = at(i + 1);
+        const vi = v[i];
+        const aLatHere = aLat0 * (1 + aeroK * (vi * vi) / Math.max(1e-6, vCap2));
+        const latR = Math.min(0.98, (vi * vi * k[i]) / Math.max(1e-6, aLatHere));
+        const aEff = prof.aAcc * Math.sqrt(Math.max(0.10, 1 - kAcc * latR * latR));
+        const moeglich = Math.sqrt(vi * vi + 2 * aEff * ds[i]);
+        if (v[j] > moeglich) v[j] = moeglich;
+      }
+      for (let i = n - 1; i >= 0; i--) {
+        const j = at(i + 1);
+        const vj = v[j];
+        const aLatHere = aLat0 * (1 + aeroK * (vj * vj) / Math.max(1e-6, vCap2));
+        const latR = Math.min(0.98, (vj * vj * k[j]) / Math.max(1e-6, aLatHere));
+        const bEff = prof.aBrk * Math.sqrt(Math.max(0.14, 1 - kBrk * latR * latR));
+        const moeglich = Math.sqrt(vj * vj + 2 * bEff * ds[i]);
+        if (v[i] > moeglich) v[i] = moeglich;
+      }
+    }
+    let t = 0;
+    for (let i = 0; i < n; i++) {
+      const vm = Math.max(1e-6, (v[i] + v[at(i + 1)]) * 0.5);
+      t += ds[i] / vm;
+    }
+    return { time: t, v, ds, k };
+  }
+
+  // Stetiger asymmetrischer Sicherheitskorridor [lo[i], hi[i]] je Abtastpunkt:
+  // aussen hoechstens maxAussen * limit (Haarnadel: 0,65 * maxAussen), innen hoechstens maxInnen * limit.
+  function neon4Korridor(pts, tiles, closed, limit, maxAussen, maxInnen) {
+    const n = pts.length;
+    const lo = new Float64Array(n);
+    const hi = new Float64Array(n);
+    if (!tiles || !tiles.length) {
+      const cap = limit * Math.min(maxAussen, maxInnen);
+      for (let i = 0; i < n; i++) { lo[i] = -cap; hi[i] = cap; }
+      return { lo, hi };
+    }
+    const tn = tiles.length;
+    const atT = (i) => ((i % tn) + tn) % tn;
+    const an = new Float64Array(tn), mi = new Float64Array(tn), ab = new Float64Array(tn);
+    const hn = new Uint8Array(tn);
+    for (let i = 0; i < tn; i++) {
+      const w = kurvenDrehung(tiles[i].type);
+      hn[i] = istHaarnadel(tiles[i].type) ? 1 : 0;
+      if (w) {
+        mi[i] = w;
+        const wVor = (closed || i > 0) ? kurvenDrehung(tiles[atT(i - 1)].type) : w;
+        const wNach = (closed || i + 1 < tn) ? kurvenDrehung(tiles[atT(i + 1)].type) : w;
+        an[i] = wVor === -w ? 0 : w;
+        ab[i] = wNach === -w ? 0 : w;
+        continue;
+      }
+      let db = 1, df = 1;
+      while (db < tn && (closed || i - db >= 0) && !kurvenDrehung(tiles[atT(i - db)].type)) db++;
+      while (df < tn && (closed || i + df < tn) && !kurvenDrehung(tiles[atT(i + df)].type)) df++;
+      const hatVor = db < tn && (closed || i - db >= 0) && kurvenDrehung(tiles[atT(i - db)].type);
+      const hatNach = df < tn && (closed || i + df < tn) && kurvenDrehung(tiles[atT(i + df)].type);
+      if (!hatVor && !hatNach) continue;
+      const va = hatVor ? kurvenDrehung(tiles[atT(i - db)].type) : kurvenDrehung(tiles[atT(i + df)].type);
+      const vb = hatNach ? kurvenDrehung(tiles[atT(i + df)].type) : va;
+      const L = Math.max(1, db + df - 1), pos = db - 1;
+      an[i] = va + (vb - va) * pos / L;
+      ab[i] = va + (vb - va) * (pos + 1) / L;
+      mi[i] = (an[i] + ab[i]) * 0.5;
+    }
+    const tab = trackKachelTabelle(pts, tn);
+    const capNeutral = limit * Math.min(maxAussen, maxInnen);
+    for (let i = 0; i < n; i++) { lo[i] = -capNeutral; hi[i] = capNeutral; }
+    for (let t = 0; t < tn; t++) {
+      const m = tab.zahl[t];
+      const ausF = hn[t] ? Math.min(maxAussen, maxAussen * NEON4_HAARNADEL_AUSSEN) : maxAussen;
+      for (let d = 0; d < m; d++) {
+        const p = m > 1 ? d / (m - 1) : 0.5;
+        const seite = p < 0.5
+          ? an[t] + (mi[t] - an[t]) * (2 * p)
+          : mi[t] + (ab[t] - mi[t]) * (2 * p - 1);
+        const s = Math.min(1, Math.abs(seite));
+        const ausCap = limit * (1 - (1 - ausF) * s);
+        const inCap = limit * (1 - (1 - maxInnen) * s);
+        const idx = tab.start[t] + d;
+        if (idx < 0 || idx >= n) continue;
+        // nrm zeigt nach LINKS: Rechtskurve (seite > 0) => aussen = +alpha, innen = -alpha.
+        if (seite > 1e-6) {
+          hi[idx] = ausCap;
+          lo[idx] = -inCap;
+        } else if (seite < -1e-6) {
+          hi[idx] = inCap;
+          lo[idx] = -ausCap;
+        } else {
+          hi[idx] = capNeutral;
+          lo[idx] = -capNeutral;
+        }
+      }
+    }
+    if (n > 1) { lo[0] = lo[1]; hi[0] = hi[1]; }
+    return { lo, hi };
+  }
+
+  function neon4Linie(pts, nrm, o) {
+    const limit = (o.limit !== undefined ? o.limit : TRACK_HALF_W - 3);
+    const closed = !!o.closed;
+    const tiles = o.tiles || [];
+    const n = pts.length;
+    const at = (i) => closed ? ((i % n) + n) % n : Math.max(0, Math.min(n - 1, i));
+    const prof = neon4FahrProfil(o, o);
+    const korr = neon4Korridor(pts, tiles, closed, limit, prof.maxAussen, prof.maxInnen);
+
+    const klemme = (alpha) => {
+      for (let i = 0; i < n; i++) {
+        if (alpha[i] < korr.lo[i]) alpha[i] = korr.lo[i];
+        else if (alpha[i] > korr.hi[i]) alpha[i] = korr.hi[i];
+      }
+      if (n > 1 && pts[0] && pts[0].tile === -1) alpha[0] = alpha[1];
+      return alpha;
+    };
+
+    const bahnAus = (alpha) => pts.map((p, i) => [p.x + nrm[i].x * alpha[i],
+                                                  p.y + nrm[i].y * alpha[i]]);
+
+    // Zielfunktion: echte Neon-4-Rundenzeit (Aero + Reibkreis) + physische Querraten- & Lenkruhe-Strafe.
+    const kostenVon = (alpha) => {
+      const bahn = bahnAus(alpha);
+      const lap = neon4LapTime(bahn, closed, prof);
+      let ratePen = 0, ruckPen = 0;
+      const limitRate = prof.querRateE;
+      for (let i = 0; i < n; i++) {
+        if (!closed && (i === 0 || i === n - 1)) continue;
+        const j = at(i + 1), im = at(i - 1);
+        const ds1 = Math.max(0.25, lap.ds[i]);
+        const ds0 = Math.max(0.25, lap.ds[im]);
+        const dA = (alpha[j] - alpha[i]) / ds1;
+        const vM = (lap.v[i] + lap.v[j]) * 0.5;
+        const qRate = Math.abs(dA) * vM;
+        if (qRate > limitRate) {
+          const ex = (qRate - limitRate) / Math.max(1, limitRate);
+          ratePen += ex * ex * (ds1 / Math.max(1, vM));
+        }
+        const dA0 = (alpha[i] - alpha[im]) / ds0;
+        const d2 = (dA - dA0) / ((ds0 + ds1) * 0.5);
+        ruckPen += d2 * d2 * ds1;
+      }
+      const wRate = 0.22 * prof.lenkTraeg;
+      const wRuck = 0.0025 * prof.lenkTraeg * limit;
+      return { kosten: lap.time + wRate * ratePen + wRuck * ruckPen, lap };
+    };
+
+    // Stufe 1: C2-glatte minimale Kruemmungslinie direkt im asymmetrischen Korridor [lo, hi].
+    // Keine Knicke an Kachelgrenzen: das Einlenken beginnt weich vor der Kurve und laeuft
+    // am Ausgang fliessend bis an die erlaubte maxAussen-Grenze aus.
+    const dsSeg = new Float64Array(n);
+    for (let i = 0; i < n; i++) {
+      const a = pts[i], b = pts[at(i + 1)];
+      dsSeg[i] = Math.max(0.25, Math.hypot(b.x - a.x, b.y - a.y));
+    }
+    // Vorpunkt (tile === -1) ueberlappt geometrisch mit pts[1] -> beim Relaxieren ueberspringen.
+    const iStart = (n > 2 && pts[0] && pts[0].tile === -1) ? 1 : 0;
+    const relaxKorridor = (alphaIn, schritte, omega, innenZug) => {
+      const a = alphaIn.slice();
+      for (let it = 0; it < schritte; it++) {
+        for (let i = iStart; i < n; i++) {
+          if (!closed && (i === iStart || i === n - 1)) continue;
+          const im = (i === iStart && closed) ? (n - 1) : (i - 1);
+          const ip = (i === n - 1 && closed) ? iStart : (i + 1);
+          const d0 = dsSeg[im], d1 = dsSeg[i];
+          const w0 = d1 / (d0 + d1), w1 = d0 / (d0 + d1);
+          const mx = w0 * (pts[im].x + nrm[im].x * a[im]) + w1 * (pts[ip].x + nrm[ip].x * a[ip]);
+          const my = w0 * (pts[im].y + nrm[im].y * a[im]) + w1 * (pts[ip].y + nrm[ip].y * a[ip]);
+          let ziel = (mx - pts[i].x) * nrm[i].x + (my - pts[i].y) * nrm[i].y;
+          if (innenZug) ziel += innenZug[i];
+          let neu = a[i] + omega * (ziel - a[i]);
+          if (neu < korr.lo[i]) neu = korr.lo[i];
+          else if (neu > korr.hi[i]) neu = korr.hi[i];
+          a[i] = neu;
+        }
+      }
+      if (iStart === 1) a[0] = a[1];
+      return klemme(a);
+    };
+
+    const alphaMinKr = relaxKorridor(new Array(n).fill(0), 90, 1.35, null);
+
+    const laeufe = tiles.length ? lineKurvenLaeufe(tiles, closed) : [];
+    if (!tiles.length || !laeufe.length) {
+      const ev = kostenVon(alphaMinKr);
+      const mitteZeit = neon4LapTime(pts.map((p) => [p.x, p.y]), closed, prof).time;
+      return {
+        alpha: alphaMinKr, limit, span: Math.max.apply(null, alphaMinKr.map(Math.abs)),
+        lapTime: ev.lap.time, startLapTime: mitteZeit, v: ev.lap.v,
+        gain: mitteZeit > 1e-9 ? (mitteZeit - ev.lap.time) / mitteZeit : 0,
+        apex: [], par: [], evals: 1, accepted: 0,
+        neon4: { maxAussen: prof.maxAussen, modus: prof.modus, name: prof.name,
+                 aLat0: prof.aLat0, aeroK: prof.aeroK, kreisAcc: prof.kreisAcc, kreisBrk: prof.kreisBrk },
+      };
+    }
+
+    // Stufe 2: Kurvenweise C2-glatte Formung fuer das aktive Fahrgefuehl (Eingang/Ausgang
+    // im erlaubten Aussenkorridor, spaeter Scheitel fuer Reibkreis/Pacejka/LibreCorsa,
+    // engerer kuerzerer Weg fuer griffstarke Arcade/RC-Setups).
+    const tab = trackKachelTabelle(pts, tiles.length);
+    const zuege = laeufe.map((l) => lateApexZug(l, pts, tiles, tab, at));
+    const dreht = laeufe.map((l) => l.dreht);
+    const direkt = laeufe.map((l, c) => {
+      const nx = laeufe[(c + 1) % laeufe.length];
+      if (!nx || laeufe.length < 2) return false;
+      const ende = ((l.bis % tiles.length) + tiles.length) % tiles.length;
+      const anfang = ((nx.von % tiles.length) + tiles.length) % tiles.length;
+      return anfang === (ende + 1) % tiles.length;
+    });
+
+    // Sanftes Ziehen Richtung Ziel-Querlage (ueber die Kachelgrenzen hinaus, C1/C2-stetig).
+    const zieheZu = (arr, center, halfW, ziel, staerke) => {
+      if (staerke <= 1e-6 || halfW < 2) return;
+      for (let d = -halfW; d <= halfW; d++) {
+        const j = at(center + d);
+        if (!closed && (center + d < 0 || center + d >= n)) continue;
+        const w = 0.5 * (1 + Math.cos(Math.PI * d / (halfW + 1)));
+        const f = Math.min(1, staerke * w);
+        arr[j] = arr[j] + (ziel - arr[j]) * f;
+      }
+    };
+
+    const formInfo = zuege.map((z, c) => {
+      const m = z.idx.length;
+      const iEin = z.idx[0];
+      const iAus = z.idx[m - 1];
+      const bRand = Math.max(9, Math.min(20, Math.round(m * 0.42)));
+      const vor = (c - 1 + zuege.length) % zuege.length;
+      const freiEin = !(zuege.length > 1 && direkt[vor]);
+      const freiAus = !(zuege.length > 1 && direkt[c]);
+      // Naechste Gerade nach dieser Kurve: lange Gerade belohnt spaeten Scheitel & weiten Ausgang.
+      const endeT = ((laeufe[c].bis % tiles.length) + tiles.length) % tiles.length;
+      let geradeNach = 0;
+      for (let step = 1; step < tiles.length; step++) {
+        const ti = (endeT + step) % tiles.length;
+        if (!closed && endeT + step >= tiles.length) break;
+        if (kurvenDrehung(tiles[ti].type) !== 0) break;
+        geradeNach++;
+      }
+      return { z, d: dreht[c], m, iEin, iAus, bRand, freiEin, freiAus, geradeNach };
+    });
+
+    // Basislinie mit fahrgefuehl-abhaengigem Aussen-Innen-Aussen-Zug (strikt innerhalb [lo, hi]).
+    // par[c] = [pEin (0..1 Zug zur maxAussen-Grenze), pLate (-0.4..0.85 Scheitelverschiebung), pAus (0..1 Zug zur maxAussen-Grenze)]
+    const alphaAus = (par) => {
+      const a = alphaMinKr.slice();
+      for (let c = 0; c < formInfo.length; c++) {
+        const fi = formInfo[c], d = fi.d, z = fi.z, m = fi.m;
+        const ausZiel = d * (z.haarnadel ? NEON4_HAARNADEL_AUSSEN : 1.0) * prof.maxAussen * limit;
+        const pEin = par[c][0], pLate = par[c][1], pAus = par[c][2];
+        // 1. Kurveneingang weich bis an maxAussen oeffnen (in die Anbremszone hinein).
+        if (fi.freiEin && pEin > 0) zieheZu(a, fi.iEin, fi.bRand, ausZiel, pEin);
+        // 2. Kurvenausgang weich bis an maxAussen oeffnen (auf die folgende Gerade hinaus).
+        if (fi.freiAus && pAus > 0) zieheZu(a, fi.iAus, fi.bRand, ausZiel, pAus);
+        // 3. Scheitellage / Spaet-Scheitel: asymmetrische Sinuswelle im Kurvenverlauf
+        //    (pLate > 0 => erste Haelfte weiter aussen, zweite Haelfte tiefer innen = Late Apex).
+        if (Math.abs(pLate) > 1e-6 && m >= 4) {
+          for (let q = 0; q < m; q++) {
+            const u = q / (m - 1);
+            const env = Math.sin(Math.PI * u);
+            const wave = Math.sin(2 * Math.PI * u);
+            a[z.idx[q]] += d * pLate * limit * 0.55 * env * wave;
+          }
+        }
+      }
+      klemme(a);
+      // Sanfte C2-Nachglaettung skaliert mit Lenktraegheit (erhaelt Korridor strikt, beseitigt jede Kante).
+      const glaett = Math.max(2, Math.min(7, Math.round(2 + 2.2 * prof.lenkTraeg)));
+      return relaxKorridor(a, glaett, 0.42, null);
+    };
+
+    // Fahrgefuehl-gesteuerte Startkandidaten:
+    //   - Hoher Reibkreis (Pacejka/LibreCorsa) -> weite Oeffnung Richtung maxAussen & spaeter Scheitel.
+    //   - Niedriger Reibkreis + hoher Griff (Arcade/RC) -> engere, kuerzere Linie.
+    const lateBasis = Math.max(0, Math.min(0.65, (prof.kreisAcc - 0.30) * 0.80 - 0.08 * prof.aeroK));
+    const oeffBasis = Math.max(0.15, Math.min(0.95, 0.12 + 0.82 * prof.kreisAcc + 0.14 * prof.aeroK));
+    const saaten = [
+      formInfo.map((fi) => [oeffBasis * (fi.z.haarnadel ? 0.60 : 0.90),
+                            lateBasis * (fi.geradeNach > 0 ? 1.15 : 0.70),
+                            oeffBasis * (fi.geradeNach > 0 ? 1.00 : 0.80)]),
+      formInfo.map((fi) => [0.95 * (fi.z.haarnadel ? 0.65 : 1.0),
+                            Math.min(0.75, lateBasis + 0.18),
+                            0.98 * (fi.z.haarnadel ? 0.75 : 1.0)]),
+      formInfo.map(() => [0.30, 0.10, 0.30]),
+      formInfo.map(() => [0.0, 0.0, 0.0]),
+    ];
+
+    let evals = 0, accepted = 0;
+    const wertVon = (par) => {
+      evals++;
+      const alpha = alphaAus(par);
+      const ev = kostenVon(alpha);
+      // Fahrgefuehl-Traktionsgewinn am Kurveneingang/-ausgang (Reibkreis + Aero-Schwung):
+      // belohnt das Ausnutzen des erlaubten maxAussen-Korridors genau dort, wo das aktive
+      // Fahrgefuehl (Pacejka/LibreCorsa) durch geradeaus laufende Ausgangsbeschleunigung
+      // oder Aero-Kurvenschwung profitiert; bei Arcade/RC bleibt der kuerzere Weg stark.
+      let bonus = 0;
+      const zugGew = Math.max(0, prof.kreisAcc - 0.28) + 0.25 * prof.aeroK;
+      if (zugGew > 0.02) {
+        for (let c = 0; c < formInfo.length; c++) {
+          const fi = formInfo[c];
+          const ausCap = (fi.z.haarnadel ? NEON4_HAARNADEL_AUSSEN : 1.0) * prof.maxAussen * limit;
+          const hnF = fi.z.haarnadel ? 0.45 : 1.0;
+          if (fi.freiAus) {
+            const genutzt = Math.max(0, (alpha[fi.iAus] * fi.d) / Math.max(1e-6, ausCap));
+            bonus += 0.24 * zugGew * hnF * (fi.geradeNach > 0 ? 1.35 : 0.85) * genutzt;
+          }
+          if (fi.freiEin) {
+            const genutztE = Math.max(0, (alpha[fi.iEin] * fi.d) / Math.max(1e-6, ausCap));
+            bonus += 0.16 * (zugGew + 0.20 * prof.aeroK) * hnF * genutztE;
+          }
+        }
+      }
+      return ev.kosten - bonus;
+    };
+
+    const runden = o.runden === undefined ? 3 : o.runden;
+    const grenzenP = [[0, 1.0], [-0.45, 0.85], [0, 1.0]];
+    const absteigen = (P0) => {
+      const P = P0.map((row) => row.slice());
+      let best = wertVon(P);
+      let schritt = [0.34, 0.28, 0.34];
+      for (let runde = 0; runde < runden; runde++) {
+        for (let c = 0; c < P.length; c++) {
+          const fi = formInfo[c];
+          for (let k = 0; k < 3; k++) {
+            if (k === 0 && !fi.freiEin) continue;
+            if (k === 2 && !fi.freiAus) continue;
+            for (const dir of [1, -1]) {
+              const alt = P[c][k];
+              const neu = Math.max(grenzenP[k][0], Math.min(grenzenP[k][1], alt + dir * schritt[k]));
+              if (Math.abs(neu - alt) < 1e-6) continue;
+              P[c][k] = neu;
+              const t = wertVon(P);
+              if (t < best - 1e-9) { best = t; accepted++; } else P[c][k] = alt;
+            }
+          }
+        }
+        schritt = schritt.map((s) => s * 0.5);
+      }
+      return { P, wert: best };
+    };
+
+    let bestLauf = null;
+    for (const S of saaten) {
+      const r = absteigen(S);
+      if (!bestLauf || r.wert < bestLauf.wert) bestLauf = r;
+    }
+
+    const alpha = alphaAus(bestLauf.P);
+    const fin = kostenVon(alpha);
+    const mitteZeit = neon4LapTime(pts.map((p) => [p.x, p.y]), closed, prof).time;
+    const apex = formInfo.map((fi) => {
+      let bestIdx = fi.z.idx[0], bestIn = -Infinity;
+      for (const idx of fi.z.idx) {
+        const innen = -alpha[idx] * fi.d;
+        if (innen > bestIn) { bestIn = innen; bestIdx = idx; }
+      }
+      return bestIdx;
+    });
+    return {
+      alpha, limit, span: Math.max.apply(null, alpha.map(Math.abs)),
+      lapTime: fin.lap.time, startLapTime: mitteZeit, v: fin.lap.v,
+      gain: mitteZeit > 1e-9 ? (mitteZeit - fin.lap.time) / mitteZeit : 0,
+      apex, par: bestLauf.P, evals, accepted,
+      neon4: { maxAussen: prof.maxAussen, modus: prof.modus, name: prof.name,
+               aLat0: prof.aLat0, aeroK: prof.aeroK, kreisAcc: prof.kreisAcc, kreisBrk: prof.kreisBrk },
+    };
+  }
+
   // Beide Modelle hinter einem Aufruf. Editor und Ghosts gehen hier durch, damit die
   // gezeichnete und die gefahrene Linie nicht auseinanderlaufen koennen.
   function buildLine(pts, nrm, opts) {
@@ -2361,6 +2899,7 @@
     // die einzige Ausnahme, weil es die einzige Linie ist, der ein Layout schlicht
     // gleichgueltig ist.
     const line = m === 'mitte' ? mitteLine(pts, nrm, o)
+      : m === 'neon4' ? neon4Linie(pts, nrm, o)
       : !mitLayout
         ? (m === 'curvature' ? idealLine(pts, nrm, o) : lapTimeLine(pts, nrm, o))
       : m === 'curvature' ? formLine(pts, nrm, o, 'kurve', 0.15, 0.85)
@@ -2390,7 +2929,7 @@
     // Ohne Layout bleiben die alten Verfahren, und dort ist die Zeit noch nachzurechnen:
     // lineGeradenVerbinden braucht Kacheln, also aendert es dort nichts, aber die Zeit aus
     // dem Optimierer beschreibt die ausgegebene Linie.
-    if (!mitLayout) {
+    if (!mitLayout && m !== 'neon4') {
       const prof = lapTimeOf(
         pts.map((p, i) => [p.x + nrm[i].x * line.alpha[i], p.y + nrm[i].y * line.alpha[i]]),
         !!o.closed, o);

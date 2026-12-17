@@ -18,7 +18,7 @@
   // weich ins Gelaende. Dieselbe Rechnung steht in tools/strecken/echt_lib.py (gelaende_raster), damit die Szenerie
   // (Gebaeude, Tribuenen) in Python auf dieselbe Hoehe gestellt werden kann. Autos, NPCs, Kameras, Schatten, Baeume,
   // Mauern und Boden lesen alle dieses eine Raster.
-  const VF_GEL = { d: 4.0, flach: 18.5, blend: 92.0, dip: 0.3, dipRand: 14.0, schritt: 3, auflage: 0.24 };
+  const VF_GEL = { d: 4.0, flach: 18.5, blend: 92.0, dip: 0.3, dipRand: 14.0, schritt: 3, auflage: 0.15 };
   // Belag je Rasterzelle: 0 Rasen, 1 Kies, 2 Asphalt (Auslauf), 3 Beton, 9 Fahrbahn (mit Randstreifen und Boxenbucht).
   const VF_BELAG_NR = { kies: 1, asphalt: 2, beton: 3 }, VF_BELAG_BAHN = 9;
   // Griff neben der Bahn je Belag (Faktor auf den Reibwert) und Kiesbremse (Tempoverlust je Sekunde, exponentiell).
@@ -103,15 +103,16 @@
         }
       }
     }
-    const h = new Float32Array(N), g = new Float32Array(N), bel = new Uint8Array(N), nah = new Uint8Array(N), unter = new Uint8Array(N);
+    const h = new Float32Array(N), g = new Float32Array(N), bel = new Uint8Array(N), nah = new Uint8Array(N), unter = new Uint8Array(N), rand = new Float32Array(N);
     const kw = typeof TRACK_KERB_W === 'number' ? TRACK_KERB_W : 2.2;
     const dipTiefe = d > 4.5 ? 0.95 : G.dip;
     const unterPad = Math.max(1.2, d * 0.72);
     for (let iy = 0; iy < ny; iy++) for (let ix = 0; ix < nx; ix++) {
       const k = iy * nx + ix, D = vfGelDem(E.dem, x0 + ix * d, y0 + iy * d);
-      if (best[k] > 1e8) { h[k] = D; g[k] = D; continue; }
+      if (best[k] > 1e8) { h[k] = D; g[k] = D; rand[k] = 99; continue; }
       nah[k] = 1;
       const aq = Math.abs(qv[k]), kante = halb + (Math.sign(qv[k]) === seite ? bb[k] : 0);
+      rand[k] = aq - (kante + kw);
       const qc = Math.max(-halb, Math.min(halb, qv[k]));
       let Ht = zt[k] + qc * qn[k];
       if (bv && bv[k] > 0.01 && bg[k]) {
@@ -141,7 +142,10 @@
           if (bel[k] === VF_BELAG_BAHN) continue;
           const px = x0 + ix * d, py = y0 + iy * d;
           const l1 = ((by - cy) * (px - cx) + (cx - bx) * (py - cy)) / den, l2 = ((cy - ay) * (px - cx) + (ax - cx) * (py - cy)) / den;
-          if (l1 >= -1e-6 && l2 >= -1e-6 && l1 + l2 <= 1 + 1e-6) bel[k] = nr;
+          if (l1 >= -1e-6 && l2 >= -1e-6 && l1 + l2 <= 1 + 1e-6) {
+            bel[k] = nr;
+            if (B.quelle === 'boxengasse') g[k] = Math.min(g[k], h[k] - 0.32);
+          }
         }
       }
     }
@@ -156,7 +160,7 @@
       const ziel = (bel[k] && bel[k] !== VF_BELAG_BAHN) ? (g[k] + G.auflage) : g[k];
       f[k] = h[k] * (1 - wOff) + ziel * wOff;
     }
-    return { x0, y0, d, nx, ny, h, g, f, b: bel, nah, unter, dem: E.dem, E };
+    return { x0, y0, d, nx, ny, h, g, f, b: bel, nah, unter, rand, dem: E.dem, E };
   }
   // Bilinear im feinen Raster (Feld A = G.h oder G.g); ausserhalb das grobe Gelaende.
   function vfGelWert(A, G, x, y) {
@@ -167,6 +171,15 @@
   }
   function vfGelH(x, y) { const G = VF.gel; return G ? vfGelWert(G.h, G, x, y) : 0; }
   function vfGelG(x, y) { const G = VF.gel; return G ? vfGelWert(G.g, G, x, y) : 0; }
+  function vfGelRandAbstand(x, y) {
+    const G = VF.gel;
+    if (!G || !G.rand) return 99;
+    const fx = (x - G.x0) / G.d, fy = (y - G.y0) / G.d;
+    if (!(fx >= 0 && fy >= 0 && fx < G.nx - 1 && fy < G.ny - 1)) return 99;
+    const ix = Math.floor(fx), iy = Math.floor(fy), ux = fx - ix, uy = fy - iy, k = iy * G.nx + ix;
+    const A = G.rand;
+    return A[k] * (1 - ux) * (1 - uy) + A[k + 1] * ux * (1 - uy) + A[k + G.nx] * (1 - ux) * uy + A[k + G.nx + 1] * ux * uy;
+  }
   function vfGelBelag(x, y) {
     const G = VF.gel;
     if (!G) return 0;
@@ -424,27 +437,271 @@
     }
     return { d, w: W, h: W };
   }
-  function vfEchtTextur(gl, art, q) {
+  // v1.9.53: Kompakte nahtlos kachelbare 512x512-WebP-PBR-Texturen (~338 KB gesamt) fuer scharfe Strecken- und
+  // Bodenoberflaechen mit Mipmap/Aufloesungs-LOD (Performance 256/512, Quality & Ultra 512/1024 + Anisotropie + Ultra-Normalen).
+  const VF_PBR_TEX = {
+    asphalt: 'img/tex/asphalt.webp',
+    rasen:   'img/tex/rasen.webp',
+    kies:    'img/tex/kies.webp',
+    beton:   'img/tex/beton.webp',
+    eiche:   'img/tex/eiche.webp',
+    stein:   'img/tex/stein.webp',
+  };
+  const vfPbrCache = Object.create(null);
+  function vfPbrBild(key) {
+    const url = VF_PBR_TEX[key];
+    if (!url || typeof Image === 'undefined') return Promise.resolve(null);
+    if (vfPbrCache[key]) return vfPbrCache[key];
+    vfPbrCache[key] = new Promise((res) => {
+      const img = new Image();
+      img.decoding = 'async';
+      img.onload = () => res(img);
+      img.onerror = () => res(null);
+      img.src = url;
+    });
+    return vfPbrCache[key];
+  }
+  function vfPbrHoch(gl, tx, w, h, d, repS, repV, q, anisoMax) {
+    if (!gl || !tx || typeof VF === 'undefined' || VF.gl !== gl) return false;
+    gl.bindTexture(gl.TEXTURE_2D, tx);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, d);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, repS ? gl.REPEAT : gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, repV ? gl.REPEAT : gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, q ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR_MIPMAP_NEAREST);
+    const ex = gl.getExtension('EXT_texture_filter_anisotropic') || gl.getExtension('WEBKIT_EXT_texture_filter_anisotropic');
+    if (ex) {
+      const mx = gl.getParameter(ex.MAX_TEXTURE_MAX_ANISOTROPY_EXT) || 1;
+      gl.texParameterf(gl.TEXTURE_2D, ex.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(mx, q ? (anisoMax || 8) : 2));
+    }
+    return true;
+  }
+  function vfEchtPbrNachladen(gl, tx, art, q, nmKey) {
+    const srcKey = art === 'kies' ? 'kies' : (art === 'beton' || art === 'karussell' ? 'beton' : 'asphalt');
+    vfPbrBild(srcKey).then((img) => {
+      if (!img || !gl || typeof VF === 'undefined' || VF.gl !== gl) return;
+      // Aufloesungs-LOD: Performance 256x256 (1/4 VRAM & Cache), Quality/Ultra 512x512 + trilineare Mipmaps.
+      const W = q ? 512 : 256;
+      const cv = document.createElement('canvas');
+      cv.width = W; cv.height = W;
+      const cx = cv.getContext('2d');
+      if (!cx) return;
+      const kacheln = (art === 'bahn' || art === 'bahnNord') ? 2 : 1;
+      const schritt = W / kacheln;
+      for (let ty = 0; ty < kacheln; ty++) {
+        for (let txI = 0; txI < kacheln; txI++) cx.drawImage(img, txI * schritt, ty * schritt, schritt, schritt);
+      }
+      const imgD = cx.getImageData(0, 0, W, W), d = imgD.data;
+      for (let y = 0; y < W; y++) {
+        const vN = y / W;
+        for (let x = 0; x < W; x++) {
+          const i = (y * W + x) * 4, uN = x / W;
+          let r = d[i], g = d[i + 1], b = d[i + 2], a = 24;
+          if (art === 'kies') {
+            a = 14;
+          } else if (art === 'beton') {
+            const fx = Math.min(uN * 2 - Math.floor(uN * 2), 1 - (uN * 2 - Math.floor(uN * 2)));
+            const fy = Math.min(vN * 2 - Math.floor(vN * 2), 1 - (vN * 2 - Math.floor(vN * 2)));
+            const fuge = Math.min(fx, fy) < 0.008 ? 0.78 : (Math.min(fx, fy) < 0.015 ? 1.05 : 1.0);
+            r *= fuge; g *= fuge; b *= fuge; a = 24;
+          } else if (art === 'karussell') {
+            const platteV = (vN * 2) - Math.floor(vN * 2), fugeV = Math.min(platteV, 1 - platteV);
+            const querFuge = fugeV < 0.016 ? 0.56 : (fugeV < 0.030 ? 1.10 : 1.0);
+            const laengsNaht = uN < 0.032 ? 0.70 : (uN > 0.945 ? 0.76 : 1.0);
+            const radSpur = Math.exp(-Math.pow((uN - 0.36) / 0.14, 2)) + Math.exp(-Math.pow((uN - 0.66) / 0.14, 2));
+            const gummiK = Math.min(1, radSpur * 0.85);
+            const platteTon = Math.floor(vN * 2) === 0 ? 0.88 : 0.82;
+            const rinne = uN > 0.86 ? 1 - 0.18 * ((uN - 0.86) / 0.14) : 1.0;
+            const f = platteTon * querFuge * laengsNaht * rinne * (1 - 0.25 * gummiK);
+            r *= f; g *= f * 0.995; b *= f * 0.975;
+            a = Math.round(14 + 22 * gummiK + (querFuge < 0.7 ? 6 : 0));
+          } else if (art === 'asphalt') {
+            const naht = Math.min(Math.abs(uN - 0.5), Math.min(uN, 1 - uN)) < 0.005 ? 0.88 : 1.0;
+            const f = 1.06 * naht;
+            r *= f * 0.99; g *= f; b *= f * 1.02; a = 24;
+          } else if (art === 'bahnNord') {
+            const randDist = Math.min(uN, 1 - uN);
+            const spurL = Math.exp(-Math.pow((uN - 0.29) / 0.15, 2)), spurR = Math.exp(-Math.pow((uN - 0.71) / 0.15, 2));
+            const gummi = Math.min(1, (spurL + spurR) * 0.80);
+            const naht = Math.abs(uN - 0.36) < 0.004 ? 0.90 : 1.0;
+            const teerWave = Math.sin(uN * 25.1 + Math.sin(vN * 18.8) * 1.4) + Math.cos(vN * 31.4 + uN * 6.3) * 0.35;
+            const teer = Math.abs(teerWave) < 0.028 && randDist > 0.12 && randDist < 0.42;
+            const randH = randDist < 0.14 ? 1 + (1 - randDist / 0.14) * 0.12 : 1.0;
+            const f = 0.96 * naht * randH * (1 - 0.20 * gummi) * (teer ? 0.76 : 1.0);
+            r *= f * 0.992; g *= f * 0.996; b *= f * 1.016;
+            a = Math.round(18 + 26 * gummi + (teer ? 52 : 0));
+          } else {
+            // FIA-Rennasphalt (Hockenheim, Zolder, Sachsenring, Meppen): sattes dunkles Splittkorn + 3 Fertigerbahnen + Gummispur
+            const randDist = Math.min(uN, 1 - uN);
+            const gummi = Math.max(0, Math.min(1, (randDist - 0.07) / 0.20)) * 0.78;
+            const bahn1 = Math.abs(uN - 1 / 3), bahn2 = Math.abs(uN - 2 / 3);
+            const naht = Math.min(bahn1, bahn2) < 0.0045 ? 0.87 : (Math.min(bahn1, bahn2) < 0.010 ? 1.03 : 1.0);
+            const bahnTon = uN < 1 / 3 ? 0.985 : (uN < 2 / 3 ? 1.015 : 0.995);
+            const f = 0.80 * bahnTon * naht * (1 - 0.16 * gummi);
+            r *= f * 0.985; g *= f * 0.995; b *= f * 1.028;
+            a = Math.round(24 + 24 * gummi);
+          }
+          d[i] = Math.max(0, Math.min(255, r)); d[i + 1] = Math.max(0, Math.min(255, g));
+          d[i + 2] = Math.max(0, Math.min(255, b)); d[i + 3] = a;
+        }
+      }
+      vfPbrHoch(gl, tx, W, W, d, true, true, q, (art === 'bahn' || art === 'bahnNord' || art === 'karussell') ? 16 : 8);
+      // Ultra-Normalenkarte aus den scharfen WebP-Pixeln nachziehen.
+      if (nmKey && VF.flaeche && VF.flaeche.nm && VF.flaeche.nm[nmKey] && typeof vfNormalKarteDaten === 'function' && typeof VF_MATERIAL !== 'undefined') {
+        const mat = nmKey === 'karussell' ? VF_MATERIAL.karussell : VF_MATERIAL.echtBahn;
+        const nm = vfNormalKarteDaten({ w: W, h: W, d }, mat, true);
+        vfPbrHoch(gl, VF.flaeche.nm[nmKey], nm.w, nm.h, nm.d, true, true, q, 16);
+      }
+    });
+  }
+  // v1.9.53: Scharfe WebP-Boden-Texturen fuer Rasen, RoRe, Eiche, Grau-Eiche und Stein mit Aufloesungs-LOD & Ultra-Normalen.
+  function vfBodenPbrNachladen(gl, flaeche, art, q) {
+    if (!gl || !flaeche || !flaeche.txBoden || !art) return;
+    const key = art.art === 'rasen' ? 'rasen' : (art.id === 'stein' ? 'stein' : (art.id === 'eiche' || art.id === 'grau' ? 'eiche' : ''));
+    if (!key) return;
+    vfPbrBild(key).then((img) => {
+      if (!img || !gl || typeof VF === 'undefined' || VF.gl !== gl || VF.flaeche !== flaeche) return;
+      // Exakt 2:1-Seitenverhaeltnis wie VF_ATLAS_B x VF_ATLAS_H; LOD: Performance 512x256, Quality/Ultra 1024x512.
+      const W = q ? 1024 : 512, H = q ? 512 : 256;
+      const cv = document.createElement('canvas');
+      cv.width = W; cv.height = H;
+      const cx = cv.getContext('2d');
+      if (!cx) return;
+      if (key === 'rasen') {
+        const kx = 4, ky = 2, sx = W / kx, sy = H / ky;
+        for (let ty = 0; ty < ky; ty++) for (let txI = 0; txI < kx; txI++) cx.drawImage(img, txI * sx, ty * sy, sx, sy);
+      } else if (key === 'stein') {
+        cx.drawImage(img, 0, 0, W / 2, H);
+        cx.drawImage(img, W / 2, 0, W / 2, H);
+      } else {
+        // 8 senkrechte Dielen-Streifen aus dem reinen Holzmaserungs-Kern (ohne Querfugen) in eiche.webp schneiden.
+        const spalten = art.spalten || 8, colW = W / spalten, srcH = img.height / 12;
+        for (let s = 0; s < spalten; s++) {
+          const rowIdx = (s * 3 + 1) % 12;
+          cx.save();
+          cx.translate((s + 1) * colW, 0);
+          cx.rotate(Math.PI / 2);
+          cx.drawImage(img, 0, (rowIdx + 0.16) * srcH, img.width, srcH * 0.68, 0, 0, H, colW);
+          cx.restore();
+        }
+      }
+      const imgD = cx.getImageData(0, 0, W, H), d = imgD.data;
+      const glanzA = Math.round(Math.max(0, Math.min(1, art.glanz || 0)) * 255);
+      const colW = W / (art.spalten || 8);
+      for (let y = 0; y < H; y++) {
+        for (let x = 0; x < W; x++) {
+          const i = (y * W + x) * 4;
+          let r = d[i], g = d[i + 1], b = d[i + 2], a = glanzA;
+          if (art.id === 'rore') {
+            // Oliv-trockener RoRe-Rasen
+            r = r * 1.14 + 4; g = g * 0.96; b = b * 0.84; a = 0;
+          } else if (art.id === 'rasen') {
+            // Leicht satteres, lebendiges Rennstrecken-Gruen
+            r *= 0.94; g *= 1.05; b *= 0.88; a = 0;
+          } else if (art.id === 'grau') {
+            // Kuehles helles Grau-Beige-Eichenlaminat
+            const lum = r * 0.30 + g * 0.59 + b * 0.11;
+            r = lum * 0.72 + r * 0.28 + 26;
+            g = lum * 0.72 + g * 0.28 + 21;
+            b = lum * 0.74 + b * 0.26 + 15;
+          }
+          if (key === 'eiche' && !(x < 3 && y < 3)) {
+            const lx = x % colW;
+            if (lx < 1.0 || lx > colW - 1.0 || y < 1.0 || y > H - 1.0) { r *= 0.72; g *= 0.72; b *= 0.72; a = Math.round(a * 0.25); }
+          }
+          d[i] = Math.max(0, Math.min(255, r)); d[i + 1] = Math.max(0, Math.min(255, g));
+          d[i + 2] = Math.max(0, Math.min(255, b)); d[i + 3] = a;
+        }
+      }
+      const rep = art.art === 'rasen' || art.art === 'flaeche';
+      vfPbrHoch(gl, flaeche.txBoden, W, H, d, rep, rep, q, 8);
+      if (flaeche.nm && flaeche.nm.boden && typeof vfNormalKarteDaten === 'function' && typeof VF_MATERIAL !== 'undefined') {
+        const mat = art.art === 'rasen' ? VF_MATERIAL.rasen : VF_MATERIAL.boden;
+        const nm = vfNormalKarteDaten({ w: W, h: H, d }, mat, art.art === 'rasen');
+        vfPbrHoch(gl, flaeche.nm.boden, nm.w, nm.h, nm.d, rep, rep, q, 8);
+      }
+    });
+  }
+  function vfEchtTextur(gl, art, q, nmKey) {
     const tx = vfTexturHoch(gl, vfEchtTexturDaten(art), true, q ? 8 : 2, true);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+    vfEchtPbrNachladen(gl, tx, art, q, nmKey);
     return tx;
+  }
+  // v1.9.54: Auslaufzonen (Kies, Auslauf-Asphalt, Beton) sauber an der Randsteinkante ausrichten:
+  // tief unter der Bahn liegende Dreiecke verwerfen, kantenueberspannende Kurvendreiecke fein teilen
+  // und Ecken innerhalb des Fahrbahn-/Randsteinkorridors unter die Schuerze absenken (kein Durchclippen ueber Kerbs/Linien).
+  function vfBelagKanteBereinigen(a) {
+    const G = VF.gel;
+    if (!G || !a || !a.length) return a;
+    const mP = (p, q) => [(p[0] + q[0]) * 0.5, 0, (p[2] + q[2]) * 0.5, (p[3] + q[3]) * 0.5, (p[4] + q[4]) * 0.5, (p[5] + q[5]) * 0.5, (p[6] + q[6]) * 0.5, (p[7] + q[7]) * 0.5];
+    const neu = [];
+    const pushTri = (v0, v1, v2) => { for (const v of [v0, v1, v2]) neu.push(v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7]); };
+    for (let i = 0; i + 23 < a.length; i += 24) {
+      const v0 = a.slice(i, i + 8), v1 = a.slice(i + 8, i + 16), v2 = a.slice(i + 16, i + 24);
+      const r0 = vfGelRandAbstand(v0[0], v0[2]), r1 = vfGelRandAbstand(v1[0], v1[2]), r2 = vfGelRandAbstand(v2[0], v2[2]);
+      const cx = (v0[0] + v1[0] + v2[0]) / 3, cz = (v0[2] + v1[2] + v2[2]) / 3;
+      const rC = vfGelRandAbstand(cx, cz);
+      if (r0 < -1.4 && r1 < -1.4 && r2 < -1.4 && rC < -1.4) continue;
+      const e01 = Math.hypot(v1[0] - v0[0], v1[2] - v0[2]);
+      const e12 = Math.hypot(v2[0] - v1[0], v2[2] - v1[2]);
+      const e20 = Math.hypot(v0[0] - v2[0], v0[2] - v2[2]);
+      const rM01 = vfGelRandAbstand((v0[0] + v1[0]) * 0.5, (v0[2] + v1[2]) * 0.5);
+      const rM12 = vfGelRandAbstand((v1[0] + v2[0]) * 0.5, (v1[2] + v2[2]) * 0.5);
+      const rM20 = vfGelRandAbstand((v2[0] + v0[0]) * 0.5, (v2[2] + v0[2]) * 0.5);
+      const nahKante = Math.min(r0, r1, r2, rC, rM01, rM12, rM20) < 2.4;
+      if (nahKante && Math.max(e01, e12, e20) > 4.5) {
+        const m01 = mP(v0, v1), m12 = mP(v1, v2), m20 = mP(v2, v0);
+        pushTri(v0, m01, m20); pushTri(m01, v1, m12); pushTri(m20, m12, v2); pushTri(m01, m12, m20);
+      } else {
+        pushTri(v0, v1, v2);
+      }
+    }
+    const auf = VF_GEL.auflage;
+    for (let i = 0; i + 2 < neu.length; i += 8) {
+      const x = neu[i], z = neu[i + 2];
+      const gY = vfGelWert(G.g, G, x, z) + auf, hY = vfGelWert(G.h, G, x, z), r = vfGelRandAbstand(x, z);
+      if (r <= 0.15) neu[i + 1] = Math.min(gY, hY - 0.36);
+      else if (r < 3.2) {
+        const t = vfGelSmooth(0.15, 3.2, r);
+        const tief = Math.min(gY, hY - 0.24);
+        neu[i + 1] = tief * (1 - t) + gY * t;
+      } else neu[i + 1] = gY;
+    }
+    vfTFugen(neu);
+    // Sicherheits-Deckel: nach T-Fugen-Ausgleich darf keine Ecke im Fahrbahn-/Kerb-Korridor ueber die Bahn steigen.
+    for (let i = 0; i + 2 < neu.length; i += 8) {
+      const x = neu[i], z = neu[i + 2], r = vfGelRandAbstand(x, z);
+      if (r <= 0.15) neu[i + 1] = Math.min(neu[i + 1], vfGelWert(G.h, G, x, z) - 0.30);
+    }
+    return neu;
   }
   // Auslaufzonen als eigene Flaechen (je Belag ein Puffer, 8 Zahlen je Ecke wie die Fahrbahn), auf dem Rasen plus Auflage.
   function vfEchtBelagGeometrie(E) {
-    const aus = {};
+    const aus = {}, boxAus = {};
     for (const B of E.belag) {
       const t = B.tri, S = VF_ECHT_TEX[B.art] || 8;
       if (!VF_BELAG_NR[B.art] || !Array.isArray(t) || t.length < 6) continue;
-      const a = aus[B.art] || (aus[B.art] = []);
+      const istBox = B.quelle === 'boxengasse';
+      const ziel = istBox ? boxAus : aus;
+      const a = ziel[B.art] || (ziel[B.art] = []);
       let mx = Infinity, mz = Infinity;
       for (let j = 0; j + 1 < t.length; j += 2) { mx = Math.min(mx, t[j]); mz = Math.min(mz, t[j + 1]); }
       mx = Math.floor(mx / S) * S; mz = Math.floor(mz / S) * S;
       for (let j = 0; j + 1 < t.length; j += 2) {
-        const x = t[j], z = t[j + 1], [hh] = vfRasenFleck(x * 1.7, z * 1.7), c = 1 + 0.08 * hh;
-        a.push(x, 0, z, (x - mx) / S, (z - mz) / S, c, c, c);
+        const x = t[j], z = t[j + 1], [hh] = vfRasenFleck(x * 1.7, z * 1.7), c = 1 + (istBox ? 0.035 : 0.08) * hh;
+        const y = istBox ? (vfGelH(x, z) - 0.005) : 0;
+        a.push(x, y, z, (x - mx) / S, (z - mz) / S, c, c, c);
       }
     }
-    for (const k of Object.keys(aus)) { vfGelAnheben(aus[k], 8, 'g', VF_GEL.auflage); vfTFugen(aus[k]); }
+    for (const k of Object.keys(aus)) aus[k] = vfBelagKanteBereinigen(aus[k]);
+    for (const k of Object.keys(boxAus)) {
+      if (aus[k]) {
+        const b = boxAus[k];
+        for (let i = 0; i < b.length; i++) aus[k].push(b[i]);
+      } else aus[k] = boxAus[k];
+    }
     return aus;
   }
   // Die Dreiecke der Belaege sind ungleich tief unterteilt (tools/strecken/echt_bau.py, teilen): eine Ecke kann mitten auf der

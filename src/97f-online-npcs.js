@@ -19,14 +19,18 @@
   //   Art 2, Zeiten: a = Nummer (3) + Runden (12);  b = Summe in ms;  c = letzte (20 Bit) + beste Runde (20 Bit)
   //
   // Im WLAN stehen die NPCs schon laenger im Feld fahrer[].pos (g: 1), dort kommen nur Runden und Zeiten dazu (n, l, b).
-  const EO_NPC_MAX = 6;              // hoechstens so viele NPCs je Spieler
-  const EO_NPC_TAKT_MS = 125;        // echt 8 Pakete je s; virtuell nur jeder zweite Takt (der Server nimmt 45 je s, die Fahrt braucht 40)
+  const EO_NPC_MAX = 10;             // v1.9.52: bis zu 10 synchrone Host-NPCs (entspricht VF_NPC_MAX)
+  const EO_NPC_TAKT_MS = 95;         // ~10,5 Pakete/s fuer fluessige Host-NPC-Synchronisation (Host-Pos 32 ms + NPC 95 ms < 45/s)
   const EO_NPC_STALE_MS = 4000;      // so lange ohne Paket, dann verschwindet er
   const EO_NPC_HORIZONT_MS = 900;    // so weit wird zwischen zwei Paketen hochgerechnet
   const EO_NPC_ZEICHEN = ' ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-';
   const eoNpc = { fern: {}, uhr: { zuletzt: 0 }, schritt: 0, takt: 0, infoNr: 0, syncAt: 0, letzteUhr: 0, stand: null, runden: new Map(), grafik: {} };
 
+  function eoNpcStimmeWeg(e) {
+    if (e && e.stimme && typeof vfNpcStimmeStopp === 'function') { try { vfNpcStimmeStopp(e); } catch (err) { /* egal */ } }
+  }
   function eoNpcZuruecksetzen() {
+    Object.keys(eoNpc.fern || {}).forEach((k) => eoNpcStimmeWeg(eoNpc.fern[k]));
     eoNpc.fern = {}; eoNpc.grafik = {}; eoNpc.schritt = 0; eoNpc.takt = 0; eoNpc.infoNr = 0; eoNpc.syncAt = 0; eoNpc.letzteUhr = 0; eoNpc.stand = null;
     eoNpc.runden.clear();
   }
@@ -55,14 +59,16 @@
     const v = x.virt ? Math.round((((x.v % 1) + 1) % 1) * 32767)
       : Math.max(0, Math.min(127, Math.floor(x.v))) * 256 + Math.max(0, Math.min(255, Math.floor((x.v - Math.floor(x.v)) * 256)));
     const q = x.virt ? Math.max(0, Math.min(255, Math.round((x.q || 0) * 10) + 128)) : 128;
-    return v + 32768 * ((x.runde || 0) & 255) + 8388608 * (x.nr & 7) + 67108864 * (x.steht ? 1 : 0) + 134217728 * (x.virt ? 1 : 0)
-      + 268435456 + 536870912 * q;
+    const nr = (x.nr | 0) & 15;
+    return v + 32768 * ((x.runde || 0) & 255) + 8388608 * (nr & 7) + 67108864 * (x.steht ? 1 : 0) + 134217728 * (x.virt ? 1 : 0)
+      + 268435456 + 536870912 * q + (nr >= 8 ? 137438953472 : 0);
   }
   function eoNpcOrtLesen(z) {
     z = Math.floor(Number(z) || 0);
     if (!(Math.floor(z / 268435456) % 2)) return null;
     const p = z % 32768, virt = !!(Math.floor(z / 134217728) % 2);
-    return { v: virt ? p / 32767 : Math.floor(p / 256) + (p % 256) / 256, runde: Math.floor(z / 32768) % 256, nr: Math.floor(z / 8388608) % 8,
+    const nrHi = (Math.floor(z / 137438953472) % 2) ? 8 : 0;
+    return { v: virt ? p / 32767 : Math.floor(p / 256) + (p % 256) / 256, runde: Math.floor(z / 32768) % 256, nr: (Math.floor(z / 8388608) % 8) + nrHi,
              steht: !!(Math.floor(z / 67108864) % 2), virt, q: virt ? (Math.floor(z / 536870912) % 256 - 128) / 10 : 0 };
   }
   function eoNpcPaket(art, ts, a, b, c) { return [-(Math.round(ts) * 4 + art), a || 0, b || 0, c || 0]; }
@@ -72,10 +78,15 @@
     if (!Number.isFinite(t)) return null;
     if (art === 0) return { art, ts, orte: [a, b, c].map(eoNpcOrtLesen).filter(Boolean) };
     if (art === 1) {
-      return { art, ts, nr: a % 8, farbe: '#' + (Math.floor(a / 8) % 16777216).toString(16).padStart(6, '0'),
-               modell: Math.floor(a / 134217728) % 32, virt: !!(Math.floor(a / 4294967296) % 2), name: eoNpcNameLesen(b, c) };
+      const nrHi = (Math.floor(a / 274877906944) % 2) ? 8 : 0;
+      const lv = Math.floor(a / 8589934592) % 32;
+      return { art, ts, nr: (a % 8) + nrHi, farbe: '#' + (Math.floor(a / 8) % 16777216).toString(16).padStart(6, '0'),
+               modell: Math.floor(a / 134217728) % 32, virt: !!(Math.floor(a / 4294967296) % 2), lv, name: eoNpcNameLesen(b, c) };
     }
-    if (art === 2) return { art, ts, nr: a % 8, runden: Math.floor(a / 8) % 4096, summe: b, letzte: c % 1048576, beste: Math.floor(c / 1048576) % 1048576 };
+    if (art === 2) {
+      const nrHi = (Math.floor(a / 32768) % 2) ? 8 : 0;
+      return { art, ts, nr: (a % 8) + nrHi, runden: Math.floor(a / 8) % 4096, summe: b, letzte: c % 1048576, beste: Math.floor(c / 1048576) % 1048576 };
+    }
     return null;
   }
   function eoNpcModelle(virt) {
@@ -115,9 +126,12 @@
           const f = l2 > 0 ? Math.max(0, Math.min(1, ((c.x - p.x) * dx + (c.y - p.y) * dy) / l2)) : 0;
           const s = IB.bogen[j] + f * (IB.bogen[j + 1] - IB.bogen[j]);
           const m = eoNpcVirtRunden(k, c.weg || 0, L, jetzt), runde = m.n;
+          const lvListe = typeof VF_LIVREES !== 'undefined' && VF_LIVREES[c.auto] ? VF_LIVREES[c.auto] : null;
+          const lvId = c.livree || (c.modell && typeof c.modell.livreeFest === 'string' ? c.modell.livreeFest : '');
+          const lvIdx = lvListe && lvId ? (lvListe.findIndex((x) => (Array.isArray(x) ? x[0] : x && x.id) === lvId) + 1) : 0;
           // Der Name ist das Modell (steht beim Empfaenger in seiner Liste). Namen von Drivataren gehen NICHT raus: das sind Personen.
-          out.push({ nr: k & 7, virt: true, v: s / IB.runde, q: (c.x - p.x - dx * f) * N.x + (c.y - p.y - dy * f) * N.y, runde, steht: !(c.kmh > 0.5),
-                     farbe: eoFarbeFuer('npc' + k), modell: Math.max(0, modelle.indexOf(c.auto)), name: '', runden: runde,
+          out.push({ nr: k & 15, virt: true, v: s / IB.runde, q: (c.x - p.x - dx * f) * N.x + (c.y - p.y - dy * f) * N.y, runde, steht: !(c.kmh > 0.5),
+                     farbe: eoFarbeFuer('npc' + k), modell: Math.max(0, modelle.indexOf(c.auto)), lv: Math.max(0, Math.min(31, lvIdx)), name: '', runden: runde,
                      summe: runde && m.ab ? Math.round(m.ab - m.start) : 0, letzte: m.letzte, beste: m.beste });
         }
         return out;
@@ -139,11 +153,14 @@
   }
   function eoNpcInfoPaket(x, ts) {
     const nm = eoNpcNamePacken(x.name), rgb = parseInt(String(x.farbe || '').slice(1, 7), 16) || 0;
-    return eoNpcPaket(1, ts, (x.nr & 7) + 8 * rgb + 134217728 * Math.min(31, x.modell) + 4294967296 * (x.virt ? 1 : 0), nm[0], nm[1]);
+    const nr = (x.nr | 0) & 15, lv = Math.max(0, Math.min(31, x.lv | 0));
+    return eoNpcPaket(1, ts, (nr & 7) + 8 * rgb + 134217728 * Math.min(31, x.modell) + 4294967296 * (x.virt ? 1 : 0)
+      + 8589934592 * lv + (nr >= 8 ? 274877906944 : 0), nm[0], nm[1]);
   }
   function eoNpcZeitPaket(x, ts) {
     const r = (z) => Math.max(0, Math.min(1048575, Math.round(z || 0)));
-    return eoNpcPaket(2, ts, (x.nr & 7) + 8 * Math.min(4095, x.runden || 0), Math.max(0, Math.round(x.summe || 0)), r(x.letzte) + 1048576 * r(x.beste));
+    const nr = (x.nr | 0) & 15;
+    return eoNpcPaket(2, ts, (nr & 7) + 8 * Math.min(4095, x.runden || 0) + (nr >= 8 ? 32768 : 0), Math.max(0, Math.round(x.summe || 0)), r(x.letzte) + 1048576 * r(x.beste));
   }
   // Das naechste Paket der Reihe: Orte reihum (je 3 NPCs), dazwischen jedes vierte Mal Wagen oder Zeiten.
   function eoNpcNaechstes(liste, ts) {
@@ -160,10 +177,12 @@
   // Eigener Takt, unabhaengig von BLE und Fahrphysik. Gibt die Zahl der Empfangswege zurueck.
   function eoNpcSenden() {
     if (typeof im === 'undefined' || !im || !im.an || !im.rennen || !imImRennen() || imIstZuschauer()) return 0;
-    if (typeof raceState !== 'undefined' && raceState === 'countdown') return 0;
-    if (!im.raum || !((im.raum.spieler || []).length > 1)) return 0;   // allein im Raum: nichts zu senden
     const virt = typeof vfAktiv === 'function' && vfAktiv();
-    if (virt && eoNpc.takt++ % 2) return 0;
+    const istVirtHost = virt && typeof imIstHost === 'function' && imIstHost();
+    // v1.9.52: Virtueller Host sendet gemeinsame NPCs schon im Countdown/auf der Startaufstellung mit vollem Takt!
+    if (!istVirtHost && typeof raceState !== 'undefined' && raceState === 'countdown') return 0;
+    if (!im.raum || !((im.raum.spieler || []).length > 1)) return 0;   // allein im Raum: nichts zu senden
+    if (virt && !istVirtHost && eoNpc.takt++ % 2) return 0;
     if (imCf.aktiv) {
       if (!imCfIstOffen() || !imCf.clockReady || !imCf.lastPosSendAt) return 0;
       if (typeof imCf.ws.bufferedAmount === 'number' && imCf.ws.bufferedAmount > 2048) return 0;
@@ -225,7 +244,7 @@
     const meins = imStrecke(), n = meins.n || (typeof currentTrackTiles !== 'undefined' && currentTrackTiles ? currentTrackTiles.length : 0);
     if (d.art === 0) {
       for (const o of d.orte) {
-        if (o.nr >= 8 || (!o.virt && !(n >= 3 && o.v < n))) continue;
+        if (o.nr >= 16 || (!o.virt && !(n >= 3 && o.v < n))) continue;
         const e = eoNpcEintrag(basis + o.nr, String(p.pid), 'im', besitzer, o.nr);
         e.at = mono; e.steht = o.steht;
         const g = e.g;
@@ -237,14 +256,25 @@
       }
       return true;
     }
-    const e = eoNpc.fern[basis + d.nr];
-    if (!e) return false;   // erst der Ort, dann die Beschreibung (kommt reihum wieder)
+    let e = eoNpc.fern[basis + d.nr];
+    if (!e) {
+      if (d.art !== 1 || d.nr >= 16) return false;
+      e = eoNpcEintrag(basis + d.nr, String(p.pid), 'im', besitzer, d.nr);
+      e.at = mono;
+      e.g.echt = !d.virt;
+    }
     if (d.art === 1) {
       e.name = d.name; e.farbe = d.farbe;
       const m = eoNpcModelle(d.virt)[d.modell] || '';
       e.auto = d.virt ? m : (typeof VF_MODELL_PFADE !== 'undefined' && VF_MODELL_PFADE[m] ? m : '');
       e.modell = typeof carModellWert === 'function' ? carModellWert(m) : '';
+      const lvL = e.auto && typeof VF_LIVREES !== 'undefined' ? VF_LIVREES[e.auto] : null;
+      const lvE = lvL && d.lv > 0 && lvL[d.lv - 1];
+      e.lv = lvE ? (Array.isArray(lvE) ? lvE[0] : (lvE.id || '')) : '';
       if (!e.name && d.virt && m && typeof vfAutoName === 'function') e.name = vfAutoName(m);
+      if (e.auto && typeof VF_MOTOR_FEST !== 'undefined' && VF_MOTOR_FEST[e.auto] && typeof vfNpcStimmeVorladen === 'function') {
+        vfNpcStimmeVorladen([VF_MOTOR_FEST[e.auto]]);
+      }
     } else { e.runden = d.runden; e.summe = d.summe; e.letzte = d.letzte; e.beste = d.beste; }
     return true;
   }
@@ -286,7 +316,7 @@
       Object.keys(eoNpc.fern).forEach((k) => {
         const e = eoNpc.fern[k];
         const da = e.quelle === 'mp' ? wlanAn : (imAn && im.rennen && im.raum.spieler.some((p) => p && String(p.pid) === e.pid && (p.info || {}).c === meins.c));
-        if (!da || mono - e.at > EO_NPC_STALE_MS || !meins.c) { delete eoNpc.fern[k]; return; }
+        if (!da || mono - e.at > EO_NPC_STALE_MS || !meins.c) { eoNpcStimmeWeg(e); delete eoNpc.fern[k]; return; }
         e.da = n >= 3 && eoGegnerSchritt(e, e.g, e.quelle === 'mp' ? tMp : e.g.p2pClock ? tDirekt : tIm, dt, n, mono);
       });
     }
@@ -323,17 +353,33 @@
   }
   function eoNpcFernDa() { return eoOptionAn() && eoNpcListe(false).length > 0; }
 
-  // Virtuelles Fahren: wie die Mitspieler (imGeisterZeichnen), ohne Kollision, nicht in VF.npcs, mit Schild "NPC (Besitzer)".
+  // Virtuelles Fahren: wie die Mitspieler (imGeisterZeichnen); bei gemeinsamen Host-NPCs (VF.mpHostNpc) mit eigener Lackierung, Kollision & Sound.
   function eoNpcGrafikListe() {
     const alt = eoNpc.grafik, neu = {};
+    const gemeinsam = typeof VF !== 'undefined' && !!VF.mpHostNpc;
     eoNpcListe(false).forEach((e) => {
       const g = e.g;
-      imGeistInfoSetzen(g, { m: 'v', a: e.auto, l: e.auto ? '' : e.farbe, lv: '' });
-      g.name = imSchildName('NPC (' + e.besitzer + ')');
+      imGeistInfoSetzen(g, { m: 'v', a: e.auto, l: e.auto ? '' : e.farbe, lv: e.lv || '' });
+      g.name = gemeinsam ? imSchildName(e.name || 'NPC') : imSchildName('NPC (' + e.besitzer + ')');
       neu[e.key] = g;
     });
     eoNpc.grafik = neu;
     return Object.keys(neu).length || Object.keys(alt).length ? neu : null;
+  }
+  // v1.9.52: Aktuelle 3D-Weltlagen der synchronisierten Host-NPCs fuer Gast-Kollision und Gegner-Sounds.
+  function eoNpcWeltListe() {
+    const out = [];
+    if (typeof VF === 'undefined' || !VF.pts) return out;
+    const K = typeof vfPfadK === 'function' ? vfPfadK() : 1;
+    const R = typeof imBogen === 'function' ? (imBogen(VF.pts).runde || 0) : 0;
+    Object.keys(eoNpc.fern || {}).forEach((k) => {
+      const e = eoNpc.fern[k], g = e && e.g, o = g && g.o;
+      if (!o || !Number.isFinite(o.x) || !Number.isFinite(o.y)) return;
+      const rate = Math.max(0, Number(g.rateMittel || g.rate || 0));
+      const kmh = e.steht ? 0 : (K > 0 && R > 0 ? Math.min(340, (rate * R) / K) : 0);
+      out.push({ key: e.key, x: o.x, y: o.y, h: o.h || 0, kmh, auto: e.auto || 'v5r', e });
+    });
+    return out;
   }
   function eoNpcVirtMoeglich() {
     return typeof VF !== 'undefined' && (VF.tprog || VF.prog) && VF.pts && ((im && im.an && im.rennen) || (mp && mp.an));

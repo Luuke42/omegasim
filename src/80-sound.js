@@ -281,6 +281,67 @@
     for (let k = 0; k < buf.numberOfChannels; k++) neu.getChannelData(k).set(buf.getChannelData(k).subarray(0, soll));
     return neu;
   }
+  let sampleManifestCache = null, sampleManifestPromise = null;
+  const npcLadeVersprechen = Object.create(null);
+  function sampleManifestLaden() {
+    if (sampleManifestCache) return Promise.resolve(sampleManifestCache);
+    if (sampleManifestPromise) return sampleManifestPromise;
+    sampleManifestPromise = fetch('audio/loops.json', { cache: 'reload' })
+      .then((res) => { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
+      .then((m) => { sampleManifestCache = m; return m; })
+      .catch((err) => { sampleManifestPromise = null; throw err; });
+    return sampleManifestPromise;
+  }
+  async function sampleAutoLaden(car, manifest) {
+    if (!audioCtx || !car || !manifest || !manifest[car]) return false;
+    if (sampleEngine.buffers[car] && powerBands(car).length) return true;
+    if (npcLadeVersprechen[car]) return npcLadeVersprechen[car];
+    const p = (async () => {
+      const info = manifest[car];
+      const fertig = {};
+      sampleEngine.rpmScale[car] = info.rpmScale || 1;
+      sampleEngine.crackle[car] = info.crackle;
+      sampleEngine.turbo[car] = !!info.turbo;
+      if (info.idleRpm && info.limiterRpm) {
+        sampleEngine.band[car] = { idle: info.idleRpm, limiter: info.limiterRpm };
+      }
+      for (const band of Object.keys(info.loops || {})) {
+        const loop = info.loops[band];
+        if (!loop) continue;
+        const r = await fetch('audio/' + loop.file);
+        if (!r.ok) throw new Error(loop.file);
+        fertig[band] = {
+          buffer: tonSchleifeKuerzen(await audioCtx.decodeAudioData(await r.arrayBuffer()), loop),
+          baseRpm: loop.baseRpm,
+        };
+      }
+      sampleEngine.buffers[car] = fertig;
+      return true;
+    })().finally(() => { delete npcLadeVersprechen[car]; });
+    npcLadeVersprechen[car] = p;
+    return p;
+  }
+  // v1.9.52: Eigene Motorklaenge aktiver Gegner gezielt vorladen (ohne 50 andere Autos abzuwarten).
+  function vfNpcStimmeVorladen(cars) {
+    if (!audioCtx || !Array.isArray(cars) || !cars.length) return;
+    const liste = cars.filter((c, i, a) => c && a.indexOf(c) === i && !(sampleEngine.buffers[c] && powerBands(c).length) && !npcLadeVersprechen[c]);
+    if (!liste.length) return;
+    sampleManifestLaden().then((manifest) => {
+      let idx = 0;
+      const arbeiter = async () => {
+        while (idx < liste.length) {
+          const car = liste[idx++];
+          if (!manifest[car]) continue;
+          try {
+            await sampleAutoLaden(car, manifest);
+            if (!sampleEngine.ready) sampleEngine.ready = true;
+          } catch (e) { /* Einzelmotor-Fehler bricht andere Gegner nicht ab */ }
+        }
+      };
+      const parallel = Math.min(3, liste.length);
+      for (let k = 0; k < parallel; k++) arbeiter();
+    }).catch(() => { /* offline / ohne audio/ -> Synth-Rueckfall greift */ });
+  }
   async function loadEngineSamples() {
     if (sampleEngine.ready || sampleEngine.loading || !audioCtx) return;
     sampleEngine.loading = true;
@@ -290,9 +351,7 @@
       // Funktionen still verschwinden, statt einen Fehler zu zeigen. Genau das ist zweimal
       // passiert: ein zwischengespeichertes loops.json ohne die neuen Motoren und ein
       // fx.json ohne die Hupen. In beiden Faellen sah es wie ein Fehler im Code aus.
-      const res = await fetch('audio/loops.json', { cache: 'reload' });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      const manifest = await res.json();
+      const manifest = await sampleManifestLaden();
       // BESTELLT: "sounds brauchen sehr lange zum laden. Wenigstens den porsche sound
       // irgendwie schneller verfuegbar machen." sampleEngine.ready war bisher EIN Schalter
       // fuer alle ~27 Autos zusammen - er kippte erst, NACHDEM die letzte Schleife des
@@ -309,42 +368,7 @@
         ? [...prio, ...Object.keys(manifest).filter((c) => !prio.includes(c))]
         : Object.keys(manifest);
       for (const car of reihenfolge) {
-        sampleEngine.buffers[car] = {};
-        // Optional per-car transposition. Needed for the sampled cars: the Corvette
-        // recording only reaches about 4500/min, while the app revs to 9000, so without a
-        // factor the top loop was played back at 1.99x - right against the clamp - and the
-        // whole engine sounded an octave too high. A synthesised engine does not need this
-        // because its loops are generated at whatever rpm is asked for.
-        sampleEngine.rpmScale[car] = manifest[car].rpmScale || 1;
-        // Wieviel dieser Motor knallt und ob er einen Lader hat - beides steht seit v0.5.6
-        // im Manifest, weil CARS in engine_synth.py die Quelle fuer Motorkunde ist. Eine
-        // Liste in dieser Datei waere der naechste Ort, an dem etwas auseinanderlaeuft.
-        sampleEngine.crackle[car] = manifest[car].crackle;
-        sampleEngine.turbo[car] = !!manifest[car].turbo;
-        // Das Drehzahlband des Vorbilds. NUR wenn beide Angaben da sind: ein aelteres
-        // audio/ hat sie nicht, und dann bleibt es bei der Drehzahl der Physik - dieselbe
-        // Duldsamkeit wie bei den Schubschleifen und den Hupen.
-        if (manifest[car].idleRpm && manifest[car].limiterRpm) {
-          sampleEngine.band[car] = { idle: manifest[car].idleRpm,
-                                     limiter: manifest[car].limiterRpm };
-        }
-        // 'over' is the closed-throttle loop and is OPTIONAL: the Corvette profile is cut
-        // from a recording that has no overrun material, so its absence must not fail the
-        // load. Everything the generator makes has one.
-        // AUS DEM MANIFEST, nicht aus einer festen Liste: welche Baender ein Motor hat,
-        // sagt loops.json. Ein Motor mit einem Band mehr - der F1 braucht eines, weil er bei
-        // 4200 leerlaeuft und der Drehzahlmesser trotzdem auf 1500 faellt - wurde von der
-        // festen Liste sonst stillschweigend beschnitten.
-        for (const band of Object.keys(manifest[car].loops || {})) {
-          const loop = manifest[car].loops[band];
-          if (!loop) continue;
-          const r = await fetch('audio/' + loop.file);
-          if (!r.ok) throw new Error(loop.file);
-          sampleEngine.buffers[car][band] = {
-            buffer: tonSchleifeKuerzen(await audioCtx.decodeAudioData(await r.arrayBuffer()), loop),
-            baseRpm: loop.baseRpm,
-          };
-        }
+        await sampleAutoLaden(car, manifest);
         // Nach dem ERSTEN Auto (per reihenfolge das gewaehlte, siehe oben) faellt der
         // Schalter schon - die uebrigen laden im selben Durchlauf weiter, aber niemand
         // muss mehr auf sie warten, um ueberhaupt Sample-Ton zu hoeren.
@@ -2091,11 +2115,11 @@
       }
     }
   }
-  // ---- v1.7.10: MOTORSTIMMEN DER VIRTUELLEN NPCs -------------------------------------------------------------------
-  // BESTELLT: "NPCs sollen eigene Motorsounds haben". Je NPC eine Stimme nach dem Muster der Ghost-Stimme: dieselben
-  // geteilten Schleifen, eigener Panner und eigene Lautstaerke. Der Motor ist der feste Klang seines Autos
-  // (VF_MOTOR_FEST), sonst ein geladener Rueckfall. Die Lautstaerke faellt mit dem Abstand zum eigenen Auto (nah 0..1),
-  // die Stereoseite folgt der Lage links/rechts. Gefuettert vom eigenen Motormodell des NPC (npc.motor).
+  // ---- v1.7.10 / v1.9.52: MOTORSTIMMEN DER VIRTUELLEN NPCs & GEGNER ------------------------------------------------
+  // BESTELLT (v1.9.52): "Gegner sollen auch eigene sounds haben, die man hoert, wenn sie nah bei einem sind".
+  // Jeder Gegner laedt gezielt seine eigene Motorschleife (VF_MOTOR_FEST) nach; solange sie noch dekodiert wird
+  // (oder im reinen Synth-Modus), uebernimmt sofort ein leichter WebAudio-Ersatzmotor mit individueller Klangfarbe,
+  // damit Gegner schon ab dem ersten Frame in der Startaufstellung und im Vorbeifahren klar hoerbar sind.
   function vfNpcStimmeModell(wunsch) {
     const geladen = (k) => !!(k && sampleEngine.buffers[k] && powerBands(k).length);
     if (geladen(wunsch)) return wunsch;
@@ -2103,30 +2127,76 @@
     for (const k of Object.keys(sampleEngine.buffers)) if (geladen(k)) return k;
     return null;
   }
-  function vfNpcStimmeTick(npc, wunsch, nah, pan) {
+  function vfNpcSynthStopp(st) {
+    if (!st || !st.synth) return;
+    try { st.synth.o1.stop(); st.synth.o2.stop(); } catch (e) { /* egal */ }
+    try { st.synth.o1.disconnect(); st.synth.o2.disconnect(); st.synth.flt.disconnect(); st.synth.g.disconnect(); } catch (e) { /* egal */ }
+    st.synth = null;
+  }
+  function vfNpcTonFaktor(wunsch) {
+    if (!wunsch) return 1.0;
+    let h = 0;
+    for (let i = 0; i < wunsch.length; i++) h = ((h * 31) + wunsch.charCodeAt(i)) | 0;
+    return 0.84 + ((Math.abs(h) % 37) / 36) * 0.36;
+  }
+  function vfNpcStimmeTick(npc, wunsch, nah, pan, dop) {
     if (!soundEnabled || !audioCtx || !npc || !npc.motor || !npc.motor.state) return;
-    const st = npc.stimme || (npc.stimme = { master: null, pan: null, nodes: null, over: null, car: null, vol: null });
+    const st = npc.stimme || (npc.stimme = { master: null, pan: null, nodes: null, over: null, car: null, vol: null, synth: null });
     if (!st.vol) {
       st.vol = audioCtx.createGain(); st.vol.gain.value = 0; st.vol.connect(audioCtx.destination);
       st.pan = audioCtx.createStereoPanner ? audioCtx.createStereoPanner() : null;
       if (st.pan) st.pan.connect(st.vol);
     }
-    const modell = vfNpcStimmeModell(wunsch);
-    if (!modell) return;
-    if (!st.nodes || st.car !== modell) { if (!startSampleEngineIn(st, modell, () => st.pan || st.vol)) return; }
+    if (wunsch && !(sampleEngine.buffers[wunsch] && powerBands(wunsch).length)) {
+      vfNpcStimmeVorladen([wunsch]);
+    }
     const t = audioCtx.currentTime;
-    st.vol.gain.setTargetAtTime(Math.max(0, Math.min(1, nah)) * GHOST_LEISE * (typeof engineVolume === 'number' ? engineVolume : 1), t, 0.08);
-    if (st.pan) st.pan.pan.setTargetAtTime(Math.max(-0.9, Math.min(0.9, pan || 0)), t, 0.08);
+    const nahG = Math.max(0, Math.min(1, nah || 0));
+    const dopF = Math.max(0.84, Math.min(1.18, Number.isFinite(dop) ? dop : 1));
     const eng = npc.motor, load = Math.max(0, Math.min(1, eng.state.engineLoad || 0));
-    const leise = load <= 0.01 && Math.abs(eng.state.speedKmh || 0) < 0.05;
-    updateSampleEngineIn(st, motorDrehzahl(eng.state, st.car), load, leise, eng, 1);
+    const leerlauf = load <= 0.04 && Math.abs(eng.state.speedKmh || 0) < 1.0;
+    const modell = vfNpcStimmeModell(wunsch);
+    if (st.pan) st.pan.pan.setTargetAtTime(Math.max(-0.92, Math.min(0.92, pan || 0)), t, 0.06);
+    if (modell) {
+      if (st.synth) vfNpcSynthStopp(st);
+      if (!st.nodes || st.car !== modell) { if (!startSampleEngineIn(st, modell, () => st.pan || st.vol)) return; }
+      // updateSampleEngineIn skaliert store.master bereits mit engineVolume - hier daher NICHT noch einmal quadrieren!
+      const pegel = nahG * (leerlauf ? 0.52 : 0.92);
+      st.vol.gain.setTargetAtTime(pegel, t, 0.06);
+      const leise = nahG <= 0.004;
+      updateSampleEngineIn(st, motorDrehzahl(eng.state, st.car), load, leise, eng, dopF);
+      return;
+    }
+    // Sofortiger leichter WebAudio-Ersatzmotor, bis das eigene Sample-Paket geladen ist (oder ohne audio/).
+    const ziel = st.pan || st.vol;
+    if (!st.synth) {
+      const o1 = audioCtx.createOscillator(), o2 = audioCtx.createOscillator();
+      const flt = audioCtx.createBiquadFilter(), g = audioCtx.createGain();
+      o1.type = 'sawtooth'; o2.type = 'triangle';
+      flt.type = 'lowpass'; flt.Q.value = 2.2;
+      g.gain.value = 0;
+      o1.connect(flt); o2.connect(flt); flt.connect(g); g.connect(ziel);
+      o1.start(); o2.start();
+      st.synth = { o1, o2, flt, g, klang: vfNpcTonFaktor(wunsch) };
+    }
+    const rpm = Math.max(900, Math.min(11000, eng.state.rpm || 1400));
+    const f0 = (rpm / 60) * 1.65 * st.synth.klang * dopF;
+    st.synth.o1.frequency.setTargetAtTime(f0, t, 0.05);
+    st.synth.o2.frequency.setTargetAtTime(f0 * 0.502, t, 0.05);
+    st.synth.flt.frequency.setTargetAtTime(Math.min(2600, 260 + f0 * (2.4 + 2.2 * load)), t, 0.06);
+    const ev = typeof engineVolume === 'number' ? engineVolume : 1;
+    st.synth.g.gain.setTargetAtTime(0.16 * (0.45 + 0.55 * load) * ev, t, 0.06);
+    st.vol.gain.setTargetAtTime(nahG * (leerlauf ? 0.55 : 0.95), t, 0.06);
   }
   function vfNpcStimmeStopp(npc) {
     const st = npc && npc.stimme;
-    if (!st || !audioCtx) return;
-    stopSampleEngineIn(st);
-    if (st.pan) { try { st.pan.disconnect(); } catch (e) { /* egal */ } }
-    if (st.vol) { try { st.vol.disconnect(); } catch (e) { /* egal */ } }
+    if (!st) return;
+    vfNpcSynthStopp(st);
+    if (audioCtx) {
+      stopSampleEngineIn(st);
+      if (st.pan) { try { st.pan.disconnect(); } catch (e) { /* egal */ } }
+      if (st.vol) { try { st.vol.disconnect(); } catch (e) { /* egal */ } }
+    }
     npc.stimme = null;
   }
   // v1.7.10 BESTELLT: "bei Beruehrungen bitte noch Crash-Sounds einbauen". Lautstaerke nach Aufprallstaerke (m/s).

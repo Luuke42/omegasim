@@ -5,32 +5,152 @@
   {
    "datei": "palette.png",
    "wdh": false
+  },
+  {
+   "datei": "img/tex/b_fassade.webp",
+   "wdh": true
+  },
+  {
+   "datei": "img/tex/b_ziegel.webp",
+   "wdh": true
+  },
+  {
+   "datei": "img/tex/beton.webp",
+   "wdh": true
+  },
+  {
+   "datei": "img/tex/b_dach.webp",
+   "wdh": true
+  },
+  {
+   "datei": "img/tex/b_glas.webp",
+   "wdh": true
   }
  ],
  "varianten": 1,
  "teile": [
   {
-   "name": "palette",
+   "name": "tex_0",
    "variante": 0,
    "tex": 0,
    "ecke0": 0,
-   "ecken": 3728,
+   "ecken": 1704,
    "index0": 0,
-   "indizes": 5382,
+   "indizes": 2640,
    "stufe": "q"
   },
   {
-   "name": "palette",
+   "name": "tex_1",
+   "variante": 0,
+   "tex": 1,
+   "ecke0": 1704,
+   "ecken": 168,
+   "index0": 2640,
+   "indizes": 246,
+   "stufe": "q"
+  },
+  {
+   "name": "tex_2",
+   "variante": 0,
+   "tex": 2,
+   "ecke0": 1872,
+   "ecken": 46,
+   "index0": 2886,
+   "indizes": 66,
+   "stufe": "q"
+  },
+  {
+   "name": "tex_3",
+   "variante": 0,
+   "tex": 3,
+   "ecke0": 1918,
+   "ecken": 1022,
+   "index0": 2952,
+   "indizes": 1524,
+   "stufe": "q"
+  },
+  {
+   "name": "tex_4",
+   "variante": 0,
+   "tex": 4,
+   "ecke0": 2940,
+   "ecken": 432,
+   "index0": 4476,
+   "indizes": 786,
+   "stufe": "q"
+  },
+  {
+   "name": "tex_6",
+   "variante": 0,
+   "tex": 5,
+   "ecke0": 3372,
+   "ecken": 80,
+   "index0": 5262,
+   "indizes": 120,
+   "stufe": "q"
+  },
+  {
+   "name": "tex_0",
    "variante": 0,
    "tex": 0,
-   "ecke0": 3728,
-   "ecken": 2600,
+   "ecke0": 3452,
+   "ecken": 716,
    "index0": 5382,
-   "indizes": 3690,
+   "indizes": 1128,
+   "stufe": "p"
+  },
+  {
+   "name": "tex_1",
+   "variante": 0,
+   "tex": 1,
+   "ecke0": 4168,
+   "ecken": 168,
+   "index0": 6510,
+   "indizes": 246,
+   "stufe": "p"
+  },
+  {
+   "name": "tex_2",
+   "variante": 0,
+   "tex": 2,
+   "ecke0": 4336,
+   "ecken": 46,
+   "index0": 6756,
+   "indizes": 66,
+   "stufe": "p"
+  },
+  {
+   "name": "tex_3",
+   "variante": 0,
+   "tex": 3,
+   "ecke0": 4382,
+   "ecken": 904,
+   "index0": 6822,
+   "indizes": 1344,
+   "stufe": "p"
+  },
+  {
+   "name": "tex_4",
+   "variante": 0,
+   "tex": 4,
+   "ecke0": 5286,
+   "ecken": 432,
+   "index0": 8166,
+   "indizes": 786,
+   "stufe": "p"
+  },
+  {
+   "name": "tex_6",
+   "variante": 0,
+   "tex": 5,
+   "ecke0": 5718,
+   "ecken": 80,
+   "index0": 8952,
+   "indizes": 120,
    "stufe": "p"
   }
  ],
- "ecken": 6328,
+ "ecken": 5798,
  "indizes": 9072,
  "groesse": {
   "breite": 1,

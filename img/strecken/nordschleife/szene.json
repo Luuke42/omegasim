@@ -5,32 +5,200 @@
   {
    "datei": "palette.png",
    "wdh": false
+  },
+  {
+   "datei": "img/tex/b_fassade.webp",
+   "wdh": true
+  },
+  {
+   "datei": "img/tex/b_ziegel.webp",
+   "wdh": true
+  },
+  {
+   "datei": "img/tex/beton.webp",
+   "wdh": true
+  },
+  {
+   "datei": "img/tex/b_dach.webp",
+   "wdh": true
+  },
+  {
+   "datei": "img/tex/b_dachrot.webp",
+   "wdh": true
+  },
+  {
+   "datei": "img/tex/b_glas.webp",
+   "wdh": true
+  },
+  {
+   "datei": "img/tex/b_pit.webp",
+   "wdh": true
   }
  ],
  "varianten": 1,
  "teile": [
   {
-   "name": "palette",
+   "name": "tex_0",
    "variante": 0,
    "tex": 0,
    "ecke0": 0,
-   "ecken": 15791,
+   "ecken": 5744,
    "index0": 0,
-   "indizes": 22599,
+   "indizes": 8712,
    "stufe": "q"
   },
   {
-   "name": "palette",
+   "name": "tex_1",
+   "variante": 0,
+   "tex": 1,
+   "ecke0": 5744,
+   "ecken": 1304,
+   "index0": 8712,
+   "indizes": 1794,
+   "stufe": "q"
+  },
+  {
+   "name": "tex_2",
+   "variante": 0,
+   "tex": 2,
+   "ecke0": 7048,
+   "ecken": 510,
+   "index0": 10506,
+   "indizes": 696,
+   "stufe": "q"
+  },
+  {
+   "name": "tex_3",
+   "variante": 0,
+   "tex": 3,
+   "ecke0": 7558,
+   "ecken": 3129,
+   "index0": 11202,
+   "indizes": 4770,
+   "stufe": "q"
+  },
+  {
+   "name": "tex_4",
+   "variante": 0,
+   "tex": 4,
+   "ecke0": 10687,
+   "ecken": 3550,
+   "index0": 15972,
+   "indizes": 5166,
+   "stufe": "q"
+  },
+  {
+   "name": "tex_5",
+   "variante": 0,
+   "tex": 5,
+   "ecke0": 14237,
+   "ecken": 457,
+   "index0": 21138,
+   "indizes": 513,
+   "stufe": "q"
+  },
+  {
+   "name": "tex_6",
+   "variante": 0,
+   "tex": 6,
+   "ecke0": 14694,
+   "ecken": 622,
+   "index0": 21651,
+   "indizes": 912,
+   "stufe": "q"
+  },
+  {
+   "name": "tex_8",
+   "variante": 0,
+   "tex": 7,
+   "ecke0": 15316,
+   "ecken": 24,
+   "index0": 22563,
+   "indizes": 36,
+   "stufe": "q"
+  },
+  {
+   "name": "tex_0",
    "variante": 0,
    "tex": 0,
-   "ecke0": 15791,
-   "ecken": 5518,
+   "ecke0": 15340,
+   "ecken": 1236,
    "index0": 22599,
-   "indizes": 7668,
+   "indizes": 1950,
+   "stufe": "p"
+  },
+  {
+   "name": "tex_1",
+   "variante": 0,
+   "tex": 1,
+   "ecke0": 16576,
+   "ecken": 586,
+   "index0": 24549,
+   "indizes": 822,
+   "stufe": "p"
+  },
+  {
+   "name": "tex_2",
+   "variante": 0,
+   "tex": 2,
+   "ecke0": 17162,
+   "ecken": 236,
+   "index0": 25371,
+   "indizes": 324,
+   "stufe": "p"
+  },
+  {
+   "name": "tex_3",
+   "variante": 0,
+   "tex": 3,
+   "ecke0": 17398,
+   "ecken": 1185,
+   "index0": 25695,
+   "indizes": 1734,
+   "stufe": "p"
+  },
+  {
+   "name": "tex_4",
+   "variante": 0,
+   "tex": 4,
+   "ecke0": 18583,
+   "ecken": 1421,
+   "index0": 27429,
+   "indizes": 2115,
+   "stufe": "p"
+  },
+  {
+   "name": "tex_5",
+   "variante": 0,
+   "tex": 5,
+   "ecke0": 20004,
+   "ecken": 235,
+   "index0": 29544,
+   "indizes": 267,
+   "stufe": "p"
+  },
+  {
+   "name": "tex_6",
+   "variante": 0,
+   "tex": 6,
+   "ecke0": 20239,
+   "ecken": 290,
+   "index0": 29811,
+   "indizes": 432,
+   "stufe": "p"
+  },
+  {
+   "name": "tex_8",
+   "variante": 0,
+   "tex": 7,
+   "ecke0": 20529,
+   "ecken": 16,
+   "index0": 30243,
+   "indizes": 24,
    "stufe": "p"
   }
  ],
- "ecken": 21309,
+ "ecken": 20545,
  "indizes": 30267,
  "groesse": {
   "breite": 1,

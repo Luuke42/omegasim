@@ -6566,9 +6566,19 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   function npcQuerFaktor() { return ghostCfg.npcQuer; }
   if ($('npc-querlage')) {
     const el = $('npc-querlage');
-    const an = () => { const v = +el.value; ghostCfg.npcQuer = (v >= 0.5 && v <= 1) ? v : 0.9; };
-    el.addEventListener('change', an);
-    an();
+    const setzen = () => {
+      const v = +el.value;
+      ghostCfg.npcQuer = (v >= 0.5 && v <= 1) ? v : 0.9;
+    };
+    el.addEventListener('change', () => {
+      setzen();
+      try { ghostLineCacheLeeren(); } catch (e) { /* egal */ }
+      if (typeof getLineModel === 'function' && getLineModel() === 'neon4') {
+        try { refreshTrackPreview(); } catch (e) { /* Editor nicht im Dokument */ }
+        try { linemodellKarteZeichnen(); } catch (e) { /* Karte nicht im Dokument */ }
+      }
+    });
+    setzen();
   }
   // Die Kurvenseite an der Stelle des Autos, STETIG (-1 links ... +1 rechts): auf Kurventeilen deren
   // Richtung, auf Geraden (auch Engstelle, Box) linear von der Kurve davor zur Kurve danach. Stetig,
@@ -6630,7 +6640,12 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       return v > max ? max : (v < -max ? -max : v);
     }
     if (!(f < 1) || !(v * seite < 0)) return v;
-    return v * (1 - (1 - f) * s);
+    const aussenSk = 1 - (1 - f) * s;
+    // Neon 4 optimiert bereits im asymmetrischen Aussenkorridor: hier klemmen statt doppelt skalieren.
+    if (typeof getLineModel === 'function' && getLineModel() === 'neon4') {
+      return v > aussenSk ? aussenSk : (v < -aussenSk ? -aussenSk : v);
+    }
+    return v * aussenSk;
   }
   function npcBoxStehen(car) {
     const p = car.ghost && car.ghost.pit;
@@ -10082,9 +10097,10 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     // weitere Stelle, an der jemand ghostLineCacheLeeren() rufen muss und es irgendwann
     // vergisst.
     const gz = (typeof fahrGrenzen === 'function') ? fahrGrenzen() : null;
-    const grenzKennung = gz
+    const n4k = (getLineModel() === 'neon4' && typeof neon4Kennung === 'function') ? '|' + neon4Kennung() : '';
+    const grenzKennung = (gz
       ? [gz.vMax, gz.aAcc, gz.aBrk, gz.aLat].map((x) => Math.round(x * 1000)).join('/')
-      : '';
+      : '') + n4k;
     if (lineCache && lineCache.tiles === tiles
         && lineCache.model === getLineModel()
         && lineCache.grenzKennung === grenzKennung) return lineCache;
@@ -13030,7 +13046,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   const LINIENMODELL_NAME = {
     curvature: 'Kr\u00fcmmung', laptime: 'Rundenzeit', lateapex: 'Late Apex',
     dreistufig: '3-stufig', mitte: 'Fahrbahnmitte', innen3: 'Innen (gemittelt)',
-    aussenin: 'Außen-Innen', luuke: 'Luuke-Linie', simulator: 'SIMULATOR',
+    aussenin: 'Außen-Innen', luuke: 'Luuke-Linie', simulator: 'SIMULATOR', neon4: 'Neon 4',
   };
 
   // ---- Die gewaehlte Linie zeigen, direkt neben der Wahl ----
@@ -13092,13 +13108,23 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       teile.push(LINIENMODELL_NAME[m] + ' ' + (L.lapTime ? L.lapTime.toFixed(1) + ' s' : '?')
                  + ' / ' + cm(L.span) + ' cm');
     }
+    const n4Text = getLineModel() === 'neon4' ? (() => {
+      const L4 = buildLine(pts, nrm, Object.assign({ model: 'neon4' }, o));
+      const n4 = L4 && L4.neon4;
+      return ' ' + t('Neon 4: {t} s / {c} cm (Außenlage {a} %, Fahrgefühl {f}).')
+        .replace('{t}', L4 && L4.lapTime ? L4.lapTime.toFixed(2) : '?')
+        .replace('{c}', L4 ? cm(L4.span) : '?')
+        .replace('{a}', n4 ? Math.round(n4.maxAussen * 100) : Math.round(npcQuerFaktor() * 100))
+        .replace('{f}', n4 ? n4.name : 'Physik');
+    })() : '';
     info.textContent = t('{m} ist gewählt. Modellzeit und genutzter Versatz:')
         .replace('{m}', LINIENMODELL_NAME[getLineModel()])
       + ' ' + teile.join(' \u00b7 ') + '. '
       + t('Die Zeiten kommen aus den eingestellten Fahrwerten; die Querbeschleunigung ist '
           + 'darin eine Annahme.')
       + (eigene ? '' : ' ' + t('Gezeigt ist die Vorgabestrecke; im Editor steht noch keine.'))
-      + (getLineModel() === 'simulator' ? ' ' + simInfoText() : '');
+      + (getLineModel() === 'simulator' ? ' ' + simInfoText() : '')
+      + n4Text;
   }
   // v1.0.14: Stand der SIMULATOR-Linie fuer die Vorschau (61-simlinie.js).
   function simInfoText() {

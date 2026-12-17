@@ -5,33 +5,225 @@
   {
    "datei": "palette.png",
    "wdh": false
+  },
+  {
+   "datei": "img/tex/b_fassade.webp",
+   "wdh": true
+  },
+  {
+   "datei": "img/tex/b_ziegel.webp",
+   "wdh": true
+  },
+  {
+   "datei": "img/tex/beton.webp",
+   "wdh": true
+  },
+  {
+   "datei": "img/tex/b_dach.webp",
+   "wdh": true
+  },
+  {
+   "datei": "img/tex/b_dachrot.webp",
+   "wdh": true
+  },
+  {
+   "datei": "img/tex/b_glas.webp",
+   "wdh": true
+  },
+  {
+   "datei": "img/tex/b_tribuene.webp",
+   "wdh": true
+  },
+  {
+   "datei": "img/tex/b_pit.webp",
+   "wdh": true
   }
  ],
  "varianten": 1,
  "teile": [
   {
-   "name": "palette",
+   "name": "tex_0",
    "variante": 0,
    "tex": 0,
    "ecke0": 0,
-   "ecken": 5809,
+   "ecken": 440,
    "index0": 0,
-   "indizes": 7701,
+   "indizes": 660,
    "stufe": "q"
   },
   {
-   "name": "palette",
+   "name": "tex_1",
+   "variante": 0,
+   "tex": 1,
+   "ecke0": 440,
+   "ecken": 2879,
+   "index0": 660,
+   "indizes": 4275,
+   "stufe": "q"
+  },
+  {
+   "name": "tex_2",
+   "variante": 0,
+   "tex": 2,
+   "ecke0": 3319,
+   "ecken": 112,
+   "index0": 4935,
+   "indizes": 168,
+   "stufe": "q"
+  },
+  {
+   "name": "tex_3",
+   "variante": 0,
+   "tex": 3,
+   "ecke0": 3431,
+   "ecken": 1108,
+   "index0": 5103,
+   "indizes": 1638,
+   "stufe": "q"
+  },
+  {
+   "name": "tex_4",
+   "variante": 0,
+   "tex": 4,
+   "ecke0": 4539,
+   "ecken": 523,
+   "index0": 6741,
+   "indizes": 1005,
+   "stufe": "q"
+  },
+  {
+   "name": "tex_5",
+   "variante": 0,
+   "tex": 5,
+   "ecke0": 5062,
+   "ecken": 520,
+   "index0": 7746,
+   "indizes": 1278,
+   "stufe": "q"
+  },
+  {
+   "name": "tex_6",
+   "variante": 0,
+   "tex": 6,
+   "ecke0": 5582,
+   "ecken": 54,
+   "index0": 9024,
+   "indizes": 78,
+   "stufe": "q"
+  },
+  {
+   "name": "tex_7",
+   "variante": 0,
+   "tex": 7,
+   "ecke0": 5636,
+   "ecken": 28,
+   "index0": 9102,
+   "indizes": 42,
+   "stufe": "q"
+  },
+  {
+   "name": "tex_8",
+   "variante": 0,
+   "tex": 8,
+   "ecke0": 5664,
+   "ecken": 151,
+   "index0": 9144,
+   "indizes": 219,
+   "stufe": "q"
+  },
+  {
+   "name": "tex_0",
    "variante": 0,
    "tex": 0,
-   "ecke0": 5809,
-   "ecken": 5240,
-   "index0": 7701,
-   "indizes": 6930,
+   "ecke0": 5815,
+   "ecken": 160,
+   "index0": 9363,
+   "indizes": 240,
+   "stufe": "p"
+  },
+  {
+   "name": "tex_1",
+   "variante": 0,
+   "tex": 1,
+   "ecke0": 5975,
+   "ecken": 2489,
+   "index0": 9603,
+   "indizes": 3705,
+   "stufe": "p"
+  },
+  {
+   "name": "tex_2",
+   "variante": 0,
+   "tex": 2,
+   "ecke0": 8464,
+   "ecken": 112,
+   "index0": 13308,
+   "indizes": 168,
+   "stufe": "p"
+  },
+  {
+   "name": "tex_3",
+   "variante": 0,
+   "tex": 3,
+   "ecke0": 8576,
+   "ecken": 860,
+   "index0": 13476,
+   "indizes": 1266,
+   "stufe": "p"
+  },
+  {
+   "name": "tex_4",
+   "variante": 0,
+   "tex": 4,
+   "ecke0": 9436,
+   "ecken": 375,
+   "index0": 14742,
+   "indizes": 771,
+   "stufe": "p"
+  },
+  {
+   "name": "tex_5",
+   "variante": 0,
+   "tex": 5,
+   "ecke0": 9811,
+   "ecken": 511,
+   "index0": 15513,
+   "indizes": 1263,
+   "stufe": "p"
+  },
+  {
+   "name": "tex_6",
+   "variante": 0,
+   "tex": 6,
+   "ecke0": 10322,
+   "ecken": 54,
+   "index0": 16776,
+   "indizes": 78,
+   "stufe": "p"
+  },
+  {
+   "name": "tex_7",
+   "variante": 0,
+   "tex": 7,
+   "ecke0": 10376,
+   "ecken": 28,
+   "index0": 16854,
+   "indizes": 42,
+   "stufe": "p"
+  },
+  {
+   "name": "tex_8",
+   "variante": 0,
+   "tex": 8,
+   "ecke0": 10404,
+   "ecken": 151,
+   "index0": 16896,
+   "indizes": 219,
    "stufe": "p"
   }
  ],
- "ecken": 11049,
- "indizes": 14631,
+ "ecken": 10555,
+ "indizes": 17115,
  "groesse": {
   "breite": 1,
   "tiefe": 1,
@@ -41,7 +233,7 @@
  "autor": "OpenStreetMap contributors",
  "lizenz": "ODbL",
  "dreiecke": {
-  "q": 2567,
-  "p": 2310
+  "q": 3121,
+  "p": 2584
  }
 }

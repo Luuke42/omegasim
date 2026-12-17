@@ -1403,6 +1403,15 @@
     if (fz.zwAuto && fz.auto) o.auto = fz.auto;
     return Object.keys(o).length ? o : null;
   }
+  // v1.9.52: Virtueller Host fuehrt die gemeinsamen NPCs fuer alle Gaeste (keine doppelten/abweichenden lokalen NPCs).
+  function imHostNpcSynchron(plan) {
+    if (!im.an || !im.raum || im.raum.tag) return false;
+    const d = imPlanDaten(plan || im.raum.plan);
+    if (d && d.fz && d.fz.m === 'r') return false;
+    if (d && d.fz && d.fz.m === 'v') return true;
+    const host = (im.raum.spieler || []).find((p) => p && String(p.pid) === String(im.raum.host));
+    return !!(host && host.info && host.info.m === 'v');
+  }
   // Kompakter Fingerabdruck der Host-Einstellungen, damit Aenderungen im Menue den Raumueberblick live aktualisieren.
   function imPlanFingerabdruck() {
     try {
@@ -2056,7 +2065,9 @@
       if (!nachstieg && lokal < Date.now() + 300) return fehlschlag(t('Das Rennen im Raum läuft schon, du steigst beim nächsten ein.'));
       if (document.body.classList.contains('k-titel-an')) { try { showTab('fahren'); } catch (e) { /* egal */ } }
       if (typeof vfAktiv === 'function' && vfAktiv() && typeof virtuellBeenden === 'function') virtuellBeenden();
-      const opts = { extern: 'rennen', gegen: !!ziel.gegen, mp: platz, umg: umgPlan, zwang, mpZeiten: true };
+      const hostNpc = !imIstHost() && imHostNpcSynchron(plan);
+      const mpOpt = platz ? Object.assign({}, platz, { hostNpc }) : { platz: 0, menschen: 1, hostNpc };
+      const opts = { extern: 'rennen', gegen: !!ziel.gegen, mp: mpOpt, umg: umgPlan, zwang, mpZeiten: true };
       if (ziel.frei) opts.frei = ziel.frei; else opts.tiles = ziel.tiles;
       if (!virtuellStarten(opts)) return fehlschlag(t('Die virtuelle Fahrt startet nicht.'));
       imInfoLokalNachziehen();
@@ -2161,7 +2172,10 @@
     const plan = imPlanAuspacken(im.raum.plan), ziel = imPlanStreckeAufloesen(imPlanSt(im.raum.plan));
     if (ziel.fehler || (ziel.frei && typeof vfFreiCache !== 'undefined' && !vfFreiCache[ziel.frei])) return false;
     const umgPlan = (plan.fz && plan.fz.zwUmg === 0) ? null : (plan.umg || null);
-    const opts = { extern: 'rennen', gegen: !!ziel.gegen, mp: imGitterPlatz(plan.ord), umg: umgPlan, zwang: imPlanZwang(plan), mpZeiten: true };
+    const hostNpc = !imIstHost() && imHostNpcSynchron(plan);
+    const gp = imGitterPlatz(plan.ord);
+    const mpOpt = gp ? Object.assign({}, gp, { hostNpc }) : { platz: 0, menschen: 1, hostNpc };
+    const opts = { extern: 'rennen', gegen: !!ziel.gegen, mp: mpOpt, umg: umgPlan, zwang: imPlanZwang(plan), mpZeiten: true };
     if (ziel.frei) opts.frei = ziel.frei; else opts.tiles = ziel.tiles;
     return !!virtuellStarten(opts);
   }
@@ -4822,10 +4836,14 @@
     imZeichnen();
     return true;
   }
+  function imCfPosIntervall() {
+    const hatHostNpcs = imIstHost() && typeof VF !== 'undefined' && VF.aktiv && Array.isArray(VF.npcs) && VF.npcs.length > 0;
+    return hatHostNpcs ? 32 : IM_CF_POS_MS;
+  }
   function imCfNachPhysik() {
     if (!im.an || !im.rennen || !imImRennen() || !imCfIstOffen()) return;
     const now = performance.now();
-    if (imCf.lastPosSendAt && (now - imCf.lastPosSendAt) < IM_CF_POS_MS - 1) return;
+    if (imCf.lastPosSendAt && (now - imCf.lastPosSendAt) < imCfPosIntervall() - 1) return;
     imCfPosSenden();
   }
   function imCfPosSenden() {

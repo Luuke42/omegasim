@@ -3704,6 +3704,7 @@
       }
     },
     setLineModel, getLineModel, buildLine, getLineExit, lapTimeOf, fahrGrenzen,
+    neon4FahrProfil, neon4Kennung, neon4Korridor,
     lineModelle: LINE_MODELLE, linienmodellName: LINIENMODELL_NAME,
     // Die Luuke-Linie direkt auf den Ankern pruefbar, ohne den Umweg ueber Abtastpunkte
     // und alpha - ein Selbsttest soll die -100..100-Skala der Beispiele direkt lesen.

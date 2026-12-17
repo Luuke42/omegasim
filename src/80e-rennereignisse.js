@@ -1,4 +1,4 @@
-  // Nur lokale Fahrer 1-3; keine neue WLAN-Ereignissynchronisierung.
+  // Nur lokale Fahrer 1-4; keine neue WLAN-Ereignissynchronisierung.
   const rennEreignisAn = { damage: false, pit: false, penalty: false };
   let rennEreignisGrenze = 30;
   const rennEreignisLatch = new Map(), rennEreignisBuffers = {}, rennEreignisLaden = {};
@@ -13,7 +13,7 @@
     return z && z.car || null;
   }
   function rennEreignisIdentitaet(nr) {
-    if (![1, 2, 3].includes(nr)) return null;
+    if (![1, 2, 3, 4].includes(nr)) return null;
     const car = rennEreignisAuto(nr);
     if (!car) return null;
     const farbe = carColor(car);
@@ -22,7 +22,7 @@
   }
   function rennEreignisReset() { rennEreignisLatch.clear(); }
   function rennEreignisSchadenErholen() {
-    for (const nr of [1, 2, 3]) {
+    for (const nr of [1, 2, 3, 4]) {
       const car = rennEreignisAuto(nr), latch = rennEreignisLatch.get(nr);
       if (!car || (latch && (latch.car !== car || 100 - schadenVon(nr) >= Math.min(100, rennEreignisGrenze + 8)))) {
         rennEreignisLatch.delete(nr);

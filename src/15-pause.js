@@ -119,8 +119,8 @@
   }
 
   function rennPauseEingabenSperren() {
-    rennPause.gasWarten = { 1: true, 2: true, 3: true };
-    rennPause.steerWarten.add("p2"); rennPause.steerWarten.add("p3");
+    rennPause.gasWarten = { 1: true, 2: true, 3: true, 4: true };
+    rennPause.steerWarten.add("p2"); rennPause.steerWarten.add("p3"); rennPause.steerWarten.add("p4");
     for (const source of Object.values(SRC)) {
       if (source !== SRC.MACRO) {
         rennPause.inputWarten.add(source); rennPause.steerWarten.add(source);

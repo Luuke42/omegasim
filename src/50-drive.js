@@ -2249,11 +2249,17 @@
     // Teil der Bedingung steht mit dabei, weil er nicht zu erraten ist - waehrend man auf
     // der Bremse steht, beginnt der Service nicht (Math.abs(p2Throttle) < 0.1, dieselbe
     // Regel wie bei Auto 1).
-    // ---- DIE DRITTE SPALTE (v0.9.17): nur, wenn Spieler 3 ein Auto hat ----------------
+    // ---- DRITTE UND VIERTE SPALTE (v0.9.17 / v1.9.48): nur, wenn Spieler 3 bzw. 4 ein Auto haben ----
     const z3 = typeof zusatzPlatz === 'function' ? zusatzPlatz(3) : null;
+    const z4 = typeof zusatzPlatz === 'function' ? zusatzPlatz(4) : null;
     const drei = !!(zweiSpieler && z3 && z3.car);
+    const vier = !!(zweiSpieler && z4 && z4.car);
+    const spalten = 2 + (drei ? 1 : 0) + (vier ? 1 : 0);
     const gitter = $('race-p2screen') ? $('race-p2screen').querySelector('.vgl-grid') : null;
-    if (gitter) gitter.classList.toggle('drei', drei);
+    if (gitter) {
+      gitter.classList.toggle('drei', spalten === 3);
+      gitter.classList.toggle('vier', spalten >= 4);
+    }
     if ($('vgl3-spalte')) $('vgl3-spalte').hidden = !drei;
     if (drei) {
       vglSpalte('vgl3', z3.car, z3.motor, z3.tank.stand, z3.schaden.wert);
@@ -2262,21 +2268,31 @@
       if (r3z) r3z.textContent = t('Runde') + ' ' + runden3.length;
       vglZeiten('vgl3', runden3);
     }
+    if ($('vgl4-spalte')) $('vgl4-spalte').hidden = !vier;
+    if (vier) {
+      vglSpalte('vgl4', z4.car, z4.motor, z4.tank.stand, z4.schaden.wert);
+      const runden4 = (z4.car.race && z4.car.race.laps) || [];
+      const r4z = $('vgl4-runde');
+      if (r4z) r4z.textContent = t('Runde') + ' ' + runden4.length;
+      vglZeiten('vgl4', runden4);
+    }
     const fuss = $('p2s-fuss');
-    // Steht Spieler 3 gerade in der Box, gehoert die Fusszeile ihm (Spieler 2 hat Vorrang).
-    const box3 = drei && lage === 'aus' && z3.box.lage !== 'aus';
-    if (fuss && box3) {
-      if (z3.box.lage === 'angefordert') {
+    // Steht Spieler 3 oder 4 gerade in der Box, gehoert die Fusszeile ihm (Spieler 2 hat Vorrang).
+    const zBox = lage === 'aus'
+      ? ((drei && z3.box.lage !== 'aus') ? z3 : (vier && z4.box.lage !== 'aus') ? z4 : null)
+      : null;
+    if (fuss && zBox) {
+      if (zBox.box.lage === 'angefordert') {
         fuss.textContent = t('P{n} Boxenstopp: bremsen und anhalten – {a} km/h, nötig unter {b}, dann Finger vom Gas.')
-          .replace('{n}', 3)
-          .replace('{a}', Math.round(Math.abs(z3.motor.state.speedKmh) * TACHO_SCALE))
+          .replace('{n}', zBox.nr)
+          .replace('{a}', Math.round(Math.abs(zBox.motor.state.speedKmh) * TACHO_SCALE))
           .replace('{b}', Math.round(PIT_STANDSTILL_KMH * TACHO_SCALE));
       } else {
         const offen = [];
-        if (z3.tank.stand < 100 - 0.05) offen.push('tankt');
-        if (z3.schaden.wert > 0.05) offen.push('repariert');
-        fuss.textContent = z3.box.fertig ? 'P3 Boxenstopp: fertig, losfahren!'
-          : 'P3 Boxenstopp: ' + (offen.join(', ') || 'Standzeit laeuft');
+        if (zBox.tank.stand < 100 - 0.05) offen.push('tankt');
+        if (zBox.schaden.wert > 0.05) offen.push('repariert');
+        fuss.textContent = zBox.box.fertig ? ('P' + zBox.nr + ' Boxenstopp: fertig, losfahren!')
+          : ('P' + zBox.nr + ' Boxenstopp: ' + (offen.join(', ') || 'Standzeit laeuft'));
       }
     } else if (fuss) {
       if (!zweiSpieler) {
@@ -2297,7 +2313,7 @@
           ? 'P2 Boxenstopp: fertig, losfahren!'
           : 'P2 Boxenstopp: ' + (offen.join(', ') || 'Standzeit laeuft');
       } else {
-        fuss.textContent = drei ? 'Boxenstopp: jede Spalte f\u00fcr ihr Auto.'
+        fuss.textContent = (drei || vier) ? 'Boxenstopp: jede Spalte f\u00fcr ihr Auto.'
           : 'Boxenstopp: links f\u00fcr Auto 1, rechts f\u00fcr Auto 2.';
       }
     }
@@ -2315,6 +2331,7 @@
     if (typeof pitKachelStand === 'function') wahlZeigen('vgl1', pitKachelStand());
     if (typeof pitKachelStand2 === 'function') wahlZeigen('vgl2', pitKachelStand2());
     if (drei && typeof pitKachelStandVon === 'function') wahlZeigen('vgl3', pitKachelStandVon(z3));
+    if (vier && typeof pitKachelStandVon === 'function') wahlZeigen('vgl4', pitKachelStandVon(z4));
     ['vgl2-act-tyre', 'vgl2-act-fuel'].forEach((id) => {
       if ($(id)) $(id).disabled = !zweiSpieler || !car2;
     });
@@ -2338,6 +2355,12 @@
       const opt3 = sel3 ? sel3.options[sel3.selectedIndex] : null;
       ton3.textContent = opt3 ? motorNamen(opt3) : 'Motor';
     }
+    const ton4 = $('vgl4-act-sound-txt');
+    if (ton4 && vier) {
+      const sel4 = $('sound-profile-4');
+      const opt4 = sel4 ? sel4.options[sel4.selectedIndex] : null;
+      ton4.textContent = opt4 ? motorNamen(opt4) : 'Motor';
+    }
   }
 
   // Die vier Wahlkacheln: Auto 1 ueber DIESELBEN Funktionen wie LB/RB, Auto 2 ueber seine.
@@ -2347,7 +2370,9 @@
    ['vgl2-act-tyre', () => pitMischungWeiter2()],
    ['vgl2-act-fuel', () => tankZiel2Weiter()],
    ['vgl3-act-tyre', () => pitMischungWeiterVon(zusatzPlatz(3))],
-   ['vgl3-act-fuel', () => tankZielWeiterVon(zusatzPlatz(3))]].forEach(([id, fn]) => {
+   ['vgl3-act-fuel', () => tankZielWeiterVon(zusatzPlatz(3))],
+   ['vgl4-act-tyre', () => pitMischungWeiterVon(zusatzPlatz(4))],
+   ['vgl4-act-fuel', () => tankZielWeiterVon(zusatzPlatz(4))]].forEach(([id, fn]) => {
     if ($(id)) $(id).addEventListener('click', () => { fn(); p2ScreenRender(); });
   });
   // Die zwei Knoepfe fuer Auto 1 leiten auf die vorhandenen weiter, statt ihre Wirkung zu
@@ -2377,7 +2402,7 @@
   // Ein Klon von #sound-profile ist deshalb die ganze Datenhaltung: unsichtbar im DOM,
   // aber mit denselben <option>-Eintraegen und derselben Vorgabe wie Auto 1s Regler, bis
   // der Nutzer hier zum ersten Mal etwas anderes waehlt.
-  for (const id of ['sound-profile-2', 'sound-profile-3']) {
+  for (const id of ['sound-profile-2', 'sound-profile-3', 'sound-profile-4']) {
     if ($('sound-profile') && $(id) && !$(id).options.length) {
       $(id).innerHTML = $('sound-profile').innerHTML;
       $(id).value = $('sound-profile').value;
@@ -2388,6 +2413,9 @@
   }
   if ($('vgl3-act-sound')) {
     $('vgl3-act-sound').addEventListener('click', (e) => vglMotorBlaettern(e, 3));
+  }
+  if ($('vgl4-act-sound')) {
+    $('vgl4-act-sound').addEventListener('click', (e) => vglMotorBlaettern(e, 4));
   }
   function vglMotorBlaettern(e, nr) {
     {
@@ -4082,7 +4110,7 @@
       // v1.2.4: hat ein Zusatzspieler ein eigenes Preset, ist dessen Abstimmung nach einer Aenderung neu zu rechnen -
       // gesammelt nach 250 ms, damit ein gezogener Schieber nicht bei jedem Schritt alle Regler zweimal setzt.
       const eigen = typeof window.__spielerPreset === 'function'
-        && [2, 3].some((n) => window.__spielerPreset(n));
+        && [2, 3, 4].some((n) => window.__spielerPreset(n));
       if (!eigen) { physEngine2Abgleichen(); return; }
       if (typeof window.__presetSchnappLeeren === 'function') window.__presetSchnappLeeren();
       clearTimeout(abgleichUhr);

@@ -2051,15 +2051,25 @@
     letter-spacing: .08em; text-transform: uppercase; color: var(--good); flex: none; }
   .vgl-marke.zwei { color: #3d8bff; }
   .vgl-marke.drei { color: #c77dff; }
-  /* DREI SPALTEN (v0.9.17), sobald Spieler 3 ein Auto hat. Auf schmalen Schirmen fallen
-     Bremse und Akku weg - Tank, Zustand und Reifen sind die Werte, nach denen man in der
-     Box entscheidet. */
+  .vgl-marke.vier { color: #ff5ea8; }
+  /* DREI/VIER SPALTEN (v0.9.17 / v1.9.48), sobald Spieler 3 bzw. 4 ein Auto haben. Auf schmalen
+     Schirmen fallen Bremse und Akku weg - Tank, Zustand und Reifen sind die Werte, nach denen
+     man in der Box entscheidet. Bei vier Spielern unter 1100 px als 2x2-Raster. */
   .vgl-grid.drei { grid-template-columns: 1fr 1fr 1fr; gap: clamp(6px, 1.2vw, 14px); }
   .vgl-grid.drei .vgl-spalte + .vgl-spalte { padding-left: clamp(6px, 1.2vw, 14px); }
+  .vgl-grid.vier { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(4px, 0.9vw, 10px); }
+  .vgl-grid.vier .vgl-spalte + .vgl-spalte { padding-left: clamp(4px, 0.9vw, 10px); }
   .vgl-spalte[hidden] { display: none; }
+  @media (max-width: 1100px) {
+    .vgl-grid.vier { grid-template-columns: 1fr 1fr; gap: clamp(6px, 1.2vw, 12px); }
+    .vgl-grid.vier .vgl-spalte:nth-child(3) { border-left: 0; padding-left: 0; }
+    .vgl-grid.vier .vgl-spalte:nth-child(n+3) { border-top: 1px solid #262e3d; padding-top: 6px; }
+  }
   @media (max-width: 900px) {
-    .vgl-grid.drei .vgl-werte > .gt3-box:nth-child(n+4) { display: none; }
-    .vgl-grid.drei .vgl-name { display: none; }
+    .vgl-grid.drei .vgl-werte > .gt3-box:nth-child(n+4),
+    .vgl-grid.vier .vgl-werte > .gt3-box:nth-child(n+4) { display: none; }
+    .vgl-grid.drei .vgl-name,
+    .vgl-grid.vier .vgl-name { display: none; }
   }
   .vgl-name { font-size: clamp(9px, 1.4vw, 12px); color: var(--gt3-strip-ink);
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -6397,7 +6407,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">1.9.47</span></span>
+        <span class="foot-ver">v<span id="app-version">1.9.48</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -7251,6 +7261,48 @@
                 <span id="vgl3-act-sound-txt" data-i18n-skip>Motor</span></button>
             </div>
           </div>
+          <!-- ---- AUTO 4 (v1.9.48, nur mit Spieler 4 sichtbar) ---- -->
+          <div class="vgl-spalte vgl-vier" id="vgl4-spalte" hidden>
+            <div class="vgl-kopf"><span class="vgl-marke vier">Spieler 4</span>
+              <span class="vgl-name" id="vgl4-name" data-i18n-skip>&ndash;</span>
+              <span class="vgl-runde" id="vgl4-runde" data-i18n-skip></span></div>
+            <div class="gt3-shift vgl-shift" id="vgl4-shift">
+              <span></span><span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <div class="vgl-tempo"><span class="gt3-val big" id="vgl4-speed"
+                 data-i18n-skip>0</span><span class="vgl-einheit">km/h</span>
+              <span class="vgl-gang" id="vgl4-gear" data-i18n-skip>N</span></div>
+            <div class="vgl-zeiten"><div><span class="vgl-einheit">Letzte</span><b id="vgl4-letzte" data-i18n-skip>&ndash;</b></div>
+              <div><span class="vgl-einheit">Beste</span><b id="vgl4-beste" data-i18n-skip>&ndash;</b></div></div>
+            <div class="vgl-werte">
+              <div class="gt3-box"><div class="gt3-lbl">Tank</div>
+                <div class="gt3-val sm" id="vgl4-fuel" data-i18n-skip>110 l</div>
+                <div class="gt3-bar"><i id="vgl4-fuel-bar"></i></div></div>
+              <div class="gt3-box"><div class="gt3-lbl">Zustand</div>
+                <div class="gt3-val sm" id="vgl4-cond" data-i18n-skip>100&nbsp;%</div>
+                <div class="gt3-bar"><i id="vgl4-cond-bar"></i></div></div>
+              <div class="gt3-box"><div class="gt3-lbl">Reifen</div>
+                <div class="gt3-val sm" id="vgl4-tyre" data-i18n-skip>20&deg;</div>
+                <div class="gt3-bar"><i id="vgl4-tyre-bar"></i></div></div>
+              <div class="gt3-box"><div class="gt3-lbl">Bremse</div>
+                <div class="gt3-val sm" id="vgl4-brake" data-i18n-skip>20&deg;</div></div>
+              <div class="gt3-box"><div class="gt3-lbl">Akku</div>
+                <div class="gt3-val sm" id="vgl4-batt" data-i18n-skip>&ndash;</div></div>
+            </div>
+            <div class="vgl-aktionen">
+              <button type="button" class="gt3-act vgl-box vgl-wahl" id="vgl4-act-tyre" title="Reifen f&uuml;r den n&auml;chsten Stopp"><span class="vgl-reifen" id="vgl4-tyre-ring"></span><span id="vgl4-tyre-next" data-i18n-skip>&ndash;</span></button>
+              <button type="button" class="gt3-act vgl-box vgl-wahl" id="vgl4-act-fuel" title="Tankmenge f&uuml;r den n&auml;chsten Stopp"><span aria-hidden="true">&#9981;</span><span id="vgl4-fuel-next" data-i18n-skip>&ndash;</span></button>
+              <button type="button" class="gt3-act gt3-act-ico gt3-act-zwei vgl-box"
+                      id="vgl4-act-sound"
+                      title="Motorklang Auto 4: rechte H&auml;lfte weiter, linke zur&uuml;ck">
+                <span class="act-pfeil links" aria-hidden="true" data-i18n-skip>&lsaquo;</span>
+                <span class="act-pfeil rechts" aria-hidden="true" data-i18n-skip>&rsaquo;</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z"/><path d="M16 9a4.2 4.2 0 0 1 0 6" stroke="var(--bad)"/><path d="M18.6 6.4a7.8 7.8 0 0 1 0 11.2" stroke="var(--bad)"/></svg>
+                <span id="vgl4-act-sound-txt" data-i18n-skip>Motor</span></button>
+            </div>
+          </div>
         </div>
 
         <div class="vgl-fuss">
@@ -7773,6 +7825,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.8</span></b></p>
       <ul class="muted" id="patchnotes-18" style="padding-left:20px; line-height:1.7">
+        <li>4-Spieler-Modus auf einem Ger&#228;t (echtes Rennen): In der Garage gibt es jetzt zus&#228;tzlich die Rolle &#8222;Spieler 4&#8220; mit eigenem 4. Controller, eigener Tastenbelegung, eigener Physik, eigenem Motorsound, eigenem Tank-/Reifen-/Schaden- und Boxenstopp-Stand, Zufallsevents und Fr&#252;hstartpr&#252;fung. Der Vergleichsschirm im Cockpit zeigt mit Spieler 4 alle vier Autos nebeneinander (auf schmaleren Bildschirmen als 2x2-Raster).</li>
         <li>Medaillen neu kalibriert: Die Goldzeiten der Challenges und von Time Attack richten sich jetzt nach gemessenen Bestzeiten mit echten Autos, Gold liegt etwa 3 % &#252;ber der Bestzeit. Haarnadeln und weite Kurven werden dabei eigens gerechnet. Strecken ohne Haarnadel werden dadurch deutlich anspruchsvoller, Strecken mit mehreren Haarnadeln &#228;ndern sich kaum, und Balkonia (16 s) bleibt gleich. Silber ist weiter das 1,5-fache von Gold. Virtuell hat jedes Handling seine eigenen Medaillenzeiten: Pacejka fast wie echt, GT3 und LibreCorsa deutlich l&#228;nger, Drift am l&#228;ngsten (LibreCorsa, Drift und RC Heli vorl&#228;ufig). Gewertet wird mit dem Handling, mit dem du gefahren bist, und der Medaillen-Hinweis nennt es. Auch gespeicherte Challenge-Zeiten werden mit den neuen Zeiten bewertet, dabei kann sich eine Medaille &#228;ndern.</li>
         <li>Lokaler Zwilling und NPCs der Mitspieler (WIP): Fliegt der Lokale Zwilling von der Bahn, bleibt er nach kurzer Zeit (0,5 bis 1,5 Sekunden) stehen und f&#228;hrt nicht mehr blind weiter. Er meldet &#8222;Zwilling abgeflogen, bitte zur&#252;cksetzen&#8220; und f&#228;hrt ruhig weiter, sobald er wieder die Bahn liest (sonst kurz sch&#252;tteln). Schneidet der Online-Gegner nur kurz eine Kurve, f&#228;hrt der Zwilling weiter; erst nach 1,5 Sekunden neben der Bahn zieht er an den Rand. Auf der Karte ist er jetzt der blasse Schatten des Online-Gegners, mit einer d&#252;nnen Linie, wenn beide auseinander liegen. Zeiten kommen immer vom Online-Gegner, die Runde des Zwillings steht nur klein darunter. Ohne Bahn (Ausdruck) steht der Zwilling. Lichtsignale: Scheinwerfer und Bremslicht schnell im Wechsel = abgeflogen; ruhig im Wechsel = wartet am Rand, der Gegner ist neben der Bahn; dunkel mit zwei kurzen Blitzen alle 2 Sekunden = wartet auf den Gegner; Doppelblitz beim Losfahren = es geht weiter. Neu: NPCs anderer Spieler erscheinen auf der Karte (hohl, mit Ring) und beim virtuellen Fahren mit Schild, ohne Kollision. In der Renn&#252;bersicht steht an jedem Auto &#8222;f&#228;hrt bei dir&#8220; oder &#8222;nur online&#8220;. Alle Mitspieler brauchen daf&#252;r diese Version.</li>
         <li>Online-R&#228;ume gibt es jetzt auch f&#252;r echte Rennen auf einer ausgedruckten Strecke (WIP): Beim Erstellen gibst du den Namen der Strecke an und, wenn du willst, ein Foto vom Handy. Beides sehen die Mitspieler im Raum. Das Foto wird vorher verkleinert, enth&#228;lt keine Ortsdaten und liegt nur so lange im Arbeitsspeicher des EU-Servers, wie es den Raum gibt. Wer virtuell f&#228;hrt, bekommt in so einem Raum einen Hinweis statt einer falschen Strecke. Der Mehrspieler-Knopf f&#252;hrt jetzt direkt zum Online-Mehrspieler, die Wege &#252;ber App und PC findest du unter Optionen &gt; Mehrspieler. Auf dem Handy im Querformat passt die Seite jetzt: alles Wichtige steht in der ersten Zeile, die Raumoptionen sind eingeklappt und die Kn&#246;pfe sind gr&#246;&#223;er.</li>
@@ -13239,6 +13292,7 @@
            Ankerpunkt, den der statische Verweis-Check von build.py braucht. -->
       <select id="sound-profile-2" style="display:none" aria-hidden="true"></select>
       <select id="sound-profile-3" style="display:none" aria-hidden="true"></select>
+      <select id="sound-profile-4" style="display:none" aria-hidden="true"></select>
       <div class="opt-row"><div class="opt-label">Motorlautstärke</div>
         <div class="opt-slider">
           <button type="button" data-step="-1" aria-label="weniger">&minus;</button>
@@ -14454,6 +14508,7 @@
         <button type="button" class="bind-player-btn sel" data-spieler="1">Spieler 1</button>
         <button type="button" class="bind-player-btn" data-spieler="2">Spieler 2</button>
         <button type="button" class="bind-player-btn" data-spieler="3">Spieler 3</button>
+        <button type="button" class="bind-player-btn" data-spieler="4">Spieler 4</button>
       </div>
       <table class="bind-table">
         <thead><tr><th>Aktion</th><th>Belegung</th><th></th></tr></thead>

@@ -68,7 +68,7 @@
     let eigene = false;
     try {
       const cfg = JSON.parse(localStorage.getItem('chc.auto.v1') || '{}') || {};
-      for (const id of ['sound-profile', 'sound-profile-2', 'sound-profile-3']) {
+      for (const id of ['sound-profile', 'sound-profile-2', 'sound-profile-3', 'sound-profile-4']) {
         if (typeof cfg[id] === 'string' && cfg[id] && cfg[id] !== ECHT_TON_STANDARD.motor) eigene = true;
       }
       const g = localStorage.getItem('chc.gearbox.v1');
@@ -107,7 +107,7 @@
   // wurde (#sound-modus = Eigene, ausgeblendete Datenhaltung); "Passend zum Auto" waehlen gibt es wieder frei.
   const ECHT_MOTORTON_STORE = 'omegasim-echt-motorton';
   const ECHT_MW_PRAEFIX = 'mwslot:';
-  const ECHT_MOTORTON_PROFILE = ['sound-profile', 'sound-profile-2', 'sound-profile-3'];
+  const ECHT_MOTORTON_PROFILE = ['sound-profile', 'sound-profile-2', 'sound-profile-3', 'sound-profile-4'];
   const echtMwGerechnet = {};   // Name -> JSON der Werte, aus denen die Baender gerade gerechnet sind
   const echtMwLaeuft = {};      // Name -> Versprechen der laufenden Rechnung
   const echtMwFehler = {};      // Name -> JSON der Werte, deren Rechnung scheiterte (kein Dauerlauf je Sekunde)
@@ -232,7 +232,7 @@
     const karte = echtMotortonKarte();
     const gearboxFrei = echtTonModus() === 'modell';
     let geaendert = false;
-    for (let nr = 1; nr <= 3; nr++) {
+    for (let nr = 1; nr <= (typeof SPIELER_MAX === 'number' ? SPIELER_MAX : 4); nr++) {
       const car = echtTonAuto(nr);
       if (!car) continue;
       const modell = carModellWert(car.modellId);

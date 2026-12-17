@@ -44,16 +44,16 @@
   // var und nicht let: diese drei werden aus 40/70/90 gelesen (Physik, applySurface, ghostTick), und
   // ein let wuerde einen fruehen Aufruf in der temporalen Todeszone werfen lassen.
   var zevAktiv = null;                 // das laufende Bereichs-Event oder null
-  var zevVerbrauch = [1, 1, 1, 1];     // Verbrauchsfaktor je Spieler (Tank-Leck: 2)
-  var zevSpBereich = [0, 0, 0, 0];     // je Spieler: 0 frei, 1 verschmutzt/nass, 2 Oel
+  var zevVerbrauch = [1, 1, 1, 1, 1];     // Verbrauchsfaktor je Spieler (Tank-Leck: 2)
+  var zevSpBereich = [0, 0, 0, 0, 0];     // je Spieler: 0 frei, 1 verschmutzt/nass, 2 Oel
   function zevSpNeu() {
     return { drinSeit: null, ueberSeit: null, bestraft: false,
              teilePhase: 0, teileBest: -1, teileDrauf: false, letzteKachel: -1 };
   }
   var zev = {
     plan: null, i: 0, gruen: null,
-    sp: { 1: zevSpNeu(), 2: zevSpNeu(), 3: zevSpNeu() },
-    strafe: { 1: { offen: 0, zeitMs: 0, ab: 0 }, 2: { offen: 0, zeitMs: 0, ab: 0 }, 3: { offen: 0, zeitMs: 0, ab: 0 } },
+    sp: { 1: zevSpNeu(), 2: zevSpNeu(), 3: zevSpNeu(), 4: zevSpNeu() },
+    strafe: { 1: { offen: 0, zeitMs: 0, ab: 0 }, 2: { offen: 0, zeitMs: 0, ab: 0 }, 3: { offen: 0, zeitMs: 0, ab: 0 }, 4: { offen: 0, zeitMs: 0, ab: 0 } },
     karte: null, banner: '', bannerArt: '', ansageLog: [], nrs: [],
   };
 
@@ -136,7 +136,7 @@
   // Rennende: laufendes Event still beenden, offene Durchfahrtsstrafen werden Zeitstrafen.
   function zevRennende() {
     if (zevAktiv !== null) zevEnde('rennende');
-    for (const nr of [1, 2, 3]) {
+    for (const nr of [1, 2, 3, 4]) {
       const s = zev.strafe[nr];
       if (s.offen > 0) {
         s.zeitMs += s.offen * ZEV_STRAFE_ZEIT_S * 1000;
@@ -145,13 +145,13 @@
         s.offen = 0;
       }
     }
-    for (let nr = 1; nr <= 3; nr++) zevVerbrauch[nr] = 1;
+    for (let nr = 1; nr <= 4; nr++) zevVerbrauch[nr] = 1;
     zev.plan = null; zev.gruen = null;
     zevBannerMalen(true);
   }
   function zevAllesZurueck() {
     if (zevAktiv !== null) zevEnde('reset');
-    for (let nr = 1; nr <= 3; nr++) {
+    for (let nr = 1; nr <= 4; nr++) {
       zevVerbrauch[nr] = 1;
       zev.strafe[nr].offen = 0; zev.strafe[nr].zeitMs = 0; zev.strafe[nr].ab = 0;
       zev.sp[nr] = zevSpNeu();
@@ -297,7 +297,7 @@
     zevAktiv = { art: e.art, ab: jetzt, bis: jetzt + Math.max(1000, e.dauerMs || 0), sektor: b.sektor,
                  zahl: b.zahl, kacheln: b.kacheln, maske: e.art === 'teile' ? null : b.maske,
                  teil, seite, farbe: ZEV_FARBE[e.art] };
-    for (let nr = 1; nr <= 3; nr++) zev.sp[nr] = zevSpNeu();
+    for (let nr = 1; nr <= 4; nr++) zev.sp[nr] = zevSpNeu();
     zev.karte = zevKartenInfoBauen();
     zevBereichTick(jetzt);
     const k = zevSektorWort(zevAktiv);
@@ -316,7 +316,7 @@
     zevAktiv = null;
     zev.karte = null;
     // Spieler zurueck auf die Oberflaeche des Wetters.
-    for (let nr = 1; nr <= 3; nr++) {
+    for (let nr = 1; nr <= 4; nr++) {
       if (zevSpBereich[nr] !== 0) { zevSpBereich[nr] = 0; zevOberflaecheSpieler(nr); }
     }
     if (grund === 'zeit') {

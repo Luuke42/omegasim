@@ -957,7 +957,7 @@
   function kAutos() {
     try { return garage.filter((c) => c.device); } catch (e) { return []; }
   }
-  const K_ROLLE = { player: 'Steuern', player2: 'Spieler 2', player3: 'Spieler 3', ghost: 'NPC',
+  const K_ROLLE = { player: 'Steuern', player2: 'Spieler 2', player3: 'Spieler 3', player4: 'Spieler 4', ghost: 'NPC',
                     safetycar: 'Safety Car', challenger: 'Challenger', reinig: 'Reinigungsfahrzeug (WIP)', none: 'Aus' };
   function kPunkt(farbe, text) {
     const s = document.createElement('span');

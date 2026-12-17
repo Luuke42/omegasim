@@ -22154,7 +22154,7 @@
     if (!window.OMEGA_TEST || !OMEGA_TEST.garagenZeileProbe) {
       return { skip: true, mass: 'garagenZeileProbe nicht vorhanden' };
     }
-    const SOLL = ['player', 'player2', 'player3', 'safetycar', 'reinig', 'online', 'ghost', 'none'];
+    const SOLL = ['player', 'player2', 'player3', 'player4', 'safetycar', 'reinig', 'online', 'ghost', 'none'];
     const aus = OMEGA_TEST.garagenZeileProbe({ zwei: false });
     const an = OMEGA_TEST.garagenZeileProbe({ zwei: true, role: 'player2' });
     const maengel = [];
@@ -46571,4 +46571,55 @@
       stDruckZurueck(m); imBrowserZeichnen(rVor);
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  // ---- v1.9.48: 4-Spieler-Modus auf einem Geraet (echtes Rennen) ----
+  stAdd('4-Spieler-Modus v1.9.48: SPIELER_MAX=4, Rolle player4, 4. Controller, Vergleichsschirm (4 Spalten), Motorwahl, Pause, Fruehstart & Zufallsevents', () => {
+    const f = [];
+    const merkZwei = zweiSpieler;
+    const z2 = zusatzPlatz(2), z3 = zusatzPlatz(3), z4 = zusatzPlatz(4);
+    const merkC2 = z2.car, merkC3 = z3.car, merkC4 = z4.car;
+    const merkB4 = z4.box.lage;
+    const origPads = navigator.getGamepads;
+    try {
+      if (SPIELER_MAX !== 4) f.push('SPIELER_MAX=' + SPIELER_MAX);
+      if (!z4 || zusatzPlatzVonRolle('player4') !== z4) f.push('zusatzPlatzVonRolle(player4) fehlt');
+      if (!SPIELER_FARBE[4]) f.push('SPIELER_FARBE[4] fehlt');
+      if (spielerPan(4) === spielerPan(3) || spielerTonHoehe(4) === spielerTonHoehe(2)) f.push('Pan/Gong nicht eindeutig');
+      if (!GAR_ROLLEN.some((r) => r.id === 'player4')) f.push('player4 fehlt in GAR_ROLLEN');
+      if (K_ROLLE.player4 !== 'Spieler 4') f.push('K_ROLLE.player4=' + K_ROLLE.player4);
+      if (rennstandSpielerNr('player4') !== 4) f.push('rennstandSpielerNr(player4)=' + rennstandSpielerNr('player4'));
+      if (!$('sound-profile-4') || !$('sound-profile-4').options.length) f.push('sound-profile-4 fehlt oder leer');
+      if (!document.querySelector('.bind-player-btn[data-spieler="4"]')) f.push('Tastenbelegung Button Spieler 4 fehlt');
+      if (!SICHERUNG_EXTRA.includes('sound-profile-4')) f.push('sound-profile-4 fehlt in SICHERUNG_EXTRA');
+      if (!fruehstart[4] || !FRUEH_SPIELER.includes(4)) f.push('fruehstart[4] fehlt');
+      if (!zev.sp[4] || !zev.strafe[4] || zevVerbrauch.length < 5 || zevSpBereich.length < 5) f.push('Zufallsevents Platz 4 fehlt');
+
+      // 4 Controller -> p1..p4 sauber zugeordnet
+      zweiSpieler = true;
+      const mkPad = (i) => ({ id: 'Pad-' + i, index: i, mapping: 'standard', connected: true, axes: [0, 0, 0, 0], buttons: [] });
+      navigator.getGamepads = () => [mkPad(0), mkPad(1), mkPad(2), mkPad(3)];
+      const sp = padsFuerSpieler();
+      if (!sp.p4 || sp.p4.id !== 'Pad-3') f.push('4. Pad nicht auf p4: ' + (sp.p4 && sp.p4.id));
+
+      // Vergleichsschirm mit 4 Autos: Spalte 4 sichtbar, Klasse .vier aktiv, Boxenstopp-Fusszeile P4
+      const fakeCar = (nr) => ({ device: { id: 'p4-test-' + nr }, role: nr === 1 ? 'player' : 'player' + nr, alias: 'Auto ' + nr, rx: { battery: 90 }, race: { laps: [{ ms: 9000 + nr * 100 }] } });
+      z2.car = fakeCar(2); z3.car = fakeCar(3); z4.car = fakeCar(4);
+      z4.box.lage = 'service';
+      p2ScreenRender();
+      const gitter = $('race-p2screen').querySelector('.vgl-grid');
+      if (!gitter.classList.contains('vier') || gitter.classList.contains('drei')) f.push('vgl-grid Klassen: ' + gitter.className);
+      if ($('vgl4-spalte').hidden) f.push('vgl4-spalte versteckt');
+      if ($('vgl4-name').textContent !== 'Auto 4') f.push('vgl4-name=' + $('vgl4-name').textContent);
+      if (!/P4 Boxenstopp/.test($('p2s-fuss').textContent)) f.push('P4 Fusszeile: ' + $('p2s-fuss').textContent);
+      if (rennEreignisIdentitaet(4) === null) f.push('rennEreignisIdentitaet(4) null');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 220)); }
+    finally {
+      navigator.getGamepads = origPads;
+      z2.car = merkC2; z3.car = merkC3; z4.car = merkC4;
+      z4.box.lage = merkB4;
+      zweiSpieler = merkZwei;
+      p2ScreenRender();
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'SPIELER_MAX=4, player4, p4-Pad, 4-Spalten-Cockpit, Motor/Pause/Fruehstart/Events ok' };
   });

@@ -17,7 +17,7 @@
   // PLATZ 3 hat eigene Felder in derselben Form. Erst beim ersten Aufruf gebaut (lazy), weil
   // Motorklasse und Zustandsobjekte in spaeteren Dateien stehen - ein Bau beim Laden waere die
   // temporale Todeszone.
-  const SPIELER_MAX = 3;
+  const SPIELER_MAX = 4;
   var zusatzCache = null;
   function zusatzPlatzNeu(nr) {
     let motor = null, belegung = null;
@@ -108,24 +108,24 @@
     for (const z of zusatzPlaetze()) if (z.car === car) return z.nr;
     return 0;
   }
-  // Farbe je Spieler (Cockpit, Derby-Balken): 1 gruen, 2 orange, 3 blau.
-  const SPIELER_FARBE = { 1: '#2ee06a', 2: '#ffb02e', 3: '#4db8ff' };
-  // Stereoseite je Zusatzspieler: 2 rechts wie bisher (PAN_ZWEI), 3 links. Spieler 1 bleibt
-  // bei zwei Spielern links; bei dreien teilen sich 1 und 3 die linke Seite nicht ganz.
+  // Farbe je Spieler (Cockpit, Derby-Balken): 1 gruen, 2 orange, 3 blau, 4 pink.
+  const SPIELER_FARBE = { 1: '#2ee06a', 2: '#ffb02e', 3: '#4db8ff', 4: '#ff5ea8' };
+  // Stereoseite je Zusatzspieler: 2 rechts wie bisher (PAN_ZWEI), 3 leicht links, 4 leicht rechts.
   function spielerPan(nr) {
     if (nr === 2) return typeof PAN_ZWEI !== 'undefined' ? PAN_ZWEI : 0.55;
     if (nr === 3) return -0.25;
+    if (nr === 4) return 0.25;
     return 0;
   }
   function motorVon(wer) { return wer >= 2 ? zusatzPlatz(wer).motor : physEngine; }
   function spielerRolle(nr) { return nr === 1 ? 'player' : 'player' + nr; }
-  // Der Platz zu einer Garagenrolle ('player2', 'player3'), sonst null.
+  // Der Platz zu einer Garagenrolle ('player2', 'player3', 'player4'), sonst null.
   function zusatzPlatzVonRolle(role) {
     const m = /^player([2-9])$/.exec(role || '');
     return m ? zusatzPlatz(Number(m[1])) : null;
   }
-  // Tonhoehe des Rundengongs je Spieler: 2 wie bisher hoeher, 3 dazwischen.
-  function spielerTonHoehe(nr) { return nr === 2 ? 1.5 : nr === 3 ? 1.25 : 1; }
+  // Tonhoehe des Rundengongs je Spieler: 1=1.0, 3=1.25, 2=1.5, 4=1.75.
+  function spielerTonHoehe(nr) { return nr === 2 ? 1.5 : nr === 3 ? 1.25 : nr === 4 ? 1.75 : 1; }
   // Einstellungen von Auto 1 auf einen Zusatzmotor (dieselbe Regel wie physEngine2Abgleichen:
   // Werte kopieren, die Gangtabelle als eigene Objekte).
   function zusatzMotorAbgleichen(m) {

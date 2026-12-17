@@ -2051,15 +2051,25 @@
     letter-spacing: .08em; text-transform: uppercase; color: var(--good); flex: none; }
   .vgl-marke.zwei { color: #3d8bff; }
   .vgl-marke.drei { color: #c77dff; }
-  /* DREI SPALTEN (v0.9.17), sobald Spieler 3 ein Auto hat. Auf schmalen Schirmen fallen
-     Bremse und Akku weg - Tank, Zustand und Reifen sind die Werte, nach denen man in der
-     Box entscheidet. */
+  .vgl-marke.vier { color: #ff5ea8; }
+  /* DREI/VIER SPALTEN (v0.9.17 / v1.9.48), sobald Spieler 3 bzw. 4 ein Auto haben. Auf schmalen
+     Schirmen fallen Bremse und Akku weg - Tank, Zustand und Reifen sind die Werte, nach denen
+     man in der Box entscheidet. Bei vier Spielern unter 1100 px als 2x2-Raster. */
   .vgl-grid.drei { grid-template-columns: 1fr 1fr 1fr; gap: clamp(6px, 1.2vw, 14px); }
   .vgl-grid.drei .vgl-spalte + .vgl-spalte { padding-left: clamp(6px, 1.2vw, 14px); }
+  .vgl-grid.vier { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(4px, 0.9vw, 10px); }
+  .vgl-grid.vier .vgl-spalte + .vgl-spalte { padding-left: clamp(4px, 0.9vw, 10px); }
   .vgl-spalte[hidden] { display: none; }
+  @media (max-width: 1100px) {
+    .vgl-grid.vier { grid-template-columns: 1fr 1fr; gap: clamp(6px, 1.2vw, 12px); }
+    .vgl-grid.vier .vgl-spalte:nth-child(3) { border-left: 0; padding-left: 0; }
+    .vgl-grid.vier .vgl-spalte:nth-child(n+3) { border-top: 1px solid #262e3d; padding-top: 6px; }
+  }
   @media (max-width: 900px) {
-    .vgl-grid.drei .vgl-werte > .gt3-box:nth-child(n+4) { display: none; }
-    .vgl-grid.drei .vgl-name { display: none; }
+    .vgl-grid.drei .vgl-werte > .gt3-box:nth-child(n+4),
+    .vgl-grid.vier .vgl-werte > .gt3-box:nth-child(n+4) { display: none; }
+    .vgl-grid.drei .vgl-name,
+    .vgl-grid.vier .vgl-name { display: none; }
   }
   .vgl-name { font-size: clamp(9px, 1.4vw, 12px); color: var(--gt3-strip-ink);
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -6397,7 +6407,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">1.9.47</span></span>
+        <span class="foot-ver">v<span id="app-version">1.9.48</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -7251,6 +7261,48 @@
                 <span id="vgl3-act-sound-txt" data-i18n-skip>Motor</span></button>
             </div>
           </div>
+          <!-- ---- AUTO 4 (v1.9.48, nur mit Spieler 4 sichtbar) ---- -->
+          <div class="vgl-spalte vgl-vier" id="vgl4-spalte" hidden>
+            <div class="vgl-kopf"><span class="vgl-marke vier">Spieler 4</span>
+              <span class="vgl-name" id="vgl4-name" data-i18n-skip>&ndash;</span>
+              <span class="vgl-runde" id="vgl4-runde" data-i18n-skip></span></div>
+            <div class="gt3-shift vgl-shift" id="vgl4-shift">
+              <span></span><span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <div class="vgl-tempo"><span class="gt3-val big" id="vgl4-speed"
+                 data-i18n-skip>0</span><span class="vgl-einheit">km/h</span>
+              <span class="vgl-gang" id="vgl4-gear" data-i18n-skip>N</span></div>
+            <div class="vgl-zeiten"><div><span class="vgl-einheit">Letzte</span><b id="vgl4-letzte" data-i18n-skip>&ndash;</b></div>
+              <div><span class="vgl-einheit">Beste</span><b id="vgl4-beste" data-i18n-skip>&ndash;</b></div></div>
+            <div class="vgl-werte">
+              <div class="gt3-box"><div class="gt3-lbl">Tank</div>
+                <div class="gt3-val sm" id="vgl4-fuel" data-i18n-skip>110 l</div>
+                <div class="gt3-bar"><i id="vgl4-fuel-bar"></i></div></div>
+              <div class="gt3-box"><div class="gt3-lbl">Zustand</div>
+                <div class="gt3-val sm" id="vgl4-cond" data-i18n-skip>100&nbsp;%</div>
+                <div class="gt3-bar"><i id="vgl4-cond-bar"></i></div></div>
+              <div class="gt3-box"><div class="gt3-lbl">Reifen</div>
+                <div class="gt3-val sm" id="vgl4-tyre" data-i18n-skip>20&deg;</div>
+                <div class="gt3-bar"><i id="vgl4-tyre-bar"></i></div></div>
+              <div class="gt3-box"><div class="gt3-lbl">Bremse</div>
+                <div class="gt3-val sm" id="vgl4-brake" data-i18n-skip>20&deg;</div></div>
+              <div class="gt3-box"><div class="gt3-lbl">Akku</div>
+                <div class="gt3-val sm" id="vgl4-batt" data-i18n-skip>&ndash;</div></div>
+            </div>
+            <div class="vgl-aktionen">
+              <button type="button" class="gt3-act vgl-box vgl-wahl" id="vgl4-act-tyre" title="Reifen f&uuml;r den n&auml;chsten Stopp"><span class="vgl-reifen" id="vgl4-tyre-ring"></span><span id="vgl4-tyre-next" data-i18n-skip>&ndash;</span></button>
+              <button type="button" class="gt3-act vgl-box vgl-wahl" id="vgl4-act-fuel" title="Tankmenge f&uuml;r den n&auml;chsten Stopp"><span aria-hidden="true">&#9981;</span><span id="vgl4-fuel-next" data-i18n-skip>&ndash;</span></button>
+              <button type="button" class="gt3-act gt3-act-ico gt3-act-zwei vgl-box"
+                      id="vgl4-act-sound"
+                      title="Motorklang Auto 4: rechte H&auml;lfte weiter, linke zur&uuml;ck">
+                <span class="act-pfeil links" aria-hidden="true" data-i18n-skip>&lsaquo;</span>
+                <span class="act-pfeil rechts" aria-hidden="true" data-i18n-skip>&rsaquo;</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z"/><path d="M16 9a4.2 4.2 0 0 1 0 6" stroke="var(--bad)"/><path d="M18.6 6.4a7.8 7.8 0 0 1 0 11.2" stroke="var(--bad)"/></svg>
+                <span id="vgl4-act-sound-txt" data-i18n-skip>Motor</span></button>
+            </div>
+          </div>
         </div>
 
         <div class="vgl-fuss">
@@ -7773,6 +7825,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.8</span></b></p>
       <ul class="muted" id="patchnotes-18" style="padding-left:20px; line-height:1.7">
+        <li>4-Spieler-Modus auf einem Ger&#228;t (echtes Rennen): In der Garage gibt es jetzt zus&#228;tzlich die Rolle &#8222;Spieler 4&#8220; mit eigenem 4. Controller, eigener Tastenbelegung, eigener Physik, eigenem Motorsound, eigenem Tank-/Reifen-/Schaden- und Boxenstopp-Stand, Zufallsevents und Fr&#252;hstartpr&#252;fung. Der Vergleichsschirm im Cockpit zeigt mit Spieler 4 alle vier Autos nebeneinander (auf schmaleren Bildschirmen als 2x2-Raster).</li>
         <li>Medaillen neu kalibriert: Die Goldzeiten der Challenges und von Time Attack richten sich jetzt nach gemessenen Bestzeiten mit echten Autos, Gold liegt etwa 3 % &#252;ber der Bestzeit. Haarnadeln und weite Kurven werden dabei eigens gerechnet. Strecken ohne Haarnadel werden dadurch deutlich anspruchsvoller, Strecken mit mehreren Haarnadeln &#228;ndern sich kaum, und Balkonia (16 s) bleibt gleich. Silber ist weiter das 1,5-fache von Gold. Virtuell hat jedes Handling seine eigenen Medaillenzeiten: Pacejka fast wie echt, GT3 und LibreCorsa deutlich l&#228;nger, Drift am l&#228;ngsten (LibreCorsa, Drift und RC Heli vorl&#228;ufig). Gewertet wird mit dem Handling, mit dem du gefahren bist, und der Medaillen-Hinweis nennt es. Auch gespeicherte Challenge-Zeiten werden mit den neuen Zeiten bewertet, dabei kann sich eine Medaille &#228;ndern.</li>
         <li>Lokaler Zwilling und NPCs der Mitspieler (WIP): Fliegt der Lokale Zwilling von der Bahn, bleibt er nach kurzer Zeit (0,5 bis 1,5 Sekunden) stehen und f&#228;hrt nicht mehr blind weiter. Er meldet &#8222;Zwilling abgeflogen, bitte zur&#252;cksetzen&#8220; und f&#228;hrt ruhig weiter, sobald er wieder die Bahn liest (sonst kurz sch&#252;tteln). Schneidet der Online-Gegner nur kurz eine Kurve, f&#228;hrt der Zwilling weiter; erst nach 1,5 Sekunden neben der Bahn zieht er an den Rand. Auf der Karte ist er jetzt der blasse Schatten des Online-Gegners, mit einer d&#252;nnen Linie, wenn beide auseinander liegen. Zeiten kommen immer vom Online-Gegner, die Runde des Zwillings steht nur klein darunter. Ohne Bahn (Ausdruck) steht der Zwilling. Lichtsignale: Scheinwerfer und Bremslicht schnell im Wechsel = abgeflogen; ruhig im Wechsel = wartet am Rand, der Gegner ist neben der Bahn; dunkel mit zwei kurzen Blitzen alle 2 Sekunden = wartet auf den Gegner; Doppelblitz beim Losfahren = es geht weiter. Neu: NPCs anderer Spieler erscheinen auf der Karte (hohl, mit Ring) und beim virtuellen Fahren mit Schild, ohne Kollision. In der Renn&#252;bersicht steht an jedem Auto &#8222;f&#228;hrt bei dir&#8220; oder &#8222;nur online&#8220;. Alle Mitspieler brauchen daf&#252;r diese Version.</li>
         <li>Online-R&#228;ume gibt es jetzt auch f&#252;r echte Rennen auf einer ausgedruckten Strecke (WIP): Beim Erstellen gibst du den Namen der Strecke an und, wenn du willst, ein Foto vom Handy. Beides sehen die Mitspieler im Raum. Das Foto wird vorher verkleinert, enth&#228;lt keine Ortsdaten und liegt nur so lange im Arbeitsspeicher des EU-Servers, wie es den Raum gibt. Wer virtuell f&#228;hrt, bekommt in so einem Raum einen Hinweis statt einer falschen Strecke. Der Mehrspieler-Knopf f&#252;hrt jetzt direkt zum Online-Mehrspieler, die Wege &#252;ber App und PC findest du unter Optionen &gt; Mehrspieler. Auf dem Handy im Querformat passt die Seite jetzt: alles Wichtige steht in der ersten Zeile, die Raumoptionen sind eingeklappt und die Kn&#246;pfe sind gr&#246;&#223;er.</li>
@@ -13239,6 +13292,7 @@
            Ankerpunkt, den der statische Verweis-Check von build.py braucht. -->
       <select id="sound-profile-2" style="display:none" aria-hidden="true"></select>
       <select id="sound-profile-3" style="display:none" aria-hidden="true"></select>
+      <select id="sound-profile-4" style="display:none" aria-hidden="true"></select>
       <div class="opt-row"><div class="opt-label">Motorlautstärke</div>
         <div class="opt-slider">
           <button type="button" data-step="-1" aria-label="weniger">&minus;</button>
@@ -14454,6 +14508,7 @@
         <button type="button" class="bind-player-btn sel" data-spieler="1">Spieler 1</button>
         <button type="button" class="bind-player-btn" data-spieler="2">Spieler 2</button>
         <button type="button" class="bind-player-btn" data-spieler="3">Spieler 3</button>
+        <button type="button" class="bind-player-btn" data-spieler="4">Spieler 4</button>
       </div>
       <table class="bind-table">
         <thead><tr><th>Aktion</th><th>Belegung</th><th></th></tr></thead>
@@ -17659,6 +17714,8 @@
     "Spieler 1": "Player 1",
     "Spieler 2": "Player 2",
     "Spieler 3": "Player 3",
+    "Spieler 4": "Player 4",
+    "4-Spieler-Modus auf einem Gerät (echtes Rennen): In der Garage gibt es jetzt zusätzlich die Rolle „Spieler 4“ mit eigenem 4. Controller, eigener Tastenbelegung, eigener Physik, eigenem Motorsound, eigenem Tank-/Reifen-/Schaden- und Boxenstopp-Stand, Zufallsevents und Frühstartprüfung. Der Vergleichsschirm im Cockpit zeigt mit Spieler 4 alle vier Autos nebeneinander (auf schmaleren Bildschirmen als 2x2-Raster).": "4-player mode on one device (real race): The garage now also offers the “Player 4” role with its own 4th controller, button bindings, physics, engine sound, fuel/tyre/damage/pit-stop state, random events and jump-start check. The cockpit comparison screen shows all four cars side by side (or as a 2x2 grid on narrower screens).",
     "Raum anzeigen": "Show room",
     "Größe der Haupttabs": "Size of the main tabs",
     "FAHREN, CHALLENGES, WLAN MEHRSPIELER, OPTIONEN. 100 % ist die bisherige Größe.": "DRIVE, CHALLENGES, WIFI MULTIPLAYER, OPTIONS. 100 % is the previous size.",
@@ -23585,6 +23642,8 @@
     "Spieler 1": "Jugador 1",
     "Spieler 2": "Jugador 2",
     "Spieler 3": "Jugador 3",
+    "Spieler 4": "Jugador 4",
+    "4-Spieler-Modus auf einem Gerät (echtes Rennen): In der Garage gibt es jetzt zusätzlich die Rolle „Spieler 4“ mit eigenem 4. Controller, eigener Tastenbelegung, eigener Physik, eigenem Motorsound, eigenem Tank-/Reifen-/Schaden- und Boxenstopp-Stand, Zufallsevents und Frühstartprüfung. Der Vergleichsschirm im Cockpit zeigt mit Spieler 4 alle vier Autos nebeneinander (auf schmaleren Bildschirmen als 2x2-Raster).": "Modo de 4 jugadores en un dispositivo (carrera real): el garaje ahora también ofrece el rol «Jugador 4» con su propio cuarto mando, asignación de botones, física, sonido de motor, estado de combustible/neumáticos/daños/boxes, eventos aleatorios y control de salida falsa. La pantalla comparativa del cockpit muestra los cuatro coches juntos (o en cuadrícula 2x2 en pantallas estrechas).",
     "Raum anzeigen": "Mostrar habitación",
     "Größe der Haupttabs": "Tamaño de las pestañas principales",
     "FAHREN, CHALLENGES, WLAN MEHRSPIELER, OPTIONEN. 100 % ist die bisherige Größe.": "CONDUCIR, RETOS, MULTIJUGADOR WIFI, OPCIONES. 100 % es el tamaño anterior.",
@@ -25574,8 +25633,8 @@
   }
 
   function rennPauseEingabenSperren() {
-    rennPause.gasWarten = { 1: true, 2: true, 3: true };
-    rennPause.steerWarten.add("p2"); rennPause.steerWarten.add("p3");
+    rennPause.gasWarten = { 1: true, 2: true, 3: true, 4: true };
+    rennPause.steerWarten.add("p2"); rennPause.steerWarten.add("p3"); rennPause.steerWarten.add("p4");
     for (const source of Object.values(SRC)) {
       if (source !== SRC.MACRO) {
         rennPause.inputWarten.add(source); rennPause.steerWarten.add(source);
@@ -30396,7 +30455,7 @@
   // PLATZ 3 hat eigene Felder in derselben Form. Erst beim ersten Aufruf gebaut (lazy), weil
   // Motorklasse und Zustandsobjekte in spaeteren Dateien stehen - ein Bau beim Laden waere die
   // temporale Todeszone.
-  const SPIELER_MAX = 3;
+  const SPIELER_MAX = 4;
   var zusatzCache = null;
   function zusatzPlatzNeu(nr) {
     let motor = null, belegung = null;
@@ -30487,24 +30546,24 @@
     for (const z of zusatzPlaetze()) if (z.car === car) return z.nr;
     return 0;
   }
-  // Farbe je Spieler (Cockpit, Derby-Balken): 1 gruen, 2 orange, 3 blau.
-  const SPIELER_FARBE = { 1: '#2ee06a', 2: '#ffb02e', 3: '#4db8ff' };
-  // Stereoseite je Zusatzspieler: 2 rechts wie bisher (PAN_ZWEI), 3 links. Spieler 1 bleibt
-  // bei zwei Spielern links; bei dreien teilen sich 1 und 3 die linke Seite nicht ganz.
+  // Farbe je Spieler (Cockpit, Derby-Balken): 1 gruen, 2 orange, 3 blau, 4 pink.
+  const SPIELER_FARBE = { 1: '#2ee06a', 2: '#ffb02e', 3: '#4db8ff', 4: '#ff5ea8' };
+  // Stereoseite je Zusatzspieler: 2 rechts wie bisher (PAN_ZWEI), 3 leicht links, 4 leicht rechts.
   function spielerPan(nr) {
     if (nr === 2) return typeof PAN_ZWEI !== 'undefined' ? PAN_ZWEI : 0.55;
     if (nr === 3) return -0.25;
+    if (nr === 4) return 0.25;
     return 0;
   }
   function motorVon(wer) { return wer >= 2 ? zusatzPlatz(wer).motor : physEngine; }
   function spielerRolle(nr) { return nr === 1 ? 'player' : 'player' + nr; }
-  // Der Platz zu einer Garagenrolle ('player2', 'player3'), sonst null.
+  // Der Platz zu einer Garagenrolle ('player2', 'player3', 'player4'), sonst null.
   function zusatzPlatzVonRolle(role) {
     const m = /^player([2-9])$/.exec(role || '');
     return m ? zusatzPlatz(Number(m[1])) : null;
   }
-  // Tonhoehe des Rundengongs je Spieler: 2 wie bisher hoeher, 3 dazwischen.
-  function spielerTonHoehe(nr) { return nr === 2 ? 1.5 : nr === 3 ? 1.25 : 1; }
+  // Tonhoehe des Rundengongs je Spieler: 1=1.0, 3=1.25, 2=1.5, 4=1.75.
+  function spielerTonHoehe(nr) { return nr === 2 ? 1.5 : nr === 3 ? 1.25 : nr === 4 ? 1.75 : 1; }
   // Einstellungen von Auto 1 auf einen Zusatzmotor (dieselbe Regel wie physEngine2Abgleichen:
   // Werte kopieren, die Gangtabelle als eigene Objekte).
   function zusatzMotorAbgleichen(m) {
@@ -32786,11 +32845,17 @@
     // Teil der Bedingung steht mit dabei, weil er nicht zu erraten ist - waehrend man auf
     // der Bremse steht, beginnt der Service nicht (Math.abs(p2Throttle) < 0.1, dieselbe
     // Regel wie bei Auto 1).
-    // ---- DIE DRITTE SPALTE (v0.9.17): nur, wenn Spieler 3 ein Auto hat ----------------
+    // ---- DRITTE UND VIERTE SPALTE (v0.9.17 / v1.9.48): nur, wenn Spieler 3 bzw. 4 ein Auto haben ----
     const z3 = typeof zusatzPlatz === 'function' ? zusatzPlatz(3) : null;
+    const z4 = typeof zusatzPlatz === 'function' ? zusatzPlatz(4) : null;
     const drei = !!(zweiSpieler && z3 && z3.car);
+    const vier = !!(zweiSpieler && z4 && z4.car);
+    const spalten = 2 + (drei ? 1 : 0) + (vier ? 1 : 0);
     const gitter = $('race-p2screen') ? $('race-p2screen').querySelector('.vgl-grid') : null;
-    if (gitter) gitter.classList.toggle('drei', drei);
+    if (gitter) {
+      gitter.classList.toggle('drei', spalten === 3);
+      gitter.classList.toggle('vier', spalten >= 4);
+    }
     if ($('vgl3-spalte')) $('vgl3-spalte').hidden = !drei;
     if (drei) {
       vglSpalte('vgl3', z3.car, z3.motor, z3.tank.stand, z3.schaden.wert);
@@ -32799,21 +32864,31 @@
       if (r3z) r3z.textContent = t('Runde') + ' ' + runden3.length;
       vglZeiten('vgl3', runden3);
     }
+    if ($('vgl4-spalte')) $('vgl4-spalte').hidden = !vier;
+    if (vier) {
+      vglSpalte('vgl4', z4.car, z4.motor, z4.tank.stand, z4.schaden.wert);
+      const runden4 = (z4.car.race && z4.car.race.laps) || [];
+      const r4z = $('vgl4-runde');
+      if (r4z) r4z.textContent = t('Runde') + ' ' + runden4.length;
+      vglZeiten('vgl4', runden4);
+    }
     const fuss = $('p2s-fuss');
-    // Steht Spieler 3 gerade in der Box, gehoert die Fusszeile ihm (Spieler 2 hat Vorrang).
-    const box3 = drei && lage === 'aus' && z3.box.lage !== 'aus';
-    if (fuss && box3) {
-      if (z3.box.lage === 'angefordert') {
+    // Steht Spieler 3 oder 4 gerade in der Box, gehoert die Fusszeile ihm (Spieler 2 hat Vorrang).
+    const zBox = lage === 'aus'
+      ? ((drei && z3.box.lage !== 'aus') ? z3 : (vier && z4.box.lage !== 'aus') ? z4 : null)
+      : null;
+    if (fuss && zBox) {
+      if (zBox.box.lage === 'angefordert') {
         fuss.textContent = t('P{n} Boxenstopp: bremsen und anhalten – {a} km/h, nötig unter {b}, dann Finger vom Gas.')
-          .replace('{n}', 3)
-          .replace('{a}', Math.round(Math.abs(z3.motor.state.speedKmh) * TACHO_SCALE))
+          .replace('{n}', zBox.nr)
+          .replace('{a}', Math.round(Math.abs(zBox.motor.state.speedKmh) * TACHO_SCALE))
           .replace('{b}', Math.round(PIT_STANDSTILL_KMH * TACHO_SCALE));
       } else {
         const offen = [];
-        if (z3.tank.stand < 100 - 0.05) offen.push('tankt');
-        if (z3.schaden.wert > 0.05) offen.push('repariert');
-        fuss.textContent = z3.box.fertig ? 'P3 Boxenstopp: fertig, losfahren!'
-          : 'P3 Boxenstopp: ' + (offen.join(', ') || 'Standzeit laeuft');
+        if (zBox.tank.stand < 100 - 0.05) offen.push('tankt');
+        if (zBox.schaden.wert > 0.05) offen.push('repariert');
+        fuss.textContent = zBox.box.fertig ? ('P' + zBox.nr + ' Boxenstopp: fertig, losfahren!')
+          : ('P' + zBox.nr + ' Boxenstopp: ' + (offen.join(', ') || 'Standzeit laeuft'));
       }
     } else if (fuss) {
       if (!zweiSpieler) {
@@ -32834,7 +32909,7 @@
           ? 'P2 Boxenstopp: fertig, losfahren!'
           : 'P2 Boxenstopp: ' + (offen.join(', ') || 'Standzeit laeuft');
       } else {
-        fuss.textContent = drei ? 'Boxenstopp: jede Spalte f\u00fcr ihr Auto.'
+        fuss.textContent = (drei || vier) ? 'Boxenstopp: jede Spalte f\u00fcr ihr Auto.'
           : 'Boxenstopp: links f\u00fcr Auto 1, rechts f\u00fcr Auto 2.';
       }
     }
@@ -32852,6 +32927,7 @@
     if (typeof pitKachelStand === 'function') wahlZeigen('vgl1', pitKachelStand());
     if (typeof pitKachelStand2 === 'function') wahlZeigen('vgl2', pitKachelStand2());
     if (drei && typeof pitKachelStandVon === 'function') wahlZeigen('vgl3', pitKachelStandVon(z3));
+    if (vier && typeof pitKachelStandVon === 'function') wahlZeigen('vgl4', pitKachelStandVon(z4));
     ['vgl2-act-tyre', 'vgl2-act-fuel'].forEach((id) => {
       if ($(id)) $(id).disabled = !zweiSpieler || !car2;
     });
@@ -32875,6 +32951,12 @@
       const opt3 = sel3 ? sel3.options[sel3.selectedIndex] : null;
       ton3.textContent = opt3 ? motorNamen(opt3) : 'Motor';
     }
+    const ton4 = $('vgl4-act-sound-txt');
+    if (ton4 && vier) {
+      const sel4 = $('sound-profile-4');
+      const opt4 = sel4 ? sel4.options[sel4.selectedIndex] : null;
+      ton4.textContent = opt4 ? motorNamen(opt4) : 'Motor';
+    }
   }
 
   // Die vier Wahlkacheln: Auto 1 ueber DIESELBEN Funktionen wie LB/RB, Auto 2 ueber seine.
@@ -32884,7 +32966,9 @@
    ['vgl2-act-tyre', () => pitMischungWeiter2()],
    ['vgl2-act-fuel', () => tankZiel2Weiter()],
    ['vgl3-act-tyre', () => pitMischungWeiterVon(zusatzPlatz(3))],
-   ['vgl3-act-fuel', () => tankZielWeiterVon(zusatzPlatz(3))]].forEach(([id, fn]) => {
+   ['vgl3-act-fuel', () => tankZielWeiterVon(zusatzPlatz(3))],
+   ['vgl4-act-tyre', () => pitMischungWeiterVon(zusatzPlatz(4))],
+   ['vgl4-act-fuel', () => tankZielWeiterVon(zusatzPlatz(4))]].forEach(([id, fn]) => {
     if ($(id)) $(id).addEventListener('click', () => { fn(); p2ScreenRender(); });
   });
   // Die zwei Knoepfe fuer Auto 1 leiten auf die vorhandenen weiter, statt ihre Wirkung zu
@@ -32914,7 +32998,7 @@
   // Ein Klon von #sound-profile ist deshalb die ganze Datenhaltung: unsichtbar im DOM,
   // aber mit denselben <option>-Eintraegen und derselben Vorgabe wie Auto 1s Regler, bis
   // der Nutzer hier zum ersten Mal etwas anderes waehlt.
-  for (const id of ['sound-profile-2', 'sound-profile-3']) {
+  for (const id of ['sound-profile-2', 'sound-profile-3', 'sound-profile-4']) {
     if ($('sound-profile') && $(id) && !$(id).options.length) {
       $(id).innerHTML = $('sound-profile').innerHTML;
       $(id).value = $('sound-profile').value;
@@ -32925,6 +33009,9 @@
   }
   if ($('vgl3-act-sound')) {
     $('vgl3-act-sound').addEventListener('click', (e) => vglMotorBlaettern(e, 3));
+  }
+  if ($('vgl4-act-sound')) {
+    $('vgl4-act-sound').addEventListener('click', (e) => vglMotorBlaettern(e, 4));
   }
   function vglMotorBlaettern(e, nr) {
     {
@@ -34619,7 +34706,7 @@
       // v1.2.4: hat ein Zusatzspieler ein eigenes Preset, ist dessen Abstimmung nach einer Aenderung neu zu rechnen -
       // gesammelt nach 250 ms, damit ein gezogener Schieber nicht bei jedem Schritt alle Regler zweimal setzt.
       const eigen = typeof window.__spielerPreset === 'function'
-        && [2, 3].some((n) => window.__spielerPreset(n));
+        && [2, 3, 4].some((n) => window.__spielerPreset(n));
       if (!eigen) { physEngine2Abgleichen(); return; }
       if (typeof window.__presetSchnappLeeren === 'function') window.__presetSchnappLeeren();
       clearTimeout(abgleichUhr);
@@ -36823,7 +36910,7 @@
   function kAutos() {
     try { return garage.filter((c) => c.device); } catch (e) { return []; }
   }
-  const K_ROLLE = { player: 'Steuern', player2: 'Spieler 2', player3: 'Spieler 3', ghost: 'NPC',
+  const K_ROLLE = { player: 'Steuern', player2: 'Spieler 2', player3: 'Spieler 3', player4: 'Spieler 4', ghost: 'NPC',
                     safetycar: 'Safety Car', challenger: 'Challenger', reinig: 'Reinigungsfahrzeug (WIP)', none: 'Aus' };
   function kPunkt(farbe, text) {
     const s = document.createElement('span');
@@ -66876,8 +66963,8 @@
   // also 75 % der Hoechstgeschwindigkeit, und damit wurde praktisch kein Fruehstart erkannt.
   const FRUEHSTART_KMH = 3 / REAL_SCALE, FRUEHSTART_STRAFE_MS = 2000, FRUEHSTART_BREMSE = 0.6;
   const fruehstart = { 1: { frueh: false, warten: false, bis: 0 }, 2: { frueh: false, warten: false, bis: 0 },
-                      3: { frueh: false, warten: false, bis: 0 } };
-  const FRUEH_SPIELER = [1, 2, 3];
+                      3: { frueh: false, warten: false, bis: 0 }, 4: { frueh: false, warten: false, bis: 0 } };
+  const FRUEH_SPIELER = [1, 2, 3, 4];
   let fruehstartTimer = null;
   function fruehstartTempo(w) {
     try { return Math.abs(motorVon(w).state.speedKmh || 0); } catch (e) { return 0; }
@@ -81057,16 +81144,16 @@
   // var und nicht let: diese drei werden aus 40/70/90 gelesen (Physik, applySurface, ghostTick), und
   // ein let wuerde einen fruehen Aufruf in der temporalen Todeszone werfen lassen.
   var zevAktiv = null;                 // das laufende Bereichs-Event oder null
-  var zevVerbrauch = [1, 1, 1, 1];     // Verbrauchsfaktor je Spieler (Tank-Leck: 2)
-  var zevSpBereich = [0, 0, 0, 0];     // je Spieler: 0 frei, 1 verschmutzt/nass, 2 Oel
+  var zevVerbrauch = [1, 1, 1, 1, 1];     // Verbrauchsfaktor je Spieler (Tank-Leck: 2)
+  var zevSpBereich = [0, 0, 0, 0, 0];     // je Spieler: 0 frei, 1 verschmutzt/nass, 2 Oel
   function zevSpNeu() {
     return { drinSeit: null, ueberSeit: null, bestraft: false,
              teilePhase: 0, teileBest: -1, teileDrauf: false, letzteKachel: -1 };
   }
   var zev = {
     plan: null, i: 0, gruen: null,
-    sp: { 1: zevSpNeu(), 2: zevSpNeu(), 3: zevSpNeu() },
-    strafe: { 1: { offen: 0, zeitMs: 0, ab: 0 }, 2: { offen: 0, zeitMs: 0, ab: 0 }, 3: { offen: 0, zeitMs: 0, ab: 0 } },
+    sp: { 1: zevSpNeu(), 2: zevSpNeu(), 3: zevSpNeu(), 4: zevSpNeu() },
+    strafe: { 1: { offen: 0, zeitMs: 0, ab: 0 }, 2: { offen: 0, zeitMs: 0, ab: 0 }, 3: { offen: 0, zeitMs: 0, ab: 0 }, 4: { offen: 0, zeitMs: 0, ab: 0 } },
     karte: null, banner: '', bannerArt: '', ansageLog: [], nrs: [],
   };
 
@@ -81149,7 +81236,7 @@
   // Rennende: laufendes Event still beenden, offene Durchfahrtsstrafen werden Zeitstrafen.
   function zevRennende() {
     if (zevAktiv !== null) zevEnde('rennende');
-    for (const nr of [1, 2, 3]) {
+    for (const nr of [1, 2, 3, 4]) {
       const s = zev.strafe[nr];
       if (s.offen > 0) {
         s.zeitMs += s.offen * ZEV_STRAFE_ZEIT_S * 1000;
@@ -81158,13 +81245,13 @@
         s.offen = 0;
       }
     }
-    for (let nr = 1; nr <= 3; nr++) zevVerbrauch[nr] = 1;
+    for (let nr = 1; nr <= 4; nr++) zevVerbrauch[nr] = 1;
     zev.plan = null; zev.gruen = null;
     zevBannerMalen(true);
   }
   function zevAllesZurueck() {
     if (zevAktiv !== null) zevEnde('reset');
-    for (let nr = 1; nr <= 3; nr++) {
+    for (let nr = 1; nr <= 4; nr++) {
       zevVerbrauch[nr] = 1;
       zev.strafe[nr].offen = 0; zev.strafe[nr].zeitMs = 0; zev.strafe[nr].ab = 0;
       zev.sp[nr] = zevSpNeu();
@@ -81310,7 +81397,7 @@
     zevAktiv = { art: e.art, ab: jetzt, bis: jetzt + Math.max(1000, e.dauerMs || 0), sektor: b.sektor,
                  zahl: b.zahl, kacheln: b.kacheln, maske: e.art === 'teile' ? null : b.maske,
                  teil, seite, farbe: ZEV_FARBE[e.art] };
-    for (let nr = 1; nr <= 3; nr++) zev.sp[nr] = zevSpNeu();
+    for (let nr = 1; nr <= 4; nr++) zev.sp[nr] = zevSpNeu();
     zev.karte = zevKartenInfoBauen();
     zevBereichTick(jetzt);
     const k = zevSektorWort(zevAktiv);
@@ -81329,7 +81416,7 @@
     zevAktiv = null;
     zev.karte = null;
     // Spieler zurueck auf die Oberflaeche des Wetters.
-    for (let nr = 1; nr <= 3; nr++) {
+    for (let nr = 1; nr <= 4; nr++) {
       if (zevSpBereich[nr] !== 0) { zevSpBereich[nr] = 0; zevOberflaecheSpieler(nr); }
     }
     if (grund === 'zeit') {
@@ -85934,11 +86021,14 @@
   // BESTELLT: "Spieler 1 und Spieler 2 sollen verschiedene Motorsounds haben duerfen."
   // #sound-profile-2 existiert erst, sobald 50-drive.js ihn geklont hat - dieselbe
   // Absicherung wie ueberall, wo eine Datei auf eine andere angewiesen ist.
-  if ($('sound-profile-3')) {
-    $('sound-profile-3').addEventListener('change', () => {
-      const z = zusatzPlatz(3);
-      if (typeof zweiSpieler !== 'undefined' && zweiSpieler && z.stimme.nodes) stimmeStartenVon(z);
-    });
+  for (let nr = 3; nr <= SPIELER_MAX; nr++) {
+    const selN = $('sound-profile-' + nr);
+    if (selN) {
+      selN.addEventListener('change', () => {
+        const z = zusatzPlatz(nr);
+        if (typeof zweiSpieler !== 'undefined' && zweiSpieler && z && z.stimme.nodes) stimmeStartenVon(z);
+      });
+    }
   }
   if ($('sound-profile-2')) {
     $('sound-profile-2').addEventListener('change', () => {
@@ -87816,7 +87906,7 @@
   }
 
   function rennstandSpielerNr(role) {
-    return role === 'player' ? 1 : role === 'player2' ? 2 : role === 'player3' ? 3 : 0;
+    return role === 'player' ? 1 : role === 'player2' ? 2 : role === 'player3' ? 3 : role === 'player4' ? 4 : 0;
   }
 
   function rennstandClipFolge(rows, runde, ergebnis = false) {
@@ -88943,7 +89033,7 @@
       if (!rennintroAn) rennintroAbbrechen();
     });
   }
-  // Nur lokale Fahrer 1-3; keine neue WLAN-Ereignissynchronisierung.
+  // Nur lokale Fahrer 1-4; keine neue WLAN-Ereignissynchronisierung.
   const rennEreignisAn = { damage: false, pit: false, penalty: false };
   let rennEreignisGrenze = 30;
   const rennEreignisLatch = new Map(), rennEreignisBuffers = {}, rennEreignisLaden = {};
@@ -88958,7 +89048,7 @@
     return z && z.car || null;
   }
   function rennEreignisIdentitaet(nr) {
-    if (![1, 2, 3].includes(nr)) return null;
+    if (![1, 2, 3, 4].includes(nr)) return null;
     const car = rennEreignisAuto(nr);
     if (!car) return null;
     const farbe = carColor(car);
@@ -88967,7 +89057,7 @@
   }
   function rennEreignisReset() { rennEreignisLatch.clear(); }
   function rennEreignisSchadenErholen() {
-    for (const nr of [1, 2, 3]) {
+    for (const nr of [1, 2, 3, 4]) {
       const car = rennEreignisAuto(nr), latch = rennEreignisLatch.get(nr);
       if (!car || (latch && (latch.car !== car || 100 - schadenVon(nr) >= Math.min(100, rennEreignisGrenze + 8)))) {
         rennEreignisLatch.delete(nr);
@@ -90855,6 +90945,7 @@
     { id: 'player', name: 'Spieler 1', kurz: 'SPIELER 1' },
     { id: 'player2', name: 'Spieler 2', kurz: 'SPIELER 2' },
     { id: 'player3', name: 'Spieler 3', kurz: 'SPIELER 3' },
+    { id: 'player4', name: 'Spieler 4', kurz: 'SPIELER 4' },
     // v1.0 BESTELLT: "Safetycar-Funktion (experimentell): neben 'Ghost' kann ich Safetycar
     // einstellen." Hoechstens eines - wie die Spielerrollen. Vor "Ghost", damit der Pfeil von
     // Ghost wie bisher zu "Aus" fuehrt.
@@ -102358,13 +102449,14 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       const pool = gemappt.length ? gemappt : sortiert;
       let best = pool[0] || null;
       pool.forEach((p) => { if (best && (p.timestamp || 0) > (best.timestamp || 0)) best = p; });
-      return { p1: best, p2: null, p3: null };
+      return { p1: best, p2: null, p3: null, p4: null };
     }
     const a = sortiert[0] || null;
     const b = sortiert.length > 1 ? sortiert[1] : null;
-    // Das dritte Pad faehrt Spieler 3 (v0.9.17). Tauschen dreht nur 1 und 2 um.
+    // Das dritte Pad faehrt Spieler 3 (v0.9.17), das vierte Spieler 4 (v1.9.48). Tauschen dreht nur 1 und 2 um.
     const c = sortiert.length > 2 ? sortiert[2] : null;
-    return padTauschen && a && b ? { p1: b, p2: a, p3: c } : { p1: a, p2: b, p3: c };
+    const d = sortiert.length > 3 ? sortiert[3] : null;
+    return padTauschen && a && b ? { p1: b, p2: a, p3: c, p4: d } : { p1: a, p2: b, p3: c, p4: d };
   }
 
   // ---- Die Bedienung der Kachel "2 Spieler" ---------------------------------------
@@ -102391,6 +102483,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         ? 'Kein Controller erkannt.'
         : 'Auto 1: ' + nenn(spieler.p1) + ' — Auto 2: ' + nenn(spieler.p2)
           + (spieler.p3 || zusatzPlatz(3).car ? ' — Auto 3: ' + nenn(spieler.p3) : '')
+          + (spieler.p4 || (zusatzPlatz(4) && zusatzPlatz(4).car) ? ' — Auto 4: ' + nenn(spieler.p4) : '')
           + (sortiert.length === 1 ? ' (nur ein Controller erkannt)' : '');
     }
     const autoZeile = $('zwei-autos');
@@ -102398,8 +102491,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       const eins = playerCar ? garageLabel(playerCar) : 'keins';
       const zwei = playerCar2 ? garageLabel(playerCar2) : 'keins';
       const drei = zusatzPlatz(3).car ? ' — Auto 3: ' + garageLabel(zusatzPlatz(3).car) : '';
+      const vier = zusatzPlatz(4) && zusatzPlatz(4).car ? ' — Auto 4: ' + garageLabel(zusatzPlatz(4).car) : '';
       autoZeile.textContent = zweiSpieler
-        ? 'Auto 1: ' + eins + ' — Auto 2: ' + zwei + drei
+        ? 'Auto 1: ' + eins + ' — Auto 2: ' + zwei + drei + vier
           + (playerCar2 ? '' : ' (in der Garage einem Auto die Rolle "Spieler 2" geben)')
         : 'Der Modus ist aus.';
     }
@@ -136913,7 +137007,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     if (!window.OMEGA_TEST || !OMEGA_TEST.garagenZeileProbe) {
       return { skip: true, mass: 'garagenZeileProbe nicht vorhanden' };
     }
-    const SOLL = ['player', 'player2', 'player3', 'safetycar', 'reinig', 'online', 'ghost', 'none'];
+    const SOLL = ['player', 'player2', 'player3', 'player4', 'safetycar', 'reinig', 'online', 'ghost', 'none'];
     const aus = OMEGA_TEST.garagenZeileProbe({ zwei: false });
     const an = OMEGA_TEST.garagenZeileProbe({ zwei: true, role: 'player2' });
     const maengel = [];
@@ -161331,6 +161425,57 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });
+
+  // ---- v1.9.48: 4-Spieler-Modus auf einem Geraet (echtes Rennen) ----
+  stAdd('4-Spieler-Modus v1.9.48: SPIELER_MAX=4, Rolle player4, 4. Controller, Vergleichsschirm (4 Spalten), Motorwahl, Pause, Fruehstart & Zufallsevents', () => {
+    const f = [];
+    const merkZwei = zweiSpieler;
+    const z2 = zusatzPlatz(2), z3 = zusatzPlatz(3), z4 = zusatzPlatz(4);
+    const merkC2 = z2.car, merkC3 = z3.car, merkC4 = z4.car;
+    const merkB4 = z4.box.lage;
+    const origPads = navigator.getGamepads;
+    try {
+      if (SPIELER_MAX !== 4) f.push('SPIELER_MAX=' + SPIELER_MAX);
+      if (!z4 || zusatzPlatzVonRolle('player4') !== z4) f.push('zusatzPlatzVonRolle(player4) fehlt');
+      if (!SPIELER_FARBE[4]) f.push('SPIELER_FARBE[4] fehlt');
+      if (spielerPan(4) === spielerPan(3) || spielerTonHoehe(4) === spielerTonHoehe(2)) f.push('Pan/Gong nicht eindeutig');
+      if (!GAR_ROLLEN.some((r) => r.id === 'player4')) f.push('player4 fehlt in GAR_ROLLEN');
+      if (K_ROLLE.player4 !== 'Spieler 4') f.push('K_ROLLE.player4=' + K_ROLLE.player4);
+      if (rennstandSpielerNr('player4') !== 4) f.push('rennstandSpielerNr(player4)=' + rennstandSpielerNr('player4'));
+      if (!$('sound-profile-4') || !$('sound-profile-4').options.length) f.push('sound-profile-4 fehlt oder leer');
+      if (!document.querySelector('.bind-player-btn[data-spieler="4"]')) f.push('Tastenbelegung Button Spieler 4 fehlt');
+      if (!SICHERUNG_EXTRA.includes('sound-profile-4')) f.push('sound-profile-4 fehlt in SICHERUNG_EXTRA');
+      if (!fruehstart[4] || !FRUEH_SPIELER.includes(4)) f.push('fruehstart[4] fehlt');
+      if (!zev.sp[4] || !zev.strafe[4] || zevVerbrauch.length < 5 || zevSpBereich.length < 5) f.push('Zufallsevents Platz 4 fehlt');
+
+      // 4 Controller -> p1..p4 sauber zugeordnet
+      zweiSpieler = true;
+      const mkPad = (i) => ({ id: 'Pad-' + i, index: i, mapping: 'standard', connected: true, axes: [0, 0, 0, 0], buttons: [] });
+      navigator.getGamepads = () => [mkPad(0), mkPad(1), mkPad(2), mkPad(3)];
+      const sp = padsFuerSpieler();
+      if (!sp.p4 || sp.p4.id !== 'Pad-3') f.push('4. Pad nicht auf p4: ' + (sp.p4 && sp.p4.id));
+
+      // Vergleichsschirm mit 4 Autos: Spalte 4 sichtbar, Klasse .vier aktiv, Boxenstopp-Fusszeile P4
+      const fakeCar = (nr) => ({ device: { id: 'p4-test-' + nr }, role: nr === 1 ? 'player' : 'player' + nr, alias: 'Auto ' + nr, rx: { battery: 90 }, race: { laps: [{ ms: 9000 + nr * 100 }] } });
+      z2.car = fakeCar(2); z3.car = fakeCar(3); z4.car = fakeCar(4);
+      z4.box.lage = 'service';
+      p2ScreenRender();
+      const gitter = $('race-p2screen').querySelector('.vgl-grid');
+      if (!gitter.classList.contains('vier') || gitter.classList.contains('drei')) f.push('vgl-grid Klassen: ' + gitter.className);
+      if ($('vgl4-spalte').hidden) f.push('vgl4-spalte versteckt');
+      if ($('vgl4-name').textContent !== 'Auto 4') f.push('vgl4-name=' + $('vgl4-name').textContent);
+      if (!/P4 Boxenstopp/.test($('p2s-fuss').textContent)) f.push('P4 Fusszeile: ' + $('p2s-fuss').textContent);
+      if (rennEreignisIdentitaet(4) === null) f.push('rennEreignisIdentitaet(4) null');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 220)); }
+    finally {
+      navigator.getGamepads = origPads;
+      z2.car = merkC2; z3.car = merkC3; z4.car = merkC4;
+      z4.box.lage = merkB4;
+      zweiSpieler = merkZwei;
+      p2ScreenRender();
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'SPIELER_MAX=4, player4, p4-Pad, 4-Spalten-Cockpit, Motor/Pause/Fruehstart/Events ok' };
+  });
   // ============================== HOME ==============================
   // Der Schirm beim Laden, erreichbar ueber das Logo. Die Zahl der Einstellungen wird
   // zur Laufzeit gezaehlt, damit sie nicht veraltet.
@@ -172012,8 +172157,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   //      Rennmodus"). Eine benannte Ausnahme mit Grund - und kein aufgeweiteter Selektor,
   //      der nebenbei sess-plot-pick mitnehmen wuerde.
   const SICHERUNG_REITER = ['tab-options', 'tab-control'];
-  // v0.9.27: die Motorwahl von Auto 2 und 3 (nur noch in der Garage, ausserhalb der .opt-row).
-  const SICHERUNG_EXTRA = ['race-mode', 'mp-force-preset', 'grid-selbst', 'sound-profile-2', 'sound-profile-3'];
+  // v0.9.27/v1.9.48: die Motorwahl von Auto 2, 3 und 4 (nur noch in der Garage, ausserhalb der .opt-row).
+  const SICHERUNG_EXTRA = ['race-mode', 'mp-force-preset', 'grid-selbst', 'sound-profile-2', 'sound-profile-3', 'sound-profile-4'];
 
   function sicherungRegler() {
     // .opt-row sind die Abstimmungs- und Rennregler, .mw-row die Motorwerkstatt-Regler
@@ -180115,7 +180260,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     let eigene = false;
     try {
       const cfg = JSON.parse(localStorage.getItem('chc.auto.v1') || '{}') || {};
-      for (const id of ['sound-profile', 'sound-profile-2', 'sound-profile-3']) {
+      for (const id of ['sound-profile', 'sound-profile-2', 'sound-profile-3', 'sound-profile-4']) {
         if (typeof cfg[id] === 'string' && cfg[id] && cfg[id] !== ECHT_TON_STANDARD.motor) eigene = true;
       }
       const g = localStorage.getItem('chc.gearbox.v1');
@@ -180154,7 +180299,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   // wurde (#sound-modus = Eigene, ausgeblendete Datenhaltung); "Passend zum Auto" waehlen gibt es wieder frei.
   const ECHT_MOTORTON_STORE = 'omegasim-echt-motorton';
   const ECHT_MW_PRAEFIX = 'mwslot:';
-  const ECHT_MOTORTON_PROFILE = ['sound-profile', 'sound-profile-2', 'sound-profile-3'];
+  const ECHT_MOTORTON_PROFILE = ['sound-profile', 'sound-profile-2', 'sound-profile-3', 'sound-profile-4'];
   const echtMwGerechnet = {};   // Name -> JSON der Werte, aus denen die Baender gerade gerechnet sind
   const echtMwLaeuft = {};      // Name -> Versprechen der laufenden Rechnung
   const echtMwFehler = {};      // Name -> JSON der Werte, deren Rechnung scheiterte (kein Dauerlauf je Sekunde)
@@ -180279,7 +180424,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     const karte = echtMotortonKarte();
     const gearboxFrei = echtTonModus() === 'modell';
     let geaendert = false;
-    for (let nr = 1; nr <= 3; nr++) {
+    for (let nr = 1; nr <= (typeof SPIELER_MAX === 'number' ? SPIELER_MAX : 4); nr++) {
       const car = echtTonAuto(nr);
       if (!car) continue;
       const modell = carModellWert(car.modellId);

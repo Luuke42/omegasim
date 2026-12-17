@@ -238,7 +238,7 @@
   }
 
   function rennstandSpielerNr(role) {
-    return role === 'player' ? 1 : role === 'player2' ? 2 : role === 'player3' ? 3 : 0;
+    return role === 'player' ? 1 : role === 'player2' ? 2 : role === 'player3' ? 3 : role === 'player4' ? 4 : 0;
   }
 
   function rennstandClipFolge(rows, runde, ergebnis = false) {

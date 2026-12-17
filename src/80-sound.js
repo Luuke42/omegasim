@@ -2397,11 +2397,14 @@
   // BESTELLT: "Spieler 1 und Spieler 2 sollen verschiedene Motorsounds haben duerfen."
   // #sound-profile-2 existiert erst, sobald 50-drive.js ihn geklont hat - dieselbe
   // Absicherung wie ueberall, wo eine Datei auf eine andere angewiesen ist.
-  if ($('sound-profile-3')) {
-    $('sound-profile-3').addEventListener('change', () => {
-      const z = zusatzPlatz(3);
-      if (typeof zweiSpieler !== 'undefined' && zweiSpieler && z.stimme.nodes) stimmeStartenVon(z);
-    });
+  for (let nr = 3; nr <= SPIELER_MAX; nr++) {
+    const selN = $('sound-profile-' + nr);
+    if (selN) {
+      selN.addEventListener('change', () => {
+        const z = zusatzPlatz(nr);
+        if (typeof zweiSpieler !== 'undefined' && zweiSpieler && z && z.stimme.nodes) stimmeStartenVon(z);
+      });
+    }
   }
   if ($('sound-profile-2')) {
     $('sound-profile-2').addEventListener('change', () => {

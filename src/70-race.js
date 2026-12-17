@@ -516,8 +516,8 @@
   // also 75 % der Hoechstgeschwindigkeit, und damit wurde praktisch kein Fruehstart erkannt.
   const FRUEHSTART_KMH = 3 / REAL_SCALE, FRUEHSTART_STRAFE_MS = 2000, FRUEHSTART_BREMSE = 0.6;
   const fruehstart = { 1: { frueh: false, warten: false, bis: 0 }, 2: { frueh: false, warten: false, bis: 0 },
-                      3: { frueh: false, warten: false, bis: 0 } };
-  const FRUEH_SPIELER = [1, 2, 3];
+                      3: { frueh: false, warten: false, bis: 0 }, 4: { frueh: false, warten: false, bis: 0 } };
+  const FRUEH_SPIELER = [1, 2, 3, 4];
   let fruehstartTimer = null;
   function fruehstartTempo(w) {
     try { return Math.abs(motorVon(w).state.speedKmh || 0); } catch (e) { return 0; }

@@ -1757,6 +1757,7 @@
     { id: 'player', name: 'Spieler 1', kurz: 'SPIELER 1' },
     { id: 'player2', name: 'Spieler 2', kurz: 'SPIELER 2' },
     { id: 'player3', name: 'Spieler 3', kurz: 'SPIELER 3' },
+    { id: 'player4', name: 'Spieler 4', kurz: 'SPIELER 4' },
     // v1.0 BESTELLT: "Safetycar-Funktion (experimentell): neben 'Ghost' kann ich Safetycar
     // einstellen." Hoechstens eines - wie die Spielerrollen. Vor "Ghost", damit der Pfeil von
     // Ghost wie bisher zu "Aus" fuehrt.
@@ -13260,13 +13261,14 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       const pool = gemappt.length ? gemappt : sortiert;
       let best = pool[0] || null;
       pool.forEach((p) => { if (best && (p.timestamp || 0) > (best.timestamp || 0)) best = p; });
-      return { p1: best, p2: null, p3: null };
+      return { p1: best, p2: null, p3: null, p4: null };
     }
     const a = sortiert[0] || null;
     const b = sortiert.length > 1 ? sortiert[1] : null;
-    // Das dritte Pad faehrt Spieler 3 (v0.9.17). Tauschen dreht nur 1 und 2 um.
+    // Das dritte Pad faehrt Spieler 3 (v0.9.17), das vierte Spieler 4 (v1.9.48). Tauschen dreht nur 1 und 2 um.
     const c = sortiert.length > 2 ? sortiert[2] : null;
-    return padTauschen && a && b ? { p1: b, p2: a, p3: c } : { p1: a, p2: b, p3: c };
+    const d = sortiert.length > 3 ? sortiert[3] : null;
+    return padTauschen && a && b ? { p1: b, p2: a, p3: c, p4: d } : { p1: a, p2: b, p3: c, p4: d };
   }
 
   // ---- Die Bedienung der Kachel "2 Spieler" ---------------------------------------
@@ -13293,6 +13295,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         ? 'Kein Controller erkannt.'
         : 'Auto 1: ' + nenn(spieler.p1) + ' — Auto 2: ' + nenn(spieler.p2)
           + (spieler.p3 || zusatzPlatz(3).car ? ' — Auto 3: ' + nenn(spieler.p3) : '')
+          + (spieler.p4 || (zusatzPlatz(4) && zusatzPlatz(4).car) ? ' — Auto 4: ' + nenn(spieler.p4) : '')
           + (sortiert.length === 1 ? ' (nur ein Controller erkannt)' : '');
     }
     const autoZeile = $('zwei-autos');
@@ -13300,8 +13303,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       const eins = playerCar ? garageLabel(playerCar) : 'keins';
       const zwei = playerCar2 ? garageLabel(playerCar2) : 'keins';
       const drei = zusatzPlatz(3).car ? ' — Auto 3: ' + garageLabel(zusatzPlatz(3).car) : '';
+      const vier = zusatzPlatz(4) && zusatzPlatz(4).car ? ' — Auto 4: ' + garageLabel(zusatzPlatz(4).car) : '';
       autoZeile.textContent = zweiSpieler
-        ? 'Auto 1: ' + eins + ' — Auto 2: ' + zwei + drei
+        ? 'Auto 1: ' + eins + ' — Auto 2: ' + zwei + drei + vier
           + (playerCar2 ? '' : ' (in der Garage einem Auto die Rolle "Spieler 2" geben)')
         : 'Der Modus ist aus.';
     }

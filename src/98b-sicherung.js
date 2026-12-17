@@ -55,8 +55,8 @@
   //      Rennmodus"). Eine benannte Ausnahme mit Grund - und kein aufgeweiteter Selektor,
   //      der nebenbei sess-plot-pick mitnehmen wuerde.
   const SICHERUNG_REITER = ['tab-options', 'tab-control'];
-  // v0.9.27: die Motorwahl von Auto 2 und 3 (nur noch in der Garage, ausserhalb der .opt-row).
-  const SICHERUNG_EXTRA = ['race-mode', 'mp-force-preset', 'grid-selbst', 'sound-profile-2', 'sound-profile-3'];
+  // v0.9.27/v1.9.48: die Motorwahl von Auto 2, 3 und 4 (nur noch in der Garage, ausserhalb der .opt-row).
+  const SICHERUNG_EXTRA = ['race-mode', 'mp-force-preset', 'grid-selbst', 'sound-profile-2', 'sound-profile-3', 'sound-profile-4'];
 
   function sicherungRegler() {
     // .opt-row sind die Abstimmungs- und Rennregler, .mw-row die Motorwerkstatt-Regler

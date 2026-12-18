@@ -3,7 +3,7 @@
  "titel": "Sachsenring Szenerie",
  "texturen": [
   {
-   "datei": "palette.png",
+   "datei": "sachsenring_hero_ao.webp",
    "wdh": false
   },
   {
@@ -46,18 +46,18 @@
    "variante": 0,
    "tex": 0,
    "ecke0": 0,
-   "ecken": 428,
+   "ecken": 484,
    "index0": 0,
-   "indizes": 648,
+   "indizes": 732,
    "stufe": "q"
   },
   {
    "name": "tex_1",
    "variante": 0,
    "tex": 1,
-   "ecke0": 428,
+   "ecke0": 484,
    "ecken": 1386,
-   "index0": 648,
+   "index0": 732,
    "indizes": 2022,
    "stufe": "q"
   },
@@ -65,9 +65,9 @@
    "name": "tex_2",
    "variante": 0,
    "tex": 2,
-   "ecke0": 1814,
+   "ecke0": 1870,
    "ecken": 520,
-   "index0": 2670,
+   "index0": 2754,
    "indizes": 762,
    "stufe": "q"
   },
@@ -75,9 +75,9 @@
    "name": "tex_3",
    "variante": 0,
    "tex": 3,
-   "ecke0": 2334,
+   "ecke0": 2390,
    "ecken": 1074,
-   "index0": 3432,
+   "index0": 3516,
    "indizes": 1596,
    "stufe": "q"
   },
@@ -85,9 +85,9 @@
    "name": "tex_4",
    "variante": 0,
    "tex": 4,
-   "ecke0": 3408,
+   "ecke0": 3464,
    "ecken": 681,
-   "index0": 5028,
+   "index0": 5112,
    "indizes": 1299,
    "stufe": "q"
   },
@@ -95,9 +95,9 @@
    "name": "tex_5",
    "variante": 0,
    "tex": 5,
-   "ecke0": 4089,
+   "ecke0": 4145,
    "ecken": 348,
-   "index0": 6327,
+   "index0": 6411,
    "indizes": 576,
    "stufe": "q"
   },
@@ -105,9 +105,9 @@
    "name": "tex_6",
    "variante": 0,
    "tex": 6,
-   "ecke0": 4437,
+   "ecke0": 4493,
    "ecken": 214,
-   "index0": 6903,
+   "index0": 6987,
    "indizes": 318,
    "stufe": "q"
   },
@@ -115,9 +115,9 @@
    "name": "tex_7",
    "variante": 0,
    "tex": 7,
-   "ecke0": 4651,
+   "ecke0": 4707,
    "ecken": 16,
-   "index0": 7221,
+   "index0": 7305,
    "indizes": 24,
    "stufe": "q"
   },
@@ -125,9 +125,9 @@
    "name": "tex_8",
    "variante": 0,
    "tex": 8,
-   "ecke0": 4667,
+   "ecke0": 4723,
    "ecken": 125,
-   "index0": 7245,
+   "index0": 7329,
    "indizes": 186,
    "stufe": "q"
   },
@@ -135,9 +135,9 @@
    "name": "tex_0",
    "variante": 0,
    "tex": 0,
-   "ecke0": 4792,
+   "ecke0": 4848,
    "ecken": 428,
-   "index0": 7431,
+   "index0": 7515,
    "indizes": 648,
    "stufe": "p"
   },
@@ -145,9 +145,9 @@
    "name": "tex_1",
    "variante": 0,
    "tex": 1,
-   "ecke0": 5220,
+   "ecke0": 5276,
    "ecken": 1224,
-   "index0": 8079,
+   "index0": 8163,
    "indizes": 1794,
    "stufe": "p"
   },
@@ -155,9 +155,9 @@
    "name": "tex_2",
    "variante": 0,
    "tex": 2,
-   "ecke0": 6444,
+   "ecke0": 6500,
    "ecken": 382,
-   "index0": 9873,
+   "index0": 9957,
    "indizes": 558,
    "stufe": "p"
   },
@@ -165,9 +165,9 @@
    "name": "tex_3",
    "variante": 0,
    "tex": 3,
-   "ecke0": 6826,
+   "ecke0": 6882,
    "ecken": 838,
-   "index0": 10431,
+   "index0": 10515,
    "indizes": 1242,
    "stufe": "p"
   },
@@ -175,9 +175,9 @@
    "name": "tex_4",
    "variante": 0,
    "tex": 4,
-   "ecke0": 7664,
+   "ecke0": 7720,
    "ecken": 647,
-   "index0": 11673,
+   "index0": 11757,
    "indizes": 1245,
    "stufe": "p"
   },
@@ -185,9 +185,9 @@
    "name": "tex_5",
    "variante": 0,
    "tex": 5,
-   "ecke0": 8311,
+   "ecke0": 8367,
    "ecken": 256,
-   "index0": 12918,
+   "index0": 13002,
    "indizes": 426,
    "stufe": "p"
   },
@@ -195,9 +195,9 @@
    "name": "tex_6",
    "variante": 0,
    "tex": 6,
-   "ecke0": 8567,
+   "ecke0": 8623,
    "ecken": 214,
-   "index0": 13344,
+   "index0": 13428,
    "indizes": 318,
    "stufe": "p"
   },
@@ -205,9 +205,9 @@
    "name": "tex_7",
    "variante": 0,
    "tex": 7,
-   "ecke0": 8781,
+   "ecke0": 8837,
    "ecken": 8,
-   "index0": 13662,
+   "index0": 13746,
    "indizes": 12,
    "stufe": "p"
   },
@@ -215,15 +215,15 @@
    "name": "tex_8",
    "variante": 0,
    "tex": 8,
-   "ecke0": 8789,
-   "ecken": 94,
-   "index0": 13674,
+   "ecke0": 8845,
+   "ecken": 95,
+   "index0": 13758,
    "indizes": 138,
    "stufe": "p"
   }
  ],
- "ecken": 8883,
- "indizes": 13812,
+ "ecken": 8940,
+ "indizes": 13896,
  "groesse": {
   "breite": 1,
   "tiefe": 1,
@@ -233,7 +233,7 @@
  "autor": "OpenStreetMap contributors",
  "lizenz": "ODbL",
  "dreiecke": {
-  "q": 2477,
+  "q": 2505,
   "p": 2127
  }
 }

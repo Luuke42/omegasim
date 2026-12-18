@@ -3,7 +3,7 @@
  "titel": "Racepark Meppen Szenerie",
  "texturen": [
   {
-   "datei": "palette.png",
+   "datei": "meppen_hero_ao.webp",
    "wdh": false
   },
   {
@@ -34,18 +34,18 @@
    "variante": 0,
    "tex": 0,
    "ecke0": 0,
-   "ecken": 1704,
+   "ecken": 2920,
    "index0": 0,
-   "indizes": 2640,
+   "indizes": 4464,
    "stufe": "q"
   },
   {
    "name": "tex_1",
    "variante": 0,
    "tex": 1,
-   "ecke0": 1704,
+   "ecke0": 2920,
    "ecken": 168,
-   "index0": 2640,
+   "index0": 4464,
    "indizes": 246,
    "stufe": "q"
   },
@@ -53,9 +53,9 @@
    "name": "tex_2",
    "variante": 0,
    "tex": 2,
-   "ecke0": 1872,
+   "ecke0": 3088,
    "ecken": 46,
-   "index0": 2886,
+   "index0": 4710,
    "indizes": 66,
    "stufe": "q"
   },
@@ -63,9 +63,9 @@
    "name": "tex_3",
    "variante": 0,
    "tex": 3,
-   "ecke0": 1918,
+   "ecke0": 3134,
    "ecken": 1022,
-   "index0": 2952,
+   "index0": 4776,
    "indizes": 1524,
    "stufe": "q"
   },
@@ -73,9 +73,9 @@
    "name": "tex_4",
    "variante": 0,
    "tex": 4,
-   "ecke0": 2940,
+   "ecke0": 4156,
    "ecken": 432,
-   "index0": 4476,
+   "index0": 6300,
    "indizes": 786,
    "stufe": "q"
   },
@@ -83,9 +83,9 @@
    "name": "tex_6",
    "variante": 0,
    "tex": 5,
-   "ecke0": 3372,
+   "ecke0": 4588,
    "ecken": 80,
-   "index0": 5262,
+   "index0": 7086,
    "indizes": 120,
    "stufe": "q"
   },
@@ -93,9 +93,9 @@
    "name": "tex_0",
    "variante": 0,
    "tex": 0,
-   "ecke0": 3452,
-   "ecken": 716,
-   "index0": 5382,
+   "ecke0": 4668,
+   "ecken": 872,
+   "index0": 7206,
    "indizes": 1128,
    "stufe": "p"
   },
@@ -103,9 +103,9 @@
    "name": "tex_1",
    "variante": 0,
    "tex": 1,
-   "ecke0": 4168,
+   "ecke0": 5540,
    "ecken": 168,
-   "index0": 6510,
+   "index0": 8334,
    "indizes": 246,
    "stufe": "p"
   },
@@ -113,9 +113,9 @@
    "name": "tex_2",
    "variante": 0,
    "tex": 2,
-   "ecke0": 4336,
+   "ecke0": 5708,
    "ecken": 46,
-   "index0": 6756,
+   "index0": 8580,
    "indizes": 66,
    "stufe": "p"
   },
@@ -123,9 +123,9 @@
    "name": "tex_3",
    "variante": 0,
    "tex": 3,
-   "ecke0": 4382,
+   "ecke0": 5754,
    "ecken": 904,
-   "index0": 6822,
+   "index0": 8646,
    "indizes": 1344,
    "stufe": "p"
   },
@@ -133,9 +133,9 @@
    "name": "tex_4",
    "variante": 0,
    "tex": 4,
-   "ecke0": 5286,
+   "ecke0": 6658,
    "ecken": 432,
-   "index0": 8166,
+   "index0": 9990,
    "indizes": 786,
    "stufe": "p"
   },
@@ -143,15 +143,15 @@
    "name": "tex_6",
    "variante": 0,
    "tex": 5,
-   "ecke0": 5718,
+   "ecke0": 7090,
    "ecken": 80,
-   "index0": 8952,
+   "index0": 10776,
    "indizes": 120,
    "stufe": "p"
   }
  ],
- "ecken": 5798,
- "indizes": 9072,
+ "ecken": 7170,
+ "indizes": 10896,
  "groesse": {
   "breite": 1,
   "tiefe": 1,
@@ -161,7 +161,7 @@
  "autor": "OpenStreetMap contributors",
  "lizenz": "ODbL",
  "dreiecke": {
-  "q": 1794,
+  "q": 2402,
   "p": 1230
  }
 }

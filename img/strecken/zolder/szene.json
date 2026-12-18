@@ -3,7 +3,7 @@
  "titel": "Circuit Zolder Szenerie",
  "texturen": [
   {
-   "datei": "palette.png",
+   "datei": "zolder_hero_ao.webp",
    "wdh": false
   },
   {
@@ -46,18 +46,18 @@
    "variante": 0,
    "tex": 0,
    "ecke0": 0,
-   "ecken": 440,
+   "ecken": 576,
    "index0": 0,
-   "indizes": 660,
+   "indizes": 864,
    "stufe": "q"
   },
   {
    "name": "tex_1",
    "variante": 0,
    "tex": 1,
-   "ecke0": 440,
+   "ecke0": 576,
    "ecken": 2879,
-   "index0": 660,
+   "index0": 864,
    "indizes": 4275,
    "stufe": "q"
   },
@@ -65,9 +65,9 @@
    "name": "tex_2",
    "variante": 0,
    "tex": 2,
-   "ecke0": 3319,
+   "ecke0": 3455,
    "ecken": 112,
-   "index0": 4935,
+   "index0": 5139,
    "indizes": 168,
    "stufe": "q"
   },
@@ -75,9 +75,9 @@
    "name": "tex_3",
    "variante": 0,
    "tex": 3,
-   "ecke0": 3431,
+   "ecke0": 3567,
    "ecken": 1108,
-   "index0": 5103,
+   "index0": 5307,
    "indizes": 1638,
    "stufe": "q"
   },
@@ -85,9 +85,9 @@
    "name": "tex_4",
    "variante": 0,
    "tex": 4,
-   "ecke0": 4539,
+   "ecke0": 4675,
    "ecken": 523,
-   "index0": 6741,
+   "index0": 6945,
    "indizes": 1005,
    "stufe": "q"
   },
@@ -95,9 +95,9 @@
    "name": "tex_5",
    "variante": 0,
    "tex": 5,
-   "ecke0": 5062,
+   "ecke0": 5198,
    "ecken": 520,
-   "index0": 7746,
+   "index0": 7950,
    "indizes": 1278,
    "stufe": "q"
   },
@@ -105,9 +105,9 @@
    "name": "tex_6",
    "variante": 0,
    "tex": 6,
-   "ecke0": 5582,
+   "ecke0": 5718,
    "ecken": 54,
-   "index0": 9024,
+   "index0": 9228,
    "indizes": 78,
    "stufe": "q"
   },
@@ -115,9 +115,9 @@
    "name": "tex_7",
    "variante": 0,
    "tex": 7,
-   "ecke0": 5636,
+   "ecke0": 5772,
    "ecken": 28,
-   "index0": 9102,
+   "index0": 9306,
    "indizes": 42,
    "stufe": "q"
   },
@@ -125,9 +125,9 @@
    "name": "tex_8",
    "variante": 0,
    "tex": 8,
-   "ecke0": 5664,
+   "ecke0": 5800,
    "ecken": 151,
-   "index0": 9144,
+   "index0": 9348,
    "indizes": 219,
    "stufe": "q"
   },
@@ -135,9 +135,9 @@
    "name": "tex_0",
    "variante": 0,
    "tex": 0,
-   "ecke0": 5815,
+   "ecke0": 5951,
    "ecken": 160,
-   "index0": 9363,
+   "index0": 9567,
    "indizes": 240,
    "stufe": "p"
   },
@@ -145,9 +145,9 @@
    "name": "tex_1",
    "variante": 0,
    "tex": 1,
-   "ecke0": 5975,
+   "ecke0": 6111,
    "ecken": 2489,
-   "index0": 9603,
+   "index0": 9807,
    "indizes": 3705,
    "stufe": "p"
   },
@@ -155,9 +155,9 @@
    "name": "tex_2",
    "variante": 0,
    "tex": 2,
-   "ecke0": 8464,
+   "ecke0": 8600,
    "ecken": 112,
-   "index0": 13308,
+   "index0": 13512,
    "indizes": 168,
    "stufe": "p"
   },
@@ -165,9 +165,9 @@
    "name": "tex_3",
    "variante": 0,
    "tex": 3,
-   "ecke0": 8576,
+   "ecke0": 8712,
    "ecken": 860,
-   "index0": 13476,
+   "index0": 13680,
    "indizes": 1266,
    "stufe": "p"
   },
@@ -175,9 +175,9 @@
    "name": "tex_4",
    "variante": 0,
    "tex": 4,
-   "ecke0": 9436,
+   "ecke0": 9572,
    "ecken": 375,
-   "index0": 14742,
+   "index0": 14946,
    "indizes": 771,
    "stufe": "p"
   },
@@ -185,9 +185,9 @@
    "name": "tex_5",
    "variante": 0,
    "tex": 5,
-   "ecke0": 9811,
+   "ecke0": 9947,
    "ecken": 511,
-   "index0": 15513,
+   "index0": 15717,
    "indizes": 1263,
    "stufe": "p"
   },
@@ -195,9 +195,9 @@
    "name": "tex_6",
    "variante": 0,
    "tex": 6,
-   "ecke0": 10322,
+   "ecke0": 10458,
    "ecken": 54,
-   "index0": 16776,
+   "index0": 16980,
    "indizes": 78,
    "stufe": "p"
   },
@@ -205,9 +205,9 @@
    "name": "tex_7",
    "variante": 0,
    "tex": 7,
-   "ecke0": 10376,
+   "ecke0": 10512,
    "ecken": 28,
-   "index0": 16854,
+   "index0": 17058,
    "indizes": 42,
    "stufe": "p"
   },
@@ -215,15 +215,15 @@
    "name": "tex_8",
    "variante": 0,
    "tex": 8,
-   "ecke0": 10404,
+   "ecke0": 10540,
    "ecken": 151,
-   "index0": 16896,
+   "index0": 17100,
    "indizes": 219,
    "stufe": "p"
   }
  ],
- "ecken": 10555,
- "indizes": 17115,
+ "ecken": 10691,
+ "indizes": 17319,
  "groesse": {
   "breite": 1,
   "tiefe": 1,
@@ -233,7 +233,7 @@
  "autor": "OpenStreetMap contributors",
  "lizenz": "ODbL",
  "dreiecke": {
-  "q": 3121,
+  "q": 3189,
   "p": 2584
  }
 }

@@ -4,9 +4,9 @@
  "quelle": "\"NEW F1 CAR 2026 NEW CAR\" (https://sketchfab.com/3d-models/new-f1-car-2026-new-car-a5bd945a823e43ea958edb930548bd3b) von Abu Saif, Sketchfab; umgewandelt mit tools/f1_auto.py (vereinfacht, eigene UVs und Lackierungen)",
  "lizenz": "CC BY 4.0, siehe LIZENZ.txt",
  "koordinaten": "m; +x links, +y oben, +z vorn",
- "ecken": 117970,
- "indizes": 500685,
- "indexAb": 3775040,
+ "ecken": 49121,
+ "indizes": 191466,
+ "indexAb": 1571872,
  "schritt": 32,
  "schatten": "shadow.png",
  "lichter": {
@@ -141,93 +141,93 @@
    "gruppe": "auto",
    "tex": "formel26_lack.jpg",
    "ecke0": 0,
-   "ecken": 54204,
+   "ecken": 28774,
    "index0": 0,
-   "indizes": 226467
+   "indizes": 92880
   },
   {
    "name": "F1_Lack",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "formel26_lack.jpg",
-   "ecke0": 54204,
-   "ecken": 23617,
-   "index0": 226467,
-   "indizes": 113235
+   "ecke0": 28774,
+   "ecken": 10942,
+   "index0": 92880,
+   "indizes": 46701
   },
   {
    "name": "F1_Carbon",
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "formel26_carbon.jpg",
-   "ecke0": 77821,
-   "ecken": 34613,
-   "index0": 339702,
-   "indizes": 133065
+   "ecke0": 39716,
+   "ecken": 6650,
+   "index0": 139581,
+   "indizes": 37695
   },
   {
    "name": "Radabdeckung hinten",
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "formel26_felge.jpg",
-   "ecke0": 112434,
-   "ecken": 578,
-   "index0": 472767,
-   "indizes": 2094,
-   "achse": "hinten"
+   "achse": "hinten",
+   "ecke0": 46366,
+   "ecken": 256,
+   "index0": 177276,
+   "indizes": 1056
   },
   {
    "name": "Reifen hinten",
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "formel26_reifen.jpg",
-   "ecke0": 113012,
-   "ecken": 2047,
-   "index0": 474861,
-   "indizes": 10794,
-   "achse": "hinten"
+   "achse": "hinten",
+   "ecke0": 46622,
+   "ecken": 1072,
+   "index0": 178332,
+   "indizes": 5490
   },
   {
    "name": "Radabdeckung vorn",
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "formel26_felge.jpg",
-   "ecke0": 115059,
-   "ecken": 466,
-   "index0": 485655,
-   "indizes": 2100,
-   "achse": "vorn"
+   "achse": "vorn",
+   "ecke0": 47694,
+   "ecken": 216,
+   "index0": 183822,
+   "indizes": 1062
   },
   {
    "name": "Radabdeckung vorn",
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "formel26_felge.jpg",
-   "ecke0": 115525,
-   "ecken": 578,
-   "index0": 487755,
-   "indizes": 2094,
-   "achse": "vorn"
+   "achse": "vorn",
+   "ecke0": 47910,
+   "ecken": 261,
+   "index0": 184884,
+   "indizes": 1056
   },
   {
    "name": "Reifen vorn",
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "formel26_reifen.jpg",
-   "ecke0": 116103,
-   "ecken": 1843,
-   "index0": 489849,
-   "indizes": 10800,
-   "achse": "vorn"
+   "achse": "vorn",
+   "ecke0": 48171,
+   "ecken": 942,
+   "index0": 185940,
+   "indizes": 5490
   },
   {
    "name": "Regenleuchte",
    "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "formel26_regenlicht.jpg",
-   "ecke0": 117946,
-   "ecken": 24,
-   "index0": 500649,
+   "ecke0": 49113,
+   "ecken": 8,
+   "index0": 191430,
    "indizes": 36
   }
  ],

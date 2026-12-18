@@ -4,9 +4,9 @@
  "quelle": "Speed Dreams, data/cars/models/sc-carson-96",
  "lizenz": "Free Art License 1.3 (Modell, Texturen); GPL-2.0-or-later (Fahrzeugdaten)",
  "koordinaten": "m; +x links, +y oben, +z vorn",
- "ecken": 7108,
- "indizes": 32418,
- "indexAb": 227456,
+ "ecken": 8438,
+ "indizes": 25404,
+ "indexAb": 270016,
  "schritt": 32,
  "teile": [
   {
@@ -17,7 +17,7 @@
    "ecke0": 0,
    "ecken": 44,
    "index0": 0,
-   "indizes": 144
+   "indizes": 108
   },
   {
    "name": "FAIRDAMP1_s_6",
@@ -25,619 +25,619 @@
    "gruppe": "auto",
    "tex": "sc-carson-96.webp",
    "ecke0": 44,
-   "ecken": 70,
-   "index0": 144,
-   "indizes": 198
+   "ecken": 82,
+   "index0": 108,
+   "indizes": 174
   },
   {
    "name": "SIDEAIRDAM_s_5",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-carson-96.webp",
-   "ecke0": 114,
-   "ecken": 52,
-   "index0": 342,
-   "indizes": 144
+   "ecke0": 126,
+   "ecken": 56,
+   "index0": 282,
+   "indizes": 120
   },
   {
    "name": "FFENDERFWINGSIDE_s_1",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-carson-96.webp",
-   "ecke0": 166,
-   "ecken": 74,
-   "index0": 486,
-   "indizes": 243
+   "ecke0": 182,
+   "ecken": 76,
+   "index0": 402,
+   "indizes": 210
   },
   {
    "name": "MAINBODY_s_19",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-carson-96.webp",
-   "ecke0": 240,
-   "ecken": 932,
-   "index0": 729,
-   "indizes": 4653
+   "ecke0": 258,
+   "ecken": 952,
+   "index0": 612,
+   "indizes": 3480
   },
   {
    "name": "RBMP_s_8",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-carson-96.webp",
-   "ecke0": 1172,
-   "ecken": 130,
-   "index0": 5382,
-   "indizes": 441
+   "ecke0": 1210,
+   "ecken": 134,
+   "index0": 4092,
+   "indizes": 342
   },
   {
    "name": "RBMPFRAME_s_11",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-carson-96.webp",
-   "ecke0": 1302,
-   "ecken": 128,
-   "index0": 5823,
-   "indizes": 372
+   "ecke0": 1344,
+   "ecken": 140,
+   "index0": 4434,
+   "indizes": 312
   },
   {
    "name": "PLATEIN_s_0",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-carson-96.webp",
-   "ecke0": 1430,
+   "ecke0": 1484,
    "ecken": 88,
-   "index0": 6195,
-   "indizes": 468
+   "index0": 4746,
+   "indizes": 336
   },
   {
    "name": "EXHAUSTPLACE_s_1",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-carson-96.webp",
-   "ecke0": 1518,
-   "ecken": 32,
-   "index0": 6663,
-   "indizes": 132
+   "ecke0": 1572,
+   "ecken": 48,
+   "index0": 5082,
+   "indizes": 96
   },
   {
    "name": "BOTTOM_s_0",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-carson-96.webp",
-   "ecke0": 1550,
+   "ecke0": 1620,
    "ecken": 70,
-   "index0": 6795,
-   "indizes": 321
+   "index0": 5178,
+   "indizes": 228
   },
   {
    "name": "WHEELHOUSE_s_3",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-carson-96.webp",
-   "ecke0": 1620,
-   "ecken": 104,
-   "index0": 7116,
-   "indizes": 483
+   "ecke0": 1690,
+   "ecken": 132,
+   "index0": 5406,
+   "indizes": 348
   },
   {
    "name": "RECT_s_1",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-carson-96.webp",
-   "ecke0": 1724,
-   "ecken": 317,
-   "index0": 7599,
-   "indizes": 1224
+   "ecke0": 1822,
+   "ecken": 359,
+   "index0": 5754,
+   "indizes": 948
   },
   {
    "name": "FWINGUPPER_s_0",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-carson-96.webp",
-   "ecke0": 2041,
-   "ecken": 93,
-   "index0": 8823,
-   "indizes": 597
+   "ecke0": 2181,
+   "ecken": 144,
+   "index0": 6702,
+   "indizes": 432
   },
   {
    "name": "NOSEP1_s_0",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-carson-96.webp",
-   "ecke0": 2134,
+   "ecke0": 2325,
    "ecken": 26,
-   "index0": 9420,
-   "indizes": 129
+   "index0": 7134,
+   "indizes": 90
   },
   {
    "name": "FBLACK_s_5",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-carson-96.webp",
-   "ecke0": 2160,
-   "ecken": 64,
-   "index0": 9549,
-   "indizes": 234
+   "ecke0": 2351,
+   "ecken": 88,
+   "index0": 7224,
+   "indizes": 180
   },
   {
    "name": "LOWERFWING2_s_4",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-carson-96.webp",
-   "ecke0": 2224,
+   "ecke0": 2439,
    "ecken": 73,
-   "index0": 9783,
-   "indizes": 288
+   "index0": 7404,
+   "indizes": 246
   },
   {
    "name": "LOWERFWINGP1_s_4",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-carson-96.webp",
-   "ecke0": 2297,
+   "ecke0": 2512,
    "ecken": 58,
-   "index0": 10071,
-   "indizes": 210
+   "index0": 7650,
+   "indizes": 162
   },
   {
    "name": "WIO2EXHAUSTEND_s_11",
    "rolle": "scheibe",
    "gruppe": "auto",
    "tex": "sc-carson-96.webp",
-   "ecke0": 2355,
+   "ecke0": 2570,
    "ecken": 292,
-   "index0": 10281,
-   "indizes": 1257
+   "index0": 7812,
+   "indizes": 1008
   },
   {
    "name": "REAR002_s_5",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-carson-96.webp",
-   "ecke0": 2647,
+   "ecke0": 2862,
    "ecken": 72,
-   "index0": 11538,
-   "indizes": 267
+   "index0": 8820,
+   "indizes": 216
   },
   {
    "name": "TOPAIRDAMP2_s_5",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-carson-96.webp",
-   "ecke0": 2719,
-   "ecken": 73,
-   "index0": 11805,
-   "indizes": 249
+   "ecke0": 2934,
+   "ecken": 82,
+   "index0": 9036,
+   "indizes": 186
   },
   {
    "name": "TOPAIRDAMP1_s_8",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-carson-96.webp",
-   "ecke0": 2792,
-   "ecken": 161,
-   "index0": 12054,
-   "indizes": 699
+   "ecke0": 3016,
+   "ecken": 184,
+   "index0": 9222,
+   "indizes": 588
   },
   {
    "name": "RUBBERWIFRONT_s_3",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-carson-96.webp",
-   "ecke0": 2953,
+   "ecke0": 3200,
    "ecken": 203,
-   "index0": 12753,
-   "indizes": 765
+   "index0": 9810,
+   "indizes": 654
   },
   {
    "name": "RVMIRRORP2_s_5",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-carson-96.webp",
-   "ecke0": 3156,
-   "ecken": 244,
-   "index0": 13518,
-   "indizes": 1347
+   "ecke0": 3403,
+   "ecken": 292,
+   "index0": 10464,
+   "indizes": 1026
   },
   {
    "name": "RVMIRRORP1_s_7",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-carson-96.webp",
-   "ecke0": 3400,
-   "ecken": 134,
-   "index0": 14865,
-   "indizes": 459
+   "ecke0": 3695,
+   "ecken": 148,
+   "index0": 11490,
+   "indizes": 384
   },
   {
    "name": "FWINGP3_s_1",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-carson-96.webp",
-   "ecke0": 3534,
+   "ecke0": 3843,
    "ecken": 10,
-   "index0": 15324,
-   "indizes": 21
+   "index0": 11874,
+   "indizes": 18
   },
   {
    "name": "WI001_s_1",
    "rolle": "scheibe",
    "gruppe": "auto",
    "tex": "sc-carson-96.webp",
-   "ecke0": 3544,
+   "ecke0": 3853,
    "ecken": 64,
-   "index0": 15345,
-   "indizes": 327
+   "index0": 11892,
+   "indizes": 228
   },
   {
    "name": "FLCASEP1_s_5",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-carson-96.webp",
-   "ecke0": 3608,
-   "ecken": 192,
-   "index0": 15672,
-   "indizes": 684
+   "ecke0": 3917,
+   "ecken": 200,
+   "index0": 12120,
+   "indizes": 600
   },
   {
    "name": "FLCASEP2_s_7",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-carson-96.webp",
-   "ecke0": 3800,
+   "ecke0": 4117,
    "ecken": 126,
-   "index0": 16356,
-   "indizes": 564
+   "index0": 12720,
+   "indizes": 366
   },
   {
    "name": "UPPERWINGSP2_s_12",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-carson-96.webp",
-   "ecke0": 3926,
-   "ecken": 130,
-   "index0": 16920,
-   "indizes": 405
+   "ecke0": 4243,
+   "ecken": 178,
+   "index0": 13086,
+   "indizes": 336
   },
   {
    "name": "UPPERWINGSP1_s_8",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-carson-96.webp",
-   "ecke0": 4056,
+   "ecke0": 4421,
    "ecken": 132,
-   "index0": 17325,
-   "indizes": 516
+   "index0": 13422,
+   "indizes": 390
   },
   {
    "name": "RWINGP1_s_6",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-carson-96.webp",
-   "ecke0": 4188,
-   "ecken": 204,
-   "index0": 17841,
-   "indizes": 1023
+   "ecke0": 4553,
+   "ecken": 225,
+   "index0": 13812,
+   "indizes": 834
   },
   {
    "name": "BLACKRW_s_3",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-carson-96.webp",
-   "ecke0": 4392,
+   "ecke0": 4778,
    "ecken": 40,
-   "index0": 18864,
-   "indizes": 117
+   "index0": 14646,
+   "indizes": 96
   },
   {
    "name": "RWINGP2_s_6",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-carson-96.webp",
-   "ecke0": 4432,
+   "ecke0": 4818,
    "ecken": 86,
-   "index0": 18981,
-   "indizes": 354
+   "index0": 14742,
+   "indizes": 258
   },
   {
    "name": "WISUNSHADE_s_1",
    "rolle": "scheibe",
    "gruppe": "auto",
    "tex": "sc-carson-96.webp",
-   "ecke0": 4518,
+   "ecke0": 4904,
    "ecken": 26,
-   "index0": 19335,
-   "indizes": 87
+   "index0": 15000,
+   "indizes": 66
   },
   {
    "name": "WICAR_s_6",
    "rolle": "scheibe",
    "gruppe": "auto",
    "tex": "sc-carson-96.webp",
-   "ecke0": 4544,
+   "ecke0": 4930,
    "ecken": 88,
-   "index0": 19422,
-   "indizes": 270
+   "index0": 15066,
+   "indizes": 222
   },
   {
    "name": "RUBBERWIFRONTLOWER_s_1",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-carson-96.webp",
-   "ecke0": 4632,
+   "ecke0": 5018,
    "ecken": 24,
-   "index0": 19692,
-   "indizes": 63
+   "index0": 15288,
+   "indizes": 60
   },
   {
    "name": "WIPER_s_1",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-carson-96.webp",
-   "ecke0": 4656,
-   "ecken": 31,
-   "index0": 19755,
-   "indizes": 213
+   "ecke0": 5042,
+   "ecken": 92,
+   "index0": 15348,
+   "indizes": 168
   },
   {
    "name": "REARAIRDAM_s_0",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-carson-96.webp",
-   "ecke0": 4687,
-   "ecken": 24,
-   "index0": 19968,
-   "indizes": 147
+   "ecke0": 5134,
+   "ecken": 40,
+   "index0": 15516,
+   "indizes": 102
   },
   {
    "name": "BRAKELIGHTS_s_3",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-carson-96.webp",
-   "ecke0": 4711,
+   "ecke0": 5174,
    "ecken": 54,
-   "index0": 20115,
-   "indizes": 189
+   "index0": 15618,
+   "indizes": 156
   },
   {
    "name": "PARTWIREAR_s_0",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-carson-96.webp",
-   "ecke0": 4765,
-   "ecken": 20,
-   "index0": 20304,
-   "indizes": 60
+   "ecke0": 5228,
+   "ecken": 22,
+   "index0": 15774,
+   "indizes": 54
   },
   {
    "name": "ANTENNA_s_0",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-carson-96.webp",
-   "ecke0": 4785,
-   "ecken": 12,
-   "index0": 20364,
-   "indizes": 78
+   "ecke0": 5250,
+   "ecken": 30,
+   "index0": 15828,
+   "indizes": 54
   },
   {
    "name": "PEDAL2_s_4",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-carson-96-int.webp",
-   "ecke0": 4797,
-   "ecken": 174,
-   "index0": 20442,
-   "indizes": 1110
+   "ecke0": 5280,
+   "ecken": 278,
+   "index0": 15882,
+   "indizes": 831
   },
   {
    "name": "HANDLES_s_1",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-carson-96-int.webp",
-   "ecke0": 4971,
-   "ecken": 54,
-   "index0": 21552,
-   "indizes": 282
+   "ecke0": 5558,
+   "ecken": 66,
+   "index0": 16713,
+   "indizes": 222
   },
   {
    "name": "CLUSTER_s_1",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-carson-96-int.webp",
-   "ecke0": 5025,
-   "ecken": 100,
-   "index0": 21834,
-   "indizes": 522
+   "ecke0": 5624,
+   "ecken": 120,
+   "index0": 16935,
+   "indizes": 432
   },
   {
    "name": "CENTER_s_3",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-carson-96-int.webp",
-   "ecke0": 5125,
-   "ecken": 55,
-   "index0": 22356,
-   "indizes": 246
+   "ecke0": 5744,
+   "ecken": 88,
+   "index0": 17367,
+   "indizes": 186
   },
   {
    "name": "SPEAKERS_s_1",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-carson-96-int.webp",
-   "ecke0": 5180,
-   "ecken": 106,
-   "index0": 22602,
-   "indizes": 654
+   "ecke0": 5832,
+   "ecken": 116,
+   "index0": 17553,
+   "indizes": 504
   },
   {
    "name": "RADIO_s_0",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-carson-96-int.webp",
-   "ecke0": 5286,
+   "ecke0": 5948,
    "ecken": 60,
-   "index0": 23256,
-   "indizes": 366
+   "index0": 18057,
+   "indizes": 291
   },
   {
    "name": "KNOBS_s_1",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-carson-96-int.webp",
-   "ecke0": 5346,
-   "ecken": 48,
-   "index0": 23622,
-   "indizes": 246
+   "ecke0": 6008,
+   "ecken": 72,
+   "index0": 18348,
+   "indizes": 204
   },
   {
    "name": "FACE_s_5",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-carson-96-int.webp",
-   "ecke0": 5394,
-   "ecken": 88,
-   "index0": 23868,
-   "indizes": 327
+   "ecke0": 6080,
+   "ecken": 124,
+   "index0": 18552,
+   "indizes": 264
   },
   {
    "name": "LIGHTER_s_1",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-carson-96-int.webp",
-   "ecke0": 5482,
-   "ecken": 60,
-   "index0": 24195,
-   "indizes": 294
+   "ecke0": 6204,
+   "ecken": 84,
+   "index0": 18816,
+   "indizes": 246
   },
   {
    "name": "BEZEL2_s_1",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-carson-96-int.webp",
-   "ecke0": 5542,
-   "ecken": 164,
-   "index0": 24489,
-   "indizes": 783
+   "ecke0": 6288,
+   "ecken": 244,
+   "index0": 19062,
+   "indizes": 696
   },
   {
    "name": "BEZEL_s_0",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-carson-96-int.webp",
-   "ecke0": 5706,
-   "ecken": 96,
-   "index0": 25272,
-   "indizes": 492
+   "ecke0": 6532,
+   "ecken": 144,
+   "index0": 19758,
+   "indizes": 432
   },
   {
    "name": "PEDAL1_s_2",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-carson-96-int.webp",
-   "ecke0": 5802,
-   "ecken": 58,
-   "index0": 25764,
-   "indizes": 267
+   "ecke0": 6676,
+   "ecken": 96,
+   "index0": 20190,
+   "indizes": 216
   },
   {
    "name": "REST_s_0",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-carson-96-int.webp",
-   "ecke0": 5860,
-   "ecken": 6,
-   "index0": 26031,
-   "indizes": 18
+   "ecke0": 6772,
+   "ecken": 8,
+   "index0": 20406,
+   "indizes": 12
   },
   {
    "name": "PB_s_0",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-carson-96-int.webp",
-   "ecke0": 5866,
-   "ecken": 88,
-   "index0": 26049,
-   "indizes": 723
+   "ecke0": 6780,
+   "ecken": 140,
+   "index0": 20418,
+   "indizes": 516
   },
   {
    "name": "TS_s_1",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-carson-96-int.webp",
-   "ecke0": 5954,
-   "ecken": 32,
-   "index0": 26772,
-   "indizes": 207
+   "ecke0": 6920,
+   "ecken": 80,
+   "index0": 20934,
+   "indizes": 156
   },
   {
    "name": "SPSEATCS_s_17",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-carson-96-int.webp",
-   "ecke0": 5986,
-   "ecken": 688,
-   "index0": 26979,
-   "indizes": 3804
+   "ecke0": 7000,
+   "ecken": 944,
+   "index0": 21090,
+   "indizes": 2928
   },
   {
    "name": "COLUM_s_0",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-carson-96-int.webp",
-   "ecke0": 6674,
-   "ecken": 16,
-   "index0": 30783,
-   "indizes": 84
+   "ecke0": 7944,
+   "ecken": 40,
+   "index0": 24018,
+   "indizes": 66
   },
   {
    "name": "WISUNSHADEINT_s_1",
    "rolle": "scheibe",
    "gruppe": "auto",
    "tex": "sc-carson-96.webp",
-   "ecke0": 6690,
+   "ecke0": 7984,
    "ecken": 25,
-   "index0": 30867,
-   "indizes": 81
+   "index0": 24084,
+   "indizes": 66
   },
   {
    "name": "RIMINSIDE_s_0",
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "wheel3d.webp",
-   "ecke0": 6715,
+   "ecke0": 8009,
    "ecken": 28,
-   "index0": 30948,
-   "indizes": 102
+   "index0": 24150,
+   "indizes": 84
   },
   {
    "name": "WIRIMP2_s_2",
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "wheel3d.webp",
-   "ecke0": 6743,
+   "ecke0": 8037,
    "ecken": 103,
-   "index0": 31050,
-   "indizes": 366
+   "index0": 24234,
+   "indizes": 306
   },
   {
    "name": "WIRIMP1_s_1",
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "wheel3d.webp",
-   "ecke0": 6846,
-   "ecken": 94,
-   "index0": 31416,
-   "indizes": 381
+   "ecke0": 8140,
+   "ecken": 108,
+   "index0": 24540,
+   "indizes": 324
   },
   {
    "name": "TYRE_s_6",
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "wheel3d.webp",
-   "ecke0": 6940,
-   "ecken": 168,
-   "index0": 31797,
-   "indizes": 621
+   "ecke0": 8248,
+   "ecken": 190,
+   "index0": 24864,
+   "indizes": 540
   }
  ],
  "schatten": "shadow.png",

@@ -4,9 +4,9 @@
  "quelle": "Speed Dreams, data/cars/models/sc-lynx-220",
  "lizenz": "Free Art License 1.3 (Modell, Texturen); GPL-2.0-or-later (Fahrzeugdaten)",
  "koordinaten": "m; +x links, +y oben, +z vorn",
- "ecken": 3734,
- "indizes": 18030,
- "indexAb": 119488,
+ "ecken": 5009,
+ "indizes": 13659,
+ "indexAb": 160288,
  "schritt": 32,
  "teile": [
   {
@@ -17,7 +17,7 @@
    "ecke0": 0,
    "ecken": 86,
    "index0": 0,
-   "indizes": 459
+   "indizes": 354
   },
   {
    "name": "SPOILERSIDE_s_3",
@@ -25,299 +25,299 @@
    "gruppe": "auto",
    "tex": "sc-lynx-220.webp",
    "ecke0": 86,
-   "ecken": 92,
-   "index0": 459,
-   "indizes": 261
+   "ecken": 104,
+   "index0": 354,
+   "indizes": 252
   },
   {
    "name": "SPOILERHOLD_s_1",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-lynx-220.webp",
-   "ecke0": 178,
-   "ecken": 24,
-   "index0": 720,
-   "indizes": 81
+   "ecke0": 190,
+   "ecken": 40,
+   "index0": 606,
+   "indizes": 72
   },
   {
    "name": "SPOILERBOTT_s_1",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-lynx-220.webp",
-   "ecke0": 202,
+   "ecke0": 230,
    "ecken": 78,
-   "index0": 801,
-   "indizes": 384
+   "index0": 678,
+   "indizes": 312
   },
   {
    "name": "CTWALL_s_1",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-lynx-220-int.jpg",
-   "ecke0": 280,
+   "ecke0": 308,
    "ecken": 80,
-   "index0": 1185,
-   "indizes": 348
+   "index0": 990,
+   "indizes": 240
   },
   {
    "name": "XJ220LOGOS0_s_0",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-lynx-220.webp",
-   "ecke0": 360,
-   "ecken": 25,
-   "index0": 1533,
-   "indizes": 159
+   "ecke0": 388,
+   "ecken": 37,
+   "index0": 1230,
+   "indizes": 108
   },
   {
    "name": "WIPERSS3_s_3",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-lynx-220.webp",
-   "ecke0": 385,
-   "ecken": 85,
-   "index0": 1692,
-   "indizes": 600
+   "ecke0": 425,
+   "ecken": 195,
+   "index0": 1338,
+   "indizes": 447
   },
   {
    "name": "WIINTERIORG_s_0",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-lynx-220-int.jpg",
-   "ecke0": 470,
+   "ecke0": 620,
    "ecken": 30,
-   "index0": 2292,
-   "indizes": 144
+   "index0": 1785,
+   "indizes": 114
   },
   {
    "name": "WIGLASS3S1_s_1",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-lynx-220.webp",
-   "ecke0": 500,
+   "ecke0": 650,
    "ecken": 20,
-   "index0": 2436,
-   "indizes": 69
+   "index0": 1899,
+   "indizes": 48
   },
   {
    "name": "WIGLASS2S1_s_1",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-lynx-220.webp",
-   "ecke0": 520,
+   "ecke0": 670,
    "ecken": 26,
-   "index0": 2505,
-   "indizes": 81
+   "index0": 1947,
+   "indizes": 66
   },
   {
    "name": "WIGLASS1S0_s_0",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-lynx-220.webp",
-   "ecke0": 546,
+   "ecke0": 696,
    "ecken": 100,
-   "index0": 2586,
-   "indizes": 582
+   "index0": 2013,
+   "indizes": 444
   },
   {
    "name": "STEERINGWHE_s_1",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-lynx-220.webp",
-   "ecke0": 646,
-   "ecken": 141,
-   "index0": 3168,
-   "indizes": 954
+   "ecke0": 796,
+   "ecken": 249,
+   "index0": 2457,
+   "indizes": 678
   },
   {
    "name": "SEATS12_s_21",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-lynx-220-int.jpg",
-   "ecke0": 787,
-   "ecken": 201,
-   "index0": 4122,
-   "indizes": 819
+   "ecke0": 1045,
+   "ecken": 289,
+   "index0": 3135,
+   "indizes": 543
   },
   {
    "name": "REARLIGHTSS_s_3",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-lynx-220.webp",
-   "ecke0": 988,
+   "ecke0": 1334,
    "ecken": 24,
-   "index0": 4941,
-   "indizes": 51
+   "index0": 3678,
+   "indizes": 48
   },
   {
    "name": "OBJECT002S0_s_3",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-lynx-220.webp",
-   "ecke0": 1012,
-   "ecken": 136,
-   "index0": 4992,
-   "indizes": 714
+   "ecke0": 1358,
+   "ecken": 168,
+   "index0": 3726,
+   "indizes": 456
   },
   {
    "name": "OBJECT001S1_s_9",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-lynx-220.webp",
-   "ecke0": 1148,
-   "ecken": 162,
-   "index0": 5706,
-   "indizes": 924
+   "ecke0": 1526,
+   "ecken": 241,
+   "index0": 4182,
+   "indizes": 618
   },
   {
    "name": "NUMBERPLATE_s_0",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-lynx-220.webp",
-   "ecke0": 1310,
-   "ecken": 12,
-   "index0": 6630,
-   "indizes": 87
+   "ecke0": 1767,
+   "ecken": 32,
+   "index0": 4800,
+   "indizes": 60
   },
   {
    "name": "MIRRORSS300_s_1",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-lynx-220.webp",
-   "ecke0": 1322,
+   "ecke0": 1799,
    "ecken": 16,
-   "index0": 6717,
-   "indizes": 48
+   "index0": 4860,
+   "indizes": 36
   },
   {
    "name": "MIRRORSS3_s_7",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-lynx-220.webp",
-   "ecke0": 1338,
-   "ecken": 172,
-   "index0": 6765,
-   "indizes": 801
+   "ecke0": 1815,
+   "ecken": 286,
+   "index0": 4896,
+   "indizes": 624
   },
   {
    "name": "HEADS1_s_0",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "driver-sc-lynx-220.webp",
-   "ecke0": 1510,
-   "ecken": 41,
-   "index0": 7566,
-   "indizes": 330
+   "ecke0": 2101,
+   "ecken": 45,
+   "index0": 5520,
+   "indizes": 210
   },
   {
    "name": "GROUNDPLATE_s_4",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-lynx-220.webp",
-   "ecke0": 1551,
-   "ecken": 35,
-   "index0": 7896,
-   "indizes": 96
+   "ecke0": 2146,
+   "ecken": 48,
+   "index0": 5730,
+   "indizes": 84
   },
   {
    "name": "FRONTSPOILE_s_8",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-lynx-220.webp",
-   "ecke0": 1586,
-   "ecken": 53,
-   "index0": 7992,
-   "indizes": 165
+   "ecke0": 2194,
+   "ecken": 80,
+   "index0": 5814,
+   "indizes": 126
   },
   {
    "name": "EXHAUSTPART_s_3",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-lynx-220.webp",
-   "ecke0": 1639,
-   "ecken": 100,
-   "index0": 8157,
-   "indizes": 402
+   "ecke0": 2274,
+   "ecken": 160,
+   "index0": 5940,
+   "indizes": 360
   },
   {
    "name": "ENGINE9S0_s_0",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-lynx-220.webp",
-   "ecke0": 1739,
-   "ecken": 34,
-   "index0": 8559,
-   "indizes": 207
+   "ecke0": 2434,
+   "ecken": 84,
+   "index0": 6300,
+   "indizes": 156
   },
   {
    "name": "ENGINE8S1_s_3",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-lynx-220.webp",
-   "ecke0": 1773,
-   "ecken": 32,
-   "index0": 8766,
-   "indizes": 120
+   "ecke0": 2518,
+   "ecken": 48,
+   "index0": 6456,
+   "indizes": 84
   },
   {
    "name": "ENGINE7S0_s_0",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-lynx-220.webp",
-   "ecke0": 1805,
-   "ecken": 24,
-   "index0": 8886,
-   "indizes": 180
+   "ecke0": 2566,
+   "ecken": 48,
+   "index0": 6540,
+   "indizes": 120
   },
   {
    "name": "ENGINE6S2_s_2",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-lynx-220.webp",
-   "ecke0": 1829,
-   "ecken": 60,
-   "index0": 9066,
-   "indizes": 438
+   "ecke0": 2614,
+   "ecken": 130,
+   "index0": 6660,
+   "indizes": 312
   },
   {
    "name": "ENGINE5S1_s_3",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-lynx-220.webp",
-   "ecke0": 1889,
-   "ecken": 80,
-   "index0": 9504,
-   "indizes": 429
+   "ecke0": 2744,
+   "ecken": 152,
+   "index0": 6972,
+   "indizes": 312
   },
   {
    "name": "DRIVERS9_s_9",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "driver-sc-lynx-220.webp",
-   "ecke0": 1969,
-   "ecken": 83,
-   "index0": 9933,
-   "indizes": 339
+   "ecke0": 2896,
+   "ecken": 162,
+   "index0": 7284,
+   "indizes": 264
   },
   {
    "name": "DRIVERHANDS_s_1",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "driver-sc-lynx-220.webp",
-   "ecke0": 2052,
-   "ecken": 38,
-   "index0": 10272,
-   "indizes": 267
+   "ecke0": 3058,
+   "ecken": 109,
+   "index0": 7548,
+   "indizes": 189
   },
   {
    "name": "CARBODYPART_s_1",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-lynx-220.webp",
-   "ecke0": 2090,
-   "ecken": 1644,
-   "index0": 10539,
-   "indizes": 7491
+   "ecke0": 3167,
+   "ecken": 1842,
+   "index0": 7737,
+   "indizes": 5922
   }
  ],
  "schatten": "shadow.png",

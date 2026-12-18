@@ -1,58 +1,78 @@
 {
- "lod": "Performance-Fassung: 73692 statt 499764 Dreiecke (tools/modell_klein.py, Quadrik)",
- "ecken": 76216,
- "indizes": 221076,
- "indexAb": 1067024,
+ "lod": "Blender Performance-Fassung: 27102 statt 77536 Dreiecke (Weighted Normals + UV-Decimate, k16)",
+ "ecken": 46337,
+ "indizes": 81306,
+ "indexAb": 648718,
  "teile": [
   {
-   "name": "Karosserie",
+   "name": "Karosserie 1",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "amggt_rot.png",
    "ecke0": 0,
-   "ecken": 46124,
+   "ecken": 15245,
    "index0": 0,
-   "indizes": 131607
+   "indizes": 22164
+  },
+  {
+   "name": "Karosserie 2",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "amggt_rot.png",
+   "ecke0": 15245,
+   "ecken": 16034,
+   "index0": 22164,
+   "indizes": 24210
+  },
+  {
+   "name": "Karosserie 3",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "amggt_rot.png",
+   "ecke0": 31279,
+   "ecken": 5207,
+   "index0": 46374,
+   "indizes": 7128
   },
   {
    "name": "Scheiben",
    "rolle": "glas",
    "gruppe": "auto",
    "tex": "amggt_glas.png",
-   "ecke0": 46124,
-   "ecken": 4817,
-   "index0": 131607,
-   "indizes": 16941
+   "ecke0": 36486,
+   "ecken": 1594,
+   "index0": 53502,
+   "indizes": 6597
   },
   {
    "name": "Scheinwerfer",
    "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "amggt_reflektor.png",
-   "ecke0": 50941,
-   "ecken": 2705,
-   "index0": 148548,
-   "indizes": 6339
+   "ecke0": 38080,
+   "ecken": 1749,
+   "index0": 60099,
+   "indizes": 6597
   },
   {
    "name": "Rücklichter",
    "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "amggt_ruecklicht.png",
-   "ecke0": 53646,
-   "ecken": 5470,
-   "index0": 154887,
-   "indizes": 9600
+   "ecke0": 39829,
+   "ecken": 3017,
+   "index0": 66696,
+   "indizes": 6039
   },
   {
    "name": "Chassis",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "amggt_schwarz.png",
-   "ecke0": 59116,
-   "ecken": 1230,
-   "index0": 164487,
-   "indizes": 4494
+   "ecke0": 42846,
+   "ecken": 319,
+   "index0": 72735,
+   "indizes": 468
   },
   {
    "name": "Reifen vorn",
@@ -60,10 +80,10 @@
    "gruppe": "rad",
    "tex": "amggt_reifen.png",
    "achse": "vorn",
-   "ecke0": 60346,
-   "ecken": 6816,
-   "index0": 168981,
-   "indizes": 22737
+   "ecke0": 43165,
+   "ecken": 1358,
+   "index0": 73203,
+   "indizes": 3681
   },
   {
    "name": "Felge vorn",
@@ -71,10 +91,10 @@
    "gruppe": "rad",
    "tex": "amggt_felge.png",
    "achse": "vorn",
-   "ecke0": 67162,
-   "ecken": 4092,
-   "index0": 191718,
-   "indizes": 12420
+   "ecke0": 44523,
+   "ecken": 820,
+   "index0": 76884,
+   "indizes": 2064
   },
   {
    "name": "Reifen hinten",
@@ -82,10 +102,10 @@
    "gruppe": "rad",
    "tex": "amggt_reifen.png",
    "achse": "hinten",
-   "ecke0": 71254,
-   "ecken": 1025,
-   "index0": 204138,
-   "indizes": 4500
+   "ecke0": 45343,
+   "ecken": 116,
+   "index0": 78948,
+   "indizes": 294
   },
   {
    "name": "Felge hinten",
@@ -93,27 +113,27 @@
    "gruppe": "rad",
    "tex": "amggt_felge.png",
    "achse": "hinten",
-   "ecke0": 72279,
-   "ecken": 3937,
-   "index0": 208638,
-   "indizes": 12438
+   "ecke0": 45459,
+   "ecken": 878,
+   "index0": 79242,
+   "indizes": 2064
   }
  ],
  "format": "k16",
  "quant": {
   "pos": [
-   -2.3245811462402344e-05,
-   0.3658992350101471,
-   -0.2599000930786133,
-   3.063878836395881e-05,
-   2.6515161790660634e-05,
-   6.70008741292576e-05
+   0.0005615949630737305,
+   0.3569830358028412,
+   -0.2709372639656067,
+   3.0764065987350674e-05,
+   2.6212674630558857e-05,
+   6.725734309106451e-05
   ],
   "uv": [
-   0.500000032767,
-   0.500000032767,
-   1e-12,
-   1e-12
+   0.4999999701976776,
+   0.5000000298023224,
+   2.728567374586808e-12,
+   2.728567374586808e-12
   ]
  }
 }

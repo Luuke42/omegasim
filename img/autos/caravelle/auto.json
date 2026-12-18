@@ -4,9 +4,9 @@
  "quelle": "Karosserie von Vehicle World (Designerin Revantika), Innenraum, Fahrer, Kamera und Aufbau von Gnen54, 1:50 für das Carrera-HYBRID-Chassis, ×50 auf Originalgröße",
  "lizenz": "siehe LIZENZ.txt",
  "koordinaten": "m; +x links, +y oben, +z vorn",
- "ecken": 169578,
- "indizes": 839958,
- "indexAb": 5426496,
+ "ecken": 70004,
+ "indizes": 257196,
+ "indexAb": 2240128,
  "schritt": 32,
  "schatten": "shadow.png",
  "lichter": {
@@ -172,78 +172,78 @@
    "gruppe": "auto",
    "tex": "caravelle_weiss.png",
    "ecke0": 0,
-   "ecken": 65535,
+   "ecken": 22839,
    "index0": 0,
-   "indizes": 350211
+   "indizes": 92526
   },
   {
    "name": "Karosserie 2",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "caravelle_weiss.png",
-   "ecke0": 65535,
-   "ecken": 50822,
-   "index0": 350211,
-   "indizes": 275352
+   "ecke0": 22839,
+   "ecken": 17231,
+   "index0": 92526,
+   "indizes": 72825
   },
   {
    "name": "Dach",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "caravelle_schwarz.png",
-   "ecke0": 116357,
-   "ecken": 7915,
-   "index0": 625563,
-   "indizes": 31932
+   "ecke0": 40070,
+   "ecken": 11988,
+   "index0": 165351,
+   "indizes": 24204
   },
   {
    "name": "Innenraum",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "caravelle_innen.png",
-   "ecke0": 124272,
-   "ecken": 2831,
-   "index0": 657495,
-   "indizes": 8274
+   "ecke0": 52058,
+   "ecken": 1259,
+   "index0": 189555,
+   "indizes": 2109
   },
   {
    "name": "Armaturenbrett",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "caravelle_innen.png",
-   "ecke0": 127103,
-   "ecken": 8067,
-   "index0": 665769,
-   "indizes": 41976
+   "ecke0": 53317,
+   "ecken": 2577,
+   "index0": 191664,
+   "indizes": 11097
   },
   {
    "name": "Fahrer",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "caravelle_fahrer.png",
-   "ecke0": 135170,
-   "ecken": 4803,
-   "index0": 707745,
-   "indizes": 23364
+   "ecke0": 55894,
+   "ecken": 1956,
+   "index0": 202761,
+   "indizes": 6174
   },
   {
    "name": "Chassis",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "caravelle_chassis.png",
-   "ecke0": 139973,
-   "ecken": 3004,
-   "index0": 731109,
-   "indizes": 11670
+   "ecke0": 57850,
+   "ecken": 1361,
+   "index0": 208935,
+   "indizes": 3081
   },
   {
    "name": "Scheiben",
    "rolle": "glas",
    "gruppe": "auto",
    "tex": "caravelle_glas.png",
-   "ecke0": 142977,
+   "ecke0": 59211,
    "ecken": 3425,
-   "index0": 742779,
+   "index0": 212016,
    "indizes": 18120
   },
   {
@@ -251,9 +251,9 @@
    "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "caravelle_ruecklicht.png",
-   "ecke0": 146402,
+   "ecke0": 62636,
    "ecken": 879,
-   "index0": 760899,
+   "index0": 230136,
    "indizes": 4500
   },
   {
@@ -261,9 +261,9 @@
    "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "caravelle_reflektor.png",
-   "ecke0": 147281,
-   "ecken": 979,
-   "index0": 765399,
+   "ecke0": 63515,
+   "ecken": 980,
+   "index0": 234636,
    "indizes": 4497
   },
   {
@@ -271,9 +271,9 @@
    "rolle": "scheinwerferglas",
    "gruppe": "auto",
    "tex": "caravelle_scheinwerfer.png",
-   "ecke0": 148260,
-   "ecken": 979,
-   "index0": 769896,
+   "ecke0": 64495,
+   "ecken": 980,
+   "index0": 239133,
    "indizes": 4497
   },
   {
@@ -281,19 +281,19 @@
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "caravelle_schwarz.png",
-   "ecke0": 149239,
-   "ecken": 1333,
-   "index0": 774393,
-   "indizes": 4500
+   "ecke0": 65475,
+   "ecken": 369,
+   "index0": 243630,
+   "indizes": 1182
   },
   {
    "name": "Kennzeichen",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "caravelle_kennzeichen.webp",
-   "ecke0": 150572,
+   "ecke0": 65844,
    "ecken": 8,
-   "index0": 778893,
+   "index0": 244812,
    "indizes": 12
   },
   {
@@ -302,10 +302,10 @@
    "gruppe": "rad",
    "achse": "vorn",
    "tex": "caravelle_reifen.png",
-   "ecke0": 150580,
-   "ecken": 8532,
-   "index0": 778905,
-   "indizes": 27015
+   "ecke0": 65852,
+   "ecken": 1697,
+   "index0": 244824,
+   "indizes": 5466
   },
   {
    "name": "Felge vorn",
@@ -313,10 +313,10 @@
    "gruppe": "rad",
    "achse": "vorn",
    "tex": "caravelle_felge.png",
-   "ecke0": 159112,
-   "ecken": 4875,
-   "index0": 805920,
-   "indizes": 14754
+   "ecke0": 67549,
+   "ecken": 1070,
+   "index0": 250290,
+   "indizes": 2994
   },
   {
    "name": "Reifen hinten",
@@ -324,10 +324,10 @@
    "gruppe": "rad",
    "achse": "hinten",
    "tex": "caravelle_reifen.png",
-   "ecke0": 163987,
-   "ecken": 1025,
-   "index0": 820674,
-   "indizes": 4500
+   "ecke0": 68619,
+   "ecken": 249,
+   "index0": 253284,
+   "indizes": 912
   },
   {
    "name": "Felge hinten",
@@ -335,10 +335,10 @@
    "gruppe": "rad",
    "achse": "hinten",
    "tex": "caravelle_felge.png",
-   "ecke0": 165012,
-   "ecken": 4566,
-   "index0": 825174,
-   "indizes": 14784
+   "ecke0": 68868,
+   "ecken": 1136,
+   "index0": 254196,
+   "indizes": 3000
   }
  ],
  "perf": "auto_perf",

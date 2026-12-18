@@ -4,9 +4,9 @@
  "quelle": "Eigenbau von Gnen54 auf Basis der Modiplay-MP1-Karosserie, 1:50 für das Carrera-HYBRID-Porsche-Chassis, ×50 auf Originalgröße",
  "lizenz": "siehe LIZENZ.txt",
  "koordinaten": "m; +x links, +y oben, +z vorn",
- "ecken": 69184,
- "indizes": 238824,
- "indexAb": 2213888,
+ "ecken": 73726,
+ "indizes": 257745,
+ "indexAb": 2359232,
  "schritt": 32,
  "teile": [
   {
@@ -15,68 +15,68 @@
    "gruppe": "auto",
    "tex": "spider_gelb.png",
    "ecke0": 0,
-   "ecken": 7842,
+   "ecken": 8445,
    "index0": 0,
-   "indizes": 28407
+   "indizes": 30855
   },
   {
    "name": "Heck",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "spider_schwarz.png",
-   "ecke0": 7842,
-   "ecken": 4485,
-   "index0": 28407,
-   "indizes": 16893
+   "ecke0": 8445,
+   "ecken": 4863,
+   "index0": 30855,
+   "indizes": 18351
   },
   {
    "name": "Chassis",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "spider_schwarz.png",
-   "ecke0": 12327,
-   "ecken": 1673,
-   "index0": 45300,
-   "indizes": 4962
+   "ecke0": 13308,
+   "ecken": 1787,
+   "index0": 49206,
+   "indizes": 5388
   },
   {
    "name": "Frontspoiler",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "spider_schwarz.png",
-   "ecke0": 14000,
-   "ecken": 1801,
-   "index0": 50262,
-   "indizes": 9426
+   "ecke0": 15095,
+   "ecken": 1951,
+   "index0": 54594,
+   "indizes": 10236
   },
   {
    "name": "Anbauteile",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "spider_schwarz.png",
-   "ecke0": 15801,
-   "ecken": 5728,
-   "index0": 59688,
-   "indizes": 18771
+   "ecke0": 17046,
+   "ecken": 6124,
+   "index0": 64830,
+   "indizes": 20388
   },
   {
    "name": "Cockpit",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "spider_cockpit.png",
-   "ecke0": 21529,
-   "ecken": 1539,
-   "index0": 78459,
-   "indizes": 3126
+   "ecke0": 23170,
+   "ecken": 1624,
+   "index0": 85218,
+   "indizes": 3396
   },
   {
    "name": "Scheinwerfer",
    "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "spider_reflektor.png",
-   "ecke0": 23068,
+   "ecke0": 24794,
    "ecken": 1644,
-   "index0": 81585,
+   "index0": 88614,
    "indizes": 8100
   },
   {
@@ -84,9 +84,9 @@
    "rolle": "scheinwerferglas",
    "gruppe": "auto",
    "tex": "spider_scheinwerfer.png",
-   "ecke0": 24712,
+   "ecke0": 26438,
    "ecken": 284,
-   "index0": 89685,
+   "index0": 96714,
    "indizes": 1680
   },
   {
@@ -94,9 +94,9 @@
    "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "spider_ruecklicht.png",
-   "ecke0": 24996,
+   "ecke0": 26722,
    "ecken": 800,
-   "index0": 91365,
+   "index0": 98394,
    "indizes": 4776
   },
   {
@@ -104,9 +104,9 @@
    "rolle": "scheinwerferglas",
    "gruppe": "auto",
    "tex": "spider_ruecklichtglas.png",
-   "ecke0": 25796,
+   "ecke0": 27522,
    "ecken": 800,
-   "index0": 96141,
+   "index0": 103170,
    "indizes": 4776
   },
   {
@@ -115,10 +115,10 @@
    "gruppe": "rad",
    "tex": "spider_reifen.png",
    "achse": "vorn",
-   "ecke0": 26596,
-   "ecken": 24840,
-   "index0": 100917,
-   "indizes": 61155
+   "ecke0": 28322,
+   "ecken": 26378,
+   "index0": 107946,
+   "indizes": 66429
   },
   {
    "name": "Felge vorn",
@@ -126,10 +126,10 @@
    "gruppe": "rad",
    "tex": "spider_felge.png",
    "achse": "vorn",
-   "ecke0": 51436,
-   "ecken": 8693,
-   "index0": 162072,
-   "indizes": 35706
+   "ecke0": 54700,
+   "ecken": 9314,
+   "index0": 174375,
+   "indizes": 38784
   },
   {
    "name": "Reifen hinten",
@@ -137,10 +137,10 @@
    "gruppe": "rad",
    "tex": "spider_reifen.png",
    "achse": "hinten",
-   "ecke0": 60129,
-   "ecken": 1116,
-   "index0": 197778,
-   "indizes": 5298
+   "ecke0": 64014,
+   "ecken": 1208,
+   "index0": 213159,
+   "indizes": 5754
   },
   {
    "name": "Felge hinten",
@@ -148,10 +148,10 @@
    "gruppe": "rad",
    "tex": "spider_felge.png",
    "achse": "hinten",
-   "ecke0": 61245,
-   "ecken": 7939,
-   "index0": 203076,
-   "indizes": 35748
+   "ecke0": 65222,
+   "ecken": 8504,
+   "index0": 218913,
+   "indizes": 38832
   }
  ],
  "schatten": "shadow.png",

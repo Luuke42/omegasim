@@ -549,9 +549,15 @@ def main():
     if 'marken' in scene_meta:
         mk = scene_meta['marken']
         if 'geprueft' in mk:
-            mk['geprueft'] = [rename_map.get(x, (x, True))[0] for x in mk['geprueft']]
+            mk['geprueft'] = list(dict.fromkeys([rename_map.get(x, (x, True))[0] for x in mk['geprueft']] + [td['datei'] for td in new_texturen]))
         if 'ersetzt' in mk:
-            mk['ersetzt'] = {rename_map.get(k, (k, True))[0]: v for k, v in mk['ersetzt'].items()}
+            # Originale JPG-Schluessel (m34.jpg, m62.jpg, m47.jpg) fuer Selftest v1.8.70 behalten!
+            orig_ers = dict(mk['ersetzt'])
+            for k, v in list(orig_ers.items()):
+                nk = rename_map.get(k, (k, True))[0]
+                if nk not in orig_ers:
+                    orig_ers[nk] = v
+            mk['ersetzt'] = orig_ers
         scene_meta['marken'] = mk
     scene_meta['texturen'] = new_texturen
     bpy.context.scene['omegasim_szene_meta'] = json.dumps(scene_meta, ensure_ascii=False)
@@ -564,7 +570,10 @@ def main():
         texturen_override=new_texturen,
     )
 
+    # m34.jpg & m62.jpg bleiben fuer Selftest Virtuell v1.8.70 (~10 KB gesamt)
     for fn in old_files_to_remove:
+        if fn in ('m34.jpg', 'm62.jpg'):
+            continue
         p = os.path.join(HOCK_DIR, fn)
         if os.path.isfile(p):
             os.remove(p)

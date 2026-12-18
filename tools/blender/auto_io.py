@@ -187,6 +187,7 @@ def import_auto(ordner, perf=False, clear=True):
         # Alle Teil-Metadaten (name, rolle, gruppe, tex, achse, ...) sichern
         teil_keep = {k: v for k, v in t.items() if k not in ('ecke0', 'ecken', 'index0', 'indizes')}
         obj['os_teil_idx'] = idx_t
+        obj['os_ecke_group'] = int(e0)
         obj['os_teil_meta'] = json.dumps(teil_keep, ensure_ascii=False)
 
         if t.get('gruppe') == 'rad':
@@ -308,15 +309,66 @@ def export_auto(ordner, perf=False, pack_k16=False, lod_note=None, objects=None)
         objects.sort(key=lambda o: (int(o.get('os_teil_idx', 999999)), o.name))
 
     depsgraph = bpy.context.evaluated_depsgraph_get()
-    all_V, all_I, teile = [], [], []
-    e0 = 0
-    i0 = 0
-
+    extracted = []
     for obj in objects:
         tmeta = json.loads(obj['os_teil_meta']) if 'os_teil_meta' in obj else {
             'name': obj.name, 'rolle': 'anbau', 'gruppe': 'auto', 'tex': ''
         }
+        eg = int(obj['os_ecke_group']) if 'os_ecke_group' in obj else None
         chunks = _extract_auto_part(obj, depsgraph)
+        extracted.append((tmeta, eg, chunks))
+
+    # Teile, die im Original denselben Vertex-Block teilten (z. B. p992gt3r EXT_Carpaint_Schwarz +
+    # EXT_Carpaint_Inst oder v5r BDYCARBODY_s_47 + WIREARWINDOW), wieder in einen gemeinsamen Block
+    # packen, solange die Gesamt-Eckenzahl <= 65535 bleibt (erhaelt sw.ecke0 === ka.ecke0 fuer Selftests).
+    group_members = {}
+    for idx_ex, (tmeta, eg, chunks) in enumerate(extracted):
+        if eg is not None and len(chunks) == 1:
+            group_members.setdefault(eg, []).append(idx_ex)
+
+    shared_v_block = {}  # eg -> (V_combined, {idx_ex: v_offset})
+    for eg, idxs in group_members.items():
+        if len(idxs) < 2:
+            continue
+        total_v = sum(len(extracted[i][2][0][0]) for i in idxs)
+        if total_v <= MAX_VERTS_PER_TEIL:
+            vs = []
+            offs = {}
+            cur = 0
+            for i in idxs:
+                V_i = extracted[i][2][0][0]
+                offs[i] = cur
+                vs.append(V_i)
+                cur += len(V_i)
+            shared_v_block[eg] = (np.concatenate(vs, axis=0), offs)
+
+    all_V, all_I, teile = [], [], []
+    e0 = 0
+    i0 = 0
+    written_group_e0 = {}  # eg -> (ecke0, ecken)
+
+    for idx_ex, (tmeta, eg, chunks) in enumerate(extracted):
+        if eg in shared_v_block and len(chunks) == 1:
+            V_comb, offs = shared_v_block[eg]
+            if eg not in written_group_e0:
+                written_group_e0[eg] = (e0, int(len(V_comb)))
+                all_V.append(V_comb)
+                e0 += len(V_comb)
+            g_e0, g_ne = written_group_e0[eg]
+            _, I_loc = chunks[0]
+            I_shifted = (I_loc.astype(np.int32) + offs[idx_ex]).astype(np.uint16)
+            entry = dict(tmeta)
+            entry.update({
+                'ecke0': g_e0,
+                'ecken': g_ne,
+                'index0': i0,
+                'indizes': int(len(I_shifted)),
+            })
+            teile.append(entry)
+            all_I.append(I_shifted)
+            i0 += len(I_shifted)
+            continue
+
         for ci, (V, I) in enumerate(chunks):
             assert len(V) <= MAX_VERTS_PER_TEIL, f'{tmeta.get("name")} hat {len(V)} Ecken (> {MAX_VERTS_PER_TEIL})'
             entry = dict(tmeta)

@@ -4,9 +4,9 @@
  "quelle": "Karosserie von Vehicle World (Designerin Revantika), Aufbau und Anbauteile von Gnen54, 1:50 für das Carrera-HYBRID-Chassis, ×50 auf Originalgröße",
  "lizenz": "siehe LIZENZ.txt",
  "koordinaten": "m; +x links, +y oben, +z vorn",
- "ecken": 88643,
- "indizes": 242496,
- "indexAb": 2836576,
+ "ecken": 163796,
+ "indizes": 551301,
+ "indexAb": 5241472,
  "schritt": 32,
  "schatten": "shadow.png",
  "lichter": {
@@ -112,69 +112,69 @@
    "gruppe": "auto",
    "tex": "gt3_weiss.png",
    "ecke0": 0,
-   "ecken": 11970,
+   "ecken": 22009,
    "index0": 0,
-   "indizes": 30264
+   "indizes": 73548
   },
   {
    "name": "Karosserie 2",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "gt3_weiss.png",
-   "ecke0": 11970,
-   "ecken": 30389,
-   "index0": 30264,
-   "indizes": 75396
+   "ecke0": 22009,
+   "ecken": 55665,
+   "index0": 73548,
+   "indizes": 183213
   },
   {
    "name": "Karosserie 3",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "gt3_weiss.png",
-   "ecke0": 42359,
-   "ecken": 15027,
-   "index0": 105660,
-   "indizes": 39978
+   "ecke0": 77674,
+   "ecken": 27904,
+   "index0": 256761,
+   "indizes": 97149
   },
   {
    "name": "Rote Lackierung",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "gt3_rot.png",
-   "ecke0": 57386,
-   "ecken": 14325,
-   "index0": 145638,
-   "indizes": 30606
+   "ecke0": 105578,
+   "ecken": 28089,
+   "index0": 353910,
+   "indizes": 74379
   },
   {
    "name": "Heckflügel",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "gt3_schwarz.png",
-   "ecke0": 71711,
-   "ecken": 3035,
-   "index0": 176244,
-   "indizes": 14019
+   "ecke0": 133667,
+   "ecken": 6739,
+   "index0": 428289,
+   "indizes": 34083
   },
   {
    "name": "Diffusor",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "gt3_schwarz.png",
-   "ecke0": 74746,
-   "ecken": 2897,
-   "index0": 190263,
-   "indizes": 12123
+   "ecke0": 140406,
+   "ecken": 6459,
+   "index0": 462372,
+   "indizes": 29463
   },
   {
    "name": "Chassis",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "gt3_schwarz.png",
-   "ecke0": 77643,
-   "ecken": 647,
-   "index0": 202386,
-   "indizes": 1290
+   "ecke0": 146865,
+   "ecken": 1104,
+   "index0": 491835,
+   "indizes": 3144
   },
   {
    "name": "Reifen vorn",
@@ -182,10 +182,10 @@
    "gruppe": "rad",
    "tex": "gt3_reifen.png",
    "achse": "vorn",
-   "ecke0": 78290,
-   "ecken": 1625,
-   "index0": 203676,
-   "indizes": 5316
+   "ecke0": 147969,
+   "ecken": 4712,
+   "index0": 494979,
+   "indizes": 12930
   },
   {
    "name": "Felge vorn",
@@ -193,10 +193,10 @@
    "gruppe": "rad",
    "tex": "gt3_felge.png",
    "achse": "vorn",
-   "ecke0": 79915,
-   "ecken": 1038,
-   "index0": 208992,
-   "indizes": 2916
+   "ecke0": 152681,
+   "ecken": 2113,
+   "index0": 507909,
+   "indizes": 7080
   },
   {
    "name": "Reifen hinten",
@@ -204,10 +204,10 @@
    "gruppe": "rad",
    "tex": "gt3_reifen.png",
    "achse": "hinten",
-   "ecke0": 80953,
-   "ecken": 286,
-   "index0": 211908,
-   "indizes": 1068
+   "ecke0": 154794,
+   "ecken": 614,
+   "index0": 514989,
+   "indizes": 2610
   },
   {
    "name": "Felge hinten",
@@ -215,19 +215,19 @@
    "gruppe": "rad",
    "tex": "gt3_felge.png",
    "achse": "hinten",
-   "ecke0": 81239,
-   "ecken": 1118,
-   "index0": 212976,
-   "indizes": 2916
+   "ecke0": 155408,
+   "ecken": 2102,
+   "index0": 517599,
+   "indizes": 7098
   },
   {
    "name": "Rücklichter",
    "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "gt3_ruecklicht.png",
-   "ecke0": 82357,
+   "ecke0": 157510,
    "ecken": 847,
-   "index0": 215892,
+   "index0": 524697,
    "indizes": 4419
   },
   {
@@ -235,9 +235,9 @@
    "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "gt3_reflektor.png",
-   "ecke0": 83204,
+   "ecke0": 158357,
    "ecken": 1837,
-   "index0": 220311,
+   "index0": 529116,
    "indizes": 7038
   },
   {
@@ -245,9 +245,9 @@
    "rolle": "scheinwerferglas",
    "gruppe": "auto",
    "tex": "gt3_scheinwerfer.png",
-   "ecke0": 85041,
+   "ecke0": 160194,
    "ecken": 1861,
-   "index0": 227349,
+   "index0": 536154,
    "indizes": 7071
   },
   {
@@ -255,9 +255,9 @@
    "rolle": "glas",
    "gruppe": "auto",
    "tex": "gt3_glas.png",
-   "ecke0": 86902,
+   "ecke0": 162055,
    "ecken": 1741,
-   "index0": 234420,
+   "index0": 543225,
    "indizes": 8076
   }
  ],

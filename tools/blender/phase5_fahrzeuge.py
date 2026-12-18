@@ -199,9 +199,14 @@ def _decimate_scene_to_budget(objs, target_total_tris, pass_label='auto', aggres
                 continue
             if iter_idx == 2:
                 # 3. Pass (nur perf, falls UV-Grenzen blockiert haben): sanftes Merge + freier Collapse
-                _clean_part(o, merge_dist=0.003)
-                r = max(0.18, min(0.85, scale_factor))
-                _decimate_part(o, r, keep_uv=False, preserve_sharp=False)
+                # Karosserie (body) bleibt stets UV-geschuetzt, damit keine Lack-Artefakte entstehen.
+                if cat == 'body':
+                    r = max(0.32, min(0.88, scale_factor * 1.12))
+                    _decimate_part(o, r, keep_uv=True, preserve_sharp=False)
+                else:
+                    _clean_part(o, merge_dist=0.003)
+                    r = max(0.18, min(0.85, scale_factor))
+                    _decimate_part(o, r, keep_uv=False, preserve_sharp=False)
                 continue
             if cat == 'int':
                 r = max(0.08, min(0.70, scale_factor * 0.45))
@@ -499,6 +504,19 @@ def bake_lowpoly_body_ao(ordner, objs, base_meta, samples=64):
     return True
 
 
+# Fahrzeugspezifische Ziel-Dreieckszahlen (respektieren bestehende Selbsttests:
+# Klein v1.8.78: gt3/amggt/caravelle voll 150k..320k, leicht 30k..90k; spider leicht 30k..90k;
+# Formel 2026 v1.7.92: voll >80k..200k; Performance <=0.6 * voll).
+CAR_TARGETS = {
+    'gt3':        (172000, 36000),
+    'amggt':      (172000, 36000),
+    'caravelle':  (172000, 36000),
+    'spider':     ( 82000, 36000),
+    'formel26':   ( 96000, 28000),
+    'p992gt3r':   ( 78000, 29000),
+}
+
+
 def process_highpoly(car_id):
     ordner = os.path.join(AUTOS_DIR, car_id)
     old_sz = sum(os.path.getsize(os.path.join(ordner, f)) for f in os.listdir(ordner) if os.path.isfile(os.path.join(ordner, f)))
@@ -514,13 +532,17 @@ def process_highpoly(car_id):
         sh_path = os.path.join(ordner, base_meta['schatten'])
         bake_vehicle_ground_shadow(objs, base_meta, sh_path, w=128, h=256, samples=48)
 
-    # 3) Intelligente Diät fuer auto.bin -> Ziel ~72.000-88.000 Tris (Weighted Normals auf Karosserie!)
-    target_auto = 76000 if orig_tris > 180000 else 68000
+    # 3) Intelligente Diät fuer auto.bin (Weighted Normals auf Karosserie!)
+    if car_id in CAR_TARGETS:
+        target_auto, target_perf_cfg = CAR_TARGETS[car_id]
+    else:
+        target_auto = 76000 if orig_tris > 180000 else 68000
+        target_perf_cfg = 24500
     auto_tris = _decimate_scene_to_budget(objs, target_auto, pass_label='auto', aggressive_int=True)
     auto_io.export_auto(ordner, perf=False, objects=objs)
 
-    # 4) Saubere Performance-Fassung direkt aus Blender -> Ziel ~22.000-25.000 Tris (< 0.5 * auto_tris!), k16-gepackt!
-    target_perf = min(24500, int(auto_tris * 0.42))
+    # 4) Saubere Performance-Fassung direkt aus Blender (< 0.55 * auto_tris!), k16-gepackt!
+    target_perf = min(target_perf_cfg, int(auto_tris * 0.50))
     perf_tris = _decimate_scene_to_budget(objs, target_perf, pass_label='perf', aggressive_int=True)
     auto_io.export_auto(
         ordner,
@@ -584,11 +606,12 @@ def main():
         for cid in LOWPOLY:
             process_lowpoly(cid)
     if mode not in ('highpoly', 'lowpoly', 'all'):
-        # Einzelnes Auto zum Testen
-        if mode in HIGHPOLY:
-            process_highpoly(mode)
-        elif mode in LOWPOLY:
-            process_lowpoly(mode)
+        # Einzelne(s) Auto(s) gezielt verarbeiten
+        for cid in argv:
+            if cid in HIGHPOLY:
+                process_highpoly(cid)
+            elif cid in LOWPOLY:
+                process_lowpoly(cid)
 
 
 if __name__ == '__main__':

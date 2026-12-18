@@ -1,8 +1,8 @@
 {
- "lod": "Blender Performance-Fassung: 27103 statt 80832 Dreiecke (Weighted Normals + UV-Decimate, k16)",
- "ecken": 40125,
- "indizes": 81309,
- "indexAb": 561750,
+ "lod": "Blender Performance-Fassung: 38014 statt 183767 Dreiecke (Weighted Normals + UV-Decimate, k16)",
+ "ecken": 49920,
+ "indizes": 114042,
+ "indexAb": 698880,
  "teile": [
   {
    "name": "Karosserie 1",
@@ -10,69 +10,69 @@
    "gruppe": "auto",
    "tex": "gt3_weiss.png",
    "ecke0": 0,
-   "ecken": 4815,
+   "ecken": 6642,
    "index0": 0,
-   "indizes": 7134
+   "indizes": 12384
   },
   {
    "name": "Karosserie 2",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "gt3_weiss.png",
-   "ecke0": 4815,
-   "ecken": 12229,
-   "index0": 7134,
-   "indizes": 18018
+   "ecke0": 6642,
+   "ecken": 16280,
+   "index0": 12384,
+   "indizes": 30846
   },
   {
    "name": "Karosserie 3",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "gt3_weiss.png",
-   "ecke0": 17044,
-   "ecken": 5913,
-   "index0": 25152,
-   "indizes": 9420
+   "ecke0": 22922,
+   "ecken": 8062,
+   "index0": 43230,
+   "indizes": 16356
   },
   {
    "name": "Rote Lackierung",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "gt3_rot.png",
-   "ecke0": 22957,
-   "ecken": 7707,
-   "index0": 34572,
-   "indizes": 11331
+   "ecke0": 30984,
+   "ecken": 7954,
+   "index0": 59586,
+   "indizes": 12522
   },
   {
    "name": "Heckflügel",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "gt3_schwarz.png",
-   "ecke0": 30664,
-   "ecken": 997,
-   "index0": 45903,
-   "indizes": 3303
+   "ecke0": 38938,
+   "ecken": 1476,
+   "index0": 72108,
+   "indizes": 5733
   },
   {
    "name": "Diffusor",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "gt3_schwarz.png",
-   "ecke0": 31661,
-   "ecken": 962,
-   "index0": 49206,
-   "indizes": 2853
+   "ecke0": 40414,
+   "ecken": 1435,
+   "index0": 77841,
+   "indizes": 4959
   },
   {
    "name": "Chassis",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "gt3_schwarz.png",
-   "ecke0": 32623,
-   "ecken": 294,
-   "index0": 52059,
-   "indizes": 426
+   "ecke0": 41849,
+   "ecken": 360,
+   "index0": 82800,
+   "indizes": 522
   },
   {
    "name": "Reifen vorn",
@@ -80,10 +80,10 @@
    "gruppe": "rad",
    "tex": "gt3_reifen.png",
    "achse": "vorn",
-   "ecke0": 32917,
-   "ecken": 283,
-   "index0": 52485,
-   "indizes": 954
+   "ecke0": 42209,
+   "ecken": 502,
+   "index0": 83322,
+   "indizes": 1794
   },
   {
    "name": "Felge vorn",
@@ -91,10 +91,10 @@
    "gruppe": "rad",
    "tex": "gt3_felge.png",
    "achse": "vorn",
-   "ecke0": 33200,
-   "ecken": 282,
-   "index0": 53439,
-   "indizes": 516
+   "ecke0": 42711,
+   "ecken": 406,
+   "index0": 85116,
+   "indizes": 978
   },
   {
    "name": "Reifen hinten",
@@ -102,10 +102,10 @@
    "gruppe": "rad",
    "tex": "gt3_reifen.png",
    "achse": "hinten",
-   "ecke0": 33482,
-   "ecken": 102,
-   "index0": 53955,
-   "indizes": 234
+   "ecke0": 43117,
+   "ecken": 124,
+   "index0": 86094,
+   "indizes": 360
   },
   {
    "name": "Felge hinten",
@@ -113,19 +113,19 @@
    "gruppe": "rad",
    "tex": "gt3_felge.png",
    "achse": "hinten",
-   "ecke0": 33584,
-   "ecken": 255,
-   "index0": 54189,
-   "indizes": 516
+   "ecke0": 43241,
+   "ecken": 393,
+   "index0": 86454,
+   "indizes": 984
   },
   {
    "name": "Rücklichter",
    "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "gt3_ruecklicht.png",
-   "ecke0": 33839,
+   "ecke0": 43634,
    "ecken": 847,
-   "index0": 54705,
+   "index0": 87438,
    "indizes": 4419
   },
   {
@@ -133,9 +133,9 @@
    "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "gt3_reflektor.png",
-   "ecke0": 34686,
+   "ecke0": 44481,
    "ecken": 1837,
-   "index0": 59124,
+   "index0": 91857,
    "indizes": 7038
   },
   {
@@ -143,9 +143,9 @@
    "rolle": "scheinwerferglas",
    "gruppe": "auto",
    "tex": "gt3_scheinwerfer.png",
-   "ecke0": 36523,
+   "ecke0": 46318,
    "ecken": 1861,
-   "index0": 66162,
+   "index0": 98895,
    "indizes": 7071
   },
   {
@@ -153,27 +153,27 @@
    "rolle": "glas",
    "gruppe": "auto",
    "tex": "gt3_glas.png",
-   "ecke0": 38384,
+   "ecke0": 48179,
    "ecken": 1741,
-   "index0": 73233,
+   "index0": 105966,
    "indizes": 8076
   }
  ],
  "format": "k16",
  "quant": {
   "pos": [
-   -0.03717672824859619,
-   0.43720710277557373,
-   -0.15138936042785645,
-   3.179814572715125e-05,
-   2.903014145877708e-05,
-   7.391916034561228e-05
+   0.002183675765991211,
+   0.4377288520336151,
+   -0.1460249423980713,
+   3.0634517246495125e-05,
+   2.873238290593546e-05,
+   7.394537642094732e-05
   ],
   "uv": [
-   0.5000000149011612,
-   0.5,
-   3.1833286036846093e-12,
-   3.638089832782411e-12
+   0.4999999701976776,
+   0.5000000298023224,
+   2.728567374586808e-12,
+   2.728567374586808e-12
   ]
  }
 }

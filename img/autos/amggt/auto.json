@@ -4,9 +4,9 @@
  "quelle": "Karosserie Body 1-24Scale.stl von Gnen54 (Mercedes-AMG GT 2021), 1:50 für das Carrera-HYBRID-Chassis, ×50 auf Originalgröße; Räder und Chassis vom GT3. Nur privat, keine Freigabe.",
  "lizenz": "siehe LIZENZ.txt",
  "koordinaten": "m; +x links, +y oben, +z vorn",
- "ecken": 92422,
- "indizes": 232608,
- "indexAb": 2957504,
+ "ecken": 185980,
+ "indizes": 530646,
+ "indexAb": 5951360,
  "schritt": 32,
  "schatten": "shadow.png",
  "lichter": {
@@ -169,38 +169,38 @@
    "gruppe": "auto",
    "tex": "amggt_rot.png",
    "ecke0": 0,
-   "ecken": 24956,
+   "ecken": 54198,
    "index0": 0,
-   "indizes": 43239
+   "indizes": 136479
   },
   {
    "name": "Karosserie 2",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "amggt_rot.png",
-   "ecke0": 24956,
-   "ecken": 25670,
-   "index0": 43239,
-   "indizes": 46953
+   "ecke0": 54198,
+   "ecken": 55576,
+   "index0": 136479,
+   "indizes": 148197
   },
   {
    "name": "Karosserie 3",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "amggt_rot.png",
-   "ecke0": 50626,
-   "ecken": 8428,
-   "index0": 90192,
-   "indizes": 14193
+   "ecke0": 109774,
+   "ecken": 19432,
+   "index0": 284676,
+   "indizes": 44787
   },
   {
    "name": "Scheiben",
    "rolle": "glas",
    "gruppe": "auto",
    "tex": "amggt_glas.png",
-   "ecke0": 59054,
+   "ecke0": 129206,
    "ecken": 10850,
-   "index0": 104385,
+   "index0": 329463,
    "indizes": 60699
   },
   {
@@ -208,9 +208,9 @@
    "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "amggt_reflektor.png",
-   "ecke0": 69904,
+   "ecke0": 140056,
    "ecken": 6764,
-   "index0": 165084,
+   "index0": 390162,
    "indizes": 22728
   },
   {
@@ -218,9 +218,9 @@
    "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "amggt_ruecklicht.png",
-   "ecke0": 76668,
+   "ecke0": 146820,
    "ecken": 5221,
-   "index0": 187812,
+   "index0": 412890,
    "indizes": 10983
   },
   {
@@ -228,10 +228,10 @@
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "amggt_schwarz.png",
-   "ecke0": 81889,
-   "ecken": 700,
-   "index0": 198795,
-   "indizes": 1455
+   "ecke0": 152041,
+   "ecken": 1455,
+   "index0": 423873,
+   "indizes": 4605
   },
   {
    "name": "Reifen vorn",
@@ -239,10 +239,10 @@
    "gruppe": "rad",
    "tex": "amggt_reifen.png",
    "achse": "vorn",
-   "ecke0": 82589,
-   "ecken": 4699,
-   "index0": 200250,
-   "indizes": 14844
+   "ecke0": 153496,
+   "ecken": 19167,
+   "index0": 428478,
+   "indizes": 46860
   },
   {
    "name": "Felge vorn",
@@ -250,10 +250,10 @@
    "gruppe": "rad",
    "tex": "amggt_felge.png",
    "achse": "vorn",
-   "ecke0": 87288,
-   "ecken": 2420,
-   "index0": 215094,
-   "indizes": 8154
+   "ecke0": 172663,
+   "ecken": 6488,
+   "index0": 475338,
+   "indizes": 25746
   },
   {
    "name": "Reifen hinten",
@@ -261,10 +261,10 @@
    "gruppe": "rad",
    "tex": "amggt_reifen.png",
    "achse": "hinten",
-   "ecke0": 89708,
-   "ecken": 307,
-   "index0": 223248,
-   "indizes": 1188
+   "ecke0": 179151,
+   "ecken": 852,
+   "index0": 501084,
+   "indizes": 3768
   },
   {
    "name": "Felge hinten",
@@ -272,10 +272,10 @@
    "gruppe": "rad",
    "tex": "amggt_felge.png",
    "achse": "hinten",
-   "ecke0": 90015,
-   "ecken": 2407,
-   "index0": 224436,
-   "indizes": 8172
+   "ecke0": 180003,
+   "ecken": 5977,
+   "index0": 504852,
+   "indizes": 25794
   }
  ],
  "perf": "auto_perf",

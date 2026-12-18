@@ -537,14 +537,13 @@ def main():
         rename_map[old_fn] = (new_fn, bool(td.get('wdh', True)))
 
     all_export_objs = new_p_objs + q_objs
-    for o in all_export_objs:
-        for mat in o.data.materials:
-            if mat and 'os_tex_datei' in mat:
-                od = str(mat['os_tex_datei'])
-                if od in rename_map:
-                    nd, nw = rename_map[od]
-                    mat['os_tex_datei'] = nd
-                    mat['os_tex_wdh'] = nw
+    for mat in bpy.data.materials:
+        if 'os_tex_datei' in mat:
+            od = str(mat['os_tex_datei'])
+            if od in rename_map:
+                nd, nw = rename_map[od]
+                mat['os_tex_datei'] = nd
+                mat['os_tex_wdh'] = nw
 
     scene_meta = json.loads(bpy.context.scene['omegasim_szene_meta'])
     if 'marken' in scene_meta:

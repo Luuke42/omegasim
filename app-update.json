@@ -1,5 +1,5 @@
 {"version":"1.9.58","apk":2,"dateien":[
-{"p":"index.html","h":"9550e5cec8d1a7c278afcaa514d3d5be230498988c2c4b33c85ac9ba5df78f54","g":12588994},
+{"p":"index.html","h":"18f25b7da9cbf545e9fbcb7a17dd2f153b985876fd10d7ab49bc900bec2e18e4","g":12591487},
 {"p":"mp-overview.html","h":"61388dad99cb805de167fe9a10b9ffdb1d4655c450f175f4eeb9ede3a24d04aa","g":9956},
 {"p":"manifest.webmanifest","h":"868416fe2c9d41ebed0b5d479f07bbd16679dd4835e9c526da9eae8046e1e36a","g":639},
 {"p":"favicon.svg","h":"bc804f771d409b0efff2f2a78238a91d843d8d02efc2c614c6bdc544763de931","g":5456},
@@ -1654,7 +1654,7 @@
 {"p":"img/strecken/hockenheim/m66.webp","h":"edc206ef799a6450f49a12a58a2406c9229e15ad85a7f105ed3a25f6999de521","g":1842},
 {"p":"img/strecken/hockenheim/m83.webp","h":"c204f9bb87723fe7fae16c729f32c61568d2d792d7b6ffb446c9defb058ed701","g":3904},
 {"p":"img/strecken/hockenheim/szene.bin","h":"c18319dd8537ea16c7c112f29e5ba2f41842adff6e955ef871d11029bc22655a","g":2004636},
-{"p":"img/strecken/hockenheim/szene.json","h":"9c2eb6c5ece098170a541fe0d4e47126225162a68fe1dde34b41b0a46fda6fec","g":7977},
+{"p":"img/strecken/hockenheim/szene.json","h":"46d2a6ad1ab235188a12fe92bb76e5b79c5a2fb15e66b54f4788359c04a3cf75","g":6972},
 {"p":"img/strecken/indeq-bruecke.json","h":"b8222591195f55b4b7e76471eb5fc7e2843da62c7de626f1f8066645a676f384","g":38596},
 {"p":"img/strecken/indeq-ring.json","h":"df6f7e613ac29eac193fa13a0224d1a56368fc5ccdc2b2f4d2ef43ace0758158","g":57841},
 {"p":"img/strecken/meppen.json","h":"2e82b9b4c3e4d045e447650f76e83931b295655fbe58eca331d6e0282e359a7c","g":171357},
@@ -1691,6 +1691,7 @@
 {"p":"img/tex/kies.webp","h":"f15fcd2c50702e1ddbf17d1e90fb79245c9308a339e7c19a70deeb1cb399b0a6","g":40306},
 {"p":"img/tex/kies_n.webp","h":"e02666e78eb3dd93504640c1af399d91caf510f51f1b52abb657ffbec6f37a61","g":27760},
 {"p":"img/tex/rasen.webp","h":"c012ebe8942255fb7638821df6aaa93d71424ec83571f7b628010eb3a4a0d8c1","g":57420},
+{"p":"img/tex/skybox_tag.webp","h":"c95986900e25e7bcacaae42c9cd2c61f609a1c632d3cec252b22ed01040d194c","g":33378},
 {"p":"img/tex/stein.webp","h":"5771b179d4fff85609b529065cc1314d3cd96cfdbaea1639ccf30fd98c108302","g":13630},
 {"p":"img/titel-bg.jpg","h":"c02d07a3d67a58813608b14a32f17da24e026400db9ff966cd66729de63f42f6","g":67544},
 {"p":"img/titel.jpg","h":"d0b0567a6ca37be63fbe2040e34c43d19a6da79fd6dbb8f0404cd46d5fdc7e2b","g":39348},

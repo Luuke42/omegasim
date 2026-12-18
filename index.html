@@ -47373,7 +47373,7 @@
       // braucht die Genauigkeit (mediump liefert auf Handys Streifen).
       '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n'
       + 'varying vec3 vdir; uniform vec3 horizont; uniform vec3 zenit; uniform float wolken; uniform float zeit; uniform float regen; uniform float dunkel; uniform float nacht;'
-      + 'uniform vec3 dunst; uniform float umwelt; uniform vec3 unten;'
+      + 'uniform vec3 dunst; uniform float umwelt; uniform vec3 unten; uniform sampler2D skyTx; uniform float skyAn;'
       + 'float hs(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }'
       + 'float rs(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);'
       + ' return mix(mix(hs(i), hs(i + vec2(1.0, 0.0)), f.x), mix(hs(i + vec2(0.0, 1.0)), hs(i + vec2(1.0, 1.0)), f.x), f.y); }'
@@ -47415,6 +47415,13 @@
       + '  wf = mix(mix(horizont, vec3(0.95, 0.97, 1.0), 0.35 * (1.0 - dunkel)), wf, smoothstep(0.01, 0.18, d.y));'
       + '  c = mix(c, mix(vec3(0.96, 0.98, 1.0), horizont, 0.25) * (1.0 - dunkel), zirr * (1.0 - dichte));'
       + '  dd = clamp(dichte, 0.0, 1.0); c = mix(c, wf, dd * 0.94); }'
+      // Phase 6: 360-Grad Cycles-Tageslicht-Skybox (Quality/Ultra, klarer Tag; konsistent fuer Himmel & Lack-Umgebungskarte).
+      + ' if (skyAn > 0.5 && tagKlar > 0.05) {'
+      + '  float uSky = fract(0.5 - atan(d.z, d.x) * 0.15915494);'
+      + '  float vSky = clamp(0.5 - asin(clamp(d.y, -1.0, 1.0)) * 0.31830989, 0.002, 0.998);'
+      + '  vec3 sk = texture2D(skyTx, vec2(uSky, vSky)).rgb;'
+      + '  vec3 tzTint = mix(vec3(1.0), clamp(horizont / vec3(0.70, 0.82, 0.93), 0.55, 1.35), 0.65);'
+      + '  c = mix(c, sk * tzTint, smoothstep(0.05, 0.72, tagKlar) * 0.88); }'
       // v1.7.70: Sterne (nur nachts): ein runder Punkt in wenigen Zellen eines Gitters am Himmel, unter Wolken weg.
       + ' if (nacht > 0.0 && d.y > 0.02) { vec2 sp = d.xz / (d.y + 0.25) * 140.0; float st = hs(floor(sp));'
       + '  float b = step(0.994, st) * smoothstep(0.46, 0.05, length(fract(sp) - 0.5)) * (1.0 - dd) * smoothstep(0.02, 0.2, d.y);'
@@ -47429,7 +47436,8 @@
              horizont: gl.getUniformLocation(p, 'horizont'), zenit: gl.getUniformLocation(p, 'zenit'),
              wolken: gl.getUniformLocation(p, 'wolken'), zeit: gl.getUniformLocation(p, 'zeit'), regen: gl.getUniformLocation(p, 'regen'),
              dunkel: gl.getUniformLocation(p, 'dunkel'), nacht: gl.getUniformLocation(p, 'nacht'),
-             dunst: gl.getUniformLocation(p, 'dunst'), umwelt: gl.getUniformLocation(p, 'umwelt'), unten: gl.getUniformLocation(p, 'unten') };
+             dunst: gl.getUniformLocation(p, 'dunst'), umwelt: gl.getUniformLocation(p, 'umwelt'), unten: gl.getUniformLocation(p, 'unten'),
+             skyTx: gl.getUniformLocation(p, 'skyTx'), skyAn: gl.getUniformLocation(p, 'skyAn') };
   }
   function vfHimmel(gl) {
     const a = [-1, 1, 0, 1, 1, 0, 1, -1, 0, -1, 1, 0, 1, -1, 0, -1, -1, 0];
@@ -51977,7 +51985,7 @@
   // Mittag ist genau das bisherige Bild.
   const VF_TZ_STORE = 'omegasim-vf-tageszeit';
   const VF_TAGESZEITEN = [
-    { id: 'mittag', name: 'Mittag', sonne: [1, 1, 1], horizont: [0.66, 0.78, 0.90], zenit: [0.18, 0.36, 0.66] },
+    { id: 'mittag', name: 'Mittag', sonne: [1, 0.99, 0.97], horizont: [0.70, 0.82, 0.93], zenit: [0.16, 0.39, 0.75] },
     { id: 'morgen', name: 'Morgen', sonne: [1.0, 0.93, 0.86], horizont: [0.88, 0.80, 0.74], zenit: [0.34, 0.50, 0.78] },
     { id: 'abend', name: 'Abend', sonne: [0.98, 0.72, 0.52], horizont: [0.96, 0.62, 0.42], zenit: [0.22, 0.24, 0.48] },
     // v1.7.70 BESTELLT: "add the option to select 'night' apart from day, morning, and evening". Mondlicht (blaeulich,
@@ -52015,13 +52023,51 @@
     const b = z.id === 'nacht' ? 1 : z.id === 'abend' ? 0.35 : z.id === 'morgen' ? 0.15 : 0;
     return Math.min(1, b + (z.bedeckt ? 0.2 : 0));
   }
-  // Wolken, Regen-Grau, Nacht und Sterne fuer den Himmels-Shader (alle drei Stellen: Bild, Umgebungskarte, Ultra).
+  // Phase 6: 360-Grad-Cycles-Tageslicht-Skybox (img/tex/skybox_tag.webp, nur Quality/Ultra -> 0 % Kosten auf Mobil/Performance).
+  var vfSkyBildP = null;
+  function vfSkyTexturBereit(gl) {
+    if (!gl || (typeof vfGrafikQual === 'function' && !vfGrafikQual())) return null;
+    if (VF.skyTex && VF.skyTexGl === gl) return VF.skyTex;
+    if (!vfSkyBildP && typeof Image !== 'undefined') {
+      vfSkyBildP = new Promise((res) => {
+        const im = new Image(); im.decoding = 'async';
+        im.onload = () => res(im); im.onerror = () => res(null);
+        im.src = 'img/tex/skybox_tag.webp';
+      });
+    }
+    if (vfSkyBildP && !VF.skyTexLauf) {
+      VF.skyTexLauf = true;
+      vfSkyBildP.then((im) => {
+        VF.skyTexLauf = false;
+        if (!im || !gl || typeof VF === 'undefined' || VF.gl !== gl) return;
+        const tx = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, tx);
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        VF.skyTex = tx; VF.skyTexGl = gl;
+      });
+    }
+    return null;
+  }
+  // Wolken, Regen-Grau, Nacht, Sterne und 360-Grad-Skybox fuer den Himmels-Shader (alle drei Stellen: Bild, Umgebungskarte, Ultra).
   function vfHimmelWetter(gl, H) {
     const z = vfTz();
     gl.uniform1f(H.wolken, z.wolken !== undefined ? z.wolken : VF_WOLKEN);
     gl.uniform1f(H.regen, Math.max(vfRegenStaerke(), z.bedeckt ? 0.62 : 0));
     if (H.dunkel) gl.uniform1f(H.dunkel, z.dunkel || 0);
     if (H.nacht) gl.uniform1f(H.nacht, z.nacht || 0);
+    if (H.skyTx && H.skyAn) {
+      const tx = vfSkyTexturBereit(gl);
+      gl.uniform1i(H.skyTx, 7);
+      gl.uniform1f(H.skyAn, tx ? 1 : 0);
+      gl.activeTexture(gl.TEXTURE7);
+      gl.bindTexture(gl.TEXTURE_2D, tx || null);
+      gl.activeTexture(gl.TEXTURE0);
+    }
   }
   function vfTageszeit() {
     if (vfMpUmg && vfMpUmg.tz) return VF_TAGESZEITEN.find((x) => x.id === vfMpUmg.tz) || VF_TAGESZEITEN[0];
@@ -59886,7 +59932,7 @@
     try {
       VF.prog = vfProgramm(gl);
     } catch (e) { vfMpUmgSetzen(null); vfMpZwangAufraeumen(); schicht.remove(); showHudToast('WebGL: ' + e.message); return false; }
-    VF.loc = null; VF.lenkIst = 0; VF.kam = null; VF.himmelProg = null; VF.himmel = null;
+    VF.loc = null; VF.lenkIst = 0; VF.kam = null; VF.himmelProg = null; VF.himmel = null; VF.skyTex = null; VF.skyTexGl = null; VF.skyTexLauf = false;
     // Die Seite unter der 3D-Schicht ruht (kein Neuzeichnen); Startaufstellung, Ampel und Meldungen
     // kommen per CSS darueber (body.vf-an).
     document.body.classList.add('vf-an');

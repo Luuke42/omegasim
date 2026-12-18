@@ -85,6 +85,38 @@
     }
     return { w, h, d: o };
   }
+  // Blender Cycles Tangent-Space Normalmaps (nur im Ultra-Modus geladen -> 0 % Kosten fuer Performance/Quality).
+  const VF_ULTRA_NM_TEX = {
+    asphalt: 'img/tex/asphalt_n.webp',
+    kies: 'img/tex/kies_n.webp',
+    beton: 'img/tex/beton_n.webp',
+  };
+  const vfUltraNmCache = Object.create(null);
+  function vfUltraNormalWebpLaden(gl, nmTex, key, kacheln, alphaSrc, M) {
+    if (typeof vfUltraAn !== 'function' || !vfUltraAn() || !VF_ULTRA_NM_TEX[key] || !nmTex) return false;
+    const url = VF_ULTRA_NM_TEX[key];
+    if (!vfUltraNmCache[key]) {
+      vfUltraNmCache[key] = new Promise((res) => {
+        const img = new Image(); img.decoding = 'async';
+        img.onload = () => res(img); img.onerror = () => res(null); img.src = url;
+      });
+    }
+    vfUltraNmCache[key].then((img) => {
+      if (!img || !gl || typeof VF === 'undefined' || VF.gl !== gl || !vfUltraAn()) return;
+      const W = 512, cv = document.createElement('canvas'); cv.width = W; cv.height = W;
+      const cx = cv.getContext('2d'); if (!cx) return;
+      const k = kacheln || 1, s = W / k;
+      for (let ty = 0; ty < k; ty++) for (let tx = 0; tx < k; tx++) cx.drawImage(img, tx * s, ty * s, s, s);
+      const d = cx.getImageData(0, 0, W, W).data;
+      const rau0 = M ? M.rau0 : 0.44, rauVar = M ? M.rauVar : 0.32;
+      for (let i = 0; i < d.length; i += 4) {
+        const a = alphaSrc ? alphaSrc[i + 3] : 24;
+        d[i + 3] = Math.max(0, Math.min(255, Math.round((rau0 + rauVar * (1 - a / 255)) * 255)));
+      }
+      if (typeof vfPbrHoch === 'function') vfPbrHoch(gl, nmTex, W, W, d, true, true, true, 16);
+    });
+    return true;
+  }
   // Die drei Karten einer Fahrt (gleiche Wiederholung und Filterung wie die Farbtexturen).
   function vfUltraNormalKarten(gl, art, TB) {
     const t0 = performance.now(), K = {}, echt = !!(typeof VF !== 'undefined' && VF.gel && typeof vfEchtTexturDaten === 'function');

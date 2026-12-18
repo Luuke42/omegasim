@@ -547,11 +547,13 @@
         }
       }
       vfPbrHoch(gl, tx, W, W, d, true, true, q, (art === 'bahn' || art === 'bahnNord' || art === 'karussell') ? 16 : 8);
-      // Ultra-Normalenkarte aus den scharfen WebP-Pixeln nachziehen.
+      // Ultra-Normalenkarte: im Ultra-Modus direkt die Cycles-gebackene Tangent-Space-Normalmap laden (sonst Sobel-Fallback).
       if (nmKey && VF.flaeche && VF.flaeche.nm && VF.flaeche.nm[nmKey] && typeof vfNormalKarteDaten === 'function' && typeof VF_MATERIAL !== 'undefined') {
         const mat = nmKey === 'karussell' ? VF_MATERIAL.karussell : VF_MATERIAL.echtBahn;
-        const nm = vfNormalKarteDaten({ w: W, h: W, d }, mat, true);
-        vfPbrHoch(gl, VF.flaeche.nm[nmKey], nm.w, nm.h, nm.d, true, true, q, 16);
+        if (typeof vfUltraNormalWebpLaden !== 'function' || !vfUltraNormalWebpLaden(gl, VF.flaeche.nm[nmKey], srcKey, kacheln, d, mat)) {
+          const nm = vfNormalKarteDaten({ w: W, h: W, d }, mat, true);
+          vfPbrHoch(gl, VF.flaeche.nm[nmKey], nm.w, nm.h, nm.d, true, true, q, 16);
+        }
       }
     });
   }

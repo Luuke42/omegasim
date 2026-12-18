@@ -2943,7 +2943,7 @@
       + 'varying vec2 vuv; varying float vl; varying float vd; varying float vsd;'
       + 'void main(){ float f = ' + vfNebelF() + ';'
       + ' if (schatten > 0.5) { gl_FragColor = vec4(0.0, 0.0, 0.0, 0.5 * clamp(max(sonne.r, max(sonne.g, sonne.b)), 0.0, 1.0) * (1.0 - f)); return; }'
-      + ' vec4 t = texture2D(tx, vuv); if (t.a < 0.5) discard;'
+      + ' vec4 t = texture2D(tx, vuv); if (t.a < 0.45) discard;'
       + ' gl_FragColor = vec4(mix(t.rgb * vl * sonne, mix(nebel, dunst, vsd * vsd), f), 1.0); }'));
     gl.linkProgram(p);
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));

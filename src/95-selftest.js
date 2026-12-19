@@ -41040,17 +41040,26 @@
         f.push('Gast startet virtuelles Rennen nicht: ' + JSON.stringify(gestartet));
       }
       if (!physicsEnabled) f.push('Physik fuer virtuellen Start nicht aktiviert');
-      // 2. Host wechselt auf gebaute Bahn per Code (normal) -> Gast uebernimmt currentTrackTiles und loescht freie Strecke.
+      // 2. Host wechselt auf gebaute Bahn per Code (normal) -> Gast bekommt Abweichungs-Pop-Up; erst nach Klick wird gewechselt.
       const bahnCode = trackToCode(codeToTrack('SG4R3G4R3').tiles);
       const planBahn = { modus: 'laps', limit: 3, x: JSON.stringify({ st: { m: 'v', f: '', g: 0, c: bahnCode, n: '' }, fz: { m: 'v', fg: 'gt3', zw: 0 }, ord: ['a', 'b'] }) };
-      im.rennen = null; im.rennenNr = 0; im.stUebernommen = '';
+      im.rennen = null; im.rennenNr = 0; im.stUebernommen = ''; im.stPopupGefragt = ''; im.stAbgelehnt = '';
       imRaumAufnehmen(stImRaum([A, B], { host: 'a', plan: planBahn }));
+      if (typeof konsoleFrageOffen === 'function' && konsoleFrageOffen()) {
+        const btns = [...document.querySelectorAll('#k-frage button')];
+        const sw = btns.find((el) => el.textContent && el.textContent.indexOf(t('Zur Strecke wechseln')) >= 0);
+        if (!sw) f.push('Pop-Up ohne Wechsel-Knopf');
+        else sw.click();
+      } else {
+        f.push('Strecken-Abweichungs-Pop-Up nicht geoeffnet');
+      }
       if (vfFreiWahl() !== '' || vfGegenAn() || trackToCode(currentTrackTiles) !== bahnCode) {
         f.push('gebaute Bahn nicht uebernommen: frei=' + vfFreiWahl() + ' g=' + vfGegenAn() + ' c=' + trackToCode(currentTrackTiles));
       }
-      mass.push('Echt->Virtuell + Toernerschleife (Gegenrichtung) + gebaute Bahn per Code erzwungen');
+      mass.push('Echt->Virtuell + Toernerschleife (Gegenrichtung) + Pop-Up Wechsel auf gebaute Bahn');
     } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
     finally {
+      if (typeof konsoleFrageOffen === 'function' && konsoleFrageOffen() && typeof konsoleFrageZu === 'function') { try { konsoleFrageZu(); } catch (e) {} }
       physicsEnabled = phVor;
       stIm155Zurueck(m2); stImZurueck(m);
       if (typeof fahrModusSetzen === 'function') { try { konsoleFahrenZeichnen(); } catch (e) {} }
@@ -48643,4 +48652,400 @@
       if (merkTab) merkTab.click();
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Rennuebersicht 1/2/4/7 Autos (live/fertig/strafe): 0 Ueberlauf, Namen sichtbar, sauber skaliert' };
+  });
+
+  // ==== Online v1.9.89: Zeiten fuer alle, Strecken-Pop-Up, Layout-Bild, Gast-Rejoin, Bahn-Statistik & Schnelleinstellungen ====
+
+  stAdd('Online v1.9.89: Zeiten fuer alle (Host + Gast, Bahn/Ausdruck/Virtuell + Zusatzautos + Lap-0 + andere Strecke)', () => {
+    const f = [];
+    const m = stImMerken();
+    const merkState = raceState, merkWarBahn = raceWarBahnModus, merkTab = document.querySelector('.tab.active');
+    const merkDash = ($('race-dash') || {}).dataset ? $('race-dash').dataset.screen : '';
+    const merkLaps = raceLapTimes.slice(), merkGarage = garage.slice();
+    const merkOn = $('setting-ontrack') ? $('setting-ontrack').checked : true;
+    const merkMode = localStorage.getItem(FAHR_MODUS_STORE);
+    const merkTiles = currentTrackTiles;
+    try {
+      const bahnCode = trackToCode(codeToTrack('SG4R3G4R3').tiles);
+      currentTrackTiles = codeToTrack('SG4R3G4R3').tiles;
+      localStorage.setItem(FAHR_MODUS_STORE, 'echt');
+      if ($('setting-ontrack')) $('setting-ontrack').checked = true;
+      showTab('race');
+      cockpitScreenZu('uebersicht');
+      raceState = 'finished';
+      raceWarBahnModus = true;
+      raceLapTimes.length = 0;
+      raceLapTimes.push({ lap: 1, ms: 10500 }, { lap: 2, ms: 10200 });
+      garage.length = 0;
+
+      const sk = imStrecke().sk;
+      const host = { pid: 'h1', name: 'HostBob', alter: 0, info: { m: 'r', c: bahnCode, sk }, s: { r: '7', n: 3, z: 30900, l: 10100, b: 10050, f: 1, pt: 'r', a: 'GT3', fl: 1, ab: 120 } };
+      const gast = { pid: 'g1', name: 'GastMia', alter: 0, info: { m: 'r', c: bahnCode, sk }, s: { r: '7', n: 2, z: 20700, l: 10200, b: 10200, f: 0, pt: 'r', a: '911' } };
+      const lap0 = { pid: 'p0', name: 'Nuller', alter: 0, info: { m: 'r', c: bahnCode, sk }, s: { r: '7', n: 0, z: 0, l: 0, b: 0, f: 0, pt: 'r', a: 'M4' } };
+      const ander = { pid: 'x1', name: 'Fremder', alter: 0, info: { m: 'r', c: 'SG2R2G2R2', sk: 'anderes-sk' }, s: { r: '7', n: 1, z: 9800, l: 9800, b: 9800, f: 0, pt: 'r', a: 'Cup' } };
+      const plan = { modus: 'laps', limit: 3, x: JSON.stringify({ st: { m: 'r', f: '', g: 0, c: bahnCode, n: 'Testbahn' } }) };
+      Object.assign(im, { an: true, code: 'ABCDE', pid: 'g1', tok: 'tg1', host: 'h1', rennen: { nr: 7, at: Date.now() - 30000, pt: 'r' }, rennenNr: 7 });
+      im.raum = stImRaum([host, gast, lap0, ander], { host: 'h1', phase: 'rennen', start: { nr: 7, at: Date.now() - 30000 }, plan });
+
+      // Feed an extra car (art===3) from Host via imCfGeistFuettern and confirm Gast sees it.
+      eoAutoZuruecksetzen();
+      const tsNow = Date.now();
+      const infoPkt = eoAutoInfoPaket({ slot: 0, nurZusatz: 1, rolle: 'player2', farbe: '#ff4400', name: 'Host2' }, tsNow, 7);
+      const zeitPkt = eoAutoZeitPaket({ slot: 0, fertig: 1, runden: 3, summe: 31500, letzte: 10400, beste: 10300 }, tsNow + 5, 7, 1);
+      if (!imCfGeistFuettern('h1', infoPkt)) f.push('eoAuto info paket verworfen');
+      if (!imCfGeistFuettern('h1', zeitPkt)) f.push('eoAuto zeit paket verworfen');
+
+      const stand = eoStandDaten();
+      const names = stand.map((x) => x.name);
+      if (!names.some((n) => n.indexOf('HostBob') >= 0)) f.push('Gast sieht Host nicht in eoStandDaten: ' + names.join(','));
+      if (!names.some((n) => n.indexOf('Host2') >= 0)) f.push('Gast sieht Zusatzauto Host2 nicht: ' + names.join(','));
+      if (!names.some((n) => n.indexOf('Nuller') >= 0)) f.push('Lap-0 Spieler fehlt in eoStandDaten: ' + names.join(','));
+      const fremdRow = stand.find((x) => x.name.indexOf('Fremder') >= 0);
+      if (!fremdRow || !fremdRow.anders) f.push('andere Strecke Spieler fehlt oder nicht markiert');
+      const hostRow = stand.find((x) => x.name.indexOf('HostBob') >= 0);
+      if (!hostRow || hostRow.fehllesRunden !== 1 || Math.abs((hostRow.abseitsPct || 0) - 12.0) > 0.2) {
+        f.push('Host Bahn-Telemetrie fehlt: ' + JSON.stringify(hostRow));
+      }
+
+      ovScreenRender();
+      const ovTxt = ($('ov-tab') && $('ov-tab').textContent) || '';
+      if (ovTxt.indexOf('HostBob') < 0 || ovTxt.indexOf('Host2') < 0 || ovTxt.indexOf(t('andere Strecke')) < 0) {
+        f.push('ovScreenRender zeigt nicht alle Mitfahrer/Zusatzauto/andere Strecke');
+      }
+
+      // Ausdruck-Modus: Gast sieht Host genauso.
+      if ($('setting-ontrack')) $('setting-ontrack').checked = false;
+      raceWarBahnModus = false;
+      const druckPlan = { modus: 'laps', limit: 3, x: JSON.stringify({ st: { m: 'r', f: '', g: 0, c: '', n: 'Tisch', d: 1 } }) };
+      im.raum = stImRaum([
+        { pid: 'h1', name: 'DruckHost', alter: 0, info: { m: 'r', c: '', sk: 'druck:tisch' }, s: { r: '7', n: 2, z: 18000, l: 8900, b: 8900, f: 0, pt: 'r', a: 'Car' } },
+        { pid: 'g1', name: 'DruckGast', alter: 0, info: { m: 'r', c: '', sk: 'druck:tisch' }, s: { r: '7', n: 1, z: 9100, l: 9100, b: 9100, f: 0, pt: 'r', a: 'Car' } },
+      ], { host: 'h1', phase: 'rennen', start: { nr: 7, at: Date.now() - 20000 }, plan: druckPlan });
+      const standDruck = eoStandDaten();
+      if (!standDruck.some((x) => x.name.indexOf('DruckHost') >= 0)) f.push('Ausdruck: Gast sieht Host nicht');
+
+      // Virtuell: auch nach virtuellBeenden() (raceState=finished) bleiben Host-Zeiten sichtbar.
+      localStorage.setItem(FAHR_MODUS_STORE, 'virtuell');
+      const vPlan = { modus: 'laps', limit: 2, x: JSON.stringify({ st: { m: 'v', f: 'indeq', g: 0, c: '', n: 'Törner' } }) };
+      im.raum = stImRaum([
+        { pid: 'h1', name: 'VirtHost', alter: 0, info: { m: 'v', c: 'frei:indeq', sk: 'frei:indeq' }, s: { r: '7', n: 2, z: 24100, l: 11900, b: 11800, f: 1, pt: 'v', a: 'GT3' } },
+        { pid: 'g1', name: 'VirtGast', alter: 0, info: { m: 'v', c: 'frei:indeq', sk: 'frei:indeq' }, s: { r: '7', n: 2, z: 25300, l: 12400, b: 12100, f: 1, pt: 'v', a: 'GT3' } },
+      ], { host: 'h1', phase: 'rennen', start: { nr: 7, at: Date.now() - 30000 }, plan: vPlan });
+      im.rennen.pt = 'v';
+      const standVirt = eoStandDaten();
+      if (!standVirt.some((x) => x.name.indexOf('VirtHost') >= 0)) f.push('Virtuell finished: Gast sieht Host nicht');
+
+      // Fresher sp.s is preserved when imRaumAufnehmen gets an older poll snapshot.
+      im.cf = undefined;
+      imCf.aktiv = false;
+      const olderRaum = stImRaum([
+        { pid: 'h1', name: 'VirtHost', alter: 0, info: { m: 'v', c: 'frei:indeq', sk: 'frei:indeq' }, s: { r: '7', n: 1, z: 12000, l: 12000, b: 12000, f: 0, pt: 'v', a: 'GT3' } },
+        { pid: 'g1', name: 'VirtGast', alter: 0, info: { m: 'v', c: 'frei:indeq', sk: 'frei:indeq' }, s: { r: '7', n: 2, z: 25300, l: 12400, b: 12100, f: 1, pt: 'v', a: 'GT3' } },
+      ], { host: 'h1', phase: 'rennen', start: { nr: 7, at: Date.now() - 30000 }, plan: vPlan });
+      imRaumAufnehmen(olderRaum);
+      const hNach = (im.raum.spieler || []).find((x) => x.pid === 'h1');
+      if (!hNach || !hNach.s || hNach.s.n !== 2 || !hNach.s.f) f.push('frischerer Stand durch aelteren Poll ueberschrieben');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 220)); }
+    finally {
+      eoAutoZuruecksetzen();
+      if (merkMode === null) localStorage.removeItem(FAHR_MODUS_STORE); else localStorage.setItem(FAHR_MODUS_STORE, merkMode);
+      if ($('setting-ontrack')) $('setting-ontrack').checked = merkOn;
+      currentTrackTiles = merkTiles;
+      garage.length = 0; merkGarage.forEach((c) => garage.push(c));
+      raceLapTimes.length = 0; merkLaps.forEach((l) => raceLapTimes.push(l));
+      raceState = merkState; raceWarBahnModus = merkWarBahn;
+      stImZurueck(m);
+      cockpitScreenZu(merkDash || 'main');
+      ovScreenRender();
+      if (merkTab) merkTab.click();
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Host + Gast + Zusatzauto + Lap-0 + andere Strecke + Bahn/Ausdruck/Virtuell + Stand-Schutz ok' };
+  });
+
+  stAdd('Online v1.9.89: Strecken-Abweichungs-Pop-Up (auch laufendes Rennen) & Layout-Bild (.sb-schau)', async () => {
+    const f = [];
+    const m = stImMerken(), m2 = stIm155Merken();
+    try {
+      const codeA = trackToCode(codeToTrack('SG4R3G4R3').tiles);
+      const codeB = trackToCode(codeToTrack('SG3R2G3R2').tiles);
+      localStorage.setItem(FAHR_MODUS_STORE, 'echt');
+      localStorage.setItem(VF_STRECKE_STORE, '');
+      currentTrackTiles = codeToTrack('SG4R3G4R3').tiles;
+      if ($('setting-ontrack')) $('setting-ontrack').checked = true;
+      const planB = { modus: 'laps', limit: 3, x: JSON.stringify({ st: { m: 'r', f: '', g: 0, c: codeB, n: 'Bahn B' } }) };
+      Object.assign(im, { an: true, code: 'ABCDE', pid: 'g1', tok: 'tg1', host: 'h1', rennen: null, rennenNr: 0, stAbgelehnt: '', stPopupGefragt: '', stUebernommen: '' });
+      const A = { pid: 'h1', name: 'Host', alter: 0, info: { m: 'r', c: codeB, sk: '' } };
+      const B = { pid: 'g1', name: 'Gast', alter: 0, info: { m: 'r', c: codeA, sk: '' } };
+      // Running race, guest NOT driving (!im.rennen): mismatch popup MUST still open!
+      imRaumAufnehmen(stImRaum([A, B], { host: 'h1', phase: 'rennen', start: { nr: 2, at: Date.now() - 10000 }, plan: planB }));
+      if (!(typeof konsoleFrageOffen === 'function' && konsoleFrageOffen())) f.push('Pop-Up bei laufendem Rennen (Gast noch nicht im Rennen) nicht offen');
+      const imgWrap = document.querySelector('#k-frage-bild svg, #k-frage-bild img');
+      if (!imgWrap) f.push('Pop-Up ohne Vorschaubild');
+      // Keep own track -> sets im.stAbgelehnt and keeps codeA.
+      const keepBtn = [...document.querySelectorAll('#k-frage button')].find((el) => el.textContent && el.textContent.indexOf(t('Eigene behalten')) >= 0);
+      if (!keepBtn) f.push('Knopf "Eigene behalten" fehlt');
+      else keepBtn.click();
+      if (trackToCode(currentTrackTiles) !== codeA) f.push('Eigene Strecke nicht behalten');
+      if (!im.stAbgelehnt) f.push('im.stAbgelehnt nicht gesetzt');
+      const swRow = $('im-st-wechsel-zeile');
+      if (!swRow || swRow.hidden) f.push('#im-st-wechsel-zeile nicht sichtbar nach Ablehnen');
+
+      // Re-trigger and click "Zur Strecke wechseln" -> loads codeB.
+      im.stPopupGefragt = '';
+      imRaumAufnehmen(stImRaum([A, B], { host: 'h1', phase: 'lobby', plan: planB }));
+      const swBtn = [...document.querySelectorAll('#k-frage button')].find((el) => el.textContent && el.textContent.indexOf(t('Zur Strecke wechseln')) >= 0);
+      if (!swBtn) f.push('Knopf "Zur Strecke wechseln" fehlt');
+      else swBtn.click();
+      if (trackToCode(currentTrackTiles) !== codeB) f.push('Host-Strecke nach Klick nicht geladen');
+
+      // Layout image PNG & .sb-schau lightbox.
+      const dataUrl = await streckenbildFuerSt({ m: 'r', c: codeA, n: 'Testbahn' });
+      if (!dataUrl || typeof dataUrl.url !== 'string' || dataUrl.url.indexOf('data:image/png;base64,') !== 0) f.push('streckenbildFuerSt liefert kein PNG');
+      const okGross = await imLayoutGross({ m: 'r', c: codeA, n: 'Testbahn' });
+      const schau = document.querySelector('.sb-schau');
+      if (!okGross || !schau) f.push('.sb-schau Lightbox nicht geoeffnet');
+      else {
+        const schauBtns = schau.querySelectorAll('button').length;
+        if (schauBtns < 2) f.push('.sb-schau hat zu wenige Knoepfe: ' + schauBtns);
+        schau.remove();
+      }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 220)); }
+    finally {
+      document.querySelectorAll('.sb-schau').forEach((el) => el.remove());
+      if (typeof konsoleFrageOffen === 'function' && konsoleFrageOffen() && typeof konsoleFrageZu === 'function') { try { konsoleFrageZu(); } catch (e) {} }
+      stIm155Zurueck(m2); stImZurueck(m);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Pop-Up (auch laufendes Rennen), Behalten/Wechseln, PNG-Layout & .sb-schau ok' };
+  });
+
+  stAdd('Online v1.9.89: Gast-Wiedereinstieg mitten im Rennen (Rejoin-Snapshot + Button + raceGreen)', () => {
+    const f = [];
+    const m = stImMerken();
+    const merkState = raceState, merkLaps = raceLapTimes.slice(), merkDash = dashLapTimes.slice();
+    const merkVor = raceVorlaufMs, merkPit = racePitDone, merkStat = Object.assign({}, bahnStatP1);
+    const merkRejoinAnlauf = raceRejoinAnlauf, merkWarBahn = raceWarBahnModus, merkLapStart = raceLapStart;
+    try {
+      const startAt = Date.now() - 45000;
+      const host = { pid: 'h1', name: 'Host', alter: 0, info: { m: 'r' }, s: { r: '9', n: 3, z: 32000, l: 10500, b: 10400, f: 0, pt: 'r' } };
+      const gast = { pid: 'g1', name: 'Gast', alter: 0, info: { m: 'r' }, s: { r: '9', n: 3, z: 33000, l: 10900, b: 10700, f: 0, pt: 'r' } };
+      Object.assign(im, { an: true, code: 'REJ99', pid: 'g1', tok: 'tg1', host: 'h1', rennen: { nr: 9, at: startAt, pt: 'r', gestartet: true, besteMs: 10700, besteAuto: 'GT3' }, rennenNr: 9 });
+      im.raum = stImRaum([host, gast], { code: 'REJ99', host: 'h1', phase: 'rennen', start: { nr: 9, at: startAt } });
+
+      raceState = 'racing';
+      raceWarBahnModus = true;
+      raceLapTimes = [{ lap: 1, ms: 11200 }, { lap: 2, ms: 10700 }, { lap: 3, ms: 11100 }];
+      raceVorlaufMs = 1200;
+      racePitDone = 1;
+      bahnStatP1 = Object.assign(bahnStatNeu(), { fehllesRunden: 1, gepruefteRunden: 3, timeOn: 9000, timeOff: 1000 });
+      imRejoinSpeichern(true);
+      const saved = imRejoinLesen('REJ99', 9);
+      if (!saved || !saved.rkey || !saved.laps || saved.laps.length !== 3) f.push('Rejoin-Snapshot fehlt oder unvollstaendig');
+
+      // Leave keeping snapshot, then re-enter room state while race is running.
+      imZuruecksetzen('test', { keepRejoin: true });
+      if (!imRejoinLesen('REJ99', 9)) f.push('Snapshot wurde trotz keepRejoin geloescht');
+      Object.assign(im, { an: true, code: 'REJ99', pid: 'g1', tok: 'tg1', host: 'h1', rennen: null, rennenNr: 0 });
+      im.raum = stImRaum([host, gast], { code: 'REJ99', host: 'h1', phase: 'rennen', start: { nr: 9, at: startAt } });
+      if (!imKannLaufendemBeitreten(im.raum)) f.push('imKannLaufendemBeitreten muss true sein');
+      imZeichnen();
+      const startBtn = $('im-start');
+      if (startBtn && startBtn.textContent.indexOf(t('Rennen wieder beitreten')) < 0) f.push('Button-Text nicht "Rennen wieder beitreten": ' + startBtn.textContent);
+
+      // Restore via raceGreen(saved) and confirm seamless continuation.
+      raceGreen(saved);
+      if (raceLapTimes.length !== 3) f.push('Runden nicht wiederhergestellt: ' + raceLapTimes.length);
+      if (!raceRejoinAnlauf) f.push('raceRejoinAnlauf nicht gesetzt');
+      if (bahnStatP1.fehllesRunden !== 1 || bahnStatP1.timeOff !== 1000) f.push('bahnStatP1 nicht wiederhergestellt');
+      if (racePitDone !== 1 || !(raceVorlaufMs >= 1200)) f.push('pitDone/vorlauf nicht wiederhergestellt');
+      raceAwaitingMove = false;
+      raceRejoinAnlauf = false;
+      raceLapStart = rennZeitJetzt() - 10800;
+      playerLapCrossed();
+      if (raceLapTimes.length !== 4) f.push('erste Runde nach Rejoin nicht als Runde 4 gezaehlt: ' + raceLapTimes.length);
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 220)); }
+    finally {
+      imRejoinLoeschen();
+      raceState = merkState; raceWarBahnModus = merkWarBahn; raceLapTimes = merkLaps; dashLapTimes = merkDash;
+      raceVorlaufMs = merkVor; racePitDone = merkPit; bahnStatP1 = merkStat;
+      raceRejoinAnlauf = merkRejoinAnlauf; raceLapStart = merkLapStart;
+      stImZurueck(m);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Rejoin-Snapshot, keepRejoin, Button-Text & raceGreen Runde 3->4 ok' };
+  });
+
+  stAdd('Online v1.9.89: Bahn-Modus Telemetrie (>10% Fehllesungen & Abseits %) nur im Bahn-Modus + 0px Overflow', () => {
+    const f = [];
+    const merkTab = document.querySelector('.tab.active'), merkDash = ($('race-dash') || {}).dataset ? $('race-dash').dataset.screen : '';
+    const merkState = raceState, merkWarBahn = raceWarBahnModus, merkCockpit = document.body.dataset.cockpit;
+    const merkTiles = currentTrackTiles, merkLaps = raceLapTimes.slice(), merkStat = Object.assign({}, bahnStatP1);
+    const merkFehlles = $('race-fehlles-ungueltig') ? $('race-fehlles-ungueltig').checked : false;
+    const merkLapStart = raceLapStart, merkAwait = raceAwaitingMove, merkGarage = garage.slice();
+    const tab = $('ov-tab');
+    try {
+      // 11 tiles -> tiles.slice(1) has 10 track pieces.
+      const tiles = codeToTrack('SG4R3G3').tiles;
+      currentTrackTiles = tiles;
+      const sollCodes = tiles.slice(1).map((x) => x.type);
+      const r8 = bahnRundeAuswerten(sollCodes.slice(0, 8), tiles);
+      const r9 = bahnRundeAuswerten(sollCodes.slice(0, 9), tiles);
+      if (!r8 || !r8.mehrAls10) f.push('8/10 (20% ungelesen) nicht als >10% erkannt: ' + JSON.stringify(r8));
+      if (!r9 || r9.mehrAls10) f.push('9/10 (10% ungelesen) faelschlich als >10% erkannt: ' + JSON.stringify(r9));
+
+      // Reject >10% lap when race-fehlles-ungueltig is enabled.
+      if ($('race-fehlles-ungueltig')) $('race-fehlles-ungueltig').checked = true;
+      raceState = 'racing'; raceWarBahnModus = true; raceAwaitingMove = false;
+      raceLapTimes = [];
+      bahnStatP1 = Object.assign(bahnStatNeu(), { gelesen: sollCodes.slice(0, 8), timeOn: 8500, timeOff: 1500 });
+      raceLapStart = rennZeitJetzt() - 10000;
+      const okLap = playerLapCrossed();
+      if (okLap !== false || raceLapTimes.length !== 0 || bahnStatP1.fehllesRunden !== 1) {
+        f.push('ungueltige Runde (>10%) nicht abgewiesen: ok=' + okLap + ' laps=' + raceLapTimes.length + ' fl=' + bahnStatP1.fehllesRunden);
+      }
+      const abPct = bahnStatAbseitsPct(bahnStatP1);
+      if (Math.abs(abPct - 15.0) > 0.1) f.push('Abseits % falsch: ' + abPct);
+
+      // Column visibility: ONLY when finished && raceWarBahnModus.
+      showTab('race');
+      cockpitScreenZu('uebersicht');
+      raceLapTimes = [{ lap: 1, ms: 10500 }, { lap: 2, ms: 10300 }];
+      garage.length = 0;
+      garage.push({ device: { id: 'bs1' }, role: 'ghost', alias: 'Rivale', color: '#ff5533', race: { laps: [{ lap: 1, ms: 10800 }], bahnStat: { fehllesRunden: 2, gepruefteRunden: 2, timeOn: 9000, timeOff: 1000 } } });
+
+      raceState = 'racing'; raceWarBahnModus = true; ovScreenRender(); renderRaceResults();
+      if (tab.classList.contains('ov-mit-bahnstat')) f.push('ov-mit-bahnstat darf waehrend racing nicht aktiv sein');
+      if ([...document.querySelectorAll('#race-results .erg-bahnstat')].some((el) => !el.hidden)) f.push('erg-bahnstat waehrend racing sichtbar');
+
+      raceState = 'finished'; raceWarBahnModus = false; ovScreenRender(); renderRaceResults();
+      if (tab.classList.contains('ov-mit-bahnstat')) f.push('ov-mit-bahnstat darf im Ausdruck/Virtuell nicht aktiv sein');
+      if ([...document.querySelectorAll('#race-results .erg-bahnstat')].some((el) => !el.hidden)) f.push('erg-bahnstat im Ausdruck/Virtuell sichtbar');
+
+      raceState = 'finished'; raceWarBahnModus = true; ovScreenRender(); renderRaceResults();
+      if (!tab.classList.contains('ov-mit-bahnstat')) f.push('ov-mit-bahnstat fehlt im Bahn-Modus am Rennende');
+      if ([...document.querySelectorAll('#race-results .erg-bahnstat')].some((el) => el.hidden)) f.push('erg-bahnstat im Bahn-Modus am Rennende versteckt');
+
+      for (const theme of ['', 'acc']) {
+        if (theme) document.body.dataset.cockpit = theme; else delete document.body.dataset.cockpit;
+        for (const strafe of [false, true]) {
+          tab.classList.toggle('ov-mit-strafe', strafe);
+          if (tab.scrollWidth > tab.clientWidth + 1) f.push('Overflow ' + (theme || 'def') + (strafe ? '+strafe' : '') + ': ' + tab.scrollWidth + '>' + tab.clientWidth);
+          tab.querySelectorAll('.ov-zeit, .ov-fehlles, .ov-abseits').forEach((cell) => {
+            if (getComputedStyle(cell).display !== 'none' && cell.scrollWidth > cell.clientWidth + 1) {
+              f.push('Zellen-Overflow ' + (theme || 'def') + ' ' + cell.className + ': ' + cell.scrollWidth + '>' + cell.clientWidth);
+            }
+          });
+        }
+      }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 220)); }
+    finally {
+      if ($('race-fehlles-ungueltig')) $('race-fehlles-ungueltig').checked = merkFehlles;
+      if (merkCockpit) document.body.dataset.cockpit = merkCockpit; else delete document.body.dataset.cockpit;
+      if (tab) { tab.classList.remove('ov-mit-strafe'); tab.classList.remove('ov-mit-bahnstat'); }
+      garage.length = 0; merkGarage.forEach((c) => garage.push(c));
+      currentTrackTiles = merkTiles; raceLapTimes = merkLaps; bahnStatP1 = merkStat;
+      raceState = merkState; raceWarBahnModus = merkWarBahn; raceLapStart = merkLapStart; raceAwaitingMove = merkAwait;
+      cockpitScreenZu(merkDash || 'main'); ovScreenRender(); renderRaceResults();
+      if (merkTab) merkTab.click();
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : '8/10>10%, 9/10<=10%, Abseits %, nur Bahn-Modus sichtbar & 0px Overflow (Default+ACC)' };
+  });
+
+  stAdd('Online v1.9.89: Schnelleinstellungen-Menue beim Raumerstellen, Training=unendlich & plan.rg nach Preset', () => {
+    const f = [];
+    const merkMode = $('race-mode') ? $('race-mode').value : 'laps';
+    const merkLimit = $('race-limit') ? $('race-limit').value : '5';
+    const merkFl = $('race-fehlles-ungueltig') ? $('race-fehlles-ungueltig').checked : false;
+    const merkRammAb = $('race-ramm-ab') ? $('race-ramm-ab').value : '0';
+    const merkRammS = $('race-ramm-strafe') ? $('race-ramm-strafe').value : '5';
+    const merkPit = $('race-pit-required') ? $('race-pit-required').value : '0';
+    const merkPitS = $('race-pit-penalty') ? $('race-pit-penalty').value : '0';
+    const merkPitSNum = typeof racePitPenaltyS === 'number' ? racePitPenaltyS : 10;
+    const merkZwSch = $('im-zw-sch') ? $('im-zw-sch').checked : false;
+    const merkInZwSch = $('im-in-zw-sch') ? $('im-in-zw-sch').checked : false;
+    const merkApplyPreset = typeof applyPreset === 'function' ? applyPreset : null;
+    const merkMpReg = typeof imMpRegeln !== 'undefined' ? imMpRegeln : null;
+    const m = stImMerken(), m2 = stIm155Merken();
+    try {
+      // Open Quick-Settings modal for creating a room.
+      if ($('race-mode')) $('race-mode').value = 'practice';
+      imQuickPopupOeffnen('neu');
+      const pop = $('im-quick-popup');
+      if (!pop || pop.hidden) f.push('#im-quick-popup nicht offen');
+      const mSel = $('im-qs-modus'), lInp = $('im-qs-limit'), lLbl = $('im-qs-limit-lbl');
+      if (!mSel || !lInp || !lLbl) f.push('Quick-Settings Felder fehlen');
+      else {
+        mSel.value = 'practice'; mSel.dispatchEvent(new Event('change', { bubbles: true }));
+        if (lLbl.textContent !== t('Länge (unendlich)') || Number(lInp.value) !== 0) {
+          f.push('Training nicht unendlich: ' + lLbl.textContent + '=' + lInp.value);
+        }
+        mSel.value = 'laps'; mSel.dispatchEvent(new Event('change', { bubbles: true }));
+        if (lLbl.textContent !== t('Runden') || Number(lInp.value) !== 10) {
+          f.push('Runden-Label/Default falsch: ' + lLbl.textContent + '=' + lInp.value);
+        }
+        mSel.value = 'endurance'; mSel.dispatchEvent(new Event('change', { bubbles: true }));
+        if (lLbl.textContent !== t('Minuten') || Number(lInp.value) !== 10) {
+          f.push('Endurance-Label/Default falsch: ' + lLbl.textContent + '=' + lInp.value);
+        }
+      }
+      if ($('im-qs-zw-sch')) $('im-qs-zw-sch').checked = true;
+      if ($('im-qs-fehlles')) $('im-qs-fehlles').checked = true;
+      if ($('im-qs-ramm-ab')) $('im-qs-ramm-ab').value = '2';
+      if ($('im-qs-ramm-s')) $('im-qs-ramm-s').value = '10';
+      if ($('im-qs-pit')) $('im-qs-pit').value = '1';
+      if ($('im-qs-pit-s')) $('im-qs-pit-s').value = '15';
+      // Switch to 'raum' mode temporarily so applying does not make a network call.
+      imQuickPopupZu();
+      if ($('race-fehlles-ungueltig')) $('race-fehlles-ungueltig').checked = true;
+      if ($('race-ramm-ab')) { $('race-ramm-ab').value = '2'; $('race-ramm-ab').dispatchEvent(new Event('change', { bubbles: true })); }
+      if ($('race-ramm-strafe')) { $('race-ramm-strafe').value = '10'; $('race-ramm-strafe').dispatchEvent(new Event('change', { bubbles: true })); }
+      if ($('race-pit-penalty')) {
+        $('race-pit-penalty').value = '15';
+        $('race-pit-penalty').dispatchEvent(new Event('input', { bubbles: true }));
+        $('race-pit-penalty').dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      if ($('im-zw-sch')) $('im-zw-sch').checked = true;
+      const plan = imPlanBauen();
+      if (!plan.x || plan.x.length > 1500) f.push('plan.x fehlt oder >1500: ' + (plan.x || '').length);
+      const px = JSON.parse(plan.x);
+      if (!px.rg || !px.rg.fl || px.rg.ra !== 2 || px.rg.rs !== 10 || px.rg.ps !== 15) {
+        f.push('plan.x.rg falsch: ' + JSON.stringify(px.rg));
+      }
+      if (!px.fz || !px.fz.zwSch) f.push('plan.x.fz.zwSch fehlt');
+
+      // Verify imRennenUebernehmen applies plan.rg AFTER applyPreset so presets cannot clobber penalties.
+      const order = [];
+      applyPreset = () => {
+        order.push('preset');
+        if ($('race-fehlles-ungueltig')) $('race-fehlles-ungueltig').checked = false;
+        if ($('race-ramm-ab')) $('race-ramm-ab').value = '0';
+        if ($('race-pit-penalty')) $('race-pit-penalty').value = '0';
+      };
+      startRaceCountdown = () => { order.push('start'); };
+      Object.assign(im, { an: true, code: 'ABCDE', pid: 'g1', tok: 'tg1', host: 'h1' });
+      im.raum = stImRaum([{ pid: 'h1', name: 'Host', alter: 0, info: { m: 'r' } }, { pid: 'g1', name: 'Gast', alter: 0, info: { m: 'r' } }], { host: 'h1', plan });
+      imRennenUebernehmen(imPlanAuspacken(Object.assign({}, plan, { preset: 'sport' })), Date.now() + 8000);
+      if (!($('race-fehlles-ungueltig') && $('race-fehlles-ungueltig').checked)) f.push('applyPreset hat race-fehlles-ungueltig ueberschrieben');
+      if ($('race-ramm-ab') && $('race-ramm-ab').value !== '2') f.push('applyPreset hat race-ramm-ab ueberschrieben');
+      if ($('race-pit-penalty') && $('race-pit-penalty').value !== '15') f.push('applyPreset hat race-pit-penalty ueberschrieben');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 220)); }
+    finally {
+      imQuickPopupZu();
+      if (merkApplyPreset) applyPreset = merkApplyPreset;
+      if (typeof imMpRegeln !== 'undefined') imMpRegeln = merkMpReg;
+      if ($('race-mode')) $('race-mode').value = merkMode;
+      if ($('race-limit')) $('race-limit').value = merkLimit;
+      if ($('race-fehlles-ungueltig')) $('race-fehlles-ungueltig').checked = merkFl;
+      if ($('race-ramm-ab')) { $('race-ramm-ab').value = merkRammAb; $('race-ramm-ab').dispatchEvent(new Event('change', { bubbles: true })); }
+      if ($('race-ramm-strafe')) { $('race-ramm-strafe').value = merkRammS; $('race-ramm-strafe').dispatchEvent(new Event('change', { bubbles: true })); }
+      if ($('race-pit-required')) $('race-pit-required').value = merkPit;
+      if ($('race-pit-penalty')) {
+        $('race-pit-penalty').value = merkPitS;
+        $('race-pit-penalty').dispatchEvent(new Event('input', { bubbles: true }));
+        $('race-pit-penalty').dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      if (typeof racePitPenaltyS !== 'undefined') racePitPenaltyS = merkPitSNum;
+      if ($('im-zw-sch')) $('im-zw-sch').checked = merkZwSch;
+      if ($('im-in-zw-sch')) $('im-in-zw-sch').checked = merkInZwSch;
+      stIm155Zurueck(m2); stImZurueck(m);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Schnelleinstellungen, Training=unendlich, plan.x<=1500 & rg nach Preset ok' };
   });

@@ -99,13 +99,83 @@
   const IM_P2P_PING_MS = 2000;         // Ping/Pong fuer Latenzanzeige und eigenen P2P-Uhrabgleich
   const IM_SIG_POLL_MS = 800;          // schneller Signalisierungs-Abruf waehrend des Verbindungsaufbaus
   const IM_BROWSER_MS = 7000;          // Server-Browser: alle 7 s auffrischen, solange offen; 0 wenn zu
+  var IM_REJOIN_STORE = 'omegasim-im-rejoin';
+  var IM_REJOIN_TTL_MS = 90 * 60000;
   const im = { an: false, code: '', pid: '', tok: '', name: '', raum: null, timer: null, laeuft: false, fehler: 0,
                proben: [], offset: 0, rennenNr: 0, rennen: null, endeNr: -1, host: '', posPuffer: [], posTimer: null,
                geister: {}, frageUmgehen: false, zuletztOk: 0, planTimer: null, gelbToast: '', status: '',
                uebernehmen: null, startLaeuft: false, startUhr: null, infoGesendet: '', stGesendet: '', planGesendet: '',
-               ortVor: null, ortVorMap: {}, stUebernommen: '', stHinweisCode: '', eigenVorher: null,
+               ortVor: null, ortVorMap: {}, stUebernommen: '', stHinweisCode: '', stPopupGefragt: '', stAbgelehnt: '', eigenVorher: null,
                letzteServerZeit: 0, letzteServerLokal: 0, meisterStand: null, meisterStandId: 0,
                druck: null, fotoVor: '', fotoVorText: '', foto: { ver: 0, daten: '', sendet: false, laedt: false, fehler: '', wartenBis: 0 } };   // v1.9.31: Raum auf Ausdruck (97bz-raum-ausdruck.js)
+
+  function imRejoinLesen(code, raceNr) {
+    try {
+      const roh = localStorage.getItem(IM_REJOIN_STORE);
+      if (!roh) return null;
+      const d = JSON.parse(roh);
+      if (!d || typeof d !== 'object') return null;
+      if (Date.now() - (Number(d.savedAt) || 0) > IM_REJOIN_TTL_MS) { localStorage.removeItem(IM_REJOIN_STORE); return null; }
+      if (code && d.code !== code) return null;
+      if (raceNr !== undefined && Number(raceNr) > 0 && Number(d.raceNr) !== Number(raceNr)) return null;
+      return d;
+    } catch (e) { return null; }
+  }
+  function imRejoinLoeschen() {
+    try { localStorage.removeItem(IM_REJOIN_STORE); } catch (e) { /* privat */ }
+  }
+  function imRejoinKey(code) {
+    const alt = imRejoinLesen(code);
+    if (alt && alt.rkey) return String(alt.rkey);
+    return 'rk' + Math.random().toString(36).slice(2, 12) + Date.now().toString(36).slice(-4);
+  }
+  function imRejoinSpeichern(abgebrochen) {
+    if (!im.an || !im.code || !im.rennen || !im.rennen.nr || imIstHost()) return;
+    if (typeof raceLapTimes === 'undefined') return;
+    try {
+      const rkey = imRejoinKey(im.code);
+      const extraCars = [];
+      if (typeof garage !== 'undefined' && Array.isArray(garage)) {
+        for (const c of garage) {
+          if (!c || c === playerCar || c.role === 'safetycar' || c.role === 'reinig' || c.role === 'online') continue;
+          const laps = (c.race && Array.isArray(c.race.laps)) ? c.race.laps.map((l) => ({ lap: l.lap, ms: l.ms, off: l.off || 0 })) : [];
+          if (!laps.length && !(c.race && c.race.bahnStat)) continue;
+          extraCars.push({
+            deviceId: c.device ? String(c.device.id) : '',
+            role: c.role || 'none',
+            laps,
+            vorlauf: (c.race && Number(c.race.vorlauf)) || 0,
+            bahnStat: c.race && c.race.bahnStat ? {
+              fehllesRunden: c.race.bahnStat.fehllesRunden | 0,
+              gepruefteRunden: c.race.bahnStat.gepruefteRunden | 0,
+              timeOn: c.race.bahnStat.timeOn || 0,
+              timeOff: c.race.bahnStat.timeOff || 0,
+            } : null,
+          });
+        }
+      }
+      const snap = {
+        code: im.code,
+        raceNr: im.rennen.nr | 0,
+        pid: im.pid,
+        tok: im.tok,
+        rkey,
+        cf: imCf.aktiv ? imCf.url : '',
+        savedAt: Date.now(),
+        abgebrochen: !!abgebrochen,
+        laps: raceLapTimes.map((l, i) => ({ lap: l && l.lap ? l.lap : i + 1, ms: Number(l && l.ms) || 0 })).filter((l) => l.ms > 0),
+        vorlauf: typeof raceVorlaufMs === 'number' ? raceVorlaufMs : 0,
+        pitDone: typeof racePitDone === 'number' ? racePitDone : 0,
+        lapEvents: typeof raceLapEvents !== 'undefined' && Array.isArray(raceLapEvents) ? raceLapEvents.slice() : [],
+        sektoren: typeof sectorHistory !== 'undefined' && Array.isArray(sectorHistory) ? sectorHistory.slice() : [],
+        besteMs: im.rennen.besteMs || 0,
+        besteAuto: im.rennen.besteAuto || '',
+        bahnStat: typeof bahnStatP1Snapshot === 'function' ? bahnStatP1Snapshot() : null,
+        extraCars,
+      };
+      localStorage.setItem(IM_REJOIN_STORE, JSON.stringify(snap));
+    } catch (e) { /* Speicher voll / privat */ }
+  }
   const imP2p = { gen: 0, hostPid: '', peers: {}, pendingIce: {}, serverIce: [], grund: '', posMs: IM_P2P_POS_MS, posTimer: null, sigTimer: null, sigLaeuft: false,
                   pingTimer: null, burstTimers: [], autoRetryTimer: null, retryDone: false, hostP2pSet: {}, aktiv: true, rtcCtor: null,
                   clockProben: [], clockOff: 0, clockReady: false, clockRtt: null, lastPosSendAt: 0, lastVfOrtAt: 0,
@@ -781,19 +851,30 @@
   // { f: freie Strecke, g: Gegenrichtung 0/1, c: Code der Bahn (ohne freie Strecke), m: 'v'/'r', n: Name }. Echt: die gebaute
   // Bahn (virtuelle Gaeste fahren dann genau diese Bahn virtuell).
   function imMenueStrecke() {
+    const gespName = (tiles) => {
+      try {
+        if (tiles && tiles.length >= 3 && typeof skStreckenName === 'function' && typeof skSchluessel === 'function') {
+          const n = skStreckenName(skSchluessel(tiles));
+          if (n) return String(n).slice(0, 32);
+        }
+        const tn = (($('track-name') || {}).value || '').trim();
+        if (tn && tiles && tiles.length >= 3 && typeof currentTrackTiles !== 'undefined' && tiles === currentTrackTiles) return tn.slice(0, 32);
+      } catch (e) { /* ohne Namen */ }
+      return '';
+    };
     if (imVirtuell()) {
       const w = imVirtWahl();
       if (w.f) return { m: 'v', f: w.f, g: w.g ? 1 : 0, c: '', n: (typeof VF_FREIE !== 'undefined' && VF_FREIE[w.f] ? VF_FREIE[w.f].name : w.f) };
       let c = '';
       try { c = w.tiles ? trackToCode(w.tiles) : ''; } catch (e) { c = ''; }
-      return { m: 'v', f: '', g: w.g ? 1 : 0, c: String(c).slice(0, 600), n: '' };
+      return { m: 'v', f: '', g: w.g ? 1 : 0, c: String(c).slice(0, 600), n: gespName(w.tiles) };
     }
     // v1.9.31: Raum auf Ausdruck: nur der Name (d: 1), ft: es gibt ein Foto.
     if (im.druck && imIstEchtAusdruck()) return { m: 'r', f: '', g: 0, c: '', n: im.druck.name, d: 1, ft: (im.druck.foto === undefined ? im.druck.ft : im.druck.foto) ? 1 : 0 };
     const tiles = typeof currentTrackTiles !== 'undefined' ? currentTrackTiles : null;
     let c = '';
     try { c = tiles && tiles.length >= 3 ? trackToCode(tiles) : ''; } catch (e) { c = ''; }
-    return { m: 'r', f: '', g: 0, c: String(c).slice(0, 600), n: '' };
+    return { m: 'r', f: '', g: 0, c: String(c).slice(0, 600), n: gespName(tiles) };
   }
   // Schluessel (wie imStrecke().sk) einer Strecke aus dem Plan, gemerkt je Code.
   const imStSkMerk = new Map();
@@ -829,7 +910,7 @@
     if (!st) return '';
     if (st.d) return imDruckNameNorm(st.n) || t('Ausgedruckte Strecke');   // v1.9.31
     const name = st.f ? t((typeof VF_FREIE !== 'undefined' && VF_FREIE[st.f] ? VF_FREIE[st.f].name : st.n) || st.f)
-      : st.m === 'r' ? t('Echte Bahn des Hosts') : t('Gebaute Bahn des Hosts');
+      : (st.n ? String(st.n).slice(0, 32) : (st.m === 'r' ? t('Echte Bahn des Hosts') : t('Gebaute Bahn des Hosts')));
     return name + (st.g ? ' (' + t('Gegenrichtung') + ')' : '');
   }
   // Was ein virtueller Fahrer fuer das gemeinsame Rennen laedt: { frei, gegen } oder { tiles, gegen } oder { fehler }.
@@ -1161,7 +1242,9 @@
     }
     imSpeichern();
     imBrowserTakt();
-    if (j.raum) imRaumAufnehmen(j.raum);
+    const p2pStart = (j && j.raum && j.raum.start && Number.isFinite(j.zeit))
+      ? { inMs: Math.max(0, j.raum.start.at - j.zeit) } : null;
+    if (j.raum) imRaumAufnehmen(j.raum, p2pStart);
     if (imCf.aktiv) imCfVerbinden(false);
     else imTaktPlanen(200);
   }
@@ -1237,6 +1320,7 @@
       im.druck = null;
       try {
         const alt = imGemerkt();
+        const rj = imRejoinLesen(code);
         const appsScriptBei = async () => {
           // Derselbe Raum wie zuletzt (Funkloch, neu geladen): mit der alten Kennung weiter, nicht als neuer Spieler.
           if (alt && alt.code === code && alt.pid && alt.tok && !alt.cf) {
@@ -1248,9 +1332,6 @@
           imBeitretenFertig(j);
           imStatus(t('Im Raum. Der Host startet das Rennen.'));
         };
-        // v1.8.245: Immer zuerst den schnellen EU-Server (~30 ms) probieren, ausser beim ausdruecklichen Host-Umzug ('umzug_as').
-        // Auch Eintraege mit quelle === 'as' aus der Raumliste koennen einen aktiven EU-Raum haben (oder nach VPN-Aus wieder erreichbar sein);
-        // existiert der Raum nur auf Apps Script, faellt der 404-Pfad in ~35 ms nahtlos auf Apps Script durch.
         if (quelle !== 'umzug_as' && imCfUrl()) imCf.wsBlockiertBis = 0;
         const cfUrl = quelle === 'umzug_as' ? '' : imCfUrlAktiv();
         const wsOk = cfUrl ? await imCfWsVorpruefen(cfUrl) : false;
@@ -1260,11 +1341,15 @@
             if (alt && alt.code === code && alt.pid && alt.tok && alt.cf === cfUrl) {
               body.pid = alt.pid;
               body.tok = alt.tok;
+            } else if (rj && rj.pid && rj.tok && (!rj.cf || rj.cf === cfUrl)) {
+              body.pid = rj.pid;
+              body.tok = rj.tok;
             }
+            if (rj && rj.rkey) body.rkey = rj.rkey;
             const j = await imCfFetch(cfUrl, '/rooms/' + encodeURIComponent(code) + '/join', { method: 'POST', body: JSON.stringify(body) });
             if (j && j.ok) {
               imBeitretenFertig(j, cfUrl, () => appsScriptBei().catch((e) => imStatus(t('Fehler') + ': ' + (e.message || e), true)));
-              imStatus(body.pid ? t('Wieder im Raum.') : t('Im Raum. Der Host startet das Rennen.'));
+              imStatus((body.pid || j.rejoined) ? t('Wieder im Raum.') : t('Im Raum. Der Host startet das Rennen.'));
               return;
             }
             // v1.8.232: Raum existiert nur auf Apps Script (Host hinter Firewall) -> 404 nahtlos auf Apps Script pruefen.
@@ -1281,13 +1366,15 @@
       } catch (e) { imStatus(t('Fehler') + ': ' + (e.message || e), true); }
     });
   }
-  function imZuruecksetzen(text) {
+  function imZuruecksetzen(text, opts) {
     const warZusch = !!(im.rennen && im.rennen.zuschauer);
     const warAktivRennen = !!(im.rennen || (typeof raceState !== 'undefined' && (raceState === 'racing' || raceState === 'countdown' || raceState === 'finishing')));
+    if (!(opts && opts.keepRejoin)) imRejoinLoeschen();
     im.an = false; im.raum = null; im.rennenNr = 0; im.rennen = null; im.geister = {}; im.posPuffer = [];
     im.meisterStand = null; im.meisterStandId = 0; im.planGesendet = '';
     im.druck = null; im.foto = imFotoNeu();   // v1.9.31: Name und Foto gehoeren zum Raum
-    im.stUebernommen = ''; im.stHinweisCode = ''; im.ortVor = null; im.ortVorMap = {};
+    im.stUebernommen = ''; im.stHinweisCode = ''; im.stPopupGefragt = ''; im.stAbgelehnt = ''; im.ortVor = null; im.ortVorMap = {};
+    if (typeof imMpRegeln !== 'undefined') imMpRegeln = null;
     // v1.8.276 GEMELDET: Nach dem Verlassen eines Mehrspieler-Raums hing raceState weiter auf 'racing',
     // sodass "Zurueck ins Rennen" stehen blieb und keine andere Strecke gefahren werden konnte.
     if (typeof vfAktiv === 'function' && vfAktiv() && typeof virtuellBeenden === 'function') {
@@ -1318,12 +1405,14 @@
     if (!im.an) return;
     // v1.8.175/v1.8.183 BESTELLT: Host verlaesst den Raum -> Raum sofort schliessen und aus Raumliste entfernen.
     const warHost = imIstHost();
+    const keepRejoin = !warHost && !!im.rennen && !(im.rennen.zuschauer);
+    if (keepRejoin) imRejoinSpeichern(true);
     if (imCf.aktiv) {
       const cfUrl = imCf.url, code = im.code, pid = im.pid, tok = im.tok;
       if (warHost) imCfStandbySchliessen();
       const gesendet = imCfSenden({ t: 'weg' });
       imCf.geschlossen = true;
-      imZuruecksetzen(warHost ? t('Raum geschlossen.') : t('Raum verlassen.'));
+      imZuruecksetzen(warHost ? t('Raum geschlossen.') : t('Raum verlassen.'), { keepRejoin });
       if (!gesendet && cfUrl && code && pid && tok) {
         try {
           await fetch(cfUrl + '/rooms/' + encodeURIComponent(code) + '/leave', {
@@ -1339,7 +1428,7 @@
     if (warHost) imP2pEvtAlle({ t: 'raum_zu' });
     else imP2pByeSenden();
     const d = { a: 'weg', code: im.code, pid: im.pid, tok: im.tok };
-    imZuruecksetzen(warHost ? t('Raum geschlossen.') : t('Raum verlassen.'));
+    imZuruecksetzen(warHost ? t('Raum geschlossen.') : t('Raum verlassen.'), { keepRejoin });
     try { await imPost(d); } catch (e) { /* der Server raeumt nach 3 min selbst auf */ }
   }
   // v1.8.267 BESTELLT: Optionen vor dem Raumerstellen, was der Host erzwingt (Strecke ist immer identisch).
@@ -1348,11 +1437,12 @@
     ['im-zw-fg', 'im-force-preset', 'fg', true],
     ['im-zw-spr', 'im-in-zw-spr', 'spr', false],
     ['im-zw-rei', 'im-in-zw-rei', 'rei', false],
+    ['im-zw-sch', 'im-in-zw-sch', 'sch', false],
     ['im-zw-umg', 'im-in-zw-umg', 'umg', true],
     ['im-zw-auto', 'im-in-zw-auto', 'auto', false]
   ];
   function imZwangLesen() {
-    const o = { fg: true, spr: false, rei: false, umg: true, auto: false };
+    const o = { fg: true, spr: false, rei: false, sch: false, umg: true, auto: false };
     IM_ZWANG_PAARE.forEach(([vorId, inId, key, def]) => {
       const el = (im.an && $(inId)) || $(vorId) || $(inId);
       o[key] = el ? !!el.checked : def;
@@ -1401,12 +1491,20 @@
       zwFg: z.fg ? 1 : 0,
       zwSpr: z.spr ? 1 : 0,
       zwRei: z.rei ? 1 : 0,
+      zwSch: z.sch ? 1 : 0,
       zwUmg: z.umg ? 1 : 0,
       zwAuto: z.auto ? 1 : 0,
       sch: sch ? 1 : 0,
       spr: (spr || z.spr) ? 1 : 0,
       rei: (rei || z.rei) ? 1 : 0
     };
+  }
+  function imRegelnLesen() {
+    const fl = typeof raceFehllesUngueltigAn === 'function' ? raceFehllesUngueltigAn() : !!($('race-fehlles-ungueltig') && $('race-fehlles-ungueltig').checked);
+    const ra = typeof rammAb === 'function' ? rammAb() : (parseInt(($('race-ramm-ab') || {}).value, 10) || 0);
+    const rs = typeof rammStrafeS === 'function' ? rammStrafeS() : (parseFloat(($('race-ramm-strafe') || {}).value) || 5);
+    const ps = typeof racePitPenaltyS === 'number' ? racePitPenaltyS : (parseInt(($('race-pit-penalty') || {}).value, 10) || 10);
+    return { fl: fl ? 1 : 0, ra: Math.max(0, Math.min(5, ra | 0)), rs: Math.max(0, Math.min(60, Math.round(rs))), ps: Math.max(0, Math.min(300, ps | 0)) };
   }
   // Laufzeit-Zwang aus dem Plan fuer virtuellStarten({ zwang }) (ueberschreibt nie Solo-localStorage).
   // v1.9.28 BESTELLT: "virtuelle Gaeste in einem echten Rennen fahren automatisch Pacejka (wie echte CH Autos)", damit der
@@ -1456,6 +1554,7 @@
       const fz = imFahrzeugInfos();
       const st = imMenueStrecke();
       const umg = fz.zwUmg && typeof vfMpUmgAktuell === 'function' ? vfMpUmgAktuell(!!(st && st.f)) : null;
+      const rg = imRegelnLesen();
       return JSON.stringify([
         st && st.m, st && st.f, st && st.g, st && st.c ? st.c.slice(0, 80) : '',
         typeof raceMode !== 'undefined' ? raceMode : '', typeof raceLimit !== 'undefined' ? raceLimit : 0,
@@ -1463,7 +1562,7 @@
         typeof raceFlying !== 'undefined' ? !!raceFlying : false, typeof racePitRequired !== 'undefined' ? racePitRequired : 0,
         typeof raceFuelStartL !== 'undefined' ? raceFuelStartL : 0,
         typeof autoGelbModus === 'function' ? autoGelbModus() : 'aus',
-        fz.m, fz.fg, fz.auto, fz.sprS, fz.reiS, fz.zwFg, fz.zwSpr, fz.zwRei, fz.zwUmg, fz.zwAuto, fz.sch, fz.spr, fz.rei, umg
+        fz.m, fz.fg, fz.auto, fz.sprS, fz.reiS, fz.zwFg, fz.zwSpr, fz.zwRei, fz.zwSch, fz.zwUmg, fz.zwAuto, fz.sch, fz.spr, fz.rei, rg, umg
       ]);
     } catch (e) { return ''; }
   }
@@ -1501,12 +1600,14 @@
     if (st && !st.f && !st.c && !st.d) st = null;
     const mRoh = extraMeister || p.meister || null;
     const umg = fz.zwUmg && typeof vfMpUmgAktuell === 'function' ? vfMpUmgAktuell(!!(st && st.f)) : undefined;
-    const x = { st: st || undefined, ord: imReihenfolge(), fz, umg, meister: imMeisterPlanKurz(mRoh), wetterPlan: p.wetterPlan, wind: p.wind, zev: p.zev };
+    const rg = imRegelnLesen();
+    const x = { st: st || undefined, ord: imReihenfolge(), fz, rg, umg, meister: imMeisterPlanKurz(mRoh), wetterPlan: p.wetterPlan, wind: p.wind, zev: p.zev };
     let xs = JSON.stringify(x);
     if (xs.length > 1500) { delete x.zev; xs = JSON.stringify(x); }
     if (xs.length > 1500) { delete x.wetterPlan; xs = JSON.stringify(x); }
     if (xs.length > 1500) { delete x.wind; xs = JSON.stringify(x); }
     if (xs.length > 1500 && x.meister && x.meister.stand) { x.meister.stand = x.meister.stand.slice(0, 4); xs = JSON.stringify(x); }
+    if (xs.length > 1500) { delete x.rg; xs = JSON.stringify(x); }
     if (st) im.stGesendet = JSON.stringify(st);
     im.planGesendet = imPlanFingerabdruck();
     return { modus: p.modus, limit: p.modus === 'practice' ? 0 : p.limit, wx: p.wx, wxChange: !!p.wxChange, fliegend: !!p.fliegend, pit: p.pit || 0,
@@ -1645,11 +1746,16 @@
     imPosProbe();   // v1.8.155: die neueste Probe frisch mitschicken (nicht bis zu 333 ms alt)
     const p = im.posPuffer.splice(0, im.posPuffer.length).slice(-4);
     const besteMs = e && e.beste ? Math.round(e.beste * 1000) : null;
-    return { r: String(im.rennen.nr), n: e ? e.laps : 0, z: e && Number.isFinite(e.summe) ? Math.round(e.summe) : null,
+    const normalEnde = typeof raceBeendetNormal === 'undefined' || raceBeendetNormal;
+    const bs = typeof bahnStatP1Stand === 'function' ? bahnStatP1Stand() : { fl: null, ab: null };
+    const out = { r: String(im.rennen.nr), n: e ? e.laps : 0, z: e && Number.isFinite(e.summe) ? Math.round(e.summe) : null,
              l: e && e.letzte ? Math.round(e.letzte * 1000) : null, b: besteMs,
-             f: raceState === 'finished' && im.rennen.gestartet ? 1 : 0, g: imGelbFeld(),
+             f: raceState === 'finished' && normalEnde && im.rennen.gestartet ? 1 : 0, g: imGelbFeld(),
              pt: im.rennen.pt || 'v', a: imStandAutoAktualisieren(besteMs),
              p: (typeof eoAutoInProben === 'function' ? eoAutoInProben(eoNpcInProben(p)) : eoNpcInProben(p)) };
+    if (bs.fl !== null) out.fl = bs.fl;
+    if (bs.ab !== null) out.ab = Math.round(bs.ab * 10);
+    return out;
   }
   async function imTakt() {
     im.timer = null;
@@ -1793,19 +1899,110 @@
     if (typeof konsoleFahrenZeichnen === 'function') { try { konsoleFahrenZeichnen(); } catch (e) { /* egal */ } }
     return true;
   }
-  function imStreckeUebernehmen(plan, fuerStart) {
+  function imStreckeAbweichung(raum) {
+    if (!im.an || !raum || imIstHost() || !raum.plan) return null;
+    const st = imPlanSt(raum.plan);
+    if (!st || (!st.f && !st.c && !st.d)) return null;
+    const hostSk = imStSk(st);
+    const hostName = imStName(st);
+    const meins = imStrecke();
+    const gastVirt = imVirtuell();
+    const gastAusdruck = typeof imIstEchtAusdruck === 'function' && imIstEchtAusdruck();
+    const sig = JSON.stringify([st.m || '', st.d ? 1 : 0, st.f || '', st.g ? 1 : 0, st.c || '', st.n || '']);
+    const hatEigeneStrecke = !!(meins.sk || meins.c || gastAusdruck);
+    let weichtAb = false;
+    if (st.d) {
+      weichtAb = !gastAusdruck || meins.sk !== hostSk;
+    } else if (st.f) {
+      const aktFrei = typeof vfFreiWahl === 'function' ? vfFreiWahl() : '';
+      const aktGegen = typeof vfGegenAn === 'function' && vfGegenAn();
+      weichtAb = !gastVirt || aktFrei !== st.f || !!aktGegen !== !!st.g;
+    } else if (st.c) {
+      const cHost = String(st.c).replace(/\|g$/, '');
+      const cMein = String(meins.c || '').replace(/\|g$/, '');
+      const aktFrei = typeof vfFreiWahl === 'function' ? vfFreiWahl() : '';
+      const aktGegen = typeof vfGegenAn === 'function' && vfGegenAn();
+      const onTrackOk = !!($('setting-ontrack') && $('setting-ontrack').checked);
+      weichtAb = (st.m === 'v' && !gastVirt)
+        || (st.m === 'r' && !gastVirt && !onTrackOk)
+        || (hostSk && meins.sk !== hostSk)
+        || (cHost && cMein !== cHost)
+        || (gastVirt && (!!aktFrei || !!aktGegen !== !!st.g));
+    }
+    if (!weichtAb) return null;
+    const meinName = gastAusdruck
+      ? (imDruckRaumName() || t('Ausdruck'))
+      : (gastVirt && typeof vfFreiWahl === 'function' && vfFreiWahl() && typeof VF_FREIE !== 'undefined' && VF_FREIE[vfFreiWahl()]
+          ? t(VF_FREIE[vfFreiWahl()].name)
+          : (meins.c ? ((typeof skStreckenName === 'function' && meins.sk && skStreckenName(meins.sk)) || t('Eigene Strecke')) : '–'));
+    return { st, hostSk, hostName, meinName, sig, hatEigeneStrecke };
+  }
+  function imStreckeBildHtmlFuerPopup(st, raum) {
+    if (!st) return '';
+    if (st.d) {
+      const foto = (imIstHost() && im.druck && im.druck.foto) || (im.foto && im.foto.daten) || '';
+      if (foto) return '<img class="im-popup-layout" alt="' + imEsc(t('Foto der Strecke')) + '" src="' + imEsc(foto) + '">';
+      return '';
+    }
+    const svg = imStreckeVorschauHtml(st);
+    if (!svg) return '';
+    return '<div class="im-popup-svg-wrap" title="' + imEsc(t('Streckenlayout vergrößern')) + '">' + svg + '</div>';
+  }
+  function imStreckeWechselPopup(raum, abw) {
+    if (!abw || !raum || im.stPopupGefragt === abw.sig || typeof konsoleFrage !== 'function') return false;
+    im.stPopupGefragt = abw.sig;
+    const modus = abw.st.d ? t('Echt') + ' · ' + t('Ausdruck') : (abw.st.m === 'v' ? t('Virtuell') : t('Echt') + ' · ' + t('Bahn'));
+    const text = t('Der Host fährt auf einer anderen Strecke:') + ' ' + abw.hostName + ' (' + modus + ').\n'
+      + t('Aktuell gewählt:') + ' ' + abw.meinName + '.';
+    const bild = imStreckeBildHtmlFuerPopup(abw.st, raum);
+    konsoleFrage(t('Andere Strecke im Raum'), text, [
+      [t('Zur Strecke wechseln'), () => {
+        im.stAbgelehnt = '';
+        imStreckeUebernehmen(raum.plan, true, { mitAusdruck: true });
+        imInfoLokalNachziehen();
+        imZeichnen();
+        showHudToast(t('Strecke des Hosts übernommen'));
+      }],
+      [t('Eigene behalten'), () => {
+        im.stAbgelehnt = abw.sig;
+        imZeichnen();
+      }]
+    ], false, bild);
+    if (bild && !abw.st.d) {
+      const w = document.querySelector('#k-frage-bild .im-popup-svg-wrap');
+      if (w) {
+        w.style.cursor = 'zoom-in';
+        w.onclick = () => { if (typeof imLayoutGross === 'function') imLayoutGross(abw.st); };
+      }
+    }
+    return true;
+  }
+  function imStreckeUebernehmen(plan, fuerStart, opts) {
     if (!plan || imIstHost()) return false;
+    const mitAusdruck = !!(opts && opts.mitAusdruck);
     const p = imPlanDaten(plan);
     const st = imPlanSt(plan);
     const fz = p.fz && typeof p.fz === 'object' ? p.fz : null;
     const hostVirt = !!(st && st.m === 'v') || !!(fz && fz.m === 'v');
     if (!st && !hostVirt) return false;
-    const sig = JSON.stringify([hostVirt ? 'v' : 'r', st ? st.f || '' : '', st && st.g ? 1 : 0, st ? st.c || '' : '']);
+    const sig = JSON.stringify([hostVirt ? 'v' : 'r', st ? (st.d ? 1 : 0) : 0, st ? st.f || '' : '', st && st.g ? 1 : 0, st ? st.c || '' : '']);
     const virtJetzt = typeof fahrModusVirtuell === 'function' && fahrModusVirtuell();
     const sollModus = hostVirt && !virtJetzt;
-    const sollStrecke = !!(st && (st.f || st.c) && (fuerStart || im.stUebernommen !== sig));
-    if (!sollModus && !sollStrecke) return false;
+    const sollDruck = !!(mitAusdruck && st && st.d && typeof imIstEchtAusdruck === 'function' && !imIstEchtAusdruck());
+    const sollStrecke = !!(st && (st.f || st.c || (mitAusdruck && st.d)) && (fuerStart || im.stUebernommen !== sig));
+    if (!sollModus && !sollDruck && !sollStrecke) return false;
     let geaendert = false;
+    if (st && st.d) {
+      if (!mitAusdruck || typeof imAufAusdruckStellen !== 'function') return false;
+      imEigenMerken();
+      if (imAufAusdruckStellen()) geaendert = true;
+      im.stUebernommen = sig;
+      if (geaendert) {
+        imInfoLokalNachziehen();
+        if (typeof konsoleFahrenZeichnen === 'function') { try { konsoleFahrenZeichnen(); } catch (e) {} }
+      }
+      return geaendert;
+    }
     if (hostVirt && !virtJetzt) {
       imEigenMerken();
       if (typeof fahrModusSetzen === 'function') { try { fahrModusSetzen('virtuell'); } catch (e) { try { localStorage.setItem(FAHR_MODUS_STORE, 'virtuell'); } catch (x) {} } }
@@ -1858,8 +2055,14 @@
           }
         }
       } else if (st.c) {
-        // Echter Gast bei echtem Host: gebaute Bahn des Hosts laden, falls anders oder leer (inkl. Boxenteil B vs G2,
-        // damit Streckencode info.c fuer Kartenpunkte und Lokalen Zwilling exakt uebereinstimmt).
+        // Echter Gast bei echtem Host: auf Bahn umschalten, falls Ausdruck aktiv war, und gebaute Bahn laden.
+        const onEl = $('setting-ontrack');
+        if (onEl && !onEl.checked) {
+          imEigenMerken();
+          onEl.checked = true;
+          onEl.dispatchEvent(new Event('change', { bubbles: true }));
+          geaendert = true;
+        }
         const skHost = imStSk(st), skMein = imStrecke().sk;
         const cHost = String(st.c || '').replace(/\|g$/, ''), cMein = imStrecke().c.replace(/\|g$/, '');
         if (!skMein || (skHost && skMein !== skHost) || (cHost && cMein !== cHost)) {
@@ -1888,21 +2091,61 @@
     return geaendert;
   }
 
+  function imStreckeAbgleichen(raum) {
+    if (!raum || imIstHost() || !raum.plan) return;
+    const abw = imStreckeAbweichung(raum);
+    if (!abw) {
+      im.stAbgelehnt = '';
+    } else if (!abw.hatEigeneStrecke) {
+      imStreckeUebernehmen(raum.plan, false);
+    } else if (!im.rennen) {
+      imStreckeWechselPopup(raum, abw);
+    }
+  }
+
   // ---- Raumstand verarbeiten ---------------------------------------------------------------------------------------
   function imRaumAufnehmen(raum, p2pStart) {
     if (!raum) return;
     const vorher = im.raum;
+    // Frischeren P2P-/WS-Stand im Apps-Script-Fallback nicht durch aelteren Poll ueberschreiben.
+    if (vorher && Array.isArray(vorher.spieler) && Array.isArray(raum.spieler) && !imCf.aktiv) {
+      const altByPid = {};
+      vorher.spieler.forEach((p) => { if (p && p.pid) altByPid[String(p.pid)] = p; });
+      raum.spieler.forEach((p) => {
+        if (!p || !p.pid || String(p.pid) === String(im.pid)) return;
+        const alt = altByPid[String(p.pid)];
+        if (alt && alt.s && p.s && String(alt.s.r) === String(p.s.r)) {
+          if ((alt.s.f && !p.s.f) || ((alt.s.n || 0) > (p.s.n || 0))) p.s = alt.s;
+        } else if (alt && alt.s && !p.s && raum.start && String(alt.s.r) === String(raum.start.nr)) {
+          p.s = alt.s;
+        }
+      });
+    }
     im.raum = raum;
     if (im.endeNr < 0) im.endeNr = raum.endeNr || 0;
     // Hostwechsel melden.
     if (im.host && raum.host !== im.host && raum.host === im.pid) showHudToast(t('Du bist jetzt Host des Raums.'));
     im.host = raum.host;
+    // Altes Rejoin-Snapshot loeschen, wenn ein neues Rennen laeuft oder das Rennen beendet wurde.
+    const rjCheck = imRejoinLesen(im.code);
+    if (rjCheck && ((raum.start && Number(raum.start.nr) > Number(rjCheck.raceNr)) || (raum.phase === 'lobby' && !raum.start))) {
+      imRejoinLoeschen();
+    }
     imFotoPruefen(raum);
     if (vorher && vorher.spieler) {
       const neu = (raum.spieler || []).filter((p) => !vorher.spieler.some((q) => q.pid === p.pid));
       neu.forEach((p) => { if (p.pid !== im.pid) showHudToast(t('Neu im Raum') + ': ' + p.name); });
+      if (neu.some((p) => p && p.pid !== im.pid) && im.rennen) {
+        if (typeof eoAuto !== 'undefined' && eoAuto) { eoAuto.gesendet = {}; eoAuto.bahnSig = ''; }
+        if (imCf.aktiv && imCfIstOffen()) imCfStandSendenJetzt(true);
+        else if (imP2pHatOffene()) {
+          const s = imStandJetzt();
+          if (s) imP2pStandSenden(s);
+          if (typeof eoAutoSendenP2p === 'function') eoAutoSendenP2p(true);
+        }
+      }
     }
-    if (!imIstHost() && raum.plan) imStreckeUebernehmen(raum.plan, false);
+    imStreckeAbgleichen(raum);
     if (typeof imIstEchtAusdruck === 'function' && imIstEchtAusdruck() && typeof imDruckRaumName === 'function' && imDruckRaumName()) {
       const ich = (raum.spieler || []).find((x) => x && x.pid === im.pid);
       const zielSk = imDruckSk(imDruckRaumName());
@@ -1978,21 +2221,25 @@
     if (im.rennen && im.rennen.nr === raum.start.nr && im.rennen.gestartet && imImRennen()) return false;
     const ich = (raum.spieler || []).find((p) => p && p.pid === im.pid);
     const sIch = ich ? imStandVon(ich, raum.start.nr) : null;
-    if (sIch && sIch.f) return false;
+    const hatRj = !!imRejoinLesen(im.code, raum.start.nr);
+    if (sIch && sIch.f && !hatRj) return false;
     return imStartLokal(raum.start) < Date.now() + 1500;
   }
   function imLaufendemRennenBeitreten() {
     if (!imKannLaufendemBeitreten(im.raum)) return false;
     const raum = im.raum, st = raum.start;
+    const rejoinSnap = imRejoinLesen(im.code, st.nr);
     im.rennenNr = st.nr;
     const lokal = Date.now() + 50;
     im.rennen = { nr: st.nr, at: st.at, lokal, hat: null, p2pStart: false,
                   pt: (typeof fahrModusVirtuell === 'function' && fahrModusVirtuell()) ? 'v' : 'r',
-                  gestartet: false, nachstieg: true };
+                  gestartet: false, nachstieg: true,
+                  besteMs: (rejoinSnap && rejoinSnap.besteMs) || 0,
+                  besteAuto: (rejoinSnap && rejoinSnap.besteAuto) || '' };
     im.posPuffer = [];
     if (typeof imCf !== 'undefined' && imCf) imCf.lastStandKey = '';
     if (typeof eoAutoZuruecksetzen === 'function') eoAutoZuruecksetzen();
-    const ok = (im.uebernehmen || imRennenUebernehmen)(imPlanAuspacken(raum.plan), lokal, { nachstieg: true });
+    const ok = (im.uebernehmen || imRennenUebernehmen)(imPlanAuspacken(raum.plan), lokal, { nachstieg: true, rejoinSnap });
     if (ok === false) { im.rennen = null; return false; }
     im.rennen.gestartet = true;
     imPosTakt();
@@ -2031,15 +2278,21 @@
   // (sonst stuende man auf der alten Strecke bzw. am alten Platz).
   function imRennenUebernehmen(plan, lokal, opts) {
     const nachstieg = !!(opts && opts.nachstieg);
+    const rejoinSnap = opts && opts.rejoinSnap ? opts.rejoinSnap : null;
     // v1.8.171: Offene Dialoge/Auswahlfenster auf dem Gastgeraet schliessen, damit der Start ohne Tipp sofort sichtbar ist.
     if (typeof konsoleFrageOffen === 'function' && konsoleFrageOffen() && typeof konsoleFrageZu === 'function') {
       try { konsoleFrageZu(); } catch (e) { /* egal */ }
     }
-    try { document.querySelectorAll('.vf-wahl-popup, .renntyp-popup').forEach((el) => el.remove()); } catch (e) { /* egal */ }
+    try { document.querySelectorAll('.vf-wahl-popup, .renntyp-popup, #im-quick-popup').forEach((el) => { if (el.id === 'im-quick-popup') el.hidden = true; else el.remove(); }); } catch (e) { /* egal */ }
     if (typeof challengeLaeuft === 'function' && challengeLaeuft()) challengeAbbrechen();
     if (raceState === 'racing' || raceState === 'countdown' || raceState === 'finishing') requestRaceStop();
     // v1.8.171: Strecke und (bei virtuellem Host) virtuellen Modus VOR dem Modus-Check und den Renneinstellungen erzwingen.
-    if (!imIstHost()) imStreckeUebernehmen(plan, true);
+    if (!imIstHost()) {
+      const abw = im.raum ? imStreckeAbweichung(im.raum) : null;
+      const stP = imPlanSt(plan);
+      const virtZiel = !!(stP && stP.m === 'v') || !!(plan.fz && plan.fz.m === 'v');
+      if (virtZiel || !abw || im.stAbgelehnt !== abw.sig) imStreckeUebernehmen(plan, true);
+    }
     chSetzen('race-mode', plan.modus);
     // v1.8.175: Training laeuft immer ohne Limit (0), auch vor einem Apps-Script-Redeploy.
     chSetzen('race-limit', plan.modus === 'practice' ? 0 : plan.limit);
@@ -2057,10 +2310,22 @@
       if (!imVirtuell() && typeof meisterMpUebernehmen === 'function') meisterMpUebernehmen(mPlan);
     }
     if (plan.preset && typeof applyPreset === 'function') { try { applyPreset(plan.preset); } catch (e) { /* eigene Abstimmung */ } }
+    if (plan.rg && typeof plan.rg === 'object') {
+      if (typeof imMpRegeln !== 'undefined') imMpRegeln = { fl: !!plan.rg.fl };
+      if ($('race-fehlles-ungueltig')) chSetzen('race-fehlles-ungueltig', !!plan.rg.fl);
+      if (plan.rg.ra !== undefined) chSetzen('race-ramm-ab', String(plan.rg.ra));
+      if (plan.rg.rs !== undefined) chSetzen('race-ramm-strafe', String(plan.rg.rs));
+      if (plan.rg.ps !== undefined) {
+        chSetzen('race-pit-penalty', String(plan.rg.ps));
+        if (typeof racePitPenaltyS !== 'undefined') racePitPenaltyS = Number(plan.rg.ps) || 0;
+      }
+    } else if (typeof imMpRegeln !== 'undefined') {
+      imMpRegeln = null;
+    }
     const zwang = imPlanZwang(plan);
     const umgPlan = (plan.fz && plan.fz.zwUmg === 0) ? null : (plan.umg || null);
     const virt = typeof fahrModusVirtuell === 'function' && fahrModusVirtuell();
-    // Echtes Fahren: wenn der Host Spritverbrauch oder Reifenverschleiss erzwingt, aktivieren.
+    // Echtes Fahren: wenn der Host Spritverbrauch, Reifenverschleiss oder Schaden erzwingt, anwenden.
     if (!virt && plan.fz) {
       if (plan.fz.zwSpr && typeof fuelDrainPerSec === 'number' && !(fuelDrainPerSec > 0)) {
         const fd = $('setting-fuel-drain');
@@ -2072,10 +2337,15 @@
         if (ty) { ty.value = '1'; ty.dispatchEvent(new Event('input', { bubbles: true })); }
         else physEngine.config.tyreEffect = 1;
       }
+      if (plan.fz.zwSch) {
+        const an = !!plan.fz.sch;
+        chSetzen('setting-crash-damage', an);
+        chSetzen('setting-crash-schaden', an);
+      }
     }
     if (im.rennen) im.rennen.pt = virt ? 'v' : 'r';
     const ampel = () => {
-      startRaceCountdown(nachstieg ? Date.now() : lokal, plan);
+      startRaceCountdown(nachstieg ? Date.now() : lokal, plan, nachstieg ? { nachstieg: true, rejoinSnap } : undefined);
       // v1.8.245: Nach dem 3D-Streckenaufbau sofort Uhrabgleich auffrischen, damit WebGL-Ladezeiten den Taktversatz nicht verzerren.
       if (imCfIstOffen()) imCfPingBurst();
       else if (imP2pHatOffene() && !imIstHost()) {
@@ -2157,7 +2427,7 @@
       try { requestRaceStop(); } catch (e) { /* egal */ }
     }
     const umgPlan = (plan && plan.fz && plan.fz.zwUmg === 0) ? null : ((plan && plan.umg) || null);
-    const nr = (raum.plan && raum.plan.nr) || (im.rennen && im.rennen.nr) || 1;
+    const nr = (raum.start && raum.start.nr) || raum.nr || (im.rennen && im.rennen.nr) || 1;
     const los = () => {
       if (!im.an || !im.raum) return false;
       imEigenMerken();
@@ -3449,15 +3719,17 @@
     }
   }
   function imP2pGeistFuettern(senderPid, sampleArr) {
-    if (!im.an || !im.rennen || !im.raum || senderPid === im.pid) return false;
+    if (!im.an || !im.raum || senderPid === im.pid) return false;
     const p = (im.raum.spieler || []).find((x) => x && x.pid === senderPid);
     if (!p) return false;
     const meins = imStrecke(), info = p.info || {};
     if (typeof eoAutoIstPaket === 'function' && eoAutoIstPaket(sampleArr)) {
+      if (!im.rennen && !(im.raum.phase === 'rennen' && im.raum.start)) return false;
       const passt = typeof eoStreckePasst === 'function' ? eoStreckePasst(meins, info) : (!!meins.c && info.c === meins.c);
       if (!imIstZuschauer() && !passt) return false;
       return typeof eoAutoEmpfang === 'function' ? eoAutoEmpfang(p, sampleArr, imP2pJetzt()) : false;
     }
+    if (!im.rennen) return false;
     if (!imIstZuschauer() && (!meins.c || info.c !== meins.c)) return false;
     if (eoNpcIstPaket(sampleArr)) return eoNpcEmpfang(p, sampleArr, imP2pJetzt(), true);   // v1.9.32: NPC des Mitspielers (97f)
     const dec = imSampleDecode(sampleArr);
@@ -3564,7 +3836,7 @@
     }
     if (m.t === 'plan' && m.plan && !imIstHost() && im.raum) {
       im.raum.plan = m.plan;
-      imStreckeUebernehmen(m.plan, false);
+      imStreckeAbgleichen(im.raum);
       imMeisterAusRaum(im.raum);
       imZeichnen();
       return;
@@ -3873,7 +4145,7 @@
       const mini = (r.tc || r.tf) ? imStreckeVorschauHtml({ c: r.tc || '', f: r.tf || '' }) : '';
       return '<tr' + (fest ? ' class="im-fest-zeile"' : '') + '><td><b>' + imEsc(titel) + '</b>'
         + (fest ? ' <span class="im-badge">24/7</span>' : '') + '</td>'
-        + '<td><div class="im-browser-strecke">' + (mini ? '<span class="im-browser-mini" aria-hidden="true">' + mini + '</span>' : '')
+        + '<td><div class="im-browser-strecke">' + (mini ? '<button type="button" class="im-browser-mini im-layout-btn" data-im-layout-code="' + imEsc(r.tc || '') + '" data-im-layout-frei="' + imEsc(r.tf || '') + '" data-im-layout-name="' + imEsc(trName) + '" aria-label="' + imEsc(t('Streckenlayout vergrößern')) + '">' + mini + '</button>' : '')
         + '<span class="im-strecke-name">' + imEsc(trName) + '</span>'
         + (druck ? ' <span class="im-badge">' + imEsc(t('Ausdruck')) + '</span>' : '')
         + (druck && r.ft ? ' <span class="im-foto-zeichen" role="img" title="' + imEsc(t('Foto der Strecke')) + '" aria-label="' + imEsc(t('Foto der Strecke')) + '">📷</span>' : '')
@@ -4047,7 +4319,9 @@
     else if (fz && fz.rei) autoTeile.push(t('Reifenverschleiß'));
     if (p.wx && p.wx !== 'dry') autoTeile.push(imWetterName(p.wx) + (p.wxChange ? ' (' + t('wechselnd') + ')' : ''));
     else if (p.wxChange) autoTeile.push(t('Wetter wechselnd'));
-    if (fz && fz.sch) autoTeile.push(t('Schaden'));
+    if (fz && fz.sch) autoTeile.push(t('Schaden') + (fz.zwSch ? ' (' + t('erzwungen') + ')' : ''));
+    if (p.rg && p.rg.fl) autoTeile.push(t('>10% Fehlles. ungültig'));
+    if (p.rg && p.rg.ra > 0) autoTeile.push(t('Rammer') + ': ' + p.rg.ra + '× / ' + (p.rg.rs || 5) + ' s');
     if (p.autoGelb && p.autoGelb !== 'aus') autoTeile.push(t('Auto-Gelb') + ': ' + (p.autoGelb === 'alle' ? t('alle') : t('NPCs')));
     // 3. Rennueberblick
     const rennTeile = [];
@@ -4135,12 +4409,13 @@
     if (!el || !ti || !un) return;
     const an = imFahrenKachelAn(), war = el.classList.contains('im-start-kachel');
     const beitreten = an && imKannLaufendemBeitreten(im.raum);
+    const hatRj = beitreten && !!imRejoinLesen(im.code, im.raum.start && im.raum.start.nr);
     el.classList.toggle('im-start-kachel', an);
     el.classList.toggle('im-laedt', an && im.startLaeuft);
     el.setAttribute('aria-busy', an && im.startLaeuft ? 'true' : 'false');
     if (an) {
       const fest = !!(im.raum && im.raum.fest);
-      ti.textContent = beitreten ? (fest ? t('Training starten') : t('Rennen beitreten')) : t('Rennen für alle starten');
+      ti.textContent = beitreten ? (fest ? t('Training starten') : (hatRj ? t('Rennen wieder beitreten') : t('Rennen beitreten'))) : t('Rennen für alle starten');
       const n = ((im.raum && im.raum.spieler) || []).filter((p) => imAktiv(p)).length;
       un.textContent = (im.startLaeuft ? t('Start für alle wird vorbereitet …')
         : (fest ? t(im.raum.rname || 'Tägliches Training') : (t('Internet Multiplayer') + ' · ' + im.code + (beitreten ? ' · ' + t('läuft') : ''))))
@@ -4184,14 +4459,27 @@
       const startBtn = $('im-start');
       if ($('im-start')) {
         startBtn.hidden = !(host || beitreten);
-        const startTxt = beitreten ? (fest ? t('Training starten') : t('Rennen beitreten')) : t('Rennen für alle starten');
+        const hatRj = beitreten && !!imRejoinLesen(im.code, raum.start && raum.start.nr);
+        const startTxt = beitreten ? (fest ? t('Training starten') : (hatRj ? t('Rennen wieder beitreten') : t('Rennen beitreten'))) : t('Rennen für alle starten');
         if (startBtn.textContent !== startTxt) startBtn.textContent = startTxt;
       }
       const stPlan = imPlanSt(raum.plan);
       if ($('im-zuschauen')) $('im-zuschauen').hidden = !!(stPlan && stPlan.d);   // v1.9.31: ohne virtuelles Modell nichts zu sehen
       if ($('im-meister-knopf')) $('im-meister-knopf').hidden = !host;
+      if ($('im-in-quick')) $('im-in-quick').hidden = !host || raum.phase === 'rennen';
       if ($('im-ende')) $('im-ende').hidden = !host;
       if ($('im-force-zeile')) $('im-force-zeile').hidden = !host;
+      const wZeile = $('im-st-wechsel-zeile');
+      if (wZeile) {
+        const abw = !host ? imStreckeAbweichung(raum) : null;
+        const zeigenW = !!(abw && !(stPlan && stPlan.d));
+        wZeile.hidden = !zeigenW;
+        if (zeigenW) {
+          const wt = t('Deine Strecke weicht von der des Hosts ab:') + ' ' + abw.hostName;
+          if ($('im-st-wechsel-text') && $('im-st-wechsel-text').textContent !== wt) $('im-st-wechsel-text').textContent = wt;
+          if ($('im-st-wechsel-btn')) $('im-st-wechsel-btn').textContent = t('Zur Strecke wechseln');
+        }
+      }
       const hatFallback = !imCf.aktiv && Object.keys(imP2p.peers).some((k) => imP2p.peers[k] && imP2p.peers[k].state === 'fallback');
       if ($('im-p2p-neu')) $('im-p2p-neu').hidden = !hatFallback;
       if (im.zuletztOk && !im.fehler && !im.startLaeuft) {
@@ -4207,7 +4495,7 @@
         try { st = druckAn ? null : imMenueStrecke(); } catch (e) { st = null; }
         if (st && (st.f || st.c)) {
           const mini = imStreckeVorschauHtml(st);
-          const html = (mini ? '<span class="im-browser-mini" aria-hidden="true">' + mini + '</span>' : '')
+          const html = (mini ? '<button type="button" class="im-browser-mini im-layout-btn" data-im-layout-vorher="1" aria-label="' + imEsc(t('Streckenlayout vergrößern')) + '">' + mini + '</button>' : '')
             + '<span>' + imEsc(imStName(st)) + '</span>';
           if (vorSt._html !== html) { vorSt._html = html; vorSt.innerHTML = html; }
         } else {
@@ -4335,6 +4623,7 @@
   }
   function imRundeGefahren() {
     if (!im.an || !im.rennen) return;
+    if (!imIstHost() && !im.rennen.zuschauer && raceState !== 'idle') imRejoinSpeichern(false);
     if (imCf.aktiv && imCfIstOffen()) {
       imCfStandSendenJetzt(true);
       return;
@@ -4786,17 +5075,21 @@
     let e = null;
     try { e = mpEigenerStand(); } catch (x) { e = null; }
     const besteMs = e && e.beste ? Math.round(e.beste * 1000) : null;
+    const normalEnde = typeof raceBeendetNormal === 'undefined' || raceBeendetNormal;
+    const bs = typeof bahnStatP1Stand === 'function' ? bahnStatP1Stand() : { fl: null, ab: null };
     const s = {
       r: String(im.rennen.nr),
       n: e ? e.laps : 0,
       z: e && Number.isFinite(e.summe) ? Math.round(e.summe) : null,
       l: e && e.letzte ? Math.round(e.letzte * 1000) : null,
       b: besteMs,
-      f: raceState === 'finished' && im.rennen.gestartet ? 1 : 0,
+      f: raceState === 'finished' && normalEnde && im.rennen.gestartet ? 1 : 0,
       g: imGelbFeld(),
       pt: im.rennen.pt || (imVirtuell() ? 'v' : 'r'),
       a: imStandAutoAktualisieren(besteMs)
     };
+    if (bs.fl !== null) s.fl = bs.fl;
+    if (bs.ab !== null) s.ab = Math.round(bs.ab * 10);
     // RoomDO verteilt 'stand' mit exceptWs: eigenen Stand im lokalen Raum direkt nachziehen.
     const ich = im.raum && (im.raum.spieler || []).find((x) => x && x.pid === im.pid);
     if (ich) {
@@ -4852,7 +5145,7 @@
           const r = await fetch(imCf.url + '/rooms/' + encodeURIComponent(im.code) + '/join', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ pid: im.pid, tok: im.tok, info: imInfo() }),
+            body: JSON.stringify({ name: imNameLesen(), pid: im.pid, tok: im.tok, rkey: imRejoinKey(im.code), info: imInfo() }),
             cache: 'no-store'
           });
           if (r.status === 404 || r.status === 403) {
@@ -4860,6 +5153,19 @@
             imZuruecksetzen(msg);
             showHudToast(msg);
             return;
+          }
+          if (r.ok) {
+            let j = null;
+            try { j = await r.json(); } catch (e) { j = null; }
+            if (j && j.ok && j.pid && j.tok) {
+              im.pid = j.pid;
+              im.tok = j.tok;
+              imCf.lastStandKey = '';
+              imCf.lastInfoKey = '';
+              if (typeof eoAuto !== 'undefined' && eoAuto) { eoAuto.gesendet = {}; eoAuto.bahnSig = ''; }
+              imSpeichern();
+              if (j.raum) imRaumAufnehmen(j.raum);
+            }
           }
         } catch (e) { /* Netz noch weg -> weiter versuchen */ }
       }
@@ -4945,7 +5251,7 @@
       imCf.lastCloseCode = (ev && ev.code) || 0;
       imCfTakte();
       if (imCf.geschlossen || !im.an || !imCf.aktiv) return;
-      if (ev && (ev.code === 1008 || ev.reason === 'room closed')) {
+      if (ev && ev.reason === 'room closed') {
         const msg = t('Der Host hat den Raum geschlossen.');
         imZuruecksetzen(msg);
         showHudToast(msg);
@@ -5010,15 +5316,17 @@
     imCfSenden(JSON.stringify(['p', sample]));
   }
   function imCfGeistFuettern(senderPid, sampleArr) {
-    if (!im.an || !im.rennen || !im.raum || !senderPid || senderPid === im.pid) return false;
+    if (!im.an || !im.raum || !senderPid || senderPid === im.pid) return false;
     const p = (im.raum.spieler || []).find((x) => x && x.pid === senderPid);
     if (!p) return false;
     const meins = imStrecke(), info = p.info || {};
     if (typeof eoAutoIstPaket === 'function' && eoAutoIstPaket(sampleArr)) {
+      if (!im.rennen && !(im.raum.phase === 'rennen' && im.raum.start)) return false;
       const passt = typeof eoStreckePasst === 'function' ? eoStreckePasst(meins, info) : (!!meins.c && info.c === meins.c);
       if (!imIstZuschauer() && !passt) return false;
       return typeof eoAutoEmpfang === 'function' ? eoAutoEmpfang(p, sampleArr, imCfJetzt()) : false;
     }
+    if (!im.rennen) return false;
     if (!imIstZuschauer() && (!meins.c || info.c !== meins.c)) return false;
     if (eoNpcIstPaket(sampleArr)) return eoNpcEmpfang(p, sampleArr, imCfJetzt(), true);   // v1.9.32: NPC des Mitspielers (97f)
     const dec = imSampleDecode(sampleArr);
@@ -5073,7 +5381,7 @@
       if (m.raum) imRaumAufnehmen(m.raum);
       else if (m.plan && im.raum) {
         im.raum.plan = m.plan;
-        if (!imIstHost()) imStreckeUebernehmen(m.plan, false);
+        imStreckeAbgleichen(im.raum);
         imMeisterAusRaum(im.raum);
         imZeichnen();
       }
@@ -5167,12 +5475,25 @@
     #sub-mp-inet .im-zwang-liste { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
     #sub-mp-inet .im-force-gruppe { padding: 4px 8px; border-radius: 8px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); }
     #sub-mp-inet .im-ov-strecke-zeile { display: flex; align-items: center; gap: 10px; }
-    #sub-mp-inet .im-ov-mini { flex: 0 0 auto; width: 76px; height: 48px; display: inline-flex; align-items: center; justify-content: center; border-radius: 6px; background: rgba(0,0,0,.22); padding: 3px; overflow: hidden; }
+    #sub-mp-inet .im-ov-mini { flex: 0 0 auto; width: 76px; height: 48px; min-height: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 6px; background: #2c323d; padding: 3px; overflow: hidden; cursor: zoom-in; border: 1px solid rgba(255,255,255,.14); }
+    #sub-mp-inet .im-ov-mini[hidden] { display: none; }
     #sub-mp-inet .im-ov-mini svg { width: 100%; height: 100%; display: block; }
     #sub-mp-inet .im-browser-strecke { display: inline-flex; align-items: center; gap: 8px; }
     #sub-mp-inet .im-vorher-strecke { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; font-weight: 500; color: var(--text); }
-    #sub-mp-inet .im-browser-mini { flex: 0 0 auto; width: 42px; height: 28px; display: inline-flex; align-items: center; justify-content: center; border-radius: 4px; background: rgba(0,0,0,.2); padding: 2px; overflow: hidden; }
+    #sub-mp-inet .im-browser-mini { flex: 0 0 auto; width: 42px; height: 28px; min-height: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 4px; background: #2c323d; padding: 2px; overflow: hidden; border: 1px solid rgba(255,255,255,.14); cursor: zoom-in; }
     #sub-mp-inet .im-browser-mini svg { width: 100%; height: 100%; display: block; }
+    .im-popup-layout { max-width: 100%; max-height: 28vh; object-fit: contain; border-radius: 6px; background: #2c323d; }
+    .im-popup-svg-wrap { width: min(360px, 80vw); height: min(190px, 26vh); background: #2c323d; border-radius: 8px; padding: 6px; display: flex; align-items: center; justify-content: center; margin: 0 auto; }
+    .im-popup-svg-wrap svg { width: 100%; height: 100%; display: block; }
+    #im-quick-popup .im-qs-dialog { width: min(640px, 95vw); max-height: 90vh; overflow-y: auto; text-align: left; }
+    #im-quick-popup .im-qs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px 14px; margin: 10px 0; }
+    #im-quick-popup .im-qs-gruppe { padding: 8px 10px; border-radius: 8px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.09); display: flex; flex-direction: column; gap: 6px; }
+    #im-quick-popup .im-qs-gruppe h4 { margin: 0 0 2px; font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+    #im-quick-popup label.im-qs-zeile { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; }
+    #im-quick-popup label.im-qs-chk { display: flex; align-items: center; gap: 7px; font-size: 13px; }
+    #im-quick-popup select, #im-quick-popup input[type="number"], #im-quick-popup input[type="text"] { min-height: 36px; max-width: 150px; }
+    #im-quick-popup .im-qs-knoepfe { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; margin-top: 12px; }
+    #im-quick-popup .im-qs-kopf { display: flex; align-items: center; gap: 10px; justify-content: space-between; flex-wrap: wrap; }
     #sub-mp-inet .im-ich td { font-weight: 700; }
     #sub-mp-inet .im-badge { display: inline-block; font-size: 11px; padding: 2px 7px; border-radius: 10px; background: rgba(255,255,255,.1); color: var(--muted); }
     #sub-mp-inet .im-browser { margin-top: 14px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.12); }
@@ -5239,6 +5560,7 @@
       #sub-mp-inet .im-druck-felder { margin-top: 0; }
       #sub-mp-inet #im-druck-name { width: 13em; }
       #sub-mp-inet .im-foto-knopf { width: 60px; height: 40px; }
+      #sub-mp-inet .im-browser-mini.im-layout-btn { width: 44px; height: 40px; min-width: 40px; min-height: 40px; }
       #im-aussen .im-browser { order: 2; flex: 1 1 100%; min-width: 0; margin: 0; padding-top: 4px; }
       #sub-mp-inet .im-browser-kopf { margin: 0; justify-content: flex-start; }
       #sub-mp-inet #im-liste-info { margin-top: -10px; font-size: 11.5px; line-height: 1.2; }
@@ -5311,7 +5633,22 @@
     imDruckEinrichten();
     // v1.9.31 BESTELLT: "die anderen Menüs sollen nur über das Multiplayer-Optionen-Submenü erreichbar sein."
     kn('im-mp-optionen', () => konsoleZeige('options', 'opt-zwei'));
-    kn('im-neu', () => imErstellen());
+    kn('im-neu', () => imQuickPopupOeffnen('neu'));
+    kn('im-in-quick', () => imQuickPopupOeffnen('raum'));
+    kn('im-ov-strecke-mini', () => { const st = im.raum ? imPlanSt(im.raum.plan) : imMenueStrecke(); if (st && typeof imLayoutGross === 'function') imLayoutGross(st); });
+    kn('im-st-wechsel-btn', () => {
+      if (!im.an || !im.raum || imIstHost()) return;
+      im.stAbgelehnt = '';
+      imStreckeUebernehmen(im.raum.plan, true, { mitAusdruck: true });
+      imInfoLokalNachziehen();
+      imZeichnen();
+      showHudToast(t('Strecke des Hosts übernommen'));
+    });
+    const vorStEl = $('im-vorher-strecke');
+    if (vorStEl) vorStEl.addEventListener('click', (e) => {
+      const btn = e.target && e.target.closest ? e.target.closest('[data-im-layout-vorher]') : null;
+      if (btn && typeof imLayoutGross === 'function') imLayoutGross(imMenueStrecke());
+    });
     kn('im-bei', () => imBeitreten());
     kn('im-weg', () => imVerlassen());
     kn('im-p2p-neu', () => imP2pNeuVerbinden(false));
@@ -5325,12 +5662,19 @@
     kn('im-erkl-knopf', (e) => { e.stopPropagation(); if (typeof optInfoOeffnen === 'function') optInfoOeffnen(t('Internet Multiplayer'), imErklHtml()); });
     const listeEl = $('im-liste');
     if (listeEl) listeEl.addEventListener('click', (e) => {
+      const lBtn = e.target && e.target.closest ? e.target.closest('.im-layout-btn') : null;
+      if (lBtn && typeof imLayoutGross === 'function') {
+        e.stopPropagation();
+        imLayoutGross({ c: lBtn.dataset.imLayoutCode || '', f: lBtn.dataset.imLayoutFrei || '', n: lBtn.dataset.imLayoutName || '', m: lBtn.dataset.imLayoutFrei ? 'v' : 'r' });
+        return;
+      }
       const btn = e.target && e.target.closest ? e.target.closest('.im-join-btn') : null;
       if (btn && btn.dataset.imCode) imBeitreten(btn.dataset.imCode, btn.dataset.imQuelle || '');
     });
     const feld = $('im-code-feld');
     if (feld) feld.addEventListener('keydown', (e) => { if (e.key === 'Enter') imBeitreten(); });
-    ['race-mode', 'race-limit', 'race-wx-start', 'race-wx-change', 'race-flying', 'race-pit-required',
+    ['race-mode', 'race-limit', 'race-wx-start', 'race-wx-change', 'race-flying', 'race-pit-required', 'race-pit-penalty',
+     'race-ramm-ab', 'race-ramm-strafe', 'race-fehlles-ungueltig',
      'race-fuel-start', 'race-auto-gelb', 'setting-crash-damage', 'setting-crash-schaden',
      'setting-fuel-drain', 'setting-tyres'].forEach((id) => {
       const el = $(id);
@@ -5435,3 +5779,244 @@
     }
     imZeichnen();
   })();
+
+  // ---- Schnelleinstellungen beim Raumerstellen & in der Lobby (WIP) -----------------------------------------
+  var imQuickZweck = 'neu';
+  function imQuickPopupOffen() {
+    const f = $('im-quick-popup');
+    return !!(f && !f.hidden);
+  }
+  function imQuickPopupZu() {
+    const f = $('im-quick-popup');
+    if (!f || f.hidden) return false;
+    f.hidden = true;
+    if (typeof menuNavEnsureContext === 'function') { menuNavEnsureContext(); menuNavRender(); }
+    return true;
+  }
+  function imQuickLimitAktualisieren(f) {
+    if (!f) return;
+    const modEl = $('im-qs-modus');
+    const limEl = $('im-qs-limit');
+    const lblEl = $('im-qs-limit-lbl');
+    const m = modEl ? modEl.value : 'laps';
+    if (!limEl || !lblEl) return;
+    if (m === 'practice') {
+      lblEl.textContent = t('Länge (unendlich)');
+      limEl.value = '0';
+      limEl.disabled = true;
+    } else if (m === 'knockout') {
+      lblEl.textContent = t('Leben');
+      limEl.value = '3';
+      limEl.disabled = true;
+    } else if (m === 'laps') {
+      lblEl.textContent = t('Runden');
+      limEl.disabled = false;
+      if (!(parseInt(limEl.value, 10) >= 1)) limEl.value = '10';
+    } else if (m === 'derby') {
+      lblEl.textContent = t('Kills');
+      limEl.disabled = false;
+      if (!(parseInt(limEl.value, 10) >= 1)) limEl.value = '1';
+    } else {
+      lblEl.textContent = t('Minuten');
+      limEl.disabled = false;
+      if (!(parseInt(limEl.value, 10) >= 1)) limEl.value = '5';
+    }
+  }
+  function imQuickFgOptionen(virt) {
+    if (virt && typeof VF_HANDLING_MODI !== 'undefined' && Array.isArray(VF_HANDLING_MODI)) {
+      return VF_HANDLING_MODI.map((m) => [m.id, t(m.name)]);
+    }
+    const ids = (typeof PRESETS_REIHENFOLGE !== 'undefined' && Array.isArray(PRESETS_REIHENFOLGE))
+      ? PRESETS_REIHENFOLGE : ['arcade', 'simplus', 'propacejka', 'librecorsa'];
+    const out = ids.map((id) => [id, typeof window.__presetLabel === 'function' ? t(window.__presetLabel(id)) : id]);
+    out.push(['eigen', t('Eigene Abstimmung')]);
+    return out;
+  }
+  function imQuickStufenOptionen(virt) {
+    if (virt && typeof VF_SPRIT_STUFEN !== 'undefined') {
+      return VF_SPRIT_STUFEN.map((s) => [s.id, t(s.name)]);
+    }
+    return [['0', t('Aus')], ['0.5', '0,5x'], ['1', '1x'], ['2', '2x']];
+  }
+  function imQuickPopupZeichnen(f) {
+    const virt = imVirtuell();
+    const druck = !virt && (imQuickZweck === 'raum' ? !!(im.druck) : !!(imDruckVorwahl()));
+    const st = imQuickZweck === 'raum' && im.raum ? imPlanSt(im.raum.plan) : imMenueStrecke();
+    const z = imZwangLesen();
+    const aktMode = typeof raceMode !== 'undefined' ? raceMode : 'practice';
+    const aktLim = aktMode === 'practice' ? 0 : (typeof raceLimit !== 'undefined' ? raceLimit : 5);
+    const aktFg = virt ? (typeof vfHandling === 'function' ? vfHandling() : 'gt3')
+      : ((typeof window.__presetActive === 'function' && window.__presetActive()) || 'eigen');
+    const aktSpr = virt ? (typeof vfSpritStufe === 'function' ? vfSpritStufe().id : 'eins')
+      : (String(($('setting-fuel-drain') && Number($('setting-fuel-drain').value) > 0) ? (Number($('setting-fuel-drain').value) >= 1.5 ? '2' : (Number($('setting-fuel-drain').value) <= 0.7 ? '0.5' : '1')) : '0'));
+    const aktRei = virt ? (typeof vfReifenStufe === 'function' ? vfReifenStufe().id : 'eins')
+      : (String(($('setting-tyres') && Number($('setting-tyres').value) > 0) ? (Number($('setting-tyres').value) >= 1.5 ? '2' : (Number($('setting-tyres').value) <= 0.7 ? '0.5' : '1')) : '0'));
+    const aktSch = !!($('setting-crash-damage') && $('setting-crash-damage').checked && $('setting-crash-schaden') && $('setting-crash-schaden').checked);
+    const aktFehlles = !!($('race-fehlles-ungueltig') && $('race-fehlles-ungueltig').checked);
+    const aktRammAb = String(typeof rammAb === 'function' ? rammAb() : 2);
+    const aktRammS = String(typeof rammStrafeS === 'function' ? rammStrafeS() : 5);
+    const aktPit = String(typeof racePitRequired !== 'undefined' ? racePitRequired : 0);
+    const aktPitS = String(typeof racePitPenaltyS !== 'undefined' ? racePitPenaltyS : 10);
+    const rnameVal = imQuickZweck === 'raum' && im.raum ? (im.raum.rname || '') : (($('im-raumname') && $('im-raumname').value) || '');
+    const pubVal = imQuickZweck === 'raum' && im.raum ? (im.raum.pub !== false) : !($('im-pub') && !$('im-pub').checked);
+
+    const modi = [
+      ['practice', t('Training')],
+      ['qualifying', t('Qualifying')],
+      ['laps', t('Runden')],
+      ['endurance', t('Endurance')],
+    ];
+    if (!virt) modi.push(['knockout', t('NPC Knockout')]);
+    if (druck) modi.push(['derby', t('Demolition Derby')]);
+    const optHtml = (arr, sel) => arr.map(([v, l]) => '<option value="' + imEsc(v) + '"' + (String(v) === String(sel) ? ' selected' : '') + '>' + imEsc(l) + '</option>').join('');
+    const mini = st && !st.d ? imStreckeVorschauHtml(st) : '';
+    const bahnVerfuegbar = !virt && !druck;
+
+    f.innerHTML = '<div class="k-pause-dialog im-qs-dialog">'
+      + '<div class="im-qs-kopf"><h3>' + imEsc(t('Schnelleinstellungen')) + ' <span class="wip-tag">WIP</span></h3>'
+      + (mini ? '<button type="button" class="im-browser-mini im-layout-btn" id="im-qs-st-btn" aria-label="' + imEsc(t('Streckenlayout vergrößern')) + '">' + mini + '</button>' : '')
+      + '</div>'
+      + (imQuickZweck === 'neu'
+          ? '<div class="im-qs-gruppe" style="margin-top:8px">'
+            + '<label class="im-qs-zeile"><span>' + imEsc(t('Raumname')) + '</span><input type="text" id="im-qs-rname" maxlength="24" autocomplete="off" value="' + imEsc(rnameVal) + '"></label>'
+            + '<label class="im-qs-chk"><input type="checkbox" id="im-qs-pub"' + (pubVal ? ' checked' : '') + '> ' + imEsc(t('Öffentlich')) + '</label>'
+            + '</div>'
+          : '')
+      + '<div class="im-qs-grid">'
+        + '<div class="im-qs-gruppe"><h4>' + imEsc(t('Rennen & Länge')) + '</h4>'
+          + '<label class="im-qs-zeile"><span>' + imEsc(t('Renntyp')) + '</span><select id="im-qs-modus">' + optHtml(modi, modi.some((x) => x[0] === aktMode) ? aktMode : 'practice') + '</select></label>'
+          + '<label class="im-qs-zeile"><span id="im-qs-limit-lbl">' + imEsc(t('Länge')) + '</span><input type="number" id="im-qs-limit" min="0" max="120" step="1" value="' + imEsc(String(aktLim)) + '"></label>'
+          + '<label class="im-qs-zeile"><span>' + imEsc(t('Fahrgefühl')) + '</span><select id="im-qs-fg">' + optHtml(imQuickFgOptionen(virt), aktFg) + '</select></label>'
+        + '</div>'
+        + '<div class="im-qs-gruppe"><h4>' + imEsc(t('Für alle erzwingen')) + '</h4>'
+          + '<label class="im-qs-chk"><input type="checkbox" id="im-qs-zw-fg"' + (z.fg ? ' checked' : '') + '> ' + imEsc(t('Fahrgefühl')) + '</label>'
+          + '<label class="im-qs-chk"><input type="checkbox" id="im-qs-zw-spr"' + (z.spr ? ' checked' : '') + '> ' + imEsc(t('Spritverbrauch')) + '</label>'
+          + '<label class="im-qs-chk"><input type="checkbox" id="im-qs-zw-rei"' + (z.rei ? ' checked' : '') + '> ' + imEsc(t('Reifenverschleiß')) + '</label>'
+          + '<label class="im-qs-chk"><input type="checkbox" id="im-qs-zw-sch"' + (z.sch ? ' checked' : '') + '> ' + imEsc(t('Schaden')) + '</label>'
+          + (virt ? '<label class="im-qs-chk"><input type="checkbox" id="im-qs-zw-umg"' + (z.umg ? ' checked' : '') + '> ' + imEsc(t('Streckenumgebung')) + '</label>' : '')
+          + '<label class="im-qs-chk"><input type="checkbox" id="im-qs-zw-auto"' + (z.auto ? ' checked' : '') + '> ' + imEsc(t('Fahrzeug')) + '</label>'
+        + '</div>'
+        + '<div class="im-qs-gruppe"><h4>' + imEsc(t('Verbrauch & Schaden')) + '</h4>'
+          + '<label class="im-qs-zeile"><span>' + imEsc(t('Spritverbrauch')) + '</span><select id="im-qs-spr">' + optHtml(imQuickStufenOptionen(virt), aktSpr) + '</select></label>'
+          + '<label class="im-qs-zeile"><span>' + imEsc(t('Reifenverschleiß')) + '</span><select id="im-qs-rei">' + optHtml(imQuickStufenOptionen(virt), aktRei) + '</select></label>'
+          + '<label class="im-qs-chk"><input type="checkbox" id="im-qs-sch"' + (aktSch ? ' checked' : '') + '> ' + imEsc(t('Schaden')) + '</label>'
+        + '</div>'
+        + '<div class="im-qs-gruppe"><h4>' + imEsc(t('Strafen')) + '</h4>'
+          + (bahnVerfuegbar ? '<label class="im-qs-chk"><input type="checkbox" id="im-qs-fehlles"' + (aktFehlles ? ' checked' : '') + '> ' + imEsc(t('Ungültige Runde bei >10% Fehllesungen')) + '</label>' : '')
+          + '<label class="im-qs-zeile"><span>' + imEsc(t('Rammer-Strafe')) + '</span><select id="im-qs-ramm-ab">'
+            + optHtml([['0', t('Aus')], ['1', '1×'], ['2', '2×'], ['3', '3×'], ['4', '4×'], ['5', '5×']], aktRammAb) + '</select></label>'
+          + '<label class="im-qs-zeile"><span>' + imEsc(t('Dauer Rammstrafe (s)')) + '</span><select id="im-qs-ramm-s">'
+            + optHtml([['3', '3 s'], ['5', '5 s'], ['10', '10 s'], ['15', '15 s'], ['20', '20 s']], aktRammS) + '</select></label>'
+          + '<label class="im-qs-zeile"><span>' + imEsc(t('Pflichtboxenstopps')) + '</span><select id="im-qs-pit">'
+            + optHtml([['0', t('keine')], ['1', '1'], ['2', '2'], ['3', '3']], aktPit) + '</select></label>'
+          + '<label class="im-qs-zeile"><span>' + imEsc(t('Stopp-Strafe (s)')) + '</span><input type="number" id="im-qs-pit-s" min="0" max="300" step="1" value="' + imEsc(aktPitS) + '"></label>'
+        + '</div>'
+      + '</div>'
+      + '<div class="im-qs-knoepfe">'
+        + '<button type="button" id="im-qs-abbr">' + imEsc(t('Abbrechen')) + '</button>'
+        + '<button type="button" class="primary" id="im-qs-ok">' + imEsc(imQuickZweck === 'raum' ? t('Übernehmen') : t('Raum erstellen')) + '</button>'
+      + '</div></div>';
+
+    const modEl = $('im-qs-modus');
+    if (modEl) modEl.addEventListener('change', () => imQuickLimitAktualisieren(f));
+    imQuickLimitAktualisieren(f);
+    const stBtn = $('im-qs-st-btn');
+    if (stBtn && st) stBtn.addEventListener('click', () => { if (typeof imLayoutGross === 'function') imLayoutGross(st); });
+    const abBtn = $('im-qs-abbr');
+    if (abBtn) abBtn.addEventListener('click', () => imQuickPopupZu());
+    const okBtn = $('im-qs-ok');
+    if (okBtn) okBtn.addEventListener('click', () => imQuickUebernehmen(f));
+  }
+  function imQuickUebernehmen(f) {
+    const virt = imVirtuell();
+    // 1. Renntyp & Laenge (Training immer 0 = unendlich)
+    const modus = ($('im-qs-modus') && $('im-qs-modus').value) || 'practice';
+    const limRoh = parseInt(($('im-qs-limit') && $('im-qs-limit').value) || '0', 10) || 0;
+    const limit = modus === 'practice' ? 0 : (modus === 'knockout' ? 3 : Math.max(1, limRoh));
+    chSetzen('race-mode', modus);
+    chSetzen('race-limit', limit);
+    if (typeof raceMode !== 'undefined') raceMode = modus;
+    if (typeof raceLimit !== 'undefined') raceLimit = limit;
+
+    // 2. Fahrgefuehl ZUERST anwenden (weil echte Presets Verbrauch/Schaden ueberschreiben wuerden)
+    const fg = ($('im-qs-fg') && $('im-qs-fg').value) || '';
+    if (virt) {
+      if (fg && typeof vfHandlingSetzen === 'function') vfHandlingSetzen(fg);
+    } else if (fg && fg !== 'eigen' && typeof applyPreset === 'function') {
+      try { applyPreset(fg); } catch (e) { /* eigene Abstimmung */ }
+    }
+
+    // 3. Verbrauch & Schaden danach gezielt setzen
+    const sprVal = ($('im-qs-spr') && $('im-qs-spr').value) || '0';
+    const reiVal = ($('im-qs-rei') && $('im-qs-rei').value) || '0';
+    const schAn = !!($('im-qs-sch') && $('im-qs-sch').checked);
+    if (virt) {
+      try { if (typeof VF_SPRIT_STORE !== 'undefined') localStorage.setItem(VF_SPRIT_STORE, sprVal); } catch (e) { /* privat */ }
+      try { if (typeof VF_REIFEN_STORE !== 'undefined') localStorage.setItem(VF_REIFEN_STORE, reiVal); } catch (e) { /* privat */ }
+    } else {
+      const fd = $('setting-fuel-drain');
+      if (fd) { fd.value = sprVal; fd.dispatchEvent(new Event('input', { bubbles: true })); fd.dispatchEvent(new Event('change', { bubbles: true })); }
+      const ty = $('setting-tyres');
+      if (ty) { ty.value = reiVal; ty.dispatchEvent(new Event('input', { bubbles: true })); ty.dispatchEvent(new Event('change', { bubbles: true })); }
+    }
+    chSetzen('setting-crash-damage', schAn);
+    chSetzen('setting-crash-schaden', schAn);
+
+    // 4. Strafen
+    if ($('im-qs-fehlles') && $('race-fehlles-ungueltig')) chSetzen('race-fehlles-ungueltig', !!$('im-qs-fehlles').checked);
+    if ($('im-qs-ramm-ab')) chSetzen('race-ramm-ab', $('im-qs-ramm-ab').value);
+    if ($('im-qs-ramm-s')) chSetzen('race-ramm-strafe', $('im-qs-ramm-s').value);
+    if ($('im-qs-pit')) chSetzen('race-pit-required', $('im-qs-pit').value);
+    if ($('im-qs-pit-s')) {
+      const ps = Math.max(0, Math.min(300, parseInt($('im-qs-pit-s').value, 10) || 0));
+      chSetzen('race-pit-penalty', String(ps));
+      if (typeof racePitPenaltyS !== 'undefined') racePitPenaltyS = ps;
+    }
+
+    // 5. Einstellungszwaenge synchron auf vor/innen setzen
+    const zwMap = {
+      fg: 'im-qs-zw-fg', spr: 'im-qs-zw-spr', rei: 'im-qs-zw-rei',
+      sch: 'im-qs-zw-sch', umg: 'im-qs-zw-umg', auto: 'im-qs-zw-auto'
+    };
+    IM_ZWANG_PAARE.forEach(([vorId, inId, key]) => {
+      const qEl = $(zwMap[key]);
+      if (!qEl) return;
+      if ($(vorId)) $(vorId).checked = !!qEl.checked;
+      if ($(inId)) $(inId).checked = !!qEl.checked;
+    });
+
+    // 6. Raumname & Oeffentlich
+    if (imQuickZweck === 'neu') {
+      if ($('im-qs-rname') && $('im-raumname')) $('im-raumname').value = $('im-qs-rname').value.trim().slice(0, 24);
+      if ($('im-qs-pub') && $('im-pub')) $('im-pub').checked = !!$('im-qs-pub').checked;
+      imQuickPopupZu();
+      imErstellen();
+    } else {
+      imQuickPopupZu();
+      imPlanGeaendert();
+      imZeichnen();
+    }
+  }
+  function imQuickPopupOeffnen(zweck) {
+    imQuickZweck = zweck === 'raum' ? 'raum' : 'neu';
+    let f = $('im-quick-popup');
+    if (!f) {
+      f = document.createElement('div');
+      f.className = 'k-pause vf-gp';
+      f.id = 'im-quick-popup';
+      f.hidden = true;
+      f.setAttribute('role', 'dialog');
+      f.setAttribute('aria-modal', 'true');
+      f.setAttribute('data-i18n-skip', '');
+      f.addEventListener('click', (e) => { if (e.target === f) imQuickPopupZu(); });
+      document.body.appendChild(f);
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && imQuickPopupOffen()) { e.preventDefault(); e.stopImmediatePropagation(); imQuickPopupZu(); }
+      }, true);
+      if (typeof i18nOnLangChange === 'function') i18nOnLangChange(() => { if (imQuickPopupOffen()) imQuickPopupZeichnen(f); });
+    }
+    imQuickPopupZeichnen(f);
+    f.hidden = false;
+    if (typeof menuNavEnsureContext === 'function') { menuNavEnsureContext(); menuNavRender(); }
+    return true;
+  }

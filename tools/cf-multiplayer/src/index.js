@@ -27,6 +27,7 @@ const MAX_PHOTO_BODY = MAX_PHOTO_CHARS + 400;
 const PHOTO_SET_MS = 1500;       // min. gap between two photo uploads per room
 const ROOM_IDLE_MS = 3600_000;   // 1 hour inactivity cleanup
 const HOST_GRACE_MS = 15_000;    // 15 s unexpected host disconnect reconnect grace
+const GUEST_GRACE_MS = 30_000;   // 30 s unexpected guest disconnect reconnect grace
 const LOBBY_THROTTLE_MS = 5_000; // throttle LobbyDO updates during active races
 const START_LEAD_MS = 6_000;     // 6 s lead time for crisp 5-light synchronized start
 const POS_RATE_MAX = 45;         // max incoming pos frames per second per WebSocket
@@ -276,7 +277,7 @@ function sanitizeStand(s) {
     const v = sanitizeNum(x, 0, 86400000);
     return v === null ? null : Math.round(v);
   };
-  return {
+  const out = {
     n: Math.round(sanitizeNum(s.n, 0, 9999) || 0),
     z: ms(s.z),
     l: ms(s.l),
@@ -287,6 +288,11 @@ function sanitizeStand(s) {
     pt: s.pt === 'r' ? 'r' : 'v',
     a: sanitizeText(s.a, 32)
   };
+  const fl = sanitizeNum(s.fl, 0, 999);
+  if (fl !== null) out.fl = Math.round(fl);
+  const ab = sanitizeNum(s.ab, 0, 1000);
+  if (ab !== null) out.ab = Math.round(ab);
+  return out;
 }
 
 function sanitizePos(p) {
@@ -597,10 +603,26 @@ export class RoomDO extends DurableObject {
         endeNr: this.raum.endeNr || 0,
         erstellt: this.raum.erstellt || player.seit
       };
-      // Include compact plan on host socket if small enough for the 2048 B hibernation attachment cap.
-      if (player.pid === this.raum.host && this.raum.plan) {
-        const planStr = JSON.stringify(this.raum.plan);
-        if (planStr.length <= 900) att.plan = this.raum.plan;
+      // Include compact plan and active race start on host socket within the 2048 B hibernation attachment cap.
+      if (player.pid === this.raum.host) {
+        if (this.raum.start) att.start = this.raum.start;
+        if (this.raum.plan) {
+          const planStr = JSON.stringify(this.raum.plan);
+          if (planStr.length <= 900) att.plan = this.raum.plan;
+          else {
+            let stKurz = null;
+            try {
+              const px = this.raum.plan.x ? JSON.parse(this.raum.plan.x) : null;
+              if (px && px.st) stKurz = px.st;
+            } catch (e) { /* egal */ }
+            const kompakt = {
+              modus: this.raum.plan.modus,
+              limit: this.raum.plan.limit,
+              x: stKurz ? JSON.stringify({ st: stKurz }) : ''
+            };
+            if (JSON.stringify(kompakt).length <= 900) att.plan = kompakt;
+          }
+        }
       }
       ws.serializeAttachment(att);
     } catch (e) {
@@ -642,12 +664,13 @@ export class RoomDO extends DurableObject {
       dayKey: daily ? daily.key : '',
       phase: isDaily ? 'rennen' : (meta.phase || 'lobby'),
       plan: daily ? daily.plan : (meta.plan ? sanitizePlan(meta.plan) : sanitizePlan({})),
-      start: daily ? { nr: daily.dayNum, at: now } : null,
+      start: daily ? { nr: daily.dayNum, at: now } : (meta.start && meta.start.nr ? meta.start : null),
       nr: daily ? daily.dayNum : (meta.nr || 0),
       endeNr: meta.endeNr || 0,
       pub: isDaily ? true : (meta.pub !== false),
       rname: isDaily ? daily.name : (meta.rname || ''),
       erstellt: meta.erstellt || now,
+      archiv: {},
       spieler
     };
     this.lastActivity = now;
@@ -670,6 +693,7 @@ export class RoomDO extends DurableObject {
         pub: true,
         rname: d.name,
         erstellt: now,
+        archiv: {},
         spieler: {}
       };
       this.meister = null;
@@ -774,8 +798,16 @@ export class RoomDO extends DurableObject {
     }
     const idleAt = (this.lastActivity || now) + ROOM_IDLE_MS;
     const hostAt = !this.raum.fest && this.hostOfflineAt > 0 ? (this.hostOfflineAt + HOST_GRACE_MS) : Infinity;
+    let guestAt = Infinity;
+    if (!this.raum.fest && this.raum.spieler) {
+      for (const p of Object.values(this.raum.spieler)) {
+        if (p && p.pid !== this.raum.host && p.offlineAt > 0) {
+          guestAt = Math.min(guestAt, p.offlineAt + GUEST_GRACE_MS);
+        }
+      }
+    }
     const dailyAt = this.raum.fest ? dailyInfo(now).nextMidnightAt : Infinity;
-    await this.ctx.storage.setAlarm(Math.min(idleAt, hostAt, dailyAt));
+    await this.ctx.storage.setAlarm(Math.min(idleAt, hostAt, guestAt, dailyAt));
   }
 
   async syncLobby(now, force = false) {
@@ -849,6 +881,22 @@ export class RoomDO extends DurableObject {
     if (!this.raum || !this.raum.spieler[pid] || (!this.raum.fest && pid === this.raum.host)) return;
     const now = Date.now();
     const wasDaily = !!this.raum.fest;
+    const oldP = this.raum.spieler[pid];
+    // Archive RAM-only during an active race so a guest can rejoin (e.g. battery swap) with the same pid and laps.
+    if (!wasDaily && this.raum.phase === 'rennen' && oldP) {
+      if (!this.raum.archiv) this.raum.archiv = {};
+      this.raum.archiv[pid] = {
+        pid: oldP.pid,
+        tok: oldP.tok,
+        rkey: oldP.rkey || '',
+        name: oldP.name,
+        info: oldP.info,
+        seit: oldP.seit,
+        s: oldP.s || null,
+        ts: oldP.ts || null,
+        at: now
+      };
+    }
     delete this.raum.spieler[pid];
     this.lastActivity = now;
     for (const ws of this.getSockets()) {
@@ -878,17 +926,19 @@ export class RoomDO extends DurableObject {
     await this.updateAlarm(now);
   }
 
-  newPlayer(name, info, now) {
+  newPlayer(name, info, now, rkey = '') {
     let pid;
-    do { pid = randStr(PID_CHARS, 6); } while (this.raum.spieler[pid]);
+    do { pid = randStr(PID_CHARS, 6); } while (this.raum.spieler[pid] || (this.raum.archiv && this.raum.archiv[pid]));
     const tok = randStr(TOK_CHARS, 20);
     const player = {
       pid,
       tok,
+      rkey: sanitizeText(rkey, 32),
       name: sanitizeText(name, 16) || '?',
       info: sanitizeInfo(info),
       seit: now,
       gesehen: now,
+      offlineAt: 0,
       s: null,
       ts: null
     };
@@ -921,6 +971,7 @@ export class RoomDO extends DurableObject {
         pub: d.pub === false ? false : true,
         rname: sanitizeText(d.rname || '', 24),
         erstellt: now,
+        archiv: {},
         spieler: {}
       };
       this.meister = null;
@@ -955,9 +1006,12 @@ export class RoomDO extends DurableObject {
       this.lastActivity = now;
       const reqPid = String(d.pid || '');
       const reqTok = String(d.tok || '');
+      const reqRkey = sanitizeText(d.rkey || '', 32);
       if (reqPid && reqTok && this.raum.spieler[reqPid] && this.raum.spieler[reqPid].tok === reqTok) {
         const p = this.raum.spieler[reqPid];
         p.gesehen = now;
+        p.offlineAt = 0;
+        if (reqRkey) p.rkey = reqRkey;
         if (d.info) p.info = sanitizeInfo(d.info);
         if (reqPid === this.raum.host) this.hostOfflineAt = 0;
         await this.updateAlarm(now);
@@ -966,14 +1020,56 @@ export class RoomDO extends DurableObject {
           code: this.raum.code,
           pid: p.pid,
           tok: p.tok,
+          rejoined: true,
           zeit: now,
           raum: this.publicRoom(now)
         });
       }
+      // Check RAM-only mid-race archive so a guest who left (e.g. battery swap) reclaims their pid and stand.
+      if (!this.raum.fest && this.raum.phase === 'rennen' && this.raum.archiv) {
+        let arch = null;
+        if (reqPid && reqTok && this.raum.archiv[reqPid] && this.raum.archiv[reqPid].tok === reqTok) {
+          arch = this.raum.archiv[reqPid];
+        } else if (reqRkey) {
+          arch = Object.values(this.raum.archiv).find((a) => a && a.rkey && a.rkey === reqRkey) || null;
+        }
+        if (arch) {
+          if (Object.keys(this.raum.spieler).length >= MAX_PLAYERS) {
+            return Response.json({ ok: false, fehler: 'Raum voll', zeit: now }, { status: 409 });
+          }
+          delete this.raum.archiv[arch.pid];
+          const restored = {
+            pid: arch.pid,
+            tok: arch.tok,
+            rkey: reqRkey || arch.rkey || '',
+            name: d.name ? (sanitizeText(d.name, 16) || arch.name) : arch.name,
+            info: d.info ? sanitizeInfo(d.info) : arch.info,
+            seit: arch.seit || now,
+            gesehen: now,
+            offlineAt: 0,
+            s: arch.s || null,
+            ts: arch.ts || null
+          };
+          this.raum.spieler[restored.pid] = restored;
+          const pubRoom = this.publicRoom(now);
+          this.broadcast({ t: 'raum', raum: pubRoom, zeit: now });
+          await this.syncLobby(now, true);
+          await this.updateAlarm(now);
+          return Response.json({
+            ok: true,
+            code: this.raum.code,
+            pid: restored.pid,
+            tok: restored.tok,
+            rejoined: true,
+            zeit: now,
+            raum: pubRoom
+          });
+        }
+      }
       if (Object.keys(this.raum.spieler).length >= MAX_PLAYERS) {
         return Response.json({ ok: false, fehler: 'Raum voll', zeit: now }, { status: 409 });
       }
-      const p = this.newPlayer(d.name, d.info, now);
+      const p = this.newPlayer(d.name, d.info, now, reqRkey);
       const pubRoom = this.publicRoom(now);
       this.broadcast({ t: 'raum', raum: pubRoom, zeit: now });
       await this.syncLobby(now, true);
@@ -1068,6 +1164,7 @@ export class RoomDO extends DurableObject {
       const [client, server] = Object.values(pair);
       this.ctx.acceptWebSocket(server);
       player.gesehen = now;
+      player.offlineAt = 0;
       this.lastActivity = now;
       if (pid === this.raum.host) this.hostOfflineAt = 0;
       this.writeAttachment(server, player);
@@ -1188,6 +1285,7 @@ export class RoomDO extends DurableObject {
       }
       this.raum.nr = (this.raum.nr || 0) + 1;
       this.raum.phase = 'rennen';
+      this.raum.archiv = {};
       this.raum.start = { nr: this.raum.nr, at: now + START_LEAD_MS };
       for (const p of Object.values(this.raum.spieler)) {
         p.s = null;
@@ -1222,6 +1320,7 @@ export class RoomDO extends DurableObject {
     if (type === 'ende') {
       if (!isHost) return;
       this.raum.phase = 'lobby';
+      this.raum.archiv = {};
       this.raum.endeNr = (this.raum.endeNr || 0) + 1;
       this.writeAttachment(ws, player);
       const pubRoom = this.publicRoom(now);
@@ -1271,6 +1370,12 @@ export class RoomDO extends DurableObject {
     if (!this.raum.fest && pid === this.raum.host) {
       this.hostOfflineAt = now;
       await this.updateAlarm(now);
+    } else if (!this.raum.fest) {
+      const p = this.raum.spieler[pid];
+      if (p) {
+        p.offlineAt = now;
+        await this.updateAlarm(now);
+      }
     } else {
       await this.removeGuest(pid, ws);
     }
@@ -1316,6 +1421,16 @@ export class RoomDO extends DurableObject {
         return;
       }
       this.hostOfflineAt = 0;
+    }
+    if (!this.raum.fest && this.raum.spieler) {
+      const expired = [];
+      for (const p of Object.values(this.raum.spieler)) {
+        if (p && p.pid !== this.raum.host && p.offlineAt > 0 && (now - p.offlineAt) >= GUEST_GRACE_MS - 100) {
+          if (!this.hasOpenSocketFor(p.pid)) expired.push(p.pid);
+          else p.offlineAt = 0;
+        }
+      }
+      for (const ep of expired) await this.removeGuest(ep);
     }
     if ((now - (this.lastActivity || 0)) >= ROOM_IDLE_MS - 100) {
       await this.closeRoomImmediately();

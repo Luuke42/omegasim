@@ -184,7 +184,8 @@
     if (!im.raum || !((im.raum.spieler || []).length > 1)) return 0;   // allein im Raum: nichts zu senden
     if (virt && !istVirtHost && eoNpc.takt++ % 2) return 0;
     if (imCf.aktiv) {
-      if (!imCfIstOffen() || !imCf.clockReady || !imCf.lastPosSendAt) return 0;
+      if (!imCfIstOffen() || !imCf.clockReady) return 0;
+      if (virt && !imCf.lastPosSendAt) return 0;
       if (typeof imCf.ws.bufferedAmount === 'number' && imCf.ws.bufferedAmount > 2048) return 0;
       const p = eoNpcNaechstes(eoNpcEigene(), imCfJetzt());
       return p && imCfSenden(JSON.stringify(['p', p])) ? 1 : 0;
@@ -345,7 +346,7 @@
       + '<small class="ov-npc-vr">NPC (' + eoEsc(e.besitzer) + ')</small></span>'
       + '<span class="ov-runden">' + (e.runden || 0) + '</span><span class="ov-pit"></span><span class="ov-mix ov-mix-leer"></span>'
       + '<span class="ov-zeit ov-letzte">' + zeit(e.letzte) + '</span><span class="ov-zeit">' + zeit(e.beste) + '</span>'
-      + '<span class="ov-luecke"></span><span class="ov-strafe"></span></div>').join('');
+      + '<span class="ov-luecke"></span><span class="ov-fehlles">&ndash;</span><span class="ov-abseits">&ndash;</span><span class="ov-strafe"></span></div>').join('');
   }
   // Kennzeichen "faehrt bei dir" / "nur online" an jeder Zeile, nur solange ueberhaupt jemand online dabei ist.
   function eoWoHtml(lokal) {
@@ -413,30 +414,56 @@
   // Alle Werte bleiben auch nach Apps-Script-Rundung auf 3 Nachkommastellen verlustfrei (<= 9e12 * 1000 < MAX_SAFE_INTEGER).
   // Kein Server-Redeploy noetig; alte Clients verwerfen art === 3 (eoNpcLesen -> null, imGeistProbe -> t <= last.t).
   const EO_AUTO_MAX = 15;
+  const EO_AUTO_BAHN_SLOT = 15;
   const EO_AUTO_STALE_MS = 15000;
   const EO_AUTO_ROLLEN = ['none', 'player2', 'player3', 'player4', 'ghost', 'player'];
-  var eoAuto = { fern: {}, gesendet: {}, rrIdx: 0, letzteAnz: 0, rennenSchl: '' };
+  var eoAuto = { fern: {}, bahnStat: {}, gesendet: {}, bahnSig: '', rrIdx: 0, letzteAnz: 0, rennenSchl: '' };
 
   function eoAutoZuruecksetzen() {
     eoAuto.fern = {};
+    eoAuto.bahnStat = {};
     eoAuto.gesendet = {};
+    eoAuto.bahnSig = '';
     eoAuto.rrIdx = 0;
     eoAuto.letzteAnz = 0;
     eoAuto.rennenSchl = '';
   }
+  function eoAutoRennenNr() {
+    if (typeof im === 'undefined' || !im) return 0;
+    if (im.rennen && im.rennen.nr) return (im.rennen.nr | 0);
+    if (im.raum && im.raum.phase === 'rennen' && im.raum.start && im.raum.start.nr) return (im.raum.start.nr | 0);
+    return 0;
+  }
   function eoAutoRennenKey() {
-    if (typeof im === 'undefined' || !im || !im.rennen) return '';
-    return String(im.code || '') + ':' + String((im.rennen.nr || 0) | 0);
+    const nr = eoAutoRennenNr();
+    if (!nr || typeof im === 'undefined' || !im) return '';
+    return String(im.code || '') + ':' + String(nr);
   }
   function eoAutoRennenPruefen() {
     const schl = eoAutoRennenKey();
     if (schl !== eoAuto.rennenSchl) {
       eoAuto.fern = {};
+      eoAuto.bahnStat = {};
       eoAuto.gesendet = {};
+      eoAuto.bahnSig = '';
       eoAuto.rrIdx = 0;
       eoAuto.letzteAnz = 0;
       eoAuto.rennenSchl = schl;
     }
+  }
+  function eoAutoBahnStatFuerPid(pid) {
+    eoAutoRennenPruefen();
+    return eoAuto.bahnStat[String(pid || '')] || null;
+  }
+  function eoAutoBahnStatPaket(ts, raceNr) {
+    if (typeof raceWarBahnModus === 'undefined' || !raceWarBahnModus) return null;
+    if (typeof bahnStatP1Stand !== 'function') return null;
+    const bs = bahnStatP1Stand();
+    if (!bs || (bs.fl === null && bs.ab === null)) return null;
+    const fl = bs.fl === null ? 0 : Math.max(0, Math.min(999, bs.fl | 0));
+    const ab = bs.ab === null ? 1023 : Math.max(0, Math.min(1000, Math.round(bs.ab * 10)));
+    const a = 1 + 2 * EO_AUTO_BAHN_SLOT + 64 * (raceNr & 63);
+    return eoNpcPaket(3, ts, a, fl, ab);
   }
   function eoAutoIstPaket(a) {
     if (!Array.isArray(a) || a.length < 4) return false;
@@ -479,6 +506,12 @@
     if (!Number.isFinite(a) || a < 0) return null;
     const sub = a % 2;
     const slot = Math.floor(a / 2) % 16;
+    if (slot === EO_AUTO_BAHN_SLOT && sub === 1) {
+      const raceNrMod = Math.floor(a / 64) % 64;
+      const fl = Math.max(0, Math.min(999, b));
+      const ab = c >= 0 && c <= 1000 ? c : null;
+      return { sub: 2, ts, slot, raceNrMod, fl, ab };
+    }
     if (slot >= EO_AUTO_MAX) return null;
     if (sub === 0) {
       const nurZusatz = !!(Math.floor(a / 32) % 2);
@@ -561,19 +594,27 @@
     const raceNr = (im.rennen.nr || 0) | 0;
     const eigene = eoAutoEigene();
     const anz = eigene.length;
+    const out = [];
+    const bahnPkt = eoAutoBahnStatPaket(ts, raceNr);
+    if (bahnPkt) {
+      const bSig = bahnPkt[2] + '|' + bahnPkt[3];
+      if (forceAll || eoAuto.bahnSig !== bSig) {
+        out.push(bahnPkt);
+        eoAuto.bahnSig = bSig;
+      }
+    }
     if (!anz) {
       if (eoAuto.letzteAnz > 0) {
         eoAuto.letzteAnz = 0;
         eoAuto.gesendet = {};
-        return [eoAutoZeitPaket({ slot: 0, fertig: 0, runden: 0, summe: 0, letzte: 0, beste: 0 }, ts, raceNr, 0)];
+        out.push(eoAutoZeitPaket({ slot: 0, fertig: 0, runden: 0, summe: 0, letzte: 0, beste: 0 }, ts, raceNr, 0));
       }
-      return [];
+      return out;
     }
     // Alte Slots jenseits der aktuellen Anzahl im Cache aufraeumen.
     Object.keys(eoAuto.gesendet).forEach((k) => {
       if (Number(k) >= anz) delete eoAuto.gesendet[k];
     });
-    const out = [];
     const zuSenden = [];
     for (let i = 0; i < anz; i++) {
       const x = eigene[i];
@@ -635,13 +676,22 @@
   }
   function eoAutoEmpfang(p, paket, tJetzt) {
     if (!eoAutoIstPaket(paket) || !p || !p.pid) return false;
-    if (typeof im === 'undefined' || !im || !im.an || !im.rennen || !im.raum) return false;
+    const aktivNr = eoAutoRennenNr();
+    if (typeof im === 'undefined' || !im || !im.an || !aktivNr || !im.raum) return false;
     const pid = String(p.pid);
     if (pid === String(im.pid)) return false;
     eoAutoRennenPruefen();
     const d = eoAutoLesen(paket);
     if (!d) return false;
-    if (d.raceNrMod !== ((im.rennen.nr || 0) & 63)) return false;
+    if (d.raceNrMod !== (aktivNr & 63)) return false;
+    if (d.sub === 2) {
+      const alt = eoAuto.bahnStat[pid];
+      if (!alt || alt.fl !== d.fl || alt.ab !== d.ab) {
+        eoAuto.bahnStat[pid] = { fl: d.fl, ab: d.ab };
+        if (typeof imStandNachEmpfang === 'function') imStandNachEmpfang();
+      }
+      return true;
+    }
     const mono = performance.now();
     // Loeschpaket: der Spieler hat keine zusaetzlichen verbundenen Autos mehr.
     if (d.sub === 1 && d.anz === 0) {

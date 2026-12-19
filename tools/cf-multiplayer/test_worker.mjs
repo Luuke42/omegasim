@@ -883,6 +883,116 @@ await test('14. v1.9.79 connected-car time packets (art===3) and stand broadcast
   assert.equal(h.audit.sqlExecCalls, 0);
 });
 
+await test('15. v1.9.89 guest grace window & mid-race RAM-only leave/rejoin archive (rkey & pid/tok)', async () => {
+  const h = createMockHarness();
+  const post = async (p, body) => { const r = await h.call(p, { method: 'POST', body: JSON.stringify(body) }); return { status: r.status, j: await r.json() }; };
+  const mk = await post('/rooms', { name: 'Host', info: { m: 'r', c: 'SG4R3G4R3', sk: 'SG4R3G4R3' }, plan: { modus: 'laps', limit: 5 }, pub: false });
+  assert.equal(mk.status, 200);
+  const host = mk.j, code = host.code;
+  const rkey = 'rk_test_akku_swap_1';
+  const gast = (await post(`/rooms/${code}/join`, { name: 'Gast', rkey, info: { m: 'r', c: 'SG4R3G4R3', sk: 'SG4R3G4R3' } })).j;
+  assert.equal(gast.ok, true);
+
+  const hostWs = (await h.call(`/ws?code=${code}&pid=${host.pid}&tok=${host.tok}`, { headers: { Upgrade: 'websocket' } })).webSocket;
+  const gastWs = (await h.call(`/ws?code=${code}&pid=${gast.pid}&tok=${gast.tok}`, { headers: { Upgrade: 'websocket' } })).webSocket;
+  const { inst } = h.getRoomEntry(code);
+
+  // Start race and report guest stand (lap 3).
+  await inst.webSocketMessage(hostWs.peer, JSON.stringify({ t: 'start', plan: { modus: 'laps', limit: 5 } }));
+  await inst.webSocketMessage(gastWs.peer, JSON.stringify({ t: 'stand', s: { r: '1', n: 3, z: 32400, l: 10500, b: 10200, f: 0, pt: 'r', a: 'GT3', fl: 1, ab: 125 } }));
+  assert.equal(inst.raum.spieler[gast.pid].s.n, 3);
+
+  // Unexpected WS disconnect triggers GUEST_GRACE_MS (keeps slot, sets offlineAt).
+  await inst.handleDisconnect(gastWs.peer);
+  assert.ok(inst.raum.spieler[gast.pid], 'guest slot stays during grace window');
+  assert.ok(inst.raum.spieler[gast.pid].offlineAt > 0, 'offlineAt set on disconnect');
+
+  // Explicit /leave archives guest in RAM-only archiv during active race.
+  const lv = await post(`/rooms/${code}/leave`, { pid: gast.pid, tok: gast.tok });
+  assert.equal(lv.j.ok, true);
+  assert.equal(inst.raum.spieler[gast.pid], undefined, 'guest removed from active spieler on leave');
+  assert.ok(inst.raum.archiv[gast.pid], 'guest archived during active race');
+  assert.equal(inst.raum.archiv[gast.pid].rkey, rkey);
+
+  // Rejoin using rkey only (simulating reloaded client / car swap) reclaims exact pid & stand.
+  const rej1 = await post(`/rooms/${code}/join`, { name: 'Gast', rkey, info: { m: 'r', c: 'SG4R3G4R3', sk: 'SG4R3G4R3', a: '911' } });
+  assert.equal(rej1.j.ok, true);
+  assert.equal(rej1.j.rejoined, true);
+  assert.equal(rej1.j.pid, gast.pid, 'rkey reclaim keeps original pid');
+  assert.equal(rej1.j.tok, gast.tok, 'rkey reclaim keeps original tok');
+  assert.equal(rej1.j.raum.spieler.find((p) => p.pid === gast.pid).s.n, 3, 'stand preserved across rejoin');
+  assert.equal(inst.raum.archiv[gast.pid], undefined, 'archive entry removed after reclaim');
+
+  // Leave again and rejoin via pid + tok.
+  await post(`/rooms/${code}/leave`, { pid: gast.pid, tok: gast.tok });
+  const rej2 = await post(`/rooms/${code}/join`, { pid: gast.pid, tok: gast.tok, info: { m: 'r', c: 'SG4R3G4R3', sk: 'SG4R3G4R3' } });
+  assert.equal(rej2.j.ok, true);
+  assert.equal(rej2.j.pid, gast.pid, 'pid+tok reclaim keeps original pid');
+  assert.equal(rej2.j.raum.spieler.find((p) => p.pid === gast.pid).s.fl, 1, 'fl preserved across rejoin');
+
+  // Archive is cleared on ende, and on start, and room close removes everything.
+  await post(`/rooms/${code}/leave`, { pid: gast.pid, tok: gast.tok });
+  assert.ok(Object.keys(inst.raum.archiv).length === 1);
+  await inst.webSocketMessage(hostWs.peer, JSON.stringify({ t: 'ende' }));
+  assert.equal(Object.keys(inst.raum.archiv).length, 0, 'archive cleared on ende');
+
+  // Archive is also cleared on start and when host leaves.
+  const g2 = (await post(`/rooms/${code}/join`, { name: 'Gast2', rkey: 'rk2', info: { m: 'r' } })).j;
+  await inst.webSocketMessage(hostWs.peer, JSON.stringify({ t: 'start', plan: { modus: 'laps', limit: 3 } }));
+  await post(`/rooms/${code}/leave`, { pid: g2.pid, tok: g2.tok });
+  assert.ok(Object.keys(inst.raum.archiv).length === 1);
+  await inst.webSocketMessage(hostWs.peer, JSON.stringify({ t: 'start', plan: { modus: 'laps', limit: 3 } }));
+  assert.equal(Object.keys(inst.raum.archiv).length, 0, 'archive cleared on new start');
+  await post(`/rooms/${code}/leave`, { pid: host.pid, tok: host.tok });
+  assert.equal(inst.raum, null, 'room deleted when host leaves');
+  assert.equal(h.audit.storagePutCalls, 0);
+  assert.equal(h.audit.sqlExecCalls, 0);
+});
+
+await test('16. v1.9.89 sanitizeStand fl/ab clamping & compact hibernation preserves phase/start/plan', async () => {
+  const h = createMockHarness();
+  const post = async (p, body) => { const r = await h.call(p, { method: 'POST', body: JSON.stringify(body) }); return { status: r.status, j: await r.json() }; };
+  const bigX = JSON.stringify({ st: { m: 'r', c: 'SG4R3G4R3', n: 'Testbahn' }, zev: { pad: 'X'.repeat(1100) } });
+  const mk = await post('/rooms', { name: 'Host', info: { m: 'r', c: 'SG4R3G4R3', sk: 'SG4R3G4R3' }, plan: { modus: 'laps', limit: 5, x: bigX }, pub: false });
+  const host = mk.j, code = host.code;
+  const gast = (await post(`/rooms/${code}/join`, { name: 'Gast', info: { m: 'r', c: 'SG4R3G4R3', sk: 'SG4R3G4R3' } })).j;
+
+  const hostWs = (await h.call(`/ws?code=${code}&pid=${host.pid}&tok=${host.tok}`, { headers: { Upgrade: 'websocket' } })).webSocket;
+  const gastWs = (await h.call(`/ws?code=${code}&pid=${gast.pid}&tok=${gast.tok}`, { headers: { Upgrade: 'websocket' } })).webSocket;
+  const { inst } = h.getRoomEntry(code);
+  gastWs.received.length = 0;
+
+  await inst.webSocketMessage(hostWs.peer, JSON.stringify({ t: 'start', plan: { modus: 'laps', limit: 5, x: bigX } }));
+  const origStart = structuredClone(inst.raum.start);
+
+  // Send out-of-range fl/ab and verify clamped ints pass through sanitizeStand.
+  await inst.webSocketMessage(gastWs.peer, JSON.stringify({ t: 'stand', s: { r: '1', n: 2, z: 22000, l: 10900, b: 10900, f: 0, pt: 'r', a: 'Car', fl: 1200, ab: 1500 } }));
+  assert.equal(inst.raum.spieler[gast.pid].s.fl, 999, 'fl clamped to 999');
+  assert.equal(inst.raum.spieler[gast.pid].s.ab, 1000, 'ab clamped to 1000');
+  await inst.webSocketMessage(gastWs.peer, JSON.stringify({ t: 'stand', s: { r: '1', n: 2, z: 22000, l: 10900, b: 10900, f: 0, pt: 'r', a: 'Car', fl: 2, ab: 45 } }));
+  assert.equal(inst.raum.spieler[gast.pid].s.fl, 2, 'valid fl preserved');
+  assert.equal(inst.raum.spieler[gast.pid].s.ab, 45, 'valid ab preserved');
+
+  // Verify host hibernation attachment stayed <= 2048 B and reconstructed phase/start/compact st.
+  const hostAtt = hostWs.peer.deserializeAttachment();
+  assert.ok(hostAtt, 'host attachment exists');
+  assert.ok(JSON.stringify(hostAtt).length <= 2048, 'host attachment fits 2048 B cap');
+  assert.equal(hostAtt.phase, 'rennen');
+  assert.deepEqual(hostAtt.start, origStart);
+  assert.ok(hostAtt.plan && hostAtt.plan.x && JSON.parse(hostAtt.plan.x).st.c === 'SG4R3G4R3', 'compact plan keeps st');
+
+  // Simulate DO hibernation eviction (this.raum = null) and restore.
+  inst.raum = null;
+  inst.restoreIfHibernated();
+  assert.ok(inst.raum, 'room restored from hibernation attachments');
+  assert.equal(inst.raum.phase, 'rennen', 'phase restored');
+  assert.deepEqual(inst.raum.start, origStart, 'start restored');
+  assert.equal(Object.keys(inst.raum.spieler).length, 2, 'both players restored');
+  assert.equal(JSON.parse(inst.raum.plan.x).st.c, 'SG4R3G4R3', 'compact track restored');
+  assert.equal(h.audit.storagePutCalls, 0);
+  assert.equal(h.audit.sqlExecCalls, 0);
+});
+
 if (!process.exitCode) {
   console.log(`\nALL ${passed} WORKER + GDPR TESTS PASSED.`);
 }

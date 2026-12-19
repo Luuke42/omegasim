@@ -14534,6 +14534,11 @@
     if (typeof pcBridgeEnde === 'function') pcBridgeEnde();
     if (typeof imHudBadgeUpdate === 'function') { try { imHudBadgeUpdate(true); } catch (e) { /* egal */ } }
     if (typeof imStandZeichnen === 'function') { try { imStandZeichnen(); } catch (e) { /* egal */ } }
+    if (typeof raceState !== 'undefined' && raceState === 'finished') {
+      try { if (typeof ovScreenRender === 'function') ovScreenRender(); } catch (e) { /* egal */ }
+      try { if (typeof renderRaceResults === 'function') renderRaceResults(); } catch (e) { /* egal */ }
+      try { if (typeof renderPositionPlot === 'function') renderPositionPlot(); } catch (e) { /* egal */ }
+    }
     for (const e of [physEngine, physEngine2]) { if (e && e.state) { e.state.anzGang = undefined; e.state.anzRpmFrac = undefined; } }   // v1.8.12
     VF.laedt = false;
     VF.npcs = null; VF.npcBogen = null; VF.npcRunde = 0;

@@ -2921,7 +2921,9 @@
       // v1.5: VOR der Rolle - setCarRole setzt fuer eine Spielerrolle sonst sofort HOCH, und in den ersten
       // 5 s einer Verbindung fragt nur funkPrioNachVerbinden an (Stufe der Rolle, die das Auto dann hat).
       funkPrioNachVerbinden(car);
-      if (frei && gemerkt.role !== 'none') setCarRole(car, gemerkt.role);
+      const imRennenOhneSpieler = !playerCar && typeof raceState !== 'undefined' && (raceState === 'racing' || raceState === 'finishing');
+      if (imRennenOhneSpieler) setCarRole(car, 'player');
+      else if (frei && gemerkt.role !== 'none') setCarRole(car, gemerkt.role);
       else if (!playerCar) setCarRole(car, 'player');
       else setCarRole(car, 'ghost');
       // v1.5: der Fehler vom letzten Mal verschwindet; brauchte es den zweiten Versuch, steht das da.

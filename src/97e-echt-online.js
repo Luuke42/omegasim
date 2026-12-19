@@ -484,8 +484,9 @@
 
   function eoStreckePasst(meins, info) {
     if (!meins || !info) return false;
-    if (meins.c) return info.c === meins.c;
-    return !!(meins.sk && info.sk && info.sk === meins.sk);
+    if (meins.sk && info.sk) return info.sk === meins.sk;
+    if (meins.c && info.c) return info.c === meins.c;
+    return !meins.sk && !meins.c && !info.sk && !info.c;
   }
 
   function eoRundenMitCache(e, cacheKey, n, summeMs, letzteMs, besteMs) {
@@ -1530,8 +1531,10 @@
   // Eintraege fuer raceAllCars() (70-race.js): Name, Farbe, tatsaechlich gemeldete Runden/Zeiten des
   // fernen Spielers und sein Ort auf der Strecke (inkl. bereits ins Ziel gefahrener Mitspieler).
   function eoStandDaten() {
-    if (!eoOptionAn() || (typeof vfAktiv === 'function' && vfAktiv())) return [];
-    const liste = eoQuellenSync(false);
+    if (!eoOptionAn()) return [];
+    const vfLauft = typeof vfAktiv === 'function' && vfAktiv();
+    if (vfLauft && (typeof raceState === 'undefined' || raceState !== 'finished')) return [];
+    const liste = vfLauft ? [] : eoQuellenSync(false);
     const gesehen = new Set();
     const out = [];
     for (const e of liste) {
@@ -1539,6 +1542,16 @@
       const auto = eoAutoFuerGegner(e.key);
       const farbe = eoGegnerFarbe(e);
       const modellId = auto && typeof carModellWert === 'function' ? carModellWert(auto.modellId) : '';
+      let flR = null, abP = null;
+      if (e.quelle === 'im' && typeof im !== 'undefined' && im && im.raum && im.rennen) {
+        const sp = (im.raum.spieler || []).find((x) => x && String(x.pid) === String(e.pid));
+        const stS = sp && typeof imStandVon === 'function' ? imStandVon(sp, im.rennen.nr) : null;
+        const bs = typeof eoAutoBahnStatFuerPid === 'function' ? eoAutoBahnStatFuerPid(e.pid) : null;
+        if (stS && Number.isFinite(stS.fl)) flR = stS.fl | 0;
+        else if (bs && Number.isFinite(bs.fl)) flR = bs.fl | 0;
+        if (stS && Number.isFinite(stS.ab)) abP = stS.ab / 10;
+        else if (bs && Number.isFinite(bs.ab)) abP = bs.ab / 10;
+      }
       out.push({
         name: e.name,
         role: 'online',
@@ -1556,27 +1569,32 @@
         laps: e.laps || [],
         vorlauf: e.vorlauf || 0,
         sektoren: [],
+        fehllesRunden: flR,
+        abseitsPct: abP,
       });
     }
-    // Bereits abgewunkene oder kurz neben der Bahn stehende Internet-Mitspieler derselben Strecke
-    // (inkl. Ausdruck-Raum ueber info.sk) sowie alle zusaetzlich verbundenen Autos der Mitspieler.
+    // Alle aktiven oder bereits gewerteten Internet-Mitspieler (inkl. Host aus Sicht der Gaeste,
+    // Ausdruck-Raum ueber info.sk, virtuelle Endauswertung und alle zusaetzlich verbundenen Autos).
     if (typeof im !== 'undefined' && im && im.an && im.rennen && im.raum) {
       const meins = typeof imStrecke === 'function' ? imStrecke() : { c: '', n: 0 };
-      const istDruck = !meins.c && !!meins.sk;
       const n = meins.n || (typeof currentTrackTiles !== 'undefined' && currentTrackTiles ? currentTrackTiles.length : 0);
       for (const p of (im.raum.spieler || [])) {
-        if (!p || !p.pid || p.pid === im.pid) continue;
+        if (!p || !p.pid || String(p.pid) === String(im.pid)) continue;
         const info = p.info || {};
-        // v1.9.32: auch ein virtuelles Vorbild auf derselben Bahn behaelt seine Zeile; v1.9.79: Ausdruck ueber info.sk.
-        if (!eoStreckePasst(meins, info) || (info.m !== 'r' && info.m !== 'v')) continue;
+        const passt = eoStreckePasst(meins, info);
         const key = 'im:' + p.pid;
         const s = typeof imStandVon === 'function' ? imStandVon(p, im.rennen.nr) : null;
         const extra = typeof eoAutoListeFuerPid === 'function' ? eoAutoListeFuerPid(p.pid) : [];
         const nurZusatz = extra.some((a) => a && a.nurZusatz);
         const hatStandDaten = !!(s && (s.n > 0 || s.f));
         const pAktiv = typeof imAktiv !== 'function' || imAktiv(p);
-        const kannZeigen = !!(s && s.f) || (pAktiv && (!!(s && s.n > 0) || istDruck));
+        // Bei anderer Strecke trotzdem anzeigen, sobald Zeiten vorliegen oder Zusatzautos mitfahren (mit Hinweis anders: true).
+        if (!passt && !hatStandDaten && !extra.length) continue;
+        const kannZeigen = hatStandDaten || (pAktiv && passt);
         const nm = (typeof imSchildName === 'function' ? imSchildName(p.name) : String(p.name || '')).trim() || 'Online';
+        const bs = typeof eoAutoBahnStatFuerPid === 'function' ? eoAutoBahnStatFuerPid(p.pid) : null;
+        const flR = (s && Number.isFinite(s.fl)) ? (s.fl | 0) : (bs && Number.isFinite(bs.fl) ? (bs.fl | 0) : null);
+        const abP = (s && Number.isFinite(s.ab)) ? (s.ab / 10) : (bs && Number.isFinite(bs.ab) ? (bs.ab / 10) : null);
         if (!gesehen.has(key) && (!nurZusatz || hatStandDaten) && kannZeigen) {
           gesehen.add(key);
           const tmp = { laps: [], vorlauf: 0, rundenN: 0, letzteMs: 0, besteMs: 0 };
@@ -1588,6 +1606,7 @@
             fernId: String(p.pid),
             quelle: 'im',
             online: true,
+            anders: !passt,
             farbe: eoFarbeFuer(key),
             farbeId: null,
             kennung: null,
@@ -1597,6 +1616,8 @@
             laps: tmp.laps || [],
             vorlauf: tmp.vorlauf || 0,
             sektoren: [],
+            fehllesRunden: flR,
+            abseitsPct: abP,
           });
         }
         // Zusaetzliche verbundene Autos des fernen Spielers (player2..4, none, sowie ghost im Ausdruck-Modus).
@@ -1614,6 +1635,7 @@
             fernId: String(p.pid) + ':a' + a.slot,
             quelle: 'im',
             online: true,
+            anders: !passt,
             farbe: a.farbe || eoFarbeFuer(a.key),
             farbeId: null,
             kennung: null,
@@ -1623,6 +1645,8 @@
             laps: tmpA.laps || [],
             vorlauf: tmpA.vorlauf || 0,
             sektoren: [],
+            fehllesRunden: null,
+            abseitsPct: null,
           });
         }
       }

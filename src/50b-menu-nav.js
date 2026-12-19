@@ -105,9 +105,12 @@
     if (typeof vfAutoPopupOffen === 'function' && vfAutoPopupOffen()) return $('vf-auto-popup');
     // v1.8.95: die Rennmodus-Wahl auf FAHREN (70c-renntyp-wahl.js).
     if (typeof renntypPopupOffen === 'function' && renntypPopupOffen()) return $('renntyp-popup');
+    if (typeof imQuickPopupOffen === 'function' && imQuickPopupOffen()) return $('im-quick-popup');
     // Die Mehrspieler-Anzeige "Info-Screen" liegt ueber allem (v0.8.41): sonst lief die Auswahl
     // unsichtbar darunter weiter.
     if ($('im-foto-gross')) return $('im-foto-gross');   // v1.9.31: Foto der Ausdruckstrecke (97bz-raum-ausdruck.js)
+    const sbSchau = document.querySelector('.sb-schau');
+    if (sbSchau) return sbSchau;
     const mi = $('mp-info');
     if (mi && !mi.hidden) return mi;
     const mr = $('mp-ready-screen');

@@ -181,6 +181,71 @@
   let racePitPenaltyS = 10;
   let raceFuelStartL = FUEL_TANK_LITERS;
   let racePitDone = 0;         // completed pit services during THIS race
+  var raceWarBahnModus = false;
+  var raceBeendetNormal = false;
+  var raceRejoinAnlauf = false;
+  var imMpRegeln = null;
+  var bahnStatP1 = { gelesen: [], fehllesRunden: 0, gepruefteRunden: 0, timeOn: 0, timeOff: 0, timeLast: null };
+
+  function istBahnModusAktiv() {
+    const chk = $('setting-ontrack');
+    const vf = (typeof vfAktiv === 'function' && vfAktiv()) || (typeof fahrModusVirtuell === 'function' && fahrModusVirtuell());
+    return trackMode === 'on' && (!chk || chk.checked) && !vf;
+  }
+  function bahnStatNeu() {
+    return { gelesen: [], fehllesRunden: 0, gepruefteRunden: 0, timeOn: 0, timeOff: 0, timeLast: null };
+  }
+  function bahnStatResetP1() { bahnStatP1 = bahnStatNeu(); }
+  function bahnStatP1Snapshot() {
+    return {
+      fehllesRunden: bahnStatP1.fehllesRunden | 0,
+      gepruefteRunden: bahnStatP1.gepruefteRunden | 0,
+      timeOn: bahnStatP1.timeOn || 0,
+      timeOff: bahnStatP1.timeOff || 0,
+    };
+  }
+  function bahnStatAbseitsPct(st) {
+    if (!st) return null;
+    const sum = (st.timeOn || 0) + (st.timeOff || 0);
+    if (!(sum > 0)) return null;
+    return Math.round(((st.timeOff || 0) / sum) * 1000) / 10;
+  }
+  function bahnStatP1Stand() {
+    if (!raceWarBahnModus) return { fl: null, ab: null };
+    return {
+      fl: bahnStatP1.gepruefteRunden > 0 || bahnStatP1.fehllesRunden > 0 ? (bahnStatP1.fehllesRunden | 0) : null,
+      ab: bahnStatAbseitsPct(bahnStatP1),
+    };
+  }
+  function bahnRundeAuswerten(gelesen, tilesOpt) {
+    const tiles = tilesOpt || currentTrackTiles;
+    if (!Array.isArray(tiles) || tiles.length < 3) return null;
+    if (typeof chKlasse !== 'function' || typeof chLcs !== 'function') return null;
+    const soll = tiles.slice(1).map((x) => chKlasse(x.type));
+    const ist = (gelesen || []).filter((c) => !isStartCode(c) && c !== TILE_OFFTRACK && c !== 0xff).map(chKlasse);
+    const spiegel = soll.slice().reverse().map((k) => (k === 'R' ? 'L' : k === 'L' ? 'R' : k));
+    const erkannt = Math.max(chLcs(soll, ist), chLcs(spiegel, ist));
+    const nichtGelesen = Math.max(0, soll.length - erkannt);
+    const anteilNicht = soll.length > 0 ? nichtGelesen / soll.length : 0;
+    return { erkannt, soll: soll.length, gelesen: ist.length, nichtGelesen, anteilNicht, mehrAls10: anteilNicht > 0.10 };
+  }
+  function raceFehllesUngueltigAn() {
+    if (imMpRegeln && typeof imMpRegeln.fl === 'boolean') return imMpRegeln.fl;
+    const el = $('race-fehlles-ungueltig');
+    return !!(el && el.checked);
+  }
+  function aktivesAusdruckFoto() {
+    try {
+      if (typeof im !== 'undefined' && im && im.an && im.raum && typeof imPlanSt === 'function') {
+        const st = imPlanSt(im.raum.plan);
+        if (st && st.d) {
+          const f = (typeof imIstHost === 'function' && imIstHost() && im.druck && im.druck.foto) || (im.foto && im.foto.daten) || '';
+          if (f) return f;
+        }
+      }
+    } catch (e) { /* egal */ }
+    return (typeof konsoleFoto === 'function' && konsoleFoto()) || '';
+  }
 
   // ---- Flying start ----
   // 'formation' is a fourth live state alongside countdown/racing/finishing: the cars are
@@ -797,6 +862,18 @@
     }
 
     const code = b[12], count = b[11];
+    // Bahn-Modus Zeitanteil "jenseits der Bahn" fuer zusaetzliche lokale Autos (Spieler 1 in handleDashboardBytes).
+    if (car !== playerCar && raceWarBahnModus && (raceState === 'racing' || raceState === 'finishing') && !raceFormationLap) {
+      if (!r.bahnStat) r.bahnStat = bahnStatNeu();
+      if (r.bahnStat.timeLast !== null) {
+        const dtB = Math.min(0.5, Math.max(0, (now - r.bahnStat.timeLast) / 1000));
+        if ((code & 0xff) !== TILE_OFFTRACK) r.bahnStat.timeOn += dtB;
+        else r.bahnStat.timeOff += dtB;
+      }
+      r.bahnStat.timeLast = now;
+    } else if (r.bahnStat && r.bahnStat.timeLast !== null) {
+      r.bahnStat.timeLast = null;
+    }
     // Automatische Sektoren (v1.3.81): neben der Bahn merken, siehe autoSekRunde().
     if (code === TILE_OFFTRACK && r.as && r.as.z !== null && r.as.verdacht < 0) r.as.verdacht = r.as.i;
     if (code !== r.pending) { r.pending = code; r.seen = 1; return; }
@@ -804,6 +881,11 @@
     if (r.lastCount === null) { r.lastCount = count; return; }
     if (count === r.lastCount) return;
     r.lastCount = count;
+    if (car !== playerCar && raceWarBahnModus && (raceState === 'racing' || raceState === 'finishing') && !raceFormationLap
+        && !isStartCode(code) && code !== TILE_OFFTRACK && code !== 0xff) {
+      if (!r.bahnStat) r.bahnStat = bahnStatNeu();
+      r.bahnStat.gelesen.push(code);
+    }
     // Automatische Sektoren: ein Vergleich je Kachelwechsel. Spieler 1 misst in
     // handleDashboardBytes (r.as bleibt bei ihm leer).
     if (r.as && r.as.z !== null && ((count - r.as.z) & 0xff) >= r.as.naechste) autoSekGrenze(r.as, count, now);
@@ -861,18 +943,11 @@
     }
     // During the formation lap this crossing is the START of the race, not a lap.
     if (raceFormationLap) {
+      if (car !== playerCar && r.bahnStat) r.bahnStat.gelesen = [];
       if (car !== playerCar) autoSekAutoRunde(r, now, false);
       formationUeberfahrt(String(car.device.id));
       return;
     }
-    // v1.4.54 GEMELDET: "Meisterschaft hat einen Bug: Entweder beim NPC wird eine Runde nicht gezaehlt, oder
-    // Spieler 1 gewinnt immer, auch wenn er auf Platz 2 steht." Ursache: Spieler 1 entscheidet bei seiner
-    // ersten Ueberfahrt, ob sie Anlauf war (weniger als eine halbe Strecke seit dem Start, playerLapCrossed)
-    // oder schon eine ganze Runde. Hier stand lapStart beim Start auf null, die erste Ueberfahrt eines NPCs
-    // (und von Spieler 2/3) zaehlte deshalb NIE - wer hinter der Linie stand (Auslauf des letzten Events,
-    // Ausdruck-Modus, von Hand hingestellt), verlor eine ganze Runde und Spieler 1 gewann mit einer Runde mehr.
-    // Jetzt dieselbe Regel: lapStart ab Gruen (rennAnlaufSetzen), und die erste Ueberfahrt ist Anlauf nur
-    // bei weniger als einer halben Strecke (Kachelzaehler) bzw. ohne Zaehler unter rundeMinMs().
     if (r.anlauf) {
       const a = r.anlauf;
       r.anlauf = null;
@@ -880,9 +955,8 @@
       const z = r.lapZaehler !== null && r.lapZaehler !== undefined ? r.lapZaehler : car.tileCount;
       const mitZaehler = trackMode === 'on' && nK >= 3 && a.zaehler !== null && typeof z === 'number';
       if (mitZaehler ? ((z - a.zaehler) & 0xff) < nK / 2 : now - a.seit < rundeMinMs()) {
+        if (car !== playerCar && r.bahnStat) r.bahnStat.gelesen = [];
         if (car !== playerCar) autoSekAutoRunde(r, now, false);
-        // Mit Zaehler beginnt Runde 1 an der Linie (wie Spieler 1, v1.0.36), die Zeit bis hierher ist Vorlauf;
-        // ohne laeuft die Uhr weiter.
         if (mitZaehler) { r.vorlauf = Math.max(0, now - a.seit); r.lapStart = now; }
         return;
       }
@@ -914,6 +988,27 @@
     // dann an der Linie neu ansetzen. Das Spielerauto misst in playerLapCrossed().
     if (car !== playerCar) autoSekAutoRunde(r, now, r.lapStart !== null);
     if (r.lapStart !== null) {
+      let bahnUngueltig = false;
+      if (car !== playerCar && raceWarBahnModus) {
+        if (!r.bahnStat) r.bahnStat = bahnStatNeu();
+        const flErg = bahnRundeAuswerten(r.bahnStat.gelesen);
+        r.bahnStat.gelesen = [];
+        if (flErg) {
+          r.bahnStat.gepruefteRunden++;
+          if (flErg.mehrAls10) {
+            r.bahnStat.fehllesRunden++;
+            if (raceFehllesUngueltigAn() && car.role !== 'ghost') bahnUngueltig = true;
+          }
+        }
+        if (bahnUngueltig) {
+          if (spielerNrVon(car) >= 2) playLapChimeUngueltig();
+          showHudToast(t('Runde ungültig') + ': ' + garageLabel(car) + ' (' + flErg.erkannt + '/' + flErg.soll + ' ' + t('Teile gelesen') + ')');
+          r.offLap = 0;
+          r.lapStart = now;
+          if (typeof imRundeGefahren === 'function') imRundeGefahren();
+          return;
+        }
+      }
       const nrSp = spielerNrVon(car);
       const ms = now - r.lapStart + (nrSp >= 2 ? fruehstartZuschlag(nrSp, r.laps.length) : 0), offs = r.offLap || 0;
       r.laps.push({ lap: r.laps.length + 1, ms, off: offs, crossedAt: now });
@@ -1034,12 +1129,22 @@
                                    // sectorHistory, alle anderen aus car.race.sek.
                                    sektoren: c.role === 'player'
                                      ? sectorHistory
-                                     : ((c.race && c.race.sek && c.race.sek.hist) || []) }));
+                                     : ((c.race && c.race.sek && c.race.sek.hist) || []),
+                                   fehllesRunden: !raceWarBahnModus ? null
+                                     : (c.role === 'player'
+                                         ? (bahnStatP1.gepruefteRunden > 0 || bahnStatP1.fehllesRunden > 0 ? bahnStatP1.fehllesRunden : null)
+                                         : (c.race && c.race.bahnStat && (c.race.bahnStat.gepruefteRunden > 0 || c.race.bahnStat.fehllesRunden > 0) ? c.race.bahnStat.fehllesRunden : null)),
+                                   abseitsPct: !raceWarBahnModus ? null
+                                     : (c.role === 'player'
+                                         ? bahnStatAbseitsPct(bahnStatP1)
+                                         : (c.race && c.race.bahnStat ? bahnStatAbseitsPct(c.race.bahnStat) : null)) }));
     if (!garage.some(c => c === playerCar) && raceLapTimes.length) {
       // Ohne Garage gibt es kein Geraet und damit keine Farbe: dann bleibt das Feld leer,
       // statt eine zu erfinden.
       out.unshift({ name: 'Spielerauto', role: 'player', farbe: null, kennung: null,
-                    laps: raceLapTimes, sektoren: sectorHistory, vorlauf: raceVorlaufMs });
+                    laps: raceLapTimes, sektoren: sectorHistory, vorlauf: raceVorlaufMs,
+                    fehllesRunden: raceWarBahnModus && (bahnStatP1.gepruefteRunden > 0 || bahnStatP1.fehllesRunden > 0) ? bahnStatP1.fehllesRunden : null,
+                    abseitsPct: raceWarBahnModus ? bahnStatAbseitsPct(bahnStatP1) : null });
     }
     // v1.8.166: aktive Online-Gegner auf derselben Strecke mit ihren gemeldeten Runden/Zeiten (97e-echt-online.js).
     if (typeof eoStandDaten === 'function') {
@@ -1357,10 +1462,12 @@
     const cars = raceAllCars().filter(c => c.laps.length);
     const td = 'padding:5px 10px';
     const tdr = td + '; text-align:right; font-family:monospace';
+    const zeigeBahn = raceState === 'finished' && !!raceWarBahnModus;
+    document.querySelectorAll('#race-results .erg-bahnstat').forEach((th) => { th.hidden = !zeigeBahn; });
 
     if (!cars.length) {
       $('race-results-body').innerHTML =
-        `<tr><td colspan="7" style="${td}" class="muted">Keine Runden aufgezeichnet.</td></tr>`;
+        `<tr><td colspan="${zeigeBahn ? 9 : 7}" style="${td}" class="muted">Keine Runden aufgezeichnet.</td></tr>`;
       return;
     }
 
@@ -1375,14 +1482,17 @@
     const fastest = Math.min(...scored.map(x => x.st.best));
     $('race-results-body').innerHTML = scored.map((x, i) => {
       const st = x.st, isBest = st.best === fastest;
+      const flTxt = x.c.fehllesRunden === null || x.c.fehllesRunden === undefined ? '–' : String(x.c.fehllesRunden);
+      const abTxt = x.c.abseitsPct === null || x.c.abseitsPct === undefined ? '–' : (x.c.abseitsPct.toFixed(1).replace('.', ',') + ' %');
       return `<tr>
         <td style="${td}">${i + 1}</td>
-        <td style="${td}">${ergDot(x.c)}${x.c.name}${x.c.online && typeof eoBadgeHtml === 'function' ? ' ' + eoBadgeHtml(x.c.quelle) : (x.c.role === 'ghost' ? ' <span class="muted">(NPC)</span>' : '')}${typeof dvHelmFuerAuto === 'function' ? dvHelmFuerAuto(x.c) : ''}${rammerLabel(x.c)}</td>
+        <td style="${td}">${ergDot(x.c)}${x.c.name}${x.c.online && typeof eoBadgeHtml === 'function' ? ' ' + eoBadgeHtml(x.c.quelle) : (x.c.role === 'ghost' ? ' <span class="muted">(NPC)</span>' : '')}${x.c.anders ? ' <span class="muted">(' + t('andere Strecke') + ')</span>' : ''}${typeof dvHelmFuerAuto === 'function' ? dvHelmFuerAuto(x.c) : ''}${rammerLabel(x.c)}</td>
         <td style="${tdr}">${st.n}</td>
         <td style="${tdr}${isBest ? '; color:var(--good); font-weight:700' : ''}">${formatLapTime(st.best)}</td>
         <td style="${tdr}">${formatLapTime(Math.round(st.mean))}</td>
         <td style="${tdr}">${formatLapTime(st.worst)}</td>
         <td style="${tdr}">${(st.sd / 1000).toFixed(2)} s</td>
+        ${zeigeBahn ? `<td style="${tdr}">${flTxt}</td><td style="${tdr}">${abTxt}</td>` : ''}
       </tr>`;
     }).join('');
 
@@ -1880,8 +1990,8 @@
       } else if (host.innerHTML) host.innerHTML = '';
       return;
     }
-    // Frei: das hochgeladene Streckenfoto, sonst das Bordstein-Foto.
-    const foto = konsoleFoto();
+    // Frei: das hochgeladene Streckenfoto (im Ausdruck-Raum das des Hosts), sonst das Bordstein-Foto.
+    const foto = aktivesAusdruckFoto();
     host.innerHTML = '';
     const img = document.createElement('img');
     img.alt = 'Streckenfoto';
@@ -2201,7 +2311,9 @@
     knoepfe.push([t('Schließen'), null]);
     rennZeitTimeout(() => konsoleFrage(t('Time Attack beendet'), text, knoepfe, true), 900);
   }
-  function startRaceCountdown(gruenZiel, mpPlan) {
+  function startRaceCountdown(gruenZiel, mpPlan, mpOpts) {
+    const nachstieg = !!(mpOpts && mpOpts.nachstieg);
+    const rejoinSnap = mpOpts && mpOpts.rejoinSnap ? mpOpts.rejoinSnap : null;
     // Ein Startplan des Mehrspieler-Hosts geht einer lokalen Pause vor: sonst verpasste
     // dieses Telefon den gemeinsamen Start still. Lokal startet waehrend der Pause nichts.
     if (rennPauseAktiv()) {
@@ -2211,6 +2323,10 @@
     if (raceState !== 'idle' && raceState !== 'finished') return; // ignore while armed/racing
     if (!knockoutBereit(true)) return;
     if (!bestzeitBereit(true)) return;
+    raceBeendetNormal = false;
+    raceRejoinAnlauf = false;
+    raceWarBahnModus = istBahnModusAktiv();
+    bahnStatResetP1();
     // v1.8.175: Training hat unbedingt kein Limit (auch nicht aus alten Presets/Plaenen).
     if (raceMode === 'practice') raceLimit = 0;
     // v1.7.116: eine noch ausstehende Sitzung des Vorrennens zuerst ablegen, dann die Nachziel-Reste loeschen,
@@ -2305,7 +2421,7 @@
     // Everyone starts from zero, including cars with no role: they still cross the line and
     // their times belong in the table.
     garage.forEach(c => { c.race = { laps: [], lapStart: null, pending: null, seen: 0,
-                                     lastActed: 0, lastCount: null }; });
+                                     lastActed: 0, lastCount: null, bahnStat: bahnStatNeu() }; });
     if (typeof npcVerbrauchRennstart === 'function') npcVerbrauchRennstart();   // v1.8.105: NPC-Tank voll, neue Reifen
     raceLapTimes = [];
     // v1.3.81: die Sektorzeiten gehoeren zum Rennen wie die Rundenzeiten - die Zeitentabelle
@@ -2346,12 +2462,12 @@
     // Autos HIGH, NPCs & Co. BALANCED, gestaffelt (funkPrioritaetVorStart, 90-ghosts.js). Latenz (WIP):
     // VOR dem Training-Ruecksprung, damit auch das Training ohne Ampel die Stufen bekommt.
     if (typeof funkPrioritaetVorStart === 'function') funkPrioritaetVorStart();
-    if (raceMode === 'practice' && !gruenBei && !(typeof challengeLaeuft === 'function' && challengeLaeuft())
-        && !rennintroErlaubt(gruenZiel, mpPlan)) {
+    if ((nachstieg || raceMode === 'practice') && (nachstieg || (!gruenBei && !(typeof challengeLaeuft === 'function' && challengeLaeuft())
+        && !rennintroErlaubt(gruenZiel, mpPlan)))) {
       raceState = 'racing';
       $('race-start-btn').disabled = true;
       $('race-stop-btn').disabled = false;
-      raceGreen();
+      raceGreen(rejoinSnap);
       return;
     }
     // Sofort, nicht erst beim naechsten Intervalltick. Der Knopf im Cockpit wurde von einem
@@ -2458,11 +2574,12 @@
 
   // Alles, was beim Gruen passiert. Eine Funktion, zwei Aufrufer: der Countdown und das
   // freie Training, das ihn ueberspringt.
-  function raceGreen() {
+  function raceGreen(rejoinSnap) {
     // A flying start goes to the formation lap first: the cars roll at pit-lane speed
     // and no laps count until the field crosses the line.
-    raceFormationLap = raceFlying;
-    raceGreenAt = raceFlying ? null : rennZeitJetzt();
+    raceFormationLap = rejoinSnap ? false : raceFlying;
+    raceGreenAt = raceFormationLap ? null : rennZeitJetzt();
+    raceWarBahnModus = istBahnModusAktiv();
     if (typeof ampelLos === 'function') ampelLos();   // v1.6.60: Startampel aus
     zevGruen();
     fruehstartGruen();
@@ -2481,6 +2598,60 @@
     raceAwaitingMove = true;
     raceAnlaufZaehler = null;
     rennAnlaufSetzen(rennZeitJetzt());
+    // Wiedereinstieg in laufendes Multiplayer-Rennen (z. B. nach leerem Akku & Autowechsel):
+    // Runden, Vorlauf, Boxenstopps, Sektoren und Bahn-Statistik NACH rennAnlaufSetzen() wiederherstellen.
+    if (rejoinSnap && Array.isArray(rejoinSnap.laps)) {
+      const pauseMs = Math.max(0, Date.now() - (Number(rejoinSnap.savedAt) || Date.now()));
+      raceLapTimes = rejoinSnap.laps.map((l, idx) => ({
+        lap: l && l.lap ? l.lap : (idx + 1),
+        ms: Math.max(0, Math.round(Number(l && l.ms) || 0)),
+        crossedAt: rennZeitJetzt(),
+      })).filter((l) => l.ms > 0);
+      dashLapTimes = raceLapTimes.map((l) => l.ms);
+      raceVorlaufMs = (Number(rejoinSnap.vorlauf) || 0) + pauseMs;
+      racePitDone = rejoinSnap.pitDone | 0;
+      raceLapEvents = Array.isArray(rejoinSnap.lapEvents) ? rejoinSnap.lapEvents.slice() : [];
+      sectorHistory = Array.isArray(rejoinSnap.sektoren) ? rejoinSnap.sektoren.slice() : [];
+      if (rejoinSnap.bahnStat) {
+        bahnStatP1 = Object.assign(bahnStatNeu(), {
+          fehllesRunden: rejoinSnap.bahnStat.fehllesRunden | 0,
+          gepruefteRunden: rejoinSnap.bahnStat.gepruefteRunden | 0,
+          timeOn: Number(rejoinSnap.bahnStat.timeOn) || 0,
+          timeOff: Number(rejoinSnap.bahnStat.timeOff) || 0,
+        });
+      }
+      if (typeof im !== 'undefined' && im && im.rennen) {
+        if (rejoinSnap.besteMs > 0) im.rennen.besteMs = rejoinSnap.besteMs;
+        if (rejoinSnap.besteAuto) im.rennen.besteAuto = rejoinSnap.besteAuto;
+      }
+      if (Array.isArray(rejoinSnap.extraCars) && rejoinSnap.extraCars.length) {
+        const rest = rejoinSnap.extraCars.slice();
+        for (const c of garage) {
+          if (!c || c === playerCar || c.role === 'safetycar' || c.role === 'reinig' || c.role === 'online') continue;
+          const idx = rest.findIndex((x) => (x.deviceId && c.device && String(c.device.id) === x.deviceId) || (x.role && c.role === x.role));
+          if (idx >= 0) {
+            const x = rest.splice(idx, 1)[0];
+            if (!c.race) c.race = { laps: [], lapStart: null, pending: null, seen: 0, lastActed: 0, lastCount: null, bahnStat: bahnStatNeu() };
+            c.race.laps = Array.isArray(x.laps) ? x.laps.map((l) => Object.assign({}, l)) : [];
+            c.race.vorlauf = (Number(x.vorlauf) || 0) + pauseMs;
+            c.race.lapStart = rennZeitJetzt();
+            c.race.anlauf = null;
+            if (x.bahnStat) c.race.bahnStat = Object.assign(bahnStatNeu(), x.bahnStat);
+          }
+        }
+      }
+      raceAwaitingMove = false;
+      raceFormationLap = false;
+      raceLapStart = rennZeitJetzt();
+      raceStartedAt = raceLapStart;
+      dashLapStart = raceLapStart;
+      raceRejoinAnlauf = true;
+      raceAnlaufZaehler = (dashLastTileCounter !== null && dashLastTileCounter !== undefined) ? dashLastTileCounter : null;
+      if (typeof imCfStandSendenJetzt === 'function') { try { imCfStandSendenJetzt(true); } catch (e) { /* egal */ } }
+      if (typeof imStandZeichnen === 'function') { try { imStandZeichnen(); } catch (e) { /* egal */ } }
+      if (typeof ovScreenRender === 'function') { try { ovScreenRender(); } catch (e) { /* egal */ } }
+      showHudToast(t('Rennen fortgesetzt · Runde {n}').replace('{n}', String(raceLapTimes.length)));
+    }
     // In einer Challenge faehrt man allein: keine Ghosts.
     const imChallenge = typeof challengeLaeuft === 'function' && challengeLaeuft();
     if (!imChallenge) launchGhosts();   // green means green for everyone
@@ -2622,6 +2793,11 @@
   function finishRace(auslaufen) {
     rennPauseBeenden();
     if (raceState === 'finished') return; // Ergebnisansage nur einmal planen.
+    if (auslaufen === false && typeof im !== 'undefined' && im && im.an && im.rennen
+        && !(typeof imIstHost === 'function' && imIstHost()) && typeof imRejoinSpeichern === 'function') {
+      try { imRejoinSpeichern(true); } catch (e) { /* egal */ }
+    }
+    raceBeendetNormal = auslaufen !== false;
     rennintroStartGeneration++;
     rennintroAbbrechen();
     rennstandAbbrechen();
@@ -3534,6 +3710,17 @@
     // now that only ever stopped the ghosts. Nothing recorded it for the driver, so a lap
     // driven half across the carpet looked exactly like a clean one in the lap list.
     trackTimeTick((bytes[12] & 0xff) !== TILE_OFFTRACK);
+    if (raceWarBahnModus && (raceState === 'racing' || raceState === 'finishing') && !raceFormationLap && !raceAwaitingMove && !rennPauseAktiv()) {
+      const nowB = rennZeitJetzt();
+      if (bahnStatP1.timeLast !== null) {
+        const dtB = Math.min(0.5, Math.max(0, (nowB - bahnStatP1.timeLast) / 1000));
+        if ((bytes[12] & 0xff) !== TILE_OFFTRACK) bahnStatP1.timeOn += dtB;
+        else bahnStatP1.timeOff += dtB;
+      }
+      bahnStatP1.timeLast = nowB;
+    } else if (bahnStatP1.timeLast !== null) {
+      bahnStatP1.timeLast = null;
+    }
     // Dasselbe Byte, zweite Folge: Rumble und Drosselung jenseits der Bahn. Der Zustand
     // liegt in 50-drive.js, weil dort der Fahrtakt sitzt - siehe offtrackMelden().
     offtrackMelden((bytes[12] & 0xff) === TILE_OFFTRACK);
@@ -3633,6 +3820,10 @@
     if (typeof challengeTeilGelesen === 'function') challengeTeilGelesen(type);
     // Online-Streckenzeiten (72c-strecken-online.js): nur ein Eintrag in ein Feld, geprueft wird nach dem Rennen.
     if (typeof skTeilGelesen === 'function') skTeilGelesen(type);
+    if (raceWarBahnModus && (raceState === 'racing' || raceState === 'finishing') && !raceFormationLap && !raceAwaitingMove
+        && !isStartCode(type) && type !== TILE_OFFTRACK && type !== 0xff) {
+      bahnStatP1.gelesen.push(type);
+    }
 
     // Guard 2 applies only to the two codes that trigger something irreversible; the
     // ordinary straight and curve codes may repeat as often as the track says.
@@ -4057,9 +4248,27 @@
       raceAwaitingMove = false;
       raceLapStart = now; raceStartedAt = now;
       raceVorlaufMs = raceGreenAt !== null ? Math.max(0, now - raceGreenAt) : 0;
+      bahnStatP1.gelesen = [];
       if (dashLapStart !== null) dashLapStart = now;
       autoSekSync(autoSekSp, dashLapZaehler, now);
       return false;
+    }
+    // Nach Wiedereinstieg in ein laufendes MP-Rennen: eine kurze Anlaufueberfahrt (< halbe Strecke oder < rundeMinMs) startet die neue Runde sauber.
+    if ((raceState === 'racing' || raceState === 'finishing') && raceRejoinAnlauf && !raceFormationLap) {
+      raceRejoinAnlauf = false;
+      const nK = currentTrackTiles ? currentTrackTiles.length : 0;
+      const gefahren = (raceAnlaufZaehler !== null && dashLastTileCounter !== null && dashLastTileCounter !== undefined)
+        ? ((dashLastTileCounter - raceAnlaufZaehler) & 0xff) : null;
+      raceAnlaufZaehler = null;
+      const kurz = (nK >= 3 && gefahren !== null) ? (gefahren < nK / 2) : (raceLapStart !== null && now - raceLapStart < rundeMinMs());
+      if (kurz) {
+        if (raceLapStart !== null) raceVorlaufMs += Math.max(0, now - raceLapStart);
+        raceLapStart = now;
+        bahnStatP1.gelesen = [];
+        if (dashLapStart !== null) dashLapStart = now;
+        autoSekSync(autoSekSp, dashLapZaehler, now);
+        return false;
+      }
     }
     // v0.9.51 GEMELDET: "Wenn ich vor der Startgeraden losfahre (z. B. von Platz 4), wird bei
     // der Geraden und dem Strich gezaehlt und ich kriege eine absurd schnelle Runde (2 s).
@@ -4094,6 +4303,7 @@
         log('Startlinie nach ' + gefahren + ' Kacheln: Anlauf, Runde 1 beginnt jetzt.', 'info');
         raceLapStart = now;
         raceVorlaufMs = raceGreenAt !== null ? Math.max(0, now - raceGreenAt) : raceVorlaufMs;
+        bahnStatP1.gelesen = [];
         if (dashLapStart !== null) dashLapStart = now;
         autoSekSync(autoSekSp, dashLapZaehler, now);
         return false;
@@ -4122,6 +4332,24 @@
     // (Die Einfuehrungsrunde zaehlt seit v0.9.87 weiter oben, vor dem Sektorfilter.)
     if ((raceState === 'racing' || raceState === 'finishing') && raceLapStart !== null) {
       const wasFinishing = raceState === 'finishing';
+      if (raceWarBahnModus) {
+        const flErg = bahnRundeAuswerten(bahnStatP1.gelesen);
+        bahnStatP1.gelesen = [];
+        if (flErg) {
+          bahnStatP1.gepruefteRunden++;
+          if (flErg.mehrAls10) {
+            bahnStatP1.fehllesRunden++;
+            if (raceFehllesUngueltigAn()) {
+              raceLapStart = now;
+              playLapChimeUngueltig();
+              showHudToast(t('Runde ungültig') + ': ' + flErg.erkannt + '/' + flErg.soll + ' ' + t('Teile gelesen'));
+              $('race-status').textContent = t('Runde ungültig (>10% Fehllesungen)');
+              if (typeof imRundeGefahren === 'function') imRundeGefahren();
+              return false;
+            }
+          }
+        }
+      }
       const rundeMs = now - raceLapStart + fruehstartZuschlag(1, raceLapTimes.length);
       // Beste Zeit? VOR dem Einfuegen geprueft, sonst vergleicht die Runde sich mit sich
       // selbst und jede waere die beste.
@@ -7774,11 +8002,13 @@
         luecke = '\u2014';
       }
       return { pos: i + 1, name: x.c.name, farbe: x.c.farbe, rolle: x.c.role, id: x.c.id,
-               online: !!x.c.online, quelle: x.c.quelle || '', fernId: x.c.fernId || '',
+               online: !!x.c.online, anders: !!x.c.anders, quelle: x.c.quelle || '', fernId: x.c.fernId || '',
                // v1.7.95: Helm bei Drivatar. v1.9.14 BESTELLT: "Verbessere die Drivatars." Mit dem Namen der Person (vorher nur
                // im Tooltip, am Handy nicht zu sehen), die Herkunft im Tooltip.
                dv: typeof dvHelmFuerAuto === 'function' ? dvHelmFuerAuto(x.c, 'name') : '',
                runden: x.n, summe: x.summe, luecke, letzte: x.letzte, beste: x.beste,
+               fehllesRunden: x.c.fehllesRunden === undefined ? null : x.c.fehllesRunden,
+               abseitsPct: x.c.abseitsPct === undefined ? null : x.c.abseitsPct,
                // Die schnellste Runde des ganzen Feldes wird hervorgehoben, wie auf einer
                // Zeittafel. Verglichen wird SPAETER, wenn alle Zeilen vorliegen.
                istBeste: false };
@@ -7804,7 +8034,7 @@
     // v0.9.31, BESTELLT: "wenn ich nicht auf der Bahn fahre, nicht das Carrera-Hybrid-
     // Streckenlayout anzeigen, sondern das Foto von der Bahn bzw. den Platzhalter".
     const frei = !(($('setting-ontrack') || {}).checked);
-    const foto = frei ? ((typeof konsoleFoto === 'function' && konsoleFoto()) || 'img/strecke-frei.jpg') : '';
+    const foto = frei ? (aktivesAusdruckFoto() || 'img/strecke-frei.jpg') : '';
     if (foto) {
       const s = 'foto:' + foto.length + ':' + foto.slice(-24);
       if (s !== ovKarteSchluessel) {
@@ -7995,7 +8225,7 @@
           + '<span></span><span class="ov-name" data-i18n-skip>'
           + t('Noch keine Runde gefahren') + '</span>'
           + '<span></span><span></span><span></span><span></span><span></span>'
-          + '<span></span><span class="ov-strafe"></span></div>';
+          + '<span></span><span class="ov-fehlles"></span><span class="ov-abseits"></span><span class="ov-strafe"></span></div>';
       }
       return;
     }
@@ -8032,7 +8262,10 @@
       + '<span class="ov-name">' + t('Auto') + '</span><span class="ov-runden">' + t('Rd') + '</span>'
       + '<span class="ov-pit">' + t('Stopps') + '</span><span>' + t('Mix') + '</span>'
       + '<span class="ov-zeit ov-letzte">' + t('Letzte') + '</span><span class="ov-zeit">' + t('Beste') + '</span>'
-      + '<span class="ov-luecke">' + t('Rückst.') + '</span><span class="ov-strafe">' + t('Strafe') + '</span></div>';
+      + '<span class="ov-luecke">' + t('Rückst.') + '</span>'
+      + '<span class="ov-fehlles" title="' + t('Runden mit >10% nicht gelesenen Teilen') + '">&gt;10%</span>'
+      + '<span class="ov-abseits" title="' + t('Zeit jenseits der Bahn (%)') + '">' + t('Abseits') + '</span>'
+      + '<span class="ov-strafe">' + t('Strafe') + '</span></div>';
     // v1.9.32 BESTELLT: "markiere jeweils, welche Autos bei einem selbst mitfahren und welche nicht" (nur mit Online-Autos).
     const mitWo = typeof eoWoHtml === 'function' && (zeilen.some((z) => z.online) || eoNpcFernDa());
     const html = zeilen.map((z) => {
@@ -8051,13 +8284,15 @@
       const mix = eigen
         ? '<span class="ov-mix" style="background:' + mischungFarbe(tyres) + '"></span>'
         : '<span class="ov-mix ov-mix-leer"></span>';
+      const flTxt = z.fehllesRunden === null || z.fehllesRunden === undefined ? '&ndash;' : String(z.fehllesRunden);
+      const abTxt = z.abseitsPct === null || z.abseitsPct === undefined ? '&ndash;' : (z.abseitsPct.toFixed(1).replace('.', ',') + '%');
       return '<div class="ov-zeile' + (eigen ? ' ov-ich' : '') + (z.online ? ' ov-online' : '') + '">'
         + '<span class="ov-pos">' + z.pos + '</span>'
         + '<span class="ov-farbe" style="background:' + (z.farbe || 'transparent') + '"></span>'
         + '<span class="ov-name" data-i18n-skip>' + z.name
         + (z.online && typeof eoBadgeHtml === 'function' ? ' ' + eoBadgeHtml(z.quelle) : '') + (z.dv || '')
         + (mitWo ? ' ' + eoWoHtml(!z.online) : '')
-        + (npcVr ? '<small class="ov-npc-vr">' + npcVr + '</small>' : '') + '</span>'
+        + (z.anders ? '<small class="ov-npc-vr">' + t('andere Strecke') + '</small>' : (npcVr ? '<small class="ov-npc-vr">' + npcVr + '</small>' : '')) + '</span>'
         + '<span class="ov-runden">' + z.runden + '</span>'
         + '<span class="ov-pit">' + p + '</span>'
         + mix
@@ -8065,6 +8300,8 @@
         + '<span class="ov-zeit' + (z.istBeste ? ' ov-feldbeste' : '') + '">'
         + (z.beste === null ? '&ndash;' : formatLapTime(z.beste)) + '</span>'
         + '<span class="ov-luecke">' + z.luecke + '</span>'
+        + '<span class="ov-fehlles" title="' + t('Runden mit >10% nicht gelesenen Teilen') + '">' + flTxt + '</span>'
+        + '<span class="ov-abseits" title="' + t('Zeit jenseits der Bahn (%)') + '">' + abTxt + '</span>'
         + '<span class="ov-strafe">' + strafeVon(z, eigen) + '</span>'
         + '</div>';
     }).join('');
@@ -8108,6 +8345,8 @@
           + '<span class="ov-zeit ov-letzte">' + (f.letzte === null || f.letzte === undefined ? '&ndash;' : formatLapTime(Math.round(f.letzte * 1000))) + '</span>'
           + '<span class="ov-zeit' + (best ? '' : ' ov-feldbeste') + '">' + (best ? '&ndash;' : formatLapTime(Math.round(f.beste * 1000))) + '</span>'
           + '<span class="ov-luecke"></span>'
+          + '<span class="ov-fehlles">&ndash;</span>'
+          + '<span class="ov-abseits">&ndash;</span>'
           + '<span class="ov-strafe"></span>'
           + '</div>';
       });
@@ -8120,7 +8359,9 @@
       : zeilenZahl <= 4 ? '4' : zeilenZahl <= 6 ? '6' : 'viel';
     if (tab.dataset.autos !== autosBucket) tab.dataset.autos = autosBucket;
     const zusammen = kopfZeile + html + mpHtml + eoNpcHtml;
+    const mitBahnStat = raceState === 'finished' && !!raceWarBahnModus;
     tab.classList.toggle('ov-mit-strafe', mitStrafe);
+    tab.classList.toggle('ov-mit-bahnstat', mitBahnStat);
     // Die Mischungsfarbe steht als eigener Balken NEBEN der Zeile, weil sie eine Farbe und
     // keine Zahl ist. Sie wird hier eingesetzt, damit die Spaltenbreiten fest bleiben.
     if (tab._html !== zusammen) { tab._html = zusammen; tab.innerHTML = zusammen; } // v1.7.116: gegen den Cache vergleichen, nicht gegen das umkodierte innerHTML
@@ -8128,7 +8369,9 @@
     if (fuss) {
       fuss.textContent = 'Platz \u00b7 Runden \u00b7 Stopps \u00b7 Mischung'
         + (raceState === 'finished' ? '' : ' \u00b7 letzte')
-        + ' \u00b7 beste \u00b7 R\u00fcckstand \u00b7 Reifen und Stopps nur f\u00fcr das'
+        + ' \u00b7 beste \u00b7 R\u00fcckstand'
+        + (mitBahnStat ? ' \u00b7 ' + t('>10% = Runden mit >10% Fehllesungen · Abseits = Zeit jenseits der Bahn') : '')
+        + ' \u00b7 Reifen und Stopps nur f\u00fcr das'
         + ' eigene Auto simuliert'
         + (mitWo ? ' \u00b7 ' + t('Karte: Ring = nur online, hohl = NPC eines anderen, blass = dein Zwilling') : '');
     }

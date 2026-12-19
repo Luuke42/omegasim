@@ -140,6 +140,7 @@
     if ($('mp-info') && !$('mp-info').hidden && typeof mpiStop === 'function') { mpiStop(); return true; }
     // v1.9.31: ein grosses Bild (Strecke, Foto der Ausdruckstrecke) geht zuerst zu.
     if (typeof streckenbildOffen === 'function' && streckenbildOffen()) { streckenbildZu(); return true; }
+    if (typeof imQuickPopupOffen === 'function' && imQuickPopupOffen()) { imQuickPopupZu(); return true; }
     // v1.0.22: die Zurueck-Taste schliesst auch die Meisterschaft (vorher kam man nur ueber das Kreuz raus).
     if (typeof meisterOffen === 'function' && meisterOffen()) { meisterSchliessen(); return true; }
     const imEditor = document.body.classList.contains('track-fs');
@@ -176,6 +177,7 @@
     // v1.8.70: Farbwahl -> Fahrzeugwahl -> zu.
     if (typeof vfAutoPopupOffen === 'function' && vfAutoPopupOffen()) { vfAutoPopupZurueck(); return true; }
     if (typeof renntypPopupOffen === 'function' && renntypPopupOffen()) { renntypPopupZu(); return true; }   // v1.8.95
+    if (typeof imQuickPopupOffen === 'function' && imQuickPopupOffen()) { imQuickPopupZu(); return true; }
     // Challenge-Karte im Vollbild: Kreis verkleinert sie, statt die Unterseite zu schliessen.
     if (typeof chKarteVollOffen === 'function' && chKarteVollOffen()) {
       if (typeof chKarteVoll === 'function') chKarteVoll();

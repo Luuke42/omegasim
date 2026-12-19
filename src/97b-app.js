@@ -18,22 +18,23 @@
   // v0.8.127: die luuke42-Kopie hat ein eigenes Release (mit Download-Zaehler). Alle APK-Links
   // dort zeigen darauf, sobald es eines gibt - die GitHub-API sagt es (CORS erlaubt); bis dahin
   // und ohne Netz bleibt die Datei im Repo der Rueckfall.
+  // v1.9.80: Auf der Startseite nur noch im Android-Handy-Browser schlicht "App installieren".
+  // Am PC, auf iPhone/iPad, in der APK selbst und in ManyLaps bleibt der Link verborgen.
+  function homeApkSichtbar(ua) {
+    if (window.OMEGA_EDITION === 'manylaps') return false;
+    if (window.OMEGA_APP && window.OMEGA_APP.nativ) return false;
+    const s = ua === undefined ? String(navigator.userAgent || '') : String(ua || '');
+    if (/iPhone|iPad|iPod/i.test(s)) return false;
+    return /Android/i.test(s);
+  }
   (function apkLinkZeigen() {
-    if (window.OMEGA_EDITION === 'manylaps') return;   // v1.8.188
     const a = $('home-apk');
-    if (!a || (window.OMEGA_APP && window.OMEGA_APP.nativ)) return;
-    if (/iPhone|iPad|iPod/.test(navigator.userAgent)) return;
-    // v0.9.49: DIREKT aufs Release, ohne Rueckfrage bei der API. Der Rueckfall auf die Datei
-    // im Repo zaehlte nicht mit, und genau er griff oft: die GitHub-API erlaubt ohne Anmeldung
-    // 60 Abfragen je Stunde und Adresse (ein Uni- oder Firmennetz ist schnell darueber), und
-    // wer klickte, bevor die Antwort da war, bekam ebenfalls die Datei. Releases gibt es seit
-    // v0.9.6, der Rueckfall wird also nicht mehr gebraucht.
     if (/(^|\.)luuke42\.github\.io$/i.test(location.hostname)) {
       const info = $('app-apk-link');
-      a.href = 'https://github.com/Luuke42/omegasim/releases/latest/download/OmegaSim.apk';
+      if (a) a.href = 'https://github.com/Luuke42/omegasim/releases/latest/download/OmegaSim.apk';
       if (info) info.href = 'https://github.com/Luuke42/omegasim/releases/latest';
     }
-    a.hidden = false;
+    if (a) a.hidden = !homeApkSichtbar();
   })();
 
   (function appAnbinden() {

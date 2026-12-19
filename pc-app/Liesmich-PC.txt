@@ -1,0 +1,20 @@
+OmegaSim PC (Vulkan Forward+ & OpenXR VR)
+=========================================
+
+Starten:
+1. Dieses ZIP in einen eigenen Ordner entpacken.
+2. OmegaSimPC.exe starten.
+3. Taste U (oder Knopf "OmegaSim UI") druecken, um die gemeinsame Steuerung, Garage,
+   Bluetooth-Autoverbindung, Rallye und Online-Multiplayer im Browser-App-Modus zu oeffnen.
+
+VR (OpenXR):
+- Meta Quest Link, Virtual Desktop oder SteamVR starten und Headset verbinden.
+- In OmegaSimPC.exe F9 druecken (F8 zentriert die Sitzposition, C wechselt Cockpit/Verfolger/Zuschauer).
+
+Grafikprofile:
+- F10 schaltet live zwischen Hoch, Ultra, Cinematic (mit SDFGI) und VR 90Hz um.
+- F11 schaltet Vollbild um.
+
+Updates:
+- Web-Aenderungen (Physik, Autos, Strecken, Multiplayer, UI) laedt die PC-App beim Start
+  automatisch ueber app-update.json aus derselben Quelle wie die Android-APK.

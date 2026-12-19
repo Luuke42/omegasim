@@ -1,0 +1,172 @@
+{
+ "name": "Lancia Delta HF Integrale (1992)",
+ "kennung": "rally_delta",
+ "quelle": "\"1965-2002 Rally Cars\" (supercarmodels, Sketchfab); tools/rallye_autos.py",
+ "lizenz": "CC BY 4.0, siehe LIZENZ.txt",
+ "koordinaten": "m; +x links, +y oben, +z vorn",
+ "ecken": 2657,
+ "indizes": 8028,
+ "indexAb": 85024,
+ "schritt": 32,
+ "schatten": "shadow.png",
+ "lichter": {
+  "front": [
+   [
+    0.602,
+    0.513,
+    1.981,
+    0.13
+   ],
+   [
+    -0.602,
+    0.513,
+    1.981,
+    0.13
+   ]
+  ],
+  "rueck": [
+   [
+    0.602,
+    0.59,
+    -1.861,
+    0.12
+   ],
+   [
+    -0.602,
+    0.59,
+    -1.861,
+    0.12
+   ]
+  ],
+  "brems": [
+   [
+    0.602,
+    0.59,
+    -1.861,
+    0.15
+   ],
+   [
+    -0.602,
+    0.59,
+    -1.861,
+    0.15
+   ]
+  ]
+ },
+ "haube": {
+  "vor": 0.94,
+  "hoch": 1.02
+ },
+ "physik": {
+  "masse": 1120.0,
+  "schwerpunktHoehe": 0.48,
+  "radstand": 2.4618,
+  "a": 1.1817,
+  "b": 1.2801,
+  "vorderachse": 1.2309,
+  "hinterachse": -1.2309,
+  "laenge": 3.902,
+  "breite": 1.771,
+  "hoehe": 1.282,
+  "massenVerteilung": 0.65,
+  "lenkGrad": 31.0,
+  "bremsVorn": 0.62,
+  "cx": 0.38,
+  "stirnflaeche": 1.86,
+  "auftriebVorn": 0.14,
+  "auftriebHinten": 0.18,
+  "fluegelVorn": 0.08,
+  "fluegelHinten": 0.18,
+  "leerlauf": 1100.0,
+  "begrenzer": 7800.0,
+  "reifen": {
+   "vorn": {
+    "radius": 0.3049,
+    "breite": 0.2776,
+    "spur": 1.4411,
+    "bodenfreiheit": 0.05,
+    "mu": 1.15
+   },
+   "hinten": {
+    "radius": 0.3049,
+    "breite": 0.2776,
+    "spur": 1.4411,
+    "bodenfreiheit": 0.05,
+    "mu": 1.15
+   }
+  },
+  "feder": {
+   "vorn": {
+    "k": 48000.0,
+    "druck": 4200.0,
+    "zug": 5600.0,
+    "weg": 0.18,
+    "stab": 16000.0
+   },
+   "hinten": {
+    "k": 46000.0,
+    "druck": 4000.0,
+    "zug": 5400.0,
+    "weg": 0.19,
+    "stab": 14000.0
+   }
+  },
+  "gefedert": 985.6
+ },
+ "steckbrief": {
+  "charakter": {
+   "de": "Sechsfacher Marken-Weltmeister, neutraler Allrad auf jedem Untergrund",
+   "en": "Six-time WRC champion, balanced AWD composure on every surface",
+   "es": "Seis veces campeón del mundo, equilibrado en todo terreno"
+  },
+  "motor": {
+   "de": "2,0 l R4 16V Turbo (ca. 340 PS)",
+   "en": "2.0 L I4 16V Turbo (~340 hp)",
+   "es": "2,0 L L4 16V Turbo (~340 CV)"
+  }
+ },
+ "teile": [
+  {
+   "name": "alettone_geo #370553",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tex.webp",
+   "ecke0": 0,
+   "ecken": 76,
+   "index0": 0,
+   "indizes": 180
+  },
+  {
+   "name": "Lancia Delta",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tex.webp",
+   "ecke0": 76,
+   "ecken": 2089,
+   "index0": 180,
+   "indizes": 5928
+  },
+  {
+   "name": "L_front_wheel_geo #370500.002_hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tex.webp",
+   "ecke0": 2165,
+   "ecken": 246,
+   "index0": 6108,
+   "indizes": 960,
+   "achse": "hinten"
+  },
+  {
+   "name": "L_front_wheel_geo #370500.001_vorn",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tex.webp",
+   "ecke0": 2411,
+   "ecken": 246,
+   "index0": 7068,
+   "indizes": 960,
+   "achse": "vorn"
+  }
+ ]
+}

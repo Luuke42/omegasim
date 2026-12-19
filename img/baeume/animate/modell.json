@@ -3,15 +3,15 @@
  "titel": "Tree Animate",
  "texturen": [
   {
-   "datei": "branch.png",
+   "datei": "branch.webp",
    "wdh": false
   },
   {
-   "datei": "leaf.png",
+   "datei": "leaf.webp",
    "wdh": false
   },
   {
-   "datei": "bark.jpg",
+   "datei": "bark.webp",
    "wdh": true
   }
  ],

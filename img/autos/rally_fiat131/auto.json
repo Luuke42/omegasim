@@ -1,0 +1,162 @@
+{
+ "name": "Fiat 131 Abarth Rally (1978)",
+ "kennung": "rally_fiat131",
+ "quelle": "\"1965-2002 Rally Cars\" (supercarmodels, Sketchfab); tools/rallye_autos.py",
+ "lizenz": "CC BY 4.0, siehe LIZENZ.txt",
+ "koordinaten": "m; +x links, +y oben, +z vorn",
+ "ecken": 2077,
+ "indizes": 6282,
+ "indexAb": 66464,
+ "schritt": 32,
+ "schatten": "shadow.png",
+ "lichter": {
+  "front": [
+   [
+    0.598,
+    0.465,
+    1.808,
+    0.13
+   ],
+   [
+    -0.598,
+    0.465,
+    1.808,
+    0.13
+   ]
+  ],
+  "rueck": [
+   [
+    0.598,
+    0.535,
+    -2.131,
+    0.12
+   ],
+   [
+    -0.598,
+    0.535,
+    -2.131,
+    0.12
+   ]
+  ],
+  "brems": [
+   [
+    0.598,
+    0.535,
+    -2.131,
+    0.15
+   ],
+   [
+    -0.598,
+    0.535,
+    -2.131,
+    0.15
+   ]
+  ]
+ },
+ "haube": {
+  "vor": 0.92,
+  "hoch": 1.01
+ },
+ "physik": {
+  "masse": 980.0,
+  "schwerpunktHoehe": 0.47,
+  "radstand": 2.4352,
+  "a": 1.315,
+  "b": 1.1202,
+  "vorderachse": 1.2176,
+  "hinterachse": -1.2176,
+  "laenge": 3.999,
+  "breite": 1.758,
+  "hoehe": 1.162,
+  "massenVerteilung": 0.65,
+  "lenkGrad": 31.0,
+  "bremsVorn": 0.62,
+  "cx": 0.38,
+  "stirnflaeche": 1.67,
+  "auftriebVorn": 0.14,
+  "auftriebHinten": 0.18,
+  "fluegelVorn": 0.08,
+  "fluegelHinten": 0.18,
+  "leerlauf": 1100.0,
+  "begrenzer": 7800.0,
+  "reifen": {
+   "vorn": {
+    "radius": 0.2996,
+    "breite": 0.2523,
+    "spur": 1.5128,
+    "bodenfreiheit": 0.05,
+    "mu": 1.15
+   },
+   "hinten": {
+    "radius": 0.2996,
+    "breite": 0.2523,
+    "spur": 1.5128,
+    "bodenfreiheit": 0.05,
+    "mu": 1.15
+   }
+  },
+  "feder": {
+   "vorn": {
+    "k": 48000.0,
+    "druck": 4200.0,
+    "zug": 5600.0,
+    "weg": 0.18,
+    "stab": 16000.0
+   },
+   "hinten": {
+    "k": 46000.0,
+    "druck": 4000.0,
+    "zug": 5400.0,
+    "weg": 0.19,
+    "stab": 14000.0
+   }
+  },
+  "gefedert": 862.4
+ },
+ "steckbrief": {
+  "charakter": {
+   "de": "Leichtes kantiges Hecktriebler-Coupé mit gutmütigen Querwinkeln",
+   "en": "Nimble classic RWD boxer coupe with progressive slip angles",
+   "es": "Coupé clásico ligero de propulsión trasera muy noble"
+  },
+  "motor": {
+   "de": "2,0 l R4 16V DOHC (ca. 235 PS)",
+   "en": "2.0 L I4 16V DOHC (~235 hp)",
+   "es": "2,0 L L4 16V DOHC (~235 CV)"
+  }
+ },
+ "teile": [
+  {
+   "name": "Fiat 131",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tex.webp",
+   "ecke0": 0,
+   "ecken": 1585,
+   "index0": 0,
+   "indizes": 4362
+  },
+  {
+   "name": "L_front_wheel_geo #370648.001_hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tex.webp",
+   "ecke0": 1585,
+   "ecken": 246,
+   "index0": 4362,
+   "indizes": 960,
+   "achse": "hinten"
+  },
+  {
+   "name": "L_front_wheel_geo #370648_vorn",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tex.webp",
+   "ecke0": 1831,
+   "ecken": 246,
+   "index0": 5322,
+   "indizes": 960,
+   "achse": "vorn"
+  }
+ ]
+}

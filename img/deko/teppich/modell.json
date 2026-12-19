@@ -1,0 +1,91 @@
+{
+ "v": 2,
+ "titel": "Rollrennstrecken-Teppich 1:50 Miniatur-Props",
+ "texturen": [
+  {
+   "datei": "atlas.webp",
+   "wdh": false
+  }
+ ],
+ "normal": "atlas_n.webp",
+ "varianten": 8,
+ "teile": [
+  {
+   "name": "Teppich_Laubbaum",
+   "variante": 0,
+   "tex": 0,
+   "ecke0": 0,
+   "ecken": 775,
+   "index0": 0,
+   "indizes": 1980
+  },
+  {
+   "name": "Teppich_Tanne",
+   "variante": 1,
+   "tex": 0,
+   "ecke0": 775,
+   "ecken": 473,
+   "index0": 1980,
+   "indizes": 1092
+  },
+  {
+   "name": "Teppich_Busch",
+   "variante": 2,
+   "tex": 0,
+   "ecke0": 1248,
+   "ecken": 328,
+   "index0": 3072,
+   "indizes": 924
+  },
+  {
+   "name": "Teppich_Rennbande",
+   "variante": 3,
+   "tex": 0,
+   "ecke0": 1576,
+   "ecken": 294,
+   "index0": 3996,
+   "indizes": 828
+  },
+  {
+   "name": "Teppich_Reifenstapel",
+   "variante": 4,
+   "tex": 0,
+   "ecke0": 1870,
+   "ecken": 2376,
+   "index0": 4824,
+   "indizes": 8232
+  },
+  {
+   "name": "Teppich_Streckenposten",
+   "variante": 5,
+   "tex": 0,
+   "ecke0": 4246,
+   "ecken": 408,
+   "index0": 13056,
+   "indizes": 888
+  },
+  {
+   "name": "Teppich_Boxenzelt",
+   "variante": 6,
+   "tex": 0,
+   "ecke0": 4654,
+   "ecken": 486,
+   "index0": 13944,
+   "indizes": 924
+  },
+  {
+   "name": "Teppich_Pylonen",
+   "variante": 7,
+   "tex": 0,
+   "ecke0": 5140,
+   "ecken": 345,
+   "index0": 14868,
+   "indizes": 684
+  }
+ ],
+ "ecken": 5485,
+ "indizes": 15552,
+ "indexAb": 175520,
+ "autor": "OmegaSim",
+ "lizenz": "AGPL-3.0"
+}

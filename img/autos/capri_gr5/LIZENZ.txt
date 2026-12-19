@@ -1,0 +1,12 @@
+Ford Capri Zakspeed Gr. 5 (img/autos/capri_gr5/) - Modell fuer die virtuelle Fahrt in OmegaSim
+
+"Ford Capri Group B" (https://sketchfab.com/3d-models/ford-capri-group-b-a8821371a98a4ccbad0beee12fd4f3e9)
+by Tiaan.Pretorius (https://sketchfab.com/Tiaan.Pretorius) is licensed under Creative Commons Attribution 4.0
+International (CC BY 4.0), http://creativecommons.org/licenses/by/4.0/
+
+Aenderungen (OmegaSim, 18.12.2026):
+- Aus source/ford_capri_group_b.glb konvertiert mit tools/capri_auto.py (auto.json, auto.bin) sowie
+  Performance-Fassung (auto_perf.json, auto_perf.bin, k16).
+- Texturen als kompakte WebP gespeichert (hoechstens 1024 px), gestaffelte Raeder normiert,
+  Bodenschatten (shadow.png) und Vorschaubild (vorschau.webp) neu gerendert.
+- Markenfreie Mampe- und D&W-inspirierte Rennlackierungen erzeugt mit tools/capri_livree.py.

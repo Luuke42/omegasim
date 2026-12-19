@@ -280,7 +280,7 @@
     const an = $('im-druck-an'), nameEl = $('im-druck-name'), datei = $('im-foto-datei');
     if (nameEl) { try { nameEl.value = imDruckNameNorm(localStorage.getItem(IM_DRUCK_STORE)); } catch (e) { /* privat */ } }
     if (an) an.addEventListener('change', () => { an.dataset.hand = imIstEchtAusdruck() ? 'druck' : 'sonst'; imZeichnen(); });
-    if ($('setting-ontrack')) $('setting-ontrack').addEventListener('change', () => imZeichnen());
+    if ($('setting-ontrack')) $('setting-ontrack').addEventListener('change', () => { if (im.an) imInfoLokalNachziehen(); imZeichnen(); });
     const waehlen = () => { if (datei) { datei.value = ''; datei.click(); } };
     kn('im-foto-knopf', waehlen);
     kn('im-in-foto', waehlen);

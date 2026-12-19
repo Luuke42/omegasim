@@ -238,18 +238,55 @@
   // Rangliste aus Sicht dieses Geraets: Spieler auf derselben Strecke (Schluessel sk) werden gewertet, die anderen stehen
   // darunter mit "andere Strecke" (Zeiten nicht vergleichbar). Rennen: Runden, dann Gesamtzeit; Training/Qualifying:
   // beste Runde. Abstand zum Ersten in s, bei weniger Runden in Runden.
-  function imStandZeilen(spieler, meinSk, modus, nr, meinPid) {
-    const zeilen = (spieler || []).map((p, i) => {
+  function imStandZeilen(spieler, meinSk, modus, nr, meinPid, extraAutos) {
+    const hatExtra = Array.isArray(extraAutos) && extraAutos.length > 0;
+    const nurZusatzByPid = {};
+    const spielerByPid = {};
+    if (hatExtra) {
+      for (const a of extraAutos) {
+        if (a && a.pid !== undefined && a.nurZusatz) nurZusatzByPid[String(a.pid)] = true;
+      }
+    }
+    const zeilen = [];
+    (spieler || []).forEach((p, i) => {
+      if (hatExtra && p && p.pid !== undefined) spielerByPid[String(p.pid)] = { p, ord: i * 16 };
       const s = imStandVon(p, nr) || {};
+      if (hatExtra && p && p.pid !== undefined && nurZusatzByPid[String(p.pid)] && !(s.n > 0 || s.f)) return;
       const info = p.info || {};
       const istV = info.m === 'v';
       const autoRoh = s.a || info.a || '';
-      return { pid: p.pid, name: p.name || '?', m: istV ? 'v' : 'r', ich: p.pid === meinPid,
-               auto: imAutoKurzName(autoRoh, istV),
-               anders: !(meinSk && info.sk && info.sk === meinSk), n: s.n || 0, z: Number.isFinite(s.z) ? s.z : null,
-               l: Number.isFinite(s.l) ? s.l : null, b: Number.isFinite(s.b) ? s.b : null, f: !!s.f, g: !!s.g,
-               aktiv: imAktiv(p), ord: i, rang: null, abstand: '' };
+      zeilen.push({
+        pid: p.pid, name: p.name || '?', m: istV ? 'v' : 'r', ich: p.pid === meinPid,
+        auto: imAutoKurzName(autoRoh, istV),
+        anders: !(meinSk && info.sk && info.sk === meinSk), n: s.n || 0, z: Number.isFinite(s.z) ? s.z : null,
+        l: Number.isFinite(s.l) ? s.l : null, b: Number.isFinite(s.b) ? s.b : null, f: !!s.f, g: !!s.g,
+        aktiv: imAktiv(p), ord: hatExtra ? i * 16 : i, rang: null, abstand: '',
+      });
     });
+    if (hatExtra) {
+      extraAutos.forEach((a, idx) => {
+        if (!a || a.pid === undefined) return;
+        const eintrag = spielerByPid[String(a.pid)];
+        if (!eintrag || !eintrag.p) return;
+        const p = eintrag.p;
+        const info = p.info || {};
+        const istV = info.m === 'v';
+        const autoNm = String(a.name || '').trim() || ('Auto ' + ((a.slot || 0) + 1));
+        zeilen.push({
+          pid: p.pid, name: p.name || '?', m: istV ? 'v' : 'r', ich: p.pid === meinPid,
+          auto: autoNm, zusatzAuto: true,
+          anders: !(meinSk && info.sk && info.sk === meinSk),
+          n: Number(a.runden) || 0,
+          z: a.summe > 0 ? a.summe : null,
+          l: a.letzte > 0 ? a.letzte : null,
+          b: a.beste > 0 ? a.beste : null,
+          f: !!a.fertig, g: false,
+          aktiv: p.pid === meinPid || imAktiv(p),
+          ord: eintrag.ord + 1 + ((a.slot !== undefined ? a.slot : idx) & 15),
+          rang: null, abstand: '',
+        });
+      });
+    }
     const nachZeit = (a, b) => (a === null ? Infinity : a) - (b === null ? Infinity : b);
     const ordnen = imIstTraining(modus)
       ? (a, b) => nachZeit(a.b, b.b) || a.ord - b.ord
@@ -1268,6 +1305,7 @@
     imP2p.hostPid = '';
     if (im.timer) { clearTimeout(im.timer); im.timer = null; }
     imPosTakt();
+    if (typeof eoAutoZuruecksetzen === 'function') eoAutoZuruecksetzen();
     if (typeof autoGelb !== 'undefined' && autoGelb) autoGelb.fremd = '';
     imSpeichern();
     imZeichnen();
@@ -1610,7 +1648,8 @@
     return { r: String(im.rennen.nr), n: e ? e.laps : 0, z: e && Number.isFinite(e.summe) ? Math.round(e.summe) : null,
              l: e && e.letzte ? Math.round(e.letzte * 1000) : null, b: besteMs,
              f: raceState === 'finished' && im.rennen.gestartet ? 1 : 0, g: imGelbFeld(),
-             pt: im.rennen.pt || 'v', a: imStandAutoAktualisieren(besteMs), p: eoNpcInProben(p) };
+             pt: im.rennen.pt || 'v', a: imStandAutoAktualisieren(besteMs),
+             p: (typeof eoAutoInProben === 'function' ? eoAutoInProben(eoNpcInProben(p)) : eoNpcInProben(p)) };
   }
   async function imTakt() {
     im.timer = null;
@@ -1630,6 +1669,7 @@
           imPlanGeaendert();
         }
       }
+      if (im.rennen && imP2pHatOffene() && typeof eoAutoSendenP2p === 'function') eoAutoSendenP2p(false);
       const s = imStandJetzt();
       if (s && imP2pHatOffene()) {
         // v1.8.162: Runden/Zeiten/Gelb/Ziel sofort ueber den zuverlaessigen P2P-Kanal schicken (Host verteilt weiter).
@@ -1702,8 +1742,8 @@
     const ich = (im.raum.spieler || []).find((x) => x && x.pid === im.pid);
     if (ich) ich.info = Object.assign({}, ich.info || {}, info);
     if (imCf.aktiv) {
-      imCf.lastInfoKey = JSON.stringify(info);
-      imCfSenden({ t: 'info', info });
+      if (imCfSenden({ t: 'info', info })) imCf.lastInfoKey = JSON.stringify(info);
+      else imCf.lastInfoKey = '';
     } else if (imP2pHatOffene()) {
       imP2pEvtAlle({ t: 'info', pid: im.pid, info });
     }
@@ -1863,12 +1903,20 @@
       neu.forEach((p) => { if (p.pid !== im.pid) showHudToast(t('Neu im Raum') + ': ' + p.name); });
     }
     if (!imIstHost() && raum.plan) imStreckeUebernehmen(raum.plan, false);
+    if (typeof imIstEchtAusdruck === 'function' && imIstEchtAusdruck() && typeof imDruckRaumName === 'function' && imDruckRaumName()) {
+      const ich = (raum.spieler || []).find((x) => x && x.pid === im.pid);
+      const zielSk = imDruckSk(imDruckRaumName());
+      if (ich && (!ich.info || ich.info.sk !== zielSk || ich.info.c)) imInfoLokalNachziehen();
+    }
     imStartPruefen(raum, p2pStart);
     imEndePruefen(raum);
     imZielPruefen(raum);
     imGelbPruefen(raum);
     imMeisterAusRaum(raum);
     imGeisterAktualisieren(raum);
+    if (im.rennen) {
+      for (const p of (raum.spieler || [])) imStandCacheMerken(p);
+    }
     imP2pSync(raum);
     imZeichnen();
   }
@@ -1942,6 +1990,8 @@
                   pt: (typeof fahrModusVirtuell === 'function' && fahrModusVirtuell()) ? 'v' : 'r',
                   gestartet: false, nachstieg: true };
     im.posPuffer = [];
+    if (typeof imCf !== 'undefined' && imCf) imCf.lastStandKey = '';
+    if (typeof eoAutoZuruecksetzen === 'function') eoAutoZuruecksetzen();
     const ok = (im.uebernehmen || imRennenUebernehmen)(imPlanAuspacken(raum.plan), lokal, { nachstieg: true });
     if (ok === false) { im.rennen = null; return false; }
     im.rennen.gestartet = true;
@@ -1962,6 +2012,8 @@
     im.rennen = { nr: st.nr, at: st.at, lokal, hat: (p2pStart && Number.isFinite(p2pStart.hat)) ? p2pStart.hat : null,
                   p2pStart: hatP2p, pt: (typeof fahrModusVirtuell === 'function' && fahrModusVirtuell()) ? 'v' : 'r', gestartet: false };
     im.posPuffer = [];
+    if (typeof imCf !== 'undefined' && imCf) imCf.lastStandKey = '';
+    if (typeof eoAutoZuruecksetzen === 'function') eoAutoZuruecksetzen();
     const ok = (im.uebernehmen || imRennenUebernehmen)(imPlanAuspacken(raum.plan), lokal);
     if (ok === false) { im.rennen = null; return false; }
     im.rennen.gestartet = true;
@@ -2216,7 +2268,20 @@
   // Rennende fuer alle (wie mpZielPruefen): im Rundenrennen hat ein anderer das Ziel -> hier letzte Runde.
   function imZielPruefen(raum) {
     if (!im.rennen || typeof raceState === 'undefined' || raceState !== 'racing' || raceMode !== 'laps') return;
-    const fertig = (raum.spieler || []).find((p) => p.pid !== im.pid && imAktiv(p) && (imStandVon(p, im.rennen.nr) || {}).n >= raceLimit);
+    let fertig = (raum.spieler || []).find((p) => p.pid !== im.pid && imAktiv(p) && (imStandVon(p, im.rennen.nr) || {}).n >= raceLimit);
+    if (!fertig && typeof eoAutoStandListe === 'function') {
+      const meins = imStrecke();
+      const autoZiel = eoAutoStandListe().find((a) => {
+        if (!a || String(a.pid) === String(im.pid) || !(a.runden >= raceLimit)) return false;
+        const p = (raum.spieler || []).find((x) => x && String(x.pid) === String(a.pid));
+        if (!p || !imAktiv(p)) return false;
+        return typeof eoStreckePasst === 'function' ? eoStreckePasst(meins, p.info || {}) : (!!meins.c && (p.info || {}).c === meins.c);
+      });
+      if (autoZiel) {
+        const p = (raum.spieler || []).find((x) => x && String(x.pid) === String(autoZiel.pid));
+        fertig = { name: (p && p.name) || autoZiel.name || '' };
+      }
+    }
     if (!fertig) return;
     raceState = 'finishing';
     if ($('race-status')) $('race-status').textContent = t('Ein Mitspieler ist im Ziel, laufende Runde zählt noch');
@@ -2247,9 +2312,16 @@
       const vorhanden = im.geister[p.pid];
       const p2pFrisch = vorhanden && vorhanden.p2pAt && (mono - vorhanden.p2pAt) < 2500;
       const hatServerProben = !!(s && s.p && s.p.length);
-      const streckePasst = !!meins.c && info.c === meins.c;
+      const streckePasst = typeof eoStreckePasst === 'function' ? eoStreckePasst(meins, info) : (!!meins.c && info.c === meins.c);
       const zuschauerPasst = imIstZuschauer() && (streckePasst || !info.c || info.m === 'v');
-      if ((!hatServerProben && !p2pFrisch) || (!streckePasst && !zuschauerPasst)) continue;
+      if (hatServerProben && (streckePasst || zuschauerPasst) && typeof eoAutoIstPaket === 'function' && typeof eoAutoEmpfang === 'function') {
+        s.p.filter(eoAutoIstPaket).forEach((q) => eoAutoEmpfang(p, q, jetzt));
+      }
+      const nurBahnProben = !meins.c || !hatServerProben ? [] : s.p.filter((q) => typeof eoAutoIstPaket !== 'function' || !eoAutoIstPaket(q));
+      const hatBahnProben = nurBahnProben.length > 0;
+      const bahnStreckePasst = !!meins.c && info.c === meins.c;
+      const bahnZuschauerPasst = imIstZuschauer() && (bahnStreckePasst || !info.c || info.m === 'v');
+      if ((!hatBahnProben && !p2pFrisch) || (!bahnStreckePasst && !bahnZuschauerPasst)) continue;
       const g = vorhanden || (im.geister[p.pid] = imGeistNeu(p.pid));
       da[p.pid] = true;
       g.echt = (s && s.pt) ? (s.pt === 'r') : (info.m === 'r');
@@ -2258,11 +2330,11 @@
       const periode = g.echt ? Math.max(1, meins.n) : 1;
       // v1.8.171: Solange direkte P2P-Proben frisch eintreffen, langsame Server-Relais-Proben ignorieren (eigene Uhr,
       // wuerde den P2P-Puffer sonst vergiften). Bei P2P-Ausfall sauber auf Server-Uhr umschalten (anz bleibt glatt).
-      if (!p2pFrisch && hatServerProben) {
+      if (!p2pFrisch && hatBahnProben) {
         if (g.p2pClock) { g.p2pClock = false; g.proben.length = 0; g.lags.length = 0; }
         // v1.9.32: NPC-Pakete des Mitspielers (negative Zeit) liegen in derselben Liste (97f-online-npcs.js).
-        s.p.filter(eoNpcIstPaket).forEach((q) => eoNpcEmpfang(p, q, jetzt, false));
-        imGeistFuettern(g, s.p.filter((q) => !eoNpcIstPaket(q)).map(imSampleDecode), periode, jetzt);
+        nurBahnProben.filter(eoNpcIstPaket).forEach((q) => eoNpcEmpfang(p, q, jetzt, false));
+        imGeistFuettern(g, nurBahnProben.filter((q) => !eoNpcIstPaket(q)).map(imSampleDecode), periode, jetzt);
       }
     }
     Object.keys(im.geister).forEach((pid) => { if (!da[pid]) delete im.geister[pid]; });
@@ -3317,7 +3389,7 @@
   }
   function imP2pStandSenden(s) {
     if (!s || !im.pid) return;
-    const kurz = { r: s.r, n: s.n, z: s.z, l: s.l, b: s.b, f: s.f, g: s.g, pt: s.pt };
+    const kurz = { r: s.r, n: s.n, z: s.z, l: s.l, b: s.b, f: s.f, g: s.g, pt: s.pt, a: s.a };
     imP2pEvtAlle({ t: 'stand', pid: im.pid, s: kurz });
   }
   // v1.8.171/v1.8.183: direkt nach vfSpielerSchritt gerufen -> sendet ohne Timer-Wartezeit (CF EU-WS 33 ms / WebRTC 20 ms).
@@ -3381,6 +3453,11 @@
     const p = (im.raum.spieler || []).find((x) => x && x.pid === senderPid);
     if (!p) return false;
     const meins = imStrecke(), info = p.info || {};
+    if (typeof eoAutoIstPaket === 'function' && eoAutoIstPaket(sampleArr)) {
+      const passt = typeof eoStreckePasst === 'function' ? eoStreckePasst(meins, info) : (!!meins.c && info.c === meins.c);
+      if (!imIstZuschauer() && !passt) return false;
+      return typeof eoAutoEmpfang === 'function' ? eoAutoEmpfang(p, sampleArr, imP2pJetzt()) : false;
+    }
     if (!imIstZuschauer() && (!meins.c || info.c !== meins.c)) return false;
     if (eoNpcIstPaket(sampleArr)) return eoNpcEmpfang(p, sampleArr, imP2pJetzt(), true);   // v1.9.32: NPC des Mitspielers (97f)
     const dec = imSampleDecode(sampleArr);
@@ -3527,9 +3604,8 @@
       if (sp) {
         sp.s = Object.assign(sp.s || {}, m.s);
         sp.alter = 0;
-        imZielPruefen(im.raum);
-        imGelbPruefen(im.raum);
-        imStandZeichnen();
+        imStandCacheMerken(sp);
+        imStandNachEmpfang();
       }
       return;
     }
@@ -4206,7 +4282,8 @@
     let html = '';
     if (imAktivRennen && im.raum) {
       const plan = im.raum.plan || {};
-      const z = imStandZeilen(im.raum.spieler, imStrecke().sk, plan.modus, im.rennen.nr, im.pid);
+      const extra = typeof eoAutoStandListe === 'function' ? eoAutoStandListe() : [];
+      const z = imStandZeilen(im.raum.spieler, imStrecke().sk, plan.modus, im.rennen.nr, im.pid, extra);
       const zeigAuto = imAutosUnterscheiden(z);
       const maxSp = Number(im.raum.max) || 8;
       const kopfRechts = im.code + ' · ' + z.length + '/' + maxSp;
@@ -4217,7 +4294,7 @@
             ? (r.b ? imZeit(r.b) : (r.n > 0 ? r.n + ' ' + t('Rd.') : '–'))
             : ((r.f ? '🏁 ' : (r.g ? '⚑ ' : '')) + (r.abstand || (r.b ? imZeit(r.b) : (r.n > 0 ? r.n + ' ' + t('Rd.') : '–'))));
           const links = (r.rang ? r.rang + '. ' : '') + r.name;
-          const autoHtml = zeigAuto && r.auto ? '<span class="vf-mp-auto">' + imEsc(r.auto) + '</span>' : '';
+          const autoHtml = (zeigAuto || r.zusatzAuto) && r.auto ? '<span class="vf-mp-auto">' + imEsc(r.auto) + '</span>' : '';
           return '<div class="vf-z vf-mp-spieler' + (r.ich ? ' vf-mp-ich' : '') + (r.aktiv ? '' : ' vf-mp-blass') + '">'
             + '<span>' + imEsc(links) + autoHtml + '</span><span>' + imEsc(wert) + '</span></div>';
         }).join('');
@@ -4234,6 +4311,44 @@
       listeEl.innerHTML = html;
     }
     imVfHudSync();
+  }
+  function imStandCacheMerken(p) {
+    if (!im.rennen || !p || !p.pid || String(p.pid) === String(im.pid)) return;
+    if (typeof eoRundenMitCache !== 'function' || typeof eoRennenCacheKey !== 'function' || typeof eoStreckePasst !== 'function') return;
+    const meins = imStrecke(), info = p.info || {};
+    if (!eoStreckePasst(meins, info)) return;
+    const s = imStandVon(p, im.rennen.nr);
+    if (!s) return;
+    const tmp = { laps: [], vorlauf: 0, rundenN: 0, letzteMs: 0, besteMs: 0 };
+    eoRundenMitCache(tmp, eoRennenCacheKey('im', 'im:' + p.pid), s.n, s.z, s.l, s.b);
+  }
+  function imStandNachEmpfang() {
+    if (!im.raum) return;
+    imZielPruefen(im.raum);
+    imGelbPruefen(im.raum);
+    imStandZeichnen();
+    if ((typeof vfAktiv !== 'function' || !vfAktiv()) && typeof raceState !== 'undefined' && raceState === 'finished') {
+      if (typeof ovScreenRender === 'function') ovScreenRender();
+      if (typeof renderRaceResults === 'function') renderRaceResults();
+      if (typeof renderPositionPlot === 'function') renderPositionPlot();
+    }
+  }
+  function imRundeGefahren() {
+    if (!im.an || !im.rennen) return;
+    if (imCf.aktiv && imCfIstOffen()) {
+      imCfStandSendenJetzt(true);
+      return;
+    }
+    if (imP2pHatOffene()) {
+      const s = imStandJetzt();
+      if (s) {
+        const ich = im.raum && (im.raum.spieler || []).find((x) => x && x.pid === im.pid);
+        if (ich) { ich.s = Object.assign(ich.s || {}, s); ich.alter = 0; }
+        imP2pStandSenden(s);
+        imStandZeichnen();
+      }
+      if (typeof eoAutoSendenP2p === 'function') eoAutoSendenP2p(true);
+    }
   }
   function imStandZeichnen() {
     const el = $('im-stand');
@@ -4262,15 +4377,16 @@
     let tabHtml = '';
     if (imAktivRennen) {
       const plan = im.raum.plan || {};
-      const z = imStandZeilen(im.raum.spieler, imStrecke().sk, plan.modus, im.rennen.nr, im.pid);
+      const extra = typeof eoAutoStandListe === 'function' ? eoAutoStandListe() : [];
+      const z = imStandZeilen(im.raum.spieler, imStrecke().sk, plan.modus, im.rennen.nr, im.pid, extra);
       const zeigAuto = imAutosUnterscheiden(z);
       tabHtml = '<table>'
         + z.map((r) => {
-          const g = !r.ich && im.geister ? im.geister[r.pid] : null;
+          const g = !r.ich && !r.zusatzAuto && im.geister ? im.geister[r.pid] : null;
           const abseits = !!(g && g.echt && g.mehr && g.abseits && !r.f);
           return '<tr class="' + (r.ich ? 'im-ich' : '') + (r.aktiv ? '' : ' im-blass') + '"><td>' + (r.rang || '') + '</td><td>' + IM_SYMBOL[r.m] + '</td>'
             + '<td class="im-n">' + imEsc(r.name)
-            + (zeigAuto && r.auto ? ' <span class="im-stand-auto">' + imEsc(r.auto) + '</span>' : '')
+            + ((zeigAuto || r.zusatzAuto) && r.auto ? ' <span class="im-stand-auto">' + imEsc(r.auto) + '</span>' : '')
             + (r.anders ? ' <i>' + imEsc(t('andere Strecke')) + '</i>' : (abseits ? ' <i>' + imEsc(t('Neben der Bahn')) + '</i>' : ''))
             + '</td><td>' + r.n + '</td><td>' + imEsc(r.abstand) + '</td>'
             + '<td>' + imZeit(r.l) + '</td><td>' + imZeit(r.b) + '</td><td>' + (r.f ? '🏁' : (r.g ? '<b class="im-gelb">⚑</b>' : '')) + '</td></tr>';
@@ -4665,7 +4781,38 @@
     if (offen && !imCf.standTimer) imCf.standTimer = setInterval(imCfStandTakt, IM_CF_STAND_MS);
     if (!offen && imCf.standTimer) { clearInterval(imCf.standTimer); imCf.standTimer = null; }
   }
-  function imCfStandTakt() {
+  function imCfStandSendenJetzt(sofort) {
+    if (!im.an || !im.rennen || !imCfIstOffen()) return;
+    let e = null;
+    try { e = mpEigenerStand(); } catch (x) { e = null; }
+    const besteMs = e && e.beste ? Math.round(e.beste * 1000) : null;
+    const s = {
+      r: String(im.rennen.nr),
+      n: e ? e.laps : 0,
+      z: e && Number.isFinite(e.summe) ? Math.round(e.summe) : null,
+      l: e && e.letzte ? Math.round(e.letzte * 1000) : null,
+      b: besteMs,
+      f: raceState === 'finished' && im.rennen.gestartet ? 1 : 0,
+      g: imGelbFeld(),
+      pt: im.rennen.pt || (imVirtuell() ? 'v' : 'r'),
+      a: imStandAutoAktualisieren(besteMs)
+    };
+    // RoomDO verteilt 'stand' mit exceptWs: eigenen Stand im lokalen Raum direkt nachziehen.
+    const ich = im.raum && (im.raum.spieler || []).find((x) => x && x.pid === im.pid);
+    if (ich) {
+      ich.s = Object.assign(ich.s || {}, s);
+      ich.alter = 0;
+    }
+    const key = JSON.stringify(s);
+    const geaendert = key !== imCf.lastStandKey;
+    if (sofort || geaendert || imImRennen()) {
+      imCf.lastStandKey = key;
+      imCfSenden({ t: 'stand', s });
+    }
+    if (sofort || geaendert) imStandZeichnen();
+    if (typeof eoAutoSendenCf === 'function') eoAutoSendenCf(!!sofort);
+  }
+  function imCfStandTakt(sofort) {
     if (!im.an || !imCfIstOffen()) return;
     imFotoPruefen(im.raum);   // v1.9.31
     // Host-Aenderungen im Menue live ueber WebSocket in die Lobby schieben (0 HTTP-Polls).
@@ -4683,32 +4830,11 @@
     try {
       const info = imInfo(), infoJ = JSON.stringify(info);
       if (info && infoJ !== imCf.lastInfoKey) {
-        imCf.lastInfoKey = infoJ;
-        imCfSenden({ t: 'info', info });
+        if (imCfSenden({ t: 'info', info })) imCf.lastInfoKey = infoJ;
       }
     } catch (e) { /* egal */ }
-    // Laufendes Rennen: kompakten Rennstand (Runden, Zeiten, Ziel, Gelb, pt) senden.
-    if (im.rennen) {
-      let e = null;
-      try { e = mpEigenerStand(); } catch (x) { e = null; }
-      const besteMs = e && e.beste ? Math.round(e.beste * 1000) : null;
-      const s = {
-        r: String(im.rennen.nr),
-        n: e ? e.laps : 0,
-        z: e && Number.isFinite(e.summe) ? Math.round(e.summe) : null,
-        l: e && e.letzte ? Math.round(e.letzte * 1000) : null,
-        b: besteMs,
-        f: raceState === 'finished' && im.rennen.gestartet ? 1 : 0,
-        g: imGelbFeld(),
-        pt: im.rennen.pt || (imVirtuell() ? 'v' : 'r'),
-        a: imStandAutoAktualisieren(besteMs)
-      };
-      const key = JSON.stringify(s);
-      if (key !== imCf.lastStandKey || imImRennen()) {
-        imCf.lastStandKey = key;
-        imCfSenden({ t: 'stand', s });
-      }
-    }
+    // Laufendes Rennen: kompakten Rennstand (Runden, Zeiten, Ziel, Gelb, pt) und Zusatzautos senden.
+    if (im.rennen) imCfStandSendenJetzt(!!sofort);
   }
   function imCfReconnectPlanen() {
     if (imCf.geschlossen || !im.an || !imCf.aktiv || imCf.reconnTimer) return;
@@ -4806,6 +4932,7 @@
       im.zuletztOk = Date.now();
       imCfPingBurst();
       imCfTakte();
+      imCfStandTakt(true);
       imZeichnen();
     };
     ws.onmessage = (ev) => {
@@ -4887,6 +5014,11 @@
     const p = (im.raum.spieler || []).find((x) => x && x.pid === senderPid);
     if (!p) return false;
     const meins = imStrecke(), info = p.info || {};
+    if (typeof eoAutoIstPaket === 'function' && eoAutoIstPaket(sampleArr)) {
+      const passt = typeof eoStreckePasst === 'function' ? eoStreckePasst(meins, info) : (!!meins.c && info.c === meins.c);
+      if (!imIstZuschauer() && !passt) return false;
+      return typeof eoAutoEmpfang === 'function' ? eoAutoEmpfang(p, sampleArr, imCfJetzt()) : false;
+    }
     if (!imIstZuschauer() && (!meins.c || info.c !== meins.c)) return false;
     if (eoNpcIstPaket(sampleArr)) return eoNpcEmpfang(p, sampleArr, imCfJetzt(), true);   // v1.9.32: NPC des Mitspielers (97f)
     const dec = imSampleDecode(sampleArr);
@@ -4962,9 +5094,8 @@
       if (sp) {
         sp.s = Object.assign(sp.s || {}, m.s);
         sp.alter = 0;
-        imZielPruefen(im.raum);
-        imGelbPruefen(im.raum);
-        imStandZeichnen();
+        imStandCacheMerken(sp);
+        imStandNachEmpfang();
       }
       return;
     }

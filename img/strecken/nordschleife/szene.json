@@ -3,7 +3,7 @@
  "titel": "Nürburgring Nordschleife Szenerie",
  "texturen": [
   {
-   "datei": "palette.png",
+   "datei": "nordschleife_hero_ao.webp",
    "wdh": false
   },
   {
@@ -42,18 +42,18 @@
    "variante": 0,
    "tex": 0,
    "ecke0": 0,
-   "ecken": 5744,
+   "ecken": 6048,
    "index0": 0,
-   "indizes": 8712,
+   "indizes": 9168,
    "stufe": "q"
   },
   {
    "name": "tex_1",
    "variante": 0,
    "tex": 1,
-   "ecke0": 5744,
+   "ecke0": 6048,
    "ecken": 1304,
-   "index0": 8712,
+   "index0": 9168,
    "indizes": 1794,
    "stufe": "q"
   },
@@ -61,9 +61,9 @@
    "name": "tex_2",
    "variante": 0,
    "tex": 2,
-   "ecke0": 7048,
+   "ecke0": 7352,
    "ecken": 510,
-   "index0": 10506,
+   "index0": 10962,
    "indizes": 696,
    "stufe": "q"
   },
@@ -71,9 +71,9 @@
    "name": "tex_3",
    "variante": 0,
    "tex": 3,
-   "ecke0": 7558,
-   "ecken": 3129,
-   "index0": 11202,
+   "ecke0": 7862,
+   "ecken": 3134,
+   "index0": 11658,
    "indizes": 4770,
    "stufe": "q"
   },
@@ -81,9 +81,9 @@
    "name": "tex_4",
    "variante": 0,
    "tex": 4,
-   "ecke0": 10687,
+   "ecke0": 10996,
    "ecken": 3550,
-   "index0": 15972,
+   "index0": 16428,
    "indizes": 5166,
    "stufe": "q"
   },
@@ -91,9 +91,9 @@
    "name": "tex_5",
    "variante": 0,
    "tex": 5,
-   "ecke0": 14237,
-   "ecken": 457,
-   "index0": 21138,
+   "ecke0": 14546,
+   "ecken": 455,
+   "index0": 21594,
    "indizes": 513,
    "stufe": "q"
   },
@@ -101,9 +101,9 @@
    "name": "tex_6",
    "variante": 0,
    "tex": 6,
-   "ecke0": 14694,
+   "ecke0": 15001,
    "ecken": 622,
-   "index0": 21651,
+   "index0": 22107,
    "indizes": 912,
    "stufe": "q"
   },
@@ -111,9 +111,9 @@
    "name": "tex_8",
    "variante": 0,
    "tex": 7,
-   "ecke0": 15316,
+   "ecke0": 15623,
    "ecken": 24,
-   "index0": 22563,
+   "index0": 23019,
    "indizes": 36,
    "stufe": "q"
   },
@@ -121,9 +121,9 @@
    "name": "tex_0",
    "variante": 0,
    "tex": 0,
-   "ecke0": 15340,
-   "ecken": 1236,
-   "index0": 22599,
+   "ecke0": 15647,
+   "ecken": 1264,
+   "index0": 23055,
    "indizes": 1950,
    "stufe": "p"
   },
@@ -131,9 +131,9 @@
    "name": "tex_1",
    "variante": 0,
    "tex": 1,
-   "ecke0": 16576,
+   "ecke0": 16911,
    "ecken": 586,
-   "index0": 24549,
+   "index0": 25005,
    "indizes": 822,
    "stufe": "p"
   },
@@ -141,9 +141,9 @@
    "name": "tex_2",
    "variante": 0,
    "tex": 2,
-   "ecke0": 17162,
+   "ecke0": 17497,
    "ecken": 236,
-   "index0": 25371,
+   "index0": 25827,
    "indizes": 324,
    "stufe": "p"
   },
@@ -151,9 +151,9 @@
    "name": "tex_3",
    "variante": 0,
    "tex": 3,
-   "ecke0": 17398,
+   "ecke0": 17733,
    "ecken": 1185,
-   "index0": 25695,
+   "index0": 26151,
    "indizes": 1734,
    "stufe": "p"
   },
@@ -161,9 +161,9 @@
    "name": "tex_4",
    "variante": 0,
    "tex": 4,
-   "ecke0": 18583,
+   "ecke0": 18918,
    "ecken": 1421,
-   "index0": 27429,
+   "index0": 27885,
    "indizes": 2115,
    "stufe": "p"
   },
@@ -171,9 +171,9 @@
    "name": "tex_5",
    "variante": 0,
    "tex": 5,
-   "ecke0": 20004,
-   "ecken": 235,
-   "index0": 29544,
+   "ecke0": 20339,
+   "ecken": 233,
+   "index0": 30000,
    "indizes": 267,
    "stufe": "p"
   },
@@ -181,9 +181,9 @@
    "name": "tex_6",
    "variante": 0,
    "tex": 6,
-   "ecke0": 20239,
+   "ecke0": 20572,
    "ecken": 290,
-   "index0": 29811,
+   "index0": 30267,
    "indizes": 432,
    "stufe": "p"
   },
@@ -191,15 +191,15 @@
    "name": "tex_8",
    "variante": 0,
    "tex": 7,
-   "ecke0": 20529,
+   "ecke0": 20862,
    "ecken": 16,
-   "index0": 30243,
+   "index0": 30699,
    "indizes": 24,
    "stufe": "p"
   }
  ],
- "ecken": 20545,
- "indizes": 30267,
+ "ecken": 20878,
+ "indizes": 30723,
  "groesse": {
   "breite": 1,
   "tiefe": 1,
@@ -209,7 +209,7 @@
  "autor": "OpenStreetMap contributors",
  "lizenz": "ODbL",
  "dreiecke": {
-  "q": 7533,
+  "q": 7685,
   "p": 2556
  }
 }

@@ -843,6 +843,46 @@ await test('13. v1.9.31 printed-track room: name in list, photo host-only, on de
   assert.equal(h.audit.sqlExecCalls, 0);
 });
 
+await test('14. v1.9.79 connected-car time packets (art===3) and stand broadcast in printed-track room', async () => {
+  const h = createMockHarness();
+  const post = async (p, body) => { const r = await h.call(p, { method: 'POST', body: JSON.stringify(body) }); return { status: r.status, j: await r.json() }; };
+  const st = { m: 'r', f: '', g: 0, c: '', n: 'Tischkurs', d: 1, ft: 0 };
+  const mk = await post('/rooms', { name: 'Host', info: { m: 'r', c: '', sk: 'druck:tischkurs', sn: 'Tischkurs' }, plan: { modus: 'laps', limit: 3, x: JSON.stringify({ st }) }, pub: false });
+  assert.equal(mk.status, 200);
+  const host = mk.j, code = host.code;
+  const gast = (await post(`/rooms/${code}/join`, { name: 'Gast', info: { m: 'r', c: '', sk: 'druck:tischkurs', sn: 'Tischkurs' } })).j;
+  assert.equal(gast.ok, true);
+
+  const hostWs = (await h.call(`/ws?code=${code}&pid=${host.pid}&tok=${host.tok}`, { headers: { Upgrade: 'websocket' } })).webSocket;
+  const gastWs = (await h.call(`/ws?code=${code}&pid=${gast.pid}&tok=${gast.tok}`, { headers: { Upgrade: 'websocket' } })).webSocket;
+  const { inst } = h.getRoomEntry(code);
+  hostWs.received.length = 0; gastWs.received.length = 0;
+  await inst.webSocketMessage(hostWs.peer, JSON.stringify({ t: 'start', plan: { modus: 'laps', limit: 3, x: JSON.stringify({ st }) } }));
+  assert.ok(hostWs.received.some((x) => JSON.parse(x).t === 'start'), 'host receives start');
+  assert.ok(gastWs.received.some((x) => JSON.parse(x).t === 'start'), 'guest receives start');
+  hostWs.received.length = 0; gastWs.received.length = 0;
+
+  // Stand broadcast goes to peer (not echoed back to sender).
+  const standMsg = { t: 'stand', s: { r: '1', n: 2, z: 18500, l: 9100, b: 9100, f: 0, g: '', pt: 'r', a: 'Car 1' } };
+  await inst.webSocketMessage(hostWs.peer, JSON.stringify(standMsg));
+  const gastStand = gastWs.received.map((x) => JSON.parse(x)).find((m) => m.t === 'stand');
+  assert.ok(gastStand && gastStand.pid === host.pid && gastStand.s.n === 2 && gastStand.s.z === 18500, 'guest receives host stand');
+  assert.equal(hostWs.received.length, 0, 'sender does not get echoed stand');
+
+  // art === 3 info & time packets pass sanitizePos intact.
+  const ts = Date.now();
+  const infoPkt = [-(ts * 4 + 3), 0 + 2 * 0 + 32 * 1 + 64 * 0 + 512 * 1 + 32768 * 0x38bdf8, 1234567890, 987654321];
+  const zeitPkt = [-(ts * 4 + 3), 1 + 2 * 0 + 32 * 0 + 64 * 1 + 4096 * 2 + 16777216 * 1, 17900, 8900 + 1048576 * 8800];
+  await inst.webSocketMessage(gastWs.peer, JSON.stringify(['p', infoPkt]));
+  await inst.webSocketMessage(gastWs.peer, JSON.stringify(['p', zeitPkt]));
+  const rx = hostWs.received.map((x) => JSON.parse(x)).filter((m) => Array.isArray(m) && m[0] === 'p');
+  assert.equal(rx.length, 2, 'host receives both art===3 packets');
+  assert.deepEqual(rx[0], ['p', gast.pid, infoPkt], 'info packet passes unmodified');
+  assert.deepEqual(rx[1], ['p', gast.pid, zeitPkt], 'time packet passes unmodified');
+  assert.equal(h.audit.storagePutCalls, 0);
+  assert.equal(h.audit.sqlExecCalls, 0);
+});
+
 if (!process.exitCode) {
   console.log(`\nALL ${passed} WORKER + GDPR TESTS PASSED.`);
 }

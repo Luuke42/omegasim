@@ -1,0 +1,162 @@
+{
+ "name": "BMW M3 E30 Rally (1988)",
+ "kennung": "rally_e30",
+ "quelle": "\"1965-2002 Rally Cars\" (supercarmodels, Sketchfab); tools/rallye_autos.py",
+ "lizenz": "CC BY 4.0, siehe LIZENZ.txt",
+ "koordinaten": "m; +x links, +y oben, +z vorn",
+ "ecken": 3106,
+ "indizes": 8430,
+ "indexAb": 99392,
+ "schritt": 32,
+ "schatten": "shadow.png",
+ "lichter": {
+  "front": [
+   [
+    0.577,
+    0.507,
+    2.011,
+    0.13
+   ],
+   [
+    -0.577,
+    0.507,
+    2.011,
+    0.13
+   ]
+  ],
+  "rueck": [
+   [
+    0.577,
+    0.583,
+    -2.27,
+    0.12
+   ],
+   [
+    -0.577,
+    0.583,
+    -2.27,
+    0.12
+   ]
+  ],
+  "brems": [
+   [
+    0.577,
+    0.583,
+    -2.27,
+    0.15
+   ],
+   [
+    -0.577,
+    0.583,
+    -2.27,
+    0.15
+   ]
+  ]
+ },
+ "haube": {
+  "vor": 0.9,
+  "hoch": 1.04
+ },
+ "physik": {
+  "masse": 1060.0,
+  "schwerpunktHoehe": 0.46,
+  "radstand": 2.5907,
+  "a": 1.399,
+  "b": 1.1917,
+  "vorderachse": 1.2954,
+  "hinterachse": -1.2954,
+  "laenge": 4.341,
+  "breite": 1.696,
+  "hoehe": 1.268,
+  "massenVerteilung": 0.65,
+  "lenkGrad": 31.0,
+  "bremsVorn": 0.62,
+  "cx": 0.38,
+  "stirnflaeche": 1.76,
+  "auftriebVorn": 0.14,
+  "auftriebHinten": 0.18,
+  "fluegelVorn": 0.08,
+  "fluegelHinten": 0.18,
+  "leerlauf": 1100.0,
+  "begrenzer": 7800.0,
+  "reifen": {
+   "vorn": {
+    "radius": 0.3056,
+    "breite": 0.2378,
+    "spur": 1.4587,
+    "bodenfreiheit": 0.05,
+    "mu": 1.15
+   },
+   "hinten": {
+    "radius": 0.3056,
+    "breite": 0.2378,
+    "spur": 1.4587,
+    "bodenfreiheit": 0.05,
+    "mu": 1.15
+   }
+  },
+  "feder": {
+   "vorn": {
+    "k": 48000.0,
+    "druck": 4200.0,
+    "zug": 5600.0,
+    "weg": 0.18,
+    "stab": 16000.0
+   },
+   "hinten": {
+    "k": 46000.0,
+    "druck": 4000.0,
+    "zug": 5400.0,
+    "weg": 0.19,
+    "stab": 14000.0
+   }
+  },
+  "gefedert": 932.8
+ },
+ "steckbrief": {
+  "charakter": {
+   "de": "Präzises Hecktriebler-Chassis, drehfreudiger Sauger, herrlich zum Anstellen",
+   "en": "Sharp RWD tarmac & gravel chassis with high-revving nat-asp four",
+   "es": "Chasis preciso de propulsión trasera y motor atmosférico"
+  },
+  "motor": {
+   "de": "2,3 l R4 16V S14 (ca. 300 PS)",
+   "en": "2.3 L I4 16V S14 (~300 hp)",
+   "es": "2,3 L L4 16V S14 (~300 CV)"
+  }
+ },
+ "teile": [
+  {
+   "name": "BMW E30",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tex.webp",
+   "ecke0": 0,
+   "ecken": 2458,
+   "index0": 0,
+   "indizes": 6510
+  },
+  {
+   "name": "L_front_wheel_geo #370559.001_hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tex.webp",
+   "ecke0": 2458,
+   "ecken": 324,
+   "index0": 6510,
+   "indizes": 960,
+   "achse": "hinten"
+  },
+  {
+   "name": "L_front_wheel_geo #370559_vorn",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tex.webp",
+   "ecke0": 2782,
+   "ecken": 324,
+   "index0": 7470,
+   "indizes": 960,
+   "achse": "vorn"
+  }
+ ]
+}

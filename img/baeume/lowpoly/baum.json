@@ -1,26 +1,38 @@
 {
- "v": 1,
- "teile": [
+ "v": 2,
+ "titel": "Botanische Low-Poly-Baeume (Cycles-Karten)",
+ "texturen": [
   {
-   "name": "Tree 1",
-   "ecke0": 0,
-   "ecken": 906,
-   "index0": 0,
-   "indizes": 2448,
-   "radius": 0.3403
-  },
-  {
-   "name": "Tree 2",
-   "ecke0": 906,
-   "ecken": 854,
-   "index0": 2448,
-   "indizes": 2439,
-   "radius": 0.2999
+   "datei": "baum.webp",
+   "wdh": false
   }
  ],
- "ecken": 1760,
- "indizes": 4887,
- "quelle": "https://sketchfab.com/3d-models/tree-low-poly-lowpoly-73201f05280d48dcb10ed4ca362d69f8",
+ "varianten": 2,
+ "teile": [
+  {
+   "name": "Tree 1 (Eifel-Fichte)",
+   "variante": 0,
+   "tex": 0,
+   "ecke0": 0,
+   "ecken": 24,
+   "index0": 0,
+   "indizes": 36,
+   "radius": 0.26
+  },
+  {
+   "name": "Tree 2 (Laubbaum)",
+   "variante": 1,
+   "tex": 0,
+   "ecke0": 24,
+   "ecken": 24,
+   "index0": 36,
+   "indizes": 36,
+   "radius": 0.29
+  }
+ ],
+ "ecken": 48,
+ "indizes": 72,
+ "quelle": "https://sketchfab.com/3d-models/tree-low-poly-lowpoly-73201f05280d48dcb10ed4ca362d69f8 | Cycles-Foliage-Cluster (OmegaSim Phase 3) | Cycles-Foliage-Cluster (OmegaSim Phase 3)",
  "autor": "00amza",
  "lizenz": "CC BY 4.0"
 }

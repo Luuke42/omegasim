@@ -960,6 +960,7 @@
     const fahrer = (c) => c.role === 'player'
                           || (zweiSpieler && /^player[2-9]$/.test(c.role));
     if (warFinishing && !garage.some(fahrer)) finishRace();
+    if (car !== playerCar && typeof imRundeGefahren === 'function') imRundeGefahren();
   }
 
   // ---- Testtaste Q: eine Runde zaehlen, ohne sie zu fahren ----
@@ -2735,6 +2736,8 @@
     if ($('race-results-leer')) $('race-results-leer').hidden = true;
     renderRaceResults();
     renderPositionPlot();
+    if (typeof imRundeGefahren === 'function') imRundeGefahren();
+    if (typeof imStandZeichnen === 'function') imStandZeichnen();
     // Und einmal sichtbar dort, wo gerade gedrueckt wurde. Ohne das erschien das Ergebnis
     // nur im Tab "Renneinstellungen" - wer im Cockpit auf Stopp drueckt, sah nichts, und
     // beim freien Training sah es deshalb aus, als gebe es ueberhaupt keine Ergebnisse.
@@ -2780,6 +2783,8 @@
     ghostAuslaufBis = 0;
     renderRaceResults();
     renderPositionPlot();
+    if (typeof imRundeGefahren === 'function') imRundeGefahren();
+    if (typeof imStandZeichnen === 'function') imStandZeichnen();
     showHudToast(t('Alle im Ziel'));
     sessionNachZielBuchen(); // v1.7.116
   }
@@ -3696,6 +3701,7 @@
       // Datei - dieselbe Vorsicht wie an der Stelle, die eine gefahrene Runde meldet.
       if (typeof mpRundeGefahren === 'function') mpRundeGefahren();
     }
+    if (typeof imRundeGefahren === 'function') imRundeGefahren();
     if (weg) rennstandAbbrechen(); // Ein zurueckgenommener Rundenschluss ist kein Zwischenstand.
     if (weg) $('race-status').textContent = t('Rennen läuft, Runde') + ' ' + raceLapTimes.length;
     log('Runde zurueckgenommen' + (weg ? ' (' + formatLapTime(weg.ms) + ')' : '') + ': '
@@ -4173,6 +4179,7 @@
       // koennte diesen Satz nie treffen.
       else $('race-status').textContent =
         t('Rennen läuft, Runde') + ' ' + raceLapTimes.length;
+      if (typeof imRundeGefahren === 'function') imRundeGefahren();
     } else if (dashLapTimes.length) {
       // ---- FREIE FAHRT: dieselbe Rueckmeldung wie im Rennen -----------------------
       //

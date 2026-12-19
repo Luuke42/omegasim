@@ -4,9 +4,9 @@
  "quelle": "Speed Dreams, data/cars/models/sc-fmc-gt4",
  "lizenz": "Free Art License 1.3 (Modell, Texturen); GPL-2.0-or-later (Fahrzeugdaten)",
  "koordinaten": "m; +x links, +y oben, +z vorn",
- "ecken": 3029,
- "indizes": 14805,
- "indexAb": 96928,
+ "ecken": 4243,
+ "indizes": 10995,
+ "indexAb": 135776,
  "schritt": 32,
  "teile": [
   {
@@ -15,268 +15,268 @@
    "gruppe": "auto",
    "tex": "sc-fmc-gt4-int.webp",
    "ecke0": 0,
-   "ecken": 150,
+   "ecken": 279,
    "index0": 0,
-   "indizes": 951
+   "indizes": 735
   },
   {
    "name": "SUNSHADE180_s_3",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-fmc-gt4.webp",
-   "ecke0": 150,
-   "ecken": 69,
-   "index0": 951,
-   "indizes": 213
+   "ecke0": 279,
+   "ecken": 76,
+   "index0": 735,
+   "indizes": 180
   },
   {
    "name": "SUNSHADE178_s_1",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-fmc-gt4.webp",
-   "ecke0": 219,
+   "ecke0": 355,
    "ecken": 13,
-   "index0": 1164,
-   "indizes": 39
+   "index0": 915,
+   "indizes": 27
   },
   {
    "name": "SUNSHADE176_s_3",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-fmc-gt4.webp",
-   "ecke0": 232,
-   "ecken": 31,
-   "index0": 1203,
-   "indizes": 93
+   "ecke0": 368,
+   "ecken": 35,
+   "index0": 942,
+   "indizes": 69
   },
   {
    "name": "SUNSHADE174_s_5",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-fmc-gt4.webp",
-   "ecke0": 263,
+   "ecke0": 403,
    "ecken": 130,
-   "index0": 1296,
-   "indizes": 555
+   "index0": 1011,
+   "indizes": 384
   },
   {
    "name": "SUNSHADE170_s_4",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-fmc-gt4.webp",
-   "ecke0": 393,
-   "ecken": 110,
-   "index0": 1851,
-   "indizes": 444
+   "ecke0": 533,
+   "ecken": 153,
+   "index0": 1395,
+   "indizes": 375
   },
   {
    "name": "SUNSHADE169_s_0",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-fmc-gt4.webp",
-   "ecke0": 503,
-   "ecken": 11,
-   "index0": 2295,
-   "indizes": 45
+   "ecke0": 686,
+   "ecken": 15,
+   "index0": 1770,
+   "indizes": 36
   },
   {
    "name": "SUNSHADE167_s_3",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-fmc-gt4.webp",
-   "ecke0": 514,
-   "ecken": 46,
-   "index0": 2340,
-   "indizes": 135
+   "ecke0": 701,
+   "ecken": 58,
+   "index0": 1806,
+   "indizes": 126
   },
   {
    "name": "SUNSHADE164_s_2",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-fmc-gt4.webp",
-   "ecke0": 560,
-   "ecken": 34,
-   "index0": 2475,
-   "indizes": 96
+   "ecke0": 759,
+   "ecken": 42,
+   "index0": 1932,
+   "indizes": 84
   },
   {
    "name": "SUNSHADE163_s_5",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-fmc-gt4.webp",
-   "ecke0": 594,
-   "ecken": 108,
-   "index0": 2571,
-   "indizes": 423
+   "ecke0": 801,
+   "ecken": 134,
+   "index0": 2016,
+   "indizes": 336
   },
   {
    "name": "SUNSHADE158_s_3",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-fmc-gt4.webp",
-   "ecke0": 702,
-   "ecken": 59,
-   "index0": 2994,
-   "indizes": 255
+   "ecke0": 935,
+   "ecken": 100,
+   "index0": 2352,
+   "indizes": 186
   },
   {
    "name": "SUNSHADE156_s_1",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-fmc-gt4.webp",
-   "ecke0": 761,
-   "ecken": 32,
-   "index0": 3249,
-   "indizes": 177
+   "ecke0": 1035,
+   "ecken": 72,
+   "index0": 2538,
+   "indizes": 132
   },
   {
    "name": "SUNSHADE154_s_4",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-fmc-gt4.webp",
-   "ecke0": 793,
-   "ecken": 67,
-   "index0": 3426,
-   "indizes": 252
+   "ecke0": 1107,
+   "ecken": 86,
+   "index0": 2670,
+   "indizes": 186
   },
   {
    "name": "SUNSHADE152_s_16",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-fmc-gt4.webp",
-   "ecke0": 860,
-   "ecken": 717,
-   "index0": 3678,
-   "indizes": 3621
+   "ecke0": 1193,
+   "ecken": 755,
+   "index0": 2856,
+   "indizes": 2661
   },
   {
    "name": "SUNSHADE151_s_0",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-fmc-gt4.webp",
-   "ecke0": 1577,
-   "ecken": 94,
-   "index0": 7299,
-   "indizes": 681
+   "ecke0": 1948,
+   "ecken": 194,
+   "index0": 5517,
+   "indizes": 498
   },
   {
    "name": "SUNSHADE148_s_7",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-fmc-gt4.webp",
-   "ecke0": 1671,
-   "ecken": 168,
-   "index0": 7980,
-   "indizes": 1092
+   "ecke0": 2142,
+   "ecken": 264,
+   "index0": 6015,
+   "indizes": 804
   },
   {
    "name": "SUNSHADE143_s_2",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-fmc-gt4.webp",
-   "ecke0": 1839,
+   "ecke0": 2406,
    "ecken": 18,
-   "index0": 9072,
-   "indizes": 48
+   "index0": 6819,
+   "indizes": 36
   },
   {
    "name": "SUNSHADE141_s_1",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-fmc-gt4.webp",
-   "ecke0": 1857,
-   "ecken": 14,
-   "index0": 9120,
-   "indizes": 54
+   "ecke0": 2424,
+   "ecken": 30,
+   "index0": 6855,
+   "indizes": 42
   },
   {
    "name": "SUNSHADE138_s_0",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-fmc-gt4.webp",
-   "ecke0": 1871,
-   "ecken": 32,
-   "index0": 9174,
-   "indizes": 138
+   "ecke0": 2454,
+   "ecken": 57,
+   "index0": 6897,
+   "indizes": 99
   },
   {
    "name": "SUNSHADE137_s_1",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-fmc-gt4.webp",
-   "ecke0": 1903,
-   "ecken": 94,
-   "index0": 9312,
-   "indizes": 438
+   "ecke0": 2511,
+   "ecken": 106,
+   "index0": 6996,
+   "indizes": 324
   },
   {
    "name": "SUNSHADE136_s_1",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-fmc-gt4.webp",
-   "ecke0": 1997,
-   "ecken": 54,
-   "index0": 9750,
-   "indizes": 324
+   "ecke0": 2617,
+   "ecken": 80,
+   "index0": 7320,
+   "indizes": 234
   },
   {
    "name": "SUNSHADE026_s_2",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-fmc-gt4.webp",
-   "ecke0": 2051,
-   "ecken": 60,
-   "index0": 10074,
-   "indizes": 207
+   "ecke0": 2697,
+   "ecken": 68,
+   "index0": 7554,
+   "indizes": 180
   },
   {
    "name": "SUNSHADE025_s_4",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-fmc-gt4.webp",
-   "ecke0": 2111,
-   "ecken": 223,
-   "index0": 10281,
-   "indizes": 1293
+   "ecke0": 2765,
+   "ecken": 401,
+   "index0": 7734,
+   "indizes": 876
   },
   {
    "name": "SUNSHADE023_s_5",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-fmc-gt4.webp",
-   "ecke0": 2334,
-   "ecken": 64,
-   "index0": 11574,
-   "indizes": 237
+   "ecke0": 3166,
+   "ecken": 74,
+   "index0": 8610,
+   "indizes": 186
   },
   {
    "name": "SUNSHADE021_s_1",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-fmc-gt4.webp",
-   "ecke0": 2398,
-   "ecken": 17,
-   "index0": 11811,
-   "indizes": 81
+   "ecke0": 3240,
+   "ecken": 38,
+   "index0": 8796,
+   "indizes": 57
   },
   {
    "name": "SUNSHADE016_s_7",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-fmc-gt4.webp",
-   "ecke0": 2415,
-   "ecken": 60,
-   "index0": 11892,
-   "indizes": 180
+   "ecke0": 3278,
+   "ecken": 64,
+   "index0": 8853,
+   "indizes": 138
   },
   {
    "name": "SUNSHADE013_s_3",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-fmc-gt4.webp",
-   "ecke0": 2475,
+   "ecke0": 3342,
    "ecken": 8,
-   "index0": 12072,
+   "index0": 8991,
    "indizes": 12
   },
   {
@@ -284,120 +284,120 @@
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-fmc-gt4.webp",
-   "ecke0": 2483,
-   "ecken": 42,
-   "index0": 12084,
-   "indizes": 177
+   "ecke0": 3350,
+   "ecken": 46,
+   "index0": 9003,
+   "indizes": 117
   },
   {
    "name": "SUNSHADE001_s_0",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-fmc-gt4.webp",
-   "ecke0": 2525,
-   "ecken": 87,
-   "index0": 12261,
-   "indizes": 471
+   "ecke0": 3396,
+   "ecken": 117,
+   "index0": 9120,
+   "indizes": 378
   },
   {
    "name": "RVMIRROR_s_2",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-fmc-gt4.webp",
-   "ecke0": 2612,
-   "ecken": 32,
-   "index0": 12732,
-   "indizes": 129
+   "ecke0": 3513,
+   "ecken": 64,
+   "index0": 9498,
+   "indizes": 102
   },
   {
    "name": "HEAD_s_0",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "driver-sc-fmc-gt4.jpg",
-   "ecke0": 2644,
-   "ecken": 41,
-   "index0": 12861,
-   "indizes": 309
+   "ecke0": 3577,
+   "ecken": 45,
+   "index0": 9600,
+   "indizes": 210
   },
   {
    "name": "GEARSTICK_s_2",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-fmc-gt4-int.webp",
-   "ecke0": 2685,
-   "ecken": 36,
-   "index0": 13170,
-   "indizes": 219
+   "ecke0": 3622,
+   "ecken": 114,
+   "index0": 9810,
+   "indizes": 159
   },
   {
    "name": "CHAIRS_s_1",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-fmc-gt4-int.webp",
-   "ecke0": 2721,
-   "ecken": 41,
-   "index0": 13389,
-   "indizes": 207
+   "ecke0": 3736,
+   "ecken": 79,
+   "index0": 9969,
+   "indizes": 144
   },
   {
    "name": "WIGLASS_s_10",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-fmc-gt4.webp",
-   "ecke0": 2762,
+   "ecke0": 3815,
    "ecken": 156,
-   "index0": 13596,
-   "indizes": 570
+   "index0": 10113,
+   "indizes": 426
   },
   {
    "name": "DRIVER003_s_1",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "driver-sc-fmc-gt4.jpg",
-   "ecke0": 2918,
-   "ecken": 26,
-   "index0": 14166,
-   "indizes": 150
+   "ecke0": 3971,
+   "ecken": 74,
+   "index0": 10539,
+   "indizes": 120
   },
   {
    "name": "DRIVER002_s_0",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "driver-sc-fmc-gt4.jpg",
-   "ecke0": 2944,
-   "ecken": 17,
-   "index0": 14316,
-   "indizes": 66
+   "ecke0": 4045,
+   "ecken": 28,
+   "index0": 10659,
+   "indizes": 48
   },
   {
    "name": "DRIVER001_s_1",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "driver-sc-fmc-gt4.jpg",
-   "ecke0": 2961,
-   "ecken": 12,
-   "index0": 14382,
-   "indizes": 27
+   "ecke0": 4073,
+   "ecken": 20,
+   "index0": 10707,
+   "indizes": 24
   },
   {
    "name": "DRIVER_s_0",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "driver-sc-fmc-gt4.jpg",
-   "ecke0": 2973,
-   "ecken": 18,
-   "index0": 14409,
-   "indizes": 114
+   "ecke0": 4093,
+   "ecken": 38,
+   "index0": 10731,
+   "indizes": 72
   },
   {
    "name": "DRIVERHAND_s_1",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "driver-sc-fmc-gt4.jpg",
-   "ecke0": 2991,
-   "ecken": 38,
-   "index0": 14523,
-   "indizes": 282
+   "ecke0": 4131,
+   "ecken": 112,
+   "index0": 10803,
+   "indizes": 192
   }
  ],
  "schatten": "shadow.png",
@@ -512,5 +512,9 @@
    }
   },
   "gefedert": 1530.0
+ },
+ "haube": {
+  "vor": 0.95,
+  "hoch": 0.86
  }
 }

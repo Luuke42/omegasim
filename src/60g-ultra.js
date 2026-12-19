@@ -12,7 +12,7 @@
   // v1.7.20: dazu eingebranntes Licht (Lightmap fuer Bahn und Boden, vfUltraLichtBacken, unten).
   const VF_SPUR_MAX = 1600;
   function vfGrafikUltra() { return vfGrafik() === 'ultra'; }
-  function vfUltraAn() { return !!(VF.ultra && vfWacheStufe() < 1 && !VF.ar && !VF.marker); }
+  function vfUltraAn() { return !!(VF.ultra && vfWacheStufe() < 1 && !VF.ar && !VF.marker && !VF.vr); }
 
   // ---- Rauch-Sprites ----
   function vfUltraRauchTextur(gl) {

@@ -1,0 +1,162 @@
+{
+ "name": "Lancia Delta S4 (1986)",
+ "kennung": "rally_s4",
+ "quelle": "\"1965-2002 Rally Cars\" (supercarmodels, Sketchfab); tools/rallye_autos.py",
+ "lizenz": "CC BY 4.0, siehe LIZENZ.txt",
+ "koordinaten": "m; +x links, +y oben, +z vorn",
+ "ecken": 2264,
+ "indizes": 6258,
+ "indexAb": 72448,
+ "schritt": 32,
+ "schatten": "shadow.png",
+ "lichter": {
+  "front": [
+   [
+    0.667,
+    0.544,
+    1.918,
+    0.13
+   ],
+   [
+    -0.667,
+    0.544,
+    1.918,
+    0.13
+   ]
+  ],
+  "rueck": [
+   [
+    0.667,
+    0.626,
+    -1.977,
+    0.12
+   ],
+   [
+    -0.667,
+    0.626,
+    -1.977,
+    0.12
+   ]
+  ],
+  "brems": [
+   [
+    0.667,
+    0.626,
+    -1.977,
+    0.15
+   ],
+   [
+    -0.667,
+    0.626,
+    -1.977,
+    0.15
+   ]
+  ]
+ },
+ "haube": {
+  "vor": 0.8,
+  "hoch": 0.94
+ },
+ "physik": {
+  "masse": 960.0,
+  "schwerpunktHoehe": 0.47,
+  "radstand": 2.3519,
+  "a": 1.1289,
+  "b": 1.223,
+  "vorderachse": 1.176,
+  "hinterachse": -1.176,
+  "laenge": 3.956,
+  "breite": 1.962,
+  "hoehe": 1.361,
+  "massenVerteilung": 0.65,
+  "lenkGrad": 31.0,
+  "bremsVorn": 0.62,
+  "cx": 0.38,
+  "stirnflaeche": 2.19,
+  "auftriebVorn": 0.14,
+  "auftriebHinten": 0.18,
+  "fluegelVorn": 0.08,
+  "fluegelHinten": 0.18,
+  "leerlauf": 1100.0,
+  "begrenzer": 7800.0,
+  "reifen": {
+   "vorn": {
+    "radius": 0.3183,
+    "breite": 0.2575,
+    "spur": 1.6426,
+    "bodenfreiheit": 0.05,
+    "mu": 1.15
+   },
+   "hinten": {
+    "radius": 0.3183,
+    "breite": 0.2575,
+    "spur": 1.6426,
+    "bodenfreiheit": 0.05,
+    "mu": 1.15
+   }
+  },
+  "feder": {
+   "vorn": {
+    "k": 48000.0,
+    "druck": 4200.0,
+    "zug": 5600.0,
+    "weg": 0.18,
+    "stab": 16000.0
+   },
+   "hinten": {
+    "k": 46000.0,
+    "druck": 4000.0,
+    "zug": 5400.0,
+    "weg": 0.19,
+    "stab": 14000.0
+   }
+  },
+  "gefedert": 844.8
+ },
+ "steckbrief": {
+  "charakter": {
+   "de": "Kompressor + Turbo Twincharger-Wahnsinn ohne Turboloch",
+   "en": "Twincharged supercharger + turbo Group B rocket with instant boost",
+   "es": "Grupo B con compresor y turbo sin retardo"
+  },
+  "motor": {
+   "de": "1,8 l R4 Kompressor+Turbo (ca. 490 PS)",
+   "en": "1.8 L I4 Twincharged (~490 hp)",
+   "es": "1,8 L L4 Twincharged (~490 CV)"
+  }
+ },
+ "teile": [
+  {
+   "name": "Lancia S4",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tex.webp",
+   "ecke0": 0,
+   "ecken": 1536,
+   "index0": 0,
+   "indizes": 3858
+  },
+  {
+   "name": "L_front_wheel_geo #370583.009_hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tex.webp",
+   "ecke0": 1536,
+   "ecken": 364,
+   "index0": 3858,
+   "indizes": 1200,
+   "achse": "hinten"
+  },
+  {
+   "name": "L_front_wheel_geo #370583.008_vorn",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tex.webp",
+   "ecke0": 1900,
+   "ecken": 364,
+   "index0": 5058,
+   "indizes": 1200,
+   "achse": "vorn"
+  }
+ ]
+}

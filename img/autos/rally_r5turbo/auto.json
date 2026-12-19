@@ -1,0 +1,162 @@
+{
+ "name": "Renault 5 Turbo (1982)",
+ "kennung": "rally_r5turbo",
+ "quelle": "\"1965-2002 Rally Cars\" (supercarmodels, Sketchfab); tools/rallye_autos.py",
+ "lizenz": "CC BY 4.0, siehe LIZENZ.txt",
+ "koordinaten": "m; +x links, +y oben, +z vorn",
+ "ecken": 1823,
+ "indizes": 5562,
+ "indexAb": 58336,
+ "schritt": 32,
+ "schatten": "shadow.png",
+ "lichter": {
+  "front": [
+   [
+    0.605,
+    0.442,
+    1.808,
+    0.13
+   ],
+   [
+    -0.605,
+    0.442,
+    1.808,
+    0.13
+   ]
+  ],
+  "rueck": [
+   [
+    0.605,
+    0.508,
+    -1.798,
+    0.12
+   ],
+   [
+    -0.605,
+    0.508,
+    -1.798,
+    0.12
+   ]
+  ],
+  "brems": [
+   [
+    0.605,
+    0.508,
+    -1.798,
+    0.15
+   ],
+   [
+    -0.605,
+    0.508,
+    -1.798,
+    0.15
+   ]
+  ]
+ },
+ "haube": {
+  "vor": 0.79,
+  "hoch": 0.98
+ },
+ "physik": {
+  "masse": 970.0,
+  "schwerpunktHoehe": 0.48,
+  "radstand": 2.4108,
+  "a": 1.3018,
+  "b": 1.109,
+  "vorderachse": 1.2054,
+  "hinterachse": -1.2054,
+  "laenge": 3.666,
+  "breite": 1.78,
+  "hoehe": 1.105,
+  "massenVerteilung": 0.65,
+  "lenkGrad": 31.0,
+  "bremsVorn": 0.62,
+  "cx": 0.38,
+  "stirnflaeche": 1.61,
+  "auftriebVorn": 0.14,
+  "auftriebHinten": 0.18,
+  "fluegelVorn": 0.08,
+  "fluegelHinten": 0.18,
+  "leerlauf": 1100.0,
+  "begrenzer": 7800.0,
+  "reifen": {
+   "vorn": {
+    "radius": 0.2988,
+    "breite": 0.2797,
+    "spur": 1.3857,
+    "bodenfreiheit": 0.05,
+    "mu": 1.15
+   },
+   "hinten": {
+    "radius": 0.2988,
+    "breite": 0.2797,
+    "spur": 1.3857,
+    "bodenfreiheit": 0.05,
+    "mu": 1.15
+   }
+  },
+  "feder": {
+   "vorn": {
+    "k": 48000.0,
+    "druck": 4200.0,
+    "zug": 5600.0,
+    "weg": 0.18,
+    "stab": 16000.0
+   },
+   "hinten": {
+    "k": 46000.0,
+    "druck": 4000.0,
+    "zug": 5400.0,
+    "weg": 0.19,
+    "stab": 14000.0
+   }
+  },
+  "gefedert": 853.6
+ },
+ "steckbrief": {
+  "charakter": {
+   "de": "Giftiger Mittelmotor-Hecktriebler, kurz, breit und extrem wendig",
+   "en": "Snappy mid-engine RWD pocket rocket, ultra-wide rear track",
+   "es": "Pequeño cohete de motor central y vía trasera ancha"
+  },
+  "motor": {
+   "de": "1,4 l R4 Turbo (ca. 285 PS)",
+   "en": "1.4 L I4 Turbo (~285 hp)",
+   "es": "1,4 L L4 Turbo (~285 CV)"
+  }
+ },
+ "teile": [
+  {
+   "name": "Renault R5",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tex.webp",
+   "ecke0": 0,
+   "ecken": 1091,
+   "index0": 0,
+   "indizes": 3162
+  },
+  {
+   "name": "L_front_wheel_geo #370636.001_hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tex.webp",
+   "ecke0": 1091,
+   "ecken": 366,
+   "index0": 3162,
+   "indizes": 1200,
+   "achse": "hinten"
+  },
+  {
+   "name": "L_front_wheel_geo #370636_vorn",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tex.webp",
+   "ecke0": 1457,
+   "ecken": 366,
+   "index0": 4362,
+   "indizes": 1200,
+   "achse": "vorn"
+  }
+ ]
+}

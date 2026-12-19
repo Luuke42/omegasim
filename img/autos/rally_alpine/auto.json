@@ -1,0 +1,162 @@
+{
+ "name": "Alpine A110 1600S (1973)",
+ "kennung": "rally_alpine",
+ "quelle": "\"1965-2002 Rally Cars\" (supercarmodels, Sketchfab); tools/rallye_autos.py",
+ "lizenz": "CC BY 4.0, siehe LIZENZ.txt",
+ "koordinaten": "m; +x links, +y oben, +z vorn",
+ "ecken": 2304,
+ "indizes": 7050,
+ "indexAb": 73728,
+ "schritt": 32,
+ "schatten": "shadow.png",
+ "lichter": {
+  "front": [
+   [
+    0.555,
+    0.394,
+    1.861,
+    0.13
+   ],
+   [
+    -0.555,
+    0.394,
+    1.861,
+    0.13
+   ]
+  ],
+  "rueck": [
+   [
+    0.555,
+    0.454,
+    -1.897,
+    0.12
+   ],
+   [
+    -0.555,
+    0.454,
+    -1.897,
+    0.12
+   ]
+  ],
+  "brems": [
+   [
+    0.555,
+    0.454,
+    -1.897,
+    0.15
+   ],
+   [
+    -0.555,
+    0.454,
+    -1.897,
+    0.15
+   ]
+  ]
+ },
+ "haube": {
+  "vor": 0.85,
+  "hoch": 0.88
+ },
+ "physik": {
+  "masse": 710.0,
+  "schwerpunktHoehe": 0.42,
+  "radstand": 2.0977,
+  "a": 1.1327,
+  "b": 0.965,
+  "vorderachse": 1.0488,
+  "hinterachse": -1.0488,
+  "laenge": 3.818,
+  "breite": 1.633,
+  "hoehe": 0.986,
+  "massenVerteilung": 0.65,
+  "lenkGrad": 31.0,
+  "bremsVorn": 0.62,
+  "cx": 0.38,
+  "stirnflaeche": 1.32,
+  "auftriebVorn": 0.14,
+  "auftriebHinten": 0.18,
+  "fluegelVorn": 0.08,
+  "fluegelHinten": 0.18,
+  "leerlauf": 1100.0,
+  "begrenzer": 7800.0,
+  "reifen": {
+   "vorn": {
+    "radius": 0.3002,
+    "breite": 0.2218,
+    "spur": 1.4131,
+    "bodenfreiheit": 0.05,
+    "mu": 1.15
+   },
+   "hinten": {
+    "radius": 0.3002,
+    "breite": 0.2218,
+    "spur": 1.4131,
+    "bodenfreiheit": 0.05,
+    "mu": 1.15
+   }
+  },
+  "feder": {
+   "vorn": {
+    "k": 48000.0,
+    "druck": 4200.0,
+    "zug": 5600.0,
+    "weg": 0.18,
+    "stab": 16000.0
+   },
+   "hinten": {
+    "k": 46000.0,
+    "druck": 4000.0,
+    "zug": 5400.0,
+    "weg": 0.19,
+    "stab": 14000.0
+   }
+  },
+  "gefedert": 624.8
+ },
+ "steckbrief": {
+  "charakter": {
+   "de": "Fliegengewicht-Heckmotor-Klassiker, tänzelt spielend durch Serpentinen",
+   "en": "Featherlight rear-engine pioneer built for tight hairpins",
+   "es": "Clásico ultraligero de motor trasero para horquillas"
+  },
+  "motor": {
+   "de": "1,6 l R4 (ca. 175 PS)",
+   "en": "1.6 L I4 (~175 hp)",
+   "es": "1,6 L L4 (~175 CV)"
+  }
+ },
+ "teile": [
+  {
+   "name": "Renault Alpine",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tex.webp",
+   "ecke0": 0,
+   "ecken": 1656,
+   "index0": 0,
+   "indizes": 4890
+  },
+  {
+   "name": "L_front_wheel_geo #370633.001_hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tex.webp",
+   "ecke0": 1656,
+   "ecken": 324,
+   "index0": 4890,
+   "indizes": 1080,
+   "achse": "hinten"
+  },
+  {
+   "name": "L_front_wheel_geo #370633_vorn",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tex.webp",
+   "ecke0": 1980,
+   "ecken": 324,
+   "index0": 5970,
+   "indizes": 1080,
+   "achse": "vorn"
+  }
+ ]
+}

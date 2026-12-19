@@ -88,6 +88,7 @@
     return { tiles, ersatz };
   }
   function vfStreckenBildSvg(k) {
+    if (k === 'rallye') return typeof vfRallyeVorschauSvg === 'function' ? vfRallyeVorschauSvg() : '';
     if (k) {
       if (vfStreckenBildCache[k]) return vfStreckenBildCache[k];
       const D = typeof vfFreiCache !== 'undefined' ? vfFreiCache[k] : null;
@@ -129,9 +130,12 @@
   }
   // Fahrzeug UND Farbe uebernehmen (erst jetzt, nicht schon bei der Wahl des Fahrzeugs), Popup zu, Garage neu.
   function vfAutoPopupUebernehmen(autoId, o) {
-    try { localStorage.setItem(VF_AUTO_STORE, autoId); } catch (e) { /* egal */ }
+    const store = (typeof vfIstRallyeModus === 'function' && vfIstRallyeModus()) ? VF_RALLYE_AUTO_STORE : VF_AUTO_STORE;
+    try { localStorage.setItem(store, autoId); } catch (e) { /* egal */ }
     // vfLivreeSetzen merkt sich die Lackierung zum gewaehlten Auto: erst das Auto setzen, dann Farbe/Lackierung.
-    vfLackSetzen(o ? o.v : ''); vfLivreeSetzen(o ? o.livree : '');
+    if (!(typeof vfOhneFarbe === 'function' && vfOhneFarbe(autoId))) {
+      vfLackSetzen(o ? o.v : ''); vfLivreeSetzen(o ? o.livree : '');
+    }
     vfAutoPopupZu();
     vfGarageNeu();
   }
@@ -181,7 +185,8 @@
       return;
     }
     const liste = vfAutoListe(), jetzt = vfAutoWahl();
-    const G = vfWahlGeruest(f, 'Fahrzeug wählen', '', t('Schließen'), () => vfAutoPopupZu());
+    const unter = (typeof vfIstRallyeModus === 'function' && vfIstRallyeModus()) ? t('Rallye-Fahrzeuge') : '';
+    const G = vfWahlGeruest(f, 'Fahrzeug wählen', unter, t('Schließen'), () => vfAutoPopupZu());
     liste.forEach((a) => {
       G.raster.appendChild(vfWahlKachel({
         daten: { auto: a.v }, name: a.name, titel: a.name, aktuell: a.v === jetzt, bildUrl: vfVorschauUrl(a.v),

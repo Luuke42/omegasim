@@ -4,9 +4,9 @@
  "quelle": "\"2019 Audi RS5 DTM\" (https://skfb.ly/pMuFP) von Dave Love, Sketchfab; umgewandelt mit tools/glb_auto.py",
  "lizenz": "CC BY 4.0, siehe LIZENZ.txt",
  "koordinaten": "m; +x links, +y oben, +z vorn",
- "ecken": 83465,
- "indizes": 321639,
- "indexAb": 2670880,
+ "ecken": 50851,
+ "indizes": 189513,
+ "indexAb": 1627232,
  "schritt": 32,
  "schatten": "shadow.png",
  "lichter": {
@@ -120,28 +120,28 @@
    "gruppe": "auto",
    "tex": "audirs5_ext_carpaint.webp",
    "ecke0": 0,
-   "ecken": 25345,
+   "ecken": 22552,
    "index0": 0,
-   "indizes": 118554
+   "indizes": 84114
   },
   {
    "name": "EXT_Misc",
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "audirs5_ext_misc.webp",
-   "ecke0": 25345,
-   "ecken": 15033,
-   "index0": 118554,
-   "indizes": 49263
+   "ecke0": 22552,
+   "ecken": 7376,
+   "index0": 84114,
+   "indizes": 23706
   },
   {
    "name": "AUDI_RS5_GRILL",
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "audirs5_audi_rs5_grill.webp",
-   "ecke0": 40378,
-   "ecken": 346,
-   "index0": 167817,
+   "ecke0": 29928,
+   "ecken": 87,
+   "index0": 107820,
    "indizes": 354
   },
   {
@@ -149,209 +149,209 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "audirs5_mirror.jpg",
-   "ecke0": 40724,
-   "ecken": 98,
-   "index0": 168171,
-   "indizes": 276
+   "ecke0": 30015,
+   "ecken": 82,
+   "index0": 108174,
+   "indizes": 234
   },
   {
    "name": "EXT_Rims vorn",
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "audirs5_ext_rims.jpg",
-   "ecke0": 40822,
-   "ecken": 3090,
-   "index0": 168447,
-   "indizes": 12870,
-   "achse": "vorn"
+   "achse": "vorn",
+   "ecke0": 30097,
+   "ecken": 2125,
+   "index0": 108408,
+   "indizes": 7962
   },
   {
    "name": "EXT_Rims hinten",
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "audirs5_ext_rims.jpg",
-   "ecke0": 43912,
-   "ecken": 3090,
-   "index0": 181317,
-   "indizes": 12870,
-   "achse": "hinten"
+   "achse": "hinten",
+   "ecke0": 32222,
+   "ecken": 2132,
+   "index0": 116370,
+   "indizes": 7962
   },
   {
    "name": "EXT_Rim_Hub vorn",
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "audirs5_ext_rim_hub.webp",
-   "ecke0": 47002,
-   "ecken": 1626,
-   "index0": 194187,
-   "indizes": 5706,
-   "achse": "vorn"
+   "achse": "vorn",
+   "ecke0": 34354,
+   "ecken": 1180,
+   "index0": 124332,
+   "indizes": 3531
   },
   {
    "name": "EXT_Rim_Hub hinten",
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "audirs5_ext_rim_hub.webp",
-   "ecke0": 48628,
-   "ecken": 1626,
-   "index0": 199893,
-   "indizes": 5706,
-   "achse": "hinten"
+   "achse": "hinten",
+   "ecke0": 35534,
+   "ecken": 1172,
+   "index0": 127863,
+   "indizes": 3531
   },
   {
    "name": "EXT_Tire vorn",
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "audirs5_ext_tire.webp",
-   "ecke0": 50254,
-   "ecken": 542,
-   "index0": 205599,
-   "indizes": 2160,
-   "achse": "vorn"
+   "achse": "vorn",
+   "ecke0": 36706,
+   "ecken": 282,
+   "index0": 131394,
+   "indizes": 1332
   },
   {
    "name": "EXT_Tire hinten",
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "audirs5_ext_tire.webp",
-   "ecke0": 50796,
-   "ecken": 542,
-   "index0": 207759,
-   "indizes": 2160,
-   "achse": "hinten"
+   "achse": "hinten",
+   "ecke0": 36988,
+   "ecken": 282,
+   "index0": 132726,
+   "indizes": 1332
   },
   {
    "name": "EXT_Tire_Tread vorn",
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "audirs5_ext_tire_tread.jpg",
-   "ecke0": 51338,
-   "ecken": 549,
-   "index0": 209919,
-   "indizes": 2880,
-   "achse": "vorn"
+   "achse": "vorn",
+   "ecke0": 37270,
+   "ecken": 362,
+   "index0": 134058,
+   "indizes": 1779
   },
   {
    "name": "EXT_Tire_Tread hinten",
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "audirs5_ext_tire_tread.jpg",
-   "ecke0": 51887,
-   "ecken": 549,
-   "index0": 212799,
-   "indizes": 2880,
-   "achse": "hinten"
+   "achse": "hinten",
+   "ecke0": 37632,
+   "ecken": 364,
+   "index0": 135837,
+   "indizes": 1782
   },
   {
    "name": "EXT_Tire_Inside vorn",
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "audirs5_ext_tire_inside.jpg",
-   "ecke0": 52436,
-   "ecken": 240,
-   "index0": 215679,
-   "indizes": 1080,
-   "achse": "vorn"
+   "achse": "vorn",
+   "ecke0": 37996,
+   "ecken": 171,
+   "index0": 137619,
+   "indizes": 666
   },
   {
    "name": "EXT_Tire_Inside hinten",
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "audirs5_ext_tire_inside.jpg",
-   "ecke0": 52676,
-   "ecken": 240,
-   "index0": 216759,
-   "indizes": 1080,
-   "achse": "hinten"
+   "achse": "hinten",
+   "ecke0": 38167,
+   "ecken": 171,
+   "index0": 138285,
+   "indizes": 666
   },
   {
    "name": "INT_Carbon",
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "audirs5_int_carbon.webp",
-   "ecke0": 52916,
-   "ecken": 12899,
-   "index0": 217839,
-   "indizes": 40794
+   "ecke0": 38338,
+   "ecken": 3414,
+   "index0": 138951,
+   "indizes": 11091
   },
   {
    "name": "INT_Cage",
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "audirs5_int_cage.webp",
-   "ecke0": 65815,
-   "ecken": 7386,
-   "index0": 258633,
-   "indizes": 23904
+   "ecke0": 41752,
+   "ecken": 1899,
+   "index0": 150042,
+   "indizes": 7062
   },
   {
    "name": "INT_Dash",
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "audirs5_int_dash.jpg",
-   "ecke0": 73201,
-   "ecken": 1337,
-   "index0": 282537,
-   "indizes": 4410
+   "ecke0": 43651,
+   "ecken": 249,
+   "index0": 157104,
+   "indizes": 1191
   },
   {
    "name": "INT_Steer_Carbon",
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "audirs5_int_steer_carbon.webp",
-   "ecke0": 74538,
-   "ecken": 492,
-   "index0": 286947,
-   "indizes": 2133
+   "ecke0": 43900,
+   "ecken": 167,
+   "index0": 158295,
+   "indizes": 945
   },
   {
    "name": "Scheinwerfer",
    "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "audirs5_ext_lights.webp",
-   "ecke0": 75030,
-   "ecken": 3078,
-   "index0": 289080,
-   "indizes": 10836
+   "ecke0": 44067,
+   "ecken": 2424,
+   "index0": 159240,
+   "indizes": 10572
   },
   {
    "name": "Ruecklichter",
    "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "audirs5_ext_lights.webp",
-   "ecke0": 78108,
-   "ecken": 2731,
-   "index0": 299916,
-   "indizes": 9000
+   "ecke0": 46491,
+   "ecken": 2014,
+   "index0": 169812,
+   "indizes": 8964
   },
   {
    "name": "EXT_Windows",
    "rolle": "glas",
    "gruppe": "auto",
    "tex": "audirs5_ext_windows.webp",
-   "ecke0": 80839,
-   "ecken": 1739,
-   "index0": 308916,
-   "indizes": 8829
+   "ecke0": 48505,
+   "ecken": 1813,
+   "index0": 178776,
+   "indizes": 8796
   },
   {
    "name": "EXT_Windows_Frame",
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "audirs5_ext_windows_frame.webp",
-   "ecke0": 82578,
-   "ecken": 879,
-   "index0": 317745,
-   "indizes": 3882
+   "ecke0": 50318,
+   "ecken": 525,
+   "index0": 187572,
+   "indizes": 1929
   },
   {
    "name": "EXT_Number",
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "audirs5_ext_number.webp",
-   "ecke0": 83457,
+   "ecke0": 50843,
    "ecken": 8,
-   "index0": 321627,
+   "index0": 189501,
    "indizes": 12
   }
  ],

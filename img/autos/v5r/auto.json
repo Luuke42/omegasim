@@ -4,9 +4,9 @@
  "quelle": "Speed Dreams, data/cars/models/v5r_dl",
  "lizenz": "Free Art License 1.3 (Modell, Texturen); GPL-2.0-or-later (Fahrzeugdaten)",
  "koordinaten": "m; +x links, +y oben, +z vorn",
- "ecken": 7262,
- "indizes": 38682,
- "indexAb": 232384,
+ "ecken": 8471,
+ "indizes": 31194,
+ "indexAb": 271072,
  "schritt": 32,
  "teile": [
   {
@@ -15,138 +15,138 @@
    "gruppe": "auto",
    "tex": "ls1-vulture-v5r.jpg",
    "ecke0": 0,
-   "ecken": 68,
+   "ecken": 164,
    "index0": 0,
-   "indizes": 513
+   "indizes": 360
   },
   {
    "name": "BDYWIPERARM_s_2",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "ls1-vulture-v5r.jpg",
-   "ecke0": 68,
-   "ecken": 76,
-   "index0": 513,
-   "indizes": 543
+   "ecke0": 164,
+   "ecken": 109,
+   "index0": 360,
+   "indizes": 414
   },
   {
    "name": "WIOUTSIDEWINDOWS_s_2",
    "rolle": "glas",
    "gruppe": "auto",
    "tex": "windows.png",
-   "ecke0": 144,
+   "ecke0": 273,
    "ecken": 128,
-   "index0": 1056,
-   "indizes": 693
+   "index0": 774,
+   "indizes": 540
   },
   {
    "name": "WIHEADLIGHTS_s_1",
    "rolle": "scheinwerferglas",
    "gruppe": "auto",
    "tex": "headlightscover.png",
-   "ecke0": 272,
+   "ecke0": 401,
    "ecken": 50,
-   "index0": 1749,
-   "indizes": 267
+   "index0": 1314,
+   "indizes": 192
   },
   {
    "name": "RLREARLIGHTS_s_3",
    "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "rearlights.jpg",
-   "ecke0": 322,
+   "ecke0": 451,
    "ecken": 220,
-   "index0": 2016,
-   "indizes": 1305
+   "index0": 1506,
+   "indizes": 1080
   },
   {
    "name": "MIRMIRRORS_s_1",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "ls1-vulture-v5r.jpg",
-   "ecke0": 542,
+   "ecke0": 671,
    "ecken": 36,
-   "index0": 3321,
-   "indizes": 117
+   "index0": 2586,
+   "indizes": 96
   },
   {
    "name": "METEXHAUST_s_5",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "ls1-vulture-v5r.jpg",
-   "ecke0": 578,
-   "ecken": 216,
-   "index0": 3438,
-   "indizes": 714
+   "ecke0": 707,
+   "ecken": 236,
+   "index0": 2682,
+   "indizes": 648
   },
   {
    "name": "HLHEADLIGHTS_s_15",
    "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "frontlights.webp",
-   "ecke0": 794,
+   "ecke0": 943,
    "ecken": 340,
-   "index0": 4152,
-   "indizes": 2064
+   "index0": 3330,
+   "indizes": 1584
   },
   {
    "name": "CFOUTSIDE_s_43",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "carbon.jpg",
-   "ecke0": 1134,
-   "ecken": 723,
-   "index0": 6216,
-   "indizes": 3198
+   "ecke0": 1283,
+   "ecken": 803,
+   "index0": 4914,
+   "indizes": 2286
   },
   {
    "name": "BDYREARWING_s_9",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "ls1-vulture-v5r.jpg",
-   "ecke0": 1857,
+   "ecke0": 2086,
    "ecken": 319,
-   "index0": 9414,
-   "indizes": 1479
+   "index0": 7200,
+   "indizes": 1224
   },
   {
    "name": "BDYOUTERBANNER_s_0",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "ls1-vulture-v5r.jpg",
-   "ecke0": 2176,
+   "ecke0": 2405,
    "ecken": 27,
-   "index0": 10893,
-   "indizes": 105
+   "index0": 8424,
+   "indizes": 96
   },
   {
    "name": "BDYCARBODYDET_s_60",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "ls1-vulture-v5r.jpg",
-   "ecke0": 2203,
-   "ecken": 572,
-   "index0": 10998,
-   "indizes": 2808
+   "ecke0": 2432,
+   "ecken": 684,
+   "index0": 8520,
+   "indizes": 2268
   },
   {
    "name": "BDYCARBODY_s_47",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "ls1-vulture-v5r.jpg",
-   "ecke0": 2775,
-   "ecken": 3671,
-   "index0": 13806,
-   "indizes": 20271
+   "ecke0": 3116,
+   "ecken": 4291,
+   "index0": 10788,
+   "indizes": 16509
   },
   {
    "name": "WIREARWINDOW",
    "rolle": "glas",
    "gruppe": "auto",
    "tex": "ls1-vulture-v5r.jpg",
-   "ecke0": 2775,
-   "ecken": 3671,
-   "index0": 34077,
+   "ecke0": 3116,
+   "ecken": 4291,
+   "index0": 27297,
    "indizes": 213
   },
   {
@@ -154,30 +154,30 @@
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "tyre.jpg",
-   "ecke0": 6446,
+   "ecke0": 7407,
    "ecken": 317,
-   "index0": 34290,
-   "indizes": 1611
+   "index0": 27510,
+   "indizes": 1440
   },
   {
    "name": "RIM_s_34",
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "rim.jpg",
-   "ecke0": 6763,
-   "ecken": 457,
-   "index0": 35901,
-   "indizes": 2535
+   "ecke0": 7724,
+   "ecken": 685,
+   "index0": 28950,
+   "indizes": 2064
   },
   {
    "name": "NUT_s_10",
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "rim.jpg",
-   "ecke0": 7220,
-   "ecken": 42,
-   "index0": 38436,
-   "indizes": 246
+   "ecke0": 8409,
+   "ecken": 62,
+   "index0": 31014,
+   "indizes": 180
   }
  ],
  "schatten": "shadow.png",
@@ -304,5 +304,9 @@
    }
   },
   "gefedert": 1055.8
+ },
+ "haube": {
+  "vor": 0.8,
+  "hoch": 0.86
  }
 }

@@ -1,0 +1,162 @@
+{
+ "name": "Ford Escort RS Cosworth (1993)",
+ "kennung": "rally_cosworth",
+ "quelle": "\"1965-2002 Rally Cars\" (supercarmodels, Sketchfab); tools/rallye_autos.py",
+ "lizenz": "CC BY 4.0, siehe LIZENZ.txt",
+ "koordinaten": "m; +x links, +y oben, +z vorn",
+ "ecken": 3238,
+ "indizes": 9900,
+ "indexAb": 103616,
+ "schritt": 32,
+ "schatten": "shadow.png",
+ "lichter": {
+  "front": [
+   [
+    0.605,
+    0.542,
+    2.058,
+    0.13
+   ],
+   [
+    -0.605,
+    0.542,
+    2.058,
+    0.13
+   ]
+  ],
+  "rueck": [
+   [
+    0.605,
+    0.623,
+    -2.131,
+    0.12
+   ],
+   [
+    -0.605,
+    0.623,
+    -2.131,
+    0.12
+   ]
+  ],
+  "brems": [
+   [
+    0.605,
+    0.623,
+    -2.131,
+    0.15
+   ],
+   [
+    -0.605,
+    0.623,
+    -2.131,
+    0.15
+   ]
+  ]
+ },
+ "haube": {
+  "vor": 1.04,
+  "hoch": 1.05
+ },
+ "physik": {
+  "masse": 1230.0,
+  "schwerpunktHoehe": 0.5,
+  "radstand": 2.5612,
+  "a": 1.2294,
+  "b": 1.3318,
+  "vorderachse": 1.2806,
+  "hinterachse": -1.2806,
+  "laenge": 4.25,
+  "breite": 1.779,
+  "hoehe": 1.355,
+  "massenVerteilung": 0.65,
+  "lenkGrad": 31.0,
+  "bremsVorn": 0.62,
+  "cx": 0.38,
+  "stirnflaeche": 1.98,
+  "auftriebVorn": 0.14,
+  "auftriebHinten": 0.18,
+  "fluegelVorn": 0.08,
+  "fluegelHinten": 0.18,
+  "leerlauf": 1100.0,
+  "begrenzer": 7800.0,
+  "reifen": {
+   "vorn": {
+    "radius": 0.3183,
+    "breite": 0.2575,
+    "spur": 1.4954,
+    "bodenfreiheit": 0.05,
+    "mu": 1.15
+   },
+   "hinten": {
+    "radius": 0.3183,
+    "breite": 0.2575,
+    "spur": 1.4954,
+    "bodenfreiheit": 0.05,
+    "mu": 1.15
+   }
+  },
+  "feder": {
+   "vorn": {
+    "k": 48000.0,
+    "druck": 4200.0,
+    "zug": 5600.0,
+    "weg": 0.18,
+    "stab": 16000.0
+   },
+   "hinten": {
+    "k": 46000.0,
+    "druck": 4000.0,
+    "zug": 5400.0,
+    "weg": 0.19,
+    "stab": 14000.0
+   }
+  },
+  "gefedert": 1082.4
+ },
+ "steckbrief": {
+  "charakter": {
+   "de": "Satter Gruppe-A-Allrad mit ikonischem Doppel-Heckflügel und viel Traktion",
+   "en": "Planted Group A AWD icon with whale-tail wing and strong traction",
+   "es": "Tracción total Grupo A con gran alerón trasero"
+  },
+  "motor": {
+   "de": "2,0 l R4 Turbo YBT (ca. 330 PS)",
+   "en": "2.0 L I4 Turbo YBT (~330 hp)",
+   "es": "2,0 L L4 Turbo YBT (~330 CV)"
+  }
+ },
+ "teile": [
+  {
+   "name": "Ford Cosworth",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tex.webp",
+   "ecke0": 0,
+   "ecken": 2510,
+   "index0": 0,
+   "indizes": 7500
+  },
+  {
+   "name": "L_front_wheel_geo #370583.001_hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tex.webp",
+   "ecke0": 2510,
+   "ecken": 364,
+   "index0": 7500,
+   "indizes": 1200,
+   "achse": "hinten"
+  },
+  {
+   "name": "L_front_wheel_geo #370583_vorn",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tex.webp",
+   "ecke0": 2874,
+   "ecken": 364,
+   "index0": 8700,
+   "indizes": 1200,
+   "achse": "vorn"
+  }
+ ]
+}

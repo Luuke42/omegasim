@@ -1,0 +1,162 @@
+{
+ "name": "Porsche 911 SC RS Rally (1984)",
+ "kennung": "rally_porsche911",
+ "quelle": "\"1965-2002 Rally Cars\" (supercarmodels, Sketchfab); tools/rallye_autos.py",
+ "lizenz": "CC BY 4.0, siehe LIZENZ.txt",
+ "koordinaten": "m; +x links, +y oben, +z vorn",
+ "ecken": 2100,
+ "indizes": 6924,
+ "indexAb": 67200,
+ "schritt": 32,
+ "schatten": "shadow.png",
+ "lichter": {
+  "front": [
+   [
+    0.608,
+    0.436,
+    1.995,
+    0.13
+   ],
+   [
+    -0.608,
+    0.436,
+    1.995,
+    0.13
+   ]
+  ],
+  "rueck": [
+   [
+    0.608,
+    0.502,
+    -2.096,
+    0.12
+   ],
+   [
+    -0.608,
+    0.502,
+    -2.096,
+    0.12
+   ]
+  ],
+  "brems": [
+   [
+    0.608,
+    0.502,
+    -2.096,
+    0.15
+   ],
+   [
+    -0.608,
+    0.502,
+    -2.096,
+    0.15
+   ]
+  ]
+ },
+ "haube": {
+  "vor": 0.75,
+  "hoch": 0.97
+ },
+ "physik": {
+  "masse": 980.0,
+  "schwerpunktHoehe": 0.44,
+  "radstand": 2.2412,
+  "a": 1.2103,
+  "b": 1.0309,
+  "vorderachse": 1.1206,
+  "hinterachse": -1.1206,
+  "laenge": 4.152,
+  "breite": 1.788,
+  "hoehe": 1.091,
+  "massenVerteilung": 0.65,
+  "lenkGrad": 31.0,
+  "bremsVorn": 0.62,
+  "cx": 0.38,
+  "stirnflaeche": 1.6,
+  "auftriebVorn": 0.14,
+  "auftriebHinten": 0.18,
+  "fluegelVorn": 0.08,
+  "fluegelHinten": 0.18,
+  "leerlauf": 1100.0,
+  "begrenzer": 7800.0,
+  "reifen": {
+   "vorn": {
+    "radius": 0.3233,
+    "breite": 0.2289,
+    "spur": 1.5477,
+    "bodenfreiheit": 0.05,
+    "mu": 1.15
+   },
+   "hinten": {
+    "radius": 0.3233,
+    "breite": 0.2289,
+    "spur": 1.5477,
+    "bodenfreiheit": 0.05,
+    "mu": 1.15
+   }
+  },
+  "feder": {
+   "vorn": {
+    "k": 48000.0,
+    "druck": 4200.0,
+    "zug": 5600.0,
+    "weg": 0.18,
+    "stab": 16000.0
+   },
+   "hinten": {
+    "k": 46000.0,
+    "druck": 4000.0,
+    "zug": 5400.0,
+    "weg": 0.19,
+    "stab": 14000.0
+   }
+  },
+  "gefedert": 862.4
+ },
+ "steckbrief": {
+  "charakter": {
+   "de": "Heckmotor-Traktion am Ausgang und typisches Anbrems-Einlenken",
+   "en": "Signature rear-engine exit traction and late braking rotation",
+   "es": "Gran tracción de salida por motor trasero"
+  },
+  "motor": {
+   "de": "3,0 l F6 Boxer (ca. 290 PS)",
+   "en": "3.0 L Flat-6 (~290 hp)",
+   "es": "3,0 L Bóxer 6 (~290 CV)"
+  }
+ },
+ "teile": [
+  {
+   "name": "Porsche 911",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tex.webp",
+   "ecke0": 0,
+   "ecken": 1486,
+   "index0": 0,
+   "indizes": 4764
+  },
+  {
+   "name": "L_front_wheel_geo #370591.005_vorn",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tex.webp",
+   "ecke0": 1486,
+   "ecken": 307,
+   "index0": 4764,
+   "indizes": 1080,
+   "achse": "vorn"
+  },
+  {
+   "name": "L_front_wheel_geo #370591.004_hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tex.webp",
+   "ecke0": 1793,
+   "ecken": 307,
+   "index0": 5844,
+   "indizes": 1080,
+   "achse": "hinten"
+  }
+ ]
+}

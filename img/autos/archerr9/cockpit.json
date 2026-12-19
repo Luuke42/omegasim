@@ -1,0 +1,136 @@
+{
+ "version": 1,
+ "style": "gt",
+ "atlas": "img/autos/vr_cockpit_atlas.webp",
+ "atlas_n": "img/autos/vr_cockpit_atlas_n.webp",
+ "vr_eye": [
+  0.3191,
+  0.8532,
+  0.1004
+ ],
+ "hide_old_interior": true,
+ "lenkrad": {
+  "pivot": [
+   0.3191,
+   0.6832,
+   0.7004
+  ],
+  "tilt_deg": 20.0
+ },
+ "ecken": 3986,
+ "indizes": 10392,
+ "indexAb": 127552,
+ "schritt": 32,
+ "teile": [
+  {
+   "name": "INT_VR_Dash",
+   "gruppe": "cockpit",
+   "rolle": "cockpit",
+   "ecke0": 0,
+   "ecken": 288,
+   "index0": 0,
+   "indizes": 972,
+   "rough": 0.36,
+   "metal": 0.16
+  },
+  {
+   "name": "INT_VR_Console",
+   "gruppe": "cockpit",
+   "rolle": "cockpit",
+   "ecke0": 288,
+   "ecken": 192,
+   "index0": 972,
+   "indizes": 648,
+   "rough": 0.45,
+   "metal": 0.14
+  },
+  {
+   "name": "INT_VR_Gauges",
+   "gruppe": "cockpit",
+   "rolle": "cockpit_emissive",
+   "ecke0": 480,
+   "ecken": 48,
+   "index0": 1620,
+   "indizes": 72,
+   "rough": 0.18,
+   "metal": 0.05
+  },
+  {
+   "name": "INT_VR_ShiftLED",
+   "gruppe": "cockpit",
+   "rolle": "cockpit_shift",
+   "ecke0": 528,
+   "ecken": 24,
+   "index0": 1692,
+   "indizes": 36,
+   "rough": 0.12,
+   "metal": 0.0
+  },
+  {
+   "name": "INT_VR_Controls",
+   "gruppe": "cockpit",
+   "rolle": "cockpit",
+   "ecke0": 552,
+   "ecken": 344,
+   "index0": 1728,
+   "indizes": 792,
+   "rough": 0.28,
+   "metal": 0.78
+  },
+  {
+   "name": "INT_VR_Seats",
+   "gruppe": "cockpit",
+   "rolle": "cockpit",
+   "ecke0": 896,
+   "ecken": 788,
+   "index0": 2520,
+   "indizes": 2028,
+   "rough": 0.76,
+   "metal": 0.05
+  },
+  {
+   "name": "INT_VR_Harness",
+   "gruppe": "cockpit",
+   "rolle": "cockpit",
+   "ecke0": 1684,
+   "ecken": 202,
+   "index0": 4548,
+   "indizes": 360,
+   "rough": 0.82,
+   "metal": 0.1
+  },
+  {
+   "name": "INT_VR_RollCage",
+   "gruppe": "cockpit",
+   "rolle": "cockpit",
+   "ecke0": 1886,
+   "ecken": 600,
+   "index0": 4908,
+   "indizes": 1152,
+   "rough": 0.34,
+   "metal": 0.72
+  },
+  {
+   "name": "INT_VR_Cabin",
+   "gruppe": "cockpit",
+   "rolle": "cockpit",
+   "ecke0": 2486,
+   "ecken": 818,
+   "index0": 6060,
+   "indizes": 1584,
+   "rough": 0.86,
+   "metal": 0.04
+  },
+  {
+   "name": "INT_VR_SteerWheel",
+   "gruppe": "lenkrad",
+   "rolle": "cockpit",
+   "ecke0": 3304,
+   "ecken": 682,
+   "index0": 7644,
+   "indizes": 2748,
+   "rough": 0.72,
+   "metal": 0.18
+  }
+ ]
+}

@@ -13662,7 +13662,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       // Rueckwaertsgang per Gas+Bremse (50-drive.js): im von dort eingelegten Rueckwaertsgang gilt statt "Gas minus
       // Bremse" (das waere bei beiden Pedalen 0) der Rueckgabewert.
       const gbUeber = (typeof gasBremseRueckwaertsPruefen === 'function') ? gasBremseRueckwaertsPruefen(throttleRaw, brakeRaw) : null;
-      applyThrottleInput(SRC.PAD, gbUeber !== null ? gbUeber : throttleRaw - brakeRaw);
+      applyThrottleInput(SRC.PAD, gbUeber !== null ? gbUeber : throttleRaw - brakeRaw,
+        gbUeber !== null ? undefined : throttleRaw, gbUeber !== null ? undefined : brakeRaw);
 
       // Headlight flash, edge-triggered: one press = one three-blink burst, the way GT3
       // drivers signal a pass. The handbrake that used to sit on this button is gone, and

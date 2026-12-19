@@ -411,7 +411,7 @@
   //   librecorsa: VORLAEUFIG, nur zwei Strecken (1,66 und 1,94); dort rund 8 % schneller als GT3.
   //   drift: VORLAEUFIG, drei Strecken mit wenigen Laeufen und grosser Streuung (2,0 bis 4,1).
   //   heli (RC Heli und RC Flugzeug): VORLAEUFIG, eine Strecke (1,41); das Flugzeug ohne eigene Zeit.
-  const CH_VIRTUELL_FAKTOREN = { gt3: 2.0, schnell: 1.05, librecorsa: 1.8, drift: 2.8, heli: 1.4, flug: 1.4 };
+  const CH_VIRTUELL_FAKTOREN = { gt3: 2.0, schnell: 1.05, librecorsa: 1.8, drift: 2.8, rallye: 2.15, heli: 1.4, flug: 1.4 };
   // Das Handling, das gerade gewaehlt ist (Hubschrauber und Flugzeug fahren mit keinem davon).
   function chHandlingAktuell() {
     if (typeof vfHandling !== 'function') return 'gt3';

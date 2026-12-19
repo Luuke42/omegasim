@@ -1,0 +1,144 @@
+# VORLAGE: HYBRIDE PC-APP (Godot 4.8 Vulkan Forward+ & OpenXR VR) ALS GITHUB-RELEASE.
+#
+# Diese Datei liegt unter pc-app/pc-release.workflow.yml, weil der eingesetzte PAT keinen
+# workflow-Scope besitzt. Fuer automatische CI-Builds nach .github/workflows/pc.yml kopieren
+# (ueber die GitHub-Weboberflaeche oder mit einem Token mit workflow-Scope).
+#
+# Ausgeloest durch einen Tag pc-v<Version> (z. B. pc-v1.9.82) oder manuell.
+# Baut index.html, packt die gemeinsamen Web-Assets inkl. voller High-Poly-Modelle
+# nach pc-app/dist/web, prueft die Godot-4.8-Tests headless, exportiert Windows x86_64
+# und veroeffentlicht OmegaSim-PC-<Version>-win64.zip + OmegaSim-PC-win64.zip
+# als GitHub-Release neben der Android-APK (make_latest: false, damit OmegaSim.apk
+# unter releases/latest erreichbar bleibt).
+name: PC-App
+
+on:
+  push:
+    tags: ['pc-v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  GODOT_VERSION: '4.8-stable'
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Version bestimmen
+        id: v
+        shell: pwsh
+        run: |
+          if ("$env:GITHUB_REF_NAME" -like "pc-v*") {
+            $V = "$env:GITHUB_REF_NAME".Substring(4)
+          } else {
+            $V = (Get-Content "app-update.json" -Raw | ConvertFrom-Json).version
+          }
+          Write-Output "name=$V" >> $env:GITHUB_OUTPUT
+          Write-Host "PC Release Version: $V"
+
+      - name: Web-App bauen und gemeinsame Assets packen
+        shell: pwsh
+        run: |
+          python tools/build.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tools/pc_dist.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Godot 4.8 & Export-Templates cachen
+        id: cache-godot
+        uses: actions/cache@v4
+        with:
+          path: |
+            ${{ runner.temp }}/godot
+            ${{ env.APPDATA }}/Godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}-win64-v1
+
+      - name: Godot 4.8 & Export-Templates laden
+        if: steps.cache-godot.outputs.cache-hit != 'true'
+        shell: pwsh
+        run: |
+          $gDir = Join-Path $env:RUNNER_TEMP "godot"
+          New-Item -ItemType Directory -Force -Path $gDir | Out-Null
+          $editorZip = Join-Path $gDir "godot.zip"
+          $tplZip = Join-Path $gDir "templates.tpz"
+          $base = "https://github.com/godotengine/godot/releases/download/$env:GODOT_VERSION"
+          curl.exe -sSL -o $editorZip "$base/Godot_v$($env:GODOT_VERSION)_win64.exe.zip"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Expand-Archive -Path $editorZip -DestinationPath $gDir -Force
+          Remove-Item $editorZip -Force
+
+          $tplDirName = $env:GODOT_VERSION.Replace('-', '.')
+          $tplDest = Join-Path $env:APPDATA "Godot\export_templates\$tplDirName"
+          New-Item -ItemType Directory -Force -Path $tplDest | Out-Null
+          curl.exe -sSL -o $tplZip "$base/Godot_v$($env:GODOT_VERSION)_export_templates.tpz"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $tplTmp = Join-Path $gDir "tpl_extract"
+          Expand-Archive -Path $tplZip -DestinationPath $tplTmp -Force
+          Copy-Item "$tplTmp\templates\*" -Destination $tplDest -Recurse -Force
+          Remove-Item $tplZip -Force
+          Remove-Item $tplTmp -Recurse -Force
+
+      - name: Godot Import & Headless-Selbsttest
+        shell: pwsh
+        run: |
+          $godot = Join-Path $env:RUNNER_TEMP "godot\Godot_v$($env:GODOT_VERSION)_win64_console.exe"
+          & $godot --headless --xr-mode off --path pc-app/godot --import
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $godot --headless --xr-mode off --path pc-app/godot --script res://tests/test_headless.gd
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Windows Desktop Release exportieren
+        shell: pwsh
+        run: |
+          $godot = Join-Path $env:RUNNER_TEMP "godot\Godot_v$($env:GODOT_VERSION)_win64_console.exe"
+          New-Item -ItemType Directory -Force -Path "pc-app/build" | Out-Null
+          & $godot --headless --xr-mode off --path pc-app/godot --export-release "Windows Desktop"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item -Path "pc-app/dist/web" -Destination "pc-app/build/web" -Recurse -Force
+          Copy-Item -Path "pc-app/Liesmich-PC.txt" -Destination "pc-app/build/Liesmich-PC.txt" -Force
+          $v = "${{ steps.v.outputs.name }}"
+          $verZip = Join-Path $env:RUNNER_TEMP "OmegaSim-PC-$v-win64.zip"
+          $latestZip = Join-Path $env:RUNNER_TEMP "OmegaSim-PC-win64.zip"
+          Compress-Archive -Path "pc-app/build/*" -DestinationPath $verZip -Force
+          Copy-Item -Path $verZip -Destination $latestZip -Force
+
+      - name: GitHub Release erstellen
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ startsWith(github.ref_name, 'pc-v') && github.ref_name || format('pc-v{0}', steps.v.outputs.name) }}
+          name: OmegaSim ${{ steps.v.outputs.name }} (PC Vulkan & VR)
+          make_latest: false
+          files: |
+            ${{ runner.temp }}/OmegaSim-PC-${{ steps.v.outputs.name }}-win64.zip
+            ${{ runner.temp }}/OmegaSim-PC-win64.zip
+          body: |
+            Hybride PC-App von OmegaSim (Godot 4.8 Vulkan Forward+ & OpenXR VR), Web-Fassung ${{ steps.v.outputs.name }}.
+            Starten: ZIP entpacken und OmegaSimPC.exe ausfuehren. Die App oeffnet auf Wunsch (Taste U) die gemeinsame OmegaSim-Oberflaeche im Browser-App-Modus und haelt sie ueber app-update.json automatisch aktuell.
+            VR: Headset verbinden (SteamVR / Meta Quest Link / Virtual Desktop) und F9 druecken.
+
+      - name: Rolling-Tag pc-latest aktualisieren
+        shell: pwsh
+        run: |
+          git tag -f pc-latest HEAD
+          git push -f origin refs/tags/pc-latest
+
+      - name: Rolling-Release pc-latest aktualisieren
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: pc-latest
+          name: OmegaSim PC (Aktuell - ${{ steps.v.outputs.name }})
+          make_latest: false
+          files: |
+            ${{ runner.temp }}/OmegaSim-PC-win64.zip
+          body: |
+            Aktuelle hybride PC-App von OmegaSim (Godot 4.8 Vulkan Forward+ & OpenXR VR), Stand ${{ steps.v.outputs.name }}.
+            Hinweis: Bewusst nicht als GitHub-"latest" markiert, damit Android-APK-Downloads unter releases/latest/download/OmegaSim.apk erhalten bleiben.

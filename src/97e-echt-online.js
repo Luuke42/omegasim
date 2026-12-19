@@ -182,6 +182,7 @@
     eo.syncAt = 0;
     eo.grund = [];
     if (typeof eoNpcZuruecksetzen === 'function') eoNpcZuruecksetzen();   // v1.9.32
+    if (typeof eoAutoZuruecksetzen === 'function') eoAutoZuruecksetzen();   // v1.9.79
   }
 
   function eoEsc(x) {
@@ -481,6 +482,12 @@
     return quelle + ':' + key;
   }
 
+  function eoStreckePasst(meins, info) {
+    if (!meins || !info) return false;
+    if (meins.c) return info.c === meins.c;
+    return !!(meins.sk && info.sk && info.sk === meins.sk);
+  }
+
   function eoRundenMitCache(e, cacheKey, n, summeMs, letzteMs, besteMs) {
     const c = eo.rundenCache[cacheKey];
     if (c && (!e.laps || !e.laps.length) && c.rundenN > 0 && n >= c.rundenN) {
@@ -499,6 +506,8 @@
         letzteMs: e.letzteMs || 0,
         besteMs: e.besteMs || 0,
       };
+    } else {
+      delete eo.rundenCache[cacheKey];
     }
   }
 
@@ -1550,40 +1559,72 @@
       });
     }
     // Bereits abgewunkene oder kurz neben der Bahn stehende Internet-Mitspieler derselben Strecke
-    // mit ihren tatsaechlichen gemeldeten Rundenzeiten weiter im Rennergebnis halten.
+    // (inkl. Ausdruck-Raum ueber info.sk) sowie alle zusaetzlich verbundenen Autos der Mitspieler.
     if (typeof im !== 'undefined' && im && im.an && im.rennen && im.raum) {
       const meins = typeof imStrecke === 'function' ? imStrecke() : { c: '', n: 0 };
+      const istDruck = !meins.c && !!meins.sk;
       const n = meins.n || (typeof currentTrackTiles !== 'undefined' && currentTrackTiles ? currentTrackTiles.length : 0);
       for (const p of (im.raum.spieler || [])) {
         if (!p || !p.pid || p.pid === im.pid) continue;
-        const key = 'im:' + p.pid;
-        if (gesehen.has(key)) continue;
         const info = p.info || {};
-        // v1.9.32: auch ein virtuelles Vorbild auf derselben Bahn behaelt seine Zeile, wenn seine Positionen gerade fehlen.
-        if (!meins.c || info.c !== meins.c || (info.m !== 'r' && info.m !== 'v')) continue;
+        // v1.9.32: auch ein virtuelles Vorbild auf derselben Bahn behaelt seine Zeile; v1.9.79: Ausdruck ueber info.sk.
+        if (!eoStreckePasst(meins, info) || (info.m !== 'r' && info.m !== 'v')) continue;
+        const key = 'im:' + p.pid;
         const s = typeof imStandVon === 'function' ? imStandVon(p, im.rennen.nr) : null;
-        if (!s || !(s.n > 0 || s.f)) continue;
-        if (!s.f && typeof imAktiv === 'function' && !imAktiv(p)) continue;
-        const tmp = { laps: [], vorlauf: 0, rundenN: 0, letzteMs: 0, besteMs: 0 };
-        eoRundenMitCache(tmp, eoRennenCacheKey('im', key), s.n, s.z, s.l, s.b);
+        const extra = typeof eoAutoListeFuerPid === 'function' ? eoAutoListeFuerPid(p.pid) : [];
+        const nurZusatz = extra.some((a) => a && a.nurZusatz);
+        const hatStandDaten = !!(s && (s.n > 0 || s.f));
+        const pAktiv = typeof imAktiv !== 'function' || imAktiv(p);
+        const kannZeigen = !!(s && s.f) || (pAktiv && (!!(s && s.n > 0) || istDruck));
         const nm = (typeof imSchildName === 'function' ? imSchildName(p.name) : String(p.name || '')).trim() || 'Online';
-        out.push({
-          name: nm,
-          role: 'online',
-          id: 'eo:' + key,
-          fernId: String(p.pid),
-          quelle: 'im',
-          online: true,
-          farbe: eoFarbeFuer(key),
-          farbeId: null,
-          kennung: null,
-          modellId: '',
-          alias: nm,
-          ort: (tmp.rundenN || 0) * Math.max(1, n),
-          laps: tmp.laps || [],
-          vorlauf: tmp.vorlauf || 0,
-          sektoren: [],
-        });
+        if (!gesehen.has(key) && (!nurZusatz || hatStandDaten) && kannZeigen) {
+          gesehen.add(key);
+          const tmp = { laps: [], vorlauf: 0, rundenN: 0, letzteMs: 0, besteMs: 0 };
+          eoRundenMitCache(tmp, eoRennenCacheKey('im', key), s ? s.n : 0, s ? s.z : 0, s ? s.l : 0, s ? s.b : 0);
+          out.push({
+            name: nm,
+            role: 'online',
+            id: 'eo:' + key,
+            fernId: String(p.pid),
+            quelle: 'im',
+            online: true,
+            farbe: eoFarbeFuer(key),
+            farbeId: null,
+            kennung: null,
+            modellId: '',
+            alias: nm,
+            ort: (tmp.rundenN || 0) * Math.max(1, n),
+            laps: tmp.laps || [],
+            vorlauf: tmp.vorlauf || 0,
+            sektoren: [],
+          });
+        }
+        // Zusaetzliche verbundene Autos des fernen Spielers (player2..4, none, sowie ghost im Ausdruck-Modus).
+        for (const a of extra) {
+          if (!a || !a.key || gesehen.has(a.key)) continue;
+          gesehen.add(a.key);
+          const tmpA = { laps: [], vorlauf: 0, rundenN: 0, letzteMs: 0, besteMs: 0 };
+          eoRundenMitCache(tmpA, eoRennenCacheKey('im', a.key), a.runden, a.summe, a.letzte, a.beste);
+          const autoNm = (typeof imSchildName === 'function' ? imSchildName(a.name || '') : String(a.name || '')).trim() || ('Auto ' + ((a.slot || 0) + 1));
+          const vollNm = autoNm + ' (' + nm + ')';
+          out.push({
+            name: vollNm,
+            role: 'online',
+            id: 'eo:' + a.key,
+            fernId: String(p.pid) + ':a' + a.slot,
+            quelle: 'im',
+            online: true,
+            farbe: a.farbe || eoFarbeFuer(a.key),
+            farbeId: null,
+            kennung: null,
+            modellId: '',
+            alias: vollNm,
+            ort: (tmpA.rundenN || 0) * Math.max(1, n),
+            laps: tmpA.laps || [],
+            vorlauf: tmpA.vorlauf || 0,
+            sektoren: [],
+          });
+        }
       }
     }
     return out;

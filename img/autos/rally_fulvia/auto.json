@@ -1,0 +1,162 @@
+{
+ "name": "Lancia Fulvia HF (1972)",
+ "kennung": "rally_fulvia",
+ "quelle": "\"1965-2002 Rally Cars\" (supercarmodels, Sketchfab); tools/rallye_autos.py",
+ "lizenz": "CC BY 4.0, siehe LIZENZ.txt",
+ "koordinaten": "m; +x links, +y oben, +z vorn",
+ "ecken": 2737,
+ "indizes": 8520,
+ "indexAb": 87584,
+ "schritt": 32,
+ "schatten": "shadow.png",
+ "lichter": {
+  "front": [
+   [
+    0.558,
+    0.42,
+    1.944,
+    0.13
+   ],
+   [
+    -0.558,
+    0.42,
+    1.944,
+    0.13
+   ]
+  ],
+  "rueck": [
+   [
+    0.558,
+    0.483,
+    -1.949,
+    0.12
+   ],
+   [
+    -0.558,
+    0.483,
+    -1.949,
+    0.12
+   ]
+  ],
+  "brems": [
+   [
+    0.558,
+    0.483,
+    -1.949,
+    0.15
+   ],
+   [
+    -0.558,
+    0.483,
+    -1.949,
+    0.15
+   ]
+  ]
+ },
+ "haube": {
+  "vor": 0.77,
+  "hoch": 0.96
+ },
+ "physik": {
+  "masse": 825.0,
+  "schwerpunktHoehe": 0.45,
+  "radstand": 2.3277,
+  "a": 0.9311,
+  "b": 1.3966,
+  "vorderachse": 1.1639,
+  "hinterachse": -1.1639,
+  "laenge": 3.954,
+  "breite": 1.64,
+  "hoehe": 1.051,
+  "massenVerteilung": 0.65,
+  "lenkGrad": 31.0,
+  "bremsVorn": 0.62,
+  "cx": 0.38,
+  "stirnflaeche": 1.41,
+  "auftriebVorn": 0.14,
+  "auftriebHinten": 0.18,
+  "fluegelVorn": 0.08,
+  "fluegelHinten": 0.18,
+  "leerlauf": 1100.0,
+  "begrenzer": 7800.0,
+  "reifen": {
+   "vorn": {
+    "radius": 0.2883,
+    "breite": 0.2189,
+    "spur": 1.4131,
+    "bodenfreiheit": 0.05,
+    "mu": 1.15
+   },
+   "hinten": {
+    "radius": 0.2883,
+    "breite": 0.2189,
+    "spur": 1.4131,
+    "bodenfreiheit": 0.05,
+    "mu": 1.15
+   }
+  },
+  "feder": {
+   "vorn": {
+    "k": 48000.0,
+    "druck": 4200.0,
+    "zug": 5600.0,
+    "weg": 0.18,
+    "stab": 16000.0
+   },
+   "hinten": {
+    "k": 46000.0,
+    "druck": 4000.0,
+    "zug": 5400.0,
+    "weg": 0.19,
+    "stab": 14000.0
+   }
+  },
+  "gefedert": 726.0
+ },
+ "steckbrief": {
+  "charakter": {
+   "de": "Schmaler klassischer Fronttriebler, ruhig und fehlerverzeihend",
+   "en": "Graceful classic FWD coupe, steady and forgiving on loose gravel",
+   "es": "Coupé clásico tracción delantera suave en grava"
+  },
+  "motor": {
+   "de": "1,6 l V4 (ca. 155 PS)",
+   "en": "1.6 L V4 (~155 hp)",
+   "es": "1,6 L V4 (~155 CV)"
+  }
+ },
+ "teile": [
+  {
+   "name": "Lancia Fulvia",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tex.webp",
+   "ecke0": 0,
+   "ecken": 2085,
+   "index0": 0,
+   "indizes": 6120
+  },
+  {
+   "name": "L_front_wheel_geo #370474.005_hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tex.webp",
+   "ecke0": 2085,
+   "ecken": 326,
+   "index0": 6120,
+   "indizes": 1200,
+   "achse": "hinten"
+  },
+  {
+   "name": "L_front_wheel_geo #370474_vorn",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tex.webp",
+   "ecke0": 2411,
+   "ecken": 326,
+   "index0": 7320,
+   "indizes": 1200,
+   "achse": "vorn"
+  }
+ ]
+}

@@ -19,10 +19,11 @@
   //
   // Arbitrated PER AXIS because some sources own only one: the mouse stick and the phone
   // tilt steer only, the mouse slider throttles only.
-  const SRC = { KEY: 'key', PAD: 'pad', MOUSE: 'mouse', TILT: 'tilt', MACRO: 'macro', TOUCH: 'touch' };
+  const SRC = { KEY: 'key', PAD: 'pad', MOUSE: 'mouse', TILT: 'tilt', MACRO: 'macro', TOUCH: 'touch', VR: 'vr' };
   const INPUT_NEUTRAL_EPS = 0.001;
   const steerClaim = Object.create(null);
   const throttleClaim = Object.create(null);
+  let pedalRawGas = 0, pedalRawBrake = 0, pedalRawSource = null;
 
   function playbackLocked(source) {
     return typeof playing !== 'undefined' && playing && source !== SRC.MACRO;
@@ -38,13 +39,27 @@
   }
 
   // Takes a LOGICAL throttle (forward positive), same convention as setThrottleLogical().
-  function applyThrottleInput(source, value) {
-    if (!rennPauseInput(source, value)) return;
+  // Optional rawGas/rawBrake carry uncancelled dual-pedal inputs (e.g. Left-Foot Braking in Rallye).
+  function applyThrottleInput(source, value, rawGas, rawBrake) {
+    const dual = (rawGas > INPUT_NEUTRAL_EPS && rawBrake > INPUT_NEUTRAL_EPS);
+    if (!rennPauseInput(source, dual ? (Math.abs(value) > INPUT_NEUTRAL_EPS ? value : rawGas) : value)) return;
     if (playbackLocked(source)) return;
-    const live = Math.abs(value) > INPUT_NEUTRAL_EPS;
+    const live = Math.abs(value) > INPUT_NEUTRAL_EPS || dual;
     if (!live && !throttleClaim[source]) return;
     throttleClaim[source] = live;
-    setThrottleLogical(live ? value : 0);
+    if (live) {
+      if (rawGas !== undefined && rawBrake !== undefined) {
+        pedalRawGas = Math.max(0, Math.min(1, rawGas));
+        pedalRawBrake = Math.max(0, Math.min(1, rawBrake));
+      } else {
+        pedalRawGas = Math.max(0, value);
+        pedalRawBrake = Math.max(0, -value);
+      }
+      pedalRawSource = source;
+    } else if (pedalRawSource === source) {
+      pedalRawGas = 0; pedalRawBrake = 0; pedalRawSource = null;
+    }
+    setThrottleLogical(Math.abs(value) > INPUT_NEUTRAL_EPS ? value : 0);
   }
 
   function releaseSteerInput(source) {
@@ -55,6 +70,7 @@
   }
   function releaseThrottleInput(source) {
     rennPause.inputWarten.delete(source);
+    if (pedalRawSource === source) { pedalRawGas = 0; pedalRawBrake = 0; pedalRawSource = null; }
     if (!throttleClaim[source]) return;
     throttleClaim[source] = false;
     setThrottleLogical(0);
@@ -64,6 +80,7 @@
   function releaseAllInputs() {
     for (const k in steerClaim) steerClaim[k] = false;
     for (const k in throttleClaim) throttleClaim[k] = false;
+    pedalRawGas = 0; pedalRawBrake = 0; pedalRawSource = null;
     setStick(0, 0);
     setThrottle(0);
   }
@@ -399,6 +416,11 @@
     // 'enter' spiegelt 'x' Taste fuer Taste (Phase 13: Menuenavigation ohne Gamepad
     // pruefbar) - dieselbe Kette wie am Controller: Streckeneditor-Bestaetigen vor
     // Menuenavigation vor Cockpit-Schirm vor gelber Flagge.
+    if ((e.code === 'Space' || e.key === ' ') && !e.repeat
+        && typeof VF !== 'undefined' && VF && VF.aktiv && typeof vfHatHandbremse === 'function' && vfHatHandbremse()) {
+      e.preventDefault();
+      vfHandbremse(true);
+    }
     if ((k === 'x' || k === 'enter') && !e.repeat) {
       if (optInfoOffen()) optInfoSchliessen();
       else if (trackEditorPad('confirm')) { /* vom Editor verbraucht */ }
@@ -467,6 +489,7 @@
     // Loslassen der Halten-Geste. Zu frueh losgelassen heisst ausdruecklich: nichts
     // passiert - ein halber Druck darf keine halbe Wirkung haben.
     const kUp = (e.key || '').toLowerCase();
+    if ((e.code === 'Space' || e.key === ' ') && typeof vfHandbremse === 'function') vfHandbremse(false);
     if (kUp === 'x' || kUp === 'enter') { if (typeof vfHandbremse === 'function') vfHandbremse(false); flagHoldRelease(false); }
     if (e.key === 'ArrowLeft') menuNavAdjustGehalten('left', false);
     else if (e.key === 'ArrowRight') menuNavAdjustGehalten('right', false);
@@ -507,7 +530,9 @@
       gbUeber = gasBremseRueckwaertsPruefen(gas ? 1 : 0, bremse ? 1 : 0, null, 'tast');
     }
     applySteerInput(SRC.KEY, sx);
-    applyThrottleInput(SRC.KEY, (gbUeber !== null && !keys.has(' ')) ? gbUeber : ty);
+    const keyLfb = !navAktiv && !keys.has(' ') && gbUeber === null;
+    applyThrottleInput(SRC.KEY, (gbUeber !== null && !keys.has(' ')) ? gbUeber : ty,
+      keyLfb ? (gas ? 1 : 0) : undefined, keyLfb ? (bremse ? 1 : 0) : undefined);
   }, 30);
 
   function emergencyStop() {

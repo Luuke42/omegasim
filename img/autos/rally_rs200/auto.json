@@ -1,0 +1,162 @@
+{
+ "name": "Ford RS200 (1986)",
+ "kennung": "rally_rs200",
+ "quelle": "\"1965-2002 Rally Cars\" (supercarmodels, Sketchfab); tools/rallye_autos.py",
+ "lizenz": "CC BY 4.0, siehe LIZENZ.txt",
+ "koordinaten": "m; +x links, +y oben, +z vorn",
+ "ecken": 2342,
+ "indizes": 7254,
+ "indexAb": 74944,
+ "schritt": 32,
+ "schatten": "shadow.png",
+ "lichter": {
+  "front": [
+   [
+    0.613,
+    0.53,
+    2.019,
+    0.13
+   ],
+   [
+    -0.613,
+    0.53,
+    2.019,
+    0.13
+   ]
+  ],
+  "rueck": [
+   [
+    0.613,
+    0.61,
+    -1.958,
+    0.12
+   ],
+   [
+    -0.613,
+    0.61,
+    -1.958,
+    0.12
+   ]
+  ],
+  "brems": [
+   [
+    0.613,
+    0.61,
+    -1.958,
+    0.15
+   ],
+   [
+    -0.613,
+    0.61,
+    -1.958,
+    0.15
+   ]
+  ]
+ },
+ "haube": {
+  "vor": 0.88,
+  "hoch": 0.97
+ },
+ "physik": {
+  "masse": 1050.0,
+  "schwerpunktHoehe": 0.46,
+  "radstand": 2.6203,
+  "a": 1.2577,
+  "b": 1.3626,
+  "vorderachse": 1.3101,
+  "hinterachse": -1.3101,
+  "laenge": 4.037,
+  "breite": 1.803,
+  "hoehe": 1.326,
+  "massenVerteilung": 0.65,
+  "lenkGrad": 31.0,
+  "bremsVorn": 0.62,
+  "cx": 0.38,
+  "stirnflaeche": 1.96,
+  "auftriebVorn": 0.14,
+  "auftriebHinten": 0.18,
+  "fluegelVorn": 0.08,
+  "fluegelHinten": 0.18,
+  "leerlauf": 1100.0,
+  "begrenzer": 7800.0,
+  "reifen": {
+   "vorn": {
+    "radius": 0.3414,
+    "breite": 0.2417,
+    "spur": 1.5545,
+    "bodenfreiheit": 0.05,
+    "mu": 1.15
+   },
+   "hinten": {
+    "radius": 0.3414,
+    "breite": 0.2417,
+    "spur": 1.5545,
+    "bodenfreiheit": 0.05,
+    "mu": 1.15
+   }
+  },
+  "feder": {
+   "vorn": {
+    "k": 48000.0,
+    "druck": 4200.0,
+    "zug": 5600.0,
+    "weg": 0.18,
+    "stab": 16000.0
+   },
+   "hinten": {
+    "k": 46000.0,
+    "druck": 4000.0,
+    "zug": 5400.0,
+    "weg": 0.19,
+    "stab": 14000.0
+   }
+  },
+  "gefedert": 924.0
+ },
+ "steckbrief": {
+  "charakter": {
+   "de": "Mittelmotor-Gruppe-B-Prototyp mit blitzschnellem Einlenken",
+   "en": "Mid-engine Group B silhouette weapon with instant turn-in",
+   "es": "Prototipo Grupo B de motor central muy ágil"
+  },
+  "motor": {
+   "de": "1,8 l R4 Turbo BDT (ca. 450 PS)",
+   "en": "1.8 L I4 Turbo BDT (~450 hp)",
+   "es": "1,8 L L4 Turbo BDT (~450 CV)"
+  }
+ },
+ "teile": [
+  {
+   "name": "Ford RS200",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tex.webp",
+   "ecke0": 0,
+   "ecken": 1728,
+   "index0": 0,
+   "indizes": 5094
+  },
+  {
+   "name": "L_front_wheel_geo #370591.001_hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tex.webp",
+   "ecke0": 1728,
+   "ecken": 307,
+   "index0": 5094,
+   "indizes": 1080,
+   "achse": "hinten"
+  },
+  {
+   "name": "L_front_wheel_geo #370591_vorn",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tex.webp",
+   "ecke0": 2035,
+   "ecken": 307,
+   "index0": 6174,
+   "indizes": 1080,
+   "achse": "vorn"
+  }
+ ]
+}

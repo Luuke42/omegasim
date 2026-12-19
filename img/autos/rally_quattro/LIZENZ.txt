@@ -1,0 +1,9 @@
+Audi Sport Quattro S1 (1985) (img/autos/rally_quattro/) - Rallye-Modell fuer Infinite Rallye in OmegaSim
+
+"1965-2002 Rally Cars" (https://skfb.ly/oRV67 / https://sketchfab.com/3d-models/1965-2002-rally-cars-2146acc1e3de409baf46d03a070d0526)
+by supercarmodels (https://sketchfab.com/supercarmodels) is licensed under Creative Commons Attribution 4.0
+International (CC BY 4.0), http://creativecommons.org/licenses/by/4.0/
+
+Aenderungen (OmegaSim, 18.12.2026):
+- Einzelnes Fahrzeug aus dem 18-Auto-Paket mit tools/rallye_autos.py extrahiert und auf OmegaSim-Achsen/Radstand normiert.
+- Textur als 512px WebP gespeichert, Bodenschatten (shadow.png) und Garagen-Vorschau neu gerendert.

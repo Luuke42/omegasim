@@ -401,3 +401,337 @@
     if (Object.keys(a).length) fn(a, imRennenServerJetzt(), imP2pJetzt());
     if (Object.keys(b).length) fn(b, mgHostJetzt(), undefined);
   }
+
+  // ==== ZEITEN ALLER VERBUNDENEN AUTOS EINES SPIELERS (v1.9.79) ==========================================================
+  //
+  // Uebertraegt alle zusaetzlich mit einem Spieler verbundenen echten Autos (player2..player4, reine Zeitnahme 'none',
+  // sowie 'ghost' im Ausdruck-Modus) ueber dasselbe negative Probenformat wie die NPCs (art = 3):
+  //   t = -(Zeit in ms * 4 + 3)
+  //   sub = 0 (Info): a = 0 + 2*slot + 32*nurZusatz + 64*rolleIdx + 512*(raceNr&63) + 32768*rgb;  b, c = Name (Basis 38)
+  //   sub = 1 (Zeit): a = 1 + 2*slot + 32*fertig + 64*(raceNr&63) + 4096*runden + 16777216*anz;
+  //                   b = Summe ms (0..86400000);  c = letzte (20 Bit) + 1048576 * beste (20 Bit)
+  // Alle Werte bleiben auch nach Apps-Script-Rundung auf 3 Nachkommastellen verlustfrei (<= 9e12 * 1000 < MAX_SAFE_INTEGER).
+  // Kein Server-Redeploy noetig; alte Clients verwerfen art === 3 (eoNpcLesen -> null, imGeistProbe -> t <= last.t).
+  const EO_AUTO_MAX = 15;
+  const EO_AUTO_STALE_MS = 15000;
+  const EO_AUTO_ROLLEN = ['none', 'player2', 'player3', 'player4', 'ghost', 'player'];
+  var eoAuto = { fern: {}, gesendet: {}, rrIdx: 0, letzteAnz: 0, rennenSchl: '' };
+
+  function eoAutoZuruecksetzen() {
+    eoAuto.fern = {};
+    eoAuto.gesendet = {};
+    eoAuto.rrIdx = 0;
+    eoAuto.letzteAnz = 0;
+    eoAuto.rennenSchl = '';
+  }
+  function eoAutoRennenKey() {
+    if (typeof im === 'undefined' || !im || !im.rennen) return '';
+    return String(im.code || '') + ':' + String((im.rennen.nr || 0) | 0);
+  }
+  function eoAutoRennenPruefen() {
+    const schl = eoAutoRennenKey();
+    if (schl !== eoAuto.rennenSchl) {
+      eoAuto.fern = {};
+      eoAuto.gesendet = {};
+      eoAuto.rrIdx = 0;
+      eoAuto.letzteAnz = 0;
+      eoAuto.rennenSchl = schl;
+    }
+  }
+  function eoAutoIstPaket(a) {
+    if (!Array.isArray(a) || a.length < 4) return false;
+    const t0 = Number(a[0]);
+    return Number.isFinite(t0) && t0 < 0 && ((-Math.round(t0)) % 4) === 3;
+  }
+  function eoAutoFarbeRgb(hex) {
+    const s = String(hex || '').trim().replace(/^#/, '');
+    if (/^[0-9a-fA-F]{3}$/.test(s)) return parseInt(s[0] + s[0] + s[1] + s[1] + s[2] + s[2], 16) & 0xffffff;
+    if (/^[0-9a-fA-F]{6}/.test(s)) return parseInt(s.slice(0, 6), 16) & 0xffffff;
+    return 0;
+  }
+  function eoAutoInfoPaket(x, ts, raceNr) {
+    const slot = Math.max(0, Math.min(EO_AUTO_MAX - 1, (x.slot | 0)));
+    const nurZusatz = x.nurZusatz ? 1 : 0;
+    const rIdx = EO_AUTO_ROLLEN.indexOf(x.rolle);
+    const rolleIdx = rIdx >= 0 ? rIdx : 0;
+    const rgb = eoAutoFarbeRgb(x.farbe);
+    const a = 0 + 2 * (slot & 15) + 32 * nurZusatz + 64 * (rolleIdx & 7) + 512 * (raceNr & 63) + 32768 * (rgb & 0xffffff);
+    const nm = eoNpcNamePacken(x.name || '');
+    return eoNpcPaket(3, ts, a, nm[0], nm[1]);
+  }
+  function eoAutoZeitPaket(x, ts, raceNr, anz) {
+    const slot = Math.max(0, Math.min(EO_AUTO_MAX - 1, (x.slot | 0)));
+    const fertig = x.fertig ? 1 : 0;
+    const runden = Math.max(0, Math.min(4095, Math.floor(Number(x.runden) || 0)));
+    const nAnz = Math.max(0, Math.min(15, Math.floor(Number(anz) || 0)));
+    const a = 1 + 2 * (slot & 15) + 32 * fertig + 64 * (raceNr & 63) + 4096 * runden + 16777216 * nAnz;
+    const b = Math.max(0, Math.min(86400000, Math.round(Number(x.summe) || 0)));
+    const clamp20 = (v) => Math.max(0, Math.min(1048575, Math.round(Number(v) || 0)));
+    const c = clamp20(x.letzte) + 1048576 * clamp20(x.beste);
+    return eoNpcPaket(3, ts, a, b, c);
+  }
+  function eoAutoLesen(p) {
+    if (!eoAutoIstPaket(p)) return null;
+    const t = -Math.round(Number(p[0]));
+    if (!Number.isFinite(t) || t % 4 !== 3) return null;
+    const ts = Math.floor(t / 4);
+    const a = Math.floor(Number(p[1]) || 0), b = Math.floor(Number(p[2]) || 0), c = Math.floor(Number(p[3]) || 0);
+    if (!Number.isFinite(a) || a < 0) return null;
+    const sub = a % 2;
+    const slot = Math.floor(a / 2) % 16;
+    if (slot >= EO_AUTO_MAX) return null;
+    if (sub === 0) {
+      const nurZusatz = !!(Math.floor(a / 32) % 2);
+      const rolleIdx = Math.floor(a / 64) % 8;
+      const raceNrMod = Math.floor(a / 512) % 64;
+      const rgb = Math.floor(a / 32768) % 16777216;
+      return {
+        sub: 0, ts, slot, nurZusatz,
+        rolle: EO_AUTO_ROLLEN[rolleIdx] || 'none',
+        raceNrMod,
+        farbe: '#' + rgb.toString(16).padStart(6, '0'),
+        name: eoNpcNameLesen(b, c),
+      };
+    }
+    const fertig = !!(Math.floor(a / 32) % 2);
+    const raceNrMod = Math.floor(a / 64) % 64;
+    const runden = Math.floor(a / 4096) % 4096;
+    const anz = Math.floor(a / 16777216) % 16;
+    const summe = Math.max(0, Math.min(86400000, b));
+    const letzte = Math.max(0, c % 1048576);
+    const beste = Math.max(0, Math.floor(c / 1048576) % 1048576);
+    return { sub: 1, ts, slot, fertig, raceNrMod, runden, anz, summe, letzte, beste };
+  }
+  function eoAutoEigene() {
+    const out = [];
+    try {
+      if (typeof vfAktiv === 'function' && vfAktiv()) return out;
+      if (typeof garage === 'undefined' || !Array.isArray(garage)) return out;
+      const hatP1 = !!(typeof playerCar !== 'undefined' && playerCar && garage.indexOf(playerCar) >= 0)
+        || (typeof raceLapTimes !== 'undefined' && Array.isArray(raceLapTimes) && raceLapTimes.length > 0);
+      const aufBahn = typeof trackMode === 'undefined' || trackMode === 'on';
+      const minMs = typeof rundeMinMs === 'function' ? rundeMinMs() : 0;
+      const rennenFertig = typeof raceState !== 'undefined' && raceState === 'finished'
+        && typeof im !== 'undefined' && im && im.rennen && !!im.rennen.gestartet;
+      const rundenRennen = typeof raceMode !== 'undefined' && raceMode === 'laps'
+        && typeof raceLimit !== 'undefined' && Number(raceLimit) > 0;
+      for (let i = 0; i < garage.length && out.length < EO_AUTO_MAX; i++) {
+        const c = garage[i];
+        if (!c) continue;
+        if ((typeof playerCar !== 'undefined' && c === playerCar) || c.role === 'player') continue;
+        if (c.role === 'safetycar' || c.role === 'reinig' || c.role === 'online') continue;
+        if (c.role === 'ghost' && aufBahn) continue;
+        const rolle = EO_AUTO_ROLLEN.indexOf(c.role) >= 0 ? c.role : 'none';
+        const nrSp = typeof spielerNrVon === 'function' ? spielerNrVon(c) : 0;
+        const zielPlus = (nrSp >= 2 && typeof fruehstartZielPlus === 'function') ? fruehstartZielPlus(nrSp) : 0;
+        const lapsArr = (c.race && Array.isArray(c.race.laps)) ? c.race.laps : [];
+        const ms = lapsArr.map((l) => Number(l && l.ms) || 0).filter((v) => v > 0);
+        const runden = Math.max(0, ms.length - zielPlus);
+        const vorlauf = (c.race && Number.isFinite(c.race.vorlauf) && c.race.vorlauf > 0) ? c.race.vorlauf : 0;
+        const summe = ms.length ? Math.round(ms.reduce((s, v) => s + v, 0) + vorlauf) : 0;
+        const letzte = ms.length ? Math.round(ms[ms.length - 1]) : 0;
+        const gueltig = ms.filter((v) => v >= minMs);
+        const beste = gueltig.length ? Math.round(Math.min.apply(null, gueltig)) : 0;
+        const fertig = (rennenFertig || (rundenRennen && runden >= Number(raceLimit))) ? 1 : 0;
+        const name = (typeof garageLabel === 'function' ? String(garageLabel(c) || '') : String(c.alias || c.tag || '')).trim();
+        let farbe = '';
+        try { farbe = (typeof carColor === 'function' && carColor(c) && carColor(c).hex) || ''; } catch (e) { farbe = ''; }
+        out.push({
+          slot: out.length,
+          rolle,
+          nurZusatz: !hatP1,
+          name: name || ('Auto ' + (out.length + 1)),
+          farbe,
+          runden,
+          summe,
+          letzte,
+          beste,
+          fertig,
+        });
+      }
+    } catch (e) { /* nur Anzeige bei anderen */ }
+    return out;
+  }
+  function eoAutoSig(x, anz) {
+    return [x.slot, x.rolle, x.nurZusatz ? 1 : 0, x.name, x.farbe, x.runden, x.summe, x.letzte, x.beste, x.fertig, anz].join('|');
+  }
+  function eoAutoPaketeZumSenden(ts, forceAll, mitHeartbeat, maxCars) {
+    eoAutoRennenPruefen();
+    if (typeof im === 'undefined' || !im || !im.rennen) return [];
+    const raceNr = (im.rennen.nr || 0) | 0;
+    const eigene = eoAutoEigene();
+    const anz = eigene.length;
+    if (!anz) {
+      if (eoAuto.letzteAnz > 0) {
+        eoAuto.letzteAnz = 0;
+        eoAuto.gesendet = {};
+        return [eoAutoZeitPaket({ slot: 0, fertig: 0, runden: 0, summe: 0, letzte: 0, beste: 0 }, ts, raceNr, 0)];
+      }
+      return [];
+    }
+    // Alte Slots jenseits der aktuellen Anzahl im Cache aufraeumen.
+    Object.keys(eoAuto.gesendet).forEach((k) => {
+      if (Number(k) >= anz) delete eoAuto.gesendet[k];
+    });
+    const out = [];
+    const zuSenden = [];
+    for (let i = 0; i < anz; i++) {
+      const x = eigene[i];
+      const sig = eoAutoSig(x, anz);
+      if (forceAll || eoAuto.gesendet[i] !== sig) {
+        zuSenden.push(i);
+        if (maxCars && zuSenden.length >= maxCars) break;
+      }
+    }
+    if (!zuSenden.length && mitHeartbeat) {
+      zuSenden.push(eoAuto.rrIdx++ % anz);
+    }
+    for (const idx of zuSenden) {
+      const x = eigene[idx];
+      out.push(eoAutoInfoPaket(x, ts, raceNr));
+      out.push(eoAutoZeitPaket(x, ts, raceNr, anz));
+      eoAuto.gesendet[idx] = eoAutoSig(x, anz);
+    }
+    eoAuto.letzteAnz = anz;
+    return out;
+  }
+  function eoAutoSendenCf(sofort) {
+    if (typeof im === 'undefined' || !im || !im.an || !im.rennen || !im.raum) return 0;
+    if (!((im.raum.spieler || []).length > 1)) return 0;
+    if (!imCf.aktiv || !imCfIstOffen()) return 0;
+    if (typeof imCf.ws.bufferedAmount === 'number' && imCf.ws.bufferedAmount > 4096) return 0;
+    const pkts = eoAutoPaketeZumSenden(imCfJetzt(), !!sofort, !sofort);
+    let sent = 0;
+    for (const p of pkts) {
+      if (imCfSenden(JSON.stringify(['p', p]))) sent++;
+    }
+    return sent;
+  }
+  function eoAutoSendenP2p(sofort) {
+    if (typeof im === 'undefined' || !im || !im.an || !im.rennen || !im.raum) return 0;
+    if (!((im.raum.spieler || []).length > 1)) return 0;
+    if (imCf.aktiv || !imP2pHatOffene()) return 0;
+    const pkts = eoAutoPaketeZumSenden(imP2pJetzt(), !!sofort, !sofort);
+    let sent = 0;
+    for (const p of pkts) {
+      if (imIstHost()) {
+        sent += imP2pRelaySample(im.pid, p, imP2p.peers);
+      } else {
+        const h = imP2p.peers[imP2p.hostPid];
+        if (!h || !h.pos || h.pos.readyState !== 'open' || h.pos.bufferedAmount > 4096) break;
+        try { h.pos.send(JSON.stringify([im.pid, p])); sent++; } catch (e) { break; }
+      }
+    }
+    return sent;
+  }
+  // Apps-Script-Weg: bis zu 2 Pakete (1 Auto: Info + Zeit) auch bei leerem p (Ausdruck-Modus).
+  function eoAutoInProben(p) {
+    if (typeof imCf !== 'undefined' && imCf && imCf.aktiv) return p;
+    if (typeof im === 'undefined' || !im || !im.an || !im.rennen || !im.raum) return p;
+    const pkt = eoAutoPaketeZumSenden(imServerJetzt(), false, true, 1).slice(0, 2);
+    if (!pkt.length) return p;
+    const basis = Array.isArray(p) ? p.slice(-(4 - pkt.length)) : [];
+    return basis.concat(pkt);
+  }
+  function eoAutoEmpfang(p, paket, tJetzt) {
+    if (!eoAutoIstPaket(paket) || !p || !p.pid) return false;
+    if (typeof im === 'undefined' || !im || !im.an || !im.rennen || !im.raum) return false;
+    const pid = String(p.pid);
+    if (pid === String(im.pid)) return false;
+    eoAutoRennenPruefen();
+    const d = eoAutoLesen(paket);
+    if (!d) return false;
+    if (d.raceNrMod !== ((im.rennen.nr || 0) & 63)) return false;
+    const mono = performance.now();
+    // Loeschpaket: der Spieler hat keine zusaetzlichen verbundenen Autos mehr.
+    if (d.sub === 1 && d.anz === 0) {
+      let entfernt = false;
+      Object.keys(eoAuto.fern).forEach((k) => {
+        if (eoAuto.fern[k] && eoAuto.fern[k].pid === pid) {
+          delete eoAuto.fern[k];
+          if (typeof eo !== 'undefined' && eo && eo.rundenCache && typeof eoRennenCacheKey === 'function') {
+            delete eo.rundenCache[eoRennenCacheKey('im', k)];
+          }
+          entfernt = true;
+        }
+      });
+      if (entfernt && typeof imStandNachEmpfang === 'function') imStandNachEmpfang();
+      return true;
+    }
+    const key = 'im:' + pid + ':a' + d.slot;
+    let e = eoAuto.fern[key];
+    const neu = !e;
+    if (!e) {
+      e = eoAuto.fern[key] = {
+        key, pid, slot: d.slot, nurZusatz: false, rolle: 'none', name: '', farbe: '',
+        runden: 0, summe: 0, letzte: 0, beste: 0, fertig: 0, anz: 0,
+        laps: [], vorlauf: 0, rundenN: 0, letzteMs: 0, besteMs: 0,
+        at: mono, letzteInfoTs: 0, letzteZeitTs: 0,
+      };
+    }
+    let geaendert = neu;
+    if (d.sub === 0) {
+      if (e.letzteInfoTs && d.ts + 2000 < e.letzteInfoTs) return false;
+      if (e.nurZusatz !== d.nurZusatz || e.rolle !== d.rolle || e.farbe !== d.farbe || e.name !== d.name) geaendert = true;
+      e.nurZusatz = d.nurZusatz;
+      e.rolle = d.rolle;
+      e.farbe = d.farbe;
+      e.name = d.name;
+      e.letzteInfoTs = Math.max(e.letzteInfoTs || 0, d.ts);
+      e.at = mono;
+    } else {
+      if (e.letzteZeitTs && d.ts + 2000 < e.letzteZeitTs && !(d.runden > e.runden || (d.fertig && !e.fertig))) return false;
+      if (e.runden !== d.runden || e.summe !== d.summe || e.letzte !== d.letzte || e.beste !== d.beste || e.fertig !== d.fertig || e.anz !== d.anz) {
+        geaendert = true;
+      }
+      e.runden = d.runden;
+      e.summe = d.summe;
+      e.letzte = d.letzte;
+      e.beste = d.beste;
+      e.fertig = d.fertig;
+      e.anz = d.anz;
+      e.letzteZeitTs = Math.max(e.letzteZeitTs || 0, d.ts);
+      e.at = mono;
+      if (typeof eoRundenMitCache === 'function' && typeof eoRennenCacheKey === 'function') {
+        eoRundenMitCache(e, eoRennenCacheKey('im', key), d.runden, d.summe, d.letzte, d.beste);
+      }
+      Object.keys(eoAuto.fern).forEach((k) => {
+        const o = eoAuto.fern[k];
+        if (o && o.pid === pid && o.slot >= d.anz && o.runden === 0 && !o.fertig) {
+          delete eoAuto.fern[k];
+          geaendert = true;
+        }
+      });
+    }
+    if (geaendert && typeof imStandNachEmpfang === 'function') imStandNachEmpfang();
+    return true;
+  }
+  function eoAutoListeFuerPid(pid) {
+    eoAutoRennenPruefen();
+    const sPid = String(pid || ''), mono = performance.now();
+    const out = [];
+    Object.keys(eoAuto.fern).forEach((k) => {
+      const e = eoAuto.fern[k];
+      if (!e || e.pid !== sPid) return;
+      if (mono - e.at > EO_AUTO_STALE_MS && !(e.runden > 0 || e.fertig)) return;
+      out.push(e);
+    });
+    out.sort((a, b) => a.slot - b.slot);
+    return out;
+  }
+  function eoAutoStandListe() {
+    eoAutoRennenPruefen();
+    if (typeof im === 'undefined' || !im || !im.an || !im.rennen || !im.raum) return [];
+    const out = [];
+    const eigene = eoAutoEigene();
+    for (const x of eigene) {
+      out.push(Object.assign({ key: 'local:a' + x.slot, pid: im.pid }, x));
+    }
+    const spieler = im.raum.spieler || [];
+    for (const p of spieler) {
+      if (!p || !p.pid || String(p.pid) === String(im.pid)) continue;
+      const fern = eoAutoListeFuerPid(p.pid);
+      for (const e of fern) out.push(e);
+    }
+    return out;
+  }

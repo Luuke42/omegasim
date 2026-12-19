@@ -2425,23 +2425,24 @@
   .ov-tab { display: grid; align-content: start; gap: 2px; overflow-y: auto;
     container-type: inline-size;
     font-family: monospace; font-variant-numeric: tabular-nums;
-    font-size: clamp(10px, min(4.2vh, 3.25cqw), 22px); }
-  .ov-tab[data-autos="1"] { font-size: clamp(12px, min(7.6vh, 3.55cqw), 38px); }
-  .ov-tab[data-autos="2"] { font-size: clamp(11.5px, min(6.2vh, 3.45cqw), 32px); }
-  .ov-tab[data-autos="3"] { font-size: clamp(10.5px, min(5.0vh, 3.35cqw), 27px); }
-  .ov-tab[data-autos="4"] { font-size: clamp(10px, min(4.2vh, 3.25cqw), 23px); }
-  .ov-tab[data-autos="6"] { font-size: clamp(9.5px, min(3.3vh, 3.05cqw), 18px); }
-  .ov-tab[data-autos="viel"] { font-size: clamp(8.5px, min(2.6vh, 2.85cqw), 14px); }
-  .ov-tab.ov-mit-strafe { font-size: clamp(9px, min(3.4vh, 2.75cqw), 18px); }
-  #race-ovscreen.ov-fertig .ov-tab[data-autos="1"] { font-size: clamp(11px, min(5.2vh, 3.9cqw), 30px); }
-  #race-ovscreen.ov-fertig .ov-tab[data-autos="2"] { font-size: clamp(10.5px, min(4.4vh, 3.7cqw), 26px); }
-  #race-ovscreen.ov-fertig .ov-tab[data-autos="3"] { font-size: clamp(10px, min(3.8vh, 3.5cqw), 22px); }
-  #race-ovscreen.ov-fertig .ov-tab[data-autos="4"] { font-size: clamp(9.5px, min(3.2vh, 3.3cqw), 19px); }
-  #race-ovscreen.ov-fertig .ov-tab.ov-mit-strafe { font-size: clamp(8.5px, min(3.0vh, 2.95cqw), 17px); }
+    font-size: clamp(10px, min(3.8vh, 1.6vw), 18px); }
+  .ov-tab[data-autos="1"] { font-size: clamp(11px, min(4.6vh, 1.85vw), 22px); }
+  .ov-tab[data-autos="2"] { font-size: clamp(10.5px, min(4.2vh, 1.75vw), 20px); }
+  .ov-tab[data-autos="3"] { font-size: clamp(10px, min(3.8vh, 1.65vw), 18.5px); }
+  .ov-tab[data-autos="4"] { font-size: clamp(9.5px, min(3.5vh, 1.55vw), 17px); }
+  .ov-tab[data-autos="6"] { font-size: clamp(9px, min(3.0vh, 1.40vw), 15px); }
+  .ov-tab[data-autos="viel"] { font-size: clamp(8.5px, min(2.5vh, 1.25vw), 13.5px); }
+  .ov-tab.ov-mit-strafe { font-size: clamp(8.5px, min(3.0vh, 1.25vw), 14.5px); }
+  #race-ovscreen.ov-fertig .ov-tab[data-autos="1"] { font-size: clamp(11px, min(4.4vh, 2.0vw), 22px); }
+  #race-ovscreen.ov-fertig .ov-tab[data-autos="2"] { font-size: clamp(10.5px, min(4.0vh, 1.9vw), 20px); }
+  #race-ovscreen.ov-fertig .ov-tab[data-autos="3"] { font-size: clamp(10px, min(3.6vh, 1.75vw), 18px); }
+  #race-ovscreen.ov-fertig .ov-tab[data-autos="4"] { font-size: clamp(9.5px, min(3.2vh, 1.65vw), 16.5px); }
+  #race-ovscreen.ov-fertig .ov-tab.ov-mit-strafe { font-size: clamp(8.5px, min(2.8vh, 1.35vw), 15px); }
   .ov-zeile { display: grid; align-items: center; position: relative;
-    grid-template-columns: 1.4em 0.95em minmax(0, 1fr) 1.9em 1.8em 1.1em 4.8em 4.8em 3.8em;
-    gap: clamp(2px, .5vw, 6px);
-    padding: clamp(1px, .35vw, 4px) clamp(3px, .75vw, 8px);
+    font-size: min(1em, 3.05cqw);
+    grid-template-columns: 1.5em 0.8em minmax(max(44px, 4.8em), 1fr) 1.55em 1.55em 1.05em 4.8em 4.8em 3.55em;
+    gap: clamp(2px, .65cqw, 5px);
+    padding: clamp(1px, .35vw, 4px) clamp(3px, .75cqw, 7px);
     background: var(--gt3-tile); color: var(--gt3-tile-ink);
     border-radius: var(--gt3-radius); }
   /* Das eigene Auto: eine Akzentleiste links statt einer Umrandung - auf einen Blick. */
@@ -2449,7 +2450,9 @@
     width: 3px; background: var(--gt3-tile-ink);
     border-radius: var(--gt3-radius) 0 0 var(--gt3-radius); }
   /* NACH DEM RENNEN (ov-fertig): die Spalte "letzte" ausgeblendet, nur die beste zaehlt. */
-  #race-ovscreen.ov-fertig .ov-zeile { grid-template-columns: 1.4em 0.95em minmax(0, 1fr) 1.9em 1.8em 1.1em 4.8em 3.8em; }
+  #race-ovscreen.ov-fertig .ov-zeile {
+    font-size: min(1em, 3.80cqw);
+    grid-template-columns: 1.5em 0.8em minmax(max(44px, 4.8em), 1fr) 1.55em 1.55em 1.05em 4.8em 3.55em; }
   #race-ovscreen.ov-fertig .ov-zeile > .ov-letzte { display: none; }
   .ov-pos { color: var(--gt3-strip-ink); }
   /* Der Farbklecks des Autos, dieselbe Kennung wie in der Garage. */
@@ -2475,12 +2478,14 @@
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .ov-mit-strafe > .ov-zeile > .ov-strafe { display: block; }
   .ov-mit-strafe > .ov-zeile {
-    grid-template-columns: 1.4em 0.95em minmax(0, 1fr) 1.9em 1.8em 1.1em 4.8em 4.8em 3.8em 4.8em; }
+    font-size: min(1em, 2.75cqw);
+    grid-template-columns: 1.5em 0.75em minmax(max(44px, 4.6em), 1fr) 1.5em 1.5em 1.0em 4.7em 4.7em 3.45em 3.9em; }
   #race-ovscreen.ov-fertig .ov-mit-strafe > .ov-zeile {
-    grid-template-columns: 1.4em 0.95em minmax(0, 1fr) 1.9em 1.8em 1.1em 4.8em 3.8em 4.8em; }
+    font-size: min(1em, 3.25cqw);
+    grid-template-columns: 1.5em 0.75em minmax(max(44px, 4.6em), 1fr) 1.5em 1.5em 1.0em 4.7em 3.45em 3.9em; }
   /* Die zwei Bloecke des ACC-Boxenschirms (Entwurf B) gibt es nur in der Ansicht ACC. */
   .pit-mitte, .pit-werte { display: none; }
-  .ov-zeit { text-align: right; color: var(--gt3-tile-ink); font-weight: 800; font-size: 1.18em; letter-spacing: -.01em; }
+  .ov-zeit { text-align: right; color: var(--gt3-tile-ink); font-weight: 800; font-size: 1.08em; letter-spacing: -.01em; white-space: nowrap; }
   .ov-kopfz > .ov-zeit { font-size: 1em; font-weight: 600; color: var(--gt3-strip-ink); }
   /* Die schnellste Runde des Feldes violett, wie auf einer Zeittafel. */
   .ov-feldbeste { color: #c77dff; font-weight: 700; }
@@ -4169,6 +4174,7 @@
   .vg-vorschau .vf-los-zeile { flex-wrap: wrap; }
   .vg-vorschau .vf-los-zeile .primary { flex: 1 1 0; min-width: 0; }
   .vf-ar-knopf { order: 3; flex: 1 1 100%; min-height: 40px; padding: 0 12px; }
+  .vf-vr-knopf { order: 4; flex: 1 1 100%; min-height: 40px; padding: 0 12px; }
   /* v1.7.55: AR mit Marker und Gyro-AR nebeneinander unter Losfahren (ARCore, wo es das gibt, darunter) */
   .vf-ar-knopf[data-vf="ar"], .vf-ar-knopf[data-vf="ar-gyro"] { flex: 1 1 calc(50% - 5px); min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   /* v1.1.11: Streckenbild gross zeigen (Screenshot oder lange druecken), statt nur herunterzuladen. */
@@ -4320,6 +4326,31 @@
   .vf-z-name { font-size: .95em; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
   .vf-z-meta { color: var(--vf-dim); font-size: .62em; font-weight: 600; text-transform: uppercase; letter-spacing: .1em;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  /* Infinite Rallye Pacenotes & Telemetrie */
+  .vf-schicht.vf-rallye-aktiv .vf-hud { width: max-content; min-width: 11.8em; max-width: min(21em, 46vw); }
+  .vf-schicht.vf-rallye-aktiv .vf-hud > .vf-z { display: none; }
+  .vf-schicht.vf-rallye-aktiv .vf-knoepfe [data-vf="wetter"] { display: none !important; }
+  .vf-r-belag { font-size: .88em; }
+  .vf-r-meta { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .vf-rallye-noten { position: absolute; left: 45%; top: max(8px, env(safe-area-inset-top)); transform: translateX(-50%);
+    display: flex; gap: .4em; align-items: stretch; pointer-events: none; z-index: 6; max-width: calc(100vw - 31em); }
+  .vf-rn-karte { display: flex; align-items: center; gap: .4em; background: var(--vf-bg); color: #f3f4f6;
+    border-top: 3px solid var(--vf-linie); padding: .3em .52em; min-width: 6.4em; box-shadow: 0 4px 14px rgba(0,0,0,.45);
+    opacity: .76; transition: opacity .15s, transform .15s; }
+  .vf-rn-karte.vf-rn-akt { opacity: 1; transform: scale(1.06); }
+  .vf-rn-ico { display: grid; place-items: center; width: 2.1em; height: 2.1em; border-radius: 4px; flex: 0 0 auto; color: #fff; }
+  .vf-rn-txt { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
+  .vf-rn-txt b { font-size: .88em; font-weight: 800; white-space: nowrap; }
+  .vf-rn-txt span { font-size: .66em; color: var(--vf-dim); white-space: nowrap; }
+  .vf-rn-dist { font-style: normal; font-size: .74em; font-weight: 700; color: var(--vf-dim); margin-left: auto; padding-left: .4em; white-space: nowrap; }
+  .rn-rot { border-top-color: #ef4444; } .rn-rot .vf-rn-ico { background: #dc2626; }
+  .rn-orange { border-top-color: #f97316; } .rn-orange .vf-rn-ico { background: #ea580c; }
+  .rn-gelb { border-top-color: #eab308; } .rn-gelb .vf-rn-ico { background: #ca8a04; color: #111; }
+  .rn-gruen { border-top-color: #22c55e; } .rn-gruen .vf-rn-ico { background: #16a34a; }
+  .rn-warn { border-top-color: #facc15; } .rn-warn .vf-rn-ico { background: #eab308; color: #111; }
+  .rn-eis { border-top-color: #38bdf8; } .rn-eis .vf-rn-ico { background: #0284c7; }
+  .rn-belag { border-top-color: #a8a29e; } .rn-belag .vf-rn-ico { background: #57534e; }
+  @media (max-width: 720px) { .vf-rallye-noten { top: auto; bottom: calc(max(92px, 16vh) + env(safe-area-inset-bottom)); max-width: calc(100vw - 16px); } .vf-rn-karte:nth-child(3) { display: none; } }
   .vf-schicht.vf-zuschauer .vf-acc, .vf-schicht.vf-zuschauer .vf-touch,
   .vf-schicht.vf-zuschauer .vf-hud .vf-z-akt, .vf-schicht.vf-zuschauer .vf-hud .vf-z-delta,
   .vf-schicht.vf-zuschauer .vf-hud .vf-z:not(.vf-mp-srv), .vf-schicht.vf-zuschauer .vf-hud .vf-abseits,
@@ -6160,46 +6191,50 @@
   body[data-cockpit="acc"] #race-dash #race-ovscreen > .ov-tab {
     background: linear-gradient(var(--acc-blau), var(--acc-blau)) 0 0 / 100% 2px no-repeat, var(--acc-feld);
     gap: 0; font-family: var(--k-font); font-variant-numeric: tabular-nums;
-    font-size: clamp(10px, min(4.8cqh, 3.25cqw), 24px); }
+    font-size: clamp(10px, min(4.2cqh, 1.60cqw), 18px); }
   body[data-cockpit="acc"] #race-dash #race-ovscreen > .ov-tab[data-autos="1"] {
-    font-size: clamp(12px, min(10.5cqh, 3.65cqw), 42px); }
+    font-size: clamp(11px, min(4.8cqh, 1.85cqw), 22px); }
   body[data-cockpit="acc"] #race-dash #race-ovscreen > .ov-tab[data-autos="2"] {
-    font-size: clamp(11.5px, min(8.4cqh, 3.55cqw), 36px); }
+    font-size: clamp(10.5px, min(4.4cqh, 1.75cqw), 20px); }
   body[data-cockpit="acc"] #race-dash #race-ovscreen > .ov-tab[data-autos="3"] {
-    font-size: clamp(11px, min(6.8cqh, 3.45cqw), 30px); }
+    font-size: clamp(10px, min(4.0cqh, 1.65cqw), 18.5px); }
   body[data-cockpit="acc"] #race-dash #race-ovscreen > .ov-tab[data-autos="4"] {
-    font-size: clamp(10.5px, min(5.5cqh, 3.35cqw), 25px); }
+    font-size: clamp(9.5px, min(3.7cqh, 1.55cqw), 17px); }
   body[data-cockpit="acc"] #race-dash #race-ovscreen > .ov-tab[data-autos="6"] {
-    font-size: clamp(9.5px, min(4.3cqh, 3.15cqw), 20px); }
+    font-size: clamp(9px, min(3.2cqh, 1.40cqw), 15px); }
   body[data-cockpit="acc"] #race-dash #race-ovscreen > .ov-tab[data-autos="viel"] {
-    font-size: clamp(8.5px, min(2.9cqh, 2.85cqw), 14px); }
+    font-size: clamp(8.5px, min(2.6cqh, 1.25cqw), 13.5px); }
   body[data-cockpit="acc"] #race-dash #race-ovscreen > .ov-tab.ov-mit-strafe {
-    font-size: clamp(9px, min(3.8cqh, 2.75cqw), 18px); }
+    font-size: clamp(8.5px, min(3.2cqh, 1.25cqw), 14.5px); }
   body[data-cockpit="acc"] #race-dash #race-ovscreen.ov-fertig > .ov-tab[data-autos="1"] {
-    font-size: clamp(10.5px, min(6.0cqh, 3.9cqw), 30px); }
+    font-size: clamp(11px, min(4.6cqh, 2.00cqw), 22px); }
   body[data-cockpit="acc"] #race-dash #race-ovscreen.ov-fertig > .ov-tab[data-autos="2"] {
-    font-size: clamp(10px, min(5.0cqh, 3.7cqw), 26px); }
+    font-size: clamp(10.5px, min(4.2cqh, 1.90cqw), 20px); }
   body[data-cockpit="acc"] #race-dash #race-ovscreen.ov-fertig > .ov-tab[data-autos="3"] {
-    font-size: clamp(9.5px, min(4.2cqh, 3.5cqw), 22px); }
+    font-size: clamp(10px, min(3.8cqh, 1.75cqw), 18px); }
   body[data-cockpit="acc"] #race-dash #race-ovscreen.ov-fertig > .ov-tab[data-autos="4"] {
-    font-size: clamp(9.5px, min(3.6cqh, 3.3cqw), 19px); }
+    font-size: clamp(9.5px, min(3.4cqh, 1.65cqw), 16.5px); }
   body[data-cockpit="acc"] #race-dash #race-ovscreen.ov-fertig > .ov-tab.ov-mit-strafe {
-    font-size: clamp(8.5px, min(3.2cqh, 2.95cqw), 17px); }
+    font-size: clamp(8.5px, min(2.9cqh, 1.35cqw), 15px); }
   body[data-cockpit="acc"] #race-dash #race-ovscreen .ov-zeile {
-    grid-template-columns: 1.85em .75em minmax(0, 1fr) 1.85em 2.1em 1.2em 4.6em 4.6em 3.8em;
-    background: none; border-radius: 0; padding: .38em .4em .32em;
+    font-size: min(1em, 3.05cqw);
+    grid-template-columns: 1.6em .75em minmax(max(44px, 4.8em), 1fr) 1.5em 1.6em 1.05em 4.8em 4.8em 3.55em;
+    background: none; border-radius: 0; padding: .36em .32em .30em;
     border-top: 1px solid rgba(255, 255, 255, .09); }
   body[data-cockpit="acc"] #race-dash #race-ovscreen.ov-fertig .ov-zeile {
-    grid-template-columns: 1.85em .75em minmax(0, 1fr) 1.85em 2.1em 1.2em 4.6em 3.8em; }
+    font-size: min(1em, 3.75cqw);
+    grid-template-columns: 1.6em .75em minmax(max(44px, 4.8em), 1fr) 1.5em 1.6em 1.05em 4.8em 3.55em; }
   body[data-cockpit="acc"] #race-dash #race-ovscreen .ov-mit-strafe > .ov-zeile {
-    grid-template-columns: 1.85em .75em minmax(0, 1fr) 1.85em 2.1em 1.2em 4.6em 4.6em 3.8em 4.6em; }
+    font-size: min(1em, 2.68cqw);
+    grid-template-columns: 1.55em .7em minmax(max(44px, 4.6em), 1fr) 1.5em 1.55em 1.0em 4.7em 4.7em 3.45em 3.9em; }
   body[data-cockpit="acc"] #race-dash #race-ovscreen.ov-fertig .ov-mit-strafe > .ov-zeile {
-    grid-template-columns: 1.85em .75em minmax(0, 1fr) 1.85em 2.1em 1.2em 4.6em 3.8em 4.6em; }
+    font-size: min(1em, 3.20cqw);
+    grid-template-columns: 1.55em .7em minmax(max(44px, 4.6em), 1fr) 1.5em 1.55em 1.0em 4.7em 3.45em 3.9em; }
   body[data-cockpit="acc"] #race-dash #race-ovscreen .ov-zeile.ov-kopfz {
     display: grid; border-top: 0; border-bottom: 1px solid rgba(255, 255, 255, .14); padding-top: 0; }
   body[data-cockpit="acc"] #race-dash #race-ovscreen .ov-kopfz > span {
-    font-size: .6em; letter-spacing: .16em; text-transform: uppercase; color: #8e99ab; font-weight: 600;
-    overflow: hidden; white-space: nowrap; }
+    font-size: .6em; letter-spacing: .06em; text-transform: uppercase; color: #8e99ab; font-weight: 600;
+    overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   body[data-cockpit="acc"] #race-dash #race-ovscreen .ov-kopfz + .ov-zeile { border-top: 0; }
   body[data-cockpit="acc"] #race-dash #race-ovscreen .ov-pos { text-align: center; font-weight: 700; color: #eef2f7; }
   body[data-cockpit="acc"] #race-dash #race-ovscreen .ov-name { font-weight: 600; }
@@ -6480,14 +6515,13 @@
         <button type="button" id="k-starten-start" class="k-tutorial-knopf k-starten-haupt k-fokus">Starten</button>
       </div>
       <!-- v0.10.6: "✕ zum Starten" entfernt - der Knopf "Starten" daneben sagt dasselbe (BESTELLT). -->
-      <!-- BESTELLT: "auf der Titelseite zur .apk verlinken, falls die App nicht darueber
-           geoeffnet ist, mit direktem Download der neuesten APK". Sichtbar nur im Browser und
-           nicht auf iPhone/iPad (97b-app.js). Die Adresse zeigt auf die feste Datei OmegaSim.apk
-           der neuesten Release; auf der luuke42-Kopie auf die APK im eigenen Repo. -->
+      <!-- v1.9.80: Online-Mehrspieler laeuft direkt im Browser. Auf Android-Handys im Browser
+           erscheint nur schlicht "App installieren" (nicht auf PC, iPhone/iPad oder in der App,
+           97b-app.js). Auf der luuke42-Kopie zeigt der Link auf das eigene Release. -->
       <a class="k-apk" id="home-apk" href="https://github.com/LukasRoeseler/btsr/releases/latest/download/OmegaSim.apk" hidden>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
              stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
-        <span>Installiere die Android App f&uuml;r Mehrspieler</span></a>
+        <span>App installieren</span></a>
     <!-- Nur in der Android-App: eine neue Web-Fassung liegt bereit (siehe 97b-app.js).
          Kompakt gehalten (BESTELLT): der Ladebalken liegt im Hintergrund des Laden-Knopfs
          und es gibt einen Abbrechen-Knopf, damit die Box den Titelbildschirm nicht
@@ -6508,7 +6542,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">1.9.58</span></span>
+        <span class="foot-ver">v<span id="app-version">1.9.87</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -7880,6 +7914,12 @@
       <p class="dank-quelle" data-i18n-skip><a href="https://skfb.ly/pMuFP" target="_blank" rel="noopener noreferrer">skfb.ly/pMuFP</a> &middot; img/autos/audirs5/LIZENZ.txt</p>
       <p class="muted">Maserati MC12 GT1: Modell &#8222;2005 Maserati MC12 GT1 Redbull&#8220; von Dave Love SketchFab, Creative Commons Namensnennung 4.0 (CC BY 4.0). F&uuml;r OmegaSim umgewandelt, verkleinert und mit vier eigenen markenfreien Lackierungen versehen, Fahrdaten gesch&auml;tzt.</p>
       <p class="dank-quelle" data-i18n-skip><a href="https://skfb.ly/pMuzJ" target="_blank" rel="noopener noreferrer">skfb.ly/pMuzJ</a> &middot; img/autos/mc12gt1/LIZENZ.txt</p>
+      <p class="muted">Ford Capri Zakspeed Gr. 5: Modell &#8222;Ford Capri Group B&#8220; von Tiaan.Pretorius (Sketchfab), Creative Commons Namensnennung 4.0 (CC BY 4.0). F&uuml;r OmegaSim umgewandelt und verkleinert, Fahrdaten gesch&auml;tzt. Marken und Logos auf der Lackierung geh&ouml;ren ihren Inhabern.</p>
+      <p class="dank-quelle" data-i18n-skip><a href="https://sketchfab.com/3d-models/ford-capri-group-b-a8821371a98a4ccbad0beee12fd4f3e9" target="_blank" rel="noopener noreferrer">Tiaan.Pretorius</a> &middot; img/autos/capri_gr5/LIZENZ.txt</p>
+      <p class="muted">Toyota GR Yaris Rally1 WRC: Modell &#8222;Toyota GR Yaris Rally WRC&#8220; von vecarz (Sketchfab), Creative Commons Namensnennung 4.0 (CC BY 4.0). F&uuml;r OmegaSim umgewandelt und verkleinert, nur f&uuml;r Infinite Rallye, Fahrdaten gesch&auml;tzt.</p>
+      <p class="dank-quelle" data-i18n-skip><a href="https://sketchfab.com/3d-models/toyota-gr-yaris-rally-wrc-wwwvecarzcom-1c2ce5ff548f4ab49d72183d1e0f2afe" target="_blank" rel="noopener noreferrer">vecarz</a> &middot; img/autos/rally_yaris/LIZENZ.txt</p>
+      <p class="muted">18 historische Rallye-Fahrzeuge (1965&ndash;2002): Modelle &#8222;1965-2002 Rally Cars&#8220; von supercarmodels (Sketchfab), Creative Commons Namensnennung 4.0 (CC BY 4.0). F&uuml;r OmegaSim aufgetrennt und normiert, nur f&uuml;r Infinite Rallye, Fahrdaten gesch&auml;tzt.</p>
+      <p class="dank-quelle" data-i18n-skip><a href="https://sketchfab.com/3d-models/1965-2002-rally-cars-2146acc1e3de409baf46d03a070d0526" target="_blank" rel="noopener noreferrer">supercarmodels</a> &middot; img/autos/rally_*/LIZENZ.txt</p>
       <p class="muted">Porsche 992 GT3 R: Modell &#8222;Porsche 992 GT3 R&#8220; von vecarz (Sketchfab), Creative Commons Namensnennung - Nicht kommerziell - Weitergabe unter gleichen Bedingungen 4.0 (CC BY-NC-SA 4.0). F&#252;r OmegaSim umgewandelt und verkleinert, Fahrdaten gesch&#228;tzt. Marken und Logos auf der Lackierung geh&#246;ren ihren Inhabern.</p>
       <p class="dank-quelle" data-i18n-skip><a href="https://skfb.ly/pIJOp" target="_blank" rel="noopener noreferrer">skfb.ly/pIJOp</a> &middot; img/autos/p992gt3r/LIZENZ.txt</p>
       <p class="muted">Mustang GT3: Modell „Mustang GT3-77“ von toddeppe (Sketchfab), Creative Commons Namensnennung 4.0 (CC BY 4.0). Für OmegaSim umgewandelt und verkleinert, Fahrdaten geschätzt. Marken und Logos auf der Lackierung gehören ihren Inhabern.</p>
@@ -7928,6 +7968,14 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.8</span></b></p>
       <ul class="muted" id="patchnotes-18" style="padding-left:20px; line-height:1.7">
+        <li>Strecken-Screen im echten Cockpit (Rundenzeiten-Skalierung): In der Renn&#252;bersicht (#race-ovscreen) bezieht sich die Breitenskalierung (cqw) jetzt direkt auf die tats&#228;chliche Tabellenbreite statt auf den gesamten Bildschirm. Bei 1 bis 4 Autos (alleine, mit NPCs oder im Multiplayer) sowie mit Strafspalte laufen keine Zeiten oder R&#252;ckst&#228;nde mehr &#252;ber den Rand, und die Fahrzeug-/Spielernamen bleiben dauerhaft lesbar.</li>
+        <li>Infinite Rallye (DiRT-Rally-1.0-Fahrphysik, WIP): Die gesamte 4-Rad-Rallyephysik wurde nach dem Vorbild von DiRT Rally 1.0 grundlegend &#252;berarbeitet. Eine echte dynamische 2.-Ordnungs-Lastverlagerung (Nicken, Wanken und Hub mit Feder-D&#228;mpfer-R&#252;ckprall) sorgt f&#252;r unmittelbares Lastwechsel-&#220;bersteuern beim Gaswegnehmen, pr&#228;zises Trail-Braking, echten Scandinavian Flick (Pendel-Gegenimpuls vor engen 1/2/3-Kurven und Haarnadeln) sowie vollwertiges Linksbremsen (gleichzeitiges Gas und Bremse per Gamepad, VR-Touch-Controllern oder Tastatur pflanzt die Nase bei aktivem Turbo-Ladedruck). Lose Bel&#228;ge (Schotter, Erde, Schnee, Matsch) erhalten ein breites, kontrollierbares 10&#176;-25&#176;-Schlupfplateau mit seitlichem Flankenkeil und Schotter-Bremskeil, w&#228;hrend Asphalt seinen scharfen, griffstarken Scheitel beh&#228;lt und Eis authentisch wenig R&#252;ckstellmoment liefert. Schnellere, kommunikative Lenkung ohne k&#252;nstlichen Drift-Gyro, deutlichere Antriebs-Charaktere (AWD-Frontzug im Drift, Gruppe-B-Turbo-Punch, RWD-Heckpendel bei 911/Stratos/Alpine, FWD-Lastwechsel und Zug aus Haarnadeln), feiner dosierbare Rallye-Schwellenbremsen, bissige hydraulische Handbremse mit sauberer Traktionserholung sowie realistische Kuppen-Entlastung bis nahe der Schwerelosigkeit mit lebendiger Fahrwerksr&#252;ckmeldung.</li>
+        <li>WebXR-VR f&#252;r Meta Quest 3 (WIP): Direkt in der aktuellen WebGL-Engine gibt es jetzt in der virtuellen Garage den Knopf &#8222;VR (Quest / WebXR)&#8220; (erscheint automatisch im Meta Quest Browser und in WebXR-f&#228;higen PCVR-Browsern, auch in Infinite Rallye). Optimiert auf 90 Hz mit Fixed Foveated Rendering und leichtem Stereo-Renderpfad (ohne doppelte Ultra-Nachbearbeitung), 4 VR-Kameramodi (Cockpit VR mit Blender-3D-Innenr&#228;umen und mitdrehendem Lenkrad, Motorhaube VR, Verfolger VR und 1:50-Tisch VR neben der Bahn), Meta Quest Touch Plus Steuerung (Links: Stick lenken, Trigger bremsen, Grip Handbremse, X zentrieren, Y Auto zur&#252;cksetzen; Rechts: Trigger Gas, A Kamera wechseln, B Horizont-Sperre) sowie einem schlanken 3D-VR-HUD (Tempo, Gang, Drehzahl, Runde/Distanz und Rallye-Pacenote).</li>
+        <li>Rollrennstrecken-Teppich (1:50) &amp; Kameras aller Autos (WIP): Unter Optionen &gt; Strecke und Umgebung &gt; Boden gibt es f&#252;r gebaute Strecken jetzt den neuen in Blender modellierten &#8222;Rollrennstrecken-Teppich (1:50)&#8220; mit Filz-/Teppichtextur, Normalmap und echten 1:50-Miniatur-Props (Laub- und Nadelb&#228;ume, B&#252;sche, rot-wei&#223;e Clip-On-Rennbanden mit Kollision, Reifenstapel, Streckenposten, Boxenzelt, Pylonen &amp; 100m-Schild). Au&#223;erdem wurden die Motorhauben-Kameras aller 45 fahrbaren Autos per 3D-Raycasting gepr&#252;ft und kalibriert (36 Autos angepasst, 4 bewusste Onboard-/T-Cam-Ansichten erhalten), und die Verfolgerkamera hebt sich bei h&#246;heren Fahrzeugen (z. B. Caravelle, K&#228;fer) leicht an.</li>
+        <li>VR-Innenr&#228;ume, PC-Grafik-Upgrade, agileres Rallye-Handling &amp; 20 PC-NPCs (WIP): Alle 36 fehlenden oder vereinfachten Autos haben jetzt in Blender modellierte 3D-VR-Cockpits samt normalgemapptem PBR-Atlas, mitdrehendem Lenkrad, Schaltblitz-LEDs und per-Auto-Augenposition (45 von 45 fahrbaren Autos abgedeckt). Die PC-App legt grafisch deutlich nach (triplanare Felsw&#228;nde, animierte Regenpf&#252;tzen, 5-stufige B&#228;ume &amp; B&#252;sche, durchgehende 3D-Leitplanken, gestreifte Kurven-Chevrons, Startbogen, weiche 4-Rad-Staubwolken, Reifenspuren, Fehlz&#252;ndungs-Flammen, dynamische ReflectionProbe, Scheinwerferkegel und 3D-Kerbs). In Web und PC lenkt der Rallye-Modus deutlich direkter ein und enth&#228;lt jetzt engere Kurven sowie echte Haarnadeln/Spitzkehren (140&#176; bis 175&#176;). Am PC fahren im virtuellen Fahren jetzt bis zu 20 NPC-Gegner aus 20 Modellen mit (mobil weiter bis zu 10).</li>
+        <li>Hybride PC-App (Godot 4.8 Vulkan &amp; OpenXR VR, WIP): Neues Desktop-Projekt unter pc-app/ mit Vulkan-Forward+-PBR-Grafik (Normalmaps, Wind-Vegetation, dichte 3D-B&#228;ume, Felsen, Regen-N&#228;sse, 4-Rad-Partikel, volumetrischer Nebel, 4096-px-Schatten), OpenXR-VR-Modus (Cockpit mit Horizont-Sperre, Verfolger, Zuschauer, 3D-HUD), eigenem Release-Workflow neben der Android-APK und gemeinsamer Codebasis samt Auto-Update &#252;ber app-update.json. Im Browser verbindet sich OmegaSim lokal unter Optionen &gt; Grafik &gt; PC-App (Vulkan &amp; VR).</li>
+        <li>Startseite &amp; Infinite Rallye: Der Hinweis zum Installieren der Android-App f&#252;r Mehrspieler wurde von der Startseite entfernt (Online-Mehrspieler l&#228;uft jetzt direkt im Browser); auf Android-Handys im Browser erscheint stattdessen schlicht &#8222;App installieren&#8220;. Das Streckenvorschaubild von Infinite Rallye zeigt jetzt eine klassische goldene Rallye-Felge.</li>
+        <li>Online-Mehrspieler (Ausdruck &amp; mehrere Autos pro Spieler, WIP): Im echten Fahren auf ausgedruckter Strecke und auf der Bahn werden jetzt die Rundenzeiten aller mit einem Spieler verbundenen Autos &#252;ber den Server, per Direktverbindung (WebRTC) und &#252;ber Apps Script ausgetauscht (auch Spieler 2 bis 4, Autos zur reinen Zeitnahme und im Ausdruck-Modus ebenso als Ghost markierte Autos). Mitspieler derselben Ausdruckstrecke erscheinen jetzt in Live-Stand, Renn&#252;bersicht, Podium und Endergebnis (auch bei sp&#228;t eintreffenden Endzeiten), und ein fehlender Spieler-1-Wagen erzeugt keine leere Geisterzeile mehr. Kein Server-Update n&#246;tig.</li>
         <li>Virtuelles Fahren (Hockenheimring-Boxengasse ohne Rasen): Die gesamte Hockenheim-Boxengasse tr&#228;gt jetzt typische Rennstrecken-Bel&#228;ge statt Rasenstreifen &#8211; eine durchgehende dunkle Asphalt-Fahrspur ab der Boxenmauer, eine wei&#223;e Trennlinie, einen geb&#252;rsteten Beton-Arbeitsbereich bis unter die Boxengeb&#228;ude und Haupttrib&#252;ne mit 24 wei&#223;-gelben FIA-Boxenpl&#228;tzen sowie rot-wei&#223;en Tempolimit-Linien am Ein- und Ausgang. Au&#223;erdem wachsen auf asphaltierten oder betonierten Fl&#228;chen keine Grasb&#252;schel mehr.</li>
         <li>Virtuelles Fahren (echte NPC-Physik, Lenkung &amp; Ideallinie, WIP): Virtuelle NPCs gleiten bei Spurwechseln, &#220;berholman&#246;vern, Ausweichen und Remplern nicht mehr seitlich auf einer Schiene weg, sondern folgen einem echten 2D-Einspur- und Reifenmodell mit Haftgrenze, Reibkreis, Belaggriff (Regen/Reifen/Gras) und aktivem Gegenlenken. Die Vorderr&#228;der und die Fahrzeugnase drehen sich bei jedem Spurwechsel und in jeder Kurve physikalisch real ein; Verbremser f&#252;hren durch blockierende Vorderr&#228;der zu echtem Untersteuern, Kollisionen erzeugen reale Quer- und Gierimpulse. Au&#223;erdem berechnen die virtuellen NPCs einmalig je Strecke eine C2-glatte Ideallinie (au&#223;en anfahren, Innenscheitel treffen, au&#223;en herausbeschleunigen) und f&#228;deln sich nach dem Start fl&#252;ssig darauf ein &#8211; bei unver&#228;ndert fl&#252;ssiger Bildrate mit bis zu 10 NPCs.</li>
         <li>Echte NPCs auf der Hybrid-Bahn (neues Linienmodell &#8222;Neon 4&#8220;, WIP): Unter Optionen &gt; Autonome Gegner steht zus&#228;tzlich die neue Ideallinien-Variante &#8222;Neon 4&#8220; zum Ausprobieren bereit (Standard bleibt unver&#228;ndert &#8222;Innen (gemittelt)&#8220;). Sie optimiert Kurveneingang, Scheitel und Ausgang direkt innerhalb des erlaubten asymmetrischen Au&#223;enkorridors (Option &#8222;NPC: maximale Querlage&#8220;, Haarnadeln zus&#228;tzlich au&#223;en entsch&#228;rft) und ber&#252;cksichtigt das aktive Fahrgef&#252;hl (Griff, Aero-Abtrieb, Reibkreis beim Anbremsen/Herausbeschleunigen, Lenktr&#228;gheit und Querrate).</li>
@@ -12639,6 +12687,17 @@
       <button class="misc-back subpage-back" data-sub="">&larr; Optionen</button>
       <h2>Grafik <span class="wip-tag">WIP</span></h2>
       <div class="vf-opt-seite" id="opt-vdarstellung-inhalt"></div>
+      <div class="opt-head">PC-App (Vulkan &amp; VR) <span class="wip-tag">WIP</span></div>
+      <div class="opt-row"><div class="opt-label">Mit PC-App verbinden
+          <small>Verbindet sich lokal (ws://127.0.0.1:8991) mit der nativen Godot-4-PC-App f&uuml;r Vulkan-Grafik und OpenXR-VR. Physik, Rallye, Bluetooth und Mehrspieler bleiben identisch.</small>
+          <div id="pc-bridge-status" class="muted" style="font-size:12px;margin-top:4px">Nicht verbunden.</div></div>
+        <label class="tgl"><input type="checkbox" id="pc-bridge-an"><span></span></label></div>
+      <div class="opt-row"><div class="opt-label">Browser-3D im PC-Modus pausieren
+          <small>Spart Grafikkarte im Browser-Fenster, solange die PC-App das 3D- oder VR-Bild rendert (HUD, Ton und Steuerung laufen weiter).</small></div>
+        <label class="tgl"><input type="checkbox" id="pc-bridge-sparen" checked><span></span></label></div>
+      <div class="opt-row"><div class="opt-label">Windows-Release
+          <small>Eigenst&auml;ndige Desktop-App neben der Android-APK; l&auml;dt Web-Updates automatisch aus derselben Quelle.</small></div>
+        <a class="mp-datei" id="pc-app-download" href="https://github.com/LukasRoeseler/btsr/releases/download/pc-latest/OmegaSim-PC-win64.zip" target="_blank" rel="noopener noreferrer">PC-App f&uuml;r Windows herunterladen</a></div>
     </div>
     <div class="card subpage" id="sub-opt-addon">
       <button class="misc-back subpage-back" data-sub="">&larr; Optionen</button>

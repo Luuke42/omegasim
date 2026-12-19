@@ -1,0 +1,468 @@
+{
+ "lod": "Performance-Fassung: 76500 statt 98766 Dreiecke (tools/modell_perf.py, Quadrik)",
+ "ecken": 74243,
+ "indizes": 229500,
+ "indexAb": 1039402,
+ "teile": [
+  {
+   "name": "Object_122_WHEEL_hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "wheel.webp",
+   "ecke0": 0,
+   "ecken": 2604,
+   "index0": 0,
+   "indizes": 6915,
+   "achse": "hinten"
+  },
+  {
+   "name": "Object_120_TREAD_hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tread.webp",
+   "ecke0": 2604,
+   "ecken": 366,
+   "index0": 6915,
+   "indizes": 1800,
+   "achse": "hinten"
+  },
+  {
+   "name": "Object_119_TIRE_hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tire.webp",
+   "ecke0": 2970,
+   "ecken": 600,
+   "index0": 8715,
+   "indizes": 2880,
+   "achse": "hinten"
+  },
+  {
+   "name": "Object_114_WHEEL_vorn",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "wheel.webp",
+   "ecke0": 3570,
+   "ecken": 1616,
+   "index0": 11595,
+   "indizes": 5139,
+   "achse": "vorn"
+  },
+  {
+   "name": "Object_112_TREAD_vorn",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tread.webp",
+   "ecke0": 5186,
+   "ecken": 366,
+   "index0": 16734,
+   "indizes": 1800,
+   "achse": "vorn"
+  },
+  {
+   "name": "Object_111_TIRE_vorn",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tire.webp",
+   "ecke0": 5552,
+   "ecken": 600,
+   "index0": 18534,
+   "indizes": 2880,
+   "achse": "vorn"
+  },
+  {
+   "name": "Object_138_MISC",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "misc.webp",
+   "ecke0": 6152,
+   "ecken": 1717,
+   "index0": 21414,
+   "indizes": 3420
+  },
+  {
+   "name": "Object_136_MISC",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "misc.webp",
+   "ecke0": 7869,
+   "ecken": 1716,
+   "index0": 24834,
+   "indizes": 3420
+  },
+  {
+   "name": "Object_98_MISC_SKIN",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "misc.webp",
+   "ecke0": 9585,
+   "ecken": 931,
+   "index0": 28254,
+   "indizes": 3774
+  },
+  {
+   "name": "Object_96_MISC_SKIN",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "misc.webp",
+   "ecke0": 10516,
+   "ecken": 6865,
+   "index0": 32028,
+   "indizes": 20028
+  },
+  {
+   "name": "Object_82_vorn",
+   "rolle": "scheinwerfer",
+   "gruppe": "auto",
+   "tex": "lights.webp",
+   "ecke0": 17381,
+   "ecken": 212,
+   "index0": 52056,
+   "indizes": 984
+  },
+  {
+   "name": "Object_78_PAINT_FLAT1_CPIT",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "cpit_flat.webp",
+   "ecke0": 17593,
+   "ecken": 1824,
+   "index0": 53040,
+   "indizes": 6642
+  },
+  {
+   "name": "Object_65_PAINT",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "paint.webp",
+   "ecke0": 19417,
+   "ecken": 708,
+   "index0": 59682,
+   "indizes": 3159
+  },
+  {
+   "name": "Object_62_PAINT",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "paint.webp",
+   "ecke0": 20125,
+   "ecken": 723,
+   "index0": 62841,
+   "indizes": 3165
+  },
+  {
+   "name": "Object_60_PAINT",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "paint.webp",
+   "ecke0": 20848,
+   "ecken": 480,
+   "index0": 66006,
+   "indizes": 2025
+  },
+  {
+   "name": "Object_59_MISC",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "misc.webp",
+   "ecke0": 21328,
+   "ecken": 964,
+   "index0": 68031,
+   "indizes": 3429
+  },
+  {
+   "name": "Object_57_PAINT",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "paint.webp",
+   "ecke0": 22292,
+   "ecken": 490,
+   "index0": 71460,
+   "indizes": 2028
+  },
+  {
+   "name": "Object_56_MISC",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "misc.webp",
+   "ecke0": 22782,
+   "ecken": 958,
+   "index0": 73488,
+   "indizes": 3429
+  },
+  {
+   "name": "Object_54_MISC",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "misc.webp",
+   "ecke0": 23740,
+   "ecken": 18797,
+   "index0": 76917,
+   "indizes": 49884
+  },
+  {
+   "name": "Object_51_FIBERGLASS",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "fiberglass.webp",
+   "ecke0": 42537,
+   "ecken": 74,
+   "index0": 126801,
+   "indizes": 324
+  },
+  {
+   "name": "Object_50_PAINT_FLAT1_CPIT.001",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "cpit_flat.webp",
+   "ecke0": 42611,
+   "ecken": 407,
+   "index0": 127125,
+   "indizes": 1710
+  },
+  {
+   "name": "Object_49_PAINT",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "paint.webp",
+   "ecke0": 43018,
+   "ecken": 306,
+   "index0": 128835,
+   "indizes": 1530
+  },
+  {
+   "name": "Object_48_MISC",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "misc.webp",
+   "ecke0": 43324,
+   "ecken": 1030,
+   "index0": 130365,
+   "indizes": 3723
+  },
+  {
+   "name": "Object_47_GLASS",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "glas.webp",
+   "ecke0": 44354,
+   "ecken": 109,
+   "index0": 134088,
+   "indizes": 381
+  },
+  {
+   "name": "Object_44_FIBERGLASS",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "fiberglass.webp",
+   "ecke0": 44463,
+   "ecken": 74,
+   "index0": 134469,
+   "indizes": 324
+  },
+  {
+   "name": "Object_43_PAINT_FLAT1_CPIT.001",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "cpit_flat.webp",
+   "ecke0": 44537,
+   "ecken": 410,
+   "index0": 134793,
+   "indizes": 1710
+  },
+  {
+   "name": "Object_42_PAINT",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "paint.webp",
+   "ecke0": 44947,
+   "ecken": 306,
+   "index0": 136503,
+   "indizes": 1530
+  },
+  {
+   "name": "Object_41_MISC",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "misc.webp",
+   "ecke0": 45253,
+   "ecken": 1044,
+   "index0": 138033,
+   "indizes": 3720
+  },
+  {
+   "name": "Object_40_GLASS",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "glas.webp",
+   "ecke0": 46297,
+   "ecken": 109,
+   "index0": 141753,
+   "indizes": 381
+  },
+  {
+   "name": "Object_38_MISC",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "misc.webp",
+   "ecke0": 46406,
+   "ecken": 18799,
+   "index0": 142134,
+   "indizes": 53844
+  },
+  {
+   "name": "Object_35_PAINT",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "paint.webp",
+   "ecke0": 65205,
+   "ecken": 704,
+   "index0": 195978,
+   "indizes": 3099
+  },
+  {
+   "name": "Object_34_MISC",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "misc.webp",
+   "ecke0": 65909,
+   "ecken": 875,
+   "index0": 199077,
+   "indizes": 3132
+  },
+  {
+   "name": "Object_33_hinten",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "lights.webp",
+   "ecke0": 66784,
+   "ecken": 452,
+   "index0": 202209,
+   "indizes": 2316
+  },
+  {
+   "name": "Object_30_PAINT",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "paint.webp",
+   "ecke0": 67236,
+   "ecken": 443,
+   "index0": 204525,
+   "indizes": 1833
+  },
+  {
+   "name": "Object_29_MISC",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "misc.webp",
+   "ecke0": 67679,
+   "ecken": 264,
+   "index0": 206358,
+   "indizes": 906
+  },
+  {
+   "name": "Object_26_PAINT",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "paint.webp",
+   "ecke0": 67943,
+   "ecken": 797,
+   "index0": 207264,
+   "indizes": 2862
+  },
+  {
+   "name": "Object_25_GLASS",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "glas.webp",
+   "ecke0": 68740,
+   "ecken": 258,
+   "index0": 210126,
+   "indizes": 870
+  },
+  {
+   "name": "Object_22_PAINT",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "paint.webp",
+   "ecke0": 68998,
+   "ecken": 449,
+   "index0": 210996,
+   "indizes": 1869
+  },
+  {
+   "name": "Object_19_LIGHTSGLASS",
+   "rolle": "scheinwerferglas",
+   "gruppe": "auto",
+   "tex": "lglas.webp",
+   "ecke0": 69447,
+   "ecken": 226,
+   "index0": 212865,
+   "indizes": 1152
+  },
+  {
+   "name": "Object_18_PAINT_FLAT1_CPIT.001",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "cpit_flat.webp",
+   "ecke0": 69673,
+   "ecken": 2869,
+   "index0": 214017,
+   "indizes": 8973
+  },
+  {
+   "name": "Object_17_PAINT",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "paint.webp",
+   "ecke0": 72542,
+   "ecken": 1457,
+   "index0": 222990,
+   "indizes": 5694
+  },
+  {
+   "name": "Object_16_GLASS",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "glas.webp",
+   "ecke0": 73999,
+   "ecken": 244,
+   "index0": 228684,
+   "indizes": 816
+  }
+ ],
+ "format": "k16",
+ "quant": {
+  "pos": [
+   -4.220008850097656e-05,
+   0.3146964907646179,
+   -0.10154294967651367,
+   3.189846241620039e-05,
+   2.5400890365243414e-05,
+   7.89210900187285e-05
+  ],
+  "uv": [
+   -94.90658569335938,
+   6.815376281738281,
+   0.01264879989984922,
+   0.006462930261435739
+  ]
+ },
+ "livree": {
+  "paint": "paint.webp",
+  "list": [
+   {
+    "id": "mampe",
+    "name": "Mampe",
+    "tex": "capri_livree_mampe.webp",
+    "vorschau": "vorschau.webp"
+   },
+   {
+    "id": "dw",
+    "name": "D&W",
+    "tex": "capri_livree_dw.webp",
+    "vorschau": "vorschau_dw.webp"
+   }
+  ]
+ }
+}

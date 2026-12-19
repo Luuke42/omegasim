@@ -2670,6 +2670,10 @@
 
     triggerShift(direction, quelle) {
       const st = this.state, cfg = this.config;
+      if (this.spieler === 1 && !quelle && !cfg.autoShift && typeof VF !== 'undefined' && VF && VF.aktiv && VF.rallye && typeof vfRallyeManuellGang === 'function') {
+        vfRallyeManuellGang(direction);
+        return;
+      }
       const stopped = Math.abs(st.speedKmh) < cfg.reverseStandstillKmh;
       const vomGetriebe = quelle === 'auto';
 

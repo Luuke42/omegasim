@@ -3900,8 +3900,10 @@
     const ziel = (typeof dirtyAirLevel === 'function') ? dirtyAirLevel() : 0;
     const ps = physEngine.state;
     ps.dirtyAir += (ziel - ps.dirtyAir) * Math.min(1, dt * 4);
-    const out = physEngine.update({ steering: steer, throttle: rawThrottle, brake: rawBrake,
-                                    headlights: headlightsOn, apFaehrt: !!ap }, dt);
+    const out = (typeof VF !== 'undefined' && VF && VF.aktiv && VF.rallye && typeof vfRallyePhysikAusgabe === 'function')
+      ? vfRallyePhysikAusgabe(physEngine.state, steer, rawThrottle, rawBrake, headlightsOn)
+      : physEngine.update({ steering: steer, throttle: rawThrottle, brake: rawBrake,
+                            headlights: headlightsOn, apFaehrt: !!ap }, dt);
     pacejkaRueckmeldung(physEngine, 1);
     // Telemetrie: etwa 10 Proben je Sekunde (Tempo, Gas, Bremse, Gang, Lenkung).
     if (typeof teleProbe === 'function') teleProbe(rawThrottle, rawBrake);

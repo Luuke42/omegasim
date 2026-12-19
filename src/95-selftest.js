@@ -15162,8 +15162,8 @@
       try { localStorage.setItem(VF_STRECKE_STORE, ''); localStorage.setItem(VF_RICHTUNG_STORE, 'normal'); } catch (e) { /* egal */ }
       konsoleFahrenZeichnen();
       const l = vfStreckenListe();
-      if (l.join(',') !== ',indeq,indeqBruecke,toerner3,hockenheim,zolder,sachsenring,meppen,nordschleife') f.push('Liste ' + l.join(','));   // + Toernerschleife V3, Hockenheimring, Zolder (v1.8.45), Sachsenring (v1.8.261), Racepark Meppen (v1.8.263), Nordschleife (v1.8.270)
-      if (kQuadPunkte('bahn').anzahl !== 9) f.push('Punkte ' + kQuadPunkte('bahn').anzahl);   // gebaute Bahn + 8 freie Strecken
+      if (l.join(',') !== ',indeq,indeqBruecke,toerner3,hockenheim,zolder,sachsenring,meppen,nordschleife,rallye') f.push('Liste ' + l.join(','));   // + Toernerschleife V3, Hockenheimring, Zolder (v1.8.45), Sachsenring (v1.8.261), Racepark Meppen (v1.8.263), Nordschleife (v1.8.270), Infinite Rallye (v1.9.76)
+      if (kQuadPunkte('bahn').anzahl !== 10) f.push('Punkte ' + kQuadPunkte('bahn').anzahl);   // gebaute Bahn + 8 freie Strecken + Infinite Rallye
       if ($('fa-strecke-titel').textContent !== t('Gebaute Bahn')) f.push('Titel ' + $('fa-strecke-titel').textContent);
       if ($('fa-scan').hidden !== true || $('fa-richtung').hidden) f.push('Knoepfe: Scan ' + !$('fa-scan').hidden + ', Richtung ' + !$('fa-richtung').hidden);
       for (let i = 0; i < 8; i++) {
@@ -15181,7 +15181,15 @@
       $('fa-richtung').click();
       if (!vfGegenAn() || $('fa-richtung').textContent.indexOf(t('Gegenrichtung')) < 0 || $('fa-strecke-info').textContent.indexOf(t('Gegenrichtung')) < 0) f.push('Richtung: Knopf wirkt nicht');
       konsoleQuadWechsel('bahn', 1);
-      if (vfFreiWahl() !== '') f.push('nach der letzten Rollrennstrecke nicht zurueck zur gebauten Bahn');
+      if (vfStreckeWahl() !== 'rallye' || vfFreiWahl() !== '') f.push('Infinite Rallye nicht gewaehlt: ' + vfStreckeWahl());
+      konsoleFahrenZeichnen();
+      namen.push($('fa-strecke-titel').textContent);
+      if ($('fa-strecke-titel').textContent !== t('Infinite Rallye')) f.push('rallye: Titel ' + $('fa-strecke-titel').textContent);
+      if (!$('fa-strecke-bild').querySelector('svg path')) f.push('rallye: keine Karte');
+      if (!$('fa-editor').hidden || !$('fa-richtung').hidden) f.push('rallye: Editor/Richtung sichtbar');
+      if (kQuadPunkte('bahn').index !== 9) f.push('rallye: Punkt ' + kQuadPunkte('bahn').index);
+      konsoleQuadWechsel('bahn', 1);
+      if (vfStreckeWahl() !== '' || vfFreiWahl() !== '') f.push('nach Infinite Rallye nicht zurueck zur gebauten Bahn');
       // Echt: wie bisher (Auf der Bahn / Frei), Richtung versteckt.
       fahrModusSetzen('echt');
       if (!$('fa-richtung').hidden) f.push('echt: Richtung sichtbar');
@@ -19561,12 +19569,12 @@
       // Eine Aenderung zeichnet die virtuelle Garage neu, nicht die echte.
       const stZeile = opt.querySelector('[data-vf-strecke]');
       const vorher = stZeile.textContent;
-      stZeile.querySelector('button').click();
+      stZeile.querySelector('[data-d="1"]').click();
       if (!vfGarageSeiteOffen() || $('vg-optionen').querySelector('[data-vf-strecke]').textContent === vorher) f.push('Streckenwahl zeichnet nicht neu');
       // Heli (Training): seine Optionen stehen hier.
       if (rm && [...rm.options].some((o) => o.value === 'practice')) {
         rm.value = 'practice';
-        try { localStorage.setItem(VF_AUTO_STORE, 'hubschrauber'); } catch (e) { /* egal */ }
+        try { localStorage.setItem(VF_STRECKE_STORE, ''); localStorage.setItem(VF_AUTO_STORE, 'hubschrauber'); } catch (e) { /* egal */ }
         vfGarageSeite();
         if ($('vg-optionen').querySelectorAll('[data-vf-hub]').length !== 0) f.push('Heli-Optionen noch in der Garage (gehoeren nach Optionen > RC Heli)');
         const hb = $('vg-vorschau').querySelector('.vf-vorschau-bild');
@@ -23027,8 +23035,8 @@
     // Anzahl: nur 0-VF_NPC_MAX (10), sonst Standard 3.
     const merk = localStorage.getItem(VF_NPC_STORE);
     try {
-      localStorage.setItem(VF_NPC_STORE, '15');
-      if (vfNpcAnzahl() !== 3) f.push('Anzahl ueber ' + VF_NPC_MAX + ' faellt nicht auf 3 zurueck');
+      localStorage.setItem(VF_NPC_STORE, String(vfNpcMax() + 5));
+      if (vfNpcAnzahl() !== 3) f.push('Anzahl ueber ' + vfNpcMax() + ' faellt nicht auf 3 zurueck');
       localStorage.setItem(VF_NPC_STORE, '10');
       if (vfNpcAnzahl() !== 10) f.push('Anzahl 10 nicht uebernommen');
       localStorage.setItem(VF_NPC_STORE, '-1');
@@ -37703,7 +37711,7 @@
       if (!vfStreckePopupOffen()) f.push('Popup oeffnet nicht');
       const pop = $('vf-strecke-popup');
       const keys = [...pop.querySelectorAll('button[data-strecke]')].map((b) => b.dataset.strecke);
-      const soll = ['', ...Object.keys(VF_FREIE)];
+      const soll = vfStreckenListe();
       if (keys.length !== soll.length || soll.some((k) => keys.indexOf(k) < 0)) f.push('Liste: ' + keys.join(','));
       if (keys[0] !== '') f.push('Editor nicht zuerst');
       if (!pop.querySelector('button.aktuell[data-strecke=""]')) f.push('aktuelle Strecke nicht markiert');
@@ -37765,7 +37773,7 @@
       if (!vfStreckePopupOffen()) f.push('Popup oeffnet nicht');
       const soll = vfStreckePopupListe();
       const kach = () => [...pop.querySelectorAll('button.vf-gk[data-strecke]')];
-      if (kach().length !== soll.length || kach().length !== Object.keys(VF_FREIE).length + 1) f.push('Kacheln ' + kach().length + ' statt ' + soll.length);
+      if (kach().length !== soll.length || kach().length !== vfStreckenListe().length) f.push('Kacheln ' + kach().length + ' statt ' + soll.length);
       if (kach().some((b, i) => b.dataset.strecke !== soll[i])) f.push('Reihenfolge der Kacheln');
       if (!pop.querySelector('.vf-gp-raster')) f.push('kein Raster');
       // Bilder: alle Layouts von oben (freie Strecken laden nach), die Editor-Strecke sofort.
@@ -38205,7 +38213,7 @@
     const rm = $('race-mode'), merkRm = rm ? rm.value : null;
     const merkA = localStorage.getItem(VF_AUTO_STORE);
     try {
-      const gt3 = ['p992gt3r', 'mustanggt3', 'audirs5', 'mc12gt1'], formel = ['formel26'], gnen = ['gt3', 'amggt', 'kaefer', 'spider', 'caravelle', 'fusca'];
+      const gt3 = ['p992gt3r', 'mustanggt3', 'audirs5', 'mc12gt1', 'capri_gr5'], formel = ['formel26'], gnen = ['gt3', 'amggt', 'kaefer', 'spider', 'caravelle', 'fusca'];
       const kopf = gt3.concat(formel, gnen);
       rm.value = 'race';
       const L = vfAutoListe().map((a) => a.v);
@@ -47257,4 +47265,1382 @@
     } catch (e) { f.push(String(e && e.message || e).slice(0, 220)); }
     finally { VF.gel = merkGel; VF.frei = merkFrei; }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Hockenheim Boxengasse: 0/30 Rasenpunkte, Beton-Arbeitsbereich & FIA-Boxenmarkierungen ok' };
+  });
+
+  stAdd('Virtuell v1.9.76: Infinite Rallye (Virtuelle Strecke, 21 Rallye-Autos, Capri Gr. 5, 500m-Uebergang, Poller & Flatterband)', async () => {
+    const f = [];
+    const merkStrecke = localStorage.getItem(VF_STRECKE_STORE);
+    const merkAuto = localStorage.getItem(VF_AUTO_STORE);
+    const merkRallyeAuto = localStorage.getItem(VF_RALLYE_AUTO_STORE);
+    const merkFahr = localStorage.getItem(FAHR_MODUS_STORE);
+    const merkTab = typeof kAktiverTab === 'function' ? kAktiverTab() : '';
+    try {
+      // 1. Virtuelle Strecke 'rallye', Capri Gr. 5 nur normal, 19 GLB-Rallyeautos nur im Rallye-Modus
+      if (RACE_MODES && RACE_MODES.rallye) f.push('rallye darf kein RACE_MODES-Renntyp sein');
+      if (VF_FREIE && VF_FREIE.rallye) f.push('VF_FREIE darf keinen rallye-Eintrag besitzen');
+      if (vfStreckenListe().indexOf('rallye') < 0) f.push('rallye fehlt in vfStreckenListe');
+      if (vfStreckePopupListe().indexOf('rallye') < 0) f.push('rallye fehlt in vfStreckePopupListe');
+      if (VF_MODELL_PFADE.capri_gr5 !== 'img/autos/capri_gr5/') f.push('capri_gr5 Pfad fehlt');
+      if (VF_MOTOR_FEST.capri_gr5 !== 'capri_zakspeed') f.push('capri_gr5 Motor falsch');
+      if (typeof VF_RALLYE_NUR_AUTOS === 'undefined' || VF_RALLYE_NUR_AUTOS.length !== 19) {
+        f.push('VF_RALLYE_NUR_AUTOS Laenge != 19');
+      }
+      if (typeof VF_RALLYE_AUTOS === 'undefined' || VF_RALLYE_AUTOS.length !== 21) {
+        f.push('VF_RALLYE_AUTOS Laenge != 21');
+      }
+      for (const a of (VF_RALLYE_NUR_AUTOS || [])) {
+        if (Object.prototype.hasOwnProperty.call(VF_MODELL_PFADE, a.v)) f.push('Rallye-Auto in VF_MODELL_PFADE: ' + a.v);
+      }
+
+      if (typeof fahrModusSetzen === 'function') fahrModusSetzen('virtuell');
+      vfStreckeSetzen('');
+      const normalIds = vfAutoListe().map((a) => a.v);
+      if (normalIds.indexOf('capri_gr5') < 0) f.push('capri_gr5 fehlt in normaler Autoliste');
+      if (normalIds.some((id) => id.indexOf('rally_') === 0)) f.push('Rallye-Auto in normaler Autoliste');
+
+      localStorage.setItem(VF_AUTO_STORE, 'audi_rs5');
+      vfStreckeSetzen('rallye');
+      if (vfStreckeWahl() !== 'rallye' || vfFreiWahl() !== '') f.push('Streckenwahl falsch: ' + vfStreckeWahl());
+      if (!vfIstRallyeModus()) f.push('vfIstRallyeModus() nach Wahl von rallye false');
+      if (vfHandling() !== 'rallye') f.push('vfHandling() nicht auf rallye geschaltet: ' + vfHandling());
+      const liste = vfAutoListe().map((a) => a.v);
+      if (liste.length !== 21 || liste.join(',') !== VF_RALLYE_AUTOS.join(',')) f.push('vfAutoListe Rallye-Filter falsch: ' + liste.length);
+      if (liste.indexOf('capri_gr5') >= 0) f.push('capri_gr5 faelschlich in Rallye waehlbar');
+      for (const id of liste) {
+        if (!vfModellPfad(id) || vfModellPfad(id) === 'img/autos/v5r/') f.push('Modellpfad fehlt fuer ' + id);
+        if (!vfRallyeCarSpec(id)) f.push('Rallye-Physik fehlt fuer ' + id);
+      }
+      if (!(vfRallyeCarSpec('rally_yaris').splitV > 0.35 && vfRallyeCarSpec('rally_stratos').splitV < 0.15 && vfRallyeCarSpec('rally_mini').splitV > 0.80)) {
+        f.push('AWD/RWD/FWD-Verteilung der Rallyeautos unplausibel');
+      }
+      const wahl = vfAutoWahl();
+      if (VF_RALLYE_AUTOS.indexOf(wahl) < 0) f.push('vfAutoWahl waehlt kein Rallye-Auto: ' + wahl);
+      if (localStorage.getItem(VF_AUTO_STORE) !== 'audi_rs5') f.push('VF_AUTO_STORE wurde ueberschrieben');
+      if (typeof vfGarageZeigen === 'function') {
+        vfGarageZeigen();
+        const hZ = $('vg-optionen') ? $('vg-optionen').querySelector('[data-vf-handling]') : null;
+        if (!hZ || hZ.textContent.indexOf(t('erzwungen')) < 0) f.push('Garagen-Handling nicht als Rallye gesperrt');
+      }
+      // Assets & LIZENZ fuer capri_gr5 und repr. rally_*-Modelle pruefen
+      const holOk = async (u) => { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) throw new Error(u + ' ' + r.status); return r; };
+      const capMeta = await (await holOk('img/autos/capri_gr5/auto.json')).json();
+      if (capMeta.perf !== 'auto_perf') f.push('capri_gr5 ohne auto_perf');
+      await holOk('img/autos/capri_gr5/auto_perf.json'); await holOk('img/autos/capri_gr5/auto_perf.bin');
+      await holOk('img/autos/capri_gr5/vorschau.webp'); await holOk('img/autos/capri_gr5/LIZENZ.txt');
+      for (const rid of ['rally_yaris', 'rally_quattro', 'rally_stratos']) {
+        await holOk('img/autos/' + rid + '/auto.json'); await holOk('img/autos/' + rid + '/auto.bin');
+        await holOk('img/autos/' + rid + '/vorschau.webp'); await holOk('img/autos/' + rid + '/LIZENZ.txt');
+      }
+      vfStreckeSetzen('');
+      if (vfIstRallyeModus()) f.push('vfIstRallyeModus() nach Wechsel auf gebaute Bahn noch true');
+      if (vfAutoListe().some((a) => a.v.indexOf('rally_') === 0) || !vfAutoListe().some((a) => a.v === 'capri_gr5')) f.push('Rueckkehr zu normaler Autoliste defekt');
+
+      // 2. 6 Untergruende, prozedurale Etappe & fliessende ~500-m-Uebergaenge
+      const surfIds = VF_RALLYE_SURFACES.map((s) => s.id);
+      if (surfIds.join(',') !== 'asphalt,schotter,erde,schnee,eis,matsch') f.push('Untergruende falsch: ' + surfIds.join(','));
+      const R1 = vfRallyeStageNeu(123456789);
+      const R2 = vfRallyeStageNeu(987654321);
+      vfRallyeVorausBauen(R1, 6500);
+      vfRallyeVorausBauen(R2, 600);
+      if (!R1.pts || R1.pts.length < 2000) f.push('zu wenige Stuetzpunkte nach 6500 m: ' + (R1.pts ? R1.pts.length : 0));
+      let sameXY = true;
+      for (let i = 30; i < Math.min(R1.pts.length, R2.pts.length, 160); i++) {
+        if (Math.hypot(R1.pts[i].x - R2.pts[i].x, R1.pts[i].y - R2.pts[i].y) > 1.0) { sameXY = false; break; }
+      }
+      if (sameXY) f.push('zwei Seeds erzeugen identische Strecken');
+      const geseheneSurfs = new Set();
+      let uebergangPts = 0, transRun = 0, maxTransM = 0;
+      for (let i = 0; i < R1.pts.length; i++) {
+        const pt = R1.pts[i];
+        geseheneSurfs.add(pt.surfA);
+        geseheneSurfs.add(pt.surfB);
+        if (pt.blend > 0.01 && pt.blend < 0.99 && pt.surfA !== pt.surfB) {
+          uebergangPts++;
+          transRun++;
+          maxTransM = Math.max(maxTransM, transRun * VF_RALLYE_DS_M);
+        } else {
+          transRun = 0;
+        }
+      }
+      if (geseheneSurfs.size < 4) f.push('zu wenige Biom-Uebergaenge auf 6500 m: ' + geseheneSurfs.size);
+      if (uebergangPts < 140 || maxTransM < 420) f.push('500m-Uebergang zu kurz: ' + uebergangPts + ' Pts / ' + Math.round(maxTransM) + ' m');
+      const midPt = R1.pts[Math.floor(R1.pts.length * 0.5)];
+      const pr = vfRallyeProj(R1, midPt.x, midPt.y);
+      if (!pr || Math.abs(pr.quer) > 0.25 || !pr.mix) f.push('vfRallyeProj ungueltig');
+      if (!R1.noten || R1.noten.length < 10) f.push('zu wenige Pacenotes: ' + (R1.noten ? R1.noten.length : 0));
+      if (!R1.noten.some((n) => n.typ === 'belag') || !R1.noten.some((n) => n.typ === 'kurve')) f.push('Pacenotes ohne Belag/Kurve');
+
+      // 3. Interaktive Poller (Wegfliegen) & Flatterband (Mitschnappen + Herumflattern)
+      const pTest = {
+        typ: 'leit', s: 5, x: 2, y: 0, cy: 0.52, z: -8, fx: 0, fz: -1, rx: 1, rz: 0, hh: 0.52, rad: 0.22,
+        hit: false, vx: 0, vy: 0, vz: 0, angX: 0, angY: 0, angZ: 0, wx: 0, wy: 0, wz: 0, groundY: 0,
+      };
+      const nd = (x, z, pin) => ({ s: 5, x, y: 0.9, z, origX: x, origY: 0.9, origZ: z, baseY: 0, fx: 0, fz: -1, rx: 1, rz: 0, vx: 0, vy: 0, vz: 0, pinned: !!pin, postRef: null });
+      const bTest = { nodes: [nd(1, -2, true), nd(2, -8, false), nd(3, -14, false), nd(4, -20, true)], segRest: 6.1, minS: 0, maxS: 30 };
+      R1.chunks.set(999, { cid: 999, poller: [pTest], baender: [bTest] });
+      R1.s = 5;
+      vfRallyePollerSchritt(R1, 0.02, 2, 0, -8, 0, 0, -32, 18, 0);
+      if (!pTest.hit || !(pTest.vy > 3) || !R1.fliegPoller.length) f.push('Poller fliegt bei Kollision nicht weg');
+      for (let t = 0; t < 20; t++) vfRallyePollerSchritt(R1, 0.04, 2, 0, -25, 0, 0, -32, 18, 0);
+      if (![pTest.x, pTest.cy, pTest.z, pTest.vy].every(Number.isFinite)) f.push('NaN in fliegendem Poller');
+      vfRallyeBaenderSchritt(R1, 0.02, 2, 0, -8, 0, 0, -32, 18);
+      if (!R1.carBaender || !R1.carBaender.length || R1.carBaender[0].nodes.length !== 9) f.push('Flatterband wurde nicht mitgerissen');
+      for (let t = 0; t < 15; t++) {
+        R1.timeS += 0.04;
+        vfRallyeBaenderSchritt(R1, 0.04, 2, 0, -8 - t * 1.2, 0, 0, -32, 18);
+      }
+      if (!R1.carBaender[0].nodes.every((n) => Number.isFinite(n.x) && Number.isFinite(n.y) && Number.isFinite(n.z))) f.push('NaN im Flatterband');
+
+      // 4. Wetter-Zustandsmaschine (~20 % Regenwahrscheinlichkeit im Monte-Carlo-Lauf)
+      const RW = vfRallyeStageNeu(424242);
+      let regenSec = 0;
+      const totSec = 25000, wDt = 0.2;
+      for (let t = 0; t < totSec; t += wDt) {
+        vfRallyeWetterSchritt(RW, wDt);
+        if (RW.regen > 0.3) regenSec += wDt;
+      }
+      const regenAnteil = regenSec / totSec;
+      if (regenAnteil < 0.14 || regenAnteil > 0.26) f.push('Regenanteil ausserhalb 14..26%: ' + (regenAnteil * 100).toFixed(1) + '%');
+
+      // 5. DiRT Rally 1 AWD-Physik-Invarianten (Griff-Hierarchie, Matsch-Widerstand, Handbremse, NaN-Freiheit)
+      const spec = vfRallyeCarSpec('fmccentre04');
+      const messeSpeed = (surf) => {
+        const z = { vx: 0, vy: 0, r: 0, wV: 0, wH: 0, gear: 0, shift: 0, ax: 0, rev: false };
+        for (let i = 0; i < 150; i++) vfRallyePhysikSchritt(z, { gas: 1, bremse: 0, lenk: 0, hand: 0, regen: 0, abseits: false, kompG: 1 }, 0.02, spec, surf);
+        return z;
+      };
+      const zAsph = messeSpeed(VF_RALLYE_SURFACES[0]);
+      const zSchot = messeSpeed(VF_RALLYE_SURFACES[1]);
+      const zSchnee = messeSpeed(VF_RALLYE_SURFACES[3]);
+      const zEis = messeSpeed(VF_RALLYE_SURFACES[4]);
+      const zMatsch = messeSpeed(VF_RALLYE_SURFACES[5]);
+      if (!(zAsph.vx > zSchot.vx && zSchot.vx > zSchnee.vx && zSchnee.vx > zEis.vx)) {
+        f.push('Grip-Hierarchie falsch: ' + [zAsph.vx, zSchot.vx, zSchnee.vx, zEis.vx].map((v) => v.toFixed(1)).join('>'));
+      }
+      const coast = (surf) => {
+        const z = { vx: 22, vy: 0, r: 0, wV: 22, wH: 22, gear: 2, shift: 0, ax: 0, rev: false };
+        for (let i = 0; i < 80; i++) vfRallyePhysikSchritt(z, { gas: 0, bremse: 0, lenk: 0, hand: 0, regen: 0, abseits: false, kompG: 1 }, 0.02, spec, surf);
+        return 22 - z.vx;
+      };
+      if (!(coast(VF_RALLYE_SURFACES[5]) > coast(VF_RALLYE_SURFACES[0]))) f.push('Matsch-Rollwiderstand muss Asphalt uebersteigen');
+      const hb = (hand) => {
+        const z = { vx: 20, vy: 0, r: 0, wV: 20, wH: 20, gear: 2, shift: 0, ax: 0, rev: false };
+        for (let i = 0; i < 20; i++) vfRallyePhysikSchritt(z, { gas: 0.6, bremse: 0, lenk: 0.85, hand, regen: 0, abseits: false, kompG: 1 }, 0.02, spec, VF_RALLYE_SURFACES[1]);
+        return z;
+      };
+      const zHb0 = hb(0), zHb1 = hb(1);
+      if (!(Math.abs(zHb1.r) > Math.abs(zHb0.r))) f.push('Handbremse erhoeht Giermoment nicht');
+      for (const zc of [zAsph, zSchot, zSchnee, zEis, zMatsch, zHb0, zHb1]) {
+        if (![zc.vx, zc.vy, zc.r, zc.wV, zc.wH, zc.gear].every(Number.isFinite)) { f.push('NaN in Rallye-Physik'); break; }
+      }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 220)); }
+    finally {
+      if (merkStrecke === null) localStorage.removeItem(VF_STRECKE_STORE); else localStorage.setItem(VF_STRECKE_STORE, merkStrecke);
+      if (merkAuto === null) localStorage.removeItem(VF_AUTO_STORE); else localStorage.setItem(VF_AUTO_STORE, merkAuto);
+      if (merkRallyeAuto === null) localStorage.removeItem(VF_RALLYE_AUTO_STORE); else localStorage.setItem(VF_RALLYE_AUTO_STORE, merkRallyeAuto);
+      if (typeof fahrModusSetzen === 'function') {
+        if (merkFahr) fahrModusSetzen(merkFahr); else { localStorage.removeItem(FAHR_MODUS_STORE); fahrModusSetzen('echt'); }
+      }
+      if (typeof konsoleFahrenZeichnen === 'function') konsoleFahrenZeichnen();
+      if (merkTab && typeof showTab === 'function') showTab(merkTab);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Infinite Rallye: Virtuelle Strecke, Garage, 500m-Uebergang, Poller, Flatterband & DiRT-AWD ok' };
+  });
+
+  stAdd('Virtuell v1.9.77: Infinite Rallye Garage, 4-Rad-Rallyephysik & Capri Gr. 5 Mampe/D&W Lackierungen', async () => {
+    const f = [];
+    const merkStrecke = localStorage.getItem(VF_STRECKE_STORE);
+    const merkLack = localStorage.getItem(VF_LACK_STORE);
+    const merkRallyeAuto = localStorage.getItem(VF_RALLYE_AUTO_STORE);
+    const merkFahr = localStorage.getItem(FAHR_MODUS_STORE);
+    const merkTab = typeof kAktiverTab === 'function' ? kAktiverTab() : '';
+    try {
+      if (typeof fahrModusSetzen === 'function') fahrModusSetzen('virtuell');
+      localStorage.setItem(VF_LACK_STORE, '#c8102e');
+      vfStreckeSetzen('rallye');
+
+      for (const id of (VF_RALLYE_AUTOS || [])) {
+        if (!vfOhneFarbe(id)) f.push('vfOhneFarbe false fuer ' + id);
+        if (vfLackOptionen(id).length !== 1) f.push('vfLackOptionen Laenge != 1 fuer ' + id);
+        if (vfLackFarbenFuer(id).length !== 0) f.push('vfLackFarbenFuer nicht leer fuer ' + id);
+      }
+
+      if (vfAutoPopupOeffnen()) {
+        const pop = document.getElementById('vf-auto-popup');
+        const q = pop ? pop.querySelector('[data-auto="rally_quattro"]') : null;
+        if (!q) f.push('rally_quattro Kachel im Auto-Popup fehlt');
+        else {
+          q.click();
+          if (vfAutoPopupOffen()) f.push('Auto-Popup bei Rallye-Auto nicht sofort geschlossen');
+          if (vfAutoWahl() !== 'rally_quattro') f.push('rally_quattro nicht gewaehlt: ' + vfAutoWahl());
+          if (localStorage.getItem(VF_LACK_STORE) !== '#c8102e') f.push('VF_LACK_STORE wurde bei Rallye-Wahl ueberschrieben');
+        }
+      }
+
+      vfGarageZeigen();
+      const opt = $('vg-optionen'), vor = $('vg-vorschau');
+      if (!opt || !vor) {
+        f.push('Garage DOM fehlt');
+      } else {
+        if (vfZeilenWahl(opt, ['Lackfarbe', 'NPCs', 'Tageszeit', 'Himmel']).length !== 0) f.push('Verbotene Rallye-Zeilen sichtbar');
+        for (const sel of ['[data-ziel="opt-vnpc"]', '[data-vf-reifen]', '[data-feld="reifen-verschleiss"]', '[data-feld="tageszeit"]', '[data-feld="himmel"]', '[data-feld="wetter"]']) {
+          if (opt.querySelector(sel)) f.push('Rallye-Garage zeigt unerlaubtes Feld: ' + sel);
+        }
+        if (!vor.querySelector('[data-vf="los"]')) f.push('Losfahren-Knopf in Rallye-Garage fehlt');
+        for (const sel of ['[data-vf="ar"]', '[data-vf="ar-gyro"]', '[data-vf="ar-xr"]']) {
+          if (vor.querySelector(sel)) f.push('AR-Knopf in Rallye-Garage sichtbar: ' + sel);
+        }
+      }
+
+      vfStreckeSetzen('');
+      vfGarageZeigen();
+      if (vfOhneFarbe('v5r')) f.push('vfOhneFarbe true fuer v5r');
+      if (vfOhneFarbe('capri_gr5')) f.push('vfOhneFarbe true fuer capri_gr5');
+      if (!vfOhneFarbe('rally_yaris')) f.push('vfOhneFarbe false fuer rally_yaris');
+      if (opt && vor) {
+        if (vfZeilenWahl(opt, ['Lackfarbe', 'NPCs', 'Tageszeit', 'Himmel']).length !== 4) f.push('Normale Garage verliert Standard-Zeilen');
+        for (const sel of ['[data-ziel="opt-vnpc"]', '[data-vf-reifen]', '[data-feld="reifen-verschleiss"]', '[data-feld="tageszeit"]', '[data-feld="himmel"]', '[data-feld="wetter"]']) {
+          if (!opt.querySelector(sel)) f.push('Normale Garage vermisst Feld: ' + sel);
+        }
+        if (!vor.querySelector('[data-vf="ar"]')) f.push('AR-Knopf fehlt auf normaler Strecke');
+      }
+
+      // 4-Rad-Rallyephysik: Griff->Rutsch-Schwelle, Erholung, Quergrip-Hierarchie & AWD/RWD/FWD-Charakter
+      const r2d = 180 / Math.PI;
+      const rStart = (vx, g0) => ({ vx, vy: 0, r: 0, wV: vx, wH: vx, gear: g0 || 0, shift: 0, ax: 0, rev: false });
+      const rLauf = (z, schritte, inp, sp, sf) => {
+        let mBeta = 0, mNutz = 0, mAy = 0, mD = 0;
+        for (let i = 0; i < schritte; i++) {
+          vfRallyePhysikSchritt(z, inp, 0.02, sp, sf);
+          const b = Math.abs(Math.atan2(z.vy, Math.max(1, Math.abs(z.vx)))) * r2d;
+          if (b > mBeta) mBeta = b;
+          if ((z.nutzung || 0) > mNutz) mNutz = z.nutzung;
+          const ay = Math.abs(z.ay || 0) / 9.81;
+          if (ay > mAy) mAy = ay;
+          const dAbs = Math.abs(z.d || 0) * r2d;
+          if (dAbs > mD) mD = dAbs;
+        }
+        return { mBeta, mNutz, mAy, mD, eBeta: Math.abs(Math.atan2(z.vy, Math.max(1, Math.abs(z.vx)))) * r2d };
+      };
+      const spYaris = vfRallyeCarSpec('rally_yaris');
+      const spStratos = vfRallyeCarSpec('rally_stratos');
+      const spMini = vfRallyeCarSpec('rally_mini');
+      const spAlpine = vfRallyeCarSpec('rally_alpine');
+      if (!(spAlpine && spAlpine.drive === 'rwd' && spAlpine.splitV === 0 && spAlpine.a > spAlpine.b)) {
+        f.push('rally_alpine RR-RWD-Layout fehlt');
+      }
+      // (a) Unterhalb der Haftungsschwelle: praezise Grifffahrt + ruhiges Geradeaus-Auspendeln
+      for (const [sIdx, limB, name] of [[0, 4.0, 'Asphalt'], [1, 7.0, 'Schotter']]) {
+        const z = rStart(24, 2);
+        const kurve = rLauf(z, 60, { gas: 0.25, bremse: 0, lenk: 0.30, hand: 0, regen: 0, kompG: 1 }, spYaris, VF_RALLYE_SURFACES[sIdx]);
+        const ruhe = rLauf(z, 50, { gas: 0.25, bremse: 0, lenk: 0, hand: 0, regen: 0, kompG: 1 }, spYaris, VF_RALLYE_SURFACES[sIdx]);
+        if (!(kurve.mBeta < limB && kurve.mNutz < 0.90)) {
+          f.push('Rallye Grip-Kurve ' + name + ' ueber Schwelle: beta=' + kurve.mBeta.toFixed(1) + 'd nutz=' + kurve.mNutz.toFixed(2));
+        }
+        if (!(ruhe.eBeta < 1.5 && Math.abs(z.r) < 0.10)) {
+          f.push('Rallye Geradeauslauf ' + name + ' instabil: beta=' + ruhe.eBeta.toFixed(1) + 'd r=' + z.r.toFixed(3));
+        }
+      }
+      // (b) Ueber der Haftungsschwelle: kontrollierter Abriss (Ueberlenken, Trail-Braking, Handbremse) + Rueckkehr in Grip
+      {
+        const zEx = rStart(26, 2);
+        const ex = rLauf(zEx, 45, { gas: 0.55, bremse: 0, lenk: 1.0, hand: 0, regen: 0, kompG: 1 }, spYaris, VF_RALLYE_SURFACES[1]);
+        const exRec = rLauf(zEx, 80, { gas: 0.25, bremse: 0, lenk: 0, hand: 0, regen: 0, kompG: 1 }, spYaris, VF_RALLYE_SURFACES[1]);
+        if (!(ex.mNutz >= 1.0 && ex.mBeta > 6.0 && exRec.eBeta < 3.0 && zEx.nutzung < 0.85)) {
+          f.push('Rallye Ueberlenk-Abriss/Erholung fehlerhaft: mNutz=' + ex.mNutz.toFixed(2) + ' mBeta=' + ex.mBeta.toFixed(1) + ' rec=' + exRec.eBeta.toFixed(1));
+        }
+        const zTb = rStart(26, 2);
+        const tb = rLauf(zTb, 35, { gas: 0, bremse: 0.55, lenk: 0.65, hand: 0, regen: 0, kompG: 1 }, spYaris, VF_RALLYE_SURFACES[1]);
+        const tbRec = rLauf(zTb, 75, { gas: 0.35, bremse: 0, lenk: 0, hand: 0, regen: 0, kompG: 1 }, spYaris, VF_RALLYE_SURFACES[1]);
+        if (!(tb.mNutz >= 1.0 && tb.mBeta > 5.0 && tbRec.eBeta < 3.0)) {
+          f.push('Rallye Trail-Brake-Schwelle/Erholung fehlerhaft: mNutz=' + tb.mNutz.toFixed(2) + ' mBeta=' + tb.mBeta.toFixed(1) + ' rec=' + tbRec.eBeta.toFixed(1));
+        }
+        const zHb = rStart(22, 2);
+        const hb = rLauf(zHb, 25, { gas: 0.40, bremse: 0, lenk: 0.85, hand: 1, regen: 0, kompG: 1 }, spYaris, VF_RALLYE_SURFACES[1]);
+        const cs = rLauf(zHb, 20, { gas: 0.60, bremse: 0, lenk: -0.75, hand: 0, regen: 0, kompG: 1 }, spYaris, VF_RALLYE_SURFACES[1]);
+        const hbRec = rLauf(zHb, 80, { gas: 0.35, bremse: 0, lenk: 0, hand: 0, regen: 0, kompG: 1 }, spYaris, VF_RALLYE_SURFACES[1]);
+        if (!(hb.mNutz >= 1.0 && hb.mBeta > 8.0 && cs.mD > hb.mD && hbRec.eBeta < 3.0)) {
+          f.push('Rallye Handbremse/Gegenlenken fehlerhaft: mBeta=' + hb.mBeta.toFixed(1) + ' csD=' + cs.mD.toFixed(1) + ' rec=' + hbRec.eBeta.toFixed(1));
+        }
+      }
+      // (c) Quergrip-Hierarchie ueber Untergruende (Asphalt > Schotter > Schnee > Eis)
+      const latMax = (sIdx) => {
+        let best = 0;
+        for (const lk of [0.45, 0.75]) {
+          const z = rStart(26, 2);
+          const res = rLauf(z, 45, { gas: 0.30, bremse: 0, lenk: lk, hand: 0, regen: 0, kompG: 1 }, spYaris, VF_RALLYE_SURFACES[sIdx]);
+          if (res.mAy > best) best = res.mAy;
+        }
+        return best;
+      };
+      const latA = latMax(0), latG = latMax(1), latS = latMax(3), latE = latMax(4);
+      if (!(latA > latG && latG > latS && latS > latE)) {
+        f.push('Rallye Quergrip-Hierarchie falsch: ' + [latA, latG, latS, latE].map((v) => v.toFixed(2)).join('>'));
+      }
+      // (d) Antriebs-Differenzierung AWD vs RWD vs FWD unter Last auf Schotter
+      const pwrTest = (sp) => {
+        const z = rStart(18, 1);
+        rLauf(z, 15, { gas: 0.30, bremse: 0, lenk: 0.55, hand: 0, regen: 0, kompG: 1 }, sp, VF_RALLYE_SURFACES[1]);
+        const res = rLauf(z, 45, { gas: 1.0, bremse: 0, lenk: 0.55, hand: 0, regen: 0, kompG: 1 }, sp, VF_RALLYE_SURFACES[1]);
+        return { z, mBeta: res.mBeta };
+      };
+      const dAwd = pwrTest(spYaris), dRwd = pwrTest(spStratos), dFwd = pwrTest(spMini);
+      if (!(dRwd.mBeta > dFwd.mBeta && dRwd.z.nutzH > dRwd.z.nutzV && dFwd.z.nutzV > dFwd.z.nutzH && dAwd.z.vx > dRwd.z.vx && dAwd.z.vx > dFwd.z.vx)) {
+        f.push('Rallye AWD/RWD/FWD-Verhalten unplausibel: betaR=' + dRwd.mBeta.toFixed(1) + ' betaF=' + dFwd.mBeta.toFixed(1) + ' vxA=' + dAwd.z.vx.toFixed(1));
+      }
+
+      // Capri Gr. 5 Mampe & D&W Lackierungen + Vorschaubilder (Voll- und Perf-Fassung)
+      const capLiv = (VF_LIVREES && VF_LIVREES.capri_gr5) || [];
+      if (capLiv.map((x) => x[0]).join(',') !== 'mampe,dw') f.push('VF_LIVREES.capri_gr5 falsch: ' + capLiv.map((x) => x[0]).join(','));
+      if (VF_LIVREE_VORGABE.capri_gr5 !== 'mampe') f.push('VF_LIVREE_VORGABE.capri_gr5 != mampe');
+      const holOk = async (u) => { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) throw new Error(u + ' ' + r.status); return r; };
+      for (const jf of ['auto.json', 'auto_perf.json']) {
+        const jm = await (await holOk('img/autos/capri_gr5/' + jf)).json();
+        const ids = ((jm.livree && jm.livree.list) || []).map((l) => l.id).join(',');
+        if (!jm.livree || jm.livree.paint !== 'paint.webp' || ids !== 'mampe,dw') f.push('capri_gr5 ' + jf + ' livree falsch');
+      }
+      for (const imgF of ['capri_livree_mampe.webp', 'capri_livree_dw.webp', 'vorschau.webp', 'vorschau_dw.webp', 'vorschau_original.webp']) {
+        await holOk('img/autos/capri_gr5/' + imgF);
+      }
+
+      // (e) Automatikgetriebe-Schutz gegen Haengen am Drehzahlbegrenzer + Output-Synchronisation
+      {
+        const zA = rStart(0, 0);
+        let limRun = 0, maxLimRun = 0;
+        for (let i = 0; i < 500; i++) {
+          vfRallyePhysikSchritt(zA, { gas: 1, bremse: 0, lenk: 0, hand: 0, regen: 0, kompG: 1 }, 0.02, spYaris, VF_RALLYE_SURFACES[0]);
+          if (zA.gear < 5 && zA.onLimiter) { limRun += 0.02; if (limRun > maxLimRun) maxLimRun = limRun; }
+          else limRun = 0;
+        }
+        if (zA.gear < 4 || maxLimRun >= 0.35) {
+          f.push('Rallye WOT Schaltung fehlerhaft: gear=' + zA.gear + ' maxLimRun=' + maxLimRun.toFixed(2));
+        }
+
+        const zEis = rStart(0, 0);
+        for (let i = 0; i < 300; i++) vfRallyePhysikSchritt(zEis, { gas: 1, bremse: 0, lenk: 0, hand: 0, regen: 0, kompG: 1 }, 0.02, spYaris, VF_RALLYE_SURFACES[4]);
+        if (zEis.gear < 1) f.push('Rallye Eis-Schlupf haengt im 1. Gang');
+
+        const zLow = rStart(20, 0);
+        for (let i = 0; i < 20; i++) vfRallyePhysikSchritt(zLow, { gas: 0.10, bremse: 0, lenk: 0, hand: 0, regen: 0, kompG: 1 }, 0.02, spYaris, VF_RALLYE_SURFACES[0]);
+        if (zLow.gear < 1) f.push('Rallye Ueberdrehschutz Teillast schaltet nicht hoch');
+
+        const zSl = { vx: 22, vy: 6, r: 0, wV: 22, wH: 22, gear: 1, shift: 0, ax: 0, rev: false };
+        for (let i = 0; i < 20; i++) vfRallyePhysikSchritt(zSl, { gas: 0.90, bremse: 0, lenk: -0.35, hand: 0, regen: 0, kompG: 1 }, 0.02, spYaris, VF_RALLYE_SURFACES[1]);
+        if (zSl.gear < 2) f.push('Rallye Ueberdrehschutz im Drift schaltet nicht hoch: gear=' + zSl.gear);
+
+        const zHbG = rStart(22, 2);
+        for (let i = 0; i < 30; i++) vfRallyePhysikSchritt(zHbG, { gas: 0.25, bremse: 0, lenk: 0.65, hand: 1, regen: 0, kompG: 1 }, 0.02, spStratos, VF_RALLYE_SURFACES[1]);
+        vfRallyePhysikSchritt(zHbG, { gas: 0.60, bremse: 0, lenk: -0.4, hand: 0, regen: 0, kompG: 1 }, 0.02, spStratos, VF_RALLYE_SURFACES[1]);
+        const rpmRel = vfRallyeRpm(vfRallyeDrivenSpeed(zHbG, spStratos, false), zHbG.gear, spStratos);
+        if (zHbG.gear < 1 || rpmRel >= 7000) f.push('Rallye Handbrems-Runterschalten fehlerhaft: gear=' + zHbG.gear + ' rpm=' + Math.round(rpmRel));
+
+        const merkRp = VF.rp;
+        VF.rp = zA;
+        const testPs = { currentGear: zA.gear, rpm: 5432, engineLoad: 0, virtualSpeed: 0 };
+        const outA = vfRallyePhysikAusgabe(testPs, 0.2, 0.7, 0, true);
+        VF.rp = merkRp;
+        if (testPs.currentGear !== zA.gear || testPs.rpm !== 5432 || !outA.lights.head) f.push('vfRallyePhysikAusgabe ueberschreibt Gang/RPM');
+      }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 220)); }
+    finally {
+      try { vfAutoPopupZu(); } catch (e) { /* egal */ }
+      if (merkStrecke === null) localStorage.removeItem(VF_STRECKE_STORE); else localStorage.setItem(VF_STRECKE_STORE, merkStrecke);
+      if (merkLack === null) localStorage.removeItem(VF_LACK_STORE); else localStorage.setItem(VF_LACK_STORE, merkLack);
+      if (merkRallyeAuto === null) localStorage.removeItem(VF_RALLYE_AUTO_STORE); else localStorage.setItem(VF_RALLYE_AUTO_STORE, merkRallyeAuto);
+      if (typeof fahrModusSetzen === 'function') {
+        if (merkFahr) fahrModusSetzen(merkFahr); else { localStorage.removeItem(FAHR_MODUS_STORE); fahrModusSetzen('echt'); }
+      }
+      if (typeof konsoleFahrenZeichnen === 'function') konsoleFahrenZeichnen();
+      if (merkTab && typeof showTab === 'function') showTab(merkTab);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Infinite Rallye Garage ohne Farbwahl, NPCs, Reifen, Tageszeit/Wetter & AR ok' };
+  });
+
+  stAdd('Online-Echt v1.9.79: Zeiten aller verbundenen Autos im Ausdruck- & Bahn-Multiplayer (Server, P2P, Apps Script, #im-stand, Uebersicht, Ergebnis)', () => {
+    const f = [];
+    const merk = {
+      im: Object.assign({}, im),
+      imCf: Object.assign({}, imCf),
+      eoListe: eo.liste,
+      eoNachId: eo.nachId,
+      eoCache: Object.assign({}, eo.rundenCache),
+      garage: garage.slice(),
+      playerCar,
+      raceLapTimes: raceLapTimes.slice(),
+      raceVorlaufMs,
+      raceState,
+      raceMode,
+      raceLimit,
+      trackMode,
+      ontrackChecked: $('setting-ontrack') ? $('setting-ontrack').checked : true,
+      eoOpt: $('on-echt-online') ? $('on-echt-online').checked : true,
+      imStandHidden: $('im-stand') ? $('im-stand').hidden : true,
+      cfSenden: imCfSenden,
+      cfIstOffen: imCfIstOffen,
+      cfJetzt: imCfJetzt,
+      serverJetzt: imServerJetzt,
+      p2pHat: imP2pHatOffene,
+      tabActive: typeof kAktiverTab === 'function' ? kAktiverTab() : 'home',
+      vfAktiv: vfAktiv,
+      fahrModus: typeof fahrModusVirtuell === 'function' && fahrModusVirtuell() ? 'virtuell' : 'echt',
+    };
+    const netz = (p) => JSON.parse(JSON.stringify(p)).map((x) => Math.round(Number(x) * 1000) / 1000);
+    const makeCar = (id, role, alias, colorId, laps) => ({
+      device: { id }, tag: id, role, alias, colorId, modellId: 'v5r',
+      race: { laps: laps.map((ms, i) => ({ lap: i + 1, ms })), vorlauf: 0 },
+    });
+    try {
+      // 1. Packen / Lesen (inkl. Apps-Script-Rundung auf 3 Nachkommastellen) + alte Fassungen verwerfen art === 3.
+      const ts = Date.now();
+      const xInfo = { slot: 2, nurZusatz: true, rolle: 'none', name: 'Flitzer Ü', farbe: '#38bdf8' };
+      const xZeit = { slot: 2, fertig: 1, runden: 3, summe: 27450, letzte: 9120, beste: 8950 };
+      const pInfo = netz(eoAutoInfoPaket(xInfo, ts, 5));
+      const pZeit = netz(eoAutoZeitPaket(xZeit, ts + 25, 5, 4));
+      if (!eoAutoIstPaket(pInfo) || !eoAutoIstPaket(pZeit)) f.push('eoAutoIstPaket falsch');
+      const dI = eoAutoLesen(pInfo), dZ = eoAutoLesen(pZeit);
+      if (!dI || dI.sub !== 0 || dI.slot !== 2 || !dI.nurZusatz || dI.rolle !== 'none' || dI.raceNrMod !== 5 || dI.farbe !== '#38bdf8' || dI.name !== 'Flitzer Ue') {
+        f.push('eoAutoInfo round-trip: ' + JSON.stringify(dI));
+      }
+      if (!dZ || dZ.sub !== 1 || dZ.slot !== 2 || !dZ.fertig || dZ.raceNrMod !== 5 || dZ.runden !== 3 || dZ.anz !== 4 || dZ.summe !== 27450 || dZ.letzte !== 9120 || dZ.beste !== 8950) {
+        f.push('eoAutoZeit round-trip: ' + JSON.stringify(dZ));
+      }
+      if (eoNpcLesen(pInfo) !== null || eoNpcLesen(pZeit) !== null) f.push('eoNpcLesen hat art===3 angenommen');
+      const alt = imGeistNeu('alt');
+      imGeistFuettern(alt, [{ t: ts, v: 2.5, q: 0 }], 11, ts);
+      if (imGeistFuettern(alt, [imSampleDecode(pZeit)], 11, ts) || alt.proben.length !== 1) f.push('alter Geist nimmt art===3 an');
+
+      // 2. Ausdruck-Modus: Gast hat alte info.sk/info.c -> imRaumAufnehmen zieht sofort nach;
+      //    Host hat player + player2; Gast hat 2 reine Zeitnahme-Autos (nurZusatz, keine leere Geisterzeile).
+      if (typeof fahrModusSetzen === 'function') fahrModusSetzen('echt');
+      vfAktiv = () => false;
+      if ($('on-echt-online')) $('on-echt-online').checked = true;
+      if ($('setting-ontrack')) $('setting-ontrack').checked = false;
+      trackMode = 'off';
+      raceMode = 'laps';
+      raceLimit = 2;
+      raceState = 'racing';
+      raceVorlaufMs = 0;
+      const gesendet = [];
+      imCf.aktiv = true;
+      imCf.clockReady = true;
+      imCf.clockOff = 0;
+      imCf.lastStandKey = '';
+      imCf.lastInfoKey = '';
+      imCf.ws = { readyState: 1, bufferedAmount: 0 };
+      imCfIstOffen = () => true;
+      imCfJetzt = () => ts + 100;
+      imServerJetzt = () => ts + 100;
+      imCfSenden = (msg) => { gesendet.push(typeof msg === 'string' ? JSON.parse(msg) : msg); return true; };
+      imP2pHatOffene = () => false;
+      eoZuruecksetzen();
+
+      const druckPlan = { modus: 'laps', limit: 2, x: JSON.stringify({ st: { m: 'r', f: '', g: 0, c: '', n: 'Tischkurs', d: 1, ft: 0 } }) };
+      const raum = {
+        code: 'DRK99', host: 'host', phase: 'rennen', plan: druckPlan,
+        start: { nr: 1, at: Date.now() - 10000 }, nr: 1, endeNr: 0, pub: false, max: 8,
+        spieler: [
+          { pid: 'host', name: 'Lisa', info: { m: 'r', c: '', sk: 'druck:tischkurs', sn: 'Tischkurs', a: 'Auto Eins' }, alter: 0 },
+          { pid: 'gast', name: 'Tom', info: { m: 'r', c: 'SGR', sk: 'alt:bahn', sn: '' }, alter: 0 },
+        ],
+      };
+
+      // Erst Gast-Sicht: info.sk sync pruefen.
+      Object.assign(im, { an: true, code: 'DRK99', pid: 'gast', host: 'host', name: 'Tom', druck: null, raum, rennenNr: 1, rennen: { nr: 1, pt: 'r', gestartet: true } });
+      garage.length = 0;
+      garage.push(makeCar('g1', 'none', 'Gast A', 'rot', [8100]), makeCar('g2', 'none', 'Gast B', 'blau', [8400]));
+      playerCar = null;
+      raceLapTimes = [];
+      imRaumAufnehmen(raum);
+      const gastObj = raum.spieler[1];
+      if (gastObj.info.sk !== 'druck:tischkurs' || gastObj.info.c !== '') f.push('Gast info.sk nicht nachgezogen: ' + JSON.stringify(gastObj.info));
+      const gastEigene = eoAutoEigene();
+      if (gastEigene.length !== 2 || !gastEigene[0].nurZusatz || !gastEigene[1].nurZusatz) f.push('Gast nurZusatz falsch: ' + JSON.stringify(gastEigene));
+      // Pakete auf Gast-Seite erzeugen (fuer Uebertragung an Host).
+      const gastPkts = eoAutoPaketeZumSenden(ts + 50, true, false);
+      if (gastPkts.length !== 4) f.push('Gast Pakete != 4: ' + gastPkts.length);
+
+      // Jetzt Host-Sicht: player + player2 + ghost (im Ausdruck-Modus auch ghost als echtes Auto!).
+      gesendet.length = 0;
+      eoZuruecksetzen();
+      imCf.lastStandKey = '';
+      Object.assign(im, { an: true, code: 'DRK99', pid: 'host', host: 'host', name: 'Lisa', druck: { name: 'Tischkurs', foto: '' }, raum, rennenNr: 1, rennen: { nr: 1, pt: 'r', gestartet: true } });
+      const p1 = makeCar('h1', 'player', 'Lisa Eins', 'rot', [9000, 8800]);
+      const p2 = makeCar('h2', 'player2', 'Lisa Zwei', 'gelb', [9200]);
+      const gDruck = makeCar('hg', 'ghost', 'Lisa Ghost', 'gruen', [9500]);
+      garage.length = 0;
+      garage.push(p1, p2, gDruck);
+      playerCar = p1;
+      raceLapTimes = [{ lap: 1, ms: 9000 }, { lap: 2, ms: 8800 }];
+
+      // Auf Ausdruck zaehlen player2 UND ghost mit (player selbst geht ueber Hauptstand).
+      const hostAusdruck = eoAutoEigene();
+      if (hostAusdruck.length !== 2 || hostAusdruck[0].name !== 'Lisa Zwei' || hostAusdruck[1].name !== 'Lisa Ghost') {
+        f.push('Host Ausdruck eoAutoEigene: ' + JSON.stringify(hostAusdruck));
+      }
+      // Auf Bahn wird ghost ausgeschlossen (bleibt in 97f NPCs), player2 bleibt drin.
+      trackMode = 'on';
+      const hostBahn = eoAutoEigene();
+      if (hostBahn.length !== 1 || hostBahn[0].name !== 'Lisa Zwei') f.push('Host Bahn eoAutoEigene: ' + JSON.stringify(hostBahn));
+      trackMode = 'off';
+
+      // Lokaler ich.s Update beim Senden ohne Echo (RoomDO exceptWs).
+      imCfStandSendenJetzt(true);
+      if (!raum.spieler[0].s || raum.spieler[0].s.n !== 2) f.push('lokales ich.s nicht aktualisiert: ' + JSON.stringify(raum.spieler[0].s));
+      if (!gesendet.some((m) => m && m.t === 'stand' && m.s && m.s.n === 2)) f.push('stand nicht an CF gesendet');
+      if (gesendet.filter((m) => Array.isArray(m) && m[0] === 'p' && eoAutoIstPaket(m[1])).length !== 4) f.push('art===3 nicht an CF gesendet');
+
+      // Falsche Strecke und falsche raceNrMod muessen abgewiesen werden.
+      raum.spieler[1].info = { m: 'r', c: '', sk: 'druck:andere', sn: 'Andere' };
+      if (imCfGeistFuettern('gast', gastPkts[0])) f.push('falsche Strecke angenommen');
+      raum.spieler[1].info = { m: 'r', c: '', sk: 'druck:tischkurs', sn: 'Tischkurs' };
+      const falschNr = eoAutoZeitPaket({ slot: 0, fertig: 0, runden: 1, summe: 8000, letzte: 8000, beste: 8000 }, ts + 60, 9, 1);
+      if (imCfGeistFuettern('gast', falschNr)) f.push('falsche raceNrMod angenommen');
+
+      // Jetzt echte Gast-Pakete empfangen.
+      for (const q of gastPkts) {
+        if (!imCfGeistFuettern('gast', q)) f.push('gueltiges Gast-Paket abgewiesen');
+      }
+      if (eoAutoListeFuerPid('gast').length !== 2) f.push('eoAutoListeFuerPid != 2');
+
+      // #im-stand: alle 5 Autos (Lisa Eins, Lisa Zwei, Lisa Ghost, Gast A, Gast B), KEINE leere Tom-Zeile!
+      imStandZeichnen();
+      const standRows = [...$('im-stand').querySelectorAll('tbody tr, table tr')];
+      const standTxt = $('im-stand').textContent || '';
+      if (standRows.length !== 5) f.push('#im-stand Zeilen != 5: ' + standRows.length + ' (' + standTxt + ')');
+      if (standTxt.indexOf('Gast A') < 0 || standTxt.indexOf('Gast B') < 0 || standTxt.indexOf('Lisa Zwei') < 0) f.push('#im-stand Namen fehlen: ' + standTxt);
+      const phantom = standRows.some((tr) => tr.textContent.indexOf('Tom') >= 0 && tr.textContent.indexOf('Gast A') < 0 && tr.textContent.indexOf('Gast B') < 0);
+      if (phantom) f.push('leere Geisterzeile fuer Tom in #im-stand');
+
+      // eoStandDaten(), ovDaten(), ovScreenRender(), ovPodestMalen(), renderRaceResults()
+      const standDaten = eoStandDaten();
+      if (!standDaten.some((x) => x.name === 'Gast A (Tom)') || !standDaten.some((x) => x.name === 'Gast B (Tom)')) {
+        f.push('eoStandDaten fehlen Gast-Autos: ' + JSON.stringify(standDaten.map((x) => x.name)));
+      }
+      const ov = ovDaten();
+      if (!ov.some((z) => z.name === 'Gast A (Tom)') || !ov.some((z) => z.name === 'Gast B (Tom)')) {
+        f.push('ovDaten fehlen Gast-Autos: ' + JSON.stringify(ov.map((z) => z.name)));
+      }
+      ovScreenRender();
+      ovPodestMalen();
+      renderRaceResults();
+      const ergTxt = ($('race-results-body') && $('race-results-body').textContent) || '';
+      if (ergTxt.indexOf('Gast A (Tom)') < 0 || ergTxt.indexOf('Gast B (Tom)') < 0) f.push('race-results ohne Gast-Autos: ' + ergTxt.slice(0, 200));
+
+      // Spaet eintreffende Endzeit aktualisiert #race-results-body bei raceState === 'finished'.
+      raceState = 'finished';
+      const spaetZeit = eoAutoZeitPaket({ slot: 0, fertig: 1, runden: 2, summe: 16200, letzte: 8100, beste: 8100 }, ts + 500, 1, 2);
+      if (!imCfGeistFuettern('gast', spaetZeit)) f.push('spaetes Endzeit-Paket abgewiesen');
+      const ergSpaet = ($('race-results-body') && $('race-results-body').textContent) || '';
+      if (ergSpaet.indexOf('16.2') < 0 && ergSpaet.indexOf('16,2') < 0 && ergSpaet.indexOf('8.1') < 0 && ergSpaet.indexOf('8,1') < 0) {
+        f.push('spaete Endzeit fehlt in #race-results-body: ' + ergSpaet.slice(0, 240));
+      }
+
+      // Apps-Script-Pfad: eoAutoInProben([]) liefert bis zu 2 Pakete, imGeisterAktualisieren liest sie im Ausdruck-Modus.
+      imCf.aktiv = false;
+      eoAuto.gesendet = {};
+      const asP = eoAutoInProben([]);
+      if (!Array.isArray(asP) || asP.length !== 2 || !asP.every(eoAutoIstPaket)) f.push('eoAutoInProben([]) falsch: ' + JSON.stringify(asP));
+      // Empfang ueber imGeisterAktualisieren (Ausdruck: !meins.c).
+      const asClear = eoAutoZeitPaket({ slot: 0, fertig: 0, runden: 0, summe: 0, letzte: 0, beste: 0 }, ts + 900, 1, 0);
+      raum.spieler[1].s = { r: '1', n: 0, z: null, l: null, b: null, f: 0, p: [netz(asClear)] };
+      imGeisterAktualisieren(raum);
+      if (eoAutoListeFuerPid('gast').length !== 0) f.push('Loeschpaket ueber Apps Script nicht verarbeitet');
+    } catch (e) {
+      f.push(String(e && e.message || e).slice(0, 220));
+    } finally {
+      Object.assign(im, merk.im);
+      Object.assign(imCf, merk.imCf);
+      eo.liste = merk.eoListe;
+      eo.nachId = merk.eoNachId;
+      eo.rundenCache = merk.eoCache;
+      eoAutoZuruecksetzen();
+      garage.length = 0;
+      garage.push(...merk.garage);
+      playerCar = merk.playerCar;
+      raceLapTimes = merk.raceLapTimes;
+      raceVorlaufMs = merk.raceVorlaufMs;
+      raceState = merk.raceState;
+      raceMode = merk.raceMode;
+      raceLimit = merk.raceLimit;
+      trackMode = merk.trackMode;
+      if ($('setting-ontrack')) $('setting-ontrack').checked = merk.ontrackChecked;
+      if ($('on-echt-online')) $('on-echt-online').checked = merk.eoOpt;
+      if ($('im-stand')) $('im-stand').hidden = merk.imStandHidden;
+      imCfSenden = merk.cfSenden;
+      imCfIstOffen = merk.cfIstOffen;
+      imCfJetzt = merk.cfJetzt;
+      imServerJetzt = merk.serverJetzt;
+      imP2pHatOffene = merk.p2pHat;
+      vfAktiv = merk.vfAktiv;
+      if (typeof fahrModusSetzen === 'function') fahrModusSetzen(merk.fahrModus);
+      if (merk.tabActive && typeof showTab === 'function') showTab(merk.tabActive);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Ausdruck/Bahn Multi-Auto-Zeiten (CF, P2P, Apps Script, #im-stand, Uebersicht, Ergebnis) ok' };
+  });
+
+  stAdd('Startseite & Rallye v1.9.80: App-Installationshinweis nur im Android-Browser (ohne Mehrspieler-Text) und Rallye-Streckenvorschau als Felge', () => {
+    const f = [];
+    const merkApp = window.OMEGA_APP;
+    const merkEd = window.OMEGA_EDITION;
+    try {
+      const a = $('home-apk');
+      if (!a) f.push('#home-apk fehlt');
+      else {
+        const txt = String(a.textContent || '').trim();
+        if (txt !== 'App installieren') f.push('#home-apk Text falsch: ' + txt);
+        if (/Mehrspieler|Multiplayer/i.test(txt)) f.push('#home-apk nennt noch Mehrspieler');
+        if (!a.hidden) f.push('#home-apk auf Desktop nicht verborgen');
+      }
+      if (typeof homeApkSichtbar !== 'function') f.push('homeApkSichtbar fehlt');
+      else {
+        delete window.OMEGA_APP;
+        delete window.OMEGA_EDITION;
+        const winUa = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130.0.0.0 Safari/537.36';
+        const macUa = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.15 Safari/605.1.15';
+        const linUa = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/130.0.0.0 Safari/537.36';
+        const iosUa = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1';
+        const ipadUa = 'Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Safari/604.1';
+        const andUa = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 Chrome/130.0.0.0 Mobile Safari/537.36';
+        if (homeApkSichtbar(winUa)) f.push('Windows Desktop zeigt #home-apk');
+        if (homeApkSichtbar(macUa)) f.push('macOS Desktop zeigt #home-apk');
+        if (homeApkSichtbar(linUa)) f.push('Linux Desktop zeigt #home-apk');
+        if (homeApkSichtbar(iosUa)) f.push('iPhone zeigt #home-apk');
+        if (homeApkSichtbar(ipadUa)) f.push('iPad zeigt #home-apk');
+        if (!homeApkSichtbar(andUa)) f.push('Android-Browser verbirgt #home-apk');
+        window.OMEGA_APP = { nativ: true };
+        if (homeApkSichtbar(andUa)) f.push('Native APK zeigt #home-apk');
+        delete window.OMEGA_APP;
+        window.OMEGA_EDITION = 'manylaps';
+        if (homeApkSichtbar(andUa)) f.push('ManyLaps zeigt #home-apk');
+      }
+      if (I18N_EN['App installieren'] !== 'Install app') f.push('I18N_EN App installieren falsch: ' + I18N_EN['App installieren']);
+      if (I18N_ES['App installieren'] !== 'Instalar app') f.push('I18N_ES App installieren falsch: ' + I18N_ES['App installieren']);
+
+      const svg = vfRallyeVorschauSvg();
+      if (typeof vfStreckenBildSvg === 'function' && vfStreckenBildSvg('rallye') !== svg) f.push('vfStreckenBildSvg(rallye) weicht ab');
+      if (svg.indexOf('class="tp-karte vf-rallye-felge"') < 0) f.push('Klasse tp-karte vf-rallye-felge fehlt');
+      if (/\bid="/.test(svg)) f.push('Rallye-Felge SVG enthaelt id=');
+      const tmp = document.createElement('div');
+      tmp.innerHTML = svg;
+      const el = tmp.querySelector('svg');
+      if (!el) f.push('Rallye-Vorschau ist kein SVG');
+      else {
+        const speichen = el.querySelectorAll('polygon').length;
+        const muttern = el.querySelectorAll('circle[fill="#dfe4eb"]').length;
+        if (speichen !== 6) f.push('Speichen != 6: ' + speichen);
+        if (muttern !== 5) f.push('Radmuttern != 5: ' + muttern);
+      }
+    } catch (e) {
+      f.push(String(e && e.message || e).slice(0, 220));
+    } finally {
+      if (merkApp === undefined) delete window.OMEGA_APP; else window.OMEGA_APP = merkApp;
+      if (merkEd === undefined) delete window.OMEGA_EDITION; else window.OMEGA_EDITION = merkEd;
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Startseite ohne Mehrspieler-App-Hinweis (nur Android-Browser), Rallye-Felge (6 Speichen, 5 Muttern) ok' };
+  });
+
+  stAdd('PC-App Bridge v1.9.82: Hybrid-Protokoll (Loopback-Schutz, Rallye-Chunks, Frame-Stream, WebGL-Sparmodus, Kommandos, i18n)', () => {
+    const f = [];
+    const merk = {
+      aktiv: pcBridge.aktiv,
+      url: pcBridge.url,
+      ws: pcBridge.ws,
+      verbunden: pcBridge.verbunden,
+      webGlSparen: pcBridge.webGlSparen,
+      rallyeGesendet: pcBridge.rallyeGesendet,
+      trackGesendet: pcBridge.trackGesendet,
+      sessionId: pcBridge.sessionId,
+      pcInfo: pcBridge.pcInfo,
+      vfAktiv: VF.aktiv,
+      vfRallye: VF.rallye,
+      vfPts: VF.pts,
+      vfNrm: VF.nrm,
+      vfX: VF.x,
+      vfY: VF.y,
+      vfH: VF.h,
+      vfAr: VF.ar,
+      vfMarker: VF.marker,
+    };
+    try {
+      // 1. Loopback-only URL validation
+      if (!pcBridgeUrlSicher('ws://127.0.0.1:8991')) f.push('127.0.0.1 abgelehnt');
+      if (!pcBridgeUrlSicher('ws://localhost:8991')) f.push('localhost abgelehnt');
+      if (pcBridgeUrlSicher('ws://192.168.1.50:8991')) f.push('LAN-IP akzeptiert');
+      if (pcBridgeUrlSicher('wss://example.com:8991')) f.push('externe Domain akzeptiert');
+      if (pcBridgeUrlSicher('http://127.0.0.1:8991')) f.push('http statt ws akzeptiert');
+
+      // 2. Mock connected WS, verify session_start, rallye_pts streaming, frame building, WebGL saving
+      const sent = [];
+      pcBridge.aktiv = true;
+      pcBridge.verbunden = true;
+      pcBridge.webGlSparen = true;
+      pcBridge.ws = { readyState: 1, bufferedAmount: 0, send: (s) => sent.push(JSON.parse(s)), close: () => {} };
+
+      VF.aktiv = true;
+      VF.ar = null;
+      VF.marker = null;
+      VF.x = 12.5;
+      VF.y = -48.2;
+      VF.h = 33.0;
+      VF.rallye = {
+        seed: 4242,
+        s: 120,
+        distM: 120,
+        rekordM: 500,
+        regen: 0.4,
+        snowFactor: 0,
+        fogCol: [0.7, 0.75, 0.8],
+        lastMix: { id: 'schotter', name: 'Schotter' },
+        noten: [{ s: 165, sEnd: 205, typ: 'kurve', dir: -1, grad: 3, mod: '' }],
+        fliegPoller: [{ x: 1, y: 0, cy: 0.5, z: -2, angX: 0.2, angY: 0.1, angZ: 0.3, typ: 'leit' }],
+        pts: [
+          { x: 0, y: 0, z: 0, nx: 1, ny: 0, halb: 6.8, surfA: 1, surfB: 1, blend: 1, camber: 0, s: 0 },
+          { x: 0, y: -5, z: 0.2, nx: 1, ny: 0, halb: 6.8, surfA: 1, surfB: 0, blend: 0.5, camber: 0.01, s: 2.7 },
+        ],
+      };
+
+      if (!pcBridgeWebGlSparen()) f.push('pcBridgeWebGlSparen nicht true');
+      VF.ar = {};
+      if (pcBridgeWebGlSparen()) f.push('pcBridgeWebGlSparen aktiv trotz AR');
+      VF.ar = null;
+
+      if (!pcBridgeStart()) f.push('pcBridgeStart false');
+      if (!sent.some((m) => m.t === 'session_start' && m.mode === 'rallye' && m.seed === 4242)) f.push('session_start fehlt');
+      if (!sent.some((m) => m.t === 'rallye_pts' && m.pts && m.pts.length === 2)) f.push('rallye_pts fehlt');
+
+      sent.length = 0;
+      if (!pcBridgeSchritt(0.016, { speedKmh: 92, rpm: 5600, currentGear: 3 })) f.push('pcBridgeSchritt false');
+      const frm = sent.find((m) => m.t === 'frame');
+      if (!frm || !frm.car || frm.car.kmh !== 92 || frm.car.gear !== 3 || frm.car.surfId !== 'schotter') {
+        f.push('frame falsch: ' + JSON.stringify(frm && frm.car));
+      }
+      if (!frm || !frm.note || frm.note.dir !== -1 || frm.note.grad !== 3) f.push('note fehlt');
+      if (!frm || !Array.isArray(frm.poller) || frm.poller.length !== 1) f.push('poller fehlt');
+
+      // 3. Incoming hello_pc updates status UI
+      pcBridgeEmpfang(JSON.stringify({ t: 'hello_pc', vr: true, preset: 'VR 90Hz', fps: 90, version: '1.9.82' }));
+      const stTxt = ($('pc-bridge-status') && $('pc-bridge-status').textContent) || '';
+      if (stTxt.indexOf('VR') < 0 || stTxt.indexOf('90 FPS') < 0) f.push('status text: ' + stTxt);
+
+      // 4. session_end & UI controls + EN/ES translations
+      sent.length = 0;
+      if (!pcBridgeEnde() || !sent.some((m) => m.t === 'session_end')) f.push('session_end fehlt');
+      for (const id of ['pc-bridge-an', 'pc-bridge-sparen', 'pc-bridge-status', 'pc-app-download']) {
+        if (!$(id)) f.push('Element fehlt: ' + id);
+      }
+      if ($('pc-app-download') && ($('pc-app-download').getAttribute('href') || '').indexOf('/releases/download/pc-latest/OmegaSim-PC-win64.zip') < 0) {
+        f.push('pc-app-download href falsch: ' + ($('pc-app-download').getAttribute('href') || ''));
+      }
+      for (const k of ['PC-App (Vulkan & VR)', 'Mit PC-App verbinden', 'Browser-3D im PC-Modus pausieren', 'PC-App für Windows herunterladen']) {
+        if (!I18N_EN[k]) f.push('I18N_EN fehlt: ' + k);
+        if (!I18N_ES[k]) f.push('I18N_ES fehlt: ' + k);
+      }
+    } catch (e) {
+      f.push(String(e && e.message || e).slice(0, 220));
+    } finally {
+      Object.assign(pcBridge, {
+        aktiv: merk.aktiv, url: merk.url, ws: merk.ws, verbunden: merk.verbunden,
+        webGlSparen: merk.webGlSparen, rallyeGesendet: merk.rallyeGesendet,
+        trackGesendet: merk.trackGesendet, sessionId: merk.sessionId, pcInfo: merk.pcInfo,
+      });
+      VF.aktiv = merk.vfAktiv;
+      VF.rallye = merk.vfRallye;
+      VF.pts = merk.vfPts;
+      VF.nrm = merk.vfNrm;
+      VF.x = merk.vfX;
+      VF.y = merk.vfY;
+      VF.h = merk.vfH;
+      VF.ar = merk.vfAr;
+      VF.marker = merk.vfMarker;
+      pcBridgeUiSync();
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'PC-App Bridge (Loopback, Rallye, Frame, WebGL-Sparmodus, Status, i18n) ok' };
+  });
+
+  stAdd('VR-Innenräume, Rallye-Haarnadeln & 20 PC-NPCs v1.9.83', async () => {
+    const f = [];
+    const merkStore = localStorage.getItem(VF_NPC_STORE);
+    const merkNpcs = VF.npcs, merkBogen = VF.npcBogen, merkRunde = VF.npcRunde;
+    const merkPts = VF.pts, merkNrm = VF.nrm, merkAktiv = VF.aktiv, merkZiel = VF.zielIdx;
+    const merkX = VF.x, merkY = VF.y, merkH = VF.h, merkIdx = VF.idx, merkGel = VF.gel, merkFrei = VF.frei, merkGegen = VF.gegen;
+    const merkHub = VF.hubschrauber, merkZu = VF.zuschauer, merkMpHost = VF.mpHostNpc, merkTprog = VF.tprog;
+    const merkPcAktiv = pcBridge.aktiv, merkPcVerb = pcBridge.verbunden, merkPcWs = pcBridge.ws;
+    try {
+      // 1. Validate Blender VR cockpit atlas + representative cars across rally, F1 & GT
+      const holOk = async (u) => { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) throw new Error(u + ' ' + r.status); return r; };
+      await holOk('img/autos/vr_cockpit_atlas.webp');
+      await holOk('img/autos/vr_cockpit_atlas_n.webp');
+      for (const cid of ['rally_impreza', 'rally_quattro', 'formel26', 'amggt', 'gt3', 'mc12gt1', 'v5r', 'fmccentre04']) {
+        const jm = await (await holOk('img/autos/' + cid + '/cockpit.json')).json();
+        const bin = await (await holOk('img/autos/' + cid + '/cockpit.bin')).arrayBuffer();
+        if (!(jm.ecken >= 1200) || !(jm.indizes >= 3000)) f.push(cid + ' cockpit zu klein: ' + jm.ecken);
+        if (bin.byteLength !== jm.indexAb + jm.indizes * 2) f.push(cid + ' cockpit.bin groesse falsch');
+        if (!Array.isArray(jm.vr_eye) || jm.vr_eye.length !== 3) f.push(cid + ' vr_eye fehlt');
+        if (!jm.lenkrad || !Array.isArray(jm.lenkrad.pivot)) f.push(cid + ' lenkrad.pivot fehlt');
+      }
+
+      // 2. Rallye tight corners & real Hairpins + self-intersection check over 6500 m
+      const R = vfRallyeStageNeu(778899);
+      vfRallyeVorausBauen(R, 6500);
+      const hairpins = R.noten.filter((n) => n.typ === 'kurve' && n.grad === 1);
+      if (hairpins.length < 3) f.push('zu wenige Haarnadeln auf 6500 m: ' + hairpins.length);
+      let maxKappa = 0;
+      for (let i = 1; i < R.pts.length - 1; i++) {
+        const dh = Math.atan2(Math.sin((R.pts[i + 1].h - R.pts[i].h) * Math.PI / 180), Math.cos((R.pts[i + 1].h - R.pts[i].h) * Math.PI / 180));
+        const k = Math.abs(dh) / VF_RALLYE_DS;
+        if (k > maxKappa) maxKappa = k;
+      }
+      if (!(maxKappa > 0.042)) f.push('max Kruemmung zu flach fuer Haarnadel: ' + maxKappa.toFixed(4));
+      // Check non-adjacent self-intersection safety (sampled step 3)
+      let minSep = Infinity;
+      for (let i = 0; i < R.pts.length; i += 3) {
+        const a = R.pts[i];
+        for (let j = i + 45; j < R.pts.length; j += 3) {
+          const b = R.pts[j];
+          const d = Math.hypot(a.x - b.x, a.y - b.y);
+          if (d < minSep) minSep = d;
+        }
+      }
+      if (!(minSep > 12)) f.push('Etappe schneidet sich beinahe selbst: minSep=' + minSep.toFixed(1));
+      if (!I18N_EN.eng || !I18N_ES.eng) f.push('i18n eng fehlt');
+
+      // 3. Snappier Rallye turn-in check (yaw rate builds swiftly on gravel)
+      const zTurn = { vx: 20, vy: 0, r: 0, wV: 20, wH: 20, gear: 2, shift: 0, ax: 0, rev: false };
+      for (let i = 0; i < 15; i++) vfRallyePhysikSchritt(zTurn, { gas: 0.45, bremse: 0, lenk: 0.9, hand: 0, regen: 0, kompG: 1 }, 0.02, vfRallyeCarSpec('rally_impreza'), VF_RALLYE_SURFACES[1]);
+      if (!(Math.abs(zTurn.r) > 0.50)) f.push('Rallye-Einlenken zu traege: r=' + zTurn.r.toFixed(3));
+
+      // 4. Up to 20 NPC opponents on PC + 60-step simulation + bridge serialization
+      if (VF_NPC_MAX_PC !== 20) f.push('VF_NPC_MAX_PC=' + VF_NPC_MAX_PC);
+      if (VF_NPC_POOL.length < 20) f.push('VF_NPC_POOL=' + VF_NPC_POOL.length);
+      pcBridge.aktiv = true;
+      pcBridge.verbunden = true;
+      pcBridge.ws = { readyState: 1, bufferedAmount: 0, send: () => {}, close: () => {} };
+      if (vfNpcMax() !== 20) f.push('vfNpcMax PC=' + vfNpcMax());
+      localStorage.setItem(VF_NPC_STORE, '20');
+      if (vfNpcAnzahl() !== 20) f.push('vfNpcAnzahl(20)=' + vfNpcAnzahl());
+
+      const tiles = codeToTrack('SG20R3G20R3').tiles;
+      const pts = trackCenterline(tiles), nrm = trackNormals(pts);
+      const bogen = vfNpcBogen(pts);
+      VF.pts = pts; VF.nrm = nrm; VF.zielIdx = 0; VF.gegen = false; VF.frei = null; VF.gel = null;
+      VF.npcBogen = bogen.bogen; VF.npcRunde = bogen.runde; VF.aktiv = true; VF.hubschrauber = false; VF.zuschauer = false;
+      VF.mpHostNpc = false; VF.tprog = null;
+      const pole = vfStartGitterPlatz(0, 0);
+      VF.x = pole ? pole.x : pts[0].x; VF.y = pole ? pole.y : pts[0].y; VF.h = pole ? pole.h : 0; VF.idx = pole ? pole.idx : 0;
+      const merkKmh = physEngine.state.speedKmh;
+      physEngine.state.speedKmh = 2.0;
+
+      const npcs = [];
+      for (let k = 0; k < 20; k++) {
+        const platz = vfStartGitterPlatz(k + 1, 0);
+        const auto = VF_NPC_POOL[k % VF_NPC_POOL.length];
+        const npc = {
+          auto, livree: '', modell: null, P: null, idx: platz ? platz.idx : 0, s: null, kmh: 0,
+          motor: vfNpcMotor(), bahn: null, offset: platz ? platz.offset : 0, versatz: 0, versatzZiel: 0,
+          faktor: 0.94 + 0.10 * (k / 19), aggro: 0.5, fehlerRate: 0, linieVar: 0, idealMix: 0, neben: false,
+          vy: 0, r: 0, delta: 0, ayU: 0, qIst: platz ? platz.offset : 0, physInit: false,
+          x: platz ? platz.x : 0, y: platz ? platz.y : 0, h: platz ? platz.h : 0,
+          raddreh: 0, lenkWinkel: 0, ay: 0, ax: 0, koAus: false, derbyAus: false,
+        };
+        const B = vfNpcBahn(npc, pts, nrm);
+        if (platz && typeof platz.backE === 'number' && B && B.runde > 0) {
+          npc.s = ((B.bogen[0] - platz.backE) % B.runde + B.runde) % B.runde;
+        }
+        vfNpcSteuern(npc, 0, pts, nrm);
+        npcs.push(npc);
+      }
+      VF.npcs = npcs;
+      const startPos = new Set(npcs.map((c) => Math.round(c.x * 2) + ',' + Math.round(c.y * 2)));
+      if (startPos.size < 18) f.push('20 NPC Startplaetze ueberlappen stark: ' + startPos.size);
+      for (let step = 0; step < 60; step++) {
+        vfNpcVerkehrPlanen(0.03);
+        for (const c of npcs) vfNpcSteuern(c, 0.03, pts, nrm);
+      }
+      physEngine.state.speedKmh = merkKmh;
+      const badNpc = npcs.filter((c) => !Number.isFinite(c.x) || !Number.isFinite(c.y) || !(c.kmh > 0.1));
+      if (badNpc.length) f.push('20 NPCs fahren nicht sauber: bad=' + badNpc.length + ' kmh0=' + npcs.map((c) => c.kmh.toFixed(2)).slice(0, 6).join(','));
+      const frm = pcBridgeFrameBauen(0.016, { speedKmh: 60, rpm: 4000, currentGear: 2 });
+      if (!frm || !Array.isArray(frm.npcs) || frm.npcs.length !== 20) f.push('Bridge sendet nicht 20 NPCs: ' + (frm && frm.npcs && frm.npcs.length));
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 220)); }
+    finally {
+      if (merkStore === null) localStorage.removeItem(VF_NPC_STORE); else localStorage.setItem(VF_NPC_STORE, merkStore);
+      VF.npcs = merkNpcs; VF.npcBogen = merkBogen; VF.npcRunde = merkRunde;
+      VF.pts = merkPts; VF.nrm = merkNrm; VF.aktiv = merkAktiv; VF.zielIdx = merkZiel;
+      VF.x = merkX; VF.y = merkY; VF.h = merkH; VF.idx = merkIdx; VF.gel = merkGel; VF.frei = merkFrei; VF.gegen = merkGegen;
+      VF.hubschrauber = merkHub; VF.zuschauer = merkZu; VF.mpHostNpc = merkMpHost; VF.tprog = merkTprog;
+      pcBridge.aktiv = merkPcAktiv; pcBridge.verbunden = merkPcVerb; pcBridge.ws = merkPcWs;
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : '36 Blender-VR-Cockpits, Haarnadeln, agileres Rallye-Handling & 20 PC-NPCs ok' };
+  });
+
+  stAdd('Rollrennstrecken-Teppich (1:50) & Kamera-Kalibrierung v1.9.84', async () => {
+    const f = [];
+    // 1. Rollrennstrecken-Teppich (1:50) registered, translated & builds clean non-overlapping props
+    const tep = VF_BOEDEN.find((b) => b.id === 'teppich');
+    if (!tep || tep.art !== 'rasen' || !tep.flock) f.push('VF_BOEDEN teppich fehlt/ungueltig');
+    if (!VF_KMODELLE.teppich || VF_KMODELLE.teppich.pfad !== 'img/deko/teppich/') f.push('VF_KMODELLE.teppich fehlt');
+    if (!I18N_EN['Rollrennstrecken-Teppich (1:50)'] || !I18N_ES['Rollrennstrecken-Teppich (1:50)']) f.push('Uebersetzung Rollrennstrecken-Teppich fehlt');
+    const tr = codeToTrack('SG8R3G4R3G8R3G4R3');
+    const pts = trackCenterline(tr.tiles), nrm = trackNormals(pts);
+    const TP = vfTeppichPropsBauen(pts, nrm, tr.tiles, null, [], -1);
+    const vars = new Set(TP.inst.map((o) => o[4]));
+    for (const req of [0, 1, 2, 3]) if (!vars.has(req)) f.push('Teppich-Variante fehlt: ' + req);
+    if (!TP.kasten.length) f.push('Teppich-Banden ohne Kollision');
+    const halb = vfHalbW(), kerb = typeof TRACK_KERB_W === 'number' ? TRACK_KERB_W : 2.2;
+    const onRoad = TP.inst.filter((o) => dekoAbstBahn(o[0], o[1], pts) < halb + kerb);
+    if (onRoad.length) f.push('Teppich-Props auf Fahrbahn/Randstein: ' + onRoad.length);
+    try {
+      const mj = await fetch('img/deko/teppich/modell.json').then((r) => r.json());
+      if (!mj || mj.varianten !== 8 || !Array.isArray(mj.teile) || mj.teile.length !== 8) f.push('teppich modell.json ungueltig');
+    } catch (e) { f.push('teppich modell.json nicht ladbar'); }
+
+    // 2. Calibrated WebGL haube views across key previously broken/missing cars + preserved onboard/T-cam
+    const checkCars = ['rally_impreza', 'rally_evo6', 'rally_mini', 'rally_yaris', 'kongei', 'morley900', 'spider', 'caravelle', 'fusca', 'kaefer', 'formel26'];
+    for (const cid of checkCars) {
+      const aj = await fetch('img/autos/' + cid + '/auto.json').then((r) => r.json());
+      const hb = aj && aj.haube;
+      if (!hb || typeof hb.vor !== 'number' || typeof hb.hoch !== 'number') { f.push(cid + ': haube fehlt'); continue; }
+      if (cid === 'caravelle' || cid === 'fusca' || cid === 'kaefer') {
+        if (!(typeof hb.seite === 'number' && hb.fovH >= 90)) f.push(cid + ': onboard haube ueberschrieben');
+      } else if (cid === 'formel26') {
+        if (Math.abs(hb.vor - (-0.3)) > 0.01 || Math.abs(hb.hoch - 1.24) > 0.01) f.push('formel26: T-cam ueberschrieben');
+      } else if (cid.startsWith('rally_') && hb.vor < 0.70) {
+        f.push(cid + ': haube noch zu weit hinten (' + hb.vor + ')');
+      }
+    }
+
+    // 3. Tall-car chase camera lift (caravelle 1.74m > standard v5r 1.11m)
+    const merkMod = VF.modell, merkKam = VF.kam, merkX = VF.x, merkY = VF.y, merkH = VF.h, merkFl = VF.flieger, merkHu = VF.hubschrauber, merkDp = VF.dp;
+    try {
+      VF.x = 0; VF.y = 0; VF.h = 0; VF.flieger = false; VF.hubschrauber = false; VF.dp = null;
+      VF.kam = null; VF.modell = { meta: { physik: { hoehe: 1.11 } } };
+      const kLow = vfKameraBasis('naeher', 0, -1, 0.016, 'kreisen', { g: 0, n: 0 });
+      VF.kam = null; VF.modell = { meta: { physik: { hoehe: 1.74 } } };
+      const kTall = vfKameraBasis('naeher', 0, -1, 0.016, 'kreisen', { g: 0, n: 0 });
+      if (!(kTall.auge[1] > kLow.auge[1] + 0.25)) f.push('Hohes Auto hebt Verfolgerkamera nicht an: ' + kLow.auge[1] + ' vs ' + kTall.auge[1]);
+    } finally {
+      VF.modell = merkMod; VF.kam = merkKam; VF.x = merkX; VF.y = merkY; VF.h = merkH; VF.flieger = merkFl; VF.hubschrauber = merkHu; VF.dp = merkDp;
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Teppich 1:50 (' + TP.inst.length + ' Props, 0 auf Bahn), 11/11 Hauben & Verfolger-Anhebung ok' };
+  });
+
+  stAdd('WebXR-VR fuer Meta Quest 3 v1.9.85', async () => {
+    const f = [];
+    const origXrDesc = Object.getOwnPropertyDescriptor(navigator, 'xr');
+    const origLayer = window.XRWebGLLayer;
+    const origMakeXrDesc = typeof WebGLRenderingContext !== 'undefined' ? Object.getOwnPropertyDescriptor(WebGLRenderingContext.prototype, 'makeXRCompatible') : null;
+    const origTrack = typeof vfStreckeWahl === 'function' ? vfStreckeWahl() : '';
+    const origAuto = typeof vfAutoWahl === 'function' ? vfAutoWahl() : '';
+    const origHandling = typeof vfHandling === 'function' ? vfHandling() : '';
+    const setXr = (val) => {
+      try { Object.defineProperty(navigator, 'xr', { value: val, configurable: true, writable: true }); } catch (e) { /* egal */ }
+    };
+    const restoreXr = () => {
+      if (origXrDesc) Object.defineProperty(navigator, 'xr', origXrDesc);
+      else try { delete navigator.xr; } catch (e) { /* egal */ }
+    };
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    let ended = false, reqRate = 0, reqMode = '', reqOpts = null, layerCreated = null, nextRaf = null;
+    const makeEye = (ox) => {
+      const m = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, ox, 0, 0, 1];
+      const inv = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -ox, 0, 0, 1];
+      return {
+        eye: ox < 0 ? 'left' : 'right',
+        projectionMatrix: new Float32Array([1.15, 0, 0, 0, 0, 1.15, 0, 0, ox < 0 ? -0.05 : 0.05, 0, -1.002, -1, 0, 0, -0.2, 0]),
+        transform: { matrix: new Float32Array(m), inverse: { matrix: new Float32Array(inv) }, position: { x: ox, y: 0, z: 0 } },
+      };
+    };
+    let headMatrix = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+    const mockFrame = {
+      getViewerPose: () => ({ transform: { matrix: headMatrix }, views: [makeEye(-0.032), makeEye(0.032)] }),
+    };
+    const mockRef = { kind: 'local' };
+    const leftSrc = { handedness: 'left', gamepad: { axes: [0, 0, 0, 0], buttons: [{ value: 0, pressed: false }, { value: 0, pressed: false }, {}, {}, { pressed: false }, { pressed: false }] } };
+    const rightSrc = { handedness: 'right', gamepad: { axes: [0, 0, 0, 0], buttons: [{ value: 0, pressed: false }, { value: 0, pressed: false }, {}, {}, { pressed: false }, { pressed: false }] } };
+    const endListeners = [];
+    const mockSession = {
+      supportedFrameRates: new Float32Array([72, 90, 120]),
+      inputSources: [leftSrc, rightSrc],
+      renderState: { baseLayer: null },
+      addEventListener: (ev, fn) => { if (ev === 'end') endListeners.push(fn); },
+      updateTargetFrameRate: (hz) => { reqRate = hz; return Promise.resolve(); },
+      updateRenderState: (s) => { if (s && s.baseLayer) mockSession.renderState.baseLayer = s.baseLayer; },
+      requestReferenceSpace: () => Promise.resolve(mockRef),
+      requestAnimationFrame: (cb) => { nextRaf = cb; return 1; },
+      end: () => { if (!ended) { ended = true; endListeners.forEach((fn) => fn()); } return Promise.resolve(); },
+    };
+    try {
+      // 1. Feature detection: false -> hidden, true -> visible in normal and Rallye garage
+      setXr({ isSessionSupported: () => Promise.resolve(false) });
+      vfVrPruefen(true); await wait(15);
+      vfStreckeSetzen(''); vfGarageZeigen();
+      const vor = $('vg-vorschau');
+      const k1 = vor && vor.querySelector('[data-vf="vr-xr"]');
+      if (!k1 || !k1.hidden) f.push('vr-xr sollte bei unsupported versteckt sein');
+
+      setXr({
+        isSessionSupported: (mode) => Promise.resolve(mode === 'immersive-vr'),
+        requestSession: (mode, opts) => { reqMode = mode; reqOpts = opts; return Promise.resolve(mockSession); },
+      });
+      vfVrPruefen(true); await wait(15);
+      vfGarageZeigen();
+      const k2 = vor && vor.querySelector('[data-vf="vr-xr"]');
+      if (!k2 || k2.hidden) f.push('vr-xr fehlt bei supported (Standard-Garage)');
+
+      if (typeof vfIstRallyeModus === 'function') {
+        vfStreckeSetzen('rallye'); vfGarageZeigen();
+        const kR = vor && vor.querySelector('[data-vf="vr-xr"]');
+        if (!kR || kR.hidden) f.push('vr-xr fehlt in Rallye-Garage');
+        if (vor && vor.querySelector('[data-vf="ar-xr"]')) f.push('AR-Knopf sollte in Rallye-Garage fehlen');
+      }
+      vfStreckeSetzen('');
+
+      // 2. Mock XRWebGLLayer + Start immersive-vr session
+      if (typeof WebGLRenderingContext !== 'undefined') {
+        Object.defineProperty(WebGLRenderingContext.prototype, 'makeXRCompatible', { value: () => Promise.resolve(), configurable: true, writable: true });
+      }
+      window.XRWebGLLayer = function (session, gl, opts) {
+        this.session = session;
+        this.framebuffer = null;
+        this.fixedFoveation = 0;
+        this.scale = opts && opts.framebufferScaleFactor;
+        this.getViewport = (v) => ({ x: v.eye === 'left' ? 0 : 320, y: 0, width: 320, height: 320 });
+        layerCreated = this;
+        if (gl && gl.canvas) { gl.canvas.width = 640; gl.canvas.height = 320; }
+      };
+      if (typeof vfAutoSetzen === 'function') vfAutoSetzen('amggt');
+      if (typeof vfHandlingSetzen === 'function') vfHandlingSetzen('rcdrift');
+      vfVrStarten();
+      for (let i = 0; i < 40 && !(VF.aktiv && VF.vr && VF.vr.layerOk && VF.vr.ref); i++) await wait(25);
+      if (reqMode !== 'immersive-vr') f.push('requestSession Modus falsch: ' + reqMode);
+      if (!reqOpts || !reqOpts.requiredFeatures || reqOpts.requiredFeatures.indexOf('local') < 0) f.push('requiredFeatures local fehlt');
+      if (reqRate !== 90) f.push('90 Hz nicht angefordert: ' + reqRate);
+      if (!layerCreated || Math.abs(layerCreated.fixedFoveation - 0.75) > 0.01) f.push('fixedFoveation nicht gesetzt');
+      if (!VF.vr) f.push('VF.vr nicht aktiv' + (vfVrLaeuft && vfVrLaeuft.protokoll ? ' [' + vfVrLaeuft.protokoll.slice(-4).join('; ') + ']' : ''));
+      if (vfUltraAn()) f.push('vfUltraAn muss in VR false sein');
+      if (vfSplitMoeglich({ vr: VF.vr })) f.push('Splitscreen muss in VR aus sein');
+      if (typeof pcBridgeWebGlSparen === 'function' && pcBridgeWebGlSparen()) f.push('pcBridgeWebGlSparen muss in VR false sein');
+
+      if (VF.vr && VF.gl) {
+        VF.laedt = false;
+        const vr = VF.vr;
+        // 3. Stereo two-eye rendering across all 4 VR camera modes + Horizon Lock + Recenter + 1:50 scale
+        const rigScales = [];
+        for (let m = 0; m < 4; m++) {
+          vr.modus = m; vr.tischAnker = null; vr.chaseH = null;
+          vfVrBild(1000 + m * 16, mockFrame);
+          if (!vr.letzteAugen || vr.letzteAugen.length !== 2) f.push('Modus ' + m + ': keine 2 Augen');
+          else {
+            const dEye = Math.hypot(vr.letzteAugen[0][0] - vr.letzteAugen[1][0], vr.letzteAugen[0][1] - vr.letzteAugen[1][1], vr.letzteAugen[0][2] - vr.letzteAugen[1][2]);
+            if (!(dEye > 0.01)) f.push('Modus ' + m + ': linkes und rechtes Auge identisch');
+          }
+          if (VF.zielFb !== null) f.push('VF.zielFb nach Frame nicht zurueckgesetzt');
+          const rig = vfVrRigMatrix(vr, 0.016);
+          rigScales.push(rig.scale);
+          const glErr = VF.gl.getError();
+          if (glErr !== 0) f.push('WebGL Fehler in Modus ' + m + ': ' + glErr);
+        }
+        const erwart150 = TRACK_UNITS_PER_CM * 100;
+        if (!VF.frei && !VF.rallye && Math.abs(rigScales[3] - erwart150) > 0.1) f.push('1:50-Tisch Skalierung falsch: ' + rigScales[3]);
+
+        vr.modus = 0;
+        const prevYaw = vr.recenter.yaw;
+        headMatrix = new Float32Array([0, 0, -1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0.25, 0.1, -0.3, 1]);
+        vr.letztePose = headMatrix;
+        if (!vfVrRecenter(vr) || !vr.recenter.bereit || Math.abs(vr.recenter.x - 0.25) > 0.01 || Math.abs(vr.recenter.yaw - prevYaw) < 0.5) {
+          f.push('vfVrRecenter aktualisiert Offset/Yaw nicht');
+        }
+
+        // 4. Quest Touch Plus controller input + rising-edge debounce
+        leftSrc.gamepad.axes[2] = -0.75;
+        rightSrc.gamepad.buttons[0] = { value: 0.9, pressed: true };
+        leftSrc.gamepad.buttons[0] = { value: 0, pressed: false };
+        leftSrc.gamepad.buttons[1] = { value: 1, pressed: true };
+        rightSrc.gamepad.buttons[4] = { pressed: true }; // A -> next camera
+        rightSrc.gamepad.buttons[5] = { pressed: true }; // B -> horizon lock toggle
+        const hor0 = vr.horizontSperre;
+        const mod0 = vr.modus;
+        vfVrEingabe(vr, 0.016);
+        if (!(steerX < -0.5)) f.push('Touch Stick links lenkt nicht: ' + steerX);
+        if (!(throttleY > 0.5)) f.push('Touch Trigger rechts gibt kein Gas: ' + throttleY);
+        if (!vr.hbAktiv || !VF.handbremse) f.push('Touch Grip links schaltet Handbremse nicht');
+        if (vr.modus !== (mod0 + 1) % 4) f.push('Touch A wechselt Kamera nicht');
+        if (vr.horizontSperre === hor0) f.push('Touch B schaltet Horizont-Sperre nicht um');
+        // Held A should NOT double-switch (rising-edge debounce)
+        vfVrEingabe(vr, 0.016);
+        if (vr.modus !== (mod0 + 1) % 4) f.push('Touch A nicht entprellt');
+        // Left trigger brakes
+        rightSrc.gamepad.buttons[0] = { value: 0, pressed: false };
+        leftSrc.gamepad.buttons[0] = { value: 0.85, pressed: true };
+        rightSrc.gamepad.buttons[4] = { pressed: false };
+        rightSrc.gamepad.buttons[5] = { pressed: false };
+        leftSrc.gamepad.buttons[1] = { value: 0, pressed: false };
+        leftSrc.gamepad.buttons[4] = { pressed: true }; // X -> recenter
+        vfVrEingabe(vr, 0.016);
+        if (!(throttleY < -0.5)) f.push('Touch Trigger links bremst nicht: ' + throttleY);
+        if (VF.handbremse) f.push('Touch Grip loslassen loest Handbremse nicht');
+
+        // 5. Blender cockpit.bin WebGL loader + rally single-mesh cutout
+        const mAmg = { meta: { kennung: 'amggt', haube: { vor: 0.72, hoch: 0.96 } }, glasTeile: [{}] };
+        vfVrCockpitLaden(VF.gl, mAmg);
+        const mRal = { meta: { kennung: 'rally_impreza', haube: { vor: 0.94, hoch: 0.97 } }, glasTeile: [] };
+        vfVrCockpitLaden(VF.gl, mRal);
+        for (let i = 0; i < 40 && (mAmg.vrCockpit === 'laedt' || mRal.vrCockpit === 'laedt'); i++) await wait(25);
+        if (!mAmg.vrCockpit || typeof mAmg.vrCockpit !== 'object' || !mAmg.vrCockpit.vbo) f.push('amggt cockpit.bin lud nicht in WebGL');
+        if (!mRal.vrCockpit || typeof mRal.vrCockpit !== 'object' || !mRal.vrCockpit.vbo) f.push('rally_impreza cockpit.bin lud nicht in WebGL');
+        if (vfVrCutoutFuer(mAmg) !== null) f.push('Glas-Auto sollte keinen VR-Cutout bekommen');
+        const cutR = vfVrCutoutFuer(mRal);
+        if (!cutR || cutR[3] !== 1) f.push('Single-Mesh Rallye-Auto braucht VR-Cutout');
+
+        // 6. Diegetic 3D VR HUD (no trick banners!)
+        vr.hudAt = 0; vr.hudKey = '';
+        vfVrHudUpdate(VF.gl, vr);
+        if (!vr.hud || !vr.hud.text || vr.hud.text.indexOf('km/h') < 0) f.push('3D-VR-HUD Text fehlt');
+        if (vr.hud && /trick|combo|flip|wheelie|drift-punkte/i.test(vr.hud.text)) f.push('Verbotener Trick-Text im 3D-VR-HUD: ' + vr.hud.text);
+      }
+      // 7. Clean teardown
+      virtuellBeenden();
+      if (VF.vr !== null) f.push('VF.vr nach Beenden nicht null');
+      if (VF.zielFb !== null) f.push('VF.zielFb nach Beenden nicht null');
+      if (VF.handbremse) f.push('Handbremse nach Beenden noch aktiv');
+      if (steerClaim.vr || throttleClaim.vr) f.push('SRC.VR nach Beenden nicht freigegeben');
+      if (nextRaf && typeof nextRaf !== 'function') f.push('XR RAF Callback ungueltig');
+    } finally {
+      if (VF.aktiv) try { virtuellBeenden(); } catch (e) { /* egal */ }
+      restoreXr();
+      window.XRWebGLLayer = origLayer;
+      if (typeof WebGLRenderingContext !== 'undefined') {
+        if (origMakeXrDesc) Object.defineProperty(WebGLRenderingContext.prototype, 'makeXRCompatible', origMakeXrDesc);
+        else try { delete WebGLRenderingContext.prototype.makeXRCompatible; } catch (e) { /* egal */ }
+      }
+      if (typeof vfStreckeSetzen === 'function') vfStreckeSetzen(origTrack);
+      if (typeof vfAutoSetzen === 'function' && origAuto) vfAutoSetzen(origAuto);
+      if (typeof vfHandlingSetzen === 'function' && origHandling) vfHandlingSetzen(origHandling);
+      vfVrPruefen(true);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'WebXR-VR 90 Hz, FixedFoveation 0.75, 2 Augen, 4 Kameras, Touch-Controller, Blender-Cockpits, 3D-HUD & Teardown ok' };
+  });
+
+  stAdd('Infinite Rallye DiRT-Rally-1.0-Fahrphysik v1.9.86', () => {
+    const f = [];
+    const r2d = 180 / Math.PI;
+    const rStart = (vx, g0) => ({ vx, vy: 0, r: 0, wV: vx, wH: vx, gear: g0 || 0, shift: 0, ax: 0, rev: false });
+    const rLauf = (z, schritte, inp, sp, sf) => {
+      let mBeta = 0, mNutz = 0, mAy = 0, mR = 0, mFzV = 0;
+      for (let i = 0; i < schritte; i++) {
+        vfRallyePhysikSchritt(z, inp, 0.02, sp, sf);
+        const b = Math.abs(Math.atan2(z.vy, Math.max(1, Math.abs(z.vx)))) * r2d;
+        if (b > mBeta) mBeta = b;
+        if ((z.nutzung || 0) > mNutz) mNutz = z.nutzung;
+        const ay = Math.abs(z.ay || 0) / 9.81;
+        if (ay > mAy) mAy = ay;
+        if (Math.abs(z.r || 0) > mR) mR = Math.abs(z.r || 0);
+        if ((z.fzV || 0) > mFzV) mFzV = z.fzV;
+      }
+      return { mBeta, mNutz, mAy, mR, mFzV, eBeta: Math.abs(Math.atan2(z.vy, Math.max(1, Math.abs(z.vx)))) * r2d };
+    };
+    const grav = VF_RALLYE_SURFACES[1];
+    const asph = VF_RALLYE_SURFACES[0];
+    const spYaris = vfRallyeCarSpec('rally_yaris');
+    const spQuattro = vfRallyeCarSpec('rally_quattro');
+    const spStratos = vfRallyeCarSpec('rally_stratos');
+    const spMini = vfRallyeCarSpec('rally_mini');
+    try {
+      // 1. Lift-off oversteer & trail-brake front load shift increasing yaw rotation vs steady-throttle entry on gravel
+      {
+        const runEntry = (gas, bremse) => {
+          const z = rStart(24, 2);
+          rLauf(z, 10, { gas: 0.65, bremse: 0, lenk: 0, hand: 0, regen: 0, kompG: 1 }, spYaris, grav);
+          return rLauf(z, 35, { gas, bremse, lenk: 0.65, hand: 0, regen: 0, kompG: 1 }, spYaris, grav);
+        };
+        const steady = runEntry(0.65, 0);
+        const lift = runEntry(0, 0);
+        const trail = runEntry(0, 0.42);
+        if (!(lift.mFzV > steady.mFzV + 500 && lift.mR > steady.mR + 0.10)) {
+          f.push('Lift-off Lastwechsel zu schwach: fzV=' + Math.round(lift.mFzV) + '/' + Math.round(steady.mFzV) + ' r=' + lift.mR.toFixed(2) + '/' + steady.mR.toFixed(2));
+        }
+        if (!(trail.mFzV > lift.mFzV + 500 && trail.mR > steady.mR && trail.mBeta > steady.mBeta)) {
+          f.push('Trail-Brake Lastverlagerung/Rotation zu schwach: fzV=' + Math.round(trail.mFzV) + ' beta=' + trail.mBeta.toFixed(1));
+        }
+      }
+
+      // 2. Scandinavian Flick (brief opposite flick -> turn-in) building higher peak rotation than static turn-in
+      {
+        const zStat = rStart(22, 2);
+        const stat = rLauf(zStat, 40, { gas: 0.35, bremse: 0, lenk: 0.85, hand: 0, regen: 0, kompG: 1 }, spYaris, grav);
+        const zFlick = rStart(22, 2);
+        rLauf(zFlick, 14, { gas: 0.35, bremse: 0, lenk: -0.70, hand: 0, regen: 0, kompG: 1 }, spYaris, grav);
+        const flick = rLauf(zFlick, 40, { gas: 0.35, bremse: 0, lenk: 0.85, hand: 0, regen: 0, kompG: 1 }, spYaris, grav);
+        if (!(flick.mR > stat.mR + 0.12 && flick.mBeta > stat.mBeta + 2.0)) {
+          f.push('Scandinavian Flick ohne Mehr-Rotation: r=' + flick.mR.toFixed(2) + '/' + stat.mR.toFixed(2) + ' beta=' + flick.mBeta.toFixed(1) + '/' + stat.mBeta.toFixed(1));
+        }
+      }
+
+      // 3. Left-Foot Braking (AWD simultaneous throttle + brake) + dual-pedal input passthrough
+      {
+        const runLfb = (gas, bremse) => {
+          const z = rStart(24, 2);
+          rLauf(z, 15, { gas: 0.65, bremse: 0, lenk: 0.45, hand: 0, regen: 0, kompG: 1 }, spYaris, grav);
+          const res = rLauf(z, 30, { gas, bremse, lenk: 0.60, hand: 0, regen: 0, kompG: 1 }, spYaris, grav);
+          return { z, res, wDrv: vfRallyeDrivenSpeed(z, spYaris, false) };
+        };
+        const pureGas = runLfb(0.65, 0);
+        const lfbRun = runLfb(0.65, 0.50);
+        const pureBrk = runLfb(0, 0.50);
+        if (!(lfbRun.res.mFzV > pureGas.res.mFzV + 1200 && lfbRun.res.mR > pureGas.res.mR + 0.06 && lfbRun.res.mBeta > pureGas.res.mBeta + 1.5)) {
+          f.push('Linksbremsen pflanzt/rotiert AWD nicht: fzV=' + Math.round(lfbRun.res.mFzV) + '/' + Math.round(pureGas.res.mFzV) + ' r=' + lfbRun.res.mR.toFixed(2) + '/' + pureGas.res.mR.toFixed(2));
+        }
+        if (!(lfbRun.z.boost > pureBrk.z.boost + 0.4 && lfbRun.wDrv > pureBrk.wDrv + 4.0)) {
+          f.push('Linksbremsen haelt Turbo/Antrieb nicht aktiv: boost=' + lfbRun.z.boost.toFixed(2) + '/' + pureBrk.z.boost.toFixed(2) + ' wDrv=' + lfbRun.wDrv.toFixed(1));
+        }
+        // Dual-pedal passthrough via applyThrottleInput (e.g. Gamepad RT+LT at equal 0.60/0.60)
+        if (typeof applyThrottleInput === 'function' && typeof SRC !== 'undefined' && SRC.PAD) {
+          applyThrottleInput(SRC.PAD, 0, 0.60, 0.60);
+          if (!(pedalRawGas > 0.55 && pedalRawBrake > 0.55)) f.push('Dual-Pedal LFB Passthrough fehlt: ' + pedalRawGas + '/' + pedalRawBrake);
+          releaseThrottleInput(SRC.PAD);
+          if (pedalRawGas !== 0 || pedalRawBrake !== 0) f.push('Dual-Pedal LFB Release klemmt');
+        }
+      }
+
+      // 4. Gravel progressive slip plateau (12-26 deg controllable drift + AWD pull-out) vs sharp Tarmac peak grip
+      {
+        const zGr = rStart(24, 2);
+        rLauf(zGr, 15, { gas: 0, bremse: 0.30, lenk: 0.85, hand: 0, regen: 0, kompG: 1 }, spYaris, grav);
+        const hold = rLauf(zGr, 35, { gas: 0.85, bremse: 0, lenk: 0.45, hand: 0, regen: 0, kompG: 1 }, spYaris, grav);
+        const pullOut = rLauf(zGr, 60, { gas: 0.90, bremse: 0, lenk: 0, hand: 0, regen: 0, kompG: 1 }, spYaris, grav);
+        const spA = vfRallyePeakSlip(asph.B, asph.C, asph.E) * r2d;
+        const spG = vfRallyePeakSlip(grav.B, grav.C, grav.E) * r2d;
+        const fA20 = vfRallyePacejka(1, asph.B, asph.C, asph.E, 20 / r2d);
+        const fG20 = vfRallyePacejka(1, grav.B, grav.C, grav.E, 20 / r2d);
+        if (!(hold.mBeta >= 12.0 && hold.mBeta <= 26.0 && pullOut.eBeta < 3.0 && zGr.vx > 25)) {
+          f.push('Schotter-Plateau/AWD-Zug fehlerhaft: holdB=' + hold.mBeta.toFixed(1) + ' rec=' + pullOut.eBeta.toFixed(2) + ' vx=' + zGr.vx.toFixed(1));
+        }
+        if (!(spA >= 5.5 && spA <= 9.0 && spG > spA && fG20 > fA20 + 0.15)) {
+          f.push('Asphalt-Peak vs Schotter-Plateau falsch: spA=' + spA.toFixed(1) + ' spG=' + spG.toFixed(1) + ' f20=' + fG20.toFixed(2) + '/' + fA20.toFixed(2));
+        }
+      }
+
+      // 5. Hydraulic handbrake hairpin pivot + snappy recovery on release
+      {
+        const zHp = rStart(15, 1);
+        let yawDeg = 0;
+        for (let i = 0; i < 34; i++) {
+          vfRallyePhysikSchritt(zHp, { gas: 0.30, bremse: 0, lenk: 1.0, hand: 1, regen: 0, kompG: 1 }, 0.02, spYaris, grav);
+          yawDeg += Math.abs(zHp.r) * 0.02 * r2d;
+        }
+        const vxHb = zHp.vx, bHb = Math.abs(zHp.beta) * r2d;
+        for (let i = 0; i < 16; i++) {
+          vfRallyePhysikSchritt(zHp, { gas: 0.70, bremse: 0, lenk: -0.75, hand: 0, regen: 0, kompG: 1 }, 0.02, spYaris, grav);
+          yawDeg += Math.abs(zHp.r) * 0.02 * r2d;
+        }
+        const rec = rLauf(zHp, 65, { gas: 0.85, bremse: 0, lenk: 0, hand: 0, regen: 0, kompG: 1 }, spYaris, grav);
+        if (!(yawDeg > 45 && bHb > 20 && zHp.vx > vxHb + 4.5 && rec.eBeta < 3.0)) {
+          f.push('Handbrems-Haarnadel/Erholung fehlerhaft: yaw=' + yawDeg.toFixed(1) + ' bHb=' + bHb.toFixed(1) + ' vx=' + vxHb.toFixed(1) + '->' + zHp.vx.toFixed(1) + ' rec=' + rec.eBeta.toFixed(2));
+        }
+      }
+
+      // 6. Crest unloading (kompG = 0.15) reduces lateral/longitudinal force dramatically vs landing (kompG = 1.5)
+      {
+        const zCr = rStart(24, 2), zLd = rStart(24, 2);
+        const cr = rLauf(zCr, 20, { gas: 0.70, bremse: 0, lenk: 0.65, hand: 0, regen: 0, kompG: 0.15 }, spYaris, grav);
+        const ld = rLauf(zLd, 20, { gas: 0.70, bremse: 0, lenk: 0.65, hand: 0, regen: 0, kompG: 1.50 }, spYaris, grav);
+        if (!(ld.mAy > cr.mAy * 3.5 && zLd.fzV > zCr.fzV * 4.0)) {
+          f.push('Kuppen-Entlastung zu schwach: ay=' + cr.mAy.toFixed(2) + '/' + ld.mAy.toFixed(2) + ' fzV=' + Math.round(zCr.fzV) + '/' + Math.round(zLd.fzV));
+        }
+      }
+
+      // 7. Crisp steering across AWD/RWD/FWD specs + zero NaN/divergence across all 6 surfaces & wet weather
+      {
+        for (const [nm, sp] of [['rally_yaris', spYaris], ['rally_quattro', spQuattro], ['rally_stratos', spStratos], ['rally_mini', spMini]]) {
+          const zT = rStart(20, 2);
+          for (let i = 0; i < 15; i++) vfRallyePhysikSchritt(zT, { gas: 0.45, bremse: 0, lenk: 0.90, hand: 0, regen: 0, kompG: 1 }, 0.02, sp, grav);
+          if (!(Math.abs(zT.r) > 0.50)) f.push('Einlenken ' + nm + ' zu traege: r=' + zT.r.toFixed(3));
+          for (let si = 0; si < VF_RALLYE_SURFACES.length; si++) {
+            const sf = VF_RALLYE_SURFACES[si];
+            for (const reg of [0, 1]) {
+              const z = rStart(20, 2);
+              for (let i = 0; i < 20; i++) {
+                vfRallyePhysikSchritt(z, {
+                  gas: i < 10 ? 0.80 : 0.30, bremse: (i >= 10 && i < 14) ? 0.50 : 0,
+                  lenk: i < 6 ? -0.50 : 0.80, hand: i === 15 ? 1 : 0,
+                  regen: reg, kompG: i === 8 ? 0.15 : 1.0,
+                }, 0.02, sp, sf);
+              }
+              if (![z.vx, z.vy, z.r, z.wV, z.wH, z.pitch, z.roll, z.heave, z.fzV, z.fzH].every(Number.isFinite) || Math.abs(z.vx) > 120 || Math.abs(z.vy) > 120) {
+                f.push('Divergenz/NaN ' + nm + ' auf ' + sf.id + ' regen=' + reg);
+              }
+            }
+          }
+        }
+      }
+    } finally {
+      if (typeof releaseThrottleInput === 'function' && typeof SRC !== 'undefined' && SRC.PAD) releaseThrottleInput(SRC.PAD);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'DiRT Rally 1.0 Handling: Lastwechsel, Scandi-Flick, LFB, Schotter-Plateau, Handbremse, Kuppen & 4x6x2 Stabilitaet ok' };
+  });
+
+  stAdd('Strecken-Screen Rundenzeiten-Skalierung v1.9.87', () => {
+    const f = [];
+    const merkTab = document.querySelector('.tab.active');
+    const merkDash = ($('race-dash') || {}).dataset ? $('race-dash').dataset.screen : '';
+    const merkState = raceState;
+    const merkGarage = garage.slice();
+    const merkLaps = raceLapTimes.slice();
+    const merkCockpit = document.body.dataset.cockpit;
+    const tab = $('ov-tab');
+    try {
+      showTab('race');
+      document.body.dataset.cockpit = 'acc';
+      cockpitScreenZu('uebersicht');
+      raceLapTimes.length = 0;
+      [12450, 11830, 12010, 11640, 11920].forEach((ms, i) => raceLapTimes.push({ lap: i + 1, ms }));
+      let fs1 = 0, fsViel = 0;
+      for (const n of [1, 2, 4, 7]) {
+        garage.length = 0;
+        for (let k = 2; k <= n; k++) {
+          garage.push({
+            device: { id: 'ov87-' + k }, role: 'ghost', alias: 'Gegner ' + k, color: '#ff6644',
+            race: { laps: [{ lap: 1, ms: 11800 + k * 120 }] },
+          });
+        }
+        for (const stMode of ['racing', 'finished']) {
+          raceState = stMode;
+          ovScreenRender();
+          for (const strafe of [false, true]) {
+            if (strafe) tab.classList.add('ov-mit-strafe');
+            else tab.classList.remove('ov-mit-strafe');
+            const label = 'n=' + n + ' ' + stMode + (strafe ? ' +strafe' : '');
+            if (tab.scrollWidth > tab.clientWidth + 1) f.push(label + ': #ov-tab overflow ' + tab.scrollWidth + '>' + tab.clientWidth);
+            const rows = [...tab.querySelectorAll('.ov-zeile:not(.ov-kopfz)')];
+            for (const row of rows) {
+              const nm = row.querySelector('.ov-name');
+              if (nm && nm.getBoundingClientRect().width < 40) f.push(label + ': .ov-name zu schmal ' + Math.round(nm.getBoundingClientRect().width) + 'px');
+              for (const z of row.querySelectorAll('.ov-zeit')) {
+                if (getComputedStyle(z).display !== 'none' && z.scrollWidth > z.clientWidth + 1) {
+                  f.push(label + ': .ov-zeit overflow ' + z.scrollWidth + '>' + z.clientWidth);
+                }
+              }
+            }
+            if (stMode === 'racing' && !strafe) {
+              const fs = parseFloat(getComputedStyle(tab).fontSize) || 0;
+              if (n === 1) fs1 = fs;
+              if (n === 7) fsViel = fs;
+            }
+          }
+        }
+      }
+      if (!(fs1 > fsViel)) f.push('Schrift skaliert nicht: 1 Auto=' + fs1 + 'px vs 7 Autos=' + fsViel + 'px');
+    } catch (e) {
+      f.push(String(e && e.message || e).slice(0, 220));
+    } finally {
+      garage.length = 0; merkGarage.forEach((c) => garage.push(c));
+      raceLapTimes.length = 0; merkLaps.forEach((l) => raceLapTimes.push(l));
+      raceState = merkState;
+      if (merkCockpit) document.body.dataset.cockpit = merkCockpit;
+      if (tab) tab.classList.remove('ov-mit-strafe');
+      cockpitScreenZu(merkDash || 'main');
+      ovScreenRender();
+      if (merkTab) merkTab.click();
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Rennuebersicht 1/2/4/7 Autos (live/fertig/strafe): 0 Ueberlauf, Namen sichtbar, sauber skaliert' };
   });

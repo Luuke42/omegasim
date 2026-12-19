@@ -426,7 +426,8 @@
   function kQuadPunkte(quad) {
     if (quad === 'bahn' && fahrModusVirtuell() && typeof vfStreckenListe === 'function') {
       const l = vfStreckenListe();
-      return { anzahl: l.length, index: l.indexOf(vfFreiWahl()) };
+      const akt = typeof vfStreckeWahl === 'function' ? vfStreckeWahl() : vfFreiWahl();
+      return { anzahl: l.length, index: l.indexOf(akt) };
     }
     if (quad === 'bahn') {
       const cb = $('setting-ontrack');
@@ -656,9 +657,9 @@
   function konsoleStreckeWaehlen() {
     if (typeof vfStreckePopupOeffnen === 'function') { vfStreckePopupOeffnen(); return; }
     if (typeof vfStreckenListe !== 'function') return;
-    const jetzt = vfFreiWahl();
+    const jetzt = typeof vfStreckeWahl === 'function' ? vfStreckeWahl() : vfFreiWahl();
     const knoepfe = vfStreckenListe().map((k) => {
-      const name = k ? t(VF_FREIE[k].name) : t('Gebaute Bahn');
+      const name = k === 'rallye' ? t('Infinite Rallye') : k ? t(VF_FREIE[k].name) : t('Gebaute Bahn');
       return [(k === jetzt ? '✓ ' : '') + name, () => { vfStreckeSetzen(k); konsoleFahrenZeichnen(); }];
     });
     knoepfe.push([t('Abbrechen'), null]);
@@ -1067,7 +1068,8 @@
     }
     konsoleMpStatus();
     konsoleVerbLage();
-    kZeilen($('fa-auto-info'), vfM ? [[t('Auto'), vfAutoName(vfId)], [t('Strecke'), vfStreckeName()]] : autos.length
+    const rallyeAn = vfM && typeof vfIstRallyeModus === 'function' && vfIstRallyeModus();
+    kZeilen($('fa-auto-info'), vfM ? [[t('Auto'), vfAutoName(vfId)], [t('Strecke'), rallyeAn ? t('Infinite Rallye') : vfStreckeName()]] : autos.length
       ? autos.map((c) => [kPunkt(carColor(c).hex, garageLabel(c)), t(K_ROLLE[c.role] || c.role)])
       : [[t('Status'), t('nicht verbunden')]]);
     const rm = $('race-mode');
@@ -1080,6 +1082,7 @@
     const rb = $('fa-renn-bild');
     if (rb && rmBild && rb.dataset.bild !== rmBild) {
       rb.style.backgroundImage = 'url(img/' + rmBild + '.jpg)';
+      rb.innerHTML = '';
       rb.dataset.bild = rmBild;
     }
     const wx = $('race-wx-start');
@@ -1091,16 +1094,16 @@
       })()]
       : rm.value === 'practice' ? [t('Dauer'), '∞']
         : [($('race-limit-label') || {}).textContent || t('Dauer'), ($('race-limit') || {}).value || '–'],
-      [t('Wetter'), wx && wx.selectedOptions[0] ? wx.selectedOptions[0].textContent : '–'],
+      [t('Wetter'), rallyeAn ? ('20 % ' + t('Regen')) : (wx && wx.selectedOptions[0] ? wx.selectedOptions[0].textContent : '–')],
       [t('Pflichtboxenstopps'), ($('race-pit-required') || {}).value || '0'],
     ]);
     const bahn = ($('setting-ontrack') || {}).checked;
     const foto = konsoleFoto();
     // v1.6.23: im Modus Virtuell die gewaehlte Strecke der virtuellen Fahrt (gebaute Bahn oder Rollrennstrecke).
-    const vfK = vfM && typeof vfFreiWahl === 'function' ? vfFreiWahl() : '';
+    const vfK = !rallyeAn && vfM && typeof vfFreiWahl === 'function' ? vfFreiWahl() : '';
     const vfFreiKarte = vfK && typeof vfFreiCache !== 'undefined' ? vfFreiCache[vfK] || null : null;
     if (vfK && !vfFreiKarte && typeof vfFreiLaden === 'function') vfFreiLaden(vfK).then(() => konsoleFahrenZeichnen(), () => {});
-    $('fa-strecke-titel').textContent = vfM ? vfStreckeName() : bahn ? t('Auf der Bahn') : t('Frei');
+    $('fa-strecke-titel').textContent = rallyeAn ? t('Infinite Rallye') : vfM ? vfStreckeName() : bahn ? t('Auf der Bahn') : t('Frei');
     const bild = $('fa-strecke-bild');
     // BESTELLT v0.8.126: ist eine Strecke eingegeben und der Modus steht auf "auf der Bahn",
     // zeigt das Band die Streckenvorschau aus dem Editor statt des Beispielbilds.
@@ -1118,13 +1121,15 @@
         if (p && p.tiles && p.tiles.length >= 3) { vorschauTiles = p.tiles; ersatzVorschau = true; ersatzName = vfErsatzName(); }
       } catch (e) { /* ohne */ }
     }
-    const vorschauAn = (vfM ? !vfK : bahn) && !!vorschauTiles && typeof renderTrackPreview === 'function';
+    const vorschauAn = !rallyeAn && (vfM ? !vfK : bahn) && !!vorschauTiles && typeof renderTrackPreview === 'function';
     const faStrecke = $('fa-strecke');
-    if (faStrecke) faStrecke.classList.toggle('k-vorschau', vorschauAn || !!vfFreiKarte);
+    if (faStrecke) faStrecke.classList.toggle('k-vorschau', rallyeAn || vorschauAn || !!vfFreiKarte);
     // Im Ausdruck-Modus zeigt das Band das eigene Streckenfoto, sobald es eines gibt. Nur neu
     // setzen, wenn es sich geaendert hat: die Daten-URL ist einige hundert KB lang.
     let bildNeu;
-    if (vorschauAn) {
+    if (rallyeAn) {
+      bildNeu = 'vfrallye';
+    } else if (vorschauAn) {
       try { bildNeu = ersatzVorschau ? 'karte:ersatz:' + ersatzCode : 'karte:' + trackToCode(currentTrackTiles, trackRotationDeg); }
       catch (e) { bildNeu = 'karte'; }
     } else {
@@ -1133,7 +1138,10 @@
     if (vfK) bildNeu = 'vffrei:' + vfK + (vfFreiKarte ? ':da' : '');
     if (bild && bild.dataset.bild !== bildNeu) {
       let gezeichnet = false;
-      if (vorschauAn) {
+      if (rallyeAn && typeof vfRallyeVorschauSvg === 'function') {
+        try { bild.style.backgroundImage = 'none'; bild.innerHTML = vfRallyeVorschauSvg(); gezeichnet = true; } catch (e) { /* weiter */ }
+      }
+      if (!gezeichnet && vorschauAn) {
         try {
           const res = renderTrackPreview(vorschauTiles, null, { detailed: true });
           bild.style.backgroundImage = 'none';
@@ -1151,7 +1159,9 @@
       }
       bild.dataset.bild = bildNeu;
     }
-    kZeilen($('fa-strecke-info'), vfM
+    kZeilen($('fa-strecke-info'), rallyeAn
+      ? [[t('Etappe'), t('Zufällig · Endlos')], [t('Handling'), t('Rallye (DiRT)')]]
+      : vfM
       ? [[t('Fahrtrichtung'), typeof vfGegenAn === 'function' && vfGegenAn() ? t('Gegenrichtung') : t('Normal')],
          vfK ? [t('Strecke'), t('nur virtuell')] : ersatzVorschau ? [t('Strecke'), ersatzName] : [t('Teile'), String(kTeile())]]
       : bahn
@@ -1175,7 +1185,7 @@
     // v1.6.23: virtuell zaehlen nur Editor und Laden (gebaute Bahn) und die Fahrtrichtung.
     if (vfM) {
       ['fa-scan', 'fa-raum', 'fa-druck', 'fa-foto', 'fa-foto-weg', 'fa-reinig-stre'].forEach((id) => { if ($(id)) $(id).hidden = true; });
-      ['fa-editor', 'fa-laden'].forEach((id) => { if ($(id)) $(id).hidden = !!vfK; });
+      ['fa-editor', 'fa-laden'].forEach((id) => { if ($(id)) $(id).hidden = !!(vfK || rallyeAn); });
     }
     // v1.7.130 BESTELLT: "im fahren menue in streckenkachel kleines symbol anzeigen, wenn es zeiten gibt. Button einfuegen
     // 'Zeiten anzeigen', der zur seite der strecke im challenges menue fuehrt". Gesucht wird in den Listen von Challenges >
@@ -1186,7 +1196,7 @@
     if (typeof skFahrenListeAuffrischen === 'function') skFahrenListeAuffrischen();
     const faR = $('fa-richtung');
     if (faR) {
-      faR.hidden = !vfM;
+      faR.hidden = !vfM || rallyeAn;
       const gg = typeof vfGegenAn === 'function' && vfGegenAn();
       faR.textContent = '⇄ ' + (gg ? t('Gegenrichtung') : t('Normal'));
       faR.setAttribute('aria-pressed', gg ? 'true' : 'false');

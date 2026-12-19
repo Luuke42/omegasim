@@ -446,6 +446,7 @@
     beton:   'img/tex/beton.webp',
     eiche:   'img/tex/eiche.webp',
     stein:   'img/tex/stein.webp',
+    teppich: 'img/tex/teppich.webp',
   };
   const vfPbrCache = Object.create(null);
   function vfPbrBild(key) {
@@ -547,18 +548,20 @@
         }
       }
       vfPbrHoch(gl, tx, W, W, d, true, true, q, (art === 'bahn' || art === 'bahnNord' || art === 'karussell') ? 16 : 8);
-      // Ultra-Normalenkarte aus den scharfen WebP-Pixeln nachziehen.
+      // Ultra-Normalenkarte: im Ultra-Modus direkt die Cycles-gebackene Tangent-Space-Normalmap laden (sonst Sobel-Fallback).
       if (nmKey && VF.flaeche && VF.flaeche.nm && VF.flaeche.nm[nmKey] && typeof vfNormalKarteDaten === 'function' && typeof VF_MATERIAL !== 'undefined') {
         const mat = nmKey === 'karussell' ? VF_MATERIAL.karussell : VF_MATERIAL.echtBahn;
-        const nm = vfNormalKarteDaten({ w: W, h: W, d }, mat, true);
-        vfPbrHoch(gl, VF.flaeche.nm[nmKey], nm.w, nm.h, nm.d, true, true, q, 16);
+        if (typeof vfUltraNormalWebpLaden !== 'function' || !vfUltraNormalWebpLaden(gl, VF.flaeche.nm[nmKey], srcKey, kacheln, d, mat)) {
+          const nm = vfNormalKarteDaten({ w: W, h: W, d }, mat, true);
+          vfPbrHoch(gl, VF.flaeche.nm[nmKey], nm.w, nm.h, nm.d, true, true, q, 16);
+        }
       }
     });
   }
   // v1.9.53: Scharfe WebP-Boden-Texturen fuer Rasen, RoRe, Eiche, Grau-Eiche und Stein mit Aufloesungs-LOD & Ultra-Normalen.
   function vfBodenPbrNachladen(gl, flaeche, art, q) {
     if (!gl || !flaeche || !flaeche.txBoden || !art) return;
-    const key = art.art === 'rasen' ? 'rasen' : (art.id === 'stein' ? 'stein' : (art.id === 'eiche' || art.id === 'grau' ? 'eiche' : ''));
+    const key = art.id === 'teppich' ? 'teppich' : (art.art === 'rasen' ? 'rasen' : (art.id === 'stein' ? 'stein' : (art.id === 'eiche' || art.id === 'grau' ? 'eiche' : '')));
     if (!key) return;
     vfPbrBild(key).then((img) => {
       if (!img || !gl || typeof VF === 'undefined' || VF.gl !== gl || VF.flaeche !== flaeche) return;
@@ -568,7 +571,7 @@
       cv.width = W; cv.height = H;
       const cx = cv.getContext('2d');
       if (!cx) return;
-      if (key === 'rasen') {
+      if (key === 'rasen' || key === 'teppich') {
         const kx = 4, ky = 2, sx = W / kx, sy = H / ky;
         for (let ty = 0; ty < ky; ty++) for (let txI = 0; txI < kx; txI++) cx.drawImage(img, txI * sx, ty * sy, sx, sy);
       } else if (key === 'stein') {
@@ -618,8 +621,12 @@
       vfPbrHoch(gl, flaeche.txBoden, W, H, d, rep, rep, q, 8);
       if (flaeche.nm && flaeche.nm.boden && typeof vfNormalKarteDaten === 'function' && typeof VF_MATERIAL !== 'undefined') {
         const mat = art.art === 'rasen' ? VF_MATERIAL.rasen : VF_MATERIAL.boden;
-        const nm = vfNormalKarteDaten({ w: W, h: H, d }, mat, art.art === 'rasen');
-        vfPbrHoch(gl, flaeche.nm.boden, nm.w, nm.h, nm.d, rep, rep, q, 8);
+        if (key === 'teppich' && typeof vfUltraNormalWebpLaden === 'function' && vfUltraNormalWebpLaden(gl, flaeche.nm.boden, 'teppich', 2, d, mat)) {
+          /* Ultra-Normalmap img/tex/teppich_n.webp geladen */
+        } else {
+          const nm = vfNormalKarteDaten({ w: W, h: H, d }, mat, art.art === 'rasen');
+          vfPbrHoch(gl, flaeche.nm.boden, nm.w, nm.h, nm.d, rep, rep, q, 8);
+        }
       }
     });
   }

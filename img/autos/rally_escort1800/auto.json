@@ -1,0 +1,172 @@
+{
+ "name": "Ford Escort RS1800 Mk2 (1979)",
+ "kennung": "rally_escort1800",
+ "quelle": "\"1965-2002 Rally Cars\" (supercarmodels, Sketchfab); tools/rallye_autos.py",
+ "lizenz": "CC BY 4.0, siehe LIZENZ.txt",
+ "koordinaten": "m; +x links, +y oben, +z vorn",
+ "ecken": 2401,
+ "indizes": 7110,
+ "indexAb": 76832,
+ "schritt": 32,
+ "schatten": "shadow.png",
+ "lichter": {
+  "front": [
+   [
+    0.594,
+    0.532,
+    1.893,
+    0.13
+   ],
+   [
+    -0.594,
+    0.532,
+    1.893,
+    0.13
+   ]
+  ],
+  "rueck": [
+   [
+    0.594,
+    0.611,
+    -2.207,
+    0.12
+   ],
+   [
+    -0.594,
+    0.611,
+    -2.207,
+    0.12
+   ]
+  ],
+  "brems": [
+   [
+    0.594,
+    0.611,
+    -2.207,
+    0.15
+   ],
+   [
+    -0.594,
+    0.611,
+    -2.207,
+    0.15
+   ]
+  ]
+ },
+ "haube": {
+  "vor": 0.71,
+  "hoch": 1.1
+ },
+ "physik": {
+  "masse": 940.0,
+  "schwerpunktHoehe": 0.47,
+  "radstand": 2.478,
+  "a": 1.3381,
+  "b": 1.1399,
+  "vorderachse": 1.239,
+  "hinterachse": -1.239,
+  "laenge": 4.161,
+  "breite": 1.748,
+  "hoehe": 1.329,
+  "massenVerteilung": 0.65,
+  "lenkGrad": 31.0,
+  "bremsVorn": 0.62,
+  "cx": 0.38,
+  "stirnflaeche": 1.91,
+  "auftriebVorn": 0.14,
+  "auftriebHinten": 0.18,
+  "fluegelVorn": 0.08,
+  "fluegelHinten": 0.18,
+  "leerlauf": 1100.0,
+  "begrenzer": 7800.0,
+  "reifen": {
+   "vorn": {
+    "radius": 0.323,
+    "breite": 0.2755,
+    "spur": 1.4405,
+    "bodenfreiheit": 0.05,
+    "mu": 1.15
+   },
+   "hinten": {
+    "radius": 0.323,
+    "breite": 0.2755,
+    "spur": 1.4405,
+    "bodenfreiheit": 0.05,
+    "mu": 1.15
+   }
+  },
+  "feder": {
+   "vorn": {
+    "k": 48000.0,
+    "druck": 4200.0,
+    "zug": 5600.0,
+    "weg": 0.18,
+    "stab": 16000.0
+   },
+   "hinten": {
+    "k": 46000.0,
+    "druck": 4000.0,
+    "zug": 5400.0,
+    "weg": 0.19,
+    "stab": 14000.0
+   }
+  },
+  "gefedert": 827.2
+ },
+ "steckbrief": {
+  "charakter": {
+   "de": "Der Inbegriff des Schotter-Drifts auf der Hinterachse",
+   "en": "Pure opposite-lock gravel sideways icon",
+   "es": "El rey clásico de los derrapes en grava"
+  },
+  "motor": {
+   "de": "2,0 l R4 BDA (ca. 265 PS)",
+   "en": "2.0 L I4 BDA (~265 hp)",
+   "es": "2,0 L L4 BDA (~265 CV)"
+  }
+ },
+ "teile": [
+  {
+   "name": "Ford Escort RS1800",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tex.webp",
+   "ecke0": 0,
+   "ecken": 1209,
+   "index0": 0,
+   "indizes": 3270
+  },
+  {
+   "name": "fanale1_geo.001",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tex.webp",
+   "ecke0": 1209,
+   "ecken": 704,
+   "index0": 3270,
+   "indizes": 2400
+  },
+  {
+   "name": "L_front_wheel_geo #370623.001_hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tex.webp",
+   "ecke0": 1913,
+   "ecken": 244,
+   "index0": 5670,
+   "indizes": 720,
+   "achse": "hinten"
+  },
+  {
+   "name": "L_front_wheel_geo #370623_vorn",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tex.webp",
+   "ecke0": 2157,
+   "ecken": 244,
+   "index0": 6390,
+   "indizes": 720,
+   "achse": "vorn"
+  }
+ ]
+}

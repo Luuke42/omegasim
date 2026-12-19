@@ -1,0 +1,162 @@
+{
+ "name": "Peugeot 205 Turbo 16 (1985)",
+ "kennung": "rally_205t16",
+ "quelle": "\"1965-2002 Rally Cars\" (supercarmodels, Sketchfab); tools/rallye_autos.py",
+ "lizenz": "CC BY 4.0, siehe LIZENZ.txt",
+ "koordinaten": "m; +x links, +y oben, +z vorn",
+ "ecken": 2334,
+ "indizes": 6609,
+ "indexAb": 74688,
+ "schritt": 32,
+ "schatten": "shadow.png",
+ "lichter": {
+  "front": [
+   [
+    0.63,
+    0.588,
+    1.973,
+    0.13
+   ],
+   [
+    -0.63,
+    0.588,
+    1.973,
+    0.13
+   ]
+  ],
+  "rueck": [
+   [
+    0.63,
+    0.677,
+    -1.835,
+    0.12
+   ],
+   [
+    -0.63,
+    0.677,
+    -1.835,
+    0.12
+   ]
+  ],
+  "brems": [
+   [
+    0.63,
+    0.677,
+    -1.835,
+    0.15
+   ],
+   [
+    -0.63,
+    0.677,
+    -1.835,
+    0.15
+   ]
+  ]
+ },
+ "haube": {
+  "vor": 0.95,
+  "hoch": 1.08
+ },
+ "physik": {
+  "masse": 940.0,
+  "schwerpunktHoehe": 0.46,
+  "radstand": 2.5519,
+  "a": 1.2249,
+  "b": 1.327,
+  "vorderachse": 1.2759,
+  "hinterachse": -1.2759,
+  "laenge": 3.868,
+  "breite": 1.852,
+  "hoehe": 1.471,
+  "massenVerteilung": 0.65,
+  "lenkGrad": 31.0,
+  "bremsVorn": 0.62,
+  "cx": 0.38,
+  "stirnflaeche": 2.23,
+  "auftriebVorn": 0.14,
+  "auftriebHinten": 0.18,
+  "fluegelVorn": 0.08,
+  "fluegelHinten": 0.18,
+  "leerlauf": 1100.0,
+  "begrenzer": 7800.0,
+  "reifen": {
+   "vorn": {
+    "radius": 0.3384,
+    "breite": 0.2622,
+    "spur": 1.4844,
+    "bodenfreiheit": 0.05,
+    "mu": 1.15
+   },
+   "hinten": {
+    "radius": 0.3384,
+    "breite": 0.2622,
+    "spur": 1.4844,
+    "bodenfreiheit": 0.05,
+    "mu": 1.15
+   }
+  },
+  "feder": {
+   "vorn": {
+    "k": 48000.0,
+    "druck": 4200.0,
+    "zug": 5600.0,
+    "weg": 0.18,
+    "stab": 16000.0
+   },
+   "hinten": {
+    "k": 46000.0,
+    "druck": 4000.0,
+    "zug": 5400.0,
+    "weg": 0.19,
+    "stab": 14000.0
+   }
+  },
+  "gefedert": 827.2
+ },
+ "steckbrief": {
+  "charakter": {
+   "de": "Federleichtes Mittelmotor-Allrad-Biest der späten Gruppe B",
+   "en": "Featherweight mid-engine AWD Group B evolution",
+   "es": "Ligero monstruo de motor central y tracción total Grupo B"
+  },
+  "motor": {
+   "de": "1,8 l R4 Turbo XU8T (ca. 455 PS)",
+   "en": "1.8 L I4 Turbo XU8T (~455 hp)",
+   "es": "1,8 L L4 Turbo XU8T (~455 CV)"
+  }
+ },
+ "teile": [
+  {
+   "name": "Peugeot 205",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tex.webp",
+   "ecke0": 0,
+   "ecken": 1686,
+   "index0": 0,
+   "indizes": 4689
+  },
+  {
+   "name": "L_front_wheel_geo #370579.009_hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tex.webp",
+   "ecke0": 1686,
+   "ecken": 324,
+   "index0": 4689,
+   "indizes": 960,
+   "achse": "hinten"
+  },
+  {
+   "name": "L_front_wheel_geo #370579.008_vorn",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tex.webp",
+   "ecke0": 2010,
+   "ecken": 324,
+   "index0": 5649,
+   "indizes": 960,
+   "achse": "vorn"
+  }
+ ]
+}

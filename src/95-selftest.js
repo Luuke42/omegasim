@@ -15162,11 +15162,11 @@
       try { localStorage.setItem(VF_STRECKE_STORE, ''); localStorage.setItem(VF_RICHTUNG_STORE, 'normal'); } catch (e) { /* egal */ }
       konsoleFahrenZeichnen();
       const l = vfStreckenListe();
-      if (l.join(',') !== ',indeq,indeqBruecke,toerner3,hockenheim,zolder,sachsenring,meppen,nordschleife') f.push('Liste ' + l.join(','));   // + Toernerschleife V3, Hockenheimring, Zolder (v1.8.45), Sachsenring (v1.8.261), Racepark Meppen (v1.8.263), Nordschleife (v1.8.270)
-      if (kQuadPunkte('bahn').anzahl !== 9) f.push('Punkte ' + kQuadPunkte('bahn').anzahl);   // gebaute Bahn + 8 freie Strecken
+      if (l.join(',') !== ',indeq,indeqBruecke,toerner3,toerner3steil,hockenheim,zolder,sachsenring,meppen,nordschleife') f.push('Liste ' + l.join(','));   // + Toernerschleife V3, Hockenheimring, Zolder (v1.8.45), Sachsenring (v1.8.261), Racepark Meppen (v1.8.263), Nordschleife (v1.8.270), InDeQ-Ring (Gnen54)
+      if (kQuadPunkte('bahn').anzahl !== 10) f.push('Punkte ' + kQuadPunkte('bahn').anzahl);   // gebaute Bahn + 9 freie Strecken
       if ($('fa-strecke-titel').textContent !== t('Gebaute Bahn')) f.push('Titel ' + $('fa-strecke-titel').textContent);
       if ($('fa-scan').hidden !== true || $('fa-richtung').hidden) f.push('Knoepfe: Scan ' + !$('fa-scan').hidden + ', Richtung ' + !$('fa-richtung').hidden);
-      for (let i = 0; i < 8; i++) {
+      for (let i = 0; i < 9; i++) {
         konsoleQuadWechsel('bahn', 1);
         const k = vfFreiWahl();
         await vfFreiLaden(k);
@@ -39467,6 +39467,37 @@
     } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
     finally { stTonZurueck(m, ['ST Ton Echt']); }
     return { ok: !f.length, mass: (f.length ? f.join('; ') + ' || ' : '') + mass.join('; ') + '; Liste, Passend zum Auto, fehlender Platz' };
+  });
+
+  // Gnen54 (14.12.2026): Boxenampel an der Boxenausfahrt (60k3-boxenampel.js).
+  stAdd('Virtuell PR Gnen54 (19.12.2026): Boxenampel an der Boxenausfahrt (Rot bei Autos auf der Bahn neben der Gasse, Gasse zaehlt nicht)', () => {
+    const f = [], mass = [];
+    // Kreis gegen den Uhrzeigersinn (Fahrtrichtung = steigender Index), Boxengasse aussen bei Index 10..30.
+    const n = 100, R = 200, pts = [], nrm = [];
+    for (let i = 0; i < n; i++) { const w = i / n * 2 * Math.PI; pts.push({ x: R * Math.cos(w), y: R * Math.sin(w), tile: 0 }); nrm.push({ x: Math.cos(w), y: Math.sin(w) }); }
+    const stegPkt = (i) => { const w = i / n * 2 * Math.PI; return [(R + 15) * Math.cos(w), (R + 15) * Math.sin(w)]; };
+    for (const rueck of [false, true]) {
+      const sp = []; for (let i = 10; i <= 30; i++) sp.push(stegPkt(i));
+      if (rueck) sp.reverse();   // Reihenfolge der Steg-Punkte darf keine Rolle spielen
+      const O = vfBoxAmpelOrt(pts, nrm, { pts: sp, b: 2 }, 0);
+      if (!O) { f.push('kein Ort'); continue; }
+      if (O.von !== 10 + Math.round(20 * VF_BOXAMPEL.spaeter) || O.bis !== 30) f.push('Abschnitt ' + O.von + '..' + O.bis + (rueck ? ' (rueckwaerts)' : ''));
+      if (O.seite !== 1) f.push('Seite ' + O.seite);
+      const ex = stegPkt(30), dAus = Math.hypot(O.x - ex[0], O.y - ex[1]);
+      if (dAus > 3) f.push('Ampel nicht an der Ausfahrt: ' + dAus.toFixed(1));
+      const halb = 10;
+      if (!vfBoxAmpelBelegt(O, [{ idx: 25, quer: 2 }], n, halb)) f.push('Auto auf der Bahn neben der Gasse: nicht rot');
+      if (vfBoxAmpelBelegt(O, [{ idx: 11, quer: 2 }], n, halb)) f.push('Auto am Anfang der Gasse: schon rot (soll spaeter)');
+      if (vfBoxAmpelBelegt(O, [{ idx: 20, quer: 16 }], n, halb)) f.push('Auto in der Gasse: rot');
+      if (vfBoxAmpelBelegt(O, [{ idx: 60, quer: 0 }], n, halb)) f.push('Auto weit weg: rot');
+      if (!vfBoxAmpelBelegt(O, [{ idx: 60, quer: 0 }, { idx: 29, quer: -8 }], n, halb)) f.push('zweites Auto kurz vor der Ausfahrt: nicht rot');
+      mass.push((rueck ? 'rueckwaerts ' : '') + O.von + '..' + O.bis + ', Abstand ' + dAus.toFixed(2));
+    }
+    // ueber den Rundenanfang hinweg
+    if (!vfBoxAmpelImAbschnitt(2, 95, 5, 100) || vfBoxAmpelImAbschnitt(50, 95, 5, 100)) f.push('Abschnitt ueber Index 0');
+    const D = vfBoxAmpelDaten({ x: 0, y: 0, F: [0, 1], Q: [1, 0] });
+    if (!(D.koerper.length && D.lampen.rotAn.length === D.lampen.gruenAn.length && D.lampen.rotAus.length)) f.push('Dreiecke fehlen');
+    return { ok: !f.length, mass: f.length ? f.join('; ') : mass.join(' | ') };
   });
 
   // ============================== Internet Multiplayer (v1.8.105, 97c-internet.js) ==============================

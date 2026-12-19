@@ -1329,7 +1329,9 @@
   function ampelTon(f, d, typ, g) { if (ampelArt() !== 'bild') playTone(f, d, typ, g); }
   function paintGantry(stepRoh) {
     // Nur Ton: Bruecke und Overlay bleiben aus.
-    const step = ampelArt() === 'ton' ? 0 : stepRoh;
+    // Gnen54 (18.12.2026) BESTELLT (Gnen54): mit Startampel an der Bruecke keine eingeblendete Startampel (nur Ton).
+    const bruecke = typeof VF !== 'undefined' && VF.aktiv && !!VF.bahnAmpel;
+    const step = ampelArt() === 'ton' || bruecke ? 0 : stepRoh;
     const g = $('race-gantry');
     if (g) {
       const lamps = g.querySelectorAll('.gantry-lamp');

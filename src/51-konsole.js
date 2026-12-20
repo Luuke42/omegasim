@@ -573,7 +573,7 @@
     // Karriere, Meisterschaft) laeuft wie mit dem echten Auto, die virtuelle Fahrt fuehrt kein eigenes (extern).
     if (fahrModusVirtuell() && typeof virtuellStarten === 'function' && !(typeof vfAktiv === 'function' && vfAktiv())) {
       if (!currentTrackTiles || currentTrackTiles.length < 4) { showHudToast(t('Diese Runde braucht eine Strecke: erst scannen, laden oder bauen.')); return; }
-      if (!virtuellStarten({ tiles: currentTrackTiles, extern: 'rennen' })) return;
+      if (!virtuellStarten({ tiles: currentTrackTiles, extern: 'rennen', gegen: typeof vfGegenAn === 'function' && vfGegenAn() })) return;
       if (raceState === 'idle' || raceState === 'finished') toggleRace();
       return;
     }
@@ -769,7 +769,7 @@
     if (typeof fahrModusVirtuell === 'function' && fahrModusVirtuell() && !kErgebnisWartet && kRennenLaeuft()
         && typeof virtuellStarten === 'function' && !(typeof vfAktiv === 'function' && vfAktiv())
         && currentTrackTiles && currentTrackTiles.length >= 4) {
-      if (virtuellStarten({ tiles: currentTrackTiles, extern: 'rennen' })) return;
+      if (virtuellStarten({ tiles: currentTrackTiles, extern: 'rennen', gegen: typeof vfGegenAn === 'function' && vfGegenAn() })) return;
     }
     if (merken) {
       const offen = document.querySelector('.tabpage.active .subpage.on');

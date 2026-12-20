@@ -3413,7 +3413,10 @@
     stopGhost(car);
     const i = garage.indexOf(car);
     if (i >= 0) garage.splice(i, 1);
-    if (playerCar === car) playerCar = null;
+    if (playerCar === car) {
+      if (typeof skFreiAbschliessen === 'function') { try { skFreiAbschliessen(); } catch (e) { /* egal */ } }
+      playerCar = null;
+    }
     // v0.9.15: auch Auto 2 freigeben, sonst sendete der Herzschlag an ein getrenntes Auto.
     for (const z of zusatzPlaetze()) {
       if (z.car === car) {

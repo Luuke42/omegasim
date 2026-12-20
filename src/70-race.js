@@ -2580,6 +2580,8 @@
     raceFormationLap = rejoinSnap ? false : raceFlying;
     raceGreenAt = raceFormationLap ? null : rennZeitJetzt();
     raceWarBahnModus = istBahnModusAktiv();
+    if (typeof skFreiAbschliessen === 'function') { try { skFreiAbschliessen(); } catch (e) { /* egal */ } }
+    if (typeof skGelesen !== 'undefined' && Array.isArray(skGelesen)) skGelesen.length = 0;
     if (typeof ampelLos === 'function') ampelLos();   // v1.6.60: Startampel aus
     zevGruen();
     fruehstartGruen();
@@ -4433,6 +4435,11 @@
       const istBest = frueher.length > 0 && rundeMs >= minMs && rundeMs < Math.min.apply(null, frueher);
       playLapChime(istBest);
       speakLap(rundeMs, istBest);
+      if (typeof skFreieRunde === 'function' && trackMode === 'on'
+          && !(typeof vfAktiv === 'function' && vfAktiv())
+          && !(typeof challengeLaeuft === 'function' && challengeLaeuft())) {
+        skFreieRunde(rundeMs, rundeMs < minMs);
+      }
     }
     return false;
   }

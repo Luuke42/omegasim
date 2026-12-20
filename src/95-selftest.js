@@ -49049,3 +49049,136 @@
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Schnelleinstellungen, Training=unendlich, plan.x<=1500 & rg nach Preset ok' };
   });
+
+  stAdd('Online v1.9.91: Ungespeicherte Editor-Strecke speichert Zeiten lokal & online (Echt Rennen + Freie Fahrt, Virtuell Training + Rennen + Gegenrichtung, Editor-Anzeige, pagehide)', () => {
+    const f = [];
+    const m = stSkMerken();
+    const merkV = localStorage.getItem(SK_V_STORE);
+    const merkMode = localStorage.getItem(FAHR_MODUS_STORE);
+    const merkTiles = currentTrackTiles;
+    const merkTrackMode = typeof trackMode !== 'undefined' ? trackMode : 'on';
+    const merkState = raceState;
+    const merkSend = typeof chAusgangSenden === 'function' ? chAusgangSenden : null;
+    const merkSkEditorModus = skEditorModus;
+    const merkFreiLauf = skFreiLauf;
+    const merkLauf = skLauf;
+    const merkGelesen = skGelesen.slice();
+    const merkLetzterKey = skLetzterKey;
+    const merkVF = { aktiv: VF.aktiv, tiles: VF.tiles, freiId: VF.freiId, gegen: VF.gegen, extern: VF.extern, mpZeiten: VF.mpZeiten, studie: VF.studie, zeitLauf: VF.zeitLauf };
+    const merkTab = document.querySelector('.tab.active');
+    const merkSub = document.querySelector('.tabpage.active .subpage.on');
+    try {
+      // Unsaved track (NOT in TRACK_STORE_KEY)
+      const s = stSkStrecke();
+      const unsavedCode = 'SG4R3G4R3';
+      const unsavedTiles = codeToTrack(unsavedCode).tiles;
+      const key = skSchluessel(unsavedTiles);
+      const minMs = chMinRundeMs({ code: trackToCode(unsavedTiles, 0), runden: 1 });
+      const gelesen = unsavedTiles.slice(1).map((x) => (x.type === TILE_TYPE.PIT ? CODE_PIT : x.type === TILE_TYPE.ENGE ? CODE_ENGE : x.type));
+
+      const storeCopy = Object.assign({}, loadTrackStore());
+      let storeChanged = false;
+      Object.keys(storeCopy).forEach((nm) => {
+        try {
+          if (skSchluessel(migrateTiles((storeCopy[nm].tiles || []).slice())) === key) { delete storeCopy[nm]; storeChanged = true; }
+        } catch (e) {}
+      });
+      if (storeChanged) saveTrackStore(storeCopy);
+      if (skStreckenName(key) !== '') f.push('Teststrecke war doch gespeichert: ' + skStreckenName(key));
+
+      let sends = 0;
+      chAusgangSenden = () => { sends++; };
+      localStorage.setItem(CH_AUSGANG, '[]');
+      localStorage.removeItem(SK_STORE);
+      localStorage.removeItem(SK_V_STORE);
+      currentTrackTiles = unsavedTiles;
+      trackMode = 'on';
+      VF.aktiv = false; VF.extern = null; VF.mpZeiten = false; VF.studie = false; VF.freiId = ''; VF.gegen = false; VF.tiles = null;
+      skFreiLauf = null; skLauf = null; skGelesen = [];
+
+      // 1. Real Free Drive with sync OFF -> local only, no upload
+      skOptSetzen({ sync: false });
+      raceState = 'idle';
+      gelesen.forEach((c) => skTeilGelesen(c));
+      skFreieRunde(Math.round(minMs * 1.4), false);
+      if ((skLokalAlle()[key] || []).length !== 0) f.push('Freie Fahrt speicherte sofort statt gebuendelt');
+      skFreiAbschliessen();
+      if ((skLokalAlle()[key] || []).length !== 1) f.push('Freie Fahrt (sync AUS) nicht lokal gespeichert');
+      if (chAusgangLesen().length !== 0) f.push('Freie Fahrt (sync AUS) in Ausgangs-Warteschlange');
+
+      // 2. Real Free Drive with sync ON -> local + queued online with art=strecke-zeit & empty streckenname
+      skOptSetzen({ sync: true });
+      const l1 = Math.round(minMs * 1.5), l2 = Math.round(minMs * 1.6);
+      gelesen.forEach((c) => skTeilGelesen(c)); skFreieRunde(l1, false);
+      gelesen.forEach((c) => skTeilGelesen(c)); skFreieRunde(l2, false);
+      skFreiAbschliessen();
+      const qEcht = chAusgangLesen().filter((x) => x.art === 'strecke-zeit' && x.fahrt !== 'virtuell');
+      if (qEcht.length !== 1 || qEcht[0].streckenname !== '' || qEcht[0].zeit_ms !== l1 || JSON.stringify(qEcht[0].runden_ms) !== JSON.stringify([l1, l2])) {
+        f.push('Freie Fahrt (sync AN) Upload falsch: ' + JSON.stringify(qEcht));
+      }
+
+      // 3. Virtual Race (VF.extern==='rennen') with EMPTY sensor reads -> MUST NOT be rejected by BLE chRundePruefen!
+      const vl1 = Math.round(minMs * 1.7), vl2 = Math.round(minMs * 1.8);
+      const rV = skAuswerten({ tiles: unsavedTiles, runden: [{ ms: vl1, gelesen: [], ungueltig: false }], virtuell: true, gegen: false, freiId: '', mpZeiten: false, fahrgefuehl: 'vf-gt3', auto: 'TestGT3' });
+      const rVg = skAuswerten({ tiles: unsavedTiles, runden: [{ ms: vl2, gelesen: [], ungueltig: false }], virtuell: true, gegen: true, freiId: '', mpZeiten: false, fahrgefuehl: 'vf-gt3', auto: 'TestGT3' });
+      if (!rV || !rV.gesendet || !(skVLokalAlle()[key] || []).length) f.push('Virtuelles Rennen (ohne Sensor-Reads) nicht gespeichert/gesendet');
+      if (!rVg || !rVg.gesendet || !(skVLokalAlle()[key + '|gegen'] || []).length) f.push('Virtuelles Rennen Gegenrichtung nicht gespeichert/gesendet');
+      const qVirt = chAusgangLesen().filter((x) => x.art === 'strecke-zeit' && x.fahrt === 'virtuell');
+      if (qVirt.length !== 2) f.push('Virtuelle Uploads erwartet 2, bekommen ' + qVirt.length);
+
+      // 4. Virtual MP (mpZeiten: true) skipped in skAuswerten to avoid duplicates
+      const rMp = skAuswerten({ tiles: unsavedTiles, runden: [{ ms: vl1, gelesen: [], ungueltig: false }], virtuell: true, gegen: false, freiId: '', mpZeiten: true, fahrgefuehl: 'vf-gt3', auto: 'TestGT3' });
+      if (rMp !== null) f.push('mpZeiten: true wurde in skAuswerten doppelt gewertet');
+
+      // 5. Virtual Free Drive (vfZeitenAbschluss on unsaved editor track)
+      Object.assign(VF, { zeitLauf: { runden: [Math.round(minMs * 1.9)] }, freiId: '', gegen: false, tiles: unsavedTiles, extern: null, mpZeiten: false, studie: false });
+      vfZeitenAbschluss();
+      if ((skVLokalAlle()[key] || []).length < 2) f.push('vfZeitenAbschluss speicherte ungespeicherte Strecke nicht');
+
+      // 6. Editor view shows BOTH Echt and Virtuell times on unsaved track
+      showTab('track');
+      showSubpage('edit');
+      const l0 = Math.round(minMs * 1.4);
+      skFgWahl = null;
+      skEditorModus = 'r';
+      skEditorZeichnen();
+      const editR = ($('sk-editor-inhalt') && $('sk-editor-inhalt').textContent) || '';
+      if (editR.indexOf(chZeit(l0)) < 0) f.push('Editor (Echt) zeigt gespeicherte Zeit nicht (' + chZeit(l0) + '): ' + editR.slice(0, 120));
+      skFgWahl = 'vf-gt3';
+      skEditorModus = 'v';
+      skEditorZeichnen();
+      const editV = ($('sk-editor-inhalt') && $('sk-editor-inhalt').textContent) || '';
+      if (editV.indexOf(chZeit(vl1)) < 0) f.push('Editor (Virtuell) zeigt gespeicherte Zeit nicht (' + chZeit(vl1) + '): ' + editV.slice(0, 120));
+      skFgWahl = null;
+
+      // 7. pagehide flush (skAllesFlushJetzt) flushes active skLauf synchronously
+      const pl = Math.round(minMs * 1.35);
+      skLauf = { tiles: unsavedTiles, runden: [{ ms: pl, gelesen, ungueltig: false }], virtuell: false };
+      skAllesFlushJetzt();
+      if (!(skLokalAlle()[key] || []).some((e) => e.zeit === pl)) f.push('skAllesFlushJetzt hat aktiven skLauf nicht gesichert');
+      if (sends < 1) f.push('chAusgangSenden wurde nie angestossen');
+      void s;
+    } catch (e) {
+      f.push(String(e && e.message || e).slice(0, 220));
+    } finally {
+      if (skFreiTimer !== null) { clearTimeout(skFreiTimer); skFreiTimer = null; }
+      if (skSitzungTimer !== null) { clearTimeout(skSitzungTimer); skSitzungTimer = null; }
+      skSitzungPending = null;
+      skFreiLauf = merkFreiLauf;
+      skLauf = merkLauf;
+      skGelesen = merkGelesen;
+      skLetzterKey = merkLetzterKey;
+      skEditorModus = merkSkEditorModus;
+      Object.assign(VF, merkVF);
+      if (merkSend) chAusgangSenden = merkSend;
+      currentTrackTiles = merkTiles;
+      trackMode = merkTrackMode;
+      raceState = merkState;
+      if (merkV === null) localStorage.removeItem(SK_V_STORE); else localStorage.setItem(SK_V_STORE, merkV);
+      if (merkMode === null) localStorage.removeItem(FAHR_MODUS_STORE); else localStorage.setItem(FAHR_MODUS_STORE, merkMode);
+      stSkZurueck(m);
+      if (merkTab) merkTab.click();
+      if (merkSub && typeof showSubpage === 'function') showSubpage(merkSub.id.replace(/^sub-/, ''));
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Echt (frei/sync aus/an), Virtuell (ohne Sensor-Reads/Gegen/MP/frei), Editor (Echt+Virtuell) & pagehide-Flush ok' };
+  });

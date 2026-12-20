@@ -192,25 +192,99 @@
     b.classList.toggle('an', skSyncAn());
   }
 
-  // ---- Aufzeichnen im Rennen (nur Felder fuellen) ----
+  // ---- Aufzeichnen im Rennen und in der freien Fahrt (nur Felder fuellen) ----
   let skLauf = null;          // { tiles, runden: [{ ms, gelesen, ungueltig }] }
   let skGelesen = [];         // gelesene Teile seit der letzten Ueberfahrt
+  let skFreiLauf = null;      // freie Fahrt auf echter Bahn (raceState === 'idle')
+  let skFreiTimer = null;
+  let skSitzungTimer = null;
+  let skSitzungPending = null;
+  let skLetzterKey = '';
+  let skEditorModus = null;   // null = folgt fahrModusVirtuell(), 'r' = Echt, 'v' = Virtuell
   function skTeilGelesen(code) {
-    if (raceState !== 'racing' && raceState !== 'finishing') { if (skGelesen.length) skGelesen = []; return; }
+    const imRennen = raceState === 'racing' || raceState === 'finishing';
+    const imFrei = raceState === 'idle'
+      && (typeof trackMode === 'undefined' || trackMode === 'on')
+      && !(typeof vfAktiv === 'function' && vfAktiv())
+      && !(typeof challengeLaeuft === 'function' && challengeLaeuft())
+      && typeof currentTrackTiles !== 'undefined' && currentTrackTiles && currentTrackTiles.length >= 3;
+    if (!imRennen && !imFrei) { if (skGelesen.length) skGelesen = []; return; }
     if (skGelesen.length < 400 && !isStartCode(code)) skGelesen.push(code);
+  }
+  function skFreiAbschliessen() {
+    if (skFreiTimer !== null) { clearTimeout(skFreiTimer); skFreiTimer = null; }
+    const lauf = skFreiLauf;
+    skFreiLauf = null;
+    if (!lauf || !lauf.runden.length) return null;
+    return skAuswerten(lauf);
+  }
+  function skFreieRunde(ms, ungueltig) {
+    if (typeof challengeLaeuft === 'function' && challengeLaeuft()) return null;
+    if (typeof vfAktiv === 'function' && vfAktiv()) return null;
+    if (typeof trackMode !== 'undefined' && trackMode !== 'on') return null;
+    const tiles = (typeof currentTrackTiles !== 'undefined' && currentTrackTiles) || [];
+    if (tiles.length < 3) return null;
+    const key = skSchluessel(tiles);
+    if (skFreiLauf && skFreiLauf.key !== key) skFreiAbschliessen();
+    if (!skFreiLauf) {
+      skFreiLauf = {
+        key,
+        tiles: tiles.slice(),
+        runden: [],
+        virtuell: false,
+        fahrgefuehl: skFgAktuell(),
+        auto: (typeof playerCar !== 'undefined' && playerCar) ? garageLabel(playerCar) : '',
+      };
+    }
+    const gelesen = skGelesen;
+    skGelesen = [];
+    if (skFreiLauf.runden.length < 200) {
+      skFreiLauf.runden.push({ ms: Math.round(ms), gelesen, ungueltig: !!ungueltig });
+    }
+    if (skFreiTimer !== null) clearTimeout(skFreiTimer);
+    skFreiTimer = setTimeout(() => {
+      skFreiTimer = null;
+      try { skFreiAbschliessen(); } catch (e) { if (typeof log === 'function') log('Streckenzeiten: ' + e.message, 'warn'); }
+    }, 12000);
+    return skFreiLauf.runden.length;
+  }
+  function skStreckeGeaendert() {
+    const tiles = (typeof currentTrackTiles !== 'undefined' && currentTrackTiles) || [];
+    const key = tiles.length >= 3 ? skSchluessel(tiles) : '';
+    if (skFreiLauf && skFreiLauf.key !== key) {
+      try { skFreiAbschliessen(); } catch (e) { /* egal */ }
+    }
+    if (key !== skLetzterKey) {
+      skLetzterKey = key;
+      if (typeof raceState !== 'undefined' && raceState === 'idle') skGelesen = [];
+      if (skSeiteOffen('edit')) skEditorZeichnen();
+    }
   }
   // Aus playerLapCrossed(): Runde i (ab 0) ist gezaehlt, ms ihre Zeit, ungueltig = die
   // Rennmaschine selbst wertet sie nicht (unter der Mindestzeit).
   function skRunde(i, ms, ungueltig) {
     if (typeof challengeLaeuft === 'function' && challengeLaeuft()) { skLauf = null; skGelesen = []; return; }
     if (i === 0 || !skLauf) {
+      if (skFreiLauf) { try { skFreiAbschliessen(); } catch (e) { /* egal */ } }
       const tiles = (typeof currentTrackTiles !== 'undefined' && currentTrackTiles) || [];
       // v1.6.114: merkt, ob mit dem virtuellen Auto gefahren wird (Rennen der App im Modus Virtuell) - dann gehen die
       // Zeiten in die virtuellen Listen (skVirtuellFahrtEnde), nicht zu den echten.
       const vfJetzt = typeof vfAktiv === 'function' && vfAktiv();
-      skLauf = tiles.length >= 3 ? { tiles: tiles.slice(), runden: [], virtuell: vfJetzt,
+      const vfTiles = (vfJetzt && typeof VF !== 'undefined' && VF && Array.isArray(VF.tiles) && VF.tiles.length >= 3) ? VF.tiles.slice() : tiles.slice();
+      skLauf = (vfJetzt && typeof VF !== 'undefined' && VF && VF.freiId) || vfTiles.length >= 3 ? {
+        tiles: vfTiles,
+        runden: [],
+        virtuell: vfJetzt,
+        gegen: !!(vfJetzt && typeof VF !== 'undefined' && VF && VF.gegen),
+        freiId: (vfJetzt && typeof VF !== 'undefined' && VF && VF.freiId) ? String(VF.freiId) : '',
+        mpZeiten: !!(vfJetzt && typeof VF !== 'undefined' && VF && VF.mpZeiten),
         fahrgefuehl: vfJetzt && typeof vfFahrgefuehlId === 'function' ? vfFahrgefuehlId() : undefined,
-        auto: vfJetzt && typeof vfAutoName === 'function' ? vfAutoName(vfAutoWahl()) : '' } : null;
+        auto: vfJetzt
+          ? ((typeof VF !== 'undefined' && VF && VF.flieger) ? t('RC Flugzeug')
+            : (typeof VF !== 'undefined' && VF && VF.hubschrauber) ? t('RC Stunt Copter')
+              : (typeof vfAutoName === 'function' ? vfAutoName(vfAutoWahl()) : ''))
+          : '',
+      } : null;
     }
     const gelesen = skGelesen;
     skGelesen = [];
@@ -222,13 +296,68 @@
     const lauf = skLauf;
     skLauf = null; skGelesen = [];
     if (!lauf || !lauf.runden.length) return;
-    setTimeout(() => { try { skAuswerten(lauf); } catch (e) { log('Streckenzeiten: ' + e.message, 'warn'); } }, 1500);
+    if (skSitzungTimer !== null) {
+      clearTimeout(skSitzungTimer);
+      skSitzungTimer = null;
+      const alt = skSitzungPending;
+      skSitzungPending = null;
+      if (alt) { try { skAuswerten(alt); } catch (e) { log('Streckenzeiten: ' + e.message, 'warn'); } }
+    }
+    skSitzungPending = lauf;
+    skSitzungTimer = setTimeout(() => {
+      skSitzungTimer = null;
+      const l = skSitzungPending;
+      skSitzungPending = null;
+      if (l) { try { skAuswerten(l); } catch (e) { log('Streckenzeiten: ' + e.message, 'warn'); } }
+    }, 250);
+  }
+  function skAllesFlushJetzt() {
+    if (skSitzungTimer !== null) {
+      clearTimeout(skSitzungTimer);
+      skSitzungTimer = null;
+    }
+    if (skSitzungPending) {
+      const p = skSitzungPending;
+      skSitzungPending = null;
+      try { skAuswerten(p); } catch (e) { /* egal */ }
+    }
+    if (skLauf && skLauf.runden && skLauf.runden.length) {
+      const l = skLauf;
+      skLauf = null; skGelesen = [];
+      try { skAuswerten(l); } catch (e) { /* egal */ }
+    }
+    try { skFreiAbschliessen(); } catch (e) { /* egal */ }
+    if (typeof vfZeitenAbschluss === 'function' && typeof VF !== 'undefined' && VF && VF.aktiv && !VF.zuschauer) {
+      try { vfZeitenAbschluss(); } catch (e) { /* egal */ }
+    }
   }
   // Dieselben Pruefungen wie die Challenges: Mindestrundenzeit aus der Laenge (chMinRundeMs) und
   // 90 % der Teile erkannt (chRundePruefen). Ungueltige Runden bleiben als 0 in der Folge stehen,
   // damit die 3er-Serie nur wirklich aufeinanderfolgende gueltige Runden zusammenzaehlt
   // (chDreierBeste verwirft jede Gruppe mit einer Runde unter der Mindestzeit).
   function skAuswerten(lauf) {
+    if (!lauf || !Array.isArray(lauf.runden) || !lauf.runden.length) return null;
+    if (lauf.virtuell) {
+      // Virtuelle MP-Rennen werten ueber vfZeitenAbschluss() (keine doppelten Eintraege).
+      if (lauf.mpZeiten) return null;
+      const vtiles = lauf.tiles || [];
+      const vcode = lauf.freiId ? '' : (vtiles.length >= 3 ? trackToCode(vtiles, 0) : '');
+      const vdef = vcode ? { code: vcode, runden: 1 } : null;
+      const vminMs = lauf.freiId ? 1000 : (vdef ? chMinRundeMs(vdef) : 1000);
+      // Virtuelle 3D-Fahrten pruefen >= 75 % Streckenfortschritt selbst; die 45-ms-Sensorabtastung darf sie nicht verwerfen.
+      const vrunden = lauf.runden.map((r) => (r.ungueltig || !(r.ms >= vminMs) ? 0 : Math.round(r.ms)));
+      if (!vrunden.some((x) => x > 0)) return null;
+      const basis = lauf.freiId ? 'frei:' + lauf.freiId : skSchluessel(vtiles);
+      if (!basis) return null;
+      const vkey = basis + (lauf.gegen ? '|gegen' : '');
+      const basisName = lauf.freiId && typeof VF_FREIE !== 'undefined' && VF_FREIE[lauf.freiId]
+        ? t(VF_FREIE[lauf.freiId].name) : skStreckenName(basis);
+      const vname = basisName + (lauf.gegen ? ' (' + t('Gegenrichtung') + ')' : '');
+      if (typeof skVirtuellFahrtEnde === 'function') {
+        return skVirtuellFahrtEnde({ key: vkey, name: vname, runden: vrunden, fahrgefuehl: lauf.fahrgefuehl, auto: lauf.auto, minMs: vminMs });
+      }
+      return null;
+    }
     const tiles = lauf.tiles;
     const code = trackToCode(tiles, 0);
     const def = { code, runden: 1 };
@@ -243,23 +372,18 @@
     });
     const gueltig = runden.filter((x) => x > 0);
     if (!gueltig.length) return null;
-    // v1.6.114 GEMELDET: "Rundenzeiten im virtuellen Fahren wurden oft nicht gezaehlt". Rennen der App mit dem
-    // virtuellen Auto gingen als echte Streckenzeit mit vf-Fahrgefuehl hinaus; der Server lehnte sie ab ("unbekanntes
-    // Fahrgefuehl"). Jetzt in die virtuellen Listen, lokal und online (fahrt 'virtuell'), wie die eigene virtuelle Fahrt.
-    if (lauf.virtuell && typeof skVirtuellFahrtEnde === 'function') {
-      const vkey = skSchluessel(tiles);
-      return skVirtuellFahrtEnde({ key: vkey, name: skStreckenName(vkey), runden, fahrgefuehl: lauf.fahrgefuehl, auto: lauf.auto, minMs });
-    }
     const o = chOnline();
     const teilen = skSyncAn() && !!o.url;
     const e = { zeit: Math.min(...gueltig), runden, datum: Date.now(), fahrer: o.fahrer || '',
-      auto: (typeof playerCar !== 'undefined' && playerCar) ? garageLabel(playerCar) : '', geraet: chGeraet(),
+      auto: lauf.auto !== undefined && lauf.auto !== '' ? String(lauf.auto) : ((typeof playerCar !== 'undefined' && playerCar) ? garageLabel(playerCar) : ''),
+      geraet: chGeraet(),
       quote: Math.round(quote * 100) / 100, geteilt: teilen, code,
       fahrgefuehl: skFgGueltig(lauf.fahrgefuehl || skFgAktuell()) };
     const key = skSchluessel(tiles);
     skLokalSpeichern(key, e);
     if (teilen) skHochladen(key, e, o);
     if (skSeiteOffen('edit')) skEditorZeichnen();
+    if (typeof konsoleFahrenZeichnen === 'function') { try { konsoleFahrenZeichnen(); } catch (err) { /* egal */ } }
     return { key, eintrag: e, gesendet: teilen };
   }
 
@@ -441,15 +565,18 @@
       chAusgangZeichnen();
       if (chNetzErlaubt()) chAusgangSenden(); else chSpaeter();
     }
+    if (skSeiteOffen('edit')) skEditorZeichnen();
+    if (typeof konsoleFahrenZeichnen === 'function') { try { konsoleFahrenZeichnen(); } catch (err) { /* egal */ } }
     return { key: lauf.key, eintrag: e, gesendet: teilen };
   }
   function skNachUpload(key) {
     key = skSchluesselNorm(key) || key;   // v1.8.105: gesendet wird der alte Schluessel (skHochladen), gemerkt der neue
     const z = skOnline.zeiten[key];
     if (z) z.at = 0;
-    skOnline.listeAt = 0;
+    if (skIstV(key)) skOnline.listeVAt = 0; else skOnline.listeAt = 0;
     if (skSeiteOffen('edit')) skEditorZeichnen();
     if (skSeiteOffen('ch-sk') && skDetail && skDetail.strecke === key) skDetailZeichnen();
+    if (typeof konsoleFahrenZeichnen === 'function') { try { konsoleFahrenZeichnen(); } catch (err) { /* egal */ } }
   }
 
   // ---- Online lesen (auch mit Schalter AUS: Lesen schickt nichts Persoenliches) ----
@@ -715,8 +842,12 @@
     const p = codeToTrack(key);
     const minMs = p ? chMinRundeMs({ code: key, runden: 1 }) : 0;
     const a = skAlleZeiten(key);
-    const aktuell = skFgAktuell();
-    const wahl = skFgWahl || aktuell;
+    const virtListe = skIstV(key);
+    const aktuell = virtListe
+      ? (typeof vfFahrgefuehlId === 'function' ? vfFahrgefuehlId() : 'vf-gt3')
+      : skFgAktuell();
+    const wahlPasst = skFgWahl && (virtListe ? /^vf-/.test(skFgWahl) : !/^vf-/.test(skFgWahl));
+    const wahl = wahlPasst ? skFgWahl : aktuell;
     // Chips: das eigene aktuelle Fahrgefuehl immer, dazu jedes, zu dem es Zeiten gibt.
     const fgs = [aktuell];
     a.eintraege.forEach((z) => { if (fgs.indexOf(z.fahrgefuehl) < 0) fgs.push(z.fahrgefuehl); });
@@ -800,10 +931,19 @@
     hw.textContent = t('Durchschnitt der drei schnellsten aufeinanderfolgenden Runden.');
     host.appendChild(hw);
   }
-  // Im Editor: die Zeiten der Strecke, die gerade im Editor ist.
+  // Im Editor: die Zeiten der Strecke, die gerade im Editor ist (Echt und Virtuell umschaltbar).
+  function skEditorEffKey(tiles) {
+    const key = skSchluessel(tiles);
+    const virt = skEditorModus ? skEditorModus === 'v' : (typeof fahrModusVirtuell === 'function' && fahrModusVirtuell());
+    const effKey = virt ? key + (typeof vfGegenAn === 'function' && vfGegenAn() ? '|gegen' : '') + '|v' : key;
+    return { key, effKey, virt };
+  }
   function skEditorZeichnen() {
     const host = $('sk-editor-inhalt');
     if (!host) return;
+    if (typeof raceState !== 'undefined' && raceState === 'idle' && skFreiLauf) {
+      try { skFreiAbschliessen(); } catch (e) { /* egal */ }
+    }
     const tiles = (typeof currentTrackTiles !== 'undefined' && currentTrackTiles) || [];
     if (tiles.length < 3) {
       host.innerHTML = '';
@@ -813,12 +953,31 @@
       host.appendChild(p);
       return;
     }
-    const key = skSchluessel(tiles);
+    const { key, effKey, virt } = skEditorEffKey(tiles);
     skVariantenMerken(key, tiles);
-    skZeichnen(host, key);
-    const z = skOnline.zeiten[key];
+    host.innerHTML = '';
+    const modusBar = document.createElement('div');
+    modusBar.className = 'sk-chips sk-modus-bar';
+    modusBar.setAttribute('role', 'group');
+    [['r', t('Echt')], ['v', t('Virtuell')]].forEach(([m, label]) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      const aktiv = (m === 'v') === virt;
+      b.className = 'sk-chip' + (aktiv ? ' an' : '');
+      b.dataset.skModus = m;
+      b.setAttribute('aria-pressed', aktiv ? 'true' : 'false');
+      b.textContent = label;
+      b.onclick = () => { skEditorModus = m; skFgWahl = null; skEditorZeichnen(); };
+      modusBar.appendChild(b);
+    });
+    host.appendChild(modusBar);
+    const wrap = document.createElement('div');
+    wrap.className = 'sk-editor-liste';
+    host.appendChild(wrap);
+    skZeichnen(wrap, effKey);
+    const z = skOnline.zeiten[effKey];
     if (skUrl() && !(z && z.laedt) && !(z && z.zeiten && Date.now() - z.at < SK_ZEITEN_MS)) {
-      skZeitenHolen(key, false).then(() => { if (skSeiteOffen('edit')) skZeichnen($('sk-editor-inhalt'), key); });
+      skZeitenHolen(effKey, false).then(() => { if (skSeiteOffen('edit')) skEditorZeichnen(); });
     }
   }
   // Die Bestzeit einer Listenzeile: fuer das eigene aktuelle Fahrgefuehl, sonst die schnellste
@@ -1121,6 +1280,7 @@
   });
   if (typeof i18nOnLangChange === 'function') i18nOnLangChange(() => { try { skHomeZeichnen(); } catch (e) { /* egal */ } });
   if (window.OMEGA_EDITION !== 'manylaps') setTimeout(skErsteStartFrage, 4000);   // v1.8.188
+  window.addEventListener('pagehide', skAllesFlushJetzt);
   if ($('sk-zurueck')) $('sk-zurueck').addEventListener('click', () => showSubpage('ch-community'));
   if ($('sk-laden')) $('sk-laden').addEventListener('click', skInEditorLaden);
   if ($('sk-zeitfahren')) $('sk-zeitfahren').addEventListener('click', () => skZeitFahren(skDetail));   // v1.7.76
@@ -1128,9 +1288,9 @@
     $('sk-editor-auffrischen').addEventListener('click', () => {
       const tiles = currentTrackTiles || [];
       if (tiles.length < 3) { skEditorZeichnen(); return; }
-      const key = skSchluessel(tiles);
+      const { key, effKey } = skEditorEffKey(tiles);
       skVariantenMerken(key, tiles);
-      skZeitenHolen(key, true).then(() => skEditorZeichnen());
+      skZeitenHolen(effKey, true).then(() => skEditorZeichnen());
       skEditorZeichnen();
     });
   }

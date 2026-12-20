@@ -4759,6 +4759,7 @@
     // zurueck (GEMELDET: "bewegt sich immer nur ein kleines bisschen"). Nach dem Loslassen.
     if (raumZug) { raumZug.nachher = true; return; }
     if (!nurAutos && !ohneSpeichern) editorStreckeMerken();
+    if (!nurAutos && typeof skStreckeGeaendert === 'function') { try { skStreckeGeaendert(); } catch (e) { /* egal */ } }
     // v1.0.17: SIMULATOR-Linie fuer die neue Strecke im Hintergrund anstossen (61-simlinie.js).
     // Beim Laden laeuft das VOR 61-simlinie.js: simVorrechnen ist hochgezogen, und alles, was
     // es sofort anfasst, ist var - der Rest laeuft erst im Zeitgeber nach dem Aufbau.

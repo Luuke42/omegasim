@@ -8130,7 +8130,7 @@
       if (best) { VF.beste = VF.letzte; VF.besteSplits = VF.splits; }
       // v1.6.60: gespeicherte Zeit (Gnen54). Die Geisterlinie wird nicht gespeichert - nach einer geladenen Bestzeit
       // nimmt der Geist deshalb die erste Runde dieser Fahrt, bis die Bestzeit faellt.
-      if ((!VF.extern || VF.mpZeiten) && !VF.studie && vfZeitMerken(VF.letzte, VF.splits, VF.zeitLauf && VF.zeitLauf.minMs)) showHudToast(t('Neue Streckenbestzeit') + ': ' + vfZeitAcc(VF.letzte, 3));
+      if ((!VF.extern || VF.extern === 'rennen') && !VF.studie && vfZeitMerken(VF.letzte, VF.splits, VF.zeitLauf && VF.zeitLauf.minMs)) showHudToast(t('Neue Streckenbestzeit') + ': ' + vfZeitAcc(VF.letzte, 3));
       vfGeistRunde(best || !(VF.geist && VF.geist.beste));
       // Rundenrennen: nach der Ziel-Lap ist Schluss.
       VF.runden = (VF.runden || 0) + 1;
@@ -14531,6 +14531,9 @@
       try { requestRaceStop(); } catch (e) { /* weiter */ }
     }
     VF.aktiv = false;
+    if (typeof chAusgangSenden === 'function' && typeof chNetzErlaubt === 'function' && chNetzErlaubt()) {
+      try { chAusgangSenden(); } catch (e) { /* egal */ }
+    }
     if (typeof pcBridgeEnde === 'function') pcBridgeEnde();
     if (typeof imHudBadgeUpdate === 'function') { try { imHudBadgeUpdate(true); } catch (e) { /* egal */ } }
     if (typeof imStandZeichnen === 'function') { try { imStandZeichnen(); } catch (e) { /* egal */ } }

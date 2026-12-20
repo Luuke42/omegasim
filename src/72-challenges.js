@@ -2329,8 +2329,11 @@
     $('ch-hochladen').checked = !!o.hochladen;
   }
   function chOnlineSpeichern() {
+    const vorher = !!chOnline().hochladen;
+    const neuHoch = $('ch-hochladen').checked;
     chSchreiben(CH_ONLINE_STORE, { url: $('ch-url').value.trim(), fahrer: $('ch-fahrer').value.trim().slice(0, 16),
-                                   hochladen: $('ch-hochladen').checked });
+                                   hochladen: neuHoch });
+    if (neuHoch !== vorher && typeof skOptSetzen === 'function') skOptSetzen({ sync: neuHoch, gefragt: true });
     Object.keys(chListen).forEach((k) => delete chListen[k]);
   }
 

@@ -4742,6 +4742,7 @@
      Einstellungen und Schliessen nebeneinander. */
   .renntyp-popup .vf-gp-raster { --gk-min: 140px; }
   .renntyp-popup .vf-gk-bild svg.renntyp-bild { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+  .renntyp-popup .vf-gk-haken { box-shadow: 0 1px 4px rgba(0,0,0,.7); }
   .renntyp-knoepfe { display: flex; gap: 8px; flex: 0 0 auto; }
   .renntyp-popup .k-pause-dialog .renntyp-knoepfe .vf-gp-zu { flex: 1 1 0; min-width: 0; }
   .renntyp-popup .k-pause-dialog .renntyp-knoepfe .renntyp-erweitert { flex-grow: 2; }
@@ -6558,7 +6559,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">1.9.96</span></span>
+        <span class="foot-ver">v<span id="app-version">1.9.97</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -7985,6 +7986,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.8</span></b></p>
       <ul class="muted" id="patchnotes-18" style="padding-left:20px; line-height:1.7">
+        <li>Rennmodus-Popup: Die Auswahlkacheln zeigen jetzt f&#252;r jeden Rennmodus dasselbe Foto wie die Rennoptionen-Kachel auf FAHREN statt der Piktogramme.</li>
         <li>InDeQ-Ring by Ingo T&#246;rner (Streckenf&#252;hrung, Matte, Kamera &amp; Kollision): Neue, exklusiv f&#252;r den InDeQ-Ring aufbereitete Druckbild-Matte (matte_ring.jpg; die drei &#228;lteren T&#246;rnerschleifen behalten unver&#228;ndert matte.jpg): beide ungenutzten blauen Abk&#252;rzungen und st&#246;rende wei&#223;e Querlinien wurden entfernt, tote Asphalt&#228;ste durch Rasen ersetzt und saubere Randlinien erg&#228;nzt. Neue in Blender modellierte 1:50-Leitpfeile (Links, Rechts, Doppel-Links mit Warnleuchten) und FIA-Trennbl&#246;cke sichern zusammen mit Rennbanden, Reifenstapeln und Curbs alle Kurven, den Kreisel und den schmalen Mittelteiler ab. Zus&#228;tzlich wurden die fehlende Boxen-Trennwand, die dunkle Westwand des Boxengeb&#228;udes, die Schotter-H&#246;he, Gras durch Curbs, Kontaktschatten und Reifenspuren &#252;ber der Matte sowie die Verfolgerkamera unter der Dunlop-Br&#252;cke korrigiert.</li>
         <li>Virtuelles Fahren (T&#246;rnerschleifen und InDeQ-Ring by Ingo T&#246;rner, von Gnen54): Neue Strecke &#8222;InDeQ-Ring by Ingo T&#246;rner&#8220; mit Druckbild-Matte, Fusion-Bauten (Dunlop-Br&#252;cke mit Startampel, Banden mit Werbung, Boxengeb&#228;ude, Shell-Turm), Steilkurve, Schotterbett und Curbs, deren flache Platte rattert und deren Wulst blockiert. T&#246;rnerschleife 2.0, 2.0 mit Br&#252;cke und V3 tragen jetzt das Druckbild der Matte (gemeinsam genutzt, spart rund 3 MB), haben einen Curb zwischen Boxengasse und Start-Ziel statt der Boxenmauer und eine Br&#252;cke in Beton. Neue Boxenampel an der Boxenausfahrt: Rot, solange Autos neben der Gasse fahren. NPCs halten bei Rot, nutzen die Boxen 2, 3 und 5 (rot gekreuzt, Box 4 bleibt dem Fahrer) und fahren nicht mehr &#252;ber die Curbs der Boxeneinfahrt.</li>
         <li>Online-Streckenzeiten (auch f&#252;r ungespeicherte Editor-Strecken, echt &amp; virtuell, WIP): Zeiten auf einer Strecke im Editor werden jetzt zuverl&#228;ssig lokal und (bei aktiviertem Online-Speichern) online gespeichert, auch wenn die Strecke nicht unter &#8222;Meine Strecken&#8220; gespeichert wurde. Das gilt f&#252;r echte Fahrten (Rennen, Training, Time Attack und freie Fahrt im Cockpit) sowie f&#252;r virtuelle Fahrten (freies Training, virtuelle Rennen inkl. Gegenrichtung und Mehrspieler; keine falsche Ablehnung durch Sensor-Abtastung mehr). Offene Sitzungen werden beim Verlassen, Streckenwechsel, Trennen oder Schlie&#223;en des Tabs automatisch gesichert, und der Editor zeigt unter &#8222;Zeiten auf dieser Strecke&#8220; jetzt sowohl echte als auch virtuelle Zeiten an.</li>

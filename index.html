@@ -4742,6 +4742,7 @@
      Einstellungen und Schliessen nebeneinander. */
   .renntyp-popup .vf-gp-raster { --gk-min: 140px; }
   .renntyp-popup .vf-gk-bild svg.renntyp-bild { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+  .renntyp-popup .vf-gk-haken { box-shadow: 0 1px 4px rgba(0,0,0,.7); }
   .renntyp-knoepfe { display: flex; gap: 8px; flex: 0 0 auto; }
   .renntyp-popup .k-pause-dialog .renntyp-knoepfe .vf-gp-zu { flex: 1 1 0; min-width: 0; }
   .renntyp-popup .k-pause-dialog .renntyp-knoepfe .renntyp-erweitert { flex-grow: 2; }
@@ -6558,7 +6559,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">1.9.96</span></span>
+        <span class="foot-ver">v<span id="app-version">1.9.97</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -7985,6 +7986,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.8</span></b></p>
       <ul class="muted" id="patchnotes-18" style="padding-left:20px; line-height:1.7">
+        <li>Rennmodus-Popup: Die Auswahlkacheln zeigen jetzt f&#252;r jeden Rennmodus dasselbe Foto wie die Rennoptionen-Kachel auf FAHREN statt der Piktogramme.</li>
         <li>InDeQ-Ring by Ingo T&#246;rner (Streckenf&#252;hrung, Matte, Kamera &amp; Kollision): Neue, exklusiv f&#252;r den InDeQ-Ring aufbereitete Druckbild-Matte (matte_ring.jpg; die drei &#228;lteren T&#246;rnerschleifen behalten unver&#228;ndert matte.jpg): beide ungenutzten blauen Abk&#252;rzungen und st&#246;rende wei&#223;e Querlinien wurden entfernt, tote Asphalt&#228;ste durch Rasen ersetzt und saubere Randlinien erg&#228;nzt. Neue in Blender modellierte 1:50-Leitpfeile (Links, Rechts, Doppel-Links mit Warnleuchten) und FIA-Trennbl&#246;cke sichern zusammen mit Rennbanden, Reifenstapeln und Curbs alle Kurven, den Kreisel und den schmalen Mittelteiler ab. Zus&#228;tzlich wurden die fehlende Boxen-Trennwand, die dunkle Westwand des Boxengeb&#228;udes, die Schotter-H&#246;he, Gras durch Curbs, Kontaktschatten und Reifenspuren &#252;ber der Matte sowie die Verfolgerkamera unter der Dunlop-Br&#252;cke korrigiert.</li>
         <li>Virtuelles Fahren (T&#246;rnerschleifen und InDeQ-Ring by Ingo T&#246;rner, von Gnen54): Neue Strecke &#8222;InDeQ-Ring by Ingo T&#246;rner&#8220; mit Druckbild-Matte, Fusion-Bauten (Dunlop-Br&#252;cke mit Startampel, Banden mit Werbung, Boxengeb&#228;ude, Shell-Turm), Steilkurve, Schotterbett und Curbs, deren flache Platte rattert und deren Wulst blockiert. T&#246;rnerschleife 2.0, 2.0 mit Br&#252;cke und V3 tragen jetzt das Druckbild der Matte (gemeinsam genutzt, spart rund 3 MB), haben einen Curb zwischen Boxengasse und Start-Ziel statt der Boxenmauer und eine Br&#252;cke in Beton. Neue Boxenampel an der Boxenausfahrt: Rot, solange Autos neben der Gasse fahren. NPCs halten bei Rot, nutzen die Boxen 2, 3 und 5 (rot gekreuzt, Box 4 bleibt dem Fahrer) und fahren nicht mehr &#252;ber die Curbs der Boxeneinfahrt.</li>
         <li>Online-Streckenzeiten (auch f&#252;r ungespeicherte Editor-Strecken, echt &amp; virtuell, WIP): Zeiten auf einer Strecke im Editor werden jetzt zuverl&#228;ssig lokal und (bei aktiviertem Online-Speichern) online gespeichert, auch wenn die Strecke nicht unter &#8222;Meine Strecken&#8220; gespeichert wurde. Das gilt f&#252;r echte Fahrten (Rennen, Training, Time Attack und freie Fahrt im Cockpit) sowie f&#252;r virtuelle Fahrten (freies Training, virtuelle Rennen inkl. Gegenrichtung und Mehrspieler; keine falsche Ablehnung durch Sensor-Abtastung mehr). Offene Sitzungen werden beim Verlassen, Streckenwechsel, Trennen oder Schlie&#223;en des Tabs automatisch gesichert, und der Editor zeigt unter &#8222;Zeiten auf dieser Strecke&#8220; jetzt sowohl echte als auch virtuelle Zeiten an.</li>
@@ -22554,6 +22556,7 @@
     "Online-Streckenzeiten (auch für ungespeicherte Editor-Strecken, echt & virtuell, WIP): Zeiten auf einer Strecke im Editor werden jetzt zuverlässig lokal und (bei aktiviertem Online-Speichern) online gespeichert, auch wenn die Strecke nicht unter „Meine Strecken“ gespeichert wurde. Das gilt für echte Fahrten (Rennen, Training, Time Attack und freie Fahrt im Cockpit) sowie für virtuelle Fahrten (freies Training, virtuelle Rennen inkl. Gegenrichtung und Mehrspieler; keine falsche Ablehnung durch Sensor-Abtastung mehr). Offene Sitzungen werden beim Verlassen, Streckenwechsel, Trennen oder Schließen des Tabs automatisch gesichert, und der Editor zeigt unter „Zeiten auf dieser Strecke“ jetzt sowohl echte als auch virtuelle Zeiten an.": "Online track times (including unsaved editor tracks, real & virtual, WIP): Lap times driven on a track in the editor are now reliably saved locally and (when online saving is enabled) uploaded online, even if the track was not saved under 'My tracks'. This covers real drives (race, practice, Time Attack and free driving in the cockpit) as well as virtual drives (free driving, virtual races including reverse direction and multiplayer; no false rejection from sensor sampling). Open sessions are flushed automatically when leaving, switching tracks, disconnecting or closing the tab, and the editor now displays both real and virtual times under 'Times on this track'.",
     "Virtuelles Fahren (Törnerschleifen und InDeQ-Ring by Ingo Törner, von Gnen54): Neue Strecke „InDeQ-Ring by Ingo Törner“ mit Druckbild-Matte, Fusion-Bauten (Dunlop-Brücke mit Startampel, Banden mit Werbung, Boxengebäude, Shell-Turm), Steilkurve, Schotterbett und Curbs, deren flache Platte rattert und deren Wulst blockiert. Törnerschleife 2.0, 2.0 mit Brücke und V3 tragen jetzt das Druckbild der Matte (gemeinsam genutzt, spart rund 3 MB), haben einen Curb zwischen Boxengasse und Start-Ziel statt der Boxenmauer und eine Brücke in Beton. Neue Boxenampel an der Boxenausfahrt: Rot, solange Autos neben der Gasse fahren. NPCs halten bei Rot, nutzen die Boxen 2, 3 und 5 (rot gekreuzt, Box 4 bleibt dem Fahrer) und fahren nicht mehr über die Curbs der Boxeneinfahrt.": "Virtual driving (Törner loops and InDeQ-Ring by Ingo Törner, by Gnen54): New track “InDeQ-Ring by Ingo Törner” with the printed mat, Fusion buildings (Dunlop bridge with start lights, advertising boards, pit buildings, Shell tower), banked curve, gravel bed and curbs whose flat plate rumbles while the raised bead blocks. Törnerschleife 2.0, 2.0 with bridge and V3 now show the shared printed mat (saving around 3 MB), have a curb between pit lane and start/finish instead of the pit wall, and a concrete bridge. New pit exit light: red while cars pass next to the pit lane. NPCs stop at red, use boxes 2, 3 and 5 (marked with a red cross, box 4 stays with the driver) and no longer cross the curbs at the pit entry.",
     "InDeQ-Ring by Ingo Törner (Streckenführung, Matte, Kamera & Kollision): Neue, exklusiv für den InDeQ-Ring aufbereitete Druckbild-Matte (matte_ring.jpg; die drei älteren Törnerschleifen behalten unverändert matte.jpg): beide ungenutzten blauen Abkürzungen und störende weiße Querlinien wurden entfernt, tote Asphaltäste durch Rasen ersetzt und saubere Randlinien ergänzt. Neue in Blender modellierte 1:50-Leitpfeile (Links, Rechts, Doppel-Links mit Warnleuchten) und FIA-Trennblöcke sichern zusammen mit Rennbanden, Reifenstapeln und Curbs alle Kurven, den Kreisel und den schmalen Mittelteiler ab. Zusätzlich wurden die fehlende Boxen-Trennwand, die dunkle Westwand des Boxengebäudes, die Schotter-Höhe, Gras durch Curbs, Kontaktschatten und Reifenspuren über der Matte sowie die Verfolgerkamera unter der Dunlop-Brücke korrigiert.": "InDeQ-Ring by Ingo Törner (course guidance, mat, camera & collision): New printed mat prepared exclusively for InDeQ-Ring (matte_ring.jpg; the three older Törner loops keep matte.jpg unchanged): both unused blue shortcuts and distracting white crossing lines were removed, dead asphalt branches replaced with turf and crisp edge lines added. New Blender 1:50 chevron signs (left, right, double-left with warning beacons) and FIA lane dividers together with racing barriers, tire stacks and curbs guide all corners, the roundabout and the narrow central divider. In addition, the missing pit divider wall, the dark west pit building wall, gravel bed elevation, grass poking through curbs, contact shadows and tire marks above the mat, and the chase camera under the Dunlop bridge were fixed.",
+    "Rennmodus-Popup: Die Auswahlkacheln zeigen jetzt für jeden Rennmodus dasselbe Foto wie die Rennoptionen-Kachel auf FAHREN statt der Piktogramme.": "Race mode popup: The selection tiles now show the same photo as the Race options tile on DRIVE for every race mode instead of the pictograms.",
   };
 
   // Spanisches Woerterbuch. Gleiche Schluessel (der deutsche Text) wie I18N_EN, aber nur die
@@ -23667,6 +23670,7 @@
     "Strecken Törnerschleife V3 und InDeQ-Ring by Ingo Törner: Streckenlayout von Driftstrecken.de (driftstrecken.de), schriftlich freigegeben am 18.11.2026 für OmegaSim unter Nennung der Urheberrechte; Druckbild-Matte, Fusion-Bauten, Curbs, Decals und Umsetzung Gnen54. Marken und Logos auf den Banden und der Brücke gehören ihren jeweiligen Inhabern.": "Circuitos Törnerschleife V3 e InDeQ-Ring by Ingo Törner: trazado de Driftstrecken.de (driftstrecken.de), autorizado por escrito el 18/11/2026 para OmegaSim citando a los titulares de los derechos; alfombra impresa, edificios de Fusion, pianos, adhesivos e implementación Gnen54. Las marcas y logotipos en las vallas y el puente pertenecen a sus respectivos propietarios.",
     "Virtuelles Fahren (Törnerschleifen und InDeQ-Ring by Ingo Törner, von Gnen54): Neue Strecke „InDeQ-Ring by Ingo Törner“ mit Druckbild-Matte, Fusion-Bauten (Dunlop-Brücke mit Startampel, Banden mit Werbung, Boxengebäude, Shell-Turm), Steilkurve, Schotterbett und Curbs, deren flache Platte rattert und deren Wulst blockiert. Törnerschleife 2.0, 2.0 mit Brücke und V3 tragen jetzt das Druckbild der Matte (gemeinsam genutzt, spart rund 3 MB), haben einen Curb zwischen Boxengasse und Start-Ziel statt der Boxenmauer und eine Brücke in Beton. Neue Boxenampel an der Boxenausfahrt: Rot, solange Autos neben der Gasse fahren. NPCs halten bei Rot, nutzen die Boxen 2, 3 und 5 (rot gekreuzt, Box 4 bleibt dem Fahrer) und fahren nicht mehr über die Curbs der Boxeneinfahrt.": "Conducción virtual (bucles Törner e InDeQ-Ring by Ingo Törner, de Gnen54): Nuevo circuito «InDeQ-Ring by Ingo Törner» con la alfombra impresa, edificios de Fusion (puente Dunlop con semáforo de salida, vallas publicitarias, boxes, torre Shell), curva peraltada, lecho de grava y pianos cuya placa plana vibra y cuyo bordillo elevado bloquea. Törnerschleife 2.0, 2.0 con puente y V3 muestran ahora la alfombra impresa compartida (ahorra unos 3 MB), tienen un piano entre el pit lane y la meta en lugar del muro de boxes y un puente de hormigón. Nuevo semáforo en la salida de boxes: rojo mientras pasan coches junto al pit lane. Los NPCs se detienen en rojo, usan los boxes 2, 3 y 5 (marcados con una cruz roja, el box 4 queda para el piloto) y ya no cruzan los pianos a la entrada de boxes.",
     "InDeQ-Ring by Ingo Törner (Streckenführung, Matte, Kamera & Kollision): Neue, exklusiv für den InDeQ-Ring aufbereitete Druckbild-Matte (matte_ring.jpg; die drei älteren Törnerschleifen behalten unverändert matte.jpg): beide ungenutzten blauen Abkürzungen und störende weiße Querlinien wurden entfernt, tote Asphaltäste durch Rasen ersetzt und saubere Randlinien ergänzt. Neue in Blender modellierte 1:50-Leitpfeile (Links, Rechts, Doppel-Links mit Warnleuchten) und FIA-Trennblöcke sichern zusammen mit Rennbanden, Reifenstapeln und Curbs alle Kurven, den Kreisel und den schmalen Mittelteiler ab. Zusätzlich wurden die fehlende Boxen-Trennwand, die dunkle Westwand des Boxengebäudes, die Schotter-Höhe, Gras durch Curbs, Kontaktschatten und Reifenspuren über der Matte sowie die Verfolgerkamera unter der Dunlop-Brücke korrigiert.": "InDeQ-Ring by Ingo Törner (guiado de pista, alfombra, cámara y colisión): Nueva alfombra impresa preparada exclusivamente para InDeQ-Ring (matte_ring.jpg; los tres bucles Törner anteriores mantienen matte.jpg sin cambios): se eliminaron ambos atajos azules no usados y líneas blancas que cruzaban la pista, las ramas muertas de asfalto se sustituyeron por césped y se añadieron bordes limpios. Nuevas señales de chevron 1:50 modeladas en Blender (izquierda, derecha, doble izquierda con balizas) y separadores FIA junto con vallas, neumáticos y pianos guían todas las curvas, la rotonda y la mediana estrecha. Además se corrigieron el muro divisor de boxes que faltaba, la pared oeste oscura del edificio de boxes, la altura de la grava, el césped en los pianos, las sombras y marcas de neumáticos sobre la alfombra y la cámara de persecución bajo el puente Dunlop.",
+    "Rennmodus-Popup: Die Auswahlkacheln zeigen jetzt für jeden Rennmodus dasselbe Foto wie die Rennoptionen-Kachel auf FAHREN statt der Piktogramme.": "Ventana de modo de carrera: Las casillas de selección muestran ahora la misma foto que la casilla de opciones de carrera en CONDUCIR para cada modo en lugar de los pictogramas.",
     "Strecke Hockenheimring (WIP): Modell „Hockenheimring“ von SidewalkNZ (Sketchfab), Creative Commons Namensnennung 4.0 (CC BY 4.0). Aus dem Modell wurden Mittellinie, Fahrbahnbreite, Randsteine und Szenerie (Tribünen, Boxengebäude, Leitplanken) entnommen, für OmegaSim verkleinert, vereinfacht und verändert.": "Circuito Hockenheimring (WIP): modelo «Hockenheimring» de SidewalkNZ (Sketchfab), Creative Commons Atribución 4.0 (CC BY 4.0). Del modelo se tomaron la línea central, el ancho de la pista, los bordillos y el entorno (gradas, edificios de boxes, barreras), reducidos, simplificados y modificados para OmegaSim.",
     "VW Caravelle Oettinger (Gnen54, WIP)": "VW Caravelle Oettinger (Gnen54, WIP)",
     "VW Fusca 1500 Oettinger (Gnen54, WIP)": "VW Fusca 1500 Oettinger (Gnen54, WIP)",
@@ -37431,6 +37435,15 @@
     if (el.innerHTML !== html) el.innerHTML = html;
     el.hidden = !html;
   }
+  var RENNTYP_FOTO = {
+    practice: 'img/rennoptionen-practice.jpg',
+    endurance: 'img/rennoptionen-endurance.jpg',
+    qualifying: 'img/rennoptionen-qualifying.jpg',
+    laps: 'img/rennoptionen-laps.jpg',
+    knockout: 'img/knockout.jpg',
+    derby: 'img/derby.jpg',
+    bestzeit: 'img/rennoptionen-bestzeit.jpg',
+  };
   function konsoleFahrenZeichnen() {
     if (!$('fa-auto')) return;
     konsoleFahrenGeraete();
@@ -37518,13 +37531,11 @@
     const rm = $('race-mode');
     const modus = rm.selectedOptions[0] ? rm.selectedOptions[0].textContent : '';
     $('fa-renn-titel').textContent = modus;
-    // Rennoptionen-Kachel wechselt mit dem Rennmodus das Bild (BESTELLT v0.8.53).
-    const rmBild = { practice: 'rennoptionen-practice', endurance: 'rennoptionen-endurance',
-                     qualifying: 'rennoptionen-qualifying', laps: 'rennoptionen-laps',
-                     knockout: 'knockout', derby: 'derby', bestzeit: 'rennoptionen-bestzeit' }[rm.value];
+    // Rennoptionen-Kachel wechselt mit dem Rennmodus das Bild (BESTELLT v0.8.53; geteilt mit 70c-renntyp-wahl.js).
+    const rmBild = RENNTYP_FOTO[rm.value];
     const rb = $('fa-renn-bild');
     if (rb && rmBild && rb.dataset.bild !== rmBild) {
-      rb.style.backgroundImage = 'url(img/' + rmBild + '.jpg)';
+      rb.style.backgroundImage = 'url(' + rmBild + ')';
       rb.innerHTML = '';
       rb.dataset.bild = rmBild;
     }
@@ -82632,8 +82643,9 @@
   // mit den verfügbaren Rennmodi. Zeige darunter dann einen Button an mit "Erweiterte Einstellungen". Nimm dafür auch Kacheln
   // und Bilder."
   // Die Kachel RENNOPTIONEN auf FAHREN (Bild und Knopf "Rennoptionen") oeffnet jetzt zuerst dieses Popup. Es hat dasselbe
-  // Kachelraster wie die Strecken- und Fahrzeugwahl (vfWahlKachel / vfWahlGeruest aus 60d2-wahl-popup.js): je Rennmodus ein
-  // gezeichnetes Bild (eigene SVG-Piktogramme, keine fremden Bilder) und der Name. Ein Tipp setzt das versteckte Auswahlfeld
+  // Kachelraster wie die Strecken- und Fahrzeugwahl (vfWahlKachel / vfWahlGeruest aus 60d2-wahl-popup.js): je Rennmodus das
+  // Foto der Rennoptionen-Kachel (RENNTYP_FOTO aus 51-konsole.js; die SVG-Piktogramme dienen nur als Rueckfall ohne Foto) und
+  // der Name. Ein Tipp setzt das versteckte Auswahlfeld
   // #race-mode und loest dessen change-Ereignis aus, also dieselben Folgen wie bisher (Limit, Knockout/Time Attack bereit,
   // FAHREN neu). Gezeigt werden nur die erlaubten Modi (renntypErlaubt: virtuell ohne Knockout/Derby, Bahn ohne Derby, Ausdruck
   // ohne Time Attack); waehrend einer laufenden Challenge ist der Modus fest, dann steht nur er da. Darunter fuehrt
@@ -82733,9 +82745,11 @@
     f.querySelector('.k-pause-dialog').classList.add('renntyp-dialog');
     modi.forEach((m) => {
       const M = (typeof RACE_MODES !== 'undefined' && RACE_MODES[m]) || { label: m };
+      const foto = (typeof RENNTYP_FOTO !== 'undefined' && RENNTYP_FOTO[m]) || '';
       G.raster.appendChild(vfWahlKachel({
         daten: { renntyp: m }, name: t(M.label), titel: M.hint ? t(M.hint) : t(M.label), aktuell: m === jetzt,
-        bildHtml: renntypBildSvg(m), onclick: () => renntypPopupWaehlen(m),
+        bildUrl: foto || undefined, bildHtml: foto ? undefined : renntypBildSvg(m),
+        onclick: () => renntypPopupWaehlen(m),
       }));
     });
     // Unter dem Raster: Erweiterte Einstellungen (Hauptknopf) und Schliessen nebeneinander.
@@ -161149,7 +161163,12 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         const soll = [...s.options].map((o) => o.value).filter((m) => renntypErlaubt(m));
         if (kach.map((b) => b.dataset.renntyp).join(',') !== soll.join(',')) f.push(fm + ': Kacheln ' + kach.map((b) => b.dataset.renntyp).join(',') + ' statt ' + soll.join(','));
         if (fm === 'virtuell' && kach.some((b) => b.dataset.renntyp === 'knockout' || b.dataset.renntyp === 'derby')) f.push('virtuell mit Knockout/Derby');
-        if (kach.some((b) => !b.querySelector('.vf-gk-bild svg.renntyp-bild path, .vf-gk-bild svg.renntyp-bild circle'))) f.push(fm + ': Kachel ohne Bild');
+        if (kach.some((b) => {
+          const m = b.dataset.renntyp;
+          const foto = typeof RENNTYP_FOTO !== 'undefined' && RENNTYP_FOTO[m];
+          if (foto) { const im = b.querySelector('.vf-gk-bild img'); return !im || im.getAttribute('src') !== foto; }
+          return !b.querySelector('.vf-gk-bild svg.renntyp-bild path, .vf-gk-bild svg.renntyp-bild circle');
+        })) f.push(fm + ': Kachel ohne passendes Modus-Foto');
         if (kach.some((b) => !b.querySelector('.vf-gk-name').textContent.trim())) f.push(fm + ': Kachel ohne Namen');
         if (new Set(kach.map((b) => b.querySelector('.vf-gk-bild').innerHTML)).size !== kach.length) f.push(fm + ': Bilder nicht verschieden');
         if (!pop.querySelector('button.vf-gk.aktuell[data-renntyp="practice"]') || pop.querySelectorAll('.vf-gk.aktuell').length !== 1) f.push(fm + ': aktueller Modus nicht markiert');
@@ -161180,6 +161199,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
           if (raceMode !== 'qualifying' || raceLimit !== 2 || $('race-limit').value !== '2') f.push(fm + ': Folgen fehlen (' + raceMode + ', ' + raceLimit + ')');
           konsoleFahrenZeichnen();
           if ($('fa-renn-titel').textContent !== s.selectedOptions[0].textContent) f.push(fm + ': FAHREN zeigt ' + $('fa-renn-titel').textContent);
+          if (typeof RENNTYP_FOTO !== 'undefined' && $('fa-renn-bild') && $('fa-renn-bild').dataset.bild !== RENNTYP_FOTO.qualifying) f.push(fm + ': Kachel-Foto ' + $('fa-renn-bild').dataset.bild);
         }
         // Escape, Kreis (konsoleZurueck), Tipp daneben und Schliessen schliessen; Erweiterte Einstellungen fuehrt zur Seite
         $('fa-rennopt').click();

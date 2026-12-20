@@ -38555,7 +38555,12 @@
         const soll = [...s.options].map((o) => o.value).filter((m) => renntypErlaubt(m));
         if (kach.map((b) => b.dataset.renntyp).join(',') !== soll.join(',')) f.push(fm + ': Kacheln ' + kach.map((b) => b.dataset.renntyp).join(',') + ' statt ' + soll.join(','));
         if (fm === 'virtuell' && kach.some((b) => b.dataset.renntyp === 'knockout' || b.dataset.renntyp === 'derby')) f.push('virtuell mit Knockout/Derby');
-        if (kach.some((b) => !b.querySelector('.vf-gk-bild svg.renntyp-bild path, .vf-gk-bild svg.renntyp-bild circle'))) f.push(fm + ': Kachel ohne Bild');
+        if (kach.some((b) => {
+          const m = b.dataset.renntyp;
+          const foto = typeof RENNTYP_FOTO !== 'undefined' && RENNTYP_FOTO[m];
+          if (foto) { const im = b.querySelector('.vf-gk-bild img'); return !im || im.getAttribute('src') !== foto; }
+          return !b.querySelector('.vf-gk-bild svg.renntyp-bild path, .vf-gk-bild svg.renntyp-bild circle');
+        })) f.push(fm + ': Kachel ohne passendes Modus-Foto');
         if (kach.some((b) => !b.querySelector('.vf-gk-name').textContent.trim())) f.push(fm + ': Kachel ohne Namen');
         if (new Set(kach.map((b) => b.querySelector('.vf-gk-bild').innerHTML)).size !== kach.length) f.push(fm + ': Bilder nicht verschieden');
         if (!pop.querySelector('button.vf-gk.aktuell[data-renntyp="practice"]') || pop.querySelectorAll('.vf-gk.aktuell').length !== 1) f.push(fm + ': aktueller Modus nicht markiert');
@@ -38586,6 +38591,7 @@
           if (raceMode !== 'qualifying' || raceLimit !== 2 || $('race-limit').value !== '2') f.push(fm + ': Folgen fehlen (' + raceMode + ', ' + raceLimit + ')');
           konsoleFahrenZeichnen();
           if ($('fa-renn-titel').textContent !== s.selectedOptions[0].textContent) f.push(fm + ': FAHREN zeigt ' + $('fa-renn-titel').textContent);
+          if (typeof RENNTYP_FOTO !== 'undefined' && $('fa-renn-bild') && $('fa-renn-bild').dataset.bild !== RENNTYP_FOTO.qualifying) f.push(fm + ': Kachel-Foto ' + $('fa-renn-bild').dataset.bild);
         }
         // Escape, Kreis (konsoleZurueck), Tipp daneben und Schliessen schliessen; Erweiterte Einstellungen fuehrt zur Seite
         $('fa-rennopt').click();

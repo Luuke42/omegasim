@@ -990,6 +990,15 @@
     if (el.innerHTML !== html) el.innerHTML = html;
     el.hidden = !html;
   }
+  var RENNTYP_FOTO = {
+    practice: 'img/rennoptionen-practice.jpg',
+    endurance: 'img/rennoptionen-endurance.jpg',
+    qualifying: 'img/rennoptionen-qualifying.jpg',
+    laps: 'img/rennoptionen-laps.jpg',
+    knockout: 'img/knockout.jpg',
+    derby: 'img/derby.jpg',
+    bestzeit: 'img/rennoptionen-bestzeit.jpg',
+  };
   function konsoleFahrenZeichnen() {
     if (!$('fa-auto')) return;
     konsoleFahrenGeraete();
@@ -1077,13 +1086,11 @@
     const rm = $('race-mode');
     const modus = rm.selectedOptions[0] ? rm.selectedOptions[0].textContent : '';
     $('fa-renn-titel').textContent = modus;
-    // Rennoptionen-Kachel wechselt mit dem Rennmodus das Bild (BESTELLT v0.8.53).
-    const rmBild = { practice: 'rennoptionen-practice', endurance: 'rennoptionen-endurance',
-                     qualifying: 'rennoptionen-qualifying', laps: 'rennoptionen-laps',
-                     knockout: 'knockout', derby: 'derby', bestzeit: 'rennoptionen-bestzeit' }[rm.value];
+    // Rennoptionen-Kachel wechselt mit dem Rennmodus das Bild (BESTELLT v0.8.53; geteilt mit 70c-renntyp-wahl.js).
+    const rmBild = RENNTYP_FOTO[rm.value];
     const rb = $('fa-renn-bild');
     if (rb && rmBild && rb.dataset.bild !== rmBild) {
-      rb.style.backgroundImage = 'url(img/' + rmBild + '.jpg)';
+      rb.style.backgroundImage = 'url(' + rmBild + ')';
       rb.innerHTML = '';
       rb.dataset.bild = rmBild;
     }

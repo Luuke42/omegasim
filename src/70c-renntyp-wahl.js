@@ -4,8 +4,9 @@
   // mit den verfügbaren Rennmodi. Zeige darunter dann einen Button an mit "Erweiterte Einstellungen". Nimm dafür auch Kacheln
   // und Bilder."
   // Die Kachel RENNOPTIONEN auf FAHREN (Bild und Knopf "Rennoptionen") oeffnet jetzt zuerst dieses Popup. Es hat dasselbe
-  // Kachelraster wie die Strecken- und Fahrzeugwahl (vfWahlKachel / vfWahlGeruest aus 60d2-wahl-popup.js): je Rennmodus ein
-  // gezeichnetes Bild (eigene SVG-Piktogramme, keine fremden Bilder) und der Name. Ein Tipp setzt das versteckte Auswahlfeld
+  // Kachelraster wie die Strecken- und Fahrzeugwahl (vfWahlKachel / vfWahlGeruest aus 60d2-wahl-popup.js): je Rennmodus das
+  // Foto der Rennoptionen-Kachel (RENNTYP_FOTO aus 51-konsole.js; die SVG-Piktogramme dienen nur als Rueckfall ohne Foto) und
+  // der Name. Ein Tipp setzt das versteckte Auswahlfeld
   // #race-mode und loest dessen change-Ereignis aus, also dieselben Folgen wie bisher (Limit, Knockout/Time Attack bereit,
   // FAHREN neu). Gezeigt werden nur die erlaubten Modi (renntypErlaubt: virtuell ohne Knockout/Derby, Bahn ohne Derby, Ausdruck
   // ohne Time Attack); waehrend einer laufenden Challenge ist der Modus fest, dann steht nur er da. Darunter fuehrt
@@ -105,9 +106,11 @@
     f.querySelector('.k-pause-dialog').classList.add('renntyp-dialog');
     modi.forEach((m) => {
       const M = (typeof RACE_MODES !== 'undefined' && RACE_MODES[m]) || { label: m };
+      const foto = (typeof RENNTYP_FOTO !== 'undefined' && RENNTYP_FOTO[m]) || '';
       G.raster.appendChild(vfWahlKachel({
         daten: { renntyp: m }, name: t(M.label), titel: M.hint ? t(M.hint) : t(M.label), aktuell: m === jetzt,
-        bildHtml: renntypBildSvg(m), onclick: () => renntypPopupWaehlen(m),
+        bildUrl: foto || undefined, bildHtml: foto ? undefined : renntypBildSvg(m),
+        onclick: () => renntypPopupWaehlen(m),
       }));
     });
     // Unter dem Raster: Erweiterte Einstellungen (Hauptknopf) und Schliessen nebeneinander.

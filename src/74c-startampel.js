@@ -45,6 +45,7 @@
       setTimeout(() => nein(new Error('keine Antwort in ' + AMPEL_SCHREIB_MS + ' ms')), AMPEL_SCHREIB_MS))]);
   }
   function ampelSenden(befehl) {
+    if (typeof vfBahnAmpelBefehl === 'function') vfBahnAmpelBefehl(befehl);   // v1.9.93: virtuelle Ampel an der Bruecke
     if (befehl === 'ROT' || befehl === 'LOS' || befehl === 'FRUEHSTART') ampelVorstart = false;
     else if (befehl === 'START') ampelVorstart = true;
     if (!ampelVerbunden()) return;

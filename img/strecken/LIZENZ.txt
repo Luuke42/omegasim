@@ -5,6 +5,17 @@ Freigabe: schriftlich (E-Mail) von Driftstrecken.de am 18.11.2026, das Streckenl
 der Urheberrechte im Open-Source-Projekt OmegaSim (Steuerung - Garage - Virtuell fahren) zu verwenden.
 Umsetzung (DXF, Mittellinie, Start/Ziel, Boxengasse): Gnen54.
 
+Toernerschleife 2.0 mit Bruecke (img/strecken/indeq-bruecke.json), Toernerschleife V3 (img/strecken/toerner3.json),
+InDeQ-Ring by Ingo Toerner (img/strecken/toerner3steil.json, img/strecken/toerner3steil/) sowie Druckbild-Matten
+(img/strecken/indeqmatte/, img/strecken/indeqbrmatte/, img/strecken/toerner3matte/, v1.9.93, PR 33) - Strecken nur fuer die virtuelle Fahrt in OmegaSim
+
+Streckenlayout und Druckbild-Matte: "Toernerschleife 2.0 / InDeQ-Ring" von Driftstrecken.de (https://driftstrecken.de).
+Freigabe: schriftlich (E-Mail) von Driftstrecken.de am 18.11.2026 unter Nennung der Urheberrechte fuer OmegaSim.
+Umsetzung (DXF, Mittellinie, Steilkurve, Fusion-Bauten, Curbs, Decals, Brueckenampel): Gnen54.
+Skripte: tools/strecken/toerner3_*.py, toerner_baeume.py, toerner_band.py, steg_curb_enden.py.
+Die drei flachen Druckbild-Matten teilen sich img/strecken/toerner3steil/matte.jpg.
+Marken und Logos auf den Banden und der Bruecke (tools/strecken/toerner3_decals/) gehoeren ihren jeweiligen Inhabern.
+
 Hockenheimring (img/strecken/hockenheim.json) - Strecke nur fuer die virtuelle Fahrt in OmegaSim
 
 This work is based on "Hockenheimring" (https://sketchfab.com/3d-models/hockenheimring-baaf504a7b8b4a2aa04e0fde5d6f9866)

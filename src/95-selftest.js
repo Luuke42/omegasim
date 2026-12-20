@@ -15162,11 +15162,11 @@
       try { localStorage.setItem(VF_STRECKE_STORE, ''); localStorage.setItem(VF_RICHTUNG_STORE, 'normal'); } catch (e) { /* egal */ }
       konsoleFahrenZeichnen();
       const l = vfStreckenListe();
-      if (l.join(',') !== ',indeq,indeqBruecke,toerner3,hockenheim,zolder,sachsenring,meppen,nordschleife,rallye') f.push('Liste ' + l.join(','));   // + Toernerschleife V3, Hockenheimring, Zolder (v1.8.45), Sachsenring (v1.8.261), Racepark Meppen (v1.8.263), Nordschleife (v1.8.270), Infinite Rallye (v1.9.76)
-      if (kQuadPunkte('bahn').anzahl !== 10) f.push('Punkte ' + kQuadPunkte('bahn').anzahl);   // gebaute Bahn + 8 freie Strecken + Infinite Rallye
+      if (l.join(',') !== ',indeq,indeqBruecke,toerner3,toerner3steil,hockenheim,zolder,sachsenring,meppen,nordschleife,rallye') f.push('Liste ' + l.join(','));   // + Toernerschleife V3, InDeQ-Ring (PR 33 Gnen54), Hockenheimring, Zolder (v1.8.45), Sachsenring (v1.8.261), Racepark Meppen (v1.8.263), Nordschleife (v1.8.270), Infinite Rallye (v1.9.76)
+      if (kQuadPunkte('bahn').anzahl !== 11) f.push('Punkte ' + kQuadPunkte('bahn').anzahl);   // gebaute Bahn + 9 freie Strecken + Infinite Rallye
       if ($('fa-strecke-titel').textContent !== t('Gebaute Bahn')) f.push('Titel ' + $('fa-strecke-titel').textContent);
       if ($('fa-scan').hidden !== true || $('fa-richtung').hidden) f.push('Knoepfe: Scan ' + !$('fa-scan').hidden + ', Richtung ' + !$('fa-richtung').hidden);
-      for (let i = 0; i < 8; i++) {
+      for (let i = 0; i < 9; i++) {
         konsoleQuadWechsel('bahn', 1);
         const k = vfFreiWahl();
         await vfFreiLaden(k);
@@ -15187,7 +15187,7 @@
       if ($('fa-strecke-titel').textContent !== t('Infinite Rallye')) f.push('rallye: Titel ' + $('fa-strecke-titel').textContent);
       if (!$('fa-strecke-bild').querySelector('svg path')) f.push('rallye: keine Karte');
       if (!$('fa-editor').hidden || !$('fa-richtung').hidden) f.push('rallye: Editor/Richtung sichtbar');
-      if (kQuadPunkte('bahn').index !== 9) f.push('rallye: Punkt ' + kQuadPunkte('bahn').index);
+      if (kQuadPunkte('bahn').index !== 10) f.push('rallye: Punkt ' + kQuadPunkte('bahn').index);
       konsoleQuadWechsel('bahn', 1);
       if (vfStreckeWahl() !== '' || vfFreiWahl() !== '') f.push('nach Infinite Rallye nicht zurueck zur gebauten Bahn');
       // Echt: wie bisher (Auf der Bahn / Frei), Richtung versteckt.
@@ -49181,4 +49181,93 @@
       if (merkSub && typeof showSubpage === 'function') showSubpage(merkSub.id.replace(/^sub-/, ''));
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Echt (frei/sync aus/an), Virtuell (ohne Sensor-Reads/Gegen/MP/frei), Editor (Echt+Virtuell) & pagehide-Flush ok' };
+  });
+
+  // Gnen54 (14.12.2026, PR 33): Boxenampel an der Boxenausfahrt (60k3-boxenampel.js).
+  stAdd('Virtuell PR Gnen54 (19.12.2026): Boxenampel an der Boxenausfahrt (Rot bei Autos auf der Bahn neben der Gasse, Gasse zaehlt nicht)', () => {
+    const f = [], mass = [];
+    // Kreis gegen den Uhrzeigersinn (Fahrtrichtung = steigender Index), Boxengasse aussen bei Index 10..30.
+    const n = 100, R = 200, pts = [], nrm = [];
+    for (let i = 0; i < n; i++) { const w = i / n * 2 * Math.PI; pts.push({ x: R * Math.cos(w), y: R * Math.sin(w), tile: 0 }); nrm.push({ x: Math.cos(w), y: Math.sin(w) }); }
+    const stegPkt = (i) => { const w = i / n * 2 * Math.PI; return [(R + 15) * Math.cos(w), (R + 15) * Math.sin(w)]; };
+    for (const rueck of [false, true]) {
+      const sp = []; for (let i = 10; i <= 30; i++) sp.push(stegPkt(i));
+      if (rueck) sp.reverse();   // Reihenfolge der Steg-Punkte darf keine Rolle spielen
+      const O = vfBoxAmpelOrt(pts, nrm, { pts: sp, b: 2 }, 0);
+      if (!O) { f.push('kein Ort'); continue; }
+      if (O.von !== 10 + Math.round(20 * VF_BOXAMPEL.spaeter) || O.bis !== 30) f.push('Abschnitt ' + O.von + '..' + O.bis + (rueck ? ' (rueckwaerts)' : ''));
+      if (O.seite !== 1) f.push('Seite ' + O.seite);
+      const ex = stegPkt(30), dAus = Math.hypot(O.x - ex[0], O.y - ex[1]);
+      if (dAus > 3) f.push('Ampel nicht an der Ausfahrt: ' + dAus.toFixed(1));
+      const halb = 10;
+      if (!vfBoxAmpelBelegt(O, [{ idx: 25, quer: 2 }], n, halb)) f.push('Auto auf der Bahn neben der Gasse: nicht rot');
+      if (vfBoxAmpelBelegt(O, [{ idx: 11, quer: 2 }], n, halb)) f.push('Auto am Anfang der Gasse: schon rot (soll spaeter)');
+      if (vfBoxAmpelBelegt(O, [{ idx: 20, quer: 16 }], n, halb)) f.push('Auto in der Gasse: rot');
+      if (vfBoxAmpelBelegt(O, [{ idx: 60, quer: 0 }], n, halb)) f.push('Auto weit weg: rot');
+      if (!vfBoxAmpelBelegt(O, [{ idx: 60, quer: 0 }, { idx: 29, quer: -8 }], n, halb)) f.push('zweites Auto kurz vor der Ausfahrt: nicht rot');
+      mass.push((rueck ? 'rueckwaerts ' : '') + O.von + '..' + O.bis + ', Abstand ' + dAus.toFixed(2));
+    }
+    // ueber den Rundenanfang hinweg
+    if (!vfBoxAmpelImAbschnitt(2, 95, 5, 100) || vfBoxAmpelImAbschnitt(50, 95, 5, 100)) f.push('Abschnitt ueber Index 0');
+    const D = vfBoxAmpelDaten({ x: 0, y: 0, F: [0, 1], Q: [1, 0] });
+    if (!(D.koerper.length && D.lampen.rotAn.length === D.lampen.gruenAn.length && D.lampen.rotAus.length)) f.push('Dreiecke fehlen');
+    return { ok: !f.length, mass: f.length ? f.join('; ') : mass.join(' | ') };
+  });
+
+  // v1.9.93: Integration PR 33 (Gnen54) - InDeQ-Ring by Ingo Toerner, Steg-Curb, Brueckenampel & geteilte Druckbild-Matten.
+  stAdd('Virtuell v1.9.93: InDeQ-Ring by Ingo Toerner, Steg-Curb, Brueckenampel & Druckbild-Matten', async () => {
+    const f = [];
+    const merkFrei = VF.frei, merkAmpel = VF.ampel, merkBA = Object.assign({}, VF_BA);
+    try {
+      const ring = await vfFreiLaden('toerner3steil');
+      if (!ring.bahnAmpel) f.push('toerner3steil ohne bahnAmpel');
+      if (!ring.kiesImmer) f.push('toerner3steil ohne kiesImmer');
+      if (!ring.keineBoxMauer) f.push('toerner3steil ohne keineBoxMauer');
+      if (!Array.isArray(ring.kerbPunkte) || !ring.kerbPunkte.length) f.push('toerner3steil ohne kerbPunkte');
+      if (!ring.echt) f.push('toerner3steil ohne echt');
+      if (ring.szene !== 'toerner3szene') f.push('toerner3steil szene=' + ring.szene);
+
+      for (const k of ['toerner3szene', 'indeqmatte', 'indeqbrmatte', 'toerner3matte']) {
+        const M = VF_KMODELLE[k];
+        if (!M) { f.push('VF_KMODELLE fehlt: ' + k); continue; }
+        const r = await fetch(M.pfad + M.basis + '.json');
+        if (!r.ok) { f.push(k + ' szene.json HTTP ' + r.status); continue; }
+        const sj = await r.json();
+        const tx0 = sj && sj.texturen && sj.texturen[0] && sj.texturen[0].datei;
+        const pf = tx0 && tx0.indexOf('img/') === 0 ? tx0 : (M.pfad + tx0);
+        if (k !== 'toerner3szene' && pf !== 'img/strecken/toerner3steil/matte.jpg') f.push(k + ' teilt matte.jpg nicht: ' + pf);
+        const tr = await fetch(pf, { method: 'GET' });
+        if (!tr.ok) f.push(k + ' textur HTTP ' + tr.status + ' (' + pf + ')');
+      }
+
+      const pl = vfStreckePopupListe();
+      const iT3 = pl.indexOf('toerner3'), iRing = pl.indexOf('toerner3steil'), iHock = pl.indexOf('hockenheim');
+      if (!(iT3 > 0 && iRing === iT3 + 1 && iHock > iRing)) f.push('Popup-Reihenfolge: ' + pl.join(','));
+
+      for (const k of ['indeq', 'indeqBruecke', 'toerner3']) {
+        const d = await vfFreiLaden(k);
+        VF.frei = d;
+        const sc = vfStegCurbBauen(d.tiles);
+        if (!sc || !sc.daten || !sc.daten.length || !sc.kasten || !sc.kasten.length) f.push(k + ': Steg-Curb leer');
+      }
+
+      VF.ampel = null;
+      vfBahnAmpelBefehl('ROT');
+      if (!vfBahnAmpelAn(0) || vfBahnAmpelAn(5) || vfBahnAmpelAn(10)) f.push('Brueckenampel ROT');
+      vfBahnAmpelBefehl('START');
+      if (vfBahnAmpelAn(0) || !vfBahnAmpelAn(5) || vfBahnAmpelAn(10)) f.push('Brueckenampel START');
+      for (let g = 1; g <= 5; g++) {
+        vfBahnAmpelBefehl('GRUEN' + g);
+        for (let c = 0; c < 5; c++) {
+          if (vfBahnAmpelAn(10 + c) !== (c < g)) { f.push('Brueckenampel GRUEN' + g + ' col ' + c); break; }
+        }
+      }
+      vfBahnAmpelBefehl('LOS');
+      if (vfBahnAmpelAn(0) || vfBahnAmpelAn(5) || vfBahnAmpelAn(10)) f.push('Brueckenampel LOS');
+      vfBahnAmpelBefehl('FRUEHSTART');
+      if (!VF_BA.blink || VF_BA.gruen !== 0) f.push('Brueckenampel FRUEHSTART');
+    } finally {
+      VF.frei = merkFrei; VF.ampel = merkAmpel; Object.assign(VF_BA, merkBA);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'toerner3steil, 4 Matten geteilt, Popup-Gruppe, Steg-Curb & Brueckenampel ok' };
   });

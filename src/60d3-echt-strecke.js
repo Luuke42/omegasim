@@ -747,6 +747,7 @@
   // Gelaende (g), unten 0,5 tiefer (keine Luecke am Hang). Stosskasten je Abschnitt wie vfAutoMauernBauen (vfDekoStoss).
   const VF_ECHT_MAUER = {
     beton: { tief: 0.95, hoch: 2.1, grau: [0.71, 0.71, 0.69], schmutz: [0.47, 0.46, 0.44] },
+    curb: { tief: 0.8, hoch: 0.7 },   // Gnen54 18.12.2026: unsichtbarer Stosskasten (Fusion-Curbs)
     leitplanke: { tief: 0.6, y: 0.44, hoch: 1.06, takt: 3.7, stahl: [0.59, 0.62, 0.66], pfosten: [0.34, 0.36, 0.39] },
     reifen: { tief: 1.5, hoch: 1.95, reihen: 4, schwarz: [0.08, 0.08, 0.085], band: [0.85, 0.85, 0.86] },
     zaun: { tief: 0.3, hoch: 5.4, takt: 5.6, stahl: [0.5, 0.52, 0.55], gitter: [0.2, 0.21, 0.22] },
@@ -786,7 +787,10 @@
             for (let q = 0; q < 4; q++) vier(a, [e(S[q][0], S[q][1], y0), e(S[(q + 1) % 4][0], S[(q + 1) % 4][1], y0), e(S[(q + 1) % 4][0], S[(q + 1) % 4][1], y1), e(S[q][0], S[q][1], y1)], c, f[q]);
           };
           const segL = l / m;
-          if (art === 'beton') {
+          if (art === 'curb') {
+            // Gnen54 (18.12.2026): Curbs der Fusion-Szene (Toernerschleife V3 Steilkurve) sind feste Hindernisse -
+            // nur der Stosskasten, gezeichnet werden sie von der Szene.
+          } else if (art === 'beton') {
             band(a, 0, -0.5, 0, 0.38, K.schmutz, 0.92);
             band(a, 0, 0.38, 0.12, K.hoch, K.grau, 0.9);
             if (leicht) {   // Performance: ohne Fase

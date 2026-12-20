@@ -221,12 +221,44 @@
   }
   // Ecken anheben: stride = Zahlen je Ecke, y an Stelle 1, Karte (x, z) an 0 und 2. feld 'h' (Fahrbahn), 'g' (Rasen).
   // v1.8.70: nur Dreiecke behalten, deren Ecken alle auf Rasen stehen (Grasbueschel nicht im Kiesbett oder auf Auslaufasphalt).
+  // v1.9.94: auch Grasbueschel innerhalb 3,2 u von kerbPunkte oder echt.mauern-Segmenten ausfiltern (kein Gras in Curbs).
   function vfGelNurRasen(a, stride) {
     if (!VF.gel || !a) return a;
+    const R = 3.2, R2 = R * R, CS = 4.0, gitter = new Map();
+    const put = (x, y) => {
+      const k = (Math.floor(x / CS) * 73856093) ^ (Math.floor(y / CS) * 19349663);
+      let b = gitter.get(k); if (!b) { b = []; gitter.set(k, b); } b.push(x, y);
+    };
+    const F = VF.frei;
+    if (F && Array.isArray(F.kerbPunkte)) for (let i = 0; i < F.kerbPunkte.length; i++) put(F.kerbPunkte[i][0], F.kerbPunkte[i][1]);
+    if (F && F.echt && Array.isArray(F.echt.mauern)) {
+      for (const M of F.echt.mauern) {
+        const P = M && M.pts; if (!Array.isArray(P)) continue;
+        for (let i = 0; i + 1 < P.length; i++) {
+          const ax = P[i][0], ay = P[i][1], bx = P[i + 1][0], by = P[i + 1][1], l = Math.hypot(bx - ax, by - ay);
+          const steps = Math.max(1, Math.ceil(l / 2.0));
+          for (let s = 0; s <= steps; s++) { const t = s / steps; put(ax + (bx - ax) * t, ay + (by - ay) * t); }
+        }
+      }
+    }
+    const hatSperr = gitter.size > 0;
+    const nahSperr = (x, y) => {
+      if (!hatSperr) return false;
+      const cx = Math.floor(x / CS), cy = Math.floor(y / CS);
+      for (let ox = -1; ox <= 1; ox++) for (let oy = -1; oy <= 1; oy++) {
+        const b = gitter.get(((cx + ox) * 73856093) ^ ((cy + oy) * 19349663));
+        if (!b) continue;
+        for (let j = 0; j < b.length; j += 2) { const dx = b[j] - x, dy = b[j + 1] - y; if (dx * dx + dy * dy <= R2) return true; }
+      }
+      return false;
+    };
     const n = stride * 3, aus = [];
     for (let i = 0; i + n <= a.length; i += n) {
       let ok = true;
-      for (let k = 0; k < 3 && ok; k++) ok = vfGelBelag(a[i + k * stride], a[i + k * stride + 2]) === 0;
+      for (let k = 0; k < 3 && ok; k++) {
+        const x = a[i + k * stride], z = a[i + k * stride + 2];
+        ok = vfGelBelag(x, z) === 0 && !nahSperr(x, z);
+      }
       if (ok) for (let k = 0; k < n; k++) aus.push(a[i + k]);
     }
     return aus;

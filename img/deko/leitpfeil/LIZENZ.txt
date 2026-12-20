@@ -1,0 +1,4 @@
+Motorsport-Streckenfuehrung 1:50 (img/deko/leitpfeil/)
+Modelle und prozedurale PBR-Texturen (atlas.webp, atlas_n.webp): erstellt fuer OmegaSim mit Blender 5.3.
+Skript: tools/leitpfeil_blender.py
+Lizenz: AGPL-3.0 (wie OmegaSim).

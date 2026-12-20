@@ -123,7 +123,7 @@
     const rutscht = vMs > 3 && (aH > 0.15 || driftW > 10 * Math.PI / 180 || lcSpurH || lcBlockV);
     const h = VF.h * Math.PI / 180, fx = Math.sin(h), fz = -Math.cos(h), rx = Math.cos(h), rz = Math.sin(h);
     const langs = (lcBlockV && !lcSpurH) ? -VF_AUTO.L * 0.30 : VF_AUTO.L * 0.32, quer = VF_AUTO.B * 0.42;
-    const hz = (VF.hoehe && typeof vfHzSpieler === 'function') ? vfHzSpieler().z : 0;
+    const hz = ((VF.hoehe && typeof vfHzSpieler === 'function') ? vfHzSpieler().z : (VF.gel ? vfGelH(VF.x, VF.y) : 0)) + ((VF.frei && VF.frei.matteUeber > 0) ? VF.frei.matteUeber : 0);
     const raeder = [-1, 1].map((seite) => [VF.x - fx * langs + rx * quer * seite, hz + 0.03, VF.y - fz * langs + rz * quer * seite]);
     if (!rutscht) { VF.spurLetzt = null; return; }
     const L = VF.spurLetzt;

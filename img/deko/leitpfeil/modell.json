@@ -1,0 +1,55 @@
+{
+ "v": 2,
+ "titel": "Motorsport-Streckenfuehrung 1:50 (Leitpfeile & Trennbloecke)",
+ "texturen": [
+  {
+   "datei": "atlas.webp",
+   "wdh": false
+  }
+ ],
+ "normal": "atlas_n.webp",
+ "varianten": 4,
+ "teile": [
+  {
+   "name": "Leitpfeil_Links",
+   "variante": 0,
+   "tex": 0,
+   "ecke0": 0,
+   "ecken": 3802,
+   "index0": 0,
+   "indizes": 8730
+  },
+  {
+   "name": "Leitpfeil_Rechts",
+   "variante": 1,
+   "tex": 0,
+   "ecke0": 3802,
+   "ecken": 3802,
+   "index0": 8730,
+   "indizes": 8730
+  },
+  {
+   "name": "Leitpfeil_DoppelLinks",
+   "variante": 2,
+   "tex": 0,
+   "ecke0": 7604,
+   "ecken": 6804,
+   "index0": 17460,
+   "indizes": 15960
+  },
+  {
+   "name": "Leitkegel_Trenner",
+   "variante": 3,
+   "tex": 0,
+   "ecke0": 14408,
+   "ecken": 1964,
+   "index0": 33420,
+   "indizes": 5340
+  }
+ ],
+ "ecken": 16372,
+ "indizes": 38760,
+ "indexAb": 523904,
+ "autor": "OmegaSim",
+ "lizenz": "AGPL-3.0"
+}

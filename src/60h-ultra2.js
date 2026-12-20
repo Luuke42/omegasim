@@ -139,10 +139,11 @@
       }
     };
     // 1. Alle Kontaktschatten in einem einzigen Pufferabschnitt sammeln (1 drawArrays statt 8).
+    const mUe = (VF.frei && VF.frei.matteUeber > 0) ? VF.frei.matteUeber : 0;
     for (const c of autos) {
       const dxA = c.x - aug[0], dzA = c.y - aug[2];
       if (dxA * dxA + dzA * dzA > 240 * 240) continue;
-      const hz = (VF.hoehe ? vfHz(c.x, c.y, c.h).z : 0) + 0.03, w = c.h * Math.PI / 180, fx = Math.sin(w), fz = -Math.cos(w);
+      const hz = (VF.hoehe ? vfHz(c.x, c.y, c.h).z : (VF.gel ? vfGelH(c.x, c.y) : 0)) + mUe + 0.03, w = c.h * Math.PI / 180, fx = Math.sin(w), fz = -Math.cos(w);
       const mx = c.x - fx * L * 0.025, mz = c.y - fz * L * 0.025;
       push(mx, hz, mz, fx, fz, L * 0.61, B * 0.67, 0, 0, 0, ultra ? 0.36 : 0.40, 0.18, 0);
       push(mx, hz, mz, fx, fz, L * 0.49, B * 0.50, 0, 0, 0, ultra ? 0.78 : 0.84, 0.52, 0);
@@ -154,7 +155,7 @@
       for (const c of autos) {
         const dxA = c.x - aug[0], dzA = c.y - aug[2];
         if (dxA * dxA + dzA * dzA > 180 * 180) continue;
-        const bodenY = VF.hoehe ? vfHz(c.x, c.y, c.h).z : 0, hz = bodenY + 0.04;
+        const bodenY = (VF.hoehe ? vfHz(c.x, c.y, c.h).z : (VF.gel ? vfGelH(c.x, c.y) : 0)) + mUe, hz = bodenY + 0.04;
         const w = c.h * Math.PI / 180, fx = Math.sin(w), fz = -Math.cos(w), rx = Math.cos(w), rz = Math.sin(w);
         const augH = Math.max(0.35, (aug[1] || 2) - bodenY);
         const tRef = hLamp / (augH + hLamp);

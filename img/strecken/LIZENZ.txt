@@ -14,6 +14,10 @@ Freigabe: schriftlich (E-Mail) von Driftstrecken.de am 18.11.2026 unter Nennung 
 Umsetzung (DXF, Mittellinie, Steilkurve, Fusion-Bauten, Curbs, Decals, Brueckenampel): Gnen54.
 Skripte: tools/strecken/toerner3_*.py, toerner_baeume.py, toerner_band.py, steg_curb_enden.py.
 Die drei flachen Druckbild-Matten teilen sich img/strecken/toerner3steil/matte.jpg.
+Fuer den InDeQ-Ring (toerner3steil) existiert zusaetzlich die abgeleitete Einzel-Layout-Matte img/strecken/toerner3steil/matte_ring.jpg
+(v1.9.94, tools/strecken/toerner3_matte_ring.py, matte.jpg bleibt fuer die drei aelteren Matten unveraendert) sowie die
+Blender-1:50-Streckenfuehrungs-Props img/deko/leitpfeil/ (tools/leitpfeil_blender.py, AGPL-3.0, OmegaSim).
+Skripte Streckenfuehrung & Szenenkorrektur: tools/strecken/toerner3_fuehrung.py, tools/strecken/toerner3_szene_fix.py.
 Marken und Logos auf den Banden und der Bruecke (tools/strecken/toerner3_decals/) gehoeren ihren jeweiligen Inhabern.
 
 Hockenheimring (img/strecken/hockenheim.json) - Strecke nur fuer die virtuelle Fahrt in OmegaSim

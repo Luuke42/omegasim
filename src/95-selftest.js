@@ -49271,3 +49271,50 @@
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'toerner3steil, 4 Matten geteilt, Popup-Gruppe, Steg-Curb & Brueckenampel ok' };
   });
+
+  // v1.9.94: Streckenfuehrung, matte_ring.jpg, Blender-Leitpfeile, Boxenwand & Brueckenkamera (InDeQ-Ring).
+  stAdd('Virtuell v1.9.94: InDeQ-Ring Streckenfuehrung, matte_ring, Leitpfeile, Boxenwand & Brueckenkamera', async () => {
+    const f = [];
+    const merk = { frei: VF.frei, x: VF.x, y: VF.y, h: VF.h, kam: VF.kam, gel: VF.gel, hoehe: VF.hoehe, rallye: VF.rallye, hub: VF.hubschrauber, flieg: VF.flieger, mod: VF.modell, dp: VF.dp, kamPitch: VF.kamPitch, driftBeta: VF.driftBeta, kamAlt: (() => { try { return localStorage.getItem('omegasim-vf-kamera'); } catch (e) { return null; } })() };
+    try {
+      const ring = await vfFreiLaden('toerner3steil');
+      if (!ring.ohneLinien) f.push('toerner3steil ohne ohneLinien');
+      if (ring.matteUeber !== 0.08) f.push('toerner3steil matteUeber=' + ring.matteUeber);
+      if (!Array.isArray(ring.fuehrung) || ring.fuehrung.length < 40) f.push('toerner3steil fuehrung=' + (ring.fuehrung ? ring.fuehrung.length : 0));
+      if (!VF_KMODELLE.leitpfeil) f.push('VF_KMODELLE.leitpfeil fehlt');
+      else {
+        const ld = await vfKbaumDaten('leitpfeil');
+        if (!ld || ld.nVar !== 4) f.push('leitpfeil nVar=' + (ld ? ld.nVar : 'null'));
+      }
+      const szR = await fetch(VF_KMODELLE.toerner3szene.pfad + 'szene.json').then((r) => r.json());
+      if (!szR.texturen || !szR.texturen[0] || szR.texturen[0].datei !== 'matte_ring.jpg') {
+        f.push('toerner3szene tex0=' + (szR.texturen && szR.texturen[0] ? szR.texturen[0].datei : 'null'));
+      }
+      for (const k of ['indeqmatte', 'indeqbrmatte', 'toerner3matte']) {
+        const sj = await fetch(VF_KMODELLE[k].pfad + 'szene.json').then((r) => r.json());
+        if (!sj.texturen || !sj.texturen[0] || sj.texturen[0].datei !== 'img/strecken/toerner3steil/matte.jpg') {
+          f.push(k + ' teilt matte.jpg nicht mehr');
+        }
+      }
+      for (const fk of ['indeq', 'indeqBruecke', 'toerner3']) {
+        if (VF_FREIE[fk].matteUeber !== 0.08) f.push(fk + ' matteUeber=' + VF_FREIE[fk].matteUeber);
+      }
+      const hatPitWand = ring.echt && Array.isArray(ring.echt.mauern) && ring.echt.mauern.some((m) => m.art === 'curb' && Array.isArray(m.pts) && m.pts.length >= 2 && m.pts.some((p) => p[0] <= -13 && Math.abs(p[1] + 50.5) < 1.0) && m.pts.some((p) => p[0] >= 110 && Math.abs(p[1] + 50.5) < 1.0));
+      if (!hatPitWand) f.push('gerade Boxen-Trennwand fehlt in mauern');
+      const p22 = ring.pts[22], ba = ring.bahnAmpel;
+      if (!ba || !p22) f.push('bahnAmpel/pts[22] fehlt');
+      else {
+        VF.frei = ring; VF.gel = null; VF.hoehe = false; VF.rallye = null; VF.hubschrauber = false; VF.flieger = false; VF.modell = null; VF.dp = null; VF.kamPitch = 0; VF.driftBeta = 0;
+        VF.x = p22.x; VF.y = p22.y; VF.h = p22.heading; VF.kam = null;
+        try { localStorage.setItem('omegasim-vf-kamera', 'verfolger'); } catch (e) { /* egal */ }
+        const k22 = vfKamera(0);
+        if (!(k22 && k22.auge && k22.auge[1] < ba.z0 - 1.0)) f.push('Brueckenkamera y=' + (k22 && k22.auge ? k22.auge[1].toFixed(2) : 'null') + ' >= ' + (ba.z0 - 1.0).toFixed(2));
+      }
+    } finally {
+      VF.frei = merk.frei; VF.x = merk.x; VF.y = merk.y; VF.h = merk.h; VF.kam = merk.kam;
+      VF.gel = merk.gel; VF.hoehe = merk.hoehe; VF.rallye = merk.rallye; VF.hubschrauber = merk.hub;
+      VF.flieger = merk.flieg; VF.modell = merk.mod; VF.dp = merk.dp; VF.kamPitch = merk.kamPitch; VF.driftBeta = merk.driftBeta;
+      try { if (merk.kamAlt === null) localStorage.removeItem('omegasim-vf-kamera'); else localStorage.setItem('omegasim-vf-kamera', merk.kamAlt); } catch (e) { /* egal */ }
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'matte_ring, 4 Leitpfeil-Varianten, Boxenwand, 3 Matten intakt & Brueckenkamera ok' };
+  });

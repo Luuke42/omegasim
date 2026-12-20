@@ -2883,6 +2883,8 @@
     reifen: { pfad: 'img/deko/reifen/', basis: 'modell' },
     // v1.9.84: 8 Blender 1:50 Miniatur-Props fuer den waehlbaren Rollrennstrecken-Teppich
     teppich: { pfad: 'img/deko/teppich/', basis: 'modell', schatten: true },
+    // v1.9.94: 4 Blender 1:50 Motorsport-Streckenfuehrungs-Props (Leitpfeile & Trennbloecke)
+    leitpfeil: { pfad: 'img/deko/leitpfeil/', basis: 'modell', schatten: true },
     // v1.8.13 BESTELLT: "Build in the Shell petrol pump": Deko-GLB, Laufzeit-Lader dekoGlbLaden (60k2), mit Bodenschatten.
     tanksaeule: { pfad: 'img/deko/tanksaeule/', glb: true, schatten: true },
   };
@@ -3108,7 +3110,13 @@
     const quellen = {};
     const dazu = (id, e) => { (quellen[id] = quellen[id] || []).push(e); };
     // v1.8.70: sechste Zahl = Bodenhoehe der Instanz (echte Strecke: Gelaende g; die Szenerie-Modelle haben ihre Hoehe schon).
-    const hB = (x, z, id) => (VF.gel && !(VF_KMODELLE[id] && VF_KMODELLE[id].basis === 'szene')) ? vfGelG(x, z) : 0;
+    // v1.9.94: Leitpfeile/Teppich-Props auf Druckbild-Matten sitzen auf vfGelH + matteUeber (nicht im abgesenkten Gelaende).
+    const mUe = (VF.frei && VF.frei.matteUeber > 0) ? VF.frei.matteUeber : 0;
+    const hB = (x, z, id) => {
+      if (VF_KMODELLE[id] && VF_KMODELLE[id].basis === 'szene') return 0;
+      if ((id === 'leitpfeil' || id === 'teppich') && mUe > 0) return (VF.gel ? vfGelH(x, z) : 0) + mUe;
+      return VF.gel ? vfGelG(x, z) : 0;
+    };
     (VF.kbaumSzene || []).forEach((o, i) => dazu(stil, [o[0], o[1], ((i * 137.508) % 360) * Math.PI / 180, o[2], i, hB(o[0], o[1], stil)]));
     (VF.kbaumDeko || []).forEach((o) => {
       // On Rollrennstrecken-Teppich, toggling Baeume=Aus hides miniature trees/shrubs (variants 0..2) while keeping barriers & props
@@ -4196,16 +4204,16 @@
     }
     return a.length ? { daten: a, kasten } : null;
   }
-  const VF_FREIE = { indeq: { name: 'Törnerschleife 2.0', pfad: 'img/strecken/indeq-ring.json', szene: 'indeqmatte', baeume: 'osm', baumMax: 260, keineBoxMauer: true, ohneLinien: true, stegCurb: true },
-    indeqBruecke: { name: 'Törnerschleife 2.0 mit Brücke', pfad: 'img/strecken/indeq-bruecke.json', szene: 'indeqbrmatte', baeume: 'osm', baumMax: 260, keineBoxMauer: true, ohneLinien: true, stegCurb: true },
+  const VF_FREIE = { indeq: { name: 'Törnerschleife 2.0', pfad: 'img/strecken/indeq-ring.json', szene: 'indeqmatte', baeume: 'osm', baumMax: 260, keineBoxMauer: true, ohneLinien: true, stegCurb: true, matteUeber: 0.08 },
+    indeqBruecke: { name: 'Törnerschleife 2.0 mit Brücke', pfad: 'img/strecken/indeq-bruecke.json', szene: 'indeqbrmatte', baeume: 'osm', baumMax: 260, keineBoxMauer: true, ohneLinien: true, stegCurb: true, matteUeber: 0.08 },
     // Dritte Variante der Toernerschleife (aus dem Fork gnen54, Toernerschleife_V3.dxf): Startplaetze, Boxen,
     // Pfeil und gestrichelte Ein-/Ausfahrt als Markierungen aus der DXF.
-    toerner3: { name: 'Törnerschleife V3', pfad: 'img/strecken/toerner3.json', szene: 'toerner3matte', baeume: 'osm', baumMax: 260, keineBoxMauer: true, ohneLinien: true, stegCurb: true },
+    toerner3: { name: 'Törnerschleife V3', pfad: 'img/strecken/toerner3.json', szene: 'toerner3matte', baeume: 'osm', baumMax: 260, keineBoxMauer: true, ohneLinien: true, stegCurb: true, matteUeber: 0.08 },
     // v1.9.93 (PR 33 Gnen54): InDeQ-Ring by Ingo Toerner - Matte (Druckbild Driftstrecken.de), Fusion-Bauten,
     // Steilkurve hinter der Dunlop-Bruecke (50 mm), Startampel an der Bruecke. Bau: tools/strecken/toerner3_*.py
     toerner3steil: { name: 'InDeQ-Ring by Ingo Törner',
       pfad: 'img/strecken/toerner3steil.json', szene: 'toerner3szene', baeume: 'osm', baumMax: 260,
-      keineBoxMauer: true, kiesImmer: true },
+      keineBoxMauer: true, kiesImmer: true, ohneLinien: true, matteUeber: 0.08 },
     // v1.8.13 BESTELLT: "Add Hockenheim as a virtual track (like the Toernerring)". Mittellinie aus dem 3D-Modell
     // "Hockenheimring" von SidewalkNZ (CC BY 4.0, siehe img/strecken/LIZENZ.txt; tools/strecken/hockenheim_*.py),
     // Fahrbahnbreite aus dem Modell, WIP.
@@ -4285,7 +4293,7 @@
       const gitter = d.gitter && Array.isArray(d.gitter.plaetze) && d.gitter.plaetze.length ? d.gitter : null;
       vfFreiCache[k] = { name: d.name, tiles, pts, seite: d.boxSeite || -1, halb: d.halb > 0 ? d.halb : 0, gitter,
         szene: VF_FREIE[k].szene || '', himmel: VF_FREIE[k].himmel || '', fern: VF_FREIE[k].fern || 0, nebel: VF_FREIE[k].nebel || 1,
-        baeume: VF_FREIE[k].baeume || '', baumMax: VF_FREIE[k].baumMax || 0, baeumeOrte: Array.isArray(d.baeume) ? d.baeume : null, bahnAmpel: d.bahnAmpel || null, keineBoxMauer: !!VF_FREIE[k].keineBoxMauer, kiesImmer: !!VF_FREIE[k].kiesImmer, ohneLinien: !!VF_FREIE[k].ohneLinien, kerbPunkte: Array.isArray(d.kerbPunkte) ? d.kerbPunkte : (VF_FREIE[k].stegCurb && d.steg && Array.isArray(d.steg.pts) ? d.steg.pts.map((q) => [q[0], q[1]]) : null), stegCurb: !!VF_FREIE[k].stegCurb, stegEnden: Array.isArray(d.stegEnden) ? d.stegEnden : null, stegCurbSeite: d.stegCurbSeite || 0,   // v1.8.63: Baumorte aus OSM
+        baeume: VF_FREIE[k].baeume || '', baumMax: VF_FREIE[k].baumMax || 0, baeumeOrte: Array.isArray(d.baeume) ? d.baeume : null, bahnAmpel: d.bahnAmpel || null, keineBoxMauer: !!VF_FREIE[k].keineBoxMauer, kiesImmer: !!VF_FREIE[k].kiesImmer, ohneLinien: !!VF_FREIE[k].ohneLinien, matteUeber: VF_FREIE[k].matteUeber > 0 ? VF_FREIE[k].matteUeber : 0, fuehrung: Array.isArray(d.fuehrung) ? d.fuehrung : null, kerbPunkte: Array.isArray(d.kerbPunkte) ? d.kerbPunkte : (VF_FREIE[k].stegCurb && d.steg && Array.isArray(d.steg.pts) ? d.steg.pts.map((q) => [q[0], q[1]]) : null), stegCurb: !!VF_FREIE[k].stegCurb, stegEnden: Array.isArray(d.stegEnden) ? d.stegEnden : null, stegCurbSeite: d.stegCurbSeite || 0,   // v1.8.63: Baumorte aus OSM
         massstab: VF_FREIE[k].massstab > 0 ? VF_FREIE[k].massstab : 0,   // v1.8.80: Einheiten je echtem Meter (vfMassstabFaktor)
         markierungen: Array.isArray(d.markierungen) ? d.markierungen : null, flaechen: Array.isArray(d.flaechen) ? d.flaechen : null,
         echt: vfEchtDaten(d) };   // v1.8.70: Gelaende, Querneigung, Belag, Mauern (vfEchtDaten, sonst null)
@@ -10722,6 +10730,8 @@
       if (cull) gl.enable(gl.CULL_FACE);
       gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
     }
+    // v1.9.94: Szenerie/Props vor Spuren und Kontaktschatten zeichnen, damit sie auf Druckbild-Matten sichtbar bleiben.
+    if (VF.kbaum && !VF.ar && !VF.marker) vfKbaumMalen(gl, pv);   // v1.7.88: Low-Poly-Baeume (Szene, Deko)
     vfUltraSpurenMalen(gl, L);   // v1.7.17: Reifenspuren (Ultra)
     vfUltraKiesMalen(gl, pv);   // v1.7.26: Kiesbetten
     vfUltraBodenMalen(gl, pv);   // v1.7.26: Kontaktschatten, Lichtkegel, Spiegelstreifen
@@ -10733,7 +10743,6 @@
       zeichne(VF.baeume, VF_EINS, (VF.pts && VF.pts.length > 5000) ? 1650 * 1650 : 0);
       gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
     }
-    if (VF.kbaum && !VF.ar && !VF.marker) vfKbaumMalen(gl, pv);   // v1.7.88: Low-Poly-Baeume (Szene, Deko)
     // v1.7.93: Mauern an der Strecke (eigener Puffer, beidseitig gezeichnet).
     if (VF.autoMauer) {
       const cull = gl.isEnabled(gl.CULL_FACE); if (cull) gl.disable(gl.CULL_FACE);
@@ -10762,12 +10771,19 @@
     // Gnen54 (19.12.2026): Kennzeichnung der NPC-Boxen auf den Toernerschleifen (60k3-boxenampel.js).
     if (typeof vfNpcMarkeMalen === 'function') { try { vfNpcMarkeMalen(gl, zeichne, L); } catch (e) { /* nur Anzeige */ } }
     // Gnen54 (17.12.2026): Startampel an der Bruecke des InDeQ-Rings.
+    // v1.9.94: nicht zeichnen, falls die Kamera im erweiterten Startampel-Kasten steckt (kein Bildverschluss).
     if (VF.bahnAmpel) {
-      const cull = gl.isEnabled(gl.CULL_FACE); if (cull) gl.disable(gl.CULL_FACE);
-      zeichne(VF.bahnAmpel.geh, VF_EINS);
-      for (let i = 0; i < 15; i++) zeichne((vfBahnAmpelAn(i) ? VF.bahnAmpel.an : VF.bahnAmpel.aus)[i], VF_EINS);
-      if (cull) gl.enable(gl.CULL_FACE);
-      gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
+      const ba = VF.frei && VF.frei.bahnAmpel;
+      const inBox = ba && auge && (auge[0] >= Math.min(ba.x0, ba.x1) - 1.5 && auge[0] <= Math.max(ba.x0, ba.x1) + 1.5
+        && auge[1] >= Math.min(ba.z0, ba.z1) - 1.2 && auge[1] <= Math.max(ba.z0, ba.z1) + 1.2
+        && auge[2] >= Math.min(ba.y0, ba.y1) - 1.5 && auge[2] <= Math.max(ba.y0, ba.y1) + 1.5);
+      if (!inBox) {
+        const cull = gl.isEnabled(gl.CULL_FACE); if (cull) gl.disable(gl.CULL_FACE);
+        zeichne(VF.bahnAmpel.geh, VF_EINS);
+        for (let i = 0; i < 15; i++) zeichne((vfBahnAmpelAn(i) ? VF.bahnAmpel.an : VF.bahnAmpel.aus)[i], VF_EINS);
+        if (cull) gl.enable(gl.CULL_FACE);
+        gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
+      }
     }
     // v1.8.126 (ManyLaps Big Five): eine Ausgabe zeichnet eigene Farbkaesten (Tore, Mauern) und bekommt die Matrix des
     // Bildes (Beschriftung der Tore). In OmegaSim nie gesetzt.
@@ -11945,6 +11961,19 @@
     if (naeher && D && D.g) {
       const g = Math.abs(Math.atan2(Math.sin(D.g), Math.cos(D.g))), f = 1 - 0.25 * Math.min(1, g / (Math.PI / 2));
       k.auge = [VF.x + (k.auge[0] - VF.x) * f, zh + hubH + (k.auge[1] - zh - hubH) * f, VF.y + (k.auge[2] - VF.y) * f];
+    }
+    // v1.9.94: Verfolger-/Nahkamera weich unter den Startampel-Kasten der Dunlop-Bruecke tauchen.
+    if ((id === 'verfolger' || id === 'nah') && VF.frei && VF.frei.bahnAmpel) {
+      const ba = VF.frei.bahnAmpel;
+      const cx = (ba.x0 + ba.x1) * 0.5, cy = (ba.y0 + ba.y1) * 0.5;
+      const ramp = (d, d0, d1) => { const t = Math.max(0, Math.min(1, 1 - (d - d0) / (d1 - d0))); return t * t * (3 - 2 * t); };
+      const wAuto = ramp(Math.abs(VF.x - cx), 8, 26) * ramp(Math.abs(VF.y - cy), 9, 17);
+      const wKam = ramp(Math.abs(k.auge[0] - cx), 8, 26) * ramp(Math.abs(k.auge[2] - cy), 9, 17);
+      const w = Math.max(wAuto, wKam);
+      if (w > 0) {
+        const zielY = Math.min(k.auge[1], ba.z0 - 1.35);
+        k.auge = [k.auge[0], k.auge[1] + (zielY - k.auge[1]) * w, k.auge[2]];
+      }
     }
     const soll = k.auge;
     const a = 1 - Math.exp(-Math.max(0, dt) / tau);
@@ -13432,6 +13461,7 @@
     } catch (e) { VF.boxStriche = null; }
     VF.baeume = null; VF.weh = null; VF.waende = null; VF.kbaum = null; VF.kbaumSzene = []; VF.kbaumDeko = []; VF.kbaumStil = null;   // v1.7.88
     if (frei && frei.szene && VF_KMODELLE[frei.szene]) VF.kbaumDeko = [[0, 0, 0, 100, 0, frei.szene]];   // v1.8.45: Szenerie der freien Strecke
+    if (frei && Array.isArray(frei.fuehrung) && frei.fuehrung.length) VF.kbaumDeko = VF.kbaumDeko.concat(frei.fuehrung);   // v1.9.94: 1:50 Leitpfeile & Streckenfuehrung
     VF.himBaeume = null;
     // v1.7.64 (WIP): Deko aus dem Deko-Editor (60k-deko.js) - nur auf der gebauten Strecke, vor den Baeumen (die meiden sie).
     VF.boxAmpel = null; VF.npcMarke = null; VF.bahnAmpel = null; VF.deko = null; VF.dekoKasten = []; VF.dekoOrte = null; VF.dekoLampen = null; VF.ampelAn = 0; VF.dekoLicht = null; VF.dekoFleck = null; VF.dekoGlanz = null;

@@ -24,7 +24,9 @@ bisherige index.html Byte fuer Byte reproduzieren kann - und dieser Vergleich is
 Abnahme, die den ganzen Umbau risikolos macht.
 """
 import argparse
+import hashlib
 import io
+import json
 import os
 import re
 import sys
@@ -390,7 +392,49 @@ def main():
         with io.open(OUT, encoding='utf-8', newline='') as f:
             have = f.read()
         if have == built:
-            print('gleich: %d Zeichen aus %d Dateien' % (len(built), len(names)))
+            if HERE not in sys.path:
+                sys.path.insert(0, HERE)
+            import app_update
+            mv = re.search(r'<span id="app-version">([^<]+)</span>', built)
+            want_ver = mv.group(1).strip() if mv else ''
+            if not os.path.exists(app_update.OUT):
+                print('app-update.json fehlt', file=sys.stderr)
+                return 1
+            with io.open(app_update.OUT, encoding='utf-8') as f:
+                upd = json.load(f)
+            if upd.get('version') != want_ver:
+                print('app-update.json Version falsch: %r statt %r'
+                      % (upd.get('version'), want_ver), file=sys.stderr)
+                return 1
+            eintraege = upd.get('dateien') or []
+            seen = set()
+            fehler = []
+            for e in eintraege:
+                p = e.get('p', '')
+                seen.add(p)
+                fp = os.path.join(REPO, p)
+                if not os.path.isfile(fp):
+                    fehler.append(('FEHLT', p))
+                    continue
+                b = app_update.inhalt(p)
+                gh = hashlib.sha256(b).hexdigest()
+                if gh != e.get('h') or len(b) != e.get('g'):
+                    fehler.append(('PRUEFSUMME', '%s (%s -> %s)'
+                                   % (p, str(e.get('h', ''))[:12], gh[:12])))
+            want_files = set(app_update.dateien())
+            for p in sorted(want_files - seen):
+                fehler.append(('NICHT_IN_LISTE', p))
+            for p in sorted(seen - want_files):
+                fehler.append(('EXTRA_IN_LISTE', p))
+            if fehler:
+                print('APP-UPDATE.JSON NICHT AKTUELL: %d Fehler' % len(fehler), file=sys.stderr)
+                for art, info in fehler[:20]:
+                    print('  %-14s %s' % (art, info), file=sys.stderr)
+                if len(fehler) > 20:
+                    print('  ... und %d weitere' % (len(fehler) - 20), file=sys.stderr)
+                return 1
+            print('gleich: %d Zeichen aus %d Dateien | app-update.json ok (%d Dateien)'
+                  % (len(built), len(names), len(eintraege)))
             return 0
         # Wo genau geht es auseinander? Eine Zahl allein hilft beim Suchen nicht.
         n = min(len(have), len(built))

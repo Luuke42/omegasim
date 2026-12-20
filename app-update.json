@@ -1,5 +1,5 @@
-{"version":"1.9.94","apk":2,"dateien":[
-{"p":"index.html","h":"b95cefe22dd4ec36b5ad5db98e95d4b8abf1fcc8b10cef57c4a720403dc8b6ee","g":13130750},
+{"version":"1.9.96","apk":2,"dateien":[
+{"p":"index.html","h":"e41446e359c3e6b32506d5e7848aa1a614e2254213db1098e2920e2fb3503267","g":13130750},
 {"p":"mp-overview.html","h":"61388dad99cb805de167fe9a10b9ffdb1d4655c450f175f4eeb9ede3a24d04aa","g":9956},
 {"p":"manifest.webmanifest","h":"868416fe2c9d41ebed0b5d479f07bbd16679dd4835e9c526da9eae8046e1e36a","g":639},
 {"p":"favicon.svg","h":"bc804f771d409b0efff2f2a78238a91d843d8d02efc2c614c6bdc544763de931","g":5456},
@@ -1904,7 +1904,7 @@
 {"p":"img/strecken/toerner3.json","h":"305bd05913097301104f10d773d90ecf3011b0fddfb5bf8bf3080eead7d13743","g":224210},
 {"p":"img/strecken/toerner3matte/szene.bin","h":"b099cfd127c411b451af958fa626e53753385f39c3a3aa64e2fd5e0554781353","g":103716},
 {"p":"img/strecken/toerner3matte/szene.json","h":"cf77e9c129dc6aaa0ed81d08b31286eb1ee3b14e99ded89a8b9c406ede4863ff","g":706},
-{"p":"img/strecken/toerner3steil.json","h":"e629a6ef2c39ac9dac5042b2d186883de398abc9204283e9728b66b01de4b600","g":248204},
+{"p":"img/strecken/toerner3steil.json","h":"5c2aab90bc9b04b23ef893fb5e84bc3677e975237b0e742802b1ba925205192a","g":248464},
 {"p":"img/strecken/toerner3steil/decal_0.png","h":"693254391adf234e5bdf27a47ab8c4af958d97ab1ab7315b8edf76e1451f9cd9","g":59010},
 {"p":"img/strecken/toerner3steil/decal_1.png","h":"2146ef5c2ddcffa722b35f25be3356cb207f2c04fa948b84c209448810582255","g":56419},
 {"p":"img/strecken/toerner3steil/decal_2.png","h":"b3e6a48e1ed7cd10fb77ed901f991a51d5787d8c595500238cb054a257bbd1f8","g":63566},

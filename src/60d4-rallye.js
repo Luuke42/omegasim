@@ -334,24 +334,30 @@
     const out = d - halb;
     const snow = surfMix ? surfMix.snowBank : 0;
     const n1 = vfRallyeNoise2(wx, wy), n2 = vfRallyeNoise2(wx * 2.4 + 97, wy * 2.4 - 41);
-    if (out <= 1.1) return edgeZ - 0.08 * (out / 1.1);
-    if (out <= 3.0) {
-      const t = vfRallyeSmooth((out - 1.1) / 1.9);
-      return edgeZ - 0.08 - (0.30 - 0.45 * snow) * t + 0.06 * n2;
+    if (out <= 1.0) return edgeZ - 0.08 * (out / 1.0);
+    if (out <= 2.4) {
+      const t = vfRallyeSmooth((out - 1.0) / 1.4);
+      return edgeZ - 0.08 - (0.26 - 0.44 * snow) * t + 0.04 * n2;
     }
     if (out <= 6.2) {
-      const t = vfRallyeSmooth((out - 3.0) / 3.2);
-      const bankH = (1.15 + 0.95 * snow) * t * (0.7 + 0.6 * n1);
-      return edgeZ - (0.38 - 0.45 * snow) * (1 - t) + bankH;
+      const t = vfRallyeSmooth((out - 2.4) / 3.8);
+      const bankH = (1.15 + 0.90 * snow) * t * (0.75 + 0.5 * n1);
+      return edgeZ - (0.34 - 0.44 * snow) * (1 - t) + bankH;
     }
     const hs = surfMix ? surfMix.hillScale : 1.0;
-    const t = Math.min(1, (out - 6.2) / 55.0);
-    const baseBank = 1.15 + 0.95 * snow;
-    const hill = (3.5 + 13.5 * n1 + 3.2 * (n2 - 0.5)) * hs * Math.pow(t, 0.88);
-    return edgeZ + baseBank * (1 - 0.35 * t) + hill;
+    const t = Math.min(1, (out - 6.2) / 58.0);
+    const baseBank = (1.15 + 0.90 * snow) * (0.75 + 0.5 * n1);
+    const hill = (3.6 + 14.5 * n1 + 3.4 * (n2 - 0.5)) * hs * Math.pow(t, 1.05);
+    return edgeZ + baseBank * (1 - 0.30 * t) + hill;
   }
 
-  // ---- Strecken- & Biom-Generator (nicht wiederholend, endlos vorausschauend) ----
+  // ---- Strecken- & Biom-Generator (driftfrei, streng vorwaerts, nie selbstschneidend) ----
+  const VF_RALLYE_MAX_PLAN_H = 1.33;   // +-76.2 Grad (Planung), harter Deckel +-1.39 rad (+-79.6 Grad)
+  const VF_RALLYE_HARD_H = 1.39;
+  const VF_RALLYE_LAND_SZ = 64;        // Welt-Terrain-Kachel 64x64 Einheiten
+  const VF_RALLYE_LAND_N = 20;         // 20x20 Zellen (3.2 u Abstand, max Diagonale 4.525 u)
+  const VF_RALLYE_LAND_PAD = 115;      // Landschafts-Saum um aktive Strassen-Chunks
+  const VF_RALLYE_LAND_INF = 135;      // Segment-Suchradius um jede Terrain-Kachel
   function vfRallyeSurfPick(rng, prevIdx, visitedCount) {
     const n = VF_RALLYE_SURFACES.length;
     const pool = [];
@@ -361,34 +367,107 @@
     return top[Math.floor(rng() * top.length)];
   }
 
+  // Exakte diskrete Rekurrenz wie vfRallyeVorausBauen, damit R.planH und R.curH ohne Drift deckungsgleich bleiben.
+  function vfRallyeSimSeg(steps, kappaPeak, blendPow, sharp, startH, startKappa, initH, dir) {
+    let h = startH || 0, kap = startKappa || 0, maxAbsH = Math.abs(h), maxDirDev = -Infinity;
+    const h0 = initH || 0, dSign = dir || 1;
+    const bp = blendPow || 1.0;
+    const kPow = sharp ? 0.42 : 0.72;
+    const kAlpha = (sharp || Math.abs(kappaPeak) > 0.035) ? 0.72 : 0.48;
+    for (let k = 0; k < steps; k++) {
+      const t = (k + 0.5) / steps;
+      const e = Math.sin(Math.PI * Math.pow(t, bp));
+      const kappaZiel = kappaPeak * Math.pow(Math.max(0, e), kPow);
+      kap += (kappaZiel - kap) * kAlpha;
+      h += kap * VF_RALLYE_DS;
+      const ah = Math.abs(h);
+      if (ah > maxAbsH) maxAbsH = ah;
+      const dDev = dSign * (h - h0);
+      if (dDev > maxDirDev) maxDirDev = dDev;
+    }
+    if (maxDirDev === -Infinity) maxDirDev = dSign * (h - h0);
+    return { h, dH: h - (startH || 0), kap, maxAbsH, maxDirDev };
+  }
+
+  function vfRallyeSolveKappa(steps, dir, blendPow, sharp, startH, startKappa, initH, arcWant, rMin) {
+    const kMax = 1 / Math.max(8.0, rMin);
+    const dev0 = startH - (initH || 0);
+    const room = Math.max(0, dir > 0 ? (VF_RALLYE_HARD_H - dev0) : (VF_RALLYE_HARD_H + dev0));
+    const target = Math.min(arcWant, room);
+    if (target <= 0.005) return 0;
+    let lo = 0, hi = kMax;
+    for (let it = 0; it < 16; it++) {
+      const mid = (lo + hi) * 0.5;
+      const sim = vfRallyeSimSeg(steps, dir * mid, blendPow, sharp, startH, startKappa, initH, dir);
+      const dHdir = sim.dH * dir;
+      if (sim.maxDirDev > VF_RALLYE_HARD_H + 0.005 || dHdir > target) hi = mid;
+      else lo = mid;
+    }
+    return dir * lo;
+  }
+
   function vfRallyeSegmentPush(R, spec) {
     const steps = Math.max(2, Math.round(spec.lenM * VF_RALLYE_MASSSTAB / VF_RALLYE_DS));
     const dTotal = steps * VF_RALLYE_DS;
-    const kappaPeak = spec.dir ? spec.dir / Math.max(8.0, spec.radiusM * VF_RALLYE_MASSSTAB) : 0;
+    const blendPow = spec.mod === 'machtZu' ? 1.55 : spec.mod === 'machtAuf' ? 0.62 : 1.0;
+    const sharp = !!spec.sharp;
+    const halbTarg = spec.halbTarg !== undefined ? spec.halbTarg : (6.0 + R.rng() * 1.9);
+    const rMin = Math.max(17.6, Math.max(halbTarg, R.planHalb || R.curHalb || 7.6) + 9.4);
+    const startH = R.planH !== undefined ? R.planH : R.curH;
+    const startKap = R.planKappa !== undefined ? R.planKappa : R.curKappa;
+    const initH = R.initH || 0;
+    let kappaPeak = 0;
+    if (spec.dir) {
+      const dir = spec.dir > 0 ? 1 : -1;
+      const kNom = 1 / Math.max(rMin, (spec.radiusM || 9999) * VF_RALLYE_MASSSTAB);
+      if (spec.targetArc > 0) {
+        const solved = vfRallyeSolveKappa(steps, dir, blendPow, sharp, startH, startKap, initH, spec.targetArc, rMin);
+        kappaPeak = dir * Math.min(kNom, Math.abs(solved));
+      } else {
+        const simNom = vfRallyeSimSeg(steps, dir * kNom, blendPow, sharp, startH, startKap, initH, dir);
+        if (simNom.maxDirDev <= VF_RALLYE_HARD_H + 0.005) {
+          kappaPeak = dir * kNom;
+        } else {
+          const room = Math.max(0, dir > 0 ? (VF_RALLYE_HARD_H - (startH - initH)) : (VF_RALLYE_HARD_H + (startH - initH)));
+          kappaPeak = vfRallyeSolveKappa(steps, dir, blendPow, sharp, startH, startKap, initH, room, rMin);
+        }
+      }
+      const simCheck = vfRallyeSimSeg(steps, kappaPeak, blendPow, sharp, startH, startKap, initH, dir);
+      if (simCheck.maxDirDev > VF_RALLYE_HARD_H + 0.005) {
+        kappaPeak = 0;
+      }
+    }
+    const simFinal = vfRallyeSimSeg(steps, kappaPeak, blendPow, sharp, startH, startKap, initH, spec.dir ? (spec.dir > 0 ? 1 : -1) : 1);
+    R.planH = simFinal.h;
+    R.planKappa = simFinal.kap;
+    R.planHalb = halbTarg;
+    R.genH = R.planH;
     const zPeak = spec.kuppe ? (0.45 + R.rng() * 0.65) : 0;
-    const camberTarg = spec.dir ? Math.max(-0.048, Math.min(0.048, -spec.dir * Math.min(0.048, 0.72 / Math.max(8.0, spec.radiusM)))) : 0;
+    const camberTarg = spec.dir ? Math.max(-0.048, Math.min(0.048, -Math.sign(kappaPeak || spec.dir) * Math.min(0.048, 0.72 / Math.max(rMin / VF_RALLYE_MASSSTAB, spec.radiusM)))) : 0;
+    const gradeDefault = sharp ? (R.rng() - 0.5) * 0.12 : (R.rng() - 0.5) * 0.17;
+    const gradeRaw = spec.gradeTarg !== undefined ? spec.gradeTarg : gradeDefault;
+    const gradeTarg = sharp ? Math.max(-0.075, Math.min(0.075, gradeRaw)) : gradeRaw;
     R.segQueue.push({
       steps, kappaPeak, zPeak, camberTarg,
-      gradeTarg: spec.gradeTarg !== undefined ? spec.gradeTarg : (R.rng() - 0.5) * 0.17,
-      halbTarg: spec.halbTarg !== undefined ? spec.halbTarg : (6.0 + R.rng() * 1.9),
-      blendPow: spec.mod === 'machtZu' ? 1.55 : spec.mod === 'machtAuf' ? 0.62 : 1.0,
-      sharp: !!spec.sharp,
+      gradeTarg, halbTarg, blendPow, sharp,
       note: spec.note || null,
       dTotal,
     });
+    return steps * VF_RALLYE_DS_M;
   }
 
   function vfRallyeQueueFuellen(R) {
     const rng = R.rng;
     while (R.segQueue.length < 6) {
-      // Vorwaerts-Korridor: sanft in Richtung [-105..+105 Grad] halten, damit sich die Endlos-Etappe nie selbst schneidet.
-      let dev = R.genH - R.initH;
-      while (dev > Math.PI) dev -= Math.PI * 2;
-      while (dev < -Math.PI) dev += Math.PI * 2;
-      const pickDir = () => {
-        if (dev > 1.55) return -1;
-        if (dev < -1.55) return 1;
-        if (Math.abs(dev) > 1.05 && rng() < 0.72) return dev > 0 ? -1 : 1;
+      // Strenger Vorwaerts-Korridor [-77.9..+77.9 Grad] ohne Drift => y(s) faellt streng monoton, nie selbstschneidend.
+      const dev = (R.planH !== undefined ? R.planH : R.curH) - (R.initH || 0);
+      const roomP = Math.max(0, VF_RALLYE_MAX_PLAN_H - dev);
+      const roomN = Math.max(0, VF_RALLYE_MAX_PLAN_H + dev);
+      const pickDir = (minRoom) => {
+        const mr = minRoom || 0.45;
+        if (roomP < mr && roomN >= mr) return -1;
+        if (roomN < mr && roomP >= mr) return 1;
+        if (Math.abs(dev) > 0.92 && rng() < 0.78) return dev > 0 ? -1 : 1;
         return rng() < 0.5 ? 1 : -1;
       };
       const typR = rng();
@@ -398,85 +477,92 @@
         const kuppe = rng() < 0.42;
         const gradeTarg = (rng() - 0.5) * 0.18;
         const startS = R.genS;
-        const endS = startS + lenM;
+        const actualM = vfRallyeSegmentPush(R, { lenM, dir: 0, radiusM: 9999, kuppe, gradeTarg });
+        const endS = startS + actualM;
         if (kuppe) {
-          R.noten.push({ id: R.nextNoteId++, s: startS + lenM * 0.15, sEnd: endS, typ: 'kuppe', dir: 0, grad: 0, mod: 'voll', surf: null, gesprochen: false });
+          R.noten.push({ id: R.nextNoteId++, s: startS + actualM * 0.15, sEnd: endS, typ: 'kuppe', dir: 0, grad: 0, mod: 'voll', surf: null, gesprochen: false });
         }
-        vfRallyeSegmentPush(R, { lenM, dir: 0, radiusM: 9999, kuppe, gradeTarg });
         R.genS = endS;
       } else if (typR < 0.36) {
-        // Echte Spitzkehre / Haarnadel (140..175 Grad, Radius 8,4..11,2 m, ueberschneidungsfrei ueber Aussenbogen)
+        // Echte alpine Spitzkehre / Haarnadel (140..154 Grad, R >= 17.6 u, streng innerhalb [-80..+80 Grad])
         const dir = dev >= 0 ? -1 : 1;
-        if (Math.abs(dev) < 0.65) {
-          // Kurzer vorbereitender Gegenbogen, damit die Haarnadel sauber im Vorwaerts-Korridor dreht
+        let curDev = dev;
+        if (Math.abs(curDev) < 1.12) {
           const preR = 28 + rng() * 12;
-          const preA = 0.65 + rng() * 0.25;
-          const preL = Math.max(22, preR * preA);
-          const ps0 = R.genS, ps1 = ps0 + preL;
-          R.noten.push({ id: R.nextNoteId++, s: ps0, sEnd: ps1, typ: 'kurve', dir: -dir, grad: 3, mod: '', surf: null, gesprochen: false });
-          R.genH += -dir * preA * 0.88;
-          vfRallyeSegmentPush(R, { lenM: preL, dir: -dir, radiusM: preR, gradeTarg: (rng() - 0.5) * 0.14 });
-          R.genS = ps1;
-          // Kurze Anbremszone
-          const brkL = 18 + rng() * 8;
-          vfRallyeSegmentPush(R, { lenM: brkL, dir: 0, radiusM: 9999, kuppe: false, gradeTarg: (rng() - 0.5) * 0.08 });
-          R.genS += brkL;
+          const preArc = Math.max(0.28, 1.28 - Math.abs(curDev));
+          const preL = Math.max(22, preR * preArc * 1.18);
+          const ps0 = R.genS;
+          const preAct = vfRallyeSegmentPush(R, { lenM: preL, dir: -dir, radiusM: preR, targetArc: preArc, gradeTarg: (rng() - 0.5) * 0.11 });
+          R.noten.push({ id: R.nextNoteId++, s: ps0, sEnd: ps0 + preAct, typ: 'kurve', dir: -dir, grad: 3, mod: '', surf: null, gesprochen: false });
+          R.genS = ps0 + preAct;
+          const brkL = 16 + rng() * 8;
+          R.genS += vfRallyeSegmentPush(R, { lenM: brkL, dir: 0, radiusM: 9999, kuppe: false, gradeTarg: (rng() - 0.5) * 0.06 });
+          curDev = (R.planH !== undefined ? R.planH : R.curH) - (R.initH || 0);
         }
-        const radM = 8.4 + rng() * 2.8;
-        const arc = 2.45 + rng() * 0.60;
-        const lenM = Math.max(22, radM * arc);
-        const mod = radM < 9.8 ? 'eng' : '';
-        const hs0 = R.genS, hs1 = hs0 + lenM;
-        R.noten.push({ id: R.nextNoteId++, s: hs0, sEnd: hs1, typ: 'kurve', dir, grad: 1, mod, surf: null, gesprochen: false });
-        R.genH += dir * arc * 0.90;
-        vfRallyeSegmentPush(R, { lenM, dir, radiusM: radM, mod, sharp: true, halbTarg: 7.6 + rng() * 0.9, gradeTarg: (rng() - 0.5) * 0.12 });
-        R.genS = hs1;
-        // Kurze Herausbeschleunigungs-Gerade
-        const exL = 26 + rng() * 18;
-        vfRallyeSegmentPush(R, { lenM: exL, dir: 0, radiusM: 9999, kuppe: false, gradeTarg: (rng() - 0.5) * 0.10 });
-        R.genS += exL;
+        const radM = 9.6 + rng() * 1.8;
+        const halbTarg = 7.5 + rng() * 0.8;
+        const arc = Math.min(2.68, Math.abs(curDev) + 1.32);
+        const lenM = Math.max(26, radM * arc * 1.18);
+        const mod = radM < 10.4 ? 'eng' : '';
+        const hs0 = R.genS;
+        const hAct = vfRallyeSegmentPush(R, { lenM, dir, radiusM: radM, targetArc: arc, mod, sharp: true, halbTarg, gradeTarg: (rng() - 0.5) * 0.11 });
+        R.noten.push({ id: R.nextNoteId++, s: hs0, sEnd: hs0 + hAct, typ: 'kurve', dir, grad: 1, mod, surf: null, gesprochen: false });
+        R.genS = hs0 + hAct;
+        const exL = 26 + rng() * 16;
+        R.genS += vfRallyeSegmentPush(R, { lenM: exL, dir: 0, radiusM: 9999, kuppe: false, gradeTarg: (rng() - 0.5) * 0.08 });
       } else if (typR < 0.82) {
-        // Einzelne Kurve 1..6 (enger abgestimmte Radien fuer echtes Rallye-Gefuehl)
-        const dir = pickDir();
-        const grad = 1 + Math.floor(Math.pow(rng(), 0.78) * 6);
-        const radii = [0, 10.5, 20.5, 36.0, 62.0, 106.0, 178.0];
-        const radM = radii[grad] * (0.86 + rng() * 0.28);
-        const maxArc = grad === 1 ? 2.70 : grad === 2 ? 2.15 : grad === 3 ? 1.55 : grad === 4 ? 1.12 : 0.76;
-        const minArc = grad === 1 ? 1.75 : grad === 2 ? 1.15 : grad === 3 ? 0.78 : 0.48;
-        let arc = minArc + rng() * (maxArc - minArc);
-        if (Math.abs(dev + dir * arc) > 2.25) arc = Math.min(arc, 1.35);
-        const lenM = Math.max(20, radM * arc);
-        const mod = grad === 1 && radM < 10.2 ? 'eng' : (lenM > 76 && grad <= 4) ? 'lang' : (grad >= 2 && grad <= 5 && rng() < 0.26) ? (rng() < 0.55 ? 'machtZu' : 'machtAuf') : '';
+        // Einzelne Kurve 1..6 (Pacenote passt exakt zum im Korridor verfuegbaren Winkel)
+        let dir = pickDir(0.50);
+        let grad = 1 + Math.floor(Math.pow(rng(), 0.78) * 6);
+        let room = dir > 0 ? roomP : roomN;
+        if (room < 0.50) { dir = -dir; room = dir > 0 ? roomP : roomN; }
+        if (grad === 1 && room < 1.85) grad = 2;
+        if (grad === 2 && room < 1.05) grad = 3;
+        const radii = [0, 10.4, 20.5, 36.0, 62.0, 106.0, 178.0];
+        const radM = Math.max(grad === 1 ? 9.6 : 10.0, radii[grad] * (0.86 + rng() * 0.28));
+        const maxArc = grad === 1 ? 2.55 : grad === 2 ? 2.05 : grad === 3 ? 1.50 : grad === 4 ? 1.10 : 0.76;
+        const minArc = grad === 1 ? 1.75 : grad === 2 ? 1.05 : grad === 3 ? 0.72 : 0.46;
+        const arc = Math.min(Math.max(0.32, room), minArc + rng() * Math.max(0.05, maxArc - minArc));
+        const lenM = Math.max(20, radM * arc * (grad <= 2 ? 1.18 : 1.25));
+        const mod = grad === 1 && radM < 10.4 ? 'eng' : (lenM > 76 && grad <= 4) ? 'lang' : (grad >= 2 && grad <= 5 && rng() < 0.26) ? (rng() < 0.55 ? 'machtZu' : 'machtAuf') : '';
         const kuppe = grad >= 3 && rng() < 0.22;
         const startS = R.genS;
-        const endS = startS + lenM;
+        const actualM = vfRallyeSegmentPush(R, {
+          lenM, dir, radiusM: radM, targetArc: arc, mod, kuppe,
+          sharp: grad === 1, halbTarg: grad === 1 ? (7.4 + rng() * 0.8) : undefined,
+          gradeTarg: grad === 1 ? (rng() - 0.5) * 0.11 : (rng() - 0.5) * 0.16,
+        });
+        const endS = startS + actualM;
         R.noten.push({
           id: R.nextNoteId++, s: startS, sEnd: endS,
           typ: 'kurve', dir, grad, mod: kuppe ? 'kuppe' : mod, surf: null, gesprochen: false,
         });
-        R.genH += dir * arc * 0.88;
-        vfRallyeSegmentPush(R, { lenM, dir, radiusM: radM, mod, kuppe, sharp: grad === 1, halbTarg: grad === 1 ? (7.4 + rng() * 0.8) : undefined, gradeTarg: (rng() - 0.5) * 0.16 });
         R.genS = endS;
         if (rng() < 0.60) {
           const gLen = 20 + rng() * 40;
-          vfRallyeSegmentPush(R, { lenM: gLen, dir: 0, radiusM: 9999, kuppe: false, gradeTarg: (rng() - 0.5) * 0.11 });
-          R.genS += gLen;
+          R.genS += vfRallyeSegmentPush(R, { lenM: gLen, dir: 0, radiusM: 9999, kuppe: false, gradeTarg: (rng() - 0.5) * 0.11 });
         }
       } else {
-        // S-Kombination (Links in Rechts oder Rechts in Links, jetzt auch mit engen 1..3er Kurven)
-        const dir1 = pickDir();
+        // S-Kombination (Links in Rechts oder Rechts in Links, exakt korridorbegrenzt)
+        const dir1 = pickDir(0.55);
         const dir2 = -dir1;
-        const g1 = 1 + Math.floor(rng() * 4), g2 = 1 + Math.floor(rng() * 4);
-        const radii = [0, 11.5, 22.0, 38.0, 66.0, 110.0, 180.0];
-        const r1 = radii[g1] * (0.9 + rng() * 0.24), r2 = radii[g2] * (0.9 + rng() * 0.24);
-        const a1 = 0.68 + rng() * 0.68, a2 = 0.68 + rng() * 0.68;
-        const l1 = Math.max(20, r1 * a1), l2 = Math.max(20, r2 * a2);
-        const s0 = R.genS, s1 = s0 + l1, s2 = s1 + l2;
+        let g1 = 1 + Math.floor(rng() * 4), g2 = 1 + Math.floor(rng() * 4);
+        const r1Room = dir1 > 0 ? roomP : roomN;
+        if (g1 === 1 && r1Room < 1.50) g1 = 2;
+        const radii = [0, 11.2, 22.0, 38.0, 66.0, 110.0, 180.0];
+        const r1 = Math.max(9.8, radii[g1] * (0.9 + rng() * 0.24)), r2 = Math.max(9.8, radii[g2] * (0.9 + rng() * 0.24));
+        const a1 = Math.min(Math.max(0.32, r1Room), 0.65 + rng() * 0.65);
+        const s0 = R.genS;
+        const l1Act = vfRallyeSegmentPush(R, { lenM: Math.max(20, r1 * a1 * 1.22), dir: dir1, radiusM: r1, targetArc: a1, sharp: g1 === 1, gradeTarg: (rng() - 0.5) * 0.12 });
+        const midDev = (R.planH !== undefined ? R.planH : R.curH) - (R.initH || 0);
+        const r2Room = Math.max(0.32, dir2 > 0 ? (VF_RALLYE_MAX_PLAN_H - midDev) : (VF_RALLYE_MAX_PLAN_H + midDev));
+        if (g2 === 1 && r2Room < 1.50) g2 = 2;
+        const a2 = Math.min(r2Room, 0.65 + rng() * 0.65);
+        const s1 = s0 + l1Act;
+        const l2Act = vfRallyeSegmentPush(R, { lenM: Math.max(20, r2 * a2 * 1.22), dir: dir2, radiusM: r2, targetArc: a2, sharp: g2 === 1, gradeTarg: (rng() - 0.5) * 0.12 });
+        const s2 = s1 + l2Act;
         R.noten.push({ id: R.nextNoteId++, s: s0, sEnd: s1, typ: 'kurve', dir: dir1, grad: g1, mod: '', surf: null, gesprochen: false });
         R.noten.push({ id: R.nextNoteId++, s: s1, sEnd: s2, typ: 'kurve', dir: dir2, grad: g2, mod: 'in', surf: null, gesprochen: false });
-        R.genH += dir1 * a1 * 0.88 + dir2 * a2 * 0.88;
-        vfRallyeSegmentPush(R, { lenM: l1, dir: dir1, radiusM: r1, sharp: g1 === 1, gradeTarg: (rng() - 0.5) * 0.14 });
-        vfRallyeSegmentPush(R, { lenM: l2, dir: dir2, radiusM: r2, sharp: g2 === 1, gradeTarg: (rng() - 0.5) * 0.14 });
         R.genS = s2;
       }
     }
@@ -519,9 +605,9 @@
       curSeg: null,
       curStepInSeg: 0,
       curX: 0, curY: 0, curZ: 0,
-      curH: 0, initH: 0, genH: 0,
+      curH: 0, initH: 0, genH: 0, planH: 0, planKappa: 0, planHalb: 6.8,
       curKappa: 0, curGrade: 0, curCamber: 0, curHalb: 6.8,
-      curS: 0, genS: 40,
+      curS: 0, genS: 0,
       surfA: startSurf, surfB: startSurf, surfVisits: visits,
       surfTransitionStart: -1, surfTransitionEnd: -1,
       surfNextS: 260 + rng() * 240,
@@ -535,6 +621,7 @@
       s: 0, idx: 2,
       distM: 0, rekordM: 0,
       chunks: new Map(),
+      landTiles: new Map(),
       res: null,
       lastMix: VF_RALLYE_SURFACES[startSurf],
       lastSpokenNoteId: -1,
@@ -546,8 +633,8 @@
       timeS: 0,
     };
     try { R.rekordM = parseFloat(localStorage.getItem(VF_RALLYE_REKORD_STORE)) || 0; } catch (e) { R.rekordM = 0; }
-    // Erste 40 m gerade Startstrecke, damit das Auto stabil steht.
-    vfRallyeSegmentPush(R, { lenM: 42, dir: 0, radiusM: 9999, kuppe: false, gradeTarg: 0, halbTarg: 6.8 });
+    // Erste ~42 m gerade Startstrecke, damit das Auto stabil steht.
+    R.genS = vfRallyeSegmentPush(R, { lenM: 42, dir: 0, radiusM: 9999, kuppe: false, gradeTarg: 0, halbTarg: 6.8 });
     vfRallyeVorausBauen(R, 680);
     return R;
   }
@@ -556,6 +643,12 @@
     const stepM = VF_RALLYE_DS / VF_RALLYE_MASSSTAB;
     while (R.curS < zielS_m) {
       if (!R.curSeg || R.curStepInSeg >= R.curSeg.steps) {
+        if (R.segQueue.length === 0) {
+          R.planH = R.curH;
+          R.planKappa = R.curKappa;
+          R.planHalb = R.curHalb;
+          R.genH = R.planH;
+        }
         vfRallyeQueueFuellen(R);
         R.curSeg = R.segQueue.shift();
         R.curStepInSeg = 0;
@@ -658,11 +751,219 @@
     };
   }
 
+  // Binaere Suche auf streng fallender Y-Achse (P[i].y nimmt monoton ab) fuer schnelle Umkreisabfragen.
+  function vfRallyeYRange(P, yMin, yMax) {
+    const n = P ? P.length : 0;
+    if (n < 2) return [0, -1];
+    let lo = 0, hi = n - 1;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (P[mid].y > yMax) lo = mid + 1;
+      else hi = mid;
+    }
+    const iStart = Math.max(0, lo - 1);
+    lo = iStart; hi = n - 1;
+    while (lo < hi) {
+      const mid = (lo + hi + 1) >> 1;
+      if (P[mid].y < yMin) hi = mid - 1;
+      else lo = mid;
+    }
+    const iEnd = Math.min(n - 2, lo);
+    return iStart <= iEnd ? [iStart, iEnd] : [0, -1];
+  }
+
+  function vfRallyeCollectSegs(P, xMin, xMax, yMin, yMax) {
+    const rng = vfRallyeYRange(P, yMin, yMax);
+    const out = [];
+    for (let i = rng[0]; i <= rng[1]; i++) {
+      const a = P[i], b = P[i + 1];
+      const sx0 = a.x < b.x ? a.x : b.x, sx1 = a.x > b.x ? a.x : b.x;
+      if (sx1 < xMin || sx0 > xMax) continue;
+      const sy0 = a.y < b.y ? a.y : b.y, sy1 = a.y > b.y ? a.y : b.y;
+      if (sy1 < yMin || sy0 > yMax) continue;
+      const ex = b.x - a.x, ey = b.y - a.y;
+      const l2 = ex * ex + ey * ey || 1;
+      const sA = VF_RALLYE_SURFACES[a.surfA] || VF_RALLYE_SURFACES[1];
+      const sB = VF_RALLYE_SURFACES[a.surfB] || sA;
+      out.push({
+        i, a, b, ex, ey, l2,
+        mx: (a.x + b.x) * 0.5,
+        my: (a.y + b.y) * 0.5,
+        halfLen: Math.sqrt(l2) * 0.5,
+        hMax: a.halb > b.halb ? a.halb : b.halb,
+        sA, sB,
+      });
+    }
+    return out;
+  }
+
+  function vfRallyeMinClearance(segs, wx, wy, excludeIdx) {
+    let eMin = Infinity;
+    for (let k = 0; k < segs.length; k++) {
+      const sg = segs[k];
+      if (excludeIdx !== undefined && Math.abs(sg.i - excludeIdx) <= 3) continue;
+      const a = sg.a, b = sg.b;
+      let t = ((wx - a.x) * sg.ex + (wy - a.y) * sg.ey) / sg.l2;
+      if (t < 0) t = 0; else if (t > 1) t = 1;
+      const px = a.x + sg.ex * t, py = a.y + sg.ey * t;
+      const d = Math.hypot(wx - px, wy - py);
+      const halb = a.halb + (b.halb - a.halb) * t;
+      const e = d - halb;
+      if (e < eMin) eMin = e;
+    }
+    return eMin;
+  }
+
+  // Welt-Raum-Landschaftsprobe mit exaktem Strassen-Abtrag ueber ALLE nahen Segmente (keine Berge auf der Strasse).
+  function vfRallyeLandSample(R, wx, wy, segsOpt) {
+    const P = R && R.pts;
+    const segs = segsOpt || vfRallyeCollectSegs(P, wx - VF_RALLYE_LAND_INF, wx + VF_RALLYE_LAND_INF, wy - VF_RALLYE_LAND_INF, wy + VF_RALLYE_LAND_INF);
+    let eMin = Infinity, minNearRoadZ = Infinity;
+    let wSum = 0, zSum = 0, snowSum = 0, hsSum = 0;
+    let vr = 0, vg = 0, vb = 0, hr = 0, hg = 0, hb = 0;
+    if (!segs.length) {
+      const o = vfRallyeProj(R, wx, wy);
+      const m = (o && o.mix) || VF_RALLYE_SURFACES[1];
+      const base = o ? o.pz : 0;
+      const e = o ? Math.max(0, Math.abs(o.quer) - o.halb) : 40;
+      const n1 = vfRallyeNoise2(wx, wy), n2 = vfRallyeNoise2(wx * 2.4 + 97, wy * 2.4 - 41);
+      const tH = Math.min(1, Math.max(0, (e - 6.2) / 58.0));
+      const bTop = (1.15 + 0.90 * m.snowBank) * (0.75 + 0.5 * n1);
+      const wz = base + bTop * (1 - 0.30 * tH) + (3.6 + 14.5 * n1 + 3.4 * (n2 - 0.5)) * m.hillScale * Math.pow(tH, 1.05);
+      return { x: wx, y: wz, z: wy, eMin: e, u: wx * 0.085, v: wy * 0.085, r: m.hillCol[0], g: m.hillCol[1], b: m.hillCol[2], sx: 0, sy: 0.42 };
+    }
+    // Pass 1: exaktes eMin und minNearRoadZ (mit Distanz-Bounds gegen unnoetige sqrt-Calls).
+    for (let k = 0; k < segs.length; k++) {
+      const sg = segs[k];
+      const mdx = wx - sg.mx, mdy = wy - sg.my;
+      if (eMin < Infinity) {
+        const bound = (eMin < 10.0 ? 10.0 : eMin) + sg.hMax + sg.halfLen + 0.5;
+        if (mdx * mdx + mdy * mdy > bound * bound) continue;
+      }
+      const a = sg.a, b = sg.b;
+      let t = ((wx - a.x) * sg.ex + (wy - a.y) * sg.ey) / sg.l2;
+      if (t < 0) t = 0; else if (t > 1) t = 1;
+      const px = a.x + sg.ex * t, py = a.y + sg.ey * t;
+      const dx = wx - px, dy = wy - py;
+      const d = Math.sqrt(dx * dx + dy * dy);
+      const halb = a.halb + (b.halb - a.halb) * t;
+      const e = d - halb;
+      if (e < eMin) eMin = e;
+      if (e < 10.0) {
+        const pz = a.z + (b.z - a.z) * t;
+        const nx = a.nx + (b.nx - a.nx) * t, ny = a.ny + (b.ny - a.ny) * t;
+        const nInv = 1 / (Math.sqrt(nx * nx + ny * ny) || 1);
+        const quer = (dx * nx + dy * ny) * nInv;
+        const tanC = a.camber + (b.camber - a.camber) * t;
+        const qCl = quer < -halb ? -halb : (quer > halb ? halb : quer);
+        const roadZ = pz + qCl * tanC;
+        const edgeZ = pz + (quer >= 0 ? halb : -halb) * tanC;
+        const refZ = roadZ < edgeZ ? roadZ : edgeZ;
+        if (refZ < minNearRoadZ) minNearRoadZ = refZ;
+      }
+    }
+    // Pass 2: deterministische IDW-Gewichtung nur ueber Segmente im Umkreis (eMin + 42 + hMax + halfLen).
+    const infBase = (eMin < 0 ? 0 : eMin) + 42.0;
+    for (let k = 0; k < segs.length; k++) {
+      const sg = segs[k];
+      const mr = infBase + sg.hMax + sg.halfLen;
+      const mdx = wx - sg.mx, mdy = wy - sg.my;
+      if (mdx * mdx + mdy * mdy > mr * mr) continue;
+      const a = sg.a, b = sg.b;
+      let t = ((wx - a.x) * sg.ex + (wy - a.y) * sg.ey) / sg.l2;
+      if (t < 0) t = 0; else if (t > 1) t = 1;
+      const px = a.x + sg.ex * t, py = a.y + sg.ey * t;
+      const dx = wx - px, dy = wy - py;
+      const d = Math.sqrt(dx * dx + dy * dy);
+      const halb = a.halb + (b.halb - a.halb) * t;
+      const e = d - halb;
+      if (e > infBase) continue;
+      const pz = a.z + (b.z - a.z) * t;
+      const nx = a.nx + (b.nx - a.nx) * t, ny = a.ny + (b.ny - a.ny) * t;
+      const nInv = 1 / (Math.sqrt(nx * nx + ny * ny) || 1);
+      const quer = (dx * nx + dy * ny) * nInv;
+      const tanC = a.camber + (b.camber - a.camber) * t;
+      const edgeZ = pz + (quer >= 0 ? halb : -halb) * tanC;
+      const sA = sg.sA, sB = sg.sB;
+      let bt = a.blend + (b.blend - a.blend) * t;
+      if (bt < 0) bt = 0; else if (bt > 1) bt = 1;
+      const ed = e > 0.35 ? e : 0.35;
+      const ed2 = ed * ed;
+      const w = 1 / (ed2 * ed2);
+      wSum += w;
+      zSum += edgeZ * w;
+      if (sA === sB || bt <= 0.001) {
+        snowSum += sA.snowBank * w;
+        hsSum += sA.hillScale * w;
+        vr += sA.vergeCol[0] * w; vg += sA.vergeCol[1] * w; vb += sA.vergeCol[2] * w;
+        hr += sA.hillCol[0] * w; hg += sA.hillCol[1] * w; hb += sA.hillCol[2] * w;
+      } else if (bt >= 0.999) {
+        snowSum += sB.snowBank * w;
+        hsSum += sB.hillScale * w;
+        vr += sB.vergeCol[0] * w; vg += sB.vergeCol[1] * w; vb += sB.vergeCol[2] * w;
+        hr += sB.hillCol[0] * w; hg += sB.hillCol[1] * w; hb += sB.hillCol[2] * w;
+      } else {
+        const t1 = 1 - bt;
+        snowSum += (sA.snowBank * t1 + sB.snowBank * bt) * w;
+        hsSum += (sA.hillScale * t1 + sB.hillScale * bt) * w;
+        vr += (sA.vergeCol[0] * t1 + sB.vergeCol[0] * bt) * w;
+        vg += (sA.vergeCol[1] * t1 + sB.vergeCol[1] * bt) * w;
+        vb += (sA.vergeCol[2] * t1 + sB.vergeCol[2] * bt) * w;
+        hr += (sA.hillCol[0] * t1 + sB.hillCol[0] * bt) * w;
+        hg += (sA.hillCol[1] * t1 + sB.hillCol[1] * bt) * w;
+        hb += (sA.hillCol[2] * t1 + sB.hillCol[2] * bt) * w;
+      }
+    }
+    const iw = 1 / Math.max(1e-12, wSum);
+    const zBase = zSum * iw, snow = snowSum * iw, hs = hsSum * iw;
+    const verge = [vr * iw, vg * iw, vb * iw];
+    const hillC = [hr * iw, hg * iw, hb * iw];
+    const n1 = vfRallyeNoise2(wx, wy), n2 = vfRallyeNoise2(wx * 2.4 + 97, wy * 2.4 - 41);
+    const nC = vfRallyeNoise2(wx * 1.9, wy * 1.9) - 0.5;
+    const bankTop = (1.15 + 0.90 * snow) * (0.75 + 0.5 * n1);
+    let wz;
+    if (eMin <= 3.2) {
+      wz = Math.min(zBase, minNearRoadZ < Infinity ? minNearRoadZ : zBase) - 1.25;
+    } else if (eMin <= 6.2) {
+      const u = vfRallyeSmooth((eMin - 3.2) / 3.0);
+      wz = (zBase - 1.25) + (1.25 + bankTop) * u;
+      if (eMin < 4.6 && minNearRoadZ < Infinity && wz > minNearRoadZ - 0.35) {
+        wz = minNearRoadZ - 0.35;
+      }
+    } else {
+      const tH = Math.min(1, (eMin - 6.2) / 58.0);
+      const hill = (3.6 + 14.5 * n1 + 3.4 * (n2 - 0.5)) * hs * Math.pow(tH, 1.05);
+      wz = zBase + bankTop * (1 - 0.30 * tH) + hill;
+    }
+    const tCol = vfRallyeSmooth((eMin - 6.5) / 7.5);
+    // Kalibrierte Makro-Biomtoenung um ~1.0 (echte PBR-Albedos liegen in wiese.webp/schnee.webp/fels.webp).
+    const hTint = vfRallyeNoise2(wx * 0.22 + 31.0, wy * 0.22 - 19.0) - 0.5;
+    const lushK = 1.0 + nC * 0.08 + hTint * 0.14;
+    const vrN = Math.max(0.18, verge[0] + verge[1] + verge[2]);
+    const hrN = Math.max(0.18, hillC[0] + hillC[1] + hillC[2]);
+    const vBaseR = snow > 0.5 ? 0.99 : Math.max(0.76, Math.min(1.16, 0.96 + ((verge[0] / vrN) - 0.31) * 0.85));
+    const vBaseG = snow > 0.5 ? 1.00 : Math.max(0.78, Math.min(1.14, 0.98 + ((verge[1] / vrN) - 0.40) * 0.72));
+    const vBaseB = snow > 0.5 ? 1.03 : Math.max(0.70, Math.min(1.12, 0.94 + ((verge[2] / vrN) - 0.23) * 0.75));
+    const hBaseR = snow > 0.5 ? 0.97 : Math.max(0.76, Math.min(1.14, 0.95 + ((hillC[0] / hrN) - 0.30) * 0.72));
+    const hBaseG = snow > 0.5 ? 0.99 : Math.max(0.78, Math.min(1.12, 0.97 + ((hillC[1] / hrN) - 0.39) * 0.65));
+    const hBaseB = snow > 0.5 ? 1.03 : Math.max(0.70, Math.min(1.12, 0.93 + ((hillC[2] / hrN) - 0.24) * 0.65));
+    const ditchAO = eMin < 7.8 ? (0.80 + 0.20 * vfRallyeSmooth((eMin - 3.6) / 4.2)) : 1.0;
+    const r = vfRallyeMixNum(vBaseR, hBaseR, tCol) * (snow > 0.5 ? 1.0 : lushK);
+    const g = vfRallyeMixNum(vBaseG, hBaseG, tCol) * (snow > 0.5 ? 1.0 : (1.0 + nC * 0.06 + hTint * 0.10));
+    const b = vfRallyeMixNum(vBaseB, hBaseB, tCol) * (snow > 0.5 ? 1.0 : (1.0 + nC * 0.05 + hTint * 0.08));
+    const sx = vfRallyeMixNum(snow * 0.16, 0.0, tCol);
+    const sy = 0.0;
+    return { x: wx, y: wz, z: wy, eMin, u: wx * 0.085, v: wy * 0.085, r, g, b, sx, sy, snow, tCol, ditchAO };
+  }
+
   function vfRallyeBodenH(R, x, y) {
     const o = vfRallyeProj(R, x, y);
     if (!o) return 0;
-    const pVirt = { z: o.pz, camber: o.camber, halb: o.halb };
-    return vfRallyeProfilZ(pVirt, o.quer, x, y, o.mix);
+    if (Math.abs(o.quer) <= o.halb + 3.6) {
+      const pVirt = { z: o.pz, camber: o.camber, halb: o.halb };
+      return vfRallyeProfilZ(pVirt, o.quer, x, y, o.mix);
+    }
+    return vfRallyeLandSample(R, x, y).y;
   }
 
   function vfRallyeHz(x, y, hDeg) {
@@ -716,11 +1017,18 @@
     }
   }
 
-  // ---- WebGL Texturen, Shader & Gestreamte Chunks ----
-  function vfRallyeWebpTexLaden(gl, url, repeat, mip, cb) {
+  // ---- WebGL Texturen, PBR-Shader & Gestreamte Chunks ----
+  const VF_RALLYE_TER_FLOATS = 19;
+  const VF_RALLYE_TEX_BASES = ['asphalt', 'schotter', 'erde', 'schnee', 'eis', 'matsch'];
+  const VF_RALLYE_TEX_PFAD = 'img/tex/rallye/';
+
+  function vfRallyeWebpTexLaden(gl, url, repeat, mip, cb, opts) {
     const tex = gl.createTexture();
+    const ph = (opts && opts.placeholder) ? opts.placeholder : [128, 128, 128, 210];
     gl.bindTexture(gl.TEXTURE_2D, tex);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([220, 220, 220, 255]));
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(ph));
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, repeat ? gl.REPEAT : gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, repeat ? gl.REPEAT : gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
@@ -730,12 +1038,24 @@
     img.onload = () => {
       if (gl.isContextLost()) return;
       gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, repeat ? gl.REPEAT : gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, repeat ? gl.REPEAT : gl.CLAMP_TO_EDGE);
       if (mip) {
         gl.generateMipmap(gl.TEXTURE_2D);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+        const anisoReq = opts && opts.aniso;
+        if (anisoReq > 1) {
+          const an = gl.getExtension('EXT_texture_filter_anisotropic')
+            || gl.getExtension('WEBKIT_EXT_texture_filter_anisotropic')
+            || gl.getExtension('MOZ_EXT_texture_filter_anisotropic');
+          if (an) {
+            const maxA = gl.getParameter(an.MAX_TEXTURE_MAX_ANISOTROPY_EXT) || 1;
+            gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(maxA, anisoReq));
+          }
+        }
       } else {
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
       }
@@ -748,47 +1068,214 @@
 
   function vfRallyeTerrainProg(gl, qual) {
     const p = gl.createProgram();
-    const vs = 'attribute vec3 p; attribute vec2 uv; attribute vec3 n; attribute vec3 c; attribute vec2 sp;'
+    // Streng <= 8 WebGL1-Attribute (7), <= 8 Varyings (7) und <= 8 Sampler (7 + 1 Schattenmap = 8).
+    const vs = 'attribute vec3 p; attribute vec2 uv; attribute vec3 n; attribute vec3 c; attribute vec2 sp; attribute vec4 mt; attribute vec2 tg;'
       + 'uniform mat4 m; uniform vec3 aug;' + (qual ? 'uniform mat4 schM;' : '')
-      + 'varying vec2 vuv; varying vec3 vn; varying vec3 vc; varying vec2 vsp2; varying vec3 vv; varying float vd; varying float vsd;'
-      + (qual ? 'varying vec3 vsp;' : '')
-      + 'void main(){ gl_Position = m * vec4(p, 1.0); vuv = uv; vn = n; vc = c; vsp2 = sp; vv = aug - p; vd = gl_Position.w;'
-      + (qual ? ' vsp = (schM * vec4(p, 1.0)).xyz * 0.5 + 0.5;' : '')
-      + ' vec2 dd = p.xz - aug.xz; vsd = max(dot(dd, vec2(0.8137, 0.5812)), 0.0) * inversesqrt(dot(dd, dd) + 0.0001); }';
+      + 'varying vec4 vUv4; varying vec3 vN; varying vec3 vC; varying vec4 vSpTg; varying vec4 vMt; varying vec4 vV;'
+      + (qual ? 'varying vec4 vsp;' : 'varying float vSd;')
+      + 'void main(){'
+      + ' gl_Position = m * vec4(p, 1.0);'
+      + ' vUv4 = vec4(uv, p.xz * 0.085);'
+      + ' vN = n; vC = c; vSpTg = vec4(sp, tg); vMt = mt;'
+      + ' vV = vec4(aug - p, gl_Position.w);'
+      + ' vec2 dd = p.xz - aug.xz;'
+      + ' float sd = max(dot(dd, vec2(0.8137, 0.5812)), 0.0) * inversesqrt(dot(dd, dd) + 0.0001);'
+      + (qual ? ' vsp = vec4((schM * vec4(p, 1.0)).xyz * 0.5 + 0.5, sd);' : ' vSd = sd;')
+      + ' }';
     const fs = 'precision mediump float;\n'
       + '#ifdef GL_FRAGMENT_PRECISION_HIGH\n#define HP highp\n#else\n#define HP mediump\n#endif\n'
-      + 'varying HP vec2 vuv; varying vec3 vn; varying vec3 vc; varying vec2 vsp2; varying vec3 vv; varying float vd; varying float vsd;'
-      + (qual ? 'varying HP vec3 vsp; uniform sampler2D sch; uniform float schatt; uniform HP float bias; uniform HP float biasPixel;' : '')
-      + 'uniform sampler2D tx; uniform vec3 nebel; uniform vec3 dunst; uniform vec3 sonne; uniform float maske; uniform float regen;'
+      + 'varying HP vec4 vUv4; varying vec3 vN; varying vec3 vC; varying vec4 vSpTg; varying vec4 vMt; varying vec4 vV;'
+      + (qual ? 'varying HP vec4 vsp; uniform sampler2D sch; uniform float schatt; uniform HP float bias; uniform HP float biasPixel;' : 'varying float vSd;')
+      + 'uniform sampler2D uTexA; uniform sampler2D uNormA;'
+      + 'uniform sampler2D uTexB; uniform sampler2D uNormB;'
+      + 'uniform sampler2D uTexLand; uniform sampler2D uNormLand;'
+      + 'uniform sampler2D uTexRock;'
+      + 'uniform float uLandMode; uniform float uHasB; uniform float uSnowSlot;'
+      + 'uniform vec3 nebel; uniform vec3 dunst; uniform vec3 sonne; uniform float maske; uniform float regen;'
       + (qual ? 'HP float schTiefe(HP vec4 v){ return dot(v, vec4(1.0, 1.0/255.0, 1.0/65025.0, 1.0/16581375.0)); }' + vfSchattenWeichGlsl() : '')
+      + 'float rHash(HP vec2 q){ return fract(sin(dot(q, vec2(127.1, 311.7))) * 43758.5453); }'
+      + 'float rNoise(HP vec2 q){ HP vec2 i = floor(q); HP vec2 f = fract(q); f = f * f * (3.0 - 2.0 * f);'
+      + ' return mix(mix(rHash(i), rHash(i + vec2(1.0, 0.0)), f.x), mix(rHash(i + vec2(0.0, 1.0)), rHash(i + vec2(1.0, 1.0)), f.x), f.y); }'
+      + 'vec3 rNormWorld(vec3 tn, vec3 Ng, vec3 T, vec3 BUp, float str){'
+      + ' vec3 t = tn * 2.0 - 1.0; t.xy *= str;'
+      + ' return normalize(t.x * T + t.y * BUp + t.z * Ng); }'
       + 'void main(){'
-      + ' float d1 = texture2D(tx, vuv).r - 0.5; float d2 = texture2D(tx, vuv * 0.27 + 0.37).g - 0.5;'
-      + ' vec3 col = vc * (1.0 + (d1 * 0.72 + d2 * 0.48) * vsp2.y) * (1.0 - 0.18 * regen);'
-      + ' vec3 N = normalize(vn); vec3 L = normalize(vec3(0.35, 0.9, 0.25)); vec3 V = normalize(vv);'
-      + ' float diff = 0.44 + 0.64 * max(dot(N, L), 0.0);'
-      + ' vec3 c = col * diff * sonne;'
-      + ' float gEff = clamp(vsp2.x + regen * (0.28 + 0.24 * vsp2.x), 0.0, 0.88);'
-      + ' if (gEff > 0.02) {'
-      + '   float fres = pow(1.0 - max(dot(N, V), 0.0), 4.0);'
-      + '   vec3 H = normalize(L + V); float nh = pow(max(dot(N, H), 0.0), 28.0);'
-      + '   c += mix(nebel, vec3(0.88, 0.93, 1.0), 0.55) * (gEff * fres * 0.42) + vec3(1.0, 0.98, 0.92) * (gEff * nh * 0.45);'
+      + ' vec3 Ng = normalize(vN);'
+      + ' float slope = 1.0 - clamp(Ng.y, 0.0, 1.0);'
+      + ' HP vec2 wUv = vUv4.zw;'
+      + ' HP vec2 wUv1 = wUv * 1.15;'
+      + ' HP vec2 wUv2 = mat2(0.80, -0.60, 0.60, 0.80) * (wUv * 0.27) + vec2(0.37, 0.71);'
+      + ' float distFade = clamp((vV.w - 32.0) / 150.0, 0.0, 0.65);'
+      + ' float mN = rNoise(wUv * 1.85);'
+      + ' float mN2 = rNoise(wUv * 0.62 + 13.7);'
+      + ' vec3 refZ = abs(Ng.z) > 0.9 ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 0.0, 1.0);'
+      + ' vec3 Tw = normalize(cross(Ng, refZ));'
+      + ' vec3 BwUp = normalize(cross(Ng, Tw));'
+      + ' vec3 alb = vec3(0.4); vec3 nTex = vec3(0.5, 0.5, 1.0); float rough = 0.82; float hgt = 0.5;'
+      + ' float snowEff = 0.0; float nStr = 1.0; float roadH = 0.5; float wetSusc = 0.55; float aoVert = 1.0;'
+      + ' vec3 Tuse = Tw; vec3 Buse = BwUp;'
+      + ' if (uLandMode > 0.5) {'
+      + '   float snowCov = clamp(vMt.y, 0.0, 1.0);'
+      + '   aoVert = clamp(vMt.w, 0.72, 1.0);'
+      + '   vec4 g1 = texture2D(uTexLand, wUv1); vec4 g2 = texture2D(uTexLand, wUv2);'
+      + '   vec4 gn1 = texture2D(uNormLand, wUv1); vec4 gn2 = texture2D(uNormLand, wUv2);'
+      + '   float gMix = clamp(0.28 + distFade * 0.44 + (mN - 0.5) * 0.30, 0.08, 0.78);'
+      + '   vec3 gTint = mix(vec3(0.84, 0.90, 0.80), vec3(1.12, 1.04, 0.82), smoothstep(0.25, 0.80, mN2));'
+      + '   alb = mix(g1.rgb, g2.rgb, gMix) * gTint;'
+      + '   rough = mix(g1.a, g2.a, gMix);'
+      + '   nTex = mix(gn1.rgb, gn2.rgb, gMix * 0.75);'
+      + '   hgt = mix(gn1.a, gn2.a, gMix);'
+      + '   nStr = 1.12;'
+      + '   if (snowCov > 0.01) {'
+      + '     vec4 s1 = texture2D(uTexB, wUv1 * 0.90); vec4 s2 = texture2D(uTexB, wUv2 * 1.15);'
+      + '     vec4 sn1 = texture2D(uNormB, wUv1 * 0.90); vec4 sn2 = texture2D(uNormB, wUv2 * 1.15);'
+      + '     float sMix = clamp(0.32 + distFade * 0.40 + (mN - 0.5) * 0.25, 0.10, 0.76);'
+      + '     vec3 sAlb = mix(s1.rgb, s2.rgb, sMix) * 0.91;'
+      + '     float sR = mix(s1.a, s2.a, sMix);'
+      + '     vec3 sN = mix(sn1.rgb, sn2.rgb, sMix * 0.75);'
+      + '     float sH = mix(sn1.a, sn2.a, sMix);'
+      + '     float sMask = smoothstep(0.05, 0.95, snowCov + (sH - hgt) * 0.30 - slope * 0.48 + (mN - 0.5) * 0.18);'
+      + '     alb = mix(alb, sAlb, sMask); rough = mix(rough, sR, sMask); nTex = mix(nTex, sN, sMask); hgt = mix(hgt, sH, sMask);'
+      + '     snowEff = sMask; nStr = mix(1.12, 1.18, sMask);'
+      + '   }'
+      + '   float rkMask = smoothstep(0.032, 0.15, slope + (mN - 0.5) * 0.065 + (mN2 - 0.5) * 0.05);'
+      + '   if (rkMask > 0.01) {'
+      + '     vec4 r1 = texture2D(uTexA, wUv1 * 0.85); vec4 r2 = texture2D(uTexA, wUv2 * 1.05);'
+      + '     vec4 rn1 = texture2D(uNormA, wUv1 * 0.85); vec4 rn2 = texture2D(uNormA, wUv2 * 1.05);'
+      + '     float rMix = clamp(0.30 + distFade * 0.38, 0.10, 0.70);'
+      + '     vec3 rAlb = mix(r1.rgb, r2.rgb, rMix) * (0.86 + 0.28 * mN2);'
+      + '     float rR = mix(r1.a, r2.a, rMix);'
+      + '     vec3 rN = mix(rn1.rgb, rn2.rgb, rMix * 0.65);'
+      + '     float rH = mix(rn1.a, rn2.a, rMix);'
+      + '     float rkEff = clamp(smoothstep(0.05, 0.88, rkMask + (rH - hgt) * 0.38) * (1.0 - snowEff * 0.42), 0.0, 1.0);'
+      + '     alb = mix(alb, rAlb, rkEff); rough = mix(rough, rR, rkEff); nTex = mix(nTex, rN, rkEff); hgt = mix(hgt, rH, rkEff);'
+      + '     snowEff *= (1.0 - rkEff * 0.85); nStr = mix(nStr, 1.55, rkEff);'
+      + '   }'
+      + '   wetSusc = mix(0.45, 0.14, snowEff);'
+      + ' } else {'
+      + '   HP vec2 rUv = vUv4.xy;'
+      + '   HP vec2 rUvM = rUv * vec2(0.47, 0.31) + vec2(0.29, 0.63);'
+      + '   vec3 t0 = vec3(vSpTg.z, 0.0, vSpTg.w);'
+      + '   vec3 Tr = normalize(t0 - Ng * dot(t0, Ng) + vec3(0.0001, 0.0, 0.0));'
+      + '   vec3 BrUp = normalize(cross(Tr, Ng));'
+      + '   float roadW = clamp(vMt.x, 0.0, 1.0);'
+      + '   float bT = clamp(vMt.y, 0.0, 1.0);'
+      + '   float rutW = clamp(vMt.z, 0.0, 1.0);'
+      + '   float snowW = clamp(vMt.w, 0.0, 1.0);'
+      + '   vec4 a1 = texture2D(uTexA, rUv); vec4 an1 = texture2D(uNormA, rUv);'
+      + '   vec4 a2 = texture2D(uTexA, rUvM);'
+      + '   vec3 rdAlb = a1.rgb * (0.88 + 0.24 * dot(a2.rgb, vec3(0.333)) + (mN2 - 0.5) * 0.10);'
+      + '   float rdR = a1.a; vec3 rdN = an1.rgb; roadH = an1.a;'
+      + '   if (uHasB > 0.5 && bT > 0.005) {'
+      + '     vec4 b1 = texture2D(uTexB, rUv); vec4 bn1 = texture2D(uNormB, rUv);'
+      + '     vec4 b2 = texture2D(uTexB, rUvM);'
+      + '     vec3 bAlb = b1.rgb * (0.88 + 0.24 * dot(b2.rgb, vec3(0.333)) + (mN2 - 0.5) * 0.10);'
+      + '     float bH = bn1.a;'
+      + '     float bEff = smoothstep(0.04, 0.96, bT + (bH - roadH) * 0.34 + (mN - 0.5) * 0.18);'
+      + '     rdAlb = mix(rdAlb, bAlb, bEff); rdR = mix(rdR, b1.a, bEff); rdN = mix(rdN, bn1.rgb, bEff); roadH = mix(roadH, bH, bEff);'
+      + '   }'
+      + '   if (snowW > 0.25) rdAlb = mix(rdAlb, rdAlb * 0.93, snowW * 0.65);'
+      + '   rdAlb *= (1.0 - 0.13 * rutW);'
+      + '   rdR = clamp(rdR - 0.12 * rutW, 0.07, 0.97);'
+      + '   float lineM = smoothstep(0.925, 0.962, vSpTg.y) * smoothstep(0.28, 0.66, roadH + 0.14);'
+      + '   rdAlb = mix(rdAlb, vec3(0.82, 0.81, 0.76), lineM * 0.80);'
+      + '   rdR = mix(rdR, 0.74, lineM * 0.55);'
+      + '   alb = rdAlb; rough = rdR; nTex = rdN; hgt = roadH; snowEff = snowW; nStr = mix(1.38, 1.15, snowW);'
+      + '   Tuse = Tr; Buse = BrUp; wetSusc = clamp(0.38 + vSpTg.x * 0.85, 0.20, 1.0);'
+      + '   if (roadW < 0.995) {'
+      + '     vec4 l1 = texture2D(uTexLand, wUv1); vec4 l2 = texture2D(uTexLand, wUv2);'
+      + '     vec4 ln1 = texture2D(uNormLand, wUv1); vec4 ln2 = texture2D(uNormLand, wUv2);'
+      + '     float lMix = clamp(0.28 + distFade * 0.42 + (mN - 0.5) * 0.28, 0.08, 0.76);'
+      + '     vec3 lAlb = mix(l1.rgb, l2.rgb, lMix) * (0.90 + 0.20 * mN2);'
+      + '     float lR = mix(l1.a, l2.a, lMix); vec3 lN = mix(ln1.rgb, ln2.rgb, lMix * 0.75); float lH = mix(ln1.a, ln2.a, lMix);'
+      + '     float lSnow = 0.0;'
+      + '     if (uSnowSlot > 2.5 && uSnowSlot < 3.5) {'
+      + '       lAlb *= 0.92; lSnow = 1.0;'
+      + '     } else if (uSnowSlot > 0.5 && uSnowSlot < 2.5 && snowW > 0.02) {'
+      + '       vec4 snA = (uSnowSlot < 1.5) ? texture2D(uTexA, wUv1 * 0.92) : texture2D(uTexB, wUv1 * 0.92);'
+      + '       vec4 snN = (uSnowSlot < 1.5) ? texture2D(uNormA, wUv1 * 0.92) : texture2D(uNormB, wUv1 * 0.92);'
+      + '       float sm = smoothstep(0.08, 0.92, snowW + (snN.a - lH) * 0.28 + (mN - 0.5) * 0.16);'
+      + '       lAlb = mix(lAlb, snA.rgb * 0.92, sm); lR = mix(lR, snA.a, sm); lN = mix(lN, snN.rgb, sm); lH = mix(lH, snN.a, sm);'
+      + '       lSnow = sm;'
+      + '     } else if (uSnowSlot > 3.5 && snowW > 0.04) {'
+      + '       float sm = smoothstep(0.12, 0.90, snowW + (mN - 0.5) * 0.22);'
+      + '       lAlb = mix(lAlb, vec3(0.84, 0.88, 0.93), sm * 0.88); lR = mix(lR, 0.58, sm); lSnow = sm;'
+      + '     }'
+      + '     if (slope > 0.05 && roadW < 0.72) {'
+      + '       vec4 rk = texture2D(uTexRock, wUv1 * 0.90);'
+      + '       float rkE = smoothstep(0.05, 0.22, slope + (mN - 0.5) * 0.07) * (1.0 - roadW * 0.78) * (1.0 - lSnow * 0.55);'
+      + '       lAlb = mix(lAlb, rk.rgb * (0.88 + 0.24 * mN2), rkE); lR = mix(lR, rk.a, rkE);'
+      + '     }'
+      + '     float edgeMix = smoothstep(0.05, 0.95, roadW + (roadH - lH) * 0.32 + (mN - 0.5) * 0.14);'
+      + '     alb = mix(lAlb, rdAlb, edgeMix); rough = mix(lR, rdR, edgeMix); hgt = mix(lH, roadH, edgeMix);'
+      + '     vec3 NwL = rNormWorld(lN, Ng, Tw, BwUp, mix(1.05, 1.15, lSnow));'
+      + '     vec3 NwR = rNormWorld(rdN, Ng, Tr, BrUp, nStr);'
+      + '     vec3 Nbl = normalize(mix(NwL, NwR, edgeMix));'
+      + '     Tuse = vec3(0.0); Buse = Nbl;'
+      + '     snowEff = mix(lSnow, snowW, edgeMix);'
+      + '     wetSusc = mix(mix(0.42, 0.12, lSnow), wetSusc, edgeMix);'
+      + '   }'
       + ' }'
+      + ' vec3 N = (length(Tuse) > 0.5) ? rNormWorld(nTex, Ng, Tuse, Buse, nStr) : Buse;'
+      + ' vec3 col = alb * vC * aoVert;'
+      // Dynamische Regennaesse & organische Pfuetzen (kein Schnee-Verdunkeln)
+      + ' float pNoise = rNoise(wUv * 2.1 + 5.3) * 0.65 + rNoise(wUv * 5.7 - 3.1) * 0.35;'
+      + ' float isRd = clamp(vMt.x, 0.0, 1.0);'
+      + ' float rutP = (uLandMode < 0.5) ? vMt.z : 0.0;'
+      + ' float wetMask = regen * (1.0 - snowEff * 0.85);'
+      + ' float puddle = smoothstep(0.56 - rutP * 0.16 - isRd * 0.04, 0.72 - rutP * 0.12, pNoise + (0.5 - hgt) * 0.25) * wetMask * (0.28 + 0.72 * isRd);'
+      + ' col *= (1.0 - wetMask * 0.24 * wetSusc - puddle * 0.14);'
+      + ' rough = mix(rough, max(0.09, rough * 0.42), wetMask * 0.75);'
+      + ' rough = mix(rough, 0.055, puddle);'
+      + ' N = normalize(mix(N, Ng, puddle * 0.90));'
+      // Gerichtetes Sonnenlicht + Himmel-/Boden-Hemisphaere + Schattenmap
+      + ' vec3 L = normalize(vec3(0.35, 0.90, 0.25));'
+      + ' vec3 V = normalize(vV.xyz);'
+      + ' vec3 H = normalize(L + V);'
+      + ' float ndl = max(dot(N, L), 0.0);'
+      + ' float wrapN = clamp((dot(N, L) + 0.24) / 1.24, 0.0, 1.0);'
+      + ' float diffT = mix(ndl, wrapN, snowEff * 0.42 + (1.0 - isRd) * 0.18);'
+      + ' float shF = 1.0;'
       + (qual ? ' if (schatt > 0.5 && vsp.x > 0.0 && vsp.x < 1.0 && vsp.y > 0.0 && vsp.y < 1.0 && vsp.z > 0.0 && vsp.z <= 1.0) {'
-        + ' HP float b = vsp.z - bias; float s = ' + vfSchattenWeich('biasPixel', 2.4) + '; c *= mix(1.0, 0.44, s); }' : '')
-      + ' float f = clamp((vd - 260.0) / 1450.0, 0.0, 1.0);'
-      + ' c = mix(c, mix(nebel, dunst, vsd * vsd), f);'
+        + ' HP float sBias = max(bias * 2.2, bias * 5.0 * (1.0 - max(dot(Ng, L), 0.0)));'
+        + ' HP float b = vsp.z - sBias; float s = ' + vfSchattenWeich('biasPixel', 2.4) + '; shF = mix(1.0, 0.46, s); }' : '')
+      + ' vec3 skyAmb = mix(nebel, vec3(0.76, 0.86, 1.0), 0.52);'
+      + ' vec3 hemi = mix(vec3(0.30, 0.32, 0.33), skyAmb * 0.90, 0.5 + 0.5 * N.y);'
+      + ' vec3 lit = col * (hemi * 0.54 + sonne * (diffT * 0.78 * shF));'
+      // Rauheitsgesteuertes Specular + Fresnel-Himmelreflexion (Pfuetzen/Eis/feuchter Asphalt)
+      + ' float smoothK = 1.0 - rough;'
+      + ' float specPow = 6.0 + smoothK * smoothK * 110.0;'
+      + ' float specStr = (0.04 + 0.56 * smoothK * smoothK) * mix(0.65, 1.0, isRd);'
+      + ' float nh = max(dot(N, H), 0.0);'
+      + ' float spec = pow(nh, specPow) * specStr * shF * (0.25 + 0.75 * ndl);'
+      + ' float fres = pow(1.0 - max(dot(N, V), 0.0), 4.0);'
+      + ' float reflStr = (0.03 + 0.62 * smoothK * smoothK + puddle * 0.68) * mix(0.45, 1.0, isRd + snowEff * 0.20);'
+      + ' lit += sonne * vec3(1.0, 0.97, 0.90) * spec + skyAmb * (fres * reflStr * 0.48);'
+      // Feines Schneekristall-Glitzern im direkten Sonnenlicht (keine grossen Pixelquadrate)
+      + ' if (snowEff > 0.35 && isRd < 0.8) {'
+      + '   float spk = step(0.985, rHash(floor(wUv * 380.0) + floor(V.xz * 48.0))) * ndl * shF * snowEff;'
+      + '   lit += sonne * spk * 0.24;'
+      + ' }'
+      + ' float fog = clamp((vV.w - 260.0) / 1450.0, 0.0, 1.0);'
+      + ' float sd = ' + (qual ? 'vsp.w' : 'vSd') + ';'
+      + ' lit = mix(lit, mix(nebel, dunst, sd * sd), fog);'
+      + ' float gEff = clamp(vSpTg.x + puddle * 0.75 + wetMask * 0.30, 0.0, 0.90);'
       + ' float aOut = maske > 0.0 ? 1.0 - clamp(gEff * maske, 0.0, 0.32) : 1.0;'
-      + ' gl_FragColor = vec4(c, aOut); }';
+      + ' gl_FragColor = vec4(lit, aOut); }';
     gl.attachShader(p, vfShader(gl, gl.VERTEX_SHADER, vs));
     gl.attachShader(p, vfShader(gl, gl.FRAGMENT_SHADER, fs));
     gl.linkProgram(p);
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
     const u = {};
-    ['m', 'aug', 'tx', 'nebel', 'dunst', 'sonne', 'maske', 'regen', 'schM', 'sch', 'schatt', 'bias', 'biasPixel'].forEach((k) => { u[k] = gl.getUniformLocation(p, k); });
+    ['m', 'aug', 'uTexA', 'uNormA', 'uTexB', 'uNormB', 'uTexLand', 'uNormLand', 'uTexRock',
+      'uLandMode', 'uHasB', 'uSnowSlot', 'nebel', 'dunst', 'sonne', 'maske', 'regen',
+      'schM', 'sch', 'schatt', 'bias', 'biasPixel'].forEach((k) => { u[k] = gl.getUniformLocation(p, k); });
     return {
       p, u, qual,
       ap: gl.getAttribLocation(p, 'p'), auv: gl.getAttribLocation(p, 'uv'),
-      an: gl.getAttribLocation(p, 'n'), ac: gl.getAttribLocation(p, 'c'), asp: gl.getAttribLocation(p, 'sp'),
+      an: gl.getAttribLocation(p, 'n'), ac: gl.getAttribLocation(p, 'c'),
+      asp: gl.getAttribLocation(p, 'sp'), amt: gl.getAttribLocation(p, 'mt'),
+      atg: gl.getAttribLocation(p, 'tg'),
       pv: new Float32Array(16), schM16: new Float32Array(16),
     };
   }
@@ -821,68 +1308,104 @@
     let prog = null;
     try { prog = vfRallyeTerrainProg(gl, !!qual); }
     catch (e) { prog = vfRallyeTerrainProg(gl, false); }
+    const aniso = qual ? 8 : 4;
+    const loadPair = (base, albPh) => ({
+      alb: vfRallyeWebpTexLaden(gl, VF_RALLYE_TEX_PFAD + base + '.webp', true, true, null, { placeholder: albPh, aniso }),
+      nrm: vfRallyeWebpTexLaden(gl, VF_RALLYE_TEX_PFAD + base + '_n.webp', true, true, null, { placeholder: [128, 128, 255, 128], aniso }),
+    });
+    const texSurf = VF_RALLYE_TEX_BASES.map((base, i) => {
+      const s = VF_RALLYE_SURFACES[i] || VF_RALLYE_SURFACES[1];
+      const ph = [Math.round(s.roadCol[0] * 255), Math.round(s.roadCol[1] * 255), Math.round(s.roadCol[2] * 255), Math.round((1 - s.glanz * 0.5) * 255)];
+      return loadPair(base, ph);
+    });
+    const texWiese = loadPair('wiese', [72, 92, 42, 220]);
+    const texFels = loadPair('fels', [84, 83, 79, 205]);
     return {
       gl,
       prog,
       baumProg: vfRallyeBaumProg(gl),
-      texKies: vfRallyeWebpTexLaden(gl, 'img/tex/kies.webp', true, true),
+      texSurf,
+      texWiese,
+      texFels,
+      texKies: texSurf[1].alb,
       texBaum: vfRallyeWebpTexLaden(gl, 'img/baeume/lowpoly/baum.webp', false, true),
     };
   }
 
-  // Querschnitts-Band je Stuetzpunkt (15 Spalten):
-  //   0:-66  1:-28  2:-(h+5.0)  3:-(h+2.2)  4:-(h+1.0)  5:-h  6:-0.44h  7:0  8:+0.44h  9:+h  10:+(h+1.0)  11:+(h+2.2)  12:+(h+5.0)  13:+28  14:+66
-  function vfRallyeRowVerts(p, sA, sB, baseBlend) {
+  // Schmaler, knickfreier Querschnitts-Streifen je Stuetzpunkt (15 Spalten, max |q| = h+5.8 < R_min = 17.6):
+  //   0:-(h+5.8 Schuerze)  1:-(h+5.0)  2:-(h+3.6)  3:-(h+2.4)  4:-(h+1.0)  5:-h  6:-0.44h  7:0  8:+0.44h  9:+h  10:+(h+1.0)  11:+(h+2.4)  12:+(h+3.6)  13:+(h+5.0)  14:+(h+5.8 Schuerze)
+  function vfRallyeRowVerts(p, sA, sB, baseBlend, chSurfA, chSurfB) {
     const h = p.halb;
-    const qs = [-66, -28, -(h + 5.0), -(h + 2.2), -(h + 1.0), -h, -0.44 * h, 0, 0.44 * h, h, h + 1.0, h + 2.2, h + 5.0, 28, 66];
+    const qs = [-(h + 5.8), -(h + 5.0), -(h + 3.6), -(h + 2.4), -(h + 1.0), -h, -0.44 * h, 0, 0.44 * h, h, h + 1.0, h + 2.4, h + 3.6, h + 5.0, h + 5.8];
     const out = new Array(qs.length);
+    const cA = chSurfA || sA, cB = chSurfB || sB;
     const inTrans = sA !== sB && baseBlend > 0.002 && baseBlend < 0.998;
     const mixGeom = vfRallyeSurfMix(sA, sB, baseBlend);
     const midEnv = inTrans ? Math.sin(baseBlend * Math.PI) : 0;
+    const tanC = Math.tan(p.camber || 0);
+    const tx = p.nx, tz = p.ny;
     for (let j = 0; j < qs.length; j++) {
       const q = qs[j];
       const wx = p.x + p.nx * q, wy = p.y + p.ny * q;
-      const wz = vfRallyeProfilZ(p, q, wx, wy, mixGeom);
+      const isSkirt = (j === 0 || j === 14);
+      const sg = q >= 0 ? 1 : -1;
+      const wz = isSkirt
+        ? (p.z + sg * h * tanC - (mixGeom.snowBank > 0.5 ? 0.25 : 0.55))
+        : vfRallyeProfilZ(p, q, wx, wy, mixGeom);
+      let vb = baseBlend;
       let mix = mixGeom;
       if (inTrans) {
         const p1 = vfRallyeNoise2(wx * 0.55 + 17, wy * 0.55 - 29) - 0.5;
         const p2 = vfRallyeNoise2(wx * 2.1 - 11, wy * 2.1 + 7) - 0.5;
         const laneBias = (j === 6 || j === 8) ? 0.14 : (j <= 2 || j >= 12) ? -0.10 : 0.0;
-        const vb = vfRallyeSmooth(Math.max(0, Math.min(1, baseBlend + (p1 * 0.55 + p2 * 0.28 + laneBias) * midEnv)));
+        vb = vfRallyeSmooth(Math.max(0, Math.min(1, baseBlend + (p1 * 0.55 + p2 * 0.28 + laneBias) * midEnv)));
         mix = vfRallyeSurfMix(sA, sB, vb);
       }
-      const u = q * 0.085, v = p.s * VF_RALLYE_MASSSTAB * 0.085;
-      const glMix = mix.glanz;
-      const shoulder = vfRallyeMixCol(mix.edgeCol, mix.vergeCol, 0.72);
-      let col, specX = 0.0, specY = mix.grain;
-      const n = vfRallyeNoise2(wx * 1.9, wy * 1.9) - 0.5;
-      if (j === 0 || j === 14 || j === 1 || j === 13) {
-        col = [mix.hillCol[0] * (1 + n * 0.16), mix.hillCol[1] * (1 + n * 0.16), mix.hillCol[2] * (1 + n * 0.14)];
-        specY = 0.42;
-      } else if (j === 2 || j === 12) {
-        col = mix.snowBank > 0.5
-          ? [0.92, 0.95, 0.99]
-          : [mix.vergeCol[0] * (1 + n * 0.14), mix.vergeCol[1] * (1 + n * 0.14), mix.vergeCol[2] * (1 + n * 0.12)];
-        specX = mix.snowBank * 0.12;
-        specY = 0.34;
-      } else if (j === 3 || j === 11) {
-        const k = 0.72 + 0.15 * mix.snowBank;
-        col = [mix.vergeCol[0] * k, mix.vergeCol[1] * k, mix.vergeCol[2] * k];
-        specX = 0.06;
-      } else if (j === 4 || j === 10) {
-        col = shoulder;
-        specX = glMix * 0.3;
-      } else if (j === 5 || j === 9) {
-        col = [mix.edgeCol[0], mix.edgeCol[1], mix.edgeCol[2]];
-        specX = glMix * 0.8;
-      } else if (j === 6 || j === 8) {
-        col = [mix.rutCol[0], mix.rutCol[1], mix.rutCol[2]];
-        specX = glMix * 1.10;
-      } else {
-        col = [mix.roadCol[0], mix.roadCol[1], mix.roadCol[2]];
-        specX = glMix * 0.92;
+      // Auf Chunk-Slot-Paar (cA, cB) abbilden:
+      let chBlend = 0.0;
+      if (cA !== cB) {
+        if (vb >= 0.999) chBlend = (sB === cB ? 1.0 : 0.0);
+        else if (vb <= 0.001) chBlend = (sA === cB ? 1.0 : 0.0);
+        else if (sA === cA && sB === cB) chBlend = vb;
+        else if (sA === cB && sB === cA) chBlend = 1.0 - vb;
+        else if (sB === cB) chBlend = vb;
+        else chBlend = 0.0;
       }
-      out[j] = { x: wx, y: wz, z: wy, u, v, nx: 0, ny: 1, nz: 0, r: col[0], g: col[1], b: col[2], sx: specX, sy: specY };
+      const u = q * 0.14;
+      const v = p.s * VF_RALLYE_MASSSTAB * 0.14;
+      const n = vfRallyeNoise2(wx * 1.9, wy * 1.9) - 0.5;
+      const asphaltW = (sA.id === 'asphalt' ? (1 - vb) : 0) + (sB.id === 'asphalt' ? vb : 0);
+      let roadW = 0.0, rutW = 0.0, edgeLine = 0.0, ao = 1.0;
+      let cr = 1.0 + n * 0.06, cg = 1.0 + n * 0.06, cb = 1.0 + n * 0.05;
+      let sx = mix.glanz;
+      if (j <= 2 || j >= 12) {
+        roadW = 0.0; ao = (j === 2 || j === 12) ? 0.88 : 0.94;
+        if (mix.snowBank > 0.5) { cr = 0.98; cg = 1.00; cb = 1.03; sx = mix.snowBank * 0.16; }
+        else { cr = 0.96 + n * 0.08; cg = 0.99 + n * 0.06; cb = 0.92 + n * 0.05; sx = 0.02; }
+      } else if (j === 3 || j === 11) {
+        roadW = 0.06; ao = 0.78 + 0.10 * mix.snowBank;
+        if (mix.snowBank > 0.5) { cr = 0.95; cg = 0.98; cb = 1.02; sx = 0.12; }
+        else { cr = 0.92 + n * 0.07; cg = 0.95 + n * 0.06; cb = 0.88 + n * 0.05; sx = 0.05; }
+      } else if (j === 4 || j === 10) {
+        roadW = 0.46; ao = 0.90;
+        sx = mix.glanz * 0.38;
+      } else if (j === 5 || j === 9) {
+        roadW = 1.0; ao = 0.96; edgeLine = asphaltW;
+        sx = mix.glanz * 0.85;
+      } else if (j === 6 || j === 8) {
+        roadW = 1.0; rutW = 1.0; ao = 0.98;
+        sx = mix.glanz * 1.15;
+      } else {
+        roadW = 1.0; rutW = 0.14; ao = 1.0;
+        sx = mix.glanz * 0.92;
+      }
+      out[j] = {
+        x: wx, y: wz, z: wy, u, v, nx: 0, ny: 1, nz: 0,
+        r: cr * ao, g: cg * ao, b: cb * ao,
+        sx, sy: edgeLine,
+        m0: roadW, m1: chBlend, m2: rutW, m3: mix.snowBank,
+        tx, tz,
+      };
     }
     return out;
   }
@@ -1060,15 +1583,36 @@
     const P = R.pts;
     if (i1 >= P.length) return null;
 
-    const cols = 15;
     const rows = [];
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    let chSurfA = P[i0].surfA, chSurfB = P[i0].surfB;
+    let minSnow = 1, maxSnow = 0;
     for (let i = i0; i <= i1; i++) {
       const p = P[i];
+      if (p.blend < 0.998 && p.surfA !== p.surfB) { chSurfA = p.surfA; chSurfB = p.surfB; }
+      const sAi = VF_RALLYE_SURFACES[p.surfA] || VF_RALLYE_SURFACES[1];
+      const sBi = VF_RALLYE_SURFACES[p.surfB] || sAi;
+      const sn = sAi.snowBank * (1 - p.blend) + sBi.snowBank * p.blend;
+      if (sn < minSnow) minSnow = sn;
+      if (sn > maxSnow) maxSnow = sn;
+    }
+    if (chSurfA === chSurfB && P[i1].surfB !== chSurfA) {
+      chSurfB = P[i1].surfB;
+    }
+    const chSAObj = VF_RALLYE_SURFACES[chSurfA] || VF_RALLYE_SURFACES[1];
+    const chSBObj = VF_RALLYE_SURFACES[chSurfB] || chSAObj;
+    for (let i = i0; i <= i1; i++) {
+      const p = P[i];
+      if (p.x < minX) minX = p.x;
+      if (p.x > maxX) maxX = p.x;
+      if (p.y < minY) minY = p.y;
+      if (p.y > maxY) maxY = p.y;
       const sA = VF_RALLYE_SURFACES[p.surfA] || VF_RALLYE_SURFACES[1];
       const sB = VF_RALLYE_SURFACES[p.surfB] || sA;
       const mix = vfRallyeSurfMix(sA, sB, p.blend);
-      rows.push({ verts: vfRallyeRowVerts(p, sA, sB, p.blend), p, mix });
+      rows.push({ verts: vfRallyeRowVerts(p, sA, sB, p.blend, chSAObj, chSBObj), p, mix });
     }
+    const cols = rows[0].verts.length;
     // Grob-Normalen aus benachbarten Gitterpunkten berechnen (ergibt plastische Huegel & Graeben).
     for (let r = 0; r < rows.length; r++) {
       const rM = rows[Math.max(0, r - 1)].verts, rP = rows[Math.min(rows.length - 1, r + 1)].verts;
@@ -1085,7 +1629,7 @@
       }
     }
 
-    const vLen = (rows.length - 1) * (cols - 1) * 6 * 13;
+    const vLen = (rows.length - 1) * (cols - 1) * 6 * VF_RALLYE_TER_FLOATS;
     const tArr = new Float32Array(vLen);
     let ptr = 0;
     const pushV = (v) => {
@@ -1094,6 +1638,8 @@
       tArr[ptr++] = v.nx; tArr[ptr++] = v.ny; tArr[ptr++] = v.nz;
       tArr[ptr++] = v.r; tArr[ptr++] = v.g; tArr[ptr++] = v.b;
       tArr[ptr++] = v.sx; tArr[ptr++] = v.sy;
+      tArr[ptr++] = v.m0; tArr[ptr++] = v.m1; tArr[ptr++] = v.m2; tArr[ptr++] = v.m3;
+      tArr[ptr++] = v.tx; tArr[ptr++] = v.tz;
     };
     for (let r = 0; r < rows.length - 1; r++) {
       const aRow = rows[r].verts, bRow = rows[r + 1].verts;
@@ -1106,6 +1652,13 @@
     const terBuf = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, terBuf);
     gl.bufferData(gl.ARRAY_BUFFER, tArr, gl.STATIC_DRAW);
+
+    // Sicherstellen, dass kuenftige Kehren innerhalb des Umkreises bekannt sind, bevor Props/Baeume geprueft werden.
+    let guardIt = 0;
+    while (R.curY >= minY - 90 && guardIt++ < 80) {
+      vfRallyeVorausBauen(R, R.curS + 120);
+    }
+    const chunkSegs = vfRallyeCollectSegs(R.pts, minX - 80, maxX + 80, minY - 80, maxY + 80);
 
     // Statische Deko-Props (Felsen & Leitplanken), dynamische Poller & Flatterbaender + Low-Poly-Baeume
     const propVerts = [], baumVerts = [], poller = [], baender = [];
@@ -1144,6 +1697,7 @@
     for (let r = 0; r < rows.length - 1; r++) {
       const rw = rows[r], nw = rows[r + 1];
       const p0 = rw.p, p1 = nw.p, m = rw.mix;
+      const gIdx = i0 + r;
       const dh = Math.atan2(Math.sin((p1.h - p0.h) * Math.PI / 180), Math.cos((p1.h - p0.h) * Math.PI / 180));
       const eng = Math.abs(dh) > 0.025;
       const hatPlanke = m.hasGuardrail > 0.55 || (m.hasGuardrail > 0.12 && eng && m.snowBank < 0.35 && (cid & 1) === 1);
@@ -1153,8 +1707,11 @@
         const sides = sgn !== 0 ? [sgn] : [-1, 1];
         for (let si = 0; si < sides.length; si++) {
           const sg = sides[si], qOff = sg * (p0.halb + 1.45);
-          const x0 = p0.x + p0.nx * qOff, y0 = vfRallyeProfilZ(p0, qOff, p0.x + p0.nx * qOff, p0.y + p0.ny * qOff, m), z0 = p0.y + p0.ny * qOff;
-          const x1 = p1.x + p1.nx * qOff, y1 = vfRallyeProfilZ(p1, qOff, p1.x + p1.nx * qOff, p1.y + p1.ny * qOff, nw.mix), z1 = p1.y + p1.ny * qOff;
+          const x0 = p0.x + p0.nx * qOff, z0 = p0.y + p0.ny * qOff;
+          const x1 = p1.x + p1.nx * qOff, z1 = p1.y + p1.ny * qOff;
+          if (vfRallyeMinClearance(chunkSegs, x0, z0, gIdx) < 0.65 || vfRallyeMinClearance(chunkSegs, x1, z1, gIdx) < 0.65) continue;
+          const y0 = vfRallyeProfilZ(p0, qOff, x0, z0, m);
+          const y1 = vfRallyeProfilZ(p1, qOff, x1, z1, nw.mix);
           const railCol = eng && r % 2 === 0 ? [0.85, 0.20, 0.16] : [0.76, 0.78, 0.80];
           vfRallyeQuad6(propVerts, [x0, y0 + 0.45, z0], [x1, y1 + 0.45, z1], [x1, y1 + 1.15, z1], [x0, y0 + 1.15, z0], railCol);
           if (r % 3 === 0) vfRallyeBox6(propVerts, x0, y0, z0, p0.fx, p0.fy, p0.nx, p0.ny, 0.12, 0.12, 0.60, [0.35, 0.36, 0.38], [0.30, 0.31, 0.33]);
@@ -1166,6 +1723,7 @@
         for (const sg of [-1, 1]) {
           const qOff = sg * (p0.halb + 1.25);
           const sx = p0.x + p0.nx * qOff, sz = p0.y + p0.ny * qOff;
+          if (vfRallyeMinClearance(chunkSegs, sx, sz, gIdx) < 0.65) continue;
           const sy = vfRallyeProfilZ(p0, qOff, sx, sz, m);
           const hh = isSnow ? 0.68 : 0.52;
           poller.push({
@@ -1179,12 +1737,14 @@
       if (Math.abs(dh) > 0.036 && r % 4 === 1) {
         const sg = -Math.sign(dh), qOff = sg * (p0.halb + 2.05);
         const cx = p0.x + p0.nx * qOff, cz = p0.y + p0.ny * qOff;
-        const cy = vfRallyeProfilZ(p0, qOff, cx, cz, m);
-        poller.push({
-          typ: 'chevron', s: p0.s, x: cx, y: cy, cy: cy + 1.0, z: cz,
-          fx: p0.fx, fz: p0.fy, rx: p0.nx, rz: p0.ny, hh: 0.98, rad: 0.72,
-          hit: false, vx: 0, vy: 0, vz: 0, angX: 0, angY: 0, angZ: 0, wx: 0, wy: 0, wz: 0, groundY: cy,
-        });
+        if (vfRallyeMinClearance(chunkSegs, cx, cz, gIdx) >= 0.65) {
+          const cy = vfRallyeProfilZ(p0, qOff, cx, cz, m);
+          poller.push({
+            typ: 'chevron', s: p0.s, x: cx, y: cy, cy: cy + 1.0, z: cz,
+            fx: p0.fx, fz: p0.fy, rx: p0.nx, rz: p0.ny, hh: 0.98, rad: 0.72,
+            hit: false, vx: 0, vy: 0, vz: 0, angX: 0, angY: 0, angZ: 0, wx: 0, wy: 0, wz: 0, groundY: cy,
+          });
+        }
       }
       // Rot-weisses Rallye-Flatterband in Kurven & Zuschauer-Zonen
       for (const sg of [-1, 1]) {
@@ -1195,45 +1755,53 @@
         if (willBand && r < rows.length - 2) {
           const qOff = sg * (p0.halb + 1.18);
           const bx = p0.x + p0.nx * qOff, bz = p0.y + p0.ny * qOff;
-          const by = vfRallyeProfilZ(p0, qOff, bx, bz, m);
-          if (!bandBau[sgKey]) bandBau[sgKey] = { nodes: [] };
-          bandBau[sgKey].nodes.push({
-            s: p0.s, x: bx, y: by + 0.90, z: bz, origX: bx, origY: by + 0.90, origZ: bz,
-            baseY: by, fx: p0.fx, fz: p0.fy, rx: p0.nx, rz: p0.ny,
-            vx: 0, vy: 0, vz: 0, pinned: false, postRef: null,
-          });
-          if (bandBau[sgKey].nodes.length >= 10) bandFlush(sgKey);
+          if (vfRallyeMinClearance(chunkSegs, bx, bz, gIdx) >= 0.65) {
+            const by = vfRallyeProfilZ(p0, qOff, bx, bz, m);
+            if (!bandBau[sgKey]) bandBau[sgKey] = { nodes: [] };
+            bandBau[sgKey].nodes.push({
+              s: p0.s, x: bx, y: by + 0.90, z: bz, origX: bx, origY: by + 0.90, origZ: bz,
+              baseY: by, fx: p0.fx, fz: p0.fy, rx: p0.nx, rz: p0.ny,
+              vx: 0, vy: 0, vz: 0, pinned: false, postRef: null,
+            });
+            if (bandBau[sgKey].nodes.length >= 10) bandFlush(sgKey);
+          } else if (bandBau[sgKey]) {
+            bandFlush(sgKey);
+          }
         } else if (bandBau[sgKey]) {
           bandFlush(sgKey);
         }
       }
-      // Felsen & Holzpfaehle am Rand
+      // Felsen am Rand (nie auf benachbarten Kehren oder Strassenabschnitten!)
       if (rng() < m.rockDens * 0.32 * qualMul) {
         const sg = rng() < 0.5 ? -1 : 1;
-        const qOff = sg * (p0.halb + 3.6 + rng() * 14);
+        const qOff = sg * (p0.halb + 3.8 + rng() * 14);
         const rx = p0.x + p0.nx * qOff, rz = p0.y + p0.ny * qOff;
-        const ry = vfRallyeProfilZ(p0, qOff, rx, rz, m);
         const rSz = 0.8 + rng() * 2.1;
-        const rCol = m.snowBank > 0.5 ? [0.46, 0.50, 0.56] : [0.44, 0.43, 0.40];
-        vfRallyeRock6(propVerts, rx, ry, rz, rSz, rCol);
+        const ls = vfRallyeLandSample(R, rx, rz, chunkSegs);
+        if (ls.eMin >= 3.8 + rSz) {
+          const rCol = m.snowBank > 0.5 ? [0.46, 0.50, 0.56] : [0.44, 0.43, 0.40];
+          vfRallyeRock6(propVerts, rx, ls.y, rz, rSz, rCol);
+        }
       }
-      // Gestreamte Low-Poly-Baeume sicher ausserhalb q >= halb + 5.8 (nie auf der Strecke!)
+      // Gestreamte Low-Poly-Baeume sicher ausserhalb ALLER Strassensegmente (eMin >= 6.0)
       const bAnz = Math.round((1 + m.treeDens * 3.2) * qualMul);
       for (let b = 0; b < bAnz; b++) {
         const sg = (b % 2 === 0 ? 1 : -1) * (rng() < 0.15 ? -1 : 1);
         const qOff = sg * (p0.halb + 6.0 + Math.pow(rng(), 0.72) * 52);
         const tx = p0.x + p0.nx * qOff, tz = p0.y + p0.ny * qOff;
-        const ty = vfRallyeProfilZ(p0, qOff, tx, tz, m);
         const hoehe = (7.5 + rng() * 10.5) * (0.75 + 0.45 * qualMul);
         const breite = hoehe * (0.42 + rng() * 0.18);
         const fichte = m.snowBank > 0.35 ? (rng() < 0.90) : (rng() < 0.60);
         const shade = 0.84 + rng() * 0.30;
-        const tc = [
-          Math.min(1, m.treeTint[0] * shade + m.snowBank * 0.10),
-          Math.min(1, m.treeTint[1] * shade + m.snowBank * 0.10),
-          Math.min(1, m.treeTint[2] * shade + m.snowBank * 0.12),
-        ];
-        vfRallyeBaumAdd(baumVerts, tx, ty, tz, breite, hoehe, fichte, tc);
+        const ls = vfRallyeLandSample(R, tx, tz, chunkSegs);
+        if (ls.eMin >= 6.0) {
+          const tc = [
+            Math.min(1, m.treeTint[0] * shade + m.snowBank * 0.10),
+            Math.min(1, m.treeTint[1] * shade + m.snowBank * 0.10),
+            Math.min(1, m.treeTint[2] * shade + m.snowBank * 0.12),
+          ];
+          vfRallyeBaumAdd(baumVerts, tx, ls.y, tz, breite, hoehe, fichte, tc);
+        }
       }
     }
     bandFlush('-1'); bandFlush('1');
@@ -1252,10 +1820,76 @@
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(baumVerts), gl.STATIC_DRAW);
       baumN = baumVerts.length / 8;
     }
-    return { cid, terBuf, terN: vLen / 13, propBuf, propN, baumBuf, baumN, poller, baender };
+    return { cid, minX, maxX, minY, maxY, surfA: chSurfA, surfB: chSurfB, minSnow, maxSnow, terBuf, terN: vLen / VF_RALLYE_TER_FLOATS, propBuf, propN, baumBuf, baumN, poller, baender };
+  }
+
+  // Welt-Raum-Terrain-Kachel (64x64 u, 20x20 Zellen, Halo-Normalen fuer nahtlose Kachelgrenzen).
+  function vfRallyeLandTileVerts(R, tx, ty) {
+    const N = VF_RALLYE_LAND_N, sz = VF_RALLYE_LAND_SZ, cell = sz / N;
+    const x0 = tx * sz, y0 = ty * sz, x1 = x0 + sz, y1 = y0 + sz;
+    const segs = vfRallyeCollectSegs(R.pts, x0 - VF_RALLYE_LAND_INF, x1 + VF_RALLYE_LAND_INF, y0 - VF_RALLYE_LAND_INF, y1 + VF_RALLYE_LAND_INF);
+    const stride = N + 3;
+    const grid = new Array(stride * stride);
+    for (let gz = -1; gz <= N + 1; gz++) {
+      const wy = y0 + gz * cell;
+      for (let gx = -1; gx <= N + 1; gx++) {
+        const wx = x0 + gx * cell;
+        const v = vfRallyeLandSample(R, wx, wy, segs);
+        v.nx = 0; v.ny = 1; v.nz = 0;
+        grid[(gz + 1) * stride + (gx + 1)] = v;
+      }
+    }
+    for (let gz = 0; gz <= N; gz++) {
+      for (let gx = 0; gx <= N; gx++) {
+        const c = grid[(gz + 1) * stride + (gx + 1)];
+        const cL = grid[(gz + 1) * stride + gx];
+        const cR = grid[(gz + 1) * stride + (gx + 2)];
+        const cB = grid[gz * stride + (gx + 1)];
+        const cF = grid[(gz + 2) * stride + (gx + 1)];
+        const ux = cR.x - cL.x, uy = cR.y - cL.y, uz = cR.z - cL.z;
+        const vx = cF.x - cB.x, vy = cF.y - cB.y, vz = cF.z - cB.z;
+        let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+        if (ny < 0) { nx = -nx; ny = -ny; nz = -nz; }
+        const nl = Math.hypot(nx, ny, nz) || 1;
+        c.nx = nx / nl; c.ny = ny / nl; c.nz = nz / nl;
+      }
+    }
+    const verts = [];
+    const pushV = (v) => {
+      verts.push(
+        v.x, v.y, v.z,
+        v.u, v.v,
+        v.nx, v.ny, v.nz,
+        v.r, v.g, v.b,
+        v.sx, v.sy,
+        0.0, v.snow, v.tCol, v.ditchAO,
+        1.0, 0.0
+      );
+    };
+    for (let gz = 0; gz < N; gz++) {
+      for (let gx = 0; gx < N; gx++) {
+        const A = grid[(gz + 1) * stride + (gx + 1)];
+        const B = grid[(gz + 1) * stride + (gx + 2)];
+        const C = grid[(gz + 2) * stride + (gx + 2)];
+        const D = grid[(gz + 2) * stride + (gx + 1)];
+        if (Math.max(A.eMin, B.eMin, C.eMin) >= 1.2) { pushV(A); pushV(B); pushV(C); }
+        if (Math.max(A.eMin, C.eMin, D.eMin) >= 1.2) { pushV(A); pushV(C); pushV(D); }
+      }
+    }
+    return new Float32Array(verts);
+  }
+
+  function vfRallyeLandTileBauen(R, gl, tx, ty) {
+    const arr = vfRallyeLandTileVerts(R, tx, ty);
+    if (!arr.length) return { tx, ty, buf: null, n: 0 };
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, arr, gl.STATIC_DRAW);
+    return { tx, ty, buf, n: arr.length / VF_RALLYE_TER_FLOATS };
   }
 
   function vfRallyeChunksAktualisieren(R, gl) {
+    if (!R.landTiles) R.landTiles = new Map();
     const cidNow = Math.floor((R.idx || 0) / VF_RALLYE_CHUNK_N);
     const keepLo = Math.max(0, cidNow - VF_RALLYE_CHUNKS_HINTEN);
     const keepHi = cidNow + VF_RALLYE_CHUNKS_VOR;
@@ -1275,6 +1909,48 @@
         if (ch) R.chunks.set(cid, ch);
       }
     }
+    // Kausal-Garantie: Vorausbauen bis weit hinter alle aktiven Landschafts-Kacheln (keine spaeteren Kehren tauchen nachtraeglich auf).
+    let minActiveY = Infinity;
+    R.chunks.forEach((ch) => {
+      if (ch.minY < minActiveY) minActiveY = ch.minY;
+    });
+    if (minActiveY < Infinity) {
+      const minTileY = Math.floor((minActiveY - VF_RALLYE_LAND_PAD) / VF_RALLYE_LAND_SZ) * VF_RALLYE_LAND_SZ;
+      const needY = minTileY - (VF_RALLYE_LAND_INF + 5);
+      let guardIt = 0;
+      while (R.curY >= needY && guardIt++ < 80) {
+        vfRallyeVorausBauen(R, R.curS + 140);
+      }
+    }
+    // Welt-Terrain-Kacheln im Korridor rund um die aktiven Chunks verwalten.
+    const desired = new Set();
+    const pad = VF_RALLYE_LAND_PAD, sz = VF_RALLYE_LAND_SZ;
+    const keysToBuild = [];
+    R.chunks.forEach((ch) => {
+      const tx0 = Math.floor((ch.minX - pad) / sz);
+      const tx1 = Math.floor((ch.maxX + pad) / sz);
+      const ty0 = Math.floor((ch.minY - pad) / sz);
+      const ty1 = Math.floor((ch.maxY + pad) / sz);
+      for (let ty = ty0; ty <= ty1; ty++) {
+        for (let tx = tx0; tx <= tx1; tx++) {
+          const key = tx + ',' + ty;
+          if (!desired.has(key)) {
+            desired.add(key);
+            if (!R.landTiles.has(key)) keysToBuild.push([tx, ty, key]);
+          }
+        }
+      }
+    });
+    R.landTiles.forEach((lt, key) => {
+      if (!desired.has(key)) {
+        if (gl && !gl.isContextLost() && lt.buf) gl.deleteBuffer(lt.buf);
+        R.landTiles.delete(key);
+      }
+    });
+    for (let i = 0; i < keysToBuild.length; i++) {
+      const kt = keysToBuild[i];
+      R.landTiles.set(kt[2], vfRallyeLandTileBauen(R, gl, kt[0], kt[1]));
+    }
   }
 
   function vfRallyeMalen(gl, pv, auge) {
@@ -1289,7 +1965,7 @@
     const cull = gl.isEnabled(gl.CULL_FACE);
     if (cull) gl.disable(gl.CULL_FACE);
 
-    // 1. Gelaende, Graben, Boeschung und Strasse
+    // 1. Gelaende, Graben, Boeschung und Strasse (Multi-Biom PBR mit Normal-, Roughness- & Hoehenmaps)
     gl.useProgram(P.p);
     for (let i = 0; i < 16; i++) P.pv[i] = pv[i];
     gl.uniformMatrix4fv(u.m, false, P.pv);
@@ -1299,41 +1975,90 @@
     gl.uniform3f(u.sonne, z.sonne[0], z.sonne[1], z.sonne[2]);
     gl.uniform1f(u.maske, (VF.zielFb && !VF.umwPass) ? 0.25 : 0.0);
     gl.uniform1f(u.regen, R.regen || 0.0);
-    gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, S.texKies);
-    gl.uniform1i(u.tx, 0);
+    gl.uniform1i(u.uTexA, 0);
+    gl.uniform1i(u.uNormA, 1);
+    gl.uniform1i(u.uTexB, 2);
+    gl.uniform1i(u.uNormB, 3);
+    gl.uniform1i(u.uTexLand, 4);
+    gl.uniform1i(u.uNormLand, 5);
+    gl.uniform1i(u.uTexRock, 6);
+    gl.activeTexture(gl.TEXTURE6);
+    gl.bindTexture(gl.TEXTURE_2D, S.texFels.alb);
     if (P.qual && u.sch) {
       const hatSch = !!(VF.schatte && VF.schM);
       gl.uniform1f(u.schatt, hatSch ? 1 : 0);
       if (hatSch) { for (let i = 0; i < 16; i++) P.schM16[i] = VF.schM[i]; gl.uniformMatrix4fv(u.schM, false, P.schM16); }
       else gl.uniformMatrix4fv(u.schM, false, VF_EINS);
-      gl.uniform1i(u.sch, 1);
+      gl.uniform1i(u.sch, 7);
       gl.uniform1f(u.bias, typeof VF_SCHATTEN_BIAS !== 'undefined' ? VF_SCHATTEN_BIAS : 0.0015);
       gl.uniform1f(u.biasPixel, VF.schatte ? (typeof VF_SCHATTEN_PCF !== 'undefined' ? VF_SCHATTEN_PCF : 1.0) / VF.schatte.size : 0);
-      gl.activeTexture(gl.TEXTURE1);
+      gl.activeTexture(gl.TEXTURE7);
       gl.bindTexture(gl.TEXTURE_2D, VF.schatte ? VF.schatte.tex : null);
-      gl.activeTexture(gl.TEXTURE0);
     }
+    const stride = VF_RALLYE_TER_FLOATS * 4;
+    const bindTerAttribs = () => {
+      gl.vertexAttribPointer(P.ap, 3, gl.FLOAT, false, stride, 0);
+      gl.vertexAttribPointer(P.auv, 2, gl.FLOAT, false, stride, 12);
+      gl.vertexAttribPointer(P.an, 3, gl.FLOAT, false, stride, 20);
+      gl.vertexAttribPointer(P.ac, 3, gl.FLOAT, false, stride, 32);
+      gl.vertexAttribPointer(P.asp, 2, gl.FLOAT, false, stride, 44);
+      gl.vertexAttribPointer(P.amt, 4, gl.FLOAT, false, stride, 52);
+      gl.vertexAttribPointer(P.atg, 2, gl.FLOAT, false, stride, 68);
+    };
+    const bindPair = (unitA, pair) => {
+      gl.activeTexture(gl.TEXTURE0 + unitA);
+      gl.bindTexture(gl.TEXTURE_2D, pair.alb);
+      gl.activeTexture(gl.TEXTURE0 + unitA + 1);
+      gl.bindTexture(gl.TEXTURE_2D, pair.nrm);
+    };
     gl.enableVertexAttribArray(P.ap);
     gl.enableVertexAttribArray(P.auv);
     gl.enableVertexAttribArray(P.an);
     gl.enableVertexAttribArray(P.ac);
     gl.enableVertexAttribArray(P.asp);
+    gl.enableVertexAttribArray(P.amt);
+    gl.enableVertexAttribArray(P.atg);
+    // 1a. Strassen- & Bankett-Chunks (jeweils exakt 2 aktive Belaege auf Units 0..3 + Wiese/Schnee auf 4..5)
+    gl.uniform1f(u.uLandMode, 0.0);
+    let lastA = -1, lastB = -1, lastLandKey = -1;
     R.chunks.forEach((ch) => {
       if (!ch.terBuf || !ch.terN) return;
+      const sa = ch.surfA | 0, sb = ch.surfB | 0;
+      const snowAll = (ch.minSnow || 0) >= 0.5;
+      const landKey = snowAll ? 1 : 0;
+      if (sa !== lastA) { bindPair(0, S.texSurf[sa] || S.texSurf[1]); lastA = sa; }
+      if (sb !== lastB) { bindPair(2, S.texSurf[sb] || S.texSurf[1]); lastB = sb; }
+      if (landKey !== lastLandKey) { bindPair(4, snowAll ? S.texSurf[3] : S.texWiese); lastLandKey = landKey; }
+      const snowSlot = snowAll ? 3.0 : (sa === 3 ? 1.0 : (sb === 3 ? 2.0 : ((sa === 4 || sb === 4) ? 4.0 : 0.0)));
+      gl.uniform1f(u.uHasB, sa !== sb ? 1.0 : 0.0);
+      gl.uniform1f(u.uSnowSlot, snowSlot);
       gl.bindBuffer(gl.ARRAY_BUFFER, ch.terBuf);
-      gl.vertexAttribPointer(P.ap, 3, gl.FLOAT, false, 52, 0);
-      gl.vertexAttribPointer(P.auv, 2, gl.FLOAT, false, 52, 12);
-      gl.vertexAttribPointer(P.an, 3, gl.FLOAT, false, 52, 20);
-      gl.vertexAttribPointer(P.ac, 3, gl.FLOAT, false, 52, 32);
-      gl.vertexAttribPointer(P.asp, 2, gl.FLOAT, false, 52, 44);
+      bindTerAttribs();
       gl.drawArrays(gl.TRIANGLES, 0, ch.terN);
     });
+    // 1b. Welt-Raum-Gelaendekacheln (Fels auf 0..1, Schnee auf 2..3, Wiese auf 4..5 — einmal binden!)
+    if (R.landTiles) {
+      gl.uniform1f(u.uLandMode, 1.0);
+      gl.uniform1f(u.uHasB, 1.0);
+      gl.uniform1f(u.uSnowSlot, 0.0);
+      bindPair(0, S.texFels);
+      bindPair(2, S.texSurf[3]);
+      bindPair(4, S.texWiese);
+      R.landTiles.forEach((lt) => {
+        if (!lt.buf || !lt.n) return;
+        gl.bindBuffer(gl.ARRAY_BUFFER, lt.buf);
+        bindTerAttribs();
+        gl.drawArrays(gl.TRIANGLES, 0, lt.n);
+      });
+    }
+    gl.activeTexture(gl.TEXTURE0);
     gl.disableVertexAttribArray(P.ap);
     gl.disableVertexAttribArray(P.auv);
     gl.disableVertexAttribArray(P.an);
     gl.disableVertexAttribArray(P.ac);
     gl.disableVertexAttribArray(P.asp);
+    gl.disableVertexAttribArray(P.amt);
+    gl.disableVertexAttribArray(P.atg);
 
     // 2. Deko-Props (Leitplanken, Schneepfosten, Kurven-Chevrons, Felsen) ueber VF.prog
     if (VF.prog) {
@@ -2943,9 +3668,28 @@
         if (ch.baumBuf) gl.deleteBuffer(ch.baumBuf);
       });
       R.chunks.clear();
+      if (R.landTiles) {
+        R.landTiles.forEach((lt) => {
+          if (lt.buf) gl.deleteBuffer(lt.buf);
+        });
+        R.landTiles.clear();
+      }
       if (R.res) {
         if (R.res.dynBuf) gl.deleteBuffer(R.res.dynBuf);
-        if (R.res.texKies) gl.deleteTexture(R.res.texKies);
+        if (Array.isArray(R.res.texSurf)) {
+          R.res.texSurf.forEach((pr) => {
+            if (pr && pr.alb) gl.deleteTexture(pr.alb);
+            if (pr && pr.nrm) gl.deleteTexture(pr.nrm);
+          });
+        }
+        if (R.res.texWiese) {
+          if (R.res.texWiese.alb) gl.deleteTexture(R.res.texWiese.alb);
+          if (R.res.texWiese.nrm) gl.deleteTexture(R.res.texWiese.nrm);
+        }
+        if (R.res.texFels) {
+          if (R.res.texFels.alb) gl.deleteTexture(R.res.texFels.alb);
+          if (R.res.texFels.nrm) gl.deleteTexture(R.res.texFels.nrm);
+        }
         if (R.res.texBaum) gl.deleteTexture(R.res.texBaum);
         if (R.res.prog && R.res.prog.p) gl.deleteProgram(R.res.prog.p);
         if (R.res.baumProg && R.res.baumProg.p) gl.deleteProgram(R.res.baumProg.p);

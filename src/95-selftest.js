@@ -49816,3 +49816,181 @@
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Modellflugplatz: 4 Luftfahrzeuge, nur Training, Blender-Szene, Splitscreen & Multiplayer ok' };
   });
+
+  stAdd('Infinite Rallye Streckengenerierung ohne Berg-Durchdringung v2.0.2', () => {
+    const f = [];
+    const seeds = [1337, 2674, 4011, 6685, 10696, 13370, 424242, 778899];
+    let folds = 0, nonMonoY = 0, landAbove = 0, treesBad = 0, rocksBad = 0, minSep = Infinity;
+    for (const seed of seeds) {
+      const targetM = seed === 778899 ? 6500 : 3000;
+      const R = vfRallyeStageNeu(seed);
+      vfRallyeVorausBauen(R, targetM);
+      const lastY = R.pts[R.pts.length - 1].y;
+      let gIt = 0;
+      while (R.curY >= lastY - 320 && gIt++ < 80) vfRallyeVorausBauen(R, R.curS + 140);
+      const P = R.pts;
+      const endI = P.findIndex((p) => p.s >= targetM);
+      const N = endI > 0 ? endI : P.length - 1;
+      for (let i = 0; i < N; i++) {
+        if (P[i + 1].y >= P[i].y) nonMonoY++;
+        if (Math.abs(P[i].h) >= 84.0) f.push('seed ' + seed + ' |h|=' + P[i].h.toFixed(1));
+      }
+      if (seed === 778899) {
+        const hp = R.noten.filter((n) => n.typ === 'kurve' && n.grad === 1 && n.s < 6500).length;
+        let maxK = 0;
+        for (let i = 1; i < N; i++) {
+          const dh = Math.atan2(Math.sin((P[i + 1].h - P[i].h) * Math.PI / 180), Math.cos((P[i + 1].h - P[i].h) * Math.PI / 180));
+          maxK = Math.max(maxK, Math.abs(dh) / VF_RALLYE_DS);
+        }
+        if (hp < 3) f.push('zu wenige Haarnadeln 778899: ' + hp);
+        if (!(maxK > 0.042)) f.push('maxKappa zu klein: ' + maxK.toFixed(4));
+      }
+      for (let i = 0; i < N; i++) {
+        const a = P[i];
+        for (let j = i + 18; j < Math.min(N, i + 400); j++) {
+          const d = Math.hypot(a.x - P[j].x, a.y - P[j].y);
+          if (d < minSep) minSep = d;
+        }
+      }
+      let prevRow = vfRallyeRowVerts(P[0], VF_RALLYE_SURFACES[P[0].surfA], VF_RALLYE_SURFACES[P[0].surfB], P[0].blend);
+      for (let i = 0; i < N; i++) {
+        const p = P[i], p1 = P[i + 1];
+        const nextRow = vfRallyeRowVerts(p1, VF_RALLYE_SURFACES[p1.surfA], VF_RALLYE_SURFACES[p1.surfB], p1.blend);
+        for (let c = 0; c < prevRow.length; c++) {
+          if ((nextRow[c].x - prevRow[c].x) * p.fx + (nextRow[c].z - prevRow[c].z) * p.fy <= 0) folds++;
+        }
+        prevRow = nextRow;
+      }
+      const maxCid = Math.floor(N / VF_RALLYE_CHUNK_N);
+      const seenTiles = new Set();
+      for (let cid = 0; cid < maxCid; cid++) {
+        const i0 = cid * VF_RALLYE_CHUNK_N, i1 = (cid + 1) * VF_RALLYE_CHUNK_N;
+        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, maxDh = 0;
+        for (let i = i0; i <= i1; i++) {
+          const p = P[i];
+          if (p.x < minX) minX = p.x; if (p.x > maxX) maxX = p.x;
+          if (p.y < minY) minY = p.y; if (p.y > maxY) maxY = p.y;
+          if (i < i1) {
+            const dh = Math.abs(Math.atan2(Math.sin((P[i + 1].h - p.h) * Math.PI / 180), Math.cos((P[i + 1].h - p.h) * Math.PI / 180)));
+            if (dh > maxDh) maxDh = dh;
+          }
+        }
+        const chunkSegs = vfRallyeCollectSegs(P, minX - 80, maxX + 80, minY - 80, maxY + 80);
+        const rng = vfRallyePrng((R.seed ^ Math.imul(cid + 1, 2654435761)) >>> 0);
+        for (let r = 0; r < i1 - i0; r++) {
+          const p0 = P[i0 + r];
+          const sA = VF_RALLYE_SURFACES[p0.surfA], sB = VF_RALLYE_SURFACES[p0.surfB];
+          const m = vfRallyeSurfMix(sA, sB, p0.blend);
+          if (rng() < m.rockDens * 0.32) {
+            const sg = rng() < 0.5 ? -1 : 1, qOff = sg * (p0.halb + 3.8 + rng() * 14);
+            const rx = p0.x + p0.nx * qOff, rz = p0.y + p0.ny * qOff, rSz = 0.8 + rng() * 2.1;
+            const ls = vfRallyeLandSample(R, rx, rz, chunkSegs);
+            if (ls.eMin >= 3.8 + rSz && vfRallyeMinClearance(chunkSegs, rx, rz) < 3.5) rocksBad++;
+          }
+          const bAnz = Math.round(1 + m.treeDens * 3.2);
+          for (let b = 0; b < bAnz; b++) {
+            const sg = (b % 2 === 0 ? 1 : -1) * (rng() < 0.15 ? -1 : 1);
+            const qOff = sg * (p0.halb + 6.0 + Math.pow(rng(), 0.72) * 52);
+            const tx = p0.x + p0.nx * qOff, tz = p0.y + p0.ny * qOff;
+            rng(); rng(); rng(); rng();
+            const ls = vfRallyeLandSample(R, tx, tz, chunkSegs);
+            if (ls.eMin >= 6.0 && vfRallyeMinClearance(chunkSegs, tx, tz) < 5.5) treesBad++;
+          }
+        }
+        // Stichprobenartig reale Terrain-Kacheln an engen Kurven/Haarnadeln auf Durchdringung pruefen.
+        if (maxDh > 0.14) {
+          const sz = VF_RALLYE_LAND_SZ;
+          const tx = Math.floor(((minX + maxX) * 0.5) / sz), ty = Math.floor(((minY + maxY) * 0.5) / sz);
+          const key = tx + ',' + ty;
+          if (!seenTiles.has(key)) {
+            seenTiles.add(key);
+            const arr = vfRallyeLandTileVerts(R, tx, ty);
+            const tSegs = vfRallyeCollectSegs(P, tx * sz - 30, (tx + 1) * sz + 30, ty * sz - 30, (ty + 1) * sz + 30);
+            const sF = VF_RALLYE_TER_FLOATS, tF = sF * 3;
+            for (let k = 0; k < arr.length; k += tF) {
+              const ax = arr[k], ay = arr[k + 1], az = arr[k + 2];
+              const bx = arr[k + sF], by = arr[k + sF + 1], bz = arr[k + sF + 2];
+              const cx = arr[k + 2 * sF], cy = arr[k + 2 * sF + 1], cz = arr[k + 2 * sF + 2];
+              const ptsT = [[ax, ay, az], [bx, by, bz], [cx, cy, cz], [(ax + bx) * 0.5, (ay + by) * 0.5, (az + bz) * 0.5], [(bx + cx) * 0.5, (by + cy) * 0.5, (bz + cz) * 0.5], [(cx + ax) * 0.5, (cy + ay) * 0.5, (cz + az) * 0.5], [(ax + bx + cx) / 3, (ay + by + cy) / 3, (az + bz + cz) / 3]];
+              for (const [sx, sy, szw] of ptsT) {
+                for (const sg of tSegs) {
+                  let t = ((sx - sg.a.x) * sg.ex + (szw - sg.a.y) * sg.ey) / sg.l2;
+                  if (t < 0) t = 0; else if (t > 1) t = 1;
+                  const px = sg.a.x + sg.ex * t, py = sg.a.y + sg.ey * t;
+                  const d = Math.hypot(sx - px, szw - py);
+                  const halb = sg.a.halb + (sg.b.halb - sg.a.halb) * t;
+                  if (d < halb + 0.5) {
+                    const pz = sg.a.z + (sg.b.z - sg.a.z) * t;
+                    const nx = sg.a.nx + (sg.b.nx - sg.a.nx) * t, ny = sg.a.ny + (sg.b.ny - sg.a.ny) * t;
+                    const nl = Math.hypot(nx, ny) || 1;
+                    const quer = (sx - px) * (nx / nl) + (szw - py) * (ny / nl);
+                    const roadZ = pz + quer * Math.tan(sg.a.camber + (sg.b.camber - sg.a.camber) * t);
+                    if (sy > roadZ - 0.15) landAbove++;
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+    if (nonMonoY > 0) f.push('y nicht streng fallend: ' + nonMonoY);
+    if (folds > 0) f.push('Band-Knicke: ' + folds);
+    if (landAbove > 0) f.push('Berg-Dreiecke ueber Strasse: ' + landAbove);
+    if (treesBad > 0) f.push('Baeume im Strassenkorridor: ' + treesBad);
+    if (rocksBad > 0) f.push('Felsen im Strassenkorridor: ' + rocksBad);
+    if (!(minSep >= 22)) f.push('minSep=' + minSep.toFixed(1));
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : '8 Seeds (~27.5 km): 0 Knicke, 0 Selbstschnitte, 0 Berg-Durchdringungen, 0 Baeume/Felsen auf Strasse, minSep=' + minSep.toFixed(1) };
+  });
+
+  stAdd('Infinite Rallye Realistische PBR-Bodentexturen v2.0.2', () => {
+    const f = [];
+    if (VF_RALLYE_TER_FLOATS !== 19) f.push('TER_FLOATS=' + VF_RALLYE_TER_FLOATS);
+    if (!Array.isArray(VF_RALLYE_TEX_BASES) || VF_RALLYE_TEX_BASES.length !== 6) f.push('TEX_BASES=' + (VF_RALLYE_TEX_BASES && VF_RALLYE_TEX_BASES.length));
+    const R = vfRallyeStageNeu(1337);
+    vfRallyeVorausBauen(R, 420);
+    const p0 = R.pts[4];
+    const row = vfRallyeRowVerts(p0, VF_RALLYE_SURFACES[p0.surfA], VF_RALLYE_SURFACES[p0.surfB], p0.blend);
+    if (row.length !== 15) f.push('rowLen=' + row.length);
+    for (let j = 0; j < row.length; j++) {
+      const v = row[j];
+      if (!Number.isFinite(v.x) || !Number.isFinite(v.y) || !Number.isFinite(v.z) || !Number.isFinite(v.m0) || !Number.isFinite(v.m1) || !Number.isFinite(v.m2) || !Number.isFinite(v.m3)) f.push('NaN row ' + j);
+      if (v.m0 < 0 || v.m0 > 1 || v.m1 < 0 || v.m1 > 1 || v.m2 < 0 || v.m2 > 1 || v.m3 < 0 || v.m3 > 1) f.push('range mt row ' + j);
+      if (!(Math.abs(Math.hypot(v.tx, v.tz) - 1) < 0.02)) f.push('tg len row ' + j);
+    }
+    const landArr = vfRallyeLandTileVerts(R, 0, -1);
+    if (!landArr.length || (landArr.length % VF_RALLYE_TER_FLOATS) !== 0) f.push('landArr len=' + landArr.length);
+    for (let k = 0; k < Math.min(landArr.length, VF_RALLYE_TER_FLOATS * 30); k += VF_RALLYE_TER_FLOATS) {
+      const nl = Math.hypot(landArr[k + 5], landArr[k + 6], landArr[k + 7]);
+      if (!(nl > 0.95 && nl < 1.05)) f.push('land n len=' + nl.toFixed(3));
+      if (!Number.isFinite(landArr[k + 14]) || landArr[k + 14] < 0 || landArr[k + 14] > 1) f.push('land snowCov=' + landArr[k + 14]);
+    }
+    let progInfo = 'no-gl';
+    try {
+      const c = document.createElement('canvas'); c.width = 64; c.height = 64;
+      const gl = c.getContext('webgl') || c.getContext('experimental-webgl');
+      if (gl) {
+        const pQ = vfRallyeTerrainProg(gl, true);
+        const pB = vfRallyeTerrainProg(gl, false);
+        const res = vfRallyeResInit(gl, true);
+        const eGl = gl.getError();
+        if (eGl !== gl.NO_ERROR) f.push('glErr=' + eGl);
+        if (!res.texSurf || res.texSurf.length !== 6 || !res.texWiese || !res.texFels) f.push('res tex fehlt');
+        const checkLocs = ['uTexA', 'uNormA', 'uTexB', 'uNormB', 'uTexLand', 'uNormLand', 'uTexRock', 'uLandMode', 'uHasB', 'uSnowSlot'];
+        for (const k of checkLocs) {
+          if (pQ.u[k] === null || pB.u[k] === null) f.push('uniform fehlt: ' + k);
+        }
+        if (pQ.amt < 0 || pQ.atg < 0 || pB.amt < 0 || pB.atg < 0) f.push('attrib fehlt');
+        res.texSurf.forEach((pr) => { gl.deleteTexture(pr.alb); gl.deleteTexture(pr.nrm); });
+        gl.deleteTexture(res.texWiese.alb); gl.deleteTexture(res.texWiese.nrm);
+        gl.deleteTexture(res.texFels.alb); gl.deleteTexture(res.texFels.nrm);
+        gl.deleteTexture(res.texBaum);
+        gl.deleteProgram(res.prog.p); gl.deleteProgram(res.baumProg.p);
+        gl.deleteProgram(pQ.p); gl.deleteProgram(pB.p);
+        progInfo = 'WebGL1 qual+base OK (8 Texture-Units, 7 Varyings, 0 GL-Fehler)';
+      }
+    } catch (err) {
+      f.push('Shader-Fehler: ' + (err && err.message || err));
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : '19 Floats, 6 Belaege + Wiese + Fels, ' + progInfo };
+  });

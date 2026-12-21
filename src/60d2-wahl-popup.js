@@ -89,6 +89,7 @@
   }
   function vfStreckenBildSvg(k) {
     if (k === 'rallye') return typeof vfRallyeVorschauSvg === 'function' ? vfRallyeVorschauSvg() : '';
+    if (k === 'flugplatz') return typeof vfFlugplatzVorschauSvg === 'function' ? vfFlugplatzVorschauSvg() : '';
     if (k) {
       if (vfStreckenBildCache[k]) return vfStreckenBildCache[k];
       const D = typeof vfFreiCache !== 'undefined' ? vfFreiCache[k] : null;
@@ -130,7 +131,9 @@
   }
   // Fahrzeug UND Farbe uebernehmen (erst jetzt, nicht schon bei der Wahl des Fahrzeugs), Popup zu, Garage neu.
   function vfAutoPopupUebernehmen(autoId, o) {
-    const store = (typeof vfIstRallyeModus === 'function' && vfIstRallyeModus()) ? VF_RALLYE_AUTO_STORE : VF_AUTO_STORE;
+    const store = (typeof vfIstRallyeModus === 'function' && vfIstRallyeModus()) ? VF_RALLYE_AUTO_STORE
+      : (typeof vfIstFlugplatzModus === 'function' && vfIstFlugplatzModus()) ? VF_FLUG_AUTO_STORE
+      : VF_AUTO_STORE;
     try { localStorage.setItem(store, autoId); } catch (e) { /* egal */ }
     // vfLivreeSetzen merkt sich die Lackierung zum gewaehlten Auto: erst das Auto setzen, dann Farbe/Lackierung.
     if (!(typeof vfOhneFarbe === 'function' && vfOhneFarbe(autoId))) {
@@ -185,7 +188,8 @@
       return;
     }
     const liste = vfAutoListe(), jetzt = vfAutoWahl();
-    const unter = (typeof vfIstRallyeModus === 'function' && vfIstRallyeModus()) ? t('Rallye-Fahrzeuge') : '';
+    const unter = (typeof vfIstRallyeModus === 'function' && vfIstRallyeModus()) ? t('Rallye-Fahrzeuge')
+      : (typeof vfIstFlugplatzModus === 'function' && vfIstFlugplatzModus()) ? t('Modellflugplatz · Nur Flugzeuge & Helikopter') : '';
     const G = vfWahlGeruest(f, 'Fahrzeug wählen', unter, t('Schließen'), () => vfAutoPopupZu());
     liste.forEach((a) => {
       G.raster.appendChild(vfWahlKachel({

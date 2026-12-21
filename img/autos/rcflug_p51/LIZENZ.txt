@@ -1,0 +1,3 @@
+P-51D Mustang RC (rcflug_p51)
+Eigenbau fuer OmegaSim, erstellt in Blender 5.3 mit tools/blender_rcflug_p51.py.
+Lizenz: AGPL-3.0 (wie OmegaSim).

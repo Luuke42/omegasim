@@ -1,0 +1,94 @@
+{
+ "v": 2,
+ "titel": "Modellflugplatz Szenerie",
+ "texturen": [
+  {
+   "datei": "flug_bahn.webp",
+   "wdh": false
+  },
+  {
+   "datei": "flug_bau.webp",
+   "wdh": false
+  },
+  {
+   "datei": "flug_detail.webp",
+   "wdh": false
+  }
+ ],
+ "varianten": 1,
+ "teile": [
+  {
+   "name": "flug_bahn",
+   "variante": 0,
+   "tex": 0,
+   "ecke0": 0,
+   "ecken": 1022,
+   "index0": 0,
+   "indizes": 1668,
+   "stufe": "q"
+  },
+  {
+   "name": "flug_bahn",
+   "variante": 0,
+   "tex": 0,
+   "ecke0": 0,
+   "ecken": 1022,
+   "index0": 0,
+   "indizes": 1668,
+   "stufe": "p"
+  },
+  {
+   "name": "flug_bau",
+   "variante": 0,
+   "tex": 1,
+   "ecke0": 1022,
+   "ecken": 14992,
+   "index0": 1668,
+   "indizes": 22554,
+   "stufe": "q"
+  },
+  {
+   "name": "flug_bau",
+   "variante": 0,
+   "tex": 1,
+   "ecke0": 1022,
+   "ecken": 14992,
+   "index0": 1668,
+   "indizes": 22554,
+   "stufe": "p"
+  },
+  {
+   "name": "flug_detail",
+   "variante": 0,
+   "tex": 2,
+   "ecke0": 16014,
+   "ecken": 29888,
+   "index0": 24222,
+   "indizes": 48216,
+   "stufe": "q"
+  },
+  {
+   "name": "flug_detail",
+   "variante": 0,
+   "tex": 2,
+   "ecke0": 16014,
+   "ecken": 29888,
+   "index0": 24222,
+   "indizes": 48216,
+   "stufe": "p"
+  }
+ ],
+ "ecken": 45902,
+ "indizes": 72438,
+ "groesse": {
+  "breite": 1,
+  "tiefe": 1,
+  "hoehe": 1
+ },
+ "autor": "OmegaSim (Blender 5.3)",
+ "lizenz": "AGPL-3.0",
+ "dreiecke": {
+  "q": 24146,
+  "p": 24146
+ }
+}

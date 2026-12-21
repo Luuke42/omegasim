@@ -539,8 +539,9 @@
     if (typeof z.rei === 'string' && typeof VF_REIFEN_STUFEN !== 'undefined' && VF_REIFEN_STUFEN.some((s) => s.id === z.rei)) o.rei = z.rei;
     if (typeof z.auto === 'string' && z.auto) {
       const ok = (typeof VF_MODELL_PFADE !== 'undefined' && Object.prototype.hasOwnProperty.call(VF_MODELL_PFADE, z.auto))
-        || (typeof VF_HELIKOPTER !== 'undefined' && z.auto === VF_HELIKOPTER)
-        || (typeof VF_FLUGZEUG !== 'undefined' && z.auto === VF_FLUGZEUG);
+        || (typeof vfIstLuftId === 'function' ? vfIstLuftId(z.auto)
+          : ((typeof VF_HELIKOPTER !== 'undefined' && z.auto === VF_HELIKOPTER)
+            || (typeof VF_FLUGZEUG !== 'undefined' && z.auto === VF_FLUGZEUG)));
       if (ok) o.auto = z.auto;
     }
     return Object.keys(o).length ? o : null;
@@ -2109,7 +2110,8 @@
     let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
     pts.forEach((p) => { minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x); minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y); });
     // Fischgraet hat 18-mal so viele Stuecke je Flaeche: dort ein schmalerer Rand (Ecken je Bild).
-    const R = art.art === 'fischgraet' ? VF_BODEN_RAND_FG : VF_BODEN_RAND;
+    const istFlug = (typeof VF !== 'undefined' && VF.frei && VF.frei.flugplatz);
+    const R = istFlug ? 1100 : (art.art === 'fischgraet' ? VF_BODEN_RAND_FG : VF_BODEN_RAND);
     const x0 = minX - R, x1 = maxX + R, z0 = minY - R, z1 = maxY + R;
     const B = art.breiteCm * cm, L = art.laengeCm * cm, rnd = vfZufall(9001 + pts.length);
     const reihen = [];
@@ -2193,7 +2195,8 @@
   function vfRaumKasten(pts, art) {
     let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
     pts.forEach((p) => { minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x); minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y); });
-    const R = (art.art === 'rasen' ? VF_MODELL_RAND : art.art === 'fischgraet' ? VF_BODEN_RAND_FG : VF_BODEN_RAND) - 15;
+    const istFlug = (typeof VF !== 'undefined' && VF.frei && VF.frei.flugplatz);
+    const R = (istFlug ? 950 : (art.art === 'rasen' ? VF_MODELL_RAND : art.art === 'fischgraet' ? VF_BODEN_RAND_FG : VF_BODEN_RAND)) - 15;
     const x0 = minX - R, x1 = maxX + R, z0 = minY - R, z1 = maxY + R, cm = TRACK_UNITS_PER_CM;
     const zimmer = art.art !== 'flaeche';
     const seiten = [[[x0, z0], [x1, z0], [0, 1]], [[x1, z0], [x1, z1], [-1, 0]], [[x1, z1], [x0, z1], [0, -1]], [[x0, z1], [x0, z0], [1, 0]]];
@@ -2880,6 +2883,7 @@
     toerner3matte: { pfad: 'img/strecken/toerner3matte/', basis: 'szene' },
     indeqmatte: { pfad: 'img/strecken/indeqmatte/', basis: 'szene' },
     indeqbrmatte: { pfad: 'img/strecken/indeqbrmatte/', basis: 'szene' },
+    flugszene: { pfad: 'img/strecken/flugplatz/', basis: 'szene' },
     reifen: { pfad: 'img/deko/reifen/', basis: 'modell' },
     // v1.9.84: 8 Blender 1:50 Miniatur-Props fuer den waehlbaren Rollrennstrecken-Teppich
     teppich: { pfad: 'img/deko/teppich/', basis: 'modell', schatten: true },
@@ -3398,9 +3402,10 @@
       catch (e) { if (VF.prog && VF.gl === gl) prog = vfProgrammFlaecheEinfach(gl, VF.prog); else throw e; }
     }
     const q = prog.qual;
-    const art = vfBodenArt(vfBodenWahl());
+    const istFlugplatz = !!(VF.frei && VF.frei.flugplatz);
+    const art = vfBodenArt(istFlugplatz ? 'rasen' : vfBodenWahl());
     const TB = vfBodenTexturDaten(art.id);
-    const bahn = vfBahnGeometrie(pts, nrm, tiles, q ? VF_AO_INNEN : 1);
+    const bahn = istFlugplatz ? { strasse: [], rand: [], bruecke: [], karussell: [] } : vfBahnGeometrie(pts, nrm, tiles, q ? VF_AO_INNEN : 1);
     // v1.8.70 (echte Strecke): Boden als Gelaende (unterteilte Rasenkacheln), Bahn und Raender angehoben, Belag als Auflage.
     const echt = !!VF.gel, boden = echt ? vfGelBodenGeometrie(pts, TB, art) : vfBodenGeometrie(pts, TB, art);
     if (echt) vfEchtBahnNach(bahn, pts, nrm, tiles);
@@ -3504,13 +3509,13 @@
     const flachVorrang = vfRandFlach() && !VF.frei && !VF.gel;
     const mBahn = F.echt && VF_MATERIAL.echtBahn ? VF_MATERIAL.echtBahn : VF_MATERIAL.bahn;
     if (flachVorrang) { gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -4); }
-    zeichne(F.strasse, F.txBahn, F.glanzBahn || 0.16, F.bahnQ ? VF_BUMP_BAHN * VF_QUAL_BAHN.bump : (F.echt ? VF_BUMP_BAHN * 0.45 : VF_BUMP_BAHN), nmK.bahn, mBahn.abnutz, mBahn.staub, mBahn.dunkel, F.bahnQ);   // v1.7.34 / v1.8.214: Glanz und Material je Fahrbahnart
+    if (F.strasse && F.strasse.n) zeichne(F.strasse, F.txBahn, F.glanzBahn || 0.16, F.bahnQ ? VF_BUMP_BAHN * VF_QUAL_BAHN.bump : (F.echt ? VF_BUMP_BAHN * 0.45 : VF_BUMP_BAHN), nmK.bahn, mBahn.abnutz, mBahn.staub, mBahn.dunkel, F.bahnQ);   // v1.7.34 / v1.8.214: Glanz und Material je Fahrbahnart
     if (F.karussell && F.txKarussell) {
       const mKar = VF_MATERIAL.karussell || mBahn;
       zeichne(F.karussell, F.txKarussell, 0.045, VF_BUMP_BAHN * 0.65, nmK.karussell || null, mKar.abnutz, 0, 0, null);
     }
     if (flachVorrang) gl.disable(gl.POLYGON_OFFSET_FILL);
-    zeichne(F.rand, F.txRand, F.echt ? 0.05 : VF_RAND_GLANZ, 0, F.echt ? null : nmK.rand, F.echt ? 0.02 : VF_MATERIAL.rand.abnutz, F.echt ? 0 : VF_MATERIAL.rand.staub, F.echt ? 0 : VF_MATERIAL.rand.dunkel);   // v1.8.214: echte Linien und Betonkerbs matt statt Plastikglanz
+    if (F.rand && F.rand.n) zeichne(F.rand, F.txRand, F.echt ? 0.05 : VF_RAND_GLANZ, 0, F.echt ? null : nmK.rand, F.echt ? 0.02 : VF_MATERIAL.rand.abnutz, F.echt ? 0 : VF_MATERIAL.rand.staub, F.echt ? 0 : VF_MATERIAL.rand.dunkel);   // v1.8.214: echte Linien und Betonkerbs matt statt Plastikglanz
     if (F.bruecke) zeichne(F.bruecke, F.txRand, 0.03, 0, null, 0.02, 0, 0);   // Gnen54 (18.12.2026): Bruecke matt wie Beton
     // v1.6.60: in AR kein Boden - dort ist der echte Fussboden zu sehen (v1.6.67: auch in der Marker-AR).
     if (!VF.ar && !VF.marker) {
@@ -4149,15 +4154,24 @@
   // mit zwei Sticks geflogen. Ueberall, wo ein Auto-Modell oder ein Fahrprofil gebraucht wird,
   // weicht der Code auf den Helikopter-Zweig aus (vfHubschrauber()).
   const VF_HELIKOPTER = 'hubschrauber';
+  var VF_HELI_EC135 = 'rcheli_ec135';
+  var VF_HELIKOPTER_LISTE = [VF_HELIKOPTER, VF_HELI_EC135];
   // v1.7.132: das RC Flugzeug fliegt im selben Zweig (vfHubschrauber() ist auch fuer das Flugzeug wahr, VF.flieger
   // unterscheidet), hat aber ein Modell (img/autos/rcflug/, nicht in VF_MODELL_PFADE: kein NPC-Auto).
   const VF_FLUGZEUG = 'rcflug';
-  function vfHubschrauber() { const w = vfAutoWahl(); return w === VF_HELIKOPTER || w === VF_FLUGZEUG; }
-  function vfFlugzeug() { return vfAutoWahl() === VF_FLUGZEUG; }
+  var VF_FLUG_P51 = 'rcflug_p51';
+  var VF_FLUGZEUG_LISTE = [VF_FLUGZEUG, VF_FLUG_P51];
+  var VF_FLUG_PFADE = { rcflug: 'img/autos/rcflug/', rcflug_p51: 'img/autos/rcflug_p51/', rcheli_ec135: 'img/autos/rcheli_ec135/' };
+  function vfIstHeliId(id) { return VF_HELIKOPTER_LISTE.indexOf(id) >= 0; }
+  function vfIstFlugzeugId(id) { return VF_FLUGZEUG_LISTE.indexOf(id) >= 0; }
+  function vfIstLuftId(id) { return vfIstHeliId(id) || vfIstFlugzeugId(id); }
+  function vfHeliHatModell(id) { id = id || vfAutoWahl(); return vfIstHeliId(id) && Object.prototype.hasOwnProperty.call(VF_FLUG_PFADE, id); }
+  function vfHubschrauber() { return vfIstLuftId(vfAutoWahl()); }
+  function vfFlugzeug() { return vfIstFlugzeugId(vfAutoWahl()); }
   function vfModellPfad(auto) {
     auto = auto || vfAutoWahl();
     if (auto === VF_HELIKOPTER) return '';
-    if (auto === VF_FLUGZEUG) return 'img/autos/rcflug/';
+    if (Object.prototype.hasOwnProperty.call(VF_FLUG_PFADE, auto)) return VF_FLUG_PFADE[auto];
     if (typeof VF_RALLYE_MODELL_PFADE !== 'undefined' && VF_RALLYE_MODELL_PFADE[auto]) return VF_RALLYE_MODELL_PFADE[auto];
     return VF_MODELL_PFADE[auto] || 'img/autos/v5r/';
   }
@@ -4243,23 +4257,27 @@
     meppen: { name: 'Racepark Meppen (WIP)', pfad: 'img/strecken/meppen.json', szene: 'meppszene', baeume: 'osm', himmel: 'baeume', fern: 7500, nebel: 2.5, massstab: 1.845 },
     // v1.8.270 BESTELLT: "Dafuer jetzt nordschleife einbauen"
     // Nuerburgring Nordschleife (20,7 km, ~283 m Hoehenunterschied, Karussell & Mini-Karussell Steilkurven) aus OSM Relation 38566 & EU-DEM 25 m.
-    nordschleife: { name: 'Nürburgring Nordschleife (WIP)', pfad: 'img/strecken/nordschleife.json', szene: 'nordszene', baeume: 'osm', baumMax: 5600, himmel: 'baeume', fern: 9500, nebel: 3.0, massstab: 1.845 } };
+    nordschleife: { name: 'Nürburgring Nordschleife (WIP)', pfad: 'img/strecken/nordschleife.json', szene: 'nordszene', baeume: 'osm', baumMax: 5600, himmel: 'baeume', fern: 9500, nebel: 3.0, massstab: 1.845 },
+    // Modellflugplatz: Blender-Szenerie mit Asphaltbahn 09/27, Helipad, Windsack, Vereinshaus, Hangar; nur Flugzeuge & Helis, nur Training.
+    flugplatz: { name: 'Modellflugplatz', pfad: 'img/strecken/flugplatz.json', szene: 'flugszene', baeume: 'osm', baumMax: 160, himmel: 'baeume', fern: 9500, nebel: 4.0, keineBoxMauer: true, ohneLinien: true, flugplatz: true } };
   // v1.6.23 BESTELLT: "Wenn ich auf virtuell geschaltet habe, moechte ich bei der Streckenwahl auch die Rollrennstrecken
   // auswaehlen koennen (Toernerring, Toernerring mit Bruecke; jeweils mit Fahrtrichtungsoption)."
-  // Die Strecken-Kachel auf FAHREN blaettert im Modus Virtuell durch: gebaute Bahn, dann die freien Strecken.
-  function vfStreckenListe() { return ['', ...Object.keys(VF_FREIE), 'rallye']; }
+  // Die Strecken-Kachel auf FAHREN blaettert im Modus Virtuell durch: gebaute Bahn, dann die freien Strecken, Infinite Rallye und Modellflugplatz.
+  function vfStreckenListe() { return ['', ...Object.keys(VF_FREIE).filter((k) => k !== 'flugplatz'), 'rallye', 'flugplatz']; }
   function vfStreckeWahl() { try { const v = localStorage.getItem(VF_STRECKE_STORE) || ''; return (v === 'rallye' || VF_FREIE[v]) ? v : ''; } catch (e) { return ''; } }
   function vfStreckeWechseln(dir) {
     const l = vfStreckenListe(), j = Math.max(0, l.indexOf(vfStreckeWahl()));
     const n = l[(j + (dir || 1) + l.length) % l.length];
     try { localStorage.setItem(VF_STRECKE_STORE, n); } catch (e) { /* egal */ }
     if (n && n !== 'rallye') vfFreiLaden(n).catch(() => {});
+    if (typeof renntypenFiltern === 'function') renntypenFiltern();
     return n;
   }
   // v1.7.22: Strecke direkt setzen ('' = gebaute Bahn), freie Strecke vorladen.
   function vfStreckeSetzen(k) {
     const n = vfStreckenListe().indexOf(k) >= 0 ? k : '';
     try { localStorage.setItem(VF_STRECKE_STORE, n); } catch (e) { /* egal */ }
+    if (typeof renntypenFiltern === 'function') renntypenFiltern();
     if (n && n !== 'rallye') vfFreiLaden(n).then(() => { if (typeof konsoleFahrenZeichnen === 'function') konsoleFahrenZeichnen(); }, () => {});
     else if (typeof konsoleFahrenZeichnen === 'function') konsoleFahrenZeichnen();
     return n;
@@ -4295,6 +4313,7 @@
         szene: VF_FREIE[k].szene || '', himmel: VF_FREIE[k].himmel || '', fern: VF_FREIE[k].fern || 0, nebel: VF_FREIE[k].nebel || 1,
         baeume: VF_FREIE[k].baeume || '', baumMax: VF_FREIE[k].baumMax || 0, baeumeOrte: Array.isArray(d.baeume) ? d.baeume : null, bahnAmpel: d.bahnAmpel || null, keineBoxMauer: !!VF_FREIE[k].keineBoxMauer, kiesImmer: !!VF_FREIE[k].kiesImmer, ohneLinien: !!VF_FREIE[k].ohneLinien, matteUeber: VF_FREIE[k].matteUeber > 0 ? VF_FREIE[k].matteUeber : 0, fuehrung: Array.isArray(d.fuehrung) ? d.fuehrung : null, kerbPunkte: Array.isArray(d.kerbPunkte) ? d.kerbPunkte : (VF_FREIE[k].stegCurb && d.steg && Array.isArray(d.steg.pts) ? d.steg.pts.map((q) => [q[0], q[1]]) : null), stegCurb: !!VF_FREIE[k].stegCurb, stegEnden: Array.isArray(d.stegEnden) ? d.stegEnden : null, stegCurbSeite: d.stegCurbSeite || 0,   // v1.8.63: Baumorte aus OSM
         massstab: VF_FREIE[k].massstab > 0 ? VF_FREIE[k].massstab : 0,   // v1.8.80: Einheiten je echtem Meter (vfMassstabFaktor)
+        flugplatz: !!VF_FREIE[k].flugplatz,
         markierungen: Array.isArray(d.markierungen) ? d.markierungen : null, flaechen: Array.isArray(d.flaechen) ? d.flaechen : null,
         echt: vfEchtDaten(d) };   // v1.8.70: Gelaende, Querneigung, Belag, Mauern (vfEchtDaten, sonst null)
       return vfFreiCache[k];
@@ -4425,6 +4444,7 @@
   const VF_NUR_LIVREES = ['mustanggt3', 'p992gt3r', 'audirs5', 'mc12gt1'];
   function vfNurLivrees(auto) { return VF_NUR_LIVREES.indexOf(auto) >= 0 && !!(VF_LIVREES[auto] && VF_LIVREES[auto].length) && !!VF_LIVREE_VORGABE[auto]; }
   function vfOhneFarbe(auto) {
+    if (auto === VF_FLUG_P51 || auto === VF_HELI_EC135) return true;
     if (typeof VF_RALLYE_MODELL_PFADE !== 'undefined' && Object.prototype.hasOwnProperty.call(VF_RALLYE_MODELL_PFADE, auto)) return true;
     if (typeof vfIstRallyeModus === 'function' && vfIstRallyeModus()) return true;
     return false;
@@ -4496,7 +4516,42 @@
   // v1.6.23: die Liste der virtuellen Autos (Garage und Autos-Kachel auf FAHREN im Modus Virtuell).
   // v1.6.27 BESTELLT: "Der Helikopter sollte nur im freien Training waehlbar sein." Ausserhalb des Trainings steht er
   // nicht in der Liste, und eine gespeicherte Wahl faehrt dort als Vulture (vfAutoWahl) - gespeichert bleibt sie.
+  const VF_FLUG_AUTO_STORE = 'omegasim-vf-flugauto';
+  function vfIstFlugplatzModus() {
+    if (typeof VF !== 'undefined' && VF && VF.aktiv && VF.frei && VF.frei.flugplatz) return true;
+    try {
+      if (typeof fahrModusVirtuell !== 'function' || !fahrModusVirtuell()) return false;
+    } catch (e) { return false; }
+    try { if (typeof chLauf !== 'undefined' && chLauf) return false; } catch (e) { /* TDZ beim Laden vor 72-challenges.js */ }
+    try {
+      if (typeof im !== 'undefined' && im && im.an && im.raum && typeof imPlanSt === 'function') {
+        const st = imPlanSt(im.raum.plan);
+        if (st && st.f === 'flugplatz') return true;
+        if (st && (st.f || st.c || st.d)) return false;
+      }
+    } catch (e) { /* TDZ beim Laden vor 97c-internet.js */ }
+    try { return vfStreckeWahl() === 'flugplatz'; } catch (e) { return false; }
+  }
+  function vfFlugplatzVorschauSvg() {
+    return '<svg viewBox="0 0 220 124" class="vf-rallye-svg" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'
+      + '<defs><linearGradient id="fpGras" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3f6e34"/><stop offset="100%" stop-color="#2c5124"/></linearGradient></defs>'
+      + '<rect width="220" height="124" rx="6" fill="url(#fpGras)"/>'
+      + '<path d="M18 82 L202 82 L202 104 L18 104 Z" fill="#41464d" stroke="#d5d8dc" stroke-width="1.2"/>'
+      + '<path d="M26 86 L36 86 M26 91 L36 91 M26 96 L36 96 M26 100 L36 100 M184 86 L194 86 M184 91 L194 91 M184 96 L194 96 M184 100 L194 100" stroke="#f0f2f4" stroke-width="1.4"/>'
+      + '<path d="M46 93 L174 93" stroke="#f0f2f4" stroke-width="1.6" stroke-dasharray="9 7"/>'
+      + '<path d="M100 66 L120 66 L120 82 L100 82 Z" fill="#8b9094"/>'
+      + '<path d="M52 46 L146 46 L146 66 L52 66 Z" fill="#9ea3a6" stroke="#c8ccd0" stroke-width="0.8"/>'
+      + '<circle cx="176" cy="54" r="14" fill="#7c8288" stroke="#f1c40f" stroke-width="2.2"/>'
+      + '<path d="M171 48 L171 60 M181 48 L181 60 M171 54 L181 54" stroke="#f8fafc" stroke-width="2.4" stroke-linecap="round"/>'
+      + '<rect x="64" y="20" width="32" height="16" rx="2" fill="#b45334" stroke="#e5c8a8" stroke-width="1"/>'
+      + '<rect x="108" y="20" width="32" height="16" rx="2" fill="#4b5563" stroke="#cbd5e1" stroke-width="1"/>'
+      + '<circle cx="42" cy="58" r="3" fill="#ef4444"/><path d="M42 58 L54 54 L54 60 Z" fill="#f8fafc"/>'
+      + '<g transform="translate(86,93) rotate(90)"><path d="M0 -9 L2 -2 L11 1 L11 3 L2 2 L1.5 7 L5 9 L5 10.5 L0 9.5 L-5 10.5 L-5 9 L-1.5 7 L-2 2 L-11 3 L-11 1 L-2 -2 Z" fill="#38bdf8" stroke="#0f172a" stroke-width="0.7"/></g>'
+      + '<text x="110" y="13" text-anchor="middle" fill="#e2e8f0" font-size="8.5" font-weight="700" letter-spacing="1.4">09 / 27 · HELIPAD</text>'
+      + '</svg>';
+  }
   function vfHeliErlaubt() {
+    if (vfIstFlugplatzModus()) return true;
     const rm = typeof $ === 'function' ? $('race-mode') : null;
     if (rm && rm.value === 'practice') return true;
     // v1.8.265: Im Trainings-Raum des Internet-Mehrspielers duerfen Gaeste Heli/Flugzeug schon in der Lobby waehlen.
@@ -4564,6 +4619,14 @@
             { v: 'carson96', name: 'Boxer 96 Carson Tuners Edition (Porsche 911, Speed Dreams)' },
             { v: 'fmccentre04', name: 'FMC Centre RS1 (Speed Dreams)' },
             { v: 'saxxon', name: 'Saxxon Hatcho RS2 (Speed Dreams)' }];
+    if (vfIstFlugplatzModus()) {
+      return [
+        { v: VF_FLUG_P51, name: t('P-51D Mustang RC') + ' (WIP)' },
+        { v: VF_HELI_EC135, name: t('H135 Rettungsheli') + ' (WIP)' },
+        { v: VF_FLUGZEUG, name: t('RC Flugzeug') + ' (WIP)' },
+        { v: VF_HELIKOPTER, name: t('RC Stunt Copter') + ' (WIP)' },
+      ];
+    }
     if (typeof vfIstRallyeModus === 'function' && vfIstRallyeModus() && typeof VF_RALLYE_AUTOS !== 'undefined') {
       const extra = typeof VF_RALLYE_NUR_AUTOS !== 'undefined' ? VF_RALLYE_NUR_AUTOS : [];
       return extra.concat(voll.filter((a) => a.v === 'fmccentre04' || a.v === 'saxxon'));
@@ -4571,7 +4634,9 @@
     return voll
       // v1.6.27 (Issue #15) und v1.7.132: RC Stunt Copter und RC Flugzeug, nur im Training, jetzt ganz am Ende.
       .concat(vfHeliErlaubt() ? [{ v: 'hubschrauber', name: t('RC Stunt Copter') + ' (' + t('nur Training') + ', WIP)' },
-        { v: VF_FLUGZEUG, name: t('RC Flugzeug') + ' (' + t('nur Training') + ', WIP)' }] : []);
+        { v: VF_HELI_EC135, name: t('H135 Rettungsheli') + ' (' + t('nur Training') + ', WIP)' },
+        { v: VF_FLUGZEUG, name: t('RC Flugzeug') + ' (' + t('nur Training') + ', WIP)' },
+        { v: VF_FLUG_P51, name: t('P-51D Mustang RC') + ' (' + t('nur Training') + ', WIP)' }] : []);
   }
   function vfAutoName(id) {
     const a = vfAutoListe().find((x) => x.v === id)
@@ -4584,17 +4649,27 @@
     return k === 'rallye' ? t('Infinite Rallye') : k ? t(VF_FREIE[k].name) : t('Gebaute Bahn');
   }
   function vfAutoWahl() {
+    if (vfIstFlugplatzModus()) {
+      if (vfMpZwang && vfMpZwang.auto && vfIstLuftId(vfMpZwang.auto)) return vfMpZwang.auto;
+      try {
+        const vf = localStorage.getItem(VF_FLUG_AUTO_STORE);
+        if (vf && vfIstLuftId(vf)) return vf;
+        const va = localStorage.getItem(VF_AUTO_STORE);
+        if (va && vfIstLuftId(va)) return va;
+      } catch (e) { /* Fallback */ }
+      return VF_FLUG_P51;
+    }
     if (typeof vfIstRallyeModus === 'function' && vfIstRallyeModus() && typeof vfRallyeAutoWahl === 'function') {
       return vfRallyeAutoWahl();
     }
     if (vfMpZwang && vfMpZwang.auto) {
       const zv = vfMpZwang.auto;
-      if (zv === VF_HELIKOPTER || zv === VF_FLUGZEUG) return vfHeliErlaubt() ? zv : 'v5r';
+      if (vfIstLuftId(zv)) return vfHeliErlaubt() ? zv : 'v5r';
       if (Object.prototype.hasOwnProperty.call(VF_MODELL_PFADE, zv)) return zv;
     }
     try {
       const v = localStorage.getItem(VF_AUTO_STORE);
-      if (v === VF_HELIKOPTER || v === VF_FLUGZEUG) return vfHeliErlaubt() ? v : 'v5r';
+      if (vfIstLuftId(v)) return vfHeliErlaubt() ? v : 'v5r';
       return (v && Object.prototype.hasOwnProperty.call(VF_MODELL_PFADE, v)) ? v : 'v5r';
     } catch (e) { return 'v5r'; }
   }
@@ -4725,6 +4800,14 @@
     return { idx: i, x: p.x + nr.x * off, y: p.y + nr.y * off, offset: off, weg };
   }
   function vfMpGitterPlatz(platz, start) {
+    if (VF.frei && VF.frei.flugplatz && VF.pts && VF.pts.length) {
+      const i0 = Math.max(0, Math.min(VF.pts.length - 1, typeof start === 'number' ? start : (VF.zielIdx || 0)));
+      const h0 = 90, hr = h0 * Math.PI / 180;
+      const fx = Math.sin(hr), fy = -Math.cos(hr);
+      const row = Math.floor((platz || 0) / 2), side = ((platz || 0) % 2 === 0) ? -1 : 1;
+      const back = row * 26, lat = (VF.mpGitter && VF.mpGitter.menschen <= 1 ? 0 : side * 18.0);
+      return { idx: i0, x: -280 - fx * back, y: -fy * back + lat, h: h0, offset: lat };
+    }
     return vfStartGitterPlatz(platz, typeof start === 'number' ? start : VF.zielIdx);
   }
   // v1.9.52: Einheitliche Startaufstellung fuer Spieler (Platz 0 / Pole) und alle NPCs (Platz 1..10):
@@ -6541,7 +6624,8 @@
   //   - Bild: zwei Haelften mit eigener Kamera (vfAnsichtMalen); jede zeigt auch das andere Auto; Schatten je Haelfte.
   //   - Runden von Spieler 2 an der Ziellinie (VF.zielIdx), Anzeige rechts unten; Beruehrung schiebt beide auseinander.
   //   - Ohne NPCs, ohne Box fuer Spieler 2, nicht in AR, Studie, Challenge/Rennen der App, Helikopter und Tutorial.
-  const VF_SPLIT_FELDER = ['x', 'y', 'h', 'idx', 'dyn', 'dp', 'dpKmh', 'lenkIst', 'lhV', 'lenkWinkel', 'physRest', 'teilschritte', 'raddreh', 'feder',
+  const VF_SPLIT_FELDER = ['x', 'y', 'h', 'z', 'roll', 'rotor', 'heckRotor', 'prop', 'flug', 'ruder', 'radHaupt', 'radHeck', 'flugSteuer', 'flugAnim',
+    'hubLuft', 'hubLast', 'hubSpeed', 'flugTempo', 'hubWrack', 'idx', 'dyn', 'dp', 'dpKmh', 'lenkIst', 'lhV', 'lenkWinkel', 'physRest', 'teilschritte', 'raddreh', 'feder',
     'pitch', 'ax', 'ay', 'tyreTemp', 'handbremse', 'rueckGas', 'rueckLief', 'rueckHalt', 'abseits', 'abseitsSeit', 'kerbJetzt', 'kerbSeit', 'wandSeit',
     'spurLetzt', 'driftHitze', 'rauchSoll', 'splits', 'kam', 'dreh', 'drehLos', 'stick', 'stickL', 'tasten', 'fahrer', 'fahrerZoom', 'tv', 'kEff', 'fovPlus'];
   // v1.7.140 GEMELDET: "Mit 2 USB-Gamepads geht es nicht, einmal war nur 1 Auto da". Zwei billige USB-Pads melden oft EIN
@@ -6569,7 +6653,7 @@
   }
   function vfSplitMoeglich(opts) {
     opts = opts || {};
-    if (opts.ar || opts.vr || opts.marker || opts.studie || opts.extern || VF.hubschrauber) return false;
+    if (opts.ar || opts.vr || opts.marker || opts.studie || opts.extern) return false;
     if (typeof vfTutLaeuft === 'function' && vfTutLaeuft()) return false;
     return vfPadZahl() >= 2;
   }
@@ -6578,7 +6662,8 @@
   // 0,7 s, aus vfBild) steigt Spieler 2 auch waehrend der Fahrt ein, sobald ein zweites Pad auftaucht; die NPCs weichen
   // dann (wie beim Start mit zwei Pads), Spieler 2 beginnt eine Reihe hinter Spieler 1.
   function vfSplitSpaet(jetzt) {
-    if (VF.p2 || VF.splitSpaetNein || !VF.aktiv || VF.laedt || VF.ampel || !VF.modell || !VF.tprog) return false;
+    const brauchtModell = !VF.hubschrauber || VF.flieger || VF.heliModell;
+    if (VF.p2 || VF.splitSpaetNein || !VF.aktiv || VF.laedt || VF.ampel || (brauchtModell && (!VF.modell || !VF.tprog))) return false;
     if (VF.splitSpaetAt && jetzt - VF.splitSpaetAt < 700) return false;
     VF.splitSpaetAt = jetzt;
     if (!vfSplitMoeglich({ ar: VF.ar, vr: VF.vr, marker: VF.marker, studie: VF.studie, extern: VF.extern })) return false;
@@ -6600,19 +6685,35 @@
     const P = VF.p2;
     if (P && P.getauscht) vfSplitTausch();
     if (P) zweiSpieler = P.zweiVorher;
-    p2Steer = 0; p2Throttle = 0;
+    p2Steer = 0; p2Throttle = 0; VF.p2Stick = null; VF.p2StickL = null;
     if (P && P.hud && P.hud.remove) P.hud.remove();
     if (VF.schicht) { VF.schicht.classList.remove('vf-split'); const l = VF.schicht.querySelector('.vf-p1-marke'); if (l) l.remove(); const h = VF.schicht.querySelector('.vf-p2hud'); if (h) h.remove(); }
     VF.p2 = null; VF.splitWunsch = false;
   }
   function vfSplitKlon(v) { return v && typeof v === 'object' ? JSON.parse(JSON.stringify(v)) : v; }
   function vfSplitStarten(start) {
-    // Spieler 2 eine Reihe hinter Spieler 1, seitlich versetzt (wie die erste NPC-Reihe).
-    const i2 = vfGridKachel(start, 1), p = VF.pts[i2], n = VF.nrm[i2], quer = Math.min(5.5, vfHalbW() * 0.5);
+    // Spieler 2 eine Reihe hinter Spieler 1, seitlich versetzt (bei Flugzeug/Heli mit Fluegelabstand).
+    const istFlugP = !!(VF.frei && VF.frei.flugplatz);
+    const i2 = VF.hubschrauber ? Math.max(0, Math.min(VF.pts.length - 1, start)) : vfGridKachel(start, 1);
+    const p = VF.pts[i2], n = VF.nrm[i2];
+    const quer = VF.hubschrauber ? (istFlugP ? (VF.flieger ? 22.0 : 14.0) : 11.0) : Math.min(5.5, vfHalbW() * 0.5);
+    const back = VF.hubschrauber ? (istFlugP ? (VF.flieger ? 24.0 : 14.0) : 18.0) : 0;
     const S = {};
-    VF_SPLIT_FELDER.forEach((k) => { S[k] = vfSplitKlon(VF[k]); });
-    Object.assign(S, { x: p.x + n.x * quer, y: p.y + n.y * quer, h: p.heading, idx: i2, dyn: { vy: 0, r: 0 }, dp: null, lenkIst: 0, physRest: 0,
-      raddreh: 0, feder: null, pitch: 0, ax: 0, ay: 0, abseits: false, kam: null, splits: [], stick: null, tasten: {}, spurLetzt: null, driftHitze: 0 });
+    VF_SPLIT_FELDER.forEach((k) => { S[k] = (k === 'hubWrack' || k === 'flugAnim' || k === 'flug') ? null : vfSplitKlon(VF[k]); });
+    if (VF.hubschrauber) {
+      const hr = (VF.h || 0) * Math.PI / 180, fx = Math.sin(hr), fy = -Math.cos(hr);
+      const nx2 = istFlugP ? -fy : n.x, ny2 = istFlugP ? fx : n.y;
+      const sx2 = VF.x - fx * back + nx2 * quer, sy2 = VF.y - fy * back + ny2 * quer;
+      const flug2 = VF.flieger ? vfFlugStartFuer(VF.h) : null;
+      const z2 = VF.flieger ? vfFlugBodenZ(vfFlugSpornWinkel()) : 0;
+      Object.assign(S, { x: sx2, y: sy2, h: VF.h, z: z2, roll: 0, pitch: 0, rotor: 0, heckRotor: 0, prop: 0,
+        flug: flug2, ruder: { h: 0, s: 0, q: 0 }, radHaupt: 0, radHeck: 0, flugSteuer: 0, flugAnim: vfFlugAnimNeu(),
+        hubLuft: false, hubLast: 0, hubSpeed: 0, flugTempo: 0, hubWrack: null, idx: i2, dyn: { vy: 0, r: 0 }, dp: null,
+        lenkIst: 0, physRest: 0, raddreh: 0, feder: null, ax: 0, ay: 0, abseits: false, kam: null, splits: [], stick: null, stickL: null, tasten: {}, spurLetzt: null, driftHitze: 0 });
+    } else {
+      Object.assign(S, { x: p.x + n.x * quer, y: p.y + n.y * quer, h: p.heading, idx: i2, dyn: { vy: 0, r: 0 }, dp: null, lenkIst: 0, physRest: 0,
+        raddreh: 0, feder: null, pitch: 0, ax: 0, ay: 0, abseits: false, kam: null, splits: [], stick: null, stickL: null, tasten: {}, spurLetzt: null, driftHitze: 0 });
+    }
     VF.p2 = { s: S, idxVor: undefined, rundeAb: 0, letzte: null, beste: null, runden: 0, zweiVorher: typeof zweiSpieler !== 'undefined' ? zweiSpieler : false,
       kontaktAt: 0, getauscht: false };
     // Gleiches Auto, gleiches Fahrgefuehl: die Einstellung von Spieler 1 ohne die eigene Ueberlagerung von Spieler 2.
@@ -6629,10 +6730,16 @@
       const d = document.createElement('div');
       d.className = 'vf-p2hud vf-kachel';
       d.setAttribute('data-i18n-skip', '');
-      d.innerHTML = '<div class="vf-p2-kopf">' + t('Spieler') + ' 2 <span class="wip-tag">WIP</span></div>'
-        + '<div class="vf-p2-werte"><b class="vf-p2-tempo">0</b><span>km/h</span><b class="vf-p2-gang">N</b></div>'
-        + '<div class="vf-p2-zeiten"><span>' + t('Runde') + ' <b class="vf-p2-runde">0</b></span><span>' + t('Letzte') + ' <b class="vf-p2-letzte">–</b></span>'
-        + '<span>' + t('Beste') + ' <b class="vf-p2-beste">–</b></span></div>';
+      if (VF.hubschrauber) {
+        d.innerHTML = '<div class="vf-p2-kopf">' + t('Spieler') + ' 2 <span class="wip-tag">WIP</span></div>'
+          + '<div class="vf-p2-werte"><b class="vf-p2-hoehe">0 m</b><span class="vf-p2-tempo">0</span><b class="vf-p2-gang">0%</b></div>'
+          + '<div class="vf-p2-zeiten"><span>' + t('Höhe') + '</span><span>' + t('Tempo') + '</span><span>' + t('Gas') + '</span></div>';
+      } else {
+        d.innerHTML = '<div class="vf-p2-kopf">' + t('Spieler') + ' 2 <span class="wip-tag">WIP</span></div>'
+          + '<div class="vf-p2-werte"><b class="vf-p2-tempo">0</b><span>km/h</span><b class="vf-p2-gang">N</b></div>'
+          + '<div class="vf-p2-zeiten"><span>' + t('Runde') + ' <b class="vf-p2-runde">0</b></span><span>' + t('Letzte') + ' <b class="vf-p2-letzte">–</b></span>'
+          + '<span>' + t('Beste') + ' <b class="vf-p2-beste">–</b></span></div>';
+      }
       VF.schicht.appendChild(d);
       const l = document.createElement('div'); l.className = 'vf-p1-marke'; l.setAttribute('data-i18n-skip', ''); l.textContent = t('Spieler') + ' 1';
       VF.schicht.appendChild(l);
@@ -6721,19 +6828,47 @@
     const jetzt = performance.now();
     if (P.hudAt && jetzt - P.hudAt < 90) return;
     P.hudAt = jetzt;
+    const set = (sel, v) => { const e = d.querySelector(sel); if (e && e.textContent !== v) e.textContent = v; };
+    if (VF.hubschrauber) {
+      const o = P.s, F = o.flug || {};
+      const cm = Math.round(Math.max(0, o.z || 0) * 100 / VF_EINHEITEN_JE_M);
+      set('.vf-p2-hoehe', cm >= 100 ? (cm / 100).toFixed(1) + ' m' : cm + ' cm');
+      const vMs = VF.flieger ? (Array.isArray(F.v) ? Math.hypot(F.v[0], F.v[1], F.v[2]) : 0) : Math.hypot(F.vx || 0, F.vy || 0);
+      set('.vf-p2-tempo', (vMs / VF_EINHEITEN_JE_M).toFixed(1) + ' m/s');
+      const gas = VF.flieger ? Math.round((F.gas || 0) * 100) : Math.round((F.rpm || 0) * 100);
+      set('.vf-p2-gang', gas + '%');
+      return;
+    }
     const st = physEngine2.state || {};
     const zeit = (ms) => (ms === null || ms === undefined ? '–' : (typeof vfZeitAcc === 'function' ? vfZeitAcc(ms, 3) : (ms / 1000).toFixed(3)));
-    const set = (sel, v) => { const e = d.querySelector(sel); if (e && e.textContent !== v) e.textContent = v; };
     set('.vf-p2-tempo', String(Math.round(vfAnzeigeKmh(st.speedKmh))));   // v1.8.80: ohne Weg-Faktor
     set('.vf-p2-gang', st.gearLabel !== undefined ? String(st.gearLabel) : (st.driveMode === 'reverse' ? 'R' : String((st.anzGang !== undefined ? st.anzGang : (st.currentGear || 0)) + 1)));
     set('.vf-p2-runde', String(P.runden));
     set('.vf-p2-letzte', zeit(P.letzte));
     set('.vf-p2-beste', zeit(P.beste));
   }
-  // Das andere Spielerauto in der Szene (Spieler 2 in der linken, Spieler 1 in der rechten Haelfte).
+  // Das andere Spielerauto / Luftfahrzeug in der Szene (Spieler 2 in der linken, Spieler 1 in der rechten Haelfte).
   function vfSplitAndererMalen(gl, pv, blick, auge) {
-    if (!VF.p2 || !VF.modell || !VF.tprog) return;
+    if (!VF.p2) return;
     const o = VF.p2.s;
+    if (VF.hubschrauber) {
+      if ((VF.flieger || VF.heliModell) && VF.modell && VF.tprog) {
+        vfSplitTausch();
+        try {
+          if (VF.flieger) vfFlugModellMatrizen(VF.modell);
+          else vfHeliModellMatrizen(VF.modell);
+          if (VF.modell.flugW) vfModellZeichnen(gl, pv, blick, VF.modell, VF.tprog, VF.x, VF.y, VF.h, null, 0, 0, null, false, false, 1, 0, auge);
+        } finally {
+          vfSplitTausch();
+          if (VF.flieger) vfFlugModellMatrizen(VF.modell);
+          else vfHeliModellMatrizen(VF.modell);
+        }
+      } else {
+        vfHubGeistMalen(gl, pv, blick, o.x, o.y, o.h, o.z || 0, o.roll || 0, o.pitch || 0, o.rotor || 0, o.heckRotor || 0, '#38bdf8');
+      }
+      return;
+    }
+    if (!VF.modell || !VF.tprog) return;
     const bremst = !!(physEngine2.outputs && physEngine2.outputs.lights && physEngine2.outputs.lights.brake);
     vfModellZeichnen(gl, pv, blick, VF.modell, VF.tprog, o.x, o.y, o.h, o.feder, o.lenkWinkel, o.raddreh, VF.radModell,
       vfAutoLicht(!!headlightsOn), bremst, vfFederSicht(), o.pitch || 0, auge, vfLack(), null);
@@ -6743,7 +6878,7 @@
     if (!P) return;
     if (P.getauscht) vfSplitTausch();
     zweiSpieler = P.zweiVorher;
-    p2Steer = 0; p2Throttle = 0;
+    p2Steer = 0; p2Throttle = 0; VF.p2Stick = null; VF.p2StickL = null;
     try { if (typeof stimmeZweiStoppen === 'function') stimmeZweiStoppen(); } catch (e) { /* egal */ }
     try { physEngine2.reset(); } catch (e) { /* egal */ }
     VF.p2 = null; VF.splitWunsch = false;
@@ -7798,7 +7933,7 @@
     matrix(aufbau);
     const SQ = M.lod || M;   // v1.7.32 (Leistung): Schatten aus der leichten Fassung, wenn geladen
     gl.enableVertexAttribArray(SP.ap);
-    if (SQ.schattenPuffer && !M.wrackW && !M.stellW) {
+    if (SQ.schattenPuffer && !M.wrackW && !M.stellW && !M.animW) {
       gl.bindBuffer(gl.ARRAY_BUFFER, SQ.schattenPuffer.b);
       gl.vertexAttribPointer(SP.ap, 3, gl.FLOAT, false, 12, 0);
       gl.drawArrays(gl.TRIANGLES, 0, SQ.schattenPuffer.n);
@@ -7810,7 +7945,7 @@
       // v1.8.175 (Leistung): vertexAttribPointer nur bei geaendertem ecke0 neu setzen.
       let eckeAlt = -1;
       for (const t of (SQ.schattenTeile || SQ.aufbauTeile)) {
-        if (M.wrackW || M.stellW) matrix((M.wrackW && M.wrackW.get(t)) || (M.stellW && M.stellW.get(t)) || aufbau);   // v1.8.13: Wrackteile und Ruder mit eigener Lage
+        if (M.wrackW || M.stellW || M.animW) matrix((M.wrackW && M.wrackW.get(t)) || (M.stellW && M.stellW.get(t)) || (M.animW && M.animW.get(t)) || (t.prop && M.propW) || (t.nabe && M.radW && M.radW.get(t)) || aufbau);   // v1.8.13 / v1.9.99: Wrackteile, Ruder & Animationen mit eigener Lage
         const e0 = t.ecke0 || 0;
         if (e0 !== eckeAlt) { gl.vertexAttribPointer(SP.ap, 3, gl.FLOAT, false, 32, e0 * 32); eckeAlt = e0; }
         gl.drawElements(gl.TRIANGLES, t.indizes, gl.UNSIGNED_SHORT, t.index0 * 2);
@@ -7868,7 +8003,7 @@
     gl.useProgram(SP.p);
     if (!VF.zuschauer) {
       if (VF.modell && VF.tprog) {
-        vfModellSchatten(gl, SP, VF.modell, VF.x, VF.y, VF.h, VF.feder, VF.lenkWinkel, VF.raddreh, VF.radModell, vfFederSicht(), VF.pitch || 0, VF.schM);
+        vfModellSchatten(gl, SP, VF.modell, VF.x, VF.y, VF.h, VF.feder, VF.lenkWinkel, VF.raddreh, (VF.flieger || VF.heliModell) ? null : VF.radModell, vfFederSicht(), VF.pitch || 0, VF.schM);
       } else if (VF.auto) {
         vfMalIn(SP.f16, VF.schM, vfLage(VF.x, VF.y, VF.h));
         gl.uniformMatrix4fv(SP.m, false, SP.f16);
@@ -7878,10 +8013,23 @@
         gl.drawArrays(gl.TRIANGLES, 0, VF.auto.n);
       }
     }
-    // v1.7.24: das andere Spielerauto im geteilten Bildschirm.
+    // v1.7.24: das andere Spielerauto / Luftfahrzeug im geteilten Bildschirm.
     if (VF.p2 && VF.modell && VF.tprog) {
-      const o = VF.p2.s;
-      vfModellSchatten(gl, SP, VF.modell, o.x, o.y, o.h, o.feder, o.lenkWinkel, o.raddreh, VF.radModell, vfFederSicht(), o.pitch || 0, VF.schM);
+      if (VF.flieger || VF.heliModell) {
+        vfSplitTausch();
+        try {
+          if (VF.flieger) vfFlugModellMatrizen(VF.modell);
+          else vfHeliModellMatrizen(VF.modell);
+          if (VF.modell.flugW) vfModellSchatten(gl, SP, VF.modell, VF.x, VF.y, VF.h, null, 0, 0, null, 1, 0, VF.schM);
+        } finally {
+          vfSplitTausch();
+          if (VF.flieger) vfFlugModellMatrizen(VF.modell);
+          else vfHeliModellMatrizen(VF.modell);
+        }
+      } else {
+        const o = VF.p2.s;
+        vfModellSchatten(gl, SP, VF.modell, o.x, o.y, o.h, o.feder, o.lenkWinkel, o.raddreh, VF.radModell, vfFederSicht(), o.pitch || 0, VF.schM);
+      }
     }
     if (VF.npcs && VF.tprog) {
       // v1.8.175 / v1.9.51 (Leistung): Autos ausserhalb des Schattenkastens ueberspringen; bei grossen Feldern (bis 10 NPCs)
@@ -8174,19 +8322,22 @@
     if (livree) livree.list.forEach((l) => { if (l.glanz > 0) livreeGlanz[l.id] = l.glanz; });
     // v1.7.13: neutrale helle Grundtextur fuer eine Lackfarbe (sonst faerbt die Farbe eine dunkle Grundlackierung um).
     if (livree && livree.neutral) livreeTex.__neutral = vfTextur(gl, pfad + livree.neutral);
-    const aufbauTeile = teile.filter((t) => t.gruppe === 'auto' && t.rolle !== 'glas' && t.rolle !== 'scheinwerferglas');
+    const aufbauTeile = teile.filter((t) => t.gruppe === 'auto' && t.rolle !== 'glas' && t.rolle !== 'scheinwerferglas' && t.rolle !== 'rotordisk');
     const schattenTeile = aufbauTeile.filter((t) => !vfIstInnen(t));
     const radTeile = teile.filter((t) => t.gruppe === 'rad');
+    const diskTeile = teile.filter((t) => t.rolle === 'rotordisk');
+    const istLuftModell = !!(daten.meta.flugzeug || daten.meta.helikopter);
     return { meta: daten.meta, d: daten.meta.physik, vbo, ibo, tex, schatten, glanz: vfGlanzTextur(gl), quad,
              livree, livreeTex, livreeGlanz,
-             ecken: daten.meta.flugzeug ? daten.ecken : null,   // v1.8.13: fuer das Flugzeug-Wrack (vfFlugWrackBauen)
+             ecken: istLuftModell ? daten.ecken : null,   // v1.8.13: fuer Flugzeug-/Heli-Wrack
              aufbauTeile,
              // v1.7.32 (Leistung): der Innenraum (INT_...) wirft keinen sichtbaren Schatten - nicht in die Schattenkarte.
              schattenTeile,
              schattenPuffer: vfSchattenPufferBauen(gl, daten.ecken, daten.indizes, schattenTeile),
-             aufbauGruppen: daten.meta.flugzeug ? null : vfTeileGruppieren(gl, daten.indizes, aufbauTeile, false),
+             aufbauGruppen: istLuftModell ? null : vfTeileGruppieren(gl, daten.indizes, aufbauTeile, false),
              radGruppen: vfTeileGruppieren(gl, daten.indizes, radTeile, true),
              radTeile,
+             diskTeile,
              glasTeile: teile.filter((t) => t.rolle === 'glas' || t.rolle === 'scheinwerferglas') };
   }
   // Naechster Mittellinienpunkt in einem Fenster um den letzten (die Strecke kann sich kreuzen).
@@ -8542,18 +8693,21 @@
     const vSkala = mEcht > 0 ? (100 * TRACK_UNITS_PER_CM / (3.6 * mEcht)) : (REAL_SCALE / 3.6);
     const vVollL = Math.abs(kmh) * vSkala;
     if (hand === 'rallye') {
-      // Dedizierte DiRT-Rallye-Lenkung: kein Drift-Gyro und keine vRefL=55-Daempfung;
-      // blitzschnelles Gegenlenken/Flick-Umschlagen und direktes Einlenken bei ruhiger Hochgeschwindigkeits-Mitte.
-      // Die belags- und geschwindigkeitsabhaengige Radeinschlag-Autoritaet mit Gegenlenk-Freigabe liegt in vfRallyePhysikSchritt.
+      // Dedizierte RBR-Rallye-Lenkung: feinfuehlige Mikro-Korrekturen ohne Gummi-Lag,
+      // blitzschnelles Gegenlenken/Flick-Umschlagen und klassenspezifische Zahnstangen-Dynamik.
       const roh = vfLenkEingang(steerX);
       const rp = VF.rp;
+      const rSpec = (typeof vfRallyeCarSpec === 'function' && typeof vfAutoWahl === 'function') ? vfRallyeCarSpec(vfAutoWahl()) : null;
+      const steerMul = (rSpec && rSpec.steerSpeed) || 1.0;
       const vR = rp ? Math.hypot(rp.vx || 0, rp.vy || 0) : Math.abs(kmh) * TACHO_SCALE / 3.6;
       const betaR = (rp && (rp.vx || 0) > 1.8) ? Math.atan2(rp.vy || 0, rp.vx) : 0;
       const lenkAlt = VF.lenkIst || 0;
-      const gegenR = (roh * betaR > 0.012) || Math.abs(roh) < Math.abs(lenkAlt) || (roh * lenkAlt < 0);
-      const tauL = gegenR ? 0.040 : (0.054 + 0.042 * Math.min(1, vR / 48));
-      const schritt = sdt / tauL;
-      VF.lenkIst = lenkAlt + Math.max(-schritt, Math.min(schritt, roh - lenkAlt));
+      const gegenR = (roh * betaR > 0.010) || Math.abs(roh) < Math.abs(lenkAlt) || (roh * lenkAlt < 0);
+      const tauL = (gegenR ? 0.034 : (0.046 + 0.034 * Math.min(1, vR / 50))) * steerMul;
+      const diff = roh - lenkAlt;
+      const maxStep = sdt / Math.max(0.018, tauL);
+      const expStep = diff * (1 - Math.exp(-sdt / Math.max(0.012, tauL * 0.44)));
+      VF.lenkIst = lenkAlt + (Math.abs(expStep) < maxStep ? expStep : Math.sign(diff) * maxStep);
     } else {
       const vRefL = hand === 'schnell' ? 42 : 55;
       // v1.6.54: im Drift voller Einschlag bei jedem Tempo (Gegenlenken braucht ihn) und etwas schneller.
@@ -8721,13 +8875,15 @@
     if (frisch(sL)) { coll += -sL.y; yaw += sL.x; }        // linker Stick: hoch = steigen, rechts = rechts drehen
     if (frisch(sR)) { pitch += -sR.y; roll += sR.x; }      // rechter Stick: hoch = vorwaerts, rechts = rechts rollen
     // v1.6.37: Touch-Sticks am Handy (vfTouchBauen): links Gas/Drehen, rechts Neigen/Rollen.
-    const tH = VF.touchHeli;
-    if (tH) { coll += -tH.l.y; yaw += tH.l.x; pitch += -tH.r.y; roll += tH.r.x; }
-    const k = VF.hubTasten || {};
-    if (k.collHoch) coll += 1; if (k.collTief) coll -= 1;
-    if (k.yawLinks) yaw -= 1; if (k.yawRechts) yaw += 1;
-    if (k.pitchVorn) pitch += 1; if (k.pitchHinten) pitch -= 1;
-    if (k.rollLinks) roll -= 1; if (k.rollRechts) roll += 1;
+    if (!(VF.p2 && VF.p2.getauscht)) {
+      const tH = VF.touchHeli;
+      if (tH) { coll += -tH.l.y; yaw += tH.l.x; pitch += -tH.r.y; roll += tH.r.x; }
+      const k = VF.hubTasten || {};
+      if (k.collHoch) coll += 1; if (k.collTief) coll -= 1;
+      if (k.yawLinks) yaw -= 1; if (k.yawRechts) yaw += 1;
+      if (k.pitchVorn) pitch += 1; if (k.pitchHinten) pitch -= 1;
+      if (k.rollLinks) roll -= 1; if (k.rollRechts) roll += 1;
+    }
     return [Math.max(-1, Math.min(1, coll)), Math.max(-1, Math.min(1, yaw)),
             Math.max(-1, Math.min(1, pitch)), Math.max(-1, Math.min(1, roll))];
   }
@@ -8822,9 +8978,14 @@
     // --- Boden/Decke/Crash (wie im Vorbild: eine harte Landung kracht, eine sanfte setzt ihn ab).
     if (VF.z <= 0) {
       const warLuft = VF.hubLuft;
+      const sinkV = Math.abs(F.vz || 0);
       VF.hubLuft = false;
       const hart = warLuft && ((F.vz || 0) <= -VF_HUB_CRASH_VZ || Math.hypot(F.vx || 0, F.vy || 0) > VF_HUB_CRASH_VH || uy < 0.45);
       if (hart) { vfHubCrash(); return; }
+      if (warLuft) {
+        const A = VF.flugAnim || (VF.flugAnim = vfFlugAnimNeu());
+        A.skidFlexV += Math.min(3.5, sinkV * 0.35 + 1.0);
+      }
       VF.z = 0; if ((F.vz || 0) < 0) F.vz = 0;
       F.vx = (F.vx || 0) * 0.88; F.vy = (F.vy || 0) * 0.88;
     } else VF.hubLuft = true;
@@ -8835,6 +8996,32 @@
     VF.heckRotor = ((VF.heckRotor || 0) + (F.rpm || 0) * VF_HUB_ROTOR_DREH * 4.6 * dt) % (Math.PI * 2);   // Heckrotor ~4,6-mal schneller
     VF.hubLast = Math.abs(coll) + Math.hypot(pitch, roll) * 0.45;
     VF.hubSpeed = Math.hypot(F.vx || 0, F.vy || 0);
+    // --- v1.9.99: Mechanik-Animationen (Taumelscheibe, FLIR, Rettungswinde, Kufen-Federung)
+    {
+      const A = VF.flugAnim || (VF.flugAnim = vfFlugAnimNeu());
+      A.zeit += dt;
+      const skA = -110 * A.skidFlex - 15 * A.skidFlexV;
+      A.skidFlexV += skA * dt;
+      A.skidFlex = Math.max(0, Math.min(1, A.skidFlex + A.skidFlexV * dt));
+      if (!inLuft && A.skidFlex <= 0 && A.skidFlexV < 0) A.skidFlexV = 0;
+      const rpm = F.rpm || 0, kA = Math.min(1, dt * 10);
+      A.cycP += (pitch - A.cycP) * kA;
+      A.cycR += (roll - A.cycR) * kA;
+      const coneZ = rpm > 0.2 ? Math.min(1, (F.collective || 0) * rpm * 1.15) : 0;
+      A.cone += (coneZ - A.cone) * Math.min(1, dt * 6);
+      const collZZ = (F.collective || 0) * 0.045;
+      A.collZ += (collZZ - A.collZ) * Math.min(1, dt * 8);
+      A.flirYaw = Math.sin(A.zeit * 0.52) * 0.68 + Math.max(-0.35, Math.min(0.35, (F.yawRate || 0) * -0.008));
+      A.flirPitch = -0.18 + Math.sin(A.zeit * 0.31) * 0.14 + Math.max(-0.12, Math.min(0.12, (VF.pitch || 0) * -0.45));
+      const wpZ = Math.max(-0.38, Math.min(0.38, -(VF.pitch || 0) * 0.78));
+      const wrZ = Math.max(-0.38, Math.min(0.38, -(VF.roll || 0) * 0.78));
+      A.windePv += (24 * (wpZ - A.windeP) - 3.6 * A.windePv) * dt;
+      A.windeRv += (24 * (wrZ - A.windeR) - 3.6 * A.windeRv) * dt;
+      A.windeP = Math.max(-0.48, Math.min(0.48, A.windeP + A.windePv * dt));
+      A.windeR = Math.max(-0.48, Math.min(0.48, A.windeR + A.windeRv * dt));
+      const lowHover = VF.z > 1.8 && VF.z < 18 && (VF.hubSpeed || 0) < 9 && rpm > 0.4;
+      A.windeDrop += ((lowHover ? 0.22 : 0) - A.windeDrop) * Math.min(1, dt * 1.4);
+    }
   }
   // ---- ROTOR-TON DES RC STUNT COPTERS (v1.6.27, Issue #15) -----------------------------
   // Synthetisch wie im Vorbild (Web Audio, keine Dateien): ein tiefer, pulsierender Blatt-Schlag
@@ -9131,7 +9318,11 @@
     if (soundEnabled) vfHubTon.crash(1);
     VF.hubLuft = false;
     let W = null;
-    try { W = VF.aktiv && VF.gl && VF.auto && VF.auto.daten ? vfHubWrackBauen(VF.gl) : null; } catch (e) { W = null; log('Heli-Wrack: ' + e.message, 'warn'); }
+    try {
+      W = (VF.aktiv && VF.gl && VF.heliModell && VF.modell && VF.modell.ecken)
+        ? vfHeliModellWrackBauen()
+        : (VF.aktiv && VF.gl && VF.auto && VF.auto.daten ? vfHubWrackBauen(VF.gl) : null);
+    } catch (e) { W = null; log('Heli-Wrack: ' + e.message, 'warn'); }
     if (W) { VF.hubWrack = W; showHudToast('Crash!'); return; }
     vfZuruecksetzen();
     showHudToast('Crash!');   // ueberschreibt den Standard-Text von vfZuruecksetzen
@@ -9445,6 +9636,129 @@
     });
     return vfPuffer(gl, a);
   }
+  // v1.9.99: Animationszustand & Partikeleffekte fuer P-51D Mustang RC und H135 Rettungsheli.
+  function vfFlugAnimNeu() {
+    return {
+      gearL: 0, gearR: 0, gearT: 0, gearZiel: 0, oleo: 0, oleoV: 0, touchBurst: 0,
+      klappe: 0.65, kuehler: 0.2, canopy: 1, vib: 0,
+      cycP: 0, cycR: 0, cone: 0, collZ: 0, flirYaw: 0, flirPitch: -0.1,
+      windeP: 0, windePv: 0, windeR: 0, windeRv: 0, windeDrop: 0, skidFlex: 0, skidFlexV: 0,
+      auspuffSoll: 0, tipSoll: 0, washSoll: 0, zeit: 0, warBoden: true,
+    };
+  }
+  function vfFlugEffekteSchritt(dt) {
+    if (typeof vfRauchSchritt === 'function') vfRauchSchritt(dt, 0, false);
+    const M = VF.modell, A = VF.flugAnim;
+    if (!M || !M.meta || !M.flugW || !A || dt <= 0) return;
+    const R = VF.rauch || (VF.rauch = []);
+    const L = vfRauchStufe(), maxP = Math.max(24, Math.round(VF_RAUCH_MAX * L));
+    const pushP = (p) => { if (R.length >= maxP) R.shift(); R.push(p); };
+    const W = M.flugW;
+    const weltP = (p) => [
+      W[0] * p[0] + W[4] * p[1] + W[8] * p[2] + W[12],
+      W[1] * p[0] + W[5] * p[1] + W[9] * p[2] + W[13],
+      W[2] * p[0] + W[6] * p[1] + W[10] * p[2] + W[14],
+    ];
+    if (VF.flieger && VF.flug && VF.flug.F) {
+      const S = VF.flug, rpm = S.rpm || 0, V = Math.hypot(S.v[0], S.v[1], S.v[2]);
+      // Abgas-Woelkchen aus beiden Auspuffreihen
+      if (rpm > 0.08 && Array.isArray(M.meta.auspuff) && M.meta.auspuff.length) {
+        A.auspuffSoll = (A.auspuffSoll || 0) + (3 + 12 * rpm) * dt * L;
+        while (A.auspuffSoll >= 1) {
+          A.auspuffSoll -= 1;
+          const pt = M.meta.auspuff[(Math.random() < 0.5 ? 0 : 1) % M.meta.auspuff.length];
+          const wp = weltP(pt);
+          pushP({
+            x: wp[0], y: wp[1], z: wp[2], t: 0,
+            leben: 0.42 + Math.random() * 0.28, steig: 0.65 + Math.random() * 0.45,
+            vx: -S.F[0] * (5 + 6 * rpm) + (Math.random() - 0.5) * 1.1,
+            vz: -S.F[2] * (5 + 6 * rpm) + (Math.random() - 0.5) * 1.1,
+            s0: 0.22, s1: 0.85 + 0.55 * rpm, a0: Math.min(0.28, 0.12 + 0.12 * rpm),
+            dreh: Math.random() * 6.3, spin: (Math.random() - 0.5) * 2.5,
+            farbe: [0.72, 0.70, 0.66], staub: true,
+          });
+        }
+      } else A.auspuffSoll = 0;
+      // Wirbelschleppen / Kondensstreifen an den Fluegelspitzen bei schneller Kurve
+      const agil = !S.boden && V > 46 && (Math.abs(S.p || 0) > 0.42 || Math.abs(S.q || 0) > 0.30 || Math.abs(VF.roll || 0) > 0.32);
+      if (agil && Array.isArray(M.meta.spitzen) && M.meta.spitzen.length) {
+        A.tipSoll = (A.tipSoll || 0) + 26 * dt * L;
+        while (A.tipSoll >= 1) {
+          A.tipSoll -= 1;
+          for (const sp of M.meta.spitzen) {
+            const wp = weltP(sp);
+            pushP({
+              x: wp[0], y: wp[1], z: wp[2], t: 0,
+              leben: 0.55 + Math.random() * 0.25, steig: 0.1,
+              vx: (Math.random() - 0.5) * 0.35, vz: (Math.random() - 0.5) * 0.35,
+              s0: 0.16, s1: 0.58, a0: 0.22,
+              dreh: Math.random() * 6.3, spin: (Math.random() - 0.5) * 1.2,
+              farbe: [0.94, 0.97, 1.0],
+            });
+          }
+        }
+      } else A.tipSoll = 0;
+      // Aufsetz-Reifenrauch bei der Landung
+      if (A.touchBurst > 0.05) {
+        const fw = vfFlugFw();
+        const cnt = Math.min(4, Math.ceil(A.touchBurst * 3 * L));
+        for (let i = 0; i < cnt; i++) {
+          const side = (i & 1) ? -1 : 1;
+          const wp = weltP([side * fw.haupt[0], fw.haupt[1], fw.haupt[2]]);
+          pushP({
+            x: wp[0], y: Math.max(0.22, wp[1]), z: wp[2], t: 0,
+            leben: 0.72 + Math.random() * 0.38, steig: 0.8 + Math.random() * 0.5,
+            vx: -S.F[0] * 2.5 + (Math.random() - 0.5) * 2.4,
+            vz: -S.F[2] * 2.5 + (Math.random() - 0.5) * 2.4,
+            s0: 0.38, s1: 1.85 + Math.random() * 0.65, a0: Math.min(0.46, 0.24 + A.touchBurst * 0.22),
+            dreh: Math.random() * 6.3, spin: (Math.random() - 0.5) * 2.8,
+            farbe: [0.88, 0.89, 0.90],
+          });
+        }
+        A.touchBurst = Math.max(0, A.touchBurst - dt * 1.6);
+      }
+    } else if (VF.heliModell && VF.flug) {
+      const F = VF.flug, rpm = F.rpm || 0;
+      // Boden-Abwindring (Downwash) im tiefen Schwebeflug
+      if (rpm > 0.35 && (VF.z || 0) < 11) {
+        const st = Math.max(0, 1 - (VF.z || 0) / 11) * rpm;
+        A.washSoll = (A.washSoll || 0) + (6 + 16 * st) * dt * L;
+        const rad0 = 2.0 + (VF.z || 0) * 0.24;
+        while (A.washSoll >= 1) {
+          A.washSoll -= 1;
+          const a = Math.random() * Math.PI * 2;
+          const sp = 5.5 + 8.5 * st + Math.random() * 2.2;
+          pushP({
+            x: VF.x + Math.cos(a) * rad0, y: 0.25 + Math.random() * 0.2, z: VF.y + Math.sin(a) * rad0, t: 0,
+            leben: 0.42 + Math.random() * 0.28, steig: 0.42 + Math.random() * 0.45,
+            vx: Math.cos(a) * sp, vz: Math.sin(a) * sp,
+            s0: 0.20, s1: 0.62 + 0.42 * st, a0: Math.min(0.18, 0.08 + 0.10 * st),
+            dreh: Math.random() * 6.3, spin: (Math.random() - 0.5) * 2.2,
+            farbe: [0.76, 0.72, 0.64], staub: true,
+          });
+        }
+      } else A.washSoll = 0;
+      // Doppelturbinen-Abgasfahnen
+      if (rpm > 0.25 && Array.isArray(M.meta.auspuff) && M.meta.auspuff.length) {
+        A.auspuffSoll = (A.auspuffSoll || 0) + (3 + 8 * rpm) * dt * L;
+        const hr = VF.h * Math.PI / 180, fx = Math.sin(hr), fz = -Math.cos(hr);
+        while (A.auspuffSoll >= 1) {
+          A.auspuffSoll -= 1;
+          const pt = M.meta.auspuff[(Math.random() < 0.5 ? 0 : 1) % M.meta.auspuff.length];
+          const wp = weltP(pt);
+          pushP({
+            x: wp[0], y: wp[1], z: wp[2], t: 0,
+            leben: 0.45 + Math.random() * 0.25, steig: 0.9 + Math.random() * 0.5,
+            vx: -fx * (3 + 4 * rpm) + (Math.random() - 0.5) * 0.8,
+            vz: -fz * (3 + 4 * rpm) + (Math.random() - 0.5) * 0.8,
+            s0: 0.18, s1: 0.72, a0: Math.min(0.22, 0.08 + 0.12 * rpm),
+            dreh: Math.random() * 6.3, spin: (Math.random() - 0.5) * 2.0,
+            farbe: [0.78, 0.82, 0.86], staub: true,
+          });
+        }
+      } else A.auspuffSoll = 0;
+    }
+  }
   // Ein Bildschritt des Helikopters (ersetzt den ganzen Auto-Zweig von vfBild).
   function vfHubSchritt(dt) {
     const st = physEngine.state;
@@ -9457,9 +9771,9 @@
       if (VF.tprog) {
         vfRadModellBauen(gl).then((rad) => { if (VF.aktiv && VF.gl === gl) VF.radModell = rad; }, () => { if (VF.gl === gl) VF.radFehl = true; });
       }
-    } else if (VF.flieger) { if (VF.hubWrack) vfHubWrackSchritt(dt); else vfFlugPhysik(dt); if (VF.flug && !VF.flug.crash) vfHubToreSchritt(vorX, vorY); vfFlugModellMatrizen(VF.modell); }   // v1.7.132
-    else if (VF.hubWrack) vfHubWrackSchritt(dt);   // v1.7.95: nach dem Crash fliegen die Teile, keine Steuerung, keine Tore
-    else { vfHubPhysik(dt); vfHubToreSchritt(vorX, vorY); }
+    } else if (VF.flieger) { if (VF.hubWrack) vfHubWrackSchritt(dt); else vfFlugPhysik(dt); if (VF.flug && !VF.flug.crash) vfHubToreSchritt(vorX, vorY); vfFlugModellMatrizen(VF.modell); if (!VF.hubWrack) vfFlugEffekteSchritt(dt); }   // v1.7.132 / v1.9.99
+    else if (VF.hubWrack) { vfHubWrackSchritt(dt); if (VF.heliModell && VF.modell) vfHeliModellMatrizen(VF.modell); }   // v1.7.95: nach dem Crash fliegen die Teile, keine Steuerung, keine Tore
+    else { vfHubPhysik(dt); vfHubToreSchritt(vorX, vorY); if (VF.heliModell && VF.modell) { vfHeliModellMatrizen(VF.modell); vfFlugEffekteSchritt(dt); } }
     // Streckenort fuer die Rundenzaehlung (Start/Ziel, vfPaket) und die Hoehe ueber der Bahn.
     const o = vfOrt(VF.pts, VF.nrm, VF.x, VF.y, VF.idx);
     VF.idx = o.idx;
@@ -9473,6 +9787,23 @@
     }
     VF.ortAt = Date.now();
     if (typeof imP2pNachPhysik === 'function') imP2pNachPhysik();
+    if (VF.p2) {
+      VF.p2.s.stick = VF.p2Stick || null;
+      VF.p2.s.stickL = VF.p2StickL || null;
+      vfSplitTausch();
+      try {
+        if (VF.flieger) { if (VF.hubWrack) vfHubWrackSchritt(dt); else vfFlugPhysik(dt); if (!VF.hubWrack) vfFlugEffekteSchritt(dt); }
+        else if (VF.hubWrack) vfHubWrackSchritt(dt);
+        else { vfHubPhysik(dt); if (VF.heliModell && VF.modell) vfFlugEffekteSchritt(dt); }
+        const o2 = vfOrt(VF.pts, VF.nrm, VF.x, VF.y, VF.idx);
+        VF.idx = o2.idx;
+        vfSplitRunde(VF.p2);
+      } finally { vfSplitTausch(); }
+      if (VF.flieger && VF.modell) vfFlugModellMatrizen(VF.modell);
+      else if (VF.heliModell && VF.modell) vfHeliModellMatrizen(VF.modell);
+      vfSplitHud(VF.p2);
+    }
+    vfSplitSpaet(performance.now());
     // VF.zielVor wird hier NICHT gesetzt: vfPaket (Takt) vergleicht es mit VF.idx, um die Start/Ziel-Linie zu zaehlen.
     vfMalen();
     vfHud();
@@ -9534,13 +9865,17 @@
     const M = VF.modell, n = (M && M.meta && M.meta.prop) || [0, 0.28, 3.17];
     return vfFlugPunktH(S, z, n) - fw.propR * Math.sqrt(Math.max(0, 1 - S.F[1] * S.F[1])) * VF_EINHEITEN_JE_M;
   }
-  function vfFlugStart() {
-    const r = VF.h * Math.PI / 180, th = vfFlugSpornWinkel(), fx = Math.sin(r), fz = -Math.cos(r);
+  function vfFlugStartFuer(h) {
+    const r = (h || 0) * Math.PI / 180, th = vfFlugSpornWinkel(), fx = Math.sin(r), fz = -Math.cos(r);
     const S = { F: [fx * Math.cos(th), Math.sin(th), fz * Math.cos(th)], U: [-fx * Math.sin(th), Math.cos(th), -fz * Math.sin(th)], L: null,
       v: [0, 0, 0], p: 0, q: 0, r: 0, gas: 0, gasHalt: 0, rpm: 0, boden: true, crash: 0, radW: 0, radWHeck: 0 };
     vfFlugOrtho(S);
+    return S;
+  }
+  function vfFlugStart() {
+    const th = vfFlugSpornWinkel(), S = vfFlugStartFuer(VF.h);
     VF.z = vfFlugBodenZ(th);
-    VF.radHaupt = 0; VF.radHeck = 0; VF.flugSteuer = 0;
+    VF.radHaupt = 0; VF.radHeck = 0; VF.flugSteuer = 0; VF.flugAnim = vfFlugAnimNeu();
     return S;
   }
   // Am Boden: Lage aus Kurs und Nickwinkel (keine Querlage).
@@ -9600,7 +9935,7 @@
     const v0 = vfV.mul(S.v, 0.7);   // der Aufprall frisst einen Teil des Tempos
     const om = vfV.add(vfV.add(vfV.mul(S.F, S.p || 0), vfV.mul(S.L, S.q || 0)), vfV.mul(S.U, S.r || 0));
     const gruppen = new Map();
-    for (const t of M.aufbauTeile) {
+    for (const t of M.aufbauTeile.concat(M.glasTeile || [])) {
       const k = t.nabe ? 'rad' + t.nabe.join(',') : t.name;
       if (!gruppen.has(k)) gruppen.set(k, { name: t.name, teile: [] });
       gruppen.get(k).teile.push(t);
@@ -9757,6 +10092,11 @@
           vfFlugBodenLage(S, th);
           VF.z = vfFlugBodenZ(th, fw);
         }
+        {
+          const A = VF.flugAnim || (VF.flugAnim = vfFlugAnimNeu());
+          A.oleoV += Math.min(1.6, Math.max(0, sinkt) * 0.14);
+          A.touchBurst = Math.min(1, 0.35 + Math.max(0, sinkt) / 14);
+        }
       }
       S.radW *= Math.exp(-dt * 0.4); S.radWHeck *= Math.exp(-dt * 0.4);
     }
@@ -9780,6 +10120,35 @@
     VF.hubSpeed = Math.hypot(S.v[0], S.v[2]);
     VF.flugTempo = Math.hypot(S.v[0], S.v[1], S.v[2]);
     VF.prop = ((VF.prop || 0) + S.rpm * C.propDreh * dt) % (Math.PI * 2);
+    // v1.9.99: Fahrwerk-Einzug, Federbein, Landeklappen, Kuehlerklappe, Schiebehaube
+    {
+      const A = VF.flugAnim || (VF.flugAnim = vfFlugAnimNeu());
+      if (!A.warBoden && S.boden) {
+        A.oleoV += 0.45;
+        A.touchBurst = Math.max(A.touchBurst || 0, 0.35);
+      }
+      A.zeit += dt;
+      A.warBoden = !!S.boden;
+      const oA = -95 * A.oleo - 14 * A.oleoV;
+      A.oleoV += oA * dt;
+      A.oleo = Math.max(0, Math.min(0.12, A.oleo + A.oleoV * dt));
+      if (!S.boden && A.oleo > 0) A.oleo = Math.max(0, A.oleo - dt * 0.18);
+      let gearZiel = A.gearZiel !== undefined ? A.gearZiel : 0;
+      if (S.boden || VF.z < 3.5 || (VF.z < 12 && S.v[1] < -1.5 && V < 48)) gearZiel = 0;
+      else if (!S.boden && VF.z > 4.5 && V > 38) gearZiel = 1;
+      A.gearZiel = gearZiel;
+      const move = (cur, ziel, dur) => { const d = dt / dur; return Math.abs(ziel - cur) <= d ? ziel : cur + Math.sign(ziel - cur) * d; };
+      A.gearL = move(A.gearL || 0, gearZiel, 0.65);
+      A.gearR = move(A.gearR || 0, gearZiel, 0.82);
+      A.gearT = move(A.gearT || 0, gearZiel, 0.48);
+      const klZ = S.boden ? 0.65 : (VF.z < 14 && V < 55) ? 0.85 : 0.0;
+      A.klappe += (klZ - A.klappe) * Math.min(1, dt * 1.4);
+      const kuZ = 0.15 + 0.72 * (S.rpm || 0) * (1 - Math.min(0.6, V / 110));
+      A.kuehler += (kuZ - A.kuehler) * Math.min(1, dt * 2.0);
+      const caZ = (S.boden && (S.rpm || 0) < 0.18 && V < 3) ? 1.0 : 0.0;
+      A.canopy += (caZ - A.canopy) * Math.min(1, dt * 1.3);
+      A.vib = Math.sin(A.zeit * 48) * 0.002 * (S.rpm || 0);
+    }
   }
   function vfFlugTonSchritt() {
     const S = VF.flug;
@@ -9802,36 +10171,166 @@
   function vfFlugModellMatrizen(M) {
     const S = VF.flug;
     if (!M) return false;
-    if (!S || !S.F) { M.flugW = null; M.propW = null; M.wrackW = null; M.stellW = null; return false; }
+    if (!S || !S.F) { M.flugW = null; M.propW = null; M.wrackW = null; M.stellW = null; M.animW = null; M.diskW = null; M.diskAlpha = null; M.blattAlpha = 1; M.flugLichtZustand = null; return false; }
     const Wk = VF.hubWrack && VF.hubWrack.flug ? VF.hubWrack : null;
     if (Wk) {   // v1.8.13: Wrack - jedes Modellteil mit der Lage seines Wrackteils
       if (!M.wrackW) M.wrackW = new Map();
       for (const T of Wk.teile) { const w = vfFlugWrackMatrix(T); for (const t of T.modellTeile) M.wrackW.set(t, w); }
       M.flugW = vfFlugWrackMatrix(Wk.rumpf); M.propW = M.flugW;
+      M.animW = null; M.diskW = null; M.diskAlpha = null; M.blattAlpha = 1; M.flugLichtZustand = null;
       return true;
     }
     M.wrackW = null;
     M.flugW = vfFlugW(S, VF.x, VF.y, VF.z || 0);
-    // v1.8.13: Hoehenruder, Seitenruder, Querruder drehen um ihr Scharnier (meta 'scharnier' a nach b). Hoehenruder:
-    // Hinterkante hoch = Nase hoch (nick < 0); Seitenruder nach rechts (-x) bei gier > 0; Querruder: bei roll > 0 rechts oben,
-    // links unten (beide Achsen zeigen nach aussen, also derselbe Winkel).
+    const A = VF.flugAnim || (VF.flugAnim = vfFlugAnimNeu());
+    // v1.8.13: Hoehenruder, Seitenruder, Querruder drehen um ihr Scharnier (M.stellW bleibt strikt auf die 4 Ruder begrenzt).
     const Ru = VF.ruder || { h: 0, s: 0, q: 0 };
+    M.stellW = null;
     for (const t of M.aufbauTeile) {
       if (!t.ruder || !t.scharnier) continue;
       if (!M.stellW) M.stellW = new Map();
       const w = t.ruder === 'hoehe' ? -Ru.h * VF_FLUG.maxHoehe : t.ruder === 'seite' ? Ru.s * VF_FLUG.maxSeite : -Ru.q * VF_FLUG.maxQuer;
       M.stellW.set(t, vfMal(M.flugW, vfAchsDrehung(t.scharnier[0], t.scharnier[1], w)));
     }
+    const gearMat = (t) => {
+      const gRaw = t.fahrwerk === 'links' ? (A.gearL || 0) : t.fahrwerk === 'rechts' ? (A.gearR || 0) : (A.gearT || 0);
+      const gs = gRaw * gRaw * (3 - 2 * gRaw);
+      const oleoY = (t.fahrwerk === 'heck' ? 0.4 : 1.0) * (A.oleo || 0);
+      const tuckY = (t.fwTuck || 0) * gs;
+      const p0 = t.fwPivot, ax = t.fwAxis || [0, 0, 1];
+      const p1 = [p0[0] + ax[0], p0[1] + ax[1], p0[2] + ax[2]];
+      return vfKette(M.flugW, vfT(0, oleoY + tuckY, 0), vfAchsDrehung(p0, p1, gs * (t.fwMax || 0)));
+    };
+    // v1.9.99: Landeklappen, Kuehlerklappe, Schiebehaube, Steuerknueppel & Einziehfahrwerk-Streben in M.animW
+    M.animW = new Map();
+    const animTeile = M.glasTeile ? M.aufbauTeile.concat(M.glasTeile) : M.aufbauTeile;
+    for (const t of animTeile) {
+      if (t.klappe && t.scharnier) {
+        M.animW.set(t, vfMal(M.flugW, vfAchsDrehung(t.scharnier[0], t.scharnier[1], -(A.klappe || 0) * 0.62)));
+      } else if (t.kuehler && t.scharnier) {
+        M.animW.set(t, vfMal(M.flugW, vfAchsDrehung(t.scharnier[0], t.scharnier[1], -(A.kuehler || 0) * 0.55)));
+      } else if (t.canopy && t.canopyWeg) {
+        const c = A.canopy || 0;
+        M.animW.set(t, vfKette(M.flugW, vfT(t.canopyWeg[0] * c, t.canopyWeg[1] * c, t.canopyWeg[2] * c)));
+      } else if (t.knueppel && t.pivot) {
+        M.animW.set(t, vfKette(M.flugW, vfT(t.pivot[0], t.pivot[1], t.pivot[2]), vfRx(-(Ru.h || 0) * 0.28), vfRz(-(Ru.q || 0) * 0.28), vfT(-t.pivot[0], -t.pivot[1], -t.pivot[2])));
+      } else if (t.fahrwerk && !t.nabe && t.fwPivot) {
+        M.animW.set(t, gearMat(t));
+      }
+    }
     const n = M.meta.prop || [0, 0, 0];
-    M.propW = vfKette(M.flugW, vfT(n[0], n[1], n[2]), vfRz(VF.prop || 0), vfT(-n[0], -n[1], -n[2]));
-    // Raeder drehen um die Querachse durch ihre Nabe; das Spornrad schwenkt dazu mit dem Seitenruder.
+    M.propW = vfKette(M.flugW, vfT(n[0], n[1] + (A.vib || 0), n[2]), vfRz(VF.prop || 0), vfT(-n[0], -n[1], -n[2]));
+    // Raeder drehen um die Querachse durch ihre Nabe; das Spornrad schwenkt dazu mit dem Seitenruder; eingezogen haengen sie am Fahrwerk.
     if (!M.radW) M.radW = new Map();
+    else M.radW.clear();
     for (const t of M.aufbauTeile) {
       if (!t.nabe) continue;
       const q = t.nabe, heck = t.radR < 0.25;
-      M.radW.set(t, vfKette(M.flugW, vfT(q[0], q[1], q[2]), heck ? vfRy(0.5 * (VF.flugSteuer || 0)) : VF_EINS, vfRx(heck ? VF.radHeck || 0 : VF.radHaupt || 0),
+      const baseW = (t.fahrwerk && t.fwPivot) ? gearMat(t) : M.flugW;
+      M.radW.set(t, vfKette(baseW, vfT(q[0], q[1], q[2]), heck ? vfRy(0.5 * (VF.flugSteuer || 0)) : VF_EINS, vfRx(heck ? VF.radHeck || 0 : VF.radHaupt || 0),
         vfT(-q[0], -q[1], -q[2])));
     }
+    const rpm = S.rpm || 0;
+    M.blattAlpha = rpm > 0.30 ? Math.max(0.24, 1 - (rpm - 0.30) * 1.15) : 1.0;
+    const pdA = rpm > 0.22 ? Math.min(0.88, (rpm - 0.22) * 1.35) : 0;
+    M.diskW = new Map();
+    M.diskAlpha = new Map();
+    for (const t of M.diskTeile || []) {
+      if (t.propDisk) {
+        M.diskW.set(t, vfKette(M.flugW, vfT(n[0], n[1], n[2]), vfRz((VF.prop || 0) * 0.37), vfT(-n[0], -n[1], -n[2])));
+        M.diskAlpha.set(t, pdA);
+      }
+    }
+    M.flugLichtZustand = { zeit: A.zeit || 0, gearDown: 1 - Math.max(A.gearL || 0, A.gearR || 0), rpm, an: true };
+    return true;
+  }
+  function vfHeliModellWrackBauen() {
+    const M = VF.modell, F = VF.flug || {}, s = VF_EINHEITEN_JE_M;
+    if (!M || !M.ecken) return null;
+    const W0 = vfHubLage(VF.x, VF.y, VF.h, Math.max(0, VF.z || 0), VF.roll || 0, VF.pitch || 0);
+    const R0 = [[W0[0], W0[4], W0[8]], [W0[1], W0[5], W0[9]], [W0[2], W0[6], W0[10]]];
+    const p0 = [VF.x, Math.max(0, VF.z || 0), VF.y];
+    const welt = (m) => { const r = vfV.mv(R0, m); return [p0[0] + r[0] * s, p0[1] + r[1] * s, p0[2] + r[2] * s]; };
+    const zufall = (a, b) => a + Math.random() * (b - a);
+    const v0 = [(F.vx || 0) * 0.55, Math.max(0, -(F.vz || 0)) * 0.12 + 3, (F.vy || 0) * 0.55];
+    const oben = vfV.mv(R0, [0, 1, 0]), spin = Math.min(45, (F.rpm || 0) * VF_HUB_ROTOR_DREH * 0.45);
+    const alleTeile = M.aufbauTeile.concat(M.glasTeile || []);
+    const teile = [];
+    for (const t of alleTeile) {
+      const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+      for (let i = t.ecke0; i < t.ecke0 + t.ecken; i++) for (let j = 0; j < 3; j++) { const x = M.ecken[i * 8 + j]; if (x < lo[j]) lo[j] = x; if (x > hi[j]) hi[j] = x; }
+      const c = [0, 1, 2].map((j) => (lo[j] + hi[j]) / 2), halb = [0, 1, 2].map((j) => Math.max(0.05, (hi[j] - lo[j]) / 2 * s));
+      const p = welt(c), r = vfV.sub(p, p0);
+      const raus = Math.hypot(r[0], r[2]) > 1e-3 ? vfV.mul([r[0], 0, r[2]], 1 / Math.hypot(r[0], r[2])) : [zufall(-1, 1), 0, zufall(-1, 1)];
+      const rumpf = t.name === 'Rumpf';
+      let v = vfV.add(v0, rumpf ? [0, zufall(2, 5), 0] : vfV.add(vfV.mul(raus, zufall(3, 10)), [0, zufall(4, 11), 0]));
+      let w = [zufall(-5, 5), zufall(-5, 5), zufall(-5, 5)];
+      if (t.hauptrotor) w = vfV.add(w, vfV.mul(oben, spin));
+      const m = Math.max(0.01, 8 * halb[0] * halb[1] * halb[2]) * (rumpf ? 1.8 : 1);
+      const hi2 = halb.map((x) => Math.max(0.15, x) ** 2);
+      const I = [m / 3 * (hi2[1] + hi2[2]), m / 3 * (hi2[0] + hi2[2]), m / 3 * (hi2[0] + hi2[1])];
+      const ecken = [];
+      for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) ecken.push([sx * halb[0], sy * halb[1], sz * halb[2]]);
+      teile.push({ art: rumpf ? 'rumpf' : 'teil', name: t.name, modellTeile: [t], c, p, R: R0.map((z) => z.slice()), v, w, m, invI: I.map((x) => 1 / Math.max(1e-5, x)), ecken, tonAt: 0 });
+    }
+    vfHubWrackWolke(VF.x, VF.y, 16, true);
+    VF.flug = Object.assign(VF.flug || {}, { collective: 0, vx: 0, vy: 0, vz: 0 });
+    return { flug: true, teile, t: 0, rumpf: teile.find((T) => T.art === 'rumpf') || teile[0] };
+  }
+  function vfHeliModellMatrizen(M) {
+    if (!M) return false;
+    const Wk = VF.hubWrack && VF.hubWrack.flug ? VF.hubWrack : null;
+    if (Wk) {
+      if (!M.wrackW) M.wrackW = new Map();
+      for (const T of Wk.teile) { const w = vfFlugWrackMatrix(T); for (const t of T.modellTeile) M.wrackW.set(t, w); }
+      M.flugW = vfFlugWrackMatrix(Wk.rumpf); M.propW = M.flugW;
+      M.animW = null; M.diskW = null; M.diskAlpha = null; M.blattAlpha = 1; M.flugLichtZustand = null;
+      return true;
+    }
+    M.wrackW = null;
+    const s = VF_EINHEITEN_JE_M;
+    const A = VF.flugAnim || (VF.flugAnim = vfFlugAnimNeu());
+    M.flugW = vfMal(vfHubLage(VF.x, VF.y, VF.h, Math.max(0, VF.z || 0), VF.roll || 0, VF.pitch || 0), vfS(s, s, s));
+    const rN = (M.meta && M.meta.rotorNabe) || [0, 1.32, 0.06];
+    const hN = (M.meta && M.meta.heckNabe) || [0, 0.72, -2.12];
+    const coneY = (A.cone || 0) * 0.025, cycP = A.cycP || 0, cycR = A.cycR || 0;
+    if (!M.stellW) M.stellW = new Map();
+    else M.stellW.clear();
+    M.animW = new Map();
+    for (const t of M.aufbauTeile) {
+      if (t.hauptrotor) {
+        M.stellW.set(t, vfKette(M.flugW, vfT(rN[0], rN[1] + coneY, rN[2]), vfRx(cycP * 0.10), vfRz(cycR * 0.10), vfRy(VF.rotor || 0), vfT(-rN[0], -rN[1], -rN[2])));
+      } else if (t.heckrotor) {
+        M.stellW.set(t, vfKette(M.flugW, vfT(hN[0], hN[1], hN[2]), vfRx(VF.heckRotor || 0), vfT(-hN[0], -hN[1], -hN[2])));
+      } else if (t.taumel && t.pivot) {
+        M.animW.set(t, vfKette(M.flugW, vfT(t.pivot[0], t.pivot[1] + (A.collZ || 0), t.pivot[2]), vfRx(cycP * 0.14), vfRz(cycR * 0.14), vfT(-t.pivot[0], -t.pivot[1], -t.pivot[2])));
+      } else if (t.flirTurm && t.pivot) {
+        M.animW.set(t, vfKette(M.flugW, vfT(t.pivot[0], t.pivot[1], t.pivot[2]), vfRy(A.flirYaw || 0), vfRx(A.flirPitch || 0), vfT(-t.pivot[0], -t.pivot[1], -t.pivot[2])));
+      } else if (t.windeHaken && t.pivot) {
+        M.animW.set(t, vfKette(M.flugW, vfT(t.pivot[0], t.pivot[1] - (A.windeDrop || 0), t.pivot[2]), vfRx(A.windeP || 0), vfRz(A.windeR || 0), vfT(-t.pivot[0], -t.pivot[1], -t.pivot[2])));
+      } else if (t.knueppel && t.pivot) {
+        M.animW.set(t, vfKette(M.flugW, vfT(t.pivot[0], t.pivot[1], t.pivot[2]), vfRx(-cycP * 0.25), vfRz(-cycR * 0.25), vfT(-t.pivot[0], -t.pivot[1], -t.pivot[2])));
+      } else if (t.kufen) {
+        const sf = A.skidFlex || 0;
+        M.animW.set(t, vfKette(M.flugW, vfT(0, sf * 0.018, 0), vfS(1 + sf * 0.045, 1 - sf * 0.06, 1)));
+      }
+    }
+    const rpm = (VF.flug && VF.flug.rpm) || 0;
+    M.blattAlpha = rpm > 0.30 ? Math.max(0.24, 1 - (rpm - 0.30) * 1.15) : 1.0;
+    const rdA = rpm > 0.24 ? Math.min(0.84, (rpm - 0.24) * 1.25) : 0;
+    const hdA = rpm > 0.18 ? Math.min(0.88, (rpm - 0.18) * 1.30) : 0;
+    M.diskW = new Map();
+    M.diskAlpha = new Map();
+    for (const t of M.diskTeile || []) {
+      if (t.rotorDisk) {
+        M.diskW.set(t, vfKette(M.flugW, vfT(rN[0], rN[1] + coneY, rN[2]), vfRx(cycP * 0.10), vfRz(cycR * 0.10), vfRy((VF.rotor || 0) * 0.29), vfT(-rN[0], -rN[1], -rN[2])));
+        M.diskAlpha.set(t, rdA);
+      } else if (t.heckDisk) {
+        M.diskW.set(t, vfKette(M.flugW, vfT(hN[0], hN[1], hN[2]), vfRx((VF.heckRotor || 0) * 0.31), vfT(-hN[0], -hN[1], -hN[2])));
+        M.diskAlpha.set(t, hdA);
+      }
+    }
+    M.flugLichtZustand = { zeit: A.zeit || 0, gearDown: 1, rpm, an: true };
     return true;
   }
   // Tore: fuer das Flugzeug breiter und hoeher als fuer den Heli.
@@ -10592,8 +11091,13 @@
   }
   function vfZuruecksetzen() {
     if (VF.rallye && typeof vfRallyeReset === 'function') { vfRallyeReset(); return; }
-    const p = VF.pts[VF.idx];
-    VF.x = p.x; VF.y = p.y; VF.h = p.heading;
+    if (VF.frei && VF.frei.flugplatz && VF.hubschrauber) {
+      if (VF.flieger) { VF.x = -300; VF.y = 0; VF.h = 90; }
+      else { VF.x = 195; VF.y = -152; VF.h = 290; }
+    } else {
+      const p = VF.pts[VF.idx];
+      VF.x = p.x; VF.y = p.y; VF.h = p.heading;
+    }
     // v1.6.27 (Issue #15): beim Hubschrauber setzt das Zuruecksetzen auch die Flughoehe zurueck.
     if (VF.hubschrauber) { VF.z = 0; VF.flug = null; VF.roll = 0; VF.pitch = 0; VF.hubLuft = false; }
     physEngine.state.speedKmh = 0;
@@ -10831,23 +11335,31 @@
         zeichne(VF.auto, vfHubLage(VF.x, VF.y, VF.h, VF.z || 0, VF.roll || 0, VF.pitch || 0));
         gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
       }
+      vfSplitAndererMalen(gl, pv, blick, auge);
     } else if (VF.hubschrauber) {
-      // RC Stunt Copter: Rumpf mit der Fluglage (Hoehe, Schraeglage, Nicken), darueber der drehende Hauptrotor.
+      // RC Stunt Copter / H135 Rettungsheli: Tore mit dem Farbprogramm, Modell (wenn vorhanden) mit Auto-Shader.
       gl.uniform1f(L.alf, 1.0);
-      if (VF.hubWrack) {
-        // v1.7.95: Wrack - jedes Teil mit seiner eigenen Lage (beidseitig, Bruchkanten sind offen).
-        const cull = gl.isEnabled(gl.CULL_FACE); if (cull) gl.disable(gl.CULL_FACE);
-        for (const T of VF.hubWrack.teile) zeichne(T.pu, vfHubWrackMatrix(T));
-        if (cull) gl.enable(gl.CULL_FACE);
-      } else {
-      const welt = vfHubLage(VF.x, VF.y, VF.h, VF.z || 0, VF.roll || 0, VF.pitch || 0);
-      zeichne(VF.auto, welt);
-      if (VF.hubRotor) zeichne(VF.hubRotor, vfMal(welt, vfRy(VF.rotor || 0)));
-      if (VF.hubHeck) zeichne(VF.hubHeck, vfKette(welt, vfT(0, VF_HUB_HECK_NABE[0], VF_HUB_HECK_NABE[1]), vfRx(VF.heckRotor || 0),
-        vfT(0, -VF_HUB_HECK_NABE[0], -VF_HUB_HECK_NABE[1])));
-      }
       if (VF.hubTore) { if (!VF.hubTorPuffer) VF.hubTorPuffer = vfHubTorPufferBauen(gl); zeichne(VF.hubTorPuffer, vfT(0, 0, 0)); }
-      gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
+      const M = VF.modell;
+      if (VF.heliModell && M && VF.tprog && M.flugW) {
+        gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
+        vfModellZeichnen(gl, pv, blick, M, VF.tprog, VF.x, VF.y, VF.h, null, 0, 0, null, false, false, 1, 0, auge);
+      } else {
+        if (VF.hubWrack && !VF.hubWrack.flug) {
+          // v1.7.95: Wrack - jedes Teil mit seiner eigenen Lage (beidseitig, Bruchkanten sind offen).
+          const cull = gl.isEnabled(gl.CULL_FACE); if (cull) gl.disable(gl.CULL_FACE);
+          for (const T of VF.hubWrack.teile) zeichne(T.pu, vfHubWrackMatrix(T));
+          if (cull) gl.enable(gl.CULL_FACE);
+        } else {
+          const welt = vfHubLage(VF.x, VF.y, VF.h, VF.z || 0, VF.roll || 0, VF.pitch || 0);
+          zeichne(VF.auto, welt);
+          if (VF.hubRotor) zeichne(VF.hubRotor, vfMal(welt, vfRy(VF.rotor || 0)));
+          if (VF.hubHeck) zeichne(VF.hubHeck, vfKette(welt, vfT(0, VF_HUB_HECK_NABE[0], VF_HUB_HECK_NABE[1]), vfRx(VF.heckRotor || 0),
+            vfT(0, -VF_HUB_HECK_NABE[0], -VF_HUB_HECK_NABE[1])));
+        }
+        gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
+      }
+      vfSplitAndererMalen(gl, pv, blick, auge);
     } else if (!VF.zuschauer && VF.modell && VF.tprog) { vfModellMalen(gl, pv, blick, auge); vfSplitAndererMalen(gl, pv, blick, auge); }
     else if (!VF.zuschauer) {
       zeichne(VF.auto, vfLage(VF.x, VF.y, VF.h));
@@ -11043,6 +11555,8 @@
       });
       if (schere) { gl.enable(gl.SCISSOR_TEST); gl.scissor(x0, 0, w, h); }
     }
+    if (VF.flieger && VF.modell) vfFlugModellMatrizen(VF.modell);
+    else if (VF.heliModell && VF.modell) vfHeliModellMatrizen(VF.modell);
     VF.malW = w; VF.malH = h;   // v1.8.136: Bildausschnitt fuer die Namensschilder (imSchildMalen), auch im geteilten Bild
     vfSzeneMalen(gl, pv, blick, k.auge);
     if (foto) { vfPassZeit('regen', () => { try { vfRegenMalen(gl, pv, k.auge, VF.dtBild || 0.016); } catch (e) { VF.regen = null; } }); return; }   // Fotolook: Rest in vfMalen
@@ -11551,6 +12065,19 @@
     VF.stick = { x: achse(2), y: achse(3), t: performance.now() };
     // Linker Stick (Achsen 0/1) fuer den Hubschrauber: roh, unabhaengig von der Auto-Belegung.
     VF.stickL = { x: achse(0, true), y: achse(1, true), t: performance.now() };
+  }
+  function vfStickSetzenP2(pad, b) {
+    if (!pad || pad.mapping !== 'standard') { VF.p2Stick = null; VF.p2StickL = null; return; }
+    const belegt = (i) => Object.keys(b || {}).some((k) => b[k] && b[k].type === 'axis' && b[k].index === i);
+    const achse = (i, roh) => {
+      if (!roh && belegt(i)) return 0;
+      const v = (pad.axes || [])[i] || 0, m = Math.abs(v);
+      if (m < VF_DREH_TOT) return 0;
+      const s = Math.min(1, (m - VF_DREH_TOT) / (1 - VF_DREH_TOT));
+      return Math.sign(v) * s * s;
+    };
+    VF.p2Stick = { x: achse(2), y: achse(3), t: performance.now() };
+    VF.p2StickL = { x: achse(0, true), y: achse(1, true), t: performance.now() };
   }
   function vfDrehTaste(e, an) {
     if (!VF.aktiv || e.ctrlKey || e.altKey || e.metaKey) return;
@@ -12263,22 +12790,24 @@
     const innen = vrCockpit || (auge && Math.hypot(auge[0] - x, auge[2] - y) < d.laenge * s * 0.45 && auge[1] < (d.hoehe || 1.4) * s);
     const glasToenung = vfScheibenToenung(), glasOpak = !innen && glasToenung >= 1;
     const autoDreck = vfUltraDreckFuer(x, y);
-    const nutzAuf = (!M.wrackW && !M.stellW && Q.aufbauGruppen) ? Q.aufbauGruppen : null;
+    const nutzAuf = (!M.wrackW && !M.stellW && !M.animW && Q.aufbauGruppen) ? Q.aufbauGruppen : null;
     const aufListe = nutzAuf ? nutzAuf.teile : Q.aufbauTeile, aufIbo = nutzAuf ? nutzAuf.ibo : Q.ibo;
     const vrCut = (vrCockpit && typeof vfVrCutoutFuer === 'function') ? vfVrCutoutFuer(M) : null;
     if (u.uVrCut) gl.uniform4f(u.uVrCut, vrCut ? vrCut[0] : 0, vrCut ? vrCut[1] : 0, vrCut ? vrCut[2] : 0, vrCut ? vrCut[3] : 0);
     // v1.7.32 / v1.8.203 / v1.8.220 (Leistung): vorberechnete Teilmerkmale + gebuendelte Teilgruppen ohne RegExp je Bild.
+    const blattFade = [];
     for (const t of aufListe) {
       if (!t._meta) vfTeilMeta(t);
       if ((fern || glasOpak) && vfIstInnen(t)) continue;
       if (vrCockpit && M.vrCockpit && typeof M.vrCockpit === 'object' && M.vrCockpit.meta && M.vrCockpit.meta.hide_old_interior && vfIstInnen(t)) continue;
+      if (!M.wrackW && t.blatt && M.blattAlpha !== undefined && M.blattAlpha < 0.99) { blattFade.push(t); continue; }
       const istSw = t.rolle === 'scheinwerfer', istRl = t.rolle === 'ruecklicht';
       const emis = istSw ? (lk > 0 ? 2.8 * lk * (arL ? arL.emis : 1) : 0) : istRl ? ruecklichtEmis : 0;
       const lackTeil = t._lack;
       dreckJetzt = lackTeil ? autoDreck : 0;
       const teilTint = lackTeil ? lackTint : (istSw && lk > 0 ? VF_TINT_SW : (istRl && (lk > 0 || bremst) ? VF_TINT_RL : VF_WEISS));
       const teilKlar = vfTeilKlar(t, (M.livree && t.tex === M.livree.paint) ? klarLack : 0.5);
-      setze(M.wrackW && M.wrackW.get(t) ? M.wrackW.get(t) : M.stellW && M.stellW.get(t) ? M.stellW.get(t) : t.prop && M.propW ? M.propW : t.nabe && M.radW && M.radW.get(t) ? M.radW.get(t) : aufbau, teilTint, emis, 1, 0, 1, teilKlar, 0, lackTeil && lackHex ? 1 : 0);
+      setze((M.wrackW && M.wrackW.get(t)) || (M.stellW && M.stellW.get(t)) || (M.animW && M.animW.get(t)) || (t.prop && M.propW) || (t.nabe && M.radW && M.radW.get(t)) || aufbau, teilTint, emis, 1, 0, 1, teilKlar, 0, lackTeil && lackHex ? 1 : 0);
       teil(t, aufIbo);
     }
     if (u.uVrCut && vrCut) gl.uniform4f(u.uVrCut, 0, 0, 0, 0);
@@ -12349,27 +12878,104 @@
     gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -2);
     for (const t of Q.glasTeile) {
       if (!t._meta) vfTeilMeta(t);
+      const gW = (M.wrackW && M.wrackW.get(t)) || (M.animW && M.animW.get(t)) || aufbau;
       if (t._glasArt === 1) {
         const re = (bremst ? 1.85 : (lk > 0 ? 0.95 * lk : 0.03)) * (arL ? arL.emis : 1);
-        setze(aufbau, VF_TINT_GLAS_RL, re, 0.68, 0, 1, 0, 0.18); teil(t);
+        setze(gW, VF_TINT_GLAS_RL, re, 0.68, 0, 1, 0, 0.18); teil(t);
       } else if (t._glasArt === 2) {
-        setze(aufbau, lk > 0 ? VF_TINT_GLAS_SW : VF_WEISS, lk > 0 ? 2.4 * lk * (arL ? arL.emis : 1) : 0, lk > 0 ? 0.68 : 0.55, 0, 1, 0, 0.32); teil(t);
+        setze(gW, lk > 0 ? VF_TINT_GLAS_SW : VF_WEISS, lk > 0 ? 2.4 * lk * (arL ? arL.emis : 1) : 0, lk > 0 ? 0.68 : 0.55, 0, 1, 0, 0.32); teil(t);
       } else if (glasOpak) {
         gl.disable(gl.BLEND);
         if (!vfGeistA) gl.depthMask(true);
-        setze(aufbau, VF_WEISS, 0, 1, 2, 1, 0, 1); teil(t);
+        setze(gW, VF_WEISS, 0, 1, 2, 1, 0, 1); teil(t);
         gl.depthMask(false);
         gl.enable(gl.BLEND);
       } else {
-        setze(aufbau, VF_GLAS_TINT, 0, innen ? Math.min(0.12, glasToenung) : glasToenung, 0, 1, 0, innen ? 0.2 : 1); teil(t);
+        setze(gW, VF_GLAS_TINT, 0, innen ? Math.min(0.12, glasToenung) : glasToenung, 0, 1, 0, innen ? 0.2 : 1); teil(t);
       }
     }
     gl.disable(gl.POLYGON_OFFSET_FILL);
+    // v1.9.99: Ausgeblendete Rotor-/Propellerblaetter & Motion-Blur-Scheiben (RGBA, beidseitig)
+    if (blattFade.length) {
+      const ba = M.blattAlpha;
+      for (const t of blattFade) {
+        const bw = (M.stellW && M.stellW.get(t)) || (t.prop && M.propW) || aufbau;
+        setze(bw, VF_WEISS, 0, ba, 0, 1, 0.15, 0, 0);
+        teil(t, aufIbo);
+      }
+    }
+    if (!M.wrackW && Q.diskTeile && Q.diskTeile.length && M.diskW && M.diskAlpha) {
+      const wasCull = gl.isEnabled(gl.CULL_FACE);
+      if (wasCull) gl.disable(gl.CULL_FACE);
+      for (const t of Q.diskTeile) {
+        const da = M.diskAlpha.get(t) || 0;
+        const dw = M.diskW.get(t);
+        if (da < 0.01 || !dw) continue;
+        setze(dw, VF_WEISS, 0.08, da, 1, 0, 0, 0, 0);
+        teil(t, Q.ibo);
+      }
+      if (wasCull) gl.enable(gl.CULL_FACE);
+    }
     // 5. Leuchten: Lichtpunkte (je Lampengruppe in einem einzigen Drawcall gebuendelt, keine bufferData-Neuallokation)
     // und langer Scheinwerferkegel nur in Daemmerung/Nacht/Regen (spart tagsueber Dynamic-Draws je Auto).
     if (entf < 220) {
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
     const rx = blick[0], ry = blick[4], rz = blick[8], ox = blick[1], oy = blick[5], oz = blick[9];
+    // v1.9.99: Luftfahrzeug-Positionslichter, Doppelblitz-Strobes, drehende Beacons & Such-/Landescheinwerfer
+    if (!M.wrackW && M.meta && M.meta.flugLichter && M.meta.flugLichter.length && M.flugLichtZustand && M.flugLichtZustand.an) {
+      const fz = M.flugLichtZustand, zt = fz.zeit || 0, arF = arL ? arL.staerke : 1, arG = arL ? arL.gross : 1;
+      const drawGlow = (p, gr, col, st) => {
+        if (st < 0.015) return;
+        const c = ort(aufbau, p), k = gr * arG * s;
+        const q0 = [c[0] + (-rx - ox) * k, c[1] + (-ry - oy) * k, c[2] + (-rz - oz) * k, 0, 0];
+        const q1 = [c[0] + (rx - ox) * k, c[1] + (ry - oy) * k, c[2] + (rz - oz) * k, 1, 0];
+        const q2 = [c[0] + (rx + ox) * k, c[1] + (ry + oy) * k, c[2] + (rz + oz) * k, 1, 1];
+        const q3 = [c[0] + (-rx + ox) * k, c[1] + (-ry + oy) * k, c[2] + (-rz + oz) * k, 0, 1];
+        setze(VF_EINS, col, 0, st * arF, 1, 0, 0, 0);
+        flaeche([q0, q1, q2, q0, q2, q3], M.glanz);
+      };
+      const wasCullL = gl.isEnabled(gl.CULL_FACE);
+      for (const l of M.meta.flugLichter) {
+        if (l.art === 'nav') {
+          drawGlow(l.pos, (l.gr || 0.25) * 1.15, l.farbe || [1, 1, 1], 0.78);
+        } else if (l.art === 'strobe') {
+          const ph = ((zt + (l.phase || 0)) % 1.35 + 1.35) % 1.35;
+          const st = (ph < 0.055 || (ph > 0.12 && ph < 0.175)) ? 1.0 : 0;
+          if (st > 0) drawGlow(l.pos, (l.gr || 0.34) * 1.25, l.farbe || [0.95, 0.98, 1.0], 0.95);
+        } else if (l.art === 'beacon') {
+          const wave = 0.5 + 0.5 * Math.sin(6.28318 * (zt / 1.1 + (l.phase || 0)));
+          const st = Math.max(0.15, wave * wave * wave);
+          drawGlow(l.pos, (l.gr || 0.28) * (0.95 + 0.65 * st), l.farbe || [1.0, 0.1, 0.06], 0.85 * st);
+        } else if (l.art === 'scheinwerfer') {
+          const gd = l.mitFahrwerk ? (fz.gearDown !== undefined ? fz.gearDown : 1) : 1;
+          if (gd < 0.05) continue;
+          drawGlow(l.pos, (l.gr || 0.30) * 1.35, l.farbe || [1.0, 0.96, 0.86], 0.85 * gd);
+          if (l.kegel && l.dir) {
+            const dl = Math.hypot(l.dir[0], l.dir[1], l.dir[2]) || 1;
+            const d0 = [l.dir[0] / dl, l.dir[1] / dl, l.dir[2] / dl];
+            const len = l.kegel[0] || 7.5, bw = l.kegel[1] || 2.0;
+            const pA = l.pos, pB = [pA[0] + d0[0] * len, pA[1] + d0[1] * len, pA[2] + d0[2] * len];
+            const ref = Math.abs(d0[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
+            let u1 = [d0[1] * ref[2] - d0[2] * ref[1], d0[2] * ref[0] - d0[0] * ref[2], d0[0] * ref[1] - d0[1] * ref[0]];
+            const u1l = Math.hypot(u1[0], u1[1], u1[2]) || 1; u1 = [u1[0] / u1l, u1[1] / u1l, u1[2] / u1l];
+            const u2 = [d0[1] * u1[2] - d0[2] * u1[1], d0[2] * u1[0] - d0[0] * u1[2], d0[0] * u1[1] - d0[1] * u1[0]];
+            const kE = [];
+            for (const ax of [u1, u2]) {
+              const e0 = ort(aufbau, [pA[0] + ax[0] * 0.14, pA[1] + ax[1] * 0.14, pA[2] + ax[2] * 0.14]).concat([0.25, 0.5]);
+              const e1 = ort(aufbau, [pA[0] - ax[0] * 0.14, pA[1] - ax[1] * 0.14, pA[2] - ax[2] * 0.14]).concat([0.75, 0.5]);
+              const e2 = ort(aufbau, [pB[0] - ax[0] * bw, pB[1] - ax[1] * bw, pB[2] - ax[2] * bw]).concat([1, 1]);
+              const e3 = ort(aufbau, [pB[0] + ax[0] * bw, pB[1] + ax[1] * bw, pB[2] + ax[2] * bw]).concat([0, 1]);
+              kE.push(e0, e1, e2, e0, e2, e3);
+            }
+            if (wasCullL) gl.disable(gl.CULL_FACE);
+            const nlK = Math.max(0.28, vfNachtLicht());
+            setze(VF_EINS, l.farbe || [1.0, 0.96, 0.86], 0, 0.22 * gd * nlK * (arL ? arL.kegel : 1), 1, 0, 0, 0);
+            flaeche(kE, M.glanz);
+            if (wasCullL) gl.enable(gl.CULL_FACE);
+          }
+        }
+      }
+    }
     const hr = h * Math.PI / 180, cfx = Math.sin(hr), cfz = -Math.cos(hr);
     const bvx = auge ? (auge[0] - x) / Math.max(0.01, entf) : -cfx, bvz = auge ? (auge[2] - y) / Math.max(0.01, entf) : -cfz;
     const vorSicht = Math.max(0, Math.min(1, (cfx * bvx + cfz * bvz + 0.05) / 0.45));
@@ -12937,7 +13543,7 @@
     const tp = !!VF.tprog, npcs = VF.npcs || [];
     // v1.7.135 GEMELDET: "Flugzeug: ewiger Ladebildschirm" - das Flugzeug laedt kein Rad-Modell (eigenes Fahrwerk im
     // Modell), das Ladebild wartete darauf bis VF_LADE_MAX_MS.
-    const autoDa = !tp || !!VF.zuschauer || !!VF.modell || !!VF.modellFehl, radDa = !tp || !!VF.flieger || !!VF.radModell || !!VF.radFehl;
+    const autoDa = !tp || !!VF.zuschauer || !!VF.modell || !!VF.modellFehl, radDa = !tp || !!VF.flieger || !!VF.heliModell || !!VF.radModell || !!VF.radFehl;
     const npcDa = npcs.filter((n) => n.modell || n.modellFehl).length;
     const autos = 1 + npcs.length, autosDa = (autoDa ? 1 : 0) + npcDa;
     const modelle = autoDa && radDa && npcDa === npcs.length;
@@ -13304,6 +13910,7 @@
       + '<div class="vf-touch-heli vf-touch-heli-r"><div class="vf-touch-knauf"></div><span class="vf-touch-hinweis">' + t('Neigen / Rollen') + '</span></div></div>'
       + vfLadebildHtml((() => {
           if (istRallye && typeof vfRallyeVorschauSvg === 'function') return vfRallyeVorschauSvg();
+          if (frei && frei.flugplatz && typeof vfFlugplatzVorschauSvg === 'function') return vfFlugplatzVorschauSvg();
           try { return vfLadeKarteDrehen(vfLadeKarteSvg(tiles, frei ? frei.pts : null), window.innerWidth, window.innerHeight); } catch (e) { return ''; }
         })());
     schicht.classList.add('vf-laedt');
@@ -13416,7 +14023,7 @@
       try { const mobil = navigator.maxTouchPoints > 0 && Math.min(screen.width || 1024, screen.height || 768) < 700; const sz = (mobil || VF.vr) ? 512 : (VF.ultra ? 2048 : 1024); VF.schatte = vfSchattenBauen(gl, sz) || vfSchattenBauen(gl, sz / 2) || vfSchattenBauen(gl, sz / 4); VF.schatteProg = VF.schatte ? vfProgrammSchatten(gl) : null; } catch (e) { VF.schatte = null; VF.schatteProg = null; }
     }
     vfHudBauen(schicht);
-    vfDrehNull(); VF.stick = null; VF.tasten = {};
+    vfDrehNull(); VF.stick = null; VF.stickL = null; VF.p2Stick = null; VF.p2StickL = null; VF.tasten = {};
     vfTouchBauen();   // v1.3.122: Beruehrungs-Steuerung (Touch), falls Geraet und kein Gamepad
     VF.splits = null; VF.besteSplits = null;
     VF.tiles = tiles;
@@ -13530,7 +14137,7 @@
           const jeAlt = VF_GRAS.je;
           if (VF.ultra) VF_GRAS.je = jeAlt * 2;
           let G;
-          try { G = vfGrasBueschel(VF.pts, VF.nrm, VF.boxBucht ? VF.boxBucht.b : null); } finally { VF_GRAS.je = jeAlt; }
+          try { G = (VF.frei && VF.frei.flugplatz) ? { daten: [] } : vfGrasBueschel(VF.pts, VF.nrm, VF.boxBucht ? VF.boxBucht.b : null); } finally { VF_GRAS.je = jeAlt; }
           if (VF.gel) { G.daten = vfGelNurRasen(G.daten, 7); vfGelAnheben(G.daten, 7, 'g'); }   // v1.8.70: kein Gras im Kies
           VF.weh = { prog: vfProgrammWehen(gl), baeume: vfWehPuffer(gl, B.daten, B.gewicht), gras: vfPufferTeilen(gl, G.daten, 7) };
         }
@@ -13586,13 +14193,14 @@
     // Fahrphysik, kein Motorsound, kein Geist und keine NPC-Autos; der Hubschrauber wird aus Kasten gebaut.
     VF.hubschrauber = !VF.zuschauer && vfHubschrauber();
     VF.flieger = VF.hubschrauber && vfFlugzeug();   // v1.7.132: RC Flugzeug (Modell, eigenes Flugmodell)
+    VF.heliModell = VF.hubschrauber && !VF.flieger && vfHeliHatModell();
     VF.flugRaum = null; VF.prop = 0;
     // Lackfarbe (Garage) gilt auch fuer den Hubschrauber: gesetzt -> die gewaehlte Farbe, sonst Autofarbe.
     const hubFarbe = VF.hubschrauber ? (vfLack() ? vfHex(vfLack()) : vfHex(carColor(car).hex)) : vfHex(carColor(car).hex);
     VF.auto = VF.hubschrauber && !VF.flieger ? vfHubschrauberBauen(gl, hubFarbe) : vfAutoBauen(gl, hubFarbe);
     VF.hubFarbe = hubFarbe; VF.hubWrack = null;   // v1.7.95: Lack der Splitter, kein altes Wrack
     VF.hubRotor = VF.hubschrauber && !VF.flieger ? vfHubRotorBauen(gl) : null;
-    if (VF.hubschrauber && !VF.flieger) vfHubModellLaden(gl);   // TREX 700 nachladen (Kasten bleibt bis dahin)
+    if (VF.hubschrauber && !VF.flieger && !VF.heliModell) vfHubModellLaden(gl);   // TREX 700 nachladen (Kasten bleibt bis dahin)
     VF.geistAuto = vfAutoBauen(gl, [0.45, 0.75, 1.0]);
     VF.geist = { an: vfGeistAn() && !VF.hubschrauber, aufzeichnung: [], beste: null, aktiv: false, zeit: 0, t: 0, i: 0, x: 0, y: 0, h: 0 };
     VF.modell = null; VF.modellFehl = false; VF.radModell = null; VF.radFehl = false; VF.P = vfHandlingProfil(VF_GT3); VF.feder = null; VF.raddreh = 0;
@@ -13601,7 +14209,7 @@
     VF.rauch = []; VF.rauchPuffer = null; VF.driftHitze = 0; VF.rauchSoll = 0;   // v1.6.27 Drift-Rauch
     VF.dp = null; VF.dpKmh = 0; VF.handbremse = false;   // v1.6.54 Drift mit Physik
     VF.tempoFaktor = vfTempoFaktor();
-    VF.z = 0; VF.roll = 0; VF.pitch = 0; VF.rotor = 0; VF.flug = null; VF.hubTasten = {};   // Flugzustand
+    VF.z = 0; VF.roll = 0; VF.pitch = 0; VF.rotor = 0; VF.flug = null; VF.hubTasten = {}; VF.flugAnim = vfFlugAnimNeu();   // Flugzustand
     VF.hubLuft = false; VF.hubLast = 0; VF.hubSpeed = 0;   // Copter: Bodenflag + Werte fuer den Rotor-Ton
     // Quality-Autoshader, sonst (oder wenn er nicht kompiliert) der von Performance; ohne beide bleibt der Kasten.
     // v1.8.265: Im Mehrspieler brauchen auch Hubschrauber und Flugzeug VF.tprog + VF.radModell fuer die anderen Mitspieler.
@@ -13619,10 +14227,23 @@
       if (!VF.tprog) { try { VF.tprog = vfProgrammTex(gl, false); } catch (e) { VF.tprog = null; } }
       if (VF.tprog) {
         if (mpAktiv) vfRadModellBauen(gl).then((rad) => { if (VF.aktiv && VF.gl === gl) VF.radModell = rad; }, () => { if (VF.gl === gl) VF.radFehl = true; });
-        vfModellDaten(vfModellPfad(VF_FLUGZEUG)).then((daten) => {
+        const pfadFlug = vfModellPfad();
+        vfModellDaten(pfadFlug).then((daten) => {
           if (!VF.aktiv || VF.gl !== gl) return;
-          VF.modell = vfModellBauen(gl, daten, vfModellPfad(VF_FLUGZEUG));
+          VF.modell = vfModellBauen(gl, daten, pfadFlug);
           if (VF.flug && VF.flug.boden && VF.flug.F) VF.z = vfFlugBodenZ(Math.asin(Math.max(-1, Math.min(1, VF.flug.F[1]))));
+        }).catch(() => { if (VF.gl === gl) VF.modellFehl = true; });
+      }
+    } else if (VF.heliModell) {
+      if (VF.grafik) { try { VF.tprog = vfProgrammTex(gl, true); } catch (e) { VF.tprog = null; } }
+      if (!VF.tprog) { try { VF.tprog = vfProgrammTex(gl, false); } catch (e) { VF.tprog = null; } }
+      if (VF.tprog) {
+        if (mpAktiv) vfRadModellBauen(gl).then((rad) => { if (VF.aktiv && VF.gl === gl) VF.radModell = rad; }, () => { if (VF.gl === gl) VF.radFehl = true; });
+        const pfadHeli = vfModellPfad();
+        vfModellDaten(pfadHeli).then((daten) => {
+          if (!VF.aktiv || VF.gl !== gl) return;
+          VF.modell = vfModellBauen(gl, daten, pfadHeli);
+          vfHeliModellMatrizen(VF.modell);
         }).catch(() => { if (VF.gl === gl) VF.modellFehl = true; });
       }
     } else if (VF.hubschrauber && mpAktiv) {
@@ -13669,7 +14290,10 @@
     start = VF.zielIdx;
     const pole = VF.rallye
       ? { x: VF.rallye.pts[2].x, y: VF.rallye.pts[2].y, h: VF.rallye.pts[2].h, idx: 0 }
-      : (VF.mpGitter ? vfMpGitterPlatz(VF.mpGitter.platz, start) : vfStartGitterPlatz(0, VF.zielIdx));
+      : (VF.mpGitter ? vfMpGitterPlatz(VF.mpGitter.platz, start)
+        : ((VF.frei && VF.frei.flugplatz && VF.hubschrauber)
+          ? (VF.flieger ? { x: -300, y: 0, h: 90, idx: 2 } : { x: 195, y: -152, h: 290, idx: 0 })
+          : vfStartGitterPlatz(0, VF.zielIdx)));
     if (pole && !VF.rallye) start = pole.idx;
     const startH = pole && typeof pole.h === 'number' ? pole.h : VF.pts[start].heading;
     Object.assign(VF, { x: pole ? pole.x : VF.pts[start].x, y: pole ? pole.y : VF.pts[start].y, h: startH, idx: start, startIdx: start, zaehler: 0, kachel: -2,
@@ -13728,7 +14352,7 @@
     // Rennmodus: Runden, Endurance, Qualifying und Training werden uebernommen; seit v1.3.95 auch
     // Time Attack (bestzeit), NPC-Knockout und Derby - mit eigener Wertung fuer die virtuellen NPCs
     // (die Geister-Wertung aus 90-ghosts/90d-challenger greift hier nicht).
-    VF.modus = VF.extern ? 'practice' : raceMode;
+    VF.modus = (VF.extern || (frei && frei.flugplatz)) ? 'practice' : raceMode;
     if (VF.modus !== 'laps' && VF.modus !== 'endurance' && VF.modus !== 'qualifying' && VF.modus !== 'practice'
         && VF.modus !== 'bestzeit' && VF.modus !== 'knockout' && VF.modus !== 'derby' && VF.modus !== 'rallye') {
       showHudToast(t('Rennmodus im virtuellen Fahren nicht verfügbar') + ' – ' + t('Training'));
@@ -13960,9 +14584,9 @@
   // die Törnerringe, Hockenheim, Zolder." Die Liste kommt aus vfStreckenListe()/VF_FREIE (neue Strecken erscheinen von selbst):
   // erst die gebaute Bahn des Editors, dann die Törner-Varianten, dann der Rest. Auswahl wie freiWahl der Garagenzeile.
   function vfStreckePopupListe() {
-    const l = vfStreckenListe().filter((k) => k && k !== 'rallye');
+    const l = vfStreckenListe().filter((k) => k && k !== 'rallye' && k !== 'flugplatz');
     const toerner = (k) => /t(ö|oe)rner/i.test(VF_FREIE[k].name);
-    return ['', ...l.filter(toerner), ...l.filter((k) => !toerner(k)), 'rallye'];
+    return ['', ...l.filter(toerner), ...l.filter((k) => !toerner(k)), 'rallye', 'flugplatz'];
   }
   function vfStreckePopupOffen() { const f = document.getElementById('vf-strecke-popup'); return !!(f && !f.hidden); }
   function vfStreckePopupZu() {
@@ -13974,6 +14598,7 @@
   }
   function vfStreckePopupWaehlen(k) {
     try { localStorage.setItem(VF_STRECKE_STORE, k); } catch (e) { /* egal */ }
+    if (typeof renntypenFiltern === 'function') renntypenFiltern();
     // v1.8.95: das Popup oeffnet jetzt auch die Kachel STRECKE auf FAHREN; deren Bild und Name nach dem Laden neu zeichnen.
     const fahren = () => { if (typeof konsoleFahrenZeichnen === 'function' && typeof kAktiverTab === 'function' && kAktiverTab() === 'fahren') konsoleFahrenZeichnen(); };
     if (k && k !== 'rallye') vfFreiLaden(k).then(fahren, () => {});
@@ -14054,7 +14679,8 @@
     // v1.7.115: NPC-Staerke, Drivatare und NPC-Boxenstopps stehen unter Optionen > Virtuelle NPCs, die Anzahl bleibt hier,
     // darunter ein Knopf zur NPC-Seite.
     const rallyeAn = typeof vfIstRallyeModus === 'function' && vfIstRallyeModus();
-    const auchGarage = rallyeAn ? [] : ['Tageszeit', 'Himmel', 'NPCs'];
+    const flugAn = typeof vfIstFlugplatzModus === 'function' && vfIstFlugplatzModus();
+    const auchGarage = rallyeAn ? [] : flugAn ? ['Tageszeit', 'Himmel'] : ['Tageszeit', 'Himmel', 'NPCs'];
     vfZeilenWahl(host, VF_OPT_FAHRT.concat(VF_OPT_DARSTELLUNG, VF_OPT_STRECKE, VF_OPT_HELI, VF_OPT_NPC).filter((x) => auchGarage.indexOf(x) < 0)).forEach((z) => z.remove());
     {
       const npcZ = vfZeilenWahl(host, ['NPCs'])[0];
@@ -14144,6 +14770,7 @@
     vfTonVorbereiten();
     vfTexturenVorbereiten();   // v1.3.39: Bahn- und Bodentexturen im Leerlauf rechnen
     const rallyeAus = !(opts && opts.alleOptionen) && typeof vfIstRallyeModus === 'function' && vfIstRallyeModus();
+    const flugAus = !(opts && opts.alleOptionen) && typeof vfIstFlugplatzModus === 'function' && vfIstFlugplatzModus();
     const kopf = document.createElement('h3');
     kopf.className = 'gar-a-titel';
     kopf.textContent = t('Virtuelles Auto');
@@ -14366,7 +14993,7 @@
     // v1.6.52 BESTELLT: "Reifenwahl einbauen, damit ich bei Regen fahren kann". Dieselbe Mischung wie beim echten Fahren (tyres,
     // TYRE_MIX in 70-race.js): applySurface() rechnet daraus mit dem Wetter den Griff (gripScale), den die virtuelle Fahrt nutzt -
     // Slicks im Nassen langsam und rutschig, Regenreifen im Trockenen etwas langsamer.
-    if (!rallyeAus && typeof tyres !== 'undefined' && typeof TYRE_MIX !== 'undefined') {
+    if (!rallyeAus && !flugAus && typeof tyres !== 'undefined' && typeof TYRE_MIX !== 'undefined') {
       const mixe = Object.keys(TYRE_MIX), jm = Math.max(0, mixe.indexOf(tyres));
       const mw = (dd) => { tyres = mixe[(jm + dd + mixe.length) % mixe.length]; try { applySurface(); } catch (e) { /* egal */ } vfGarageNeu(); };
       const z = garWertZeile(t('Reifen'), mischungName(mixe[jm]), () => mw(-1), () => mw(1));
@@ -14843,7 +15470,10 @@
     try { if (!VF.freiId) minMs = chMinRundeMs({ code: key.split('|')[0], runden: 1 }); } catch (e) { /* 1 s */ }
     try {
       skVirtuellFahrtEnde({ key, name: vfZeitName(), runden: lauf.runden, fahrgefuehl: vfFahrgefuehlId(),
-        auto: VF.flieger ? t('RC Flugzeug') : VF.hubschrauber ? t('RC Stunt Copter') : vfAutoName(vfAutoWahl()), minMs });
+        auto: VF.hubschrauber
+          ? (VF.flieger ? (vfAutoWahl() === VF_FLUG_P51 ? t('P-51D Mustang RC') : t('RC Flugzeug'))
+            : (vfAutoWahl() === VF_HELI_EC135 ? t('H135 Rettungsheli') : t('RC Stunt Copter')))
+          : vfAutoName(vfAutoWahl()), minMs });
     } catch (e) { if (typeof log === 'function') log('Virtuelle Streckenzeiten: ' + e.message, 'warn'); }
   }
   // v1.8.13 (Issue #1): ein Paket "steh" an das echte Auto (Lenkung 0, Gas 0). Gibt true zurueck, wenn eins ging.

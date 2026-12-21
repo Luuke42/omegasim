@@ -1,8 +1,8 @@
 {
- "lod": "Blender Performance-Fassung: 35266 statt 85915 Dreiecke (Weighted Normals + UV-Decimate, k16)",
- "ecken": 32580,
- "indizes": 105798,
- "indexAb": 456120,
+ "lod": "Performance-Fassung: 59892 statt 197162 Dreiecke (tools/modell_klein.py, Quadrik)",
+ "ecken": 55229,
+ "indizes": 179676,
+ "indexAb": 773206,
  "teile": [
   {
    "name": "Karosserie",
@@ -10,78 +10,78 @@
    "gruppe": "auto",
    "tex": "spider_gelb.png",
    "ecke0": 0,
-   "ecken": 3723,
+   "ecken": 5608,
    "index0": 0,
-   "indizes": 12453
+   "indizes": 19608
   },
   {
    "name": "Heck",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "spider_schwarz.png",
-   "ecke0": 3723,
-   "ecken": 2172,
-   "index0": 12453,
-   "indizes": 7404
+   "ecke0": 5608,
+   "ecken": 3349,
+   "index0": 19608,
+   "indizes": 11847
   },
   {
    "name": "Chassis",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "spider_schwarz.png",
-   "ecke0": 5895,
-   "ecken": 1016,
-   "index0": 19857,
-   "indizes": 2172
+   "ecke0": 8957,
+   "ecken": 1230,
+   "index0": 31455,
+   "indizes": 4494
   },
   {
    "name": "Frontspoiler",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "spider_schwarz.png",
-   "ecke0": 6911,
-   "ecken": 827,
-   "index0": 22029,
-   "indizes": 4128
+   "ecke0": 10187,
+   "ecken": 1144,
+   "index0": 35949,
+   "indizes": 5850
   },
   {
    "name": "Anbauteile",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "spider_schwarz.png",
-   "ecke0": 7738,
-   "ecken": 3148,
-   "index0": 26157,
-   "indizes": 8226
+   "ecke0": 11331,
+   "ecken": 3621,
+   "index0": 41799,
+   "indizes": 12183
   },
   {
    "name": "Cockpit",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "spider_cockpit.png",
-   "ecke0": 10886,
-   "ecken": 1231,
-   "index0": 34383,
-   "indizes": 2094
+   "ecke0": 14952,
+   "ecken": 3097,
+   "index0": 53982,
+   "indizes": 8484
   },
   {
    "name": "Scheinwerfer",
    "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "spider_reflektor.png",
-   "ecke0": 12117,
-   "ecken": 1644,
-   "index0": 36477,
-   "indizes": 8100
+   "ecke0": 18049,
+   "ecken": 1663,
+   "index0": 62466,
+   "indizes": 4476
   },
   {
    "name": "Scheinwerferglas",
    "rolle": "scheinwerferglas",
    "gruppe": "auto",
    "tex": "spider_scheinwerfer.png",
-   "ecke0": 13761,
-   "ecken": 284,
-   "index0": 44577,
+   "ecke0": 19712,
+   "ecken": 954,
+   "index0": 66942,
    "indizes": 1680
   },
   {
@@ -89,20 +89,20 @@
    "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "spider_ruecklicht.png",
-   "ecke0": 14045,
-   "ecken": 800,
-   "index0": 46257,
-   "indizes": 4776
+   "ecke0": 20666,
+   "ecken": 866,
+   "index0": 68622,
+   "indizes": 4500
   },
   {
    "name": "Rücklichtglas",
    "rolle": "scheinwerferglas",
    "gruppe": "auto",
    "tex": "spider_ruecklichtglas.png",
-   "ecke0": 14845,
-   "ecken": 800,
-   "index0": 51033,
-   "indizes": 4776
+   "ecke0": 21532,
+   "ecken": 873,
+   "index0": 73122,
+   "indizes": 4500
   },
   {
    "name": "Reifen vorn",
@@ -110,10 +110,10 @@
    "gruppe": "rad",
    "tex": "spider_reifen.png",
    "achse": "vorn",
-   "ecke0": 15645,
-   "ecken": 9365,
-   "index0": 55809,
-   "indizes": 22173
+   "ecke0": 22405,
+   "ecken": 16209,
+   "index0": 77622,
+   "indizes": 46602
   },
   {
    "name": "Felge vorn",
@@ -121,10 +121,10 @@
    "gruppe": "rad",
    "tex": "spider_felge.png",
    "achse": "vorn",
-   "ecke0": 25010,
-   "ecken": 3647,
-   "index0": 77982,
-   "indizes": 12942
+   "ecke0": 38614,
+   "ecken": 8148,
+   "index0": 124224,
+   "indizes": 25452
   },
   {
    "name": "Reifen hinten",
@@ -132,10 +132,10 @@
    "gruppe": "rad",
    "tex": "spider_reifen.png",
    "achse": "hinten",
-   "ecke0": 28657,
-   "ecken": 464,
-   "index0": 90924,
-   "indizes": 1914
+   "ecke0": 46762,
+   "ecken": 1023,
+   "index0": 149676,
+   "indizes": 4500
   },
   {
    "name": "Felge hinten",
@@ -143,27 +143,27 @@
    "gruppe": "rad",
    "tex": "spider_felge.png",
    "achse": "hinten",
-   "ecke0": 29121,
-   "ecken": 3459,
-   "index0": 92838,
-   "indizes": 12960
+   "ecke0": 47785,
+   "ecken": 7444,
+   "index0": 154176,
+   "indizes": 25500
   }
  ],
  "format": "k16",
  "quant": {
   "pos": [
-   -4.947185516357422e-05,
-   0.3413761556148529,
-   -0.19070255756378174,
-   3.415846928695365e-05,
-   2.5780032987644375e-05,
-   7.163741225001831e-05
+   0.0,
+   0.3413487374782562,
+   -0.19091153144836426,
+   3.416165625364717e-05,
+   2.5765917199093176e-05,
+   7.162811693049556e-05
   ],
   "uv": [
    0.5198319107294083,
-   0.3810683488845825,
+   0.3810683563351631,
    1.2984185720576386e-05,
-   8.94987743600162e-06
+   8.949877208621006e-06
   ]
  }
 }

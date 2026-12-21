@@ -271,8 +271,10 @@
       const virt = (typeof vfAktiv === 'function' && vfAktiv()) || (typeof fahrModusVirtuell === 'function' && fahrModusVirtuell());
       if (virt && typeof vfAutoWahl === 'function') {
         if (typeof VF !== 'undefined' && VF.aktiv && VF.hubschrauber) {
+          const w = vfAutoWahl();
+          if (typeof vfIstLuftId === 'function' && vfIstLuftId(w)) return w;
           return VF.flieger && typeof VF_FLUGZEUG !== 'undefined' ? VF_FLUGZEUG
-            : (typeof VF_HELIKOPTER !== 'undefined' ? VF_HELIKOPTER : vfAutoWahl());
+            : (typeof VF_HELIKOPTER !== 'undefined' ? VF_HELIKOPTER : w);
         }
         return vfAutoWahl();
       }
@@ -412,7 +414,8 @@
   // (k * 1000 < Number.MAX_SAFE_INTEGER) bleiben ohne Rundungsverlust heil, es braucht KEIN neues Skript.
   const IM_FLUG_Z_SCHRITT = 0.35;   // v1.8.265: 9-Bit-Hoehe (0..511 -> 0..178,85 Einheiten) fuer Hubschrauber & Flugzeug
   function imGeistIstFlug(g) {
-    return !!(g && ((typeof VF_HELIKOPTER !== 'undefined' && g.auto === VF_HELIKOPTER)
+    return !!(g && ((typeof vfIstLuftId === 'function' && vfIstLuftId(g.auto))
+      || (typeof VF_HELIKOPTER !== 'undefined' && g.auto === VF_HELIKOPTER)
       || (typeof VF_FLUGZEUG !== 'undefined' && g.auto === VF_FLUGZEUG)));
   }
   function imSampleEncode(s) {
@@ -1197,9 +1200,11 @@
     if (st.druck) o.sn = st.druck.slice(0, 32);   // v1.9.31: aeltere Apps kennen st.d nicht und zeigen diesen Namen
     try {
       if (virt && typeof vfAutoWahl === 'function') {
+        const wAkt = vfAutoWahl();
         o.a = (typeof VF !== 'undefined' && VF.aktiv && VF.hubschrauber)
-          ? (VF.flieger && typeof VF_FLUGZEUG !== 'undefined' ? VF_FLUGZEUG : (typeof VF_HELIKOPTER !== 'undefined' ? VF_HELIKOPTER : vfAutoWahl()))
-          : vfAutoWahl();
+          ? ((typeof vfIstLuftId === 'function' && vfIstLuftId(wAkt)) ? wAkt
+            : (VF.flieger && typeof VF_FLUGZEUG !== 'undefined' ? VF_FLUGZEUG : (typeof VF_HELIKOPTER !== 'undefined' ? VF_HELIKOPTER : wAkt)))
+          : wAkt;
         o.l = vfLack() || ''; o.lv = vfLivree(o.a) || '';
       }
       else if (typeof playerCar !== 'undefined' && playerCar) o.a = String(carModellWert(playerCar.modellId) || '').slice(0, 24);
@@ -1516,6 +1521,7 @@
     if (!fz || fz.m !== 'r') return false;
     try {
       const a = typeof vfAutoWahl === 'function' ? vfAutoWahl() : '';
+      if (typeof vfIstLuftId === 'function' && vfIstLuftId(a)) return false;
       if (typeof VF_HELIKOPTER !== 'undefined' && a === VF_HELIKOPTER) return false;
       if (typeof VF_FLUGZEUG !== 'undefined' && a === VF_FLUGZEUG) return false;
     } catch (e) { /* Auto unbekannt: als Auto behandeln */ }
@@ -1610,7 +1616,8 @@
     if (xs.length > 1500) { delete x.rg; xs = JSON.stringify(x); }
     if (st) im.stGesendet = JSON.stringify(st);
     im.planGesendet = imPlanFingerabdruck();
-    return { modus: p.modus, limit: p.modus === 'practice' ? 0 : p.limit, wx: p.wx, wxChange: !!p.wxChange, fliegend: !!p.fliegend, pit: p.pit || 0,
+    const istFlug = !!(st && st.f === 'flugplatz');
+    return { modus: istFlug ? 'practice' : p.modus, limit: (istFlug || p.modus === 'practice') ? 0 : p.limit, wx: p.wx, wxChange: !!p.wxChange, fliegend: !!p.fliegend, pit: p.pit || 0,
              tank: p.tank || 0, autoGelb: p.autoGelb || 'aus', preset: p.preset || '', ampelVerzog: p.ampelVerzog || 0, x: xs };
   }
   function imPlanAuspacken(plan) {
@@ -2085,6 +2092,7 @@
     }
     im.stUebernommen = sig;
     if (geaendert) {
+      if (typeof renntypenFiltern === 'function') { try { renntypenFiltern(); } catch (e) {} }
       imInfoLokalNachziehen();
       if (typeof konsoleFahrenZeichnen === 'function') { try { konsoleFahrenZeichnen(); } catch (e) {} }
     }
@@ -2614,10 +2622,11 @@
   // Echte Fahrer und unbekannte Modelle: v5r ohne Lack. v1.8.130: auch fuer die WLAN-Geister (97d-wlan-geister.js).
   function imGeistInfoSetzen(g, info) {
     info = info || {};
-    const istHeli = info.m === 'v' && typeof VF_HELIKOPTER !== 'undefined' && info.a === VF_HELIKOPTER;
-    const istFlug = info.m === 'v' && typeof VF_FLUGZEUG !== 'undefined' && info.a === VF_FLUGZEUG;
-    g.auto = istHeli ? VF_HELIKOPTER
-      : istFlug ? VF_FLUGZEUG
+    const istHeli = info.m === 'v' && ((typeof vfIstHeliId === 'function' && vfIstHeliId(info.a))
+      || (typeof VF_HELIKOPTER !== 'undefined' && info.a === VF_HELIKOPTER));
+    const istFlug = info.m === 'v' && ((typeof vfIstFlugzeugId === 'function' && vfIstFlugzeugId(info.a))
+      || (typeof VF_FLUGZEUG !== 'undefined' && info.a === VF_FLUGZEUG));
+    g.auto = (istHeli || istFlug) ? info.a
       : (info.m === 'v' && typeof VF_MODELL_PFADE !== 'undefined' && VF_MODELL_PFADE[info.a] ? info.a : 'v5r');
     g.lack = info.m === 'v' ? (info.l || '') : '';
     g.livree = info.m === 'v' && !istHeli && !istFlug && typeof VF_LIVREES !== 'undefined'
@@ -2628,8 +2637,10 @@
   const imModelle = {};
   function imModell(gl, auto) {
     if (typeof VF_HELIKOPTER !== 'undefined' && auto === VF_HELIKOPTER) return null;
-    const pfad = (typeof VF_FLUGZEUG !== 'undefined' && auto === VF_FLUGZEUG)
-      ? (typeof vfModellPfad === 'function' ? vfModellPfad(VF_FLUGZEUG) : 'img/autos/rcflug/')
+    const istFlugPfad = (typeof VF_FLUG_PFADE !== 'undefined' && Object.prototype.hasOwnProperty.call(VF_FLUG_PFADE, auto))
+      || (typeof VF_FLUGZEUG !== 'undefined' && auto === VF_FLUGZEUG);
+    const pfad = istFlugPfad
+      ? (typeof vfModellPfad === 'function' ? vfModellPfad(auto) : (VF_FLUG_PFADE[auto] || 'img/autos/rcflug/'))
       : (VF_MODELL_PFADE[auto] || VF_MODELL_PFADE.v5r);
     let e = imModelle[auto];
     if (e && e.gl !== gl) { delete imModelle[auto]; e = null; }
@@ -2682,7 +2693,8 @@
         g.rotor = ((g.rotor || 0) + dFlug * (inLuft ? 28 : 10)) % (Math.PI * 2);
         g.heckRotor = ((g.heckRotor || 0) + dFlug * (inLuft ? 68 : 22)) % (Math.PI * 2);
         g.prop = ((g.prop || 0) + dFlug * (inLuft || speed > 2 ? 48 : 14)) % (Math.PI * 2);
-        const zPitch = typeof VF_FLUGZEUG !== 'undefined' && g.auto === VF_FLUGZEUG
+        const zPitch = ((typeof vfIstFlugzeugId === 'function' && vfIstFlugzeugId(g.auto))
+          || (typeof VF_FLUGZEUG !== 'undefined' && g.auto === VF_FLUGZEUG))
           ? (inLuft ? Math.max(-0.45, Math.min(0.45, -Math.atan2(vz, Math.max(6, speed)))) : -0.14)
           : (inLuft ? Math.max(-0.28, Math.min(0.32, speed * 0.012)) : 0);
         const zRoll = inLuft ? Math.max(-0.55, Math.min(0.55, dhRate * Math.PI / 180 * 0.32)) : 0;
@@ -2698,10 +2710,56 @@
   }
   function imFlugGeistSetzen(M, o, g) {
     const s = VF_EINHEITEN_JE_M;
-    M.wrackW = null; M.stellW = null; M.radW = null;
+    M.wrackW = null; M.stellW = null; M.radW = null; M.animW = null; M.diskW = null; M.diskAlpha = null; M.blattAlpha = 1; M.flugLichtZustand = null;
     M.flugW = vfMal(vfHubLage(o.x, o.y, o.h, Math.max(0, o.z || 0), g.roll || 0, g.pitch || 0), vfS(s, s, s));
-    const n = (M.meta && M.meta.prop) || [0, 0, 0];
-    M.propW = vfKette(M.flugW, vfT(n[0], n[1], n[2]), vfRz(g.prop || 0), vfT(-n[0], -n[1], -n[2]));
+    const zt = (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000;
+    const luft = (o.z || 0) > 4.5;
+    if (M.meta && M.meta.helikopter) {
+      const rN = M.meta.rotorNabe || [0, 1.32, 0.06], hN = M.meta.heckNabe || [0, 0.72, -2.12];
+      M.stellW = new Map();
+      M.animW = new Map();
+      for (const t of M.aufbauTeile) {
+        if (t.hauptrotor) M.stellW.set(t, vfKette(M.flugW, vfT(rN[0], rN[1], rN[2]), vfRy(g.rotor || 0), vfT(-rN[0], -rN[1], -rN[2])));
+        else if (t.heckrotor) M.stellW.set(t, vfKette(M.flugW, vfT(hN[0], hN[1], hN[2]), vfRx(g.heckRotor || 0), vfT(-hN[0], -hN[1], -hN[2])));
+        else if (t.flirTurm && t.pivot) M.animW.set(t, vfKette(M.flugW, vfT(t.pivot[0], t.pivot[1], t.pivot[2]), vfRy(Math.sin(zt * 0.5) * 0.55), vfRx(-0.16), vfT(-t.pivot[0], -t.pivot[1], -t.pivot[2])));
+      }
+      M.blattAlpha = luft ? 0.34 : 0.75;
+      M.diskW = new Map(); M.diskAlpha = new Map();
+      for (const t of M.diskTeile || []) {
+        if (t.rotorDisk) {
+          M.diskW.set(t, vfKette(M.flugW, vfT(rN[0], rN[1], rN[2]), vfRy((g.rotor || 0) * 0.29), vfT(-rN[0], -rN[1], -rN[2])));
+          M.diskAlpha.set(t, luft ? 0.76 : 0.35);
+        } else if (t.heckDisk) {
+          M.diskW.set(t, vfKette(M.flugW, vfT(hN[0], hN[1], hN[2]), vfRx((g.heckRotor || 0) * 0.31), vfT(-hN[0], -hN[1], -hN[2])));
+          M.diskAlpha.set(t, luft ? 0.80 : 0.38);
+        }
+      }
+      M.flugLichtZustand = { zeit: zt, gearDown: 1, rpm: luft ? 0.9 : 0.5, an: true };
+      M.propW = null;
+    } else {
+      const n = (M.meta && M.meta.prop) || [0, 0, 0];
+      M.propW = vfKette(M.flugW, vfT(n[0], n[1], n[2]), vfRz(g.prop || 0), vfT(-n[0], -n[1], -n[2]));
+      const gs = luft ? 1 : 0;
+      const gMat = (t) => {
+        const p0 = t.fwPivot, ax = t.fwAxis || [0, 0, 1], p1 = [p0[0] + ax[0], p0[1] + ax[1], p0[2] + ax[2]];
+        return vfKette(M.flugW, vfT(0, (t.fwTuck || 0) * gs, 0), vfAchsDrehung(p0, p1, gs * (t.fwMax || 0)));
+      };
+      M.animW = new Map();
+      M.radW = new Map();
+      for (const t of M.aufbauTeile) {
+        if (t.fahrwerk && !t.nabe && t.fwPivot) M.animW.set(t, gMat(t));
+        else if (t.nabe && t.fahrwerk && t.fwPivot) M.radW.set(t, gMat(t));
+      }
+      M.blattAlpha = luft ? 0.32 : 0.82;
+      M.diskW = new Map(); M.diskAlpha = new Map();
+      for (const t of M.diskTeile || []) {
+        if (t.propDisk) {
+          M.diskW.set(t, vfKette(M.flugW, vfT(n[0], n[1], n[2]), vfRz((g.prop || 0) * 0.37), vfT(-n[0], -n[1], -n[2])));
+          M.diskAlpha.set(t, luft ? 0.80 : 0.28);
+        }
+      }
+      M.flugLichtZustand = { zeit: zt, gearDown: 1 - gs, rpm: luft ? 0.85 : 0.4, an: true };
+    }
   }
   function imGeisterZeichnen(gl, pv, blick, auge, geister, tS, uhr, tP2p) {
     const pids = imGeisterLagen(gl, geister, tS, uhr, tP2p);
@@ -2716,11 +2774,11 @@
         continue;
       }
       if (!M || !VF.tprog) continue;
-      if (typeof VF_FLUGZEUG !== 'undefined' && g.auto === VF_FLUGZEUG) {
+      if ((typeof VF_FLUGZEUG !== 'undefined' && g.auto === VF_FLUGZEUG) || (typeof vfIstLuftId === 'function' && vfIstLuftId(g.auto) && g.auto !== VF_HELIKOPTER)) {
         imFlugGeistSetzen(M, o, g);
         try {
           vfModellZeichnen(gl, pv, blick, M, VF.tprog, o.x, o.y, o.h, null, 0, 0, null, false, false, 1, 0, auge);
-        } finally { M.flugW = null; M.propW = null; }
+        } finally { M.flugW = null; M.propW = null; M.stellW = null; M.radW = null; M.animW = null; M.diskW = null; M.diskAlpha = null; M.blattAlpha = 1; M.flugLichtZustand = null; }
         continue;
       }
       M.livreeFest = g.livree;
@@ -2747,10 +2805,10 @@
         continue;
       }
       if (!g.M) continue;
-      if (typeof VF_FLUGZEUG !== 'undefined' && g.auto === VF_FLUGZEUG) {
+      if ((typeof VF_FLUGZEUG !== 'undefined' && g.auto === VF_FLUGZEUG) || (typeof vfIstLuftId === 'function' && vfIstLuftId(g.auto) && g.auto !== VF_HELIKOPTER)) {
         imFlugGeistSetzen(g.M, g.o, g);
         try { vfModellSchatten(gl, SP, g.M, g.o.x, g.o.y, g.o.h, null, 0, 0, null, 1, 0, VF.schM); }
-        finally { g.M.flugW = null; g.M.propW = null; }
+        finally { g.M.flugW = null; g.M.propW = null; g.M.stellW = null; g.M.radW = null; g.M.animW = null; g.M.diskW = null; g.M.diskAlpha = null; g.M.blattAlpha = 1; g.M.flugLichtZustand = null; }
         continue;
       }
       vfModellSchatten(gl, SP, g.M, g.o.x, g.o.y, g.o.h, null, g.mehr ? (g.lenk || 0) : 0, g.raddreh, VF.radModell, VF_NPC_NEIGUNG, 0, VF.schM);
@@ -2887,7 +2945,7 @@
     if (!g || !g.o || !g.name || !auge || (imSchildP && imSchildP.gl === gl && imSchildP.kaputt)) return;
     const o = g.o, s = VF_EINHEITEN_JE_M;
     const istFlug = imGeistIstFlug(g);
-    const dach = istFlug ? (typeof VF_HELIKOPTER !== 'undefined' && g.auto === VF_HELIKOPTER ? 2.4 : 1.8)
+    const dach = istFlug ? (((typeof vfIstHeliId === 'function' && vfIstHeliId(g.auto)) || (typeof VF_HELIKOPTER !== 'undefined' && g.auto === VF_HELIKOPTER)) ? 2.4 : 1.8)
       : (g.M && g.M.d && g.M.d.hoehe > 0 ? g.M.d.hoehe * s : VF_AUTO.H);
     const boden = istFlug ? Math.max(0, o.z || 0) : (VF.hoehe ? vfHz(o.x, o.y, o.h).z : 0);
     const ay = boden + dach + IM_SCHILD.ueberDach * VF_AUTO.H;
@@ -4098,6 +4156,7 @@
       const code = typeof st === 'string' ? st : (st.c || '');
       const frei = typeof st === 'object' ? (st.f || '') : '';
       if (frei) {
+        if (frei === 'flugplatz' && typeof vfFlugplatzVorschauSvg === 'function') return vfFlugplatzVorschauSvg() || '';
         if (typeof vfFreiCache !== 'undefined' && vfFreiCache[frei] && vfFreiCache[frei].pts && typeof vfLadeKarteSvg === 'function') {
           return vfLadeKarteSvg(null, vfFreiCache[frei].pts) || '';
         }
@@ -5860,14 +5919,15 @@
     const rnameVal = imQuickZweck === 'raum' && im.raum ? (im.raum.rname || '') : (($('im-raumname') && $('im-raumname').value) || '');
     const pubVal = imQuickZweck === 'raum' && im.raum ? (im.raum.pub !== false) : !($('im-pub') && !$('im-pub').checked);
 
-    const modi = [
+    const istFlug = !!(st && st.f === 'flugplatz');
+    const modi = istFlug ? [['practice', t('Training')]] : [
       ['practice', t('Training')],
       ['qualifying', t('Qualifying')],
       ['laps', t('Runden')],
       ['endurance', t('Endurance')],
     ];
-    if (!virt) modi.push(['knockout', t('NPC Knockout')]);
-    if (druck) modi.push(['derby', t('Demolition Derby')]);
+    if (!virt && !istFlug) modi.push(['knockout', t('NPC Knockout')]);
+    if (druck && !istFlug) modi.push(['derby', t('Demolition Derby')]);
     const optHtml = (arr, sel) => arr.map(([v, l]) => '<option value="' + imEsc(v) + '"' + (String(v) === String(sel) ? ' selected' : '') + '>' + imEsc(l) + '</option>').join('');
     const mini = st && !st.d ? imStreckeVorschauHtml(st) : '';
     const bahnVerfuegbar = !virt && !druck;

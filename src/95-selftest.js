@@ -15162,8 +15162,8 @@
       try { localStorage.setItem(VF_STRECKE_STORE, ''); localStorage.setItem(VF_RICHTUNG_STORE, 'normal'); } catch (e) { /* egal */ }
       konsoleFahrenZeichnen();
       const l = vfStreckenListe();
-      if (l.join(',') !== ',indeq,indeqBruecke,toerner3,toerner3steil,hockenheim,zolder,sachsenring,meppen,nordschleife,rallye') f.push('Liste ' + l.join(','));   // + Toernerschleife V3, InDeQ-Ring (PR 33 Gnen54), Hockenheimring, Zolder (v1.8.45), Sachsenring (v1.8.261), Racepark Meppen (v1.8.263), Nordschleife (v1.8.270), Infinite Rallye (v1.9.76)
-      if (kQuadPunkte('bahn').anzahl !== 11) f.push('Punkte ' + kQuadPunkte('bahn').anzahl);   // gebaute Bahn + 9 freie Strecken + Infinite Rallye
+      if (l.join(',') !== ',indeq,indeqBruecke,toerner3,toerner3steil,hockenheim,zolder,sachsenring,meppen,nordschleife,rallye,flugplatz') f.push('Liste ' + l.join(','));   // + Toernerschleife V3, InDeQ-Ring (PR 33 Gnen54), Hockenheimring, Zolder (v1.8.45), Sachsenring (v1.8.261), Racepark Meppen (v1.8.263), Nordschleife (v1.8.270), Infinite Rallye (v1.9.76), Modellflugplatz
+      if (kQuadPunkte('bahn').anzahl !== 12) f.push('Punkte ' + kQuadPunkte('bahn').anzahl);   // gebaute Bahn + 10 freie Strecken + Infinite Rallye
       if ($('fa-strecke-titel').textContent !== t('Gebaute Bahn')) f.push('Titel ' + $('fa-strecke-titel').textContent);
       if ($('fa-scan').hidden !== true || $('fa-richtung').hidden) f.push('Knoepfe: Scan ' + !$('fa-scan').hidden + ', Richtung ' + !$('fa-richtung').hidden);
       for (let i = 0; i < 9; i++) {
@@ -15189,7 +15189,16 @@
       if (!$('fa-editor').hidden || !$('fa-richtung').hidden) f.push('rallye: Editor/Richtung sichtbar');
       if (kQuadPunkte('bahn').index !== 10) f.push('rallye: Punkt ' + kQuadPunkte('bahn').index);
       konsoleQuadWechsel('bahn', 1);
-      if (vfStreckeWahl() !== '' || vfFreiWahl() !== '') f.push('nach Infinite Rallye nicht zurueck zur gebauten Bahn');
+      if (vfStreckeWahl() !== 'flugplatz' || vfFreiWahl() !== 'flugplatz') f.push('Modellflugplatz nicht gewaehlt: ' + vfStreckeWahl());
+      await vfFreiLaden('flugplatz');
+      konsoleFahrenZeichnen();
+      namen.push($('fa-strecke-titel').textContent);
+      if ($('fa-strecke-titel').textContent !== t('Modellflugplatz')) f.push('flugplatz: Titel ' + $('fa-strecke-titel').textContent);
+      if (!$('fa-strecke-bild').querySelector('svg path')) f.push('flugplatz: keine Karte');
+      if (!$('fa-editor').hidden || !$('fa-richtung').hidden) f.push('flugplatz: Editor/Richtung sichtbar');
+      if (kQuadPunkte('bahn').index !== 11) f.push('flugplatz: Punkt ' + kQuadPunkte('bahn').index);
+      konsoleQuadWechsel('bahn', 1);
+      if (vfStreckeWahl() !== '' || vfFreiWahl() !== '') f.push('nach Modellflugplatz nicht zurueck zur gebauten Bahn');
       // Echt: wie bisher (Auf der Bahn / Frei), Richtung versteckt.
       fahrModusSetzen('echt');
       if (!$('fa-richtung').hidden) f.push('echt: Richtung sichtbar');
@@ -48217,6 +48226,10 @@
       if (!hb || typeof hb.vor !== 'number' || typeof hb.hoch !== 'number') { f.push(cid + ': haube fehlt'); continue; }
       if (cid === 'caravelle' || cid === 'fusca' || cid === 'kaefer') {
         if (!(typeof hb.seite === 'number' && hb.fovH >= 90)) f.push(cid + ': onboard haube ueberschrieben');
+        if (aj.indizes / 3 < 190000) f.push(cid + ': Modell zu stark reduziert (' + Math.round(aj.indizes / 3) + ' Tris)');
+      } else if (cid === 'spider') {
+        if (Math.abs(hb.vor - 0.75) > 0.02 || Math.abs(hb.hoch - 1.12) > 0.02) f.push('spider: haube verschoben (' + hb.vor + '/' + hb.hoch + ')');
+        if (aj.indizes / 3 < 190000) f.push('spider: Modell zu stark reduziert (' + Math.round(aj.indizes / 3) + ' Tris)');
       } else if (cid === 'formel26') {
         if (Math.abs(hb.vor - (-0.3)) > 0.01 || Math.abs(hb.hoch - 1.24) > 0.01) f.push('formel26: T-cam ueberschrieben');
       } else if (cid.startsWith('rally_') && hb.vor < 0.70) {
@@ -49323,4 +49336,483 @@
       try { if (merk.kamAlt === null) localStorage.removeItem('omegasim-vf-kamera'); else localStorage.setItem('omegasim-vf-kamera', merk.kamAlt); } catch (e) { /* egal */ }
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'matte_ring, 4 Leitpfeil-Varianten, Boxenwand, 3 Matten intakt & Brueckenkamera ok' };
+  });
+
+  // v1.9.98: Infinite Rallye RBR (NGP6/RSF) Handling, Getriebe, Kupplung, 5 Klassen, konservative Reibellipse & stetiger Nachlauf.
+  stAdd('Infinite Rallye RBR-Handling, Getriebe & 5 Klassen v1.9.98', () => {
+    const f = [];
+    const r2d = 180 / Math.PI;
+    const asph = VF_RALLYE_SURFACES[0], grav = VF_RALLYE_SURFACES[1];
+    const rStart = (vx, g0) => ({ vx, vy: 0, r: 0, wV: vx, wH: vx, gear: g0 || 0, shift: 0, ax: 0, rev: false });
+    const spYaris = vfRallyeCarSpec('rally_yaris');
+    const spS4 = vfRallyeCarSpec('rally_s4');
+    const spQuattro = vfRallyeCarSpec('rally_quattro');
+    const spImp = vfRallyeCarSpec('rally_impreza');
+    const sp911 = vfRallyeCarSpec('rally_porsche911');
+    const spE30 = vfRallyeCarSpec('rally_e30');
+    const spMini = vfRallyeCarSpec('rally_mini');
+    const merk = {
+      vfAktiv: VF.aktiv, vfRallye: VF.rallye, vfRp: VF.rp,
+      autoShift: physEngine.config.autoShift,
+      rallyeAuto: (() => { try { return localStorage.getItem(VF_RALLYE_AUTO_STORE); } catch (e) { return null; } })(),
+    };
+    try {
+      // 1. Alle 21 Rallye-Autos sauber den 5 Klassen zugeordnet mit getrennten Getrieben, Schaltzeiten & Fahrwerken
+      const klassen = new Set();
+      for (const id of VF_RALLYE_AUTOS) {
+        const sp = vfRallyeCarSpec(id);
+        if (!sp || !sp.cls || !Array.isArray(sp.gears) || sp.gears.length < 4) f.push('Klasse/Getriebe fehlt: ' + id);
+        else klassen.add(sp.cls);
+      }
+      if (klassen.size !== 5) f.push('Erwartet 5 Klassen, gefunden: ' + [...klassen].join(','));
+      if (!(spMini.gears.length === 4 && spYaris.gears.length === 5 && spImp.gears.length === 6)) {
+        f.push('Gangzahl je Klasse falsch: Mini=' + spMini.gears.length + ' Yaris=' + spYaris.gears.length + ' Imp=' + spImp.gears.length);
+      }
+      if (!(spYaris.shiftUp <= 0.05 && spYaris.shiftUp < spImp.shiftUp && spImp.shiftUp < spS4.shiftUp && spS4.shiftUp < spE30.shiftUp && spE30.shiftUp < spMini.shiftUp)) {
+        f.push('Schaltzeiten-Hierarchie falsch');
+      }
+      if (!(spYaris.wH < spImp.wH && spImp.wH < spS4.wH && spS4.wH < spMini.wH)) {
+        f.push('Fahrwerks-Eigenfrequenzen nicht nach Klasse differenziert');
+      }
+
+      // 2. Anfahr-Kupplungsschlupf, echte Drehmomentkurve & falscher Gang vs. optimaler Gang + S4 Twincharger vs Quattro Lag
+      {
+        const zL = rStart(0, 0);
+        let sawSlip = false, minRpm = 99999;
+        for (let i = 0; i < 60; i++) {
+          vfRallyePhysikSchritt(zL, { gas: 1, bremse: 0, lenk: 0, hand: 0, regen: 0, kompG: 1 }, 0.02, spYaris, asph);
+          if (zL.clutch < 0.92) sawSlip = true;
+          if (i >= 6 && zL.engRpm < minRpm) minRpm = zL.engRpm;
+        }
+        if (!sawSlip || minRpm < spYaris.idleRpm + 800) f.push('Anfahr-Kupplungsschlupf fehlerhaft: slip=' + sawSlip + ' minRpm=' + Math.round(minRpm));
+
+        const runPull = (sp, v0, g) => {
+          const z = rStart(v0, g);
+          for (let i = 0; i < 25; i++) vfRallyePhysikSchritt(z, { gas: 1, bremse: 0, lenk: 0, hand: 0, autoShift: false, regen: 0, kompG: 1 }, 0.02, sp, asph);
+          return z.vx - v0;
+        };
+        const bogQ = runPull(spQuattro, 14, 0) / Math.max(0.05, runPull(spQuattro, 14, 4));
+        const bogM = runPull(spMini, 10, 0) / Math.max(0.05, runPull(spMini, 10, 3));
+        if (!(bogQ > 3.0 && bogM > 2.2)) f.push('Falscher-Gang-Durchzug zu flach: Q=' + bogQ.toFixed(2) + 'x M=' + bogM.toFixed(2) + 'x');
+
+        const tS4Lo = vfRallyeEngineTorque(3100, spS4, 0.05, 1, 0).torque;
+        const tQLo = vfRallyeEngineTorque(3100, spQuattro, 0.05, 1, 0).torque;
+        const tQHi = vfRallyeEngineTorque(6200, spQuattro, 0.95, 1, 0).torque;
+        if (!(tS4Lo > tQLo * 1.35 && tQHi > tQLo * 2.0)) f.push('Twincharger/Turbo-Lag Charakter fehlt');
+
+        const zHyb = rStart(10, 1);
+        for (let i = 0; i < 80; i++) vfRallyePhysikSchritt(zHyb, { gas: 1, bremse: 0, lenk: 0, hand: 0, regen: 0, kompG: 1 }, 0.02, spYaris, asph);
+        const socWot = zHyb.eBoost;
+        for (let i = 0; i < 60; i++) vfRallyePhysikSchritt(zHyb, { gas: 0, bremse: 0.85, lenk: 0, hand: 0, regen: 0, kompG: 1 }, 0.02, spYaris, asph);
+        if (!(socWot < 0.70 && zHyb.eBoost > socWot + 0.10)) f.push('Rally1 Hybrid E-Boost Entladung/Rekuperation fehlerhaft');
+      }
+
+      // 3. Smart-Automatik: schnelle Brems-Runterschaltfolge (5->1), Handbrems-Haarnadel-Exit & Drift-Ganghalten
+      {
+        const zBr = rStart(40, 4);
+        const pfad = [zBr.gear + 1];
+        for (let i = 0; i < 170; i++) {
+          vfRallyePhysikSchritt(zBr, { gas: 0, bremse: 0.85, lenk: 0, hand: 0, autoShift: true, regen: 0, kompG: 1 }, 0.02, spImp, asph);
+          if (pfad[pfad.length - 1] !== zBr.gear + 1) pfad.push(zBr.gear + 1);
+        }
+        if (zBr.gear !== 0 || pfad.length < 4) f.push('Schnelles Brems-Runterschalten klemmt: ' + pfad.join('->'));
+
+        const zHb = rStart(18, 2);
+        for (let i = 0; i < 20; i++) vfRallyePhysikSchritt(zHb, { gas: 0, bremse: 0.70, lenk: 0.3, hand: 0, autoShift: true, regen: 0, kompG: 1 }, 0.02, spImp, grav);
+        for (let i = 0; i < 38; i++) vfRallyePhysikSchritt(zHb, { gas: 0.25, bremse: 0, lenk: 0.95, hand: 1, autoShift: true, regen: 0, kompG: 1 }, 0.02, spImp, grav);
+        if (zHb.gear > 1) f.push('Handbrems-Haarnadel haengt im hohen Gang: ' + (zHb.gear + 1));
+
+        const zDr = { vx: 15, vy: -5.5, r: 0.9, wV: 19, wH: 21, gear: 1, shift: 0, ax: 0, rev: false };
+        let shortShift = false;
+        for (let i = 0; i < 25; i++) {
+          vfRallyePhysikSchritt(zDr, { gas: 0.80, bremse: 0, lenk: -0.45, hand: 0, autoShift: true, regen: 0, kompG: 1 }, 0.02, spYaris, grav);
+          if (zDr.gear > 1) shortShift = true;
+        }
+        if (shortShift) f.push('Automatik schaltet mitten im Drift zu frueh hoch');
+      }
+
+      // 4. Manuellmodus (kein Auto-R beim Bremsen, Ueberdrehschutz, Rev-Match-Blip, Warteschlange) + Paddel-Override in Automatik
+      {
+        const zMan = rStart(5, 0);
+        for (let i = 0; i < 100; i++) vfRallyePhysikSchritt(zMan, { gas: 0, bremse: 1.0, lenk: 0, hand: 0, autoShift: false, regen: 0, kompG: 1 }, 0.02, spE30, asph);
+        if (zMan.rev || zMan.gear !== 0) f.push('Manuellmodus legt beim Bremsen Auto-R ein');
+        if (!vfRallyeManuellGang(-1, { z: zMan, spec: spE30, autoMode: false, silent: true }) || !zMan.rev) f.push('Manueller Rueckwaertsgang im Stand fehlgeschlagen');
+        for (let i = 0; i < 50; i++) vfRallyePhysikSchritt(zMan, { gas: 0.7, bremse: 0, lenk: 0, hand: 0, autoShift: false, regen: 0, kompG: 1 }, 0.02, spE30, asph);
+        if (!(zMan.vx < -1.5)) f.push('Manueller Rueckwaertsgang faehrt auf Gas nicht rueckwaerts: vx=' + zMan.vx.toFixed(2));
+
+        const zOvr = rStart(24, 1);
+        vfRallyePhysikSchritt(zOvr, { gas: 0.5, bremse: 0, lenk: 0, hand: 0, autoShift: false, regen: 0, kompG: 1 }, 0.02, spYaris, asph);
+        const okMoney = vfRallyeManuellGang(-1, { z: zOvr, spec: spYaris, autoMode: false, silent: true });
+        if (okMoney || zOvr.gear !== 1 || !zOvr.lastShiftBlocked) f.push('Ueberdrehschutz beim Runterschalten greift nicht');
+
+        const zBl = rStart(22, 2);
+        vfRallyePhysikSchritt(zBl, { gas: 0, bremse: 0.4, lenk: 0, hand: 0, autoShift: false, regen: 0, kompG: 1 }, 0.02, spE30, asph);
+        const r0 = zBl.engRpm;
+        vfRallyeManuellGang(-1, { z: zBl, spec: spE30, autoMode: false, silent: true });
+        vfRallyePhysikSchritt(zBl, { gas: 0, bremse: 0.4, lenk: 0, hand: 0, autoShift: false, regen: 0, kompG: 1 }, 0.04, spE30, asph);
+        if (!(zBl.engRpm > r0 + 600)) f.push('Rev-Match Zwischengas zu schwach: ' + Math.round(r0) + '->' + Math.round(zBl.engRpm));
+
+        const zQ = rStart(10, 0);
+        vfRallyeManuellGang(1, { z: zQ, spec: spMini, autoMode: false, silent: true });
+        vfRallyeManuellGang(1, { z: zQ, spec: spMini, autoMode: false, silent: true });
+        if (zQ.shiftQueue !== 1) f.push('Schaltwarteschlange puffert nicht');
+        for (let i = 0; i < 12; i++) vfRallyePhysikSchritt(zQ, { gas: 0.5, bremse: 0, lenk: 0, hand: 0, autoShift: false, regen: 0, kompG: 1 }, 0.02, spMini, asph);
+        if (zQ.gear !== 2 || zQ.shiftQueue !== 0) f.push('Gepufferter Schaltbefehl nicht ausgefuehrt: gear=' + zQ.gear);
+
+        // triggerShift-Hook in 40-physics.js: Paddel-Uebersteuerung auch bei autoShift=true
+        VF.aktiv = true; VF.rallye = VF.rallye || { regen: 0 };
+        const zPdl = rStart(18, 2);
+        VF.rp = zPdl;
+        physEngine.config.autoShift = true;
+        try { localStorage.setItem(VF_RALLYE_AUTO_STORE, 'rally_yaris'); } catch (e) { /* egal */ }
+        physEngine.triggerShift(-1);
+        if (zPdl.gear !== 1 || !(zPdl.manOverrideT > 2.5)) f.push('triggerShift Paddel-Override im Automatikmodus fehlt');
+        for (let i = 0; i < 50; i++) vfRallyePhysikSchritt(zPdl, { gas: 0.20, bremse: 0, lenk: 0, hand: 0, autoShift: true, regen: 0, kompG: 1 }, 0.02, spYaris, asph);
+        if (zPdl.gear !== 1) f.push('Paddel-Override haelt gewaehlten Gang nicht');
+        for (let i = 0; i < 140; i++) vfRallyePhysikSchritt(zPdl, { gas: 0.25, bremse: 0, lenk: 0, hand: 0, autoShift: true, regen: 0, kompG: 1 }, 0.02, spYaris, asph);
+        if (zPdl.manOverrideT !== 0 || zPdl.gear < 2) f.push('Automatik nimmt nach Paddel-Timeout nicht wieder auf');
+      }
+
+      // 5. Strikt konservative Reibellipse, stetiger Nachlauf ohne 0.10-Sprung & Federungs-Differenzierung
+      {
+        let maxEll = 0;
+        for (const sf of VF_RALLYE_SURFACES) {
+          const z = rStart(24, 2);
+          for (let i = 0; i < 50; i++) {
+            vfRallyePhysikSchritt(z, { gas: 1.0, bremse: 0.3, lenk: 0.85, hand: 0, regen: 0, kompG: 1 }, 0.02, spYaris, sf);
+            if ((z.ellipseMax || 0) > maxEll) maxEll = z.ellipseMax;
+          }
+        }
+        if (!(maxEll <= 1.0001 && maxEll > 0.85)) f.push('Reibellipse verletzt: ' + maxEll.toFixed(5));
+
+        const dArr = [];
+        for (let k = 5; k <= 15; k++) {
+          const z = { vx: 22, vy: -5.2, r: 0.85, wV: 22, wH: 22, gear: 2, shift: 0, ax: 0, rev: false };
+          vfRallyePhysikSchritt(z, { gas: 0.4, bremse: 0, lenk: k / 100, hand: 0, regen: 0, kompG: 1 }, 0.002, spYaris, grav);
+          dArr.push(z.d * r2d);
+        }
+        let maxStep = 0, sumStep = 0;
+        for (let i = 1; i < dArr.length; i++) {
+          const d = Math.abs(dArr[i] - dArr[i - 1]);
+          if (d > maxStep) maxStep = d;
+          sumStep += d;
+        }
+        if (maxStep > (sumStep / (dArr.length - 1)) * 1.45) f.push('Nachlauf-Sprung nahe u=0.10: maxStep=' + maxStep.toFixed(3));
+
+        const crest = (sp) => {
+          const z = rStart(26, 2);
+          for (let i = 0; i < 10; i++) vfRallyePhysikSchritt(z, { gas: 0.6, bremse: 0, lenk: 0, hand: 0, regen: 0, kompG: 0.35 }, 0.02, sp, grav);
+          let pk = 0, mn = 9;
+          for (let i = 0; i < 40; i++) {
+            vfRallyePhysikSchritt(z, { gas: 0.6, bremse: 0, lenk: 0, hand: 0, regen: 0, kompG: 1.45 }, 0.02, sp, grav);
+            if (z.heave > pk) pk = z.heave;
+            if (i > 12 && z.heave < mn) mn = z.heave;
+          }
+          return pk - mn;
+        };
+        if (!(crest(spS4) > crest(spYaris) + 0.04)) f.push('Gruppe-B-Fahrwerk federt nicht straffer/lebendiger als Rally1');
+        if (!(sp911.layout === 'rr' && spE30.layout === 'fr' && sp911.rollV < spE30.rollV)) f.push('RR vs FR Layout-Balance fehlt');
+      }
+    } catch (e) {
+      f.push(String(e && e.message || e).slice(0, 220));
+    } finally {
+      VF.aktiv = merk.vfAktiv; VF.rallye = merk.vfRallye; VF.rp = merk.vfRp;
+      physEngine.config.autoShift = merk.autoShift;
+      try {
+        if (merk.rallyeAuto === null) localStorage.removeItem(VF_RALLYE_AUTO_STORE);
+        else localStorage.setItem(VF_RALLYE_AUTO_STORE, merk.rallyeAuto);
+      } catch (e) { /* egal */ }
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'RBR NGP6/RSF: 5 Klassen, Drehmoment/Kupplung, Smart-Auto, sicherer Manuellmodus, Paddel-Override, Reibellipse & stetiger Nachlauf ok' };
+  });
+
+  stAdd('Virtuell v1.9.98: P-51D Mustang RC & H135 Rettungsheli - Auswahl nur im Training, Dateien/Texturen/Vorschau, Ruder- & Rotormatrizen, Heli-Wrack', async () => {
+    const f = [], mass = [];
+    const rm = $('race-mode'), merkRm = rm ? rm.value : null;
+    const merkA = (() => { try { return localStorage.getItem(VF_AUTO_STORE); } catch (e) { return null; } })();
+    const merkVF = { hub: VF.hubschrauber, flieg: VF.flieger, hMod: VF.heliModell, x: VF.x, y: VF.y, z: VF.z, h: VF.h,
+      pitch: VF.pitch, roll: VF.roll, rotor: VF.rotor, heckRotor: VF.heckRotor, prop: VF.prop, flug: VF.flug,
+      ruder: VF.ruder, hubWrack: VF.hubWrack, modell: VF.modell, rauch: VF.rauch };
+    try {
+      if (rm && [...rm.options].some((o) => o.value === 'practice')) {
+        const anders = [...rm.options].find((o) => o.value !== 'practice');
+        for (const [id, istFlug, istHeli, pfad] of [
+          [VF_FLUG_P51, true, false, 'img/autos/rcflug_p51/'],
+          [VF_HELI_EC135, false, true, 'img/autos/rcheli_ec135/'],
+        ]) {
+          rm.value = 'practice';
+          localStorage.setItem(VF_AUTO_STORE, id);
+          if (!vfAutoListe().some((a) => a.v === id)) f.push(id + ': im Training nicht in Liste');
+          if (vfAutoWahl() !== id || !vfHubschrauber()) f.push(id + ': Wahl/Zweig falsch');
+          if (vfFlugzeug() !== istFlug || vfHeliHatModell(id) !== istHeli) f.push(id + ': Typkennung falsch');
+          if (vfModellPfad(id) !== pfad) f.push(id + ': Pfad ' + vfModellPfad(id));
+          if (!vfOhneFarbe(id)) f.push(id + ': sollte ohne Farbwahl sein');
+          if (vfVorschauUrl(id) !== pfad + 'vorschau.webp') f.push(id + ': Vorschau URL falsch');
+          if (anders) {
+            rm.value = anders.value;
+            if (vfAutoListe().some((a) => a.v === id)) f.push(id + ': ausserhalb Training waehlbar');
+            if (vfAutoWahl() !== 'v5r') f.push(id + ': ausserhalb Training nicht v5r');
+          }
+          if (Object.prototype.hasOwnProperty.call(VF_MODELL_PFADE, id)) f.push(id + ': in VF_MODELL_PFADE');
+        }
+      }
+      // Dateien, Texturen & Vorschau pruefen
+      const p51Meta = await (await fetch('img/autos/rcflug_p51/auto.json', { cache: 'no-store' })).json();
+      const p51Bin = await (await fetch('img/autos/rcflug_p51/auto.bin', { cache: 'no-store' })).arrayBuffer();
+      if (!p51Meta.flugzeug || !Array.isArray(p51Meta.prop) || !p51Meta.fahrwerk) f.push('P-51D meta unvollstaendig');
+      if (p51Bin.byteLength !== p51Meta.indexAb + p51Meta.indizes * 2) f.push('P-51D bin Laenge');
+      if (p51Meta.teile.filter((t) => t.ruder).length !== 4) f.push('P-51D Ruder != 4');
+      if (p51Meta.teile.filter((t) => t.nabe && t.radR > 0).length !== 6) f.push('P-51D Raeder != 6');
+      for (const tx of new Set(p51Meta.teile.map((t) => t.tex).concat(['vorschau.webp']))) {
+        const r = await fetch('img/autos/rcflug_p51/' + tx, { method: 'HEAD', cache: 'no-store' });
+        if (!r.ok) f.push('P-51D Datei fehlt: ' + tx);
+      }
+      const ecMeta = await (await fetch('img/autos/rcheli_ec135/auto.json', { cache: 'no-store' })).json();
+      const ecBin = await (await fetch('img/autos/rcheli_ec135/auto.bin', { cache: 'no-store' })).arrayBuffer();
+      if (!ecMeta.helikopter || !Array.isArray(ecMeta.rotorNabe) || !Array.isArray(ecMeta.heckNabe)) f.push('H135 meta unvollstaendig');
+      if (ecBin.byteLength !== ecMeta.indexAb + ecMeta.indizes * 2) f.push('H135 bin Laenge');
+      if (!ecMeta.teile.some((t) => t.hauptrotor) || !ecMeta.teile.some((t) => t.heckrotor)) f.push('H135 Rotoren fehlen');
+      for (const tx of new Set(ecMeta.teile.map((t) => t.tex).concat(['vorschau.webp']))) {
+        const r = await fetch('img/autos/rcheli_ec135/' + tx, { method: 'HEAD', cache: 'no-store' });
+        if (!r.ok) f.push('H135 Datei fehlt: ' + tx);
+      }
+      // P-51D Flug-Matrizen
+      const p51M = { meta: p51Meta, aufbauTeile: p51Meta.teile };
+      VF.x = 10; VF.y = -5; VF.z = 12; VF.h = 30; VF.prop = 1.2; VF.ruder = { h: 0.5, s: -0.4, q: 0.6 };
+      VF.hubWrack = null; VF.flug = vfFlugStart();
+      if (!vfFlugModellMatrizen(p51M) || !p51M.flugW || !p51M.propW || !p51M.stellW || p51M.stellW.size !== 4) {
+        f.push('P-51D Matrizen fehlerhaft');
+      }
+      // H135 Rotor-Matrizen & Wrack
+      const ecEcken = new Float32Array(ecBin, 0, ecMeta.ecken * 8);
+      const ecM = {
+        meta: ecMeta, ecken: ecEcken,
+        aufbauTeile: ecMeta.teile.filter((t) => t.rolle !== 'glas'),
+        glasTeile: ecMeta.teile.filter((t) => t.rolle === 'glas'),
+      };
+      VF.hubschrauber = true; VF.flieger = false; VF.heliModell = true; VF.modell = ecM;
+      VF.rotor = 0.8; VF.heckRotor = 2.1; VF.pitch = 0.1; VF.roll = -0.1; VF.rauch = [];
+      VF.flug = { vx: 5, vy: 2, vz: -3, rpm: 0.8 };
+      if (!vfHeliModellMatrizen(ecM) || !ecM.flugW || !ecM.stellW || ecM.stellW.size !== 2) {
+        f.push('H135 Rotor-Matrizen fehlerhaft');
+      }
+      const wk = vfHeliModellWrackBauen();
+      if (!wk || !wk.flug || wk.teile.length < 6) f.push('H135 Wrack fehlerhaft');
+      else {
+        VF.hubWrack = wk;
+        if (!vfHeliModellMatrizen(ecM) || !ecM.wrackW || ecM.wrackW.size < 6) f.push('H135 Wrack-Matrizen fehlerhaft');
+      }
+      mass.push('P-51D ' + (p51Meta.indizes / 3) + ' Tris', 'H135 ' + (ecMeta.indizes / 3) + ' Tris');
+    } catch (e) { f.push(e.message || String(e)); }
+    finally {
+      VF.hubschrauber = merkVF.hub; VF.flieger = merkVF.flieg; VF.heliModell = merkVF.hMod;
+      VF.x = merkVF.x; VF.y = merkVF.y; VF.z = merkVF.z; VF.h = merkVF.h;
+      VF.pitch = merkVF.pitch; VF.roll = merkVF.roll; VF.rotor = merkVF.rotor; VF.heckRotor = merkVF.heckRotor;
+      VF.prop = merkVF.prop; VF.flug = merkVF.flug; VF.ruder = merkVF.ruder; VF.hubWrack = merkVF.hubWrack;
+      VF.modell = merkVF.modell; VF.rauch = merkVF.rauch;
+      try { if (merkA === null) localStorage.removeItem(VF_AUTO_STORE); else localStorage.setItem(VF_AUTO_STORE, merkA); } catch (e) { /* egal */ }
+      if (rm && merkRm !== null) rm.value = merkRm;
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join(', ') + ' ok' };
+  });
+
+  stAdd('Virtuell v1.9.99: Flug- & Heli-Animationen, Blur-Scheiben, Einziehfahrwerk, Lichter & Effekte', async () => {
+    const f = [], mass = [];
+    const merkVF = { hub: VF.hubschrauber, flieg: VF.flieger, hMod: VF.heliModell, x: VF.x, y: VF.y, z: VF.z, h: VF.h,
+      pitch: VF.pitch, roll: VF.roll, rotor: VF.rotor, heckRotor: VF.heckRotor, prop: VF.prop, flug: VF.flug,
+      ruder: VF.ruder, hubWrack: VF.hubWrack, modell: VF.modell, rauch: VF.rauch, flugAnim: VF.flugAnim };
+    try {
+      const p51Meta = await (await fetch('img/autos/rcflug_p51/auto.json', { cache: 'no-store' })).json();
+      const ecMeta = await (await fetch('img/autos/rcheli_ec135/auto.json', { cache: 'no-store' })).json();
+      // P-51D neue Teile & Metadaten
+      if (!p51Meta.teile.some((t) => t.propDisk && t.rolle === 'rotordisk')) f.push('P-51D Propeller Scheibe fehlt');
+      if (!p51Meta.teile.some((t) => t.blatt)) f.push('P-51D blatt-Tag fehlt');
+      if (p51Meta.teile.filter((t) => t.klappe).length !== 2) f.push('P-51D Klappen != 2');
+      if (!p51Meta.teile.some((t) => t.kuehler)) f.push('P-51D Kuehlerklappe fehlt');
+      if (p51Meta.teile.filter((t) => t.canopy).length !== 2) f.push('P-51D Schiebehaube != 2');
+      if (!p51Meta.teile.some((t) => t.knueppel)) f.push('P-51D Steuerknueppel fehlt');
+      if (p51Meta.teile.filter((t) => t.fahrwerk && !t.nabe).length !== 3) f.push('P-51D Fahrwerkstreben != 3');
+      if (p51Meta.teile.filter((t) => t.ruder).length !== 4) f.push('P-51D Ruder != 4');
+      if (p51Meta.teile.filter((t) => t.nabe && t.radR > 0 && t.fahrwerk).length !== 6) f.push('P-51D Raeder mit fahrwerk != 6');
+      if (!Array.isArray(p51Meta.auspuff) || p51Meta.auspuff.length < 2 || !Array.isArray(p51Meta.spitzen) || p51Meta.spitzen.length < 2) f.push('P-51D Effektpunkte fehlen');
+      if (!Array.isArray(p51Meta.flugLichter) || p51Meta.flugLichter.length < 6) f.push('P-51D flugLichter fehlen');
+      for (const tx of new Set(p51Meta.teile.map((t) => t.tex).concat(['vorschau.webp']))) {
+        const r = await fetch('img/autos/rcflug_p51/' + tx, { method: 'HEAD', cache: 'no-store' });
+        if (!r.ok) f.push('P-51D Textur fehlt: ' + tx);
+      }
+      // H135 neue Teile & Metadaten
+      if (!ecMeta.teile.some((t) => t.rotorDisk && t.rolle === 'rotordisk')) f.push('H135 Hauptrotor Scheibe fehlt');
+      if (!ecMeta.teile.some((t) => t.heckDisk && t.rolle === 'rotordisk')) f.push('H135 Heckrotor Scheibe fehlt');
+      if (ecMeta.teile.filter((t) => t.blatt).length !== 2) f.push('H135 blatt-Tags != 2');
+      for (const key of ['taumel', 'flirTurm', 'windeHaken', 'knueppel', 'kufen']) {
+        if (!ecMeta.teile.some((t) => t[key])) f.push('H135 Teil fehlt: ' + key);
+      }
+      if (!Array.isArray(ecMeta.auspuff) || ecMeta.auspuff.length < 2 || !Array.isArray(ecMeta.flugLichter) || ecMeta.flugLichter.length < 6) f.push('H135 Effekt-/Licht-Metadaten fehlen');
+      for (const tx of new Set(ecMeta.teile.map((t) => t.tex).concat(['vorschau.webp']))) {
+        const r = await fetch('img/autos/rcheli_ec135/' + tx, { method: 'HEAD', cache: 'no-store' });
+        if (!r.ok) f.push('H135 Textur fehlt: ' + tx);
+      }
+      // P-51D Matrizen & echter Fahrwerkseinzug (Rad bewegt sich nach oben + innen)
+      const mkM = (meta) => ({
+        meta,
+        aufbauTeile: meta.teile.filter((t) => t.rolle !== 'glas' && t.rolle !== 'scheinwerferglas' && t.rolle !== 'rotordisk'),
+        glasTeile: meta.teile.filter((t) => t.rolle === 'glas' || t.rolle === 'scheinwerferglas'),
+        diskTeile: meta.teile.filter((t) => t.rolle === 'rotordisk'),
+      });
+      const p51M = mkM(p51Meta);
+      VF.hubschrauber = true; VF.flieger = true; VF.heliModell = false; VF.modell = p51M;
+      VF.hubWrack = null; VF.x = 0; VF.y = 0; VF.z = 20; VF.h = 0; VF.prop = 1.5; VF.ruder = { h: 0.4, s: -0.3, q: 0.5 };
+      VF.flug = vfFlugStart(); VF.flug.rpm = 0.9; VF.flug.boden = false; VF.flug.v = [0, 0, -60];
+      VF.flugAnim = vfFlugAnimNeu(); VF.flugAnim.gearL = 0; VF.flugAnim.gearR = 0; VF.flugAnim.gearT = 0;
+      vfFlugModellMatrizen(p51M);
+      const radL = p51Meta.teile.find((t) => t.name === 'Rad links Felge');
+      const mOut = p51M.radW && p51M.radW.get(radL) ? p51M.radW.get(radL).slice() : null;
+      const wp = (W, p) => [W[0] * p[0] + W[4] * p[1] + W[8] * p[2] + W[12], W[1] * p[0] + W[5] * p[1] + W[9] * p[2] + W[13], W[2] * p[0] + W[6] * p[1] + W[10] * p[2] + W[14]];
+      VF.flugAnim.gearL = 1; VF.flugAnim.gearR = 1; VF.flugAnim.gearT = 1;
+      vfFlugModellMatrizen(p51M);
+      const mIn = p51M.radW && p51M.radW.get(radL) ? p51M.radW.get(radL) : null;
+      if (!p51M.stellW || p51M.stellW.size !== 4) f.push('P-51D stellW != 4');
+      if (!p51M.animW || p51M.animW.size < 9) f.push('P-51D animW unvollstaendig (' + (p51M.animW ? p51M.animW.size : 0) + ')');
+      if (!p51M.diskW || p51M.diskW.size !== 1 || !(p51M.diskAlpha.get(p51M.diskTeile[0]) > 0.5)) f.push('P-51D PropDisk nicht aktiv');
+      if (!(p51M.blattAlpha < 0.6)) f.push('P-51D Blatt-Fade inaktiv');
+      if (!p51M.flugLichtZustand || !p51M.flugLichtZustand.an || p51M.flugLichtZustand.gearDown !== 0) f.push('P-51D Lichtzustand falsch');
+      if (mOut && mIn) {
+        const pOut = wp(mOut, radL.nabe), pIn = wp(mIn, radL.nabe);
+        if (!(pIn[1] > pOut[1] + 0.5) || !(Math.abs(pIn[0]) < Math.abs(pOut[0]) - 0.5)) f.push('P-51D Rad zieht nicht ein');
+      } else f.push('P-51D Rad-Matrix fehlt');
+      // Partikel P-51D
+      VF.rauch = [];
+      for (let i = 0; i < 20; i++) vfFlugEffekteSchritt(0.05);
+      if (!VF.rauch.length) f.push('P-51D keine Partikel');
+      if (VF.rauch.some((p) => !isFinite(p.x) || !isFinite(p.y) || !isFinite(p.z))) f.push('P-51D NaN in Partikeln');
+      const p51P = VF.rauch.length;
+      // H135 Matrizen & Partikel
+      const ecM = mkM(ecMeta);
+      VF.hubschrauber = true; VF.flieger = false; VF.heliModell = true; VF.modell = ecM;
+      VF.z = 3.0; VF.rotor = 1.1; VF.heckRotor = 3.2; VF.rauch = [];
+      VF.flug = { vx: 0, vy: 0, vz: 0, rpm: 0.92, collective: 0.55 };
+      VF.flugAnim = vfFlugAnimNeu(); VF.flugAnim.cycP = 0.2; VF.flugAnim.flirYaw = 0.4; VF.flugAnim.windeDrop = 0.2;
+      vfHeliModellMatrizen(ecM);
+      if (!ecM.stellW || ecM.stellW.size !== 2) f.push('H135 stellW != 2');
+      if (!ecM.animW || ecM.animW.size !== 5) f.push('H135 animW != 5 (' + (ecM.animW ? ecM.animW.size : 0) + ')');
+      if (!ecM.diskW || ecM.diskW.size !== 2) f.push('H135 diskW != 2');
+      if (!(ecM.blattAlpha < 0.6)) f.push('H135 Blatt-Fade inaktiv');
+      if (!ecM.flugLichtZustand || !ecM.flugLichtZustand.an) f.push('H135 Lichtzustand fehlt');
+      for (let i = 0; i < 20; i++) vfFlugEffekteSchritt(0.05);
+      if (!VF.rauch.length) f.push('H135 keine Downwash-/Abgas-Partikel');
+      if (VF.rauch.some((p) => !isFinite(p.x) || !isFinite(p.y) || !isFinite(p.z))) f.push('H135 NaN in Partikeln');
+      mass.push('P-51D anim=' + p51M.animW.size + ' p=' + p51P, 'H135 anim=' + ecM.animW.size + ' p=' + VF.rauch.length);
+    } catch (e) { f.push(e.message || String(e)); }
+    finally {
+      VF.hubschrauber = merkVF.hub; VF.flieger = merkVF.flieg; VF.heliModell = merkVF.hMod;
+      VF.x = merkVF.x; VF.y = merkVF.y; VF.z = merkVF.z; VF.h = merkVF.h;
+      VF.pitch = merkVF.pitch; VF.roll = merkVF.roll; VF.rotor = merkVF.rotor; VF.heckRotor = merkVF.heckRotor;
+      VF.prop = merkVF.prop; VF.flug = merkVF.flug; VF.ruder = merkVF.ruder; VF.hubWrack = merkVF.hubWrack;
+      VF.modell = merkVF.modell; VF.rauch = merkVF.rauch; VF.flugAnim = merkVF.flugAnim;
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join(', ') + ' ok' };
+  });
+
+  stAdd('Virtuell: Modellflugplatz (nur Flugzeuge/Helis, nur Training, Splitscreen & Multiplayer)', async () => {
+    const f = [];
+    const altStrecke = (() => { try { return localStorage.getItem(VF_STRECKE_STORE); } catch (e) { return null; } })();
+    const altAuto = (() => { try { return localStorage.getItem(VF_AUTO_STORE); } catch (e) { return null; } })();
+    const altFlugAuto = (() => { try { return localStorage.getItem(VF_FLUG_AUTO_STORE); } catch (e) { return null; } })();
+    const altModus = typeof raceMode !== 'undefined' ? raceMode : 'practice';
+    const altGetPads = navigator.getGamepads;
+    const altPadsSort = window.padsSortiert;
+    try {
+      if (!VF_FREIE.flugplatz || !VF_FREIE.flugplatz.flugplatz) f.push('VF_FREIE.flugplatz fehlt');
+      if (!VF_KMODELLE.flugszene || VF_KMODELLE.flugszene.basis !== 'szene') f.push('VF_KMODELLE.flugszene fehlt');
+      const sl = vfStreckenListe(), pl = vfStreckePopupListe();
+      if (sl.indexOf('flugplatz') !== sl.indexOf('rallye') + 1) f.push('flugplatz nicht direkt neben rallye in vfStreckenListe: ' + sl.join(','));
+      if (pl.indexOf('flugplatz') !== pl.indexOf('rallye') + 1) f.push('flugplatz nicht direkt neben rallye in vfStreckePopupListe: ' + pl.join(','));
+
+      const D = await vfFreiLaden('flugplatz');
+      if (!D || !D.flugplatz || D.himmel !== 'baeume' || D.szene !== 'flugszene' || D.baeume !== 'osm') f.push('vfFreiLaden(flugplatz) unvollstaendig');
+      if (!D.pts || D.pts.length < 80) f.push('flugplatz pts zu kurz: ' + (D.pts ? D.pts.length : 0));
+      if (!D.baeumeOrte || D.baeumeOrte.length < 60) f.push('flugplatz baeume zu wenig: ' + (D.baeumeOrte ? D.baeumeOrte.length : 0));
+
+      const szR = await fetch('img/strecken/flugplatz/szene.json');
+      if (!szR.ok) f.push('szene.json HTTP ' + szR.status);
+      else {
+        const sz = await szR.json();
+        const binR = await fetch('img/strecken/flugplatz/szene.bin', { method: 'HEAD' });
+        if (!binR.ok) f.push('szene.bin HTTP ' + binR.status);
+        for (const tx of (sz.texturen || [])) {
+          const txR = await fetch('img/strecken/flugplatz/' + tx.datei, { method: 'HEAD' });
+          if (!txR.ok) f.push(tx.datei + ' HTTP ' + txR.status);
+        }
+      }
+
+      if (typeof fahrModusSetzen === 'function') fahrModusSetzen('virtuell');
+      try { localStorage.setItem(VF_AUTO_STORE, 'v5r'); localStorage.removeItem(VF_FLUG_AUTO_STORE); } catch (e) {}
+      if ($('race-mode')) { $('race-mode').value = 'laps'; $('race-mode').dispatchEvent(new Event('change', { bubbles: true })); }
+      vfStreckeSetzen('flugplatz');
+      if (!vfIstFlugplatzModus()) f.push('vfIstFlugplatzModus() false');
+      const autos = vfAutoListe();
+      if (autos.length !== 4 || autos.some((a) => !vfIstLuftId(a.v))) f.push('vfAutoListe nicht nur 4 Luftfahrzeuge: ' + autos.map((a) => a.v).join(','));
+      if (!vfIstLuftId(vfAutoWahl())) f.push('vfAutoWahl kein Luftfahrzeug: ' + vfAutoWahl());
+      if (!renntypErlaubt('practice') || renntypErlaubt('laps') || renntypErlaubt('qualifying') || renntypErlaubt('endurance') || renntypErlaubt('bestzeit')) {
+        f.push('renntypErlaubt erlaubt mehr als practice');
+      }
+      if ($('race-mode') && $('race-mode').value !== 'practice') f.push('race-mode nicht auf practice gesetzt: ' + $('race-mode').value);
+
+      const svgP = vfStreckenBildSvg('flugplatz'), svgM = typeof imStreckeVorschauHtml === 'function' ? imStreckeVorschauHtml({ f: 'flugplatz' }) : '';
+      if (!svgP || svgP.indexOf('<path') < 0) f.push('vfStreckenBildSvg(flugplatz) leer');
+      if (!svgM || svgM.indexOf('<path') < 0) f.push('imStreckeVorschauHtml(flugplatz) leer');
+
+      if (typeof imPlanBauen === 'function') {
+        const plan = imPlanBauen();
+        const x = JSON.parse(plan.x || '{}');
+        if (plan.modus !== 'practice' || plan.limit !== 0) f.push('imPlanBauen auf flugplatz nicht practice/0: ' + plan.modus + '/' + plan.limit);
+        if (!x.st || x.st.f !== 'flugplatz') f.push('imPlanBauen st.f != flugplatz');
+      }
+
+      // Zurueck auf Autostrecke: gespeichertes Auto bleibt erhalten!
+      vfStreckeSetzen('');
+      if (vfIstFlugplatzModus()) f.push('vfIstFlugplatzModus() nach Wechsel noch true');
+      if (vfAutoWahl() !== 'v5r') f.push('gespeichertes Auto verloren: ' + vfAutoWahl());
+
+      // Live-Start mit 2 gemockten Gamepads -> Flug-Splitscreen
+      vfStreckeSetzen('flugplatz');
+      const pad1 = { id: 'Pad 1 (vendor: 1234 product: 0001)', index: 0, connected: true, mapping: 'standard', axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) };
+      const pad2 = { id: 'Pad 2 (vendor: 5678 product: 0002)', index: 1, connected: true, mapping: 'standard', axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) };
+      try { navigator.getGamepads = () => [pad1, pad2]; } catch (e) {}
+      if (!vfSplitMoeglich({})) f.push('vfSplitMoeglich im Flugmodus mit 2 Pads false');
+      const gestartet = virtuellStarten({ frei: 'flugplatz' });
+      if (!gestartet) f.push('virtuellStarten(flugplatz) fehlgeschlagen');
+      else {
+        await new Promise((r) => setTimeout(r, 400));
+        if (!VF.hubschrauber || !VF.flieger) f.push('P-51D auf flugplatz nicht im Fliegermodus');
+        if (VF.modus !== 'practice') f.push('VF.modus != practice: ' + VF.modus);
+        if (!VF.p2) f.push('Splitscreen VF.p2 nicht gestartet');
+        else {
+          const p2StartX = VF.p2.s.x, p2StartY = VF.p2.s.y;
+          pad2.axes = [0, -1, 0, 0];
+          vfStickSetzenP2(pad2, {});
+          vfHubSchritt(0.04);
+          if (!VF.p2.s.flug || !(VF.p2.s.flug.gas > 0)) f.push('P2 Gashebel reagiert nicht auf Pad 2 Stick');
+          if (!isFinite(VF.p2.s.x) || !isFinite(VF.p2.s.y) || !isFinite(VF.p2.s.z)) f.push('P2 Koordinaten NaN');
+          if (Math.hypot(p2StartX - VF.x, p2StartY - VF.y) < 5) f.push('P1 und P2 spawnen zu nah beieinander');
+          const hud2 = document.querySelector('.vf-p2hud');
+          if (!hud2 || !hud2.querySelector('.vf-p2-hoehe')) f.push('P2 Flug-HUD fehlt');
+        }
+        virtuellBeenden();
+        if (VF.p2) f.push('VF.p2 nach virtuellBeenden noch gesetzt');
+      }
+    } catch (e) { f.push(e.message || String(e)); }
+    finally {
+      try { if (VF.aktiv) virtuellBeenden(); } catch (e) {}
+      try { navigator.getGamepads = altGetPads; } catch (e) {}
+      if (altPadsSort !== undefined) window.padsSortiert = altPadsSort;
+      try {
+        if (altStrecke === null) localStorage.removeItem(VF_STRECKE_STORE); else localStorage.setItem(VF_STRECKE_STORE, altStrecke);
+        if (altAuto === null) localStorage.removeItem(VF_AUTO_STORE); else localStorage.setItem(VF_AUTO_STORE, altAuto);
+        if (altFlugAuto === null) localStorage.removeItem(VF_FLUG_AUTO_STORE); else localStorage.setItem(VF_FLUG_AUTO_STORE, altFlugAuto);
+      } catch (e) {}
+      if ($('race-mode')) { $('race-mode').value = altModus; $('race-mode').dispatchEvent(new Event('change', { bubbles: true })); }
+      if (typeof renntypenFiltern === 'function') renntypenFiltern();
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Modellflugplatz: 4 Luftfahrzeuge, nur Training, Blender-Szene, Splitscreen & Multiplayer ok' };
   });

@@ -102,7 +102,9 @@
   function renntypPopupZeichnen(f) {
     const s = $('race-mode'), jetzt = s ? s.value : '';
     const modi = renntypPopupModi();
-    const G = vfWahlGeruest(f, 'Rennmodus wählen', renntypFest() ? t('Während einer Challenge ist der Rennmodus fest.') : '', t('Erweiterte Einstellungen') + ' ▸', () => renntypPopupErweitert(), true);
+    const unter = renntypFest() ? t('Während einer Challenge ist der Rennmodus fest.')
+      : (typeof vfIstFlugplatzModus === 'function' && vfIstFlugplatzModus()) ? t('Auf dem Modellflugplatz ist nur Training möglich.') : '';
+    const G = vfWahlGeruest(f, 'Rennmodus wählen', unter, t('Erweiterte Einstellungen') + ' ▸', () => renntypPopupErweitert(), true);
     f.querySelector('.k-pause-dialog').classList.add('renntyp-dialog');
     modi.forEach((m) => {
       const M = (typeof RACE_MODES !== 'undefined' && RACE_MODES[m]) || { label: m };

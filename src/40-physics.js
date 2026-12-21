@@ -2670,8 +2670,8 @@
 
     triggerShift(direction, quelle) {
       const st = this.state, cfg = this.config;
-      if (this.spieler === 1 && !quelle && !cfg.autoShift && typeof VF !== 'undefined' && VF && VF.aktiv && VF.rallye && typeof vfRallyeManuellGang === 'function') {
-        vfRallyeManuellGang(direction);
+      if (this.spieler === 1 && !quelle && typeof VF !== 'undefined' && VF && VF.aktiv && VF.rallye && typeof vfRallyeManuellGang === 'function') {
+        vfRallyeManuellGang(direction, { autoMode: !!cfg.autoShift });
         return;
       }
       const stopped = Math.abs(st.speedKmh) < cfg.reverseStandstillKmh;

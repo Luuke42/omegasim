@@ -3060,7 +3060,10 @@
   function renntypErlaubt(modus) {
     // v1.6.114 BESTELLT: "virtuelles Fahren ... dort nicht NPC Knockout und Derby anzeigen". Im Modus Virtuell gilt der
     // Sensormodus nicht (die virtuelle Bahn liest immer alle Teile).
-    if (typeof fahrModusVirtuell === 'function' && fahrModusVirtuell()) return modus !== 'knockout' && modus !== 'derby';
+    if (typeof fahrModusVirtuell === 'function' && fahrModusVirtuell()) {
+      if (typeof vfIstFlugplatzModus === 'function' && vfIstFlugplatzModus()) return modus === 'practice';
+      return modus !== 'knockout' && modus !== 'derby';
+    }
     return trackMode === 'on' ? modus !== 'derby' : modus !== 'bestzeit';
   }
   function renntypenFiltern() {
@@ -3073,7 +3076,8 @@
       s.value = 'practice';
       s.dispatchEvent(new Event('change', { bubbles: true }));
       if (typeof showHudToast === 'function') {
-        const wo = (typeof fahrModusVirtuell === 'function' && fahrModusVirtuell()) ? t('gibt es im virtuellen Fahren nicht')
+        const wo = (typeof fahrModusVirtuell === 'function' && fahrModusVirtuell())
+          ? ((typeof vfIstFlugplatzModus === 'function' && vfIstFlugplatzModus()) ? t('gibt es auf dem Modellflugplatz nicht') : t('gibt es im virtuellen Fahren nicht'))
           : trackMode === 'on' ? t('gibt es auf der Bahn nicht') : t('gibt es im Ausdruck-Modus nicht');
         showHudToast(t(alt) + ' ' + wo + ' – ' + t('Training'));
       }

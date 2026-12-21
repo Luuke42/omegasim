@@ -69,6 +69,8 @@ PUSH_VERSATZ = {datetime.date(2026, 10, 5): 27, datetime.date(2026, 10, 12): 23,
 
 
 VERSION1_WOCHE = 10
+# VERSION 2 (BESTELLT am 21.12.2026, Woche 20): Umstellung auf v2.0.x (ab naechster Woche v2.1.x).
+VERSION2_WOCHE = 20
 
 
 def version():
@@ -90,6 +92,8 @@ def version():
     # VERSION 1 (BESTELLT am 12.10.2026, Woche 10): "Versionierung ab jetzt 1.0.[commitnumber]
     # und ab naechster Woche dann 1.1.x". Ab Woche 10 zaehlt die Mittelzahl die Wochen seit
     # 1.0; davor bleibt die alte Form 0.<Woche>.<Push>.
+    if week >= VERSION2_WOCHE:
+        return '2.%d.%d' % (week - VERSION2_WOCHE, push), start, block
     if week >= VERSION1_WOCHE:
         return '1.%d.%d' % (week - VERSION1_WOCHE, push), start, block
     return '0.%d.%d' % (week, push), start, block

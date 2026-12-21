@@ -4,9 +4,9 @@
  "quelle": "Eigene Konstruktion von Gnen54 (OmegaSim CAD): VW Fusca/Käfer 1500 mit Oettinger-Tuning, 1:50 auf dem Carrera-HYBRID-Chassis (gleiche Basis wie der Käfer 1303 RS), ×50 auf Originalgröße, Karosserie neu vernetzt (Vertex-Clustering) und reduziert. Fahrdaten geschätzt.",
  "lizenz": "CC BY 4.0, Namensnennung „Gnen54 (OmegaSim CAD)“",
  "koordinaten": "m; +x links, +y oben, +z vorn",
- "ecken": 100017,
- "indizes": 256281,
- "indexAb": 3200544,
+ "ecken": 169695,
+ "indizes": 1019106,
+ "indexAb": 5430240,
  "schritt": 32,
  "teile": [
   {
@@ -15,38 +15,38 @@
    "gruppe": "auto",
    "tex": "fusca_blau.png",
    "ecke0": 0,
-   "ecken": 44838,
+   "ecken": 46633,
    "index0": 0,
-   "indizes": 75915
+   "indizes": 290388
   },
   {
    "name": "Karosserie 2",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "fusca_blau.png",
-   "ecke0": 44838,
-   "ecken": 32850,
-   "index0": 75915,
-   "indizes": 58614
+   "ecke0": 46633,
+   "ecken": 48495,
+   "index0": 290388,
+   "indizes": 290388
   },
   {
    "name": "Rallyestreifen",
    "rolle": "dekor",
    "gruppe": "auto",
    "tex": "fusca_weiss.png",
-   "ecke0": 77688,
-   "ecken": 2373,
-   "index0": 134529,
-   "indizes": 15663
+   "ecke0": 95128,
+   "ecken": 16323,
+   "index0": 580776,
+   "indizes": 91929
   },
   {
    "name": "Kennzeichen",
    "rolle": "dekor",
    "gruppe": "auto",
    "tex": "fusca_kennzeichen.webp",
-   "ecke0": 80061,
+   "ecke0": 111451,
    "ecken": 4,
-   "index0": 150192,
+   "index0": 672705,
    "indizes": 6
   },
   {
@@ -54,69 +54,69 @@
    "rolle": "dekor",
    "gruppe": "auto",
    "tex": "fusca_unterboden.png",
-   "ecke0": 80065,
-   "ecken": 414,
-   "index0": 150198,
-   "indizes": 2955
+   "ecke0": 111455,
+   "ecken": 5965,
+   "index0": 672711,
+   "indizes": 36000
   },
   {
    "name": "Auspuff",
    "rolle": "dekor",
    "gruppe": "auto",
    "tex": "fusca_schwarz.png",
-   "ecke0": 80479,
-   "ecken": 274,
-   "index0": 153153,
-   "indizes": 1644
+   "ecke0": 117420,
+   "ecken": 3000,
+   "index0": 708711,
+   "indizes": 18000
   },
   {
    "name": "Innenraum",
    "rolle": "dekor",
    "gruppe": "auto",
    "tex": "fusca_innen.png",
-   "ecke0": 80753,
-   "ecken": 120,
-   "index0": 154797,
-   "indizes": 891
+   "ecke0": 120420,
+   "ecken": 1262,
+   "index0": 726711,
+   "indizes": 7764
   },
   {
    "name": "Lenkrad",
    "rolle": "dekor",
    "gruppe": "auto",
    "tex": "fusca_lenkrad.png",
-   "ecke0": 80873,
-   "ecken": 1000,
-   "index0": 155688,
-   "indizes": 8766
+   "ecke0": 121682,
+   "ecken": 6038,
+   "index0": 734475,
+   "indizes": 38160
   },
   {
    "name": "Fahrer",
    "rolle": "dekor",
    "gruppe": "auto",
    "tex": "fusca_fahrer.png",
-   "ecke0": 81873,
-   "ecken": 693,
-   "index0": 164454,
-   "indizes": 4122
+   "ecke0": 127720,
+   "ecken": 7506,
+   "index0": 772635,
+   "indizes": 45000
   },
   {
    "name": "Außenspiegel",
    "rolle": "dekor",
    "gruppe": "auto",
    "tex": "fusca_chrom.png",
-   "ecke0": 82566,
-   "ecken": 497,
-   "index0": 168576,
-   "indizes": 2178
+   "ecke0": 135226,
+   "ecken": 3974,
+   "index0": 817635,
+   "indizes": 23994
   },
   {
    "name": "Rücklichter",
    "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "fusca_ruecklicht.png",
-   "ecke0": 83063,
+   "ecke0": 139200,
    "ecken": 178,
-   "index0": 170754,
+   "index0": 841629,
    "indizes": 1044
   },
   {
@@ -124,19 +124,19 @@
    "rolle": "scheinwerferglas",
    "gruppe": "auto",
    "tex": "fusca_scheinwerfer.png",
-   "ecke0": 83241,
-   "ecken": 5116,
-   "index0": 171798,
-   "indizes": 30552
+   "ecke0": 139378,
+   "ecken": 6158,
+   "index0": 842673,
+   "indizes": 36900
   },
   {
    "name": "Kasten Kofferraum",
    "rolle": "dekor",
    "gruppe": "auto",
    "tex": "fusca_schwarz.png",
-   "ecke0": 88357,
+   "ecke0": 145536,
    "ecken": 8,
-   "index0": 202350,
+   "index0": 879573,
    "indizes": 36
   },
   {
@@ -144,54 +144,54 @@
    "rolle": "glas",
    "gruppe": "auto",
    "tex": "fusca_glas.png",
-   "ecke0": 88365,
-   "ecken": 7628,
-   "index0": 202386,
-   "indizes": 40479
+   "ecke0": 145544,
+   "ecken": 7837,
+   "index0": 879609,
+   "indizes": 41397
   },
   {
    "name": "Reifen vorn",
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "fusca_reifen.png",
-   "achse": "vorn",
-   "ecke0": 95993,
-   "ecken": 445,
-   "index0": 242865,
-   "indizes": 1842
+   "ecke0": 153381,
+   "ecken": 2176,
+   "index0": 921006,
+   "indizes": 13056,
+   "achse": "vorn"
   },
   {
    "name": "Felge vorn",
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "fusca_felge.png",
-   "achse": "vorn",
-   "ecke0": 96438,
-   "ecken": 1499,
-   "index0": 244707,
-   "indizes": 4854
+   "ecke0": 155557,
+   "ecken": 5982,
+   "index0": 934062,
+   "indizes": 36000,
+   "achse": "vorn"
   },
   {
    "name": "Reifen hinten",
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "fusca_reifen.png",
-   "achse": "hinten",
-   "ecke0": 97937,
-   "ecken": 449,
-   "index0": 249561,
-   "indizes": 1842
+   "ecke0": 161539,
+   "ecken": 2174,
+   "index0": 970062,
+   "indizes": 13044,
+   "achse": "hinten"
   },
   {
    "name": "Felge hinten",
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "fusca_felge.png",
-   "achse": "hinten",
-   "ecke0": 98386,
-   "ecken": 1631,
-   "index0": 251403,
-   "indizes": 4878
+   "ecke0": 163713,
+   "ecken": 5982,
+   "index0": 983106,
+   "indizes": 36000,
+   "achse": "hinten"
   }
  ],
  "schatten": "shadow.png",

@@ -94,9 +94,11 @@
     const w = { m: modus, c, p: mg.proben.map((x) => x.slice()) };
     if (ort.virt) {
       try {
+        const wAkt = vfAutoWahl();
         const aktivAuto = (typeof VF !== 'undefined' && VF.aktiv && VF.hubschrauber)
-          ? (VF.flieger && typeof VF_FLUGZEUG !== 'undefined' ? VF_FLUGZEUG : (typeof VF_HELIKOPTER !== 'undefined' ? VF_HELIKOPTER : vfAutoWahl()))
-          : vfAutoWahl();
+          ? ((typeof vfIstLuftId === 'function' && vfIstLuftId(wAkt)) ? wAkt
+            : (VF.flieger && typeof VF_FLUGZEUG !== 'undefined' ? VF_FLUGZEUG : (typeof VF_HELIKOPTER !== 'undefined' ? VF_HELIKOPTER : wAkt)))
+          : wAkt;
         w.a = String(aktivAuto || '').slice(0, 24);
         const l = vfLack(), lv = vfLivree(w.a);
         if (l) w.l = l;

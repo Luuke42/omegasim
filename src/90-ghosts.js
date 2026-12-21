@@ -13383,6 +13383,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       // Wert und faehrt weiter, wenn man den Controller abzieht - genau der Fehler, der in
       // diesem Projekt schon einmal ein Auto von allein fahren liess.
       z.steer = 0; z.throttle = 0;
+      if (z.nr === 2 && typeof vfStickSetzenP2 === 'function') vfStickSetzenP2(null, null);
       if (typeof gasBremseRueckwaertsPruefen === 'function') gasBremseRueckwaertsPruefen(0, 0, z);   // Haltezeit-Uhr zuruecksetzen
       return;
     }
@@ -13418,6 +13419,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     // Gas und Bremse getrennt pruefen, BEVOR sie zu einer Zahl werden (siehe 50-drive.js).
     const gbUeber = (typeof gasBremseRueckwaertsPruefen === 'function') ? gasBremseRueckwaertsPruefen(gas, bremse, z) : null;
     z.throttle = gbUeber !== null ? gbUeber : gas - bremse;
+    if (z.nr === 2 && typeof vfAktiv === 'function' && vfAktiv() && typeof vfStickSetzenP2 === 'function') vfStickSetzenP2(pad, z.bindings);
     // Schalten, flankengetriggert wie bei Spieler 1. Ohne das koennte ein Spieler 2 mit
     // Handschaltung nicht schalten - und die Handschaltung ist eine Einstellung, die fuer
     // beide gilt.

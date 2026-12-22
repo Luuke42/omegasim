@@ -4,9 +4,9 @@
  "quelle": "Eigene Konstruktion von Gnen54 (OmegaSim CAD), Karosserie für das Carrera-HYBRID-Porsche-Chassis 1:50, ×50 auf Originalgröße; getunt: 1303 RS mit Porsche-Boxster-Motor (2,5 l Boxer-6), Fahrdaten geschätzt",
  "lizenz": "CC BY 4.0 (Gnen54, OmegaSim CAD)",
  "koordinaten": "m; +x links, +y oben, +z vorn",
- "ecken": 143274,
- "indizes": 637650,
- "indexAb": 4584768,
+ "ecken": 156805,
+ "indizes": 661605,
+ "indexAb": 5017760,
  "schritt": 32,
  "teile": [
   {
@@ -125,18 +125,28 @@
    "gruppe": "rad",
    "tex": "kaefer_felge.png",
    "ecke0": 45859,
-   "ecken": 25340,
+   "ecken": 14372,
    "index0": 174426,
-   "indizes": 89022
+   "indizes": 55731
+  },
+  {
+   "name": "Felge innen",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "kaefer_schwarz.png",
+   "ecke0": 60231,
+   "ecken": 12514,
+   "index0": 230157,
+   "indizes": 37287
   },
   {
    "name": "Fuchs-Einsatz",
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "kaefer_schwarz.png",
-   "ecke0": 71199,
+   "ecke0": 72745,
    "ecken": 31988,
-   "index0": 263448,
+   "index0": 267444,
    "indizes": 131850
   },
   {
@@ -144,9 +154,9 @@
    "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "kaefer_reflektor.png",
-   "ecke0": 103187,
+   "ecke0": 104733,
    "ecken": 6158,
-   "index0": 395298,
+   "index0": 399294,
    "indizes": 36900
   },
   {
@@ -154,9 +164,9 @@
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "kaefer_kennzeichen.webp",
-   "ecke0": 109345,
+   "ecke0": 110891,
    "ecken": 8,
-   "index0": 432198,
+   "index0": 436194,
    "indizes": 12
   },
   {
@@ -164,9 +174,9 @@
    "rolle": "dekor",
    "gruppe": "auto",
    "tex": "kaefer_schwarz.png",
-   "ecke0": 109353,
+   "ecke0": 110899,
    "ecken": 36,
-   "index0": 432210,
+   "index0": 436206,
    "indizes": 36
   },
   {
@@ -174,9 +184,9 @@
    "rolle": "dekor",
    "gruppe": "auto",
    "tex": "kaefer_innen.png",
-   "ecke0": 109389,
+   "ecke0": 110935,
    "ecken": 1262,
-   "index0": 432246,
+   "index0": 436242,
    "indizes": 7764
   },
   {
@@ -184,9 +194,9 @@
    "rolle": "dekor",
    "gruppe": "auto",
    "tex": "kaefer_lenkrad.png",
-   "ecke0": 110651,
+   "ecke0": 112197,
    "ecken": 25117,
-   "index0": 440010,
+   "index0": 444006,
    "indizes": 152640
   },
   {
@@ -194,23 +204,33 @@
    "rolle": "dekor",
    "gruppe": "auto",
    "tex": "kaefer_fahrer.png",
-   "ecke0": 135768,
+   "ecke0": 137314,
    "ecken": 7506,
-   "index0": 592650,
+   "index0": 596646,
    "indizes": 45000
+  },
+  {
+   "name": "PLATE Dekor 1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "kaefer_dekor.webp",
+   "ecke0": 144820,
+   "ecken": 11985,
+   "index0": 641646,
+   "indizes": 19959
   }
  ],
  "schatten": "shadow.png",
  "lichter": {
   "brems": [
    [
-    0.655,
+    0.67,
     0.495,
     -1.8,
     0.12
    ],
    [
-    -0.655,
+    -0.67,
     0.495,
     -1.8,
     0.12
@@ -218,13 +238,13 @@
   ],
   "rueck": [
    [
-    0.655,
+    0.67,
     0.495,
     -1.8,
     0.12
    ],
    [
-    -0.655,
+    -0.67,
     0.495,
     -1.8,
     0.12

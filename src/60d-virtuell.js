@@ -11498,7 +11498,7 @@
     // v1.3.124 Studienmodus: festes Sichtfeld aus Bildschirmgroesse und Sitzabstand.
     if (VF_STUDIE) { const sf = vfStudieFov(); if (sf) k.fov = sf; }
     else k = vfKameraEffekt(k, VF.dtBild || 0.016);
-    VF.augeJetzt = k.auge;
+    VF.augeJetzt = k.auge; VF.fovJetzt = k.fov;
     // v1.5.94 (G2): Umgebungskarte fuer den Lack (nur Quality-Autoshader), alle 2 s neu (Wolken, Regen).
     if (erste && VF.tprog && VF.tprog.qual && vfWacheStufe() < 1) {
       if (schere) gl.disable(gl.SCISSOR_TEST);
@@ -11670,13 +11670,51 @@
     gl.drawArrays(gl.TRIANGLES, M.nEcken, 6);
     gl.depthMask(true); if (cull) gl.enable(gl.CULL_FACE);
   }
+  // Gnen54 (22.12.2026): GEMELDET "wenn ich die Sitzverstellung habe, dann stehen die Spiegel auf einmal in der
+  // Luft". Die Aussenspiegel standen fest am Bildrand. Jetzt wandern sie mit der Karosserie: der Ort in der Vorgabe wird
+  // als Punkt am Auto genommen (VF_SPIEGEL_TIEFE m vor dem Auge) und aus der verstellten Sitzposition neu ins Bild
+  // gerechnet. Laege er unter dem Bildrand (Sitz hoch), rueckt er an der Karosserie entlang nach vorn (wie Kotfluegelspiegel).
+  // Rein: V = { tanV (halber senkrechter Bildwinkel), neig0 (Grad, Blick der Vorgabe nach unten) }.
+  // Mindestens zwei Drittel jedes Spiegels bleiben sichtbar.
+  const VF_SPIEGEL_TIEFE = 0.8;
+  function vfSpiegelMitSitz(liste, w, h, V, sitz) {
+    if (!sitz.hoch && !sitz.vor && !sitz.neig) return liste;
+    const p0 = V.neig0 * Math.PI / 180, p1 = p0 + sitz.neig * Math.PI / 180, tv = V.tanV, th = V.tanV * w / Math.max(1, h);
+    const bild = (x, y, z) => {
+      const t = z * Math.cos(p1) - y * Math.sin(p1), v = y * Math.cos(p1) + z * Math.sin(p1), T = Math.max(0.3, t);
+      return { x: (x / (T * th) + 1) * w / 2, y: (v / (T * tv) + 1) * h / 2, t };
+    };
+    return liste.map((S) => {
+      if (S.art !== 'links' && S.art !== 'rechts') return S;
+      const q = S.q, Z = VF_SPIEGEL_TIEFE;
+      const x = ((q[0] + q[2] / 2) * 2 / w - 1) * th * Z, v = ((q[1] + q[3] / 2) * 2 / h - 1) * tv * Z;
+      const y = v * Math.cos(p0) - Z * Math.sin(p0), z = v * Math.sin(p0) + Z * Math.cos(p0);
+      let b, f;
+      for (let nachVorn = 0; nachVorn <= 1.2; nachVorn += 0.05) {
+        b = bild(x, y - sitz.hoch, z - sitz.vor + nachVorn); f = Math.max(0.65, Math.min(1.15, Z / Math.max(0.3, b.t)));
+        if (b.t > 0.3 && b.y >= q[3] * f / 6) break;
+      }
+      const bw = Math.round(q[2] * f), bh = Math.round(q[3] * f), rx = Math.round(bw / 3), ry = Math.round(bh / 3);
+      const links = S.art === 'links';
+      const qx = Math.max(links ? -rx : w * 0.62, Math.min(links ? w * 0.38 - bw : w - bw + rx, b.x - bw / 2));
+      const qy = Math.max(-ry, Math.min(h * 0.7 - bh, b.y - bh / 2));
+      return Object.assign({}, S, { q: [Math.round(qx), Math.round(qy), bw, bh] });
+    });
+  }
   function vfSpiegelMalen(gl, w, h) {
     if (!vfSpiegelSichtbar()) { if (VF.spiegelRahmen) vfSpiegelRahmen(null); return; }
     const d = VF.modell.d, s = VF_EINHEITEN_JE_M, Hz = vfHzSpieler();
     const r = VF.h * Math.PI / 180, fx = Math.sin(r), fz = -Math.cos(r), lx = fz, lz = -fx;
     const dpr = VF.cv.width / Math.max(1, VF.cv.clientWidth);
-    const auto = vfAutoWahl(), liste = vfSpiegelRechtecke(w, h, auto, dpr);
+    const auto = vfAutoWahl();
     const hb = VF.modell.meta && VF.modell.meta.haube, sp = VF.modell.meta && VF.modell.meta.spiegel;
+    let liste = vfSpiegelRechtecke(w, h, auto, dpr);
+    if (vfSitzMoeglich('haube')) {   // Gnen54: Spiegel wandern mit der Sitzposition
+      liste = vfSpiegelMitSitz(liste, w, h, {
+        tanV: Math.tan((VF.fovJetzt || 70) * Math.PI / 360),
+        neig0: hb && typeof hb.neigung === 'number' ? hb.neigung : Math.atan(1.2 / 30) * 180 / Math.PI,
+      }, vfSitzWerte('haube'));
+    }
     const tzH = vfTz().horizont;
     gl.enable(gl.SCISSOR_TEST);
     try {
@@ -12011,6 +12049,7 @@
     vfDrehNull();   // jede Kamera beginnt in ihrer Standardansicht
     try { localStorage.setItem(VF_KAMERA_STORE, neu.id); } catch (e) { /* egal */ }
     showHudToast(t(neu.name) + (neu.wip ? ' (WIP)' : ''));
+    vfSitzPanelFuellen();   // Gnen54: offenes Feld Sitzposition zeigt die neue Kamera
   }
   // ---- Kamera drehen mit dem rechten Stick (WIP) ------------------------------------------------
   // BESTELLT: "Erlaube mir, im virtuellen Fahren mit dem rechten Stick die Kamera um das Auto herum zu
@@ -12424,6 +12463,106 @@
     return Object.assign({}, k, { auge: [k.auge[0], k.auge[1] + H.z + neigA, k.auge[2]],
       ziel: [k.ziel[0], k.ziel[1] + H.z + neigZ, k.ziel[2]] });
   }
+  // ---- Gnen54 (22.12.2026): SITZPOSITION ----------------------------------------------------
+  // BESTELLT: "Wie jeder Fahrer sein Fahrzeug und seine Sitzposition einstellt, waere es moeglich, das auch hier zu tun."
+  // Je Auto UND Kamera (Motorhaube, Seitennah, Nah, Verfolger) drei Regler: Hoehe und Vor/Zurueck in m des echten
+  // Autos, Blickneigung in Grad (+ = nach unten). Gespeichert wird nur die Abweichung von der Vorgabe, 0/0/0 = ab Werk.
+  // Nicht im Studienmodus, beim Zuschauen, im Flug und im geteilten Bildschirm.
+  const VF_SITZ_STORE = 'omegasim-vf-sitz';
+  const VF_SITZ_KAMERAS = ['haube', 'naeher', 'nah', 'verfolger'];
+  const VF_SITZ_NULL = { hoch: 0, vor: 0, neig: 0 };
+  function vfSitzGrenzen(id) {
+    return id === 'haube' ? { hoch: [-0.4, 1, 0.02], vor: [-1.5, 1, 0.05], neig: [-15, 20, 1] }
+      : { hoch: [-1, 5, 0.1], vor: [-5, 3, 0.1], neig: [-15, 20, 1] };
+  }
+  var vfSitzDaten = null;
+  function vfSitzAlle() {
+    if (!vfSitzDaten) {
+      try { vfSitzDaten = JSON.parse(localStorage.getItem(VF_SITZ_STORE) || '{}'); } catch (e) { vfSitzDaten = null; }
+      if (!vfSitzDaten || typeof vfSitzDaten !== 'object' || Array.isArray(vfSitzDaten)) vfSitzDaten = {};
+    }
+    return vfSitzDaten;
+  }
+  // Werte in die Grenzen holen (auch gegen beschaedigten Speicher).
+  function vfSitzSauber(id, w) {
+    const g = vfSitzGrenzen(id), r = {};
+    for (const k of ['hoch', 'vor', 'neig']) { const v = w && Number.isFinite(+w[k]) ? +w[k] : 0; r[k] = Math.max(g[k][0], Math.min(g[k][1], v)); }
+    return r;
+  }
+  function vfSitzMoeglich(id) {
+    return VF_SITZ_KAMERAS.includes(id) && !VF.studie && !VF.zuschauer && !VF.hubschrauber && !VF.flieger && !VF.p2;
+  }
+  function vfSitzWerte(id, auto) {
+    const w = vfSitzAlle()[(auto || vfAutoWahl()) + '|' + id];
+    return w ? vfSitzSauber(id, w) : VF_SITZ_NULL;
+  }
+  function vfSitzSetzen(id, w, auto) {
+    const alle = vfSitzAlle(), key = (auto || vfAutoWahl()) + '|' + id, r = vfSitzSauber(id, w);
+    if (!r.hoch && !r.vor && !r.neig) delete alle[key]; else alle[key] = r;
+    try { localStorage.setItem(VF_SITZ_STORE, JSON.stringify(alle)); } catch (e) { /* gilt dann nur fuer diese Fahrt */ }
+  }
+  // Rein: Standardansicht k (Auge, Ziel in Einheiten), Fahrtrichtung fx/fz, Werte w. Auge und Ziel wandern gemeinsam,
+  // die Neigung dreht nur den Blick. Untergrenze der Augenhoehe, damit die Kamera nicht in die Fahrbahn faehrt.
+  function vfSitzAnwenden(k, w, fx, fz, id) {
+    if (!w.hoch && !w.vor && !w.neig) return k;
+    const s = VF_EINHEITEN_JE_M, dv = w.vor * s;
+    const y = Math.max((id === 'haube' ? 0.35 : 0.6) * s, k.auge[1] + w.hoch * s), dy = y - k.auge[1];
+    const auge = [k.auge[0] + fx * dv, y, k.auge[2] + fz * dv];
+    const zx = k.ziel[0] + fx * dv, zz = k.ziel[2] + fz * dv, weit = Math.hypot(zx - auge[0], zz - auge[2]);
+    const nick = Math.atan2(k.ziel[1] - k.auge[1], weit) - w.neig * Math.PI / 180;
+    return Object.assign({}, k, { auge, ziel: [zx, w.neig ? y + Math.tan(Math.max(-1.4, Math.min(1.4, nick))) * weit : k.ziel[1] + dy, zz] });
+  }
+  function vfSitzPanelZu() { const p = VF.schicht && VF.schicht.querySelector('.vf-sitz'); if (p) p.remove(); }
+  function vfSitzPanelUmschalten() {
+    if (!VF.schicht) return;
+    const alt = VF.schicht.querySelector('.vf-sitz');
+    if (alt && !alt.hidden) { vfSitzPanelZu(); return; }
+    if (!vfSitzMoeglich(vfKameraId())) { showHudToast(t('Sitzposition: nur in den Kameras hinter und auf dem Auto')); return; }
+    vfSitzPanelZu();
+    const p = document.createElement('div');
+    p.className = 'vf-sitz vf-kachel';
+    p.setAttribute('role', 'group'); p.setAttribute('aria-label', t('Sitzposition'));
+    VF.schicht.appendChild(p);
+    // Klicks und Zeiger bleiben im Feld (sonst greifen Touch-Lenkung und Knopfleiste).
+    for (const ev of ['pointerdown', 'touchstart']) p.addEventListener(ev, (e) => e.stopPropagation(), { passive: true });
+    vfSitzPanelFuellen();
+  }
+  // Fuellt das Feld fuer die aktuelle Kamera (auch nach einem Kamerawechsel aufgerufen).
+  function vfSitzPanelFuellen() {
+    const p = VF.schicht && VF.schicht.querySelector('.vf-sitz');
+    if (!p) return;
+    const id = vfKameraId();
+    p.hidden = !vfSitzMoeglich(id);   // beim Durchschalten nur verstecken, bei der naechsten passenden Kamera wieder da
+    if (p.hidden) return;
+    const g = vfSitzGrenzen(id), kam = VF_KAMERAS.find((x) => x.id === id);
+    const komma = (v, n) => { const q = (v > 0 ? '+' : '') + v.toFixed(n); return lang === 'en' ? q : q.replace('.', ','); };
+    const fmt = { hoch: (v) => komma(v * 100, 0) + ' cm', vor: (v) => komma(v * 100, 0) + ' cm', neig: (v) => komma(v, 0) + '°' };
+    p.innerHTML = '<div class="vf-sitz-kopf"><b></b> <span class="wip-tag">WIP</span><button type="button" class="vf-sitz-zu">×</button></div><div class="vf-sitz-kam"></div>';
+    p.querySelector('b').textContent = t('Sitzposition');
+    p.querySelector('.vf-sitz-kam').textContent = t(kam.name);
+    const zu = p.querySelector('.vf-sitz-zu'); zu.title = t('Schließen'); zu.setAttribute('aria-label', t('Schließen'));
+    zu.addEventListener('click', vfSitzPanelZu);
+    for (const [k, name] of [['hoch', 'Höhe'], ['vor', 'Zurück / Vor'], ['neig', 'Blick nach unten']]) {
+      const z = document.createElement('label');
+      z.innerHTML = '<span></span><input type="range"><b></b>';
+      z.querySelector('span').textContent = t(name);
+      const r = z.querySelector('input'), b = z.querySelector('b');
+      r.min = g[k][0]; r.max = g[k][1]; r.step = g[k][2]; r.value = vfSitzWerte(id)[k];
+      r.dataset.sitz = k; r.setAttribute('aria-label', t(name));
+      b.textContent = fmt[k](+r.value);
+      r.addEventListener('input', () => {
+        const v = Math.abs(+r.value) < g[k][2] / 2 ? 0 : +r.value;
+        vfSitzSetzen(id, Object.assign({}, vfSitzWerte(id), { [k]: v }));
+        b.textContent = fmt[k](v);
+      });
+      r.addEventListener('change', () => r.blur());   // sonst lenken die Pfeiltasten den Regler statt das Auto
+      p.appendChild(z);
+    }
+    const ab = document.createElement('button');
+    ab.type = 'button'; ab.className = 'vf-sitz-werk'; ab.textContent = t('Zurück auf Vorgabe');
+    ab.addEventListener('click', () => { vfSitzSetzen(id, VF_SITZ_NULL); vfSitzPanelFuellen(); });
+    p.appendChild(ab);
+  }
   function vfKameraBasis(id, fx, fz, dt, art, D) {
     if (id === 'fahrer' && VF.fahrer) { VF.kam = null; return vfFahrerKamera(VF.fahrer, VF.x, VF.y, dt); }
     // v1.6.91 BESTELLT: "add another camera mode that is like 6 (fahrer) but has stronger zoom." Gleiche
@@ -12447,8 +12586,10 @@
       const seite = (hb && hb.seite || 0) * s;
       const auge = [VF.x + fx * vor + fz * seite, hoch + hubH, VF.y + fz * vor - fx * seite];
       const sinkt = hb && typeof hb.neigung === 'number' ? Math.tan(hb.neigung * Math.PI / 180) * 30 : 1.2;
-      VF.kam = auge;
-      return { auge, ziel: [auge[0] + fx * 30, hoch + hubH - sinkt, auge[2] + fz * 30], fov: (hb && hb.fov) || 70, fovH: (hb && hb.fovH) || 0, nah: 0.3 };
+      let kh = { auge, ziel: [auge[0] + fx * 30, hoch + hubH - sinkt, auge[2] + fz * 30], fov: (hb && hb.fov) || 70, fovH: (hb && hb.fovH) || 0, nah: 0.3 };
+      if (vfSitzMoeglich(id)) kh = vfSitzAnwenden(kh, vfSitzWerte(id), fx, fz, id);   // Gnen54: Sitzposition
+      VF.kam = kh.auge;
+      return kh;
     }
     if (id === 'oben') {
       // Von oben, parallel zur Start/Ziel-Geraden: die Kamera schwebt mit dem Auto mit (x/y) und
@@ -12482,8 +12623,9 @@
       const rK = VF.h * Math.PI / 180 + VF.driftBeta;
       fxK = Math.sin(rK); fzK = -Math.cos(rK);
     } else VF.driftBeta = 0;
-    const k = vfDrehAnwenden({ auge: [VF.x - fxK * hinten, hoehe + hubH, VF.y - fzK * hinten], ziel: [VF.x + fxK * vor, zh + hubH, VF.y + fzK * vor] },
-      art, D, VF.x, zh + hubH, VF.y);
+    let kv = { auge: [VF.x - fxK * hinten, hoehe + hubH, VF.y - fzK * hinten], ziel: [VF.x + fxK * vor, zh + hubH, VF.y + fzK * vor] };
+    if (vfSitzMoeglich(id)) kv = vfSitzAnwenden(kv, vfSitzWerte(id), fxK, fzK, id);   // Gnen54: Sitzposition
+    const k = vfDrehAnwenden(kv, art, D, VF.x, zh + hubH, VF.y);
     // Seitennah: zur Seite oder nach vorn geschwenkt bis zu 25 % naeher am Auto (gnen54, 42ab1c6).
     if (naeher && D && D.g) {
       const g = Math.abs(Math.atan2(Math.sin(D.g), Math.cos(D.g))), f = 1 - 0.25 * Math.min(1, g / (Math.PI / 2));
@@ -13426,6 +13568,8 @@
     // v1.6.20: Pad-Diagnose (aus gnen54s testversion): ein Gamepad.
     paddiag: '<path d="M6 9h12a3 3 0 0 1 3 3l-1 5a2 2 0 0 1-3.4 1L15 16H9l-1.6 2A2 2 0 0 1 4 17l-1-5a3 3 0 0 1 3-3z"/><path d="M8 12v3M6.5 13.5h3"/><circle cx="16.5" cy="12.5" r="1"/>',
     kam: '<rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8.5 7l1.5-3h4l1.5 3"/>',
+    // Gnen54: Sitzposition (Fahrersitz).
+    sitz: '<path d="M7 3l2 10h7a2 2 0 0 1 2 2v2H8.5L5 4z"/><path d="M9 17v4M16 17v4M6.5 21h12"/>',
     reset: '<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/>',
     autoreset: '<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/><path d="M10 15.5l2-6 2 6"/><path d="M10.7 13.5h2.6"/>',
     touch: '<path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11M12 10V8.5a1.5 1.5 0 0 1 3 0V11M15 10.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-.5a6 6 0 0 1-5-2.7l-2.2-2.7a1.5 1.5 0 0 1 2.4-1.8L9 16"/>',
@@ -13499,7 +13643,7 @@
       + (extra || '') + '>' + vfIkon(id) + '</button>';
     const zu = vfLeisteZu();
     return '<div class="vf-knoepfe' + (zu ? ' vf-knoepfe-zu' : '') + '" role="toolbar" aria-label="' + a(t('Knöpfe der virtuellen Fahrt')) + '">'
-      + k('box', t('Box')) + k('flag', t('Gelbe Flagge')) + k('licht', t('Licht')) + k('wetter', t('Wetter')) + k('kam', t('Kamera')) + k('paddiag', t('Pad-Diagnose'))
+      + k('box', t('Box')) + k('flag', t('Gelbe Flagge')) + k('licht', t('Licht')) + k('wetter', t('Wetter')) + k('kam', t('Kamera')) + k('sitz', t('Sitzposition')) + k('paddiag', t('Pad-Diagnose'))
       + k('reset', t('Zurücksetzen')) + k('autoreset', vfAutoResetTitel(), ' aria-pressed="' + (vfZuruecksetzenAn() ? 'true' : 'false') + '"')
       + k('touch', t('Steuerung'), ' hidden') + k('zu', t('Beenden'))
       + k('leiste', t(zu ? 'Knöpfe einblenden' : 'Knöpfe ausblenden'), ' aria-pressed="' + (zu ? 'true' : 'false') + '"')
@@ -14325,6 +14469,7 @@
       else if (b.dataset.vf === 'reset') vfZuruecksetzen();
       else if (b.dataset.vf === 'autoreset') vfAutoResetUmschalten(b);
       else if (b.dataset.vf === 'kam') vfKameraWechseln();
+      else if (b.dataset.vf === 'sitz') vfSitzPanelUmschalten();   // Gnen54
       else if (b.dataset.vf === 'paddiag') vfPadDiagUmschalten();
       else if (b.dataset.vf === 'touch') vfTouchUmschalten();
       else if (b.dataset.vf === 'box') {

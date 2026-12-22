@@ -49994,3 +49994,66 @@
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : '19 Floats, 6 Belaege + Wiese + Fels, ' + progInfo };
   });
+  // Gnen54 (22.12.2026): Sitzposition je Auto und Kamera.
+  stAdd('Virtuell PR Gnen54 (22.12.2026): Sitzposition je Auto und Kamera (Hoehe, Vor/Zurueck, Blickneigung)', async () => {
+    if (typeof vfSitzAnwenden !== 'function') return { ok: false, mass: 'vfSitzAnwenden fehlt' };
+    if (VF.aktiv) return { skip: true, mass: 'virtuelle Fahrt laeuft gerade' };
+    const f = [], merkTab = kAktiverTab(), s = VF_EINHEITEN_JE_M, roh = {}, nah = (a, b) => Math.abs(a - b) < 1e-6;
+    let mass = 'Rechnung ok';
+    const k0 = { auge: [0, 2, 0], ziel: [0, 1, -30], fov: 70 };
+    if (vfSitzAnwenden(k0, VF_SITZ_NULL, 0, -1, 'haube') !== k0) f.push('0/0/0 aendert die Vorgabe');
+    const h = vfSitzAnwenden(k0, { hoch: 0.5, vor: 0.2, neig: 0 }, 0, -1, 'haube');
+    if (!nah(h.auge[1], 2 + 0.5 * s) || !nah(h.auge[2], -0.2 * s) || !nah(h.ziel[1], 1 + 0.5 * s)) f.push('Hoehe/Vor falsch: ' + JSON.stringify(h));
+    const n = vfSitzAnwenden(k0, { hoch: 0, vor: 0, neig: 10 }, 0, -1, 'haube');
+    if (!nah(Math.atan2(n.ziel[1] - n.auge[1], 30), Math.atan2(-1, 30) - Math.PI / 18)) f.push('Neigung falsch');
+    if (vfSitzSauber('haube', { hoch: 99, vor: 'x' }).hoch !== 1 || vfSitzSauber('haube', { vor: 'x' }).vor !== 0) f.push('Grenzen');
+    // Aussenspiegel wandern mit dem Auto, bleiben zu zwei Dritteln im Bild, Vorgabe unveraendert.
+    {
+      const W = 1280, H = 720, V = { tanV: 0.61, neig0: 6 }, L = vfSpiegelRechtecke(W, H, 'fusca', 1, 'aussen');
+      if (vfSpiegelMitSitz(L, W, H, V, VF_SITZ_NULL) !== L) f.push('Spiegel ohne Verstellung bewegt');
+      const fast = vfSpiegelMitSitz(L, W, H, V, { hoch: 0, vor: 0, neig: 0.0001 });
+      if (fast.some((x, i) => Math.abs(x.q[0] - L[i].q[0]) > 2 || Math.abs(x.q[1] - L[i].q[1]) > 2)) f.push('Spiegel springt bei kleiner Verstellung');
+      if (!(vfSpiegelMitSitz(L, W, H, V, { hoch: 0.1, vor: 0, neig: 0 })[0].q[1] < L[0].q[1])) f.push('Sitz hoeher: Spiegel nicht tiefer');
+      const g = vfSitzGrenzen('haube');
+      for (const hoch of g.hoch.slice(0, 2)) for (const vor of g.vor.slice(0, 2)) for (const neig of g.neig.slice(0, 2)) {
+        const r = vfSpiegelMitSitz(L, W, H, V, { hoch, vor, neig });
+        if (r.some((x) => !x.q.every(Number.isFinite) || x.q[0] < -x.q[2] / 2.8 || x.q[1] < -x.q[3] / 2.8 || x.q[0] + x.q[2] > W + x.q[2] / 2.8 || x.q[1] + x.q[3] > H)) f.push('Spiegel aus dem Bild bei ' + [hoch, vor, neig]);
+      }
+    }
+    for (const k of [VF_SITZ_STORE, VF_KAMERA_STORE, VF_AUTO_STORE]) { try { roh[k] = localStorage.getItem(k); } catch (e) { roh[k] = null; } }
+    try {
+      localStorage.removeItem(VF_SITZ_STORE); vfSitzDaten = null;
+      vfSitzSetzen('haube', { hoch: 0.3, vor: 0, neig: 0 }, 'fusca');
+      vfSitzDaten = null;
+      if (vfSitzWerte('haube', 'fusca').hoch !== 0.3) f.push('nicht gespeichert');
+      if (vfSitzWerte('haube', 'v5r').hoch || vfSitzWerte('nah', 'fusca').hoch) f.push('gilt auch fuer anderes Auto oder andere Kamera');
+      localStorage.setItem(VF_KAMERA_STORE, 'haube'); localStorage.setItem(VF_AUTO_STORE, 'v5r'); VF.kamera = null;
+      if (virtuellStarten({ tiles: codeToTrack('SG3R2G3R2').tiles })) {
+        const t0 = performance.now();
+        while (!(VF.modell || VF.modellFehl) && performance.now() - t0 < 20000) await new Promise((r) => setTimeout(r, 100));
+        vfLadenEnde();
+        for (const id of VF_SITZ_KAMERAS) {
+          VF.kamera = id; VF.kam = null;
+          const a = vfKamera(0).auge[1];
+          if (!VF.schicht.querySelector('.vf-sitz')) vfSitzPanelUmschalten(); else vfSitzPanelFuellen();
+          const r = VF.schicht.querySelector('[data-sitz="hoch"]');
+          if (!r) { f.push(id + ': kein Regler'); continue; }
+          r.value = '0.5'; r.dispatchEvent(new Event('input')); VF.kam = null;
+          const b = vfKamera(0).auge[1];
+          if (!(Math.abs(b - a - 0.5 * s) < 0.02)) f.push(id + ': ' + a.toFixed(2) + ' -> ' + b.toFixed(2));
+          VF.schicht.querySelector('.vf-sitz-werk').click(); VF.kam = null;
+          if (!(Math.abs(vfKamera(0).auge[1] - a) < 0.02)) f.push(id + ': Vorgabe nicht wiederhergestellt');
+        }
+        VF.kamera = 'oben'; vfSitzPanelFuellen();
+        if (!VF.schicht.querySelector('.vf-sitz').hidden) f.push('Feld bleibt in der Kamera von oben');
+        mass += ', live in 4 Kameras';
+      } else f.push('Fahrt startet nicht');
+    } finally {
+      if (VF.aktiv) { try { virtuellBeenden(); } catch (e) { /* weiter */ } }
+      VF.kamera = null;
+      for (const k of Object.keys(roh)) { try { if (roh[k] === null) localStorage.removeItem(k); else localStorage.setItem(k, roh[k]); } catch (e) { /* privat */ } }
+      vfSitzDaten = null;
+      if (merkTab) showTab(merkTab);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass };
+  });

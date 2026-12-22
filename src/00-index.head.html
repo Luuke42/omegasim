@@ -4365,6 +4365,7 @@
   .vf-schicht.vf-zuschauer .vf-hud .vf-z-akt, .vf-schicht.vf-zuschauer .vf-hud .vf-z-delta,
   .vf-schicht.vf-zuschauer .vf-hud .vf-z:not(.vf-mp-srv), .vf-schicht.vf-zuschauer .vf-hud .vf-abseits,
   .vf-schicht.vf-zuschauer .vf-knoepfe [data-vf="reset"], .vf-schicht.vf-zuschauer .vf-knoepfe [data-vf="autoreset"],
+  .vf-schicht.vf-split .vf-knoepfe [data-vf="sitz"], .vf-schicht.vf-zuschauer .vf-knoepfe [data-vf="sitz"],
   .vf-schicht.vf-zuschauer .vf-knoepfe [data-vf="box"], .vf-schicht.vf-zuschauer .vf-knoepfe [data-vf="flag"],
   .vf-schicht.vf-zuschauer .vf-knoepfe [data-vf="licht"], .vf-schicht.vf-zuschauer .vf-knoepfe [data-vf="touch"] { display: none !important; }
   /* Knoepfe oben rechts im selben Stil */
@@ -4383,6 +4384,18 @@
   .vf-knoepfe.vf-knoepfe-zu > button:not([data-vf="leiste"]) { display: none; }
   /* v1.6.44 (gnen54): nach 4 s Ruhe ausgeblendet, bei Bewegung/Tippen wieder da. */
   .vf-knoepfe { transition: opacity .35s; }
+  /* Gnen54: Feld Sitzposition (vfSitzPanelUmschalten) */
+  .vf-sitz { position: absolute; right: max(8px, env(safe-area-inset-right)); top: 60px; z-index: 7; width: min(330px, calc(100% - 16px));
+    box-sizing: border-box; padding: 8px 12px 10px; font-size: 14px; }
+  .vf-sitz[hidden] { display: none; }
+  .vf-sitz-kopf { display: flex; align-items: center; gap: 8px; }
+  .vf-sitz-kam { opacity: .75; font-size: 13px; margin-bottom: 4px; }
+  .vf-sitz label { display: grid; grid-template-columns: 1fr auto; align-items: center; margin-top: 6px; }
+  .vf-sitz label input { grid-column: 1 / -1; grid-row: 2; width: 100%; min-height: 28px; margin: 0; }
+  .vf-sitz button { font: inherit; color: inherit; background: rgba(255,255,255,.12); border: 0; padding: 6px 10px; min-height: 34px; cursor: pointer; }
+  .vf-sitz button:hover, .vf-sitz button:focus-visible { background: var(--vf-linie); color: var(--k-blau-text, #04070c); }
+  .vf-sitz-zu { margin-left: auto; min-width: 34px; }
+  .vf-sitz-werk { margin-top: 8px; width: 100%; }
   /* v1.7.10 GEMELDET: "Pitbutton oben funktioniert nicht" - ausgeblendet war die Leiste unsichtbar UND nicht klickbar: ein Tipp
      auf "Box" weckte nur die Leiste und landete auf dem Bild. Jetzt in Ruhe schwach sichtbar und klickbar. */
   .vf-knoepfe.vf-knoepfe-ruht { opacity: 0; pointer-events: none; }
@@ -7986,6 +7999,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>2.0</span></b></p>
       <ul class="muted" id="patchnotes-20" style="padding-left:20px; line-height:1.7">
+        <li>Sitzposition (WIP): Beim virtuellen Fahren öffnet der neue Knopf mit dem Sitz drei Regler für Höhe, Vor und Zurück und die Blickneigung. Jedes Auto und jede Kamera merkt sich die eigene Einstellung. Die Außenspiegel wandern mit dem Auto mit.</li>
         <li>Infinite Rallye (Realistische PBR-Bodentexturen, WIP): Alle 6 Untergr&#252;nde (Asphalt, Schotter, Erde, Schnee, Eis, Matsch) sowie Alpenwiese und geschichteter Bergfels nutzen jetzt in Blender 5.3 Cycles nahtlos gebackene 512x512-PBR-Texturen (Albedo mit lokalem Crevice-AO, Tangent-Space-Normal, Roughness und H&#246;he). Der neue WebGL1-Gel&#228;ndeshader kombiniert anisotrope Filterung, Anti-Tiling auf zwei Skalen, steigungsabh&#228;ngigen Fels an steilen H&#228;ngen, h&#246;henbasierte Stra&#223;enr&#228;nder und Belag&#252;berg&#228;nge, abgenutzte Fahrspuren, verwitterte Asphalt-Randlinien sowie dynamische Regenpf&#252;tzen mit Fresnel-Himmelreflexion.</li>
         <li>Infinite Rallye (Streckengenerierung ohne Berg-Durchdringung, WIP): Die prozedurale Endlos-Etappe nutzt jetzt eine driftfreie Vorw&#228;rtsplanung ohne Selbstschnitte und h&#228;lt alle Kurven sowie Haarnadeln knickfrei innerhalb eines festen Vorw&#228;rtskorridors. Die Landschafts- und Bergtexturen liegen nun auf einem separaten weltbasierten Terrain-Gitter mit exaktem Stra&#223;enabtrag &#252;ber alle nahen Abschnitte, sodass weder Berge noch B&#246;schungen in die Fahrbahn ragen. B&#228;ume, Felsen, Leitplanken, Poller, Chevrons und Flatterb&#228;nder pr&#252;fen ihren Abstand jetzt gegen s&#228;mtliche benachbarten Etappenabschnitte.</li>
         <li>RC Flugzeug (Klassischer Hochdecker-Modelltrainer, WIP): Das &#228;ltere Flugzeug wurde in Blender vollst&#228;ndig als typischer Balsa/Oracover-Hochdecker-Trainer neu modelliert: rot-wei&#223;-blaues Vereinsdesign mit Rippenstruktur und Unterseiten-Blockstreifen, sichtbarer verrippter Gl&#252;hz&#252;nder-Attrappe mit Resonanzrohr, Zweiblatt-Holzpropeller mit gelben Spitzen und eloxiertem rotem Spinner, Tragfl&#228;chenstreben, Gummib&#228;ndern, klassischer Kabinenverglasung, gebogenem Alu-Hauptfahrwerk mit Ballonr&#228;dern sowie lenkbarem Spornrad.</li>

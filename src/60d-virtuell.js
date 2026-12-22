@@ -4583,7 +4583,7 @@
             { v: 'formel26', name: t('Formel 2026 (Abu Saif, WIP)') },
             // PR von gnen54 (07.12.2026): Eigenbauten auf Karosserien von Vehicle World (Freigabe 07.12.2026), siehe
             // img/autos/gt3/LIZENZ.txt und img/autos/amggt/LIZENZ.txt. WIP: Fahrdaten geschaetzt.
-            { v: 'gt3', name: t('Porsche 911 GT3 (Gnen54, WIP)') },
+            { v: 'gt3', name: t('Frommenwiler Porsche GT3 (Gnen54, WIP)') },
             { v: 'amggt', name: t('Mercedes-AMG GT (Gnen54, WIP)') },
             // Eigenbau von Gnen54 (CC BY 4.0), WIP: Fahrdaten geschaetzt, siehe img/autos/kaefer/LIZENZ.txt
             { v: 'kaefer', name: t('VW Käfer 1303 RS mit Boxster-Motor (Gnen54, WIP)') },

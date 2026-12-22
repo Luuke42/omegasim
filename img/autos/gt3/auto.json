@@ -1,12 +1,12 @@
 {
- "name": "Porsche 911 GT3 (Gnen54)",
+ "name": "Frommenwiler Porsche GT3 (Gnen54)",
  "kennung": "gt3",
  "quelle": "Karosserie von Vehicle World (Designerin Revantika), Aufbau und Anbauteile von Gnen54, 1:50 für das Carrera-HYBRID-Chassis, ×50 auf Originalgröße",
  "lizenz": "siehe LIZENZ.txt",
  "koordinaten": "m; +x links, +y oben, +z vorn",
- "ecken": 163796,
- "indizes": 551301,
- "indexAb": 5241472,
+ "ecken": 281373,
+ "indizes": 722820,
+ "indexAb": 9003936,
  "schritt": 32,
  "schatten": "shadow.png",
  "lichter": {
@@ -150,18 +150,28 @@
    "name": "Heckflügel",
    "rolle": "karosserie",
    "gruppe": "auto",
-   "tex": "gt3_schwarz.png",
+   "tex": "gt3_weiss.png",
    "ecke0": 133667,
-   "ecken": 6739,
+   "ecken": 4282,
    "index0": 428289,
-   "indizes": 34083
+   "indizes": 22449
+  },
+  {
+   "name": "Flügelstützen",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "gt3_schwarz.png",
+   "ecke0": 137949,
+   "ecken": 2587,
+   "index0": 450738,
+   "indizes": 11634
   },
   {
    "name": "Diffusor",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "gt3_schwarz.png",
-   "ecke0": 140406,
+   "ecke0": 140536,
    "ecken": 6459,
    "index0": 462372,
    "indizes": 29463
@@ -171,7 +181,7 @@
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "gt3_schwarz.png",
-   "ecke0": 146865,
+   "ecke0": 146995,
    "ecken": 1104,
    "index0": 491835,
    "indizes": 3144
@@ -182,7 +192,7 @@
    "gruppe": "rad",
    "tex": "gt3_reifen.png",
    "achse": "vorn",
-   "ecke0": 147969,
+   "ecke0": 148099,
    "ecken": 4712,
    "index0": 494979,
    "indizes": 12930
@@ -193,7 +203,7 @@
    "gruppe": "rad",
    "tex": "gt3_felge.png",
    "achse": "vorn",
-   "ecke0": 152681,
+   "ecke0": 152811,
    "ecken": 2113,
    "index0": 507909,
    "indizes": 7080
@@ -204,7 +214,7 @@
    "gruppe": "rad",
    "tex": "gt3_reifen.png",
    "achse": "hinten",
-   "ecke0": 154794,
+   "ecke0": 154924,
    "ecken": 614,
    "index0": 514989,
    "indizes": 2610
@@ -215,7 +225,7 @@
    "gruppe": "rad",
    "tex": "gt3_felge.png",
    "achse": "hinten",
-   "ecke0": 155408,
+   "ecke0": 155538,
    "ecken": 2102,
    "index0": 517599,
    "indizes": 7098
@@ -225,7 +235,7 @@
    "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "gt3_ruecklicht.png",
-   "ecke0": 157510,
+   "ecke0": 157640,
    "ecken": 847,
    "index0": 524697,
    "indizes": 4419
@@ -235,7 +245,7 @@
    "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "gt3_reflektor.png",
-   "ecke0": 158357,
+   "ecke0": 158487,
    "ecken": 1837,
    "index0": 529116,
    "indizes": 7038
@@ -245,7 +255,7 @@
    "rolle": "scheinwerferglas",
    "gruppe": "auto",
    "tex": "gt3_scheinwerfer.png",
-   "ecke0": 160194,
+   "ecke0": 160324,
    "ecken": 1861,
    "index0": 536154,
    "indizes": 7071
@@ -255,10 +265,30 @@
    "rolle": "glas",
    "gruppe": "auto",
    "tex": "gt3_glas.png",
-   "ecke0": 162055,
+   "ecke0": 162185,
    "ecken": 1741,
    "index0": 543225,
    "indizes": 8076
+  },
+  {
+   "name": "PLATE Dekor 1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "gt3_dekor.png",
+   "ecke0": 163926,
+   "ecken": 60755,
+   "index0": 551301,
+   "indizes": 88893
+  },
+  {
+   "name": "PLATE Dekor 2",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "gt3_dekor.png",
+   "ecke0": 224681,
+   "ecken": 56692,
+   "index0": 640194,
+   "indizes": 82626
   }
  ],
  "physik": {

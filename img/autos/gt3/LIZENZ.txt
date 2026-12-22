@@ -1,8 +1,11 @@
-Porsche 911 GT3 – Aufbau von Gnen54 (OmegaSim CAD) auf Basis einer Karosserie von Vehicle World.
+Frommenwiler Porsche GT3 (Porsche 911 GT3) – Aufbau von Gnen54 (OmegaSim CAD) auf Basis einer Karosserie von Vehicle World.
 Grundform: „Porsche 911 GT3R 2019 (1/24) bedruckbare Karosserie“ von Vehicle World (Designerin Revantika).
 Freigabe: Vehicle World hat am 07.12.2026 per Cults-Nachricht die Nutzung der Karosserie erlaubt („Hey, yes you can.“).
 Eigene Teile (Heckflügel, Diffusor, Scheiben, Leuchten, Reifen, Felgen, Farben, Fahrzeugdaten): Gnen54, CC BY 4.0.
-Lackierung angelehnt an den 997 GT3 R von Fach Auto Tech (Spa 2014), ohne Sponsorenlogos.
+Lackierung angelehnt an den 997 GT3 R von Fach Auto Tech (Spa 2014).
+Dekor (22.12.2026, "Frommenwiler Porsche GT3"): nach Philipp Frommenwilers Porsche-Supercup-911, Anordnung und Logo-Vorlagen von Gnen54
+(gt3_dekor.png). Marken und Logos (Lowa, adidas, Mobil 1, Michelin, TEN AG Informatik, Fach Auto Tech, Carex, 3D Druck Ries)
+gehoeren ihren Inhabern und fallen nicht unter CC BY 4.0. Startnummer-Wappen 56 nachgezeichnet.
 Umgewandelt für die virtuelle Fahrt: ×50 auf Originalgröße, reduziert; Scheiben in die Öffnungen eingepasst.
 Chassis vom Spider NG1 (Carrera-HYBRID-Chassis).
 Fahrwerk nach Spider NG1 (auf 1250 kg umgerechnet), Motor nach Boxer 96 (Speed Dreams, geschätzt),

@@ -49232,6 +49232,30 @@
     if (!(D.koerper.length && D.lampen.rotAn.length === D.lampen.gruenAn.length && D.lampen.rotAus.length)) f.push('Dreiecke fehlen');
     return { ok: !f.length, mass: f.length ? f.join('; ') : mass.join(' | ') };
   });
+  stAdd('Virtuell PR Gnen54 (22.12.2026): Frommenwiler Porsche GT3 mit Dekor (Aufkleber-Teile, Dekor-Textur, weisser Heckfluegel) in voller und leichter Fassung', async () => {
+    if (location.protocol === 'file:') return { skip: true, mass: 'file://, der Browser verbietet das Laden' };
+    const f = [], hol = async (u, art) => { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) throw new Error(u + ' ' + r.status); return art === 'bin' ? r.arrayBuffer() : r.json(); };
+    let mass = '';
+    try {
+      const e = vfAutoListe().find((a) => a.v === 'gt3');
+      if (!e || !/Frommenwiler/.test(e.name)) f.push('Name ' + (e && e.name));
+      const O = vfModellPfad('gt3'), A = await hol(O + 'auto.json'), P = await hol(O + 'auto_perf.json');
+      const B = await hol(O + 'auto.bin', 'bin'), Bl = await hol(O + 'auto_perf.bin', 'bin');
+      if (B.byteLength !== A.indexAb + A.indizes * 2 || Bl.byteLength !== P.indexAb + P.indizes * 2) f.push('Dateilaenge');
+      if (P.format !== 'k16') f.push('leicht nicht kompakt');
+      for (const [nm, M] of [['voll', A], ['leicht', P]]) {
+        const dek = M.teile.filter((x) => /^PLATE Dekor/.test(x.name));
+        if (!dek.length || dek.some((x) => x.tex !== 'gt3_dekor.png' || x.ecken > 65535)) f.push(nm + ': Dekor-Teile');
+        // PLATE: von der Lackfarbe nicht umgefaerbt
+        if (dek.some((x) => vfTeilMeta(Object.assign({}, x))._lack)) f.push(nm + ': Dekor wird umgefaerbt');
+        if (!M.teile.some((x) => /^Heckfl/.test(x.name) && x.tex === 'gt3_weiss.png')) f.push(nm + ': Fluegel nicht weiss');
+        if (!M.teile.some((x) => /^Fl\u00fcgelst\u00fctzen|^Flügelstützen/.test(x.name) && x.tex === 'gt3_schwarz.png')) f.push(nm + ': Stuetzen nicht schwarz');
+      }
+      const r = await fetch(O + 'gt3_dekor.png', { cache: 'no-store' }); if (!r.ok) f.push('gt3_dekor.png ' + r.status);
+      mass = (A.indizes / 3) + ' / ' + (P.indizes / 3) + ' Dreiecke';
+    } catch (e) { f.push(String(e)); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass };
+  });
 
   // v1.9.93: Integration PR 33 (Gnen54) - InDeQ-Ring by Ingo Toerner, Steg-Curb, Brueckenampel & geteilte Druckbild-Matten.
   stAdd('Virtuell v1.9.93: InDeQ-Ring by Ingo Toerner, Steg-Curb, Brueckenampel & Druckbild-Matten', async () => {

@@ -1,8 +1,8 @@
 {
  "lod": "Performance-Fassung: 90781 statt 212550 Dreiecke (tools/modell_perf.py, Quadrik)",
- "ecken": 62184,
- "indizes": 272343,
- "indexAb": 870576,
+ "ecken": 70052,
+ "indizes": 287886,
+ "indexAb": 980728,
  "teile": [
   {
    "name": "Front",
@@ -120,18 +120,28 @@
    "gruppe": "rad",
    "tex": "kaefer_felge.png",
    "ecke0": 21560,
-   "ecken": 9509,
+   "ecken": 5698,
    "index0": 79473,
-   "indizes": 32487
+   "indizes": 21684
+  },
+  {
+   "name": "Felge innen",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "kaefer_schwarz.png",
+   "ecke0": 27258,
+   "ecken": 4328,
+   "index0": 101157,
+   "indizes": 11715
   },
   {
    "name": "Fuchs-Einsatz",
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "kaefer_schwarz.png",
-   "ecke0": 31069,
+   "ecke0": 31586,
    "ecken": 12659,
-   "index0": 111960,
+   "index0": 112872,
    "indizes": 48579
   },
   {
@@ -139,9 +149,9 @@
    "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "kaefer_reflektor.png",
-   "ecke0": 43728,
+   "ecke0": 44245,
    "ecken": 6158,
-   "index0": 160539,
+   "index0": 161451,
    "indizes": 36900
   },
   {
@@ -149,9 +159,9 @@
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "kaefer_kennzeichen.webp",
-   "ecke0": 49886,
+   "ecke0": 50403,
    "ecken": 8,
-   "index0": 197439,
+   "index0": 198351,
    "indizes": 12
   },
   {
@@ -159,9 +169,9 @@
    "rolle": "dekor",
    "gruppe": "auto",
    "tex": "kaefer_schwarz.png",
-   "ecke0": 49894,
+   "ecke0": 50411,
    "ecken": 36,
-   "index0": 197451,
+   "index0": 198363,
    "indizes": 36
   },
   {
@@ -169,9 +179,9 @@
    "rolle": "dekor",
    "gruppe": "auto",
    "tex": "kaefer_innen.png",
-   "ecke0": 49930,
+   "ecke0": 50447,
    "ecken": 456,
-   "index0": 197487,
+   "index0": 198399,
    "indizes": 2793
   },
   {
@@ -179,9 +189,9 @@
    "rolle": "dekor",
    "gruppe": "auto",
    "tex": "kaefer_lenkrad.png",
-   "ecke0": 50386,
+   "ecke0": 50903,
    "ecken": 9012,
-   "index0": 200280,
+   "index0": 201192,
    "indizes": 55386
   },
   {
@@ -189,19 +199,29 @@
    "rolle": "dekor",
    "gruppe": "auto",
    "tex": "kaefer_fahrer.png",
-   "ecke0": 59398,
+   "ecke0": 59915,
    "ecken": 2786,
-   "index0": 255666,
+   "index0": 256578,
    "indizes": 16677
+  },
+  {
+   "name": "PLATE Dekor 1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "kaefer_dekor.webp",
+   "ecke0": 62701,
+   "ecken": 7351,
+   "index0": 273255,
+   "indizes": 14631
   }
  ],
  "format": "k16",
  "quant": {
   "pos": [
-   0.0014625191688537598,
+   0.0014379918575286865,
    0.4911515563726425,
    -0.04334503412246704,
-   2.8904309026685717e-05,
+   2.899412527895499e-05,
    3.0246693686991917e-05,
    6.124332593118689e-05
   ],

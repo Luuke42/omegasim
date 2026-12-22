@@ -38930,6 +38930,30 @@
     } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });
+  stAdd('Virtuell PR Gnen54 (22.12.2026): Kaefer 1303 RS mit Mooneyes-Dekor, schwarzen Felgen mit Silberbett und Ruecklichtern in den Fassungen', async () => {
+    if (location.protocol === 'file:') return { skip: true, mass: 'file://, der Browser verbietet das Laden' };
+    const f = [], mass = [];
+    try {
+      const O = vfModellPfad('kaefer');
+      for (const n of ['auto', 'auto_perf']) {
+        const J = await (await fetch(O + n + '.json', { cache: 'no-store' })).json();
+        const dekor = J.teile.filter((t) => /^PLATE Dekor/.test(t.name));
+        if (!dekor.length || dekor.some((t) => t.tex !== 'kaefer_dekor.webp')) f.push(n + ' ohne Dekor');
+        if (!J.teile.some((t) => t.name === 'Felge innen' && t.tex === 'kaefer_schwarz.png')) f.push(n + ' Felge innen nicht schwarz');
+        if (!J.teile.some((t) => t.name === 'Felge' && t.tex === 'kaefer_felge.png')) f.push(n + ' ohne Felgenbett');
+        mass.push(n + ' Dekor ' + dekor.reduce((s, t) => s + t.indizes / 3, 0) + ' Dreiecke');
+      }
+      // Ruecklichter: linkes und rechtes Glas gleich weit aussen (links sass 34 mm zu weit innen)
+      const A = await (await fetch(O + 'auto.json', { cache: 'no-store' })).json();
+      const E = new Float32Array(await (await fetch(O + 'auto.bin', { cache: 'no-store' })).arrayBuffer(), 0, A.ecken * 8);
+      let li = -Infinity, re = Infinity;
+      A.teile.filter((t) => t.rolle === 'ruecklicht').forEach((t) => { for (let i = t.ecke0; i < t.ecke0 + t.ecken; i++) { li = Math.max(li, E[i * 8]); re = Math.min(re, E[i * 8]); } });
+      if (!(Math.abs(li + re) < 0.02)) f.push('Ruecklichter ungleich: ' + li.toFixed(3) + ' / ' + re.toFixed(3));
+      for (const b of ['kaefer_dekor.webp', 'kaefer_kennzeichen.webp']) if (!(await fetch(O + b, { cache: 'no-store' })).ok) f.push(b + ' fehlt');
+      mass.push('Ruecklichter ' + li.toFixed(3) + ' / ' + re.toFixed(3) + ' m');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
   stAdd('Virtuell v1.8.105: Porsche Rot / Gold dunkelrot, goldene Felgen (volle und Performance-Fassung), Glanzlack in Quality und Ultra', async () => {
     if (typeof vfModellBauen !== 'function' || typeof VF === 'undefined') return { skip: true, mass: 'kein virtuelles Fahren' };
     const f = [], m = [];

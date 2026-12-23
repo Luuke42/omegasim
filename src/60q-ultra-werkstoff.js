@@ -75,12 +75,15 @@
   // Lichtkegel der Scheinwerfer bei Nacht (hoechstens vier Autos): auf Boden, Halmen, Baeumen und anderen Autos dieselbe Rechnung. weich: Anteil, der
   // nicht vom Einfallswinkel abhaengt (der Boden bekaeme das flache Licht sonst kaum zu sehen).
   const VF_U3_STRAHL = 4;
+  // Gnen54 (23.12.2026): Scheinwerfer heller und breiter (breit: Anteil der Ablage zur Seite und nach unten, der aus dem Kegel
+  // genommen wird; nach oben bleibt die Hell-Dunkel-Grenze scharf wie beim Abblendlicht).
+  const VF_U3_SW = { hell: 2.0, breit: 0.8 };   // dazu Abfall mit dem Weg 0,0012 statt 0,0025 je Einheit²
   function vfU3StrahlGlsl() {
     if (vfU3Leicht() && !vfU3Dunkel()) return 'const float slN = 0.0; vec3 strahl(vec3 p, vec3 N, float weich){ return vec3(0.0); }';
     const n = VF_U3_STRAHL;
     return 'uniform vec4 slp[' + n + ']; uniform vec4 slf[' + n + ']; uniform vec4 slr[' + n + ']; uniform float slN;'
       + 'vec3 strahl(vec3 p, vec3 N, float weich){ vec3 s = vec3(0.0); if (slN > 0.5) for (int i = 0; i < ' + n + '; i++) { if (float(i) < slN) { vec3 L = slp[i].xyz - p; float d2 = dot(L, L), a = 1.0 - d2 / (slp[i].w * slp[i].w); if (a > 0.0) {'
-      + ' L *= inversesqrt(d2 + 0.03); float r = max(-dot(L, slr[i].xyz), 0.0), r2 = r * r, r4 = r2 * r2, r8 = r4 * r4; s += slf[i].rgb * (r8 * r8 * (0.72 + 0.60 * r8 * r8 * r8) * a * a / (1.0 + d2 * 0.0025) * smoothstep(4.0, 30.0, d2) * mix(max(dot(N, L), 0.0), 1.0, weich)); } } } return s; }';
+      + ' L *= inversesqrt(d2 + 0.03); float r = max(-dot(L, slr[i].xyz), 0.0), qs = dot(L, normalize(vec3(-slr[i].z, 0.0, slr[i].x))); float vs = max(L.y + r * slr[i].y, 0.0); r = r > 0.0 ? min(1.0, sqrt(r * r + qs * qs * slf[i].w + vs * vs * slf[i].w)) : 0.0; float r2 = r * r, r4 = r2 * r2, r8 = r4 * r4; s += slf[i].rgb * (r8 * r8 * (0.72 + 0.60 * r8 * r8 * r8) * a * a / (1.0 + d2 * 0.0012) * smoothstep(4.0, 30.0, d2) * mix(max(dot(N, L), 0.0), 1.0, weich)); } } } return s; }';
   }
   function vfU3SchattenGlsl(lod) {   // lod: feste Stufe, damit der Zweig ohne Auto in der Naehe wirklich uebersprungen wird
     return 'uniform sampler2D sch; uniform float schatt; uniform vec2 schK; uniform float bildNr;'
@@ -299,7 +302,15 @@
       A.au.set([c.x, c.y, fx, -fz], i * 4); A.auY[i] = y; A.m = i + 1;
       const an = c.licht === true ? 1 : (c.licht || 0), zwei = i < 2 && d < 45 * 45, sig = zwei ? [-1, 1] : [0];
       if (an > 0) for (const s of sig) lampe(c.x + fx * L * 0.5 + rx * B * 0.34 * s, y, c.y + fz * L * 0.5 + rz * B * 0.34 * s, 9, [0.80 * kV * an / sig.length, 0.93 * kV * an / sig.length, 1.05 * kV * an / sig.length], zwei ? 0.12 : 0.35, fx, -0.25, fz, 1.05);
-      if (an > 0 && strahl > 0.02 && A.s < VF_U3_STRAHL) { const o = A.s++ * 4, k = strahl * an; A.sp.set([c.x + fx * L * 0.35, y + 2.0, c.y + fz * L * 0.35, 105], o); A.sf.set([0.95 * k, 1.0 * k, 1.05 * k, 0], o); A.sr.set([fx * 0.9925, -0.122, fz * 0.9925, 2.0], o); }
+      if (an > 0 && strahl > 0.02 && A.s < VF_U3_STRAHL) {
+        // Gnen54 (23.12.2026) GEMELDET: "Bei Abend- und Nachtfahrten ist die Lichtausbeute der Scheinwerfer viel zu gering, wie Kerzen."
+        // Der Kegel zielte 7 Grad nach unten (traf den Boden nach ~9 m) und war rund. Jetzt zielt er auf die Leuchtweite (Regler
+        // im Feld Sitzposition, je Auto, Vorgabe 23 m; NPCs mit der Vorgabe) und streut seitlich breiter wie beim Pkw (slf.w).
+        const o = A.s++ * 4, k = strahl * an * VF_U3_SW.hell, weit = (c.spieler ? vfLeuchtweite() : VF_LEUCHTWEITE_VORGABE) * VF_EINHEITEN_JE_M;
+        const neig = Math.atan2(2.0, weit), cn = Math.cos(neig);
+        A.sp.set([c.x + fx * L * 0.35, y + 2.0, c.y + fz * L * 0.35, Math.max(105, weit * 2.6)], o);
+        A.sf.set([0.95 * k, 1.0 * k, 1.05 * k, VF_U3_SW.breit], o); A.sr.set([fx * cn, -Math.sin(neig), fz * cn, 2.0], o);
+      }
       const rot = (c.bremst ? 2.6 : 1) * (an > 0 ? 1 : c.bremst ? 0.9 : 0) * kR;
       if (rot > 0) for (const s of sig) lampe(c.x - fx * L * 0.49 + rx * B * 0.30 * s, y, c.y - fz * L * 0.49 + rz * B * 0.30 * s, 9, [1.05 * rot / sig.length, 0.055 * rot / sig.length, 0.022 * rot / sig.length], zwei ? 0.30 : 0.5, -fx, -0.2, -fz, 1.5);
     });

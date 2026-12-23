@@ -16,7 +16,7 @@
       'varying vec2 v; varying vec2 r; uniform vec4 slp[' + m + ']; uniform vec4 slf[' + m + ']; uniform vec4 slr[' + m + ']; uniform float slN; uniform vec4 lp[' + n + ']; uniform vec4 lf[' + n + ']; uniform vec4 lr[' + n + ']; uniform float lN;'
       + 'void main(){ vec3 s = vec3(0.0); float g = 0.0;'
       + ' for (int i = 0; i < ' + m + '; i++) { if (float(i) < slN) { vec3 L = vec3(slp[i].x - v.x, slr[i].w, slp[i].z - v.y); float d2 = dot(L, L), a = 1.0 - d2 / (slp[i].w * slp[i].w); if (a > 0.0) {'
-      + '  float id = inversesqrt(d2 + 0.03), k = max(-dot(L, slr[i].xyz) * id, 0.0), r2 = k * k, r4 = r2 * r2, r8 = r4 * r4; g += slf[i].g * r8 * r8 * (0.72 + 0.60 * r8 * r8 * r8) * a * a / (1.0 + d2 * 0.0025) * smoothstep(4.0, 30.0, d2) * mix(L.y * id, 1.0, 0.28); } } }'
+      + '  float id = inversesqrt(d2 + 0.03), k = max(-dot(L, slr[i].xyz) * id, 0.0), qs = dot(L, normalize(vec3(-slr[i].z, 0.0, slr[i].x))) * id; float vs = max(L.y * id + k * slr[i].y, 0.0); k = k > 0.0 ? min(1.0, sqrt(k * k + qs * qs * slf[i].w + vs * vs * slf[i].w)) : 0.0; float r2 = k * k, r4 = r2 * r2, r8 = r4 * r4; g += slf[i].g * r8 * r8 * (0.72 + 0.60 * r8 * r8 * r8) * a * a / (1.0 + d2 * 0.0012) * smoothstep(4.0, 30.0, d2) * mix(L.y * id, 1.0, 0.28); } } }'
       + ' for (int i = 0; i < ' + n + '; i++) { if (float(i) < lN) { vec3 L = vec3(lp[i].x - v.x, lr[i].w, lp[i].z - v.y); float d2 = dot(L, L), a = 1.0 - d2 / (lp[i].w * lp[i].w); if (a > 0.0) {'
       + '  float id = inversesqrt(d2 + 0.03); L *= id; s += lf[i].rgb * (smoothstep(-0.35, 0.75, -dot(L, lr[i].xyz)) * a * a * id * id * L.y); } } }'
       // Zum Rand hin auf null, damit ausserhalb der Karte nichts leuchtet.
@@ -66,7 +66,7 @@
       const o = i * 4, dx = x - A.sp[o], dz = z - A.sp[o + 2], d = Math.hypot(dx, dz), l = Math.hypot(A.sr[o], A.sr[o + 2]) || 1;
       if (d < 3.4 || d > A.sp[o + 3] + 5) continue;
       const laengs = (dx * A.sr[o] + dz * A.sr[o + 2]) / l, quer = Math.abs(dx * A.sr[o + 2] - dz * A.sr[o]) / l;
-      if (laengs < -4.5 || quer > 5 + Math.max(0, laengs) * 0.75) continue;
+      if (laengs < -4.5 || quer > 5 + Math.max(0, laengs) * 1.2) continue;   // Gnen54 23.12.: breiterer Kegel
       for (let j = 0; j < 4; j++) { Z.p[n * 4 + j] = A.sp[o + j]; Z.f[n * 4 + j] = A.sf[o + j]; Z.r[n * 4 + j] = A.sr[o + j]; }
       n++;
     }

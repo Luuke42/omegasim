@@ -191,7 +191,7 @@
         }
         if (ultra && c.licht >= 0.95 && daemmer > 0.25) {
           const nl = vfNachtLicht(), vorn = L * (1.85 + 0.9 * nl);
-          push(c.x + fx * vorn, hz, c.y + fz * vorn, fx, fz, L * (1.4 + 0.8 * nl), B * (1.1 + 0.5 * nl), 0.84, 0.92, 1.0, 0.16 * daemmer, 0.15, 0.6);
+          push(c.x + fx * vorn, hz, c.y + fz * vorn, fx, fz, L * (1.4 + 0.8 * nl), B * (1.1 + 0.5 * nl), 0.84, 0.92, 1.0, 0.16 * daemmer * (c.spieler ? 0.3 : 1), 0.15, 0.6);   // v2.0.31: Spieler leuchten echt (vfSwSetzen)
         }
         if (ultra && nass > 0.2) {
           let bx = aug[0] - c.x, bz = aug[2] - c.y; const bl = Math.hypot(bx, bz) || 1; bx /= bl; bz /= bl;

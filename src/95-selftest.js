@@ -51350,3 +51350,65 @@
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : notes.join('; ') };
   });
+  stAdd('Virtuell PR Gnen54 (23.12.2026): Scheinwerfer beleuchten nachts Fahrbahn und Modelle (Abblendlicht-Kegel in Boden- und Modell-Shadern)', () => {
+    const f = [];
+    const c = document.createElement('canvas'), gl = c.getContext('webgl');
+    if (!gl) return { skip: true, mass: 'kein WebGL' };
+    const merkTz = VF.tz, merkX = VF.x, merkY = VF.y, merkH = VF.h, merkP2 = VF.p2;
+    let nachtK = 0, mittagK = 0;
+    try {
+      for (const q of [false, true]) {
+        const P = vfProgrammFlaeche(gl, q, false), T = vfProgrammTex(gl, q, false);
+        for (const [n, pr] of [['Boden', P], ['Modell', T]]) {
+          if (!pr.u.swK || !pr.u.sw1) { f.push(n + (q ? ' Quality' : ' Performance') + ': Scheinwerfer-Uniforms fehlen'); continue; }
+        }
+        gl.useProgram(P.p);
+        VF.x = 10; VF.y = 20; VF.h = 90; VF.p2 = null;
+        VF.tz = VF_TAGESZEITEN.find((z) => z.id === 'nacht'); vfSwSetzen(gl, P.u); nachtK = gl.getUniform(P.p, P.u.swK)[0];
+        const s1 = gl.getUniform(P.p, P.u.sw1);
+        if (Math.abs(s1[0] - 12) > 0.01 || Math.abs(s1[1] - 20) > 0.01 || Math.abs(s1[2] - 1) > 0.01) f.push('Lage/Richtung ' + Array.from(s1).map((v) => v.toFixed(2)).join(','));
+        VF.tz = VF_TAGESZEITEN.find((z) => z.id === 'mittag'); vfSwSetzen(gl, P.u); mittagK = gl.getUniform(P.p, P.u.swK)[0];
+      }
+      if (!(nachtK > 2)) f.push('Nacht zu schwach: ' + nachtK);
+      if (mittagK > 0.01) f.push('Mittag leuchtet: ' + mittagK);
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally { VF.tz = merkTz; VF.x = merkX; VF.y = merkY; VF.h = merkH; VF.p2 = merkP2; }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Nacht ' + nachtK.toFixed(2) + ', Mittag 0, Performance und Quality' };
+  });
+  stAdd('Virtuell PR Gnen54 (23.12.2026): Leuchtweite der Scheinwerfer je Auto einstellbar (Regler im Feld Sitzposition)', () => {
+    const f = [];
+    const c = document.createElement('canvas'), gl = c.getContext('webgl');
+    if (!gl) return { skip: true, mass: 'kein WebGL' };
+    let roh = null; try { roh = localStorage.getItem(VF_LEUCHTWEITE_STORE); } catch (e) { /* egal */ }
+    const merkTz = VF.tz;
+    try {
+      localStorage.removeItem(VF_LEUCHTWEITE_STORE); vfLeuchtweiteDaten = null;
+      if (vfLeuchtweite('gt3') !== vfLeuchtweiteWerk()) f.push('Vorgabe ' + vfLeuchtweite('gt3'));
+      vfLeuchtweiteSetzen(40, 'gt3'); vfLeuchtweiteSetzen(12, 'kaefer');
+      vfLeuchtweiteDaten = null;
+      if (vfLeuchtweite('gt3') !== 40 || vfLeuchtweite('kaefer') !== 12) f.push('je Auto nicht gemerkt');
+      vfLeuchtweiteSetzen(999, 'gt3'); vfLeuchtweiteDaten = null;
+      if (vfLeuchtweite('gt3') !== VF_LEUCHTWEITE_GRENZEN[1]) f.push('Grenze oben ' + vfLeuchtweite('gt3'));
+      const P = vfProgrammFlaeche(gl, true, false);
+      if (!P.u.swW) f.push('Uniform swW fehlt');
+      else {
+        gl.useProgram(P.p); VF.tz = VF_TAGESZEITEN.find((z) => z.id === 'nacht'); vfSwSetzen(gl, P.u);
+        const w = gl.getUniform(P.p, P.u.swW)[0], soll = 1 / (vfLeuchtweite() * VF_EINHEITEN_JE_M);
+        if (Math.abs(w - soll) > 1e-5) f.push('swW ' + w + ' statt ' + soll);
+      }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally {
+      VF.tz = merkTz;
+      try { if (roh === null) localStorage.removeItem(VF_LEUCHTWEITE_STORE); else localStorage.setItem(VF_LEUCHTWEITE_STORE, roh); } catch (e) { /* egal */ }
+      vfLeuchtweiteDaten = null;
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'je Auto gespeichert, 8–60 m, Shader bekommt den Kehrwert' };
+  });
+  stAdd('Virtuell PR Gnen54 (23.12.2026): Scheinwerfer der neuen Werkstoffe zielen auf die Leuchtweite und streuen breiter', () => {
+    const f = [], g = vfU3StrahlGlsl();
+    if (g.indexOf('slf[i].w') < 0 && !vfU3Leicht()) f.push('Kegel ohne Breite');
+    if (!(VF_U3_SW.breit > 0.5 && VF_U3_SW.breit < 1)) f.push('breit ' + VF_U3_SW.breit);
+    const weit = VF_LEUCHTWEITE_VORGABE * VF_EINHEITEN_JE_M, neig = Math.atan2(2.0, weit) * 180 / Math.PI;
+    if (!(neig > 1.5 && neig < 5)) f.push('Neigung ' + neig.toFixed(1) + ' Grad');
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Neigung bei 23 m ' + neig.toFixed(1) + ' Grad (vorher 7), breit ' + VF_U3_SW.breit + ', hell x' + VF_U3_SW.hell };
+  });

@@ -1322,6 +1322,73 @@
   // Schwarz, in dem sich das helle Umfeld breit spiegelt). Drinnen spiegeln sich die hellen Waende (warmes Grau), draussen
   // der Himmel; dazu ein breiter, weicher Glanzhof um den Sonnenpunkt (Satin). In Performance je Ecke, in Quality je Pixel.
   function vfGlanzFarbe() { return vfDrinnen() ? 'vec3(0.88, 0.87, 0.85)' : 'vec3(0.80, 0.86, 0.95)'; }
+  // v2.0.31 GEMELDET: "Bei Abend- und Nachtfahrten ist die Lichtausbeute der Scheinwerfer viel zu gering. Das sieht aus,
+  // als ob Kerzen in den Scheinwerfern stehen." Bis dahin gab es nur einen schwachen hellen Fleck vor dem Auto (0,18 additiv).
+  // Jetzt beleuchten die Abblendlichter der Spielerautos Fahrbahn, Randsteine und Boden wirklich: Kegel ~23 Grad je Seite (2.0.33 nach Guenter "zu sehr auf die Mitte": ~44 Grad bis zum weichen Rand),
+  // halbe Helligkeit nach ~30 m, nach ~70 m kaum noch Licht. Abstand und Seitenlage im Wagenbezug rechnet der
+  // Vertexshader (highp, linear -> exakt interpoliert), der Pixelshader legt Albedo x Licht auf die fertige Farbe.
+  const VF_SW_VERT_DEKL = 'uniform vec4 sw1; uniform vec4 sw2; varying vec2 vs1; varying vec2 vs2;';
+  const vfSwVert = (q) => ' vec2 d1_ = ' + q + '.xz - sw1.xy; vs1 = vec2(dot(d1_, sw1.zw), dot(d1_, vec2(-sw1.w, sw1.z)));'
+    + ' vec2 d2_ = ' + q + '.xz - sw2.xy; vs2 = vec2(dot(d2_, sw2.zw), dot(d2_, vec2(-sw2.w, sw2.z)));';
+  const VF_SW_VERT = vfSwVert('p');
+  // Fuer Modelle (Autos, Szenen-Matten, Gebaeude): zusaetzlich Richtung zur Lampe (0,7 ueber dem Boden) fuer N.L.
+  const VF_SW_VERT_OBJ_DEKL = VF_SW_VERT_DEKL + 'varying vec3 vL1; varying vec3 vL2;';
+  const vfSwVertObj = (q) => vfSwVert(q) + ' vL1 = vec3(sw1.x - ' + q + '.x, 0.7 - ' + q + '.y, sw1.y - ' + q + '.z);'
+    + ' vL2 = vec3(sw2.x - ' + q + '.x, 0.7 - ' + q + '.y, sw2.y - ' + q + '.z);';
+  const VF_SW_FRAG_OBJ = ' if (swK.x + swK.y > 0.001) c += tb * tint * licht * vec3(1.0, 0.96, 0.88) * (swK.x * swL(vs1, swW.x) * max(dot(N, normalize(vL1)), 0.0)'
+    + ' + swK.y * swL(vs2, swW.y) * max(dot(N, normalize(vL2)), 0.0));';
+  const VF_SW_FRAG_DEKL = 'varying vec2 vs1; varying vec2 vs2; uniform vec2 swK; uniform vec2 swW;'
+    + 'float swL(vec2 s, float ir){ if (s.x <= 0.0) return 0.0; float br = 2.2 + s.x * 0.95;'
+    + ' float r = s.x * ir; float hot = 1.0 - smoothstep(0.0, br * 0.32, abs(s.y));'
+    + ' return (1.0 - smoothstep(br * 0.38, br, abs(s.y))) * smoothstep(0.0, 3.5, s.x) * (0.75 + 0.35 * hot) / (1.0 + r * r); }';
+  const vfSwFrag = (alb) => ' if (swK.x + swK.y > 0.001) c += ' + alb + ' * vec3(1.0, 0.96, 0.88) * (swK.x * swL(vs1, swW.x) + swK.y * swL(vs2, swW.y));';
+  const VF_SW_FRAG = vfSwFrag('t.rgb * vc');
+  // Je Bild: Lage (Bugmitte, Fahrtrichtung) und Staerke der beiden Spielerscheinwerfer (0 tagsueber oder Licht aus).
+  function vfSwSetzen(gl, u) {
+    if (!u.swK) return;
+    const nl = vfNachtLicht(), nassK = typeof vfRegenStaerke === 'function' ? vfRegenStaerke() : 0;
+    const basis = Math.min(3.2, 3.0 * nl + 0.4 * nassK);
+    const eins = (o, an, uLoc) => {
+      if (!o || !an || basis < 0.01) { gl.uniform4f(uLoc, 0, 0, 1, 0); return 0; }
+      const hr = (o.h || 0) * Math.PI / 180, fx = Math.sin(hr), fz = -Math.cos(hr);
+      gl.uniform4f(uLoc, o.x + fx * 2.0, o.y + fz * 2.0, fx, fz);
+      return basis;
+    };
+    const l1 = typeof headlightsOn === 'undefined' ? true : !!headlightsOn;
+    const k1 = eins({ x: VF.x, y: VF.y, h: VF.h }, vfAutoLicht(l1) >= 0.95 && !VF.hubschrauber && !VF.flieger, u.sw1);
+    const o2 = VF.p2 && VF.p2.s;
+    const l2 = typeof headlightsOn2 === 'undefined' ? true : !!headlightsOn2;
+    const k2 = eins(o2 && typeof o2.x === 'number' ? o2 : null, l2 && !VF.hubschrauber && !VF.flieger, u.sw2);
+    gl.uniform2f(u.swK, k1, k2);
+    // Leuchtweite (m bis halbe Helligkeit) -> Kehrwert in Einheiten fuer den Shader.
+    if (u.swW) gl.uniform2f(u.swW, 1 / (vfLeuchtweite() * VF_EINHEITEN_JE_M), 1 / (VF_LEUCHTWEITE_VORGABE * VF_EINHEITEN_JE_M));
+  }
+  // Gnen54 (23.12.2026): "Ist der Lichtkegel in der Hoehe verstellbar? ... lieber gleich als Regler. Das wird vom
+  // Fahrzeug abhaengig sein, siehe Onboard-Kamera (Sitzeinstellung)." Leuchtweite je Auto in m bis zur halben Helligkeit
+  // (tief eingestellt = kurz und nah hell, hoch = weit). Vorgabe aus auto.json "scheinwerfer": {"weite": m}, sonst 23 m.
+  // Regler im Feld Sitzposition; Spieler 2 faehrt mit der Vorgabe.
+  const VF_LEUCHTWEITE_STORE = 'omegasim-vf-leuchtweite', VF_LEUCHTWEITE_VORGABE = 23, VF_LEUCHTWEITE_GRENZEN = [8, 60, 1];
+  var vfLeuchtweiteDaten = null;
+  function vfLeuchtweiteAlle() {
+    if (!vfLeuchtweiteDaten) {
+      try { vfLeuchtweiteDaten = JSON.parse(localStorage.getItem(VF_LEUCHTWEITE_STORE) || '{}'); } catch (e) { vfLeuchtweiteDaten = null; }
+      if (!vfLeuchtweiteDaten || typeof vfLeuchtweiteDaten !== 'object' || Array.isArray(vfLeuchtweiteDaten)) vfLeuchtweiteDaten = {};
+    }
+    return vfLeuchtweiteDaten;
+  }
+  function vfLeuchtweiteWerk() {
+    const sw = VF.modell && VF.modell.meta && VF.modell.meta.scheinwerfer;
+    return sw && Number.isFinite(+sw.weite) ? Math.max(VF_LEUCHTWEITE_GRENZEN[0], Math.min(VF_LEUCHTWEITE_GRENZEN[1], +sw.weite)) : VF_LEUCHTWEITE_VORGABE;
+  }
+  function vfLeuchtweite(auto) {
+    const v = vfLeuchtweiteAlle()[auto || vfAutoWahl()];
+    return Number.isFinite(+v) && v !== null ? Math.max(VF_LEUCHTWEITE_GRENZEN[0], Math.min(VF_LEUCHTWEITE_GRENZEN[1], +v)) : vfLeuchtweiteWerk();
+  }
+  function vfLeuchtweiteSetzen(m, auto) {
+    const alle = vfLeuchtweiteAlle(), key = auto || vfAutoWahl();
+    if (m === null || Math.abs(m - vfLeuchtweiteWerk()) < 0.5) delete alle[key]; else alle[key] = Math.round(m);
+    try { localStorage.setItem(VF_LEUCHTWEITE_STORE, JSON.stringify(alle)); } catch (e) { /* nur diese Fahrt */ }
+  }
   const VF_HP = '#ifdef GL_FRAGMENT_PRECISION_HIGH\n#define HP highp\n#else\n#define HP mediump\n#endif\n';
   // v1.7.116: ultra = Quality-Programm mit Ultra-Teil (60m-material.js). Kompiliert er nicht, wie bisher ohne.
   function vfProgrammFlaeche(gl, qual, ultra) {
@@ -1338,8 +1405,8 @@
     if (!qual) {
       gl.attachShader(p, vfShader(gl, gl.VERTEX_SHADER,
         'attribute vec3 p; attribute vec2 uv; attribute vec3 c; uniform mat4 m; uniform vec3 auge; uniform float glanz; uniform float studio;'
-        + 'varying vec2 vuv; varying vec3 vc; varying float vd; varying float vg; varying float vsd;'
-        + 'void main(){ gl_Position = m * vec4(p, 1.0); vuv = uv; vc = c; vd = gl_Position.w;'
+        + 'varying vec2 vuv; varying vec3 vc; varying float vd; varying float vg; varying float vsd;' + VF_SW_VERT_DEKL
+        + 'void main(){ gl_Position = m * vec4(p, 1.0); vuv = uv; vc = c; vd = gl_Position.w;' + VF_SW_VERT
         + ' vec3 vn_ = normalize(auge - p); float e = 1.0 - max(vn_.y, 0.0);'
         // v1.8.197: lokaler kuehlweisser Wandfenster-Glanzfleck (4 Waende mit Fensterluecken) auf Satin-Kunststoff und Eiche
         + ' float wx_ = abs(-vn_.x * 0.81 + vn_.z * 0.59), wz_ = abs(vn_.x * 0.59 + vn_.z * 0.81);'
@@ -1348,8 +1415,8 @@
         + ' vec2 dd_ = p.xz - auge.xz; vsd = max(dot(dd_, vec2(0.8137, 0.5812)), 0.0) * inversesqrt(dot(dd_, dd_) + 0.0001);' + '}'));
       gl.attachShader(p, vfShader(gl, gl.FRAGMENT_SHADER,
         'precision mediump float;\n#ifdef GL_FRAGMENT_PRECISION_HIGH\nvarying highp vec2 vuv;\n#else\nvarying vec2 vuv;\n#endif\n'
-        + 'varying vec3 vc; varying float vd; varying float vg; varying float vsd; uniform sampler2D tx; uniform vec3 nebel; uniform vec3 dunst; uniform vec3 sonne;'
-        + 'void main(){ vec4 t = vuv.y < -0.5 ? vec4(0.93, 0.93, 0.94, 1.0) : texture2D(tx, vuv); vec3 c = (t.rgb * vc + vec3(0.86, 0.91, 0.98) * (vg * t.a)) * sonne;'
+        + 'varying vec3 vc; varying float vd; varying float vg; varying float vsd; uniform sampler2D tx; uniform vec3 nebel; uniform vec3 dunst; uniform vec3 sonne;' + VF_SW_FRAG_DEKL
+        + 'void main(){ vec4 t = vuv.y < -0.5 ? vec4(0.93, 0.93, 0.94, 1.0) : texture2D(tx, vuv); vec3 c = (t.rgb * vc + vec3(0.86, 0.91, 0.98) * (vg * t.a)) * sonne;' + VF_SW_FRAG
         + ' float f = ' + vfNebelF() + '; gl_FragColor = vec4(mix(c, mix(nebel, dunst, vsd * vsd), f), 1.0); }'));
     } else {
       // Quality. Blickvektor und Schattenkoordinaten entstehen im Vertexshader (dort immer highp) und
@@ -1358,12 +1425,12 @@
       // Licht: Boden waagerecht, Sonne (0.35, 0.9, 0.25) normiert -> N.L = 0.9022 (fest, eingesetzt).
       gl.attachShader(p, vfShader(gl, gl.VERTEX_SHADER,
         'attribute vec3 p; attribute vec2 uv; attribute vec3 c; uniform mat4 m; uniform mat4 schM; uniform vec3 auge; uniform vec4 lmB;'
-        + 'varying vec2 vuv; varying vec3 vc; varying float vd; varying vec3 vv; varying vec3 vsp; varying float vsd; varying vec2 vlm; varying vec2 vwp;'
-        + 'void main(){ gl_Position = m * vec4(p, 1.0); vuv = uv; vc = c; vd = gl_Position.w; vv = auge - p; vlm = (p.xz - lmB.xy) * lmB.zw; vwp = p.xz;'
+        + 'varying vec2 vuv; varying vec3 vc; varying float vd; varying vec3 vv; varying vec3 vsp; varying float vsd; varying vec2 vlm; varying vec2 vwp;' + VF_SW_VERT_DEKL
+        + 'void main(){ gl_Position = m * vec4(p, 1.0); vuv = uv; vc = c; vd = gl_Position.w; vv = auge - p; vlm = (p.xz - lmB.xy) * lmB.zw; vwp = p.xz;' + VF_SW_VERT
         + ' vsp = (schM * vec4(p, 1.0)).xyz * 0.5 + 0.5;' + ' vec2 dd_ = p.xz - auge.xz; vsd = max(dot(dd_, vec2(0.8137, 0.5812)), 0.0) * inversesqrt(dot(dd_, dd_) + 0.0001);' + '}'));
       gl.attachShader(p, vfShader(gl, gl.FRAGMENT_SHADER,
         (ULT ? '#extension GL_OES_standard_derivatives : enable' + NL : '') + 'precision mediump float;\n' + VF_HP
-        + 'varying HP vec2 vuv; varying HP vec3 vsp; varying vec3 vc; varying float vd; varying vec3 vv; varying float vsd; uniform vec3 dunst;'
+        + 'varying HP vec2 vuv; varying HP vec3 vsp; varying vec3 vc; varying float vd; varying vec3 vv; varying float vsd; uniform vec3 dunst;' + VF_SW_FRAG_DEKL
         + (ULT ? 'varying HP vec2 vlm; uniform sampler2D lm; uniform float lmAn;'
         // v1.7.26 (Ultra): Wolkenschatten (Wertrauschen, zieht mit der Zeit) und nasse Fahrbahn.
         + 'varying HP vec2 vwp; uniform float nass; uniform float wzeit;'
@@ -1414,6 +1481,7 @@
         // max(0): das Relief zieht an dunklen Fugen unter 0, und filmic(x < 0) kippt einzelne Kanaele
         // auf 0 oder 1 (lila Linien am Boden in 1.3.124-1.3.131).
         + (ULT ? VF_ULTRA_FLAECHE_TON : ' c = foto(pow(filmic(max(c, vec3(0.0)) * belichtung), vec3(1.0/2.2))) * sonne;')
+        + vfSwFrag(ULT ? 't.rgb * vc * (1.0 - dunkel)' : 't.rgb * vc * (1.0 - qb.x)')
         + ' if (schatt > 0.5 && vsp.x > 0.0 && vsp.x < 1.0 && vsp.y > 0.0 && vsp.y < 1.0 && vsp.z > 0.0 && vsp.z <= 1.0) {'
         + '   HP float b = vsp.z - bias;'
         // v1.7.78 GEMELDET: "einige Schatten sind noch eckig ... sie duerfen verschwommen sein, aber bitte nicht kantig, und
@@ -1426,7 +1494,7 @@
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
     const u = {};
     ['m', 'auge', 'glanz', 'tx', 'nebel', 'dunst', 'sonne', 'sch', 'schM', 'schatt', 'belichtung', 'bump', 'bias', 'biasPixel', 'lm', 'lmAn', 'lmB', 'nass', 'wzeit', 'qb', 'studio', 'boxAn', 'fotoGlanzA',
-      'nmTx', 'nmAn', 'umwU', 'umwUAn', 'boxMin', 'boxMax', 'umwOrt', 'ueberK', 'abnutz', 'falten', 'staubTx', 'staubBox', 'staubZeit', 'staub', 'dunkel'].forEach((k) => { u[k] = gl.getUniformLocation(p, k); });
+      'nmTx', 'nmAn', 'umwU', 'umwUAn', 'boxMin', 'boxMax', 'umwOrt', 'ueberK', 'abnutz', 'falten', 'staubTx', 'staubBox', 'staubZeit', 'staub', 'dunkel', 'sw1', 'sw2', 'swK', 'swW'].forEach((k) => { u[k] = gl.getUniformLocation(p, k); });
     return { p, u, qual: !!qual, ultra: ULT, ap: gl.getAttribLocation(p, 'p'), auv: gl.getAttribLocation(p, 'uv'), ac: gl.getAttribLocation(p, 'c') };
   }
   // Letzter Rueckfall, wenn kein Flaechenshader kompiliert: das einfache Eckfarben-Programm (VF.prog)
@@ -5124,6 +5192,7 @@
     if (u.dunst) { const d = (typeof VF !== 'undefined' && VF && VF.rallye && VF.rallye.fogCol) ? VF.rallye.fogCol : (VF.dunstF || z.horizont); gl.uniform3f(u.dunst, d[0], d[1], d[2]); }
     if (u.aug && VF.augeJetzt) gl.uniform3f(u.aug, VF.augeJetzt[0], VF.augeJetzt[1], VF.augeJetzt[2]);
     if (u.sonne) gl.uniform3f(u.sonne, z.sonne[0], z.sonne[1], z.sonne[2]);
+    if (u.swK) vfSwSetzen(gl, u);   // v2.0.31: echte Scheinwerfer
     // v1.5: Lackreflexe (Modell-Shader Quality) spiegeln denselben Himmel.
     if (u.horizont) gl.uniform3f(u.horizont, z.horizont[0], z.horizont[1], z.horizont[2]);
     if (u.zenit) gl.uniform3f(u.zenit, z.zenit[0], z.zenit[1], z.zenit[2]);
@@ -7666,30 +7735,30 @@
     if (!qual) {
       gl.attachShader(p, vfShader(gl, gl.VERTEX_SHADER,
         'attribute vec3 p; attribute vec3 n; attribute vec2 uv; uniform mat4 m; uniform mat4 w; uniform mat3 nm;'
-        + 'uniform vec3 aug; varying vec2 vuv; varying vec3 vn; varying float vd; varying float vsd; varying vec3 vlp;'
-        + 'void main(){ vec4 q = w * vec4(p, 1.0); gl_Position = m * q; vuv = uv; vn = nm * n; vd = gl_Position.w; vlp = p;' + ' vec2 dd_ = q.xz - aug.xz; vsd = max(dot(dd_, vec2(0.8137, 0.5812)), 0.0) * inversesqrt(dot(dd_, dd_) + 0.0001);' + '}'));
+        + 'uniform vec3 aug; varying vec2 vuv; varying vec3 vn; varying float vd; varying float vsd; varying vec3 vlp;' + VF_SW_VERT_OBJ_DEKL
+        + 'void main(){ vec4 q = w * vec4(p, 1.0); gl_Position = m * q; vuv = uv; vn = nm * n; vd = gl_Position.w; vlp = p;' + vfSwVertObj('q') + ' vec2 dd_ = q.xz - aug.xz; vsd = max(dot(dd_, vec2(0.8137, 0.5812)), 0.0) * inversesqrt(dot(dd_, dd_) + 0.0001);' + '}'));
       gl.attachShader(p, vfShader(gl, gl.FRAGMENT_SHADER,
         'precision mediump float; varying vec2 vuv; varying vec3 vn; varying float vd; varying float vsd; varying vec3 vlp; uniform vec3 dunst; uniform vec4 uVrCut;'
-        + 'uniform sampler2D tx; uniform vec3 tint; uniform float emis; uniform float alpha; uniform float am; uniform float licht; uniform vec3 nebel; uniform float lack; uniform vec3 sonne; uniform float glas;'
+        + 'uniform sampler2D tx; uniform vec3 tint; uniform float emis; uniform float alpha; uniform float am; uniform float licht; uniform vec3 nebel; uniform float lack; uniform vec3 sonne; uniform float glas;' + VF_SW_FRAG_DEKL + 'varying vec3 vL1; varying vec3 vL2;'
         + 'void main(){ if (uVrCut.w > 0.5 && vlp.y > uVrCut.y && vlp.z > uVrCut.x && vlp.z < uVrCut.z) discard; vec4 t = texture2D(tx, vuv); vec3 tb = mix(t.rgb, vec3(min(dot(t.rgb, vec3(0.299, 0.587, 0.114)) * 1.7, 0.62)), lack); vec3 N = normalize(vn);'
         + ' float opakG = step(1.5, am), amK = clamp(am * (1.0 - opakG), 0.0, 1.0);'
         + ' if (opakG > 0.5) { if (N.y < -0.15) N = -N; float tMx = max(t.r, max(t.g, t.b)); float beh = max(1.0 - smoothstep(0.05, 0.13, tMx), smoothstep(0.14, 0.30, t.r - max(t.g, t.b))); tb = mix(vec3(0.36, 0.40, 0.46), t.rgb, beh); }'
         + ' float d = max(dot(N, normalize(vec3(0.35, 0.9, 0.25))), 0.0); float s = pow(max(dot(N, normalize(vec3(0.28, 0.84, -0.46))), 0.0), 24.0);'
         + ' float l = mix(1.0, 0.38 + 0.68 * d + 0.08 * max(-N.y, 0.0), licht); vec3 c = tb * tint * l * sonne + tint * (emis * (0.45 + 0.55 * max(tb.r, max(tb.g, tb.b)))) + vec3(s * 0.32 * licht) * sonne;'
         // v1.8.203: Original-Scheiben (opakG = 1) seidenmatt hellgrau-blaeulich wie Foto Image 5/6; durchsichtige Scheiben glattes Glas
-        + ' c += (vec3(0.46, 0.56, 0.70) * (0.10 + 0.24 * max(N.y, 0.0)) * (1.0 - 0.55 * opakG) + vec3(pow(s, 4.0) * 0.45 * (1.0 - opakG) + s * 0.16 * opakG)) * glas * sonne;'
+        + ' c += (vec3(0.46, 0.56, 0.70) * (0.10 + 0.24 * max(N.y, 0.0)) * (1.0 - 0.55 * opakG) + vec3(pow(s, 4.0) * 0.45 * (1.0 - opakG) + s * 0.16 * opakG)) * glas * sonne;' + VF_SW_FRAG_OBJ
         + ' float f = ' + vfNebelF() + '; gl_FragColor = vec4(mix(c, mix(nebel, dunst, vsd * vsd), f), mix(alpha, alpha * t.a, amK)); }'));
     } else {
       gl.attachShader(p, vfShader(gl, gl.VERTEX_SHADER,
         'attribute vec3 p; attribute vec3 n; attribute vec2 uv; uniform mat4 m; uniform mat4 w; uniform mat3 nm; uniform mat4 schM; uniform vec3 auge;'
-        + 'varying vec2 vuv; varying vec3 vn; varying float vd; varying vec3 vv; varying vec3 vsp; varying float vsd; varying float vhy; varying vec3 vlp;'
+        + 'varying vec2 vuv; varying vec3 vn; varying float vd; varying vec3 vv; varying vec3 vsp; varying float vsd; varying float vhy; varying vec3 vlp;' + VF_SW_VERT_OBJ_DEKL
         + (ULT ? 'varying highp vec3 vwq;' : '')
-        + 'void main(){ vec4 q = w * vec4(p, 1.0); gl_Position = m * q; vuv = uv; vn = nm * n; vd = gl_Position.w; vlp = p;' + (ULT ? ' vwq = q.xyz;' : '')
+        + 'void main(){ vec4 q = w * vec4(p, 1.0); gl_Position = m * q; vuv = uv; vn = nm * n; vd = gl_Position.w; vlp = p;' + vfSwVertObj('q') + (ULT ? ' vwq = q.xyz;' : '')
         + ' vhy = p.y; vv = auge - q.xyz; vsp = (schM * q).xyz * 0.5 + 0.5;' + ' vec2 dd_ = q.xz - auge.xz; vsd = max(dot(dd_, vec2(0.8137, 0.5812)), 0.0) * inversesqrt(dot(dd_, dd_) + 0.0001);' + '}'));
       gl.attachShader(p, vfShader(gl, gl.FRAGMENT_SHADER,
         '#ifdef GL_OES_standard_derivatives\n#extension GL_OES_standard_derivatives : enable\n#endif\n'
         + 'precision mediump float;\n' + VF_HP
-        + 'varying vec2 vuv; varying vec3 vn; varying float vd; varying vec3 vv; varying HP vec3 vsp; varying float vsd; varying vec3 vlp; uniform vec3 dunst; uniform vec4 uVrCut;'
+        + 'varying vec2 vuv; varying vec3 vn; varying float vd; varying vec3 vv; varying HP vec3 vsp; varying float vsd; varying vec3 vlp; uniform vec3 dunst; uniform vec4 uVrCut;' + VF_SW_FRAG_DEKL + 'varying vec3 vL1; varying vec3 vL2;'
         + 'uniform samplerCube umw; uniform float umwAn; uniform float dreck; uniform float nass; varying float vhy;'
         + 'uniform sampler2D tx; uniform vec3 tint; uniform float emis; uniform float alpha; uniform float am; uniform float licht; uniform vec3 nebel;'
         + 'uniform float klar; uniform float glas; uniform sampler2D sch; uniform float schatt; uniform HP float bias; uniform HP float biasPixel; uniform float lack; uniform vec3 sonne;'
@@ -7735,6 +7804,7 @@
         + '   c += env * glas * (frG * mix(1.0, mix(0.50, 0.26, opakG), studio)) + vec3(0.80, 0.89, 1.0) * (gw1 * mix(0.75, 0.38, opakG) * frG * glas) + vec3((pow(rv, 140.0) * 0.18 * (1.0 - studio) * (1.0 - opakG) + pow(rv, 26.0) * 0.11 * opakG) * glas * licht); }'
         + (ULT ? ' { vec3 cl = c * 1.05; c = foto(pow(filmic(cl), vec3(1.0/2.2))) + max(cl - vec3(2.0), vec3(0.0)) * ueberK; }'
                : ' c = foto(pow(filmic(c * 1.05), vec3(1.0/2.2)));')   // v1.7.78: Fotolook wie der Boden
+        + VF_SW_FRAG_OBJ
         // v1.5.158 (Review): Die Kerngroesse k VOR der Verzweigung (fwidth ist in einer ungleichmaessigen Verzweigung
         // undefiniert) und auf hoechstens 2 Texel begrenzt (sonst greift der Kern weit in die Karte: falscher Eigenschatten).
         // Die Direktiven stehen auf eigenen Zeilen - bis 1.5.157 standen #ifdef/#endif mitten in einer Zeile, der Shader
@@ -7761,7 +7831,7 @@
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
     const u = {};
     ['m', 'w', 'nm', 'tx', 'tint', 'emis', 'alpha', 'am', 'licht', 'nebel', 'sonne', 'horizont', 'zenit', 'auge', 'klar', 'glas', 'sch', 'schM', 'schatt', 'bias', 'biasPixel', 'lack', 'dunst', 'aug', 'umw', 'umwAn', 'dreck', 'nass', 'studio', 'uVrCut',
-      'fzM', 'fzT', 'fzN', 'fzHH', 'fzAnz', 'fzFarbe', 'ueberK', 'umwSchaerfe', 'boxMin', 'boxMax', 'umwOrt', 'boxAn'].forEach((k) => { u[k] = gl.getUniformLocation(p, k); });
+      'fzM', 'fzT', 'fzN', 'fzHH', 'fzAnz', 'fzFarbe', 'ueberK', 'umwSchaerfe', 'boxMin', 'boxMax', 'umwOrt', 'boxAn', 'sw1', 'sw2', 'swK', 'swW'].forEach((k) => { u[k] = gl.getUniformLocation(p, k); });
     // Feste Zwischenspeicher fuer die Matrizen je Teil (keine Float32Array je Teil und Bild).
     return { p, u, qual: !!qual, ultra: ULT, f16: new Float32Array(16), f9: new Float32Array(9), pv: new Float32Array(16), schM: new Float32Array(16),
              ap: gl.getAttribLocation(p, 'p'), an: gl.getAttribLocation(p, 'n'), auv: gl.getAttribLocation(p, 'uv') };
@@ -12600,6 +12670,20 @@
       r.addEventListener('change', () => r.blur());
       p.appendChild(z);
     }
+    {
+      // Gnen54 (23.12.2026): Leuchtweite der Scheinwerfer, gilt fuer das Auto (alle Kameras).
+      const z = document.createElement('label'), G = VF_LEUCHTWEITE_GRENZEN;
+      z.className = 'vf-sitz-licht';
+      z.innerHTML = '<span></span><input type="range"><b></b>';
+      z.querySelector('span').textContent = t('Leuchtweite (Auto)');
+      const r = z.querySelector('input'), b = z.querySelector('b');
+      r.min = G[0]; r.max = G[1]; r.step = G[2]; r.value = vfLeuchtweite();
+      r.dataset.sitz = 'leuchtweite'; r.setAttribute('aria-label', t('Leuchtweite (Auto)'));
+      b.textContent = Math.round(+r.value) + ' m';
+      r.addEventListener('input', () => { vfLeuchtweiteSetzen(+r.value); b.textContent = Math.round(+r.value) + ' m'; });
+      r.addEventListener('change', () => r.blur());
+      p.appendChild(z);
+    }
     const ab = document.createElement('button');
     ab.type = 'button'; ab.className = 'vf-sitz-werk'; ab.textContent = t('Zurück auf Vorgabe');
     ab.addEventListener('click', () => { vfSitzSetzen(id, VF_SITZ_NULL); vfSitzPanelFuellen(); });
@@ -13216,7 +13300,9 @@
         const vorn = d.laenge / 2 + zSp, weit = 11 + 13 * nl, breit = 2.8 + 2.4 * nl;
         const kegel = [[0.85, 0.02, vorn, 0.25, 0.5], [-0.85, 0.02, vorn, 0.75, 0.5], [-breit, 0.02, vorn + weit, 1, 1], [breit, 0.02, vorn + weit, 0, 1]]
           .map((p) => ort(lage, p).concat(p.slice(3)));
-        setze(VF_EINS, [0.84, 0.92, 1.0], 0, (0.18 * nl + 0.08 * nassK) * (arL ? arL.kegel : 1), 1, 0, 0, 0);
+        // v2.0.31: Boden wird jetzt echt beleuchtet (vfSwSetzen); der Fleck bleibt nur als schwacher Dunst in der Luft.
+        const echtSw = VF.flaeche && VF.flaeche.prog && !VF.flaeche.prog.einfach && !VF.rallye;
+        setze(VF_EINS, [0.84, 0.92, 1.0], 0, (0.18 * nl + 0.08 * nassK) * (echtSw ? 0.3 : 1) * (arL ? arL.kegel : 1), 1, 0, 0, 0);
         flaeche([kegel[0], kegel[1], kegel[2], kegel[0], kegel[2], kegel[3]], M.glanz);
       }
       if (vorSicht > 0.01) {

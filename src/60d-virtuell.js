@@ -1901,8 +1901,15 @@
     }
     // 28.11. (BESTELLT Gnen54, Toernerschleife V3): weitere Markierungen aus der DXF - Linienzuege mit Farbe,
     // wahlweise gestrichelt ("strich": [an, aus] in Einheiten), z. B. Boxen und Ein-/Ausfahrt der Gasse.
-    if (!ohneLin && VF.frei && VF.frei.markierungen) {
+    // 19.12.2026 (Gnen54): Markierungen mit immer: true (Boxenfelder) auch bei ohneLinien.
+    // 22.12.2026 (Gravel Park): auf Raster-Strecken kein Randstreifen (die Kanten liefert das Druckbild) - im Rand-Puffer
+    // bleiben nur die Markierungen (Boxenfelder).
+    if (VF.frei && VF.frei.raster) rand.length = 0;
+    if (VF.frei && VF.frei.markierungen) {
       for (const mk of VF.frei.markierungen) {
+        if (ohneLin && !mk.immer) continue;
+        // 19.12.2026: Boxenfelder (immer) liegen auf dem Druckbild (Matte 0,08 hoch) - darueber zeichnen, sonst verdeckt
+        const yM = mk.immer ? 0.12 : 0.013;
         const P = mk.pts || [], hb = (mk.b || 0.37) / 2, fb = mk.farbe || [1, 1, 1];
         if (P.length < 2) continue;
         if (mk.streifen) {
@@ -1910,19 +1917,19 @@
           vfStreifenBand(rand, P, hb, um, fb, mk.farbe2 || [1, 1, 1], mk.streifen, echt, pts);
           continue;
         }
-        if (!mk.strich) { vfBand(rand, P, hb, 0.013, um, fb); continue; }
+        if (!mk.strich) { vfBand(rand, P, hb, yM, um, fb); continue; }
         const an = mk.strich[0] || 2, aus = mk.strich[1] || 2;
         let zug = [P[0].slice(0, 2)], rest = an, zeichnen = true;
         for (let i = 1; i < P.length; i++) {
           let a = P[i - 1], b = P[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]), pos = 0;
           while (l - pos > rest) {
             pos += rest; const q = [a[0] + (b[0] - a[0]) * pos / l, a[1] + (b[1] - a[1]) * pos / l];
-            if (zeichnen) { zug.push(q); if (zug.length > 1) vfBand(rand, zug, hb, 0.013, um, fb); }
+            if (zeichnen) { zug.push(q); if (zug.length > 1) vfBand(rand, zug, hb, yM, um, fb); }
             zeichnen = !zeichnen; rest = zeichnen ? an : aus; zug = [q];
           }
           rest -= l - pos; if (zeichnen) zug.push([b[0], b[1]]);
         }
-        if (zeichnen && zug.length > 1) vfBand(rand, zug, hb, 0.013, um, fb);
+        if (zeichnen && zug.length > 1) vfBand(rand, zug, hb, yM, um, fb);
       }
     }
     // 28.11. (BESTELLT Gnen54): gefuellte Flaechen aus der DXF, z. B. der Pfeil an der Boxeneinfahrt (V3)
@@ -1935,7 +1942,7 @@
     }
     // "PIT" als Schrift auf der Fahrbahn vor der Boxeneinfahrt freier Strecken (aus dem Fork gnen54, wie auf der
     // Original-Rennrollstrecke - nach einer engen Kurve verpasst man die Einfahrt sonst leicht).
-    if (tiles[0] && tiles[0].frei) vfPitSchrift(rand, pts, nrm, bucht, (tiles.find((x) => x && x.seite) || {}).seite || -1, half, 4 / VF_RAND_B);
+    if (tiles[0] && tiles[0].frei && !(VF.frei && VF.frei.raster)) vfPitSchrift(rand, pts, nrm, bucht, (tiles.find((x) => x && x.seite) || {}).seite || -1, half, 4 / VF_RAND_B);
     return { strasse, rand, karussell, bruecke, teile: teile.length };
   }
   // Liegt ein Kartenpunkt q in der Boxengasse (Dreiecke aus der DXF)? Aus PR 4 von gnen54: fuer Ein- und Ausfahrt,
@@ -2128,14 +2135,31 @@
       // v1.8.210: Durchgehendes Welt-UV-Gitter ohne Dielenversatz, ohne Zufallsspiegelung und ohne Helligkeitssprung je Kachel ->
       // gemeinsame Kanten benachbarter Vierecke haben identische (x, z, u, v, r, g, b), keinerlei Schnittlinien mehr.
       const su = 1 / (2 * L), sv = 1 / B, hl = 0.94;
+      // 23.12.2026 (Gnen54, Gravel Park): in der Senke am Start fein geteilt und abgesenkt (vfGpBodenY).
+      const gpS = typeof vfGpSenke === 'function' ? vfGpSenke() : null;
       const ecke = (px, pz) => {
         const [hh, gg] = vfRasenFleck(px, pz), m = hl * (1 + 0.13 * hh);
-        return [px, y, pz, (px - x0) * su, (pz - z0) * sv, m * (1 + 0.07 * gg), m, m * (1 - 0.10 * gg)];
+        const yy = gpS && px >= gpS.x0 && px <= gpS.x1 && pz >= gpS.y0 && pz <= gpS.y1 ? vfGpBodenY(px, pz, y) : y;
+        return [px, yy, pz, (px - x0) * su, (pz - z0) * sv, m * (1 + 0.07 * gg), m, m * (1 - 0.10 * gg)];
       };
       for (let z = z0; z < z1; z += B) {
         for (let x = x0; x < x1; x += L) {
-          const e0 = ecke(x, z), e1 = ecke(x + L, z), e2 = ecke(x + L, z + B), e3 = ecke(x, z + B);
-          for (const q of [e0, e1, e2, e0, e2, e3]) a.push(...q);
+          const quad = (xa, za, xb, zb) => {
+            if (!(xb > xa && zb > za)) return;
+            const e0 = ecke(xa, za), e1 = ecke(xb, za), e2 = ecke(xb, zb), e3 = ecke(xa, zb);
+            for (const q of [e0, e1, e2, e0, e2, e3]) a.push(...q);
+          };
+          if (gpS && x < gpS.x1 && x + L > gpS.x0 && z < gpS.y1 && z + B > gpS.y0) {
+            // Kachel in Streifen: Senkenrechteck in Zellen von ~1 Einheit, der Rest als grobe Vierecke
+            const xs = [x, Math.max(x, gpS.x0), Math.min(x + L, gpS.x1), x + L], zs = [z, Math.max(z, gpS.y0), Math.min(z + B, gpS.y1), z + B];
+            for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) {
+              if (i === 1 && j === 1) {
+                const nx = Math.max(1, Math.ceil(xs[2] - xs[1])), nz = Math.max(1, Math.ceil(zs[2] - zs[1]));
+                const dx = (xs[2] - xs[1]) / nx, dz = (zs[2] - zs[1]) / nz;
+                for (let b = 0; b < nz; b++) for (let c = 0; c < nx; c++) quad(xs[1] + c * dx, zs[1] + b * dz, xs[1] + (c + 1) * dx, zs[1] + (b + 1) * dz);
+              } else quad(xs[i], zs[j], xs[i + 1], zs[j + 1]);
+            }
+          } else quad(x, z, x + L, z + B);
           stuecke++;
         }
       }
@@ -2883,6 +2907,7 @@
     toerner3matte: { pfad: 'img/strecken/toerner3matte/', basis: 'szene' },
     indeqmatte: { pfad: 'img/strecken/indeqmatte/', basis: 'szene' },
     indeqbrmatte: { pfad: 'img/strecken/indeqbrmatte/', basis: 'szene' },
+    gravelparkmatte: { pfad: 'img/strecken/gravelparkmatte/', basis: 'szene' },   // 22.12.2026 InDeQ Gravel Park (Gnen54)
     flugszene: { pfad: 'img/strecken/flugplatz/', basis: 'szene' },
     reifen: { pfad: 'img/deko/reifen/', basis: 'modell' },
     // v1.9.84: 8 Blender 1:50 Miniatur-Props fuer den waehlbaren Rollrennstrecken-Teppich
@@ -3050,8 +3075,8 @@
     }
     if (!vfKmodellP[id]) {
       vfKmodellP[id] = Promise.all([
-        fetch(K.pfad + K.basis + '.json').then((r) => { if (!r.ok) throw new Error(K.basis + '.json ' + r.status); return r.json(); }),
-        fetch(K.pfad + K.basis + '.bin').then((r) => { if (!r.ok) throw new Error(K.basis + '.bin ' + r.status); return r.arrayBuffer(); }),
+        fetch(K.pfad + K.basis + '.json', { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(K.basis + '.json ' + r.status); return r.json(); }),
+        fetch(K.pfad + K.basis + '.bin', { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(K.basis + '.bin ' + r.status); return r.arrayBuffer(); }),
       ]).then(([meta, bin]) => {
         const texturen = meta.texturen || [{ datei: K.basis + '.png', wdh: false }];
         const teileRoh = meta.teile.map((T, i) => Object.assign({ variante: i, tex: 0 }, T));   // Format 1: jeder Baum eine Variante
@@ -3509,7 +3534,10 @@
     const flachVorrang = vfRandFlach() && !VF.frei && !VF.gel;
     const mBahn = F.echt && VF_MATERIAL.echtBahn ? VF_MATERIAL.echtBahn : VF_MATERIAL.bahn;
     if (flachVorrang) { gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -4); }
-    if (F.strasse && F.strasse.n) zeichne(F.strasse, F.txBahn, F.glanzBahn || 0.16, F.bahnQ ? VF_BUMP_BAHN * VF_QUAL_BAHN.bump : (F.echt ? VF_BUMP_BAHN * 0.45 : VF_BUMP_BAHN), nmK.bahn, mBahn.abnutz, mBahn.staub, mBahn.dunkel, F.bahnQ);   // v1.7.34 / v1.8.214: Glanz und Material je Fahrbahnart
+    // 22.12.2026 (Gravel Park): die Bahn ist die DXF-Flaeche der Szene (Druckbild); das Band fester Breite (mit Randstreifen)
+    // ragte am Start ueber die Kante hinaus - auf Raster-Strecken weder Fahrbahn- noch Randband zeichnen.
+    const ohneBand = !!(VF.frei && VF.frei.raster);
+    if (!ohneBand && F.strasse && F.strasse.n) zeichne(F.strasse, F.txBahn, F.glanzBahn || 0.16, F.bahnQ ? VF_BUMP_BAHN * VF_QUAL_BAHN.bump : (F.echt ? VF_BUMP_BAHN * 0.45 : VF_BUMP_BAHN), nmK.bahn, mBahn.abnutz, mBahn.staub, mBahn.dunkel, F.bahnQ);   // v1.7.34 / v1.8.214: Glanz und Material je Fahrbahnart
     if (F.karussell && F.txKarussell) {
       const mKar = VF_MATERIAL.karussell || mBahn;
       zeichne(F.karussell, F.txKarussell, 0.045, VF_BUMP_BAHN * 0.65, nmK.karussell || null, mKar.abnutz, 0, 0, null);
@@ -3751,7 +3779,7 @@
     }
     // v1.8.70: echte Strecke - keine Bruecke, aber VF.hoehe gesetzt (leer), damit alle Stellen mit "VF.hoehe ? vfHz(...)" die
     // Gelaendehoehe nehmen (vfHz und vfHzSpieler fragen dann das Raster).
-    VF.hoehe = seg.length ? seg : (VF.gel ? [] : null);
+    VF.hoehe = seg.length ? seg : ((VF.gel || (VF.frei && VF.frei.relief)) ? [] : null);   // 23.12.2026: Gravel-Park-Relief
   }
   const VF_HZ_NULL = { z: 0, p: 0 };
   function vfHzSeg(sg, x, y, vor) {
@@ -3761,6 +3789,7 @@
   }
   function vfHz(x, y, h) {
     if (VF.rallye && typeof vfRallyeHz === 'function') return vfRallyeHz(x, y, h);
+    if (VF.frei && VF.frei.relief && typeof vfGpHz === 'function') return vfGpHz(x, y, h);   // 23.12.2026 Gravel Park
     if (VF.gel) return vfGelHz(x, y, h);   // v1.8.70: echte Strecke
     if (!VF.hoehe) return VF_HZ_NULL;
     const r = h * Math.PI / 180, fx = Math.sin(r), fy = -Math.cos(r);
@@ -3777,6 +3806,7 @@
   // Eigenes Auto: ueber den Bahnpunkt (auch quer stehend auf der Bruecke eindeutig).
   function vfHzSpieler() {
     if (VF.rallye && typeof vfRallyeHz === 'function') return vfRallyeHz(VF.x, VF.y, VF.h);
+    if (VF.frei && VF.frei.relief && typeof vfGpHz === 'function') return vfGpHz(VF.x, VF.y, VF.h);
     if (VF.gel) return vfGelHz(VF.x, VF.y, VF.h);   // v1.8.70: echte Strecke
     if (!VF.hoehe || !VF.pts) return VF_HZ_NULL;
     const i = VF.idx || 0, n = VF.pts.length;
@@ -4184,7 +4214,9 @@
   // Gnen54 (18.12.2026): Toernerschleifen 2.0, 2.0 Bruecke und V3 mit dem Druckbild der Matte, ohne Bauten
   // und ohne Boxenmauer (szene: *matte, keineBoxMauer), ohne die weissen Linien der DXF (ohneLinien).
   // Auf dem Steg ein Curb wie auf dem InDeQ-Ring: flache Platte (rattert, kerbPunkte) und runder Wulst (Hindernis), Endstuecke aus dem InDeQ-Ring.
-  const VF_STEG_CURB = { platte: 0.09, wulstB: 0.45, wulstH: 0.65, kurz: 0.6, farbe: [0.93, 0.93, 0.91] };
+  // 19.12.2026 GEMELDET (Gnen54): "Die Curbs ... sehen so zerrissen aus" - Platte lag nur 0,01 ueber dem Druckbild
+  // (Matte 0,08, Flimmern), jetzt 0,2; Stuecke an den Knicken auf Gehrung (Normale je Punkt gemittelt), keine Keile/Luecken.
+  const VF_STEG_CURB = { platte: 0.2, wulstB: 0.45, wulstH: 0.65, kurz: 0.6, farbe: [0.93, 0.93, 0.91] };
   function vfStegCurbBauen(tiles) {
     const steg = (tiles.find((x) => x && x.steg) || {}).steg;
     if (!steg || !steg.pts || steg.pts.length < 2) return null;
@@ -4197,11 +4229,20 @@
     const vier = (q, f) => { for (const i of [0, 1, 2, 0, 2, 3]) a.push(q[i][0], q[i][1], q[i][2], c[0] * f, c[1] * f, c[2] * f); };
     // Wulst: Halbrund aus 4 Facetten (Seiten dunkler, Kuppe hell)
     const prof = [[-1, 0], [-0.92, 0.55], [-0.5, 0.92], [0, 1], [0.5, 0.92], [0.92, 0.55], [1, 0]];
+    // Normale je Punkt: Mittel der beiden Nachbarstuecke, auf Gehrung verlaengert (hoechstens 1,5fach)
+    const NP = P.map((p, i) => {
+      const A = P[Math.max(0, i - 1)], B = P[Math.min(P.length - 1, i + 1)];
+      const sn = (u, v) => { const ex = v[0] - u[0], ey = v[1] - u[1], el = Math.hypot(ex, ey) || 1; return [-ey / el, ex / el]; };
+      const n1 = sn(A, p[0] === A[0] && p[1] === A[1] ? B : p), n2 = sn(p[0] === B[0] && p[1] === B[1] ? A : p, B);
+      let mx = n1[0] + n2[0], my = n1[1] + n2[1]; const ml = Math.hypot(mx, my) || 1; mx /= ml; my /= ml;
+      const k = Math.min(1.5, 1 / Math.max(0.2, mx * n1[0] + my * n1[1]));
+      return [mx * k, my * k];
+    });
     for (let i = 0; i + 1 < P.length; i++) {
       const p0 = P[i], p1 = P[i + 1], dx = p1[0] - p0[0], dy = p1[1] - p0[1], l = Math.hypot(dx, dy);
       if (l < 1e-6) continue;
-      const nx = -dy / l, ny = dx / l, y0 = C.platte;
-      const q = (p, d, y) => [p[0] + nx * d, y, p[1] + ny * d], qw = (p, d, y) => q(p, d + wq, y);
+      const nx = -dy / l, ny = dx / l, y0 = C.platte, N0 = NP[i], N1 = NP[i + 1];
+      const q = (p, d, y) => { const N = p === p0 ? N0 : N1; return [p[0] + N[0] * d, y, p[1] + N[1] * d]; }, qw = (p, d, y) => q(p, d + wq, y);
       vier([q(p0, -hb, y0), q(p1, -hb, y0), q(p1, hb, y0), q(p0, hb, y0)], 0.97);                 // Platte oben
       for (const sg of [-1, 1]) vier([q(p0, sg * hb, 0), q(p1, sg * hb, 0), q(p1, sg * hb, y0), q(p0, sg * hb, y0)], 0.8);   // Plattenkanten
       for (let k = 0; k + 1 < prof.length; k++) {
@@ -4258,6 +4299,11 @@
     // v1.8.270 BESTELLT: "Dafuer jetzt nordschleife einbauen"
     // Nuerburgring Nordschleife (20,7 km, ~283 m Hoehenunterschied, Karussell & Mini-Karussell Steilkurven) aus OSM Relation 38566 & EU-DEM 25 m.
     nordschleife: { name: 'Nürburgring Nordschleife (WIP)', pfad: 'img/strecken/nordschleife.json', szene: 'nordszene', baeume: 'osm', baumMax: 5600, himmel: 'baeume', fern: 9500, nebel: 3.0, massstab: 1.845 },
+    // 22.12.2026 BESTELLT (Gnen54): InDeQ Gravel Park - Mischung aus Asphalt und festem Sand, Layout aus der DXF (unterschiedlich
+    // breit: Raster statt fester Bahnbreite), Start an den Pollern mit Startampel auf dem mittleren Poller (60k4-gravelpark.js).
+    // Eigene Matte aus OmegaSim-Texturen, Bau: tools/strecken/gravelpark_bau.py.
+    gravelpark: { name: 'InDeQ Gravel Park', pfad: 'img/strecken/gravelpark.json', szene: 'gravelparkmatte', baeume: 'osm', baumMax: 260, keineBoxMauer: true, ohneLinien: true,
+      stegCurb: true, npcDruck: { druck: [0, 0], tiefer: 0 }, npcFelder: [1, 0] },   // 23.12.: Fahrer in der Box vor der Nissenhalle
     // Modellflugplatz: Blender-Szenerie mit Asphaltbahn 09/27, Helipad, Windsack, Vereinshaus, Hangar; nur Flugzeuge & Helis, nur Training.
     flugplatz: { name: 'Modellflugplatz', pfad: 'img/strecken/flugplatz.json', szene: 'flugszene', baeume: 'osm', baumMax: 160, himmel: 'baeume', fern: 9500, nebel: 4.0, keineBoxMauer: true, ohneLinien: true, flugplatz: true } };
   // v1.6.23 BESTELLT: "Wenn ich auf virtuell geschaltet habe, moechte ich bei der Streckenwahl auch die Rollrennstrecken
@@ -4286,7 +4332,9 @@
   const vfFreiCache = {};
   function vfFreiLaden(k) {
     if (vfFreiCache[k]) return Promise.resolve(vfFreiCache[k]);
-    return fetch(VF_FREIE[k].pfad).then((r) => { if (!r.ok) throw new Error(VF_FREIE[k].pfad + ' ' + r.status); return r.json(); }).then((d) => {
+    // 19.12.2026 GEMELDET (Gnen54): nach neuer Version noch alte Streckendaten (Felder weiss, Ampel ungedreht) - der
+    // Browser nahm die JSON aus seinem HTTP-Cache. cache: 'no-cache' fragt jedes Mal beim Server nach (ETag, kaum Mehrlast).
+    return fetch(VF_FREIE[k].pfad, { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(VF_FREIE[k].pfad + ' ' + r.status); return r.json(); }).then((d) => {
       // PIT-Kacheln bringen die Tiefe ihrer Bucht mit (halbe Bahnbreiten, echte Boxengasse).
       // Aus PR 4 von gnen54: der Steg zwischen Bahn und Gasse (steg) und die echte Boxengasse der DXF als Dreiecke
       // mit Waenden (boxDreiecke, boxRand) haengen an der PIT-Kachel (vfBahnGeometrie zeichnet sie).
@@ -4311,9 +4359,12 @@
       const gitter = d.gitter && Array.isArray(d.gitter.plaetze) && d.gitter.plaetze.length ? d.gitter : null;
       vfFreiCache[k] = { name: d.name, tiles, pts, seite: d.boxSeite || -1, halb: d.halb > 0 ? d.halb : 0, gitter,
         szene: VF_FREIE[k].szene || '', himmel: VF_FREIE[k].himmel || '', fern: VF_FREIE[k].fern || 0, nebel: VF_FREIE[k].nebel || 1,
-        baeume: VF_FREIE[k].baeume || '', baumMax: VF_FREIE[k].baumMax || 0, baeumeOrte: Array.isArray(d.baeume) ? d.baeume : null, bahnAmpel: d.bahnAmpel || null, keineBoxMauer: !!VF_FREIE[k].keineBoxMauer, kiesImmer: !!VF_FREIE[k].kiesImmer, ohneLinien: !!VF_FREIE[k].ohneLinien, matteUeber: VF_FREIE[k].matteUeber > 0 ? VF_FREIE[k].matteUeber : 0, fuehrung: Array.isArray(d.fuehrung) ? d.fuehrung : null, kerbPunkte: Array.isArray(d.kerbPunkte) ? d.kerbPunkte : (VF_FREIE[k].stegCurb && d.steg && Array.isArray(d.steg.pts) ? d.steg.pts.map((q) => [q[0], q[1]]) : null), stegCurb: !!VF_FREIE[k].stegCurb, stegEnden: Array.isArray(d.stegEnden) ? d.stegEnden : null, stegCurbSeite: d.stegCurbSeite || 0,   // v1.8.63: Baumorte aus OSM
+        baeume: VF_FREIE[k].baeume || '', baumMax: VF_FREIE[k].baumMax || 0, baeumeOrte: Array.isArray(d.baeume) ? d.baeume : null, bahnAmpel: d.bahnAmpel || null, keineBoxMauer: !!VF_FREIE[k].keineBoxMauer, kiesImmer: !!VF_FREIE[k].kiesImmer, ohneLinien: !!VF_FREIE[k].ohneLinien, matteUeber: VF_FREIE[k].matteUeber > 0 ? VF_FREIE[k].matteUeber : 0, fuehrung: Array.isArray(d.fuehrung) ? d.fuehrung : null, npcDruck: VF_FREIE[k].npcDruck || null, npcFelder: Array.isArray(VF_FREIE[k].npcFelder) ? VF_FREIE[k].npcFelder : null, kerbPunkte: Array.isArray(d.kerbPunkte) ? d.kerbPunkte : (VF_FREIE[k].stegCurb && d.steg && Array.isArray(d.steg.pts) ? d.steg.pts.map((q) => [q[0], q[1]]) : null), stegCurb: !!VF_FREIE[k].stegCurb, stegEnden: Array.isArray(d.stegEnden) ? d.stegEnden : null, stegCurbSeite: d.stegCurbSeite || 0,   // v1.8.63: Baumorte aus OSM
         massstab: VF_FREIE[k].massstab > 0 ? VF_FREIE[k].massstab : 0,   // v1.8.80: Einheiten je echtem Meter (vfMassstabFaktor)
         flugplatz: !!VF_FREIE[k].flugplatz,
+        raster: typeof vfRasterDekodieren === 'function' ? vfRasterDekodieren(d.raster) : null,   // 22.12.2026 Gravel Park
+        kaesten: Array.isArray(d.kaesten) ? d.kaesten : null, startAmpel: d.startAmpel || null, baender: Array.isArray(d.baender) ? d.baender : null,
+        relief: typeof vfGpReliefDekodieren === 'function' ? vfGpReliefDekodieren(d.relief) : null,   // 23.12.2026 Gravel Park: Gelaende im Sand
         markierungen: Array.isArray(d.markierungen) ? d.markierungen : null, flaechen: Array.isArray(d.flaechen) ? d.flaechen : null,
         echt: vfEchtDaten(d) };   // v1.8.70: Gelaende, Querneigung, Belag, Mauern (vfEchtDaten, sonst null)
       return vfFreiCache[k];
@@ -4357,7 +4408,8 @@
     // beginnt nur in der Bucht, und "in der Bucht" hiess: mehr als halb so tief drin wie die Bucht breit ist. Wer neben der
     // Bucht am Fahrbahnrand hielt, bekam nur "In die Boxengasse fahren". Jetzt genuegt es, mit dem Auto in die Bucht zu
     // ragen (ueber den Fahrbahnrand hinaus, auf Hoehe der Bucht).
-    const drin = zus > VF.boxMax * 0.3 && Math.abs(o.quer) > vfHalbW() * 0.85;
+    // 22.12.2026 (Gravel Park): unterschiedlich breite Bahn - in der Gasse heisst: Wagenmitte im Servicebereich (Raster 3).
+    const drin = VF.frei && VF.frei.raster ? vfRasterGasse(VF.x, VF.y) : zus > VF.boxMax * 0.3 && Math.abs(o.quer) > vfHalbW() * 0.85;
     VF.inBox = drin;
     if (drin) { if (!VF.boxBesucht) VF.boxBesucht = { von: o.idx, bis: o.idx }; else VF.boxBesucht.bis = o.idx; return; }
     if (!VF.boxBesucht) return;
@@ -4627,7 +4679,7 @@
         { v: VF_HELIKOPTER, name: t('RC Stunt Copter') + ' (WIP)' },
       ];
     }
-    if (typeof vfIstRallyeModus === 'function' && vfIstRallyeModus() && typeof VF_RALLYE_AUTOS !== 'undefined') {
+    if (((typeof vfIstRallyeModus === 'function' && vfIstRallyeModus()) || (typeof vfIstGravelModus === 'function' && vfIstGravelModus())) && typeof VF_RALLYE_AUTOS !== 'undefined') {   // 22.12.2026: Gravel Park wie Rallye
       const extra = typeof VF_RALLYE_NUR_AUTOS !== 'undefined' ? VF_RALLYE_NUR_AUTOS : [];
       return extra.concat(voll.filter((a) => a.v === 'fmccentre04' || a.v === 'saxxon'));
     }
@@ -4659,7 +4711,7 @@
       } catch (e) { /* Fallback */ }
       return VF_FLUG_P51;
     }
-    if (typeof vfIstRallyeModus === 'function' && vfIstRallyeModus() && typeof vfRallyeAutoWahl === 'function') {
+    if (((typeof vfIstRallyeModus === 'function' && vfIstRallyeModus()) || (typeof vfIstGravelModus === 'function' && vfIstGravelModus())) && typeof vfRallyeAutoWahl === 'function') {
       return vfRallyeAutoWahl();
     }
     if (vfMpZwang && vfMpZwang.auto) {
@@ -5409,6 +5461,7 @@
     const n = pts.length;
     const bg = vfNpcBogen(pts);
     const maxQ = Math.max(0.8, halb - VF_AUTO.B * 0.65);
+    const korr = typeof vfNpcKorridor === 'function' ? vfNpcKorridor(pts, nrm) : null;
     const q = new Float64Array(n);
     const segLen = new Float64Array(n);
     for (let i = 0; i < n; i++) {
@@ -5431,6 +5484,7 @@
         let neu = q[i] + omega * (qZiel - q[i]);
         if (neu < -maxQ) neu = -maxQ;
         else if (neu > maxQ) neu = maxQ;
+        if (korr && korr.iv[i]) neu = vfNpcKorridorKlemmen(i, neu, 0);   // 22.12.2026 Gravel Park: Gasse zwischen den Pollern
         q[i] = neu;
       }
     }
@@ -5441,6 +5495,7 @@
         const im = i === i0 ? (n - 1) : (i - 1);
         const ip = i === n - 1 ? i0 : (i + 1);
         q[i] = Math.max(-maxQ, Math.min(maxQ, 0.25 * q[im] + 0.5 * q[i] + 0.25 * q[ip]));
+        if (korr && korr.iv[i]) q[i] = vfNpcKorridorKlemmen(i, q[i], 0);
       }
       if (skip0) q[0] = q[1];
     }
@@ -5837,6 +5892,20 @@
     const sx = p.x + (nr ? nr.x * von : 0), sy = p.y + (nr ? nr.y * von : 0);
     return { x: sx + (z.x - sx) * u, y: sy + (z.y - sy) * u };
   }
+  // Boxenfeld des NPCs wie in vfNpcBoxGeo (freie Strecken mit Feldern: Box 2, 3, 5; sonst der Platz).
+  function vfNpcBoxFeldNr(npc) {
+    const platz = Math.max(0, Math.min(2, npc.boxPlatz || 0)), O = VF.npcBoxOrt;
+    if (!(O && O.bucht && O.felder && O.felder.length >= 2)) return platz;
+    return vfNpcFeldK(platz, O.felder.length);
+  }
+  // Feld (Index in Fahrtrichtung) eines NPC-Platzes: Box 2, 3, 5; 23.12.2026 (Gnen54, Gravel Park): Strecke kann mit
+  // VF.frei.npcFelder eigene Felder vorgeben ("tausche Plaetze 1 und 3": Fahrerbox direkt vor der dritten Nissenhalle).
+  function vfNpcFeldK(platz, nF) {
+    const eigen = VF.frei && VF.frei.npcFelder;
+    if (Array.isArray(eigen) && eigen.length) return Math.min(nF - 1, eigen[Math.min(platz, eigen.length - 1)]);
+    const k = Math.min(nF - 1, [1, 2, 4][platz]);
+    return k === 3 ? 2 : k;
+  }
   // Je NPC-Spur (Bogenlaenge der eigenen Spur): Entscheidungspunkt, Einfahrt, Halteplatz, Ausfahrt.
   function vfNpcBoxGeo(npc, B, pts) {
     const X = npc.box;
@@ -5850,8 +5919,7 @@
     const aF = (x) => { const i = Math.floor(x), t = x - i; return a(i) + vfNpcBoxVor(a(i), a(i + 1), R) * t; };
     if (VF.frei && O.bucht && O.felder && O.felder.length >= 2) {
       // Gnen54 (18.12.2026): NPCs auf Box 2, 3 und 5; Box 4 (Banner) bleibt dem Fahrer.
-      let k = Math.min(O.felder.length - 1, [1, 2, 4][platz]);
-      if (k === 3) k = 2;
+      const k = vfNpcFeldK(platz, O.felder.length);
       const F = O.felder;
       stop = aF(F[k]) % R;
       abst = vfNpcBoxVor(aF(F[0]), aF(F[1]), R);
@@ -5937,7 +6005,12 @@
     const rest = vfNpcRestRunden(npc);
     const grund = vfNpcBoxNoetig(npc, rest);
     if (!grund) return '';
-    X.grund = grund; X.phase = 'anfahrt'; X.von = npc.versatz || 0; X.frei = false;
+    // 22.12.2026 (Gnen54, Gravel Park): eine Box ist besetzt, solange ein anderer NPC auf dem Weg dorthin, darin oder auf der
+    // Ausfahrt ist - dann eine Runde spaeter. Zwei NPCs im selben Feld blockierten sich gegenseitig (jeder sah den anderen vorn).
+    if (VF.frei && (VF.npcs || []).some((o) => o !== npc && o.box && o.box.phase && o.box.phase !== 'zurueck' && vfNpcBoxFeldNr(o) === vfNpcBoxFeldNr(npc))) return '';
+    // 22.12.2026 (Gnen54, Gravel Park): Anfahrt ab der echten Querlage (Ideallinie), nicht ab der Spur - auf breiten Bahnen liegt
+    // die Ideallinie weit neben der Spur; der Sprung des Ziels liess die NPCs bei vollem Tempo quer schlagen und drehen.
+    X.grund = grund; X.phase = 'anfahrt'; X.von = isFinite(npc.qIst) ? npc.qIst - (npc.offset || 0) : (npc.versatz || 0); X.frei = false;
     X.name = npc.dv && npc.dv.x ? npc.dv.x.fahrer : (typeof vfAutoName === 'function' ? vfAutoName(npc.auto) : String(npc.auto || ''));
     vfNpcBoxDienst(npc, rest);
     return grund;
@@ -6247,7 +6320,8 @@
       // Haftgrenze hat 22 % Reserve ueber dem stationaeren Tempoplan B.v (wie beim echten Rennwagen) und
       // skaliert mit staerke^2 (Drivatar / hohe Schwierigkeit), damit schnelle NPCs sauber auf der Bahn bleiben
       // und erst bei Verbremser, Naesse, Verschleiss, Gras oder Stossimpuls realistisch rutschen/untersteuern.
-      const abseits = !boxAktiv && Math.abs(npc.qIst || 0) > halb + 0.65;
+      // 22.12.2026 (Gravel Park): unterschiedlich breite Bahn - neben der Bahn nach dem Raster wie beim Spieler.
+      const abseits = !boxAktiv && (VF.frei && VF.frei.raster ? vfRasterBelag(npc.x, npc.y) === 0 : Math.abs(npc.qIst || 0) > halb + 0.65);
       const belagF = abseits ? 0.62 : 1.0;
       const stSk = inBox ? 1 : Math.max(1, staerke);
       const aLatMaxU = vfNpcQuerMax() * qK * 1.14 * stSk * stSk * nassF * reifF * belagF;
@@ -6289,6 +6363,10 @@
         if (qZiel < -rand) qZiel = -rand;
         else if (qZiel > rand) qZiel = rand;
       }
+      // 22.12.2026 (Gravel Park): an den Pollern in die naechste freie Gasse (nach der jetzigen Querlage).
+      // Steht der Wagen selbst schon in der Gasse, gilt deren Querlage (das Ziel liegt weit voraus, sonst schneidet er quer).
+      if (VF.npcKorr && VF.npcKorr.iv[ptL.j]) qZiel = vfNpcKorridorKlemmen(ptL.j, qZiel, npc.qIst || 0);
+      if (VF.npcKorr && VF.npcKorr.iv[npc.idx || 0]) qZiel = vfNpcKorridorKlemmen(npc.idx || 0, qZiel, npc.qIst || 0);
       let tx = ptL.cx + ptL.nx * qZiel;
       let ty = ptL.cy + ptL.ny * qZiel;
       // Gnen54 (14.12.2026): In der Box zielt der Lenkregler auf freien Strecken auf eine geglaettete Linie ohne Schleife.
@@ -6368,7 +6446,9 @@
       const dPos = Math.max(0, dS);
 
       // Aeußere Leitplanke / Sicherheitsgrenze: weiches Abfangen bei extremem Abflug (nie ins Leere).
-      const mauerQ = halb + (VF.gel ? 4.5 : 3.2);
+      let mauerQ = halb + (VF.gel ? 4.5 : 3.2);
+      // 22.12.2026 (Gravel Park): unterschiedlich breite Bahn - die Grenze ist die DXF-Kante (Raster) auf dieser Seite.
+      if (VF.frei && VF.frei.raster && typeof vfGpRand === 'function') { const GR = vfGpRand(VF.pts, VF.nrm); if (GR && GR.pts === pts) mauerQ = Math.max(mauerQ, prj.q > 0 ? GR.plus[prj.idx] : GR.minus[prj.idx]); }
       if (!boxAktiv && Math.abs(prj.q) > mauerQ) {
         const sgnM = prj.q > 0 ? 1 : -1;
         const korrQ = sgnM * mauerQ;
@@ -6380,6 +6460,7 @@
         e.state.speedKmh = Math.max(0.8, (e.state.speedKmh || 0) * Math.exp(-1.2 * h));
       }
 
+      if (VF.npcKorr) vfNpcKorridorHalt(npc, prj);   // 22.12.2026 Gravel Park: Poller sind fest
       npc.idx = prj.idx;
       npc.s = prj.s;
       npc.qIst = prj.q;
@@ -7084,7 +7165,8 @@
     const nAnzahl = vfNpcAnzahl();
     VF.npcs = [];
     if (nAnzahl <= 0 || !VF.tprog) return;
-    const pool = VF_NPC_POOL.slice();
+    // 22.12.2026 (Gnen54): auf dem Gravel Park fahren auch die NPCs nur Rallye-Autos.
+    const pool = (typeof vfIstGravelModus === 'function' && vfIstGravelModus() ? VF_RALLYE_AUTOS.filter((a) => vfModellPfad(a)) : VF_NPC_POOL).slice();
     // v1.3.124 Studienmodus: fester Seed, damit dieselben NPCs jede Fahrt antreten.
     const rng = VF_STUDIE ? vfZufall(vfStudieSeed()) : null;
     for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor((rng ? rng() : Math.random()) * (i + 1)); const t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
@@ -7132,11 +7214,11 @@
       }
       npc.startX = npc.x; npc.startY = npc.y; npc.startH = npc.h; npc.startS = npc.s;
       VF.npcs.push(npc);
-      vfModellDaten(VF_MODELL_PFADE[auto]).then((daten) => {
+      vfModellDaten(vfModellPfad(auto)).then((daten) => {
         if (!VF.aktiv || VF.gl !== gl) return;
-        npc.modell = vfModellBauen(gl, daten, VF_MODELL_PFADE[auto]);
+        npc.modell = vfModellBauen(gl, daten, vfModellPfad(auto));
         if (npc.livree) npc.modell.livreeFest = npc.livree;
-        vfModellLodLaden(gl, npc.modell, VF_MODELL_PFADE[auto]);   // v1.7.32
+        vfModellLodLaden(gl, npc.modell, vfModellPfad(auto));   // v1.7.32
         npc.P = vfHandlingProfil(vfPhysikAus(daten.meta.physik));
       }).catch(() => { npc.modellFehl = true; /* NPC ohne Modell bleibt unsichtbar */ });
     }
@@ -7370,7 +7452,7 @@
     try { if (typeof fuelDamageDerate === 'function' && typeof fuelCut !== 'undefined') gas = fuelDamageDerate(gas, fuelCut); } catch (e) { /* egal */ }
     if (VF.abseits && vfAbseitsBremseAn() && typeof OFFTRACK_GAS === 'number') gas = Math.min(gas, OFFTRACK_GAS);   // v1.8.95: nur mit Tempoverlust
     const hh = vfDriftHilfe();
-    const mu = (physEngine.config.gripScale || 1) * (VF.abseits ? vfAbseitsGriff() : 1);
+    const mu = (physEngine.config.gripScale || 1) * (VF.abseits ? vfAbseitsGriff() : 1) * (VF.frei && VF.frei.raster ? vfSandGriff(VF.x, VF.y) : 1);   // 22.12.2026 Sand
     const DA = vfDriftAuto();
     vfDriftSchritt(z, { lenk, gas, bremse, hand: !!VF.handbremse, hilfe: hh.hilfe, gyro: hh.gyro, mu }, sdt, DA);
     if (DA === VF_RCDRIFT_AUTO) vfRcTon.update(Math.max(0, z.w) / DA.topSpeedMs, gas);
@@ -8739,7 +8821,7 @@
       // des Modellauto-Tempos - das beschleunigt umgerechnet weit ueber jedes echte Auto.
       const ax = (st.gLong || 0) * 15;
       if (!VF.dyn) VF.dyn = { vy: 0, r: 0 };
-      let mu = (physEngine.config.gripScale || 1) * (VF.abseits ? vfAbseitsGriff() : 1);
+      let mu = (physEngine.config.gripScale || 1) * (VF.abseits ? vfAbseitsGriff() : 1) * (VF.frei && VF.frei.raster ? vfSandGriff(VF.x, VF.y) : 1);   // 22.12.2026 Sand
       if (VF.echtKerbTiefe > 0) mu *= 1 - 0.07 * VF.echtKerbTiefe;   // v1.8.214: lackierter FIA-Betonkerb hat minimal weniger Seitenbiss als warmer Asphalt
       if (reifenModus && hand !== 'librecorsa') {
         // Reifentemperatur (v1.2.62, Korrektur v1.3.5): kalt = weniger Griff, warm = optimal,
@@ -10538,6 +10620,7 @@
     vfFahrPhysik(dt, kmh, st, hand, reifenModus);
     vfAnzeigeAntrieb(st);   // v1.8.12: Anzeigegang und -drehzahl
     if (VF.dekoKasten && VF.dekoKasten.length) vfDekoStoss(st, nr, dt);   // v1.7.64: Deko-Kollision
+    if (VF.gpBand && p1 && typeof vfGpBandSchritt === 'function') vfGpBandSchritt(dt, nr);   // 22.12.2026 Gravel Park
     // v1.8.175: Exakte Weltgeschwindigkeit aus dem realen Schritt (gilt in allen Physikmodi, Rueckwaertsgang, Massstab, Stoessen).
     if (p1 && dt > 1e-5) { VF.vxW = (VF.x - xAlt) / dt; VF.vyW = (VF.y - yAlt) / dt; VF.vWAt = Date.now(); }
     vfUltraSpurenSchritt();   // v1.7.17
@@ -10668,14 +10751,16 @@
     const ek = VF.echtKerb && (hatEk || !(VF.frei && VF.frei.kerbPunkte)) ? VF.echtKerb : null;
     const ohneKerb = ek ? !hatEk : !!(VF.ohneKerb && VF.ohneKerb[o.idx] && Math.sign(o.quer) === VF.ohneKerb[o.idx]);
     const abGrenze = ek ? (vfHalbW() + bucht + (hatEk ? ekW : 0.35) + VF_AUTO.B * 0.35) : ((ohneKerb ? vfHalbW() : vfHalbW() * 1.19) + bucht + VF_AUTO.B * 0.3);
-    const ab = Math.abs(o.quer) > abGrenze;
+    // 22.12.2026 (Gravel Park): unterschiedlich breite Bahn - neben der Bahn heisst: Wagenmitte ausserhalb der DXF-Flaeche (Raster).
+    const gpRaster = !!(VF.frei && VF.frei.raster);
+    const ab = gpRaster ? vfRasterBelag(VF.x, VF.y) === 0 : Math.abs(o.quer) > abGrenze;
     if (ab && !VF.abseits) VF.abseitsSeit = rennZeitJetzt();
     VF.abseits = ab;
     // Randstein (v1.2.62): der erhabene Stein links/rechts der Fahrbahn. Faehrt das Auto mit dem
     // Rand ueber ihn, rattert es und der Controller brummt.
     const q = Math.abs(o.quer);
     const kerbRand = ek ? (ekW + VF_AUTO.B * 0.25) : (vfHalbW() * 2 * 0.095);
-    const kerb = !ab && !ohneKerb && q > vfHalbW() + bucht - VF_AUTO.B * 0.5 && q < vfHalbW() + bucht + kerbRand;
+    const kerb = gpRaster ? vfRasterSteg(VF.x, VF.y) : !ab && !ohneKerb && q > vfHalbW() + bucht - VF_AUTO.B * 0.5 && q < vfHalbW() + bucht + kerbRand;
     const kerbStoss = !vfRandFlach() && kerb || !!(ek && kerb);   // v1.8.203 / v1.8.214: echte FIA-Betonkerbs rattern immer physisch, Carrera-Hybrid-Randstreifen nur bei 3D-Stufe
     VF.kerbJetzt = kerbStoss;
     VF.echtKerbTiefe = (ek && kerb && p1) ? Math.max(0.15, Math.min(1, (q - (vfHalbW() + bucht - VF_AUTO.B * 0.5)) / (VF_AUTO.B * 0.75))) : 0;
@@ -11272,6 +11357,8 @@
     }
     // Gnen54 (14.12.2026): Boxenampel an der Boxenausfahrt der Rollrennstrecken (60k3-boxenampel.js).
     if (typeof vfBoxAmpelMalen === 'function') { try { vfBoxAmpelMalen(gl, L, zeichne); } catch (e) { /* nur Anzeige */ } }
+    if (VF.frei && VF.frei.startAmpel && typeof vfStartAmpelMalen === 'function') { try { vfStartAmpelMalen(gl, L, zeichne); } catch (e) { /* nur Anzeige */ } }
+    if (VF.gpBand && typeof vfGpBandMalen === 'function') { try { vfGpBandMalen(gl, L, zeichne); } catch (e) { /* nur Anzeige */ } }
     // Gnen54 (19.12.2026): Kennzeichnung der NPC-Boxen auf den Toernerschleifen (60k3-boxenampel.js).
     if (typeof vfNpcMarkeMalen === 'function') { try { vfNpcMarkeMalen(gl, zeichne, L); } catch (e) { /* nur Anzeige */ } }
     // Gnen54 (17.12.2026): Startampel an der Bruecke des InDeQ-Rings.
@@ -13639,8 +13726,10 @@
       return false;
     }
     // Gnen54 (17.12.2026): mit Startampel an der Dunlop-Bruecke keine eingeblendete Startampel.
-    if (VF.bahnAmpel && el) { el.remove(); el = null; }
-    if (!el && schicht && !VF.bahnAmpel) {
+    // Gnen54 (23.12.2026, Gravel Park): "die uebliche Startampel muss ausgeblendet werden, es gilt nur die kleine" (auf dem Poller).
+    const ohneEinblendung = !!(VF.bahnAmpel || (VF.frei && VF.frei.startAmpel));
+    if (ohneEinblendung && el) { el.remove(); el = null; }
+    if (!el && schicht && !ohneEinblendung) {
       el = document.createElement('div');
       el.className = 'vf-ampel';
       el.setAttribute('aria-hidden', 'true');
@@ -14096,6 +14185,10 @@
           VF.kbaumDeko = D.baeume || []; }   // v1.7.88: Baeume aus dem Deko-Editor (v1.7.90: auch Stadion und Reifenstapel)
       } catch (e) { VF.deko = null; VF.dekoKasten = []; log('Deko: ' + e.message, 'warn'); }
     }
+    // 22.12.2026 (Gravel Park): Poller als feste Kaesten (Stoss wie die Boxenmauer), NPC-Gassen und Startampel neu.
+    VF.npcKorr = null; VF.gpAmpel = null;
+    if (typeof vfGpBandStart === 'function') vfGpBandStart();   // 22.12.2026 Gravel Park: Flatterband und Leitpfosten
+    if (VF.frei && VF.frei.kaesten && typeof vfHindernisKaesten === 'function') VF.dekoKasten = (VF.dekoKasten || []).concat(vfHindernisKaesten(VF.frei.kaesten));
     // v1.9.93: Startampel an der Bruecke (InDeQ-Ring), Lampen nach dem Add-on Startampel.
     VF.bahnAmpel = null;
     try {
@@ -14139,6 +14232,7 @@
           let G;
           try { G = (VF.frei && VF.frei.flugplatz) ? { daten: [] } : vfGrasBueschel(VF.pts, VF.nrm, VF.boxBucht ? VF.boxBucht.b : null); } finally { VF_GRAS.je = jeAlt; }
           if (VF.gel) { G.daten = vfGelNurRasen(G.daten, 7); vfGelAnheben(G.daten, 7, 'g'); }   // v1.8.70: kein Gras im Kies
+          if (VF.frei && VF.frei.raster && typeof vfRasterNurRasen === 'function') G.daten = vfRasterNurRasen(G.daten, 7);   // 22.12.2026 kein Gras auf der DXF-Flaeche
           VF.weh = { prog: vfProgrammWehen(gl), baeume: vfWehPuffer(gl, B.daten, B.gewicht), gras: vfPufferTeilen(gl, G.daten, 7) };
         }
       } catch (e) { VF.baeume = VF.baeume || null; VF.weh = null; }

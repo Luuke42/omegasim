@@ -50963,7 +50963,7 @@
         if (im) L.push(['Waende', () => vfU3WandProg(gl, true)], ['Wandbild', () => vfU3WandBildProg(gl)]);
         else {
           L.push(['Wiese', () => vfU3GrasProg(gl)], ['Baeume', () => vfU3BaumProg(gl)], ['Raumbaeume', () => vfU3BaumProg(gl, true)], ['Bodenkarte', () => vfU3KarteProg(gl)], ['Himmel', () => vfU3HimmelProg(gl)], ['Himmel backen', () => vfU3HimmelProg(gl, true)], ['Kuppel', () => vfU3KuppelProg(gl)]);
-          if (VF.u3S > 1) L.push(['Halme', () => vfU3HalmeProg(gl)], ['Spiegelbild', () => vfSpbWeichProg(gl)], ['Spiegelbild auflegen', () => vfSpbLageProg(gl)]);
+          if (VF.u3S > 1) L.push(['Halme', () => vfU3HalmeProg(gl)], ['Spiegelbild Pyramide', () => vfSpbDownProg(gl)], ['Spiegelbild', () => vfSpbWeichProg(gl)], ['Spiegelbild auflegen', () => vfSpbLageProg(gl)]);
           if (!nacht) L.push(['Rallye', () => { const P = vfU3RallyeProgL(gl); if (P.p) { pruefe('Rallye Land', P.land); if (new Set([P.ap, P.auv, P.an, P.ac, P.asp, P.amt, P.atg]).size !== 7) throw new Error('Eckenwerte doppelt'); } return P; }]);
         }
         if (nacht) L.push(['Lampenkarte', () => vfU3LampenKProg(gl)]);
@@ -51024,6 +51024,44 @@
     } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
     finally { vfRegenStaerke = F0.r; vfSchneeAktiv = F0.s; vfLage = F0.l; vfSpbMalen = F0.m; log = F0.log; Object.assign(VF, alt); }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Ebene, Auswahl, Belag, Rueckfall stimmen' };
+  });
+
+  stAdd('Virtuell v2.0.20: ruhiges Spiegelbild ohne Zucken (Pyramide, Feuerfliegen-Schutz, TAA-3x3, Nass-SSR ohne Jitter)', () => {
+    const f = [], alt = { ultra: VF.ultra, flaeche: VF.flaeche, hoehe: VF.hoehe, gel: VF.gel, frei: VF.frei };
+    let gl = null;
+    try {
+      const cv = document.createElement('canvas'); cv.width = 8; cv.height = 8; gl = cv.getContext('webgl');
+      if (!gl || !gl.getExtension('OES_standard_derivatives')) return { skip: true, mass: 'kein WebGL mit Ableitungen' };
+      const down = vfSpbDownProg(gl), weich = vfSpbWeichProg(gl), taa = vfTaaProg(gl), foto = vfFotoBauen(gl);
+      if (!down || !down.p || !down.u.dir || !down.u.mode || !down.u.knee) f.push('vfSpbDownProg unvollstaendig');
+      for (const name of ['tx', 'tx1', 'tx2', 'dir', 'dir1', 'dir2', 'pyr']) if (!weich || !weich.p || !weich.u[name]) f.push('vfSpbWeichProg fehlt ' + name);
+      let sCnt = 0; const nu = gl.getProgramParameter(weich.p, gl.ACTIVE_UNIFORMS);
+      for (let i = 0; i < nu; i++) { const a = gl.getActiveUniform(weich.p, i); if (a.type === gl.SAMPLER_2D || a.type === gl.SAMPLER_CUBE) sCnt += a.size; }
+      if (sCnt > 8) f.push('vfSpbWeichProg zu viele Bilder: ' + sCnt);
+      if (!taa || !taa.p || vfTaaProg.toString().indexOf('0.1111111') < 0) f.push('vfTaaProg ohne 3x3-Nachbarschaft');
+      if (!foto || !foto.ssr || !foto.ssr.p || !foto.ssr.u.jit || vfFotoBauen.toString().indexOf('cTap.a > 1.05') < 0) f.push('F.ssr ohne Jitter/Auto-Ausschluss');
+      Object.assign(VF, { ultra: true, hoehe: null, gel: null, frei: null });
+      const origLage = vfLage;
+      try {
+        vfLage = (x, y) => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, 0, y, 1];
+        const auge = [0, 5, 12], blick = vfBlick(auge, [0, 1, -10], [0, 1, 0]), pvOhne = vfMal(vfPerspektive(60 * Math.PI / 180, 16 / 9, 0.3, 900), blick);
+        const A = vfSpbAutos([{ M: {}, x: 0, y: 0, h: 0 }], { auge, fov: 60, blick, pvOhne });
+        if (!A.length) f.push('kein Testauto');
+        else {
+          let y1 = -9;
+          const m = vfLage(0, 0, 0), bx = VF_AUTO.B * 0.56, bz = VF_AUTO.L * 0.54;
+          for (let i = 0; i < 8; i++) {
+            const p = vfSpbOrt(m, [i & 1 ? bx : -bx, i & 4 ? -VF_SPB.hoch : 0.05, i & 2 ? bz : -bz]), w = pvOhne[3] * p[0] + pvOhne[7] * p[1] + pvOhne[11] * p[2] + pvOhne[15];
+            y1 = Math.max(y1, (pvOhne[1] * p[0] + pvOhne[5] * p[1] + pvOhne[9] * p[2] + pvOhne[13]) / w);
+          }
+          const y1uv = y1 * 0.5 + 0.5;
+          if (A[0].r[3] - y1uv < 0.03) f.push('oberer Scissor-Rand zu knapp: ' + (A[0].r[3] - y1uv).toFixed(4));
+        }
+      } finally { vfLage = origLage; }
+      if (gl.getError()) f.push('GL-Fehler');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally { Object.assign(VF, alt); const ex = gl && gl.getExtension('WEBGL_lose_context'); if (ex) ex.loseContext(); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Pyramide, TAA-3x3, Nass-SSR und Scissor-Rand ok' };
   });
 
   stAdd('Virtuell v2.0.14: Rallye und Zimmer in den leichten Stufen (nur Kacheln im Bild und von vorn nach hinten, Regal ohne verdeckte Buchflanken)', () => {

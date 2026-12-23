@@ -77,28 +77,32 @@
       + ' gl_FragColor = vec4(vec3(clamp(1.0 - s * 0.29286 * fe, 0.0, 1.0)), 1.0); }');
     // Spiegelungen (Viertelaufloesung): Strahl im Blickraum an der Senkrechten (alle spiegelnden Flaechen sind waagerecht).
     // v2.0.14: autos = 1: gespiegelte Autos kommen aus 60p-spiegelbild.js; Treffer auf Autos (Nummer im Alphakanal bzw. Kugel um das Auto) zaehlen nicht.
-    F.ssr = vfFotoProg(gl, VF_FOTO_GLSL + 'uniform sampler2D szene; uniform vec3 oben; uniform float bildNr; uniform vec2 weit; uniform float autos; uniform vec4 kugel[' + VF_SPB.autos + '];'
+    F.ssr = vfFotoProg(gl, VF_FOTO_GLSL + 'uniform sampler2D szene; uniform vec3 oben; uniform float bildNr; uniform vec2 weit; uniform vec2 jit; uniform float autos; uniform vec4 kugel[' + VF_SPB.autos + '];'
       + 'vec2 proj(vec3 q){ return (q.xy / (-q.z) / tanH) * 0.5 + 0.5; }'
-      + 'void main(){ float m = 1.0 - texture2D(szene, vuv).a; if (m < 0.01) { gl_FragColor = vec4(0.0); return; }'
-      + ' vec3 P = ort(vuv); vec3 V = normalize(P); vec3 R = reflect(V, oben);'
+      + 'void main(){ vec2 uvJ = clamp(vuv + jit, vec2(0.001), vec2(0.999)); float m = 1.0 - texture2D(szene, uvJ).a; if (m < 0.01) { gl_FragColor = vec4(0.0); return; }'
+      + ' float zP = tz(uvJ); vec3 P = vec3((vuv * 2.0 - 1.0) * tanH * zP, -zP); vec3 V = normalize(P); vec3 R = reflect(V, oben);'
       // v1.8.197: Mikrofacetten-Fresnel fuer Satin-Kunststoff (Foto 21657.jpg: rote Karosserie und Ruecklichter spiegeln sich
       // auch bei Verfolgerwinkel weich und senkrecht gestreckt im schwarzen ABS, ohne bei flachem Blick zum Spiegel zu werden).
       + ' float c = max(dot(-V, oben), 0.0); float fr = 0.16 + 0.72 * pow(1.0 - c, 3.0);'
-      + ' float zP = -P.z, st = zP * 0.014 * (0.75 + 0.5 * ign(gl_FragCoord.xy + 5.588238 * bildNr)), t = 0.0; vec2 tr = vec2(-1.0); float vor = 0.0;'
+      + ' float st = zP * 0.014 * (0.90 + 0.20 * ign(gl_FragCoord.xy + 5.588238 * bildNr)), t = 0.0; vec2 tr = vec2(-1.0); float vor = 0.0;'
       + ' for (int i = 0; i < 20; i++) { vor = t; t += st; st *= 1.185; vec3 Q = P + R * t; if (-Q.z < nf.x) break;'
       + '  vec2 uv = proj(Q); if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) break;'
-      + '  float dz = -Q.z - tz(uv); if (dz > 0.0 && dz < max(st * 2.6, zP * 0.024)) { tr = vec2(vor, t); break; } }'
+      + '  float dz = -Q.z - tz(clamp(uv + jit, vec2(0.001), vec2(0.999))); if (dz > 0.0 && dz < max(st * 2.8, zP * 0.032)) { tr = vec2(vor, t); break; } }'
       + ' if (tr.x < 0.0) { gl_FragColor = vec4(0.0); return; }'
-      + ' float a = tr.x, b = tr.y; for (int k = 0; k < 4; k++) { float mi = 0.5 * (a + b); vec3 M = P + R * mi; if (-M.z - tz(proj(M)) > 0.0) b = mi; else a = mi; }'
-      + ' tr = proj(P + R * b); if (autos > 0.5) { if (texture2D(szene, tr).a > 1.5) { gl_FragColor = vec4(0.0); return; } for (int k = 0; k < ' + VF_SPB.autos + '; k++) { if (distance(P + R * b, kugel[k].xyz) < kugel[k].w) { gl_FragColor = vec4(0.0); return; } } }'
+      + ' float a = tr.x, b = tr.y; for (int k = 0; k < 4; k++) { float mi = 0.5 * (a + b); vec3 M = P + R * mi; if (-M.z - tz(clamp(proj(M) + jit, vec2(0.001), vec2(0.999))) > 0.0) b = mi; else a = mi; }'
+      + ' vec3 Qhit = P + R * b; tr = proj(Qhit); vec2 trJ = clamp(tr + jit, vec2(0.001), vec2(0.999));'
+      + ' float thk = max(st * 2.8, zP * 0.032), hitW = 1.0 - smoothstep(thk * 0.55, thk * 1.15, max(0.0, -Qhit.z - tz(trJ)));'
+      + ' if (autos > 0.5) { if (texture2D(szene, trJ).a > 1.05) { gl_FragColor = vec4(0.0); return; } for (int k = 0; k < ' + VF_SPB.autos + '; k++) { if (distance(Qhit, kugel[k].xyz) < kugel[k].w) { gl_FragColor = vec4(0.0); return; } } }'
       + ' vec2 e = smoothstep(vec2(0.0), vec2(0.08), tr) * smoothstep(vec2(0.0), vec2(0.08), 1.0 - tr);'
-      + ' float st2 = clamp(m, 0.0, 1.0) * fr * e.x * e.y * (1.0 - smoothstep(0.72, 1.0, length(tr - vuv) * 1.25)) * (1.0 - smoothstep(weit.x, weit.y, b));'
+      + ' float st2 = clamp(m, 0.0, 1.0) * fr * e.x * e.y * hitW * (1.0 - smoothstep(0.72, 1.0, length(tr - vuv) * 1.25)) * (1.0 - smoothstep(weit.x, weit.y, b));'
       // v1.8.220 (Leistung): 4 Kegelproben vor dem 3x2 Tiefen-Weichzeichner (-36 % SSR-Texturzugriffe, gleiches Satin-Spiegelbild).
       + ' float br = min(' + VF_FOTO_SSR_KEGEL[0].toFixed(4) + ' + length(tr - vuv) * ' + VF_FOTO_SSR_KEGEL[1].toFixed(3) + ', ' + VF_FOTO_SSR_KEGEL[2].toFixed(3) + ');'
-      + ' float wk = ign(gl_FragCoord.xy + 5.588238 * bildNr) * 6.2832; vec3 sc = vec3(0.0);'
+      + ' float wk = ign(gl_FragCoord.xy + 5.588238 * bildNr) * 6.2832; vec3 sc = vec3(0.0); float wtSum = 0.0;'
       + ' for (int k = 0; k < 4; k++) { float fk = float(k); float an = wk + fk * 2.39996; float rr = sqrt((fk + 0.5) * 0.25);'
-      + '  sc += TX(szene, clamp(tr + vec2(cos(an) * 0.85, sin(an) * 1.85) * rr * br, vec2(0.001), vec2(0.999))).rgb; }'
-      + ' gl_FragColor = vec4(sc * 0.25, st2 * ' + VF_FOTO_SSR_STAERKE.toFixed(2) + '); }');
+      + '  vec4 cTap = TX(szene, clamp(trJ + vec2(cos(an) * 0.85, sin(an) * 1.85) * rr * br, vec2(0.001), vec2(0.999)));'
+      + '  float wt = (autos > 0.5 && cTap.a > 1.05) ? 0.0 : 1.0; sc += cTap.rgb * wt; wtSum += wt; }'
+      + ' if (wtSum < 0.01) { gl_FragColor = vec4(0.0); return; }'
+      + ' gl_FragColor = vec4(sc / wtSum, st2 * ' + VF_FOTO_SSR_STAERKE.toFixed(2) + '); }');
     // Weichzeichnen (getrennt waagerecht/senkrecht), mit Tiefe als Kante: v1.8.197 ausgerollt (5 statt 9 Taps, ohne exp()).
     F.weich = vfFotoProg(gl, VF_FOTO_GLSL + 'uniform sampler2D tx; uniform vec2 dir;'
       + 'void main(){ float z0 = tz(vuv), iz = 1.0 / max(z0 * 0.03, 1e-4); vec4 s = texture2D(tx, vuv) * 0.28; float g = 0.28;'
@@ -349,8 +353,8 @@
     vfFotoZug(gl, F, F.ao, F.A1, F.hw, F.hh, [T], (u) => { allg(u); gl.uniform2f(u.px, 1 / F.W, 1 / F.H); gl.uniform1f(u.rad, 1.6 * TRACK_UNITS_PER_CM); gl.uniform1f(u.fpx, fpx); gl.uniform1f(u.bildNr, bildNr); });
     // v2.0.14: Autos spiegeln sich als eigenes Bild (60p-spiegelbild.js). Die Suche im Bild laeuft nur noch, wenn die Fahrbahn nass ist (Baeume, Banden, Lichter
     // im Wasser) oder das Spiegelbild aus ist, und mit festem Muster: ein je Bild neues Muster liess die Flecken zucken.
-    const b = K.blick, nassJ = vfRegenStaerke(), spb = !VF.spbKaputt && !VF.spbAus, suche = !spb || nassJ > 0.03;
-    if (suche) vfFotoZug(gl, F, F.ssr, F.R1, F.qw, F.qh, [T, ['szene', F.S.tex]], (u) => { allg(u); gl.uniform3f(u.oben, b[4], b[5], b[6]); gl.uniform1f(u.bildNr, 0); const n = hdr ? nassJ : 1; gl.uniform2f(u.weit, hdr ? 5 + 90 * n : 1e5, hdr ? 17 + 500 * n : 2e5); vfSpbKugeln(gl, u, b, !hdr); });
+    const b = K.blick, nassJ = vfRegenStaerke(), spb = !VF.spbKaputt && !VF.spbAus, suche = !spb || nassJ > 0.03, taaAn = !!(hdr && F.T && VF.taa && VF.taa.an);
+    if (suche) vfFotoZug(gl, F, F.ssr, F.R1, F.qw, F.qh, [T, ['szene', F.S.tex]], (u) => { allg(u); gl.uniform3f(u.oben, b[4], b[5], b[6]); gl.uniform1f(u.bildNr, 0); gl.uniform2f(u.jit, taaAn ? VF.taa.jit[0] / F.W : 0, taaAn ? VF.taa.jit[1] / F.H : 0); const n = hdr ? nassJ : 1; gl.uniform2f(u.weit, hdr ? 5 + 90 * n : 1e5, hdr ? 17 + 500 * n : 2e5); vfSpbKugeln(gl, u, b, true); });
     // v1.7.116: die Spiegelung zweimal (ohne die Tiefenunschaerfe fiel ihr Treffer/Fehltreffer-Rauschen auf).
     // v1.7.124: die Spiegelung dreimal und breiter (matter, "reflections should be a bit blurred").
     // v1.8.12: Spiegelung + Weichzeichner in Viertelaufloesung (Schritte halbiert, gleiche Breite im Bild).

@@ -311,8 +311,8 @@
   // und Spiegelanteil mk (fuer die Spiegelung im Bild); Licht, Schatten und Dunst sind fuer alle gleich.
   const VF_U3_WERK = {
     // Kunststoffbahn: schwarzes, seidenmattes ABS, hauchduenner Staub. Das Trapezmuster (Glanzkanal der Textur) schimmert nur im Glanz.
-    bahn: 'al = al * 0.36 + vec3(0.0090, 0.0086, 0.0081); float st = smoothstep(0.35, 0.85, r1.r * 0.5 + r3.b * 0.5); al += vec3(0.0060, 0.0057, 0.0050) * st; vec4 n = texture2D(rausch, P * 1.7, -0.8), n2 = texture2D(rausch, P * 5.3, -0.8);'
-      + ' ra = 0.295 - 0.12 * (t.a - 0.74) + 0.030 * (r3.r - 0.5) + 0.05 * (n.a - 0.5) + 0.05 * st; f0 = 0.042; es = 0.25; nd = (n.gb - 0.5) * 0.010 + (vec2(n2.a, n.a) - 0.5) * 0.012; mk = 0.59 + 0.20 * (t.a - 0.74);'
+    bahn: 'al = al * 0.36 + vec3(0.0090, 0.0086, 0.0081); float st = smoothstep(0.35, 0.85, r1.r * 0.5 + r3.b * 0.5); al += vec3(0.0060, 0.0057, 0.0050) * st; vec4 n = texture2D(rausch, P * 1.7, -0.8), n2 = texture2D(rausch, P * 5.3);'
+      + ' ra = 0.295 - 0.12 * (t.a - 0.74) + 0.030 * (r3.r - 0.5) + 0.05 * (n.a - 0.5) + 0.05 * st; f0 = 0.042; es = 0.25; nd = ((n.gb - 0.5) * 0.010 + (vec2(n2.a, n.a) - 0.5) * 0.012) * exp(-w * 0.025); mk = 0.59 + 0.20 * (t.a - 0.74);'
       // Einzelne Staubkoerner und Fussel, nur aus der Naehe zu sehen.
       + ' float ko = smoothstep(0.80, 0.86, n2.b * 0.55 + r2.a * 0.45) * exp(-w * 0.05); al += vec3(0.055, 0.053, 0.049) * ko;'
       // Staubfilm (60m-material.js): waechst mit der Fahrzeit, die Autos wischen die Ideallinie frei.

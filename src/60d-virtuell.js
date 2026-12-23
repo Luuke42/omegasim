@@ -11579,7 +11579,7 @@
     const proj = vfPerspektive(k.fov * Math.PI / 180, w / Math.max(1, h), k.nah, k.fern || vfFern()), pvOhne = vfMal(proj, blick);
     // v2.0.8: im Fotopuffer um Bruchteile eines Pixels versetzt (zeitliche Kantenglaettung, 60o-kamera.js).
     const pv = foto && VF.hdrZiel ? vfMal(vfTaaProjektion(proj, vfTaaBeginn(VF.foto, k, w, h), w, h), blick) : pvOhne;
-    if (foto) VF.fotoKam = { k, blick, pv, pvOhne, fov: k.fov, nah: k.nah, fern: k.fern || vfFern(), auge: k.auge, haube: vfKameraId() === 'haube' };
+    if (foto) VF.fotoKam = { k, blick, pv, pvOhne, fov: k.fov, asp: w / Math.max(1, h), nah: k.nah, fern: k.fern || vfFern(), auge: k.auge, haube: vfKameraId() === 'haube' };
     if (!u3H && ((VF.frei && VF.frei.himmel === 'baeume') || VF.himmelRaum)) { try { vfHimmelBaeumeMalen(gl, pv, k.auge); } catch (e) { VF.himBaeume = { gl, kaputt: true }; } }   // v1.8.45
     // v1.3.113 Quality: echte Schatten aus der Schattenkarte (Spielerauto + NPCs), vor dem Boden.
     // v1.5.140: Die Schattenkarte wird wieder jedes Bild gerendert. (1.5.139 rendert sie nur jedes 2. Bild,
@@ -11606,7 +11606,8 @@
       if (schere) { gl.enable(gl.SCISSOR_TEST); gl.scissor(x0, 0, w, h); }
     });
     vfSzeneMalen(gl, pv, blick, k.auge);
-    if (!foto && VF.spbListe) vfPassZeit('spb', () => { const an = vfSpbVersuch(gl, { blick, pvOhne, fov: k.fov, auge: k.auge }, w, h, 0, false); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(x0, 0, w, h); if (an) vfSpbAuflegen(gl, pv, k.auge, w, h); });
+    if (!foto && VF.spbListe) vfPassZeit('spb', () => { const an = vfSpbVersuch(gl, { blick, pvOhne, fov: k.fov, asp: w / Math.max(1, h), auge: k.auge }, w, h, 0, false); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(x0, 0, w, h); if (an) vfSpbAuflegen(gl, pv, k.auge, w, h); });
+    else if (!foto && VF.spb) VF.spb.an = false;
     if (foto) { vfPassZeit('regen', () => { try { vfRegenMalen(gl, pv, k.auge, VF.dtBild || 0.016); } catch (e) { VF.regen = null; } }); return; }   // Fotolook: Rest in vfMalen
     // v1.5 (Quality): Bloom auf das fertige Bild, vor dem Regen. Scheitert er einmal, bleibt er fuer die Fahrt aus.
     if (voll && vfBloomAn()) vfPassZeit('bloom', () => { try { vfBloomMalen(gl, w, h); } catch (e) { VF.bloomKaputt = true; VF.bloom = null; gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); log('Virtuell: Bloom aus (' + e.message + ').', 'info'); } });
@@ -13195,7 +13196,7 @@
     const vorSicht = Math.max(0, Math.min(1, (cfx * bvx + cfz * bvz + 0.05) / 0.45));
     const rueckSicht = Math.max(0, Math.min(1, (-(cfx * bvx + cfz * bvz) + 0.12) / 0.45));
     const punkteGruppe = (liste, grSkal, farbe, staerke) => {
-      if (T.u3) { const n = vfNachtLicht(); staerke *= 0.05 + 0.60 * n; grSkal *= 0.7 + 0.3 * n; }   // v2.0.8: die Lampe leuchtet selbst (60s)
+      if (T.u3) { const n = vfNachtLicht(); staerke *= spiegel ? (0.20 + 0.52 * n) : (0.05 + 0.60 * n); grSkal *= spiegel ? (0.95 + 0.25 * n) : (0.7 + 0.3 * n); }   // v2.0.8: die Lampe leuchtet selbst (60s)
       if (staerke < 0.015 || !liste || !liste.length) return;
       if (arL) { grSkal *= arL.gross; staerke *= arL.staerke; }
       const ecken = [];

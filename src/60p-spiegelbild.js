@@ -82,7 +82,7 @@
       }
       if (nahe) { y0 = -1; x0 = Math.min(x0, -1); x1 = Math.max(x1, 1); y1 = Math.max(y1, -0.2); }
       const s = VF_SPB.kegel * VF_SPB.hoch / (a.hy + VF_SPB.hoch) / ty * 2.4, sq = s * Math.min(1, a.hy / Math.max(1, D) + 0.12) * 0.5625 + 0.02;
-      a.r = [Math.max(0, (x0 - sq) * 0.5 + 0.5), Math.max(0, (y0 - s) * 0.5 + 0.5), Math.min(1, (x1 + sq) * 0.5 + 0.5), Math.min(1, (y1 + 0.012) * 0.5 + 0.5)];
+      a.r = [Math.max(0, (x0 - sq) * 0.5 + 0.5), Math.max(0, (y0 - s) * 0.5 + 0.5), Math.min(1, (x1 + sq) * 0.5 + 0.5), Math.min(1, (y1 + Math.max(0.065, s * 0.25)) * 0.5 + 0.5)];
       if (a.r[2] - a.r[0] < 0.004 || a.r[3] - a.r[1] < 0.004) continue;
       aus.push(a);
     }
@@ -94,15 +94,35 @@
   // Drei Durchgaenge (senkrecht, waagerecht, senkrecht) mit festem Muster. Die Breite folgt je Pixel aus der Geometrie: der Sehstrahl trifft die Fahrbahn
   // bei G, von dort sind es e Einheiten bis zum naechsten Auto dahinter; der Strahl trifft es in der Hoehe h = e * Steigung. Eine Streuung von kegel rad
   // verschiebt den Punkt im Bild um kegel * h / (Augenhoehe + h), quer zur Blickrichtung nur um den Sinus des Blickwinkels davon.
+  // Vorfilter und Halbierung: mode 0 = 2D-Zeltfilter (4x4 Texel aus B.A nach B.P0) mit weicher Spitzlicht-Daempfung gegen Feuerfliegen;
+  // mode 1 = senkrechter 4-Tap-Zeltfilter fuer die Pyramide (B.D -> B.V1 -> B.V2), damit grosse Unschaerfen keine Texel ueberspringen.
+  function vfSpbDownProg(gl) {
+    return vfFotoProg(gl, 'uniform sampler2D tx; uniform vec2 dir; uniform float mode; uniform float knee;'
+      + 'vec4 soft(vec4 c){ if (knee < 0.5) return c; float m = max(c.r, max(c.g, c.b)); if (m > 3.5) c.rgb *= (3.5 + (m - 3.5) / (1.0 + (m - 3.5) * 0.45)) / m; return c; }'
+      + 'void main(){ if (mode < 0.5) {'
+      + ' vec4 s = soft(texture2D(tx, vuv + vec2(-0.5, -0.5) * dir)) + soft(texture2D(tx, vuv + vec2(0.5, -0.5) * dir))'
+      + '  + soft(texture2D(tx, vuv + vec2(-0.5, 0.5) * dir)) + soft(texture2D(tx, vuv + vec2(0.5, 0.5) * dir)); gl_FragColor = s * 0.25;'
+      + '} else {'
+      + ' gl_FragColor = texture2D(tx, vuv - dir * 0.75) * 0.15 + texture2D(tx, vuv - dir * 0.25) * 0.35 + texture2D(tx, vuv + dir * 0.25) * 0.35 + texture2D(tx, vuv + dir * 0.75) * 0.15;'
+      + '} }');
+  }
   function vfSpbWeichProg(gl) {
     const n = VF_SPB.autos, T = 6; let taps = '';
-    for (let i = 1; i <= T; i++) taps += ' w = exp(-0.5 * ' + (i * i).toFixed(1) + ' * q); o = dir * (st * ' + i.toFixed(1) + '); s += (texture2D(tx, vuv + o) + texture2D(tx, vuv - o)) * w; g += 2.0 * w;';
-    return vfFotoProg(gl, 'uniform sampler2D tx; uniform vec2 dir; uniform vec3 auge; uniform vec3 re; uniform vec3 ob; uniform vec3 vo; uniform vec4 au[' + n + ']; uniform vec2 ay[' + n + ']; uniform float auN; uniform vec2 auM; uniform vec4 kf;'
+    for (let i = 1; i <= T; i++) taps += ' w = exp(-0.5 * ' + (i * i).toFixed(1) + ' * q); o = dStep * (st * ' + i.toFixed(1) + '); s += (texture2D(t, vuv + o) + texture2D(t, vuv - o)) * w; g += 2.0 * w;';
+    return vfFotoProg(gl, 'uniform sampler2D tx; uniform sampler2D tx1; uniform sampler2D tx2; uniform vec2 dir; uniform vec2 dir1; uniform vec2 dir2; uniform float pyr;'
+      + 'uniform vec3 auge; uniform vec3 re; uniform vec3 ob; uniform vec3 vo; uniform vec4 au[' + n + ']; uniform vec2 ay[' + n + ']; uniform float auN; uniform vec2 auM; uniform vec4 kf;'
+      + 'vec4 blurT(sampler2D t, vec2 dStep, float sgL){ float st = clamp(sgL * ' + (2.4 / T).toFixed(3) + ', 0.75, 1.35), q = st * st / max(sgL * sgL, 1e-4), w, g = 1.0; vec2 o; vec4 s = texture2D(t, vuv);'
+      + taps + ' return s / g; }'
       + 'void main(){ vec2 z = vuv * 2.0 - 1.0; vec3 d = vo + re * z.x + ob * z.y; float dh = max(length(d.xz), 1e-4), dn = max(-d.y, 1e-3), e = 1e4, H = 1.0, k = 0.0;'
       + ' for (int i = 0; i < ' + n + '; i++) { if (float(i) < auN) { float hy = max(auge.y - ay[i].x, 0.2); vec2 r = au[i].xy - auge.xz - d.xz * (hy / dn), q = abs(vec2(r.x * au[i].w + r.y * au[i].z, r.x * au[i].z - r.y * au[i].w)) - auM;'
       + '  float a = length(max(q, 0.0)) + 1.5 * max(0.0, -dot(r, d.xz) / dh); if (a < e) { e = a; H = hy; k = ay[i].y; } } }'
-      + ' float h = min(e * dn / dh, ' + VF_SPB.hoch.toFixed(2) + '), sg = max(kf.x * h / (H + h) * mix(1.0, dn / length(d), kf.z), kf.y), st = max(1.0, sg * ' + (2.4 / T).toFixed(3) + '), q = st * st / (sg * sg), w, g = 1.0; vec2 o; vec4 s = texture2D(tx, vuv);'
-      + taps + ' gl_FragColor = s * (mix(1.0, k, kf.w) / g); }');
+      + ' float h = min(e * dn / dh, ' + VF_SPB.hoch.toFixed(2) + '), sg = max(kf.x * h / (H + h) * mix(1.0, dn / length(d), kf.z), kf.y); vec4 s;'
+      + ' if (pyr < 0.5) s = blurT(tx, dir, sg);'
+      + ' else { float lod = clamp(log2(max(sg, 1.0) / 2.6), 0.0, 2.0);'
+      + '  if (lod < 0.001) s = blurT(tx, dir, sg);'
+      + '  else if (lod < 1.0) s = mix(blurT(tx, dir, sg), blurT(tx1, dir1, sg * 0.5), lod);'
+      + '  else s = mix(blurT(tx1, dir1, sg * 0.5), blurT(tx2, dir2, sg * 0.25), lod - 1.0); }'
+      + ' gl_FragColor = s * mix(1.0, k, kf.w); }');
   }
   // Quality: die spiegelnden Flaechen noch einmal, Farbe des Spiegelbilds dazu und den verdeckten Himmelsglanz weg.
   function vfSpbLageProg(gl) {
@@ -120,24 +140,26 @@
   function vfSpbBauen(gl, w, h, typ, ultra) {
     let B = VF.spb;
     if (!B || B.gl !== gl) {
-      B = VF.spb = { gl, w: 0, h: 0, quad: gl.createBuffer(), weich: vfSpbWeichProg(gl), au: new Float32Array(VF_SPB.autos * 4), ay: new Float32Array(VF_SPB.autos * 2) };
+      B = VF.spb = { gl, w: 0, h: 0, h1: 0, h2: 0, quad: gl.createBuffer(), down: vfSpbDownProg(gl), weich: vfSpbWeichProg(gl), au: new Float32Array(VF_SPB.autos * 4), ay: new Float32Array(VF_SPB.autos * 2) };
       gl.bindBuffer(gl.ARRAY_BUFFER, B.quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     }
-    const i = ultra ? 0 : 1, k = Math.min(VF_SPB.skala[i], Math.sqrt(VF_SPB.pixel[i] / Math.max(1, w * h))), W = Math.max(8, Math.round(w * k)), H = Math.max(8, Math.round(h * k));
+    const i = ultra ? 0 : 1, k = Math.min(VF_SPB.skala[i], Math.sqrt(VF_SPB.pixel[i] / Math.max(1, w * h))), W = Math.max(8, Math.round(w * k)), H = Math.max(8, Math.round(h * k)), H1 = Math.max(4, H >> 1), H2 = Math.max(4, H >> 2);
     if (B.w !== W || B.h !== H || B.typ !== typ) {
       vfSpbWeg(gl, B);
-      B.A = vfFotoFb(gl, vfFotoTex(gl, W * 2, H * 2, false, typ)); B.C = vfFotoFb(gl, vfFotoTex(gl, W, H, false, typ)); B.D = vfFotoFb(gl, vfFotoTex(gl, W, H, false, typ));
+      B.A = vfFotoFb(gl, vfFotoTex(gl, W * 2, H * 2, false, typ)); B.P0 = vfFotoFb(gl, vfFotoTex(gl, W, H, false, typ));
+      B.C = vfFotoFb(gl, vfFotoTex(gl, W, H, false, typ)); B.D = vfFotoFb(gl, vfFotoTex(gl, W, H, false, typ));
+      B.V1 = vfFotoFb(gl, vfFotoTex(gl, W, H1, false, typ)); B.V2 = vfFotoFb(gl, vfFotoTex(gl, W, H2, false, typ));
       B.tiefe = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, B.tiefe); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, W * 2, H * 2);
       gl.bindFramebuffer(gl.FRAMEBUFFER, B.A.fb); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, B.tiefe);
       if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error('Spiegelpuffer unvollstaendig');
-      B.w = W; B.h = H; B.typ = typ;
+      B.w = W; B.h = H; B.h1 = H1; B.h2 = H2; B.typ = typ;
     }
     return B;
   }
   function vfSpbWeg(gl, B) {
-    for (const x of [B.A, B.C, B.D]) if (x) { gl.deleteTexture(x.tex); gl.deleteFramebuffer(x.fb); }
+    for (const x of [B.A, B.P0, B.C, B.D, B.V1, B.V2]) if (x) { gl.deleteTexture(x.tex); gl.deleteFramebuffer(x.fb); }
     if (B.tiefe) gl.deleteRenderbuffer(B.tiefe);
-    B.A = B.C = B.D = B.tiefe = null; B.w = B.h = 0;
+    B.A = B.P0 = B.C = B.D = B.V1 = B.V2 = B.tiefe = null; B.w = B.h = B.h1 = B.h2 = 0;
   }
   // Das Spiegelbild dieses Bildes nach VF.spb.C (Farbe mal Deckung, Deckung). false = kein Auto spiegelt sich. Aufrufer bindet danach sein Ziel neu.
   function vfSpbMalen(gl, K, w, h, typ, ultra) {
@@ -170,7 +192,7 @@
     gl.bindFramebuffer(gl.FRAMEBUFFER, B.A.fb); gl.viewport(0, 0, W, H); gl.disable(gl.SCISSOR_TEST); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE); gl.enable(gl.DEPTH_TEST);
     gl.colorMask(true, true, true, true); gl.depthMask(true); gl.depthFunc(gl.LESS); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.enable(gl.SCISSOR_TEST); gl.scissor(R[0], R[1], Math.max(1, R[2] - R[0]), Math.max(1, R[3] - R[1]));
-    const proj = vfPerspektive(K.fov * Math.PI / 180, w / Math.max(1, h), Math.max(0.3, autos[0].D - VF_AUTO.L), fern + VF_AUTO.L * 2 + 20);
+    const proj = vfPerspektive(K.fov * Math.PI / 180, K.asp || (w / Math.max(1, h)), Math.max(0.3, autos[0].D - VF_AUTO.L), fern + VF_AUTO.L * 2 + 20);
     VF.spiegelPass = true;
     try {
       for (const a of autos) {
@@ -181,25 +203,65 @@
       }
     } finally { VF.spiegelPass = false; }
   }
-  // 2. Unschaerfe: A -> C (dabei je 2 x 2 Pixel gemittelt) -> D -> C.
+  // 2. Unschaerfe ueber Zeltfilter-Pyramide: A -> P0 (2D-Vorfilter + Spitzlicht-Daempfung) -> D (waagerecht) -> V1, V2 (senkrechte Pyramide) -> C.
   function vfSpbWeichen(gl, B, K, w, h, autos) {
-    const W = B.w, H = B.h, R = B.px;
+    const W = B.w, H = B.h, H1 = B.h1, H2 = B.h2, R = B.px;
     gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE); gl.depthMask(false);
-    const P = B.weich, u = P.u, bl = K.blick, ty = Math.tan(K.fov * Math.PI / 360), tx = ty * w / Math.max(1, h), fpx = H / 2 / ty;
-    autos.forEach((a, i) => { const r = a.h * Math.PI / 180; B.au.set([a.x, a.y, Math.sin(r), Math.cos(r)], i * 4); B.ay.set([a.m[13] + a.ueber, a.g], i * 2); });
-    gl.useProgram(P.p);
-    gl.uniform3f(u.auge, K.auge[0], K.auge[1], K.auge[2]); gl.uniform3f(u.re, bl[0] * tx, bl[4] * tx, bl[8] * tx); gl.uniform3f(u.ob, bl[1] * ty, bl[5] * ty, bl[9] * ty); gl.uniform3f(u.vo, -bl[2], -bl[6], -bl[10]);
-    gl.uniform4fv(u.au, B.au); gl.uniform2fv(u.ay, B.ay); gl.uniform1f(u.auN, autos.length); gl.uniform2f(u.auM, VF_AUTO.B * 0.47, VF_AUTO.L * 0.48); gl.uniform1i(u.tx, 0);
-    gl.activeTexture(gl.TEXTURE0); gl.bindBuffer(gl.ARRAY_BUFFER, B.quad); gl.enableVertexAttribArray(P.a); gl.vertexAttribPointer(P.a, 2, gl.FLOAT, false, 8, 0);
-    const zug = (von, nach, dx, dy, anteil, quer, ende) => {
-      gl.bindFramebuffer(gl.FRAMEBUFFER, nach.fb); gl.bindTexture(gl.TEXTURE_2D, von.tex);
-      gl.uniform2f(u.dir, dx / W, dy / H); gl.uniform4f(u.kf, VF_SPB.kegel * fpx * anteil, VF_SPB.kleinst, quer, ende); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.bindBuffer(gl.ARRAY_BUFFER, B.quad);
+    gl.clearColor(0, 0, 0, 0);
+    gl.disable(gl.SCISSOR_TEST);
+    for (const [X, tw, th] of [[B.P0, W, H], [B.D, W, H], [B.V1, W, H1], [B.V2, W, H2], [B.C, W, H]]) {
+      gl.viewport(0, 0, tw, th); gl.bindFramebuffer(gl.FRAMEBUFFER, X.fb); gl.clear(gl.COLOR_BUFFER_BIT);
+    }
+    const sc = (x0, y0, x1, y1, tw, th, pad) => {
+      const a = Math.max(0, Math.floor(x0) - pad), b = Math.max(0, Math.floor(y0) - pad), c = Math.min(tw, Math.ceil(x1) + pad), d = Math.min(th, Math.ceil(y1) + pad);
+      gl.scissor(a, b, Math.max(1, c - a), Math.max(1, d - b));
     };
-    gl.viewport(0, 0, W, H); gl.disable(gl.SCISSOR_TEST);
-    for (const X of [B.D, B.C]) { gl.bindFramebuffer(gl.FRAMEBUFFER, X.fb); gl.clear(gl.COLOR_BUFFER_BIT); }
-    gl.enable(gl.SCISSOR_TEST); gl.scissor(R[0], R[1], Math.max(1, R[2] - R[0]), Math.max(1, R[3] - R[1]));
-    zug(B.A, B.C, 0, 1, 0.46, 0, 0); zug(B.C, B.D, 1, 0, 1, 1, 0); zug(B.D, B.C, 0, 1, 0.89, 0, 1);
-    gl.disableVertexAttribArray(P.a); gl.bindTexture(gl.TEXTURE_2D, null); gl.depthMask(true);
+    const PD = B.down, ud = PD.u;
+    gl.useProgram(PD.p); gl.enableVertexAttribArray(PD.a); gl.vertexAttribPointer(PD.a, 2, gl.FLOAT, false, 8, 0);
+    gl.activeTexture(gl.TEXTURE0); gl.uniform1i(ud.tx, 0);
+    gl.enable(gl.SCISSOR_TEST);
+    // Pass 0: B.A (2W x 2H) -> B.P0 (W x H) mit 4x4-Zeltfilter und Spitzlicht-Daempfung
+    gl.viewport(0, 0, W, H); sc(R[0], R[1], R[2], R[3], W, H, 2);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, B.P0.fb); gl.bindTexture(gl.TEXTURE_2D, B.A.tex);
+    gl.uniform2f(ud.dir, 1 / W, 1 / H); gl.uniform1f(ud.mode, 0); gl.uniform1f(ud.knee, B.typ ? 1 : 0); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.disableVertexAttribArray(PD.a);
+
+    const P = B.weich, u = P.u, bl = K.blick, ty = Math.tan(K.fov * Math.PI / 360), tx = ty * (K.asp || (w / Math.max(1, h))), fpx = H / 2 / ty;
+    autos.forEach((a, i) => { const r = a.h * Math.PI / 180; B.au.set([a.x, a.y, Math.sin(r), Math.cos(r)], i * 4); B.ay.set([a.m[13] + a.ueber, a.g], i * 2); });
+    gl.useProgram(P.p); gl.enableVertexAttribArray(P.a); gl.vertexAttribPointer(P.a, 2, gl.FLOAT, false, 8, 0);
+    gl.uniform3f(u.auge, K.auge[0], K.auge[1], K.auge[2]); gl.uniform3f(u.re, bl[0] * tx, bl[4] * tx, bl[8] * tx); gl.uniform3f(u.ob, bl[1] * ty, bl[5] * ty, bl[9] * ty); gl.uniform3f(u.vo, -bl[2], -bl[6], -bl[10]);
+    gl.uniform4fv(u.au, B.au); gl.uniform2fv(u.ay, B.ay); gl.uniform1f(u.auN, autos.length); gl.uniform2f(u.auM, VF_AUTO.B * 0.47, VF_AUTO.L * 0.48);
+    gl.uniform1i(u.tx, 0); gl.uniform1i(u.tx1, 1); gl.uniform1i(u.tx2, 2);
+    // Pass 1: B.P0 -> B.D (waagerecht, kleine Streuung)
+    gl.viewport(0, 0, W, H); sc(R[0], R[1], R[2], R[3], W, H, 2);
+    gl.activeTexture(gl.TEXTURE0); gl.bindFramebuffer(gl.FRAMEBUFFER, B.D.fb); gl.bindTexture(gl.TEXTURE_2D, B.P0.tex);
+    gl.uniform2f(u.dir, 1 / W, 0); gl.uniform1f(u.pyr, 0); gl.uniform4f(u.kf, VF_SPB.kegel * fpx, VF_SPB.kleinst, 1, 0); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.disableVertexAttribArray(P.a);
+
+    // Pass 2 & 3: senkrechte Pyramide B.D -> B.V1 -> B.V2
+    gl.useProgram(PD.p); gl.enableVertexAttribArray(PD.a); gl.vertexAttribPointer(PD.a, 2, gl.FLOAT, false, 8, 0);
+    gl.activeTexture(gl.TEXTURE0); gl.uniform1i(ud.tx, 0); gl.uniform1f(ud.mode, 1); gl.uniform1f(ud.knee, 0);
+    gl.viewport(0, 0, W, H1); sc(R[0], R[1] * H1 / H, R[2], R[3] * H1 / H, W, H1, 2);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, B.V1.fb); gl.bindTexture(gl.TEXTURE_2D, B.D.tex); gl.uniform2f(ud.dir, 0, 1 / H1); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.viewport(0, 0, W, H2); sc(R[0], R[1] * H2 / H, R[2], R[3] * H2 / H, W, H2, 2);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, B.V2.fb); gl.bindTexture(gl.TEXTURE_2D, B.V1.tex); gl.uniform2f(ud.dir, 0, 1 / H2); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.disableVertexAttribArray(PD.a);
+
+    // Pass 4: {B.D, B.V1, B.V2} -> B.C (senkrecht ueber passende Pyramidenstufen ohne Luecken)
+    gl.useProgram(P.p); gl.enableVertexAttribArray(P.a); gl.vertexAttribPointer(P.a, 2, gl.FLOAT, false, 8, 0);
+    gl.viewport(0, 0, W, H); gl.scissor(R[0], R[1], Math.max(1, R[2] - R[0]), Math.max(1, R[3] - R[1]));
+    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, B.V2.tex);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, B.V1.tex);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, B.D.tex);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, B.C.fb);
+    gl.uniform2f(u.dir, 0, 1 / H); gl.uniform2f(u.dir1, 0, 1 / H1); gl.uniform2f(u.dir2, 0, 1 / H2);
+    gl.uniform1f(u.pyr, 1); gl.uniform4f(u.kf, VF_SPB.kegel * fpx, VF_SPB.kleinst, 0, 1); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.disableVertexAttribArray(P.a);
+    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, null);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, null);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, null);
+    gl.depthMask(true);
   }
   // Scheitert ein Durchgang, faehrt das Bild ohne Spiegelbild weiter (Ultra sucht wieder im Bild, Quality malt wieder Lampenflecken).
   function vfSpbVersuch(gl, K, w, h, typ, ultra) {

@@ -380,7 +380,7 @@
       car: {
         x: Math.round((VF.x || 0) * 1000) / 1000,
         y: Math.round((VF.y || 0) * 1000) / 1000,
-        z: Math.round((H.z || 0) * 1000) / 1000,
+        z: Math.round(((H.z || 0) + (fe.rad4 ? fe.flug * VF_EINHEITEN_JE_M : 0)) * 1000) / 1000,   // v2.0.15: im Sprung hebt das ganze Auto ab
         h: Math.round((VF.h || 0) * 100) / 100,
         pitch: Math.round(pEff * 10000) / 10000,
         roll: Math.round(rEff * 10000) / 10000,

@@ -10,6 +10,8 @@ beginnt, die Seite einen Fehler wirft, eine Datei fehlt (404), das Auto kein Vul
 oder der Datensatz unvollstaendig ist. Mit --bilder je Schritt ein Bildschirmfoto.
 Studie 6 (Big Five, v1.8.126): Fragen und Polung gegen die Quelle, Auswertung gegen Handrechnung, Zaehlung der Probefahrt,
 Torerkennung (Tor k, zwischen zwei Toren, daneben), Abbruch und Fortsetzen, Stoss an einen Pfosten, Datensatz.
+Lernteil (0.7.0, manylaps_lernteil.py): Kurs aller Studien, Rechnung gegen R, Simulationen, Downloads, Pass, erst lesen und dann
+spielen, vier Bildschirmgroessen.
 """
 import argparse
 import json
@@ -18,6 +20,9 @@ import re
 import subprocess
 import sys
 import time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from manylaps_lernteil import LERN_JS, lernteil, vorwissen   # noqa: E402
 
 PORT = 9141
 KLANG_JS = '''(() => {
@@ -33,6 +38,8 @@ KLANG_JS = '''(() => {
   AudioBufferSourceNode.prototype.start = function (...r) { window.__klaenge.push((this.buffer && this.buffer.__url) || ('puffer-ohne-datei ' + String(new Error().stack).split('\\n').slice(2, 5).map((z) => z.trim().split(' ')[1]).join('<'))); return st.apply(this, r); };
   const pl = HTMLMediaElement.prototype.play;
   HTMLMediaElement.prototype.play = function () { window.__klaenge.push('audio-element ' + this.currentSrc); return pl.call(this); };
+  // Seit OmegaSim 2.0.9 wird der Motor live berechnet (AudioWorklet): auch das ist ein Klang.
+  if (typeof AudioWorkletNode === 'function') { const A = AudioWorkletNode; window.AudioWorkletNode = class extends A { constructor(c, name, o) { super(c, name, o); window.__klaenge.push('worklet ' + name); } }; }
 })();'''
 EINST_JS = '''() => ({
   knoepfe: [...document.querySelectorAll('.vf-knoepfe [data-vf]')].filter((b) => getComputedStyle(b).display !== 'none' && !b.hidden).map((b) => b.dataset.vf),
@@ -79,6 +86,15 @@ B5_JS = (' b5: () => ml && ml.b5, b5takt: () => ML_B5_TAKT, b5o: () => ML_B5_TOR
          '   return { maxN: +maxN.toFixed(2), dx18: +dy18.toFixed(1), lUse: +((physEngine.state.longUse || 0).toFixed(2)) }; },'
          # v1.8.136: Gang und Getriebe (Big Five: hoehere Gaenge trotz Tempogrenze, danach das alte Getriebe zurueck)
          ' gang: () => ({ gang: physEngine.state.currentGear + 1, rpm: Math.round(physEngine.state.rpm), r1: physEngine.config.gears[0].ratio, rr: physEngine.config.ratioRef, n: physEngine.config.gears.length })')
+# 0.7.0: der Gegner von Studie 3 (auch wenn gerade allein gefahren wird). Startplaetze, dann gut drei Runden direkt gerechnet, waehrend
+# der Spieler auf seinem Startplatz im Weg steht: der Gegner faehrt vorbei, bleibt auf der Bahn und haelt sein Tempo.
+GEGNER_JS = (' gegner: () => { const V = VF, P = V.pts, alt = V.npcs, I = vfNpcIdeallinie(P, V.nrm), lage = (o, i) => { const j = vfNpcProjizieren(I, o.x, o.y, i, {}); return [j.s, j.q]; };'
+             ' vfNpcFest = 1; vfNpcStarten(V.gl, V.startIdx); const N = V.npcs[0], a = lage(V, V.idx), b = lage({ x: N.startX, y: N.startY }, N.startIdx);'
+             ' N.P = vfHandlingProfil(Object.assign({}, VF_GT3, { lenkGrad: 21 })); let t = 0, letzt = N.s, neben = 0, quer = 0; const z = [];'
+             ' for (let i = 0; i < 60 * 135; i++) { vfNpcVerkehrPlanen(1 / 60); vfNpcSteuern(N, 1 / 60, P, V.nrm); t += 1 / 60; if (N.s < letzt - I.runde / 2) z.push(t); letzt = N.s;'
+             ' quer = Math.max(quer, Math.abs(N.qIst)); if (Math.abs(N.qIst) > vfHalbW()) neben += 1 / 60; }'
+             ' V.npcs = alt; vfNpcFest = alt.length; const d = ((b[0] - a[0]) % I.runde + 1.5 * I.runde) % I.runde - I.runde / 2;'
+             ' return { laengs: d, spieler: a[1], quer: b[1] - a[1], runden: z.slice(1).map((x, i) => x - z[i]), neben, querMax: quer }; }')
 # Mini-IPIP: Wortlaut und Polung wie im Schluessel der IPIP-Seite (ipip.ori.org MiniIPIPKey.htm), Reihenfolge des Fragebogens.
 B5_SOLL = [(1, 'E', True, 'Am the life of the party.'), (2, 'A', True, "Sympathize with others' feelings."),
            (3, 'C', True, 'Get chores done right away.'), (4, 'N', True, 'Have frequent mood swings.'),
@@ -124,7 +140,7 @@ def main():
                         + ' ton: () => (typeof audioCtx !== "undefined" && audioCtx ? audioCtx.state : "kein"),'
                         + ' ohneBox: () => !!VF.tiles && VF.tiles.length > 0 && VF.tiles.every((x) => x.type !== TILE_TYPE.PIT),'
                         + ' rand: () => { const R = vfRandTexturDaten(), i = (40 * R.w + 4) * 4; return [R.d[i], R.d[i + 1], R.d[i + 2]]; },'
-                        + B5_JS + ' };')
+                        + ' zumPortal: () => { ml.schritt = "portal"; mlZeichnen(); },' + LERN_JS + ',' + GEGNER_JS + ',' + B5_JS + ' };')
     if a.bilder:
         os.makedirs(a.bilder, exist_ok=True)
     from playwright.sync_api import sync_playwright
@@ -168,9 +184,9 @@ def main():
             p.add_init_script(KLANG_JS)
             p.add_init_script(FELGE_JS)
 
-            def bild(name):
+            def bild(name, seite=None):
                 if a.bilder:
-                    p.screenshot(path=os.path.join(a.bilder, '%02d_%s.png' % (nr[0], name)))
+                    (seite or p).screenshot(path=os.path.join(a.bilder, '%02d_%s.png' % (nr[0], name)))
                 nr[0] += 1
 
             def fahrt_bereit():
@@ -304,6 +320,7 @@ def main():
             p.click('[data-ml="messung"]'); fahrt_bereit(); time.sleep(2)
             npc_messung = p.evaluate("() => (window.__x.vf().npcs || []).map((n) => n.auto)")
             bild('gegner_fahrt')
+            gegner_lauf = p.evaluate('() => window.__x.gegner()')
             for ms, n in ((60000, 1), (59000, 2), (58500, 3)):
                 p.evaluate('(x) => window.__x.vf().rundeHook(x[0], x[1])', [ms, n]); time.sleep(0.2)
             p.wait_for_selector('[data-ml="portal"]', timeout=20000); time.sleep(0.4); bild('gegner_ergebnis')
@@ -431,10 +448,21 @@ def main():
             klaenge = p.evaluate('() => window.__klaenge')
             lade_fahrt = p.evaluate('() => window.__lade')
             felge_boot = lade_fahrt.get('boot')
+            # ---- Lernteil (0.7.0): alle Kurse durchgehen, dann im frischen Browser erst lesen und danach spielen ----
+            lern = lernteil(p, ordner, rec, bild)
+            fremde_schluessel += [it['name'] for o in ctx.storage_state()['origins'] for it in o['localStorage'] if not it['name'].startswith('manylaps:')]
+
+            def vorbereiten(q):
+                q.on('request', lambda r: fremd.append(r.method + ' ' + r.url) if (not r.url.startswith(basis) and not r.url.startswith(('data:', 'blob:'))) or r.method not in ('GET', 'HEAD') else None)
+                q.on('response', lambda r: fehlt.append(r.url) if r.status == 404 else None)
+                q.on('pageerror', lambda e: fehler.append('Seitenfehler (Vorwissen): ' + str(e)[:300]))
+                q.on('console', lambda m: fehler.append('Konsole (Vorwissen): ' + m.text[:200]) if m.type == 'error' and 'ManyLaps: kein Senden' not in m.text else None)
+                q.route('**/index.html', lambda r: r.fulfill(status=200, content_type='text/html; charset=utf-8', body=html))
+            lern += vorwissen(br, basis, vorbereiten, bild)
             br.close()
     finally:
         srv.terminate()
-    probleme = []
+    probleme = list(lern)
     if fremd:
         probleme.append('Anfragen nach aussen oder Senden: %s' % fremd[:5])
     if fehlt:
@@ -495,6 +523,11 @@ def main():
             hinweis = 'A second car drives with you.' if g_['bedingung'] == 'gegner' else 'You drive the three laps alone.'
             if hinweis not in gegner_info:
                 probleme.append('Hinweis zur Bedingung fehlt')
+        G_ = gegner_lauf
+        if abs(G_['laengs']) > 1.5 or abs(G_['spieler']) > 0.5 or not 6 < G_['quer'] < 8:
+            probleme.append('Startplaetze in Studie 3: Gegner %.1f laengs, %.1f quer, Spieler %.1f quer' % (G_['laengs'], G_['quer'], G_['spieler']))
+        if len(G_['runden']) < 2 or any(abs(x - 42.4) > 0.6 for x in G_['runden']) or G_['neben'] > 0:
+            probleme.append('Gegner von Studie 3: Runden %r statt 42,4 s, %.1f s neben der Bahn' % ([round(x, 2) for x in G_['runden']], G_['neben']))
         if portal_alle != 6:
             probleme.append('Portal zeigt %r Studien mit Ergebnis statt 6' % portal_alle)
         # Studie 6: Big Five
@@ -577,7 +610,7 @@ def main():
                     probleme.append('Big Five %s Bereich: %r / %r' % (fk, w.get('ki'), w.get('ki_prozentrang')))
         if d5.get('norm', {}).get('geprueft') is not True or (d5.get('norm', {}).get('werte') or {}).get('E') != {'M': 3.28, 'SD': 0.9, 'a': 0.77}:
             probleme.append('Normwerte nicht die aus Donnellan et al. (2006), Tabelle 1, Studie 1: %r' % d5.get('norm'))
-        for wort in ('2 of 3 gates correct', 'Extraversion', 'Agreeableness', 'Conscientiousness', 'Neuroticism', 'Intellect/Imagination', 'Percentile', '95 % range', 'first-year'):
+        for wort in ('2 of 3 gates correct', 'Extraversion', 'Agreeableness', 'Conscientiousness', 'Neuroticism', 'Intellect/Imagination', 'Percentile', '95% range', 'first-year'):
             if wort not in b5['ergebnis']:
                 probleme.append('Big-Five-Ergebnis ohne %r' % wort)
         if '\u00b7' in b5['ergebnis'] or '\u2014' in b5['ergebnis'] or '\u2013' in b5['ergebnis'] or '\u2013' in b5['info']:
@@ -595,6 +628,10 @@ def main():
         for k, v in soll.items():
             if d.get(k) != v:
                 probleme.append('Datensatz %s = %r statt %r' % (k, d.get(k), v))
+        # 0.7.0: neue Felder. Vor diesen Laeufen war keine Erklaerung offen.
+        for r_ in rec:
+            if r_.get('vorwissen') is not False or r_.get('kurse_vorher') != 0 or not isinstance(r_.get('grafik_stufe'), int) or not (r_.get('bilder_s') is None or 0 < r_.get('bilder_s') < 400):
+                probleme.append('neue Felder %s: %r' % (r_.get('studie'), {k: r_.get(k) for k in ('vorwissen', 'kurse_vorher', 'grafik_stufe', 'bilder_s')}))
         if not str(d.get('code', '')).startswith('ML-'):
             probleme.append('Code %r' % d.get('code'))
     # v1.8.136 BESTELLT: "Make all of manylaps only available in english"
@@ -622,11 +659,11 @@ def main():
     # Reifen, Bremse, Gelaende, Randstein, Aufprall.
     gerechnet = re.compile(r'^puffer-ohne-datei .*(startSampleEngineIn|updateEngineSound|extrasTick|playShiftSound|xSchaltSchlag|xKnall|xAbblasen|'
                            r'setTyreSqueal|setBrakeSqueal|setOffroad|randsteinKlang|vfRattern|vfRandsteinTon|playCrash)')
-    fremde_klaenge = sorted({k for k in klaenge if not auto.search(k) and not gerechnet.search(k)})
+    fremde_klaenge = sorted({k for k in klaenge if not auto.search(k) and not gerechnet.search(k) and k != 'worklet omegasim-motor'})
     if fremde_klaenge:
         probleme.append('Klaenge, die nicht vom Auto sind: %s' % fremde_klaenge[:8])
-    # Motor: eine Datei des Vulture-Motors oder (seit 1.8.94, gekuerzte Schleifen als Kopie) die Proben aus startSampleEngineIn.
-    if not any('c5r_' in k or 'sd_v5r_' in k or 'startSampleEngineIn' in k for k in klaenge):
+    # Motor: live berechnet (seit OmegaSim 2.0.9) oder als Ersatz die Schleifen (Datei des Vulture-Motors, Proben aus startSampleEngineIn).
+    if not any(k == 'worklet omegasim-motor' or 'c5r_' in k or 'sd_v5r_' in k or 'startSampleEngineIn' in k for k in klaenge):
         probleme.append('kein Motorklang gespielt')
     if sorted(ein['knoepfe']) != ['reset', 'zu']:
         probleme.append('Knopfleiste: %s' % ein['knoepfe'])
@@ -659,6 +696,7 @@ def main():
     if not ein['kamera_gleich']:
         probleme.append('Taste C wechselt die Kamera')
     print('Klaenge:', sorted({k.split('/')[-1] for k in klaenge}))
+    print('Gegner von Studie 3: %.1f laengs, %.1f quer neben dem Spieler, Runden %s s' % (gegner_lauf['laengs'], gegner_lauf['quer'], ' '.join('%.2f' % x for x in gegner_lauf['runden'])))
     print('blockiert (erwartet, nur GET nach aussen):', [b['art'] + ' ' + b['url'][:60] for b in blockiert])
     if probleme:
         print('ROT')

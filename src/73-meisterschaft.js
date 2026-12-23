@@ -1103,8 +1103,10 @@
     o = o || {};
     const ctx = o.ctx || (typeof audioCtx !== 'undefined' ? audioCtx : null);
     if (!ctx || (!o.ctx && (typeof soundEnabled === 'undefined' || !soundEnabled))) return 0;
-    const puffer = o.puffer || meisterVorbeiPuffer();
-    if (!puffer.length) return 0;
+    // v2.0.9: mit dem live gerechneten Motorklang fahren drei gerechnete Stimmen vorbei (motorSynthVorbei, 80g), sonst Schleifen.
+    const live = !o.ctx && !o.puffer && typeof MS !== 'undefined' && MS.an;
+    const puffer = live ? [] : o.puffer || meisterVorbeiPuffer();
+    if (!live && !puffer.length) return 0;
     const laut = o.laut !== undefined ? o.laut : Math.max(0, Math.min(1, typeof engineVolume === 'number' ? engineVolume : 0.7)) * 0.6;
     if (!(laut > 0)) return 0;
     const k = meisterVorbeiKette(ctx), kv = meisterVorbeiKurvenBauen();
@@ -1114,14 +1116,14 @@
     MEISTER_VORBEI.forEach((v, i) => {
       const spur = k.spuren[i], a = t0 + v.ab;
       try {
-        const s = ctx.createBufferSource();
-        s.buffer = puffer[i % puffer.length];
-        s.loop = true;
+        const s = live ? null : ctx.createBufferSource();
+        if (s) { s.buffer = puffer[i % puffer.length]; s.loop = true; }
         spur.g.gain.cancelScheduledValues(t0);
         spur.g.gain.setValueAtTime(0, t0);
         spur.g.gain.setValueCurveAtTime(kv.laut, a, v.dauer);
-        s.playbackRate.setValueCurveAtTime(kv.rate, a, v.dauer);
+        if (s) s.playbackRate.setValueCurveAtTime(kv.rate, a, v.dauer);
         if (spur.p) { spur.p.pan.cancelScheduledValues(t0); spur.p.pan.setValueCurveAtTime(v.von < 0 ? kv.pan : kv.panRueck, a, v.dauer); }
+        if (!s) { if (motorSynthVorbei(spur.g, i, kv.rate, a, v.dauer)) n++; return; }
         s.connect(spur.g);
         s.onended = () => { try { s.disconnect(); } catch (e) { /* schon getrennt */ } };
         s.start(a);

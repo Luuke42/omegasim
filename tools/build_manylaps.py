@@ -8,7 +8,8 @@ Was anders ist als in tools/build.py (OmegaSim selbst bleibt unberuehrt, index.h
 - Titel "ManyLaps", kein Manifest (keine Installation als OmegaSim-App), kein GoatCounter (keine Analytik);
 - eine Content-Security-Policy (Verbindungen nur zur eigenen Adresse) und editions/manylaps/vor.js als erstes Skript:
   setzt window.OMEGA_EDITION = 'manylaps', sperrt Senden, eigener Speicher (manylaps:...), kein Service Worker;
-- editions/manylaps/98z-manylaps.js kommt in den gemeinsamen Gueltigkeitsbereich, direkt vor 99-index.tail.html.
+- editions/manylaps/98y-*.js (Lernteil: Rechnen, Bilder, Inhalte, Seiten) und 98z-manylaps.js (Studien) kommen in den
+  gemeinsamen Gueltigkeitsbereich, direkt vor 99-index.tail.html.
 Die Dateien, die die Ausgabe laedt, kopiert tools/manylaps_export.py in den manylaps-Ordner.
 """
 import io
@@ -64,7 +65,8 @@ def bauen():
     # Ladebild von ManyLaps gleich nach <body>: sichtbar, waehrend das grosse Skript laedt (98z blendet es aus).
     kopf = ersetze_einmal(kopf, '<body>', '<body>\n' + lesen(os.path.join(AUSGABE, 'lade.html')), 'body')
     mitte = ''.join(lesen(p) for p in teile[1:-1])
-    studie = lesen(os.path.join(AUSGABE, '98z-manylaps.js'))
+    # Lernteil (98y-1 bis 98y-4) und Studien (98z), der Reihe nach.
+    studie = ''.join(lesen(os.path.join(AUSGABE, n)) for n in sorted(os.listdir(AUSGABE)) if re.match(r'98[yz]-.*\.js$', n))
     html = kopf + mitte + studie + lesen(teile[-1])
     if '<script data-goatcounter' in html:
         raise SystemExit('FEHLER: GoatCounter steht noch drin')

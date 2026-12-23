@@ -26,7 +26,7 @@
     tonZustand() {
       return { an: soundEnabled, ctx: audioCtx ? audioCtx.state : null, bereit: sampleEngine.ready,
         laedt: sampleEngine.loading, laeuft: !!sampleEngine.nodes, auto: sampleEngine.car || null,
-        geladen: Object.keys(sampleEngine.buffers).filter((k) => Object.keys(sampleEngine.buffers[k]).length),
+        geladen: motorKlangListe(), live: !!sampleEngine.kern, rechenzeit: sampleEngine.kern ? sampleEngine.kern.cpu : null,
         wahl: $('sound-profile') ? $('sound-profile').value : null, physik: physicsEnabled,
         last: physEngine.state.engineLoad, drehzahl: physEngine.state.rpm, gang: physEngine.state.driveMode,
         master: sampleEngine.master ? sampleEngine.master.gain.value : null,

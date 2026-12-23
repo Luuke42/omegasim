@@ -22,7 +22,7 @@ Ecke ist eine Originalecke mit ihrer Texturkoordinate und Normale, die Lackierun
 
 Aufruf: python tools/modell_perf.py <ordner> <ziel_dreiecke_gesamt> [--alt]
         z. B. python tools/modell_perf.py img/autos/audirs5 30000
-Setzt in auto.json "perf": "auto_perf".
+Setzt in auto.json "perf": "auto_perf". Danach python tools/perf_ausreisser.py <ordner> laufen lassen (v2.0.14: sucht und flickt Splitter).
 """
 import json
 import os
@@ -50,9 +50,10 @@ def lade(d):
 HALBKANTE = True
 
 
-def halbkanten(Vk, Tk, a_t):
+def halbkanten(Vk, Tk, a_t, fest=None):
     """Kollaps-Folge der Quadrik-Vereinfachung, aber jede Ecke faellt auf eine Originalecke (Union-Find). Rueckgabe
-    (V2, T2) mit Originalattributen; entartete und doppelte Dreiecke fallen weg."""
+    (V2, T2) mit Originalattributen; entartete und doppelte Dreiecke fallen weg. fest: Ecken (bool), die bleiben, wo sie sind
+    (v2.0.14, tools/perf_ausreisser.py sperrt damit die Umgebung von Splittern)."""
     _P, _F, coll = fast_simplification.simplify(Vk[:, :3].astype(np.float32), Tk.astype(np.int32), target_reduction=1 - a_t,
                                                return_collapses=True)
     eltern = np.arange(len(Vk))
@@ -62,6 +63,8 @@ def halbkanten(Vk, Tk, a_t):
             i = eltern[i]
         return i
     for i0, i1 in coll:
+        if fest is not None and (fest[i0] or fest[i1]):
+            continue
         a, b = wurzel(int(i0)), wurzel(int(i1))
         if a != b:
             eltern[b] = a

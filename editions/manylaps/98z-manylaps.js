@@ -8,9 +8,12 @@
   // Studie zaehlt; Auto-MODELL statt Lackfarbe (nur Speed-Dreams-Modelle, alle fahren gleich); Asphalt, Randsteine innen
   // und aussen in Rot und Gelb; kein kuenstlicher Motorton nach der Fahrt; Texte ohne Mittelpunkte und Gedankenstriche.
   //
+  // 22.12.2026 BESTELLT: "manylaps aktualisieren mit der grafik. Zusaetzlich soll manylaps ein citizen science projekt sein, bei
+  // dem Versuchspersonen nach Durchfuehrung einer Studie lernen, was es damit auf sich hat": Ultra-Grafik in allen Fahrten und
+  // der Lernteil in 98y-1-rechnen.js bis 98y-4-seiten.js (Kurs je Studie, Seiten hinter den Studien).
   // Nur in der Ausgabe (tools/build_manylaps.py): diese Datei liegt in editions/manylaps/, nicht in src/. vor.js hat vorher
   // Senden gesperrt, den Speicher auf "manylaps:..." umgeleitet und OMEGA_RAND_FARBEN gesetzt.
-  const ML_VERSION = '0.6.2';
+  const ML_VERSION = '0.7.1';
   // Ethikvotum: erst wenn der Nutzer sagt, dass es vorliegt, wird das true (und ein eigener Endpunkt eingetragen).
   const MANYLAPS_SENDEN = false;
   const ML_STORE = 'manylaps.v1';          // Liste aller Durchgaenge (alle Studien)
@@ -116,8 +119,8 @@
     'Übungsrunde starten': ['Start practice lap', 'Empezar vuelta de práctica'],
     'Deine Einschätzung': ['Your rating', 'Tu valoración'],
     'Wie gut fährst du auf dieser Strecke im Vergleich zu den anderen Teilnehmenden?': ['How well do you drive on this track compared with the other participants?', '¿Qué tan bien conduces en esta pista en comparación con los demás participantes?'],
-    'Stell ein, wie viel Prozent der anderen schlechter fahren als du. 50 % heißt genau durchschnittlich.': ['Set what percentage of the others drive worse than you. 50 % means exactly average.', 'Indica qué porcentaje de los demás conduce peor que tú. 50 % significa exactamente en la media.'],
-    'Ich fahre besser als {p} % der anderen.': ['I drive better than {p} % of the others.', 'Conduzco mejor que el {p} % de los demás.'],
+    'Stell ein, wie viel Prozent der anderen schlechter fahren als du. 50 % heißt genau durchschnittlich.': ['Set what percentage of the others drive worse than you. 50% means exactly average.', 'Indica qué porcentaje de los demás conduce peor que tú. 50 % significa exactamente en la media.'],
+    'Ich fahre besser als {p} % der anderen.': ['I drive better than {p}% of the others.', 'Conduzco mejor que el {p} % de los demás.'],
     'Bitte den Regler bewegen.': ['Please move the slider.', 'Mueve el control deslizante.'],
     'schlechter als alle': ['worse than everyone', 'peor que todos'],
     'durchschnittlich': ['average', 'en la media'],
@@ -133,13 +136,13 @@
     'Mittel der drei Runden': ['Mean of the three laps', 'Media de las tres vueltas'],
     'Deine Einschätzung vorher': ['Your rating before', 'Tu valoración antes'],
     'Deine Einschätzung nachher': ['Your rating after', 'Tu valoración después'],
-    'besser als {p} %': ['better than {p} %', 'mejor que el {p} %'],
+    'besser als {p} %': ['better than {p}%', 'mejor que el {p} %'],
     'Auto': ['Car', 'Coche'],
     'keine': ['none', 'ninguna'],
     'Wie viele tatsächlich langsamer waren, siehst du hier, sobald die Studie mit Ethikvotum läuft. Im Testbetrieb gibt es noch keinen Vergleich.': ['Once the study runs with ethics approval, you will see here how many were actually slower. In test mode there is no comparison yet.', 'Cuando el estudio funcione con aprobación ética, verás aquí cuántos fueron realmente más lentos. En modo de prueba aún no hay comparación.'],
     'Dieser Durchgang zählt nicht. Gewertet wird nur dein erster.': ['This run does not count. Only your first run is counted.', 'Esta partida no cuenta. Solo cuenta la primera.'],
     'Worum es ging': ['What this was about', 'De qué se trataba'],
-    'Die meisten Menschen halten sich für bessere Fahrerinnen und Fahrer als der Durchschnitt. Für die Mehrheit kann das nicht stimmen. Man nennt das den Better-than-average-Effekt. Diese Studie prüft, ob es ihn auch im virtuellen Rennspiel gibt und ob sich die Einschätzung nach dem Fahren ändert.': ['Most people think they drive better than average. That cannot be true for the majority. This is called the better-than-average effect. This study tests whether it also shows up in a virtual racing game and whether the rating changes after driving.', 'La mayoría de las personas cree que conduce mejor que la media. Eso no puede ser cierto para la mayoría. Se llama efecto mejor que la media. Este estudio comprueba si también aparece en un juego de carreras virtual y si la valoración cambia después de conducir.'],
+    'Die meisten Menschen halten sich für bessere Fahrerinnen und Fahrer als der Durchschnitt. Alle können damit nicht recht haben: Höchstens die Hälfte einer Gruppe kann besser sein als die Person in der Mitte. Man nennt das den Better-than-average-Effekt. Diese Studie prüft, ob es ihn auch im virtuellen Rennspiel gibt und ob sich die Einschätzung nach dem Fahren ändert.': ['Most people think they drive better than average. Not everyone can be right: at most half of a group can be better than the person in the middle. This is called the better-than-average effect. This study tests whether it also shows up in a virtual racing game and whether the rating changes after driving.', 'La mayoría de las personas cree que conduce mejor que la media. No todas pueden tener razón: como mucho la mitad de un grupo puede ser mejor que la persona del medio. Se llama efecto mejor que la media. Este estudio comprueba si también aparece en un juego de carreras virtual y si la valoración cambia después de conducir.'],
     'Fertig': ['Done', 'Listo'],
     'Die Fahrt wurde beendet, bevor alle Runden gefahren waren.': ['The drive ended before all laps were done.', 'La conducción terminó antes de completar todas las vueltas.'],
     'Nochmal fahren': ['Drive again', 'Conducir de nuevo'],
@@ -178,7 +181,7 @@
     'Dein Auto wurde ausgelost. Alle Autos fahren genau gleich, nur das Aussehen ist anders.': ['Your car was drawn by lot. All cars drive exactly the same, only the look differs.', 'Tu coche se ha sorteado. Todos los coches se conducen exactamente igual, solo cambia el aspecto.'],
     'Dein Ziel': ['Your goal', 'Tu meta'],
     'Fahr jede der drei Runden in {x} Sekunden oder schneller.': ['Drive each of the three laps in {x} seconds or faster.', 'Conduce cada una de las tres vueltas en {x} segundos o menos.'],
-    'Das sind 10 % weniger als deine Übungsrunde.': ['That is 10 % less than your practice lap.', 'Es un 10 % menos que tu vuelta de práctica.'],
+    'Das sind 10 % weniger als deine Übungsrunde.': ['That is 10% less than your practice lap.', 'Es un 10 % menos que tu vuelta de práctica.'],
     'Gib dein Bestes.': ['Do your best.', 'Da lo mejor de ti.'],
     'Runde {n} von {m}, Ziel {x} s': ['Lap {n} of {m}, goal {x} s', 'Vuelta {n} de {m}, meta {x} s'],
     'Zielzeit': ['Target time', 'Tiempo objetivo'],
@@ -204,7 +207,7 @@
     'behalten': ['kept', 'te lo quedaste'],
     'getauscht': ['swapped', 'cambiado'],
     'Ein genaues, schweres Ziel führt oft zu besseren Leistungen als die Bitte, sein Bestes zu geben. Das zeigen viele Studien zur Zielsetzung. Manche bekamen hier eine Zielzeit aus ihrer Übungsrunde, manche nicht. Diese Studie prüft, ob ein Ziel auch im Rennspiel schneller macht.': ['An exact, hard goal often leads to better performance than being asked to do your best. Many studies on goal setting show this. Here some got a target time from their practice lap, some did not. This study tests whether a goal also makes people faster in a racing game.', 'Una meta exacta y difícil suele llevar a un mejor rendimiento que pedir que des lo mejor de ti. Muchos estudios sobre el establecimiento de metas lo muestran. Aquí unos recibieron un tiempo objetivo a partir de su vuelta de práctica y otros no. Este estudio comprueba si una meta también hace ir más rápido en un juego de carreras.'],
-    'Menschen hängen oft mehr an etwas, das sie selbst gewählt haben, auch wenn alles vom Zufall abhängt. In einer bekannten Studie von 1975 wollten Leute ein selbst gewähltes Lotterielos viel teurer verkaufen als ein zugeteiltes. Hier fahren alle Autos gleich. Diese Studie prüft, ob die eigene Wahl trotzdem ändert, wie gern man ein Auto fährt und ob man es eintauscht.': ['People often value something more when they chose it themselves, even when everything depends on chance. In a well-known study from 1975, people asked a much higher price for a lottery ticket they had chosen than for one they had been given. Here all cars drive the same. This study tests whether choosing still changes how much people like driving a car and whether they swap it.', 'Las personas suelen valorar más algo que han elegido ellas mismas, aunque todo dependa del azar. En un estudio conocido de 1975, la gente pedía mucho más dinero por un billete de lotería elegido que por uno asignado. Aquí todos los coches se conducen igual. Este estudio comprueba si elegir cambia aun así cuánto gusta conducir un coche y si se cambia.'],
+    'In einer bekannten Studie von 1975 wollten Leute ein selbst gewähltes Lotterielos viel teurer verkaufen als ein zugeteiltes, obwohl jedes Los dieselbe Chance hatte. Neuere Studien bezweifeln die Erklärung. Hier fahren alle Autos gleich. Diese Studie prüft, ob die eigene Wahl trotzdem ändert, wie gern man ein Auto fährt und ob man es eintauscht.': ['In a well-known study from 1975, people asked a much higher price for a lottery ticket they had chosen than for one they had been given, although every ticket had the same chance. Newer studies doubt the explanation. Here all cars drive the same. This study tests whether choosing still changes how much people like driving a car and whether they swap it.', 'En un estudio conocido de 1975, la gente pedía mucho más dinero por un billete de lotería elegido que por uno asignado, aunque todos los billetes tenían la misma probabilidad. Estudios más recientes dudan de la explicación. Aquí todos los coches se conducen igual. Este estudio comprueba si elegir cambia aun así cuánto gusta conducir un coche y si se cambia.'],
     'Fährt man schneller, wenn ein anderes Auto mitfährt? Schon 1898 fiel auf, dass Radfahrer mit Schrittmacher oder Gegner schneller waren als allein. Diese Studie vergleicht die Rundenzeiten von Spielern, die allein fahren, mit denen von Spielern mit Gegner.': ['Do people drive faster when another car is on the track? As early as 1898 it was noticed that cyclists were faster with a pacemaker or opponent than alone. This study compares the lap times of players who drive alone with those of players with an opponent.', '¿Se conduce más rápido cuando hay otro coche en la pista? Ya en 1898 se observó que los ciclistas eran más rápidos con un marcapasos o un rival que solos. Este estudio compara los tiempos por vuelta de quienes conducen solos con los de quienes tienen un rival.'],
     // v1.8.126 Studie 6 (Big Five)
     'Die Big Five im Auto': ['The Big Five by car', 'Los Cinco Grandes en coche'],
@@ -229,8 +232,8 @@
     'Probefahrt durch die Tore': ['Practice run through the gates', 'Prueba por las puertas'],
     '{k} von {m} Toren richtig': ['{k} of {m} gates correct', '{k} de {m} puertas correctas'],
     'Prozentrang {p}': ['Percentile {p}', 'Percentil {p}'],
-    'Wert {w} von 5, 95 % Bereich {a} bis {b} (Prozentrang {c} bis {d})': ['Score {w} of 5, 95 % range {a} to {b} (percentile {c} to {d})', 'Puntuación {w} de 5, rango del 95 % de {a} a {b} (percentil {c} a {d})'],
-    'Der Wert ist das Mittel deiner vier Antworten zu einer Eigenschaft (1 bis 5; bei umgekehrt formulierten Aussagen zählt 6 minus deine Antwort). Der Prozentrang sagt, wie viel Prozent der Vergleichsgruppe einen niedrigeren Wert haben. Der Bereich zeigt, wo dein Wert mit 95 % Sicherheit liegt: Vier Aussagen messen nur ungenau. Das ist keine Diagnose.': ['Your score is the mean of your four answers on a trait (1 to 5; for reversed statements, 6 minus your answer counts). The percentile says what percentage of the comparison group has a lower score. The range shows where your score lies with 95 % certainty: four statements measure only roughly. This is not a diagnosis.', 'Tu puntuación es la media de tus cuatro respuestas sobre un rasgo (de 1 a 5; en las afirmaciones invertidas cuenta 6 menos tu respuesta). El percentil indica qué porcentaje del grupo de comparación tiene una puntuación más baja. El rango muestra dónde está tu puntuación con un 95 % de seguridad: cuatro afirmaciones solo miden de forma aproximada. Esto no es un diagnóstico.'],
+    'Wert {w} von 5, 95 % Bereich {a} bis {b} (Prozentrang {c} bis {d})': ['Score {w} of 5, 95% range {a} to {b} (percentile {c} to {d})', 'Puntuación {w} de 5, rango del 95 % de {a} a {b} (percentil {c} a {d})'],
+    'Der Wert ist das Mittel deiner vier Antworten zu einer Eigenschaft (1 bis 5; bei umgekehrt formulierten Aussagen zählt 6 minus deine Antwort). Der Prozentrang sagt, wie viel Prozent der Vergleichsgruppe einen niedrigeren Wert haben. Der blaue Balken ist der 95-%-Bereich (Konfidenzintervall): Vier Aussagen messen nur ungenau, dein wahrer Wert kann höher oder niedriger liegen. Das ist keine Diagnose.': ['Your score is the mean of your four answers on a trait (1 to 5; for reversed statements, 6 minus your answer counts). The percentile says what percentage of the comparison group has a lower score. The blue bar is the 95% range (confidence interval): four statements measure only roughly, so your true score may be higher or lower. This is not a diagnosis.', 'Tu puntuación es la media de tus cuatro respuestas sobre un rasgo (de 1 a 5; en las afirmaciones invertidas cuenta 6 menos tu respuesta). El percentil indica qué porcentaje del grupo de comparación tiene una puntuación más baja. La barra azul es el rango del 95 % (intervalo de confianza): cuatro afirmaciones solo miden de forma aproximada, así que tu puntuación verdadera puede ser más alta o más baja. Esto no es un diagnóstico.'],
     'Fragebogen: Mini-IPIP (IPIP, gemeinfrei). Vergleichsgruppe: 2.663 Studierende im ersten Studienjahr in den USA ({q}, Studie 1). Dort wurde gefragt, wie gut jede Aussage zutrifft; hier wird nach Zustimmung gefragt.': ['Questionnaire: Mini-IPIP (IPIP, public domain). Comparison group: 2,663 first-year college students in the USA ({q}, Study 1). They rated how well each statement describes them; here the scale asks for agreement.', 'Cuestionario: Mini-IPIP (IPIP, dominio público). Grupo de comparación: 2.663 estudiantes de primer año universitario en EE. UU. ({q}, estudio 1). Allí se valoraba en qué medida cada afirmación los describe; aquí la escala pregunta por el acuerdo.'],
     'Fünf Tore, eine Antwort': ['Five gates, one answer', 'Cinco puertas, una respuesta'],
     'Du fährst durch einen langen, geraden Korridor. Vor dir stehen immer fünf Tore nebeneinander: links Tor 1, rechts Tor 5.': ['You drive along a long, straight corridor. Ahead of you there are always five gates side by side: gate 1 on the left, gate 5 on the right.', 'Conduces por un pasillo largo y recto. Delante de ti siempre hay cinco puertas una al lado de otra: la puerta 1 a la izquierda, la 5 a la derecha.'],
@@ -261,7 +264,7 @@
   function mlNeu() {
     return { schritt: 'portal', volljaehrig: false, einwilligung: false, alter: '', geschlecht: '', studie: null, auto: 'v5r',
              vorher: null, nachher: null, uebung: [], runden: [], fahrt: null, abbrueche: 0, eingabe: {}, rec: null, loeschen: false,
-             bedingung: '', anker_s: null, anker_antwort: '', schaetzung_s: null, ziel_s: null, gefallen: null, tausch: null, auto_vorher: null, b5: null };
+             bilder_s: null, grafik_stufe: null, grund: '', bedingung: '', anker_s: null, anker_antwort: '', schaetzung_s: null, ziel_s: null, gefallen: null, tausch: null, auto_vorher: null, b5: null };
   }
   function mlCode() {
     const z = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', a = new Uint8Array(8);
@@ -300,7 +303,7 @@
 .ml-karte h1{font-size:24px;margin:8px 0 12px;line-height:1.25}
 .ml-karte h2{font-size:18px;margin:22px 0 8px}
 .ml-karte p{margin:8px 0}
-.ml-motto{font-size:26px;font-weight:800;line-height:1.2;margin:10px 0 8px}
+.ml-karte h1.ml-motto{font-size:26px;font-weight:800;line-height:1.2;margin:10px 0 8px;text-transform:none;letter-spacing:0}
 .ml-leise{color:#9aa7b4;font-size:14px}
 .ml-karte ul{padding-left:20px;margin:8px 0}
 .ml-karte li{margin:4px 0}
@@ -346,6 +349,10 @@ body.ml-faehrt .vf-knoepfe [data-vf]:not([data-vf="reset"]):not([data-vf="zu"]){
 body.ml-faehrt .vf-acc-reifen,body.ml-faehrt .vf-acc-tank,body.ml-faehrt .vf-kamfrei{display:none!important}
 .ml-hud{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:2147482000;background:#000a;color:#fff;padding:4px 12px;border-radius:6px;font:700 15px system-ui,sans-serif;pointer-events:none;white-space:nowrap}
 .ml-hud[hidden]{display:none}
+/* 0.7.0: ueber den Zeiten stand auch in den gewerteten Runden "Practice" (der Rennmodus von OmegaSim). Welche Runde laeuft, sagt .ml-hud. */
+.vf-hud .vf-modus{display:none!important}
+/* 0.7.0: keine Einblendungen von OmegaSim in einer Studienfahrt (etwa die Bildraten-Wache): alle sehen dasselbe. */
+body.vf-an #hud-toast-wrap{display:none!important}
 /* v1.8.188 BESTELLT: "also the full screen notification is on top of the item ... you can show the item at the bottom of the screen" */
 .ml-b5-tafel{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2147482000;width:min(calc(100vw - 32px),760px);max-width:calc(100vw - 16px);overflow:visible;white-space:normal;overflow-wrap:anywhere;background:#000000cc;color:#fff;border-radius:12px;padding:8px 16px 10px;text-align:center;pointer-events:none;font:16px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .ml-b5-tafel[hidden]{display:none}
@@ -376,13 +383,13 @@ body.ml-b5-faehrt .vf-hud,body.ml-b5-faehrt .vf-acc,body.ml-b5-faehrt .vf-kamfre
 .ml-b5-punkt{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#fff;border:2px solid #c8102e}
 /* Niedrige Schirme (Handy quer, 915x412): kompakte Schrift unten am Rand, klar getrennt von den Toren und Touch-Flaechen */
 @media (max-height:520px){.ml-b5-tafel{bottom:max(6px,env(safe-area-inset-bottom));padding:4px 12px 5px}.ml-b5-gross{font-size:clamp(14px,min(3.4vw,4.8vh),19px);margin:0 0 1px}.ml-b5-klein{font-size:12px;line-height:1.25}.ml-b5-skala{font-size:11px}.ml-b5-ok,.ml-b5-weh{font-size:14px}}
-@media (max-width:600px){.ml-hud{top:56px;font-size:13px}.ml-motto{font-size:22px}.ml-b5-tafel{width:94vw;padding:6px 10px 8px}}
+@media (max-width:600px){.ml-hud{top:56px;font-size:13px}.ml-karte h1.ml-motto{font-size:22px}.ml-b5-tafel{width:94vw;padding:6px 10px 8px}}
 @media (max-width:480px){.ml-karte h1{font-size:21px}.ml-kopf{padding:10px 12px}}
 `;
   function mlAufbauen() {
     if ($('ml-app')) return;
     const st = document.createElement('style');
-    st.textContent = ML_CSS;
+    st.textContent = ML_CSS + MLW_CSS;
     document.head.appendChild(st);
     const app = document.createElement('div');
     app.id = 'ml-app';
@@ -391,6 +398,7 @@ body.ml-b5-faehrt .vf-hud,body.ml-b5-faehrt .vf-acc,body.ml-b5-faehrt .vf-kamfre
     app.addEventListener('click', mlKlick);
     app.addEventListener('input', mlEingabe);
     app.addEventListener('change', mlEingabe);
+    mlwAufbauen(app);
     const hud = document.createElement('div');
     hud.className = 'ml-hud';
     hud.id = 'ml-hud';
@@ -418,7 +426,7 @@ body.ml-b5-faehrt .vf-hud,body.ml-b5-faehrt .vf-acc,body.ml-b5-faehrt .vf-kamfre
   function mlReglerArt() {
     if (ml && ml.schritt === 'gefallen') return { frage: 'Wie gern fährst du dein Auto?', skala: ['0<br>' + mlEsc(t('gar nicht gern')), '50<br>' + mlEsc(t('mittel')), '100<br>' + mlEsc(t('sehr gern'))], wert: (p) => mlT('{p} von 100', { p }) };
     return { frage: 'Wie gut fährst du auf dieser Strecke im Vergleich zu den anderen Teilnehmenden?',
-             skala: ['0 %<br>' + mlEsc(t('schlechter als alle')), '50 %<br>' + mlEsc(t('durchschnittlich')), '100 %<br>' + mlEsc(t('besser als alle'))],
+             skala: ['0%<br>' + mlEsc(t('schlechter als alle')), '50%<br>' + mlEsc(t('durchschnittlich')), '100%<br>' + mlEsc(t('besser als alle'))],
              wert: (p) => mlT('Ich fahre besser als {p} % der anderen.', { p }) };
   }
   function mlRegler(wert, id) {
@@ -470,14 +478,14 @@ body.ml-b5-faehrt .vf-hud,body.ml-b5-faehrt .vf-acc,body.ml-b5-faehrt .vf-kamfre
     if (r.studie === 'bigfive') return t('Die Psychologie beschreibt die Persönlichkeit oft mit fünf großen Eigenschaften: Extraversion, Verträglichkeit, Gewissenhaftigkeit, Neurotizismus und Offenheit (hier als Intellekt und Vorstellungskraft). Diese Studie prüft, ob man einen kurzen Fragebogen auch fahrend beantworten kann. Die Probefahrt zeigt, ob die Tore so getroffen werden, wie man es wollte.');
     if (r.studie === 'anker') return mlT('Die Frage nach {x} Sekunden war ein Anker: Manche bekamen eine niedrige Zahl, manche eine hohe. Viele Studien zeigen, dass eine solche Zahl spätere Schätzungen in ihre Richtung zieht, auch wenn sie zufällig ist. Diese Studie prüft, ob das auch für die eigene Rundenzeit gilt.', { x: r.anker_s });
     if (r.studie === 'ziel') return t('Ein genaues, schweres Ziel führt oft zu besseren Leistungen als die Bitte, sein Bestes zu geben. Das zeigen viele Studien zur Zielsetzung. Manche bekamen hier eine Zielzeit aus ihrer Übungsrunde, manche nicht. Diese Studie prüft, ob ein Ziel auch im Rennspiel schneller macht.');
-    if (r.studie === 'wahl') return t('Menschen hängen oft mehr an etwas, das sie selbst gewählt haben, auch wenn alles vom Zufall abhängt. In einer bekannten Studie von 1975 wollten Leute ein selbst gewähltes Lotterielos viel teurer verkaufen als ein zugeteiltes. Hier fahren alle Autos gleich. Diese Studie prüft, ob die eigene Wahl trotzdem ändert, wie gern man ein Auto fährt und ob man es eintauscht.');
+    if (r.studie === 'wahl') return t('In einer bekannten Studie von 1975 wollten Leute ein selbst gewähltes Lotterielos viel teurer verkaufen als ein zugeteiltes, obwohl jedes Los dieselbe Chance hatte. Neuere Studien bezweifeln die Erklärung. Hier fahren alle Autos gleich. Diese Studie prüft, ob die eigene Wahl trotzdem ändert, wie gern man ein Auto fährt und ob man es eintauscht.');
     if (r.studie === 'gegner') return t('Fährt man schneller, wenn ein anderes Auto mitfährt? Schon 1898 fiel auf, dass Radfahrer mit Schrittmacher oder Gegner schneller waren als allein. Diese Studie vergleicht die Rundenzeiten von Spielern, die allein fahren, mit denen von Spielern mit Gegner.');
-    return t('Die meisten Menschen halten sich für bessere Fahrerinnen und Fahrer als der Durchschnitt. Für die Mehrheit kann das nicht stimmen. Man nennt das den Better-than-average-Effekt. Diese Studie prüft, ob es ihn auch im virtuellen Rennspiel gibt und ob sich die Einschätzung nach dem Fahren ändert.');
+    return t('Die meisten Menschen halten sich für bessere Fahrerinnen und Fahrer als der Durchschnitt. Alle können damit nicht recht haben: Höchstens die Hälfte einer Gruppe kann besser sein als die Person in der Mitte. Man nennt das den Better-than-average-Effekt. Diese Studie prüft, ob es ihn auch im virtuellen Rennspiel gibt und ob sich die Einschätzung nach dem Fahren ändert.');
   }
   function mlStudie() { return ML_STUDIEN.find((x) => x.id === ml.studie) || ML_STUDIEN.find((x) => x.id === 'btae'); }
   // Naechster Schritt der Studie nach dem Schritt "von" (bei den Fahrten nach UEBUNG bzw. MESSUNG).
   function mlNaechster(von) { const ab = mlStudie().ablauf; const i = ab.indexOf(von); return i >= 0 ? ab[i + 1] : null; }
-  function mlDatum(iso) { try { return new Date(iso).toLocaleDateString(mlSpr()); } catch (e) { return ''; } }
+  function mlDatum(iso) { try { return new Date(iso).toLocaleDateString(mlSpr(), { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return ''; } }
 
   function mlZeichnen() {
     const app = $('ml-app');
@@ -495,15 +503,17 @@ body.ml-b5-faehrt .vf-hud,body.ml-b5-faehrt .vf-acc,body.ml-b5-faehrt .vf-kamfre
     if (s === 'speicher') {
       h += '<h1>ManyLaps</h1><p>' + mlEsc(t('Der Speicher dieses Browsers lässt sich nicht abtrennen. Deshalb startet ManyLaps nicht.')) + '</p>';
     } else if (s === 'portal' && !prof) {
-      h += '<p class="ml-motto">' + mlEsc(t('ManyLaps: Spiel ein virtuelles Rennspiel für die Wissenschaft!')) + '</p>'
+      h += '<h1 class="ml-motto">' + mlEsc(t('ManyLaps: Spiel ein virtuelles Rennspiel für die Wissenschaft!')) + '</h1>'
         + '<p>' + mlEsc(t('ManyLaps wiederholt bekannte Befunde der Psychologie. Jede Studie dauert ein paar Minuten und findet in einem virtuellen Rennspiel statt.')) + '</p>'
+        + '<p>ManyLaps is citizen science: you take part in a study, and afterwards you find out what it was about, how researchers work with the data and what we really know.</p>'
         + '<h2>' + mlEsc(t('Bevor es losgeht')) + '</h2>'
         + '<p class="ml-leise">' + mlEsc(t('Diese Angaben machst du nur einmal. Sie gelten für alle Studien.')) + '</p>'
         + '<h2>' + mlEsc(t('Einwilligung')) + '</h2>'
         + '<p class="ml-leise">' + mlEsc(t('Platzhalter: Der endgültige Text kommt mit dem Ethikvotum.')) + '</p><ul>'
         + ['Die Teilnahme ist freiwillig. Du musst mindestens 18 Jahre alt sein.', 'Du kannst jederzeit aufhören. Das hat keine Nachteile für dich.',
            'Gespeichert werden Alter, Geschlecht, deine Antworten, deine Rundenzeiten und das Eingabegerät. Dazu kommt ein zufälliger Code, aber nicht dein Name.',
-           'Im Testbetrieb wird nichts gesendet. Deine Daten bleiben nur auf diesem Gerät, und du kannst sie hier löschen.']
+           'Im Testbetrieb wird nichts gesendet. Deine Daten bleiben nur auf diesem Gerät, und du kannst sie hier löschen.',
+           'Before a study we do not tell you everything. After each study you can find out what it was about. Please play first and read afterwards.']
           .map((z) => '<li>' + mlEsc(t(z)) + '</li>').join('') + '</ul>'
         + '<p><b>' + mlEsc(t('Kontakt')) + ':</b> ' + mlEsc(t('folgt')) + '</p>'
         + '<label class="ml-haken"><input type="checkbox" id="ml-18"' + (ml.volljaehrig ? ' checked' : '') + '><span>' + mlEsc(t('Ich bin mindestens 18 Jahre alt.')) + '</span></label>'
@@ -515,8 +525,9 @@ body.ml-b5-faehrt .vf-hud,body.ml-b5-faehrt .vf-acc,body.ml-b5-faehrt .vf-kamfre
         + '<div class="ml-knoepfe"><button type="button" class="ml-los" data-ml="profil" id="ml-weiter">' + mlEsc(t('Speichern und weiter')) + '</button></div>';
     } else if (s === 'portal') {
       const g = ML_GESCHLECHT.find((x) => x[0] === prof.geschlecht);
-      h += '<p class="ml-motto">' + mlEsc(t('ManyLaps: Spiel ein virtuelles Rennspiel für die Wissenschaft!')) + '</p>'
+      h += '<h1 class="ml-motto">' + mlEsc(t('ManyLaps: Spiel ein virtuelles Rennspiel für die Wissenschaft!')) + '</h1>'
         + '<p>' + mlEsc(t('ManyLaps wiederholt bekannte Befunde der Psychologie. Jede Studie dauert ein paar Minuten und findet in einem virtuellen Rennspiel statt.')) + '</p>'
+        + '<p>ManyLaps is citizen science: you take part in a study, and afterwards you find out what it was about, how researchers work with the data and what we really know.</p>'
         + '<h2>' + mlEsc(t('Studien')) + '</h2>'
         + ML_STUDIEN.map((st) => {
           const erst = mlErster(st.id);
@@ -526,12 +537,8 @@ body.ml-b5-faehrt .vf-hud,body.ml-b5-faehrt .vf-acc,body.ml-b5-faehrt .vf-kamfre
             + '<p>' + mlEsc(t(st.text)) + '</p>'
             + '<p class="ml-leise">' + mlEsc(mlT('etwa {n} Minuten', { n: st.dauer })) + '. '
             + mlEsc(erst ? mlT('Gespielt am {d}', { d: mlDatum(erst.zeit) }) : t('Noch nicht gespielt')) + '.</p>'
-            + '<div class="ml-knoepfe">'
-            + (erst ? '<button type="button" class="ml-los" data-ml="meine" data-studie="' + st.id + '">' + mlEsc(t('Meine Ergebnisse')) + '</button>'
-                + '<button type="button" data-ml="start" data-studie="' + st.id + '">' + mlEsc(t('Nochmal spielen (zählt nicht)')) + '</button>'
-              : '<button type="button" class="ml-los" data-ml="start" data-studie="' + st.id + '">' + mlEsc(t('Starten')) + '</button>')
-            + '</div></div>';
-        }).join('')
+            + '<div class="ml-knoepfe">' + mlwKartenKnoepfe(st.id) + '</div></div>';
+        }).join('') + mlwPortalHtml()
         + '<h2>' + mlEsc(t('Deine Angaben')) + '</h2>'
         + '<p class="ml-leise">' + mlEsc(mlT('{a} Jahre, {g}. Dein Code: {c}', { a: prof.alter, g: t(g ? g[1] : 'keine Angabe'), c: prof.code })) + '</p>'
         + (ml.loeschen ? '<p class="ml-hinweis">' + mlEsc(t('Wirklich alles löschen? Dazu nochmal tippen.')) + '</p>' : '')
@@ -539,8 +546,10 @@ body.ml-b5-faehrt .vf-hud,body.ml-b5-faehrt .vf-acc,body.ml-b5-faehrt .vf-kamfre
     } else if (s === 'meine') {
       const st = mlStudie(), r = mlErster(st.id);
       h += '<h1>' + mlEsc(t(st.titel)) + '</h1><h2>' + mlEsc(t('Meine Ergebnisse')) + '</h2>'
-        + (r ? mlErgebnisHtml(r) : '<p>' + mlEsc(t('Noch nicht gespielt')) + '</p>')
+        + (r ? mlErgebnisHtml(r) + mlwEinladung(st.id) : '<p>' + mlEsc(t('Noch nicht gespielt')) + '</p>')
         + '<div class="ml-knoepfe">' + zurUebersicht + '</div>';
+    } else if (s === 'wissen' || s === 'vorab' || s === 'seite') {
+      h += '<div class="mlw">' + mlwHtml() + '</div>';   // Lernteil (98y-4-seiten.js)
     } else if (s === 'auto' && ml.studie === 'wahl' && ml.bedingung === 'zugelost') {
       h += '<h1>' + mlEsc(t('Dein Auto')) + '</h1><p>' + mlEsc(t('Dein Auto wurde ausgelost. Alle Autos fahren genau gleich, nur das Aussehen ist anders.')) + '</p>'
         + '<img class="ml-auto-gross" id="ml-auto-los" src="' + mlEsc(vfVorschauUrl(ml.auto)) + '" alt="' + mlEsc(mlAutoName(ml.auto)) + '">'
@@ -623,15 +632,16 @@ body.ml-b5-faehrt .vf-hud,body.ml-b5-faehrt .vf-acc,body.ml-b5-faehrt .vf-kamfre
     } else if (s === 'ergebnis') {
       const r = ml.rec || {};
       h += '<h1>' + mlEsc(t('Deine Ergebnisse')) + '</h1>'
-        + (r.gewertet === false ? '<p class="ml-hinweis">' + mlEsc(t('Dieser Durchgang zählt nicht. Gewertet wird nur dein erster.')) + '</p>' : '')
+        + (r.gewertet === false ? '<p class="ml-hinweis">' + mlEsc(MLW_GRUND[ml.grund] || MLW_GRUND.schon) + '</p>' : '')
         + mlErgebnisHtml(r)
         + '<h2>' + mlEsc(t('Worum es ging')) + '</h2>'
-        + '<p>' + mlEsc(mlErklaerung(r)) + '</p>'
-        + '<div class="ml-knoepfe"><button type="button" class="ml-los" data-ml="portal">' + mlEsc(t('Fertig')) + '</button></div>';
+        + '<p>' + mlEsc(mlErklaerung(r)) + '</p>' + mlwEinladung(r.studie || 'btae')
+        + '<div class="ml-knoepfe"><button type="button" data-ml="portal">' + mlEsc(t('Zur Übersicht')) + '</button></div>';
     }
     h += '</div><div class="ml-fuss">' + mlEsc(mlT('ManyLaps {v}. Auf Grundlage von OmegaSim {o} (AGPL-3.0).', { v: ML_VERSION, o: mlOmegaVersion() }))
       + ' <a href="https://github.com/LukasRoeseler/btsr" target="_blank" rel="noopener noreferrer">' + mlEsc(t('Quelltext')) + '</a></div>';
     app.innerHTML = h;
+    mlwBilderMalen(app);
     mlPruefen();
     mlTonAus();
   }
@@ -661,6 +671,7 @@ body.ml-b5-faehrt .vf-hud,body.ml-b5-faehrt .vf-acc,body.ml-b5-faehrt .vf-kamfre
     if (hin) hin.textContent = fehlt;
   }
   function mlEingabe(ev) {
+    if (ev.target && mlwEingabe(ev.target)) return;
     if (ev.target && ev.target.id === 'ml-regler') {
       const v = Math.round(+ev.target.value);
       if (ml.schritt === 'vorher') ml.vorher = v; else if (ml.schritt === 'nachher') ml.nachher = v; else if (ml.schritt === 'gefallen') ml.gefallen = v;
@@ -700,6 +711,8 @@ body.ml-b5-faehrt .vf-hud,body.ml-b5-faehrt .vf-acc,body.ml-b5-faehrt .vf-kamfre
   function mlKlick(ev) {
     const au = ev.target.closest('[data-ml-auto]');
     if (au) { ml.auto = au.dataset.mlAuto; mlZeichnen(); return; }
+    const w = ev.target.closest('[data-mlw]');
+    if (w) { mlwKlick(w); return; }
     const b = ev.target.closest('[data-ml]');
     if (!b || b.disabled) return;
     const a = b.dataset.ml;
@@ -714,7 +727,7 @@ body.ml-b5-faehrt .vf-hud,body.ml-b5-faehrt .vf-acc,body.ml-b5-faehrt .vf-kamfre
     else if (a === 'portal') { if (VF.aktiv) virtuellBeenden(); const auto = ml.auto; ml = mlNeu(); ml.auto = auto; }
     else if (a === 'loeschen') {
       if (!ml.loeschen) { ml.loeschen = true; }
-      else { try { localStorage.removeItem(ML_STORE); localStorage.removeItem(ML_PROFIL_STORE); } catch (e) { /* privat */ } ml = mlNeu(); }
+      else { try { localStorage.removeItem(ML_STORE); localStorage.removeItem(ML_PROFIL_STORE); localStorage.removeItem(MLW_STORE); } catch (e) { /* privat */ } ml = mlNeu(); mlw = mlwNeu(); }
     } else if (a === 'weiter') mlWeiterZu(mlNaechster(ml.schritt));
     else if (a === 'anker') { ml.anker_antwort = b.dataset.wert; mlWeiterZu(mlNaechster('anker')); }
     else if (a === 'tausch') { ml.tausch = b.dataset.wert === 'tauschen'; if (ml.tausch) mlTauschen(); mlWeiterZu(mlNaechster('tausch')); }
@@ -809,12 +822,20 @@ body.ml-b5-faehrt .vf-hud,body.ml-b5-faehrt .vf-acc,body.ml-b5-faehrt .vf-kamfre
       return false;
     };
   }
-  // Licht bleibt aus (Mittag; Dreieck und Licht-Knopf schalten es sonst um).
-  function mlLichtAus() {
+  // Licht bleibt aus (Mittag; Dreieck und Licht-Knopf schalten es sonst um). Zaehlt nebenbei die Bilder der Fahrt: wer auf
+  // einem langsamen Geraet ruckelnd faehrt, hat es schwerer (Ultra passt sich an, steht aber trotzdem im Datensatz).
+  function mlLichtAus(jetzt) {
     if (!VF.aktiv) return;
     try { if (headlightsOn) headlightsOn = false; } catch (e) { /* ohne */ }
+    const f = ml && ml.fahrt;
+    if (f && jetzt && VF.pts && !VF.laedt) {
+      if (f.bildT) { f.bilder = (f.bilder || 0) + 1; f.bildMs = (f.bildMs || 0) + Math.min(250, jetzt - f.bildT); }
+      f.bildT = jetzt;
+      f.stufe = typeof vfWacheStufe === 'function' ? vfWacheStufe() + ((VF.wache && VF.wache.klein) || 0) : null;   // 0.7.1: 0 = volle Guete, 1 einfachere Schatten, 2 bis 5 kleinere Aufloesung
+    }
     requestAnimationFrame(mlLichtAus);
   }
+  function mlBildrate(f) { ml.bilder_s = f && f.bildMs > 0 ? Math.round(1000 * f.bilder / f.bildMs) : null; ml.grafik_stufe = f && f.stufe !== undefined ? f.stufe : null; }
 
   // ---- Fahrt ----
   // Gleiche Bedingungen fuer alle: Fahrdaten des Vulture V5.R (OMEGA_PHYSIK) fuer jedes Modell, keine NPCs, kein Geist,
@@ -832,7 +853,7 @@ body.ml-b5-faehrt .vf-hud,body.ml-b5-faehrt .vf-acc,body.ml-b5-faehrt .vf-kamfre
       if (typeof VF_RANDFLACH_STORE === 'string') localStorage.setItem(VF_RANDFLACH_STORE, 'erhaben');
     } catch (e) { /* Speicher */ }
     vfHandlingSetzen('gt3');
-    vfGrafikSetzen('qual');
+    vfGrafikSetzen('ultra');
     vfTageszeitSetzen('mittag');
     vfBahnSetzen('asphalt', false);   // BESTELLT: "The track texture should be the asphalt one"
     vfBodenSetzen('rore');
@@ -842,6 +863,69 @@ body.ml-b5-faehrt .vf-hud,body.ml-b5-faehrt .vf-acc,body.ml-b5-faehrt .vf-kamfre
   }
   // Der Gegner ist immer ein Vulture V5.R (gleiches Modell, gleiche Fahrdaten, Motorklang ausgeliefert).
   try { VF_NPC_POOL.length = 0; VF_NPC_POOL.push('v5r'); } catch (e) { /* ohne */ }
+  // ManyLaps 0.7.0: OmegaSim stellt das Auto seit 1.9.52 direkt HINTER die Linie (der Startplatz lag vorher davor). Die erste
+  // Runde beginnt dann fast aus dem Stand und dauert rund 1,7 % laenger als in 0.6.2 (gemessen am 22.12.2026). Fuer die Studien
+  // bleibt es wie bisher: das Auto steht ML_ANLAUF Streckenpunkte vor der Linie, mitten auf der Bahn. Mit Gegner stuende es in
+  // OmegaSim versetzt; hier startet es in beiden Gruppen von Studie 3 am selben Ort, der Gegner steht daneben (wie in 0.6.2).
+  const ML_ANLAUF = 15;
+  // Der Gegner von Studie 3 faehrt fuer alle gleich und so wie in 0.6.2: er startet neben dem Spieler (Querlage neben), wechselt
+  // auf seine Spur (spur) und faehrt dort immer dasselbe Tempo, 42,4 s je Runde. Ist der Spieler im Weg, faehrt er daran vorbei.
+  // OmegaSim gibt NPCs inzwischen Angriffslust, Fahrfehler und eine eigene Linie per Zufall, dazu Ideallinie, Windschatten und
+  // Warten hinter dem Vordermann: 38,4 s je Runde und vom Spieler abhaengig (gemessen am 23.12.2026).
+  const ML_GEGNER = { neben: 7, spur: 3, faktor: 1.098 };
+  if (typeof vfStartGitterPlatz === 'function') {
+    const orig = vfStartGitterPlatz;
+    vfStartGitterPlatz = function (platz, zielIdx) {
+      const P = VF.pts, n = P ? P.length : 0;
+      if (!n || !ml || !ml.fahrt || ml.fahrt.art === 'b5') return orig(platz, zielIdx);
+      const z = typeof zielIdx === 'number' ? zielIdx : (VF.zielIdx || 0), p = orig(0, (((z - ML_ANLAUF) % n) + n) % n);
+      if (!p || !VF.nrm) return p;
+      const q = platz > 0 ? ML_GEGNER.neben * platz : 0, m = VF.nrm[p.idx];
+      p.x += m.x * (q - p.offset); p.y += m.y * (q - p.offset); p.offset = q;
+      // Der Gegner rechnet seinen Ort aus dem Abstand zur echten Linie: der Anlauf gehoert dazu.
+      for (let k = 0; k < ML_ANLAUF; k++) { const a = P[(((z - k) % n) + n) % n], b = P[(((z - k - 1) % n) + n) % n]; p.backE += Math.hypot(a.x - b.x, a.y - b.y); }
+      return p;
+    };
+  }
+  function mlGegnerFest(k) {
+    const fest = (name, wert) => Object.defineProperty(k, name, { get: () => wert, set: () => {}, enumerable: true, configurable: true });
+    k.faktor = ML_GEGNER.faktor; k.aggro = 0.5; k.fehlerRate = 1e-9; k.linieVar = 0;
+    fest('idealMix', 0); fest('windschatten', 0); fest('vorder', null);
+    k.offset = ML_GEGNER.spur; k.versatz = k.versatzZiel = ML_GEGNER.neben - ML_GEGNER.spur; k.bahn = null;
+    vfNpcSteuern(k, 0, VF.pts, VF.nrm);
+    k.startX = k.x; k.startY = k.y; k.startH = k.h; k.startS = k.s;
+  }
+  function mlGegnerPlanen(dt) {
+    const p = VF.pts[VF.idx], m = VF.nrm[VF.idx], R = VF.npcRunde || 1, L = VF_AUTO.L, G = ML_GEGNER;
+    if (!p || !m) return;
+    const rand = vfHalbW() - VF_AUTO.B * 0.55 - 0.35, q = (VF.x - p.x) * m.x + (VF.y - p.y) * m.y, v = Math.max(0, physEngine.state.speedKmh || 0);
+    (VF.npcs || []).forEach((k) => {
+      let d = ((VF.npcBogen[VF.idx] || 0) - k.s) % R;                       // so weit ist der Spieler voraus
+      if (d > R / 2) d -= R; else if (d < -R / 2) d += R;
+      let ziel = G.spur;
+      if (d > -1.6 * L && d < 2.5 * L + Math.max(0, (k.kmh || 0) - v) * vfPfadK() * 1.2 && Math.abs(q - G.spur) < VF_AUTO.B * 1.5) {
+        const links = Math.min(rand, q + G.neben), rechts = Math.max(-rand, q - G.neben);
+        const linksVorbei = Math.abs(d) < 1.6 * L ? (k.qIst || 0) >= q : links - q > VF_AUTO.B * 1.25;
+        ziel = linksVorbei ? links : rechts;
+      }
+      k.versatzZiel = ziel - G.spur;
+      const weg = k.versatzZiel - (k.versatz || 0);
+      k.versatz = (k.versatz || 0) + Math.sign(weg) * Math.min(Math.abs(weg), 6 * Math.max(0, dt || 0));
+      k.neben = Math.abs(d) < 1.6 * L; k.lenkSpur = 0;
+    });
+  }
+  if (typeof vfNpcVerkehrPlanen === 'function') {
+    const orig = vfNpcVerkehrPlanen;
+    vfNpcVerkehrPlanen = function (dt) { return ml && ml.fahrt ? mlGegnerPlanen(dt) : orig.apply(this, arguments); };
+  }
+  if (typeof vfNpcStarten === 'function') {
+    const orig = vfNpcStarten;
+    vfNpcStarten = function () {
+      const r = orig.apply(this, arguments);
+      if (ml && ml.fahrt) (VF.npcs || []).forEach(mlGegnerFest);
+      return r;
+    };
+  }
   function mlHud(text) { const h = $('ml-hud'); if (!h) return; h.hidden = !text; h.textContent = text || ''; }
   function mlRundeText(f) {
     if (f.art === 'uebung') return t('Übungsrunde');
@@ -884,6 +968,7 @@ body.ml-b5-faehrt .vf-hud,body.ml-b5-faehrt .vf-acc,body.ml-b5-faehrt .vf-kamfre
       mlWeiterZu(mlNaechster('UEBUNG'));
     } else {
       ml.runden = f.runden.slice();
+      mlBildrate(f);
       mlWeiterZu(mlNaechster('MESSUNG'));
     }
     mlZeichnen();
@@ -1373,7 +1458,7 @@ body.ml-b5-faehrt .vf-hud,body.ml-b5-faehrt .vf-acc,body.ml-b5-faehrt .vf-kamfre
     VF.mlB5Mauer = null;
     mlZeigen(true);
     const B = ml.b5;
-    if (B && B.phase === 'fertig') { ml.fahrt.fertig = true; mlWeiterZu(mlNaechster('B5')); }
+    if (B && B.phase === 'fertig') { ml.fahrt.fertig = true; mlBildrate(ml.fahrt); mlWeiterZu(mlNaechster('B5')); }
     else { ml.abbrueche++; ml.schritt = 'abbruch'; }
     mlZeichnen();
     const app = $('ml-app'); if (app) app.scrollTop = 0;
@@ -1397,12 +1482,14 @@ body.ml-b5-faehrt .vf-hud,body.ml-b5-faehrt .vf-acc,body.ml-b5-faehrt .vf-kamfre
     for (const [f, name] of ML_B5_FAKTOREN) {
       const w = W[f];
       if (!w) { h += '<div class="ml-b5-zug"><b>' + mlEsc(t(name)) + '</b> <span class="ml-leise">' + mlEsc(t('keine')) + '</span></div>'; continue; }
+      // Raenge direkt aus dem Wert (nicht aus den gerundeten im Datensatz), damit hier dieselbe Zahl steht wie in der Erklaerung.
       const p = Math.max(0, Math.min(100, w.prozentrang)), lo = Math.max(0, Math.min(100, w.ki_prozentrang[0])), hi = Math.max(0, Math.min(100, w.ki_prozentrang[1]));
-      h += '<div class="ml-b5-zug" data-faktor="' + f + '"><div class="ml-b5-kopf"><b>' + mlEsc(t(name)) + '</b><span>' + mlEsc(mlT('Prozentrang {p}', { p: Math.round(p) })) + '</span></div>'
-        + '<div class="ml-b5-balken" role="img" aria-label="' + mlEsc(mlT('Prozentrang {p}', { p: Math.round(p) })) + '"><i class="ml-b5-band" style="left:' + lo.toFixed(1) + '%;width:' + Math.max(0.5, hi - lo).toFixed(1) + '%"></i><i class="ml-b5-mitte"></i><i class="ml-b5-punkt" style="left:' + p.toFixed(1) + '%"></i></div>'
-        + '<div class="ml-leise">' + mlEsc(mlT('Wert {w} von 5, 95 % Bereich {a} bis {b} (Prozentrang {c} bis {d})', { w: zahl(w.roh, 2), a: zahl(w.ki[0], 2), b: zahl(w.ki[1], 2), c: Math.round(w.ki_prozentrang[0]), d: Math.round(w.ki_prozentrang[1]) })) + '</div></div>';
+      const N = ML_B5_NORM[f], rang = mlwB5Rang(N, w.roh), bereich = mlwB5Bereich(N, w.roh).map((x) => mlwB5Rang(N, x));
+      h += '<div class="ml-b5-zug" data-faktor="' + f + '"><div class="ml-b5-kopf"><b>' + mlEsc(t(name)) + '</b><span>' + mlEsc(mlT('Prozentrang {p}', { p: rang })) + '</span></div>'
+        + '<div class="ml-b5-balken" role="img" aria-label="' + mlEsc(mlT('Prozentrang {p}', { p: rang })) + '"><i class="ml-b5-band" style="left:' + lo.toFixed(1) + '%;width:' + Math.max(0.5, hi - lo).toFixed(1) + '%"></i><i class="ml-b5-mitte"></i><i class="ml-b5-punkt" style="left:' + p.toFixed(1) + '%"></i></div>'
+        + '<div class="ml-leise">' + mlEsc(mlT('Wert {w} von 5, 95 % Bereich {a} bis {b} (Prozentrang {c} bis {d})', { w: zahl(w.roh, 2), a: zahl(w.ki[0], 2), b: zahl(w.ki[1], 2), c: bereich[0], d: bereich[1] })) + '</div></div>';
     }
-    h += '</div><p class="ml-leise">' + mlEsc(t('Der Wert ist das Mittel deiner vier Antworten zu einer Eigenschaft (1 bis 5; bei umgekehrt formulierten Aussagen zählt 6 minus deine Antwort). Der Prozentrang sagt, wie viel Prozent der Vergleichsgruppe einen niedrigeren Wert haben. Der Bereich zeigt, wo dein Wert mit 95 % Sicherheit liegt: Vier Aussagen messen nur ungenau. Das ist keine Diagnose.')) + '</p>'
+    h += '</div><p class="ml-leise">' + mlEsc(t('Der Wert ist das Mittel deiner vier Antworten zu einer Eigenschaft (1 bis 5; bei umgekehrt formulierten Aussagen zählt 6 minus deine Antwort). Der Prozentrang sagt, wie viel Prozent der Vergleichsgruppe einen niedrigeren Wert haben. Der blaue Balken ist der 95-%-Bereich (Konfidenzintervall): Vier Aussagen messen nur ungenau, dein wahrer Wert kann höher oder niedriger liegen. Das ist keine Diagnose.')) + '</p>'
       + '<p class="ml-leise">' + mlEsc(mlT('Fragebogen: Mini-IPIP (IPIP, gemeinfrei). Vergleichsgruppe: 2.663 Studierende im ersten Studienjahr in den USA ({q}, Studie 1). Dort wurde gefragt, wie gut jede Aussage zutrifft; hier wird nach Zustimmung gefragt.', { q: ML_B5_NORM.quelle })) + '</p>';
     return h;
   }
@@ -1414,8 +1501,10 @@ body.ml-b5-faehrt .vf-hud,body.ml-b5-faehrt .vf-acc,body.ml-b5-faehrt .vf-kamfre
 
   // Datensatz (nur auf dem Geraet; Senden erst nach dem Ethikvotum, MANYLAPS_SENDEN). Gewertet ist nur der erste
   // Durchgang einer Studie; Wiederholungen werden mit gewertet: false gespeichert.
+  // 0.7.0: vorwissen (die Erklaerung dieser Studie war schon offen), kurse_vorher (wie viele Erklaerungen insgesamt), Bildrate.
   function mlSpeichern() {
-    const prof = mlProfil() || {}, r = ml.runden;
+    const prof = mlProfil() || {}, r = ml.runden, vor = mlwVorwissen(ml.studie || 'btae');
+    ml.grund = mlwNichtGewertet(ml.studie || 'btae');
     const rec = {
       studie: ml.studie || 'btae', code: prof.code, zeit: new Date().toISOString(), version: ML_VERSION, omegasim: mlOmegaVersion().slice(0, 20),
       sprache: mlSpr(), alter: prof.alter, geschlecht: prof.geschlecht, auto: ml.auto,
@@ -1426,7 +1515,8 @@ body.ml-b5-faehrt .vf-hud,body.ml-b5-faehrt .vf-acc,body.ml-b5-faehrt .vf-kamfre
       eingabe: Object.keys(ml.eingabe).sort().join('+') || 'unbekannt',
       bildschirm: window.innerWidth < 600 ? 'klein' : window.innerWidth < 1100 ? 'mittel' : 'gross',
       abbrueche: ml.abbrueche, strecke: ml.studie === 'bigfive' ? 'mlkorridor' : ML_STRECKE, fahrbahn: 'asphalt', randsteine: ml.studie === 'bigfive' ? 'mauern' : 'beidseitig',
-      gewertet: !mlErster(ml.studie || 'btae'), gesendet: false,
+      bilder_s: ml.bilder_s, grafik_stufe: ml.grafik_stufe, vorwissen: vor.vorwissen, kurse_vorher: vor.kurse_vorher,
+      gewertet: !ml.grund, gesendet: false,
     };
     if (ml.studie === 'bigfive') rec.b5 = mlB5Datensatz();
     const l = mlListe();

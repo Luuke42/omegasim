@@ -1,0 +1,4 @@
+Ferrari 512 BB LM (1979, vecarz) (ferrari512bb)
+Quelle: Downloads-Archiv / Sketchfab (1979 Ferrari 512 BB LM, vecarz)
+Lizenz: Quelle / Lizenz vor Veröffentlichung prüfen (siehe LIZENZ.txt)
+Konvertiert mit tools/import_downloads_autos.py

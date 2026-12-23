@@ -1,8 +1,8 @@
 {
- "lod": "Blender Performance-Fassung: 38014 statt 183767 Dreiecke (Weighted Normals + UV-Decimate, k16)",
- "ecken": 49920,
- "indizes": 114042,
- "indexAb": 698880,
+ "lod": "Blender Performance-Fassung: 38989 statt 183767 Dreiecke (Weighted Normals + UV-Decimate, k16)",
+ "ecken": 50571,
+ "indizes": 116967,
+ "indexAb": 707994,
  "teile": [
   {
    "name": "Karosserie 1",
@@ -70,9 +70,9 @@
    "gruppe": "auto",
    "tex": "gt3_schwarz.png",
    "ecke0": 41849,
-   "ecken": 360,
+   "ecken": 545,
    "index0": 82800,
-   "indizes": 522
+   "indizes": 1329
   },
   {
    "name": "Reifen vorn",
@@ -80,9 +80,9 @@
    "gruppe": "rad",
    "tex": "gt3_reifen.png",
    "achse": "vorn",
-   "ecke0": 42209,
+   "ecke0": 42394,
    "ecken": 502,
-   "index0": 83322,
+   "index0": 84129,
    "indizes": 1794
   },
   {
@@ -91,9 +91,9 @@
    "gruppe": "rad",
    "tex": "gt3_felge.png",
    "achse": "vorn",
-   "ecke0": 42711,
+   "ecke0": 42896,
    "ecken": 406,
-   "index0": 85116,
+   "index0": 85923,
    "indizes": 978
   },
   {
@@ -102,10 +102,10 @@
    "gruppe": "rad",
    "tex": "gt3_reifen.png",
    "achse": "hinten",
-   "ecke0": 43117,
-   "ecken": 124,
-   "index0": 86094,
-   "indizes": 360
+   "ecke0": 43302,
+   "ecken": 590,
+   "index0": 86901,
+   "indizes": 2478
   },
   {
    "name": "Felge hinten",
@@ -113,9 +113,9 @@
    "gruppe": "rad",
    "tex": "gt3_felge.png",
    "achse": "hinten",
-   "ecke0": 43241,
+   "ecke0": 43892,
    "ecken": 393,
-   "index0": 86454,
+   "index0": 89379,
    "indizes": 984
   },
   {
@@ -123,9 +123,9 @@
    "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "gt3_ruecklicht.png",
-   "ecke0": 43634,
+   "ecke0": 44285,
    "ecken": 847,
-   "index0": 87438,
+   "index0": 90363,
    "indizes": 4419
   },
   {
@@ -133,9 +133,9 @@
    "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "gt3_reflektor.png",
-   "ecke0": 44481,
+   "ecke0": 45132,
    "ecken": 1837,
-   "index0": 91857,
+   "index0": 94782,
    "indizes": 7038
   },
   {
@@ -143,9 +143,9 @@
    "rolle": "scheinwerferglas",
    "gruppe": "auto",
    "tex": "gt3_scheinwerfer.png",
-   "ecke0": 46318,
+   "ecke0": 46969,
    "ecken": 1861,
-   "index0": 98895,
+   "index0": 101820,
    "indizes": 7071
   },
   {
@@ -153,9 +153,9 @@
    "rolle": "glas",
    "gruppe": "auto",
    "tex": "gt3_glas.png",
-   "ecke0": 48179,
+   "ecke0": 48830,
    "ecken": 1741,
-   "index0": 105966,
+   "index0": 108891,
    "indizes": 8076
   }
  ],
@@ -163,10 +163,10 @@
  "quant": {
   "pos": [
    0.002183675765991211,
-   0.4377288520336151,
+   0.4391511082649231,
    -0.1460249423980713,
    3.0634517246495125e-05,
-   2.873238290593546e-05,
+   2.868897776566299e-05,
    7.394537642094732e-05
   ],
   "uv": [

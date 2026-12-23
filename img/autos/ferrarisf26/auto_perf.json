@@ -1,0 +1,2833 @@
+{
+ "ecken": 87170,
+ "indizes": 271236,
+ "indexAb": 2789440,
+ "teile": [
+  {
+   "name": "a_left_paddle.002",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_sw_decals.webp",
+   "ecke0": 0,
+   "ecken": 15,
+   "index0": 0,
+   "indizes": 21
+  },
+  {
+   "name": "a_steering_wheel_SUB0.002",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_sw_decals.webp",
+   "ecke0": 15,
+   "ecken": 362,
+   "index0": 21,
+   "indizes": 888
+  },
+  {
+   "name": "a_steering_wheel_SUB2.002",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_sw_decals.webp",
+   "ecke0": 377,
+   "ecken": 70,
+   "index0": 909,
+   "indizes": 96
+  },
+  {
+   "name": "a_steering_wheel_SUB2.004",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_sw_decals.webp",
+   "ecke0": 447,
+   "ecken": 156,
+   "index0": 1005,
+   "indizes": 258
+  },
+  {
+   "name": "a_steering_wheel_SUB2.006",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_sw_decals.webp",
+   "ecke0": 603,
+   "ecken": 203,
+   "index0": 1263,
+   "indizes": 318
+  },
+  {
+   "name": "camera_wing_SUB0.001",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_details.webp",
+   "ecke0": 806,
+   "ecken": 8,
+   "index0": 1581,
+   "indizes": 12
+  },
+  {
+   "name": "camera_wing_SUB1.001",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_carbon1.webp",
+   "ecke0": 814,
+   "ecken": 100,
+   "index0": 1593,
+   "indizes": 249
+  },
+  {
+   "name": "camera_wing_SUB2.001",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_sf25_paints.webp",
+   "ecke0": 914,
+   "ecken": 300,
+   "index0": 1842,
+   "indizes": 834
+  },
+  {
+   "name": "camera_wing_SUB2.003",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_driver_color.webp",
+   "ecke0": 1214,
+   "ecken": 276,
+   "index0": 2676,
+   "indizes": 882
+  },
+  {
+   "name": "camera_wing_SUB3.001",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_generics.webp",
+   "ecke0": 1490,
+   "ecken": 191,
+   "index0": 3558,
+   "indizes": 648
+  },
+  {
+   "name": "CINTURE_OFF_SUB0.001",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_gp21_cinture_002.webp",
+   "ecke0": 1681,
+   "ecken": 1864,
+   "index0": 4206,
+   "indizes": 5010
+  },
+  {
+   "name": "CINTURE_OFF_SUB1.001",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_gp21_cinture_002.webp",
+   "ecke0": 3545,
+   "ecken": 387,
+   "index0": 9216,
+   "indizes": 852
+  },
+  {
+   "name": "CINTURE_OFF_SUB2.001",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_chrome_002.webp",
+   "ecke0": 3932,
+   "ecken": 86,
+   "index0": 10068,
+   "indizes": 390
+  },
+  {
+   "name": "CINTURE_OFF_SUB3.001",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_chrome_002.webp",
+   "ecke0": 4018,
+   "ecken": 261,
+   "index0": 10458,
+   "indizes": 453
+  },
+  {
+   "name": "CINTURE_OFF_SUB4.001",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_chrome_002.webp",
+   "ecke0": 4279,
+   "ecken": 167,
+   "index0": 10911,
+   "indizes": 312
+  },
+  {
+   "name": "CINTURE_OFF_SUB5.001",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_chrome_002.webp",
+   "ecke0": 4446,
+   "ecken": 419,
+   "index0": 11223,
+   "indizes": 984
+  },
+  {
+   "name": "CINTURE_ON_SUB0.001",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_gp21_cinture_002.webp",
+   "ecke0": 4865,
+   "ecken": 229,
+   "index0": 12207,
+   "indizes": 471
+  },
+  {
+   "name": "CINTURE_ON_SUB1.001",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_chrome_002.webp",
+   "ecke0": 5094,
+   "ecken": 493,
+   "index0": 12678,
+   "indizes": 1152
+  },
+  {
+   "name": "Circle.001",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_carbon1.webp",
+   "ecke0": 5587,
+   "ecken": 247,
+   "index0": 13830,
+   "indizes": 600
+  },
+  {
+   "name": "Circle.003",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_rear_light_001.webp",
+   "ecke0": 5834,
+   "ecken": 384,
+   "index0": 14430,
+   "indizes": 768
+  },
+  {
+   "name": "cockpit_SUB0.001",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_decals.webp",
+   "ecke0": 6218,
+   "ecken": 15,
+   "index0": 15198,
+   "indizes": 30
+  },
+  {
+   "name": "cockpit_SUB1.002",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_generics.webp",
+   "ecke0": 6233,
+   "ecken": 614,
+   "index0": 15228,
+   "indizes": 1725
+  },
+  {
+   "name": "Cylinder014.001",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_chrome_002.webp",
+   "ecke0": 6847,
+   "ecken": 242,
+   "index0": 16953,
+   "indizes": 828
+  },
+  {
+   "name": "driver_surroun.001",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_sf25_paints.webp",
+   "ecke0": 7089,
+   "ecken": 709,
+   "index0": 17781,
+   "indizes": 1497
+  },
+  {
+   "name": "driver_surroun.003",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_decals.webp",
+   "ecke0": 7798,
+   "ecken": 14,
+   "index0": 19278,
+   "indizes": 36
+  },
+  {
+   "name": "driver_surroun.005",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_decals2.webp",
+   "ecke0": 7812,
+   "ecken": 22,
+   "index0": 19314,
+   "indizes": 54
+  },
+  {
+   "name": "floor_damage_l_SUB1.001",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_sf25_paints.webp",
+   "ecke0": 7834,
+   "ecken": 905,
+   "index0": 19368,
+   "indizes": 3084
+  },
+  {
+   "name": "floor_damage_l_SUB1.003",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_carbon1.webp",
+   "ecke0": 8739,
+   "ecken": 2995,
+   "index0": 22452,
+   "indizes": 7452
+  },
+  {
+   "name": "floor_damage_l_SUB1.005",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_carbon1.webp",
+   "ecke0": 11734,
+   "ecken": 136,
+   "index0": 29904,
+   "indizes": 600
+  },
+  {
+   "name": "floor_damage_l_SUB1.007",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_carbon1.webp",
+   "ecke0": 11870,
+   "ecken": 134,
+   "index0": 30504,
+   "indizes": 564
+  },
+  {
+   "name": "floor_damage_l_SUB1.009",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_carbon1.webp",
+   "ecke0": 12004,
+   "ecken": 158,
+   "index0": 31068,
+   "indizes": 750
+  },
+  {
+   "name": "floor_damage_l_SUB1.011",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_carbon1.webp",
+   "ecke0": 12162,
+   "ecken": 419,
+   "index0": 31818,
+   "indizes": 570
+  },
+  {
+   "name": "floor_damage_l_SUB1.013",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_carbon2.webp",
+   "ecke0": 12581,
+   "ecken": 170,
+   "index0": 32388,
+   "indizes": 894
+  },
+  {
+   "name": "floor_damage_l_SUB1.015",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_carbon2.webp",
+   "ecke0": 12751,
+   "ecken": 1206,
+   "index0": 33282,
+   "indizes": 3270
+  },
+  {
+   "name": "floor_damage_l_SUB1.017",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_carbon1.webp",
+   "ecke0": 13957,
+   "ecken": 108,
+   "index0": 36552,
+   "indizes": 360
+  },
+  {
+   "name": "floor_damage_l_SUB1.019",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_decals2.webp",
+   "ecke0": 14065,
+   "ecken": 148,
+   "index0": 36912,
+   "indizes": 654
+  },
+  {
+   "name": "floor_damage_l_SUB1.021",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_numbers.webp",
+   "ecke0": 14213,
+   "ecken": 52,
+   "index0": 37566,
+   "indizes": 216
+  },
+  {
+   "name": "floor_damage_l_SUB1.023",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_decals2.webp",
+   "ecke0": 14265,
+   "ecken": 116,
+   "index0": 37782,
+   "indizes": 288
+  },
+  {
+   "name": "floor_damage_l_SUB1.025",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_decals2.webp",
+   "ecke0": 14381,
+   "ecken": 24,
+   "index0": 38070,
+   "indizes": 60
+  },
+  {
+   "name": "floor_damage_l_SUB1.027",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_decals2.webp",
+   "ecke0": 14405,
+   "ecken": 88,
+   "index0": 38130,
+   "indizes": 324
+  },
+  {
+   "name": "floor_damage_l_SUB1.029",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_decals2.webp",
+   "ecke0": 14493,
+   "ecken": 254,
+   "index0": 38454,
+   "indizes": 1146
+  },
+  {
+   "name": "floor_damage_l_SUB1.031",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_decals2.webp",
+   "ecke0": 14747,
+   "ecken": 48,
+   "index0": 39600,
+   "indizes": 138
+  },
+  {
+   "name": "floor_damage_l_SUB1.033",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_decals.webp",
+   "ecke0": 14795,
+   "ecken": 77,
+   "index0": 39738,
+   "indizes": 222
+  },
+  {
+   "name": "floor_damage_l_SUB1.035",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_carbon1.webp",
+   "ecke0": 14872,
+   "ecken": 191,
+   "index0": 39960,
+   "indizes": 486
+  },
+  {
+   "name": "frontspoiler_fm_SUB1.001",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_carbon1.webp",
+   "ecke0": 15063,
+   "ecken": 654,
+   "index0": 40446,
+   "indizes": 1845
+  },
+  {
+   "name": "frontspoiler_fm_SUB1.004",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_carbon1.webp",
+   "ecke0": 15717,
+   "ecken": 290,
+   "index0": 42291,
+   "indizes": 1176
+  },
+  {
+   "name": "frontspoiler_fm_SUB1.006",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_carbon1.webp",
+   "ecke0": 16007,
+   "ecken": 119,
+   "index0": 43467,
+   "indizes": 144
+  },
+  {
+   "name": "frontspoiler_fm_SUB1.008",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_carbon1.webp",
+   "ecke0": 16126,
+   "ecken": 113,
+   "index0": 43611,
+   "indizes": 243
+  },
+  {
+   "name": "frontspoiler_fm_SUB1.010",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_carbon1.webp",
+   "ecke0": 16239,
+   "ecken": 216,
+   "index0": 43854,
+   "indizes": 663
+  },
+  {
+   "name": "frontspoiler_fm_SUB1.012",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_details.webp",
+   "ecke0": 16455,
+   "ecken": 316,
+   "index0": 44517,
+   "indizes": 678
+  },
+  {
+   "name": "frontspoiler_fm_SUB1.014",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_details.webp",
+   "ecke0": 16771,
+   "ecken": 116,
+   "index0": 45195,
+   "indizes": 312
+  },
+  {
+   "name": "frontspoiler_fm_SUB1.016",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_decals2.webp",
+   "ecke0": 16887,
+   "ecken": 180,
+   "index0": 45507,
+   "indizes": 786
+  },
+  {
+   "name": "frontspoiler_fm_SUB1.018",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_decals2.webp",
+   "ecke0": 17067,
+   "ecken": 72,
+   "index0": 46293,
+   "indizes": 288
+  },
+  {
+   "name": "frontspoiler_fm_SUB1.020",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_decals2.webp",
+   "ecke0": 17139,
+   "ecken": 90,
+   "index0": 46581,
+   "indizes": 384
+  },
+  {
+   "name": "frontspoiler_fm_SUB1.022",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_decals2.webp",
+   "ecke0": 17229,
+   "ecken": 54,
+   "index0": 46965,
+   "indizes": 192
+  },
+  {
+   "name": "frontspoiler_fm_SUB1.024",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_carbon1_white.webp",
+   "ecke0": 17283,
+   "ecken": 169,
+   "index0": 47157,
+   "indizes": 780
+  },
+  {
+   "name": "frontwing_fl_01_SUB1.002",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_sf25_carbon1.webp",
+   "ecke0": 17452,
+   "ecken": 330,
+   "index0": 47937,
+   "indizes": 1164
+  },
+  {
+   "name": "frontwing_fl_01_SUB1.004",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_sf25_carbon1.webp",
+   "ecke0": 17782,
+   "ecken": 126,
+   "index0": 49101,
+   "indizes": 252
+  },
+  {
+   "name": "g_Rain_Lights2.001",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_rear_light_001.webp",
+   "ecke0": 17908,
+   "ecken": 32,
+   "index0": 49353,
+   "indizes": 84
+  },
+  {
+   "name": "hal_SUB1.001",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_carbon2.webp",
+   "ecke0": 17940,
+   "ecken": 248,
+   "index0": 49437,
+   "indizes": 591
+  },
+  {
+   "name": "hal_SUB1.003",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_decals.webp",
+   "ecke0": 18188,
+   "ecken": 119,
+   "index0": 50028,
+   "indizes": 225
+  },
+  {
+   "name": "hal_SUB1.005",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_carbon1.webp",
+   "ecke0": 18307,
+   "ecken": 36,
+   "index0": 50253,
+   "indizes": 96
+  },
+  {
+   "name": "halowing.001",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_carbon2.webp",
+   "ecke0": 18343,
+   "ecken": 702,
+   "index0": 50349,
+   "indizes": 1704
+  },
+  {
+   "name": "halowing.003",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_decals.webp",
+   "ecke0": 19045,
+   "ecken": 165,
+   "index0": 52053,
+   "indizes": 762
+  },
+  {
+   "name": "halowing.005",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_decals.webp",
+   "ecke0": 19210,
+   "ecken": 86,
+   "index0": 52815,
+   "indizes": 384
+  },
+  {
+   "name": "hub_caliper_bl.002",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_carbon1.webp",
+   "ecke0": 19296,
+   "ecken": 1153,
+   "index0": 53199,
+   "indizes": 2436
+  },
+  {
+   "name": "hub_caliper_bl.003",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_carbon1.webp",
+   "ecke0": 20449,
+   "ecken": 1153,
+   "index0": 55635,
+   "indizes": 2436
+  },
+  {
+   "name": "hub_caliper_fl_SUB0.002",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_details.webp",
+   "ecke0": 21602,
+   "ecken": 112,
+   "index0": 58071,
+   "indizes": 261
+  },
+  {
+   "name": "hub_caliper_fl_SUB0.004",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_details.webp",
+   "ecke0": 21714,
+   "ecken": 111,
+   "index0": 58332,
+   "indizes": 258
+  },
+  {
+   "name": "hub_caliper_fl_SUB1.002",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_carbon1.webp",
+   "ecke0": 21825,
+   "ecken": 753,
+   "index0": 58590,
+   "indizes": 1572
+  },
+  {
+   "name": "hub_caliper_fl_SUB1.004",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_carbon1.webp",
+   "ecke0": 22578,
+   "ecken": 753,
+   "index0": 60162,
+   "indizes": 1572
+  },
+  {
+   "name": "LCD.002",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_lcd.webp",
+   "ecke0": 23331,
+   "ecken": 6,
+   "index0": 61734,
+   "indizes": 12
+  },
+  {
+   "name": "LED_Blue.002",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_clearled.webp",
+   "ecke0": 23337,
+   "ecken": 554,
+   "index0": 61746,
+   "indizes": 2172
+  },
+  {
+   "name": "LED_CHARGE_1.001",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_kers_red_002.webp",
+   "ecke0": 23891,
+   "ecken": 4,
+   "index0": 63918,
+   "indizes": 6
+  },
+  {
+   "name": "LED_CHARGE_10.001",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_kers_red_002.webp",
+   "ecke0": 23895,
+   "ecken": 4,
+   "index0": 63924,
+   "indizes": 6
+  },
+  {
+   "name": "LED_CHARGE_11.001",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_kers_blue.webp",
+   "ecke0": 23899,
+   "ecken": 4,
+   "index0": 63930,
+   "indizes": 6
+  },
+  {
+   "name": "LED_CHARGE_12.001",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_kers_blue.webp",
+   "ecke0": 23903,
+   "ecken": 4,
+   "index0": 63936,
+   "indizes": 6
+  },
+  {
+   "name": "LED_CHARGE_13.001",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_kers_blue.webp",
+   "ecke0": 23907,
+   "ecken": 4,
+   "index0": 63942,
+   "indizes": 6
+  },
+  {
+   "name": "LED_CHARGE_14.001",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_kers_blue.webp",
+   "ecke0": 23911,
+   "ecken": 4,
+   "index0": 63948,
+   "indizes": 6
+  },
+  {
+   "name": "LED_CHARGE_15.001",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_kers_blue.webp",
+   "ecke0": 23915,
+   "ecken": 4,
+   "index0": 63954,
+   "indizes": 6
+  },
+  {
+   "name": "LED_CHARGE_16.001",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_kers_blue.webp",
+   "ecke0": 23919,
+   "ecken": 4,
+   "index0": 63960,
+   "indizes": 6
+  },
+  {
+   "name": "LED_CHARGE_17.001",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_kers_blue.webp",
+   "ecke0": 23923,
+   "ecken": 4,
+   "index0": 63966,
+   "indizes": 6
+  },
+  {
+   "name": "LED_CHARGE_18.001",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_kers_blue.webp",
+   "ecke0": 23927,
+   "ecken": 4,
+   "index0": 63972,
+   "indizes": 6
+  },
+  {
+   "name": "LED_CHARGE_19.001",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_kers_blue.webp",
+   "ecke0": 23931,
+   "ecken": 4,
+   "index0": 63978,
+   "indizes": 6
+  },
+  {
+   "name": "LED_CHARGE_2.001",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_kers_red_002.webp",
+   "ecke0": 23935,
+   "ecken": 4,
+   "index0": 63984,
+   "indizes": 6
+  },
+  {
+   "name": "LED_CHARGE_20.001",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_kers_blue.webp",
+   "ecke0": 23939,
+   "ecken": 4,
+   "index0": 63990,
+   "indizes": 6
+  },
+  {
+   "name": "LED_CHARGE_21.001",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_kers_blue.webp",
+   "ecke0": 23943,
+   "ecken": 4,
+   "index0": 63996,
+   "indizes": 6
+  },
+  {
+   "name": "LED_CHARGE_3.001",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_kers_red_002.webp",
+   "ecke0": 23947,
+   "ecken": 4,
+   "index0": 64002,
+   "indizes": 6
+  },
+  {
+   "name": "LED_CHARGE_4.001",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_kers_red_002.webp",
+   "ecke0": 23951,
+   "ecken": 4,
+   "index0": 64008,
+   "indizes": 6
+  },
+  {
+   "name": "LED_CHARGE_5.001",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_kers_red_002.webp",
+   "ecke0": 23955,
+   "ecken": 4,
+   "index0": 64014,
+   "indizes": 6
+  },
+  {
+   "name": "LED_CHARGE_6.001",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_kers_red_002.webp",
+   "ecke0": 23959,
+   "ecken": 4,
+   "index0": 64020,
+   "indizes": 6
+  },
+  {
+   "name": "LED_CHARGE_7.001",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_kers_red_002.webp",
+   "ecke0": 23963,
+   "ecken": 4,
+   "index0": 64026,
+   "indizes": 6
+  },
+  {
+   "name": "LED_CHARGE_8.001",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_kers_red_002.webp",
+   "ecke0": 23967,
+   "ecken": 4,
+   "index0": 64032,
+   "indizes": 6
+  },
+  {
+   "name": "LED_CHARGE_9.001",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_kers_red_002.webp",
+   "ecke0": 23971,
+   "ecken": 4,
+   "index0": 64038,
+   "indizes": 6
+  },
+  {
+   "name": "LED_KERS_1.001",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_kers_green_002.webp",
+   "ecke0": 23975,
+   "ecken": 4,
+   "index0": 64044,
+   "indizes": 6
+  },
+  {
+   "name": "LED_KERS_10.001",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_kers_green_002.webp",
+   "ecke0": 23979,
+   "ecken": 4,
+   "index0": 64050,
+   "indizes": 6
+  },
+  {
+   "name": "LED_KERS_11.001",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_kers_green_002.webp",
+   "ecke0": 23983,
+   "ecken": 4,
+   "index0": 64056,
+   "indizes": 6
+  },
+  {
+   "name": "LED_KERS_12.001",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_kers_green_002.webp",
+   "ecke0": 23987,
+   "ecken": 4,
+   "index0": 64062,
+   "indizes": 6
+  },
+  {
+   "name": "LED_KERS_13.001",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_kers_green_002.webp",
+   "ecke0": 23991,
+   "ecken": 4,
+   "index0": 64068,
+   "indizes": 6
+  },
+  {
+   "name": "LED_KERS_14.001",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_kers_green_002.webp",
+   "ecke0": 23995,
+   "ecken": 4,
+   "index0": 64074,
+   "indizes": 6
+  },
+  {
+   "name": "LED_KERS_15.001",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_kers_green_002.webp",
+   "ecke0": 23999,
+   "ecken": 4,
+   "index0": 64080,
+   "indizes": 6
+  },
+  {
+   "name": "LED_KERS_16.001",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_kers_green_002.webp",
+   "ecke0": 24003,
+   "ecken": 4,
+   "index0": 64086,
+   "indizes": 6
+  },
+  {
+   "name": "LED_KERS_17.001",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_kers_green_002.webp",
+   "ecke0": 24007,
+   "ecken": 4,
+   "index0": 64092,
+   "indizes": 6
+  },
+  {
+   "name": "LED_KERS_18.001",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_kers_green_002.webp",
+   "ecke0": 24011,
+   "ecken": 4,
+   "index0": 64098,
+   "indizes": 6
+  },
+  {
+   "name": "LED_KERS_19.001",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_kers_green_002.webp",
+   "ecke0": 24015,
+   "ecken": 4,
+   "index0": 64104,
+   "indizes": 6
+  },
+  {
+   "name": "LED_KERS_2.001",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_kers_green_002.webp",
+   "ecke0": 24019,
+   "ecken": 4,
+   "index0": 64110,
+   "indizes": 6
+  },
+  {
+   "name": "LED_KERS_20.001",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_kers_green_002.webp",
+   "ecke0": 24023,
+   "ecken": 4,
+   "index0": 64116,
+   "indizes": 6
+  },
+  {
+   "name": "LED_KERS_21.001",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_kers_green_002.webp",
+   "ecke0": 24027,
+   "ecken": 4,
+   "index0": 64122,
+   "indizes": 6
+  },
+  {
+   "name": "LED_KERS_3.001",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_kers_green_002.webp",
+   "ecke0": 24031,
+   "ecken": 4,
+   "index0": 64128,
+   "indizes": 6
+  },
+  {
+   "name": "LED_KERS_4.001",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_kers_green_002.webp",
+   "ecke0": 24035,
+   "ecken": 4,
+   "index0": 64134,
+   "indizes": 6
+  },
+  {
+   "name": "LED_KERS_5.001",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_kers_green_002.webp",
+   "ecke0": 24039,
+   "ecken": 4,
+   "index0": 64140,
+   "indizes": 6
+  },
+  {
+   "name": "LED_KERS_6.001",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_kers_green_002.webp",
+   "ecke0": 24043,
+   "ecken": 4,
+   "index0": 64146,
+   "indizes": 6
+  },
+  {
+   "name": "LED_KERS_7.001",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_kers_green_002.webp",
+   "ecke0": 24047,
+   "ecken": 4,
+   "index0": 64152,
+   "indizes": 6
+  },
+  {
+   "name": "LED_KERS_8.001",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_kers_green_002.webp",
+   "ecke0": 24051,
+   "ecken": 4,
+   "index0": 64158,
+   "indizes": 6
+  },
+  {
+   "name": "LED_KERS_9.001",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_kers_green_002.webp",
+   "ecke0": 24055,
+   "ecken": 4,
+   "index0": 64164,
+   "indizes": 6
+  },
+  {
+   "name": "LED_Red.002",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_clearled.webp",
+   "ecke0": 24059,
+   "ecken": 542,
+   "index0": 64170,
+   "indizes": 2172
+  },
+  {
+   "name": "LED_RPM_0.001",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_clearled.webp",
+   "ecke0": 24601,
+   "ecken": 4,
+   "index0": 66342,
+   "indizes": 6
+  },
+  {
+   "name": "LED_RPM_0.003",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_clared.webp",
+   "ecke0": 24605,
+   "ecken": 4069,
+   "index0": 66348,
+   "indizes": 16290
+  },
+  {
+   "name": "LED_RPM_1.001",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_clearled.webp",
+   "ecke0": 28674,
+   "ecken": 4,
+   "index0": 82638,
+   "indizes": 6
+  },
+  {
+   "name": "LED_RPM_10.001",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_clearled.webp",
+   "ecke0": 28678,
+   "ecken": 4,
+   "index0": 82644,
+   "indizes": 6
+  },
+  {
+   "name": "LED_RPM_11.001",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_clearled.webp",
+   "ecke0": 28682,
+   "ecken": 4,
+   "index0": 82650,
+   "indizes": 6
+  },
+  {
+   "name": "LED_RPM_12.001",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_clearled.webp",
+   "ecke0": 28686,
+   "ecken": 4,
+   "index0": 82656,
+   "indizes": 6
+  },
+  {
+   "name": "LED_RPM_13.001",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_clearled.webp",
+   "ecke0": 28690,
+   "ecken": 4,
+   "index0": 82662,
+   "indizes": 6
+  },
+  {
+   "name": "LED_RPM_14.001",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_clearled.webp",
+   "ecke0": 28694,
+   "ecken": 4,
+   "index0": 82668,
+   "indizes": 6
+  },
+  {
+   "name": "LED_RPM_2.001",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_clearled.webp",
+   "ecke0": 28698,
+   "ecken": 4,
+   "index0": 82674,
+   "indizes": 6
+  },
+  {
+   "name": "LED_RPM_3.001",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_clearled.webp",
+   "ecke0": 28702,
+   "ecken": 4,
+   "index0": 82680,
+   "indizes": 6
+  },
+  {
+   "name": "LED_RPM_4.001",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_clearled.webp",
+   "ecke0": 28706,
+   "ecken": 4,
+   "index0": 82686,
+   "indizes": 6
+  },
+  {
+   "name": "LED_RPM_5.001",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_clearled.webp",
+   "ecke0": 28710,
+   "ecken": 4,
+   "index0": 82692,
+   "indizes": 6
+  },
+  {
+   "name": "LED_RPM_6.001",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_clearled.webp",
+   "ecke0": 28714,
+   "ecken": 4,
+   "index0": 82698,
+   "indizes": 6
+  },
+  {
+   "name": "LED_RPM_7.001",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_clearled.webp",
+   "ecke0": 28718,
+   "ecken": 4,
+   "index0": 82704,
+   "indizes": 6
+  },
+  {
+   "name": "LED_RPM_8.001",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_clearled.webp",
+   "ecke0": 28722,
+   "ecken": 4,
+   "index0": 82710,
+   "indizes": 6
+  },
+  {
+   "name": "LED_RPM_9.001",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_clearled.webp",
+   "ecke0": 28726,
+   "ecken": 4,
+   "index0": 82716,
+   "indizes": 6
+  },
+  {
+   "name": "LED_Yellow.002",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_clearled.webp",
+   "ecke0": 28730,
+   "ecken": 524,
+   "index0": 82722,
+   "indizes": 2172
+  },
+  {
+   "name": "LEDs.002",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_clared.webp",
+   "ecke0": 29254,
+   "ecken": 25,
+   "index0": 84894,
+   "indizes": 96
+  },
+  {
+   "name": "LEDs.004",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_clared.webp",
+   "ecke0": 29279,
+   "ecken": 25,
+   "index0": 84990,
+   "indizes": 96
+  },
+  {
+   "name": "LEDs.006",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_clared.webp",
+   "ecke0": 29304,
+   "ecken": 25,
+   "index0": 85086,
+   "indizes": 96
+  },
+  {
+   "name": "LEDs.008",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_clared.webp",
+   "ecke0": 29329,
+   "ecken": 25,
+   "index0": 85182,
+   "indizes": 96
+  },
+  {
+   "name": "left_paddle.001",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_sw_carbon.webp",
+   "ecke0": 29354,
+   "ecken": 276,
+   "index0": 85278,
+   "indizes": 810
+  },
+  {
+   "name": "MIRRORL.001",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_mirrorl.webp",
+   "ecke0": 29630,
+   "ecken": 93,
+   "index0": 86088,
+   "indizes": 171
+  },
+  {
+   "name": "MIRRORR.001",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_mirrorl.webp",
+   "ecke0": 29723,
+   "ecken": 93,
+   "index0": 86259,
+   "indizes": 171
+  },
+  {
+   "name": "mix_dial.002",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_sw.webp",
+   "ecke0": 29816,
+   "ecken": 110,
+   "index0": 86430,
+   "indizes": 402
+  },
+  {
+   "name": "nosecone_SUB0.001",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_sf25_details.webp",
+   "ecke0": 29926,
+   "ecken": 108,
+   "index0": 86832,
+   "indizes": 222
+  },
+  {
+   "name": "nosecone_SUB1.001",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_sf25_carbon1.webp",
+   "ecke0": 30034,
+   "ecken": 721,
+   "index0": 87054,
+   "indizes": 1227
+  },
+  {
+   "name": "nosecone_SUB1.003",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_sf25_carbon1.webp",
+   "ecke0": 30755,
+   "ecken": 37,
+   "index0": 88281,
+   "indizes": 96
+  },
+  {
+   "name": "nosecone_SUB1.005",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_sf25_decals2.webp",
+   "ecke0": 30792,
+   "ecken": 54,
+   "index0": 88377,
+   "indizes": 204
+  },
+  {
+   "name": "nosecone_SUB2.001",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_sf25_paints.webp",
+   "ecke0": 30846,
+   "ecken": 122,
+   "index0": 88581,
+   "indizes": 555
+  },
+  {
+   "name": "nosecone_SUB2.003",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_sf25_decals2.webp",
+   "ecke0": 30968,
+   "ecken": 63,
+   "index0": 89136,
+   "indizes": 216
+  },
+  {
+   "name": "nosecone_SUB2.005",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_sf25_decals2.webp",
+   "ecke0": 31031,
+   "ecken": 40,
+   "index0": 89352,
+   "indizes": 144
+  },
+  {
+   "name": "Object036.001",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_black_s_002.webp",
+   "ecke0": 31071,
+   "ecken": 59,
+   "index0": 89496,
+   "indizes": 150
+  },
+  {
+   "name": "Plane.001",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_details.webp",
+   "ecke0": 31130,
+   "ecken": 196,
+   "index0": 89646,
+   "indizes": 570
+  },
+  {
+   "name": "Plane.002",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_details.webp",
+   "ecke0": 31326,
+   "ecken": 105,
+   "index0": 90216,
+   "indizes": 315
+  },
+  {
+   "name": "Plane.005",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_details.webp",
+   "ecke0": 31431,
+   "ecken": 137,
+   "index0": 90531,
+   "indizes": 381
+  },
+  {
+   "name": "Plane.007",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_details.webp",
+   "ecke0": 31568,
+   "ecken": 100,
+   "index0": 90912,
+   "indizes": 252
+  },
+  {
+   "name": "Plane.008",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_sf25_paints.webp",
+   "ecke0": 31668,
+   "ecken": 2408,
+   "index0": 91164,
+   "indizes": 3240
+  },
+  {
+   "name": "Plane.010",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_carbon1.webp",
+   "ecke0": 34076,
+   "ecken": 899,
+   "index0": 94404,
+   "indizes": 3687
+  },
+  {
+   "name": "Plane.013",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_details.webp",
+   "ecke0": 34975,
+   "ecken": 295,
+   "index0": 98091,
+   "indizes": 717
+  },
+  {
+   "name": "Plane.015",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_carbon1.webp",
+   "ecke0": 35270,
+   "ecken": 44,
+   "index0": 98808,
+   "indizes": 66
+  },
+  {
+   "name": "Plane.017",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_details.webp",
+   "ecke0": 35314,
+   "ecken": 287,
+   "index0": 98874,
+   "indizes": 687
+  },
+  {
+   "name": "Plane.019",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_details.webp",
+   "ecke0": 35601,
+   "ecken": 180,
+   "index0": 99561,
+   "indizes": 576
+  },
+  {
+   "name": "rearwing_top_SUB0.002",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_sf25_details.webp",
+   "ecke0": 35781,
+   "ecken": 136,
+   "index0": 100137,
+   "indizes": 486
+  },
+  {
+   "name": "rearwing_top_SUB0.004",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_sf25_details.webp",
+   "ecke0": 35917,
+   "ecken": 46,
+   "index0": 100623,
+   "indizes": 186
+  },
+  {
+   "name": "rearwing_top_SUB1.001",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_sf25_carbon1.webp",
+   "ecke0": 35963,
+   "ecken": 750,
+   "index0": 100809,
+   "indizes": 1986
+  },
+  {
+   "name": "rearwing_top_SUB1.003",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_sf25_carbon1.webp",
+   "ecke0": 36713,
+   "ecken": 238,
+   "index0": 102795,
+   "indizes": 834
+  },
+  {
+   "name": "rearwing_top_SUB1.006",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_sf25_carbon1.webp",
+   "ecke0": 36951,
+   "ecken": 252,
+   "index0": 103629,
+   "indizes": 834
+  },
+  {
+   "name": "rearwing_top_SUB1.008",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_sf25_details.webp",
+   "ecke0": 37203,
+   "ecken": 107,
+   "index0": 104463,
+   "indizes": 231
+  },
+  {
+   "name": "rearwing_top_SUB1.010",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_sf25_decals2.webp",
+   "ecke0": 37310,
+   "ecken": 126,
+   "index0": 104694,
+   "indizes": 408
+  },
+  {
+   "name": "rearwing_top_SUB1.012",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_sf25_decals2.webp",
+   "ecke0": 37436,
+   "ecken": 62,
+   "index0": 105102,
+   "indizes": 228
+  },
+  {
+   "name": "rearwing_top_SUB1.014",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_sf25_carbon1_white.webp",
+   "ecke0": 37498,
+   "ecken": 156,
+   "index0": 105330,
+   "indizes": 720
+  },
+  {
+   "name": "rearwing_top_SUB1.016",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_sf25_decals.webp",
+   "ecke0": 37654,
+   "ecken": 68,
+   "index0": 106050,
+   "indizes": 231
+  },
+  {
+   "name": "rearwing_top_SUB1.018",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_sf25_decals.webp",
+   "ecke0": 37722,
+   "ecken": 47,
+   "index0": 106281,
+   "indizes": 198
+  },
+  {
+   "name": "rearwing_top_SUB3.001",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_rear_light_001.webp",
+   "ecke0": 37769,
+   "ecken": 74,
+   "index0": 106479,
+   "indizes": 282
+  },
+  {
+   "name": "rearwingmoving_top_SUB0.002",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_sf25_details.webp",
+   "ecke0": 37843,
+   "ecken": 18,
+   "index0": 106761,
+   "indizes": 60
+  },
+  {
+   "name": "rearwingmoving_top_SUB0.004",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_sf25_details.webp",
+   "ecke0": 37861,
+   "ecken": 114,
+   "index0": 106821,
+   "indizes": 432
+  },
+  {
+   "name": "rearwingmoving_top_SUB1.002",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_sf25_carbon1.webp",
+   "ecke0": 37975,
+   "ecken": 231,
+   "index0": 107253,
+   "indizes": 609
+  },
+  {
+   "name": "rearwingmoving_top_SUB1.004",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_sf25_details.webp",
+   "ecke0": 38206,
+   "ecken": 138,
+   "index0": 107862,
+   "indizes": 312
+  },
+  {
+   "name": "rearwingmoving_top_SUB1.005",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_sf25_details.webp",
+   "ecke0": 38344,
+   "ecken": 242,
+   "index0": 108174,
+   "indizes": 612
+  },
+  {
+   "name": "rearwingmoving_top_SUB1.008",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_sf25_decals.webp",
+   "ecke0": 38586,
+   "ecken": 136,
+   "index0": 108786,
+   "indizes": 564
+  },
+  {
+   "name": "rearwingmoving_top_SUB1.010",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_sf25_decals.webp",
+   "ecke0": 38722,
+   "ecken": 127,
+   "index0": 109350,
+   "indizes": 576
+  },
+  {
+   "name": "rearwingmoving_top_SUB1.012",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_sf25_carbon1_white.webp",
+   "ecke0": 38849,
+   "ecken": 71,
+   "index0": 109926,
+   "indizes": 255
+  },
+  {
+   "name": "right_paddle.002",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_sw_carbon.webp",
+   "ecke0": 38920,
+   "ecken": 271,
+   "index0": 110181,
+   "indizes": 810
+  },
+  {
+   "name": "safetycell.001",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_sf25_carbon2.webp",
+   "ecke0": 39191,
+   "ecken": 910,
+   "index0": 110991,
+   "indizes": 2505
+  },
+  {
+   "name": "safetycell.002",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_sf25_decals2.webp",
+   "ecke0": 40101,
+   "ecken": 80,
+   "index0": 113496,
+   "indizes": 276
+  },
+  {
+   "name": "safetycell.005",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_sf25_decals2.webp",
+   "ecke0": 40181,
+   "ecken": 12,
+   "index0": 113772,
+   "indizes": 24
+  },
+  {
+   "name": "safetycell.008",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_numbers.webp",
+   "ecke0": 40193,
+   "ecken": 66,
+   "index0": 113796,
+   "indizes": 264
+  },
+  {
+   "name": "safetycell.010",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_sf25_details.webp",
+   "ecke0": 40259,
+   "ecken": 38,
+   "index0": 114060,
+   "indizes": 144
+  },
+  {
+   "name": "safetycell_SUB0.001",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_sf25_paints.webp",
+   "ecke0": 40297,
+   "ecken": 226,
+   "index0": 114204,
+   "indizes": 360
+  },
+  {
+   "name": "safetycell_SUB0.002",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_sf25_details.webp",
+   "ecke0": 40523,
+   "ecken": 129,
+   "index0": 114564,
+   "indizes": 258
+  },
+  {
+   "name": "safetycell_SUB0.003",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_sf25_details.webp",
+   "ecke0": 40652,
+   "ecken": 65,
+   "index0": 114822,
+   "indizes": 102
+  },
+  {
+   "name": "safetycell_SUB0.007",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_sf25_details.webp",
+   "ecke0": 40717,
+   "ecken": 10,
+   "index0": 114924,
+   "indizes": 24
+  },
+  {
+   "name": "safetycell_SUB0.009",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_sf25_details.webp",
+   "ecke0": 40727,
+   "ecken": 220,
+   "index0": 114948,
+   "indizes": 624
+  },
+  {
+   "name": "safetycell_SUB0.012",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_sf25_details.webp",
+   "ecke0": 40947,
+   "ecken": 64,
+   "index0": 115572,
+   "indizes": 84
+  },
+  {
+   "name": "safetycell_SUB0.014",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_sf25_details.webp",
+   "ecke0": 41011,
+   "ecken": 404,
+   "index0": 115656,
+   "indizes": 504
+  },
+  {
+   "name": "safetycell_SUB0.016",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_sf25_details.webp",
+   "ecke0": 41415,
+   "ecken": 372,
+   "index0": 116160,
+   "indizes": 528
+  },
+  {
+   "name": "safetycell_SUB0.018",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_sf25_details.webp",
+   "ecke0": 41787,
+   "ecken": 430,
+   "index0": 116688,
+   "indizes": 516
+  },
+  {
+   "name": "safetycell_SUB0.020",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_sf25_paints.webp",
+   "ecke0": 42217,
+   "ecken": 202,
+   "index0": 117204,
+   "indizes": 360
+  },
+  {
+   "name": "safetycell_SUB1.002",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_sf25_carbon1.webp",
+   "ecke0": 42419,
+   "ecken": 661,
+   "index0": 117564,
+   "indizes": 1494
+  },
+  {
+   "name": "safetycell_SUB1.005",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_sf25_carbon1.webp",
+   "ecke0": 43080,
+   "ecken": 109,
+   "index0": 119058,
+   "indizes": 267
+  },
+  {
+   "name": "safetycell_SUB1.007",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_sf25_carbon1.webp",
+   "ecke0": 43189,
+   "ecken": 272,
+   "index0": 119325,
+   "indizes": 1068
+  },
+  {
+   "name": "safetycell_SUB1.008",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_sf25_carbon3.webp",
+   "ecke0": 43461,
+   "ecken": 107,
+   "index0": 120393,
+   "indizes": 396
+  },
+  {
+   "name": "safetycell_SUB1.011",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_sf25_carbon1.webp",
+   "ecke0": 43568,
+   "ecken": 264,
+   "index0": 120789,
+   "indizes": 966
+  },
+  {
+   "name": "safetycell_SUB1.013",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_sf25_carbon1.webp",
+   "ecke0": 43832,
+   "ecken": 86,
+   "index0": 121755,
+   "indizes": 198
+  },
+  {
+   "name": "safetycell_SUB2.001",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_sf25_decals2.webp",
+   "ecke0": 43918,
+   "ecken": 80,
+   "index0": 121953,
+   "indizes": 330
+  },
+  {
+   "name": "safetycell_SUB2.002",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_sf25_carbon1.webp",
+   "ecke0": 43998,
+   "ecken": 263,
+   "index0": 122283,
+   "indizes": 615
+  },
+  {
+   "name": "safetycell_SUB2.005",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_sf25_paints.webp",
+   "ecke0": 44261,
+   "ecken": 220,
+   "index0": 122898,
+   "indizes": 939
+  },
+  {
+   "name": "safetycell_SUB2.007",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_sf25_decals2.webp",
+   "ecke0": 44481,
+   "ecken": 110,
+   "index0": 123837,
+   "indizes": 492
+  },
+  {
+   "name": "safetycell_SUB3.001",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_sf25_generics.webp",
+   "ecke0": 44591,
+   "ecken": 1961,
+   "index0": 124329,
+   "indizes": 4041
+  },
+  {
+   "name": "safetycell_SUB3.003",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_sf25_generics.webp",
+   "ecke0": 46552,
+   "ecken": 227,
+   "index0": 128370,
+   "indizes": 429
+  },
+  {
+   "name": "safetycell_SUB4.001",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_sf25_carbon1.webp",
+   "ecke0": 46779,
+   "ecken": 21,
+   "index0": 128799,
+   "indizes": 42
+  },
+  {
+   "name": "sidepod_fl_SUB0.001",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_sf25_details.webp",
+   "ecke0": 46800,
+   "ecken": 207,
+   "index0": 128841,
+   "indizes": 207
+  },
+  {
+   "name": "sidepod_fl_SUB0.003",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_sf25_details.webp",
+   "ecke0": 47007,
+   "ecken": 154,
+   "index0": 129048,
+   "indizes": 168
+  },
+  {
+   "name": "sidepod_fl_SUB3.002",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_sf25_paints.webp",
+   "ecke0": 47161,
+   "ecken": 399,
+   "index0": 129216,
+   "indizes": 1968
+  },
+  {
+   "name": "sidepod_fl_SUB3.004",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_sf25_carbon2.webp",
+   "ecke0": 47560,
+   "ecken": 732,
+   "index0": 131184,
+   "indizes": 1080
+  },
+  {
+   "name": "sidepod_fl_SUB3.006",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_sf25_paints.webp",
+   "ecke0": 48292,
+   "ecken": 394,
+   "index0": 132264,
+   "indizes": 1758
+  },
+  {
+   "name": "sidepod_fl_SUB3.008",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_sf25_carbon2.webp",
+   "ecke0": 48686,
+   "ecken": 272,
+   "index0": 134022,
+   "indizes": 594
+  },
+  {
+   "name": "sidepod_fl_SUB3.010",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_sf25_carbon2.webp",
+   "ecke0": 48958,
+   "ecken": 172,
+   "index0": 134616,
+   "indizes": 438
+  },
+  {
+   "name": "sidepod_fl_SUB3.012",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_sf25_decals2.webp",
+   "ecke0": 49130,
+   "ecken": 172,
+   "index0": 135054,
+   "indizes": 636
+  },
+  {
+   "name": "sidepod_fl_SUB3.014",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_sf25_decals2.webp",
+   "ecke0": 49302,
+   "ecken": 140,
+   "index0": 135690,
+   "indizes": 636
+  },
+  {
+   "name": "sidepod_fl_SUB3.016",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_sf25_decals2.webp",
+   "ecke0": 49442,
+   "ecken": 57,
+   "index0": 136326,
+   "indizes": 204
+  },
+  {
+   "name": "sidepod_fl_SUB3.018",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_sf25_decals.webp",
+   "ecke0": 49499,
+   "ecken": 186,
+   "index0": 136530,
+   "indizes": 876
+  },
+  {
+   "name": "sidepod_fl_SUB3.020",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_sf25_decals2.webp",
+   "ecke0": 49685,
+   "ecken": 212,
+   "index0": 137406,
+   "indizes": 996
+  },
+  {
+   "name": "sidepod_fl_SUB3.022",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_numbers.webp",
+   "ecke0": 49897,
+   "ecken": 48,
+   "index0": 138402,
+   "indizes": 96
+  },
+  {
+   "name": "sidepod_fl_SUB3.024",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_sf25_decals.webp",
+   "ecke0": 49945,
+   "ecken": 48,
+   "index0": 138498,
+   "indizes": 180
+  },
+  {
+   "name": "STEER_HR_3_SUB5.001",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_plastic_interior_002.webp",
+   "ecke0": 49993,
+   "ecken": 228,
+   "index0": 138678,
+   "indizes": 534
+  },
+  {
+   "name": "STEER_HR_SUB0.001",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_chrome_002.webp",
+   "ecke0": 50221,
+   "ecken": 6,
+   "index0": 139212,
+   "indizes": 9
+  },
+  {
+   "name": "STEER_HR_SUB4.001",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_chrome_ao_002.webp",
+   "ecke0": 50227,
+   "ecken": 8,
+   "index0": 139221,
+   "indizes": 12
+  },
+  {
+   "name": "steering_wheel_SUB0.002",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_sw_decals.webp",
+   "ecke0": 50235,
+   "ecken": 30,
+   "index0": 139233,
+   "indizes": 84
+  },
+  {
+   "name": "steering_wheel_SUB0.003",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_sw_carbon.webp",
+   "ecke0": 50265,
+   "ecken": 1438,
+   "index0": 139317,
+   "indizes": 3375
+  },
+  {
+   "name": "steering_wheel_SUB0.005",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_sw_carbon.webp",
+   "ecke0": 51703,
+   "ecken": 221,
+   "index0": 142692,
+   "indizes": 690
+  },
+  {
+   "name": "steering_wheel_SUB0.008",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_sw_decals.webp",
+   "ecke0": 51924,
+   "ecken": 12,
+   "index0": 143382,
+   "indizes": 36
+  },
+  {
+   "name": "steering_wheel_SUB0.010",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_numbers.webp",
+   "ecke0": 51936,
+   "ecken": 70,
+   "index0": 143418,
+   "indizes": 288
+  },
+  {
+   "name": "steering_wheel_SUB1.002",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_sw.webp",
+   "ecke0": 52006,
+   "ecken": 530,
+   "index0": 143706,
+   "indizes": 1110
+  },
+  {
+   "name": "steering_wheel_SUB1.004",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_sw.webp",
+   "ecke0": 52536,
+   "ecken": 2020,
+   "index0": 144816,
+   "indizes": 4065
+  },
+  {
+   "name": "steering_wheel_SUB2.002",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_clared.webp",
+   "ecke0": 54556,
+   "ecken": 185,
+   "index0": 148881,
+   "indizes": 216
+  },
+  {
+   "name": "steering_wheel_SUB3.002",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_sw_carbon.webp",
+   "ecke0": 54741,
+   "ecken": 22,
+   "index0": 149097,
+   "indizes": 60
+  },
+  {
+   "name": "steering_wheel_SUB4.002",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_sw_carbon.webp",
+   "ecke0": 54763,
+   "ecken": 53,
+   "index0": 149157,
+   "indizes": 90
+  },
+  {
+   "name": "suspension2_bl.001",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_carbon1.webp",
+   "ecke0": 54816,
+   "ecken": 312,
+   "index0": 149247,
+   "indizes": 1110
+  },
+  {
+   "name": "suspension2_bl.003",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_carbon1.webp",
+   "ecke0": 55128,
+   "ecken": 312,
+   "index0": 150357,
+   "indizes": 1110
+  },
+  {
+   "name": "suspension2_fl.002",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_carbon1.webp",
+   "ecke0": 55440,
+   "ecken": 250,
+   "index0": 151467,
+   "indizes": 549
+  },
+  {
+   "name": "suspension2_fl.004",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_decals2.webp",
+   "ecke0": 55690,
+   "ecken": 54,
+   "index0": 152016,
+   "indizes": 240
+  },
+  {
+   "name": "suspension2_fl.005",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_carbon1.webp",
+   "ecke0": 55744,
+   "ecken": 248,
+   "index0": 152256,
+   "indizes": 549
+  },
+  {
+   "name": "suspension2_fl.007",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_decals2.webp",
+   "ecke0": 55992,
+   "ecken": 66,
+   "index0": 152805,
+   "indizes": 300
+  },
+  {
+   "name": "suspension3_bl.002",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_carbon1.webp",
+   "ecke0": 56058,
+   "ecken": 258,
+   "index0": 153105,
+   "indizes": 1080
+  },
+  {
+   "name": "suspension3_bl.003",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_carbon1.webp",
+   "ecke0": 56316,
+   "ecken": 217,
+   "index0": 154185,
+   "indizes": 792
+  },
+  {
+   "name": "suspension3_bl.005",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_carbon1.webp",
+   "ecke0": 56533,
+   "ecken": 258,
+   "index0": 154977,
+   "indizes": 1080
+  },
+  {
+   "name": "suspension3_bl.007",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_carbon1.webp",
+   "ecke0": 56791,
+   "ecken": 217,
+   "index0": 156057,
+   "indizes": 792
+  },
+  {
+   "name": "suspension3_fl.002",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_carbon1.webp",
+   "ecke0": 57008,
+   "ecken": 189,
+   "index0": 156849,
+   "indizes": 495
+  },
+  {
+   "name": "suspension3_fl.003",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_carbon1.webp",
+   "ecke0": 57197,
+   "ecken": 189,
+   "index0": 157344,
+   "indizes": 495
+  },
+  {
+   "name": "suspension4_fl.002",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_carbon1.webp",
+   "ecke0": 57386,
+   "ecken": 303,
+   "index0": 157839,
+   "indizes": 1134
+  },
+  {
+   "name": "suspension4_fl.004",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_decals2.webp",
+   "ecke0": 57689,
+   "ecken": 28,
+   "index0": 158973,
+   "indizes": 105
+  },
+  {
+   "name": "suspension4_fl.005",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_carbon1.webp",
+   "ecke0": 57717,
+   "ecken": 302,
+   "index0": 159078,
+   "indizes": 1134
+  },
+  {
+   "name": "suspension4_fl.007",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_decals2.webp",
+   "ecke0": 58019,
+   "ecken": 28,
+   "index0": 160212,
+   "indizes": 105
+  },
+  {
+   "name": "suspension_bl.001",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_carbon1.webp",
+   "ecke0": 58047,
+   "ecken": 129,
+   "index0": 160317,
+   "indizes": 273
+  },
+  {
+   "name": "suspension_bl.003",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_carbon1.webp",
+   "ecke0": 58176,
+   "ecken": 129,
+   "index0": 160590,
+   "indizes": 273
+  },
+  {
+   "name": "suspension_fin_fl_SUB1.002",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_carbon1.webp",
+   "ecke0": 58305,
+   "ecken": 82,
+   "index0": 160863,
+   "indizes": 213
+  },
+  {
+   "name": "suspension_fin_fl_SUB1.003",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_carbon1.webp",
+   "ecke0": 58387,
+   "ecken": 82,
+   "index0": 161076,
+   "indizes": 213
+  },
+  {
+   "name": "suspension_fl.002",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_carbon1.webp",
+   "ecke0": 58469,
+   "ecken": 270,
+   "index0": 161289,
+   "indizes": 1008
+  },
+  {
+   "name": "suspension_fl.003",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_carbon1.webp",
+   "ecke0": 58739,
+   "ecken": 270,
+   "index0": 162297,
+   "indizes": 1008
+  },
+  {
+   "name": "topcanopy_bm_SUB0.001",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_details.webp",
+   "ecke0": 59009,
+   "ecken": 245,
+   "index0": 163305,
+   "indizes": 249
+  },
+  {
+   "name": "tyre_dial.002",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_sw.webp",
+   "ecke0": 59254,
+   "ecken": 110,
+   "index0": 163554,
+   "indizes": 402
+  },
+  {
+   "name": "TYRE_LF_SUB1.009",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_discs.webp",
+   "ecke0": 59364,
+   "ecken": 37,
+   "index0": 163956,
+   "indizes": 102
+  },
+  {
+   "name": "TYRE_LR_SUB1.003",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_discs.webp",
+   "ecke0": 59401,
+   "ecken": 78,
+   "index0": 164058,
+   "indizes": 102
+  },
+  {
+   "name": "TYRE_RF_SUB1.001",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_discs.webp",
+   "ecke0": 59479,
+   "ecken": 37,
+   "index0": 164160,
+   "indizes": 102
+  },
+  {
+   "name": "TYRE_RR_SUB1.001",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_discs.webp",
+   "ecke0": 59516,
+   "ecken": 78,
+   "index0": 164262,
+   "indizes": 102
+  },
+  {
+   "name": "windscreen.002",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_glass.webp",
+   "ecke0": 59594,
+   "ecken": 1025,
+   "index0": 164364,
+   "indizes": 3144
+  },
+  {
+   "name": "windscreen.004",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_sf25_details.webp",
+   "ecke0": 60619,
+   "ecken": 104,
+   "index0": 167508,
+   "indizes": 144
+  },
+  {
+   "name": "wing_mirror_l_SUB1.002",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_sf25_paints.webp",
+   "ecke0": 60723,
+   "ecken": 463,
+   "index0": 167652,
+   "indizes": 891
+  },
+  {
+   "name": "wing_mirror_l_SUB1.003",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_carbon1.webp",
+   "ecke0": 61186,
+   "ecken": 173,
+   "index0": 168543,
+   "indizes": 225
+  },
+  {
+   "name": "wing_mirror_l_SUB1.006",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mirrorlight.webp",
+   "ecke0": 61359,
+   "ecken": 48,
+   "index0": 168768,
+   "indizes": 132
+  },
+  {
+   "name": "wing_mirror_l_SUB1.008",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_decals2.webp",
+   "ecke0": 61407,
+   "ecken": 222,
+   "index0": 168900,
+   "indizes": 912
+  },
+  {
+   "name": "wing_mirror_l_SUB1.010",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_decals2.webp",
+   "ecke0": 61629,
+   "ecken": 38,
+   "index0": 169812,
+   "indizes": 126
+  },
+  {
+   "name": "wing_mirror_l_SUB1_SUB0.001",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_sf25_paints.webp",
+   "ecke0": 61667,
+   "ecken": 176,
+   "index0": 169938,
+   "indizes": 444
+  },
+  {
+   "name": "wing_mirror_l_SUB1_SUB0.003",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_decals2.webp",
+   "ecke0": 61843,
+   "ecken": 74,
+   "index0": 170382,
+   "indizes": 306
+  },
+  {
+   "name": "wing_mirror_l_SUB1_SUB1.001",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sf25_carbon1.webp",
+   "ecke0": 61917,
+   "ecken": 144,
+   "index0": 170688,
+   "indizes": 480
+  },
+  {
+   "name": "TYRE_LF_SUB1.001_SUB0.001",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_sf25_wheel_hub.webp",
+   "achse": "vorn",
+   "ecke0": 62061,
+   "ecken": 6111,
+   "index0": 171168,
+   "indizes": 15504
+  },
+  {
+   "name": "TYRE_LF_SUB1.001_SUB1.001",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_tyre_tread.webp",
+   "achse": "vorn",
+   "ecke0": 68172,
+   "ecken": 3336,
+   "index0": 186672,
+   "indizes": 19044
+  },
+  {
+   "name": "TYRE_LF_SUB1.001_SUB2.001",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_tyre_sides.webp",
+   "achse": "vorn",
+   "ecke0": 71508,
+   "ecken": 2520,
+   "index0": 205716,
+   "indizes": 13248
+  },
+  {
+   "name": "TYRE_LR_SUB1.001",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_sf25_wheel_hub.webp",
+   "achse": "vorn",
+   "ecke0": 74028,
+   "ecken": 609,
+   "index0": 218964,
+   "indizes": 2394
+  },
+  {
+   "name": "TYRE_LR_SUB1.002_SUB0.001",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_tyre_tread.webp",
+   "achse": "hinten",
+   "ecke0": 74637,
+   "ecken": 3336,
+   "index0": 221358,
+   "indizes": 19044
+  },
+  {
+   "name": "TYRE_LR_SUB1.002_SUB1.001",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_sf25_wheel_hub.webp",
+   "achse": "hinten",
+   "ecke0": 77973,
+   "ecken": 6677,
+   "index0": 240402,
+   "indizes": 17586
+  },
+  {
+   "name": "TYRE_LR_SUB1.002_SUB2.001",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_tyre_sides.webp",
+   "achse": "hinten",
+   "ecke0": 84650,
+   "ecken": 2520,
+   "index0": 257988,
+   "indizes": 13248
+  }
+ ],
+ "physik": {
+  "gefedert": 700.0,
+  "feder": {
+   "vorn": {
+    "k": 220000.0,
+    "druck": 14000.0,
+    "zug": 20000.0,
+    "weg": 0.05,
+    "stab": 72000.0
+   },
+   "hinten": {
+    "k": 235000.0,
+    "druck": 15000.0,
+    "zug": 21000.0,
+    "weg": 0.05,
+    "stab": 62000.0
+   }
+  }
+ }
+}

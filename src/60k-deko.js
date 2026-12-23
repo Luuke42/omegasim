@@ -545,7 +545,8 @@
     const tief = art === 'leitplanke' ? P.tief : B.tief;
     const leicht = (() => { try { return typeof vfGrafikQual === 'function' && !vfGrafikQual(); } catch (e) { return false; } })();
     const a = [], gitter = [], kasten = [];
-    const vier = (ziel, q, c, f) => { for (const i of [0, 1, 2, 0, 2, 3]) ziel.push(q[i][0], q[i][1], q[i][2], Math.min(1, c[0] * f), Math.min(1, c[1] * f), Math.min(1, c[2] * f)); };
+    const zink = vfU3Zink();   // v2.0.8 (Ultra): Farbe + 2 = verzinkter Stahl (60t-ultra-rallye.js)
+    const vier = (ziel, q, c, f) => { const z = c === P.stahl ? zink : 0; for (const i of [0, 1, 2, 0, 2, 3]) ziel.push(q[i][0], q[i][1], q[i][2], Math.min(1, c[0] * f) + z, Math.min(1, c[1] * f) + z, Math.min(1, c[2] * f) + z); };
     // Pseudo-Zufall je Zahl (gleiche Mauer bei jedem Start).
     const rnd = (k) => { const x = Math.sin(k * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
     // Liegt (x, y) in einem Deko-Kasten (mit Rand)?

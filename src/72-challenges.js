@@ -1114,6 +1114,10 @@
   function chHochladen(erg) {
     const o = chOnline();
     if (!o.url || !o.hochladen) return Promise.resolve(false);
+    if (typeof onlineSpeichernErlaubt === 'function' && !onlineSpeichernErlaubt()) {
+      showHudToast(t('Online-Speicherung aus: Bahn-Strafen sind deaktiviert'));
+      return Promise.resolve(false);
+    }
     const def = chDef(erg.id);
     const eintrag = {
       challenge: erg.id, modus: erg.modus, preset: erg.preset, runden_soll: erg.modus === 'rennen' ? def.runden : 0,

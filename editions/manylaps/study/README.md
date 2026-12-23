@@ -21,3 +21,11 @@ Files in each study folder (study 6 has only a `README.md` with the description 
 - `mock_data.csv`: simulated data in the format the app stores. Not real data.
 
 To render a preregistration again: `quarto render preregistration.qmd` (needs R with the packages pwr and knitr).
+
+`reference_values.R` runs the preregistered analyses of all studies on the mock data and writes the results to
+`reference_values.json`. The explanations in the app ("What was it about?") calculate the same analyses in the browser from
+the same `mock_data.csv` files, and the test of the app compares both. So after a change to an `analysis.R` or to the mock
+data, render the preregistration, run `Rscript reference_values.R` and then the test of the app.
+
+Participants can download their own run as a table. It has the same columns as `mock_data.csv` of the study, so the code in
+`analysis.R` can read it.

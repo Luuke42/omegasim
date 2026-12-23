@@ -1,8 +1,8 @@
 {
- "lod": "Performance-Fassung: 50144 statt 65015 Dreiecke (tools/modell_perf.py, Quadrik)",
- "ecken": 48790,
- "indizes": 150432,
- "indexAb": 683060,
+ "lod": "Performance-Fassung: 57058 statt 65015 Dreiecke (tools/modell_perf.py, Quadrik)",
+ "ecken": 54353,
+ "indizes": 171174,
+ "indexAb": 760942,
  "teile": [
   {
    "name": "Object_159_external_transparent",
@@ -120,18 +120,18 @@
    "gruppe": "auto",
    "tex": "car_paint.webp",
    "ecke0": 7092,
-   "ecken": 5383,
+   "ecken": 6272,
    "index0": 24981,
-   "indizes": 12027
+   "indizes": 15615
   },
   {
    "name": "Object_114_external_transparent",
    "rolle": "glas",
    "gruppe": "auto",
    "tex": "glas.webp",
-   "ecke0": 12475,
+   "ecke0": 13364,
    "ecken": 92,
-   "index0": 37008,
+   "index0": 40596,
    "indizes": 366
   },
   {
@@ -139,19 +139,19 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "car_paint.webp",
-   "ecke0": 12567,
-   "ecken": 4440,
-   "index0": 37374,
-   "indizes": 14151
+   "ecke0": 13456,
+   "ecken": 4806,
+   "index0": 40962,
+   "indizes": 15669
   },
   {
    "name": "Object_108_external_transparent",
    "rolle": "glas",
    "gruppe": "auto",
    "tex": "glas.webp",
-   "ecke0": 17007,
+   "ecke0": 18262,
    "ecken": 708,
-   "index0": 51525,
+   "index0": 56631,
    "indizes": 2814
   },
   {
@@ -159,9 +159,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "external_dyn.webp",
-   "ecke0": 17715,
+   "ecke0": 18970,
    "ecken": 17,
-   "index0": 54339,
+   "index0": 59445,
    "indizes": 45
   },
   {
@@ -169,9 +169,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "cockpit.webp",
-   "ecke0": 17732,
+   "ecke0": 18987,
    "ecken": 1028,
-   "index0": 54384,
+   "index0": 59490,
    "indizes": 2697
   },
   {
@@ -179,19 +179,19 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "car_paint.webp",
-   "ecke0": 18760,
-   "ecken": 2980,
-   "index0": 57081,
-   "indizes": 10764
+   "ecke0": 20015,
+   "ecken": 3277,
+   "index0": 62187,
+   "indizes": 11976
   },
   {
    "name": "Object_96_external_transparent",
    "rolle": "glas",
    "gruppe": "auto",
    "tex": "glas.webp",
-   "ecke0": 21740,
+   "ecke0": 23292,
    "ecken": 96,
-   "index0": 67845,
+   "index0": 74163,
    "indizes": 276
   },
   {
@@ -199,19 +199,19 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "car_paint.webp",
-   "ecke0": 21836,
-   "ecken": 1602,
-   "index0": 68121,
-   "indizes": 6810
+   "ecke0": 23388,
+   "ecken": 1650,
+   "index0": 74439,
+   "indizes": 7068
   },
   {
    "name": "Object_90_external_transparent",
    "rolle": "glas",
    "gruppe": "auto",
    "tex": "glas.webp",
-   "ecke0": 23438,
+   "ecke0": 25038,
    "ecken": 1188,
-   "index0": 74931,
+   "index0": 81507,
    "indizes": 5976
   },
   {
@@ -219,9 +219,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "carbon.webp",
-   "ecke0": 24626,
+   "ecke0": 26226,
    "ecken": 954,
-   "index0": 80907,
+   "index0": 87483,
    "indizes": 2652
   },
   {
@@ -229,9 +229,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "external_dyn.webp",
-   "ecke0": 25580,
+   "ecke0": 27180,
    "ecken": 3489,
-   "index0": 83559,
+   "index0": 90135,
    "indizes": 11664
   },
   {
@@ -239,9 +239,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "external.webp",
-   "ecke0": 29069,
+   "ecke0": 30669,
    "ecken": 826,
-   "index0": 95223,
+   "index0": 101799,
    "indizes": 3156
   },
   {
@@ -249,20 +249,20 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "car_paint.webp",
-   "ecke0": 29895,
-   "ecken": 14641,
-   "index0": 98379,
-   "indizes": 39567
+   "ecke0": 31495,
+   "ecken": 15524,
+   "index0": 104955,
+   "indizes": 43839
   },
   {
    "name": "Object_14_external_dynamic",
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "external_dyn.webp",
-   "ecke0": 44536,
-   "ecken": 2127,
-   "index0": 137946,
-   "indizes": 6243,
+   "ecke0": 47019,
+   "ecken": 3667,
+   "index0": 148794,
+   "indizes": 11190,
    "achse": "hinten"
   },
   {
@@ -270,10 +270,10 @@
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "external_dyn.webp",
-   "ecke0": 46663,
-   "ecken": 2127,
-   "index0": 144189,
-   "indizes": 6243,
+   "ecke0": 50686,
+   "ecken": 3667,
+   "index0": 159984,
+   "indizes": 11190,
    "achse": "vorn"
   }
  ],

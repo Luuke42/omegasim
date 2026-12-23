@@ -373,7 +373,9 @@
     const gueltig = runden.filter((x) => x > 0);
     if (!gueltig.length) return null;
     const o = chOnline();
-    const teilen = skSyncAn() && !!o.url;
+    const strafenOk = typeof onlineSpeichernErlaubt !== 'function' || onlineSpeichernErlaubt();
+    const teilen = skSyncAn() && !!o.url && strafenOk;
+    if (skSyncAn() && !!o.url && !strafenOk) showHudToast(t('Online-Speicherung aus: Bahn-Strafen sind deaktiviert'));
     const e = { zeit: Math.min(...gueltig), runden, datum: Date.now(), fahrer: o.fahrer || '',
       auto: lauf.auto !== undefined && lauf.auto !== '' ? String(lauf.auto) : ((typeof playerCar !== 'undefined' && playerCar) ? garageLabel(playerCar) : ''),
       geraet: chGeraet(),
@@ -551,7 +553,9 @@
     const gueltig = runden.filter((x) => x > 0);
     if (!gueltig.length) return null;
     const o = chOnline();
-    const teilen = skSyncAn() && !!o.url;
+    const strafenOk = typeof onlineSpeichernErlaubt !== 'function' || onlineSpeichernErlaubt();
+    const teilen = skSyncAn() && !!o.url && strafenOk;
+    if (skSyncAn() && !!o.url && !strafenOk) showHudToast(t('Online-Speicherung aus: Bahn-Strafen sind deaktiviert'));
     const e = { zeit: Math.min(...gueltig), runden, datum: Date.now(), fahrer: o.fahrer || '', auto: String(lauf.auto || '').slice(0, 40),
       geraet: chGeraet(), geteilt: teilen, fahrgefuehl: skFgGueltig(lauf.fahrgefuehl), name: lauf.name || '' };
     skVLokalSpeichern(lauf.key, e);

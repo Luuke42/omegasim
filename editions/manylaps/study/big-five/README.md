@@ -27,10 +27,16 @@ intervals. The study is the first card on the start page (its id stays `bigfive`
    statement. Passing between two gates or outside the row: "Missed", the same statement again at the next row.
    After the 20th statement a big green finish gate stands across the whole corridor ("All statements answered. Drive
    through the big green finish gate."); driving through it ends the study.
-6. Results: per trait the score, percentile and 95 % range (see Scoring), and the practice run accuracy.
+6. Results: per trait the score, percentile and 95% range (see Scoring), and the practice run accuracy.
+7. Explanation (optional, "What was it about?"): where the statements come from, which statement belongs to which trait and
+   which ones are reverse-keyed, how the percentile is calculated, how exact four statements can be (a simulation with 4 to
+   32 statements per trait), what is stored, download and deletion of the run, three questions and a forecast. The
+   participants learn only here which statement measures what. A run that is played after reading the explanation does not
+   count (`vorwissen`).
 
 Escape or the close button ends the drive; "Drive again" continues where the player stopped (answers so far are kept;
-counted as an aborted drive). Only the first completed run of the study counts (`gewertet`), as in all ManyLaps studies.
+counted as an aborted drive). Only the first completed run of the study counts (`gewertet`), as in all ManyLaps studies,
+and only if the explanation was not opened before.
 
 ## Scene
 
@@ -51,12 +57,12 @@ Controls: keyboard, gamepad and touch as in the other studies.
 ## Items, source and licence
 
 Mini-IPIP: Donnellan, M. B., Oswald, F. L., Baird, B. M., & Lucas, R. E. (2006). The Mini-IPIP scales: Tiny-yet-effective
-measures of the Big Five factors of personality. *Psychological Assessment, 18*(2), 192-203.
+measures of the Big Five factors of personality. *Psychological Assessment, 18*(2), 192–203.
 https://doi.org/10.1037/1040-3590.18.2.192
 
-The items come from the International Personality Item Pool (IPIP, https://ipip.ori.org), whose items are in the public
-domain (Goldberg, 1999, "A broad-bandwidth, public domain, personality inventory"; Goldberg et al., 2006). The IPIP key
-page read for this study does not itself contain a licence statement: **to be verified** on the IPIP home page before use.
+The items come from the International Personality Item Pool (IPIP, https://ipip.ori.org). The home page of the IPIP says:
+"The items and scales are in the public domain, which means that one can copy, edit, translate, or use them for any purpose
+without asking permission and without paying a fee" (read on 2026-12-22).
 
 Wording and keying below were checked against the IPIP scoring key of the Mini-IPIP (IPIP mirror,
 `ipip.ori.org/MiniIPIPKey.htm`, read 2026-12-08). The order 1 to 20 (E, A, C, N, I in turn) follows the questionnaire in
@@ -98,7 +104,7 @@ preregistration.
 
 - Reverse-keyed items: 6 minus the answer. Trait score = mean of its four items (1 to 5).
 - Percentile against the norm sample with a normal approximation: z = (score - M) / SD, percentile = 100 * Phi(z).
-- Standard error of measurement SEM = SD * sqrt(1 - alpha). 95 % range = score +- 1.96 * SEM, cut to 1 to 5, also shown
+- Standard error of measurement SEM = SD * sqrt(1 - alpha). 95% range = score +- 1.96 * SEM, cut to 1 to 5, also shown
   as a percentile range (Phi of both ends).
 - Worked example (checked in `tools/manylaps_test.py`): Extraversion answers 4, 2, 4, 1 for items 1, 6, 11, 16 give
   (4 + 4 + 4 + 5) / 4 = 4.25; z = (4.25 - 3.28) / 0.90 = 1.078, percentile 85.9; SEM = 0.90 * sqrt(0.23) = 0.432;
@@ -115,10 +121,10 @@ preregistration.
 | Intellect/Imagination | 3.70 | 0.73 | .65 |
 
 - Source: Donnellan et al. (2006), Table 1, Study 1, read from the article on 2026-12-08. Sample: N = 2,663 first-year
-  college students from 10 US colleges and universities (97 % aged 18 or 19, 64 % women). M and SD are for the mean of the
+  college students from 10 US colleges and universities (97% aged 18 or 19, 64% women). M and SD are for the mean of the
   four answers (1 to 5); alpha is Cronbach's alpha. The alphas also match the IPIP page `MiniIPIPKey.htm`.
 - Study 2 of the same article (N = 329) gives somewhat higher means (E 3.45, A 4.15, C 3.40, N 2.62, I 3.74); a larger
-  adult sample is Baldasaro, Shanahan, & Bauer (2013), *Journal of Personality Assessment, 95*(1), 74-84 (Add Health,
+  adult sample is Baldasaro, Shanahan, & Bauer (2013), *Journal of Personality Assessment, 95*(1), 74–84 (Add Health,
   N = 15,701). ManyLaps uses Study 1, the largest sample in the original article.
 - Caveat: the source asked how well each statement describes the person (1 = very inaccurate to 5 = very accurate);
   ManyLaps asks for agreement (1 = disagree strongly to 5 = agree strongly). Percentiles are therefore an approximation,
@@ -127,8 +133,8 @@ preregistration.
 ## Data format (local only)
 
 One record per run in `manylaps:manylaps.v1` (same fields as the other studies: `studie: "bigfive"`, code, time,
-version, language, age, gender, car, input device, screen size class, `abbrueche`, `strecke: "mlkorridor"`,
-`gewertet`, `gesendet: false`), plus `b5`:
+version, language, age, gender, car, input device, screen size class, `abbrueche`, `strecke: "mlkorridor"`, `bilder_s`,
+`grafik_stufe`, `vorwissen`, `kurse_vorher`, `gewertet`, `gesendet: false`), plus `b5`:
 
 | Field | Meaning |
 |---|---|
@@ -136,7 +142,7 @@ version, language, age, gender, car, input device, screen size class, `abbrueche
 | `antworten` | 20 answers 1 to 5 in item order (raw, not reversed) |
 | `zeiten_ms` | per item: ms from showing the statement (after the confirmation) to passing the gate, including repeats |
 | `wiederholungen` | per item: how often the row was missed (between gates or outside) |
-| `probefahrt` | 6 objects `{ziel, tor}`: target gate and gate actually passed |
+| `probefahrt` | 3 objects `{ziel, tor}`: target gate and gate actually passed |
 | `probefahrt_fehler` | number of practice trials with `tor != ziel` |
 | `probefahrt_daneben` | practice passes between gates or outside (repeated, not a trial) |
 | `werte` | per trait E, A, C, N, I: `roh` (mean 1 to 5), `z`, `prozentrang`, `sem`, `ki` [low, high], `ki_prozentrang` |
@@ -152,7 +158,6 @@ storage is namespaced `manylaps:`, and records can be deleted on the start page.
 
 ## Open points
 
-- Verify M, SD, N and sample of the norms (see above); verify the item order and the IPIP licence statement.
 - ManyLaps is English only (decision 2026-12-09); translations of the Mini-IPIP are not used.
 - Preregistration (hypotheses, for example agreement between practice accuracy and data quality, sample size, exclusion
   of players with many practice errors) and analysis code still to be written.

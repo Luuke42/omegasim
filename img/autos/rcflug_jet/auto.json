@@ -1,0 +1,693 @@
+{
+ "name": "ViperJet Sport EDF RC",
+ "kennung": "rcflug_jet",
+ "quelle": "Eigenbau in Blender 5.3 (tools/blender_rcflug_jet.py)",
+ "lizenz": "AGPL-3.0 (eigenes OmegaSim-Modell, siehe LIZENZ.txt)",
+ "koordinaten": "m; +x links, +y oben, +z vorn",
+ "ecken": 7810,
+ "indizes": 21930,
+ "indexAb": 249920,
+ "schritt": 32,
+ "teile": [
+  {
+   "name": "Rumpf",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "jet_rumpf.webp",
+   "ecke0": 0,
+   "ecken": 549,
+   "index0": 0,
+   "indizes": 2532
+  },
+  {
+   "name": "Triebwerk_Cockpit",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "jet_metall.webp",
+   "ecke0": 549,
+   "ecken": 3072,
+   "index0": 2532,
+   "indizes": 7332
+  },
+  {
+   "name": "Steuerknueppel",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "jet_metall.webp",
+   "ecke0": 3621,
+   "ecken": 50,
+   "index0": 9864,
+   "indizes": 144,
+   "knueppel": true,
+   "pivot": [
+    0.0,
+    0.48,
+    1.54
+   ]
+  },
+  {
+   "name": "Kabine",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "jet_glas.webp",
+   "ecke0": 3671,
+   "ecken": 380,
+   "index0": 10008,
+   "indizes": 570,
+   "canopy": true,
+   "canopyWeg": [
+    0.0,
+    0.04,
+    -0.52
+   ]
+  },
+  {
+   "name": "Flaeche links",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "jet_fluegel.webp",
+   "ecke0": 4051,
+   "ecken": 303,
+   "index0": 10578,
+   "indizes": 972
+  },
+  {
+   "name": "Klappe links",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "jet_fluegel.webp",
+   "ecke0": 4354,
+   "ecken": 80,
+   "index0": 11550,
+   "indizes": 216,
+   "klappe": true,
+   "scharnier": [
+    [
+     0.7096,
+     -0.1312,
+     -0.7963
+    ],
+    [
+     2.2804,
+     -0.0388,
+     -0.9965
+    ]
+   ]
+  },
+  {
+   "name": "Querruder links",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "jet_fluegel.webp",
+   "ecke0": 4434,
+   "ecken": 80,
+   "index0": 11766,
+   "indizes": 216,
+   "ruder": "quer",
+   "scharnier": [
+    [
+     2.43,
+     -0.03,
+     -1.0156
+    ],
+    [
+     4.1504,
+     0.0712,
+     -1.2349
+    ]
+   ]
+  },
+  {
+   "name": "Flaeche rechts",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "jet_fluegel.webp",
+   "ecke0": 4514,
+   "ecken": 303,
+   "index0": 11982,
+   "indizes": 972
+  },
+  {
+   "name": "Klappe rechts",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "jet_fluegel.webp",
+   "ecke0": 4817,
+   "ecken": 80,
+   "index0": 12954,
+   "indizes": 216,
+   "klappe": true,
+   "scharnier": [
+    [
+     -2.2804,
+     -0.0388,
+     -0.9965
+    ],
+    [
+     -0.7096,
+     -0.1312,
+     -0.7963
+    ]
+   ]
+  },
+  {
+   "name": "Querruder rechts",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "jet_fluegel.webp",
+   "ecke0": 4897,
+   "ecken": 80,
+   "index0": 13170,
+   "indizes": 216,
+   "ruder": "quer",
+   "scharnier": [
+    [
+     -4.1504,
+     0.0712,
+     -1.2349
+    ],
+    [
+     -2.43,
+     -0.03,
+     -1.0156
+    ]
+   ]
+  },
+  {
+   "name": "Hoehenleitwerk",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "jet_fluegel.webp",
+   "ecke0": 4977,
+   "ecken": 143,
+   "index0": 13386,
+   "indizes": 540
+  },
+  {
+   "name": "Hoehenruder",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "jet_fluegel.webp",
+   "ecke0": 5120,
+   "ecken": 143,
+   "index0": 13926,
+   "indizes": 540,
+   "ruder": "hoehe",
+   "scharnier": [
+    [
+     0.0,
+     0.24,
+     -3.44
+    ],
+    [
+     1.0,
+     0.24,
+     -3.44
+    ]
+   ]
+  },
+  {
+   "name": "Seitenleitwerk",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "jet_fluegel.webp",
+   "ecke0": 5263,
+   "ecken": 191,
+   "index0": 14466,
+   "indizes": 480
+  },
+  {
+   "name": "Seitenruder",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "jet_fluegel.webp",
+   "ecke0": 5454,
+   "ecken": 129,
+   "index0": 14946,
+   "indizes": 480,
+   "ruder": "seite",
+   "scharnier": [
+    [
+     0.0,
+     0.36,
+     -3.42
+    ],
+    [
+     0.0,
+     2.02,
+     -3.96
+    ]
+   ]
+  },
+  {
+   "name": "Fahrwerk links",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "jet_metall.webp",
+   "ecke0": 5583,
+   "ecken": 418,
+   "index0": 15426,
+   "indizes": 720,
+   "fahrwerk": "links",
+   "fwPivot": [
+    1.36,
+    -0.1,
+    -0.35
+   ],
+   "fwAxis": [
+    0,
+    0,
+    1
+   ],
+   "fwMax": -1.48,
+   "fwTuck": 0.16
+  },
+  {
+   "name": "Rad links Reifen",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "jet_rad.webp",
+   "ecke0": 6001,
+   "ecken": 319,
+   "index0": 16146,
+   "indizes": 1344,
+   "nabe": [
+    1.36,
+    -1.06,
+    -0.35
+   ],
+   "radR": 0.28,
+   "fahrwerk": "links",
+   "fwPivot": [
+    1.36,
+    -0.1,
+    -0.35
+   ],
+   "fwAxis": [
+    0,
+    0,
+    1
+   ],
+   "fwMax": -1.48,
+   "fwTuck": 0.16
+  },
+  {
+   "name": "Rad links Felge",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "jet_rad.webp",
+   "ecke0": 6320,
+   "ecken": 58,
+   "index0": 17490,
+   "indizes": 168,
+   "nabe": [
+    1.36,
+    -1.06,
+    -0.35
+   ],
+   "radR": 0.28,
+   "fahrwerk": "links",
+   "fwPivot": [
+    1.36,
+    -0.1,
+    -0.35
+   ],
+   "fwAxis": [
+    0,
+    0,
+    1
+   ],
+   "fwMax": -1.48,
+   "fwTuck": 0.16
+  },
+  {
+   "name": "Fahrwerk rechts",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "jet_metall.webp",
+   "ecke0": 6378,
+   "ecken": 418,
+   "index0": 17658,
+   "indizes": 720,
+   "fahrwerk": "rechts",
+   "fwPivot": [
+    -1.36,
+    -0.1,
+    -0.35
+   ],
+   "fwAxis": [
+    0,
+    0,
+    1
+   ],
+   "fwMax": 1.48,
+   "fwTuck": 0.16
+  },
+  {
+   "name": "Rad rechts Reifen",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "jet_rad.webp",
+   "ecke0": 6796,
+   "ecken": 319,
+   "index0": 18378,
+   "indizes": 1344,
+   "nabe": [
+    -1.36,
+    -1.06,
+    -0.35
+   ],
+   "radR": 0.28,
+   "fahrwerk": "rechts",
+   "fwPivot": [
+    -1.36,
+    -0.1,
+    -0.35
+   ],
+   "fwAxis": [
+    0,
+    0,
+    1
+   ],
+   "fwMax": 1.48,
+   "fwTuck": 0.16
+  },
+  {
+   "name": "Rad rechts Felge",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "jet_rad.webp",
+   "ecke0": 7115,
+   "ecken": 58,
+   "index0": 19722,
+   "indizes": 168,
+   "nabe": [
+    -1.36,
+    -1.06,
+    -0.35
+   ],
+   "radR": 0.28,
+   "fahrwerk": "rechts",
+   "fwPivot": [
+    -1.36,
+    -0.1,
+    -0.35
+   ],
+   "fwAxis": [
+    0,
+    0,
+    1
+   ],
+   "fwMax": 1.48,
+   "fwTuck": 0.16
+  },
+  {
+   "name": "Bugfahrwerk",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "jet_metall.webp",
+   "ecke0": 7173,
+   "ecken": 260,
+   "index0": 19890,
+   "indizes": 528,
+   "fahrwerk": "heck",
+   "fwPivot": [
+    0.0,
+    -0.32,
+    2.58
+   ],
+   "fwAxis": [
+    1,
+    0,
+    0
+   ],
+   "fwMax": -1.55,
+   "fwTuck": 0.0
+  },
+  {
+   "name": "Bugrad Reifen",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "jet_rad.webp",
+   "ecke0": 7433,
+   "ecken": 319,
+   "index0": 20418,
+   "indizes": 1344,
+   "nabe": [
+    0.0,
+    -1.06,
+    2.58
+   ],
+   "radR": 0.22,
+   "fahrwerk": "heck",
+   "fwPivot": [
+    0.0,
+    -0.32,
+    2.58
+   ],
+   "fwAxis": [
+    1,
+    0,
+    0
+   ],
+   "fwMax": -1.55,
+   "fwTuck": 0.0
+  },
+  {
+   "name": "Bugrad Felge",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "jet_rad.webp",
+   "ecke0": 7752,
+   "ecken": 58,
+   "index0": 21762,
+   "indizes": 168,
+   "nabe": [
+    0.0,
+    -1.06,
+    2.58
+   ],
+   "radR": 0.22,
+   "fahrwerk": "heck",
+   "fwPivot": [
+    0.0,
+    -0.32,
+    2.58
+   ],
+   "fwAxis": [
+    1,
+    0,
+    0
+   ],
+   "fwMax": -1.55,
+   "fwTuck": 0.0
+  }
+ ],
+ "flugzeug": true,
+ "flugTyp": "jet",
+ "prop": [
+  0.0,
+  0.08,
+  -3.95
+ ],
+ "unten": -1.3428,
+ "fahrwerk": {
+  "haupt": [
+   1.36,
+   -1.34,
+   -0.35
+  ],
+  "heck": [
+   0.0,
+   -1.28,
+   2.58
+  ],
+  "rHaupt": 0.28,
+  "rHeck": 0.22,
+  "spitze": [
+   4.46,
+   0.72,
+   -1.25
+  ],
+  "propR": 0.0,
+  "oben": [
+   [
+    0.0,
+    1.0,
+    0.95
+   ],
+   [
+    0.0,
+    2.06,
+    -4.15
+   ]
+  ]
+ },
+ "auspuff": [
+  [
+   0.0,
+   0.08,
+   -3.95
+  ]
+ ],
+ "spitzen": [
+  [
+   4.46,
+   0.72,
+   -1.25
+  ],
+  [
+   -4.46,
+   0.72,
+   -1.25
+  ]
+ ],
+ "flugLichter": [
+  {
+   "art": "nav",
+   "pos": [
+    4.42,
+    0.12,
+    -0.78
+   ],
+   "farbe": [
+    1.0,
+    0.1,
+    0.08
+   ],
+   "gr": 0.28
+  },
+  {
+   "art": "nav",
+   "pos": [
+    -4.42,
+    0.12,
+    -0.78
+   ],
+   "farbe": [
+    0.1,
+    1.0,
+    0.26
+   ],
+   "gr": 0.28
+  },
+  {
+   "art": "nav",
+   "pos": [
+    0.0,
+    0.24,
+    -4.12
+   ],
+   "farbe": [
+    1.0,
+    0.96,
+    0.9
+   ],
+   "gr": 0.2
+  },
+  {
+   "art": "strobe",
+   "pos": [
+    4.46,
+    0.76,
+    -1.32
+   ],
+   "farbe": [
+    0.95,
+    0.98,
+    1.0
+   ],
+   "gr": 0.42
+  },
+  {
+   "art": "strobe",
+   "pos": [
+    -4.46,
+    0.76,
+    -1.32
+   ],
+   "farbe": [
+    0.95,
+    0.98,
+    1.0
+   ],
+   "gr": 0.42
+  },
+  {
+   "art": "beacon",
+   "pos": [
+    0.0,
+    2.08,
+    -3.95
+   ],
+   "farbe": [
+    1.0,
+    0.1,
+    0.06
+   ],
+   "gr": 0.3
+  },
+  {
+   "art": "scheinwerfer",
+   "pos": [
+    0.0,
+    -0.6,
+    2.66
+   ],
+   "farbe": [
+    1.0,
+    0.96,
+    0.86
+   ],
+   "gr": 0.3,
+   "dir": [
+    0.0,
+    -0.15,
+    1.0
+   ],
+   "kegel": [
+    9.0,
+    2.2
+   ],
+   "mitFahrwerk": true
+  }
+ ],
+ "physik": {
+  "masse": 1.0,
+  "schwerpunktHoehe": 0.0,
+  "radstand": 3.464,
+  "a": 1.732,
+  "b": 1.732,
+  "vorderachse": 2.58,
+  "hinterachse": -0.35,
+  "laenge": 8.66,
+  "breite": 8.94,
+  "hoehe": 3.403,
+  "reifen": {
+   "vorn": {
+    "radius": 0.28,
+    "breite": 0.17,
+    "spur": 2.72,
+    "bodenfreiheit": 0.0
+   },
+   "hinten": {
+    "radius": 0.28,
+    "breite": 0.17,
+    "spur": 2.72,
+    "bodenfreiheit": 0.0
+   }
+  }
+ },
+ "steckbrief": {
+  "charakter": {
+   "de": "Schneller RC-Sportjet mit Pfeilflügeln, Winglets, Einziehfahrwerk und druckvollem 120-mm-EDF-Impeller.",
+   "en": "Fast swept-wing RC sport jet with winglets, retracts and a punchy 120 mm EDF ducted fan.",
+   "es": "Veloz jet deportivo RC de alas en flecha, winglets, tren retráctil e impulsor EDF de 120 mm."
+  },
+  "motor": {
+   "de": "120 mm EDF-Impeller (Brushless)",
+   "en": "120 mm EDF ducted fan (brushless)",
+   "es": "Turbina EDF de 120 mm (brushless)"
+  }
+ }
+}

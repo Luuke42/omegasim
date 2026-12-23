@@ -1,7 +1,7 @@
 ---
 title: "ManyLaps study 3: Do players drive faster with an opponent?"
 subtitle: "Preregistration (draft) of a replication of Triplett (1898) in a virtual racing game"
-date: 2026-12-01
+date: 2026-12-23
 format:
   html:
     toc: true
@@ -39,12 +39,12 @@ three timed laps, either alone or with one opponent car on the track. We compare
 
 | | |
 |---|---|
-| Reference | Triplett, N. (1898). The dynamogenic factors in pacemaking and competition. *The American Journal of Psychology, 9*(4), 507-533. |
+| Reference | Triplett, N. (1898). The dynamogenic factors in pacemaking and competition. *The American Journal of Psychology, 9*(4), 507–533. |
 | Observation | Official cycling records were faster with a pacemaker and in races than in unpaced trials against the clock. |
-| Experiment | Children turned fishing reels as fast as possible, alone and in pairs competing with each other. Many were faster in competition. |
-| Later work | A reanalysis of the reel data (Strube, 2005) found the effect small and not reliable. Social facilitation research since Zajonc (1965) suggests that the presence of others helps on easy, well-learned tasks and can hurt on difficult ones. |
+| Experiment | Children turned fishing reels as fast as possible, alone and in pairs competing with each other. Of the 40 children he reported, 20 were faster in competition, 10 were slower, and 10 were about the same. |
+| Later work | A reanalysis of the reel data found very little evidence of an effect (Strube, 2005). A replication with 445 children found faster times together than alone (McHugh et al., 2025). Across 241 studies the presence of others made people faster at simple tasks and slower at complex ones (Bond & Titus, 1983). For tasks that need coordination under time pressure, a review of 82 studies finds no clear picture (van Meurs et al., 2024). |
 
-: The original study. Details and numbers are to be verified against the sources before submission. {tbl-colwidths="[25,75]"}
+: The original study and later work. Figures checked on 2026-12-22. {tbl-colwidths="[25,75]"}
 
 # Replication
 
@@ -52,12 +52,16 @@ Players open the study from the ManyLaps start page, choose a car model (all dri
 alone. They are randomly assigned to drive the three timed laps alone or with one opponent car (a Vulture V5.R driven by
 the game). All other conditions are identical: same track, same handling, dry weather, no settings.
 
+The opponent drives the same for everyone. It starts level with the player, about two car widths to the left, and drives
+every lap at the same pace (about 42.4 s), whatever the player does. If the player is in its way, it drives around. It
+makes no random mistakes. The player starts at the same place in both groups.
+
 ## Comparison with the original
 
 | Aspect | Original (Triplett, 1898) | Replication (ManyLaps) |
 |---|---|---|
 | Task | Turning a fishing reel; cycling records | Driving laps in a virtual racing game |
-| Co-actor | Another child or another cyclist | One computer-controlled opponent car |
+| Co-actor | Another child or another cyclist | One computer-controlled opponent car with a fixed pace |
 | Design | Within subjects (alone and in competition) | Between subjects, random assignment, practice lap as covariate |
 | Outcome | Time to complete the task | Mean of three timed laps |
 | Setting | Laboratory and race track | Browser game, alone at home |
@@ -75,7 +79,10 @@ of driving with another car, not a pure audience effect.
 - **Condition** (`bedingung`): alone or opponent, randomly assigned with equal probability.
 - **Outcome** (`mittel_ms`): mean of the three timed laps, log transformed.
 - **Covariate** (`uebung_ms`): practice lap, always driven alone, log transformed.
-- **Counting**: only the first run of each participant counts.
+- **Counting**: only the first run of each participant counts, and only if it was played before reading the explanation of
+  this study (see Debriefing).
+- **Recorded for checks**: input device (`eingabe`), pictures per second (`bilder_s`) and quality level of the picture
+  (`grafik_stufe`). The game lowers the quality of the picture by itself when a device is too slow to show it smoothly.
 
 # Sampling plan
 
@@ -90,10 +97,36 @@ stops when 300 participants are included or after 12 months.
 
 # Exclusion criteria
 
-1. Not the first run of the participant in this study.
+1. Not the first run of the participant in this study, or the explanation of this study was opened before the run
+   (`gewertet` = FALSE).
 2. Younger than 18.
 3. Missing practice lap or timed laps.
 4. Practice lap or mean timed lap more than 3.5 median absolute deviations above the median.
+
+# Debriefing
+
+ManyLaps is planned as a citizen science project: after a study, participants can learn what it was about and how
+research works. The results page invites them to an explanation in six short steps. Reading it is voluntary.
+
+1. **Question.** The original study, first with a guess, then with the result, what later studies found, and the
+   references.
+2. **Your run.** Their own answers and lap times, their condition and why it was drawn at random. Here they also read
+   what they were not told before the study: which result we expect.
+3. **Analysis.** The steps of this plan, calculated in the browser from the mock data of this folder and marked as
+   simulated.
+4. **The idea.** A simulation to try out. In this study it shows how often studies of different sizes find an effect
+   that exists.
+5. **Your data.** What is stored and what for. Participants can download their run, or delete it without giving a
+   reason.
+6. **Your turn.** Three questions with feedback, a forecast of the result, and a link for their own ideas.
+
+Three rules protect the study:
+
+- The explanation is offered after the participant's own run. Whoever wants to read it first is told that the run will
+  then not count. Such a run is stored with `vorwissen` = TRUE and `gewertet` = FALSE and is excluded.
+- The number of explanations opened before the run is stored (`kurse_vorher`). It includes the explanations of the
+  other studies. A sensitivity analysis repeats H1 without the participants who had read any.
+- Guesses, forecasts and ideas from the explanation stay on the device. They are not part of the data of the study.
 
 # Analysis on mock data
 
@@ -113,7 +146,7 @@ r1 <- test_h1(d)
 r1$fit$coefficients
 ```
 
-With an opponent the mean lap was `r round(-r1$percent, 1)` % faster after adjusting for the practice lap
+With an opponent the mean lap was `r round(-r1$percent, 1)`% faster after adjusting for the practice lap
 (one-sided p `r fmt_p(r1$p)`).
 
 ```{r h1b}
@@ -127,10 +160,32 @@ plot(d$uebung_ms / 1000, d$mittel_ms / 1000, pch = ifelse(d$bedingung == "gegner
 legend("topleft", c("alone", "opponent"), pch = c(1, 16), bty = "n")
 ```
 
+## Sensitivity: H1 without participants who had read an explanation
+
+```{r sensitivity}
+d0 <- without_explanations(d)
+nrow(d0)
+test_h1(d0)$fit$coefficients
+```
+
+This check is reported next to the main result. It does not replace it.
+
 # Deviations and data sharing
 
 Any deviation from this plan will be reported. Anonymised data and this analysis code will be published in the
 ManyLaps repository once the study is complete.
+
+# References
+
+Bond, C. F., & Titus, L. J. (1983). Social facilitation: A meta-analysis of 241 studies. *Psychological Bulletin, 94*(2), 265–292. <https://doi.org/10.1037/0033-2909.94.2.265>
+
+McHugh, C., Griffin, S. M., Kinsella, E. L., Quayle, M., Strunz, B., & Muldoon, O. T. (2025). A replication of Triplett's "social facilitation experiment." *Scientific Reports, 15*(1), Article 40366. <https://doi.org/10.1038/s41598-025-25608-x>
+
+Strube, M. J. (2005). What did Triplett really find? A contemporary analysis of the first experiment in social psychology. *The American Journal of Psychology, 118*(2), 271–286.
+
+Triplett, N. (1898). The dynamogenic factors in pacemaking and competition. *The American Journal of Psychology, 9*(4), 507–533. <https://doi.org/10.2307/1412188>
+
+van Meurs, E., Greve, J., & Strauss, B. (2024). Moving in the presence of others: A systematic review and meta-analysis on social facilitation. *International Review of Sport and Exercise Psychology, 17*(2), 980–1012. <https://doi.org/10.1080/1750984X.2022.2111663>
 
 # Session information
 

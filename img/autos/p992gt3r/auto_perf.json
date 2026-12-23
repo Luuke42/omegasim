@@ -1,8 +1,8 @@
 {
- "lod": "Blender Performance-Fassung: 29132 statt 68720 Dreiecke (Weighted Normals + UV-Decimate, k16)",
- "ecken": 29237,
- "indizes": 87396,
- "indexAb": 409318,
+ "lod": "Blender Performance-Fassung: 31099 statt 68720 Dreiecke (Weighted Normals + UV-Decimate, k16)",
+ "ecken": 30779,
+ "indizes": 93297,
+ "indexAb": 430906,
  "teile": [
   {
    "name": "EXT_Mechanics_1",
@@ -40,18 +40,18 @@
    "gruppe": "auto",
    "tex": "p992gt3r_int_carbon_1.jpg",
    "ecke0": 207,
-   "ecken": 538,
+   "ecken": 1204,
    "index0": 651,
-   "indizes": 1449
+   "indizes": 4047
   },
   {
    "name": "INT_Steer",
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "p992gt3r_int_steer.jpg",
-   "ecke0": 745,
+   "ecke0": 1411,
    "ecken": 544,
-   "index0": 2100,
+   "index0": 4698,
    "indizes": 1212
   },
   {
@@ -59,9 +59,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "p992gt3r_int_steer_carbon.jpg",
-   "ecke0": 1289,
+   "ecke0": 1955,
    "ecken": 116,
-   "index0": 3312,
+   "index0": 5910,
    "indizes": 366
   },
   {
@@ -69,9 +69,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "p992gt3r_mirror.jpg",
-   "ecke0": 1405,
+   "ecke0": 2071,
    "ecken": 59,
-   "index0": 3678,
+   "index0": 6276,
    "indizes": 174
   },
   {
@@ -79,9 +79,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "p992gt3r_ext_details_1.jpg",
-   "ecke0": 1464,
+   "ecke0": 2130,
    "ecken": 32,
-   "index0": 3852,
+   "index0": 6450,
    "indizes": 48
   },
   {
@@ -89,9 +89,9 @@
    "rolle": "glas",
    "gruppe": "auto",
    "tex": "p992gt3r_ext_windows_0.webp",
-   "ecke0": 1496,
+   "ecke0": 2162,
    "ecken": 78,
-   "index0": 3900,
+   "index0": 6498,
    "indizes": 288
   },
   {
@@ -99,9 +99,9 @@
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "p992gt3r_ext_carpaint_inst.jpg",
-   "ecke0": 1574,
+   "ecke0": 2240,
    "ecken": 775,
-   "index0": 4188,
+   "index0": 6786,
    "indizes": 1920
   },
   {
@@ -109,9 +109,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "p992gt3r_int_carbon_0.jpg",
-   "ecke0": 2349,
+   "ecke0": 3015,
    "ecken": 84,
-   "index0": 6108,
+   "index0": 8706,
    "indizes": 237
   },
   {
@@ -119,9 +119,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "p992gt3r_mirror.jpg",
-   "ecke0": 2433,
+   "ecke0": 3099,
    "ecken": 59,
-   "index0": 6345,
+   "index0": 8943,
    "indizes": 174
   },
   {
@@ -129,9 +129,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "p992gt3r_int_carbon.jpg",
-   "ecke0": 2492,
+   "ecke0": 3158,
    "ecken": 84,
-   "index0": 6519,
+   "index0": 9117,
    "indizes": 237
   },
   {
@@ -139,9 +139,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "p992gt3r_ext_details_1.jpg",
-   "ecke0": 2576,
+   "ecke0": 3242,
    "ecken": 32,
-   "index0": 6756,
+   "index0": 9354,
    "indizes": 48
   },
   {
@@ -149,9 +149,9 @@
    "rolle": "glas",
    "gruppe": "auto",
    "tex": "p992gt3r_ext_windows_0.webp",
-   "ecke0": 2608,
+   "ecke0": 3274,
    "ecken": 78,
-   "index0": 6804,
+   "index0": 9402,
    "indizes": 288
   },
   {
@@ -159,9 +159,9 @@
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "p992gt3r_ext_carpaint_inst.jpg",
-   "ecke0": 2686,
+   "ecke0": 3352,
    "ecken": 741,
-   "index0": 7092,
+   "index0": 9690,
    "indizes": 1818
   },
   {
@@ -169,9 +169,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "p992gt3r_ext_details_1.jpg",
-   "ecke0": 3427,
+   "ecke0": 4093,
    "ecken": 18,
-   "index0": 8910,
+   "index0": 11508,
    "indizes": 48
   },
   {
@@ -179,9 +179,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "p992gt3r_ext_caliper_1.jpg",
-   "ecke0": 3445,
+   "ecke0": 4111,
    "ecken": 89,
-   "index0": 8958,
+   "index0": 11556,
    "indizes": 198
   },
   {
@@ -189,9 +189,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "p992gt3r_ext_details_1.jpg",
-   "ecke0": 3534,
+   "ecke0": 4200,
    "ecken": 12,
-   "index0": 9156,
+   "index0": 11754,
    "indizes": 30
   },
   {
@@ -199,9 +199,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "p992gt3r_ext_caliper_1.jpg",
-   "ecke0": 3546,
+   "ecke0": 4212,
    "ecken": 127,
-   "index0": 9186,
+   "index0": 11784,
    "indizes": 276
   },
   {
@@ -209,9 +209,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "p992gt3r_ext_caliper_0.jpg",
-   "ecke0": 3673,
+   "ecke0": 4339,
    "ecken": 127,
-   "index0": 9462,
+   "index0": 12060,
    "indizes": 288
   },
   {
@@ -219,9 +219,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "p992gt3r_ext_details_1.jpg",
-   "ecke0": 3800,
+   "ecke0": 4466,
    "ecken": 12,
-   "index0": 9750,
+   "index0": 12348,
    "indizes": 30
   },
   {
@@ -229,9 +229,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "p992gt3r_ext_caliper.jpg",
-   "ecke0": 3812,
+   "ecke0": 4478,
    "ecken": 89,
-   "index0": 9780,
+   "index0": 12378,
    "indizes": 198
   },
   {
@@ -239,9 +239,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "p992gt3r_ext_details_0.jpg",
-   "ecke0": 3901,
+   "ecke0": 4567,
    "ecken": 18,
-   "index0": 9978,
+   "index0": 12576,
    "indizes": 48
   },
   {
@@ -249,9 +249,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "p992gt3r_ext_tamp_fuel.jpg",
-   "ecke0": 3919,
+   "ecke0": 4585,
    "ecken": 84,
-   "index0": 10026,
+   "index0": 12624,
    "indizes": 264
   },
   {
@@ -259,9 +259,9 @@
    "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "p992gt3r_ext_emissive_light_front_0.jpg",
-   "ecke0": 4003,
+   "ecke0": 4669,
    "ecken": 328,
-   "index0": 10290,
+   "index0": 12888,
    "indizes": 1152
   },
   {
@@ -269,9 +269,9 @@
    "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "p992gt3r_ext_emissive_light_front_0.jpg",
-   "ecke0": 4331,
+   "ecke0": 4997,
    "ecken": 2380,
-   "index0": 11442,
+   "index0": 14040,
    "indizes": 8304
   },
   {
@@ -279,9 +279,9 @@
    "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "p992gt3r_ext_emissive_light_rear_0.jpg",
-   "ecke0": 6711,
+   "ecke0": 7377,
    "ecken": 231,
-   "index0": 19746,
+   "index0": 22344,
    "indizes": 1158
   },
   {
@@ -289,19 +289,19 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "p992gt3r_ext_exalts.jpg",
-   "ecke0": 6942,
-   "ecken": 564,
-   "index0": 20904,
-   "indizes": 1359
+   "ecke0": 7608,
+   "ecken": 624,
+   "index0": 23502,
+   "indizes": 1665
   },
   {
    "name": "EXT_RADIATOR",
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "p992gt3r_ext_radiator.jpg",
-   "ecke0": 7506,
+   "ecke0": 8232,
    "ecken": 88,
-   "index0": 22263,
+   "index0": 25167,
    "indizes": 234
   },
   {
@@ -309,9 +309,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "p992gt3r_aux_light_porsche992.jpg",
-   "ecke0": 7594,
+   "ecke0": 8320,
    "ecken": 38,
-   "index0": 22497,
+   "index0": 25401,
    "indizes": 123
   },
   {
@@ -319,9 +319,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "p992gt3r_aux_light_porsche992.jpg",
-   "ecke0": 7632,
+   "ecke0": 8358,
    "ecken": 72,
-   "index0": 22620,
+   "index0": 25524,
    "indizes": 252
   },
   {
@@ -329,9 +329,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "p992gt3r_aux_light_porsche992.jpg",
-   "ecke0": 7704,
+   "ecke0": 8430,
    "ecken": 94,
-   "index0": 22872,
+   "index0": 25776,
    "indizes": 390
   },
   {
@@ -339,9 +339,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "p992gt3r_aux_light_porsche992.jpg",
-   "ecke0": 7798,
+   "ecke0": 8524,
    "ecken": 28,
-   "index0": 23262,
+   "index0": 26166,
    "indizes": 102
   },
   {
@@ -349,9 +349,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "p992gt3r_aux_light_porsche992.jpg",
-   "ecke0": 7826,
+   "ecke0": 8552,
    "ecken": 30,
-   "index0": 23364,
+   "index0": 26268,
    "indizes": 102
   },
   {
@@ -359,9 +359,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "p992gt3r_aux_light_porsche992.jpg",
-   "ecke0": 7856,
+   "ecke0": 8582,
    "ecken": 92,
-   "index0": 23466,
+   "index0": 26370,
    "indizes": 372
   },
   {
@@ -369,9 +369,9 @@
    "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "p992gt3r_ext_emissive_light_rear_0.jpg",
-   "ecke0": 7948,
+   "ecke0": 8674,
    "ecken": 50,
-   "index0": 23838,
+   "index0": 26742,
    "indizes": 144
   },
   {
@@ -379,9 +379,9 @@
    "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "p992gt3r_ext_emissive_light_rear_0.jpg",
-   "ecke0": 7998,
+   "ecke0": 8724,
    "ecken": 50,
-   "index0": 23982,
+   "index0": 26886,
    "indizes": 144
   },
   {
@@ -389,9 +389,9 @@
    "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "p992gt3r_ext_emissive_light_rear_0.jpg",
-   "ecke0": 8048,
+   "ecke0": 8774,
    "ecken": 72,
-   "index0": 24126,
+   "index0": 27030,
    "indizes": 180
   },
   {
@@ -399,9 +399,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "p992gt3r_aux_light_porsche992.jpg",
-   "ecke0": 8120,
+   "ecke0": 8846,
    "ecken": 112,
-   "index0": 24306,
+   "index0": 27210,
    "indizes": 312
   },
   {
@@ -409,9 +409,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "p992gt3r_aux_light_porsche992.jpg",
-   "ecke0": 8232,
+   "ecke0": 8958,
    "ecken": 112,
-   "index0": 24618,
+   "index0": 27522,
    "indizes": 312
   },
   {
@@ -419,9 +419,9 @@
    "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "p992gt3r_ext_emissive_light_rear_0.jpg",
-   "ecke0": 8344,
+   "ecke0": 9070,
    "ecken": 363,
-   "index0": 24930,
+   "index0": 27834,
    "indizes": 1584
   },
   {
@@ -429,9 +429,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "p992gt3r_ext_schwarz.jpg",
-   "ecke0": 8707,
+   "ecke0": 9433,
    "ecken": 7355,
-   "index0": 26514,
+   "index0": 29418,
    "indizes": 4113
   },
   {
@@ -439,9 +439,9 @@
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "p992gt3r_ext_carpaint_inst.jpg",
-   "ecke0": 8707,
+   "ecke0": 9433,
    "ecken": 7355,
-   "index0": 30627,
+   "index0": 33531,
    "indizes": 15267
   },
   {
@@ -449,19 +449,19 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "p992gt3r_ext_mechanics.jpg",
-   "ecke0": 16062,
-   "ecken": 1619,
-   "index0": 45894,
-   "indizes": 4641
+   "ecke0": 16788,
+   "ecken": 2435,
+   "index0": 48798,
+   "indizes": 7638
   },
   {
    "name": "EXT_Details",
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "p992gt3r_ext_details.jpg",
-   "ecke0": 17681,
+   "ecke0": 19223,
    "ecken": 408,
-   "index0": 50535,
+   "index0": 56436,
    "indizes": 660
   },
   {
@@ -469,9 +469,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "p992gt3r_ext_grid_2.png",
-   "ecke0": 18089,
+   "ecke0": 19631,
    "ecken": 66,
-   "index0": 51195,
+   "index0": 57096,
    "indizes": 168
   },
   {
@@ -479,9 +479,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "p992gt3r_ext_banner.jpg",
-   "ecke0": 18155,
+   "ecke0": 19697,
    "ecken": 112,
-   "index0": 51363,
+   "index0": 57264,
    "indizes": 360
   },
   {
@@ -489,9 +489,9 @@
    "rolle": "glas",
    "gruppe": "auto",
    "tex": "p992gt3r_ext_windows.webp",
-   "ecke0": 18267,
+   "ecke0": 19809,
    "ecken": 918,
-   "index0": 51723,
+   "index0": 57624,
    "indizes": 4002
   },
   {
@@ -499,9 +499,9 @@
    "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "p992gt3r_ext_emissive_light_front.jpg",
-   "ecke0": 19185,
+   "ecke0": 20727,
    "ecken": 2736,
-   "index0": 55725,
+   "index0": 61626,
    "indizes": 6600
   },
   {
@@ -509,9 +509,9 @@
    "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "p992gt3r_ext_emissive_light_rear.jpg",
-   "ecke0": 21921,
+   "ecke0": 23463,
    "ecken": 1675,
-   "index0": 62325,
+   "index0": 68226,
    "indizes": 7482
   },
   {
@@ -519,9 +519,9 @@
    "rolle": "glas",
    "gruppe": "auto",
    "tex": "p992gt3r_ext_glass_emissive_front.webp",
-   "ecke0": 23596,
+   "ecke0": 25138,
    "ecken": 1752,
-   "index0": 69807,
+   "index0": 75708,
    "indizes": 6114
   },
   {
@@ -529,9 +529,9 @@
    "rolle": "glas",
    "gruppe": "auto",
    "tex": "p992gt3r_ext_glass_emissive_rear.webp",
-   "ecke0": 25348,
+   "ecke0": 26890,
    "ecken": 1069,
-   "index0": 75921,
+   "index0": 81822,
    "indizes": 5370
   },
   {
@@ -540,9 +540,9 @@
    "gruppe": "rad",
    "tex": "p992gt3r_mi_tyre_flex_dry_r_0.jpg",
    "achse": "hinten",
-   "ecke0": 26417,
+   "ecke0": 27959,
    "ecken": 155,
-   "index0": 81291,
+   "index0": 87192,
    "indizes": 702
   },
   {
@@ -551,9 +551,9 @@
    "gruppe": "rad",
    "tex": "p992gt3r_ext_rim_2.jpg",
    "achse": "hinten",
-   "ecke0": 26572,
+   "ecke0": 28114,
    "ecken": 707,
-   "index0": 81993,
+   "index0": 87894,
    "indizes": 1569
   },
   {
@@ -562,9 +562,9 @@
    "gruppe": "rad",
    "tex": "p992gt3r_ext_rim_1.jpg",
    "achse": "hinten",
-   "ecke0": 27279,
+   "ecke0": 28821,
    "ecken": 541,
-   "index0": 83562,
+   "index0": 89463,
    "indizes": 783
   },
   {
@@ -573,9 +573,9 @@
    "gruppe": "rad",
    "tex": "p992gt3r_mi_tyre_flex_dry_r.jpg",
    "achse": "vorn",
-   "ecke0": 27820,
+   "ecke0": 29362,
    "ecken": 157,
-   "index0": 84345,
+   "index0": 90246,
    "indizes": 705
   },
   {
@@ -584,9 +584,9 @@
    "gruppe": "rad",
    "tex": "p992gt3r_ext_rim_0.jpg",
    "achse": "vorn",
-   "ecke0": 27977,
+   "ecke0": 29519,
    "ecken": 704,
-   "index0": 85050,
+   "index0": 90951,
    "indizes": 1566
   },
   {
@@ -595,9 +595,9 @@
    "gruppe": "rad",
    "tex": "p992gt3r_ext_rim.jpg",
    "achse": "vorn",
-   "ecke0": 28681,
+   "ecke0": 30223,
    "ecken": 556,
-   "index0": 86616,
+   "index0": 92517,
    "indizes": 780
   }
  ],

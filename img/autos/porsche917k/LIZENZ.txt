@@ -1,0 +1,4 @@
+Porsche 917K LM (1970, vecarz) (porsche917k)
+Quelle: Downloads-Archiv (Porsche 917, vecarz / Salzburg-Livery)
+Lizenz: Quelle / Lizenz vor Veröffentlichung prüfen (siehe LIZENZ.txt)
+Konvertiert mit tools/import_downloads_autos.py

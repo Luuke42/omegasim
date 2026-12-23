@@ -82,6 +82,8 @@ def local_refs(html):
                     continue
                 if '://' in ziel or ziel.startswith(('data:', 'mailto:', '//')):
                     continue
+                if ziel.startswith("' +"):   # im Code zusammengesetzt (src="' + imEsc(foto) + '"), keine Datei
+                    continue
                 raus.append((nr, ziel.split('?')[0].split('#')[0]))
     return raus
 

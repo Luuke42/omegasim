@@ -1,8 +1,8 @@
 {
- "lod": "Performance-Fassung: 184969 statt 339702 Dreiecke (Karosserie per Vertex-Clustering 0,3 mm; Quadrik zerreisst die duenne Schale)",
- "ecken": 91351,
- "indizes": 554907,
- "indexAb": 1278914,
+ "lod": "Performance-Fassung: 191861 statt 339702 Dreiecke (Karosserie per Vertex-Clustering 0,3 mm; Quadrik zerreisst die duenne Schale)",
+ "ecken": 94773,
+ "indizes": 575583,
+ "indexAb": 1326822,
  "teile": [
   {
    "name": "Karosserie",
@@ -40,18 +40,18 @@
    "gruppe": "auto",
    "tex": "fusca_unterboden.png",
    "ecke0": 72543,
-   "ecken": 2024,
+   "ecken": 5011,
    "index0": 442557,
-   "indizes": 12276
+   "indizes": 30270
   },
   {
    "name": "Auspuff",
    "rolle": "dekor",
    "gruppe": "auto",
    "tex": "fusca_schwarz.png",
-   "ecke0": 74567,
+   "ecke0": 77554,
    "ecken": 900,
-   "index0": 454833,
+   "index0": 472827,
    "indizes": 5400
   },
   {
@@ -59,19 +59,19 @@
    "rolle": "dekor",
    "gruppe": "auto",
    "tex": "fusca_innen.png",
-   "ecke0": 75467,
-   "ecken": 436,
-   "index0": 460233,
-   "indizes": 2700
+   "ecke0": 78454,
+   "ecken": 871,
+   "index0": 478227,
+   "indizes": 5382
   },
   {
    "name": "Lenkrad",
    "rolle": "dekor",
    "gruppe": "auto",
    "tex": "fusca_lenkrad.png",
-   "ecke0": 75903,
+   "ecke0": 79325,
    "ecken": 1268,
-   "index0": 462933,
+   "index0": 483609,
    "indizes": 9540
   },
   {
@@ -79,9 +79,9 @@
    "rolle": "dekor",
    "gruppe": "auto",
    "tex": "fusca_fahrer.png",
-   "ecke0": 77171,
+   "ecke0": 80593,
    "ecken": 2255,
-   "index0": 472473,
+   "index0": 493149,
    "indizes": 13494
   },
   {
@@ -89,9 +89,9 @@
    "rolle": "dekor",
    "gruppe": "auto",
    "tex": "fusca_chrom.png",
-   "ecke0": 79426,
+   "ecke0": 82848,
    "ecken": 1182,
-   "index0": 485967,
+   "index0": 506643,
    "indizes": 7200
   },
   {
@@ -99,9 +99,9 @@
    "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "fusca_ruecklicht.png",
-   "ecke0": 80608,
+   "ecke0": 84030,
    "ecken": 178,
-   "index0": 493167,
+   "index0": 513843,
    "indizes": 1044
   },
   {
@@ -109,9 +109,9 @@
    "rolle": "scheinwerferglas",
    "gruppe": "auto",
    "tex": "fusca_scheinwerfer.png",
-   "ecke0": 80786,
+   "ecke0": 84208,
    "ecken": 1868,
-   "index0": 494211,
+   "index0": 514887,
    "indizes": 11160
   },
   {
@@ -119,9 +119,9 @@
    "rolle": "dekor",
    "gruppe": "auto",
    "tex": "fusca_schwarz.png",
-   "ecke0": 82654,
+   "ecke0": 86076,
    "ecken": 8,
-   "index0": 505371,
+   "index0": 526047,
    "indizes": 36
   },
   {
@@ -129,9 +129,9 @@
    "rolle": "glas",
    "gruppe": "auto",
    "tex": "fusca_glas.png",
-   "ecke0": 82662,
+   "ecke0": 86084,
    "ecken": 2575,
-   "index0": 505407,
+   "index0": 526083,
    "indizes": 12600
   },
   {
@@ -139,9 +139,9 @@
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "fusca_reifen.png",
-   "ecke0": 85237,
+   "ecke0": 88659,
    "ecken": 1800,
-   "index0": 518007,
+   "index0": 538683,
    "indizes": 10800,
    "achse": "vorn"
   },
@@ -150,9 +150,9 @@
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "fusca_felge.png",
-   "ecke0": 87037,
+   "ecke0": 90459,
    "ecken": 1782,
-   "index0": 528807,
+   "index0": 549483,
    "indizes": 10800,
    "achse": "vorn"
   },
@@ -161,9 +161,9 @@
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "fusca_reifen.png",
-   "ecke0": 88819,
+   "ecke0": 92241,
    "ecken": 750,
-   "index0": 539607,
+   "index0": 560283,
    "indizes": 4500,
    "achse": "hinten"
   },
@@ -172,9 +172,9 @@
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "fusca_felge.png",
-   "ecke0": 89569,
+   "ecke0": 92991,
    "ecken": 1782,
-   "index0": 544107,
+   "index0": 564783,
    "indizes": 10800,
    "achse": "hinten"
   }

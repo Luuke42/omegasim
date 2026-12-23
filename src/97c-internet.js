@@ -873,7 +873,7 @@
       return { m: 'v', f: '', g: w.g ? 1 : 0, c: String(c).slice(0, 600), n: gespName(w.tiles) };
     }
     // v1.9.31: Raum auf Ausdruck: nur der Name (d: 1), ft: es gibt ein Foto.
-    if (im.druck && imIstEchtAusdruck()) return { m: 'r', f: '', g: 0, c: '', n: im.druck.name, d: 1, ft: (im.druck.foto === undefined ? im.druck.ft : im.druck.foto) ? 1 : 0 };
+    if (im.druck && imIstEchtAusdruck()) return { m: 'r', f: '', g: 0, c: '', n: im.druck.name, d: 1, ft: (typeof IM_FOTO_ERLAUBT !== 'undefined' && IM_FOTO_ERLAUBT && (im.druck.foto === undefined ? im.druck.ft : im.druck.foto)) ? 1 : 0 };
     const tiles = typeof currentTrackTiles !== 'undefined' ? currentTrackTiles : null;
     let c = '';
     try { c = tiles && tiles.length >= 3 ? trackToCode(tiles) : ''; } catch (e) { c = ''; }
@@ -1265,7 +1265,7 @@
           if (imAufAusdruckStellen()) showHudToast(t('Umgestellt auf echtes Fahren mit Ausdruck'));
           try { localStorage.setItem(IM_DRUCK_STORE, druck.name); } catch (e) { /* privat */ }
         }
-        im.druck = druck ? { name: druck.name, foto: druck.foto || '' } : null;
+        im.druck = druck ? { name: druck.name, foto: (typeof IM_FOTO_ERLAUBT !== 'undefined' && IM_FOTO_ERLAUBT) ? (druck.foto || '') : '' } : null;
         const pubEl = $('im-pub');
         const pub = opts && opts.pub !== undefined ? !!opts.pub : (pubEl ? !!pubEl.checked : true);
         const rnEl = $('im-raumname');
@@ -5962,7 +5962,7 @@
           + '<label class="im-qs-chk"><input type="checkbox" id="im-qs-sch"' + (aktSch ? ' checked' : '') + '> ' + imEsc(t('Schaden')) + '</label>'
         + '</div>'
         + '<div class="im-qs-gruppe"><h4>' + imEsc(t('Strafen')) + '</h4>'
-          + (bahnVerfuegbar ? '<label class="im-qs-chk"><input type="checkbox" id="im-qs-fehlles"' + (aktFehlles ? ' checked' : '') + '> ' + imEsc(t('Ungültige Runde bei >10% Fehllesungen')) + '</label>' : '')
+          + (bahnVerfuegbar ? '<label class="im-qs-chk"><input type="checkbox" id="im-qs-fehlles"' + (aktFehlles ? ' checked' : '') + '> ' + imEsc(t('Abseits-Strafen & Rundenprüfung')) + '</label>' : '')
           + '<label class="im-qs-zeile"><span>' + imEsc(t('Rammer-Strafe')) + '</span><select id="im-qs-ramm-ab">'
             + optHtml([['0', t('Aus')], ['1', '1×'], ['2', '2×'], ['3', '3×'], ['4', '4×'], ['5', '5×']], aktRammAb) + '</select></label>'
           + '<label class="im-qs-zeile"><span>' + imEsc(t('Dauer Rammstrafe (s)')) + '</span><select id="im-qs-ramm-s">'

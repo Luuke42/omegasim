@@ -1,7 +1,7 @@
 ---
 title: "ManyLaps study 5: Do players value a car more when they chose it?"
 subtitle: "Preregistration (draft) of a replication of Langer (1975) in a virtual racing game"
-date: 2026-12-01
+date: 2026-12-23
 format:
   html:
     toc: true
@@ -41,12 +41,12 @@ for a random other one.
 
 | | |
 |---|---|
-| Reference | Langer, E. J. (1975). The illusion of control. *Journal of Personality and Social Psychology, 32*(2), 311-328. |
+| Reference | Langer, E. J. (1975). The illusion of control. *Journal of Personality and Social Psychology, 32*(2), 311–328. |
 | Design (lottery experiment) | Office workers bought a lottery ticket (a football card). Some chose their card, others were handed one. Before the draw they were asked for how much they would sell it. |
-| Finding | People who had chosen their card asked a much higher price than people who had been handed one. |
-| Later work | Reluctance to exchange lottery tickets was studied by Bar-Hillel and Neter (1996) and Risen and Gilovich (2007). Klusowski, Small, and Simmons (2021) tested in many experiments whether choice causes an illusion of control. |
+| Finding | People who had chosen their card asked for 8.67 dollars on average, people who had been handed one for 1.96 dollars. The ticket had cost 1 dollar. |
+| Later work | Reluctance to exchange lottery tickets was studied by Bar-Hillel and Neter (1996) and Risen and Gilovich (2007). In 17 experiments with 10,825 participants, Klusowski et al. (2021) found that "overall, choice does not seem to cause an illusion of control." |
 
-: The original study. Details, prices and later findings are to be verified against the sources before submission. {tbl-colwidths="[25,75]"}
+: The original study and later work. Prices and the results of Klusowski et al. (2021) checked on 2026-12-22, references on 2026-12-23. {tbl-colwidths="[25,75]"}
 
 # Replication
 
@@ -84,7 +84,10 @@ replication therefore tests the combined effect of choice, as the original did, 
 - **Condition** (`bedingung`): chosen or drawn, randomly assigned with equal probability.
 - **Liking** (`gefallen`): 0 to 100, after the practice lap.
 - **Swap** (`tausch`): TRUE or FALSE, after the liking question.
-- **Counting**: only the first run of each participant counts.
+- **Counting**: only the first run of each participant counts, and only if it was played before reading the explanation of
+  this study (see Debriefing).
+- **Recorded for checks**: input device (`eingabe`), pictures per second (`bilder_s`) and quality level of the picture
+  (`grafik_stufe`). The game lowers the quality of the picture by itself when a device is too slow to show it smoothly.
 
 # Sampling plan
 
@@ -95,16 +98,43 @@ c(h1 = ceiling(h1$n), h2 = ceiling(h2$n))
 ```
 
 We aim for **180 included participants per condition** (360 in total). This gives power .80 for d = 0.3 on liking and
-for a difference in swap rates of 38 % against 25 %. Data collection stops when 360 participants are included or after
+for a difference in swap rates of 38% against 25%. Data collection stops when 360 participants are included or after
 12 months.
 
 # Exclusion criteria
 
-1. Not the first run of the participant in this study.
+1. Not the first run of the participant in this study, or the explanation of this study was opened before the run
+   (`gewertet` = FALSE).
 2. Younger than 18.
 3. Missing liking rating or swap decision.
 
 Lap times are not used for exclusion, because the hypotheses do not depend on them.
+
+# Debriefing
+
+ManyLaps is planned as a citizen science project: after a study, participants can learn what it was about and how
+research works. The results page invites them to an explanation in six short steps. Reading it is voluntary.
+
+1. **Question.** The original study, first with a guess, then with the result, what later studies found, and the
+   references.
+2. **Your run.** Their own answers and lap times, their condition and why it was drawn at random. Here they also read
+   what they were not told before the study: that the study compares players who chose their car with players who did
+   not.
+3. **Analysis.** The steps of this plan, calculated in the browser from the mock data of this folder and marked as
+   simulated.
+4. **The idea.** A simulation to try out. In this study it shows how a finding that is not true can become famous when
+   only the exciting results are published.
+5. **Your data.** What is stored and what for. Participants can download their run, or delete it without giving a
+   reason.
+6. **Your turn.** Three questions with feedback, a forecast of the result, and a link for their own ideas.
+
+Three rules protect the study:
+
+- The explanation is offered after the participant's own run. Whoever wants to read it first is told that the run will
+  then not count. Such a run is stored with `vorwissen` = TRUE and `gewertet` = FALSE and is excluded.
+- The number of explanations opened before the run is stored (`kurse_vorher`). It includes the explanations of the
+  other studies. A sensitivity analysis repeats H1 without the participants who had read any.
+- Guesses, forecasts and ideas from the explanation stay on the device. They are not part of the data of the study.
 
 # Analysis on mock data
 
@@ -142,7 +172,7 @@ r2$rates
 r2$test
 ```
 
-`r round(100 * r2$rates[1])` % of players who chose their car swapped it, against `r round(100 * r2$rates[2])` % of
+`r round(100 * r2$rates[1])`% of players who chose their car swapped it, against `r round(100 * r2$rates[2])`% of
 players whose car was drawn (one-sided p `r fmt_p(r2$test$p.value)`).
 
 ## Exploratory: lap times
@@ -151,10 +181,30 @@ players whose car was drawn (one-sided p `r fmt_p(r2$test$p.value)`).
 t.test(mittel_ms ~ bedingung, data = d)
 ```
 
+## Sensitivity: H1 without participants who had read an explanation
+
+```{r sensitivity}
+d0 <- without_explanations(d)
+nrow(d0)
+test_h1(d0)$test
+```
+
+This check is reported next to the main result. It does not replace it.
+
 # Deviations and data sharing
 
 Any deviation from this plan will be reported. Anonymised data and this analysis code will be published in the
 ManyLaps repository once the study is complete.
+
+# References
+
+Bar-Hillel, M., & Neter, E. (1996). Why are people reluctant to exchange lottery tickets? *Journal of Personality and Social Psychology, 70*(1), 17–27. <https://doi.org/10.1037/0022-3514.70.1.17>
+
+Klusowski, J., Small, D. A., & Simmons, J. P. (2021). Does choice cause an illusion of control? *Psychological Science, 32*(2), 159–172. <https://doi.org/10.1177/0956797620958009>
+
+Langer, E. J. (1975). The illusion of control. *Journal of Personality and Social Psychology, 32*(2), 311–328. <https://doi.org/10.1037/0022-3514.32.2.311>
+
+Risen, J. L., & Gilovich, T. (2007). Another look at why people are reluctant to exchange lottery tickets. *Journal of Personality and Social Psychology, 93*(1), 12–22. <https://doi.org/10.1037/0022-3514.93.1.12>
 
 # Session information
 

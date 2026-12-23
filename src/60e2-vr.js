@@ -376,6 +376,7 @@
     const d = (M && M.meta && M.meta.physik) || (M && M.d) || null;
     const pEff = ((VF.gel || VF.rallye) && VF.gelP !== undefined) ? VF.gelP : (Hz.p || 0);
     const rEff = ((VF.gel || VF.rallye) && VF.gelR !== undefined) ? VF.gelR : (Hz.r || 0);
+    const hubR = typeof vfRallyeAufbauHub === 'function' ? vfRallyeAufbauHub() : 0;   // v2.0.15: Rallye, der Kopf sitzt im federnden Aufbau
 
     let ax = VF.x || 0, ay = Hz.z + 1.1 * s, az = VF.y || 0;
     let yaw = r, scale = s, tilt = VF_EINS, invTilt = VF_EINS;
@@ -386,7 +387,7 @@
       const ey = ckEye ? ckEye[1] : Math.max(0.82, ((hb && hb.hoch) || 0.96) - 0.06);
       const ez = ckEye ? ckEye[2] : (((hb && hb.vor) || 0.80) - 0.82);
       ax = VF.x + lx * ex * s + fx * ez * s;
-      ay = Hz.z + ey * s;
+      ay = Hz.z + ey * s + hubR;
       az = VF.y + lz * ex * s + fz * ez * s;
       if (!vr.horizontSperre && (pEff || rEff)) {
         tilt = vfMal(vfRx(pEff), vfRz(rEff));
@@ -397,7 +398,7 @@
       const hoch = hb ? hb.hoch : 0.96;
       const seite = (hb && typeof hb.seite === 'number') ? hb.seite : 0;
       ax = VF.x + lx * seite * s + fx * vor * s;
-      ay = Hz.z + hoch * s;
+      ay = Hz.z + hoch * s + hubR;
       az = VF.y + lz * seite * s + fz * vor * s;
       if (!vr.horizontSperre && (pEff || rEff)) {
         tilt = vfMal(vfRx(pEff), vfRz(rEff));

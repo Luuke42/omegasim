@@ -1,0 +1,4 @@
+Lola T70 Mk3B (lolat70)
+Eigenbau fuer OmegaSim in Blender 5.3 (tools/blender_lolat70.py) nach Lola-T70-Mk3B-Referenzfotos.
+Markenfreie Lackierungen: Rot / Weiss (Standard), Piper Gruen (Goldfelgen) und British Racing Green.
+Lizenz: AGPL-3.0 (wie OmegaSim).

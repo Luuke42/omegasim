@@ -4342,29 +4342,33 @@
   .vf-schicht.vf-rallye-aktiv .vf-knoepfe [data-vf="wetter"] { display: none !important; }
   .vf-r-belag { font-size: .88em; }
   .vf-r-meta { display: grid; grid-template-columns: minmax(0, 1fr); }
-  .vf-rallye-noten { position: absolute; left: 45%; top: max(8px, env(safe-area-inset-top)); transform: translateX(-50%);
-    display: flex; gap: .4em; align-items: stretch; pointer-events: none; z-index: 6; max-width: calc(100vw - 31em); }
-  .vf-rn-karte { display: flex; align-items: center; gap: .4em; background: var(--vf-bg); color: #f3f4f6;
-    border-top: 3px solid var(--vf-linie); padding: .3em .52em; min-width: 6.4em; box-shadow: 0 4px 14px rgba(0,0,0,.45);
-    opacity: .76; transition: opacity .15s, transform .15s; }
-  .vf-rn-karte.vf-rn-akt { opacity: 1; transform: scale(1.06); }
-  .vf-rn-ico { display: grid; place-items: center; width: 2.1em; height: 2.1em; border-radius: 4px; flex: 0 0 auto; color: #fff; }
-  .vf-rn-txt { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
-  .vf-rn-txt b { font-size: .88em; font-weight: 800; white-space: nowrap; }
-  .vf-rn-txt span { font-size: .66em; color: var(--vf-dim); white-space: nowrap; }
-  .vf-rn-dist { font-style: normal; font-size: .74em; font-weight: 700; color: var(--vf-dim); margin-left: auto; padding-left: .4em; white-space: nowrap; }
-  .rn-rot { border-top-color: #ef4444; } .rn-rot .vf-rn-ico { background: #dc2626; }
-  .rn-orange { border-top-color: #f97316; } .rn-orange .vf-rn-ico { background: #ea580c; }
-  .rn-gelb { border-top-color: #eab308; } .rn-gelb .vf-rn-ico { background: #ca8a04; color: #111; }
-  .rn-gruen { border-top-color: #22c55e; } .rn-gruen .vf-rn-ico { background: #16a34a; }
-  .rn-warn { border-top-color: #facc15; } .rn-warn .vf-rn-ico { background: #eab308; color: #111; }
-  .rn-eis { border-top-color: #38bdf8; } .rn-eis .vf-rn-ico { background: #0284c7; }
-  .rn-belag { border-top-color: #a8a29e; } .rn-belag .vf-rn-ico { background: #57534e; }
-  @media (max-width: 720px) { .vf-rallye-noten { top: auto; bottom: calc(max(92px, 16vh) + env(safe-area-inset-bottom)); max-width: calc(100vw - 16px); } .vf-rn-karte:nth-child(3) { display: none; } }
+  .vf-rallye-noten { position: absolute; left: 50%; top: max(8px, env(safe-area-inset-top)); transform: translateX(-50%);
+    display: flex; gap: 6px; align-items: center; pointer-events: none; z-index: 6; transition: top .2s ease; }
+  .vf-schicht.vf-leiste-auf .vf-rallye-noten { top: calc(max(8px, env(safe-area-inset-top)) + 52px); }
+  .vf-rallye-noten[hidden] { display: none; }
+  .vf-rn-item { display: flex; align-items: center; justify-content: center; background: none; border: 0; padding: 0; box-shadow: none; }
+  .vf-rn-ico { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 7px; flex: 0 0 auto; color: #fff;
+    opacity: .72; filter: drop-shadow(0 2px 5px rgba(0,0,0,.78)); transition: width .15s, height .15s, opacity .15s; }
+  .vf-rn-item.vf-rn-akt .vf-rn-ico { width: 38px; height: 38px; opacity: 1; }
+  .vf-rn-ico svg { width: 72%; height: 72%; }
+  .rn-rot .vf-rn-ico { background: rgba(220,38,38,.92); }
+  .rn-orange .vf-rn-ico { background: rgba(234,88,12,.92); }
+  .rn-gelb .vf-rn-ico { background: rgba(202,138,4,.94); color: #111; }
+  .rn-gruen .vf-rn-ico { background: rgba(22,163,74,.92); }
+  .rn-warn .vf-rn-ico { background: rgba(234,179,8,.94); color: #111; }
+  .rn-eis .vf-rn-ico { background: rgba(2,132,199,.92); }
+  .rn-belag .vf-rn-ico { background: rgba(87,83,78,.92); }
+  .vf-schicht:not(.vf-rallye-aktiv) .vf-knoepfe [data-vf="noten"] { display: none !important; }
+  @media (max-width: 720px) {
+    .vf-rallye-noten { top: max(8px, env(safe-area-inset-top)); }
+    .vf-schicht.vf-leiste-auf .vf-rallye-noten { top: calc(max(8px, env(safe-area-inset-top)) + 92px); }
+    .vf-rn-item:nth-child(3) { display: none; }
+  }
   .vf-schicht.vf-zuschauer .vf-acc, .vf-schicht.vf-zuschauer .vf-touch,
   .vf-schicht.vf-zuschauer .vf-hud .vf-z-akt, .vf-schicht.vf-zuschauer .vf-hud .vf-z-delta,
   .vf-schicht.vf-zuschauer .vf-hud .vf-z:not(.vf-mp-srv), .vf-schicht.vf-zuschauer .vf-hud .vf-abseits,
   .vf-schicht.vf-zuschauer .vf-knoepfe [data-vf="reset"], .vf-schicht.vf-zuschauer .vf-knoepfe [data-vf="autoreset"],
+  .vf-schicht.vf-split .vf-knoepfe [data-vf="sitz"], .vf-schicht.vf-zuschauer .vf-knoepfe [data-vf="sitz"],
   .vf-schicht.vf-zuschauer .vf-knoepfe [data-vf="box"], .vf-schicht.vf-zuschauer .vf-knoepfe [data-vf="flag"],
   .vf-schicht.vf-zuschauer .vf-knoepfe [data-vf="licht"], .vf-schicht.vf-zuschauer .vf-knoepfe [data-vf="touch"] { display: none !important; }
   /* Knoepfe oben rechts im selben Stil */
@@ -4383,6 +4387,18 @@
   .vf-knoepfe.vf-knoepfe-zu > button:not([data-vf="leiste"]) { display: none; }
   /* v1.6.44 (gnen54): nach 4 s Ruhe ausgeblendet, bei Bewegung/Tippen wieder da. */
   .vf-knoepfe { transition: opacity .35s; }
+  /* Gnen54 (PR #36): Feld Sitzposition */
+  .vf-sitz { position: absolute; right: max(8px, env(safe-area-inset-right)); top: 60px; z-index: 7; width: min(330px, calc(100% - 16px));
+    box-sizing: border-box; padding: 8px 12px 10px; font-size: 14px; }
+  .vf-sitz[hidden] { display: none; }
+  .vf-sitz-kopf { display: flex; align-items: center; gap: 8px; }
+  .vf-sitz-kam { opacity: .75; font-size: 13px; margin-bottom: 4px; }
+  .vf-sitz label { display: grid; grid-template-columns: 1fr auto; align-items: center; margin-top: 6px; }
+  .vf-sitz label input { grid-column: 1 / -1; grid-row: 2; width: 100%; min-height: 28px; margin: 0; }
+  .vf-sitz button { font: inherit; color: inherit; background: rgba(255,255,255,.12); border: 0; padding: 6px 10px; min-height: 34px; cursor: pointer; }
+  .vf-sitz button:hover, .vf-sitz button:focus-visible { background: var(--vf-linie); color: var(--k-blau-text, #04070c); }
+  .vf-sitz-zu { margin-left: auto; min-width: 34px; }
+  .vf-sitz-werk { margin-top: 8px; width: 100%; }
   /* v1.7.10 GEMELDET: "Pitbutton oben funktioniert nicht" - ausgeblendet war die Leiste unsichtbar UND nicht klickbar: ein Tipp
      auf "Box" weckte nur die Leiste und landete auf dem Bild. Jetzt in Ruhe schwach sichtbar und klickbar. */
   .vf-knoepfe.vf-knoepfe-ruht { opacity: 0; pointer-events: none; }
@@ -6559,7 +6575,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">2.0.3</span></span>
+        <span class="foot-ver">v<span id="app-version">2.0.19</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -7903,6 +7919,7 @@
       <p class="muted">Einige Bilder im Men&uuml; (Titel, Rennen, Start, Strecke, Optionen, Info, Challenges und Box) wurden mit KI generiert (Gemini Flash). Markenlogos darin sind entfernt. Die &uuml;brigen Bilder sind eigene Fotos.</p>
 
       <h3 style="font-size:14px; margin:18px 0 6px 0">Woher die Kl&auml;nge kommen</h3>
+      <p class="muted">Der Motorklang beim Fahren wird live berechnet, Z&uuml;ndung f&uuml;r Z&uuml;ndung und ohne Tondatei. Die Schleifen, von denen hier die Rede ist, sind der Ersatz f&uuml;r langsame Ger&auml;te und der Klang der Motorwerkstatt.</p>
       <p class="muted">Der allergr&ouml;&szlig;te Teil der Kl&auml;nge ist gerechnet und nicht aufgenommen: alle f&uuml;nfundzwanzig Motoren mit ihren 132 Schleifen, dazu Bremsen- und Reifenquietschen, die Crash-Varianten, Tankger&auml;usch, Karosseriereparatur und der Motorstart. Dort wird nichts abgespielt, sondern aus Zylinderzahl, Z&uuml;ndfolge und Kr&uuml;mmerl&auml;nge erzeugt.</p>
       <p class="muted">Die folgenden Kl&auml;nge sind die Ausnahme: sie stammen aus echten Aufnahmen. Alle von Pixabay und unter der Pixabay-Lizenz. Die unbearbeiteten Quelldateien sind nicht Teil dieses Projekts.</p>
       <ul class="dank-liste">
@@ -7917,7 +7934,7 @@
         <li><span class="muted">Der Motorklang der Corvette C6.</span>
           <span class="dank-quelle" data-i18n-skip>astonmartinvantagev12-chevrolet-corvette-c6-sound-effect-360531</span></li>
       </ul>
-      <p class="muted">Das Motormodell folgt dem Ansatz von engine-sim unter der MIT-Lizenz; Zylinderzahlen, Drehzahlgrenzen und Kurbelwellenwinkel stammen aus dessen Motordefinitionen. Die vollst&auml;ndige Aufstellung mit allen Messwerten steht in der Datei CREDITS im Audio-Ordner.</p>
+      <p class="muted">Das Motormodell folgt engine-sim von Ange Yaghi (AngeTheGreat) unter der MIT-Lizenz; auch die Auspuffantworten stammen aus dessen Klangbibliothek. Lizenztext und alle Messwerte stehen in der Datei CREDITS im Audio-Ordner.</p>
       <p class="dank-quelle" data-i18n-skip><a href="https://github.com/ange-yaghi/engine-sim"
          target="_blank" rel="noopener noreferrer">github.com/ange-yaghi/engine-sim</a> &middot; audio/CREDITS.md</p>
       <h3 style="font-size:14px; margin:18px 0 6px 0">Woher die 3D-Modelle kommen</h3>
@@ -7941,6 +7958,7 @@
       <p class="dank-quelle" data-i18n-skip><a href="https://skfb.ly/pIJOp" target="_blank" rel="noopener noreferrer">skfb.ly/pIJOp</a> &middot; img/autos/p992gt3r/LIZENZ.txt</p>
       <p class="muted">Mustang GT3: Modell „Mustang GT3-77“ von toddeppe (Sketchfab), Creative Commons Namensnennung 4.0 (CC BY 4.0). Für OmegaSim umgewandelt und verkleinert, Fahrdaten geschätzt. Marken und Logos auf der Lackierung gehören ihren Inhabern.</p>
       <p class="muted">Formel 2026: Modell „NEW F1 CAR 2026 NEW CAR“ von Abu Saif (Sketchfab), Creative Commons Namensnennung 4.0 (CC BY 4.0). Für OmegaSim umgewandelt, verkleinert und neu lackiert, Fahrdaten geschätzt.</p>
+      <p class="muted">Porsche 917K, Ferrari 512 BB LM &amp; Ferrari SF-26 (WIP): Importierte 3D-Modelle (vecarz / Sketchfab-Archiv, Lizenz vor Veröffentlichung prüfen, siehe img/autos/&lt;id&gt;/LIZENZ.txt). Lola T70 MkIII GT, RC Sport-Jet (EDF) &amp; RC 3D-Kunstflugzeug (WIP): eigene Blender-5.3-Modelle mit neutraler Lackierung (AGPL-3.0, siehe img/autos/&lt;id&gt;/LIZENZ.txt).</p>
       <p class="dank-quelle" data-i18n-skip><a href="https://sketchfab.com/3d-models/mustang-gt3-77-00d3930b7f384859bef0ec32eacd74fe" target="_blank" rel="noopener noreferrer">sketchfab.com/3d-models/mustang-gt3-77</a> &middot; img/autos/mustanggt3/LIZENZ.txt</p>
       <p class="muted">Bäume und Deko der virtuellen Fahrt: „Tree low poly lowpoly“ von 00amza, „Tree Animate“ von RandyGF und „Race Track/ Stadium Viewing Stand and Seating“ von William Prosser (alle Sketchfab, Creative Commons Namensnennung 4.0, CC BY 4.0), für OmegaSim umgewandelt und verkleinert. Der Reifenstapel ist selbst gebaut nach dem Vorbild von „Race track tire wall“ von Jack Kelly (Sketchfab); vom Vorbild ist nichts übernommen.</p>
       <p class="dank-quelle" data-i18n-skip><a href="https://sketchfab.com/3d-models/tree-low-poly-lowpoly-73201f05280d48dcb10ed4ca362d69f8" target="_blank" rel="noopener noreferrer">00amza</a> &middot; <a href="https://sketchfab.com/3d-models/tree-animate-f0f9eb5e6c104bbb8e1f41c97019e6f2" target="_blank" rel="noopener noreferrer">RandyGF</a> &middot; <a href="https://sketchfab.com/3d-models/race-track-stadium-viewing-stand-and-seating-f47b51bcda6e449495795c66eb7089a9" target="_blank" rel="noopener noreferrer">William Prosser</a> &middot; <a href="https://sketchfab.com/3d-models/race-track-tire-wall-32391f2710b846e58f7b998dee618acb" target="_blank" rel="noopener noreferrer">Jack Kelly</a> &middot; img/baeume/*/LIZENZ.txt, img/deko/*/LIZENZ.txt</p>
@@ -7986,6 +8004,19 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>2.0</span></b></p>
       <ul class="muted" id="patchnotes-20" style="padding-left:20px; line-height:1.7">
+        <li>Lola T70 Mk3B &amp; Motorklang-Vorladen (WIP): Der Lola T70 Mk3B wurde in Blender 5.3 komplett neu aufgebaut (flache Keilnase, durchgehende Fastback-Streben, sichtbare V8-Ansaugtrichter, Kamm-Heck mit Gitter und geteiltem Alu-Spoiler) und bringt drei markenfreie Lackierungen mit (Rot / Wei&#223;, Piper Gr&#252;n mit goldenen 5-Speichen-Felgen und British Racing Green). Behoben: Motorsounds f&#252;r das eigene Auto und NPCs werden jetzt schon in der Garage und vor dem Rennstart im Ladebildschirm vorgeladen, sodass Autos beim Start nicht mehr auf dem Fallback-Motor h&#228;ngenbleiben.</li>
+        <li>R&#228;umliche 3D-B&#228;ume &amp; LibreCorsa-GT3-Modell (WIP): In TV-, Rand- und Draufsicht-Kameras stehen B&#228;ume jetzt als feste Karten im Raum statt als mitdrehende Tafeln. Das Fahrgef&#252;hl LibreCorsa nutzt ein neues GT3-Fahrzeugmodell mit Motor, Getriebe, Sperre, Federung, Reifenw&#228;rme, Nachlauf sowie ABS und TC.</li>
+        <li>Neue Fahrzeuge, RC-Flieger, Sitzposition &amp; Regeln (WIP): Vier neue Autos (Porsche 917K, Ferrari 512 BB LM, Ferrari SF-26, Lola T70 MkIII GT mit neutraler Lackierung) samt passendem Motorklang im Live-Katalog; zwei neue RC-Flugzeuge (RC Sport-Jet EDF mit Bugradfahrwerk und Turbinenklang sowie RC 3D-Kunstflugzeug mit symmetrischem Profil und extremen Ruderwegen) auf dem Modellflugplatz und im Training. Die Sitzposition (PR #36 von Gnen54) erlaubt Feineinstellungen f&#252;r H&#246;he, Abstand und Neigung je Auto und Kamera, Au&#223;enspiegel wandern mit. In Infinite Rallye sind die Pacenotes jetzt kompakte Pfeil-Symbole ohne Textkasten und weichen bei ge&#246;ffneter Knopfleiste nach unten aus; 56 Offline-Ansagen (DE/EN) und ein Schalter f&#252;r Anzeige/Stimme kamen dazu, Eis hat jetzt kontrollierbareren Spikes-Griff. Beim Raumerstellen f&#252;r Ausdruckstrecken entf&#228;llt das Foto (nur der Name). Allgemeine Bahn-Strafen (abschaltbar): 1 s abseits der Bahn ergibt +2 s Strafzeit, &gt;10 % ausgelassene Teile machen die Runde ung&#252;ltig; sind die Strafen aus, bleibt die Online-Speicherung gesperrt.</li>
+        <li>Motorklang, zweite Runde: Die Autos klingen jetzt deutlich verschieden. Jeder Motor hat seine eigene Klangfarbe, und die Motoren der echten Autos sind einzeln neu gestimmt, vom tiefen V8 im Mustang bis zum heiseren Sechszylinder im Porsche. Das helle Klacken beim Schalten und Gaswegnehmen ist weg. Geschaltet wird mit einem tiefen, weichen Schlag, danach ist der Motor sofort wieder in voller Lautst&#228;rke da. Der erste Motorton kommt schneller. In der Motorwerkstatt l&#228;sst sich die Klangfarbe w&#228;hlen (WIP). Rallye: Auf trockenem Asphalt gibt es keine Staubwolken mehr, und in den Verfolgerkameras ist der Staub auf Schotter, Erde und Schnee weniger, d&#252;nner und kleiner.</li>
+        <li>Rallye: neues Fahrgef&#252;hl. Das Auto steht auf vier einzelnen Federn, und man sieht sie arbeiten: Es taucht beim Bremsen ein, neigt sich in Kurven, wird auf Kuppen leicht, springt und federt bei der Landung durch. Spurrillen und Steine liegen fest auf der Strecke und sind im Bild und im Controller zu sp&#252;ren. Auf Schotter, Erde und Schnee lassen sich weite Rutscher halten und mit dem Gas steuern, Asphalt bestraft sie. Bremsen vor der Kurve dreht das Auto ein, Allrad zieht sich aus dem Rutsch, Fronttriebler schieben unter Gas nach au&#223;en, Heck- und Mittelmotorautos schwenken wie ein Pendel. Die Verfolgerkamera schaut dorthin, wohin das Auto f&#228;hrt, und zu zweit hat jedes Auto seinen eigenen Fahrzustand.</li>
+        <li>Grafik in Quality und Performance deutlich sch&#246;ner, ohne dass es langsamer wird: echte Fotob&#228;ume, Wolkenhimmel, Wiese, Asphalt mit Struktur, richtiges Sonnenlicht, weiche Schatten, im Zimmer M&#246;bel und Fensterlicht, auf der Rallye Schotter, Schnee und Wald. Auf dem Messrechner braucht die Grafikkarte daf&#252;r in Quality meist 15 bis 35 % weniger Zeit als vorher, in Performance etwa gleich viel (Rallye 20 bis 35 % weniger). Das zuckende Spiegelbild auf der Strecke ist weg: Die Autos spiegeln sich jetzt als eigenes, ruhiges Bild statt aus zuf&#228;lligen Suchstrahlen. In Performance ragen keine schwarzen Dreiecke mehr aus den Autos (Porsche, MC12, Mustang, Audi und andere). Neu: Schafft ein Ger&#228;t in Performance keine 40 Bilder pro Sekunde, sinkt die Aufl&#246;sung in kleinen Stufen.</li>
+        <li>Motorklang neu: Jeder Motor wird jetzt aus seinem eigenen Gaswechsel gerechnet (nach engine-sim von Ange Yaghi, MIT-Lizenz): Zylinder, Ventile, Verbrennung und die Schallwellen in Kr&#252;mmer und Endrohr. Die Autos klingen dadurch deutlich verschieden, vorher wurden alle auf dieselbe Klangkurve gebracht. Das st&#228;ndige Knacken ist weg: Im Schub knallt es nur noch nach echtem Gaswegnehmen, und der Tonpuffer ist gro&#223; genug f&#252;r die Ultra-Grafik. Gegner spielen ihren eigenen Motor. Neu unter Optionen &gt; Ton: &#8222;Motor aus Datenblatt&#8220; (WIP). Bauart, Hubraum und Drehzahlen einstellen, anh&#246;ren, speichern und einem virtuellen Auto zuweisen. Die angezeigte Zeile l&#228;sst sich weitergeben oder fest in den Motorenkatalog einbauen.</li>
+        <li>Die Gegner in der virtuellen Fahrt bleiben jetzt auf der Bahn. In engen Haarnadeln und auf echten Strecken wie Zolder oder dem Sachsenring fuhren sie bisher oft daneben oder an die Bande. Auf echten Strecken sind sie dadurch deutlich schneller, auf gebauten Bahnen im Mittel so schnell wie bisher. Im Regen fahren sie langsamer durch die Kurven. In der Startaufstellung stecken keine zwei Autos mehr ineinander.</li>
+        <li>Neuer Motorklang (WIP): Der Motor wird w&#228;hrend der Fahrt live berechnet, Z&#252;ndung f&#252;r Z&#252;ndung, statt kurze Schleifen zu verstimmen. Schaltpause, Zwischengas, Begrenzer und Schubblubbern kommen damit vom Motor selbst, Teillast und Vollgas klingen verschieden, und alle Motoren sind etwa gleich laut. Das gilt f&#252;r alle 52 Motoren, auch f&#252;r Gegner und den zweiten Spieler. Zur&#252;ck zum alten Klang: Optionen, Ton, &#8222;Motorklang: alte Schleifen&#8220;.</li>
+        <li>Virtuelles Fahren: Mitspieler (Internet und WLAN) h&#246;rst du jetzt, wenn sie nah bei dir sind. Und jedes Rallyeauto hat einen eigenen Motor, vom F&#252;nfzylinder-Turbo bis zum kleinen Vierzylinder, mit dem Drehzahlband seiner Fahrphysik.</li>
+        <li>Online: Die NPCs des Gastgebers klingen beim Gast jetzt wie echte Gegner und drehen durch die G&#228;nge. Bisher liefen sie dort immer im Leerlauf.</li>
+        <li>Virtuelles Fahren, Ultra (fotorealistisch, WIP): Ultra rechnet das Licht jetzt wie eine Kamera (linear, erst am Schluss &#252;ber eine Filmkurve belichtet) und gl&#228;ttet Kanten &#252;ber mehrere Bilder, ohne Tiefen- oder Bewegungsunsch&#228;rfe. Die Bahn ist schwarzer, seidenmatter Kunststoff mit weichem Glanz; Eiche, Fischgr&#228;t, Stein, Teppich und RoRe haben echte Maserung, Fugen, Fasern und Halme. Holz- und Steinb&#246;den enden drau&#223;en als Terrasse im Garten, mit B&#228;umen und B&#252;schen wie auf einem Foto und einem Wolkenhimmel, der sich in Lack, Scheiben und R&#252;ckspiegeln zeigt. Neu sind auch Asphalt, Kies, Leitplanken mit W-Profil und Maschendraht auf den echten Strecken, in der Infinite Rallye und auf dem Modellflugplatz. Mit Optionen &gt; Strecke und Umgebung &gt; Zimmerw&#228;nde f&#228;hrt man durch ein m&#246;bliertes Wohnzimmer mit Fensterlicht. Wird es eng, sinkt zuerst nur die innere Aufl&#246;sung; auf einem Laptop mit Intel Iris Xe (1920 x 1200) l&#228;uft Ultra mit 60 Bildern/s. Performance und Quality bleiben, wie sie sind.</li>
+        <li>Infinite Rallye: keine kurzen H&#228;nger mehr beim Fahren. Der n&#228;chste Streckenabschnitt entsteht jetzt im Voraus in kleinen Schritten statt auf einmal (in allen Grafikstufen).</li>
         <li>Infinite Rallye (Realistische PBR-Bodentexturen, WIP): Alle 6 Untergr&#252;nde (Asphalt, Schotter, Erde, Schnee, Eis, Matsch) sowie Alpenwiese und geschichteter Bergfels nutzen jetzt in Blender 5.3 Cycles nahtlos gebackene 512x512-PBR-Texturen (Albedo mit lokalem Crevice-AO, Tangent-Space-Normal, Roughness und H&#246;he). Der neue WebGL1-Gel&#228;ndeshader kombiniert anisotrope Filterung, Anti-Tiling auf zwei Skalen, steigungsabh&#228;ngigen Fels an steilen H&#228;ngen, h&#246;henbasierte Stra&#223;enr&#228;nder und Belag&#252;berg&#228;nge, abgenutzte Fahrspuren, verwitterte Asphalt-Randlinien sowie dynamische Regenpf&#252;tzen mit Fresnel-Himmelreflexion.</li>
         <li>Infinite Rallye (Streckengenerierung ohne Berg-Durchdringung, WIP): Die prozedurale Endlos-Etappe nutzt jetzt eine driftfreie Vorw&#228;rtsplanung ohne Selbstschnitte und h&#228;lt alle Kurven sowie Haarnadeln knickfrei innerhalb eines festen Vorw&#228;rtskorridors. Die Landschafts- und Bergtexturen liegen nun auf einem separaten weltbasierten Terrain-Gitter mit exaktem Stra&#223;enabtrag &#252;ber alle nahen Abschnitte, sodass weder Berge noch B&#246;schungen in die Fahrbahn ragen. B&#228;ume, Felsen, Leitplanken, Poller, Chevrons und Flatterb&#228;nder pr&#252;fen ihren Abstand jetzt gegen s&#228;mtliche benachbarten Etappenabschnitte.</li>
         <li>RC Flugzeug (Klassischer Hochdecker-Modelltrainer, WIP): Das &#228;ltere Flugzeug wurde in Blender vollst&#228;ndig als typischer Balsa/Oracover-Hochdecker-Trainer neu modelliert: rot-wei&#223;-blaues Vereinsdesign mit Rippenstruktur und Unterseiten-Blockstreifen, sichtbarer verrippter Gl&#252;hz&#252;nder-Attrappe mit Resonanzrohr, Zweiblatt-Holzpropeller mit gelben Spitzen und eloxiertem rotem Spinner, Tragfl&#228;chenstreben, Gummib&#228;ndern, klassischer Kabinenverglasung, gebogenem Alu-Hauptfahrwerk mit Ballonr&#228;dern sowie lenkbarem Spornrad.</li>
@@ -10574,6 +10605,15 @@
 
       <h2>Audio-Engine</h2>
       <p class="muted">
+        <strong>Der Motorklang beim Fahren wird live berechnet</strong> (<code>src/80f-motor-synth.js</code>,
+        <code>src/80g-motor-synth-app.js</code>), seit v2.0.12 nach <em>ange-yaghi/engine-sim</em> aus dem Gaswechsel: Ein AudioWorklet
+        rechnet je Zylinder Druck, Temperatur und Gemisch &uuml;ber Kolbenweg, Ventile und Verbrennung. Was durch das Auslassventil
+        schie&szlig;t, l&auml;uft als Schallwelle durch Kr&uuml;mmer, Sammler und Endrohr; ein ConvolverNode faltet es mit einer
+        Auspuffantwort. Bauart, Hubraum, Z&uuml;ndfolge, Steuerzeiten und Rohrl&auml;ngen stehen je Motor als Datenblatt in
+        <code>src/80f2-motorenkatalog.js</code>; ein neuer Motor ist dort eine Zeile. Gegner und langsame Ger&auml;te spielen denselben
+        Motor aus vorgerechneten Takten. Geht auch das nicht, spielen die Schleifen, die der Rest dieses Abschnitts beschreibt.
+      </p>
+      <p class="muted">
         Alle zehn Motoren sind <strong>vollst&auml;ndig synthetisch</strong>: es wird keine
         Aufnahme wiedergegeben. Modelliert nach dem Ansatz von <em>ange-yaghi/engine-sim</em> (MIT-Lizenz):
       </p>
@@ -11528,10 +11568,10 @@
           <div class="im-druck-kopf"><label class="small im-force"><input type="checkbox" id="im-druck-an" data-preset-skip> Echtes Rennen auf Ausdruck</label> <span class="wip-tag">WIP</span></div>
           <div class="im-druck-felder" id="im-druck-felder" hidden>
             <label class="small">Name der Ausdruckstrecke <input type="text" id="im-druck-name" maxlength="40" autocomplete="off" data-preset-skip></label>
-            <button type="button" id="im-foto-knopf">Foto der Strecke</button>
+            <button type="button" id="im-foto-knopf" hidden>Foto der Strecke</button>
             <button type="button" class="im-foto-knopf" id="im-foto-mini" aria-label="Foto vergrößern" hidden><img alt=""></button>
             <button type="button" id="im-foto-weg" hidden>Foto entfernen</button>
-            <span class="muted" id="im-foto-info" data-i18n-skip></span>
+            <span class="muted" id="im-foto-info" data-i18n-skip hidden></span>
           </div>
         </div>
         <input type="file" id="im-foto-datei" accept="image/*" hidden>
@@ -12012,8 +12052,8 @@
           <option value="15">15 s</option>
           <option value="20">20 s</option>
         </select></div>
-      <div class="opt-row"><div class="opt-label">Ung&uuml;ltige Runden bei &gt;10% Fehllesungen<span class="wip-tag">WIP</span><small>Nur im Bahn-Modus: Wird auf einer Runde mehr als 10 % der Streckenteile nicht erkannt, z&auml;hlt die Runde nicht.</small></div>
-        <label class="tgl"><input type="checkbox" id="race-fehlles-ungueltig"><span></span></label></div>
+      <div class="opt-row"><div class="opt-label">Abseits-Strafen &amp; Rundenpr&uuml;fung<span class="wip-tag">WIP</span><small>1 s abseits der Bahn ergibt +2 s Strafzeit. Werden mehr als 10 % der Streckenteile ausgelassen oder nicht erkannt, ist die Runde ung&uuml;ltig und z&auml;hlt nicht. Abschaltbar, dann werden Zeiten nicht online gespeichert.</small></div>
+        <label class="tgl"><input type="checkbox" id="race-fehlles-ungueltig" checked><span></span></label></div>
       <!-- v1.3.88 ZUFALLSEVENTS (74-zufallsevents.js). Hauptschalter ab Werk aus, die Einzelschalter an:
            ausgewaehlt wird nur unter den eingeschalteten. Erklaerungen nur im <small> (i-Popup). -->
       <div class="opt-row"><div class="opt-label">Zufallsevents<span class="wip-tag">experimentell</span><small>An: Im laufenden Rennen passiert ab und zu etwas in einem zufälligen Sektor (ohne Sektoren auf der ganzen Bahn). Der Sprecher sagt es an, im Cockpit steht ein Banner mit Ort und Restzeit, auf der Karte des Rennen-Schirms ist der Bereich farbig markiert. Nie in Countdown, Einführungsrunde, Pause, Tutorial oder Challenge und nie unter echter Gelber Flagge oder Safety Car; höchstens ein Event zugleich. Im WLAN-Mehrspieler würfelt das startende Telefon für alle.</small></div>
@@ -13344,6 +13384,13 @@
         </div></div>
       <div class="opt-row"><div class="opt-label">Regen<small>Schaltet Regen sofort an oder aus (im Entwicklermodus auch Shift+W). Reifen kommen beim Boxenstopp passend.</small></div>
         <label class="tgl"><input type="checkbox" id="setting-rain"><span></span></label></div>
+      <!-- v2.0.9 BESTELLT (22.12.2026): "Danach die Motortöne verbessern." -->
+      <div class="opt-row"><div class="opt-label">Motorklang: alte Schleifen<span class="wip-tag">WIP</span><small>Aus (Standard,
+          neu): Der Motor wird während der Fahrt Zündung für Zündung gerechnet, mit Auspuff, Ansaugung und Strömungsrauschen.
+          Drehzahl, Gas, Schalten, Zwischengas, Begrenzer und Auspuffblubbern gehören damit zum selben Motor, und es müssen
+          keine Tondateien laden. An: die bisherigen Tonschleifen. Ist das Gerät zu langsam, nimmt die App sie von
+          selbst.</small></div>
+        <label class="tgl"><input type="checkbox" id="setting-motorklang-alt"><span></span></label></div>
       <div class="opt-row"><div class="opt-label">Schaltklang: alt<span class="wip-tag">WIP</span><small>Aus (Standard, neu): Beim
           Schalten bleibt der Motorklang derselbe, bricht kurz ein wie bei einer Zündunterbrechung, und die Tonhöhe gleitet
           statt zu springen &ndash; bei allen Motoren so, wie es bisher nur die Mustang-GT3-Aufnahme konnte. Dazu seit v1.2.24
@@ -13530,6 +13577,80 @@
           <option value="horn_fart">Furz</option>
           <option value="horn_fart2">Furz 2</option>
         </select></div>
+      
+      <!-- v2.0.12 BESTELLT (23.12.2026): "baue die motorsound engine auch so, dass ich einfach neue sounds hinzuf&uuml;gen kann
+           wenn neue autos dazukommen". Listen und Werte setzt 94a-motorblatt.js. -->
+      <div class="mw-block" id="mb-block">
+      <h2>Motor aus Datenblatt <span class="wip-tag">WIP</span></h2>
+      <p class="muted">Ein neuer Motor aus seinen technischen Daten: Bauart, Hubraum und Drehzahlen gen&uuml;gen, der Klang wird daraus gerechnet wie bei allen anderen Motoren. Gespeicherte Motoren stehen in jeder Motorauswahl.</p>
+      <div class="mw-grid">
+        <div class="mw-row"><label for="mb-vorlage">Vorlage</label><div class="mw-ctl">
+          <select id="mb-vorlage" data-preset-skip></select></div></div>
+        <div class="mw-row"><label for="mb-bau">Bauart</label><div class="mw-ctl">
+          <select id="mb-bau" data-preset-skip></select></div></div>
+        <div class="mw-row"><label for="mb-liter">Hubraum</label><div class="mw-ctl">
+          <input type="range" id="mb-liter" data-preset-skip min="0.5" max="8.5" step="0.1" value="5">
+          <span class="mw-val" id="mb-liter-val"></span></div></div>
+        <div class="mw-row"><label for="mb-leerlauf">Leerlauf</label><div class="mw-ctl">
+          <input type="range" id="mb-leerlauf" data-preset-skip min="500" max="4500" step="50" value="1000">
+          <span class="mw-val" id="mb-leerlauf-val"></span></div></div>
+        <div class="mw-row"><label for="mb-begrenzer">Begrenzer</label><div class="mw-ctl">
+          <input type="range" id="mb-begrenzer" data-preset-skip min="3500" max="15000" step="50" value="7500">
+          <span class="mw-val" id="mb-begrenzer-val"></span></div></div>
+        <div class="mw-row"><label for="mb-lader">Ladedruck</label><div class="mw-ctl">
+          <input type="range" id="mb-lader" data-preset-skip min="0" max="3" step="0.1" value="0">
+          <span class="mw-val" id="mb-lader-val"></span></div></div>
+        <div class="mw-row"><label for="mb-auspuff">Auspuff</label><div class="mw-ctl">
+          <select id="mb-auspuff" data-preset-skip></select></div></div>
+        <div class="mw-row"><label for="mb-farbe">Klangfarbe</label><div class="mw-ctl">
+          <select id="mb-farbe" data-preset-skip></select></div></div>
+        <div class="mw-row"><label for="mb-rohr">Endrohrl&auml;nge</label><div class="mw-ctl">
+          <input type="range" id="mb-rohr" data-preset-skip min="0.3" max="4" step="0.1" value="1.5">
+          <span class="mw-val" id="mb-rohr-val"></span></div></div>
+        <div class="mw-row"><label for="mb-groesse">Topfgr&ouml;&szlig;e</label><div class="mw-ctl">
+          <input type="range" id="mb-groesse" data-preset-skip min="0.7" max="1.4" step="0.01" value="1">
+          <span class="mw-val" id="mb-groesse-val"></span></div></div>
+        <div class="mw-row"><label for="mb-ungleich">Kr&uuml;mmer ungleich lang</label><div class="mw-ctl">
+          <input type="range" id="mb-ungleich" data-preset-skip min="0" max="0.5" step="0.01" value="0.05">
+          <span class="mw-val" id="mb-ungleich-val"></span></div></div>
+        <div class="mw-row"><label for="mb-knallen">Schubknallen</label><div class="mw-ctl">
+          <input type="range" id="mb-knallen" data-preset-skip min="0" max="1" step="0.05" value="0.5">
+          <span class="mw-val" id="mb-knallen-val"></span></div></div>
+        <div class="mw-row"><label for="mb-ansaugen">Ansaugger&auml;usch</label><div class="mw-ctl">
+          <input type="range" id="mb-ansaugen" data-preset-skip min="0" max="1" step="0.05" value="0.2">
+          <span class="mw-val" id="mb-ansaugen-val"></span></div></div>
+        <div class="mw-row"><label for="mb-mechanik">Mechanik</label><div class="mw-ctl">
+          <input type="range" id="mb-mechanik" data-preset-skip min="0" max="1" step="0.05" value="0">
+          <span class="mw-val" id="mb-mechanik-val"></span></div></div>
+        <div class="mw-row"><label for="mb-hoehen">H&ouml;hen</label><div class="mw-ctl">
+          <input type="range" id="mb-hoehen" data-preset-skip min="-9" max="9" step="0.5" value="0">
+          <span class="mw-val" id="mb-hoehen-val"></span></div></div>
+        <div class="mw-row"><label for="mb-bass">Bass</label><div class="mw-ctl">
+          <input type="range" id="mb-bass" data-preset-skip min="-9" max="9" step="0.5" value="0">
+          <span class="mw-val" id="mb-bass-val"></span></div></div>
+        <div class="mw-row"><label for="mb-auto">F&auml;hrt im virtuellen Auto</label><div class="mw-ctl">
+          <select id="mb-auto" data-preset-skip></select></div></div>
+      </div>
+      <div class="row" style="gap:8px; flex-wrap:wrap; margin-top:10px">
+        <button class="primary" id="mb-listen">Probefahrt anh&ouml;ren</button>
+        <button id="mb-gas">Gas (halten)</button>
+        <button id="mb-stop">Aus</button>
+        <span class="muted" id="mb-status">&nbsp;</span>
+      </div>
+      <div class="row" style="gap:8px; flex-wrap:wrap; margin-top:10px">
+        <input type="text" id="mb-name" placeholder="Name" maxlength="48" style="width:190px">
+        <button id="mb-save">Motor speichern</button>
+        <select id="mb-liste" data-preset-skip></select>
+        <button id="mb-load">Laden</button>
+        <button id="mb-del">L&ouml;schen</button>
+      </div>
+      <p class="muted" style="font-size:11.5px; margin:8px 0 4px 0">Zum Weitergeben oder Einbauen: Diese Zeile ist das ganze Datenblatt. Im Quelltext geh&ouml;rt sie in den Motorenkatalog (src/80f2-motorenkatalog.js).</p>
+      <textarea id="mb-zeile" spellcheck="false" data-i18n-skip data-preset-skip style="width:100%; min-height:76px; box-sizing:border-box"></textarea>
+      <div class="row" style="gap:8px; margin-top:6px">
+        <button id="mb-kopieren">Zeile kopieren</button>
+        <button id="mb-lesen">Zeile &uuml;bernehmen</button>
+      </div>
+      </div>
       
       <div class="mw-block">
       <h2>Motorwerkstatt</h2>

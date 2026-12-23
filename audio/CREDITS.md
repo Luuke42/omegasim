@@ -1,5 +1,37 @@
 # Klangquellen
 
+## Motorklang beim Fahren: live berechnet, ohne Tondatei — seit v2.0.9
+
+Den Motor des eigenen Autos und die Motoren der Gegner rechnet die App waehrend der Fahrt. Seit v2.0.12 folgt die Rechnung
+**engine-sim** von Ange Yaghi (AngeTheGreat), https://github.com/ange-yaghi/engine-sim, MIT-Lizenz:
+
+* `src/80f-motor-synth.js`: je Zylinder Druck, Temperatur und Gemisch ueber Kolbenweg, Ventile und Verbrennung (Ansatz und
+  Gasgleichungen nach engine-sim, neu geschrieben fuer den AudioWorklet). Kruemmer, Sammler und Endrohre sind digitale
+  Wellenleiter, das ist eigene Arbeit. Schaltpause, Zwischengas, Begrenzer, Traktionskontrolle und Schubblubbern entstehen im
+  gerechneten Motor.
+* `src/80f1-auspuff-ir.js`: sieben Auspuffantworten aus `es/sound-library` von engine-sim (Dateinamen in
+  `tools/auspuff_ir.py`), gekuerzt und als 16 Bit gepackt. Der Browser faltet damit.
+* `src/80f2-motorenkatalog.js`: ein Datenblatt je Motor. Bauart, Hubraum, Bohrung, Hub und Drehzahlen sind die des Vorbilds,
+  soweit bekannt; Auspuff und Feinabgleich sind gewaehlt. Die Drehzahlbaender sind die aus `loops.json`, bei den Rallyeautos die
+  der Fahrphysik.
+
+Es wird keine Aufnahme eines Motors abgespielt. Die Hoehen und Tiefen sind einmal fuer alle Motoren gemeinsam an freien
+Aufnahmen (CC0, unten genannt) ausgerichtet. Eigener Code: Lizenz wie OmegaSim (AGPL-3.0-or-later). Lizenztext von engine-sim:
+
+> Copyright 2022 AngeTheGreat (Ange Yaghi)
+>
+> Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+>
+> The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+>
+> THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+Die Schleifen `<motor>_idle.ogg`, `_low`, `_mid`, `_high`, `_over` bleiben im Ordner: Sie spielen, wenn ein Geraet
+kein AudioWorklet hat oder zu langsam rechnet, in der Motorwerkstatt und mit dem Schalter "Motorklang: alte
+Schleifen" (Optionen, Ton). Fuer sie gilt alles, was unten steht.
+
+## Die Dateien in diesem Ordner
+
 Drei klar getrennte Gruppen. Der Unterschied ist wichtig, weil nur eine davon
 fremdes Aufnahmematerial enthaelt, und eine dritte weder das eine noch das
 andere ist - eine Systemstimme, kein Mensch und keine Physik.

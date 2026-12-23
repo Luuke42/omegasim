@@ -51,37 +51,44 @@
   const VF_RALLYE_CHUNKS_VOR = 6;     // Chunks voraus (~520 m Sichtweite)
   const VF_RALLYE_CHUNKS_HINTEN = 2;  // Chunks hinter dem Auto (~173 m fuer Verfolger/Spiegel)
 
+  // v2.0.15: mu/wetMu = Haftung der Reibkurve (B, C, E), grabY/grabX = Kraft aus dem Eingraben ins lose Material (waechst mit dem
+  // Rutschwinkel weiter), well = lange Bodenwellen im Streckenprofil (m), rauW/rauB = kurze Wellen und Waschbrett (m),
+  // rauS/rauH = Steine (Anteil je Feld, Hoehe m), rauL = Schlagloecher (Anteil je Feld).
   const VF_RALLYE_SURFACES = [
     {
       id: 'asphalt', name: 'Asphalt',
-      mu: 1.18, wetMu: 0.78, drag: 0.014, B: 10.8, C: 1.65, E: -0.42, relax: 0.20, plough: 0.00, wedge: 0.00, muLong: 1.06, selfAlign: 1.24, bumpAmp: 0.30, looseSlipX: 1.00, rutPull: 0.00,
+      mu: 1.18, wetMu: 0.78, drag: 0.014, B: 10.8, C: 1.65, E: -0.42, relax: 0.20, plough: 0.00, wedge: 0.00, muLong: 1.00, selfAlign: 1.24, bumpAmp: 0.30, looseSlipX: 1.00, rutPull: 0.00,
+      grabY: 0.00, grabX: 0.00, well: 0.006, rauW: 0.006, rauB: 0.000, rauS: 0.00, rauH: 0.000, rauL: 0.012,
       roadCol: [0.17, 0.18, 0.20], rutCol: [0.12, 0.13, 0.15], edgeCol: [0.85, 0.85, 0.82],
       vergeCol: [0.22, 0.33, 0.16], hillCol: [0.20, 0.30, 0.16], fogCol: [0.66, 0.78, 0.90],
       treeTint: [0.76, 0.90, 0.68], glanz: 0.24, wetGlanz: 0.70, grain: 0.18,
-      dustCol: [0.74, 0.75, 0.78], dustWetCol: [0.72, 0.76, 0.82], dustRate: 0.22,
+      dustCol: [0.66, 0.60, 0.50], dustWetCol: [0.72, 0.76, 0.82], dustRate: 0,   // Staub nur vom Randstreifen (vfRallyeStaubSchritt)
       snowBank: 0, hasGuardrail: 1, hasSnowPoles: 0, treeDens: 0.70, rockDens: 0.45, hillScale: 1.0,
     },
     {
       id: 'schotter', name: 'Schotter',
-      mu: 0.80, wetMu: 0.65, drag: 0.032, B: 9.4, C: 1.36, E: 0.04, relax: 0.36, plough: 0.38, wedge: 0.25, muLong: 1.08, selfAlign: 0.92, bumpAmp: 1.20, looseSlipX: 1.18, rutPull: 0.14,
+      mu: 0.56, wetMu: 0.46, drag: 0.030, B: 9.4, C: 1.36, E: 0.04, relax: 0.36, plough: 0.38, wedge: 0.25, muLong: 1.02, selfAlign: 0.92, bumpAmp: 1.20, looseSlipX: 1.18, rutPull: 0.14,
+      grabY: 0.42, grabX: 0.24, well: 0.020, rauW: 0.017, rauB: 0.007, rauS: 0.05, rauH: 0.035, rauL: 0.020,
       roadCol: [0.56, 0.49, 0.38], rutCol: [0.43, 0.37, 0.28], edgeCol: [0.49, 0.43, 0.33],
       vergeCol: [0.32, 0.37, 0.20], hillCol: [0.26, 0.34, 0.18], fogCol: [0.74, 0.78, 0.81],
       treeTint: [0.80, 0.90, 0.66], glanz: 0.06, wetGlanz: 0.26, grain: 0.46,
-      dustCol: [0.78, 0.69, 0.54], dustWetCol: [0.46, 0.40, 0.30], dustRate: 2.35,
+      dustCol: [0.77, 0.745, 0.70], dustWetCol: [0.45, 0.41, 0.35], dustRate: 2.35,
       snowBank: 0, hasGuardrail: 0.20, hasSnowPoles: 0, treeDens: 0.95, rockDens: 0.75, hillScale: 0.95,
     },
     {
       id: 'erde', name: 'Erde',
-      mu: 0.72, wetMu: 0.50, drag: 0.042, B: 8.6, C: 1.36, E: 0.06, relax: 0.42, plough: 0.48, wedge: 0.34, muLong: 1.06, selfAlign: 0.84, bumpAmp: 1.35, looseSlipX: 1.22, rutPull: 0.20,
+      mu: 0.47, wetMu: 0.33, drag: 0.038, B: 8.6, C: 1.36, E: 0.06, relax: 0.42, plough: 0.48, wedge: 0.34, muLong: 1.08, selfAlign: 0.84, bumpAmp: 1.35, looseSlipX: 1.22, rutPull: 0.20,
+      grabY: 0.39, grabX: 0.20, well: 0.024, rauW: 0.020, rauB: 0.008, rauS: 0.03, rauH: 0.030, rauL: 0.040,
       roadCol: [0.44, 0.30, 0.19], rutCol: [0.34, 0.22, 0.13], edgeCol: [0.39, 0.27, 0.17],
       vergeCol: [0.26, 0.34, 0.15], hillCol: [0.22, 0.29, 0.14], fogCol: [0.73, 0.74, 0.74],
       treeTint: [0.72, 0.84, 0.58], glanz: 0.05, wetGlanz: 0.34, grain: 0.42,
-      dustCol: [0.66, 0.47, 0.30], dustWetCol: [0.35, 0.24, 0.15], dustRate: 2.50,
+      dustCol: [0.66, 0.54, 0.42], dustWetCol: [0.35, 0.26, 0.18], dustRate: 2.50,
       snowBank: 0, hasGuardrail: 0.10, hasSnowPoles: 0, treeDens: 1.0, rockDens: 0.60, hillScale: 0.85,
     },
     {
       id: 'schnee', name: 'Schnee',
-      mu: 0.52, wetMu: 0.42, drag: 0.052, B: 7.9, C: 1.36, E: 0.08, relax: 0.46, plough: 0.62, wedge: 0.34, muLong: 1.05, selfAlign: 0.60, bumpAmp: 0.75, looseSlipX: 1.26, rutPull: 0.24,
+      mu: 0.34, wetMu: 0.28, drag: 0.045, B: 7.9, C: 1.36, E: 0.08, relax: 0.46, plough: 0.62, wedge: 0.34, muLong: 1.06, selfAlign: 0.60, bumpAmp: 0.75, looseSlipX: 1.26, rutPull: 0.24,
+      grabY: 0.27, grabX: 0.17, well: 0.014, rauW: 0.014, rauB: 0.004, rauS: 0.00, rauH: 0.000, rauL: 0.010,
       roadCol: [0.85, 0.89, 0.94], rutCol: [0.68, 0.74, 0.82], edgeCol: [0.92, 0.95, 0.99],
       vergeCol: [0.88, 0.92, 0.97], hillCol: [0.80, 0.86, 0.93], fogCol: [0.80, 0.85, 0.92],
       treeTint: [0.68, 0.78, 0.88], glanz: 0.18, wetGlanz: 0.30, grain: 0.26,
@@ -90,7 +97,8 @@
     },
     {
       id: 'eis', name: 'Eis',
-      mu: 0.28, wetMu: 0.21, drag: 0.015, B: 10.6, C: 1.66, E: -0.44, relax: 0.32, plough: 0.02, wedge: 0.02, muLong: 1.01, selfAlign: 0.26, bumpAmp: 0.40, looseSlipX: 1.02, rutPull: 0.02,
+      mu: 0.33, wetMu: 0.26, drag: 0.016, B: 8.6, C: 1.48, E: -0.14, relax: 0.40, plough: 0.08, wedge: 0.06, muLong: 1.02, selfAlign: 0.44, bumpAmp: 0.40, looseSlipX: 1.06, rutPull: 0.04,
+      grabY: 0.14, grabX: 0.09, well: 0.008, rauW: 0.008, rauB: 0.003, rauS: 0.00, rauH: 0.000, rauL: 0.000,
       roadCol: [0.68, 0.79, 0.88], rutCol: [0.56, 0.69, 0.80], edgeCol: [0.84, 0.91, 0.97],
       vergeCol: [0.85, 0.90, 0.96], hillCol: [0.74, 0.82, 0.90], fogCol: [0.78, 0.84, 0.92],
       treeTint: [0.66, 0.76, 0.88], glanz: 0.58, wetGlanz: 0.82, grain: 0.14,
@@ -99,7 +107,8 @@
     },
     {
       id: 'matsch', name: 'Matsch',
-      mu: 0.54, wetMu: 0.38, drag: 0.088, B: 7.4, C: 1.35, E: 0.08, relax: 0.50, plough: 0.86, wedge: 0.36, muLong: 1.03, selfAlign: 0.50, bumpAmp: 1.65, looseSlipX: 1.28, rutPull: 0.32,
+      mu: 0.36, wetMu: 0.26, drag: 0.080, B: 7.4, C: 1.35, E: 0.08, relax: 0.50, plough: 0.86, wedge: 0.36, muLong: 1.05, selfAlign: 0.50, bumpAmp: 1.65, looseSlipX: 1.28, rutPull: 0.32,
+      grabY: 0.35, grabX: 0.20, well: 0.026, rauW: 0.026, rauB: 0.000, rauS: 0.02, rauH: 0.030, rauL: 0.050,
       roadCol: [0.24, 0.18, 0.12], rutCol: [0.16, 0.11, 0.07], edgeCol: [0.27, 0.22, 0.14],
       vergeCol: [0.20, 0.25, 0.12], hillCol: [0.18, 0.23, 0.12], fogCol: [0.62, 0.66, 0.68],
       treeTint: [0.58, 0.70, 0.46], glanz: 0.42, wetGlanz: 0.72, grain: 0.36,
@@ -118,7 +127,7 @@
       induction: 'hybridAls', eBoostKw: 65,
       lsdCPow: 0.78, lsdCCoast: 0.26, lsdVPow: 0.48, lsdVCoast: 0.16, lsdHPow: 0.56, lsdHCoast: 0.22,
       diffPreload: 1.0, activeCenter: true,
-      wP: 13.8, zP: 0.64, wR: 11.2, zR: 0.56, wH: 11.6, zH: 0.66, antiDive: 0.22, antiSquat: 0.24, bumpStop: 1.58,
+      wH: 10.2, zH: 0.66, hubE: 0.125, hubA: 0.120, stabi: 0.22, antiDive: 0.22, antiSquat: 0.24,
       steerSpeed: 0.90,
     },
     groupB: {
@@ -129,7 +138,7 @@
       induction: 'turboLag', eBoostKw: 0,
       lsdCPow: 0.85, lsdCCoast: 0.44, lsdVPow: 0.42, lsdVCoast: 0.24, lsdHPow: 0.68, lsdHCoast: 0.34,
       diffPreload: 1.25, activeCenter: false,
-      wP: 19.2, zP: 0.45, wR: 15.8, zR: 0.40, wH: 17.6, zH: 0.44, antiDive: 0.30, antiSquat: 0.28, bumpStop: 1.38,
+      wH: 13.0, zH: 0.48, hubE: 0.110, hubA: 0.105, stabi: 0.20, antiDive: 0.30, antiSquat: 0.28,
       steerSpeed: 0.96,
     },
     groupA: {
@@ -140,7 +149,7 @@
       induction: 'turboMod', eBoostKw: 0,
       lsdCPow: 0.64, lsdCCoast: 0.22, lsdVPow: 0.38, lsdVCoast: 0.14, lsdHPow: 0.52, lsdHCoast: 0.20,
       diffPreload: 0.95, activeCenter: false,
-      wP: 16.2, zP: 0.56, wR: 13.0, zR: 0.48, wH: 14.2, zH: 0.55, antiDive: 0.26, antiSquat: 0.25, bumpStop: 1.48,
+      wH: 11.6, zH: 0.55, hubE: 0.115, hubA: 0.110, stabi: 0.26, antiDive: 0.26, antiSquat: 0.25,
       steerSpeed: 1.00,
     },
     histRwd: {
@@ -151,7 +160,7 @@
       induction: 'na', eBoostKw: 0,
       lsdCPow: 0.00, lsdCCoast: 0.00, lsdVPow: 0.00, lsdVCoast: 0.00, lsdHPow: 0.68, lsdHCoast: 0.26,
       diffPreload: 0.85, activeCenter: false,
-      wP: 14.8, zP: 0.48, wR: 11.8, zR: 0.42, wH: 13.2, zH: 0.48, antiDive: 0.18, antiSquat: 0.20, bumpStop: 1.44,
+      wH: 11.0, zH: 0.48, hubE: 0.105, hubA: 0.105, stabi: 0.20, antiDive: 0.18, antiSquat: 0.20,
       steerSpeed: 1.04,
     },
     histFwd: {
@@ -162,7 +171,7 @@
       induction: 'na', eBoostKw: 0,
       lsdCPow: 0.00, lsdCCoast: 0.00, lsdVPow: 0.64, lsdVCoast: 0.11, lsdHPow: 0.00, lsdHCoast: 0.00,
       diffPreload: 0.72, activeCenter: false,
-      wP: 18.2, zP: 0.48, wR: 15.0, zR: 0.44, wH: 16.8, zH: 0.48, antiDive: 0.16, antiSquat: 0.17, bumpStop: 1.40,
+      wH: 13.4, zH: 0.48, hubE: 0.088, hubA: 0.085, stabi: 0.22, antiDive: 0.16, antiSquat: 0.17,
       steerSpeed: 0.92,
     },
   };
@@ -182,18 +191,25 @@
     rally_stratos:    { cls: 'histRwd', layout: 'mr', drive: 'rwd', m: 980,  Iz: 1240, a: 1.22, b: 0.96, h: 0.45, tw: 1.62, power: 220000, fMax: 10400, splitV: 0.00, rollV: 0.51, rearGrip: 1.01, lsdC: 0.00, lsdV: 0.00, lsdH: 0.60, lsdHPow: 0.66, lsdHCoast: 0.24, turbo: 0.00, aero: 0.10, lenkGrad: 34, topSpeedMs: 53, bremsG: 1.20, bremsVorn: 0.59, gears: [3.02, 2.14, 1.56, 1.18, 0.90], redline: 8200, limiterRpm: 8060, maxDownshiftRpm: 7900, shiftUp: 0.150, shiftDown: 0.160 },
     rally_escort1800: { cls: 'histRwd', layout: 'fr', drive: 'rwd', m: 940,  Iz: 1620, a: 1.16, b: 1.24, h: 0.48, tw: 1.58, power: 198000, fMax: 9800,  splitV: 0.00, rollV: 0.56, rearGrip: 1.03, lsdC: 0.00, lsdV: 0.00, lsdH: 0.60, lsdHPow: 0.68, lsdHCoast: 0.22, turbo: 0.00, aero: 0.06, lenkGrad: 35, topSpeedMs: 51, bremsG: 1.18, bremsVorn: 0.62, gears: [3.15, 2.24, 1.64, 1.24, 0.95], redline: 8400, limiterRpm: 8260, maxDownshiftRpm: 8100, rpmPeakT: 6100, rpmPeakP: 7600, shiftUp: 0.145, shiftDown: 0.155 },
     rally_fiat131:    { cls: 'histRwd', layout: 'fr', drive: 'rwd', m: 980,  Iz: 1660, a: 1.18, b: 1.31, h: 0.48, tw: 1.60, power: 185000, fMax: 9400,  splitV: 0.00, rollV: 0.56, rearGrip: 1.03, lsdC: 0.00, lsdV: 0.00, lsdH: 0.58, lsdHPow: 0.64, lsdHCoast: 0.22, turbo: 0.00, aero: 0.06, lenkGrad: 34, topSpeedMs: 50, bremsG: 1.18, bremsVorn: 0.62, gears: [3.12, 2.20, 1.62, 1.23, 0.94], redline: 8000, limiterRpm: 7860, maxDownshiftRpm: 7700, rpmPeakT: 5600, rpmPeakP: 7100, shiftUp: 0.155, shiftDown: 0.165 },
-    rally_e30:        { cls: 'histRwd', layout: 'fr', drive: 'rwd', m: 1060, Iz: 1820, a: 1.24, b: 1.32, h: 0.47, tw: 1.60, power: 230000, fMax: 10400, splitV: 0.00, rollV: 0.57, rearGrip: 1.04, lsdC: 0.00, lsdV: 0.00, lsdH: 0.62, lsdHPow: 0.70, lsdHCoast: 0.24, turbo: 0.00, aero: 0.12, lenkGrad: 34, topSpeedMs: 54, bremsG: 1.24, bremsVorn: 0.62, gears: [3.22, 2.28, 1.68, 1.26, 0.96], redline: 8600, limiterRpm: 8460, maxDownshiftRpm: 8300, rpmPeakT: 6400, rpmPeakP: 7900, shiftUp: 0.140, shiftDown: 0.150, wP: 16.5, zP: 0.52, wR: 13.4, zR: 0.46, wH: 14.8, zH: 0.52 },
+    rally_e30:        { cls: 'histRwd', layout: 'fr', drive: 'rwd', m: 1060, Iz: 1820, a: 1.24, b: 1.32, h: 0.47, tw: 1.60, power: 230000, fMax: 10400, splitV: 0.00, rollV: 0.57, rearGrip: 1.04, lsdC: 0.00, lsdV: 0.00, lsdH: 0.62, lsdHPow: 0.70, lsdHCoast: 0.24, turbo: 0.00, aero: 0.12, lenkGrad: 34, topSpeedMs: 54, bremsG: 1.24, bremsVorn: 0.62, gears: [3.22, 2.28, 1.68, 1.26, 0.96], redline: 8600, limiterRpm: 8460, maxDownshiftRpm: 8300, rpmPeakT: 6400, rpmPeakP: 7900, shiftUp: 0.140, shiftDown: 0.150, wH: 12.2, zH: 0.52 },
     rally_porsche911: { cls: 'histRwd', layout: 'rr', drive: 'rwd', m: 980,  Iz: 1480, a: 1.34, b: 0.93, h: 0.45, tw: 1.62, power: 225000, fMax: 10600, splitV: 0.00, rollV: 0.48, rearGrip: 0.99, lsdC: 0.00, lsdV: 0.00, lsdH: 0.64, lsdHPow: 0.72, lsdHCoast: 0.28, turbo: 0.00, aero: 0.14, lenkGrad: 34, topSpeedMs: 53, bremsG: 1.24, bremsVorn: 0.58, gears: [3.10, 2.16, 1.56, 1.17, 0.89], redline: 8000, limiterRpm: 7860, maxDownshiftRpm: 7700, rpmPeakT: 5700, rpmPeakP: 7200, shiftUp: 0.155, shiftDown: 0.165 },
     rally_r5turbo:    { cls: 'histRwd', layout: 'mr', drive: 'rwd', m: 970,  Iz: 1380, a: 1.30, b: 1.13, h: 0.49, tw: 1.66, power: 222000, fMax: 10200, splitV: 0.00, rollV: 0.50, rearGrip: 1.01, lsdC: 0.00, lsdV: 0.00, lsdH: 0.60, lsdHPow: 0.68, lsdHCoast: 0.26, turbo: 0.42, aero: 0.10, lenkGrad: 35, topSpeedMs: 52, bremsG: 1.20, bremsVorn: 0.60, gears: [3.08, 2.18, 1.58, 1.19, 0.91], redline: 7800, limiterRpm: 7660, maxDownshiftRpm: 7500, rpmPeakT: 5000, rpmPeakP: 6800, shiftUp: 0.150, shiftDown: 0.160, induction: 'turboLag' },
-    rally_alpine:     { cls: 'histRwd', layout: 'rr', drive: 'rwd', m: 710,  Iz: 960,  a: 1.24, b: 0.94, h: 0.43, tw: 1.48, power: 138000, fMax: 8000,  splitV: 0.00, rollV: 0.48, rearGrip: 1.00, lsdC: 0.00, lsdV: 0.00, lsdH: 0.56, lsdHPow: 0.64, lsdHCoast: 0.28, turbo: 0.00, aero: 0.05, lenkGrad: 35, topSpeedMs: 47, bremsG: 1.16, bremsVorn: 0.59, gears: [3.18, 2.22, 1.60, 1.20, 0.92], redline: 7800, limiterRpm: 7660, maxDownshiftRpm: 7500, rpmPeakT: 5400, rpmPeakP: 6900, shiftUp: 0.165, shiftDown: 0.175, wP: 16.0, zP: 0.46, wR: 13.0, zR: 0.40, wH: 14.5, zH: 0.46 },
-    rally_fulvia:     { cls: 'histFwd', drive: 'fwd', m: 825,  Iz: 1140, a: 1.02, b: 1.31, h: 0.46, tw: 1.46, power: 120000, fMax: 7400,  splitV: 1.00, rollV: 0.54, rearGrip: 0.99, lsdC: 0.00, lsdV: 0.56, lsdVPow: 0.64, lsdVCoast: 0.11, lsdH: 0.00, turbo: 0.00, aero: 0.04, lenkGrad: 33, topSpeedMs: 45, bremsG: 1.15, bremsVorn: 0.66, gears: [3.20, 2.24, 1.62, 1.22, 0.94], redline: 8000, limiterRpm: 7860, maxDownshiftRpm: 7700, shiftUp: 0.160, shiftDown: 0.168, wP: 17.6, zP: 0.49, wR: 14.5, zR: 0.45, wH: 16.2, zH: 0.49 },
-    rally_mini:       { cls: 'histFwd', drive: 'fwd', m: 680,  Iz: 790,  a: 0.90, b: 1.14, h: 0.43, tw: 1.38, power: 100000, fMax: 6600,  splitV: 1.00, rollV: 0.55, rearGrip: 0.99, lsdC: 0.00, lsdV: 0.60, lsdVPow: 0.68, lsdVCoast: 0.10, lsdH: 0.00, turbo: 0.00, aero: 0.04, lenkGrad: 35, topSpeedMs: 43, bremsG: 1.15, bremsVorn: 0.67, gears: [3.08, 2.04, 1.38, 0.98], redline: 7800, limiterRpm: 7660, maxDownshiftRpm: 7500, rpmPeakT: 5400, rpmPeakP: 6900, shiftUp: 0.180, shiftDown: 0.185, wP: 19.8, zP: 0.46, wR: 16.4, zR: 0.42, wH: 18.2, zH: 0.46 },
+    rally_alpine:     { cls: 'histRwd', layout: 'rr', drive: 'rwd', m: 710,  Iz: 960,  a: 1.24, b: 0.94, h: 0.43, tw: 1.48, power: 138000, fMax: 8000,  splitV: 0.00, rollV: 0.48, rearGrip: 1.00, lsdC: 0.00, lsdV: 0.00, lsdH: 0.56, lsdHPow: 0.64, lsdHCoast: 0.28, turbo: 0.00, aero: 0.05, lenkGrad: 35, topSpeedMs: 47, bremsG: 1.16, bremsVorn: 0.59, gears: [3.18, 2.22, 1.60, 1.20, 0.92], redline: 7800, limiterRpm: 7660, maxDownshiftRpm: 7500, rpmPeakT: 5400, rpmPeakP: 6900, shiftUp: 0.165, shiftDown: 0.175, wH: 12.0, zH: 0.46 },
+    rally_fulvia:     { cls: 'histFwd', drive: 'fwd', m: 825,  Iz: 1140, a: 0.94, b: 1.39, h: 0.46, tw: 1.46, power: 120000, fMax: 7400,  splitV: 1.00, rollV: 0.54, rearGrip: 1.04, lsdC: 0.00, lsdV: 0.56, lsdVPow: 0.64, lsdVCoast: 0.11, lsdH: 0.00, turbo: 0.00, aero: 0.04, lenkGrad: 33, topSpeedMs: 45, bremsG: 1.15, bremsVorn: 0.66, gears: [3.20, 2.24, 1.62, 1.22, 0.94], redline: 8000, limiterRpm: 7860, maxDownshiftRpm: 7700, shiftUp: 0.160, shiftDown: 0.168, wH: 13.0, zH: 0.49 },
+    rally_mini:       { cls: 'histFwd', drive: 'fwd', m: 680,  Iz: 790,  a: 0.82, b: 1.22, h: 0.43, tw: 1.38, power: 100000, fMax: 6600,  splitV: 1.00, rollV: 0.55, rearGrip: 1.04, lsdC: 0.00, lsdV: 0.60, lsdVPow: 0.68, lsdVCoast: 0.10, lsdH: 0.00, turbo: 0.00, aero: 0.04, lenkGrad: 35, topSpeedMs: 43, bremsG: 1.15, bremsVorn: 0.67, gears: [3.08, 2.04, 1.38, 0.98], redline: 7800, limiterRpm: 7660, maxDownshiftRpm: 7500, rpmPeakT: 5400, rpmPeakP: 6900, shiftUp: 0.180, shiftDown: 0.185, wH: 14.4, zH: 0.50 },
     fmccentre04:      { cls: 'groupA',  drive: 'awd', m: 1230, Iz: 1960, a: 1.24, b: 1.38, h: 0.52, tw: 1.66, power: 248000, fMax: 11800, splitV: 0.42, rollV: 0.54, rearGrip: 1.01, lsdC: 0.58, lsdV: 0.34, lsdH: 0.48, turbo: 0.24, aero: 0.20, lenkGrad: 31, topSpeedMs: 55, bremsG: 1.26, bremsVorn: 0.63, redline: 7600, limiterRpm: 7460, maxDownshiftRpm: 7340, shiftUp: 0.085, shiftDown: 0.092 },
     saxxon:           { cls: 'groupA',  drive: 'awd', m: 1080, Iz: 1680, a: 1.15, b: 1.32, h: 0.50, tw: 1.60, power: 218000, fMax: 10700, splitV: 0.44, rollV: 0.54, rearGrip: 1.01, lsdC: 0.58, lsdV: 0.34, lsdH: 0.46, turbo: 0.22, aero: 0.16, lenkGrad: 33, topSpeedMs: 52, bremsG: 1.22, bremsVorn: 0.64, redline: 7600, limiterRpm: 7460, maxDownshiftRpm: 7340, shiftUp: 0.085, shiftDown: 0.092 },
     default:          { cls: 'groupA',  drive: 'awd', m: 1200, Iz: 1880, a: 1.20, b: 1.36, h: 0.51, tw: 1.64, power: 238000, fMax: 11300, splitV: 0.42, rollV: 0.54, rearGrip: 1.01, lsdC: 0.58, lsdV: 0.34, lsdH: 0.48, turbo: 0.24, aero: 0.18, lenkGrad: 32, topSpeedMs: 54, bremsG: 1.24, bremsVorn: 0.63, redline: 7600, limiterRpm: 7460, maxDownshiftRpm: 7340, shiftUp: 0.085, shiftDown: 0.092 },
   };
+  // v2.0.15: Federweg nach oben in m (vorn, hinten), wo der Radlauf des Modells weniger Platz laesst als die Klasse vorsieht: das Rad
+  // taucht beim Einfedern in den Kotfluegel, es kommt nicht aussen durch das Blech.
+  const VF_RALLYE_HUB = {
+    rally_alpine: [0.105, 0.080], rally_escort1800: [0.105, 0.080], rally_porsche911: [0.095, 0.080], rally_evo6: [0.095, 0.082], rally_celica: [0.095, 0.110],
+    rally_e30: [0.105, 0.095], rally_quattro: [0.110, 0.095], rally_r5turbo: [0.095, 0.105], rally_s4: [0.095, 0.095], rally_stratos: [0.105, 0.095],
+  };
   Object.keys(VF_RALLYE_CAR_SPECS).forEach((id) => {
     const sp = VF_RALLYE_CAR_SPECS[id];
+    if (VF_RALLYE_HUB[id]) { sp.hubEV = VF_RALLYE_HUB[id][0]; sp.hubEH = VF_RALLYE_HUB[id][1]; }
     const base = VF_RALLYE_CLASSES[sp.cls || 'groupA'] || VF_RALLYE_CLASSES.groupA;
     Object.keys(base).forEach((k) => {
       if (sp[k] === undefined) sp[k] = Array.isArray(base[k]) ? base[k].slice() : base[k];
@@ -306,6 +322,7 @@
       selfAlign: vfRallyeMixNum(a.selfAlign, b.selfAlign, t), bumpAmp: vfRallyeMixNum(a.bumpAmp, b.bumpAmp, t),
       looseSlipX: vfRallyeMixNum(a.looseSlipX || 1.0, b.looseSlipX || 1.0, t),
       rutPull: vfRallyeMixNum(a.rutPull || 0, b.rutPull || 0, t),
+      grabY: vfRallyeMixNum(a.grabY || 0, b.grabY || 0, t), grabX: vfRallyeMixNum(a.grabX || 0, b.grabX || 0, t),
       roadCol: vfRallyeMixCol(a.roadCol, b.roadCol, t), rutCol: vfRallyeMixCol(a.rutCol, b.rutCol, t),
       edgeCol: vfRallyeMixCol(a.edgeCol, b.edgeCol, t), vergeCol: vfRallyeMixCol(a.vergeCol, b.vergeCol, t),
       hillCol: vfRallyeMixCol(a.hillCol, b.hillCol, t), fogCol: vfRallyeMixCol(a.fogCol, b.fogCol, t),
@@ -639,6 +656,22 @@
     return R;
   }
 
+  // v2.0.15: Zuschlag zum Laengsprofil in Welt-Einheiten: lange Bodenwellen (11 bis 25 m, je Belag) und richtige Kuppen. Bis v2.0.12
+  // nahm eine angesagte Kuppe bei 110 km/h nur die halbe Last vom Auto; jetzt hebt es dort ab etwa 85 km/h ab. Nur aus Startwert
+  // und Ort gerechnet (eigener Zufall): der Verlauf der Etappe und R.rng bleiben, wie sie waren.
+  function vfRallyeProfilPlus(R, s, wellen) {
+    if (R.glatt) return 0;
+    const an = vfRallyeSmooth((s - 45) / 35), sd = (R.seed || 1) & 0xffff;
+    if (an <= 0) return 0;
+    let z = wellen * ((2 * vfRallyeWN(s / 9.5 + sd, 7.5) - 1) + 0.8 * (2 * vfRallyeWN(s / 6.1 + sd + 401, 11.5) - 1));
+    const K = R.kuppen;
+    if (K) for (let i = K.length - 1; i >= 0; i--) {
+      const u = Math.abs(s - K[i].s) / K[i].l;
+      if (u < 1) z += K[i].h * 0.5 * (1 + Math.cos(Math.PI * u));
+      if (s - K[i].s > 60) break;
+    }
+    return z * an * VF_RALLYE_MASSSTAB;
+  }
   function vfRallyeVorausBauen(R, zielS_m) {
     const stepM = VF_RALLYE_DS / VF_RALLYE_MASSSTAB;
     while (R.curS < zielS_m) {
@@ -652,6 +685,12 @@
         vfRallyeQueueFuellen(R);
         R.curSeg = R.segQueue.shift();
         R.curStepInSeg = 0;
+        // v2.0.15: Sprungkuppe in der Mitte des angesagten Stuecks (auf der Geraden hoeher als in der Kurve)
+        if (R.curSeg.zPeak && R.curS > 60) {
+          // Sie beginnt nie vor dem Stueck: die Punkte davor stehen schon, sonst bliebe dort eine Stufe in der Strasse.
+          const h = vfRallyeHash2(R.pts.length, (R.seed || 1) & 0xffff), kurve = !!R.curSeg.kappaPeak, l = kurve ? 13.5 : 14;
+          (R.kuppen || (R.kuppen = [])).push({ s: R.curS + Math.max(R.curSeg.steps * stepM * 0.5, l), h: kurve ? 0.34 + 0.18 * h : 0.55 + 0.35 * h, l });
+        }
       }
       const sg = R.curSeg, t = (R.curStepInSeg + 0.5) / sg.steps;
       const e = Math.sin(Math.PI * Math.pow(t, sg.blendPow || 1.0));
@@ -675,8 +714,9 @@
 
       const fx = Math.sin(R.curH), fy = -Math.cos(R.curH);
       const nx = -fy, ny = fx;   // rechte Normale (gleich wie vfGelHz / vfLage)
+      const wA = VF_RALLYE_SURFACES[sA].well || 0, wB = VF_RALLYE_SURFACES[sB].well || 0;
       const pt = {
-        x: R.curX, y: R.curY, z: R.curZ,
+        x: R.curX, y: R.curY, z: R.curZ + vfRallyeProfilPlus(R, R.curS, wA + (wB - wA) * blend),
         h: R.curH * 180 / Math.PI,
         fx, fy, nx, ny,
         pitch: Math.atan(R.curGrade),
@@ -685,6 +725,9 @@
         s: R.curS,
         surfA: sA, surfB: sB, blend,
       };
+      // Steigung am Stuetzpunkt samt Zuschlag (Mitte aus dem Stueck davor und dem Grundprofil danach)
+      const pV = R.pts[R.pts.length - 1];
+      if (pV) pt.pitch = Math.atan(R.curGrade * 0.5 + (pt.z - pV.z) * 0.5 / VF_RALLYE_DS);
       R.pts.push(pt);
       R.curH += R.curKappa * VF_RALLYE_DS;
       const fxN = Math.sin(R.curH), fyN = -Math.cos(R.curH);
@@ -1305,11 +1348,12 @@
   }
 
   function vfRallyeResInit(gl, qual) {
-    let prog = null;
-    try { prog = vfRallyeTerrainProg(gl, !!qual); }
+    let prog = vfU3RallyeStart(gl);   // v2.0.8 (Ultra): 60t-ultra-rallye.js, braucht nur die Eisrisse
+    const neu = !!prog;
+    if (!prog) try { prog = vfRallyeTerrainProg(gl, !!qual); }
     catch (e) { prog = vfRallyeTerrainProg(gl, false); }
     const aniso = qual ? 8 : 4;
-    const loadPair = (base, albPh) => ({
+    const loadPair = (base, albPh) => neu ? { alb: null, nrm: null } : ({
       alb: vfRallyeWebpTexLaden(gl, VF_RALLYE_TEX_PFAD + base + '.webp', true, true, null, { placeholder: albPh, aniso }),
       nrm: vfRallyeWebpTexLaden(gl, VF_RALLYE_TEX_PFAD + base + '_n.webp', true, true, null, { placeholder: [128, 128, 255, 128], aniso }),
     });
@@ -1328,6 +1372,7 @@
       texWiese,
       texFels,
       texKies: texSurf[1].alb,
+      texEis: neu ? vfRallyeWebpTexLaden(gl, VF_RALLYE_TEX_PFAD + 'eis.webp', true, true, null, { placeholder: [140, 180, 208, 255], aniso }) : null,
       texBaum: vfRallyeWebpTexLaden(gl, 'img/baeume/lowpoly/baum.webp', false, true),
     };
   }
@@ -1483,6 +1528,20 @@
       vfRallyeBoxM(arr, px, py, pz, xx, xy, xz, yx, yy, yz, zx, zy, zz, 0, 0.48, 0, 0.074, 0.07, 0.074, [0.90, 0.15, 0.13], [0.90, 0.15, 0.13]);
     }
   }
+  // Stehende Poller eines Abschnitts als fester Puffer; liefert die Zahl der Ecken.
+  function vfRallyePollerPuffer(gl, ch) {
+    const L = ch.poller; let n = 0;
+    for (let i = 0; i < L.length; i++) if (!L[i].hit) n++;
+    if (ch.polStand === n) return ch.polN;
+    const v = [];
+    for (let i = 0; i < L.length; i++) if (!L[i].hit) vfRallyePollerMeshAdd(v, L[i]);
+    ch.polStand = n; ch.polN = v.length / 6;
+    if (!ch.polN) return 0;
+    if (!ch.polBuf) ch.polBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, ch.polBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW);
+    return ch.polN;
+  }
   function vfRallyeBandMeshAdd(arr, nodes, phase) {
     if (!nodes || nodes.length < 2) return;
     const hw = 0.075;
@@ -1576,7 +1635,12 @@
     }
   }
 
-  function vfRallyeChunkBauen(R, gl, cid) {
+  // BESTELLT (22.12.2026): "Es sollte trotzdem noch flüssig laufen." v2.0.8: Abschnitte und Landkacheln entstehen in kleinen
+  // Schritten (Generatoren). So baut die Fahrt den naechsten Abschnitt im Voraus ueber viele Bilder verteilt (vfRallyeVorausSchritt)
+  // statt bis zu 70 ms in einem einzigen Bild. Das Ergebnis ist dasselbe.
+  function vfRallyeFertig(g) { let r; do r = g.next(); while (!r.done); return r.value; }
+  function vfRallyeChunkBauen(R, gl, cid) { return vfRallyeFertig(vfRallyeChunkSchritte(R, gl, cid)); }
+  function* vfRallyeChunkSchritte(R, gl, cid) {
     const i0 = cid * VF_RALLYE_CHUNK_N;
     const i1 = (cid + 1) * VF_RALLYE_CHUNK_N;
     vfRallyeVorausBauen(R, (i1 + 10) * VF_RALLYE_DS_M);
@@ -1611,6 +1675,7 @@
       const sB = VF_RALLYE_SURFACES[p.surfB] || sA;
       const mix = vfRallyeSurfMix(sA, sB, p.blend);
       rows.push({ verts: vfRallyeRowVerts(p, sA, sB, p.blend, chSAObj, chSBObj), p, mix });
+      if ((i & 3) === 3) yield;
     }
     const cols = rows[0].verts.length;
     // Grob-Normalen aus benachbarten Gitterpunkten berechnen (ergibt plastische Huegel & Graeben).
@@ -1627,6 +1692,7 @@
         const nl = Math.hypot(nx, ny, nz) || 1;
         rv[c].nx = nx / nl; rv[c].ny = ny / nl; rv[c].nz = nz / nl;
       }
+      if ((r & 7) === 7) yield;
     }
 
     const vLen = (rows.length - 1) * (cols - 1) * 6 * VF_RALLYE_TER_FLOATS;
@@ -1648,20 +1714,21 @@
         pushV(A); pushV(B); pushV(C);
         pushV(A); pushV(C); pushV(D);
       }
+      if ((r & 7) === 7) yield;
     }
-    const terBuf = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, terBuf);
-    gl.bufferData(gl.ARRAY_BUFFER, tArr, gl.STATIC_DRAW);
 
     // Sicherstellen, dass kuenftige Kehren innerhalb des Umkreises bekannt sind, bevor Props/Baeume geprueft werden.
     let guardIt = 0;
     while (R.curY >= minY - 90 && guardIt++ < 80) {
       vfRallyeVorausBauen(R, R.curS + 120);
+      yield;
     }
     const chunkSegs = vfRallyeCollectSegs(R.pts, minX - 80, maxX + 80, minY - 80, maxY + 80);
 
     // Statische Deko-Props (Felsen & Leitplanken), dynamische Poller & Flatterbaender + Low-Poly-Baeume
     const propVerts = [], baumVerts = [], poller = [], baender = [];
+    const foto = vfU3RallyeFoto(R), baeume = [], felsVerts = [];   // v2.0.8 (Ultra): Fotobaeume und Findlinge
+    const neuLicht = !!(R.res && R.res.prog && R.res.prog.u3 && vfU3FarbProg(gl));   // v2.0.8 (Ultra): Leitplanken mit Profil
     const bandBau = { '-1': null, '1': null };
     const bandFlush = (sgStr) => {
       const cur = bandBau[sgStr];
@@ -1695,6 +1762,7 @@
     const qualMul = (typeof VF !== 'undefined' && VF && VF.ultra) ? 1.0 : (VF && VF.grafik ? 0.80 : 0.52);
 
     for (let r = 0; r < rows.length - 1; r++) {
+      yield;
       const rw = rows[r], nw = rows[r + 1];
       const p0 = rw.p, p1 = nw.p, m = rw.mix;
       const gIdx = i0 + r;
@@ -1713,7 +1781,8 @@
           const y0 = vfRallyeProfilZ(p0, qOff, x0, z0, m);
           const y1 = vfRallyeProfilZ(p1, qOff, x1, z1, nw.mix);
           const railCol = eng && r % 2 === 0 ? [0.85, 0.20, 0.16] : [0.76, 0.78, 0.80];
-          vfRallyeQuad6(propVerts, [x0, y0 + 0.45, z0], [x1, y1 + 0.45, z1], [x1, y1 + 1.15, z1], [x0, y0 + 1.15, z0], railCol);
+          if (neuLicht) vfU3Planke(propVerts, x0, y0, z0, x1, y1, z1, -sg * p0.nx, -sg * p0.ny, 0.45, 1.15, 0.15, eng && r % 2 === 0 ? [0.62, 0.10, 0.08] : null);
+          else vfRallyeQuad6(propVerts, [x0, y0 + 0.45, z0], [x1, y1 + 0.45, z1], [x1, y1 + 1.15, z1], [x0, y0 + 1.15, z0], railCol);
           if (r % 3 === 0) vfRallyeBox6(propVerts, x0, y0, z0, p0.fx, p0.fy, p0.nx, p0.ny, 0.12, 0.12, 0.60, [0.35, 0.36, 0.38], [0.30, 0.31, 0.33]);
         }
       }
@@ -1780,7 +1849,8 @@
         const ls = vfRallyeLandSample(R, rx, rz, chunkSegs);
         if (ls.eMin >= 3.8 + rSz) {
           const rCol = m.snowBank > 0.5 ? [0.46, 0.50, 0.56] : [0.44, 0.43, 0.40];
-          vfRallyeRock6(propVerts, rx, ls.y, rz, rSz, rCol);
+          if (R.res && R.res.prog && R.res.prog.u3) vfU3FelsAdd(felsVerts, rx, ls.y, rz, rSz, m.snowBank, rng);
+          else vfRallyeRock6(propVerts, rx, ls.y, rz, rSz, rCol);
         }
       }
       // Gestreamte Low-Poly-Baeume sicher ausserhalb ALLER Strassensegmente (eMin >= 6.0)
@@ -1800,12 +1870,18 @@
             Math.min(1, m.treeTint[1] * shade + m.snowBank * 0.10),
             Math.min(1, m.treeTint[2] * shade + m.snowBank * 0.12),
           ];
-          vfRallyeBaumAdd(baumVerts, tx, ls.y, tz, breite, hoehe, fichte, tc);
+          if (foto) { vfU3RallyeBaum(baeume, tx, ls.y, tz, hoehe, fichte, m.snowBank, ls.eMin, rng); if (rng() < 0.45) { const bx = tx + (rng() - 0.5) * 9, bz = tz + (rng() - 0.5) * 9, lb = vfRallyeLandSample(R, bx, bz, chunkSegs); if (lb.eMin >= 4.5) vfU3RallyeBusch(baeume, bx, lb.y, bz, m.snowBank, rng); } }
+          else vfRallyeBaumAdd(baumVerts, tx, ls.y, tz, breite, hoehe, fichte, tc);
         }
       }
     }
     bandFlush('-1'); bandFlush('1');
+    if (baeume.length) yield* vfU3BaumLichtSchritte(baeume);
 
+    // Alle Puffer in einem Schritt: ein abgebrochener Bau laesst so nichts auf der Karte zurueck.
+    const terBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, terBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, tArr, gl.STATIC_DRAW);
     let propBuf = null, propN = 0;
     if (propVerts.length) {
       propBuf = gl.createBuffer();
@@ -1820,11 +1896,14 @@
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(baumVerts), gl.STATIC_DRAW);
       baumN = baumVerts.length / 8;
     }
-    return { cid, minX, maxX, minY, maxY, surfA: chSurfA, surfB: chSurfB, minSnow, maxSnow, terBuf, terN: vLen / VF_RALLYE_TER_FLOATS, propBuf, propN, baumBuf, baumN, poller, baender };
+    let felsBuf = null;
+    if (felsVerts.length) { felsBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, felsBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(felsVerts), gl.STATIC_DRAW); }
+    return { cid, minX, maxX, minY, maxY, b: vfU3RallyeKasten(tArr, vLen), surfA: chSurfA, surfB: chSurfB, minSnow, maxSnow, terBuf, terN: vLen / VF_RALLYE_TER_FLOATS, propBuf, propN, baumBuf, baumN, poller, baender, baeume, felsBuf, felsN: felsVerts.length / VF_RALLYE_TER_FLOATS };
   }
 
   // Welt-Raum-Terrain-Kachel (64x64 u, 20x20 Zellen, Halo-Normalen fuer nahtlose Kachelgrenzen).
-  function vfRallyeLandTileVerts(R, tx, ty) {
+  function vfRallyeLandTileVerts(R, tx, ty) { return vfRallyeFertig(vfRallyeLandTileSchritte(R, tx, ty)); }
+  function* vfRallyeLandTileSchritte(R, tx, ty) {
     const N = VF_RALLYE_LAND_N, sz = VF_RALLYE_LAND_SZ, cell = sz / N;
     const x0 = tx * sz, y0 = ty * sz, x1 = x0 + sz, y1 = y0 + sz;
     const segs = vfRallyeCollectSegs(R.pts, x0 - VF_RALLYE_LAND_INF, x1 + VF_RALLYE_LAND_INF, y0 - VF_RALLYE_LAND_INF, y1 + VF_RALLYE_LAND_INF);
@@ -1838,6 +1917,7 @@
         v.nx = 0; v.ny = 1; v.nz = 0;
         grid[(gz + 1) * stride + (gx + 1)] = v;
       }
+      yield;
     }
     for (let gz = 0; gz <= N; gz++) {
       for (let gx = 0; gx <= N; gx++) {
@@ -1875,90 +1955,116 @@
         if (Math.max(A.eMin, B.eMin, C.eMin) >= 1.2) { pushV(A); pushV(B); pushV(C); }
         if (Math.max(A.eMin, C.eMin, D.eMin) >= 1.2) { pushV(A); pushV(C); pushV(D); }
       }
+      if ((gz & 3) === 3) yield;
     }
     return new Float32Array(verts);
   }
 
-  function vfRallyeLandTileBauen(R, gl, tx, ty) {
-    const arr = vfRallyeLandTileVerts(R, tx, ty);
-    if (!arr.length) return { tx, ty, buf: null, n: 0 };
+  function vfRallyeLandTileBauen(R, gl, tx, ty) { return vfRallyeLandTilePuffer(gl, tx, ty, vfRallyeLandTileVerts(R, tx, ty)); }
+  function vfRallyeLandTilePuffer(gl, tx, ty, arr) {
+    if (!arr.length) return { tx, ty, buf: null, n: 0, b: null };
     const buf = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, buf);
     gl.bufferData(gl.ARRAY_BUFFER, arr, gl.STATIC_DRAW);
-    return { tx, ty, buf, n: arr.length / VF_RALLYE_TER_FLOATS };
+    return { tx, ty, buf, n: arr.length / VF_RALLYE_TER_FLOATS, b: vfU3RallyeKasten(arr, arr.length) };
+  }
+  function vfRallyeChunkFrei(gl, ch) { for (const b of [ch.terBuf, ch.propBuf, ch.baumBuf, ch.felsBuf, ch.polBuf]) if (b) gl.deleteBuffer(b); }
+  // Landkacheln rund um einen Abschnitt: fn(tx, ty, Schluessel).
+  function vfRallyeKachelnVon(ch, fn) {
+    const pad = VF_RALLYE_LAND_PAD, sz = VF_RALLYE_LAND_SZ;
+    const tx0 = Math.floor((ch.minX - pad) / sz), tx1 = Math.floor((ch.maxX + pad) / sz);
+    const ty0 = Math.floor((ch.minY - pad) / sz), ty1 = Math.floor((ch.maxY + pad) / sz);
+    for (let ty = ty0; ty <= ty1; ty++) for (let tx = tx0; tx <= tx1; tx++) fn(tx, ty, tx + ',' + ty);
+  }
+  // Kausal-Garantie: Vorausbauen bis weit hinter alle aktiven Landschafts-Kacheln (keine spaeteren Kehren tauchen nachtraeglich auf).
+  function* vfRallyeWeitSchritte(R, minY) {
+    const needY = Math.floor((minY - VF_RALLYE_LAND_PAD) / VF_RALLYE_LAND_SZ) * VF_RALLYE_LAND_SZ - (VF_RALLYE_LAND_INF + 5);
+    let guardIt = 0;
+    while (R.curY >= needY && guardIt++ < 80) { vfRallyeVorausBauen(R, R.curS + 140); yield; }
+  }
+  // Der Abschnitt hinter dem letzten sichtbaren, samt seinen Landkacheln: fertig, bevor er gebraucht wird.
+  const VF_RALLYE_BAU_MS = 2;   // Rechenzeit je Bild
+  function* vfRallyeVorausSchritte(R, gl, B) {
+    B.ch = yield* vfRallyeChunkSchritte(R, gl, B.cid);
+    if (!B.ch) return;
+    yield* vfRallyeWeitSchritte(R, B.ch.minY);
+    const L = [];
+    vfRallyeKachelnVon(B.ch, (tx, ty, key) => { if (!R.landTiles.has(key)) L.push([tx, ty, key]); });
+    for (const [tx, ty, key] of L) { const arr = yield* vfRallyeLandTileSchritte(R, tx, ty); B.kacheln.set(key, vfRallyeLandTilePuffer(gl, tx, ty, arr)); yield; }
+  }
+  function vfRallyeVorausSchritt(R, gl, cid, weg) {
+    const t0 = performance.now();
+    if (t0 - (R.bauAb || 0) < 4) return;   // Spiegel und Spiegelbilder zeichnen im selben Bild noch einmal
+    let B = R.bau;
+    if (!B) { B = R.bau = { cid, gl, ch: null, kacheln: new Map(), fertig: false, g: null }; B.g = vfRallyeVorausSchritte(R, gl, B); }
+    if (!B.fertig) {
+      // Kommt der Bau nicht nach (langsames Geraet, hohes Tempo), bekommt er mehr Zeit.
+      const ms = VF_RALLYE_BAU_MS * (B.cid < cid ? 4 : weg > 0.7 ? 2 : 1);
+      do { if (B.g.next().done) { B.fertig = true; break; } } while (performance.now() - t0 < ms);
+    }
+    R.bauAb = performance.now();
+  }
+  function vfRallyeBauWeg(R) {
+    const B = R.bau; R.bau = null;
+    if (!B || !B.gl || B.gl.isContextLost()) return;
+    if (B.ch) vfRallyeChunkFrei(B.gl, B.ch);
+    B.kacheln.forEach((lt) => { if (lt.buf) B.gl.deleteBuffer(lt.buf); });
   }
 
-  function vfRallyeChunksAktualisieren(R, gl) {
+  // sanft (waehrend der Fahrt): der naechste Abschnitt entsteht im Voraus in kleinen Schritten. Sonst alles Fehlende sofort.
+  function vfRallyeChunksAktualisieren(R, gl, sanft) {
     if (!R.landTiles) R.landTiles = new Map();
     const cidNow = Math.floor((R.idx || 0) / VF_RALLYE_CHUNK_N);
     const keepLo = Math.max(0, cidNow - VF_RALLYE_CHUNKS_HINTEN);
     const keepHi = cidNow + VF_RALLYE_CHUNKS_VOR;
+    const anders = () => { R.u3Stand = (R.u3Stand || 0) + 1; };
     R.chunks.forEach((ch, key) => {
       if (key < keepLo || key > keepHi) {
-        if (gl && !gl.isContextLost()) {
-          if (ch.terBuf) gl.deleteBuffer(ch.terBuf);
-          if (ch.propBuf) gl.deleteBuffer(ch.propBuf);
-          if (ch.baumBuf) gl.deleteBuffer(ch.baumBuf);
-        }
-        R.chunks.delete(key);
+        if (gl && !gl.isContextLost()) vfRallyeChunkFrei(gl, ch);
+        R.chunks.delete(key); anders();
       }
     });
+    if (R.bau && (R.bau.cid < keepLo || R.bau.cid > keepHi + 1 || R.bau.gl !== gl)) vfRallyeBauWeg(R);
     for (let cid = keepLo; cid <= keepHi; cid++) {
-      if (!R.chunks.has(cid)) {
-        const ch = vfRallyeChunkBauen(R, gl, cid);
-        if (ch) R.chunks.set(cid, ch);
-      }
+      if (R.chunks.has(cid)) continue;
+      const B = R.bau && R.bau.cid === cid ? R.bau : null;
+      // Noch nicht fertig, aber weit weg: lieber ein paar Bilder spaeter zeigen als jetzt haengen.
+      if (B && !B.fertig && sanft && cid > keepHi - 2) continue;
+      if (B && !B.fertig) vfRallyeFertig(B.g);
+      const ch = B ? B.ch : vfRallyeChunkBauen(R, gl, cid);
+      if (B) { R.bau = null; B.kacheln.forEach((lt, key) => R.landTiles.set(key, lt)); }
+      if (ch) { R.chunks.set(cid, ch); anders(); }
     }
-    // Kausal-Garantie: Vorausbauen bis weit hinter alle aktiven Landschafts-Kacheln (keine spaeteren Kehren tauchen nachtraeglich auf).
-    let minActiveY = Infinity;
-    R.chunks.forEach((ch) => {
-      if (ch.minY < minActiveY) minActiveY = ch.minY;
-    });
-    if (minActiveY < Infinity) {
-      const minTileY = Math.floor((minActiveY - VF_RALLYE_LAND_PAD) / VF_RALLYE_LAND_SZ) * VF_RALLYE_LAND_SZ;
-      const needY = minTileY - (VF_RALLYE_LAND_INF + 5);
-      let guardIt = 0;
-      while (R.curY >= needY && guardIt++ < 80) {
-        vfRallyeVorausBauen(R, R.curS + 140);
-      }
-    }
-    // Welt-Terrain-Kacheln im Korridor rund um die aktiven Chunks verwalten.
-    const desired = new Set();
-    const pad = VF_RALLYE_LAND_PAD, sz = VF_RALLYE_LAND_SZ;
-    const keysToBuild = [];
-    R.chunks.forEach((ch) => {
-      const tx0 = Math.floor((ch.minX - pad) / sz);
-      const tx1 = Math.floor((ch.maxX + pad) / sz);
-      const ty0 = Math.floor((ch.minY - pad) / sz);
-      const ty1 = Math.floor((ch.maxY + pad) / sz);
-      for (let ty = ty0; ty <= ty1; ty++) {
-        for (let tx = tx0; tx <= tx1; tx++) {
-          const key = tx + ',' + ty;
-          if (!desired.has(key)) {
-            desired.add(key);
-            if (!R.landTiles.has(key)) keysToBuild.push([tx, ty, key]);
-          }
+    // Welt-Terrain-Kacheln im Korridor rund um die Abschnitte verwalten (nur wenn einer dazukam oder wegfiel).
+    if (R.landStand !== R.u3Stand) {
+      R.landStand = R.u3Stand;
+      let minActiveY = Infinity;
+      R.chunks.forEach((ch) => { if (ch.minY < minActiveY) minActiveY = ch.minY; });
+      if (minActiveY < Infinity) vfRallyeFertig(vfRallyeWeitSchritte(R, minActiveY));
+      const desired = new Set(), keysToBuild = [];
+      R.chunks.forEach((ch) => vfRallyeKachelnVon(ch, (tx, ty, key) => {
+        if (desired.has(key)) return;
+        desired.add(key);
+        if (!R.landTiles.has(key)) keysToBuild.push([tx, ty, key]);
+      }));
+      if (R.bau && R.bau.ch) vfRallyeKachelnVon(R.bau.ch, (tx, ty, key) => desired.add(key));   // braucht der naechste Abschnitt noch
+      R.landTiles.forEach((lt, key) => {
+        if (!desired.has(key)) {
+          if (gl && !gl.isContextLost() && lt.buf) gl.deleteBuffer(lt.buf);
+          R.landTiles.delete(key);
         }
-      }
-    });
-    R.landTiles.forEach((lt, key) => {
-      if (!desired.has(key)) {
-        if (gl && !gl.isContextLost() && lt.buf) gl.deleteBuffer(lt.buf);
-        R.landTiles.delete(key);
-      }
-    });
-    for (let i = 0; i < keysToBuild.length; i++) {
-      const kt = keysToBuild[i];
-      R.landTiles.set(kt[2], vfRallyeLandTileBauen(R, gl, kt[0], kt[1]));
+      });
+      for (const [tx, ty, key] of keysToBuild) R.landTiles.set(key, vfRallyeLandTileBauen(R, gl, tx, ty));
     }
+    if (sanft && gl) vfRallyeVorausSchritt(R, gl, keepHi + 1, (R.idx || 0) / VF_RALLYE_CHUNK_N - cidNow);
   }
 
   function vfRallyeMalen(gl, pv, auge) {
     const R = typeof VF !== 'undefined' && VF ? VF.rallye : null;
     if (!R) return;
     if (!R.res || R.res.gl !== gl) R.res = vfRallyeResInit(gl, typeof VF !== 'undefined' && VF && VF.grafik);
-    vfRallyeChunksAktualisieren(R, gl);
-    const S = R.res, P = S.prog, u = P.u;
+    vfRallyeChunksAktualisieren(R, gl, true);
+    const S = R.res; let P = S.prog, u = P.u;
     const z = vfTz();
     const fog = R.fogCol || z.horizont;
     const dunst = VF.dunstF || fog;
@@ -1995,6 +2101,7 @@
       gl.activeTexture(gl.TEXTURE7);
       gl.bindTexture(gl.TEXTURE_2D, VF.schatte ? VF.schatte.tex : null);
     }
+    if (P.u3) vfU3RallyeBeginn(gl, P, S, auge, pv);   // v2.0.8 (Ultra): Licht und Kacheln
     const stride = VF_RALLYE_TER_FLOATS * 4;
     const bindTerAttribs = () => {
       gl.vertexAttribPointer(P.ap, 3, gl.FLOAT, false, stride, 0);
@@ -2005,23 +2112,20 @@
       gl.vertexAttribPointer(P.amt, 4, gl.FLOAT, false, stride, 52);
       gl.vertexAttribPointer(P.atg, 2, gl.FLOAT, false, stride, 68);
     };
-    const bindPair = (unitA, pair) => {
+    const bindPair = P.u3 ? () => {} : (unitA, pair) => {
       gl.activeTexture(gl.TEXTURE0 + unitA);
       gl.bindTexture(gl.TEXTURE_2D, pair.alb);
       gl.activeTexture(gl.TEXTURE0 + unitA + 1);
       gl.bindTexture(gl.TEXTURE_2D, pair.nrm);
     };
-    gl.enableVertexAttribArray(P.ap);
-    gl.enableVertexAttribArray(P.auv);
-    gl.enableVertexAttribArray(P.an);
-    gl.enableVertexAttribArray(P.ac);
-    gl.enableVertexAttribArray(P.asp);
-    gl.enableVertexAttribArray(P.amt);
-    gl.enableVertexAttribArray(P.atg);
+    const ecken = (an) => { for (const k of ['ap', 'auv', 'an', 'ac', 'asp', 'amt', 'atg']) if (an) gl.enableVertexAttribArray(P[k]); else gl.disableVertexAttribArray(P[k]); };
+    ecken(true);
+    // v2.0.14: Abschnitte und Kacheln ausserhalb des Bilds weglassen, von vorn nach hinten zeichnen
+    const eb = vfFrustumEbenen(pv);
     // 1a. Strassen- & Bankett-Chunks (jeweils exakt 2 aktive Belaege auf Units 0..3 + Wiese/Schnee auf 4..5)
     gl.uniform1f(u.uLandMode, 0.0);
     let lastA = -1, lastB = -1, lastLandKey = -1;
-    R.chunks.forEach((ch) => {
+    vfU3RallyeListe(R.chunks, eb, auge).forEach((ch) => {
       if (!ch.terBuf || !ch.terN) return;
       const sa = ch.surfA | 0, sb = ch.surfB | 0;
       const snowAll = (ch.minSnow || 0) >= 0.5;
@@ -2032,37 +2136,36 @@
       const snowSlot = snowAll ? 3.0 : (sa === 3 ? 1.0 : (sb === 3 ? 2.0 : ((sa === 4 || sb === 4) ? 4.0 : 0.0)));
       gl.uniform1f(u.uHasB, sa !== sb ? 1.0 : 0.0);
       gl.uniform1f(u.uSnowSlot, snowSlot);
+      if (P.u3) vfU3RallyeBelag(gl, P, S, sa, sb);
       gl.bindBuffer(gl.ARRAY_BUFFER, ch.terBuf);
       bindTerAttribs();
       gl.drawArrays(gl.TRIANGLES, 0, ch.terN);
     });
     // 1b. Welt-Raum-Gelaendekacheln (Fels auf 0..1, Schnee auf 2..3, Wiese auf 4..5 — einmal binden!)
     if (R.landTiles) {
+      if (P.land) { ecken(false); P = P.land; u = P.u; vfU3RallyeBeginn(gl, P, S, auge, pv); ecken(true); }   // v2.0.14: eigenes Programm (60v5-rallye-leicht.js)
       gl.uniform1f(u.uLandMode, 1.0);
       gl.uniform1f(u.uHasB, 1.0);
       gl.uniform1f(u.uSnowSlot, 0.0);
       bindPair(0, S.texFels);
       bindPair(2, S.texSurf[3]);
       bindPair(4, S.texWiese);
-      R.landTiles.forEach((lt) => {
+      vfU3RallyeListe(R.landTiles, eb, auge).forEach((lt) => {
         if (!lt.buf || !lt.n) return;
         gl.bindBuffer(gl.ARRAY_BUFFER, lt.buf);
         bindTerAttribs();
         gl.drawArrays(gl.TRIANGLES, 0, lt.n);
       });
+      if (P.u3) R.chunks.forEach((ch) => { if (!ch.felsBuf) return; gl.bindBuffer(gl.ARRAY_BUFFER, ch.felsBuf); bindTerAttribs(); gl.drawArrays(gl.TRIANGLES, 0, ch.felsN); });
     }
+    if (P.u3) vfU3RallyeEnde(gl);
     gl.activeTexture(gl.TEXTURE0);
-    gl.disableVertexAttribArray(P.ap);
-    gl.disableVertexAttribArray(P.auv);
-    gl.disableVertexAttribArray(P.an);
-    gl.disableVertexAttribArray(P.ac);
-    gl.disableVertexAttribArray(P.asp);
-    gl.disableVertexAttribArray(P.amt);
-    gl.disableVertexAttribArray(P.atg);
+    ecken(false);
 
     // 2. Deko-Props (Leitplanken, Schneepfosten, Kurven-Chevrons, Felsen) ueber VF.prog
     if (VF.prog) {
-      gl.useProgram(VF.prog);
+      const neu = P.u3 ? vfU3Farbe(gl, auge, 0.6) : null;   // v2.0.8 (Ultra): Planken, Pfosten und Band im selben Licht
+      if (!neu) gl.useProgram(VF.prog);
       if (!VF.loc) {
         VF.loc = {
           m: gl.getUniformLocation(VF.prog, 'm'), w: gl.getUniformLocation(VF.prog, 'w'),
@@ -2073,7 +2176,7 @@
           pv: new Float32Array(16), w16: new Float32Array(16),
         };
       }
-      const L = VF.loc;
+      const L = neu ? neu.loc : VF.loc;
       for (let i = 0; i < 16; i++) { L.pv[i] = pv[i]; L.w16[i] = VF_EINS[i]; }
       gl.uniformMatrix4fv(L.m, false, L.pv);
       gl.uniformMatrix4fv(L.w, false, L.w16);
@@ -2091,15 +2194,18 @@
         gl.vertexAttribPointer(L.c, 3, gl.FLOAT, false, 24, 12);
         gl.drawArrays(gl.TRIANGLES, 0, ch.propN);
       });
-      // Dynamische Poller (stehend & fliegend) + Flatterbaender (Streckenrand & am Auto) in einem Drawcall
+      // v2.0.8: stehende Poller je Abschnitt in einem festen Puffer (neu nur, wenn einer umgefahren wurde)
+      R.chunks.forEach((ch) => {
+        if (!ch.poller || !vfRallyePollerPuffer(gl, ch)) return;
+        gl.bindBuffer(gl.ARRAY_BUFFER, ch.polBuf);
+        gl.vertexAttribPointer(L.p, 3, gl.FLOAT, false, 24, 0);
+        gl.vertexAttribPointer(L.c, 3, gl.FLOAT, false, 24, 12);
+        gl.drawArrays(gl.TRIANGLES, 0, ch.polN);
+      });
+      // Fliegende Poller + Flatterbaender (Streckenrand & am Auto) in einem Drawcall
       const dynVerts = S.dynVerts || (S.dynVerts = []);
       dynVerts.length = 0;
       R.chunks.forEach((ch) => {
-        if (ch.poller) {
-          for (let i = 0; i < ch.poller.length; i++) {
-            if (!ch.poller[i].hit) vfRallyePollerMeshAdd(dynVerts, ch.poller[i]);
-          }
-        }
         if (ch.baender) {
           for (let i = 0; i < ch.baender.length; i++) vfRallyeBandMeshAdd(dynVerts, ch.baender[i].nodes, (R.timeS || 0) * 6 + i);
         }
@@ -2318,6 +2424,180 @@
     return false;
   }
 
+  // ============ v2.0.15: FAHRWERK UND BODEN (Feder, Daempfer, Anschlaege je Rad ueber dem echten Boden) ============
+  // BESTELLT: "rally handling auf Dirt Rally 1.0 niveau bringen inkl federung am auto".
+  // Bis v2.0.12 klebte das Auto an einer ueber vier Punkte gemittelten Ebene, die Federung war nur ein Filter auf die
+  // Beschleunigung, die Radlast kam aus einer Formel und die Unebenheit war ein Zufallswert je Bild. Jetzt hat der Aufbau Hub,
+  // Nicken und Wanken als eigene Bewegung in der Welt, jedes Rad hat seine eigene Hoehe, und die Radlast ist die Kraft, mit der
+  // der Reifen auf dem Boden steht. Ein Rad in der Luft hat keine Last und damit keinen Griff.
+
+  // Wertrauschen 0..1, Zelle 1 x 1, stetig mit stetiger Steigung.
+  function vfRallyeWN(x, y) {
+    const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy;
+    const ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
+    const a = vfRallyeHash2(ix, iy), b = vfRallyeHash2(ix + 1, iy), c = vfRallyeHash2(ix, iy + 1), d = vfRallyeHash2(ix + 1, iy + 1);
+    return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
+  }
+  // Unebenheit in m am Ort (s laengs, q quer, beide in m), Belag A nach B mit Anteil bl, ab = Anteil neben der Fahrbahn.
+  // Haengt nur vom Ort und vom Startwert der Etappe ab: das Hinterrad faehrt durch dasselbe Loch wie vorher das Vorderrad, und
+  // jede Bildrate sieht denselben Boden. Wellen (2,3 m und 0,9 m), Waschbrett (0,8 m, nur stellenweise), Steine, Schlagloecher.
+  function vfRallyeRau(sd, s, q, A, B, bl, ab) {
+    const m0 = 1 - bl, fl = (0.62 + 0.76 * vfRallyeWN(s / 120 + sd, 0.5)) * (1 + 0.7 * ab);
+    let z = (A.rauW * m0 + B.rauW * bl) * fl * ((2 * vfRallyeWN(s / 2.3 + sd, q / 0.9) - 1) + 0.30 * (2 * vfRallyeWN(s / 0.9 + sd + 57, q / 0.6) - 1));
+    const wb = A.rauB * m0 + B.rauB * bl;
+    if (wb > 0.0005) {
+      const k = vfRallyeWN(s / 16 + sd + 911, q / 2.2);
+      if (k > 0.55) z += wb * fl * Math.min(1, (k - 0.55) / 0.2) * Math.sin(7.854 * s);
+    }
+    const st = (A.rauS * m0 + B.rauS * bl) * (1 + ab);
+    if (st > 0.001) {
+      const is = Math.floor(s / 1.7), iq = Math.floor(q / 0.55);
+      if (vfRallyeHash2(is + sd * 3, iq + 1013) < st) {
+        const h2 = vfRallyeHash2(is + sd * 3 + 77, iq - 409), ds = (s - (is + 0.3 + 0.4 * h2) * 1.7) / 0.24, dq = (q - (iq + 0.5) * 0.55) / 0.27;
+        const r = 1 - ds * ds - dq * dq;
+        if (r > 0) z += (A.rauH * m0 + B.rauH * bl) * (0.6 + 0.8 * h2) * r * r;
+      }
+    }
+    const lo = A.rauL * m0 + B.rauL * bl;
+    if (lo > 0.001) {
+      const is = Math.floor(s / 6), iq = Math.floor(q / 0.9);
+      if (vfRallyeHash2(is + sd * 5, iq + 2081) < lo) {
+        const h2 = vfRallyeHash2(is + sd * 5 + 31, iq - 883), ds = (s - (is + 0.2 + 0.6 * h2) * 6) / 0.5, dq = (q - (iq + 0.5) * 0.9) / 0.44;
+        const r = 1 - ds * ds - dq * dq;
+        if (r > 0) z -= (0.022 + 0.030 * h2) * r * r;
+      }
+    }
+    return z;
+  }
+
+  // Hoehen der Netzspalten neben der Fahrbahn (wie vfRallyeRowVerts: +1,0 / +2,4 / +3,6 / +5,0 Einheiten) relativ zur
+  // Fahrbahnkante, rechts 0..4, links 5..9; je Stuetzpunkt einmal gerechnet.
+  const VF_RALLYE_RAND_Q = [0, 1.0, 2.4, 3.6, 5.0];
+  function vfRallyeRandH(p) {
+    if (p.rnd) return p.rnd;
+    const sA = VF_RALLYE_SURFACES[p.surfA] || VF_RALLYE_SURFACES[1], sB = VF_RALLYE_SURFACES[p.surfB] || sA;
+    const mix = vfRallyeSurfMix(sA, sB, p.blend), tc = Math.tan(p.camber || 0), o = new Array(10);
+    for (let k = 0; k < 2; k++) {
+      const sg = k ? -1 : 1, kante = p.z + sg * p.halb * tc;
+      for (let j = 0; j < 5; j++) {
+        const q = sg * (p.halb + VF_RALLYE_RAND_Q[j]);
+        o[k * 5 + j] = j ? vfRallyeProfilZ(p, q, p.x + p.nx * q, p.y + p.ny * q, mix) - kante : 0;
+      }
+    }
+    p.rnd = o;
+    return o;
+  }
+
+  // Merker und Ergebnis der Bodenabfrage fuer vier Punkte (alles in m bzw. ohne Einheit; q, halb in Welt-Einheiten).
+  function vfRallyeBodenNeu(idx) {
+    const i = idx || 0;
+    return { i: [i, i, i, i], z: [0, 0, 0, 0], zg: [0, 0, 0, 0], zn: [0, 0, 0, 0], gx: [0, 0, 0, 0], gy: [0, 0, 0, 0], q: [0, 0, 0, 0], s: [0, 0, 0, 0],
+      halb: [7, 7, 7, 7], ab: [0, 0, 0, 0], ox: [0, 0, 0, 0], oy: [0, 0, 0, 0], fest: 0 };
+  }
+  // Boden an EINEM Punkt (Welt). Das Streckenstueck wird ab dem Merker gesucht; die Laengslage t loest (X - p(t)) * f(t) = 0. Weil
+  // der Vortrieb der Mittellinie aus dem Mittel der beiden Tangenten kommt, ist das genau linear: keine Iteration, kein Sprung an
+  // den Stuetzpunkten, und die Zeilen liegen genau dort, wo das gezeichnete Netz sie hat. zg = glatte Flaeche (Laengsprofil durch
+  // die Stuetzhoehen gerundet), zn = gezeichnetes Netz, z = mit Unebenheit; gx/gy = Steigung in Richtung (fx,fy) und (rx,ry).
+  function vfRallyeBodenPunkt(R, b, k, X, Y, fx, fy, rx, ry, rau) {
+    const P = R.pts, n = P.length;
+    let i = Math.max(0, Math.min(n - 3, b.i[k])), p0 = P[i], p1 = P[i + 1], a0 = 0, a1 = 0;
+    for (let it = 0; it < 90; it++) {
+      a0 = (X - p0.x) * p0.fx + (Y - p0.y) * p0.fy;
+      if (a0 < 0 && i > 0) { i--; p1 = p0; p0 = P[i]; continue; }
+      a1 = (X - p1.x) * p1.fx + (Y - p1.y) * p1.fy;
+      if (a1 > 0 && i < n - 3) { i++; p0 = p1; p1 = P[i + 1]; continue; }
+      break;
+    }
+    b.i[k] = i;
+    const t = Math.max(0, Math.min(1, a0 / Math.max(1e-6, a0 - a1)));
+    const mx = p0.nx + (p1.nx - p0.nx) * t, my = p0.ny + (p1.ny - p0.ny) * t, ml = Math.sqrt(mx * mx + my * my) || 1, ux = mx / ml, uy = my / ml;
+    const q = ((X - p0.x - (p1.x - p0.x) * t) * ux + (Y - p0.y - (p1.y - p0.y) * t) * uy) / ml;
+    const halb = p0.halb + (p1.halb - p0.halb) * t, aq = q < 0 ? -q : q, sg = q < 0 ? -1 : 1;
+    const z0 = p0.z, z1 = p1.z, d0 = (z1 - (i > 0 ? P[i - 1].z : z0)) * 0.5, d1 = ((i + 2 < n ? P[i + 2].z : z1) - z0) * 0.5, t2 = t * t, t3 = t2 * t;
+    const zc = (2 * t3 - 3 * t2 + 1) * z0 + (t3 - 2 * t2 + t) * d0 + (3 * t2 - 2 * t3) * z1 + (t3 - t2) * d1;
+    const c0 = Math.tan(p0.camber || 0), c1 = Math.tan(p1.camber || 0), tc = c0 + (c1 - c0) * t;
+    let dzt = (6 * t2 - 6 * t) * (z0 - z1) + (3 * t2 - 4 * t + 1) * d0 + (3 * t2 - 2 * t) * d1, zq, gq, ab = 0;
+    if (aq <= halb) {
+      // Woelbung wie im Netz (Spalten 0, 0,44 und 1)
+      const u = aq / Math.max(0.5, halb);
+      if (u < 0.44) { zq = q * tc + 0.07 - 0.0989818 * u; gq = tc - sg * 0.0989818 / halb; }
+      else { zq = q * tc + 0.026448 - 0.0472286 * (u - 0.44); gq = tc - sg * 0.0472286 / halb; }
+      dzt += q * (c1 - c0);
+    } else {
+      const out = aq - halb, r0 = vfRallyeRandH(p0), r1 = vfRallyeRandH(p1), o = sg > 0 ? 0 : 5, j = out < 1 ? 0 : out < 2.4 ? 1 : out < 3.6 ? 2 : 3;
+      // Die Boeschung selbst (letztes Stueck, bis 41 Grad steil) ist weich: das Rad graebt sich ein und steigt nur knapp halb so hoch.
+      // Als harte Rampe wuerfe sie das Auto bei Tempo in die Luft und auf das Dach.
+      const w = VF_RALLYE_RAND_Q[j + 1] - VF_RALLYE_RAND_Q[j], f0 = (out - VF_RALLYE_RAND_Q[j]) / w, f = f0 > 1 ? 1 : f0, wk = j === 3 ? 0.45 : 1;
+      const h0 = r0[o + j] + (r0[o + j + 1] - r0[o + j]) * f * wk, h1 = r1[o + j] + (r1[o + j + 1] - r1[o + j]) * f * wk;
+      zq = sg * halb * tc + h0 + (h1 - h0) * t;
+      gq = f0 > 1 ? 0 : sg * wk * ((r0[o + j + 1] - r0[o + j]) * (1 - t) + (r1[o + j + 1] - r1[o + j]) * t) / w;
+      dzt += sg * (p1.halb * c1 - p0.halb * c0) + h1 - h0;
+      ab = Math.min(1, out / 0.8);
+    }
+    // Tangente = Normale um -90 Grad; Weg je Stueck in dieser Querlage (innen kuerzer als aussen)
+    const ds = Math.max(1, (p1.x - p0.x + (p1.nx - p0.nx) * q) * uy - (p1.y - p0.y + (p1.ny - p0.ny) * q) * ux), gs = dzt / ds;
+    const gX = gs * uy + gq * ux, gY = -gs * ux + gq * uy, M = VF_RALLYE_MASSSTAB, s = p0.s + (p1.s - p0.s) * t;
+    b.zg[k] = (zc + zq) / M;
+    b.zn[k] = (z0 + (z1 - z0) * t + zq) / M;
+    b.gx[k] = gX * fx + gY * fy; b.gy[k] = gX * rx + gY * ry;
+    b.q[k] = q; b.halb[k] = halb; b.ab[k] = ab; b.s[k] = s;
+    b.ox[k] = sg * (ux * fx + uy * fy); b.oy[k] = sg * (ux * rx + uy * ry);
+    b.z[k] = b.zg[k];
+    if (rau && !R.glatt) {
+      const A = VF_RALLYE_SURFACES[p0.surfA] || VF_RALLYE_SURFACES[1];
+      b.z[k] += vfRallyeRau(R.seed & 0xffff, s, q / M, A, VF_RALLYE_SURFACES[p0.surfB] || A, p0.blend + (p1.blend - p0.blend) * t, ab) * Math.min(1, Math.max(0, s) / 12);
+    }
+  }
+  // Boden unter den vier Raedern (0 VL, 1 VR, 2 HL, 3 HR) bei Lage x, y, Kurs hDeg.
+  function vfRallyeBodenRaeder(R, x, y, hDeg, P, b) {
+    const r = hDeg * Math.PI / 180, fx = Math.sin(r), fy = -Math.cos(r), rx = -fy, ry = fx, M = VF_RALLYE_MASSSTAB, hs = (P.tw || 1.64) * 0.5 * M;
+    for (let k = 0; k < 4; k++) {
+      const l = (k < 2 ? P.a : -P.b) * M, c = k & 1 ? hs : -hs;
+      vfRallyeBodenPunkt(R, b, k, x + fx * l + rx * c, y + fy * l + ry * c, fx, fy, rx, ry, true);
+    }
+    return b;
+  }
+
+  // Fahrwerksdaten je Auto: aus Hubfrequenz wH (rad/s), Daempfungsmass zH, Federweg hubE/hubA (m), Rollverteilung rollV.
+  const VF_RALLYE_FW = new WeakMap();
+  function vfRallyeFahrwerk(P) {
+    let f = VF_RALLYE_FW.get(P);
+    if (f) return f;
+    const g = 9.81, L = P.a + P.b, mr = 0.03 * P.m, ms = P.m - 4 * mr;
+    const zV = P.m * g * P.b / L * 0.5, zH = P.m * g * P.a / L * 0.5, fV = zV - mr * g, fH = zH - mr * g;
+    const wV = P.wH || 11.6, wH = wV * 1.10, kV = fV / g * wV * wV, kH = fH / g * wH * wH;
+    const rv = P.rollV !== undefined ? P.rollV : 0.54, T = Math.max((kV + kH) * (1 + (P.stabi || 0.22)), kV / rv, kH / (1 - rv));
+    const cV = 2 * Math.sqrt(kV * fV / g), cH = 2 * Math.sqrt(kH * fH / g), d = P.zH || 0.55, zE = 0.64 * d, zA = 1.42 * d;
+    const kt = 165 * P.m, eV = P.hubEV || P.hubE || 0.11, eH = P.hubEH || P.hubE || 0.11, a = P.hubA || 0.105;
+    f = {
+      mr, ms, fz0: [zV, zV, zH, zH], f0: [fV, fV, fH, fH], k: [kV, kV, kH, kH],
+      kb: [(rv * T - kV) / 2, (rv * T - kV) / 2, ((1 - rv) * T - kH) / 2, ((1 - rv) * T - kH) / 2],
+      ce: [zE * cV, zE * cV, zE * cH, zE * cH], ca: [zA * cV, zA * cV, zA * cH, zA * cH],
+      xe: [eV, eV, eH, eH], xa: [a, a, a, a], kt, ct: 0.12 * Math.sqrt(kt * mr), Iy: 0.92 * P.Iz, Ix: 0.40 * ms,
+      xs: (2 * fV * P.a - 2 * fH * P.b) / (ms * g), rcV: 0.12, rcH: 0.20,
+    };
+    VF_RALLYE_FW.set(P, f);
+    return f;
+  }
+  // Ruhelage ueber dem Boden (b fehlt: ebener Boden auf Hoehe 0) bei Schwere kG: so faengt jede Fahrt und jede Pruefung an.
+  function vfRallyeFederNeu(z, P, b, kG) {
+    const FW = vfRallyeFahrwerk(P), L = P.a + P.b, tw = P.tw || 1.64, zr = [0, 0, 0, 0], zb = [0, 0, 0, 0], bo = [0, 0, 0, 0];
+    let gx = 0, gy = 0;
+    for (let i = 0; i < 4; i++) {
+      bo[i] = b ? b.z[i] : 0;
+      zr[i] = bo[i] + FW.fz0[i] * (1 - kG) / FW.kt;
+      zb[i] = zr[i] + FW.f0[i] * (1 - kG) / FW.k[i];
+      if (b) { gx += b.gx[i] * 0.25; gy += b.gy[i] * 0.25; }
+    }
+    const v = (z.vx || 0) * gx + (z.vy || 0) * gy, nv = (zb[0] + zb[1] - zb[2] - zb[3]) * 0.5 / L;
+    z.fw = {
+      h: (zb[0] + zb[1]) * 0.5 - nv * P.a, hv: v, n: nv, nv: 0, w: (zb[1] + zb[3] - zb[0] - zb[2]) * 0.5 / tw, wv: 0,
+      zr, vr: [v, v, v, v], ein: [0, 0, 0, 0], ve: [0, 0, 0, 0], bo, ra: b ? [b.z[0] - b.zg[0], b.z[1] - b.zg[1], b.z[2] - b.zg[2], b.z[3] - b.zg[3]] : [0, 0, 0, 0],
+      fA: [0, 0, 0, 0], fx: 0, fy: 0, fyV: 0, fyH: 0, mR: 0, luft: 0, luftT: 0, land: 0, stoss: 0, wand: 0,
+    };
+    return z.fw;
+  }
+
   function vfRallyePhysikSchritt(z, e, dt, P, surf) {
     P = P || VF_RALLYE_CAR_SPECS.default;
     surf = surf || VF_RALLYE_SURFACES[1];
@@ -2329,21 +2609,27 @@
     const n = Math.max(1, Math.ceil(dt / 0.002)), h = dt / n;
     const lmax = ((P.lenkGrad || 32) + 4.0) * Math.PI / 180;
     const regen = Math.max(0, Math.min(1, e.regen || 0));
+    const bo = e.boden || null;   // v2.0.15: Boden unter jedem Rad (vfRallyeBodenRaeder); fehlt er, ist der Boden eben und e.kompG die Schwere
     const muSurf = surf.mu + (surf.wetMu - surf.mu) * regen;
-    const abF = e.abseits ? 0.72 : 1.0;
-    const mu = Math.max(0.15, (e.mu === undefined ? 1.0 : e.mu) * muSurf * abF);
+    const abF = e.abseits && !bo ? 0.72 : 1.0;   // mit bo zaehlt jedes Rad einzeln (bo.ab)
+    const muS = e.mu === undefined ? 1.0 : e.mu;
+    const mu = Math.max(0.12, muS * muSurf * abF);
+    // v2.0.15: loser Boden traegt ueber das Eingraben: diese Kraft waechst mit dem Rutschwinkel weiter, deshalb kommt ein Rutsch auf
+    // Schotter weich, laesst sich halten und bremst das Auto. Asphalt hat sie nicht und bestraft den Rutsch.
+    const grabY = (surf.grabY || 0) * (1 - 0.14 * regen) * muS * abF, grabX = (surf.grabX || 0) * (1 - 0.14 * regen) * muS * abF;
+    const muG = mu + 0.5 * grabY;   // Haftung samt Eingraben: fuer Lenkung, Kupplung, Schaltung
     const B = surf.B || 9.8, C = surf.C || 1.40, E = surf.E !== undefined ? surf.E : -0.02;
     const relaxY = Math.max(0.10, (surf.relax || 0.36) * 0.62);
     const relaxX = relaxY * 0.46;
-    const plough = (surf.plough || 0) * (1 + 0.25 * regen) * (e.abseits ? 1.35 : 1.0);
-    const wedge = (surf.wedge !== undefined ? surf.wedge : plough * 0.70) * (1 - 0.16 * regen) * (e.abseits ? 1.10 : 1.0);
+    const plough = (surf.plough || 0) * (1 + 0.25 * regen) * (abF < 1 ? 1.35 : 1.0);
     const looseFrac = Math.min(1, plough / 0.40);
     const looseSlipX = Math.max(1.0, surf.looseSlipX || (1.0 + 0.18 * looseFrac));
-    const rutPull = (surf.rutPull || 0) * (1 + 0.25 * regen);
     const muLong = surf.muLong || 1.05;
-    const drag = (surf.drag || 0.032) * (1 + 0.35 * regen) * (e.abseits ? 1.65 : 1.0);
-    const kompG = Math.max(0.12, Math.min(1.65, e.kompG === undefined ? 1.0 : e.kompG));
+    const drag = (surf.drag || 0.032) * (1 + 0.35 * regen) * (abF < 1 ? 1.65 : 1.0);
+    const kompG = bo ? 1 : Math.max(0.12, Math.min(1.65, e.kompG === undefined ? 1.0 : e.kompG));
     const spRef = vfRallyePeakSlip(B, C, E);
+    // Bremsdruck je Belag eingestellt (macht jedes Rallyeteam): der Pedalweg bis zum Blockieren ist ueberall gleich lang
+    const bremsBelag = Math.max(0.26, Math.min(1, (mu * muLong + 0.6 * grabX) / 1.18));
 
     const drv = P.drive || ((P.splitV || 0) >= 0.8 ? 'fwd' : (P.splitV || 0) <= 0.15 ? 'rwd' : 'awd');
     const splitV = drv === 'fwd' ? 1.0 : drv === 'rwd' ? 0.0 : (P.splitV !== undefined ? P.splitV : 0.42);
@@ -2364,13 +2650,11 @@
     const ind = P.induction || (turboK > 0.35 ? 'turboLag' : turboK > 0.05 ? 'turboMod' : 'na');
     const aeroK = P.aero || 0.15;
 
-    // Klassen-spezifische Fahrwerks-Eigenfrequenzen, Daempfung, Anti-Dive/Squat & Bump-Stop
-    const wP = P.wP || 16.2, zP = P.zP || 0.55;
-    const wR = P.wR || 13.0, zR = P.zR || 0.48;
-    const wH = P.wH || 14.2, zH = P.zH || 0.55;
+    // Fahrwerk je Auto (Federn, Daempfer, Stabilisatoren, Anschlaege) und der Anteil der Lastverlagerung, der ueber die Lenker geht
+    const FW = vfRallyeFahrwerk(P);
     const antiDive = P.antiDive !== undefined ? P.antiDive : 0.25;
     const antiSquat = P.antiSquat !== undefined ? P.antiSquat : 0.24;
-    const bumpStop = P.bumpStop || 1.48;
+    const hSp = P.h + VF_RALLYE_BODENFREI;   // Schwerpunkt: das Schotterfahrwerk stellt das Auto hoeher, die Last wandert dadurch weiter
 
     const ratios = vfRallyeGearRatios(P);
     const gN = ratios.length;
@@ -2398,14 +2682,7 @@
     if (!z.kap4) z.kap4 = [0, 0, 0, 0];
     if (!z.sl4) z.sl4 = [0, 0, 0, 0];
     if (!z.nutz4) z.nutz4 = [0, 0, 0, 0];
-    if (!Number.isFinite(z.axS)) z.axS = z.ax || 0;
-    if (!Number.isFinite(z.ayS)) z.ayS = z.ay || 0;
-    if (!Number.isFinite(z.pitch)) z.pitch = z.ax || 0;
-    if (!Number.isFinite(z.pitchV)) z.pitchV = 0;
-    if (!Number.isFinite(z.roll)) z.roll = z.ay || 0;
-    if (!Number.isFinite(z.rollV)) z.rollV = 0;
-    if (!Number.isFinite(z.heave)) z.heave = kompG;
-    if (!Number.isFinite(z.heaveV)) z.heaveV = 0;
+    if (!z.fw || !Number.isFinite(z.fw.h) || !Number.isFinite(z.fw.hv)) vfRallyeFederNeu(z, P, bo, kompG);
     if (!Number.isFinite(z.boost)) z.boost = 0;
     if (!Number.isFinite(z.eBoost)) z.eBoost = (P.eBoostKw || 0) > 0 ? 0.85 : 0;
     if (!Number.isFinite(z.alsTimer)) z.alsTimer = 0;
@@ -2432,7 +2709,20 @@
     if (!Number.isFinite(z.lfb)) z.lfb = 0;
 
     const w4 = z.w4, fz4 = z.fz4, al4 = z.alpha4, kp4 = z.kap4, sl4 = z.sl4, nz4 = z.nutz4;
-    const mW = 30;
+    const F = z.fw, ein = F.ein, vein = F.ve, fA = F.fA;
+    // Hubgeschwindigkeit des Bodens unter jedem Rad aus dem Hoehenunterschied zum letzten Schritt (glatt + Unebenheit)
+    const bvG = [0, 0, 0, 0], bvR = [0, 0, 0, 0];
+    if (bo) {
+      for (let i = 0; i < 4; i++) {
+        const ra = bo.z[i] - bo.zg[i];
+        bvG[i] = Math.max(-14, Math.min(14, (bo.z[i] - F.bo[i]) / dt)); bvR[i] = Math.max(-8, Math.min(8, (ra - F.ra[i]) / dt));
+        F.bo[i] = bo.z[i]; F.ra[i] = ra;
+      }
+    }
+    // Quergefaelle der Unebenheit unter jeder Achse: Spurrillen und Steine druecken das Auto ein wenig zur Seite, auf der Geraden will
+    // es mit kleinen Korrekturen gefuehrt werden. Der Faktor holt die kurzen, steilen Wellen herein, die zwischen den Raedern liegen.
+    const qk = 5 / tw, quer = bo ? [Math.max(-0.09, Math.min(0.09, qk * (F.ra[1] - F.ra[0]))), Math.max(-0.09, Math.min(0.09, qk * (F.ra[3] - F.ra[2])))] : [0, 0];
+    const mW = 30, radR = 0.32;
     const hand = !!e.hand;
     if (hand) z.hbRel = 0.22;
 
@@ -2461,7 +2751,7 @@
       if (z.vx > 1.5) {
         const lNorm = 0.35 + 0.65 * (L / 2.50);
         const vEff = z.vx;
-        const dKin = (L * Math.max(0.55, mu) * g * 1.50) / (vEff * vEff + 4.4);
+        const dKin = (L * Math.max(0.55, muG) * g * 1.50) / (vEff * vEff + 4.4);
         const dGrip = (0.72 * spRef + 0.028) * lNorm;
         const dHigh = Math.min(lmax, dKin + dGrip + 0.14 / (1 + (vEff / 19.5) * (vEff / 19.5)));
         // Sanfte, durchgaengig differenzierbare progressive Zahnstange (0.70 linear + 0.30 kubisch)
@@ -2475,15 +2765,34 @@
         // Ausgewogene Front-Geschwindigkeitsrichtung (0.56*a*r) daempft Gegenpendel sauber auf kritische Daempfung.
         const betaV = Math.atan2(z.vy + 0.56 * P.a * z.r, Math.max(vEff, 2.0));
         const vCast = Math.min(1, Math.max(0, (vEff - 1.5) / 5.5));
-        const trailFade = 1 / (1 + Math.pow(Math.abs(betaV) / Math.max(0.28, spRef * 2.2), 2));
         const drvCenter = 1 / (1 + 0.20 * gas * splitV);
-        const castK = Math.min(0.84, 0.80 * (surf.selfAlign || 0.88)) * vCast * (0.74 + 0.26 * trailFade) * drvCenter;
+        // v2.0.15: die Raeder laufen im kleinen Winkel von selbst mit (Geradeauslauf, Wind, Rillen). Im Rutsch haengt die Hilfe am Gas:
+        // vom Gas gegangen richtet der Nachlauf das Auto bis rund 14 Grad allein aus, unter Zug hoechstens rund 6 Grad. Bis v2.0.12
+        // lenkten die Raeder bei losgelassenem Stick immer bis zu 84 % des Schwimmwinkels gegen: der Rutsch fing sich ohne Zutun, und
+        // wer ihn halten wollte, musste in die Kurve hinein lenken.
+        const castK = Math.min(0.80, 0.80 * (surf.selfAlign || 0.88)) * vCast * drvCenter;
         const handRel = Math.exp(-3.4 * uAbs * uAbs);
-        const castMax = Math.min(lmax * 0.68, dHigh * 1.30 + Math.abs(beta) * 0.58);
-        const targetCast = Math.max(-castMax, Math.min(castMax, betaV));
+        const castMax = Math.min(lmax * 0.5, 0.28 - 0.17 * vfRallyeSmooth((gas - 0.25) / 0.45));
+        const targetCast = castMax * Math.tanh(betaV / castMax);
         // Nachlauf zieht Radeinschlag weich Richtung Front-Geschwindigkeitsvektor betaV (ohne abrupte Schwelle)
-        const dAligned = dCmd + handRel * castK * (targetCast - dCmd * 0.59);
+        // Schwingt das Auto schneller herum, als der Griff es auf einer Bahn halten kann, laufen die Raeder dagegen (Nachlauf bei hoher
+        // Gierrate, Haende locker am Lenkrad). Das nimmt dem Zurueckschnellen aus dem Rutsch die Spitze. Lenkt der Fahrer selbst in die
+        // Drehung hinein (Pendel, Einlenken), bleibt die Hilfe weg, bis das Heck zurueckkommt. Aus einem grossen Rutsch (ab rund
+        // 8 Grad) wirkt sie noch bis 0,7 s ueber den Nulldurchgang hinaus: wer das Gegenlenken einen Moment zu spaet loest oder von
+        // einer Kurve in die naechste schwenkt, landet in einem haltbaren Rutsch auf der anderen Seite und nicht im Dreher.
+        const rGr = 0.80 * muG * g / Math.max(4, vEff), rZu = z.r - Math.max(-rGr, Math.min(rGr, z.r)), rSg = z.r >= 0 ? 1 : -1;
+        const frei = hand ? 0 : Math.max(vfRallyeSmooth((beta * rSg - 0.08) / 0.15), 1 - vfRallyeSmooth(uLenk * rSg / 0.30));
+        const zur = hand ? 0 : vfRallyeSmooth((beta * rSg - 0.14) / 0.12), pAlt = (z.pend || 0) * rSg > 0 ? Math.abs(z.pend) : 0;
+        z.pend = rSg * Math.max(zur, pAlt - h / 0.7, 0);
+        const rNach = z.r - Math.max(-rGr - 0.15, Math.min(rGr + 0.15, z.r)), nach = (1 - frei) * Math.min(1, 1.6 * Math.abs(z.pend));
+        const dAligned = dCmd + handRel * castK * (targetCast - dCmd * 0.35) - 6 * P.a / Math.max(4, vEff) * (frei * rZu + nach * rNach);
         d = Math.max(-lmax, Math.min(lmax, dAligned));
+        // Mehr Schraeglauf als das 1,9-Fache des Haftungsscheitels laesst sich nicht in die Kurve hinein halten: die Seitenkraft
+        // zieht das Lenkrad zurueck. Voller Ausschlag (Taste, Anschlag des Sticks) haelt so einen Rutsch, statt das Auto umzudrehen.
+        if (uAbs > 0.001 && !hand) {
+          const grenze = Math.max(-0.10, 1.9 * spRef + Math.atan2(z.vy + P.a * z.r, Math.max(vEff, 3)) * uSign), ueber = d * uSign - grenze;
+          if (ueber > 0) d = uSign * (grenze + 0.15 * ueber);
+        }
       } else {
         d = uLenk * lmax;
       }
@@ -2494,45 +2803,68 @@
       const dl1 = Math.atan((L * tn) / Math.max(0.5, L - ackHs * tn));
       const dl = [dl0, dl1, 0, 0];
 
-      // 2. Klassenspezifische 2.-Ordnungs-Federung (Nicken, Wanken, Hub + Anti-Dive/Squat + progressiver Bump-Stop)
-      const axRaw = Math.max(-18, Math.min(14, z.ax || 0));
-      const ayRaw = Math.max(-20, Math.min(20, z.ay || 0));
-      const pAcc = wP * wP * (axRaw - z.pitch) - 2 * zP * wP * z.pitchV;
-      z.pitchV += pAcc * h;
-      z.pitch += z.pitchV * h;
-      const geomLon = axRaw < 0 ? antiDive : antiSquat;
-      const axEff = Math.max(-20, Math.min(16, geomLon * axRaw + (1 - geomLon) * z.pitch + 0.020 * z.pitchV));
+      // 2. Fahrwerk: jedes Rad an Feder, Daempfer (Zug haerter als Druck), Stabilisator und Anschlaegen. Alle Wege zaehlen ab der
+      // Ruhelage auf ebenem Boden. Die Lastverlagerung kommt aus der Bewegung des Aufbaus: sie braucht Zeit und schwingt nach.
+      for (let i = 0; i < 4; i++) {
+        ein[i] = F.zr[i] - (F.h + F.n * wx[i] + F.w * wy[i]);
+        vein[i] = F.vr[i] - (F.hv + F.nv * wx[i] + F.wv * wy[i]);
+      }
+      const vAero2 = Math.min(z.vx > 0 ? z.vx : 0, 68), fAero = aeroK * vAero2 * vAero2;
+      const geoL = (F.fx < 0 ? antiDive : antiSquat) * F.fx * hSp / L * 0.5;
+      let sF = 0, sN = 0, sW = 0, fzS = 0, stoss = 0;
+      for (let i = 0; i < 4; i++) {
+        const x = ein[i], v = vein[i], xe = FW.xe[i], xa = FW.xa[i], f0 = FW.f0[i];
+        // Hauptfeder, darunter eine weiche Zusatzfeder, die das entlastete Rad nach unten drueckt
+        let f = Math.max(f0 + FW.k[i] * x, x > -xa ? 0.30 * f0 * (1 + x / xa) : 0) + FW.kb[i] * (x - ein[i ^ 1]);
+        // Druck: bei schnellen Stoessen und auf der zweiten Haelfte des Wegs immer haerter (hydraulischer Anschlag: frisst die
+        // Landung, statt sie zurueckzugeben). Zug: haelt den Aufbau fest, damit er nach dem Einfedern nicht wieder abhebt.
+        if (v > 0) { const p = x > 0.45 * xe ? (x - 0.45 * xe) / (0.55 * xe) : 0; f += FW.ce[i] * v * (1 + 0.35 * Math.min(v, 3) + 6 * p * p); }
+        else f -= FW.ca[i] * (v > -0.4 ? -v : 0.4 + 0.5 * (-v - 0.4));
+        if (x > 0.6 * xe) { const p = (x - 0.6 * xe) / (0.4 * xe); f += (1.1 * FW.fz0[i] * p * p + (x > xe ? 180 * P.m * (x - xe) : 0)) * (v > 0 ? 1 : 0.35); }
+        else if (x < -xa) f += 110 * P.m * (x + xa) + (v < 0 ? 1.2 * P.m * v : 0);
+        // Lenkergeometrie: ein Teil der Verlagerung geht sofort, ohne Federweg, aufs Rad
+        f += (i < 2 ? -geoL : geoL) - (wy[i] > 0 ? 1 : -1) * (i < 2 ? FW.rcV * F.fyV : FW.rcH * F.fyH) * hSp / tw;
+        fA[i] = f; sF += f; sN += f * (wx[i] - FW.xs); sW += f * wy[i];
+        // Reifen als steife Feder auf dem Boden: er drueckt nur, er zieht nicht
+        const zu = (bo ? bo.z[i] : 0) - F.zr[i];
+        let ft = FW.fz0[i] + FW.kt * zu + FW.ct * (bvG[i] - F.vr[i]);
+        if (zu > 0.045) ft += 2.0 * FW.kt * (zu - 0.045) * (F.vr[i] < bvG[i] ? 1 : 0.3);   // Felge schlaegt durch
+        if (!(ft > 0)) ft = 0;
+        else if (bo && ft > 4 * FW.fz0[i]) {   // in der Boeschung gibt der Boden nach
+          const ti = (bo.q[i] < 0 ? -bo.q[i] : bo.q[i]) - bo.halb[i] - 3.2;
+          if (ti > 0) ft = Math.max(4 * FW.fz0[i], ft * (1 - Math.min(1, ti / 0.6)));
+        }
+        fz4[i] = ft; fzS += ft;
+        const av = ft > 0 ? Math.abs(F.vr[i] - F.hv) : 0;
+        if (av > stoss) stoss = av;
+      }
+      F.hv += h * ((sF - fAero) / FW.ms - g * kompG);
+      F.nv += h * ((sN + F.fx * hSp + F.mR - fAero * (0.42 * P.a - 0.58 * P.b)) / FW.Iy - 0.25 * F.nv);
+      F.wv += h * ((sW + F.fy * hSp) / FW.Ix - 0.25 * F.wv);
+      const gxM = bo ? 0.25 * (bo.gx[0] + bo.gx[1] + bo.gx[2] + bo.gx[3]) : 0, gyM = bo ? 0.25 * (bo.gy[0] + bo.gy[1] + bo.gy[2] + bo.gy[3]) : 0;
+      // Kein Ueberschlag: steht der Aufbau weiter schraeg gegen den Boden, als Federweg und Spruenge je brauchen (Aufprall an der
+      // Boeschung), faengt ihn ein zunehmendes Gegenmoment. Im normalen Fahren greift es nie.
+      const wR = F.w - gyM, nR = F.n - gxM, wU = Math.abs(wR) - 0.24, nU = Math.abs(nR) - 0.28;
+      if (wU > 0) F.wv -= h * (110 * wU * (wR > 0 ? 1 : -1) + 16 * Math.min(1, wU * 8) * F.wv);
+      if (nU > 0) F.nv -= h * (110 * nU * (nR > 0 ? 1 : -1) + 16 * Math.min(1, nU * 8) * F.nv);
+      F.h += h * F.hv; F.n += h * F.nv; F.w += h * F.wv;
+      for (let i = 0; i < 4; i++) {
+        F.vr[i] += h * ((fz4[i] - fA[i]) / FW.mr - g * kompG);
+        F.zr[i] += h * F.vr[i];
+      }
+      // Flugzeit und Landung (fuer Rumpeln, Ton und Bild)
+      const inLuft = fzS < 0.02 * P.m * g;
+      if (inLuft) F.luftT += h;
+      else { if (F.luftT > 0.10) F.land = Math.max(F.land, Math.min(1, 0.25 + F.luftT * 1.1)); F.luft = F.luftT > 0.10 ? F.luftT : F.luft; F.luftT = 0; }
+      if (stoss > F.stoss) F.stoss = stoss;
 
-      const rAcc = wR * wR * (ayRaw - z.roll) - 2 * zR * wR * z.rollV;
-      z.rollV += rAcc * h;
-      z.roll += z.rollV * h;
-      const ayEff = Math.max(-22, Math.min(22, 0.22 * ayRaw + 0.78 * z.roll));
-
-      const bumpEx = z.heave > bumpStop ? (z.heave - bumpStop) : 0;
-      const wHEff = wH * (1 + 1.8 * bumpEx);
-      const hAcc = wHEff * wHEff * (kompG - z.heave) - 2 * zH * wHEff * z.heaveV;
-      z.heaveV += hAcc * h;
-      z.heave = Math.max(0.08, Math.min(1.88, z.heave + z.heaveV * h));
-      const gVert = Math.max(0.10, Math.min(1.80, 0.32 * kompG + 0.68 * z.heave));
-
-      z.axS = axEff;
-      z.ayS = ayEff;
-
-      const vAero2 = Math.min(z.vx > 0 ? z.vx : 0, 68);
-      const fAero = aeroK * vAero2 * vAero2;
-      const dFzL = P.m * axEff * (P.h * 1.18) / L;
-      const fzV = Math.max(0.04 * fz0V, fz0V * gVert - dFzL + fAero * 0.42);
-      const fzH = Math.max(0.04 * fz0H, fz0H * gVert + dFzL + fAero * 0.58);
-      const dQStat = P.m * ayEff * P.h / tw;
-      const dQDamp = P.m * (0.036 * z.rollV) * P.h / tw;
-      const dQV = rollV * dQStat + 0.32 * dQDamp;
-      const dQH = (1 - rollV) * dQStat + 0.68 * dQDamp;
-      fz4[0] = Math.max(0.03 * fz0W[0], fzV * 0.5 + dQV);
-      fz4[1] = Math.max(0.03 * fz0W[1], fzV * 0.5 - dQV);
-      fz4[2] = Math.max(0.03 * fz0W[2], fzH * 0.5 + dQH);
-      fz4[3] = Math.max(0.03 * fz0W[3], fzH * 0.5 - dQH);
-      z.fzV = fz4[0] + fz4[1];
-      z.fzH = fz4[2] + fz4[3];
+      const fzV = fz4[0] + fz4[1], fzH = fz4[2] + fz4[3];
+      z.fzV = fzV; z.fzH = fzH;
+      z.heave = sF / (FW.ms * g);
+      // Nicken und Wanken gegen den Boden, ausgedrueckt als die Beschleunigung, die sie im Stand haette
+      z.pitch = (F.n - gxM) * 2 * (FW.k[0] * P.a * P.a + FW.k[2] * P.b * P.b) / (P.m * hSp);
+      z.roll = (F.w - gyM) * 2 * hs * hs * (FW.k[0] + 2 * FW.kb[0] + FW.k[2] + 2 * FW.kb[2]) / (P.m * hSp);
+      z.axS = z.pitch; z.ayS = z.roll;
 
       // 3. Klassenspezifisches Getriebe (4/5/6-Gang), Smart-Automatik, Schaltwarteschlange, Blip & Kupplungsschlupf
       let gear = Math.max(0, Math.min(gN - 1, z.gear | 0));
@@ -2576,7 +2908,7 @@
         if ((z.revHold >= 0.45 && gear < gN - 1) || (vGround < 1.8 && gear > 0)) z.manOverrideT = 0;
       }
 
-      if (autoShift && !rev && z.shift <= 0 && z.manOverrideT <= 0) {
+      if (autoShift && !rev && z.shift <= 0 && z.manOverrideT <= 0 && !inLuft) {   // v2.0.15: im Flug drehen die Raeder frei, dann schaltet die Automatik nicht
         if (gear < gN - 1) {
           const upWot = Math.min(redline - 150, P.upShiftRpm || (redline * 0.945));
           const upLow = idleRpm + (upWot - idleRpm) * 0.56;
@@ -2584,7 +2916,7 @@
           const rpmNextGround = ratios[gear + 1] * vGround * rpmScale;
           const rpmNextWheel = ratios[gear + 1] * Math.max(vGround, wDrv * 0.85) * rpmScale;
           const overRevRoad = rpmGround >= redline * 0.945;
-          const lowMu = mu < 0.36;
+          const lowMu = muG < 0.36;
           const spinGate = (gear === 0 && (lowMu || vGround > 3.0))
             ? (rpmNextWheel >= idleRpm + (redline - idleRpm) * 0.20)
             : (rpmNextGround >= idleRpm + (redline - idleRpm) * 0.18);
@@ -2606,7 +2938,10 @@
           // und waehrend Handbremse strikt vGround nutzen (blockierte Hinterraeder duerfen keinen falschen 1. Gang erzwingen).
           const readyDown = hardDecel ? (z.downCooldown <= 0) : (z.upHold <= 0 && z.downCooldown <= 0);
           const speedCond = hand ? (rpmGround < downTrig) : (rpmGround < downTrig && rpmWheel < downTrig + 450);
-          if (readyDown && rpmDownGround <= downCap && (speedCond || rpmGround < idleRpm + 850)) {
+          // v2.0.15: mit durchdrehenden Raedern zaehlt, wie hoch sie im kleineren Gang drehen wuerden; sonst springt die Automatik auf
+          // losem Boden zwischen zwei Gaengen hin und her
+          const radFrei = hardDecel || ratios[gear - 1] * wDrv * rpmScale <= redline * 0.90;
+          if (readyDown && radFrei && rpmDownGround <= downCap && (speedCond || rpmGround < idleRpm + 850)) {
             vfRallyeApplyShift(z, -1, P, true);
             gear = z.gear;
           }
@@ -2719,10 +3054,13 @@
       } else if (gas > 0) {
         const tOut = vfRallyeEngineTorque(rpmAkt, P, z.boost, gas, eDeploy);
         // Anfahr-Kupplungsmodulation im 1. Gang gegen exzessiven Stand-Wheelspin (je nach Antriebsart & Achslast)
-        const fRaw = gas * drvEta * tOut.torque * effGearRadM * revLim * cutMul;
+        // Teillast: die halb offene Drosselklappe gibt bei hoher Drehzahl viel weniger Moment als bei niedriger. Drehen die Raeder
+        // durch, laesst der Motor also von selbst nach: ein Rutsch laesst sich mit dem Gas halten. Vollgas bleibt unveraendert.
+        const last = gas >= 1 ? 1 : Math.pow(gas, 0.5 + 1.2 * Math.min(1.2, (rpmAkt / redline) * (rpmAkt / redline)));
+        const fRaw = last * drvEta * tOut.torque * effGearRadM * revLim * cutMul;
         const drvAxleFz = drv === 'fwd' ? fzV : drv === 'rwd' ? fzH : (fzV + fzH);
         const slipMod = (gear === 0 && vGround < 10.0)
-          ? Math.min(1.0, (drvAxleFz * Math.max(0.65, mu) * 1.12) / Math.max(1, fRaw))
+          ? Math.min(1.0, (drvAxleFz * Math.max(0.65, muG) * 1.12) / Math.max(1, fRaw))
           : 1.0;
         const launchBlend = (gear === 0 && vGround < 10.0) ? (1 - Math.min(1, vGround / 10.0)) : 0;
         antriebGes = fRaw * (1 - launchBlend * (1 - slipMod));
@@ -2738,13 +3076,16 @@
           splitEff = Math.min(0.56, splitV + 0.14 * lfb);
         }
       }
+      // Schwungmasse des Motors an den Antriebsraedern (0,10 kg m^2 mal Uebersetzung im Quadrat, bei offener Kupplung nicht): die
+      // Raeder drehen im kleinen Gang nicht mehr in einem Wimpernschlag durch
+      const mMotor = hand ? 0 : 0.10 * effGearRadM * effGearRadM * Math.min(1, z.clutch);
       let fAxleV = antriebGes * splitEff;
-      let fAxleH = hand ? 0 : antriebGes * (1 - splitEff) * (1 - 0.45 * lfb);
+      let fAxleH = hand ? 0 : antriebGes * (1 - splitEff) * (1 - 0.90 * lfb);
       if (drv === 'awd' && !hand && (lsdCPow > 0 || lsdCCoast > 0)) {
         const cReeng = z.hbRel > 0 ? Math.max(0.15, 1 - z.hbRel / 0.22) : 1.0;
         const onP = antriebGes > 60;
         const actMul = activeCenter ? (onP ? (1.0 + 0.25 * Math.min(1, Math.abs(beta) * 2.5 + 0.5)) : (0.65 - 0.35 * lfb)) : 1.0;
-        const cLock = (onP ? lsdCPow : lsdCCoast) * Math.max(0.25, actMul);
+        const cLock = (onP ? lsdCPow * Math.max(0.2, 1 - 1.4 * lfb) : lsdCCoast) * Math.max(0.25, actMul);   // v2.0.15: Linksbremsen oeffnet die Mitte, die Bremse trifft das Heck
         const fCMax = cLock * (Math.abs(antriebGes) * 0.68 + 760 * diffPreload) * cReeng;
         let fC = Math.max(-fCMax, Math.min(fCMax, 1150 * (wHAvg - wVAvg)));
         if (z.hbRel > 0 && fC < 0) fC = 0;
@@ -2770,8 +3111,8 @@
       const fDrv = [fDrv0, fDrv1, fDrv2, fDrv3];
 
       // Betriebsbremse (belagsabhaengige Balance + LFB), Motorbremse (mit Kupplungs-/Blip-Entkopplung) & hydraulische Handbremse
-      const bTot = revBrk * P.bremsG * (1.36 + 0.52 * lfb) * P.m * g;
-      const biasV = Math.max(0.46, Math.min(0.70, P.bremsVorn - 0.052 * looseFrac - 0.14 * lfb));
+      const bTot = revBrk * P.bremsG * (1.36 + 0.90 * lfb) * bremsBelag * P.m * g;
+      const biasV = Math.max(0.40, Math.min(0.74, P.bremsVorn + 0.06 - 0.112 * looseFrac - 0.38 * lfb));   // v2.0.15: Asphalt wie im echten Setup weiter vorn
       const bVRad = bTot * biasV * 0.5;
       const bHRad = bTot * (1 - biasV) * 0.5;
       const liftFrac = (!rev && vGround > 1.5) ? Math.max(0, 1 - gas / 0.18) : 0;
@@ -2779,21 +3120,29 @@
       const refMidR = ratios[Math.min(2, gN - 1)];
       const gearEbr = Math.min(1.55, 0.62 + 0.38 * (ratioAkt / Math.max(0.8, refMidR)));
       const ebrClutch = z.clutch * (1 - 0.85 * Math.min(1, z.blip || 0));
-      const schubTot = liftFrac > 0 ? liftFrac * P.m * 2.25 * rpmEbr * gearEbr * ebrClutch : 0;
+      // v2.0.15: die kleinen Saugmotoren der Fronttriebler bremsen schwaecher; sonst frass die Motorbremse vorn genau den Griff,
+      // den das Lupfen freigibt, und das Auto drehte beim Lupfen nicht ein
+      const schubTot = liftFrac > 0 ? liftFrac * P.m * (drv === 'fwd' ? 1.35 : 2.25) * rpmEbr * gearEbr * ebrClutch : 0;
       const ebrV = schubTot * (drv === 'rwd' ? 0 : (drv === 'fwd' ? 0.5 : splitV * 0.5));
       const ebrH = hand ? 0 : schubTot * (drv === 'fwd' ? 0 : (drv === 'rwd' ? 0.5 : (1 - splitV) * 0.5));
       const hbRad = hand ? P.m * g * 3.10 : 0;
 
-      // 5. Vier-Rad-Pacejka-Reifenmodell mit strikt konservativer Reibellipse (kein Kraft-Aufblasen > Peak)
-      let fxSum = 0, fySum = 0, mzSum = 0;
+      // 5. Reifen: Reibkurve (Pacejka, streng in der Reibellipse) plus Eingraben auf losem Boden. Beide wirken gegen die
+      // Rutschrichtung der Aufstandsflaeche: mehr Gas dreht die Kraft nach vorn und nimmt sie der Seite weg.
+      let fxSum = 0, fySum = 0, mzSum = 0, fxR = 0, fyR = 0, fyV = 0, fyH = 0, mRad = 0, fWand = 0;
       let aVSum = 0, aHSum = 0, spinMax = 0, nutzV = 0, nutzH = 0, ellipseMax = 0;
 
       for (let i = 0; i < 4; i++) {
         const vorn = i < 2;
-        const fz = fz4[i];
+        const fz = fz4[i], traegt = fz > 1, ab = bo ? bo.ab[i] : 0;
         const fzRatio = Math.max(0.08, fz / Math.max(50, fz0W[i]));
-        const sens = Math.max(0.55, Math.min(1.18, Math.pow(fzRatio, -0.15)));
-        const D = mu * fz * sens * (vorn ? 1.0 : rearGrip);
+        // Asphalt: doppelte Last gibt weniger als doppelten Griff. Loser Boden umgekehrt: mehr Druck drueckt den Reifen durch die
+        // lose Schicht auf festen Grund (darum faehrt man dort schmale Reifen). Deshalb wirken Lupfen, Bremsen in die Kurve hinein,
+        // Senken und Kuppen dort staerker: das belastete Vorderrad beisst, das entlastete Heck kommt.
+        const sens = Math.max(0.55, Math.min(1.18, Math.pow(fzRatio, looseFrac > 0.5 ? 0.12 : -0.15)));
+        // Frontantrieb: das leichte Heck laeuft auf losem Boden nur mit, es schwimmt eher auf
+        const gR = (1 - 0.28 * ab) * (vorn ? 1.0 : rearGrip - (drv === 'fwd' ? 0.05 * looseFrac : 0));
+        const D = mu * fz * gR * sens;
         const Dx = D * muLong;
         const Dy = D;
 
@@ -2806,14 +3155,17 @@
         const uDen = Math.hypot(u, 1.8);
         const kDen = Math.max(uDen, Math.abs(w4[i]), vWheel * 0.85);
 
-        const kapRaw = Math.max(-1.05, Math.min(1.05, (w4[i] - u) / kDen));
-        const alRaw = Math.atan2(q, uDen);
-
         // Relaxationslaenge (snappy Erholung beim Handbrems-Loesen fuer druckvollen Haarnadel-Exit)
-        const vRel = Math.max(Math.abs(u), 3.2);
-        const rXEff = (!vorn && !hand && z.hbRel > 0) ? relaxX * 0.45 : relaxX;
-        al4[i] += (alRaw - al4[i]) * (1 - Math.exp(-vRel * h / relaxY));
-        kp4[i] += (kapRaw - kp4[i]) * (1 - Math.exp(-vRel * h / rXEff));
+        if (traegt) {
+          const kapRaw = Math.max(-1.05, Math.min(1.05, (w4[i] - u) / kDen));
+          const alRaw = Math.atan2(q, uDen);
+          const vRel = Math.max(Math.abs(u), 3.2);
+          const rXEff = (!vorn && !hand && z.hbRel > 0) ? relaxX * 0.45 : relaxX;
+          al4[i] += (alRaw - al4[i]) * (1 - Math.exp(-vRel * h / relaxY));
+          kp4[i] += (kapRaw - kp4[i]) * (1 - Math.exp(-vRel * h / rXEff));
+        } else {
+          al4[i] *= 0.94; kp4[i] *= 0.94;   // in der Luft: kein Kontakt, der Schlupf baut sich beim Aufsetzen neu auf
+        }
 
         // Konservative Reibellipse: normierter Laengs-/Querschlupf mit einheitlichem Nenner sEq
         // => (fxw / Dx)^2 + (fyw / Dy)^2 = Pacejka(1, B, C, E, sEq)^2 <= 1.0 exakt eingehalten.
@@ -2821,81 +3173,98 @@
         const cxSlip = (hand && !vorn) ? 1.0 : looseSlipX;
         const sxEq = sx / cxSlip;
         const sEq = Math.hypot(sxEq, sy);
-        const sTot = Math.hypot(sx, sy);
-        sl4[i] = sEq;
-        const nz = sEq / spRef;
+        const nz = traegt ? sEq / spRef : 0;
+        sl4[i] = traegt ? sEq : 0;
         nz4[i] = nz;
         if (vorn) nutzV = Math.max(nutzV, nz); else nutzH = Math.max(nutzH, nz);
         if (vorn) aVSum += al4[i]; else aHSum += al4[i];
-        spinMax = Math.max(spinMax, Math.max(0, Math.abs(kp4[i]) - 0.14));
+        if (traegt) spinMax = Math.max(spinMax, Math.max(0, Math.abs(kp4[i]) - 0.14));
 
         const lowV = vWheel < 0.35 && Math.abs(w4[i]) < 0.35 ? Math.max(vWheel, Math.abs(w4[i])) / 0.35 : 1.0;
-        let fxw = 0, fyw = 0;
-        if (sEq > 1e-7) {
+        let fxw = 0, fyw = 0, fxG = 0, fyG = 0;
+        if (traegt && sEq > 1e-7) {
           const mNorm = vfRallyePacejka(1.0, B, C, E, sEq) * lowV;
           fxw = Dx * mNorm * (sxEq / sEq);
           fyw = -Dy * mNorm * (sy / sEq);
           const ell = Math.hypot(fxw / Math.max(1e-5, Dx), fyw / Math.max(1e-5, Dy));
           if (ell > ellipseMax) ellipseMax = ell;
-        }
-
-        // Loser Untergrund: Schotter-/Schnee-Flankenkeil + Spurrillen-Gefuehl + Bremskeil + Scrub-Widerstand
-        let fPloughX = 0, fPloughY = 0;
-        if ((plough > 0.005 || wedge > 0.005) && vWheel > 0.5) {
-          const vRamp = Math.min(1, vWheel / 4.5);
-          const sideFrac = Math.max(0, Math.abs(q) / (vWheel + 1.4) - 0.085);
-          if (sideFrac > 0) {
-            const wedgeCurve = sideFrac / (1 + 2.35 * sideFrac);
-            const hbWedgeMul = (hand && !vorn) ? 0.25 : 1.0;
-            const rutBoost = 1 + rutPull * 0.45 * Math.min(1, sideFrac * 3.0);
-            fPloughY = -wedge * rutBoost * hbWedgeMul * fz * wedgeCurve * Math.sign(q) * vRamp;
-            fPloughX = -plough * fz * sideFrac * Math.sign(u || 1) * vRamp;
-          }
-          if (plough > 0.05 && !hand && sx < -spRef * 1.08 && Math.abs(u) > 1.5) {
-            const lockEx = Math.min(1, (-sx - spRef * 1.08) / 0.65);
-            fPloughX += -(0.18 + 0.14 * rutPull) * plough * fz * lockEx * Math.sign(u) * vRamp;
+          if (grabY > 0.001) {
+            const sTot = Math.hypot(sx, sy), xi = sTot / Math.sqrt(1 + sTot * sTot);
+            const gk = fz * gR * Math.min(1.5, Math.pow(fzRatio, 0.8)) * xi * (1.6 - 0.6 * xi) / Math.max(1e-6, sTot) * lowV * Math.min(1, Math.max(vWheel, Math.abs(w4[i])) / 2.5);
+            // Die Vorderraeder raeumen die Spur frei, hinten greift es besser; durchdrehende Raeder graben sich bis auf festen Grund
+            const gv = vorn ? 0.90 : 1.0;
+            fxG = grabX * (sx > 0 ? 1.85 : 0.90) * gk * sx * gv;
+            fyG = -grabY * gk * sy * gv;
           }
         }
+        // Rollwiderstand am Rad (neben der Fahrbahn weicher Boden: zieht das Auto zur Seite) und Schieben im losen Material
+        const rollR = fz * (drag * (1 + 1.1 * ab) + 0.10 * plough * Math.min(1, Math.abs(q) / (vWheel + 1.4))) * Math.max(-1, Math.min(1, u / 0.5));
 
         // Semi-implizites Raddrehzahl-Update + Rallye-Schwellenbremsen (kein steriles Strassen-ABS, freie Handbremse)
-        const inLin = sEq < spRef;
-        const kW = inLin ? (Dx * B * C * 0.65) / (uDen * cxSlip) : 0;
-        let wNext = w4[i] + (h * (fDrv[i] - fxw)) / (mW + h * kW);
+        const inLin = sEq < spRef, mRadI = mW + mMotor * (vorn ? splitEff : 1 - splitEff) * 0.5;
+        const kW = traegt && inLin ? (Dx * B * C * 0.65) / (uDen * cxSlip) : 0;
+        const wAlt = w4[i];
+        let wNext = wAlt + (h * (fDrv[i] - fxw - fxG)) / (mRadI + h * kW);
         const brkThresh = spRef * (1.35 + 0.35 * looseFrac);
         const brkMod = (vWheel > 1.8 && kp4[i] < -brkThresh)
           ? Math.max(0.36, 1 - ((-kp4[i] - brkThresh) / (spRef * 1.6)) * 0.64)
           : 1.0;
         const fBrkI = (vorn ? bVRad : bHRad) * brkMod + (vorn ? ebrV : ebrH) + (vorn ? 0 : hbRad);
-        const dwBrk = h * fBrkI / mW;
+        const dwBrk = h * fBrkI / mRadI;
         if (Math.abs(wNext) <= dwBrk) wNext = 0;
         else wNext -= Math.sign(wNext) * dwBrk;
         if (hand && !vorn) wNext *= Math.exp(-h * 62);
         w4[i] = wNext;
+        mRad += (wNext - wAlt) / h;
 
         // Transformation Rad -> Fahrzeugrahmen & Giermoment
-        const fxTotW = fxw + fPloughX;
-        const fyTotW = fyw + fPloughY;
-        const fxb = fxTotW * cd - fyTotW * sd;
-        const fyb = fxTotW * sd + fyTotW * cd;
+        const fxTotW = fxw + fxG - rollR;
+        const fyTotW = fyw + fyG;
+        let fxb = fxTotW * cd - fyTotW * sd;
+        let fyb = fxTotW * sd + fyTotW * cd;
+        if (bo && traegt) {
+          // Unebenheit: was ein Rad an Hub aus dem Boden holt, nimmt sie der Fahrt (Energie bleibt erhalten, der Daempfer frisst sie)
+          const vb = Math.hypot(vxw, vyw);
+          if (vb > 0.5) {
+            const fR = -Math.max(-0.5, Math.min(0.5, bvR[i] / Math.max(3, vb))) * fz / vb;
+            fxb += fR * vxw; fyb += fR * vyw;
+          }
+        }
+        fxR += fxb; fyR += fyb;
+        if (vorn) fyV += fyb; else fyH += fyb;
+        if (bo) {
+          // Hangabtrieb: der waagrechte Anteil der Bodenkraft (im Flug null, dann faellt das Auto frei)
+          fxb -= fz * bo.gx[i]; fyb -= fz * (bo.gy[i] + quer[i >> 1]);
+          // Boeschung und Schneewall neben der Strasse: gibt nach, bremst durch Reibung, dreht das Auto an der Stelle, die anstoesst
+          const pen = ((bo.q[i] < 0 ? -bo.q[i] : bo.q[i]) - bo.halb[i] - 4.2) / VF_RALLYE_MASSSTAB;
+          if (pen > 0) {
+            const ox = bo.ox[i], oy = bo.oy[i], vn = vxw * ox + vyw * oy, weich = surf.snowBank > 0.5 ? 0.6 : 1;
+            const fn = Math.min(P.m * 55, P.m * (weich * 150 * pen * (vn > 0 ? 1 : 0.25) + 7 * Math.max(0, vn)));
+            const tx = vxw - vn * ox, ty = vyw - vn * oy, vt = Math.hypot(tx, ty), fr = vt > 0.05 ? 0.42 * fn / Math.max(1, vt) : 0;
+            fxb -= fn * ox + fr * tx; fyb -= fn * oy + fr * ty;
+            fWand += fn;
+          }
+        }
         fxSum += fxb;
         fySum += fyb;
         mzSum += wx[i] * fyb - wy[i] * fxb;
       }
+      F.fx = fxR; F.fy = fyR; F.fyV = fyV; F.fyH = fyH;
+      F.mR = Math.max(-7 * P.m, Math.min(7 * P.m, 0.55 * mW * radR * mRad));   // Gegenmoment der Raeder: Gas im Flug hebt die Nase, Bremse senkt sie
+      if (fWand > F.wand) F.wand = fWand;
 
-      // 6. Fahrzeug-Gesamtdynamik (Rollwiderstand, Aero-Widerstand inkl. Abtriebs-Drag, natuerliche Gierdynamik)
+      // 6. Fahrzeug-Gesamtdynamik (Aero-Widerstand inkl. Abtriebs-Drag, natuerliche Gierdynamik)
       const spNow = Math.hypot(z.vx, z.vy);
-      const rollF = spNow > 0.05 ? Math.sign(z.vx || 1) * drag * P.m * g * Math.min(1, spNow / 0.5) : 0;
       const aeroDragK = 0.42 + 0.55 * aeroK;
       const aeroF = aeroDragK * z.vx * Math.abs(z.vx);
       const drvDrag = spNow > 0.2 ? Math.sign(z.vx || 1) * (14 + 3.2 * spNow) : 0;
-      const fx = fxSum - aeroF - rollF - drvDrag;
+      const fx = fxSum - aeroF - drvDrag;
       const fy = fySum;
 
       z.vx += h * (fx / P.m + z.vy * z.r);
       z.vy += h * (fy / P.m - z.vx * z.r);
-      const izEff = P.Iz * 0.84;
-      const yawDamp = (0.11 + 0.065 * (surf.selfAlign || 0.8)) * z.r * (hand ? 0.16 : 0.90);
-      z.r += h * (mzSum / izEff - yawDamp);
+      const yawDamp = (0.11 + 0.065 * (surf.selfAlign || 0.8)) * z.r * (hand ? 0.16 : 0.90) * (inLuft ? 0.2 : 1);
+      z.r += h * (mzSum / (0.86 * P.Iz) - yawDamp);
       z.r = Math.max(-5.8, Math.min(5.8, z.r));
 
       z.ax = fx / P.m;
@@ -2946,6 +3315,13 @@
     const surf = (R && R.lastMix) || VF_RALLYE_SURFACES[1];
     const altGang = z.gear | 0;
     const altRev = !!z.rev;
+    // v2.0.15: Boden unter jedem Rad im selben festen Teilschritt wie die Physik (bisher Hangabtrieb, Kuppe und Boeschung je Bild)
+    let boden = null;
+    if (R && R.pts && R.pts.length > 4) {
+      if (!z.bo) { z.bo = vfRallyeBodenNeu(R.idx); z.fw = null; }
+      if (z.fw && Math.hypot(VF.x - z.bo.x, VF.y - z.bo.y) > 2.5) { z.bo.i.fill((vfRallyeProj(R, VF.x, VF.y) || R).idx || 0); z.fw = null; }   // versetzt: neu aufsetzen
+      boden = vfRallyeBodenRaeder(R, VF.x, VF.y, VF.h, spec, z.bo);
+    }
     const autoShift = typeof vfSchaltungAuto === 'function' ? vfSchaltungAuto() : true;
     vfRallyePhysikSchritt(z, {
       lenk, gas, bremse, hand: !!VF.handbremse, autoShift,
@@ -2953,6 +3329,7 @@
       regen: R ? R.regen : 0,
       kompG: VF.kompG || 1,
       abseits: !!VF.abseits,
+      boden,
     }, sdt, spec, surf);
 
     if (st) {
@@ -2976,13 +3353,14 @@
       st.vfNutzung = z.nutzung || 0;
     }
     VF.ax = z.ax; VF.ay = z.ay;
-    VF.pitch = Math.max(-0.068, Math.min(0.068, -(Number.isFinite(z.pitch) ? z.pitch : (VF.ax || 0)) * 0.0034));
+    VF.pitch = z.bo ? 0 : Math.max(-0.068, Math.min(0.068, -(Number.isFinite(z.pitch) ? z.pitch : (VF.ax || 0)) * 0.0034));   // v2.0.15: auf der Etappe nickt der echte Aufbau (vfRallyeFederBild)
     VF.h += z.r * sdt * 180 / Math.PI;
     const sp = Math.hypot(z.vx, z.vy);
     const rich = VF.h * Math.PI / 180 + (sp > 0.05 ? Math.atan2(z.vy, z.vx) : 0);
     const vE = sp * mEcht;
     VF.x += Math.sin(rich) * vE * sdt;
     VF.y -= Math.cos(rich) * vE * sdt;
+    if (z.bo) { z.bo.x = VF.x; z.bo.y = VF.y; }
     VF.lenkWinkel = z.d || 0;
     if (!VF.dyn) VF.dyn = { vy: 0, r: 0 };
     VF.dyn.vy = z.vy; VF.dyn.r = z.r; VF.dyn.aH = z.aH || 0; VF.dyn.aV = z.aV || 0;
@@ -3032,7 +3410,20 @@
     return ok;
   }
 
-  // ---- Untergrundfarbige Staub-, Schnee-, Matsch-, Gischt- und Reifenrauchwolken (schwellensynchron) ----
+  // ---- Untergrundfarbige Staub-, Schnee-, Matsch- und Gischtwolken (schwellensynchron) ----
+  // GEMELDET (23.12.2026): "Die staubwolken sind in verfolger modus auch sehr stark, evtl. Etwas weniger (vor allem keine staubwolken auf
+  // asphalt)". Auf trockenem Asphalt gibt es keine Wolken mehr, auch nicht beim Rutschen (bis v2.0.15 heller Reifenrauch, der wie Staub
+  // aussah); im Regen bleibt die Gischt. Die Verfolgerkameras fahren durch die eigene Fahne: dort weniger, kleinere und duennere Wolken,
+  // und was zwischen Auto und Kamera liegt, wird zur Kamera hin durchsichtig (vfRallyeStaubSicht, gerufen von beiden Zeichnern).
+  const VF_RALLYE_STAUB_KAM = { menge: 0.7, dichte: 0.68, gross: 0.8 }, VF_RALLYE_STAUB_VOLL = { menge: 1, dichte: 1, gross: 1 };
+  function vfRallyeStaubKam() { const id = vfKameraId(); return id === 'haube' || id === 'oben' ? VF_RALLYE_STAUB_VOLL : VF_RALLYE_STAUB_KAM; }
+  function vfRallyeStaubSicht(p, auge) {
+    if (!VF.rallye || !p.staub || !auge) return 1;
+    const D = Math.hypot(VF.x - auge[0], VF.y - auge[2]);
+    if (D < 5) return 1;   // Motorhaube, von oben
+    const t = Math.max(0, Math.min(1, (Math.hypot(p.x - auge[0], p.z - auge[2]) / D - 0.25) / 0.65));
+    return t * t * (3 - 2 * t);
+  }
   function vfRallyeStaubSchritt(dt, vMs) {
     const R = VF.rallye;
     if (!R) return;
@@ -3051,30 +3442,34 @@
     const istAsphalt = mix.id === 'asphalt' && !VF.abseits;
     const istEis = mix.id === 'eis' && !VF.abseits;
 
-    // Trockener Asphalt: kein Staub bei normaler Grifffahrt, nur dichter Reifenrauch ueber der Haftungsschwelle oder bei Durchdrehen.
-    if (istAsphalt && nass < 0.22 && slide < 0.06 && spin < 0.14) { VF.staubSoll = 0; return; }
+    // v2.0.15: Staub kommt nur von Raedern, die den Boden beruehren: im Flug keiner, beim Aufsetzen ein Stoss.
+    const f4 = z.fz4 && z.fw ? z.fz4 : null, traegt = f4 ? [0, 1, 2, 3].filter((k) => f4[k] > 1) : null;
+    if (traegt && !traegt.length) { VF.staubSoll = 0; return; }
+    const lande = z.fw && z.fw.landStaub > 0 ? z.fw.landStaub : 0;
+    const menge = VF.abseits ? Math.max(0.5, mix.dustRate) : mix.dustRate, K = vfRallyeStaubKam();   // neben dem Asphalt: etwas Erde vom Randstreifen
+    if (lande) { z.fw.landStaub = 0; if (!istAsphalt) VF.staubSoll = (VF.staubSoll || 0) + 16 * lande * menge / 2 * (1 - 0.5 * nass) * K.menge; }
+
+    if (istAsphalt && nass < 0.22) { VF.staubSoll = 0; return; }
     if (!(vMs > 1.8) && !(spin > 0.15)) { VF.staubSoll = 0; return; }
 
     const L = typeof vfRauchStufe === 'function' ? vfRauchStufe() : 1;
     let rate = 0;
     if (istAsphalt) {
-      const gischt = nass >= 0.22 ? (vMs * 1.15 * nass * 1.85) : 0;
-      const rauch = (slide * 24 + spin * 18) * (1 - 0.55 * nass);
-      rate = (gischt + rauch) * L;
+      rate = vMs * 1.15 * nass * 1.85 * L;
     } else if (istEis) {
-      rate = (vMs * 0.22 + slide * 22 + spin * 18) * mix.dustRate * L;
+      rate = (vMs * 0.22 + slide * 22 + spin * 18) * menge * L;
     } else {
       // Lose Untergruende (Schotter, Erde, Schnee, Matsch): dezente Rollfahne, starker Ausbruch beim Rutschen ueber Schwelle
       const rollBasis = vMs > 4.5 ? (vMs - 4.5) * 0.72 : 0;
-      rate = (rollBasis + slide * 30 + spin * 20) * mix.dustRate * (VF.abseits ? 1.25 : 1.0) * (1 - 0.28 * nass) * L;
+      rate = (rollBasis + slide * 30 + spin * 20) * menge * (VF.abseits ? 1.25 : 1.0) * (1 - 0.28 * nass) * L;
     }
     if (rate < 0.1) { VF.staubSoll = 0; return; }
-    VF.staubSoll = (VF.staubSoll || 0) + rate * dt;
+    VF.staubSoll = (VF.staubSoll || 0) + rate * dt * K.menge;
 
     const baseH = typeof vfHzSpieler === 'function' ? vfHzSpieler().z : 0;
     const hRad = (VF.h || 0) * Math.PI / 180;
     const fx = Math.sin(hRad), fz = -Math.cos(hRad), rx = Math.cos(hRad), rz = Math.sin(hRad);
-    const col = [0, 1, 2].map((i) => mix.dustCol[i] + (mix.dustWetCol[i] - mix.dustCol[i]) * nass);
+    const col = [0, 1, 2].map((i) => mix.dustCol[i] + (mix.dustWetCol[i] - mix.dustCol[i]) * (istAsphalt ? 1 : nass));
     const wucht = Math.min(1.3, vMs / 24);
     const maxCap = Math.min(125, Math.round(70 * Math.max(1, L * 0.9)));
     const nz4 = z.nutz4;
@@ -3090,13 +3485,14 @@
         let r = Math.random() * (s0 + s1 + s2 + s3);
         radIdx = r < s0 ? 0 : (r -= s0) < s1 ? 1 : (r -= s1) < s2 ? 2 : 3;
       }
+      if (traegt && !(f4[radIdx] > 1)) radIdx = traegt[Math.floor(Math.random() * traegt.length)];
       const vorn = radIdx < 2, seite = (radIdx & 1) ? 1 : -1;
       const langs = vorn ? -(VF_AUTO.L * 0.28) : (VF_AUTO.L * 0.36);
       const quer = VF_AUTO.B * 0.44 * seite;
       const hell = 0.88 + Math.random() * 0.24;
       P.push({
         x: VF.x - fx * langs + rx * quer + (Math.random() - 0.5) * 0.5,
-        y: baseH + 0.36,
+        y: baseH + 0.36, boden: baseH,
         z: VF.y - fz * langs + rz * quer + (Math.random() - 0.5) * 0.5,
         t: 0,
         leben: 1.20 + 0.90 * wucht + 0.35 * Math.min(1, slide) + Math.random() * 0.45,
@@ -3104,8 +3500,8 @@
         vx: -fx * (1.8 + 4.2 * wucht) + rx * seite * (0.8 + Math.random() * 1.4) + (Math.random() - 0.5) * 1.2,
         vz: -fz * (1.8 + 4.2 * wucht) + rz * seite * (0.8 + Math.random() * 1.4) + (Math.random() - 0.5) * 1.2,
         s0: (0.55 + Math.random() * 0.35) / Math.sqrt(Math.max(1, L)),
-        s1: (2.8 + 3.0 * wucht + 1.4 * Math.min(1.5, slide + spin * 0.5) + Math.random() * 0.9) / Math.pow(Math.max(1, L), 0.25),
-        a0: Math.min(0.62, (0.24 + 0.22 * wucht + 0.18 * Math.min(1.5, slide + spin * 0.5)) * (1 - 0.35 * nass)),
+        s1: (2.8 + 3.0 * wucht + 1.4 * Math.min(1.5, slide + spin * 0.5) + Math.random() * 0.9) / Math.pow(Math.max(1, L), 0.25) * K.gross,
+        a0: Math.min(0.62, (0.24 + 0.22 * wucht + 0.18 * Math.min(1.5, slide + spin * 0.5)) * (1 - 0.35 * nass)) * K.dichte,
         dreh: Math.random() * 6.3,
         spin: (Math.random() - 0.5) * 2.6,
         farbe: [Math.min(1, col[0] * hell), Math.min(1, col[1] * hell), Math.min(1, col[2] * hell)],
@@ -3114,7 +3510,24 @@
     }
   }
 
-  // ---- Beifahrer-Pacenotes (HUD + Sprachausgabe mit Tempo-Vorhalt) ----
+  // ---- Beifahrer-Pacenotes (kompakte Pfeil-Symbole + 56 Offline-OGG-Ansagen) ----
+  var VF_RALLYE_NOTEN_STORE = 'omegasim-vf-rallye-noten';
+  var VF_RALLYE_STIMME_STORE = 'omegasim-vf-rallye-stimme';
+  var vfRallyeOggCache = Object.create(null);
+  var vfRallyeOggAktiv = [];
+  function vfRallyeNotenAn() {
+    try { return localStorage.getItem(VF_RALLYE_NOTEN_STORE) !== 'aus'; } catch (e) { return true; }
+  }
+  function vfRallyeStimmeAn() {
+    try { return localStorage.getItem(VF_RALLYE_STIMME_STORE) !== 'aus'; } catch (e) { return true; }
+  }
+  function vfRallyeNotenUmschalten() {
+    const neu = !vfRallyeNotenAn();
+    try { localStorage.setItem(VF_RALLYE_NOTEN_STORE, neu ? 'an' : 'aus'); } catch (e) { /* egal */ }
+    const el = VF.ui && VF.ui.rallyeNoten;
+    if (el) el.hidden = !neu;
+    return neu;
+  }
   function vfRallyeNoteFarbe(n) {
     if (n.typ === 'belag') return n.surf === 'eis' ? 'rn-eis' : 'rn-belag';
     if (n.typ === 'wetter') return 'rn-eis';
@@ -3127,22 +3540,115 @@
 
   function vfRallyeNoteSvg(n) {
     if (n.typ === 'belag') {
-      return '<svg viewBox="0 0 36 36" width="28" height="28"><path d="M5 27L11 9h14l6 18z" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M18 11v5m0 4v5" stroke="currentColor" stroke-width="2.4" stroke-dasharray="3 2"/></svg>';
+      return '<svg viewBox="0 0 36 36" width="24" height="24" aria-hidden="true"><path d="M5 27L11 9h14l6 18z" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M18 11v5m0 4v5" stroke="currentColor" stroke-width="2.6" stroke-dasharray="3 2"/></svg>';
     }
     if (n.typ === 'wetter') {
-      return '<svg viewBox="0 0 36 36" width="28" height="28"><path d="M9 21a6 6 0 0 1 1-12 7 7 0 0 1 13 2 5 5 0 0 1 2 10z" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M13 25l-2 6m7-6l-2 6m7-6l-2 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+      return '<svg viewBox="0 0 36 36" width="24" height="24" aria-hidden="true"><path d="M9 21a6 6 0 0 1 1-12 7 7 0 0 1 13 2 5 5 0 0 1 2 10z" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M13 25l-2 6m7-6l-2 6m7-6l-2 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
     }
     if (n.typ === 'kuppe') {
-      return '<svg viewBox="0 0 36 36" width="28" height="28"><path d="M4 25c6-12 22-12 28 0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M18 8v7m-4-4l4-4 4 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+      return '<svg viewBox="0 0 36 36" width="24" height="24" aria-hidden="true"><path d="M4 25c6-12 22-12 28 0" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/><path d="M18 7v8m-4-4l4-4 4 4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     }
-    // Kurven-Pfeil links (dir=-1) / rechts (dir=1) mit Schaerfegrad 1..6
+    // Kurven-Pfeile 1..6 klar unterscheidbar (links gespiegelt)
     const fl = n.dir < 0 ? ' transform="translate(36 0) scale(-1 1)"' : '';
-    const dPath = n.grad <= 1
-      ? 'M11 30V14c0-5 12-5 12 0v9m-4-3l4 5 4-5'
-      : n.grad <= 3
-        ? 'M11 30V16c0-6 5-8 14-8m-5-4l6 4-5 5'
-        : 'M12 30V19c0-5 3-9 11-12m-5-2l6 2-3 6';
-    return '<svg viewBox="0 0 36 36" width="28" height="28"><g' + fl + '><path d="' + dPath + '" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></g></svg>';
+    const g = Math.max(1, Math.min(6, n.grad | 0));
+    const dPath = g === 1
+      ? 'M11 30V14c0-6 14-6 14 0v10m-4.5-3.5L25 26l4.5-5.5'
+      : g === 2
+        ? 'M11 30V14L23 22m-5.5 1L24 23l1.5-6.5'
+        : g === 3
+          ? 'M12 30V13h14m-5-5l6 5-6 5'
+          : g === 4
+            ? 'M13 30V18c0-6 4-9 13-11m-5.5-2.5L27 6.8l-3.8 5.2'
+            : g === 5
+              ? 'M15 30V18c0-5 2.5-8 8-11m-5.5-.8L24 6.5l-2 6'
+              : 'M16 30V14l4.5-8m-5.2 2.2L20.8 5l2.5 5.4';
+    const extra = n.mod === 'kuppe' ? '<path d="M7 8c3-3 6-3 9 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".9"/>'
+      : n.mod === 'machtZu' ? '<circle cx="29" cy="29" r="3" fill="currentColor"/>' : '';
+    return '<svg viewBox="0 0 36 36" width="24" height="24" aria-hidden="true"><g' + fl + '><path d="' + dPath + '" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></g>' + extra + '</svg>';
+  }
+
+  function vfRallyeNoteOggKeys(n) {
+    if (!n) return [];
+    if (n.typ === 'belag') {
+      const s = String(n.surf || 'schotter').toLowerCase();
+      return ['belag_' + (['asphalt', 'schotter', 'erde', 'schnee', 'eis', 'matsch'].indexOf(s) >= 0 ? s : 'schotter')];
+    }
+    if (n.typ === 'wetter') return [n.mod === 'schnee' ? 'wetter_schnee' : 'wetter_regen'];
+    if (n.typ === 'kuppe') return ['kuppe_voll'];
+    const dir = n.dir < 0 ? 'l' : 'r';
+    const g = Math.max(1, Math.min(6, n.grad | 0));
+    const keys = [(g === 1 ? 'haarnadel_' : g + '_') + dir];
+    const modMap = { eng: 'mod_eng', in: 'mod_in', kuppe: 'mod_kuppe', lang: 'mod_lang', machtAuf: 'mod_machtauf', machtZu: 'mod_machtzu', voll: 'mod_voll' };
+    if (n.mod && modMap[n.mod]) keys.push(modMap[n.mod]);
+    return keys;
+  }
+
+  function vfRallyeOggStop() {
+    while (vfRallyeOggAktiv.length) {
+      const src = vfRallyeOggAktiv.pop();
+      try { src.stop(0); } catch (e) { /* schon fertig */ }
+      try { src.disconnect(); } catch (e) { /* egal */ }
+    }
+  }
+
+  async function vfRallyeOggLaden(key, spr) {
+    const id = key + '_' + spr;
+    if (vfRallyeOggCache[id]) return vfRallyeOggCache[id];
+    const p = (async () => {
+      if (typeof audioCtx === 'undefined' || !audioCtx || typeof fetch !== 'function') return null;
+      const r = await fetch('audio/rallye_' + id + '.ogg');
+      if (!r || !r.ok) return null;
+      const buf = await r.arrayBuffer();
+      return await audioCtx.decodeAudioData(buf);
+    })().catch(() => { delete vfRallyeOggCache[id]; return null; });
+    vfRallyeOggCache[id] = p;
+    return p;
+  }
+
+  function vfRallyeSpeechFallback(n) {
+    try {
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance === 'function') {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(vfRallyeSprechText(n));
+        const sp = typeof lang !== 'undefined' ? lang : 'de';
+        u.lang = sp === 'en' ? 'en-US' : sp === 'es' ? 'es-ES' : 'de-DE';
+        u.rate = 1.18;
+        u.volume = 0.92;
+        window.speechSynthesis.speak(u);
+      }
+    } catch (e) { /* sprachausgabe optional */ }
+  }
+
+  async function vfRallyeOggSpielen(n) {
+    const sp = typeof lang !== 'undefined' ? lang : 'de';
+    if (sp === 'es' && typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      vfRallyeSpeechFallback(n);
+      return true;
+    }
+    const oggSpr = sp === 'de' ? 'de' : 'en';
+    const keys = vfRallyeNoteOggKeys(n);
+    if (!keys.length || typeof audioCtx === 'undefined' || !audioCtx || audioCtx.state !== 'running') {
+      vfRallyeSpeechFallback(n);
+      return false;
+    }
+    const bufs = await Promise.all(keys.map((k) => vfRallyeOggLaden(k, oggSpr)));
+    if (!bufs.length || !bufs[0]) { vfRallyeSpeechFallback(n); return false; }
+    if (!vfRallyeStimmeAn() || (typeof soundEnabled !== 'undefined' && !soundEnabled)) return false;
+    vfRallyeOggStop();
+    let t0 = audioCtx.currentTime + 0.04;
+    const gain = audioCtx.createGain();
+    gain.gain.value = 0.9;
+    gain.connect(audioCtx.destination);
+    for (let i = 0; i < bufs.length; i++) {
+      if (!bufs[i]) continue;
+      const src = audioCtx.createBufferSource();
+      src.buffer = bufs[i];
+      src.connect(gain);
+      src.start(t0);
+      vfRallyeOggAktiv.push(src);
+      t0 += Math.max(0.08, bufs[i].duration + 0.05);
+    }
+    return true;
   }
 
   function vfRallyeNoteTitel(n) {
@@ -3194,6 +3700,7 @@
 
   function vfRallyeAnsageSchritt(R, vMs) {
     if (!R) return;
+    if (!vfRallyeStimmeAn()) return;
     if (typeof soundEnabled !== 'undefined' && !soundEnabled) return;
     if (typeof rennPauseAktiv === 'function' && rennPauseAktiv()) return;
     const aheadM = Math.max(70, Math.min(210, 55 + vMs * 3.4));
@@ -3207,17 +3714,7 @@
         if (n.id === R.lastSpokenNoteId) continue;
         R.lastSpokenNoteId = n.id;
         vfRallyeFunkKlick();
-        try {
-          if (typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance === 'function') {
-            window.speechSynthesis.cancel();
-            const u = new SpeechSynthesisUtterance(vfRallyeSprechText(n));
-            const sp = typeof lang !== 'undefined' ? lang : 'de';
-            u.lang = sp === 'en' ? 'en-US' : sp === 'es' ? 'es-ES' : 'de-DE';
-            u.rate = 1.18;
-            u.volume = 0.92;
-            window.speechSynthesis.speak(u);
-          }
-        } catch (e) { /* sprachausgabe optional */ }
+        vfRallyeOggSpielen(n);
         break;
       }
     }
@@ -3282,26 +3779,25 @@
     }
     if (u.abseits && u.abseits.hidden === !!VF.abseits) u.abseits.hidden = !VF.abseits;
 
-    // Kommende 3 Pacenotes rendern (auf Aenderungen gedrosselt)
+    // Kommende 3 Pacenotes als kompakte Pfeil-Symbole (ohne Kasten, ohne Text/Meter)
     if (u.rallyeNoten) {
-      const komm = [];
-      for (let i = 0; i < R.noten.length && komm.length < 3; i++) {
-        const n = R.noten[i];
-        if (n.s - R.s >= -8 && n.s - R.s <= 450) komm.push(n);
-      }
-      const key = komm.map((n) => n.id + ':' + Math.max(0, Math.round((n.s - R.s) / 10) * 10)).join('|');
-      if (A.nk !== key) {
-        A.nk = key;
-        u.rallyeNoten.innerHTML = komm.map((n, idx) => {
-          const dm = Math.max(0, Math.round((n.s - R.s) / 5) * 5);
-          const kl = 'vf-rn-karte ' + vfRallyeNoteFarbe(n) + (idx === 0 ? ' vf-rn-akt' : '');
-          const mod = vfRallyeNoteModText(n);
-          return '<div class="' + kl + '">'
-            + '<div class="vf-rn-ico">' + vfRallyeNoteSvg(n) + '</div>'
-            + '<div class="vf-rn-txt"><b>' + vfRallyeNoteTitel(n) + '</b>'
-            + (mod ? '<span>' + mod + '</span>' : '')
-            + '</div><em class="vf-rn-dist">' + dm + ' m</em></div>';
-        }).join('');
+      const zeigen = vfRallyeNotenAn();
+      if (u.rallyeNoten.hidden === zeigen) u.rallyeNoten.hidden = !zeigen;
+      if (zeigen) {
+        const komm = [];
+        for (let i = 0; i < R.noten.length && komm.length < 3; i++) {
+          const n = R.noten[i];
+          if (n.s - R.s >= -8 && n.s - R.s <= 450) komm.push(n);
+        }
+        const key = komm.map((n) => n.id).join('|');
+        if (A.nk !== key) {
+          A.nk = key;
+          u.rallyeNoten.innerHTML = komm.map((n, idx) => {
+            const kl = 'vf-rn-item ' + vfRallyeNoteFarbe(n) + (idx === 0 ? ' vf-rn-akt' : '');
+            return '<div class="' + kl + '" aria-label="' + vfRallyeNoteTitel(n).replace(/"/g, '&quot;') + '">'
+              + '<div class="vf-rn-ico">' + vfRallyeNoteSvg(n) + '</div></div>';
+          }).join('');
+        }
       }
     }
 
@@ -3532,6 +4028,115 @@
     }
   }
 
+  // ---- v2.0.15: Fahrwerk im Bild, am Pad und in der Kamera ----
+  const VF_RALLYE_BODENFREI = 0.045;   // m, so viel hoeher steht der Aufbau auf der Etappe (Schotterfahrwerk; sonst taucht das Rad ins Blech)
+  // Der Aufbau steht im Bild dort, wo ihn die Physik hat: Hub, Nicken und Wanken gegen die Ebene, auf die vfLage das Auto stellt.
+  // Jedes Rad steht auf seiner eigenen Hoehe: fe.rad4 in m ueber dieser Ebene (belastet auf dem gezeichneten Boden, im Flug
+  // haengt es heraus), fe.sturz4 kippt es beim Einfedern nach innen, fe.dreh4 laesst die Hinterraeder an der Handbremse stehen.
+  // fe.flug: Hoehe, um die alle vier Raeder ueber der Ebene sind (Sprung). Sie steht neben dem Federweg fe.z, denn die PC-App (60n) hebt mit fe.z nur
+  // den Aufbau und laesst die Raeder stehen. Ohne fe.rad4 malt vfModellZeichnen genau wie vorher.
+  function vfRallyeFederBild(H, dt) {
+    const z = VF.rp, F = z && z.fw, d = VF.modell && VF.modell.d, R = VF.rallye;
+    if (!F || !d || !R || !z.bo) { if (VF.feder) VF.feder.rad4 = null; return; }
+    const fe = VF.feder || (VF.feder = { z: 0, vz: 0, th: 0, vth: 0, ph: 0, vph: 0 });
+    const E = VF_EINHEITEN_JE_M, M = VF_RALLYE_MASSSTAB, g = typeof vfFederSicht === 'function' ? vfFederSicht() : 1, mehr = 1 + 0.3 * (g - 1);
+    const p = VF.gelP || 0, r = VF.gelR || 0, cp = Math.cos(p), cr = Math.cos(r), sp = Math.sin(p), sr = Math.sin(r);
+    const zSp = d.vorderachse - d.a;
+    // Hub des Aufbaus ueber der Ebene (m); die Regler-Stufen der Option vergroessern nur Nicken und Wanken, nicht den Sprung
+    const U = (F.h * M - H.z) / E / (cp * cr) + (F.n - p) * zSp;
+    fe.hub = U + VF_RALLYE_BODENFREI;
+    fe.th = -(F.n - p) * mehr / (0.55 * g);
+    fe.ph = -(F.w - r) * mehr / g;
+    const b = z.boB || (z.boB = vfRallyeBodenNeu(R.idx)), h = (VF.h || 0) * Math.PI / 180, fx = Math.sin(h), fy = -Math.cos(h), rx = -fy, ry = fx;
+    if (!fe.rad4) { fe.rad4 = [0, 0, 0, 0]; fe.sturz4 = [0, 0, 0, 0]; fe.dreh4 = [0, 0, 0, 0]; fe.q4 = [0.02, 0.02, 0.02, 0.02]; fe.lauf4 = [1, 1, 1, 1]; }
+    const FW = vfRallyeFahrwerk(vfRallyeCarSpec(typeof vfAutoWahl === 'function' ? vfAutoWahl() : ''));
+    for (let k = 0; k < 4; k++) {
+      const rr = k < 2 ? d.reifen.vorn : d.reifen.hinten, zl = k < 2 ? d.vorderachse : d.hinterachse, xl = (k & 1 ? -0.5 : 0.5) * rr.spur;
+      if (Math.abs(b.i[k] - R.idx) > 60) b.i[k] = R.idx;
+      vfRallyeBodenPunkt(R, b, k, VF.x + (fx * zl - rx * xl) * E, VF.y + (fy * zl - ry * xl) * E, fx, fy, rx, ry, false);
+      // hoechstens 3 cm im Boden: bei der Landung drueckt die Physik den Reifen tiefer zusammen, im Bild saesse die Felge sonst in der Strasse
+      const hoch = (b.zn[k] + Math.max(F.zr[k], z.bo.z[k] - 0.03) - z.bo.zg[k]) * M;
+      fe.rad4[k] = ((hoch - H.z) / E - zl * sp + xl * sr * cp) / (cr * cp);
+      // Sturz (Bogenmass, + = oben nach innen): 1 Grad je 2,6 cm Einfedern
+      fe.sturz4[k] = Math.max(-0.035, Math.min(0.075, F.ein[k] * 0.67));
+      fe.dreh4[k] = ((fe.dreh4[k] || 0) + z.w4[k] * M * dt / (rr.radius * E)) % (Math.PI * 2);
+      fe.lauf4[k] = Math.min(1, Math.abs(z.w4[k]) / Math.max(3, Math.abs(z.vx) * 0.8));   // steht das Rad an der Handbremse, ist es im Bild scharf
+      const last = z.fz4[k] / FW.fz0[k];
+      fe.q4[k] += (Math.max(0, Math.min(0.07, 0.02 * last)) - fe.q4[k]) * Math.min(1, dt * 18);
+    }
+    fe.flug = Math.max(0, Math.min(fe.rad4[0], fe.rad4[1], fe.rad4[2], fe.rad4[3]));
+    fe.z = (fe.flug - fe.hub) / g;
+  }
+  // Rallye-Handling auf einer normalen Strecke: die Bahn ist dort eben, die Raeder bleiben auf ihr stehen. Der Aufbau nickt, wankt
+  // und taucht ein wie im Fahrwerk der Physik; das Ruetteln neben der Bahn (stoss) kommt wie bisher dazu.
+  function vfRallyeFederEben(sdt, stoss) {
+    const z = VF.rp, F = z.fw, fe = VF.feder, S = F.ruettel || (F.ruettel = { z: 0, vz: 0, th: 0, vth: 0, ph: 0, vph: 0 });
+    vfFederung(S, 0, 0, sdt, VF.modell.d, stoss);
+    const g = typeof vfFederSicht === 'function' ? vfFederSicht() : 1, mehr = 1 + 0.3 * (g - 1);
+    fe.rad4 = null; fe.hub = undefined; fe.flug = 0;
+    fe.z = S.z - F.h / g;
+    fe.th = S.th - F.n * mehr / (0.55 * g) - (VF.pitch || 0);   // VF.pitch steht in vfModellZeichnen noch einmal daneben
+    fe.ph = S.ph - F.w * mehr / g;
+  }
+  // Hub des Aufbaus ueber der gezeichneten Ebene in Welt-Einheiten (Motorhaube, VR-Cockpit: die Kamera sitzt am Auto).
+  function vfRallyeAufbauHub() {
+    const fe = VF.feder;
+    return VF.rallye && fe && fe.rad4 && Number.isFinite(fe.hub) ? fe.hub * VF_EINHEITEN_JE_M : 0;
+  }
+  // Hoehe und Lage fuer die Kamera. Verfolger: folgt dem Gelaende weich (0,18 s) mit Vorhalt aus der geglaetteten Steigung, nicht dem
+  // Aufbau. Motorhaube: fest am Aufbau, sie nickt, wankt und springt mit ihm.
+  function vfRallyeKamLage(dt, H, tanP, innen) {
+    const F = VF.rp && VF.rp.bo && VF.rp.fw, v = VF.rp ? (VF.rp.vx || 0) * VF_RALLYE_MASSSTAB : 0;
+    if (innen) return F ? { z: H.z + vfRallyeAufbauHub(), p: F.n, r: F.w } : H;
+    let k = VF.kamZ;
+    if (!Number.isFinite(k) || Math.abs(H.z - k) > 3) k = H.z;
+    if (dt > 0) { k += tanP * v * dt; k += (H.z - k) * (1 - Math.exp(-dt / 0.18)); }
+    VF.kamZ = k;
+    return { z: k, p: H.p, r: H.r };
+  }
+  // Landung nach einem Sprung: ein dumpfer Schlag aus dem Fahrwerk und kurz prasselnder Boden, staerker mit der Flugzeit (k 0..1).
+  // Weiche Flanken (8 ms auf, ausklingend auf null), damit nichts knackt.
+  let vfRallyeRausch = null;
+  function vfRallyeLandeTon(k, lose) {
+    try {
+      if ((typeof soundEnabled !== 'undefined' && !soundEnabled) || typeof audioCtx === 'undefined' || !audioCtx || audioCtx.state !== 'running') return false;
+      const C = audioCtx, t = C.currentTime + 0.005, ende = t + 0.20 + 0.12 * k;
+      const huelle = (laut) => { const g = C.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(laut, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, ende); g.connect(C.destination); return g; };
+      const o = C.createOscillator();
+      o.type = 'triangle'; o.frequency.setValueAtTime(125, t); o.frequency.exponentialRampToValueAtTime(48, t + 0.16);
+      o.connect(huelle(0.08 + 0.20 * k)); o.start(t); o.stop(ende + 0.02);
+      if (!vfRallyeRausch || vfRallyeRausch.sampleRate !== C.sampleRate) {
+        vfRallyeRausch = C.createBuffer(1, Math.round(C.sampleRate * 0.4), C.sampleRate);
+        const d = vfRallyeRausch.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      }
+      const r = C.createBufferSource(), lp = C.createBiquadFilter();
+      r.buffer = vfRallyeRausch; lp.type = 'lowpass'; lp.frequency.setValueAtTime(lose ? 1100 : 600, t); lp.frequency.exponentialRampToValueAtTime(220, ende);
+      r.connect(lp); lp.connect(huelle((lose ? 0.07 : 0.04) + 0.10 * k)); r.start(t); r.stop(ende + 0.02);
+      return true;
+    } catch (e) { return false; }
+  }
+  // Rumpeln aus dem Fahrwerk: Anstoss an der Boeschung und die Landung; das Rattern der Raeder laeuft ueber den Mischer (41).
+  function vfRallyeStoesse(dt, nr) {
+    const F = VF.rp && VF.rp.fw;
+    if (!F) return;
+    const m = vfRallyeCarSpec(typeof vfAutoWahl === 'function' ? vfAutoWahl() : '').m || 1200;
+    const w = F.wand / m; F.wand = 0;
+    if (w > 5 && (VF.wandSeit === undefined || rennZeitJetzt() - VF.wandSeit > 260)) {
+      VF.wandSeit = rennZeitJetzt();
+      const k = Math.min(1, w / 45);
+      if (typeof padRumble === 'function') padRumble(0.35 + 0.5 * k, 0.3 + 0.4 * k, 90 + 60 * k, 'kerb', nr);
+    }
+    // Rattern: groesste Hubgeschwindigkeit der Raeder gegen den Aufbau in diesem Bild (0..1), klingt in 0,1 s ab
+    F.ratt = Math.max(Math.min(1, F.stoss / 1.6), (F.ratt || 0) * Math.exp(-dt / 0.10)); F.stoss = 0;
+    if (F.land > 0) {
+      const k = F.land; F.land = 0;
+      F.landStaub = k;
+      vfRallyeLandeTon(k, !!(VF.rallye && VF.rallye.lastMix && VF.rallye.lastMix.plough > 0.1));
+      if (typeof padRumble === 'function') padRumble(0.40 + 0.55 * k, 0.25 + 0.45 * k, 120 + 110 * k, 'kerb', nr);
+      if ((!nr || nr === 1) && typeof rmStoss === 'function') { try { rmStoss(0.35 + 0.6 * k); } catch (e) { /* egal */ } }
+    }
+  }
+
   // ---- Haupt-Spielerschritt, Start, Zuruecksetzen & Beenden ----
   function vfRallyeSpielerSchritt(dt, st, nr) {
     const R = VF.rallye;
@@ -3559,44 +4164,24 @@
       const aL = 1 - Math.exp(-dt / 0.050);
       VF.gelP = VF.gelP === undefined ? (Hb.p || 0) : VF.gelP + ((Hb.p || 0) - VF.gelP) * aL;
       VF.gelR = VF.gelR === undefined ? (Hb.r || 0) : VF.gelR + ((Hb.r || 0) - VF.gelR) * aL;
-      const pAlt = VF.hangPitchAlt !== undefined ? VF.hangPitchAlt : (Hb.p || 0);
-      const dpDt = Math.max(-2.8, Math.min(2.8, ((Hb.p || 0) - pAlt) / dt));
-      VF.hangPitchAlt = Hb.p || 0;
-      const vMs = Math.hypot((VF.rp && VF.rp.vx) || 0, (VF.rp && VF.rp.vy) || 0);
-      const gBank = Math.cos(Hb.r || 0) + Math.sin(Hb.r || 0) * ((VF.ay || 0) / 9.81);
-      const gZiel = Math.max(0.12, Math.min(1.65, gBank + dpDt * vMs / 9.81));
-      VF.kompG = (VF.kompG || 1) + (gZiel - (VF.kompG || 1)) * Math.min(1, dt * 14);
     }
+    // v2.0.15: Hangabtrieb, Kuppen und Boeschung rechnet das Fahrwerk im festen Teilschritt (vfRallyePhysikSchritt), hier je Bild
+    // stand alles ein zweites Mal und hing an der Bildrate.
+    VF.kompG = 1; VF.hangPitchAlt = undefined;
 
-    // Hangabtrieb durch Steigung & Querneigung
-    if (VF.rp) {
-      VF.rp.vx -= 9.81 * Math.sin(VF.gelP || 0) * dt;
-      VF.rp.vy -= 9.81 * Math.sin(VF.gelR || 0) * dt;
-    }
-
-    // Strassenrand & Boeschungs-/Schneewall-Kollision
+    // Strassenrand; die Boeschung federt in der Physik, nur wer ganz darueber hinausgeraet, wird zurueckgesetzt
     const q = Math.abs(o.quer), halb = o.halb;
     const ab = q > halb + 0.6;
     VF.abseits = ab;
-    const bankLimit = halb + 3.8;
+    const bankLimit = halb + 5.6;
     if (q > bankLimit) {
       const sg = Math.sign(o.quer);
       VF.x = o.px + o.nx * sg * bankLimit;
       VF.y = o.py + o.ny * sg * bankLimit;
-      if (VF.rp) {
-        const snowCatch = o.mix.snowBank > 0.5 ? 0.84 : 0.72;
-        VF.rp.vx *= Math.exp(-3.0 * dt) * snowCatch + (1 - snowCatch) * 1;
-        VF.rp.vy *= 0.25;
-        VF.rp.r *= 0.45;
-        // Nase sanft in Bahnrichtung drehen, damit man sich nicht in der Boeschung verkeilt
-        const dh = Math.atan2(Math.sin((o.h - VF.h) * Math.PI / 180), Math.cos((o.h - VF.h) * Math.PI / 180));
-        VF.h += dh * 180 / Math.PI * Math.min(1, dt * 4.5);
-      }
-      if (VF.wandSeit === undefined || rennZeitJetzt() - VF.wandSeit > 260) {
-        VF.wandSeit = rennZeitJetzt();
-        if (typeof padRumble === 'function') padRumble(0.65, 0.5, 110, 'kerb', nr);
-      }
+      if (VF.rp) { VF.rp.vx *= Math.exp(-3.0 * dt); VF.rp.vy *= Math.exp(-9.0 * dt); }
     }
+    vfRallyeStoesse(dt, nr);
+    vfRallyeFederBild(Hb, dt);
 
     // Dreck/Staub am Auto-Chassis (Ultra-Dreck-Shader)
     const vMsAbs = Math.hypot((VF.rp && VF.rp.vx) || 0, (VF.rp && VF.rp.vy) || 0);
@@ -3613,19 +4198,6 @@
       const carVx = Math.sin(rich) * vW, carVz = -Math.cos(rich) * vW;
       vfRallyePollerSchritt(R, dt, VF.x, Hb.z || 0, VF.y, VF.h || 0, carVx, carVz, sp, nr);
       vfRallyeBaenderSchritt(R, dt, VF.x, Hb.z || 0, VF.y, VF.h || 0, carVx, carVz, sp);
-    }
-
-    // Langhubiges Rallye-Fahrwerk-Ruetteln + Kuppen-Hub/Kompression + dynamische Nick-/Wank-Anbindung
-    if (VF.modell && typeof vfFederung === 'function') {
-      if (!VF.feder) VF.feder = { z: 0, vz: 0, th: 0, vth: 0, ph: 0, vph: 0 };
-      const rp = VF.rp;
-      const stossAmp = (o.mix.bumpAmp || 1.0) * (ab ? 11.5 : 6.2);
-      const bump = vMsAbs > 1 ? (Math.random() - 0.5) * VF.modell.d.masse * stossAmp : 0;
-      const heaveG = ((rp && Number.isFinite(rp.heave)) ? rp.heave : (VF.kompG || 1)) - 1.0;
-      const heaveStoss = heaveG * VF.modell.d.masse * 9.81 * 0.72;
-      const axFed = (rp && Number.isFinite(rp.axS)) ? rp.axS : (VF.ax || 0);
-      const ayFed = (rp && Number.isFinite(rp.ayS)) ? rp.ayS : (VF.ay || 0);
-      vfFederung(VF.feder, axFed, ayFed, dt, VF.modell.d, bump + heaveStoss);
     }
 
     vfRallyeStaubSchritt(dt, vMsAbs);
@@ -3647,7 +4219,7 @@
     if (!R) return;
     const o = vfRallyeProj(R, VF.x, VF.y) || { px: R.pts[R.idx].x, py: R.pts[R.idx].y, h: R.pts[R.idx].h };
     VF.x = o.px; VF.y = o.py; VF.h = o.h;
-    VF.rp = null; VF.dyn = { vy: 0, r: 0 }; VF.handbremse = false; VF.feder = null; VF.abseits = false;
+    VF.rp = null; VF.dyn = { vy: 0, r: 0 }; VF.handbremse = false; VF.feder = null; VF.abseits = false; VF.kamZ = undefined;
     R.fliegPoller = []; R.carBaender = [];
     if (physEngine && physEngine.state) physEngine.state.speedKmh = 0;
     showHudToast(t('Zurück auf die Etappe gesetzt'));
@@ -3655,6 +4227,7 @@
 
   function vfRallyeBeenden(gl) {
     const R = typeof VF !== 'undefined' && VF ? VF.rallye : null;
+    vfRallyeOggStop();
     try { if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) { /* egal */ }
     if (VF.schicht) {
       VF.schicht.classList.remove('vf-rallye-aktiv');
@@ -3662,11 +4235,8 @@
       if (el) el.remove();
     }
     if (R && gl && !gl.isContextLost()) {
-      R.chunks.forEach((ch) => {
-        if (ch.terBuf) gl.deleteBuffer(ch.terBuf);
-        if (ch.propBuf) gl.deleteBuffer(ch.propBuf);
-        if (ch.baumBuf) gl.deleteBuffer(ch.baumBuf);
-      });
+      vfRallyeBauWeg(R);
+      R.chunks.forEach((ch) => vfRallyeChunkFrei(gl, ch));
       R.chunks.clear();
       if (R.landTiles) {
         R.landTiles.forEach((lt) => {
@@ -3691,7 +4261,9 @@
           if (R.res.texFels.nrm) gl.deleteTexture(R.res.texFels.nrm);
         }
         if (R.res.texBaum) gl.deleteTexture(R.res.texBaum);
+        if (R.res.texEis) gl.deleteTexture(R.res.texEis);
         if (R.res.prog && R.res.prog.p) gl.deleteProgram(R.res.prog.p);
+        if (R.res.prog && R.res.prog.land) gl.deleteProgram(R.res.prog.land.p);
         if (R.res.baumProg && R.res.baumProg.p) gl.deleteProgram(R.res.baumProg.p);
       }
     }

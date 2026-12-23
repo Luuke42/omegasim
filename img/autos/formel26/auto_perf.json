@@ -1,8 +1,8 @@
 {
- "lod": "Blender Performance-Fassung: 26988 statt 100126 Dreiecke (Weighted Normals + UV-Decimate, k16)",
- "ecken": 26344,
- "indizes": 80964,
- "indexAb": 368816,
+ "lod": "Blender Performance-Fassung: 26998 statt 100126 Dreiecke (Weighted Normals + UV-Decimate, k16)",
+ "ecken": 26349,
+ "indizes": 80994,
+ "indexAb": 368886,
  "teile": [
   {
    "name": "F1_Lack",
@@ -30,9 +30,9 @@
    "gruppe": "auto",
    "tex": "formel26_carbon.jpg",
    "ecke0": 23074,
-   "ecken": 1960,
+   "ecken": 1965,
    "index0": 63312,
-   "indizes": 11943
+   "indizes": 11973
   },
   {
    "name": "Radabdeckung hinten",
@@ -40,9 +40,9 @@
    "gruppe": "rad",
    "tex": "formel26_felge.jpg",
    "achse": "hinten",
-   "ecke0": 25034,
+   "ecke0": 25039,
    "ecken": 139,
-   "index0": 75255,
+   "index0": 75285,
    "indizes": 423
   },
   {
@@ -51,9 +51,9 @@
    "gruppe": "rad",
    "tex": "formel26_reifen.jpg",
    "achse": "hinten",
-   "ecke0": 25173,
+   "ecke0": 25178,
    "ecken": 523,
-   "index0": 75678,
+   "index0": 75708,
    "indizes": 2202
   },
   {
@@ -62,9 +62,9 @@
    "gruppe": "rad",
    "tex": "formel26_felge.jpg",
    "achse": "vorn",
-   "ecke0": 25696,
+   "ecke0": 25701,
    "ecken": 106,
-   "index0": 77880,
+   "index0": 77910,
    "indizes": 426
   },
   {
@@ -73,9 +73,9 @@
    "gruppe": "rad",
    "tex": "formel26_felge.jpg",
    "achse": "vorn",
-   "ecke0": 25802,
+   "ecke0": 25807,
    "ecken": 144,
-   "index0": 78306,
+   "index0": 78336,
    "indizes": 420
   },
   {
@@ -84,9 +84,9 @@
    "gruppe": "rad",
    "tex": "formel26_reifen.jpg",
    "achse": "vorn",
-   "ecke0": 25946,
+   "ecke0": 25951,
    "ecken": 390,
-   "index0": 78726,
+   "index0": 78756,
    "indizes": 2202
   },
   {
@@ -94,9 +94,9 @@
    "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "formel26_regenlicht.jpg",
-   "ecke0": 26336,
+   "ecke0": 26341,
    "ecken": 8,
-   "index0": 80928,
+   "index0": 80958,
    "indizes": 36
   }
  ],

@@ -24,7 +24,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 AUTOS_DIR = os.path.join(REPO, "img", "autos")
 
-SKIP = {"rcflug"}
+SKIP = {"rcflug", "rcflug_p51", "rcflug_jet", "rcflug_stunt", "rcheli_ec135"}
 # Intentional custom onboard / T-cam haube entries that must NOT be overwritten
 PRESERVE_HAUBE = {"caravelle", "fusca", "kaefer", "formel26"}
 

@@ -1,7 +1,7 @@
 ---
 title: "ManyLaps study 1: Do players think they drive better than average?"
 subtitle: "Preregistration (draft) of a replication of the better-than-average effect (Svenson, 1981) in a virtual racing game"
-date: 2026-12-01
+date: 2026-12-23
 format:
   html:
     toc: true
@@ -32,23 +32,24 @@ that the analysis code runs.
 
 # Summary
 
-People tend to rate their own abilities above the average of their peers. Svenson (1981) asked students how skilled and
-how safe they were as drivers compared with the others in the room, and most placed themselves above the median. Here
-we test the same comparison in an online racing game. Players rate their skill relative to the other participants, drive
-timed laps, and rate themselves again. Because lap times are measured, we can also compare each rating with the
-player's actual rank.
+People tend to rate their own abilities above the average of their peers. Svenson (1981) asked people in the United
+States and in Sweden how skilled or how safe they were as drivers compared with the other participants, and most placed
+themselves above the median. Here we test the same comparison in an online racing game. Players rate their skill
+relative to the other participants, drive timed laps, and rate themselves again. Because lap times are measured, we can
+also compare each rating with the player's actual rank.
 
 # Original study
 
 | | |
 |---|---|
-| Reference | Svenson, O. (1981). Are we all less risky and more skillful than our fellow drivers? *Acta Psychologica, 47*(2), 143-148. |
-| Samples | Students in the United States and in Sweden (about 80 per country). |
-| Task | Participants placed themselves on a scale of percentile groups relative to the other people in the room, once for driving skill and once for driving safety. |
-| Main result | A clear majority placed themselves above the median. Commonly cited: 93 % of the US sample and 69 % of the Swedish sample for skill, 88 % and 77 % for safety. |
+| Reference | Svenson, O. (1981). Are we all less risky and more skillful than our fellow drivers? *Acta Psychologica, 47*(2), 143–148. |
+| Samples | 161 people in laboratory experiments: 81 in the United States (median age 22) and 80 in Sweden (median age 33). |
+| Task | Participants placed themselves on a scale of percentile groups relative to the other participants, either for driving skill or for driving safety. |
+| Main result | A clear majority placed themselves above the median: 93% of the US sample and 69% of the Swedish sample for skill, 88% and 77% for safety. |
 | Behaviour measured | None. Only self-ratings. |
+| Replication | Koppel et al. (2023), 1,203 participants in the United States: 91% above the median for skill with the original scale, 78% with a scale that has a true midpoint. |
 
-: The original study. Sample sizes and percentages are to be verified against the article before submission. {tbl-colwidths="[25,75]"}
+: The original study. Samples and percentages as reported by Koppel et al. (2023), checked on 2026-12-22. Before submission they are to be compared with the article of 1981 itself. {tbl-colwidths="[25,75]"}
 
 # Replication
 
@@ -61,10 +62,10 @@ themselves again. At the end they see their lap times and both ratings.
 | Aspect | Original (Svenson, 1981) | Replication (ManyLaps) |
 |---|---|---|
 | Domain | Real road driving | Driving in a virtual racing game |
-| Population | University students in two countries | Online players, 18 or older |
-| Reference group | The other people in the room | The other participants of the study |
+| Population | People in two countries, median age 22 and 33 | Online players, 18 or older |
+| Reference group | The other participants of the experiment | The other participants of the study |
 | Rating scale | Percentile groups | Slider from 0 to 100 (% of others who drive worse) |
-| Dimensions | Skill and safety | Skill only |
+| Dimensions | Skill or safety (one question per person) | Skill only |
 | Timing | Once | Before and after the timed laps |
 | Performance measured | No | Yes: three timed laps, mean lap time |
 | Setting | Paper questionnaire in a group session | Browser, alone, keyboard, gamepad or touch |
@@ -83,12 +84,15 @@ replication adds a behavioural measure, which allows tests of calibration that t
 # Design and measures
 
 - **Self-rating** (`einschaetzung_vorher`, `einschaetzung_nachher`): "How well do you drive on this track compared with
-  the other participants? Set what percentage of the others drive worse than you. 50 % means exactly average." The
+  the other participants? Set what percentage of the others drive worse than you. 50% means exactly average." The
   slider has no default; it must be moved.
 - **Performance** (`mittel_ms`): mean of the three timed laps. The practice lap does not count.
 - **Actual percentile**: percentage of the other included participants with a slower mean lap time (ties count half).
 - **Conditions**: same track, same handling for every car model, dry, daylight, no other cars, no settings.
-- **Counting**: only the first run of each participant counts (`gewertet`). Later runs are stored but excluded.
+- **Counting**: only the first run of each participant counts (`gewertet`), and only if it was played before reading the
+  explanation of this study (see Debriefing). Other runs are stored but excluded.
+- **Recorded for checks**: input device (`eingabe`), pictures per second (`bilder_s`) and quality level of the picture
+  (`grafik_stufe`). The game lowers the quality of the picture by itself when a device is too slow to show it smoothly.
 
 # Sampling plan
 
@@ -103,11 +107,36 @@ power .90). Data collection stops when 200 participants are included or after 12
 
 # Exclusion criteria
 
-1. Not the first run of the participant in this study.
+1. Not the first run of the participant in this study, or the explanation of this study was opened before the run
+   (`gewertet` = FALSE).
 2. Younger than 18.
 3. Missing ratings or lap times.
 4. Mean lap time more than 3.5 median absolute deviations above the median (for example a player who left the game
    standing).
+
+# Debriefing
+
+ManyLaps is planned as a citizen science project: after a study, participants can learn what it was about and how
+research works. The results page invites them to an explanation in six short steps. Reading it is voluntary.
+
+1. **Question.** The original study, first with a guess, then with the result, what later studies found, and the
+   references.
+2. **Your run.** Their own lap times and both ratings. Here they also read what they were not told before the study:
+   that many people rate themselves too high.
+3. **Analysis.** The steps of this plan, calculated in the browser from the mock data of this folder and marked as
+   simulated.
+4. **The idea.** A simulation to try out. In this study it shows how much the means of small and of large samples vary.
+5. **Your data.** What is stored and what for. Participants can download their run, or delete it without giving a
+   reason.
+6. **Your turn.** Three questions with feedback, a forecast of the result, and a link for their own ideas.
+
+Three rules protect the study:
+
+- The explanation is offered after the participant's own run. Whoever wants to read it first is told that the run will
+  then not count. Such a run is stored with `vorwissen` = TRUE and `gewertet` = FALSE and is excluded.
+- The number of explanations opened before the run is stored (`kurse_vorher`). It includes the explanations of the
+  other studies. A sensitivity analysis repeats H1 without the participants who had read any.
+- Guesses, forecasts and ideas from the explanation stay on the device. They are not part of the data of the study.
 
 # Analysis on mock data
 
@@ -129,7 +158,7 @@ r1$t
 ```
 
 Mean rating `r round(mean(d$einschaetzung_vorher), 1)`, d = `r round(r1$d, 2)`, p `r fmt_p(r1$t$p.value)`.
-`r round(100 * r1$share_above)` % rated themselves above 50 (binomial test p `r fmt_p(r1$binom$p.value)`).
+`r round(100 * r1$share_above)`% rated themselves above 50 (binomial test p `r fmt_p(r1$binom$p.value)`).
 
 ```{r h1-plot}
 #| fig-cap: "Self-ratings before the timed laps (mock data). The dashed line marks 50."
@@ -162,10 +191,26 @@ plot(d$actual, d$einschaetzung_vorher, xlim = c(0, 100), ylim = c(0, 100), pch =
 abline(0, 1, lty = 2)
 ```
 
+## Sensitivity: H1 without participants who had read an explanation
+
+```{r sensitivity}
+d0 <- without_explanations(d)
+nrow(d0)
+test_h1(d0)$t
+```
+
+This check is reported next to the main result. It does not replace it.
+
 # Deviations and data sharing
 
 Any deviation from this plan will be reported. Anonymised data (without code and time) and this analysis code will be
 published in the ManyLaps repository once the study is complete.
+
+# References
+
+Koppel, L., Andersson, D., Tinghög, G., Västfjäll, D., & Feldman, G. (2023). We are all less risky and more skillful than our fellow drivers: Successful replication and extension of Svenson (1981). *Meta-Psychology, 7*, Article MP.2021.2932. <https://doi.org/10.15626/MP.2021.2932>
+
+Svenson, O. (1981). Are we all less risky and more skillful than our fellow drivers? *Acta Psychologica, 47*(2), 143–148. <https://doi.org/10.1016/0001-6918(81)90005-6>
 
 # Session information
 

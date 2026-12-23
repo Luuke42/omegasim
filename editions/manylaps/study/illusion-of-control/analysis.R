@@ -10,7 +10,9 @@
 #   tausch           TRUE if the player swapped the car for a random other one before the timed laps
 #   uebung_ms, runde1_ms ... runde3_ms, beste_ms, mittel_ms   lap times
 #   abbrueche        number of aborted drives
-#   gewertet         TRUE only for the first run of a participant in this study
+#   gewertet         TRUE only for the first run of a participant in this study, and only if the participant had
+#                    not opened the explanation of this study before
+#   kurse_vorher     number of other studies whose explanation the participant had opened before this run
 
 simulate_mock_data <- function(n = 330, seed = 2030) {
   set.seed(seed)
@@ -35,13 +37,14 @@ simulate_mock_data <- function(n = 330, seed = 2030) {
     runde1_ms = round(laps[, 1]), runde2_ms = round(laps[, 2]), runde3_ms = round(laps[, 3]),
     beste_ms = round(apply(laps, 1, min)), mittel_ms = round(rowMeans(laps)),
     abbrueche = rpois(n, 0.2), gewertet = runif(n) > 0.08,
+    kurse_vorher = rbinom(n, 5, 0.1),
     stringsAsFactors = FALSE
   )
 }
 
 apply_exclusions <- function(d) {
   steps <- list()
-  keep <- d$gewertet %in% TRUE;                                  steps[["not the first run"]] <- sum(!keep)
+  keep <- d$gewertet %in% TRUE;                                  steps[["not the first run, or explanation read first"]] <- sum(!keep)
   k2 <- keep & d$alter >= 18;                                    steps[["younger than 18"]] <- sum(keep & !k2); keep <- k2
   complete <- stats::complete.cases(d[, c("gefallen", "tausch", "uebung_ms")])
   k3 <- keep & complete;                                         steps[["incomplete"]] <- sum(keep & !k3); keep <- k3
@@ -64,5 +67,8 @@ test_h2 <- function(d) {
   p <- x / n
   list(test = pt_, rates = c(chosen = p[1], drawn = p[2]), h = ES.h(p[1], p[2]))
 }
+
+# Sensitivity analysis: H1 again, only with participants who had not opened the explanation of another study before.
+without_explanations <- function(d) d[d$kurse_vorher %in% 0, ]
 
 fmt_p <- function(p) ifelse(p < .001, "< .001", sprintf("= %.3f", p))

@@ -273,8 +273,8 @@
       const lvE = lvL && d.lv > 0 && lvL[d.lv - 1];
       e.lv = lvE ? (Array.isArray(lvE) ? lvE[0] : (lvE.id || '')) : '';
       if (!e.name && d.virt && m && typeof vfAutoName === 'function') e.name = vfAutoName(m);
-      if (e.auto && typeof VF_MOTOR_FEST !== 'undefined' && VF_MOTOR_FEST[e.auto] && typeof vfNpcStimmeVorladen === 'function') {
-        vfNpcStimmeVorladen([VF_MOTOR_FEST[e.auto]]);
+      if (e.auto && typeof vfMotorVon === 'function' && vfMotorVon(e.auto) && typeof vfNpcStimmeVorladen === 'function') {
+        vfNpcStimmeVorladen([vfMotorVon(e.auto)]);
       }
     } else { e.runden = d.runden; e.summe = d.summe; e.letzte = d.letzte; e.beste = d.beste; }
     return true;

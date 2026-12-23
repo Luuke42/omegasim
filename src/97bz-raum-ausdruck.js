@@ -16,6 +16,7 @@
   // verschwindet mit dem Raum. Ueber Apps Script gibt es nur den Namen.
   const IM_DRUCK_STORE = 'omegasim-im-druckname';   // zuletzt benutzter Name (Vorschlag beim naechsten Raum)
   const IM_DRUCK_NAME_MAX = 40;
+  var IM_FOTO_ERLAUBT = false;
   const IM_FOTO_SEITE = 640, IM_FOTO_MAX = 58000;   // laengste Seite in px, Zeichen der Daten-URL (Server: 64000)
   const IM_FOTO_RE = /^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+={0,2}$/;
 
@@ -68,7 +69,7 @@
     const el = $('im-druck-an');
     if (!el || !el.checked) return null;
     const name = imDruckNameNorm(($('im-druck-name') || {}).value);
-    return imDruckSk(name) ? { name, foto: im.fotoVor || '' } : false;
+    return imDruckSk(name) ? { name, foto: IM_FOTO_ERLAUBT ? (im.fotoVor || '') : '' } : false;
   }
   function imDruckNameFehlt() {
     imStatus(t('Bitte zuerst den Namen der Ausdruckstrecke eingeben.'), true);
@@ -87,10 +88,14 @@
     const an = imDruckVorwahl(), box = $('im-druck-box');
     if (box) box.classList.toggle('an', an);
     if ($('im-druck-felder')) $('im-druck-felder').hidden = !an;
-    const foto = im.fotoVor || '';
+    const foto = IM_FOTO_ERLAUBT ? (im.fotoVor || '') : '';
+    if ($('im-foto-knopf')) $('im-foto-knopf').hidden = !IM_FOTO_ERLAUBT;
     imFotoInKnopf($('im-foto-mini'), foto);
     if ($('im-foto-weg')) $('im-foto-weg').hidden = !foto;
-    if ($('im-foto-info')) $('im-foto-info').textContent = foto ? Math.max(1, Math.round(foto.length / 1000)) + ' KB · ' + t('alle im Raum sehen das Foto') : (im.fotoVorText || '');
+    if ($('im-foto-info')) {
+      $('im-foto-info').hidden = !IM_FOTO_ERLAUBT;
+      $('im-foto-info').textContent = foto ? Math.max(1, Math.round(foto.length / 1000)) + ' KB · ' + t('alle im Raum sehen das Foto') : (im.fotoVorText || '');
+    }
     return an;
   }
 
@@ -137,13 +142,14 @@
   }
   function imFotoNeu() { return { ver: 0, daten: '', sendet: false, laedt: false, fehler: '', wartenBis: 0 }; }
   async function imFotoGewaehlt(datei) {
-    if (!datei) return;
+    if (!IM_FOTO_ERLAUBT || !datei) return;
     let daten = '';
     try { daten = await imFotoKodieren(datei); } catch (e) { showHudToast(t('Diese Datei ließ sich nicht als Bild lesen.')); return; }
     imFotoSetzen(daten);
   }
-  // Foto setzen ('' = entfernen): vor dem Erstellen gemerkt, im Raum sofort an den Server.
+  // Foto setzen ('' = entfernen): deaktiviert, solange IM_FOTO_ERLAUBT false ist.
   function imFotoSetzen(daten) {
+    if (!IM_FOTO_ERLAUBT) return;
     if (im.an) {
       if (!imIstHost() || !im.druck) return;
       im.druck.foto = daten;
@@ -244,12 +250,12 @@
   // ---- Im Raum: Karte "Strecke" und Hinweiszeile -------------------------------------------------------------------
   function imDruckRaumZeichnen(raum) {
     const st = imPlanSt(raum.plan), druck = !!(st && st.d), host = imIstHost();
-    const eigen = host && im.druck && im.druck.foto;
-    imFotoInKnopf($('im-ov-foto'), druck ? (eigen || im.foto.daten) : '');
+    const eigen = IM_FOTO_ERLAUBT && host && im.druck && im.druck.foto;
+    imFotoInKnopf($('im-ov-foto'), IM_FOTO_ERLAUBT && druck ? (eigen || im.foto.daten) : '');
     const lage = $('im-ov-foto-info');
     if (lage) {
       // Der Host sieht sein Bild immer selbst: ihm sagt die Zeile, ob die anderen es auch sehen.
-      const txt = !druck ? '' : eigen && (!imCf.aktiv || raum.foto === undefined || im.foto.fehler)
+      const txt = (!IM_FOTO_ERLAUBT || !druck) ? '' : eigen && (!imCf.aktiv || raum.foto === undefined || im.foto.fehler)
         ? (!imCf.aktiv ? t('Foto nur über den EU-Server') : raum.foto === undefined ? t('Der EU-Server kann noch keine Fotos') : t('Foto nicht verfügbar'))
         : eigen ? '' : imFotoLage(st, raum);
       lage.textContent = txt;
@@ -268,10 +274,10 @@
     um.hidden = host || passt;
     const umTxt = t('Auf echtes Fahren mit Ausdruck umstellen');
     if (um.textContent !== umTxt) um.textContent = umTxt;
-    $('im-in-foto').hidden = !host || !im.druck;
+    $('im-in-foto').hidden = !IM_FOTO_ERLAUBT || !host || !im.druck;
     const fTxt = eigen ? t('Foto ändern') : t('Foto der Strecke');
     if ($('im-in-foto').textContent !== fTxt) $('im-in-foto').textContent = fTxt;
-    $('im-in-foto-weg').hidden = !eigen;
+    $('im-in-foto-weg').hidden = !IM_FOTO_ERLAUBT || !eigen;
     const wTxt = t('Foto entfernen');
     if ($('im-in-foto-weg').textContent !== wTxt) $('im-in-foto-weg').textContent = wTxt;
   }

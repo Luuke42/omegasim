@@ -150,7 +150,7 @@
     }
     const nSchatten = nQ;
     // 2. Alle additiven LED-Spiegelungen (Spiegelbild-Schnittpunkt mit der Fahrbahnebene!) + Lichtkegel in Abschnitt 2 (1 drawArrays statt 20+).
-    if (spiegelK > 0.02 || daemmer > 0.25 || nass > 0.2) {
+    if (!VF.spbListe && (spiegelK > 0.02 || daemmer > 0.25 || nass > 0.2)) {   // v2.0.14: mit echtem Spiegelbild (60p-spiegelbild.js) keine gemalten Lampenflecken
       const hLamp = L * 0.165;   // effektive Satin-Spiegelhoehe (streckt den Reflex an den Stossfaengern vorbei zum Auge wie Fotos 18056/21657)
       for (const c of autos) {
         const dxA = c.x - aug[0], dzA = c.y - aug[2];
@@ -234,6 +234,7 @@
   }
   function vfUltraBodenMalen(gl, pv) {
     if (!vfUltraAn() || VF.ar || VF.marker) return;
+    if (vfU3BodenDa()) return;   // v2.0.8: Lampen und Kontaktschatten rechnet der Boden selbst (vfU3AutosGlsl)
     vfBodenFleckenMalen(gl, pv, true);
   }
 
@@ -241,7 +242,7 @@
   // Nicht in Ultra (dort vfUltraBodenMalen), nicht in Performance (dort der Blob in vfModellZeichnen), nicht in AR.
   function vfKontaktAn() { return !!(VF.grafik && VF.schatte && VF.schatteProg && !vfUltraAn() && !VF.ar && !VF.marker); }
   function vfKontaktMalen(gl, pv) {
-    if (!vfKontaktAn()) return;
+    if (!vfKontaktAn() || vfU3BodenDa()) return;
     vfBodenFleckenMalen(gl, pv, false);
   }
 
@@ -305,7 +306,7 @@
     const daemmer = vfUltraDaemmer(), autos = vfUltraAutos();
     for (const c of autos) {
       const w = c.h * Math.PI / 180, fx = Math.sin(w), fz = -Math.cos(w), rx = Math.cos(w), rz = Math.sin(w), hz = VF.hoehe ? vfHz(c.x, c.y, c.h).z : 0;
-      if (c.bremst) for (const s of [-1, 1]) glut.push({ x: c.x - fx * VF_AUTO.L * 0.49 + rx * VF_AUTO.B * 0.31 * s, y: hz + 1.3, z: c.y - fz * VF_AUTO.L * 0.49 + rz * VF_AUTO.B * 0.31 * s,
+      if (c.bremst && !VF.u3) for (const s of [-1, 1]) glut.push({ x: c.x - fx * VF_AUTO.L * 0.49 + rx * VF_AUTO.B * 0.31 * s, y: hz + 1.3, z: c.y - fz * VF_AUTO.L * 0.49 + rz * VF_AUTO.B * 0.31 * s,
         gr: 0.45 + 0.35 * daemmer, f: [1, 0.15, 0.08], a: 0.12 + 0.2 * daemmer });   // v1.7.32: dezenter
       if (c === autos[0] && !VF.hubschrauber && (VF.bremsGlut || 0) > 0.15) for (const s of [-1, 1]) glut.push({ x: c.x + fx * VF_AUTO.L * 0.27 + rx * VF_AUTO.B * 0.4 * s, y: hz + 0.75,
         z: c.y + fz * VF_AUTO.L * 0.27 + rz * VF_AUTO.B * 0.4 * s, gr: 0.55, f: [1, 0.38, 0.06], a: 0.55 * VF.bremsGlut });
@@ -434,6 +435,7 @@
   function vfUltraKiesMalen(gl, pv) {
     const K = VF.kies;
     if (!K || !vfUltraAn()) return;
+    if (VF.u3 && VF.u3P && VF.flaeche) return;   // v2.0.8: Kiesbett als eigener Werkstoff (vfU3Kiesbett)
     const U = vfUltra2Prog(gl);
     if (!U) return;
     const P = U.kies;
@@ -487,7 +489,9 @@
     U.fbGeprueft = true;   // v1.7.116: Status nur einmal pruefen (synchrone Abfrage)
     gl.viewport(0, 0, U.N, U.N);
     gl.clear(gl.DEPTH_BUFFER_BIT);
-    // Himmel fuer diese Seite (wie vfUmweltMalen).
+    // Himmel fuer diese Seite (wie vfUmweltMalen; v2.0.8: in Ultra der Wolkenhimmel, 60r-ultra-natur.js).
+    const [f, r, o] = VF_UMW_SEITEN[i];
+    if (!(VF.u3 && vfU3HimmelMalen(gl, { f, r, o, hx: 1, hy: 1 }, true))) {
     gl.disable(gl.DEPTH_TEST);
     gl.useProgram(H.p);
     gl.bindBuffer(gl.ARRAY_BUFFER, VF.himmel.b);
@@ -497,10 +501,10 @@
     gl.uniform3f(H.dunst, d[0], d[1], d[2]); gl.uniform3f(H.unten, un[0], un[1], un[2]); gl.uniform1f(H.umwelt, 1);
     vfHimmelWetter(gl, H); gl.uniform1f(H.zeit, (performance.now() / 1000) % 10000);   // v1.7.70
     gl.uniform2f(H.halb, 1, 1);
-    const [f, r, o] = VF_UMW_SEITEN[i];
     gl.uniform3f(H.fwd, f[0], f[1], f[2]); gl.uniform3f(H.right, r[0], r[1], r[2]); gl.uniform3f(H.up, o[0], o[1], o[2]);
     gl.drawArrays(gl.TRIANGLES, 0, VF.himmel.n);
     gl.disableVertexAttribArray(H.ap);
+    }
     gl.enable(gl.DEPTH_TEST);
     // Szene vom Dach des Autos aus: Boden, Strecke, Kies, Baeume (ohne Autos).
     const auge = [VF.x, (VF.hoehe ? vfHzSpieler().z : 0) + 2.2, VF.y];
@@ -514,6 +518,7 @@
     try {
       vfFlaechenMalen(gl, pv, auge);
       vfUltraKiesMalen(gl, pv);
+      if (vfU3NaturDa()) vfU3BaeumeMalen(gl, pv, auge);
       if (VF.weh && VF.weh.prog) vfWehenMalen(gl, pv);
       else if (VF.baeume && VF.loc) {
         const L = VF.loc;

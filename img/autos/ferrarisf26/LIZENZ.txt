@@ -1,0 +1,4 @@
+Ferrari SF-26 F1 (2026) (ferrarisf26)
+Quelle: Downloads-Archiv / Sketchfab (Ferrari SF-26 F1)
+Lizenz: Quelle / Lizenz vor Veröffentlichung prüfen (siehe LIZENZ.txt)
+Konvertiert mit tools/import_downloads_autos.py

@@ -1,0 +1,271 @@
+  // ==== KAMERA (nur Ultra): LINEARES LICHT, TONWERTKURVE, ZEITLICHE KANTENGLAETTUNG ====
+  // BESTELLT (22.12.2026): "Mach die Grafik im Ulta-Modus fotorealistisch. Es sollte trotzdem noch flüssig laufen."
+  //
+  // 1. LICHT: Bis 2.0.3 rechnete jeder Werkstoff fuer sich die Tonwerte aus und schrieb fertige Bildschirmfarben; Schatten,
+  //    Dunst, Spiegelungen und Lichthof lagen danach darueber. Eine Kamera macht es umgekehrt: erst faellt alles Licht
+  //    zusammen, dann kommt EINMAL die Tonwertkurve. In Ultra steht im Halbfloat-Puffer (60l-foto.js) deshalb jetzt lineares
+  //    Licht (1 = weisses Papier in der Sonne, Lampen und Sonnenreflexe darueber), und erst die Ausgabe macht daraus Farben.
+  // 2. ALTE SHADER (Deko, Schilder, Funken ...) schreiben weiter Bildschirmfarben. vfHdrQuelle haengt an jeden Pixelshader
+  //    die Umkehrung der Tonwertkurve: hdrAus_ = 1 -> lineares Licht (Fotopuffer), 0 -> wie immer (Spiegel, geteiltes Bild,
+  //    Umgebungskarte, Quality). So sehen sie im fertigen Bild aus wie vorher, mischen sich aber richtig mit dem Licht.
+  // 3. KANTEN UND TEMPO: jedes Bild wird mit etwas weniger Pixeln und um Bruchteile eines Pixels versetzt gezeichnet; der
+  //    Verlauf der letzten Bilder (mit der Tiefe an die neue Stelle gerechnet, auch auf fahrenden Autos) ergibt daraus das volle Bild.
+  //    Das glaettet Kanten, Zweige und Halme besser als FXAA und spart rund die Haelfte der Pixelarbeit. vfAufloesung passt die
+  //    Pixelzahl an, bevor die Bildraten-Wache (VF_WACHE) Effekte abschalten muss.
+  const VF_KAMERA = { ev: 2.0, kraft: 1.34, satt: 1.24, vignette: 0.10, korn: 0.006, scharf: 0.55, hof: 0.10 };
+  const VF_KAMERA_KURVE = [15.5, -40.14, 31.96, -6.868, 0.4298, 0.1191, -0.00232];
+  // Tonwertkurve AgX (Troy Sobotka, Naeherung Benjamin Wrensch, MIT): helle Farben laufen wie auf Film ins Weisse aus.
+  function vfKameraGlsl() {
+    const K = VF_KAMERA, z = (x) => x.toFixed(6), k = VF_KAMERA_KURVE;
+    return 'vec3 kamera(vec3 c){ c = mat3(0.842479, 0.042328, 0.042376, 0.078434, 0.878469, 0.078434, 0.079224, 0.079166, 0.879143) * (max(c, vec3(0.0)) * ' + z(K.ev) + ');'
+      + ' c = clamp(log2(max(c, vec3(1e-6))) * 0.0606066 + 0.756006, 0.0, 1.0); vec3 c2 = c * c, c4 = c2 * c2;'
+      + ' c = ' + z(k[0]) + ' * c4 * c2 - ' + z(-k[1]) + ' * c4 * c + ' + z(k[2]) + ' * c4 - ' + z(-k[3]) + ' * c2 * c + ' + z(k[4]) + ' * c2 + ' + z(k[5]) + ' * c - ' + z(-k[6]) + ';'
+      + ' c = pow(max(c, vec3(0.0)), vec3(' + z(K.kraft) + ')); c = mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, ' + z(K.satt) + ');'
+      + ' return clamp(mat3(1.196879, -0.052897, -0.052972, -0.098021, 1.151903, -0.098043, -0.099030, -0.098961, 1.151074) * c, 0.0, 1.0); }';
+  }
+  // Dieselbe Kurve fuer einen Grauwert (Umkehrung, Selbsttest).
+  function vfKameraGrau(x) {
+    const K = VF_KAMERA, k = VF_KAMERA_KURVE;
+    let c = Math.max(0, Math.min(1, Math.log2(Math.max(1e-6, x * K.ev * 0.999979)) * 0.0606066 + 0.756006));
+    c = k[0] * c ** 6 + k[1] * c ** 5 + k[2] * c ** 4 + k[3] * c ** 3 + k[4] * c * c + k[5] * c + k[6];
+    return Math.max(0, Math.min(1, Math.pow(Math.max(0, c), K.kraft)));
+  }
+  // Umkehrung als Polynom 5. Grades: log2(Licht) aus dem Bildschirmwert (kleinste Quadrate, einmal je Sitzung).
+  let vfKameraPolyMerk = null;
+  function vfKameraPoly() {
+    if (vfKameraPolyMerk) return vfKameraPolyMerk;
+    const n = 6, A = Array.from({ length: n }, () => new Array(n + 1).fill(0));
+    for (let i = 0; i <= 240; i++) {
+      const lg = -11 + 13.2 * i / 240, d = vfKameraGrau(Math.pow(2, lg));
+      if (d < 0.012 || d > 0.94) continue;
+      const t = d * 2 - 1, p = [1]; for (let j = 1; j < n; j++) p.push(p[j - 1] * t);
+      const g = d < 0.05 ? 0.35 : 1;
+      for (let r = 0; r < n; r++) { for (let c = 0; c < n; c++) A[r][c] += g * p[r] * p[c]; A[r][n] += g * p[r] * lg; }
+    }
+    for (let c = 0; c < n; c++) {
+      let b = c; for (let r = c + 1; r < n; r++) if (Math.abs(A[r][c]) > Math.abs(A[b][c])) b = r;
+      const m = A[c]; A[c] = A[b]; A[b] = m;
+      for (let r = 0; r < n; r++) { if (r === c) continue; const f = A[r][c] / A[c][c]; for (let k = c; k <= n; k++) A[r][k] -= f * A[c][k]; }
+    }
+    vfKameraPolyMerk = A.map((z, i) => z[n] / z[i]);
+    return vfKameraPolyMerk;
+  }
+  const VF_KAMERA_MAX = 0.93;   // hellere Bildschirmwerte (Lampen, Funken) wachsen linear weiter
+  function vfVonBild(d) {
+    const P = vfKameraPoly(), x = Math.max(0.012, Math.min(VF_KAMERA_MAX, d)), t = x * 2 - 1;
+    return Math.pow(2, ((((P[5] * t + P[4]) * t + P[3]) * t + P[2]) * t + P[1]) * t + P[0]) * Math.min(1, Math.max(0, d) / 0.012) + Math.max(0, d - VF_KAMERA_MAX) * 7;
+  }
+  function vfVonBildGlsl() {
+    const P = vfKameraPoly().map((x) => '(' + x.toFixed(6) + ')');
+    return 'vec3 vonBild(vec3 d){ vec3 t = clamp(d, 0.012, ' + VF_KAMERA_MAX.toFixed(2) + ') * 2.0 - 1.0;'
+      + ' return exp2(((((' + P[5] + ' * t + ' + P[4] + ') * t + ' + P[3] + ') * t + ' + P[2] + ') * t + ' + P[1] + ') * t + ' + P[0] + ') * clamp(d * 83.333, 0.0, 1.0)'
+      + ' + max(d - ' + VF_KAMERA_MAX.toFixed(2) + ', vec3(0.0)) * 7.0; }';
+  }
+  // Pixelshader fuer den Fotopuffer ergaenzen (aufgerufen von vfShader). Shader mit eigener linearer Ausgabe oder ohne
+  // Bezug zur Szene (Durchgaenge der Kamera, Schattenkarte) tragen die Marke VF_ROH und bleiben, wie sie sind.
+  // Mischen: dunkle halbdurchsichtige Flaechen (Kontaktschatten, Zaun) deckten im Bildschirmwert; im linearen Licht
+  // braucht es dafuer mehr Deckkraft (1 - (1 - a)^2,2). objId_: Nummer des fahrenden Autos fuer die Kantenglaettung.
+  const VF_ROH = '/*ROH*/';
+  function vfHdrQuelle(gl, typ, quelle) {
+    if (typ !== gl.FRAGMENT_SHADER || typeof VF === 'undefined' || !VF || !VF.ultra) return quelle;
+    const q = String(quelle);
+    if (q.indexOf(VF_ROH) >= 0 || q.indexOf('gl_FragColor') < 0 || !/void\s+main\s*\(/.test(q)) return quelle;
+    return q.replace(/void\s+main\s*\(\s*(void)?\s*\)/, 'void szene_()')
+      + ' uniform float hdrAus_; uniform float objId_; ' + vfVonBildGlsl()
+      + ' void main(){ szene_(); if (hdrAus_ > 0.5) { vec3 d_ = gl_FragColor.rgb; float a_ = gl_FragColor.a;'
+      + ' float dk_ = 1.0 - smoothstep(0.02, 0.14, max(max(d_.r, d_.g), d_.b)); if (a_ < 0.999) a_ = mix(a_, 1.0 - pow(max(1.0 - a_, 0.0), 2.2), dk_);'
+      + ' gl_FragColor = vec4(vonBild(d_), objId_ > 0.5 ? 1.0 + objId_ : a_); } }';
+  }
+  // ---- Shader im Voraus ----
+  // Uebersetzen dauert je Programm 20 bis 400 ms. vfU3Vorab (60q) stoesst alle Programme der Fahrt auf einmal an, ohne auf sie zu warten; der
+  // Treiber arbeitet nebenher, waehrend Strecke und Autos gebaut werden. Erst der erste Gebrauch holt das Programm hier ab und prueft es.
+  // Vorher stand das erste Bild dafuer rund zwei Sekunden. Im Vorlauf (V.an) kommt null zurueck.
+  function vfVorabStand(gl) { return gl.__vorab || (gl.__vorab = { M: new Map(), an: false }); }
+  function vfProgHolen(gl, vs, fs) {
+    const V = vfVorabStand(gl), key = vs + '|' + fs; let E = V.M.get(key);
+    if (!E) {
+      const mk = (typ, q) => { const s = gl.createShader(typ); gl.shaderSource(s, vfHdrQuelle(gl, typ, q)); gl.compileShader(s); return s; };
+      E = { p: gl.createProgram(), v: mk(gl.VERTEX_SHADER, vs), f: mk(gl.FRAGMENT_SHADER, fs) };
+      gl.attachShader(E.p, E.v); gl.attachShader(E.p, E.f); gl.linkProgram(E.p);
+      if (V.an) V.M.set(key, E);
+    }
+    if (V.an) return null;
+    V.M.delete(key);
+    if (!gl.getProgramParameter(E.p, gl.LINK_STATUS)) {
+      const t = [E.v, E.f].map((s) => (gl.getShaderParameter(s, gl.COMPILE_STATUS) ? '' : gl.getShaderInfoLog(s) || '')).join(' ').trim();
+      throw new Error(t || gl.getProgramInfoLog(E.p) || 'Shader');
+    }
+    gl.deleteShader(E.v); gl.deleteShader(E.f);
+    return E.p;
+  }
+  // Programme bekommen hdrAus_/objId_ beim Einschalten (useProgram); das Mischen schaltet die Autonummer aus (sie steht im Alpha).
+  function vfHdrHaken(gl) {
+    if (gl.__hdrHaken) return;
+    gl.__hdrHaken = true;
+    const up = gl.useProgram.bind(gl), an = gl.enable.bind(gl), aus = gl.disable.bind(gl);
+    let P = null, misch = false;
+    const obj = () => { if (P && P.objLoc_) { const v = VF.hdrZiel && !misch ? (VF.objId || 0) : 0; if (P.objWert_ !== v) { gl.uniform1f(P.objLoc_, v); P.objWert_ = v; } } };
+    gl.useProgram = (p) => {
+      up(p); P = p;
+      if (!p) return;
+      if (p.hdrLoc_ === undefined) { p.hdrLoc_ = gl.getUniformLocation(p, 'hdrAus_'); p.objLoc_ = gl.getUniformLocation(p, 'objId_'); }
+      if (p.hdrLoc_) { const v = VF.hdrZiel ? 1 : 0; if (p.hdrWert_ !== v) { gl.uniform1f(p.hdrLoc_, v); p.hdrWert_ = v; } }
+      obj();
+    };
+    gl.enable = (c) => { an(c); if (c === gl.BLEND) { misch = true; obj(); } };
+    gl.disable = (c) => { aus(c); if (c === gl.BLEND) { misch = false; obj(); } };
+    gl.__objNeu = obj;
+  }
+  // Umschalten zwischen linearem Licht (Fotopuffer) und Bildschirmfarben; das laufende Programm wird neu gesetzt.
+  function vfHdrZiel(gl, an) { VF.hdrZiel = !!an; }
+
+  // ---- Fahrende Autos fuer die Kantenglaettung ----
+  // Jedes gezeichnete Auto bekommt je Bild eine Nummer (1 bis VF_TAA_OBJ) und meldet seine Weltmatrix; aus der Matrix des
+  // vorigen Bildes (gleiches Modell, naechster Ort) entsteht der Weg seiner Pixel. Ohne das zoegen Autos Schlieren.
+  const VF_TAA_OBJ = 9;
+  function vfTaaObjekt(gl, M, w) {
+    const T = VF.taa;
+    if (!T || !VF.hdrZiel || !T.an || vfGeistA) { VF.objId = 0; return 0; }
+    if (T.obj.length >= VF_TAA_OBJ) { VF.objId = 0; return 0; }
+    let b = null, bd = 64;
+    for (const o of T.objAlt) { if (o.M !== M) continue; const d = (o.w[12] - w[12]) ** 2 + (o.w[13] - w[13]) ** 2 + (o.w[14] - w[14]) ** 2; if (d < bd) { bd = d; b = o; } }
+    T.obj.push({ M, w: Array.prototype.slice.call(w), alt: b ? b.w : null });
+    VF.objId = T.obj.length;
+    return VF.objId;
+  }
+  // Umkehrung einer 4x4-Matrix ohne Projektion (Drehung/Skalierung + Verschiebung), spaltenweise wie ueberall.
+  function vfAffinInvers(m) {
+    const a = m[0], b = m[4], c = m[8], d = m[1], e = m[5], f = m[9], g = m[2], h = m[6], i = m[10];
+    const A = e * i - f * h, B = f * g - d * i, C = d * h - e * g, det = a * A + b * B + c * C, k = det ? 1 / det : 0;
+    const r = [A * k, B * k, C * k, 0, (c * h - b * i) * k, (a * i - c * g) * k, (b * g - a * h) * k, 0, (b * f - c * e) * k, (c * d - a * f) * k, (a * e - b * d) * k, 0, 0, 0, 0, 1];
+    for (let s = 0; s < 3; s++) r[12 + s] = -(r[s] * m[12] + r[4 + s] * m[13] + r[8 + s] * m[14]);
+    return r;
+  }
+
+  // ---- Zeitliche Kantenglaettung mit Hochskalieren ----
+  const VF_TAA_STUFEN = [0.5, 0.56, 0.62, 0.68, 0.75, 0.84, 1];
+  const VF_TAA_START = 3;
+  function vfTaaAn(F) { return !!(F && F.hdr && F.taaP && !VF.taaAus); }
+  function vfHalton(i, b) { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; }
+  // Vor der Szene: Versatz dieses Bildes (Bruchteil eines Pixels) in die Projektion.
+  function vfTaaBeginn(F, k, W, H) {
+    const T = VF.taa || (VF.taa = { n: 0, obj: [], objAlt: [], an: false, pvAlt: null, neu: true, jit: [0, 0] });
+    T.objAlt = T.obj; T.obj = []; VF.objId = 0;
+    T.an = vfTaaAn(F);
+    if (!T.an) { T.neu = true; T.jit = [0, 0]; return T; }
+    T.n = (T.n % 16) + 1;
+    T.jit = [vfHalton(T.n, 2) - 0.5, vfHalton(T.n, 3) - 0.5];
+    const id = vfKameraId(), a = k.auge;
+    if (T.id !== id || !T.auge || Math.hypot(a[0] - T.auge[0], a[1] - T.auge[1], a[2] - T.auge[2]) > 14 || T.W !== W || T.H !== H) T.neu = true;
+    T.id = id; T.auge = [a[0], a[1], a[2]]; T.W = W; T.H = H;
+    return T;
+  }
+  function vfTaaProjektion(P, T, W, H) {
+    if (!T || !T.an) return P;
+    const p = Array.prototype.slice.call(P);
+    p[8] -= 2 * T.jit[0] / W; p[9] -= 2 * T.jit[1] / H;
+    return p;
+  }
+  // Weg je Pixel in der Groesse der Szene (F.V): naechste Tiefe im Kreuz (Kanten der Autos ziehen ihre Glaettung mit), Matrix
+  // der Welt oder des Autos. rg = Weg im Bild (uv) mal 64, b = 1 wo es keinen Verlauf gibt.
+  function vfTaaWegProg(gl) {
+    return vfFotoProg(gl, VF_FOTO_GLSL + 'uniform sampler2D szene; uniform vec2 einG; uniform vec2 jit; uniform mat4 rp; uniform mat4 rpO[' + VF_TAA_OBJ + '];'
+      + 'void main(){ vec2 e = 1.0 / einG, ub = vuv, o1 = e, o2 = vec2(e.x, -e.y); float zb = texture2D(tiefe, ub).r;'
+      + ' float z1 = texture2D(tiefe, vuv + o1).r, z2 = texture2D(tiefe, vuv - o1).r, z3 = texture2D(tiefe, vuv + o2).r, z4 = texture2D(tiefe, vuv - o2).r;'
+      + ' if (z1 < zb) { zb = z1; ub = vuv + o1; } if (z2 < zb) { zb = z2; ub = vuv - o1; } if (z3 < zb) { zb = z3; ub = vuv + o2; } if (z4 < zb) { zb = z4; ub = vuv - o2; }'
+      + ' float id = texture2D(szene, ub).a; vec2 uu = ub - jit * e; float z = lin(zb); vec4 h = vec4((uu * 2.0 - 1.0) * tanH * z, -z, zb > 0.999999 ? 0.0 : 1.0);'
+      + ' vec4 q = rp * h; if (id > 1.5) { for (int i = 0; i < ' + VF_TAA_OBJ + '; i++) { if (abs(id - 2.0 - float(i)) < 0.5) q = rpO[i] * h; } }'
+      + ' gl_FragColor = vec4((q.xy / max(q.w, 1e-5) * 0.5 + 0.5 - uu) * 64.0, q.w <= 0.0 ? 1.0 : 0.0, 1.0); }');
+  }
+  function vfTaaProg(gl) {
+    return vfFotoProg(gl, 'uniform sampler2D jetzt; uniform sampler2D alt; uniform sampler2D weg; uniform vec2 einG; uniform vec2 ausG; uniform vec2 jit; uniform float neu; uniform float schaerfe;'
+      + 'vec3 ycc(vec3 c){ return vec3(dot(c, vec3(0.25, 0.5, 0.25)), c.r - c.b, dot(c, vec3(-0.5, 1.0, -0.5))); }'
+      + 'vec4 lies(vec2 u){ vec4 c = texture2D(jetzt, u); return vec4(ycc(c.rgb / (1.0 + max(max(c.r, c.g), c.b))), c.a); }'
+      + 'vec3 rgb(vec3 y){ float t = y.x - y.z * 0.5; return vec3(t + y.y * 0.5, y.x + y.z * 0.5, t - y.y * 0.5); }'
+      + 'void main(){ vec2 e = 1.0 / einG, p = vuv * einG + jit, m = floor(p) + 0.5, d = m - p; vec2 um = m * e; float ks = schaerfe;'
+      // 1. Dieses Bild an der Stelle des Ausgabepixels (Kreuz aus 5 Proben, Gauss) und ihre Streuung (Kasten fuer den Verlauf).
+      // Alpha: Spiegelstaerke der Flaeche (F.mischL), laeuft geglaettet mit und wird erst in der Ausgabe gebraucht (60p-spiegelbild.js).
+      + ' vec4 c0 = lies(um), c1 = lies(um + vec2(e.x, 0.0)), c2 = lies(um - vec2(e.x, 0.0)), c3 = lies(um + vec2(0.0, e.y)), c4 = lies(um - vec2(0.0, e.y));'
+      + ' float dd = dot(d, d); vec4 w = exp(-ks * (vec4(dd + 1.0) + 2.0 * vec4(d.x, -d.x, d.y, -d.y))); float w0 = exp(-ks * dd);'
+      + ' vec4 s = (c0 * w0 + c1 * w.x + c2 * w.y + c3 * w.z + c4 * w.w) / (w0 + w.x + w.y + w.z + w.w);'
+      + ' vec4 W = texture2D(weg, um); vec2 hu = vuv + W.xy * 0.015625;'
+      + ' if (neu > 0.5 || W.z > 0.5 || hu.x < 0.0 || hu.x > 1.0 || hu.y < 0.0 || hu.y > 1.0) { gl_FragColor = vec4(max(rgb(s.rgb), vec3(0.0)), s.a); return; }'
+      + ' vec4 m1 = (c0 + c1 + c2 + c3 + c4) * 0.2, sg = sqrt(max((c0 * c0 + c1 * c1 + c2 * c2 + c3 * c3 + c4 * c4) * 0.2 - m1 * m1, vec4(0.0)));'
+      // 2. Verlauf mit Catmull-Rom (5 Proben), auf den Kasten der Nachbarn begrenzt.
+      + ' vec2 hp = hu * ausG, tc = floor(hp - 0.5) + 0.5, f = hp - tc, f2 = f * f, f3 = f2 * f, ia = 1.0 / ausG;'
+      + ' vec2 a0 = f2 - 0.5 * (f3 + f), a1 = 1.5 * f3 - 2.5 * f2 + 1.0, a3 = 0.5 * (f3 - f2), a2 = 1.0 - a0 - a1 - a3, am = a1 + a2;'
+      + ' vec2 tm = (tc + a2 / am) * ia, t0 = (tc - 1.0) * ia, t3 = (tc + 2.0) * ia; float g0 = am.x * am.y, g1 = am.x * a0.y, g2 = a0.x * am.y, g3 = a3.x * am.y, g4 = am.x * a3.y;'
+      + ' vec4 a = (texture2D(alt, tm) * g0 + texture2D(alt, vec2(tm.x, t0.y)) * g1 + texture2D(alt, vec2(t0.x, tm.y)) * g2'
+      + '  + texture2D(alt, vec2(t3.x, tm.y)) * g3 + texture2D(alt, vec2(tm.x, t3.y)) * g4) / (g0 + g1 + g2 + g3 + g4);'
+      + ' vec4 v = vec4(ycc(max(a.rgb, vec3(0.0))), a.a), hb = max(sg * 1.3, vec4(0.004)), r = v - m1, k = abs(r / hb); float mk = max(k.x, max(k.y, k.z)); if (mk > 1.0) v.rgb = m1.rgb + r.rgb / mk; if (k.a > 1.0) v.a = m1.a + r.a / k.a;'
+      + ' v = mix(v, s, mix(0.05, 0.16, w0)); gl_FragColor = vec4(max(rgb(v.rgb), vec3(0.0)), clamp(v.a, 0.0, 1.0)); }');
+  }
+  // Nach dem Zusammensetzen (F.C, lineares Licht): Verlauf fortschreiben. Ergebnis (gestaucht: c / (1 + max)) in F.T[F.ti].
+  function vfTaaMalen(gl, F, K) {
+    const T = VF.taa, V = K.blick, iv = vfAffinInvers(V);
+    const neu = F.taaNeu || T.neu || !T.pvAlt;
+    const zu = F.ti = 1 - (F.ti || 0), von = 1 - zu;
+    const M = T.m || (T.m = { rp: new Float32Array(16), o: new Float32Array(16 * VF_TAA_OBJ) });
+    M.rp.set(vfMal(T.pvAlt || K.pvOhne, iv));
+    for (let i = 0; i < VF_TAA_OBJ; i++) {
+      const o = T.obj[i];
+      M.o.set(o && o.alt ? vfMal(vfMal(T.pvAlt || K.pvOhne, vfMal(o.alt, vfAffinInvers(o.w))), iv) : M.rp, i * 16);
+    }
+    const n = K.nah, f = K.fern, ty = Math.tan(K.fov * Math.PI / 360), tx = ty * F.W / F.H, s = F.W / F.w;
+    vfFotoZug(gl, F, F.wegP, F.V, F.W, F.H, [['tiefe', F.tz], ['szene', F.S.tex]], (u) => {
+      gl.uniform2f(u.nf, n, f); gl.uniform2f(u.tanH, tx, ty); gl.uniform2f(u.einG, F.W, F.H); gl.uniform2f(u.jit, T.jit[0], T.jit[1]);
+      gl.uniformMatrix4fv(u.rp, false, M.rp); gl.uniformMatrix4fv(u.rpO, false, M.o);
+    });
+    vfFotoZug(gl, F, F.taaP, F.T[zu], F.w, F.h, [['jetzt', F.C.tex], ['weg', F.V.tex], ['alt', F.T[von].tex]], (u) => {
+      gl.uniform2f(u.einG, F.W, F.H); gl.uniform2f(u.ausG, F.w, F.h); gl.uniform2f(u.jit, T.jit[0], T.jit[1]);
+      gl.uniform1f(u.neu, neu ? 1 : 0); gl.uniform1f(u.schaerfe, 1.15 / (s * s));
+    });
+    T.pvAlt = K.pvOhne; T.neu = false; F.taaNeu = false;
+  }
+
+  // ---- Aufloesung nach Leistung ----
+  // Zwei Messungen: die Rechenzeit der Grafikkarte je Bild (EXT_disjoint_timer_query, wo es das gibt) und der Bildabstand.
+  // Zu langsam: eine Stufe weniger Pixel (nach 0,7 s); deutlich Luft: eine Stufe mehr (nach 3 s, nur mit gemessener
+  // Kartenzeit, hoechstens zweimal je Fahrt nach einem Rueckschritt). Erst wenn die kleinste Stufe nicht reicht, greift VF_WACHE.
+  // Ohne zeitliche Kantenglaettung (Handy, kein Halbfloat) gelten eigene Stufen auf den Grundfaktor (vfFotoFaktor). Handys messen die
+  // Kartenzeit meist nicht: laeuft es 6 s glatt, wird einmal eine Stufe hoeher versucht, nach dem ersten Rueckschritt nicht mehr.
+  const VF_AUFL = { zielMs: 14.2, hochMs: 8.4, takt: 1.0, ohne: [0.60, 0.68, 0.77, 0.86, 0.93, 1, 1] };
+  function vfAufloesung(gl, roh) {
+    const A = VF.aufl || (VF.aufl = { stufe: vfAuflStart(), gpu: 0, langsam: 0, schnell: 0, dis: 0, n: 0, q: [], runter: 0 });
+    if (A.ext === undefined) A.ext = gl.getExtension('EXT_disjoint_timer_query') || null;
+    if (!(roh > 0) || roh > 250) { A.langsam = A.schnell = 0; return A; }
+    A.bild = A.bild ? A.bild + (roh - A.bild) * 0.06 : roh;
+    A.seit = (A.seit || 0) + roh;
+    if (++A.n < 40 && A.seit < 1000) return A;
+    const zuViel = A.gpu > 0 ? A.gpu > VF_AUFL.zielMs : A.bild > 19.5;
+    const blind = !(A.gpu > 0) && !(A.runter > 0) && !!VF.foto && !vfTaaAn(VF.foto);
+    const luft = A.bild < 17.6 && (blind || (A.gpu > 0 && A.gpu < VF_AUFL.hochMs));
+    A.langsam = zuViel ? A.langsam + roh : Math.max(0, A.langsam - roh * 2);
+    A.schnell = luft ? A.schnell + roh : 0;
+    if (A.langsam > 700 && A.stufe > 0) { A.stufe--; A.langsam = 0; A.schnell = 0; A.n = 0; A.seit = 0; A.runter++; A.gpu = 0; }
+    else if (A.schnell > (blind ? 6000 : 3000) && A.stufe < VF_TAA_STUFEN.length - 1 && A.runter < 3) { A.stufe++; A.schnell = 0; A.n = 0; A.seit = 0; A.gpu = 0; }
+    return A;
+  }
+  function vfAuflStart() { return VF_TAA_START; }
+  function vfAuflFaktor(ohne) { if (VF.auflFest) return ohne ? Math.min(1, VF.auflFest) : VF.auflFest; const A = VF.aufl; return (ohne ? VF_AUFL.ohne : VF_TAA_STUFEN)[A ? A.stufe : vfAuflStart()]; }
+  // Solange die Aufloesung noch sinken kann, wartet die Bildraten-Wache (vfWacheMessen) mit Schatten und Leuchten.
+  function vfAuflReserve() { return !!(VF.ultra && VF.foto && VF.foto.S && VF.aufl && VF.aufl.stufe > 0 && !VF.auflFest && !VF.p2); }
+  // Zeitmessung um das ganze Bild; das Ergebnis kommt ein paar Bilder spaeter (kein Warten auf die Karte).
+  function vfAuflMessen(gl, start) {
+    const A = VF.aufl;
+    if (!A || !A.ext || VF.auflAus) return;
+    const E = A.ext;
+    if (start) {
+      while (A.q.length) {
+        const q = A.q[0];
+        if (!E.getQueryObjectEXT(q, E.QUERY_RESULT_AVAILABLE_EXT)) break;
+        A.q.shift();
+        const ms = E.getQueryObjectEXT(q, E.QUERY_RESULT_EXT) / 1e6;
+        E.deleteQueryEXT(q);
+        if (ms > 0.2 && ms < 200) A.gpu = A.gpu ? A.gpu + (ms - A.gpu) * 0.12 : ms;
+      }
+      // Taktwechsel der Karte (Stromsparen) macht Zeiten ungueltig; selten abfragen, die Abfrage kann warten.
+      if (++A.dis > 90) { A.dis = 0; if (gl.getParameter(E.GPU_DISJOINT_EXT)) A.gpu = 0; }
+      if (A.q.length < 4 && !A.lauf) { A.lauf = E.createQueryEXT(); E.beginQueryEXT(E.TIME_ELAPSED_EXT, A.lauf); }
+    } else if (A.lauf) { E.endQueryEXT(E.TIME_ELAPSED_EXT); A.q.push(A.lauf); A.lauf = null; }
+  }

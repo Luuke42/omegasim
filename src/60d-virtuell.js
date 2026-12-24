@@ -12123,29 +12123,32 @@
   function vfCockpitSpiegelInit(gl) {
     if (VF.ckSpiegel && VF.ckSpiegel.gl === gl) return VF.ckSpiegel;
     const mobil = navigator.maxTouchPoints > 0 || !!VF.vr || vfGrafik() === 'perf';
-    const mw = mobil ? 128 : 160, mh = mobil ? 80 : 96;
+    const sideW = mobil ? 160 : 256, sideH = mobil ? 100 : 160;
+    const midW = mobil ? 192 : 320, midH = mobil ? 72 : 112;
     const slots = {};
     for (const s of VF_CK_SPIEGEL_SLOTS) {
+      const sw = s === 'M' ? midW : sideW;
+      const sh = s === 'M' ? midH : sideH;
       const fb = gl.createFramebuffer();
       const tex = gl.createTexture();
       gl.bindTexture(gl.TEXTURE_2D, tex);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, mw, mh, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, sw, sh, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       const rb = gl.createRenderbuffer();
       gl.bindRenderbuffer(gl.RENDERBUFFER, rb);
-      gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, mw, mh);
+      gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, sw, sh);
       gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
       gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
       gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, rb);
       const ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
-      slots[s] = { fb, tex, rb, ready: false, ok };
+      slots[s] = { fb, tex, rb, w: sw, h: sh, ready: false, ok };
     }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.bindRenderbuffer(gl.RENDERBUFFER, null);
-    VF.ckSpiegel = { gl, w: mw, h: mh, slots, frame: 0, warm: 0 };
+    VF.ckSpiegel = { gl, w: sideW, h: sideH, slots, frame: 0, warm: 0, auto: '' };
     return VF.ckSpiegel;
   }
   function vfCockpitSpiegelWeg(gl) {
@@ -12175,27 +12178,62 @@
     if (!activeSlots.length) return;
     let CS;
     try { CS = vfCockpitSpiegelInit(gl); } catch (e) { VF.ckSpiegelKaputt = true; return; }
-    // Alternierender Frame-Takt: nur 1 Spiegel je Bild (in den ersten 3 Bildern alle Slots, damit keiner leer startet).
+    const autoId = (M.meta && M.meta.kennung) || '';
+    if (CS.auto !== autoId) {
+      CS.auto = autoId;
+      CS.warm = 0;
+      for (const k of VF_CK_SPIEGEL_SLOTS) if (CS.slots[k]) CS.slots[k].ready = false;
+    }
+    // Alternierender Frame-Takt: nur 1 Spiegel je Bild (in den ersten Bildern alle Slots, damit keiner leer startet).
     const todo = CS.warm < activeSlots.length ? activeSlots : [activeSlots[CS.frame % activeSlots.length]];
     CS.frame = (CS.frame + 1) % 100000;
     CS.warm = Math.min(activeSlots.length, CS.warm + todo.length);
     const d = M.d || { breite: 1.9, hoehe: 1.25, laenge: 4.5, vorderachse: 1.3, a: 1.3, schwerpunktHoehe: 0.4, reifen: { vorn: { bodenfreiheit: 0.08 }, hinten: { bodenfreiheit: 0.08 } } };
     const s = VF_EINHEITEN_JE_M, Hz = vfHzSpieler();
     const r = (VF.h || 0) * Math.PI / 180, fx = Math.sin(r), fz = -Math.cos(r), lx = -Math.cos(r), lz = -Math.sin(r);
-    const tzH = (VF.rallye && VF.rallye.fogCol) || vfTz().horizont;
+    const tz = vfTz(), tzH = (VF.rallye && VF.rallye.fogCol) || tz.horizont;
     const altFb = VF.zielFb, altHdr = VF.hdrZiel, altSp = VF.spiegelPass, altSpb = VF.spbListe;
     const wasCull = gl.isEnabled(gl.CULL_FACE);
     const wasBlend = gl.isEnabled(gl.BLEND);
     const wasDepth = gl.isEnabled(gl.DEPTH_TEST);
-    VF.spiegelPass = true; VF.hdrZiel = false; VF.spbListe = null;
+    VF.spiegelPass = true; VF.spbListe = null;
+    if (typeof vfHdrZiel === 'function') vfHdrZiel(gl, false); else VF.hdrZiel = false;
+    const spProgZeichnen = (pu, pv, ebSp, auge) => {
+      if (!pu || !VF.prog) return;
+      gl.useProgram(VF.prog);
+      if (!VF.loc) VF.loc = { m: gl.getUniformLocation(VF.prog, 'm'), w: gl.getUniformLocation(VF.prog, 'w'), nebel: gl.getUniformLocation(VF.prog, 'nebel'), alf: gl.getUniformLocation(VF.prog, 'alf'), sonne: gl.getUniformLocation(VF.prog, 'sonne'),
+                              dunst: gl.getUniformLocation(VF.prog, 'dunst'), aug: gl.getUniformLocation(VF.prog, 'aug'),
+                              p: gl.getAttribLocation(VF.prog, 'p'), c: gl.getAttribLocation(VF.prog, 'c'), pv: new Float32Array(16), w16: new Float32Array(16) };
+      const L = VF.loc;
+      for (let i = 0; i < 16; i++) { L.pv[i] = pv[i]; L.w16[i] = VF_EINS[i]; }
+      gl.uniformMatrix4fv(L.m, false, L.pv);
+      gl.uniformMatrix4fv(L.w, false, L.w16);
+      vfTzSetzen(gl, L);
+      gl.uniform1f(L.alf, 1.0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, pu.b);
+      gl.enableVertexAttribArray(L.p); gl.enableVertexAttribArray(L.c);
+      gl.vertexAttribPointer(L.p, 3, gl.FLOAT, false, 24, 0);
+      gl.vertexAttribPointer(L.c, 3, gl.FLOAT, false, 24, 12);
+      const maxD2 = (pu === VF.baeume && VF.pts && VF.pts.length > 5000) ? 1650 * 1650 : 0;
+      vfZeichneTeile(gl, pu, ebSp, maxD2, maxD2 ? auge : null);
+      gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
+    };
+    const spAutoZeichnen = (mod, px, py, ph, feder, lenk, raddreh, brems, boxAnim, pv, blick, auge) => {
+      if (!mod || !VF.tprog) return;
+      const dxN = px - auge[0], dyN = py - auge[2];
+      if (dxN * dxN + dyN * dyN > 320 * 320) return;
+      vfModellZeichnen(gl, pv, blick, mod, VF.tprog, px, py, ph, feder, lenk, raddreh, VF.radModell,
+        false, !!brems, VF_NPC_NEIGUNG, 0, auge, undefined, boxAnim);
+    };
     try {
       gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthMask(true);
       gl.disable(gl.CULL_FACE);   // waagerecht gespiegelte Projektion dreht Dreieckssinn um
       for (const slot of todo) {
         const S = CS.slots[slot];
         if (!S || !S.ok) continue;
+        const sw = S.w || CS.w, sh = S.h || CS.h;
         gl.bindFramebuffer(gl.FRAMEBUFFER, S.fb);
-        gl.viewport(0, 0, CS.w, CS.h);
+        gl.viewport(0, 0, sw, sh);
         gl.clearColor(tzH[0], tzH[1], tzH[2], 1);
         gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
         const cfg = spCfg && spCfg[slot];
@@ -12219,31 +12257,78 @@
         const bx = -fx * Math.cos(wi) + lx * Math.sin(wi);
         const bz = -fz * Math.cos(wi) + lz * Math.sin(wi);
         const ziel = [auge[0] + bx * 30, auge[1] - 0.45 - Math.tan(Hz.p || 0) * 30, auge[2] + bz * 30];
-        const asp = CS.w / CS.h, fov = slot === 'M' ? 28 : 34;
+        const asp = sw / Math.max(1, sh);
+        const fov = slot === 'M' ? (2 * Math.atan(Math.tan(44 * Math.PI / 360) / asp) * 180 / Math.PI) : 36;
         const pr = vfPerspektive(fov * Math.PI / 180, asp, 0.25, 420);
         for (let k = 0; k < 4; k++) pr[k * 4] = -pr[k * 4];
         const blick = vfBlick(auge, ziel, VF_OBEN);
         const pv = vfMal(pr, blick);
-        if (vfU3NaturDa()) {
-          const B = vfU3Blick({ auge, ziel, fov }, CS.w, CS.h);
+        const ebSp = vfFrustumEbenen(pv);
+        const u3 = vfU3NaturDa();
+        if (u3) {
+          const B = vfU3Blick({ auge, ziel, fov }, sw, sh);
           B.r = B.r.map((x) => -x); B.tiefe = true;
           try { vfU3HimmelMalen(gl, B, false); } catch (e) { /* Fallback Clear-Farbe */ }
+        } else if (VF.himmelProg && VF.himmel) {
+          // v2.0.30: Himmel & Wolken auch in Quality/Performance im Rueckspiegel (horizontal gespiegelt).
+          let dx = ziel[0] - auge[0], dy = ziel[1] - auge[1], dz = ziel[2] - auge[2];
+          let dl = Math.hypot(dx, dy, dz) || 1; dx /= dl; dy /= dl; dz /= dl;
+          let rx = dy * VF_OBEN[2] - dz * VF_OBEN[1], ry = dz * VF_OBEN[0] - dx * VF_OBEN[2], rz = dx * VF_OBEN[1] - dy * VF_OBEN[0];
+          dl = Math.hypot(rx, ry, rz) || 1; rx /= dl; ry /= dl; rz /= dl;
+          const ux = ry * dz - rz * dy, uy = rz * dx - rx * dz, uz = rx * dy - ry * dx;
+          const th = Math.tan((fov * Math.PI / 180) / 2);
+          gl.disable(gl.DEPTH_TEST);
+          gl.useProgram(VF.himmelProg.p);
+          gl.bindBuffer(gl.ARRAY_BUFFER, VF.himmel.b);
+          gl.enableVertexAttribArray(VF.himmelProg.ap);
+          gl.vertexAttribPointer(VF.himmelProg.ap, 3, gl.FLOAT, false, 12, 0);
+          gl.uniform3f(VF.himmelProg.right, -rx, -ry, -rz);
+          gl.uniform3f(VF.himmelProg.horizont, tzH[0], tzH[1], tzH[2]);
+          gl.uniform3f(VF.himmelProg.zenit, tz.zenit[0], tz.zenit[1], tz.zenit[2]);
+          gl.uniform3f(VF.himmelProg.up, ux, uy, uz);
+          gl.uniform3f(VF.himmelProg.fwd, dx, dy, dz);
+          gl.uniform2f(VF.himmelProg.halb, th * asp, th);
+          vfHimmelWetter(gl, VF.himmelProg);
+          gl.uniform1f(VF.himmelProg.zeit, (performance.now() / 1000) % 10000);
+          const df = (VF.rallye && VF.rallye.fogCol) || VF.dunstF || tz.horizont;
+          gl.uniform3f(VF.himmelProg.dunst, df[0], df[1], df[2]);
+          gl.uniform1f(VF.himmelProg.umwelt, 0);
+          gl.drawArrays(gl.TRIANGLES, 0, VF.himmel.n);
+          gl.disableVertexAttribArray(VF.himmelProg.ap);
+          gl.enable(gl.DEPTH_TEST);
         }
         vfFlaechenMalen(gl, pv, auge);
-        if (vfU3NaturDa()) { try { vfU3BaeumeMalen(gl, pv, auge); } catch (e) { /* egal */ } gl.useProgram(VF.prog); }
+        // v2.0.30: vollstaendige Umgebung hinter dem Fahrzeug (Baeume, Mauern, Deko, Waende).
+        if (VF.kbaum && !VF.ar && !VF.marker) { try { vfKbaumMalen(gl, pv); } catch (e) { /* egal */ } }
+        if (u3) { try { vfU3BaeumeMalen(gl, pv, auge); } catch (e) { /* egal */ } }
+        else if (VF.weh && VF.weh.prog) { try { vfWehenMalen(gl, pv); } catch (e) { /* egal */ } }
+        else if (VF.baeume && !VF.ar && !VF.marker) spProgZeichnen(VF.baeume, pv, ebSp, auge);
+        if (VF.autoMauer && !(typeof vfU3FarbeMalen === 'function' && vfU3FarbeMalen(gl, pv, auge, VF.autoMauer, 1))) spProgZeichnen(VF.autoMauer, pv, ebSp, auge);
+        if (VF.deko && !(typeof vfU3FarbeMalen === 'function' && vfU3FarbeMalen(gl, pv, auge, VF.deko, 1))) spProgZeichnen(VF.deko, pv, ebSp, auge);
+        if (VF.waende && !VF.ar && !VF.marker && !(typeof vfU3ZimmerMalen === 'function' && vfU3ZimmerMalen(gl, pv, auge)) && !(typeof vfU3FarbeMalen === 'function' && vfU3FarbeMalen(gl, pv, auge, VF.waende, 1))) spProgZeichnen(VF.waende, pv, ebSp, auge);
         for (const npc of (VF.npcs || [])) {
           if (!npc.modell || npc.koAus || npc.derbyAus) continue;
-          const dxN = npc.x - auge[0], dyN = npc.y - auge[2];
-          if (dxN * dxN + dyN * dyN > 320 * 320) continue;
-          vfModellZeichnen(gl, pv, blick, npc.modell, VF.tprog, npc.x, npc.y, npc.h, npc.feder, npc.lenkWinkel, npc.raddreh, VF.radModell,
-            false, !!(npc.motor && npc.motor.outputs && npc.motor.outputs.lights && npc.motor.outputs.lights.brake), VF_NPC_NEIGUNG, 0, auge, undefined, vfNpcBoxAnim(npc));
+          spAutoZeichnen(npc.modell, npc.x, npc.y, npc.h, npc.feder, npc.lenkWinkel, npc.raddreh,
+            npc.motor && npc.motor.outputs && npc.motor.outputs.lights && npc.motor.outputs.lights.brake, vfNpcBoxAnim(npc), pv, blick, auge);
+        }
+        // Sichtbare Mehrspieler-Geister (Internet & WLAN) im Spiegel
+        if (typeof im !== 'undefined' && im && im.an && im.geister) {
+          for (const g of Object.values(im.geister)) {
+            if (g && g.modell && g.o) spAutoZeichnen(g.modell, g.o.x, g.o.y, g.o.h || 0, g.feder || null, g.lenkWinkel || 0, g.raddreh || 0, !!g.br, undefined, pv, blick, auge);
+          }
+        }
+        if (typeof mp !== 'undefined' && mp && mp.an && typeof mg !== 'undefined' && mg && mg.geister) {
+          for (const g of Object.values(mg.geister)) {
+            if (g && g.modell && g.o) spAutoZeichnen(g.modell, g.o.x, g.o.y, g.o.h || 0, g.feder || null, g.lenkWinkel || 0, g.raddreh || 0, !!g.br, undefined, pv, blick, auge);
+          }
         }
         S.ready = true;
       }
     } catch (e) {
       VF.ckSpiegelKaputt = true;
     } finally {
-      VF.spiegelPass = altSp; VF.hdrZiel = altHdr; VF.zielFb = altFb; VF.spbListe = altSpb;
+      VF.spiegelPass = altSp; VF.zielFb = altFb; VF.spbListe = altSpb;
+      if (typeof vfHdrZiel === 'function') vfHdrZiel(gl, altHdr); else VF.hdrZiel = altHdr;
       gl.bindFramebuffer(gl.FRAMEBUFFER, altFb || null);
       if (wasCull) gl.enable(gl.CULL_FACE); else gl.disable(gl.CULL_FACE);
       if (wasBlend) gl.enable(gl.BLEND); else gl.disable(gl.BLEND);
@@ -12740,6 +12825,7 @@
     VF.kamera = neu.id; VF.kam = null;
     vfDrehNull();   // jede Kamera beginnt in ihrer Standardansicht
     try { localStorage.setItem(VF_KAMERA_STORE, neu.id); } catch (e) { /* egal */ }
+    if (typeof vfCockpitHudKlasse === 'function') vfCockpitHudKlasse();
     showHudToast(t(neu.name) + (neu.wip ? ' (WIP)' : ''));
     vfSitzPanelFuellen();
   }
@@ -14053,15 +14139,39 @@
               rpm: q('.vf-rpm'), reifen: Array.from(schicht.querySelectorAll('.vf-reifen > i')), tank: q('.vf-tank'), tankBar: q('.vf-tank-bar > i'),
               dreh: q('.vf-dreh-stab'), kamFrei: q('.vf-kamfrei'),
               lc: { box: q('.vf-acc-elek'), tc: q('.vf-lc-tc'), abs: q('.vf-lc-abs') },
-              hub: { box: q('.vf-hub'), z: q('.vf-hub-z'), v: q('.vf-hub-v') }, alt: {} };
+              hub: { box: q('.vf-hub'), z: q('.vf-hub-z'), v: q('.vf-hub-v') },
+              ck: {
+                box: q('.vf-ck-rest'),
+                autoBox: q('.vf-ck-auto'),
+                reifen: Array.from(schicht.querySelectorAll('.vf-ck-reifen > i')),
+                tank: q('.vf-ck-tank-w'),
+                tankBar: q('.vf-ck-tank-bar > i'),
+                elek: q('.vf-ck-elek'),
+                tc: q('.vf-ck-tc'),
+                abs: q('.vf-ck-abs'),
+                luftBox: q('.vf-ck-luft'),
+                luftZ: q('.vf-ck-luft-z'),
+                luftV: q('.vf-ck-luft-v'),
+              },
+              alt: {} };
     if (VF.ui.lc.tc) VF.ui.lc.tc.addEventListener('click', (e) => { e.stopPropagation(); vfLcStufeSetzen('tc', (vfLcStufen().tc + 1) % 11); vfHud(); });
     if (VF.ui.lc.abs) VF.ui.lc.abs.addEventListener('click', (e) => { e.stopPropagation(); vfLcStufeSetzen('abs', (vfLcStufen().abs + 1) % 11); vfHud(); });
+    if (VF.ui.ck.tc) VF.ui.ck.tc.addEventListener('click', (e) => { e.stopPropagation(); vfLcStufeSetzen('tc', (vfLcStufen().tc + 1) % 11); vfHud(); });
+    if (VF.ui.ck.abs) VF.ui.ck.abs.addEventListener('click', (e) => { e.stopPropagation(); vfLcStufeSetzen('abs', (vfLcStufen().abs + 1) % 11); vfHud(); });
     VF.wetterKnopf = q('[data-vf="wetter"]'); VF.wetterNass = null;
+  }
+  function vfCockpitHudKlasse() {
+    if (!VF.schicht) return false;
+    const an = vfKameraId() === 'cockpit' && !VF.zuschauer;
+    VF.schicht.classList.toggle('vf-cockpit-ansicht', an);
+    return an;
   }
   function vfHud() {
     if (VF.rallye && typeof vfRallyeHud === 'function') { vfRallyeHud(); return; }
     const u = VF.ui;
     if (!u) return;
+    const ckAn = vfCockpitHudKlasse();
+    if (u.ck && u.ck.box && u.ck.box.hidden) u.ck.box.hidden = false;
     // Wetter-Knopf hell, solange es regnet (auch nach einem geplanten Wechsel).
     const wk = VF.wetterKnopf;
     if (wk) {
@@ -14127,15 +14237,31 @@
     } else if (VF.flieger) {
           // v1.7.132: RC Flugzeug - Hoehe der Raeder ueber dem Boden, Gashebel (bleibt stehen) und Fluggeschwindigkeit
           const S = F.F ? F : null, fz = S ? Math.max(0, (VF.z || 0) - vfFlugBodenZ(Math.asin(Math.max(-1, Math.min(1, S.F[1]))))) : 0;
-          txt(u.hub.z, 'hz', Math.round(fz / TRACK_UNITS_PER_CM) + ' cm · ' + t('Gas') + ' ' + Math.round(100 * (S ? S.gasHalt || 0 : 0)) + ' %');
-          txt(u.hub.v, 'hv', String(Math.round((VF.flugTempo || 0) * 3.6 / (100 * TRACK_UNITS_PER_CM))));
+          const hzTxt = Math.round(fz / TRACK_UNITS_PER_CM) + ' cm · ' + t('Gas') + ' ' + Math.round(100 * (S ? S.gasHalt || 0 : 0)) + ' %';
+          const hvTxt = String(Math.round((VF.flugTempo || 0) * 3.6 / (100 * TRACK_UNITS_PER_CM)));
+          txt(u.hub.z, 'hz', hzTxt);
+          txt(u.hub.v, 'hv', hvTxt);
+          if (ckAn && u.ck && u.ck.box) {
+            if (u.ck.autoBox && !u.ck.autoBox.hidden) u.ck.autoBox.hidden = true;
+            if (u.ck.luftBox && u.ck.luftBox.hidden) u.ck.luftBox.hidden = false;
+            if (u.ck.luftZ) txt(u.ck.luftZ, 'ckhz', hzTxt);
+            if (u.ck.luftV) txt(u.ck.luftV, 'ckhv', hvTxt + ' km/h');
+          }
           return;
         }
         const hz = Math.max(0, Math.round((VF.z || 0) / TRACK_UNITS_PER_CM));   // Modell-cm ueber der Bahn
-        txt(u.hub.z, 'hz', hz + ' cm');
+        const hzTxt = hz + ' cm';
+        txt(u.hub.z, 'hz', hzTxt);
         // Tempo in echten km/h (kein TACHO_SCALE: der Hubschrauber fliegt in echten Streckeneinheiten).
         const hv = Math.round(Math.hypot(F.vx, F.vy) * 3.6 / (100 * TRACK_UNITS_PER_CM));
-        txt(u.hub.v, 'hv', String(hv));
+        const hvTxt = String(hv);
+        txt(u.hub.v, 'hv', hvTxt);
+        if (ckAn && u.ck && u.ck.box) {
+          if (u.ck.autoBox && !u.ck.autoBox.hidden) u.ck.autoBox.hidden = true;
+          if (u.ck.luftBox && u.ck.luftBox.hidden) u.ck.luftBox.hidden = false;
+          if (u.ck.luftZ) txt(u.ck.luftZ, 'ckhz', hzTxt);
+          if (u.ck.luftV) txt(u.ck.luftV, 'ckhv', hvTxt + ' km/h');
+        }
         return;   // der Tacho-Block entfaellt
       }
     }
@@ -14177,6 +14303,36 @@
           txt(u.lc.abs, 'lca', 'ABS ' + stf.abs);
           const absA = (dyn.absAktiv || 0) > 0.08 || (dyn.blockV || 0) > 0.15;
           if (A.absa !== absA) { A.absa = absA; u.lc.abs.classList.toggle('vf-lc-an', absA); }
+        }
+      }
+    }
+    // v2.0.30: Kompakter Cockpit-Rest unten rechts (Reifen, Tank, TC/ABS).
+    if (u.ck && u.ck.box) {
+      if (u.ck.autoBox && u.ck.autoBox.hidden) u.ck.autoBox.hidden = false;
+      if (u.ck.luftBox && !u.ck.luftBox.hidden) u.ck.luftBox.hidden = true;
+      for (let i = 0; i < 4; i++) {
+        const el = u.ck.reifen[i];
+        if (!el) continue;
+        const T = Math.round(t4[i] !== undefined ? t4[i] : t4[0]);
+        if (A['ckt' + i] !== T) { A['ckt' + i] = T; el.textContent = T + '°'; el.style.background = reifenFarbe(T); }
+      }
+      if (u.ck.tank) txt(u.ck.tank, 'ckf', fuelLiters(tank) + ' L');
+      if (u.ck.tankBar && A.cktf !== tf) { A.cktf = tf; u.ck.tankBar.style.transform = 'scaleX(' + (tf / 100) + ')'; }
+      if (u.ck.elek) {
+        const lcAn = typeof vfHandling === 'function' && vfHandling() === 'librecorsa' && !VF.hubschrauber;
+        if (A.ckLcAn !== lcAn) { A.ckLcAn = lcAn; u.ck.elek.hidden = !lcAn; }
+        if (lcAn) {
+          const stf = vfLcStufen(), dyn = VF.dyn || {};
+          if (u.ck.tc) {
+            txt(u.ck.tc, 'cklct', 'TC ' + stf.tc);
+            const tcA = (dyn.tcAktiv || 0) > 0.08;
+            if (A.cktca !== tcA) { A.cktca = tcA; u.ck.tc.classList.toggle('vf-lc-an', tcA); }
+          }
+          if (u.ck.abs) {
+            txt(u.ck.abs, 'cklca', 'ABS ' + stf.abs);
+            const absA = (dyn.absAktiv || 0) > 0.08 || (dyn.blockV || 0) > 0.15;
+            if (A.ckabsa !== absA) { A.ckabsa = absA; u.ck.abs.classList.toggle('vf-lc-an', absA); }
+          }
         }
       }
     }
@@ -14905,6 +15061,16 @@
       + '<div class="vf-acc vf-hub" hidden data-i18n-skip>'
       + '<div class="vf-kachel vf-hub-k"><div class="vf-hub-lbl">' + lbl(t('Höhe')) + '</div><b class="vf-hub-z"></b></div>'
       + '<div class="vf-kachel vf-hub-k"><div class="vf-hub-lbl">' + lbl(t('Tempo')) + '</div><b class="vf-hub-v"></b></div></div>'
+      // v2.0.30: Kompakter Rest unten rechts in der Cockpit-Ansicht (nur was nicht ins 3D-Armaturenbrett passt).
+      + '<div class="vf-ck-rest" data-i18n-skip>'
+      + '<div class="vf-ck-auto">'
+      + '<div class="vf-kachel vf-ck-tile">' + lbl(t('Reifen')) + '<div class="vf-ck-reifen"><i></i><i></i><i></i><i></i></div></div>'
+      + '<div class="vf-kachel vf-ck-tile vf-ck-tank">' + lbl(t('Tank')) + '<b class="vf-ck-tank-w"></b><i class="vf-ck-tank-bar"><i></i></i></div>'
+      + '<div class="vf-kachel vf-ck-elek" hidden><button type="button" class="vf-lc-btn vf-ck-tc" title="TC (0–10)">TC 5</button>'
+      + '<button type="button" class="vf-lc-btn vf-ck-abs" title="ABS (0–10)">ABS 5</button></div></div>'
+      + '<div class="vf-ck-luft" hidden>'
+      + '<div class="vf-kachel vf-ck-luft-k"><div class="vf-hub-lbl">' + lbl(t('Höhe')) + '</div><b class="vf-ck-luft-z"></b></div>'
+      + '<div class="vf-kachel vf-ck-luft-k"><div class="vf-hub-lbl">' + lbl(t('Tempo')) + '</div><b class="vf-ck-luft-v"></b></div></div></div>'
       + vfKnopfLeisteHtml()
       + '<div class="vf-zuschauer-bar" ' + (VF.zuschauer ? '' : 'hidden ') + 'data-i18n-skip>'
       + '<button type="button" data-vf="z-prev" title="' + t('Vorheriges Auto') + '" aria-label="' + t('Vorheriges Auto') + '">&larr;</button>'
@@ -15039,6 +15205,7 @@
       try { const mobil = navigator.maxTouchPoints > 0 && Math.min(screen.width || 1024, screen.height || 768) < 700; const sz = (mobil || VF.vr) ? 512 : (VF.ultra ? 2048 : 1024); VF.schatte = vfSchattenBauen(gl, sz) || vfSchattenBauen(gl, sz / 2) || vfSchattenBauen(gl, sz / 4); VF.schatteProg = VF.schatte ? vfProgrammSchatten(gl) : null; } catch (e) { VF.schatte = null; VF.schatteProg = null; }
     }
     vfHudBauen(schicht);
+    vfCockpitHudKlasse();
     vfDrehNull(); VF.stick = null; VF.stickL = null; VF.p2Stick = null; VF.p2StickL = null; VF.tasten = {};
     vfTouchBauen();   // v1.3.122: Beruehrungs-Steuerung (Touch), falls Geraet und kein Gamepad
     VF.splits = null; VF.besteSplits = null;
@@ -16642,6 +16809,7 @@
     VF.laedt = false;
     VF.npcs = null; VF.npcBogen = null; VF.npcRunde = 0;
     try { vfCockpitSpiegelWeg(VF.gl); } catch (e) { /* egal */ }
+    try { if (typeof vfCockpitInstrWeg === 'function') vfCockpitInstrWeg(VF.gl); } catch (e) { /* egal */ }
     VF.ckSpiegelKaputt = false;
     VF.schatte = null; VF.schatteProg = null; VF.grafik = false; VF.regen = null; VF.schnee = null; VF.schleier = null;
     // Was die virtuelle Fahrt am echten Fahren veraendert hat, zuruecknehmen: Schaden wie beim Start,

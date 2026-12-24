@@ -2,10 +2,10 @@
  "quelle": "speed-dreams/sc-lynx-220",
  "stil": "sd_native",
  "hide_old_interior": false,
- "ecken": 1086,
- "indizes": 3654,
- "indexAb": 15204,
- "atlas": "img/autos/lynx220/sd_int_metal.webp",
+ "ecken": 1634,
+ "indizes": 4650,
+ "indexAb": 22876,
+ "atlas": "img/autos/vr_cockpit_atlas.webp",
  "vr_eye": [
   -0.377,
   0.75,
@@ -23,7 +23,7 @@
  "spiegel": {
   "L": {
    "pos": [
-    0.987,
+    0.977,
     0.667,
     0.538
    ],
@@ -31,17 +31,17 @@
   },
   "R": {
    "pos": [
-    -0.979,
+    -0.977,
     0.667,
-    0.787
+    0.538
    ],
    "yaw": -14.0
   },
   "M": {
    "pos": [
     0.0,
-    1.16,
-    -2.333
+    0.95,
+    -2.064
    ],
    "yaw": 0.0
   }
@@ -51,204 +51,211 @@
    "name": "INTERP2006_s_1",
    "rolle": "cockpit",
    "gruppe": "fest",
-   "tex": "sc-lynx-220-int.jpg",
-   "rough": 0.62,
    "ecke0": 0,
-   "ecken": 76,
    "index0": 0,
-   "indizes": 276
+   "indizes": 276,
+   "rough": 0.62,
+   "tex": "sc-lynx-220-int.jpg"
   },
   {
    "name": "INTERP2003_s_2",
    "rolle": "cockpit",
    "gruppe": "fest",
-   "tex": "sc-lynx-220-int.jpg",
-   "rough": 0.62,
    "ecke0": 76,
-   "ecken": 60,
    "index0": 276,
-   "indizes": 168
+   "indizes": 168,
+   "rough": 0.62,
+   "tex": "sc-lynx-220-int.jpg"
   },
   {
    "name": "INTERP2002_s_1",
    "rolle": "cockpit",
    "gruppe": "fest",
-   "tex": "sc-lynx-220-int.jpg",
-   "rough": 0.62,
    "ecke0": 136,
-   "ecken": 24,
    "index0": 444,
-   "indizes": 60
+   "indizes": 60,
+   "rough": 0.62,
+   "tex": "sc-lynx-220-int.jpg"
   },
   {
    "name": "INTERP2001_s_4",
    "rolle": "cockpit",
    "gruppe": "fest",
-   "tex": "sc-lynx-220-int.jpg",
-   "rough": 0.62,
    "ecke0": 160,
-   "ecken": 50,
    "index0": 504,
-   "indizes": 114
+   "indizes": 114,
+   "rough": 0.62,
+   "tex": "sc-lynx-220-int.jpg"
   },
   {
    "name": "INTERP2_s_0",
    "rolle": "cockpit",
    "gruppe": "fest",
-   "tex": "sc-lynx-220-int.jpg",
-   "rough": 0.62,
    "ecke0": 210,
-   "ecken": 40,
    "index0": 618,
-   "indizes": 120
+   "indizes": 120,
+   "rough": 0.62,
+   "tex": "sc-lynx-220-int.jpg"
   },
   {
    "name": "INTWIN_s_3",
    "rolle": "cockpit",
    "gruppe": "fest",
-   "tex": "sc-lynx-220-int.jpg",
-   "rough": 0.62,
    "ecke0": 250,
-   "ecken": 58,
    "index0": 738,
-   "indizes": 174
+   "indizes": 174,
+   "rough": 0.62,
+   "tex": "sc-lynx-220-int.jpg"
   },
   {
    "name": "STEERINGWHE_s_1",
    "rolle": "lenkrad",
    "gruppe": "lenkrad",
-   "tex": "sc-lynx-220.webp",
-   "rough": 0.72,
    "ecke0": 308,
-   "ecken": 141,
    "index0": 912,
-   "indizes": 678
+   "indizes": 678,
+   "rough": 0.72,
+   "tex": "sc-lynx-220.webp"
   },
   {
    "name": "SEATS12_s_21",
    "rolle": "cockpit",
    "gruppe": "fest",
-   "tex": "sc-lynx-220-int.jpg",
-   "rough": 0.62,
    "ecke0": 449,
-   "ecken": 201,
    "index0": 1590,
-   "indizes": 543
+   "indizes": 543,
+   "rough": 0.62,
+   "tex": "sc-lynx-220-int.jpg"
   },
   {
    "name": "MIRRORSS300_s_1",
    "rolle": "cockpit",
    "gruppe": "fest",
-   "tex": "sc-lynx-220.webp",
-   "rough": 0.62,
    "ecke0": 650,
-   "ecken": 16,
    "index0": 2133,
-   "indizes": 36
+   "indizes": 36,
+   "rough": 0.62,
+   "tex": "sc-lynx-220.webp"
   },
   {
    "name": "MIRRORSS3_s_7",
    "rolle": "cockpit",
    "gruppe": "fest",
-   "tex": "sc-lynx-220.webp",
-   "rough": 0.62,
    "ecke0": 666,
-   "ecken": 172,
    "index0": 2169,
-   "indizes": 624
+   "indizes": 624,
+   "rough": 0.62,
+   "tex": "sc-lynx-220.webp"
   },
   {
    "name": "INTERIORPAR_s_1",
    "rolle": "cockpit",
    "gruppe": "fest",
-   "tex": "sc-lynx-220-int.jpg",
-   "rough": 0.62,
    "ecke0": 838,
-   "ecken": 47,
    "index0": 2793,
-   "indizes": 192
+   "indizes": 192,
+   "rough": 0.62,
+   "tex": "sc-lynx-220-int.jpg"
   },
   {
    "name": "INTERIORP8S_s_10",
    "rolle": "cockpit",
    "gruppe": "fest",
-   "tex": "sc-lynx-220-int.jpg",
-   "rough": 0.62,
    "ecke0": 885,
-   "ecken": 86,
    "index0": 2985,
-   "indizes": 276
+   "indizes": 276,
+   "rough": 0.62,
+   "tex": "sc-lynx-220-int.jpg"
   },
   {
    "name": "INTDASH_s_0",
    "rolle": "cockpit",
    "gruppe": "fest",
-   "tex": "sc-lynx-220.webp",
-   "rough": 0.62,
    "ecke0": 971,
-   "ecken": 20,
    "index0": 3261,
-   "indizes": 84
+   "indizes": 84,
+   "rough": 0.62,
+   "tex": "sc-lynx-220.webp"
   },
   {
    "name": "INTERIORP10_s_8",
    "rolle": "cockpit",
    "gruppe": "fest",
-   "tex": "sc-lynx-220-int.jpg",
-   "rough": 0.62,
    "ecke0": 991,
-   "ecken": 83,
    "index0": 3345,
-   "indizes": 291
+   "indizes": 291,
+   "rough": 0.62,
+   "tex": "sc-lynx-220-int.jpg"
   },
   {
-   "name": "SD_Spiegel_L",
+   "name": "INT_Spiegel_L",
    "rolle": "spiegel_l",
    "gruppe": "fest",
-   "tex": "sd_int_metal.webp",
-   "rough": 0.05,
    "ecke0": 1074,
-   "ecken": 4,
    "index0": 3636,
-   "indizes": 6
+   "indizes": 72,
+   "rough": 0.04
   },
   {
-   "name": "SD_Spiegel_R",
+   "name": "INT_Spiegel_R",
    "rolle": "spiegel_r",
    "gruppe": "fest",
-   "tex": "sd_int_metal.webp",
-   "rough": 0.05,
-   "ecke0": 1078,
-   "ecken": 4,
-   "index0": 3642,
-   "indizes": 6
+   "ecke0": 1099,
+   "index0": 3708,
+   "indizes": 72,
+   "rough": 0.04
   },
   {
-   "name": "SD_Spiegel_M",
+   "name": "INT_Spiegel_M",
    "rolle": "spiegel_m",
    "gruppe": "fest",
-   "tex": "sd_int_metal.webp",
-   "rough": 0.05,
-   "ecke0": 1082,
-   "ecken": 4,
-   "index0": 3648,
-   "indizes": 6
+   "ecke0": 1124,
+   "index0": 3780,
+   "indizes": 72,
+   "rough": 0.04
+  },
+  {
+   "name": "INT_MirHousing_M",
+   "rolle": "cockpit",
+   "gruppe": "fest",
+   "ecke0": 1149,
+   "index0": 3852,
+   "indizes": 612,
+   "rough": 0.62
+  },
+  {
+   "name": "INT_LiveDash_Bezel",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 1510,
+   "index0": 4464,
+   "indizes": 180,
+   "rough": 0.55
+  },
+  {
+   "name": "INT_LiveDash",
+   "rolle": "cockpit_emissive",
+   "gruppe": "cockpit",
+   "ecke0": 1630,
+   "index0": 4644,
+   "indizes": 6,
+   "rough": 0.05
   }
  ],
  "format": "k16",
  "quant": {
   "pos": [
    0.004163026809692383,
-   0.49257051199674606,
+   0.5089915916323662,
    0.12011498212814331,
    3.2378399226941044e-05,
-   1.3908917895459777e-05,
+   1.4410064769925555e-05,
    4.597552532017109e-05
   ],
   "uv": [
-   0.5,
+   0.49988555279560387,
    0.43716996908187866,
-   1.5259254737998596e-05,
+   1.5089510753477944e-05,
    5.489455721152546e-05
   ]
  }

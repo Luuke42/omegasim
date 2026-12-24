@@ -9,97 +9,90 @@
   -0.388
  ],
  "hide_old_interior": false,
- "ecken": 1824,
- "indizes": 5274,
- "indexAb": 25536,
+ "ecken": 2248,
+ "indizes": 6084,
+ "indexAb": 31472,
  "teile": [
   {
    "name": "INT_MUS_Dash",
-   "gruppe": "cockpit",
    "rolle": "cockpit",
+   "gruppe": "cockpit",
    "ecke0": 0,
-   "ecken": 576,
    "index0": 0,
    "indizes": 1944,
-   "rough": 0.38,
-   "metal": 0.14
+   "rough": 0.38
   },
   {
    "name": "INT_MUS_DDU",
-   "gruppe": "cockpit",
    "rolle": "cockpit_emissive",
+   "gruppe": "cockpit",
    "ecke0": 576,
-   "ecken": 48,
    "index0": 1944,
    "indizes": 72,
-   "rough": 0.16,
-   "metal": 0.05
+   "rough": 0.16
   },
   {
    "name": "INT_MUS_ShiftLED",
-   "gruppe": "cockpit",
    "rolle": "cockpit_shift",
+   "gruppe": "cockpit",
    "ecke0": 624,
-   "ecken": 24,
    "index0": 2016,
    "indizes": 36,
-   "rough": 0.1,
-   "metal": 0.0
+   "rough": 0.1
   },
   {
    "name": "INT_MUS_Cage",
-   "gruppe": "cockpit",
    "rolle": "cockpit",
+   "gruppe": "cockpit",
    "ecke0": 648,
-   "ecken": 856,
    "index0": 2052,
    "indizes": 2304,
-   "rough": 0.34,
-   "metal": 0.72
+   "rough": 0.34
   },
   {
    "name": "INT_MUS_Ctrl",
-   "gruppe": "cockpit",
    "rolle": "cockpit",
+   "gruppe": "cockpit",
    "ecke0": 1504,
-   "ecken": 308,
    "index0": 4356,
    "indizes": 900,
-   "rough": 0.32,
-   "metal": 0.68
+   "rough": 0.32
   },
   {
-   "name": "NAT_Spiegel_L",
-   "gruppe": "fest",
+   "name": "INT_Spiegel_L",
    "rolle": "spiegel_l",
+   "gruppe": "fest",
    "ecke0": 1812,
-   "ecken": 4,
    "index0": 5256,
-   "indizes": 6,
-   "rough": 0.05,
-   "metal": 0.9
+   "indizes": 72,
+   "rough": 0.04
   },
   {
-   "name": "NAT_Spiegel_R",
-   "gruppe": "fest",
+   "name": "INT_Spiegel_R",
    "rolle": "spiegel_r",
-   "ecke0": 1816,
-   "ecken": 4,
-   "index0": 5262,
-   "indizes": 6,
-   "rough": 0.05,
-   "metal": 0.9
+   "gruppe": "fest",
+   "ecke0": 1837,
+   "index0": 5328,
+   "indizes": 72,
+   "rough": 0.04
   },
   {
-   "name": "NAT_Spiegel_M",
-   "gruppe": "fest",
+   "name": "INT_Spiegel_M",
    "rolle": "spiegel_m",
-   "ecke0": 1820,
-   "ecken": 4,
-   "index0": 5268,
-   "indizes": 6,
-   "rough": 0.05,
-   "metal": 0.9
+   "gruppe": "fest",
+   "ecke0": 1862,
+   "index0": 5400,
+   "indizes": 72,
+   "rough": 0.04
+  },
+  {
+   "name": "INT_MirHousing_M",
+   "rolle": "cockpit",
+   "gruppe": "fest",
+   "ecke0": 1887,
+   "index0": 5472,
+   "indizes": 612,
+   "rough": 0.62
   }
  ],
  "spiegel": {
@@ -107,23 +100,23 @@
    "pos": [
     0.922,
     0.911,
-    0.354
+    0.336
    ],
-   "yaw": 14.0
+   "yaw": 12.0
   },
   "R": {
    "pos": [
     -0.922,
     0.911,
-    0.354
+    0.336
    ],
-   "yaw": -14.0
+   "yaw": -12.0
   },
   "M": {
    "pos": [
     0.0,
-    1.248,
-    -2.428
+    1.205,
+    -2.064
    ],
    "yaw": 0.0
   }
@@ -132,17 +125,17 @@
  "quant": {
   "pos": [
    0.00013494491577148438,
-   0.8055928945541382,
+   0.8168246150016785,
    -0.007899999618530273,
-   2.8827401626665614e-05,
-   1.2832816171665036e-05,
+   2.9064705131233427e-05,
+   1.3175591538575046e-05,
    1.8921476020641853e-05
   ],
   "uv": [
-   0.5,
-   0.5,
-   1.5259254737998596e-05,
-   1.5259254737998596e-05
+   0.5002670399844646,
+   0.48918105009943247,
+   1.5007083838258195e-05,
+   1.467387855192105e-05
   ]
  }
 }

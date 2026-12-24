@@ -2,10 +2,10 @@
  "quelle": "speed-dreams/sc-boxer-96",
  "stil": "sd_native",
  "hide_old_interior": false,
- "ecken": 1370,
- "indizes": 6069,
- "indexAb": 19180,
- "atlas": "img/autos/boxer96/sd_int_metal.webp",
+ "ecken": 1557,
+ "indizes": 6453,
+ "indexAb": 21798,
+ "atlas": "img/autos/vr_cockpit_atlas.webp",
  "vr_eye": [
   0.34,
   0.96,
@@ -23,7 +23,7 @@
  "spiegel": {
   "L": {
    "pos": [
-    0.874,
+    0.864,
     0.798,
     0.184
    ],
@@ -31,7 +31,7 @@
   },
   "R": {
    "pos": [
-    -0.875,
+    -0.865,
     0.798,
     0.184
    ],
@@ -40,8 +40,8 @@
   "M": {
    "pos": [
     0.0,
-    1.306,
-    -2.141
+    1.08,
+    -2.064
    ],
    "yaw": 0.0
   }
@@ -51,144 +51,146 @@
    "name": "INTRUBBER_s_5",
    "rolle": "cockpit",
    "gruppe": "fest",
-   "tex": "sc-boxer-96.webp",
-   "rough": 0.62,
    "ecke0": 0,
-   "ecken": 193,
    "index0": 0,
-   "indizes": 633
+   "indizes": 633,
+   "rough": 0.62,
+   "tex": "sc-boxer-96.webp"
   },
   {
    "name": "DASH_s_1",
    "rolle": "cockpit",
    "gruppe": "fest",
-   "tex": "sc-boxer-96-int.webp",
-   "rough": 0.62,
    "ecke0": 193,
-   "ecken": 103,
    "index0": 633,
-   "indizes": 462
+   "indizes": 462,
+   "rough": 0.62,
+   "tex": "sc-boxer-96-int.webp"
   },
   {
    "name": "SEATS_s_9",
    "rolle": "cockpit",
    "gruppe": "fest",
-   "tex": "sc-boxer-96-int.webp",
-   "rough": 0.62,
    "ecke0": 296,
-   "ecken": 216,
    "index0": 1095,
-   "indizes": 696
+   "indizes": 696,
+   "rough": 0.62,
+   "tex": "sc-boxer-96-int.webp"
   },
   {
    "name": "BLAH_s_0",
    "rolle": "lenkrad",
    "gruppe": "lenkrad",
-   "tex": "sc-boxer-96-int.webp",
-   "rough": 0.72,
    "ecke0": 512,
-   "ecken": 546,
    "index0": 1791,
-   "indizes": 3162
+   "indizes": 3162,
+   "rough": 0.72,
+   "tex": "sc-boxer-96-int.webp"
   },
   {
    "name": "LFORE_s_0",
    "rolle": "lenkrad",
    "gruppe": "lenkrad",
-   "tex": "sd_int_driver.webp",
-   "rough": 0.72,
    "ecke0": 1058,
-   "ecken": 9,
    "index0": 4953,
-   "indizes": 27
+   "indizes": 27,
+   "rough": 0.72,
+   "tex": "sd_int_driver.webp"
   },
   {
    "name": "RFORE_s_0",
    "rolle": "lenkrad",
    "gruppe": "lenkrad",
-   "tex": "sd_int_driver.webp",
-   "rough": 0.72,
    "ecke0": 1067,
-   "ecken": 9,
    "index0": 4980,
-   "indizes": 27
+   "indizes": 27,
+   "rough": 0.72,
+   "tex": "sd_int_driver.webp"
   },
   {
    "name": "LUPPER_s_0",
    "rolle": "lenkrad",
    "gruppe": "lenkrad",
-   "tex": "sd_int_driver.webp",
-   "rough": 0.72,
    "ecke0": 1076,
-   "ecken": 9,
    "index0": 5007,
-   "indizes": 36
+   "indizes": 36,
+   "rough": 0.72,
+   "tex": "sd_int_driver.webp"
   },
   {
    "name": "RUPPER_s_0",
    "rolle": "lenkrad",
    "gruppe": "lenkrad",
-   "tex": "sd_int_driver.webp",
-   "rough": 0.72,
    "ecke0": 1085,
-   "ecken": 9,
    "index0": 5043,
-   "indizes": 36
+   "indizes": 36,
+   "rough": 0.72,
+   "tex": "sd_int_driver.webp"
   },
   {
    "name": "GLOVE1_s_5",
    "rolle": "lenkrad",
    "gruppe": "lenkrad",
-   "tex": "sd_int_driver.webp",
-   "rough": 0.72,
    "ecke0": 1094,
-   "ecken": 108,
    "index0": 5079,
-   "indizes": 354
+   "indizes": 354,
+   "rough": 0.72,
+   "tex": "sd_int_driver.webp"
   },
   {
    "name": "GLOVE2_s_5",
    "rolle": "lenkrad",
    "gruppe": "lenkrad",
-   "tex": "sd_int_driver.webp",
-   "rough": 0.72,
    "ecke0": 1202,
-   "ecken": 156,
    "index0": 5433,
-   "indizes": 618
+   "indizes": 618,
+   "rough": 0.72,
+   "tex": "sd_int_driver.webp"
   },
   {
-   "name": "SD_Spiegel_L",
+   "name": "INT_Spiegel_L",
    "rolle": "spiegel_l",
    "gruppe": "fest",
-   "tex": "sd_int_metal.webp",
-   "rough": 0.05,
    "ecke0": 1358,
-   "ecken": 4,
    "index0": 6051,
-   "indizes": 6
+   "indizes": 72,
+   "rough": 0.04
   },
   {
-   "name": "SD_Spiegel_R",
+   "name": "INT_Spiegel_R",
    "rolle": "spiegel_r",
    "gruppe": "fest",
-   "tex": "sd_int_metal.webp",
-   "rough": 0.05,
-   "ecke0": 1362,
-   "ecken": 4,
-   "index0": 6057,
-   "indizes": 6
+   "ecke0": 1383,
+   "index0": 6123,
+   "indizes": 72,
+   "rough": 0.04
   },
   {
-   "name": "SD_Spiegel_M",
+   "name": "INT_Spiegel_M",
    "rolle": "spiegel_m",
    "gruppe": "fest",
-   "tex": "sd_int_metal.webp",
-   "rough": 0.05,
-   "ecke0": 1366,
-   "ecken": 4,
-   "index0": 6063,
-   "indizes": 6
+   "ecke0": 1408,
+   "index0": 6195,
+   "indizes": 72,
+   "rough": 0.04
+  },
+  {
+   "name": "INT_LiveDash_Bezel",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 1433,
+   "index0": 6267,
+   "indizes": 180,
+   "rough": 0.55
+  },
+  {
+   "name": "INT_LiveDash",
+   "rolle": "cockpit_emissive",
+   "gruppe": "cockpit",
+   "ecke0": 1553,
+   "index0": 6447,
+   "indizes": 6,
+   "rough": 0.05
   }
  ],
  "format": "k16",
@@ -197,15 +199,15 @@
    -0.00040403008460998535,
    0.6372864693403244,
    -0.022707462310791016,
-   2.8125827835699563e-05,
+   2.7685964584467005e-05,
    1.4963331146716387e-05,
    4.343035951118959e-05
   ],
   "uv": [
-   0.5,
-   0.5,
-   1.5259254737998596e-05,
-   1.5259254737998596e-05
+   0.49826044496148825,
+   0.5008341495413333,
+   1.5073910233464542e-05,
+   1.5081205335460623e-05
   ]
  }
 }

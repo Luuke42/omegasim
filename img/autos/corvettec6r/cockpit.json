@@ -9,66 +9,87 @@
   -0.588
  ],
  "hide_old_interior": false,
- "ecken": 12,
- "indizes": 18,
- "indexAb": 168,
+ "ecken": 560,
+ "indizes": 1014,
+ "indexAb": 7840,
  "teile": [
   {
-   "name": "NAT_Spiegel_L",
-   "gruppe": "fest",
+   "name": "INT_Spiegel_L",
    "rolle": "spiegel_l",
+   "gruppe": "fest",
    "ecke0": 0,
-   "ecken": 4,
    "index0": 0,
-   "indizes": 6,
-   "rough": 0.05,
-   "metal": 0.9
+   "indizes": 72,
+   "rough": 0.04
   },
   {
-   "name": "NAT_Spiegel_R",
-   "gruppe": "fest",
+   "name": "INT_Spiegel_R",
    "rolle": "spiegel_r",
-   "ecke0": 4,
-   "ecken": 4,
-   "index0": 6,
-   "indizes": 6,
-   "rough": 0.05,
-   "metal": 0.9
+   "gruppe": "fest",
+   "ecke0": 25,
+   "index0": 72,
+   "indizes": 72,
+   "rough": 0.04
   },
   {
-   "name": "NAT_Spiegel_M",
-   "gruppe": "fest",
+   "name": "INT_Spiegel_M",
    "rolle": "spiegel_m",
-   "ecke0": 8,
-   "ecken": 4,
-   "index0": 12,
+   "gruppe": "fest",
+   "ecke0": 50,
+   "index0": 144,
+   "indizes": 72,
+   "rough": 0.04
+  },
+  {
+   "name": "INT_MirHousing_M",
+   "rolle": "cockpit",
+   "gruppe": "fest",
+   "ecke0": 75,
+   "index0": 216,
+   "indizes": 612,
+   "rough": 0.62
+  },
+  {
+   "name": "INT_LiveDash_Bezel",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 436,
+   "index0": 828,
+   "indizes": 180,
+   "rough": 0.55
+  },
+  {
+   "name": "INT_LiveDash",
+   "rolle": "cockpit_emissive",
+   "gruppe": "cockpit",
+   "ecke0": 556,
+   "index0": 1008,
    "indizes": 6,
-   "rough": 0.05,
-   "metal": 0.9
+   "rough": 0.05
   }
  ],
  "spiegel": {
   "L": {
    "pos": [
-    0.977,
-    0.843,
-    -0.178
+    0.978,
+    0.841,
+    -0.161
    ],
-   "yaw": 14.0
+   "yaw": 20.4
   },
   "R": {
    "pos": [
-    -1.125,
-    0.796,
-    -0.028
+    -0.978,
+    0.841,
+    -0.161
    ],
-   "yaw": -14.0
+   "yaw": -20.4
   },
   "M": {
    "pos": [
     0.0,
-    1.21,
-    -2.165
+    1.056,
+    -2.064
    ],
    "yaw": 0.0
   }
@@ -76,18 +97,18 @@
  "format": "k16",
  "quant": {
   "pos": [
-   -0.07538408041000366,
-   0.8784999847412109,
-   -0.0824115495197475,
-   3.3240984869159005e-05,
-   3.769035600133748e-06,
-   2.880802575709033e-06
+   0.0,
+   0.8831450343132019,
+   -0.08153096289606765,
+   3.0888932506591435e-05,
+   6.586046757600413e-06,
+   2.544662706278464e-06
   ],
   "uv": [
-   0.5,
-   0.5,
-   1.5259254737998596e-05,
-   1.5259254737998596e-05
+   0.5000000046566129,
+   0.5159411914646626,
+   1.4954069792172927e-05,
+   1.3857198924087251e-05
   ]
  }
 }

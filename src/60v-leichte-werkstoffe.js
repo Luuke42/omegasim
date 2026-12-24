@@ -220,10 +220,10 @@
   // Wie vfU3AutoProg (60s-ultra-auto.js), ohne Staubrauschen auf dem Lack; Quality mit Umgebungskarte und Selbstschatten (5 Zugriffe), Performance ohne beides.
   function vfU3AutoProgL(gl) {
     const S = vfU3Stufe(), NL = String.fromCharCode(10), lod = !!gl.getExtension('EXT_shader_texture_lod'), n3 = vec3Text, q = S > 1, zi = !q && !!vfU3Raum(); gl.getExtension('OES_standard_derivatives');
-    const vs = 'attribute vec3 p; attribute vec3 n; attribute vec2 uv; uniform mat4 m; uniform mat4 w; uniform mat3 nm;' + (q ? ' uniform mat4 schM; varying vec3 vsp;' : '') + ' varying vec2 vuv; varying vec3 vn; varying vec3 vw; varying float vy;'
-      + 'void main(){ vec4 q = w * vec4(p, 1.0); gl_Position = m * q; vuv = uv; vn = nm * n; vw = q.xyz; vy = p.y;' + (q ? ' vec3 g = vn * inversesqrt(dot(vn, vn) + 1e-12); vsp = (schM * vec4(q.xyz + g * 0.09, 1.0)).xyz * 0.5 + 0.5;' : '') + ' }';
-    const fs = 'varying vec2 vuv; varying vec3 vn; varying vec3 vw; varying float vy; uniform vec3 auge;' + vfU3Glsl() + vfU3StrahlGlsl() + vfU3KarteGlsl() + VF_U3_GLANZ_GLSL
-      + 'uniform sampler2D tx; uniform vec3 tint; uniform float emis; uniform float alpha; uniform float am; uniform float licht; uniform float klar; uniform float glas; uniform float lack; uniform float dreck; uniform float nass; uniform float haubeNah; uniform float bodenY; uniform vec3 bodF; uniform float spbPass;'
+    const vs = 'attribute vec3 p; attribute vec3 n; attribute vec2 uv; uniform mat4 m; uniform mat4 w; uniform mat3 nm;' + (q ? ' uniform mat4 schM; varying vec3 vsp;' : '') + ' varying vec2 vuv; varying vec3 vn; varying vec3 vw; varying vec3 vlp; varying float vy;'
+      + 'void main(){ vec4 q = w * vec4(p, 1.0); gl_Position = m * q; vuv = uv; vn = nm * n; vw = q.xyz; vlp = p; vy = p.y;' + (q ? ' vec3 g = vn * inversesqrt(dot(vn, vn) + 1e-12); vsp = (schM * vec4(q.xyz + g * 0.09, 1.0)).xyz * 0.5 + 0.5;' : '') + ' }';
+    const fs = 'varying vec2 vuv; varying vec3 vn; varying vec3 vw; varying vec3 vlp; varying float vy; uniform vec3 auge;' + vfU3Glsl() + vfU3StrahlGlsl() + vfU3KarteGlsl() + VF_U3_GLANZ_GLSL
+      + 'uniform sampler2D tx; uniform vec3 tint; uniform float emis; uniform float alpha; uniform float am; uniform float licht; uniform float klar; uniform float glas; uniform float lack; uniform float dreck; uniform float nass; uniform float haubeNah; uniform float bodenY; uniform vec3 bodF; uniform vec4 uVrCut; uniform float spbPass;'
       + (q ? 'varying vec3 vsp; uniform sampler2D sch; uniform float schatt; uniform vec2 schG; uniform samplerCube umw; uniform float umwAn;'
         + 'float hol(vec2 u){ return dot(' + (lod ? 'texture2DLodEXT(sch, u, 0.0)' : 'texture2D(sch, u)') + ', vec4(1.0, 0.003921569, 0.0000153787, 0.0000000603086)); }'
         // Selbstschatten: Fenster von zwei Texeln ueber 3 x 3 Vergleichen, stufenlos gewichtet. Ohne Zufall, denn hier mittelt nichts ueber die Zeit.
@@ -232,7 +232,7 @@
         + ' return dot(h, z) * 0.25; }' : '')
       + (zi ? vfU3ZimmerGlsl(vfU3Dunkel()) : vfU3RundumGlsl() + 'vec3 matt(vec3 h){ return mix(vec3(dot(h, vec3(0.2126, 0.7152, 0.0722))), h, 0.55); }') + 'vec3 umgeb(vec3 r, float ra, vec3 un){ ' + (q ? 'if (umwAn > 0.5) { vec3 c = vonBild(' + (lod ? 'textureCubeLodEXT(umw, r, max(0.0, log2(ra * ra * 300.0)))' : 'textureCube(umw, r, max(0.0, log2(ra * ra * 300.0) - 1.0))') + '.rgb); return mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, 0.72); } ' : '')
       + 'return mix(un * (1.0 - 0.85 * smoothstep(0.04, 0.35, -r.y)), ' + (zi ? 'zimmerIn(vw, r, ra, 1.0)' : 'matt(rundum(r.y, 1.5))') + ', smoothstep(-0.10, 0.10, r.y)); }'
-      + 'void main(){ vec4 t = texture2D(tx, vuv, haubeNah > 0.5 ? -0.55 : 0.0); vec3 V = auge - vw; float w = length(V); V /= w; float opak = step(1.5, am), amK = clamp(am * (1.0 - opak), 0.0, 1.0), a = mix(alpha, alpha * t.a, amK);'
+      + 'void main(){ if (uVrCut.w > 0.5 && vlp.y > uVrCut.y && vlp.z > uVrCut.x && vlp.z < uVrCut.z) discard; vec4 t = texture2D(tx, vuv, haubeNah > 0.5 ? -0.55 : 0.0); vec3 V = auge - vw; float w = length(V); V /= w; float opak = step(1.5, am), amK = clamp(am * (1.0 - opak), 0.0, 1.0), a = mix(alpha, alpha * t.a, amK);'
       + ' if (licht < 0.5) { gl_FragColor = vec4(raus(lin(t.rgb) * tint * 1.6), a); return; }'
       + ' vec3 N = normalize(vn), gn = cross(dFdx(vw), dFdy(vw)); if (dot(N, gn) * dot(gn, V) < 0.0) N = -N;'
       + ' vec3 tb = mix(t.rgb, vec3(min(dot(t.rgb, vec3(0.299, 0.587, 0.114)) * 1.7, 0.62)), lack); float gum = 1.0 - smoothstep(0.045, 0.07, klar), lk = smoothstep(0.30, 0.50, klar), gl2 = clamp((klar - 0.5) * 2.5, 0.0, 1.0);'

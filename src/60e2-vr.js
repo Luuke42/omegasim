@@ -526,6 +526,427 @@
     return { xrToWorld, worldToXr, scale, modus, ax, ay, az, yaw };
   }
 
+  // ---- Live-Onboard-Instrumente (2D-Canvas -> WebGL dynamische Textur, v2.0.30) -------------------
+  const vfVrInstrCache = new WeakMap();
+  const VF_INSTR_SIZE = 1024;
+  const VF_INSTR_TILE = 256;
+
+  function vfCockpitInstrWeg(gl) {
+    if (!gl) return;
+    const m = vfVrInstrCache.get(gl);
+    if (!m) return;
+    for (const k of Object.keys(m)) {
+      const E = m[k];
+      if (E && E.tex) { try { gl.deleteTexture(E.tex); } catch (e) { /* egal */ } }
+    }
+    vfVrInstrCache.delete(gl);
+  }
+
+  function vfInstrEntry(gl, url) {
+    let m = vfVrInstrCache.get(gl);
+    if (!m) { m = Object.create(null); vfVrInstrCache.set(gl, m); }
+    if (m[url]) return m[url];
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 2, 2, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([16, 20, 26, 255, 16, 20, 26, 255, 16, 20, 26, 255, 16, 20, 26, 255]));
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    const baseCv = document.createElement('canvas');
+    baseCv.width = VF_INSTR_SIZE; baseCv.height = VF_INSTR_SIZE;
+    const tileCv = document.createElement('canvas');
+    tileCv.width = VF_INSTR_TILE; tileCv.height = VF_INSTR_TILE;
+    const E = {
+      gl, url, tex, ready: false, seeded: false, lastAt: 0,
+      baseCv, baseCtx: baseCv.getContext('2d'),
+      tileCv, tileCtx: tileCv.getContext('2d'),
+      tileKey: Object.create(null),
+      img: new Image(),
+    };
+    E.img.onload = () => {
+      try {
+        E.baseCtx.clearRect(0, 0, VF_INSTR_SIZE, VF_INSTR_SIZE);
+        E.baseCtx.drawImage(E.img, 0, 0, VF_INSTR_SIZE, VF_INSTR_SIZE);
+        E.ready = true;
+        E.seeded = false;
+      } catch (e) { /* egal */ }
+    };
+    E.img.src = url;
+    m[url] = E;
+    return E;
+  }
+
+  function vfInstrDialNeedle(g, cx, cy, r, frac, a0Deg, a1Deg, col, w) {
+    const f = Math.max(0, Math.min(1, frac || 0));
+    const a = (a0Deg + (a1Deg - a0Deg) * f) * Math.PI / 180;
+    const ca = Math.cos(a), sa = Math.sin(a), px = -sa, py = ca;
+    g.fillStyle = col;
+    g.beginPath();
+    g.moveTo(cx + ca * r * 0.80, cy + sa * r * 0.80);
+    g.lineTo(cx + px * w, cy + py * w);
+    g.lineTo(cx - ca * r * 0.22, cy - sa * r * 0.22);
+    g.lineTo(cx - px * w, cy - py * w);
+    g.closePath();
+    g.fill();
+    g.fillStyle = '#2d333d';
+    g.beginPath();
+    g.arc(cx, cy, Math.max(3, r * 0.12), 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = '#9aa3b2';
+    g.beginPath();
+    g.arc(cx, cy, Math.max(1.5, r * 0.055), 0, Math.PI * 2);
+    g.fill();
+  }
+
+  function vfInstrDrawDialFace(g, cx, cy, r, lbl, sub, nums, a0Deg, a1Deg, redFrom, light) {
+    g.fillStyle = light ? '#6d737e' : '#b2b8c2';
+    g.beginPath(); g.arc(cx, cy, r + 3, 0, Math.PI * 2); g.fill();
+    g.fillStyle = light ? '#eceff2' : '#0f1114';
+    g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fill();
+    const fg = light ? '#14181e' : '#ece8da';
+    if (redFrom !== null && redFrom !== undefined) {
+      g.strokeStyle = '#df261e';
+      g.lineWidth = Math.max(2, r * 0.09);
+      g.beginPath();
+      g.arc(cx, cy, r * 0.86, (a0Deg + (a1Deg - a0Deg) * redFrom) * Math.PI / 180, a1Deg * Math.PI / 180);
+      g.stroke();
+    }
+    const nMaj = nums ? nums.length : 9, steps = Math.max(1, nMaj - 1) * 2;
+    for (let k = 0; k <= steps; k++) {
+      const f = k / steps, a = (a0Deg + (a1Deg - a0Deg) * f) * Math.PI / 180;
+      const maj = (k % 2 === 0), red = redFrom !== null && redFrom !== undefined && f >= redFrom - 1e-4;
+      g.strokeStyle = red ? '#e42a1e' : fg;
+      g.lineWidth = maj ? Math.max(1.5, r * 0.04) : Math.max(1, r * 0.02);
+      g.beginPath();
+      g.moveTo(cx + Math.cos(a) * r * (maj ? 0.72 : 0.81), cy + Math.sin(a) * r * (maj ? 0.72 : 0.81));
+      g.lineTo(cx + Math.cos(a) * r * 0.91, cy + Math.sin(a) * r * 0.91);
+      g.stroke();
+    }
+    if (nums && r >= 30) {
+      g.fillStyle = fg;
+      g.font = 'bold ' + Math.round(r * 0.21) + 'px sans-serif';
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      for (let i = 0; i < nums.length; i++) {
+        if (!nums[i]) continue;
+        const f = i / Math.max(1, nums.length - 1), a = (a0Deg + (a1Deg - a0Deg) * f) * Math.PI / 180;
+        const red = redFrom !== null && redFrom !== undefined && f >= redFrom - 1e-4;
+        g.fillStyle = red ? '#e42a1e' : fg;
+        g.fillText(nums[i], cx + Math.cos(a) * r * 0.56, cy + Math.sin(a) * r * 0.56);
+      }
+    }
+    g.fillStyle = fg;
+    g.font = 'bold ' + Math.max(6, Math.round(r * 0.16)) + 'px sans-serif';
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(lbl, cx, cy + r * 0.34);
+    if (sub && r >= 44) {
+      g.fillStyle = light ? '#4c5460' : '#9aa3b2';
+      g.font = Math.max(5, Math.round(r * 0.12)) + 'px sans-serif';
+      g.fillText(sub, cx, cy + r * 0.50);
+    }
+  }
+
+  function vfInstrCarData() {
+    const st = (typeof physEngine !== 'undefined' && physEngine && physEngine.state) || {};
+    const kmh = Math.max(0, Math.round(typeof vfAnzeigeKmh === 'function' ? vfAnzeigeKmh(st.speedKmh || 0) : Math.abs(st.speedKmh || 0)));
+    const gear = typeof gearLabel === 'function' ? gearLabel(st) : (st.driveMode === 'reverse' ? 'R' : String((st.currentGear | 0) + 1));
+    const rpmFrac = Math.max(0, Math.min(1, typeof anzRpmFrac === 'function' ? (anzRpmFrac(st) || 0) : (st.rpmFrac || 0)));
+    const rpm = Math.max(0, Math.round(typeof motorDrehzahl === 'function' ? motorDrehzahl(st) : (st.rpm || 0)));
+    const t4 = st.tyreTemp4 || [st.tyreTempC || 75];
+    let tSum = 0, tCnt = 0;
+    for (let i = 0; i < 4; i++) { const v = t4[i] !== undefined ? t4[i] : t4[0]; if (Number.isFinite(v)) { tSum += v; tCnt++; } }
+    const tyrC = Math.round(tCnt ? tSum / tCnt : 75);
+    const tyrCol = typeof reifenFarbe === 'function' ? reifenFarbe(tyrC) : '#f59e0b';
+    const tank = typeof fuel !== 'undefined' ? Math.max(0, Math.min(100, fuel)) : 100;
+    const fuelL = typeof fuelLiters === 'function' ? fuelLiters(tank) : String(Math.round(tank));
+    const lc = typeof vfHandling === 'function' && vfHandling() === 'librecorsa';
+    const stf = lc && typeof vfLcStufen === 'function' ? vfLcStufen() : { tc: 0, abs: 0 };
+    const dyn = (typeof VF !== 'undefined' && VF.dyn) || {};
+    const load = Math.max(0, Math.min(1, st.engineLoad || 0));
+    const boost = Math.max(0, Math.min(1, load * rpmFrac));
+    let distKm = 0, zeitMs = 0, deltaTxt = '--.--';
+    if (typeof VF !== 'undefined' && VF.rallye && typeof VF.rallye.distM === 'number') {
+      distKm = VF.rallye.distM / 1000;
+    }
+    const lauf = typeof VF !== 'undefined' && VF.rundeAb && typeof rennZeitJetzt === 'function' ? Math.max(0, rennZeitJetzt() - VF.rundeAb) : null;
+    if (lauf !== null) {
+      zeitMs = lauf;
+      const ref = VF.besteSplits ? VF.besteSplits[VF.idx] : undefined;
+      if (typeof ref === 'number' && typeof vfDeltaText === 'function') deltaTxt = vfDeltaText(lauf - ref);
+    } else if (typeof VF !== 'undefined' && VF.beste) {
+      zeitMs = VF.beste;
+    }
+    const zTxt = typeof vfZeitAcc === 'function' ? vfZeitAcc(Math.floor(zeitMs / 100) * 100, 1) : '0:00.0';
+    return { kmh, gear, rpmFrac, rpm, tyrC, tyrCol, tank, fuelL, lc, tc: stf.tc, abs: stf.abs, tcA: (dyn.tcAktiv || 0) > 0.08, absA: (dyn.absAktiv || 0) > 0.08 || (dyn.blockV || 0) > 0.15, boost, distKm, zTxt, deltaTxt };
+  }
+
+  function vfInstrDrawTile(E, col, row, aircraft, D) {
+    const g = E.tileCtx, S = VF_INSTR_TILE;
+    const bx = col * S, by = row * S;
+    g.clearRect(0, 0, S, S);
+    g.drawImage(E.baseCv, bx, by, S, S, 0, 0, S, S);
+    if (!aircraft) {
+      if (col === 1 && row === 2) {
+        // GT3 Bosch DDU10
+        g.fillStyle = '#090c12'; g.fillRect(0, 0, S, S);
+        g.fillStyle = '#0a1018'; g.strokeStyle = '#4a5464'; g.lineWidth = 4;
+        g.fillRect(6, 6, S - 12, S - 12); g.strokeRect(6, 6, S - 12, S - 12);
+        // 15 Shift LEDs
+        g.fillStyle = '#0e1218'; g.fillRect(12, 13, S - 24, 28);
+        const lit = Math.round(D.rpmFrac * 15), flash = D.rpmFrac >= 0.92;
+        for (let i = 0; i < 15; i++) {
+          const lx = 19 + i * 14.6;
+          g.fillStyle = i < lit ? (flash ? '#38bdf8' : (i < 5 ? '#24e85c' : i < 10 ? '#ffca18' : '#ff2a1e')) : '#1e242e';
+          g.fillRect(lx, 18, 11, 17);
+        }
+        // Center Gear Box
+        g.fillStyle = D.rpmFrac >= 0.92 ? '#0284c7' : '#121a26';
+        g.strokeStyle = '#2acdff'; g.lineWidth = 2.5;
+        g.fillRect(92, 62, 72, 86); g.strokeRect(92, 62, 72, 86);
+        g.fillStyle = '#ffffff'; g.font = 'bold 58px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillText(String(D.gear), 128, 108);
+        // KM/H left
+        g.fillStyle = '#41e8ff'; g.font = 'bold 34px monospace'; g.textAlign = 'center';
+        g.fillText(String(D.kmh), 50, 96);
+        g.fillStyle = '#87afcd'; g.font = 'bold 12px sans-serif';
+        g.fillText('KM/H', 50, 126);
+        // RPM right (x1000)
+        g.fillStyle = '#ffd030'; g.font = 'bold 32px monospace';
+        g.fillText((D.rpm / 1000).toFixed(1), 206, 96);
+        g.fillStyle = '#a5afb9'; g.font = 'bold 12px sans-serif';
+        g.fillText('RPM', 206, 126);
+        // Bottom 4 telemetry cells: TC, ABS, TYR, FUEL
+        const cells = [
+          ['TC', D.lc ? String(D.tc) : '-', D.tcA ? '#f59e0b' : '#30d780'],
+          ['ABS', D.lc ? String(D.abs) : '-', D.absA ? '#38bdf8' : '#30c3ff'],
+          ['TYR', D.tyrC + '°', D.tyrCol],
+          ['FUEL', D.fuelL + 'L', D.tank < 18 ? '#ef4444' : '#e2e8f0'],
+        ];
+        for (let i = 0; i < 4; i++) {
+          const cx = 19 + i * 56;
+          g.fillStyle = '#101620'; g.strokeStyle = '#37414e'; g.lineWidth = 1.5;
+          g.fillRect(cx, 170, 50, 62); g.strokeRect(cx, 170, 50, 62);
+          g.fillStyle = '#9aa5b4'; g.font = 'bold 11px sans-serif'; g.textAlign = 'center';
+          g.fillText(cells[i][0], cx + 25, 188);
+          g.fillStyle = cells[i][2]; g.font = 'bold 15px monospace';
+          g.fillText(cells[i][1], cx + 25, 214);
+        }
+      } else if (col === 0 && row === 2) {
+        // Rally Stack Tach + WRC MFD + 3 Aux Dials
+        g.fillStyle = '#0a0c0f'; g.fillRect(0, 0, S, S);
+        vfInstrDrawDialFace(g, 64, 64, 54, 'RPM', 'x1000', ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'], 135, 405, 0.78, true);
+        vfInstrDialNeedle(g, 64, 64, 54, D.rpmFrac, 135, 405, '#e42216', 2.2);
+        // WRC MFD [134..249, 9..119]
+        g.fillStyle = '#060e16'; g.strokeStyle = '#485668'; g.lineWidth = 3;
+        g.fillRect(134, 9, 115, 110); g.strokeRect(134, 9, 115, 110);
+        const rSeg = Math.round(D.rpmFrac * 14);
+        for (let i = 0; i < 14; i++) {
+          g.fillStyle = i < rSeg ? (i < 7 ? '#22e460' : i < 11 ? '#ffc61a' : '#ff2a1e') : '#1c2632';
+          g.fillRect(141 + i * 7.2, 16, 5.5, 10);
+        }
+        g.fillStyle = '#36e8ff'; g.font = 'bold 30px monospace'; g.textAlign = 'left'; g.textBaseline = 'middle';
+        g.fillText(String(D.kmh), 141, 53);
+        g.fillStyle = '#7cbacd'; g.font = 'bold 10px sans-serif';
+        g.fillText('KM/H', 142, 76);
+        g.fillStyle = '#0e1824'; g.strokeStyle = '#ffcc24'; g.lineWidth = 1.8;
+        g.fillRect(202, 36, 40, 42); g.strokeRect(202, 36, 40, 42);
+        g.fillStyle = '#ffd42c'; g.font = 'bold 26px monospace'; g.textAlign = 'center';
+        g.fillText(String(D.gear), 222, 58);
+        // Boost bar
+        g.fillStyle = '#8eacbE'; g.font = 'bold 9px sans-serif'; g.textAlign = 'left';
+        g.fillText('BST', 142, 95);
+        g.fillStyle = '#182432'; g.fillRect(166, 90, 74, 10);
+        g.fillStyle = '#4ef27c'; g.fillRect(166, 90, Math.round(74 * D.boost), 10);
+        g.fillStyle = '#eab308'; g.font = 'bold 10px monospace';
+        g.fillText(D.rpm + ' RPM', 142, 109);
+        // 3 Aux Dials
+        vfInstrDrawDialFace(g, 45, 192, 35, 'TURBO', 'BAR', ['0', '', '1', '', '2', ''], 145, 395, 0.80, false);
+        vfInstrDialNeedle(g, 45, 192, 35, D.boost, 145, 395, '#ff7618', 1.6);
+        vfInstrDrawDialFace(g, 128, 192, 35, 'OIL', 'BAR', ['0', '2', '4', '6', '8'], 145, 395, null, false);
+        vfInstrDialNeedle(g, 128, 192, 35, 0.42 + 0.35 * D.rpmFrac, 145, 395, '#ff7618', 1.6);
+        vfInstrDrawDialFace(g, 211, 192, 35, 'TEMP', '°C', ['50', '', '90', '', '130'], 145, 395, 0.80, false);
+        vfInstrDialNeedle(g, 211, 192, 35, Math.min(1, (D.tyrC - 30) / 100), 145, 395, '#ff7618', 1.6);
+      } else if (col === 3 && row === 2) {
+        // Rally Tripmeter OLED window ONLY [18..238, 17..81] (preserves seeded lower switches!)
+        g.fillStyle = '#080a0c'; g.strokeStyle = '#4a525c'; g.lineWidth = 2;
+        g.fillRect(18, 17, 220, 64); g.strokeRect(18, 17, 220, 64);
+        g.fillStyle = '#ff5426'; g.font = 'bold 21px monospace'; g.textAlign = 'left'; g.textBaseline = 'middle';
+        g.fillText('TRIP ' + D.distKm.toFixed(2) + ' km', 26, 36);
+        g.strokeStyle = '#262c34'; g.lineWidth = 1;
+        g.beginPath(); g.moveTo(24, 52); g.lineTo(232, 52); g.stroke();
+        g.fillStyle = '#ffc62a'; g.font = 'bold 12px monospace';
+        g.fillText('STG ' + D.zTxt, 26, 67);
+        g.fillStyle = '#48e286'; g.textAlign = 'right';
+        g.fillText(D.kmh + ' KM/H', 230, 67);
+      } else if (col === 1 && row === 3) {
+        // Classic Veglia/VDO/Smiths Analog Cluster
+        g.fillStyle = '#0a0b0d'; g.fillRect(0, 0, S, S);
+        vfInstrDrawDialFace(g, 64, 64, 54, 'RPM', 'x1000', ['0', '1', '2', '3', '4', '5', '6', '7', '8'], 135, 405, 0.80, false);
+        // Subtle crisp gear pill inside Tach below hub
+        g.fillStyle = '#141920'; g.strokeStyle = '#38bdf8'; g.lineWidth = 1.2;
+        g.fillRect(54, 75, 20, 17); g.strokeRect(54, 75, 20, 17);
+        g.fillStyle = '#f8fafc'; g.font = 'bold 12px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillText(String(D.gear), 64, 84);
+        vfInstrDialNeedle(g, 64, 64, 54, D.rpmFrac, 135, 405, '#f44418', 2.2);
+        vfInstrDrawDialFace(g, 192, 64, 54, 'KM/H', '', ['0', '40', '80', '120', '160', '200', '240'], 135, 405, null, false);
+        g.fillStyle = '#08090b'; g.strokeStyle = '#5c6068'; g.lineWidth = 1.2;
+        g.fillRect(175, 76, 34, 15); g.strokeRect(175, 76, 34, 15);
+        g.fillStyle = '#ebe8d8'; g.font = 'bold 11px monospace'; g.textAlign = 'center';
+        g.fillText(String(D.kmh).padStart(3, '0'), 192, 84);
+        vfInstrDialNeedle(g, 192, 64, 54, Math.min(1, D.kmh / 240), 135, 405, '#f44418', 2.2);
+        // 3 bottom aux dials
+        vfInstrDrawDialFace(g, 45, 192, 35, 'OIL', 'BAR', ['0', '2', '4', '6', '8'], 150, 390, null, false);
+        vfInstrDialNeedle(g, 45, 192, 35, 0.35 + 0.4 * D.rpmFrac, 150, 390, '#f44418', 1.6);
+        vfInstrDrawDialFace(g, 128, 192, 35, 'WATER', '°C', ['40', '', '80', '', '120'], 150, 390, 0.80, false);
+        vfInstrDialNeedle(g, 128, 192, 35, Math.min(1, Math.max(0.2, (D.tyrC - 20) / 100)), 150, 390, '#f44418', 1.6);
+        vfInstrDrawDialFace(g, 211, 192, 35, 'FUEL', '', ['E', '', '½', '', 'F'], 150, 390, null, false);
+        vfInstrDialNeedle(g, 211, 192, 35, D.tank / 100, 150, 390, '#f44418', 1.6);
+      } else if (col === 2 && row === 2) {
+        // F1 Steering-Wheel LCD (preserves surrounding buttons/rotaries!)
+        g.fillStyle = '#101216'; g.fillRect(54, 19, 148, 16);
+        const lit = Math.round(D.rpmFrac * 15);
+        for (let i = 0; i < 15; i++) {
+          g.fillStyle = i < lit ? (i < 6 ? '#28e16e' : i < 11 ? '#ff2d23' : '#46a5ff') : '#242933';
+          g.beginPath(); g.arc(62 + i * 9.5, 27, 3.6, 0, Math.PI * 2); g.fill();
+        }
+        g.fillStyle = '#08101a'; g.strokeStyle = '#788291'; g.lineWidth = 3;
+        g.fillRect(54, 46, 148, 88); g.strokeRect(54, 46, 148, 88);
+        g.fillStyle = '#ffffff'; g.font = 'bold 28px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        const f1g = (D.gear === 'N' || D.gear === 'R') ? (' ' + D.gear) : ('G' + D.gear);
+        g.fillText(f1g + ' ' + String(D.kmh).padStart(3, ' '), 128, 70);
+        g.fillStyle = '#2de1ff'; g.font = 'bold 12px monospace';
+        g.fillText('RPM ' + (D.rpm / 1000).toFixed(1) + 'k  ' + D.deltaTxt, 128, 98);
+        g.fillStyle = '#ffcd23'; g.font = 'bold 11px monospace';
+        g.fillText('T:' + D.tyrC + '°  F:' + D.fuelL + 'L', 128, 119);
+      }
+    } else {
+      // Aircraft & Helicopter live avionics
+      const F = (typeof VF !== 'undefined' && VF.flug) || {};
+      const spdKmh = VF.flieger
+        ? Math.round((VF.flugTempo || 0) * 3.6 / (100 * TRACK_UNITS_PER_CM))
+        : Math.round(Math.hypot(F.vx || 0, F.vy || 0) * 3.6 / (100 * TRACK_UNITS_PER_CM));
+      const spdKts = Math.round(spdKmh * 0.539957);
+      const altCm = Math.max(0, Math.round((VF.z || 0) / TRACK_UNITS_PER_CM));
+      const gasPct = Math.round(100 * Math.max(0, Math.min(1, VF.heliModell ? (F.collective || 0) : ((F.F && F.F.gasHalt) || F.throttle || 0))));
+      const pit = (VF.pitch || 0) * 57.2958;
+      const rol = (VF.roll || 0);
+      const hdg = ((Math.round(VF.h || 0) % 360) + 360) % 360;
+      const drawHorizon = (cx, cy, w, h) => {
+        g.save();
+        g.beginPath(); g.rect(cx - w / 2, cy - h / 2, w, h); g.clip();
+        g.translate(cx, cy);
+        g.rotate(-rol);
+        const py = Math.max(-h * 0.45, Math.min(h * 0.45, pit * 1.4));
+        g.fillStyle = '#1a66b8'; g.fillRect(-w, -h * 1.5 + py, w * 2, h * 1.5);
+        g.fillStyle = '#764822'; g.fillRect(-w, py, w * 2, h * 1.5);
+        g.strokeStyle = '#ffffff'; g.lineWidth = 2;
+        g.beginPath(); g.moveTo(-w, py); g.lineTo(w, py); g.stroke();
+        g.restore();
+        g.strokeStyle = '#ffa21c'; g.lineWidth = 2;
+        g.beginPath(); g.moveTo(cx - w * 0.25, cy); g.lineTo(cx - 5, cy); g.moveTo(cx + 5, cy); g.lineTo(cx + w * 0.25, cy); g.stroke();
+      };
+      if (col === 2 && row === 2) {
+        // Jet Green Additive HUD (pure black background)
+        g.fillStyle = '#000000'; g.fillRect(0, 0, S, S);
+        g.strokeStyle = '#80ffac'; g.fillStyle = '#80ffac'; g.lineWidth = 2.5;
+        g.beginPath(); g.moveTo(60, 29); g.lineTo(196, 29); g.stroke();
+        g.font = 'bold 11px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillText(String(hdg).padStart(3, '0'), 128, 18);
+        g.save(); g.translate(128, 128); g.rotate(-rol);
+        const py = Math.max(-45, Math.min(45, pit * 1.5));
+        g.beginPath(); g.moveTo(-58, py); g.lineTo(-14, py); g.moveTo(14, py); g.lineTo(58, py); g.stroke();
+        g.restore();
+        g.strokeRect(8, 114, 46, 28); g.font = 'bold 15px monospace';
+        g.fillText(String(spdKmh), 31, 128);
+        g.strokeRect(202, 114, 46, 28);
+        g.fillText(String(altCm), 225, 128);
+        g.font = 'bold 10px monospace';
+        g.fillText('THR ' + gasPct + '%', 128, 228);
+      } else if (col === 3 && row === 2) {
+        // Jet MFD TL=PFD, TR=SYS
+        g.fillStyle = '#08101a'; g.fillRect(4, 4, 120, 120);
+        drawHorizon(64, 58, 74, 72);
+        g.fillStyle = '#48f58a'; g.font = 'bold 10px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillText('HDG ' + String(hdg).padStart(3, '0'), 64, 13);
+        g.fillStyle = '#080c12'; g.fillRect(6, 50, 22, 16); g.fillRect(100, 50, 22, 16);
+        g.fillStyle = '#48f58a'; g.font = 'bold 9px monospace';
+        g.fillText(String(spdKmh), 17, 58); g.fillText(String(altCm), 111, 58);
+        g.fillStyle = '#0a161a'; g.fillRect(136, 98, 112, 22);
+        g.fillStyle = '#ffd238'; g.font = 'bold 10px monospace';
+        g.fillText('THR ' + gasPct + '%  ALT ' + altCm, 192, 109);
+      } else if (col === 2 && row === 3) {
+        // H135 Helionix TL=FND
+        g.fillStyle = '#081018'; g.fillRect(4, 4, 120, 120);
+        drawHorizon(64, 46, 74, 54);
+        g.fillStyle = '#48e4ff'; g.font = 'bold 10px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillText('FND  HDG ' + String(hdg).padStart(3, '0'), 64, 11);
+        g.fillStyle = '#060c12'; g.fillRect(6, 39, 21, 15); g.fillRect(101, 39, 21, 15);
+        g.fillStyle = '#48f588'; g.font = 'bold 9px monospace';
+        g.fillText(String(spdKmh), 16, 46); g.fillText(String(altCm), 111, 46);
+        g.fillStyle = '#0a141c'; g.fillRect(6, 78, 116, 42);
+        g.fillStyle = '#48f588'; g.font = 'bold 10px monospace'; g.textAlign = 'left';
+        g.fillText('COL ' + gasPct + '%  NR 100%', 12, 92);
+        g.fillStyle = '#ffd434';
+        g.fillText('ALT ' + altCm + 'cm  ' + spdKmh + 'km/h', 12, 108);
+      } else if (col === 0 && row === 2) {
+        // P-51D 6-pack
+        vfInstrDialNeedle(g, 44, 46, 36, Math.min(1, spdKmh / 220), 135, 405, '#f8f6ec', 1.7);
+        drawHorizon(128, 46, 62, 62);
+        vfInstrDialNeedle(g, 212, 46, 36, (altCm % 1000) / 1000, -90, 270, '#f8f6ec', 1.7);
+        vfInstrDialNeedle(g, 44, 136, 36, gasPct / 100, 135, 405, '#f8f6ec', 1.7);
+        vfInstrDialNeedle(g, 128, 136, 36, Math.min(1, 0.2 + gasPct * 0.008), 135, 405, '#f8f6ec', 1.7);
+      } else if (col === 0 && row === 3) {
+        // Extra-330SC 2x2 dials
+        vfInstrDialNeedle(g, 64, 64, 52, Math.min(1, spdKts / 180), 135, 405, '#f8f6ec', 2.0);
+        vfInstrDialNeedle(g, 192, 64, 52, Math.max(0, Math.min(1, 0.5 + pit / 90)), 135, 405, '#f8f6ec', 2.0);
+        vfInstrDialNeedle(g, 64, 192, 52, (altCm % 1000) / 1000, -90, 270, '#f8f6ec', 2.0);
+        vfInstrDialNeedle(g, 192, 192, 52, gasPct / 100, 135, 405, '#f8f6ec', 2.0);
+      } else if (col === 1 && row === 3) {
+        // Trainer 2x2 cream dials
+        vfInstrDialNeedle(g, 64, 64, 52, Math.min(1, spdKts / 120), 135, 405, '#d02218', 2.0);
+        vfInstrDialNeedle(g, 192, 64, 52, hdg / 360, -90, 270, '#d02218', 2.0);
+        vfInstrDialNeedle(g, 64, 192, 52, gasPct / 100, 135, 405, '#d02218', 2.0);
+        vfInstrDialNeedle(g, 192, 192, 52, (altCm % 1000) / 1000, -90, 270, '#d02218', 2.0);
+      }
+    }
+  }
+
+  function vfCockpitInstrTex(gl, C) {
+    if (!gl || !C || !C.meta) return null;
+    const url = C.meta.atlas || 'img/autos/vr_cockpit_atlas.webp';
+    const aircraft = url.indexOf('aircraft') >= 0;
+    const E = vfInstrEntry(gl, url);
+    if (!E.ready) return null;
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    if (!E.seeded) {
+      gl.bindTexture(gl.TEXTURE_2D, E.tex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, E.baseCv);
+      E.seeded = true;
+      E.lastAt = 0;
+      E.tileKey = Object.create(null);
+    }
+    const now = performance.now();
+    if (E.lastAt && now - E.lastAt < 40) return E.tex;
+    E.lastAt = now;
+    const D = aircraft ? null : vfInstrCarData();
+    const tiles = aircraft
+      ? [[0, 2], [2, 2], [3, 2], [0, 3], [1, 3], [2, 3]]
+      : [[1, 2], [0, 2], [3, 2], [1, 3], [2, 2]];
+    const key = aircraft
+      ? [Math.round(VF.z || 0), Math.round(VF.flugTempo || 0), Math.round((VF.pitch || 0) * 20), Math.round((VF.roll || 0) * 20), Math.round(VF.h || 0), Math.round(((VF.flug && VF.flug.collective) || 0) * 100)].join('|')
+      : [D.kmh, D.gear, Math.round(D.rpmFrac * 40), D.tyrC, D.fuelL, D.tc, D.abs, Math.round(D.distKm * 100), D.zTxt, D.deltaTxt].join('|');
+    gl.bindTexture(gl.TEXTURE_2D, E.tex);
+    for (let i = 0; i < tiles.length; i++) {
+      const col = tiles[i][0], row = tiles[i][1], tk = col + ',' + row;
+      if (E.tileKey[tk] === key) continue;
+      E.tileKey[tk] = key;
+      vfInstrDrawTile(E, col, row, aircraft, D);
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, col * VF_INSTR_TILE, row * VF_INSTR_TILE, gl.RGBA, gl.UNSIGNED_BYTE, E.tileCv);
+    }
+    return E.tex;
+  }
+
   // ---- Blender VR-Cockpit (img/autos/<id>/cockpit.bin + shared atlas) ---------------------------
   const vfVrAtlasCache = new WeakMap();
 
@@ -639,6 +1060,8 @@
     }
     const rpmFrac = (physEngine && physEngine.state && physEngine.state.rpmFrac) || 0;
     const cs = (typeof VF !== 'undefined' && VF.ckSpiegel && VF.ckSpiegel.slots) || null;
+    const u3 = typeof VF !== 'undefined' && !!VF.u3;
+    const dynTex = vfCockpitInstrTex(gl, C);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindBuffer(gl.ARRAY_BUFFER, C.vbo);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, C.ibo);
@@ -648,7 +1071,8 @@
     for (let i = 0; i < teile.length; i++) {
       const t = teile[i];
       const e0 = t.ecke0 || 0;
-      let tx = (t.tex && C.texMap && C.texMap[t.tex]) ? C.texMap[t.tex] : C.tex;
+      const useDyn = !t.tex && (t.rolle === 'cockpit_emissive' || t.rolle === 'cockpit_hud' || t.rolle === 'cockpit_shift');
+      let tx = (t.tex && C.texMap && C.texMap[t.tex]) ? C.texMap[t.tex] : (useDyn && dynTex ? dynTex : C.tex);
       let emis = t.rolle === 'cockpit_hud' ? 1.15
         : t.rolle === 'cockpit_shift' ? (rpmFrac > 0.78 ? 1.8 : 0.12) : 0;
       let tint = t.rolle === 'cockpit_shift' && rpmFrac > 0.90 ? [1.0, 0.25, 0.12]
@@ -657,17 +1081,17 @@
       let am = 0, hell = 1;
       const isHud = t.rolle === 'cockpit_hud';
       if (t.rolle === 'cockpit_emissive') {
-        emis = 0.0; am = 1; hell = 0; tint = [0.90, 0.93, 0.96]; klar = 0.03;
+        emis = 0.0; am = 1; hell = 0; tint = u3 ? [0.66, 0.68, 0.70] : [0.96, 0.98, 1.0]; klar = 0.03;
       } else if (t.rolle === 'spiegel_l' || t.rolle === 'spiegel_r' || t.rolle === 'spiegel_m') {
         const sk = t.rolle === 'spiegel_l' ? 'L' : t.rolle === 'spiegel_r' ? 'R' : 'M';
         const S = cs && cs[sk];
         if (S && S.ready && S.tex) {
-          tx = S.tex; emis = 0.0; am = 1; hell = 0; tint = [0.95, 0.98, 1.0]; klar = 0.04;
+          tx = S.tex; emis = 0.0; am = 1; hell = 0; tint = u3 ? [0.65, 0.67, 0.69] : [0.96, 0.98, 1.0]; klar = 0.04;
         } else {
           emis = 0.0; am = 0; hell = 1; tint = [0.16, 0.20, 0.24]; klar = 0.04;
         }
       } else if (isHud) {
-        am = 1; hell = 0; klar = 0.0;
+        am = 1; hell = 0; klar = 0.0; tint = u3 ? [0.72, 0.76, 0.72] : VF_WEISS;
       }
       if (lastTex !== tx) { gl.bindTexture(gl.TEXTURE_2D, tx); lastTex = tx; }
       gl.vertexAttribPointer(T.ap, 3, gl.FLOAT, false, 32, e0 * 32);

@@ -9,86 +9,81 @@
   -0.18
  ],
  "hide_old_interior": false,
- "ecken": 1790,
- "indizes": 6030,
- "indexAb": 25060,
+ "ecken": 2214,
+ "indizes": 6840,
+ "indexAb": 30996,
  "teile": [
   {
    "name": "INT_NAT_SteerWheel",
-   "gruppe": "lenkrad",
    "rolle": "cockpit",
+   "gruppe": "lenkrad",
    "ecke0": 0,
-   "ecken": 788,
    "index0": 0,
    "indizes": 3276,
-   "rough": 0.78,
-   "metal": 0.18
+   "rough": 0.78
   },
   {
    "name": "INT_GR5_Dash",
-   "gruppe": "cockpit",
    "rolle": "cockpit",
+   "gruppe": "cockpit",
    "ecke0": 788,
-   "ecken": 192,
    "index0": 3276,
    "indizes": 648,
-   "rough": 0.88,
-   "metal": 0.04
+   "rough": 0.88
   },
   {
    "name": "INT_GR5_Dials",
-   "gruppe": "cockpit",
    "rolle": "cockpit_emissive",
+   "gruppe": "cockpit",
    "ecke0": 980,
-   "ecken": 48,
    "index0": 3924,
    "indizes": 72,
-   "rough": 0.18,
-   "metal": 0.05
+   "rough": 0.18
   },
   {
    "name": "INT_GR5_Cage",
-   "gruppe": "cockpit",
    "rolle": "cockpit",
+   "gruppe": "cockpit",
    "ecke0": 1028,
-   "ecken": 750,
    "index0": 3996,
    "indizes": 2016,
-   "rough": 0.32,
-   "metal": 0.75
+   "rough": 0.32
   },
   {
-   "name": "NAT_Spiegel_L",
-   "gruppe": "fest",
+   "name": "INT_Spiegel_L",
    "rolle": "spiegel_l",
+   "gruppe": "fest",
    "ecke0": 1778,
-   "ecken": 4,
    "index0": 6012,
-   "indizes": 6,
-   "rough": 0.05,
-   "metal": 0.9
+   "indizes": 72,
+   "rough": 0.04
   },
   {
-   "name": "NAT_Spiegel_R",
-   "gruppe": "fest",
+   "name": "INT_Spiegel_R",
    "rolle": "spiegel_r",
-   "ecke0": 1782,
-   "ecken": 4,
-   "index0": 6018,
-   "indizes": 6,
-   "rough": 0.05,
-   "metal": 0.9
+   "gruppe": "fest",
+   "ecke0": 1803,
+   "index0": 6084,
+   "indizes": 72,
+   "rough": 0.04
   },
   {
-   "name": "NAT_Spiegel_M",
-   "gruppe": "fest",
+   "name": "INT_Spiegel_M",
    "rolle": "spiegel_m",
-   "ecke0": 1786,
-   "ecken": 4,
-   "index0": 6024,
-   "indizes": 6,
-   "rough": 0.05,
-   "metal": 0.9
+   "gruppe": "fest",
+   "ecke0": 1828,
+   "index0": 6156,
+   "indizes": 72,
+   "rough": 0.04
+  },
+  {
+   "name": "INT_MirHousing_M",
+   "rolle": "cockpit",
+   "gruppe": "fest",
+   "ecke0": 1853,
+   "index0": 6228,
+   "indizes": 612,
+   "rough": 0.62
   }
  ],
  "lenkrad": {
@@ -120,8 +115,8 @@
   "M": {
    "pos": [
     0.0,
-    1.21,
-    -2.483
+    1.1,
+    -2.064
    ],
    "yaw": 0.0
   }
@@ -130,17 +125,17 @@
  "quant": {
   "pos": [
    0.0,
-   0.7089713215827942,
+   0.7502467632293701,
    0.20461177825927734,
-   3.554464699886074e-05,
-   1.074328837143104e-05,
+   3.4486403066390826e-05,
+   1.2002953328448037e-05,
    1.542369639844036e-05
   ],
   "uv": [
-   0.5,
-   0.5,
-   1.5259254737998596e-05,
-   1.5259254737998596e-05
+   0.5010020779445767,
+   0.5010020779445767,
+   1.4984651575307295e-05,
+   1.4984651575307295e-05
   ]
  }
 }

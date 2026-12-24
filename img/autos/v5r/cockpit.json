@@ -2,10 +2,10 @@
  "quelle": "speed-dreams/ls1-vulture-v5r",
  "stil": "sd_native",
  "hide_old_interior": false,
- "ecken": 7411,
- "indizes": 35145,
- "indexAb": 103754,
- "atlas": "img/autos/v5r/sd_int_metal.webp",
+ "ecken": 7835,
+ "indizes": 35955,
+ "indexAb": 109690,
+ "atlas": "img/autos/vr_cockpit_atlas.webp",
  "vr_eye": [
   0.43,
   0.85,
@@ -23,7 +23,7 @@
  "spiegel": {
   "L": {
    "pos": [
-    0.989,
+    0.979,
     0.755,
     -0.135
    ],
@@ -31,7 +31,7 @@
   },
   "R": {
    "pos": [
-    -0.989,
+    -0.979,
     0.755,
     -0.135
    ],
@@ -40,8 +40,8 @@
   "M": {
    "pos": [
     0.0,
-    1.16,
-    -2.229
+    1.04,
+    -2.064
    ],
    "yaw": 0.0
   }
@@ -51,210 +51,197 @@
    "name": "TRANSTUNNEL_s_1",
    "rolle": "cockpit",
    "gruppe": "fest",
-   "tex": "sd_int_transmissiontunnel.webp",
-   "rough": 0.62,
    "ecke0": 0,
-   "ecken": 88,
    "index0": 0,
-   "indizes": 396
+   "indizes": 396,
+   "rough": 0.62,
+   "tex": "sd_int_transmissiontunnel.webp"
   },
   {
    "name": "INTSHADELESS_s_3",
    "rolle": "cockpit",
    "gruppe": "fest",
-   "tex": "sd_int_interior.webp",
-   "rough": 0.62,
    "ecke0": 88,
-   "ecken": 16,
    "index0": 396,
-   "indizes": 24
+   "indizes": 24,
+   "rough": 0.62,
+   "tex": "sd_int_interior.webp"
   },
   {
    "name": "INTSEAT_s_0",
    "rolle": "cockpit",
    "gruppe": "fest",
-   "tex": "sd_int_interior.webp",
-   "rough": 0.62,
    "ecke0": 104,
-   "ecken": 332,
    "index0": 420,
-   "indizes": 1848
+   "indizes": 1848,
+   "rough": 0.62,
+   "tex": "sd_int_interior.webp"
   },
   {
    "name": "INTPLASTIC_s_65",
    "rolle": "cockpit",
    "gruppe": "fest",
-   "tex": "sd_int_interior.webp",
-   "rough": 0.62,
    "ecke0": 436,
-   "ecken": 1349,
    "index0": 2268,
-   "indizes": 6342
+   "indizes": 6342,
+   "rough": 0.62,
+   "tex": "sd_int_interior.webp"
   },
   {
    "name": "INTMETAL_s_119",
    "rolle": "cockpit",
    "gruppe": "fest",
-   "tex": "sd_int_interior.webp",
-   "rough": 0.62,
    "ecke0": 1785,
-   "ecken": 684,
    "index0": 8610,
-   "indizes": 3210
+   "indizes": 3210,
+   "rough": 0.62,
+   "tex": "sd_int_interior.webp"
   },
   {
    "name": "INTMATTE_s_1",
    "rolle": "cockpit",
    "gruppe": "fest",
-   "tex": "sd_int_interior.webp",
-   "rough": 0.62,
    "ecke0": 2469,
-   "ecken": 210,
    "index0": 11820,
-   "indizes": 900
+   "indizes": 900,
+   "rough": 0.62,
+   "tex": "sd_int_interior.webp"
   },
   {
    "name": "INTCARBON_s_2",
    "rolle": "cockpit",
    "gruppe": "fest",
-   "tex": "sd_int_interior.webp",
-   "rough": 0.62,
    "ecke0": 2679,
-   "ecken": 24,
    "index0": 12720,
-   "indizes": 54
+   "indizes": 54,
+   "rough": 0.62,
+   "tex": "sd_int_interior.webp"
   },
   {
    "name": "FLOORFLOOR_s_0",
    "rolle": "cockpit",
    "gruppe": "fest",
-   "tex": "sd_int_floor.webp",
-   "rough": 0.62,
    "ecke0": 2703,
-   "ecken": 9,
    "index0": 12774,
-   "indizes": 24
+   "indizes": 24,
+   "rough": 0.62,
+   "tex": "sd_int_floor.webp"
   },
   {
    "name": "DISDISPLAY_s_0",
    "rolle": "cockpit_emissive",
    "gruppe": "fest",
-   "tex": "sd_int_dash.webp",
-   "rough": 0.62,
    "ecke0": 2712,
-   "ecken": 4,
    "index0": 12798,
-   "indizes": 6
+   "indizes": 6,
+   "rough": 0.62,
+   "tex": "sd_int_dash.webp"
   },
   {
    "name": "DASHDASH_s_24",
    "rolle": "cockpit",
    "gruppe": "fest",
-   "tex": "sd_int_dashboard.webp",
-   "rough": 0.62,
    "ecke0": 2716,
-   "ecken": 1844,
    "index0": 12804,
-   "indizes": 8583
+   "indizes": 8583,
+   "rough": 0.62,
+   "tex": "sd_int_dashboard.webp"
   },
   {
    "name": "CFINTERIOR_s_1",
    "rolle": "cockpit",
    "gruppe": "fest",
-   "tex": "carbon.jpg",
-   "rough": 0.62,
    "ecke0": 4560,
-   "ecken": 119,
    "index0": 21387,
-   "indizes": 504
+   "indizes": 504,
+   "rough": 0.62,
+   "tex": "carbon.jpg"
   },
   {
    "name": "BDYCOLCHASSIS_s_39",
    "rolle": "cockpit",
    "gruppe": "fest",
-   "tex": "sd_int_interiorbody.webp",
-   "rough": 0.62,
    "ecke0": 4679,
-   "ecken": 586,
    "index0": 21891,
-   "indizes": 1890
+   "indizes": 1890,
+   "rough": 0.62,
+   "tex": "sd_int_interiorbody.webp"
   },
   {
    "name": "BDYINNERBANNER_s_0",
    "rolle": "cockpit",
    "gruppe": "fest",
-   "tex": "ls1-vulture-v5r.jpg",
-   "rough": 0.62,
    "ecke0": 5265,
-   "ecken": 27,
    "index0": 23781,
-   "indizes": 96
+   "indizes": 96,
+   "rough": 0.62,
+   "tex": "ls1-vulture-v5r.jpg"
   },
   {
    "name": "SWPLASTIC_s_2",
    "rolle": "lenkrad",
    "gruppe": "lenkrad",
-   "tex": "sd_int_steerwheel.webp",
-   "rough": 0.72,
    "ecke0": 5292,
-   "ecken": 147,
    "index0": 23877,
-   "indizes": 756
+   "indizes": 756,
+   "rough": 0.72,
+   "tex": "sd_int_steerwheel.webp"
   },
   {
    "name": "SWMETAL_s_81",
    "rolle": "lenkrad",
    "gruppe": "lenkrad",
-   "tex": "sd_int_steerwheel.webp",
-   "rough": 0.72,
    "ecke0": 5439,
-   "ecken": 440,
    "index0": 24633,
-   "indizes": 2046
+   "indizes": 2046,
+   "rough": 0.72,
+   "tex": "sd_int_steerwheel.webp"
   },
   {
    "name": "SWALCANTARA_s_0",
    "rolle": "lenkrad",
    "gruppe": "lenkrad",
-   "tex": "sd_int_steerwheel.webp",
-   "rough": 0.72,
    "ecke0": 5879,
-   "ecken": 1520,
    "index0": 26679,
-   "indizes": 8448
+   "indizes": 8448,
+   "rough": 0.72,
+   "tex": "sd_int_steerwheel.webp"
   },
   {
-   "name": "SD_Spiegel_L",
+   "name": "INT_Spiegel_L",
    "rolle": "spiegel_l",
    "gruppe": "fest",
-   "tex": "sd_int_metal.webp",
-   "rough": 0.05,
    "ecke0": 7399,
-   "ecken": 4,
    "index0": 35127,
-   "indizes": 6
+   "indizes": 72,
+   "rough": 0.04
   },
   {
-   "name": "SD_Spiegel_R",
+   "name": "INT_Spiegel_R",
    "rolle": "spiegel_r",
    "gruppe": "fest",
-   "tex": "sd_int_metal.webp",
-   "rough": 0.05,
-   "ecke0": 7403,
-   "ecken": 4,
-   "index0": 35133,
-   "indizes": 6
+   "ecke0": 7424,
+   "index0": 35199,
+   "indizes": 72,
+   "rough": 0.04
   },
   {
-   "name": "SD_Spiegel_M",
+   "name": "INT_Spiegel_M",
    "rolle": "spiegel_m",
    "gruppe": "fest",
-   "tex": "sd_int_metal.webp",
-   "rough": 0.05,
-   "ecke0": 7407,
-   "ecken": 4,
-   "index0": 35139,
-   "indizes": 6
+   "ecke0": 7449,
+   "index0": 35271,
+   "indizes": 72,
+   "rough": 0.04
+  },
+  {
+   "name": "INT_MirHousing_M",
+   "rolle": "cockpit",
+   "gruppe": "fest",
+   "ecke0": 7474,
+   "index0": 35343,
+   "indizes": 612,
+   "rough": 0.62
   }
  ],
  "format": "k16",
@@ -263,7 +250,7 @@
    0.0,
    0.5960085168480873,
    -0.1794475018978119,
-   3.084770567260634e-05,
+   3.053546297461796e-05,
    1.5453704045522995e-05,
    2.7850076997778903e-05
   ],

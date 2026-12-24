@@ -484,5 +484,10 @@
   "vor": 1.07,
   "hoch": 1.01
  },
- "haubeLod": "haube"
+ "haubeLod": "haube",
+ "cockpitAusblenden": [
+  "HEAD_s_1",
+  "DRIVER_s_7",
+  "DRIVERHAND_s_1"
+ ]
 }

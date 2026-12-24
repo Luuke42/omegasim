@@ -9,64 +9,72 @@
   0.42
  ],
  "hide_old_interior": false,
- "ecken": 1148,
- "indizes": 4374,
- "indexAb": 16072,
+ "ecken": 1335,
+ "indizes": 4758,
+ "indexAb": 18690,
  "teile": [
   {
    "name": "INT_NAT_SteerWheel",
-   "gruppe": "lenkrad",
    "rolle": "cockpit",
+   "gruppe": "lenkrad",
    "ecke0": 0,
-   "ecken": 818,
    "index0": 0,
    "indizes": 3492,
-   "rough": 0.78,
-   "metal": 0.18
+   "rough": 0.78
   },
   {
    "name": "INT_T3_Column",
-   "gruppe": "cockpit",
    "rolle": "cockpit",
+   "gruppe": "cockpit",
    "ecke0": 818,
-   "ecken": 318,
    "index0": 3492,
    "indizes": 864,
-   "rough": 0.72,
-   "metal": 0.1
+   "rough": 0.72
   },
   {
-   "name": "NAT_Spiegel_L",
-   "gruppe": "fest",
+   "name": "INT_Spiegel_L",
    "rolle": "spiegel_l",
+   "gruppe": "fest",
    "ecke0": 1136,
-   "ecken": 4,
    "index0": 4356,
-   "indizes": 6,
-   "rough": 0.05,
-   "metal": 0.9
+   "indizes": 72,
+   "rough": 0.04
   },
   {
-   "name": "NAT_Spiegel_R",
-   "gruppe": "fest",
+   "name": "INT_Spiegel_R",
    "rolle": "spiegel_r",
-   "ecke0": 1140,
-   "ecken": 4,
-   "index0": 4362,
-   "indizes": 6,
-   "rough": 0.05,
-   "metal": 0.9
+   "gruppe": "fest",
+   "ecke0": 1161,
+   "index0": 4428,
+   "indizes": 72,
+   "rough": 0.04
   },
   {
-   "name": "NAT_Spiegel_M",
-   "gruppe": "fest",
+   "name": "INT_Spiegel_M",
    "rolle": "spiegel_m",
-   "ecke0": 1144,
-   "ecken": 4,
-   "index0": 4368,
+   "gruppe": "fest",
+   "ecke0": 1186,
+   "index0": 4500,
+   "indizes": 72,
+   "rough": 0.04
+  },
+  {
+   "name": "INT_LiveDash_Bezel",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 1211,
+   "index0": 4572,
+   "indizes": 180,
+   "rough": 0.55
+  },
+  {
+   "name": "INT_LiveDash",
+   "rolle": "cockpit_emissive",
+   "gruppe": "cockpit",
+   "ecke0": 1331,
+   "index0": 4752,
    "indizes": 6,
-   "rough": 0.05,
-   "metal": 0.9
+   "rough": 0.05
   }
  ],
  "lenkrad": {
@@ -98,8 +106,8 @@
   "M": {
    "pos": [
     0.0,
-    1.721,
-    -1.99
+    1.48,
+    -2.064
    ],
    "yaw": 0.0
   }
@@ -108,17 +116,17 @@
  "quant": {
   "pos": [
    0.0,
-   1.1303846836090088,
+   1.1293452382087708,
    0.908347100019455,
-   3.935946068336039e-05,
-   9.021738805423654e-06,
+   3.900739181597254e-05,
+   8.990016481126709e-06,
    5.749670824060275e-06
   ],
   "uv": [
-   0.5,
-   0.5,
-   1.5259254737998596e-05,
-   1.5259254737998596e-05
+   0.49899792950600386,
+   0.5168692041188478,
+   1.4984651632152449e-05,
+   1.4591839370388615e-05
   ]
  }
 }

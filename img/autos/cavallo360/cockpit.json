@@ -2,10 +2,10 @@
  "quelle": "speed-dreams/sc-cavallo-360",
  "stil": "sd_native",
  "hide_old_interior": false,
- "ecken": 1281,
- "indizes": 5871,
- "indexAb": 17934,
- "atlas": "img/autos/cavallo360/sd_int_metal.webp",
+ "ecken": 1468,
+ "indizes": 6255,
+ "indexAb": 20552,
+ "atlas": "img/autos/vr_cockpit_atlas.webp",
  "vr_eye": [
   0.37,
   0.85,
@@ -23,7 +23,7 @@
  "spiegel": {
   "L": {
    "pos": [
-    0.915,
+    0.905,
     0.716,
     0.358
    ],
@@ -31,7 +31,7 @@
   },
   "R": {
    "pos": [
-    -0.915,
+    -0.905,
     0.716,
     0.358
    ],
@@ -40,8 +40,8 @@
   "M": {
    "pos": [
     0.0,
-    1.16,
-    -2.136
+    1.04,
+    -2.064
    ],
    "yaw": 0.0
   }
@@ -51,139 +51,143 @@
    "name": "DASH1_s_15",
    "rolle": "cockpit",
    "gruppe": "fest",
-   "tex": "sc-cavallo-360-int.jpg",
-   "rough": 0.62,
    "ecke0": 0,
-   "ecken": 423,
    "index0": 0,
-   "indizes": 1593
+   "indizes": 1593,
+   "rough": 0.62,
+   "tex": "sc-cavallo-360-int.jpg"
   },
   {
    "name": "BLAH_s_0",
    "rolle": "lenkrad",
    "gruppe": "lenkrad",
-   "tex": "sc-cavallo-360-int.jpg",
-   "rough": 0.72,
    "ecke0": 423,
-   "ecken": 546,
    "index0": 1593,
-   "indizes": 3162
+   "indizes": 3162,
+   "rough": 0.72,
+   "tex": "sc-cavallo-360-int.jpg"
   },
   {
    "name": "LFORE_s_0",
    "rolle": "lenkrad",
    "gruppe": "lenkrad",
-   "tex": "driver-sc-cavallo-360.webp",
-   "rough": 0.72,
    "ecke0": 969,
-   "ecken": 9,
    "index0": 4755,
-   "indizes": 27
+   "indizes": 27,
+   "rough": 0.72,
+   "tex": "driver-sc-cavallo-360.webp"
   },
   {
    "name": "RFORE_s_0",
    "rolle": "lenkrad",
    "gruppe": "lenkrad",
-   "tex": "driver-sc-cavallo-360.webp",
-   "rough": 0.72,
    "ecke0": 978,
-   "ecken": 9,
    "index0": 4782,
-   "indizes": 27
+   "indizes": 27,
+   "rough": 0.72,
+   "tex": "driver-sc-cavallo-360.webp"
   },
   {
    "name": "LUPPER_s_0",
    "rolle": "lenkrad",
    "gruppe": "lenkrad",
-   "tex": "driver-sc-cavallo-360.webp",
-   "rough": 0.72,
    "ecke0": 987,
-   "ecken": 9,
    "index0": 4809,
-   "indizes": 36
+   "indizes": 36,
+   "rough": 0.72,
+   "tex": "driver-sc-cavallo-360.webp"
   },
   {
    "name": "RUPPER_s_0",
    "rolle": "lenkrad",
    "gruppe": "lenkrad",
-   "tex": "driver-sc-cavallo-360.webp",
-   "rough": 0.72,
    "ecke0": 996,
-   "ecken": 9,
    "index0": 4845,
-   "indizes": 36
+   "indizes": 36,
+   "rough": 0.72,
+   "tex": "driver-sc-cavallo-360.webp"
   },
   {
    "name": "GLOVE1_s_5",
    "rolle": "lenkrad",
    "gruppe": "lenkrad",
-   "tex": "driver-sc-cavallo-360.webp",
-   "rough": 0.72,
    "ecke0": 1005,
-   "ecken": 108,
    "index0": 4881,
-   "indizes": 354
+   "indizes": 354,
+   "rough": 0.72,
+   "tex": "driver-sc-cavallo-360.webp"
   },
   {
    "name": "GLOVE2_s_5",
    "rolle": "lenkrad",
    "gruppe": "lenkrad",
-   "tex": "driver-sc-cavallo-360.webp",
-   "rough": 0.72,
    "ecke0": 1113,
-   "ecken": 156,
    "index0": 5235,
-   "indizes": 618
+   "indizes": 618,
+   "rough": 0.72,
+   "tex": "driver-sc-cavallo-360.webp"
   },
   {
-   "name": "SD_Spiegel_L",
+   "name": "INT_Spiegel_L",
    "rolle": "spiegel_l",
    "gruppe": "fest",
-   "tex": "sd_int_metal.webp",
-   "rough": 0.05,
    "ecke0": 1269,
-   "ecken": 4,
    "index0": 5853,
-   "indizes": 6
+   "indizes": 72,
+   "rough": 0.04
   },
   {
-   "name": "SD_Spiegel_R",
+   "name": "INT_Spiegel_R",
    "rolle": "spiegel_r",
    "gruppe": "fest",
-   "tex": "sd_int_metal.webp",
-   "rough": 0.05,
-   "ecke0": 1273,
-   "ecken": 4,
-   "index0": 5859,
-   "indizes": 6
+   "ecke0": 1294,
+   "index0": 5925,
+   "indizes": 72,
+   "rough": 0.04
   },
   {
-   "name": "SD_Spiegel_M",
+   "name": "INT_Spiegel_M",
    "rolle": "spiegel_m",
    "gruppe": "fest",
-   "tex": "sd_int_metal.webp",
-   "rough": 0.05,
-   "ecke0": 1277,
-   "ecken": 4,
-   "index0": 5865,
-   "indizes": 6
+   "ecke0": 1319,
+   "index0": 5997,
+   "indizes": 72,
+   "rough": 0.04
+  },
+  {
+   "name": "INT_LiveDash_Bezel",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 1344,
+   "index0": 6069,
+   "indizes": 180,
+   "rough": 0.55
+  },
+  {
+   "name": "INT_LiveDash",
+   "rolle": "cockpit_emissive",
+   "gruppe": "cockpit",
+   "ecke0": 1464,
+   "index0": 6249,
+   "indizes": 6,
+   "rough": 0.05
   }
  ],
  "format": "k16",
  "quant": {
   "pos": [
    1.3053417205810547e-05,
-   0.5863881334662437,
+   0.5853451117873192,
    -0.2264864444732666,
-   2.9506238265699232e-05,
-   1.2195558579188443e-05,
+   2.9040613700360742e-05,
+   1.2163727112196514e-05,
    5.025975991674974e-05
   ],
   "uv": [
-   0.5,
-   0.5,
-   1.5259254737998596e-05,
-   1.5259254737998596e-05
+   0.49725333508104086,
+   0.49901829822920263,
+   1.5043174741034738e-05,
+   1.5136622410936886e-05
   ]
  }
 }

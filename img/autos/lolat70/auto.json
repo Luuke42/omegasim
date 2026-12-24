@@ -1,325 +1,325 @@
 {
-  "name": "Lola T70 Mk3B",
-  "kennung": "lolat70",
-  "quelle": "Eigenbau in Blender 5.3 (tools/blender_lolat70.py) nach Lola-T70-Mk3B-Referenzfotos",
-  "lizenz": "AGPL-3.0 (eigenes OmegaSim-Modell, siehe LIZENZ.txt)",
-  "koordinaten": "m; +x links, +y oben, +z vorn",
-  "ecken": 70928,
-  "indizes": 224760,
-  "indexAb": 2269696,
-  "schritt": 32,
-  "schatten": "shadow.png",
-  "lichter": {
-    "front": [
-      [
-        0.68,
-        0.433,
-        1.68,
-        0.1
-      ],
-      [
-        -0.68,
-        0.433,
-        1.68,
-        0.1
-      ],
-      [
-        0.66,
-        0.262,
-        1.903,
-        0.085
-      ],
-      [
-        -0.66,
-        0.262,
-        1.903,
-        0.085
-      ]
-    ],
-    "rueck": [
-      [
-        0.578,
-        0.588,
-        -2.035,
-        0.09
-      ],
-      [
-        -0.578,
-        0.588,
-        -2.035,
-        0.09
-      ]
-    ],
-    "brems": [
-      [
-        0.578,
-        0.588,
-        -2.035,
-        0.12
-      ],
-      [
-        -0.578,
-        0.588,
-        -2.035,
-        0.12
-      ]
-    ]
-  },
-  "haube": {
-    "vor": 0.78,
-    "hoch": 0.75
-  },
-  "physik": {
-    "masse": 880.0,
-    "schwerpunktHoehe": 0.25,
-    "radstand": 2.41,
-    "a": 1.29,
-    "b": 1.12,
-    "vorderachse": 1.18,
-    "hinterachse": -1.23,
-    "laenge": 4.26,
-    "breite": 1.88,
-    "hoehe": 0.97,
-    "massenVerteilung": 0.68,
-    "lenkGrad": 40.0,
-    "bremsVorn": 0.56,
-    "cx": 0.43,
-    "stirnflaeche": 1.44,
-    "auftriebVorn": 0.22,
-    "auftriebHinten": 0.34,
-    "fluegelVorn": 0.12,
-    "fluegelHinten": 0.24,
-    "leerlauf": 1500.0,
-    "begrenzer": 7200.0,
-    "reifen": {
-      "vorn": {
-        "radius": 0.302,
-        "breite": 0.265,
-        "spur": 1.54,
-        "bodenfreiheit": 0.04,
-        "mu": 1.24
-      },
-      "hinten": {
-        "radius": 0.327,
-        "breite": 0.355,
-        "spur": 1.496,
-        "bodenfreiheit": 0.04,
-        "mu": 1.24
-      }
-    },
-    "gefedert": 800.0,
-    "feder": {
-      "vorn": {
-        "k": 205000,
-        "druck": 13500,
-        "zug": 20500,
-        "weg": 0.06,
-        "stab": 82000
-      },
-      "hinten": {
-        "k": 220000,
-        "druck": 14500,
-        "zug": 21500,
-        "weg": 0.06,
-        "stab": 66000
-      }
-    }
-  },
-  "teile": [
-    {
-      "name": "Karosserie",
-      "rolle": "karosserie",
-      "gruppe": "auto",
-      "tex": "lolat70_body.webp",
-      "ecke0": 0,
-      "ecken": 20899,
-      "index0": 0,
-      "indizes": 95424
-    },
-    {
-      "name": "Details_Technik",
-      "rolle": "anbau",
-      "gruppe": "auto",
-      "tex": "lolat70_details.webp",
-      "ecke0": 20899,
-      "ecken": 27633,
-      "index0": 95424,
-      "indizes": 59352
-    },
-    {
-      "name": "CHROME_Teile",
-      "rolle": "anbau",
-      "gruppe": "auto",
-      "tex": "lolat70_details.webp",
-      "ecke0": 48532,
-      "ecken": 11340,
-      "index0": 154776,
-      "indizes": 32352
-    },
-    {
-      "name": "Scheinwerfer",
-      "rolle": "scheinwerfer",
-      "gruppe": "auto",
-      "tex": "lolat70_details.webp",
-      "ecke0": 59872,
-      "ecken": 640,
-      "index0": 187128,
-      "indizes": 1920
-    },
-    {
-      "name": "Ruecklichter",
-      "rolle": "ruecklicht",
-      "gruppe": "auto",
-      "tex": "lolat70_details.webp",
-      "ecke0": 60512,
-      "ecken": 512,
-      "index0": 189048,
-      "indizes": 1152
-    },
-    {
-      "name": "INT_Cockpit",
-      "rolle": "anbau",
-      "gruppe": "auto",
-      "tex": "lolat70_details.webp",
-      "ecke0": 61024,
-      "ecken": 3252,
-      "index0": 190200,
-      "indizes": 8388
-    },
-    {
-      "name": "Verglasung",
-      "rolle": "glas",
-      "gruppe": "auto",
-      "tex": "lolat70_glass.webp",
-      "ecke0": 64276,
-      "ecken": 682,
-      "index0": 198588,
-      "indizes": 3516
-    },
-    {
-      "name": "HEADLIGHT_Glas",
-      "rolle": "scheinwerferglas",
-      "gruppe": "auto",
-      "tex": "lolat70_glass.webp",
-      "ecke0": 64958,
-      "ecken": 640,
-      "index0": 202104,
-      "indizes": 2640
-    },
-    {
-      "name": "Reifen_VL",
-      "rolle": "rad",
-      "gruppe": "rad",
-      "tex": "lolat70_wheel.webp",
-      "ecke0": 65598,
-      "ecken": 833,
-      "index0": 204744,
-      "indizes": 4608,
-      "achse": "vorn"
-    },
-    {
-      "name": "Felge_VL",
-      "rolle": "rad",
-      "gruppe": "rad",
-      "tex": "lolat70_wheel.webp",
-      "ecke0": 66431,
-      "ecken": 1832,
-      "index0": 209352,
-      "indizes": 5400,
-      "achse": "vorn"
-    },
-    {
-      "name": "Reifen_HL",
-      "rolle": "rad",
-      "gruppe": "rad",
-      "tex": "lolat70_wheel.webp",
-      "ecke0": 68263,
-      "ecken": 833,
-      "index0": 214752,
-      "indizes": 4608,
-      "achse": "hinten"
-    },
-    {
-      "name": "Felge_HL",
-      "rolle": "rad",
-      "gruppe": "rad",
-      "tex": "lolat70_wheel.webp",
-      "ecke0": 69096,
-      "ecken": 1832,
-      "index0": 219360,
-      "indizes": 5400,
-      "achse": "hinten"
-    }
+ "name": "Lola T70 Mk3B",
+ "kennung": "lolat70",
+ "quelle": "Eigenbau in Blender 5.3 (tools/blender_lolat70.py) nach Lola-T70-Mk3B-Referenzfotos",
+ "lizenz": "AGPL-3.0 (eigenes OmegaSim-Modell, siehe LIZENZ.txt)",
+ "koordinaten": "m; +x links, +y oben, +z vorn",
+ "ecken": 70928,
+ "indizes": 224760,
+ "indexAb": 2269696,
+ "schritt": 32,
+ "schatten": "shadow.png",
+ "lichter": {
+  "front": [
+   [
+    0.68,
+    0.433,
+    1.68,
+    0.1
+   ],
+   [
+    -0.68,
+    0.433,
+    1.68,
+    0.1
+   ],
+   [
+    0.66,
+    0.262,
+    1.903,
+    0.085
+   ],
+   [
+    -0.66,
+    0.262,
+    1.903,
+    0.085
+   ]
   ],
-  "perf": "auto_perf",
-  "livree": {
-    "paint": "lolat70_body.webp",
-    "list": [
-      {
-        "id": "rot",
-        "name": "Rot / Weiß",
-        "tex": "lolat70_body.webp",
-        "vorschau": "vorschau.webp"
-      },
-      {
-        "id": "piper",
-        "name": "Piper Grün",
-        "tex": "lolat70_livree_piper.webp",
-        "vorschau": "vorschau_piper.webp",
-        "radTex": {
-          "lolat70_wheel.webp": "lolat70_wheel_gold.webp"
-        }
-      },
-      {
-        "id": "brg",
-        "name": "British Racing Green",
-        "tex": "lolat70_livree_brg.webp",
-        "vorschau": "vorschau_brg.webp"
-      }
-    ]
-  },
-  "steckbrief": {
-    "charakter": {
-      "de": "Legendärer 1969er Le-Mans-Sportprototyp mit extrem flacher Keilnase, hochgezogenen Fastback-Streben, sichtbaren V8-Ansaugtrichtern, Kamm-Heck mit geteiltem Alu-Spoiler und 5-Speichen-Magnesiumfelgen.",
-      "en": "Iconic 1969 Le Mans sports prototype with razor-low wedge nose, high fastback buttresses, exposed V8 velocity stacks, Kamm tail with split aluminum spoiler tabs, and 5-spoke magnesium wheels.",
-      "es": "Legendario prototipo de Le Mans de 1969 con morro ultrabajo, contrafuertes fastback altos, trompetas V8 visibles, cola Kamm con alerones partidos de aluminio y llantas de magnesio de 5 radios."
-    },
-    "motor": {
-      "de": "5,0 l V8 Sauger (ca. 450 PS)",
-      "en": "5.0 L V8 NA (~450 hp)",
-      "es": "5,0 L V8 atmosférico (~450 CV)"
-    }
-  },
-  "vr_eye": [
-    -0.29,
-    0.72,
-    -0.16
+  "rueck": [
+   [
+    0.578,
+    0.588,
+    -2.035,
+    0.09
+   ],
+   [
+    -0.578,
+    0.588,
+    -2.035,
+    0.09
+   ]
   ],
-  "spiegel3d": {
-    "L": {
-      "pos": [
-        0.698,
-        0.571,
-        -2.155
-      ],
-      "yaw": 14.0
-    },
-    "R": {
-      "pos": [
-        -0.702,
-        0.573,
-        -2.153
-      ],
-      "yaw": -14.0
-    },
-    "M": {
-      "pos": [
-        0.0,
-        1.21,
-        -2.045
-      ],
-      "yaw": 0.0
-    }
+  "brems": [
+   [
+    0.578,
+    0.588,
+    -2.035,
+    0.12
+   ],
+   [
+    -0.578,
+    0.588,
+    -2.035,
+    0.12
+   ]
+  ]
+ },
+ "haube": {
+  "vor": 0.78,
+  "hoch": 0.75
+ },
+ "physik": {
+  "masse": 880.0,
+  "schwerpunktHoehe": 0.25,
+  "radstand": 2.41,
+  "a": 1.29,
+  "b": 1.12,
+  "vorderachse": 1.18,
+  "hinterachse": -1.23,
+  "laenge": 4.26,
+  "breite": 1.88,
+  "hoehe": 0.97,
+  "massenVerteilung": 0.68,
+  "lenkGrad": 40.0,
+  "bremsVorn": 0.56,
+  "cx": 0.43,
+  "stirnflaeche": 1.44,
+  "auftriebVorn": 0.22,
+  "auftriebHinten": 0.34,
+  "fluegelVorn": 0.12,
+  "fluegelHinten": 0.24,
+  "leerlauf": 1500.0,
+  "begrenzer": 7200.0,
+  "reifen": {
+   "vorn": {
+    "radius": 0.302,
+    "breite": 0.265,
+    "spur": 1.54,
+    "bodenfreiheit": 0.04,
+    "mu": 1.24
+   },
+   "hinten": {
+    "radius": 0.327,
+    "breite": 0.355,
+    "spur": 1.496,
+    "bodenfreiheit": 0.04,
+    "mu": 1.24
+   }
   },
-  "cockpitFov": 66
+  "gefedert": 800.0,
+  "feder": {
+   "vorn": {
+    "k": 205000,
+    "druck": 13500,
+    "zug": 20500,
+    "weg": 0.06,
+    "stab": 82000
+   },
+   "hinten": {
+    "k": 220000,
+    "druck": 14500,
+    "zug": 21500,
+    "weg": 0.06,
+    "stab": 66000
+   }
+  }
+ },
+ "teile": [
+  {
+   "name": "Karosserie",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "lolat70_body.webp",
+   "ecke0": 0,
+   "ecken": 20899,
+   "index0": 0,
+   "indizes": 95424
+  },
+  {
+   "name": "Details_Technik",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "lolat70_details.webp",
+   "ecke0": 20899,
+   "ecken": 27633,
+   "index0": 95424,
+   "indizes": 59352
+  },
+  {
+   "name": "CHROME_Teile",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "lolat70_details.webp",
+   "ecke0": 48532,
+   "ecken": 11340,
+   "index0": 154776,
+   "indizes": 32352
+  },
+  {
+   "name": "Scheinwerfer",
+   "rolle": "scheinwerfer",
+   "gruppe": "auto",
+   "tex": "lolat70_details.webp",
+   "ecke0": 59872,
+   "ecken": 640,
+   "index0": 187128,
+   "indizes": 1920
+  },
+  {
+   "name": "Ruecklichter",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "lolat70_details.webp",
+   "ecke0": 60512,
+   "ecken": 512,
+   "index0": 189048,
+   "indizes": 1152
+  },
+  {
+   "name": "INT_Cockpit",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "lolat70_details.webp",
+   "ecke0": 61024,
+   "ecken": 3252,
+   "index0": 190200,
+   "indizes": 8388
+  },
+  {
+   "name": "Verglasung",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "lolat70_glass.webp",
+   "ecke0": 64276,
+   "ecken": 682,
+   "index0": 198588,
+   "indizes": 3516
+  },
+  {
+   "name": "HEADLIGHT_Glas",
+   "rolle": "scheinwerferglas",
+   "gruppe": "auto",
+   "tex": "lolat70_glass.webp",
+   "ecke0": 64958,
+   "ecken": 640,
+   "index0": 202104,
+   "indizes": 2640
+  },
+  {
+   "name": "Reifen_VL",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "lolat70_wheel.webp",
+   "ecke0": 65598,
+   "ecken": 833,
+   "index0": 204744,
+   "indizes": 4608,
+   "achse": "vorn"
+  },
+  {
+   "name": "Felge_VL",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "lolat70_wheel.webp",
+   "ecke0": 66431,
+   "ecken": 1832,
+   "index0": 209352,
+   "indizes": 5400,
+   "achse": "vorn"
+  },
+  {
+   "name": "Reifen_HL",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "lolat70_wheel.webp",
+   "ecke0": 68263,
+   "ecken": 833,
+   "index0": 214752,
+   "indizes": 4608,
+   "achse": "hinten"
+  },
+  {
+   "name": "Felge_HL",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "lolat70_wheel.webp",
+   "ecke0": 69096,
+   "ecken": 1832,
+   "index0": 219360,
+   "indizes": 5400,
+   "achse": "hinten"
+  }
+ ],
+ "perf": "auto_perf",
+ "livree": {
+  "paint": "lolat70_body.webp",
+  "list": [
+   {
+    "id": "rot",
+    "name": "Rot / Weiß",
+    "tex": "lolat70_body.webp",
+    "vorschau": "vorschau.webp"
+   },
+   {
+    "id": "piper",
+    "name": "Piper Grün",
+    "tex": "lolat70_livree_piper.webp",
+    "vorschau": "vorschau_piper.webp",
+    "radTex": {
+     "lolat70_wheel.webp": "lolat70_wheel_gold.webp"
+    }
+   },
+   {
+    "id": "brg",
+    "name": "British Racing Green",
+    "tex": "lolat70_livree_brg.webp",
+    "vorschau": "vorschau_brg.webp"
+   }
+  ]
+ },
+ "steckbrief": {
+  "charakter": {
+   "de": "Legendärer 1969er Le-Mans-Sportprototyp mit extrem flacher Keilnase, hochgezogenen Fastback-Streben, sichtbaren V8-Ansaugtrichtern, Kamm-Heck mit geteiltem Alu-Spoiler und 5-Speichen-Magnesiumfelgen.",
+   "en": "Iconic 1969 Le Mans sports prototype with razor-low wedge nose, high fastback buttresses, exposed V8 velocity stacks, Kamm tail with split aluminum spoiler tabs, and 5-spoke magnesium wheels.",
+   "es": "Legendario prototipo de Le Mans de 1969 con morro ultrabajo, contrafuertes fastback altos, trompetas V8 visibles, cola Kamm con alerones partidos de aluminio y llantas de magnesio de 5 radios."
+  },
+  "motor": {
+   "de": "5,0 l V8 Sauger (ca. 450 PS)",
+   "en": "5.0 L V8 NA (~450 hp)",
+   "es": "5,0 L V8 atmosférico (~450 CV)"
+  }
+ },
+ "vr_eye": [
+  -0.29,
+  0.72,
+  -0.16
+ ],
+ "spiegel3d": {
+  "L": {
+   "pos": [
+    0.732,
+    0.679,
+    0.78
+   ],
+   "yaw": 14.0
+  },
+  "R": {
+   "pos": [
+    -0.732,
+    0.679,
+    0.78
+   ],
+   "yaw": -14.0
+  },
+  "M": {
+   "pos": [
+    0.0,
+    0.95,
+    -2.064
+   ],
+   "yaw": 0.0
+  }
+ },
+ "cockpitFov": 66
 }

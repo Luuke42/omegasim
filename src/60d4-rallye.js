@@ -3878,6 +3878,8 @@
     const R = typeof VF !== 'undefined' && VF ? VF.rallye : null;
     const u = typeof VF !== 'undefined' && VF ? VF.ui : null;
     if (!R || !u) return;
+    if (typeof vfCockpitHudKlasse === 'function') vfCockpitHudKlasse();
+    if (u.ck && u.ck.box && !u.ck.box.hidden) u.ck.box.hidden = true;
     const A = R.hudCache;
     const wk = VF.wetterKnopf;
     if (wk) {

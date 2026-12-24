@@ -4357,6 +4357,30 @@
   .vf-hub-k { padding: .4em .6em; display: grid; gap: .25em; justify-items: center; min-width: 5em; }
   .vf-hub-lbl { font-size: .78em; opacity: .7; text-transform: uppercase; letter-spacing: .12em; }
   .vf-hub-k b { font-size: 1.5em; font-weight: 700; line-height: 1; }
+  /* v2.0.30: In Cockpit-Ansicht unteres Mittel-HUD ausblenden und Rest kompakt unten rechts zeigen */
+  .vf-schicht.vf-cockpit-ansicht .vf-acc, .vf-schicht.vf-cockpit-ansicht .vf-hub { display: none !important; }
+  .vf-ck-rest { position: absolute; right: max(8px, env(safe-area-inset-right)); bottom: max(8px, env(safe-area-inset-bottom));
+    display: none; align-items: stretch; gap: 3px; z-index: 4; pointer-events: none; }
+  .vf-schicht.vf-cockpit-ansicht:not(.vf-zuschauer) .vf-ck-rest { display: flex; }
+  .vf-ck-rest[hidden], .vf-ck-auto[hidden], .vf-ck-luft[hidden], .vf-ck-elek[hidden] { display: none !important; }
+  .vf-schicht.vf-mit-touch .vf-ck-rest { right: calc(max(8px, env(safe-area-inset-right)) + 112px); }
+  .vf-schicht.vf-split .vf-ck-rest { right: calc(50% + 8px); }
+  @media (orientation: portrait) {
+    .vf-schicht.vf-mit-touch .vf-ck-rest { display: none !important; }
+  }
+  .vf-ck-auto, .vf-ck-luft { display: flex; align-items: stretch; gap: 3px; }
+  .vf-ck-tile { padding: .34em .48em; display: grid; align-content: center; gap: .24em; justify-items: center; }
+  .vf-ck-reifen { display: grid; grid-template-columns: repeat(2, 2.05em); gap: 2px .35em; }
+  .vf-ck-reifen > i { display: block; font-style: normal; font-weight: 700; font-size: .7em; text-align: center; padding: .2em 0;
+    color: #04070c; background: #4a5568; }
+  .vf-ck-tank { min-width: 4.1em; }
+  .vf-ck-tank-w { font-size: 1.02em; font-weight: 700; line-height: 1; }
+  .vf-ck-tank-bar { display: block; width: 100%; height: .3em; background: rgba(255,255,255,.13); }
+  .vf-ck-tank-bar > i { display: block; height: 100%; background: var(--vf-linie); transform-origin: 0 50%; }
+  .vf-ck-elek { display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: .28em .38em; pointer-events: auto; }
+  .vf-ck-elek .vf-lc-btn { font-size: .58em; padding: 2px 5px; }
+  .vf-ck-luft-k { padding: .36em .56em; display: grid; gap: .18em; justify-items: center; min-width: 4.4em; }
+  .vf-ck-luft-k b { font-size: 1.25em; font-weight: 700; line-height: 1; }
   /* v1.8.276 BESTELLT: Zuschauer-Leiste im Multiplayer-Raum (Autos durchschalten + Zurueck zum Raum).
      v1.9.5 BESTELLT: "Die Serverlatenz und andere neue Menüs sollen nicht oben drauf als neue UI-Elemente, sondern
      in das bestehende UI integriert werden." Keine abgerundete Pille mehr ueber dem Bild: die Leiste steht im Platz
@@ -6629,7 +6653,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">2.0.29</span></span>
+        <span class="foot-ver">v<span id="app-version">2.0.30</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>

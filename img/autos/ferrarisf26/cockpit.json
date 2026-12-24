@@ -9,66 +9,108 @@
   -0.016
  ],
  "hide_old_interior": false,
- "ecken": 8,
- "indizes": 12,
- "indexAb": 112,
+ "ecken": 174,
+ "indizes": 330,
+ "indexAb": 2436,
  "teile": [
   {
-   "name": "NAT_Spiegel_L",
-   "gruppe": "fest",
+   "name": "INT_Spiegel_L",
    "rolle": "spiegel_l",
+   "gruppe": "fest",
    "ecke0": 0,
-   "ecken": 4,
    "index0": 0,
-   "indizes": 6,
-   "rough": 0.05,
-   "metal": 0.9
+   "indizes": 72,
+   "rough": 0.04
   },
   {
-   "name": "NAT_Spiegel_R",
-   "gruppe": "fest",
+   "name": "INT_Spiegel_R",
    "rolle": "spiegel_r",
-   "ecke0": 4,
-   "ecken": 4,
-   "index0": 6,
+   "gruppe": "fest",
+   "ecke0": 25,
+   "index0": 72,
+   "indizes": 72,
+   "rough": 0.04
+  },
+  {
+   "name": "INT_LiveDash_Bezel",
+   "rolle": "cockpit",
+   "gruppe": "lenkrad",
+   "ecke0": 50,
+   "index0": 144,
+   "indizes": 180,
+   "rough": 0.55
+  },
+  {
+   "name": "INT_LiveDash",
+   "rolle": "cockpit_emissive",
+   "gruppe": "lenkrad",
+   "ecke0": 170,
+   "index0": 324,
    "indizes": 6,
-   "rough": 0.05,
-   "metal": 0.9
+   "rough": 0.05
   }
  ],
  "spiegel": {
   "L": {
    "pos": [
-    0.624,
+    0.627,
     0.797,
-    0.37
+    0.382
    ],
-   "yaw": 14.0
+   "yaw": 18.8
   },
   "R": {
    "pos": [
-    -0.624,
+    -0.627,
     0.797,
-    0.37
+    0.382
    ],
-   "yaw": -14.0
+   "yaw": -18.8
   }
  },
  "format": "k16",
  "quant": {
   "pos": [
-   0.00011348724365234375,
-   0.797394871711731,
-   0.38967569172382355,
-   2.021756371401975e-05,
-   9.918524311114686e-07,
-   5.969045821932138e-07
+   0.00011339783668518066,
+   0.7457320094108582,
+   0.40151388943195343,
+   2.0173587393643533e-05,
+   2.158635135652614e-06,
+   6.673480061029214e-07
   ],
   "uv": [
-   0.5,
-   0.5,
-   1.5259254737998596e-05,
-   1.5259254737998596e-05
+   0.5000000046566129,
+   0.6254706084728241,
+   1.4954069792172927e-05,
+   1.0514524373223225e-05
+  ]
+ },
+ "lenkrad": {
+  "pivot": [
+   0.0001,
+   0.666,
+   0.4445
+  ],
+  "tilt_deg": -3.82,
+  "faktor": 1.8,
+  "teile": [
+   "a_steering_wheel_SUB0.002",
+   "a_steering_wheel_SUB2.002",
+   "a_steering_wheel_SUB2.004",
+   "a_steering_wheel_SUB2.006",
+   "STEER_HR_3_SUB5.001",
+   "STEER_HR_SUB0.001",
+   "STEER_HR_SUB4.001",
+   "steering_wheel_SUB0.002",
+   "steering_wheel_SUB0.003",
+   "steering_wheel_SUB0.005",
+   "steering_wheel_SUB0.008",
+   "steering_wheel_SUB0.010",
+   "steering_wheel_SUB1.002",
+   "steering_wheel_SUB1.004",
+   "steering_wheel_SUB2.002",
+   "steering_wheel_SUB3.002",
+   "steering_wheel_SUB4.002"
   ]
  }
 }

@@ -867,6 +867,7 @@
   }
  },
  "cockpitAusblenden": [
-  "LOD_A_MIRROR_GLASS_LEFT_mm_misc"
+  "LOD_A_MIRROR_GLASS_LEFT_mm_misc",
+  "LOD_A_STEERING_WHEEL_mm_cab"
  ]
 }

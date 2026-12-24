@@ -347,6 +347,7 @@
  "haubeLod": "haube",
  "cockpitAusblenden": [
   "HEADS1_s_1",
-  "DRIVERS20_s_11"
+  "DRIVERS20_s_11",
+  "STEERINGWHS_s_2"
  ]
 }

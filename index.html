@@ -6653,7 +6653,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">2.0.30</span></span>
+        <span class="foot-ver">v<span id="app-version">2.0.31</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -185702,7 +185702,64 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     finally {
       VF.kamera = altKam; VF.schicht = altSch; VF.ui = altUi; VF.zuschauer = altZu;
     }
-    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Cockpit-HUD unten rechts, Live-Instrumente, breite Spiegel-FBOs & 8 Stichproben geformt' };
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Cockpit-HUD unten rechts, Live-Instrumente, breite Spiegel-FBOs & 8 Stichproben ok' };
+  });
+
+  stAdd('Lenkraeder v2.0.31: 51 Autos mit authentischem Atlas, hoher Geometrie, ohne Doppellenkrad/Geisterarme & Lockstep-F1-LCD', async () => {
+    const f = [];
+    try {
+      const ar = await fetch('img/autos/vr_wheels_atlas.webp', { method: 'HEAD', cache: 'no-store' });
+      if (!ar.ok) f.push('vr_wheels_atlas.webp fehlt (' + ar.status + ')');
+
+      const f512 = await (await fetch('img/autos/ferrari512bb/auto.json', { cache: 'no-store' })).json();
+      if (!(f512.cockpitAusblenden || []).includes('Object118.001')) f.push('ferrari512bb Object118.001 nicht ausgeblendet');
+      if (!((f512.lenkrad && f512.lenkrad.teile) || []).includes('Object117.001')) f.push('ferrari512bb Object117.001 nicht in lenkrad.teile');
+
+      const f296 = await (await fetch('img/autos/ferrari296gt3/auto.json', { cache: 'no-store' })).json();
+      const ca296 = f296.cockpitAusblenden || [];
+      if (!ca296.includes('Object_68') || !ca296.includes('Object_70')) f.push('ferrari296gt3 Handschuhe/Anzug nicht ausgeblendet');
+
+      const tierA = new Set(['ferrarisf26', 'bmwm4gt3', 'ferrari512bb', 'ferrari296gt3']);
+      const sample = [
+        'formel26', 'ferrarisf26', 'bmwm4gt3', 'ferrari512bb', 'ferrari296gt3',
+        'p992gt3r', 'mustanggt3', 'audirs5', 'corvettec6r', 'lolat70', 'porsche917k',
+        'fusca', 'kaefer', 'caravelle', 'spider', 'v5r', 'spirit300', 'boxer96',
+        'cavallo360', 'fmcgt4', 'vortexgt', 'rally_impreza', 'rally_e30', 'rally_mini',
+        'rally_r5turbo', 'rally_quattro',
+      ];
+      for (const id of sample) {
+        const aj = await (await fetch('img/autos/' + id + '/auto.json', { cache: 'no-store' })).json();
+        const cj = await (await fetch('img/autos/' + id + '/cockpit.json', { cache: 'no-store' })).json();
+        const lr = tierA.has(id) ? aj.lenkrad : cj.lenkrad;
+        if (!lr || !Array.isArray(lr.pivot) || lr.pivot.length !== 3 || !lr.pivot.every(Number.isFinite)) {
+          f.push(id + ': lenkrad.pivot ungueltig');
+        } else {
+          if (!(typeof lr.tilt_deg === 'number' && lr.tilt_deg >= -10 && lr.tilt_deg <= 35)) f.push(id + ': tilt_deg ausserhalb [-10,35]: ' + lr.tilt_deg);
+          if (!(typeof lr.faktor === 'number' && lr.faktor > 1.0)) f.push(id + ': faktor <= 1.0');
+        }
+        const teile = cj.teile || [];
+        const badArm = teile.filter((t) => /^(GLOVE|LFORE|RFORE|LUPPER|RUPPER|ARMS)/i.test(t.name || ''));
+        if (badArm.length) f.push(id + ': schwebende Arme/Handschuhe: ' + badArm.map((t) => t.name).join(','));
+        const mirs = teile.filter((t) => t.rolle && t.rolle.startsWith('spiegel_'));
+        for (const m of mirs) {
+          if (!(m.indizes >= 48)) f.push(id + ' ' + m.name + ': Rechteck-Spiegel');
+        }
+        if (id === 'formel26' || id === 'ferrarisf26') {
+          const ld = teile.find((t) => t.name === 'INT_LiveDash');
+          if (!ld || ld.gruppe !== 'lenkrad' || ld.rolle !== 'cockpit_emissive') f.push(id + ': INT_LiveDash nicht lenkrad-gekoppelt');
+        }
+        if (!tierA.has(id)) {
+          const wm = teile.find((t) => t.name === 'INT_Wheel_V31_Matte' && t.gruppe === 'lenkrad' && t.tex === 'img/autos/vr_wheels_atlas.webp');
+          const wt = teile.find((t) => t.name === 'INT_Wheel_V31_Trim' && t.gruppe === 'lenkrad' && t.tex === 'img/autos/vr_wheels_atlas.webp');
+          if (!wm || !wt) f.push(id + ': V31 Lenkradteile/Atlas fehlen');
+          else if ((wm.indizes + wt.indizes) < 3600) f.push(id + ': zu wenig Indizes (' + (wm.indizes + wt.indizes) + ')');
+          const ca = new Set(aj.cockpitAusblenden || []);
+          const autoVis = ((aj.lenkrad && aj.lenkrad.teile) || []).filter((nm) => !ca.has(nm));
+          if (autoVis.length) f.push(id + ': Doppellenkrad sichtbar in auto.json: ' + autoVis.join(','));
+        }
+      }
+    } catch (e) { f.push(String(e && e.stack || e).slice(0, 240)); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'vr_wheels_atlas.webp, 26 Stichproben inkl. 512BB/296GT3/SF26/Formel26/Rallye ok' };
   });
   // ============================== HOME ==============================
   // Der Schirm beim Laden, erreichbar ueber das Logo. Die Zahl der Einstellungen wird

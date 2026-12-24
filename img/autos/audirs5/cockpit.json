@@ -9,15 +9,16 @@
   -0.487
  ],
  "hide_old_interior": false,
- "ecken": 199,
- "indizes": 402,
- "indexAb": 2786,
+ "ecken": 5604,
+ "indizes": 11862,
+ "indexAb": 78456,
  "teile": [
   {
    "name": "INT_Spiegel_L",
    "rolle": "spiegel_l",
    "gruppe": "fest",
    "ecke0": 0,
+   "ecken": 25,
    "index0": 0,
    "indizes": 72,
    "rough": 0.04
@@ -27,6 +28,7 @@
    "rolle": "spiegel_r",
    "gruppe": "fest",
    "ecke0": 25,
+   "ecken": 25,
    "index0": 72,
    "indizes": 72,
    "rough": 0.04
@@ -36,6 +38,7 @@
    "rolle": "spiegel_m",
    "gruppe": "fest",
    "ecke0": 50,
+   "ecken": 25,
    "index0": 144,
    "indizes": 72,
    "rough": 0.04
@@ -45,6 +48,7 @@
    "rolle": "cockpit",
    "gruppe": "cockpit",
    "ecke0": 75,
+   "ecken": 120,
    "index0": 216,
    "indizes": 180,
    "rough": 0.55
@@ -54,9 +58,32 @@
    "rolle": "cockpit_emissive",
    "gruppe": "cockpit",
    "ecke0": 195,
+   "ecken": 4,
    "index0": 396,
    "indizes": 6,
    "rough": 0.05
+  },
+  {
+   "name": "INT_Wheel_V31_Matte",
+   "rolle": "cockpit",
+   "gruppe": "lenkrad",
+   "ecke0": 199,
+   "ecken": 2808,
+   "index0": 402,
+   "indizes": 4512,
+   "rough": 0.88,
+   "tex": "img/autos/vr_wheels_atlas.webp"
+  },
+  {
+   "name": "INT_Wheel_V31_Trim",
+   "rolle": "cockpit",
+   "gruppe": "lenkrad",
+   "ecke0": 3007,
+   "ecken": 2597,
+   "index0": 4914,
+   "indizes": 6948,
+   "rough": 0.16,
+   "tex": "img/autos/vr_wheels_atlas.webp"
   }
  ],
  "spiegel": {
@@ -89,17 +116,26 @@
  "quant": {
   "pos": [
    -0.0007685720920562744,
-   0.922359824180603,
+   0.870426744222641,
    0.22894485294818878,
    2.9367591571694353e-05,
-   5.524453963439421e-06,
+   7.109374156254206e-06,
    1.1251965637089449e-05
   ],
   "uv": [
-   0.5000000046566129,
-   0.5163156278431416,
-   1.4954069792172927e-05,
-   1.384577168392248e-05
+   0.49870000686496496,
+   0.5060499962419271,
+   1.5070039988024305e-05,
+   1.4711447371847008e-05
   ]
+ },
+ "lenkrad": {
+  "pivot": [
+   0.2527,
+   0.7205,
+   -0.0667
+  ],
+  "tilt_deg": 9.4,
+  "faktor": 2.5
  }
 }

@@ -715,6 +715,7 @@
  "haubeLod": "haube",
  "cockpitAusblenden": [
   "HEAD_s_0",
-  "DRIVER_s_7"
+  "DRIVER_s_7",
+  "STEERINGWH_s_2"
  ]
 }

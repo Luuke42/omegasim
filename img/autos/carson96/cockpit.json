@@ -2,22 +2,22 @@
  "quelle": "speed-dreams/sc-boxer-96",
  "stil": "sd_native",
  "hide_old_interior": false,
- "ecken": 1557,
- "indizes": 6453,
- "indexAb": 21798,
+ "ecken": 5366,
+ "indizes": 11205,
+ "indexAb": 75124,
  "atlas": "img/autos/vr_cockpit_atlas.webp",
  "vr_eye": [
   0.34,
   0.89,
-  0.13
+  -0.03
  ],
  "lenkrad": {
   "pivot": [
    0.34,
-   0.55,
-   0.71
+   0.675,
+   0.365
   ],
-  "tilt_deg": 12.0,
+  "tilt_deg": 14.0,
   "faktor": 2.6
  },
  "spiegel": {
@@ -52,6 +52,7 @@
    "rolle": "cockpit",
    "gruppe": "fest",
    "ecke0": 0,
+   "ecken": 193,
    "index0": 0,
    "indizes": 633,
    "rough": 0.62,
@@ -62,6 +63,7 @@
    "rolle": "cockpit",
    "gruppe": "fest",
    "ecke0": 193,
+   "ecken": 103,
    "index0": 633,
    "indizes": 462,
    "rough": 0.62,
@@ -72,87 +74,19 @@
    "rolle": "cockpit",
    "gruppe": "fest",
    "ecke0": 296,
+   "ecken": 216,
    "index0": 1095,
    "indizes": 696,
    "rough": 0.62,
    "tex": "sc-carson-96-int.webp"
   },
   {
-   "name": "BLAH_s_0",
-   "rolle": "lenkrad",
-   "gruppe": "lenkrad",
-   "ecke0": 512,
-   "index0": 1791,
-   "indizes": 3162,
-   "rough": 0.72,
-   "tex": "sc-carson-96-int.webp"
-  },
-  {
-   "name": "LFORE_s_0",
-   "rolle": "lenkrad",
-   "gruppe": "lenkrad",
-   "ecke0": 1058,
-   "index0": 4953,
-   "indizes": 27,
-   "rough": 0.72,
-   "tex": "sd_int_driver.webp"
-  },
-  {
-   "name": "RFORE_s_0",
-   "rolle": "lenkrad",
-   "gruppe": "lenkrad",
-   "ecke0": 1067,
-   "index0": 4980,
-   "indizes": 27,
-   "rough": 0.72,
-   "tex": "sd_int_driver.webp"
-  },
-  {
-   "name": "LUPPER_s_0",
-   "rolle": "lenkrad",
-   "gruppe": "lenkrad",
-   "ecke0": 1076,
-   "index0": 5007,
-   "indizes": 36,
-   "rough": 0.72,
-   "tex": "sd_int_driver.webp"
-  },
-  {
-   "name": "RUPPER_s_0",
-   "rolle": "lenkrad",
-   "gruppe": "lenkrad",
-   "ecke0": 1085,
-   "index0": 5043,
-   "indizes": 36,
-   "rough": 0.72,
-   "tex": "sd_int_driver.webp"
-  },
-  {
-   "name": "GLOVE1_s_5",
-   "rolle": "lenkrad",
-   "gruppe": "lenkrad",
-   "ecke0": 1094,
-   "index0": 5079,
-   "indizes": 354,
-   "rough": 0.72,
-   "tex": "sd_int_driver.webp"
-  },
-  {
-   "name": "GLOVE2_s_5",
-   "rolle": "lenkrad",
-   "gruppe": "lenkrad",
-   "ecke0": 1202,
-   "index0": 5433,
-   "indizes": 618,
-   "rough": 0.72,
-   "tex": "sd_int_driver.webp"
-  },
-  {
    "name": "INT_Spiegel_L",
    "rolle": "spiegel_l",
    "gruppe": "fest",
-   "ecke0": 1358,
-   "index0": 6051,
+   "ecke0": 512,
+   "ecken": 25,
+   "index0": 1791,
    "indizes": 72,
    "rough": 0.04
   },
@@ -160,8 +94,9 @@
    "name": "INT_Spiegel_R",
    "rolle": "spiegel_r",
    "gruppe": "fest",
-   "ecke0": 1383,
-   "index0": 6123,
+   "ecke0": 537,
+   "ecken": 25,
+   "index0": 1863,
    "indizes": 72,
    "rough": 0.04
   },
@@ -169,8 +104,9 @@
    "name": "INT_Spiegel_M",
    "rolle": "spiegel_m",
    "gruppe": "fest",
-   "ecke0": 1408,
-   "index0": 6195,
+   "ecke0": 562,
+   "ecken": 25,
+   "index0": 1935,
    "indizes": 72,
    "rough": 0.04
   },
@@ -178,8 +114,9 @@
    "name": "INT_LiveDash_Bezel",
    "rolle": "cockpit",
    "gruppe": "cockpit",
-   "ecke0": 1433,
-   "index0": 6267,
+   "ecke0": 587,
+   "ecken": 120,
+   "index0": 2007,
    "indizes": 180,
    "rough": 0.55
   },
@@ -187,10 +124,33 @@
    "name": "INT_LiveDash",
    "rolle": "cockpit_emissive",
    "gruppe": "cockpit",
-   "ecke0": 1553,
-   "index0": 6447,
+   "ecke0": 707,
+   "ecken": 4,
+   "index0": 2187,
    "indizes": 6,
    "rough": 0.05
+  },
+  {
+   "name": "INT_Wheel_V31_Matte",
+   "rolle": "cockpit",
+   "gruppe": "lenkrad",
+   "ecke0": 711,
+   "ecken": 3154,
+   "index0": 2193,
+   "indizes": 4896,
+   "rough": 0.88,
+   "tex": "img/autos/vr_wheels_atlas.webp"
+  },
+  {
+   "name": "INT_Wheel_V31_Trim",
+   "rolle": "cockpit",
+   "gruppe": "lenkrad",
+   "ecke0": 3865,
+   "ecken": 1501,
+   "index0": 7089,
+   "indizes": 4116,
+   "rough": 0.16,
+   "tex": "img/autos/vr_wheels_atlas.webp"
   }
  ],
  "format": "k16",
@@ -198,16 +158,21 @@
   "pos": [
    -0.00019428133964538574,
    0.6372864693403244,
-   -0.022707462310791016,
+   -0.25091227889060974,
    2.7343542112270776e-05,
    1.4963331146716387e-05,
-   4.343035951118959e-05
+   3.64658886539302e-05
   ],
   "uv": [
-   0.49826044496148825,
-   0.5008341495413333,
-   1.5073910233464542e-05,
-   1.5081205335460623e-05
+   0.49930000281892717,
+   0.5008308687247336,
+   1.505172900581775e-05,
+   1.5081305461093111e-05
   ]
- }
+ },
+ "_vr_eye_base_v30": [
+  0.34,
+  0.89,
+  0.13
+ ]
 }

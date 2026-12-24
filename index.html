@@ -4357,6 +4357,30 @@
   .vf-hub-k { padding: .4em .6em; display: grid; gap: .25em; justify-items: center; min-width: 5em; }
   .vf-hub-lbl { font-size: .78em; opacity: .7; text-transform: uppercase; letter-spacing: .12em; }
   .vf-hub-k b { font-size: 1.5em; font-weight: 700; line-height: 1; }
+  /* v2.0.30: In Cockpit-Ansicht unteres Mittel-HUD ausblenden und Rest kompakt unten rechts zeigen */
+  .vf-schicht.vf-cockpit-ansicht .vf-acc, .vf-schicht.vf-cockpit-ansicht .vf-hub { display: none !important; }
+  .vf-ck-rest { position: absolute; right: max(8px, env(safe-area-inset-right)); bottom: max(8px, env(safe-area-inset-bottom));
+    display: none; align-items: stretch; gap: 3px; z-index: 4; pointer-events: none; }
+  .vf-schicht.vf-cockpit-ansicht:not(.vf-zuschauer) .vf-ck-rest { display: flex; }
+  .vf-ck-rest[hidden], .vf-ck-auto[hidden], .vf-ck-luft[hidden], .vf-ck-elek[hidden] { display: none !important; }
+  .vf-schicht.vf-mit-touch .vf-ck-rest { right: calc(max(8px, env(safe-area-inset-right)) + 112px); }
+  .vf-schicht.vf-split .vf-ck-rest { right: calc(50% + 8px); }
+  @media (orientation: portrait) {
+    .vf-schicht.vf-mit-touch .vf-ck-rest { display: none !important; }
+  }
+  .vf-ck-auto, .vf-ck-luft { display: flex; align-items: stretch; gap: 3px; }
+  .vf-ck-tile { padding: .34em .48em; display: grid; align-content: center; gap: .24em; justify-items: center; }
+  .vf-ck-reifen { display: grid; grid-template-columns: repeat(2, 2.05em); gap: 2px .35em; }
+  .vf-ck-reifen > i { display: block; font-style: normal; font-weight: 700; font-size: .7em; text-align: center; padding: .2em 0;
+    color: #04070c; background: #4a5568; }
+  .vf-ck-tank { min-width: 4.1em; }
+  .vf-ck-tank-w { font-size: 1.02em; font-weight: 700; line-height: 1; }
+  .vf-ck-tank-bar { display: block; width: 100%; height: .3em; background: rgba(255,255,255,.13); }
+  .vf-ck-tank-bar > i { display: block; height: 100%; background: var(--vf-linie); transform-origin: 0 50%; }
+  .vf-ck-elek { display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: .28em .38em; pointer-events: auto; }
+  .vf-ck-elek .vf-lc-btn { font-size: .58em; padding: 2px 5px; }
+  .vf-ck-luft-k { padding: .36em .56em; display: grid; gap: .18em; justify-items: center; min-width: 4.4em; }
+  .vf-ck-luft-k b { font-size: 1.25em; font-weight: 700; line-height: 1; }
   /* v1.8.276 BESTELLT: Zuschauer-Leiste im Multiplayer-Raum (Autos durchschalten + Zurueck zum Raum).
      v1.9.5 BESTELLT: "Die Serverlatenz und andere neue Menüs sollen nicht oben drauf als neue UI-Elemente, sondern
      in das bestehende UI integriert werden." Keine abgerundete Pille mehr ueber dem Bild: die Leiste steht im Platz
@@ -6629,7 +6653,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">2.0.28</span></span>
+        <span class="foot-ver">v<span id="app-version">2.0.31</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -8061,6 +8085,7 @@
       <p class="muted"><b><span data-i18n-skip>2.0</span></b></p>
       <ul class="muted" id="patchnotes-20" style="padding-left:20px; line-height:1.7">
         <li>Virtuell: Neue Strecke &#8222;InDeQ Gravel Park&#8220; von Gnen54 (WIP), eine Mischung aus Asphalt und festgefahrenem Sand mit unterschiedlich breiter Fahrbahn nach der DXF. Start an drei Pollern in einer Senke mit Startampel auf dem mittleren Poller, Servicebereich mit Steg-Curb, drei Boxen und Boxenampel, Flatterband und Leitpfosten an den Sandabschnitten, Nissenh&#252;tten aus Wellblech, Beachflag und Picknickbank. Abends und nachts leuchten vier Holzmasten mit Strahlern an der Strecke und ein kleiner Strahler an der Nissenh&#252;tte &#252;ber der Fahrerbox. Auf dieser Strecke fahren Spieler und NPCs nur Rallye-Autos.</li>
+        <li>InDeQ-Ring by Ingo T&#246;rner (Flutlicht, von Gnen54, WIP): Sechs mobile Flutlichtmasten auf Anh&#228;ngern mit Stromaggregat und je vier Strahlern beleuchten den Ring abends und nachts, dazu ein kleiner Strahler am Boxengeb&#228;ude &#252;ber der Fahrerbox. Die Strecke ist absichtlich nicht gleichm&#228;&#223;ig hell: Lichtinseln wechseln sich mit dunklen Abschnitten ab.</li>
         <li>KI-Upgrade, Innenraum-Kamera, Live-Spiegel, alle 5 Flug-Cockpits &amp; Quest 3S VR (WIP): Virtuelle Gegner fahren jetzt mit klassenspezifischen Motor-, Aero-, Griff- und Bremsprofilen, steigungsabh&#228;ngigen Bremszonen, Zweikampf-Zustandsmaschine (inkl. 2-breit in Kurven), echter Blauer Flagge (nur bei &#220;berrundung, Boxenausfahrt oder leerem Tank), Regenlinie abseits der Ideallinie sowie Undercut-/Overcut-Boxenstrategie. Neu ist die Innenraum-Kamera (Cockpit) f&#252;r Desktop, Mobilger&#228;te und VR samt drehenden Lenkr&#228;dern, ausgeblendetem Fahrer und drei niedrig aufgel&#246;sten Live-Spiegeln (Links, Rechts, Mitte). Alle 15 nativen Innenr&#228;ume wurden &#252;berarbeitet, 13 authentische Speed-Dreams-Innenr&#228;ume wiederhergestellt, alle 5 Flugzeuge und Helikopter mit filmreifen 3D-Cockpits samt beweglichen Steuerorganen ausgestattet und die &#252;brigen 23 Fahrzeuge mit hochaufl&#246;senden Epochen-Cockpits (2048px-Atlas) aufger&#252;stet. Meta Quest 3S wird jetzt im Standalone-VR mit Bluetooth-Gamepad-Koexistenz und 1:1-Pilotenlinie auf dem Modellflugplatz unterst&#252;tzt.</li>
         <li>Studio-Vorschauen, 3 neue GT3-/GT-Autos, klassengerechtes Gegnerfeld &amp; kategorisierte Fahrzeugwahl (WIP): Alle 56 Fahrzeuge und 47 Alternativ-Lackierungen erhalten einheitlich in Blender 5.3 Cycles gerenderte Studio-Vorschaubilder. Neu im Fuhrpark sind drei GT3-/GT-Rennwagen: BMW M4 GT3, Ferrari 296 GT3 und Chevrolet Corvette C6.R mit passendem Motorklang und LibreCorsa-Fahrwerk. Das neue Gegnerfeld-System (Garage &amp; Optionen &gt; Virtuelle NPCs: Gleiche Klasse, Markenpokal oder Gemischt) ordnet allen Fahrzeugen eine Klasse zu, sodass Formel-1-Autos gegen Formel-1-Gegner und GT3 gegen GT3 antreten, vermeidet doppelte Spieler-Lackierungen und behebt die Grundlackierungs-Zuordnung bei NPCs. Au&#223;erdem gruppiert und sortiert das Fahrzeugwahl-Popup alle Fahrzeuge &#252;bersichtlich nach Kategorien (bzw. Rallye-Unterklassen) mit Kopfzeilen und Z&#228;hler-Badges.</li>
         <li>Motorhauben-Kamera &amp; Hauben-Qualit&#228;t, Maserati MC12 Lackierungen &amp; Lackierungsauswahl (WIP): Die Haubenansicht folgt jetzt der Fahrzeugfederung und neigt sich beim Bremsen realistisch nach vorn und unten mit dem Auto (in allen Fahrmodi inkl. LibreCorsa und Infinite Rallye; ein umgekehrtes Hochkippen beim Bremsen in LibreCorsa wurde behoben). Au&#223;erdem wurden die Kamerapositionen aller Fahrzeuge gegen die 3D-Karosserie gepr&#252;ft und angehoben sowie die Nahgrenze verkleinert, sodass bei keinem Auto (insbesondere Rallye-Fahrzeugen) mehr in Motorraum oder Haube geschaut wird. F&#252;r gestochen scharfe Motorhauben nutzen Fahrzeugtexturen jetzt 16x anisotrope Filterung, alle 32 Low-Poly-Fahrzeuge laden in der Haubenansicht ein eigenes fein unterteiltes Hauben-LOD (haubeLod) mit 1024px-Texturen nach, Performance wechselt in der Haubenansicht automatisch auf volle Geometrie, und alle 18 historischen Rallye-Autos erhalten echten Klarlack. Der Maserati MC12 GT1 erh&#228;lt zwei neue klassische Lackierungen: Dunkelblau (AF Corse) und Vitaphone (Schwarz / T&#252;rkis). Die Farb-/Lackierungsauswahl wurde f&#252;r alle Fahrzeuge gepr&#252;ft und auf echte Lackierungen umgestellt (keine generischen Einf&#228;rbungen mehr; Kongei, Morley und FMC Centre sind nun w&#228;hlbar, alle Lackierungen zeigen echte Fahrzeug-Vorschaubilder, und Fahrzeuge mit nur einer Lackierung blenden die Auswahl aus). Der fehlerhafte Toyota GR Yaris Rally1 WRC wurde vorerst komplett entfernt.</li>
@@ -19362,6 +19387,7 @@
     "Strecke Törnerschleife 2.0: Streckenlayout von Driftstrecken.de (driftstrecken.de), schriftlich freigegeben am 18.11.2026 für OmegaSim unter Nennung der Urheberrechte; Umsetzung Gnen54.": "Track Törnerschleife 2.0: track layout by Driftstrecken.de (driftstrecken.de), released in writing on 18 Nov 2026 for OmegaSim with credit to the copyright holders; implementation Gnen54.",
     "Strecken Törnerschleife V3 und InDeQ-Ring by Ingo Törner: Streckenlayout von Driftstrecken.de (driftstrecken.de), schriftlich freigegeben am 18.11.2026 für OmegaSim unter Nennung der Urheberrechte; Druckbild-Matte, Fusion-Bauten, Curbs, Decals und Umsetzung Gnen54. Marken und Logos auf den Banden und der Brücke gehören ihren jeweiligen Inhabern.": "Tracks Törnerschleife V3 and InDeQ-Ring by Ingo Törner: track layout by Driftstrecken.de (driftstrecken.de), released in writing on 18 Nov 2026 for OmegaSim with credit to the copyright holders; printed mat, Fusion buildings, curbs, decals and implementation Gnen54. Brands and logos on the boards and bridge belong to their respective owners.",
     "Strecke InDeQ Gravel Park: Layout, Poller, Senke, Nissenhütten, Beachflag und Picknickbank von Gnen54 (DXF und Fusion); die Bodenmatte ist aus den OmegaSim-Bodentexturen erzeugt (tools/strecken/gravelpark_bau.py), ohne fremdes Druckbild. Siehe img/strecken/LIZENZ.txt.": "InDeQ Gravel Park track: layout, bollards, dip, Nissen huts, beach flag and picnic bench by Gnen54 (DXF and Fusion); the ground mat is generated from the OmegaSim ground textures (tools/strecken/gravelpark_bau.py), with no third-party print image. See img/strecken/LIZENZ.txt.",
+    "InDeQ-Ring by Ingo Törner (Flutlicht, von Gnen54, WIP): Sechs mobile Flutlichtmasten auf Anhängern mit Stromaggregat und je vier Strahlern beleuchten den Ring abends und nachts, dazu ein kleiner Strahler am Boxengebäude über der Fahrerbox. Die Strecke ist absichtlich nicht gleichmäßig hell: Lichtinseln wechseln sich mit dunklen Abschnitten ab.": "InDeQ-Ring by Ingo Törner (floodlights, by Gnen54, WIP): Six mobile floodlight towers on trailers with a generator and four lamps each light the ring in the evening and at night, plus a small floodlight on the pit building above the driver's pit box. The track is deliberately not evenly lit: pools of light alternate with dark sections.",
     "Virtuell: Neue Strecke „InDeQ Gravel Park“ von Gnen54 (WIP), eine Mischung aus Asphalt und festgefahrenem Sand mit unterschiedlich breiter Fahrbahn nach der DXF. Start an drei Pollern in einer Senke mit Startampel auf dem mittleren Poller, Servicebereich mit Steg-Curb, drei Boxen und Boxenampel, Flatterband und Leitpfosten an den Sandabschnitten, Nissenhütten aus Wellblech, Beachflag und Picknickbank. Abends und nachts leuchten vier Holzmasten mit Strahlern an der Strecke und ein kleiner Strahler an der Nissenhütte über der Fahrerbox. Auf dieser Strecke fahren Spieler und NPCs nur Rallye-Autos.": "Virtual: New track “InDeQ Gravel Park” by Gnen54 (WIP), a mix of tarmac and hard-packed sand with a track width that varies along the DXF. Start at three bollards in a dip with a start light on the middle bollard, service area with a pit wall curb, three pit boxes and a pit light, tape and marker posts along the sand sections, corrugated Nissen huts, a beach flag and a picnic bench. In the evening and at night, four wooden poles with floodlights light the track, and a small floodlight on the Nissen hut lights the driver's pit box. On this track the player and the NPCs only drive rally cars.",
     "Strecke Hockenheimring (WIP): Modell „Hockenheimring“ von SidewalkNZ (Sketchfab), Creative Commons Namensnennung 4.0 (CC BY 4.0). Aus dem Modell wurden Mittellinie, Fahrbahnbreite, Randsteine und Szenerie (Tribünen, Boxengebäude, Leitplanken) entnommen, für OmegaSim verkleinert, vereinfacht und verändert.": "Hockenheimring track (WIP): model “Hockenheimring” by SidewalkNZ (Sketchfab), Creative Commons Attribution 4.0 (CC BY 4.0). Centre line, road width, kerbs and scenery (grandstands, pit buildings, barriers) were taken from the model, scaled down, simplified and modified for OmegaSim.",
     "VW Caravelle Oettinger (Gnen54, WIP)": "VW Caravelle Oettinger (Gnen54, WIP)",
@@ -24107,6 +24133,7 @@
     "Strecke Törnerschleife 2.0: Streckenlayout von Driftstrecken.de (driftstrecken.de), schriftlich freigegeben am 18.11.2026 für OmegaSim unter Nennung der Urheberrechte; Umsetzung Gnen54.": "Circuito Törnerschleife 2.0: trazado de Driftstrecken.de (driftstrecken.de), autorizado por escrito el 18/11/2026 para OmegaSim citando a los titulares de los derechos; implementación Gnen54.",
     "Strecken Törnerschleife V3 und InDeQ-Ring by Ingo Törner: Streckenlayout von Driftstrecken.de (driftstrecken.de), schriftlich freigegeben am 18.11.2026 für OmegaSim unter Nennung der Urheberrechte; Druckbild-Matte, Fusion-Bauten, Curbs, Decals und Umsetzung Gnen54. Marken und Logos auf den Banden und der Brücke gehören ihren jeweiligen Inhabern.": "Circuitos Törnerschleife V3 e InDeQ-Ring by Ingo Törner: trazado de Driftstrecken.de (driftstrecken.de), autorizado por escrito el 18/11/2026 para OmegaSim citando a los titulares de los derechos; alfombra impresa, edificios de Fusion, pianos, adhesivos e implementación Gnen54. Las marcas y logotipos en las vallas y el puente pertenecen a sus respectivos propietarios.",
     "Strecke InDeQ Gravel Park: Layout, Poller, Senke, Nissenhütten, Beachflag und Picknickbank von Gnen54 (DXF und Fusion); die Bodenmatte ist aus den OmegaSim-Bodentexturen erzeugt (tools/strecken/gravelpark_bau.py), ohne fremdes Druckbild. Siehe img/strecken/LIZENZ.txt.": "Circuito InDeQ Gravel Park: trazado, bolardos, hondonada, naves Nissen, beach flag y banco de picnic de Gnen54 (DXF y Fusion); la alfombra del suelo se genera con las texturas de suelo de OmegaSim (tools/strecken/gravelpark_bau.py), sin imagen impresa de terceros. Véase img/strecken/LIZENZ.txt.",
+    "InDeQ-Ring by Ingo Törner (Flutlicht, von Gnen54, WIP): Sechs mobile Flutlichtmasten auf Anhängern mit Stromaggregat und je vier Strahlern beleuchten den Ring abends und nachts, dazu ein kleiner Strahler am Boxengebäude über der Fahrerbox. Die Strecke ist absichtlich nicht gleichmäßig hell: Lichtinseln wechseln sich mit dunklen Abschnitten ab.": "InDeQ-Ring by Ingo Törner (focos, de Gnen54, WIP): Seis torres de iluminación móviles sobre remolques con generador y cuatro focos cada una iluminan el circuito al atardecer y de noche, además de un pequeño foco en el edificio de boxes sobre el box del piloto. La pista no está iluminada de manera uniforme a propósito: las zonas de luz se alternan con tramos oscuros.",
     "Virtuell: Neue Strecke „InDeQ Gravel Park“ von Gnen54 (WIP), eine Mischung aus Asphalt und festgefahrenem Sand mit unterschiedlich breiter Fahrbahn nach der DXF. Start an drei Pollern in einer Senke mit Startampel auf dem mittleren Poller, Servicebereich mit Steg-Curb, drei Boxen und Boxenampel, Flatterband und Leitpfosten an den Sandabschnitten, Nissenhütten aus Wellblech, Beachflag und Picknickbank. Abends und nachts leuchten vier Holzmasten mit Strahlern an der Strecke und ein kleiner Strahler an der Nissenhütte über der Fahrerbox. Auf dieser Strecke fahren Spieler und NPCs nur Rallye-Autos.": "Virtual: Nuevo circuito «InDeQ Gravel Park» de Gnen54 (WIP), una mezcla de asfalto y arena compactada con un ancho de pista que varía según el DXF. Salida junto a tres bolardos en una hondonada con semáforo de salida sobre el bolardo central, zona de servicio con piano en el muro, tres boxes y semáforo de boxes, cinta y postes de balizamiento en los tramos de arena, naves Nissen de chapa ondulada, una beach flag y un banco de picnic. Al atardecer y de noche iluminan la pista cuatro postes de madera con focos, y un pequeño foco en la nave Nissen ilumina el box del piloto. En este circuito el jugador y los NPC solo conducen coches de rally.",
     "Virtuelles Fahren (Törnerschleifen und InDeQ-Ring by Ingo Törner, von Gnen54): Neue Strecke „InDeQ-Ring by Ingo Törner“ mit Druckbild-Matte, Fusion-Bauten (Dunlop-Brücke mit Startampel, Banden mit Werbung, Boxengebäude, Shell-Turm), Steilkurve, Schotterbett und Curbs, deren flache Platte rattert und deren Wulst blockiert. Törnerschleife 2.0, 2.0 mit Brücke und V3 tragen jetzt das Druckbild der Matte (gemeinsam genutzt, spart rund 3 MB), haben einen Curb zwischen Boxengasse und Start-Ziel statt der Boxenmauer und eine Brücke in Beton. Neue Boxenampel an der Boxenausfahrt: Rot, solange Autos neben der Gasse fahren. NPCs halten bei Rot, nutzen die Boxen 2, 3 und 5 (rot gekreuzt, Box 4 bleibt dem Fahrer) und fahren nicht mehr über die Curbs der Boxeneinfahrt.": "Conducción virtual (bucles Törner e InDeQ-Ring by Ingo Törner, de Gnen54): Nuevo circuito «InDeQ-Ring by Ingo Törner» con la alfombra impresa, edificios de Fusion (puente Dunlop con semáforo de salida, vallas publicitarias, boxes, torre Shell), curva peraltada, lecho de grava y pianos cuya placa plana vibra y cuyo bordillo elevado bloquea. Törnerschleife 2.0, 2.0 con puente y V3 muestran ahora la alfombra impresa compartida (ahorra unos 3 MB), tienen un piano entre el pit lane y la meta en lugar del muro de boxes y un puente de hormigón. Nuevo semáforo en la salida de boxes: rojo mientras pasan coches junto al pit lane. Los NPCs se detienen en rojo, usan los boxes 2, 3 y 5 (marcados con una cruz roja, el box 4 queda para el piloto) y ya no cruzan los pianos a la entrada de boxes.",
     "InDeQ-Ring by Ingo Törner (Streckenführung, Matte, Kamera & Kollision): Neue, exklusiv für den InDeQ-Ring aufbereitete Druckbild-Matte (matte_ring.jpg; die drei älteren Törnerschleifen behalten unverändert matte.jpg): beide ungenutzten blauen Abkürzungen und störende weiße Querlinien wurden entfernt, tote Asphaltäste durch Rasen ersetzt und saubere Randlinien ergänzt. Neue in Blender modellierte 1:50-Leitpfeile (Links, Rechts, Doppel-Links mit Warnleuchten) und FIA-Trennblöcke sichern zusammen mit Rennbanden, Reifenstapeln und Curbs alle Kurven, den Kreisel und den schmalen Mittelteiler ab. Zusätzlich wurden die fehlende Boxen-Trennwand, die dunkle Westwand des Boxengebäudes, die Schotter-Höhe, Gras durch Curbs, Kontaktschatten und Reifenspuren über der Matte sowie die Verfolgerkamera unter der Dunlop-Brücke korrigiert.": "InDeQ-Ring by Ingo Törner (guiado de pista, alfombra, cámara y colisión): Nueva alfombra impresa preparada exclusivamente para InDeQ-Ring (matte_ring.jpg; los tres bucles Törner anteriores mantienen matte.jpg sin cambios): se eliminaron ambos atajos azules no usados y líneas blancas que cruzaban la pista, las ramas muertas de asfalto se sustituyeron por césped y se añadieron bordes limpios. Nuevas señales de chevron 1:50 modeladas en Blender (izquierda, derecha, doble izquierda con balizas) y separadores FIA junto con vallas, neumáticos y pianos guían todas las curvas, la rotonda y la mediana estrecha. Además se corrigieron el muro divisor de boxes que faltaba, la pared oeste oscura del edificio de boxes, la altura de la grava, el césped en los pianos, las sombras y marcas de neumáticos sobre la alfombra y la cámara de persecución bajo el puente Dunlop.",
@@ -60318,29 +60345,32 @@
   function vfCockpitSpiegelInit(gl) {
     if (VF.ckSpiegel && VF.ckSpiegel.gl === gl) return VF.ckSpiegel;
     const mobil = navigator.maxTouchPoints > 0 || !!VF.vr || vfGrafik() === 'perf';
-    const mw = mobil ? 128 : 160, mh = mobil ? 80 : 96;
+    const sideW = mobil ? 160 : 256, sideH = mobil ? 100 : 160;
+    const midW = mobil ? 192 : 320, midH = mobil ? 72 : 112;
     const slots = {};
     for (const s of VF_CK_SPIEGEL_SLOTS) {
+      const sw = s === 'M' ? midW : sideW;
+      const sh = s === 'M' ? midH : sideH;
       const fb = gl.createFramebuffer();
       const tex = gl.createTexture();
       gl.bindTexture(gl.TEXTURE_2D, tex);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, mw, mh, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, sw, sh, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       const rb = gl.createRenderbuffer();
       gl.bindRenderbuffer(gl.RENDERBUFFER, rb);
-      gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, mw, mh);
+      gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, sw, sh);
       gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
       gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
       gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, rb);
       const ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
-      slots[s] = { fb, tex, rb, ready: false, ok };
+      slots[s] = { fb, tex, rb, w: sw, h: sh, ready: false, ok };
     }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.bindRenderbuffer(gl.RENDERBUFFER, null);
-    VF.ckSpiegel = { gl, w: mw, h: mh, slots, frame: 0, warm: 0 };
+    VF.ckSpiegel = { gl, w: sideW, h: sideH, slots, frame: 0, warm: 0, auto: '' };
     return VF.ckSpiegel;
   }
   function vfCockpitSpiegelWeg(gl) {
@@ -60370,27 +60400,62 @@
     if (!activeSlots.length) return;
     let CS;
     try { CS = vfCockpitSpiegelInit(gl); } catch (e) { VF.ckSpiegelKaputt = true; return; }
-    // Alternierender Frame-Takt: nur 1 Spiegel je Bild (in den ersten 3 Bildern alle Slots, damit keiner leer startet).
+    const autoId = (M.meta && M.meta.kennung) || '';
+    if (CS.auto !== autoId) {
+      CS.auto = autoId;
+      CS.warm = 0;
+      for (const k of VF_CK_SPIEGEL_SLOTS) if (CS.slots[k]) CS.slots[k].ready = false;
+    }
+    // Alternierender Frame-Takt: nur 1 Spiegel je Bild (in den ersten Bildern alle Slots, damit keiner leer startet).
     const todo = CS.warm < activeSlots.length ? activeSlots : [activeSlots[CS.frame % activeSlots.length]];
     CS.frame = (CS.frame + 1) % 100000;
     CS.warm = Math.min(activeSlots.length, CS.warm + todo.length);
     const d = M.d || { breite: 1.9, hoehe: 1.25, laenge: 4.5, vorderachse: 1.3, a: 1.3, schwerpunktHoehe: 0.4, reifen: { vorn: { bodenfreiheit: 0.08 }, hinten: { bodenfreiheit: 0.08 } } };
     const s = VF_EINHEITEN_JE_M, Hz = vfHzSpieler();
     const r = (VF.h || 0) * Math.PI / 180, fx = Math.sin(r), fz = -Math.cos(r), lx = -Math.cos(r), lz = -Math.sin(r);
-    const tzH = (VF.rallye && VF.rallye.fogCol) || vfTz().horizont;
+    const tz = vfTz(), tzH = (VF.rallye && VF.rallye.fogCol) || tz.horizont;
     const altFb = VF.zielFb, altHdr = VF.hdrZiel, altSp = VF.spiegelPass, altSpb = VF.spbListe;
     const wasCull = gl.isEnabled(gl.CULL_FACE);
     const wasBlend = gl.isEnabled(gl.BLEND);
     const wasDepth = gl.isEnabled(gl.DEPTH_TEST);
-    VF.spiegelPass = true; VF.hdrZiel = false; VF.spbListe = null;
+    VF.spiegelPass = true; VF.spbListe = null;
+    if (typeof vfHdrZiel === 'function') vfHdrZiel(gl, false); else VF.hdrZiel = false;
+    const spProgZeichnen = (pu, pv, ebSp, auge) => {
+      if (!pu || !VF.prog) return;
+      gl.useProgram(VF.prog);
+      if (!VF.loc) VF.loc = { m: gl.getUniformLocation(VF.prog, 'm'), w: gl.getUniformLocation(VF.prog, 'w'), nebel: gl.getUniformLocation(VF.prog, 'nebel'), alf: gl.getUniformLocation(VF.prog, 'alf'), sonne: gl.getUniformLocation(VF.prog, 'sonne'),
+                              dunst: gl.getUniformLocation(VF.prog, 'dunst'), aug: gl.getUniformLocation(VF.prog, 'aug'),
+                              p: gl.getAttribLocation(VF.prog, 'p'), c: gl.getAttribLocation(VF.prog, 'c'), pv: new Float32Array(16), w16: new Float32Array(16) };
+      const L = VF.loc;
+      for (let i = 0; i < 16; i++) { L.pv[i] = pv[i]; L.w16[i] = VF_EINS[i]; }
+      gl.uniformMatrix4fv(L.m, false, L.pv);
+      gl.uniformMatrix4fv(L.w, false, L.w16);
+      vfTzSetzen(gl, L);
+      gl.uniform1f(L.alf, 1.0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, pu.b);
+      gl.enableVertexAttribArray(L.p); gl.enableVertexAttribArray(L.c);
+      gl.vertexAttribPointer(L.p, 3, gl.FLOAT, false, 24, 0);
+      gl.vertexAttribPointer(L.c, 3, gl.FLOAT, false, 24, 12);
+      const maxD2 = (pu === VF.baeume && VF.pts && VF.pts.length > 5000) ? 1650 * 1650 : 0;
+      vfZeichneTeile(gl, pu, ebSp, maxD2, maxD2 ? auge : null);
+      gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
+    };
+    const spAutoZeichnen = (mod, px, py, ph, feder, lenk, raddreh, brems, boxAnim, pv, blick, auge) => {
+      if (!mod || !VF.tprog) return;
+      const dxN = px - auge[0], dyN = py - auge[2];
+      if (dxN * dxN + dyN * dyN > 320 * 320) return;
+      vfModellZeichnen(gl, pv, blick, mod, VF.tprog, px, py, ph, feder, lenk, raddreh, VF.radModell,
+        false, !!brems, VF_NPC_NEIGUNG, 0, auge, undefined, boxAnim);
+    };
     try {
       gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthMask(true);
       gl.disable(gl.CULL_FACE);   // waagerecht gespiegelte Projektion dreht Dreieckssinn um
       for (const slot of todo) {
         const S = CS.slots[slot];
         if (!S || !S.ok) continue;
+        const sw = S.w || CS.w, sh = S.h || CS.h;
         gl.bindFramebuffer(gl.FRAMEBUFFER, S.fb);
-        gl.viewport(0, 0, CS.w, CS.h);
+        gl.viewport(0, 0, sw, sh);
         gl.clearColor(tzH[0], tzH[1], tzH[2], 1);
         gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
         const cfg = spCfg && spCfg[slot];
@@ -60414,31 +60479,78 @@
         const bx = -fx * Math.cos(wi) + lx * Math.sin(wi);
         const bz = -fz * Math.cos(wi) + lz * Math.sin(wi);
         const ziel = [auge[0] + bx * 30, auge[1] - 0.45 - Math.tan(Hz.p || 0) * 30, auge[2] + bz * 30];
-        const asp = CS.w / CS.h, fov = slot === 'M' ? 28 : 34;
+        const asp = sw / Math.max(1, sh);
+        const fov = slot === 'M' ? (2 * Math.atan(Math.tan(44 * Math.PI / 360) / asp) * 180 / Math.PI) : 36;
         const pr = vfPerspektive(fov * Math.PI / 180, asp, 0.25, 420);
         for (let k = 0; k < 4; k++) pr[k * 4] = -pr[k * 4];
         const blick = vfBlick(auge, ziel, VF_OBEN);
         const pv = vfMal(pr, blick);
-        if (vfU3NaturDa()) {
-          const B = vfU3Blick({ auge, ziel, fov }, CS.w, CS.h);
+        const ebSp = vfFrustumEbenen(pv);
+        const u3 = vfU3NaturDa();
+        if (u3) {
+          const B = vfU3Blick({ auge, ziel, fov }, sw, sh);
           B.r = B.r.map((x) => -x); B.tiefe = true;
           try { vfU3HimmelMalen(gl, B, false); } catch (e) { /* Fallback Clear-Farbe */ }
+        } else if (VF.himmelProg && VF.himmel) {
+          // v2.0.30: Himmel & Wolken auch in Quality/Performance im Rueckspiegel (horizontal gespiegelt).
+          let dx = ziel[0] - auge[0], dy = ziel[1] - auge[1], dz = ziel[2] - auge[2];
+          let dl = Math.hypot(dx, dy, dz) || 1; dx /= dl; dy /= dl; dz /= dl;
+          let rx = dy * VF_OBEN[2] - dz * VF_OBEN[1], ry = dz * VF_OBEN[0] - dx * VF_OBEN[2], rz = dx * VF_OBEN[1] - dy * VF_OBEN[0];
+          dl = Math.hypot(rx, ry, rz) || 1; rx /= dl; ry /= dl; rz /= dl;
+          const ux = ry * dz - rz * dy, uy = rz * dx - rx * dz, uz = rx * dy - ry * dx;
+          const th = Math.tan((fov * Math.PI / 180) / 2);
+          gl.disable(gl.DEPTH_TEST);
+          gl.useProgram(VF.himmelProg.p);
+          gl.bindBuffer(gl.ARRAY_BUFFER, VF.himmel.b);
+          gl.enableVertexAttribArray(VF.himmelProg.ap);
+          gl.vertexAttribPointer(VF.himmelProg.ap, 3, gl.FLOAT, false, 12, 0);
+          gl.uniform3f(VF.himmelProg.right, -rx, -ry, -rz);
+          gl.uniform3f(VF.himmelProg.horizont, tzH[0], tzH[1], tzH[2]);
+          gl.uniform3f(VF.himmelProg.zenit, tz.zenit[0], tz.zenit[1], tz.zenit[2]);
+          gl.uniform3f(VF.himmelProg.up, ux, uy, uz);
+          gl.uniform3f(VF.himmelProg.fwd, dx, dy, dz);
+          gl.uniform2f(VF.himmelProg.halb, th * asp, th);
+          vfHimmelWetter(gl, VF.himmelProg);
+          gl.uniform1f(VF.himmelProg.zeit, (performance.now() / 1000) % 10000);
+          const df = (VF.rallye && VF.rallye.fogCol) || VF.dunstF || tz.horizont;
+          gl.uniform3f(VF.himmelProg.dunst, df[0], df[1], df[2]);
+          gl.uniform1f(VF.himmelProg.umwelt, 0);
+          gl.drawArrays(gl.TRIANGLES, 0, VF.himmel.n);
+          gl.disableVertexAttribArray(VF.himmelProg.ap);
+          gl.enable(gl.DEPTH_TEST);
         }
         vfFlaechenMalen(gl, pv, auge);
-        if (vfU3NaturDa()) { try { vfU3BaeumeMalen(gl, pv, auge); } catch (e) { /* egal */ } gl.useProgram(VF.prog); }
+        // v2.0.30: vollstaendige Umgebung hinter dem Fahrzeug (Baeume, Mauern, Deko, Waende).
+        if (VF.kbaum && !VF.ar && !VF.marker) { try { vfKbaumMalen(gl, pv); } catch (e) { /* egal */ } }
+        if (u3) { try { vfU3BaeumeMalen(gl, pv, auge); } catch (e) { /* egal */ } }
+        else if (VF.weh && VF.weh.prog) { try { vfWehenMalen(gl, pv); } catch (e) { /* egal */ } }
+        else if (VF.baeume && !VF.ar && !VF.marker) spProgZeichnen(VF.baeume, pv, ebSp, auge);
+        if (VF.autoMauer && !(typeof vfU3FarbeMalen === 'function' && vfU3FarbeMalen(gl, pv, auge, VF.autoMauer, 1))) spProgZeichnen(VF.autoMauer, pv, ebSp, auge);
+        if (VF.deko && !(typeof vfU3FarbeMalen === 'function' && vfU3FarbeMalen(gl, pv, auge, VF.deko, 1))) spProgZeichnen(VF.deko, pv, ebSp, auge);
+        if (VF.waende && !VF.ar && !VF.marker && !(typeof vfU3ZimmerMalen === 'function' && vfU3ZimmerMalen(gl, pv, auge)) && !(typeof vfU3FarbeMalen === 'function' && vfU3FarbeMalen(gl, pv, auge, VF.waende, 1))) spProgZeichnen(VF.waende, pv, ebSp, auge);
         for (const npc of (VF.npcs || [])) {
           if (!npc.modell || npc.koAus || npc.derbyAus) continue;
-          const dxN = npc.x - auge[0], dyN = npc.y - auge[2];
-          if (dxN * dxN + dyN * dyN > 320 * 320) continue;
-          vfModellZeichnen(gl, pv, blick, npc.modell, VF.tprog, npc.x, npc.y, npc.h, npc.feder, npc.lenkWinkel, npc.raddreh, VF.radModell,
-            false, !!(npc.motor && npc.motor.outputs && npc.motor.outputs.lights && npc.motor.outputs.lights.brake), VF_NPC_NEIGUNG, 0, auge, undefined, vfNpcBoxAnim(npc));
+          spAutoZeichnen(npc.modell, npc.x, npc.y, npc.h, npc.feder, npc.lenkWinkel, npc.raddreh,
+            npc.motor && npc.motor.outputs && npc.motor.outputs.lights && npc.motor.outputs.lights.brake, vfNpcBoxAnim(npc), pv, blick, auge);
+        }
+        // Sichtbare Mehrspieler-Geister (Internet & WLAN) im Spiegel
+        if (typeof im !== 'undefined' && im && im.an && im.geister) {
+          for (const g of Object.values(im.geister)) {
+            if (g && g.modell && g.o) spAutoZeichnen(g.modell, g.o.x, g.o.y, g.o.h || 0, g.feder || null, g.lenkWinkel || 0, g.raddreh || 0, !!g.br, undefined, pv, blick, auge);
+          }
+        }
+        if (typeof mp !== 'undefined' && mp && mp.an && typeof mg !== 'undefined' && mg && mg.geister) {
+          for (const g of Object.values(mg.geister)) {
+            if (g && g.modell && g.o) spAutoZeichnen(g.modell, g.o.x, g.o.y, g.o.h || 0, g.feder || null, g.lenkWinkel || 0, g.raddreh || 0, !!g.br, undefined, pv, blick, auge);
+          }
         }
         S.ready = true;
       }
     } catch (e) {
       VF.ckSpiegelKaputt = true;
     } finally {
-      VF.spiegelPass = altSp; VF.hdrZiel = altHdr; VF.zielFb = altFb; VF.spbListe = altSpb;
+      VF.spiegelPass = altSp; VF.zielFb = altFb; VF.spbListe = altSpb;
+      if (typeof vfHdrZiel === 'function') vfHdrZiel(gl, altHdr); else VF.hdrZiel = altHdr;
       gl.bindFramebuffer(gl.FRAMEBUFFER, altFb || null);
       if (wasCull) gl.enable(gl.CULL_FACE); else gl.disable(gl.CULL_FACE);
       if (wasBlend) gl.enable(gl.BLEND); else gl.disable(gl.BLEND);
@@ -60935,6 +61047,7 @@
     VF.kamera = neu.id; VF.kam = null;
     vfDrehNull();   // jede Kamera beginnt in ihrer Standardansicht
     try { localStorage.setItem(VF_KAMERA_STORE, neu.id); } catch (e) { /* egal */ }
+    if (typeof vfCockpitHudKlasse === 'function') vfCockpitHudKlasse();
     showHudToast(t(neu.name) + (neu.wip ? ' (WIP)' : ''));
     vfSitzPanelFuellen();
   }
@@ -62248,15 +62361,39 @@
               rpm: q('.vf-rpm'), reifen: Array.from(schicht.querySelectorAll('.vf-reifen > i')), tank: q('.vf-tank'), tankBar: q('.vf-tank-bar > i'),
               dreh: q('.vf-dreh-stab'), kamFrei: q('.vf-kamfrei'),
               lc: { box: q('.vf-acc-elek'), tc: q('.vf-lc-tc'), abs: q('.vf-lc-abs') },
-              hub: { box: q('.vf-hub'), z: q('.vf-hub-z'), v: q('.vf-hub-v') }, alt: {} };
+              hub: { box: q('.vf-hub'), z: q('.vf-hub-z'), v: q('.vf-hub-v') },
+              ck: {
+                box: q('.vf-ck-rest'),
+                autoBox: q('.vf-ck-auto'),
+                reifen: Array.from(schicht.querySelectorAll('.vf-ck-reifen > i')),
+                tank: q('.vf-ck-tank-w'),
+                tankBar: q('.vf-ck-tank-bar > i'),
+                elek: q('.vf-ck-elek'),
+                tc: q('.vf-ck-tc'),
+                abs: q('.vf-ck-abs'),
+                luftBox: q('.vf-ck-luft'),
+                luftZ: q('.vf-ck-luft-z'),
+                luftV: q('.vf-ck-luft-v'),
+              },
+              alt: {} };
     if (VF.ui.lc.tc) VF.ui.lc.tc.addEventListener('click', (e) => { e.stopPropagation(); vfLcStufeSetzen('tc', (vfLcStufen().tc + 1) % 11); vfHud(); });
     if (VF.ui.lc.abs) VF.ui.lc.abs.addEventListener('click', (e) => { e.stopPropagation(); vfLcStufeSetzen('abs', (vfLcStufen().abs + 1) % 11); vfHud(); });
+    if (VF.ui.ck.tc) VF.ui.ck.tc.addEventListener('click', (e) => { e.stopPropagation(); vfLcStufeSetzen('tc', (vfLcStufen().tc + 1) % 11); vfHud(); });
+    if (VF.ui.ck.abs) VF.ui.ck.abs.addEventListener('click', (e) => { e.stopPropagation(); vfLcStufeSetzen('abs', (vfLcStufen().abs + 1) % 11); vfHud(); });
     VF.wetterKnopf = q('[data-vf="wetter"]'); VF.wetterNass = null;
+  }
+  function vfCockpitHudKlasse() {
+    if (!VF.schicht) return false;
+    const an = vfKameraId() === 'cockpit' && !VF.zuschauer;
+    VF.schicht.classList.toggle('vf-cockpit-ansicht', an);
+    return an;
   }
   function vfHud() {
     if (VF.rallye && typeof vfRallyeHud === 'function') { vfRallyeHud(); return; }
     const u = VF.ui;
     if (!u) return;
+    const ckAn = vfCockpitHudKlasse();
+    if (u.ck && u.ck.box && u.ck.box.hidden) u.ck.box.hidden = false;
     // Wetter-Knopf hell, solange es regnet (auch nach einem geplanten Wechsel).
     const wk = VF.wetterKnopf;
     if (wk) {
@@ -62322,15 +62459,31 @@
     } else if (VF.flieger) {
           // v1.7.132: RC Flugzeug - Hoehe der Raeder ueber dem Boden, Gashebel (bleibt stehen) und Fluggeschwindigkeit
           const S = F.F ? F : null, fz = S ? Math.max(0, (VF.z || 0) - vfFlugBodenZ(Math.asin(Math.max(-1, Math.min(1, S.F[1]))))) : 0;
-          txt(u.hub.z, 'hz', Math.round(fz / TRACK_UNITS_PER_CM) + ' cm · ' + t('Gas') + ' ' + Math.round(100 * (S ? S.gasHalt || 0 : 0)) + ' %');
-          txt(u.hub.v, 'hv', String(Math.round((VF.flugTempo || 0) * 3.6 / (100 * TRACK_UNITS_PER_CM))));
+          const hzTxt = Math.round(fz / TRACK_UNITS_PER_CM) + ' cm · ' + t('Gas') + ' ' + Math.round(100 * (S ? S.gasHalt || 0 : 0)) + ' %';
+          const hvTxt = String(Math.round((VF.flugTempo || 0) * 3.6 / (100 * TRACK_UNITS_PER_CM)));
+          txt(u.hub.z, 'hz', hzTxt);
+          txt(u.hub.v, 'hv', hvTxt);
+          if (ckAn && u.ck && u.ck.box) {
+            if (u.ck.autoBox && !u.ck.autoBox.hidden) u.ck.autoBox.hidden = true;
+            if (u.ck.luftBox && u.ck.luftBox.hidden) u.ck.luftBox.hidden = false;
+            if (u.ck.luftZ) txt(u.ck.luftZ, 'ckhz', hzTxt);
+            if (u.ck.luftV) txt(u.ck.luftV, 'ckhv', hvTxt + ' km/h');
+          }
           return;
         }
         const hz = Math.max(0, Math.round((VF.z || 0) / TRACK_UNITS_PER_CM));   // Modell-cm ueber der Bahn
-        txt(u.hub.z, 'hz', hz + ' cm');
+        const hzTxt = hz + ' cm';
+        txt(u.hub.z, 'hz', hzTxt);
         // Tempo in echten km/h (kein TACHO_SCALE: der Hubschrauber fliegt in echten Streckeneinheiten).
         const hv = Math.round(Math.hypot(F.vx, F.vy) * 3.6 / (100 * TRACK_UNITS_PER_CM));
-        txt(u.hub.v, 'hv', String(hv));
+        const hvTxt = String(hv);
+        txt(u.hub.v, 'hv', hvTxt);
+        if (ckAn && u.ck && u.ck.box) {
+          if (u.ck.autoBox && !u.ck.autoBox.hidden) u.ck.autoBox.hidden = true;
+          if (u.ck.luftBox && u.ck.luftBox.hidden) u.ck.luftBox.hidden = false;
+          if (u.ck.luftZ) txt(u.ck.luftZ, 'ckhz', hzTxt);
+          if (u.ck.luftV) txt(u.ck.luftV, 'ckhv', hvTxt + ' km/h');
+        }
         return;   // der Tacho-Block entfaellt
       }
     }
@@ -62372,6 +62525,36 @@
           txt(u.lc.abs, 'lca', 'ABS ' + stf.abs);
           const absA = (dyn.absAktiv || 0) > 0.08 || (dyn.blockV || 0) > 0.15;
           if (A.absa !== absA) { A.absa = absA; u.lc.abs.classList.toggle('vf-lc-an', absA); }
+        }
+      }
+    }
+    // v2.0.30: Kompakter Cockpit-Rest unten rechts (Reifen, Tank, TC/ABS).
+    if (u.ck && u.ck.box) {
+      if (u.ck.autoBox && u.ck.autoBox.hidden) u.ck.autoBox.hidden = false;
+      if (u.ck.luftBox && !u.ck.luftBox.hidden) u.ck.luftBox.hidden = true;
+      for (let i = 0; i < 4; i++) {
+        const el = u.ck.reifen[i];
+        if (!el) continue;
+        const T = Math.round(t4[i] !== undefined ? t4[i] : t4[0]);
+        if (A['ckt' + i] !== T) { A['ckt' + i] = T; el.textContent = T + '°'; el.style.background = reifenFarbe(T); }
+      }
+      if (u.ck.tank) txt(u.ck.tank, 'ckf', fuelLiters(tank) + ' L');
+      if (u.ck.tankBar && A.cktf !== tf) { A.cktf = tf; u.ck.tankBar.style.transform = 'scaleX(' + (tf / 100) + ')'; }
+      if (u.ck.elek) {
+        const lcAn = typeof vfHandling === 'function' && vfHandling() === 'librecorsa' && !VF.hubschrauber;
+        if (A.ckLcAn !== lcAn) { A.ckLcAn = lcAn; u.ck.elek.hidden = !lcAn; }
+        if (lcAn) {
+          const stf = vfLcStufen(), dyn = VF.dyn || {};
+          if (u.ck.tc) {
+            txt(u.ck.tc, 'cklct', 'TC ' + stf.tc);
+            const tcA = (dyn.tcAktiv || 0) > 0.08;
+            if (A.cktca !== tcA) { A.cktca = tcA; u.ck.tc.classList.toggle('vf-lc-an', tcA); }
+          }
+          if (u.ck.abs) {
+            txt(u.ck.abs, 'cklca', 'ABS ' + stf.abs);
+            const absA = (dyn.absAktiv || 0) > 0.08 || (dyn.blockV || 0) > 0.15;
+            if (A.ckabsa !== absA) { A.ckabsa = absA; u.ck.abs.classList.toggle('vf-lc-an', absA); }
+          }
         }
       }
     }
@@ -63102,6 +63285,16 @@
       + '<div class="vf-acc vf-hub" hidden data-i18n-skip>'
       + '<div class="vf-kachel vf-hub-k"><div class="vf-hub-lbl">' + lbl(t('Höhe')) + '</div><b class="vf-hub-z"></b></div>'
       + '<div class="vf-kachel vf-hub-k"><div class="vf-hub-lbl">' + lbl(t('Tempo')) + '</div><b class="vf-hub-v"></b></div></div>'
+      // v2.0.30: Kompakter Rest unten rechts in der Cockpit-Ansicht (nur was nicht ins 3D-Armaturenbrett passt).
+      + '<div class="vf-ck-rest" data-i18n-skip>'
+      + '<div class="vf-ck-auto">'
+      + '<div class="vf-kachel vf-ck-tile">' + lbl(t('Reifen')) + '<div class="vf-ck-reifen"><i></i><i></i><i></i><i></i></div></div>'
+      + '<div class="vf-kachel vf-ck-tile vf-ck-tank">' + lbl(t('Tank')) + '<b class="vf-ck-tank-w"></b><i class="vf-ck-tank-bar"><i></i></i></div>'
+      + '<div class="vf-kachel vf-ck-elek" hidden><button type="button" class="vf-lc-btn vf-ck-tc" title="TC (0–10)">TC 5</button>'
+      + '<button type="button" class="vf-lc-btn vf-ck-abs" title="ABS (0–10)">ABS 5</button></div></div>'
+      + '<div class="vf-ck-luft" hidden>'
+      + '<div class="vf-kachel vf-ck-luft-k"><div class="vf-hub-lbl">' + lbl(t('Höhe')) + '</div><b class="vf-ck-luft-z"></b></div>'
+      + '<div class="vf-kachel vf-ck-luft-k"><div class="vf-hub-lbl">' + lbl(t('Tempo')) + '</div><b class="vf-ck-luft-v"></b></div></div></div>'
       + vfKnopfLeisteHtml()
       + '<div class="vf-zuschauer-bar" ' + (VF.zuschauer ? '' : 'hidden ') + 'data-i18n-skip>'
       + '<button type="button" data-vf="z-prev" title="' + t('Vorheriges Auto') + '" aria-label="' + t('Vorheriges Auto') + '">&larr;</button>'
@@ -63236,6 +63429,7 @@
       try { const mobil = navigator.maxTouchPoints > 0 && Math.min(screen.width || 1024, screen.height || 768) < 700; const sz = (mobil || VF.vr) ? 512 : (VF.ultra ? 2048 : 1024); VF.schatte = vfSchattenBauen(gl, sz) || vfSchattenBauen(gl, sz / 2) || vfSchattenBauen(gl, sz / 4); VF.schatteProg = VF.schatte ? vfProgrammSchatten(gl) : null; } catch (e) { VF.schatte = null; VF.schatteProg = null; }
     }
     vfHudBauen(schicht);
+    vfCockpitHudKlasse();
     vfDrehNull(); VF.stick = null; VF.stickL = null; VF.p2Stick = null; VF.p2StickL = null; VF.tasten = {};
     vfTouchBauen();   // v1.3.122: Beruehrungs-Steuerung (Touch), falls Geraet und kein Gamepad
     VF.splits = null; VF.besteSplits = null;
@@ -64844,6 +65038,7 @@
     VF.laedt = false;
     VF.npcs = null; VF.npcBogen = null; VF.npcRunde = 0;
     try { vfCockpitSpiegelWeg(VF.gl); } catch (e) { /* egal */ }
+    try { if (typeof vfCockpitInstrWeg === 'function') vfCockpitInstrWeg(VF.gl); } catch (e) { /* egal */ }
     VF.ckSpiegelKaputt = false;
     VF.schatte = null; VF.schatteProg = null; VF.grafik = false; VF.regen = null; VF.schnee = null; VF.schleier = null;
     // Was die virtuelle Fahrt am echten Fahren veraendert hat, zuruecknehmen: Schaden wie beim Start,
@@ -70146,6 +70341,8 @@
     const R = typeof VF !== 'undefined' && VF ? VF.rallye : null;
     const u = typeof VF !== 'undefined' && VF ? VF.ui : null;
     if (!R || !u) return;
+    if (typeof vfCockpitHudKlasse === 'function') vfCockpitHudKlasse();
+    if (u.ck && u.ck.box && !u.ck.box.hidden) u.ck.box.hidden = true;
     const A = R.hudCache;
     const wk = VF.wetterKnopf;
     if (wk) {
@@ -72283,6 +72480,427 @@
     return { xrToWorld, worldToXr, scale, modus, ax, ay, az, yaw };
   }
 
+  // ---- Live-Onboard-Instrumente (2D-Canvas -> WebGL dynamische Textur, v2.0.30) -------------------
+  const vfVrInstrCache = new WeakMap();
+  const VF_INSTR_SIZE = 1024;
+  const VF_INSTR_TILE = 256;
+
+  function vfCockpitInstrWeg(gl) {
+    if (!gl) return;
+    const m = vfVrInstrCache.get(gl);
+    if (!m) return;
+    for (const k of Object.keys(m)) {
+      const E = m[k];
+      if (E && E.tex) { try { gl.deleteTexture(E.tex); } catch (e) { /* egal */ } }
+    }
+    vfVrInstrCache.delete(gl);
+  }
+
+  function vfInstrEntry(gl, url) {
+    let m = vfVrInstrCache.get(gl);
+    if (!m) { m = Object.create(null); vfVrInstrCache.set(gl, m); }
+    if (m[url]) return m[url];
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 2, 2, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([16, 20, 26, 255, 16, 20, 26, 255, 16, 20, 26, 255, 16, 20, 26, 255]));
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    const baseCv = document.createElement('canvas');
+    baseCv.width = VF_INSTR_SIZE; baseCv.height = VF_INSTR_SIZE;
+    const tileCv = document.createElement('canvas');
+    tileCv.width = VF_INSTR_TILE; tileCv.height = VF_INSTR_TILE;
+    const E = {
+      gl, url, tex, ready: false, seeded: false, lastAt: 0,
+      baseCv, baseCtx: baseCv.getContext('2d'),
+      tileCv, tileCtx: tileCv.getContext('2d'),
+      tileKey: Object.create(null),
+      img: new Image(),
+    };
+    E.img.onload = () => {
+      try {
+        E.baseCtx.clearRect(0, 0, VF_INSTR_SIZE, VF_INSTR_SIZE);
+        E.baseCtx.drawImage(E.img, 0, 0, VF_INSTR_SIZE, VF_INSTR_SIZE);
+        E.ready = true;
+        E.seeded = false;
+      } catch (e) { /* egal */ }
+    };
+    E.img.src = url;
+    m[url] = E;
+    return E;
+  }
+
+  function vfInstrDialNeedle(g, cx, cy, r, frac, a0Deg, a1Deg, col, w) {
+    const f = Math.max(0, Math.min(1, frac || 0));
+    const a = (a0Deg + (a1Deg - a0Deg) * f) * Math.PI / 180;
+    const ca = Math.cos(a), sa = Math.sin(a), px = -sa, py = ca;
+    g.fillStyle = col;
+    g.beginPath();
+    g.moveTo(cx + ca * r * 0.80, cy + sa * r * 0.80);
+    g.lineTo(cx + px * w, cy + py * w);
+    g.lineTo(cx - ca * r * 0.22, cy - sa * r * 0.22);
+    g.lineTo(cx - px * w, cy - py * w);
+    g.closePath();
+    g.fill();
+    g.fillStyle = '#2d333d';
+    g.beginPath();
+    g.arc(cx, cy, Math.max(3, r * 0.12), 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = '#9aa3b2';
+    g.beginPath();
+    g.arc(cx, cy, Math.max(1.5, r * 0.055), 0, Math.PI * 2);
+    g.fill();
+  }
+
+  function vfInstrDrawDialFace(g, cx, cy, r, lbl, sub, nums, a0Deg, a1Deg, redFrom, light) {
+    g.fillStyle = light ? '#6d737e' : '#b2b8c2';
+    g.beginPath(); g.arc(cx, cy, r + 3, 0, Math.PI * 2); g.fill();
+    g.fillStyle = light ? '#eceff2' : '#0f1114';
+    g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fill();
+    const fg = light ? '#14181e' : '#ece8da';
+    if (redFrom !== null && redFrom !== undefined) {
+      g.strokeStyle = '#df261e';
+      g.lineWidth = Math.max(2, r * 0.09);
+      g.beginPath();
+      g.arc(cx, cy, r * 0.86, (a0Deg + (a1Deg - a0Deg) * redFrom) * Math.PI / 180, a1Deg * Math.PI / 180);
+      g.stroke();
+    }
+    const nMaj = nums ? nums.length : 9, steps = Math.max(1, nMaj - 1) * 2;
+    for (let k = 0; k <= steps; k++) {
+      const f = k / steps, a = (a0Deg + (a1Deg - a0Deg) * f) * Math.PI / 180;
+      const maj = (k % 2 === 0), red = redFrom !== null && redFrom !== undefined && f >= redFrom - 1e-4;
+      g.strokeStyle = red ? '#e42a1e' : fg;
+      g.lineWidth = maj ? Math.max(1.5, r * 0.04) : Math.max(1, r * 0.02);
+      g.beginPath();
+      g.moveTo(cx + Math.cos(a) * r * (maj ? 0.72 : 0.81), cy + Math.sin(a) * r * (maj ? 0.72 : 0.81));
+      g.lineTo(cx + Math.cos(a) * r * 0.91, cy + Math.sin(a) * r * 0.91);
+      g.stroke();
+    }
+    if (nums && r >= 30) {
+      g.fillStyle = fg;
+      g.font = 'bold ' + Math.round(r * 0.21) + 'px sans-serif';
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      for (let i = 0; i < nums.length; i++) {
+        if (!nums[i]) continue;
+        const f = i / Math.max(1, nums.length - 1), a = (a0Deg + (a1Deg - a0Deg) * f) * Math.PI / 180;
+        const red = redFrom !== null && redFrom !== undefined && f >= redFrom - 1e-4;
+        g.fillStyle = red ? '#e42a1e' : fg;
+        g.fillText(nums[i], cx + Math.cos(a) * r * 0.56, cy + Math.sin(a) * r * 0.56);
+      }
+    }
+    g.fillStyle = fg;
+    g.font = 'bold ' + Math.max(6, Math.round(r * 0.16)) + 'px sans-serif';
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(lbl, cx, cy + r * 0.34);
+    if (sub && r >= 44) {
+      g.fillStyle = light ? '#4c5460' : '#9aa3b2';
+      g.font = Math.max(5, Math.round(r * 0.12)) + 'px sans-serif';
+      g.fillText(sub, cx, cy + r * 0.50);
+    }
+  }
+
+  function vfInstrCarData() {
+    const st = (typeof physEngine !== 'undefined' && physEngine && physEngine.state) || {};
+    const kmh = Math.max(0, Math.round(typeof vfAnzeigeKmh === 'function' ? vfAnzeigeKmh(st.speedKmh || 0) : Math.abs(st.speedKmh || 0)));
+    const gear = typeof gearLabel === 'function' ? gearLabel(st) : (st.driveMode === 'reverse' ? 'R' : String((st.currentGear | 0) + 1));
+    const rpmFrac = Math.max(0, Math.min(1, typeof anzRpmFrac === 'function' ? (anzRpmFrac(st) || 0) : (st.rpmFrac || 0)));
+    const rpm = Math.max(0, Math.round(typeof motorDrehzahl === 'function' ? motorDrehzahl(st) : (st.rpm || 0)));
+    const t4 = st.tyreTemp4 || [st.tyreTempC || 75];
+    let tSum = 0, tCnt = 0;
+    for (let i = 0; i < 4; i++) { const v = t4[i] !== undefined ? t4[i] : t4[0]; if (Number.isFinite(v)) { tSum += v; tCnt++; } }
+    const tyrC = Math.round(tCnt ? tSum / tCnt : 75);
+    const tyrCol = typeof reifenFarbe === 'function' ? reifenFarbe(tyrC) : '#f59e0b';
+    const tank = typeof fuel !== 'undefined' ? Math.max(0, Math.min(100, fuel)) : 100;
+    const fuelL = typeof fuelLiters === 'function' ? fuelLiters(tank) : String(Math.round(tank));
+    const lc = typeof vfHandling === 'function' && vfHandling() === 'librecorsa';
+    const stf = lc && typeof vfLcStufen === 'function' ? vfLcStufen() : { tc: 0, abs: 0 };
+    const dyn = (typeof VF !== 'undefined' && VF.dyn) || {};
+    const load = Math.max(0, Math.min(1, st.engineLoad || 0));
+    const boost = Math.max(0, Math.min(1, load * rpmFrac));
+    let distKm = 0, zeitMs = 0, deltaTxt = '--.--';
+    if (typeof VF !== 'undefined' && VF.rallye && typeof VF.rallye.distM === 'number') {
+      distKm = VF.rallye.distM / 1000;
+    }
+    const lauf = typeof VF !== 'undefined' && VF.rundeAb && typeof rennZeitJetzt === 'function' ? Math.max(0, rennZeitJetzt() - VF.rundeAb) : null;
+    if (lauf !== null) {
+      zeitMs = lauf;
+      const ref = VF.besteSplits ? VF.besteSplits[VF.idx] : undefined;
+      if (typeof ref === 'number' && typeof vfDeltaText === 'function') deltaTxt = vfDeltaText(lauf - ref);
+    } else if (typeof VF !== 'undefined' && VF.beste) {
+      zeitMs = VF.beste;
+    }
+    const zTxt = typeof vfZeitAcc === 'function' ? vfZeitAcc(Math.floor(zeitMs / 100) * 100, 1) : '0:00.0';
+    return { kmh, gear, rpmFrac, rpm, tyrC, tyrCol, tank, fuelL, lc, tc: stf.tc, abs: stf.abs, tcA: (dyn.tcAktiv || 0) > 0.08, absA: (dyn.absAktiv || 0) > 0.08 || (dyn.blockV || 0) > 0.15, boost, distKm, zTxt, deltaTxt };
+  }
+
+  function vfInstrDrawTile(E, col, row, aircraft, D) {
+    const g = E.tileCtx, S = VF_INSTR_TILE;
+    const bx = col * S, by = row * S;
+    g.clearRect(0, 0, S, S);
+    g.drawImage(E.baseCv, bx, by, S, S, 0, 0, S, S);
+    if (!aircraft) {
+      if (col === 1 && row === 2) {
+        // GT3 Bosch DDU10
+        g.fillStyle = '#090c12'; g.fillRect(0, 0, S, S);
+        g.fillStyle = '#0a1018'; g.strokeStyle = '#4a5464'; g.lineWidth = 4;
+        g.fillRect(6, 6, S - 12, S - 12); g.strokeRect(6, 6, S - 12, S - 12);
+        // 15 Shift LEDs
+        g.fillStyle = '#0e1218'; g.fillRect(12, 13, S - 24, 28);
+        const lit = Math.round(D.rpmFrac * 15), flash = D.rpmFrac >= 0.92;
+        for (let i = 0; i < 15; i++) {
+          const lx = 19 + i * 14.6;
+          g.fillStyle = i < lit ? (flash ? '#38bdf8' : (i < 5 ? '#24e85c' : i < 10 ? '#ffca18' : '#ff2a1e')) : '#1e242e';
+          g.fillRect(lx, 18, 11, 17);
+        }
+        // Center Gear Box
+        g.fillStyle = D.rpmFrac >= 0.92 ? '#0284c7' : '#121a26';
+        g.strokeStyle = '#2acdff'; g.lineWidth = 2.5;
+        g.fillRect(92, 62, 72, 86); g.strokeRect(92, 62, 72, 86);
+        g.fillStyle = '#ffffff'; g.font = 'bold 58px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillText(String(D.gear), 128, 108);
+        // KM/H left
+        g.fillStyle = '#41e8ff'; g.font = 'bold 34px monospace'; g.textAlign = 'center';
+        g.fillText(String(D.kmh), 50, 96);
+        g.fillStyle = '#87afcd'; g.font = 'bold 12px sans-serif';
+        g.fillText('KM/H', 50, 126);
+        // RPM right (x1000)
+        g.fillStyle = '#ffd030'; g.font = 'bold 32px monospace';
+        g.fillText((D.rpm / 1000).toFixed(1), 206, 96);
+        g.fillStyle = '#a5afb9'; g.font = 'bold 12px sans-serif';
+        g.fillText('RPM', 206, 126);
+        // Bottom 4 telemetry cells: TC, ABS, TYR, FUEL
+        const cells = [
+          ['TC', D.lc ? String(D.tc) : '-', D.tcA ? '#f59e0b' : '#30d780'],
+          ['ABS', D.lc ? String(D.abs) : '-', D.absA ? '#38bdf8' : '#30c3ff'],
+          ['TYR', D.tyrC + '°', D.tyrCol],
+          ['FUEL', D.fuelL + 'L', D.tank < 18 ? '#ef4444' : '#e2e8f0'],
+        ];
+        for (let i = 0; i < 4; i++) {
+          const cx = 19 + i * 56;
+          g.fillStyle = '#101620'; g.strokeStyle = '#37414e'; g.lineWidth = 1.5;
+          g.fillRect(cx, 170, 50, 62); g.strokeRect(cx, 170, 50, 62);
+          g.fillStyle = '#9aa5b4'; g.font = 'bold 11px sans-serif'; g.textAlign = 'center';
+          g.fillText(cells[i][0], cx + 25, 188);
+          g.fillStyle = cells[i][2]; g.font = 'bold 15px monospace';
+          g.fillText(cells[i][1], cx + 25, 214);
+        }
+      } else if (col === 0 && row === 2) {
+        // Rally Stack Tach + WRC MFD + 3 Aux Dials
+        g.fillStyle = '#0a0c0f'; g.fillRect(0, 0, S, S);
+        vfInstrDrawDialFace(g, 64, 64, 54, 'RPM', 'x1000', ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'], 135, 405, 0.78, true);
+        vfInstrDialNeedle(g, 64, 64, 54, D.rpmFrac, 135, 405, '#e42216', 2.2);
+        // WRC MFD [134..249, 9..119]
+        g.fillStyle = '#060e16'; g.strokeStyle = '#485668'; g.lineWidth = 3;
+        g.fillRect(134, 9, 115, 110); g.strokeRect(134, 9, 115, 110);
+        const rSeg = Math.round(D.rpmFrac * 14);
+        for (let i = 0; i < 14; i++) {
+          g.fillStyle = i < rSeg ? (i < 7 ? '#22e460' : i < 11 ? '#ffc61a' : '#ff2a1e') : '#1c2632';
+          g.fillRect(141 + i * 7.2, 16, 5.5, 10);
+        }
+        g.fillStyle = '#36e8ff'; g.font = 'bold 30px monospace'; g.textAlign = 'left'; g.textBaseline = 'middle';
+        g.fillText(String(D.kmh), 141, 53);
+        g.fillStyle = '#7cbacd'; g.font = 'bold 10px sans-serif';
+        g.fillText('KM/H', 142, 76);
+        g.fillStyle = '#0e1824'; g.strokeStyle = '#ffcc24'; g.lineWidth = 1.8;
+        g.fillRect(202, 36, 40, 42); g.strokeRect(202, 36, 40, 42);
+        g.fillStyle = '#ffd42c'; g.font = 'bold 26px monospace'; g.textAlign = 'center';
+        g.fillText(String(D.gear), 222, 58);
+        // Boost bar
+        g.fillStyle = '#8eacbE'; g.font = 'bold 9px sans-serif'; g.textAlign = 'left';
+        g.fillText('BST', 142, 95);
+        g.fillStyle = '#182432'; g.fillRect(166, 90, 74, 10);
+        g.fillStyle = '#4ef27c'; g.fillRect(166, 90, Math.round(74 * D.boost), 10);
+        g.fillStyle = '#eab308'; g.font = 'bold 10px monospace';
+        g.fillText(D.rpm + ' RPM', 142, 109);
+        // 3 Aux Dials
+        vfInstrDrawDialFace(g, 45, 192, 35, 'TURBO', 'BAR', ['0', '', '1', '', '2', ''], 145, 395, 0.80, false);
+        vfInstrDialNeedle(g, 45, 192, 35, D.boost, 145, 395, '#ff7618', 1.6);
+        vfInstrDrawDialFace(g, 128, 192, 35, 'OIL', 'BAR', ['0', '2', '4', '6', '8'], 145, 395, null, false);
+        vfInstrDialNeedle(g, 128, 192, 35, 0.42 + 0.35 * D.rpmFrac, 145, 395, '#ff7618', 1.6);
+        vfInstrDrawDialFace(g, 211, 192, 35, 'TEMP', '°C', ['50', '', '90', '', '130'], 145, 395, 0.80, false);
+        vfInstrDialNeedle(g, 211, 192, 35, Math.min(1, (D.tyrC - 30) / 100), 145, 395, '#ff7618', 1.6);
+      } else if (col === 3 && row === 2) {
+        // Rally Tripmeter OLED window ONLY [18..238, 17..81] (preserves seeded lower switches!)
+        g.fillStyle = '#080a0c'; g.strokeStyle = '#4a525c'; g.lineWidth = 2;
+        g.fillRect(18, 17, 220, 64); g.strokeRect(18, 17, 220, 64);
+        g.fillStyle = '#ff5426'; g.font = 'bold 21px monospace'; g.textAlign = 'left'; g.textBaseline = 'middle';
+        g.fillText('TRIP ' + D.distKm.toFixed(2) + ' km', 26, 36);
+        g.strokeStyle = '#262c34'; g.lineWidth = 1;
+        g.beginPath(); g.moveTo(24, 52); g.lineTo(232, 52); g.stroke();
+        g.fillStyle = '#ffc62a'; g.font = 'bold 12px monospace';
+        g.fillText('STG ' + D.zTxt, 26, 67);
+        g.fillStyle = '#48e286'; g.textAlign = 'right';
+        g.fillText(D.kmh + ' KM/H', 230, 67);
+      } else if (col === 1 && row === 3) {
+        // Classic Veglia/VDO/Smiths Analog Cluster
+        g.fillStyle = '#0a0b0d'; g.fillRect(0, 0, S, S);
+        vfInstrDrawDialFace(g, 64, 64, 54, 'RPM', 'x1000', ['0', '1', '2', '3', '4', '5', '6', '7', '8'], 135, 405, 0.80, false);
+        // Subtle crisp gear pill inside Tach below hub
+        g.fillStyle = '#141920'; g.strokeStyle = '#38bdf8'; g.lineWidth = 1.2;
+        g.fillRect(54, 75, 20, 17); g.strokeRect(54, 75, 20, 17);
+        g.fillStyle = '#f8fafc'; g.font = 'bold 12px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillText(String(D.gear), 64, 84);
+        vfInstrDialNeedle(g, 64, 64, 54, D.rpmFrac, 135, 405, '#f44418', 2.2);
+        vfInstrDrawDialFace(g, 192, 64, 54, 'KM/H', '', ['0', '40', '80', '120', '160', '200', '240'], 135, 405, null, false);
+        g.fillStyle = '#08090b'; g.strokeStyle = '#5c6068'; g.lineWidth = 1.2;
+        g.fillRect(175, 76, 34, 15); g.strokeRect(175, 76, 34, 15);
+        g.fillStyle = '#ebe8d8'; g.font = 'bold 11px monospace'; g.textAlign = 'center';
+        g.fillText(String(D.kmh).padStart(3, '0'), 192, 84);
+        vfInstrDialNeedle(g, 192, 64, 54, Math.min(1, D.kmh / 240), 135, 405, '#f44418', 2.2);
+        // 3 bottom aux dials
+        vfInstrDrawDialFace(g, 45, 192, 35, 'OIL', 'BAR', ['0', '2', '4', '6', '8'], 150, 390, null, false);
+        vfInstrDialNeedle(g, 45, 192, 35, 0.35 + 0.4 * D.rpmFrac, 150, 390, '#f44418', 1.6);
+        vfInstrDrawDialFace(g, 128, 192, 35, 'WATER', '°C', ['40', '', '80', '', '120'], 150, 390, 0.80, false);
+        vfInstrDialNeedle(g, 128, 192, 35, Math.min(1, Math.max(0.2, (D.tyrC - 20) / 100)), 150, 390, '#f44418', 1.6);
+        vfInstrDrawDialFace(g, 211, 192, 35, 'FUEL', '', ['E', '', '½', '', 'F'], 150, 390, null, false);
+        vfInstrDialNeedle(g, 211, 192, 35, D.tank / 100, 150, 390, '#f44418', 1.6);
+      } else if (col === 2 && row === 2) {
+        // F1 Steering-Wheel LCD (preserves surrounding buttons/rotaries!)
+        g.fillStyle = '#101216'; g.fillRect(54, 19, 148, 16);
+        const lit = Math.round(D.rpmFrac * 15);
+        for (let i = 0; i < 15; i++) {
+          g.fillStyle = i < lit ? (i < 6 ? '#28e16e' : i < 11 ? '#ff2d23' : '#46a5ff') : '#242933';
+          g.beginPath(); g.arc(62 + i * 9.5, 27, 3.6, 0, Math.PI * 2); g.fill();
+        }
+        g.fillStyle = '#08101a'; g.strokeStyle = '#788291'; g.lineWidth = 3;
+        g.fillRect(54, 46, 148, 88); g.strokeRect(54, 46, 148, 88);
+        g.fillStyle = '#ffffff'; g.font = 'bold 28px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        const f1g = (D.gear === 'N' || D.gear === 'R') ? (' ' + D.gear) : ('G' + D.gear);
+        g.fillText(f1g + ' ' + String(D.kmh).padStart(3, ' '), 128, 70);
+        g.fillStyle = '#2de1ff'; g.font = 'bold 12px monospace';
+        g.fillText('RPM ' + (D.rpm / 1000).toFixed(1) + 'k  ' + D.deltaTxt, 128, 98);
+        g.fillStyle = '#ffcd23'; g.font = 'bold 11px monospace';
+        g.fillText('T:' + D.tyrC + '°  F:' + D.fuelL + 'L', 128, 119);
+      }
+    } else {
+      // Aircraft & Helicopter live avionics
+      const F = (typeof VF !== 'undefined' && VF.flug) || {};
+      const spdKmh = VF.flieger
+        ? Math.round((VF.flugTempo || 0) * 3.6 / (100 * TRACK_UNITS_PER_CM))
+        : Math.round(Math.hypot(F.vx || 0, F.vy || 0) * 3.6 / (100 * TRACK_UNITS_PER_CM));
+      const spdKts = Math.round(spdKmh * 0.539957);
+      const altCm = Math.max(0, Math.round((VF.z || 0) / TRACK_UNITS_PER_CM));
+      const gasPct = Math.round(100 * Math.max(0, Math.min(1, VF.heliModell ? (F.collective || 0) : ((F.F && F.F.gasHalt) || F.throttle || 0))));
+      const pit = (VF.pitch || 0) * 57.2958;
+      const rol = (VF.roll || 0);
+      const hdg = ((Math.round(VF.h || 0) % 360) + 360) % 360;
+      const drawHorizon = (cx, cy, w, h) => {
+        g.save();
+        g.beginPath(); g.rect(cx - w / 2, cy - h / 2, w, h); g.clip();
+        g.translate(cx, cy);
+        g.rotate(-rol);
+        const py = Math.max(-h * 0.45, Math.min(h * 0.45, pit * 1.4));
+        g.fillStyle = '#1a66b8'; g.fillRect(-w, -h * 1.5 + py, w * 2, h * 1.5);
+        g.fillStyle = '#764822'; g.fillRect(-w, py, w * 2, h * 1.5);
+        g.strokeStyle = '#ffffff'; g.lineWidth = 2;
+        g.beginPath(); g.moveTo(-w, py); g.lineTo(w, py); g.stroke();
+        g.restore();
+        g.strokeStyle = '#ffa21c'; g.lineWidth = 2;
+        g.beginPath(); g.moveTo(cx - w * 0.25, cy); g.lineTo(cx - 5, cy); g.moveTo(cx + 5, cy); g.lineTo(cx + w * 0.25, cy); g.stroke();
+      };
+      if (col === 2 && row === 2) {
+        // Jet Green Additive HUD (pure black background)
+        g.fillStyle = '#000000'; g.fillRect(0, 0, S, S);
+        g.strokeStyle = '#80ffac'; g.fillStyle = '#80ffac'; g.lineWidth = 2.5;
+        g.beginPath(); g.moveTo(60, 29); g.lineTo(196, 29); g.stroke();
+        g.font = 'bold 11px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillText(String(hdg).padStart(3, '0'), 128, 18);
+        g.save(); g.translate(128, 128); g.rotate(-rol);
+        const py = Math.max(-45, Math.min(45, pit * 1.5));
+        g.beginPath(); g.moveTo(-58, py); g.lineTo(-14, py); g.moveTo(14, py); g.lineTo(58, py); g.stroke();
+        g.restore();
+        g.strokeRect(8, 114, 46, 28); g.font = 'bold 15px monospace';
+        g.fillText(String(spdKmh), 31, 128);
+        g.strokeRect(202, 114, 46, 28);
+        g.fillText(String(altCm), 225, 128);
+        g.font = 'bold 10px monospace';
+        g.fillText('THR ' + gasPct + '%', 128, 228);
+      } else if (col === 3 && row === 2) {
+        // Jet MFD TL=PFD, TR=SYS
+        g.fillStyle = '#08101a'; g.fillRect(4, 4, 120, 120);
+        drawHorizon(64, 58, 74, 72);
+        g.fillStyle = '#48f58a'; g.font = 'bold 10px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillText('HDG ' + String(hdg).padStart(3, '0'), 64, 13);
+        g.fillStyle = '#080c12'; g.fillRect(6, 50, 22, 16); g.fillRect(100, 50, 22, 16);
+        g.fillStyle = '#48f58a'; g.font = 'bold 9px monospace';
+        g.fillText(String(spdKmh), 17, 58); g.fillText(String(altCm), 111, 58);
+        g.fillStyle = '#0a161a'; g.fillRect(136, 98, 112, 22);
+        g.fillStyle = '#ffd238'; g.font = 'bold 10px monospace';
+        g.fillText('THR ' + gasPct + '%  ALT ' + altCm, 192, 109);
+      } else if (col === 2 && row === 3) {
+        // H135 Helionix TL=FND
+        g.fillStyle = '#081018'; g.fillRect(4, 4, 120, 120);
+        drawHorizon(64, 46, 74, 54);
+        g.fillStyle = '#48e4ff'; g.font = 'bold 10px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillText('FND  HDG ' + String(hdg).padStart(3, '0'), 64, 11);
+        g.fillStyle = '#060c12'; g.fillRect(6, 39, 21, 15); g.fillRect(101, 39, 21, 15);
+        g.fillStyle = '#48f588'; g.font = 'bold 9px monospace';
+        g.fillText(String(spdKmh), 16, 46); g.fillText(String(altCm), 111, 46);
+        g.fillStyle = '#0a141c'; g.fillRect(6, 78, 116, 42);
+        g.fillStyle = '#48f588'; g.font = 'bold 10px monospace'; g.textAlign = 'left';
+        g.fillText('COL ' + gasPct + '%  NR 100%', 12, 92);
+        g.fillStyle = '#ffd434';
+        g.fillText('ALT ' + altCm + 'cm  ' + spdKmh + 'km/h', 12, 108);
+      } else if (col === 0 && row === 2) {
+        // P-51D 6-pack
+        vfInstrDialNeedle(g, 44, 46, 36, Math.min(1, spdKmh / 220), 135, 405, '#f8f6ec', 1.7);
+        drawHorizon(128, 46, 62, 62);
+        vfInstrDialNeedle(g, 212, 46, 36, (altCm % 1000) / 1000, -90, 270, '#f8f6ec', 1.7);
+        vfInstrDialNeedle(g, 44, 136, 36, gasPct / 100, 135, 405, '#f8f6ec', 1.7);
+        vfInstrDialNeedle(g, 128, 136, 36, Math.min(1, 0.2 + gasPct * 0.008), 135, 405, '#f8f6ec', 1.7);
+      } else if (col === 0 && row === 3) {
+        // Extra-330SC 2x2 dials
+        vfInstrDialNeedle(g, 64, 64, 52, Math.min(1, spdKts / 180), 135, 405, '#f8f6ec', 2.0);
+        vfInstrDialNeedle(g, 192, 64, 52, Math.max(0, Math.min(1, 0.5 + pit / 90)), 135, 405, '#f8f6ec', 2.0);
+        vfInstrDialNeedle(g, 64, 192, 52, (altCm % 1000) / 1000, -90, 270, '#f8f6ec', 2.0);
+        vfInstrDialNeedle(g, 192, 192, 52, gasPct / 100, 135, 405, '#f8f6ec', 2.0);
+      } else if (col === 1 && row === 3) {
+        // Trainer 2x2 cream dials
+        vfInstrDialNeedle(g, 64, 64, 52, Math.min(1, spdKts / 120), 135, 405, '#d02218', 2.0);
+        vfInstrDialNeedle(g, 192, 64, 52, hdg / 360, -90, 270, '#d02218', 2.0);
+        vfInstrDialNeedle(g, 64, 192, 52, gasPct / 100, 135, 405, '#d02218', 2.0);
+        vfInstrDialNeedle(g, 192, 192, 52, (altCm % 1000) / 1000, -90, 270, '#d02218', 2.0);
+      }
+    }
+  }
+
+  function vfCockpitInstrTex(gl, C) {
+    if (!gl || !C || !C.meta) return null;
+    const url = C.meta.atlas || 'img/autos/vr_cockpit_atlas.webp';
+    const aircraft = url.indexOf('aircraft') >= 0;
+    const E = vfInstrEntry(gl, url);
+    if (!E.ready) return null;
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    if (!E.seeded) {
+      gl.bindTexture(gl.TEXTURE_2D, E.tex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, E.baseCv);
+      E.seeded = true;
+      E.lastAt = 0;
+      E.tileKey = Object.create(null);
+    }
+    const now = performance.now();
+    if (E.lastAt && now - E.lastAt < 40) return E.tex;
+    E.lastAt = now;
+    const D = aircraft ? null : vfInstrCarData();
+    const tiles = aircraft
+      ? [[0, 2], [2, 2], [3, 2], [0, 3], [1, 3], [2, 3]]
+      : [[1, 2], [0, 2], [3, 2], [1, 3], [2, 2]];
+    const key = aircraft
+      ? [Math.round(VF.z || 0), Math.round(VF.flugTempo || 0), Math.round((VF.pitch || 0) * 20), Math.round((VF.roll || 0) * 20), Math.round(VF.h || 0), Math.round(((VF.flug && VF.flug.collective) || 0) * 100)].join('|')
+      : [D.kmh, D.gear, Math.round(D.rpmFrac * 40), D.tyrC, D.fuelL, D.tc, D.abs, Math.round(D.distKm * 100), D.zTxt, D.deltaTxt].join('|');
+    gl.bindTexture(gl.TEXTURE_2D, E.tex);
+    for (let i = 0; i < tiles.length; i++) {
+      const col = tiles[i][0], row = tiles[i][1], tk = col + ',' + row;
+      if (E.tileKey[tk] === key) continue;
+      E.tileKey[tk] = key;
+      vfInstrDrawTile(E, col, row, aircraft, D);
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, col * VF_INSTR_TILE, row * VF_INSTR_TILE, gl.RGBA, gl.UNSIGNED_BYTE, E.tileCv);
+    }
+    return E.tex;
+  }
+
   // ---- Blender VR-Cockpit (img/autos/<id>/cockpit.bin + shared atlas) ---------------------------
   const vfVrAtlasCache = new WeakMap();
 
@@ -72396,6 +73014,8 @@
     }
     const rpmFrac = (physEngine && physEngine.state && physEngine.state.rpmFrac) || 0;
     const cs = (typeof VF !== 'undefined' && VF.ckSpiegel && VF.ckSpiegel.slots) || null;
+    const u3 = typeof VF !== 'undefined' && !!VF.u3;
+    const dynTex = vfCockpitInstrTex(gl, C);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindBuffer(gl.ARRAY_BUFFER, C.vbo);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, C.ibo);
@@ -72405,7 +73025,8 @@
     for (let i = 0; i < teile.length; i++) {
       const t = teile[i];
       const e0 = t.ecke0 || 0;
-      let tx = (t.tex && C.texMap && C.texMap[t.tex]) ? C.texMap[t.tex] : C.tex;
+      const useDyn = !t.tex && (t.rolle === 'cockpit_emissive' || t.rolle === 'cockpit_hud' || t.rolle === 'cockpit_shift');
+      let tx = (t.tex && C.texMap && C.texMap[t.tex]) ? C.texMap[t.tex] : (useDyn && dynTex ? dynTex : C.tex);
       let emis = t.rolle === 'cockpit_hud' ? 1.15
         : t.rolle === 'cockpit_shift' ? (rpmFrac > 0.78 ? 1.8 : 0.12) : 0;
       let tint = t.rolle === 'cockpit_shift' && rpmFrac > 0.90 ? [1.0, 0.25, 0.12]
@@ -72414,17 +73035,17 @@
       let am = 0, hell = 1;
       const isHud = t.rolle === 'cockpit_hud';
       if (t.rolle === 'cockpit_emissive') {
-        emis = 0.0; am = 1; hell = 0; tint = [0.90, 0.93, 0.96]; klar = 0.03;
+        emis = 0.0; am = 1; hell = 0; tint = u3 ? [0.66, 0.68, 0.70] : [0.96, 0.98, 1.0]; klar = 0.03;
       } else if (t.rolle === 'spiegel_l' || t.rolle === 'spiegel_r' || t.rolle === 'spiegel_m') {
         const sk = t.rolle === 'spiegel_l' ? 'L' : t.rolle === 'spiegel_r' ? 'R' : 'M';
         const S = cs && cs[sk];
         if (S && S.ready && S.tex) {
-          tx = S.tex; emis = 0.0; am = 1; hell = 0; tint = [0.95, 0.98, 1.0]; klar = 0.04;
+          tx = S.tex; emis = 0.0; am = 1; hell = 0; tint = u3 ? [0.65, 0.67, 0.69] : [0.96, 0.98, 1.0]; klar = 0.04;
         } else {
           emis = 0.0; am = 0; hell = 1; tint = [0.16, 0.20, 0.24]; klar = 0.04;
         }
       } else if (isHud) {
-        am = 1; hell = 0; klar = 0.0;
+        am = 1; hell = 0; klar = 0.0; tint = u3 ? [0.72, 0.76, 0.72] : VF_WEISS;
       }
       if (lastTex !== tx) { gl.bindTexture(gl.TEXTURE_2D, tx); lastTex = tx; }
       gl.vertexAttribPointer(T.ap, 3, gl.FLOAT, false, 32, e0 * 32);
@@ -77344,22 +77965,41 @@
   // ==================================================================================================
   // STRECKENLICHT: STRAHLER AN DER FAHRERBOX UND AN DER STRECKE (Gnen54, 24.12.2026, WIP)
   // ==================================================================================================
-  // BESTELLT (Gnen54, 24.12.2026): "bei dem Gravel Park an der Serviceposition des Fahrers einen Strahler, der den Bereich der Servicebox
-  // beleuchten wuerde" und "auf der Strecke verteilt eine Beleuchtung. Nicht zu grell, einfach nur dezent".
+  // BESTELLT (Gnen54, 24.12.2026): "bei dem InDeQ-Ring und bei dem Gravel Park an der Serviceposition des Fahrers einen Strahler ...
+  // der den Bereich der Servicebox beleuchten wuerde" und "auf der Strecke verteilt eine Beleuchtung. Nicht zu grell, einfach nur dezent".
   //
   // Nur abends und nachts (vfU3Dunkel). Das Licht steckt im freien Alphakanal der Bodenkarte (vfU3KarteMalen, 60r): sie wird nur neu gemalt,
   // wenn die Kamera weiterzieht, und alle Werkstoffe lesen sie ohnehin (karte(), klB). Es kostet also keinen Texturzugriff und keine
   // Lampenschleife je Bildpunkt; Autos und Bauten im Lichtkreis werden mit beleuchtet. Der alte Shader (AR, VR) hat kein Streckenlicht.
   //
-  // strahler: Fahrerbox [x, y] = Mitte des Lichts, fuss [x, y] und h0 = Ort und Hoehe an der Hauswand, wand = Richtung von ihr weg.
-  // masten (Laternen, hier leer): [x, y, Richtung zur Bahn, Abstand der Lichtmitte]. Alle Masten stehen neben Fahrbahn und Boxengasse und
-  // sind nur Anzeige (kein Stosskasten).
+  // strahler: Fahrerbox [x, y] = Mitte des Lichts, fuss [x, y] und h0 = Ort und Hoehe an der Hauswand, wand = Richtung von ihr weg. masten: [x, y, Richtung zur Bahn, Abstand der
+  // Lichtmitte]. 24.12.2026 GEMELDET (Gnen54): "Die stehen mitten auf den Curbs ... muessen hinter die Curbs", "ein bisschen weniger Helligkeit":
+  // aussen neben der Platte, innen nur auf Rasen, mindestens 5 Einheiten von Asphalt, Curbs und Banden; kraft 1,7 -> 1,2.
+  // Die Masten stehen neben Fahrbahn und Boxengasse und sind nur Anzeige (kein Stosskasten).
   const VF_STRLICHT = {
     farbe: [1.0, 0.84, 0.60], kraft: 1.2,        // Lichtfarbe und Helligkeit bei Alpha 1 (linear, Mittagssonne = 1,1)
     mast: { hoch: 8.5, arm: 2.2, hell: 0.30, quer: 26, laengs: 31 },
     box: { hell: 0.80, rad: 18 },
+    kranz: { hoch: 25, stahl: [0.52, 0.54, 0.57] },
     fluter: { hoch: 19, holz: [0.33, 0.23, 0.14] },
     strecken: {
+      toerner3steil: {
+        strahler: { licht: [37.7, -36.5], fuss: [37.7, -30.34], h0: 4.9, wand: [0, -1] },
+        // 24.12.2026 BESTELLT (Gnen54): "einen Mast und oben dann eine Aufgabelung von 4 bis 6 Einzelflutern ... saubere Kombination. Mir sind
+        // das eigentlich zu viele Masten. Direkt an der Strecke." Sechs hohe Stahlmasten mit je sechs Flutern statt 29 Laternen, abgesetzt von
+        // der Bahn (Rasen innen oder neben der Platte); farbe: neutraler als am Gravel Park.
+        // 24.12.2026 BESTELLT (Gnen54): "entweder reduzieren wir die Strahler auf 4 Stueck oder wir nehmen weniger Masten": vier Fluter je Mast,
+        // Lichtkreise neu verteilt. GEMELDET (Gnen54): "in der neuen Version zu hell", "optimal ausgeleuchtet muss es gar nicht sein ...
+        // ein bisschen dunklere Stellen, das ist vielleicht der Reiz": kleinere Kreise, dazwischen dunkel ("der Wechsel zwischen Licht und Schatten").
+        masten: [], kranz: true, farbe: [1.0, 0.93, 0.80],
+        fluter: [
+          { x: -109, y: 12, ziele: [[-151, -24, 22, 31, 0.29], [-152, 31, 22, 31, 0.29], [-126, -65, 22, 24, 0.28], [-120, 68, 22, 27, 0.29]] },
+          { x: 58, y: -97, ziele: [[130, -64, 22, 31, 0.26], [26, -66, 22, 31, 0.26], [79, -68, 22, 31, 0.25], [-28, -69, 22, 31, 0.27]] },
+          { x: 180, y: 4, ziele: [[152, -23, 22, 24, 0.25], [151, 22, 22, 25, 0.25], [101, -5, 22, 31, 0.27], [138, 71, 22, 31, 0.26]] },
+          { x: 80, y: 86, ziele: [[100, 49, 22, 31, 0.26], [64, 26, 22, 26, 0.22], [-6, 76, 22, 30, 0.26], [47, 67, 22, 28, 0.26]] },
+          { x: 1, y: 44, ziele: [[-62, 63, 22, 31, 0.29], [50, -26, 22, 30, 0.26], [-31, 24, 22, 30, 0.25], [19, 29, 22, 31, 0.22]] },
+          { x: -86, y: -37, ziele: [[-77, 3, 20, 31, 0.26], [0, -10, 22, 27, 0.26], [-46, -27, 21, 26, 0.25], [-80, -69, 22, 31, 0.26]] },
+        ] },
       // 24.12.2026 BESTELLT (Gnen54): "da passen die Laternen nicht zu diesem rustikalen Ambiente ... so drei, vier Masten, wo Strahler
       // dranhaengen. So simple, brutale Strahler." Vier hohe Holzmasten auf den Rasenflaechen, je Kopf ein Ziel
       // [x, y, Halbachse quer, laengs, Staerke]; an der Fahrerbox ein kleiner einzelner
@@ -77382,7 +78022,7 @@
   // GLSL: Beitrag des Streckenlichts; oben = Anteil der Flaeche, der nach oben zeigt (0..1). klB setzt karte().
   function vfStrLichtGlsl(oben) {
     if (!vfU3Dunkel()) return '';
-    const C = VF_STRLICHT, f = C.farbe.map((x) => (x * C.kraft).toFixed(4)).join(', ');
+    const C = VF_STRLICHT, S = C.strecken[VF.freiId || vfFreiWahl()], f = ((S && S.farbe) || C.farbe).map((x) => (x * C.kraft).toFixed(4)).join(', ');
     return ' + vec3(' + f + ') * (klB * ' + (oben ? '(0.35 + 0.65 * ' + oben + ')' : '1.0') + ')';
   }
   function vfStrLichtDa() { return !!(VF.freiId && VF_STRLICHT.strecken[VF.freiId] && vfU3Dunkel()); }
@@ -77462,8 +78102,38 @@
         punkte.push(v(0.6));
       });
     };
-    for (const F of S.fluter || []) plump(F.x, F.y, boden(F.x, F.y), VF_STRLICHT.fluter.hoch, F.ziele);
-    // Strahler der Fahrerbox: kleiner Kasten an der Hauswand.
+    // Mobiler Flutlichtmast: schlanker Teleskopmast auf einem Anhaenger, oben gegabelt, zwei Traversen mit je zwei Flutern, jeder zu seinem Ziel geneigt.
+    const kranz = (x, y, y0, ziele) => {
+      const K = VF_STRLICHT.kranz, H = y0 + K.hoch, st = K.stahl, AX = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+      let sx = 0, sy = 0; for (const z of ziele) { const d = Math.hypot(z[0] - x, z[1] - y) || 1; sx += (z[0] - x) / d; sy += (z[1] - y) / d; }
+      const sl = Math.hypot(sx, sy), fx = sl > 0.05 ? sx / sl : 1, fy = sl > 0.05 ? sy / sl : 0, rx = -fy, ry = fx, R = [rx, 0, ry], F = [fx, 0, fy];
+      // 24.12.2026 BESTELLT (Gnen54): "damit sich keiner wundert, warum tagsueber die Flutlichtmasten nicht stehen ... unten eine Box, dass das
+      // aussieht wie mobile Masten": Anhaenger mit Stromaggregat, Raedern, Deichsel und vier Abstuetzungen (l laengs = R, q quer = F).
+      const P = (l, h, q) => [x + rx * l + fx * q, y0 + h, y + ry * l + fy * q], V = [R, AX[1], F], dunkel = [0.13, 0.13, 0.14], gelb = [0.86, 0.60, 0.08];
+      klotz(a, P(0, 0.62, 0), V, [2.5, 0.12, 1.15], dunkel);                                              // Rahmen
+      klotz(a, P(0, 1.75, 0), V, [2.2, 1.0, 1.05], gelb); klotz(a, P(0, 2.80, 0), V, [2.3, 0.07, 1.15], dunkel);   // Aggregathaube, Deckel
+      for (const q of [-1, 1]) {
+        for (let k = 0; k < 4; k++) klotz(a, P(-1.15, 1.35 + k * 0.27, q * 1.06), V, [0.7, 0.07, 0.03], dunkel);   // Lueftungsgitter
+        klotz(a, P(0.95, 1.75, q * 1.06), V, [0.75, 0.72, 0.02], [0.74, 0.51, 0.07]);                      // Wartungsklappe
+        for (let k = 0; k < 4; k++) { const g = k * Math.PI / 8, c = Math.cos(g), n = Math.sin(g); klotz(a, P(0, 0.58, q * 1.35), [[rx * c, n, ry * c], [-rx * n, c, -ry * n], F], [0.58, 0.24, 0.17], dunkel); }
+        klotz(a, P(0, 0.58, q * 1.54), V, [0.2, 0.2, 0.03], st);                                          // Nabe
+        for (const l of [-1, 1]) { klotz(a, P(l * 2.3, 0.62, q * 1.65), V, [0.1, 0.1, 0.6], st); klotz(a, P(l * 2.3, 0.33, q * 2.2), V, [0.09, 0.4, 0.09], st); klotz(a, P(l * 2.3, 0.02, q * 2.2), V, [0.32, 0.06, 0.32], dunkel); }
+      }
+      klotz(a, P(3.3, 0.62, 0), V, [0.9, 0.09, 0.09], st); klotz(a, P(4.1, 0.38, 0), V, [0.07, 0.36, 0.07], st);   // Deichsel, Stuetzrad
+      for (let k = 0; k < 3; k++) klotz(a, [x, y0 + (K.hoch - 3.4) * (k + 0.5) / 3, y], [R, AX[1], F], [0.34 - k * 0.07, (K.hoch - 3.4) / 6, 0.34 - k * 0.07], st);
+      for (const q of [-1, 1]) { const g = Math.atan2(1.9, 3.4), c = Math.cos(g), n = Math.sin(g) * q; klotz(a, [x + rx * q * 0.95, H - 1.7, y + ry * q * 0.95], [[rx * c, -n, ry * c], [rx * n, c, ry * n], F], [0.13, 1.95, 0.13], st); }
+      for (const h of [H, H - 1.9]) klotz(a, [x, h, y], [R, AX[1], F], [2.1, 0.12, 0.12], st);
+      const nach = ziele.map((z) => ({ z, w: Math.atan2((z[0] - x) * rx + (z[1] - y) * ry, (z[0] - x) * fx + (z[1] - y) * fy) })).sort((p, q) => p.w - q.w);
+      nach.forEach(({ z }, i) => {
+        const q = (Math.floor(i / 2) - (Math.ceil(ziele.length / 2) - 1) / 2) * 2.4, h = H - (i % 2) * 1.9, d = Math.hypot(z[0] - x, z[1] - y) || 1, dx = (z[0] - x) / d, dy = (z[1] - y) / d;
+        const w = Math.min(1.2, Math.atan2(h, d)), c = Math.cos(w), s = Math.sin(w), D = [dx * c, -s, dy * c], Q = [-dy, 0, dx], O = [dx * s, c, dy * s];
+        const m = [x + rx * q + D[0] * 0.55, h + D[1] * 0.55, y + ry * q + D[2] * 0.55], v = (t) => [m[0] + D[0] * t, m[1] + D[1] * t, m[2] + D[2] * t];
+        klotz(a, m, [Q, O, D], [0.85, 0.62, 0.26], [0.20, 0.21, 0.23]); klotz(glas, v(0.28), [Q, O, D], [0.74, 0.51, 0.04], [1.0, 0.97, 0.90]);
+        punkte.push(v(0.4));
+      });
+    };
+    for (const F of S.fluter || []) if (S.kranz) kranz(F.x, F.y, boden(F.x, F.y), F.ziele); else plump(F.x, F.y, boden(F.x, F.y), VF_STRLICHT.fluter.hoch, F.ziele);
+    // Strahler der Fahrerbox: kleiner Kasten an der Hauswand (24.12.2026: am InDeQ-Ring wie am Gravel Park).
     const T = S.strahler, [wx, wy] = T.wand, [x, y] = T.fuss, dx = T.licht[0] - x, dy = T.licht[1] - y, d = Math.hypot(dx, dy) || 1, w = Math.atan2(T.h0, d), c = Math.cos(w), s = Math.sin(w);
     const D = [dx / d * c, -s, dy / d * c], Q = [-dy / d, 0, dx / d], O = [dx / d * s, c, dy / d * s], m = [x + wx * 0.42, T.h0, y + wy * 0.42], v = (t) => [m[0] + D[0] * t, m[1] + D[1] * t, m[2] + D[2] * t];
     klotz(a, [x + wx * 0.15, T.h0 + 0.03, y + wy * 0.15], [[-wy, 0, wx], [0, 1, 0], [wx, 0, wy]], [0.09, 0.09, 0.22], [0.3, 0.3, 0.32]);   // Wandhalter
@@ -81537,10 +82207,10 @@
   // Wie vfU3AutoProg (60s-ultra-auto.js), ohne Staubrauschen auf dem Lack; Quality mit Umgebungskarte und Selbstschatten (5 Zugriffe), Performance ohne beides.
   function vfU3AutoProgL(gl) {
     const S = vfU3Stufe(), NL = String.fromCharCode(10), lod = !!gl.getExtension('EXT_shader_texture_lod'), n3 = vec3Text, q = S > 1, zi = !q && !!vfU3Raum(); gl.getExtension('OES_standard_derivatives');
-    const vs = 'attribute vec3 p; attribute vec3 n; attribute vec2 uv; uniform mat4 m; uniform mat4 w; uniform mat3 nm;' + (q ? ' uniform mat4 schM; varying vec3 vsp;' : '') + ' varying vec2 vuv; varying vec3 vn; varying vec3 vw; varying float vy;'
-      + 'void main(){ vec4 q = w * vec4(p, 1.0); gl_Position = m * q; vuv = uv; vn = nm * n; vw = q.xyz; vy = p.y;' + (q ? ' vec3 g = vn * inversesqrt(dot(vn, vn) + 1e-12); vsp = (schM * vec4(q.xyz + g * 0.09, 1.0)).xyz * 0.5 + 0.5;' : '') + ' }';
-    const fs = 'varying vec2 vuv; varying vec3 vn; varying vec3 vw; varying float vy; uniform vec3 auge;' + vfU3Glsl() + vfU3StrahlGlsl() + vfU3KarteGlsl() + VF_U3_GLANZ_GLSL
-      + 'uniform sampler2D tx; uniform vec3 tint; uniform float emis; uniform float alpha; uniform float am; uniform float licht; uniform float klar; uniform float glas; uniform float lack; uniform float dreck; uniform float nass; uniform float haubeNah; uniform float bodenY; uniform vec3 bodF; uniform float spbPass;'
+    const vs = 'attribute vec3 p; attribute vec3 n; attribute vec2 uv; uniform mat4 m; uniform mat4 w; uniform mat3 nm;' + (q ? ' uniform mat4 schM; varying vec3 vsp;' : '') + ' varying vec2 vuv; varying vec3 vn; varying vec3 vw; varying vec3 vlp; varying float vy;'
+      + 'void main(){ vec4 q = w * vec4(p, 1.0); gl_Position = m * q; vuv = uv; vn = nm * n; vw = q.xyz; vlp = p; vy = p.y;' + (q ? ' vec3 g = vn * inversesqrt(dot(vn, vn) + 1e-12); vsp = (schM * vec4(q.xyz + g * 0.09, 1.0)).xyz * 0.5 + 0.5;' : '') + ' }';
+    const fs = 'varying vec2 vuv; varying vec3 vn; varying vec3 vw; varying vec3 vlp; varying float vy; uniform vec3 auge;' + vfU3Glsl() + vfU3StrahlGlsl() + vfU3KarteGlsl() + VF_U3_GLANZ_GLSL
+      + 'uniform sampler2D tx; uniform vec3 tint; uniform float emis; uniform float alpha; uniform float am; uniform float licht; uniform float klar; uniform float glas; uniform float lack; uniform float dreck; uniform float nass; uniform float haubeNah; uniform float bodenY; uniform vec3 bodF; uniform vec4 uVrCut; uniform float spbPass;'
       + (q ? 'varying vec3 vsp; uniform sampler2D sch; uniform float schatt; uniform vec2 schG; uniform samplerCube umw; uniform float umwAn;'
         + 'float hol(vec2 u){ return dot(' + (lod ? 'texture2DLodEXT(sch, u, 0.0)' : 'texture2D(sch, u)') + ', vec4(1.0, 0.003921569, 0.0000153787, 0.0000000603086)); }'
         // Selbstschatten: Fenster von zwei Texeln ueber 3 x 3 Vergleichen, stufenlos gewichtet. Ohne Zufall, denn hier mittelt nichts ueber die Zeit.
@@ -81549,7 +82219,7 @@
         + ' return dot(h, z) * 0.25; }' : '')
       + (zi ? vfU3ZimmerGlsl(vfU3Dunkel()) : vfU3RundumGlsl() + 'vec3 matt(vec3 h){ return mix(vec3(dot(h, vec3(0.2126, 0.7152, 0.0722))), h, 0.55); }') + 'vec3 umgeb(vec3 r, float ra, vec3 un){ ' + (q ? 'if (umwAn > 0.5) { vec3 c = vonBild(' + (lod ? 'textureCubeLodEXT(umw, r, max(0.0, log2(ra * ra * 300.0)))' : 'textureCube(umw, r, max(0.0, log2(ra * ra * 300.0) - 1.0))') + '.rgb); return mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, 0.72); } ' : '')
       + 'return mix(un * (1.0 - 0.85 * smoothstep(0.04, 0.35, -r.y)), ' + (zi ? 'zimmerIn(vw, r, ra, 1.0)' : 'matt(rundum(r.y, 1.5))') + ', smoothstep(-0.10, 0.10, r.y)); }'
-      + 'void main(){ vec4 t = texture2D(tx, vuv, haubeNah > 0.5 ? -0.55 : 0.0); vec3 V = auge - vw; float w = length(V); V /= w; float opak = step(1.5, am), amK = clamp(am * (1.0 - opak), 0.0, 1.0), a = mix(alpha, alpha * t.a, amK);'
+      + 'void main(){ if (uVrCut.w > 0.5 && vlp.y > uVrCut.y && vlp.z > uVrCut.x && vlp.z < uVrCut.z) discard; vec4 t = texture2D(tx, vuv, haubeNah > 0.5 ? -0.55 : 0.0); vec3 V = auge - vw; float w = length(V); V /= w; float opak = step(1.5, am), amK = clamp(am * (1.0 - opak), 0.0, 1.0), a = mix(alpha, alpha * t.a, amK);'
       + ' if (licht < 0.5) { gl_FragColor = vec4(raus(lin(t.rgb) * tint * 1.6), a); return; }'
       + ' vec3 N = normalize(vn), gn = cross(dFdx(vw), dFdy(vw)); if (dot(N, gn) * dot(gn, V) < 0.0) N = -N;'
       + ' vec3 tb = mix(t.rgb, vec3(min(dot(t.rgb, vec3(0.299, 0.587, 0.114)) * 1.7, 0.62)), lack); float gum = 1.0 - smoothstep(0.045, 0.07, klar), lk = smoothstep(0.30, 0.50, klar), gl2 = clamp((klar - 0.5) * 2.5, 0.0, 1.0);'
@@ -106262,7 +106932,7 @@
     m4gt3:     { bau: 'R6', liter: 3.0, bohrung: 84, hub: 90, leerlauf: 1300, begrenzer: 7200, lader: 1.1, auspuff: 'renn', knallen: 0.61, rohr: 1.6, groesse: 1.08, ungleich: 0.3, sammel: [0.32, 0.72], rau: 10, schub: 11, anstieg: 5, farbe: [-9, -9, -3, 6.5, 6, -8.5, -9.5, -6.5, -16, -18, -18, -18], autos: ['bmwm4gt3'] },
     mustang:   { bau: 'V8', liter: 5.4, bohrung: 94, hub: 97.4, leerlauf: 1200, begrenzer: 7000, auspuff: 'kernig', knallen: 0.57, rohr: 1.5, enden: 2, farbe: 'voll' },
     mustang2v: { bau: 'V8', liter: 5.4, bohrung: 94, hub: 97.4, leerlauf: 1200, begrenzer: 8340, auspuff: 'kurz', knallen: 0.55, ansaugen: 0.35, rohr: 0.9, groesse: 1.12, ungleich: 0.175, bankweg: 1.2, rau: 10, schub: 9, anstieg: 5, leer: 14, farbe: [9, 9, 9, 2.5, -11, 3.5, -4, -9.5, -9.5, -10, -13, -18] },
-    c6r:       { bau: 'V8', liter: 7.0, bohrung: 104.8, hub: 101.6, leerlauf: 1100, begrenzer: 7200, auspuff: 'kurz', knallen: 0.57, mechanik: 0.2, rohr: 0.7, groesse: 1.25, ungleich: 0.18, bankweg: 2.6, rau: 2.4, schub: 7, anstieg: 5, leer: 13, farbe: [8, 9, 6.5, 1, -5, 0.5, 1.5, -4, -8, -11, -14, -16], autos: ['corvettec6r'] },
+    c6r:       { bau: 'V8', liter: 7.0, bohrung: 104.8, hub: 101.6, leerlauf: 1100, begrenzer: 7200, auspuff: 'offen', knallen: 0.57, mechanik: 0.2, rohr: 1.2, groesse: 1.22, ungleich: 0.24, bankweg: 2.5, rau: 6.5, schub: 7, anstieg: 5, leer: 13, farbe: [9, 9, 8.5, -3.5, 2.5, -4, -6.5, -12, -16, -18, -18, -18], autos: ['corvettec6r'] },
     c5r:       { bau: 'V8', liter: 7.0, bohrung: 104.8, hub: 101.6, leerlauf: 1050, begrenzer: 6800, auspuff: 'offen', knallen: 0.59, mechanik: 0.2, rohr: 1.7, groesse: 1.15, ungleich: 0.3, bankweg: 2.4, rau: 3.3, schub: 6, anstieg: 4, leer: 13, farbe: [-0.5, 0, 1.5, -3.5, 2.5, 1.5, -0.5, -9, -10.5, -10.5, -10.5, -10.5] },
     z06gt3r:   { bau: 'V8-flach', liter: 5.5, bohrung: 104.3, hub: 80, leerlauf: 1300, begrenzer: 8600, auspuff: 'renn', knallen: 0.67, ansaugen: 0.3, rohr: 1.2, farbe: 'scharf' },
     amggt3:    { bau: 'V8', folge: 'ABAABABB', liter: 6.2, bohrung: 102.2, hub: 94.6, leerlauf: 1200, begrenzer: 7700, auspuff: 'renn', knallen: 0.6, rohr: 1.1, groesse: 1.15, farbe: 'rund' },
@@ -106277,9 +106947,9 @@
     impalanascar: { bau: 'V8-X', liter: 5.86, bohrung: 106.3, hub: 82.5, leerlauf: 1000, begrenzer: 9800, auspuff: 'offen', knallen: 0.63, nocken: 'renn', ansaugen: 0.3, mechanik: 0.2, rohr: 1.8, groesse: 1.0, unrund: 0.6, farbe: 'voll' },
     // Historische Rennwagen
     gt40:      { bau: 'V8', folge: 'ABABABAB', liter: 4.7, bohrung: 101.6, hub: 72.9, leerlauf: 900, begrenzer: 6500, auspuff: 'offen', knallen: 0.54, ansaugen: 0.4, mechanik: 0.4, rohr: 0.9, kruemmer: 0.95, ungleich: 0.006, unrund: 0.7, groesse: 1.1, bankweg: 0.3, rau: 4.1, schub: 6, anstieg: 7, leer: 14, farbe: [-6, -6, -6, 4.5, -10.5, 9, 2, -1, -1.5, -3, 0.5, -10.5] },   // ueber Kreuz gefuehrte Kruemmer
-    lolat70:   { bau: 'V8', folge: 'ABBABAAB', liter: 5.0, bohrung: 101.6, hub: 76.2, leerlauf: 1000, begrenzer: 7000, auspuff: 'kurz', knallen: 0.59, ansaugen: 0.5, mechanik: 0.4, rohr: 0.6, ungleich: 0.14, unrund: 0.65, bankweg: 2.2, rau: 2.6, schub: 7, anstieg: 6, leer: 13, farbe: [6, 8.5, 7, 2.5, -4, 1.5, 2, -3, -7, -10, -13, -16], autos: ['lolat70'] },
-    porsche917k: { name: 'Porsche 917K (4,5 l B12)', bau: 'V12', liter: 4.5, bohrung: 85, hub: 66, leerlauf: 1800, begrenzer: 8600, auspuff: 'offen', knallen: 0.65, ansaugen: 0.55, mechanik: 0.75, rohr: 0.55, groesse: 0.86, ungleich: 0.04, unrund: 0.55, bankweg: 0.6, rau: 2.4, schub: 8, anstieg: 7, leer: 14, fern: 0.7, farbe: [-3, 1, 4.5, 3, -1, 2.5, 5.5, 4, 2, -2, -6, -12], autos: ['porsche917k'] },
-    ferrari512bb: { name: 'Ferrari 512 BB LM (4,9 l B12)', bau: 'V12', liter: 4.94, bohrung: 82, hub: 78, leerlauf: 1400, begrenzer: 7400, auspuff: 'renn', knallen: 0.58, ansaugen: 0.5, mechanik: 0.35, rohr: 1.35, groesse: 1.04, ungleich: 0.02, unrund: 0.45, bankweg: 0.4, rau: 1.4, schub: 9, anstieg: 7, leer: 15, fern: 0.8, farbe: [1, 4, 5, 2, -2, 3.5, 6, 3.5, 1, -3, -7, -13], autos: ['ferrari512bb'] },
+    lolat70:   { bau: 'V8', folge: 'ABBABAAB', liter: 5.0, bohrung: 101.6, hub: 76.2, leerlauf: 1000, begrenzer: 7000, auspuff: 'offen', knallen: 0.59, ansaugen: 0.55, mechanik: 0.4, kruemmer: 0.78, rohr: 0.75, groesse: 1.12, ungleich: 0.22, unrund: 0.7, bankweg: 2.0, rau: 5.8, schub: 7, anstieg: 6, leer: 14, farbe: [7, 4.5, 9, 2, -6.5, 3, -4.5, -10.5, -14.5, -17, -18, -18], autos: ['lolat70'] },
+    porsche917k: { name: 'Porsche 917K (4,5 l B12)', bau: 'V12', liter: 4.5, bohrung: 85, hub: 66, leerlauf: 1800, begrenzer: 8600, auspuff: 'offen', knallen: 0.65, ansaugen: 0.55, mechanik: 0.65, kruemmer: 0.48, rohr: 0.65, groesse: 0.94, ungleich: 0.09, unrund: 0.55, bankweg: 0.8, rau: 5.5, schub: 8, anstieg: 8, leer: 15, fern: 0.7, farbe: [-4, 1, 6.5, 3.5, -8.5, 6, 1.5, -6.5, -12, -15, -17, -18], autos: ['porsche917k'] },
+    ferrari512bb: { name: 'Ferrari 512 BB LM (4,9 l B12)', bau: 'V12', liter: 4.94, bohrung: 82, hub: 78, leerlauf: 1400, begrenzer: 7400, auspuff: 'renn', knallen: 0.58, ansaugen: 0.5, mechanik: 0.3, rohr: 1.45, groesse: 1.08, ungleich: 0.03, unrund: 0.4, bankweg: 0.5, rau: 3.4, schub: 9, anstieg: 8, leer: 16, fern: 0.82, farbe: [3, 6, 7.5, 1, -7, -1, 5.5, -4, -10.5, -14.5, -17, -18], autos: ['ferrari512bb'] },
     f330p4:    { bau: 'V12', liter: 4.0, bohrung: 77, hub: 71, leerlauf: 1400, begrenzer: 8200, auspuff: 'offen', knallen: 0.6, ansaugen: 0.6, mechanik: 0.3, rohr: 0.9, groesse: 0.88, farbe: 'scharf' },
     mc12:      { bau: 'V12', liter: 6.0, bohrung: 92, hub: 75.2, leerlauf: 1300, begrenzer: 7800, auspuff: 'renn', knallen: 0.56, ansaugen: 0.3, rohr: 1.2, groesse: 1.02, farbe: 'nasal' },
     listerstorm: { bau: 'V12', liter: 7.0, bohrung: 94, hub: 84, leerlauf: 1100, begrenzer: 8000, auspuff: 'kurz', knallen: 0.6, rohr: 1.3, groesse: 1.2, ungleich: 0.054, bankweg: 1.2, rau: 0.7, schub: 9, anstieg: 6, farbe: [9, 9, 9, 0.5, -7.5, -10.5, -10.5, -10.5, -10.5, -10.5, -10.5, -10.5] },
@@ -106319,26 +106989,26 @@
     mustanggt3_v: { bau: 'V8', liter: 5.4, bohrung: 94, hub: 97.4, leerlauf: 1200, begrenzer: 8000, auspuff: 'offen', knallen: 0.6, ansaugen: 0.25, rohr: 1.2, groesse: 1.12, ungleich: 0.029, bankweg: 1.6, rau: 7, schub: 6, anstieg: 5, leer: 14, farbe: [-1.5, 9, 8, 4, -4, -1.5, -1, -3.5, -6, -9, -9, -10.5], autos: ['mustanggt3'] },
     mc12gt1_v: { bau: 'V12', liter: 6.0, bohrung: 92, hub: 75.2, leerlauf: 1300, begrenzer: 7800, auspuff: 'offen', knallen: 0.56, ansaugen: 0.35, rohr: 1.1, groesse: 0.98, ungleich: 0.004, rau: 0.3, schub: 10, anstieg: 10, farbe: [-9, -9, -9, -6.5, -2, -1, 5, -1.5, 0, 0.5, 4.5, -10.5], fern: 0.85, autos: ['mc12gt1'] },
     // Rallye: Leerlauf und Drehzahlende wie in der Fahrphysik (60d4-rallye.js), die Anzeige zeigt damit genau deren Drehzahl.
-    ral_yaris:   { bau: 'R4', liter: 1.6, bohrung: 83.8, hub: 72.5, leerlauf: 1750, begrenzer: 8500, lader: 1.6, auspuff: 'offen', knallen: 0.85, rohr: 2.2, groesse: 0.92, rau: 1.8, schub: 10, anstieg: 6, farbe: [0, 3.5, 5.5, 3, -1, 2.5, 4.5, 2, -2, -6, -10, -14], autos: ['rally_yaris'] },       // Umluft-Knallen
-    ral_s1:      { bau: 'R5', liter: 2.1, bohrung: 79.3, hub: 85.9, leerlauf: 1600, begrenzer: 8200, lader: 1.9, auspuff: 'kurz', knallen: 0.8, rohr: 1.4, groesse: 1.05, kruemmer: 0.42, ungleich: 0.3, ansaugen: 0.2, rau: 2.2, schub: 10, anstieg: 6, farbe: [1, 4.5, 6, 3.5, -1, 3, 5, 2, -3, -7, -11, -15], autos: ['rally_quattro'] },   // Reihen-5
-    ral_s4:      { bau: 'R4', liter: 1.76, bohrung: 88.5, hub: 71.5, leerlauf: 1600, begrenzer: 8500, lader: 2.0, auspuff: 'kurz', knallen: 0.8, rohr: 0.6, groesse: 0.9, ansaugen: 0.3, rau: 2.5, schub: 10, anstieg: 6, farbe: [-4, -1, 2, 4, 2, 4, 6, 5.5, 3, -1, -6, -12], autos: ['rally_s4'] },   // Kompressor und Turbo
-    ral_rs200:   { bau: 'R4-421', liter: 1.8, bohrung: 86, hub: 77.6, leerlauf: 1600, begrenzer: 8400, lader: 1.8, auspuff: 'renn', knallen: 0.75, rohr: 0.9, rau: 2.1, schub: 9, anstieg: 6, farbe: [-1, 3, 5.5, 4, 0, 2, 4, 1, -4, -8, -11, -15], autos: ['rally_rs200'] },
-    ral_205:     { bau: 'R4', liter: 1.78, bohrung: 83, hub: 82, leerlauf: 1600, begrenzer: 8300, lader: 1.9, auspuff: 'offen', knallen: 0.8, rohr: 0.8, groesse: 1.05, rau: 2.3, schub: 9, anstieg: 6, farbe: [-2, 2, 5, 3.5, -1, 3.5, 5.5, 2.5, -2, -6, -10, -14], autos: ['rally_205t16'] },
-    ral_delta:   { bau: 'R4-421', liter: 2.0, bohrung: 84, hub: 90, leerlauf: 1450, begrenzer: 7600, lader: 1.5, auspuff: 'sport', knallen: 0.7, rohr: 2.6, groesse: 1.05, rau: 1.7, schub: 9, anstieg: 5, farbe: [3, 6, 5.5, 3, -2, 1.5, 3, -1, -5, -9, -12, -15], autos: ['rally_delta'] },
-    ral_impreza: { bau: 'B4', liter: 2.0, bohrung: 92, hub: 75, leerlauf: 1450, begrenzer: 7800, lader: 1.8, auspuff: 'renn', knallen: 0.7, rohr: 2.4, groesse: 1.2, ungleich: 0.22, sammel: [0.25, 1.15], rau: 1.8, schub: 9, anstieg: 5, farbe: [6, 8, 6.5, 2, -5, -1, 1, -4, -8, -11, -14, -16], autos: ['rally_impreza'] },
-    ral_evo6:    { bau: 'R4', liter: 2.0, bohrung: 85, hub: 88, leerlauf: 1450, begrenzer: 7800, lader: 1.9, auspuff: 'renn', knallen: 0.85, rohr: 2.6, groesse: 1.12, rau: 2.0, schub: 10, anstieg: 5, farbe: [4, 7, 5, 1.5, -4, 0, 3.5, 1.5, -3, -7, -11, -15], autos: ['rally_evo6'] },
-    ral_celica:  { bau: 'R4-421', liter: 2.0, bohrung: 86, hub: 86, leerlauf: 1450, begrenzer: 7600, lader: 1.5, auspuff: 'kernig', knallen: 0.65, rohr: 2.3, rau: 1.6, schub: 9, anstieg: 5, farbe: [1, 4, 5, 3.5, 0, 2.5, 3.5, 0.5, -4, -8, -12, -15], autos: ['rally_celica'] },
-    ral_cosworth: { bau: 'R4', liter: 2.0, bohrung: 90.8, hub: 77, leerlauf: 1450, begrenzer: 7700, lader: 1.7, auspuff: 'sport', knallen: 0.7, rohr: 2.5, groesse: 1.05, hoehen: 1, rau: 1.9, schub: 9, anstieg: 5, farbe: [3, 5.5, 4.5, 2, -2, 1, 3.5, 3, -1, -5, -9, -14], autos: ['rally_cosworth'] },
-    ral_wrc:     { bau: 'R4', liter: 2.0, bohrung: 86, hub: 86, leerlauf: 1450, begrenzer: 7600, lader: 1.7, auspuff: 'sport', knallen: 0.75, rohr: 1.9, groesse: 0.92, rau: 2.0, schub: 10, anstieg: 5, farbe: [2, 5, 5.5, 2.5, -2, 2, 4.5, 2, -2, -6, -10, -14], autos: ['fmccentre04', 'saxxon'] },
-    ral_stratos: { bau: 'V6', liter: 2.4, bohrung: 92.5, hub: 60, leerlauf: 1300, begrenzer: 8200, auspuff: 'kurz', knallen: 0.5, ansaugen: 0.8, mechanik: 0.5, rohr: 0.7, groesse: 0.95, ungleich: 0.12, unrund: 0.7, bankweg: 0.5, rau: 1.8, schub: 8, anstieg: 8, farbe: [-5, -2, 1.5, 2.5, 1, 5, 7, 5, 2, -2, -7, -13], autos: ['rally_stratos'] },
-    ral_bda:     { bau: 'R4', liter: 2.0, bohrung: 90, hub: 78, leerlauf: 1300, begrenzer: 8400, auspuff: 'offen', knallen: 0.5, ansaugen: 0.9, mechanik: 0.5, rohr: 2.4, groesse: 0.95, unrund: 0.8, rau: 1.8, schub: 7, anstieg: 8, farbe: [-5, -1, 2, 3.5, 4, 6.5, 6, 3.5, 0, -4, -9, -14], autos: ['rally_escort1800'] },   // offene Vergaser
-    ral_131:     { bau: 'R4-421', liter: 2.0, bohrung: 84, hub: 90, leerlauf: 1300, begrenzer: 8000, auspuff: 'sport', knallen: 0.5, ansaugen: 0.7, mechanik: 0.5, rohr: 2.5, unrund: 0.8, rau: 1.6, schub: 7, anstieg: 7, farbe: [-2, 1.5, 4, 4.5, 3, 5, 4, 1, -3, -7, -11, -15], autos: ['rally_fiat131'] },
-    ral_e30:     { bau: 'R4', liter: 2.3, bohrung: 93.4, hub: 84, leerlauf: 1300, begrenzer: 8600, auspuff: 'renn', knallen: 0.5, ansaugen: 0.8, mechanik: 0.3, rohr: 2.5, groesse: 0.9, rau: 1.9, schub: 8, anstieg: 8, farbe: [-6, -3, 0, 2, 3, 5.5, 7, 6, 2.5, -1.5, -6, -12], autos: ['rally_e30'] },
-    ral_911:     { bau: 'B6', liter: 3.0, bohrung: 95, hub: 70.4, leerlauf: 1300, begrenzer: 8000, auspuff: 'topf', knallen: 0.55, ansaugen: 0.5, mechanik: 0.9, rohr: 0.6, groesse: 1.1, ungleich: 0.1, unrund: 0.7, bankweg: 0.8, rau: 2.2, schub: 8, anstieg: 7, farbe: [-4, -1, 2.5, 2, -2, 3, 6.5, 4.5, 1, -3, -7, -13], autos: ['rally_porsche911'] },   // luftgekuehlt
-    ral_r5:      { bau: 'R4', liter: 1.4, bohrung: 76, hub: 77, leerlauf: 1300, begrenzer: 7800, lader: 1.3, auspuff: 'kernig', knallen: 0.7, rohr: 0.7, groesse: 0.88, mechanik: 0.3, ungleich: 0.12, rau: 1.9, schub: 9, anstieg: 6, farbe: [-3, 0, 3.5, 5, 2, 3.5, 5, 2.5, -2, -6, -10, -14], autos: ['rally_r5turbo'] },
-    ral_alpine:  { bau: 'R4-421', liter: 1.6, bohrung: 77.8, hub: 84, leerlauf: 1300, begrenzer: 7800, auspuff: 'kurz', knallen: 0.4, ansaugen: 0.6, mechanik: 0.6, rohr: 0.8, groesse: 0.88, unrund: 0.8, rau: 1.5, schub: 7, anstieg: 7, farbe: [-6, -2, 1.5, 4, 4.5, 5.5, 4.5, 1.5, -3, -7, -11, -15], autos: ['rally_alpine'] },
-    ral_fulvia:  { bau: 'V4', liter: 1.6, bohrung: 82, hub: 75, leerlauf: 1300, begrenzer: 8000, auspuff: 'kernig', knallen: 0.4, ansaugen: 0.5, mechanik: 0.6, rohr: 2.6, groesse: 0.92, unrund: 0.8, rau: 1.5, schub: 7, anstieg: 7, farbe: [-3, 1, 4.5, 5, 1, 4.5, 5, 1.5, -3, -7, -11, -15], autos: ['rally_fulvia'] },
-    ral_mini:    { bau: 'R4', folge: 'ABBA', vereint: true, liter: 1.28, bohrung: 70.6, hub: 81.3, leerlauf: 1300, begrenzer: 7800, auspuff: 'kernig', knallen: 0.45, ansaugen: 0.5, mechanik: 0.9, rohr: 1.5, groesse: 0.85, hoehen: 3, ungleich: 0.3, unrund: 0.9, rau: 1.9, schub: 7, anstieg: 8, farbe: [-14, -10, -4, 3, 6, 7.5, 8.5, 6, 2, -2, -6, -11], autos: ['rally_mini'] },   // zwei Zylinder teilen einen Kanal
+    ral_yaris:   { bau: 'R4', liter: 1.6, bohrung: 83.8, hub: 72.5, leerlauf: 1750, begrenzer: 8500, lader: 1.6, auspuff: 'offen', knallen: 0.85, rohr: 2.1, groesse: 1.0, ungleich: 0.08, rau: 3.8, schub: 10, anstieg: 6, leer: 15, farbe: [-4, 1, 5.5, -2, 8.5, -11, -7.5, -6.5, -16, -18, -18, -18], autos: ['rally_yaris'] },       // Umluft-Knallen
+    ral_s1:      { bau: 'R5', liter: 2.1, bohrung: 79.3, hub: 85.9, leerlauf: 1600, begrenzer: 8200, lader: 1.9, auspuff: 'kurz', knallen: 0.8, rohr: 1.4, groesse: 1.14, kruemmer: 0.44, ungleich: 0.28, ansaugen: 0.25, rau: 5.2, schub: 10, anstieg: 6, leer: 14, farbe: [7.5, 9, 8, 2, -10, 2, -7.5, -13, -17, -18, -18, -18], autos: ['rally_quattro'] },   // Reihen-5
+    ral_s4:      { bau: 'R4', liter: 1.76, bohrung: 88.5, hub: 71.5, leerlauf: 1600, begrenzer: 8500, lader: 2.0, kompressor: true, auspuff: 'kurz', knallen: 0.8, rohr: 0.7, groesse: 0.98, ansaugen: 0.35, mechanik: 0.4, ungleich: 0.14, rau: 4.0, schub: 11, anstieg: 7, leer: 15, farbe: [-4, -1, 3, 7, 4.5, -9, -2.5, -9.5, -16, -18, -18, -18], autos: ['rally_s4'] },   // Kompressor und Turbo
+    ral_rs200:   { bau: 'R4-421', liter: 1.8, bohrung: 86, hub: 77.6, leerlauf: 1600, begrenzer: 8400, lader: 1.8, auspuff: 'renn', knallen: 0.75, rohr: 0.95, groesse: 1.02, ungleich: 0.16, rau: 5.0, schub: 9, anstieg: 6, leer: 15, farbe: [-3, 3, 8, 3.5, -9, -4, 3.5, -8.5, -15, -18, -18, -18], autos: ['rally_rs200'] },
+    ral_205:     { bau: 'R4', liter: 1.78, bohrung: 83, hub: 82, leerlauf: 1600, begrenzer: 8300, lader: 1.9, auspuff: 'offen', knallen: 0.8, rohr: 0.8, groesse: 1.08, ungleich: 0.22, rau: 5.0, schub: 9, anstieg: 6, leer: 14, farbe: [-1, 5.5, 9, -2, 5.5, -10, -2, -10.5, -16.5, -18, -18, -18], autos: ['rally_205t16'] },
+    ral_delta:   { bau: 'R4-421', liter: 2.0, bohrung: 84, hub: 90, leerlauf: 1450, begrenzer: 7600, lader: 1.5, auspuff: 'sport', knallen: 0.7, rohr: 2.5, groesse: 1.12, ungleich: 0.12, rau: 4.8, schub: 9, anstieg: 5, leer: 15, farbe: [7, 8, 5, -2, -8, 3.5, -5.5, -10, -14.5, -17.5, -18, -18], autos: ['rally_delta'] },
+    ral_impreza: { bau: 'B4', liter: 2.0, bohrung: 92, hub: 75, leerlauf: 1450, begrenzer: 7800, lader: 1.8, auspuff: 'renn', knallen: 0.7, rohr: 2.4, groesse: 1.2, ungleich: 0.24, sammel: [0.24, 1.18], rau: 4.5, schub: 9, anstieg: 5, leer: 15, farbe: [9, 9, 3, 7.5, -7.5, -3.5, -5.5, -9, -15, -18, -18, -18], autos: ['rally_impreza'] },
+    ral_evo6:    { bau: 'R4', liter: 2.0, bohrung: 85, hub: 88, leerlauf: 1450, begrenzer: 7800, lader: 1.9, auspuff: 'renn', knallen: 0.85, rohr: 2.6, groesse: 1.15, ungleich: 0.1, rau: 6.4, schub: 10, anstieg: 5, leer: 14, farbe: [8, 9, 4, -5.5, -9, 5, -3, -9, -14, -17, -18, -18], autos: ['rally_evo6'] },
+    ral_celica:  { bau: 'R4-421', liter: 2.0, bohrung: 86, hub: 86, leerlauf: 1450, begrenzer: 7600, lader: 1.5, auspuff: 'kernig', knallen: 0.65, rohr: 2.3, groesse: 1.08, ungleich: 0.08, rau: 4.2, schub: 9, anstieg: 5, leer: 15, farbe: [4, 7.5, 6.5, 4, -9.5, -2.5, 3, -7.5, -13, -17, -18, -18], autos: ['rally_celica'] },
+    ral_cosworth: { bau: 'R4', liter: 2.0, bohrung: 90.8, hub: 77, leerlauf: 1450, begrenzer: 7700, lader: 1.7, auspuff: 'sport', knallen: 0.7, rohr: 2.5, groesse: 1.1, ungleich: 0.14, rau: 3.8, schub: 9, anstieg: 5, leer: 15, farbe: [5, 8.5, 4, -3, 6.5, -9, -5.5, -13, -17.5, -18, -18, -18], autos: ['rally_cosworth'] },
+    ral_wrc:     { bau: 'R4', liter: 2.0, bohrung: 86, hub: 86, leerlauf: 1450, begrenzer: 7600, lader: 1.7, auspuff: 'sport', knallen: 0.75, rohr: 1.9, groesse: 0.96, ungleich: 0.06, rau: 5.2, schub: 10, anstieg: 6, leer: 15, farbe: [-2, 4, 7, -4, -3, 6.5, -4, -8.5, -13.5, -17, -18, -18], autos: ['fmccentre04', 'saxxon'] },
+    ral_stratos: { bau: 'V6', liter: 2.4, bohrung: 92.5, hub: 60, leerlauf: 1300, begrenzer: 8200, auspuff: 'kurz', knallen: 0.5, ansaugen: 0.75, mechanik: 0.45, rohr: 0.75, groesse: 0.96, ungleich: 0.1, unrund: 0.65, bankweg: 0.6, rau: 4.4, schub: 8, anstieg: 8, leer: 15, fern: 0.8, farbe: [-7, -4, 1, 5, -7.5, 7, 3, -5, -11.5, -16, -18, -18], autos: ['rally_stratos'] },
+    ral_bda:     { bau: 'R4', liter: 2.0, bohrung: 90, hub: 78, leerlauf: 1300, begrenzer: 8400, auspuff: 'offen', knallen: 0.5, ansaugen: 0.85, mechanik: 0.45, rohr: 2.3, groesse: 1.02, ungleich: 0.09, unrund: 0.75, rau: 5.0, schub: 7, anstieg: 8, leer: 14, farbe: [-6, -2, 4.5, 7, -6.5, 7.5, -2.5, -7.5, -13, -16.5, -18, -18], autos: ['rally_escort1800'] },   // offene Vergaser
+    ral_131:     { bau: 'R4-421', liter: 2.0, bohrung: 84, hub: 90, leerlauf: 1300, begrenzer: 8000, auspuff: 'sport', knallen: 0.5, ansaugen: 0.65, mechanik: 0.45, rohr: 2.4, groesse: 1.06, ungleich: 0.1, unrund: 0.75, rau: 4.0, schub: 7, anstieg: 7, leer: 15, farbe: [1, 5.5, 7, 2.5, -8, 4.5, -3.5, -9, -14, -17, -18, -18], autos: ['rally_fiat131'] },
+    ral_e30:     { bau: 'R4', liter: 2.3, bohrung: 93.4, hub: 84, leerlauf: 1300, begrenzer: 8600, auspuff: 'renn', knallen: 0.5, ansaugen: 0.85, mechanik: 0.3, rohr: 2.4, groesse: 0.94, ungleich: 0.05, rau: 4.6, schub: 8, anstieg: 8, leer: 15, farbe: [-8, -6, -2, 3.5, -8.5, 4, 6.5, -4, -11, -15.5, -18, -18], autos: ['rally_e30'] },
+    ral_911:     { bau: 'B6', liter: 3.0, bohrung: 95, hub: 70.4, leerlauf: 1300, begrenzer: 8000, auspuff: 'kernig', knallen: 0.55, ansaugen: 0.55, mechanik: 0.65, rohr: 0.85, groesse: 1.08, ungleich: 0.16, unrund: 0.65, bankweg: 1.0, rau: 4.8, schub: 8, anstieg: 7, leer: 15, farbe: [-2, 3, 7, -5, 4.5, -7.5, 6, -4.5, -11, -15, -17, -18], autos: ['rally_porsche911'] },   // luftgekuehlt
+    ral_r5:      { bau: 'R4', liter: 1.4, bohrung: 76, hub: 77, leerlauf: 1300, begrenzer: 7800, lader: 1.3, auspuff: 'kernig', knallen: 0.7, rohr: 0.75, groesse: 0.92, mechanik: 0.35, ungleich: 0.16, rau: 5.8, schub: 9, anstieg: 6, leer: 14, farbe: [-4, 1, 6, 6.5, -8, 2.5, 3, -6.5, -12.5, -16, -18, -18], autos: ['rally_r5turbo'] },
+    ral_alpine:  { bau: 'R4-421', liter: 1.6, bohrung: 77.8, hub: 84, leerlauf: 1300, begrenzer: 7800, auspuff: 'kurz', knallen: 0.4, ansaugen: 0.65, mechanik: 0.55, rohr: 0.85, groesse: 0.92, unrund: 0.75, rau: 3.6, schub: 7, anstieg: 7, leer: 15, farbe: [-7, -3, 3.5, 7, 2.5, -7.5, 3.5, -6, -12.5, -16.5, -18, -18], autos: ['rally_alpine'] },
+    ral_fulvia:  { bau: 'V4', liter: 1.6, bohrung: 82, hub: 75, leerlauf: 1300, begrenzer: 8000, auspuff: 'kernig', knallen: 0.4, ansaugen: 0.55, mechanik: 0.55, rohr: 2.5, groesse: 0.96, unrund: 0.75, rau: 3.8, schub: 7, anstieg: 7, leer: 15, farbe: [-3, 2, 7.5, 4, -7, 5, -3.5, -8.5, -13.5, -17, -18, -18], autos: ['rally_fulvia'] },
+    ral_mini:    { bau: 'R4', folge: 'ABBA', vereint: true, liter: 1.28, bohrung: 70.6, hub: 81.3, leerlauf: 1300, begrenzer: 7800, auspuff: 'kernig', knallen: 0.45, ansaugen: 0.55, mechanik: 0.7, rohr: 1.5, groesse: 0.9, ungleich: 0.28, unrund: 0.85, rau: 4.5, schub: 7, anstieg: 8, leer: 14, farbe: [-9, -6, 1, 7.5, 5, -6, 5.5, -3.5, -11, -15, -17, -18], autos: ['rally_mini'] },   // zwei Zylinder teilen einen Kanal
   };
   // Welches virtuelle Auto welchen Motor bekommt, gesammelt aus `autos`. Geht vor VF_MOTOR_FEST (60d-virtuell.js) und
   // VF_RALLYE_MOTOR (60d4-rallye.js); die gelten weiter fuer die alten Schleifen.
@@ -106357,7 +107027,7 @@
     m4gt3: '1degwbs 435 422 411 400 384 361 335 312 294 276 256 231 206 190 182 468 399 327 287 269 451 357 282 250 240',
     mustang: 'c7zoe0 364 374 388 362 323 280 235 229 217 210 202 207 211 214 217 425 365 279 240 243 422 336 262 223 210',
     mustang2v: 'x5imvj 292 285 277 261 244 229 221 225 228 230 206 186 174 179 188 312 274 233 212 224 350 284 226 188 192',
-    c6r: '1vy75fu 282 271 256 238 225 216 215 215 218 217 213 210 210 214 215 299 263 237 238 238 339 302 258 230 221',
+    c6r: 'hl7l81 280 266 248 223 205 203 206 204 194 180 170 183 194 205 198 289 249 215 196 189 325 287 238 202 184',
     c5r: '18cyp9z 323 291 292 275 261 246 236 226 214 201 194 199 209 217 215 365 304 249 225 220 409 355 301 264 244',
     z06gt3r: '27ujad 397 364 335 307 286 269 244 218 195 186 202 233 220 235 235 435 289 243 234 241 392 228 236 176 162',
     amggt3: '1b2j3yk 342 337 293 323 280 262 239 226 211 196 179 186 190 191 190 350 317 224 188 195 366 288 201 179 188',
@@ -106371,9 +107041,9 @@
     rs5dtm: '1pudsg5 411 402 394 382 362 334 299 269 243 226 215 209 203 197 188 433 390 347 314 281 454 306 300 287 248',
     impalanascar: '8hmy90 334 280 334 326 321 297 265 235 209 192 181 181 189 200 209 380 298 234 219 225 333 256 214 197 174',
     gt40: 'ub1a3v 354 341 328 299 273 209 249 228 243 252 251 229 193 125 142 383 330 259 264 265 356 329 292 276 281',
-    lolat70: '1tkrblk 336 322 308 288 269 249 234 225 217 211 199 213 219 212 206 337 297 237 199 224 384 312 241 214 217',
-    porsche917k: 'wutppo 302 296 288 280 272 257 228 187 147 164 171 176 167 156 126 259 237 201 172 133 238 194 155 151 150',
-    ferrari512bb: '1c3ut2g 346 332 310 273 273 267 267 204 129 151 158 170 183 172 171 314 271 248 218 187 268 205 161 186 166',
+    lolat70: '1n6d6rp 304 292 275 253 235 226 226 223 219 210 203 200 199 214 223 330 292 253 251 263 371 312 261 248 251',
+    porsche917k: '7dvmer 351 342 334 323 311 300 286 277 261 241 216 198 184 172 159 323 293 244 195 165 310 269 203 153 131',
+    ferrari512bb: '1ahvy2u 350 334 312 261 276 267 245 206 145 154 158 172 189 206 224 350 250 233 226 230 297 226 185 188 187',
     f330p4: '1aroac0 362 352 343 332 329 318 298 247 175 197 199 210 225 241 249 330 308 289 272 264 269 242 217 205 197',
     mc12: 'd1ntim 416 336 269 260 269 280 278 274 57 157 164 152 198 205 135 415 234 241 146 117 332 241 172 147 142',
     listerstorm: 'hmgrdr 346 332 297 268 153 315 322 295 273 267 270 268 284 245 268 301 292 290 289 286 398 311 224 234 259',
@@ -106409,26 +107079,26 @@
     sd_kongei: '38722r 452 429 407 380 359 336 311 290 265 240 207 174 148 134 133 508 393 322 279 251 474 349 249 201 188',
     mustanggt3_v: '145920b 282 282 279 283 236 197 226 240 214 190 169 182 198 216 225 316 311 274 201 254 340 316 274 233 234',
     mc12gt1_v: 's2v1fz 419 378 366 297 325 314 286 257 114 188 234 216 261 274 286 469 318 301 283 276 408 251 173 213 213',
-    ral_yaris: 'e4sexa 329 309 272 229 219 216 214 212 214 220 224 226 226 225 222 305 290 294 306 303 344 292 269 258 230',
-    ral_s1: 'tj4mby 344 319 287 252 230 222 222 220 208 189 170 157 145 134 123 380 282 270 250 224 350 298 248 214 190',
-    ral_s4: 'c078lc 379 355 323 283 254 236 227 217 202 182 167 156 153 149 147 385 338 300 275 267 387 309 257 226 203',
-    ral_rs200: 'c7xsko 416 364 344 323 313 308 294 280 262 239 214 179 199 211 214 421 399 363 316 304 424 356 287 244 213',
-    ral_205: '1i1pvm8 354 291 263 236 225 221 224 231 227 211 187 180 178 182 183 339 316 299 291 299 383 304 282 257 241',
-    ral_delta: '10oey16 375 386 392 328 256 279 282 303 273 268 272 285 293 295 297 428 403 392 396 420 473 414 388 362 345',
-    ral_impreza: '10haxmw 355 335 313 294 282 275 265 263 257 257 249 243 232 223 214 388 361 340 319 296 427 373 316 274 246',
-    ral_evo6: '1jxwen 332 315 289 268 243 294 264 251 230 215 208 205 202 198 194 355 340 334 329 325 400 349 303 270 245',
-    ral_celica: '107kdo 454 438 400 317 345 338 362 319 299 270 251 234 228 225 226 397 380 397 345 323 435 383 343 302 258',
-    ral_cosworth: '13nkvxn 356 361 360 304 234 256 256 268 249 245 242 244 239 235 228 415 383 377 367 358 472 400 378 341 313',
-    ral_wrc: 'siioaj 382 352 373 377 299 221 216 218 234 237 230 221 216 212 206 427 387 323 303 316 457 386 317 273 252',
-    ral_stratos: 'g99rw3 334 318 300 276 254 231 208 186 167 157 153 154 155 157 158 310 261 193 161 169 285 244 188 146 130',
-    ral_bda: 'ujxf0a 298 298 272 248 227 213 186 168 163 172 191 194 197 198 200 297 233 197 221 229 251 219 185 161 136',
-    ral_131: 'aozoow 365 368 353 329 295 280 265 277 215 251 259 264 243 218 177 362 346 327 295 194 287 286 278 239 181',
-    ral_e30: '12khyeq 339 316 292 269 226 198 143 184 116 146 167 193 208 199 190 307 266 201 169 174 261 206 155 120 102',
-    ral_911: 'wsap07 226 211 190 179 185 197 196 176 155 144 149 160 172 179 181 237 185 182 181 182 237 210 190 173 155',
-    ral_r5: '11d2ylp 392 389 371 347 277 312 307 300 276 248 226 210 201 193 187 352 342 317 284 264 310 287 259 235 221',
-    ral_alpine: 'alxcyx 348 338 324 316 308 294 264 232 175 222 239 235 230 124 126 310 295 271 210 141 258 243 222 167 104',
-    ral_fulvia: '1mjvscs 321 319 312 304 295 282 261 237 220 216 221 226 212 195 129 308 282 252 211 141 236 234 221 176 127',
-    ral_mini: '1hl76pk 274 273 272 265 256 238 218 198 199 203 204 193 173 156 141 236 227 213 212 209 198 189 180 172 169',
+    ral_yaris: 'g2iy09 333 312 274 236 212 212 231 253 269 246 217 230 226 235 159 320 314 317 285 244 366 309 276 247 211',
+    ral_s1: '1no800o 305 282 254 227 219 231 255 262 255 240 227 218 208 200 194 352 258 291 290 281 348 305 268 246 242',
+    ral_s4: '18sfgx2 298 264 234 208 196 194 187 174 157 148 142 133 121 103 137 312 285 272 256 231 347 262 222 189 156',
+    ral_rs200: '1adothv 390 352 330 310 295 320 302 297 280 260 237 218 207 201 196 414 397 378 338 315 459 382 307 260 241',
+    ral_205: 'af9ail 324 256 227 202 195 200 222 255 256 247 229 216 209 202 200 318 297 329 314 284 373 300 276 265 253',
+    ral_delta: '1w9ewwg 372 415 407 303 254 278 312 311 311 307 310 313 311 305 297 394 365 393 409 399 436 381 355 352 344',
+    ral_impreza: 'mi6hlu 361 336 315 301 292 284 271 263 255 251 240 233 225 222 216 399 366 333 311 296 440 388 336 300 276',
+    ral_evo6: '19tpfiu 321 302 278 261 249 279 267 252 227 208 202 197 191 182 175 358 337 316 289 273 406 324 267 225 202',
+    ral_celica: '1dbsoa4 403 393 359 341 335 344 341 326 298 266 235 216 226 238 248 414 405 395 299 338 455 384 328 293 277',
+    ral_cosworth: '1jckbbc 349 374 368 274 229 252 276 280 283 290 308 327 333 328 316 377 340 376 412 418 431 359 370 368 355',
+    ral_wrc: '9avxda 370 370 400 386 282 199 223 239 277 267 265 253 247 241 241 441 434 317 338 355 510 418 324 289 293',
+    ral_stratos: '1027ob6 319 307 288 263 241 221 207 191 177 157 144 132 147 132 133 327 270 196 159 155 353 262 177 136 127',
+    ral_bda: '1mrnhiq 272 343 292 252 239 228 208 197 194 200 203 212 216 238 205 359 245 208 205 207 367 242 204 178 165',
+    ral_131: '1foaln1 304 367 341 307 236 260 253 253 221 270 292 308 289 261 170 390 349 331 324 166 350 320 299 266 171',
+    ral_e30: 'g0jwpy 349 334 311 280 232 209 181 168 139 160 171 147 222 186 194 344 299 232 202 202 307 261 197 144 112',
+    ral_911: '16ce6aq 379 368 348 327 302 279 251 226 205 193 188 192 197 204 208 359 323 262 220 214 343 300 247 208 190',
+    ral_r5: 'lb2od6 380 377 356 330 283 306 303 292 264 233 208 200 198 197 194 376 362 336 300 274 349 320 284 252 233',
+    ral_alpine: '1vmuv1h 370 353 338 297 314 303 281 255 207 257 230 228 222 218 215 361 292 278 248 228 324 265 243 178 169',
+    ral_fulvia: 'nr8ku0 302 374 320 279 305 298 289 276 269 267 263 260 240 219 159 379 288 304 260 193 312 264 256 221 182',
+    ral_mini: 'uhxp76 320 314 307 295 282 260 239 219 213 215 214 204 185 171 162 293 270 234 224 229 270 241 212 202 203',
   };
   // =========================================================================
   // DER LIVE GERECHNETE MOTORKLANG IN DER APP (v2.0.9, v2.0.12)
@@ -106920,7 +107590,28 @@
     const dBuf = new Float32Array(DMAX);
     let dPos = 0;
 
-    // 1-poliger DC-Blocker (~22 Hz) + Distanz-Tiefpass
+    // Zwei gedaempfte Wellenleiter-Rohr-/Kammer-Resonatoren (Auspufftoepfe, Stubs, Duese, Fenestron)
+    const WMAX = 512, WM = WMAX - 1;
+    const makeWg = () => ({ buf: new Float32Array(WMAX), pos: 0, lp: 0 });
+    const wgA = makeWg(), wgB = makeWg();
+    const tickWg = (wg, x, delaySmp, fb, damp) => {
+      const d = clamp(delaySmp, 2, WMAX - 4);
+      const q = wg.pos - d;
+      const i0 = Math.floor(q);
+      const fr = q - i0;
+      const y = wg.buf[i0 & WM] * (1 - fr) + wg.buf[(i0 + 1) & WM] * fr;
+      wg.lp += (y - wg.lp) * clamp(damp, 0.08, 0.95);
+      const fbCl = clamp(fb, 0, 0.74);
+      wg.buf[wg.pos] = x + wg.lp * fbCl;
+      wg.pos = (wg.pos + 1) & WM;
+      return y;
+    };
+
+    // Braunrauschen fuer tiefe Duesen- und Rotor-Luftverdraengung (~180 Hz 1-Pol)
+    const kBrn = 1 - Math.exp(-TWO_PI * 180 / sr);
+    let brn = 0;
+
+    // 1-poliger DC-Blocker (~22 Hz) + Distanz-/Mikrofon-Waerme-Tiefpass
     const dcR = Math.exp(-TWO_PI * 22 / sr);
     let dcX0 = 0, dcY0 = 0, dcX1 = 0, dcY1 = 0;
     let airL = 0, airR = 0;
@@ -106938,9 +107629,15 @@
     let rpm = 0, gas = 0, spd = 0, load = 0, dist = 8, dop = 1, vol = 0.65, env = 0;
     let gasPrev = 0, blip = 0;
 
-    // Phasen & langsame Modulationen
+    // Phasen & langsame Modulationen + Takt-Streuung (organisch statt steril)
     let ph0 = 0, ph1 = 0, ph2 = 0, ph3 = 0, ph4 = 0, ph5 = 0;
     let lfo = 0, burb = 0, popEnv = 0, popTimer = 0;
+    let cyc = 0, strokeAmp = 1.0, strokeAmp2 = 1.0;
+    let qJitT = 0;
+    const qJit = [0, 0, 0, 0], qJitZ = [0, 0, 0, 0];
+    // Feste leichte Zylinder-Streuung fuer den 12-Zyl.-Merlin (L0..L5, R0..R5)
+    const merlinVar = [1.04, 0.93, 1.07, 0.95, 1.01, 0.97, 0.96, 1.06, 0.94, 1.03, 0.98, 1.05];
+    const merlinOff = [0.000, 0.004, -0.003, 0.005, -0.002, 0.001, -0.004, 0.003, 0.002, -0.005, 0.004, -0.001];
 
     const kFast = 1 - Math.exp(-1 / (sr * 0.025));
     const kRpm = 1 - Math.exp(-1 / (sr * 0.055));
@@ -106951,12 +107648,13 @@
     const kBlip = Math.exp(-1 / (sr * 0.09));
     const kPop = Math.exp(-1 / (sr * 0.011));
     const kBurb = 1 - Math.exp(-TWO_PI * 6.5 / sr);
+    const kJit = 1 - Math.exp(-TWO_PI * 14 / sr);
 
     // Glatter asymmetrischer Auspuffimpuls (scharfer Anstieg, organischer Abfall)
     const exhPulse = (u, sharp) => {
-      const a = Math.sin(Math.PI * Math.min(1, u * 3.8));
+      const a = Math.sin(Math.PI * Math.min(1, u * 4.2));
       const b = Math.exp(-u * sharp);
-      return (u < 0.26 ? a : 1.0) * b - 0.18;
+      return (u < 0.24 ? a : 1.0) * b - 0.18;
     };
     // Weicher Blatt-/BVI-Druckimpuls (Hubschrauber & Prop-Beat)
     const bviPulse = (u, att, dec) => {
@@ -106964,6 +107662,8 @@
       const dn = Math.exp(-u * dec);
       return up * dn;
     };
+    // Mehrwelliger Polycarbonat-Propeller-Impuls (verteilt Energie statt Sinus-Heulen)
+    const qBlade = (u) => (Math.pow(1 - u, 3.2) - 0.24) * 0.90 + (Math.exp(-u * 9.0) - 0.11) * 0.45;
 
     return {
       samen(x) { seed = (x | 1) || 0x51a7c3; },
@@ -107011,258 +107711,313 @@
           const pn = pinkNoise();
           const pf = pinkFast();
           const wn = rand();
+          brn += (pn - brn) * kBrn;
+
+          // Unabhaengiges PID-Mikrozittern fuer die 4 FPV-Motoren (~45 Hz)
+          if (mode === 6) {
+            qJitT -= 1 / sr;
+            if (qJitT <= 0) {
+              qJitT = 0.018 + 0.010 * Math.abs(rand());
+              for (let m = 0; m < 4; m++) qJitZ[m] = rand();
+            }
+            for (let m = 0; m < 4; m++) qJit[m] += (qJitZ[m] - qJit[m]) * kJit;
+          }
 
           // Filterkoeffizienten nur alle 32 Samples neu rechnen (spart CPU ohne Stufen)
           if ((ctrlTick++ & 31) === 0) {
             const rn = clamp(rpm, 0, 1.3);
+            const sn = clamp(spd, 0, 1.5);
+            const ln = clamp(load, 0, 1.5);
             if (mode === 0) {
-              setSvf(fA, (220 + 185 * rn) * dop, 1.55);     // Nitro-Daempferkammer (etwas waermer)
-              setSvf(fB, (920 + 720 * rn) * dop, 1.9);      // Reso-Rohr-Singen
-              setSvf(fC, (440 + 480 * rn) * dop, 0.85);     // 2-Blatt-Propwash
-              setSvf(fD, 850 + 1500 * clamp(spd, 0, 1.4), 0.72); // Fahrtwind
+              // .46 2-Takt-Gluehzuender + Expansionsdaempfer + 2-Blatt-Prop
+              setSvf(fA, (190 + 160 * rn) * dop, 1.05);     // Warme Daempfer-Brust
+              setSvf(fB, (680 + 570 * rn) * dop, 1.25);     // Moderat kerniges Reso-Rohr (kein Kazoo)
+              setSvf(fC, (320 + 440 * rn) * dop, 0.85);     // 2-Blatt-Propwash
+              setSvf(fD, 620 + 1150 * sn, 0.72);            // Fahrtwind
             } else if (mode === 1) {
-              setSvf(fA, (135 + 78 * rn) * dop, 1.25);      // Merlin-Stub-Waerme (tiefer, breiter)
-              setSvf(fB, (560 + 440 * rn) * dop, 1.45);     // V12-Metallknurren
-              setSvf(fC, (98 + 102 * rn + 42 * gas) * dop, 1.05); // 4-Blatt-Prop-Tiefbass
-              setSvf(fD, (1350 + 520 * clamp(spd, 0, 1.4)) * dop, 5.5); // Mustang-Kuehlerpfeifen
-              setSvf(fE, 680 + 1450 * clamp(spd, 0, 1.4), 0.68); // Wind & Auspuff-Luft
+              // P-51D Packard V12 Merlin + 11-ft 4-Blatt-Hamilton-Prop
+              setSvf(fA, (85 + 70 * rn) * dop, 0.95);       // Tiefer Brustkorb-Donner
+              setSvf(fB, (260 + 360 * rn) * dop, 1.10);     // V12-Bariton-Knurren
+              setSvf(fC, (70 + 120 * rn + 25 * gas) * dop, 0.92); // 4-Blatt-Prop-Tiefbass
+              setSvf(fD, (1250 + 400 * sn) * dop, 3.2);     // Dezentes Kuehler-/Gun-Port-Pfeifen
+              setSvf(fE, 480 + 1050 * sn, 0.70);            // Wind & Abgasluft
             } else if (mode === 2) {
-              setSvf(fA, (148 + 115 * rn) * dop, 1.45);     // 70ccm-Kanister-Brustton
-              setSvf(fB, (590 + 470 * rn) * dop, 1.65);     // Boxer-Bark (praesenter)
-              setSvf(fC, (1380 + 1350 * rn) * dop, 0.82);   // 3D-Carbon-Proprip
-              setSvf(fD, (420 + 720 * rn) * dop, 1.0);      // Propwash
-              setSvf(fE, 800 + 1250 * clamp(spd, 0, 1.4), 0.72);
+              // Extra 330SC 70ccm Boxer-2-Zyl. + Kanisterdaempfer + 24"-Carbon-Proprip
+              setSvf(fA, (100 + 110 * rn) * dop, 1.15);     // Holzig-tiefe Kanister-Brust
+              setSvf(fB, (320 + 440 * rn) * dop, 1.25);     // Kerniger Boxer-Bark
+              setSvf(fC, (650 + 1200 * rn) * dop, 0.85);    // Warm-knackender 3D-Carbon-Proprip
+              setSvf(fD, (280 + 520 * rn) * dop, 0.88);     // Propwash
+              setSvf(fE, 580 + 1050 * sn, 0.70);            // Fahrtwind
             } else if (mode === 3) {
-              setSvf(fA, 155 + 160 * rn + 90 * gas, 0.8);   // Tiefer Schubstrahl-Donner
-              setSvf(fB, 780 + 1450 * rn + 750 * gas, 0.68);// Duese / Shear-Layer
-              setSvf(fC, (1100 + 2100 * rn) * dop, 1.35);   // Einlauf-Luftstrom
-              setSvf(fD, 480 + 1500 * clamp(spd, 0, 1.5), 0.72); // Flyby-Airframe-Rauschen
-              setSvf(fE, 2600 + 2400 * rn, 0.9);            // Zischen bei Vollgas
+              // ViperJet Mikroturbine / 12-Blatt-EDF (maechtiger Schubstrahl + luftige Duese, kein Heulton)
+              setSvf(fA, 85 + 105 * rn + 35 * gas, 0.72);   // Sub-/Tieffrequenter Schubstrahl-Donner
+              setSvf(fB, 320 + 460 * rn + 140 * gas, 0.75); // Roehrender Strahl-Mittelbereich
+              setSvf(fC, 900 + 680 * rn, 0.92);             // Einlauf-/Diffusor-Luftstrom
+              setSvf(fD, 420 + 720 * sn, 0.74);             // Flyby-Airframe-Rauschen
+              setSvf(fE, (2100 + 1150 * rn) * dop, 3.8);    // Seidig-luftiges Turbinen-Spool
             } else if (mode === 4) {
-              setSvf(fA, (88 + 46 * rn + 28 * load) * dop, 1.55); // H135 4-Blatt BVI
-              setSvf(fB, (390 + 210 * rn) * dop, 2.1);      // Fenestron-Mantelkanal
-              setSvf(fC, (1150 + 650 * rn) * dop, 1.05);    // Fenestron-Luftrauschen
-              setSvf(fD, (920 + 620 * rn) * dop, 3.2);      // Arrius-Turboshaft
-              setSvf(fE, 360 + 780 * clamp(spd, 0, 1.4), 0.75); // Abwind + Fahrtwind
+              // Airbus H135 (4-Blatt BVI + asymmetrischer Fenestron + Arrius)
+              setSvf(fA, (40 + 65 * rn + 18 * ln) * dop, 1.15); // Brust-spuerbares Luft-WHUMP
+              setSvf(fB, (140 + 280 * rn + 65 * ln) * dop, 1.15); // BVI-Wirbelschlag
+              setSvf(fC, (380 + 380 * rn) * dop, 1.60);     // Hohler Fenestron-Mantelkanal
+              setSvf(fD, 420 + 830 * rn, 0.82);             // Arrius-Turbinenabgas (sanfte Luft)
+              setSvf(fE, (2600 + 1100 * rn) * dop, 3.0);    // Hauchfeiner Verdichteratem
+              setSvf(fF, 220 + 520 * sn, 0.75);             // Abwind + Fahrtwind
             } else if (mode === 5) {
-              setSvf(fA, (112 + 64 * rn + 48 * load) * dop, 1.55); // 2-Blatt 3D BVI
-              setSvf(fB, (580 + 380 * rn) * dop, 1.85);      // Offener Heckrotor
-              setSvf(fC, (1150 + 620 * rn) * dop, 1.15);     // Schraegzahngetriebe (dezent)
-              setSvf(fD, 480 + 980 * clamp(spd, 0, 1.4), 0.8); // Abwind + Fahrtwind
+              // 700-Klasse 2-Blatt 3D-RC-Stunt-Heli
+              setSvf(fA, (95 + 125 * rn + 30 * ln) * dop, 1.25); // Knackiger 2-Blatt-Thump
+              setSvf(fB, (260 + 660 * rn + 160 * ln) * dop, 0.98); // Peitschender Carbon-Blattschlag
+              setSvf(fC, (480 + 570 * rn) * dop, 1.15);     // Offener 2-Blatt-Heckrotor
+              setSvf(fD, (950 + 750 * rn) * dop, 1.65);     // Weiches Schraegzahn-Luftsurren
+              setSvf(fE, 300 + 720 * sn, 0.75);             // Abwind + Fahrtwind
             } else {
-              // 6: 5-Zoll 6S FPV Renndrohne (realistische 155..760 Hz 3-Blatt-BPF + fetter Propwash)
-              setSvf(fA, (165 + 420 * rn + 90 * gas) * dop, 1.15);   // Kerniges 4-Motor-Blattbrummen
-              setSvf(fB, (460 + 920 * rn + 220 * load) * dop, 1.25); // Polycarbonat-Prop-Raspeln
-              setSvf(fC, (780 + 1350 * rn + 520 * load) * dop, 0.80);// Kräftiger Propwash / Luftwirbel
-              setSvf(fD, 420 + 1450 * clamp(spd, 0, 1.5), 0.70);     // Fahrtwind / Flyby-Zischen
-              setSvf(fE, (1500 + 1650 * rn) * dop, 1.05);            // Luftiges BLHeli-Surren (nie schrill)
+              // 6: 5-Zoll 6S FPV Renndrohne (4x 2207 + 3-Blatt, fetter Propwash statt Sirene)
+              setSvf(fA, (220 + 460 * rn + 80 * gas) * dop, 0.65);  // Breiter 4-Motor-Koerper
+              setSvf(fB, (480 + 760 * rn + 180 * ln) * dop, 0.88);  // Dominantes Propwash-Schreddern
+              setSvf(fC, (150 + 360 * rn) * dop, 0.68);     // Tiefer Quad-Druckton
+              setSvf(fD, 340 + 720 * sn, 0.74);             // Fahrtwind / Flyby
             }
           }
 
           let sL = 0, sR = 0;
+          let micCut = 3400;
 
           if (mode === 0) {
-            // 0: 2-Takt-Gluehzuender (rcflug Trainer)
-            const fFire = (52 + 168 * rpm) * dop;
+            // 0: .46 2-Takt-Gluehzuender + Expansionsdaempfer + 2-Blatt-Prop
+            micCut = 3400;
+            const fFire = (68 + 152 * rpm) * dop;
             const jitter = 1 + burb * (0.045 * (1 - gas) + 0.012);
             ph0 += (fFire * jitter) / sr;
-            if (ph0 >= 1) ph0 -= 1;
-            // Leichte 4-Takt-Aussetzer im tiefen Leerlauf
-            const miss = (gas < 0.2 && rpm < 0.35 && ((Math.sin(lfo * 17.3) + burb) > 0.65)) ? 0.55 : 1.0;
-            const pSig = exhPulse(ph0, 5.2 + 2.5 * gas) * miss;
-            const p2 = Math.sin(TWO_PI * ph0 * 2.0 + 0.3) * 0.16;
-            const ch = tickSvf(fA, pSig * (1.18 + 0.14 * (1 - gas)) + p2 * 0.6).bp;
-            const pipe = tickSvf(fB, pSig * 0.7 + pn * (0.35 + 0.45 * gas) * (0.4 + 0.6 * Math.exp(-ph0 * 6))).bp;
+            if (ph0 >= 1) {
+              ph0 -= 1;
+              cyc++;
+              strokeAmp = 0.84 + 0.32 * (0.5 + 0.5 * rand());
+            }
+            // Authentisches 4-Takten bei fettem Leerlauf (jeder zweite Takt gedaempft)
+            const fourStroke = (gas < 0.22 && rpm < 0.42 && (cyc & 1)) ? 0.42 : 1.0;
+            const pSig = exhPulse(ph0, 5.4 + 2.4 * gas) * strokeAmp * fourStroke;
+            const portCrackle = pn * Math.exp(-ph0 * 8.0) * (0.45 + 0.55 * gas) * fourStroke;
+            const muff = tickWg(wgA, pSig * 0.85 + portCrackle * 0.55, sr * 0.0030, 0.56, 0.48);
+
+            const chest = tickSvf(fA, muff * 1.15 + pSig * 0.35).bp;
+            const pipe = tickSvf(fB, muff * 0.65 + portCrackle * 0.70).bp;
             // 2-Blatt-Propeller
             ph1 += (fFire * 2.0) / sr;
             if (ph1 >= 1) ph1 -= 1;
-            const propMod = 0.35 + 0.65 * Math.pow(0.5 - 0.5 * Math.cos(TWO_PI * ph1), 1.6);
-            const prop = tickSvf(fC, pf * propMod).bp * (0.14 + 0.28 * rpm + 0.14 * gas);
-            const wind = tickSvf(fD, pf).bp * (0.04 + 0.16 * spd * spd);
-            const lvl = 0.24 + 0.34 * gas + 0.20 * rpm;
-            const mono = (ch * 1.35 + pipe * 0.62 + Math.tanh(pSig * 1.2) * 0.10) * lvl + prop + wind;
-            sL = mono * 1.03 + prop * 0.08;
-            sR = mono * 0.97 - prop * 0.08;
+            const propMod = 0.30 + 0.70 * Math.pow(0.5 - 0.5 * Math.cos(TWO_PI * ph1), 1.8);
+            const prop = tickSvf(fC, pf * propMod).bp * (0.14 + 0.30 * rpm + 0.14 * gas);
+            const wind = tickSvf(fD, pf).bp * (0.04 + 0.18 * spd * spd);
+            const lvl = 0.26 + 0.38 * gas + 0.20 * rpm;
+            const mono = (chest * 1.55 + pipe * 0.62 + Math.tanh(muff * 1.1) * 0.14) * lvl + prop + wind;
+            sL = mono * 1.03 + prop * 0.09;
+            sR = mono * 0.97 - prop * 0.09;
           } else if (mode === 1) {
-            // 1: P-51D Mustang V12 Merlin Warbird
-            const crank = (14 + 34 * rpm) * dop;
-            const bankL = crank * 6.0;
-            ph0 += (bankL * (1 + burb * 0.008)) / sr;
+            // 1: P-51D Mustang Packard V12 Merlin + 4-Blatt-Hamilton-Prop
+            micCut = 3100;
+            const crank = (12 + 30 * rpm) * dop;
+            ph0 += (crank * (1 + burb * 0.008)) / sr;
             if (ph0 >= 1) ph0 -= 1;
-            ph1 = (ph0 + 0.5) % 1.0; // zweite 6-Zyl.-Bank 180°/6 = 60° Kurbelwelle versetzt
-            const sigL = exhPulse(ph0, 4.4 + 1.8 * gas) + 0.35 * Math.sin(TWO_PI * ph0);
-            const sigR = exhPulse(ph1, 4.4 + 1.8 * gas) + 0.35 * Math.sin(TWO_PI * ph1);
-            // Leichte 1,3 ms Laufzeitdifferenz zwischen linker und rechter Auspuffbank
-            dBuf[dPos] = sigR;
-            const dOff = Math.min(DMAX - 2, Math.round(sr * 0.0013));
-            const sigRd = dBuf[(dPos - dOff) & DM];
+
+            let bankL = 0, bankR = 0;
+            const sharp = 4.6 + 1.8 * gas;
+            for (let c = 0; c < 6; c++) {
+              let uL = ph0 - (c / 6 + merlinOff[c]);
+              if (uL < 0) uL += 1; if (uL >= 1) uL -= 1;
+              if (uL < 0.35) bankL += exhPulse(uL * 2.85, sharp) * merlinVar[c];
+
+              let uR = ph0 - ((c + 0.5) / 6 + merlinOff[c + 6]);
+              if (uR < 0) uR += 1; if (uR >= 1) uR -= 1;
+              if (uR < 0.35) bankR += exhPulse(uR * 2.85, sharp) * merlinVar[c + 6];
+            }
+            const roarL = pn * (0.38 + 0.34 * gas);
+            const roarR = pf * (0.38 + 0.34 * gas);
+            const stubL = tickWg(wgA, bankL * 0.42 + roarL * 0.72, sr * 0.00155, 0.52, 0.55);
+            const stubR = tickWg(wgB, bankR * 0.42 + roarR * 0.72, sr * 0.00170, 0.52, 0.55);
+
+            // Zusaetzliche 1,4 ms Laufzeitdifferenz zwischen linker & rechter Auspuffbank
+            dBuf[dPos] = stubR;
+            const dOff = Math.min(DMAX - 2, Math.round(sr * 0.0014));
+            const stubRd = dBuf[(dPos - dOff) & DM];
             dPos = (dPos + 1) & DM;
 
-            const vSum = (sigL + sigRd) * 0.56;
-            const vDiff = (sigL - sigRd) * 0.28;
-            const warm = tickSvf(fA, vSum * 0.92).bp;
-            const growl = tickSvf(fB, Math.tanh(vSum * 2.8) * 0.78 + pn * (0.18 + 0.22 * gas)).bp;
-            const exhLvl = 0.36 + 0.44 * gas + 0.24 * rpm;
-            const exhL = (warm * 0.88 + growl * 1.15 + vDiff * 0.28) * exhLvl;
-            const exhR = (warm * 0.88 + growl * 1.15 - vDiff * 0.28) * exhLvl;
+            const vSum = (stubL + stubRd) * 0.58;
+            const vDiff = (stubL - stubRd) * 0.32;
+            const warm = tickSvf(fA, vSum * 1.10 + (bankL + bankR) * 0.16).bp;
+            const growl = tickSvf(fB, Math.tanh(vSum * (1.8 + 0.8 * load)) * 0.88 + pn * 0.22).bp;
+            const exhLvl = 0.38 + 0.48 * gas + 0.24 * rpm;
+            const exhL = (warm * 1.55 + growl * 1.05 + vDiff * 0.24) * exhLvl;
+            const exhR = (warm * 1.55 + growl * 1.05 - vDiff * 0.24) * exhLvl;
 
-            // 4-Blatt-Propeller (charakteristisches tiefes Wummern)
+            // Schwerer 4-Blatt-Hamilton-Standard-Propeller
             ph2 += (crank * 4.0) / sr;
             if (ph2 >= 1) ph2 -= 1;
-            const propE = 0.25 + 0.75 * Math.pow(0.5 - 0.5 * Math.cos(TWO_PI * ph2), 2.1);
-            const prop = tickSvf(fC, pn * 1.65 * propE).bp * (0.38 + 0.62 * rpm + 0.30 * gas + 0.20 * load) + Math.sin(TWO_PI * ph2) * 0.065 * (0.35 + 0.65 * rpm) * (0.5 + 0.5 * gas);
+            const propE = 0.20 + 0.80 * Math.pow(0.5 - 0.5 * Math.cos(TWO_PI * ph2), 2.3);
+            const prop = tickSvf(fC, (pn * 1.2 + brn * 1.4) * propE).bp * (0.48 + 0.72 * rpm + 0.35 * gas + 0.22 * load)
+              + Math.sin(TWO_PI * ph2) * 0.045 * (0.35 + 0.65 * rpm) * (0.5 + 0.5 * gas);
 
-            // Subtiles Mustang-Gun-Port/Kuehler-Pfeifen bei hoher Fahrt (kein schriller Sinus!)
-            const whGain = Math.max(0, spd - 0.38) * 0.14 * Math.min(1, spd * 0.85);
+            // Dezentes Mustang-Kuehler-/Gun-Port-Pfeifen erst bei hoher Fahrt
+            const whGain = Math.max(0, spd - 0.52) * 0.08 * Math.min(1, spd * 0.9);
             const whistle = tickSvf(fD, pf).bp * whGain;
-            const wind = tickSvf(fE, pf).bp * (0.06 + 0.26 * spd * spd);
+            const wind = tickSvf(fE, pf).bp * (0.05 + 0.24 * spd * spd);
 
-            sL = (exhL + prop * 1.08 + whistle * 0.85 + wind) * 0.78;
-            sR = (exhR + prop * 0.92 + whistle * 1.15 + wind) * 0.78;
+            sL = (exhL + prop * 1.10 + whistle * 0.82 + wind) * 0.80;
+            sR = (exhR + prop * 0.90 + whistle * 1.18 + wind) * 0.80;
           } else if (mode === 2) {
-            // 2: Extra 330SC 70ccm Boxer-2-Zyl. + 3D-Carbon-Proprip
-            const crank = (26 + 82 * rpm) * dop;
-            const jit = 1 + burb * (0.022 * (1 - gas) + 0.008);
+            // 2: Extra 330SC 70ccm Twin-Boxer + Kanisterdaempfer + 24"-Carbon-Proprip
+            micCut = 3400;
+            const crank = (24 + 86 * rpm) * dop;
+            const jit = 1 + burb * (0.028 * (1 - gas) + 0.008);
             ph0 += (crank * jit) / sr;
-            if (ph0 >= 1) ph0 -= 1;
-            ph1 = (ph0 + 0.51) % 1.0; // leichte Asymmetrie zwischen linker/rechter Boxerbank
-            const cA = exhPulse(ph0, 4.8 + 2.2 * gas) * 1.04;
-            const cB = exhPulse(ph1, 5.1 + 2.0 * gas) * 0.96;
+            if (ph0 >= 1) {
+              ph0 -= 1;
+              strokeAmp = 0.82 + 0.36 * (0.5 + 0.5 * rand());
+            }
+            const phPrev1 = ph1;
+            ph1 = (ph0 + 0.515) % 1.0;
+            if (ph1 < phPrev1) strokeAmp2 = 0.82 + 0.36 * (0.5 + 0.5 * rand());
+
+            const cA = exhPulse(ph0, 5.2 + 2.0 * gas) * strokeAmp * 1.05;
+            const cB = exhPulse(ph1, 5.4 + 2.0 * gas) * strokeAmp2 * 0.96;
             const boxer = (cA + cB) * 0.62;
             const diff = (cA - cB) * 0.24;
 
             // Kurzes Schub-/Gasstoss-Bellen
             popTimer -= 1 / sr;
             if (gas < 0.16 && rpm > 0.45 && popTimer <= 0 && rand() > 0.985) {
-              popEnv = 0.7 + 0.5 * Math.abs(rand());
-              popTimer = 0.04 + 0.09 * Math.abs(rand());
+              popEnv = 0.75 + 0.5 * Math.abs(rand());
+              popTimer = 0.045 + 0.09 * Math.abs(rand());
             }
             popEnv *= kPop;
             const popSig = popEnv * pn * 1.4;
 
-            const chest = tickSvf(fA, boxer * 0.95 + popSig * 0.45).bp;
-            const bark = tickSvf(fB, Math.tanh(boxer * 2.2) * 0.88 + pn * 0.18 + popSig * 0.95).bp;
+            const can = tickWg(wgA, boxer * 0.88 + pn * 0.65 * (0.35 + 0.65 * gas) + popSig * 0.85, sr * 0.0046, 0.60, 0.45);
+            const chest = tickSvf(fA, can * 1.25 + boxer * 0.42).bp;
+            const bark = tickSvf(fB, Math.tanh(can * 1.65) * 0.92 + popSig * 0.75).bp;
 
-            // Legendärer 3D-Carbon-Proprip ab Halbgas / hoher Last
-            const ripAmt = Math.max(0, gas - 0.38) * 1.85 + Math.max(0, load - 0.42) * 1.05 + blip * 0.55;
-            const ripGate = Math.pow(0.5 - 0.5 * Math.cos(TWO_PI * ph0 * 2.0), 3.1);
-            const rip = tickSvf(fC, (wn * 0.60 + pf * 0.75) * (0.12 + 0.88 * ripGate)).bp * clamp(ripAmt, 0, 1.4) * (0.26 + 0.40 * rpm);
+            // 3D-Carbon-Proprip erst unter hoher Last/Gas/Blip
+            const ripAmt = clamp((gas - 0.40) * 1.9 + (load - 0.45) * 1.1 + blip * 0.7, 0, 1.35);
+            const ripGate = Math.pow(0.5 - 0.5 * Math.cos(TWO_PI * ph0 * 2.0), 4.0);
+            const rip = tickSvf(fC, (pf * 0.78 + wn * 0.22) * (0.08 + 0.92 * ripGate)).bp * ripAmt * (0.30 + 0.42 * rpm);
             const wash = tickSvf(fD, pf * (0.4 + 0.6 * ripGate)).bp * (0.14 + 0.26 * rpm + 0.14 * gas);
-            const wind = tickSvf(fE, pf).bp * (0.05 + 0.20 * spd * spd);
+            const wind = tickSvf(fE, pf).bp * (0.04 + 0.18 * spd * spd);
             const lvl = 0.36 + 0.48 * gas + 0.26 * rpm;
-            const base = (chest * 1.28 + bark * 1.32) * lvl;
-            sL = base + diff * 0.08 * lvl + rip * 1.06 + wash + wind;
-            sR = base - diff * 0.08 * lvl + rip * 0.94 + wash + wind;
+            const base = (chest * 1.65 + bark * 1.25) * lvl;
+            sL = base + diff * 0.11 * lvl + rip * 1.08 + wash + wind;
+            sR = base - diff * 0.11 * lvl + rip * 0.92 + wash + wind;
           } else if (mode === 3) {
-            // 3: ViperJet 12-Blatt-EDF / Mikroturbine (seidiger Fan + maechtiger Schubstrahl)
+            // 3: ViperJet Mikroturbine / 12-Blatt-EDF (warmer Schubstrahl-Donner, null Sirene)
+            micCut = 3600;
             const r = clamp(rpm, 0, 1.3);
-            const rpmPow = Math.pow(Math.max(0.001, r), 1.45);
-            const bpf = (380 + 1320 * r) * dop;
-            ph0 += bpf / sr; if (ph0 >= 1) ph0 -= 1;
-            ph1 += (bpf * 1.007) / sr; if (ph1 >= 1) ph1 -= 1; // dezente Luft-Schwebung
-            ph2 += (bpf * 2.0) / sr; if (ph2 >= 1) ph2 -= 1;
-            ph3 += (bpf * 2.62) / sr; if (ph3 >= 1) ph3 -= 1; // Verdichter-Oberton
+            const thrust = 0.18 + 0.70 * gas + 0.52 * Math.pow(Math.max(0.001, r), 1.4);
+            const plumeSwirl = 0.78 + 0.22 * burb;
+            const thPow = Math.pow(thrust, 1.4);
 
-            // Seidiger, niemals schriller Fan-Anteil (weit unter dem Schubstrahl)
-            const fanGain = (0.044 + 0.068 * r + 0.025 * gas) * (0.35 + 0.65 * Math.min(1, r * 2.2));
-            const fan1 = (Math.sin(TWO_PI * ph0) * 0.62 + Math.sin(TWO_PI * ph1) * 0.38) * fanGain;
-            const fan2 = Math.sin(TWO_PI * ph2) * fanGain * (0.15 + 0.11 * r);
-            const comp = Math.sin(TWO_PI * ph3) * fanGain * 0.065 * Math.min(1, r * 1.5);
+            const rumble = tickSvf(fA, (brn * 1.9 + pn * 1.0) * plumeSwirl).bp * (0.56 + 0.72 * thPow);
+            const pipeIn = (pn * 0.70 + pf * 0.48) * plumeSwirl;
+            const tail = tickWg(wgA, pipeIn, sr * 0.0027, 0.48, 0.46);
+            const roar = tickSvf(fB, tail * 1.0 + pn * 0.45).bp * (0.34 + 0.64 * thrust);
+            const intake = tickSvf(fC, (pf * 0.88 + wn * 0.12) * (0.8 + 0.2 * plumeSwirl)).bp * (0.14 + 0.26 * r + 0.15 * gas);
+            const flyby = tickSvf(fD, pf * 1.1).bp * (0.05 + 0.28 * spd * spd);
 
-            // Hauptmerkmal: massiver zweibandiger Duesen-Schubstrahl
-            const thrust = 0.20 + 0.72 * gas + 0.55 * rpmPow;
-            const rumble = tickSvf(fA, pn * 2.2).bp * (0.36 + 0.56 * thrust);
-            const roar = tickSvf(fB, pn * 1.6 + wn * 0.22).bp * (0.24 + 0.60 * thrust);
-            const intake = tickSvf(fC, pf * 1.1).bp * (0.08 + 0.20 * r + 0.10 * gas);
-            const hiss = tickSvf(fE, wn * 0.5 + pf * 0.5).bp * (0.03 + 0.16 * gas * r);
-            const flyby = tickSvf(fD, pf * 1.2).bp * (0.05 + 0.34 * spd * spd);
+            // Seidiges, luftiges Turbinen-Spool (gefilterte Luft + hauchzarter Oberton)
+            const spF = (2100 + 1250 * r) * dop;
+            ph0 += spF / sr; if (ph0 >= 1) ph0 -= 1;
+            const spoolAir = tickSvf(fE, pf * 1.1 + wn * 0.35).bp * (0.095 * r + 0.055 * gas * r);
+            const spoolHarm = Math.sin(TWO_PI * ph0) * 0.014 * r * (0.7 + 0.3 * pf);
 
-            sL = rumble * 1.02 + roar * 1.05 + intake * 0.92 + hiss + flyby * 1.04 + (fan1 + fan2 + comp) * 1.05;
-            sR = rumble * 0.98 + roar * 0.95 + intake * 1.08 + hiss + flyby * 0.96 + (Math.sin(TWO_PI * ph1) * 0.62 + Math.sin(TWO_PI * ph0) * 0.38) * fanGain + fan2 + comp;
+            const jGain = 0.94;
+            sL = (rumble * 1.04 + roar * 1.06 + intake * 0.88 + flyby * 1.06 + spoolAir * 0.92 + spoolHarm) * jGain;
+            sR = (rumble * 0.96 + roar * 0.94 + intake * 1.12 + flyby * 0.94 + spoolAir * 1.08 - spoolHarm * 0.5) * jGain;
           } else if (mode === 4) {
-            // 4: Airbus H135 (4-Blatt-Hauptrotor BVI + ummantelter Fenestron + Arrius-Turboshaft)
-            const bpf = (14 + 24 * rpm + 2.4 * load) * dop;
+            // 4: Airbus H135 (4-Blatt-Hauptrotor BVI + ummantelter Fenestron + Arrius)
+            micCut = 2600;
+            const bpf = (15 + 14 * rpm + 1.5 * load) * dop;
             ph0 += bpf / sr; if (ph0 >= 1) ph0 -= 1;
-            const slapShape = bviPulse(ph0, 26 + 10 * load, 4.8 + 1.5 * Math.min(1, spd));
-            const subEnv = bviPulse(ph0, 18, 6.2);
-            const bviAmp = (0.42 + 0.52 * rpm + 0.44 * load + 0.16 * Math.min(1, spd));
-            const bvi = tickSvf(fA, pn * (0.45 + 1.55 * slapShape) * 1.9).bp * bviAmp;
-            const thump = Math.sin(TWO_PI * (ph0 * 0.85)) * Math.exp(-ph0 * 7.5) * subEnv * (0.17 + 0.22 * load + 0.10 * rpm);
+            const whumpEnv = bviPulse(ph0, 22, 5.0);
+            const bvi1 = bviPulse(ph0, 32 + 14 * load, 6.5);
+            let phEcho = ph0 + 0.14; if (phEcho >= 1) phEcho -= 1;
+            const bvi2 = load > 0.45 ? bviPulse(phEcho, 28, 7.2) * (load - 0.45) * 0.85 : 0;
 
-            // Ummantelter Fenestron: charakteristisches luftig-summendes Pfeifen statt hartem Heckrotor-Flattern
-            const fenF = (310 + 185 * rpm) * dop;
-            ph1 += fenF / sr; if (ph1 >= 1) ph1 -= 1;
-            ph2 += (fenF * 2.0) / sr; if (ph2 >= 1) ph2 -= 1;
-            ph3 += (bpf * 10.5) / sr; if (ph3 >= 1) ph3 -= 1; // asymmetrische Blattteilung im Mantel
-            const fenMod = 0.72 + 0.28 * Math.sin(TWO_PI * ph3);
-            const fenTone = (Math.sin(TWO_PI * ph1) * 0.65 + Math.sin(TWO_PI * ph2) * 0.24) * fenMod * (0.042 + 0.055 * rpm + 0.025 * load);
-            const fenDuct = tickSvf(fB, pf * (0.55 + 0.45 * fenMod)).bp * (0.10 + 0.13 * rpm + 0.08 * load);
-            const fenAir = tickSvf(fC, pf).bp * (0.06 + 0.11 * rpm + 0.07 * load);
+            const whump = tickSvf(fA, (brn * 1.8 + pn * 0.9) * (0.28 + 1.85 * whumpEnv)).bp * (0.58 + 0.65 * rpm + 0.48 * load);
+            const bvi = tickSvf(fB, pn * (0.22 + 1.55 * (bvi1 + bvi2)) * 1.7).bp * (0.36 + 0.48 * rpm + 0.52 * load + 0.16 * Math.min(1, spd));
 
-            // Dezente Arrius-Doppelturbine
-            const turbF = (880 + 620 * rpm) * dop;
-            ph4 += turbF / sr; if (ph4 >= 1) ph4 -= 1;
-            const turb = (Math.sin(TWO_PI * ph4) * 0.018 + tickSvf(fD, pf).bp * 0.055) * (0.2 + 0.8 * rpm);
-            const wash = tickSvf(fE, pn * (0.65 + 0.35 * slapShape)).bp * (0.10 + 0.18 * rpm + 0.20 * spd + 0.12 * load);
+            // Authentischer ummantelter Fenestron (asymmetrische 10-Blatt-Teilung in Mantel-Wellenleiter)
+            const fenBpf = (bpf * 10.0) * dop;
+            ph1 += fenBpf / sr; if (ph1 >= 1) ph1 -= 1;
+            const asym = 0.5 + 0.35 * Math.sin(TWO_PI * ph1) + 0.25 * Math.sin(TWO_PI * ph1 * 1.37 + 0.9) + 0.15 * Math.sin(TWO_PI * ph1 * 2.13);
+            const fenExc = pf * clamp(0.25 + 0.75 * asym, 0.1, 1.4);
+            const fenShroud = tickWg(wgA, fenExc, sr * 0.00185, 0.56, 0.42);
+            const fen = tickSvf(fC, fenShroud * 1.15).bp * (0.16 + 0.22 * rpm + 0.14 * load);
 
-            const mL = (bvi + thump) * 1.12 + wash;
-            sL = mL + fenTone * 1.15 + fenDuct * 1.15 + fenAir * 0.88 + turb;
-            sR = (bvi + thump) * 1.06 + wash + fenTone * 0.82 + fenDuct * 0.82 + fenAir * 1.12 + turb;
+            // Sanftes Arrius-Doppelturbinen-Abgas + Hauch Verdichteratem
+            const arrius = tickSvf(fD, pf * 0.9).bp * (0.06 + 0.11 * rpm + 0.06 * gas);
+            const breath = tickSvf(fE, pf).bp * (0.012 * (0.2 + 0.8 * rpm));
+            const wash = tickSvf(fF, pn * (0.6 + 0.4 * whumpEnv)).bp * (0.14 + 0.20 * rpm + 0.20 * spd + 0.10 * load);
+
+            const mBase = whump * 1.35 + bvi + wash;
+            sL = mBase * 1.04 + fen * 1.20 + arrius * 0.92 + breath;
+            sR = mBase * 0.96 + fen * 0.78 + arrius * 1.08 + breath;
           } else if (mode === 5) {
-            // 5: Klassischer 2-Blatt-3D-RC-Heli (aliasfrei bei 48 kHz!)
-            const bpf = (22 + 34 * rpm + 3.5 * load) * dop;
+            // 5: 700-Klasse 2-Blatt 3D-RC-Stunt-Heli (peitschender Blattschlag, klar getrennt vom H135)
+            micCut = 3600;
+            const bpf = (32 + 34 * rpm + 4.0 * load) * dop;
             ph0 += bpf / sr; if (ph0 >= 1) ph0 -= 1;
-            const slap = bviPulse(ph0, 34 + 14 * load, 5.8 + 1.8 * load);
-            const fwaap = tickSvf(fA, pn * (0.28 + 2.25 * slap) * 2.1).bp * (0.44 + 0.62 * rpm + 0.62 * load);
-            const thump = Math.sin(TWO_PI * ph0 * 0.9) * Math.exp(-ph0 * 8.2) * (0.14 + 0.20 * load);
+            const slap = bviPulse(ph0, 48 + 22 * load, 8.5 + 2.5 * load);
+            const smackBoost = 0.26 + 0.95 * Math.pow(clamp(load, 0, 1.4), 1.3);
 
-            // Offener 2-Blatt-Heckrotor (4,5x Hauptrotor)
+            const thump = tickSvf(fA, (pn * 1.4 + brn * 0.7) * (0.22 + 2.0 * slap)).bp * (0.42 + 0.56 * rpm + 0.54 * load);
+            const fwaap = tickSvf(fB, (pf * 0.75 + wn * 0.25) * (0.10 + 2.4 * slap)).bp * smackBoost * (0.34 + 0.58 * rpm);
+
+            // Knackiger offener 2-Blatt-Heckrotor (4,5x Hauptrotor) durch kurzen Wellenleiter
             ph1 += (bpf * 4.5) / sr; if (ph1 >= 1) ph1 -= 1;
-            const tPulse = 0.28 + 0.72 * Math.pow(1 - ph1, 2.4);
-            const tail = tickSvf(fB, pf * tPulse * 1.9).bp * (0.18 + 0.30 * rpm + 0.20 * load);
+            const tPulse = 0.18 + 0.82 * Math.pow(1 - ph1, 3.0);
+            const tailRaw = tickWg(wgB, (pf * 0.8 + wn * 0.2) * tPulse, sr * 0.0012, 0.35, 0.50);
+            const tail = tickSvf(fC, tailRaw * 1.4).bp * (0.22 + 0.34 * rpm + 0.24 * load);
 
-            // Sanftes Schraegzahngetriebe (stark entdraehnt)
-            const gF = (290 + 480 * rpm + 75 * load) * dop;
-            ph2 += gF / sr; if (ph2 >= 1) ph2 -= 1;
-            ph3 += (gF * 2.008) / sr; if (ph3 >= 1) ph3 -= 1;
-            const gear = tickSvf(fC, Math.sin(TWO_PI * ph2) * 0.14 + Math.sin(TWO_PI * ph3) * 0.07 + pf * 0.45).bp * (0.018 + 0.025 * rpm + 0.018 * load);
-            const wash = tickSvf(fD, pn * (0.65 + 0.35 * slap)).bp * (0.12 + 0.20 * rpm + 0.24 * spd + 0.12 * load);
+            // Sanftes Schraegzahn-Luftsurren (ohne rohes Sinus-Jaulen)
+            const gear = tickSvf(fD, pf * (0.65 + 0.35 * Math.sin(TWO_PI * ph1 * 2.0))).bp * (0.045 + 0.075 * rpm + 0.04 * load);
+            const wash = tickSvf(fE, pn * (0.65 + 0.35 * slap)).bp * (0.12 + 0.18 * rpm + 0.22 * spd + 0.10 * load);
 
-            sL = fwaap + thump + tail * 1.18 + gear * 0.92 + wash;
-            sR = fwaap + thump + tail * 0.80 + gear * 1.08 + wash;
+            sL = thump + fwaap * 1.04 + tail * 1.28 + gear * 0.88 + wash;
+            sR = thump + fwaap * 0.96 + tail * 0.70 + gear * 1.12 + wash;
           } else {
-            // 6: 5-Zoll 6S FPV Renndrohne (155..760 Hz 3-Blatt-BPF, 4 verstimmte Motoren + fetter Propwash)
+            // 6: 5-Zoll 6S FPV Renndrohne (4 verstimmte Motoren + PID-Jitter + dominanter Propwash)
+            micCut = 3000;
             const r = clamp(rpm, 0, 1.35);
-            const bpf0 = (155 + 605 * r) * dop;
             const dL = clamp(load, 0, 1.5);
-            ph0 += bpf0 / sr; if (ph0 >= 1) ph0 -= 1;
-            ph1 += (bpf0 * (1.022 + 0.036 * dL)) / sr; if (ph1 >= 1) ph1 -= 1;
-            ph2 += (bpf0 * (0.981 - 0.026 * dL)) / sr; if (ph2 >= 1) ph2 -= 1;
-            ph3 += (bpf0 * (1.041 + 0.045 * dL)) / sr; if (ph3 >= 1) ph3 -= 1;
-            ph5 += (bpf0 * 2.85) / sr; if (ph5 >= 1) ph5 -= 1;
+            const jAmp = 0.015 + 0.035 * dL;
+            const bpf0 = (210 + 520 * r) * dop;
+            ph0 += (bpf0 * (1.000 + qJit[0] * jAmp)) / sr; if (ph0 >= 1) ph0 -= 1;
+            ph1 += (bpf0 * (1.028 + 0.022 * dL + qJit[1] * jAmp)) / sr; if (ph1 >= 1) ph1 -= 1;
+            ph2 += (bpf0 * (0.976 - 0.018 * dL + qJit[2] * jAmp)) / sr; if (ph2 >= 1) ph2 -= 1;
+            ph3 += (bpf0 * (1.049 + 0.030 * dL + qJit[3] * jAmp)) / sr; if (ph3 >= 1) ph3 -= 1;
 
-            const qPulse = (u) => (Math.pow(0.5 - 0.5 * Math.cos(TWO_PI * u), 2.3) - 0.30) * 0.78 + Math.sin(TWO_PI * u) * 0.28;
-            const mL = (qPulse(ph0) + qPulse(ph2)) * 0.55;
-            const mR = (qPulse(ph1) + qPulse(ph3)) * 0.55;
+            const mL = (qBlade(ph0) + qBlade(ph2)) * 0.50;
+            const mR = (qBlade(ph1) + qBlade(ph3)) * 0.50;
             const mSum = (mL + mR) * 0.5;
             const mDiff = (mL - mR) * 0.5;
 
-            const drv = 0.24 + 0.46 * r + 0.36 * gas + 0.18 * dL;
-            const chop = 0.35 + 0.65 * Math.min(1, Math.abs(mSum) * 2.2);
-            const body = tickSvf(fA, mSum * 0.95 + pn * 0.55 * chop).bp * (0.48 + 0.42 * drv);
-            const rasp = tickSvf(fB, Math.tanh(mSum * 1.9) * 0.55 + (pn * 0.65 + pf * 0.35) * chop * 0.95).bp * (0.30 + 0.48 * drv);
-            const propwash = tickSvf(fC, (pf * 0.74 + wn * 0.26) * (0.32 + 0.68 * chop)).bp * (0.20 + 0.44 * dL + 0.28 * r + 0.16 * gas);
-            const flyby = tickSvf(fD, pn * 1.25).bp * (0.06 + 0.34 * spd * spd);
-            const esc = tickSvf(fE, Math.sin(TWO_PI * ph5) * 0.12 + pf * 0.45).bp * (0.04 + 0.06 * r + 0.04 * gas);
+            const drv = 0.30 + 0.48 * r + 0.36 * gas + 0.20 * dL;
+            // Vier versetzte Blatt-Gates zerhacken das Luftstrom-Rauschen
+            const g0 = Math.pow(1 - ph0, 2.2), g1 = Math.pow(1 - ph1, 2.2);
+            const g2 = Math.pow(1 - ph2, 2.2), g3 = Math.pow(1 - ph3, 2.2);
+            const chop = 0.24 + 0.76 * (g0 + g1 + g2 + g3) * 0.36;
+            const airSrc = pn * 0.75 + pf * 0.25;
 
-            const qGain = 0.98;
-            sL = (body + rasp + mDiff * 0.16 * drv + propwash * 1.06 + flyby + esc * 1.08) * qGain;
-            sR = (body + rasp - mDiff * 0.16 * drv + propwash * 0.94 + flyby + esc * 0.92) * qGain;
+            const frame = tickWg(wgA, mSum * 0.30 + airSrc * chop * 0.95, sr * 0.00125, 0.32, 0.58);
+            const body = tickSvf(fA, frame * 0.85 + Math.tanh(mSum * 1.45) * 0.24).bp * (0.44 + 0.44 * drv);
+            const propwash = tickSvf(fB, airSrc * (0.20 + 0.80 * chop)).bp * (0.50 + 0.68 * dL + 0.40 * r + 0.24 * gas);
+            const lowHum = tickSvf(fC, mSum * 0.26 + (pn * 0.90 + brn * 0.45) * chop).bp * (0.46 + 0.40 * drv);
+            const flyby = tickSvf(fD, pn * 1.15).bp * (0.05 + 0.26 * spd * spd);
+
+            const qGain = 1.02;
+            sL = (lowHum + body + propwash * 1.08 + mDiff * 0.16 * drv + flyby * 1.04) * qGain;
+            sR = (lowHum + body + propwash * 0.92 - mDiff * 0.16 * drv + flyby * 0.96) * qGain;
           }
 
-          // Distanzdaempfung + sanfte Luftabsorption + DC-Blocker + weicher Begrenzer
+          // Distanzdaempfung + Mikrofon-Waerme-/Luftabsorption + DC-Blocker + weicher Begrenzer
           const atten = 1.0 / (1.0 + dist * 0.022);
-          const airCut = clamp(14000 / (1.0 + dist * 0.035), 900, nyq);
+          const airCut = clamp(Math.min(micCut, 14000 / (1.0 + dist * 0.035)), 900, nyq);
           const aK = 1 - Math.exp(-TWO_PI * airCut / sr);
           const gOut = env * vol * atten * 0.88;
 
@@ -183322,7 +184077,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     return { ok: !f.length, mass: f.length ? f.join(' | ') : '19 Floats, 6 Belaege + Wiese + Fels, ' + progInfo };
   });
   // 22.12.2026 (Gnen54): InDeQ Gravel Park - Raster der DXF-Flaeche (Asphalt/Sand), Poller-Kaesten, Startampel, NPC-Gassen.
-  stAdd('Virtuell v2.0.26: Streckenlicht (Strahler an der Fahrerbox, Holzmasten) am Gravel Park', () => {
+  stAdd('Virtuell v2.0.26: Streckenlicht (Strahler an der Fahrerbox, Flutlichtmasten) am Gravel Park und InDeQ-Ring', () => {
     const f = [], merk = { tz: VF.tz, id: VF.freiId, frei: VF.frei, gel: VF.gel };
     let n = 0;
     try {
@@ -183343,7 +184098,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       }
     } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
     finally { VF.tz = merk.tz; VF.freiId = merk.id; VF.frei = merk.frei; VF.gel = merk.gel; }
-    return { ok: !f.length, mass: f.length ? f.join(' | ') : n + ' Lampen, 1 Boxenstrahler, nur abends und nachts' };
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : n + ' Lampen, 2 Boxenstrahler, nur abends und nachts' };
   });
   stAdd('Virtuell v2.0.26: Gravel Park in der neuen Grafik - Senke, Poller und Ziellinie frei (kein Fahrbahnband, Wiese abgesenkt, kein Gras auf der Matte)', async () => {
     const f = [], alt = VF.frei, altP = vfPufferF;
@@ -184076,7 +184831,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         if (P.max !== vfRallyeRedline(S) || P.min !== S.idleRpm) f.push(id + ': ' + P.min + '-' + P.max + ' statt ' + S.idleRpm + '-' + vfRallyeRedline(S));
       }
       for (const id of Object.keys(MOTOR_SYNTH_AUTO)) if (!motorSynthSatz(MOTOR_SYNTH_AUTO[id]) || !vfMotorVon(id)) f.push(id + ' ins Leere');
-      if (zahl.size < 20) f.push('nur ' + zahl.size + ' verschiedene Motoren'); if (motorSynthSatz('ral_s1').zyl.length !== 5) f.push('kein Fuenfzylinder');
+      if (zahl.size < 19) f.push('nur ' + zahl.size + ' verschiedene Motoren'); if (motorSynthSatz('ral_s1').zyl.length !== 5) f.push('kein Fuenfzylinder'); // v2.0.29: 20 Rallyeautos, 19 Motoren (rally_yaris in v2.0.22 entfernt)
     } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
     finally { MS.an = alt; }
     return { ok: !f.length, mass: f.length ? f.slice(0, 6).join(' | ') : VF_RALLYE_AUTOS.length + ' Autos, ' + zahl.size + ' Motoren' };
@@ -184667,7 +185422,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     const f = [];
     const alt = {
       x: VF.x, y: VF.y, h: VF.h, ax: VF.ax, ay: VF.ay, pitch: VF.pitch, feder: VF.feder,
-      modell: VF.modell, kam: VF.kam, haubeAx: VF.haubeAx, rallye: VF.rallye, hubschrauber: VF.hubschrauber,
+      modell: VF.modell, kam: VF.kam, kamera: VF.kamera, haubeAx: VF.haubeAx, rallye: VF.rallye, hubschrauber: VF.hubschrauber,
       sichtAn: VF.sichtAn, fovPlus: VF.fovPlus, lcKamAx: VF.lcKamAx, lcKamAy: VF.lcKamAy, dyn: VF.dyn,
     };
     const origKam = localStorage.getItem(VF_KAMERA_STORE);
@@ -184706,7 +185461,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
 
       // 4. LibreCorsa: vfKameraEffekt darf die Haube beim Bremsen nicht nach oben kippen
       VF.rallye = null; VF.sichtAn = true; VF.dyn = { vy: 0, r: 0 }; VF.lcKamAx = 0; VF.lcKamAy = 0; VF.ax = -15;
-      localStorage.setItem(VF_KAMERA_STORE, 'haube');
+      localStorage.setItem(VF_KAMERA_STORE, 'haube'); VF.kamera = 'haube';
       if (typeof vfHandlingSetzen === 'function') vfHandlingSetzen('librecorsa');
       const eIn = { auge: [0, 2, -1], ziel: [0, 1, -31], fov: 70, nah: 0.14 };
       const eOut = vfKameraEffekt(eIn, 1 / 60);
@@ -185705,6 +186460,145 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (merkTab && merkTab !== 'garage') showTab(merkTab);
     }
     return { ok: !f.length, mass: f.length ? f.join('; ') : mass };
+  });
+
+  stAdd('Cockpit HUD, Live-Instrumente & geformte Rueckspiegel v2.0.30', async () => {
+    const f = [];
+    const altKam = VF.kamera;
+    const altSch = VF.schicht;
+    const altUi = VF.ui;
+    const altZu = VF.zuschauer;
+    try {
+      // 1. Cockpit-HUD-Klassen & bottom-right Rest
+      if (typeof vfCockpitHudKlasse !== 'function') f.push('vfCockpitHudKlasse fehlt');
+      else {
+        const probeSch = document.createElement('div');
+        probeSch.className = 'vf-schicht';
+        probeSch.innerHTML = '<div class="vf-acc"></div><div class="vf-hub"></div><div class="vf-ck-rest"></div>';
+        document.body.appendChild(probeSch);
+        try {
+          VF.schicht = probeSch;
+          VF.zuschauer = false;
+          VF.kamera = 'cockpit';
+          vfCockpitHudKlasse();
+          if (!probeSch.classList.contains('vf-cockpit-ansicht')) f.push('vf-cockpit-ansicht nicht gesetzt');
+          const accDisp = getComputedStyle(probeSch.querySelector('.vf-acc')).display;
+          const ckDisp = getComputedStyle(probeSch.querySelector('.vf-ck-rest')).display;
+          if (accDisp !== 'none') f.push('.vf-acc in Cockpit nicht ausgeblendet: ' + accDisp);
+          if (ckDisp === 'none') f.push('.vf-ck-rest in Cockpit nicht sichtbar');
+          VF.kamera = 'haube';
+          vfCockpitHudKlasse();
+          if (probeSch.classList.contains('vf-cockpit-ansicht')) f.push('vf-cockpit-ansicht nicht entfernt bei haube');
+          if (getComputedStyle(probeSch.querySelector('.vf-acc')).display === 'none') f.push('.vf-acc nach Wechsel zu haube noch ausgeblendet');
+        } finally {
+          probeSch.remove();
+        }
+      }
+
+      // 2. Per-Slot Spiegel-FBOs (L/R/M) mit breitem Innenspiegel
+      const cv = document.createElement('canvas'); cv.width = 64; cv.height = 64;
+      const tgl = cv.getContext('webgl', { preserveDrawingBuffer: true });
+      if (tgl) {
+        const altCS = VF.ckSpiegel;
+        VF.ckSpiegel = null;
+        try {
+          const cs = vfCockpitSpiegelInit(tgl);
+          if (!cs || !cs.slots || !cs.slots.L.ok || !cs.slots.R.ok || !cs.slots.M.ok) f.push('Spiegel-Slots unvollstaendig');
+          else if (!(cs.slots.M.w > cs.slots.M.h * 2)) f.push('Innenspiegel-FBO nicht breit: ' + cs.slots.M.w + 'x' + cs.slots.M.h);
+          if (typeof vfCockpitInstrTex === 'function') {
+            vfCockpitInstrTex(tgl, { meta: { atlas: 'img/autos/vr_cockpit_atlas.webp' } });
+            if (typeof vfCockpitInstrWeg === 'function') vfCockpitInstrWeg(tgl);
+          } else {
+            f.push('vfCockpitInstrTex fehlt');
+          }
+          const glErr = tgl.getError();
+          if (glErr !== 0) f.push('WebGL Fehler in v2.0.30 Init: ' + glErr);
+        } finally {
+          vfCockpitSpiegelWeg(tgl);
+          VF.ckSpiegel = altCS;
+        }
+      }
+
+      // 3. Stichprobe: alle Spiegel geformte Polygone (>= 48 Indizes, kein 6-Index-Rechteck) + cockpit_emissive vorhanden
+      const sample = ['kaefer', 'p992gt3r', 'bmwm4gt3', 'corvettec6r', 'ferrari512bb', 'lolat70', 'ferrarisf26', 'rally_impreza'];
+      for (const id of sample) {
+        const cj = await (await fetch('img/autos/' + id + '/cockpit.json', { cache: 'no-store' })).json();
+        const teile = cj.teile || [];
+        const hasEm = teile.some((t) => t.rolle === 'cockpit_emissive' || t.rolle === 'cockpit_hud');
+        if (!hasEm) f.push(id + ': cockpit_emissive fehlt');
+        const mirs = teile.filter((t) => t.rolle && t.rolle.startsWith('spiegel_'));
+        if (!mirs.length) f.push(id + ': keine Spiegel');
+        for (const m of mirs) {
+          if (!(m.indizes >= 48)) f.push(id + ' ' + m.name + ': Rechteck-Spiegel (' + m.indizes + ' ind)');
+        }
+      }
+      // lolat70 Aussenspiegel vorn statt am Heck
+      const lola = await (await fetch('img/autos/lolat70/cockpit.json', { cache: 'no-store' })).json();
+      if (!(lola.spiegel && lola.spiegel.L && lola.spiegel.L.pos[2] > 0.5)) {
+        f.push('lolat70 spiegel.L nicht vorn: ' + JSON.stringify(lola.spiegel && lola.spiegel.L));
+      }
+    } catch (e) { f.push(String(e && e.stack || e).slice(0, 240)); }
+    finally {
+      VF.kamera = altKam; VF.schicht = altSch; VF.ui = altUi; VF.zuschauer = altZu;
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Cockpit-HUD unten rechts, Live-Instrumente, breite Spiegel-FBOs & 8 Stichproben ok' };
+  });
+
+  stAdd('Lenkraeder v2.0.31: 51 Autos mit authentischem Atlas, hoher Geometrie, ohne Doppellenkrad/Geisterarme & Lockstep-F1-LCD', async () => {
+    const f = [];
+    try {
+      const ar = await fetch('img/autos/vr_wheels_atlas.webp', { method: 'HEAD', cache: 'no-store' });
+      if (!ar.ok) f.push('vr_wheels_atlas.webp fehlt (' + ar.status + ')');
+
+      const f512 = await (await fetch('img/autos/ferrari512bb/auto.json', { cache: 'no-store' })).json();
+      if (!(f512.cockpitAusblenden || []).includes('Object118.001')) f.push('ferrari512bb Object118.001 nicht ausgeblendet');
+      if (!((f512.lenkrad && f512.lenkrad.teile) || []).includes('Object117.001')) f.push('ferrari512bb Object117.001 nicht in lenkrad.teile');
+
+      const f296 = await (await fetch('img/autos/ferrari296gt3/auto.json', { cache: 'no-store' })).json();
+      const ca296 = f296.cockpitAusblenden || [];
+      if (!ca296.includes('Object_68') || !ca296.includes('Object_70')) f.push('ferrari296gt3 Handschuhe/Anzug nicht ausgeblendet');
+
+      const tierA = new Set(['ferrarisf26', 'bmwm4gt3', 'ferrari512bb', 'ferrari296gt3']);
+      const sample = [
+        'formel26', 'ferrarisf26', 'bmwm4gt3', 'ferrari512bb', 'ferrari296gt3',
+        'p992gt3r', 'mustanggt3', 'audirs5', 'corvettec6r', 'lolat70', 'porsche917k',
+        'fusca', 'kaefer', 'caravelle', 'spider', 'v5r', 'spirit300', 'boxer96',
+        'cavallo360', 'fmcgt4', 'vortexgt', 'rally_impreza', 'rally_e30', 'rally_mini',
+        'rally_r5turbo', 'rally_quattro',
+      ];
+      for (const id of sample) {
+        const aj = await (await fetch('img/autos/' + id + '/auto.json', { cache: 'no-store' })).json();
+        const cj = await (await fetch('img/autos/' + id + '/cockpit.json', { cache: 'no-store' })).json();
+        const lr = tierA.has(id) ? aj.lenkrad : cj.lenkrad;
+        if (!lr || !Array.isArray(lr.pivot) || lr.pivot.length !== 3 || !lr.pivot.every(Number.isFinite)) {
+          f.push(id + ': lenkrad.pivot ungueltig');
+        } else {
+          if (!(typeof lr.tilt_deg === 'number' && lr.tilt_deg >= -10 && lr.tilt_deg <= 35)) f.push(id + ': tilt_deg ausserhalb [-10,35]: ' + lr.tilt_deg);
+          if (!(typeof lr.faktor === 'number' && lr.faktor > 1.0)) f.push(id + ': faktor <= 1.0');
+        }
+        const teile = cj.teile || [];
+        const badArm = teile.filter((t) => /^(GLOVE|LFORE|RFORE|LUPPER|RUPPER|ARMS)/i.test(t.name || ''));
+        if (badArm.length) f.push(id + ': schwebende Arme/Handschuhe: ' + badArm.map((t) => t.name).join(','));
+        const mirs = teile.filter((t) => t.rolle && t.rolle.startsWith('spiegel_'));
+        for (const m of mirs) {
+          if (!(m.indizes >= 48)) f.push(id + ' ' + m.name + ': Rechteck-Spiegel');
+        }
+        if (id === 'formel26' || id === 'ferrarisf26') {
+          const ld = teile.find((t) => t.name === 'INT_LiveDash');
+          if (!ld || ld.gruppe !== 'lenkrad' || ld.rolle !== 'cockpit_emissive') f.push(id + ': INT_LiveDash nicht lenkrad-gekoppelt');
+        }
+        if (!tierA.has(id)) {
+          const wm = teile.find((t) => t.name === 'INT_Wheel_V31_Matte' && t.gruppe === 'lenkrad' && t.tex === 'img/autos/vr_wheels_atlas.webp');
+          const wt = teile.find((t) => t.name === 'INT_Wheel_V31_Trim' && t.gruppe === 'lenkrad' && t.tex === 'img/autos/vr_wheels_atlas.webp');
+          if (!wm || !wt) f.push(id + ': V31 Lenkradteile/Atlas fehlen');
+          else if ((wm.indizes + wt.indizes) < 3600) f.push(id + ': zu wenig Indizes (' + (wm.indizes + wt.indizes) + ')');
+          const ca = new Set(aj.cockpitAusblenden || []);
+          const autoVis = ((aj.lenkrad && aj.lenkrad.teile) || []).filter((nm) => !ca.has(nm));
+          if (autoVis.length) f.push(id + ': Doppellenkrad sichtbar in auto.json: ' + autoVis.join(','));
+        }
+      }
+    } catch (e) { f.push(String(e && e.stack || e).slice(0, 240)); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'vr_wheels_atlas.webp, 26 Stichproben inkl. 512BB/296GT3/SF26/Formel26/Rallye ok' };
   });
   // ============================== HOME ==============================
   // Der Schirm beim Laden, erreichbar ueber das Logo. Die Zahl der Einstellungen wird

@@ -50005,7 +50005,7 @@
     return { ok: !f.length, mass: f.length ? f.join(' | ') : '19 Floats, 6 Belaege + Wiese + Fels, ' + progInfo };
   });
   // 22.12.2026 (Gnen54): InDeQ Gravel Park - Raster der DXF-Flaeche (Asphalt/Sand), Poller-Kaesten, Startampel, NPC-Gassen.
-  stAdd('Virtuell v2.0.26: Streckenlicht (Strahler an der Fahrerbox, Holzmasten) am Gravel Park', () => {
+  stAdd('Virtuell v2.0.26: Streckenlicht (Strahler an der Fahrerbox, Flutlichtmasten) am Gravel Park und InDeQ-Ring', () => {
     const f = [], merk = { tz: VF.tz, id: VF.freiId, frei: VF.frei, gel: VF.gel };
     let n = 0;
     try {
@@ -50026,7 +50026,7 @@
       }
     } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
     finally { VF.tz = merk.tz; VF.freiId = merk.id; VF.frei = merk.frei; VF.gel = merk.gel; }
-    return { ok: !f.length, mass: f.length ? f.join(' | ') : n + ' Lampen, 1 Boxenstrahler, nur abends und nachts' };
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : n + ' Lampen, 2 Boxenstrahler, nur abends und nachts' };
   });
   stAdd('Virtuell v2.0.26: Gravel Park in der neuen Grafik - Senke, Poller und Ziellinie frei (kein Fahrbahnband, Wiese abgesenkt, kein Gras auf der Matte)', async () => {
     const f = [], alt = VF.frei, altP = vfPufferF;
@@ -50759,7 +50759,7 @@
         if (P.max !== vfRallyeRedline(S) || P.min !== S.idleRpm) f.push(id + ': ' + P.min + '-' + P.max + ' statt ' + S.idleRpm + '-' + vfRallyeRedline(S));
       }
       for (const id of Object.keys(MOTOR_SYNTH_AUTO)) if (!motorSynthSatz(MOTOR_SYNTH_AUTO[id]) || !vfMotorVon(id)) f.push(id + ' ins Leere');
-      if (zahl.size < 20) f.push('nur ' + zahl.size + ' verschiedene Motoren'); if (motorSynthSatz('ral_s1').zyl.length !== 5) f.push('kein Fuenfzylinder');
+      if (zahl.size < 19) f.push('nur ' + zahl.size + ' verschiedene Motoren'); if (motorSynthSatz('ral_s1').zyl.length !== 5) f.push('kein Fuenfzylinder'); // v2.0.29: 20 Rallyeautos, 19 Motoren (rally_yaris in v2.0.22 entfernt)
     } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
     finally { MS.an = alt; }
     return { ok: !f.length, mass: f.length ? f.slice(0, 6).join(' | ') : VF_RALLYE_AUTOS.length + ' Autos, ' + zahl.size + ' Motoren' };
@@ -51350,7 +51350,7 @@
     const f = [];
     const alt = {
       x: VF.x, y: VF.y, h: VF.h, ax: VF.ax, ay: VF.ay, pitch: VF.pitch, feder: VF.feder,
-      modell: VF.modell, kam: VF.kam, haubeAx: VF.haubeAx, rallye: VF.rallye, hubschrauber: VF.hubschrauber,
+      modell: VF.modell, kam: VF.kam, kamera: VF.kamera, haubeAx: VF.haubeAx, rallye: VF.rallye, hubschrauber: VF.hubschrauber,
       sichtAn: VF.sichtAn, fovPlus: VF.fovPlus, lcKamAx: VF.lcKamAx, lcKamAy: VF.lcKamAy, dyn: VF.dyn,
     };
     const origKam = localStorage.getItem(VF_KAMERA_STORE);
@@ -51389,7 +51389,7 @@
 
       // 4. LibreCorsa: vfKameraEffekt darf die Haube beim Bremsen nicht nach oben kippen
       VF.rallye = null; VF.sichtAn = true; VF.dyn = { vy: 0, r: 0 }; VF.lcKamAx = 0; VF.lcKamAy = 0; VF.ax = -15;
-      localStorage.setItem(VF_KAMERA_STORE, 'haube');
+      localStorage.setItem(VF_KAMERA_STORE, 'haube'); VF.kamera = 'haube';
       if (typeof vfHandlingSetzen === 'function') vfHandlingSetzen('librecorsa');
       const eIn = { auge: [0, 2, -1], ziel: [0, 1, -31], fov: 70, nah: 0.14 };
       const eOut = vfKameraEffekt(eIn, 1 / 60);
@@ -52388,4 +52388,143 @@
       if (merkTab && merkTab !== 'garage') showTab(merkTab);
     }
     return { ok: !f.length, mass: f.length ? f.join('; ') : mass };
+  });
+
+  stAdd('Cockpit HUD, Live-Instrumente & geformte Rueckspiegel v2.0.30', async () => {
+    const f = [];
+    const altKam = VF.kamera;
+    const altSch = VF.schicht;
+    const altUi = VF.ui;
+    const altZu = VF.zuschauer;
+    try {
+      // 1. Cockpit-HUD-Klassen & bottom-right Rest
+      if (typeof vfCockpitHudKlasse !== 'function') f.push('vfCockpitHudKlasse fehlt');
+      else {
+        const probeSch = document.createElement('div');
+        probeSch.className = 'vf-schicht';
+        probeSch.innerHTML = '<div class="vf-acc"></div><div class="vf-hub"></div><div class="vf-ck-rest"></div>';
+        document.body.appendChild(probeSch);
+        try {
+          VF.schicht = probeSch;
+          VF.zuschauer = false;
+          VF.kamera = 'cockpit';
+          vfCockpitHudKlasse();
+          if (!probeSch.classList.contains('vf-cockpit-ansicht')) f.push('vf-cockpit-ansicht nicht gesetzt');
+          const accDisp = getComputedStyle(probeSch.querySelector('.vf-acc')).display;
+          const ckDisp = getComputedStyle(probeSch.querySelector('.vf-ck-rest')).display;
+          if (accDisp !== 'none') f.push('.vf-acc in Cockpit nicht ausgeblendet: ' + accDisp);
+          if (ckDisp === 'none') f.push('.vf-ck-rest in Cockpit nicht sichtbar');
+          VF.kamera = 'haube';
+          vfCockpitHudKlasse();
+          if (probeSch.classList.contains('vf-cockpit-ansicht')) f.push('vf-cockpit-ansicht nicht entfernt bei haube');
+          if (getComputedStyle(probeSch.querySelector('.vf-acc')).display === 'none') f.push('.vf-acc nach Wechsel zu haube noch ausgeblendet');
+        } finally {
+          probeSch.remove();
+        }
+      }
+
+      // 2. Per-Slot Spiegel-FBOs (L/R/M) mit breitem Innenspiegel
+      const cv = document.createElement('canvas'); cv.width = 64; cv.height = 64;
+      const tgl = cv.getContext('webgl', { preserveDrawingBuffer: true });
+      if (tgl) {
+        const altCS = VF.ckSpiegel;
+        VF.ckSpiegel = null;
+        try {
+          const cs = vfCockpitSpiegelInit(tgl);
+          if (!cs || !cs.slots || !cs.slots.L.ok || !cs.slots.R.ok || !cs.slots.M.ok) f.push('Spiegel-Slots unvollstaendig');
+          else if (!(cs.slots.M.w > cs.slots.M.h * 2)) f.push('Innenspiegel-FBO nicht breit: ' + cs.slots.M.w + 'x' + cs.slots.M.h);
+          if (typeof vfCockpitInstrTex === 'function') {
+            vfCockpitInstrTex(tgl, { meta: { atlas: 'img/autos/vr_cockpit_atlas.webp' } });
+            if (typeof vfCockpitInstrWeg === 'function') vfCockpitInstrWeg(tgl);
+          } else {
+            f.push('vfCockpitInstrTex fehlt');
+          }
+          const glErr = tgl.getError();
+          if (glErr !== 0) f.push('WebGL Fehler in v2.0.30 Init: ' + glErr);
+        } finally {
+          vfCockpitSpiegelWeg(tgl);
+          VF.ckSpiegel = altCS;
+        }
+      }
+
+      // 3. Stichprobe: alle Spiegel geformte Polygone (>= 48 Indizes, kein 6-Index-Rechteck) + cockpit_emissive vorhanden
+      const sample = ['kaefer', 'p992gt3r', 'bmwm4gt3', 'corvettec6r', 'ferrari512bb', 'lolat70', 'ferrarisf26', 'rally_impreza'];
+      for (const id of sample) {
+        const cj = await (await fetch('img/autos/' + id + '/cockpit.json', { cache: 'no-store' })).json();
+        const teile = cj.teile || [];
+        const hasEm = teile.some((t) => t.rolle === 'cockpit_emissive' || t.rolle === 'cockpit_hud');
+        if (!hasEm) f.push(id + ': cockpit_emissive fehlt');
+        const mirs = teile.filter((t) => t.rolle && t.rolle.startsWith('spiegel_'));
+        if (!mirs.length) f.push(id + ': keine Spiegel');
+        for (const m of mirs) {
+          if (!(m.indizes >= 48)) f.push(id + ' ' + m.name + ': Rechteck-Spiegel (' + m.indizes + ' ind)');
+        }
+      }
+      // lolat70 Aussenspiegel vorn statt am Heck
+      const lola = await (await fetch('img/autos/lolat70/cockpit.json', { cache: 'no-store' })).json();
+      if (!(lola.spiegel && lola.spiegel.L && lola.spiegel.L.pos[2] > 0.5)) {
+        f.push('lolat70 spiegel.L nicht vorn: ' + JSON.stringify(lola.spiegel && lola.spiegel.L));
+      }
+    } catch (e) { f.push(String(e && e.stack || e).slice(0, 240)); }
+    finally {
+      VF.kamera = altKam; VF.schicht = altSch; VF.ui = altUi; VF.zuschauer = altZu;
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Cockpit-HUD unten rechts, Live-Instrumente, breite Spiegel-FBOs & 8 Stichproben ok' };
+  });
+
+  stAdd('Lenkraeder v2.0.31: 51 Autos mit authentischem Atlas, hoher Geometrie, ohne Doppellenkrad/Geisterarme & Lockstep-F1-LCD', async () => {
+    const f = [];
+    try {
+      const ar = await fetch('img/autos/vr_wheels_atlas.webp', { method: 'HEAD', cache: 'no-store' });
+      if (!ar.ok) f.push('vr_wheels_atlas.webp fehlt (' + ar.status + ')');
+
+      const f512 = await (await fetch('img/autos/ferrari512bb/auto.json', { cache: 'no-store' })).json();
+      if (!(f512.cockpitAusblenden || []).includes('Object118.001')) f.push('ferrari512bb Object118.001 nicht ausgeblendet');
+      if (!((f512.lenkrad && f512.lenkrad.teile) || []).includes('Object117.001')) f.push('ferrari512bb Object117.001 nicht in lenkrad.teile');
+
+      const f296 = await (await fetch('img/autos/ferrari296gt3/auto.json', { cache: 'no-store' })).json();
+      const ca296 = f296.cockpitAusblenden || [];
+      if (!ca296.includes('Object_68') || !ca296.includes('Object_70')) f.push('ferrari296gt3 Handschuhe/Anzug nicht ausgeblendet');
+
+      const tierA = new Set(['ferrarisf26', 'bmwm4gt3', 'ferrari512bb', 'ferrari296gt3']);
+      const sample = [
+        'formel26', 'ferrarisf26', 'bmwm4gt3', 'ferrari512bb', 'ferrari296gt3',
+        'p992gt3r', 'mustanggt3', 'audirs5', 'corvettec6r', 'lolat70', 'porsche917k',
+        'fusca', 'kaefer', 'caravelle', 'spider', 'v5r', 'spirit300', 'boxer96',
+        'cavallo360', 'fmcgt4', 'vortexgt', 'rally_impreza', 'rally_e30', 'rally_mini',
+        'rally_r5turbo', 'rally_quattro',
+      ];
+      for (const id of sample) {
+        const aj = await (await fetch('img/autos/' + id + '/auto.json', { cache: 'no-store' })).json();
+        const cj = await (await fetch('img/autos/' + id + '/cockpit.json', { cache: 'no-store' })).json();
+        const lr = tierA.has(id) ? aj.lenkrad : cj.lenkrad;
+        if (!lr || !Array.isArray(lr.pivot) || lr.pivot.length !== 3 || !lr.pivot.every(Number.isFinite)) {
+          f.push(id + ': lenkrad.pivot ungueltig');
+        } else {
+          if (!(typeof lr.tilt_deg === 'number' && lr.tilt_deg >= -10 && lr.tilt_deg <= 35)) f.push(id + ': tilt_deg ausserhalb [-10,35]: ' + lr.tilt_deg);
+          if (!(typeof lr.faktor === 'number' && lr.faktor > 1.0)) f.push(id + ': faktor <= 1.0');
+        }
+        const teile = cj.teile || [];
+        const badArm = teile.filter((t) => /^(GLOVE|LFORE|RFORE|LUPPER|RUPPER|ARMS)/i.test(t.name || ''));
+        if (badArm.length) f.push(id + ': schwebende Arme/Handschuhe: ' + badArm.map((t) => t.name).join(','));
+        const mirs = teile.filter((t) => t.rolle && t.rolle.startsWith('spiegel_'));
+        for (const m of mirs) {
+          if (!(m.indizes >= 48)) f.push(id + ' ' + m.name + ': Rechteck-Spiegel');
+        }
+        if (id === 'formel26' || id === 'ferrarisf26') {
+          const ld = teile.find((t) => t.name === 'INT_LiveDash');
+          if (!ld || ld.gruppe !== 'lenkrad' || ld.rolle !== 'cockpit_emissive') f.push(id + ': INT_LiveDash nicht lenkrad-gekoppelt');
+        }
+        if (!tierA.has(id)) {
+          const wm = teile.find((t) => t.name === 'INT_Wheel_V31_Matte' && t.gruppe === 'lenkrad' && t.tex === 'img/autos/vr_wheels_atlas.webp');
+          const wt = teile.find((t) => t.name === 'INT_Wheel_V31_Trim' && t.gruppe === 'lenkrad' && t.tex === 'img/autos/vr_wheels_atlas.webp');
+          if (!wm || !wt) f.push(id + ': V31 Lenkradteile/Atlas fehlen');
+          else if ((wm.indizes + wt.indizes) < 3600) f.push(id + ': zu wenig Indizes (' + (wm.indizes + wt.indizes) + ')');
+          const ca = new Set(aj.cockpitAusblenden || []);
+          const autoVis = ((aj.lenkrad && aj.lenkrad.teile) || []).filter((nm) => !ca.has(nm));
+          if (autoVis.length) f.push(id + ': Doppellenkrad sichtbar in auto.json: ' + autoVis.join(','));
+        }
+      }
+    } catch (e) { f.push(String(e && e.stack || e).slice(0, 240)); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'vr_wheels_atlas.webp, 26 Stichproben inkl. 512BB/296GT3/SF26/Formel26/Rallye ok' };
   });

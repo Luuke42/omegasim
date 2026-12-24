@@ -9,42 +9,54 @@
   -0.103
  ],
  "hide_old_interior": false,
- "ecken": 12,
- "indizes": 18,
- "indexAb": 168,
+ "ecken": 199,
+ "indizes": 402,
+ "indexAb": 2786,
  "teile": [
   {
-   "name": "NAT_Spiegel_L",
-   "gruppe": "fest",
+   "name": "INT_Spiegel_L",
    "rolle": "spiegel_l",
+   "gruppe": "fest",
    "ecke0": 0,
-   "ecken": 4,
    "index0": 0,
-   "indizes": 6,
-   "rough": 0.05,
-   "metal": 0.9
+   "indizes": 72,
+   "rough": 0.04
   },
   {
-   "name": "NAT_Spiegel_R",
-   "gruppe": "fest",
+   "name": "INT_Spiegel_R",
    "rolle": "spiegel_r",
-   "ecke0": 4,
-   "ecken": 4,
-   "index0": 6,
-   "indizes": 6,
-   "rough": 0.05,
-   "metal": 0.9
+   "gruppe": "fest",
+   "ecke0": 25,
+   "index0": 72,
+   "indizes": 72,
+   "rough": 0.04
   },
   {
-   "name": "NAT_Spiegel_M",
-   "gruppe": "fest",
+   "name": "INT_Spiegel_M",
    "rolle": "spiegel_m",
-   "ecke0": 8,
-   "ecken": 4,
-   "index0": 12,
+   "gruppe": "fest",
+   "ecke0": 50,
+   "index0": 144,
+   "indizes": 72,
+   "rough": 0.04
+  },
+  {
+   "name": "INT_LiveDash_Bezel",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 75,
+   "index0": 216,
+   "indizes": 180,
+   "rough": 0.55
+  },
+  {
+   "name": "INT_LiveDash",
+   "rolle": "cockpit_emissive",
+   "gruppe": "cockpit",
+   "ecke0": 195,
+   "index0": 396,
    "indizes": 6,
-   "rough": 0.05,
-   "metal": 0.9
+   "rough": 0.05
   }
  ],
  "spiegel": {
@@ -67,8 +79,8 @@
   "M": {
    "pos": [
     0.0,
-    1.21,
-    -2.191
+    1.061,
+    -2.064
    ],
    "yaw": 0.0
   }
@@ -77,17 +89,17 @@
  "quant": {
   "pos": [
    -3.039836883544922e-06,
-   0.9077227115631104,
-   0.4401335269212723,
-   3.362997307216993e-05,
-   3.029793936561526e-06,
-   1.3163704989568888e-06
+   0.8356186747550964,
+   0.4352879971265793,
+   3.334597650364327e-05,
+   5.166740599676007e-06,
+   1.3292829892958916e-06
   ],
   "uv": [
-   0.5,
-   0.5,
-   1.5259254737998596e-05,
-   1.5259254737998596e-05
+   0.5000000046566129,
+   0.5000000037252903,
+   1.4954069792172927e-05,
+   1.4805401098623766e-05
   ]
  }
 }

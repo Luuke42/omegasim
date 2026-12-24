@@ -6587,7 +6587,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">2.0.25</span></span>
+        <span class="foot-ver">v<span id="app-version">2.0.26</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -57435,7 +57435,7 @@
   // v1.7.6, v1.7.10 GEMELDET: "der Sound ist zu hoch und nervig". Jetzt ein weicher Brushless-Ton: Dreieck (Grundton) plus
   // leiser Sinus (Oktave), Tiefpass bei 900 Hz, Tonhoehe 80 bis 560 Hz mit der Raddrehzahl, leise; kein Regler-Pfeifen mehr.
   const vfRcTon = {
-    ctx: null, o1: null, o2: null, f: null, g: null,
+    ctx: null, o1: null, o2: null, f: null, g: null, rg: null, rf: null,
     init() {
       if (this.ctx || typeof audioCtx === 'undefined' || !audioCtx) return;
       try {
@@ -57446,8 +57446,15 @@
         this.g = c.createGain(); this.g.gain.value = 0.0001;
         const m2 = c.createGain(); m2.gain.value = 0.25;
         this.o1.connect(this.f); this.o2.connect(m2).connect(this.f);
+        // Sanftes Zahnriemen-/Ritzel-Summen (warmes gefiltertes Rauschen, sehr leise)
+        const n = Math.floor(c.sampleRate * 1.0), buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0);
+        for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+        const ns = c.createBufferSource(); ns.buffer = buf; ns.loop = true;
+        this.rf = c.createBiquadFilter(); this.rf.type = 'bandpass'; this.rf.frequency.value = 620; this.rf.Q.value = 1.4;
+        this.rg = c.createGain(); this.rg.gain.value = 0.0001;
+        ns.connect(this.rf).connect(this.rg).connect(this.g);
         this.f.connect(this.g).connect(c.destination);
-        this.o1.start(); this.o2.start();
+        this.o1.start(); this.o2.start(); ns.start();
       } catch (e) { this.ctx = null; }
     },
     update(anteil, gas) {
@@ -57458,11 +57465,16 @@
       const hz = 80 + 480 * a;
       const vol = (typeof engineVolume === 'number' ? Math.max(0.05, engineVolume) : 0.5);
       this.o1.frequency.setTargetAtTime(hz, t, 0.04); this.o2.frequency.setTargetAtTime(hz * 2, t, 0.04);
+      if (this.rf && this.rg) {
+        this.rf.frequency.setTargetAtTime(420 + 780 * a, t, 0.05);
+        this.rg.gain.setTargetAtTime(a > 0.02 ? (0.012 + 0.025 * gg + 0.015 * a) : 0.0001, t, 0.06);
+      }
       this.g.gain.setTargetAtTime((a > 0.01 || gg > 0.02 ? 0.025 + 0.05 * gg + 0.03 * a : 0.0001) * vol, t, 0.06);
     },
     aus() {
       if (!this.ctx) return;
       this.g.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.06);
+      if (this.rg) this.rg.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.06);
     },
   };
   // v1.8.13 BESTELLT: "Make the plane sound more rattling / deeper". Das Flugzeug klingt jetzt wie ein kleiner RC-Gluehzuender-
@@ -57480,12 +57492,17 @@
       return { hz: 58 + 150 * a, lpHz: 850 + 500 * a, bpHz: 620, feuer: 16 + 38 * a + 6 * g, tiefe: 0.52 + 0.25 * g, zittern: 2 + 11 * a,
         rauschen: 0.06 + 0.20 * g + 0.06 * a, vol: a > 0.01 || g > 0.02 ? 0.032 + 0.072 * g + 0.03 * a : 0.0001 };
     }
+    if (typ === 'p51') {
+      return { hz: 68 + 155 * a, lpHz: 780 + 420 * a, bpHz: 560, feuer: 24 + 54 * a + 8 * g, tiefe: 0.34 + 0.20 * g, zittern: 1.2 + 6 * a,
+        rauschen: 0.08 + 0.22 * g + 0.08 * a, vol: a > 0.01 || g > 0.02 ? 0.034 + 0.075 * g + 0.032 * a : 0.0001 };
+    }
     return { hz: 48 + 140 * a, lpHz: 650, bpHz: 520, feuer: 10 + 30 * a + 5 * g, tiefe: 0.45 + 0.25 * g, zittern: 1.5 + 9 * a, rauschen: 0.05 + 0.18 * g + 0.05 * a,
       vol: a > 0.01 || g > 0.02 ? 0.03 + 0.07 * g + 0.03 * a : 0.0001 };
   }
   const vfFlugTon = {
-    ctx: null, o1: null, o2: null, lfo: null, jit: null, lfoTiefe: null, jitTiefe: null, rGain: null, g: null, lp: null, bp: null,
+    ctx: null, o1: null, o2: null, lfo: null, jit: null, lfoTiefe: null, jitTiefe: null, rGain: null, g: null, lp: null, bp: null, wk: null,
     init() {
+      if (typeof audioCtx !== 'undefined' && audioCtx && typeof rcSoundLaden === 'function') rcSoundLaden();
       if (this.ctx || typeof audioCtx === 'undefined' || !audioCtx) return;
       try {
         const c = this.ctx = audioCtx;
@@ -57513,12 +57530,26 @@
         this.o1.start(); this.o2.start(); this.lfo.start(); this.jit.start(); ns.start();
       } catch (e) { this.ctx = null; }
     },
-    update(anteil, gas, typ) {
+    update(anteil, gas, typ, extra) {
       if (typeof soundEnabled !== 'undefined' && !soundEnabled) { this.aus(); return; }
       this.init();
+      const vol = (typeof engineVolume === 'number' ? Math.max(0.05, engineVolume) : 0.5);
+      // v2.0.26: 48 kHz AudioWorklet-Stimme (Trainer, P-51D Merlin, Extra 330SC 70ccm, ViperJet 12-Blatt-EDF)
+      const mode = typ === 'jet' ? 3 : typ === 'stunt' ? 2 : typ === 'p51' ? 1 : 0;
+      if (typeof rcSoundStimme === 'function' && typeof rcSoundTakt === 'function') {
+        const wk = this.wk = rcSoundStimme('flug', mode) || this.wk;
+        if (wk && wk.ctx === audioCtx) {
+          const ex = extra || {};
+          const a = Math.max(0, Math.min(1.3, anteil || 0)), gg = Math.max(0, Math.min(1, gas || 0));
+          const active = (a > 0.01 || gg > 0.02) ? 1 : 0;
+          if (rcSoundTakt(wk, { mode, rpm: a, gas: gg, speed: ex.speed || 0, load: ex.load || gg, dist: ex.dist !== undefined ? ex.dist : 8, dop: ex.dop || 1, vol: Math.min(1.3, vol * 1.15), active })) {
+            if (this.g && this.ctx) this.g.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.04);
+            return;
+          }
+        }
+      }
       if (!this.ctx) return;
       const t = this.ctx.currentTime, P = vfFlugTonParam(anteil, gas, typ);
-      const vol = (typeof engineVolume === 'number' ? Math.max(0.05, engineVolume) : 0.5);
       this.o1.frequency.setTargetAtTime(P.hz, t, 0.05); this.o2.frequency.setTargetAtTime(P.hz * (typ === 'jet' ? 1.5 : 2), t, 0.05);
       if (this.lp) this.lp.frequency.setTargetAtTime(P.lpHz, t, 0.06);
       if (this.bp) this.bp.frequency.setTargetAtTime(P.bpHz, t, 0.06);
@@ -57527,6 +57558,7 @@
       this.g.gain.setTargetAtTime(P.vol * vol, t, 0.06);
     },
     aus() {
+      if (this.wk && typeof rcSoundAus === 'function') rcSoundAus(this.wk);
       if (!this.ctx) return;
       this.g.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.06);
     },
@@ -57536,7 +57568,7 @@
     tail: null, tailFilter: null, tailGain: null,
     gear1: null, gear2: null, gearFilter: null, gearGain: null,
     air: null, airFilter: null, airGain: null,
-    phase: 0, tailPhase: 0, letzt: 0,
+    phase: 0, tailPhase: 0, letzt: 0, wk: null, lastDist: null, dopSm: 1,
     // Einen rosa (oder weissen) Rausch-Puffer bauen, wie im Vorbild.
     rausch(sek, rosa) {
       const n = Math.floor(this.ctx.sampleRate * sek);
@@ -57559,6 +57591,7 @@
       return buf;
     },
     init() {
+      if (typeof audioCtx !== 'undefined' && audioCtx && typeof rcSoundLaden === 'function') rcSoundLaden();
       if (this.ctx || !audioCtx) return;
       try {
         this.ctx = audioCtx;
@@ -57602,7 +57635,7 @@
         this.letzt = this.ctx.currentTime;
       } catch (e) { this.ctx = null; }
     },
-    update(rpm, load, airspeed, dist, aus) {
+    update(rpm, load, airspeed, dist, aus, istH135) {
       if (!this.ctx || !audioCtx || this.ctx.state !== 'running') return;
       const now = this.ctx.currentTime;
       const dt = Math.min(0.05, Math.max(0.001, now - this.letzt));
@@ -57610,7 +57643,33 @@
       const r = Math.max(0.04, Math.min(1.3, rpm));
       const last = Math.max(0, Math.min(1.5, load));
       const speed = Math.min(1.0, airspeed);
-      const atten = 1 / (1 + (dist || 0) * 0.032);
+      const dNow = dist || 0;
+      let dop = 1;
+      if (this.lastDist !== null && dt > 0.002) {
+        const vr = (dNow - this.lastDist) / dt;
+        const dRaw = Math.max(0.84, Math.min(1.18, 1 / (1 + vr / 343)));
+        this.dopSm += (dRaw - this.dopSm) * 0.14;
+        dop = this.dopSm;
+      }
+      this.lastDist = dNow;
+      // v2.0.26: 48 kHz AudioWorklet-Stimme (H135 Fenestron bzw. klassischer 2-Blatt-RC-Heli)
+      if (typeof rcSoundStimme === 'function' && typeof rcSoundTakt === 'function') {
+        const mode = istH135 ? 4 : 5;
+        const wk = this.wk = rcSoundStimme('heli', mode) || this.wk;
+        if (wk && wk.ctx === audioCtx) {
+          const active = (!aus && rpm > 0.025) ? 1 : 0;
+          const vol = (typeof engineVolume === 'number' ? Math.max(0.05, engineVolume) : 0.6) * 1.1;
+          if (rcSoundTakt(wk, { mode, rpm: active ? r : 0, gas: active ? Math.min(1, last) : 0, speed, load: last, dist: dNow, dop, vol: Math.min(1.3, vol), active })) {
+            const g = 0.0001;
+            this.bviGain.gain.setTargetAtTime(g, now, 0.04);
+            this.tailGain.gain.setTargetAtTime(g, now, 0.04);
+            this.gearGain.gain.setTargetAtTime(g, now, 0.04);
+            this.airGain.gain.setTargetAtTime(g, now, 0.04);
+            return;
+          }
+        }
+      }
+      const atten = 1 / (1 + dNow * 0.032);
       if (aus || rpm <= 0.025) {
         const g = 0.0001;
         this.bviGain.gain.setTargetAtTime(g, now, 0.07);
@@ -57701,6 +57760,8 @@
       } catch (e) { return false; }
     },
     ausblenden() {
+      if (this.wk && typeof rcSoundAus === 'function') rcSoundAus(this.wk);
+      this.lastDist = null;
       if (!this.ctx || this.ctx.state !== 'running') return;
       const now = this.ctx.currentTime;
       this.bviGain.gain.setTargetAtTime(0.0001, now, 0.07);
@@ -57946,7 +58007,7 @@
     const speed = Math.min(1, (VF.hubSpeed || 0) / VF_HUB_MAXV);
     const auge = VF.augeJetzt;
     const dist = auge ? Math.hypot(auge[0] - VF.x, auge[1] - (VF.z || 0), auge[2] - VF.y) : 0;
-    vfHubTon.update(rpm, last, speed, dist, false);
+    vfHubTon.update(rpm, last, speed, dist, false, !!VF.heliModell);
   }
   // ---- LEUCHTENDE TORE FUER DEN HELI (v1.6.27, WIP) ----
   // BESTELLT: "Dort wo Sektoren sind, bitte - wenn der Heli ausgewaehlt ist - leuchtende Tore an der Strecke senkrecht
@@ -58593,7 +58654,19 @@
   function vfFlugTonSchritt() {
     const S = VF.flug;
     if (!S || !S.F || S.crash > 0 || !soundEnabled) { vfFlugTon.aus(); return; }
-    vfFlugTon.update(S.rpm > 0.02 ? 0.15 + S.rpm * 0.95 + Math.min(0.15, (VF.flugTempo || 0) / 800) : 0, S.gas, vfFlugTyp());
+    const flugSoundTyp = vfAutoWahl() === VF_FLUG_P51 ? 'p51' : vfFlugTyp();
+    const auge = VF.augeJetzt;
+    const dist = auge ? Math.hypot(auge[0] - VF.x, auge[1] - (VF.z || 0), auge[2] - VF.y) : 10;
+    let dop = 1;
+    if (auge && S.v && dist > 0.5) {
+      const rx = (VF.x - auge[0]) / dist, ry = ((VF.z || 0) - auge[1]) / dist, rz = (VF.y - auge[2]) / dist;
+      const vr = (S.v[0] || 0) * rx + (S.v[1] || 0) * ry + (S.v[2] || 0) * rz;
+      dop = Math.max(0.80, Math.min(1.25, 1 / (1 + vr / 343)));
+    }
+    const tempo = VF.flugTempo || 0;
+    const speed = Math.min(1.5, tempo / 110);
+    const load = Math.min(1.5, (S.gas || 0) * 0.9 + Math.min(0.6, Math.abs(S.pitchRate || 0) * 0.25));
+    vfFlugTon.update(S.rpm > 0.02 ? 0.15 + S.rpm * 0.95 + Math.min(0.15, tempo / 800) : 0, S.gas, flugSoundTyp, { speed, load, dist, dop });
   }
   // Drehung um die Achse durch a mit der Richtung b - a um den Winkel w (Rodrigues), spaltenweise 4x4 (Modellmeter).
   function vfAchsDrehung(a, b, w) {
@@ -105458,7 +105531,7 @@
     m4gt3:     { bau: 'R6', liter: 3.0, bohrung: 84, hub: 90, leerlauf: 1300, begrenzer: 7200, lader: 1.1, auspuff: 'renn', knallen: 0.61, rohr: 1.6, groesse: 1.08, ungleich: 0.3, sammel: [0.32, 0.72], rau: 10, schub: 11, anstieg: 5, farbe: [-9, -9, -3, 6.5, 6, -8.5, -9.5, -6.5, -16, -18, -18, -18], autos: ['bmwm4gt3'] },
     mustang:   { bau: 'V8', liter: 5.4, bohrung: 94, hub: 97.4, leerlauf: 1200, begrenzer: 7000, auspuff: 'kernig', knallen: 0.57, rohr: 1.5, enden: 2, farbe: 'voll' },
     mustang2v: { bau: 'V8', liter: 5.4, bohrung: 94, hub: 97.4, leerlauf: 1200, begrenzer: 8340, auspuff: 'kurz', knallen: 0.55, ansaugen: 0.35, rohr: 0.9, groesse: 1.12, ungleich: 0.175, bankweg: 1.2, rau: 10, schub: 9, anstieg: 5, leer: 14, farbe: [9, 9, 9, 2.5, -11, 3.5, -4, -9.5, -9.5, -10, -13, -18] },
-    c6r:       { bau: 'V8', liter: 7.0, bohrung: 104.8, hub: 101.6, leerlauf: 1100, begrenzer: 7200, auspuff: 'kurz', knallen: 0.57, mechanik: 0.2, rohr: 0.7, groesse: 1.25, farbe: 'heiser', autos: ['corvettec6r'] },
+    c6r:       { bau: 'V8', liter: 7.0, bohrung: 104.8, hub: 101.6, leerlauf: 1100, begrenzer: 7200, auspuff: 'kurz', knallen: 0.57, mechanik: 0.2, rohr: 0.7, groesse: 1.25, ungleich: 0.18, bankweg: 2.6, rau: 2.4, schub: 7, anstieg: 5, leer: 13, farbe: [8, 9, 6.5, 1, -5, 0.5, 1.5, -4, -8, -11, -14, -16], autos: ['corvettec6r'] },
     c5r:       { bau: 'V8', liter: 7.0, bohrung: 104.8, hub: 101.6, leerlauf: 1050, begrenzer: 6800, auspuff: 'offen', knallen: 0.59, mechanik: 0.2, rohr: 1.7, groesse: 1.15, ungleich: 0.3, bankweg: 2.4, rau: 3.3, schub: 6, anstieg: 4, leer: 13, farbe: [-0.5, 0, 1.5, -3.5, 2.5, 1.5, -0.5, -9, -10.5, -10.5, -10.5, -10.5] },
     z06gt3r:   { bau: 'V8-flach', liter: 5.5, bohrung: 104.3, hub: 80, leerlauf: 1300, begrenzer: 8600, auspuff: 'renn', knallen: 0.67, ansaugen: 0.3, rohr: 1.2, farbe: 'scharf' },
     amggt3:    { bau: 'V8', folge: 'ABAABABB', liter: 6.2, bohrung: 102.2, hub: 94.6, leerlauf: 1200, begrenzer: 7700, auspuff: 'renn', knallen: 0.6, rohr: 1.1, groesse: 1.15, farbe: 'rund' },
@@ -105473,9 +105546,9 @@
     impalanascar: { bau: 'V8-X', liter: 5.86, bohrung: 106.3, hub: 82.5, leerlauf: 1000, begrenzer: 9800, auspuff: 'offen', knallen: 0.63, nocken: 'renn', ansaugen: 0.3, mechanik: 0.2, rohr: 1.8, groesse: 1.0, unrund: 0.6, farbe: 'voll' },
     // Historische Rennwagen
     gt40:      { bau: 'V8', folge: 'ABABABAB', liter: 4.7, bohrung: 101.6, hub: 72.9, leerlauf: 900, begrenzer: 6500, auspuff: 'offen', knallen: 0.54, ansaugen: 0.4, mechanik: 0.4, rohr: 0.9, kruemmer: 0.95, ungleich: 0.006, unrund: 0.7, groesse: 1.1, bankweg: 0.3, rau: 4.1, schub: 6, anstieg: 7, leer: 14, farbe: [-6, -6, -6, 4.5, -10.5, 9, 2, -1, -1.5, -3, 0.5, -10.5] },   // ueber Kreuz gefuehrte Kruemmer
-    lolat70:   { bau: 'V8', folge: 'ABBABAAB', liter: 5.0, bohrung: 101.6, hub: 76.2, leerlauf: 1000, begrenzer: 7000, auspuff: 'kurz', knallen: 0.59, ansaugen: 0.5, mechanik: 0.4, rohr: 0.6, unrund: 0.7, farbe: 'nasal', autos: ['lolat70'] },
-    porsche917k: { name: 'Porsche 917K (4,5 l B12)', bau: 'V12', liter: 4.5, bohrung: 85, hub: 66, leerlauf: 1800, begrenzer: 8600, auspuff: 'offen', knallen: 0.65, ansaugen: 0.55, mechanik: 0.9, rohr: 0.55, groesse: 0.86, unrund: 0.55, rau: 3.8, farbe: 'heiser', autos: ['porsche917k'] },
-    ferrari512bb: { name: 'Ferrari 512 BB LM (4,9 l B12)', bau: 'V12', liter: 4.94, bohrung: 82, hub: 78, leerlauf: 1400, begrenzer: 7400, auspuff: 'renn', knallen: 0.58, ansaugen: 0.5, mechanik: 0.45, rohr: 1.35, groesse: 1.04, unrund: 0.45, rau: 2.2, farbe: 'voll', autos: ['ferrari512bb'] },
+    lolat70:   { bau: 'V8', folge: 'ABBABAAB', liter: 5.0, bohrung: 101.6, hub: 76.2, leerlauf: 1000, begrenzer: 7000, auspuff: 'kurz', knallen: 0.59, ansaugen: 0.5, mechanik: 0.4, rohr: 0.6, ungleich: 0.14, unrund: 0.65, bankweg: 2.2, rau: 2.6, schub: 7, anstieg: 6, leer: 13, farbe: [6, 8.5, 7, 2.5, -4, 1.5, 2, -3, -7, -10, -13, -16], autos: ['lolat70'] },
+    porsche917k: { name: 'Porsche 917K (4,5 l B12)', bau: 'V12', liter: 4.5, bohrung: 85, hub: 66, leerlauf: 1800, begrenzer: 8600, auspuff: 'offen', knallen: 0.65, ansaugen: 0.55, mechanik: 0.75, rohr: 0.55, groesse: 0.86, ungleich: 0.04, unrund: 0.55, bankweg: 0.6, rau: 2.4, schub: 8, anstieg: 7, leer: 14, fern: 0.7, farbe: [-3, 1, 4.5, 3, -1, 2.5, 5.5, 4, 2, -2, -6, -12], autos: ['porsche917k'] },
+    ferrari512bb: { name: 'Ferrari 512 BB LM (4,9 l B12)', bau: 'V12', liter: 4.94, bohrung: 82, hub: 78, leerlauf: 1400, begrenzer: 7400, auspuff: 'renn', knallen: 0.58, ansaugen: 0.5, mechanik: 0.35, rohr: 1.35, groesse: 1.04, ungleich: 0.02, unrund: 0.45, bankweg: 0.4, rau: 1.4, schub: 9, anstieg: 7, leer: 15, fern: 0.8, farbe: [1, 4, 5, 2, -2, 3.5, 6, 3.5, 1, -3, -7, -13], autos: ['ferrari512bb'] },
     f330p4:    { bau: 'V12', liter: 4.0, bohrung: 77, hub: 71, leerlauf: 1400, begrenzer: 8200, auspuff: 'offen', knallen: 0.6, ansaugen: 0.6, mechanik: 0.3, rohr: 0.9, groesse: 0.88, farbe: 'scharf' },
     mc12:      { bau: 'V12', liter: 6.0, bohrung: 92, hub: 75.2, leerlauf: 1300, begrenzer: 7800, auspuff: 'renn', knallen: 0.56, ansaugen: 0.3, rohr: 1.2, groesse: 1.02, farbe: 'nasal' },
     listerstorm: { bau: 'V12', liter: 7.0, bohrung: 94, hub: 84, leerlauf: 1100, begrenzer: 8000, auspuff: 'kurz', knallen: 0.6, rohr: 1.3, groesse: 1.2, ungleich: 0.054, bankweg: 1.2, rau: 0.7, schub: 9, anstieg: 6, farbe: [9, 9, 9, 0.5, -7.5, -10.5, -10.5, -10.5, -10.5, -10.5, -10.5, -10.5] },
@@ -105515,26 +105588,26 @@
     mustanggt3_v: { bau: 'V8', liter: 5.4, bohrung: 94, hub: 97.4, leerlauf: 1200, begrenzer: 8000, auspuff: 'offen', knallen: 0.6, ansaugen: 0.25, rohr: 1.2, groesse: 1.12, ungleich: 0.029, bankweg: 1.6, rau: 7, schub: 6, anstieg: 5, leer: 14, farbe: [-1.5, 9, 8, 4, -4, -1.5, -1, -3.5, -6, -9, -9, -10.5], autos: ['mustanggt3'] },
     mc12gt1_v: { bau: 'V12', liter: 6.0, bohrung: 92, hub: 75.2, leerlauf: 1300, begrenzer: 7800, auspuff: 'offen', knallen: 0.56, ansaugen: 0.35, rohr: 1.1, groesse: 0.98, ungleich: 0.004, rau: 0.3, schub: 10, anstieg: 10, farbe: [-9, -9, -9, -6.5, -2, -1, 5, -1.5, 0, 0.5, 4.5, -10.5], fern: 0.85, autos: ['mc12gt1'] },
     // Rallye: Leerlauf und Drehzahlende wie in der Fahrphysik (60d4-rallye.js), die Anzeige zeigt damit genau deren Drehzahl.
-    ral_yaris:   { bau: 'R4', liter: 1.6, bohrung: 83.8, hub: 72.5, leerlauf: 1750, begrenzer: 8500, lader: 1.6, auspuff: 'offen', knallen: 0.85, rohr: 2.2, groesse: 0.92, rau: 1.4, farbe: 'neutral', autos: ['rally_yaris'] },       // Umluft-Knallen
-    ral_s1:      { bau: 'R5', liter: 2.1, bohrung: 79.3, hub: 85.9, leerlauf: 1600, begrenzer: 8200, lader: 1.9, auspuff: 'kurz', knallen: 0.8, rohr: 1.4, groesse: 1.05, kruemmer: 0.42, ungleich: 0.3, ansaugen: 0.2, farbe: 'neutral', autos: ['rally_quattro'] },   // Reihen-5
-    ral_s4:      { bau: 'R4', liter: 1.76, bohrung: 88.5, hub: 71.5, leerlauf: 1600, begrenzer: 8500, lader: 2.0, auspuff: 'kurz', knallen: 0.8, rohr: 0.6, groesse: 0.9, ansaugen: 0.3, rau: 1.5, farbe: 'neutral', autos: ['rally_s4'] },   // Kompressor und Turbo
-    ral_rs200:   { bau: 'R4-421', liter: 1.8, bohrung: 86, hub: 77.6, leerlauf: 1600, begrenzer: 8400, lader: 1.8, auspuff: 'renn', knallen: 0.75, rohr: 0.9, farbe: 'neutral', autos: ['rally_rs200'] },
-    ral_205:     { bau: 'R4', liter: 1.78, bohrung: 83, hub: 82, leerlauf: 1600, begrenzer: 8300, lader: 1.9, auspuff: 'offen', knallen: 0.8, rohr: 0.8, groesse: 1.05, farbe: 'neutral', autos: ['rally_205t16'] },
-    ral_delta:   { bau: 'R4-421', liter: 2.0, bohrung: 84, hub: 90, leerlauf: 1450, begrenzer: 7600, lader: 1.5, auspuff: 'sport', knallen: 0.7, rohr: 2.6, groesse: 1.05, farbe: 'neutral', autos: ['rally_delta'] },
-    ral_impreza: { bau: 'B4', liter: 2.0, bohrung: 92, hub: 75, leerlauf: 1450, begrenzer: 7800, lader: 1.8, auspuff: 'renn', knallen: 0.7, rohr: 2.4, groesse: 1.2, farbe: 'neutral', autos: ['rally_impreza'] },
-    ral_evo6:    { bau: 'R4', liter: 2.0, bohrung: 85, hub: 88, leerlauf: 1450, begrenzer: 7800, lader: 1.9, auspuff: 'renn', knallen: 0.85, rohr: 2.6, groesse: 1.12, rau: 1.3, farbe: 'neutral', autos: ['rally_evo6'] },
-    ral_celica:  { bau: 'R4-421', liter: 2.0, bohrung: 86, hub: 86, leerlauf: 1450, begrenzer: 7600, lader: 1.5, auspuff: 'kernig', knallen: 0.65, rohr: 2.3, farbe: 'neutral', autos: ['rally_celica'] },
-    ral_cosworth: { bau: 'R4', liter: 2.0, bohrung: 90.8, hub: 77, leerlauf: 1450, begrenzer: 7700, lader: 1.7, auspuff: 'dumpf', knallen: 0.7, rohr: 2.8, groesse: 0.95, hoehen: 4, rau: 1.3, farbe: 'neutral', autos: ['rally_cosworth'] },
-    ral_wrc:     { bau: 'R4', liter: 2.0, bohrung: 86, hub: 86, leerlauf: 1450, begrenzer: 7600, lader: 1.7, auspuff: 'sport', knallen: 0.75, rohr: 1.9, groesse: 0.92, farbe: 'neutral', autos: ['fmccentre04', 'saxxon'] },
-    ral_stratos: { bau: 'V6', liter: 2.4, bohrung: 92.5, hub: 60, leerlauf: 1300, begrenzer: 8200, auspuff: 'kurz', knallen: 0.5, ansaugen: 0.8, mechanik: 0.5, rohr: 0.7, groesse: 0.95, ungleich: 0.12, unrund: 0.7, farbe: 'neutral', autos: ['rally_stratos'] },
-    ral_bda:     { bau: 'R4', liter: 2.0, bohrung: 90, hub: 78, leerlauf: 1300, begrenzer: 8400, auspuff: 'offen', knallen: 0.5, ansaugen: 0.9, mechanik: 0.5, rohr: 2.4, groesse: 0.95, unrund: 0.8, farbe: 'neutral', autos: ['rally_escort1800'] },   // offene Vergaser
-    ral_131:     { bau: 'R4-421', liter: 2.0, bohrung: 84, hub: 90, leerlauf: 1300, begrenzer: 8000, auspuff: 'sport', knallen: 0.5, ansaugen: 0.7, mechanik: 0.5, rohr: 2.5, unrund: 0.8, farbe: 'neutral', autos: ['rally_fiat131'] },
-    ral_e30:     { bau: 'R4', liter: 2.3, bohrung: 93.4, hub: 84, leerlauf: 1300, begrenzer: 8600, auspuff: 'renn', knallen: 0.5, ansaugen: 0.8, mechanik: 0.3, rohr: 2.5, groesse: 0.9, farbe: 'neutral', autos: ['rally_e30'] },
-    ral_911:     { bau: 'B6', liter: 3.0, bohrung: 95, hub: 70.4, leerlauf: 1300, begrenzer: 8000, auspuff: 'topf', knallen: 0.55, ansaugen: 0.5, mechanik: 0.9, rohr: 0.6, groesse: 1.1, ungleich: 0.1, unrund: 0.7, farbe: 'neutral', autos: ['rally_porsche911'] },   // luftgekuehlt
-    ral_r5:      { bau: 'R4', liter: 1.4, bohrung: 76, hub: 77, leerlauf: 1300, begrenzer: 7800, lader: 1.3, auspuff: 'kernig', knallen: 0.7, rohr: 0.7, groesse: 0.88, mechanik: 0.3, ungleich: 0.12, farbe: 'neutral', autos: ['rally_r5turbo'] },
-    ral_alpine:  { bau: 'R4-421', liter: 1.6, bohrung: 77.8, hub: 84, leerlauf: 1300, begrenzer: 7800, auspuff: 'kurz', knallen: 0.4, ansaugen: 0.6, mechanik: 0.6, rohr: 0.8, groesse: 0.88, unrund: 0.8, farbe: 'neutral', autos: ['rally_alpine'] },
-    ral_fulvia:  { bau: 'V4', liter: 1.6, bohrung: 82, hub: 75, leerlauf: 1300, begrenzer: 8000, auspuff: 'kernig', knallen: 0.4, ansaugen: 0.5, mechanik: 0.6, rohr: 2.6, groesse: 0.92, unrund: 0.8, farbe: 'neutral', autos: ['rally_fulvia'] },
-    ral_mini:    { bau: 'R4', folge: 'ABBA', vereint: true, liter: 1.28, bohrung: 70.6, hub: 81.3, leerlauf: 1300, begrenzer: 7800, auspuff: 'topf', knallen: 0.45, ansaugen: 0.5, mechanik: 0.9, rohr: 1.8, groesse: 0.95, ungleich: 0.3, unrund: 0.9, farbe: 'neutral', autos: ['rally_mini'] },   // zwei Zylinder teilen einen Kanal
+    ral_yaris:   { bau: 'R4', liter: 1.6, bohrung: 83.8, hub: 72.5, leerlauf: 1750, begrenzer: 8500, lader: 1.6, auspuff: 'offen', knallen: 0.85, rohr: 2.2, groesse: 0.92, rau: 1.8, schub: 10, anstieg: 6, farbe: [0, 3.5, 5.5, 3, -1, 2.5, 4.5, 2, -2, -6, -10, -14], autos: ['rally_yaris'] },       // Umluft-Knallen
+    ral_s1:      { bau: 'R5', liter: 2.1, bohrung: 79.3, hub: 85.9, leerlauf: 1600, begrenzer: 8200, lader: 1.9, auspuff: 'kurz', knallen: 0.8, rohr: 1.4, groesse: 1.05, kruemmer: 0.42, ungleich: 0.3, ansaugen: 0.2, rau: 2.2, schub: 10, anstieg: 6, farbe: [1, 4.5, 6, 3.5, -1, 3, 5, 2, -3, -7, -11, -15], autos: ['rally_quattro'] },   // Reihen-5
+    ral_s4:      { bau: 'R4', liter: 1.76, bohrung: 88.5, hub: 71.5, leerlauf: 1600, begrenzer: 8500, lader: 2.0, auspuff: 'kurz', knallen: 0.8, rohr: 0.6, groesse: 0.9, ansaugen: 0.3, rau: 2.5, schub: 10, anstieg: 6, farbe: [-4, -1, 2, 4, 2, 4, 6, 5.5, 3, -1, -6, -12], autos: ['rally_s4'] },   // Kompressor und Turbo
+    ral_rs200:   { bau: 'R4-421', liter: 1.8, bohrung: 86, hub: 77.6, leerlauf: 1600, begrenzer: 8400, lader: 1.8, auspuff: 'renn', knallen: 0.75, rohr: 0.9, rau: 2.1, schub: 9, anstieg: 6, farbe: [-1, 3, 5.5, 4, 0, 2, 4, 1, -4, -8, -11, -15], autos: ['rally_rs200'] },
+    ral_205:     { bau: 'R4', liter: 1.78, bohrung: 83, hub: 82, leerlauf: 1600, begrenzer: 8300, lader: 1.9, auspuff: 'offen', knallen: 0.8, rohr: 0.8, groesse: 1.05, rau: 2.3, schub: 9, anstieg: 6, farbe: [-2, 2, 5, 3.5, -1, 3.5, 5.5, 2.5, -2, -6, -10, -14], autos: ['rally_205t16'] },
+    ral_delta:   { bau: 'R4-421', liter: 2.0, bohrung: 84, hub: 90, leerlauf: 1450, begrenzer: 7600, lader: 1.5, auspuff: 'sport', knallen: 0.7, rohr: 2.6, groesse: 1.05, rau: 1.7, schub: 9, anstieg: 5, farbe: [3, 6, 5.5, 3, -2, 1.5, 3, -1, -5, -9, -12, -15], autos: ['rally_delta'] },
+    ral_impreza: { bau: 'B4', liter: 2.0, bohrung: 92, hub: 75, leerlauf: 1450, begrenzer: 7800, lader: 1.8, auspuff: 'renn', knallen: 0.7, rohr: 2.4, groesse: 1.2, ungleich: 0.22, sammel: [0.25, 1.15], rau: 1.8, schub: 9, anstieg: 5, farbe: [6, 8, 6.5, 2, -5, -1, 1, -4, -8, -11, -14, -16], autos: ['rally_impreza'] },
+    ral_evo6:    { bau: 'R4', liter: 2.0, bohrung: 85, hub: 88, leerlauf: 1450, begrenzer: 7800, lader: 1.9, auspuff: 'renn', knallen: 0.85, rohr: 2.6, groesse: 1.12, rau: 2.0, schub: 10, anstieg: 5, farbe: [4, 7, 5, 1.5, -4, 0, 3.5, 1.5, -3, -7, -11, -15], autos: ['rally_evo6'] },
+    ral_celica:  { bau: 'R4-421', liter: 2.0, bohrung: 86, hub: 86, leerlauf: 1450, begrenzer: 7600, lader: 1.5, auspuff: 'kernig', knallen: 0.65, rohr: 2.3, rau: 1.6, schub: 9, anstieg: 5, farbe: [1, 4, 5, 3.5, 0, 2.5, 3.5, 0.5, -4, -8, -12, -15], autos: ['rally_celica'] },
+    ral_cosworth: { bau: 'R4', liter: 2.0, bohrung: 90.8, hub: 77, leerlauf: 1450, begrenzer: 7700, lader: 1.7, auspuff: 'sport', knallen: 0.7, rohr: 2.5, groesse: 1.05, hoehen: 1, rau: 1.9, schub: 9, anstieg: 5, farbe: [3, 5.5, 4.5, 2, -2, 1, 3.5, 3, -1, -5, -9, -14], autos: ['rally_cosworth'] },
+    ral_wrc:     { bau: 'R4', liter: 2.0, bohrung: 86, hub: 86, leerlauf: 1450, begrenzer: 7600, lader: 1.7, auspuff: 'sport', knallen: 0.75, rohr: 1.9, groesse: 0.92, rau: 2.0, schub: 10, anstieg: 5, farbe: [2, 5, 5.5, 2.5, -2, 2, 4.5, 2, -2, -6, -10, -14], autos: ['fmccentre04', 'saxxon'] },
+    ral_stratos: { bau: 'V6', liter: 2.4, bohrung: 92.5, hub: 60, leerlauf: 1300, begrenzer: 8200, auspuff: 'kurz', knallen: 0.5, ansaugen: 0.8, mechanik: 0.5, rohr: 0.7, groesse: 0.95, ungleich: 0.12, unrund: 0.7, bankweg: 0.5, rau: 1.8, schub: 8, anstieg: 8, farbe: [-5, -2, 1.5, 2.5, 1, 5, 7, 5, 2, -2, -7, -13], autos: ['rally_stratos'] },
+    ral_bda:     { bau: 'R4', liter: 2.0, bohrung: 90, hub: 78, leerlauf: 1300, begrenzer: 8400, auspuff: 'offen', knallen: 0.5, ansaugen: 0.9, mechanik: 0.5, rohr: 2.4, groesse: 0.95, unrund: 0.8, rau: 1.8, schub: 7, anstieg: 8, farbe: [-5, -1, 2, 3.5, 4, 6.5, 6, 3.5, 0, -4, -9, -14], autos: ['rally_escort1800'] },   // offene Vergaser
+    ral_131:     { bau: 'R4-421', liter: 2.0, bohrung: 84, hub: 90, leerlauf: 1300, begrenzer: 8000, auspuff: 'sport', knallen: 0.5, ansaugen: 0.7, mechanik: 0.5, rohr: 2.5, unrund: 0.8, rau: 1.6, schub: 7, anstieg: 7, farbe: [-2, 1.5, 4, 4.5, 3, 5, 4, 1, -3, -7, -11, -15], autos: ['rally_fiat131'] },
+    ral_e30:     { bau: 'R4', liter: 2.3, bohrung: 93.4, hub: 84, leerlauf: 1300, begrenzer: 8600, auspuff: 'renn', knallen: 0.5, ansaugen: 0.8, mechanik: 0.3, rohr: 2.5, groesse: 0.9, rau: 1.9, schub: 8, anstieg: 8, farbe: [-6, -3, 0, 2, 3, 5.5, 7, 6, 2.5, -1.5, -6, -12], autos: ['rally_e30'] },
+    ral_911:     { bau: 'B6', liter: 3.0, bohrung: 95, hub: 70.4, leerlauf: 1300, begrenzer: 8000, auspuff: 'topf', knallen: 0.55, ansaugen: 0.5, mechanik: 0.9, rohr: 0.6, groesse: 1.1, ungleich: 0.1, unrund: 0.7, bankweg: 0.8, rau: 2.2, schub: 8, anstieg: 7, farbe: [-4, -1, 2.5, 2, -2, 3, 6.5, 4.5, 1, -3, -7, -13], autos: ['rally_porsche911'] },   // luftgekuehlt
+    ral_r5:      { bau: 'R4', liter: 1.4, bohrung: 76, hub: 77, leerlauf: 1300, begrenzer: 7800, lader: 1.3, auspuff: 'kernig', knallen: 0.7, rohr: 0.7, groesse: 0.88, mechanik: 0.3, ungleich: 0.12, rau: 1.9, schub: 9, anstieg: 6, farbe: [-3, 0, 3.5, 5, 2, 3.5, 5, 2.5, -2, -6, -10, -14], autos: ['rally_r5turbo'] },
+    ral_alpine:  { bau: 'R4-421', liter: 1.6, bohrung: 77.8, hub: 84, leerlauf: 1300, begrenzer: 7800, auspuff: 'kurz', knallen: 0.4, ansaugen: 0.6, mechanik: 0.6, rohr: 0.8, groesse: 0.88, unrund: 0.8, rau: 1.5, schub: 7, anstieg: 7, farbe: [-6, -2, 1.5, 4, 4.5, 5.5, 4.5, 1.5, -3, -7, -11, -15], autos: ['rally_alpine'] },
+    ral_fulvia:  { bau: 'V4', liter: 1.6, bohrung: 82, hub: 75, leerlauf: 1300, begrenzer: 8000, auspuff: 'kernig', knallen: 0.4, ansaugen: 0.5, mechanik: 0.6, rohr: 2.6, groesse: 0.92, unrund: 0.8, rau: 1.5, schub: 7, anstieg: 7, farbe: [-3, 1, 4.5, 5, 1, 4.5, 5, 1.5, -3, -7, -11, -15], autos: ['rally_fulvia'] },
+    ral_mini:    { bau: 'R4', folge: 'ABBA', vereint: true, liter: 1.28, bohrung: 70.6, hub: 81.3, leerlauf: 1300, begrenzer: 7800, auspuff: 'kernig', knallen: 0.45, ansaugen: 0.5, mechanik: 0.9, rohr: 1.5, groesse: 0.85, hoehen: 3, ungleich: 0.3, unrund: 0.9, rau: 1.9, schub: 7, anstieg: 8, farbe: [-14, -10, -4, 3, 6, 7.5, 8.5, 6, 2, -2, -6, -11], autos: ['rally_mini'] },   // zwei Zylinder teilen einen Kanal
   };
   // Welches virtuelle Auto welchen Motor bekommt, gesammelt aus `autos`. Geht vor VF_MOTOR_FEST (60d-virtuell.js) und
   // VF_RALLYE_MOTOR (60d4-rallye.js); die gelten weiter fuer die alten Schleifen.
@@ -105550,16 +105623,16 @@
   // mehr zum Datenblatt, misst die App selbst.
   const MOTOR_PEGEL = {
     p992gt3r: 'hkfhz8 401 388 372 350 330 314 300 287 273 261 247 240 235 235 233 429 363 284 233 232 416 335 256 205 188',
-    m4gt3: 'mxxx3 435 422 411 400 384 361 335 312 294 276 256 231 206 190 182 468 399 327 287 269 451 357 282 250 240',
+    m4gt3: '1degwbs 435 422 411 400 384 361 335 312 294 276 256 231 206 190 182 468 399 327 287 269 451 357 282 250 240',
     mustang: 'c7zoe0 364 374 388 362 323 280 235 229 217 210 202 207 211 214 217 425 365 279 240 243 422 336 262 223 210',
     mustang2v: 'x5imvj 292 285 277 261 244 229 221 225 228 230 206 186 174 179 188 312 274 233 212 224 350 284 226 188 192',
-    c6r: '5knm4d 381 371 356 332 300 269 242 223 204 189 175 185 191 193 190 364 319 257 221 210 314 289 254 216 191',
+    c6r: '1vy75fu 282 271 256 238 225 216 215 215 218 217 213 210 210 214 215 299 263 237 238 238 339 302 258 230 221',
     c5r: '18cyp9z 323 291 292 275 261 246 236 226 214 201 194 199 209 217 215 365 304 249 225 220 409 355 301 264 244',
     z06gt3r: '27ujad 397 364 335 307 286 269 244 218 195 186 202 233 220 235 235 435 289 243 234 241 392 228 236 176 162',
     amggt3: '1b2j3yk 342 337 293 323 280 262 239 226 211 196 179 186 190 191 190 350 317 224 188 195 366 288 201 179 188',
     amg_gt3: 'uz9kun 312 304 296 287 278 269 256 240 223 212 212 227 242 252 249 327 305 278 264 260 384 347 283 239 226',
     amg_gt3_dunkel: '1nf78x2 267 245 225 169 194 184 171 147 137 172 201 191 178 166 157 249 176 192 212 196 292 243 236 227 208',
-    f296gt3: 'af3k1m 445 429 426 426 415 394 362 334 312 294 273 260 250 260 243 497 418 329 271 242 443 345 270 211 171',
+    f296gt3: '17c01i4 445 429 426 426 415 394 362 334 312 294 273 260 250 260 243 497 418 329 271 242 443 345 270 211 171',
     huracan: '1itz0wo 390 369 352 329 295 256 165 229 255 253 239 203 203 197 198 442 336 250 222 219 351 258 211 175 155',
     huracan_gt3_evo: '18e4xcq 364 343 319 305 313 265 238 218 226 244 237 230 226 228 232 390 310 220 194 234 364 246 183 161 161',
     vantagegt3: '1r3hrxr 402 409 419 426 417 416 331 375 330 320 304 303 301 301 300 452 430 397 378 376 460 382 307 304 303',
@@ -105567,9 +105640,9 @@
     rs5dtm: '1pudsg5 411 402 394 382 362 334 299 269 243 226 215 209 203 197 188 433 390 347 314 281 454 306 300 287 248',
     impalanascar: '8hmy90 334 280 334 326 321 297 265 235 209 192 181 181 189 200 209 380 298 234 219 225 333 256 214 197 174',
     gt40: 'ub1a3v 354 341 328 299 273 209 249 228 243 252 251 229 193 125 142 383 330 259 264 265 356 329 292 276 281',
-    lolat70: '1mzklee 388 367 342 315 264 225 196 190 188 186 154 162 222 189 182 364 303 205 134 168 306 262 201 151 136',
-    porsche917k: 'mwfivy 245 241 237 234 232 226 209 187 155 169 173 176 175 175 172 205 204 202 203 201 178 166 163 169 170',
-    ferrari512bb: 'jpf7fv 360 353 341 327 319 313 297 248 152 192 199 215 227 223 224 333 314 289 261 241 280 257 229 240 223',
+    lolat70: '1tkrblk 336 322 308 288 269 249 234 225 217 211 199 213 219 212 206 337 297 237 199 224 384 312 241 214 217',
+    porsche917k: 'wutppo 302 296 288 280 272 257 228 187 147 164 171 176 167 156 126 259 237 201 172 133 238 194 155 151 150',
+    ferrari512bb: '1c3ut2g 346 332 310 273 273 267 267 204 129 151 158 170 183 172 171 314 271 248 218 187 268 205 161 186 166',
     f330p4: '1aroac0 362 352 343 332 329 318 298 247 175 197 199 210 225 241 249 330 308 289 272 264 269 242 217 205 197',
     mc12: 'd1ntim 416 336 269 260 269 280 278 274 57 157 164 152 198 205 135 415 234 241 146 117 332 241 172 147 142',
     listerstorm: 'hmgrdr 346 332 297 268 153 315 322 295 273 267 270 268 284 245 268 301 292 290 289 286 398 311 224 234 259',
@@ -105605,26 +105678,26 @@
     sd_kongei: '38722r 452 429 407 380 359 336 311 290 265 240 207 174 148 134 133 508 393 322 279 251 474 349 249 201 188',
     mustanggt3_v: '145920b 282 282 279 283 236 197 226 240 214 190 169 182 198 216 225 316 311 274 201 254 340 316 274 233 234',
     mc12gt1_v: 's2v1fz 419 378 366 297 325 314 286 257 114 188 234 216 261 274 286 469 318 301 283 276 408 251 173 213 213',
-    ral_yaris: 'zw2pt9 375 351 320 284 271 265 257 249 244 246 247 246 242 237 233 358 339 330 328 318 395 331 291 273 245',
-    ral_s1: '107kvvo 394 371 340 305 279 263 256 249 234 212 190 174 159 145 132 429 339 296 259 230 395 329 266 223 198',
-    ral_s4: '9sxca 401 373 342 304 278 264 260 257 250 235 223 214 210 205 200 406 365 334 311 300 422 340 288 258 236',
-    ral_rs200: '1b8alyx 464 398 388 369 362 350 332 312 292 269 245 217 232 241 248 468 441 392 337 324 455 373 296 254 224',
-    ral_205: '1ld35ku 381 321 297 278 271 267 269 274 269 252 223 221 218 219 218 378 355 334 312 304 417 327 298 266 244',
-    ral_delta: '171692s 430 436 431 380 311 332 330 345 309 298 296 303 304 302 299 480 453 430 414 419 517 443 396 357 336',
-    ral_impreza: 'tiq5zj 422 403 380 359 344 332 315 298 279 264 250 239 230 222 217 451 400 354 314 283 451 354 291 256 223',
-    ral_evo6: 'dx38op 385 371 346 324 295 338 298 274 246 228 221 219 217 214 208 411 380 350 335 331 448 347 296 270 251',
-    ral_celica: 'r0wk7x 490 472 437 361 385 374 382 345 325 299 283 265 257 252 252 440 421 415 365 338 470 405 353 310 269',
-    ral_cosworth: '4210c3 341 326 307 286 270 280 232 205 202 198 184 163 151 150 164 351 315 273 255 254 376 259 212 199 191',
-    ral_wrc: '13jjiuk 428 402 416 409 346 276 264 261 270 269 259 249 243 241 238 465 420 357 333 341 490 411 341 299 278',
-    ral_stratos: '1vi26lt 365 350 333 309 289 268 250 230 214 203 198 198 199 202 204 334 296 239 207 209 295 269 225 188 175',
-    ral_bda: '1he6uu5 319 326 298 256 261 254 227 208 205 216 239 236 238 239 243 320 252 237 263 271 262 233 212 197 174',
-    ral_131: 'jr79bz 382 379 370 353 331 319 306 315 260 289 295 297 273 243 189 354 340 328 306 202 276 280 280 247 186',
-    ral_e30: 'fjvbfj 373 357 334 311 277 250 202 203 179 201 224 249 261 253 244 350 313 256 228 234 317 262 212 177 160',
-    ral_911: 'ujhl7g 237 239 209 197 200 215 222 216 205 199 200 204 205 205 203 261 199 209 215 207 245 217 201 191 176',
-    ral_r5: '2c9es6 428 423 403 378 308 351 347 343 322 297 276 260 248 238 231 384 371 346 315 294 328 304 278 255 240',
-    ral_alpine: 'j09px2 367 363 354 348 340 327 299 269 208 259 275 272 270 170 136 332 320 299 238 150 277 266 248 193 124',
-    ral_fulvia: '1bl1r5v 357 354 347 338 330 317 298 278 263 260 263 266 251 231 164 335 310 284 245 173 255 255 247 206 155',
-    ral_mini: '16yyq87 262 248 233 217 207 179 150 131 119 117 123 130 133 130 128 261 216 177 166 164 217 193 172 170 165',
+    ral_yaris: 'e4sexa 329 309 272 229 219 216 214 212 214 220 224 226 226 225 222 305 290 294 306 303 344 292 269 258 230',
+    ral_s1: 'tj4mby 344 319 287 252 230 222 222 220 208 189 170 157 145 134 123 380 282 270 250 224 350 298 248 214 190',
+    ral_s4: 'c078lc 379 355 323 283 254 236 227 217 202 182 167 156 153 149 147 385 338 300 275 267 387 309 257 226 203',
+    ral_rs200: 'c7xsko 416 364 344 323 313 308 294 280 262 239 214 179 199 211 214 421 399 363 316 304 424 356 287 244 213',
+    ral_205: '1i1pvm8 354 291 263 236 225 221 224 231 227 211 187 180 178 182 183 339 316 299 291 299 383 304 282 257 241',
+    ral_delta: '10oey16 375 386 392 328 256 279 282 303 273 268 272 285 293 295 297 428 403 392 396 420 473 414 388 362 345',
+    ral_impreza: '10haxmw 355 335 313 294 282 275 265 263 257 257 249 243 232 223 214 388 361 340 319 296 427 373 316 274 246',
+    ral_evo6: '1jxwen 332 315 289 268 243 294 264 251 230 215 208 205 202 198 194 355 340 334 329 325 400 349 303 270 245',
+    ral_celica: '107kdo 454 438 400 317 345 338 362 319 299 270 251 234 228 225 226 397 380 397 345 323 435 383 343 302 258',
+    ral_cosworth: '13nkvxn 356 361 360 304 234 256 256 268 249 245 242 244 239 235 228 415 383 377 367 358 472 400 378 341 313',
+    ral_wrc: 'siioaj 382 352 373 377 299 221 216 218 234 237 230 221 216 212 206 427 387 323 303 316 457 386 317 273 252',
+    ral_stratos: 'g99rw3 334 318 300 276 254 231 208 186 167 157 153 154 155 157 158 310 261 193 161 169 285 244 188 146 130',
+    ral_bda: 'ujxf0a 298 298 272 248 227 213 186 168 163 172 191 194 197 198 200 297 233 197 221 229 251 219 185 161 136',
+    ral_131: 'aozoow 365 368 353 329 295 280 265 277 215 251 259 264 243 218 177 362 346 327 295 194 287 286 278 239 181',
+    ral_e30: '12khyeq 339 316 292 269 226 198 143 184 116 146 167 193 208 199 190 307 266 201 169 174 261 206 155 120 102',
+    ral_911: 'wsap07 226 211 190 179 185 197 196 176 155 144 149 160 172 179 181 237 185 182 181 182 237 210 190 173 155',
+    ral_r5: '11d2ylp 392 389 371 347 277 312 307 300 276 248 226 210 201 193 187 352 342 317 284 264 310 287 259 235 221',
+    ral_alpine: 'alxcyx 348 338 324 316 308 294 264 232 175 222 239 235 230 124 126 310 295 271 210 141 258 243 222 167 104',
+    ral_fulvia: '1mjvscs 321 319 312 304 295 282 261 237 220 216 221 226 212 195 129 308 282 252 211 141 236 234 221 176 127',
+    ral_mini: '1hl76pk 274 273 272 265 256 238 218 198 199 203 204 193 173 156 141 236 227 213 212 209 198 189 180 172 169',
   };
   // =========================================================================
   // DER LIVE GERECHNETE MOTORKLANG IN DER APP (v2.0.9, v2.0.12)
@@ -106041,6 +106114,501 @@
     K.rpm.setValueCurveAtTime(Float32Array.from(kurve, (v) => v * rpm), ab, dauer);
     setTimeout(() => motorSynthEnde(K), (ab - audioCtx.currentTime + dauer + 0.1) * 1000);
     return true;
+  }
+  // =========================================================================
+  // RC-FLUGZEUG- & HELIKOPTER-KLANG, 48 kHz AUDIOWORKLET (v2.0.26)
+  // =========================================================================
+  // Physikalisch modellierter, aliasfreier AudioWorklet-Kern fuer alle 5 RC-Luftfahrzeuge
+  // sowie den klassischen RC-Stunt-Heli. Ohne eigene Tondateien; selbstaendig serialisierbar
+  // fuer AudioWorkletNode UND offline-renderbar unter Node.js.
+  //
+  // Modi:
+  //   0 trainer    (rcflug):       2-Takt-Gluehzuender + kleiner Daempfer + 2-Blatt-Propeller
+  //   1 p51        (rcflug_p51):   V12-Merlin-Warbird (2 versetzte 6-Zyl.-Baenke + 4-Blatt-Prop + Pfeifen)
+  //   2 stunt      (rcflug_stunt): 70ccm-Boxer-2-Zyl. + Kanisterdaempfer + 3D-Carbon-Proprip
+  //   3 jet        (rcflug_jet):   12-Blatt-EDF/Mikroturbine (seidiger Fan + fetter Schubstrahl)
+  //   4 heli_h135  (rcheli_ec135): 4-Blatt-Hauptrotor BVI + ummantelter Fenestron + Arrius-Turbine
+  //   5 heli_rc    (Stunt-Heli):   2-Blatt-3D-Hauptrotor + offener Heckrotor + Schraegzahngetriebe
+  function rcSoundKern(sr) {
+    const TWO_PI = Math.PI * 2;
+    const nyq = sr * 0.42;
+    const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
+    let seed = 0x51a7c3;
+    const rand = () => {
+      seed ^= seed << 13;
+      seed ^= seed >>> 17;
+      seed ^= seed << 5;
+      return ((seed >>> 0) / 2147483648) - 1;
+    };
+
+    // Paul-Kellet-Rosarauschen (warme Luft- und Auspuffbasis)
+    let pk0 = 0, pk1 = 0, pk2 = 0, pk3 = 0, pk4 = 0, pk5 = 0, pk6 = 0;
+    const pinkNoise = () => {
+      const w = rand();
+      pk0 = 0.99886 * pk0 + w * 0.0555179;
+      pk1 = 0.99332 * pk1 + w * 0.0750759;
+      pk2 = 0.96900 * pk2 + w * 0.1538520;
+      pk3 = 0.86650 * pk3 + w * 0.3104856;
+      pk4 = 0.55000 * pk4 + w * 0.5329522;
+      pk5 = -0.7616 * pk5 - w * 0.0168980;
+      const out = (pk0 + pk1 + pk2 + pk3 + pk4 + pk5 + pk6 + w * 0.5362) * 0.11;
+      pk6 = w * 0.115926;
+      return out;
+    };
+    let pkB0 = 0, pkB1 = 0, pkB2 = 0;
+    const pinkFast = () => {
+      const w = rand();
+      pkB0 = 0.997 * pkB0 + w * 0.08;
+      pkB1 = 0.965 * pkB1 + w * 0.16;
+      pkB2 = 0.820 * pkB2 + w * 0.30;
+      return (pkB0 + pkB1 + pkB2 + w * 0.38) * 0.24;
+    };
+
+    // Stabile Chamberlin/TPT-SVF-Filter (kein Blowup bei schnellen Sweeps)
+    const makeSvf = () => ({ ic1: 0, ic2: 0, g: 0.1, k: 1.0, a1: 0, a2: 0, a3: 0 });
+    const setSvf = (f, fc, q) => {
+      const fCl = clamp(fc, 18, nyq);
+      const qCl = clamp(q, 0.35, 18.0);
+      const g = Math.tan(Math.PI * fCl / sr);
+      const k = 1.0 / qCl;
+      const a1 = 1.0 / (1.0 + g * (g + k));
+      f.g = g; f.k = k; f.a1 = a1; f.a2 = g * a1; f.a3 = g * f.a2;
+    };
+    const tickSvf = (f, x) => {
+      const v3 = x - f.ic2;
+      const v1 = f.a1 * f.ic1 + f.a2 * v3;
+      const v2 = f.ic2 + f.a2 * f.ic1 + f.a3 * v3;
+      f.ic1 = 2 * v1 - f.ic1;
+      f.ic2 = 2 * v2 - f.ic2;
+      return { lp: v2, bp: v1, hp: x - f.k * v1 - v2 };
+    };
+
+    // Kurzer Stereoverzoegerungspuffer (Merlin-Baenke / Fenestron-Raum)
+    const DMAX = 256, DM = DMAX - 1;
+    const dBuf = new Float32Array(DMAX);
+    let dPos = 0;
+
+    // 1-poliger DC-Blocker (~22 Hz) + Distanz-Tiefpass
+    const dcR = Math.exp(-TWO_PI * 22 / sr);
+    let dcX0 = 0, dcY0 = 0, dcX1 = 0, dcY1 = 0;
+    let airL = 0, airR = 0;
+
+    // Filterbaenke
+    const fA = makeSvf(), fB = makeSvf(), fC = makeSvf(), fD = makeSvf(), fE = makeSvf(), fF = makeSvf();
+    const fG = makeSvf(), fH = makeSvf();
+    setSvf(fA, 320, 1.4); setSvf(fB, 980, 1.6); setSvf(fC, 420, 1.0);
+    setSvf(fD, 1400, 1.2); setSvf(fE, 180, 1.1); setSvf(fF, 720, 1.8);
+    setSvf(fG, 1800, 1.1); setSvf(fH, 240, 0.85);
+
+    // Ziel- und geglaettete Parameter
+    let mode = 0, ctrlTick = 0;
+    let rpmT = 0, gasT = 0, spdT = 0, loadT = 0, distT = 8, dopT = 1, volT = 0.65, actT = 1;
+    let rpm = 0, gas = 0, spd = 0, load = 0, dist = 8, dop = 1, vol = 0.65, env = 0;
+    let gasPrev = 0, blip = 0;
+
+    // Phasen & langsame Modulationen
+    let ph0 = 0, ph1 = 0, ph2 = 0, ph3 = 0, ph4 = 0, ph5 = 0;
+    let lfo = 0, burb = 0, popEnv = 0, popTimer = 0;
+
+    const kFast = 1 - Math.exp(-1 / (sr * 0.025));
+    const kRpm = 1 - Math.exp(-1 / (sr * 0.055));
+    const kJet = 1 - Math.exp(-1 / (sr * 0.14));
+    const kDist = 1 - Math.exp(-1 / (sr * 0.04));
+    const kEnvOn = 1 - Math.exp(-1 / (sr * 0.035));
+    const kEnvOff = 1 - Math.exp(-1 / (sr * 0.032));
+    const kBlip = Math.exp(-1 / (sr * 0.09));
+    const kPop = Math.exp(-1 / (sr * 0.011));
+    const kBurb = 1 - Math.exp(-TWO_PI * 6.5 / sr);
+
+    // Glatter asymmetrischer Auspuffimpuls (scharfer Anstieg, organischer Abfall)
+    const exhPulse = (u, sharp) => {
+      const a = Math.sin(Math.PI * Math.min(1, u * 3.8));
+      const b = Math.exp(-u * sharp);
+      return (u < 0.26 ? a : 1.0) * b - 0.18;
+    };
+    // Weicher Blatt-/BVI-Druckimpuls (Hubschrauber & Prop-Beat)
+    const bviPulse = (u, att, dec) => {
+      const up = 1 - Math.exp(-u * att);
+      const dn = Math.exp(-u * dec);
+      return up * dn;
+    };
+
+    return {
+      samen(x) { seed = (x | 1) || 0x51a7c3; },
+      setze(o) {
+        if (!o) return;
+        if (o.mode !== undefined) mode = clamp(o.mode | 0, 0, 5);
+        if (o.rpm !== undefined) rpmT = clamp(+o.rpm || 0, 0, 1.35);
+        if (o.gas !== undefined) gasT = clamp(+o.gas || 0, 0, 1.0);
+        if (o.speed !== undefined) spdT = clamp(+o.speed || 0, 0, 1.6);
+        if (o.load !== undefined) loadT = clamp(+o.load || 0, 0, 1.6);
+        if (o.dist !== undefined) distT = clamp(+o.dist || 0, 0, 300);
+        if (o.dop !== undefined) dopT = clamp(+o.dop || 1, 0.72, 1.32);
+        if (o.vol !== undefined) volT = clamp(+o.vol || 0, 0, 1.6);
+        if (o.active !== undefined) actT = o.active ? 1 : 0;
+      },
+      fuellen(outL, outR, n) {
+        for (let i = 0; i < n; i++) {
+          const rK = mode === 3 ? kJet : kRpm;
+          rpm += (rpmT - rpm) * rK;
+          gas += (gasT - gas) * kFast;
+          spd += (spdT - spd) * kFast;
+          load += (loadT - load) * kFast;
+          dist += (distT - dist) * kDist;
+          dop += (dopT - dop) * kFast;
+          vol += (volT - vol) * kFast;
+
+          const alive = actT && (rpmT > 0.015 || gasT > 0.015);
+          const envZ = alive ? 1.0 : 0.0;
+          env += (envZ - env) * (envZ > env ? kEnvOn : kEnvOff);
+
+          if (env < 0.00015) {
+            outL[i] = 0; outR[i] = 0;
+            continue;
+          }
+
+          // Gasstoss / Throttle-Cut erkennen (fuer 3D-Stunt-Knall und Gluehzuender-Husten)
+          const dGas = gas - gasPrev;
+          gasPrev = gas;
+          if (dGas > 0.0008) blip = Math.min(1, blip + dGas * 45);
+          blip *= kBlip;
+          burb += (rand() - burb) * kBurb;
+          lfo += 1 / sr;
+          if (lfo > 1000) lfo -= 1000;
+
+          const pn = pinkNoise();
+          const pf = pinkFast();
+          const wn = rand();
+
+          // Filterkoeffizienten nur alle 32 Samples neu rechnen (spart CPU ohne Stufen)
+          if ((ctrlTick++ & 31) === 0) {
+            const rn = clamp(rpm, 0, 1.3);
+            if (mode === 0) {
+              setSvf(fA, (220 + 185 * rn) * dop, 1.55);     // Nitro-Daempferkammer (etwas waermer)
+              setSvf(fB, (920 + 720 * rn) * dop, 1.9);      // Reso-Rohr-Singen
+              setSvf(fC, (440 + 480 * rn) * dop, 0.85);     // 2-Blatt-Propwash
+              setSvf(fD, 850 + 1500 * clamp(spd, 0, 1.4), 0.72); // Fahrtwind
+            } else if (mode === 1) {
+              setSvf(fA, (135 + 78 * rn) * dop, 1.25);      // Merlin-Stub-Waerme (tiefer, breiter)
+              setSvf(fB, (560 + 440 * rn) * dop, 1.45);     // V12-Metallknurren
+              setSvf(fC, (98 + 102 * rn + 42 * gas) * dop, 1.05); // 4-Blatt-Prop-Tiefbass
+              setSvf(fD, (1350 + 520 * clamp(spd, 0, 1.4)) * dop, 5.5); // Mustang-Kuehlerpfeifen
+              setSvf(fE, 680 + 1450 * clamp(spd, 0, 1.4), 0.68); // Wind & Auspuff-Luft
+            } else if (mode === 2) {
+              setSvf(fA, (148 + 115 * rn) * dop, 1.45);     // 70ccm-Kanister-Brustton
+              setSvf(fB, (590 + 470 * rn) * dop, 1.65);     // Boxer-Bark (praesenter)
+              setSvf(fC, (1380 + 1350 * rn) * dop, 0.82);   // 3D-Carbon-Proprip
+              setSvf(fD, (420 + 720 * rn) * dop, 1.0);      // Propwash
+              setSvf(fE, 800 + 1250 * clamp(spd, 0, 1.4), 0.72);
+            } else if (mode === 3) {
+              setSvf(fA, 155 + 160 * rn + 90 * gas, 0.8);   // Tiefer Schubstrahl-Donner
+              setSvf(fB, 780 + 1450 * rn + 750 * gas, 0.68);// Duese / Shear-Layer
+              setSvf(fC, (1100 + 2100 * rn) * dop, 1.35);   // Einlauf-Luftstrom
+              setSvf(fD, 480 + 1500 * clamp(spd, 0, 1.5), 0.72); // Flyby-Airframe-Rauschen
+              setSvf(fE, 2600 + 2400 * rn, 0.9);            // Zischen bei Vollgas
+            } else if (mode === 4) {
+              setSvf(fA, (88 + 46 * rn + 28 * load) * dop, 1.55); // H135 4-Blatt BVI
+              setSvf(fB, (390 + 210 * rn) * dop, 2.1);      // Fenestron-Mantelkanal
+              setSvf(fC, (1150 + 650 * rn) * dop, 1.05);    // Fenestron-Luftrauschen
+              setSvf(fD, (920 + 620 * rn) * dop, 3.2);      // Arrius-Turboshaft
+              setSvf(fE, 360 + 780 * clamp(spd, 0, 1.4), 0.75); // Abwind + Fahrtwind
+            } else {
+              setSvf(fA, (112 + 64 * rn + 48 * load) * dop, 1.55); // 2-Blatt 3D BVI
+              setSvf(fB, (580 + 380 * rn) * dop, 1.85);      // Offener Heckrotor
+              setSvf(fC, (1150 + 620 * rn) * dop, 1.15);     // Schraegzahngetriebe (dezent)
+              setSvf(fD, 480 + 980 * clamp(spd, 0, 1.4), 0.8); // Abwind + Fahrtwind
+            }
+          }
+
+          let sL = 0, sR = 0;
+
+          if (mode === 0) {
+            // 0: 2-Takt-Gluehzuender (rcflug Trainer)
+            const fFire = (52 + 168 * rpm) * dop;
+            const jitter = 1 + burb * (0.045 * (1 - gas) + 0.012);
+            ph0 += (fFire * jitter) / sr;
+            if (ph0 >= 1) ph0 -= 1;
+            // Leichte 4-Takt-Aussetzer im tiefen Leerlauf
+            const miss = (gas < 0.2 && rpm < 0.35 && ((Math.sin(lfo * 17.3) + burb) > 0.65)) ? 0.55 : 1.0;
+            const pSig = exhPulse(ph0, 5.2 + 2.5 * gas) * miss;
+            const p2 = Math.sin(TWO_PI * ph0 * 2.0 + 0.3) * 0.16;
+            const ch = tickSvf(fA, pSig * (1.18 + 0.14 * (1 - gas)) + p2 * 0.6).bp;
+            const pipe = tickSvf(fB, pSig * 0.7 + pn * (0.35 + 0.45 * gas) * (0.4 + 0.6 * Math.exp(-ph0 * 6))).bp;
+            // 2-Blatt-Propeller
+            ph1 += (fFire * 2.0) / sr;
+            if (ph1 >= 1) ph1 -= 1;
+            const propMod = 0.35 + 0.65 * Math.pow(0.5 - 0.5 * Math.cos(TWO_PI * ph1), 1.6);
+            const prop = tickSvf(fC, pf * propMod).bp * (0.14 + 0.28 * rpm + 0.14 * gas);
+            const wind = tickSvf(fD, pf).bp * (0.04 + 0.16 * spd * spd);
+            const lvl = 0.24 + 0.34 * gas + 0.20 * rpm;
+            const mono = (ch * 1.35 + pipe * 0.62 + Math.tanh(pSig * 1.2) * 0.10) * lvl + prop + wind;
+            sL = mono * 1.03 + prop * 0.08;
+            sR = mono * 0.97 - prop * 0.08;
+          } else if (mode === 1) {
+            // 1: P-51D Mustang V12 Merlin Warbird
+            const crank = (14 + 34 * rpm) * dop;
+            const bankL = crank * 6.0;
+            ph0 += (bankL * (1 + burb * 0.008)) / sr;
+            if (ph0 >= 1) ph0 -= 1;
+            ph1 = (ph0 + 0.5) % 1.0; // zweite 6-Zyl.-Bank 180°/6 = 60° Kurbelwelle versetzt
+            const sigL = exhPulse(ph0, 4.4 + 1.8 * gas) + 0.35 * Math.sin(TWO_PI * ph0);
+            const sigR = exhPulse(ph1, 4.4 + 1.8 * gas) + 0.35 * Math.sin(TWO_PI * ph1);
+            // Leichte 1,3 ms Laufzeitdifferenz zwischen linker und rechter Auspuffbank
+            dBuf[dPos] = sigR;
+            const dOff = Math.min(DMAX - 2, Math.round(sr * 0.0013));
+            const sigRd = dBuf[(dPos - dOff) & DM];
+            dPos = (dPos + 1) & DM;
+
+            const vSum = (sigL + sigRd) * 0.56;
+            const vDiff = (sigL - sigRd) * 0.28;
+            const warm = tickSvf(fA, vSum * 0.92).bp;
+            const growl = tickSvf(fB, Math.tanh(vSum * 2.8) * 0.78 + pn * (0.18 + 0.22 * gas)).bp;
+            const exhLvl = 0.36 + 0.44 * gas + 0.24 * rpm;
+            const exhL = (warm * 0.88 + growl * 1.15 + vDiff * 0.28) * exhLvl;
+            const exhR = (warm * 0.88 + growl * 1.15 - vDiff * 0.28) * exhLvl;
+
+            // 4-Blatt-Propeller (charakteristisches tiefes Wummern)
+            ph2 += (crank * 4.0) / sr;
+            if (ph2 >= 1) ph2 -= 1;
+            const propE = 0.25 + 0.75 * Math.pow(0.5 - 0.5 * Math.cos(TWO_PI * ph2), 2.1);
+            const prop = tickSvf(fC, pn * 1.65 * propE).bp * (0.38 + 0.62 * rpm + 0.30 * gas + 0.20 * load) + Math.sin(TWO_PI * ph2) * 0.065 * (0.35 + 0.65 * rpm) * (0.5 + 0.5 * gas);
+
+            // Subtiles Mustang-Gun-Port/Kuehler-Pfeifen bei hoher Fahrt (kein schriller Sinus!)
+            const whGain = Math.max(0, spd - 0.38) * 0.14 * Math.min(1, spd * 0.85);
+            const whistle = tickSvf(fD, pf).bp * whGain;
+            const wind = tickSvf(fE, pf).bp * (0.06 + 0.26 * spd * spd);
+
+            sL = (exhL + prop * 1.08 + whistle * 0.85 + wind) * 0.78;
+            sR = (exhR + prop * 0.92 + whistle * 1.15 + wind) * 0.78;
+          } else if (mode === 2) {
+            // 2: Extra 330SC 70ccm Boxer-2-Zyl. + 3D-Carbon-Proprip
+            const crank = (26 + 82 * rpm) * dop;
+            const jit = 1 + burb * (0.022 * (1 - gas) + 0.008);
+            ph0 += (crank * jit) / sr;
+            if (ph0 >= 1) ph0 -= 1;
+            ph1 = (ph0 + 0.51) % 1.0; // leichte Asymmetrie zwischen linker/rechter Boxerbank
+            const cA = exhPulse(ph0, 4.8 + 2.2 * gas) * 1.04;
+            const cB = exhPulse(ph1, 5.1 + 2.0 * gas) * 0.96;
+            const boxer = (cA + cB) * 0.62;
+            const diff = (cA - cB) * 0.24;
+
+            // Kurzes Schub-/Gasstoss-Bellen
+            popTimer -= 1 / sr;
+            if (gas < 0.16 && rpm > 0.45 && popTimer <= 0 && rand() > 0.985) {
+              popEnv = 0.7 + 0.5 * Math.abs(rand());
+              popTimer = 0.04 + 0.09 * Math.abs(rand());
+            }
+            popEnv *= kPop;
+            const popSig = popEnv * pn * 1.4;
+
+            const chest = tickSvf(fA, boxer * 0.95 + popSig * 0.45).bp;
+            const bark = tickSvf(fB, Math.tanh(boxer * 2.2) * 0.88 + pn * 0.18 + popSig * 0.95).bp;
+
+            // Legendärer 3D-Carbon-Proprip ab Halbgas / hoher Last
+            const ripAmt = Math.max(0, gas - 0.38) * 1.85 + Math.max(0, load - 0.42) * 1.05 + blip * 0.55;
+            const ripGate = Math.pow(0.5 - 0.5 * Math.cos(TWO_PI * ph0 * 2.0), 3.1);
+            const rip = tickSvf(fC, (wn * 0.60 + pf * 0.75) * (0.12 + 0.88 * ripGate)).bp * clamp(ripAmt, 0, 1.4) * (0.26 + 0.40 * rpm);
+            const wash = tickSvf(fD, pf * (0.4 + 0.6 * ripGate)).bp * (0.14 + 0.26 * rpm + 0.14 * gas);
+            const wind = tickSvf(fE, pf).bp * (0.05 + 0.20 * spd * spd);
+            const lvl = 0.36 + 0.48 * gas + 0.26 * rpm;
+            const base = (chest * 1.28 + bark * 1.32) * lvl;
+            sL = base + diff * 0.08 * lvl + rip * 1.06 + wash + wind;
+            sR = base - diff * 0.08 * lvl + rip * 0.94 + wash + wind;
+          } else if (mode === 3) {
+            // 3: ViperJet 12-Blatt-EDF / Mikroturbine (seidiger Fan + maechtiger Schubstrahl)
+            const r = clamp(rpm, 0, 1.3);
+            const rpmPow = Math.pow(Math.max(0.001, r), 1.45);
+            const bpf = (380 + 1320 * r) * dop;
+            ph0 += bpf / sr; if (ph0 >= 1) ph0 -= 1;
+            ph1 += (bpf * 1.007) / sr; if (ph1 >= 1) ph1 -= 1; // dezente Luft-Schwebung
+            ph2 += (bpf * 2.0) / sr; if (ph2 >= 1) ph2 -= 1;
+            ph3 += (bpf * 2.62) / sr; if (ph3 >= 1) ph3 -= 1; // Verdichter-Oberton
+
+            // Seidiger, niemals schriller Fan-Anteil (weit unter dem Schubstrahl)
+            const fanGain = (0.044 + 0.068 * r + 0.025 * gas) * (0.35 + 0.65 * Math.min(1, r * 2.2));
+            const fan1 = (Math.sin(TWO_PI * ph0) * 0.62 + Math.sin(TWO_PI * ph1) * 0.38) * fanGain;
+            const fan2 = Math.sin(TWO_PI * ph2) * fanGain * (0.15 + 0.11 * r);
+            const comp = Math.sin(TWO_PI * ph3) * fanGain * 0.065 * Math.min(1, r * 1.5);
+
+            // Hauptmerkmal: massiver zweibandiger Duesen-Schubstrahl
+            const thrust = 0.20 + 0.72 * gas + 0.55 * rpmPow;
+            const rumble = tickSvf(fA, pn * 2.2).bp * (0.36 + 0.56 * thrust);
+            const roar = tickSvf(fB, pn * 1.6 + wn * 0.22).bp * (0.24 + 0.60 * thrust);
+            const intake = tickSvf(fC, pf * 1.1).bp * (0.08 + 0.20 * r + 0.10 * gas);
+            const hiss = tickSvf(fE, wn * 0.5 + pf * 0.5).bp * (0.03 + 0.16 * gas * r);
+            const flyby = tickSvf(fD, pf * 1.2).bp * (0.05 + 0.34 * spd * spd);
+
+            sL = rumble * 1.02 + roar * 1.05 + intake * 0.92 + hiss + flyby * 1.04 + (fan1 + fan2 + comp) * 1.05;
+            sR = rumble * 0.98 + roar * 0.95 + intake * 1.08 + hiss + flyby * 0.96 + (Math.sin(TWO_PI * ph1) * 0.62 + Math.sin(TWO_PI * ph0) * 0.38) * fanGain + fan2 + comp;
+          } else if (mode === 4) {
+            // 4: Airbus H135 (4-Blatt-Hauptrotor BVI + ummantelter Fenestron + Arrius-Turboshaft)
+            const bpf = (14 + 24 * rpm + 2.4 * load) * dop;
+            ph0 += bpf / sr; if (ph0 >= 1) ph0 -= 1;
+            const slapShape = bviPulse(ph0, 26 + 10 * load, 4.8 + 1.5 * Math.min(1, spd));
+            const subEnv = bviPulse(ph0, 18, 6.2);
+            const bviAmp = (0.42 + 0.52 * rpm + 0.44 * load + 0.16 * Math.min(1, spd));
+            const bvi = tickSvf(fA, pn * (0.45 + 1.55 * slapShape) * 1.9).bp * bviAmp;
+            const thump = Math.sin(TWO_PI * (ph0 * 0.85)) * Math.exp(-ph0 * 7.5) * subEnv * (0.17 + 0.22 * load + 0.10 * rpm);
+
+            // Ummantelter Fenestron: charakteristisches luftig-summendes Pfeifen statt hartem Heckrotor-Flattern
+            const fenF = (310 + 185 * rpm) * dop;
+            ph1 += fenF / sr; if (ph1 >= 1) ph1 -= 1;
+            ph2 += (fenF * 2.0) / sr; if (ph2 >= 1) ph2 -= 1;
+            ph3 += (bpf * 10.5) / sr; if (ph3 >= 1) ph3 -= 1; // asymmetrische Blattteilung im Mantel
+            const fenMod = 0.72 + 0.28 * Math.sin(TWO_PI * ph3);
+            const fenTone = (Math.sin(TWO_PI * ph1) * 0.65 + Math.sin(TWO_PI * ph2) * 0.24) * fenMod * (0.042 + 0.055 * rpm + 0.025 * load);
+            const fenDuct = tickSvf(fB, pf * (0.55 + 0.45 * fenMod)).bp * (0.10 + 0.13 * rpm + 0.08 * load);
+            const fenAir = tickSvf(fC, pf).bp * (0.06 + 0.11 * rpm + 0.07 * load);
+
+            // Dezente Arrius-Doppelturbine
+            const turbF = (880 + 620 * rpm) * dop;
+            ph4 += turbF / sr; if (ph4 >= 1) ph4 -= 1;
+            const turb = (Math.sin(TWO_PI * ph4) * 0.018 + tickSvf(fD, pf).bp * 0.055) * (0.2 + 0.8 * rpm);
+            const wash = tickSvf(fE, pn * (0.65 + 0.35 * slapShape)).bp * (0.10 + 0.18 * rpm + 0.20 * spd + 0.12 * load);
+
+            const mL = (bvi + thump) * 1.12 + wash;
+            sL = mL + fenTone * 1.15 + fenDuct * 1.15 + fenAir * 0.88 + turb;
+            sR = (bvi + thump) * 1.06 + wash + fenTone * 0.82 + fenDuct * 0.82 + fenAir * 1.12 + turb;
+          } else {
+            // 5: Klassischer 2-Blatt-3D-RC-Heli (aliasfrei bei 48 kHz!)
+            const bpf = (22 + 34 * rpm + 3.5 * load) * dop;
+            ph0 += bpf / sr; if (ph0 >= 1) ph0 -= 1;
+            const slap = bviPulse(ph0, 34 + 14 * load, 5.8 + 1.8 * load);
+            const fwaap = tickSvf(fA, pn * (0.28 + 2.25 * slap) * 2.1).bp * (0.44 + 0.62 * rpm + 0.62 * load);
+            const thump = Math.sin(TWO_PI * ph0 * 0.9) * Math.exp(-ph0 * 8.2) * (0.14 + 0.20 * load);
+
+            // Offener 2-Blatt-Heckrotor (4,5x Hauptrotor)
+            ph1 += (bpf * 4.5) / sr; if (ph1 >= 1) ph1 -= 1;
+            const tPulse = 0.28 + 0.72 * Math.pow(1 - ph1, 2.4);
+            const tail = tickSvf(fB, pf * tPulse * 1.9).bp * (0.18 + 0.30 * rpm + 0.20 * load);
+
+            // Sanftes Schraegzahngetriebe (stark entdraehnt)
+            const gF = (290 + 480 * rpm + 75 * load) * dop;
+            ph2 += gF / sr; if (ph2 >= 1) ph2 -= 1;
+            ph3 += (gF * 2.008) / sr; if (ph3 >= 1) ph3 -= 1;
+            const gear = tickSvf(fC, Math.sin(TWO_PI * ph2) * 0.14 + Math.sin(TWO_PI * ph3) * 0.07 + pf * 0.45).bp * (0.018 + 0.025 * rpm + 0.018 * load);
+            const wash = tickSvf(fD, pn * (0.65 + 0.35 * slap)).bp * (0.12 + 0.20 * rpm + 0.24 * spd + 0.12 * load);
+
+            sL = fwaap + thump + tail * 1.18 + gear * 0.92 + wash;
+            sR = fwaap + thump + tail * 0.80 + gear * 1.08 + wash;
+          }
+
+          // Distanzdaempfung + sanfte Luftabsorption + DC-Blocker + weicher Begrenzer
+          const atten = 1.0 / (1.0 + dist * 0.022);
+          const airCut = clamp(14000 / (1.0 + dist * 0.035), 900, nyq);
+          const aK = 1 - Math.exp(-TWO_PI * airCut / sr);
+          const gOut = env * vol * atten * 0.88;
+
+          let xL = sL * gOut, xR = sR * gOut;
+          airL += (xL - airL) * aK;
+          airR += (xR - airR) * aK;
+
+          const yL = airL - dcX0 + dcR * dcY0; dcX0 = airL; dcY0 = yL;
+          const yR = airR - dcX1 + dcR * dcY1; dcX1 = airR; dcY1 = yR;
+
+          outL[i] = Math.tanh(yL * 0.95) * 0.88;
+          outR[i] = Math.tanh(yR * 0.95) * 0.88;
+        }
+      },
+    };
+  }
+
+  var _rcSnd = { ctx: null, laden: null, bereit: false, gesperrt: false, stimmen: {} };
+
+  function rcSoundProzessorText() {
+    return rcSoundKern.toString() + '\n' + `registerProcessor('omegasim-rc', class extends AudioWorkletProcessor {
+      constructor(o) {
+        super();
+        const p = (o && o.processorOptions) || {};
+        this.K = rcSoundKern(sampleRate);
+        this.K.samen(p.samen || 0x51a7c3);
+        this.K.setze({ mode: p.mode || 0, active: 0 });
+        this.an = true;
+        this.port.onmessage = (e) => {
+          const d = e.data || {};
+          if (d.ende) { this.an = false; return; }
+          this.K.setze(d);
+        };
+      }
+      process(ein, aus) {
+        if (!this.an) return false;
+        const a = aus[0];
+        if (!a || a.length < 2) return true;
+        this.K.fuellen(a[0], a[1], a[0].length);
+        return true;
+      }
+    });`;
+  }
+
+  function rcSoundLaden() {
+    if (_rcSnd.gesperrt || typeof audioCtx === 'undefined' || !audioCtx || !audioCtx.audioWorklet || typeof AudioWorkletNode !== 'function') {
+      return Promise.resolve(false);
+    }
+    if (_rcSnd.ctx === audioCtx && _rcSnd.bereit) return Promise.resolve(true);
+    if (_rcSnd.ctx === audioCtx && _rcSnd.laden) return _rcSnd.laden;
+    const ctx = audioCtx;
+    _rcSnd.ctx = ctx; _rcSnd.bereit = false; _rcSnd.stimmen = {};
+    const text = rcSoundProzessorText();
+    const frist = (p) => Promise.race([p, new Promise((_, nein) => setTimeout(() => nein(new Error('Zeit')), 5000))]);
+    _rcSnd.laden = (async () => {
+      let ok = false;
+      for (const mkUrl of [
+        () => URL.createObjectURL(new Blob([text], { type: 'text/javascript' })),
+        () => 'data:text/javascript;charset=utf-8,' + encodeURIComponent(text),
+      ]) {
+        if (!ok) {
+          try { await frist(ctx.audioWorklet.addModule(mkUrl())); ok = true; } catch (e) { /* naechster Weg */ }
+        }
+      }
+      if (!ok) { _rcSnd.gesperrt = true; _rcSnd.laden = null; return false; }
+      _rcSnd.bereit = true;
+      return true;
+    })();
+    return _rcSnd.laden;
+  }
+
+  function rcSoundStimme(key, mode) {
+    if (!_rcSnd.bereit || _rcSnd.ctx !== audioCtx || !audioCtx) return null;
+    if (_rcSnd.stimmen[key] && _rcSnd.stimmen[key].ctx === audioCtx) {
+      return _rcSnd.stimmen[key];
+    }
+    try {
+      const node = new AudioWorkletNode(audioCtx, 'omegasim-rc', {
+        numberOfInputs: 0,
+        numberOfOutputs: 1,
+        outputChannelCount: [2],
+        processorOptions: { mode: mode || 0, samen: Math.floor(Math.random() * 2e9) },
+      });
+      const gain = audioCtx.createGain();
+      gain.gain.value = 1.0;
+      const dest = (typeof motorAusgang === 'function') ? motorAusgang() : audioCtx.destination;
+      node.connect(gain).connect(dest);
+      const st = { ctx: audioCtx, node, gain, mode: mode || 0, active: false };
+      node.onprocessorerror = () => { _rcSnd.gesperrt = true; rcSoundAus(st); };
+      _rcSnd.stimmen[key] = st;
+      return st;
+    } catch (e) {
+      _rcSnd.gesperrt = true;
+      return null;
+    }
+  }
+
+  function rcSoundTakt(st, p) {
+    if (!st || !st.node || st.ctx !== audioCtx) return false;
+    try {
+      st.active = !!(p && p.active);
+      st.mode = (p && p.mode) || 0;
+      st.node.port.postMessage(p);
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function rcSoundAus(st) {
+    if (!st || !st.node) return;
+    try {
+      st.active = false;
+      st.node.port.postMessage({ active: 0, rpm: 0, gas: 0, load: 0 });
+    } catch (e) { /* schon aus */ }
   }
   // =========================================================================
   // Autonome Gegner, und alles was an ihnen haengt
@@ -183942,6 +184510,79 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       VF.kamera = altKam;
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'KI P0/P1, Innenraum-Kamera, Lenkrad-Vorzeichen, Spiegel-FBOs, Quest 3S Touch/BT & Cockpit-Assets ok' };
+  });
+  stAdd('RC-Klang v2.0.26: AudioWorklet-Kern fuer alle 6 RC-Modi (Trainer, P-51, Stunt, Jet, H135, 3D-Heli) sauber, still bei Aus und klar unterscheidbar', () => {
+    const f = [];
+    const sr = 48000, blk = 128;
+    const zcr = {};
+    const rmsMap = {};
+    try {
+      if (typeof rcSoundKern !== 'function') f.push('rcSoundKern fehlt');
+      if (typeof rcSoundProzessorText !== 'function') f.push('rcSoundProzessorText fehlt');
+      if (!f.length) {
+        for (let mode = 0; mode < 6; mode++) {
+          const K = rcSoundKern(sr);
+          K.samen(0x13579 + mode * 97);
+          K.setze({ mode, rpm: 0.9, gas: 0.85, speed: 0.8, load: 0.75, dist: 6, dop: 1.0, vol: 0.85, active: 1 });
+          const bL = new Float32Array(blk), bR = new Float32Array(blk);
+          const nOn = Math.round(sr * 0.25);
+          let peak = 0, sumSq = 0, cnt = 0, diffSq = 0, zc = 0, prev = 0, badNum = 0;
+          for (let pos = 0; pos < nOn; pos += blk) {
+            const len = Math.min(blk, nOn - pos);
+            K.fuellen(bL, bR, len);
+            for (let i = 0; i < len; i++) {
+              const l = bL[i], r = bR[i];
+              if (!Number.isFinite(l) || !Number.isFinite(r)) { badNum++; continue; }
+              const al = Math.abs(l), ar = Math.abs(r);
+              if (al > peak) peak = al;
+              if (ar > peak) peak = ar;
+              const m = 0.5 * (l + r);
+              sumSq += m * m;
+              const d = l - r;
+              diffSq += d * d;
+              if (cnt > 0 && ((prev < 0 && m >= 0) || (prev >= 0 && m < 0))) zc++;
+              prev = m;
+              cnt++;
+            }
+          }
+          const rms = Math.sqrt(sumSq / Math.max(1, cnt));
+          const diffRms = Math.sqrt(diffSq / Math.max(1, cnt));
+          rmsMap[mode] = rms;
+          zcr[mode] = zc / Math.max(1, cnt);
+          if (badNum > 0) f.push('mode ' + mode + ': ' + badNum + ' NaN/Inf');
+          if (!(peak < 0.99)) f.push('mode ' + mode + ': peak ' + peak.toFixed(3));
+          if (!(rms > 0.02)) f.push('mode ' + mode + ': rms zu leise ' + rms.toFixed(4));
+          if (mode >= 1 && !(diffRms > 1e-4)) f.push('mode ' + mode + ': kein Stereo-Unterschied');
+
+          // Ausschalten und Restpegel im letzten 50ms-Fenster pruefen (< -60 dBFS)
+          K.setze({ active: 0, rpm: 0, gas: 0, load: 0 });
+          const nOff = Math.round(sr * 0.35);
+          const tailStart = Math.round(sr * 0.30);
+          let tSq = 0, tCnt = 0;
+          for (let pos = 0; pos < nOff; pos += blk) {
+            const len = Math.min(blk, nOff - pos);
+            K.fuellen(bL, bR, len);
+            for (let i = 0; i < len; i++) {
+              if (pos + i >= tailStart) {
+                const m = 0.5 * (bL[i] + bR[i]);
+                tSq += m * m;
+                tCnt++;
+              }
+            }
+          }
+          const tailRms = Math.sqrt(tSq / Math.max(1, tCnt));
+          if (!(tailRms < 0.001)) f.push('mode ' + mode + ': Restpegel ' + tailRms.toFixed(5));
+        }
+        if (!(zcr[3] > zcr[4] * 1.5)) f.push('Jet/H135 spektral zu nah: zcr3=' + zcr[3].toFixed(4) + ' zcr4=' + zcr[4].toFixed(4));
+        if (typeof vfFlugTonParam !== 'function') f.push('vfFlugTonParam fehlt');
+        else {
+          const p51 = vfFlugTonParam(0.7, 0.8, 'p51');
+          if (!p51 || !(p51.hz > 0) || !(p51.vol > 0.05)) f.push('vfFlugTonParam p51 ungueltig: ' + JSON.stringify(p51));
+        }
+        new Function('AudioWorkletProcessor', 'registerProcessor', rcSoundProzessorText())(class {}, () => {});
+      }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : '6 RC-Modi ok, Jet/H135 ZCR ' + zcr[3].toFixed(3) + '/' + zcr[4].toFixed(3) };
   });
   // ============================== HOME ==============================
   // Der Schirm beim Laden, erreichbar ueber das Logo. Die Zahl der Einstellungen wird

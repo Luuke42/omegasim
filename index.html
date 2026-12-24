@@ -3647,6 +3647,48 @@
   .gk-w > button:not(.gar-speed-reset) { background: none; border: 0; color: var(--k-blau); padding: 2px 6px; min-height: 0; }
   .gk-hinweis { color: var(--muted); font-size: 12px; padding: 4px; }
   .gk-aufzeile .gar-speed { padding: 3px 4px; }
+  /* v2.0.28: Garage Variante A gewinnt sicher gegen .gar-row.gar-karte (3616) und .opt-row/@media,
+     damit links bei verbundenen echten Autos das kleine Autobild immer sauber in der Zeile steht. */
+  #gar-list.gar-a .gar-row.gar-a-zeile {
+    display: grid;
+    grid-template-columns: 6px 64px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 8px 4px 0;
+    background: rgba(14,16,22,.94);
+    border: 2px solid transparent;
+    border-radius: 0;
+    cursor: pointer;
+  }
+  #gar-list.gar-a .gar-row.gar-a-zeile.gk-auf { border-color: rgba(255,255,255,.55); }
+  #gar-list.gar-a .gar-row.gar-a-zeile:hover,
+  #gar-list.gar-a .gar-row.gar-a-zeile.menu-nav-sel { border-color: #fff; }
+  #gar-list.gar-a .gar-row.gar-a-zeile .gk-streifen { align-self: stretch; width: 6px; min-height: 40px; }
+  #gar-list.gar-a .gar-row.gar-a-zeile .gk-bild {
+    width: 64px;
+    height: 40px;
+    min-width: 64px;
+    border-radius: 3px;
+    background-color: #161b24;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    overflow: hidden;
+  }
+  #gar-list.gar-a .gar-row.gar-a-zeile .gk-zeichen { font-size: 20px; }
+  #gar-list.gar-a .gar-row.gar-a-zeile > :last-child { justify-self: end; }
+  #gar-list.gar-a .gar-row.gar-a-zeile .gk-rolle.gk-rolle-nur {
+    width: auto;
+    min-width: 96px;
+    max-width: 148px;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 6px 10px;
+  }
+  @media (max-width: 520px) {
+    #gar-list.gar-a .gar-row.gar-a-zeile { grid-template-columns: 5px 54px minmax(0, 1fr) auto; gap: 6px; padding: 4px 6px 4px 0; }
+    #gar-list.gar-a .gar-row.gar-a-zeile .gk-bild { width: 54px; height: 36px; min-width: 54px; }
+    #gar-list.gar-a .gar-row.gar-a-zeile .gk-rolle.gk-rolle-nur { min-width: 76px; padding: 5px 7px; font-size: 11px; }
+  }
   /* Zwischenueberschrift fuer Kachelgruppen (Optionen: Einstellungen / Info). */
   .k-zwischen { margin: 12px 0 6px; padding: 3px 10px; font-size: 11px; font-weight: 800; letter-spacing: .14em;
     text-transform: uppercase; color: var(--muted); border-left: 3px solid var(--k-blau); }
@@ -6587,7 +6629,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">2.0.26</span></span>
+        <span class="foot-ver">v<span id="app-version">2.0.28</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -21077,6 +21119,7 @@
     "RC Flugzeug": "RC plane",
     "P-51D Mustang RC": "P-51D Mustang RC",
     "H135 Rettungsheli": "H135 rescue helicopter",
+    "FPV Renndrohne": "FPV Racing Drone",
     "Modellflugplatz": "RC Airfield",
     "VW Caravelle (Bulli), Käfer 1303 RS, Fusca 1500 & Spider NG1 (Grafik & Motorhauben-Kamera): Die vier feinen CAD-Modelle von Gnen54 wurden auf den glatten Stand vor der High-Poly-Reduktion (v1.8.78) zurückgesetzt, sodass Rundungen, Innenräume, Lenkräder, Spiegel und Räder wieder sauber ohne Facettierung erscheinen (Caravelle 280k/72k, Käfer 213k/91k, Fusca 340k/185k, Spider 197k/60k Dreiecke). Beim Spider NG1 sitzt die Motorhauben-Kamera wieder auf ihrer ursprünglichen Position (vor 0,75 m, hoch 1,12 m), sodass die gelbe Haube wieder sichtbar ist.": "VW Caravelle (Bulli), Beetle 1303 RS, Fusca 1500 & Spider NG1 (graphics & hood camera): All four detailed CAD models by Gnen54 have been restored to their smooth pre-reduction state (v1.8.78), bringing back clean curves, interiors, steering wheels, mirrors, and wheels without faceting (Caravelle 280k/72k, Beetle 213k/91k, Fusca 340k/185k, Spider 197k/60k triangles). The Spider NG1 hood camera is also back at its original position (fwd 0.75 m, height 1.12 m) so the yellow hood is clearly visible again.",
     "Flugzeuge & Helis": "Planes & Helis",
@@ -24909,6 +24952,7 @@
     "RC Flugzeug": "Avión RC",
     "P-51D Mustang RC": "P-51D Mustang RC",
     "H135 Rettungsheli": "Helicóptero de rescate H135",
+    "FPV Renndrohne": "Dron de carreras FPV",
     "Modellflugplatz": "Aeródromo RC",
     "VW Caravelle (Bulli), Käfer 1303 RS, Fusca 1500 & Spider NG1 (Grafik & Motorhauben-Kamera): Die vier feinen CAD-Modelle von Gnen54 wurden auf den glatten Stand vor der High-Poly-Reduktion (v1.8.78) zurückgesetzt, sodass Rundungen, Innenräume, Lenkräder, Spiegel und Räder wieder sauber ohne Facettierung erscheinen (Caravelle 280k/72k, Käfer 213k/91k, Fusca 340k/185k, Spider 197k/60k Dreiecke). Beim Spider NG1 sitzt die Motorhauben-Kamera wieder auf ihrer ursprünglichen Position (vor 0,75 m, hoch 1,12 m), sodass die gelbe Haube wieder sichtbar ist.": "VW Caravelle (Bulli), Escarabajo 1303 RS, Fusca 1500 y Spider NG1 (gráficos y cámara de capó): Los cuatro modelos CAD detallados de Gnen54 se restauraron a su estado suave previo a la reducción (v1.8.78), recuperando curvas limpias, interiores, volantes, espejos y ruedas sin facetas (Caravelle 280k/72k, Escarabajo 213k/91k, Fusca 340k/185k, Spider 197k/60k triángulos). La cámara de capó del Spider NG1 vuelve a su posición original (delante 0,75 m, altura 1,12 m) para que el capó amarillo vuelva a ser visible.",
     "Flugzeuge & Helis": "Aviones y Helis",
@@ -52034,7 +52078,8 @@
   // weicht der Code auf den Helikopter-Zweig aus (vfHubschrauber()).
   const VF_HELIKOPTER = 'hubschrauber';
   var VF_HELI_EC135 = 'rcheli_ec135';
-  var VF_HELIKOPTER_LISTE = [VF_HELIKOPTER, VF_HELI_EC135];
+  var VF_DROHNE = 'rcdrohne';
+  var VF_HELIKOPTER_LISTE = [VF_HELIKOPTER, VF_HELI_EC135, VF_DROHNE];
   // v1.7.132: das RC Flugzeug fliegt im selben Zweig (vfHubschrauber() ist auch fuer das Flugzeug wahr, VF.flieger
   // unterscheidet), hat aber ein Modell (img/autos/rcflug/, nicht in VF_MODELL_PFADE: kein NPC-Auto).
   const VF_FLUGZEUG = 'rcflug';
@@ -52042,10 +52087,11 @@
   var VF_FLUG_JET = 'rcflug_jet';
   var VF_FLUG_STUNT = 'rcflug_stunt';
   var VF_FLUGZEUG_LISTE = [VF_FLUGZEUG, VF_FLUG_P51, VF_FLUG_JET, VF_FLUG_STUNT];
-  var VF_FLUG_PFADE = { rcflug: 'img/autos/rcflug/', rcflug_p51: 'img/autos/rcflug_p51/', rcflug_jet: 'img/autos/rcflug_jet/', rcflug_stunt: 'img/autos/rcflug_stunt/', rcheli_ec135: 'img/autos/rcheli_ec135/' };
+  var VF_FLUG_PFADE = { rcflug: 'img/autos/rcflug/', rcflug_p51: 'img/autos/rcflug_p51/', rcflug_jet: 'img/autos/rcflug_jet/', rcflug_stunt: 'img/autos/rcflug_stunt/', rcheli_ec135: 'img/autos/rcheli_ec135/', rcdrohne: 'img/autos/rcdrohne/' };
   function vfIstHeliId(id) { return VF_HELIKOPTER_LISTE.indexOf(id) >= 0; }
   function vfIstFlugzeugId(id) { return VF_FLUGZEUG_LISTE.indexOf(id) >= 0; }
   function vfIstLuftId(id) { return vfIstHeliId(id) || vfIstFlugzeugId(id); }
+  function vfIstDrohne(id) { return (id || vfAutoWahl()) === VF_DROHNE; }
   function vfHeliHatModell(id) { id = id || vfAutoWahl(); return vfIstHeliId(id) && Object.prototype.hasOwnProperty.call(VF_FLUG_PFADE, id); }
   function vfHubschrauber() { return vfIstLuftId(vfAutoWahl()); }
   function vfFlugzeug() { return vfIstFlugzeugId(vfAutoWahl()); }
@@ -52514,6 +52560,7 @@
         { v: VF_FLUG_JET, name: t('RC Sport-Jet (EDF)') + ' (WIP)' },
         { v: VF_FLUG_STUNT, name: t('RC 3D-Kunstflugzeug') + ' (WIP)' },
         { v: VF_HELI_EC135, name: t('H135 Rettungsheli') + ' (WIP)' },
+        { v: VF_DROHNE, name: t('FPV Renndrohne') + ' (WIP)' },
         { v: VF_FLUGZEUG, name: t('RC Flugzeug') + ' (WIP)' },
         { v: VF_HELIKOPTER, name: t('RC Stunt Copter') + ' (WIP)' },
       ];
@@ -52526,6 +52573,7 @@
       // v1.6.27 (Issue #15) und v1.7.132: RC Stunt Copter und RC Flugzeug, nur im Training, jetzt ganz am Ende.
       .concat(vfHeliErlaubt() ? [{ v: 'hubschrauber', name: t('RC Stunt Copter') + ' (' + t('nur Training') + ', WIP)' },
         { v: VF_HELI_EC135, name: t('H135 Rettungsheli') + ' (' + t('nur Training') + ', WIP)' },
+        { v: VF_DROHNE, name: t('FPV Renndrohne') + ' (' + t('nur Training') + ', WIP)' },
         { v: VF_FLUGZEUG, name: t('RC Flugzeug') + ' (' + t('nur Training') + ', WIP)' },
         { v: VF_FLUG_P51, name: t('P-51D Mustang RC') + ' (' + t('nur Training') + ', WIP)' },
         { v: VF_FLUG_JET, name: t('RC Sport-Jet (EDF)') + ' (' + t('nur Training') + ', WIP)' },
@@ -52670,7 +52718,7 @@
     },
     flug: {
       id: 'flug', name: 'RC Flugzeuge & Helikopter', rang: 7,
-      autos: ['rcflug_p51', 'rcflug_jet', 'rcflug_stunt', 'rcflug', 'rcheli_ec135', 'hubschrauber'],
+      autos: ['rcflug_p51', 'rcflug_jet', 'rcflug_stunt', 'rcflug', 'rcheli_ec135', 'rcdrohne', 'hubschrauber'],
     },
   };
   const VF_AUTO_KLASSE_REIHENFOLGE = ['gt3', 'f1', 'supercar', 'classic_race', 'classic_fun', 'rally', 'flug'];
@@ -57298,76 +57346,82 @@
     if (vfHubInvertRoll()) roll = -roll;
     if (vfHubInvertPitch()) pitch = -pitch;
     const gyro = vfHubGyro();
+    const istDr = vfIstDrohne();
+    const grav = istDr ? 18.0 * VF_HUB_SKALA : VF_HUB_GRAV;
+    const thrustMax = istDr ? 68.0 * VF_HUB_SKALA : VF_HUB_THRUST;
+    const dragK = istDr ? 0.72 : VF_HUB_DRAG;
+    const maxBank = istDr ? 1.05 : VF_HUB_BANK;
+    const angGain = istDr ? 14.5 : VF_HUB_ANG_GAIN;
+    const angRate = istDr ? 6.8 : VF_HUB_ANG_RATE;
+    const yawMax = istDr ? 260 : VF_HUB_YAW;
+    const crashVz = istDr ? 10.5 * VF_HUB_SKALA : VF_HUB_CRASH_VZ;
+    const crashVh = istDr ? 17.0 * VF_HUB_SKALA : VF_HUB_CRASH_VH;
+    const hoverPt = grav / thrustMax;
     const F = VF.flug || (VF.flug = { vz: 0, vx: 0, vy: 0, rpm: 0, collective: 0, yawRate: 0, angPitch: 0, angRoll: 0 });
     const inLuft = (VF.z || 0) > 0.0001;
 
     // --- Collective & Drehzahl (wie im Vorbild): Mitte = leichtes Schweben, hoch = steigen, runter = sinken.
     // Am Boden ohne Eingang bleibt der Rotor aus, so startet der Copter aus dem Stand.
-    let zielColl = VF_HUB_HOVER + coll * (coll >= 0 ? (1 - VF_HUB_HOVER) : VF_HUB_HOVER);
+    let zielColl = hoverPt + coll * (coll >= 0 ? (1 - hoverPt) : hoverPt);
     if (!inLuft && coll <= 0.05) zielColl = 0;
     zielColl = Math.max(0, Math.min(1, zielColl));
-    F.collective = (F.collective || 0) + (zielColl - (F.collective || 0)) * Math.min(1, dt * 9);
-    const zielRpm = F.collective > 0.04 ? Math.max(0.48, Math.min(1.15, 0.55 + F.collective * 0.55)) : 0;
-    const spool = zielRpm > (F.rpm || 0) ? 2.8 : 1.4;
+    F.collective = (F.collective || 0) + (zielColl - (F.collective || 0)) * Math.min(1, dt * (istDr ? 24 : 9));
+    const zielRpm = istDr
+      ? ((inLuft || F.collective > 0.04) ? Math.max(0.26, Math.min(1.22, 0.26 + F.collective * 0.94)) : 0)
+      : (F.collective > 0.04 ? Math.max(0.48, Math.min(1.15, 0.55 + F.collective * 0.55)) : 0);
+    const spool = istDr ? (zielRpm > (F.rpm || 0) ? 22 : 16) : (zielRpm > (F.rpm || 0) ? 2.8 : 1.4);
     F.rpm = (F.rpm || 0) + (zielRpm - (F.rpm || 0)) * Math.min(1, dt * spool);
 
     // --- Lage: Gyro haelt die Schraeglage am Stick (begrenzt); ohne Gyro ist der Stick eine Drehrate.
-    const zielPitch = Math.max(-VF_HUB_BANK, Math.min(VF_HUB_BANK, pitch * VF_HUB_BANK));
-    const zielRoll = Math.max(-VF_HUB_BANK, Math.min(VF_HUB_BANK, roll * VF_HUB_BANK));
+    const zielPitch = Math.max(-maxBank, Math.min(maxBank, pitch * maxBank));
+    const zielRoll = Math.max(-maxBank, Math.min(maxBank, roll * maxBank));
     if (gyro) {
       // Proportional: der Winkel folgt dem Befehl, losgelassen richtet er sich von selbst auf.
-      VF.pitch = (VF.pitch || 0) + (zielPitch - (VF.pitch || 0)) * Math.min(1, dt * VF_HUB_ANG_GAIN);
-      VF.roll = (VF.roll || 0) + (zielRoll - (VF.roll || 0)) * Math.min(1, dt * VF_HUB_ANG_GAIN);
+      VF.pitch = (VF.pitch || 0) + (zielPitch - (VF.pitch || 0)) * Math.min(1, dt * angGain);
+      VF.roll = (VF.roll || 0) + (zielRoll - (VF.roll || 0)) * Math.min(1, dt * angGain);
     } else {
       // Ohne Gyro: der Stick ist eine Drehrate. Laesst man ihn los, richtet ein Pendel den Copter
       // langsam wieder auf (wie das Vorbild ohne GyroAssist): je schraeger er steht, desto staerker.
-      // v1.6.46 GEMELDET: "nach einer 360-Grad-Neigungsdrehung sollte er sich korrekt stabilisieren und nicht komplett
-      // zurueckdrehen". Die Winkel liefen ueber 2 pi hinaus, und das Pendel zog sie die ganze Umdrehung zurueck. Jetzt
-      // gewickelt auf -pi..pi, und wie im Vorbild (localUp.y < -0,15: targetSign -1): kopfueber haelt er die Rueckenlage.
+      // Bei der FPV Renndrohne ist es echtes Betaflight-Acro (kein Rueckstell-Pendel).
       const wick = (w) => Math.atan2(Math.sin(w), Math.cos(w));
       VF.pitch = wick(VF.pitch || 0); VF.roll = wick(VF.roll || 0);
       const upY = Math.cos(VF.pitch) * Math.cos(VF.roll), kopf = upY < -0.15;
       const ziel = (w) => (kopf && Math.abs(w) > Math.PI / 2 ? Math.PI : 0);
-      const stickAus = Math.max(0, 1 - Math.hypot(pitch, roll) * 1.6), staerke = 2.4 * stickAus * (0.35 + 0.65 * Math.abs(upY));
+      const stickAus = Math.max(0, 1 - Math.hypot(pitch, roll) * 1.6);
+      const staerke = istDr ? 0 : (2.4 * stickAus * (0.35 + 0.65 * Math.abs(upY)));
       const pendPitch = -wick(VF.pitch - ziel(VF.pitch)) * staerke;
       const pendRoll = -wick(VF.roll - ziel(VF.roll)) * staerke;
-      F.angPitch = (F.angPitch || 0) + (pitch * VF_HUB_ANG_RATE + pendPitch - (F.angPitch || 0)) * Math.min(1, dt * 7.5);
-      F.angRoll = (F.angRoll || 0) + (roll * VF_HUB_ANG_RATE + pendRoll - (F.angRoll || 0)) * Math.min(1, dt * 7.5);
+      const rateK = istDr ? 18 : 7.5;
+      F.angPitch = (F.angPitch || 0) + (pitch * angRate + pendPitch - (F.angPitch || 0)) * Math.min(1, dt * rateK);
+      F.angRoll = (F.angRoll || 0) + (roll * angRate + pendRoll - (F.angRoll || 0)) * Math.min(1, dt * rateK);
       VF.pitch = (VF.pitch || 0) + F.angPitch * dt;
       VF.roll = (VF.roll || 0) + F.angRoll * dt;
     }
-    // Am Boden steht er flach auf den Kufen. v1.6.58 GEMELDET: "ich kann ihn neigen, waehrend er auf dem Boden steht" -
-    // bisher nur gedaempft (der Gyro zog ihn schneller zum Stick, als der Boden ihn aufrichtete). Jetzt: am Boden keine
-    // Schraeglage und keine Drehrate; geneigt wird erst in der Luft.
+    // Am Boden steht er flach auf den Kufen.
     if (!inLuft) {
       VF.pitch = 0; VF.roll = 0; F.angPitch = 0; F.angRoll = 0;
     }
 
     // --- Drehen (yaw): die Nase dreht weich zur Eingabe (Grad/s).
-    const zielYaw = yaw * VF_HUB_YAW;
-    F.yawRate = (F.yawRate || 0) + (zielYaw - (F.yawRate || 0)) * Math.min(1, dt * 9.5);
+    const zielYaw = yaw * yawMax;
+    F.yawRate = (F.yawRate || 0) + (zielYaw - (F.yawRate || 0)) * Math.min(1, dt * (istDr ? 16 : 9.5));
     VF.h += F.yawRate * dt;
 
     // --- Schubvektor: der "oben"-Vektor des Modells in Weltkoordinaten (Welt +y = Hoehe).
-    // Lage = vfRy(H) * vfRx(pitch) * vfRz(roll) mit H = PI - h*PI/180 (siehe vfHubLage). Der Schub
-    // wirkt laengs dieses Vektors, die Schwerkraft senkrecht nach unten, der Luftwiderstand gegen die Bewegung.
     const H = Math.PI - VF.h * Math.PI / 180;
     const cP = Math.cos(VF.pitch || 0), sP = Math.sin(VF.pitch || 0);
     const cR = Math.cos(VF.roll || 0), sR = Math.sin(VF.roll || 0);
     const cH = Math.cos(H), sH = Math.sin(H);
-    // v1.6.39 GEMELDET: "Helikopter driftet aus irgendeinem Grund nach links". Das Vorzeichen der x-Komponente war
-    // falsch (bis 1.6.38: cH*sR - sH*sP*cR): Rollen rechts schob ihn bei Kurs 0 nach links, Neigen vorn flog je nach Kurs
-    // schraeg (bei 90 Grad rueckwaerts). Richtig ist Ry(H)*Rx(p)*Rz(r) angewandt auf (0,1,0), wie vfHubLage zeichnet.
     const ux = -cH * sR + sH * sP * cR;   // Welt X (VF.x)
     const uy = cP * cR;                  // Welt Y = Hoehe (VF.z)
     const uz = sH * sR + cH * sP * cR;   // Welt Z (VF.y)
-    const lift = (F.rpm || 0) * (F.collective || 0) * VF_HUB_THRUST;
+    const lift = (F.rpm || 0) * (F.collective || 0) * thrustMax;
 
     // --- Kraefte & Geschwindigkeit.
     F.vx = (F.vx || 0) + (ux * lift) * dt;
-    F.vz = (F.vz || 0) + (uy * lift - VF_HUB_GRAV) * dt;
+    F.vz = (F.vz || 0) + (uy * lift - grav) * dt;
     F.vy = (F.vy || 0) + (uz * lift) * dt;
-    const d = Math.exp(-VF_HUB_DRAG * dt);
+    const d = Math.exp(-dragK * dt);
     F.vx *= d; F.vz *= d; F.vy *= d;
 
     // --- Ort.
@@ -57380,7 +57434,7 @@
       const warLuft = VF.hubLuft;
       const sinkV = Math.abs(F.vz || 0);
       VF.hubLuft = false;
-      const hart = warLuft && ((F.vz || 0) <= -VF_HUB_CRASH_VZ || Math.hypot(F.vx || 0, F.vy || 0) > VF_HUB_CRASH_VH || uy < 0.45);
+      const hart = warLuft && ((F.vz || 0) <= -crashVz || Math.hypot(F.vx || 0, F.vy || 0) > crashVh || uy < 0.45);
       if (hart) { vfHubCrash(); return; }
       if (warLuft) {
         const A = VF.flugAnim || (VF.flugAnim = vfFlugAnimNeu());
@@ -57393,8 +57447,18 @@
 
     // --- Rotor-Optik & Werte fuer den Ton.
     VF.rotor = ((VF.rotor || 0) + (F.rpm || 0) * VF_HUB_ROTOR_DREH * dt) % (Math.PI * 2);
-    VF.heckRotor = ((VF.heckRotor || 0) + (F.rpm || 0) * VF_HUB_ROTOR_DREH * 4.6 * dt) % (Math.PI * 2);   // Heckrotor ~4,6-mal schneller
-    VF.hubLast = Math.abs(coll) + Math.hypot(pitch, roll) * 0.45;
+    VF.heckRotor = ((VF.heckRotor || 0) + (F.rpm || 0) * VF_HUB_ROTOR_DREH * 4.6 * dt) % (Math.PI * 2);
+    if (istDr) {
+      const bR = F.rpm || 0;
+      const mMix = (sgP, sgR, sgY) => (bR > 0.02 ? Math.max(0.18, Math.min(1.35, bR + sgP * pitch * 0.14 + sgR * roll * 0.14 + sgY * yaw * 0.10)) : 0);
+      // FL(+X,+Z,CW), FR(-X,+Z,CCW), RL(+X,-Z,CCW), RR(-X,-Z,CW)
+      VF.quadRpm = [mMix(-1, -1, 1), mMix(-1, 1, -1), mMix(1, -1, -1), mMix(1, 1, 1)];
+      if (!VF.quadPh) VF.quadPh = [0, 0, 0, 0];
+      for (let qi = 0; qi < 4; qi++) VF.quadPh[qi] = (VF.quadPh[qi] + VF.quadRpm[qi] * 115 * dt) % (Math.PI * 2);
+      VF.hubLast = Math.min(1.5, Math.abs(coll) * 0.85 + Math.hypot(pitch, roll) * 0.65 + Math.abs(yaw) * 0.35);
+    } else {
+      VF.hubLast = Math.abs(coll) + Math.hypot(pitch, roll) * 0.45;
+    }
     VF.hubSpeed = Math.hypot(F.vx || 0, F.vy || 0);
     // --- v1.9.99: Mechanik-Animationen (Taumelscheibe, FLIR, Rettungswinde, Kufen-Federung)
     {
@@ -57652,9 +57716,9 @@
         dop = this.dopSm;
       }
       this.lastDist = dNow;
-      // v2.0.26: 48 kHz AudioWorklet-Stimme (H135 Fenestron bzw. klassischer 2-Blatt-RC-Heli)
+      // v2.0.26: 48 kHz AudioWorklet-Stimme (H135 Fenestron, FPV Renndrohne bzw. klassischer 2-Blatt-RC-Heli)
       if (typeof rcSoundStimme === 'function' && typeof rcSoundTakt === 'function') {
-        const mode = istH135 ? 4 : 5;
+        const mode = (istH135 === 'drohne' || istH135 === 6) ? 6 : (istH135 ? 4 : 5);
         const wk = this.wk = rcSoundStimme('heli', mode) || this.wk;
         if (wk && wk.ctx === audioCtx) {
           const active = (!aus && rpm > 0.025) ? 1 : 0;
@@ -58007,7 +58071,7 @@
     const speed = Math.min(1, (VF.hubSpeed || 0) / VF_HUB_MAXV);
     const auge = VF.augeJetzt;
     const dist = auge ? Math.hypot(auge[0] - VF.x, auge[1] - (VF.z || 0), auge[2] - VF.y) : 0;
-    vfHubTon.update(rpm, last, speed, dist, false, !!VF.heliModell);
+    vfHubTon.update(rpm, last, speed, dist, false, vfIstDrohne() ? 'drohne' : !!VF.heliModell);
   }
   // ---- LEUCHTENDE TORE FUER DEN HELI (v1.6.27, WIP) ----
   // BESTELLT: "Dort wo Sektoren sind, bitte - wenn der Heli ausgewaehlt ist - leuchtende Tore an der Strecke senkrecht
@@ -58814,6 +58878,9 @@
     for (const t of M.aufbauTeile) {
       if (t.hauptrotor) {
         M.stellW.set(t, vfKette(M.flugW, vfT(rN[0], rN[1] + coneY, rN[2]), vfRx(cycP * 0.10), vfRz(cycR * 0.10), vfRy(VF.rotor || 0), vfT(-rN[0], -rN[1], -rN[2])));
+      } else if (t.quadRotor && t.pivot) {
+        const ph = (VF.quadPh && VF.quadPh[t.quadIdx || 0]) || (VF.rotor || 0);
+        M.stellW.set(t, vfKette(M.flugW, vfT(t.pivot[0], t.pivot[1], t.pivot[2]), vfRy(ph * (t.spinDir || 1)), vfT(-t.pivot[0], -t.pivot[1], -t.pivot[2])));
       } else if (t.heckrotor) {
         M.stellW.set(t, vfKette(M.flugW, vfT(hN[0], hN[1], hN[2]), vfRx(VF.heckRotor || 0), vfT(-hN[0], -hN[1], -hN[2])));
       } else if (t.taumel && t.pivot) {
@@ -58838,6 +58905,10 @@
     for (const t of M.diskTeile || []) {
       if (t.rotorDisk) {
         M.diskW.set(t, vfKette(M.flugW, vfT(rN[0], rN[1] + coneY, rN[2]), vfRx(cycP * 0.10), vfRz(cycR * 0.10), vfRy((VF.rotor || 0) * 0.29), vfT(-rN[0], -rN[1], -rN[2])));
+        M.diskAlpha.set(t, rdA);
+      } else if (t.quadDisk && t.pivot) {
+        const ph = (VF.quadPh && VF.quadPh[t.quadIdx || 0]) || (VF.rotor || 0);
+        M.diskW.set(t, vfKette(M.flugW, vfT(t.pivot[0], t.pivot[1], t.pivot[2]), vfRy(ph * (t.spinDir || 1) * 0.31), vfT(-t.pivot[0], -t.pivot[1], -t.pivot[2])));
         M.diskAlpha.set(t, rdA);
       } else if (t.heckDisk) {
         M.diskW.set(t, vfKette(M.flugW, vfT(hN[0], hN[1], hN[2]), vfRx((VF.heckRotor || 0) * 0.31), vfT(-hN[0], -hN[1], -hN[2])));
@@ -61309,9 +61380,22 @@
         if (W) {
           const xf = (p) => [W[0] * p[0] + W[4] * p[1] + W[8] * p[2] + W[12], W[1] * p[0] + W[5] * p[1] + W[9] * p[2] + W[13], W[2] * p[0] + W[6] * p[1] + W[10] * p[2] + W[14]];
           const auge = xf([ex, ey, ez]);
-          const ziel = xf([ex, ey - 0.85, ez + 30]);
-          const uLen = Math.hypot(W[4], W[5], W[6]) || 1;
-          const oben = [W[4] / uLen, W[5] / uLen, W[6] / uLen];
+          const pDeg = (M && M.meta && typeof M.meta.cockpitPitchDeg === 'number') ? M.meta.cockpitPitchDeg : 0;
+          let ziel, oben;
+          if (pDeg) {
+            const pr = pDeg * Math.PI / 180;
+            ziel = xf([ex, ey + 30 * Math.sin(pr), ez + 30 * Math.cos(pr)]);
+            const upL = [0, Math.cos(pr), -Math.sin(pr)];
+            const ox = W[0] * upL[0] + W[4] * upL[1] + W[8] * upL[2];
+            const oy = W[1] * upL[0] + W[5] * upL[1] + W[9] * upL[2];
+            const oz = W[2] * upL[0] + W[6] * upL[1] + W[10] * upL[2];
+            const oLen = Math.hypot(ox, oy, oz) || 1;
+            oben = [ox / oLen, oy / oLen, oz / oLen];
+          } else {
+            ziel = xf([ex, ey - 0.85, ez + 30]);
+            const uLen = Math.hypot(W[4], W[5], W[6]) || 1;
+            oben = [W[4] / uLen, W[5] / uLen, W[6] / uLen];
+          }
           VF.kam = auge;
           return { auge, ziel, oben, fov: (M && M.meta && M.meta.cockpitFov) || 72, nah: 0.06 };
         }
@@ -64584,7 +64668,7 @@
       skVirtuellFahrtEnde({ key, name: vfZeitName(), runden: lauf.runden, fahrgefuehl: vfFahrgefuehlId(),
         auto: VF.hubschrauber
           ? (VF.flieger ? ({ [VF_FLUG_P51]: t('P-51D Mustang RC'), [VF_FLUG_JET]: t('RC Sport-Jet (EDF)'), [VF_FLUG_STUNT]: t('RC 3D-Kunstflugzeug') }[vfAutoWahl()] || t('RC Flugzeug'))
-            : (vfAutoWahl() === VF_HELI_EC135 ? t('H135 Rettungsheli') : t('RC Stunt Copter')))
+            : (vfAutoWahl() === VF_DROHNE ? t('FPV Renndrohne') : (vfAutoWahl() === VF_HELI_EC135 ? t('H135 Rettungsheli') : t('RC Stunt Copter'))))
           : vfAutoName(vfAutoWahl()), minMs });
     } catch (e) { if (typeof log === 'function') log('Virtuelle Streckenzeiten: ' + e.message, 'warn'); }
   }
@@ -106129,6 +106213,7 @@
   //   3 jet        (rcflug_jet):   12-Blatt-EDF/Mikroturbine (seidiger Fan + fetter Schubstrahl)
   //   4 heli_h135  (rcheli_ec135): 4-Blatt-Hauptrotor BVI + ummantelter Fenestron + Arrius-Turbine
   //   5 heli_rc    (Stunt-Heli):   2-Blatt-3D-Hauptrotor + offener Heckrotor + Schraegzahngetriebe
+  //   6 drohne     (rcdrohne):     4x 2207-Brushless-Outrunner + 3-Blatt-Polycarbonat (6S FPV-Renndrohne)
   function rcSoundKern(sr) {
     const TWO_PI = Math.PI * 2;
     const nyq = sr * 0.42;
@@ -106237,7 +106322,7 @@
       samen(x) { seed = (x | 1) || 0x51a7c3; },
       setze(o) {
         if (!o) return;
-        if (o.mode !== undefined) mode = clamp(o.mode | 0, 0, 5);
+        if (o.mode !== undefined) mode = clamp(o.mode | 0, 0, 6);
         if (o.rpm !== undefined) rpmT = clamp(+o.rpm || 0, 0, 1.35);
         if (o.gas !== undefined) gasT = clamp(+o.gas || 0, 0, 1.0);
         if (o.speed !== undefined) spdT = clamp(+o.speed || 0, 0, 1.6);
@@ -106312,11 +106397,18 @@
               setSvf(fC, (1150 + 650 * rn) * dop, 1.05);    // Fenestron-Luftrauschen
               setSvf(fD, (920 + 620 * rn) * dop, 3.2);      // Arrius-Turboshaft
               setSvf(fE, 360 + 780 * clamp(spd, 0, 1.4), 0.75); // Abwind + Fahrtwind
-            } else {
+            } else if (mode === 5) {
               setSvf(fA, (112 + 64 * rn + 48 * load) * dop, 1.55); // 2-Blatt 3D BVI
               setSvf(fB, (580 + 380 * rn) * dop, 1.85);      // Offener Heckrotor
               setSvf(fC, (1150 + 620 * rn) * dop, 1.15);     // Schraegzahngetriebe (dezent)
               setSvf(fD, 480 + 980 * clamp(spd, 0, 1.4), 0.8); // Abwind + Fahrtwind
+            } else {
+              // 6: 5-Zoll 6S FPV Renndrohne (realistische 155..760 Hz 3-Blatt-BPF + fetter Propwash)
+              setSvf(fA, (165 + 420 * rn + 90 * gas) * dop, 1.15);   // Kerniges 4-Motor-Blattbrummen
+              setSvf(fB, (460 + 920 * rn + 220 * load) * dop, 1.25); // Polycarbonat-Prop-Raspeln
+              setSvf(fC, (780 + 1350 * rn + 520 * load) * dop, 0.80);// Kräftiger Propwash / Luftwirbel
+              setSvf(fD, 420 + 1450 * clamp(spd, 0, 1.5), 0.70);     // Fahrtwind / Flyby-Zischen
+              setSvf(fE, (1500 + 1650 * rn) * dop, 1.05);            // Luftiges BLHeli-Surren (nie schrill)
             }
           }
 
@@ -106469,7 +106561,7 @@
             const mL = (bvi + thump) * 1.12 + wash;
             sL = mL + fenTone * 1.15 + fenDuct * 1.15 + fenAir * 0.88 + turb;
             sR = (bvi + thump) * 1.06 + wash + fenTone * 0.82 + fenDuct * 0.82 + fenAir * 1.12 + turb;
-          } else {
+          } else if (mode === 5) {
             // 5: Klassischer 2-Blatt-3D-RC-Heli (aliasfrei bei 48 kHz!)
             const bpf = (22 + 34 * rpm + 3.5 * load) * dop;
             ph0 += bpf / sr; if (ph0 >= 1) ph0 -= 1;
@@ -106491,6 +106583,34 @@
 
             sL = fwaap + thump + tail * 1.18 + gear * 0.92 + wash;
             sR = fwaap + thump + tail * 0.80 + gear * 1.08 + wash;
+          } else {
+            // 6: 5-Zoll 6S FPV Renndrohne (155..760 Hz 3-Blatt-BPF, 4 verstimmte Motoren + fetter Propwash)
+            const r = clamp(rpm, 0, 1.35);
+            const bpf0 = (155 + 605 * r) * dop;
+            const dL = clamp(load, 0, 1.5);
+            ph0 += bpf0 / sr; if (ph0 >= 1) ph0 -= 1;
+            ph1 += (bpf0 * (1.022 + 0.036 * dL)) / sr; if (ph1 >= 1) ph1 -= 1;
+            ph2 += (bpf0 * (0.981 - 0.026 * dL)) / sr; if (ph2 >= 1) ph2 -= 1;
+            ph3 += (bpf0 * (1.041 + 0.045 * dL)) / sr; if (ph3 >= 1) ph3 -= 1;
+            ph5 += (bpf0 * 2.85) / sr; if (ph5 >= 1) ph5 -= 1;
+
+            const qPulse = (u) => (Math.pow(0.5 - 0.5 * Math.cos(TWO_PI * u), 2.3) - 0.30) * 0.78 + Math.sin(TWO_PI * u) * 0.28;
+            const mL = (qPulse(ph0) + qPulse(ph2)) * 0.55;
+            const mR = (qPulse(ph1) + qPulse(ph3)) * 0.55;
+            const mSum = (mL + mR) * 0.5;
+            const mDiff = (mL - mR) * 0.5;
+
+            const drv = 0.24 + 0.46 * r + 0.36 * gas + 0.18 * dL;
+            const chop = 0.35 + 0.65 * Math.min(1, Math.abs(mSum) * 2.2);
+            const body = tickSvf(fA, mSum * 0.95 + pn * 0.55 * chop).bp * (0.48 + 0.42 * drv);
+            const rasp = tickSvf(fB, Math.tanh(mSum * 1.9) * 0.55 + (pn * 0.65 + pf * 0.35) * chop * 0.95).bp * (0.30 + 0.48 * drv);
+            const propwash = tickSvf(fC, (pf * 0.74 + wn * 0.26) * (0.32 + 0.68 * chop)).bp * (0.20 + 0.44 * dL + 0.28 * r + 0.16 * gas);
+            const flyby = tickSvf(fD, pn * 1.25).bp * (0.06 + 0.34 * spd * spd);
+            const esc = tickSvf(fE, Math.sin(TWO_PI * ph5) * 0.12 + pf * 0.45).bp * (0.04 + 0.06 * r + 0.04 * gas);
+
+            const qGain = 0.98;
+            sL = (body + rasp + mDiff * 0.16 * drv + propwash * 1.06 + flyby + esc * 1.08) * qGain;
+            sR = (body + rasp - mDiff * 0.16 * drv + propwash * 0.94 + flyby + esc * 0.92) * qGain;
           }
 
           // Distanzdaempfung + sanfte Luftabsorption + DC-Blocker + weicher Begrenzer
@@ -107740,6 +107860,20 @@
     { id: 'redbull', name: 'Red Bull' },
     { id: 'vwkaefer', name: 'VW Käfer' },
   ];
+  const CAR_MODELL_BILD = {
+    bmw: 'img/autos/bmwm4gt3/vorschau.webp',
+    porsche911: 'img/autos/p992gt3r/vorschau.webp',
+    fordmustang: 'img/autos/mustanggt3/vorschau.webp',
+    ferrari: 'img/autos/ferrari296gt3/vorschau.webp',
+    audi: 'img/autos/audirs5/vorschau.webp',
+    mercedes: 'img/autos/amggt/vorschau.webp',
+    redbull: 'img/autos/formel26/vorschau.webp',
+    vwkaefer: 'img/autos/kaefer/vorschau.webp',
+  };
+  function carModellBild(id) {
+    const w = carModellWert(id);
+    return (w && CAR_MODELL_BILD[w]) || '';
+  }
   function carModellWert(id) {
     return CAR_MODELLE.some((m) => m.id === id) ? id : '';
   }
@@ -108842,14 +108976,16 @@
       };
       const f = carColor(car);
       const foto = autoFoto(car);
+      const modellBild = !foto ? carModellBild(car.modellId) : '';
+      const bildUrl = foto || modellBild;
       const rolle = GAR_ROLLEN.find((r) => r.id === car.role) || GAR_ROLLEN.find((r) => r.id === 'none');
-      const bild = foto
-        ? 'background-image:url("' + foto + '")'
+      const bild = bildUrl
+        ? 'background-image:url("' + bildUrl + '")'
         : 'background:linear-gradient(135deg,' + f.hex + ' 0%,' + f.hex + ' 55%,rgba(0,0,0,.55) 100%);color:' + f.ink;
       const name = car.alias || car.tag || garageLabel(car);
       row.innerHTML = `
         <i class="gk-streifen" style="background:${f.hex}"></i>
-        <div class="gk-bild${foto ? ' mit-foto' : ''}" style='${bild}'>${foto ? '' : `<span class="gk-zeichen">${car.tagChar || ''}</span>`}</div>
+        <div class="gk-bild${bildUrl ? ' mit-foto' : ''}" style='${bild}'>${bildUrl ? '' : `<span class="gk-zeichen">${car.tagChar || ''}</span>`}</div>
         <div class="gk-text"><b data-i18n-skip>${esc(name)}</b>
           <span class="gar-id" data-i18n-skip>${esc(car.tag || '')} &middot; ${esc(String(car.device.id).slice(0, 10))}${car.blinking ? ' &middot; ' + t('blinkt') : ''}${garAkkuText(car)}</span></div>
         <div class="gk-rolle gk-rolle-nur" data-rollen="${GAR_ROLLEN.map((r) => r.id).join(',')}" data-rolle="${rolle.id}">
@@ -132502,7 +132638,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     fuelle('bau', Object.keys(MOTOR_BAUARTEN).map((k) => [k, t(MB_BAUNAMEN[k] || k)]));
     fuelle('auspuff', Object.keys(MOTOR_AUSPUFF).map((k) => [k, t(MB_AUSPUFFNAMEN[k] || k)]));
     fuelle('farbe', Object.keys(MOTOR_STIMMEN).map((k) => [k, t(MB_STIMMNAMEN[k] || k)]), t('eigene Kurve'));
-    fuelle('auto', vfAutoListe().concat(typeof VF_RALLYE_NUR_AUTOS !== 'undefined' ? VF_RALLYE_NUR_AUTOS : []).filter((a) => a.v !== 'hubschrauber' && a.v !== VF_HELI_EC135 && a.v !== VF_FLUGZEUG && a.v !== VF_FLUG_P51).map((a) => [a.v, a.name, true]), t('keinem'));
+    fuelle('auto', vfAutoListe().concat(typeof VF_RALLYE_NUR_AUTOS !== 'undefined' ? VF_RALLYE_NUR_AUTOS : []).filter((a) => (typeof vfIstLuftId === 'function' ? !vfIstLuftId(a.v) : a.v !== 'hubschrauber')).map((a) => [a.v, a.name, true]), t('keinem'));
     fuelle('liste', Object.keys(mbAblage()).sort().map((n) => [n, n, true]), t('eigene Motoren'));
   }
   function mbMenueNeu() { mbListen(); if (typeof echtMotortonListe === 'function') { try { echtMotortonListe(); if (typeof echtMotortonZeigen === 'function') echtMotortonZeigen(); } catch (e) { /* Optionen noch nicht gebaut */ } } }
@@ -184583,6 +184719,205 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       }
     } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : '6 RC-Modi ok, Jet/H135 ZCR ' + zcr[3].toFixed(3) + '/' + zcr[4].toFixed(3) };
+  });
+  stAdd('FPV Renndrohne v2.0.27: Blender-Modell, 4x Quad-Rotoren, FPV-Physik (Angle/Acro), 18-Grad-FPV-Kamera & 4-Motor-AudioWorklet', async () => {
+    const f = [];
+    const alt = {
+      auto: localStorage.getItem(VF_AUTO_STORE),
+      flugAuto: localStorage.getItem(VF_FLUG_AUTO_STORE),
+      hub: VF.hubschrauber, flieg: VF.flieger, hMod: VF.heliModell,
+      x: VF.x, y: VF.y, z: VF.z, h: VF.h, pitch: VF.pitch, roll: VF.roll,
+      flug: VF.flug, modell: VF.modell, tasten: VF.hubTasten,
+      gyro: localStorage.getItem(VF_HUB_GYRO_STORE),
+      qRpm: VF.quadRpm, qPh: VF.quadPh, hubWrack: VF.hubWrack,
+    };
+    let mass = '';
+    try {
+      // 1. Typkennung & Listen
+      if (typeof VF_DROHNE === 'undefined' || !vfIstDrohne(VF_DROHNE) || !vfIstHeliId(VF_DROHNE) || !vfIstLuftId(VF_DROHNE)) f.push('Typkennung rcdrohne fehlt');
+      if (!VF_AUTO_KLASSEN.flug || VF_AUTO_KLASSEN.flug.autos.indexOf('rcdrohne') < 0) f.push('rcdrohne fehlt in VF_AUTO_KLASSEN.flug');
+      if (vfModellPfad(VF_DROHNE) !== 'img/autos/rcdrohne/') f.push('Modellpfad falsch: ' + vfModellPfad(VF_DROHNE));
+      if (!I18N_EN['FPV Renndrohne'] || !I18N_ES['FPV Renndrohne']) f.push('Uebersetzung FPV Renndrohne fehlt');
+
+      // 2. Dateien & Aufbau (auto.json, auto.bin, cockpit.json, cockpit.bin, vorschau.webp, Texturen)
+      const base = 'img/autos/rcdrohne/';
+      const meta = await (await fetch(base + 'auto.json', { cache: 'no-store' })).json();
+      const binBuf = await (await fetch(base + 'auto.bin', { cache: 'no-store' })).arrayBuffer();
+      const ckMeta = await (await fetch(base + 'cockpit.json', { cache: 'no-store' })).json();
+      const ckBin = await (await fetch(base + 'cockpit.bin', { cache: 'no-store' })).arrayBuffer();
+      if (!meta || !meta.drohne || !meta.helikopter) f.push('auto.json drohne/helikopter fehlt');
+      if (binBuf.byteLength !== meta.indexAb + meta.indizes * 2) f.push('auto.bin Groesse stimmt nicht');
+      if (ckMeta.format !== 'k16' || ckBin.byteLength !== ckMeta.indexAb + ckMeta.indizes * 2) f.push('cockpit.bin k16 fehlerhaft');
+      const prevRes = await fetch(base + 'vorschau.webp', { method: 'HEAD', cache: 'no-store' });
+      if (!prevRes.ok) f.push('vorschau.webp fehlt');
+      const texSet = new Set((meta.teile || []).map((t) => t.tex).filter(Boolean));
+      for (const tx of texSet) {
+        const tr = await fetch(base + tx, { method: 'HEAD', cache: 'no-store' });
+        if (!tr.ok) f.push('Textur fehlt: ' + tx);
+      }
+      const qRot = (meta.teile || []).filter((t) => t.quadRotor && Array.isArray(t.pivot));
+      const qDisk = (meta.teile || []).filter((t) => t.quadDisk && Array.isArray(t.pivot));
+      if (qRot.length !== 4 || qDisk.length !== 4) f.push('Quad-Teile falsch: ' + qRot.length + '/' + qDisk.length);
+
+      // 3. FPV-Physik (Angle & Acro) + Quad-X-Mix
+      localStorage.setItem(VF_AUTO_STORE, VF_DROHNE);
+      localStorage.setItem(VF_FLUG_AUTO_STORE, VF_DROHNE);
+      VF.hubschrauber = true; VF.flieger = false; VF.heliModell = true; VF.hubWrack = null;
+      VF.x = 0; VF.y = 0; VF.z = 0; VF.h = 0; VF.pitch = 0; VF.roll = 0;
+      VF.flug = { vz: 0, vx: 0, vy: 0, rpm: 0, collective: 0, yawRate: 0, angPitch: 0, angRoll: 0 };
+      VF.quadPh = [0, 0, 0, 0];
+      localStorage.setItem(VF_HUB_GYRO_STORE, 'an');
+      VF.hubTasten = { collHoch: true };
+      for (let i = 0; i < 45; i++) vfHubPhysik(1 / 60);
+      if (!(VF.z > 1.0)) f.push('Drohne hebt nicht ab: z=' + (VF.z || 0).toFixed(2));
+      if (!Array.isArray(VF.quadRpm) || VF.quadRpm.length !== 4 || !VF.quadRpm.every((r) => r > 0.2)) f.push('quadRpm fehlerhaft');
+      if (!Array.isArray(VF.quadPh) || VF.quadPh.every((p) => p === 0)) f.push('quadPh dreht nicht');
+
+      // Acro-Test: ohne Gyro kein Pendel-Ruecklauf bei Stick-Null
+      localStorage.setItem(VF_HUB_GYRO_STORE, 'aus');
+      VF.hubTasten = { pitchVorn: true };
+      for (let i = 0; i < 15; i++) vfHubPhysik(1 / 60);
+      const pAfter = VF.pitch;
+      VF.hubTasten = {};
+      VF.flug.angPitch = 0;
+      for (let i = 0; i < 20; i++) vfHubPhysik(1 / 60);
+      if (Math.abs(VF.pitch - pAfter) > 0.05) f.push('Acro-Modus pendelt zurueck: ' + pAfter.toFixed(2) + ' -> ' + VF.pitch.toFixed(2));
+
+      // 4. 4-Rotor-Matrizen, Wrack & 18-Grad-FPV-Cockpitkamera
+      const M = {
+        meta, ecken: new Float32Array(binBuf, 0, meta.ecken * 8),
+        aufbauTeile: meta.teile.filter((t) => t.rolle !== 'glas' && t.rolle !== 'rotordisk'),
+        glasTeile: meta.teile.filter((t) => t.rolle === 'glas'),
+        diskTeile: meta.teile.filter((t) => t.rolle === 'rotordisk'),
+      };
+      VF.modell = M;
+      VF.pitch = 0; VF.roll = 0;
+      if (!vfHeliModellMatrizen(M) || !M.stellW || M.stellW.size !== 4 || !M.diskW || M.diskW.size !== 4) f.push('vfHeliModellMatrizen Quad fehlerhaft');
+      const ck = vfKameraBasis('cockpit', 0, -1, 1 / 60, null, null);
+      if (!ck || !(ck.ziel[1] > ck.auge[1] + 4)) f.push('FPV-Kamera hat keinen 18-Grad-Uptilt');
+      const wk = vfHeliModellWrackBauen();
+      if (!wk || !wk.teile || wk.teile.length < 8) f.push('Drohnen-Wrack fehlerhaft');
+      VF.hubWrack = wk;
+      if (!vfHeliModellMatrizen(M) || !M.wrackW || M.wrackW.size < 8) f.push('Drohnen-Wrack-Matrizen fehlerhaft');
+      VF.hubWrack = null;
+
+      // 5. AudioWorklet Mode 6 (4-Motor-Brushless-Drohne)
+      const sr = 48000, blk = 128;
+      const K = rcSoundKern(sr);
+      K.samen(0x6d72);
+      K.setze({ mode: 6, rpm: 0.92, gas: 0.85, speed: 0.9, load: 0.8, dist: 6, dop: 1.0, vol: 0.85, active: 1 });
+      const bL = new Float32Array(blk), bR = new Float32Array(blk);
+      let peak = 0, sumSq = 0, diffSq = 0, zc = 0, prev = 0, cnt = 0, badNum = 0;
+      const nOn = Math.round(sr * 0.25);
+      for (let pos = 0; pos < nOn; pos += blk) {
+        const len = Math.min(blk, nOn - pos);
+        K.fuellen(bL, bR, len);
+        for (let i = 0; i < len; i++) {
+          const l = bL[i], r = bR[i];
+          if (!Number.isFinite(l) || !Number.isFinite(r)) { badNum++; continue; }
+          peak = Math.max(peak, Math.abs(l), Math.abs(r));
+          const m = 0.5 * (l + r);
+          sumSq += m * m;
+          diffSq += (l - r) * (l - r);
+          if (cnt > 0 && ((prev < 0 && m >= 0) || (prev >= 0 && m < 0))) zc++;
+          prev = m; cnt++;
+        }
+      }
+      const rms = Math.sqrt(sumSq / Math.max(1, cnt));
+      const diffRms = Math.sqrt(diffSq / Math.max(1, cnt));
+      const zcr6 = zc / Math.max(1, cnt);
+      if (badNum > 0) f.push('Mode 6 NaN/Inf: ' + badNum);
+      if (!(peak < 0.99)) f.push('Mode 6 Peak: ' + peak.toFixed(3));
+      if (!(rms > 0.02)) f.push('Mode 6 RMS zu leise: ' + rms.toFixed(4));
+      if (!(diffRms > 1e-4)) f.push('Mode 6 kein Stereo');
+      K.setze({ active: 0, rpm: 0, gas: 0, load: 0 });
+      const nOff = Math.round(sr * 0.35), tStart = Math.round(sr * 0.30);
+      let tSq = 0, tCnt = 0;
+      for (let pos = 0; pos < nOff; pos += blk) {
+        const len = Math.min(blk, nOff - pos);
+        K.fuellen(bL, bR, len);
+        for (let i = 0; i < len; i++) if (pos + i >= tStart) { const m = 0.5 * (bL[i] + bR[i]); tSq += m * m; tCnt++; }
+      }
+      const tRms = Math.sqrt(tSq / Math.max(1, tCnt));
+      if (!(tRms < 0.001)) f.push('Mode 6 Restpegel: ' + tRms.toFixed(5));
+      mass = Math.round(meta.indizes / 3) + ' Tris, 4x Quad-Rotor, z=' + VF.z.toFixed(1) + ', Mode6 ZCR=' + zcr6.toFixed(3);
+    } catch (e) { f.push(String(e && e.stack || e).slice(0, 220)); }
+    finally {
+      if (alt.auto === null) localStorage.removeItem(VF_AUTO_STORE); else localStorage.setItem(VF_AUTO_STORE, alt.auto);
+      if (alt.flugAuto === null) localStorage.removeItem(VF_FLUG_AUTO_STORE); else localStorage.setItem(VF_FLUG_AUTO_STORE, alt.flugAuto);
+      if (alt.gyro === null) localStorage.removeItem(VF_HUB_GYRO_STORE); else localStorage.setItem(VF_HUB_GYRO_STORE, alt.gyro);
+      VF.hubschrauber = alt.hub; VF.flieger = alt.flieg; VF.heliModell = alt.hMod;
+      VF.x = alt.x; VF.y = alt.y; VF.z = alt.z; VF.h = alt.h; VF.pitch = alt.pitch; VF.roll = alt.roll;
+      VF.flug = alt.flug; VF.modell = alt.modell; VF.hubTasten = alt.tasten;
+      VF.quadRpm = alt.qRpm; VF.quadPh = alt.qPh; VF.hubWrack = alt.hubWrack;
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass };
+  });
+
+  stAdd('Garage v2.0.28: kleine Autobilder links bei verbundenen Autos (Foto, Modellbild & Farbe)', () => {
+    const f = [];
+    const merkTab = kAktiverTab();
+    const merk = { auf: garAufAuto, virt: garVirtuellAuf, kam: garKameraAuf };
+    const ids = ['probe-garbild-foto', 'probe-garbild-mod', 'probe-garbild-farb'];
+    const altFotos = {};
+    ids.forEach((id) => {
+      try { altFotos[id] = localStorage.getItem('omegasim-autofoto:' + id) || ''; } catch (e) { altFotos[id] = ''; }
+    });
+    const cFoto = { role: 'player', device: { id: ids[0] }, alias: 'Probe Foto', colorId: 'rot', modellId: 'porsche911', sim: false };
+    const cMod = { role: 'ghost', device: { id: ids[1] }, alias: 'Probe Modell', colorId: 'blau', modellId: 'porsche911', sim: false };
+    const cFarb = { role: 'none', device: { id: ids[2] }, alias: 'Probe Farbe', colorId: 'gruen', modellId: '', sim: false };
+    let mass = '';
+    try {
+      showTab('garage');
+      garVirtuellAuf = false;
+      garKameraAuf = false;
+      garage.push(cFoto, cMod, cFarb);
+      garAufAuto = cFoto;
+      const cv = document.createElement('canvas'); cv.width = 4; cv.height = 4;
+      const ctx = cv.getContext('2d'); ctx.fillStyle = '#cc2222'; ctx.fillRect(0, 0, 4, 4);
+      const dataUrl = cv.toDataURL('image/jpeg', 0.8);
+      if (!autoFotoSetzen(cFoto, dataUrl)) return { skip: true, mass: 'Speicher voll' };
+      try { localStorage.removeItem('omegasim-autofoto:' + ids[1]); localStorage.removeItem('omegasim-autofoto:' + ids[2]); } catch (e) { /* egal */ }
+      renderGarage();
+      const rows = [...$('gar-list').querySelectorAll('.gar-a-zeile')];
+      const byCar = (c) => rows.find((r) => r._car === c);
+      const masse = [];
+      for (const [label, c, re] of [
+        ['Foto', cFoto, /url\("data:image\//],
+        ['Modell', cMod, /img\/autos\/p992gt3r\/vorschau\.webp/],
+        ['Farbe', cFarb, /linear-gradient/],
+      ]) {
+        const r = byCar(c);
+        if (!r) { f.push(label + ': Zeile fehlt'); continue; }
+        const disp = getComputedStyle(r).display;
+        if (disp !== 'grid') f.push(label + ': display=' + disp + ' statt grid');
+        const b = r.querySelector('.gk-bild');
+        if (!b) { f.push(label + ': .gk-bild fehlt'); continue; }
+        const rc = b.getBoundingClientRect();
+        if (!(rc.width >= 48 && rc.height >= 32)) f.push(label + ': Bild zu klein (' + Math.round(rc.width) + 'x' + Math.round(rc.height) + ')');
+        const st = b.getAttribute('style') || '';
+        if (!re.test(st)) f.push(label + ': Stil passt nicht (' + st.slice(0, 60) + ')');
+        masse.push(label + ':' + Math.round(rc.width) + 'x' + Math.round(rc.height));
+      }
+      mass = masse.join(', ');
+    } finally {
+      [cFoto, cMod, cFarb].forEach((c) => {
+        const i = garage.indexOf(c);
+        if (i >= 0) garage.splice(i, 1);
+      });
+      ids.forEach((id) => {
+        try {
+          if (altFotos[id]) localStorage.setItem('omegasim-autofoto:' + id, altFotos[id]);
+          else localStorage.removeItem('omegasim-autofoto:' + id);
+        } catch (e) { /* egal */ }
+      });
+      garAufAuto = merk.auf;
+      garVirtuellAuf = merk.virt;
+      garKameraAuf = merk.kam;
+      renderGarage();
+      if (merkTab && merkTab !== 'garage') showTab(merkTab);
+    }
+    return { ok: !f.length, mass: f.length ? f.join('; ') : mass };
   });
   // ============================== HOME ==============================
   // Der Schirm beim Laden, erreichbar ueber das Logo. Die Zahl der Einstellungen wird

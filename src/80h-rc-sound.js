@@ -12,6 +12,7 @@
   //   3 jet        (rcflug_jet):   12-Blatt-EDF/Mikroturbine (seidiger Fan + fetter Schubstrahl)
   //   4 heli_h135  (rcheli_ec135): 4-Blatt-Hauptrotor BVI + ummantelter Fenestron + Arrius-Turbine
   //   5 heli_rc    (Stunt-Heli):   2-Blatt-3D-Hauptrotor + offener Heckrotor + Schraegzahngetriebe
+  //   6 drohne     (rcdrohne):     4x 2207-Brushless-Outrunner + 3-Blatt-Polycarbonat (6S FPV-Renndrohne)
   function rcSoundKern(sr) {
     const TWO_PI = Math.PI * 2;
     const nyq = sr * 0.42;
@@ -120,7 +121,7 @@
       samen(x) { seed = (x | 1) || 0x51a7c3; },
       setze(o) {
         if (!o) return;
-        if (o.mode !== undefined) mode = clamp(o.mode | 0, 0, 5);
+        if (o.mode !== undefined) mode = clamp(o.mode | 0, 0, 6);
         if (o.rpm !== undefined) rpmT = clamp(+o.rpm || 0, 0, 1.35);
         if (o.gas !== undefined) gasT = clamp(+o.gas || 0, 0, 1.0);
         if (o.speed !== undefined) spdT = clamp(+o.speed || 0, 0, 1.6);
@@ -195,11 +196,18 @@
               setSvf(fC, (1150 + 650 * rn) * dop, 1.05);    // Fenestron-Luftrauschen
               setSvf(fD, (920 + 620 * rn) * dop, 3.2);      // Arrius-Turboshaft
               setSvf(fE, 360 + 780 * clamp(spd, 0, 1.4), 0.75); // Abwind + Fahrtwind
-            } else {
+            } else if (mode === 5) {
               setSvf(fA, (112 + 64 * rn + 48 * load) * dop, 1.55); // 2-Blatt 3D BVI
               setSvf(fB, (580 + 380 * rn) * dop, 1.85);      // Offener Heckrotor
               setSvf(fC, (1150 + 620 * rn) * dop, 1.15);     // Schraegzahngetriebe (dezent)
               setSvf(fD, 480 + 980 * clamp(spd, 0, 1.4), 0.8); // Abwind + Fahrtwind
+            } else {
+              // 6: 5-Zoll 6S FPV Renndrohne (realistische 155..760 Hz 3-Blatt-BPF + fetter Propwash)
+              setSvf(fA, (165 + 420 * rn + 90 * gas) * dop, 1.15);   // Kerniges 4-Motor-Blattbrummen
+              setSvf(fB, (460 + 920 * rn + 220 * load) * dop, 1.25); // Polycarbonat-Prop-Raspeln
+              setSvf(fC, (780 + 1350 * rn + 520 * load) * dop, 0.80);// Kräftiger Propwash / Luftwirbel
+              setSvf(fD, 420 + 1450 * clamp(spd, 0, 1.5), 0.70);     // Fahrtwind / Flyby-Zischen
+              setSvf(fE, (1500 + 1650 * rn) * dop, 1.05);            // Luftiges BLHeli-Surren (nie schrill)
             }
           }
 
@@ -352,7 +360,7 @@
             const mL = (bvi + thump) * 1.12 + wash;
             sL = mL + fenTone * 1.15 + fenDuct * 1.15 + fenAir * 0.88 + turb;
             sR = (bvi + thump) * 1.06 + wash + fenTone * 0.82 + fenDuct * 0.82 + fenAir * 1.12 + turb;
-          } else {
+          } else if (mode === 5) {
             // 5: Klassischer 2-Blatt-3D-RC-Heli (aliasfrei bei 48 kHz!)
             const bpf = (22 + 34 * rpm + 3.5 * load) * dop;
             ph0 += bpf / sr; if (ph0 >= 1) ph0 -= 1;
@@ -374,6 +382,34 @@
 
             sL = fwaap + thump + tail * 1.18 + gear * 0.92 + wash;
             sR = fwaap + thump + tail * 0.80 + gear * 1.08 + wash;
+          } else {
+            // 6: 5-Zoll 6S FPV Renndrohne (155..760 Hz 3-Blatt-BPF, 4 verstimmte Motoren + fetter Propwash)
+            const r = clamp(rpm, 0, 1.35);
+            const bpf0 = (155 + 605 * r) * dop;
+            const dL = clamp(load, 0, 1.5);
+            ph0 += bpf0 / sr; if (ph0 >= 1) ph0 -= 1;
+            ph1 += (bpf0 * (1.022 + 0.036 * dL)) / sr; if (ph1 >= 1) ph1 -= 1;
+            ph2 += (bpf0 * (0.981 - 0.026 * dL)) / sr; if (ph2 >= 1) ph2 -= 1;
+            ph3 += (bpf0 * (1.041 + 0.045 * dL)) / sr; if (ph3 >= 1) ph3 -= 1;
+            ph5 += (bpf0 * 2.85) / sr; if (ph5 >= 1) ph5 -= 1;
+
+            const qPulse = (u) => (Math.pow(0.5 - 0.5 * Math.cos(TWO_PI * u), 2.3) - 0.30) * 0.78 + Math.sin(TWO_PI * u) * 0.28;
+            const mL = (qPulse(ph0) + qPulse(ph2)) * 0.55;
+            const mR = (qPulse(ph1) + qPulse(ph3)) * 0.55;
+            const mSum = (mL + mR) * 0.5;
+            const mDiff = (mL - mR) * 0.5;
+
+            const drv = 0.24 + 0.46 * r + 0.36 * gas + 0.18 * dL;
+            const chop = 0.35 + 0.65 * Math.min(1, Math.abs(mSum) * 2.2);
+            const body = tickSvf(fA, mSum * 0.95 + pn * 0.55 * chop).bp * (0.48 + 0.42 * drv);
+            const rasp = tickSvf(fB, Math.tanh(mSum * 1.9) * 0.55 + (pn * 0.65 + pf * 0.35) * chop * 0.95).bp * (0.30 + 0.48 * drv);
+            const propwash = tickSvf(fC, (pf * 0.74 + wn * 0.26) * (0.32 + 0.68 * chop)).bp * (0.20 + 0.44 * dL + 0.28 * r + 0.16 * gas);
+            const flyby = tickSvf(fD, pn * 1.25).bp * (0.06 + 0.34 * spd * spd);
+            const esc = tickSvf(fE, Math.sin(TWO_PI * ph5) * 0.12 + pf * 0.45).bp * (0.04 + 0.06 * r + 0.04 * gas);
+
+            const qGain = 0.98;
+            sL = (body + rasp + mDiff * 0.16 * drv + propwash * 1.06 + flyby + esc * 1.08) * qGain;
+            sR = (body + rasp - mDiff * 0.16 * drv + propwash * 0.94 + flyby + esc * 0.92) * qGain;
           }
 
           // Distanzdaempfung + sanfte Luftabsorption + DC-Blocker + weicher Begrenzer

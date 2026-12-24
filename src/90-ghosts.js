@@ -1128,6 +1128,20 @@
     { id: 'redbull', name: 'Red Bull' },
     { id: 'vwkaefer', name: 'VW Käfer' },
   ];
+  const CAR_MODELL_BILD = {
+    bmw: 'img/autos/bmwm4gt3/vorschau.webp',
+    porsche911: 'img/autos/p992gt3r/vorschau.webp',
+    fordmustang: 'img/autos/mustanggt3/vorschau.webp',
+    ferrari: 'img/autos/ferrari296gt3/vorschau.webp',
+    audi: 'img/autos/audirs5/vorschau.webp',
+    mercedes: 'img/autos/amggt/vorschau.webp',
+    redbull: 'img/autos/formel26/vorschau.webp',
+    vwkaefer: 'img/autos/kaefer/vorschau.webp',
+  };
+  function carModellBild(id) {
+    const w = carModellWert(id);
+    return (w && CAR_MODELL_BILD[w]) || '';
+  }
   function carModellWert(id) {
     return CAR_MODELLE.some((m) => m.id === id) ? id : '';
   }
@@ -2230,14 +2244,16 @@
       };
       const f = carColor(car);
       const foto = autoFoto(car);
+      const modellBild = !foto ? carModellBild(car.modellId) : '';
+      const bildUrl = foto || modellBild;
       const rolle = GAR_ROLLEN.find((r) => r.id === car.role) || GAR_ROLLEN.find((r) => r.id === 'none');
-      const bild = foto
-        ? 'background-image:url("' + foto + '")'
+      const bild = bildUrl
+        ? 'background-image:url("' + bildUrl + '")'
         : 'background:linear-gradient(135deg,' + f.hex + ' 0%,' + f.hex + ' 55%,rgba(0,0,0,.55) 100%);color:' + f.ink;
       const name = car.alias || car.tag || garageLabel(car);
       row.innerHTML = `
         <i class="gk-streifen" style="background:${f.hex}"></i>
-        <div class="gk-bild${foto ? ' mit-foto' : ''}" style='${bild}'>${foto ? '' : `<span class="gk-zeichen">${car.tagChar || ''}</span>`}</div>
+        <div class="gk-bild${bildUrl ? ' mit-foto' : ''}" style='${bild}'>${bildUrl ? '' : `<span class="gk-zeichen">${car.tagChar || ''}</span>`}</div>
         <div class="gk-text"><b data-i18n-skip>${esc(name)}</b>
           <span class="gar-id" data-i18n-skip>${esc(car.tag || '')} &middot; ${esc(String(car.device.id).slice(0, 10))}${car.blinking ? ' &middot; ' + t('blinkt') : ''}${garAkkuText(car)}</span></div>
         <div class="gk-rolle gk-rolle-nur" data-rollen="${GAR_ROLLEN.map((r) => r.id).join(',')}" data-rolle="${rolle.id}">

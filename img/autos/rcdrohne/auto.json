@@ -1,0 +1,402 @@
+{
+ "name": "FPV Renndrohne",
+ "kennung": "rcdrohne",
+ "quelle": "Eigenbau in Blender 5.3 (tools/blender_rcdrohne.py)",
+ "lizenz": "AGPL-3.0 (eigenes OmegaSim-Modell, siehe LIZENZ.txt)",
+ "koordinaten": "m; +x links, +y oben, +z vorn",
+ "ecken": 31048,
+ "indizes": 84852,
+ "indexAb": 993536,
+ "schritt": 32,
+ "teile": [
+  {
+   "name": "Rumpf",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "drohne_carbon.webp",
+   "ecke0": 0,
+   "ecken": 2648,
+   "index0": 0,
+   "indizes": 4296
+  },
+  {
+   "name": "Rumpf_Hardware",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "drohne_detail.webp",
+   "ecke0": 2648,
+   "ecken": 4508,
+   "index0": 4296,
+   "indizes": 13848
+  },
+  {
+   "name": "Motoren",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "drohne_detail.webp",
+   "ecke0": 7156,
+   "ecken": 7984,
+   "index0": 18144,
+   "indizes": 22512
+  },
+  {
+   "name": "Stack_Elektronik",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "drohne_detail.webp",
+   "ecke0": 15140,
+   "ecken": 1440,
+   "index0": 40656,
+   "indizes": 2940
+  },
+  {
+   "name": "Akku_LiPo",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "drohne_detail.webp",
+   "ecke0": 16580,
+   "ecken": 1316,
+   "index0": 43596,
+   "indizes": 2592
+  },
+  {
+   "name": "FPV_Kamera",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "drohne_detail.webp",
+   "ecke0": 17896,
+   "ecken": 1852,
+   "index0": 46188,
+   "indizes": 4992
+  },
+  {
+   "name": "Verglasung",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "drohne_glas.webp",
+   "ecke0": 19748,
+   "ecken": 161,
+   "index0": 51180,
+   "indizes": 864
+  },
+  {
+   "name": "Antennen",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "drohne_detail.webp",
+   "ecke0": 19909,
+   "ecken": 1907,
+   "index0": 52044,
+   "indizes": 5172
+  },
+  {
+   "name": "LED_Heck",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "drohne_detail.webp",
+   "ecke0": 21816,
+   "ecken": 24,
+   "index0": 57216,
+   "indizes": 36
+  },
+  {
+   "name": "Rotor_FL",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "drohne_prop.webp",
+   "ecke0": 21840,
+   "ecken": 2238,
+   "index0": 57252,
+   "indizes": 6708,
+   "quadRotor": true,
+   "blatt": true,
+   "quadIdx": 0,
+   "pivot": [
+    0.8,
+    0.222,
+    0.8
+   ],
+   "spinDir": 1
+  },
+  {
+   "name": "RotorDisk_FL",
+   "rolle": "rotordisk",
+   "gruppe": "auto",
+   "tex": "drohne_disk.webp",
+   "ecke0": 24078,
+   "ecken": 64,
+   "index0": 63960,
+   "indizes": 192,
+   "quadDisk": true,
+   "quadIdx": 0,
+   "pivot": [
+    0.8,
+    0.222,
+    0.8
+   ],
+   "spinDir": 1
+  },
+  {
+   "name": "Rotor_FR",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "drohne_prop.webp",
+   "ecke0": 24142,
+   "ecken": 2238,
+   "index0": 64152,
+   "indizes": 6708,
+   "quadRotor": true,
+   "blatt": true,
+   "quadIdx": 1,
+   "pivot": [
+    -0.8,
+    0.222,
+    0.8
+   ],
+   "spinDir": -1
+  },
+  {
+   "name": "RotorDisk_FR",
+   "rolle": "rotordisk",
+   "gruppe": "auto",
+   "tex": "drohne_disk.webp",
+   "ecke0": 26380,
+   "ecken": 64,
+   "index0": 70860,
+   "indizes": 192,
+   "quadDisk": true,
+   "quadIdx": 1,
+   "pivot": [
+    -0.8,
+    0.222,
+    0.8
+   ],
+   "spinDir": -1
+  },
+  {
+   "name": "Rotor_RL",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "drohne_prop.webp",
+   "ecke0": 26444,
+   "ecken": 2238,
+   "index0": 71052,
+   "indizes": 6708,
+   "quadRotor": true,
+   "blatt": true,
+   "quadIdx": 2,
+   "pivot": [
+    0.8,
+    0.222,
+    -0.8
+   ],
+   "spinDir": -1
+  },
+  {
+   "name": "RotorDisk_RL",
+   "rolle": "rotordisk",
+   "gruppe": "auto",
+   "tex": "drohne_disk.webp",
+   "ecke0": 28682,
+   "ecken": 64,
+   "index0": 77760,
+   "indizes": 192,
+   "quadDisk": true,
+   "quadIdx": 2,
+   "pivot": [
+    0.8,
+    0.222,
+    -0.8
+   ],
+   "spinDir": -1
+  },
+  {
+   "name": "Rotor_RR",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "drohne_prop.webp",
+   "ecke0": 28746,
+   "ecken": 2238,
+   "index0": 77952,
+   "indizes": 6708,
+   "quadRotor": true,
+   "blatt": true,
+   "quadIdx": 3,
+   "pivot": [
+    -0.8,
+    0.222,
+    -0.8
+   ],
+   "spinDir": 1
+  },
+  {
+   "name": "RotorDisk_RR",
+   "rolle": "rotordisk",
+   "gruppe": "auto",
+   "tex": "drohne_disk.webp",
+   "ecke0": 30984,
+   "ecken": 64,
+   "index0": 84660,
+   "indizes": 192,
+   "quadDisk": true,
+   "quadIdx": 3,
+   "pivot": [
+    -0.8,
+    0.222,
+    -0.8
+   ],
+   "spinDir": 1
+  }
+ ],
+ "helikopter": true,
+ "drohne": true,
+ "quadRotoren": [
+  [
+   0.8,
+   0.222,
+   0.8,
+   1
+  ],
+  [
+   -0.8,
+   0.222,
+   0.8,
+   -1
+  ],
+  [
+   0.8,
+   0.222,
+   -0.8,
+   -1
+  ],
+  [
+   -0.8,
+   0.222,
+   -0.8,
+   1
+  ]
+ ],
+ "flugLichter": [
+  {
+   "art": "nav",
+   "pos": [
+    0.8,
+    0.09,
+    0.94
+   ],
+   "farbe": [
+    1.0,
+    0.16,
+    0.12
+   ],
+   "gr": 0.15
+  },
+  {
+   "art": "nav",
+   "pos": [
+    -0.8,
+    0.09,
+    0.94
+   ],
+   "farbe": [
+    0.1,
+    1.0,
+    0.34
+   ],
+   "gr": 0.15
+  },
+  {
+   "art": "strobe",
+   "pos": [
+    0.1,
+    0.185,
+    -0.46
+   ],
+   "farbe": [
+    1.0,
+    0.14,
+    0.56
+   ],
+   "gr": 0.24
+  },
+  {
+   "art": "strobe",
+   "pos": [
+    -0.1,
+    0.185,
+    -0.46
+   ],
+   "farbe": [
+    0.16,
+    0.92,
+    1.0
+   ],
+   "gr": 0.24,
+   "phase": 0.5
+  },
+  {
+   "art": "beacon",
+   "pos": [
+    0.0,
+    0.76,
+    -0.66
+   ],
+   "farbe": [
+    1.0,
+    0.1,
+    0.12
+   ],
+   "gr": 0.14
+  }
+ ],
+ "unten": 0.0,
+ "physik": {
+  "masse": 0.65,
+  "schwerpunktHoehe": 0.0,
+  "radstand": 1.59,
+  "a": 0.795,
+  "b": 0.795,
+  "vorderachse": 0.795,
+  "hinterachse": -0.795,
+  "laenge": 2.84,
+  "breite": 2.84,
+  "hoehe": 0.766,
+  "reifen": {
+   "vorn": {
+    "radius": 0.14,
+    "breite": 0.08,
+    "spur": 1.6,
+    "bodenfreiheit": 0.0
+   },
+   "hinten": {
+    "radius": 0.14,
+    "breite": 0.08,
+    "spur": 1.6,
+    "bodenfreiheit": 0.0
+   }
+  }
+ },
+ "steckbrief": {
+  "charakter": {
+   "de": "5-Zoll-6S-Carbon-FPV-Renndrohne mit True-X-Rahmen, vier 2207-Brushless-Motoren, Dreiblatt-Propellern, 6S-1300mAh-LiPo und 26°-FPV-Kamera.",
+   "en": "5-inch 6S carbon FPV racing quadcopter with True-X frame, four 2207 brushless motors, tri-blade props, 6S 1300mAh LiPo and 26° tilted FPV cam.",
+   "es": "Dron de carreras FPV de carbono 5\" 6S con chasis True-X, cuatro motores brushless 2207, hélices tripala, LiPo 6S 1300mAh y cámara FPV inclinada 26°."
+  },
+  "motor": {
+   "de": "4x 2207 Brushless-Outrunner (6S 1300mAh LiPo)",
+   "en": "4x 2207 brushless outrunners (6S 1300mAh LiPo)",
+   "es": "4x brushless 2207 (LiPo 6S 1300mAh)"
+  }
+ },
+ "vr_eye": [
+  0.0,
+  0.255,
+  0.48
+ ],
+ "cockpitFov": 80,
+ "cockpitPitchDeg": 18,
+ "cockpitAusblenden": [
+  "Verglasung",
+  "FPV_Kamera"
+ ]
+}

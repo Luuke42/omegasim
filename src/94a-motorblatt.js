@@ -131,7 +131,7 @@
     fuelle('bau', Object.keys(MOTOR_BAUARTEN).map((k) => [k, t(MB_BAUNAMEN[k] || k)]));
     fuelle('auspuff', Object.keys(MOTOR_AUSPUFF).map((k) => [k, t(MB_AUSPUFFNAMEN[k] || k)]));
     fuelle('farbe', Object.keys(MOTOR_STIMMEN).map((k) => [k, t(MB_STIMMNAMEN[k] || k)]), t('eigene Kurve'));
-    fuelle('auto', vfAutoListe().concat(typeof VF_RALLYE_NUR_AUTOS !== 'undefined' ? VF_RALLYE_NUR_AUTOS : []).filter((a) => a.v !== 'hubschrauber' && a.v !== VF_HELI_EC135 && a.v !== VF_FLUGZEUG && a.v !== VF_FLUG_P51).map((a) => [a.v, a.name, true]), t('keinem'));
+    fuelle('auto', vfAutoListe().concat(typeof VF_RALLYE_NUR_AUTOS !== 'undefined' ? VF_RALLYE_NUR_AUTOS : []).filter((a) => (typeof vfIstLuftId === 'function' ? !vfIstLuftId(a.v) : a.v !== 'hubschrauber')).map((a) => [a.v, a.name, true]), t('keinem'));
     fuelle('liste', Object.keys(mbAblage()).sort().map((n) => [n, n, true]), t('eigene Motoren'));
   }
   function mbMenueNeu() { mbListen(); if (typeof echtMotortonListe === 'function') { try { echtMotortonListe(); if (typeof echtMotortonZeigen === 'function') echtMotortonZeigen(); } catch (e) { /* Optionen noch nicht gebaut */ } } }

@@ -51977,3 +51977,76 @@
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'KI P0/P1, Innenraum-Kamera, Lenkrad-Vorzeichen, Spiegel-FBOs, Quest 3S Touch/BT & Cockpit-Assets ok' };
   });
+  stAdd('RC-Klang v2.0.26: AudioWorklet-Kern fuer alle 6 RC-Modi (Trainer, P-51, Stunt, Jet, H135, 3D-Heli) sauber, still bei Aus und klar unterscheidbar', () => {
+    const f = [];
+    const sr = 48000, blk = 128;
+    const zcr = {};
+    const rmsMap = {};
+    try {
+      if (typeof rcSoundKern !== 'function') f.push('rcSoundKern fehlt');
+      if (typeof rcSoundProzessorText !== 'function') f.push('rcSoundProzessorText fehlt');
+      if (!f.length) {
+        for (let mode = 0; mode < 6; mode++) {
+          const K = rcSoundKern(sr);
+          K.samen(0x13579 + mode * 97);
+          K.setze({ mode, rpm: 0.9, gas: 0.85, speed: 0.8, load: 0.75, dist: 6, dop: 1.0, vol: 0.85, active: 1 });
+          const bL = new Float32Array(blk), bR = new Float32Array(blk);
+          const nOn = Math.round(sr * 0.25);
+          let peak = 0, sumSq = 0, cnt = 0, diffSq = 0, zc = 0, prev = 0, badNum = 0;
+          for (let pos = 0; pos < nOn; pos += blk) {
+            const len = Math.min(blk, nOn - pos);
+            K.fuellen(bL, bR, len);
+            for (let i = 0; i < len; i++) {
+              const l = bL[i], r = bR[i];
+              if (!Number.isFinite(l) || !Number.isFinite(r)) { badNum++; continue; }
+              const al = Math.abs(l), ar = Math.abs(r);
+              if (al > peak) peak = al;
+              if (ar > peak) peak = ar;
+              const m = 0.5 * (l + r);
+              sumSq += m * m;
+              const d = l - r;
+              diffSq += d * d;
+              if (cnt > 0 && ((prev < 0 && m >= 0) || (prev >= 0 && m < 0))) zc++;
+              prev = m;
+              cnt++;
+            }
+          }
+          const rms = Math.sqrt(sumSq / Math.max(1, cnt));
+          const diffRms = Math.sqrt(diffSq / Math.max(1, cnt));
+          rmsMap[mode] = rms;
+          zcr[mode] = zc / Math.max(1, cnt);
+          if (badNum > 0) f.push('mode ' + mode + ': ' + badNum + ' NaN/Inf');
+          if (!(peak < 0.99)) f.push('mode ' + mode + ': peak ' + peak.toFixed(3));
+          if (!(rms > 0.02)) f.push('mode ' + mode + ': rms zu leise ' + rms.toFixed(4));
+          if (mode >= 1 && !(diffRms > 1e-4)) f.push('mode ' + mode + ': kein Stereo-Unterschied');
+
+          // Ausschalten und Restpegel im letzten 50ms-Fenster pruefen (< -60 dBFS)
+          K.setze({ active: 0, rpm: 0, gas: 0, load: 0 });
+          const nOff = Math.round(sr * 0.35);
+          const tailStart = Math.round(sr * 0.30);
+          let tSq = 0, tCnt = 0;
+          for (let pos = 0; pos < nOff; pos += blk) {
+            const len = Math.min(blk, nOff - pos);
+            K.fuellen(bL, bR, len);
+            for (let i = 0; i < len; i++) {
+              if (pos + i >= tailStart) {
+                const m = 0.5 * (bL[i] + bR[i]);
+                tSq += m * m;
+                tCnt++;
+              }
+            }
+          }
+          const tailRms = Math.sqrt(tSq / Math.max(1, tCnt));
+          if (!(tailRms < 0.001)) f.push('mode ' + mode + ': Restpegel ' + tailRms.toFixed(5));
+        }
+        if (!(zcr[3] > zcr[4] * 1.5)) f.push('Jet/H135 spektral zu nah: zcr3=' + zcr[3].toFixed(4) + ' zcr4=' + zcr[4].toFixed(4));
+        if (typeof vfFlugTonParam !== 'function') f.push('vfFlugTonParam fehlt');
+        else {
+          const p51 = vfFlugTonParam(0.7, 0.8, 'p51');
+          if (!p51 || !(p51.hz > 0) || !(p51.vol > 0.05)) f.push('vfFlugTonParam p51 ungueltig: ' + JSON.stringify(p51));
+        }
+        new Function('AudioWorkletProcessor', 'registerProcessor', rcSoundProzessorText())(class {}, () => {});
+      }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : '6 RC-Modi ok, Jet/H135 ZCR ' + zcr[3].toFixed(3) + '/' + zcr[4].toFixed(3) };
+  });

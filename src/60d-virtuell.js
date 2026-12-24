@@ -9382,7 +9382,7 @@
   // v1.7.6, v1.7.10 GEMELDET: "der Sound ist zu hoch und nervig". Jetzt ein weicher Brushless-Ton: Dreieck (Grundton) plus
   // leiser Sinus (Oktave), Tiefpass bei 900 Hz, Tonhoehe 80 bis 560 Hz mit der Raddrehzahl, leise; kein Regler-Pfeifen mehr.
   const vfRcTon = {
-    ctx: null, o1: null, o2: null, f: null, g: null,
+    ctx: null, o1: null, o2: null, f: null, g: null, rg: null, rf: null,
     init() {
       if (this.ctx || typeof audioCtx === 'undefined' || !audioCtx) return;
       try {
@@ -9393,8 +9393,15 @@
         this.g = c.createGain(); this.g.gain.value = 0.0001;
         const m2 = c.createGain(); m2.gain.value = 0.25;
         this.o1.connect(this.f); this.o2.connect(m2).connect(this.f);
+        // Sanftes Zahnriemen-/Ritzel-Summen (warmes gefiltertes Rauschen, sehr leise)
+        const n = Math.floor(c.sampleRate * 1.0), buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0);
+        for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+        const ns = c.createBufferSource(); ns.buffer = buf; ns.loop = true;
+        this.rf = c.createBiquadFilter(); this.rf.type = 'bandpass'; this.rf.frequency.value = 620; this.rf.Q.value = 1.4;
+        this.rg = c.createGain(); this.rg.gain.value = 0.0001;
+        ns.connect(this.rf).connect(this.rg).connect(this.g);
         this.f.connect(this.g).connect(c.destination);
-        this.o1.start(); this.o2.start();
+        this.o1.start(); this.o2.start(); ns.start();
       } catch (e) { this.ctx = null; }
     },
     update(anteil, gas) {
@@ -9405,11 +9412,16 @@
       const hz = 80 + 480 * a;
       const vol = (typeof engineVolume === 'number' ? Math.max(0.05, engineVolume) : 0.5);
       this.o1.frequency.setTargetAtTime(hz, t, 0.04); this.o2.frequency.setTargetAtTime(hz * 2, t, 0.04);
+      if (this.rf && this.rg) {
+        this.rf.frequency.setTargetAtTime(420 + 780 * a, t, 0.05);
+        this.rg.gain.setTargetAtTime(a > 0.02 ? (0.012 + 0.025 * gg + 0.015 * a) : 0.0001, t, 0.06);
+      }
       this.g.gain.setTargetAtTime((a > 0.01 || gg > 0.02 ? 0.025 + 0.05 * gg + 0.03 * a : 0.0001) * vol, t, 0.06);
     },
     aus() {
       if (!this.ctx) return;
       this.g.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.06);
+      if (this.rg) this.rg.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.06);
     },
   };
   // v1.8.13 BESTELLT: "Make the plane sound more rattling / deeper". Das Flugzeug klingt jetzt wie ein kleiner RC-Gluehzuender-
@@ -9427,12 +9439,17 @@
       return { hz: 58 + 150 * a, lpHz: 850 + 500 * a, bpHz: 620, feuer: 16 + 38 * a + 6 * g, tiefe: 0.52 + 0.25 * g, zittern: 2 + 11 * a,
         rauschen: 0.06 + 0.20 * g + 0.06 * a, vol: a > 0.01 || g > 0.02 ? 0.032 + 0.072 * g + 0.03 * a : 0.0001 };
     }
+    if (typ === 'p51') {
+      return { hz: 68 + 155 * a, lpHz: 780 + 420 * a, bpHz: 560, feuer: 24 + 54 * a + 8 * g, tiefe: 0.34 + 0.20 * g, zittern: 1.2 + 6 * a,
+        rauschen: 0.08 + 0.22 * g + 0.08 * a, vol: a > 0.01 || g > 0.02 ? 0.034 + 0.075 * g + 0.032 * a : 0.0001 };
+    }
     return { hz: 48 + 140 * a, lpHz: 650, bpHz: 520, feuer: 10 + 30 * a + 5 * g, tiefe: 0.45 + 0.25 * g, zittern: 1.5 + 9 * a, rauschen: 0.05 + 0.18 * g + 0.05 * a,
       vol: a > 0.01 || g > 0.02 ? 0.03 + 0.07 * g + 0.03 * a : 0.0001 };
   }
   const vfFlugTon = {
-    ctx: null, o1: null, o2: null, lfo: null, jit: null, lfoTiefe: null, jitTiefe: null, rGain: null, g: null, lp: null, bp: null,
+    ctx: null, o1: null, o2: null, lfo: null, jit: null, lfoTiefe: null, jitTiefe: null, rGain: null, g: null, lp: null, bp: null, wk: null,
     init() {
+      if (typeof audioCtx !== 'undefined' && audioCtx && typeof rcSoundLaden === 'function') rcSoundLaden();
       if (this.ctx || typeof audioCtx === 'undefined' || !audioCtx) return;
       try {
         const c = this.ctx = audioCtx;
@@ -9460,12 +9477,26 @@
         this.o1.start(); this.o2.start(); this.lfo.start(); this.jit.start(); ns.start();
       } catch (e) { this.ctx = null; }
     },
-    update(anteil, gas, typ) {
+    update(anteil, gas, typ, extra) {
       if (typeof soundEnabled !== 'undefined' && !soundEnabled) { this.aus(); return; }
       this.init();
+      const vol = (typeof engineVolume === 'number' ? Math.max(0.05, engineVolume) : 0.5);
+      // v2.0.26: 48 kHz AudioWorklet-Stimme (Trainer, P-51D Merlin, Extra 330SC 70ccm, ViperJet 12-Blatt-EDF)
+      const mode = typ === 'jet' ? 3 : typ === 'stunt' ? 2 : typ === 'p51' ? 1 : 0;
+      if (typeof rcSoundStimme === 'function' && typeof rcSoundTakt === 'function') {
+        const wk = this.wk = rcSoundStimme('flug', mode) || this.wk;
+        if (wk && wk.ctx === audioCtx) {
+          const ex = extra || {};
+          const a = Math.max(0, Math.min(1.3, anteil || 0)), gg = Math.max(0, Math.min(1, gas || 0));
+          const active = (a > 0.01 || gg > 0.02) ? 1 : 0;
+          if (rcSoundTakt(wk, { mode, rpm: a, gas: gg, speed: ex.speed || 0, load: ex.load || gg, dist: ex.dist !== undefined ? ex.dist : 8, dop: ex.dop || 1, vol: Math.min(1.3, vol * 1.15), active })) {
+            if (this.g && this.ctx) this.g.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.04);
+            return;
+          }
+        }
+      }
       if (!this.ctx) return;
       const t = this.ctx.currentTime, P = vfFlugTonParam(anteil, gas, typ);
-      const vol = (typeof engineVolume === 'number' ? Math.max(0.05, engineVolume) : 0.5);
       this.o1.frequency.setTargetAtTime(P.hz, t, 0.05); this.o2.frequency.setTargetAtTime(P.hz * (typ === 'jet' ? 1.5 : 2), t, 0.05);
       if (this.lp) this.lp.frequency.setTargetAtTime(P.lpHz, t, 0.06);
       if (this.bp) this.bp.frequency.setTargetAtTime(P.bpHz, t, 0.06);
@@ -9474,6 +9505,7 @@
       this.g.gain.setTargetAtTime(P.vol * vol, t, 0.06);
     },
     aus() {
+      if (this.wk && typeof rcSoundAus === 'function') rcSoundAus(this.wk);
       if (!this.ctx) return;
       this.g.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.06);
     },
@@ -9483,7 +9515,7 @@
     tail: null, tailFilter: null, tailGain: null,
     gear1: null, gear2: null, gearFilter: null, gearGain: null,
     air: null, airFilter: null, airGain: null,
-    phase: 0, tailPhase: 0, letzt: 0,
+    phase: 0, tailPhase: 0, letzt: 0, wk: null, lastDist: null, dopSm: 1,
     // Einen rosa (oder weissen) Rausch-Puffer bauen, wie im Vorbild.
     rausch(sek, rosa) {
       const n = Math.floor(this.ctx.sampleRate * sek);
@@ -9506,6 +9538,7 @@
       return buf;
     },
     init() {
+      if (typeof audioCtx !== 'undefined' && audioCtx && typeof rcSoundLaden === 'function') rcSoundLaden();
       if (this.ctx || !audioCtx) return;
       try {
         this.ctx = audioCtx;
@@ -9549,7 +9582,7 @@
         this.letzt = this.ctx.currentTime;
       } catch (e) { this.ctx = null; }
     },
-    update(rpm, load, airspeed, dist, aus) {
+    update(rpm, load, airspeed, dist, aus, istH135) {
       if (!this.ctx || !audioCtx || this.ctx.state !== 'running') return;
       const now = this.ctx.currentTime;
       const dt = Math.min(0.05, Math.max(0.001, now - this.letzt));
@@ -9557,7 +9590,33 @@
       const r = Math.max(0.04, Math.min(1.3, rpm));
       const last = Math.max(0, Math.min(1.5, load));
       const speed = Math.min(1.0, airspeed);
-      const atten = 1 / (1 + (dist || 0) * 0.032);
+      const dNow = dist || 0;
+      let dop = 1;
+      if (this.lastDist !== null && dt > 0.002) {
+        const vr = (dNow - this.lastDist) / dt;
+        const dRaw = Math.max(0.84, Math.min(1.18, 1 / (1 + vr / 343)));
+        this.dopSm += (dRaw - this.dopSm) * 0.14;
+        dop = this.dopSm;
+      }
+      this.lastDist = dNow;
+      // v2.0.26: 48 kHz AudioWorklet-Stimme (H135 Fenestron bzw. klassischer 2-Blatt-RC-Heli)
+      if (typeof rcSoundStimme === 'function' && typeof rcSoundTakt === 'function') {
+        const mode = istH135 ? 4 : 5;
+        const wk = this.wk = rcSoundStimme('heli', mode) || this.wk;
+        if (wk && wk.ctx === audioCtx) {
+          const active = (!aus && rpm > 0.025) ? 1 : 0;
+          const vol = (typeof engineVolume === 'number' ? Math.max(0.05, engineVolume) : 0.6) * 1.1;
+          if (rcSoundTakt(wk, { mode, rpm: active ? r : 0, gas: active ? Math.min(1, last) : 0, speed, load: last, dist: dNow, dop, vol: Math.min(1.3, vol), active })) {
+            const g = 0.0001;
+            this.bviGain.gain.setTargetAtTime(g, now, 0.04);
+            this.tailGain.gain.setTargetAtTime(g, now, 0.04);
+            this.gearGain.gain.setTargetAtTime(g, now, 0.04);
+            this.airGain.gain.setTargetAtTime(g, now, 0.04);
+            return;
+          }
+        }
+      }
+      const atten = 1 / (1 + dNow * 0.032);
       if (aus || rpm <= 0.025) {
         const g = 0.0001;
         this.bviGain.gain.setTargetAtTime(g, now, 0.07);
@@ -9648,6 +9707,8 @@
       } catch (e) { return false; }
     },
     ausblenden() {
+      if (this.wk && typeof rcSoundAus === 'function') rcSoundAus(this.wk);
+      this.lastDist = null;
       if (!this.ctx || this.ctx.state !== 'running') return;
       const now = this.ctx.currentTime;
       this.bviGain.gain.setTargetAtTime(0.0001, now, 0.07);
@@ -9893,7 +9954,7 @@
     const speed = Math.min(1, (VF.hubSpeed || 0) / VF_HUB_MAXV);
     const auge = VF.augeJetzt;
     const dist = auge ? Math.hypot(auge[0] - VF.x, auge[1] - (VF.z || 0), auge[2] - VF.y) : 0;
-    vfHubTon.update(rpm, last, speed, dist, false);
+    vfHubTon.update(rpm, last, speed, dist, false, !!VF.heliModell);
   }
   // ---- LEUCHTENDE TORE FUER DEN HELI (v1.6.27, WIP) ----
   // BESTELLT: "Dort wo Sektoren sind, bitte - wenn der Heli ausgewaehlt ist - leuchtende Tore an der Strecke senkrecht
@@ -10540,7 +10601,19 @@
   function vfFlugTonSchritt() {
     const S = VF.flug;
     if (!S || !S.F || S.crash > 0 || !soundEnabled) { vfFlugTon.aus(); return; }
-    vfFlugTon.update(S.rpm > 0.02 ? 0.15 + S.rpm * 0.95 + Math.min(0.15, (VF.flugTempo || 0) / 800) : 0, S.gas, vfFlugTyp());
+    const flugSoundTyp = vfAutoWahl() === VF_FLUG_P51 ? 'p51' : vfFlugTyp();
+    const auge = VF.augeJetzt;
+    const dist = auge ? Math.hypot(auge[0] - VF.x, auge[1] - (VF.z || 0), auge[2] - VF.y) : 10;
+    let dop = 1;
+    if (auge && S.v && dist > 0.5) {
+      const rx = (VF.x - auge[0]) / dist, ry = ((VF.z || 0) - auge[1]) / dist, rz = (VF.y - auge[2]) / dist;
+      const vr = (S.v[0] || 0) * rx + (S.v[1] || 0) * ry + (S.v[2] || 0) * rz;
+      dop = Math.max(0.80, Math.min(1.25, 1 / (1 + vr / 343)));
+    }
+    const tempo = VF.flugTempo || 0;
+    const speed = Math.min(1.5, tempo / 110);
+    const load = Math.min(1.5, (S.gas || 0) * 0.9 + Math.min(0.6, Math.abs(S.pitchRate || 0) * 0.25));
+    vfFlugTon.update(S.rpm > 0.02 ? 0.15 + S.rpm * 0.95 + Math.min(0.15, tempo / 800) : 0, S.gas, flugSoundTyp, { speed, load, dist, dop });
   }
   // Drehung um die Achse durch a mit der Richtung b - a um den Winkel w (Rodrigues), spaltenweise 4x4 (Modellmeter).
   function vfAchsDrehung(a, b, w) {

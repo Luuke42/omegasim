@@ -50020,7 +50020,7 @@
         if (Math.hypot(b.licht[0] - b.fuss[0], b.licht[1] - b.fuss[1]) > 12) f.push(id + ': Strahler zu weit weg');
         if (S.masten.some((m) => m.length !== 5 || !(m[4] > 0))) f.push(id + ': Mast ohne Lichtabstand');
         VF.freiId = id;
-        VF.tz = VF_TAGESZEITEN.find((z) => z.id === 'mittag'); if (vfStrLichtKarte(b.licht[0], b.licht[1], 48).length || vfStrLichtGlsl()) f.push(id + ': leuchtet mittags');
+        VF.tz = VF_TAGESZEITEN.find((z) => z.id === 'mittag'); if (vfStrLichtKarte(b.licht[0], b.licht[1], 48).length || vfStrLichtGlsl()) f.push(id + ': leuchtet mittags'); if (vfStrLichtSichtbar() !== !!S.immer) f.push(id + ': Masten am Tag');
         for (const tz of ['abend', 'nacht']) { VF.tz = VF_TAGESZEITEN.find((z) => z.id === tz); if (!vfStrLichtKarte(b.licht[0], b.licht[1], 48).length || !vfStrLichtGlsl('ob')) f.push(id + ': kein Licht ' + tz); }
         VF.freiId = 'zolder'; if (vfStrLichtKarte(b.licht[0], b.licht[1], 48).length) f.push('Licht auf fremder Strecke');
       }

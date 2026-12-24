@@ -26,6 +26,8 @@
         masten: [],
         // GEMELDET (Gnen54): "die muss runtergedimmt werden. Das ist ein altes ehemaliges Militaergelaende ... kann ruhig ein bisschen duster sein"
         dimm: 0.45, glasHell: 0.7,
+        // BESTELLT (Gnen54, 24.12.2026): Masten auch tagsueber, Licht aus - "altes Militaeruebungsgelaende und das steht da einfach rum".
+        immer: true,
         fluter: [
           { x: -88, y: 4, ziele: [[-119, 2, 34, 40, 0.34], [-105, 55, 34, 42, 0.34], [-104, -48, 34, 42, 0.34], [-52, 6, 34, 38, 0.32]] },
           { x: -15, y: -10, ziele: [[-40, -72, 34, 46, 0.34], [18, -72, 34, 46, 0.34], [-30, -45, 28, 34, 0.24], [2, 14, 34, 36, 0.32]] },
@@ -41,6 +43,7 @@
     return ' + vec3(' + f + ') * (klB * ' + (oben ? '(0.35 + 0.65 * ' + oben + ')' : '1.0') + ')';
   }
   function vfStrLichtDa() { return !!(VF.freiId && VF_STRLICHT.strecken[VF.freiId] && vfU3Dunkel()); }
+  function vfStrLichtSichtbar() { const S = VF_STRLICHT.strecken[VF.freiId]; return !!(VF.freiId && S && (S.immer || vfU3Dunkel())); }   // Masten; Licht nur vfStrLichtDa
   function vfStrLichtBoden(x, y) { return VF.gel ? vfGelH(x, y) : vfGpReliefH(x, y); }
   // Lichtkreise fuer die Bodenkarte: { x, y (Mitte), ax, ay (Halbachse 1), bx, by (Halbachse 2), k }.
   function vfStrLichtKreise(id) {
@@ -126,14 +129,22 @@
   }
   // Aus vfSzeneMalen (Farbprogramm aktiv). zeichne und blick wie dort.
   function vfStrLichtMalen(gl, L, zeichne, blick, pv, auge) {
-    if (!vfStrLichtDa()) { VF.strLicht = null; return; }
+    if (!vfStrLichtSichtbar()) { VF.strLicht = null; return; }
+    const an = vfStrLichtDa();
     let Z = VF.strLicht;
-    if (!Z || Z.gl !== gl || Z.id !== VF.freiId) {
+    if (!Z || Z.gl !== gl || Z.id !== VF.freiId || Z.an !== an) {
       const D = vfStrLichtDaten(VF.freiId, vfStrLichtBoden), pf = (x) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(x), gl.STATIC_DRAW); return { b, n: x.length / 6 }; };
-      Z = VF.strLicht = { gl, id: VF.freiId, mast: pf(D.daten), glas: pf(D.glas), punkte: D.punkte.slice(0, -1), klein: D.punkte.slice(-1), hell: VF_STRLICHT.strecken[VF.freiId].glasHell || 1, hof: { b: gl.createBuffer(), n: 0 } };
+      if (!an) for (let i = 0; i < D.glas.length; i += 6) { D.glas[i + 3] = 0.46; D.glas[i + 4] = 0.49; D.glas[i + 5] = 0.50; }   // Glas ohne Licht
+      Z = VF.strLicht = { gl, id: VF.freiId, an, mast: pf(D.daten), glas: pf(D.glas), punkte: D.punkte.slice(0, -1), klein: D.punkte.slice(-1), hell: VF_STRLICHT.strecken[VF.freiId].glasHell || 1, hof: { b: gl.createBuffer(), n: 0 } };
     }
     const cull = gl.isEnabled(gl.CULL_FACE); if (cull) gl.disable(gl.CULL_FACE);
     if (!vfU3FarbeMalen(gl, pv, auge, Z.mast, 1)) zeichne(Z.mast, VF_EINS);
+    if (!an) {
+      if (!vfU3FarbeMalen(gl, pv, auge, Z.glas, 1)) zeichne(Z.glas, VF_EINS);
+      if (cull) gl.enable(gl.CULL_FACE);
+      gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
+      return;
+    }
     // Leuchtflaeche in voller Helligkeit, darum ein kleiner weicher Lichthof (additiv, ohne Tiefe).
     gl.uniform3f(L.sonne, 1, 1, 1); zeichne(Z.glas, VF_EINS);
     const g = vfDekoPunkteDaten(Z.punkte, blick, 1.2, 0.75 * Z.hell).concat(vfDekoPunkteDaten(Z.klein, blick, 0.75, 0.7 * Z.hell));

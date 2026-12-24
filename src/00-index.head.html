@@ -3647,6 +3647,48 @@
   .gk-w > button:not(.gar-speed-reset) { background: none; border: 0; color: var(--k-blau); padding: 2px 6px; min-height: 0; }
   .gk-hinweis { color: var(--muted); font-size: 12px; padding: 4px; }
   .gk-aufzeile .gar-speed { padding: 3px 4px; }
+  /* v2.0.28: Garage Variante A gewinnt sicher gegen .gar-row.gar-karte (3616) und .opt-row/@media,
+     damit links bei verbundenen echten Autos das kleine Autobild immer sauber in der Zeile steht. */
+  #gar-list.gar-a .gar-row.gar-a-zeile {
+    display: grid;
+    grid-template-columns: 6px 64px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 8px 4px 0;
+    background: rgba(14,16,22,.94);
+    border: 2px solid transparent;
+    border-radius: 0;
+    cursor: pointer;
+  }
+  #gar-list.gar-a .gar-row.gar-a-zeile.gk-auf { border-color: rgba(255,255,255,.55); }
+  #gar-list.gar-a .gar-row.gar-a-zeile:hover,
+  #gar-list.gar-a .gar-row.gar-a-zeile.menu-nav-sel { border-color: #fff; }
+  #gar-list.gar-a .gar-row.gar-a-zeile .gk-streifen { align-self: stretch; width: 6px; min-height: 40px; }
+  #gar-list.gar-a .gar-row.gar-a-zeile .gk-bild {
+    width: 64px;
+    height: 40px;
+    min-width: 64px;
+    border-radius: 3px;
+    background-color: #161b24;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    overflow: hidden;
+  }
+  #gar-list.gar-a .gar-row.gar-a-zeile .gk-zeichen { font-size: 20px; }
+  #gar-list.gar-a .gar-row.gar-a-zeile > :last-child { justify-self: end; }
+  #gar-list.gar-a .gar-row.gar-a-zeile .gk-rolle.gk-rolle-nur {
+    width: auto;
+    min-width: 96px;
+    max-width: 148px;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 6px 10px;
+  }
+  @media (max-width: 520px) {
+    #gar-list.gar-a .gar-row.gar-a-zeile { grid-template-columns: 5px 54px minmax(0, 1fr) auto; gap: 6px; padding: 4px 6px 4px 0; }
+    #gar-list.gar-a .gar-row.gar-a-zeile .gk-bild { width: 54px; height: 36px; min-width: 54px; }
+    #gar-list.gar-a .gar-row.gar-a-zeile .gk-rolle.gk-rolle-nur { min-width: 76px; padding: 5px 7px; font-size: 11px; }
+  }
   /* Zwischenueberschrift fuer Kachelgruppen (Optionen: Einstellungen / Info). */
   .k-zwischen { margin: 12px 0 6px; padding: 3px 10px; font-size: 11px; font-weight: 800; letter-spacing: .14em;
     text-transform: uppercase; color: var(--muted); border-left: 3px solid var(--k-blau); }
@@ -6587,7 +6629,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">2.0.26</span></span>
+        <span class="foot-ver">v<span id="app-version">2.0.28</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>

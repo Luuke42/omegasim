@@ -37,6 +37,10 @@
   {
    "datei": "img/tex/b_pit.webp",
    "wdh": true
+  },
+  {
+   "datei": "zolder_landmarks.webp",
+   "wdh": false
   }
  ],
  "varianten": 1,
@@ -220,10 +224,30 @@
    "index0": 17100,
    "indizes": 219,
    "stufe": "p"
+  },
+  {
+   "name": "lm_hero_q",
+   "variante": 0,
+   "tex": 9,
+   "ecke0": 10691,
+   "ecken": 30847,
+   "index0": 17319,
+   "indizes": 63768,
+   "stufe": "q"
+  },
+  {
+   "name": "lm_hero_p",
+   "variante": 0,
+   "tex": 9,
+   "ecke0": 41538,
+   "ecken": 11078,
+   "index0": 81087,
+   "indizes": 20592,
+   "stufe": "p"
   }
  ],
- "ecken": 10691,
- "indizes": 17319,
+ "ecken": 52616,
+ "indizes": 101679,
  "groesse": {
   "breite": 1,
   "tiefe": 1,
@@ -233,7 +257,7 @@
  "autor": "OpenStreetMap contributors",
  "lizenz": "ODbL",
  "dreiecke": {
-  "q": 3189,
-  "p": 2584
+  "q": 24445,
+  "p": 9448
  }
 }

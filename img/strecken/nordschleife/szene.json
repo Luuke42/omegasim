@@ -33,6 +33,10 @@
   {
    "datei": "img/tex/b_pit.webp",
    "wdh": true
+  },
+  {
+   "datei": "nordschleife_landmarks.webp",
+   "wdh": false
   }
  ],
  "varianten": 1,
@@ -72,38 +76,38 @@
    "variante": 0,
    "tex": 3,
    "ecke0": 7862,
-   "ecken": 3134,
+   "ecken": 3065,
    "index0": 11658,
-   "indizes": 4770,
+   "indizes": 4662,
    "stufe": "q"
   },
   {
    "name": "tex_4",
    "variante": 0,
    "tex": 4,
-   "ecke0": 10996,
-   "ecken": 3550,
-   "index0": 16428,
-   "indizes": 5166,
+   "ecke0": 10927,
+   "ecken": 3384,
+   "index0": 16320,
+   "indizes": 4872,
    "stufe": "q"
   },
   {
    "name": "tex_5",
    "variante": 0,
    "tex": 5,
-   "ecke0": 14546,
-   "ecken": 455,
-   "index0": 21594,
-   "indizes": 513,
+   "ecke0": 14311,
+   "ecken": 451,
+   "index0": 21192,
+   "indizes": 507,
    "stufe": "q"
   },
   {
    "name": "tex_6",
    "variante": 0,
    "tex": 6,
-   "ecke0": 15001,
+   "ecke0": 14762,
    "ecken": 622,
-   "index0": 22107,
+   "index0": 21699,
    "indizes": 912,
    "stufe": "q"
   },
@@ -111,9 +115,9 @@
    "name": "tex_8",
    "variante": 0,
    "tex": 7,
-   "ecke0": 15623,
+   "ecke0": 15384,
    "ecken": 24,
-   "index0": 23019,
+   "index0": 22611,
    "indizes": 36,
    "stufe": "q"
   },
@@ -121,9 +125,9 @@
    "name": "tex_0",
    "variante": 0,
    "tex": 0,
-   "ecke0": 15647,
+   "ecke0": 15408,
    "ecken": 1264,
-   "index0": 23055,
+   "index0": 22647,
    "indizes": 1950,
    "stufe": "p"
   },
@@ -131,9 +135,9 @@
    "name": "tex_1",
    "variante": 0,
    "tex": 1,
-   "ecke0": 16911,
+   "ecke0": 16672,
    "ecken": 586,
-   "index0": 25005,
+   "index0": 24597,
    "indizes": 822,
    "stufe": "p"
   },
@@ -141,9 +145,9 @@
    "name": "tex_2",
    "variante": 0,
    "tex": 2,
-   "ecke0": 17497,
+   "ecke0": 17258,
    "ecken": 236,
-   "index0": 25827,
+   "index0": 25419,
    "indizes": 324,
    "stufe": "p"
   },
@@ -151,39 +155,39 @@
    "name": "tex_3",
    "variante": 0,
    "tex": 3,
-   "ecke0": 17733,
-   "ecken": 1185,
-   "index0": 26151,
-   "indizes": 1734,
+   "ecke0": 17494,
+   "ecken": 1116,
+   "index0": 25743,
+   "indizes": 1626,
    "stufe": "p"
   },
   {
    "name": "tex_4",
    "variante": 0,
    "tex": 4,
-   "ecke0": 18918,
-   "ecken": 1421,
-   "index0": 27885,
-   "indizes": 2115,
+   "ecke0": 18610,
+   "ecken": 1255,
+   "index0": 27369,
+   "indizes": 1821,
    "stufe": "p"
   },
   {
    "name": "tex_5",
    "variante": 0,
    "tex": 5,
-   "ecke0": 20339,
-   "ecken": 233,
-   "index0": 30000,
-   "indizes": 267,
+   "ecke0": 19865,
+   "ecken": 229,
+   "index0": 29190,
+   "indizes": 261,
    "stufe": "p"
   },
   {
    "name": "tex_6",
    "variante": 0,
    "tex": 6,
-   "ecke0": 20572,
+   "ecke0": 20094,
    "ecken": 290,
-   "index0": 30267,
+   "index0": 29451,
    "indizes": 432,
    "stufe": "p"
   },
@@ -191,15 +195,35 @@
    "name": "tex_8",
    "variante": 0,
    "tex": 7,
-   "ecke0": 20862,
+   "ecke0": 20384,
    "ecken": 16,
-   "index0": 30699,
+   "index0": 29883,
    "indizes": 24,
+   "stufe": "p"
+  },
+  {
+   "name": "lm_hero_q",
+   "variante": 0,
+   "tex": 8,
+   "ecke0": 20400,
+   "ecken": 30920,
+   "index0": 29907,
+   "indizes": 54738,
+   "stufe": "q"
+  },
+  {
+   "name": "lm_hero_p",
+   "variante": 0,
+   "tex": 8,
+   "ecke0": 51320,
+   "ecken": 11729,
+   "index0": 84645,
+   "indizes": 19698,
    "stufe": "p"
   }
  ],
- "ecken": 20878,
- "indizes": 30723,
+ "ecken": 63049,
+ "indizes": 104343,
  "groesse": {
   "breite": 1,
   "tiefe": 1,
@@ -209,7 +233,7 @@
  "autor": "OpenStreetMap contributors",
  "lizenz": "ODbL",
  "dreiecke": {
-  "q": 7685,
-  "p": 2556
+  "q": 25795,
+  "p": 8986
  }
 }

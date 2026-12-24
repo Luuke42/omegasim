@@ -1,0 +1,121 @@
+{
+ "version": 2,
+ "style": "aircraft_rcflug_p51",
+ "atlas": "img/autos/vr_aircraft_cockpit_atlas.webp",
+ "vr_eye": [
+  0.0,
+  0.9,
+  -0.36
+ ],
+ "vr_cut": [
+  -0.78,
+  0.42,
+  0.36,
+  1.0
+ ],
+ "hide_old_interior": false,
+ "knueppel": {
+  "pivot": [
+   0.0,
+   0.415,
+   0.05
+  ]
+ },
+ "schub": {
+  "pivot": [
+   0.248,
+   0.565,
+   0.02
+  ]
+ },
+ "pedale": {
+  "pivot": [
+   0.0,
+   0.45,
+   0.28
+  ]
+ },
+ "ecken": 11438,
+ "indizes": 34476,
+ "indexAb": 366016,
+ "schritt": 32,
+ "teile": [
+  {
+   "name": "P51_Tub",
+   "gruppe": "fest",
+   "rolle": "cockpit",
+   "ecke0": 0,
+   "ecken": 2300,
+   "index0": 0,
+   "indizes": 6432,
+   "rough": 0.64,
+   "metal": 0.42
+  },
+  {
+   "name": "P51_Panel",
+   "gruppe": "fest",
+   "rolle": "cockpit_emissive",
+   "ecke0": 2300,
+   "ecken": 202,
+   "index0": 6432,
+   "indizes": 582,
+   "rough": 0.18,
+   "metal": 0.05
+  },
+  {
+   "name": "P51_K14Sight",
+   "gruppe": "fest",
+   "rolle": "cockpit_hud",
+   "ecke0": 2502,
+   "ecken": 4,
+   "index0": 7014,
+   "indizes": 6,
+   "rough": 0.05,
+   "metal": 0.0
+  },
+  {
+   "name": "P51_Frame",
+   "gruppe": "fest",
+   "rolle": "cockpit",
+   "ecke0": 2506,
+   "ecken": 5849,
+   "index0": 7020,
+   "indizes": 18060,
+   "rough": 0.36,
+   "metal": 0.72
+  },
+  {
+   "name": "AIR_Stick",
+   "gruppe": "knueppel",
+   "rolle": "cockpit",
+   "ecke0": 8355,
+   "ecken": 1483,
+   "index0": 25080,
+   "indizes": 4956,
+   "rough": 0.62,
+   "metal": 0.28
+  },
+  {
+   "name": "AIR_Throttle",
+   "gruppe": "schub",
+   "rolle": "cockpit",
+   "ecke0": 9838,
+   "ecken": 616,
+   "index0": 30036,
+   "indizes": 1776,
+   "rough": 0.45,
+   "metal": 0.42
+  },
+  {
+   "name": "AIR_Pedals",
+   "gruppe": "pedale",
+   "rolle": "cockpit",
+   "ecke0": 10454,
+   "ecken": 984,
+   "index0": 31812,
+   "indizes": 2664,
+   "rough": 0.42,
+   "metal": 0.68
+  }
+ ]
+}

@@ -1,0 +1,4 @@
+BMW M4 GT3 (WIP) (bmwm4gt3)
+Quelle: Downloads-Archiv (BMW M4 GT3 Prototype, Adobe Substance 3D Stager)
+Lizenz: Quelle / Lizenz vor Veröffentlichung prüfen (siehe LIZENZ.txt)
+Konvertiert mit tools/import_downloads_gt3.py

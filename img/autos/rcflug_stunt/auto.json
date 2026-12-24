@@ -1,464 +1,473 @@
 {
- "name": "Extra 330SC 3D-Kunstflug RC",
- "kennung": "rcflug_stunt",
- "quelle": "Eigenbau in Blender 5.3 (tools/blender_rcflug_stunt.py)",
- "lizenz": "AGPL-3.0 (eigenes OmegaSim-Modell, siehe LIZENZ.txt)",
- "koordinaten": "m; +x links, +y oben, +z vorn",
- "ecken": 5639,
- "indizes": 16308,
- "indexAb": 180448,
- "schritt": 32,
- "teile": [
-  {
-   "name": "Rumpf",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "stunt_rumpf.webp",
-   "ecke0": 0,
-   "ecken": 328,
-   "index0": 0,
-   "indizes": 1512
-  },
-  {
-   "name": "Motor_Cockpit",
-   "rolle": "anbau",
-   "gruppe": "auto",
-   "tex": "stunt_metall.webp",
-   "ecke0": 328,
-   "ecken": 1316,
-   "index0": 1512,
-   "indizes": 3048
-  },
-  {
-   "name": "Steuerknueppel",
-   "rolle": "anbau",
-   "gruppe": "auto",
-   "tex": "stunt_metall.webp",
-   "ecke0": 1644,
-   "ecken": 50,
-   "index0": 4560,
-   "indizes": 144,
-   "knueppel": true,
-   "pivot": [
-    0.0,
-    0.46,
-    0.45
-   ]
-  },
-  {
-   "name": "Kabine",
-   "rolle": "glas",
-   "gruppe": "auto",
-   "tex": "stunt_glas.webp",
-   "ecke0": 1694,
-   "ecken": 360,
-   "index0": 4704,
-   "indizes": 540,
-   "canopy": true,
-   "canopyWeg": [
-    0.0,
-    0.04,
-    -0.4
-   ]
-  },
-  {
-   "name": "Flaeche links",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "stunt_fluegel.webp",
-   "ecke0": 2054,
-   "ecken": 234,
-   "index0": 5244,
-   "indizes": 648
-  },
-  {
-   "name": "Querruder links",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "stunt_fluegel.webp",
-   "ecke0": 2288,
-   "ecken": 86,
-   "index0": 5892,
-   "indizes": 216,
-   "ruder": "quer",
-   "scharnier": [
-    [
-     0.7084,
-     0.08,
-     -0.1981
-    ],
-    [
-     4.5172,
-     0.08,
-     -0.1682
-    ]
-   ]
-  },
-  {
-   "name": "Flaeche rechts",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "stunt_fluegel.webp",
-   "ecke0": 2374,
-   "ecken": 234,
-   "index0": 6108,
-   "indizes": 648
-  },
-  {
-   "name": "Querruder rechts",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "stunt_fluegel.webp",
-   "ecke0": 2608,
-   "ecken": 86,
-   "index0": 6756,
-   "indizes": 216,
-   "ruder": "quer",
-   "scharnier": [
-    [
-     -4.5172,
-     0.08,
-     -0.1682
-    ],
-    [
-     -0.7084,
-     0.08,
-     -0.1981
-    ]
-   ]
-  },
-  {
-   "name": "Hoehenleitwerk",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "stunt_fluegel.webp",
-   "ecke0": 2694,
-   "ecken": 149,
-   "index0": 6972,
-   "indizes": 540
-  },
-  {
-   "name": "Hoehenruder",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "stunt_fluegel.webp",
-   "ecke0": 2843,
-   "ecken": 149,
-   "index0": 7512,
-   "indizes": 540,
-   "ruder": "hoehe",
-   "scharnier": [
-    [
-     0.0,
-     0.18,
-     -3.55
-    ],
-    [
-     1.0,
-     0.18,
-     -3.55
-    ]
-   ]
-  },
-  {
-   "name": "Seitenleitwerk",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "stunt_fluegel.webp",
-   "ecke0": 2992,
-   "ecken": 191,
-   "index0": 8052,
-   "indizes": 480
-  },
-  {
-   "name": "Seitenruder",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "stunt_fluegel.webp",
-   "ecke0": 3183,
-   "ecken": 129,
-   "index0": 8532,
-   "indizes": 480,
-   "ruder": "seite",
-   "scharnier": [
-    [
-     0.0,
-     0.28,
-     -3.45
-    ],
-    [
-     0.0,
-     2.15,
-     -4.05
-    ]
-   ]
-  },
-  {
-   "name": "Spinner",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "stunt_metall.webp",
-   "ecke0": 3312,
-   "ecken": 384,
-   "index0": 9012,
-   "indizes": 1152,
-   "prop": true,
-   "spinner": true
-  },
-  {
-   "name": "Propeller",
-   "rolle": "anbau",
-   "gruppe": "auto",
-   "tex": "stunt_metall.webp",
-   "ecke0": 3696,
-   "ecken": 466,
-   "index0": 10164,
-   "indizes": 1680,
-   "prop": true,
-   "blatt": true
-  },
-  {
-   "name": "Propeller Scheibe",
-   "rolle": "rotordisk",
-   "gruppe": "auto",
-   "tex": "stunt_propdisk.webp",
-   "ecke0": 4162,
-   "ecken": 64,
-   "index0": 11844,
-   "indizes": 192,
-   "propDisk": true
-  },
-  {
-   "name": "Fahrwerk_Buegel",
-   "rolle": "anbau",
-   "gruppe": "auto",
-   "tex": "stunt_metall.webp",
-   "ecke0": 4226,
-   "ecken": 738,
-   "index0": 12036,
-   "indizes": 1680
-  },
-  {
-   "name": "Rad links Reifen",
-   "rolle": "anbau",
-   "gruppe": "auto",
-   "tex": "stunt_rad.webp",
-   "ecke0": 4964,
-   "ecken": 225,
-   "index0": 13716,
-   "indizes": 864,
-   "nabe": [
-    1.18,
-    -1.24,
-    0.96
-   ],
-   "radR": 0.28
-  },
-  {
-   "name": "Rad rechts Reifen",
-   "rolle": "anbau",
-   "gruppe": "auto",
-   "tex": "stunt_rad.webp",
-   "ecke0": 5189,
-   "ecken": 225,
-   "index0": 14580,
-   "indizes": 864,
-   "nabe": [
-    -1.18,
-    -1.24,
-    0.96
-   ],
-   "radR": 0.28
-  },
-  {
-   "name": "Spornrad Reifen",
-   "rolle": "anbau",
-   "gruppe": "auto",
-   "tex": "stunt_rad.webp",
-   "ecke0": 5414,
-   "ecken": 225,
-   "index0": 15444,
-   "indizes": 864,
-   "nabe": [
-    0.0,
-    -0.22,
-    -4.16
-   ],
-   "radR": 0.12
-  }
- ],
- "flugzeug": true,
- "flugTyp": "stunt",
- "prop": [
-  0.0,
-  0.14,
-  3.06
- ],
- "unten": -1.52,
- "fahrwerk": {
-  "haupt": [
-   1.18,
-   -1.52,
-   0.96
+  "name": "Extra 330SC 3D-Kunstflug RC",
+  "kennung": "rcflug_stunt",
+  "quelle": "Eigenbau in Blender 5.3 (tools/blender_rcflug_stunt.py)",
+  "lizenz": "AGPL-3.0 (eigenes OmegaSim-Modell, siehe LIZENZ.txt)",
+  "koordinaten": "m; +x links, +y oben, +z vorn",
+  "ecken": 5639,
+  "indizes": 16308,
+  "indexAb": 180448,
+  "schritt": 32,
+  "teile": [
+    {
+      "name": "Rumpf",
+      "rolle": "karosserie",
+      "gruppe": "auto",
+      "tex": "stunt_rumpf.webp",
+      "ecke0": 0,
+      "ecken": 328,
+      "index0": 0,
+      "indizes": 1512
+    },
+    {
+      "name": "Motor_Cockpit",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "stunt_metall.webp",
+      "ecke0": 328,
+      "ecken": 1316,
+      "index0": 1512,
+      "indizes": 3048
+    },
+    {
+      "name": "Steuerknueppel",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "stunt_metall.webp",
+      "ecke0": 1644,
+      "ecken": 50,
+      "index0": 4560,
+      "indizes": 144,
+      "knueppel": true,
+      "pivot": [
+        0.0,
+        0.46,
+        0.45
+      ]
+    },
+    {
+      "name": "Kabine",
+      "rolle": "glas",
+      "gruppe": "auto",
+      "tex": "stunt_glas.webp",
+      "ecke0": 1694,
+      "ecken": 360,
+      "index0": 4704,
+      "indizes": 540,
+      "canopy": true,
+      "canopyWeg": [
+        0.0,
+        0.04,
+        -0.4
+      ]
+    },
+    {
+      "name": "Flaeche links",
+      "rolle": "karosserie",
+      "gruppe": "auto",
+      "tex": "stunt_fluegel.webp",
+      "ecke0": 2054,
+      "ecken": 234,
+      "index0": 5244,
+      "indizes": 648
+    },
+    {
+      "name": "Querruder links",
+      "rolle": "karosserie",
+      "gruppe": "auto",
+      "tex": "stunt_fluegel.webp",
+      "ecke0": 2288,
+      "ecken": 86,
+      "index0": 5892,
+      "indizes": 216,
+      "ruder": "quer",
+      "scharnier": [
+        [
+          0.7084,
+          0.08,
+          -0.1981
+        ],
+        [
+          4.5172,
+          0.08,
+          -0.1682
+        ]
+      ]
+    },
+    {
+      "name": "Flaeche rechts",
+      "rolle": "karosserie",
+      "gruppe": "auto",
+      "tex": "stunt_fluegel.webp",
+      "ecke0": 2374,
+      "ecken": 234,
+      "index0": 6108,
+      "indizes": 648
+    },
+    {
+      "name": "Querruder rechts",
+      "rolle": "karosserie",
+      "gruppe": "auto",
+      "tex": "stunt_fluegel.webp",
+      "ecke0": 2608,
+      "ecken": 86,
+      "index0": 6756,
+      "indizes": 216,
+      "ruder": "quer",
+      "scharnier": [
+        [
+          -4.5172,
+          0.08,
+          -0.1682
+        ],
+        [
+          -0.7084,
+          0.08,
+          -0.1981
+        ]
+      ]
+    },
+    {
+      "name": "Hoehenleitwerk",
+      "rolle": "karosserie",
+      "gruppe": "auto",
+      "tex": "stunt_fluegel.webp",
+      "ecke0": 2694,
+      "ecken": 149,
+      "index0": 6972,
+      "indizes": 540
+    },
+    {
+      "name": "Hoehenruder",
+      "rolle": "karosserie",
+      "gruppe": "auto",
+      "tex": "stunt_fluegel.webp",
+      "ecke0": 2843,
+      "ecken": 149,
+      "index0": 7512,
+      "indizes": 540,
+      "ruder": "hoehe",
+      "scharnier": [
+        [
+          0.0,
+          0.18,
+          -3.55
+        ],
+        [
+          1.0,
+          0.18,
+          -3.55
+        ]
+      ]
+    },
+    {
+      "name": "Seitenleitwerk",
+      "rolle": "karosserie",
+      "gruppe": "auto",
+      "tex": "stunt_fluegel.webp",
+      "ecke0": 2992,
+      "ecken": 191,
+      "index0": 8052,
+      "indizes": 480
+    },
+    {
+      "name": "Seitenruder",
+      "rolle": "karosserie",
+      "gruppe": "auto",
+      "tex": "stunt_fluegel.webp",
+      "ecke0": 3183,
+      "ecken": 129,
+      "index0": 8532,
+      "indizes": 480,
+      "ruder": "seite",
+      "scharnier": [
+        [
+          0.0,
+          0.28,
+          -3.45
+        ],
+        [
+          0.0,
+          2.15,
+          -4.05
+        ]
+      ]
+    },
+    {
+      "name": "Spinner",
+      "rolle": "karosserie",
+      "gruppe": "auto",
+      "tex": "stunt_metall.webp",
+      "ecke0": 3312,
+      "ecken": 384,
+      "index0": 9012,
+      "indizes": 1152,
+      "prop": true,
+      "spinner": true
+    },
+    {
+      "name": "Propeller",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "stunt_metall.webp",
+      "ecke0": 3696,
+      "ecken": 466,
+      "index0": 10164,
+      "indizes": 1680,
+      "prop": true,
+      "blatt": true
+    },
+    {
+      "name": "Propeller Scheibe",
+      "rolle": "rotordisk",
+      "gruppe": "auto",
+      "tex": "stunt_propdisk.webp",
+      "ecke0": 4162,
+      "ecken": 64,
+      "index0": 11844,
+      "indizes": 192,
+      "propDisk": true
+    },
+    {
+      "name": "Fahrwerk_Buegel",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "stunt_metall.webp",
+      "ecke0": 4226,
+      "ecken": 738,
+      "index0": 12036,
+      "indizes": 1680
+    },
+    {
+      "name": "Rad links Reifen",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "stunt_rad.webp",
+      "ecke0": 4964,
+      "ecken": 225,
+      "index0": 13716,
+      "indizes": 864,
+      "nabe": [
+        1.18,
+        -1.24,
+        0.96
+      ],
+      "radR": 0.28
+    },
+    {
+      "name": "Rad rechts Reifen",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "stunt_rad.webp",
+      "ecke0": 5189,
+      "ecken": 225,
+      "index0": 14580,
+      "indizes": 864,
+      "nabe": [
+        -1.18,
+        -1.24,
+        0.96
+      ],
+      "radR": 0.28
+    },
+    {
+      "name": "Spornrad Reifen",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "stunt_rad.webp",
+      "ecke0": 5414,
+      "ecken": 225,
+      "index0": 15444,
+      "indizes": 864,
+      "nabe": [
+        0.0,
+        -0.22,
+        -4.16
+      ],
+      "radR": 0.12
+    }
   ],
-  "heck": [
-   0.0,
-   -0.34,
-   -4.16
-  ],
-  "rHaupt": 0.28,
-  "rHeck": 0.12,
-  "spitze": [
-   4.6,
-   0.12,
-   -0.04
-  ],
-  "propR": 1.38,
-  "oben": [
-   [
+  "flugzeug": true,
+  "flugTyp": "stunt",
+  "prop": [
     0.0,
-    1.05,
-    0.05
-   ],
-   [
+    0.14,
+    3.06
+  ],
+  "unten": -1.52,
+  "fahrwerk": {
+    "haupt": [
+      1.18,
+      -1.52,
+      0.96
+    ],
+    "heck": [
+      0.0,
+      -0.34,
+      -4.16
+    ],
+    "rHaupt": 0.28,
+    "rHeck": 0.12,
+    "spitze": [
+      4.6,
+      0.12,
+      -0.04
+    ],
+    "propR": 1.38,
+    "oben": [
+      [
+        0.0,
+        1.05,
+        0.05
+      ],
+      [
+        0.0,
+        2.2,
+        -4.15
+      ]
+    ]
+  },
+  "auspuff": [
+    [
+      0.28,
+      -0.44,
+      1.38
+    ],
+    [
+      -0.28,
+      -0.44,
+      1.38
+    ]
+  ],
+  "spitzen": [
+    [
+      4.6,
+      0.1,
+      -0.04
+    ],
+    [
+      -4.6,
+      0.1,
+      -0.04
+    ]
+  ],
+  "flugLichter": [
+    {
+      "art": "nav",
+      "pos": [
+        4.6,
+        0.1,
+        0.42
+      ],
+      "farbe": [
+        1.0,
+        0.1,
+        0.08
+      ],
+      "gr": 0.26
+    },
+    {
+      "art": "nav",
+      "pos": [
+        -4.6,
+        0.1,
+        0.42
+      ],
+      "farbe": [
+        0.1,
+        1.0,
+        0.26
+      ],
+      "gr": 0.26
+    },
+    {
+      "art": "strobe",
+      "pos": [
+        4.6,
+        0.1,
+        0.3
+      ],
+      "farbe": [
+        0.95,
+        0.98,
+        1.0
+      ],
+      "gr": 0.4
+    },
+    {
+      "art": "strobe",
+      "pos": [
+        -4.6,
+        0.1,
+        0.3
+      ],
+      "farbe": [
+        0.95,
+        0.98,
+        1.0
+      ],
+      "gr": 0.4
+    },
+    {
+      "art": "beacon",
+      "pos": [
+        0.0,
+        2.22,
+        -4.08
+      ],
+      "farbe": [
+        1.0,
+        0.1,
+        0.06
+      ],
+      "gr": 0.28
+    }
+  ],
+  "physik": {
+    "masse": 1.0,
+    "schwerpunktHoehe": 0.0,
+    "radstand": 4.01,
+    "a": 2.005,
+    "b": 2.005,
+    "vorderachse": 0.96,
+    "hinterachse": -4.16,
+    "laenge": 8.02,
+    "breite": 9.2,
+    "hoehe": 3.72,
+    "reifen": {
+      "vorn": {
+        "radius": 0.28,
+        "breite": 0.16,
+        "spur": 2.36,
+        "bodenfreiheit": 0.0
+      },
+      "hinten": {
+        "radius": 0.28,
+        "breite": 0.16,
+        "spur": 2.36,
+        "bodenfreiheit": 0.0
+      }
+    }
+  },
+  "steckbrief": {
+    "charakter": {
+      "de": "Aggressives 3D-Kunstflugzeug mit symmetrischem Mitteldecker-Profil, riesigen Rudern, Zweiblatt-Carbonpropeller und messerscharfer Rollrate.",
+      "en": "Aggressive 3D aerobatic plane with symmetrical mid-wing, oversized control surfaces, 2-blade carbon prop and blistering roll rate.",
+      "es": "Avión acrobático 3D con ala media simétrica, superficies de control sobredimensionadas, hélice de carbono y alabeo extremo."
+    },
+    "motor": {
+      "de": "Zweizylinder-Boxer (RC-Benziner)",
+      "en": "Twin-cylinder boxer (RC gas)",
+      "es": "Bóxer bicilíndrico (gasolina RC)"
+    }
+  },
+  "vr_eye": [
     0.0,
-    2.2,
-    -4.15
-   ]
+    0.83,
+    -0.02
+  ],
+  "cockpitFov": 74,
+  "cockpitAusblenden": [
+    "Steuerknueppel"
   ]
- },
- "auspuff": [
-  [
-   0.28,
-   -0.44,
-   1.38
-  ],
-  [
-   -0.28,
-   -0.44,
-   1.38
-  ]
- ],
- "spitzen": [
-  [
-   4.6,
-   0.1,
-   -0.04
-  ],
-  [
-   -4.6,
-   0.1,
-   -0.04
-  ]
- ],
- "flugLichter": [
-  {
-   "art": "nav",
-   "pos": [
-    4.6,
-    0.1,
-    0.42
-   ],
-   "farbe": [
-    1.0,
-    0.1,
-    0.08
-   ],
-   "gr": 0.26
-  },
-  {
-   "art": "nav",
-   "pos": [
-    -4.6,
-    0.1,
-    0.42
-   ],
-   "farbe": [
-    0.1,
-    1.0,
-    0.26
-   ],
-   "gr": 0.26
-  },
-  {
-   "art": "strobe",
-   "pos": [
-    4.6,
-    0.1,
-    0.3
-   ],
-   "farbe": [
-    0.95,
-    0.98,
-    1.0
-   ],
-   "gr": 0.4
-  },
-  {
-   "art": "strobe",
-   "pos": [
-    -4.6,
-    0.1,
-    0.3
-   ],
-   "farbe": [
-    0.95,
-    0.98,
-    1.0
-   ],
-   "gr": 0.4
-  },
-  {
-   "art": "beacon",
-   "pos": [
-    0.0,
-    2.22,
-    -4.08
-   ],
-   "farbe": [
-    1.0,
-    0.1,
-    0.06
-   ],
-   "gr": 0.28
-  }
- ],
- "physik": {
-  "masse": 1.0,
-  "schwerpunktHoehe": 0.0,
-  "radstand": 4.01,
-  "a": 2.005,
-  "b": 2.005,
-  "vorderachse": 0.96,
-  "hinterachse": -4.16,
-  "laenge": 8.02,
-  "breite": 9.2,
-  "hoehe": 3.72,
-  "reifen": {
-   "vorn": {
-    "radius": 0.28,
-    "breite": 0.16,
-    "spur": 2.36,
-    "bodenfreiheit": 0.0
-   },
-   "hinten": {
-    "radius": 0.28,
-    "breite": 0.16,
-    "spur": 2.36,
-    "bodenfreiheit": 0.0
-   }
-  }
- },
- "steckbrief": {
-  "charakter": {
-   "de": "Aggressives 3D-Kunstflugzeug mit symmetrischem Mitteldecker-Profil, riesigen Rudern, Zweiblatt-Carbonpropeller und messerscharfer Rollrate.",
-   "en": "Aggressive 3D aerobatic plane with symmetrical mid-wing, oversized control surfaces, 2-blade carbon prop and blistering roll rate.",
-   "es": "Avión acrobático 3D con ala media simétrica, superficies de control sobredimensionadas, hélice de carbono y alabeo extremo."
-  },
-  "motor": {
-   "de": "Zweizylinder-Boxer (RC-Benziner)",
-   "en": "Twin-cylinder boxer (RC gas)",
-   "es": "Bóxer bicilíndrico (gasolina RC)"
-  }
- }
 }

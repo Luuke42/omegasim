@@ -1,136 +1,195 @@
 {
- "version": 1,
- "style": "gt",
- "atlas": "img/autos/vr_cockpit_atlas.webp",
- "atlas_n": "img/autos/vr_cockpit_atlas_n.webp",
- "vr_eye": [
-  0.2798,
-  0.9024,
-  -0.0058
- ],
- "hide_old_interior": true,
- "lenkrad": {
-  "pivot": [
-   0.2798,
-   0.7263,
-   0.5942
+  "quelle": "speed-dreams/sc-boxer-96",
+  "stil": "sd_native",
+  "hide_old_interior": false,
+  "schritt": 32,
+  "ecken": 1370,
+  "indizes": 6069,
+  "indexAb": 43840,
+  "atlas": "img/autos/carson96/sd_int_metal.webp",
+  "vr_eye": [
+    0.34,
+    0.89,
+    0.13
   ],
-  "tilt_deg": 20.0
- },
- "ecken": 3988,
- "indizes": 10392,
- "indexAb": 127616,
- "schritt": 32,
- "teile": [
-  {
-   "name": "INT_VR_Dash",
-   "gruppe": "cockpit",
-   "rolle": "cockpit",
-   "ecke0": 0,
-   "ecken": 288,
-   "index0": 0,
-   "indizes": 972,
-   "rough": 0.36,
-   "metal": 0.16
+  "lenkrad": {
+    "pivot": [
+      0.34,
+      0.55,
+      0.71
+    ],
+    "tilt_deg": 12.0,
+    "faktor": 2.6
   },
-  {
-   "name": "INT_VR_Console",
-   "gruppe": "cockpit",
-   "rolle": "cockpit",
-   "ecke0": 288,
-   "ecken": 192,
-   "index0": 972,
-   "indizes": 648,
-   "rough": 0.45,
-   "metal": 0.14
+  "spiegel": {
+    "L": {
+      "pos": [
+        0.856,
+        0.822,
+        0.184
+      ],
+      "yaw": 14.0
+    },
+    "R": {
+      "pos": [
+        -0.856,
+        0.822,
+        0.184
+      ],
+      "yaw": -14.0
+    },
+    "M": {
+      "pos": [
+        0.0,
+        1.265,
+        -2.141
+      ],
+      "yaw": 0.0
+    }
   },
-  {
-   "name": "INT_VR_Gauges",
-   "gruppe": "cockpit",
-   "rolle": "cockpit_emissive",
-   "ecke0": 480,
-   "ecken": 48,
-   "index0": 1620,
-   "indizes": 72,
-   "rough": 0.18,
-   "metal": 0.05
-  },
-  {
-   "name": "INT_VR_ShiftLED",
-   "gruppe": "cockpit",
-   "rolle": "cockpit_shift",
-   "ecke0": 528,
-   "ecken": 24,
-   "index0": 1692,
-   "indizes": 36,
-   "rough": 0.12,
-   "metal": 0.0
-  },
-  {
-   "name": "INT_VR_Controls",
-   "gruppe": "cockpit",
-   "rolle": "cockpit",
-   "ecke0": 552,
-   "ecken": 344,
-   "index0": 1728,
-   "indizes": 792,
-   "rough": 0.28,
-   "metal": 0.78
-  },
-  {
-   "name": "INT_VR_Seats",
-   "gruppe": "cockpit",
-   "rolle": "cockpit",
-   "ecke0": 896,
-   "ecken": 788,
-   "index0": 2520,
-   "indizes": 2028,
-   "rough": 0.76,
-   "metal": 0.05
-  },
-  {
-   "name": "INT_VR_Harness",
-   "gruppe": "cockpit",
-   "rolle": "cockpit",
-   "ecke0": 1684,
-   "ecken": 202,
-   "index0": 4548,
-   "indizes": 360,
-   "rough": 0.82,
-   "metal": 0.1
-  },
-  {
-   "name": "INT_VR_RollCage",
-   "gruppe": "cockpit",
-   "rolle": "cockpit",
-   "ecke0": 1886,
-   "ecken": 600,
-   "index0": 4908,
-   "indizes": 1152,
-   "rough": 0.34,
-   "metal": 0.72
-  },
-  {
-   "name": "INT_VR_Cabin",
-   "gruppe": "cockpit",
-   "rolle": "cockpit",
-   "ecke0": 2486,
-   "ecken": 820,
-   "index0": 6060,
-   "indizes": 1584,
-   "rough": 0.86,
-   "metal": 0.04
-  },
-  {
-   "name": "INT_VR_SteerWheel",
-   "gruppe": "lenkrad",
-   "rolle": "cockpit",
-   "ecke0": 3306,
-   "ecken": 682,
-   "index0": 7644,
-   "indizes": 2748,
-   "rough": 0.72,
-   "metal": 0.18
-  }
- ]
+  "teile": [
+    {
+      "name": "INTRUBBER_s_5",
+      "rolle": "cockpit",
+      "gruppe": "fest",
+      "tex": "sd_int_sc-boxer-96.webp",
+      "rough": 0.62,
+      "ecke0": 0,
+      "ecken": 193,
+      "index0": 0,
+      "indizes": 633
+    },
+    {
+      "name": "DASH_s_1",
+      "rolle": "cockpit",
+      "gruppe": "fest",
+      "tex": "sc-carson-96-int.webp",
+      "rough": 0.62,
+      "ecke0": 193,
+      "ecken": 103,
+      "index0": 633,
+      "indizes": 462
+    },
+    {
+      "name": "SEATS_s_9",
+      "rolle": "cockpit",
+      "gruppe": "fest",
+      "tex": "sc-carson-96-int.webp",
+      "rough": 0.62,
+      "ecke0": 296,
+      "ecken": 216,
+      "index0": 1095,
+      "indizes": 696
+    },
+    {
+      "name": "BLAH_s_0",
+      "rolle": "lenkrad",
+      "gruppe": "lenkrad",
+      "tex": "sc-carson-96-int.webp",
+      "rough": 0.72,
+      "ecke0": 512,
+      "ecken": 546,
+      "index0": 1791,
+      "indizes": 3162
+    },
+    {
+      "name": "LFORE_s_0",
+      "rolle": "lenkrad",
+      "gruppe": "lenkrad",
+      "tex": "sd_int_driver.webp",
+      "rough": 0.72,
+      "ecke0": 1058,
+      "ecken": 9,
+      "index0": 4953,
+      "indizes": 27
+    },
+    {
+      "name": "RFORE_s_0",
+      "rolle": "lenkrad",
+      "gruppe": "lenkrad",
+      "tex": "sd_int_driver.webp",
+      "rough": 0.72,
+      "ecke0": 1067,
+      "ecken": 9,
+      "index0": 4980,
+      "indizes": 27
+    },
+    {
+      "name": "LUPPER_s_0",
+      "rolle": "lenkrad",
+      "gruppe": "lenkrad",
+      "tex": "sd_int_driver.webp",
+      "rough": 0.72,
+      "ecke0": 1076,
+      "ecken": 9,
+      "index0": 5007,
+      "indizes": 36
+    },
+    {
+      "name": "RUPPER_s_0",
+      "rolle": "lenkrad",
+      "gruppe": "lenkrad",
+      "tex": "sd_int_driver.webp",
+      "rough": 0.72,
+      "ecke0": 1085,
+      "ecken": 9,
+      "index0": 5043,
+      "indizes": 36
+    },
+    {
+      "name": "GLOVE1_s_5",
+      "rolle": "lenkrad",
+      "gruppe": "lenkrad",
+      "tex": "sd_int_driver.webp",
+      "rough": 0.72,
+      "ecke0": 1094,
+      "ecken": 108,
+      "index0": 5079,
+      "indizes": 354
+    },
+    {
+      "name": "GLOVE2_s_5",
+      "rolle": "lenkrad",
+      "gruppe": "lenkrad",
+      "tex": "sd_int_driver.webp",
+      "rough": 0.72,
+      "ecke0": 1202,
+      "ecken": 156,
+      "index0": 5433,
+      "indizes": 618
+    },
+    {
+      "name": "SD_Spiegel_L",
+      "rolle": "spiegel_l",
+      "gruppe": "fest",
+      "tex": "sd_int_metal.webp",
+      "rough": 0.05,
+      "ecke0": 1358,
+      "ecken": 4,
+      "index0": 6051,
+      "indizes": 6
+    },
+    {
+      "name": "SD_Spiegel_R",
+      "rolle": "spiegel_r",
+      "gruppe": "fest",
+      "tex": "sd_int_metal.webp",
+      "rough": 0.05,
+      "ecke0": 1362,
+      "ecken": 4,
+      "index0": 6057,
+      "indizes": 6
+    },
+    {
+      "name": "SD_Spiegel_M",
+      "rolle": "spiegel_m",
+      "gruppe": "fest",
+      "tex": "sd_int_metal.webp",
+      "rough": 0.05,
+      "ecke0": 1366,
+      "ecken": 4,
+      "index0": 6063,
+      "indizes": 6
+    }
+  ]
 }

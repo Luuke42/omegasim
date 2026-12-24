@@ -1,0 +1,1242 @@
+{
+ "ecken": 54420,
+ "indizes": 183507,
+ "indexAb": 761880,
+ "teile": [
+  {
+   "name": "Body-Black_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_body.webp",
+   "ecke0": 0,
+   "ecken": 278,
+   "index0": 0,
+   "indizes": 654
+  },
+  {
+   "name": "Body-Body_n3d",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_body.webp",
+   "ecke0": 278,
+   "ecken": 4059,
+   "index0": 654,
+   "indizes": 11151
+  },
+  {
+   "name": "Body-Clamp_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_body.webp",
+   "ecke0": 4337,
+   "ecken": 250,
+   "index0": 11805,
+   "indizes": 720
+  },
+  {
+   "name": "Body-DoorHandle_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_body.webp",
+   "ecke0": 4587,
+   "ecken": 125,
+   "index0": 12525,
+   "indizes": 483
+  },
+  {
+   "name": "Body-Endplate_n3d",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_body.webp",
+   "ecke0": 4712,
+   "ecken": 484,
+   "index0": 13008,
+   "indizes": 1089
+  },
+  {
+   "name": "Body-Exhaust_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_body.webp",
+   "ecke0": 5196,
+   "ecken": 229,
+   "index0": 14097,
+   "indizes": 870
+  },
+  {
+   "name": "Body-FrontLatch_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_body.webp",
+   "ecke0": 5425,
+   "ecken": 260,
+   "index0": 14967,
+   "indizes": 645
+  },
+  {
+   "name": "Body-FuelFiller_n3d",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_body.webp",
+   "ecke0": 5685,
+   "ecken": 90,
+   "index0": 15612,
+   "indizes": 318
+  },
+  {
+   "name": "Body-Grill_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_body.webp",
+   "ecke0": 5775,
+   "ecken": 45,
+   "index0": 15930,
+   "indizes": 192
+  },
+  {
+   "name": "Body-HoodPin_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_body.webp",
+   "ecke0": 5820,
+   "ecken": 463,
+   "index0": 16122,
+   "indizes": 1410
+  },
+  {
+   "name": "Body-Jack_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_body.webp",
+   "ecke0": 6283,
+   "ecken": 138,
+   "index0": 17532,
+   "indizes": 366
+  },
+  {
+   "name": "Body-JackBlue_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_body.webp",
+   "ecke0": 6421,
+   "ecken": 63,
+   "index0": 17898,
+   "indizes": 264
+  },
+  {
+   "name": "Body-Mirror_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_body.webp",
+   "ecke0": 6484,
+   "ecken": 477,
+   "index0": 18162,
+   "indizes": 684
+  },
+  {
+   "name": "Body-RearBumperLatch_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_body.webp",
+   "ecke0": 6961,
+   "ecken": 348,
+   "index0": 18846,
+   "indizes": 882
+  },
+  {
+   "name": "Body-Roof_n3d",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_body.webp",
+   "ecke0": 7309,
+   "ecken": 277,
+   "index0": 19728,
+   "indizes": 1047
+  },
+  {
+   "name": "Body-RoofEdge_n3d",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_body.webp",
+   "ecke0": 7586,
+   "ecken": 128,
+   "index0": 20775,
+   "indizes": 354
+  },
+  {
+   "name": "Body-Wing_n3d",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_body.webp",
+   "ecke0": 7714,
+   "ecken": 86,
+   "index0": 21129,
+   "indizes": 354
+  },
+  {
+   "name": "Body-WingGooseNeck_n3d",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_body.webp",
+   "ecke0": 7800,
+   "ecken": 399,
+   "index0": 21483,
+   "indizes": 1113
+  },
+  {
+   "name": "Body-WingMirror_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_body.webp",
+   "ecke0": 8199,
+   "ecken": 355,
+   "index0": 22596,
+   "indizes": 990
+  },
+  {
+   "name": "Body-WingMount_n3d",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_body.webp",
+   "ecke0": 8554,
+   "ecken": 99,
+   "index0": 23586,
+   "indizes": 225
+  },
+  {
+   "name": "Floor-DiffuserBrace_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_floor.webp",
+   "ecke0": 8653,
+   "ecken": 233,
+   "index0": 23811,
+   "indizes": 675
+  },
+  {
+   "name": "Floor-DiffuserMount_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_floor.webp",
+   "ecke0": 8886,
+   "ecken": 57,
+   "index0": 24486,
+   "indizes": 111
+  },
+  {
+   "name": "Floor-DiffuserStructure_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_floor.webp",
+   "ecke0": 8943,
+   "ecken": 522,
+   "index0": 24597,
+   "indizes": 1125
+  },
+  {
+   "name": "Floor-Floor_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_floor.webp",
+   "ecke0": 9465,
+   "ecken": 1136,
+   "index0": 25722,
+   "indizes": 2538
+  },
+  {
+   "name": "Floor-TowStrap_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_floor.webp",
+   "ecke0": 10601,
+   "ecken": 79,
+   "index0": 28260,
+   "indizes": 396
+  },
+  {
+   "name": "Glass-Black_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_glass.webp",
+   "ecke0": 10680,
+   "ecken": 176,
+   "index0": 28656,
+   "indizes": 432
+  },
+  {
+   "name": "Glass-FogLight Mirror_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_glass.webp",
+   "ecke0": 10856,
+   "ecken": 186,
+   "index0": 29088,
+   "indizes": 225
+  },
+  {
+   "name": "Glass-FogLight_n3d",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_glass.webp",
+   "ecke0": 11042,
+   "ecken": 924,
+   "index0": 29313,
+   "indizes": 3708
+  },
+  {
+   "name": "Glass-FogLightGlass_n3d",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_glass.webp",
+   "ecke0": 11966,
+   "ecken": 56,
+   "index0": 33021,
+   "indizes": 156
+  },
+  {
+   "name": "Glass-HeadLightCovers_n3d",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_glass.webp",
+   "ecke0": 12022,
+   "ecken": 696,
+   "index0": 33177,
+   "indizes": 3405
+  },
+  {
+   "name": "Glass-HeadLightGlass_n3d",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_glass.webp",
+   "ecke0": 12718,
+   "ecken": 2579,
+   "index0": 36582,
+   "indizes": 9675
+  },
+  {
+   "name": "Glass-HeadLights_n3d",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_glass.webp",
+   "ecke0": 15297,
+   "ecken": 1364,
+   "index0": 46257,
+   "indizes": 6663
+  },
+  {
+   "name": "Glass-HeadLightSocket_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_glass.webp",
+   "ecke0": 16661,
+   "ecken": 432,
+   "index0": 52920,
+   "indizes": 1113
+  },
+  {
+   "name": "Glass-RearWindow_n3d",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_glass.webp",
+   "ecke0": 17093,
+   "ecken": 1449,
+   "index0": 54033,
+   "indizes": 6684
+  },
+  {
+   "name": "Glass-RearWindowVents_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_glass.webp",
+   "ecke0": 18542,
+   "ecken": 318,
+   "index0": 60717,
+   "indizes": 708
+  },
+  {
+   "name": "Glass-ReverseLight_n3d",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_glass.webp",
+   "ecke0": 18860,
+   "ecken": 876,
+   "index0": 61425,
+   "indizes": 4320
+  },
+  {
+   "name": "Glass-SideWindow_n3d",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_glass.webp",
+   "ecke0": 19736,
+   "ecken": 1569,
+   "index0": 65745,
+   "indizes": 6042
+  },
+  {
+   "name": "Glass-SideWindowMount_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_glass.webp",
+   "ecke0": 21305,
+   "ecken": 192,
+   "index0": 71787,
+   "indizes": 546
+  },
+  {
+   "name": "Glass-SideWindowRear_n3d",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_glass.webp",
+   "ecke0": 21497,
+   "ecken": 1394,
+   "index0": 72333,
+   "indizes": 5157
+  },
+  {
+   "name": "Glass-SideWindowSurround_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_glass.webp",
+   "ecke0": 22891,
+   "ecken": 175,
+   "index0": 77490,
+   "indizes": 588
+  },
+  {
+   "name": "Glass-TailLight_n3d",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_glass.webp",
+   "ecke0": 23066,
+   "ecken": 683,
+   "index0": 78078,
+   "indizes": 2364
+  },
+  {
+   "name": "Glass-TailLightCenter_n3d",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_glass.webp",
+   "ecke0": 23749,
+   "ecken": 940,
+   "index0": 80442,
+   "indizes": 4017
+  },
+  {
+   "name": "Glass-TailLightCenterCover_n3d",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_glass.webp",
+   "ecke0": 24689,
+   "ecken": 1054,
+   "index0": 84459,
+   "indizes": 5412
+  },
+  {
+   "name": "Glass-TailLightRightCover_n3d",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_glass.webp",
+   "ecke0": 25743,
+   "ecken": 1641,
+   "index0": 89871,
+   "indizes": 7095
+  },
+  {
+   "name": "Glass-Windshield_n3d",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_glass.webp",
+   "ecke0": 27384,
+   "ecken": 1168,
+   "index0": 96966,
+   "indizes": 5424
+  },
+  {
+   "name": "Inside-BlackPaint_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_inside.webp",
+   "ecke0": 28552,
+   "ecken": 224,
+   "index0": 102390,
+   "indizes": 363
+  },
+  {
+   "name": "Inside-BlackPlastic_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_inside.webp",
+   "ecke0": 28776,
+   "ecken": 210,
+   "index0": 102753,
+   "indizes": 693
+  },
+  {
+   "name": "Inside-BlueAnodize_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_inside.webp",
+   "ecke0": 28986,
+   "ecken": 199,
+   "index0": 103446,
+   "indizes": 432
+  },
+  {
+   "name": "Inside-CarbonFiber_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_inside.webp",
+   "ecke0": 29185,
+   "ecken": 302,
+   "index0": 103878,
+   "indizes": 1044
+  },
+  {
+   "name": "Inside-ColumnAluminum_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_inside.webp",
+   "ecke0": 29487,
+   "ecken": 137,
+   "index0": 104922,
+   "indizes": 291
+  },
+  {
+   "name": "Inside-ColumnBlackPaint_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_inside.webp",
+   "ecke0": 29624,
+   "ecken": 257,
+   "index0": 105213,
+   "indizes": 369
+  },
+  {
+   "name": "Inside-ColumnSteel_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_inside.webp",
+   "ecke0": 29881,
+   "ecken": 122,
+   "index0": 105582,
+   "indizes": 246
+  },
+  {
+   "name": "Inside-ColumnTitanium_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_inside.webp",
+   "ecke0": 30003,
+   "ecken": 131,
+   "index0": 105828,
+   "indizes": 588
+  },
+  {
+   "name": "Inside-NetNylon_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_inside.webp",
+   "ecke0": 30134,
+   "ecken": 268,
+   "index0": 106416,
+   "indizes": 486
+  },
+  {
+   "name": "Inside-NetRedAnodized_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_inside.webp",
+   "ecke0": 30402,
+   "ecken": 122,
+   "index0": 106902,
+   "indizes": 312
+  },
+  {
+   "name": "Inside-NetSteel_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_inside.webp",
+   "ecke0": 30524,
+   "ecken": 63,
+   "index0": 107214,
+   "indizes": 141
+  },
+  {
+   "name": "Inside-RedPaint_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_inside.webp",
+   "ecke0": 30587,
+   "ecken": 78,
+   "index0": 107355,
+   "indizes": 237
+  },
+  {
+   "name": "Inside-Rubber_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_inside.webp",
+   "ecke0": 30665,
+   "ecken": 109,
+   "index0": 107592,
+   "indizes": 297
+  },
+  {
+   "name": "Inside-SeatAlcantara_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_inside.webp",
+   "ecke0": 30774,
+   "ecken": 176,
+   "index0": 107889,
+   "indizes": 591
+  },
+  {
+   "name": "Inside-SeatAluminum_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_inside.webp",
+   "ecke0": 30950,
+   "ecken": 101,
+   "index0": 108480,
+   "indizes": 195
+  },
+  {
+   "name": "Inside-SeatBel-Nylon_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_inside.webp",
+   "ecke0": 31051,
+   "ecken": 145,
+   "index0": 108675,
+   "indizes": 285
+  },
+  {
+   "name": "Inside-SeatBeltBlackPaint_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_inside.webp",
+   "ecke0": 31196,
+   "ecken": 188,
+   "index0": 108960,
+   "indizes": 423
+  },
+  {
+   "name": "Inside-SeatBeltSteel_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_inside.webp",
+   "ecke0": 31384,
+   "ecken": 209,
+   "index0": 109383,
+   "indizes": 333
+  },
+  {
+   "name": "Inside-SeatBlackHole_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_inside.webp",
+   "ecke0": 31593,
+   "ecken": 239,
+   "index0": 109716,
+   "indizes": 1008
+  },
+  {
+   "name": "Inside-SeatBlackPaint_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_inside.webp",
+   "ecke0": 31832,
+   "ecken": 163,
+   "index0": 110724,
+   "indizes": 369
+  },
+  {
+   "name": "Inside-SeatBlackPlastic_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_inside.webp",
+   "ecke0": 31995,
+   "ecken": 111,
+   "index0": 111093,
+   "indizes": 363
+  },
+  {
+   "name": "Inside-SeatCarbonFiber_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_inside.webp",
+   "ecke0": 32106,
+   "ecken": 76,
+   "index0": 111456,
+   "indizes": 234
+  },
+  {
+   "name": "Inside-SeatFabric_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_inside.webp",
+   "ecke0": 32182,
+   "ecken": 50,
+   "index0": 111690,
+   "indizes": 129
+  },
+  {
+   "name": "Inside-SeatNylon_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_inside.webp",
+   "ecke0": 32232,
+   "ecken": 119,
+   "index0": 111819,
+   "indizes": 348
+  },
+  {
+   "name": "Inside-Steel_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_inside.webp",
+   "ecke0": 32351,
+   "ecken": 267,
+   "index0": 112167,
+   "indizes": 684
+  },
+  {
+   "name": "Inside-SteeringWheelAlcantara_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_inside.webp",
+   "ecke0": 32618,
+   "ecken": 101,
+   "index0": 112851,
+   "indizes": 411
+  },
+  {
+   "name": "Inside-SteeringWheelBlackPaint_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_inside.webp",
+   "ecke0": 32719,
+   "ecken": 158,
+   "index0": 113262,
+   "indizes": 402
+  },
+  {
+   "name": "Inside-SteeringWheelBlackPlastic_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_inside.webp",
+   "ecke0": 32877,
+   "ecken": 353,
+   "index0": 113664,
+   "indizes": 831
+  },
+  {
+   "name": "Inside-SteeringWheelBluePlastic_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_inside.webp",
+   "ecke0": 33230,
+   "ecken": 178,
+   "index0": 114495,
+   "indizes": 837
+  },
+  {
+   "name": "Inside-SteeringWheelCarbonFiber_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_inside.webp",
+   "ecke0": 33408,
+   "ecken": 278,
+   "index0": 115332,
+   "indizes": 552
+  },
+  {
+   "name": "Inside-SteeringWheelGoldPaint_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_inside.webp",
+   "ecke0": 33686,
+   "ecken": 99,
+   "index0": 115884,
+   "indizes": 201
+  },
+  {
+   "name": "Inside-SteeringWheelGreenPlastic_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_inside.webp",
+   "ecke0": 33785,
+   "ecken": 306,
+   "index0": 116085,
+   "indizes": 774
+  },
+  {
+   "name": "Inside-SteeringWheelOrangePlastic_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_inside.webp",
+   "ecke0": 34091,
+   "ecken": 90,
+   "index0": 116859,
+   "indizes": 420
+  },
+  {
+   "name": "Inside-SteeringWheelPinkPlastic_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_inside.webp",
+   "ecke0": 34181,
+   "ecken": 238,
+   "index0": 117279,
+   "indizes": 351
+  },
+  {
+   "name": "Inside-SteeringWheelRedAnodized_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_inside.webp",
+   "ecke0": 34419,
+   "ecken": 110,
+   "index0": 117630,
+   "indizes": 282
+  },
+  {
+   "name": "Inside-SteeringWheelRedPlastic_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_inside.webp",
+   "ecke0": 34529,
+   "ecken": 89,
+   "index0": 117912,
+   "indizes": 420
+  },
+  {
+   "name": "Inside-SteeringWheelSteel_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_inside.webp",
+   "ecke0": 34618,
+   "ecken": 128,
+   "index0": 118332,
+   "indizes": 642
+  },
+  {
+   "name": "Inside-SteeringWheelTitanium_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_inside.webp",
+   "ecke0": 34746,
+   "ecken": 58,
+   "index0": 118974,
+   "indizes": 126
+  },
+  {
+   "name": "Inside-SteeringWheelWhitePlastic_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_inside.webp",
+   "ecke0": 34804,
+   "ecken": 43,
+   "index0": 119100,
+   "indizes": 171
+  },
+  {
+   "name": "Inside-SteeringWheelYellowPlastic_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_inside.webp",
+   "ecke0": 34847,
+   "ecken": 75,
+   "index0": 119271,
+   "indizes": 114
+  },
+  {
+   "name": "Interior-Blackbox_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_interior.webp",
+   "ecke0": 34922,
+   "ecken": 91,
+   "index0": 119385,
+   "indizes": 153
+  },
+  {
+   "name": "Interior-BlackBoxCap_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_interior.webp",
+   "ecke0": 35013,
+   "ecken": 96,
+   "index0": 119538,
+   "indizes": 252
+  },
+  {
+   "name": "Interior-BluePlastic_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_interior.webp",
+   "ecke0": 35109,
+   "ecken": 97,
+   "index0": 119790,
+   "indizes": 201
+  },
+  {
+   "name": "Interior-DashPanel_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_interior.webp",
+   "ecke0": 35206,
+   "ecken": 756,
+   "index0": 119991,
+   "indizes": 1437
+  },
+  {
+   "name": "Interior-FireExtinguisher-BlackPaint_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_interior.webp",
+   "ecke0": 35962,
+   "ecken": 51,
+   "index0": 121428,
+   "indizes": 201
+  },
+  {
+   "name": "Interior-FireExtinguisherMount-Steel_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_interior.webp",
+   "ecke0": 36013,
+   "ecken": 236,
+   "index0": 121629,
+   "indizes": 414
+  },
+  {
+   "name": "Interior-GaugePanel_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_interior.webp",
+   "ecke0": 36249,
+   "ecken": 61,
+   "index0": 122043,
+   "indizes": 153
+  },
+  {
+   "name": "Interior-Gauges_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_interior.webp",
+   "ecke0": 36310,
+   "ecken": 68,
+   "index0": 122196,
+   "indizes": 243
+  },
+  {
+   "name": "Interior-GrayPlastic_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_interior.webp",
+   "ecke0": 36378,
+   "ecken": 156,
+   "index0": 122439,
+   "indizes": 318
+  },
+  {
+   "name": "Interior-GreenPlastic_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_interior.webp",
+   "ecke0": 36534,
+   "ecken": 190,
+   "index0": 122757,
+   "indizes": 420
+  },
+  {
+   "name": "Interior-Interior_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_interior.webp",
+   "ecke0": 36724,
+   "ecken": 355,
+   "index0": 123177,
+   "indizes": 660
+  },
+  {
+   "name": "Interior-RedPlastic_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_interior.webp",
+   "ecke0": 37079,
+   "ecken": 106,
+   "index0": 123837,
+   "indizes": 240
+  },
+  {
+   "name": "Interior-RollCage_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_interior.webp",
+   "ecke0": 37185,
+   "ecken": 256,
+   "index0": 124077,
+   "indizes": 555
+  },
+  {
+   "name": "Interior-ShiftBoot_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_interior.webp",
+   "ecke0": 37441,
+   "ecken": 83,
+   "index0": 124632,
+   "indizes": 360
+  },
+  {
+   "name": "Interior-Shifter_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_interior.webp",
+   "ecke0": 37524,
+   "ecken": 158,
+   "index0": 124992,
+   "indizes": 264
+  },
+  {
+   "name": "Interior-WhitePlastic_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_interior.webp",
+   "ecke0": 37682,
+   "ecken": 65,
+   "index0": 125256,
+   "indizes": 147
+  },
+  {
+   "name": "Wheel_LF_BrakeDisc_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_wheel.webp",
+   "ecke0": 37747,
+   "ecken": 285,
+   "index0": 125403,
+   "indizes": 759
+  },
+  {
+   "name": "Wheel_LF_Caliper_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_wheel.webp",
+   "ecke0": 38032,
+   "ecken": 277,
+   "index0": 126162,
+   "indizes": 708
+  },
+  {
+   "name": "Wheel_LF_Hub_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_wheel.webp",
+   "ecke0": 38309,
+   "ecken": 98,
+   "index0": 126870,
+   "indizes": 393
+  },
+  {
+   "name": "Wheel_LR_BrakeDisc_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_wheel.webp",
+   "ecke0": 38407,
+   "ecken": 285,
+   "index0": 127263,
+   "indizes": 759
+  },
+  {
+   "name": "Wheel_LR_Caliper_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_wheel.webp",
+   "ecke0": 38692,
+   "ecken": 280,
+   "index0": 128022,
+   "indizes": 708
+  },
+  {
+   "name": "Wheel_LR_Hub_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_wheel.webp",
+   "ecke0": 38972,
+   "ecken": 100,
+   "index0": 128730,
+   "indizes": 393
+  },
+  {
+   "name": "Wheel_RF_BrakeDisc_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_wheel.webp",
+   "ecke0": 39072,
+   "ecken": 287,
+   "index0": 129123,
+   "indizes": 759
+  },
+  {
+   "name": "Wheel_RF_Caliper_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_wheel.webp",
+   "ecke0": 39359,
+   "ecken": 279,
+   "index0": 129882,
+   "indizes": 705
+  },
+  {
+   "name": "Wheel_RF_Hub_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_wheel.webp",
+   "ecke0": 39638,
+   "ecken": 97,
+   "index0": 130587,
+   "indizes": 396
+  },
+  {
+   "name": "Wheel_RR_BrakeDisc_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_wheel.webp",
+   "ecke0": 39735,
+   "ecken": 285,
+   "index0": 130983,
+   "indizes": 759
+  },
+  {
+   "name": "Wheel_RR_Caliper_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_wheel.webp",
+   "ecke0": 40020,
+   "ecken": 275,
+   "index0": 131742,
+   "indizes": 708
+  },
+  {
+   "name": "Wheel_RR_Hub_n3d",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_wheel.webp",
+   "ecke0": 40295,
+   "ecken": 99,
+   "index0": 132450,
+   "indizes": 396
+  },
+  {
+   "name": "Tire_LF_n3d",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_tire.webp",
+   "achse": "vorn",
+   "ecke0": 40394,
+   "ecken": 616,
+   "index0": 132846,
+   "indizes": 2580
+  },
+  {
+   "name": "Wheel_LF_ValveStem_n3d",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_wheel.webp",
+   "achse": "vorn",
+   "ecke0": 41010,
+   "ecken": 228,
+   "index0": 135426,
+   "indizes": 657
+  },
+  {
+   "name": "Wheel_LF_Wheel_n3d",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_wheel.webp",
+   "achse": "vorn",
+   "ecke0": 41238,
+   "ecken": 4891,
+   "index0": 136083,
+   "indizes": 18162
+  },
+  {
+   "name": "Wheel_LF_WheelNut_n3d",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_wheel.webp",
+   "achse": "vorn",
+   "ecke0": 46129,
+   "ecken": 1362,
+   "index0": 154245,
+   "indizes": 3927
+  },
+  {
+   "name": "Tire_LR_n3d",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_tire.webp",
+   "achse": "hinten",
+   "ecke0": 47491,
+   "ecken": 497,
+   "index0": 158172,
+   "indizes": 2580
+  },
+  {
+   "name": "Wheel_LR_ValveStem_n3d",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_wheel.webp",
+   "achse": "hinten",
+   "ecke0": 47988,
+   "ecken": 221,
+   "index0": 160752,
+   "indizes": 660
+  },
+  {
+   "name": "Wheel_LR_Wheel_n3d",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_wheel.webp",
+   "achse": "hinten",
+   "ecke0": 48209,
+   "ecken": 4920,
+   "index0": 161412,
+   "indizes": 18165
+  },
+  {
+   "name": "Wheel_LR_WheelNut_n3d",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_wheel.webp",
+   "achse": "hinten",
+   "ecke0": 53129,
+   "ecken": 1291,
+   "index0": 179577,
+   "indizes": 3930
+  }
+ ],
+ "format": "k16",
+ "quant": {
+  "pos": [
+   0.00027573108673095703,
+   0.47151018679142,
+   0.001694321632385254,
+   3.16257039071672e-05,
+   2.964530561384103e-05,
+   7.663399393108034e-05
+  ],
+  "uv": [
+   0.4998833672652836,
+   0.5002391040325165,
+   1.5262417643426476e-05,
+   1.5251957639316492e-05
+  ]
+ }
+}

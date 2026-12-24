@@ -37882,9 +37882,10 @@
       const pop = $('vf-auto-popup');
       if (!vfAutoPopupOffen()) { f.push('Popup oeffnet nicht'); return { ok: false, mass: f.join(' | ') }; }
       const liste = vfAutoListe();
+      const erwartet = typeof vfAutoKategorien === 'function' ? vfAutoKategorien(liste).flatMap((g) => g.autos) : liste;
       const kach = () => [...pop.querySelectorAll('button.vf-gk[data-auto]')];
       if (kach().length !== liste.length) f.push('Autokacheln ' + kach().length + ' statt ' + liste.length);
-      if (kach().some((b, i) => b.dataset.auto !== liste[i].v)) f.push('Reihenfolge der Autos');
+      if (kach().some((b, i) => b.dataset.auto !== erwartet[i].v)) f.push('Reihenfolge der Autos');
       for (const id of ['gt3', 'amggt', 'v5r']) if (!pop.querySelector('button.vf-gk[data-auto="' + id + '"]')) f.push('Auto fehlt: ' + id);
       if (vfHeliErlaubt() && (!pop.querySelector('[data-auto="hubschrauber"]') || !pop.querySelector('[data-auto="rcflug"]'))) f.push('Heli/Flugzeug fehlen im Training');
       for (const b of kach()) {
@@ -51314,7 +51315,7 @@
           if (!rv.ok) f.push(id + '/' + (o.livree || 'orig') + ': Vorschau fehlt ' + vu);
         }
       }
-      for (const id of ['v5r', 'lynx220', 'fmcgt4', 'boxer96', 'carson96', 'vortexgt', 'saxxon', 'gt3', 'amggt', 'kaefer', 'spider', 'caravelle', 'fusca', 'porsche917k', 'ferrari512bb', 'ferrarisf26', 'hubschrauber', 'flugzeug', 'rcflug_p51', 'rcflug_jet', 'rcflug_stunt', 'rcheli_ec135']) {
+      for (const id of ['v5r', 'lynx220', 'fmcgt4', 'boxer96', 'carson96', 'vortexgt', 'saxxon', 'gt3', 'amggt', 'kaefer', 'spider', 'caravelle', 'fusca', 'porsche917k', 'ferrari512bb', 'ferrarisf26', 'bmwm4gt3', 'ferrari296gt3', 'corvettec6r', 'hubschrauber', 'flugzeug', 'rcflug_p51', 'rcflug_jet', 'rcflug_stunt', 'rcheli_ec135']) {
         if (!vfOhneFarbe(id)) f.push(id + ': Einzel-Lackierung sollte ausgeblendet sein');
         if (vfLackOptionen(id).length !== 1) f.push(id + ': Optionen != 1');
       }
@@ -51324,7 +51325,7 @@
       if (origKam === null) localStorage.removeItem(VF_KAMERA_STORE); else localStorage.setItem(VF_KAMERA_STORE, origKam);
       if (origHand && typeof vfHandlingSetzen === 'function') vfHandlingSetzen(origHand);
     }
-    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Bremsnicken vor/runter, 9/9 Hauben, Yaris entfernt, Anisotropie + haubeLod, MC12 AF Corse/Vitaphone, 14 Multi-/22 Einzel-Autos ok' };
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Bremsnicken vor/runter, 9/9 Hauben, Yaris entfernt, Anisotropie + haubeLod, MC12 AF Corse/Vitaphone, 14 Multi-/25 Einzel-Autos ok' };
   });
 
   stAdd('Virtuell v2.0.14: Rallye und Zimmer in den leichten Stufen (nur Kacheln im Bild und von vorn nach hinten, Regal ohne verdeckte Buchflanken)', () => {
@@ -51353,7 +51354,7 @@
     const hol = async (O, n) => { const m = await (await fetch(O + n + '.json', { cache: 'no-store' })).json(), b = await (await fetch(O + n + '.bin', { cache: 'no-store' })).arrayBuffer(), X = vfBinEntpacken(m, b); return { m, E: X.ecken, I: X.indizes }; };
     const key = (x, y, z) => (Math.floor(x / Z) + 512) * 1048576 + (Math.floor(y / Z) + 512) * 1024 + Math.floor(z / Z) + 512;
     try {
-      for (const a of ['p992gt3r', 'mc12gt1', 'mustanggt3', 'audirs5']) {
+      for (const a of ['p992gt3r', 'mc12gt1', 'mustanggt3', 'audirs5', 'bmwm4gt3', 'ferrari296gt3', 'corvettec6r']) {
         const O = vfModellPfad(a), V = await hol(O, 'auto'), L = await hol(O, 'auto_perf'); let n = 0, weg = 0;
         const von = (M, T, i) => { const e = T.ecke0 || 0, o = (M.I[T.index0 + i] + e) * 8; return [M.E[o], M.E[o + 1], M.E[o + 2]]; };
         for (const T of L.m.teile) {
@@ -51650,4 +51651,329 @@
       if (altLs.str === null) localStorage.removeItem(VF_STRECKE_STORE); else localStorage.setItem(VF_STRECKE_STORE, altLs.str);
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : notes.join('; ') };
+  });
+
+  // v2.0.23: Fahrzeugklassen-Register (alle 57 spielbaren Fahrzeuge / 56 Modellordner + Hubschrauber),
+  // klassengerechtes Gegnerfeld (Gleiche Klasse / Markenpokal / Gemischt), livreeFest-Fix fuer '',
+  // kategorisierte & sortierte Fahrzeugwahl (.vf-gp-kat) inkl. Fokus-Navigation sowie 3 neue GT3-/GT-Autos.
+  stAdd('Virtuell v2.0.23: Fahrzeugklassen, klassengerechtes Gegnerfeld, livreeFest-Fix, kategorisiertes Auto-Popup & 3 neue GT3-Autos', async () => {
+    const f = [];
+    const lies = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+    const merk = {
+      auto: lies(VF_AUTO_STORE), str: lies(VF_STRECKE_STORE), gf: lies(VF_GEGNERFELD_STORE),
+      fm: lies(FAHR_MODUS_STORE), tab: typeof kAktiverTab === 'function' ? kAktiverTab() : '',
+    };
+    try {
+      // 1. Alle Fahrzeuge lueckenlos & ueberschneidungsfrei klassifiziert (33 VF_MODELL_PFADE + 18 Rallye + 6 Luft = 57)
+      const alleIds = Object.keys(VF_MODELL_PFADE)
+        .concat(VF_RALLYE_NUR_AUTOS.map((a) => a.v))
+        .concat(VF_FLUGZEUG_LISTE, VF_HELIKOPTER_LISTE);
+      const gesamtInKlassen = [];
+      for (const k of VF_AUTO_KLASSE_REIHENFOLGE) {
+        if (!VF_AUTO_KLASSEN[k] || !Array.isArray(VF_AUTO_KLASSEN[k].autos)) f.push('Klasse fehlt: ' + k);
+        else gesamtInKlassen.push(...VF_AUTO_KLASSEN[k].autos);
+      }
+      if (new Set(gesamtInKlassen).size !== gesamtInKlassen.length) f.push('Doppelte Eintraege in VF_AUTO_KLASSEN');
+      for (const id of alleIds) {
+        const kl = vfAutoKlasse(id);
+        if (!kl || !VF_AUTO_KLASSEN[kl]) f.push('Unklassifiziert: ' + id);
+      }
+      if (vfAutoKlasse('formel26') !== 'f1' || vfAutoKlasse('ferrarisf26') !== 'f1') f.push('F1-Klasse falsch');
+      for (const id of ['p992gt3r', 'mustanggt3', 'bmwm4gt3', 'ferrari296gt3', 'corvettec6r', 'audirs5', 'mc12gt1', 'amggt', 'gt3', 'v5r', 'archerr9', 'boxer96', 'carson96']) {
+        if (vfAutoKlasse(id) !== 'gt3') f.push('GT3-Klasse falsch fuer ' + id + ': ' + vfAutoKlasse(id));
+      }
+      if (vfAutoKlasse('kongei') !== 'supercar' || vfAutoKlasse('spider') !== 'supercar') f.push('Supercar-Klasse falsch');
+      if (vfAutoKlasse('porsche917k') !== 'classic_race' || vfAutoKlasse('fmcgt4') !== 'classic_race') f.push('Classic-Race-Klasse falsch');
+      if (vfAutoKlasse('kaefer') !== 'classic_fun' || vfAutoKlasse('caravelle') !== 'classic_fun') f.push('Classic-Fun-Klasse falsch');
+      if (vfAutoKlasse('rally_quattro') !== 'rally' || vfAutoKlasse('fmccentre04') !== 'rally' || vfAutoKlasse('saxxon') !== 'rally') f.push('Rally-Klasse falsch');
+      if (vfAutoKlasse('rcflug_p51') !== 'flug' || vfAutoKlasse('hubschrauber') !== 'flug') f.push('Flug-Klasse falsch');
+
+      // 2. vfNpcGegnerPlan: klasse / marken / gemischt ueber F1, GT3, Rally, Classic, Supercar + Determinismus
+      const pF1 = vfNpcGegnerPlan('formel26', 'papaya', 4, 'klasse', vfZufall(101));
+      if (pF1.length !== 4 || pF1.some((x) => vfAutoKlasse(x.auto) !== 'f1')) f.push('F1-Feld nicht rein F1: ' + JSON.stringify(pF1));
+      if (pF1.some((x) => x.auto === 'formel26' && x.livree === 'papaya')) f.push('F1-Feld dupliziert Spieler-Kombi');
+      if (!pF1.some((x) => x.auto === 'formel26' && x.livree === '')) f.push('F1-Feld laesst Grundlackierung aus');
+      if (!pF1.some((x) => x.auto === 'ferrarisf26')) f.push('F1-Feld ohne Ferrari SF-26');
+      if (new Set(pF1.map((x) => x.auto + ':' + x.livree)).size !== 4) f.push('F1-Feld nicht eindeutig');
+
+      const pGt3 = vfNpcGegnerPlan('bmwm4gt3', '', 8, 'klasse', vfZufall(202));
+      if (pGt3.length !== 8 || pGt3.some((x) => vfAutoKlasse(x.auto) !== 'gt3')) f.push('GT3-Feld nicht rein GT3');
+      if (pGt3.some((x) => x.auto === 'bmwm4gt3')) f.push('GT3-Feld dupliziert bmwm4gt3 trotz Alternativen');
+      if (new Set(pGt3.map((x) => x.auto)).size !== 8) f.push('GT3-Feld wiederholt Modelle unnoetig');
+
+      const pRalB = vfNpcGegnerPlan('rally_quattro', '', 3, 'klasse', vfZufall(303));
+      if (pRalB.length !== 3 || pRalB.some((x) => vfAutoRallyeUnterklasse(x.auto) !== 'groupB')) f.push('Rally-Gruppe-B-Feld falsch: ' + JSON.stringify(pRalB));
+      if (pRalB.some((x) => x.auto === 'rally_quattro')) f.push('Rally-Gruppe-B dupliziert Spielerauto');
+
+      const pRalFwd = vfNpcGegnerPlan('rally_mini', '', 2, 'klasse', vfZufall(304));
+      if (pRalFwd.some((x) => vfAutoRallyeUnterklasse(x.auto) !== 'histFwd')) f.push('Rally-FWD-Feld falsch');
+
+      const pClR = vfNpcGegnerPlan('porsche917k', '', 4, 'klasse', vfZufall(404));
+      if (pClR.some((x) => vfAutoKlasse(x.auto) !== 'classic_race')) f.push('Classic-Race-Feld falsch');
+
+      const pClF = vfNpcGegnerPlan('kaefer', '', 2, 'klasse', vfZufall(405));
+      if (pClF.some((x) => vfAutoKlasse(x.auto) !== 'classic_fun') || pClF.some((x) => x.auto === 'kaefer')) f.push('Classic-Fun-Feld falsch');
+
+      const pSup = vfNpcGegnerPlan('kongei', 'furia', 6, 'klasse', vfZufall(505));
+      if (pSup.some((x) => vfAutoKlasse(x.auto) !== 'supercar') || pSup.some((x) => x.auto === 'kongei' && x.livree === 'furia')) f.push('Supercar-Feld falsch');
+
+      const pMark = vfNpcGegnerPlan('p992gt3r', 'loewe', 3, 'marken', vfZufall(606));
+      if (pMark.some((x) => x.auto !== 'p992gt3r' || x.livree === 'loewe') || new Set(pMark.map((x) => x.livree)).size !== 3) {
+        f.push('Markenpokal p992gt3r falsch: ' + JSON.stringify(pMark));
+      }
+      const pMark1 = vfNpcGegnerPlan('bmwm4gt3', '', 3, 'marken', vfZufall(607));
+      if (pMark1.some((x) => x.auto !== 'bmwm4gt3' || x.livree !== '')) f.push('Markenpokal Einzel-Lackierung falsch');
+
+      const pMix = vfNpcGegnerPlan('formel26', 'papaya', 14, 'gemischt', vfZufall(707));
+      if (pMix.length !== 14 || pMix.some((x) => vfAutoKlasse(x.auto) === 'flug')) f.push('Gemischt enthaelt Flugzeuge');
+      if (new Set(pMix.map((x) => vfAutoKlasse(x.auto))).size < 3) f.push('Gemischt hat zu wenig Klassenvielfalt');
+      if (pMix.some((x) => x.auto === 'formel26' && x.livree === 'papaya')) f.push('Gemischt dupliziert Spieler-Kombi');
+
+      // Determinismus (Studienmodus) & VF_NPC_POOL erhalten
+      if (VF_NPC_POOL.length < 20) f.push('VF_NPC_POOL geschrumpft: ' + VF_NPC_POOL.length);
+      const detA = JSON.stringify(vfNpcGegnerPlan('v5r', '', 6, 'klasse', vfZufall(vfStudieSeed())));
+      const detB = JSON.stringify(vfNpcGegnerPlan('v5r', '', 6, 'klasse', vfZufall(vfStudieSeed())));
+      if (detA !== detB) f.push('vfNpcGegnerPlan nicht deterministisch');
+
+      // 3. livreeFest-Fix fuer '' + Online-NPC Modellindex >= 32 (corvettec6r)
+      const startSrc = String(vfNpcStarten);
+      if (startSrc.indexOf('if (npc.livree) npc.modell.livreeFest') >= 0) f.push('vfNpcStarten hat noch den livreeFest-Guard');
+      if (startSrc.indexOf('npc.modell.livreeFest = typeof npc.livree') < 0) f.push('vfNpcStarten setzt livreeFest nicht unbedingt');
+      const idxC6 = eoNpcModelle(true).indexOf('corvettec6r');
+      if (!(idxC6 >= 32)) f.push('corvettec6r Modellindex unerwartet: ' + idxC6);
+      const pktC6 = eoNpcLesen(eoNpcInfoPaket({ nr: 4, virt: true, farbe: '#e6c229', modell: idxC6, lv: 0, name: '' }, 5000));
+      if (!pktC6 || pktC6.modell !== idxC6) f.push('Online-NPC Modellindex >= 32 kaputt: ' + JSON.stringify(pktC6));
+
+      // 4. Gegnerfeld-Zeile in Garage & Optionen > Virtuelle NPCs + Persistenz
+      localStorage.removeItem(VF_GEGNERFELD_STORE);
+      if (vfGegnerfeldModus() !== 'klasse') f.push('Gegnerfeld-Standard != klasse');
+      if (typeof fahrModusSetzen === 'function') fahrModusSetzen('virtuell');
+      localStorage.setItem(VF_STRECKE_STORE, '');
+      localStorage.setItem(VF_AUTO_STORE, 'kaefer');
+      vfGarageZeigen();
+      const gfRow = $('vg-optionen') && $('vg-optionen').querySelector('[data-feld="npc-gegnerfeld"]');
+      if (!gfRow) f.push('Garage ohne Gegnerfeld-Zeile');
+      else {
+        gfRow.querySelector('[data-d="1"]').click();
+        if (vfGegnerfeldModus() !== 'marken') f.push('Gegnerfeld schaltet nicht auf marken: ' + vfGegnerfeldModus());
+        $('vg-optionen').querySelector('[data-feld="npc-gegnerfeld"] [data-d="1"]').click();
+        if (vfGegnerfeldModus() !== 'gemischt') f.push('Gegnerfeld schaltet nicht auf gemischt: ' + vfGegnerfeldModus());
+      }
+
+      // 5. Kategorisiertes & sortiertes Auto-Popup + .vf-gp-kat Badges + vfWahlFokus ueber Kopfzeilen
+      vfAutoPopupOeffnen();
+      const pop = $('vf-auto-popup');
+      const hdrs = pop ? [...pop.querySelectorAll('.vf-gp-kat')] : [];
+      const sollKats = VF_AUTO_KLASSE_REIHENFOLGE.filter((k) => k !== 'flug' || vfHeliErlaubt());
+      if (hdrs.map((h) => h.dataset.kat).join(',') !== sollKats.join(',')) {
+        f.push('Kategorien-Reihenfolge: ' + hdrs.map((h) => h.dataset.kat).join(',') + ' statt ' + sollKats.join(','));
+      }
+      for (const h of hdrs) {
+        const kid = h.dataset.kat;
+        const nKat = pop.querySelectorAll('button.vf-gk[data-klasse="' + kid + '"]').length;
+        const badge = h.querySelector('.vf-gp-kat-zahl');
+        const titel = h.querySelector('.vf-gp-kat-titel');
+        if (!titel || !titel.textContent.trim()) f.push('Kategorie ohne Titel: ' + kid);
+        if (!badge || Number(badge.textContent.trim()) !== nKat) f.push('Badge fuer ' + kid + ': ' + (badge ? badge.textContent : 'fehlt') + ' vs ' + nKat);
+      }
+      // Fokus auf kaefer (nach mehreren .vf-gp-kat Kopfzeilen) muss exakt die kaefer-Kachel in menuNavRows treffen
+      if (typeof menuNavRows === 'function') {
+        const aktRow = menuNavRows()[menuNavIndex];
+        if (!aktRow || !aktRow.el || aktRow.el.dataset.auto !== 'kaefer') {
+          f.push('vfWahlFokus trifft kaefer nicht: ' + (aktRow && aktRow.el ? aktRow.el.dataset.auto : 'null'));
+        }
+      }
+      vfAutoPopupZu();
+
+      // Rallye-Unterklassen im Auto-Popup
+      localStorage.setItem(VF_STRECKE_STORE, 'rallye');
+      vfAutoPopupOeffnen();
+      const rHdrs = [...pop.querySelectorAll('.vf-gp-kat')].map((h) => h.dataset.kat);
+      if (rHdrs.join(',') !== 'groupB,groupA,histRwd,histFwd') f.push('Rallye-Unterklassen im Popup: ' + rHdrs.join(','));
+      vfAutoPopupZu();
+      localStorage.setItem(VF_STRECKE_STORE, '');
+
+      // 6. 3 neue GT3-/GT-Autos: Metadaten, Motor & Federung
+      const neuGt3 = [['bmwm4gt3', 'm4gt3'], ['ferrari296gt3', 'f296gt3'], ['corvettec6r', 'c6r']];
+      for (const [id, mot] of neuGt3) {
+        if (!VF_MODELL_PFADE[id]) f.push('VF_MODELL_PFADE fehlt: ' + id);
+        if (vfMotorVon(id) !== mot) f.push('Motor falsch fuer ' + id + ': ' + vfMotorVon(id));
+        if (!VF_LP_AUTOS[id]) f.push('VF_LP_AUTOS fehlt: ' + id);
+        const w = vfLpWagen(id);
+        if (!w || !(w.kW >= 400) || !(w.kV >= 150000)) f.push('vfLpWagen ungueltig fuer ' + id);
+        const aj = await (await fetch(vfModellPfad(id) + 'auto.json', { cache: 'no-store' })).json();
+        if (!aj || aj.kennung !== id || !aj.physik || !aj.physik.feder || !(aj.physik.feder.vorn.k >= 200000) || !(aj.physik.feder.vorn.stab > 0)) {
+          f.push('auto.json/Federung ungueltig fuer ' + id);
+        }
+      }
+
+      // 7. i18n EN & ES vollstaendig vorhanden
+      for (const k of ['GT3 / GT / DTM', 'Formel 1', 'Supercars & Sportwagen', 'Historische Rennwagen', 'Klassiker & Straßenwagen', 'Rallye', 'RC Flugzeuge & Helikopter', 'Gegnerfeld', 'Gleiche Klasse', 'Markenpokal', 'Gemischt']) {
+        if (!I18N_EN[k] || !I18N_ES[k]) f.push('i18n fehlt: ' + k);
+      }
+    } catch (e) { f.push(String(e && e.stack || e).slice(0, 240)); }
+    finally {
+      try { vfAutoPopupZu(); } catch (e) { /* egal */ }
+      try {
+        if (merk.auto === null) localStorage.removeItem(VF_AUTO_STORE); else localStorage.setItem(VF_AUTO_STORE, merk.auto);
+        if (merk.str === null) localStorage.removeItem(VF_STRECKE_STORE); else localStorage.setItem(VF_STRECKE_STORE, merk.str);
+        if (merk.gf === null) localStorage.removeItem(VF_GEGNERFELD_STORE); else localStorage.setItem(VF_GEGNERFELD_STORE, merk.gf);
+        if (merk.fm === null) localStorage.removeItem(FAHR_MODUS_STORE); else localStorage.setItem(FAHR_MODUS_STORE, merk.fm);
+        if (merk.tab && typeof showTab === 'function') showTab(merk.tab);
+        vfGarageNeu();
+      } catch (e) { /* egal */ }
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : '57 Fahrzeuge klassifiziert, Gegnerfeld klasse/marken/gemischt, livreeFest="", Popup-Kategorien + Fokus, 3 neue GT3 ok' };
+  });
+
+  stAdd('v2.0.24 KI P0/P1, Innenraum-Kamera, Live-Spiegel, Flug-Cockpits & Quest 3S VR', async () => {
+    const f = [];
+    const altWeather = typeof weather !== 'undefined' ? weather : 'clear';
+    const altGel = VF.gel;
+    const altKam = VF.kamera;
+    try {
+      // 1. KI P0: Klassenprofile & Spreizung
+      if (typeof VF_NPC_KLASSE_PROFIL !== 'object' || typeof vfNpcKlasseProfil !== 'function') {
+        f.push('VF_NPC_KLASSE_PROFIL / vfNpcKlasseProfil fehlt');
+      } else {
+        const pf1 = vfNpcKlasseProfil({ auto: 'formel26' });
+        const pgt = vfNpcKlasseProfil({ auto: 'bmwm4gt3' });
+        const pcf = vfNpcKlasseProfil({ auto: 'kaefer' });
+        if (!(pf1.tempoF > pgt.tempoF && pgt.tempoF > pcf.tempoF)) {
+          f.push('tempoF-Reihenfolge falsch: ' + [pf1.tempoF, pgt.tempoF, pcf.tempoF].join('/'));
+        }
+        if (!(pf1.querF > pgt.querF && pgt.querF > pcf.querF)) {
+          f.push('querF-Reihenfolge falsch: ' + [pf1.querF, pgt.querF, pcf.querF].join('/'));
+        }
+        if (!(pf1.aeroK > pgt.aeroK && pgt.aeroK > pcf.aeroK)) {
+          f.push('aeroK-Reihenfolge falsch: ' + [pf1.aeroK, pgt.aeroK, pcf.aeroK].join('/'));
+        }
+      }
+
+      // 2. KI P0/P1: Bahn-Cache inkl. Regen, Steigung & vfNpcKiInfo
+      const nPts = 60, R = 45;
+      const pts = [], nrm = [];
+      for (let i = 0; i < nPts; i++) {
+        const a = (i / nPts) * Math.PI * 2;
+        pts.push({ x: Math.cos(a) * R, y: Math.sin(a) * R });
+        nrm.push({ x: Math.cos(a), y: Math.sin(a) });
+      }
+      const mockNpc = { auto: 'bmwm4gt3', offset: 0, s: 0, idx: 0, h: 0, qIst: 0, vy: 0, r: 0, linieVar: 0, versatz: 0, duell: { modus: 'frei' } };
+      if (typeof weather !== 'undefined') weather = 'clear';
+      VF.gel = null;
+      const bDry = vfNpcBahn(mockNpc, pts, nrm);
+      if (!bDry || !bDry.v || !bDry.v.length || bDry.klKey !== 'gt3' || bDry.regen !== false || bDry.hatGel !== false) {
+        f.push('vfNpcBahn Trocken-Cache ungueltig');
+      }
+      const info = typeof vfNpcKiInfo === 'function' ? vfNpcKiInfo(mockNpc) : null;
+      if (!info || info.klasse !== 'gt3' || !info.hasBahn || !info.duell || info.duell.modus !== 'frei') {
+        f.push('vfNpcKiInfo unvollstaendig');
+      }
+      if (typeof weather !== 'undefined') weather = 'rain';
+      const bRain = vfNpcBahn(mockNpc, pts, nrm);
+      if (!bRain || bRain.regen !== true || !(bRain.v[0] < bDry.v[0])) {
+        f.push('vfNpcBahn Regen-Dämpfung fehlt');
+      }
+      // Regen-Linie abseits des trockenen Scheitelpunkts in Kurven (realistische Bahnbreite + tangenzial ausgerichtet)
+      const I = vfNpcIdeallinie(pts, nrm);
+      const randTest = Math.max(1.2, vfHalbW() - VF_AUTO.B * 0.55 - 0.25);
+      const mockCurve = { auto: 'bmwm4gt3', offset: 0, s: 0, idx: 0, h: 180, qIst: I.q[0], vy: 0, r: 0, linieVar: 0, versatz: 0, duell: { modus: 'frei' } };
+      if (typeof weather !== 'undefined') weather = 'clear';
+      const steerDry = vfNpcLenkLinie(mockCurve, I, bDry, 5, 1, 80, randTest, 2.7, 0);
+      if (typeof weather !== 'undefined') weather = 'rain';
+      const steerRain = vfNpcLenkLinie(mockCurve, I, bRain, 5, 1, 80, randTest, 2.7, 0);
+      if (!(Number.isFinite(steerDry) && Number.isFinite(steerRain) && Math.abs(steerRain - steerDry) > 1e-3)) {
+        f.push('Regenlinie ohne Versatz in Kurve: dry=' + steerDry + ' rain=' + steerRain);
+      }
+
+      // 3. Innenraum-Kamera, Lenkrad-Drehrichtung & Teil-Metadaten
+      const ckKam = VF_KAMERAS.find((k) => k.id === 'cockpit');
+      if (!ckKam || ckKam.name !== 'Innenraum') f.push('VF_KAMERAS cockpit fehlt oder falsch benannt');
+      if (!vfSitzMoeglich('cockpit')) f.push('vfSitzMoeglich(cockpit) muss true sein');
+      if (vfDrehArt('cockpit') !== 'umsehen') f.push('vfDrehArt(cockpit) != umsehen');
+      const mRot = vfRz(0.4);
+      const topX = mRot[4]; // Spalte 1, Zeile 0 = x von Rz(0.4) * [0, 1, 0]
+      if (!(topX < -0.35)) f.push('vfRz(+0.4) dreht 12-Uhr nicht nach rechts (-X): x=' + topX);
+      const tSw = vfTeilMeta({ name: 'SW_TEST' }, { lenkrad: { teile: ['SW_TEST'] }, cockpitAusblenden: ['HELM_TEST'] });
+      const tDr = vfTeilMeta({ name: 'HELM_TEST' }, { lenkrad: { teile: ['SW_TEST'] }, cockpitAusblenden: ['HELM_TEST'] });
+      const tFr = vfTeilMeta({ name: 'Fahrer' }, {});
+      if (!tSw._lenkrad || !tDr._fahrer || !tFr._fahrer) f.push('vfTeilMeta _lenkrad/_fahrer Tagging defekt');
+
+      // 4. Live-Spiegel-FBOs ohne GL-Fehler
+      const testCanvas = document.createElement('canvas');
+      testCanvas.width = 64; testCanvas.height = 64;
+      const tgl = testCanvas.getContext('webgl', { preserveDrawingBuffer: true });
+      if (tgl && typeof vfCockpitSpiegelInit === 'function' && typeof vfCockpitSpiegelWeg === 'function') {
+        const altCS = VF.ckSpiegel;
+        VF.ckSpiegel = null;
+        try {
+          const cs = vfCockpitSpiegelInit(tgl);
+          const glErr = tgl.getError();
+          if (!cs || !cs.slots || !cs.slots.L || !cs.slots.R || !cs.slots.M || !cs.slots.L.ok || !cs.slots.R.ok || !cs.slots.M.ok) {
+            f.push('vfCockpitSpiegelInit Slots unvollstaendig');
+          }
+          if (glErr !== 0) f.push('WebGL Fehler bei Cockpit-Spiegel-FBOs: ' + glErr);
+        } finally {
+          vfCockpitSpiegelWeg(tgl);
+          VF.ckSpiegel = altCS;
+        }
+      }
+
+      // 5. Quest 3S VR Touch vs Bluetooth-Gamepad Koexistenz
+      if (typeof vfVrEingabe === 'function') {
+        const vrMock = {
+          session: { inputSources: [{ handedness: 'left', gamepad: { axes: [0, 0], buttons: [{ value: 0, pressed: false }] } }] },
+          knopfAlt: { a: false, b: false, x: false, y: false, btView: false, btY: false, btR3: false },
+          touchAktivAt: performance.now() - 3000,
+          hadController: true,
+          hbAktiv: false,
+        };
+        vfVrEingabe(vrMock, 0.016);
+        if (vrMock.hadController !== false) f.push('vfVrEingabe gibt ruhenden Touch-Controller nicht nach 2s frei');
+      } else {
+        f.push('vfVrEingabe fehlt');
+      }
+
+      // 6. i18n & Cockpit-Assets Stichprobe
+      if (I18N_EN['Innenraum'] !== 'Cockpit' || I18N_ES['Innenraum'] !== 'Cabina') f.push('i18n Innenraum fehlt');
+      for (const p of [
+        'img/autos/vr_cockpit_atlas.webp',
+        'img/autos/vr_aircraft_cockpit_atlas.webp',
+        'img/autos/bmwm4gt3/cockpit.json',
+        'img/autos/v5r/cockpit.json',
+        'img/autos/rcflug_p51/cockpit.json',
+        'img/autos/rcheli_ec135/cockpit.json',
+        'img/autos/formel26/cockpit.json',
+        'img/autos/rally_quattro/cockpit.json',
+      ]) {
+        const res = await fetch(p, { cache: 'no-store' });
+        if (!res.ok) f.push('Asset fehlt (' + res.status + '): ' + p);
+      }
+
+      // 7. Direkt-/Touch-Regler bleiben innerhalb der 216px-Innenbox
+      const si = document.getElementById('stick-inner'), ti = document.getElementById('throttle-inner');
+      if (si && ti && typeof setStick === 'function' && typeof setThrottle === 'function') {
+        try {
+          setStick(1.5, 0);
+          const sMax = parseFloat(si.style.left);
+          setStick(-1.5, 0);
+          const sMin = parseFloat(si.style.left);
+          if (!(sMin >= 0 && sMax <= 146)) f.push('stick-inner ausserhalb [0,146]: ' + sMin + '..' + sMax);
+          setThrottle(1.5);
+          const tMax = parseFloat(ti.style.top);
+          setThrottle(-1.5);
+          const tMin = parseFloat(ti.style.top);
+          if (!(tMin >= 0 && tMax <= 182)) f.push('throttle-inner ausserhalb [0,182]: ' + tMin + '..' + tMax);
+        } finally {
+          setStick(0, 0);
+          setThrottle(0);
+        }
+      }
+    } catch (e) { f.push(String(e && e.stack || e).slice(0, 240)); }
+    finally {
+      if (typeof weather !== 'undefined') weather = altWeather;
+      VF.gel = altGel;
+      VF.kamera = altKam;
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'KI P0/P1, Innenraum-Kamera, Lenkrad-Vorzeichen, Spiegel-FBOs, Quest 3S Touch/BT & Cockpit-Assets ok' };
   });

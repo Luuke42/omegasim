@@ -1,0 +1,121 @@
+{
+ "version": 2,
+ "style": "aircraft_rcflug",
+ "atlas": "img/autos/vr_aircraft_cockpit_atlas.webp",
+ "vr_eye": [
+  0.0,
+  0.57,
+  1.15
+ ],
+ "vr_cut": [
+  -0.45,
+  0.22,
+  1.98,
+  1.0
+ ],
+ "hide_old_interior": false,
+ "knueppel": {
+  "pivot": [
+   0.0,
+   0.075,
+   1.5
+  ]
+ },
+ "schub": {
+  "pivot": [
+   0.278,
+   0.27,
+   1.6
+  ]
+ },
+ "pedale": {
+  "pivot": [
+   0.0,
+   0.155,
+   1.83
+  ]
+ },
+ "ecken": 10428,
+ "indizes": 32562,
+ "indexAb": 333696,
+ "schritt": 32,
+ "teile": [
+  {
+   "name": "TRAIN_Wood",
+   "gruppe": "fest",
+   "rolle": "cockpit",
+   "ecke0": 0,
+   "ecken": 760,
+   "index0": 0,
+   "indizes": 2184,
+   "rough": 0.4,
+   "metal": 0.06
+  },
+  {
+   "name": "TRAIN_BrassPanel",
+   "gruppe": "fest",
+   "rolle": "cockpit_emissive",
+   "ecke0": 760,
+   "ecken": 136,
+   "index0": 2184,
+   "indizes": 390,
+   "rough": 0.16,
+   "metal": 0.05
+  },
+  {
+   "name": "TRAIN_Leather",
+   "gruppe": "fest",
+   "rolle": "cockpit",
+   "ecke0": 896,
+   "ecken": 700,
+   "index0": 2574,
+   "indizes": 2544,
+   "rough": 0.72,
+   "metal": 0.05
+  },
+  {
+   "name": "TRAIN_BrassTrim",
+   "gruppe": "fest",
+   "rolle": "cockpit",
+   "ecke0": 1596,
+   "ecken": 5749,
+   "index0": 5118,
+   "indizes": 18048,
+   "rough": 0.22,
+   "metal": 0.88
+  },
+  {
+   "name": "AIR_Stick",
+   "gruppe": "knueppel",
+   "rolle": "cockpit",
+   "ecke0": 7345,
+   "ecken": 1483,
+   "index0": 23166,
+   "indizes": 4956,
+   "rough": 0.62,
+   "metal": 0.28
+  },
+  {
+   "name": "AIR_Throttle",
+   "gruppe": "schub",
+   "rolle": "cockpit",
+   "ecke0": 8828,
+   "ecken": 616,
+   "index0": 28122,
+   "indizes": 1776,
+   "rough": 0.45,
+   "metal": 0.42
+  },
+  {
+   "name": "AIR_Pedals",
+   "gruppe": "pedale",
+   "rolle": "cockpit",
+   "ecke0": 9444,
+   "ecken": 984,
+   "index0": 29898,
+   "indizes": 2664,
+   "rough": 0.42,
+   "metal": 0.68
+  }
+ ]
+}

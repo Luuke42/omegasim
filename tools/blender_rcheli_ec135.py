@@ -691,7 +691,7 @@ def build_ec135(mats):
         _box_uv(bm_ck, uv_ck, (sx * 0.18 - 0.018, 0.545, 0.46), (sx * 0.18 + 0.018, 0.59, 0.50), (*tile_uv(3, 3, 0.1, 0.1), *tile_uv(3, 3, 0.9, 0.9)))
     objs.append(finish_obj(bm_ck, "Cockpit_Knueppel", mats["detail"], "anbau", extra={"knueppel": True, "pivot": [0.0, 0.36, 0.54]}, smooth=True))
 
-    # 4. Wrap-around Aviation Glass Canopy (rolle='glas')
+    # 4. Wrap-around Aviation Glass Canopy (rolle='glas', open-arch shell with no interior bulkhead wall!)
     bm_g = bmesh.new()
     uv_g = bm_g.loops.layers.uv.new("UVMap")
     # Smooth curved forward greenhouse connecting cabin sides seamlessly to roof brow
@@ -701,15 +701,27 @@ def build_ec135(mats):
         (1.00, 0.335, 0.77, 0.54, 2.2, 2.1),
         (1.22, 0.245, 0.57, 0.49, 2.0, 2.0),
     ]
-    g_rings = []
+    g_grid = []
+    n_arc_g = 28
     for z, rx, yt, yb, pt, pb in gl_st:
-        ring = []
-        for k in range(24):
-            th = math.pi * k / 23.0  # upper dome sweeping left->top->right
+        row = []
+        for k in range(n_arc_g + 1):
+            th = math.pi * k / float(n_arc_g)  # upper dome sweeping left->top->right
             s, c = math.cos(th), math.sin(th)
-            ring.append((s * rx, yb + c * (yt - yb), z))
-        g_rings.append(ring)
-    _loft(bm_g, uv_g, g_rings, lambda ir, j, nr, ns: (j / ns, ir / max(1, nr - 1)), cap_start=True, cap_end=True)
+            row.append(bm_g.verts.new(to_bl((s * rx, yb + c * (yt - yb), z))))
+        g_grid.append(row)
+    nr_g = len(g_grid)
+    for ir in range(nr_g - 1):
+        for j in range(n_arc_g):
+            f = bm_g.faces.new((g_grid[ir][j], g_grid[ir][j + 1], g_grid[ir + 1][j + 1], g_grid[ir + 1][j]))
+            f.smooth = True
+            for lp, uvc in zip(f.loops, (
+                (j / float(n_arc_g), ir / float(max(1, nr_g - 1))),
+                ((j + 1) / float(n_arc_g), ir / float(max(1, nr_g - 1))),
+                ((j + 1) / float(n_arc_g), (ir + 1) / float(max(1, nr_g - 1))),
+                (j / float(n_arc_g), (ir + 1) / float(max(1, nr_g - 1))),
+            )):
+                lp[uv_g].uv = uvc
     objs.append(finish_obj(bm_g, "Verglasung", mats["glas"], "glas", smooth=True))
 
     # 5. Mechanical & Rescue Anbauteile (exhausts, intakes, mullions, FLIR turret, wire cutters, hoist, antennas, stators, beacons)
@@ -726,18 +738,33 @@ def build_ec135(mats):
         _tube(bm_a, uv_a, [(sx * 0.415, 0.34, -0.52), (sx * 0.415, 0.34, 0.28)], 0.011, 8, lambda ir, j, nr, ns: tile_uv(3, 0, 0.5, 0.5))
         _tube(bm_a, uv_a, [(sx * 0.415, 0.85, -0.52), (sx * 0.415, 0.85, 0.28)], 0.010, 8, lambda ir, j, nr, ns: tile_uv(3, 0, 0.5, 0.5))
 
-    # Crisp windscreen center divider & side A-pillars hugging outer glass edge
-    _tube(bm_a, uv_a, [(0.0, 0.56, 1.22), (0.0, 0.76, 1.01), (0.0, 0.88, 0.81)], 0.016, 10, lambda ir, j, nr, ns: tile_uv(3, 0, 0.5, 0.5))
+    # 5a. Exterior windscreen mullions + upper wire-strike cutter separated into Scheibenrahmen (>=24 segs, hidden in cockpit view)
+    bm_sr = bmesh.new()
+    uv_sr = bm_sr.loops.layers.uv.new("UVMap")
+    _tube(bm_sr, uv_sr, [(0.0, 0.56, 1.22), (0.0, 0.76, 1.01), (0.0, 0.88, 0.81)], 0.016, 24, lambda ir, j, nr, ns: tile_uv(3, 0, 0.5, 0.5))
     for sx in (1.0, -1.0):
-        _tube(bm_a, uv_a, [(sx * 0.36, 0.57, 0.82), (sx * 0.33, 0.84, 0.74), (sx * 0.28, 0.92, 0.56)], 0.018, 10, lambda ir, j, nr, ns: tile_uv(3, 0, 0.5, 0.5))
-        _tube(bm_a, uv_a, [(sx * 0.39, 0.56, 0.54), (sx * 0.365, 0.93, 0.48)], 0.020, 10, lambda ir, j, nr, ns: tile_uv(3, 0, 0.5, 0.5))
+        _tube(bm_sr, uv_sr, [(sx * 0.36, 0.57, 0.82), (sx * 0.33, 0.84, 0.74), (sx * 0.28, 0.92, 0.56)], 0.018, 24, lambda ir, j, nr, ns: tile_uv(3, 0, 0.5, 0.5))
+        _tube(bm_sr, uv_sr, [(sx * 0.39, 0.56, 0.54), (sx * 0.365, 0.93, 0.48)], 0.020, 24, lambda ir, j, nr, ns: tile_uv(3, 0, 0.5, 0.5))
+    # Upper wire-strike cutter blade (shark-fin triangle)
+    for y_base, z_f, h_c, d_c in ((0.90, 0.68, 0.16, 0.12),):
+        v0 = bm_sr.verts.new(to_bl((-0.008, y_base, z_f + d_c)))
+        v1 = bm_sr.verts.new(to_bl((0.008, y_base, z_f + d_c)))
+        v2 = bm_sr.verts.new(to_bl((0.008, y_base, z_f)))
+        v3 = bm_sr.verts.new(to_bl((-0.008, y_base, z_f)))
+        vt0 = bm_sr.verts.new(to_bl((-0.006, y_base + h_c, z_f - d_c * 0.55)))
+        vt1 = bm_sr.verts.new(to_bl((0.006, y_base + h_c, z_f - d_c * 0.55)))
+        for face in ((v0, v1, vt1, vt0), (v1, v2, vt1), (v2, v3, vt0, vt1), (v3, v0, vt0), (v0, v3, v2, v1)):
+            f = bm_sr.faces.new(face)
+            for lp in f.loops:
+                lp[uv_sr].uv = tile_uv(2, 0, 0.5, 0.5)
+    objs.append(finish_obj(bm_sr, "Scheibenrahmen", mats["detail"], "anbau", smooth=True, sharp_angle_deg=45))
 
     # Chin EO/FLIR gimbal yoke on fuselage (turret ball & lenses separated into FLIR_Turm)
     for sx in (1.0, -1.0):
         _tube(bm_a, uv_a, [(sx * 0.095, 0.33, 1.05), (sx * 0.125, 0.22, 1.08)], 0.016, 10, lambda ir, j, nr, ns: tile_uv(2, 0, 0.5, 0.5))
 
-    # Sleek tapered upper & lower wire-strike cutter blades (angled shark-fin triangles)
-    for y_base, z_f, h_c, d_c in ((0.90, 0.68, 0.16, 0.12), (0.31, 0.90, -0.13, 0.10)):
+    # Lower belly wire-strike cutter blade (stays in Anbauteile)
+    for y_base, z_f, h_c, d_c in ((0.31, 0.90, -0.13, 0.10),):
         v0 = bm_a.verts.new(to_bl((-0.008, y_base, z_f + d_c)))
         v1 = bm_a.verts.new(to_bl((0.008, y_base, z_f + d_c)))
         v2 = bm_a.verts.new(to_bl((0.008, y_base, z_f)))

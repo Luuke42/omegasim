@@ -2909,5 +2909,57 @@
       "indizes": 13248
     }
   ],
-  "perf": "auto_perf"
+  "perf": "auto_perf",
+  "vr_eye": [
+    0.0,
+    0.806,
+    -0.016
+  ],
+  "cockpitFov": 70,
+  "lenkrad": {
+    "pivot": [
+      0.0001,
+      0.666,
+      0.4445
+    ],
+    "tilt_deg": -3.82,
+    "faktor": 1.8,
+    "teile": [
+      "a_steering_wheel_SUB0.002",
+      "a_steering_wheel_SUB2.002",
+      "a_steering_wheel_SUB2.004",
+      "a_steering_wheel_SUB2.006",
+      "STEER_HR_3_SUB5.001",
+      "STEER_HR_SUB0.001",
+      "STEER_HR_SUB4.001",
+      "steering_wheel_SUB0.002",
+      "steering_wheel_SUB0.003",
+      "steering_wheel_SUB0.005",
+      "steering_wheel_SUB0.008",
+      "steering_wheel_SUB0.010",
+      "steering_wheel_SUB1.002",
+      "steering_wheel_SUB1.004",
+      "steering_wheel_SUB2.002",
+      "steering_wheel_SUB3.002",
+      "steering_wheel_SUB4.002"
+    ]
+  },
+  "spiegel3d": {
+    "L": {
+      "pos": [
+        0.624,
+        0.797,
+        0.37
+      ],
+      "yaw": 14.0
+    },
+    "R": {
+      "pos": [
+        -0.624,
+        0.797,
+        0.37
+      ],
+      "yaw": -14.0
+    }
+  }
 }

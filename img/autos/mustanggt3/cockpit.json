@@ -1,0 +1,132 @@
+{
+ "version": 2,
+ "style": "native_upgrade",
+ "atlas": "img/autos/vr_cockpit_atlas.webp",
+ "atlas_n": "img/autos/vr_cockpit_atlas_n.webp",
+ "vr_eye": [
+  0.321,
+  1.005,
+  -0.388
+ ],
+ "hide_old_interior": false,
+ "ecken": 1824,
+ "indizes": 5274,
+ "indexAb": 58368,
+ "schritt": 32,
+ "teile": [
+  {
+   "name": "INT_MUS_Dash",
+   "gruppe": "cockpit",
+   "rolle": "cockpit",
+   "ecke0": 0,
+   "ecken": 576,
+   "index0": 0,
+   "indizes": 1944,
+   "rough": 0.38,
+   "metal": 0.14
+  },
+  {
+   "name": "INT_MUS_DDU",
+   "gruppe": "cockpit",
+   "rolle": "cockpit_emissive",
+   "ecke0": 576,
+   "ecken": 48,
+   "index0": 1944,
+   "indizes": 72,
+   "rough": 0.16,
+   "metal": 0.05
+  },
+  {
+   "name": "INT_MUS_ShiftLED",
+   "gruppe": "cockpit",
+   "rolle": "cockpit_shift",
+   "ecke0": 624,
+   "ecken": 24,
+   "index0": 2016,
+   "indizes": 36,
+   "rough": 0.1,
+   "metal": 0.0
+  },
+  {
+   "name": "INT_MUS_Cage",
+   "gruppe": "cockpit",
+   "rolle": "cockpit",
+   "ecke0": 648,
+   "ecken": 856,
+   "index0": 2052,
+   "indizes": 2304,
+   "rough": 0.34,
+   "metal": 0.72
+  },
+  {
+   "name": "INT_MUS_Ctrl",
+   "gruppe": "cockpit",
+   "rolle": "cockpit",
+   "ecke0": 1504,
+   "ecken": 308,
+   "index0": 4356,
+   "indizes": 900,
+   "rough": 0.32,
+   "metal": 0.68
+  },
+  {
+   "name": "NAT_Spiegel_L",
+   "gruppe": "fest",
+   "rolle": "spiegel_l",
+   "ecke0": 1812,
+   "ecken": 4,
+   "index0": 5256,
+   "indizes": 6,
+   "rough": 0.05,
+   "metal": 0.9
+  },
+  {
+   "name": "NAT_Spiegel_R",
+   "gruppe": "fest",
+   "rolle": "spiegel_r",
+   "ecke0": 1816,
+   "ecken": 4,
+   "index0": 5262,
+   "indizes": 6,
+   "rough": 0.05,
+   "metal": 0.9
+  },
+  {
+   "name": "NAT_Spiegel_M",
+   "gruppe": "fest",
+   "rolle": "spiegel_m",
+   "ecke0": 1820,
+   "ecken": 4,
+   "index0": 5268,
+   "indizes": 6,
+   "rough": 0.05,
+   "metal": 0.9
+  }
+ ],
+ "spiegel": {
+  "L": {
+   "pos": [
+    0.922,
+    0.911,
+    0.354
+   ],
+   "yaw": 14.0
+  },
+  "R": {
+   "pos": [
+    -0.922,
+    0.911,
+    0.354
+   ],
+   "yaw": -14.0
+  },
+  "M": {
+   "pos": [
+    0.0,
+    1.248,
+    -2.428
+   ],
+   "yaw": 0.0
+  }
+ }
+}

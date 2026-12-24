@@ -92,6 +92,9 @@
     formel26:    { art: 'formel', l: 3.40, vorn: 0.455, kW: 415 },
     ferrarisf26: { art: 'formel', l: 3.40, vorn: 0.455, kW: 415 },
     audirs5:     { art: 'front',  l: 2.75, vorn: 0.485, kW: 410 },
+    bmwm4gt3:      { art: 'front', l: 2.917, vorn: 0.495, kW: 412 },
+    ferrari296gt3: { art: 'mitte', l: 2.660, vorn: 0.435, kW: 415 },
+    corvettec6r:   { art: 'front', l: 2.685, vorn: 0.495, kW: 415 },
   };
   function vfLpArt(id) { return VF_LP_AUTOS[id] ? VF_LP_AUTOS[id].art : 'grund'; }
 

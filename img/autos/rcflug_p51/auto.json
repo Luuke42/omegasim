@@ -1,781 +1,801 @@
 {
- "name": "P-51D Mustang RC",
- "kennung": "rcflug_p51",
- "quelle": "Eigenbau in Blender 5.3 (tools/blender_rcflug_p51.py)",
- "lizenz": "AGPL-3.0 (eigenes OmegaSim-Modell, siehe LIZENZ.txt)",
- "koordinaten": "m; +x links, +y oben, +z vorn",
- "ecken": 11199,
- "indizes": 38316,
- "indexAb": 358368,
- "schritt": 32,
- "teile": [
-  {
-   "name": "Rumpf",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "p51_rumpf.webp",
-   "ecke0": 0,
-   "ecken": 1175,
-   "index0": 0,
-   "indizes": 4704
-  },
-  {
-   "name": "Kabinenrahmen",
-   "rolle": "anbau",
-   "gruppe": "auto",
-   "tex": "p51_metall.webp",
-   "ecke0": 1175,
-   "ecken": 2454,
-   "index0": 4704,
-   "indizes": 6552
-  },
-  {
-   "name": "Steuerknueppel",
-   "rolle": "anbau",
-   "gruppe": "auto",
-   "tex": "p51_metall.webp",
-   "ecke0": 3629,
-   "ecken": 41,
-   "index0": 11256,
-   "indizes": 156,
-   "knueppel": true,
-   "pivot": [
-    0.0,
-    0.53,
-    0.02
-   ]
-  },
-  {
-   "name": "Kuehlerklappe",
-   "rolle": "anbau",
-   "gruppe": "auto",
-   "tex": "p51_metall.webp",
-   "ecke0": 3670,
-   "ecken": 24,
-   "index0": 11412,
-   "indizes": 36,
-   "kuehler": true,
-   "scharnier": [
-    [
-     -0.17,
-     -0.57,
-     -1.78
-    ],
-    [
-     0.17,
-     -0.57,
-     -1.78
-    ]
-   ]
-  },
-  {
-   "name": "Kabine Schieberahmen",
-   "rolle": "anbau",
-   "gruppe": "auto",
-   "tex": "p51_metall.webp",
-   "ecke0": 3694,
-   "ecken": 344,
-   "index0": 11448,
-   "indizes": 1500,
-   "canopy": true,
-   "canopyWeg": [
-    0.0,
-    -0.015,
-    -0.38
-   ]
-  },
-  {
-   "name": "Frontscheibe",
-   "rolle": "glas",
-   "gruppe": "auto",
-   "tex": "p51_glas.webp",
-   "ecke0": 4038,
-   "ecken": 148,
-   "index0": 12948,
-   "indizes": 522
-  },
-  {
-   "name": "Kabine",
-   "rolle": "glas",
-   "gruppe": "auto",
-   "tex": "p51_glas.webp",
-   "ecke0": 4186,
-   "ecken": 208,
-   "index0": 13470,
-   "indizes": 870,
-   "canopy": true,
-   "canopyWeg": [
-    0.0,
-    -0.015,
-    -0.38
-   ]
-  },
-  {
-   "name": "Flaeche links",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "p51_fluegel.webp",
-   "ecke0": 4394,
-   "ecken": 751,
-   "index0": 14340,
-   "indizes": 2760
-  },
-  {
-   "name": "Klappe links",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "p51_fluegel.webp",
-   "ecke0": 5145,
-   "ecken": 140,
-   "index0": 17100,
-   "indizes": 384,
-   "klappe": true,
-   "scharnier": [
-    [
-     0.5324,
-     -0.0572,
-     -0.2867
-    ],
-    [
-     2.3716,
-     0.0908,
-     -0.2439
-    ]
-   ]
-  },
-  {
-   "name": "Querruder links",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "p51_fluegel.webp",
-   "ecke0": 5285,
-   "ecken": 159,
-   "index0": 17484,
-   "indizes": 480,
-   "ruder": "quer",
-   "scharnier": [
-    [
-     2.42,
-     0.0947,
-     -0.2416
-    ],
-    [
-     4.4528,
-     0.2583,
-     -0.1445
-    ]
-   ]
-  },
-  {
-   "name": "Flaeche rechts",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "p51_fluegel.webp",
-   "ecke0": 5444,
-   "ecken": 751,
-   "index0": 17964,
-   "indizes": 2760
-  },
-  {
-   "name": "Klappe rechts",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "p51_fluegel.webp",
-   "ecke0": 6195,
-   "ecken": 140,
-   "index0": 20724,
-   "indizes": 384,
-   "klappe": true,
-   "scharnier": [
-    [
-     -2.3716,
-     0.0908,
-     -0.2439
-    ],
-    [
-     -0.5324,
-     -0.0572,
-     -0.2867
-    ]
-   ]
-  },
-  {
-   "name": "Querruder rechts",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "p51_fluegel.webp",
-   "ecke0": 6335,
-   "ecken": 159,
-   "index0": 21108,
-   "indizes": 480,
-   "ruder": "quer",
-   "scharnier": [
-    [
-     -2.42,
-     0.0947,
-     -0.2416
-    ],
-    [
-     -4.4528,
-     0.2583,
-     -0.1445
-    ]
-   ]
-  },
-  {
-   "name": "Hoehenleitwerk",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "p51_fluegel.webp",
-   "ecke0": 6494,
-   "ecken": 593,
-   "index0": 21588,
-   "indizes": 2016
-  },
-  {
-   "name": "Hoehenruder",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "p51_fluegel.webp",
-   "ecke0": 7087,
-   "ecken": 258,
-   "index0": 23604,
-   "indizes": 960,
-   "ruder": "hoehe",
-   "scharnier": [
-    [
-     0.0,
-     0.35,
-     -4.34
-    ],
-    [
-     1.0,
-     0.35,
-     -4.34
-    ]
-   ]
-  },
-  {
-   "name": "Seitenleitwerk",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "p51_fluegel.webp",
-   "ecke0": 7345,
-   "ecken": 285,
-   "index0": 24564,
-   "indizes": 1080
-  },
-  {
-   "name": "Seitenruder",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "p51_fluegel.webp",
-   "ecke0": 7630,
-   "ecken": 180,
-   "index0": 25644,
-   "indizes": 720,
-   "ruder": "seite",
-   "scharnier": [
-    [
-     0.0,
-     0.46,
-     -4.46
-    ],
-    [
-     0.0,
-     1.46,
-     -4.51
-    ]
-   ]
-  },
-  {
-   "name": "Spinner",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "p51_metall.webp",
-   "ecke0": 7810,
-   "ecken": 258,
-   "index0": 26364,
-   "indizes": 1344,
-   "prop": true,
-   "spinner": true
-  },
-  {
-   "name": "Propeller",
-   "rolle": "anbau",
-   "gruppe": "auto",
-   "tex": "p51_metall.webp",
-   "ecke0": 8068,
-   "ecken": 802,
-   "index0": 27708,
-   "indizes": 2928,
-   "prop": true,
-   "blatt": true
-  },
-  {
-   "name": "Propeller Scheibe",
-   "rolle": "rotordisk",
-   "gruppe": "auto",
-   "tex": "p51_propdisk.webp",
-   "ecke0": 8870,
-   "ecken": 64,
-   "index0": 30636,
-   "indizes": 192,
-   "propDisk": true
-  },
-  {
-   "name": "Fahrwerk links",
-   "rolle": "anbau",
-   "gruppe": "auto",
-   "tex": "p51_metall.webp",
-   "ecke0": 8934,
-   "ecken": 554,
-   "index0": 30828,
-   "indizes": 1188,
-   "fahrwerk": "links",
-   "fwPivot": [
-    1.11,
-    -0.02,
-    0.89
-   ],
-   "fwAxis": [
-    0,
-    0,
-    1
-   ],
-   "fwMax": -1.48,
-   "fwTuck": 0.22
-  },
-  {
-   "name": "Fahrwerk rechts",
-   "rolle": "anbau",
-   "gruppe": "auto",
-   "tex": "p51_metall.webp",
-   "ecke0": 9488,
-   "ecken": 554,
-   "index0": 32016,
-   "indizes": 1188,
-   "fahrwerk": "rechts",
-   "fwPivot": [
-    -1.11,
-    -0.02,
-    0.89
-   ],
-   "fwAxis": [
-    0,
-    0,
-    1
-   ],
-   "fwMax": 1.48,
-   "fwTuck": 0.22
-  },
-  {
-   "name": "Spornrad Gabel",
-   "rolle": "anbau",
-   "gruppe": "auto",
-   "tex": "p51_metall.webp",
-   "ecke0": 10042,
-   "ecken": 200,
-   "index0": 33204,
-   "indizes": 576,
-   "fahrwerk": "heck",
-   "fwPivot": [
-    0.0,
-    0.08,
-    -4.04
-   ],
-   "fwAxis": [
-    1,
-    0,
-    0
-   ],
-   "fwMax": 1.75,
-   "fwTuck": 0.0
-  },
-  {
-   "name": "Rad links Reifen",
-   "rolle": "anbau",
-   "gruppe": "auto",
-   "tex": "p51_rad.webp",
-   "ecke0": 10242,
-   "ecken": 261,
-   "index0": 33780,
-   "indizes": 1344,
-   "nabe": [
-    1.25,
-    -1.28,
-    1.05
-   ],
-   "radR": 0.38,
-   "fahrwerk": "links",
-   "fwPivot": [
-    1.11,
-    -0.02,
-    0.89
-   ],
-   "fwAxis": [
-    0,
-    0,
-    1
-   ],
-   "fwMax": -1.48,
-   "fwTuck": 0.22
-  },
-  {
-   "name": "Rad links Felge",
-   "rolle": "anbau",
-   "gruppe": "auto",
-   "tex": "p51_rad.webp",
-   "ecke0": 10503,
-   "ecken": 58,
-   "index0": 35124,
-   "indizes": 168,
-   "nabe": [
-    1.25,
-    -1.28,
-    1.05
-   ],
-   "radR": 0.38,
-   "fahrwerk": "links",
-   "fwPivot": [
-    1.11,
-    -0.02,
-    0.89
-   ],
-   "fwAxis": [
-    0,
-    0,
-    1
-   ],
-   "fwMax": -1.48,
-   "fwTuck": 0.22
-  },
-  {
-   "name": "Rad rechts Reifen",
-   "rolle": "anbau",
-   "gruppe": "auto",
-   "tex": "p51_rad.webp",
-   "ecke0": 10561,
-   "ecken": 261,
-   "index0": 35292,
-   "indizes": 1344,
-   "nabe": [
-    -1.25,
-    -1.28,
-    1.05
-   ],
-   "radR": 0.38,
-   "fahrwerk": "rechts",
-   "fwPivot": [
-    -1.11,
-    -0.02,
-    0.89
-   ],
-   "fwAxis": [
-    0,
-    0,
-    1
-   ],
-   "fwMax": 1.48,
-   "fwTuck": 0.22
-  },
-  {
-   "name": "Rad rechts Felge",
-   "rolle": "anbau",
-   "gruppe": "auto",
-   "tex": "p51_rad.webp",
-   "ecke0": 10822,
-   "ecken": 58,
-   "index0": 36636,
-   "indizes": 168,
-   "nabe": [
-    -1.25,
-    -1.28,
-    1.05
-   ],
-   "radR": 0.38,
-   "fahrwerk": "rechts",
-   "fwPivot": [
-    -1.11,
-    -0.02,
-    0.89
-   ],
-   "fwAxis": [
-    0,
-    0,
-    1
-   ],
-   "fwMax": 1.48,
-   "fwTuck": 0.22
-  },
-  {
-   "name": "Spornrad Reifen",
-   "rolle": "anbau",
-   "gruppe": "auto",
-   "tex": "p51_rad.webp",
-   "ecke0": 10880,
-   "ecken": 261,
-   "index0": 36804,
-   "indizes": 1344,
-   "nabe": [
-    0.0,
-    -0.22,
-    -4.2
-   ],
-   "radR": 0.16,
-   "fahrwerk": "heck",
-   "fwPivot": [
-    0.0,
-    0.08,
-    -4.04
-   ],
-   "fwAxis": [
-    1,
-    0,
-    0
-   ],
-   "fwMax": 1.75,
-   "fwTuck": 0.0
-  },
-  {
-   "name": "Spornrad Felge",
-   "rolle": "anbau",
-   "gruppe": "auto",
-   "tex": "p51_rad.webp",
-   "ecke0": 11141,
-   "ecken": 58,
-   "index0": 38148,
-   "indizes": 168,
-   "nabe": [
-    0.0,
-    -0.22,
-    -4.2
-   ],
-   "radR": 0.16,
-   "fahrwerk": "heck",
-   "fwPivot": [
-    0.0,
-    0.08,
-    -4.04
-   ],
-   "fwAxis": [
-    1,
-    0,
-    0
-   ],
-   "fwMax": 1.75,
-   "fwTuck": 0.0
-  }
- ],
- "flugzeug": true,
- "prop": [
-  0.0,
-  0.24,
-  3.12
- ],
- "unten": -1.6638,
- "fahrwerk": {
-  "haupt": [
-   1.25,
-   -1.66,
-   1.05
+  "name": "P-51D Mustang RC",
+  "kennung": "rcflug_p51",
+  "quelle": "Eigenbau in Blender 5.3 (tools/blender_rcflug_p51.py)",
+  "lizenz": "AGPL-3.0 (eigenes OmegaSim-Modell, siehe LIZENZ.txt)",
+  "koordinaten": "m; +x links, +y oben, +z vorn",
+  "ecken": 13134,
+  "indizes": 49236,
+  "indexAb": 420288,
+  "schritt": 32,
+  "teile": [
+    {
+      "name": "Rumpf",
+      "rolle": "karosserie",
+      "gruppe": "auto",
+      "tex": "p51_rumpf.webp",
+      "ecke0": 0,
+      "ecken": 1175,
+      "index0": 0,
+      "indizes": 4704
+    },
+    {
+      "name": "Cockpit_Alt",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "p51_metall.webp",
+      "ecke0": 1175,
+      "ecken": 144,
+      "index0": 4704,
+      "indizes": 216
+    },
+    {
+      "name": "Kabinenrahmen",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "p51_metall.webp",
+      "ecke0": 1319,
+      "ecken": 3326,
+      "index0": 4920,
+      "indizes": 11820
+    },
+    {
+      "name": "Steuerknueppel",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "p51_metall.webp",
+      "ecke0": 4645,
+      "ecken": 41,
+      "index0": 16740,
+      "indizes": 156,
+      "knueppel": true,
+      "pivot": [
+        0.0,
+        0.53,
+        0.02
+      ]
+    },
+    {
+      "name": "Kuehlerklappe",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "p51_metall.webp",
+      "ecke0": 4686,
+      "ecken": 24,
+      "index0": 16896,
+      "indizes": 36,
+      "kuehler": true,
+      "scharnier": [
+        [
+          -0.17,
+          -0.57,
+          -1.78
+        ],
+        [
+          0.17,
+          -0.57,
+          -1.78
+        ]
+      ]
+    },
+    {
+      "name": "Kabine Schieberahmen",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "p51_metall.webp",
+      "ecke0": 4710,
+      "ecken": 1322,
+      "index0": 16932,
+      "indizes": 6984,
+      "canopy": true,
+      "canopyWeg": [
+        0.0,
+        -0.015,
+        -0.38
+      ]
+    },
+    {
+      "name": "Frontscheibe",
+      "rolle": "glas",
+      "gruppe": "auto",
+      "tex": "p51_glas.webp",
+      "ecke0": 6032,
+      "ecken": 132,
+      "index0": 23916,
+      "indizes": 576
+    },
+    {
+      "name": "Kabine",
+      "rolle": "glas",
+      "gruppe": "auto",
+      "tex": "p51_glas.webp",
+      "ecke0": 6164,
+      "ecken": 165,
+      "index0": 24492,
+      "indizes": 768,
+      "canopy": true,
+      "canopyWeg": [
+        0.0,
+        -0.015,
+        -0.38
+      ]
+    },
+    {
+      "name": "Flaeche links",
+      "rolle": "karosserie",
+      "gruppe": "auto",
+      "tex": "p51_fluegel.webp",
+      "ecke0": 6329,
+      "ecken": 751,
+      "index0": 25260,
+      "indizes": 2760
+    },
+    {
+      "name": "Klappe links",
+      "rolle": "karosserie",
+      "gruppe": "auto",
+      "tex": "p51_fluegel.webp",
+      "ecke0": 7080,
+      "ecken": 140,
+      "index0": 28020,
+      "indizes": 384,
+      "klappe": true,
+      "scharnier": [
+        [
+          0.5324,
+          -0.0572,
+          -0.2867
+        ],
+        [
+          2.3716,
+          0.0908,
+          -0.2439
+        ]
+      ]
+    },
+    {
+      "name": "Querruder links",
+      "rolle": "karosserie",
+      "gruppe": "auto",
+      "tex": "p51_fluegel.webp",
+      "ecke0": 7220,
+      "ecken": 159,
+      "index0": 28404,
+      "indizes": 480,
+      "ruder": "quer",
+      "scharnier": [
+        [
+          2.42,
+          0.0947,
+          -0.2416
+        ],
+        [
+          4.4528,
+          0.2583,
+          -0.1445
+        ]
+      ]
+    },
+    {
+      "name": "Flaeche rechts",
+      "rolle": "karosserie",
+      "gruppe": "auto",
+      "tex": "p51_fluegel.webp",
+      "ecke0": 7379,
+      "ecken": 751,
+      "index0": 28884,
+      "indizes": 2760
+    },
+    {
+      "name": "Klappe rechts",
+      "rolle": "karosserie",
+      "gruppe": "auto",
+      "tex": "p51_fluegel.webp",
+      "ecke0": 8130,
+      "ecken": 140,
+      "index0": 31644,
+      "indizes": 384,
+      "klappe": true,
+      "scharnier": [
+        [
+          -2.3716,
+          0.0908,
+          -0.2439
+        ],
+        [
+          -0.5324,
+          -0.0572,
+          -0.2867
+        ]
+      ]
+    },
+    {
+      "name": "Querruder rechts",
+      "rolle": "karosserie",
+      "gruppe": "auto",
+      "tex": "p51_fluegel.webp",
+      "ecke0": 8270,
+      "ecken": 159,
+      "index0": 32028,
+      "indizes": 480,
+      "ruder": "quer",
+      "scharnier": [
+        [
+          -2.42,
+          0.0947,
+          -0.2416
+        ],
+        [
+          -4.4528,
+          0.2583,
+          -0.1445
+        ]
+      ]
+    },
+    {
+      "name": "Hoehenleitwerk",
+      "rolle": "karosserie",
+      "gruppe": "auto",
+      "tex": "p51_fluegel.webp",
+      "ecke0": 8429,
+      "ecken": 593,
+      "index0": 32508,
+      "indizes": 2016
+    },
+    {
+      "name": "Hoehenruder",
+      "rolle": "karosserie",
+      "gruppe": "auto",
+      "tex": "p51_fluegel.webp",
+      "ecke0": 9022,
+      "ecken": 258,
+      "index0": 34524,
+      "indizes": 960,
+      "ruder": "hoehe",
+      "scharnier": [
+        [
+          0.0,
+          0.35,
+          -4.34
+        ],
+        [
+          1.0,
+          0.35,
+          -4.34
+        ]
+      ]
+    },
+    {
+      "name": "Seitenleitwerk",
+      "rolle": "karosserie",
+      "gruppe": "auto",
+      "tex": "p51_fluegel.webp",
+      "ecke0": 9280,
+      "ecken": 285,
+      "index0": 35484,
+      "indizes": 1080
+    },
+    {
+      "name": "Seitenruder",
+      "rolle": "karosserie",
+      "gruppe": "auto",
+      "tex": "p51_fluegel.webp",
+      "ecke0": 9565,
+      "ecken": 180,
+      "index0": 36564,
+      "indizes": 720,
+      "ruder": "seite",
+      "scharnier": [
+        [
+          0.0,
+          0.46,
+          -4.46
+        ],
+        [
+          0.0,
+          1.46,
+          -4.51
+        ]
+      ]
+    },
+    {
+      "name": "Spinner",
+      "rolle": "karosserie",
+      "gruppe": "auto",
+      "tex": "p51_metall.webp",
+      "ecke0": 9745,
+      "ecken": 258,
+      "index0": 37284,
+      "indizes": 1344,
+      "prop": true,
+      "spinner": true
+    },
+    {
+      "name": "Propeller",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "p51_metall.webp",
+      "ecke0": 10003,
+      "ecken": 802,
+      "index0": 38628,
+      "indizes": 2928,
+      "prop": true,
+      "blatt": true
+    },
+    {
+      "name": "Propeller Scheibe",
+      "rolle": "rotordisk",
+      "gruppe": "auto",
+      "tex": "p51_propdisk.webp",
+      "ecke0": 10805,
+      "ecken": 64,
+      "index0": 41556,
+      "indizes": 192,
+      "propDisk": true
+    },
+    {
+      "name": "Fahrwerk links",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "p51_metall.webp",
+      "ecke0": 10869,
+      "ecken": 554,
+      "index0": 41748,
+      "indizes": 1188,
+      "fahrwerk": "links",
+      "fwPivot": [
+        1.11,
+        -0.02,
+        0.89
+      ],
+      "fwAxis": [
+        0,
+        0,
+        1
+      ],
+      "fwMax": -1.48,
+      "fwTuck": 0.22
+    },
+    {
+      "name": "Fahrwerk rechts",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "p51_metall.webp",
+      "ecke0": 11423,
+      "ecken": 554,
+      "index0": 42936,
+      "indizes": 1188,
+      "fahrwerk": "rechts",
+      "fwPivot": [
+        -1.11,
+        -0.02,
+        0.89
+      ],
+      "fwAxis": [
+        0,
+        0,
+        1
+      ],
+      "fwMax": 1.48,
+      "fwTuck": 0.22
+    },
+    {
+      "name": "Spornrad Gabel",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "p51_metall.webp",
+      "ecke0": 11977,
+      "ecken": 200,
+      "index0": 44124,
+      "indizes": 576,
+      "fahrwerk": "heck",
+      "fwPivot": [
+        0.0,
+        0.08,
+        -4.04
+      ],
+      "fwAxis": [
+        1,
+        0,
+        0
+      ],
+      "fwMax": 1.75,
+      "fwTuck": 0.0
+    },
+    {
+      "name": "Rad links Reifen",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "p51_rad.webp",
+      "ecke0": 12177,
+      "ecken": 261,
+      "index0": 44700,
+      "indizes": 1344,
+      "nabe": [
+        1.25,
+        -1.28,
+        1.05
+      ],
+      "radR": 0.38,
+      "fahrwerk": "links",
+      "fwPivot": [
+        1.11,
+        -0.02,
+        0.89
+      ],
+      "fwAxis": [
+        0,
+        0,
+        1
+      ],
+      "fwMax": -1.48,
+      "fwTuck": 0.22
+    },
+    {
+      "name": "Rad links Felge",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "p51_rad.webp",
+      "ecke0": 12438,
+      "ecken": 58,
+      "index0": 46044,
+      "indizes": 168,
+      "nabe": [
+        1.25,
+        -1.28,
+        1.05
+      ],
+      "radR": 0.38,
+      "fahrwerk": "links",
+      "fwPivot": [
+        1.11,
+        -0.02,
+        0.89
+      ],
+      "fwAxis": [
+        0,
+        0,
+        1
+      ],
+      "fwMax": -1.48,
+      "fwTuck": 0.22
+    },
+    {
+      "name": "Rad rechts Reifen",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "p51_rad.webp",
+      "ecke0": 12496,
+      "ecken": 261,
+      "index0": 46212,
+      "indizes": 1344,
+      "nabe": [
+        -1.25,
+        -1.28,
+        1.05
+      ],
+      "radR": 0.38,
+      "fahrwerk": "rechts",
+      "fwPivot": [
+        -1.11,
+        -0.02,
+        0.89
+      ],
+      "fwAxis": [
+        0,
+        0,
+        1
+      ],
+      "fwMax": 1.48,
+      "fwTuck": 0.22
+    },
+    {
+      "name": "Rad rechts Felge",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "p51_rad.webp",
+      "ecke0": 12757,
+      "ecken": 58,
+      "index0": 47556,
+      "indizes": 168,
+      "nabe": [
+        -1.25,
+        -1.28,
+        1.05
+      ],
+      "radR": 0.38,
+      "fahrwerk": "rechts",
+      "fwPivot": [
+        -1.11,
+        -0.02,
+        0.89
+      ],
+      "fwAxis": [
+        0,
+        0,
+        1
+      ],
+      "fwMax": 1.48,
+      "fwTuck": 0.22
+    },
+    {
+      "name": "Spornrad Reifen",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "p51_rad.webp",
+      "ecke0": 12815,
+      "ecken": 261,
+      "index0": 47724,
+      "indizes": 1344,
+      "nabe": [
+        0.0,
+        -0.22,
+        -4.2
+      ],
+      "radR": 0.16,
+      "fahrwerk": "heck",
+      "fwPivot": [
+        0.0,
+        0.08,
+        -4.04
+      ],
+      "fwAxis": [
+        1,
+        0,
+        0
+      ],
+      "fwMax": 1.75,
+      "fwTuck": 0.0
+    },
+    {
+      "name": "Spornrad Felge",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "p51_rad.webp",
+      "ecke0": 13076,
+      "ecken": 58,
+      "index0": 49068,
+      "indizes": 168,
+      "nabe": [
+        0.0,
+        -0.22,
+        -4.2
+      ],
+      "radR": 0.16,
+      "fahrwerk": "heck",
+      "fwPivot": [
+        0.0,
+        0.08,
+        -4.04
+      ],
+      "fwAxis": [
+        1,
+        0,
+        0
+      ],
+      "fwMax": 1.75,
+      "fwTuck": 0.0
+    }
   ],
-  "heck": [
-   0.0,
-   -0.38,
-   -4.2
-  ],
-  "rHaupt": 0.38,
-  "rHeck": 0.16,
-  "spitze": [
-   4.84,
-   0.32,
-   0.15
-  ],
-  "propR": 1.32,
-  "oben": [
-   [
+  "flugzeug": true,
+  "prop": [
     0.0,
-    1.18,
-    0.65
-   ],
-   [
+    0.24,
+    3.12
+  ],
+  "unten": -1.6638,
+  "fahrwerk": {
+    "haupt": [
+      1.25,
+      -1.66,
+      1.05
+    ],
+    "heck": [
+      0.0,
+      -0.38,
+      -4.2
+    ],
+    "rHaupt": 0.38,
+    "rHeck": 0.16,
+    "spitze": [
+      4.84,
+      0.32,
+      0.15
+    ],
+    "propR": 1.32,
+    "oben": [
+      [
+        0.0,
+        1.18,
+        0.65
+      ],
+      [
+        0.0,
+        2.02,
+        -4.55
+      ]
+    ]
+  },
+  "auspuff": [
+    [
+      0.52,
+      0.27,
+      2.05
+    ],
+    [
+      -0.52,
+      0.27,
+      2.05
+    ]
+  ],
+  "spitzen": [
+    [
+      4.84,
+      0.29,
+      0.16
+    ],
+    [
+      -4.84,
+      0.29,
+      0.16
+    ]
+  ],
+  "flugLichter": [
+    {
+      "art": "nav",
+      "pos": [
+        4.84,
+        0.29,
+        0.26
+      ],
+      "farbe": [
+        1.0,
+        0.12,
+        0.08
+      ],
+      "gr": 0.28
+    },
+    {
+      "art": "nav",
+      "pos": [
+        -4.84,
+        0.29,
+        0.26
+      ],
+      "farbe": [
+        0.1,
+        1.0,
+        0.26
+      ],
+      "gr": 0.28
+    },
+    {
+      "art": "nav",
+      "pos": [
+        0.0,
+        1.48,
+        -4.86
+      ],
+      "farbe": [
+        1.0,
+        0.96,
+        0.88
+      ],
+      "gr": 0.2
+    },
+    {
+      "art": "strobe",
+      "pos": [
+        4.84,
+        0.29,
+        0.2
+      ],
+      "farbe": [
+        0.95,
+        0.98,
+        1.0
+      ],
+      "gr": 0.42
+    },
+    {
+      "art": "strobe",
+      "pos": [
+        -4.84,
+        0.29,
+        0.2
+      ],
+      "farbe": [
+        0.95,
+        0.98,
+        1.0
+      ],
+      "gr": 0.42
+    },
+    {
+      "art": "beacon",
+      "pos": [
+        0.0,
+        2.04,
+        -4.52
+      ],
+      "farbe": [
+        1.0,
+        0.1,
+        0.06
+      ],
+      "gr": 0.3
+    },
+    {
+      "art": "scheinwerfer",
+      "pos": [
+        1.45,
+        -0.02,
+        0.92
+      ],
+      "farbe": [
+        1.0,
+        0.95,
+        0.82
+      ],
+      "gr": 0.34,
+      "dir": [
+        0.0,
+        -0.18,
+        1.0
+      ],
+      "kegel": [
+        8.5,
+        2.2
+      ],
+      "mitFahrwerk": true
+    }
+  ],
+  "physik": {
+    "masse": 1.0,
+    "schwerpunktHoehe": 0.0,
+    "radstand": 4.292,
+    "a": 2.146,
+    "b": 2.146,
+    "vorderachse": 2.146,
+    "hinterachse": -2.146,
+    "laenge": 8.584,
+    "breite": 9.744,
+    "hoehe": 3.684,
+    "reifen": {
+      "vorn": {
+        "radius": 0.38,
+        "breite": 0.2,
+        "spur": 2.5,
+        "bodenfreiheit": 0.0
+      },
+      "hinten": {
+        "radius": 0.38,
+        "breite": 0.2,
+        "spur": 2.5,
+        "bodenfreiheit": 0.0
+      }
+    }
+  },
+  "steckbrief": {
+    "charakter": {
+      "de": "Klassischer Tiefdecker-Warbird im Naturmetall-Look mit Invasionsstreifen, Vierblattpropeller, Bauchkühler und glasklarer Tropfenhaube.",
+      "en": "Classic natural-metal low-wing warbird with invasion stripes, 4-blade propeller, belly radiator scoop and clear bubble canopy.",
+      "es": "Clásico avión de ala baja en metal natural con franjas de invasión, hélice de cuatro palas, radiador ventral y cabina burbuja."
+    },
+    "motor": {
+      "de": "Modell-Glühzünder mit Vierblatt-Luftschraube",
+      "en": "RC glow engine with 4-blade propeller",
+      "es": "Motor glow RC con hélice de cuatro palas"
+    }
+  },
+  "vr_eye": [
     0.0,
-    2.02,
-    -4.55
-   ]
+    0.9,
+    -0.36
+  ],
+  "cockpitFov": 74,
+  "cockpitAusblenden": [
+    "Steuerknueppel",
+    "Cockpit_Alt"
   ]
- },
- "auspuff": [
-  [
-   0.52,
-   0.27,
-   2.05
-  ],
-  [
-   -0.52,
-   0.27,
-   2.05
-  ]
- ],
- "spitzen": [
-  [
-   4.84,
-   0.29,
-   0.16
-  ],
-  [
-   -4.84,
-   0.29,
-   0.16
-  ]
- ],
- "flugLichter": [
-  {
-   "art": "nav",
-   "pos": [
-    4.84,
-    0.29,
-    0.26
-   ],
-   "farbe": [
-    1.0,
-    0.12,
-    0.08
-   ],
-   "gr": 0.28
-  },
-  {
-   "art": "nav",
-   "pos": [
-    -4.84,
-    0.29,
-    0.26
-   ],
-   "farbe": [
-    0.1,
-    1.0,
-    0.26
-   ],
-   "gr": 0.28
-  },
-  {
-   "art": "nav",
-   "pos": [
-    0.0,
-    1.48,
-    -4.86
-   ],
-   "farbe": [
-    1.0,
-    0.96,
-    0.88
-   ],
-   "gr": 0.2
-  },
-  {
-   "art": "strobe",
-   "pos": [
-    4.84,
-    0.29,
-    0.2
-   ],
-   "farbe": [
-    0.95,
-    0.98,
-    1.0
-   ],
-   "gr": 0.42
-  },
-  {
-   "art": "strobe",
-   "pos": [
-    -4.84,
-    0.29,
-    0.2
-   ],
-   "farbe": [
-    0.95,
-    0.98,
-    1.0
-   ],
-   "gr": 0.42
-  },
-  {
-   "art": "beacon",
-   "pos": [
-    0.0,
-    2.04,
-    -4.52
-   ],
-   "farbe": [
-    1.0,
-    0.1,
-    0.06
-   ],
-   "gr": 0.3
-  },
-  {
-   "art": "scheinwerfer",
-   "pos": [
-    1.45,
-    -0.02,
-    0.92
-   ],
-   "farbe": [
-    1.0,
-    0.95,
-    0.82
-   ],
-   "gr": 0.34,
-   "dir": [
-    0.0,
-    -0.18,
-    1.0
-   ],
-   "kegel": [
-    8.5,
-    2.2
-   ],
-   "mitFahrwerk": true
-  }
- ],
- "physik": {
-  "masse": 1.0,
-  "schwerpunktHoehe": 0.0,
-  "radstand": 4.292,
-  "a": 2.146,
-  "b": 2.146,
-  "vorderachse": 2.146,
-  "hinterachse": -2.146,
-  "laenge": 8.584,
-  "breite": 9.744,
-  "hoehe": 3.684,
-  "reifen": {
-   "vorn": {
-    "radius": 0.38,
-    "breite": 0.2,
-    "spur": 2.5,
-    "bodenfreiheit": 0.0
-   },
-   "hinten": {
-    "radius": 0.38,
-    "breite": 0.2,
-    "spur": 2.5,
-    "bodenfreiheit": 0.0
-   }
-  }
- },
- "steckbrief": {
-  "charakter": {
-   "de": "Klassischer Tiefdecker-Warbird im Naturmetall-Look mit Invasionsstreifen, Vierblattpropeller, Bauchkühler und glasklarer Tropfenhaube.",
-   "en": "Classic natural-metal low-wing warbird with invasion stripes, 4-blade propeller, belly radiator scoop and clear bubble canopy.",
-   "es": "Clásico avión de ala baja en metal natural con franjas de invasión, hélice de cuatro palas, radiador ventral y cabina burbuja."
-  },
-  "motor": {
-   "de": "Modell-Glühzünder mit Vierblatt-Luftschraube",
-   "en": "RC glow engine with 4-blade propeller",
-   "es": "Motor glow RC con hélice de cuatro palas"
-  }
- }
 }

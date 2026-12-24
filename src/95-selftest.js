@@ -50619,7 +50619,7 @@
         if (P.max !== vfRallyeRedline(S) || P.min !== S.idleRpm) f.push(id + ': ' + P.min + '-' + P.max + ' statt ' + S.idleRpm + '-' + vfRallyeRedline(S));
       }
       for (const id of Object.keys(MOTOR_SYNTH_AUTO)) if (!motorSynthSatz(MOTOR_SYNTH_AUTO[id]) || !vfMotorVon(id)) f.push(id + ' ins Leere');
-      if (zahl.size < 20) f.push('nur ' + zahl.size + ' verschiedene Motoren'); if (motorSynthSatz('ral_s1').zyl.length !== 5) f.push('kein Fuenfzylinder');
+      if (zahl.size < 19) f.push('nur ' + zahl.size + ' verschiedene Motoren'); if (motorSynthSatz('ral_s1').zyl.length !== 5) f.push('kein Fuenfzylinder'); // v2.0.29: 20 Rallyeautos, 19 Motoren (rally_yaris in v2.0.22 entfernt)
     } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
     finally { MS.an = alt; }
     return { ok: !f.length, mass: f.length ? f.slice(0, 6).join(' | ') : VF_RALLYE_AUTOS.length + ' Autos, ' + zahl.size + ' Motoren' };

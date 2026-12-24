@@ -1966,13 +1966,16 @@
    "steering wheel_SUB0",
    "steering wheel_SUB1",
    "steering wheel_SUB2",
-   "steering wheel_SUB3"
+   "steering wheel_SUB3",
+   "Object117.001",
+   "zObject116.001"
   ]
  },
  "cockpitAusblenden": [
   "EXT_WINDOWS.001",
   "INT_WINDOWS.001",
-  "MIRRORS.001"
+  "MIRRORS.001",
+  "Object118.001"
  ],
  "spiegel3d": {
   "L": {

@@ -2,22 +2,22 @@
  "quelle": "speed-dreams/sc-cavallo-360",
  "stil": "sd_native",
  "hide_old_interior": false,
- "ecken": 1468,
- "indizes": 6255,
- "indexAb": 20552,
+ "ecken": 5461,
+ "indizes": 11391,
+ "indexAb": 76454,
  "atlas": "img/autos/vr_cockpit_atlas.webp",
  "vr_eye": [
   0.37,
   0.85,
-  0.15
+  -0.01
  ],
  "lenkrad": {
   "pivot": [
    0.37,
-   0.54,
-   0.73
+   0.65,
+   0.355
   ],
-  "tilt_deg": 12.0,
+  "tilt_deg": 15.0,
   "faktor": 2.6
  },
  "spiegel": {
@@ -52,87 +52,19 @@
    "rolle": "cockpit",
    "gruppe": "fest",
    "ecke0": 0,
+   "ecken": 423,
    "index0": 0,
    "indizes": 1593,
    "rough": 0.62,
    "tex": "sc-cavallo-360-int.jpg"
   },
   {
-   "name": "BLAH_s_0",
-   "rolle": "lenkrad",
-   "gruppe": "lenkrad",
-   "ecke0": 423,
-   "index0": 1593,
-   "indizes": 3162,
-   "rough": 0.72,
-   "tex": "sc-cavallo-360-int.jpg"
-  },
-  {
-   "name": "LFORE_s_0",
-   "rolle": "lenkrad",
-   "gruppe": "lenkrad",
-   "ecke0": 969,
-   "index0": 4755,
-   "indizes": 27,
-   "rough": 0.72,
-   "tex": "driver-sc-cavallo-360.webp"
-  },
-  {
-   "name": "RFORE_s_0",
-   "rolle": "lenkrad",
-   "gruppe": "lenkrad",
-   "ecke0": 978,
-   "index0": 4782,
-   "indizes": 27,
-   "rough": 0.72,
-   "tex": "driver-sc-cavallo-360.webp"
-  },
-  {
-   "name": "LUPPER_s_0",
-   "rolle": "lenkrad",
-   "gruppe": "lenkrad",
-   "ecke0": 987,
-   "index0": 4809,
-   "indizes": 36,
-   "rough": 0.72,
-   "tex": "driver-sc-cavallo-360.webp"
-  },
-  {
-   "name": "RUPPER_s_0",
-   "rolle": "lenkrad",
-   "gruppe": "lenkrad",
-   "ecke0": 996,
-   "index0": 4845,
-   "indizes": 36,
-   "rough": 0.72,
-   "tex": "driver-sc-cavallo-360.webp"
-  },
-  {
-   "name": "GLOVE1_s_5",
-   "rolle": "lenkrad",
-   "gruppe": "lenkrad",
-   "ecke0": 1005,
-   "index0": 4881,
-   "indizes": 354,
-   "rough": 0.72,
-   "tex": "driver-sc-cavallo-360.webp"
-  },
-  {
-   "name": "GLOVE2_s_5",
-   "rolle": "lenkrad",
-   "gruppe": "lenkrad",
-   "ecke0": 1113,
-   "index0": 5235,
-   "indizes": 618,
-   "rough": 0.72,
-   "tex": "driver-sc-cavallo-360.webp"
-  },
-  {
    "name": "INT_Spiegel_L",
    "rolle": "spiegel_l",
    "gruppe": "fest",
-   "ecke0": 1269,
-   "index0": 5853,
+   "ecke0": 423,
+   "ecken": 25,
+   "index0": 1593,
    "indizes": 72,
    "rough": 0.04
   },
@@ -140,8 +72,9 @@
    "name": "INT_Spiegel_R",
    "rolle": "spiegel_r",
    "gruppe": "fest",
-   "ecke0": 1294,
-   "index0": 5925,
+   "ecke0": 448,
+   "ecken": 25,
+   "index0": 1665,
    "indizes": 72,
    "rough": 0.04
   },
@@ -149,8 +82,9 @@
    "name": "INT_Spiegel_M",
    "rolle": "spiegel_m",
    "gruppe": "fest",
-   "ecke0": 1319,
-   "index0": 5997,
+   "ecke0": 473,
+   "ecken": 25,
+   "index0": 1737,
    "indizes": 72,
    "rough": 0.04
   },
@@ -158,8 +92,9 @@
    "name": "INT_LiveDash_Bezel",
    "rolle": "cockpit",
    "gruppe": "cockpit",
-   "ecke0": 1344,
-   "index0": 6069,
+   "ecke0": 498,
+   "ecken": 120,
+   "index0": 1809,
    "indizes": 180,
    "rough": 0.55
   },
@@ -167,27 +102,55 @@
    "name": "INT_LiveDash",
    "rolle": "cockpit_emissive",
    "gruppe": "cockpit",
-   "ecke0": 1464,
-   "index0": 6249,
+   "ecke0": 618,
+   "ecken": 4,
+   "index0": 1989,
    "indizes": 6,
    "rough": 0.05
+  },
+  {
+   "name": "INT_Wheel_V31_Matte",
+   "rolle": "cockpit",
+   "gruppe": "lenkrad",
+   "ecke0": 622,
+   "ecken": 3146,
+   "index0": 1995,
+   "indizes": 4896,
+   "rough": 0.88,
+   "tex": "img/autos/vr_wheels_atlas.webp"
+  },
+  {
+   "name": "INT_Wheel_V31_Trim",
+   "rolle": "cockpit",
+   "gruppe": "lenkrad",
+   "ecke0": 3768,
+   "ecken": 1693,
+   "index0": 6891,
+   "indizes": 4500,
+   "rough": 0.16,
+   "tex": "img/autos/vr_wheels_atlas.webp"
   }
  ],
  "format": "k16",
  "quant": {
   "pos": [
    1.3053417205810547e-05,
-   0.5853451117873192,
-   -0.2264864444732666,
+   0.5994550362229347,
+   -0.46522030234336853,
    2.9040613700360742e-05,
-   1.2163727112196514e-05,
-   5.025975991674974e-05
+   1.1733113249602576e-05,
+   4.2973958413099666e-05
   ],
   "uv": [
-   0.49725333508104086,
+   0.5012524561025202,
    0.49901829822920263,
-   1.5043174741034738e-05,
+   1.4992143041780973e-05,
    1.5136622410936886e-05
   ]
- }
+ },
+ "_vr_eye_base_v30": [
+  0.37,
+  0.85,
+  0.15
+ ]
 }

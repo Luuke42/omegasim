@@ -9,15 +9,16 @@
   -0.017
  ],
  "hide_old_interior": false,
- "ecken": 560,
- "indizes": 1014,
- "indexAb": 7840,
+ "ecken": 5966,
+ "indizes": 11826,
+ "indexAb": 83524,
  "teile": [
   {
    "name": "INT_Spiegel_L",
    "rolle": "spiegel_l",
    "gruppe": "fest",
    "ecke0": 0,
+   "ecken": 25,
    "index0": 0,
    "indizes": 72,
    "rough": 0.04
@@ -27,6 +28,7 @@
    "rolle": "spiegel_r",
    "gruppe": "fest",
    "ecke0": 25,
+   "ecken": 25,
    "index0": 72,
    "indizes": 72,
    "rough": 0.04
@@ -36,6 +38,7 @@
    "rolle": "spiegel_m",
    "gruppe": "fest",
    "ecke0": 50,
+   "ecken": 25,
    "index0": 144,
    "indizes": 72,
    "rough": 0.04
@@ -45,6 +48,7 @@
    "rolle": "cockpit",
    "gruppe": "fest",
    "ecke0": 75,
+   "ecken": 361,
    "index0": 216,
    "indizes": 612,
    "rough": 0.62
@@ -54,6 +58,7 @@
    "rolle": "cockpit",
    "gruppe": "cockpit",
    "ecke0": 436,
+   "ecken": 120,
    "index0": 828,
    "indizes": 180,
    "rough": 0.55
@@ -63,9 +68,32 @@
    "rolle": "cockpit_emissive",
    "gruppe": "cockpit",
    "ecke0": 556,
+   "ecken": 4,
    "index0": 1008,
    "indizes": 6,
    "rough": 0.05
+  },
+  {
+   "name": "INT_Wheel_V31_Matte",
+   "rolle": "cockpit",
+   "gruppe": "lenkrad",
+   "ecke0": 560,
+   "ecken": 3156,
+   "index0": 1014,
+   "indizes": 4896,
+   "rough": 0.88,
+   "tex": "img/autos/vr_wheels_atlas.webp"
+  },
+  {
+   "name": "INT_Wheel_V31_Trim",
+   "rolle": "cockpit",
+   "gruppe": "lenkrad",
+   "ecke0": 3716,
+   "ecken": 2250,
+   "index0": 5910,
+   "indizes": 5916,
+   "rough": 0.16,
+   "tex": "img/autos/vr_wheels_atlas.webp"
   }
  ],
  "spiegel": {
@@ -98,17 +126,26 @@
  "quant": {
   "pos": [
    -0.01733127236366272,
-   1.1245824992656708,
-   0.5138217359781265,
+   1.0346088707447052,
+   0.45589447021484375,
    2.663956991058246e-05,
-   7.355494571531769e-06,
-   1.8014542972884733e-06
+   1.0101355606138708e-05,
+   3.863165717422244e-06
   ],
   "uv": [
-   0.5000000046566129,
-   0.5025000022724271,
-   1.4954069792172927e-05,
-   1.5030365993101123e-05
+   0.50125000346452,
+   0.5012500023003668,
+   1.4992217892637025e-05,
+   1.5068514129093442e-05
   ]
+ },
+ "lenkrad": {
+  "pivot": [
+   0.375,
+   0.87,
+   0.415
+  ],
+  "tilt_deg": 25.0,
+  "faktor": 2.8
  }
 }

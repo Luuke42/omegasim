@@ -2,9 +2,9 @@
  "quelle": "speed-dreams/sc-kongei-kk8s",
  "stil": "sd_native",
  "hide_old_interior": false,
- "ecken": 1914,
- "indizes": 8025,
- "indexAb": 26796,
+ "ecken": 7497,
+ "indizes": 16413,
+ "indexAb": 104958,
  "atlas": "img/autos/vr_cockpit_atlas.webp",
  "vr_eye": [
   0.36,
@@ -14,8 +14,8 @@
  "lenkrad": {
   "pivot": [
    0.36,
-   0.42,
-   0.81
+   0.545,
+   0.515
   ],
   "tilt_deg": 15.0,
   "faktor": 2.6
@@ -52,6 +52,7 @@
    "rolle": "cockpit",
    "gruppe": "fest",
    "ecke0": 0,
+   "ecken": 160,
    "index0": 0,
    "indizes": 726,
    "rough": 0.62,
@@ -62,6 +63,7 @@
    "rolle": "cockpit",
    "gruppe": "fest",
    "ecke0": 160,
+   "ecken": 108,
    "index0": 726,
    "indizes": 330,
    "rough": 0.62,
@@ -72,6 +74,7 @@
    "rolle": "cockpit",
    "gruppe": "fest",
    "ecke0": 268,
+   "ecken": 90,
    "index0": 1056,
    "indizes": 264,
    "rough": 0.62,
@@ -82,6 +85,7 @@
    "rolle": "cockpit",
    "gruppe": "fest",
    "ecke0": 358,
+   "ecken": 253,
    "index0": 1320,
    "indizes": 831,
    "rough": 0.62,
@@ -92,6 +96,7 @@
    "rolle": "cockpit",
    "gruppe": "fest",
    "ecke0": 611,
+   "ecken": 134,
    "index0": 2151,
    "indizes": 648,
    "rough": 0.62,
@@ -102,6 +107,7 @@
    "rolle": "cockpit",
    "gruppe": "fest",
    "ecke0": 745,
+   "ecken": 28,
    "index0": 2799,
    "indizes": 66,
    "rough": 0.62,
@@ -112,87 +118,19 @@
    "rolle": "cockpit",
    "gruppe": "fest",
    "ecke0": 773,
+   "ecken": 96,
    "index0": 2865,
    "indizes": 498,
    "rough": 0.62,
    "tex": "sc-kongei-kk8s-int.webp"
   },
   {
-   "name": "BLAH_s_0",
-   "rolle": "lenkrad",
-   "gruppe": "lenkrad",
-   "ecke0": 869,
-   "index0": 3363,
-   "indizes": 3162,
-   "rough": 0.72,
-   "tex": "sc-kongei-kk8s-int.webp"
-  },
-  {
-   "name": "LFORE_s_0",
-   "rolle": "lenkrad",
-   "gruppe": "lenkrad",
-   "ecke0": 1415,
-   "index0": 6525,
-   "indizes": 27,
-   "rough": 0.72,
-   "tex": "sd_int_driver2000.webp"
-  },
-  {
-   "name": "RFORE_s_0",
-   "rolle": "lenkrad",
-   "gruppe": "lenkrad",
-   "ecke0": 1424,
-   "index0": 6552,
-   "indizes": 27,
-   "rough": 0.72,
-   "tex": "sd_int_driver2000.webp"
-  },
-  {
-   "name": "LUPPER_s_0",
-   "rolle": "lenkrad",
-   "gruppe": "lenkrad",
-   "ecke0": 1433,
-   "index0": 6579,
-   "indizes": 36,
-   "rough": 0.72,
-   "tex": "sd_int_driver2000.webp"
-  },
-  {
-   "name": "RUPPER_s_0",
-   "rolle": "lenkrad",
-   "gruppe": "lenkrad",
-   "ecke0": 1442,
-   "index0": 6615,
-   "indizes": 36,
-   "rough": 0.72,
-   "tex": "sd_int_driver2000.webp"
-  },
-  {
-   "name": "GLOVE1_s_5",
-   "rolle": "lenkrad",
-   "gruppe": "lenkrad",
-   "ecke0": 1451,
-   "index0": 6651,
-   "indizes": 354,
-   "rough": 0.72,
-   "tex": "sd_int_driver2000.webp"
-  },
-  {
-   "name": "GLOVE2_s_5",
-   "rolle": "lenkrad",
-   "gruppe": "lenkrad",
-   "ecke0": 1559,
-   "index0": 7005,
-   "indizes": 618,
-   "rough": 0.72,
-   "tex": "sd_int_driver2000.webp"
-  },
-  {
    "name": "INT_Spiegel_L",
    "rolle": "spiegel_l",
    "gruppe": "fest",
-   "ecke0": 1715,
-   "index0": 7623,
+   "ecke0": 869,
+   "ecken": 25,
+   "index0": 3363,
    "indizes": 72,
    "rough": 0.04
   },
@@ -200,8 +138,9 @@
    "name": "INT_Spiegel_R",
    "rolle": "spiegel_r",
    "gruppe": "fest",
-   "ecke0": 1740,
-   "index0": 7695,
+   "ecke0": 894,
+   "ecken": 25,
+   "index0": 3435,
    "indizes": 72,
    "rough": 0.04
   },
@@ -209,8 +148,9 @@
    "name": "INT_Spiegel_M",
    "rolle": "spiegel_m",
    "gruppe": "fest",
-   "ecke0": 1765,
-   "index0": 7767,
+   "ecke0": 919,
+   "ecken": 25,
+   "index0": 3507,
    "indizes": 72,
    "rough": 0.04
   },
@@ -218,8 +158,9 @@
    "name": "INT_LiveDash_Bezel",
    "rolle": "cockpit",
    "gruppe": "cockpit",
-   "ecke0": 1790,
-   "index0": 7839,
+   "ecke0": 944,
+   "ecken": 120,
+   "index0": 3579,
    "indizes": 180,
    "rough": 0.55
   },
@@ -227,10 +168,33 @@
    "name": "INT_LiveDash",
    "rolle": "cockpit_emissive",
    "gruppe": "cockpit",
-   "ecke0": 1910,
-   "index0": 8019,
+   "ecke0": 1064,
+   "ecken": 4,
+   "index0": 3759,
    "indizes": 6,
    "rough": 0.05
+  },
+  {
+   "name": "INT_Wheel_V31_Matte",
+   "rolle": "cockpit",
+   "gruppe": "lenkrad",
+   "ecke0": 1068,
+   "ecken": 4232,
+   "index0": 3765,
+   "indizes": 6768,
+   "rough": 0.88,
+   "tex": "img/autos/vr_wheels_atlas.webp"
+  },
+  {
+   "name": "INT_Wheel_V31_Trim",
+   "rolle": "cockpit",
+   "gruppe": "lenkrad",
+   "ecke0": 5300,
+   "ecken": 2197,
+   "index0": 10533,
+   "indizes": 5880,
+   "rough": 0.16,
+   "tex": "img/autos/vr_wheels_atlas.webp"
   }
  ],
  "format": "k16",
@@ -238,16 +202,16 @@
   "pos": [
    0.0,
    0.47295013908296824,
-   0.34081384539604187,
+   0.29600009322166443,
    3.201849391405338e-05,
    1.3483905753263291e-05,
-   3.5134245908616515e-05
+   3.376659698822779e-05
   ],
   "uv": [
-   0.0723034143447876,
-   0.5024135457351804,
-   2.8048750354979777e-05,
-   1.5027727468449898e-05
+   0.07286500930786133,
+   0.50116354576312,
+   2.8065889396182014e-05,
+   1.5065875604442217e-05
   ]
  }
 }

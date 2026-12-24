@@ -9,25 +9,17 @@
   -0.1
  ],
  "hide_old_interior": false,
- "ecken": 1450,
- "indizes": 4752,
- "indexAb": 20300,
+ "ecken": 7863,
+ "indizes": 16680,
+ "indexAb": 110082,
  "teile": [
-  {
-   "name": "INT_NAT_SteerWheel",
-   "rolle": "cockpit",
-   "gruppe": "lenkrad",
-   "ecke0": 0,
-   "index0": 0,
-   "indizes": 3276,
-   "rough": 0.32
-  },
   {
    "name": "INT_SPIDER_Binnacle",
    "rolle": "cockpit",
    "gruppe": "cockpit",
-   "ecke0": 788,
-   "index0": 3276,
+   "ecke0": 0,
+   "ecken": 96,
+   "index0": 0,
    "indizes": 324,
    "rough": 0.78
   },
@@ -35,8 +27,9 @@
    "name": "INT_SPIDER_Dials",
    "rolle": "cockpit_emissive",
    "gruppe": "cockpit",
-   "ecke0": 884,
-   "index0": 3600,
+   "ecke0": 96,
+   "ecken": 24,
+   "index0": 324,
    "indizes": 36,
    "rough": 0.18
   },
@@ -44,8 +37,9 @@
    "name": "INT_SPIDER_Column",
    "rolle": "cockpit",
    "gruppe": "cockpit",
-   "ecke0": 908,
-   "index0": 3636,
+   "ecke0": 120,
+   "ecken": 106,
+   "index0": 360,
    "indizes": 288,
    "rough": 0.3
   },
@@ -53,8 +47,9 @@
    "name": "INT_Spiegel_L",
    "rolle": "spiegel_l",
    "gruppe": "fest",
-   "ecke0": 1014,
-   "index0": 3924,
+   "ecke0": 226,
+   "ecken": 25,
+   "index0": 648,
    "indizes": 72,
    "rough": 0.04
   },
@@ -62,8 +57,9 @@
    "name": "INT_Spiegel_R",
    "rolle": "spiegel_r",
    "gruppe": "fest",
-   "ecke0": 1039,
-   "index0": 3996,
+   "ecke0": 251,
+   "ecken": 25,
+   "index0": 720,
    "indizes": 72,
    "rough": 0.04
   },
@@ -71,8 +67,9 @@
    "name": "INT_Spiegel_M",
    "rolle": "spiegel_m",
    "gruppe": "fest",
-   "ecke0": 1064,
-   "index0": 4068,
+   "ecke0": 276,
+   "ecken": 25,
+   "index0": 792,
    "indizes": 72,
    "rough": 0.04
   },
@@ -80,17 +77,40 @@
    "name": "INT_MirHousing_M",
    "rolle": "cockpit",
    "gruppe": "fest",
-   "ecke0": 1089,
-   "index0": 4140,
+   "ecke0": 301,
+   "ecken": 361,
+   "index0": 864,
    "indizes": 612,
    "rough": 0.62
+  },
+  {
+   "name": "INT_Wheel_V31_Matte",
+   "rolle": "cockpit",
+   "gruppe": "lenkrad",
+   "ecke0": 662,
+   "ecken": 100,
+   "index0": 1476,
+   "indizes": 288,
+   "rough": 0.88,
+   "tex": "img/autos/vr_wheels_atlas.webp"
+  },
+  {
+   "name": "INT_Wheel_V31_Trim",
+   "rolle": "cockpit",
+   "gruppe": "lenkrad",
+   "ecke0": 762,
+   "ecken": 7101,
+   "index0": 1764,
+   "indizes": 14916,
+   "rough": 0.16,
+   "tex": "img/autos/vr_wheels_atlas.webp"
   }
  ],
  "lenkrad": {
   "pivot": [
    0.34,
-   0.68,
-   0.3
+   0.675,
+   0.295
   ],
   "tilt_deg": 20.0,
   "faktor": 2.6
@@ -131,17 +151,17 @@
  "quant": {
   "pos": [
    0.0,
-   0.8179817199707031,
-   0.39402132481336594,
+   0.8157752454280853,
+   0.39251456409692764,
    3.6759539803350604e-05,
-   9.325439268484664e-06,
-   5.065421844258548e-06
+   9.392777582722092e-06,
+   5.1114059354612305e-06
   ],
   "uv": [
-   0.5000000046566129,
-   0.5010020779445767,
-   1.4954069792172927e-05,
-   1.4984651575307295e-05
+   0.50125000346452,
+   0.4997520779725164,
+   1.4992217892637025e-05,
+   1.5022799711299614e-05
   ]
  }
 }

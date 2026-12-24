@@ -1,377 +1,378 @@
 {
-  "name": "VW Käfer 1303 RS mit Boxster-Motor (Gnen54)",
-  "kennung": "kaefer",
-  "quelle": "Eigene Konstruktion von Gnen54 (OmegaSim CAD), Karosserie für das Carrera-HYBRID-Porsche-Chassis 1:50, ×50 auf Originalgröße; getunt: 1303 RS mit Porsche-Boxster-Motor (2,5 l Boxer-6), Fahrdaten geschätzt",
-  "lizenz": "CC BY 4.0 (Gnen54, OmegaSim CAD)",
-  "koordinaten": "m; +x links, +y oben, +z vorn",
-  "ecken": 143274,
-  "indizes": 637650,
-  "indexAb": 4584768,
-  "schritt": 32,
-  "teile": [
-    {
-      "name": "Front",
-      "rolle": "karosserie",
-      "gruppe": "auto",
-      "tex": "kaefer_schwarz.png",
-      "ecke0": 0,
-      "ecken": 11371,
-      "index0": 0,
-      "indizes": 51000
-    },
-    {
-      "name": "Heck",
-      "rolle": "karosserie",
-      "gruppe": "auto",
-      "tex": "kaefer_gelb.png",
-      "ecke0": 11371,
-      "ecken": 10837,
-      "index0": 51000,
-      "indizes": 51000
-    },
-    {
-      "name": "Streifen vorn",
-      "rolle": "karosserie",
-      "gruppe": "auto",
-      "tex": "kaefer_gelb.png",
-      "ecke0": 22208,
-      "ecken": 3141,
-      "index0": 102000,
-      "indizes": 10500
-    },
-    {
-      "name": "Streifen hinten",
-      "rolle": "karosserie",
-      "gruppe": "auto",
-      "tex": "kaefer_schwarz.png",
-      "ecke0": 25349,
-      "ecken": 2970,
-      "index0": 112500,
-      "indizes": 9000
-    },
-    {
-      "name": "Unterboden",
-      "rolle": "karosserie",
-      "gruppe": "auto",
-      "tex": "kaefer_unterboden.png",
-      "ecke0": 28319,
-      "ecken": 4634,
-      "index0": 121500,
-      "indizes": 13338
-    },
-    {
-      "name": "Spiegel",
-      "rolle": "karosserie",
-      "gruppe": "auto",
-      "tex": "kaefer_gelb.png",
-      "ecke0": 32953,
-      "ecken": 1657,
-      "index0": 134838,
-      "indizes": 4800
-    },
-    {
-      "name": "Auspuff",
-      "rolle": "karosserie",
-      "gruppe": "auto",
-      "tex": "kaefer_schwarz.png",
-      "ecke0": 34610,
-      "ecken": 1333,
-      "index0": 139638,
-      "indizes": 4500
-    },
-    {
-      "name": "Rücklichter",
-      "rolle": "ruecklicht",
-      "gruppe": "auto",
-      "tex": "kaefer_ruecklicht.png",
-      "ecke0": 35943,
-      "ecken": 874,
-      "index0": 144138,
-      "indizes": 1044
-    },
-    {
-      "name": "Scheiben",
-      "rolle": "glas",
-      "gruppe": "auto",
-      "tex": "kaefer_glas.png",
-      "ecke0": 36817,
-      "ecken": 4313,
-      "index0": 145182,
-      "indizes": 9000
-    },
-    {
-      "name": "Scheinwerferglas",
-      "rolle": "scheinwerferglas",
-      "gruppe": "auto",
-      "tex": "kaefer_scheinwerfer.png",
-      "ecke0": 41130,
-      "ecken": 2021,
-      "index0": 154182,
-      "indizes": 7200
-    },
-    {
-      "name": "Reifen",
-      "rolle": "rad",
-      "gruppe": "rad",
-      "tex": "kaefer_rad.png",
-      "ecke0": 43151,
-      "ecken": 2708,
-      "index0": 161382,
-      "indizes": 13044
-    },
-    {
-      "name": "Felge",
-      "rolle": "rad",
-      "gruppe": "rad",
-      "tex": "kaefer_felge.png",
-      "ecke0": 45859,
-      "ecken": 25340,
-      "index0": 174426,
-      "indizes": 89022
-    },
-    {
-      "name": "Fuchs-Einsatz",
-      "rolle": "rad",
-      "gruppe": "rad",
-      "tex": "kaefer_schwarz.png",
-      "ecke0": 71199,
-      "ecken": 31988,
-      "index0": 263448,
-      "indizes": 131850
-    },
-    {
-      "name": "Scheinwerfer",
-      "rolle": "scheinwerfer",
-      "gruppe": "auto",
-      "tex": "kaefer_reflektor.png",
-      "ecke0": 103187,
-      "ecken": 6158,
-      "index0": 395298,
-      "indizes": 36900
-    },
-    {
-      "name": "Kennzeichen",
-      "rolle": "karosserie",
-      "gruppe": "auto",
-      "tex": "kaefer_kennzeichen.webp",
-      "ecke0": 109345,
-      "ecken": 8,
-      "index0": 432198,
-      "indizes": 12
-    },
-    {
-      "name": "Kasten Kofferraum",
-      "rolle": "dekor",
-      "gruppe": "auto",
-      "tex": "kaefer_schwarz.png",
-      "ecke0": 109353,
-      "ecken": 36,
-      "index0": 432210,
-      "indizes": 36
-    },
-    {
-      "name": "Innenraum",
-      "rolle": "dekor",
-      "gruppe": "auto",
-      "tex": "kaefer_innen.png",
-      "ecke0": 109389,
-      "ecken": 1262,
-      "index0": 432246,
-      "indizes": 7764
-    },
-    {
-      "name": "Lenkrad",
-      "rolle": "dekor",
-      "gruppe": "auto",
-      "tex": "kaefer_lenkrad.png",
-      "ecke0": 110651,
-      "ecken": 25117,
-      "index0": 440010,
-      "indizes": 152640
-    },
-    {
-      "name": "Fahrer",
-      "rolle": "dekor",
-      "gruppe": "auto",
-      "tex": "kaefer_fahrer.png",
-      "ecke0": 135768,
-      "ecken": 7506,
-      "index0": 592650,
-      "indizes": 45000
-    }
-  ],
-  "schatten": "shadow.png",
-  "lichter": {
-    "brems": [
-      [
-        0.655,
-        0.495,
-        -1.8,
-        0.12
-      ],
-      [
-        -0.655,
-        0.495,
-        -1.8,
-        0.12
-      ]
-    ],
-    "rueck": [
-      [
-        0.655,
-        0.495,
-        -1.8,
-        0.12
-      ],
-      [
-        -0.655,
-        0.495,
-        -1.8,
-        0.12
-      ]
-    ],
-    "front": [
-      [
-        0.628,
-        0.537,
-        1.815,
-        0.14
-      ],
-      [
-        -0.628,
-        0.537,
-        1.815,
-        0.14
-      ]
-    ]
+ "name": "VW Käfer 1303 RS mit Boxster-Motor (Gnen54)",
+ "kennung": "kaefer",
+ "quelle": "Eigene Konstruktion von Gnen54 (OmegaSim CAD), Karosserie für das Carrera-HYBRID-Porsche-Chassis 1:50, ×50 auf Originalgröße; getunt: 1303 RS mit Porsche-Boxster-Motor (2,5 l Boxer-6), Fahrdaten geschätzt",
+ "lizenz": "CC BY 4.0 (Gnen54, OmegaSim CAD)",
+ "koordinaten": "m; +x links, +y oben, +z vorn",
+ "ecken": 143274,
+ "indizes": 637650,
+ "indexAb": 4584768,
+ "schritt": 32,
+ "teile": [
+  {
+   "name": "Front",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "kaefer_schwarz.png",
+   "ecke0": 0,
+   "ecken": 11371,
+   "index0": 0,
+   "indizes": 51000
   },
-  "physik": {
-    "masse": 950.0,
-    "schwerpunktHoehe": 0.36,
-    "radstand": 2.515,
-    "a": 1.5593,
-    "b": 0.9557,
-    "vorderachse": 1.3415,
-    "hinterachse": -1.1735,
-    "laenge": 4.014,
-    "breite": 1.899,
-    "hoehe": 1.482,
-    "massenVerteilung": 0.8,
-    "lenkGrad": 30.0,
-    "bremsVorn": 0.62,
-    "cx": 0.46,
-    "stirnflaeche": 1.8,
-    "auftriebVorn": 0.3,
-    "auftriebHinten": 0.3,
-    "fluegelVorn": 0.0,
-    "fluegelHinten": 0.0,
-    "leerlauf": 850.0,
-    "begrenzer": 6900.0,
-    "reifen": {
-      "vorn": {
-        "radius": 0.34,
-        "breite": 0.335,
-        "spur": 1.435,
-        "bodenfreiheit": 0.1,
-        "mu": 1.2
-      },
-      "hinten": {
-        "radius": 0.35,
-        "breite": 0.395,
-        "spur": 1.435,
-        "bodenfreiheit": 0.1,
-        "mu": 1.2
-      }
-    },
-    "feder": {
-      "vorn": {
-        "k": 68000,
-        "druck": 7200,
-        "zug": 10800,
-        "weg": 0.12,
-        "stab": 24000
-      },
-      "hinten": {
-        "k": 76000,
-        "druck": 7800,
-        "zug": 11800,
-        "weg": 0.12,
-        "stab": 18000
-      }
-    },
-    "gefedert": 860.0
+  {
+   "name": "Heck",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "kaefer_gelb.png",
+   "ecke0": 11371,
+   "ecken": 10837,
+   "index0": 51000,
+   "indizes": 51000
   },
-  "haube": {
-    "vor": 0.1,
-    "hoch": 1.24,
-    "seite": 0.26,
-    "neigung": 6,
-    "fov": 70,
-    "fovH": 95
+  {
+   "name": "Streifen vorn",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "kaefer_gelb.png",
+   "ecke0": 22208,
+   "ecken": 3141,
+   "index0": 102000,
+   "indizes": 10500
   },
-  "perf": "auto_perf",
-  "steckbrief": {
-    "charakter": {
-      "de": "Kurzer Radstand und Heckmotor: dreht willig ein, braucht am Kurvenausgang Gefühl am Gas.",
-      "en": "Short wheelbase and rear engine: turns in eagerly, needs a gentle throttle on corner exit.",
-      "es": "Batalla corta y motor trasero: entra con ganas en la curva, pide tacto con el gas a la salida."
-    },
-    "motor": {
-      "de": "2,5-l-Boxer-Sechszylinder (Porsche Boxster)",
-      "en": "2.5 l flat six (Porsche Boxster)",
-      "es": "Bóxer de seis cilindros de 2,5 l (Porsche Boxster)"
-    }
+  {
+   "name": "Streifen hinten",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "kaefer_schwarz.png",
+   "ecke0": 25349,
+   "ecken": 2970,
+   "index0": 112500,
+   "indizes": 9000
   },
-  "spiegel": {
-    "vor": 0.56,
-    "hoch": 0.95,
-    "seite": 0.84
+  {
+   "name": "Unterboden",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "kaefer_unterboden.png",
+   "ecke0": 28319,
+   "ecken": 4634,
+   "index0": 121500,
+   "indizes": 13338
   },
-  "vr_eye": [
-    0.375,
-    1.122,
-    -0.017
-  ],
-  "cockpitFov": 68,
-  "lenkrad": {
-    "pivot": [
-      0.3751,
-      0.8623,
-      0.4328
-    ],
-    "tilt_deg": 42.0,
-    "faktor": 2.8,
-    "teile": [
-      "Lenkrad"
-    ]
+  {
+   "name": "Spiegel",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "kaefer_gelb.png",
+   "ecke0": 32953,
+   "ecken": 1657,
+   "index0": 134838,
+   "indizes": 4800
   },
-  "cockpitAusblenden": [
-    "Fahrer"
-  ],
-  "spiegel3d": {
-    "L": {
-      "pos": [
-        0.815,
-        0.931,
-        0.454
-      ],
-      "yaw": 14.0
-    },
-    "R": {
-      "pos": [
-        -0.851,
-        0.932,
-        0.454
-      ],
-      "yaw": -14.0
-    },
-    "M": {
-      "pos": [
-        0.0,
-        1.441,
-        -1.927
-      ],
-      "yaw": 0.0
-    }
+  {
+   "name": "Auspuff",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "kaefer_schwarz.png",
+   "ecke0": 34610,
+   "ecken": 1333,
+   "index0": 139638,
+   "indizes": 4500
+  },
+  {
+   "name": "Rücklichter",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "kaefer_ruecklicht.png",
+   "ecke0": 35943,
+   "ecken": 874,
+   "index0": 144138,
+   "indizes": 1044
+  },
+  {
+   "name": "Scheiben",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "kaefer_glas.png",
+   "ecke0": 36817,
+   "ecken": 4313,
+   "index0": 145182,
+   "indizes": 9000
+  },
+  {
+   "name": "Scheinwerferglas",
+   "rolle": "scheinwerferglas",
+   "gruppe": "auto",
+   "tex": "kaefer_scheinwerfer.png",
+   "ecke0": 41130,
+   "ecken": 2021,
+   "index0": 154182,
+   "indizes": 7200
+  },
+  {
+   "name": "Reifen",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "kaefer_rad.png",
+   "ecke0": 43151,
+   "ecken": 2708,
+   "index0": 161382,
+   "indizes": 13044
+  },
+  {
+   "name": "Felge",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "kaefer_felge.png",
+   "ecke0": 45859,
+   "ecken": 25340,
+   "index0": 174426,
+   "indizes": 89022
+  },
+  {
+   "name": "Fuchs-Einsatz",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "kaefer_schwarz.png",
+   "ecke0": 71199,
+   "ecken": 31988,
+   "index0": 263448,
+   "indizes": 131850
+  },
+  {
+   "name": "Scheinwerfer",
+   "rolle": "scheinwerfer",
+   "gruppe": "auto",
+   "tex": "kaefer_reflektor.png",
+   "ecke0": 103187,
+   "ecken": 6158,
+   "index0": 395298,
+   "indizes": 36900
+  },
+  {
+   "name": "Kennzeichen",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "kaefer_kennzeichen.webp",
+   "ecke0": 109345,
+   "ecken": 8,
+   "index0": 432198,
+   "indizes": 12
+  },
+  {
+   "name": "Kasten Kofferraum",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "kaefer_schwarz.png",
+   "ecke0": 109353,
+   "ecken": 36,
+   "index0": 432210,
+   "indizes": 36
+  },
+  {
+   "name": "Innenraum",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "kaefer_innen.png",
+   "ecke0": 109389,
+   "ecken": 1262,
+   "index0": 432246,
+   "indizes": 7764
+  },
+  {
+   "name": "Lenkrad",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "kaefer_lenkrad.png",
+   "ecke0": 110651,
+   "ecken": 25117,
+   "index0": 440010,
+   "indizes": 152640
+  },
+  {
+   "name": "Fahrer",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "kaefer_fahrer.png",
+   "ecke0": 135768,
+   "ecken": 7506,
+   "index0": 592650,
+   "indizes": 45000
   }
+ ],
+ "schatten": "shadow.png",
+ "lichter": {
+  "brems": [
+   [
+    0.655,
+    0.495,
+    -1.8,
+    0.12
+   ],
+   [
+    -0.655,
+    0.495,
+    -1.8,
+    0.12
+   ]
+  ],
+  "rueck": [
+   [
+    0.655,
+    0.495,
+    -1.8,
+    0.12
+   ],
+   [
+    -0.655,
+    0.495,
+    -1.8,
+    0.12
+   ]
+  ],
+  "front": [
+   [
+    0.628,
+    0.537,
+    1.815,
+    0.14
+   ],
+   [
+    -0.628,
+    0.537,
+    1.815,
+    0.14
+   ]
+  ]
+ },
+ "physik": {
+  "masse": 950.0,
+  "schwerpunktHoehe": 0.36,
+  "radstand": 2.515,
+  "a": 1.5593,
+  "b": 0.9557,
+  "vorderachse": 1.3415,
+  "hinterachse": -1.1735,
+  "laenge": 4.014,
+  "breite": 1.899,
+  "hoehe": 1.482,
+  "massenVerteilung": 0.8,
+  "lenkGrad": 30.0,
+  "bremsVorn": 0.62,
+  "cx": 0.46,
+  "stirnflaeche": 1.8,
+  "auftriebVorn": 0.3,
+  "auftriebHinten": 0.3,
+  "fluegelVorn": 0.0,
+  "fluegelHinten": 0.0,
+  "leerlauf": 850.0,
+  "begrenzer": 6900.0,
+  "reifen": {
+   "vorn": {
+    "radius": 0.34,
+    "breite": 0.335,
+    "spur": 1.435,
+    "bodenfreiheit": 0.1,
+    "mu": 1.2
+   },
+   "hinten": {
+    "radius": 0.35,
+    "breite": 0.395,
+    "spur": 1.435,
+    "bodenfreiheit": 0.1,
+    "mu": 1.2
+   }
+  },
+  "feder": {
+   "vorn": {
+    "k": 68000,
+    "druck": 7200,
+    "zug": 10800,
+    "weg": 0.12,
+    "stab": 24000
+   },
+   "hinten": {
+    "k": 76000,
+    "druck": 7800,
+    "zug": 11800,
+    "weg": 0.12,
+    "stab": 18000
+   }
+  },
+  "gefedert": 860.0
+ },
+ "haube": {
+  "vor": 0.1,
+  "hoch": 1.24,
+  "seite": 0.26,
+  "neigung": 6,
+  "fov": 70,
+  "fovH": 95
+ },
+ "perf": "auto_perf",
+ "steckbrief": {
+  "charakter": {
+   "de": "Kurzer Radstand und Heckmotor: dreht willig ein, braucht am Kurvenausgang Gefühl am Gas.",
+   "en": "Short wheelbase and rear engine: turns in eagerly, needs a gentle throttle on corner exit.",
+   "es": "Batalla corta y motor trasero: entra con ganas en la curva, pide tacto con el gas a la salida."
+  },
+  "motor": {
+   "de": "2,5-l-Boxer-Sechszylinder (Porsche Boxster)",
+   "en": "2.5 l flat six (Porsche Boxster)",
+   "es": "Bóxer de seis cilindros de 2,5 l (Porsche Boxster)"
+  }
+ },
+ "spiegel": {
+  "vor": 0.56,
+  "hoch": 0.95,
+  "seite": 0.84
+ },
+ "vr_eye": [
+  0.375,
+  1.122,
+  -0.017
+ ],
+ "cockpitFov": 68,
+ "lenkrad": {
+  "pivot": [
+   0.3751,
+   0.8623,
+   0.4328
+  ],
+  "tilt_deg": 42.0,
+  "faktor": 2.8,
+  "teile": [
+   "Lenkrad"
+  ]
+ },
+ "cockpitAusblenden": [
+  "Fahrer",
+  "Lenkrad"
+ ],
+ "spiegel3d": {
+  "L": {
+   "pos": [
+    0.815,
+    0.931,
+    0.454
+   ],
+   "yaw": 14.0
+  },
+  "R": {
+   "pos": [
+    -0.851,
+    0.932,
+    0.454
+   ],
+   "yaw": -14.0
+  },
+  "M": {
+   "pos": [
+    0.0,
+    1.441,
+    -1.927
+   ],
+   "yaw": 0.0
+  }
+ }
 }

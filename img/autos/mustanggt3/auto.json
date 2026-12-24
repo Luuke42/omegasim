@@ -736,6 +736,7 @@
   }
  },
  "cockpitAusblenden": [
-  "MUS_Glass_Mirror"
+  "MUS_Glass_Mirror",
+  "MUS_Cockpit_SteeringWheel"
  ]
 }

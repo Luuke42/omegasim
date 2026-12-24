@@ -331,8 +331,10 @@ def build_viperjet(mats, tex_files):
         (-2.50, 0.50, 0.49, 0.44, 0.09, 2.1),
         (-1.40, 0.62, 0.60, 0.50, 0.09, 2.2),
         (-0.50, 0.72, 0.62, 0.52, 0.06, 2.3),
-        (0.40,  0.74, 0.56, 0.52, 0.04, 2.3),
+        (0.35,  0.74, 0.56, 0.52, 0.04, 2.3),
+        (0.50,  0.73, 0.55, 0.52, 0.04, 2.3),
         (1.30,  0.64, 0.48, 0.48, 0.02, 2.2),
+        (1.94,  0.55, 0.42, 0.43, -0.01, 2.1),
         (2.15,  0.52, 0.40, 0.41, -0.02, 2.1),
         (2.95,  0.39, 0.32, 0.32, -0.07, 2.0),
         (3.55,  0.24, 0.21, 0.20, -0.13, 2.0),
@@ -346,7 +348,14 @@ def build_viperjet(mats, tex_files):
         for k in range(n_seg):
             a = 2.0 * math.pi * k / n_seg
             ca, sa = math.cos(a), math.sin(a)
-            r.append((math.copysign(abs(ca) ** (2.0 / pe), ca) * hw, math.copysign(abs(sa) ** (2.0 / pe), sa) * (ht if sa >= 0 else hb) + yc, z))
+            px = math.copysign(abs(ca) ** (2.0 / pe), ca) * hw
+            py = math.copysign(abs(sa) ** (2.0 / pe), sa) * (ht if sa >= 0 else hb) + yc
+            # Recess upper cockpit well (|x| < 0.42, z in [0.50, 1.94]) below JET_Tub floor (y=0.25)
+            # while keeping outer ViperJet fuselage flanks (|x| >= 0.44) 100% intact!
+            if 0.48 <= z <= 1.96 and py > 0.24 and abs(px) < 0.43:
+                blend = max(0.0, min(1.0, (0.43 - abs(px)) / 0.09))
+                py = py * (1.0 - blend) + 0.24 * blend
+            r.append((px, py, z))
         f_rings.append(r)
 
     # Dual-flank UV mapping per quad midpoint x (LEFT +x -> top half v in 0.5..1.0, u from nose; RIGHT -x -> bot half v in 0..0.5, u from tail!)
@@ -432,27 +441,30 @@ def build_viperjet(mats, tex_files):
     _add_loft(bm_in, uv_in, noz_rings, lambda ir, j, nr, ns: tile_uv(0 if (j // 2) % 2 == 0 else 3, 3 if (j // 2) % 2 == 0 else 0, j / ns, ir / max(1, nr - 1)), cap_start=False, cap_end=False)
     _add_tube(bm_in, uv_in, [(0.0, 0.08, -3.90), (0.0, 0.08, -4.10)], 0.242, 28, lambda ir, j, nr, ns: tile_uv(0, 1, 0.5 + 0.44 * math.cos(2 * math.pi * j / ns), 0.5 + 0.44 * math.sin(2 * math.pi * j / ns)))
 
-    # Upgraded Cockpit Interior tucked snugly beneath bubble canopy dome!
-    _add_box(bm_in, uv_in, (0.0, 0.40, 1.02), (0.76, 0.14, 1.96), uv_tile=(2, 2))
+    objs.append(finish_obj(bm_in, "Triebwerk_Cockpit", mats["metall"], "anbau", tex_files["metall"], sharp_deg=44))
+
+    # Exterior-only legacy cockpit interior separated into Cockpit_Innen (hidden in VR/cockpit view via cockpitAusblenden)
+    bm_ci = bmesh.new(); uv_ci = bm_ci.loops.layers.uv.new("UVMap")
+    _add_box(bm_ci, uv_ci, (0.0, 0.40, 1.02), (0.76, 0.14, 1.96), uv_tile=(2, 2))
     for sz in (0.36, 1.18):
-        _add_box(bm_in, uv_in, (0.0, 0.56, sz), (0.32, 0.34, 0.11), uv_tile=(2, 1))
-        _add_box(bm_in, uv_in, (0.0, 0.74, sz - 0.03), (0.18, 0.11, 0.09), uv_tile=(2, 1))
+        _add_box(bm_ci, uv_ci, (0.0, 0.56, sz), (0.32, 0.34, 0.11), uv_tile=(2, 1))
+        _add_box(bm_ci, uv_ci, (0.0, 0.74, sz - 0.03), (0.18, 0.11, 0.09), uv_tile=(2, 1))
         for sbx in (-0.17, 0.17):
-            _add_box(bm_in, uv_in, (sbx, 0.56, sz + 0.06), (0.055, 0.30, 0.11), uv_tile=(0, 2))
-            _add_box(bm_in, uv_in, (sbx * 0.42, 0.61, sz + 0.055), (0.04, 0.24, 0.015), uv_tile=(2, 0))
+            _add_box(bm_ci, uv_ci, (sbx, 0.56, sz + 0.06), (0.055, 0.30, 0.11), uv_tile=(0, 2))
+            _add_box(bm_ci, uv_ci, (sbx * 0.42, 0.61, sz + 0.055), (0.04, 0.24, 0.015), uv_tile=(2, 0))
     # Flat-topped matte-black cockpit glare shield coaming + recessed dual MFD bezel + tucked HUD combiner
-    _add_box(bm_in, uv_in, (0.0, 0.49, 1.88), (0.48, 0.12, 0.30), uv_tile=(2, 2))
-    _add_box(bm_in, uv_in, (0.0, 0.49, 1.72), (0.36, 0.10, 0.03), uv_tile=(3, 1))
-    _add_box(bm_in, uv_in, (0.0, 0.61, 1.86), (0.14, 0.10, 0.010), uv_tile=(3, 2))
+    _add_box(bm_ci, uv_ci, (0.0, 0.49, 1.88), (0.48, 0.12, 0.30), uv_tile=(2, 2))
+    _add_box(bm_ci, uv_ci, (0.0, 0.49, 1.72), (0.36, 0.10, 0.03), uv_tile=(3, 1))
+    _add_box(bm_ci, uv_ci, (0.0, 0.61, 1.86), (0.14, 0.10, 0.010), uv_tile=(3, 2))
 
     # Gunmetal canopy sill & center bow frame conforming cleanly to bubble canopy!
     for sx in (1.0, -1.0):
         sill_pts = [(sx * 0.43, 0.54, -0.22), (sx * 0.46, 0.51, 0.35), (sx * 0.46, 0.47, 1.05), (sx * 0.42, 0.38, 1.65), (sx * 0.34, 0.30, 2.12)]
-        _add_tube(bm_in, uv_in, sill_pts, 0.022, 10, lambda ir, j, nr, ns: tile_uv(0, 2, 0.5, 0.5))
-    bow_pts = [(0.45 * math.cos(math.pi * k / 16), 0.44 + 0.51 * math.sin(math.pi * k / 16), 1.48) for k in range(17)]
-    _add_tube(bm_in, uv_in, bow_pts, 0.022, 10, lambda ir, j, nr, ns: tile_uv(0, 2, 0.5, 0.5))
+        _add_tube(bm_ci, uv_ci, sill_pts, 0.022, 24, lambda ir, j, nr, ns: tile_uv(0, 2, 0.5, 0.5))
+    bow_pts = [(0.45 * math.cos(math.pi * k / 32), 0.44 + 0.51 * math.sin(math.pi * k / 32), 1.48) for k in range(33)]
+    _add_tube(bm_ci, uv_ci, bow_pts, 0.022, 24, lambda ir, j, nr, ns: tile_uv(0, 2, 0.5, 0.5))
 
-    objs.append(finish_obj(bm_in, "Triebwerk_Cockpit", mats["metall"], "anbau", tex_files["metall"], sharp_deg=44))
+    objs.append(finish_obj(bm_ci, "Cockpit_Innen", mats["metall"], "anbau", tex_files["metall"], sharp_deg=44))
 
     bm_st = bmesh.new(); uv_st = bm_st.loops.layers.uv.new("UVMap")
     _add_tube(bm_st, uv_st, [(0.0, 0.48, 1.54), (0.0, 0.74, 1.50)], [0.022, 0.028], 12, lambda ir, j, nr, ns: tile_uv(1, 0, 0.5, 0.5))

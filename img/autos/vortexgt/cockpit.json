@@ -1,136 +1,206 @@
 {
- "version": 1,
- "style": "gt",
- "atlas": "img/autos/vr_cockpit_atlas.webp",
- "atlas_n": "img/autos/vr_cockpit_atlas_n.webp",
- "vr_eye": [
-  0.2939,
-  0.8246,
-  -0.0079
- ],
- "hide_old_interior": true,
- "lenkrad": {
-  "pivot": [
-   0.2939,
-   0.6546,
-   0.5921
+  "quelle": "speed-dreams/ls2-vortex-gt",
+  "stil": "sd_native",
+  "hide_old_interior": false,
+  "schritt": 32,
+  "ecken": 1289,
+  "indizes": 5061,
+  "indexAb": 41248,
+  "atlas": "img/autos/vortexgt/sd_int_metal.webp",
+  "vr_eye": [
+    0.35,
+    0.9,
+    -0.18
   ],
-  "tilt_deg": 20.0
- },
- "ecken": 3990,
- "indizes": 10392,
- "indexAb": 127680,
- "schritt": 32,
- "teile": [
-  {
-   "name": "INT_VR_Dash",
-   "gruppe": "cockpit",
-   "rolle": "cockpit",
-   "ecke0": 0,
-   "ecken": 288,
-   "index0": 0,
-   "indizes": 972,
-   "rough": 0.36,
-   "metal": 0.16
+  "lenkrad": {
+    "pivot": [
+      0.35,
+      0.61,
+      0.15
+    ],
+    "tilt_deg": 3.0,
+    "faktor": 2.6
   },
-  {
-   "name": "INT_VR_Console",
-   "gruppe": "cockpit",
-   "rolle": "cockpit",
-   "ecke0": 288,
-   "ecken": 192,
-   "index0": 972,
-   "indizes": 648,
-   "rough": 0.45,
-   "metal": 0.14
+  "spiegel": {
+    "L": {
+      "pos": [
+        1.07,
+        0.78,
+        0.29
+      ],
+      "yaw": 14.0
+    },
+    "R": {
+      "pos": [
+        -1.07,
+        0.78,
+        0.29
+      ],
+      "yaw": -14.0
+    },
+    "M": {
+      "pos": [
+        0.0,
+        1.16,
+        -2.016
+      ],
+      "yaw": 0.0
+    }
   },
-  {
-   "name": "INT_VR_Gauges",
-   "gruppe": "cockpit",
-   "rolle": "cockpit_emissive",
-   "ecke0": 480,
-   "ecken": 48,
-   "index0": 1620,
-   "indizes": 72,
-   "rough": 0.18,
-   "metal": 0.05
-  },
-  {
-   "name": "INT_VR_ShiftLED",
-   "gruppe": "cockpit",
-   "rolle": "cockpit_shift",
-   "ecke0": 528,
-   "ecken": 24,
-   "index0": 1692,
-   "indizes": 36,
-   "rough": 0.12,
-   "metal": 0.0
-  },
-  {
-   "name": "INT_VR_Controls",
-   "gruppe": "cockpit",
-   "rolle": "cockpit",
-   "ecke0": 552,
-   "ecken": 344,
-   "index0": 1728,
-   "indizes": 792,
-   "rough": 0.28,
-   "metal": 0.78
-  },
-  {
-   "name": "INT_VR_Seats",
-   "gruppe": "cockpit",
-   "rolle": "cockpit",
-   "ecke0": 896,
-   "ecken": 788,
-   "index0": 2520,
-   "indizes": 2028,
-   "rough": 0.76,
-   "metal": 0.05
-  },
-  {
-   "name": "INT_VR_Harness",
-   "gruppe": "cockpit",
-   "rolle": "cockpit",
-   "ecke0": 1684,
-   "ecken": 202,
-   "index0": 4548,
-   "indizes": 360,
-   "rough": 0.82,
-   "metal": 0.1
-  },
-  {
-   "name": "INT_VR_RollCage",
-   "gruppe": "cockpit",
-   "rolle": "cockpit",
-   "ecke0": 1886,
-   "ecken": 600,
-   "index0": 4908,
-   "indizes": 1152,
-   "rough": 0.34,
-   "metal": 0.72
-  },
-  {
-   "name": "INT_VR_Cabin",
-   "gruppe": "cockpit",
-   "rolle": "cockpit",
-   "ecke0": 2486,
-   "ecken": 822,
-   "index0": 6060,
-   "indizes": 1584,
-   "rough": 0.86,
-   "metal": 0.04
-  },
-  {
-   "name": "INT_VR_SteerWheel",
-   "gruppe": "lenkrad",
-   "rolle": "cockpit",
-   "ecke0": 3308,
-   "ecken": 682,
-   "index0": 7644,
-   "indizes": 2748,
-   "rough": 0.72,
-   "metal": 0.18
-  }
- ]
+  "teile": [
+    {
+      "name": "CAGE_s_5",
+      "rolle": "cockpit",
+      "gruppe": "fest",
+      "tex": "ls2-vortex-gt.webp",
+      "rough": 0.62,
+      "ecke0": 0,
+      "ecken": 112,
+      "index0": 0,
+      "indizes": 384
+    },
+    {
+      "name": "DULLDASH2_s_4",
+      "rolle": "cockpit",
+      "gruppe": "fest",
+      "tex": "ls2-vortex-gt.webp",
+      "rough": 0.62,
+      "ecke0": 112,
+      "ecken": 31,
+      "index0": 384,
+      "indizes": 81
+    },
+    {
+      "name": "DULLDASH_s_3",
+      "rolle": "cockpit",
+      "gruppe": "fest",
+      "tex": "ls2-vortex-gt.webp",
+      "rough": 0.62,
+      "ecke0": 143,
+      "ecken": 87,
+      "index0": 465,
+      "indizes": 291
+    },
+    {
+      "name": "DULLINT_s_8",
+      "rolle": "cockpit",
+      "gruppe": "fest",
+      "tex": "ls2-vortex-gt.webp",
+      "rough": 0.62,
+      "ecke0": 230,
+      "ecken": 201,
+      "index0": 756,
+      "indizes": 747
+    },
+    {
+      "name": "GLOVES_s_3",
+      "rolle": "lenkrad",
+      "gruppe": "lenkrad",
+      "tex": "ls2-vortex-gt.webp",
+      "rough": 0.72,
+      "ecke0": 431,
+      "ecken": 358,
+      "index0": 1503,
+      "indizes": 1464
+    },
+    {
+      "name": "ARMS_s_3",
+      "rolle": "lenkrad",
+      "gruppe": "lenkrad",
+      "tex": "ls2-vortex-gt.webp",
+      "rough": 0.72,
+      "ecke0": 789,
+      "ecken": 160,
+      "index0": 2967,
+      "indizes": 672
+    },
+    {
+      "name": "GLOVES2_s_1",
+      "rolle": "lenkrad",
+      "gruppe": "lenkrad",
+      "tex": "ls2-vortex-gt.webp",
+      "rough": 0.72,
+      "ecke0": 949,
+      "ecken": 36,
+      "index0": 3639,
+      "indizes": 120
+    },
+    {
+      "name": "STWHEEL2_s_5",
+      "rolle": "lenkrad",
+      "gruppe": "lenkrad",
+      "tex": "ls2-vortex-gt.webp",
+      "rough": 0.72,
+      "ecke0": 985,
+      "ecken": 62,
+      "index0": 3759,
+      "indizes": 168
+    },
+    {
+      "name": "STWHEEL3_s_7",
+      "rolle": "lenkrad",
+      "gruppe": "lenkrad",
+      "tex": "ls2-vortex-gt.webp",
+      "rough": 0.72,
+      "ecke0": 1047,
+      "ecken": 42,
+      "index0": 3927,
+      "indizes": 78
+    },
+    {
+      "name": "STWHEEL1_s_0",
+      "rolle": "lenkrad",
+      "gruppe": "lenkrad",
+      "tex": "ls2-vortex-gt.webp",
+      "rough": 0.72,
+      "ecke0": 1089,
+      "ecken": 176,
+      "index0": 4005,
+      "indizes": 1002
+    },
+    {
+      "name": "CYLINDER_s_0",
+      "rolle": "lenkrad",
+      "gruppe": "lenkrad",
+      "tex": "ls2-vortex-gt.webp",
+      "rough": 0.72,
+      "ecke0": 1265,
+      "ecken": 12,
+      "index0": 5007,
+      "indizes": 36
+    },
+    {
+      "name": "SD_Spiegel_L",
+      "rolle": "spiegel_l",
+      "gruppe": "fest",
+      "tex": "sd_int_metal.webp",
+      "rough": 0.05,
+      "ecke0": 1277,
+      "ecken": 4,
+      "index0": 5043,
+      "indizes": 6
+    },
+    {
+      "name": "SD_Spiegel_R",
+      "rolle": "spiegel_r",
+      "gruppe": "fest",
+      "tex": "sd_int_metal.webp",
+      "rough": 0.05,
+      "ecke0": 1281,
+      "ecken": 4,
+      "index0": 5049,
+      "indizes": 6
+    },
+    {
+      "name": "SD_Spiegel_M",
+      "rolle": "spiegel_m",
+      "gruppe": "fest",
+      "tex": "sd_int_metal.webp",
+      "rough": 0.05,
+      "ecke0": 1285,
+      "ecken": 4,
+      "index0": 5055,
+      "indizes": 6
+    }
+  ]
 }

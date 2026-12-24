@@ -37,6 +37,10 @@
   {
    "datei": "img/tex/b_pit.webp",
    "wdh": true
+  },
+  {
+   "datei": "sachsenring_landmarks.webp",
+   "wdh": false
   }
  ],
  "varianten": 1,
@@ -220,10 +224,30 @@
    "index0": 13758,
    "indizes": 138,
    "stufe": "p"
+  },
+  {
+   "name": "lm_hero_q",
+   "variante": 0,
+   "tex": 9,
+   "ecke0": 8940,
+   "ecken": 30970,
+   "index0": 13896,
+   "indizes": 55188,
+   "stufe": "q"
+  },
+  {
+   "name": "lm_hero_p",
+   "variante": 0,
+   "tex": 9,
+   "ecke0": 39910,
+   "ecken": 11551,
+   "index0": 69084,
+   "indizes": 19596,
+   "stufe": "p"
   }
  ],
- "ecken": 8940,
- "indizes": 13896,
+ "ecken": 51461,
+ "indizes": 88680,
  "groesse": {
   "breite": 1,
   "tiefe": 1,
@@ -233,7 +257,7 @@
  "autor": "OpenStreetMap contributors",
  "lizenz": "ODbL",
  "dreiecke": {
-  "q": 2505,
-  "p": 2127
+  "q": 20901,
+  "p": 8659
  }
 }

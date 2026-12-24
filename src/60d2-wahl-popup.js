@@ -58,11 +58,23 @@
     d.appendChild(zu);
     return { raster: d.querySelector('.vf-gp-raster'), zu };
   }
-  // Auswahl in der Menuefuehrung auf die i-te Kachel setzen (die Kacheln sind die Zeilen, in DOM-Reihenfolge).
-  function vfWahlFokus(idx, f) {
+  // Auswahl in der Menuefuehrung auf eine Kachel setzen (Index in den gerenderten .k-knopf.vf-gk, Element oder Selector).
+  // v2.0.23: loest ueber .k-knopf.vf-gk auf, damit Kategorie-Kopfzeilen (.vf-gp-kat) die Fokus-Indizes nicht verschieben.
+  function vfWahlFokus(ziel, f) {
     if (typeof menuNavEnsureContext !== 'function' || (f && f.hidden)) return;   // erst wenn das Popup sichtbar ist (sonst gilt noch die Garage)
     menuNavEnsureContext();
-    menuNavIndex = Math.max(0, idx); menuNavGezeigt = true; menuNavArmed = false; menuNavRender();
+    const host = f || (typeof menuNavContainer === 'function' ? menuNavContainer() : null);
+    const kacheln = host ? [...host.querySelectorAll('.k-knopf.vf-gk')] : [];
+    let idx = 0;
+    if (typeof ziel === 'number') {
+      idx = Math.max(0, kacheln.length ? Math.min(kacheln.length - 1, ziel) : ziel);
+    } else if (ziel && ziel.nodeType === 1) {
+      idx = Math.max(0, kacheln.indexOf(ziel));
+    } else if (typeof ziel === 'string' && host) {
+      const el = host.querySelector(ziel);
+      idx = el ? Math.max(0, kacheln.indexOf(el)) : 0;
+    }
+    menuNavIndex = idx; menuNavGezeigt = true; menuNavArmed = false; menuNavRender();
   }
 
   // ---- Streckenbilder ------------------------------------------------------------------------------------------------
@@ -164,6 +176,53 @@
       VF_LIVREEN_TEX[autoId] = z;
     }).catch(() => { VF_LIVREEN_TEX[autoId] = {}; }).then(danach);
   }
+  // v2.0.23: Fahrzeuge fuer das Wahl-Popup nach Klasse (oder Rallye-Unterklasse) gruppieren und deterministisch sortieren.
+  function vfAutoKategorien(liste) {
+    const alle = Array.isArray(liste) ? liste : vfAutoListe();
+    const sprache = typeof lang !== 'undefined' ? lang : 'de';
+    const cmp = (a, b) => {
+      const na = String((a && a.name) || ''), nb = String((b && b.name) || '');
+      const c = na.localeCompare(nb, sprache, { numeric: true, sensitivity: 'base' });
+      return c !== 0 ? c : String((a && a.v) || '').localeCompare(String((b && b.v) || ''));
+    };
+    const gruppen = [];
+    const rallyeAn = typeof vfIstRallyeModus === 'function' && vfIstRallyeModus();
+    if (rallyeAn && typeof VF_RALLYE_UNTERKLASSEN !== 'undefined' && typeof vfAutoRallyeUnterklasse === 'function') {
+      const rest = [];
+      const jeSub = new Map();
+      VF_RALLYE_UNTERKLASSEN.forEach((u) => jeSub.set(u.id, []));
+      alle.forEach((a) => {
+        const sub = vfAutoRallyeUnterklasse(a.v);
+        if (sub && jeSub.has(sub)) jeSub.get(sub).push(a);
+        else rest.push(a);
+      });
+      VF_RALLYE_UNTERKLASSEN.forEach((u) => {
+        const items = jeSub.get(u.id);
+        if (items && items.length) gruppen.push({ id: u.id, name: u.name, autos: items.slice().sort(cmp) });
+      });
+      if (rest.length) gruppen.push({ id: 'rally', name: 'Rallye', autos: rest.slice().sort(cmp) });
+      return gruppen;
+    }
+    const reihe = typeof VF_AUTO_KLASSE_REIHENFOLGE !== 'undefined'
+      ? VF_AUTO_KLASSE_REIHENFOLGE : ['gt3', 'f1', 'supercar', 'classic_race', 'classic_fun', 'rally', 'flug'];
+    const jeKl = new Map();
+    reihe.forEach((k) => jeKl.set(k, []));
+    const rest = [];
+    alle.forEach((a) => {
+      const k = typeof vfAutoKlasse === 'function' ? vfAutoKlasse(a.v) : '';
+      if (k && jeKl.has(k)) jeKl.get(k).push(a);
+      else rest.push(a);
+    });
+    reihe.forEach((k) => {
+      const items = jeKl.get(k);
+      if (items && items.length) {
+        const def = typeof VF_AUTO_KLASSEN !== 'undefined' && VF_AUTO_KLASSEN[k];
+        gruppen.push({ id: k, name: def ? def.name : k, autos: items.slice().sort(cmp) });
+      }
+    });
+    if (rest.length) gruppen.push({ id: 'sonstige', name: 'Sonstige', autos: rest.slice().sort(cmp) });
+    return gruppen;
+  }
   function vfAutoPopupZeichnen(stufe, autoId) {
     const f = document.getElementById('vf-auto-popup');
     if (!f) return;
@@ -191,19 +250,40 @@
     const unter = (typeof vfIstRallyeModus === 'function' && vfIstRallyeModus()) ? t('Rallye-Fahrzeuge')
       : (typeof vfIstFlugplatzModus === 'function' && vfIstFlugplatzModus()) ? t('Modellflugplatz · Nur Flugzeuge & Helikopter') : '';
     const G = vfWahlGeruest(f, 'Fahrzeug wählen', unter, t('Schließen'), () => vfAutoPopupZu());
-    liste.forEach((a) => {
-      G.raster.appendChild(vfWahlKachel({
-        daten: { auto: a.v }, name: a.name, titel: a.name, aktuell: a.v === jetzt, bildUrl: vfVorschauUrl(a.v),
-        onclick: () => {
-          // Nur eine Farbe: nichts mehr zu waehlen, das Fahrzeug gilt gleich (mit der aktuellen Farbe).
-          const o = vfLackOptionen(a.v);
-          if (o.length <= 1) vfAutoPopupUebernehmen(a.v, o[0] || null);
-          else vfAutoPopupZeichnen('farbe', a.v);
-        },
-      }));
+    const gruppen = vfAutoKategorien(liste);
+    gruppen.forEach((kat) => {
+      const hdr = document.createElement('div');
+      hdr.className = 'vf-gp-kat';
+      hdr.dataset.kat = kat.id;
+      hdr.setAttribute('role', 'heading');
+      hdr.setAttribute('aria-level', '3');
+      const ttl = document.createElement('span');
+      ttl.className = 'vf-gp-kat-titel';
+      ttl.setAttribute('data-i18n-skip', '');
+      ttl.textContent = t(kat.name);
+      const cnt = document.createElement('span');
+      cnt.className = 'vf-gp-kat-zahl';
+      cnt.setAttribute('data-i18n-skip', '');
+      cnt.textContent = String(kat.autos.length);
+      hdr.appendChild(ttl);
+      hdr.appendChild(cnt);
+      G.raster.appendChild(hdr);
+      kat.autos.forEach((a) => {
+        G.raster.appendChild(vfWahlKachel({
+          daten: { auto: a.v, klasse: kat.id }, name: a.name, titel: a.name, aktuell: a.v === jetzt, bildUrl: vfVorschauUrl(a.v),
+          onclick: () => {
+            // Nur eine Farbe: nichts mehr zu waehlen, das Fahrzeug gilt gleich (mit der aktuellen Farbe).
+            const o = vfLackOptionen(a.v);
+            if (o.length <= 1) vfAutoPopupUebernehmen(a.v, o[0] || null);
+            else vfAutoPopupZeichnen('farbe', a.v);
+          },
+        }));
+      });
     });
     if (typeof i18nApply === 'function') i18nApply(f);
-    vfWahlFokus(Math.max(0, liste.findIndex((a) => a.v === jetzt)), f);
+    const zielEl = (autoId && f.querySelector('.k-knopf.vf-gk[data-auto="' + autoId + '"]'))
+      || f.querySelector('.k-knopf.vf-gk.aktuell') || 0;
+    vfWahlFokus(zielEl, f);
   }
   function vfAutoPopupOeffnen() {
     let f = document.getElementById('vf-auto-popup');
@@ -222,8 +302,7 @@
     f.hidden = false;
     if (typeof menuNavEnsureContext === 'function') {
       // hidden=false erst nach dem Zeichnen: jetzt gilt der Container, Auswahl auf das aktuelle Fahrzeug neu setzen.
-      const liste = vfAutoListe(), jetzt = vfAutoWahl();
-      vfWahlFokus(Math.max(0, liste.findIndex((a) => a.v === jetzt)));
+      vfWahlFokus(f.querySelector('.k-knopf.vf-gk.aktuell') || 0, f);
     }
     return true;
   }

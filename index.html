@@ -752,16 +752,16 @@
   .stick-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; }
   #stick-outer {
     width: 220px; height: 220px; border-radius: 50%; background: var(--panel-2);
-    border: 2px solid var(--navy); position: relative; touch-action: none;
+    border: 2px solid var(--navy); position: relative; touch-action: none; overflow: hidden;
   }
   #stick-inner {
     width: 70px; height: 70px; border-radius: 50%; background: var(--navy);
-    position: absolute; left: 75px; top: 75px; box-shadow: 0 4px 12px var(--shadow);
+    position: absolute; left: 73px; top: 73px; box-shadow: 0 4px 12px var(--shadow);
   }
   .throttle-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; }
   #throttle-outer {
     width: 90px; height: 220px; border-radius: 8px; background: var(--panel-2);
-    border: 2px solid var(--navy); position: relative; touch-action: none;
+    border: 2px solid var(--navy); position: relative; touch-action: none; overflow: hidden;
   }
   #throttle-fill {
     position: absolute; bottom: 50%; left: 0; right: 0; background: var(--bad);
@@ -769,7 +769,7 @@
   }
   #throttle-inner {
     width: 100%; height: 34px; border-radius: 6px; background: var(--navy);
-    position: absolute; left: 0; top: 93px;
+    position: absolute; left: 0; top: 91px;
   }
   .readout { font-family: monospace; font-size: 13px; color: var(--muted); }
   select {
@@ -4545,7 +4545,7 @@
     /* v1.7.43 BESTELLT: "die Höhe des virtuellen Lenksliders (links/rechts) etwas reduzieren" (38vw/42vh/220px). */
     width: min(54vw, 62vh, 320px); height: min(30vw, 33vh, 175px); border-radius: 18px;
     background: rgba(8,10,14,.5); border: 2px solid var(--vf-linie); touch-action: none; pointer-events: auto;
-    display: grid; place-items: center; }
+    display: grid; place-items: center; overflow: hidden; }
   .vf-touch-lenk::before { content: ""; position: absolute; inset: 50% auto 0 50%; width: 1px; height: 50%;
     background: rgba(255,255,255,.12); transform: translateX(-50%); }
   .vf-touch-lenk::after { content: ""; position: absolute; inset: 0 50% 0 auto; width: 50%; height: 1px;
@@ -4556,7 +4556,7 @@
     /* v1.7.38 BESTELLT: "Reduce the height of the accelerate/break slider" (1.7.32 war 56vw/66vh/320px). */
     width: min(26vw, 32vh, 150px); height: min(38vw, 44vh, 220px); border-radius: 12px;
     background: rgba(8,10,14,.5); border: 2px solid var(--vf-linie); touch-action: none; pointer-events: auto;
-    display: grid; place-items: center; }
+    display: grid; place-items: center; overflow: hidden; }
   .vf-touch-gas::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px;
     background: rgba(255,255,255,.12); transform: translateX(-50%); }
   .vf-touch-knauf { pointer-events: none; background: var(--vf-linie); opacity: .85; }
@@ -4730,6 +4730,15 @@
   .vf-gp-unter[hidden] { display: none; }
   .vf-gp-raster { --gk-min: 150px; display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--gk-min), 1fr)); gap: 8px; align-content: start; grid-auto-rows: max-content;
     flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; -webkit-overflow-scrolling: touch; padding: 3px; outline: 0; }
+  .vf-gp-kat { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin: 8px 0 2px; padding: 6px 10px; border-radius: 6px;
+    background: linear-gradient(90deg, rgba(0,163,224,.18), rgba(255,255,255,.04));
+    border-left: 3px solid var(--k-blau); color: #f3f4f6; }
+  .vf-gp-kat:first-child { margin-top: 0; }
+  .vf-gp-kat-titel { font-size: 12.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+  .vf-gp-kat-zahl { flex: 0 0 auto; min-width: 22px; padding: 1px 7px; border-radius: 999px; text-align: center;
+    font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums;
+    background: rgba(0,163,224,.22); border: 1px solid rgba(0,163,224,.45); color: #d9f3ff; }
   .vf-gp .k-pause-dialog .vf-gk { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 0; padding: 0; min-height: 0; overflow: visible;
     text-align: center; text-transform: none; letter-spacing: .01em; font-size: 12.5px; line-height: 1.25; background: #1b1e26; border: 2px solid transparent; color: #fff; }
   .vf-gp .k-pause-dialog .vf-gk.aktuell { border-color: var(--k-blau); }
@@ -4750,6 +4759,9 @@
     .vf-gp h2 { font-size: 13px; }
     .vf-gp-unter { font-size: 11px; margin-top: -3px; }
     .vf-gp-raster { --gk-min: 118px; gap: 6px; }
+    .vf-gp-kat { margin: 5px 0 1px; padding: 4px 8px; }
+    .vf-gp-kat-titel { font-size: 11px; }
+    .vf-gp-kat-zahl { font-size: 10px; padding: 0 6px; }
     .vf-gk-name { font-size: 11px; padding: 3px 4px; min-height: 0; -webkit-line-clamp: 2; }
     .vf-gk-haken { width: 18px; height: 18px; line-height: 18px; font-size: 12px; }
     .vf-gp .k-pause-dialog .vf-gp-zu { min-height: 30px; padding: 3px 12px; }
@@ -6575,7 +6587,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">2.0.22</span></span>
+        <span class="foot-ver">v<span id="app-version">2.0.24</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -7957,6 +7969,9 @@
       <p class="muted">Mustang GT3: Modell „Mustang GT3-77“ von toddeppe (Sketchfab), Creative Commons Namensnennung 4.0 (CC BY 4.0). Für OmegaSim umgewandelt und verkleinert, Fahrdaten geschätzt. Marken und Logos auf der Lackierung gehören ihren Inhabern.</p>
       <p class="muted">Formel 2026: Modell „NEW F1 CAR 2026 NEW CAR“ von Abu Saif (Sketchfab), Creative Commons Namensnennung 4.0 (CC BY 4.0). Für OmegaSim umgewandelt, verkleinert und neu lackiert, Fahrdaten geschätzt.</p>
       <p class="muted">Porsche 917K, Ferrari 512 BB LM &amp; Ferrari SF-26 (WIP): Importierte 3D-Modelle (vecarz / Sketchfab-Archiv, Lizenz vor Veröffentlichung prüfen, siehe img/autos/&lt;id&gt;/LIZENZ.txt). Lola T70 MkIII GT, RC Sport-Jet (EDF) &amp; RC 3D-Kunstflugzeug (WIP): eigene Blender-5.3-Modelle mit neutraler Lackierung (AGPL-3.0, siehe img/autos/&lt;id&gt;/LIZENZ.txt).</p>
+      <p class="muted">Ferrari 296 GT3: Modell &#8222;Ferrari 296 GT3&#8220; von MattDoesBlender (Sketchfab), Creative Commons Namensnennung 4.0 (CC BY 4.0). F&uuml;r OmegaSim umgewandelt, ausgerichtet und verkleinert, Fahrdaten gesch&auml;tzt.</p>
+      <p class="dank-quelle" data-i18n-skip><a href="https://sketchfab.com/3d-models/ferrari-296-gt3-e6760847bb2d4b579d43cf916f348526" target="_blank" rel="noopener noreferrer">MattDoesBlender (Sketchfab)</a> &middot; img/autos/ferrari296gt3/LIZENZ.txt</p>
+      <p class="muted">BMW M4 GT3 &amp; Chevrolet Corvette C6.R (2010, WIP): Importierte 3D-Modelle (Downloads-Archiv, Lizenz vor Ver&ouml;ffentlichung pr&uuml;fen, siehe img/autos/&lt;id&gt;/LIZENZ.txt).</p>
       <p class="dank-quelle" data-i18n-skip><a href="https://sketchfab.com/3d-models/mustang-gt3-77-00d3930b7f384859bef0ec32eacd74fe" target="_blank" rel="noopener noreferrer">sketchfab.com/3d-models/mustang-gt3-77</a> &middot; img/autos/mustanggt3/LIZENZ.txt</p>
       <p class="muted">Bäume und Deko der virtuellen Fahrt: „Tree low poly lowpoly“ von 00amza, „Tree Animate“ von RandyGF und „Race Track/ Stadium Viewing Stand and Seating“ von William Prosser (alle Sketchfab, Creative Commons Namensnennung 4.0, CC BY 4.0), für OmegaSim umgewandelt und verkleinert. Der Reifenstapel ist selbst gebaut nach dem Vorbild von „Race track tire wall“ von Jack Kelly (Sketchfab); vom Vorbild ist nichts übernommen.</p>
       <p class="dank-quelle" data-i18n-skip><a href="https://sketchfab.com/3d-models/tree-low-poly-lowpoly-73201f05280d48dcb10ed4ca362d69f8" target="_blank" rel="noopener noreferrer">00amza</a> &middot; <a href="https://sketchfab.com/3d-models/tree-animate-f0f9eb5e6c104bbb8e1f41c97019e6f2" target="_blank" rel="noopener noreferrer">RandyGF</a> &middot; <a href="https://sketchfab.com/3d-models/race-track-stadium-viewing-stand-and-seating-f47b51bcda6e449495795c66eb7089a9" target="_blank" rel="noopener noreferrer">William Prosser</a> &middot; <a href="https://sketchfab.com/3d-models/race-track-tire-wall-32391f2710b846e58f7b998dee618acb" target="_blank" rel="noopener noreferrer">Jack Kelly</a> &middot; img/baeume/*/LIZENZ.txt, img/deko/*/LIZENZ.txt</p>
@@ -8002,6 +8017,8 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>2.0</span></b></p>
       <ul class="muted" id="patchnotes-20" style="padding-left:20px; line-height:1.7">
+        <li>KI-Upgrade, Innenraum-Kamera, Live-Spiegel, alle 5 Flug-Cockpits &amp; Quest 3S VR (WIP): Virtuelle Gegner fahren jetzt mit klassenspezifischen Motor-, Aero-, Griff- und Bremsprofilen, steigungsabh&#228;ngigen Bremszonen, Zweikampf-Zustandsmaschine (inkl. 2-breit in Kurven), echter Blauer Flagge (nur bei &#220;berrundung, Boxenausfahrt oder leerem Tank), Regenlinie abseits der Ideallinie sowie Undercut-/Overcut-Boxenstrategie. Neu ist die Innenraum-Kamera (Cockpit) f&#252;r Desktop, Mobilger&#228;te und VR samt drehenden Lenkr&#228;dern, ausgeblendetem Fahrer und drei niedrig aufgel&#246;sten Live-Spiegeln (Links, Rechts, Mitte). Alle 15 nativen Innenr&#228;ume wurden &#252;berarbeitet, 13 authentische Speed-Dreams-Innenr&#228;ume wiederhergestellt, alle 5 Flugzeuge und Helikopter mit filmreifen 3D-Cockpits samt beweglichen Steuerorganen ausgestattet und die &#252;brigen 23 Fahrzeuge mit hochaufl&#246;senden Epochen-Cockpits (2048px-Atlas) aufger&#252;stet. Meta Quest 3S wird jetzt im Standalone-VR mit Bluetooth-Gamepad-Koexistenz und 1:1-Pilotenlinie auf dem Modellflugplatz unterst&#252;tzt.</li>
+        <li>Studio-Vorschauen, 3 neue GT3-/GT-Autos, klassengerechtes Gegnerfeld &amp; kategorisierte Fahrzeugwahl (WIP): Alle 56 Fahrzeuge und 47 Alternativ-Lackierungen erhalten einheitlich in Blender 5.3 Cycles gerenderte Studio-Vorschaubilder. Neu im Fuhrpark sind drei GT3-/GT-Rennwagen: BMW M4 GT3, Ferrari 296 GT3 und Chevrolet Corvette C6.R mit passendem Motorklang und LibreCorsa-Fahrwerk. Das neue Gegnerfeld-System (Garage &amp; Optionen &gt; Virtuelle NPCs: Gleiche Klasse, Markenpokal oder Gemischt) ordnet allen Fahrzeugen eine Klasse zu, sodass Formel-1-Autos gegen Formel-1-Gegner und GT3 gegen GT3 antreten, vermeidet doppelte Spieler-Lackierungen und behebt die Grundlackierungs-Zuordnung bei NPCs. Au&#223;erdem gruppiert und sortiert das Fahrzeugwahl-Popup alle Fahrzeuge &#252;bersichtlich nach Kategorien (bzw. Rallye-Unterklassen) mit Kopfzeilen und Z&#228;hler-Badges.</li>
         <li>Motorhauben-Kamera &amp; Hauben-Qualit&#228;t, Maserati MC12 Lackierungen &amp; Lackierungsauswahl (WIP): Die Haubenansicht folgt jetzt der Fahrzeugfederung und neigt sich beim Bremsen realistisch nach vorn und unten mit dem Auto (in allen Fahrmodi inkl. LibreCorsa und Infinite Rallye; ein umgekehrtes Hochkippen beim Bremsen in LibreCorsa wurde behoben). Au&#223;erdem wurden die Kamerapositionen aller Fahrzeuge gegen die 3D-Karosserie gepr&#252;ft und angehoben sowie die Nahgrenze verkleinert, sodass bei keinem Auto (insbesondere Rallye-Fahrzeugen) mehr in Motorraum oder Haube geschaut wird. F&#252;r gestochen scharfe Motorhauben nutzen Fahrzeugtexturen jetzt 16x anisotrope Filterung, alle 32 Low-Poly-Fahrzeuge laden in der Haubenansicht ein eigenes fein unterteiltes Hauben-LOD (haubeLod) mit 1024px-Texturen nach, Performance wechselt in der Haubenansicht automatisch auf volle Geometrie, und alle 18 historischen Rallye-Autos erhalten echten Klarlack. Der Maserati MC12 GT1 erh&#228;lt zwei neue klassische Lackierungen: Dunkelblau (AF Corse) und Vitaphone (Schwarz / T&#252;rkis). Die Farb-/Lackierungsauswahl wurde f&#252;r alle Fahrzeuge gepr&#252;ft und auf echte Lackierungen umgestellt (keine generischen Einf&#228;rbungen mehr; Kongei, Morley und FMC Centre sind nun w&#228;hlbar, alle Lackierungen zeigen echte Fahrzeug-Vorschaubilder, und Fahrzeuge mit nur einer Lackierung blenden die Auswahl aus). Der fehlerhafte Toyota GR Yaris Rally1 WRC wurde vorerst komplett entfernt.</li>
         <li>Infinite Rallye &amp; Federung (WIP): Die Rallye-Leitplanken sind jetzt feste Hindernisse, durch die man nicht mehr durchfahren kann (realistischer Abprall bzw. Entlangschrammen mit Funken, Aufprallton und Controller-Feedback; offene Randstreifen bleiben frei befahrbar). Zudem wurde die Federung von 29 Fahrzeugen sowie im LibreCorsa-Modus klassengerecht gestrafft (besonders Formel 1, GT3, Prototypen und Sportwagen), fehlende Stabilisatoren erg&#228;nzt, doppeltes Bremsnicken entfernt und die 1,6-fache Neigungs-&#220;berzeichnung in LibreCorsa auf 1,0 gesetzt.</li>
         <li>Ruhige Strecken-Spiegelung (WIP): Behoben, dass die Spiegelung auf der Fahrbahn beim Fahren, Kurvenfahren, im Stand (Ultra-TAA) und bei Regen zuckte. Die Autospiegelung nutzt jetzt eine l&#252;ckenlose Mehrstufen-Unsch&#228;rfe mit Spitzlicht-D&#228;mpfung, TAA pr&#252;ft die volle 3x3-Nachbarschaft und die Regenspiegelung gleicht den Kameraversatz aus und schlie&#223;t Autos sauber aus.</li>
@@ -17515,6 +17532,7 @@
     "Verfolgerkamera": "Chase camera",
     "Nahe Verfolgerkamera": "Close chase camera",
     "Motorhaube": "Bonnet camera",
+    "Innenraum": "Cockpit",
     "Tempo rückwärts": "Reverse speed",
     "Höchsttempo im Rückwärtsgang, in Prozent des bisherigen Werts. 50 % ist die Vorgabe seit 1.1.11 (vorher 100 %). Gilt auch für „Gas und Bremse zusammen“; das Auto fährt dabei wirklich langsamer, nicht nur die Anzeige. Wenn das Auto selbst fährt (gelbe Flagge, Aufstellung), gilt der Regler nicht.": "Top speed in reverse, as a percentage of the previous value. 50 % is the default since 1.1.11 (before: 100 %). Also applies to \"throttle and brake together\"; the car really drives slower, not just the display. When the car drives itself (yellow flag, line-up), the slider does not apply.",
     "Wie lange": "How long",
@@ -19258,6 +19276,9 @@
     "Ferrari 512 BB LM (WIP)": "Ferrari 512 BB LM (WIP)",
     "Ferrari SF-26 (WIP)": "Ferrari SF-26 (WIP)",
     "Lola T70 MkIII GT (WIP)": "Lola T70 MkIII GT (WIP)",
+    "BMW M4 GT3 (WIP)": "BMW M4 GT3 (WIP)",
+    "Ferrari 296 GT3 (MattDoesBlender, WIP)": "Ferrari 296 GT3 (MattDoesBlender, WIP)",
+    "Chevrolet Corvette C6.R (WIP)": "Chevrolet Corvette C6.R (WIP)",
     "RC Sport-Jet (EDF)": "RC Sport Jet (EDF)",
     "RC 3D-Kunstflugzeug": "RC 3D Aerobatic Plane",
     "Pacenotes": "Pacenotes",
@@ -19271,6 +19292,8 @@
     "Abseits-Strafe": "off-track penalty",
     "Online-Speicherung aus: Bahn-Strafen sind deaktiviert": "Online saving disabled: track penalties are turned off",
     "Porsche 917K, Ferrari 512 BB LM & Ferrari SF-26 (WIP): Importierte 3D-Modelle (vecarz / Sketchfab-Archiv, Lizenz vor Veröffentlichung prüfen, siehe img/autos/<id>/LIZENZ.txt). Lola T70 MkIII GT, RC Sport-Jet (EDF) & RC 3D-Kunstflugzeug (WIP): eigene Blender-5.3-Modelle mit neutraler Lackierung (AGPL-3.0, siehe img/autos/<id>/LIZENZ.txt).": "Porsche 917K, Ferrari 512 BB LM & Ferrari SF-26 (WIP): imported 3D models (vecarz / Sketchfab archive, check license before public release, see img/autos/<id>/LIZENZ.txt). Lola T70 MkIII GT, RC Sport Jet (EDF) & RC 3D Aerobatic Plane (WIP): custom Blender 5.3 models with neutral liveries (AGPL-3.0, see img/autos/<id>/LIZENZ.txt).",
+    "Ferrari 296 GT3: Modell „Ferrari 296 GT3“ von MattDoesBlender (Sketchfab), Creative Commons Namensnennung 4.0 (CC BY 4.0). Für OmegaSim umgewandelt, ausgerichtet und verkleinert, Fahrdaten geschätzt.": "Ferrari 296 GT3: model “Ferrari 296 GT3” by MattDoesBlender (Sketchfab), Creative Commons Attribution 4.0 (CC BY 4.0). Converted, aligned and downscaled for OmegaSim; driving physics estimated.",
+    "BMW M4 GT3 & Chevrolet Corvette C6.R (2010, WIP): Importierte 3D-Modelle (Downloads-Archiv, Lizenz vor Veröffentlichung prüfen, siehe img/autos/<id>/LIZENZ.txt).": "BMW M4 GT3 & Chevrolet Corvette C6.R (2010, WIP): imported 3D models (Downloads archive, check license before public release, see img/autos/<id>/LIZENZ.txt).",
     "Neue Fahrzeuge, RC-Flieger, Sitzposition & Regeln (WIP): Vier neue Autos (Porsche 917K, Ferrari 512 BB LM, Ferrari SF-26, Lola T70 MkIII GT mit neutraler Lackierung) samt passendem Motorklang im Live-Katalog; zwei neue RC-Flugzeuge (RC Sport-Jet EDF mit Bugradfahrwerk und Turbinenklang sowie RC 3D-Kunstflugzeug mit symmetrischem Profil und extremen Ruderwegen) auf dem Modellflugplatz und im Training. Die Sitzposition (PR #36 von Gnen54) erlaubt Feineinstellungen für Höhe, Abstand und Neigung je Auto und Kamera, Außenspiegel wandern mit. In Infinite Rallye sind die Pacenotes jetzt kompakte Pfeil-Symbole ohne Textkasten und weichen bei geöffneter Knopfleiste nach unten aus; 56 Offline-Ansagen (DE/EN) und ein Schalter für Anzeige/Stimme kamen dazu, Eis hat jetzt kontrollierbareren Spikes-Griff. Beim Raumerstellen für Ausdruckstrecken entfällt das Foto (nur der Name). Allgemeine Bahn-Strafen (abschaltbar): 1 s abseits der Bahn ergibt +2 s Strafzeit, >10 % ausgelassene Teile machen die Runde ungültig; sind die Strafen aus, bleibt die Online-Speicherung gesperrt.": "New cars, RC aircraft, seating position & rules (WIP): four new cars (Porsche 917K, Ferrari 512 BB LM, Ferrari SF-26, Lola T70 MkIII GT with neutral livery) with matching live engine catalog sounds; two new RC aircraft (RC Sport Jet EDF with tricycle gear and turbine sound, and RC 3D Aerobatic Plane with symmetrical airfoil and extreme throws) at the model airfield and in practice. Seating position (PR #36 by Gnen54) adjusts height, distance and tilt per car and camera with door mirrors moving along. Infinite Rallye pacenotes are now compact arrow icons without dark boxes and shift down when the top toolbar opens; 56 offline voice clips (DE/EN), visibility/voice toggles and more controllable studded-tire ice grip were added. Room creation for printed tracks no longer accepts photos (track name only). General track penalties (toggleable): 1 s off track adds +2 s penalty, >10% missed pieces invalidate the lap; turning penalties off blocks online time saving.",
     "Das Sichtfeld wird mit dem Tempo weiter, auf Randsteinen wackelt das Bild leicht (Verfolger- und Motorhaubenkamera).": "The field of view widens with speed, and the picture shakes slightly on kerbs (chase and bonnet camera).",
     "Virtuell fahren, schönere Grafik: Der Himmel mit Wolken und Sonne spiegelt sich jetzt im Lack (Quality), und der Himmel hat einen natürlicheren Verlauf mit hellem Saum am Horizont. In der Ferne ist der Dunst Richtung Sonne heller und wärmer. Am Streckenrand stehen Grasbüschel, die sich wie die Baumkronen im Wind wiegen (Quality, auf Rasen). Der Rasen hat großflächige Farbunterschiede, das Kachelmuster ist weg. Neu und in der Garage abschaltbar: „Sichtfeld mit Tempo“, das Sichtfeld wird mit dem Tempo weiter und auf Randsteinen wackelt das Bild leicht.": "Virtual driving, nicer graphics: the sky with clouds and sun is now reflected in the paint (Quality), and the sky has a more natural gradient with a bright band at the horizon. In the distance the haze is brighter and warmer towards the sun. Tufts of grass line the track and sway in the wind like the tree tops (Quality, on grass). The grass has large-scale colour variation, the tile pattern is gone. New and switchable in the garage: “Field of view with speed”, the field of view widens with speed and the picture shakes slightly on kerbs.",
@@ -22822,6 +22845,25 @@
     "InDeQ-Ring by Ingo Törner (Streckenführung, Matte, Kamera & Kollision): Neue, exklusiv für den InDeQ-Ring aufbereitete Druckbild-Matte (matte_ring.jpg; die drei älteren Törnerschleifen behalten unverändert matte.jpg): beide ungenutzten blauen Abkürzungen und störende weiße Querlinien wurden entfernt, tote Asphaltäste durch Rasen ersetzt und saubere Randlinien ergänzt. Neue in Blender modellierte 1:50-Leitpfeile (Links, Rechts, Doppel-Links mit Warnleuchten) und FIA-Trennblöcke sichern zusammen mit Rennbanden, Reifenstapeln und Curbs alle Kurven, den Kreisel und den schmalen Mittelteiler ab. Zusätzlich wurden die fehlende Boxen-Trennwand, die dunkle Westwand des Boxengebäudes, die Schotter-Höhe, Gras durch Curbs, Kontaktschatten und Reifenspuren über der Matte sowie die Verfolgerkamera unter der Dunlop-Brücke korrigiert.": "InDeQ-Ring by Ingo Törner (course guidance, mat, camera & collision): New printed mat prepared exclusively for InDeQ-Ring (matte_ring.jpg; the three older Törner loops keep matte.jpg unchanged): both unused blue shortcuts and distracting white crossing lines were removed, dead asphalt branches replaced with turf and crisp edge lines added. New Blender 1:50 chevron signs (left, right, double-left with warning beacons) and FIA lane dividers together with racing barriers, tire stacks and curbs guide all corners, the roundabout and the narrow central divider. In addition, the missing pit divider wall, the dark west pit building wall, gravel bed elevation, grass poking through curbs, contact shadows and tire marks above the mat, and the chase camera under the Dunlop bridge were fixed.",
     "Rennmodus-Popup: Die Auswahlkacheln zeigen jetzt für jeden Rennmodus dasselbe Foto wie die Rennoptionen-Kachel auf FAHREN statt der Piktogramme.": "Race mode popup: The selection tiles now show the same photo as the Race options tile on DRIVE for every race mode instead of the pictograms.",
     "Infinite Rallye (RBR-Fahrphysik, Getriebe & 5 Klassen, WIP): Fahrphysik und Schaltung wurden auf Richard-Burns-Rallye-Niveau (NGP6/RSF) gehoben und klar nach 5 Fahrzeugklassen getrennt (Rally1 Hybrid 5-Gang sequentiell 45 ms, Gruppe B 5-Gang Dogbox mit Turbo-Lag bzw. Delta-S4-Twincharger, Gruppe A 6-Gang, Historische RWD 5-Gang mit RR/MR/FR-Charakter sowie Historische FWD 4/5-Gang). Echte klassenspezifische Drehmomentkurven und Gangübersetzungen sorgen für spürbaren Drehmomentverlust im falschen Gang, ergänzt um Anfahr-Kupplungsschlupf, schnelle Mehrfach-Runterschaltfolgen beim Anbremsen und bei Handbrems-Haarnadeln, Drift-Ganghaltefunktion, sicheren Manuellmodus ohne Auto-Rückwärtsgang beim Bremsen, Überdrehschutz, automatisches Zwischengas (Rev-Match), Schaltwarteschlange und temporäre Paddel-Übersteuerung in der Automatik. Zudem bieten eine stetige progressive Lenkung, kontinuierlicher Nachlauf ohne Sprung, eine exakt konservative Reibellipse, getrennte Zug-/Schub-Sperren, klassenspezifische Federungen und feiner differenzierte Beläge deutlich direkteres Feedback.": "Infinite Rallye (RBR physics, gearbox & 5 classes, WIP): Handling and shifting have been upgraded to Richard Burns Rally (NGP6/RSF) simulation level with clear differentiation across 5 car classes (Rally1 Hybrid 5-speed sequential 45 ms, Group B 5-speed dogbox with turbo lag or Delta S4 twincharger, Group A 6-speed, Historic RWD 5-speed with RR/MR/FR balance, and Historic FWD 4/5-speed). Real per-class torque curves and gear ratios deliver authentic wrong-gear bogging, paired with launch clutch slip, rapid multi-gear braking and handbrake hairpin downshifts, mid-drift gear hold, safe manual mode without auto-reverse on brake, over-rev downshift protection, automatic rev-match throttle blips, input shift queueing, and temporary paddle override in auto mode. Smooth progressive steering, continuous caster self-alignment, a strictly conservative friction ellipse, power/coast limited-slip diffs, per-class suspension tuning, and sharper surface contrast further improve feedback.",
+    "GT3 / GT / DTM": "GT3 / GT / DTM",
+    "Formel 1": "Formula 1",
+    "Supercars & Sportwagen": "Supercars & Sports Cars",
+    "Historische Rennwagen": "Historic Race Cars",
+    "Klassiker & Straßenwagen": "Classics & Road Cars",
+    "Rallye": "Rally",
+    "RC Flugzeuge & Helikopter": "RC Planes & Helicopters",
+    "Rally1 Hybrid": "Rally1 Hybrid",
+    "Rallye Gruppe B": "Rally Group B",
+    "Rallye Gruppe A / WRC": "Rally Group A / WRC",
+    "Rallye Historisch RWD": "Historic Rally RWD",
+    "Rallye Historisch FWD": "Historic Rally FWD",
+    "Gegnerfeld": "Opponent field",
+    "Gleiche Klasse": "Same class",
+    "Markenpokal": "One-make",
+    "Gemischt": "Mixed",
+    "Bestimmt die Fahrzeugauswahl der virtuellen Gegner. Gleiche Klasse (Vorgabe): Gegner fahren Fahrzeuge deiner Klasse (z. B. Formel 1 gegen Formel 1, GT3 gegen GT3). Markenpokal: alle Gegner fahren dein Modell in verschiedenen Lackierungen. Gemischt: buntes Feld aus allen kompatiblen Renn- und Straßenfahrzeugen.": "Controls how virtual opponent cars are picked. Same class (default): opponents drive cars from your class (e.g. Formula 1 vs. Formula 1, GT3 vs. GT3). One-make: all opponents drive your model in varied liveries. Mixed: diverse grid across all compatible race and road cars.",
+    "Studio-Vorschauen, 3 neue GT3-/GT-Autos, klassengerechtes Gegnerfeld & kategorisierte Fahrzeugwahl (WIP): Alle 56 Fahrzeuge und 47 Alternativ-Lackierungen erhalten einheitlich in Blender 5.3 Cycles gerenderte Studio-Vorschaubilder. Neu im Fuhrpark sind drei GT3-/GT-Rennwagen: BMW M4 GT3, Ferrari 296 GT3 und Chevrolet Corvette C6.R mit passendem Motorklang und LibreCorsa-Fahrwerk. Das neue Gegnerfeld-System (Garage & Optionen > Virtuelle NPCs: Gleiche Klasse, Markenpokal oder Gemischt) ordnet allen Fahrzeugen eine Klasse zu, sodass Formel-1-Autos gegen Formel-1-Gegner und GT3 gegen GT3 antreten, vermeidet doppelte Spieler-Lackierungen und behebt die Grundlackierungs-Zuordnung bei NPCs. Außerdem gruppiert und sortiert das Fahrzeugwahl-Popup alle Fahrzeuge übersichtlich nach Kategorien (bzw. Rallye-Unterklassen) mit Kopfzeilen und Zähler-Badges.": "Studio previews, 3 new GT3/GT cars, class-matched opponent fields & categorized vehicle picker (WIP): All 56 vehicles and 47 alternate liveries now feature unified studio previews rendered in Blender 5.3 Cycles. Three new GT3/GT race cars join the roster: BMW M4 GT3, Ferrari 296 GT3 and Chevrolet Corvette C6.R, complete with matching engine audio and LibreCorsa suspension setups. The new Opponent field system (Garage & Options > Virtual NPCs: Same class, One-make or Mixed) classifies every vehicle so Formula 1 races Formula 1 and GT3 races GT3, avoids duplicating the player's car/livery combo, and fixes base-paint assignment for NPCs. The vehicle picker popup also groups and sorts all vehicles cleanly by category (or Rally sub-classes) with header rows and count badges.",
+    "KI-Upgrade, Innenraum-Kamera, Live-Spiegel, alle 5 Flug-Cockpits & Quest 3S VR (WIP): Virtuelle Gegner fahren jetzt mit klassenspezifischen Motor-, Aero-, Griff- und Bremsprofilen, steigungsabhängigen Bremszonen, Zweikampf-Zustandsmaschine (inkl. 2-breit in Kurven), echter Blauer Flagge (nur bei Überrundung, Boxenausfahrt oder leerem Tank), Regenlinie abseits der Ideallinie sowie Undercut-/Overcut-Boxenstrategie. Neu ist die Innenraum-Kamera (Cockpit) für Desktop, Mobilgeräte und VR samt drehenden Lenkrädern, ausgeblendetem Fahrer und drei niedrig aufgelösten Live-Spiegeln (Links, Rechts, Mitte). Alle 15 nativen Innenräume wurden überarbeitet, 13 authentische Speed-Dreams-Innenräume wiederhergestellt, alle 5 Flugzeuge und Helikopter mit filmreifen 3D-Cockpits samt beweglichen Steuerorganen ausgestattet und die übrigen 23 Fahrzeuge mit hochauflösenden Epochen-Cockpits (2048px-Atlas) aufgerüstet. Meta Quest 3S wird jetzt im Standalone-VR mit Bluetooth-Gamepad-Koexistenz und 1:1-Pilotenlinie auf dem Modellflugplatz unterstützt.": "AI upgrade, cockpit camera, live mirrors, all 5 aircraft cockpits & Quest 3S VR (WIP): Virtual opponents now drive with class-specific engine, aero, grip and braking profiles, slope-aware braking zones, a dueling state machine (including two-wide corners), real blue flags (only when lapped, exiting pits or out of fuel), a wet racing line off the rubbered apex, and undercut/overcut pit strategy. A new Cockpit camera is available on desktop, mobile and VR with rotating steering wheels, hidden driver meshes and three low-res live mirrors (left, right, center). All 15 native interiors were upgraded, 13 authentic Speed Dreams interiors were recovered, all 5 planes and helicopters received film-grade 3D cockpits with animated controls, and the remaining 23 cars were upgraded to high-res era cockpits (2048px atlas). Meta Quest 3S standalone VR now supports Bluetooth gamepad coexistence and a 1:1 pilot line at the RC Airfield.",
   };
 
   // Spanisches Woerterbuch. Gleiche Schluessel (der deutsche Text) wie I18N_EN, aber nur die
@@ -22976,6 +23018,7 @@
     "Verfolgerkamera": "Cámara de persecución",
     "Nahe Verfolgerkamera": "Cámara de persecución cercana",
     "Motorhaube": "Cámara en el capó",
+    "Innenraum": "Cabina",
     "Tempo rückwärts": "Velocidad marcha atrás",
     "Höchsttempo im Rückwärtsgang, in Prozent des bisherigen Werts. 50 % ist die Vorgabe seit 1.1.11 (vorher 100 %). Gilt auch für „Gas und Bremse zusammen“; das Auto fährt dabei wirklich langsamer, nicht nur die Anzeige. Wenn das Auto selbst fährt (gelbe Flagge, Aufstellung), gilt der Regler nicht.": "Velocidad máxima en marcha atrás, en porcentaje del valor anterior. 50 % es el valor por defecto desde 1.1.11 (antes 100 %). También vale para «acelerador y freno juntos»; el coche va de verdad más lento, no solo la indicación. Cuando el coche conduce solo (bandera amarilla, parrilla), el control no se aplica.",
     "Wie lange": "Cuánto dura",
@@ -24040,6 +24083,9 @@
     "Ferrari 512 BB LM (WIP)": "Ferrari 512 BB LM (WIP)",
     "Ferrari SF-26 (WIP)": "Ferrari SF-26 (WIP)",
     "Lola T70 MkIII GT (WIP)": "Lola T70 MkIII GT (WIP)",
+    "BMW M4 GT3 (WIP)": "BMW M4 GT3 (WIP)",
+    "Ferrari 296 GT3 (MattDoesBlender, WIP)": "Ferrari 296 GT3 (MattDoesBlender, WIP)",
+    "Chevrolet Corvette C6.R (WIP)": "Chevrolet Corvette C6.R (WIP)",
     "RC Sport-Jet (EDF)": "Jet deportivo RC (EDF)",
     "RC 3D-Kunstflugzeug": "Avión acrobático 3D RC",
     "Pacenotes": "Notas de ruta",
@@ -24053,6 +24099,8 @@
     "Abseits-Strafe": "penalización fuera de pista",
     "Online-Speicherung aus: Bahn-Strafen sind deaktiviert": "Guardado en línea desactivado: las penalizaciones de pista están desactivadas",
     "Porsche 917K, Ferrari 512 BB LM & Ferrari SF-26 (WIP): Importierte 3D-Modelle (vecarz / Sketchfab-Archiv, Lizenz vor Veröffentlichung prüfen, siehe img/autos/<id>/LIZENZ.txt). Lola T70 MkIII GT, RC Sport-Jet (EDF) & RC 3D-Kunstflugzeug (WIP): eigene Blender-5.3-Modelle mit neutraler Lackierung (AGPL-3.0, siehe img/autos/<id>/LIZENZ.txt).": "Porsche 917K, Ferrari 512 BB LM y Ferrari SF-26 (WIP): modelos 3D importados (archivo vecarz / Sketchfab, revisar licencia antes de publicar, ver img/autos/<id>/LIZENZ.txt). Lola T70 MkIII GT, Jet deportivo RC (EDF) y Avión acrobático 3D RC (WIP): modelos propios en Blender 5.3 con librea neutra (AGPL-3.0, ver img/autos/<id>/LIZENZ.txt).",
+    "Ferrari 296 GT3: Modell „Ferrari 296 GT3“ von MattDoesBlender (Sketchfab), Creative Commons Namensnennung 4.0 (CC BY 4.0). Für OmegaSim umgewandelt, ausgerichtet und verkleinert, Fahrdaten geschätzt.": "Ferrari 296 GT3: modelo “Ferrari 296 GT3” de MattDoesBlender (Sketchfab), Creative Commons Atribución 4.0 (CC BY 4.0). Convertido, alineado y reducido para OmegaSim; físicas estimadas.",
+    "BMW M4 GT3 & Chevrolet Corvette C6.R (2010, WIP): Importierte 3D-Modelle (Downloads-Archiv, Lizenz vor Veröffentlichung prüfen, siehe img/autos/<id>/LIZENZ.txt).": "BMW M4 GT3 y Chevrolet Corvette C6.R (2010, WIP): modelos 3D importados (archivo de descargas, revisar licencia antes de publicar, ver img/autos/<id>/LIZENZ.txt).",
     "Neue Fahrzeuge, RC-Flieger, Sitzposition & Regeln (WIP): Vier neue Autos (Porsche 917K, Ferrari 512 BB LM, Ferrari SF-26, Lola T70 MkIII GT mit neutraler Lackierung) samt passendem Motorklang im Live-Katalog; zwei neue RC-Flugzeuge (RC Sport-Jet EDF mit Bugradfahrwerk und Turbinenklang sowie RC 3D-Kunstflugzeug mit symmetrischem Profil und extremen Ruderwegen) auf dem Modellflugplatz und im Training. Die Sitzposition (PR #36 von Gnen54) erlaubt Feineinstellungen für Höhe, Abstand und Neigung je Auto und Kamera, Außenspiegel wandern mit. In Infinite Rallye sind die Pacenotes jetzt kompakte Pfeil-Symbole ohne Textkasten und weichen bei geöffneter Knopfleiste nach unten aus; 56 Offline-Ansagen (DE/EN) und ein Schalter für Anzeige/Stimme kamen dazu, Eis hat jetzt kontrollierbareren Spikes-Griff. Beim Raumerstellen für Ausdruckstrecken entfällt das Foto (nur der Name). Allgemeine Bahn-Strafen (abschaltbar): 1 s abseits der Bahn ergibt +2 s Strafzeit, >10 % ausgelassene Teile machen die Runde ungültig; sind die Strafen aus, bleibt die Online-Speicherung gesperrt.": "Nuevos coches, aviones RC, posición del asiento y reglas (WIP): cuatro coches nuevos (Porsche 917K, Ferrari 512 BB LM, Ferrari SF-26, Lola T70 MkIII GT con librea neutra) con su sonido en el catálogo en vivo; dos nuevos aviones RC (Jet deportivo RC EDF con tren triciclo y sonido de turbina, y Avión acrobático 3D RC con perfil simétrico y recorridos extremos) en el aeródromo y en práctica. La posición del asiento (PR #36 de Gnen54) ajusta altura, distancia e inclinación por coche y cámara moviendo también los retrovisores. En Infinite Rallye las notas son ahora iconos compactos sin recuadro que bajan cuando se abre la barra superior; se añaden 56 avisos sin conexión (DE/EN), interruptores de vista/voz y un agarre en hielo más controlable. Al crear sala para pistas impresas ya no se sube foto (solo el nombre). Penalizaciones generales de pista (desactivables): 1 s fuera añade +2 s, >10 % de piezas omitidas invalida la vuelta; si se desactivan, no se guardan tiempos en línea.",
     "Das Sichtfeld wird mit dem Tempo weiter, auf Randsteinen wackelt das Bild leicht (Verfolger- und Motorhaubenkamera).": "El campo de visión se amplía con la velocidad y la imagen tiembla un poco sobre los pianos (cámara de persecución y de capó).",
     "virtuell": "virtual",
@@ -25798,6 +25846,25 @@
     "Zur Strecke wechseln": "Cambiar a la pista",
     "keine": "ninguna",
     "Infinite Rallye (RBR-Fahrphysik, Getriebe & 5 Klassen, WIP): Fahrphysik und Schaltung wurden auf Richard-Burns-Rallye-Niveau (NGP6/RSF) gehoben und klar nach 5 Fahrzeugklassen getrennt (Rally1 Hybrid 5-Gang sequentiell 45 ms, Gruppe B 5-Gang Dogbox mit Turbo-Lag bzw. Delta-S4-Twincharger, Gruppe A 6-Gang, Historische RWD 5-Gang mit RR/MR/FR-Charakter sowie Historische FWD 4/5-Gang). Echte klassenspezifische Drehmomentkurven und Gangübersetzungen sorgen für spürbaren Drehmomentverlust im falschen Gang, ergänzt um Anfahr-Kupplungsschlupf, schnelle Mehrfach-Runterschaltfolgen beim Anbremsen und bei Handbrems-Haarnadeln, Drift-Ganghaltefunktion, sicheren Manuellmodus ohne Auto-Rückwärtsgang beim Bremsen, Überdrehschutz, automatisches Zwischengas (Rev-Match), Schaltwarteschlange und temporäre Paddel-Übersteuerung in der Automatik. Zudem bieten eine stetige progressive Lenkung, kontinuierlicher Nachlauf ohne Sprung, eine exakt konservative Reibellipse, getrennte Zug-/Schub-Sperren, klassenspezifische Federungen und feiner differenzierte Beläge deutlich direkteres Feedback.": "Infinite Rallye (física RBR, caja de cambios y 5 clases, WIP): La física de conducción y el cambio se han elevado al nivel de Richard Burns Rally (NGP6/RSF) con una clara diferenciación entre 5 clases de vehículos (Rally1 híbrido secuencial de 5 marchas y 45 ms, Grupo B dogbox de 5 marchas con lag de turbo o twincharger del Delta S4, Grupo A de 6 marchas, RWD históricos de 5 marchas con carácter RR/MR/FR y FWD históricos de 4/5 marchas). Curvas de par y relaciones de cambio reales por clase provocan pérdida de empuje en marchas largas, junto con embrague de salida progresivo, reducciones rápidas múltiples al frenar y en horquillas con freno de mano, retención de marcha en derrape, modo manual seguro sin marcha atrás automática al frenar, protección contra sobrerrevoluciones, golpe de gas automático (rev-match), cola de cambios y anulación temporal con levas en modo automático. Además, una dirección progresiva continua, avance de pivote sin saltos, elipse de fricción estrictamente conservadora, diferenciales autoblocantes de tracción/retención, suspensiones por clase y superficies mejor diferenciadas ofrecen un tacto mucho más directo.",
+    "GT3 / GT / DTM": "GT3 / GT / DTM",
+    "Formel 1": "Fórmula 1",
+    "Supercars & Sportwagen": "Superdeportivos y Deportivos",
+    "Historische Rennwagen": "Coches de Carreras Históricos",
+    "Klassiker & Straßenwagen": "Clásicos y Coches de Calle",
+    "Rallye": "Rally",
+    "RC Flugzeuge & Helikopter": "Aviones y Helicópteros RC",
+    "Rally1 Hybrid": "Rally1 Híbrido",
+    "Rallye Gruppe B": "Rally Grupo B",
+    "Rallye Gruppe A / WRC": "Rally Grupo A / WRC",
+    "Rallye Historisch RWD": "Rally Histórico RWD",
+    "Rallye Historisch FWD": "Rally Histórico FWD",
+    "Gegnerfeld": "Parrilla rival",
+    "Gleiche Klasse": "Misma clase",
+    "Markenpokal": "Monomarca",
+    "Gemischt": "Mixto",
+    "Bestimmt die Fahrzeugauswahl der virtuellen Gegner. Gleiche Klasse (Vorgabe): Gegner fahren Fahrzeuge deiner Klasse (z. B. Formel 1 gegen Formel 1, GT3 gegen GT3). Markenpokal: alle Gegner fahren dein Modell in verschiedenen Lackierungen. Gemischt: buntes Feld aus allen kompatiblen Renn- und Straßenfahrzeugen.": "Define cómo se eligen los vehículos rivales virtuales. Misma clase (por defecto): los rivales conducen coches de tu categoría (p. ej., Fórmula 1 contra Fórmula 1, GT3 contra GT3). Monomarca: todos los rivales conducen tu modelo con distintas libreas. Mixto: parrilla variada con todos los coches compatibles de circuito y calle.",
+    "Studio-Vorschauen, 3 neue GT3-/GT-Autos, klassengerechtes Gegnerfeld & kategorisierte Fahrzeugwahl (WIP): Alle 56 Fahrzeuge und 47 Alternativ-Lackierungen erhalten einheitlich in Blender 5.3 Cycles gerenderte Studio-Vorschaubilder. Neu im Fuhrpark sind drei GT3-/GT-Rennwagen: BMW M4 GT3, Ferrari 296 GT3 und Chevrolet Corvette C6.R mit passendem Motorklang und LibreCorsa-Fahrwerk. Das neue Gegnerfeld-System (Garage & Optionen > Virtuelle NPCs: Gleiche Klasse, Markenpokal oder Gemischt) ordnet allen Fahrzeugen eine Klasse zu, sodass Formel-1-Autos gegen Formel-1-Gegner und GT3 gegen GT3 antreten, vermeidet doppelte Spieler-Lackierungen und behebt die Grundlackierungs-Zuordnung bei NPCs. Außerdem gruppiert und sortiert das Fahrzeugwahl-Popup alle Fahrzeuge übersichtlich nach Kategorien (bzw. Rallye-Unterklassen) mit Kopfzeilen und Zähler-Badges.": "Vistas de estudio, 3 nuevos coches GT3/GT, parrilla por clase y selector de vehículos categorizado (WIP): Los 56 vehículos y 47 libreas alternativas cuentan ahora con vistas previas de estudio unificadas renderizadas en Blender 5.3 Cycles. Se incorporan tres nuevos coches de carreras GT3/GT: BMW M4 GT3, Ferrari 296 GT3 y Chevrolet Corvette C6.R, con sonido de motor y suspensión LibreCorsa propios. El nuevo sistema de parrilla rival (Garaje y Opciones > NPCs virtuales: Misma clase, Monomarca o Mixto) clasifica cada vehículo para que Fórmula 1 compita contra Fórmula 1 y GT3 contra GT3, evita duplicar la combinación coche/librea del jugador y corrige la pintura base en los NPCs. Además, el selector de vehículos agrupa y ordena todos los vehículos por categorías (o subclases de rally) con encabezados y contadores.",
+    "KI-Upgrade, Innenraum-Kamera, Live-Spiegel, alle 5 Flug-Cockpits & Quest 3S VR (WIP): Virtuelle Gegner fahren jetzt mit klassenspezifischen Motor-, Aero-, Griff- und Bremsprofilen, steigungsabhängigen Bremszonen, Zweikampf-Zustandsmaschine (inkl. 2-breit in Kurven), echter Blauer Flagge (nur bei Überrundung, Boxenausfahrt oder leerem Tank), Regenlinie abseits der Ideallinie sowie Undercut-/Overcut-Boxenstrategie. Neu ist die Innenraum-Kamera (Cockpit) für Desktop, Mobilgeräte und VR samt drehenden Lenkrädern, ausgeblendetem Fahrer und drei niedrig aufgelösten Live-Spiegeln (Links, Rechts, Mitte). Alle 15 nativen Innenräume wurden überarbeitet, 13 authentische Speed-Dreams-Innenräume wiederhergestellt, alle 5 Flugzeuge und Helikopter mit filmreifen 3D-Cockpits samt beweglichen Steuerorganen ausgestattet und die übrigen 23 Fahrzeuge mit hochauflösenden Epochen-Cockpits (2048px-Atlas) aufgerüstet. Meta Quest 3S wird jetzt im Standalone-VR mit Bluetooth-Gamepad-Koexistenz und 1:1-Pilotenlinie auf dem Modellflugplatz unterstützt.": "Mejora de IA, cámara interior, retrovisores en vivo, las 5 cabinas aéreas y VR Quest 3S (WIP): Los rivales virtuales ahora usan perfiles específicos de motor, aerodinámica, agarre y frenada por clase, zonas de frenada según pendiente, máquina de duelos (incluido en paralelo en curvas), bandera azul real (solo con vuelta perdida, salida de boxes o sin combustible), trazada de lluvia fuera de la línea seca y estrategia de boxes undercut/overcut. Nueva cámara Cabina para escritorio, móvil y VR con volantes giratorios, conductor oculto y tres retrovisores en vivo de baja resolución (izq., der., centro). Se mejoraron los 15 interiores nativos, se recuperaron 13 interiores auténticos de Speed Dreams, los 5 aviones y helicópteros recibieron cabinas 3D de calidad cinematográfica con mandos animados y los 23 coches restantes subieron a cabinas de época en alta resolución (atlas 2048px). Meta Quest 3S VR independiente ahora admite mandos Bluetooth y línea de piloto 1:1 en el aeródromo RC.",
   };
 
   // ============================================================================
@@ -27418,18 +27485,20 @@
   setInterval(controlHeartbeat, CONTROL_SEND_INTERVAL_MS);
 
   const stickOuter = $('stick-outer'), stickInner = $('stick-inner');
-  const R = 75; // usable radius for stick center travel
+  const R = 73; // usable radius for stick center travel inside 216px inner box
   let stickDragging = false;
 
   // v1.7.116: Anzeigeelemente zwischenspeichern und DOM nur bei geaendertem Wert schreiben.
   let stickReadoutEl = null, stickLetztNx = NaN;
   function setStick(nx, ny) {
+    nx = Math.max(-1, Math.min(1, Number(nx) || 0));
+    ny = Math.max(-1, Math.min(1, Number(ny) || 0));
     steerX = nx;
     if (nx === stickLetztNx) return;
     stickLetztNx = nx;
     if (!stickReadoutEl) stickReadoutEl = $('stick-readout');
-    stickInner.style.left = (75 + nx * R) + 'px';
-    stickInner.style.top = (75 + ny * R * 0.0) + 'px'; // vertical fixed for steering-only stick
+    stickInner.style.left = (73 + nx * R) + 'px';
+    stickInner.style.top = (73 + ny * R * 0.0) + 'px'; // vertical fixed for steering-only stick
     stickReadoutEl.textContent = `x: ${nx.toFixed(2)}`;
   }
   function stickPointer(e) {
@@ -27466,7 +27535,7 @@
   });
 
   const throttleOuter = $('throttle-outer'), throttleInner = $('throttle-inner'), throttleFill = $('throttle-fill');
-  const TR = 93; // travel range in px from center
+  const TR = 91; // travel range in px from center inside 216px inner box
   let throttleDragging = false;
 
   // Set by the pit-stop state machine far below. A plain flag rather than a function that
@@ -27480,6 +27549,7 @@
 
   let thrReadoutEl = null, thrLetztNy = NaN;
   function setThrottle(ny) {
+    ny = Math.max(-1, Math.min(1, Number(ny) || 0));
     // Wheels off: the request is dropped rather than damped, and the pedal snaps back to
     // zero so the display does not show a throttle the car is not getting.
     if (pitThrottleLock && -ny > 0) { ny = 0; }
@@ -27487,13 +27557,13 @@
     throttleY = -ny; // up = positive
     if (ny === thrLetztNy) return; // v1.7.116: unveraenderter Wert, keine DOM-Schreibzugriffe
     thrLetztNy = ny;
-    const topPx = 93 + ny * TR;
+    const topPx = 91 + ny * TR;
     throttleInner.style.top = topPx + 'px';
     if (ny < 0) {
       throttleFill.style.bottom = '50%';
       throttleFill.style.height = (-ny * TR) + 'px';
     } else {
-      throttleFill.style.bottom = (50 - ny * TR / 220 * 100) + '%';
+      throttleFill.style.bottom = (50 - ny * TR / 216 * 100) + '%';
       throttleFill.style.height = (ny * TR) + 'px';
     }
     if (!thrReadoutEl) thrReadoutEl = $('throttle-readout');
@@ -51348,7 +51418,7 @@
   function vfSichtTempoAn() { try { return localStorage.getItem(VF_SICHT_STORE) !== 'aus'; } catch (e) { return true; } }
   function vfKameraEffekt(k, dt) {
     const id = vfKameraId();
-    if (!VF.sichtAn || !(id === 'verfolger' || id === 'nah' || id === 'haube')) { VF.fovPlus = 0; return k; }
+    if (!VF.sichtAn || !(id === 'verfolger' || id === 'nah' || id === 'haube' || id === 'cockpit')) { VF.fovPlus = 0; return k; }
     const kmh = vfAnzeigeKmh(physEngine.state.speedKmh);   // v1.8.80: angezeigtes Tempo, ohne Weg-Faktor
     // v1.8.12 GEMELDET: "Autos fuehlen sich auf dem Handy viel schneller an". In Pacejka (Tempofaktor 3,4) lag der Tacho
     // schon bei normaler Fahrt (~230) an der Sichtfeld-Grenze von 260, das Bild war ab dem Start voll geweitet.
@@ -51360,7 +51430,7 @@
     if (VF.kerbJetzt && kmh > 5) ruck = (Math.random() - 0.5) * VF_SICHT.wackeln * Math.min(1, kmh / 150) * (id === 'haube' ? 0.6 : 1);
     // v1.8.273 (ACC): dezentes Nick-/Wank-Gefuehl im LibreCorsa-Modus (nur Verfolger; Haube hat eigene Federungs-/Bremsnick-Physik).
     let nickK = 0, rollK = 0;
-    if (id !== 'haube' && typeof vfHandling === 'function' && vfHandling() === 'librecorsa' && VF.dyn) {
+    if (id !== 'haube' && id !== 'cockpit' && typeof vfHandling === 'function' && vfHandling() === 'librecorsa' && VF.dyn) {
       const sk = id === 'haube' ? 1 : (id === 'nah' ? 0.65 : 0.45);
       const axZ = Math.max(-15, Math.min(10, VF.ax || 0)), ayZ = Math.max(-22, Math.min(22, VF.ay || 0));
       VF.lcKamAx = (VF.lcKamAx || 0) + (axZ - (VF.lcKamAx || 0)) * Math.min(1, dt * 8);
@@ -51956,7 +52026,8 @@
     capri_gr5: 'img/autos/capri_gr5/',
     // Downloads-Modelle & Eigenbau Lola T70 (siehe img/autos/<id>/LIZENZ.txt).
     porsche917k: 'img/autos/porsche917k/', ferrari512bb: 'img/autos/ferrari512bb/',
-    ferrarisf26: 'img/autos/ferrarisf26/', lolat70: 'img/autos/lolat70/' };
+    ferrarisf26: 'img/autos/ferrarisf26/', lolat70: 'img/autos/lolat70/',
+    bmwm4gt3: 'img/autos/bmwm4gt3/', ferrari296gt3: 'img/autos/ferrari296gt3/', corvettec6r: 'img/autos/corvettec6r/' };
   // v1.6.27 (Issue #15): der RC Stunt Copter in der Garage. Er ist KEIN Auto: er hat kein
   // auto.json/auto.bin (VF_MODELL_PFADE), sondern wird als eigener Hubschrauber gebaut und
   // mit zwei Sticks geflogen. Ueberall, wo ein Auto-Modell oder ein Fahrprofil gebraucht wird,
@@ -52387,6 +52458,9 @@
             // Dave Love SketchFab (CC BY 4.0), umgewandelt mit tools/mc12_auto.py & tools/mc12_livree.py (markenfrei), siehe
             // img/autos/mc12gt1/LIZENZ.txt. WIP: FIA-GT1-Fahrdaten geschaetzt (6.0 l V12, 1150 kg).
             { v: 'mc12gt1', name: t('Maserati MC12 GT1 (Dave Love, WIP)') },
+            { v: 'bmwm4gt3', name: t('BMW M4 GT3 (WIP)') },
+            { v: 'ferrari296gt3', name: t('Ferrari 296 GT3 (MattDoesBlender, WIP)') },
+            { v: 'corvettec6r', name: t('Chevrolet Corvette C6.R (WIP)') },
             { v: 'capri_gr5', name: 'Ford Capri Zakspeed Gr. 5 (Tiaan.Pretorius, WIP)' },
             // v1.7.115 BESTELLT: "Add the F1 car" - "NEW F1 CAR 2026 NEW CAR" von Abu Saif (Sketchfab, CC BY 4.0), mit
             // tools/f1_auto.py vereinfacht (1,6 Mio. -> 167 000 Dreiecke), eigene UVs und Lackierungen, siehe
@@ -52530,7 +52604,8 @@
     gt3: 'sd_boxer_dunkel', amggt: 'amg_gt3_dunkel',
     capri_gr5: 'capri_zakspeed',
     porsche917k: 'porsche917k', ferrari512bb: 'ferrari512bb',
-    ferrarisf26: 'f1_2026', lolat70: 'lolat70' };
+    ferrarisf26: 'f1_2026', lolat70: 'lolat70',
+    bmwm4gt3: 'm4gt3', ferrari296gt3: 'f296gt3', corvettec6r: 'c6r' };
   // v2.0.9: live gerechnet haben auch die Rallyeautos und einige andere ihren eigenen Motor (MOTOR_SYNTH_AUTO, 80f2). v2.0.12: ein
   // neues Auto braucht hier nichts mehr, sein Motor steht mit `autos: ['<id>']` im Motorenkatalog 80f2-motorenkatalog.js.
   function vfMotorVon(id) {
@@ -52561,6 +52636,195 @@
   function vfNpcMax() { return vfIstPcGeraet() ? VF_NPC_MAX_PC : VF_NPC_MAX; }
   // v1.9.83: bis zu 20 NPCs am PC (10 mobil) aus 20 Rennwagen-Modellen (leichte Modelle vorn fuer starke Performance).
   const VF_NPC_POOL = ['v5r', 'fmcgt4', 'boxer96', 'lynx220', 'cavallo360', 'nsx', 'archerr9', 'vortexgt', 'spirit300', 'kongei', 'audirs5', 'p992gt3r', 'mustanggt3', 'mc12gt1', 'carson96', 'morley900', 'capri_gr5', 'amggt', 'gt3', 'spider'];
+  // v2.0.23: Fahrzeugklassen-Register fuer alle 57 spielbaren Fahrzeuge (56 Modell-Ordner + RC Stunt Copter),
+  // genutzt fuer klassengerechte NPC-Gegnerfelder (Gegnerfeld) und das kategorisierte Fahrzeugwahl-Popup.
+  const VF_AUTO_KLASSEN = {
+    gt3: {
+      id: 'gt3', name: 'GT3 / GT / DTM', rang: 1,
+      autos: ['p992gt3r', 'mustanggt3', 'bmwm4gt3', 'ferrari296gt3', 'corvettec6r', 'audirs5', 'mc12gt1', 'amggt', 'gt3', 'v5r', 'archerr9', 'boxer96', 'carson96'],
+    },
+    f1: {
+      id: 'f1', name: 'Formel 1', rang: 2,
+      autos: ['formel26', 'ferrarisf26'],
+    },
+    supercar: {
+      id: 'supercar', name: 'Supercars & Sportwagen', rang: 3,
+      autos: ['kongei', 'lynx220', 'cavallo360', 'nsx', 'spirit300', 'vortexgt', 'morley900', 'spider'],
+    },
+    classic_race: {
+      id: 'classic_race', name: 'Historische Rennwagen', rang: 4,
+      autos: ['porsche917k', 'ferrari512bb', 'lolat70', 'capri_gr5', 'fmcgt4'],
+    },
+    classic_fun: {
+      id: 'classic_fun', name: 'Klassiker & Straßenwagen', rang: 5,
+      autos: ['kaefer', 'fusca', 'caravelle'],
+    },
+    rally: {
+      id: 'rally', name: 'Rallye', rang: 6,
+      autos: [
+        'rally_205t16', 'rally_alpine', 'rally_celica', 'rally_cosworth', 'rally_delta', 'rally_e30',
+        'rally_escort1800', 'rally_evo6', 'rally_fiat131', 'rally_fulvia', 'rally_impreza', 'rally_mini',
+        'rally_porsche911', 'rally_quattro', 'rally_r5turbo', 'rally_rs200', 'rally_s4', 'rally_stratos',
+        'fmccentre04', 'saxxon',
+      ],
+    },
+    flug: {
+      id: 'flug', name: 'RC Flugzeuge & Helikopter', rang: 7,
+      autos: ['rcflug_p51', 'rcflug_jet', 'rcflug_stunt', 'rcflug', 'rcheli_ec135', 'hubschrauber'],
+    },
+  };
+  const VF_AUTO_KLASSE_REIHENFOLGE = ['gt3', 'f1', 'supercar', 'classic_race', 'classic_fun', 'rally', 'flug'];
+  const VF_RALLYE_UNTERKLASSEN = [
+    { id: 'rally1', name: 'Rally1 Hybrid' },
+    { id: 'groupB', name: 'Rallye Gruppe B' },
+    { id: 'groupA', name: 'Rallye Gruppe A / WRC' },
+    { id: 'histRwd', name: 'Rallye Historisch RWD' },
+    { id: 'histFwd', name: 'Rallye Historisch FWD' },
+  ];
+  const VF_AUTO_KLASSE_MAP = (() => {
+    const m = {};
+    for (const k of VF_AUTO_KLASSE_REIHENFOLGE) {
+      const def = VF_AUTO_KLASSEN[k];
+      if (!def || !Array.isArray(def.autos)) continue;
+      for (const id of def.autos) m[id] = k;
+    }
+    return m;
+  })();
+  function vfAutoKlasse(autoId) {
+    const id = autoId === undefined ? vfAutoWahl() : String(autoId || '');
+    return Object.prototype.hasOwnProperty.call(VF_AUTO_KLASSE_MAP, id) ? VF_AUTO_KLASSE_MAP[id] : '';
+  }
+  function vfAutoRallyeUnterklasse(autoId) {
+    const id = autoId === undefined ? vfAutoWahl() : String(autoId || '');
+    if (typeof VF_RALLYE_CAR_SPECS !== 'undefined' && VF_RALLYE_CAR_SPECS[id] && VF_RALLYE_CAR_SPECS[id].cls) {
+      return VF_RALLYE_CAR_SPECS[id].cls;
+    }
+    return '';
+  }
+  const VF_GEGNERFELD_STORE = 'omegasim-vf-gegnerfeld';
+  const VF_GEGNERFELD_MODI = [
+    { id: 'klasse', name: 'Gleiche Klasse' },
+    { id: 'marken', name: 'Markenpokal' },
+    { id: 'gemischt', name: 'Gemischt' },
+  ];
+  function vfGegnerfeldModus() {
+    try {
+      const v = localStorage.getItem(VF_GEGNERFELD_STORE);
+      return VF_GEGNERFELD_MODI.some((x) => x.id === v) ? v : 'klasse';
+    } catch (e) { return 'klasse'; }
+  }
+  function vfGegnerfeldSetzen(id) {
+    const v = VF_GEGNERFELD_MODI.some((x) => x.id === id) ? id : 'klasse';
+    try { localStorage.setItem(VF_GEGNERFELD_STORE, v); } catch (e) { /* egal */ }
+    return v;
+  }
+  // Alle fuer einen NPC gueltigen Lackierungen eines Autos ('' = Grundlackierung, ausser bei VF_NUR_LIVREES).
+  function vfAutoVerfuegbareLivrees(autoId) {
+    const l = typeof VF_LIVREES !== 'undefined' && VF_LIVREES[autoId] ? VF_LIVREES[autoId] : null;
+    if (!l || !l.length) return [''];
+    const ids = l.map((x) => (Array.isArray(x) ? x[0] : (x && x.id) || '')).filter(Boolean);
+    if (!ids.length) return [''];
+    return vfNurLivrees(autoId) ? ids : [''].concat(ids);
+  }
+  // v2.0.23: Klassengerechte Gegnerauswahl (modus: 'klasse' | 'marken' | 'gemischt') mit Lackierungsvielfalt.
+  // Bevorzugt verschiedene Fahrzeugmodelle und Lackierungen und vermeidet das exakte Spieler-Paar (auto, livree),
+  // solange Alternativen im gewaehlten Feld vorhanden sind.
+  function vfNpcGegnerPlan(spielerAuto, spielerLivree, anzahl, modus, rng) {
+    const n = Math.max(0, anzahl | 0);
+    if (!n) return [];
+    const spAuto = spielerAuto || vfAutoWahl();
+    const spLivree = (spielerLivree === undefined || spielerLivree === null) ? vfLivree(spAuto) : String(spielerLivree);
+    const md = VF_GEGNERFELD_MODI.some((x) => x.id === modus) ? modus : vfGegnerfeldModus();
+    const rand = typeof rng === 'function' ? rng : Math.random;
+    const mischen = (arr) => {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(rand() * (i + 1));
+        const tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+      }
+      return a;
+    };
+    const istBodenAuto = (id) => !!id && !vfIstLuftId(id) && (
+      Object.prototype.hasOwnProperty.call(VF_MODELL_PFADE, id)
+      || (typeof VF_RALLYE_MODELL_PFADE !== 'undefined' && Object.prototype.hasOwnProperty.call(VF_RALLYE_MODELL_PFADE, id))
+    );
+    const spKlasse = vfAutoKlasse(spAuto);
+    let kandidaten = [];
+    if (md === 'marken') {
+      kandidaten = istBodenAuto(spAuto) ? [spAuto] : VF_AUTO_KLASSEN.gt3.autos.filter(istBodenAuto);
+    } else if (md === 'gemischt') {
+      kandidaten = Object.keys(VF_MODELL_PFADE).filter(istBodenAuto);
+      if (spKlasse === 'rally' && typeof VF_RALLYE_MODELL_PFADE !== 'undefined') {
+        for (const rid of Object.keys(VF_RALLYE_MODELL_PFADE)) {
+          if (kandidaten.indexOf(rid) < 0 && istBodenAuto(rid)) kandidaten.push(rid);
+        }
+      }
+    } else {
+      // 'klasse' (Standard): strikt klassengerechte Gegner (bei Rallye zusaetzlich nach Rallye-Unterklasse).
+      if (spKlasse === 'rally') {
+        const sub = vfAutoRallyeUnterklasse(spAuto);
+        const alleRally = VF_AUTO_KLASSEN.rally.autos.filter(istBodenAuto);
+        const gleichSub = sub ? alleRally.filter((id) => vfAutoRallyeUnterklasse(id) === sub) : [];
+        kandidaten = gleichSub.length ? gleichSub : alleRally;
+      } else if (spKlasse && spKlasse !== 'flug' && VF_AUTO_KLASSEN[spKlasse]) {
+        kandidaten = VF_AUTO_KLASSEN[spKlasse].autos.filter(istBodenAuto);
+      } else {
+        kandidaten = VF_AUTO_KLASSEN.gt3.autos.filter(istBodenAuto);
+      }
+    }
+    if (!kandidaten.length) kandidaten = VF_NPC_POOL.filter(istBodenAuto);
+
+    // Pro Auto die verfuegbaren Lackierungen mischen und das exakte Spieler-Paar nach hinten stellen.
+    const gemischteAutos = mischen(kandidaten);
+    // Bei mehr als einem Modell andere Modelle zuerst in Runde 0 pruefen, danach das Spielermodell (mit anderen Lackierungen).
+    const spIdx = gemischteAutos.indexOf(spAuto);
+    if (gemischteAutos.length > 1 && spIdx >= 0) {
+      gemischteAutos.splice(spIdx, 1);
+      gemischteAutos.push(spAuto);
+    }
+    const andereJeAuto = new Map();
+    const spielerPaar = [];
+    for (const a of gemischteAutos) {
+      const lvs = vfAutoVerfuegbareLivrees(a);
+      const andere = [];
+      for (const lv of lvs) {
+        if (a === spAuto && lv === spLivree) spielerPaar.push({ auto: a, livree: lv });
+        else andere.push(lv);
+      }
+      andereJeAuto.set(a, mischen(andere));
+    }
+
+    // Runde fuer Runde je Modell eine unbenutzte Lackierung ziehen -> maximale Modell- UND Lackierungsvielfalt.
+    const eindeutig = [];
+    let weiter = true;
+    for (let runde = 0; weiter; runde++) {
+      weiter = false;
+      for (const a of gemischteAutos) {
+        const q = andereJeAuto.get(a);
+        if (q && runde < q.length) {
+          eindeutig.push({ auto: a, livree: q[runde] });
+          weiter = true;
+        }
+      }
+    }
+
+    const plan = [];
+    if (eindeutig.length) {
+      for (let k = 0; k < n; k++) {
+        const e = eindeutig[k % eindeutig.length];
+        plan.push({ auto: e.auto, livree: e.livree });
+      }
+    } else if (spielerPaar.length) {
+      for (let k = 0; k < n; k++) {
+        plan.push({ auto: spielerPaar[0].auto, livree: spielerPaar[0].livree });
+      }
+    } else {
+      for (let k = 0; k < n; k++) {
+        plan.push({ auto: gemischteAutos[k % gemischteAutos.length], livree: '' });
+      }
+    }
+    return plan;
+  }
   // v1.2.32 GEMELDET: "Die NPCs sind außerdem zu schnell und haben eine starke Neigung (sollte
   // auf Stufe 1 sein)." Gemessen auf Balkonia (1.2.31, 8 s Fahrt, drei NPCs):
   //   - Geradentempo 3,2 Modell-km/h (VF_NPC_BASE), mal 1,03 bis 3,3. Das ist 80 % Gas, mehr als
@@ -53188,12 +53452,49 @@
   // Das Fahrzeugmodell eines NPC: eine eigene, stumme Instanz wie in startGhost() (90-ghosts.js) und
   // 61-simlinie.js - die Abstimmung des eigenen Autos, aber Automatik, ohne Boxenlimiter, ohne Tank-
   // und Reifeneinfluss, trocken, ohne Meldungen, Ruckeln und Schaltton.
-  function vfNpcMotor() {
+  // v2.0.24 (KI P0): klassenspezifische NPC-Leistungs-/Aero-/Griff-/Bremsprofile (gekoppelt an VF_AUTO_KLASSEN).
+  const VF_NPC_KLASSE_PROFIL = {
+    f1:           { tempoF: 1.18, querF: 1.48, bremsF: 1.52, aeroK: 0.75, antrittF: 1.24, gangZeit: 0.045 },
+    gt3:          { tempoF: 1.00, querF: 1.00, bremsF: 1.00, aeroK: 0.32, antrittF: 1.00, gangZeit: 0.085 },
+    supercar:     { tempoF: 1.04, querF: 0.92, bremsF: 0.94, aeroK: 0.16, antrittF: 1.03, gangZeit: 0.110 },
+    classic_race: { tempoF: 0.96, querF: 0.84, bremsF: 0.82, aeroK: 0.14, antrittF: 0.92, gangZeit: 0.180 },
+    classic_fun:  { tempoF: 0.78, querF: 0.66, bremsF: 0.68, aeroK: 0.03, antrittF: 0.72, gangZeit: 0.240 },
+    rally:        { tempoF: 0.91, querF: 0.88, bremsF: 0.88, aeroK: 0.10, antrittF: 1.06, gangZeit: 0.120 },
+  };
+  function vfNpcKlasseProfil(npc) {
+    const kl = (npc && npc.auto && typeof vfAutoKlasse === 'function') ? vfAutoKlasse(npc.auto) : '';
+    const base = VF_NPC_KLASSE_PROFIL[kl] || VF_NPC_KLASSE_PROFIL.gt3;
+    const d = npc && npc.modell && npc.modell.d;
+    if (!d || !d.masse) return base;
+    // Leichte Verfeinerung ueber echte Modellphysik (Masse/Spur), sanft begrenzt fuer faires Feld.
+    const refM = kl === 'f1' ? 800 : kl === 'classic_fun' ? 950 : kl === 'rally' ? 1200 : 1300;
+    const mF = Math.max(0.90, Math.min(1.10, Math.pow(refM / Math.max(450, d.masse), 0.18)));
+    return {
+      tempoF: base.tempoF * (0.97 + 0.03 * mF),
+      querF: base.querF * mF,
+      bremsF: base.bremsF * mF,
+      aeroK: base.aeroK,
+      antrittF: base.antrittF * mF,
+      gangZeit: base.gangZeit,
+    };
+  }
+  function vfNpcMotor(npc) {
     const e = new CarreraPhysicsEngine();
     Object.assign(e.config, physEngine.config);
     e.config.gears = physEngine.config.gears;
     // v1.8.136: autoKlug aus - die kluge Automatik gilt nur fuer Fahrerautos, NPCs behalten Tempo und Rundenzeiten.
     Object.assign(e.config, { autoShift: true, autoKlug: false, speedLimitFactor: 1, fuelWeightEffect: 0, tyreEffect: 0, gripScale: 1, aquaplaning: 0 });
+    // v2.0.24 (KI P0): Klassenspezifische Hoechstgeschwindigkeit, Beschleunigung & Schaltzeit (bei uebergebenem NPC).
+    if (npc && npc.auto) {
+      const pr = vfNpcKlasseProfil(npc);
+      const spKl = (typeof vfAutoKlasse === 'function') ? vfAutoKlasse(vfAutoWahl()) : '';
+      const spPr = VF_NPC_KLASSE_PROFIL[spKl] || VF_NPC_KLASSE_PROFIL.gt3;
+      const relTempo = pr.tempoF / Math.max(0.5, spPr.tempoF);
+      const relAntritt = pr.antrittF / Math.max(0.5, spPr.antrittF);
+      if (Number.isFinite(e.config.topSpeedKmh)) e.config.topSpeedKmh = Math.max(1.2, e.config.topSpeedKmh * Math.max(0.65, Math.min(1.38, relTempo)));
+      if (Number.isFinite(e.config.accelMult)) e.config.accelMult *= Math.max(0.65, Math.min(1.40, relAntritt));
+      if (Number.isFinite(e.config.shiftTimeSec)) e.config.shiftTimeSec = pr.gangZeit;
+    }
     e.spieler = 9;
     e.meldung = () => {}; e.ruck = () => {}; e.schaltTon = () => {};
     if (typeof e.calibrateAccel === 'function') e.calibrateAccel();
@@ -53331,7 +53632,11 @@
     return o;
   }
   function vfNpcBahn(npc, pts, nrm) {
-    if (npc.bahn && npc.bahn.quelle === pts && npc.bahn.offset === npc.offset) return npc.bahn;
+    const regenAn = (typeof weather !== 'undefined' && weather === 'rain');
+    const hatGel = !!(VF.gel && typeof vfGelFlaeche === 'function');
+    const klKey = (npc && npc.auto && typeof vfAutoKlasse === 'function') ? vfAutoKlasse(npc.auto) : 'gt3';
+    if (npc.bahn && npc.bahn.quelle === pts && npc.bahn.offset === npc.offset
+        && npc.bahn.klKey === klKey && npc.bahn.regen === regenAn && npc.bahn.hatGel === hatGel) return npc.bahn;
     const n = pts.length, q = npc.offset || 0;
     const lauf = pts.map((p, i) => ({ x: p.x + nrm[i].x * q, y: p.y + nrm[i].y * q }));
     // Die Schliessstelle: auf Balkonia liegt der letzte Punkt der Mittellinie 0,44 Einheiten vor dem
@@ -53349,28 +53654,51 @@
     const bogen = vfNpcBogen(lauf);
     const kr = vfNpcKruemmung(lauf);
     const K = vfPfadK();                                     // Modell-km/h -> Einheiten je s (mit Tempofaktor)
-    const vGerade = vfNpcStufenTempo();
+    const pr = vfNpcKlasseProfil(npc);
+    const spKl = (typeof vfAutoKlasse === 'function') ? vfAutoKlasse(vfAutoWahl()) : '';
+    const spPr = VF_NPC_KLASSE_PROFIL[spKl] || VF_NPC_KLASSE_PROFIL.gt3;
+    const relTempo = Math.max(0.65, Math.min(1.38, pr.tempoF / Math.max(0.5, spPr.tempoF)));
+    const vGerade = vfNpcStufenTempo() * (npc && npc.auto ? relTempo : 1);
     const mEcht = (VF.frei && VF.frei.massstab > 0 && vfHandling() !== 'schnell') ? VF.frei.massstab : 0;
     const qK = mEcht > 0 ? mEcht : (100 * TRACK_UNITS_PER_CM / REAL_SCALE);
     const plan = mEcht > 0 ? 1 : vfHandling() === 'schnell' ? VF_NPC_LENK.planSchnell : VF_NPC_LENK.plan;
-    const profBauen = (krL, bgL) => {
+    const regenF = regenAn ? 0.78 : 1.0;
+    const gEff = 9.81 * qK;
+    const vRef = Math.max(0.8, vGerade * 0.85);
+    const profBauen = (krL, bgL, ptsL) => {
       const vL = krL.map((k) => {
         const a = Math.abs(k);
-        return a > 1e-6 ? Math.min(vGerade, plan * Math.sqrt(vfNpcQuerMax() * qK / a) / K) : vGerade;
+        if (a <= 1e-6) return vGerade;
+        // v2.0.24 (KI P0): Klassengriff + aerodynamischer Abtrieb (2 Fixpunkt-Iterationen) + Regengriff.
+        let vk = Math.min(vGerade, plan * Math.sqrt(vfNpcQuerMax() * pr.querF * regenF * qK / a) / K);
+        if (pr.aeroK > 0) {
+          for (let it = 0; it < 2; it++) {
+            const rn = Math.min(1.5, vk / vRef);
+            const aeroF = 1 + pr.aeroK * rn * rn;
+            vk = Math.min(vGerade, plan * Math.sqrt(vfNpcQuerMax() * pr.querF * regenF * aeroF * qK / a) / K);
+          }
+        }
+        return vk;
       });
-      const aB = VF_NPC_BREMS * K;
+      // Rueckwaerts-Bremsprofil mit Klassen-Bremsfaktor, Nasse und realer Streckenneigung (VF.gel).
+      const aBBasis = VF_NPC_BREMS * pr.bremsF * regenF * K;
+      const hoehen = hatGel && ptsL ? ptsL.map((p) => { try { return vfGelFlaeche(p.x, p.y) || 0; } catch (e) { return 0; } }) : null;
       for (let r = 2 * n - 1; r >= 0; r--) {
         const i = r % n, j = (i + 1) % n;
-        const uj = vL[j] * K, dsSeg = bgL[i + 1] - bgL[i];
+        const dsSeg = Math.max(1e-4, bgL[i + 1] - bgL[i]);
+        let sinSlope = 0;
+        if (hoehen) sinSlope = Math.max(-0.22, Math.min(0.22, (hoehen[j] - hoehen[i]) / dsSeg));
+        const aB = Math.max(0.25 * VF_NPC_BREMS * K, aBBasis + gEff * sinSlope);
+        const uj = vL[j] * K;
         const vi = Math.sqrt(uj * uj + 2 * aB * dsSeg) / K;
         if (vi < vL[i]) vL[i] = vi;
       }
       return vL;
     };
-    const v = profBauen(kr, bogen.bogen);
     const ideal = vfNpcIdeallinie(pts, nrm);
-    const vIdeal = profBauen(ideal.kr, ideal.bogen);
-    npc.bahn = { quelle: pts, offset: npc.offset, lauf, bogen: bogen.bogen, runde: bogen.runde, kr, v, vIdeal, vGerade };
+    const v = profBauen(kr, bogen.bogen, lauf);
+    const vIdeal = profBauen(ideal.kr, ideal.bogen, ideal.lauf);
+    npc.bahn = { quelle: pts, offset: npc.offset, klKey, regen: regenAn, hatGel, lauf, bogen: bogen.bogen, runde: bogen.runde, kr, v, vIdeal, vGerade, profil: pr };
     return npc.bahn;
   }
   // Punkt auf der Spur bei Bogenlaenge s (gewickelt), Suche ab Punkt j0.
@@ -53723,7 +54051,19 @@
     if (vfNpcReifenAn()) {
       const w = Math.max(0, npc.proRundeReifen || 0);
       const haelt = npc.reifen + w * rest < 0.95;         // reicht bis ins Ziel (letzte Runde): kein Stopp
-      if (!haelt && rest > 0.5 && (npc.reifen >= P.reifenMax || npc.reifen + w > P.reifenNaechste)) return 'reifen';
+      // v2.0.24 (KI P1): Undercut bei Verkehr (Reifen 55-70 %, > 3 s im Windschatten) & Overcut in freier Luft.
+      if (!haelt && rest > 1.5 && npc.reifen >= 0.55 && npc.reifen < P.reifenMax && (npc.stauZeit || 0) > 3.0) {
+        return 'undercut';
+      }
+      if (!haelt && rest > 0.5 && (npc.reifen >= P.reifenMax || npc.reifen + w > P.reifenNaechste)) {
+        const rivalBox = VF.letzterBoxRivalAt && (performance.now() - VF.letzterBoxRivalAt < 12000);
+        const rIdx = Math.floor((npc.weg || 0) / Math.max(1, VF.npcRunde || 1));
+        if (rivalBox && !npc.vorder && npc.reifen < 0.78 && rest > 2.0 && npc.overcutRunde !== rIdx) {
+          npc.overcutRunde = rIdx;
+          return '';
+        }
+        return 'reifen';
+      }
     }
     if (vfPflichtGilt()) {
       const pfl = vfPflichtBox(), fertig = npc.boxDurch || 0;
@@ -53762,6 +54102,7 @@
     const grund = vfNpcBoxNoetig(npc, rest);
     if (!grund) return '';
     X.grund = grund; X.phase = 'anfahrt'; X.von = npc.versatz || 0; X.frei = false;
+    VF.letzterBoxRivalAt = performance.now();
     X.name = npc.dv && npc.dv.x ? npc.dv.x.fahrer : (typeof vfAutoName === 'function' ? vfAutoName(npc.auto) : String(npc.auto || ''));
     vfNpcBoxDienst(npc, rest);
     return grund;
@@ -53949,8 +54290,14 @@
   const VF_NPC_TMP_LENK = { j: 0, f: 0, cx: 0, cy: 0, nx: 0, ny: 0, q: 0, kr: 0 };
   function vfNpcLenkLinie(npc, I, B, vE, idealMix, aLatMaxU, rand, achse, wtRoh) {
     const o = VF_NPC_TMP_LENK, G = VF_NPC_LENK, n = I.pts.length, off = npc.offset || 0, mitVersatz = Math.min(1, Math.abs(npc.versatz || 0) / 1.4);
+    const regenAn = (typeof weather !== 'undefined' && weather === 'rain') && !npc.neben;
+    const regenVersatz = () => {
+      if (!regenAn || mitVersatz > 0.2 || Math.abs(o.kr) < 0.006) return 0;
+      const w = Math.min(1, (Math.abs(o.kr) - 0.006) / 0.02);
+      return Math.sign(o.kr) * Math.min(rand * 0.36, vfHalbW() * 0.18) * w;
+    };
     const qSoll = () => {
-      const q = (off * (1 - idealMix) + (o.q + (npc.linieVar || 0)) * idealMix) * (1 - mitVersatz) + (off + (npc.versatz || 0)) * mitVersatz;
+      const q = (off * (1 - idealMix) + (o.q + (npc.linieVar || 0) + regenVersatz()) * idealMix) * (1 - mitVersatz) + (off + (npc.versatz || 0)) * mitVersatz;
       return Math.max(-rand, Math.min(rand, q));
     };
     const rad = npc.h * Math.PI / 180, sh = Math.sin(rad), ch = Math.cos(rad), vy = npc.vy || 0, r = npc.r || 0;
@@ -54022,7 +54369,7 @@
 
     // Boxenstopp-Standzeit: aufgebockt stillstehen (kein Verrutschen in der Bucht).
     if (X && X.phase === 'stand') {
-      if (!npc.motor) npc.motor = vfNpcMotor();
+      if (!npc.motor) npc.motor = vfNpcMotor(npc);
       const eS = npc.motor;
       eS.state.speedKmh = 0;
       vfNpcBoxWeg(npc, X, G, eS, 0, dt, 0);
@@ -54032,7 +54379,7 @@
     }
 
     if (!npc.motor) {
-      npc.motor = vfNpcMotor();
+      npc.motor = vfNpcMotor(npc);
       if (npc.kmh > 0) {
         for (let i = 0; i < 300 && npc.motor.state.speedKmh < npc.kmh; i++) npc.motor.update({ throttle: 1, brake: 0, steering: 0, headlights: false }, 0.05);
         npc.motor.state.speedKmh = npc.kmh;
@@ -54064,13 +54411,15 @@
       else if (!npc.neben) npc.idealMix = Math.max(npc.idealMix, idealBasis);
       const idealMix = npc.idealMix;
 
-      // Tempoplan: nutzt auf der Ideallinie das schnellere Ideallinien-Kurventempo (B.vIdeal).
+      // Tempoplan: nutzt auf der Ideallinie das schnellere Ideallinien-Kurventempo (B.vIdeal) inkl. Brems-Horizont.
       const voraus = vfNpcPunkt(M, npc.s + v * K * VF_NPC_VORAUS_S, npc.idx);
+      const vorausNah = vfNpcPunkt(M, npc.s + v * K * VF_NPC_VORAUS_S * 0.45, npc.idx);
       const vSpurJetzt = B.v[npc.idx] * (1 - idealMix) + B.vIdeal[npc.idx] * idealMix;
+      const vSpurNah = B.v[vorausNah.j] * (1 - idealMix) + B.vIdeal[vorausNah.j] * idealMix;
       const vSpurVor = B.v[voraus.j] * (1 - idealMix) + B.vIdeal[voraus.j] * idealMix;
-      let ziel = Math.min(vSpurJetzt, vSpurVor) * (npc.faktor || 1) * (1 + (npc.windschatten || 0));
-      // v2.0.10: im Regen das Kurventempo mit der Wurzel des Griffs (bis 2.0.9 trocken geplant und dann von der Bahn gerutscht)
-      if (nassF < 1 && Math.min(vSpurJetzt, vSpurVor) < B.vGerade * 0.98) ziel *= Math.sqrt(nassF);
+      let ziel = Math.min(vSpurJetzt, vSpurNah, vSpurVor) * (npc.faktor || 1) * (1 + (npc.windschatten || 0));
+      // v2.0.10 / v2.0.24: im Regen nur zusaetzlich daempfen, falls B.v noch nicht fuer Regen geplant wurde.
+      if (!B.regen && nassF < 1 && Math.min(vSpurJetzt, vSpurVor) < B.vGerade * 0.98) ziel *= Math.sqrt(nassF);
       if (gelb) ziel = Math.min(ziel, vfGelbZiel());
       else if (formation) ziel = Math.min(ziel, vfFormationZiel());
       if (npc.vorder) {
@@ -54321,11 +54670,13 @@
   function vfNpcVerkehrPlanen(dt) {
     const R = VF.npcRunde || 1, L = VF_AUTO.L, Bq = VF_AUTO.B * VF_NPC_ABSTAND.breite;
     const rand = Math.max(1.2, vfHalbW() - VF_AUTO.B * 0.55 - 0.35);
+    const jetztMs = performance.now();
     const autos = [];
     let pl = null;
     if (VF.aktiv && !VF.hubschrauber && !VF.zuschauer && VF.pts && VF.pts[VF.idx] && VF.nrm[VF.idx]) {
       const p = VF.pts[VF.idx], nr = VF.nrm[VF.idx];
-      pl = { wer: null, s: VF.npcBogen[VF.idx] || 0, q: (VF.x - p.x) * nr.x + (VF.y - p.y) * nr.y, kmh: Math.max(0, physEngine.state.speedKmh || 0) };
+      const plLap = Math.max(0, (VF.runden || 0) + (VF.fort || 0));
+      pl = { wer: null, id: 'player', s: VF.npcBogen[VF.idx] || 0, q: (VF.x - p.x) * nr.x + (VF.y - p.y) * nr.y, kmh: Math.max(0, physEngine.state.speedKmh || 0), lap: plLap };
       autos.push(pl);
     }
     // v1.9.52: Host-NPCs nehmen auch auf menschliche Online-Gaeste Ruecksicht (Ueberholen, Abstand, Windschatten).
@@ -54335,39 +54686,54 @@
         const g = im.geister[pid], o = g && g.o;
         if (!o || !Number.isFinite(o.s)) continue;
         const gKmh = K > 0 && R > 0 ? Math.max(0, Math.min(340, (Number(g.rateMittel || g.rate || 0) * R) / K)) : 0;
-        autos.push({ wer: null, s: o.s, q: o.q || 0, kmh: gKmh });
+        autos.push({ wer: null, id: 'mp:' + pid, s: o.s, q: o.q || 0, kmh: gKmh, lap: Number.isFinite(o.r) ? o.r : 0 });
       }
     }
-    for (const n of VF.npcs) {
+    for (let ni = 0; ni < VF.npcs.length; ni++) {
+      const n = VF.npcs[ni];
       if (n.koAus || n.derbyAus || n.raus) continue;
       const qPlan = (n.offset || 0) + (n.versatz || 0);
       const qAkt = (typeof n.qIst === 'number' && isFinite(n.qIst)) ? n.qIst : qPlan;
-      autos.push({ wer: n, s: (typeof n.s === 'number' && isFinite(n.s)) ? n.s : (VF.npcBogen[n.idx] || 0), q: qAkt, qPlan, kmh: n.kmh || 0 });
+      const nLap = Math.max(0, (n.weg || 0) / Math.max(1, R));
+      autos.push({ wer: n, id: 'npc:' + ni, s: (typeof n.s === 'number' && isFinite(n.s)) ? n.s : (VF.npcBogen[n.idx] || 0), q: qAkt, qPlan, kmh: n.kmh || 0, lap: nLap });
     }
     const vorn = (a, b) => { let d = (b.s - a.s) % R; if (d < 0) d += R; return d; };   // wie weit b vor a liegt
     for (const n of VF.npcs) {
       n.vorder = null;
       n.windschatten = 0;
       n.neben = false;
-      if (n.koAus || n.derbyAus || n.raus) continue;
+      if (!n.duell) n.duell = { modus: 'frei', zielQ: 0, bis: 0, zielId: null, seite: 0 };
+      const D = n.duell;
+      if (n.koAus || n.derbyAus || n.raus) { D.modus = 'frei'; continue; }
       const ich = autos.find((a) => a.wer === n);
       if (!ich) continue;
-      let best = null;
+      let best = null, nebenAuto = null, hintenNah = null;
       for (const a of autos) {
         if (a === ich) continue;
         const dV = vorn(ich, a), dH = vorn(a, ich);
-        if ((dV < L * 1.55 || dH < L * 1.55) && Math.abs(a.q - ich.q) < VF_AUTO.B * 3.2) n.neben = true;
+        if ((dV < L * 1.55 || dH < L * 1.55) && Math.abs(a.q - ich.q) < VF_AUTO.B * 3.2) {
+          n.neben = true;
+          if ((dV < L * 1.15 || dH < L * 1.15) && (!nebenAuto || Math.abs(a.q - ich.q) < Math.abs(nebenAuto.q - ich.q))) nebenAuto = a;
+        }
+        if (dH > 0 && dH < L * 3.2 && a.kmh > ich.kmh * 0.96 && (!hintenNah || dH < hintenNah.d)) {
+          hintenNah = { a, d: dH };
+        }
         const planNah = a.wer && Math.abs((a.qPlan || 0) - (ich.qPlan || 0)) < Bq;
         if (Math.abs(a.q - ich.q) >= Bq && !planNah) continue;
         if (dV > L * VF_NPC_ABSTAND.voraus) continue;
-        if (!best || dV < best.d) best = { d: dV, kmh: a.kmh, spieler: !a.wer, q: a.q };
+        if (!best || dV < best.d) best = { d: dV, kmh: a.kmh, spieler: !a.wer, q: a.q, id: a.id, lap: a.lap };
       }
       if (best) {
         n.vorder = { luecke: best.d - L, kmh: best.kmh, spieler: best.spieler };
         // Windschatten-Sog: im Windschatten des Vordermanns leichter Tempo-Bonus zum Vorbeiziehen
-        if (best.d > L * 1.15 && best.d < L * 5.2) {
-          n.windschatten = 0.042 * (1 - (best.d - L * 1.15) / (L * 4.05));
+        if (best.d > L * 1.15 && best.d < L * 5.5) {
+          n.windschatten = 0.045 * (1 - (best.d - L * 1.15) / (L * 4.35));
+          n.stauZeit = (n.stauZeit || 0) + Math.max(0, dt || 0);
+        } else {
+          n.stauZeit = Math.max(0, (n.stauZeit || 0) - Math.max(0, dt || 0) * 0.5);
         }
+      } else {
+        n.stauZeit = Math.max(0, (n.stauZeit || 0) - Math.max(0, dt || 0));
       }
       const spurFrei = (q, vor, hinter) => {
         for (let i = 0; i < autos.length; i++) {
@@ -54380,6 +54746,7 @@
       // v1.7.115: in der Box kein Ueberholen; zurueck auf die eigene Spur erst, wenn sie vorn und hinten frei ist.
       if (n.box && n.box.phase) {
         if (n.box.phase === 'raus' || n.box.phase === 'zurueck') n.box.frei = spurFrei(n.offset || 0, 1.5, 4);
+        D.modus = 'frei';
         n.versatzZiel = 0;
         n.lenkSpur = 0;
         continue;
@@ -54387,30 +54754,44 @@
       // Verbremser: Auto traegt nach aussen zur Kurvenaussenseite
       if (n.verbremser) {
         const zielQ = n.verbremser.aussen * rand * 0.96;
+        D.modus = 'frei';
         n.versatzZiel = zielQ - (n.offset || 0);
       } else {
-        // 1) Respektvolles Platzmachen fuer menschliche Spieler (nebenan oder schnell von hinten aufholend)
+        // v2.0.24 (KI P1): Duell-Zustandsautomat mit Hysterese, 2-wide-Korridor und echter Blauer Flagge.
+        const krVor = n.bahn && n.bahn.kr ? (n.bahn.kr[(n.idx + 4) % n.bahn.kr.length] || 0) : 0;
+        const innenVorz = Math.abs(krVor) > 0.008 ? (krVor > 0 ? -1 : 1) : -1;
+        // 1) Echte Blaue Flagge: nur Platz machen bei Ueberrundung (>= 0,75 Runden zurueck), Boxenausfahrt oder Schaden/Notlauf!
         let platzQ = null;
-        if (pl && VF.modus !== 'derby' && VF.modus !== 'knockout') {
-          const dVor = vorn(pl, ich);   // wie weit NPC vor dem Spieler liegt
-          const dHin = vorn(ich, pl);   // wie weit Spieler vor dem NPC liegt
-          const neben = dVor < L * 1.35 || dHin < L * 1.35;
-          const nahHinten = dVor >= L * 1.35 && dVor < L * 4.6 && pl.kmh > ich.kmh * 1.05;
-          if ((neben && Math.abs(ich.q - pl.q) < VF_AUTO.B * 2.5) || (nahHinten && Math.abs(ich.q - pl.q) < VF_AUTO.B * 1.75)) {
-            const seite = ich.q >= pl.q ? 1 : -1;
-            const ausweich = Math.max(-rand, Math.min(rand, pl.q + seite * VF_AUTO.B * (neben ? 1.55 : 1.45)));
+        const istAusfahrtOderNotlauf = (n.box && n.box.phase === 'zurueck') || (n.tank <= 0 && vfNpcSpritAn());
+        if (VF.modus !== 'derby' && VF.modus !== 'knockout' && hintenNah) {
+          const ueberrundet = (hintenNah.a.lap - ich.lap) >= 0.75;
+          if ((ueberrundet || istAusfahrtOderNotlauf) && hintenNah.d < L * 4.6 && Math.abs(ich.q - hintenNah.a.q) < VF_AUTO.B * 1.9) {
+            const seite = ich.q >= hintenNah.a.q ? 1 : -1;
+            const ausweich = Math.max(-rand, Math.min(rand, hintenNah.a.q + seite * VF_AUTO.B * 1.55));
             if (Math.abs(ausweich - ich.q) > 0.25 && spurFrei(ausweich, 1.4, 1.2)) platzQ = ausweich;
           }
         }
         if (platzQ !== null) {
+          D.modus = 'frei';
+          D.zielQ = platzQ;
           n.versatzZiel = platzQ - (n.offset || 0);
+        } else if (nebenAuto) {
+          // 2) 2-wide-Korridor sperren: niemals in den Wagen nebenan einlenken (min. 1.35 * B Abstand).
+          const seite = ich.q >= nebenAuto.q ? 1 : -1;
+          const qLock = Math.max(-rand, Math.min(rand, nebenAuto.q + seite * VF_AUTO.B * 1.38));
+          D.modus = 'nebenan_kurve';
+          D.seite = seite;
+          D.zielQ = qLock;
+          D.bis = jetztMs + 600;
+          n.versatzZiel = qLock - (n.offset || 0);
         } else {
-          // 2) Kluges Ueberholen: erst die freie Gegenspur, auf breiten echten Rennstrecken (VF.gel) auch volle Bahnbreite (Kurveninnenseite bevorzugt)
           const will = (n.bahn && n.bahn.v ? n.bahn.v[n.idx] : (n.kmh || 0)) * (n.faktor || 1);
           const ueberholGrenze = L * (VF_NPC_ABSTAND.ueberhol + (n.aggro || 0.5) * 1.2);
-          if (!n.versatzZiel && best && best.d < ueberholGrenze && best.kmh < will * (0.93 + (n.aggro || 0.5) * 0.04)) {
-            const krVor = n.bahn && n.bahn.kr ? (n.bahn.kr[(n.idx + 4) % n.bahn.kr.length] || 0) : 0;
-            const innenVorz = Math.abs(krVor) > 0.008 ? (krVor > 0 ? 1 : -1) : 0;
+          const angriffBereit = best && best.d < ueberholGrenze && best.kmh < will * (0.94 + (n.aggro || 0.5) * 0.04);
+          // 3) Hysterese: gewaehlten Duell-Korridor 1.2-2.2 s halten gegen Zickzack auf Geraden.
+          if ((D.modus === 'angriff_innen' || D.modus === 'angriff_aussen' || D.modus === 'verteidigen') && jetztMs < D.bis) {
+            n.versatzZiel = Math.max(-rand, Math.min(rand, D.zielQ)) - (n.offset || 0);
+          } else if (angriffBereit) {
             const breit = !!(VF.gel || rand >= 11.5);
             const ziele = breit ? [-(n.offset || 0), rand * 0.62, -rand * 0.62, rand * 0.90, -rand * 0.90, 0] : [-(n.offset || 0)];
             let bestQ = null, bestScore = Infinity;
@@ -54419,12 +54800,36 @@
               const q = ziele[si];
               if (Math.abs(q) > rand || Math.abs(q - best.q) < Bq * 0.95) continue;
               if (!spurFrei(q, vorPruef, 1.5)) continue;
-              let score = Math.abs(q - ich.q) - (innenVorz && Math.sign(q) === innenVorz ? 1.8 : 0);
+              const score = Math.abs(q - ich.q) - (Math.sign(q) === innenVorz ? 1.8 : 0);
               if (score < bestScore) { bestScore = score; bestQ = q; }
             }
-            if (bestQ !== null) n.versatzZiel = bestQ - (n.offset || 0);
-          } else if (n.versatzZiel && (!best || best.d > L * 3.2) && spurFrei(n.offset || 0, 2.2, 1.5)) {
-            n.versatzZiel = 0;
+            if (bestQ !== null) {
+              D.modus = (Math.sign(bestQ) === innenVorz) ? 'angriff_innen' : 'angriff_aussen';
+              D.zielQ = bestQ;
+              D.zielId = best.id;
+              D.bis = jetztMs + 1400 + (n.aggro || 0.5) * 700;
+              n.versatzZiel = bestQ - (n.offset || 0);
+            } else {
+              D.modus = 'windschatten';
+              n.versatzZiel = 0;
+            }
+          } else if (hintenNah && hintenNah.d < L * 2.5 && Math.abs(hintenNah.a.lap - ich.lap) < 0.75
+                     && VF.modus !== 'derby' && VF.modus !== 'knockout' && D.modus !== 'verteidigen') {
+            // Positionskampf auf derselben Runde: ein sauberer Verteidigungszug nach innen.
+            const defQ = Math.max(-rand, Math.min(rand, innenVorz * Math.min(rand * 0.72, VF_AUTO.B * 1.3)));
+            if (Math.abs(defQ - ich.q) > 0.3 && spurFrei(defQ, 1.8, 1.4)) {
+              D.modus = 'verteidigen';
+              D.zielQ = defQ;
+              D.zielId = hintenNah.a.id;
+              D.bis = jetztMs + 1600;
+              n.versatzZiel = defQ - (n.offset || 0);
+            }
+          } else if (best && best.d < L * 5.5) {
+            D.modus = 'windschatten';
+            if (n.versatzZiel && spurFrei(n.offset || 0, 2.2, 1.5)) n.versatzZiel = 0;
+          } else {
+            D.modus = 'frei';
+            if (n.versatzZiel && spurFrei(n.offset || 0, 2.2, 1.5)) n.versatzZiel = 0;
           }
         }
       }
@@ -55007,10 +55412,11 @@
     const nAnzahl = vfNpcAnzahl();
     VF.npcs = [];
     if (nAnzahl <= 0 || !VF.tprog) return;
-    const pool = VF_NPC_POOL.slice();
     // v1.3.124 Studienmodus: fester Seed, damit dieselben NPCs jede Fahrt antreten.
     const rng = VF_STUDIE ? vfZufall(vfStudieSeed()) : null;
-    for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor((rng ? rng() : Math.random()) * (i + 1)); const t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
+    const spielerAuto = vfAutoWahl();
+    const spielerLivree = vfLivree(spielerAuto);
+    const plan = vfNpcGegnerPlan(spielerAuto, spielerLivree, nAnzahl, vfGegnerfeldModus(), rng);
     const bogen = vfNpcBogen(VF.pts);
     VF.npcBogen = bogen.bogen; VF.npcRunde = bogen.runde;
     vfNpcBoxRennen();   // v1.7.115
@@ -55019,18 +55425,18 @@
     const querGrid = Math.min(3.0, Math.max(1.5, vfHalbW() * 0.42));
     const zielStart = typeof VF.zielIdx === 'number' ? VF.zielIdx : start;
     for (let k = 0; k < nAnzahl; k++) {
-      const auto = pool[k % pool.length];
+      const eintrag = plan[k] || { auto: VF_NPC_POOL[k % VF_NPC_POOL.length], livree: '' };
+      const auto = eintrag.auto;
       const reihe = Math.floor((k + 1) / 2);
       // v1.9.52: Alle NPCs stehen strikt hinter der Startlinie und sauber versetzt hinter dem Spieler (Pole = Platz 0).
       const platz = VF.mpGitter ? vfMpGitterPlatz(VF.mpGitter.menschen + k, VF.mpStart) : vfStartGitterPlatz(k + 1, zielStart);
       const startIdx = platz ? platz.idx : vfGridKachel(start, reihe);
       const rRnd = () => (rng ? rng() : Math.random());
       const faktor = nAnzahl <= 3 ? (0.97 + 0.03 * k) : (0.93 + 0.11 * (k / Math.max(1, nAnzahl - 1)) + (rRnd() - 0.5) * 0.015);
-      const lvListe = typeof VF_LIVREES !== 'undefined' && VF_LIVREES[auto] && VF_LIVREES[auto].length ? VF_LIVREES[auto] : null;
-      const lvEintrag = lvListe ? lvListe[k % lvListe.length] : null;
-      const livreeId = lvEintrag ? (Array.isArray(lvEintrag) ? lvEintrag[0] : (lvEintrag.id || '')) : '';
+      const livreeId = typeof eintrag.livree === 'string' ? eintrag.livree : '';
       const npc = {
-        auto, livree: livreeId, modell: null, P: null, idx: startIdx, s: null, kmh: 0, motor: vfNpcMotor(), bahn: null,
+        auto, livree: livreeId, modell: null, P: null, idx: startIdx, s: null, kmh: 0, motor: vfNpcMotor({ auto }), bahn: null,
+        duell: { modus: 'frei', zielQ: 0, bis: 0, zielId: null, seite: 0 }, stauZeit: 0, overcutRunde: -1,
         offset: platz ? platz.offset : (k % 2 === 0) ? querGrid : -querGrid,
         faktor, aggro: 0.30 + rRnd() * 0.62, fehlerRate: 0.008 + rRnd() * 0.020,
         linieVar: (rRnd() - 0.5) * VF_AUTO.B * 0.22, idealMix: 0, neben: false,
@@ -55051,12 +55457,16 @@
       }
       npc.startX = npc.x; npc.startY = npc.y; npc.startH = npc.h; npc.startS = npc.s;
       VF.npcs.push(npc);
-      vfModellDaten(VF_MODELL_PFADE[auto]).then((daten) => {
+      const pfad = vfModellPfad(auto);
+      vfModellDaten(pfad).then((daten) => {
         if (!VF.aktiv || VF.gl !== gl) return;
-        npc.modell = vfModellBauen(gl, daten, VF_MODELL_PFADE[auto]);
-        if (npc.livree) npc.modell.livreeFest = npc.livree;
-        vfModellLodLaden(gl, npc.modell, VF_MODELL_PFADE[auto]);   // v1.7.32
+        npc.modell = vfModellBauen(gl, daten, pfad);
+        // v2.0.23: livreeFest auch bei '' (Grundlackierung) setzen, sonst faellt vfModellZeichnen auf VF_LIVREE_VORGABE / Spielerwahl zurueck.
+        npc.modell.livreeFest = typeof npc.livree === 'string' ? npc.livree : '';
+        vfModellLodLaden(gl, npc.modell, pfad);   // v1.7.32
         npc.P = vfHandlingProfil(vfPhysikAus(daten.meta.physik));
+        npc.bahn = null;
+        if (npc.motor && npc.auto) npc.motor = vfNpcMotor(npc);
       }).catch(() => { npc.modellFehl = true; /* NPC ohne Modell bleibt unsichtbar */ });
     }
     // v1.9.52: Eigene Motorklaenge aller aktiven Gegner sofort vorladen.
@@ -56014,7 +56424,7 @@
         const ent = vfBinEntpacken(g, bin);   // v1.8.78: auch das kompakte Format k16
         const vbo = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.bufferData(gl.ARRAY_BUFFER, ent.ecken, gl.STATIC_DRAW);
         const ibo = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, ent.indizes, gl.STATIC_DRAW);
-        const teile = g.teile.map((t) => vfTeilMeta((t.rolle !== 'glas' && t.rolle !== 'scheinwerferglas' && vfIstScheibe(t)) ? Object.assign({}, t, { rolle: 'glas' }) : t));
+        const teile = g.teile.map((t) => vfTeilMeta((t.rolle !== 'glas' && t.rolle !== 'scheinwerferglas' && vfIstScheibe(t)) ? Object.assign({}, t, { rolle: 'glas' }) : t, M.meta));
         const auf = teile.filter((t) => t.gruppe === 'auto' && t.rolle !== 'glas' && t.rolle !== 'scheinwerferglas');
         const schT = auf.filter((t) => !vfIstInnen(t)), radT = teile.filter((t) => t.gruppe === 'rad');
         M.lod = { vbo, ibo, aufbauTeile: auf, schattenTeile: schT, radTeile: radT,
@@ -56049,7 +56459,7 @@
         }
         const vbo = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.bufferData(gl.ARRAY_BUFFER, ent.ecken, gl.STATIC_DRAW);
         const ibo = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, ent.indizes, gl.STATIC_DRAW);
-        const teile = g.teile.map((t) => vfTeilMeta((t.rolle !== 'glas' && t.rolle !== 'scheinwerferglas' && vfIstScheibe(t)) ? Object.assign({}, t, { rolle: 'glas' }) : t));
+        const teile = g.teile.map((t) => vfTeilMeta((t.rolle !== 'glas' && t.rolle !== 'scheinwerferglas' && vfIstScheibe(t)) ? Object.assign({}, t, { rolle: 'glas' }) : t, M.meta));
         const auf = teile.filter((t) => t.gruppe === 'auto' && t.rolle !== 'glas' && t.rolle !== 'scheinwerferglas' && t.rolle !== 'rotordisk');
         const radT = teile.filter((t) => t.gruppe === 'rad');
         M.haubeLod = {
@@ -56062,11 +56472,17 @@
       });
     }).catch(() => { M.haubeLod = false; });
   }
-  // v1.8.220 (Leistung): Teil-Merkmale einmal beim Laden vorberechnen (keine RegExp je Teil und Bild) + gleiche Teile buendeln.
-  function vfTeilMeta(t) {
-    if (!t || t._meta) return t;
+  // v1.8.220 (Leistung) + v2.0.24: Teil-Merkmale inkl. nativem Lenkrad & im Cockpit auszublendendem Fahrer.
+  function vfTeilMeta(t, meta) {
+    if (!t) return t;
+    if (meta) {
+      if (meta.lenkrad && Array.isArray(meta.lenkrad.teile) && meta.lenkrad.teile.indexOf(t.name) >= 0) t._lenkrad = true;
+      if (Array.isArray(meta.cockpitAusblenden) && meta.cockpitAusblenden.indexOf(t.name) >= 0) t._fahrer = true;
+    }
+    if (t._meta) return t;
     const n = String(t.name || '');
-    t._innen = /^INT_|^INTERIOR|^SEAT|^STEER/i.test(n);
+    t._innen = /^INT_|^INTERIOR|^SEAT|^STEER|^CONSOLE|^CABIN|^DULLINT|^DULLDASH|^TABLEAU|^DRBODY/i.test(n);
+    if (!t._fahrer && /^(Fahrer|DRIVER|DRIVERHAND|DRBODY|HEAD_s_)/i.test(n)) t._fahrer = true;
     t._lack = (!t.rolle || t.rolle === 'karosserie' || t.rolle === 'lack')
       && !/^(EXHAUST|ENGINE|ANTENNA|PLATE|GRILLE|REARGRILLE|WIPER|UNDER)/.test(n);
     t._klarKat = /SCHWARZ|CARBON|GRID|GRILLE|RADIATOR|MECHANIC|BANNER|UNDER|WIPER|STEER|^INT_|INTERIOR|SEAT/i.test(n) ? 1
@@ -56101,7 +56517,7 @@
     const map = new Map(), liste = [];
     for (let i = 0; i < teile.length; i++) {
       const t = vfTeilMeta(teile[i]);
-      if (!istRad && (t.prop || t.nabe)) { liste.push([t]); continue; }
+      if (!istRad && (t.prop || t.nabe || t._lenkrad || t._fahrer)) { liste.push([t]); continue; }
       const rKey = istRad ? (t.achse || '') + '|' + t._felge
         : ((t.rolle === 'scheinwerfer' || t.rolle === 'ruecklicht') ? t.rolle : '') + '|' + (t._innen ? 1 : 0) + '|' + (t._lack ? 1 : 0) + '|' + t._klarKat;
       const schl = (uint32Ok ? '0' : (t.ecke0 || 0)) + '|' + t.tex + '|' + rKey;
@@ -56292,7 +56708,7 @@
     // v1.7.32 GEMELDET: "Jaguar hat jetzt ein komisches Artefakt auf dem Dach (lynx)" und "Hintere Scheiben auch glaenzend".
     // Einige Speed-Dreams-Autos fuehren ihre Scheiben als Karosserie (Lynx 220, FMC GT4: WIGLASS..., Kongei: Rolle
     // "scheibe"): sie lagen deckungsgleich auf dem Dach (Z-Kampf, weisse Flecken) und glaenzten nicht. Sie zaehlen jetzt als Glas.
-    const teile = daten.meta.teile.map((t) => vfTeilMeta((t.rolle !== 'glas' && t.rolle !== 'scheinwerferglas' && vfIstScheibe(t)) ? Object.assign({}, t, { rolle: 'glas' }) : t));
+    const teile = daten.meta.teile.map((t) => vfTeilMeta((t.rolle !== 'glas' && t.rolle !== 'scheinwerferglas' && vfIstScheibe(t)) ? Object.assign({}, t, { rolle: 'glas' }) : t, daten.meta));
     // v1.6.85 (Issue #17): alternate liveries are loaded as separate textures so they can be swapped
     // in for the base paint texture at draw time (see vfModellZeichnen).
     const livree = daten.meta.livree || null;
@@ -59629,6 +60045,11 @@
     }
     if (VF.flieger && VF.modell) vfFlugModellMatrizen(VF.modell);
     else if (VF.heliModell && VF.modell) vfHeliModellMatrizen(VF.modell);
+    // v2.0.24: Live-Aussenspiegel/Rueckspiegel (niedrige Aufloesung, alternierender FBO-Pass) in der Innenraumkamera.
+    if (erste && vfKameraId() === 'cockpit' && !VF.flieger && !VF.heliModell && VF.modell && VF.tprog && typeof vfCockpitSpiegelPass === 'function') {
+      if (schere) gl.disable(gl.SCISSOR_TEST);
+      try { vfCockpitSpiegelPass(gl); } finally { gl.bindFramebuffer(gl.FRAMEBUFFER, VF.zielFb || null); gl.viewport(x0, 0, w, h); if (schere) { gl.enable(gl.SCISSOR_TEST); gl.scissor(x0, 0, w, h); } }
+    }
     VF.malW = w; VF.malH = h;   // v1.8.136: Bildausschnitt fuer die Namensschilder (imSchildMalen), auch im geteilten Bild
     VF.spbListe = vfSpbAn(foto, voll, erste, schere) ? [] : null;   // v2.0.14: 60p-spiegelbild.js
     if (vfU3LampenKarteAn()) vfPassZeit('lampen', () => {   // v2.0.14: 60v3-lampenkarte.js
@@ -59650,6 +60071,150 @@
     vfPassZeit('regen', () => { try { vfRegenMalen(gl, pv, k.auge, VF.dtBild || 0.016); } catch (e) { VF.regen = null; } });
     if (voll) { try { vfSpiegelMalen(gl, w, h); } catch (e) { vfSpiegelRahmen(null); gl.disable(gl.SCISSOR_TEST); gl.viewport(0, 0, w, h); } }
     }
+  // ---- v2.0.24: LIVE LOW-RES 3D-SPIEGEL (Aussenspiegel & Innenspiegel in Cockpit / VR) --------------------
+  const VF_CK_SPIEGEL_SLOTS = ['L', 'R', 'M'];
+  function vfCockpitSpiegelInit(gl) {
+    if (VF.ckSpiegel && VF.ckSpiegel.gl === gl) return VF.ckSpiegel;
+    const mobil = navigator.maxTouchPoints > 0 || !!VF.vr || vfGrafik() === 'perf';
+    const mw = mobil ? 128 : 160, mh = mobil ? 80 : 96;
+    const slots = {};
+    for (const s of VF_CK_SPIEGEL_SLOTS) {
+      const fb = gl.createFramebuffer();
+      const tex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, mw, mh, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      const rb = gl.createRenderbuffer();
+      gl.bindRenderbuffer(gl.RENDERBUFFER, rb);
+      gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, mw, mh);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+      gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, rb);
+      const ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+      slots[s] = { fb, tex, rb, ready: false, ok };
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.bindRenderbuffer(gl.RENDERBUFFER, null);
+    VF.ckSpiegel = { gl, w: mw, h: mh, slots, frame: 0, warm: 0 };
+    return VF.ckSpiegel;
+  }
+  function vfCockpitSpiegelWeg(gl) {
+    const cs = VF.ckSpiegel;
+    if (!cs) return;
+    const ctx = gl || cs.gl;
+    if (ctx && cs.slots) {
+      for (const s of VF_CK_SPIEGEL_SLOTS) {
+        const S = cs.slots[s];
+        if (!S) continue;
+        try { if (S.fb) ctx.deleteFramebuffer(S.fb); if (S.tex) ctx.deleteTexture(S.tex); if (S.rb) ctx.deleteRenderbuffer(S.rb); } catch (e) { /* egal */ }
+      }
+    }
+    VF.ckSpiegel = null;
+  }
+  function vfCockpitSpiegelPass(gl) {
+    if (!VF.aktiv || !VF.modell || !VF.tprog || VF.flieger || VF.heliModell || VF.zuschauer || VF.laedt) return;
+    if (typeof vfWacheStufe === 'function' && vfWacheStufe() >= 2) return;
+    if (VF.ckSpiegelKaputt) return;
+    const M = VF.modell, ckMeta = (M.vrCockpit && typeof M.vrCockpit === 'object' && M.vrCockpit.meta) || null;
+    const spCfg = (ckMeta && ckMeta.spiegel) || (M.meta && M.meta.spiegel3d) || null;
+    let activeSlots = VF_CK_SPIEGEL_SLOTS.filter((k) => {
+      if (spCfg && spCfg[k]) return true;
+      if (ckMeta && Array.isArray(ckMeta.teile) && ckMeta.teile.some((t) => t.rolle === (k === 'L' ? 'spiegel_l' : k === 'R' ? 'spiegel_r' : 'spiegel_m'))) return true;
+      return k !== 'M';
+    });
+    if (!activeSlots.length) return;
+    let CS;
+    try { CS = vfCockpitSpiegelInit(gl); } catch (e) { VF.ckSpiegelKaputt = true; return; }
+    // Alternierender Frame-Takt: nur 1 Spiegel je Bild (in den ersten 3 Bildern alle Slots, damit keiner leer startet).
+    const todo = CS.warm < activeSlots.length ? activeSlots : [activeSlots[CS.frame % activeSlots.length]];
+    CS.frame = (CS.frame + 1) % 100000;
+    CS.warm = Math.min(activeSlots.length, CS.warm + todo.length);
+    const d = M.d || { breite: 1.9, hoehe: 1.25, laenge: 4.5, vorderachse: 1.3, a: 1.3, schwerpunktHoehe: 0.4, reifen: { vorn: { bodenfreiheit: 0.08 }, hinten: { bodenfreiheit: 0.08 } } };
+    const s = VF_EINHEITEN_JE_M, Hz = vfHzSpieler();
+    const r = (VF.h || 0) * Math.PI / 180, fx = Math.sin(r), fz = -Math.cos(r), lx = -Math.cos(r), lz = -Math.sin(r);
+    const tzH = (VF.rallye && VF.rallye.fogCol) || vfTz().horizont;
+    const altFb = VF.zielFb, altHdr = VF.hdrZiel, altSp = VF.spiegelPass, altSpb = VF.spbListe;
+    const wasCull = gl.isEnabled(gl.CULL_FACE);
+    const wasBlend = gl.isEnabled(gl.BLEND);
+    const wasDepth = gl.isEnabled(gl.DEPTH_TEST);
+    VF.spiegelPass = true; VF.hdrZiel = false; VF.spbListe = null;
+    try {
+      gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthMask(true);
+      gl.disable(gl.CULL_FACE);   // waagerecht gespiegelte Projektion dreht Dreieckssinn um
+      for (const slot of todo) {
+        const S = CS.slots[slot];
+        if (!S || !S.ok) continue;
+        gl.bindFramebuffer(gl.FRAMEBUFFER, S.fb);
+        gl.viewport(0, 0, CS.w, CS.h);
+        gl.clearColor(tzH[0], tzH[1], tzH[2], 1);
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+        const cfg = spCfg && spCfg[slot];
+        let mx, my, mz, yawOffDeg;
+        if (cfg && Array.isArray(cfg.pos)) {
+          mx = cfg.pos[0]; my = cfg.pos[1]; mz = cfg.pos[2];
+          yawOffDeg = typeof cfg.yaw === 'number' ? cfg.yaw : (slot === 'L' ? 14 : slot === 'R' ? -14 : 0);
+        } else if (slot === 'M') {
+          mx = 0; my = Math.max(0.95, (d.hoehe || 1.25) - 0.12); mz = -(d.laenge || 4.4) * 0.48;
+          yawOffDeg = 0;
+        } else {
+          const sg = slot === 'L' ? 1 : -1;
+          mx = sg * ((d.breite || 1.9) * 0.5 + 0.08);
+          my = Math.max(0.75, (d.hoehe || 1.25) * 0.68);
+          mz = 0.35;
+          yawOffDeg = sg * 14;
+        }
+        const auge = [VF.x + lx * mx * s + fx * mz * s, Hz.z + my * s, VF.y + lz * mx * s + fz * mz * s];
+        const wi = yawOffDeg * Math.PI / 180;
+        // Modell +X = links, fx/fz = vorwaerts, lx/lz = links; Blick nach hinten mit Auswaerts-Winkel wi.
+        const bx = -fx * Math.cos(wi) + lx * Math.sin(wi);
+        const bz = -fz * Math.cos(wi) + lz * Math.sin(wi);
+        const ziel = [auge[0] + bx * 30, auge[1] - 0.45 - Math.tan(Hz.p || 0) * 30, auge[2] + bz * 30];
+        const asp = CS.w / CS.h, fov = slot === 'M' ? 28 : 34;
+        const pr = vfPerspektive(fov * Math.PI / 180, asp, 0.25, 420);
+        for (let k = 0; k < 4; k++) pr[k * 4] = -pr[k * 4];
+        const blick = vfBlick(auge, ziel, VF_OBEN);
+        const pv = vfMal(pr, blick);
+        if (vfU3NaturDa()) {
+          const B = vfU3Blick({ auge, ziel, fov }, CS.w, CS.h);
+          B.r = B.r.map((x) => -x); B.tiefe = true;
+          try { vfU3HimmelMalen(gl, B, false); } catch (e) { /* Fallback Clear-Farbe */ }
+        }
+        vfFlaechenMalen(gl, pv, auge);
+        if (vfU3NaturDa()) { try { vfU3BaeumeMalen(gl, pv, auge); } catch (e) { /* egal */ } gl.useProgram(VF.prog); }
+        for (const npc of (VF.npcs || [])) {
+          if (!npc.modell || npc.koAus || npc.derbyAus) continue;
+          const dxN = npc.x - auge[0], dyN = npc.y - auge[2];
+          if (dxN * dxN + dyN * dyN > 320 * 320) continue;
+          vfModellZeichnen(gl, pv, blick, npc.modell, VF.tprog, npc.x, npc.y, npc.h, npc.feder, npc.lenkWinkel, npc.raddreh, VF.radModell,
+            false, !!(npc.motor && npc.motor.outputs && npc.motor.outputs.lights && npc.motor.outputs.lights.brake), VF_NPC_NEIGUNG, 0, auge, undefined, vfNpcBoxAnim(npc));
+        }
+        S.ready = true;
+      }
+    } catch (e) {
+      VF.ckSpiegelKaputt = true;
+    } finally {
+      VF.spiegelPass = altSp; VF.hdrZiel = altHdr; VF.zielFb = altFb; VF.spbListe = altSpb;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, altFb || null);
+      if (wasCull) gl.enable(gl.CULL_FACE); else gl.disable(gl.CULL_FACE);
+      if (wasBlend) gl.enable(gl.BLEND); else gl.disable(gl.BLEND);
+      if (wasDepth) gl.enable(gl.DEPTH_TEST); else gl.disable(gl.DEPTH_TEST);
+    }
+  }
+  function vfNpcKiInfo(npc) {
+    if (!npc) return null;
+    const pr = vfNpcKlasseProfil(npc);
+    return {
+      klasse: typeof vfAutoKlasse === 'function' ? vfAutoKlasse(npc.auto) : '',
+      profil: pr,
+      duell: npc.duell ? Object.assign({}, npc.duell) : null,
+      stauZeit: npc.stauZeit || 0,
+      hasBahn: !!(npc.bahn && npc.bahn.v && npc.bahn.v.length),
+      regen: !!(npc.bahn && npc.bahn.regen),
+    };
+  }
   // ---- RUECKSPIEGEL (aus PR 4 von gnen54, Idee von Luke) -----------------------------------------------
   // Nur in der Kamera "Motorhaube" und nur, wenn in der Garage eingeschaltet (jeder Spiegel zeichnet die Szene ein
   // weiteres Mal). Alle Autos ausser dem offenen Spider: ein Innenspiegel als SCHMALER Streifen ganz oben am
@@ -60112,6 +60677,7 @@
   // v1.6.44 aus gnen54s PR 4 (b9d8853, 42ab1c6): "Seitennahe Kamera" zwischen naher Verfolgerkamera und Motorhaube.
   const VF_KAMERAS = [{ id: 'verfolger', name: 'Verfolgerkamera' }, { id: 'nah', name: 'Nahe Verfolgerkamera' },
                       { id: 'naeher', name: 'Seitennahe Kamera' }, { id: 'haube', name: 'Motorhaube' },
+                      { id: 'cockpit', name: 'Innenraum' },
                       { id: 'oben', name: 'Von oben (Start/Ziel)' },
                       { id: 'fahrer', name: 'Fahrer am Rand', wip: true },
                       { id: 'fahrerzoom', name: 'Fahrer am Rand (Zoom)', wip: true },
@@ -60154,7 +60720,7 @@
     return VF.dreh;
   }
   function vfDrehNull() { const D = vfDreh(); D.g = 0; D.n = 0; D.vg = 0; D.vn = 0; }
-  function vfDrehArt(id) { return id === 'haube' || id === 'fahrer' || id === 'fahrerzoom' || id === 'tv' ? 'umsehen' : (id === 'oben' ? 'oben' : 'kreisen'); }
+  function vfDrehArt(id) { return id === 'haube' || id === 'cockpit' || id === 'fahrer' || id === 'fahrerzoom' || id === 'tv' ? 'umsehen' : (id === 'oben' ? 'oben' : 'kreisen'); }
   // Grenzen der Hoehe n (Bogenmass): kreisen = Erhebung gegen die Standardhoehe, oben = Neigung aus der
   // Senkrechten, umsehen = Blick nach unten (positiv) / oben (negativ).
   function vfDrehGrenzen(art) {
@@ -60504,6 +61070,10 @@
       if (VF.drehLos > 0.5 && !D.vg && !D.vn) { const f = Math.exp(-dt / 0.25); D.g *= f; D.n *= f; if (Math.abs(D.g) < 1e-3) D.g = 0; if (Math.abs(D.n) < 1e-3) D.n = 0; }
     }
     const k0 = vfKameraBasis(id, fx, fz, dt, art, D);
+    // v2.0.24: Luftfahrzeug-Innenraumkamera liefert volle 6DOF-Lage (Weltmatrix M.flugW), ohne Boden-Neigungskorrekturen.
+    if (id === 'cockpit' && (VF.flieger || VF.heliModell)) {
+      return vfDrehAnwenden(k0, art, D, k0.auge[0], k0.auge[1], k0.auge[2]);
+    }
     // Der Hubschrauber fliegt in der Hoehe: auch der Dreh-Mittelpunkt liegt dann auf der Flughoehe,
     // sonst schwenkt die Kamera beim Umsehen/Oben um den Boden (nur sichtbar, wenn VF.z > 0).
     const drehH = VF.hubschrauber ? (VF.z || 0) : 0;
@@ -60519,7 +61089,7 @@
     if (VF.gel || VF.rallye) {
       // v1.8.70 / v1.8.274 (echte Strecke & Infinite Rallye): Verfolger neigen sich bergauf/bergab weich mit, Motorhaube folgt Steigung und Querneigung.
       if (id === 'fahrer' || id === 'fahrerzoom' || id === 'tv') return k;
-      const innenE = id === 'haube', obenE = id === 'oben';
+      const innenE = id === 'haube' || id === 'cockpit', obenE = id === 'oben';
       // v2.0.15 Rallye: die Verfolger folgen dem Gelaende weich und nicht dem Aufbau (so sieht man das Auto federn und springen),
       // die Kamera auf der Motorhaube sitzt am Aufbau.
       const H = VF.rallye && typeof vfRallyeKamLage === 'function' ? vfRallyeKamLage(dt, H0, tanP, innenE) : H0;
@@ -60541,7 +61111,7 @@
     }
     const H = H0;
     if (!H.z && !H.p && Math.abs(pK) < 1e-4) return k;
-    const innen = id === 'haube' || id === 'fahrer' || id === 'fahrerzoom', oben = id === 'oben';
+    const innen = id === 'haube' || id === 'cockpit' || id === 'fahrer' || id === 'fahrerzoom', oben = id === 'oben';
     const weit = Math.hypot(k.ziel[0] - k.auge[0], k.ziel[2] - k.auge[2]);
     const dVorA = (k.auge[0] - VF.x) * fx + (k.auge[2] - VF.y) * fz;
     const dVorZ = (k.ziel[0] - VF.x) * fx + (k.ziel[2] - VF.y) * fz;
@@ -60552,10 +61122,11 @@
   }
   // ---- Gnen54 (PR #36): SITZPOSITION ----------------------------------------------------
   const VF_SITZ_STORE = 'omegasim-vf-sitz';
-  const VF_SITZ_KAMERAS = ['haube', 'naeher', 'nah', 'verfolger'];
+  const VF_SITZ_KAMERAS = ['cockpit', 'haube', 'naeher', 'nah', 'verfolger'];
   const VF_SITZ_NULL = { hoch: 0, vor: 0, neig: 0 };
   function vfSitzGrenzen(id) {
-    return id === 'haube' ? { hoch: [-0.4, 1, 0.02], vor: [-1.5, 1, 0.05], neig: [-15, 20, 1] }
+    return id === 'cockpit' ? { hoch: [-0.25, 0.35, 0.01], vor: [-0.45, 0.45, 0.02], neig: [-15, 20, 1] }
+      : id === 'haube' ? { hoch: [-0.4, 1, 0.02], vor: [-1.5, 1, 0.05], neig: [-15, 20, 1] }
       : { hoch: [-1, 5, 0.1], vor: [-5, 3, 0.1], neig: [-15, 20, 1] };
   }
   var vfSitzDaten = null;
@@ -60586,7 +61157,7 @@
   function vfSitzAnwenden(k, w, fx, fz, id) {
     if (!w.hoch && !w.vor && !w.neig) return k;
     const s = VF_EINHEITEN_JE_M, dv = w.vor * s;
-    const y = Math.max((id === 'haube' ? 0.35 : 0.6) * s, k.auge[1] + w.hoch * s), dy = y - k.auge[1];
+    const y = Math.max((id === 'cockpit' ? 0.25 : id === 'haube' ? 0.35 : 0.6) * s, k.auge[1] + w.hoch * s), dy = y - k.auge[1];
     const auge = [k.auge[0] + fx * dv, y, k.auge[2] + fz * dv];
     const zx = k.ziel[0] + fx * dv, zz = k.ziel[2] + fz * dv, weit = Math.hypot(zx - auge[0], zz - auge[2]);
     const nick = Math.atan2(k.ziel[1] - k.auge[1], weit) - w.neig * Math.PI / 180;
@@ -60651,6 +61222,60 @@
       VF.kam = null; return vfFahrerKamera(VF.fahrerZoom, VF.x, VF.y, dt);
     }
     if (id === 'tv' && VF.tv && VF.tv.posten.length) { VF.kam = null; return vfTvKamera(VF.tv, VF.x, VF.y, dt, VF.idx); }
+    if (id === 'cockpit') {
+      // v2.0.24: Echte Innenraumkamera (Desktop/Mobile), teilt vr_eye mit WebXR-VR.
+      const s = VF_EINHEITEN_JE_M, M = VF.modell;
+      const ckMeta = M && M.vrCockpit && typeof M.vrCockpit === 'object' && M.vrCockpit.meta;
+      const eye = (ckMeta && Array.isArray(ckMeta.vr_eye)) ? ckMeta.vr_eye
+        : (M && M.meta && Array.isArray(M.meta.vr_eye)) ? M.meta.vr_eye : null;
+      if (VF.flieger || VF.heliModell) {
+        let W = null;
+        if (VF.flieger && VF.flug && VF.flug.F) W = vfFlugW(VF.flug, VF.x, VF.y, VF.z || 0);
+        else if (VF.heliModell) W = vfMal(vfHubLage(VF.x, VF.y, VF.h, Math.max(0, VF.z || 0), VF.roll || 0, VF.pitch || 0), vfS(s, s, s));
+        const ex = eye ? eye[0] : 0, ey = eye ? eye[1] : 0.85, ez = eye ? eye[2] : 0.15;
+        if (W) {
+          const xf = (p) => [W[0] * p[0] + W[4] * p[1] + W[8] * p[2] + W[12], W[1] * p[0] + W[5] * p[1] + W[9] * p[2] + W[13], W[2] * p[0] + W[6] * p[1] + W[10] * p[2] + W[14]];
+          const auge = xf([ex, ey, ez]);
+          const ziel = xf([ex, ey - 0.85, ez + 30]);
+          const uLen = Math.hypot(W[4], W[5], W[6]) || 1;
+          const oben = [W[4] / uLen, W[5] / uLen, W[6] / uLen];
+          VF.kam = auge;
+          return { auge, ziel, oben, fov: (M && M.meta && M.meta.cockpitFov) || 72, nah: 0.06 };
+        }
+      }
+      const hb = M && M.meta && M.meta.haube;
+      const lx = fz, lz = -fx;   // v2.0.24: konsistent mit haube/vfVrRigMatrix (bei r=0: fx=0,fz=-1 -> lx=-1 = links/+X_Modell)
+      const baseSeiteM = eye ? eye[0] : 0.30;
+      const baseHochM = eye ? eye[1] : Math.max(0.78, ((hb && hb.hoch) || 0.96) - 0.08);
+      const baseVorM = eye ? eye[2] : (((hb && hb.vor) || 0.80) - 0.82);
+      const axZ = Math.max(-22, Math.min(12, VF.ax || 0));
+      if (dt > 0) VF.haubeAx = (VF.haubeAx === undefined ? axZ : VF.haubeAx + (axZ - VF.haubeAx) * (1 - Math.exp(-dt / 0.085)));
+      else if (VF.haubeAx === undefined) VF.haubeAx = axZ;
+      const dive = Math.max(-0.55, Math.min(1.35, -(VF.haubeAx || 0) / 15));
+      const divePitch = dive * 0.020;
+      let vorM = baseVorM + dive * 0.025, hochM = baseHochM - Math.max(0, dive) * 0.012, thRot = 0, phRot = 0;
+      if (!VF.rallye) {
+        const d = M && M.d, fe = VF.feder, g = vfFederSicht();
+        thRot = fe ? (fe.th + (VF.pitch || 0)) * g * 0.55 : (VF.pitch || 0) * 0.55;
+        phRot = fe ? fe.ph * g : 0;
+        const zRot = fe ? fe.z * g : 0;
+        const cgH = (d && d.schwerpunktHoehe) || 0.35, zSp = d ? (d.vorderachse - d.a) : 0;
+        const boden = (d && d.reifen) ? (d.reifen.vorn.bodenfreiheit + d.reifen.hinten.bodenfreiheit) / 2 : 0;
+        vorM = baseVorM + (baseHochM - cgH) * Math.sin(thRot) + dive * 0.025;
+        hochM = baseHochM + boden - zRot - (baseVorM - zSp) * Math.sin(thRot) - baseSeiteM * Math.sin(phRot) - Math.max(0, dive) * 0.012;
+      }
+      const auge = [VF.x + lx * baseSeiteM * s + fx * vorM * s, hochM * s, VF.y + lz * baseSeiteM * s + fz * vorM * s];
+      const baseNeig = (M && M.meta && typeof M.meta.cockpitNeig === 'number') ? M.meta.cockpitNeig * Math.PI / 180 : 0.045;
+      const sinkt = Math.tan(Math.max(-0.35, Math.min(0.45, baseNeig + thRot + divePitch))) * 30;
+      let kc = { auge, ziel: [auge[0] + fx * 30, auge[1] - sinkt, auge[2] + fz * 30], fov: (M && M.meta && M.meta.cockpitFov) || 66, nah: 0.06 };
+      if (Math.abs(phRot) > 1e-4) {
+        const rx = -fz, rz = fx;
+        kc.oben = [rx * Math.sin(phRot), Math.cos(phRot), rz * Math.sin(phRot)];
+      }
+      if (vfSitzMoeglich(id)) kc = vfSitzAnwenden(kc, vfSitzWerte(id), fx, fz, id);
+      VF.kam = kc.auge;
+      return kc;
+    }
     if (id === 'haube') {
       // Auf der Motorhaube (Speed Dreams: Bonnet 0,75 m vor, 0,95 m hoch), fest am Auto.
       const s = VF.modell ? VF_EINHEITEN_JE_M : 2;
@@ -60922,13 +61547,18 @@
     const entf = auge ? Math.hypot(auge[0] - x, auge[2] - y) : 0;
     const lodAb = (VF.npcs && VF.npcs.length >= 5 && M !== VF.modell) ? VF_AUTO.L * 1.15 : VF_AUTO.L * 2.2;
     const fern = spiegel || !!(auge && entf > lodAb);
+    const istCockpit = !spiegel && !vfGeistA && !VF.umwPass && M === VF.modell
+      && (vfKameraId() === 'cockpit' || !!(VF.vr && VF.vr.modus === 0));
+    if (istCockpit && M.vrCockpit === undefined && typeof vfVrCockpitLaden === 'function') {
+      vfVrCockpitLaden(gl, M);
+    }
     const haubeAnsicht = !spiegel && !vfGeistA && !VF.umwPass && M === VF.modell
-      && (vfKameraId() === 'haube' || !!(VF.vr && VF.vr.modus === 1));
+      && (vfKameraId() === 'haube' || istCockpit || !!(VF.vr && VF.vr.modus === 1));
     if (haubeAnsicht && M.haubeLod === undefined && M.meta && (M.meta.haubeLod || M.meta.perfFassung)) {
       vfModellHaubeLaden(gl, M);
     }
-    const Q = (haubeAnsicht && M.haubeLod && typeof M.haubeLod === 'object') ? M.haubeLod
-      : ((fern && M.lod) ? M.lod : M);
+    const Q = (istCockpit ? M : ((haubeAnsicht && M.haubeLod && typeof M.haubeLod === 'object') ? M.haubeLod
+      : ((fern && M.lod) ? M.lod : M)));
     const s = VF_EINHEITEN_JE_M;   // aus PR 24 von gnen54: echte 1:50-Groesse
     // v1.7.132: das RC Flugzeug bringt seine Weltmatrix mit (M.flugW, vfFlugModellMatrizen), ohne Federung.
     const lage = M.flugW || vfMal(vfLage(x, y, h), vfS(s, s, s));
@@ -61074,20 +61704,29 @@
     // v1.8.105: Glanz der Lackierung (auto.json list[].glanz): Klarlack der lackierten Karosserie 0,5 * glanz (Quality; Ultra
     // liest klar ueber 0,5 als staerkere Spiegelung, VF_ULTRA_AUTO_PLASTIK). Performance hat keinen Klarlack: unveraendert.
     const klarLack = 0.5 * ((livreeId && !lackHex && M.livreeGlanz && M.livreeGlanz[livreeId]) || 1);
-    const vrCockpit = !!(VF.vr && VF.vr.modus === 0 && M === VF.modell);
+    const vrCockpit = istCockpit;
     const innen = vrCockpit || (auge && Math.hypot(auge[0] - x, auge[2] - y) < d.laenge * s * 0.45 && auge[1] < (d.hoehe || 1.4) * s);
     const glasToenung = vfScheibenToenung(), glasOpak = !innen && glasToenung >= 1;
     const autoDreck = vfUltraDreckFuer(x, y);
     const nutzAuf = (!M.wrackW && !M.stellW && !M.animW && Q.aufbauGruppen) ? Q.aufbauGruppen : null;
     const aufListe = nutzAuf ? nutzAuf.teile : Q.aufbauTeile, aufIbo = nutzAuf ? nutzAuf.ibo : Q.ibo;
-    const vrCut = (vrCockpit && typeof vfVrCutoutFuer === 'function') ? vfVrCutoutFuer(M) : null;
-    if (u.uVrCut) gl.uniform4f(u.uVrCut, vrCut ? vrCut[0] : 0, vrCut ? vrCut[1] : 0, vrCut ? vrCut[2] : 0, vrCut ? vrCut[3] : 0);
+    const ckMetaCut = vrCockpit && M.vrCockpit && typeof M.vrCockpit === 'object' && M.vrCockpit.meta && Array.isArray(M.vrCockpit.meta.vr_cut) ? M.vrCockpit.meta.vr_cut : null;
+    const vrCut = ckMetaCut || ((vrCockpit && !M.flugW && typeof vfVrCutoutFuer === 'function') ? vfVrCutoutFuer(M) : null);
+    const vrCutTeileRe = /^(Rumpf|Triebwerk_Cockpit|Motor_Cockpit|Triebwerkdeck|Karosserie)$/;
+    if (u.uVrCut && !ckMetaCut) gl.uniform4f(u.uVrCut, vrCut ? vrCut[0] : 0, vrCut ? vrCut[1] : 0, vrCut ? vrCut[2] : 0, vrCut ? vrCut[3] : 0);
+    // v2.0.24: Natives Lenkrad um echte Lenksaeulen-Achse drehen (Vorzeichen: +lenkWinkel = Rechts = vfRz(+a)).
+    let nativeLenkW = null;
+    if (M.meta && M.meta.lenkrad && Array.isArray(M.meta.lenkrad.pivot)) {
+      const lr = M.meta.lenkrad, p = lr.pivot, tilt = (lr.tilt_deg || 18) * Math.PI / 180;
+      nativeLenkW = vfKette(aufbau, vfT(p[0], p[1], p[2]), vfRx(tilt), vfRz((lenkWinkel || 0) * (lr.faktor || 2.6)), vfRx(-tilt), vfT(-p[0], -p[1], -p[2]));
+    }
     // v1.7.32 / v1.8.203 / v1.8.220 (Leistung): vorberechnete Teilmerkmale + gebuendelte Teilgruppen ohne RegExp je Bild.
     const blattFade = [];
     for (const t of aufListe) {
-      if (!t._meta) vfTeilMeta(t);
+      if (!t._meta) vfTeilMeta(t, M.meta);
       if ((fern || glasOpak) && vfIstInnen(t)) continue;
       if (spiegel && vfSpbWinzig(t, aufListe)) continue;
+      if (vrCockpit && t._fahrer) continue;
       if (vrCockpit && M.vrCockpit && typeof M.vrCockpit === 'object' && M.vrCockpit.meta && M.vrCockpit.meta.hide_old_interior && vfIstInnen(t)) continue;
       if (!M.wrackW && t.blatt && M.blattAlpha !== undefined && M.blattAlpha < 0.99) { blattFade.push(t); continue; }
       const istSw = t.rolle === 'scheinwerfer', istRl = t.rolle === 'ruecklicht';
@@ -61096,7 +61735,13 @@
       dreckJetzt = lackTeil ? autoDreck : 0;
       const teilTint = lackTeil ? lackTint : (istSw && lk > 0 ? VF_TINT_SW : (istRl && (lk > 0 || bremst) ? VF_TINT_RL : VF_WEISS));
       const teilKlar = vfTeilKlar(t, (M.livree && t.tex === M.livree.paint) ? klarLack : 0.5);
-      setze((M.wrackW && M.wrackW.get(t)) || (M.stellW && M.stellW.get(t)) || (M.animW && M.animW.get(t)) || (t.prop && M.propW) || (t.nabe && M.radW && M.radW.get(t)) || aufbau, teilTint, emis, 1, 0, 1, teilKlar, 0, lackTeil && lackHex ? 1 : 0);
+      const teilW = (t._lenkrad && nativeLenkW) ? nativeLenkW
+        : (M.wrackW && M.wrackW.get(t)) || (M.stellW && M.stellW.get(t)) || (M.animW && M.animW.get(t)) || (t.prop && M.propW) || (t.nabe && M.radW && M.radW.get(t)) || aufbau;
+      if (u.uVrCut && ckMetaCut) {
+        const hit = vrCutTeileRe.test(String(t.name || ''));
+        gl.uniform4f(u.uVrCut, hit ? ckMetaCut[0] : 0, hit ? ckMetaCut[1] : 0, hit ? ckMetaCut[2] : 0, hit ? ckMetaCut[3] : 0);
+      }
+      setze(teilW, teilTint, emis, 1, 0, 1, teilKlar, 0, lackTeil && lackHex ? 1 : 0);
       teil(t, aufIbo);
     }
     if (u.uVrCut && vrCut) gl.uniform4f(u.uVrCut, 0, 0, 0, 0);
@@ -61661,7 +62306,10 @@
         const dx = Math.max(-1, Math.min(1, (e.clientX - cx) / r));
         applySteerInput(SRC.TOUCH, vfTouchLenkwert(dx));   // v1.7.6: Totzone und Lenkkurve
         const kn = lenk.querySelector('.vf-touch-knauf');
-        if (kn) kn.style.transform = 'translateX(' + (dx * r * 0.55) + 'px)';
+        if (kn) {
+          const maxX = Math.max(0, (lenk.clientWidth - kn.offsetWidth) / 2);
+          kn.style.transform = 'translateX(' + (dx * Math.min(r * 0.55, maxX)) + 'px)';
+        }
       };
       const los = (e) => {
         if (zeiger === null || (e.pointerId !== undefined && e.pointerId !== zeiger)) return;
@@ -61684,7 +62332,10 @@
         const dy = Math.max(-1, Math.min(1, (e.clientY - cy) / r));
         applyThrottleInput(SRC.TOUCH, -dy);   // oben = Gas (+), unten = Bremse (-)
         const kn = gas.querySelector('.vf-touch-knauf');
-        if (kn) kn.style.transform = 'translateY(' + (dy * r * 0.55) + 'px)';
+        if (kn) {
+          const maxY = Math.max(0, (gas.clientHeight - kn.offsetHeight) / 2);
+          kn.style.transform = 'translateY(' + (dy * Math.min(r * 0.55, maxY)) + 'px)';
+        }
       };
       const los = (e) => {
         if (zeiger === null || (e.pointerId !== undefined && e.pointerId !== zeiger)) return;
@@ -62853,7 +63504,7 @@
   // v1.7.115 BESTELLT (04.12.2026): "there should be virtual npc options like there are normal npc options. you can also put
   // the difficulty option there". Optionen > Virtuelle NPCs (opt-vnpc): Anzahl, Staerke, Drivatare und die Boxenstopps. Die
   // Anzahl bleibt zusaetzlich in der Garage (v1.7.78 BESTELLT: NPC-Zahl in die Garage).
-  const VF_OPT_NPC_GRUPPEN = [['Gegner', ['NPCs', 'NPC-Stärke', 'Drivatare']], ['Boxenstopps', ['NPC-Boxenstopps']]];
+  const VF_OPT_NPC_GRUPPEN = [['Gegner', ['NPCs', 'Gegnerfeld', 'NPC-Stärke', 'Drivatare']], ['Boxenstopps', ['NPC-Boxenstopps']]];
   const VF_OPT_NPC = VF_OPT_NPC_GRUPPEN.flatMap((g) => g[1]);
   const VF_OPT_FAHRT = VF_OPT_FAHRT_GRUPPEN.flatMap((g) => g[1]);
   const VF_OPT_DARSTELLUNG = VF_OPT_DARSTELLUNG_GRUPPEN.flatMap((g) => g[1]);
@@ -63007,10 +63658,10 @@
     // darunter ein Knopf zur NPC-Seite.
     const rallyeAn = typeof vfIstRallyeModus === 'function' && vfIstRallyeModus();
     const flugAn = typeof vfIstFlugplatzModus === 'function' && vfIstFlugplatzModus();
-    const auchGarage = rallyeAn ? [] : flugAn ? ['Tageszeit', 'Himmel'] : ['Tageszeit', 'Himmel', 'NPCs'];
+    const auchGarage = rallyeAn ? [] : flugAn ? ['Tageszeit', 'Himmel'] : ['Tageszeit', 'Himmel', 'NPCs', 'Gegnerfeld'];
     vfZeilenWahl(host, VF_OPT_FAHRT.concat(VF_OPT_DARSTELLUNG, VF_OPT_STRECKE, VF_OPT_HELI, VF_OPT_NPC).filter((x) => auchGarage.indexOf(x) < 0)).forEach((z) => z.remove());
     {
-      const npcZ = vfZeilenWahl(host, ['NPCs'])[0];
+      const npcZ = vfZeilenWahl(host, ['Gegnerfeld'])[0] || vfZeilenWahl(host, ['NPCs'])[0];
       if (npcZ) {
         const b = document.createElement('button');
         b.type = 'button';
@@ -63511,6 +64162,20 @@
         lNpc.insertAdjacentHTML('beforeend', '<small>' + t('PC: bis zu 20 Gegner (Mobil: bis zu 10).') + '</small>');
       }
       rechts.appendChild(zNpc);
+      // v2.0.23: Gegnerfeld-Auswahl (Gleiche Klasse / Markenpokal / Gemischt) fuer klassengerechte NPC-Rennen.
+      {
+        const gI = Math.max(0, VF_GEGNERFELD_MODI.findIndex((x) => x.id === vfGegnerfeldModus()));
+        const gWahl = (d) => {
+          const cur = Math.max(0, VF_GEGNERFELD_MODI.findIndex((x) => x.id === vfGegnerfeldModus()));
+          vfGegnerfeldSetzen(VF_GEGNERFELD_MODI[(cur + d + VF_GEGNERFELD_MODI.length) % VF_GEGNERFELD_MODI.length].id);
+          vfGarageNeu();
+        };
+        const zGf = garWertZeile(t('Gegnerfeld'), t(VF_GEGNERFELD_MODI[gI].name), () => gWahl(-1), () => gWahl(1));
+        const lGf = zGf.querySelector('.gk-l'); lGf.classList.add('opt-label');
+        lGf.insertAdjacentHTML('beforeend', '<small>' + t('Bestimmt die Fahrzeugauswahl der virtuellen Gegner. Gleiche Klasse (Vorgabe): Gegner fahren Fahrzeuge deiner Klasse (z. B. Formel 1 gegen Formel 1, GT3 gegen GT3). Markenpokal: alle Gegner fahren dein Modell in verschiedenen Lackierungen. Gemischt: buntes Feld aus allen kompatiblen Renn- und Straßenfahrzeugen.') + '</small>');
+        zGf.dataset.feld = 'npc-gegnerfeld';
+        rechts.appendChild(zGf);
+      }
       {
         const sI = Math.max(0, VF_NPC_STUFEN.findIndex((x) => x.id === vfNpcStufe()));
         const w = (d) => { try { localStorage.setItem(VF_NPC_STUFE_STORE, VF_NPC_STUFEN[(sI + d + VF_NPC_STUFEN.length) % VF_NPC_STUFEN.length].id); } catch (e) { /* egal */ } vfGarageNeu(); };
@@ -63916,6 +64581,8 @@
     for (const e of [physEngine, physEngine2]) { if (e && e.state) { e.state.anzGang = undefined; e.state.anzRpmFrac = undefined; } }   // v1.8.12
     VF.laedt = false;
     VF.npcs = null; VF.npcBogen = null; VF.npcRunde = 0;
+    try { vfCockpitSpiegelWeg(VF.gl); } catch (e) { /* egal */ }
+    VF.ckSpiegelKaputt = false;
     VF.schatte = null; VF.schatteProg = null; VF.grafik = false; VF.regen = null; VF.schnee = null; VF.schleier = null;
     // Was die virtuelle Fahrt am echten Fahren veraendert hat, zuruecknehmen: Schaden wie beim Start,
     // eine hier gesetzte gelbe Flagge (Knopf "Gelbe Flagge") aufheben, gehaltene Touch-Eingaben loslassen
@@ -64091,11 +64758,23 @@
     d.appendChild(zu);
     return { raster: d.querySelector('.vf-gp-raster'), zu };
   }
-  // Auswahl in der Menuefuehrung auf die i-te Kachel setzen (die Kacheln sind die Zeilen, in DOM-Reihenfolge).
-  function vfWahlFokus(idx, f) {
+  // Auswahl in der Menuefuehrung auf eine Kachel setzen (Index in den gerenderten .k-knopf.vf-gk, Element oder Selector).
+  // v2.0.23: loest ueber .k-knopf.vf-gk auf, damit Kategorie-Kopfzeilen (.vf-gp-kat) die Fokus-Indizes nicht verschieben.
+  function vfWahlFokus(ziel, f) {
     if (typeof menuNavEnsureContext !== 'function' || (f && f.hidden)) return;   // erst wenn das Popup sichtbar ist (sonst gilt noch die Garage)
     menuNavEnsureContext();
-    menuNavIndex = Math.max(0, idx); menuNavGezeigt = true; menuNavArmed = false; menuNavRender();
+    const host = f || (typeof menuNavContainer === 'function' ? menuNavContainer() : null);
+    const kacheln = host ? [...host.querySelectorAll('.k-knopf.vf-gk')] : [];
+    let idx = 0;
+    if (typeof ziel === 'number') {
+      idx = Math.max(0, kacheln.length ? Math.min(kacheln.length - 1, ziel) : ziel);
+    } else if (ziel && ziel.nodeType === 1) {
+      idx = Math.max(0, kacheln.indexOf(ziel));
+    } else if (typeof ziel === 'string' && host) {
+      const el = host.querySelector(ziel);
+      idx = el ? Math.max(0, kacheln.indexOf(el)) : 0;
+    }
+    menuNavIndex = idx; menuNavGezeigt = true; menuNavArmed = false; menuNavRender();
   }
 
   // ---- Streckenbilder ------------------------------------------------------------------------------------------------
@@ -64197,6 +64876,53 @@
       VF_LIVREEN_TEX[autoId] = z;
     }).catch(() => { VF_LIVREEN_TEX[autoId] = {}; }).then(danach);
   }
+  // v2.0.23: Fahrzeuge fuer das Wahl-Popup nach Klasse (oder Rallye-Unterklasse) gruppieren und deterministisch sortieren.
+  function vfAutoKategorien(liste) {
+    const alle = Array.isArray(liste) ? liste : vfAutoListe();
+    const sprache = typeof lang !== 'undefined' ? lang : 'de';
+    const cmp = (a, b) => {
+      const na = String((a && a.name) || ''), nb = String((b && b.name) || '');
+      const c = na.localeCompare(nb, sprache, { numeric: true, sensitivity: 'base' });
+      return c !== 0 ? c : String((a && a.v) || '').localeCompare(String((b && b.v) || ''));
+    };
+    const gruppen = [];
+    const rallyeAn = typeof vfIstRallyeModus === 'function' && vfIstRallyeModus();
+    if (rallyeAn && typeof VF_RALLYE_UNTERKLASSEN !== 'undefined' && typeof vfAutoRallyeUnterklasse === 'function') {
+      const rest = [];
+      const jeSub = new Map();
+      VF_RALLYE_UNTERKLASSEN.forEach((u) => jeSub.set(u.id, []));
+      alle.forEach((a) => {
+        const sub = vfAutoRallyeUnterklasse(a.v);
+        if (sub && jeSub.has(sub)) jeSub.get(sub).push(a);
+        else rest.push(a);
+      });
+      VF_RALLYE_UNTERKLASSEN.forEach((u) => {
+        const items = jeSub.get(u.id);
+        if (items && items.length) gruppen.push({ id: u.id, name: u.name, autos: items.slice().sort(cmp) });
+      });
+      if (rest.length) gruppen.push({ id: 'rally', name: 'Rallye', autos: rest.slice().sort(cmp) });
+      return gruppen;
+    }
+    const reihe = typeof VF_AUTO_KLASSE_REIHENFOLGE !== 'undefined'
+      ? VF_AUTO_KLASSE_REIHENFOLGE : ['gt3', 'f1', 'supercar', 'classic_race', 'classic_fun', 'rally', 'flug'];
+    const jeKl = new Map();
+    reihe.forEach((k) => jeKl.set(k, []));
+    const rest = [];
+    alle.forEach((a) => {
+      const k = typeof vfAutoKlasse === 'function' ? vfAutoKlasse(a.v) : '';
+      if (k && jeKl.has(k)) jeKl.get(k).push(a);
+      else rest.push(a);
+    });
+    reihe.forEach((k) => {
+      const items = jeKl.get(k);
+      if (items && items.length) {
+        const def = typeof VF_AUTO_KLASSEN !== 'undefined' && VF_AUTO_KLASSEN[k];
+        gruppen.push({ id: k, name: def ? def.name : k, autos: items.slice().sort(cmp) });
+      }
+    });
+    if (rest.length) gruppen.push({ id: 'sonstige', name: 'Sonstige', autos: rest.slice().sort(cmp) });
+    return gruppen;
+  }
   function vfAutoPopupZeichnen(stufe, autoId) {
     const f = document.getElementById('vf-auto-popup');
     if (!f) return;
@@ -64224,19 +64950,40 @@
     const unter = (typeof vfIstRallyeModus === 'function' && vfIstRallyeModus()) ? t('Rallye-Fahrzeuge')
       : (typeof vfIstFlugplatzModus === 'function' && vfIstFlugplatzModus()) ? t('Modellflugplatz · Nur Flugzeuge & Helikopter') : '';
     const G = vfWahlGeruest(f, 'Fahrzeug wählen', unter, t('Schließen'), () => vfAutoPopupZu());
-    liste.forEach((a) => {
-      G.raster.appendChild(vfWahlKachel({
-        daten: { auto: a.v }, name: a.name, titel: a.name, aktuell: a.v === jetzt, bildUrl: vfVorschauUrl(a.v),
-        onclick: () => {
-          // Nur eine Farbe: nichts mehr zu waehlen, das Fahrzeug gilt gleich (mit der aktuellen Farbe).
-          const o = vfLackOptionen(a.v);
-          if (o.length <= 1) vfAutoPopupUebernehmen(a.v, o[0] || null);
-          else vfAutoPopupZeichnen('farbe', a.v);
-        },
-      }));
+    const gruppen = vfAutoKategorien(liste);
+    gruppen.forEach((kat) => {
+      const hdr = document.createElement('div');
+      hdr.className = 'vf-gp-kat';
+      hdr.dataset.kat = kat.id;
+      hdr.setAttribute('role', 'heading');
+      hdr.setAttribute('aria-level', '3');
+      const ttl = document.createElement('span');
+      ttl.className = 'vf-gp-kat-titel';
+      ttl.setAttribute('data-i18n-skip', '');
+      ttl.textContent = t(kat.name);
+      const cnt = document.createElement('span');
+      cnt.className = 'vf-gp-kat-zahl';
+      cnt.setAttribute('data-i18n-skip', '');
+      cnt.textContent = String(kat.autos.length);
+      hdr.appendChild(ttl);
+      hdr.appendChild(cnt);
+      G.raster.appendChild(hdr);
+      kat.autos.forEach((a) => {
+        G.raster.appendChild(vfWahlKachel({
+          daten: { auto: a.v, klasse: kat.id }, name: a.name, titel: a.name, aktuell: a.v === jetzt, bildUrl: vfVorschauUrl(a.v),
+          onclick: () => {
+            // Nur eine Farbe: nichts mehr zu waehlen, das Fahrzeug gilt gleich (mit der aktuellen Farbe).
+            const o = vfLackOptionen(a.v);
+            if (o.length <= 1) vfAutoPopupUebernehmen(a.v, o[0] || null);
+            else vfAutoPopupZeichnen('farbe', a.v);
+          },
+        }));
+      });
     });
     if (typeof i18nApply === 'function') i18nApply(f);
-    vfWahlFokus(Math.max(0, liste.findIndex((a) => a.v === jetzt)), f);
+    const zielEl = (autoId && f.querySelector('.k-knopf.vf-gk[data-auto="' + autoId + '"]'))
+      || f.querySelector('.k-knopf.vf-gk.aktuell') || 0;
+    vfWahlFokus(zielEl, f);
   }
   function vfAutoPopupOeffnen() {
     let f = document.getElementById('vf-auto-popup');
@@ -64255,8 +65002,7 @@
     f.hidden = false;
     if (typeof menuNavEnsureContext === 'function') {
       // hidden=false erst nach dem Zeichnen: jetzt gilt der Container, Auswahl auf das aktuelle Fahrzeug neu setzen.
-      const liste = vfAutoListe(), jetzt = vfAutoWahl();
-      vfWahlFokus(Math.max(0, liste.findIndex((a) => a.v === jetzt)));
+      vfWahlFokus(f.querySelector('.k-knopf.vf-gk.aktuell') || 0, f);
     }
     return true;
   }
@@ -69747,6 +70493,9 @@
     formel26:    { art: 'formel', l: 3.40, vorn: 0.455, kW: 415 },
     ferrarisf26: { art: 'formel', l: 3.40, vorn: 0.455, kW: 415 },
     audirs5:     { art: 'front',  l: 2.75, vorn: 0.485, kW: 410 },
+    bmwm4gt3:      { art: 'front', l: 2.917, vorn: 0.495, kW: 412 },
+    ferrari296gt3: { art: 'mitte', l: 2.660, vorn: 0.435, kW: 415 },
+    corvettec6r:   { art: 'front', l: 2.685, vorn: 0.495, kW: 415 },
   };
   function vfLpArt(id) { return VF_LP_AUTOS[id] ? VF_LP_AUTOS[id].art : 'grund'; }
 
@@ -70844,9 +71593,10 @@
       letztePose: null,
       chaseH: null, chaseX: null, chaseY: null,
       tischAnker: null,
-      knopfAlt: { a: false, b: false, x: false, y: false },
+      knopfAlt: { a: false, b: false, x: false, y: false, btY: false, btView: false, btR3: false },
       hbAktiv: false,
       hadController: false,
+      touchAktivAt: 0,
       toastText: '', toastBis: 0,
       hud: null, hudAt: 0, hudKey: '',
       umwAt: 0, targetFps: 0, foveation: 0,
@@ -70900,7 +71650,8 @@
         if (vr.beendet) return;
         const layer = new window.XRWebGLLayer(session, vr.gl, { framebufferScaleFactor: vfVrScale() });
         if ('fixedFoveation' in layer) {
-          try { layer.fixedFoveation = 0.75; vr.foveation = 0.75; } catch (e) { vr.foveation = 0; }
+          const isQuest = /Quest|Oculus/i.test(navigator.userAgent || '');
+          try { layer.fixedFoveation = isQuest ? 0.80 : 0.75; vr.foveation = layer.fixedFoveation; } catch (e) { vr.foveation = 0; }
         }
         session.updateRenderState({ baseLayer: layer });
         vr.layerOk = true;
@@ -71017,15 +71768,17 @@
     try { sources = Array.from(vr.session.inputSources); } catch (e) { return; }
     let steerRaw = 0, rightStickX = 0, gasRaw = 0, brakeRaw = 0, hbDown = false;
     let btnA = false, btnB = false, btnX = false, btnY = false;
-    let hatGp = false;
+    let touchAktiv = false;
     for (let i = 0; i < sources.length; i++) {
       const src = sources[i];
       if (!src || !src.gamepad) continue;
-      hatGp = true;
       const gp = src.gamepad, ax = gp.axes || [], bt = gp.buttons || [];
       const stickX = ax.length >= 3 ? (ax[2] || 0) : (ax[0] || 0);
       const trig = bt[0] ? Math.max(0, Math.min(1, bt[0].value || (bt[0].pressed ? 1 : 0))) : 0;
       const grip = !!(bt[1] && (bt[1].pressed || bt[1].value > 0.5));
+      if (Math.abs(stickX) > 0.12 || trig > 0.08 || grip || (bt[4] && bt[4].pressed) || (bt[5] && bt[5].pressed)) {
+        touchAktiv = true;
+      }
       if (src.handedness === 'left') {
         steerRaw = vfVrDeadzone(stickX, 0.08);
         brakeRaw = vfVrDeadzone(trig, 0.05);
@@ -71054,7 +71807,29 @@
     vr.knopfAlt.b = btnB;
     vr.knopfAlt.x = btnX;
     vr.knopfAlt.y = btnY;
-    if (hatGp) {
+    // v2.0.24: Bluetooth-Gamepad (Xbox/DualSense/8BitDo auf Quest 3S Standalone) Shortcuts: View=Recenter, Y=Kamera, R3=Horizont.
+    let btView = false, btY = false, btR3 = false;
+    try {
+      const pads = (navigator.getGamepads && navigator.getGamepads()) || [];
+      for (let pi = 0; pi < pads.length; pi++) {
+        const p = pads[pi];
+        if (!p || !p.connected || !p.buttons) continue;
+        if (p.buttons[8] && p.buttons[8].pressed) btView = true;
+        if (p.buttons[3] && p.buttons[3].pressed) btY = true;
+        if (p.buttons[11] && p.buttons[11].pressed) btR3 = true;
+      }
+    } catch (e) { /* egal */ }
+    if (btView && !vr.knopfAlt.btView) vfVrRecenter(vr);
+    if (btY && !vr.knopfAlt.btY) vfVrModusWechseln(vr, 1);
+    if (btR3 && !vr.knopfAlt.btR3) vfVrHorizontToggle(vr);
+    vr.knopfAlt.btView = btView;
+    vr.knopfAlt.btY = btY;
+    vr.knopfAlt.btR3 = btR3;
+    // v2.0.24: Ruhende Touch-Controller geben SRC.VR nach 2 s frei, damit ein Bluetooth-Gamepad ungestoert faehrt/fliegt.
+    const jetzt = performance.now();
+    if (touchAktiv) vr.touchAktivAt = jetzt;
+    const nutzTouch = touchAktiv || (vr.touchAktivAt > 0 && jetzt - vr.touchAktivAt < 2000);
+    if (nutzTouch) {
       vr.hadController = true;
       if (typeof SRC !== 'undefined' && SRC.VR) {
         if (typeof applySteerInput === 'function') applySteerInput(SRC.VR, steerRaw);
@@ -71128,16 +71903,33 @@
     let yaw = r, scale = s, tilt = VF_EINS, invTilt = VF_EINS;
 
     if (modus === 'cockpit') {
-      const ckEye = M && M.vrCockpit && typeof M.vrCockpit === 'object' && M.vrCockpit.meta && M.vrCockpit.meta.vr_eye;
-      const ex = ckEye ? ckEye[0] : 0.30;
-      const ey = ckEye ? ckEye[1] : Math.max(0.82, ((hb && hb.hoch) || 0.96) - 0.06);
-      const ez = ckEye ? ckEye[2] : (((hb && hb.vor) || 0.80) - 0.82);
-      ax = VF.x + lx * ex * s + fx * ez * s;
-      ay = Hz.z + ey * s + hubR;
-      az = VF.y + lz * ex * s + fz * ez * s;
-      if (!vr.horizontSperre && (pEff || rEff)) {
-        tilt = vfMal(vfRx(pEff), vfRz(rEff));
-        invTilt = vfMal(vfRz(-rEff), vfRx(-pEff));
+      const ckEye = (M && M.vrCockpit && typeof M.vrCockpit === 'object' && M.vrCockpit.meta && M.vrCockpit.meta.vr_eye)
+        || (M && M.meta && Array.isArray(M.meta.vr_eye) && M.meta.vr_eye) || null;
+      // v2.0.24: Luftfahrzeuge (6DOF Cockpit VR) - inklusive voller Roll-/Pitch-Lage bei ausgeschalteter Horizont-Sperre.
+      if ((VF.flieger || VF.heliModell) && M && M.flugW) {
+        const W = M.flugW;
+        const ex = ckEye ? ckEye[0] : 0, ey = ckEye ? ckEye[1] : 0.85, ez = ckEye ? ckEye[2] : 0.15;
+        ax = W[0] * ex + W[4] * ey + W[8] * ez + W[12];
+        ay = W[1] * ex + W[5] * ey + W[9] * ez + W[13];
+        az = W[2] * ex + W[6] * ey + W[10] * ez + W[14];
+        yaw = Math.atan2(-W[8], -W[10]);
+        if (!vr.horizontSperre) {
+          const pA = Math.asin(Math.max(-1, Math.min(1, W[9] / s)));
+          const rA = Math.atan2(-W[1] / s, W[5] / s);
+          tilt = vfMal(vfRx(pA), vfRz(rA));
+          invTilt = vfMal(vfRz(-rA), vfRx(-pA));
+        }
+      } else {
+        const ex = ckEye ? ckEye[0] : 0.30;
+        const ey = ckEye ? ckEye[1] : Math.max(0.82, ((hb && hb.hoch) || 0.96) - 0.06);
+        const ez = ckEye ? ckEye[2] : (((hb && hb.vor) || 0.80) - 0.82);
+        ax = VF.x + lx * ex * s + fx * ez * s;
+        ay = Hz.z + ey * s + hubR;
+        az = VF.y + lz * ex * s + fz * ez * s;
+        if (!vr.horizontSperre && (pEff || rEff)) {
+          tilt = vfMal(vfRx(pEff), vfRz(rEff));
+          invTilt = vfMal(vfRz(-rEff), vfRx(-pEff));
+        }
       }
     } else if (modus === 'haube') {
       const vor = hb ? hb.vor : 0.82;
@@ -71164,9 +71956,12 @@
       az = VF.y - cfz * dist;
       yaw = cr;
     } else {
-      // 1:50-Tisch / Zuschauer VR: auf gebauten Strecken echter 1:50-Tisch neben der Bahn,
-      // auf grossen Echtstrecken/Rallye ein mitlaufendes 1:10-RC-Diorama.
-      if (!VF.frei && !VF.rallye && VF.pts && VF.pts.length) {
+      // v2.0.24: Auf dem Modellflugplatz steht der VR-Pilot real (1:1, 1,65 m Augenhoehe) an der Pilotenlinie!
+      if (VF.frei && VF.frei.flugplatz && (VF.flieger || VF.heliModell)) {
+        scale = VF_EINHEITEN_JE_M;
+        ax = 0; ay = 1.65 * s; az = 42 * s;
+        yaw = 0;
+      } else if (!VF.frei && !VF.rallye && VF.pts && VF.pts.length) {
         scale = TRACK_UNITS_PER_CM * 100;
         if (!vr.tischAnker) {
           let cx = 0, cy = 0;
@@ -71262,14 +72057,24 @@
         gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
         gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indizes, gl.STATIC_DRAW);
         const tex = vfVrAtlasTextur(gl, meta.atlas || 'img/autos/vr_cockpit_atlas.webp');
-        M.vrCockpit = { meta, vbo, ibo, tex, teile: meta.teile || [] };
+        const texMap = Object.create(null);
+        const teile = meta.teile || [];
+        for (let i = 0; i < teile.length; i++) {
+          const tn = teile[i] && teile[i].tex;
+          if (tn && !texMap[tn]) {
+            const url = (tn.indexOf('/') >= 0) ? tn : (pfad + tn);
+            texMap[tn] = vfVrAtlasTextur(gl, url);
+          }
+        }
+        M.vrCockpit = { meta, vbo, ibo, tex, texMap, teile };
       });
     }).catch(() => { M.vrCockpit = false; });
   }
 
   function vfVrCutoutFuer(M) {
+    const ck = M && M.vrCockpit && typeof M.vrCockpit === 'object' && M.vrCockpit.meta;
+    if (ck && Array.isArray(ck.vr_cut) && ck.vr_cut.length === 4) return ck.vr_cut;
     if (!M || (M.glasTeile && M.glasTeile.length > 0)) return null;
-    const ck = M.vrCockpit && typeof M.vrCockpit === 'object' && M.vrCockpit.meta;
     const hb = M.meta && M.meta.haube;
     const eyeY = (ck && ck.vr_eye && ck.vr_eye[1]) || ((hb && hb.hoch) || 0.96);
     const zMax = ((hb && hb.vor) || 0.85) + 0.14;
@@ -71287,34 +72092,90 @@
     if (lr && lr.pivot) {
       const p = lr.pivot;
       const tilt = (lr.tilt_deg || 20) * Math.PI / 180;
+      // v2.0.24 Vorzeichen-Fix: +lenkWinkel = Rechts = vfRz(+a) (12 Uhr [0,+r,0] -> [-r sin a, r cos a, 0]).
       radM = vfKette(
         aufbau,
         vfT(p[0], p[1], p[2]),
         vfRx(tilt),
-        vfRz(-(lenkWinkel || 0) * 2.6),
+        vfRz((lenkWinkel || 0) * (lr.faktor || 2.6)),
         vfRx(-tilt),
         vfT(-p[0], -p[1], -p[2])
       );
     }
+    // v2.0.24: Animierte Luftfahrzeug-Cockpithebel (Knueppel, Schub/Collective, Pedale).
+    let knueppelM = aufbau, schubM = aufbau, pedaleM = aufbau;
+    const kp = C.meta && C.meta.knueppel;
+    if (kp && kp.pivot) {
+      const p = kp.pivot;
+      const Ru = (typeof VF !== 'undefined' && VF.ruder) || { h: 0, q: 0, s: 0 };
+      const A = (typeof VF !== 'undefined' && VF.flugAnim) || {};
+      const pit = (VF.heliModell ? (A.cycP || 0) : (Ru.h || 0)) * (kp.maxPitch || 0.28);
+      const rol = (VF.heliModell ? (A.cycR || 0) : (Ru.q || 0)) * (kp.maxRoll || 0.28);
+      knueppelM = vfKette(aufbau, vfT(p[0], p[1], p[2]), vfRx(-pit), vfRz(-rol), vfT(-p[0], -p[1], -p[2]));
+    }
+    const sp = C.meta && C.meta.schub;
+    if (sp && sp.pivot) {
+      const p = sp.pivot;
+      const gas = VF.heliModell ? ((VF.flug && VF.flug.collective) || 0) : ((VF.flug && VF.flug.throttle) || 0);
+      schubM = vfKette(aufbau, vfT(p[0], p[1], p[2]), vfRx((gas - 0.5) * (sp.maxWinkel || 0.55)), vfT(-p[0], -p[1], -p[2]));
+    }
+    const pd = C.meta && C.meta.pedale;
+    if (pd && pd.pivot) {
+      const Ru = (typeof VF !== 'undefined' && VF.ruder) || { s: 0 };
+      pedaleM = vfKette(aufbau, vfT(0, 0, (Ru.s || 0) * (pd.hub || 0.08)));
+    }
     const rpmFrac = (physEngine && physEngine.state && physEngine.state.rpmFrac) || 0;
+    const cs = (typeof VF !== 'undefined' && VF.ckSpiegel && VF.ckSpiegel.slots) || null;
+    gl.activeTexture(gl.TEXTURE0);
     gl.bindBuffer(gl.ARRAY_BUFFER, C.vbo);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, C.ibo);
-    gl.bindTexture(gl.TEXTURE_2D, C.tex);
+    let lastTex = null;
     const cull = gl.isEnabled(gl.CULL_FACE);
     if (cull) gl.disable(gl.CULL_FACE);
     for (let i = 0; i < teile.length; i++) {
       const t = teile[i];
       const e0 = t.ecke0 || 0;
+      let tx = (t.tex && C.texMap && C.texMap[t.tex]) ? C.texMap[t.tex] : C.tex;
+      let emis = t.rolle === 'cockpit_hud' ? 1.15
+        : t.rolle === 'cockpit_shift' ? (rpmFrac > 0.78 ? 1.8 : 0.12) : 0;
+      let tint = t.rolle === 'cockpit_shift' && rpmFrac > 0.90 ? [1.0, 0.25, 0.12]
+        : t.rolle === 'cockpit_shift' && rpmFrac > 0.78 ? [0.25, 0.95, 0.35] : VF_WEISS;
+      let klar = t.rough !== undefined ? Math.max(0.04, Math.min(0.45, (1 - t.rough) * 0.4)) : 0.12;
+      let am = 0, hell = 1;
+      const isHud = t.rolle === 'cockpit_hud';
+      if (t.rolle === 'cockpit_emissive') {
+        emis = 0.0; am = 1; hell = 0; tint = [0.90, 0.93, 0.96]; klar = 0.03;
+      } else if (t.rolle === 'spiegel_l' || t.rolle === 'spiegel_r' || t.rolle === 'spiegel_m') {
+        const sk = t.rolle === 'spiegel_l' ? 'L' : t.rolle === 'spiegel_r' ? 'R' : 'M';
+        const S = cs && cs[sk];
+        if (S && S.ready && S.tex) {
+          tx = S.tex; emis = 0.0; am = 1; hell = 0; tint = [0.95, 0.98, 1.0]; klar = 0.04;
+        } else {
+          emis = 0.0; am = 0; hell = 1; tint = [0.16, 0.20, 0.24]; klar = 0.04;
+        }
+      } else if (isHud) {
+        am = 1; hell = 0; klar = 0.0;
+      }
+      if (lastTex !== tx) { gl.bindTexture(gl.TEXTURE_2D, tx); lastTex = tx; }
       gl.vertexAttribPointer(T.ap, 3, gl.FLOAT, false, 32, e0 * 32);
       gl.vertexAttribPointer(T.an, 3, gl.FLOAT, false, 32, e0 * 32 + 12);
       gl.vertexAttribPointer(T.auv, 2, gl.FLOAT, false, 32, e0 * 32 + 24);
-      const emis = t.rolle === 'cockpit_emissive' ? 0.72
-        : t.rolle === 'cockpit_shift' ? (rpmFrac > 0.78 ? 1.8 : 0.12) : 0;
-      const tint = t.rolle === 'cockpit_shift' && rpmFrac > 0.90 ? [1.0, 0.25, 0.12]
-        : t.rolle === 'cockpit_shift' && rpmFrac > 0.78 ? [0.25, 0.95, 0.35] : VF_WEISS;
-      const klar = t.rough !== undefined ? Math.max(0.04, Math.min(0.45, (1 - t.rough) * 0.4)) : 0.12;
-      setze(t.gruppe === 'lenkrad' ? radM : aufbau, tint, emis, 1, 0, 1, klar, 0, 0);
-      gl.drawElements(gl.TRIANGLES, t.indizes, gl.UNSIGNED_SHORT, t.index0 * 2);
+      const mat = t.gruppe === 'lenkrad' ? radM
+        : t.gruppe === 'knueppel' ? knueppelM
+        : t.gruppe === 'schub' ? schubM
+        : t.gruppe === 'pedale' ? pedaleM : aufbau;
+      if (isHud) {
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.ONE, gl.ONE);
+        gl.depthMask(false);
+        setze(mat, tint, emis, 1, am, hell, klar, 0, 0);
+        gl.drawElements(gl.TRIANGLES, t.indizes, gl.UNSIGNED_SHORT, t.index0 * 2);
+        gl.depthMask(true);
+        gl.disable(gl.BLEND);
+      } else {
+        setze(mat, tint, emis, 1, am, hell, klar, 0, 0);
+        gl.drawElements(gl.TRIANGLES, t.indizes, gl.UNSIGNED_SHORT, t.index0 * 2);
+      }
     }
     if (cull) gl.enable(gl.CULL_FACE);
     if (resetCache) resetCache();
@@ -71505,6 +72366,11 @@
     const ready = VF.aktiv && !VF.laedt && VF.prog;
     if (ready && vr.modus === 0 && VF.modell && VF.modell.vrCockpit === undefined) {
       vfVrCockpitLaden(gl, VF.modell);
+    }
+    if (ready && VF.flieger && VF.modell && typeof vfFlugModellMatrizen === 'function') vfFlugModellMatrizen(VF.modell);
+    else if (ready && VF.heliModell && VF.modell && typeof vfHeliModellMatrizen === 'function') vfHeliModellMatrizen(VF.modell);
+    if (ready && vr.modus === 0 && !VF.flieger && !VF.heliModell && VF.modell && VF.tprog && typeof vfCockpitSpiegelPass === 'function') {
+      try { vfCockpitSpiegelPass(gl); } catch (e) { /* Spiegel optional */ }
     }
 
     const tzH = (VF.rallye && VF.rallye.fogCol) || (typeof vfTz === 'function' ? vfTz().horizont : [0.2, 0.3, 0.45]);
@@ -104581,16 +105447,16 @@
   const MOTOR_SYNTH = {
     // GT3 und GT-Rennmotoren
     p992gt3r:  { bau: 'B6', liter: 4.2, bohrung: 102, hub: 85.5, leerlauf: 1200, begrenzer: 8800, auspuff: 'offen', knallen: 0.55, ansaugen: 0.5, kruemmer: 0.52, rohr: 0.8, ungleich: 0.3, bankweg: 0.9, rau: 3.7, schub: 8, anstieg: 8, leer: 16, farbe: [-9, -9, -9, -9, -8.5, -1.5, 6.5, -3.5, -9, -3, -6, -18] },
-    m4gt3:     { bau: 'R6', liter: 3.0, bohrung: 84, hub: 90, leerlauf: 1300, begrenzer: 7200, lader: 1.1, auspuff: 'renn', knallen: 0.61, rohr: 1.6, groesse: 1.08, ungleich: 0.3, sammel: [0.32, 0.72], rau: 10, schub: 11, anstieg: 5, farbe: [-9, -9, -3, 6.5, 6, -8.5, -9.5, -6.5, -16, -18, -18, -18] },
+    m4gt3:     { bau: 'R6', liter: 3.0, bohrung: 84, hub: 90, leerlauf: 1300, begrenzer: 7200, lader: 1.1, auspuff: 'renn', knallen: 0.61, rohr: 1.6, groesse: 1.08, ungleich: 0.3, sammel: [0.32, 0.72], rau: 10, schub: 11, anstieg: 5, farbe: [-9, -9, -3, 6.5, 6, -8.5, -9.5, -6.5, -16, -18, -18, -18], autos: ['bmwm4gt3'] },
     mustang:   { bau: 'V8', liter: 5.4, bohrung: 94, hub: 97.4, leerlauf: 1200, begrenzer: 7000, auspuff: 'kernig', knallen: 0.57, rohr: 1.5, enden: 2, farbe: 'voll' },
     mustang2v: { bau: 'V8', liter: 5.4, bohrung: 94, hub: 97.4, leerlauf: 1200, begrenzer: 8340, auspuff: 'kurz', knallen: 0.55, ansaugen: 0.35, rohr: 0.9, groesse: 1.12, ungleich: 0.175, bankweg: 1.2, rau: 10, schub: 9, anstieg: 5, leer: 14, farbe: [9, 9, 9, 2.5, -11, 3.5, -4, -9.5, -9.5, -10, -13, -18] },
-    c6r:       { bau: 'V8', liter: 7.0, bohrung: 104.8, hub: 101.6, leerlauf: 1100, begrenzer: 7200, auspuff: 'kurz', knallen: 0.57, mechanik: 0.2, rohr: 0.7, groesse: 1.25, farbe: 'heiser' },
+    c6r:       { bau: 'V8', liter: 7.0, bohrung: 104.8, hub: 101.6, leerlauf: 1100, begrenzer: 7200, auspuff: 'kurz', knallen: 0.57, mechanik: 0.2, rohr: 0.7, groesse: 1.25, farbe: 'heiser', autos: ['corvettec6r'] },
     c5r:       { bau: 'V8', liter: 7.0, bohrung: 104.8, hub: 101.6, leerlauf: 1050, begrenzer: 6800, auspuff: 'offen', knallen: 0.59, mechanik: 0.2, rohr: 1.7, groesse: 1.15, ungleich: 0.3, bankweg: 2.4, rau: 3.3, schub: 6, anstieg: 4, leer: 13, farbe: [-0.5, 0, 1.5, -3.5, 2.5, 1.5, -0.5, -9, -10.5, -10.5, -10.5, -10.5] },
     z06gt3r:   { bau: 'V8-flach', liter: 5.5, bohrung: 104.3, hub: 80, leerlauf: 1300, begrenzer: 8600, auspuff: 'renn', knallen: 0.67, ansaugen: 0.3, rohr: 1.2, farbe: 'scharf' },
     amggt3:    { bau: 'V8', folge: 'ABAABABB', liter: 6.2, bohrung: 102.2, hub: 94.6, leerlauf: 1200, begrenzer: 7700, auspuff: 'renn', knallen: 0.6, rohr: 1.1, groesse: 1.15, farbe: 'rund' },
     amg_gt3:   { bau: 'V8', folge: 'ABAABABB', liter: 6.2, bohrung: 102.2, hub: 94.6, leerlauf: 1200, begrenzer: 7600, auspuff: 'offen', knallen: 0.55, ansaugen: 0.2, rohr: 1.4, groesse: 1.05, ungleich: 0.282, bankweg: 2, rau: 2.8, schub: 9, anstieg: 4, leer: 13, farbe: [9, 9, 1, -4, -9.5, 2, -3.5, -9.5, -14, -18, -18, -18] },
     amg_gt3_dunkel: { bau: 'V8', folge: 'ABAABABB', liter: 6.2, bohrung: 102.2, hub: 94.6, leerlauf: 1200, begrenzer: 7600, auspuff: 'dumpf', knallen: 0.75, rohr: 1.9, groesse: 1.2, bass: 2, ungleich: 0.13, bankweg: 2.8, rau: 1.7, schub: 6, anstieg: 3, leer: 13, farbe: [9, 9, 3, -6, -10.5, -10, -10.5, -10.5, -10.5, -10.5, -10.5, -10.5] },
-    f296gt3:   { bau: 'V6', liter: 3.0, bohrung: 88, hub: 82, leerlauf: 1400, begrenzer: 8000, lader: 1.3, auspuff: 'offen', knallen: 0.63, rohr: 0.6, groesse: 0.9, ungleich: 0.004, rau: 0.4, schub: 13, anstieg: 6, leer: 19, farbe: [-9, -9, -9, -9, -5, 6.5, 3.5, -6, -12, -18, -18, -18], fern: 0.85 },
+    f296gt3:   { bau: 'V6', liter: 3.0, bohrung: 88, hub: 82, leerlauf: 1400, begrenzer: 8000, lader: 1.3, auspuff: 'offen', knallen: 0.63, rohr: 0.6, groesse: 0.9, ungleich: 0.004, rau: 0.4, schub: 13, anstieg: 6, leer: 19, farbe: [-9, -9, -9, -9, -5, 6.5, 3.5, -6, -12, -18, -18, -18], fern: 0.85, autos: ['ferrari296gt3'] },
     huracan:   { bau: 'V10', liter: 5.2, bohrung: 84.5, hub: 92.8, leerlauf: 1400, begrenzer: 8700, auspuff: 'offen', knallen: 0.59, ansaugen: 0.4, rohr: 0.7, groesse: 0.92, farbe: 'blechern' },
     huracan_gt3_evo: { bau: 'V10', liter: 5.2, bohrung: 84.5, hub: 92.8, leerlauf: 1400, begrenzer: 8600, auspuff: 'renn', knallen: 0.45, ansaugen: 0.6, rohr: 1.0, groesse: 1.05, farbe: 'scharf' },
     vantagegt3: { bau: 'V8-X', folge: 'ABAABABB', liter: 4.0, bohrung: 83, hub: 92, leerlauf: 1200, begrenzer: 7200, lader: 1.2, auspuff: 'kernig', knallen: 0.65, rohr: 1.4, farbe: 'hohl' },
@@ -168974,9 +169840,10 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       const pop = $('vf-auto-popup');
       if (!vfAutoPopupOffen()) { f.push('Popup oeffnet nicht'); return { ok: false, mass: f.join(' | ') }; }
       const liste = vfAutoListe();
+      const erwartet = typeof vfAutoKategorien === 'function' ? vfAutoKategorien(liste).flatMap((g) => g.autos) : liste;
       const kach = () => [...pop.querySelectorAll('button.vf-gk[data-auto]')];
       if (kach().length !== liste.length) f.push('Autokacheln ' + kach().length + ' statt ' + liste.length);
-      if (kach().some((b, i) => b.dataset.auto !== liste[i].v)) f.push('Reihenfolge der Autos');
+      if (kach().some((b, i) => b.dataset.auto !== erwartet[i].v)) f.push('Reihenfolge der Autos');
       for (const id of ['gt3', 'amggt', 'v5r']) if (!pop.querySelector('button.vf-gk[data-auto="' + id + '"]')) f.push('Auto fehlt: ' + id);
       if (vfHeliErlaubt() && (!pop.querySelector('[data-auto="hubschrauber"]') || !pop.querySelector('[data-auto="rcflug"]'))) f.push('Heli/Flugzeug fehlen im Training');
       for (const b of kach()) {
@@ -182406,7 +183273,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
           if (!rv.ok) f.push(id + '/' + (o.livree || 'orig') + ': Vorschau fehlt ' + vu);
         }
       }
-      for (const id of ['v5r', 'lynx220', 'fmcgt4', 'boxer96', 'carson96', 'vortexgt', 'saxxon', 'gt3', 'amggt', 'kaefer', 'spider', 'caravelle', 'fusca', 'porsche917k', 'ferrari512bb', 'ferrarisf26', 'hubschrauber', 'flugzeug', 'rcflug_p51', 'rcflug_jet', 'rcflug_stunt', 'rcheli_ec135']) {
+      for (const id of ['v5r', 'lynx220', 'fmcgt4', 'boxer96', 'carson96', 'vortexgt', 'saxxon', 'gt3', 'amggt', 'kaefer', 'spider', 'caravelle', 'fusca', 'porsche917k', 'ferrari512bb', 'ferrarisf26', 'bmwm4gt3', 'ferrari296gt3', 'corvettec6r', 'hubschrauber', 'flugzeug', 'rcflug_p51', 'rcflug_jet', 'rcflug_stunt', 'rcheli_ec135']) {
         if (!vfOhneFarbe(id)) f.push(id + ': Einzel-Lackierung sollte ausgeblendet sein');
         if (vfLackOptionen(id).length !== 1) f.push(id + ': Optionen != 1');
       }
@@ -182416,7 +183283,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (origKam === null) localStorage.removeItem(VF_KAMERA_STORE); else localStorage.setItem(VF_KAMERA_STORE, origKam);
       if (origHand && typeof vfHandlingSetzen === 'function') vfHandlingSetzen(origHand);
     }
-    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Bremsnicken vor/runter, 9/9 Hauben, Yaris entfernt, Anisotropie + haubeLod, MC12 AF Corse/Vitaphone, 14 Multi-/22 Einzel-Autos ok' };
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Bremsnicken vor/runter, 9/9 Hauben, Yaris entfernt, Anisotropie + haubeLod, MC12 AF Corse/Vitaphone, 14 Multi-/25 Einzel-Autos ok' };
   });
 
   stAdd('Virtuell v2.0.14: Rallye und Zimmer in den leichten Stufen (nur Kacheln im Bild und von vorn nach hinten, Regal ohne verdeckte Buchflanken)', () => {
@@ -182445,7 +183312,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     const hol = async (O, n) => { const m = await (await fetch(O + n + '.json', { cache: 'no-store' })).json(), b = await (await fetch(O + n + '.bin', { cache: 'no-store' })).arrayBuffer(), X = vfBinEntpacken(m, b); return { m, E: X.ecken, I: X.indizes }; };
     const key = (x, y, z) => (Math.floor(x / Z) + 512) * 1048576 + (Math.floor(y / Z) + 512) * 1024 + Math.floor(z / Z) + 512;
     try {
-      for (const a of ['p992gt3r', 'mc12gt1', 'mustanggt3', 'audirs5']) {
+      for (const a of ['p992gt3r', 'mc12gt1', 'mustanggt3', 'audirs5', 'bmwm4gt3', 'ferrari296gt3', 'corvettec6r']) {
         const O = vfModellPfad(a), V = await hol(O, 'auto'), L = await hol(O, 'auto_perf'); let n = 0, weg = 0;
         const von = (M, T, i) => { const e = T.ecke0 || 0, o = (M.I[T.index0 + i] + e) * 8; return [M.E[o], M.E[o + 1], M.E[o + 2]]; };
         for (const T of L.m.teile) {
@@ -182742,6 +183609,331 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (altLs.str === null) localStorage.removeItem(VF_STRECKE_STORE); else localStorage.setItem(VF_STRECKE_STORE, altLs.str);
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : notes.join('; ') };
+  });
+
+  // v2.0.23: Fahrzeugklassen-Register (alle 57 spielbaren Fahrzeuge / 56 Modellordner + Hubschrauber),
+  // klassengerechtes Gegnerfeld (Gleiche Klasse / Markenpokal / Gemischt), livreeFest-Fix fuer '',
+  // kategorisierte & sortierte Fahrzeugwahl (.vf-gp-kat) inkl. Fokus-Navigation sowie 3 neue GT3-/GT-Autos.
+  stAdd('Virtuell v2.0.23: Fahrzeugklassen, klassengerechtes Gegnerfeld, livreeFest-Fix, kategorisiertes Auto-Popup & 3 neue GT3-Autos', async () => {
+    const f = [];
+    const lies = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+    const merk = {
+      auto: lies(VF_AUTO_STORE), str: lies(VF_STRECKE_STORE), gf: lies(VF_GEGNERFELD_STORE),
+      fm: lies(FAHR_MODUS_STORE), tab: typeof kAktiverTab === 'function' ? kAktiverTab() : '',
+    };
+    try {
+      // 1. Alle Fahrzeuge lueckenlos & ueberschneidungsfrei klassifiziert (33 VF_MODELL_PFADE + 18 Rallye + 6 Luft = 57)
+      const alleIds = Object.keys(VF_MODELL_PFADE)
+        .concat(VF_RALLYE_NUR_AUTOS.map((a) => a.v))
+        .concat(VF_FLUGZEUG_LISTE, VF_HELIKOPTER_LISTE);
+      const gesamtInKlassen = [];
+      for (const k of VF_AUTO_KLASSE_REIHENFOLGE) {
+        if (!VF_AUTO_KLASSEN[k] || !Array.isArray(VF_AUTO_KLASSEN[k].autos)) f.push('Klasse fehlt: ' + k);
+        else gesamtInKlassen.push(...VF_AUTO_KLASSEN[k].autos);
+      }
+      if (new Set(gesamtInKlassen).size !== gesamtInKlassen.length) f.push('Doppelte Eintraege in VF_AUTO_KLASSEN');
+      for (const id of alleIds) {
+        const kl = vfAutoKlasse(id);
+        if (!kl || !VF_AUTO_KLASSEN[kl]) f.push('Unklassifiziert: ' + id);
+      }
+      if (vfAutoKlasse('formel26') !== 'f1' || vfAutoKlasse('ferrarisf26') !== 'f1') f.push('F1-Klasse falsch');
+      for (const id of ['p992gt3r', 'mustanggt3', 'bmwm4gt3', 'ferrari296gt3', 'corvettec6r', 'audirs5', 'mc12gt1', 'amggt', 'gt3', 'v5r', 'archerr9', 'boxer96', 'carson96']) {
+        if (vfAutoKlasse(id) !== 'gt3') f.push('GT3-Klasse falsch fuer ' + id + ': ' + vfAutoKlasse(id));
+      }
+      if (vfAutoKlasse('kongei') !== 'supercar' || vfAutoKlasse('spider') !== 'supercar') f.push('Supercar-Klasse falsch');
+      if (vfAutoKlasse('porsche917k') !== 'classic_race' || vfAutoKlasse('fmcgt4') !== 'classic_race') f.push('Classic-Race-Klasse falsch');
+      if (vfAutoKlasse('kaefer') !== 'classic_fun' || vfAutoKlasse('caravelle') !== 'classic_fun') f.push('Classic-Fun-Klasse falsch');
+      if (vfAutoKlasse('rally_quattro') !== 'rally' || vfAutoKlasse('fmccentre04') !== 'rally' || vfAutoKlasse('saxxon') !== 'rally') f.push('Rally-Klasse falsch');
+      if (vfAutoKlasse('rcflug_p51') !== 'flug' || vfAutoKlasse('hubschrauber') !== 'flug') f.push('Flug-Klasse falsch');
+
+      // 2. vfNpcGegnerPlan: klasse / marken / gemischt ueber F1, GT3, Rally, Classic, Supercar + Determinismus
+      const pF1 = vfNpcGegnerPlan('formel26', 'papaya', 4, 'klasse', vfZufall(101));
+      if (pF1.length !== 4 || pF1.some((x) => vfAutoKlasse(x.auto) !== 'f1')) f.push('F1-Feld nicht rein F1: ' + JSON.stringify(pF1));
+      if (pF1.some((x) => x.auto === 'formel26' && x.livree === 'papaya')) f.push('F1-Feld dupliziert Spieler-Kombi');
+      if (!pF1.some((x) => x.auto === 'formel26' && x.livree === '')) f.push('F1-Feld laesst Grundlackierung aus');
+      if (!pF1.some((x) => x.auto === 'ferrarisf26')) f.push('F1-Feld ohne Ferrari SF-26');
+      if (new Set(pF1.map((x) => x.auto + ':' + x.livree)).size !== 4) f.push('F1-Feld nicht eindeutig');
+
+      const pGt3 = vfNpcGegnerPlan('bmwm4gt3', '', 8, 'klasse', vfZufall(202));
+      if (pGt3.length !== 8 || pGt3.some((x) => vfAutoKlasse(x.auto) !== 'gt3')) f.push('GT3-Feld nicht rein GT3');
+      if (pGt3.some((x) => x.auto === 'bmwm4gt3')) f.push('GT3-Feld dupliziert bmwm4gt3 trotz Alternativen');
+      if (new Set(pGt3.map((x) => x.auto)).size !== 8) f.push('GT3-Feld wiederholt Modelle unnoetig');
+
+      const pRalB = vfNpcGegnerPlan('rally_quattro', '', 3, 'klasse', vfZufall(303));
+      if (pRalB.length !== 3 || pRalB.some((x) => vfAutoRallyeUnterklasse(x.auto) !== 'groupB')) f.push('Rally-Gruppe-B-Feld falsch: ' + JSON.stringify(pRalB));
+      if (pRalB.some((x) => x.auto === 'rally_quattro')) f.push('Rally-Gruppe-B dupliziert Spielerauto');
+
+      const pRalFwd = vfNpcGegnerPlan('rally_mini', '', 2, 'klasse', vfZufall(304));
+      if (pRalFwd.some((x) => vfAutoRallyeUnterklasse(x.auto) !== 'histFwd')) f.push('Rally-FWD-Feld falsch');
+
+      const pClR = vfNpcGegnerPlan('porsche917k', '', 4, 'klasse', vfZufall(404));
+      if (pClR.some((x) => vfAutoKlasse(x.auto) !== 'classic_race')) f.push('Classic-Race-Feld falsch');
+
+      const pClF = vfNpcGegnerPlan('kaefer', '', 2, 'klasse', vfZufall(405));
+      if (pClF.some((x) => vfAutoKlasse(x.auto) !== 'classic_fun') || pClF.some((x) => x.auto === 'kaefer')) f.push('Classic-Fun-Feld falsch');
+
+      const pSup = vfNpcGegnerPlan('kongei', 'furia', 6, 'klasse', vfZufall(505));
+      if (pSup.some((x) => vfAutoKlasse(x.auto) !== 'supercar') || pSup.some((x) => x.auto === 'kongei' && x.livree === 'furia')) f.push('Supercar-Feld falsch');
+
+      const pMark = vfNpcGegnerPlan('p992gt3r', 'loewe', 3, 'marken', vfZufall(606));
+      if (pMark.some((x) => x.auto !== 'p992gt3r' || x.livree === 'loewe') || new Set(pMark.map((x) => x.livree)).size !== 3) {
+        f.push('Markenpokal p992gt3r falsch: ' + JSON.stringify(pMark));
+      }
+      const pMark1 = vfNpcGegnerPlan('bmwm4gt3', '', 3, 'marken', vfZufall(607));
+      if (pMark1.some((x) => x.auto !== 'bmwm4gt3' || x.livree !== '')) f.push('Markenpokal Einzel-Lackierung falsch');
+
+      const pMix = vfNpcGegnerPlan('formel26', 'papaya', 14, 'gemischt', vfZufall(707));
+      if (pMix.length !== 14 || pMix.some((x) => vfAutoKlasse(x.auto) === 'flug')) f.push('Gemischt enthaelt Flugzeuge');
+      if (new Set(pMix.map((x) => vfAutoKlasse(x.auto))).size < 3) f.push('Gemischt hat zu wenig Klassenvielfalt');
+      if (pMix.some((x) => x.auto === 'formel26' && x.livree === 'papaya')) f.push('Gemischt dupliziert Spieler-Kombi');
+
+      // Determinismus (Studienmodus) & VF_NPC_POOL erhalten
+      if (VF_NPC_POOL.length < 20) f.push('VF_NPC_POOL geschrumpft: ' + VF_NPC_POOL.length);
+      const detA = JSON.stringify(vfNpcGegnerPlan('v5r', '', 6, 'klasse', vfZufall(vfStudieSeed())));
+      const detB = JSON.stringify(vfNpcGegnerPlan('v5r', '', 6, 'klasse', vfZufall(vfStudieSeed())));
+      if (detA !== detB) f.push('vfNpcGegnerPlan nicht deterministisch');
+
+      // 3. livreeFest-Fix fuer '' + Online-NPC Modellindex >= 32 (corvettec6r)
+      const startSrc = String(vfNpcStarten);
+      if (startSrc.indexOf('if (npc.livree) npc.modell.livreeFest') >= 0) f.push('vfNpcStarten hat noch den livreeFest-Guard');
+      if (startSrc.indexOf('npc.modell.livreeFest = typeof npc.livree') < 0) f.push('vfNpcStarten setzt livreeFest nicht unbedingt');
+      const idxC6 = eoNpcModelle(true).indexOf('corvettec6r');
+      if (!(idxC6 >= 32)) f.push('corvettec6r Modellindex unerwartet: ' + idxC6);
+      const pktC6 = eoNpcLesen(eoNpcInfoPaket({ nr: 4, virt: true, farbe: '#e6c229', modell: idxC6, lv: 0, name: '' }, 5000));
+      if (!pktC6 || pktC6.modell !== idxC6) f.push('Online-NPC Modellindex >= 32 kaputt: ' + JSON.stringify(pktC6));
+
+      // 4. Gegnerfeld-Zeile in Garage & Optionen > Virtuelle NPCs + Persistenz
+      localStorage.removeItem(VF_GEGNERFELD_STORE);
+      if (vfGegnerfeldModus() !== 'klasse') f.push('Gegnerfeld-Standard != klasse');
+      if (typeof fahrModusSetzen === 'function') fahrModusSetzen('virtuell');
+      localStorage.setItem(VF_STRECKE_STORE, '');
+      localStorage.setItem(VF_AUTO_STORE, 'kaefer');
+      vfGarageZeigen();
+      const gfRow = $('vg-optionen') && $('vg-optionen').querySelector('[data-feld="npc-gegnerfeld"]');
+      if (!gfRow) f.push('Garage ohne Gegnerfeld-Zeile');
+      else {
+        gfRow.querySelector('[data-d="1"]').click();
+        if (vfGegnerfeldModus() !== 'marken') f.push('Gegnerfeld schaltet nicht auf marken: ' + vfGegnerfeldModus());
+        $('vg-optionen').querySelector('[data-feld="npc-gegnerfeld"] [data-d="1"]').click();
+        if (vfGegnerfeldModus() !== 'gemischt') f.push('Gegnerfeld schaltet nicht auf gemischt: ' + vfGegnerfeldModus());
+      }
+
+      // 5. Kategorisiertes & sortiertes Auto-Popup + .vf-gp-kat Badges + vfWahlFokus ueber Kopfzeilen
+      vfAutoPopupOeffnen();
+      const pop = $('vf-auto-popup');
+      const hdrs = pop ? [...pop.querySelectorAll('.vf-gp-kat')] : [];
+      const sollKats = VF_AUTO_KLASSE_REIHENFOLGE.filter((k) => k !== 'flug' || vfHeliErlaubt());
+      if (hdrs.map((h) => h.dataset.kat).join(',') !== sollKats.join(',')) {
+        f.push('Kategorien-Reihenfolge: ' + hdrs.map((h) => h.dataset.kat).join(',') + ' statt ' + sollKats.join(','));
+      }
+      for (const h of hdrs) {
+        const kid = h.dataset.kat;
+        const nKat = pop.querySelectorAll('button.vf-gk[data-klasse="' + kid + '"]').length;
+        const badge = h.querySelector('.vf-gp-kat-zahl');
+        const titel = h.querySelector('.vf-gp-kat-titel');
+        if (!titel || !titel.textContent.trim()) f.push('Kategorie ohne Titel: ' + kid);
+        if (!badge || Number(badge.textContent.trim()) !== nKat) f.push('Badge fuer ' + kid + ': ' + (badge ? badge.textContent : 'fehlt') + ' vs ' + nKat);
+      }
+      // Fokus auf kaefer (nach mehreren .vf-gp-kat Kopfzeilen) muss exakt die kaefer-Kachel in menuNavRows treffen
+      if (typeof menuNavRows === 'function') {
+        const aktRow = menuNavRows()[menuNavIndex];
+        if (!aktRow || !aktRow.el || aktRow.el.dataset.auto !== 'kaefer') {
+          f.push('vfWahlFokus trifft kaefer nicht: ' + (aktRow && aktRow.el ? aktRow.el.dataset.auto : 'null'));
+        }
+      }
+      vfAutoPopupZu();
+
+      // Rallye-Unterklassen im Auto-Popup
+      localStorage.setItem(VF_STRECKE_STORE, 'rallye');
+      vfAutoPopupOeffnen();
+      const rHdrs = [...pop.querySelectorAll('.vf-gp-kat')].map((h) => h.dataset.kat);
+      if (rHdrs.join(',') !== 'groupB,groupA,histRwd,histFwd') f.push('Rallye-Unterklassen im Popup: ' + rHdrs.join(','));
+      vfAutoPopupZu();
+      localStorage.setItem(VF_STRECKE_STORE, '');
+
+      // 6. 3 neue GT3-/GT-Autos: Metadaten, Motor & Federung
+      const neuGt3 = [['bmwm4gt3', 'm4gt3'], ['ferrari296gt3', 'f296gt3'], ['corvettec6r', 'c6r']];
+      for (const [id, mot] of neuGt3) {
+        if (!VF_MODELL_PFADE[id]) f.push('VF_MODELL_PFADE fehlt: ' + id);
+        if (vfMotorVon(id) !== mot) f.push('Motor falsch fuer ' + id + ': ' + vfMotorVon(id));
+        if (!VF_LP_AUTOS[id]) f.push('VF_LP_AUTOS fehlt: ' + id);
+        const w = vfLpWagen(id);
+        if (!w || !(w.kW >= 400) || !(w.kV >= 150000)) f.push('vfLpWagen ungueltig fuer ' + id);
+        const aj = await (await fetch(vfModellPfad(id) + 'auto.json', { cache: 'no-store' })).json();
+        if (!aj || aj.kennung !== id || !aj.physik || !aj.physik.feder || !(aj.physik.feder.vorn.k >= 200000) || !(aj.physik.feder.vorn.stab > 0)) {
+          f.push('auto.json/Federung ungueltig fuer ' + id);
+        }
+      }
+
+      // 7. i18n EN & ES vollstaendig vorhanden
+      for (const k of ['GT3 / GT / DTM', 'Formel 1', 'Supercars & Sportwagen', 'Historische Rennwagen', 'Klassiker & Straßenwagen', 'Rallye', 'RC Flugzeuge & Helikopter', 'Gegnerfeld', 'Gleiche Klasse', 'Markenpokal', 'Gemischt']) {
+        if (!I18N_EN[k] || !I18N_ES[k]) f.push('i18n fehlt: ' + k);
+      }
+    } catch (e) { f.push(String(e && e.stack || e).slice(0, 240)); }
+    finally {
+      try { vfAutoPopupZu(); } catch (e) { /* egal */ }
+      try {
+        if (merk.auto === null) localStorage.removeItem(VF_AUTO_STORE); else localStorage.setItem(VF_AUTO_STORE, merk.auto);
+        if (merk.str === null) localStorage.removeItem(VF_STRECKE_STORE); else localStorage.setItem(VF_STRECKE_STORE, merk.str);
+        if (merk.gf === null) localStorage.removeItem(VF_GEGNERFELD_STORE); else localStorage.setItem(VF_GEGNERFELD_STORE, merk.gf);
+        if (merk.fm === null) localStorage.removeItem(FAHR_MODUS_STORE); else localStorage.setItem(FAHR_MODUS_STORE, merk.fm);
+        if (merk.tab && typeof showTab === 'function') showTab(merk.tab);
+        vfGarageNeu();
+      } catch (e) { /* egal */ }
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : '57 Fahrzeuge klassifiziert, Gegnerfeld klasse/marken/gemischt, livreeFest="", Popup-Kategorien + Fokus, 3 neue GT3 ok' };
+  });
+
+  stAdd('v2.0.24 KI P0/P1, Innenraum-Kamera, Live-Spiegel, Flug-Cockpits & Quest 3S VR', async () => {
+    const f = [];
+    const altWeather = typeof weather !== 'undefined' ? weather : 'clear';
+    const altGel = VF.gel;
+    const altKam = VF.kamera;
+    try {
+      // 1. KI P0: Klassenprofile & Spreizung
+      if (typeof VF_NPC_KLASSE_PROFIL !== 'object' || typeof vfNpcKlasseProfil !== 'function') {
+        f.push('VF_NPC_KLASSE_PROFIL / vfNpcKlasseProfil fehlt');
+      } else {
+        const pf1 = vfNpcKlasseProfil({ auto: 'formel26' });
+        const pgt = vfNpcKlasseProfil({ auto: 'bmwm4gt3' });
+        const pcf = vfNpcKlasseProfil({ auto: 'kaefer' });
+        if (!(pf1.tempoF > pgt.tempoF && pgt.tempoF > pcf.tempoF)) {
+          f.push('tempoF-Reihenfolge falsch: ' + [pf1.tempoF, pgt.tempoF, pcf.tempoF].join('/'));
+        }
+        if (!(pf1.querF > pgt.querF && pgt.querF > pcf.querF)) {
+          f.push('querF-Reihenfolge falsch: ' + [pf1.querF, pgt.querF, pcf.querF].join('/'));
+        }
+        if (!(pf1.aeroK > pgt.aeroK && pgt.aeroK > pcf.aeroK)) {
+          f.push('aeroK-Reihenfolge falsch: ' + [pf1.aeroK, pgt.aeroK, pcf.aeroK].join('/'));
+        }
+      }
+
+      // 2. KI P0/P1: Bahn-Cache inkl. Regen, Steigung & vfNpcKiInfo
+      const nPts = 60, R = 45;
+      const pts = [], nrm = [];
+      for (let i = 0; i < nPts; i++) {
+        const a = (i / nPts) * Math.PI * 2;
+        pts.push({ x: Math.cos(a) * R, y: Math.sin(a) * R });
+        nrm.push({ x: Math.cos(a), y: Math.sin(a) });
+      }
+      const mockNpc = { auto: 'bmwm4gt3', offset: 0, s: 0, idx: 0, h: 0, qIst: 0, vy: 0, r: 0, linieVar: 0, versatz: 0, duell: { modus: 'frei' } };
+      if (typeof weather !== 'undefined') weather = 'clear';
+      VF.gel = null;
+      const bDry = vfNpcBahn(mockNpc, pts, nrm);
+      if (!bDry || !bDry.v || !bDry.v.length || bDry.klKey !== 'gt3' || bDry.regen !== false || bDry.hatGel !== false) {
+        f.push('vfNpcBahn Trocken-Cache ungueltig');
+      }
+      const info = typeof vfNpcKiInfo === 'function' ? vfNpcKiInfo(mockNpc) : null;
+      if (!info || info.klasse !== 'gt3' || !info.hasBahn || !info.duell || info.duell.modus !== 'frei') {
+        f.push('vfNpcKiInfo unvollstaendig');
+      }
+      if (typeof weather !== 'undefined') weather = 'rain';
+      const bRain = vfNpcBahn(mockNpc, pts, nrm);
+      if (!bRain || bRain.regen !== true || !(bRain.v[0] < bDry.v[0])) {
+        f.push('vfNpcBahn Regen-Dämpfung fehlt');
+      }
+      // Regen-Linie abseits des trockenen Scheitelpunkts in Kurven (realistische Bahnbreite + tangenzial ausgerichtet)
+      const I = vfNpcIdeallinie(pts, nrm);
+      const randTest = Math.max(1.2, vfHalbW() - VF_AUTO.B * 0.55 - 0.25);
+      const mockCurve = { auto: 'bmwm4gt3', offset: 0, s: 0, idx: 0, h: 180, qIst: I.q[0], vy: 0, r: 0, linieVar: 0, versatz: 0, duell: { modus: 'frei' } };
+      if (typeof weather !== 'undefined') weather = 'clear';
+      const steerDry = vfNpcLenkLinie(mockCurve, I, bDry, 5, 1, 80, randTest, 2.7, 0);
+      if (typeof weather !== 'undefined') weather = 'rain';
+      const steerRain = vfNpcLenkLinie(mockCurve, I, bRain, 5, 1, 80, randTest, 2.7, 0);
+      if (!(Number.isFinite(steerDry) && Number.isFinite(steerRain) && Math.abs(steerRain - steerDry) > 1e-3)) {
+        f.push('Regenlinie ohne Versatz in Kurve: dry=' + steerDry + ' rain=' + steerRain);
+      }
+
+      // 3. Innenraum-Kamera, Lenkrad-Drehrichtung & Teil-Metadaten
+      const ckKam = VF_KAMERAS.find((k) => k.id === 'cockpit');
+      if (!ckKam || ckKam.name !== 'Innenraum') f.push('VF_KAMERAS cockpit fehlt oder falsch benannt');
+      if (!vfSitzMoeglich('cockpit')) f.push('vfSitzMoeglich(cockpit) muss true sein');
+      if (vfDrehArt('cockpit') !== 'umsehen') f.push('vfDrehArt(cockpit) != umsehen');
+      const mRot = vfRz(0.4);
+      const topX = mRot[4]; // Spalte 1, Zeile 0 = x von Rz(0.4) * [0, 1, 0]
+      if (!(topX < -0.35)) f.push('vfRz(+0.4) dreht 12-Uhr nicht nach rechts (-X): x=' + topX);
+      const tSw = vfTeilMeta({ name: 'SW_TEST' }, { lenkrad: { teile: ['SW_TEST'] }, cockpitAusblenden: ['HELM_TEST'] });
+      const tDr = vfTeilMeta({ name: 'HELM_TEST' }, { lenkrad: { teile: ['SW_TEST'] }, cockpitAusblenden: ['HELM_TEST'] });
+      const tFr = vfTeilMeta({ name: 'Fahrer' }, {});
+      if (!tSw._lenkrad || !tDr._fahrer || !tFr._fahrer) f.push('vfTeilMeta _lenkrad/_fahrer Tagging defekt');
+
+      // 4. Live-Spiegel-FBOs ohne GL-Fehler
+      const testCanvas = document.createElement('canvas');
+      testCanvas.width = 64; testCanvas.height = 64;
+      const tgl = testCanvas.getContext('webgl', { preserveDrawingBuffer: true });
+      if (tgl && typeof vfCockpitSpiegelInit === 'function' && typeof vfCockpitSpiegelWeg === 'function') {
+        const altCS = VF.ckSpiegel;
+        VF.ckSpiegel = null;
+        try {
+          const cs = vfCockpitSpiegelInit(tgl);
+          const glErr = tgl.getError();
+          if (!cs || !cs.slots || !cs.slots.L || !cs.slots.R || !cs.slots.M || !cs.slots.L.ok || !cs.slots.R.ok || !cs.slots.M.ok) {
+            f.push('vfCockpitSpiegelInit Slots unvollstaendig');
+          }
+          if (glErr !== 0) f.push('WebGL Fehler bei Cockpit-Spiegel-FBOs: ' + glErr);
+        } finally {
+          vfCockpitSpiegelWeg(tgl);
+          VF.ckSpiegel = altCS;
+        }
+      }
+
+      // 5. Quest 3S VR Touch vs Bluetooth-Gamepad Koexistenz
+      if (typeof vfVrEingabe === 'function') {
+        const vrMock = {
+          session: { inputSources: [{ handedness: 'left', gamepad: { axes: [0, 0], buttons: [{ value: 0, pressed: false }] } }] },
+          knopfAlt: { a: false, b: false, x: false, y: false, btView: false, btY: false, btR3: false },
+          touchAktivAt: performance.now() - 3000,
+          hadController: true,
+          hbAktiv: false,
+        };
+        vfVrEingabe(vrMock, 0.016);
+        if (vrMock.hadController !== false) f.push('vfVrEingabe gibt ruhenden Touch-Controller nicht nach 2s frei');
+      } else {
+        f.push('vfVrEingabe fehlt');
+      }
+
+      // 6. i18n & Cockpit-Assets Stichprobe
+      if (I18N_EN['Innenraum'] !== 'Cockpit' || I18N_ES['Innenraum'] !== 'Cabina') f.push('i18n Innenraum fehlt');
+      for (const p of [
+        'img/autos/vr_cockpit_atlas.webp',
+        'img/autos/vr_aircraft_cockpit_atlas.webp',
+        'img/autos/bmwm4gt3/cockpit.json',
+        'img/autos/v5r/cockpit.json',
+        'img/autos/rcflug_p51/cockpit.json',
+        'img/autos/rcheli_ec135/cockpit.json',
+        'img/autos/formel26/cockpit.json',
+        'img/autos/rally_quattro/cockpit.json',
+      ]) {
+        const res = await fetch(p, { cache: 'no-store' });
+        if (!res.ok) f.push('Asset fehlt (' + res.status + '): ' + p);
+      }
+
+      // 7. Direkt-/Touch-Regler bleiben innerhalb der 216px-Innenbox
+      const si = document.getElementById('stick-inner'), ti = document.getElementById('throttle-inner');
+      if (si && ti && typeof setStick === 'function' && typeof setThrottle === 'function') {
+        try {
+          setStick(1.5, 0);
+          const sMax = parseFloat(si.style.left);
+          setStick(-1.5, 0);
+          const sMin = parseFloat(si.style.left);
+          if (!(sMin >= 0 && sMax <= 146)) f.push('stick-inner ausserhalb [0,146]: ' + sMin + '..' + sMax);
+          setThrottle(1.5);
+          const tMax = parseFloat(ti.style.top);
+          setThrottle(-1.5);
+          const tMin = parseFloat(ti.style.top);
+          if (!(tMin >= 0 && tMax <= 182)) f.push('throttle-inner ausserhalb [0,182]: ' + tMin + '..' + tMax);
+        } finally {
+          setStick(0, 0);
+          setThrottle(0);
+        }
+      }
+    } catch (e) { f.push(String(e && e.stack || e).slice(0, 240)); }
+    finally {
+      if (typeof weather !== 'undefined') weather = altWeather;
+      VF.gel = altGel;
+      VF.kamera = altKam;
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'KI P0/P1, Innenraum-Kamera, Lenkrad-Vorzeichen, Spiegel-FBOs, Quest 3S Touch/BT & Cockpit-Assets ok' };
   });
   // ============================== HOME ==============================
   // Der Schirm beim Laden, erreichbar ueber das Logo. Die Zahl der Einstellungen wird
@@ -187658,7 +188850,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     const istFlug = info.m === 'v' && ((typeof vfIstFlugzeugId === 'function' && vfIstFlugzeugId(info.a))
       || (typeof VF_FLUGZEUG !== 'undefined' && info.a === VF_FLUGZEUG));
     g.auto = (istHeli || istFlug) ? info.a
-      : (info.m === 'v' && typeof VF_MODELL_PFADE !== 'undefined' && VF_MODELL_PFADE[info.a] ? info.a : 'v5r');
+      : (info.m === 'v' && ((typeof VF_MODELL_PFADE !== 'undefined' && VF_MODELL_PFADE[info.a]) || (typeof VF_RALLYE_MODELL_PFADE !== 'undefined' && VF_RALLYE_MODELL_PFADE[info.a])) ? info.a : 'v5r');
     g.lack = info.m === 'v' ? (info.l || '') : '';
     g.livree = info.m === 'v' && !istHeli && !istFlug && typeof VF_LIVREES !== 'undefined'
       && (VF_LIVREES[g.auto] || []).some(([x]) => x === info.lv) ? info.lv : '';
@@ -187672,7 +188864,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       || (typeof VF_FLUGZEUG !== 'undefined' && auto === VF_FLUGZEUG);
     const pfad = istFlugPfad
       ? (typeof vfModellPfad === 'function' ? vfModellPfad(auto) : (VF_FLUG_PFADE[auto] || 'img/autos/rcflug/'))
-      : (VF_MODELL_PFADE[auto] || VF_MODELL_PFADE.v5r);
+      : (VF_MODELL_PFADE[auto] || (typeof VF_RALLYE_MODELL_PFADE !== 'undefined' && VF_RALLYE_MODELL_PFADE[auto]) || VF_MODELL_PFADE.v5r);
     let e = imModelle[auto];
     if (e && e.gl !== gl) { delete imModelle[auto]; e = null; }
     if (!e) {
@@ -193073,9 +194265,10 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     if (art === 0) return { art, ts, orte: [a, b, c].map(eoNpcOrtLesen).filter(Boolean) };
     if (art === 1) {
       const nrHi = (Math.floor(a / 274877906944) % 2) ? 8 : 0;
+      const mHi = Math.floor(a / 549755813888) % 8;
       const lv = Math.floor(a / 8589934592) % 32;
       return { art, ts, nr: (a % 8) + nrHi, farbe: '#' + (Math.floor(a / 8) % 16777216).toString(16).padStart(6, '0'),
-               modell: Math.floor(a / 134217728) % 32, virt: !!(Math.floor(a / 4294967296) % 2), lv, name: eoNpcNameLesen(b, c) };
+               modell: (Math.floor(a / 134217728) % 32) + mHi * 32, virt: !!(Math.floor(a / 4294967296) % 2), lv, name: eoNpcNameLesen(b, c) };
     }
     if (art === 2) {
       const nrHi = (Math.floor(a / 32768) % 2) ? 8 : 0;
@@ -193084,7 +194277,11 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     return null;
   }
   function eoNpcModelle(virt) {
-    if (virt) return typeof VF_MODELL_PFADE !== 'undefined' ? Object.keys(VF_MODELL_PFADE) : [];
+    if (virt) {
+      const basis = typeof VF_MODELL_PFADE !== 'undefined' ? Object.keys(VF_MODELL_PFADE) : [];
+      const rally = typeof VF_RALLYE_MODELL_PFADE !== 'undefined' ? Object.keys(VF_RALLYE_MODELL_PFADE) : [];
+      return rally.length ? basis.concat(rally) : basis;
+    }
     return typeof CAR_MODELLE !== 'undefined' ? CAR_MODELLE.map((m) => m.id) : [];
   }
 
@@ -193121,7 +194318,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
           const s = IB.bogen[j] + f * (IB.bogen[j + 1] - IB.bogen[j]);
           const m = eoNpcVirtRunden(k, c.weg || 0, L, jetzt), runde = m.n;
           const lvListe = typeof VF_LIVREES !== 'undefined' && VF_LIVREES[c.auto] ? VF_LIVREES[c.auto] : null;
-          const lvId = c.livree || (c.modell && typeof c.modell.livreeFest === 'string' ? c.modell.livreeFest : '');
+          const lvId = typeof c.livree === 'string' ? c.livree : (c.modell && typeof c.modell.livreeFest === 'string' ? c.modell.livreeFest : '');
           const lvIdx = lvListe && lvId ? (lvListe.findIndex((x) => (Array.isArray(x) ? x[0] : x && x.id) === lvId) + 1) : 0;
           // Der Name ist das Modell (steht beim Empfaenger in seiner Liste). Namen von Drivataren gehen NICHT raus: das sind Personen.
           out.push({ nr: k & 15, virt: true, v: s / IB.runde, q: (c.x - p.x - dx * f) * N.x + (c.y - p.y - dy * f) * N.y, runde, steht: !(c.kmh > 0.5),
@@ -193148,8 +194345,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   function eoNpcInfoPaket(x, ts) {
     const nm = eoNpcNamePacken(x.name), rgb = parseInt(String(x.farbe || '').slice(1, 7), 16) || 0;
     const nr = (x.nr | 0) & 15, lv = Math.max(0, Math.min(31, x.lv | 0));
-    return eoNpcPaket(1, ts, (nr & 7) + 8 * rgb + 134217728 * Math.min(31, x.modell) + 4294967296 * (x.virt ? 1 : 0)
-      + 8589934592 * lv + (nr >= 8 ? 274877906944 : 0), nm[0], nm[1]);
+    const mIdx = Math.max(0, Math.min(255, x.modell | 0));
+    return eoNpcPaket(1, ts, (nr & 7) + 8 * rgb + 134217728 * (mIdx & 31) + 4294967296 * (x.virt ? 1 : 0)
+      + 8589934592 * lv + (nr >= 8 ? 274877906944 : 0) + 549755813888 * ((mIdx >> 5) & 7), nm[0], nm[1]);
   }
   function eoNpcZeitPaket(x, ts) {
     const r = (z) => Math.max(0, Math.min(1048575, Math.round(z || 0)));
@@ -193261,7 +194459,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     if (d.art === 1) {
       e.name = d.name; e.farbe = d.farbe;
       const m = eoNpcModelle(d.virt)[d.modell] || '';
-      e.auto = d.virt ? m : (typeof VF_MODELL_PFADE !== 'undefined' && VF_MODELL_PFADE[m] ? m : '');
+      e.auto = d.virt ? m : (((typeof VF_MODELL_PFADE !== 'undefined' && VF_MODELL_PFADE[m]) || (typeof VF_RALLYE_MODELL_PFADE !== 'undefined' && VF_RALLYE_MODELL_PFADE[m])) ? m : '');
       e.modell = typeof carModellWert === 'function' ? carModellWert(m) : '';
       const lvL = e.auto && typeof VF_LIVREES !== 'undefined' ? VF_LIVREES[e.auto] : null;
       const lvE = lvL && d.lv > 0 && lvL[d.lv - 1];

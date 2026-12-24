@@ -1,0 +1,163 @@
+{
+ "version": 2,
+ "style": "native_upgrade",
+ "atlas": "img/autos/vr_cockpit_atlas.webp",
+ "atlas_n": "img/autos/vr_cockpit_atlas_n.webp",
+ "vr_eye": [
+  -0.29,
+  0.72,
+  -0.16
+ ],
+ "hide_old_interior": true,
+ "ecken": 3435,
+ "indizes": 10170,
+ "indexAb": 109920,
+ "schritt": 32,
+ "teile": [
+  {
+   "name": "INT_NAT_SteerWheel",
+   "gruppe": "lenkrad",
+   "rolle": "cockpit",
+   "ecke0": 0,
+   "ecken": 788,
+   "index0": 0,
+   "indizes": 3276,
+   "rough": 0.78,
+   "metal": 0.18
+  },
+  {
+   "name": "INT_LOLA_Tub",
+   "gruppe": "cockpit",
+   "rolle": "cockpit",
+   "ecke0": 788,
+   "ecken": 320,
+   "index0": 3276,
+   "indizes": 912,
+   "rough": 0.34,
+   "metal": 0.82
+  },
+  {
+   "name": "INT_LOLA_Dash",
+   "gruppe": "cockpit",
+   "rolle": "cockpit",
+   "ecke0": 1108,
+   "ecken": 192,
+   "index0": 4188,
+   "indizes": 648,
+   "rough": 0.84,
+   "metal": 0.06
+  },
+  {
+   "name": "INT_LOLA_Smiths",
+   "gruppe": "cockpit",
+   "rolle": "cockpit_emissive",
+   "ecke0": 1300,
+   "ecken": 48,
+   "index0": 4836,
+   "indizes": 72,
+   "rough": 0.18,
+   "metal": 0.05
+  },
+  {
+   "name": "INT_LOLA_Seat",
+   "gruppe": "cockpit",
+   "rolle": "cockpit",
+   "ecke0": 1348,
+   "ecken": 1575,
+   "index0": 4908,
+   "indizes": 4056,
+   "rough": 0.76,
+   "metal": 0.04
+  },
+  {
+   "name": "INT_LOLA_Harness",
+   "gruppe": "cockpit",
+   "rolle": "cockpit",
+   "ecke0": 2923,
+   "ecken": 192,
+   "index0": 8964,
+   "indizes": 288,
+   "rough": 0.84,
+   "metal": 0.1
+  },
+  {
+   "name": "INT_LOLA_Ctrl",
+   "gruppe": "cockpit",
+   "rolle": "cockpit",
+   "ecke0": 3115,
+   "ecken": 308,
+   "index0": 9252,
+   "indizes": 900,
+   "rough": 0.28,
+   "metal": 0.84
+  },
+  {
+   "name": "NAT_Spiegel_L",
+   "gruppe": "fest",
+   "rolle": "spiegel_l",
+   "ecke0": 3423,
+   "ecken": 4,
+   "index0": 10152,
+   "indizes": 6,
+   "rough": 0.05,
+   "metal": 0.9
+  },
+  {
+   "name": "NAT_Spiegel_R",
+   "gruppe": "fest",
+   "rolle": "spiegel_r",
+   "ecke0": 3427,
+   "ecken": 4,
+   "index0": 10158,
+   "indizes": 6,
+   "rough": 0.05,
+   "metal": 0.9
+  },
+  {
+   "name": "NAT_Spiegel_M",
+   "gruppe": "fest",
+   "rolle": "spiegel_m",
+   "ecke0": 3431,
+   "ecken": 4,
+   "index0": 10164,
+   "indizes": 6,
+   "rough": 0.05,
+   "metal": 0.9
+  }
+ ],
+ "lenkrad": {
+  "pivot": [
+   -0.29,
+   0.54,
+   0.26
+  ],
+  "tilt_deg": 16.0,
+  "faktor": 2.6
+ },
+ "spiegel": {
+  "L": {
+   "pos": [
+    0.698,
+    0.571,
+    -2.155
+   ],
+   "yaw": 14.0
+  },
+  "R": {
+   "pos": [
+    -0.702,
+    0.573,
+    -2.153
+   ],
+   "yaw": -14.0
+  },
+  "M": {
+   "pos": [
+    0.0,
+    1.21,
+    -2.045
+   ],
+   "yaw": 0.0
+  }
+ }
+}

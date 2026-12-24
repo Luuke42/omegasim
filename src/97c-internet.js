@@ -2627,7 +2627,7 @@
     const istFlug = info.m === 'v' && ((typeof vfIstFlugzeugId === 'function' && vfIstFlugzeugId(info.a))
       || (typeof VF_FLUGZEUG !== 'undefined' && info.a === VF_FLUGZEUG));
     g.auto = (istHeli || istFlug) ? info.a
-      : (info.m === 'v' && typeof VF_MODELL_PFADE !== 'undefined' && VF_MODELL_PFADE[info.a] ? info.a : 'v5r');
+      : (info.m === 'v' && ((typeof VF_MODELL_PFADE !== 'undefined' && VF_MODELL_PFADE[info.a]) || (typeof VF_RALLYE_MODELL_PFADE !== 'undefined' && VF_RALLYE_MODELL_PFADE[info.a])) ? info.a : 'v5r');
     g.lack = info.m === 'v' ? (info.l || '') : '';
     g.livree = info.m === 'v' && !istHeli && !istFlug && typeof VF_LIVREES !== 'undefined'
       && (VF_LIVREES[g.auto] || []).some(([x]) => x === info.lv) ? info.lv : '';
@@ -2641,7 +2641,7 @@
       || (typeof VF_FLUGZEUG !== 'undefined' && auto === VF_FLUGZEUG);
     const pfad = istFlugPfad
       ? (typeof vfModellPfad === 'function' ? vfModellPfad(auto) : (VF_FLUG_PFADE[auto] || 'img/autos/rcflug/'))
-      : (VF_MODELL_PFADE[auto] || VF_MODELL_PFADE.v5r);
+      : (VF_MODELL_PFADE[auto] || (typeof VF_RALLYE_MODELL_PFADE !== 'undefined' && VF_RALLYE_MODELL_PFADE[auto]) || VF_MODELL_PFADE.v5r);
     let e = imModelle[auto];
     if (e && e.gl !== gl) { delete imModelle[auto]; e = null; }
     if (!e) {

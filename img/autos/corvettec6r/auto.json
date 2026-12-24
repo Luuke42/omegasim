@@ -1,0 +1,869 @@
+{
+  "name": "Chevrolet Corvette C6.R (2010, WIP)",
+  "kennung": "corvettec6r",
+  "quelle": "Downloads-Archiv (2010 Chevrolet Corvette C6.R)",
+  "lizenz": "Quelle / Lizenz vor Veröffentlichung prüfen (siehe LIZENZ.txt)",
+  "koordinaten": "m; +x links, +y oben, +z vorn",
+  "schatten": "shadow.png",
+  "lichter": {
+    "front": [
+      [
+        0.55,
+        0.449,
+        1.937,
+        0.14
+      ],
+      [
+        -0.55,
+        0.449,
+        1.937,
+        0.14
+      ]
+    ],
+    "rueck": [
+      [
+        0.556,
+        0.775,
+        -2.211,
+        0.13
+      ],
+      [
+        -0.556,
+        0.775,
+        -2.211,
+        0.13
+      ]
+    ],
+    "brems": [
+      [
+        0.556,
+        0.775,
+        -2.211,
+        0.15
+      ],
+      [
+        -0.556,
+        0.775,
+        -2.211,
+        0.15
+      ]
+    ]
+  },
+  "haube": {
+    "vor": 0.776,
+    "hoch": 1.099
+  },
+  "physik": {
+    "masse": 1245.0,
+    "gefedert": 1145.0,
+    "schwerpunktHoehe": 0.27,
+    "a": 1.36,
+    "b": 1.33,
+    "massenVerteilung": 0.7,
+    "lenkGrad": 42.0,
+    "bremsVorn": 0.56,
+    "cx": 0.45,
+    "stirnflaeche": 1.94,
+    "auftriebVorn": 0.42,
+    "auftriebHinten": 0.5,
+    "fluegelVorn": 0.26,
+    "fluegelHinten": 0.5,
+    "leerlauf": 1100.0,
+    "begrenzer": 7200.0,
+    "feder": {
+      "vorn": {
+        "k": 275000,
+        "druck": 17500,
+        "zug": 26500,
+        "weg": 0.06,
+        "stab": 115000
+      },
+      "hinten": {
+        "k": 295000,
+        "druck": 18500,
+        "zug": 28000,
+        "weg": 0.06,
+        "stab": 88000
+      }
+    },
+    "radstand": 2.685,
+    "vorderachse": 1.2928,
+    "hinterachse": -1.3922,
+    "laenge": 4.51,
+    "breite": 2.0898,
+    "hoehe": 1.3274,
+    "reifen": {
+      "vorn": {
+        "radius": 0.3394,
+        "breite": 0.267,
+        "spur": 1.7446,
+        "bodenfreiheit": 0.05,
+        "mu": 1.3
+      },
+      "hinten": {
+        "radius": 0.3567,
+        "breite": 0.2806,
+        "spur": 1.7313,
+        "bodenfreiheit": 0.05,
+        "mu": 1.3
+      }
+    }
+  },
+  "steckbrief": {
+    "charakter": {
+      "de": "Klassischer GT1/GT2-Langstreckenrenner von 2010 mit langer Haube, niedrigem Schwerpunkt und sattem US-V8-Klang.",
+      "en": "Classic 2010 endurance racer with a long hood, low center of gravity and thunderous V8 sound.",
+      "es": "Clásico coche de resistencia de 2010 con capó largo, centro de gravedad bajo y contundente motor V8."
+    },
+    "motor": {
+      "de": "5,5 / 7,0 l V8 Sauger (ca. 590 PS)",
+      "en": "5.5 / 7.0 L V8 NA (~590 hp)",
+      "es": "5,5 / 7,0 L V8 atmosférico (~590 CV)"
+    }
+  },
+  "ecken": 39656,
+  "indizes": 122679,
+  "indexAb": 1268992,
+  "schritt": 32,
+  "teile": [
+    {
+      "name": "LOD_A_BODY_mm_badges",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "tx_vehicle_exterior_mm_badges.webp",
+      "ecke0": 0,
+      "ecken": 327,
+      "index0": 0,
+      "indizes": 690
+    },
+    {
+      "name": "LOD_A_BODY_mm_chassis",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "tx_vehicle_exterior_mm_chassis.webp",
+      "ecke0": 327,
+      "ecken": 333,
+      "index0": 690,
+      "indizes": 888
+    },
+    {
+      "name": "LOD_A_BODY_mm_ext",
+      "rolle": "karosserie",
+      "gruppe": "auto",
+      "tex": "tx_vehicle_exterior_mm_ext.webp",
+      "ecke0": 660,
+      "ecken": 5246,
+      "index0": 1578,
+      "indizes": 17709
+    },
+    {
+      "name": "LOD_A_BODY_mm_lights",
+      "rolle": "licht",
+      "gruppe": "auto",
+      "tex": "tx_vehicle_exterior_mm_lights.webp",
+      "ecke0": 5906,
+      "ecken": 84,
+      "index0": 19287,
+      "indizes": 240
+    },
+    {
+      "name": "LOD_A_BODY_mm_misc",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "tx_vehicle_exterior_mm_misc.webp",
+      "ecke0": 5990,
+      "ecken": 3979,
+      "index0": 19527,
+      "indizes": 11100
+    },
+    {
+      "name": "LOD_A_BOOT_mm_badges",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "tx_vehicle_exterior_mm_badges.webp",
+      "ecke0": 9969,
+      "ecken": 291,
+      "index0": 30627,
+      "indizes": 582
+    },
+    {
+      "name": "LOD_A_BOOT_mm_chassis",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "tx_vehicle_exterior_mm_chassis.webp",
+      "ecke0": 10260,
+      "ecken": 70,
+      "index0": 31209,
+      "indizes": 126
+    },
+    {
+      "name": "LOD_A_BOOT_mm_ext",
+      "rolle": "karosserie",
+      "gruppe": "auto",
+      "tex": "tx_vehicle_exterior_mm_ext.webp",
+      "ecke0": 10330,
+      "ecken": 1119,
+      "index0": 31335,
+      "indizes": 3720
+    },
+    {
+      "name": "LOD_A_BOOT_mm_misc",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "tx_vehicle_exterior_mm_misc.webp",
+      "ecke0": 11449,
+      "ecken": 469,
+      "index0": 35055,
+      "indizes": 1230
+    },
+    {
+      "name": "LOD_A_BRAKES_LEFT_mm_lights",
+      "rolle": "licht",
+      "gruppe": "auto",
+      "tex": "tx_vehicle_exterior_mm_lights.webp",
+      "ecke0": 11918,
+      "ecken": 50,
+      "index0": 36285,
+      "indizes": 144
+    },
+    {
+      "name": "LOD_A_BRAKES_mm_lights",
+      "rolle": "licht",
+      "gruppe": "auto",
+      "tex": "tx_vehicle_exterior_mm_lights.webp",
+      "ecke0": 11968,
+      "ecken": 32,
+      "index0": 36429,
+      "indizes": 90
+    },
+    {
+      "name": "LOD_A_BRAKES_RIGHT_mm_lights",
+      "rolle": "licht",
+      "gruppe": "auto",
+      "tex": "tx_vehicle_exterior_mm_lights.webp",
+      "ecke0": 12000,
+      "ecken": 50,
+      "index0": 36519,
+      "indizes": 144
+    },
+    {
+      "name": "LOD_A_CHASSIS_mm_chassis",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "tx_vehicle_exterior_mm_chassis.webp",
+      "ecke0": 12050,
+      "ecken": 951,
+      "index0": 36663,
+      "indizes": 2574
+    },
+    {
+      "name": "LOD_A_CHASSIS_mm_lights",
+      "rolle": "licht",
+      "gruppe": "auto",
+      "tex": "tx_vehicle_exterior_mm_lights.webp",
+      "ecke0": 13001,
+      "ecken": 80,
+      "index0": 39237,
+      "indizes": 216
+    },
+    {
+      "name": "LOD_A_CHASSIS_mm_misc",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "tx_vehicle_exterior_mm_misc.webp",
+      "ecke0": 13081,
+      "ecken": 948,
+      "index0": 39453,
+      "indizes": 2640
+    },
+    {
+      "name": "LOD_A_DOOR_LEFT_mm_badges",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "tx_vehicle_exterior_mm_badges.webp",
+      "ecke0": 14029,
+      "ecken": 4,
+      "index0": 42093,
+      "indizes": 6
+    },
+    {
+      "name": "LOD_A_DOOR_LEFT_mm_cab",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "tx_vehicle_exterior_mm_cab.webp",
+      "ecke0": 14033,
+      "ecken": 178,
+      "index0": 42099,
+      "indizes": 525
+    },
+    {
+      "name": "LOD_A_DOOR_LEFT_mm_ext",
+      "rolle": "karosserie",
+      "gruppe": "auto",
+      "tex": "tx_vehicle_exterior_mm_ext.webp",
+      "ecke0": 14211,
+      "ecken": 475,
+      "index0": 42624,
+      "indizes": 1872
+    },
+    {
+      "name": "LOD_A_DOOR_LEFT_mm_lights",
+      "rolle": "licht",
+      "gruppe": "auto",
+      "tex": "tx_vehicle_exterior_mm_lights.webp",
+      "ecke0": 14686,
+      "ecken": 63,
+      "index0": 44496,
+      "indizes": 162
+    },
+    {
+      "name": "LOD_A_DOOR_LEFT_mm_misc",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "tx_vehicle_exterior_mm_misc.webp",
+      "ecke0": 14749,
+      "ecken": 305,
+      "index0": 44658,
+      "indizes": 861
+    },
+    {
+      "name": "LOD_A_DOOR_RIGHT_mm_badges",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "tx_vehicle_exterior_mm_badges.webp",
+      "ecke0": 15054,
+      "ecken": 42,
+      "index0": 45519,
+      "indizes": 84
+    },
+    {
+      "name": "LOD_A_DOOR_RIGHT_mm_cab",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "tx_vehicle_exterior_mm_cab.webp",
+      "ecke0": 15096,
+      "ecken": 178,
+      "index0": 45603,
+      "indizes": 525
+    },
+    {
+      "name": "LOD_A_DOOR_RIGHT_mm_chassis",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "tx_vehicle_exterior_mm_chassis.webp",
+      "ecke0": 15274,
+      "ecken": 61,
+      "index0": 46128,
+      "indizes": 180
+    },
+    {
+      "name": "LOD_A_DOOR_RIGHT_mm_ext",
+      "rolle": "karosserie",
+      "gruppe": "auto",
+      "tex": "tx_vehicle_exterior_mm_ext.webp",
+      "ecke0": 15335,
+      "ecken": 894,
+      "index0": 46308,
+      "indizes": 3510
+    },
+    {
+      "name": "LOD_A_DOOR_RIGHT_mm_lights",
+      "rolle": "licht",
+      "gruppe": "auto",
+      "tex": "tx_vehicle_exterior_mm_lights.webp",
+      "ecke0": 16229,
+      "ecken": 66,
+      "index0": 49818,
+      "indizes": 162
+    },
+    {
+      "name": "LOD_A_DOOR_RIGHT_mm_misc",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "tx_vehicle_exterior_mm_misc.webp",
+      "ecke0": 16295,
+      "ecken": 350,
+      "index0": 49980,
+      "indizes": 993
+    },
+    {
+      "name": "LOD_A_EXHAUST_mm_ext",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "tx_vehicle_exterior_mm_ext.webp",
+      "ecke0": 16645,
+      "ecken": 128,
+      "index0": 50973,
+      "indizes": 384
+    },
+    {
+      "name": "LOD_A_FRONTBUMPER_mm_badges",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "tx_vehicle_exterior_mm_badges.webp",
+      "ecke0": 16773,
+      "ecken": 152,
+      "index0": 51357,
+      "indizes": 330
+    },
+    {
+      "name": "LOD_A_FRONTBUMPER_mm_chassis",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "tx_vehicle_exterior_mm_chassis.webp",
+      "ecke0": 16925,
+      "ecken": 131,
+      "index0": 51687,
+      "indizes": 360
+    },
+    {
+      "name": "LOD_A_FRONTBUMPER_mm_ext",
+      "rolle": "karosserie",
+      "gruppe": "auto",
+      "tex": "tx_vehicle_exterior_mm_ext.webp",
+      "ecke0": 17056,
+      "ecken": 1999,
+      "index0": 52047,
+      "indizes": 7722
+    },
+    {
+      "name": "LOD_A_FRONTBUMPER_mm_lights",
+      "rolle": "licht",
+      "gruppe": "auto",
+      "tex": "tx_vehicle_exterior_mm_lights.webp",
+      "ecke0": 19055,
+      "ecken": 42,
+      "index0": 59769,
+      "indizes": 120
+    },
+    {
+      "name": "LOD_A_FRONTBUMPER_mm_misc",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "tx_vehicle_exterior_mm_misc.webp",
+      "ecke0": 19097,
+      "ecken": 1296,
+      "index0": 59889,
+      "indizes": 4260
+    },
+    {
+      "name": "LOD_A_FRONTBUMPER_mm_windows",
+      "rolle": "glas",
+      "gruppe": "auto",
+      "tex": "tx_c6r_glas.webp",
+      "ecke0": 20393,
+      "ecken": 268,
+      "index0": 64149,
+      "indizes": 864
+    },
+    {
+      "name": "LOD_A_GLASS_FRONT_mm_windows",
+      "rolle": "glas",
+      "gruppe": "auto",
+      "tex": "tx_c6r_glas.webp",
+      "ecke0": 20661,
+      "ecken": 128,
+      "index0": 65013,
+      "indizes": 450
+    },
+    {
+      "name": "LOD_A_GLASS_LEFT_QUARTER_mm_windows",
+      "rolle": "glas",
+      "gruppe": "auto",
+      "tex": "tx_c6r_glas.webp",
+      "ecke0": 20789,
+      "ecken": 318,
+      "index0": 65463,
+      "indizes": 987
+    },
+    {
+      "name": "LOD_A_GLASS_REAR_mm_windows",
+      "rolle": "glas",
+      "gruppe": "auto",
+      "tex": "tx_c6r_glas.webp",
+      "ecke0": 21107,
+      "ecken": 690,
+      "index0": 66450,
+      "indizes": 2184
+    },
+    {
+      "name": "LOD_A_GLASS_RIGHT_QUARTER_mm_windows",
+      "rolle": "glas",
+      "gruppe": "auto",
+      "tex": "tx_c6r_glas.webp",
+      "ecke0": 21797,
+      "ecken": 320,
+      "index0": 68634,
+      "indizes": 987
+    },
+    {
+      "name": "LOD_A_HEADLIGHT_LENS_LEFT_mm_windows",
+      "rolle": "glas",
+      "gruppe": "auto",
+      "tex": "tx_c6r_glas.webp",
+      "ecke0": 22117,
+      "ecken": 208,
+      "index0": 69621,
+      "indizes": 675
+    },
+    {
+      "name": "LOD_A_HEADLIGHT_LENS_RIGHT_mm_windows",
+      "rolle": "glas",
+      "gruppe": "auto",
+      "tex": "tx_c6r_glas.webp",
+      "ecke0": 22325,
+      "ecken": 210,
+      "index0": 70296,
+      "indizes": 675
+    },
+    {
+      "name": "LOD_A_HOOD_mm_badges",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "tx_vehicle_exterior_mm_badges.webp",
+      "ecke0": 22535,
+      "ecken": 28,
+      "index0": 70971,
+      "indizes": 48
+    },
+    {
+      "name": "LOD_A_HOOD_mm_chassis",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "tx_vehicle_exterior_mm_chassis.webp",
+      "ecke0": 22563,
+      "ecken": 14,
+      "index0": 71019,
+      "indizes": 36
+    },
+    {
+      "name": "LOD_A_HOOD_mm_ext",
+      "rolle": "karosserie",
+      "gruppe": "auto",
+      "tex": "tx_vehicle_exterior_mm_ext.webp",
+      "ecke0": 22577,
+      "ecken": 679,
+      "index0": 71055,
+      "indizes": 2460
+    },
+    {
+      "name": "LOD_A_HOOD_mm_misc",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "tx_vehicle_exterior_mm_misc.webp",
+      "ecke0": 23256,
+      "ecken": 224,
+      "index0": 73515,
+      "indizes": 552
+    },
+    {
+      "name": "LOD_A_INTERIOR_mm_cab",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "tx_vehicle_exterior_mm_cab.webp",
+      "ecke0": 23480,
+      "ecken": 5345,
+      "index0": 74067,
+      "indizes": 15768
+    },
+    {
+      "name": "LOD_A_INTERIOR_mm_ext",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "tx_vehicle_exterior_mm_ext.webp",
+      "ecke0": 28825,
+      "ecken": 116,
+      "index0": 89835,
+      "indizes": 312
+    },
+    {
+      "name": "LOD_A_MIRROR_GLASS_LEFT_mm_misc",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "tx_vehicle_exterior_mm_misc.webp",
+      "ecke0": 28941,
+      "ecken": 39,
+      "index0": 90147,
+      "indizes": 84
+    },
+    {
+      "name": "LOD_A_MIRROR_LEFT_mm_chassis",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "tx_vehicle_exterior_mm_chassis.webp",
+      "ecke0": 28980,
+      "ecken": 61,
+      "index0": 90231,
+      "indizes": 180
+    },
+    {
+      "name": "LOD_A_MIRROR_LEFT_mm_ext",
+      "rolle": "karosserie",
+      "gruppe": "auto",
+      "tex": "tx_vehicle_exterior_mm_ext.webp",
+      "ecke0": 29041,
+      "ecken": 420,
+      "index0": 90411,
+      "indizes": 1638
+    },
+    {
+      "name": "LOD_A_MIRROR_LEFT_mm_misc",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "tx_vehicle_exterior_mm_misc.webp",
+      "ecke0": 29461,
+      "ecken": 44,
+      "index0": 92049,
+      "indizes": 132
+    },
+    {
+      "name": "LOD_A_REARBUMPER_mm_badges",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "tx_vehicle_exterior_mm_badges.webp",
+      "ecke0": 29505,
+      "ecken": 354,
+      "index0": 92181,
+      "indizes": 1056
+    },
+    {
+      "name": "LOD_A_REARBUMPER_mm_chassis",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "tx_vehicle_exterior_mm_chassis.webp",
+      "ecke0": 29859,
+      "ecken": 19,
+      "index0": 93237,
+      "indizes": 51
+    },
+    {
+      "name": "LOD_A_REARBUMPER_mm_ext",
+      "rolle": "karosserie",
+      "gruppe": "auto",
+      "tex": "tx_vehicle_exterior_mm_ext.webp",
+      "ecke0": 29878,
+      "ecken": 2449,
+      "index0": 93288,
+      "indizes": 9189
+    },
+    {
+      "name": "LOD_A_REARBUMPER_mm_lights",
+      "rolle": "licht",
+      "gruppe": "auto",
+      "tex": "tx_vehicle_exterior_mm_lights.webp",
+      "ecke0": 32327,
+      "ecken": 132,
+      "index0": 102477,
+      "indizes": 378
+    },
+    {
+      "name": "LOD_A_REARBUMPER_mm_misc",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "tx_vehicle_exterior_mm_misc.webp",
+      "ecke0": 32459,
+      "ecken": 235,
+      "index0": 102855,
+      "indizes": 636
+    },
+    {
+      "name": "LOD_A_STEERING_WHEEL_mm_cab",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "tx_vehicle_exterior_mm_cab.webp",
+      "ecke0": 32694,
+      "ecken": 277,
+      "index0": 103491,
+      "indizes": 894
+    },
+    {
+      "name": "LOD_A_TAILLIGHT_LENS_LEFT_mm_lights",
+      "rolle": "licht",
+      "gruppe": "auto",
+      "tex": "tx_vehicle_exterior_mm_lights.webp",
+      "ecke0": 32971,
+      "ecken": 146,
+      "index0": 104385,
+      "indizes": 432
+    },
+    {
+      "name": "LOD_A_TAILLIGHT_LENS_RIGHT_mm_lights",
+      "rolle": "licht",
+      "gruppe": "auto",
+      "tex": "tx_vehicle_exterior_mm_lights.webp",
+      "ecke0": 33117,
+      "ecken": 146,
+      "index0": 104817,
+      "indizes": 432
+    },
+    {
+      "name": "LOD_A_WHEEL_mm_wheel",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "tx_vehicle_exterior_mm_rotor.webp",
+      "ecke0": 33263,
+      "ecken": 147,
+      "index0": 105249,
+      "indizes": 432
+    },
+    {
+      "name": "LOD_A_WHEEL_mm_wheel.005",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "tx_vehicle_exterior_mm_misc.webp",
+      "ecke0": 33410,
+      "ecken": 234,
+      "index0": 105681,
+      "indizes": 420
+    },
+    {
+      "name": "LOD_A_WHEEL_mm_wheel.001",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "tx_vehicle_exterior_mm_rotor.webp",
+      "ecke0": 33644,
+      "ecken": 146,
+      "index0": 106101,
+      "indizes": 432
+    },
+    {
+      "name": "LOD_A_WHEEL_mm_wheel.008",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "tx_vehicle_exterior_mm_misc.webp",
+      "ecke0": 33790,
+      "ecken": 234,
+      "index0": 106533,
+      "indizes": 420
+    },
+    {
+      "name": "LOD_A_WHEEL_mm_wheel.002",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "tx_vehicle_exterior_mm_rotor.webp",
+      "ecke0": 34024,
+      "ecken": 147,
+      "index0": 106953,
+      "indizes": 432
+    },
+    {
+      "name": "LOD_A_WHEEL_mm_wheel.011",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "tx_vehicle_exterior_mm_misc.webp",
+      "ecke0": 34171,
+      "ecken": 234,
+      "index0": 107385,
+      "indizes": 420
+    },
+    {
+      "name": "LOD_A_WHEEL_mm_wheel.003",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "tx_vehicle_exterior_mm_rotor.webp",
+      "ecke0": 34405,
+      "ecken": 147,
+      "index0": 107805,
+      "indizes": 432
+    },
+    {
+      "name": "LOD_A_WHEEL_mm_wheel.014",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "tx_vehicle_exterior_mm_misc.webp",
+      "ecke0": 34552,
+      "ecken": 234,
+      "index0": 108237,
+      "indizes": 420
+    },
+    {
+      "name": "LOD_A_WHEEL_mm_wheel.004",
+      "rolle": "rad",
+      "gruppe": "rad",
+      "tex": "tx_vehicle_exterior_mm_wheel.webp",
+      "achse": "vorn",
+      "ecke0": 34786,
+      "ecken": 1959,
+      "index0": 108657,
+      "indizes": 5490
+    },
+    {
+      "name": "LOD_A_WHEEL_mm_wheel.006",
+      "rolle": "rad",
+      "gruppe": "rad",
+      "tex": "tx_vehicle_exterior_mm_tyre.webp",
+      "achse": "vorn",
+      "ecke0": 36745,
+      "ecken": 476,
+      "index0": 114147,
+      "indizes": 1521
+    },
+    {
+      "name": "LOD_A_WHEEL_mm_wheel.007",
+      "rolle": "rad",
+      "gruppe": "rad",
+      "tex": "tx_vehicle_exterior_mm_wheel.webp",
+      "achse": "hinten",
+      "ecke0": 37221,
+      "ecken": 1959,
+      "index0": 115668,
+      "indizes": 5490
+    },
+    {
+      "name": "LOD_A_WHEEL_mm_wheel.009",
+      "rolle": "rad",
+      "gruppe": "rad",
+      "tex": "tx_vehicle_exterior_mm_tyre.webp",
+      "achse": "hinten",
+      "ecke0": 39180,
+      "ecken": 476,
+      "index0": 121158,
+      "indizes": 1521
+    }
+  ],
+  "perf": "auto_perf",
+  "vr_eye": [
+    0.403,
+    0.856,
+    -0.588
+  ],
+  "cockpitFov": 66,
+  "lenkrad": {
+    "pivot": [
+      0.403,
+      0.6359,
+      -0.1481
+    ],
+    "tilt_deg": 1.1,
+    "faktor": 2.5,
+    "teile": [
+      "LOD_A_STEERING_WHEEL_mm_cab"
+    ]
+  },
+  "spiegel3d": {
+    "L": {
+      "pos": [
+        0.977,
+        0.843,
+        -0.178
+      ],
+      "yaw": 14.0
+    },
+    "R": {
+      "pos": [
+        -1.125,
+        0.796,
+        -0.028
+      ],
+      "yaw": -14.0
+    },
+    "M": {
+      "pos": [
+        0.0,
+        1.21,
+        -2.165
+      ],
+      "yaw": 0.0
+    }
+  }
+}

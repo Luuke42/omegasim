@@ -98,9 +98,10 @@
       letztePose: null,
       chaseH: null, chaseX: null, chaseY: null,
       tischAnker: null,
-      knopfAlt: { a: false, b: false, x: false, y: false },
+      knopfAlt: { a: false, b: false, x: false, y: false, btY: false, btView: false, btR3: false },
       hbAktiv: false,
       hadController: false,
+      touchAktivAt: 0,
       toastText: '', toastBis: 0,
       hud: null, hudAt: 0, hudKey: '',
       umwAt: 0, targetFps: 0, foveation: 0,
@@ -154,7 +155,8 @@
         if (vr.beendet) return;
         const layer = new window.XRWebGLLayer(session, vr.gl, { framebufferScaleFactor: vfVrScale() });
         if ('fixedFoveation' in layer) {
-          try { layer.fixedFoveation = 0.75; vr.foveation = 0.75; } catch (e) { vr.foveation = 0; }
+          const isQuest = /Quest|Oculus/i.test(navigator.userAgent || '');
+          try { layer.fixedFoveation = isQuest ? 0.80 : 0.75; vr.foveation = layer.fixedFoveation; } catch (e) { vr.foveation = 0; }
         }
         session.updateRenderState({ baseLayer: layer });
         vr.layerOk = true;
@@ -271,15 +273,17 @@
     try { sources = Array.from(vr.session.inputSources); } catch (e) { return; }
     let steerRaw = 0, rightStickX = 0, gasRaw = 0, brakeRaw = 0, hbDown = false;
     let btnA = false, btnB = false, btnX = false, btnY = false;
-    let hatGp = false;
+    let touchAktiv = false;
     for (let i = 0; i < sources.length; i++) {
       const src = sources[i];
       if (!src || !src.gamepad) continue;
-      hatGp = true;
       const gp = src.gamepad, ax = gp.axes || [], bt = gp.buttons || [];
       const stickX = ax.length >= 3 ? (ax[2] || 0) : (ax[0] || 0);
       const trig = bt[0] ? Math.max(0, Math.min(1, bt[0].value || (bt[0].pressed ? 1 : 0))) : 0;
       const grip = !!(bt[1] && (bt[1].pressed || bt[1].value > 0.5));
+      if (Math.abs(stickX) > 0.12 || trig > 0.08 || grip || (bt[4] && bt[4].pressed) || (bt[5] && bt[5].pressed)) {
+        touchAktiv = true;
+      }
       if (src.handedness === 'left') {
         steerRaw = vfVrDeadzone(stickX, 0.08);
         brakeRaw = vfVrDeadzone(trig, 0.05);
@@ -308,7 +312,29 @@
     vr.knopfAlt.b = btnB;
     vr.knopfAlt.x = btnX;
     vr.knopfAlt.y = btnY;
-    if (hatGp) {
+    // v2.0.24: Bluetooth-Gamepad (Xbox/DualSense/8BitDo auf Quest 3S Standalone) Shortcuts: View=Recenter, Y=Kamera, R3=Horizont.
+    let btView = false, btY = false, btR3 = false;
+    try {
+      const pads = (navigator.getGamepads && navigator.getGamepads()) || [];
+      for (let pi = 0; pi < pads.length; pi++) {
+        const p = pads[pi];
+        if (!p || !p.connected || !p.buttons) continue;
+        if (p.buttons[8] && p.buttons[8].pressed) btView = true;
+        if (p.buttons[3] && p.buttons[3].pressed) btY = true;
+        if (p.buttons[11] && p.buttons[11].pressed) btR3 = true;
+      }
+    } catch (e) { /* egal */ }
+    if (btView && !vr.knopfAlt.btView) vfVrRecenter(vr);
+    if (btY && !vr.knopfAlt.btY) vfVrModusWechseln(vr, 1);
+    if (btR3 && !vr.knopfAlt.btR3) vfVrHorizontToggle(vr);
+    vr.knopfAlt.btView = btView;
+    vr.knopfAlt.btY = btY;
+    vr.knopfAlt.btR3 = btR3;
+    // v2.0.24: Ruhende Touch-Controller geben SRC.VR nach 2 s frei, damit ein Bluetooth-Gamepad ungestoert faehrt/fliegt.
+    const jetzt = performance.now();
+    if (touchAktiv) vr.touchAktivAt = jetzt;
+    const nutzTouch = touchAktiv || (vr.touchAktivAt > 0 && jetzt - vr.touchAktivAt < 2000);
+    if (nutzTouch) {
       vr.hadController = true;
       if (typeof SRC !== 'undefined' && SRC.VR) {
         if (typeof applySteerInput === 'function') applySteerInput(SRC.VR, steerRaw);
@@ -382,16 +408,33 @@
     let yaw = r, scale = s, tilt = VF_EINS, invTilt = VF_EINS;
 
     if (modus === 'cockpit') {
-      const ckEye = M && M.vrCockpit && typeof M.vrCockpit === 'object' && M.vrCockpit.meta && M.vrCockpit.meta.vr_eye;
-      const ex = ckEye ? ckEye[0] : 0.30;
-      const ey = ckEye ? ckEye[1] : Math.max(0.82, ((hb && hb.hoch) || 0.96) - 0.06);
-      const ez = ckEye ? ckEye[2] : (((hb && hb.vor) || 0.80) - 0.82);
-      ax = VF.x + lx * ex * s + fx * ez * s;
-      ay = Hz.z + ey * s + hubR;
-      az = VF.y + lz * ex * s + fz * ez * s;
-      if (!vr.horizontSperre && (pEff || rEff)) {
-        tilt = vfMal(vfRx(pEff), vfRz(rEff));
-        invTilt = vfMal(vfRz(-rEff), vfRx(-pEff));
+      const ckEye = (M && M.vrCockpit && typeof M.vrCockpit === 'object' && M.vrCockpit.meta && M.vrCockpit.meta.vr_eye)
+        || (M && M.meta && Array.isArray(M.meta.vr_eye) && M.meta.vr_eye) || null;
+      // v2.0.24: Luftfahrzeuge (6DOF Cockpit VR) - inklusive voller Roll-/Pitch-Lage bei ausgeschalteter Horizont-Sperre.
+      if ((VF.flieger || VF.heliModell) && M && M.flugW) {
+        const W = M.flugW;
+        const ex = ckEye ? ckEye[0] : 0, ey = ckEye ? ckEye[1] : 0.85, ez = ckEye ? ckEye[2] : 0.15;
+        ax = W[0] * ex + W[4] * ey + W[8] * ez + W[12];
+        ay = W[1] * ex + W[5] * ey + W[9] * ez + W[13];
+        az = W[2] * ex + W[6] * ey + W[10] * ez + W[14];
+        yaw = Math.atan2(-W[8], -W[10]);
+        if (!vr.horizontSperre) {
+          const pA = Math.asin(Math.max(-1, Math.min(1, W[9] / s)));
+          const rA = Math.atan2(-W[1] / s, W[5] / s);
+          tilt = vfMal(vfRx(pA), vfRz(rA));
+          invTilt = vfMal(vfRz(-rA), vfRx(-pA));
+        }
+      } else {
+        const ex = ckEye ? ckEye[0] : 0.30;
+        const ey = ckEye ? ckEye[1] : Math.max(0.82, ((hb && hb.hoch) || 0.96) - 0.06);
+        const ez = ckEye ? ckEye[2] : (((hb && hb.vor) || 0.80) - 0.82);
+        ax = VF.x + lx * ex * s + fx * ez * s;
+        ay = Hz.z + ey * s + hubR;
+        az = VF.y + lz * ex * s + fz * ez * s;
+        if (!vr.horizontSperre && (pEff || rEff)) {
+          tilt = vfMal(vfRx(pEff), vfRz(rEff));
+          invTilt = vfMal(vfRz(-rEff), vfRx(-pEff));
+        }
       }
     } else if (modus === 'haube') {
       const vor = hb ? hb.vor : 0.82;
@@ -418,9 +461,12 @@
       az = VF.y - cfz * dist;
       yaw = cr;
     } else {
-      // 1:50-Tisch / Zuschauer VR: auf gebauten Strecken echter 1:50-Tisch neben der Bahn,
-      // auf grossen Echtstrecken/Rallye ein mitlaufendes 1:10-RC-Diorama.
-      if (!VF.frei && !VF.rallye && VF.pts && VF.pts.length) {
+      // v2.0.24: Auf dem Modellflugplatz steht der VR-Pilot real (1:1, 1,65 m Augenhoehe) an der Pilotenlinie!
+      if (VF.frei && VF.frei.flugplatz && (VF.flieger || VF.heliModell)) {
+        scale = VF_EINHEITEN_JE_M;
+        ax = 0; ay = 1.65 * s; az = 42 * s;
+        yaw = 0;
+      } else if (!VF.frei && !VF.rallye && VF.pts && VF.pts.length) {
         scale = TRACK_UNITS_PER_CM * 100;
         if (!vr.tischAnker) {
           let cx = 0, cy = 0;
@@ -516,14 +562,24 @@
         gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
         gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indizes, gl.STATIC_DRAW);
         const tex = vfVrAtlasTextur(gl, meta.atlas || 'img/autos/vr_cockpit_atlas.webp');
-        M.vrCockpit = { meta, vbo, ibo, tex, teile: meta.teile || [] };
+        const texMap = Object.create(null);
+        const teile = meta.teile || [];
+        for (let i = 0; i < teile.length; i++) {
+          const tn = teile[i] && teile[i].tex;
+          if (tn && !texMap[tn]) {
+            const url = (tn.indexOf('/') >= 0) ? tn : (pfad + tn);
+            texMap[tn] = vfVrAtlasTextur(gl, url);
+          }
+        }
+        M.vrCockpit = { meta, vbo, ibo, tex, texMap, teile };
       });
     }).catch(() => { M.vrCockpit = false; });
   }
 
   function vfVrCutoutFuer(M) {
+    const ck = M && M.vrCockpit && typeof M.vrCockpit === 'object' && M.vrCockpit.meta;
+    if (ck && Array.isArray(ck.vr_cut) && ck.vr_cut.length === 4) return ck.vr_cut;
     if (!M || (M.glasTeile && M.glasTeile.length > 0)) return null;
-    const ck = M.vrCockpit && typeof M.vrCockpit === 'object' && M.vrCockpit.meta;
     const hb = M.meta && M.meta.haube;
     const eyeY = (ck && ck.vr_eye && ck.vr_eye[1]) || ((hb && hb.hoch) || 0.96);
     const zMax = ((hb && hb.vor) || 0.85) + 0.14;
@@ -541,34 +597,90 @@
     if (lr && lr.pivot) {
       const p = lr.pivot;
       const tilt = (lr.tilt_deg || 20) * Math.PI / 180;
+      // v2.0.24 Vorzeichen-Fix: +lenkWinkel = Rechts = vfRz(+a) (12 Uhr [0,+r,0] -> [-r sin a, r cos a, 0]).
       radM = vfKette(
         aufbau,
         vfT(p[0], p[1], p[2]),
         vfRx(tilt),
-        vfRz(-(lenkWinkel || 0) * 2.6),
+        vfRz((lenkWinkel || 0) * (lr.faktor || 2.6)),
         vfRx(-tilt),
         vfT(-p[0], -p[1], -p[2])
       );
     }
+    // v2.0.24: Animierte Luftfahrzeug-Cockpithebel (Knueppel, Schub/Collective, Pedale).
+    let knueppelM = aufbau, schubM = aufbau, pedaleM = aufbau;
+    const kp = C.meta && C.meta.knueppel;
+    if (kp && kp.pivot) {
+      const p = kp.pivot;
+      const Ru = (typeof VF !== 'undefined' && VF.ruder) || { h: 0, q: 0, s: 0 };
+      const A = (typeof VF !== 'undefined' && VF.flugAnim) || {};
+      const pit = (VF.heliModell ? (A.cycP || 0) : (Ru.h || 0)) * (kp.maxPitch || 0.28);
+      const rol = (VF.heliModell ? (A.cycR || 0) : (Ru.q || 0)) * (kp.maxRoll || 0.28);
+      knueppelM = vfKette(aufbau, vfT(p[0], p[1], p[2]), vfRx(-pit), vfRz(-rol), vfT(-p[0], -p[1], -p[2]));
+    }
+    const sp = C.meta && C.meta.schub;
+    if (sp && sp.pivot) {
+      const p = sp.pivot;
+      const gas = VF.heliModell ? ((VF.flug && VF.flug.collective) || 0) : ((VF.flug && VF.flug.throttle) || 0);
+      schubM = vfKette(aufbau, vfT(p[0], p[1], p[2]), vfRx((gas - 0.5) * (sp.maxWinkel || 0.55)), vfT(-p[0], -p[1], -p[2]));
+    }
+    const pd = C.meta && C.meta.pedale;
+    if (pd && pd.pivot) {
+      const Ru = (typeof VF !== 'undefined' && VF.ruder) || { s: 0 };
+      pedaleM = vfKette(aufbau, vfT(0, 0, (Ru.s || 0) * (pd.hub || 0.08)));
+    }
     const rpmFrac = (physEngine && physEngine.state && physEngine.state.rpmFrac) || 0;
+    const cs = (typeof VF !== 'undefined' && VF.ckSpiegel && VF.ckSpiegel.slots) || null;
+    gl.activeTexture(gl.TEXTURE0);
     gl.bindBuffer(gl.ARRAY_BUFFER, C.vbo);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, C.ibo);
-    gl.bindTexture(gl.TEXTURE_2D, C.tex);
+    let lastTex = null;
     const cull = gl.isEnabled(gl.CULL_FACE);
     if (cull) gl.disable(gl.CULL_FACE);
     for (let i = 0; i < teile.length; i++) {
       const t = teile[i];
       const e0 = t.ecke0 || 0;
+      let tx = (t.tex && C.texMap && C.texMap[t.tex]) ? C.texMap[t.tex] : C.tex;
+      let emis = t.rolle === 'cockpit_hud' ? 1.15
+        : t.rolle === 'cockpit_shift' ? (rpmFrac > 0.78 ? 1.8 : 0.12) : 0;
+      let tint = t.rolle === 'cockpit_shift' && rpmFrac > 0.90 ? [1.0, 0.25, 0.12]
+        : t.rolle === 'cockpit_shift' && rpmFrac > 0.78 ? [0.25, 0.95, 0.35] : VF_WEISS;
+      let klar = t.rough !== undefined ? Math.max(0.04, Math.min(0.45, (1 - t.rough) * 0.4)) : 0.12;
+      let am = 0, hell = 1;
+      const isHud = t.rolle === 'cockpit_hud';
+      if (t.rolle === 'cockpit_emissive') {
+        emis = 0.0; am = 1; hell = 0; tint = [0.90, 0.93, 0.96]; klar = 0.03;
+      } else if (t.rolle === 'spiegel_l' || t.rolle === 'spiegel_r' || t.rolle === 'spiegel_m') {
+        const sk = t.rolle === 'spiegel_l' ? 'L' : t.rolle === 'spiegel_r' ? 'R' : 'M';
+        const S = cs && cs[sk];
+        if (S && S.ready && S.tex) {
+          tx = S.tex; emis = 0.0; am = 1; hell = 0; tint = [0.95, 0.98, 1.0]; klar = 0.04;
+        } else {
+          emis = 0.0; am = 0; hell = 1; tint = [0.16, 0.20, 0.24]; klar = 0.04;
+        }
+      } else if (isHud) {
+        am = 1; hell = 0; klar = 0.0;
+      }
+      if (lastTex !== tx) { gl.bindTexture(gl.TEXTURE_2D, tx); lastTex = tx; }
       gl.vertexAttribPointer(T.ap, 3, gl.FLOAT, false, 32, e0 * 32);
       gl.vertexAttribPointer(T.an, 3, gl.FLOAT, false, 32, e0 * 32 + 12);
       gl.vertexAttribPointer(T.auv, 2, gl.FLOAT, false, 32, e0 * 32 + 24);
-      const emis = t.rolle === 'cockpit_emissive' ? 0.72
-        : t.rolle === 'cockpit_shift' ? (rpmFrac > 0.78 ? 1.8 : 0.12) : 0;
-      const tint = t.rolle === 'cockpit_shift' && rpmFrac > 0.90 ? [1.0, 0.25, 0.12]
-        : t.rolle === 'cockpit_shift' && rpmFrac > 0.78 ? [0.25, 0.95, 0.35] : VF_WEISS;
-      const klar = t.rough !== undefined ? Math.max(0.04, Math.min(0.45, (1 - t.rough) * 0.4)) : 0.12;
-      setze(t.gruppe === 'lenkrad' ? radM : aufbau, tint, emis, 1, 0, 1, klar, 0, 0);
-      gl.drawElements(gl.TRIANGLES, t.indizes, gl.UNSIGNED_SHORT, t.index0 * 2);
+      const mat = t.gruppe === 'lenkrad' ? radM
+        : t.gruppe === 'knueppel' ? knueppelM
+        : t.gruppe === 'schub' ? schubM
+        : t.gruppe === 'pedale' ? pedaleM : aufbau;
+      if (isHud) {
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.ONE, gl.ONE);
+        gl.depthMask(false);
+        setze(mat, tint, emis, 1, am, hell, klar, 0, 0);
+        gl.drawElements(gl.TRIANGLES, t.indizes, gl.UNSIGNED_SHORT, t.index0 * 2);
+        gl.depthMask(true);
+        gl.disable(gl.BLEND);
+      } else {
+        setze(mat, tint, emis, 1, am, hell, klar, 0, 0);
+        gl.drawElements(gl.TRIANGLES, t.indizes, gl.UNSIGNED_SHORT, t.index0 * 2);
+      }
     }
     if (cull) gl.enable(gl.CULL_FACE);
     if (resetCache) resetCache();
@@ -759,6 +871,11 @@
     const ready = VF.aktiv && !VF.laedt && VF.prog;
     if (ready && vr.modus === 0 && VF.modell && VF.modell.vrCockpit === undefined) {
       vfVrCockpitLaden(gl, VF.modell);
+    }
+    if (ready && VF.flieger && VF.modell && typeof vfFlugModellMatrizen === 'function') vfFlugModellMatrizen(VF.modell);
+    else if (ready && VF.heliModell && VF.modell && typeof vfHeliModellMatrizen === 'function') vfHeliModellMatrizen(VF.modell);
+    if (ready && vr.modus === 0 && !VF.flieger && !VF.heliModell && VF.modell && VF.tprog && typeof vfCockpitSpiegelPass === 'function') {
+      try { vfCockpitSpiegelPass(gl); } catch (e) { /* Spiegel optional */ }
     }
 
     const tzH = (VF.rallye && VF.rallye.fogCol) || (typeof vfTz === 'function' ? vfTz().horizont : [0.2, 0.3, 0.45]);

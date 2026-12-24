@@ -1,356 +1,377 @@
 {
- "name": "H135 Rettungsheli",
- "kennung": "rcheli_ec135",
- "quelle": "Eigenbau in Blender 5.3 (tools/blender_rcheli_ec135.py)",
- "lizenz": "AGPL-3.0 (eigenes OmegaSim-Modell, siehe LIZENZ.txt)",
- "koordinaten": "m; +x links, +y oben, +z vorn",
- "ecken": 10540,
- "indizes": 31248,
- "indexAb": 337280,
- "schritt": 32,
- "teile": [
-  {
-   "name": "Rumpf",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "ec135_rumpf.webp",
-   "ecke0": 0,
-   "ecken": 2034,
-   "index0": 0,
-   "indizes": 5784
-  },
-  {
-   "name": "Triebwerkdeck",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "ec135_rumpf.webp",
-   "ecke0": 2034,
-   "ecken": 446,
-   "index0": 5784,
-   "indizes": 1416
-  },
-  {
-   "name": "Cockpit_Innen",
-   "rolle": "anbau",
-   "gruppe": "auto",
-   "tex": "ec135_detail.webp",
-   "ecke0": 2480,
-   "ecken": 264,
-   "index0": 7200,
-   "indizes": 396
-  },
-  {
-   "name": "Cockpit_Knueppel",
-   "rolle": "anbau",
-   "gruppe": "auto",
-   "tex": "ec135_detail.webp",
-   "ecke0": 2744,
-   "ecken": 82,
-   "index0": 7596,
-   "indizes": 312,
-   "knueppel": true,
-   "pivot": [
-    0.0,
-    0.36,
-    0.54
-   ]
-  },
-  {
-   "name": "Verglasung",
-   "rolle": "glas",
-   "gruppe": "auto",
-   "tex": "ec135_glas.webp",
-   "ecke0": 2826,
-   "ecken": 196,
-   "index0": 7908,
-   "indizes": 576
-  },
-  {
-   "name": "Anbauteile",
-   "rolle": "anbau",
-   "gruppe": "auto",
-   "tex": "ec135_detail.webp",
-   "ecke0": 3022,
-   "ecken": 2410,
-   "index0": 8484,
-   "indizes": 6408
-  },
-  {
-   "name": "FLIR_Turm",
-   "rolle": "anbau",
-   "gruppe": "auto",
-   "tex": "ec135_detail.webp",
-   "ecke0": 5432,
-   "ecken": 553,
-   "index0": 14892,
-   "indizes": 2256,
-   "flirTurm": true,
-   "pivot": [
-    0.0,
-    0.22,
-    1.08
-   ]
-  },
-  {
-   "name": "Rettungswinde_Haken",
-   "rolle": "anbau",
-   "gruppe": "auto",
-   "tex": "ec135_detail.webp",
-   "ecke0": 5985,
-   "ecken": 255,
-   "index0": 17148,
-   "indizes": 1116,
-   "windeHaken": true,
-   "pivot": [
-    0.52,
-    0.91,
-    -0.05
-   ]
-  },
-  {
-   "name": "Kufen",
-   "rolle": "anbau",
-   "gruppe": "auto",
-   "tex": "ec135_detail.webp",
-   "ecke0": 6240,
-   "ecken": 2416,
-   "index0": 18264,
-   "indizes": 7752,
-   "kufen": true
-  },
-  {
-   "name": "Hauptrotor",
-   "rolle": "anbau",
-   "gruppe": "auto",
-   "tex": "ec135_rotor.webp",
-   "ecke0": 8656,
-   "ecken": 1036,
-   "index0": 26016,
-   "indizes": 2976,
-   "hauptrotor": true,
-   "blatt": true
-  },
-  {
-   "name": "Taumelscheibe",
-   "rolle": "anbau",
-   "gruppe": "auto",
-   "tex": "ec135_detail.webp",
-   "ecke0": 9692,
-   "ecken": 182,
-   "index0": 28992,
-   "indizes": 480,
-   "taumel": true,
-   "pivot": [
-    0.0,
-    1.2,
-    0.06
-   ]
-  },
-  {
-   "name": "Hauptrotor Scheibe",
-   "rolle": "rotordisk",
-   "gruppe": "auto",
-   "tex": "ec135_rotordisk.webp",
-   "ecke0": 9874,
-   "ecken": 144,
-   "index0": 29472,
-   "indizes": 216,
-   "rotorDisk": true
-  },
-  {
-   "name": "Heckrotor",
-   "rolle": "anbau",
-   "gruppe": "auto",
-   "tex": "ec135_rotor.webp",
-   "ecke0": 10018,
-   "ecken": 466,
-   "index0": 29688,
-   "indizes": 1392,
-   "heckrotor": true,
-   "blatt": true
-  },
-  {
-   "name": "Heckrotor Scheibe",
-   "rolle": "rotordisk",
-   "gruppe": "auto",
-   "tex": "ec135_heckdisk.webp",
-   "ecke0": 10484,
-   "ecken": 56,
-   "index0": 31080,
-   "indizes": 168,
-   "heckDisk": true
-  }
- ],
- "helikopter": true,
- "rotorNabe": [
-  0.0,
-  1.32,
-  0.06
- ],
- "heckNabe": [
-  0.0,
-  0.72,
-  -2.12
- ],
- "auspuff": [
-  [
-   0.21,
-   1.07,
-   -0.97
+  "name": "H135 Rettungsheli",
+  "kennung": "rcheli_ec135",
+  "quelle": "Eigenbau in Blender 5.3 (tools/blender_rcheli_ec135.py)",
+  "lizenz": "AGPL-3.0 (eigenes OmegaSim-Modell, siehe LIZENZ.txt)",
+  "koordinaten": "m; +x links, +y oben, +z vorn",
+  "ecken": 10804,
+  "indizes": 32268,
+  "indexAb": 345728,
+  "schritt": 32,
+  "teile": [
+    {
+      "name": "Rumpf",
+      "rolle": "karosserie",
+      "gruppe": "auto",
+      "tex": "ec135_rumpf.webp",
+      "ecke0": 0,
+      "ecken": 2034,
+      "index0": 0,
+      "indizes": 5784
+    },
+    {
+      "name": "Triebwerkdeck",
+      "rolle": "karosserie",
+      "gruppe": "auto",
+      "tex": "ec135_rumpf.webp",
+      "ecke0": 2034,
+      "ecken": 446,
+      "index0": 5784,
+      "indizes": 1416
+    },
+    {
+      "name": "Cockpit_Innen",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "ec135_detail.webp",
+      "ecke0": 2480,
+      "ecken": 264,
+      "index0": 7200,
+      "indizes": 396
+    },
+    {
+      "name": "Cockpit_Knueppel",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "ec135_detail.webp",
+      "ecke0": 2744,
+      "ecken": 82,
+      "index0": 7596,
+      "indizes": 312,
+      "knueppel": true,
+      "pivot": [
+        0.0,
+        0.36,
+        0.54
+      ]
+    },
+    {
+      "name": "Verglasung",
+      "rolle": "glas",
+      "gruppe": "auto",
+      "tex": "ec135_glas.webp",
+      "ecke0": 2826,
+      "ecken": 116,
+      "index0": 7908,
+      "indizes": 504
+    },
+    {
+      "name": "Scheibenrahmen",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "ec135_detail.webp",
+      "ecke0": 2942,
+      "ecken": 616,
+      "index0": 8412,
+      "indizes": 1896
+    },
+    {
+      "name": "Anbauteile",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "ec135_detail.webp",
+      "ecke0": 3558,
+      "ecken": 2138,
+      "index0": 10308,
+      "indizes": 5604
+    },
+    {
+      "name": "FLIR_Turm",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "ec135_detail.webp",
+      "ecke0": 5696,
+      "ecken": 553,
+      "index0": 15912,
+      "indizes": 2256,
+      "flirTurm": true,
+      "pivot": [
+        0.0,
+        0.22,
+        1.08
+      ]
+    },
+    {
+      "name": "Rettungswinde_Haken",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "ec135_detail.webp",
+      "ecke0": 6249,
+      "ecken": 255,
+      "index0": 18168,
+      "indizes": 1116,
+      "windeHaken": true,
+      "pivot": [
+        0.52,
+        0.91,
+        -0.05
+      ]
+    },
+    {
+      "name": "Kufen",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "ec135_detail.webp",
+      "ecke0": 6504,
+      "ecken": 2416,
+      "index0": 19284,
+      "indizes": 7752,
+      "kufen": true
+    },
+    {
+      "name": "Hauptrotor",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "ec135_rotor.webp",
+      "ecke0": 8920,
+      "ecken": 1036,
+      "index0": 27036,
+      "indizes": 2976,
+      "hauptrotor": true,
+      "blatt": true
+    },
+    {
+      "name": "Taumelscheibe",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "ec135_detail.webp",
+      "ecke0": 9956,
+      "ecken": 182,
+      "index0": 30012,
+      "indizes": 480,
+      "taumel": true,
+      "pivot": [
+        0.0,
+        1.2,
+        0.06
+      ]
+    },
+    {
+      "name": "Hauptrotor Scheibe",
+      "rolle": "rotordisk",
+      "gruppe": "auto",
+      "tex": "ec135_rotordisk.webp",
+      "ecke0": 10138,
+      "ecken": 144,
+      "index0": 30492,
+      "indizes": 216,
+      "rotorDisk": true
+    },
+    {
+      "name": "Heckrotor",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "ec135_rotor.webp",
+      "ecke0": 10282,
+      "ecken": 466,
+      "index0": 30708,
+      "indizes": 1392,
+      "heckrotor": true,
+      "blatt": true
+    },
+    {
+      "name": "Heckrotor Scheibe",
+      "rolle": "rotordisk",
+      "gruppe": "auto",
+      "tex": "ec135_heckdisk.webp",
+      "ecke0": 10748,
+      "ecken": 56,
+      "index0": 32100,
+      "indizes": 168,
+      "heckDisk": true
+    }
   ],
-  [
-   -0.21,
-   1.07,
-   -0.97
+  "helikopter": true,
+  "rotorNabe": [
+    0.0,
+    1.32,
+    0.06
+  ],
+  "heckNabe": [
+    0.0,
+    0.72,
+    -2.12
+  ],
+  "auspuff": [
+    [
+      0.21,
+      1.07,
+      -0.97
+    ],
+    [
+      -0.21,
+      1.07,
+      -0.97
+    ]
+  ],
+  "flugLichter": [
+    {
+      "art": "nav",
+      "pos": [
+        0.6,
+        0.7,
+        -1.62
+      ],
+      "farbe": [
+        1.0,
+        0.12,
+        0.08
+      ],
+      "gr": 0.24
+    },
+    {
+      "art": "nav",
+      "pos": [
+        -0.6,
+        0.7,
+        -1.62
+      ],
+      "farbe": [
+        0.1,
+        1.0,
+        0.26
+      ],
+      "gr": 0.24
+    },
+    {
+      "art": "strobe",
+      "pos": [
+        0.6,
+        0.72,
+        -1.68
+      ],
+      "farbe": [
+        0.95,
+        0.98,
+        1.0
+      ],
+      "gr": 0.38
+    },
+    {
+      "art": "strobe",
+      "pos": [
+        -0.6,
+        0.72,
+        -1.68
+      ],
+      "farbe": [
+        0.95,
+        0.98,
+        1.0
+      ],
+      "gr": 0.38
+    },
+    {
+      "art": "beacon",
+      "pos": [
+        0.0,
+        1.6,
+        -2.44
+      ],
+      "farbe": [
+        1.0,
+        0.1,
+        0.06
+      ],
+      "gr": 0.3
+    },
+    {
+      "art": "beacon",
+      "pos": [
+        0.0,
+        0.23,
+        -0.58
+      ],
+      "farbe": [
+        1.0,
+        0.1,
+        0.06
+      ],
+      "gr": 0.26,
+      "phase": 0.5
+    },
+    {
+      "art": "scheinwerfer",
+      "pos": [
+        0.0,
+        0.28,
+        1.24
+      ],
+      "farbe": [
+        1.0,
+        0.96,
+        0.86
+      ],
+      "gr": 0.32,
+      "dir": [
+        0.0,
+        -0.34,
+        0.94
+      ],
+      "kegel": [
+        7.5,
+        2.0
+      ]
+    }
+  ],
+  "unten": 0.0,
+  "physik": {
+    "masse": 1.0,
+    "schwerpunktHoehe": 0.0,
+    "radstand": 1.72,
+    "a": 0.86,
+    "b": 0.86,
+    "vorderachse": 0.86,
+    "hinterachse": -0.86,
+    "laenge": 4.3,
+    "breite": 3.36,
+    "hoehe": 1.633,
+    "reifen": {
+      "vorn": {
+        "radius": 0.2,
+        "breite": 0.1,
+        "spur": 0.9,
+        "bodenfreiheit": 0.0
+      },
+      "hinten": {
+        "radius": 0.2,
+        "breite": 0.1,
+        "spur": 0.9,
+        "bodenfreiheit": 0.0
+      }
+    }
+  },
+  "steckbrief": {
+    "charakter": {
+      "de": "Moderner Rettungshubschrauber in Gelb-Rot mit gekapseltem Fenestron-Heckrotor, Vierblatt-Hauptrotor, Kufen und Rettungswinde.",
+      "en": "Modern yellow-red rescue helicopter featuring a shrouded Fenestron tail rotor, 4-blade main rotor, tubular skids and rescue hoist.",
+      "es": "Moderno helicóptero de rescate amarillo y rojo con rotor de cola Fenestron carenado, rotor principal de cuatro palas, patines y grúa."
+    },
+    "motor": {
+      "de": "Doppelturbine mit Vierblatt-Hauptrotor & Fenestron",
+      "en": "Twin-turbine 4-blade main rotor & Fenestron",
+      "es": "Biturbina con rotor principal de cuatro palas y Fenestron"
+    }
+  },
+  "vr_eye": [
+    -0.17,
+    0.74,
+    0.16
+  ],
+  "cockpitFov": 74,
+  "cockpitAusblenden": [
+    "Cockpit_Innen",
+    "Cockpit_Knueppel",
+    "Scheibenrahmen"
   ]
- ],
- "flugLichter": [
-  {
-   "art": "nav",
-   "pos": [
-    0.6,
-    0.7,
-    -1.62
-   ],
-   "farbe": [
-    1.0,
-    0.12,
-    0.08
-   ],
-   "gr": 0.24
-  },
-  {
-   "art": "nav",
-   "pos": [
-    -0.6,
-    0.7,
-    -1.62
-   ],
-   "farbe": [
-    0.1,
-    1.0,
-    0.26
-   ],
-   "gr": 0.24
-  },
-  {
-   "art": "strobe",
-   "pos": [
-    0.6,
-    0.72,
-    -1.68
-   ],
-   "farbe": [
-    0.95,
-    0.98,
-    1.0
-   ],
-   "gr": 0.38
-  },
-  {
-   "art": "strobe",
-   "pos": [
-    -0.6,
-    0.72,
-    -1.68
-   ],
-   "farbe": [
-    0.95,
-    0.98,
-    1.0
-   ],
-   "gr": 0.38
-  },
-  {
-   "art": "beacon",
-   "pos": [
-    0.0,
-    1.6,
-    -2.44
-   ],
-   "farbe": [
-    1.0,
-    0.1,
-    0.06
-   ],
-   "gr": 0.3
-  },
-  {
-   "art": "beacon",
-   "pos": [
-    0.0,
-    0.23,
-    -0.58
-   ],
-   "farbe": [
-    1.0,
-    0.1,
-    0.06
-   ],
-   "gr": 0.26,
-   "phase": 0.5
-  },
-  {
-   "art": "scheinwerfer",
-   "pos": [
-    0.0,
-    0.28,
-    1.24
-   ],
-   "farbe": [
-    1.0,
-    0.96,
-    0.86
-   ],
-   "gr": 0.32,
-   "dir": [
-    0.0,
-    -0.34,
-    0.94
-   ],
-   "kegel": [
-    7.5,
-    2.0
-   ]
-  }
- ],
- "unten": 0.0,
- "physik": {
-  "masse": 1.0,
-  "schwerpunktHoehe": 0.0,
-  "radstand": 1.72,
-  "a": 0.86,
-  "b": 0.86,
-  "vorderachse": 0.86,
-  "hinterachse": -0.86,
-  "laenge": 4.3,
-  "breite": 3.36,
-  "hoehe": 1.633,
-  "reifen": {
-   "vorn": {
-    "radius": 0.2,
-    "breite": 0.1,
-    "spur": 0.9,
-    "bodenfreiheit": 0.0
-   },
-   "hinten": {
-    "radius": 0.2,
-    "breite": 0.1,
-    "spur": 0.9,
-    "bodenfreiheit": 0.0
-   }
-  }
- },
- "steckbrief": {
-  "charakter": {
-   "de": "Moderner Rettungshubschrauber in Gelb-Rot mit gekapseltem Fenestron-Heckrotor, Vierblatt-Hauptrotor, Kufen und Rettungswinde.",
-   "en": "Modern yellow-red rescue helicopter featuring a shrouded Fenestron tail rotor, 4-blade main rotor, tubular skids and rescue hoist.",
-   "es": "Moderno helicóptero de rescate amarillo y rojo con rotor de cola Fenestron carenado, rotor principal de cuatro palas, patines y grúa."
-  },
-  "motor": {
-   "de": "Doppelturbine mit Vierblatt-Hauptrotor & Fenestron",
-   "en": "Twin-turbine 4-blade main rotor & Fenestron",
-   "es": "Biturbina con rotor principal de cuatro palas y Fenestron"
-  }
- }
 }

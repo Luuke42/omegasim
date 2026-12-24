@@ -1,0 +1,122 @@
+{
+ "version": 2,
+ "style": "aircraft_rcheli_ec135",
+ "atlas": "img/autos/vr_aircraft_cockpit_atlas.webp",
+ "vr_eye": [
+  -0.17,
+  0.74,
+  0.16
+ ],
+ "vr_cut": [
+  -0.2,
+  0.32,
+  0.92,
+  1.0
+ ],
+ "hide_old_interior": false,
+ "knueppel": {
+  "pivot": [
+   -0.17,
+   0.33,
+   0.54
+  ]
+ },
+ "schub": {
+  "pivot": [
+   -0.078,
+   0.35,
+   0.24
+  ],
+  "maxWinkel": -0.34
+ },
+ "pedale": {
+  "pivot": [
+   -0.17,
+   0.375,
+   0.8
+  ]
+ },
+ "ecken": 12298,
+ "indizes": 36546,
+ "indexAb": 393536,
+ "schritt": 32,
+ "teile": [
+  {
+   "name": "H135_Tub",
+   "gruppe": "fest",
+   "rolle": "cockpit",
+   "ecke0": 0,
+   "ecken": 3040,
+   "index0": 0,
+   "indizes": 10740,
+   "rough": 0.52,
+   "metal": 0.28
+  },
+  {
+   "name": "H135_Helionix",
+   "gruppe": "fest",
+   "rolle": "cockpit_emissive",
+   "ecke0": 3040,
+   "ecken": 36,
+   "index0": 10740,
+   "indizes": 54,
+   "rough": 0.14,
+   "metal": 0.05
+  },
+  {
+   "name": "H135_Overhead",
+   "gruppe": "fest",
+   "rolle": "cockpit_emissive",
+   "ecke0": 3076,
+   "ecken": 24,
+   "index0": 10794,
+   "indizes": 36,
+   "rough": 0.2,
+   "metal": 0.1
+  },
+  {
+   "name": "H135_Trim",
+   "gruppe": "fest",
+   "rolle": "cockpit",
+   "ecke0": 3100,
+   "ecken": 5920,
+   "index0": 10830,
+   "indizes": 15684,
+   "rough": 0.34,
+   "metal": 0.68
+  },
+  {
+   "name": "AIR_Stick",
+   "gruppe": "knueppel",
+   "rolle": "cockpit",
+   "ecke0": 9020,
+   "ecken": 1661,
+   "index0": 26514,
+   "indizes": 5424,
+   "rough": 0.62,
+   "metal": 0.28
+  },
+  {
+   "name": "H135_Collective",
+   "gruppe": "schub",
+   "rolle": "cockpit",
+   "ecke0": 10681,
+   "ecken": 633,
+   "index0": 31938,
+   "indizes": 1944,
+   "rough": 0.45,
+   "metal": 0.42
+  },
+  {
+   "name": "AIR_Pedals",
+   "gruppe": "pedale",
+   "rolle": "cockpit",
+   "ecke0": 11314,
+   "ecken": 984,
+   "index0": 33882,
+   "indizes": 2664,
+   "rough": 0.42,
+   "metal": 0.68
+  }
+ ]
+}

@@ -752,16 +752,16 @@
   .stick-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; }
   #stick-outer {
     width: 220px; height: 220px; border-radius: 50%; background: var(--panel-2);
-    border: 2px solid var(--navy); position: relative; touch-action: none;
+    border: 2px solid var(--navy); position: relative; touch-action: none; overflow: hidden;
   }
   #stick-inner {
     width: 70px; height: 70px; border-radius: 50%; background: var(--navy);
-    position: absolute; left: 75px; top: 75px; box-shadow: 0 4px 12px var(--shadow);
+    position: absolute; left: 73px; top: 73px; box-shadow: 0 4px 12px var(--shadow);
   }
   .throttle-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; }
   #throttle-outer {
     width: 90px; height: 220px; border-radius: 8px; background: var(--panel-2);
-    border: 2px solid var(--navy); position: relative; touch-action: none;
+    border: 2px solid var(--navy); position: relative; touch-action: none; overflow: hidden;
   }
   #throttle-fill {
     position: absolute; bottom: 50%; left: 0; right: 0; background: var(--bad);
@@ -769,7 +769,7 @@
   }
   #throttle-inner {
     width: 100%; height: 34px; border-radius: 6px; background: var(--navy);
-    position: absolute; left: 0; top: 93px;
+    position: absolute; left: 0; top: 91px;
   }
   .readout { font-family: monospace; font-size: 13px; color: var(--muted); }
   select {
@@ -4545,7 +4545,7 @@
     /* v1.7.43 BESTELLT: "die Höhe des virtuellen Lenksliders (links/rechts) etwas reduzieren" (38vw/42vh/220px). */
     width: min(54vw, 62vh, 320px); height: min(30vw, 33vh, 175px); border-radius: 18px;
     background: rgba(8,10,14,.5); border: 2px solid var(--vf-linie); touch-action: none; pointer-events: auto;
-    display: grid; place-items: center; }
+    display: grid; place-items: center; overflow: hidden; }
   .vf-touch-lenk::before { content: ""; position: absolute; inset: 50% auto 0 50%; width: 1px; height: 50%;
     background: rgba(255,255,255,.12); transform: translateX(-50%); }
   .vf-touch-lenk::after { content: ""; position: absolute; inset: 0 50% 0 auto; width: 50%; height: 1px;
@@ -4556,7 +4556,7 @@
     /* v1.7.38 BESTELLT: "Reduce the height of the accelerate/break slider" (1.7.32 war 56vw/66vh/320px). */
     width: min(26vw, 32vh, 150px); height: min(38vw, 44vh, 220px); border-radius: 12px;
     background: rgba(8,10,14,.5); border: 2px solid var(--vf-linie); touch-action: none; pointer-events: auto;
-    display: grid; place-items: center; }
+    display: grid; place-items: center; overflow: hidden; }
   .vf-touch-gas::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px;
     background: rgba(255,255,255,.12); transform: translateX(-50%); }
   .vf-touch-knauf { pointer-events: none; background: var(--vf-linie); opacity: .85; }
@@ -4730,6 +4730,15 @@
   .vf-gp-unter[hidden] { display: none; }
   .vf-gp-raster { --gk-min: 150px; display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--gk-min), 1fr)); gap: 8px; align-content: start; grid-auto-rows: max-content;
     flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; -webkit-overflow-scrolling: touch; padding: 3px; outline: 0; }
+  .vf-gp-kat { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin: 8px 0 2px; padding: 6px 10px; border-radius: 6px;
+    background: linear-gradient(90deg, rgba(0,163,224,.18), rgba(255,255,255,.04));
+    border-left: 3px solid var(--k-blau); color: #f3f4f6; }
+  .vf-gp-kat:first-child { margin-top: 0; }
+  .vf-gp-kat-titel { font-size: 12.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+  .vf-gp-kat-zahl { flex: 0 0 auto; min-width: 22px; padding: 1px 7px; border-radius: 999px; text-align: center;
+    font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums;
+    background: rgba(0,163,224,.22); border: 1px solid rgba(0,163,224,.45); color: #d9f3ff; }
   .vf-gp .k-pause-dialog .vf-gk { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 0; padding: 0; min-height: 0; overflow: visible;
     text-align: center; text-transform: none; letter-spacing: .01em; font-size: 12.5px; line-height: 1.25; background: #1b1e26; border: 2px solid transparent; color: #fff; }
   .vf-gp .k-pause-dialog .vf-gk.aktuell { border-color: var(--k-blau); }
@@ -4750,6 +4759,9 @@
     .vf-gp h2 { font-size: 13px; }
     .vf-gp-unter { font-size: 11px; margin-top: -3px; }
     .vf-gp-raster { --gk-min: 118px; gap: 6px; }
+    .vf-gp-kat { margin: 5px 0 1px; padding: 4px 8px; }
+    .vf-gp-kat-titel { font-size: 11px; }
+    .vf-gp-kat-zahl { font-size: 10px; padding: 0 6px; }
     .vf-gk-name { font-size: 11px; padding: 3px 4px; min-height: 0; -webkit-line-clamp: 2; }
     .vf-gk-haken { width: 18px; height: 18px; line-height: 18px; font-size: 12px; }
     .vf-gp .k-pause-dialog .vf-gp-zu { min-height: 30px; padding: 3px 12px; }
@@ -6575,7 +6587,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">2.0.22</span></span>
+        <span class="foot-ver">v<span id="app-version">2.0.24</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -7957,6 +7969,9 @@
       <p class="muted">Mustang GT3: Modell „Mustang GT3-77“ von toddeppe (Sketchfab), Creative Commons Namensnennung 4.0 (CC BY 4.0). Für OmegaSim umgewandelt und verkleinert, Fahrdaten geschätzt. Marken und Logos auf der Lackierung gehören ihren Inhabern.</p>
       <p class="muted">Formel 2026: Modell „NEW F1 CAR 2026 NEW CAR“ von Abu Saif (Sketchfab), Creative Commons Namensnennung 4.0 (CC BY 4.0). Für OmegaSim umgewandelt, verkleinert und neu lackiert, Fahrdaten geschätzt.</p>
       <p class="muted">Porsche 917K, Ferrari 512 BB LM &amp; Ferrari SF-26 (WIP): Importierte 3D-Modelle (vecarz / Sketchfab-Archiv, Lizenz vor Veröffentlichung prüfen, siehe img/autos/&lt;id&gt;/LIZENZ.txt). Lola T70 MkIII GT, RC Sport-Jet (EDF) &amp; RC 3D-Kunstflugzeug (WIP): eigene Blender-5.3-Modelle mit neutraler Lackierung (AGPL-3.0, siehe img/autos/&lt;id&gt;/LIZENZ.txt).</p>
+      <p class="muted">Ferrari 296 GT3: Modell &#8222;Ferrari 296 GT3&#8220; von MattDoesBlender (Sketchfab), Creative Commons Namensnennung 4.0 (CC BY 4.0). F&uuml;r OmegaSim umgewandelt, ausgerichtet und verkleinert, Fahrdaten gesch&auml;tzt.</p>
+      <p class="dank-quelle" data-i18n-skip><a href="https://sketchfab.com/3d-models/ferrari-296-gt3-e6760847bb2d4b579d43cf916f348526" target="_blank" rel="noopener noreferrer">MattDoesBlender (Sketchfab)</a> &middot; img/autos/ferrari296gt3/LIZENZ.txt</p>
+      <p class="muted">BMW M4 GT3 &amp; Chevrolet Corvette C6.R (2010, WIP): Importierte 3D-Modelle (Downloads-Archiv, Lizenz vor Ver&ouml;ffentlichung pr&uuml;fen, siehe img/autos/&lt;id&gt;/LIZENZ.txt).</p>
       <p class="dank-quelle" data-i18n-skip><a href="https://sketchfab.com/3d-models/mustang-gt3-77-00d3930b7f384859bef0ec32eacd74fe" target="_blank" rel="noopener noreferrer">sketchfab.com/3d-models/mustang-gt3-77</a> &middot; img/autos/mustanggt3/LIZENZ.txt</p>
       <p class="muted">Bäume und Deko der virtuellen Fahrt: „Tree low poly lowpoly“ von 00amza, „Tree Animate“ von RandyGF und „Race Track/ Stadium Viewing Stand and Seating“ von William Prosser (alle Sketchfab, Creative Commons Namensnennung 4.0, CC BY 4.0), für OmegaSim umgewandelt und verkleinert. Der Reifenstapel ist selbst gebaut nach dem Vorbild von „Race track tire wall“ von Jack Kelly (Sketchfab); vom Vorbild ist nichts übernommen.</p>
       <p class="dank-quelle" data-i18n-skip><a href="https://sketchfab.com/3d-models/tree-low-poly-lowpoly-73201f05280d48dcb10ed4ca362d69f8" target="_blank" rel="noopener noreferrer">00amza</a> &middot; <a href="https://sketchfab.com/3d-models/tree-animate-f0f9eb5e6c104bbb8e1f41c97019e6f2" target="_blank" rel="noopener noreferrer">RandyGF</a> &middot; <a href="https://sketchfab.com/3d-models/race-track-stadium-viewing-stand-and-seating-f47b51bcda6e449495795c66eb7089a9" target="_blank" rel="noopener noreferrer">William Prosser</a> &middot; <a href="https://sketchfab.com/3d-models/race-track-tire-wall-32391f2710b846e58f7b998dee618acb" target="_blank" rel="noopener noreferrer">Jack Kelly</a> &middot; img/baeume/*/LIZENZ.txt, img/deko/*/LIZENZ.txt</p>
@@ -8002,6 +8017,8 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>2.0</span></b></p>
       <ul class="muted" id="patchnotes-20" style="padding-left:20px; line-height:1.7">
+        <li>KI-Upgrade, Innenraum-Kamera, Live-Spiegel, alle 5 Flug-Cockpits &amp; Quest 3S VR (WIP): Virtuelle Gegner fahren jetzt mit klassenspezifischen Motor-, Aero-, Griff- und Bremsprofilen, steigungsabh&#228;ngigen Bremszonen, Zweikampf-Zustandsmaschine (inkl. 2-breit in Kurven), echter Blauer Flagge (nur bei &#220;berrundung, Boxenausfahrt oder leerem Tank), Regenlinie abseits der Ideallinie sowie Undercut-/Overcut-Boxenstrategie. Neu ist die Innenraum-Kamera (Cockpit) f&#252;r Desktop, Mobilger&#228;te und VR samt drehenden Lenkr&#228;dern, ausgeblendetem Fahrer und drei niedrig aufgel&#246;sten Live-Spiegeln (Links, Rechts, Mitte). Alle 15 nativen Innenr&#228;ume wurden &#252;berarbeitet, 13 authentische Speed-Dreams-Innenr&#228;ume wiederhergestellt, alle 5 Flugzeuge und Helikopter mit filmreifen 3D-Cockpits samt beweglichen Steuerorganen ausgestattet und die &#252;brigen 23 Fahrzeuge mit hochaufl&#246;senden Epochen-Cockpits (2048px-Atlas) aufger&#252;stet. Meta Quest 3S wird jetzt im Standalone-VR mit Bluetooth-Gamepad-Koexistenz und 1:1-Pilotenlinie auf dem Modellflugplatz unterst&#252;tzt.</li>
+        <li>Studio-Vorschauen, 3 neue GT3-/GT-Autos, klassengerechtes Gegnerfeld &amp; kategorisierte Fahrzeugwahl (WIP): Alle 56 Fahrzeuge und 47 Alternativ-Lackierungen erhalten einheitlich in Blender 5.3 Cycles gerenderte Studio-Vorschaubilder. Neu im Fuhrpark sind drei GT3-/GT-Rennwagen: BMW M4 GT3, Ferrari 296 GT3 und Chevrolet Corvette C6.R mit passendem Motorklang und LibreCorsa-Fahrwerk. Das neue Gegnerfeld-System (Garage &amp; Optionen &gt; Virtuelle NPCs: Gleiche Klasse, Markenpokal oder Gemischt) ordnet allen Fahrzeugen eine Klasse zu, sodass Formel-1-Autos gegen Formel-1-Gegner und GT3 gegen GT3 antreten, vermeidet doppelte Spieler-Lackierungen und behebt die Grundlackierungs-Zuordnung bei NPCs. Au&#223;erdem gruppiert und sortiert das Fahrzeugwahl-Popup alle Fahrzeuge &#252;bersichtlich nach Kategorien (bzw. Rallye-Unterklassen) mit Kopfzeilen und Z&#228;hler-Badges.</li>
         <li>Motorhauben-Kamera &amp; Hauben-Qualit&#228;t, Maserati MC12 Lackierungen &amp; Lackierungsauswahl (WIP): Die Haubenansicht folgt jetzt der Fahrzeugfederung und neigt sich beim Bremsen realistisch nach vorn und unten mit dem Auto (in allen Fahrmodi inkl. LibreCorsa und Infinite Rallye; ein umgekehrtes Hochkippen beim Bremsen in LibreCorsa wurde behoben). Au&#223;erdem wurden die Kamerapositionen aller Fahrzeuge gegen die 3D-Karosserie gepr&#252;ft und angehoben sowie die Nahgrenze verkleinert, sodass bei keinem Auto (insbesondere Rallye-Fahrzeugen) mehr in Motorraum oder Haube geschaut wird. F&#252;r gestochen scharfe Motorhauben nutzen Fahrzeugtexturen jetzt 16x anisotrope Filterung, alle 32 Low-Poly-Fahrzeuge laden in der Haubenansicht ein eigenes fein unterteiltes Hauben-LOD (haubeLod) mit 1024px-Texturen nach, Performance wechselt in der Haubenansicht automatisch auf volle Geometrie, und alle 18 historischen Rallye-Autos erhalten echten Klarlack. Der Maserati MC12 GT1 erh&#228;lt zwei neue klassische Lackierungen: Dunkelblau (AF Corse) und Vitaphone (Schwarz / T&#252;rkis). Die Farb-/Lackierungsauswahl wurde f&#252;r alle Fahrzeuge gepr&#252;ft und auf echte Lackierungen umgestellt (keine generischen Einf&#228;rbungen mehr; Kongei, Morley und FMC Centre sind nun w&#228;hlbar, alle Lackierungen zeigen echte Fahrzeug-Vorschaubilder, und Fahrzeuge mit nur einer Lackierung blenden die Auswahl aus). Der fehlerhafte Toyota GR Yaris Rally1 WRC wurde vorerst komplett entfernt.</li>
         <li>Infinite Rallye &amp; Federung (WIP): Die Rallye-Leitplanken sind jetzt feste Hindernisse, durch die man nicht mehr durchfahren kann (realistischer Abprall bzw. Entlangschrammen mit Funken, Aufprallton und Controller-Feedback; offene Randstreifen bleiben frei befahrbar). Zudem wurde die Federung von 29 Fahrzeugen sowie im LibreCorsa-Modus klassengerecht gestrafft (besonders Formel 1, GT3, Prototypen und Sportwagen), fehlende Stabilisatoren erg&#228;nzt, doppeltes Bremsnicken entfernt und die 1,6-fache Neigungs-&#220;berzeichnung in LibreCorsa auf 1,0 gesetzt.</li>
         <li>Ruhige Strecken-Spiegelung (WIP): Behoben, dass die Spiegelung auf der Fahrbahn beim Fahren, Kurvenfahren, im Stand (Ultra-TAA) und bei Regen zuckte. Die Autospiegelung nutzt jetzt eine l&#252;ckenlose Mehrstufen-Unsch&#228;rfe mit Spitzlicht-D&#228;mpfung, TAA pr&#252;ft die volle 3x3-Nachbarschaft und die Regenspiegelung gleicht den Kameraversatz aus und schlie&#223;t Autos sauber aus.</li>

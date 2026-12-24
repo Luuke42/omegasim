@@ -15,11 +15,12 @@
    0.74,
    0.5592
   ],
-  "tilt_deg": 20.0
+  "tilt_deg": 20.0,
+  "faktor": 2.6
  },
- "ecken": 3986,
- "indizes": 10392,
- "indexAb": 127552,
+ "ecken": 4466,
+ "indizes": 11982,
+ "indexAb": 142912,
  "schritt": 32,
  "teile": [
   {
@@ -71,9 +72,9 @@
    "gruppe": "cockpit",
    "rolle": "cockpit",
    "ecke0": 552,
-   "ecken": 344,
+   "ecken": 400,
    "index0": 1728,
-   "indizes": 792,
+   "indizes": 984,
    "rough": 0.28,
    "metal": 0.78
   },
@@ -81,9 +82,9 @@
    "name": "INT_VR_Seats",
    "gruppe": "cockpit",
    "rolle": "cockpit",
-   "ecke0": 896,
+   "ecke0": 952,
    "ecken": 788,
-   "index0": 2520,
+   "index0": 2712,
    "indizes": 2028,
    "rough": 0.76,
    "metal": 0.05
@@ -92,9 +93,9 @@
    "name": "INT_VR_Harness",
    "gruppe": "cockpit",
    "rolle": "cockpit",
-   "ecke0": 1684,
+   "ecke0": 1740,
    "ecken": 202,
-   "index0": 4548,
+   "index0": 4740,
    "indizes": 360,
    "rough": 0.82,
    "metal": 0.1
@@ -103,9 +104,9 @@
    "name": "INT_VR_RollCage",
    "gruppe": "cockpit",
    "rolle": "cockpit",
-   "ecke0": 1886,
+   "ecke0": 1942,
    "ecken": 600,
-   "index0": 4908,
+   "index0": 5100,
    "indizes": 1152,
    "rough": 0.34,
    "metal": 0.72
@@ -114,10 +115,10 @@
    "name": "INT_VR_Cabin",
    "gruppe": "cockpit",
    "rolle": "cockpit",
-   "ecke0": 2486,
-   "ecken": 818,
-   "index0": 6060,
-   "indizes": 1584,
+   "ecke0": 2542,
+   "ecken": 1230,
+   "index0": 6252,
+   "indizes": 2964,
    "rough": 0.86,
    "metal": 0.04
   },
@@ -125,12 +126,71 @@
    "name": "INT_VR_SteerWheel",
    "gruppe": "lenkrad",
    "rolle": "cockpit",
-   "ecke0": 3304,
+   "ecke0": 3772,
    "ecken": 682,
-   "index0": 7644,
+   "index0": 9216,
    "indizes": 2748,
    "rough": 0.72,
    "metal": 0.18
+  },
+  {
+   "name": "INT_VR_Spiegel_L",
+   "gruppe": "fest",
+   "rolle": "spiegel_l",
+   "ecke0": 4454,
+   "ecken": 4,
+   "index0": 11964,
+   "indizes": 6,
+   "rough": 0.05,
+   "metal": 0.9
+  },
+  {
+   "name": "INT_VR_Spiegel_R",
+   "gruppe": "fest",
+   "rolle": "spiegel_r",
+   "ecke0": 4458,
+   "ecken": 4,
+   "index0": 11970,
+   "indizes": 6,
+   "rough": 0.05,
+   "metal": 0.9
+  },
+  {
+   "name": "INT_VR_Spiegel_M",
+   "gruppe": "fest",
+   "rolle": "spiegel_m",
+   "ecke0": 4462,
+   "ecken": 4,
+   "index0": 11976,
+   "indizes": 6,
+   "rough": 0.05,
+   "metal": 0.9
   }
- ]
+ ],
+ "spiegel": {
+  "M": {
+   "pos": [
+    0.0,
+    1.28,
+    -2.112
+   ],
+   "yaw": 0.0
+  },
+  "L": {
+   "pos": [
+    1.065,
+    0.864,
+    0.679
+   ],
+   "yaw": 14.0
+  },
+  "R": {
+   "pos": [
+    -1.065,
+    0.864,
+    0.679
+   ],
+   "yaw": -14.0
+  }
+ }
 }

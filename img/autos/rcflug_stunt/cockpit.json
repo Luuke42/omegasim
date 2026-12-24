@@ -1,0 +1,110 @@
+{
+ "version": 2,
+ "style": "aircraft_rcflug_stunt",
+ "atlas": "img/autos/vr_aircraft_cockpit_atlas.webp",
+ "vr_eye": [
+  0.0,
+  0.83,
+  -0.02
+ ],
+ "vr_cut": [
+  -0.55,
+  0.34,
+  0.92,
+  1.0
+ ],
+ "hide_old_interior": false,
+ "knueppel": {
+  "pivot": [
+   0.0,
+   0.365,
+   0.45
+  ]
+ },
+ "schub": {
+  "pivot": [
+   0.304,
+   0.51,
+   0.48
+  ]
+ },
+ "pedale": {
+  "pivot": [
+   0.0,
+   0.395,
+   0.81
+  ]
+ },
+ "ecken": 10201,
+ "indizes": 31374,
+ "indexAb": 326432,
+ "schritt": 32,
+ "teile": [
+  {
+   "name": "STUNT_Tub",
+   "gruppe": "fest",
+   "rolle": "cockpit",
+   "ecke0": 0,
+   "ecken": 1758,
+   "index0": 0,
+   "indizes": 5760,
+   "rough": 0.36,
+   "metal": 0.18
+  },
+  {
+   "name": "STUNT_Dials",
+   "gruppe": "fest",
+   "rolle": "cockpit_emissive",
+   "ecke0": 1758,
+   "ecken": 136,
+   "index0": 5760,
+   "indizes": 390,
+   "rough": 0.16,
+   "metal": 0.05
+  },
+  {
+   "name": "STUNT_Truss",
+   "gruppe": "fest",
+   "rolle": "cockpit",
+   "ecke0": 1894,
+   "ecken": 5128,
+   "index0": 6150,
+   "indizes": 15504,
+   "rough": 0.28,
+   "metal": 0.78
+  },
+  {
+   "name": "AIR_Stick",
+   "gruppe": "knueppel",
+   "rolle": "cockpit",
+   "ecke0": 7022,
+   "ecken": 1579,
+   "index0": 21654,
+   "indizes": 5280,
+   "rough": 0.62,
+   "metal": 0.28
+  },
+  {
+   "name": "AIR_Throttle",
+   "gruppe": "schub",
+   "rolle": "cockpit",
+   "ecke0": 8601,
+   "ecken": 616,
+   "index0": 26934,
+   "indizes": 1776,
+   "rough": 0.45,
+   "metal": 0.42
+  },
+  {
+   "name": "AIR_Pedals",
+   "gruppe": "pedale",
+   "rolle": "cockpit",
+   "ecke0": 9217,
+   "ecken": 984,
+   "index0": 28710,
+   "indizes": 2664,
+   "rough": 0.42,
+   "metal": 0.68
+  }
+ ]
+}

@@ -79,9 +79,10 @@
     if (art === 0) return { art, ts, orte: [a, b, c].map(eoNpcOrtLesen).filter(Boolean) };
     if (art === 1) {
       const nrHi = (Math.floor(a / 274877906944) % 2) ? 8 : 0;
+      const mHi = Math.floor(a / 549755813888) % 8;
       const lv = Math.floor(a / 8589934592) % 32;
       return { art, ts, nr: (a % 8) + nrHi, farbe: '#' + (Math.floor(a / 8) % 16777216).toString(16).padStart(6, '0'),
-               modell: Math.floor(a / 134217728) % 32, virt: !!(Math.floor(a / 4294967296) % 2), lv, name: eoNpcNameLesen(b, c) };
+               modell: (Math.floor(a / 134217728) % 32) + mHi * 32, virt: !!(Math.floor(a / 4294967296) % 2), lv, name: eoNpcNameLesen(b, c) };
     }
     if (art === 2) {
       const nrHi = (Math.floor(a / 32768) % 2) ? 8 : 0;
@@ -90,7 +91,11 @@
     return null;
   }
   function eoNpcModelle(virt) {
-    if (virt) return typeof VF_MODELL_PFADE !== 'undefined' ? Object.keys(VF_MODELL_PFADE) : [];
+    if (virt) {
+      const basis = typeof VF_MODELL_PFADE !== 'undefined' ? Object.keys(VF_MODELL_PFADE) : [];
+      const rally = typeof VF_RALLYE_MODELL_PFADE !== 'undefined' ? Object.keys(VF_RALLYE_MODELL_PFADE) : [];
+      return rally.length ? basis.concat(rally) : basis;
+    }
     return typeof CAR_MODELLE !== 'undefined' ? CAR_MODELLE.map((m) => m.id) : [];
   }
 
@@ -127,7 +132,7 @@
           const s = IB.bogen[j] + f * (IB.bogen[j + 1] - IB.bogen[j]);
           const m = eoNpcVirtRunden(k, c.weg || 0, L, jetzt), runde = m.n;
           const lvListe = typeof VF_LIVREES !== 'undefined' && VF_LIVREES[c.auto] ? VF_LIVREES[c.auto] : null;
-          const lvId = c.livree || (c.modell && typeof c.modell.livreeFest === 'string' ? c.modell.livreeFest : '');
+          const lvId = typeof c.livree === 'string' ? c.livree : (c.modell && typeof c.modell.livreeFest === 'string' ? c.modell.livreeFest : '');
           const lvIdx = lvListe && lvId ? (lvListe.findIndex((x) => (Array.isArray(x) ? x[0] : x && x.id) === lvId) + 1) : 0;
           // Der Name ist das Modell (steht beim Empfaenger in seiner Liste). Namen von Drivataren gehen NICHT raus: das sind Personen.
           out.push({ nr: k & 15, virt: true, v: s / IB.runde, q: (c.x - p.x - dx * f) * N.x + (c.y - p.y - dy * f) * N.y, runde, steht: !(c.kmh > 0.5),
@@ -154,8 +159,9 @@
   function eoNpcInfoPaket(x, ts) {
     const nm = eoNpcNamePacken(x.name), rgb = parseInt(String(x.farbe || '').slice(1, 7), 16) || 0;
     const nr = (x.nr | 0) & 15, lv = Math.max(0, Math.min(31, x.lv | 0));
-    return eoNpcPaket(1, ts, (nr & 7) + 8 * rgb + 134217728 * Math.min(31, x.modell) + 4294967296 * (x.virt ? 1 : 0)
-      + 8589934592 * lv + (nr >= 8 ? 274877906944 : 0), nm[0], nm[1]);
+    const mIdx = Math.max(0, Math.min(255, x.modell | 0));
+    return eoNpcPaket(1, ts, (nr & 7) + 8 * rgb + 134217728 * (mIdx & 31) + 4294967296 * (x.virt ? 1 : 0)
+      + 8589934592 * lv + (nr >= 8 ? 274877906944 : 0) + 549755813888 * ((mIdx >> 5) & 7), nm[0], nm[1]);
   }
   function eoNpcZeitPaket(x, ts) {
     const r = (z) => Math.max(0, Math.min(1048575, Math.round(z || 0)));
@@ -267,7 +273,7 @@
     if (d.art === 1) {
       e.name = d.name; e.farbe = d.farbe;
       const m = eoNpcModelle(d.virt)[d.modell] || '';
-      e.auto = d.virt ? m : (typeof VF_MODELL_PFADE !== 'undefined' && VF_MODELL_PFADE[m] ? m : '');
+      e.auto = d.virt ? m : (((typeof VF_MODELL_PFADE !== 'undefined' && VF_MODELL_PFADE[m]) || (typeof VF_RALLYE_MODELL_PFADE !== 'undefined' && VF_RALLYE_MODELL_PFADE[m])) ? m : '');
       e.modell = typeof carModellWert === 'function' ? carModellWert(m) : '';
       const lvL = e.auto && typeof VF_LIVREES !== 'undefined' ? VF_LIVREES[e.auto] : null;
       const lvE = lvL && d.lv > 0 && lvL[d.lv - 1];

@@ -1,0 +1,130 @@
+{
+ "version": 2,
+ "style": "native_upgrade",
+ "atlas": "img/autos/vr_cockpit_atlas.webp",
+ "atlas_n": "img/autos/vr_cockpit_atlas_n.webp",
+ "vr_eye": [
+  -0.28,
+  0.8,
+  0.02
+ ],
+ "hide_old_interior": false,
+ "ecken": 1536,
+ "indizes": 5454,
+ "indexAb": 49152,
+ "schritt": 32,
+ "teile": [
+  {
+   "name": "INT_NAT_SteerWheel",
+   "gruppe": "lenkrad",
+   "rolle": "cockpit",
+   "ecke0": 0,
+   "ecken": 788,
+   "index0": 0,
+   "indizes": 3276,
+   "rough": 0.78,
+   "metal": 0.18
+  },
+  {
+   "name": "INT_917K_Dash",
+   "gruppe": "cockpit",
+   "rolle": "cockpit",
+   "ecke0": 788,
+   "ecken": 192,
+   "index0": 3276,
+   "indizes": 648,
+   "rough": 0.82,
+   "metal": 0.06
+  },
+  {
+   "name": "INT_917K_Dials",
+   "gruppe": "cockpit",
+   "rolle": "cockpit_emissive",
+   "ecke0": 980,
+   "ecken": 24,
+   "index0": 3924,
+   "indizes": 36,
+   "rough": 0.18,
+   "metal": 0.05
+  },
+  {
+   "name": "INT_917K_Frame",
+   "gruppe": "cockpit",
+   "rolle": "cockpit",
+   "ecke0": 1004,
+   "ecken": 520,
+   "index0": 3960,
+   "indizes": 1476,
+   "rough": 0.3,
+   "metal": 0.78
+  },
+  {
+   "name": "NAT_Spiegel_L",
+   "gruppe": "fest",
+   "rolle": "spiegel_l",
+   "ecke0": 1524,
+   "ecken": 4,
+   "index0": 5436,
+   "indizes": 6,
+   "rough": 0.05,
+   "metal": 0.9
+  },
+  {
+   "name": "NAT_Spiegel_R",
+   "gruppe": "fest",
+   "rolle": "spiegel_r",
+   "ecke0": 1528,
+   "ecken": 4,
+   "index0": 5442,
+   "indizes": 6,
+   "rough": 0.05,
+   "metal": 0.9
+  },
+  {
+   "name": "NAT_Spiegel_M",
+   "gruppe": "fest",
+   "rolle": "spiegel_m",
+   "ecke0": 1532,
+   "ecken": 4,
+   "index0": 5448,
+   "indizes": 6,
+   "rough": 0.05,
+   "metal": 0.9
+  }
+ ],
+ "lenkrad": {
+  "pivot": [
+   -0.28,
+   0.6,
+   0.44
+  ],
+  "tilt_deg": 16.0,
+  "faktor": 2.6
+ },
+ "spiegel": {
+  "L": {
+   "pos": [
+    1.118,
+    0.74,
+    0.58
+   ],
+   "yaw": 14.0
+  },
+  "R": {
+   "pos": [
+    -0.552,
+    0.748,
+    0.289
+   ],
+   "yaw": -14.0
+  },
+  "M": {
+   "pos": [
+    0.0,
+    1.21,
+    -1.978
+   ],
+   "yaw": 0.0
+  }
+ }
+}

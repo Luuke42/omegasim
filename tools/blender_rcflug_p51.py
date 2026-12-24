@@ -672,20 +672,29 @@ def _add_box_uv(bm, uv_layer, p0, p1, uv_rect, smooth=False):
 
 
 def _add_tube(bm, uv_layer, pts, radii, n_seg, uv_fn, cap_start=True, cap_end=True):
-    """Extrude circular tube along polyline of app coords."""
+    """Extrude circular tube along polyline of app coords with twist-free parallel-transport frames."""
     rings = []
     n_p = len(pts)
+    if n_p < 2:
+        return
+    T_prev = (Vector(pts[1]) - Vector(pts[0])).normalized()
+    up = Vector((0, 0, 1)) if abs(T_prev.z) < 0.85 else Vector((0, 1, 0))
+    U = T_prev.cross(up).normalized()
+    V = T_prev.cross(U).normalized()
     for i, p in enumerate(pts):
         P = Vector(p)
         if i == 0:
-            T = (Vector(pts[1]) - P).normalized()
+            T = T_prev
         elif i == n_p - 1:
             T = (P - Vector(pts[-2])).normalized()
         else:
             T = (Vector(pts[i + 1]) - Vector(pts[i - 1])).normalized()
-        up = Vector((0, 1, 0)) if abs(T.y) < 0.9 else Vector((1, 0, 0))
-        U = T.cross(up).normalized()
-        V = T.cross(U).normalized()
+        if i > 0:
+            q = T_prev.rotation_difference(T)
+            U = (q @ U).normalized()
+            U = (U - T * U.dot(T)).normalized()
+            V = T.cross(U).normalized()
+            T_prev = T
         r = radii[i] if isinstance(radii, (list, tuple)) else radii
         ring = []
         for k in range(n_seg):
@@ -858,33 +867,36 @@ def build_p51(tex_dir, mats):
             ]
             _add_tube(bm_d, uv_d, pts, [0.032, 0.029, 0.025], 14, lambda ir, j, nr, ns: tile_uv(3, 0, j / ns, ir / max(1, nr - 1)), cap_start=True, cap_end=True)
 
-    # Recessed visible cockpit interior (floor, instrument panel, seat, headrest, control stick, gunsight)
-    _add_box_uv(bm_d, uv_d, (-0.28, 0.48, -0.78), (0.28, 0.54, 0.42), (*tile_uv(0, 2, 0.1, 0.1), *tile_uv(0, 2, 0.9, 0.9)))
+    # Exterior-only legacy cockpit interior separated into Cockpit_Alt (hidden in cockpit view via cockpitAusblenden)
+    bm_ca = bmesh.new()
+    uv_ca = bm_ca.loops.layers.uv.new("UVMap")
+    _add_box_uv(bm_ca, uv_ca, (-0.28, 0.48, -0.78), (0.28, 0.54, 0.42), (*tile_uv(0, 2, 0.1, 0.1), *tile_uv(0, 2, 0.9, 0.9)))
     # Instrument panel face (facing pilot at -Z)
-    _add_box_uv(bm_d, uv_d, (-0.26, 0.54, 0.34), (0.26, 0.80, 0.42), (*tile_uv(1, 2, 0.05, 0.05), *tile_uv(1, 2, 0.95, 0.95)))
+    _add_box_uv(bm_ca, uv_ca, (-0.26, 0.54, 0.34), (0.26, 0.80, 0.42), (*tile_uv(1, 2, 0.05, 0.05), *tile_uv(1, 2, 0.95, 0.95)))
     # Glare shield lip
-    _add_box_uv(bm_d, uv_d, (-0.28, 0.79, 0.26), (0.28, 0.84, 0.48), (*tile_uv(2, 0, 0.1, 0.1), *tile_uv(2, 0, 0.9, 0.9)))
+    _add_box_uv(bm_ca, uv_ca, (-0.28, 0.79, 0.26), (0.28, 0.84, 0.48), (*tile_uv(2, 0, 0.1, 0.1), *tile_uv(2, 0, 0.9, 0.9)))
     # Pilot seat back + headrest armor
-    _add_box_uv(bm_d, uv_d, (-0.20, 0.54, -0.45), (0.20, 0.86, -0.34), (*tile_uv(1, 3, 0.1, 0.1), *tile_uv(1, 3, 0.9, 0.9)))
-    _add_box_uv(bm_d, uv_d, (-0.14, 0.82, -0.48), (0.14, 0.98, -0.36), (*tile_uv(2, 0, 0.1, 0.1), *tile_uv(2, 0, 0.9, 0.9)))
+    _add_box_uv(bm_ca, uv_ca, (-0.20, 0.54, -0.45), (0.20, 0.86, -0.34), (*tile_uv(1, 3, 0.1, 0.1), *tile_uv(1, 3, 0.9, 0.9)))
+    _add_box_uv(bm_ca, uv_ca, (-0.14, 0.82, -0.48), (0.14, 0.98, -0.36), (*tile_uv(2, 0, 0.1, 0.1), *tile_uv(2, 0, 0.9, 0.9)))
     # Reflector gunsight (fixed inside windscreen; control stick is separated below!)
-    _add_box_uv(bm_d, uv_d, (-0.05, 0.84, 0.29), (0.05, 0.92, 0.37), (*tile_uv(2, 0, 0.1, 0.1), *tile_uv(2, 0, 0.9, 0.9)))
+    _add_box_uv(bm_ca, uv_ca, (-0.05, 0.84, 0.29), (0.05, 0.92, 0.37), (*tile_uv(2, 0, 0.1, 0.1), *tile_uv(2, 0, 0.9, 0.9)))
+    objs.append(finish_bmesh_obj(bm_ca, "Cockpit_Alt", mats["metall"], "anbau", smooth=False))
 
-    # Fixed windscreen sill rails (z >= 0.32)
+    # Fixed windscreen sill rails (z >= 0.32) — upgraded to >=24 smooth segments
     for sx in (1.0, -1.0):
         _add_tube(bm_d, uv_d, [
             (sx * 0.21, 0.72, 0.68),
             (sx * 0.33, 0.72, 0.32),
-        ], 0.016, 10, lambda ir, j, nr, ns: tile_uv(2, 0, 0.5, 0.5))
-    # Front windscreen curved arch frame (matches canopy z=0.32: rx=0.335, yt=1.11, yb=0.72)
+        ], 0.016, 24, lambda ir, j, nr, ns: tile_uv(2, 0, 0.5, 0.5))
+    # Front windscreen curved arch frame (32 smooth chords x 28 radial segs matching canopy z=0.32: rx=0.335, yt=1.11, yb=0.72)
     arch_pts = []
-    for k in range(15):
-        a = math.pi * k / 14.0
+    for k in range(33):
+        a = math.pi * k / 32.0
         arch_pts.append((math.cos(a) * 0.337, 0.72 + math.sin(a) * 0.392, 0.32))
-    _add_tube(bm_d, uv_d, arch_pts, 0.018, 10, lambda ir, j, nr, ns: tile_uv(2, 0, 0.5, 0.5))
+    _add_tube(bm_d, uv_d, arch_pts, 0.017, 28, lambda ir, j, nr, ns: tile_uv(2, 0, 0.5, 0.5))
     # Windscreen side raked pillars hugging glass edge from nose to top arch
     for sx in (1.0, -1.0):
-        _add_tube(bm_d, uv_d, [(sx * 0.21, 0.725, 0.68), (sx * 0.165, 0.99, 0.46), (sx * 0.11, 1.09, 0.32)], 0.016, 10, lambda ir, j, nr, ns: tile_uv(2, 0, 0.5, 0.5))
+        _add_tube(bm_d, uv_d, [(sx * 0.21, 0.725, 0.68), (sx * 0.165, 0.99, 0.46), (sx * 0.11, 1.09, 0.32)], 0.015, 24, lambda ir, j, nr, ns: tile_uv(2, 0, 0.5, 0.5))
 
     # 6 wing machine gun blast tubes (3 per wing) protruding subtly from leading edge
     for sx in (1.0, -1.0):
@@ -930,7 +942,7 @@ def build_p51(tex_dir, mats):
         smooth=False,
     ))
 
-    # 2d. Sliding Canopy Rear Frame Rails & Bow Arch (z <= 0.32)
+    # 2d. Sliding Canopy Rear Frame Rails & Bow Arch (z <= 0.32) — upgraded to >=28 smooth segments
     bm_sr_f = bmesh.new()
     uv_sr_f = bm_sr_f.loops.layers.uv.new("UVMap")
     for sx in (1.0, -1.0):
@@ -940,12 +952,12 @@ def build_p51(tex_dir, mats):
             (sx * 0.328, 0.71, -0.45),
             (sx * 0.235, 0.70, -0.88),
             (sx * 0.06, 0.69, -1.16),
-        ], 0.016, 10, lambda ir, j, nr, ns: tile_uv(2, 0, 0.5, 0.5))
+        ], 0.016, 24, lambda ir, j, nr, ns: tile_uv(2, 0, 0.5, 0.5))
     arch_r = []
-    for k in range(15):
-        a = math.pi * k / 14.0
+    for k in range(33):
+        a = math.pi * k / 32.0
         arch_r.append((math.cos(a) * 0.332, 0.71 + math.sin(a) * 0.402, -0.45))
-    _add_tube(bm_sr_f, uv_sr_f, arch_r, 0.015, 10, lambda ir, j, nr, ns: tile_uv(2, 0, 0.5, 0.5))
+    _add_tube(bm_sr_f, uv_sr_f, arch_r, 0.015, 28, lambda ir, j, nr, ns: tile_uv(2, 0, 0.5, 0.5))
     objs.append(finish_bmesh_obj(
         bm_sr_f, "Kabine Schieberahmen", mats["metall"], "anbau",
         extra={"canopy": True, "canopyWeg": [0.0, -0.015, -0.38]},
@@ -953,16 +965,28 @@ def build_p51(tex_dir, mats):
     ))
 
     # 3. Split Bubble Canopy Glass: Fixed Frontscheibe (z >= 0.32) + Sliding Kabine (z <= 0.32)
-    def _canopy_rings(st_list):
-        out = []
+    # Open-arch shell (no bottom horizontal pane and cap_start=False, cap_end=False at z=0.32 seam!)
+    def _add_canopy_shell(bm_c, uv_c, st_list, n_arc=32):
+        v_grid = []
         for z, rx, yt, yb in st_list:
-            ring = []
-            for k in range(28):
-                th = math.pi * k / 27.0
-                ring.append((math.cos(th) * rx, yb + math.sin(th) * (yt - yb), z))
-            ring.append((0.0, yb, z))
-            out.append(ring)
-        return out
+            row = []
+            for k in range(n_arc + 1):
+                th = math.pi * k / float(n_arc)
+                row.append(bm_c.verts.new(to_bl((math.cos(th) * rx, yb + math.sin(th) * (yt - yb), z))))
+            v_grid.append(row)
+        nr = len(v_grid)
+        for ir in range(nr - 1):
+            for j in range(n_arc):
+                f = bm_c.faces.new((v_grid[ir][j], v_grid[ir][j + 1], v_grid[ir + 1][j + 1], v_grid[ir + 1][j]))
+                f.smooth = True
+                uvs = (
+                    (j / float(n_arc), ir / float(max(1, nr - 1))),
+                    ((j + 1) / float(n_arc), ir / float(max(1, nr - 1))),
+                    ((j + 1) / float(n_arc), (ir + 1) / float(max(1, nr - 1))),
+                    (j / float(n_arc), (ir + 1) / float(max(1, nr - 1))),
+                )
+                for lp, uvc in zip(f.loops, uvs):
+                    lp[uv_c].uv = uvc
 
     bm_fs = bmesh.new()
     uv_fs = bm_fs.loops.layers.uv.new("UVMap")
@@ -970,8 +994,9 @@ def build_p51(tex_dir, mats):
         (0.32,  0.335, 1.11, 0.72),
         (0.58,  0.29, 0.92, 0.72),
         (0.76,  0.14, 0.77, 0.73),
+        (0.79,  0.03, 0.735, 0.73),
     ]
-    _add_loft(bm_fs, uv_fs, _canopy_rings(front_st), lambda ir, j, nr, ns: (j / ns, ir / max(1, nr - 1)), cap_start=True, cap_end=True)
+    _add_canopy_shell(bm_fs, uv_fs, front_st, n_arc=32)
     objs.append(finish_bmesh_obj(bm_fs, "Frontscheibe", mats["glas"], "glas", smooth=True))
 
     bm_g = bmesh.new()
@@ -983,7 +1008,7 @@ def build_p51(tex_dir, mats):
         (0.00,  0.345, 1.16, 0.71),
         (0.32,  0.335, 1.11, 0.72),
     ]
-    _add_loft(bm_g, uv_g, _canopy_rings(canopy_st), lambda ir, j, nr, ns: (j / ns, ir / max(1, nr - 1)), cap_start=True, cap_end=True)
+    _add_canopy_shell(bm_g, uv_g, canopy_st, n_arc=32)
     objs.append(finish_bmesh_obj(
         bm_g, "Kabine", mats["glas"], "glas",
         extra={"canopy": True, "canopyWeg": [0.0, -0.015, -0.38]},

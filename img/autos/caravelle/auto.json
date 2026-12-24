@@ -354,5 +354,40 @@
       "es": "Bóxer de seis cilindros, furgoneta deportiva al estilo Oettinger"
     }
   },
-  "lodVoll": "v1.8.78: 279986 statt 1666183 Dreiecke (tools/modell_klein.py)"
+  "lodVoll": "v1.8.78: 279986 statt 1666183 Dreiecke (tools/modell_klein.py)",
+  "vr_eye": [
+    0.44,
+    1.28,
+    0.42
+  ],
+  "spiegel3d": {
+    "L": {
+      "pos": [
+        1.25,
+        1.22,
+        0.98
+      ],
+      "yaw": 14.0
+    },
+    "R": {
+      "pos": [
+        -1.25,
+        1.22,
+        0.98
+      ],
+      "yaw": -14.0
+    },
+    "M": {
+      "pos": [
+        0.0,
+        1.721,
+        -1.99
+      ],
+      "yaw": 0.0
+    }
+  },
+  "cockpitFov": 68,
+  "cockpitAusblenden": [
+    "Fahrer"
+  ]
 }

@@ -1,0 +1,4 @@
+Ferrari 296 GT3 (MattDoesBlender, WIP) (ferrari296gt3)
+Quelle: Sketchfab: Ferrari 296 GT3 von MattDoesBlender (https://sketchfab.com/3d-models/ferrari-296-gt3-e6760847bb2d4b579d43cf916f348526)
+Lizenz: CC BY 4.0 (MattDoesBlender, Sketchfab), siehe LIZENZ.txt
+Konvertiert mit tools/import_downloads_gt3.py

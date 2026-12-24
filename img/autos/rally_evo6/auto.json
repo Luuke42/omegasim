@@ -55,7 +55,7 @@
  },
  "haube": {
   "vor": 1.03,
-  "hoch": 1.02
+  "hoch": 1.12
  },
  "physik": {
   "masse": 1230.0,
@@ -128,7 +128,7 @@
  "teile": [
   {
    "name": "body_geo",
-   "rolle": "anbau",
+   "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "tex.webp",
    "ecke0": 0,
@@ -158,5 +158,6 @@
    "indizes": 720,
    "achse": "vorn"
   }
- ]
+ ],
+ "haubeLod": "haube"
 }

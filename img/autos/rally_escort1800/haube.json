@@ -1,0 +1,66 @@
+{
+ "ecken": 9152,
+ "indizes": 37722,
+ "indexAb": 128128,
+ "teile": [
+  {
+   "name": "Ford Escort RS1800",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tex.webp",
+   "ecke0": 0,
+   "ecken": 3620,
+   "index0": 0,
+   "indizes": 14682
+  },
+  {
+   "name": "fanale1_geo.001",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tex.webp",
+   "ecke0": 3620,
+   "ecken": 5044,
+   "index0": 14682,
+   "indizes": 21600
+  },
+  {
+   "name": "L_front_wheel_geo #370623.001_hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tex.webp",
+   "ecke0": 8664,
+   "ecken": 244,
+   "index0": 36282,
+   "indizes": 720,
+   "achse": "hinten"
+  },
+  {
+   "name": "L_front_wheel_geo #370623_vorn",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tex.webp",
+   "ecke0": 8908,
+   "ecken": 244,
+   "index0": 37002,
+   "indizes": 720,
+   "achse": "vorn"
+  }
+ ],
+ "format": "k16",
+ "quant": {
+  "pos": [
+   -5.066394805908203e-07,
+   0.4404439926147461,
+   -0.156929612159729,
+   2.6666833755789332e-05,
+   2.8700948900257763e-05,
+   6.348884774727093e-05
+  ],
+  "uv": [
+   0.5,
+   0.49880459904670715,
+   1.5259254737998596e-05,
+   1.5057077900288754e-05
+  ]
+ }
+}

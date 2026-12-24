@@ -1,0 +1,334 @@
+{
+ "ecken": 9742,
+ "indizes": 38280,
+ "indexAb": 136388,
+ "teile": [
+  {
+   "name": "WIPER_s_2",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-spirit-300.webp",
+   "ecke0": 0,
+   "ecken": 478,
+   "index0": 0,
+   "indizes": 1818
+  },
+  {
+   "name": "REARLIGHTSP_s_3",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "sc-spirit-300.webp",
+   "ecke0": 478,
+   "ecken": 44,
+   "index0": 1818,
+   "indizes": 120
+  },
+  {
+   "name": "REARLIGHTS_s_7",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "sc-spirit-300.webp",
+   "ecke0": 522,
+   "ecken": 160,
+   "index0": 1938,
+   "indizes": 480
+  },
+  {
+   "name": "PLATE_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-spirit-300.webp",
+   "ecke0": 682,
+   "ecken": 696,
+   "index0": 2418,
+   "indizes": 2739
+  },
+  {
+   "name": "OUTSIDE_s_3",
+   "rolle": "scheibe",
+   "gruppe": "auto",
+   "tex": "sc-spirit-300.webp",
+   "ecke0": 1378,
+   "ecken": 390,
+   "index0": 5157,
+   "indizes": 1242
+  },
+  {
+   "name": "HEAD_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-spirit-300.webp",
+   "ecke0": 1768,
+   "ecken": 57,
+   "index0": 6399,
+   "indizes": 210
+  },
+  {
+   "name": "FRONTLIGHTS_s_11",
+   "rolle": "scheinwerfer",
+   "gruppe": "auto",
+   "tex": "sc-spirit-300.webp",
+   "ecke0": 1825,
+   "ecken": 1492,
+   "index0": 6609,
+   "indizes": 5760
+  },
+  {
+   "name": "EXHAUST_s_3",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-spirit-300.webp",
+   "ecke0": 3317,
+   "ecken": 176,
+   "index0": 12369,
+   "indizes": 384
+  },
+  {
+   "name": "CARBODY5_s_6",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-spirit-300.webp",
+   "ecke0": 3493,
+   "ecken": 542,
+   "index0": 12753,
+   "indizes": 2118
+  },
+  {
+   "name": "CARBODY4_s_8",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-spirit-300.webp",
+   "ecke0": 4035,
+   "ecken": 356,
+   "index0": 14871,
+   "indizes": 1254
+  },
+  {
+   "name": "CARBODY39_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-spirit-300.webp",
+   "ecke0": 4391,
+   "ecken": 128,
+   "index0": 16125,
+   "indizes": 510
+  },
+  {
+   "name": "CARBODY37_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-spirit-300.webp",
+   "ecke0": 4519,
+   "ecken": 44,
+   "index0": 16635,
+   "indizes": 162
+  },
+  {
+   "name": "CARBODY36_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-spirit-300.webp",
+   "ecke0": 4563,
+   "ecken": 32,
+   "index0": 16797,
+   "indizes": 108
+  },
+  {
+   "name": "CARBODY34_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-spirit-300.webp",
+   "ecke0": 4595,
+   "ecken": 24,
+   "index0": 16905,
+   "indizes": 60
+  },
+  {
+   "name": "CARBODY33_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-spirit-300.webp",
+   "ecke0": 4619,
+   "ecken": 86,
+   "index0": 16965,
+   "indizes": 360
+  },
+  {
+   "name": "CARBODY32_s_2",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-spirit-300.webp",
+   "ecke0": 4705,
+   "ecken": 198,
+   "index0": 17325,
+   "indizes": 792
+  },
+  {
+   "name": "CARBODY319_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-spirit-300.webp",
+   "ecke0": 4903,
+   "ecken": 164,
+   "index0": 18117,
+   "indizes": 726
+  },
+  {
+   "name": "CARBODY318_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-spirit-300.webp",
+   "ecke0": 5067,
+   "ecken": 22,
+   "index0": 18843,
+   "indizes": 60
+  },
+  {
+   "name": "CARBODY317_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-spirit-300.webp",
+   "ecke0": 5089,
+   "ecken": 22,
+   "index0": 18903,
+   "indizes": 60
+  },
+  {
+   "name": "CARBODY316_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-spirit-300.webp",
+   "ecke0": 5111,
+   "ecken": 164,
+   "index0": 18963,
+   "indizes": 726
+  },
+  {
+   "name": "CARBODY313_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-spirit-300.webp",
+   "ecke0": 5275,
+   "ecken": 10,
+   "index0": 19689,
+   "indizes": 18
+  },
+  {
+   "name": "CARBODY312_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-spirit-300.webp",
+   "ecke0": 5285,
+   "ecken": 82,
+   "index0": 19707,
+   "indizes": 342
+  },
+  {
+   "name": "CARBODY311_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-spirit-300.webp",
+   "ecke0": 5367,
+   "ecken": 19,
+   "index0": 20049,
+   "indizes": 51
+  },
+  {
+   "name": "CARBODY310_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-spirit-300.webp",
+   "ecke0": 5386,
+   "ecken": 17,
+   "index0": 20100,
+   "indizes": 45
+  },
+  {
+   "name": "CARBODY31_s_2",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-spirit-300.webp",
+   "ecke0": 5403,
+   "ecken": 102,
+   "index0": 20145,
+   "indizes": 378
+  },
+  {
+   "name": "CARBODY3_s_2",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-spirit-300.webp",
+   "ecke0": 5505,
+   "ecken": 903,
+   "index0": 20523,
+   "indizes": 4272
+  },
+  {
+   "name": "CARBODY2_s_24",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-spirit-300.webp",
+   "ecke0": 6408,
+   "ecken": 830,
+   "index0": 24795,
+   "indizes": 2928
+  },
+  {
+   "name": "CARBODY1_s_7",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-spirit-300.webp",
+   "ecke0": 7238,
+   "ecken": 1716,
+   "index0": 27723,
+   "indizes": 7884
+  },
+  {
+   "name": "WI01_s_5",
+   "rolle": "scheibe",
+   "gruppe": "auto",
+   "tex": "sc-spirit-300.webp",
+   "ecke0": 8954,
+   "ecken": 474,
+   "index0": 35607,
+   "indizes": 2028
+  },
+  {
+   "name": "DRIVER_s_7",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-spirit-300.webp",
+   "ecke0": 9428,
+   "ecken": 205,
+   "index0": 37635,
+   "indizes": 456
+  },
+  {
+   "name": "DRIVERHAND_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-spirit-300.webp",
+   "ecke0": 9633,
+   "ecken": 109,
+   "index0": 38091,
+   "indizes": 189
+  }
+ ],
+ "format": "k16",
+ "quant": {
+  "pos": [
+   0.0,
+   0.5367520041763783,
+   -0.001031041145324707,
+   2.884481352460531e-05,
+   1.613684511328033e-05,
+   6.396072255094214e-05
+  ],
+  "uv": [
+   0.4999000064271968,
+   0.5022450089454651,
+   1.5231788276235434e-05,
+   1.5174871063372125e-05
+  ]
+ }
+}

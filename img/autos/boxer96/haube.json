@@ -1,0 +1,494 @@
+{
+ "ecken": 8325,
+ "indizes": 28410,
+ "indexAb": 116550,
+ "teile": [
+  {
+   "name": "WIPER_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-boxer-96.webp",
+   "ecke0": 0,
+   "ecken": 211,
+   "index0": 0,
+   "indizes": 588
+  },
+  {
+   "name": "STEERING001_s_2",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-boxer-96-int.webp",
+   "ecke0": 211,
+   "ecken": 230,
+   "index0": 588,
+   "indizes": 654
+  },
+  {
+   "name": "STEERING_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-boxer-96.webp",
+   "ecke0": 441,
+   "ecken": 10,
+   "index0": 1242,
+   "indizes": 24
+  },
+  {
+   "name": "SIDESKIRT_s_5",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-boxer-96.webp",
+   "ecke0": 451,
+   "ecken": 66,
+   "index0": 1266,
+   "indizes": 252
+  },
+  {
+   "name": "SIDERIB_s_7",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-boxer-96.webp",
+   "ecke0": 517,
+   "ecken": 52,
+   "index0": 1518,
+   "indizes": 102
+  },
+  {
+   "name": "SEAT_s_5",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-boxer-96-int.webp",
+   "ecke0": 569,
+   "ecken": 126,
+   "index0": 1620,
+   "indizes": 246
+  },
+  {
+   "name": "RVMIRRORP2_s_3",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-boxer-96.webp",
+   "ecke0": 695,
+   "ecken": 234,
+   "index0": 1866,
+   "indizes": 888
+  },
+  {
+   "name": "RVMIRRORP1_s_5",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-boxer-96.webp",
+   "ecke0": 929,
+   "ecken": 142,
+   "index0": 2754,
+   "indizes": 390
+  },
+  {
+   "name": "RUBBERWISID_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-boxer-96.webp",
+   "ecke0": 1071,
+   "ecken": 150,
+   "index0": 3144,
+   "indizes": 594
+  },
+  {
+   "name": "RUBBERWIREA_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-boxer-96.webp",
+   "ecke0": 1221,
+   "ecken": 30,
+   "index0": 3738,
+   "indizes": 90
+  },
+  {
+   "name": "RUBBERWIFRO_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-boxer-96.webp",
+   "ecke0": 1251,
+   "ecken": 218,
+   "index0": 3828,
+   "indizes": 849
+  },
+  {
+   "name": "REARAIRDAM_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-boxer-96.webp",
+   "ecke0": 1469,
+   "ecken": 40,
+   "index0": 4677,
+   "indizes": 102
+  },
+  {
+   "name": "REAR002_s_3",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-boxer-96.webp",
+   "ecke0": 1509,
+   "ecken": 66,
+   "index0": 4779,
+   "indizes": 216
+  },
+  {
+   "name": "RBMPAIRDAM_s_3",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-boxer-96.webp",
+   "ecke0": 1575,
+   "ecken": 80,
+   "index0": 4995,
+   "indizes": 168
+  },
+  {
+   "name": "RBMP_s_16",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-boxer-96.webp",
+   "ecke0": 1655,
+   "ecken": 194,
+   "index0": 5163,
+   "indizes": 498
+  },
+  {
+   "name": "PLATEIN_s_2",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-boxer-96.webp",
+   "ecke0": 1849,
+   "ecken": 74,
+   "index0": 5661,
+   "indizes": 180
+  },
+  {
+   "name": "PARTWIREAR_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-boxer-96.webp",
+   "ecke0": 1923,
+   "ecken": 26,
+   "index0": 5841,
+   "indizes": 54
+  },
+  {
+   "name": "MAIN002_s_2",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-boxer-96.webp",
+   "ecke0": 1949,
+   "ecken": 20,
+   "index0": 5895,
+   "indizes": 36
+  },
+  {
+   "name": "MAIN001_s_2",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-boxer-96.webp",
+   "ecke0": 1969,
+   "ecken": 20,
+   "index0": 5931,
+   "indizes": 36
+  },
+  {
+   "name": "MAIN_s_54",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-boxer-96.webp",
+   "ecke0": 1989,
+   "ecken": 2097,
+   "index0": 5967,
+   "indizes": 8145
+  },
+  {
+   "name": "INNER_s_2",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-boxer-96-int.webp",
+   "ecke0": 4086,
+   "ecken": 59,
+   "index0": 14112,
+   "indizes": 189
+  },
+  {
+   "name": "HEAD_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "driver-sc-boxer-96.webp",
+   "ecke0": 4145,
+   "ecken": 45,
+   "index0": 14301,
+   "indizes": 210
+  },
+  {
+   "name": "FRONT_s_3",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-boxer-96.webp",
+   "ecke0": 4190,
+   "ecken": 44,
+   "index0": 14511,
+   "indizes": 108
+  },
+  {
+   "name": "FLCASEP2_s_7",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-boxer-96.webp",
+   "ecke0": 4234,
+   "ecken": 372,
+   "index0": 14619,
+   "indizes": 1488
+  },
+  {
+   "name": "FLCASEP1_s_7",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-boxer-96.webp",
+   "ecke0": 4606,
+   "ecken": 634,
+   "index0": 16107,
+   "indizes": 2400
+  },
+  {
+   "name": "FFENDERFWIN_s_6",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-boxer-96.webp",
+   "ecke0": 5240,
+   "ecken": 229,
+   "index0": 18507,
+   "indizes": 819
+  },
+  {
+   "name": "FBMP_s_5",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-boxer-96.webp",
+   "ecke0": 5469,
+   "ecken": 102,
+   "index0": 19326,
+   "indizes": 342
+  },
+  {
+   "name": "FBMPPLTEPLA_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-boxer-96.webp",
+   "ecke0": 5571,
+   "ecken": 45,
+   "index0": 19668,
+   "indizes": 120
+  },
+  {
+   "name": "FAIRDAMLIP_s_3",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-boxer-96.webp",
+   "ecke0": 5616,
+   "ecken": 144,
+   "index0": 19788,
+   "indizes": 360
+  },
+  {
+   "name": "FAIRDAMINF_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-boxer-96.webp",
+   "ecke0": 5760,
+   "ecken": 122,
+   "index0": 20148,
+   "indizes": 366
+  },
+  {
+   "name": "FAIDAMIN_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-boxer-96.webp",
+   "ecke0": 5882,
+   "ecken": 133,
+   "index0": 20514,
+   "indizes": 462
+  },
+  {
+   "name": "FAIDAMDIVIS_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-boxer-96.webp",
+   "ecke0": 6015,
+   "ecken": 279,
+   "index0": 20976,
+   "indizes": 1056
+  },
+  {
+   "name": "CONSOLE001_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-boxer-96-int.webp",
+   "ecke0": 6294,
+   "ecken": 71,
+   "index0": 22032,
+   "indizes": 228
+  },
+  {
+   "name": "CONSOLE_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-boxer-96-int.webp",
+   "ecke0": 6365,
+   "ecken": 33,
+   "index0": 22260,
+   "indizes": 120
+  },
+  {
+   "name": "CAR002_s_4",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-boxer-96.webp",
+   "ecke0": 6398,
+   "ecken": 201,
+   "index0": 22380,
+   "indizes": 726
+  },
+  {
+   "name": "CAR001_s_4",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-boxer-96.webp",
+   "ecke0": 6599,
+   "ecken": 292,
+   "index0": 23106,
+   "indizes": 1014
+  },
+  {
+   "name": "CAR_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-boxer-96-int.webp",
+   "ecke0": 6891,
+   "ecken": 212,
+   "index0": 24120,
+   "indizes": 648
+  },
+  {
+   "name": "CABIN_s_12",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-boxer-96-int.webp",
+   "ecke0": 7103,
+   "ecken": 203,
+   "index0": 24768,
+   "indizes": 669
+  },
+  {
+   "name": "BRAKELIGHTS_s_3",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-boxer-96.webp",
+   "ecke0": 7306,
+   "ecken": 54,
+   "index0": 25437,
+   "indizes": 156
+  },
+  {
+   "name": "BOTTOM_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-boxer-96.webp",
+   "ecke0": 7360,
+   "ecken": 74,
+   "index0": 25593,
+   "indizes": 237
+  },
+  {
+   "name": "ANTENNA_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-boxer-96.webp",
+   "ecke0": 7434,
+   "ecken": 30,
+   "index0": 25830,
+   "indizes": 54
+  },
+  {
+   "name": "WIO2EXHAUST_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-boxer-96.webp",
+   "ecke0": 7464,
+   "ecken": 202,
+   "index0": 25884,
+   "indizes": 576
+  },
+  {
+   "name": "WIO2CLOSE2_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-boxer-96.webp",
+   "ecke0": 7666,
+   "ecken": 12,
+   "index0": 26460,
+   "indizes": 24
+  },
+  {
+   "name": "WIFRONT_s_5",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-boxer-96.webp",
+   "ecke0": 7678,
+   "ecken": 118,
+   "index0": 26484,
+   "indizes": 405
+  },
+  {
+   "name": "WI001_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-boxer-96.webp",
+   "ecke0": 7796,
+   "ecken": 202,
+   "index0": 26889,
+   "indizes": 912
+  },
+  {
+   "name": "DRIVERHAND_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "driver-sc-boxer-96.webp",
+   "ecke0": 7998,
+   "ecken": 109,
+   "index0": 27801,
+   "indizes": 189
+  },
+  {
+   "name": "DRIVER_s_6",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "driver-sc-boxer-96.webp",
+   "ecke0": 8107,
+   "ecken": 218,
+   "index0": 27990,
+   "indizes": 420
+  }
+ ],
+ "format": "k16",
+ "quant": {
+  "pos": [
+   -0.00040200352668762207,
+   0.6744065112434328,
+   -0.03429996967315674,
+   2.901263406097927e-05,
+   2.048413071997522e-05,
+   6.732413660134948e-05
+  ],
+  "uv": [
+   0.502144998521544,
+   0.4809499979019165,
+   1.5215155443790952e-05,
+   2.502212701370752e-05
+  ]
+ }
+}

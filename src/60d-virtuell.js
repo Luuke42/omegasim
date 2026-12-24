@@ -3375,9 +3375,9 @@
     const E = VF.kEff || (VF.kEff = { auge: [0, 0, 0], ziel: [0, 0, 0] });
     let ruck = 0;
     if (VF.kerbJetzt && kmh > 5) ruck = (Math.random() - 0.5) * VF_SICHT.wackeln * Math.min(1, kmh / 150) * (id === 'haube' ? 0.6 : 1);
-    // v1.8.273 (ACC): dezentes Nick-/Wank-Gefuehl im LibreCorsa-Modus (Bremsnicken & Kurven-G-Last).
+    // v1.8.273 (ACC): dezentes Nick-/Wank-Gefuehl im LibreCorsa-Modus (nur Verfolger; Haube hat eigene Federungs-/Bremsnick-Physik).
     let nickK = 0, rollK = 0;
-    if (typeof vfHandling === 'function' && vfHandling() === 'librecorsa' && VF.dyn) {
+    if (id !== 'haube' && typeof vfHandling === 'function' && vfHandling() === 'librecorsa' && VF.dyn) {
       const sk = id === 'haube' ? 1 : (id === 'nah' ? 0.65 : 0.45);
       const axZ = Math.max(-15, Math.min(10, VF.ax || 0)), ayZ = Math.max(-22, Math.min(22, VF.ay || 0));
       VF.lcKamAx = (VF.lcKamAx || 0) + (axZ - (VF.lcKamAx || 0)) * Math.min(1, dt * 8);
@@ -4237,14 +4237,17 @@
     // ausblenden)" - tools/audirs5_livree.py, nur Farbflaechen (keine Schriftzuege, Logos, Ringe oder Startnummern).
     // v1.8.206 BESTELLT: klassische gruen-weiss-rote Rennlackierung ("Grün / Weiß", bereinigt ohne Markennamen/Nummern) wieder ergaenzt.
     audirs5: [['weiss', 'Weiß / Rot'], ['schwarz', 'Schwarz / Rot'], ['rot', 'Rot / Weiß'], ['blau', 'Blau / Neongelb'], ['gruen', 'Grün / Weiß']],
-    // v1.8.277 BESTELLT: Maserati MC12 GT1 (Dave Love SketchFab, CC BY 4.0) mit 4 markenfreien Lackierungen (tools/mc12_livree.py).
-    mc12gt1: [['weissblau', 'Weiß / Blau'], ['schwarzsilber', 'Schwarz / Silber'], ['blaugelb', 'Dunkelblau / Gelb'], ['rotweiss', 'Rot / Weiß']],
+    // v1.8.277 / v2.0.22 BESTELLT: Maserati MC12 GT1 (Dave Love SketchFab, CC BY 4.0) mit 6 markenfreien Lackierungen (tools/mc12_livree.py).
+    mc12gt1: [['weissblau', 'Weiß / Blau'], ['afcorse', 'Dunkelblau (AF Corse)'], ['vitaphone', 'Vitaphone (Schwarz / Türkis)'], ['schwarzsilber', 'Schwarz / Silber'], ['blaugelb', 'Dunkelblau / Gelb'], ['rotweiss', 'Rot / Weiß']],
     lolat70: [['rot', 'Rot / Weiß'], ['piper', 'Piper Grün'], ['brg', 'British Racing Green']],
     // v1.9.77 BESTELLT: Zakspeed Ford Capri Gr. 5 (Tiaan.Pretorius, CC BY 4.0) mit Mampe & D&W Rennlackierungen (tools/capri_livree.py).
     capri_gr5: [['mampe', 'Mampe'], ['dw', 'D&W']],
     spirit300: [['GTR', 'GTR'], ['sport', 'Sport']],
     // v1.6.96: die elf Lackierungen des Archer R-9 (Namen aus Speed Dreams, die Texturen liegen
     // in auto.json unter "livree"; sie ersetzen die Karosserietextur).
+    morley900: [['aitronics', 'Aitronics'], ['socata', 'Socata']],
+    kongei: [['furia', 'Furia'], ['rs', 'RS']],
+    fmccentre04: [['No7', 'No. 7']],
     archerr9: [['dango', 'Dango'], ['dearly', 'Dearly'], ['eclipse', 'Eclipse'], ['imas', 'Imas'],
                ['march', 'March'], ['march2', 'March 2'], ['taiyaki', 'Taiyaki'], ['tsubashi', 'Tsubashi'],
                ['tsubashi2', 'Tsubashi 2'], ['uguu', 'Uguu'], ['yuyuko', 'Yuyuko']],
@@ -4269,20 +4272,18 @@
   // eintragen, dazu seine Lackierungen in VF_LIVREES und die Vorgabe in VF_LIVREE_VORGABE.
   // v1.8.105 BESTELLT: "Und füge für den Audi RS5 noch die Lackierungen aus den Bildern hinzu (alle anderen ausblenden)" -
   // der Audi zeigt nur seine vier Lackierungen (keine Lackfarben, kein Original mit der alten Grundtextur).
-  const VF_NUR_LIVREES = ['mustanggt3', 'p992gt3r', 'audirs5', 'mc12gt1', 'lolat70'];
+  const VF_NUR_LIVREES = ['mustanggt3', 'p992gt3r', 'audirs5', 'mc12gt1', 'lolat70', 'capri_gr5'];
   function vfNurLivrees(auto) { return VF_NUR_LIVREES.indexOf(auto) >= 0 && !!(VF_LIVREES[auto] && VF_LIVREES[auto].length) && !!VF_LIVREE_VORGABE[auto]; }
   function vfOhneFarbe(auto) {
-    if (auto === VF_FLUG_P51 || auto === VF_FLUG_JET || auto === VF_FLUG_STUNT || auto === VF_HELI_EC135) return true;
-    if (auto === 'porsche917k' || auto === 'ferrari512bb' || auto === 'ferrarisf26') return true;
-    if (typeof VF_RALLYE_MODELL_PFADE !== 'undefined' && Object.prototype.hasOwnProperty.call(VF_RALLYE_MODELL_PFADE, auto)) return true;
     if (typeof vfIstRallyeModus === 'function' && vfIstRallyeModus()) return true;
+    const l = VF_LIVREES[auto];
+    if (!l || !l.length) return true;
+    if (vfNurLivrees(auto)) return l.length < 2;
     return false;
   }
-  // Die Lackfarben (mit Farbe, ohne Original), die fuer dieses Auto waehlbar sind.
-  function vfLackFarbenFuer(auto) {
-    if (vfOhneFarbe(auto) || vfNurLivrees(auto)) return [];   // v1.8.105 / v1.9.77
-    const weg = Object.values(VF_LIVREE_STATT_FARBE[auto] || {});
-    return VF_LACK_FARBEN.filter((f) => f.v && weg.indexOf(f.id) < 0);
+  // v2.0.22: Keine generischen Einfärbe-Lackfarben mehr; Auswahl nur noch für Fahrzeuge mit echten Lackierungen.
+  function vfLackFarbenFuer() {
+    return [];
   }
   // Selected livery id for a car ('' if none). Stored as "<car>:<id>" so switching cars resets it.
   // v1.8.95: "<car>:" = fuer dieses Auto ausdruecklich keine Lackierung (Original oder eine Lackfarbe). Steht im Speicher
@@ -4317,12 +4318,10 @@
   // (die eine Auswahl löscht die andere), deshalb hat jede Option entweder v (Farbe) oder livree (id).
   function vfLackOptionen(auto) {
     if (vfOhneFarbe(auto)) return [{ v: '', livree: '', n: 'Original' }];
-    const farbListe = vfLackFarbenFuer(auto);   // v1.8.95: ohne die durch Lackierungen ersetzten Farben
     const livreeListe = VF_LIVREES[auto] || [];
     if (vfNurLivrees(auto)) return livreeListe.map(([id, name]) => ({ v: '', livree: id, n: name }));   // v1.8.105: ohne Original
     return [
       { v: '', livree: '', n: 'Original' },
-      ...farbListe.map((f) => ({ v: f.v, livree: '', n: f.n })),
       ...livreeListe.map(([id, name]) => ({ v: '', livree: id, n: name })),
     ];
   }
@@ -8043,6 +8042,43 @@
       });
     }).catch(() => { /* ohne leichte Fassung: voll wie bisher */ });
   }
+  // v2.0.22: Dediziertes hochaufloesendes Motorhauben-LOD (haube.json/.bin fuer Low-Poly-Autos bzw. volle auto.bin in Performance).
+  function vfModellHaubeLaden(gl, M) {
+    if (!gl || !M || !M.meta || M.haubeLodLaeuft || M.haubeLod !== undefined) return;
+    const hatHaube = !!M.meta.haubeLod, hatPerf = !!M.meta.perfFassung;
+    if (!hatHaube && !hatPerf) { M.haubeLod = false; return; }
+    M.haubeLodLaeuft = true; M.haubeLod = 'laedt';
+    const p = M.pfad || vfModellPfad(), datei = hatHaube ? M.meta.haubeLod : 'auto';
+    fetch(p + datei + '.json').then((r) => (r.ok ? r.json() : null)).then((g) => {
+      if (!g || !g.teile) { M.haubeLod = false; return null; }
+      return fetch(p + datei + '.bin').then((r) => (r.ok ? r.arrayBuffer() : null)).then((bin) => {
+        if (VF.gl !== gl) return;
+        if (!bin || bin.byteLength < g.indexAb + g.indizes * 2) { M.haubeLod = false; return; }
+        const ent = vfBinEntpacken(g, bin);
+        g.teile.forEach((t) => { if (t.tex && !M.tex[t.tex]) M.tex[t.tex] = vfTextur(gl, p + t.tex); });
+        if (!hatHaube && hatPerf && M.livree && M.livreeTex) {
+          M.livree.list.forEach((l) => {
+            Object.keys(l.anbauTex || {}).forEach((b) => {
+              const key = l.id + ':' + b;
+              if (!M.livreeTex[key]) M.livreeTex[key] = vfTextur(gl, p + l.anbauTex[b]);
+            });
+          });
+        }
+        const vbo = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.bufferData(gl.ARRAY_BUFFER, ent.ecken, gl.STATIC_DRAW);
+        const ibo = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, ent.indizes, gl.STATIC_DRAW);
+        const teile = g.teile.map((t) => vfTeilMeta((t.rolle !== 'glas' && t.rolle !== 'scheinwerferglas' && vfIstScheibe(t)) ? Object.assign({}, t, { rolle: 'glas' }) : t));
+        const auf = teile.filter((t) => t.gruppe === 'auto' && t.rolle !== 'glas' && t.rolle !== 'scheinwerferglas' && t.rolle !== 'rotordisk');
+        const radT = teile.filter((t) => t.gruppe === 'rad');
+        M.haubeLod = {
+          vbo, ibo, aufbauTeile: auf, radTeile: radT,
+          aufbauGruppen: vfTeileGruppieren(gl, ent.indizes, auf, false),
+          radGruppen: vfTeileGruppieren(gl, ent.indizes, radT, true),
+          glasTeile: teile.filter((t) => t.rolle === 'glas' || t.rolle === 'scheinwerferglas'),
+          dreiecke: g.indizes / 3,
+        };
+      });
+    }).catch(() => { M.haubeLod = false; });
+  }
   // v1.8.220 (Leistung): Teil-Merkmale einmal beim Laden vorberechnen (keine RegExp je Teil und Bild) + gleiche Teile buendeln.
   function vfTeilMeta(t) {
     if (!t || t._meta) return t;
@@ -8219,10 +8255,18 @@
       if (VF.gl !== gl) return;
       gl.bindTexture(gl.TEXTURE_2D, tx);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bild);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
       const zwei = (v) => (v & (v - 1)) === 0;
       if (zwei(bild.width) && zwei(bild.height)) {
         gl.generateMipmap(gl.TEXTURE_2D);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+        const an = gl.getExtension('EXT_texture_filter_anisotropic')
+          || gl.getExtension('WEBKIT_EXT_texture_filter_anisotropic')
+          || gl.getExtension('MOZ_EXT_texture_filter_anisotropic');
+        if (an) {
+          const zielA = VF.ultra ? 16 : vfGrafikQual() ? 8 : 4;
+          gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(zielA, gl.getParameter(an.MAX_TEXTURE_MAX_ANISOTROPY_EXT) || 1));
+        }
       } else {
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
@@ -8289,7 +8333,7 @@
     const radTeile = teile.filter((t) => t.gruppe === 'rad');
     const diskTeile = teile.filter((t) => t.rolle === 'rotordisk');
     const istLuftModell = !!(daten.meta.flugzeug || daten.meta.helikopter);
-    return { meta: daten.meta, d: daten.meta.physik, vbo, ibo, tex, schatten, glanz: vfGlanzTextur(gl), quad,
+    return { pfad, meta: daten.meta, d: daten.meta.physik, vbo, ibo, tex, schatten, glanz: vfGlanzTextur(gl), quad,
              livree, livreeTex, livreeGlanz,
              ecken: istLuftModell ? daten.ecken : null,   // v1.8.13: fuer Flugzeug-/Heli-Wrack
              aufbauTeile,
@@ -11123,7 +11167,7 @@
     VF.abseits = false;
     VF.dyn = { vy: 0, r: 0 };
     VF.dp = null; VF.handbremse = false;   // v1.6.54 Drift
-    VF.feder = null;
+    VF.feder = null; VF.haubeAx = 0;
     if (VF.modus === 'knockout') {
       VF.koLeben = Math.max(0, VF.koLeben - 1);
       showHudToast(t('Leben verloren') + ' · ' + VF.koLeben);
@@ -12505,7 +12549,11 @@
       const bodenY = VF.rallye && typeof vfRallyeBodenH === 'function' ? vfRallyeBodenH(VF.rallye, auge[0], auge[2]) : vfGelFlaeche(auge[0], auge[2]);
       if (!innenE) auge[1] = Math.max(auge[1], bodenY + 1.35);
       const E = Object.assign({}, k, { auge, ziel: [k.ziel[0], k.ziel[1] + H.z + neigZ, k.ziel[2]] });
-      if (innenE && H.r) { const w = VF.h * Math.PI / 180; E.oben = [Math.cos(w) * Math.sin(H.r) * -1, Math.cos(H.r), Math.sin(w) * Math.sin(H.r) * -1]; }
+      if (innenE && (H.r || k.oben)) {
+        const w = VF.h * Math.PI / 180;
+        const rEff = (H.r || 0) - (VF.rallye ? 0 : (VF.feder ? VF.feder.ph * vfFederSicht() : 0));
+        E.oben = [Math.cos(w) * Math.sin(rEff) * -1, Math.cos(rEff), Math.sin(w) * Math.sin(rEff) * -1];
+      }
       return E;
     }
     const H = H0;
@@ -12626,14 +12674,48 @@
       // Ein Modell darf die Kamera selbst setzen (auto.json "haube": {vor, hoch} in m), wenn die
       // Haube hoeher liegt als die Speed-Dreams-Werte (z. B. Kaefer: Kofferraumhaube ~1,1 m hoch).
       const hb = VF.modell && VF.modell.meta && VF.modell.meta.haube;
-      const vor = (hb ? hb.vor : 0.75) * s, hoch = (hb ? hb.hoch : 0.95 + (VF.modell ? 0.07 : 0.25)) * s;
+      const baseVorM = hb ? hb.vor : 0.75;
+      const baseHochM = hb ? hb.hoch : 0.95 + (VF.modell ? 0.07 : 0.25);
       const hubH = VF.hubschrauber ? (VF.z || 0) : 0;
       // v1.6.44 aus gnen54s PR 4 (bb07959): ein Modell darf die Kamera ganz setzen - "seite" in m (+ links), "neigung" in
       // Grad nach unten, "fov" senkrecht, "fovH" waagerecht (hat Vorrang; VW Caravelle: Onboard-Kamera mit 100 Grad).
-      const seite = (hb && hb.seite || 0) * s;
+      const seiteM = (hb && hb.seite) || 0;
+      let vorM = baseVorM, hochM = baseHochM, thRot = 0, phRot = 0, divePitch = 0;
+      if (!VF.hubschrauber) {
+        const axZ = Math.max(-22, Math.min(12, VF.ax || 0));
+        if (dt > 0) {
+          const aF = 1 - Math.exp(-dt / 0.085);
+          VF.haubeAx = (VF.haubeAx === undefined ? axZ : VF.haubeAx + (axZ - VF.haubeAx) * aF);
+        } else if (VF.haubeAx === undefined) {
+          VF.haubeAx = axZ;
+        }
+        const dive = Math.max(-0.55, Math.min(1.35, -(VF.haubeAx || 0) / 15));
+        const diveVorM = dive * 0.055;
+        const diveHochM = -Math.max(0, dive) * 0.022 + Math.min(0, dive) * 0.010;
+        divePitch = dive * 0.032;
+        if (!VF.rallye) {
+          const d = VF.modell && VF.modell.d, fe = VF.feder, g = vfFederSicht();
+          thRot = fe ? (fe.th + (VF.pitch || 0)) * g * 0.55 : (VF.pitch || 0) * 0.55;
+          phRot = fe ? fe.ph * g : 0;
+          const zRot = fe ? fe.z * g : 0;
+          const cgH = (d && d.schwerpunktHoehe) || 0.35, zSp = d ? (d.vorderachse - d.a) : 0;
+          vorM = baseVorM + (baseHochM - cgH) * Math.sin(thRot) + diveVorM;
+          hochM = baseHochM - zRot - (baseVorM - zSp) * Math.sin(thRot) - seiteM * Math.sin(phRot) + diveHochM;
+        } else {
+          // Infinite Rallye: vfRallyeKamLage setzt bereits Aufbau-Hub/Nicken/Wanken -> nicht doppelt rechnen.
+          vorM = baseVorM + diveVorM;
+          hochM = baseHochM + diveHochM;
+        }
+      }
+      const vor = vorM * s, hoch = hochM * s, seite = seiteM * s;
       const auge = [VF.x + fx * vor + fz * seite, hoch + hubH, VF.y + fz * vor - fx * seite];
-      const sinkt = hb && typeof hb.neigung === 'number' ? Math.tan(hb.neigung * Math.PI / 180) * 30 : 1.2;
-      let kh = { auge, ziel: [auge[0] + fx * 30, hoch + hubH - sinkt, auge[2] + fz * 30], fov: (hb && hb.fov) || 70, fovH: (hb && hb.fovH) || 0, nah: 0.3 };
+      const baseNeig = hb && typeof hb.neigung === 'number' ? hb.neigung * Math.PI / 180 : Math.atan(1.2 / 30);
+      const sinkt = Math.tan(Math.max(-0.35, Math.min(0.45, baseNeig + thRot + divePitch))) * 30;
+      let kh = { auge, ziel: [auge[0] + fx * 30, hoch + hubH - sinkt, auge[2] + fz * 30], fov: (hb && hb.fov) || 70, fovH: (hb && hb.fovH) || 0, nah: 0.14 };
+      if (Math.abs(phRot) > 1e-4) {
+        const rx = -fz, rz = fx;
+        kh.oben = [rx * Math.sin(phRot), Math.cos(phRot), rz * Math.sin(phRot)];
+      }
       if (vfSitzMoeglich(id)) kh = vfSitzAnwenden(kh, vfSitzWerte(id), fx, fz, id);
       VF.kam = kh.auge;
       return kh;
@@ -12847,7 +12929,7 @@
     if (VF.spbListe) vfSpbMerken(M, T, x, y, h, fe, lenkWinkel, raddreh, radModell, licht, bremst, fs, nick, lackHex, boxAnim);   // v2.0.14: Spiegelbild in der Fahrbahn (60p-spiegelbild.js)
     const spiegel = !!VF.spiegelPass;   // Durchgang fuer das Spiegelbild: leichte Fassung, nichts am Boden
     if (lackHex && M && M.meta && vfNurLivrees(M.meta.kennung)) lackHex = '';   // v1.8.105: nur Lackierungen, keine Lackfarbe
-    if (lackHex && (VF.rallye || (M && M.meta && vfOhneFarbe(M.meta.kennung)))) lackHex = '';   // v1.9.77: Rallye ohne Farbwahl
+    if (lackHex) lackHex = '';   // v2.0.22: keine generischen Einfärbe-Lackfarben mehr (alte Speicherwerte ignorieren)
     const d = M.d, u = T.u;
     // v1.6.85 (Issue #17): if a livery is chosen for this car, its body uses the livery texture
     // instead of the base paint texture (same UV layout). Read per model so NPCs keep their own look.
@@ -12857,7 +12939,13 @@
     const entf = auge ? Math.hypot(auge[0] - x, auge[2] - y) : 0;
     const lodAb = (VF.npcs && VF.npcs.length >= 5 && M !== VF.modell) ? VF_AUTO.L * 1.15 : VF_AUTO.L * 2.2;
     const fern = spiegel || !!(auge && entf > lodAb);
-    const Q = (fern && M.lod) ? M.lod : M;
+    const haubeAnsicht = !spiegel && !vfGeistA && !VF.umwPass && M === VF.modell
+      && (vfKameraId() === 'haube' || !!(VF.vr && VF.vr.modus === 1));
+    if (haubeAnsicht && M.haubeLod === undefined && M.meta && (M.meta.haubeLod || M.meta.perfFassung)) {
+      vfModellHaubeLaden(gl, M);
+    }
+    const Q = (haubeAnsicht && M.haubeLod && typeof M.haubeLod === 'object') ? M.haubeLod
+      : ((fern && M.lod) ? M.lod : M);
     const s = VF_EINHEITEN_JE_M;   // aus PR 24 von gnen54: echte 1:50-Groesse
     // v1.7.132: das RC Flugzeug bringt seine Weltmatrix mit (M.flugW, vfFlugModellMatrizen), ohne Federung.
     const lage = M.flugW || vfMal(vfLage(x, y, h), vfS(s, s, s));
@@ -12901,6 +12989,7 @@
     let dreckJetzt = 0;   // v1.7.26 (Ultra): Dreck nur auf Karosserieteilen
     const nassJetzt = vfUltraAn() ? vfRegenStaerke() : 0;
     if (u.nass) gl.uniform1f(u.nass, nassJetzt);
+    if (u.haubeNah) gl.uniform1f(u.haubeNah, haubeAnsicht ? 1 : 0);
     let wGleich = false;   // erst nach dem ersten Upload in diesem Aufruf gueltig
     // v1.8.175 (Leistung): WebGL-Zustand (Puffer, Textur, Uniforms) je Auto zwischen den Teilen cachen.
     let cVbo = null, cIbo = null, cEcke = -1, cTex = null;
@@ -14439,7 +14528,7 @@
     if (VF.hubschrauber && !VF.flieger && !VF.heliModell) vfHubModellLaden(gl);   // TREX 700 nachladen (Kasten bleibt bis dahin)
     VF.geistAuto = vfAutoBauen(gl, [0.45, 0.75, 1.0]);
     VF.geist = { an: vfGeistAn() && !VF.hubschrauber, aufzeichnung: [], beste: null, aktiv: false, zeit: 0, t: 0, i: 0, x: 0, y: 0, h: 0 };
-    VF.modell = null; VF.modellFehl = false; VF.radModell = null; VF.radFehl = false; VF.P = vfHandlingProfil(VF_GT3); VF.feder = null; VF.raddreh = 0;
+    VF.modell = null; VF.modellFehl = false; VF.radModell = null; VF.radFehl = false; VF.P = vfHandlingProfil(VF_GT3); VF.feder = null; VF.haubeAx = 0; VF.raddreh = 0;
     VF.texOffen = 0; VF.texGesamt = 0;   // Ladebild: Bilder der Modelle dieser Fahrt
     VF.tyreTemp = 0;   // v1.3.5: jede Fahrt beginnt mit kalten Reifen (vorher blieb die alte Temperatur stehen)
     VF.rauch = []; VF.rauchPuffer = null; VF.driftHitze = 0; VF.rauchSoll = 0;   // v1.6.27 Drift-Rauch
@@ -14918,8 +15007,9 @@
   // haben Bilder je Lackierung; sonst immer vorschau.webp.
   function vfLivreeVorschauUrl(id, livree) {
     const p = vfModellPfad(id), vg = VF_LIVREE_VORGABE[id];
-    if (!vg || livree === vg) return p + 'vorschau.webp';
-    return p + 'vorschau_' + (livree || 'original') + '.webp';
+    if (!livree) return vg ? p + 'vorschau_original.webp' : p + 'vorschau.webp';
+    if (vg && livree === vg) return p + 'vorschau.webp';
+    return (VF_LIVREES[id] && VF_LIVREES[id].some(([x]) => x === livree)) ? p + 'vorschau_' + livree + '.webp' : p + 'vorschau.webp';
   }
   function vfGarageSeite() {
     const host = $('vg-optionen'), vor = $('vg-vorschau');
@@ -15077,24 +15167,25 @@
         const o = optListe[(ji + dd + optListe.length) % optListe.length];
         vfLackSetzen(o.v); vfLivreeSetzen(o.livree); vfGarageNeu();
       };
-      const zeile = garWertZeile(t('Lackfarbe'), t(optListe[ji].n), () => lackWahl(-1), () => lackWahl(1));
+      const zeile = garWertZeile(t('Lackierung'), t(optListe[ji].n), () => lackWahl(-1), () => lackWahl(1));
       zeile.querySelector('.gk-l').insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span>');
-      // Palette: nur die Lackfarben; ist eine Lackierung gewaehlt, ist kein Punkt aktiv.
-      // v1.8.95: ohne die Farben, die bei diesem Auto eine Lackierung ersetzt (vfLackFarbenFuer).
-      const paletteFarben = [VF_LACK_FARBEN[0]].concat(vfLackFarbenFuer(autos[ja].v));
-      const jl = vfLivree() ? -1 : Math.max(0, paletteFarben.findIndex((f) => f.v === vfLack()));
-      const palette = document.createElement('span');
-      palette.className = 'vf-lack-palette';
-      paletteFarben.forEach((f, i) => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'vf-lack' + (i === jl ? ' aktiv' : '');
-        b.style.background = f.v || 'linear-gradient(135deg,#c8102e 0%,#0057b8 50%,#e8e8e8 100%)';
-        b.title = t(f.n); b.setAttribute('aria-label', t(f.n));
-        b.onclick = (e) => { e.stopPropagation(); vfLackSetzen(f.v); vfLivreeSetzen(''); vfGarageNeu(); };
-        palette.appendChild(b);
-      });
-      if (!vfNurLivrees(autos[ja].v)) zeile.querySelector('.gk-w').appendChild(palette);   // v1.8.105: nur Lackierungen - keine Farbpunkte
+      // v2.0.22: nur echte Lackierungen, keine generischen Einfärbe-Farbpunkte.
+      const paletteFarben = vfLackFarbenFuer(autos[ja].v);
+      if (paletteFarben.length) {
+        const jl = vfLivree() ? -1 : Math.max(0, paletteFarben.findIndex((f) => f.v === vfLack()));
+        const palette = document.createElement('span');
+        palette.className = 'vf-lack-palette';
+        paletteFarben.forEach((f, i) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'vf-lack' + (i === jl ? ' aktiv' : '');
+          b.style.background = f.v;
+          b.title = t(f.n); b.setAttribute('aria-label', t(f.n));
+          b.onclick = (e) => { e.stopPropagation(); vfLackSetzen(f.v); vfLivreeSetzen(''); vfGarageNeu(); };
+          palette.appendChild(b);
+        });
+        zeile.querySelector('.gk-w').appendChild(palette);
+      }
       const vor = document.createElement('div');
       vor.className = 'opt-row opt-breit vf-vorschau';
       const img = document.createElement('img');
@@ -15114,7 +15205,7 @@
       vor.onclick = () => vfAutoPopupOeffnen();
       vor.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); vfAutoPopupOeffnen(); } };
       rechts.appendChild(vor);
-      if (!vfOhneFarbe(autos[ja].v)) rechts.appendChild(zeile);
+      if (optListe.length > 1 && !vfOhneFarbe(autos[ja].v)) rechts.appendChild(zeile);
     }
     // v1.3.39 (WIP): der Fussboden unter der Bahn, Dielen in echten Massen (siehe VF_BOEDEN).
     const jb = Math.max(0, VF_BOEDEN.findIndex((b) => b.id === vfBodenWahl()));

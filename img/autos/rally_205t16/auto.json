@@ -55,7 +55,7 @@
  },
  "haube": {
   "vor": 0.95,
-  "hoch": 1.08
+  "hoch": 1.15
  },
  "physik": {
   "masse": 940.0,
@@ -128,7 +128,7 @@
  "teile": [
   {
    "name": "Peugeot 205",
-   "rolle": "anbau",
+   "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "tex.webp",
    "ecke0": 0,
@@ -158,5 +158,6 @@
    "indizes": 960,
    "achse": "vorn"
   }
- ]
+ ],
+ "haubeLod": "haube"
 }

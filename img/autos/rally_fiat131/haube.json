@@ -1,0 +1,56 @@
+{
+ "ecken": 5759,
+ "indizes": 23778,
+ "indexAb": 80626,
+ "teile": [
+  {
+   "name": "Fiat 131",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tex.webp",
+   "ecke0": 0,
+   "ecken": 5267,
+   "index0": 0,
+   "indizes": 21858
+  },
+  {
+   "name": "L_front_wheel_geo #370648.001_hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tex.webp",
+   "ecke0": 5267,
+   "ecken": 246,
+   "index0": 21858,
+   "indizes": 960,
+   "achse": "hinten"
+  },
+  {
+   "name": "L_front_wheel_geo #370648_vorn",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tex.webp",
+   "ecke0": 5513,
+   "ecken": 246,
+   "index0": 22818,
+   "indizes": 960,
+   "achse": "vorn"
+  }
+ ],
+ "format": "k16",
+ "quant": {
+  "pos": [
+   -1.1920928955078125e-07,
+   0.3915673494338989,
+   -0.16120541095733643,
+   2.6819032334421326e-05,
+   2.7209306602188144e-05,
+   6.102090585212499e-05
+  ],
+  "uv": [
+   0.4986481709056534,
+   0.4987170398235321,
+   1.5186492811664942e-05,
+   1.506610763925372e-05
+  ]
+ }
+}

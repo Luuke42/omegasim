@@ -55,7 +55,7 @@
  },
  "haube": {
   "vor": 0.85,
-  "hoch": 0.88
+  "hoch": 0.95
  },
  "physik": {
   "masse": 710.0,
@@ -128,7 +128,7 @@
  "teile": [
   {
    "name": "Renault Alpine",
-   "rolle": "anbau",
+   "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "tex.webp",
    "ecke0": 0,
@@ -158,5 +158,6 @@
    "indizes": 1080,
    "achse": "vorn"
   }
- ]
+ ],
+ "haubeLod": "haube"
 }

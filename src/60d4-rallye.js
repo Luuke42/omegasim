@@ -9,9 +9,8 @@
   //   6. DiRT-Rallye-1-AWD-Fahrphysik (42/58 Allradverteilung, Lastwechsel, Kuppen-Entlastung, Handbremse, Federung).
   //   7. Streng gefilterte Rallye-Fahrzeugliste (VF_RALLYE_AUTOS, erweiterbar fuer kuenftige glTF/GLB-Rallyeautos).
 
-  // 19 importierte Rallye-Fahrzeuge (ausschliesslich in Infinite Rallye waehlbar) + 2 Speed-Dreams-Rallyeautos.
+  // 18 importierte Rallye-Fahrzeuge (ausschliesslich in Infinite Rallye waehlbar) + 2 Speed-Dreams-Rallyeautos.
   const VF_RALLYE_NUR_AUTOS = [
-    { v: 'rally_yaris',      name: 'Toyota GR Yaris Rally1 WRC (vecarz, WIP)' },
     { v: 'rally_quattro',    name: 'Audi Sport Quattro S1 (1985, supercarmodels)' },
     { v: 'rally_s4',         name: 'Lancia Delta S4 (1986, supercarmodels)' },
     { v: 'rally_rs200',      name: 'Ford RS200 (1986, supercarmodels)' },
@@ -34,7 +33,7 @@
   const VF_RALLYE_MODELL_PFADE = {};
   VF_RALLYE_NUR_AUTOS.forEach((a) => { VF_RALLYE_MODELL_PFADE[a.v] = 'img/autos/' + a.v + '/'; });
   const VF_RALLYE_MOTOR = {
-    rally_yaris: 'capri_zakspeed', rally_quattro: 'capri_zakspeed', rally_s4: 'capri_zakspeed',
+    rally_quattro: 'capri_zakspeed', rally_s4: 'capri_zakspeed',
     rally_rs200: 'capri_zakspeed', rally_205t16: 'capri_zakspeed', rally_delta: 'capri_zakspeed',
     rally_impreza: 'boxster986', rally_evo6: 'capri_zakspeed', rally_celica: 'capri_zakspeed',
     rally_cosworth: 'capri_zakspeed', rally_stratos: 'f296gt3', rally_escort1800: 'sd_spirit',
@@ -177,9 +176,8 @@
     },
   };
 
-  // Spezifische 4-Rad-Rallye-Abstimmungen fuer alle 21 Rallye-Fahrzeuge (5 RBR-Klassen, eigene Getriebe/Fahrwerke/Diffs).
+  // Spezifische 4-Rad-Rallye-Abstimmungen fuer alle 20 Rallye-Fahrzeuge (eigene Getriebe/Fahrwerke/Diffs).
   const VF_RALLYE_CAR_SPECS = {
-    rally_yaris:      { cls: 'rally1',  drive: 'awd', m: 1260, Iz: 1920, a: 1.24, b: 1.36, h: 0.50, tw: 1.72, power: 285000, fMax: 13400, splitV: 0.40, rollV: 0.54, rearGrip: 1.00, lsdC: 0.72, lsdV: 0.44, lsdH: 0.54, turbo: 0.28, aero: 0.38, lenkGrad: 32, topSpeedMs: 62, bremsG: 1.36, bremsVorn: 0.63 },
     rally_quattro:    { cls: 'groupB',  drive: 'awd', m: 1090, Iz: 1740, a: 1.04, b: 1.26, h: 0.50, tw: 1.66, power: 365000, fMax: 14000, splitV: 0.41, rollV: 0.58, rearGrip: 1.00, lsdC: 0.74, lsdV: 0.38, lsdH: 0.56, turbo: 0.52, aero: 0.28, lenkGrad: 32, topSpeedMs: 58, bremsG: 1.24, bremsVorn: 0.64, gears: [3.08, 2.18, 1.58, 1.18, 0.90], redline: 8200, limiterRpm: 8060, maxDownshiftRpm: 7920, rpmPeakT: 5600, rpmPeakP: 7200, shiftUp: 0.125, shiftDown: 0.135, induction: 'turboLag' },
     rally_s4:         { cls: 'groupB',  drive: 'awd', m: 960,  Iz: 1520, a: 1.26, b: 1.18, h: 0.48, tw: 1.74, power: 370000, fMax: 13800, splitV: 0.35, rollV: 0.53, rearGrip: 1.03, lsdC: 0.66, lsdV: 0.34, lsdH: 0.60, turbo: 0.46, aero: 0.28, lenkGrad: 33, topSpeedMs: 59, bremsG: 1.26, bremsVorn: 0.60, gears: [2.96, 2.12, 1.56, 1.19, 0.92], redline: 8500, limiterRpm: 8360, maxDownshiftRpm: 8200, rpmPeakT: 5000, rpmPeakP: 7600, shiftUp: 0.115, shiftDown: 0.125, induction: 'twincharger', launchRpm: 4900 },
     rally_rs200:      { cls: 'groupB',  drive: 'awd', m: 1050, Iz: 1620, a: 1.32, b: 1.21, h: 0.47, tw: 1.68, power: 345000, fMax: 13400, splitV: 0.37, rollV: 0.53, rearGrip: 1.03, lsdC: 0.68, lsdV: 0.34, lsdH: 0.58, turbo: 0.48, aero: 0.25, lenkGrad: 33, topSpeedMs: 57, bremsG: 1.26, bremsVorn: 0.60, gears: [3.04, 2.16, 1.58, 1.19, 0.91], redline: 8400, limiterRpm: 8260, maxDownshiftRpm: 8100, shiftUp: 0.120, shiftDown: 0.130, induction: 'turboLag' },
@@ -4344,7 +4342,7 @@
     if (!R) return;
     const o = vfRallyeProj(R, VF.x, VF.y) || { px: R.pts[R.idx].x, py: R.pts[R.idx].y, h: R.pts[R.idx].h };
     VF.x = o.px; VF.y = o.py; VF.h = o.h;
-    VF.rp = null; VF.dyn = { vy: 0, r: 0 }; VF.handbremse = false; VF.feder = null; VF.abseits = false; VF.kamZ = undefined; VF.plankeStossAt = undefined;
+    VF.rp = null; VF.dyn = { vy: 0, r: 0 }; VF.handbremse = false; VF.feder = null; VF.abseits = false; VF.kamZ = undefined; VF.plankeStossAt = undefined; VF.haubeAx = 0;
     R.fliegPoller = []; R.carBaender = [];
     if (physEngine && physEngine.state) physEngine.state.speedKmh = 0;
     showHudToast(t('Zurück auf die Etappe gesetzt'));

@@ -1,0 +1,56 @@
+{
+ "ecken": 7436,
+ "indizes": 28872,
+ "indexAb": 104104,
+ "teile": [
+  {
+   "name": "body_geo #370564",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tex.webp",
+   "ecke0": 0,
+   "ecken": 6864,
+   "index0": 0,
+   "indizes": 26952
+  },
+  {
+   "name": "L_front_wheel_geo #370593.004_vorn",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tex.webp",
+   "ecke0": 6864,
+   "ecken": 286,
+   "index0": 26952,
+   "indizes": 960,
+   "achse": "vorn"
+  },
+  {
+   "name": "L_front_wheel_geo #370593.003_hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tex.webp",
+   "ecke0": 7150,
+   "ecken": 286,
+   "index0": 27912,
+   "indizes": 960,
+   "achse": "hinten"
+  }
+ ],
+ "format": "k16",
+ "quant": {
+  "pos": [
+   0.0,
+   0.40224140882492065,
+   -0.0602799654006958,
+   2.29481556855985e-05,
+   2.7535062984860396e-05,
+   4.7359689349355734e-05
+  ],
+  "uv": [
+   0.5,
+   0.5009775459766388,
+   1.5259254737998596e-05,
+   1.5139926301005792e-05
+  ]
+ }
+}

@@ -550,11 +550,19 @@
       if (!meta || !meta.ecken || !meta.indizes || !meta.indexAb) { M.vrCockpit = false; return null; }
       return fetch(pfad + 'cockpit.bin').then((r) => (r.ok ? r.arrayBuffer() : null)).then((buf) => {
         if (!buf) { M.vrCockpit = false; return; }
-        const step = meta.schritt || 32;
-        if (step !== 32 || meta.indexAb > buf.byteLength) { M.vrCockpit = false; return; }
-        const ecken = new Float32Array(buf, 0, meta.indexAb / 4);
-        const indByte = buf.byteLength - meta.indexAb;
-        const indizes = new Uint16Array(buf, meta.indexAb, Math.floor(indByte / 2));
+        if (meta.indexAb > buf.byteLength) { M.vrCockpit = false; return; }
+        let ecken, indizes;
+        if (meta.format === 'k16' && typeof vfBinEntpacken === 'function') {
+          const ent = vfBinEntpacken(meta, buf);
+          ecken = ent.ecken;
+          indizes = ent.indizes;
+        } else {
+          const step = meta.schritt || 32;
+          if (step !== 32) { M.vrCockpit = false; return; }
+          ecken = new Float32Array(buf, 0, meta.indexAb / 4);
+          const indByte = buf.byteLength - meta.indexAb;
+          indizes = new Uint16Array(buf, meta.indexAb, Math.floor(indByte / 2));
+        }
         const vbo = gl.createBuffer();
         gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
         gl.bufferData(gl.ARRAY_BUFFER, ecken, gl.STATIC_DRAW);

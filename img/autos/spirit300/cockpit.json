@@ -1,118 +1,134 @@
 {
-  "quelle": "speed-dreams/sc-spirit-300",
-  "stil": "sd_native",
-  "hide_old_interior": false,
-  "schritt": 32,
-  "ecken": 1435,
-  "indizes": 5976,
-  "indexAb": 45920,
-  "atlas": "img/autos/spirit300/sd_int_metal.webp",
-  "vr_eye": [
-    -0.36,
-    0.9,
-    -0.06
+ "quelle": "speed-dreams/sc-spirit-300",
+ "stil": "sd_native",
+ "hide_old_interior": false,
+ "ecken": 1435,
+ "indizes": 5976,
+ "indexAb": 20090,
+ "atlas": "img/autos/spirit300/sd_int_metal.webp",
+ "vr_eye": [
+  -0.36,
+  0.9,
+  -0.06
+ ],
+ "lenkrad": {
+  "pivot": [
+   -0.36,
+   0.72,
+   0.4
   ],
-  "lenkrad": {
-    "pivot": [
-      -0.36,
-      0.72,
-      0.4
-    ],
-    "tilt_deg": 20.0,
-    "faktor": 2.6
+  "tilt_deg": 20.0,
+  "faktor": 2.6
+ },
+ "spiegel": {
+  "L": {
+   "pos": [
+    1.02,
+    0.83,
+    0.48
+   ],
+   "yaw": 14.0
   },
-  "spiegel": {
-    "L": {
-      "pos": [
-        1.02,
-        0.83,
-        0.48
-      ],
-      "yaw": 14.0
-    },
-    "R": {
-      "pos": [
-        -1.02,
-        0.83,
-        0.48
-      ],
-      "yaw": -14.0
-    },
-    "M": {
-      "pos": [
-        0.0,
-        1.16,
-        -2.016
-      ],
-      "yaw": 0.0
-    }
+  "R": {
+   "pos": [
+    -1.02,
+    0.83,
+    0.48
+   ],
+   "yaw": -14.0
   },
-  "teile": [
-    {
-      "name": "INTERIOR1_s_28",
-      "rolle": "cockpit",
-      "gruppe": "fest",
-      "tex": "sc-spirit-300.webp",
-      "rough": 0.62,
-      "ecke0": 0,
-      "ecken": 617,
-      "index0": 0,
-      "indizes": 2589
-    },
-    {
-      "name": "INTERIOR_s_5",
-      "rolle": "cockpit",
-      "gruppe": "fest",
-      "tex": "sc-spirit-300.webp",
-      "rough": 0.62,
-      "ecke0": 617,
-      "ecken": 205,
-      "index0": 2589,
-      "indizes": 813
-    },
-    {
-      "name": "SD_SteerWheel",
-      "rolle": "lenkrad",
-      "gruppe": "lenkrad",
-      "tex": "sd_int_metal.webp",
-      "rough": 0.82,
-      "ecke0": 822,
-      "ecken": 601,
-      "index0": 3402,
-      "indizes": 2556
-    },
-    {
-      "name": "SD_Spiegel_L",
-      "rolle": "spiegel_l",
-      "gruppe": "fest",
-      "tex": "sd_int_metal.webp",
-      "rough": 0.05,
-      "ecke0": 1423,
-      "ecken": 4,
-      "index0": 5958,
-      "indizes": 6
-    },
-    {
-      "name": "SD_Spiegel_R",
-      "rolle": "spiegel_r",
-      "gruppe": "fest",
-      "tex": "sd_int_metal.webp",
-      "rough": 0.05,
-      "ecke0": 1427,
-      "ecken": 4,
-      "index0": 5964,
-      "indizes": 6
-    },
-    {
-      "name": "SD_Spiegel_M",
-      "rolle": "spiegel_m",
-      "gruppe": "fest",
-      "tex": "sd_int_metal.webp",
-      "rough": 0.05,
-      "ecke0": 1431,
-      "ecken": 4,
-      "index0": 5970,
-      "indizes": 6
-    }
+  "M": {
+   "pos": [
+    0.0,
+    1.16,
+    -2.016
+   ],
+   "yaw": 0.0
+  }
+ },
+ "teile": [
+  {
+   "name": "INTERIOR1_s_28",
+   "rolle": "cockpit",
+   "gruppe": "fest",
+   "tex": "sc-spirit-300.webp",
+   "rough": 0.62,
+   "ecke0": 0,
+   "ecken": 617,
+   "index0": 0,
+   "indizes": 2589
+  },
+  {
+   "name": "INTERIOR_s_5",
+   "rolle": "cockpit",
+   "gruppe": "fest",
+   "tex": "sc-spirit-300.webp",
+   "rough": 0.62,
+   "ecke0": 617,
+   "ecken": 205,
+   "index0": 2589,
+   "indizes": 813
+  },
+  {
+   "name": "SD_SteerWheel",
+   "rolle": "lenkrad",
+   "gruppe": "lenkrad",
+   "tex": "sd_int_metal.webp",
+   "rough": 0.82,
+   "ecke0": 822,
+   "ecken": 601,
+   "index0": 3402,
+   "indizes": 2556
+  },
+  {
+   "name": "SD_Spiegel_L",
+   "rolle": "spiegel_l",
+   "gruppe": "fest",
+   "tex": "sd_int_metal.webp",
+   "rough": 0.05,
+   "ecke0": 1423,
+   "ecken": 4,
+   "index0": 5958,
+   "indizes": 6
+  },
+  {
+   "name": "SD_Spiegel_R",
+   "rolle": "spiegel_r",
+   "gruppe": "fest",
+   "tex": "sd_int_metal.webp",
+   "rough": 0.05,
+   "ecke0": 1427,
+   "ecken": 4,
+   "index0": 5964,
+   "indizes": 6
+  },
+  {
+   "name": "SD_Spiegel_M",
+   "rolle": "spiegel_m",
+   "gruppe": "fest",
+   "tex": "sd_int_metal.webp",
+   "rough": 0.05,
+   "ecke0": 1431,
+   "ecken": 4,
+   "index0": 5970,
+   "indizes": 6
+  }
+ ],
+ "format": "k16",
+ "quant": {
+  "pos": [
+   0.0,
+   0.6259569823741913,
+   -0.2712100148200989,
+   3.2035018118073875e-05,
+   1.3414471245562914e-05,
+   3.842799144824853e-05
+  ],
+  "uv": [
+   0.5,
+   0.028349995613098145,
+   1.5259254737998596e-05,
+   2.965330986623438e-05
   ]
+ }
 }

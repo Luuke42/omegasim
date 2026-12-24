@@ -1,173 +1,189 @@
 {
-  "quelle": "speed-dreams/sc-cavallo-360",
-  "stil": "sd_native",
-  "hide_old_interior": false,
-  "schritt": 32,
-  "ecken": 1281,
-  "indizes": 5871,
-  "indexAb": 40992,
-  "atlas": "img/autos/cavallo360/sd_int_metal.webp",
-  "vr_eye": [
-    0.37,
-    0.85,
-    0.15
+ "quelle": "speed-dreams/sc-cavallo-360",
+ "stil": "sd_native",
+ "hide_old_interior": false,
+ "ecken": 1281,
+ "indizes": 5871,
+ "indexAb": 17934,
+ "atlas": "img/autos/cavallo360/sd_int_metal.webp",
+ "vr_eye": [
+  0.37,
+  0.85,
+  0.15
+ ],
+ "lenkrad": {
+  "pivot": [
+   0.37,
+   0.54,
+   0.73
   ],
-  "lenkrad": {
-    "pivot": [
-      0.37,
-      0.54,
-      0.73
-    ],
-    "tilt_deg": 12.0,
-    "faktor": 2.6
+  "tilt_deg": 12.0,
+  "faktor": 2.6
+ },
+ "spiegel": {
+  "L": {
+   "pos": [
+    0.915,
+    0.716,
+    0.358
+   ],
+   "yaw": 14.0
   },
-  "spiegel": {
-    "L": {
-      "pos": [
-        0.915,
-        0.716,
-        0.358
-      ],
-      "yaw": 14.0
-    },
-    "R": {
-      "pos": [
-        -0.915,
-        0.716,
-        0.358
-      ],
-      "yaw": -14.0
-    },
-    "M": {
-      "pos": [
-        0.0,
-        1.16,
-        -2.136
-      ],
-      "yaw": 0.0
-    }
+  "R": {
+   "pos": [
+    -0.915,
+    0.716,
+    0.358
+   ],
+   "yaw": -14.0
   },
-  "teile": [
-    {
-      "name": "DASH1_s_15",
-      "rolle": "cockpit",
-      "gruppe": "fest",
-      "tex": "sc-cavallo-360-int.jpg",
-      "rough": 0.62,
-      "ecke0": 0,
-      "ecken": 423,
-      "index0": 0,
-      "indizes": 1593
-    },
-    {
-      "name": "BLAH_s_0",
-      "rolle": "lenkrad",
-      "gruppe": "lenkrad",
-      "tex": "sc-cavallo-360-int.jpg",
-      "rough": 0.72,
-      "ecke0": 423,
-      "ecken": 546,
-      "index0": 1593,
-      "indizes": 3162
-    },
-    {
-      "name": "LFORE_s_0",
-      "rolle": "lenkrad",
-      "gruppe": "lenkrad",
-      "tex": "driver-sc-cavallo-360.webp",
-      "rough": 0.72,
-      "ecke0": 969,
-      "ecken": 9,
-      "index0": 4755,
-      "indizes": 27
-    },
-    {
-      "name": "RFORE_s_0",
-      "rolle": "lenkrad",
-      "gruppe": "lenkrad",
-      "tex": "driver-sc-cavallo-360.webp",
-      "rough": 0.72,
-      "ecke0": 978,
-      "ecken": 9,
-      "index0": 4782,
-      "indizes": 27
-    },
-    {
-      "name": "LUPPER_s_0",
-      "rolle": "lenkrad",
-      "gruppe": "lenkrad",
-      "tex": "driver-sc-cavallo-360.webp",
-      "rough": 0.72,
-      "ecke0": 987,
-      "ecken": 9,
-      "index0": 4809,
-      "indizes": 36
-    },
-    {
-      "name": "RUPPER_s_0",
-      "rolle": "lenkrad",
-      "gruppe": "lenkrad",
-      "tex": "driver-sc-cavallo-360.webp",
-      "rough": 0.72,
-      "ecke0": 996,
-      "ecken": 9,
-      "index0": 4845,
-      "indizes": 36
-    },
-    {
-      "name": "GLOVE1_s_5",
-      "rolle": "lenkrad",
-      "gruppe": "lenkrad",
-      "tex": "driver-sc-cavallo-360.webp",
-      "rough": 0.72,
-      "ecke0": 1005,
-      "ecken": 108,
-      "index0": 4881,
-      "indizes": 354
-    },
-    {
-      "name": "GLOVE2_s_5",
-      "rolle": "lenkrad",
-      "gruppe": "lenkrad",
-      "tex": "driver-sc-cavallo-360.webp",
-      "rough": 0.72,
-      "ecke0": 1113,
-      "ecken": 156,
-      "index0": 5235,
-      "indizes": 618
-    },
-    {
-      "name": "SD_Spiegel_L",
-      "rolle": "spiegel_l",
-      "gruppe": "fest",
-      "tex": "sd_int_metal.webp",
-      "rough": 0.05,
-      "ecke0": 1269,
-      "ecken": 4,
-      "index0": 5853,
-      "indizes": 6
-    },
-    {
-      "name": "SD_Spiegel_R",
-      "rolle": "spiegel_r",
-      "gruppe": "fest",
-      "tex": "sd_int_metal.webp",
-      "rough": 0.05,
-      "ecke0": 1273,
-      "ecken": 4,
-      "index0": 5859,
-      "indizes": 6
-    },
-    {
-      "name": "SD_Spiegel_M",
-      "rolle": "spiegel_m",
-      "gruppe": "fest",
-      "tex": "sd_int_metal.webp",
-      "rough": 0.05,
-      "ecke0": 1277,
-      "ecken": 4,
-      "index0": 5865,
-      "indizes": 6
-    }
+  "M": {
+   "pos": [
+    0.0,
+    1.16,
+    -2.136
+   ],
+   "yaw": 0.0
+  }
+ },
+ "teile": [
+  {
+   "name": "DASH1_s_15",
+   "rolle": "cockpit",
+   "gruppe": "fest",
+   "tex": "sc-cavallo-360-int.jpg",
+   "rough": 0.62,
+   "ecke0": 0,
+   "ecken": 423,
+   "index0": 0,
+   "indizes": 1593
+  },
+  {
+   "name": "BLAH_s_0",
+   "rolle": "lenkrad",
+   "gruppe": "lenkrad",
+   "tex": "sc-cavallo-360-int.jpg",
+   "rough": 0.72,
+   "ecke0": 423,
+   "ecken": 546,
+   "index0": 1593,
+   "indizes": 3162
+  },
+  {
+   "name": "LFORE_s_0",
+   "rolle": "lenkrad",
+   "gruppe": "lenkrad",
+   "tex": "driver-sc-cavallo-360.webp",
+   "rough": 0.72,
+   "ecke0": 969,
+   "ecken": 9,
+   "index0": 4755,
+   "indizes": 27
+  },
+  {
+   "name": "RFORE_s_0",
+   "rolle": "lenkrad",
+   "gruppe": "lenkrad",
+   "tex": "driver-sc-cavallo-360.webp",
+   "rough": 0.72,
+   "ecke0": 978,
+   "ecken": 9,
+   "index0": 4782,
+   "indizes": 27
+  },
+  {
+   "name": "LUPPER_s_0",
+   "rolle": "lenkrad",
+   "gruppe": "lenkrad",
+   "tex": "driver-sc-cavallo-360.webp",
+   "rough": 0.72,
+   "ecke0": 987,
+   "ecken": 9,
+   "index0": 4809,
+   "indizes": 36
+  },
+  {
+   "name": "RUPPER_s_0",
+   "rolle": "lenkrad",
+   "gruppe": "lenkrad",
+   "tex": "driver-sc-cavallo-360.webp",
+   "rough": 0.72,
+   "ecke0": 996,
+   "ecken": 9,
+   "index0": 4845,
+   "indizes": 36
+  },
+  {
+   "name": "GLOVE1_s_5",
+   "rolle": "lenkrad",
+   "gruppe": "lenkrad",
+   "tex": "driver-sc-cavallo-360.webp",
+   "rough": 0.72,
+   "ecke0": 1005,
+   "ecken": 108,
+   "index0": 4881,
+   "indizes": 354
+  },
+  {
+   "name": "GLOVE2_s_5",
+   "rolle": "lenkrad",
+   "gruppe": "lenkrad",
+   "tex": "driver-sc-cavallo-360.webp",
+   "rough": 0.72,
+   "ecke0": 1113,
+   "ecken": 156,
+   "index0": 5235,
+   "indizes": 618
+  },
+  {
+   "name": "SD_Spiegel_L",
+   "rolle": "spiegel_l",
+   "gruppe": "fest",
+   "tex": "sd_int_metal.webp",
+   "rough": 0.05,
+   "ecke0": 1269,
+   "ecken": 4,
+   "index0": 5853,
+   "indizes": 6
+  },
+  {
+   "name": "SD_Spiegel_R",
+   "rolle": "spiegel_r",
+   "gruppe": "fest",
+   "tex": "sd_int_metal.webp",
+   "rough": 0.05,
+   "ecke0": 1273,
+   "ecken": 4,
+   "index0": 5859,
+   "indizes": 6
+  },
+  {
+   "name": "SD_Spiegel_M",
+   "rolle": "spiegel_m",
+   "gruppe": "fest",
+   "tex": "sd_int_metal.webp",
+   "rough": 0.05,
+   "ecke0": 1277,
+   "ecken": 4,
+   "index0": 5865,
+   "indizes": 6
+  }
+ ],
+ "format": "k16",
+ "quant": {
+  "pos": [
+   1.3053417205810547e-05,
+   0.5863881334662437,
+   -0.2264864444732666,
+   2.9506238265699232e-05,
+   1.2195558579188443e-05,
+   5.025975991674974e-05
+  ],
+  "uv": [
+   0.5,
+   0.5,
+   1.5259254737998596e-05,
+   1.5259254737998596e-05
   ]
+ }
 }

@@ -1,140 +1,156 @@
 {
-  "quelle": "speed-dreams/sc-murasama-nsx",
-  "stil": "sd_native",
-  "hide_old_interior": false,
-  "schritt": 32,
-  "ecken": 883,
-  "indizes": 2829,
-  "indexAb": 28256,
-  "atlas": "img/autos/nsx/sd_int_metal.webp",
-  "vr_eye": [
-    0.352,
-    0.9,
-    -0.039
+ "quelle": "speed-dreams/sc-murasama-nsx",
+ "stil": "sd_native",
+ "hide_old_interior": false,
+ "ecken": 883,
+ "indizes": 2829,
+ "indexAb": 12362,
+ "atlas": "img/autos/nsx/sd_int_metal.webp",
+ "vr_eye": [
+  0.352,
+  0.9,
+  -0.039
+ ],
+ "lenkrad": {
+  "pivot": [
+   0.3518,
+   0.644,
+   0.3611
   ],
-  "lenkrad": {
-    "pivot": [
-      0.3518,
-      0.644,
-      0.3611
-    ],
-    "tilt_deg": 14.15,
-    "faktor": 2.6
+  "tilt_deg": 14.15,
+  "faktor": 2.6
+ },
+ "spiegel": {
+  "L": {
+   "pos": [
+    0.905,
+    0.755,
+    0.492
+   ],
+   "yaw": 14.0
   },
-  "spiegel": {
-    "L": {
-      "pos": [
-        0.905,
-        0.755,
-        0.492
-      ],
-      "yaw": 14.0
-    },
-    "R": {
-      "pos": [
-        -0.903,
-        0.755,
-        0.492
-      ],
-      "yaw": -14.0
-    },
-    "M": {
-      "pos": [
-        0.0,
-        1.327,
-        -2.117
-      ],
-      "yaw": 0.0
-    }
+  "R": {
+   "pos": [
+    -0.903,
+    0.755,
+    0.492
+   ],
+   "yaw": -14.0
   },
-  "teile": [
-    {
-      "name": "STEERINGWHS_s_2",
-      "rolle": "lenkrad",
-      "gruppe": "lenkrad",
-      "tex": "sc-murasama-nsx-int.webp",
-      "rough": 0.72,
-      "ecke0": 0,
-      "ecken": 102,
-      "index0": 0,
-      "indizes": 393
-    },
-    {
-      "name": "MIRRORSS3_s_3",
-      "rolle": "cockpit",
-      "gruppe": "fest",
-      "tex": "sc-murasama-nsx.webp",
-      "rough": 0.62,
-      "ecke0": 102,
-      "ecken": 162,
-      "index0": 393,
-      "indizes": 780
-    },
-    {
-      "name": "INTRUBBER_s_5",
-      "rolle": "cockpit",
-      "gruppe": "fest",
-      "tex": "sc-murasama-nsx-int.webp",
-      "rough": 0.62,
-      "ecke0": 264,
-      "ecken": 96,
-      "index0": 1173,
-      "indizes": 270
-    },
-    {
-      "name": "INTROOF_s_4",
-      "rolle": "cockpit",
-      "gruppe": "fest",
-      "tex": "sc-murasama-nsx-int.webp",
-      "rough": 0.62,
-      "ecke0": 360,
-      "ecken": 62,
-      "index0": 1443,
-      "indizes": 204
-    },
-    {
-      "name": "INTFLOORS18_s_0",
-      "rolle": "cockpit",
-      "gruppe": "fest",
-      "tex": "sc-murasama-nsx-int.webp",
-      "rough": 0.62,
-      "ecke0": 422,
-      "ecken": 449,
-      "index0": 1647,
-      "indizes": 1164
-    },
-    {
-      "name": "SD_Spiegel_L",
-      "rolle": "spiegel_l",
-      "gruppe": "fest",
-      "tex": "sd_int_metal.webp",
-      "rough": 0.05,
-      "ecke0": 871,
-      "ecken": 4,
-      "index0": 2811,
-      "indizes": 6
-    },
-    {
-      "name": "SD_Spiegel_R",
-      "rolle": "spiegel_r",
-      "gruppe": "fest",
-      "tex": "sd_int_metal.webp",
-      "rough": 0.05,
-      "ecke0": 875,
-      "ecken": 4,
-      "index0": 2817,
-      "indizes": 6
-    },
-    {
-      "name": "SD_Spiegel_M",
-      "rolle": "spiegel_m",
-      "gruppe": "fest",
-      "tex": "sd_int_metal.webp",
-      "rough": 0.05,
-      "ecke0": 879,
-      "ecken": 4,
-      "index0": 2823,
-      "indizes": 6
-    }
+  "M": {
+   "pos": [
+    0.0,
+    1.327,
+    -2.117
+   ],
+   "yaw": 0.0
+  }
+ },
+ "teile": [
+  {
+   "name": "STEERINGWHS_s_2",
+   "rolle": "lenkrad",
+   "gruppe": "lenkrad",
+   "tex": "sc-murasama-nsx-int.webp",
+   "rough": 0.72,
+   "ecke0": 0,
+   "ecken": 102,
+   "index0": 0,
+   "indizes": 393
+  },
+  {
+   "name": "MIRRORSS3_s_3",
+   "rolle": "cockpit",
+   "gruppe": "fest",
+   "tex": "sc-murasama-nsx.webp",
+   "rough": 0.62,
+   "ecke0": 102,
+   "ecken": 162,
+   "index0": 393,
+   "indizes": 780
+  },
+  {
+   "name": "INTRUBBER_s_5",
+   "rolle": "cockpit",
+   "gruppe": "fest",
+   "tex": "sc-murasama-nsx-int.webp",
+   "rough": 0.62,
+   "ecke0": 264,
+   "ecken": 96,
+   "index0": 1173,
+   "indizes": 270
+  },
+  {
+   "name": "INTROOF_s_4",
+   "rolle": "cockpit",
+   "gruppe": "fest",
+   "tex": "sc-murasama-nsx-int.webp",
+   "rough": 0.62,
+   "ecke0": 360,
+   "ecken": 62,
+   "index0": 1443,
+   "indizes": 204
+  },
+  {
+   "name": "INTFLOORS18_s_0",
+   "rolle": "cockpit",
+   "gruppe": "fest",
+   "tex": "sc-murasama-nsx-int.webp",
+   "rough": 0.62,
+   "ecke0": 422,
+   "ecken": 449,
+   "index0": 1647,
+   "indizes": 1164
+  },
+  {
+   "name": "SD_Spiegel_L",
+   "rolle": "spiegel_l",
+   "gruppe": "fest",
+   "tex": "sd_int_metal.webp",
+   "rough": 0.05,
+   "ecke0": 871,
+   "ecken": 4,
+   "index0": 2811,
+   "indizes": 6
+  },
+  {
+   "name": "SD_Spiegel_R",
+   "rolle": "spiegel_r",
+   "gruppe": "fest",
+   "tex": "sd_int_metal.webp",
+   "rough": 0.05,
+   "ecke0": 875,
+   "ecken": 4,
+   "index0": 2817,
+   "indizes": 6
+  },
+  {
+   "name": "SD_Spiegel_M",
+   "rolle": "spiegel_m",
+   "gruppe": "fest",
+   "tex": "sd_int_metal.webp",
+   "rough": 0.05,
+   "ecke0": 879,
+   "ecken": 4,
+   "index0": 2823,
+   "indizes": 6
+  }
+ ],
+ "format": "k16",
+ "quant": {
+  "pos": [
+   0.0010360181331634521,
+   0.5820314716547728,
+   -0.13458502292633057,
+   2.9904477221632468e-05,
+   1.6200185337326992e-05,
+   3.718680434949223e-05
+  ],
+  "uv": [
+   0.5233749747276306,
+   0.4495050311088562,
+   1.5972624125724984e-05,
+   5.119861447422215e-05
   ]
+ }
 }

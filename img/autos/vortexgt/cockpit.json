@@ -1,206 +1,222 @@
 {
-  "quelle": "speed-dreams/ls2-vortex-gt",
-  "stil": "sd_native",
-  "hide_old_interior": false,
-  "schritt": 32,
-  "ecken": 1289,
-  "indizes": 5061,
-  "indexAb": 41248,
-  "atlas": "img/autos/vortexgt/sd_int_metal.webp",
-  "vr_eye": [
-    0.35,
-    0.9,
-    -0.18
+ "quelle": "speed-dreams/ls2-vortex-gt",
+ "stil": "sd_native",
+ "hide_old_interior": false,
+ "ecken": 1289,
+ "indizes": 5061,
+ "indexAb": 18046,
+ "atlas": "img/autos/vortexgt/sd_int_metal.webp",
+ "vr_eye": [
+  0.35,
+  0.9,
+  -0.18
+ ],
+ "lenkrad": {
+  "pivot": [
+   0.35,
+   0.61,
+   0.15
   ],
-  "lenkrad": {
-    "pivot": [
-      0.35,
-      0.61,
-      0.15
-    ],
-    "tilt_deg": 3.0,
-    "faktor": 2.6
+  "tilt_deg": 3.0,
+  "faktor": 2.6
+ },
+ "spiegel": {
+  "L": {
+   "pos": [
+    1.07,
+    0.78,
+    0.29
+   ],
+   "yaw": 14.0
   },
-  "spiegel": {
-    "L": {
-      "pos": [
-        1.07,
-        0.78,
-        0.29
-      ],
-      "yaw": 14.0
-    },
-    "R": {
-      "pos": [
-        -1.07,
-        0.78,
-        0.29
-      ],
-      "yaw": -14.0
-    },
-    "M": {
-      "pos": [
-        0.0,
-        1.16,
-        -2.016
-      ],
-      "yaw": 0.0
-    }
+  "R": {
+   "pos": [
+    -1.07,
+    0.78,
+    0.29
+   ],
+   "yaw": -14.0
   },
-  "teile": [
-    {
-      "name": "CAGE_s_5",
-      "rolle": "cockpit",
-      "gruppe": "fest",
-      "tex": "ls2-vortex-gt.webp",
-      "rough": 0.62,
-      "ecke0": 0,
-      "ecken": 112,
-      "index0": 0,
-      "indizes": 384
-    },
-    {
-      "name": "DULLDASH2_s_4",
-      "rolle": "cockpit",
-      "gruppe": "fest",
-      "tex": "ls2-vortex-gt.webp",
-      "rough": 0.62,
-      "ecke0": 112,
-      "ecken": 31,
-      "index0": 384,
-      "indizes": 81
-    },
-    {
-      "name": "DULLDASH_s_3",
-      "rolle": "cockpit",
-      "gruppe": "fest",
-      "tex": "ls2-vortex-gt.webp",
-      "rough": 0.62,
-      "ecke0": 143,
-      "ecken": 87,
-      "index0": 465,
-      "indizes": 291
-    },
-    {
-      "name": "DULLINT_s_8",
-      "rolle": "cockpit",
-      "gruppe": "fest",
-      "tex": "ls2-vortex-gt.webp",
-      "rough": 0.62,
-      "ecke0": 230,
-      "ecken": 201,
-      "index0": 756,
-      "indizes": 747
-    },
-    {
-      "name": "GLOVES_s_3",
-      "rolle": "lenkrad",
-      "gruppe": "lenkrad",
-      "tex": "ls2-vortex-gt.webp",
-      "rough": 0.72,
-      "ecke0": 431,
-      "ecken": 358,
-      "index0": 1503,
-      "indizes": 1464
-    },
-    {
-      "name": "ARMS_s_3",
-      "rolle": "lenkrad",
-      "gruppe": "lenkrad",
-      "tex": "ls2-vortex-gt.webp",
-      "rough": 0.72,
-      "ecke0": 789,
-      "ecken": 160,
-      "index0": 2967,
-      "indizes": 672
-    },
-    {
-      "name": "GLOVES2_s_1",
-      "rolle": "lenkrad",
-      "gruppe": "lenkrad",
-      "tex": "ls2-vortex-gt.webp",
-      "rough": 0.72,
-      "ecke0": 949,
-      "ecken": 36,
-      "index0": 3639,
-      "indizes": 120
-    },
-    {
-      "name": "STWHEEL2_s_5",
-      "rolle": "lenkrad",
-      "gruppe": "lenkrad",
-      "tex": "ls2-vortex-gt.webp",
-      "rough": 0.72,
-      "ecke0": 985,
-      "ecken": 62,
-      "index0": 3759,
-      "indizes": 168
-    },
-    {
-      "name": "STWHEEL3_s_7",
-      "rolle": "lenkrad",
-      "gruppe": "lenkrad",
-      "tex": "ls2-vortex-gt.webp",
-      "rough": 0.72,
-      "ecke0": 1047,
-      "ecken": 42,
-      "index0": 3927,
-      "indizes": 78
-    },
-    {
-      "name": "STWHEEL1_s_0",
-      "rolle": "lenkrad",
-      "gruppe": "lenkrad",
-      "tex": "ls2-vortex-gt.webp",
-      "rough": 0.72,
-      "ecke0": 1089,
-      "ecken": 176,
-      "index0": 4005,
-      "indizes": 1002
-    },
-    {
-      "name": "CYLINDER_s_0",
-      "rolle": "lenkrad",
-      "gruppe": "lenkrad",
-      "tex": "ls2-vortex-gt.webp",
-      "rough": 0.72,
-      "ecke0": 1265,
-      "ecken": 12,
-      "index0": 5007,
-      "indizes": 36
-    },
-    {
-      "name": "SD_Spiegel_L",
-      "rolle": "spiegel_l",
-      "gruppe": "fest",
-      "tex": "sd_int_metal.webp",
-      "rough": 0.05,
-      "ecke0": 1277,
-      "ecken": 4,
-      "index0": 5043,
-      "indizes": 6
-    },
-    {
-      "name": "SD_Spiegel_R",
-      "rolle": "spiegel_r",
-      "gruppe": "fest",
-      "tex": "sd_int_metal.webp",
-      "rough": 0.05,
-      "ecke0": 1281,
-      "ecken": 4,
-      "index0": 5049,
-      "indizes": 6
-    },
-    {
-      "name": "SD_Spiegel_M",
-      "rolle": "spiegel_m",
-      "gruppe": "fest",
-      "tex": "sd_int_metal.webp",
-      "rough": 0.05,
-      "ecke0": 1285,
-      "ecken": 4,
-      "index0": 5055,
-      "indizes": 6
-    }
+  "M": {
+   "pos": [
+    0.0,
+    1.16,
+    -2.016
+   ],
+   "yaw": 0.0
+  }
+ },
+ "teile": [
+  {
+   "name": "CAGE_s_5",
+   "rolle": "cockpit",
+   "gruppe": "fest",
+   "tex": "ls2-vortex-gt.webp",
+   "rough": 0.62,
+   "ecke0": 0,
+   "ecken": 112,
+   "index0": 0,
+   "indizes": 384
+  },
+  {
+   "name": "DULLDASH2_s_4",
+   "rolle": "cockpit",
+   "gruppe": "fest",
+   "tex": "ls2-vortex-gt.webp",
+   "rough": 0.62,
+   "ecke0": 112,
+   "ecken": 31,
+   "index0": 384,
+   "indizes": 81
+  },
+  {
+   "name": "DULLDASH_s_3",
+   "rolle": "cockpit",
+   "gruppe": "fest",
+   "tex": "ls2-vortex-gt.webp",
+   "rough": 0.62,
+   "ecke0": 143,
+   "ecken": 87,
+   "index0": 465,
+   "indizes": 291
+  },
+  {
+   "name": "DULLINT_s_8",
+   "rolle": "cockpit",
+   "gruppe": "fest",
+   "tex": "ls2-vortex-gt.webp",
+   "rough": 0.62,
+   "ecke0": 230,
+   "ecken": 201,
+   "index0": 756,
+   "indizes": 747
+  },
+  {
+   "name": "GLOVES_s_3",
+   "rolle": "lenkrad",
+   "gruppe": "lenkrad",
+   "tex": "ls2-vortex-gt.webp",
+   "rough": 0.72,
+   "ecke0": 431,
+   "ecken": 358,
+   "index0": 1503,
+   "indizes": 1464
+  },
+  {
+   "name": "ARMS_s_3",
+   "rolle": "lenkrad",
+   "gruppe": "lenkrad",
+   "tex": "ls2-vortex-gt.webp",
+   "rough": 0.72,
+   "ecke0": 789,
+   "ecken": 160,
+   "index0": 2967,
+   "indizes": 672
+  },
+  {
+   "name": "GLOVES2_s_1",
+   "rolle": "lenkrad",
+   "gruppe": "lenkrad",
+   "tex": "ls2-vortex-gt.webp",
+   "rough": 0.72,
+   "ecke0": 949,
+   "ecken": 36,
+   "index0": 3639,
+   "indizes": 120
+  },
+  {
+   "name": "STWHEEL2_s_5",
+   "rolle": "lenkrad",
+   "gruppe": "lenkrad",
+   "tex": "ls2-vortex-gt.webp",
+   "rough": 0.72,
+   "ecke0": 985,
+   "ecken": 62,
+   "index0": 3759,
+   "indizes": 168
+  },
+  {
+   "name": "STWHEEL3_s_7",
+   "rolle": "lenkrad",
+   "gruppe": "lenkrad",
+   "tex": "ls2-vortex-gt.webp",
+   "rough": 0.72,
+   "ecke0": 1047,
+   "ecken": 42,
+   "index0": 3927,
+   "indizes": 78
+  },
+  {
+   "name": "STWHEEL1_s_0",
+   "rolle": "lenkrad",
+   "gruppe": "lenkrad",
+   "tex": "ls2-vortex-gt.webp",
+   "rough": 0.72,
+   "ecke0": 1089,
+   "ecken": 176,
+   "index0": 4005,
+   "indizes": 1002
+  },
+  {
+   "name": "CYLINDER_s_0",
+   "rolle": "lenkrad",
+   "gruppe": "lenkrad",
+   "tex": "ls2-vortex-gt.webp",
+   "rough": 0.72,
+   "ecke0": 1265,
+   "ecken": 12,
+   "index0": 5007,
+   "indizes": 36
+  },
+  {
+   "name": "SD_Spiegel_L",
+   "rolle": "spiegel_l",
+   "gruppe": "fest",
+   "tex": "sd_int_metal.webp",
+   "rough": 0.05,
+   "ecke0": 1277,
+   "ecken": 4,
+   "index0": 5043,
+   "indizes": 6
+  },
+  {
+   "name": "SD_Spiegel_R",
+   "rolle": "spiegel_r",
+   "gruppe": "fest",
+   "tex": "sd_int_metal.webp",
+   "rough": 0.05,
+   "ecke0": 1281,
+   "ecken": 4,
+   "index0": 5049,
+   "indizes": 6
+  },
+  {
+   "name": "SD_Spiegel_M",
+   "rolle": "spiegel_m",
+   "gruppe": "fest",
+   "tex": "sd_int_metal.webp",
+   "rough": 0.05,
+   "ecke0": 1285,
+   "ecken": 4,
+   "index0": 5055,
+   "indizes": 6
+  }
+ ],
+ "format": "k16",
+ "quant": {
+  "pos": [
+   0.0,
+   0.5058560111792758,
+   -0.19172599911689758,
+   3.3560945774727635e-05,
+   1.5505386859824985e-05,
+   3.112799411807094e-05
+  ],
+  "uv": [
+   0.5,
+   0.5,
+   1.5259254737998596e-05,
+   1.5259254737998596e-05
   ]
+ }
 }

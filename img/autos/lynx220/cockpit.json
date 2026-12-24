@@ -1,239 +1,255 @@
 {
-  "quelle": "speed-dreams/sc-lynx-220",
-  "stil": "sd_native",
-  "hide_old_interior": false,
-  "schritt": 32,
-  "ecken": 1086,
-  "indizes": 3654,
-  "indexAb": 34752,
-  "atlas": "img/autos/lynx220/sd_int_metal.webp",
-  "vr_eye": [
-    -0.377,
-    0.75,
-    0.068
+ "quelle": "speed-dreams/sc-lynx-220",
+ "stil": "sd_native",
+ "hide_old_interior": false,
+ "ecken": 1086,
+ "indizes": 3654,
+ "indexAb": 15204,
+ "atlas": "img/autos/lynx220/sd_int_metal.webp",
+ "vr_eye": [
+  -0.377,
+  0.75,
+  0.068
+ ],
+ "lenkrad": {
+  "pivot": [
+   -0.3771,
+   0.5208,
+   0.4682
   ],
-  "lenkrad": {
-    "pivot": [
-      -0.3771,
-      0.5208,
-      0.4682
-    ],
-    "tilt_deg": 10.57,
-    "faktor": 2.6
+  "tilt_deg": 10.57,
+  "faktor": 2.6
+ },
+ "spiegel": {
+  "L": {
+   "pos": [
+    0.987,
+    0.667,
+    0.538
+   ],
+   "yaw": 14.0
   },
-  "spiegel": {
-    "L": {
-      "pos": [
-        0.987,
-        0.667,
-        0.538
-      ],
-      "yaw": 14.0
-    },
-    "R": {
-      "pos": [
-        -0.979,
-        0.667,
-        0.787
-      ],
-      "yaw": -14.0
-    },
-    "M": {
-      "pos": [
-        0.0,
-        1.16,
-        -2.333
-      ],
-      "yaw": 0.0
-    }
+  "R": {
+   "pos": [
+    -0.979,
+    0.667,
+    0.787
+   ],
+   "yaw": -14.0
   },
-  "teile": [
-    {
-      "name": "INTERP2006_s_1",
-      "rolle": "cockpit",
-      "gruppe": "fest",
-      "tex": "sc-lynx-220-int.jpg",
-      "rough": 0.62,
-      "ecke0": 0,
-      "ecken": 76,
-      "index0": 0,
-      "indizes": 276
-    },
-    {
-      "name": "INTERP2003_s_2",
-      "rolle": "cockpit",
-      "gruppe": "fest",
-      "tex": "sc-lynx-220-int.jpg",
-      "rough": 0.62,
-      "ecke0": 76,
-      "ecken": 60,
-      "index0": 276,
-      "indizes": 168
-    },
-    {
-      "name": "INTERP2002_s_1",
-      "rolle": "cockpit",
-      "gruppe": "fest",
-      "tex": "sc-lynx-220-int.jpg",
-      "rough": 0.62,
-      "ecke0": 136,
-      "ecken": 24,
-      "index0": 444,
-      "indizes": 60
-    },
-    {
-      "name": "INTERP2001_s_4",
-      "rolle": "cockpit",
-      "gruppe": "fest",
-      "tex": "sc-lynx-220-int.jpg",
-      "rough": 0.62,
-      "ecke0": 160,
-      "ecken": 50,
-      "index0": 504,
-      "indizes": 114
-    },
-    {
-      "name": "INTERP2_s_0",
-      "rolle": "cockpit",
-      "gruppe": "fest",
-      "tex": "sc-lynx-220-int.jpg",
-      "rough": 0.62,
-      "ecke0": 210,
-      "ecken": 40,
-      "index0": 618,
-      "indizes": 120
-    },
-    {
-      "name": "INTWIN_s_3",
-      "rolle": "cockpit",
-      "gruppe": "fest",
-      "tex": "sc-lynx-220-int.jpg",
-      "rough": 0.62,
-      "ecke0": 250,
-      "ecken": 58,
-      "index0": 738,
-      "indizes": 174
-    },
-    {
-      "name": "STEERINGWHE_s_1",
-      "rolle": "lenkrad",
-      "gruppe": "lenkrad",
-      "tex": "sc-lynx-220.webp",
-      "rough": 0.72,
-      "ecke0": 308,
-      "ecken": 141,
-      "index0": 912,
-      "indizes": 678
-    },
-    {
-      "name": "SEATS12_s_21",
-      "rolle": "cockpit",
-      "gruppe": "fest",
-      "tex": "sc-lynx-220-int.jpg",
-      "rough": 0.62,
-      "ecke0": 449,
-      "ecken": 201,
-      "index0": 1590,
-      "indizes": 543
-    },
-    {
-      "name": "MIRRORSS300_s_1",
-      "rolle": "cockpit",
-      "gruppe": "fest",
-      "tex": "sc-lynx-220.webp",
-      "rough": 0.62,
-      "ecke0": 650,
-      "ecken": 16,
-      "index0": 2133,
-      "indizes": 36
-    },
-    {
-      "name": "MIRRORSS3_s_7",
-      "rolle": "cockpit",
-      "gruppe": "fest",
-      "tex": "sc-lynx-220.webp",
-      "rough": 0.62,
-      "ecke0": 666,
-      "ecken": 172,
-      "index0": 2169,
-      "indizes": 624
-    },
-    {
-      "name": "INTERIORPAR_s_1",
-      "rolle": "cockpit",
-      "gruppe": "fest",
-      "tex": "sc-lynx-220-int.jpg",
-      "rough": 0.62,
-      "ecke0": 838,
-      "ecken": 47,
-      "index0": 2793,
-      "indizes": 192
-    },
-    {
-      "name": "INTERIORP8S_s_10",
-      "rolle": "cockpit",
-      "gruppe": "fest",
-      "tex": "sc-lynx-220-int.jpg",
-      "rough": 0.62,
-      "ecke0": 885,
-      "ecken": 86,
-      "index0": 2985,
-      "indizes": 276
-    },
-    {
-      "name": "INTDASH_s_0",
-      "rolle": "cockpit",
-      "gruppe": "fest",
-      "tex": "sc-lynx-220.webp",
-      "rough": 0.62,
-      "ecke0": 971,
-      "ecken": 20,
-      "index0": 3261,
-      "indizes": 84
-    },
-    {
-      "name": "INTERIORP10_s_8",
-      "rolle": "cockpit",
-      "gruppe": "fest",
-      "tex": "sc-lynx-220-int.jpg",
-      "rough": 0.62,
-      "ecke0": 991,
-      "ecken": 83,
-      "index0": 3345,
-      "indizes": 291
-    },
-    {
-      "name": "SD_Spiegel_L",
-      "rolle": "spiegel_l",
-      "gruppe": "fest",
-      "tex": "sd_int_metal.webp",
-      "rough": 0.05,
-      "ecke0": 1074,
-      "ecken": 4,
-      "index0": 3636,
-      "indizes": 6
-    },
-    {
-      "name": "SD_Spiegel_R",
-      "rolle": "spiegel_r",
-      "gruppe": "fest",
-      "tex": "sd_int_metal.webp",
-      "rough": 0.05,
-      "ecke0": 1078,
-      "ecken": 4,
-      "index0": 3642,
-      "indizes": 6
-    },
-    {
-      "name": "SD_Spiegel_M",
-      "rolle": "spiegel_m",
-      "gruppe": "fest",
-      "tex": "sd_int_metal.webp",
-      "rough": 0.05,
-      "ecke0": 1082,
-      "ecken": 4,
-      "index0": 3648,
-      "indizes": 6
-    }
+  "M": {
+   "pos": [
+    0.0,
+    1.16,
+    -2.333
+   ],
+   "yaw": 0.0
+  }
+ },
+ "teile": [
+  {
+   "name": "INTERP2006_s_1",
+   "rolle": "cockpit",
+   "gruppe": "fest",
+   "tex": "sc-lynx-220-int.jpg",
+   "rough": 0.62,
+   "ecke0": 0,
+   "ecken": 76,
+   "index0": 0,
+   "indizes": 276
+  },
+  {
+   "name": "INTERP2003_s_2",
+   "rolle": "cockpit",
+   "gruppe": "fest",
+   "tex": "sc-lynx-220-int.jpg",
+   "rough": 0.62,
+   "ecke0": 76,
+   "ecken": 60,
+   "index0": 276,
+   "indizes": 168
+  },
+  {
+   "name": "INTERP2002_s_1",
+   "rolle": "cockpit",
+   "gruppe": "fest",
+   "tex": "sc-lynx-220-int.jpg",
+   "rough": 0.62,
+   "ecke0": 136,
+   "ecken": 24,
+   "index0": 444,
+   "indizes": 60
+  },
+  {
+   "name": "INTERP2001_s_4",
+   "rolle": "cockpit",
+   "gruppe": "fest",
+   "tex": "sc-lynx-220-int.jpg",
+   "rough": 0.62,
+   "ecke0": 160,
+   "ecken": 50,
+   "index0": 504,
+   "indizes": 114
+  },
+  {
+   "name": "INTERP2_s_0",
+   "rolle": "cockpit",
+   "gruppe": "fest",
+   "tex": "sc-lynx-220-int.jpg",
+   "rough": 0.62,
+   "ecke0": 210,
+   "ecken": 40,
+   "index0": 618,
+   "indizes": 120
+  },
+  {
+   "name": "INTWIN_s_3",
+   "rolle": "cockpit",
+   "gruppe": "fest",
+   "tex": "sc-lynx-220-int.jpg",
+   "rough": 0.62,
+   "ecke0": 250,
+   "ecken": 58,
+   "index0": 738,
+   "indizes": 174
+  },
+  {
+   "name": "STEERINGWHE_s_1",
+   "rolle": "lenkrad",
+   "gruppe": "lenkrad",
+   "tex": "sc-lynx-220.webp",
+   "rough": 0.72,
+   "ecke0": 308,
+   "ecken": 141,
+   "index0": 912,
+   "indizes": 678
+  },
+  {
+   "name": "SEATS12_s_21",
+   "rolle": "cockpit",
+   "gruppe": "fest",
+   "tex": "sc-lynx-220-int.jpg",
+   "rough": 0.62,
+   "ecke0": 449,
+   "ecken": 201,
+   "index0": 1590,
+   "indizes": 543
+  },
+  {
+   "name": "MIRRORSS300_s_1",
+   "rolle": "cockpit",
+   "gruppe": "fest",
+   "tex": "sc-lynx-220.webp",
+   "rough": 0.62,
+   "ecke0": 650,
+   "ecken": 16,
+   "index0": 2133,
+   "indizes": 36
+  },
+  {
+   "name": "MIRRORSS3_s_7",
+   "rolle": "cockpit",
+   "gruppe": "fest",
+   "tex": "sc-lynx-220.webp",
+   "rough": 0.62,
+   "ecke0": 666,
+   "ecken": 172,
+   "index0": 2169,
+   "indizes": 624
+  },
+  {
+   "name": "INTERIORPAR_s_1",
+   "rolle": "cockpit",
+   "gruppe": "fest",
+   "tex": "sc-lynx-220-int.jpg",
+   "rough": 0.62,
+   "ecke0": 838,
+   "ecken": 47,
+   "index0": 2793,
+   "indizes": 192
+  },
+  {
+   "name": "INTERIORP8S_s_10",
+   "rolle": "cockpit",
+   "gruppe": "fest",
+   "tex": "sc-lynx-220-int.jpg",
+   "rough": 0.62,
+   "ecke0": 885,
+   "ecken": 86,
+   "index0": 2985,
+   "indizes": 276
+  },
+  {
+   "name": "INTDASH_s_0",
+   "rolle": "cockpit",
+   "gruppe": "fest",
+   "tex": "sc-lynx-220.webp",
+   "rough": 0.62,
+   "ecke0": 971,
+   "ecken": 20,
+   "index0": 3261,
+   "indizes": 84
+  },
+  {
+   "name": "INTERIORP10_s_8",
+   "rolle": "cockpit",
+   "gruppe": "fest",
+   "tex": "sc-lynx-220-int.jpg",
+   "rough": 0.62,
+   "ecke0": 991,
+   "ecken": 83,
+   "index0": 3345,
+   "indizes": 291
+  },
+  {
+   "name": "SD_Spiegel_L",
+   "rolle": "spiegel_l",
+   "gruppe": "fest",
+   "tex": "sd_int_metal.webp",
+   "rough": 0.05,
+   "ecke0": 1074,
+   "ecken": 4,
+   "index0": 3636,
+   "indizes": 6
+  },
+  {
+   "name": "SD_Spiegel_R",
+   "rolle": "spiegel_r",
+   "gruppe": "fest",
+   "tex": "sd_int_metal.webp",
+   "rough": 0.05,
+   "ecke0": 1078,
+   "ecken": 4,
+   "index0": 3642,
+   "indizes": 6
+  },
+  {
+   "name": "SD_Spiegel_M",
+   "rolle": "spiegel_m",
+   "gruppe": "fest",
+   "tex": "sd_int_metal.webp",
+   "rough": 0.05,
+   "ecke0": 1082,
+   "ecken": 4,
+   "index0": 3648,
+   "indizes": 6
+  }
+ ],
+ "format": "k16",
+ "quant": {
+  "pos": [
+   0.004163026809692383,
+   0.49257051199674606,
+   0.12011498212814331,
+   3.2378399226941044e-05,
+   1.3908917895459777e-05,
+   4.597552532017109e-05
+  ],
+  "uv": [
+   0.5,
+   0.43716996908187866,
+   1.5259254737998596e-05,
+   5.489455721152546e-05
   ]
+ }
 }

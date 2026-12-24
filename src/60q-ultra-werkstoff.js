@@ -94,10 +94,10 @@
   // nahe Ausschnitt (fein), rechts der weite. Hoehere Punkte rutschen entlang der Sonnenrichtung auf den Boden zurueck.
   function vfU3KarteGlsl() {
     if (vfU3Leicht()) return vfU3KarteGlslL();
-    return 'uniform sampler2D sbTx; uniform vec4 sbB; uniform vec4 sbF; uniform float sbAn;'
-      + 'vec3 karte(vec3 p, float h){ vec3 c = vec3(1.0, 1.0, 0.0); if (sbAn < 0.5) return c; vec2 q = p.xz - vec2(0.388888, 0.277777) * h, a = (q - sbB.xy) * sbB.zw, b = (q - sbF.xy) * sbF.zw, r = abs(a - 0.5), s = abs(b - 0.5);'
+    return 'uniform sampler2D sbTx; uniform vec4 sbB; uniform vec4 sbF; uniform float sbAn; float klB;'
+      + 'vec3 karte(vec3 p, float h){ vec4 c = vec4(1.0, 1.0, 0.0, 0.0); klB = 0.0; if (sbAn < 0.5) return c.rgb; vec2 q = p.xz - vec2(0.388888, 0.277777) * h, a = (q - sbB.xy) * sbB.zw, b = (q - sbF.xy) * sbF.zw, r = abs(a - 0.5), s = abs(b - 0.5);'
       + ' float ka = 1.0 - smoothstep(0.43, 0.49, max(r.x, r.y)), kb = 1.0 - smoothstep(0.44, 0.49, max(s.x, s.y));'
-      + ' c = mix(c, texture2D(sbTx, vec2(0.5 + clamp(b.x, 0.001, 0.999) * 0.5, b.y)).rgb, kb); return mix(c, texture2D(sbTx, vec2(clamp(a.x, 0.001, 0.999) * 0.5, a.y)).rgb, ka); }';
+      + ' c = mix(c, texture2D(sbTx, vec2(0.5 + clamp(b.x, 0.001, 0.999) * 0.5, b.y)), kb); c = mix(c, texture2D(sbTx, vec2(clamp(a.x, 0.001, 0.999) * 0.5, a.y)), ka); klB = c.a; return c.rgb; }';   // klB: Streckenlicht (60k5)
   }
   const VF_U3_GLANZ_GLSL = 'float ggx(float nh, float r){ float a = r * r, a2 = a * a, d = nh * nh * (a2 - 1.0) + 1.0; return a2 / (3.14159 * d * d); }'
     + 'float sicht(float nl, float nv, float r){ float k = r * r * 0.5; return 0.25 / ((nl * (1.0 - k) + k) * (nv * (1.0 - k) + k)); }'
@@ -393,7 +393,7 @@
       + ' vec3 k = karte(vw, 0.0); float ao = 1.0, so = k.r, nq = nah2(P); if (nq < nR) { ao = unterAuto(vw); so *= 1.0 - autoSchatten(vsp); } vec3 H = normalize(V + SONNE); float nh = max(dot(N, H), 0.0); lDif = lSpe = vec3(0.0); if (nq < ' + VF_U3_NAH.lampe.toFixed(1) + ') lampen(vw, N, V, nv, ra, f0);'
       // Zimmer: am Fuss der Waende dunkler, unter den Fenstern Sonnenflecken.
       + (zi ? ' { vec2 q = min(P - rMin.xz, rMax.xz - P); ao *= (1.0 - 0.34 * exp(-max(q.x, 0.0) / 20.0)) * (1.0 - 0.34 * exp(-max(q.y, 0.0) / 20.0)); }' : '')
-      + ' vec3 di = al * (sonF * (nl * so) + himF * (k.g * ao) + vec3(0.02, 0.018, 0.014) * (sonF.g * ao) + lDif' + (zi ? ' + solF * (nl * so * sonneZ(vw))' : '') + ') + (al + 0.014) * strahl(vw, N, 0.28);'
+      + ' vec3 di = al * (sonF * (nl * so) + himF * (k.g * ao) + vec3(0.02, 0.018, 0.014) * (sonF.g * ao) + lDif' + vfStrLichtGlsl() + (zi ? ' + solF * (nl * so * sonneZ(vw))' : '') + ') + (al + 0.014) * strahl(vw, N, 0.28);'
       + ' vec3 R = reflect(-V, N); R.y = mix(R.y, max(R.y, 0.03), step(0.5, N.y)); float F = fres(f0, nv, ra); vec3 sp = ' + (zi ? 'zimmerIn(vw, R, ra, nv)' : 'himmelIn(R, ra, es)') + ' * F * mix(0.72, 1.0, k.g) * ao * (1.0 - 0.35 * ra) + lSpe;'
       + ' sp += sonF * (3.14159 * nl * so * min(ggx(nh, ra) * sicht(nl, nv, ra), 40.0) * fres(f0, max(dot(H, V), 0.0), 0.0));'
       + ' vec3 c = dunst(di * (1.0 - F) + sp, -V, w); gl_FragColor = vec4(raus(c), maske > 0.5 ? 1.0 - clamp(mk, 0.0, 1.0) : 1.0); }', K.kopf);
@@ -422,7 +422,7 @@
       + ' float nl = max(dot(N, SONNE), 0.0), ao = 1.0, so = k.r, nv = max(V.y, 0.03), nq = nah2(vw.xz); if (nq < nR) { ao = unterAuto(vw); so *= 1.0 - autoSchatten(vsp); } lDif = lSpe = vec3(0.0); if (nq < ' + VF_U3_NAH.lampe.toFixed(1) + ') lampen(vw, N, V, nv, 0.9, 0.02);'
       // Flach gesehen sieht man die trockenen Spitzen: heller und blasser. Halme gegen das Licht leuchten gelbgruen durch.
       + ' float gegen = pow(max(dot(-V, SONNE), 0.0), 3.0), fl = pow(1.0 - max(V.y, 0.0), 4.0); al = mix(al, vec3(al.g) * vec3(1.02, 1.0, 0.66), 0.34 * fl * (1.0 - er));'
-      + ' vec3 c = al * (sonF * (nl * so) * (0.96 + 0.26 * fl) + himF * (k.g * ao) + sonF.g * 0.03 + lDif + strahl(vw, N, 0.45)) + al * vec3(1.25, 1.30, 0.50) * sonF * (gegen * so * 0.55) + himF * ((0.022 + 0.045 * nass) * fl * k.g);'
+      + ' vec3 c = al * (sonF * (nl * so) * (0.96 + 0.26 * fl) + himF * (k.g * ao) + sonF.g * 0.03 + lDif' + vfStrLichtGlsl() + ' + strahl(vw, N, 0.45)) + al * vec3(1.25, 1.30, 0.50) * sonF * (gegen * so * 0.55) + himF * ((0.022 + 0.045 * nass) * fl * k.g);'
       + ' c = mix(c, WALD * (sonF * 0.27 + himF * 0.50), mass > 1.5 ? smoothstep(2600.0, 4200.0, w) : smoothstep(700.0, 1500.0, w)); gl_FragColor = vec4(raus(dunst(c, -V, mass > 1.5 ? w : min(w, 2000.0))), 1.0); }', K.kopf);
   }
   // Farben des Rasens je Boden (linear): satt und trocken; erde = Anteil offener Erde.
@@ -509,7 +509,16 @@
     const a = [], y = -0.05, W = 4000; let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9;
     for (const p of pts) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); z0 = Math.min(z0, p.y); z1 = Math.max(z1, p.y); }
     const X = [x0 - W, x0 - 700, x0 - 150, (x0 + x1) / 2, x1 + 150, x1 + 700, x1 + W], Z = [z0 - W, z0 - 700, z0 - 150, (z0 + z1) / 2, z1 + 150, z1 + 700, z1 + W];
-    for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) vfViereck(a, [X[i], y, Z[j], 0, 0], [X[i + 1], y, Z[j], 0, 0], [X[i + 1], y, Z[j + 1], 0, 0], [X[i], y, Z[j + 1], 0, 0], [1, 1, 1]);
+    // Gnen54 (24.12.2026): Senke am Start des Gravel Parks - Feld dort in Zellen von ~1 Einheit unter die Matte abgesenkt (vfGpBodenY).
+    const s = typeof vfGpSenke === 'function' ? vfGpSenke() : null, in0 = (v, l, h) => v > l + 1e-6 && v < h - 1e-6;
+    const teilen = (L, l, h) => { const N = Math.max(1, Math.ceil(h - l)), M = L.filter((v) => !in0(v, l, h)); for (let k = 0; k <= N; k++) M.push(l + (h - l) * k / N); return M.sort((p, q) => p - q).filter((v, k, A) => !k || v - A[k - 1] > 1e-6); };
+    const feld = (XX, ZZ, hoch) => { for (let i = 0; i + 1 < XX.length; i++) for (let j = 0; j + 1 < ZZ.length; j++) { const e = (p, q) => [XX[p], hoch ? vfGpBodenY(XX[p], ZZ[q], y) : y, ZZ[q], 0, 0]; vfViereck(a, e(i, j), e(i + 1, j), e(i + 1, j + 1), e(i, j + 1), [1, 1, 1]); } };
+    if (!s) feld(X, Z, false);
+    else {
+      const l = (L, v) => L.filter((w) => w < v - 1e-6).concat(v), r = (L, v) => [v].concat(L.filter((w) => w > v + 1e-6)), mi = [s.x0, ...X.filter((w) => in0(w, s.x0, s.x1)), s.x1];
+      feld(l(X, s.x0), Z, false); feld(r(X, s.x1), Z, false); feld(mi, l(Z, s.y0), false); feld(mi, r(Z, s.y1), false);
+      feld(teilen([], s.x0, s.x1), teilen([], s.y0, s.y1), true);
+    }
     return vfPufferF(gl, a);
   }
   function vfU3Attribute(gl, P, pu) {
@@ -588,7 +597,10 @@
     const flach = vfRandFlach() && !VF.frei && !VF.gel;
     if (VF.kbaum) for (const X of vfU3DruckBauen(gl, F).l) zeichne(X.pu, X.tx, X.werk, null, 1);
     if (flach) { gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -4); }
-    zeichne(F.strasse, F.txBahn, bahnArt === 'asphalt' ? 'asphalt' : bahnArt === 'matte' ? 'matte' : 'bahn');
+    // Gnen54 (24.12.2026) GEMELDET: "an Start- und Zielposition die Poller sind komplett weg" - auf Raster-Strecken (Gravel Park) ist die Bahn die
+    // Matte der Szene; das Band fester Breite deckte Senke, Poller und Ziellinie zu (wie ohneBand in vfFlaechenMalen).
+    const ohneBand = !!(VF.frei && VF.frei.raster);
+    if (!ohneBand) zeichne(F.strasse, F.txBahn, bahnArt === 'asphalt' ? 'asphalt' : bahnArt === 'matte' ? 'matte' : 'bahn');
     if (F.karussell && F.txKarussell) zeichne(F.karussell, F.txKarussell, 'beton');
     if (flach) gl.disable(gl.POLYGON_OFFSET_FILL);
     zeichne(F.rand, F.txRand, 'rand', null, 1);
@@ -602,7 +614,7 @@
     }
     if (rasen && !F.echt) {
       if (!F.u3Kies) F.u3Kies = vfU3Kiesbett(gl);
-      if (F.u3Kies.pu) { gl.polygonOffset(1, 6); zeichne(F.u3Kies.pu, F.txBoden, 'kies', T.kies); }
+      if (F.u3Kies.pu && !ohneBand) { gl.polygonOffset(1, 6); zeichne(F.u3Kies.pu, F.txBoden, 'kies', T.kies); }
     }
     gl.polygonOffset(2, 16);
     if (!rasen) {
@@ -671,7 +683,7 @@
         + 'void main(){ vec3 r = vw - aug; float w = length(r); r /= w; if (schatten > 0.5) { gl_FragColor = vec4(0.0, 0.0, 0.0, 0.78 * sonF.g / (sonF.g + himF.g + 1e-4) * exp(-w * dunstK)); return; }'
         + ' vec4 t = texture2D(tx, vuv); if (t.a < 0.45) discard; vec3 g = cross(dFdx(vw), dFdy(vw)); g = normalize(g * (dot(g, r) > 0.0 ? -1.0 : 1.0) + vec3(0.0, 1e-9, 0.0)); vec3 N = dot(vn, vn) > 0.25 ? normalize(vn) : g; if (dot(N, g) < 0.0) N = -N;'
         + ' vec3 al = min(pow(t.rgb, vec3(2.2)), vec3(0.78)) * 0.94 + 0.004, k = karte(vw, vh); float nl = max(dot(N, SONNE), 0.0), ob = 0.5 + 0.5 * N.y, bo = smoothstep(0.0, 2.5, vh);'
-        + ' vec3 di = al * (sonF * (nl * k.r) + himF * ((0.30 + 0.70 * ob) * mix(0.55, 1.0, bo) * k.g) + (sonF * (0.85 * k.r) + himF) * vec3(0.110, 0.112, 0.080) * ((1.0 - ob) * mix(0.4, 1.0, bo)) + strahl(vw, N, 0.06));'
+        + ' vec3 di = al * (sonF * (nl * k.r) + himF * ((0.30 + 0.70 * ob) * mix(0.55, 1.0, bo) * k.g) + (sonF * (0.85 * k.r) + himF) * vec3(0.110, 0.112, 0.080) * ((1.0 - ob) * mix(0.4, 1.0, bo))' + vfStrLichtGlsl('ob') + ' + strahl(vw, N, 0.06));'
         + ' float x = 1.0 - max(dot(N, -r), 0.0), F = 0.03 + 0.30 * x * x * x * x * x; gl_FragColor = vec4(raus(dunst(mix(di, mix(horF, himF, 0.5) * k.g, F * 0.8), r, w)), 1.0); }', '#extension GL_OES_standard_derivatives : enable' + NL);
       const a = P.a, da = (x) => (x === undefined ? -1 : x);
       return { p: P.p, u: P.u, u3: true, ap: da(a.p), an: da(a.n), auv: da(a.uv), ai: da(a.inst), aih: da(a.ih), pv: new Float32Array(16) };

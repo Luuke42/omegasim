@@ -45,7 +45,7 @@
       + ' float ob = 0.5 + 0.5 * N.y, ho = smoothstep(0.0, 1.6, h), ra2 = mix(1.0, 1.0 - 0.62 * smoothstep(0.75, 1.45, h), max(gum, step(0.505, klar) * step(klar, 0.535)));'
       + ' vec3 himmel = himF * (ob * (0.62 + 0.38 * ob) * mix(0.70, 1.0, max(ho, ob)) * k.g) + mix(horF, himF, 0.5) * (0.26 * (1.0 - N.y * N.y) * k.g * mix(0.55, 1.0, ho));'
       + ' vec3 unten = bodF * (sonF * (0.85 * mix(0.30, 1.0, k.r)) + himF) * ((1.0 - ob) * mix(mix(0.10, 0.75, ho), 1.0, clamp(1.0 + N.y, 0.0, 1.0) * 0.5));'
-      + ' vec3 di = al * (sonF * (nl * so) + (himmel + unten) * ra2 + (slN > 0.5 ? strahl(vw, N, 0.06) : vec3(0.0)));'
+      + ' vec3 di = al * (sonF * (nl * so) + (himmel + unten) * ra2 + (slN > 0.5 ? strahl(vw, N, 0.06) : vec3(0.0))' + vfStrLichtGlsl('ob') + ');'
       // Spiegelung: Kunststoff und Glas sind Nichtleiter, von vorn schwach, an den Kanten stark. Nach unten sieht der Lack die Bahn im eigenen Schatten.
       + ' vec3 R = reflect(-V, N); float F = fres(f0, nv, ra), oc = mix(mix(0.25, 0.85, ho), 1.0, smoothstep(-0.35, 0.12, R.y)) * mix(0.62, 1.0, k.g) * ra2; vec3 sp = umgeb(R, ra) * (F * oc * (1.0 + 0.8 * nass * (1.0 - gum)));'
       // Sonne im Lack: scharfer Kern und breiter Hof (Spritzguss mit glattem Druck).

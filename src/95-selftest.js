@@ -15162,11 +15162,11 @@
       try { localStorage.setItem(VF_STRECKE_STORE, ''); localStorage.setItem(VF_RICHTUNG_STORE, 'normal'); } catch (e) { /* egal */ }
       konsoleFahrenZeichnen();
       const l = vfStreckenListe();
-      if (l.join(',') !== ',indeq,indeqBruecke,toerner3,toerner3steil,hockenheim,zolder,sachsenring,meppen,nordschleife,rallye,flugplatz') f.push('Liste ' + l.join(','));   // + Toernerschleife V3, InDeQ-Ring (PR 33 Gnen54), Hockenheimring, Zolder (v1.8.45), Sachsenring (v1.8.261), Racepark Meppen (v1.8.263), Nordschleife (v1.8.270), Infinite Rallye (v1.9.76), Modellflugplatz
-      if (kQuadPunkte('bahn').anzahl !== 12) f.push('Punkte ' + kQuadPunkte('bahn').anzahl);   // gebaute Bahn + 10 freie Strecken + Infinite Rallye
+      if (l.join(',') !== ',indeq,indeqBruecke,toerner3,toerner3steil,hockenheim,zolder,sachsenring,meppen,nordschleife,gravelpark,rallye,flugplatz') f.push('Liste ' + l.join(','));   // + Toernerschleife V3, InDeQ-Ring (PR 33 Gnen54), Hockenheimring, Zolder (v1.8.45), Sachsenring (v1.8.261), Racepark Meppen (v1.8.263), Nordschleife (v1.8.270), Infinite Rallye (v1.9.76), Modellflugplatz
+      if (kQuadPunkte('bahn').anzahl !== 13) f.push('Punkte ' + kQuadPunkte('bahn').anzahl);   // gebaute Bahn + 11 freie Strecken (+ InDeQ Gravel Park) + Infinite Rallye
       if ($('fa-strecke-titel').textContent !== t('Gebaute Bahn')) f.push('Titel ' + $('fa-strecke-titel').textContent);
       if ($('fa-scan').hidden !== true || $('fa-richtung').hidden) f.push('Knoepfe: Scan ' + !$('fa-scan').hidden + ', Richtung ' + !$('fa-richtung').hidden);
-      for (let i = 0; i < 9; i++) {
+      for (let i = 0; i < 10; i++) {   // 10 freie Strecken (+ InDeQ Gravel Park)
         konsoleQuadWechsel('bahn', 1);
         const k = vfFreiWahl();
         await vfFreiLaden(k);
@@ -15187,7 +15187,7 @@
       if ($('fa-strecke-titel').textContent !== t('Infinite Rallye')) f.push('rallye: Titel ' + $('fa-strecke-titel').textContent);
       if (!$('fa-strecke-bild').querySelector('svg path')) f.push('rallye: keine Karte');
       if (!$('fa-editor').hidden || !$('fa-richtung').hidden) f.push('rallye: Editor/Richtung sichtbar');
-      if (kQuadPunkte('bahn').index !== 10) f.push('rallye: Punkt ' + kQuadPunkte('bahn').index);
+      if (kQuadPunkte('bahn').index !== 11) f.push('rallye: Punkt ' + kQuadPunkte('bahn').index);
       konsoleQuadWechsel('bahn', 1);
       if (vfStreckeWahl() !== 'flugplatz' || vfFreiWahl() !== 'flugplatz') f.push('Modellflugplatz nicht gewaehlt: ' + vfStreckeWahl());
       await vfFreiLaden('flugplatz');
@@ -15196,7 +15196,7 @@
       if ($('fa-strecke-titel').textContent !== t('Modellflugplatz')) f.push('flugplatz: Titel ' + $('fa-strecke-titel').textContent);
       if (!$('fa-strecke-bild').querySelector('svg path')) f.push('flugplatz: keine Karte');
       if (!$('fa-editor').hidden || !$('fa-richtung').hidden) f.push('flugplatz: Editor/Richtung sichtbar');
-      if (kQuadPunkte('bahn').index !== 11) f.push('flugplatz: Punkt ' + kQuadPunkte('bahn').index);
+      if (kQuadPunkte('bahn').index !== 12) f.push('flugplatz: Punkt ' + kQuadPunkte('bahn').index);
       konsoleQuadWechsel('bahn', 1);
       if (vfStreckeWahl() !== '' || vfFreiWahl() !== '') f.push('nach Modellflugplatz nicht zurueck zur gebauten Bahn');
       // Echt: wie bisher (Auf der Bahn / Frei), Richtung versteckt.
@@ -50004,7 +50004,147 @@
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : '19 Floats, 6 Belaege + Wiese + Fels, ' + progInfo };
   });
-
+  // 22.12.2026 (Gnen54): InDeQ Gravel Park - Raster der DXF-Flaeche (Asphalt/Sand), Poller-Kaesten, Startampel, NPC-Gassen.
+  stAdd('Virtuell v2.0.26: Streckenlicht (Strahler an der Fahrerbox, Flutlichtmasten) am Gravel Park und InDeQ-Ring', () => {
+    const f = [], merk = { tz: VF.tz, id: VF.freiId, frei: VF.frei, gel: VF.gel };
+    let n = 0;
+    try {
+      VF.frei = null; VF.gel = null;
+      for (const id of Object.keys(VF_STRLICHT.strecken)) {
+        if (!VF_FREIE[id]) f.push(id + ': Strecke fehlt');
+        const S = VF_STRLICHT.strecken[id], K = vfStrLichtKreise(id), D = vfStrLichtDaten(id, () => 0), b = S.strahler;
+        const koepfe = S.masten.length + (S.fluter || []).reduce((z, F) => z + F.ziele.length, 0);
+        n += koepfe;
+        if (K.length !== koepfe + 1 || D.punkte.length !== koepfe + 1) f.push(id + ': Anzahl');
+        if (D.daten.some((v) => !Number.isFinite(v)) || D.glas.some((v) => !Number.isFinite(v))) f.push(id + ': Zahlen');
+        if (Math.hypot(b.licht[0] - b.fuss[0], b.licht[1] - b.fuss[1]) > 12) f.push(id + ': Strahler zu weit weg');
+        if (S.masten.some((m) => m.length !== 5 || !(m[4] > 0))) f.push(id + ': Mast ohne Lichtabstand');
+        VF.freiId = id;
+        VF.tz = VF_TAGESZEITEN.find((z) => z.id === 'mittag'); if (vfStrLichtKarte(b.licht[0], b.licht[1], 48).length || vfStrLichtGlsl()) f.push(id + ': leuchtet mittags'); if (vfStrLichtSichtbar() !== !!S.immer) f.push(id + ': Masten am Tag');
+        for (const tz of ['abend', 'nacht']) { VF.tz = VF_TAGESZEITEN.find((z) => z.id === tz); if (!vfStrLichtKarte(b.licht[0], b.licht[1], 48).length || !vfStrLichtGlsl('ob')) f.push(id + ': kein Licht ' + tz); }
+        VF.freiId = 'zolder'; if (vfStrLichtKarte(b.licht[0], b.licht[1], 48).length) f.push('Licht auf fremder Strecke');
+      }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally { VF.tz = merk.tz; VF.freiId = merk.id; VF.frei = merk.frei; VF.gel = merk.gel; }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : n + ' Lampen, 2 Boxenstrahler, nur abends und nachts' };
+  });
+  stAdd('Virtuell v2.0.26: Gravel Park in der neuen Grafik - Senke, Poller und Ziellinie frei (kein Fahrbahnband, Wiese abgesenkt, kein Gras auf der Matte)', async () => {
+    const f = [], alt = VF.frei, altP = vfPufferF;
+    const d = await fetch('img/strecken/gravelpark.json').then((r) => r.json());
+    try {
+      VF.frei = { raster: vfRasterDekodieren(d.raster), relief: vfGpReliefDekodieren(d.relief) };
+      const s = vfGpSenke(); if (!s) f.push('keine Senke');
+      let a = null; vfPufferF = (gl, x) => { a = x; return { n: x.length / 8 }; };
+      vfU3Feldboden(null, d.pts.map((p) => ({ x: p[0], y: p[1] })));
+      let zu = 0, tief = 0, fl = 0;
+      for (let i = 0; i < a.length; i += 24) {
+        fl += Math.abs((a[i + 8] - a[i]) * (a[i + 18] - a[i + 2]) - (a[i + 16] - a[i]) * (a[i + 10] - a[i + 2])) / 2;
+        const x = (a[i] + a[i + 8] + a[i + 16]) / 3, y = (a[i + 1] + a[i + 9] + a[i + 17]) / 3, z = (a[i + 2] + a[i + 10] + a[i + 18]) / 3, h = vfGpReliefH(x, z);
+        if (h < -0.2) { tief++; if (y > h + 0.12) zu++; }
+      }
+      const X = d.pts.map((p) => p[0]), Y = d.pts.map((p) => p[1]), soll = (Math.max(...X) - Math.min(...X) + 8000) * (Math.max(...Y) - Math.min(...Y) + 8000);
+      if (Math.abs(fl / soll - 1) > 1e-3) f.push('Feld hat Luecken oder Ueberlappung: ' + (fl / soll).toFixed(4));
+      if (!(tief > 100)) f.push('Senke nicht geteilt: ' + tief); if (zu) f.push(zu + ' Dreiecke der Wiese ueber der Senke');
+      if (d.gitter.plaetze.some((p) => vfRasterRasenAn(p[0], p[1]))) f.push('Gras auf den Startplaetzen');
+      if (vfU3FlaechenZeichnen.toString().indexOf('if (!ohneBand) zeichne(F.strasse') < 0) f.push('Fahrbahnband auf Raster-Strecken');
+    } finally { VF.frei = alt; vfPufferF = altP; }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Wiese liegt in der Senke unter der Matte, kein Band darueber' };
+  });
+  stAdd('Virtuell v2.0.7: InDeQ Gravel Park (Raster, Sand, Poller, Startampel)', async () => {
+    const f = [];
+    const d = await fetch('img/strecken/gravelpark.json', { cache: 'no-cache' }).then((r) => r.json());
+    const R = vfRasterDekodieren(d.raster);
+    if (!R || R.b.length !== d.raster.nx * d.raster.ny) f.push('Raster');
+    const zahl = [0, 0, 0];
+    if (R) for (let i = 0; i < R.b.length; i++) zahl[R.b[i]] = (zahl[R.b[i]] || 0) + 1;
+    if (!(zahl[1] > 1000 && zahl[2] > 500)) f.push('Asphalt/Sand ' + zahl.join('/'));
+    const altF = VF.frei;
+    try {
+      VF.frei = { raster: R };
+      const p0 = d.pts[0];
+      if (vfRasterBelag(p0[0], p0[1]) !== 1) f.push('Start nicht auf Asphalt');
+      if (vfRasterBelag(1e4, 1e4) !== 0) f.push('aussen nicht neben der Bahn');
+      let sand = null;
+      for (const p of d.pts) if (vfRasterBelag(p[0], p[1]) === 2) { sand = p; break; }
+      if (!sand || vfSandGriff(sand[0], sand[1]) >= 1) f.push('Sandgriff');
+    } finally { VF.frei = altF; }
+    const K = vfHindernisKaesten(d.kaesten);
+    if (K.length < 3) f.push('Poller ' + K.length);
+    if (!d.startAmpel || typeof vfBoxAmpelDaten !== 'function') f.push('Startampel');
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Raster ' + d.raster.nx + 'x' + d.raster.ny + ', Asphalt ' + zahl[1] + ', Sand ' + zahl[2] + ', Poller-Kaesten ' + K.length };
+  });
+  // 22.12.2026 (Gnen54, Karte "Curb wie Toerner, Ein-/Ausfahrt an Enden"): Servicebereich aus service.dxf.
+  stAdd('Virtuell v2.0.15: Gravel Park Senke am Start (Fusion Senke.stl, Rasenboden abgesenkt, Poller auf dem Senkenboden)', async () => {
+    const f = [];
+    const d = await fetch('img/strecken/gravelpark.json', { cache: 'no-cache' }).then((r) => r.json());
+    const Rl = vfGpReliefDekodieren(d.relief);
+    if (!Rl || !Rl.senke) return { ok: false, mass: 'keine Senke' };
+    let lo = 0; for (let i = 0; i < Rl.h.length; i++) lo = Math.min(lo, Rl.h[i]);
+    if (!(lo < -0.8 && lo > -1.3)) f.push('Tiefe ' + lo.toFixed(2));
+    const altF = VF.frei;
+    let hPol = 0, yB = 0;
+    try {
+      VF.frei = { relief: Rl };
+      hPol = vfGpReliefH(d.startAmpel.x, d.startAmpel.y);
+      yB = vfGpBodenY(d.startAmpel.x, d.startAmpel.y, -0.05);
+    } finally { VF.frei = altF; }
+    if (!(hPol < -0.4)) f.push('Pollerspitze nicht in der Senke ' + hPol.toFixed(2));   // Gelaende laeuft bis zum Pollerfuss (-5 mm) an
+    if (!(yB < hPol)) f.push('Rasenboden nicht abgesenkt');
+    return { ok: !f.length, mass: f.length ? f.join(', ') : ('Senke bis ' + lo.toFixed(2) + ' Einheiten, Ampel auf ' + hPol.toFixed(2)) };
+  });
+  stAdd('Virtuell v2.0.12: Gravel Park Gelaende im Sand (Relief, Spurrillen, Asphalt eben) und Startampel bodengleich', async () => {
+    const f = [];
+    const d = await fetch('img/strecken/gravelpark.json', { cache: 'no-cache' }).then((r) => r.json());
+    const Rl = vfGpReliefDekodieren(d.relief), Ra = vfRasterDekodieren(d.raster);
+    if (!Rl) return { ok: false, mass: 'kein Relief' };
+    const altF = VF.frei;
+    let sand = 0, sandN = 0, asph = 0, maxH = 0;
+    try {
+      VF.frei = { relief: Rl, raster: Ra };
+      for (let y = -90; y <= 90; y += 1.5) for (let x = -135; x <= 135; x += 1.5) {
+        const b = vfRasterBelag(x, y), h = vfGpReliefH(x, y);
+        maxH = Math.max(maxH, h);
+        if (b === 2) { sandN++; if (h > 0.05) sand++; }
+        if (b === 1 && h > 0.02) asph++;
+      }
+    } finally { VF.frei = altF; }
+    if (!(sand > sandN * 0.6)) f.push('Sand ohne Hoehe ' + sand + '/' + sandN);
+    if (asph > 20) f.push('Asphalt nicht eben ' + asph);
+    if (!(maxH > 0.3 && maxH < 0.8)) f.push('max ' + maxH.toFixed(2));
+    if (!(d.startAmpel && d.startAmpel.h === 0)) f.push('Startampel nicht bodengleich');
+    return { ok: !f.length, mass: f.length ? f.join(', ') : ('Sand mit Hoehe ' + sand + '/' + sandN + ', max ' + maxH.toFixed(2)) };
+  });
+  stAdd('Virtuell v2.0.8: Gravel Park Servicebereich (Gasse im Raster, Steg-Curb, 3 Boxen, NPC-Box frei, Flatterband, nur Rallye-Autos)', async () => {
+    const f = [];
+    const d = await fetch('img/strecken/gravelpark.json', { cache: 'no-cache' }).then((r) => r.json());
+    const R = vfRasterDekodieren(d.raster), zahl = [0, 0, 0, 0, 0, 0];
+    if (R) for (let i = 0; i < R.b.length; i++) zahl[R.b[i]]++;
+    if (!(zahl[3] > 300 && zahl[4] > 50)) f.push('Raster Gasse/Steg ' + zahl[3] + '/' + zahl[4]);
+    if (d.kacheln.filter((k) => k === 'PIT').length !== 1) f.push('PIT-Kachel');
+    if (!d.steg || !(d.steg.pts.length > 20) || !(Math.abs(d.steg.b - 2.15) < 1e-6)) f.push('Steg');
+    if (!Array.isArray(d.buchtPkt) || d.buchtPkt.length !== d.pts.length) f.push('buchtPkt');
+    const quer = (d.markierungen || []).filter((m) => m.immer && m.pts.length === 2);
+    if (quer.length !== 10) f.push('Boxenlinien ' + quer.length);
+    if (!VF_FREIE.gravelpark.stegCurb || !VF_FREIE.gravelpark.npcDruck) f.push('stegCurb/npcDruck');
+    const altF = VF.frei;
+    try {
+      VF.frei = { raster: R };
+      const m = d.steg.pts[Math.floor(d.steg.pts.length / 2)];
+      if (!vfRasterSteg(m[0], m[1])) f.push('Steg nicht im Raster');
+    } finally { VF.frei = altF; }
+    // Box besetzt: ein zweiter NPC mit demselben Feld faehrt eine Runde spaeter.
+    if (vfNpcBoxEntscheiden.toString().indexOf('vfNpcBoxFeldNr(o) === vfNpcBoxFeldNr(npc)') < 0) f.push('Feld-Sperre');
+    // Nur Rallye-Autos (Spieler und NPCs) wie bei der Infinite Rallye
+    if (typeof vfIstGravelModus !== 'function' || vfAutoListe.toString().indexOf('vfIstGravelModus()') < 0 || vfAutoWahl.toString().indexOf('vfIstGravelModus()') < 0
+      || vfNpcGegnerPlan.toString().indexOf('vfIstGravelModus()') < 0) f.push('Rallye-Autos');
+    // Flatterband und Leitpfosten an den Sandabschnitten
+    if (!Array.isArray(d.baender) || d.baender.length < 4) f.push('Flatterband');
+    else {
+      const altF2 = VF.frei, altB = VF.gpBand;
+      try { VF.frei = { baender: d.baender }; vfGpBandStart(); if (!VF.gpBand || !(VF.gpBand.pfosten.length > 20)) f.push('Pfosten'); } finally { VF.frei = altF2; VF.gpBand = altB; }
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Gasse ' + zahl[3] + ', Steg ' + zahl[4] + ' Zellen, 3 Boxen (10 Linien), Steg ' + d.steg.pts.length + ' Punkte' };
+  });
   // ---- v2.0.8 BESTELLT: "Mach die Grafik im Ulta-Modus fotorealistisch. Es sollte trotzdem noch flüssig laufen." ----
   stAdd('Virtuell v2.0.8: Kamera in Ultra (lineares Licht, Tonwertkurve samt Umkehrung, alte Shader, Kantenglaettung, Aufloesung nach Leistung)', () => {
     const f = [], mass = [];

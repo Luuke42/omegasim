@@ -706,18 +706,20 @@
   setInterval(controlHeartbeat, CONTROL_SEND_INTERVAL_MS);
 
   const stickOuter = $('stick-outer'), stickInner = $('stick-inner');
-  const R = 75; // usable radius for stick center travel
+  const R = 73; // usable radius for stick center travel inside 216px inner box
   let stickDragging = false;
 
   // v1.7.116: Anzeigeelemente zwischenspeichern und DOM nur bei geaendertem Wert schreiben.
   let stickReadoutEl = null, stickLetztNx = NaN;
   function setStick(nx, ny) {
+    nx = Math.max(-1, Math.min(1, Number(nx) || 0));
+    ny = Math.max(-1, Math.min(1, Number(ny) || 0));
     steerX = nx;
     if (nx === stickLetztNx) return;
     stickLetztNx = nx;
     if (!stickReadoutEl) stickReadoutEl = $('stick-readout');
-    stickInner.style.left = (75 + nx * R) + 'px';
-    stickInner.style.top = (75 + ny * R * 0.0) + 'px'; // vertical fixed for steering-only stick
+    stickInner.style.left = (73 + nx * R) + 'px';
+    stickInner.style.top = (73 + ny * R * 0.0) + 'px'; // vertical fixed for steering-only stick
     stickReadoutEl.textContent = `x: ${nx.toFixed(2)}`;
   }
   function stickPointer(e) {
@@ -754,7 +756,7 @@
   });
 
   const throttleOuter = $('throttle-outer'), throttleInner = $('throttle-inner'), throttleFill = $('throttle-fill');
-  const TR = 93; // travel range in px from center
+  const TR = 91; // travel range in px from center inside 216px inner box
   let throttleDragging = false;
 
   // Set by the pit-stop state machine far below. A plain flag rather than a function that
@@ -768,6 +770,7 @@
 
   let thrReadoutEl = null, thrLetztNy = NaN;
   function setThrottle(ny) {
+    ny = Math.max(-1, Math.min(1, Number(ny) || 0));
     // Wheels off: the request is dropped rather than damped, and the pedal snaps back to
     // zero so the display does not show a throttle the car is not getting.
     if (pitThrottleLock && -ny > 0) { ny = 0; }
@@ -775,13 +778,13 @@
     throttleY = -ny; // up = positive
     if (ny === thrLetztNy) return; // v1.7.116: unveraenderter Wert, keine DOM-Schreibzugriffe
     thrLetztNy = ny;
-    const topPx = 93 + ny * TR;
+    const topPx = 91 + ny * TR;
     throttleInner.style.top = topPx + 'px';
     if (ny < 0) {
       throttleFill.style.bottom = '50%';
       throttleFill.style.height = (-ny * TR) + 'px';
     } else {
-      throttleFill.style.bottom = (50 - ny * TR / 220 * 100) + '%';
+      throttleFill.style.bottom = (50 - ny * TR / 216 * 100) + '%';
       throttleFill.style.height = (ny * TR) + 'px';
     }
     if (!thrReadoutEl) thrReadoutEl = $('throttle-readout');

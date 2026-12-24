@@ -447,18 +447,18 @@
   },
   "feder": {
    "vorn": {
-    "k": 37000.0,
-    "druck": 8800.0,
-    "zug": 9200.0,
-    "weg": 0.15,
-    "stab": 0.0
+    "k": 190000,
+    "druck": 15000,
+    "zug": 22000,
+    "weg": 0.09,
+    "stab": 78000
    },
    "hinten": {
-    "k": 57000.0,
-    "druck": 8680.0,
-    "zug": 9100.0,
-    "weg": 0.15,
-    "stab": 0.0
+    "k": 180000,
+    "druck": 14500,
+    "zug": 21500,
+    "weg": 0.09,
+    "stab": 60000
    }
   },
   "gefedert": 1340.0
@@ -469,17 +469,20 @@
    {
     "id": "GTR",
     "name": "GTR",
-    "tex": "sc-spirit-300-GTR.webp"
+    "tex": "sc-spirit-300-GTR.webp",
+    "vorschau": "vorschau_GTR.webp"
    },
    {
     "id": "sport",
     "name": "sport",
-    "tex": "sc-spirit-300-sport.webp"
+    "tex": "sc-spirit-300-sport.webp",
+    "vorschau": "vorschau_sport.webp"
    }
   ]
  },
  "haube": {
   "vor": 1.07,
-  "hoch": 0.86
- }
+  "hoch": 1.01
+ },
+ "haubeLod": "haube"
 }

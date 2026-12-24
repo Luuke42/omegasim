@@ -564,12 +564,14 @@
    {
     "id": "No7",
     "name": "No7",
-    "tex": "rs1-fmc-centre04-No7.webp"
+    "tex": "rs1-fmc-centre04-No7.webp",
+    "vorschau": "vorschau_No7.webp"
    }
   ]
  },
  "haube": {
   "vor": 0.93,
-  "hoch": 1.0
- }
+  "hoch": 1.19
+ },
+ "haubeLod": "haube"
 }

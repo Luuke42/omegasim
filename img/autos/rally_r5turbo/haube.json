@@ -1,0 +1,56 @@
+{
+ "ecken": 4516,
+ "indizes": 17622,
+ "indexAb": 63224,
+ "teile": [
+  {
+   "name": "Renault R5",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tex.webp",
+   "ecke0": 0,
+   "ecken": 3784,
+   "index0": 0,
+   "indizes": 15222
+  },
+  {
+   "name": "L_front_wheel_geo #370636.001_hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tex.webp",
+   "ecke0": 3784,
+   "ecken": 366,
+   "index0": 15222,
+   "indizes": 1200,
+   "achse": "hinten"
+  },
+  {
+   "name": "L_front_wheel_geo #370636_vorn",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tex.webp",
+   "ecke0": 4150,
+   "ecken": 366,
+   "index0": 16422,
+   "indizes": 1200,
+   "achse": "vorn"
+  }
+ ],
+ "format": "k16",
+ "quant": {
+  "pos": [
+   2.086162567138672e-07,
+   0.39078205823898315,
+   0.0049250125885009766,
+   2.7158974538874058e-05,
+   2.7185340685414692e-05,
+   5.59336047629927e-05
+  ],
+  "uv": [
+   0.49467794178053737,
+   0.5599393844604492,
+   1.4949753923362039e-05,
+   1.2812961296402626e-05
+  ]
+ }
+}

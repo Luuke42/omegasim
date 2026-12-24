@@ -1,0 +1,194 @@
+{
+ "ecken": 19257,
+ "indizes": 57984,
+ "indexAb": 269598,
+ "teile": [
+  {
+   "name": "BDYWIPERBRUSH_s_3",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls1-vulture-v5r.jpg",
+   "ecke0": 0,
+   "ecken": 426,
+   "index0": 0,
+   "indizes": 1440
+  },
+  {
+   "name": "BDYWIPERARM_s_2",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls1-vulture-v5r.jpg",
+   "ecke0": 426,
+   "ecken": 311,
+   "index0": 1440,
+   "indizes": 1056
+  },
+  {
+   "name": "WIOUTSIDEWINDOWS_s_2",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "windows.png",
+   "ecke0": 737,
+   "ecken": 244,
+   "index0": 2496,
+   "indizes": 1170
+  },
+  {
+   "name": "WIHEADLIGHTS_s_1",
+   "rolle": "scheinwerferglas",
+   "gruppe": "auto",
+   "tex": "headlightscover.png",
+   "ecke0": 981,
+   "ecken": 214,
+   "index0": 3666,
+   "indizes": 768
+  },
+  {
+   "name": "RLREARLIGHTS_s_3",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "rearlights.jpg",
+   "ecke0": 1195,
+   "ecken": 220,
+   "index0": 4434,
+   "indizes": 1080
+  },
+  {
+   "name": "MIRMIRRORS_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls1-vulture-v5r.jpg",
+   "ecke0": 1415,
+   "ecken": 36,
+   "index0": 5514,
+   "indizes": 96
+  },
+  {
+   "name": "METEXHAUST_s_5",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls1-vulture-v5r.jpg",
+   "ecke0": 1451,
+   "ecken": 236,
+   "index0": 5610,
+   "indizes": 648
+  },
+  {
+   "name": "HLHEADLIGHTS_s_15",
+   "rolle": "scheinwerfer",
+   "gruppe": "auto",
+   "tex": "frontlights.webp",
+   "ecke0": 1687,
+   "ecken": 532,
+   "index0": 6258,
+   "indizes": 2592
+  },
+  {
+   "name": "CFOUTSIDE_s_43",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "carbon.jpg",
+   "ecke0": 2219,
+   "ecken": 1647,
+   "index0": 8850,
+   "indizes": 5766
+  },
+  {
+   "name": "BDYREARWING_s_9",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls1-vulture-v5r.jpg",
+   "ecke0": 3866,
+   "ecken": 319,
+   "index0": 14616,
+   "indizes": 1224
+  },
+  {
+   "name": "BDYOUTERBANNER_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls1-vulture-v5r.jpg",
+   "ecke0": 4185,
+   "ecken": 27,
+   "index0": 15840,
+   "indizes": 96
+  },
+  {
+   "name": "BDYCARBODYDET_s_60",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls1-vulture-v5r.jpg",
+   "ecke0": 4212,
+   "ecken": 1240,
+   "index0": 15936,
+   "indizes": 3564
+  },
+  {
+   "name": "BDYCARBODY_s_47",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls1-vulture-v5r.jpg",
+   "ecke0": 5452,
+   "ecken": 8450,
+   "index0": 19500,
+   "indizes": 34587
+  },
+  {
+   "name": "WIREARWINDOW",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "ls1-vulture-v5r.jpg",
+   "ecke0": 13902,
+   "ecken": 4291,
+   "index0": 54087,
+   "indizes": 213
+  },
+  {
+   "name": "TYRE_s_3",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tyre.jpg",
+   "ecke0": 18193,
+   "ecken": 317,
+   "index0": 54300,
+   "indizes": 1440
+  },
+  {
+   "name": "RIM_s_34",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "rim.jpg",
+   "ecke0": 18510,
+   "ecken": 685,
+   "index0": 55740,
+   "indizes": 2064
+  },
+  {
+   "name": "NUT_s_10",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "rim.jpg",
+   "ecke0": 19195,
+   "ecken": 62,
+   "index0": 57804,
+   "indizes": 180
+  }
+ ],
+ "format": "k16",
+ "quant": {
+  "pos": [
+   0.0,
+   0.30741703510284424,
+   -0.009280085563659668,
+   3.164647376202255e-05,
+   2.4649892214376555e-05,
+   7.094668451436625e-05
+  ],
+  "uv": [
+   0.464996337890625,
+   0.5,
+   0.006890225018275342,
+   0.0043086336788799515
+  ]
+ }
+}

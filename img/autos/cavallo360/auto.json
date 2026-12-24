@@ -675,18 +675,18 @@
   },
   "feder": {
    "vorn": {
-    "k": 67000.0,
-    "druck": 7000.0,
-    "zug": 14000.0,
-    "weg": 0.12,
-    "stab": 0.0
+    "k": 210000,
+    "druck": 15000,
+    "zug": 22500,
+    "weg": 0.08,
+    "stab": 85000
    },
    "hinten": {
-    "k": 69000.0,
-    "druck": 7000.0,
-    "zug": 14000.0,
-    "weg": 0.12,
-    "stab": 0.0
+    "k": 220000,
+    "druck": 15500,
+    "zug": 23500,
+    "weg": 0.08,
+    "stab": 68000
    }
   },
   "gefedert": 1243.7
@@ -697,17 +697,20 @@
    {
     "id": "bee",
     "name": "bee",
-    "tex": "sc-cavallo-360-bee.webp"
+    "tex": "sc-cavallo-360-bee.webp",
+    "vorschau": "vorschau_bee.webp"
    },
    {
     "id": "tsubashi",
     "name": "tsubashi",
-    "tex": "sc-cavallo-360-tsubashi.webp"
+    "tex": "sc-cavallo-360-tsubashi.webp",
+    "vorschau": "vorschau_tsubashi.webp"
    }
   ]
  },
  "haube": {
   "vor": 1.06,
-  "hoch": 0.83
- }
+  "hoch": 0.98
+ },
+ "haubeLod": "haube"
 }

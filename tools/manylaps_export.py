@@ -77,6 +77,11 @@ def autos_und_studien():
         for n in sorted(os.listdir(ordner)):
             if os.path.isfile(os.path.join(ordner, n)):
                 paare.append((os.path.join(ordner, n), 'img/autos/%s/%s' % (id_, n)))
+    # Baeume und Himmel der Ultra-Grafik (src/60r-ultra-natur.js): laden erst bei der ersten Fahrt in Ultra, stehen also nicht
+    # sicher in der aufgezeichneten Liste.
+    natur = os.path.join(REPO, 'img', 'natur')
+    for n in sorted(os.listdir(natur)) if os.path.isdir(natur) else []:
+        paare.append((os.path.join(natur, n), 'img/natur/' + n))
     # Bilder des Ladebilds (editions/manylaps/lade.html): url(...) und href="img/..." - sie laden oft erst, wenn das Ladebild
     # schon weg ist, und fehlen dann in der aufgezeichneten Liste.
     with open(os.path.join(AUSGABE, 'lade.html'), encoding='utf-8') as f:

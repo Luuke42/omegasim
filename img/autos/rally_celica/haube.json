@@ -1,0 +1,56 @@
+{
+ "ecken": 6765,
+ "indizes": 26562,
+ "indexAb": 94710,
+ "teile": [
+  {
+   "name": "Toyota Celica",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tex.webp",
+   "ecke0": 0,
+   "ecken": 6117,
+   "index0": 0,
+   "indizes": 24642
+  },
+  {
+   "name": "L_front_wheel_geo #370579.006_hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tex.webp",
+   "ecke0": 6117,
+   "ecken": 324,
+   "index0": 24642,
+   "indizes": 960,
+   "achse": "hinten"
+  },
+  {
+   "name": "L_front_wheel_geo #370579.004_vorn",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tex.webp",
+   "ecke0": 6441,
+   "ecken": 324,
+   "index0": 25602,
+   "indizes": 960,
+   "achse": "vorn"
+  }
+ ],
+ "format": "k16",
+ "quant": {
+  "pos": [
+   -2.086162567138672e-07,
+   0.3977670669555664,
+   0.037146568298339844,
+   2.7743710165337844e-05,
+   2.739851274012166e-05,
+   6.72181772349697e-05
+  ],
+  "uv": [
+   0.4985329210758209,
+   0.5919924974441528,
+   1.5094877653651363e-05,
+   1.2331349145293975e-05
+  ]
+ }
+}

@@ -13,7 +13,9 @@
 #   runde1_ms ... runde3_ms the three timed laps (ms)
 #   mittel_ms, beste_ms     mean and best of the three timed laps (ms)
 #   abbrueche               number of aborted drives
-#   gewertet                TRUE only for the first run of a participant in this study
+#   gewertet                TRUE only for the first run of a participant in this study, and only if the participant had
+#                           not opened the explanation of this study before
+#   kurse_vorher            number of other studies whose explanation the participant had opened before this run
 
 simulate_mock_data <- function(n = 220, seed = 2026) {
   set.seed(seed)
@@ -24,7 +26,7 @@ simulate_mock_data <- function(n = 220, seed = 2026) {
   true_pct <- 100 * (rank(-mean_lap) - 1) / (n - 1)
   before <- pmin(100, pmax(0, round(62 + 6 * skill + rnorm(n, 0, 17))))
   after <- pmin(100, pmax(0, round(0.6 * before + 0.4 * true_pct + rnorm(n, 0, 8))))
-  repeat_run <- runif(n) < 0.08                       # some players play again (not counted)
+  repeat_run <- runif(n) < 0.08                       # some players play again or read the explanation first (not counted)
   data.frame(
     code = sprintf("ML-%06d", seq_len(n)),
     zeit = format(as.POSIXct("2027-03-01", tz = "UTC") + sort(runif(n, 0, 90 * 86400)), "%Y-%m-%dT%H:%M:%SZ"),
@@ -39,6 +41,7 @@ simulate_mock_data <- function(n = 220, seed = 2026) {
     mittel_ms = round(rowMeans(laps)), beste_ms = round(apply(laps, 1, min)),
     abbrueche = rpois(n, 0.2),
     gewertet = !repeat_run,
+    kurse_vorher = rbinom(n, 5, 0.1),
     stringsAsFactors = FALSE
   )
 }
@@ -46,7 +49,7 @@ simulate_mock_data <- function(n = 220, seed = 2026) {
 # Exclusions (preregistered): only counted first runs, adults, complete data, no gross outliers in lap time.
 apply_exclusions <- function(d) {
   steps <- list()
-  keep <- d$gewertet %in% TRUE;                           steps[["not the first run"]] <- sum(!keep)
+  keep <- d$gewertet %in% TRUE;                           steps[["not the first run, or explanation read first"]] <- sum(!keep)
   k2 <- keep & d$alter >= 18;                             steps[["younger than 18"]] <- sum(keep & !k2); keep <- k2
   complete <- stats::complete.cases(d[, c("einschaetzung_vorher", "einschaetzung_nachher", "runde1_ms", "runde2_ms", "runde3_ms")])
   k3 <- keep & complete;                                  steps[["incomplete"]] <- sum(keep & !k3); keep <- k3
@@ -89,5 +92,8 @@ test_h3 <- function(d) {
   fit <- lm(over ~ actual, data = d)
   list(r = r, fit = summary(fit))
 }
+
+# Sensitivity analysis: H1 again, only with participants who had not opened the explanation of another study before.
+without_explanations <- function(d) d[d$kurse_vorher %in% 0, ]
 
 fmt_p <- function(p) ifelse(p < .001, "< .001", sprintf("= %.3f", p))

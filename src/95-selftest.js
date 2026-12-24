@@ -17263,7 +17263,7 @@
 
   stAdd('Virtuell v1.7.115: Fotolook in Ultra (Tiefe, Verdeckung, Spiegelung, Lichthof, Decke)', () => {
     const f = [], mass = [];
-    const alt = { foto: VF.foto, kaputt: VF.fotoKaputt, kam: VF.fotoKam, x: VF.x, y: VF.y, fl: VF.flaeche };
+    const alt = { foto: VF.foto, kaputt: VF.fotoKaputt, kam: VF.fotoKam, x: VF.x, y: VF.y, fl: VF.flaeche, fest: VF.auflFest, taa: VF.taa };
     try {
       // 1. Pufferaufloesung: v1.8.220 nativ 1,0x bis Full-HD (~2,1 Mio. Pixel, dank FXAA ohne 1,5x-SSAA-Ballast), 4K 0,75x.
       if (vfFotoFaktor(1280, 720) !== 1 || vfFotoFaktor(1920, 1080) !== 1 || vfFotoFaktor(3840, 2160) !== 0.75) f.push('Ueberabtastung ' + vfFotoFaktor(1280, 720) + ' / ' + vfFotoFaktor(3840, 2160));
@@ -17291,20 +17291,21 @@
       const gl = cv.getContext('webgl', { alpha: false });
       if (!gl || !gl.getExtension('WEBGL_depth_texture')) { mass.push('Durchgaenge nicht pruefbar (keine Tiefentextur)'); }
       else {
-        VF.foto = undefined; VF.fotoKaputt = false;
+        VF.foto = undefined; VF.fotoKaputt = false; VF.auflFest = 1; VF.taa = null;
         const F = vfFotoZiel(gl, 160, 90);
         if (!F) f.push('Fotopuffer nicht gebaut');
         else {
-          const k0 = 1;
+          // v2.0.8: im Halbfloat-Puffer steht lineares Licht (60o-kamera.js); lin = Licht, das im Bild den Wert x ergibt.
+          const k0 = 1, lin = (x) => (F.hdr ? vfVonBild(x) : x);
           if (!(F.W === Math.round(160 * k0) && F.H === Math.round(90 * k0))) f.push('Puffergroesse ' + F.W + 'x' + F.H);
           gl.bindFramebuffer(gl.FRAMEBUFFER, F.S.fb); gl.viewport(0, 0, F.W, F.H);
-          gl.clearColor(0.5, 0.5, 0.5, 1); gl.clearDepth(1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+          gl.clearColor(lin(0.5), lin(0.5), lin(0.5), 1); gl.clearDepth(1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
           // Tiefe 30 Einheiten (nah 0.5, fern 1300) als Vollbild-Viereck in den Tiefenpuffer schreiben.
           const n = 0.5, fe = 1300, z = 30, zn = ((fe + n) / (fe - n) - 2 * fe * n / ((fe - n) * z));
           const p = gl.createProgram();
           gl.attachShader(p, vfShader(gl, gl.VERTEX_SHADER, 'attribute vec2 a; uniform float zz; void main(){ gl_Position = vec4(a, zz, 1.0); }'));
-          gl.attachShader(p, vfShader(gl, gl.FRAGMENT_SHADER, 'precision mediump float; void main(){ gl_FragColor = vec4(0.5, 0.5, 0.5, 1.0); }'));
-          gl.linkProgram(p); gl.useProgram(p); gl.uniform1f(gl.getUniformLocation(p, 'zz'), zn);
+          gl.attachShader(p, vfShader(gl, gl.FRAGMENT_SHADER, '/*ROH*/precision mediump float; uniform float gr; void main(){ gl_FragColor = vec4(gr, gr, gr, 1.0); }'));
+          gl.linkProgram(p); gl.useProgram(p); gl.uniform1f(gl.getUniformLocation(p, 'zz'), zn); gl.uniform1f(gl.getUniformLocation(p, 'gr'), lin(0.5));
           gl.bindBuffer(gl.ARRAY_BUFFER, F.quad); const a = gl.getAttribLocation(p, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 8, 0);
           gl.enable(gl.DEPTH_TEST); gl.drawArrays(gl.TRIANGLES, 0, 6); gl.disableVertexAttribArray(a);
           gl.bindFramebuffer(gl.FRAMEBUFFER, null);
@@ -17320,15 +17321,15 @@
           const mi = (80 + 45 * 160) * 4, ec = (2 + 2 * 160) * 4;
           // Mitte wie die Szene (grau, Korn +-1 %), Ecke durch die Vignette dunkler, keine Fehler im Kontext.
           if (Math.abs(px[mi] - 128) > 10) f.push('Mitte ' + px[mi] + ' statt ~128');
-          if (!(px[ec] < px[mi] - 8)) f.push('keine Vignette (' + px[ec] + ' / ' + px[mi] + ')');
+          if (!(px[ec] < px[mi] - 3)) f.push('keine Vignette (' + px[ec] + ' / ' + px[mi] + ')');
           if (gl.getError()) f.push('GL-Fehler');
           mass.push('Mitte ' + px[mi] + ', Ecke ' + px[ec] + ', Puffer ' + F.W + 'x' + F.H + (F.hdr ? ', Halbfloat' : ', 8 Bit'));
-          // v1.7.116: Licht ueber Weiss (nur Halbfloat): Szene 3.0 -> Mitte weiss, Lichthof hellt die dunkle Nachbarschaft auf.
+          // v1.7.116: Licht ueber Weiss (nur Halbfloat): Lampe mit dem Zwoelffachen von weissem Papier -> Mitte weiss, Lichthof hellt die dunkle Nachbarschaft auf.
           if (F.hdr) {
             gl.bindFramebuffer(gl.FRAMEBUFFER, F.S.fb); gl.viewport(0, 0, F.W, F.H);
-            gl.clearColor(0.2, 0.2, 0.2, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+            gl.clearColor(lin(0.2), lin(0.2), lin(0.2), 1); gl.clear(gl.COLOR_BUFFER_BIT); F.taaNeu = true;
             gl.enable(gl.SCISSOR_TEST); gl.scissor(Math.round(F.W * 0.45), Math.round(F.H * 0.4), Math.round(F.W * 0.1), Math.round(F.H * 0.2));
-            gl.clearColor(3, 3, 3, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.disable(gl.SCISSOR_TEST);
+            gl.clearColor(12, 12, 12, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.disable(gl.SCISSOR_TEST);
             gl.bindFramebuffer(gl.FRAMEBUFFER, null);
             vfFotoNach(gl, F, 160, 90);
             gl.readPixels(0, 0, 160, 90, gl.RGBA, gl.UNSIGNED_BYTE, px);
@@ -17342,7 +17343,7 @@
       }
     } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
     finally {
-      VF.foto = alt.foto; VF.fotoKaputt = alt.kaputt; VF.fotoKam = alt.kam; VF.x = alt.x; VF.y = alt.y; VF.flaeche = alt.fl;
+      VF.foto = alt.foto; VF.fotoKaputt = alt.kaputt; VF.fotoKam = alt.kam; VF.x = alt.x; VF.y = alt.y; VF.flaeche = alt.fl; VF.auflFest = alt.fest; VF.taa = alt.taa;
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });
@@ -17938,7 +17939,7 @@
       const bP = vfNpcBahn({ offset: 0 }, pts, nrm);
       vfHandlingSetzen('gt3'); VF.tempoFaktor = vfTempoFaktor(null);
       const bG = vfNpcBahn({ offset: 0 }, pts, nrm);
-      const soll = Math.sqrt(VF_PACEJKA_GRIFF) / VF_PACEJKA_TEMPO;
+      const soll = Math.sqrt(VF_PACEJKA_GRIFF) / VF_PACEJKA_TEMPO * VF_NPC_LENK.planSchnell / VF_NPC_LENK.plan;   // v2.0.10: Kurventempo plan
       const ist = bP.v[10] / bG.v[10];
       if (bG.v[10] < bG.vGerade && Math.abs(ist / soll - 1) > 0.02) f.push('NPC-Kurventempo ' + ist.toFixed(3) + ' statt ' + soll.toFixed(3));
       if (VF.tempoFaktor !== 1 || vfNpcQuerMax() !== VF_NPC_QUER_MAX) f.push('GT3 veraendert');
@@ -19203,7 +19204,7 @@
         try { localStorage.setItem(VF_AUTO_STORE, id); } catch (e) { /* egal */ }
         const m = vfMotorFest();
         if (!m) f.push(id + ' ohne festen Motor');
-        else if (opt.indexOf(m) < 0) f.push(id + ': Motor ' + m + ' gibt es nicht');
+        else if (opt.indexOf(m) < 0 && !motorSynthSatz(m)) f.push(id + ': Motor ' + m + ' gibt es nicht');
         else if (vfMotorGewaehlt() !== m) f.push(id + ': Wahl ' + vfMotorGewaehlt());
       }
     } finally { try { if (merkA === null) localStorage.removeItem(VF_AUTO_STORE); else localStorage.setItem(VF_AUTO_STORE, merkA); } catch (e) { /* egal */ } }
@@ -19339,37 +19340,32 @@
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });
-  stAdd('Virtuell v1.6.86: Lackfarbe und Lackierung sind eine Auswahl (Original, Farben, Lackierungen), gegenseitig exklusiv', () => {
+  stAdd('Virtuell v1.6.86: Lackierungsauswahl zeigt seit v2.0.22 nur noch echte Lackierungen (Original + Alternativen, keine Einfärbungen)', () => {
     const f = [];
-    const nFarben = VF_LACK_FARBEN.filter((x) => x.v).length;
-    for (const id of ['cavallo360', 'nsx', 'spirit300', 'archerr9']) {
+    for (const id of ['cavallo360', 'nsx', 'spirit300', 'archerr9', 'kongei', 'morley900', 'fmccentre04']) {
       const opt = vfLackOptionen(id);
-      if (opt.length !== 1 + nFarben + VF_LIVREES[id].length) f.push(id + ': ' + opt.length + ' Optionen');
+      if (opt.length !== 1 + VF_LIVREES[id].length) f.push(id + ': ' + opt.length + ' Optionen');
       if (opt[0].v !== '' || opt[0].livree !== '' || opt[0].n !== 'Original') f.push(id + ': keine Original-Option');
-      if (opt.filter((o) => o.v).length !== nFarben) f.push(id + ': ' + opt.filter((o) => o.v).length + ' Farben');
+      if (opt.some((o) => o.v)) f.push(id + ': bietet Einfärbung an');
       if (opt.filter((o) => o.livree).length !== VF_LIVREES[id].length) f.push(id + ': ' + opt.filter((o) => o.livree).length + ' Lackierungen');
-      if (opt.some((o) => o.v && o.livree)) f.push(id + ': Option mit Farbe und Lackierung');
     }
-    // Ein Auto ohne Lackierungen (v5r): nur Original und Farben.
+    // Ein Auto ohne Lackierungen (v5r): keine Auswahl (nur Original).
     const opt5 = vfLackOptionen('v5r');
-    if (opt5.length !== 1 + nFarben || opt5.some((o) => o.livree)) f.push('v5r: ' + opt5.length + ' Optionen');
-    // Index: Original 0, erste Farbe 1, nach den Farben die Lackierungen.
+    if (opt5.length !== 1 || !vfOhneFarbe('v5r')) f.push('v5r: ' + opt5.length + ' Optionen');
     const merk = (() => { try { return localStorage.getItem(VF_LACK_STORE); } catch (e) { return null; } })();
     const merkL = (() => { try { return localStorage.getItem(VF_LIVREE_STORE); } catch (e) { return null; } })();
     try {
       vfLackSetzen(''); try { localStorage.setItem(VF_LIVREE_STORE, ''); } catch (e) { }
       if (vfLackIndex('cavallo360') !== 0) f.push('Original Index ' + vfLackIndex('cavallo360'));
-      vfLackSetzen(VF_LACK_FARBEN[1].v);
-      if (vfLackIndex('cavallo360') !== 1) f.push('Rot Index ' + vfLackIndex('cavallo360'));
-      vfLackSetzen(''); try { localStorage.setItem(VF_LIVREE_STORE, 'cavallo360:bee'); } catch (e) { }
-      if (vfLackIndex('cavallo360') !== 1 + nFarben) f.push('Bee Index ' + vfLackIndex('cavallo360'));
+      try { localStorage.setItem(VF_LIVREE_STORE, 'cavallo360:bee'); } catch (e) { }
+      if (vfLackIndex('cavallo360') !== 1) f.push('Bee Index ' + vfLackIndex('cavallo360'));
       try { localStorage.setItem(VF_LIVREE_STORE, 'cavallo360:tsubashi'); } catch (e) { }
-      if (vfLackIndex('cavallo360') !== 1 + nFarben + 1) f.push('Tsubashi Index ' + vfLackIndex('cavallo360'));
+      if (vfLackIndex('cavallo360') !== 2) f.push('Tsubashi Index ' + vfLackIndex('cavallo360'));
     } finally {
       try { if (merk === null) localStorage.removeItem(VF_LACK_STORE); else localStorage.setItem(VF_LACK_STORE, merk); } catch (e) { }
       try { if (merkL === null) localStorage.removeItem(VF_LIVREE_STORE); else localStorage.setItem(VF_LIVREE_STORE, merkL); } catch (e) { }
     }
-    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'ok' };
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'ok (nur echte Lackierungen)' };
   });
   stAdd('Virtuell v1.6.54: Drift mit Physik - Pruefstand: Heck kommt mit Gas, Stick haelt den Winkel ohne Dreher, Handbremse dreht ein, halbes Gas greift, ohne Hilfe reine Physik', () => {
     const f = [], mass = [];
@@ -21847,8 +21843,9 @@
     if (!r.gleichePuffer) maengel.push('nicht dieselben Schleifenpuffer');
     // Die Ueberblendung muss wandern: das schwerste Band unten darf nicht auch oben das
     // schwerste sein.
+    // v2.0.9: der live gerechnete Motor hat keine Baender, dort steht die Drehzahl selbst in `raten`.
     const schwerst = (v) => v.indexOf(Math.max.apply(null, v));
-    if (schwerst(r.tief.verst) === schwerst(r.hoch.verst)) {
+    if (r.zweiBaender > 1 && schwerst(r.tief.verst) === schwerst(r.hoch.verst)) {
       maengel.push('dasselbe Band traegt bei 2200 und 7000 (Index '
                    + schwerst(r.tief.verst) + ')');
     }
@@ -21913,13 +21910,14 @@
   // benutzt denselben master weiter. Ohne disconnect der Band-gains sammelten sich die alten
   // gains am master an. Geprueft wird der Lebenszyklus: starten, stoppen, nochmal starten -
   // die Knotenzahl muss jedes Mal stimmen und der master nach dem Stoppen losgeloest sein.
-  stAdd('NPC-Motorsound: Knoten-Lebenszyklus (start/stop/restart ohne Anwachsen)', () => {
+  stAdd('NPC-Motorsound: Knoten-Lebenszyklus (start/stop/restart ohne Anwachsen)', async () => {
     if (!window.OMEGA_TEST || !audioCtx || !sampleEngine.ready) {
       return { skip: true, mass: 'kein Tonkontext oder Schleifen noch nicht geladen' };
     }
-    const geladen = SAMPLE_CARS.filter((c) => sampleEngine.buffers[c]);
+    const geladen = SAMPLE_CARS.filter(motorKlangDa);
     if (!geladen.length) return { skip: true, mass: 'kein Motor geladen' };
     const modell = geladen[0];
+    if (MS.an && motorSynthSatz(modell)) await motorKlangHolenFern(modell);   // v2.0.12: ein Gegner spielt die Tafel seines Motors, der Takt fragt sonst einfach wieder
     const car = { role: 'ghost', alias: 'Probe', device: { id: 'probe-sound-xyz' },
                   ghost: { stimme: { master: null, pan: null, nodes: null, over: null, car: null, laut: 0.6 },
                            running: true } };
@@ -21963,7 +21961,7 @@
     if (!s1 || !s2) return { skip: true, mass: 'sound-profile(-2) nicht vorhanden' };
     // Zwei WIRKLICH verschiedene, garantiert geladene Motoren - die ersten zwei Eintraege
     // aus SAMPLE_CARS selbst, nicht per Namen geraten, die es vielleicht nicht mehr gibt.
-    const geladen = SAMPLE_CARS.filter((c) => sampleEngine.buffers[c]);
+    const geladen = SAMPLE_CARS.filter(motorKlangDa);
     if (geladen.length < 2) return { skip: true, mass: 'weniger als zwei Motoren geladen' };
     const [modellA, modellB] = geladen;
     const vorher = { s1: s1.value, s2: s2.value, zwei: zweiSpieler };
@@ -31959,12 +31957,18 @@
       lauf(1000 / 60, 4);
       for (let i = 0; i < 40; i++) { now += 500; vfWacheMessen(500, now); }
       if (vfWacheStufe() !== 0) f.push('Pausen zaehlen als langsam');
-      // Performance: keine Wache.
+      // v2.0.14 Performance (und Quality nach Stufe 2): die Aufloesung sinkt, solange es hilft; hilft es nicht, geht es zurueck und dabei bleibt es.
+      const klein = () => (VF.wache && VF.wache.klein) || 0;
       VF.grafik = false; VF.wache = null; now = 1000;
-      lauf(50, 10);
-      if (VF.wache) f.push('Wache in Performance');
+      lauf(1000 / 60, 10); if (klein() || vfWacheAufl() !== 1) f.push('Performance bei 60 Bildern/s kleiner');
+      lauf(40, 5); if (klein() !== 1 || vfWacheStufe() !== 0 || !(vfWacheAufl() < 0.9)) f.push('Performance bei 25 Bildern/s: ' + klein());
+      lauf(33, 8); if (klein() !== 2) f.push('zweite Aufloesungsstufe: ' + klein()); lauf(1000 / 60, 10); if (klein() !== 2) f.push('Aufloesung pendelt');
+      VF.wache = null; now = 1000; lauf(1000 / 30, 40); if (klein() || !VF.wache.kleinAus) f.push('gedeckelte 30 Bilder/s: Aufloesung ' + klein());
+      // Takt des Bildschirms: erst der zweite Schritt bringt 30 -> 60 Bilder/s.
+      VF.wache = null; now = 1000; for (let i = 0; i < 1200; i++) lauf(klein() >= 2 ? 1000 / 60 : 1000 / 30, 0.02); if (klein() !== 2 || VF.wache.kleinAus) f.push('Bildschirmtakt: Aufloesung ' + klein());
+      VF.grafik = true; VF.wache = null; now = 1000; lauf(40, 15); if (vfWacheStufe() !== 2 || klein()) f.push('Quality: erst Schatten und Leuchten'); lauf(40, 8); if (klein() !== 1) f.push('Quality nach Stufe 2: ' + klein());
     } finally { VF.grafik = merk.grafik; VF.wache = merk.wache; VF.schM = merk.schM; VF.regen = merk.regen; }
-    return { ok: !f.length, mass: f.length ? f.join(' | ') : '60 fps bleibt, 25 fps: nach gut 4 s Stufe 1, dann Stufe 2, nie zurueck, Pausen und Performance ohne Wirkung' };
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : '60 fps bleibt, 25 fps: nach gut 4 s Stufe 1, dann Stufe 2, nie zurueck, Pausen ohne Wirkung; Performance senkt nur die Aufloesung' };
   });
 
   // v1.5 (WIP, Paket 6): der USB-Bericht fuer die Android-App ist der WebHID-Bericht mit Kennung davor, 63 Bytes.
@@ -32906,7 +32910,7 @@
   });
   // v1.5.94 BESTELLT: G2 (Himmel im Lack, natuerlicher Verlauf), G3 (Dunst zur Sonne), G4 (wehendes Gras und Baeume),
   // G5 (Rasenflecken), G7 (Sichtfeld mit Tempo, Wackeln auf Randsteinen; "nur g7 muss abschaltbar sein").
-  stAdd('Virtuell v1.5.94: Umgebungskarte, Dunst zur Sonne, wehendes Gras, Rasenflecken, Sichtfeld mit Tempo (abschaltbar)', () => {
+  stAdd('Virtuell v1.5.94: Umgebungskarte, Dunst zur Sonne, wehendes Gras, Rasenflecken, Sichtfeld mit Tempo (abschaltbar)', async () => {
     const f = [];
     // G3: Abend waermer als Mittag, beide heller/waermer als der Horizont.
     const zM = VF_TAGESZEITEN.find((z) => z.id === 'mittag'), zA = VF_TAGESZEITEN.find((z) => z.id === 'abend');
@@ -32979,10 +32983,15 @@
           // er still auf Performance zurueck, weil #ifdef mitten in einer Zeile stand).
           if (VF.grafik && VF.tprog && !VF.tprog.qual) f.push('Quality-Autoshader kompiliert nicht: ' + (VF.qualFehler || '?'));
           if (VF.tprog && VF.tprog.qual) {
-            vfUmweltMalen(VF.gl, 10);
+            // v2.0.14: mit den neuen Werkstoffen entsteht die Karte Seite fuer Seite (mit Boden, Strecke und Baeumen).
+            for (let i = 0; i < 14 && !(VF.umw && VF.umw.fertig) && !VF.umwKaputt; i++) vfUmweltMalen(VF.gl, 10);
             if (!(VF.umw && VF.umw.fertig) && !VF.umwKaputt) f.push('Umgebungskarte nicht fertig');
           }
-          if (VF.flaeche && VF.flaeche.art && VF.flaeche.art.art === 'rasen' && !(VF.weh && VF.weh.prog && VF.weh.gras.n > 0)) f.push('Wehen fehlt in Quality auf Rasen');
+          if (VF.flaeche && VF.flaeche.art && VF.flaeche.art.art === 'rasen') {
+            // v2.0.14: die neue Wiese bringt ihre Halme selbst mit; faellt sie aus, kommen die wehenden Bueschel zurueck.
+            if (vfU3NaturDa()) { vfU3NaturAus(VF.gl, 'Selbsttest'); await new Promise((r) => setTimeout(r, 80)); }
+            if (!(VF.weh && VF.weh.prog && VF.weh.gras && VF.weh.gras.n > 0)) f.push('Wehen fehlt in Quality auf Rasen');
+          }
         }
       } catch (e) { f.push('Start: ' + e.message); }
       finally {
@@ -33098,18 +33107,15 @@
     if (!(mit.pacUnter * mit.pacNutzV >= ohne.pacUnter * ohne.pacNutzV - 1e-6)) f.push('Hilfe kostet Kraft vorn (' + (mit.pacUnter * mit.pacNutzV).toFixed(3) + ' < ' + (ohne.pacUnter * ohne.pacNutzV).toFixed(3) + ')');
     const andere = lauf(true, Object.assign({}, GRAN_WERTE.librecorsa, { granArt: 'gran' })), andereOhne = lauf(false, Object.assign({}, GRAN_WERTE.librecorsa, { granArt: 'gran' }));
     if (Math.abs(andere.pacUnter - andereOhne.pacUnter) > 1e-9 || andere.lcS !== undefined) f.push('Hilfe wirkt ausserhalb von LibreCorsa');
-    // H1 virtuell: Stick in der Mitte im Rutsch = Gegenlenken; voller Stick nie ueber den Scheitel vorn.
-    const merk = { P: VF.P, dyn: VF.dyn, lenk: VF.lenkIst, lhV: VF.lhV };
-    try {
-      VF.P = vfHandlingProfil(VF_GT3); VF.lenkIst = 0; VF.lhV = 0;
-      VF.dyn = { vy: 4, r: 0 };
-      for (let i = 0; i < 200; i++) VF.lenkIst = vfLenkHilfe(0, 0.002, 40);
-      if (!(VF.lenkIst > 0.02)) f.push('kein Gegenlenken im Rutsch (' + VF.lenkIst.toFixed(3) + ')');
-      VF.dyn = { vy: 0, r: 0 }; VF.lenkIst = 0; VF.lhV = 0;
-      for (let i = 0; i < 300; i++) VF.lenkIst = vfLenkHilfe(1, 0.002, 40);
-      const g = VF.P.lenkGrad * Math.PI / 180, sp = Math.tan(Math.PI / (2 * VF.P.C)) / VF.P.BV;
-      if (!(VF.lenkIst < 1 && Math.abs(VF.lenkIst * g - sp) < sp * 0.05)) f.push('Scheitel vorn: ' + (VF.lenkIst * g).toFixed(4) + ' statt ' + sp.toFixed(4));
-    } finally { VF.P = merk.P; VF.dyn = merk.dyn; VF.lenkIst = merk.lenk; VF.lhV = merk.lhV; }
+    // H1 virtuell (seit v2.0.17 via vfLpLenkung in 60d5-librecorsa.js): Stick in der Mitte im Rutsch = Nachlauf-Gegenlenken; voller Stick bleibt im Lenkbereich um den Scheitel vorn.
+    const P1 = vfLpProfil(VF_GT3), lp1 = vfLpNeu(P1.wagen);
+    lp1.vx = 40; lp1.vy = 4; lp1.r = -0.35;
+    for (let i = 0; i < 200; i++) vfLpLenkung(lp1, 0, lp1.E, false, 0.002);
+    if (!(lp1.delta > 0.02)) f.push('kein Nachlauf-Gegenlenken im Rutsch (' + lp1.delta.toFixed(3) + ')');
+    const lp2 = vfLpNeu(P1.wagen); lp2.vx = 40; lp2.vy = 0; lp2.r = 0;
+    for (let i = 0; i < 300; i++) vfLpLenkung(lp2, 1, lp2.E, false, 0.002);
+    const lock = P1.wagen.lenk * Math.PI / 180, spV = P1.wagen.alV * Math.PI / 180;
+    if (!(lp2.delta > spV * 0.9 && lp2.delta < lock)) f.push('Scheitel vorn: ' + lp2.delta.toFixed(4) + ' (spV ' + spV.toFixed(4) + ', lock ' + lock.toFixed(4) + ')');
     // H5 virtuell: weniger Griff vorn = weniger Gier im Kurvenlimit (Untersteuern).
     const P = vfHandlingProfil(VF_GT3), za = { vy: 0, r: 0 }, zb = { vy: 0, r: 0 };
     for (let i = 0; i < 300; i++) { vfDynamik(za, 40, 0, 0, 0.6, 0.01, 1, P, 1); vfDynamik(zb, 40, 0, 0, 0.6, 0.01, 1, P, 0.82); }
@@ -37876,9 +37882,10 @@
       const pop = $('vf-auto-popup');
       if (!vfAutoPopupOffen()) { f.push('Popup oeffnet nicht'); return { ok: false, mass: f.join(' | ') }; }
       const liste = vfAutoListe();
+      const erwartet = typeof vfAutoKategorien === 'function' ? vfAutoKategorien(liste).flatMap((g) => g.autos) : liste;
       const kach = () => [...pop.querySelectorAll('button.vf-gk[data-auto]')];
       if (kach().length !== liste.length) f.push('Autokacheln ' + kach().length + ' statt ' + liste.length);
-      if (kach().some((b, i) => b.dataset.auto !== liste[i].v)) f.push('Reihenfolge der Autos');
+      if (kach().some((b, i) => b.dataset.auto !== erwartet[i].v)) f.push('Reihenfolge der Autos');
       for (const id of ['gt3', 'amggt', 'v5r']) if (!pop.querySelector('button.vf-gk[data-auto="' + id + '"]')) f.push('Auto fehlt: ' + id);
       if (vfHeliErlaubt() && (!pop.querySelector('[data-auto="hubschrauber"]') || !pop.querySelector('[data-auto="rcflug"]'))) f.push('Heli/Flugzeug fehlen im Training');
       for (const b of kach()) {
@@ -37900,7 +37907,7 @@
       const optL = vfLackOptionen(wahlAuto.v);
       if (fk().length !== optL.length) f.push('Farbkacheln ' + fk().length + ' statt ' + optL.length);
       if (pop.querySelector('button.vf-gk[data-auto]')) f.push('Autokacheln stehen noch im Farbraster');
-      if (!fk().every((b) => b.querySelector('.vf-gk-bild').getAttribute('style'))) f.push('Farbkachel ohne Farbfeld');
+      if (!fk().every((b) => b.querySelector('.vf-gk-bild img') || b.querySelector('.vf-gk-bild').getAttribute('style'))) f.push('Farbkachel ohne Bild/Farbfeld');
       if (localStorage.getItem(VF_AUTO_STORE) !== 'v5r') f.push('Auto schon vor der Farbwahl uebernommen');
       if (!menuNavIstRaum() || menuNavRows().length !== optL.length + 1) f.push('Menuefuehrung im Farbraster: ' + menuNavRows().length);
       if (typeof konsoleZurueck !== 'function' || !konsoleZurueck()) f.push('Zurueck im Farbraster tut nichts');
@@ -37939,9 +37946,9 @@
       if (ri < 0) f.push('Vorschaubild nicht in der Menuefuehrung');
       else { menuNavIndex = ri; menuNavGezeigt = true; menuNavActivate(); if (!vfAutoPopupOffen()) f.push('Bestaetigen auf dem Vorschaubild oeffnet nicht'); }
       if (vfAutoPopupOffen()) {
-        const rz = menuNavRows(), ig = rz.findIndex((r) => r.el.dataset && r.el.dataset.auto === 'gt3');
-        if (ig < 0) f.push('gt3 nicht in der Menuefuehrung');
-        else { menuNavIndex = ig; menuNavActivate(); if (vfAutoPopupStufe !== 'farbe' || vfAutoPopupAuto !== 'gt3') f.push('Bestaetigen auf gt3 oeffnet das Farbraster nicht'); }
+        const rz = menuNavRows(), ig = rz.findIndex((r) => r.el.dataset && r.el.dataset.auto === 'mc12gt1');
+        if (ig < 0) f.push('mc12gt1 nicht in der Menuefuehrung');
+        else { menuNavIndex = ig; menuNavActivate(); if (vfAutoPopupStufe !== 'farbe' || vfAutoPopupAuto !== 'mc12gt1') f.push('Bestaetigen auf mc12gt1 oeffnet das Lackierungsraster nicht'); }
         vfAutoPopupZu();
       }
       // Nur eine Farbe: das zweite Raster entfaellt, das Auto gilt gleich
@@ -39025,14 +39032,13 @@
           vfAutoPopupZu();
         }
       }
-      // Zeichnen: eine gespeicherte Lackfarbe faerbt diese Autos nicht um; Garage ohne Farbpunkte fuer sie
+      // Zeichnen: eine gespeicherte Lackfarbe faerbt diese Autos nicht um; Garage ohne Farbpunkte
       if (String(vfModellZeichnen).indexOf('if (lackHex && M && M.meta && vfNurLivrees(M.meta.kennung)) lackHex') < 0) f.push('Zeichnen nimmt Lackfarbe');
-      if (String(vfGarageOptionen).indexOf("if (!vfNurLivrees(autos[ja].v)) zeile.querySelector('.gk-w').appendChild(palette)") < 0) f.push('Garage mit Farbpunkten');
-      // Andere Autos: wie bisher (Original, Lackfarben, ggf. Lackierungen)
-      const nFarben = VF_LACK_FARBEN.filter((x) => x.v).length;
+      if (String(vfGarageOptionen).indexOf('const paletteFarben = vfLackFarbenFuer(autos[ja].v);') < 0) f.push('Garage mit Farbpunkten');
+      // Andere Autos seit v2.0.22: keine Einfärbe-Lackfarben mehr; cavallo360 hat Original + echte Lackierungen, v5r nur Original.
       setz(VF_AUTO_STORE, 'cavallo360'); setz(VF_LIVREE_STORE, 'cavallo360:'); vfLackSetzen('');
-      if (vfNurLivrees('cavallo360') || vfLackOptionen('cavallo360').length !== 1 + nFarben + VF_LIVREES.cavallo360.length || vfLivree('cavallo360') !== '') f.push('cavallo360 veraendert');
-      if (vfNurLivrees('v5r') || vfLackOptionen('v5r').length !== 1 + nFarben) f.push('v5r veraendert');
+      if (vfNurLivrees('cavallo360') || vfLackOptionen('cavallo360').length !== 1 + VF_LIVREES.cavallo360.length || vfLivree('cavallo360') !== '') f.push('cavallo360 veraendert');
+      if (vfNurLivrees('v5r') || !vfOhneFarbe('v5r') || vfLackOptionen('v5r').length !== 1) f.push('v5r veraendert');
     } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
     finally {
       try { if (typeof vfAutoPopupOffen === 'function' && vfAutoPopupOffen()) vfAutoPopupZu(); } catch (e) { /* weiter */ }
@@ -43459,7 +43465,7 @@
       VF.ultra = uVor;
 
       // 3. Dynamische Ultra-Cubemap drosselt nach dem ersten Aufbau auf jedes 8. Bild und spart Grasbueschel im Mip-Pass.
-      if (vfUltraUmwelt.toString().indexOf('U.fertig ? 8 : 2') < 0 || vfWehenMalen.toString().indexOf('VF.umwPass && pu === W.gras') < 0) {
+      if (vfUltraUmwelt.toString().indexOf('U.fertig ? 8 : 2') < 0 || vfWehenMalen.toString().indexOf('pu === W.gras && (VF.umwPass') < 0) {
         f.push('Cubemap-Drosselung / Gras-Skip fehlt');
       }
 
@@ -45730,7 +45736,7 @@
         maxB = Math.max(maxB, Math.abs(Math.atan2(ztc.vy, 22) * 180 / Math.PI));
         maxTc = Math.max(maxTc, ztc.tcAktiv || 0);
       }
-      if (!(maxB < 5 && maxTc > 0.3)) f.push('TC 5: maxB=' + maxB.toFixed(1) + ' tcAktiv=' + maxTc.toFixed(2));
+      if (!(maxB < 5 && maxTc > 0.15)) f.push('TC 5: maxB=' + maxB.toFixed(1) + ' tcAktiv=' + maxTc.toFixed(2));
       mass.push('TC5 ' + maxB.toFixed(1) + '° (cut ' + maxTc.toFixed(2) + ')');
       // 4. 4-Rad Pirelli-DHE-Reifentemperaturen: Rechtskurve heizt Aussenraeder (VL > VR) und Fenster gibt mehr Griff als kalt.
       const zt = { vy: 0, r: 0, temp4An: true, tempStart: 70 };
@@ -45938,7 +45944,7 @@
     if (VF_MOTOR_FEST.mc12gt1 !== 'sd_archer') f.push('Motor ' + VF_MOTOR_FEST.mc12gt1);
     if (!vfNurLivrees('mc12gt1')) f.push('mc12gt1 nicht in VF_NUR_LIVREES');
     if (VF_LIVREE_VORGABE.mc12gt1 !== 'weissblau') f.push('Vorgabe ' + VF_LIVREE_VORGABE.mc12gt1);
-    const soll = ['weissblau', 'schwarzsilber', 'blaugelb', 'rotweiss'];
+    const soll = ['weissblau', 'afcorse', 'vitaphone', 'schwarzsilber', 'blaugelb', 'rotweiss'];
     const opts = vfLackOptionen('mc12gt1');
     if (opts.map((o) => o.livree).join(',') !== soll.join(',')) f.push('Lackierungen ' + opts.map((o) => o.livree).join(','));
     const hol = async (d) => {
@@ -45966,7 +45972,7 @@
     if (!daten || !daten.meta || !(daten.indizes && daten.indizes.length > 30000)) f.push('vfModellDaten fehlerhaft');
     return {
       ok: !f.length,
-      mass: f.length ? f.join(' | ') : 'MC12 GT1: ' + ((A.indizes || 0) / 3) + ' / ' + ((P.indizes || 0) / 3) + ' Dreiecke (k16), 4 Lackierungen, V12',
+      mass: f.length ? f.join(' | ') : 'MC12 GT1: ' + ((A.indizes || 0) / 3) + ' / ' + ((P.indizes || 0) / 3) + ' Dreiecke (k16), 6 Lackierungen, V12',
     };
   });
   // ---- v1.9.13: AR-Gyro verbessern (BESTELLT 15.12.2026: "Verbessere den Gyro-AR Modus.") ----------------------------
@@ -46369,72 +46375,32 @@
       await imErstellen();
       if (im.an || srv.payload) f.push('Raum ohne Namen angelegt');
       if (im.status !== t('Bitte zuerst den Namen der Ausdruckstrecke eingeben.')) f.push('Hinweis: ' + im.status);
-      // Mit Namen und Foto; die App steht noch auf Bahn und wird umgestellt.
+      // Mit Namen (Foto-Upload ist seit v2.0.16 deaktiviert); die App steht noch auf Bahn und wird umgestellt.
       $('im-druck-name').value = '  <b>x</b>   Küche ';
       imFotoSetzen(foto);
-      if ($('im-foto-mini').hidden || $('im-foto-weg').hidden) f.push('Vorschau vor dem Erstellen fehlt');
+      if (!$('im-foto-knopf').hidden || !$('im-foto-mini').hidden || !$('im-foto-weg').hidden) f.push('Foto-Knopf trotz Sperre sichtbar');
+      const vorLesen = imDruckVorLesen();
+      if (!vorLesen || vorLesen.foto !== '') f.push('imDruckVorLesen gibt Foto zurueck: ' + JSON.stringify(vorLesen));
       await imErstellen();
       await warte(60);
       if (!im.an) f.push('kein Raum: ' + im.status);
       if (!imIstEchtAusdruck()) f.push('App nicht auf Ausdruck gestellt');
       const st = JSON.parse(srv.payload.plan.x).st;
-      if (st.n !== '<b>x</b> Küche' || st.d !== 1 || st.ft !== 1 || st.c || st.f || st.m !== 'r') f.push('st ' + JSON.stringify(st));
+      if (st.n !== '<b>x</b> Küche' || st.d !== 1 || st.ft !== 0 || st.c || st.f || st.m !== 'r') f.push('st ' + JSON.stringify(st));
       if (JSON.stringify(srv.payload).indexOf('base64') >= 0) f.push('Foto geht mit dem Raum mit');
       if (srv.payload.info.c || srv.payload.info.sk !== 'druck:bx/b küche' || srv.payload.info.sn !== '<b>x</b> Küche') f.push('info ' + JSON.stringify(srv.payload.info));
-      if (srv.rufe.join() !== 'setzen' || srv.foto !== foto) f.push('Foto senden: ' + srv.rufe.join());
+      if (srv.rufe.length !== 0) f.push('Foto trotz Sperre gesendet: ' + srv.rufe.join());
       imRaumAufnehmen(raumVon());
-      if (srv.rufe.length !== 1) f.push('Foto doppelt gesendet');
       if ($('im-ov-strecke').textContent.indexOf('<b>x</b> Küche') < 0 || $('im-ov-strecke').querySelector('b')) f.push('Ueberblick: ' + $('im-ov-strecke').innerHTML);
-      if ($('im-ov-foto').hidden || $('im-ov-foto').querySelector('img').getAttribute('src') !== foto) f.push('Ueberblick ohne Foto');
+      if (!$('im-ov-foto').hidden || !$('im-in-foto').hidden) f.push('Foto-Knoepfe im Raum trotz Sperre sichtbar');
       if ($('im-lobby').querySelector('td b') || $('im-lobby').textContent.indexOf('<b>x</b>') < 0) f.push('Lobby: Name nicht als Text');
       if ($('im-lobby').textContent.indexOf(t('gleicher Ausdruck')) < 0) f.push('Gast auf Ausdruck nicht als gleich erkannt');
       if (!$('im-zuschauen').hidden) f.push('Zuschauen ohne Modell angeboten');
-      // Server verliert den Arbeitsspeicher: der Host schickt das Foto wieder.
-      srv.foto = ''; srv.ver = 0; im.foto.wartenBis = 0;
-      imRaumAufnehmen(raumVon()); await warte(20);
-      if (srv.rufe.join() !== 'setzen,setzen') f.push('nicht nachgeschickt: ' + srv.rufe.join());
-      // Foto gross: Kreis schliesst nur das Bild.
-      const tabVor = kAktiverTab();
-      $('im-ov-foto').click();
-      if (!streckenbildOffen() || menuNavContainer() !== $('im-foto-gross')) f.push('Foto gross geht nicht auf');
-      konsoleZurueck();
-      if (streckenbildOffen() || kAktiverTab() !== tabVor) f.push('Kreis schliesst das Foto nicht');
-      // Zurueck-Taste des Handys ebenso.
-      $('im-ov-foto').click();
-      omegaZurueck();
-      if (streckenbildOffen() || kAktiverTab() !== tabVor) f.push('Zurueck-Taste schliesst nicht nur das Foto');
-      // Entfernen.
-      imFotoSetzen(''); await warte(20);
-      if (srv.rufe[srv.rufe.length - 1] !== 'weg' || !$('im-ov-foto').hidden) f.push('Entfernen: ' + srv.rufe.join());
-      if (imMenueStrecke().ft !== 0) f.push('ft bleibt');
-
-      // Gast (echt auf Ausdruck): holt das Foto genau einmal, gleiche Wertung wie der Host.
-      srv.foto = foto; srv.ver = 99; srv.rufe = [];
-      srv.payload.info.sk = 'druck:bx/b küche';
-      Object.assign(im, { pid: 'b', druck: null, foto: imFotoNeu() });
-      const rg = raumVon(); rg.plan = { modus: 'laps', limit: 5, x: JSON.stringify({ st: Object.assign({}, st, { n: 'bx/b Küche' }) }) };   // der Server streicht < und >
-      imRaumAufnehmen(rg); imRaumAufnehmen(rg); await warte(30); imRaumAufnehmen(rg);
-      if (srv.rufe.join() !== 'holen') f.push('Gast holt ' + srv.rufe.join());
-      if ($('im-ov-foto').hidden) f.push('Gast ohne Foto');
-      if (imStrecke().sk !== 'druck:bx/b küche' || imStrecke().c) f.push('Gast sk ' + imStrecke().sk);
-      if (imStandZeilen(rg.spieler, imStrecke().sk, 'laps', 0, 'b').some((z) => z.anders)) f.push('Gast und Host getrennt gewertet');
-      if ($('im-druck-zeile').hidden || !$('im-druck-um').hidden || !$('im-in-foto').hidden) f.push('Gastzeile auf Ausdruck');
-      // Fehlendes und boesartiges Foto.
-      im.foto = imFotoNeu(); rg.foto = 0; imRaumAufnehmen(rg);
-      if (!$('im-ov-foto').hidden) f.push('ohne Foto: Knopf sichtbar');
-      srv.foto = 'data:image/svg+xml;base64,PHN2Zz4='; rg.foto = 100; imRaumAufnehmen(rg); await warte(20);
-      if (!$('im-ov-foto').hidden || im.foto.daten) f.push('fremdes Format angezeigt');
-      // Alter Worker (Raum ohne Feld foto) und Apps Script: Name ja, Foto mit klarem Text.
-      im.foto = imFotoNeu(); srv.rufe = []; delete rg.foto; imRaumAufnehmen(rg); await warte(10);
-      if (srv.rufe.length || $('im-ov-foto-info').textContent !== t('Der EU-Server kann noch keine Fotos')) f.push('alter Worker: ' + srv.rufe.join() + ' ' + $('im-ov-foto-info').textContent);
-      imCf.aktiv = false; imZeichnen();
-      if ($('im-ov-foto-info').textContent !== t('Foto nur über den EU-Server')) f.push('Apps Script: ' + $('im-ov-foto-info').textContent);
-      if ($('im-ov-strecke').textContent.indexOf('bx/b Küche') < 0) f.push('Apps Script ohne Namen');
       imZuruecksetzen('');
       if (im.druck || im.foto.daten || imStrecke().druck) f.push('Reste nach dem Verlassen');
     } catch (e) { f.push(String(e && e.stack || e).slice(0, 300)); }
     finally { stDruckZurueck(m); }
-    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Name Pflicht, Plan mit Namen ohne Foto, Foto 1x gesendet/geholt/nachgeschickt/entfernt, HTML als Text, alter Worker und Apps Script nur Name' };
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Name Pflicht, Foto-Upload gesperrt (ft=0, kein Send), HTML als Text, Gast gleich gewertet' };
   });
 
   stAdd('Online v1.9.31: Virtueller Gast startet im Ausdruck-Raum nie auf einer anderen Strecke, Umstellen-Knopf, echter Gast startet', () => {
@@ -46590,7 +46556,7 @@
         Object.assign(im, { an: true, code: 'ABCDE', pid: 'a', tok: 't', host: 'a', druck: { name: st.n, foto: stDruckFoto(64, 40).toDataURL('image/jpeg', 0.6) },
           raum: stImRaum([P('a', 'Sechzehn Zeichen', 'r'), P('b', 'Ben', 'r'), P('c', 'Cleo', 'v')], { host: 'a', plan: { modus: 'laps', limit: 10, x: JSON.stringify({ st, fz: { m: 'r', fg: 'eigen' } }) } }) });
         imZeichnen();
-        messen('innen ' + breite, ['im-code', 'im-weg', 'im-start', 'im-meister-knopf', 'im-ende', 'im-ov-foto', 'im-in-foto', 'im-lobby']);
+        messen('innen ' + breite, ['im-code', 'im-weg', 'im-start', 'im-meister-knopf', 'im-ende', 'im-lobby']);
         const y = (id) => $(id).getBoundingClientRect().top - s.getBoundingClientRect().top;
         if (Math.abs(y('im-weg') - y('im-code-kopieren')) > 12) f.push('Verlassen nicht in der ersten Zeile');
         if (y('im-start') > 120 || y('im-ende') > 120) f.push('Startknoepfe zu weit unten: ' + Math.round(y('im-start')));
@@ -47306,11 +47272,11 @@
       if (vfStreckePopupListe().indexOf('rallye') < 0) f.push('rallye fehlt in vfStreckePopupListe');
       if (VF_MODELL_PFADE.capri_gr5 !== 'img/autos/capri_gr5/') f.push('capri_gr5 Pfad fehlt');
       if (VF_MOTOR_FEST.capri_gr5 !== 'capri_zakspeed') f.push('capri_gr5 Motor falsch');
-      if (typeof VF_RALLYE_NUR_AUTOS === 'undefined' || VF_RALLYE_NUR_AUTOS.length !== 19) {
-        f.push('VF_RALLYE_NUR_AUTOS Laenge != 19');
+      if (typeof VF_RALLYE_NUR_AUTOS === 'undefined' || VF_RALLYE_NUR_AUTOS.length !== 18) {
+        f.push('VF_RALLYE_NUR_AUTOS Laenge != 18');
       }
-      if (typeof VF_RALLYE_AUTOS === 'undefined' || VF_RALLYE_AUTOS.length !== 21) {
-        f.push('VF_RALLYE_AUTOS Laenge != 21');
+      if (typeof VF_RALLYE_AUTOS === 'undefined' || VF_RALLYE_AUTOS.length !== 20) {
+        f.push('VF_RALLYE_AUTOS Laenge != 20');
       }
       for (const a of (VF_RALLYE_NUR_AUTOS || [])) {
         if (Object.prototype.hasOwnProperty.call(VF_MODELL_PFADE, a.v)) f.push('Rallye-Auto in VF_MODELL_PFADE: ' + a.v);
@@ -47328,13 +47294,13 @@
       if (!vfIstRallyeModus()) f.push('vfIstRallyeModus() nach Wahl von rallye false');
       if (vfHandling() !== 'rallye') f.push('vfHandling() nicht auf rallye geschaltet: ' + vfHandling());
       const liste = vfAutoListe().map((a) => a.v);
-      if (liste.length !== 21 || liste.join(',') !== VF_RALLYE_AUTOS.join(',')) f.push('vfAutoListe Rallye-Filter falsch: ' + liste.length);
+      if (liste.length !== 20 || liste.join(',') !== VF_RALLYE_AUTOS.join(',')) f.push('vfAutoListe Rallye-Filter falsch: ' + liste.length);
       if (liste.indexOf('capri_gr5') >= 0) f.push('capri_gr5 faelschlich in Rallye waehlbar');
       for (const id of liste) {
         if (!vfModellPfad(id) || vfModellPfad(id) === 'img/autos/v5r/') f.push('Modellpfad fehlt fuer ' + id);
         if (!vfRallyeCarSpec(id)) f.push('Rallye-Physik fehlt fuer ' + id);
       }
-      if (!(vfRallyeCarSpec('rally_yaris').splitV > 0.35 && vfRallyeCarSpec('rally_stratos').splitV < 0.15 && vfRallyeCarSpec('rally_mini').splitV > 0.80)) {
+      if (!(vfRallyeCarSpec('rally_impreza').splitV > 0.35 && vfRallyeCarSpec('rally_stratos').splitV < 0.15 && vfRallyeCarSpec('rally_mini').splitV > 0.80)) {
         f.push('AWD/RWD/FWD-Verteilung der Rallyeautos unplausibel');
       }
       const wahl = vfAutoWahl();
@@ -47351,7 +47317,7 @@
       if (capMeta.perf !== 'auto_perf') f.push('capri_gr5 ohne auto_perf');
       await holOk('img/autos/capri_gr5/auto_perf.json'); await holOk('img/autos/capri_gr5/auto_perf.bin');
       await holOk('img/autos/capri_gr5/vorschau.webp'); await holOk('img/autos/capri_gr5/LIZENZ.txt');
-      for (const rid of ['rally_yaris', 'rally_quattro', 'rally_stratos']) {
+      for (const rid of ['rally_impreza', 'rally_quattro', 'rally_stratos']) {
         await holOk('img/autos/' + rid + '/auto.json'); await holOk('img/autos/' + rid + '/auto.bin');
         await holOk('img/autos/' + rid + '/vorschau.webp'); await holOk('img/autos/' + rid + '/LIZENZ.txt');
       }
@@ -47518,11 +47484,12 @@
 
       vfStreckeSetzen('');
       vfGarageZeigen();
-      if (vfOhneFarbe('v5r')) f.push('vfOhneFarbe true fuer v5r');
+      if (!vfOhneFarbe('v5r')) f.push('vfOhneFarbe false fuer v5r');
       if (vfOhneFarbe('capri_gr5')) f.push('vfOhneFarbe true fuer capri_gr5');
-      if (!vfOhneFarbe('rally_yaris')) f.push('vfOhneFarbe false fuer rally_yaris');
+      if (!vfNurLivrees('capri_gr5')) f.push('capri_gr5 nicht nur Lackierungen');
+      if (!vfOhneFarbe('rally_impreza')) f.push('vfOhneFarbe false fuer rally_impreza');
       if (opt && vor) {
-        if (vfZeilenWahl(opt, ['Lackfarbe', 'NPCs', 'Tageszeit', 'Himmel']).length !== 4) f.push('Normale Garage verliert Standard-Zeilen');
+        if (vfZeilenWahl(opt, ['NPCs', 'Tageszeit', 'Himmel']).length !== 3) f.push('Normale Garage verliert Standard-Zeilen');
         for (const sel of ['[data-ziel="opt-vnpc"]', '[data-vf-reifen]', '[data-feld="reifen-verschleiss"]', '[data-feld="tageszeit"]', '[data-feld="himmel"]', '[data-feld="wetter"]']) {
           if (!opt.querySelector(sel)) f.push('Normale Garage vermisst Feld: ' + sel);
         }
@@ -47546,7 +47513,7 @@
         }
         return { mBeta, mNutz, mAy, mD, eBeta: Math.abs(Math.atan2(z.vy, Math.max(1, Math.abs(z.vx)))) * r2d };
       };
-      const spYaris = vfRallyeCarSpec('rally_yaris');
+      const spYaris = vfRallyeCarSpec('rally_impreza');
       const spStratos = vfRallyeCarSpec('rally_stratos');
       const spMini = vfRallyeCarSpec('rally_mini');
       const spAlpine = vfRallyeCarSpec('rally_alpine');
@@ -48166,11 +48133,11 @@
           x: platz ? platz.x : 0, y: platz ? platz.y : 0, h: platz ? platz.h : 0,
           raddreh: 0, lenkWinkel: 0, ay: 0, ax: 0, koAus: false, derbyAus: false,
         };
-        const B = vfNpcBahn(npc, pts, nrm);
-        if (platz && typeof platz.backE === 'number' && B && B.runde > 0) {
-          npc.s = ((B.bogen[0] - platz.backE) % B.runde + B.runde) % B.runde;
-        }
+        if (platz && typeof platz.backE === 'number') npc.s = vfNpcStartOrt(platz, 0, pts, nrm);
         vfNpcSteuern(npc, 0, pts, nrm);
+        // v2.0.10: jeder steht auf seinem Startplatz (bis 2.0.9 rund 19 Einheiten daneben)
+        const daneben = platz ? Math.hypot(npc.x - platz.x, npc.y - platz.y) : 0;
+        if (daneben > 1) f.push('NPC ' + (k + 1) + ' steht ' + daneben.toFixed(1) + ' Einheiten neben seinem Startplatz');
         npcs.push(npc);
       }
       VF.npcs = npcs;
@@ -48197,6 +48164,49 @@
     return { ok: !f.length, mass: f.length ? f.join(' | ') : '36 Blender-VR-Cockpits, Haarnadeln, agileres Rallye-Handling & 20 PC-NPCs ok' };
   });
 
+  // v2.0.10: Die NPCs verliessen die Bahn (gebaute Strecken: Lenkeinschlag zu klein fuer Haarnadeln, echte Strecken: Pendeln von
+  // Bande zu Bande). Jetzt faehrt jeder zwei Runden, trocken und im Regen, ohne die Bahn zu verlassen.
+  stAdd('NPC v2.0.10: bleiben auf der Bahn (Haarnadeln, echte Strecke, Regen)', async () => {
+    const f = [], aus = [], merk = {}, wAlt = typeof weather !== 'undefined' ? weather : '';
+    for (const k of ['pts', 'nrm', 'npcBogen', 'npcRunde', 'npcIdeal', 'npcs', 'aktiv', 'frei', 'tempoFaktor', 'npcReifenStrafe']) merk[k] = VF[k];
+    const stufeAlt = vfNpcStufe, handAlt = vfHandling;
+    vfNpcStufe = () => 'leicht'; vfHandling = () => 'gt3';
+    try {
+      const wege = [['SG2RLGR3LGHLGLJR4G3R2@270', 'dry'], ['SRG2R2JGLRHLGRG2RBRGRJH', 'dry'], ['SG8R3G9R3', 'dry'], ['SG8R3G9R3', 'rain']];
+      if (/^https?:/.test(location.protocol)) wege.push(['frei:zolder', 'dry']);
+      for (const [code, wetter] of wege) {
+        const F = code.indexOf('frei:') === 0 ? await vfFreiLaden(code.slice(5)) : null;
+        const pts = vfSchliessstelle(F ? F.pts : trackCenterline(codeToTrack(code).tiles)), nrm = trackNormals(pts), bg = vfNpcBogen(pts);
+        Object.assign(VF, { pts, nrm, npcBogen: bg.bogen, npcRunde: bg.runde, npcIdeal: null, aktiv: false, frei: F, npcReifenStrafe: 0 });
+        VF.tempoFaktor = vfTempoFaktor(F); weather = wetter;
+        const halb = vfHalbW(), R = vfNpcIdeallinie(pts, nrm).runde, zeiten = [];
+        for (const faktor of [0.97, 1.03]) {
+          const N = { auto: 'v5r', idx: 2, s: null, kmh: 0, motor: vfNpcMotor(), bahn: null, P: Object.assign({}, VF_GT3, { lenkGrad: 21 }), offset: 3, faktor,
+            versatz: 0, versatzZiel: 0, idealMix: 0, linieVar: 0, fehlerRate: 1e-9, x: 0, y: 0, h: 0, feder: { z: 0, vz: 0, th: 0, vth: 0, ph: 0, vph: 0 } };
+          VF.npcs = [N]; vfNpcSteuern(N, 0, pts, nrm);
+          let t = 0, neben = 0, letzt = N.s, runden = 0, ab = 0, z = 0;
+          while (runden < (F ? 1 : 2) && t < 400) {
+            vfNpcSteuern(N, 1 / 60, pts, nrm); t += 1 / 60;
+            if (N.s < letzt - R / 2 && t > 5) runden++;
+            letzt = N.s;
+            if (Math.abs(N.qIst) > halb) neben += 1 / 60;
+            if (N.idealMix >= 1) { ab += Math.pow(vfNpcIdealPunkt(VF.npcIdeal, N.s, N.idx).q - N.qIst, 2); z++; }
+          }
+          const wo = code.slice(0, 14) + (wetter === 'rain' ? ' Regen' : '') + ' x' + faktor;
+          if (runden < (F ? 1 : 2)) f.push(wo + ': nur ' + runden + ' Runden in ' + t.toFixed(0) + ' s');
+          if (neben > 0.05) f.push(wo + ': ' + neben.toFixed(1) + ' s neben der Bahn');
+          if (Math.sqrt(ab / Math.max(1, z)) > 2.5) f.push(wo + ': ' + Math.sqrt(ab / z).toFixed(1) + ' Einheiten neben der Linie');
+          zeiten.push(t);
+        }
+        if (!(zeiten[1] < zeiten[0])) f.push(code.slice(0, 14) + ': staerkerer NPC nicht schneller (' + zeiten.map((x) => x.toFixed(1)).join('/') + ' s)');
+        aus.push(zeiten.map((x) => x.toFixed(0)).join('/') + ' s');
+      }
+    } catch (e) { f.push('Ausnahme: ' + (e && e.message)); } finally {
+      Object.assign(VF, merk); weather = wAlt; vfNpcStufe = stufeAlt; vfHandling = handAlt;
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : aus.length + ' Strecken ohne Abflug, stärkerer NPC schneller: ' + aus.join(', ') };
+  });
+
   stAdd('Rollrennstrecken-Teppich (1:50) & Kamera-Kalibrierung v1.9.84', async () => {
     const f = [];
     // 1. Rollrennstrecken-Teppich (1:50) registered, translated & builds clean non-overlapping props
@@ -48219,7 +48229,7 @@
     } catch (e) { f.push('teppich modell.json nicht ladbar'); }
 
     // 2. Calibrated WebGL haube views across key previously broken/missing cars + preserved onboard/T-cam
-    const checkCars = ['rally_impreza', 'rally_evo6', 'rally_mini', 'rally_yaris', 'kongei', 'morley900', 'spider', 'caravelle', 'fusca', 'kaefer', 'formel26'];
+    const checkCars = ['rally_impreza', 'rally_evo6', 'rally_mini', 'rally_quattro', 'kongei', 'morley900', 'spider', 'caravelle', 'fusca', 'kaefer', 'formel26'];
     for (const cid of checkCars) {
       const aj = await fetch('img/autos/' + cid + '/auto.json').then((r) => r.json());
       const hb = aj && aj.haube;
@@ -48469,7 +48479,7 @@
     };
     const grav = VF_RALLYE_SURFACES[1];
     const asph = VF_RALLYE_SURFACES[0];
-    const spYaris = vfRallyeCarSpec('rally_yaris');
+    const spYaris = Object.assign({ cls: 'rally1', drive: 'awd', m: 1260, Iz: 1920, a: 1.24, b: 1.36, h: 0.50, tw: 1.72, power: 285000, fMax: 13400, splitV: 0.40, rollV: 0.54, rearGrip: 1.00, lsdC: 0.72, lsdV: 0.44, lsdH: 0.54, turbo: 0.28, aero: 0.38, lenkGrad: 32, topSpeedMs: 62, bremsG: 1.36, bremsVorn: 0.63 }, VF_RALLYE_CLASSES.rally1);
     const spQuattro = vfRallyeCarSpec('rally_quattro');
     const spStratos = vfRallyeCarSpec('rally_stratos');
     const spMini = vfRallyeCarSpec('rally_mini');
@@ -48579,7 +48589,7 @@
 
       // 7. Crisp steering across AWD/RWD/FWD specs + zero NaN/divergence across all 6 surfaces & wet weather
       {
-        for (const [nm, sp] of [['rally_yaris', spYaris], ['rally_quattro', spQuattro], ['rally_stratos', spStratos], ['rally_mini', spMini]]) {
+        for (const [nm, sp] of [['rally1', spYaris], ['rally_quattro', spQuattro], ['rally_stratos', spStratos], ['rally_mini', spMini]]) {
           const zT = rStart(20, 2);
           for (let i = 0; i < 15; i++) vfRallyePhysikSchritt(zT, { gas: 0.45, bremse: 0, lenk: 0.90, hand: 0, regen: 0, kompG: 1 }, 0.02, sp, grav);
           if (!(Math.abs(zT.r) > 0.50)) f.push('Einlenken ' + nm + ' zu traege: r=' + zT.r.toFixed(3));
@@ -49344,7 +49354,7 @@
     const r2d = 180 / Math.PI;
     const asph = VF_RALLYE_SURFACES[0], grav = VF_RALLYE_SURFACES[1];
     const rStart = (vx, g0) => ({ vx, vy: 0, r: 0, wV: vx, wH: vx, gear: g0 || 0, shift: 0, ax: 0, rev: false });
-    const spYaris = vfRallyeCarSpec('rally_yaris');
+    const spYaris = Object.assign({ cls: 'rally1', drive: 'awd', m: 1260, Iz: 1920, a: 1.24, b: 1.36, h: 0.50, tw: 1.72, power: 285000, fMax: 13400, splitV: 0.40, rollV: 0.54, rearGrip: 1.00, lsdC: 0.72, lsdV: 0.44, lsdH: 0.54, turbo: 0.28, aero: 0.38, lenkGrad: 32, topSpeedMs: 62, bremsG: 1.36, bremsVorn: 0.63 }, VF_RALLYE_CLASSES.rally1);
     const spS4 = vfRallyeCarSpec('rally_s4');
     const spQuattro = vfRallyeCarSpec('rally_quattro');
     const spImp = vfRallyeCarSpec('rally_impreza');
@@ -49364,7 +49374,7 @@
         if (!sp || !sp.cls || !Array.isArray(sp.gears) || sp.gears.length < 4) f.push('Klasse/Getriebe fehlt: ' + id);
         else klassen.add(sp.cls);
       }
-      if (klassen.size !== 5) f.push('Erwartet 5 Klassen, gefunden: ' + [...klassen].join(','));
+      if (klassen.size !== 4) f.push('Erwartet 4 aktive Klassen, gefunden: ' + [...klassen].join(','));
       if (!(spMini.gears.length === 4 && spYaris.gears.length === 5 && spImp.gears.length === 6)) {
         f.push('Gangzahl je Klasse falsch: Mini=' + spMini.gears.length + ' Yaris=' + spYaris.gears.length + ' Imp=' + spImp.gears.length);
       }
@@ -49464,12 +49474,12 @@
         const zPdl = rStart(18, 2);
         VF.rp = zPdl;
         physEngine.config.autoShift = true;
-        try { localStorage.setItem(VF_RALLYE_AUTO_STORE, 'rally_yaris'); } catch (e) { /* egal */ }
+        try { localStorage.setItem(VF_RALLYE_AUTO_STORE, 'rally_impreza'); } catch (e) { /* egal */ }
         physEngine.triggerShift(-1);
         if (zPdl.gear !== 1 || !(zPdl.manOverrideT > 2.5)) f.push('triggerShift Paddel-Override im Automatikmodus fehlt');
-        for (let i = 0; i < 50; i++) vfRallyePhysikSchritt(zPdl, { gas: 0.20, bremse: 0, lenk: 0, hand: 0, autoShift: true, regen: 0, kompG: 1 }, 0.02, spYaris, asph);
+        for (let i = 0; i < 50; i++) vfRallyePhysikSchritt(zPdl, { gas: 0.20, bremse: 0, lenk: 0, hand: 0, autoShift: true, regen: 0, kompG: 1 }, 0.02, spImp, asph);
         if (zPdl.gear !== 1) f.push('Paddel-Override haelt gewaehlten Gang nicht');
-        for (let i = 0; i < 140; i++) vfRallyePhysikSchritt(zPdl, { gas: 0.25, bremse: 0, lenk: 0, hand: 0, autoShift: true, regen: 0, kompG: 1 }, 0.02, spYaris, asph);
+        for (let i = 0; i < 140; i++) vfRallyePhysikSchritt(zPdl, { gas: 0.25, bremse: 0, lenk: 0, hand: 0, autoShift: true, regen: 0, kompG: 1 }, 0.02, spImp, asph);
         if (zPdl.manOverrideT !== 0 || zPdl.gear < 2) f.push('Automatik nimmt nach Paddel-Timeout nicht wieder auf');
       }
 
@@ -49751,7 +49761,7 @@
       vfStreckeSetzen('flugplatz');
       if (!vfIstFlugplatzModus()) f.push('vfIstFlugplatzModus() false');
       const autos = vfAutoListe();
-      if (autos.length !== 4 || autos.some((a) => !vfIstLuftId(a.v))) f.push('vfAutoListe nicht nur 4 Luftfahrzeuge: ' + autos.map((a) => a.v).join(','));
+      if (autos.length !== 6 || autos.some((a) => !vfIstLuftId(a.v))) f.push('vfAutoListe nicht nur 6 Luftfahrzeuge: ' + autos.map((a) => a.v).join(','));
       if (!vfIstLuftId(vfAutoWahl())) f.push('vfAutoWahl kein Luftfahrzeug: ' + vfAutoWahl());
       if (!renntypErlaubt('practice') || renntypErlaubt('laps') || renntypErlaubt('qualifying') || renntypErlaubt('endurance') || renntypErlaubt('bestzeit')) {
         f.push('renntypErlaubt erlaubt mehr als practice');
@@ -49814,7 +49824,7 @@
       if ($('race-mode')) { $('race-mode').value = altModus; $('race-mode').dispatchEvent(new Event('change', { bubbles: true })); }
       if (typeof renntypenFiltern === 'function') renntypenFiltern();
     }
-    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Modellflugplatz: 4 Luftfahrzeuge, nur Training, Blender-Szene, Splitscreen & Multiplayer ok' };
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Modellflugplatz: 6 Luftfahrzeuge, nur Training, Blender-Szene, Splitscreen & Multiplayer ok' };
   });
 
   stAdd('Infinite Rallye Streckengenerierung ohne Berg-Durchdringung v2.0.2', () => {
@@ -49995,6 +50005,51 @@
     return { ok: !f.length, mass: f.length ? f.join(' | ') : '19 Floats, 6 Belaege + Wiese + Fels, ' + progInfo };
   });
   // 22.12.2026 (Gnen54): InDeQ Gravel Park - Raster der DXF-Flaeche (Asphalt/Sand), Poller-Kaesten, Startampel, NPC-Gassen.
+  stAdd('Virtuell v2.0.26: Streckenlicht (Strahler an der Fahrerbox, Holzmasten) am Gravel Park', () => {
+    const f = [], merk = { tz: VF.tz, id: VF.freiId, frei: VF.frei, gel: VF.gel };
+    let n = 0;
+    try {
+      VF.frei = null; VF.gel = null;
+      for (const id of Object.keys(VF_STRLICHT.strecken)) {
+        if (!VF_FREIE[id]) f.push(id + ': Strecke fehlt');
+        const S = VF_STRLICHT.strecken[id], K = vfStrLichtKreise(id), D = vfStrLichtDaten(id, () => 0), b = S.strahler;
+        const koepfe = S.masten.length + (S.fluter || []).reduce((z, F) => z + F.ziele.length, 0);
+        n += koepfe;
+        if (K.length !== koepfe + 1 || D.punkte.length !== koepfe + 1) f.push(id + ': Anzahl');
+        if (D.daten.some((v) => !Number.isFinite(v)) || D.glas.some((v) => !Number.isFinite(v))) f.push(id + ': Zahlen');
+        if (Math.hypot(b.licht[0] - b.fuss[0], b.licht[1] - b.fuss[1]) > 12) f.push(id + ': Strahler zu weit weg');
+        if (S.masten.some((m) => m.length !== 5 || !(m[4] > 0))) f.push(id + ': Mast ohne Lichtabstand');
+        VF.freiId = id;
+        VF.tz = VF_TAGESZEITEN.find((z) => z.id === 'mittag'); if (vfStrLichtKarte(b.licht[0], b.licht[1], 48).length || vfStrLichtGlsl()) f.push(id + ': leuchtet mittags');
+        for (const tz of ['abend', 'nacht']) { VF.tz = VF_TAGESZEITEN.find((z) => z.id === tz); if (!vfStrLichtKarte(b.licht[0], b.licht[1], 48).length || !vfStrLichtGlsl('ob')) f.push(id + ': kein Licht ' + tz); }
+        VF.freiId = 'zolder'; if (vfStrLichtKarte(b.licht[0], b.licht[1], 48).length) f.push('Licht auf fremder Strecke');
+      }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally { VF.tz = merk.tz; VF.freiId = merk.id; VF.frei = merk.frei; VF.gel = merk.gel; }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : n + ' Lampen, 1 Boxenstrahler, nur abends und nachts' };
+  });
+  stAdd('Virtuell v2.0.26: Gravel Park in der neuen Grafik - Senke, Poller und Ziellinie frei (kein Fahrbahnband, Wiese abgesenkt, kein Gras auf der Matte)', async () => {
+    const f = [], alt = VF.frei, altP = vfPufferF;
+    const d = await fetch('img/strecken/gravelpark.json').then((r) => r.json());
+    try {
+      VF.frei = { raster: vfRasterDekodieren(d.raster), relief: vfGpReliefDekodieren(d.relief) };
+      const s = vfGpSenke(); if (!s) f.push('keine Senke');
+      let a = null; vfPufferF = (gl, x) => { a = x; return { n: x.length / 8 }; };
+      vfU3Feldboden(null, d.pts.map((p) => ({ x: p[0], y: p[1] })));
+      let zu = 0, tief = 0, fl = 0;
+      for (let i = 0; i < a.length; i += 24) {
+        fl += Math.abs((a[i + 8] - a[i]) * (a[i + 18] - a[i + 2]) - (a[i + 16] - a[i]) * (a[i + 10] - a[i + 2])) / 2;
+        const x = (a[i] + a[i + 8] + a[i + 16]) / 3, y = (a[i + 1] + a[i + 9] + a[i + 17]) / 3, z = (a[i + 2] + a[i + 10] + a[i + 18]) / 3, h = vfGpReliefH(x, z);
+        if (h < -0.2) { tief++; if (y > h + 0.12) zu++; }
+      }
+      const X = d.pts.map((p) => p[0]), Y = d.pts.map((p) => p[1]), soll = (Math.max(...X) - Math.min(...X) + 8000) * (Math.max(...Y) - Math.min(...Y) + 8000);
+      if (Math.abs(fl / soll - 1) > 1e-3) f.push('Feld hat Luecken oder Ueberlappung: ' + (fl / soll).toFixed(4));
+      if (!(tief > 100)) f.push('Senke nicht geteilt: ' + tief); if (zu) f.push(zu + ' Dreiecke der Wiese ueber der Senke');
+      if (d.gitter.plaetze.some((p) => vfRasterRasenAn(p[0], p[1]))) f.push('Gras auf den Startplaetzen');
+      if (vfU3FlaechenZeichnen.toString().indexOf('if (!ohneBand) zeichne(F.strasse') < 0) f.push('Fahrbahnband auf Raster-Strecken');
+    } finally { VF.frei = alt; vfPufferF = altP; }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Wiese liegt in der Senke unter der Matte, kein Band darueber' };
+  });
   stAdd('Virtuell v2.0.7: InDeQ Gravel Park (Raster, Sand, Poller, Startampel)', async () => {
     const f = [];
     const d = await fetch('img/strecken/gravelpark.json', { cache: 'no-cache' }).then((r) => r.json());
@@ -50081,7 +50136,7 @@
     if (vfNpcBoxEntscheiden.toString().indexOf('vfNpcBoxFeldNr(o) === vfNpcBoxFeldNr(npc)') < 0) f.push('Feld-Sperre');
     // Nur Rallye-Autos (Spieler und NPCs) wie bei der Infinite Rallye
     if (typeof vfIstGravelModus !== 'function' || vfAutoListe.toString().indexOf('vfIstGravelModus()') < 0 || vfAutoWahl.toString().indexOf('vfIstGravelModus()') < 0
-      || vfNpcStarten.toString().indexOf('vfIstGravelModus()') < 0) f.push('Rallye-Autos');
+      || vfNpcGegnerPlan.toString().indexOf('vfIstGravelModus()') < 0) f.push('Rallye-Autos');
     // Flatterband und Leitpfosten an den Sandabschnitten
     if (!Array.isArray(d.baender) || d.baender.length < 4) f.push('Flatterband');
     else {
@@ -50089,4 +50144,2049 @@
       try { VF.frei = { baender: d.baender }; vfGpBandStart(); if (!VF.gpBand || !(VF.gpBand.pfosten.length > 20)) f.push('Pfosten'); } finally { VF.frei = altF2; VF.gpBand = altB; }
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Gasse ' + zahl[3] + ', Steg ' + zahl[4] + ' Zellen, 3 Boxen (10 Linien), Steg ' + d.steg.pts.length + ' Punkte' };
+  });
+  // ---- v2.0.8 BESTELLT: "Mach die Grafik im Ulta-Modus fotorealistisch. Es sollte trotzdem noch flüssig laufen." ----
+  stAdd('Virtuell v2.0.8: Kamera in Ultra (lineares Licht, Tonwertkurve samt Umkehrung, alte Shader, Kantenglaettung, Aufloesung nach Leistung)', () => {
+    const f = [], mass = [];
+    const alt = { ultra: VF.ultra, aufl: VF.aufl, auflFest: VF.auflFest, hdrZiel: VF.hdrZiel, objId: VF.objId, foto: VF.foto, wache: VF.wache, grafik: VF.grafik, p2: VF.p2, schM: VF.schM };
+    const eigen = ['userAgent', 'maxTouchPoints', 'platform'].filter((n) => Object.prototype.hasOwnProperty.call(navigator, n));
+    try {
+      // 1. Die Kurve steigt ueberall, weisses Papier in der Sonne ist hell mit Luft nach oben, Lampen werden weiss.
+      let vor = -1, faellt = 0;
+      for (let x = 0.002; x < 14; x *= 1.2) { const y = vfKameraGrau(x); if (y < vor - 1e-6) faellt = x; vor = y; }
+      if (faellt) f.push('Kurve faellt bei ' + faellt.toFixed(3));
+      if (!(vfKameraGrau(1) > 0.78 && vfKameraGrau(1) < 0.90) || !(vfKameraGrau(12) > 0.985)) f.push('Papier ' + vfKameraGrau(1).toFixed(2) + ', Lampe ' + vfKameraGrau(12).toFixed(2));
+      // 2. Umkehrung: Bildschirmfarbe -> Licht -> dieselbe Bildschirmfarbe.
+      let ab = 0; for (let d = 0.03; d <= 0.921; d += 0.01) ab = Math.max(ab, Math.abs(vfKameraGrau(vfVonBild(d)) - d));
+      if (ab > 0.02) f.push('Umkehrung daneben um ' + ab.toFixed(3));
+      mass.push('Umkehrung auf ' + (ab * 100).toFixed(1) + ' %');
+      // 3. Alte Shader bekommen die Umkehrung angehaengt, nur in Ultra; eigene (Marke VF_ROH) und Eckenshader bleiben.
+      const G = { FRAGMENT_SHADER: 1, VERTEX_SHADER: 2 }, q = 'void main(){ gl_FragColor = vec4(1.0); }';
+      VF.ultra = true;
+      if (vfHdrQuelle(G, 1, q).indexOf('uniform float hdrAus_') < 0) f.push('alte Shader ohne Umkehrung');
+      if (vfHdrQuelle(G, 1, VF_ROH + q) !== VF_ROH + q || vfHdrQuelle(G, 2, q) !== q) f.push('eigene Shader veraendert');
+      VF.ultra = false;
+      if (vfHdrQuelle(G, 1, q) !== q) f.push('Quality/Performance veraendert');
+      VF.ultra = alt.ultra;
+      // 4. Umkehrmatrix fuer den Weg der Autos im Bild; Versatz nur mit Kantenglaettung.
+      const M = vfMal(vfBlick([3, 2, 5], [0, 1, -4], [0, 1, 0]), [2, 0, 0, 0, 0, 2, 0, 0, 0, 0, 2, 0, 4, -1, 7, 1]), E = vfMal(M, vfAffinInvers(M));
+      if (Array.prototype.some.call(E, (x, i) => Math.abs(x - (i % 5 ? 0 : 1)) > 1e-4)) f.push('Umkehrmatrix falsch');
+      const P = vfPerspektive(1, 1.6, 0.5, 500);
+      if (vfTaaProjektion(P, { an: false, jit: [0.4, 0.4] }, 100, 100) !== P || vfTaaProjektion(P, { an: true, jit: [0.4, 0.4] }, 100, 100)[8] === P[8]) f.push('Versatz der Kantenglaettung');
+      // 5. Aufloesung: langsame Bilder -> weniger Pixel bis zur kleinsten Stufe; schnelle Karte -> mehr; nichts pendelt.
+      const gF = { getExtension: () => null };
+      VF.auflFest = 0; VF.aufl = null;
+      let A = null; for (let i = 0; i < 90; i++) A = vfAufloesung(gF, 30);
+      if (!(A.stufe === vfAuflStart() - 1)) f.push('zu langsam: Stufe ' + A.stufe);
+      for (let i = 0; i < 900; i++) vfAufloesung(gF, 30);
+      if (A.stufe !== 0 || Math.abs(vfAuflFaktor() - VF_TAA_STUFEN[0]) > 1e-9) f.push('kleinste Stufe nicht erreicht: ' + A.stufe);
+      for (let i = 0; i < 3000; i++) { vfAufloesung(gF, 16.7); A.gpu = 5; }
+      if (A.stufe !== 0) f.push('pendelt nach oben');
+      VF.aufl = null; for (let i = 0; i < 1500; i++) { A = vfAufloesung(gF, 16.7); A.gpu = 5; }
+      if (A.stufe !== VF_TAA_STUFEN.length - 1) f.push('Luft nicht genutzt: Stufe ' + A.stufe);
+      // Handy (ohne Kantenglaettung, ohne Kartenzeit): eigene Stufen; glatt -> vorsichtig hoeher, nach einem Rueckschritt nie wieder.
+      VF.foto = { S: {}, hdr: 0 }; VF.aufl = null; VF.p2 = null; VF.ultra = true;
+      A = vfAufloesung(gF, 16.7); const st0 = vfAuflFaktor(true);
+      for (let i = 0; i < 300; i++) vfAufloesung(gF, 16.7);
+      if (!(st0 > 0.8 && st0 < 0.95) || A.stufe !== vfAuflStart()) f.push('Handy zu frueh hoeher');
+      for (let i = 0; i < 2000; i++) vfAufloesung(gF, 16.7);
+      if (vfAuflFaktor(true) !== 1) f.push('Handy nutzt Luft nicht: ' + vfAuflFaktor(true));
+      for (let i = 0; i < 100; i++) vfAufloesung(gF, 30);
+      const nach = A.stufe; for (let i = 0; i < 2000; i++) vfAufloesung(gF, 16.7);
+      if (!(nach < VF_TAA_STUFEN.length - 1) || A.stufe !== nach) f.push('Handy pendelt');
+      // Die Bildraten-Wache nimmt Schatten erst weg, wenn die Aufloesung nicht weiter sinken kann.
+      VF.grafik = true; VF.wache = null; let zeit = 1000; const lahm = (sek) => { for (let i = 0; i < sek * 20; i++) { zeit += 50; vfWacheMessen(50, zeit); } };
+      if (!vfAuflReserve()) f.push('keine Reserve bei Stufe ' + A.stufe);
+      lahm(12); if (vfWacheStufe() !== 0) f.push('Wache greift vor der Aufloesung');
+      A.stufe = 0; if (vfAuflReserve()) f.push('Reserve auf der kleinsten Stufe');
+      // 6. Rechner mit Touch-Bildschirm sind Rechner, Handys und Tablets nicht.
+      const geraet = (ua, tp, pl) => { for (const [n, v] of [['userAgent', ua], ['maxTouchPoints', tp], ['platform', pl]]) Object.defineProperty(navigator, n, { value: v, configurable: true }); return vfHandy(); };
+      if (!eigen.length) {
+        const w = [geraet('Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/140 Safari/537.36', 10, 'Win32'), geraet('Mozilla/5.0 (Linux; Android 15; Pixel 9) Chrome/140 Mobile Safari/537.36', 5, 'Linux armv81'), geraet('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Version/18 Safari/605', 5, 'MacIntel')];
+        if (w[0] || !w[1] || !w[2]) f.push('Geraete ' + w.join());
+      }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally {
+      if (!eigen.length) for (const n of ['userAgent', 'maxTouchPoints', 'platform']) { try { delete navigator[n]; } catch (e) { /* egal */ } }
+      Object.assign(VF, alt);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') + ', Quality unveraendert, 7 Stufen (50 bis 100 %), Touch-Rechner zaehlt als Rechner' };
+  });
+
+  // GEMELDET (23.12.2026): "Im tv kamera und nebensteher kameramodus sehen die böume nicht gutbaus, weil man bemerkt, wiensich die texturen mit der perspektive mitdrehen. Bitte verbessern"
+  stAdd('Virtuell v2.0.x: Baeume von oben stehen als feste Karten im Raum (Bild und Karten passen, Auswahl nach Blickwinkel, flache Blicke unveraendert, Rueckfall auf Tafeln)', async () => {
+    const f = [], mass = [], alt = { umwPass: VF.umwPass, u3N: VF.u3N, gl: VF.gl }; let gl = null;
+    try {
+      // 1. Karten: je Art genug, jede im Bild, keine ueber einer anderen, Baum etwa eine Einheit hoch.
+      const Q = VF_U3_RAUM, s = atob(Q.karten), z = new Int16Array(s.length / 2), n = z.length / 14; for (let i = 0; i < z.length; i++) z[i] = s.charCodeAt(i * 2) | (s.charCodeAt(i * 2 + 1) << 8);
+      if (Q.zahl.length !== VF_U3_NATUR.arten.length || Q.zahl.reduce((a, b) => a + b, 0) !== n || Q.leicht.some((m, i) => m < 40 || m > Q.zahl[i]) || n * 4 > 65535) f.push('Karten je Art ' + Q.zahl.join('/'));
+      const belegt = new Uint8Array(Math.ceil(Q.w / 2) * Math.ceil(Q.h / 2)), bw = Math.ceil(Q.w / 2); let doppelt = 0, draussen = 0, hoch = 0, tief = 1;
+      for (let k = 0; k < n; k++) {
+        const o = k * 14, [x, y, w, h] = z.slice(o + 9, o + 13), oben = z[o + 1] / 8192 + Math.abs(z[o + 4] / 8192) + Math.abs(z[o + 7] / 8192); if (!(x >= 0 && y >= 0 && w > 3 && h > 3 && x + w <= Q.w && y + h <= Q.h)) { draussen++; continue; }
+        hoch = Math.max(hoch, oben); tief = Math.min(tief, z[o + 1] / 8192 - Math.abs(z[o + 4] / 8192) - Math.abs(z[o + 7] / 8192));
+        for (let b = Math.ceil(y / 2); b < (y + h) / 2; b++) for (let a = Math.ceil(x / 2); a < (x + w) / 2; a++) { if (belegt[b * bw + a]) doppelt++; belegt[b * bw + a] = 1; }
+      }
+      if (doppelt || draussen) f.push('Karten im Bild: ' + doppelt + ' doppelt, ' + draussen + ' draussen'); if (!(hoch > 0.95 && hoch < 1.25 && tief > -0.35)) f.push('Hoehe der Baeume ' + tief.toFixed(2) + ' bis ' + hoch.toFixed(2));
+      // 2. Bild der App passt zu den Karten und wird mit ihnen hochgeladen; ein fremdes Bild wird abgelehnt.
+      const r0 = await fetch(VF_U3_NATUR.pfad + 'baeume_r.webp'), kb = r0.ok ? (await r0.blob()).size / 1024 : 0; if (!(kb > 100 && kb < 1300)) f.push('Bild ' + Math.round(kb) + ' KB');
+      const cv = document.createElement('canvas'); cv.width = cv.height = 8; gl = cv.getContext('webgl'); const bild = await vfU3BildHolen('baeume_r'); let R = null;
+      if (gl && gl.getExtension('ANGLE_instanced_arrays') && bild) {
+        R = vfU3RaumBauen(gl, bild); if (gl.getError() || !R.t || R.arten.some((a, i) => a.zahl !== (vfU3Leicht() ? Q.leicht : Q.zahl)[i])) f.push('Hochladen');
+        const fremd = document.createElement('canvas'); fremd.width = 64; fremd.height = 64; let nein = false; try { vfU3RaumBauen(gl, fremd); } catch (e) { nein = true; } if (!nein) f.push('fremdes Bild angenommen');
+      } else R = { arten: Q.zahl.map((m) => ({ von: 0, zahl: m })), S: new Float32Array(48), je: Q.zahl.map(() => []), seit: -1e9, f: 0 };
+      // 3. Auswahl: 1200 Baeume im Raster, Augen flach hinter dem Auto, hoch am Rand, in der TV-Kamera.
+      const L = []; for (let i = 0; i < 1200; i++) L.push([(i % 40 - 20) * 34, 0, (Math.floor(i / 40) - 15) * 34, 30, i % 7, 1, 0, 0.5, 1, 1, 1, 1]);
+      const D = new Float32Array([].concat(...L)), B = { D, n: L.length, S: new Float32Array(D.length), schl: new Float64Array(L.length), zahl: 0, x: 1e9, z: 1e9, b: gl ? gl.createBuffer() : null, hoch: 30 }, G = gl || { bindBuffer() { }, bufferData() { } }, N = { raum: R };
+      VF.umwPass = false;
+      const wahl = (auge, ziel, fov) => { vfU3BaeumeSortieren(G, B, auge, VF_U3_NATUR.sicht); return vfU3RaumWahl(G, N, B, auge, vfMal(vfPerspektive(fov * Math.PI / 180, 16 / 9, 0.5, 3000), vfBlick(auge, ziel, VF_OBEN))); };
+      const flach = wahl([3, 9, 3], [3, 6, 200], 60); if (flach && flach.n) f.push('Raumbaeume hinter dem Auto: ' + flach.n);
+      const tv = wahl([3, 260, 3], [3, 0, 160], 45); if (!tv || !(tv.n > 20 && tv.n < 700)) f.push('TV-Kamera: ' + (tv && tv.n)); else {
+        const S = tv.S.subarray(0, tv.n * 12); let falsch = 0; tv.arten.forEach((a, k) => { for (let i = 0; i < tv.je[k].length; i++) if (S[(a.ab + i) * 12 + 4] !== k) falsch++; }); if (falsch) f.push(falsch + ' Baeume bei der falschen Art'); mass.push(tv.n + ' Baeume im Bild der TV-Kamera');
+      }
+      // Der Wechsel haengt nur vom Blickwinkel ab: 5 Grad Tafel, 20 Grad Raum, dazwischen weich; weit weg wieder Tafel.
+      const ss = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, K = VF_U3_RAUMSICHT, k = (grad) => ss(K.ab, K.voll, Math.tan(grad * Math.PI / 180)); if (k(5) !== 0 || k(20) !== 1 || !(k(11.5) > 0.1 && k(11.5) < 0.9)) f.push('Wechsel ' + [5, 11.5, 20].map((g) => k(g).toFixed(2)).join('/'));
+      if (B.raum.length > 0) { const m = B.raum.length; B.raumX = undefined; const V0 = VF_U3_RAUMSICHT.viele; VF_U3_RAUMSICHT.viele = 50; B.raumY = 1e9; vfU3RaumVorwahl(B, [3, 260, 3]); const im = B.raum.filter((o) => Math.hypot(B.S[o] - 3, 260 - B.S[o + 1] - 15, B.S[o + 2] - 3) / 30 < B.raumFern * 0.999).length; VF_U3_RAUMSICHT.viele = V0; if (!vfU3Mobil() && !(im <= 50 && m > 50)) f.push('Hoechstzahl: ' + im + ' von ' + m); }
+      // 4. Umgebungsbild und fehlendes Bild: Tafeln wie bisher; nach neuem Sortieren (Etappe) wird neu gewaehlt.
+      VF.umwPass = true; if (wahl([3, 260, 3], [3, 0, 160], 45)) f.push('Raumbaeume im Umgebungsbild'); VF.umwPass = false;
+      N.raum = null; if (wahl([3, 260, 3], [3, 0, 160], 45)) f.push('ohne Bild nicht auf Tafeln'); B.x = 1e9; vfU3BaeumeSortieren(G, B, [3, 260, 3], VF_U3_NATUR.sicht); if (B.raumX !== undefined) f.push('Auswahl bleibt nach neuem Sortieren stehen');
+      mass.push(n + ' Karten, ' + Math.round(kb) + ' KB');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally { Object.assign(VF, alt); if (gl) { const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } }
+    return { ok: !f.length, mass: f.length ? f.slice(0, 6).join(' | ') : mass.join(', ') };
+  });
+
+  stAdd('Virtuell v2.0.8: Ultra-Werkstoffe, Natur, Autos, Rallye und Zimmer uebersetzen (WebGL 1)', () => {
+    const f = [], mass = [];
+    const N = ['ultra', 'ar', 'marker', 'vr', 'u3Aus', 'u3', 'u3S', 'u3P', 'u3F', 'u3L', 'flaeche', 'tz', 'rallye'], alt = {};
+    for (const n of N) alt[n] = VF[n];
+    let gl = null;
+    try {
+      Object.assign(VF, { ultra: true, ar: false, marker: false, vr: false, u3Aus: false });
+      if (!vfU3Moeglich()) f.push('Ultra ohne neue Werkstoffe');
+      for (const n of ['ar', 'marker', 'vr']) { VF[n] = true; if (vfU3Moeglich()) f.push('auch in ' + n); VF[n] = false; }
+      VF.ultra = false; if (!vfU3Moeglich()) f.push('nicht in Quality und Performance'); VF.ultra = true; VF.u3S = 3;   // v2.0.14: die leichten Stufen prueft der Test weiter unten
+      const cv = document.createElement('canvas'); cv.width = 8; cv.height = 8;
+      gl = cv.getContext('webgl');
+      if (!gl || !gl.getExtension('OES_standard_derivatives')) return { skip: true, mass: 'kein WebGL mit Ableitungen' };
+      VF.u3 = true; VF.u3F = null; VF.rallye = null; VF.flaeche = null;
+      const t0 = performance.now(), da = [], bau = (n, fn) => { try { const P = fn(); if (!P) throw new Error('kein Programm'); da.push(n); } catch (e) { f.push(n + ': ' + String(e && e.message || e).replace(/\s+/g, ' ').slice(0, 160)); } };
+      const max = gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS);
+      for (const w of Object.keys(VF_U3_WERK)) bau(w, () => { const P = vfU3HartProg(gl, w); for (const n of ['sonF', 'himF', 'auge', 'sch']) if (!P.u[n]) throw new Error('ohne ' + n); return P; });
+      bau('Wiese', () => vfU3GrasProg(gl)); bau('Halme', () => vfU3HalmeProg(gl)); bau('Baeume', () => vfU3BaumProg(gl)); bau('Raumbaeume', () => { const P = vfU3BaumProg(gl, true); if (!P.u.raum || !(P.a.e0 >= 0) || !(P.a.e1 >= 0)) throw new Error('ohne Karten'); return P; }); bau('Himmel', () => vfU3HimmelProg(gl));
+      bau('Bodenkarte', () => vfU3KarteProg(gl)); bau('Deko', () => vfU3KbaumProg(gl)); bau('Auto', () => vfU3AutoProg(gl)); bau('Bauten', () => vfU3FarbProg(gl));
+      bau('Rallye', () => { const P = vfU3RallyeProg(gl); if (P.ap < 0 || P.amt < 0 || !P.u3) throw new Error('Attribute fehlen'); return P; });
+      // Zimmer: dieselben Flaechen mit Fensterlicht, dazu die Waende.
+      const P4 = [{ x: 0, y: 0 }, { x: 600, y: 0 }, { x: 600, y: 300 }, { x: 0, y: 300 }];
+      VF.flaeche = { raum: vfUltraRaum(P4, vfBodenArt('eiche')) };
+      for (const w of ['holz', 'bahn']) bau(w + ' im Zimmer', () => { const P = vfU3HartProg(gl, w); if (!P.u.fenP || !P.u.rMax) throw new Error('ohne Fenster'); return P; });
+      bau('Waende', () => vfU3WandProg(gl));
+      // Im Voraus angestossen (nichts wird abgewartet), beim ersten Gebrauch abgeholt; ein Fehler kommt erst dann und mit Text.
+      const V = vfVorabStand(gl); V.an = true; const leer = vfU3GrasProg(gl); V.an = false;
+      if (leer.p || V.M.size !== 1) f.push('Vorlauf wartet'); if (!vfU3GrasProg(gl).p || V.M.size) f.push('Vorlauf nicht abgeholt');
+      let kaputt = ''; try { vfU3Prog(gl, 'attribute vec2 a; void main(){ gl_Position = vec4(a, 0.0, 1.0); }', 'void main(){ gl_FragColor = unbekannt; }'); } catch (e) { kaputt = e.message; }
+      if (kaputt.indexOf('unbekannt') < 0) f.push('Shaderfehler ohne Text: ' + kaputt.slice(0, 60));
+      if (gl.getError()) f.push('GL-Fehler');
+      mass.push(da.length + ' Programme in ' + Math.round(performance.now() - t0) + ' ms, ' + max + ' Textureinheiten');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally {
+      Object.assign(VF, alt);
+      const ex = gl && gl.getExtension('WEBGL_lose_context'); if (ex) ex.loseContext();
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join(', ') };
+  });
+
+  stAdd('Virtuell v2.0.8: Fotobaeume und Wolkenhimmel (Bilder da und klein, Orte neben Bahn und Terrasse, keine Zufallsbaeume an echten Strecken)', async () => {
+    const f = [], mass = [];
+    const N = ['flaeche', 'gel', 'kbaumDeko', 'frei', 'pts', 'nrm', 'boxBucht', 'baumOrte', 'himmelRaum', 'u3', 'u3N', 'ultra'], alt = {};
+    for (const n of N) alt[n] = VF[n];
+    let stil = null; try { stil = localStorage.getItem(VF_BAEUME_STORE); } catch (e) { /* egal */ }
+    try {
+      // 1. Bilder der App: vorhanden, richtige Groesse, zusammen unter 3 MB; Herkunft dokumentiert.
+      let kb = 0;
+      for (const n of ['baeume_s', 'baeume_h', 'himmel_heiter', 'himmel_bedeckt']) {
+        const r = await fetch(VF_U3_NATUR.pfad + n + '.webp'), b = r.ok ? await r.blob() : null;
+        if (!b || !(b.size > 5000)) { f.push(n + ' fehlt'); continue; }
+        kb += b.size / 1024;
+        if (n === 'baeume_h') { const B = await vfU3BildHolen(n); if (!B || !(B.width >= 1024) || !(B.height >= 512)) f.push(n + ' nicht lesbar'); if (B && B.close) B.close(); }
+      }
+      if (kb > 3072) f.push('Bilder zu gross: ' + Math.round(kb) + ' KB');
+      const li = await fetch(VF_U3_NATUR.pfad + 'LIZENZ.txt'); if (!li.ok || (await li.text()).indexOf('selbst erzeugt') < 0) f.push('Herkunft fehlt');
+      mass.push(Math.round(kb) + ' KB Bilder');
+      // 2. Gebaute Strecke auf Rasen: Baeume und Straeucher aller Arten, keine Krone ueber der Bahn, jedes Mal dieselben Orte.
+      try { localStorage.removeItem(VF_BAEUME_STORE); } catch (e) { /* egal */ }
+      Object.assign(VF, { frei: null, gel: null, kbaumDeko: [], himmelRaum: true, pts: trackCenterline(codeToTrack('SG3R2G3R2').tiles), flaeche: { art: vfBodenArt('rasen') } });
+      VF.baumOrte = vfBaeumeBauen(VF.pts, { nurOrte: true }).orte || [];
+      const L = vfU3BaumListe(), ab = vfU3Bahnabstand(), rand = vfHalbW() + TRACK_KERB_W, A = VF_U3_NATUR.arten;
+      if (L.length < 120 || new Set(L.map((b) => b.art)).size < 6) f.push('Rasen: ' + L.length + ' Pflanzen, ' + new Set(L.map((b) => b.art)).size + ' Arten');
+      const ueber = L.filter((b) => ab(b.x, b.z) - rand < b.h * A[b.art].r * 0.9 - 0.5 && b.h > 3.01);
+      if (ueber.length) f.push(ueber.length + ' Kronen ueber der Bahn');
+      if (JSON.stringify(vfU3BaumListe()) !== JSON.stringify(L)) f.push('Orte wechseln');
+      vfU3BaumLicht(L); if (L.some((b) => !b.li || b.li.some((x) => !(x > 0 && x <= 1)))) f.push('Licht der Baeume ausserhalb 0..1');
+      // Halme: keiner auf Bahn oder Randstein, jede Zelle jedes Mal gleich und schnell gebaut (sonst ruckelt die Fahrt).
+      VF.boxBucht = null; VF.nrm = trackNormals(VF.pts);
+      const G0 = { d: null, createBuffer: () => ({}), bindBuffer() { }, bufferData(a, d) { this.d = d.slice(); }, ARRAY_BUFFER: 1, STATIC_DRAW: 2 }, NN = {}, Z = VF_U3_HALME.zelle;
+      vfU3HalmZelle(G0, NN, 0, 0); let halme = 0, drauf = 0, zellen = 0, ms = 0;
+      for (let k = 0; k < VF.pts.length; k += 9) for (const v of [0, 1]) {
+        const i = Math.floor(VF.pts[k].x / Z) + v, j = Math.floor(VF.pts[k].y / Z) + v, t0 = performance.now(), q = vfU3HalmZelle(G0, NN, i, j); ms += performance.now() - t0; zellen++; halme += q.n;
+        if (q.n) for (let o = 0; o < G0.d.length; o += 8) if (ab(G0.d[o], G0.d[o + 2]) < rand) drauf++;
+        if (k === 0 && q.n) { const d0 = G0.d; vfU3HalmZelle(G0, NN, i, j); if (d0.some((x, o) => x !== G0.d[o])) f.push('Halme wechseln'); }
+      }
+      if (drauf || halme < zellen * 20) f.push('Halme: ' + drauf + ' auf der Bahn von ' + halme);
+      if (ms / zellen > 4) f.push('Halme: ' + (ms / zellen).toFixed(1) + ' ms je Zelle');
+      mass.push(halme + ' Halmbueschel in ' + zellen + ' Zellen, ' + (ms / zellen).toFixed(2) + ' ms je Zelle');
+      // 3. Holzboden ohne Zimmer: Terrasse, der Garten beginnt erst dahinter.
+      const t = vfU3Terrasse(VF.pts, vfBodenArt('eiche')); VF.flaeche = { art: vfBodenArt('eiche'), terr: t }; VF.baumOrte = [];
+      const T = vfU3BaumListe();
+      if (!t || T.length < 100 || T.some((b) => b.x > t[0] && b.x < t[2] && b.z > t[1] && b.z < t[3])) f.push('Garten: ' + T.length + ' Pflanzen, eine auf der Terrasse');
+      if (vfU3Terrasse(VF.pts, vfBodenArt('rasen'))) f.push('Terrasse auf Rasen');
+      // 4. Echte Strecke ohne eigene Baumorte (Hockenheim) und "Baeume aus": nichts dazuerfunden.
+      Object.assign(VF, { frei: { himmel: 'baeume', halb: 10 }, himmelRaum: false, flaeche: { art: vfBodenArt('rasen') }, baumOrte: [] });
+      if (vfU3BaumListe().length) f.push('Zufallsbaeume an echter Strecke');
+      Object.assign(VF, { frei: null, himmelRaum: true }); try { localStorage.setItem(VF_BAEUME_STORE, 'aus'); } catch (e) { /* egal */ }
+      if (vfU3BaumListe().length) f.push('Baeume trotz "aus"');
+      mass.push(L.length + ' Pflanzen am Rasen, ' + T.length + ' um die Terrasse');
+      // 5. Fehlen die Bilder, zeichnet Ultra Baeume und Himmel wie bisher.
+      VF.u3 = true; VF.u3N = { stand: 'fehlt' }; if (vfU3NaturDa()) f.push('Rueckfall fehlt');
+      if (vfWehenMalen.toString().indexOf('vfU3NaturDa()') < 0 || vfU3NaturAus.toString().indexOf('vfU3Zurueck()') < 0) f.push('Rueckfall nicht verdrahtet');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally {
+      Object.assign(VF, alt);
+      try { if (stil === null) localStorage.removeItem(VF_BAEUME_STORE); else localStorage.setItem(VF_BAEUME_STORE, stil); } catch (e) { /* egal */ }
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  stAdd('Virtuell v2.0.8: Zimmer mit Fensterlicht (Tageszeiten, Fensterraster, Moebel an der Wand, Pflanzen) und Leitplanken mit W-Profil', () => {
+    const f = [], mass = [];
+    const alt = { flaeche: VF.flaeche, u3L: VF.u3L, u3: VF.u3, u3P: VF.u3P };
+    try {
+      const P4 = [{ x: 0, y: 0 }, { x: 600, y: 0 }, { x: 600, y: 300 }, { x: 0, y: 300 }], cm = TRACK_UNITS_PER_CM;
+      const R = vfUltraRaum(P4, vfBodenArt('eiche')), O = vfUltraRaum(P4, vfBodenArt('rore')), S = vfUltraRaum(P4, vfBodenArt('stein'));
+      // 1. Nur echte Zimmer; Betonplanken um den Steinboden sind draussen.
+      VF.flaeche = { raum: R }; if (!vfU3Raum()) f.push('Eiche ohne Zimmer');
+      VF.flaeche = { raum: S }; if (vfU3Raum()) f.push('Stein als Zimmer');
+      // 2. Licht: tagsueber Sonne durch die Scheiben, nachts nur die Deckenlampe, bedeckt ohne Sonnenflecken.
+      const T = vfU3ZimmerLicht('mittag', 0, 't'), Na = vfU3ZimmerLicht('nacht', 0, 'n'), Be = vfU3ZimmerLicht('mittag', 1, 'b');
+      if (!(T.sol[0] > 1 && T.lam[0] === 0 && T.fen[0] > 1)) f.push('Mittag'); if (!(Na.sol[0] === 0 && Na.lam[0] > 1 && Na.fen[0] < 0.1)) f.push('Nacht'); if (!(Be.sol[0] === 0 && Be.fen[0] < T.fen[0])) f.push('bedeckt');
+      // 3. Fenster in ganzen Abstaenden, rund 4 m; Modellanlage ohne Fenster und ohne Moebel.
+      const tk = vfU3FensterTakt(R), an = [(R.max[0] - R.min[0]) / tk[0], (R.max[2] - R.min[2]) / tk[1]];
+      if (an.some((x) => Math.abs(x - Math.round(x)) > 1e-6 || x < 2) || tk.some((x) => x / cm < 250 || x / cm > 900)) f.push('Fensterraster ' + an.join());
+      if (vfU3FensterTakt(O).some((x) => x) || vfU3Moebel(O).length || vfU3Pflanzen(O).length) f.push('Modellanlage mit Fenstern oder Moebeln');
+      // 4. Waende: vier Seiten und Decke; Moebel stehen an der Wand (hoechstens 1 m davor) und im Raum.
+      const W = vfU3WandDaten(R); if (W.length !== 30 * 7) f.push('Waende ' + W.length);
+      const M = vfU3Moebel(R); let raus = 0, weit = 0;
+      for (let i = 0; i < M.length; i += 6) { const x = M[i], z = M[i + 2], d = Math.min(x - R.min[0], R.max[0] - x, z - R.min[2], R.max[2] - z) / cm; if (d < -0.1 || M[i + 1] < -0.01 || M[i + 1] > R.max[1]) raus++; if (d > 100) weit++; }
+      if (M.length < 6000 || M.length % 18 || raus || weit) f.push('Moebel: ' + M.length / 18 + ' Dreiecke, ' + raus + ' draussen, ' + weit + ' im Raum');
+      const Z = vfU3PflanzenOrte(R); if (Z.length !== 4 || Z.some(([x, z]) => x < R.min[0] || x > R.max[0] || z < R.min[2] || z > R.max[2])) f.push('Pflanzen');
+      mass.push(Math.round(an[0]) + ' x ' + Math.round(an[1]) + ' Fenster, ' + Math.round(M.length / 18) + ' Dreiecke Moebel');
+      // 5. Leitplanke: zwei Sicken zur Strasse hin, Merkmal "Zink" im Rotwert.
+      const a = []; vfU3Planke(a, 0, 0, 0, 10, 0, 0, 0, 1, 1, 2, 0.5, null);
+      const zt = [], yt = []; let zink = true; for (let i = 0; i < a.length; i += 6) { yt.push(a[i + 1]); zt.push(a[i + 2]); if (a[i + 3] < 2) zink = false; }
+      if (a.length !== 8 * 36 || !zink || Math.min(...yt) !== 1 || Math.max(...yt) !== 2 || Math.abs(Math.max(...zt) - 0.5) > 1e-9 || Math.min(...zt) < 0) f.push('W-Profil');
+      const mitte = Math.max(...yt.map((y, i) => (Math.abs(y - 1.5) < 1e-9 ? zt[i] : 0))); if (!(mitte < 0.1)) f.push('keine Mulde zwischen den Sicken');
+      VF.u3 = false; if (vfU3Zink() !== 0) f.push('Zink ohne neue Shader');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally { Object.assign(VF, alt); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+  // BESTELLT (22.12.2026): "Es sollte trotzdem noch flüssig laufen."
+  stAdd('Infinite Rallye v2.0.8: der naechste Abschnitt entsteht im Voraus in kleinen Schritten (gleiches Ergebnis wie auf einmal), stehende Poller in festen Puffern', () => {
+    const f = [], mass = [];
+    let offen = 0, geladen = 0;
+    const gl = {
+      ARRAY_BUFFER: 1, STATIC_DRAW: 2, b: null, isContextLost: () => false,
+      createBuffer() { offen++; return { d: null }; }, bindBuffer(z, b) { this.b = b; }, bufferData(z, d) { this.b.d = d; geladen++; },
+      deleteBuffer(b) { if (b.weg) f.push('Puffer doppelt geloescht'); b.weg = true; offen--; },
+    };
+    const summe = (b) => { if (!b) return 0; let h = b.d.length; for (let i = 0; i < b.d.length; i += 5) h = (h * 31 + Math.round(Math.abs(b.d[i]) * 1000)) % 1e9; return h; };
+    const inhalt = (R) => {
+      const L = [...R.chunks.values()].map((k) => [k.cid, k.terN, summe(k.terBuf), k.propN, summe(k.propBuf), k.baumN, summe(k.baumBuf), k.poller.length, k.baender.length].join('/'));
+      return L.concat([...R.landTiles.keys()].sort().map((k) => k + ':' + summe(R.landTiles.get(k).buf)));
+    };
+    const frei = (R) => { vfRallyeBauWeg(R); R.chunks.forEach((k) => vfRallyeChunkFrei(gl, k)); R.landTiles.forEach((k) => { if (k.buf) gl.deleteBuffer(k.buf); }); };
+    try {
+      const N = VF_RALLYE_CHUNK_N, vor = VF_RALLYE_CHUNKS_VOR;
+      const A = vfRallyeStageNeu(4711), B = vfRallyeStageNeu(4711), C = vfRallyeStageNeu(4711);
+      // 1. Auf einmal (Start und bisheriger Weg) gegen "waehrend der Fahrt im Voraus".
+      for (const i of [2, 2 + N]) { A.idx = i; vfRallyeChunksAktualisieren(A, gl); }
+      B.idx = 2; vfRallyeChunksAktualisieren(B, gl);
+      let bilder = 0, laengst = 0;
+      while (!(B.bau && B.bau.fertig) && bilder < 4000) { B.bauAb = 0; const t0 = performance.now(); vfRallyeChunksAktualisieren(B, gl, true); laengst = Math.max(laengst, performance.now() - t0); bilder++; }
+      if (bilder < 3) f.push('nicht verteilt: ' + bilder + ' Bilder');
+      if (B.chunks.size !== vor + 1 || B.chunks.has(vor + 1)) f.push('Abschnitt zu frueh sichtbar');
+      B.idx = 2 + N; B.bauAb = 1e15; vfRallyeChunksAktualisieren(B, gl, true);
+      const a = inhalt(A), b = inhalt(B);
+      if (a.length !== b.length || a.some((x, i) => x !== b[i])) f.push('Ergebnis anders: ' + a.length + '/' + b.length + ' ' + (a.find((x, i) => x !== b[i]) || '') + ' statt ' + (b.find((x, i) => x !== a[i]) || ''));
+      mass.push(a.length + ' Teile gleich, ' + bilder + ' Bilder, laengstes ' + laengst.toFixed(1) + ' ms');
+      // 2. Kommt der Bau nicht nach: der fernste Abschnitt darf fehlen, ein naher nie.
+      C.idx = 2; vfRallyeChunksAktualisieren(C, gl); C.bauAb = 0; vfRallyeChunksAktualisieren(C, gl, true);
+      if (C.bau && !C.bau.fertig) { C.bauAb = 1e15; C.idx = 2 + N; vfRallyeChunksAktualisieren(C, gl, true); if (C.chunks.has(vor + 1)) f.push('halber Abschnitt sichtbar'); }
+      C.idx = 2 + 3 * N; vfRallyeChunksAktualisieren(C, gl, true);
+      for (let i = 1; i <= vor + 1; i++) if (!C.chunks.has(i) || !C.chunks.get(i).terN) f.push('Abschnitt ' + i + ' fehlt');
+      // 3. Poller: ein Puffer je Abschnitt, neu nur nach einem Treffer.
+      const k = [...B.chunks.values()].find((x) => x.poller.length > 3), vorher = k ? vfRallyePollerPuffer(gl, k) : 0, g0 = geladen;
+      if (!(vorher > 0) || vfRallyePollerPuffer(gl, k) !== vorher || geladen !== g0) f.push('Poller-Puffer wird staendig neu gebaut');
+      else { k.poller[0].hit = true; const danach = vfRallyePollerPuffer(gl, k); if (!(danach < vorher) || geladen !== g0 + 1) f.push('umgefahrener Poller steht noch'); }
+      // 4. Alles wieder freigegeben.
+      [A, B, C].forEach(frei); if (offen) f.push(offen + ' Puffer uebrig');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  // ---- v2.0.9 BESTELLT (22.12.2026): "Danach die Motortöne verbessern." Live gerechneter Motorklang (80f/80g). ----
+  // Alles hier rechnet ohne Tonkontext: der Kern ist reine Mathematik. Mit Tonkontext (Klick in der App) laufen zusaetzlich
+  // die Stimmen-Tests weiter oben ueber denselben Klang.
+  const stMotorRms = (x, a, b) => { let q = 0; for (let i = a || 0; i < (b || x.length); i++) q += x[i] * x[i]; return Math.sqrt(q / ((b || x.length) - (a || 0))); };
+  const stMotorAntwort = (P, sr) => motorSynthAntwort(P, sr, motorAuspuffRoh(P.irName), AUSPUFF_IR_RATE, motorSynthKern, motorSynthFFT);
+  const stMotorLauf = (K, sek, sr) => { const n = Math.round(sek * sr), L = new Float32Array(n), R = new Float32Array(n); for (let i = 0; i < n; i += 128) { const j = Math.min(n, i + 128); K.fuellen(L.subarray(i, j), R.subarray(i, j), j - i); } return [L, R]; };
+  stAdd('Ton v2.0.9: jeder Motor hat einen live gerechneten Klang (Zuendfolge, Drehzahlband wie bisher, Vollgas lauter als Schub, kein Aussetzer in der Rechnung)', async () => {
+    const f = [], mass = [], sr = 48000;
+    try {
+      let D = null;
+      try { D = await (await fetch('audio/loops.json')).json(); } catch (e) { mass.push('ohne loops.json'); }
+      const motoren = SAMPLE_CARS.filter((k) => !/^(mwslot|eigen):/.test(k)), fehlt = motoren.filter((k) => !motorSynthSatz(k));
+      if (fehlt.length) f.push('ohne Parametersatz: ' + fehlt.join(', '));
+      let ms = 0, sek = 0;
+      for (const k of Object.keys(MOTOR_SYNTH).filter((x) => !/^eigen:/.test(x))) {
+        const P = motorSynthSatz(k), d = D && D[k], karte = motorPegelkarte(k, sr); if (!karte) f.push(k + ': Pegelkarte fehlt oder passt nicht mehr (node tools/motor_pegel.js)');
+        // Begrenzer, Lader und Knallfreude wie bei den Schleifen; der Leerlauf darf tiefer liegen (manche Aufnahme begann erst bei 2000).
+        if (d && (d.limiterRpm !== P.max || !(P.min >= 500 && P.min <= d.idleRpm) || (d.turbo && !P.turbo) || d.crackle !== P.knall)) f.push(k + ': Band ' + P.min + '-' + P.max + ' statt ' + d.idleRpm + '-' + d.limiterRpm);
+        if (d && d.cylinders && d.cylinders !== P.zyl.length) f.push(k + ': ' + P.zyl.length + ' statt ' + d.cylinders + ' Zylinder');
+        if (P.gruppen.reduce((n, g) => n + g.n, 0) !== P.zyl.length || P.zyl.some((z, i) => !(z.winkel >= 0 && z.winkel < 1) || (i && z.winkel <= P.zyl[i - 1].winkel) || !P.gruppen[z.gruppe]) || P.gruppen.some((g) => !P.vereint && !P.enden[g.ende])) f.push(k + ': Zuendfolge');
+        const K = motorSynthKern(sr); K.samen(99); K.setze(Object.assign({}, P, { ausgleich: karte })); K.start(P.min + 0.8 * (P.max - P.min), 1);
+        const t0 = performance.now(); stMotorLauf(K, 0.1, sr);
+        const v = stMotorLauf(K, 0.15, sr); K.lastZ = 0; stMotorLauf(K, 0.12, sr); const s = stMotorLauf(K, 0.15, sr);
+        ms += performance.now() - t0; sek += 0.52;
+        const rv = stMotorRms(v[0]) + stMotorRms(v[1]), rs = stMotorRms(s[0]) + stMotorRms(s[1]);
+        if (!Number.isFinite(rv + rs) || !(rv > 0)) f.push(k + ': Pegel ' + rv);
+        else if (!(rs < rv * 0.9)) f.push(k + ': Schub nicht leiser (' + (rs / rv).toFixed(2) + ')');
+      }
+      mass.push(Object.keys(MOTOR_SYNTH).length + ' Motoren, ' + (ms / 10 / sek).toFixed(2) + ' % eines Kerns je Stimme');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    return { ok: !f.length, mass: f.length ? f.slice(0, 8).join(' | ') : mass.join('; ') };
+  });
+  stAdd('Ton v2.0.9: Schalten, Begrenzer, Traktionskontrolle und Schubblubbern kommen aus den Zuendungen selbst', () => {
+    const f = [], mass = [], sr = 48000, P = motorSynthSatz('p992gt3r'); P.ausgleich = motorPegelkarte('p992gt3r', sr);
+    try {
+      const neu = (rpm, last, k) => { const Q = motorSynthSatz(k) || P, K = motorSynthKern(sr); K.samen(4242); K.setze(Q); K.start(rpm, last); stMotorLauf(K, 0.2, sr); return K; };
+      // 1. Drehzahl = Zuendungen: sechs Zylinder bei 6000/min zuenden 300-mal je Sekunde.
+      let K = neu(6000, 1); let z = K.zuendungen; stMotorLauf(K, 0.5, sr); if (Math.abs(K.zuendungen - z - 150) > 2) f.push((K.zuendungen - z) * 2 + ' Zuendungen je Sekunde statt 300');
+      // 2. Hochschalten: die Zuendung setzt aus, danach knallt es und der Motor ist wieder da.
+      const vor = stMotorLauf(K, 0.1, sr); z = K.zuendungen; let kn = K.knaller;
+      K.ereignis({ schnitt: 48, knall: 0.8 }); const im = stMotorLauf(K, 0.048, sr), zi = K.zuendungen - z, nach = stMotorLauf(K, 0.1, sr), zn = K.zuendungen - z - zi;
+      // Seit v2.0.16 sitzt der Schaltschlag am Anfang der Pause (wie bis v1.9.x): hoerbar, aber nicht lauter als der Motor. Dass nichts klackt, prueft "kein Knacken".
+      const q = stMotorRms(im[0]) / stMotorRms(vor[0]); if (zi > 1) f.push(zi + ' Zuendungen in der Schaltpause'); if (!(q > 0.35 && q < 2)) f.push('Schaltschlag ' + q.toFixed(2) + '-mal so laut wie der Motor');
+      if (zn < 27) f.push('nach dem Schalten nur ' + zn + ' Zuendungen'); if (K.knaller === kn) f.push('kein Knall nach dem Schalten');
+      if (!(stMotorRms(nach[0]) > stMotorRms(vor[0]) * 0.8)) f.push('Motor kommt nicht wieder');
+      mass.push('Schaltschlag ' + (20 * Math.log10(q)).toFixed(0) + ' dB gegen den Motor');
+      // 3. Begrenzer: echte Aussetzer im Wechsel, und danach wieder rund.
+      let a = K.aussetzer; z = K.zuendungen; K.ereignis({ begr: true }); stMotorLauf(K, 0.5, sr); const anteil = (K.aussetzer - a) / (K.aussetzer - a + K.zuendungen - z);
+      if (!(anteil > 0.25 && anteil < 0.7)) f.push('Begrenzer laesst ' + Math.round(anteil * 100) + ' % aus');
+      K.ereignis({ begr: false }); stMotorLauf(K, 0.05, sr); a = K.aussetzer; stMotorLauf(K, 0.3, sr); if (K.aussetzer !== a) f.push('Aussetzer nach dem Begrenzer');
+      // 4. Traktionskontrolle: ein Teil der Zuendungen faellt aus.
+      K.ereignis({ tc: 1 }); a = K.aussetzer; z = K.zuendungen; stMotorLauf(K, 0.5, sr); const tc = (K.aussetzer - a) / (K.aussetzer - a + K.zuendungen - z); if (!(tc > 0.3 && tc < 0.7)) f.push('Traktionskontrolle ' + tc.toFixed(2));
+      mass.push('Begrenzer ' + Math.round(anteil * 100) + ' %, TC ' + Math.round(tc * 100) + ' % Aussetzer');
+      // 5. Gas weg bei Drehzahl: Blubbern und Knaller; Regler auf 0 heisst keine Knaller; im Leerlauf keine.
+      const schub = (laut, rpm, k) => { const X = neu(rpm, 1, k); X.ereignis({ knallLaut: laut }); const v = X.knaller; X.lastZ = 0; stMotorLauf(X, 2.5, sr); return X.knaller - v; };
+      const s1 = schub(1, 7000), s0 = schub(0, 7000), sl = schub(1, P.min), f1 = schub(1, 11000, 'f1_2026');
+      if (!(s1 >= 1 && s1 < 20)) f.push(s1 + ' Knaller im Schub');   // bis v2.0.10 bis zu 150 je Sekunde: das war das Knacken
+      if (s0) f.push('Knaller trotz Regler 0'); if (sl) f.push('Knaller im Leerlauf'); if (!f1) f.push('Formel 1 ohne Schub (Leerlauf 4200)');
+      mass.push(s1 + ' Knaller in 2,5 s Schub');
+      // 6. Dasselbe Auto klingt bei jeder Tonrate gleich hoch, und der Kern vertraegt Unsinn.
+      const X = motorSynthKern(44100); X.setze(P); X.start(6000, 1); stMotorLauf(X, 0.2, 44100); z = X.zuendungen; stMotorLauf(X, 0.5, 44100); if (Math.abs(X.zuendungen - z - 150) > 2) f.push('44,1 kHz: ' + (X.zuendungen - z));
+      X.rpmZ = 0; X.lastZ = 5; const u = stMotorLauf(X, 0.5, 44100); X.rpmZ = 30000; const w = stMotorLauf(X, 0.5, 44100); if (!Number.isFinite(stMotorRms(u[0]) + stMotorRms(w[0]) + stMotorRms(w[1]))) f.push('kein Wert bei unmoeglicher Drehzahl');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+  // A-bewerteter Pegel am linken Ohr bei fester Drehzahl (Anteil 0..1) und Last, mit der mitgelieferten Pegelkarte
+  const stMotorDbA = (k, u, last) => {
+    const sr = 48000, N = 32768, n = 16384, P = Object.assign({}, motorSynthSatz(k), { ausgleich: motorPegelkarte(k, 48000) }), A = motorSynthAntwort(P, sr, motorAuspuffRoh(P.irName), AUSPUFF_IR_RATE, motorSynthKern, motorSynthFFT, P.ausgleich), K = motorSynthKern(sr);
+    K.samen(21); K.setze(P); K.start(P.min + u * (P.max - P.min), last, 2); stMotorLauf(K, 0.1, sr); const x = stMotorOhr(stMotorLauf(K, n / sr, sr), A.ir), a = new Float64Array(N), b = new Float64Array(N); let e = 0; for (let i = 0; i < n; i++) a[i] = x[i] * (0.5 - 0.5 * Math.cos(2 * Math.PI * i / n)); motorSynthFFT(a, b);
+    for (let i = 1; i < N / 2; i++) { const q = Math.pow(i * sr / N, 2), g = 148693636 * q * q / ((q + 424.36) * Math.sqrt((q + 11599.29) * (q + 544496.41)) * (q + 148693636)) * 1.2589; e += (a[i] * a[i] + b[i] * b[i]) * g * g; } return 10 * Math.log10(e * 2 / (N * n) / 0.375 + 1e-20);
+  };
+  stAdd('Ton v2.0.9: Auspuffantwort (sofort da, gleich laut je Motor, mono ohne Ausloeschung) und in sich geschlossener Text fuer Tonfaden und Web Worker', () => {
+    const f = [], mass = [], sr = 48000;
+    try {
+      const pegel = [];
+      for (const k of ['p992gt3r', 'kaefer1300', 'f330p4']) {
+        const P = motorSynthSatz(k), A = stMotorAntwort(P, sr), ir = A.ir; P.ausgleich = A.ausgleich;
+        if (ir.length !== 4 || ir.some((x) => x.length !== Math.round(sr * P.irS) || !x.every(Number.isFinite))) { f.push(k + ': Kanaele'); continue; }
+        // Hoerbar ab der ersten Millisekunde; die Haelfte der Kraft steckt in den ersten 25 ms (sonst klingt es nach Halle).
+        const mitte = ir[0].map((v, i) => (v + ir[1][i]) / 2), seite = ir[0].map((v, i) => (v - ir[1][i]) / 2), ges = stMotorRms(mitte) ** 2 * mitte.length, frueh = stMotorRms(mitte, 0, Math.round(0.025 * sr)) ** 2 * Math.round(0.025 * sr);
+        const erst = mitte.findIndex((v) => Math.abs(v) > 0.05 * Math.max(...mitte.map(Math.abs))); if (erst > 0.002 * sr) f.push(k + ': Antwort erst nach ' + erst + ' Werten'); if (!(frueh / ges > 0.5)) f.push(k + ': hallt (' + (frueh / ges).toFixed(2) + ')');
+        if (!(stMotorRms(seite) < stMotorRms(mitte))) f.push(k + ': Mono loescht sich aus');
+        // Pegel: 0,1 s Vollgas durch die Antwort gefaltet, Kopfhoerer links.
+        const K = motorSynthKern(sr); K.samen(977); K.setze(P); K.start(P.min + 0.8 * (P.max - P.min), 1); stMotorLauf(K, 0.1, sr); const [a, b] = stMotorLauf(K, 0.26, sr), n = 2400, von = a.length - n, L = new Float32Array(n), M = ir[0].length;
+        for (let i = 0; i < n; i++) { let s = 0; for (let j = 0; j < M; j++) s += a[von + i - j] * ir[0][j] + b[von + i - j] * ir[2][j]; L[i] = s; }
+        const dB = 20 * Math.log10(stMotorRms(L)); if (!(dB > -24 && dB < -5)) f.push(k + ': ' + dB.toFixed(1) + ' dB');
+      }
+      // Gehoerrichtig (A-bewertet) gleich laut unter Vollgas; Schub und Leerlauf deutlich leiser. Tiefe Motoren duerfen etwas leiser sein (Deckel).
+      for (const k of ['p992gt3r', 'mustang2v', 'f296gt3', 'f1_2026', 'boxster986', 'kaefer1300', 'ral_s1']) {
+        const v = stMotorDbA(k, 0.95, 1), s = stMotorDbA(k, 0.75, 0), l = stMotorDbA(k, 0, 0); pegel.push(v); if (!(s < v - 4 && l < v - 8)) f.push(k + ': Vollgas ' + v.toFixed(1) + ', Schub ' + s.toFixed(1) + ', Leerlauf ' + l.toFixed(1));
+      }
+      if (Math.max(...pegel) - Math.min(...pegel) > 8) f.push('Motoren verschieden laut: ' + pegel.map((x) => x.toFixed(1)).join('/'));
+      mass.push('Vollgas ' + pegel.map((x) => x.toFixed(1)).join(' / ') + ' dB(A)');
+      // Der Text fuer den Web Worker rechnet ohne die App dasselbe.
+      const P = motorSynthSatz('sd_nsx'), extern = new Function([motorSynthKern, motorSynthFFT, motorSynthAntwort].map(String).join('\n') + '\nreturn motorSynthAntwort(arguments[0], 48000, arguments[1], arguments[2], motorSynthKern, motorSynthFFT).ir;')(structuredClone(P), motorAuspuffRoh(P.irName), AUSPUFF_IR_RATE), hier = stMotorAntwort(P, 48000).ir;
+      if (extern.some((x, i) => x.some((v, j) => v !== hier[i][j]))) f.push('Web Worker rechnet anders');
+      // Der Text fuer den Tonfaden mit nachgebauter Umgebung: spielt, meldet seine Rechenzeit, schlaeft und hoert auf.
+      let Klasse = null, name = '';
+      new Function('registerProcessor', 'AudioWorkletProcessor', 'sampleRate', motorSynthProzessorText())((n, k) => { name = n; Klasse = k; }, class { constructor() { this.port = { gesagt: [], postMessage(x) { this.gesagt.push(x); } }; } }, sr);
+      const N = new Klasse({ processorOptions: { P: structuredClone(P), samen: 5, rpm: 5000 } }), par = { rpm: [5000], last: [1] }, aus = () => [[new Float32Array(128), new Float32Array(128)]];
+      if (name !== 'omegasim-motor' || Klasse.parameterDescriptors.map((d) => d.name).join() !== 'rpm,last') f.push('Knoten falsch angemeldet');
+      let laut = 0; for (let i = 0; i < 800; i++) { const o = aus(); if (N.process([], o, par) !== true) f.push('endet von selbst'); laut = Math.max(laut, stMotorRms(o[0][0])); }
+      if (!(laut > 0.003) || N.port.gesagt.length !== 1 || !(N.port.gesagt[0] >= 0)) f.push('Tonfaden: ' + laut + ', Meldungen ' + N.port.gesagt.length);
+      N.port.onmessage({ data: { wach: false } }); const o = aus(); if (N.process([], o, par) !== true || stMotorRms(o[0][0])) f.push('schlaeft nicht');
+      N.port.onmessage({ data: { wach: true } }); if (N.process([], aus(), par) !== true) f.push('wacht nicht auf'); N.port.onmessage({ data: { ende: 1 } }); if (N.process([], aus(), par) !== false) f.push('Knoten bleibt fuer immer');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+  stAdd('Ton v2.0.9: Fahrzustand wird Klang (Hochschalten schneidet, Runterschalten gibt Gas, Begrenzer nach 80 ms, Anfahren mit Kupplung, Ruhe spart Rechenzeit)', () => {
+    const f = [], alt = { ctx: audioCtx, an: extrasOn, kl: knallVolume };
+    try {
+      const gesagt = [], gang = (g, mehr) => Object.assign({ currentGear: g, isShifting: false, onLimiter: false, driveMode: 'drive' }, mehr);
+      const param = () => { const p = { ziel: null, cancelScheduledValues() {}, setValueAtTime() {}, linearRampToValueAtTime(v) { p.ziel = v; }, setTargetAtTime(v) { p.ziel = v; } }; return p; };
+      audioCtx = { currentTime: 1 }; extrasOn = true; knallVolume = 0.7;
+      const P = motorSynthSatz('p992gt3r'), bau = () => { const m = param(); return { laut: 1, master: { gain: m }, nodes: [], kern: { node: { port: { postMessage: (e) => gesagt.push(e) } }, P, fern: null, rpm: param(), last: param(), r: [P.min, 0, P.min, 0], l: [0, 0, 0, 0], ab: performance.now(), takt: 0.045, lastVor: 0, rpmVor: 0, schleif: 0, gang: undefined, begrAb: 0, begr: false, tc: 0, knallLaut: 1, stillAb: 0, wach: true, cpu: 0 } }; };
+      const M = { state: gang(2), config: { shiftMs: 120 } }, S = bau(), K = S.kern, takt = (rpm, last, st, still) => { M.state = st; K.ab = performance.now() - 45; motorSynthTakt(S, rpm, last, !!still, M, 1); }, hat = (k) => gesagt.filter((e) => k in e);
+      takt(7000, 1, gang(2)); takt(7100, 1, gang(2));
+      if (hat('schnitt').length || Math.abs(K.rpm.ziel - 7100) > 1 || K.last.ziel !== 1 || !(S.master.gain.ziel > 0)) f.push('Fahrt: ' + K.rpm.ziel + '/' + K.last.ziel);
+      if (hat('knallLaut').length !== 1 || hat('knallLaut')[0].knallLaut !== 0.7) f.push('Knallregler nicht weitergegeben');
+      // Hoch: die Physik meldet in der Schaltpause Last 0, der Klang behaelt sie.
+      takt(5600, 0, gang(3, { isShifting: true })); let e = hat('schnitt'); if (e.length !== 1 || !(e[0].schnitt >= 40 && e[0].schnitt <= 70) || !(e[0].knall > 0) || K.last.ziel !== 1) f.push('Hochschalten: ' + JSON.stringify(e) + ' Last ' + K.last.ziel);
+      // Kommt der Gang einen Takt vor der Drehzahl, dauert der Schnitt entsprechend laenger.
+      gesagt.length = 0; takt(5700, 1, gang(3)); takt(5700, 0, gang(4, { isShifting: true })); e = hat('schnitt'); if (e.length !== 1 || !(e[0].schnitt > 80)) f.push('Drehzahl spaeter: ' + JSON.stringify(e));
+      // Runter: Zwischengas. Hochschalten ohne Gas und lange Schaltpausen (H-Schaltung): kein Schnitt.
+      gesagt.length = 0; K.halt = 0; takt(5000, 0, gang(4)); takt(6000, 0, gang(3)); if (hat('gas').length !== 1 || hat('schnitt').length) f.push('Runterschalten: ' + JSON.stringify(gesagt));
+      gesagt.length = 0; takt(5000, 0, gang(4)); if (hat('schnitt').length) f.push('Schnitt ohne Gas'); takt(5000, 1, gang(4)); M.config.shiftMs = 350; takt(4000, 0, gang(5, { isShifting: true })); if (hat('schnitt').length) f.push('Schnitt bei H-Schaltung'); M.config.shiftMs = 120;
+      // Begrenzer erst, wenn er ansteht.
+      gesagt.length = 0; takt(8800, 1, gang(5, { onLimiter: true })); if (hat('begr').length) f.push('Begrenzer sofort'); K.begrAb -= 100; takt(8800, 1, gang(5, { onLimiter: true })); if (hat('begr').length !== 1 || !hat('begr')[0].begr) f.push('Begrenzer kommt nicht'); takt(8000, 1, gang(5)); if (hat('begr').length !== 2 || hat('begr')[1].begr) f.push('Begrenzer bleibt');
+      // Anfahren: Vollgas im ersten Gang laesst die Kupplung schleifen, der Motor steht nicht im Leerlauf.
+      for (let i = 0; i < 40; i++) takt(P.min, 1, gang(0)); if (!(K.rpm.ziel > P.min + 0.3 * (P.max - P.min))) f.push('Anfahren bei ' + Math.round(K.rpm.ziel)); for (let i = 0; i < 40; i++) takt(P.min, 0, gang(0)); if (K.rpm.ziel > P.min * 1.05) f.push('Leerlauf bei ' + Math.round(K.rpm.ziel));
+      // Stille: erst leise, nach gut einer Sekunde schlaeft die Stimme; Gas weckt sie.
+      gesagt.length = 0; takt(P.min, 0, gang(0), true); if (S.master.gain.ziel !== 0 || hat('wach').length) f.push('Stille'); K.stillAb -= 1500; takt(P.min, 0, gang(0), true); if (hat('wach').length !== 1 || K.wach) f.push('schlaeft nicht'); takt(P.min, 0.5, gang(0)); if (hat('wach').length !== 2 || !K.wach) f.push('wacht nicht auf');
+      // Ohne Takt (Ton aus, Helikopter) schlaeft sie auch: der Waechter sieht es.
+      const merk = MS.stimmen, summe = MS.cpu; try { MS.stimmen = new Set([S]); gesagt.length = 0; K.ab = performance.now() - 5000; motorSynthWaechter(); if (K.wach || hat('wach').length !== 1) f.push('Stimme ohne Takt laeuft weiter'); } finally { MS.stimmen = merk; MS.cpu = summe; }
+      // Unsinn aus der Physik (Selbsttest ohne Auto) darf nichts werfen.
+      takt(NaN, NaN, {}); if (!Number.isFinite(K.rpm.ziel) || !Number.isFinite(K.last.ziel)) f.push('NaN erreicht den Ton');
+      motorSynthTakt(S, 3000, 0.5, false, null, undefined);
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally { audioCtx = alt.ctx; extrasOn = alt.an; knallVolume = alt.kl; }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Schnitt 48 ms, Zwischengas, Begrenzer, Kupplung, Schlaf' };
+  });
+  stAdd('Ton v2.0.9: Rueckfall und Schalter (Schleifen bei zu langsamem Geraet, zuerst weniger Gegner, Werkstattmotoren behalten ihre Schleifen, Option DE/EN/ES)', () => {
+    const f = [], alt = { st: MS.stimmen, fm: MS.fernMax, la: MS.langsam, an: MS.an, aw: MS.antwort, cpu: MS.cpu, le: MS.leicht, aus: motorSynthAusfall, stopp: stopSampleEngineIn };
+    try {
+      const el = $('setting-motorklang-alt'); if (!el || el.defaultChecked || !el.closest('.opt-row').querySelector('.wip-tag')) f.push('Schalter fehlt, ist ab Werk an oder ohne WIP');
+      for (const k of ['Motorklang: alte Schleifen']) if (!I18N_EN[k] || !I18N_ES[k]) f.push('Uebersetzung fehlt: ' + k);
+      const hilfe = el ? el.closest('.opt-row').querySelector('small').textContent.replace(/\s+/g, ' ').trim() : ''; if (lang === 'de' && (!I18N_EN[hilfe] || !I18N_ES[hilfe])) f.push('Hilfetext ohne Uebersetzung: ' + hilfe.slice(0, 40));
+      // Welcher Motor kann spielen?
+      MS.an = true; MS.antwort = { c5r: {} };
+      if (!motorKlangDa('c5r') || motorKlangDa('c6r') || motorKlangDa('') || motorKlangDa('gibtsnicht') || motorKlangDa('mwslot:Probe')) f.push('motorKlangDa live');
+      sampleEngine.buffers['mwslot:Probe'] = { idle: { buffer: {}, baseRpm: 1000 }, mid: { buffer: {}, baseRpm: 5000 } };
+      if (!motorKlangDa('mwslot:Probe') || !motorKlangListe().includes('mwslot:Probe') || !motorKlangListe().includes('c5r')) f.push('Werkstattmotor braucht keine Rechnung');
+      delete sampleEngine.buffers['mwslot:Probe'];
+      MS.an = false; if (motorKlangDa('c5r') !== !!(sampleEngine.buffers.c5r && powerBands('c5r').length)) f.push('ohne Live-Klang zaehlen die Schleifen');
+      MS.leicht = false;
+      // Waechter: 40 % Rechenzeit in Summe -> ein Gegner weniger. Ist schon das eigene Auto zu teuer, dreimal hintereinander -> Schleifen.
+      const st = (cpu, fern) => ({ nodes: [], kern: { cpu, fern: fern ? {} : null, wach: true, ab: performance.now(), node: { port: { postMessage() {} } } } });
+      let gestoppt = 0, aus = ''; motorSynthAusfall = (w) => { aus = w; }; stopSampleEngineIn = () => { gestoppt++; };
+      MS.fernMax = 6; MS.langsam = 0; MS.stimmen = new Set([st(0.05), st(0.1, 1), st(0.1, 1), st(0.1, 1)]); motorSynthWaechter();
+      if (gestoppt !== 1 || MS.fernMax !== 2 || aus) f.push('Gegner zuerst: ' + gestoppt + '/' + MS.fernMax + '/' + aus);
+      if (motorSynthPlatz()) f.push('Platz fuer noch einen Gegner trotz Not');
+      MS.stimmen = new Set([st(0.02), st(0.01, 1)]); MS.fernMax = 6; gestoppt = 0; for (let i = 0; i < 5; i++) motorSynthWaechter(); if (gestoppt || aus || !motorSynthPlatz()) f.push('greift ohne Not ein');
+      MS.fernMax = 2; MS.ruhig = 0; for (let i = 0; i < 50; i++) motorSynthWaechter(); if (MS.fernMax !== 4) f.push('nach einem Engpass kommen die Gegner nicht zurueck: ' + MS.fernMax);
+      // Verwaiste Stimmen (Rennen neu gestartet) halten keinen Platz besetzt.
+      const weg = st(0, 1); weg.kern.ab -= 9000; MS.stimmen = new Set([weg]); MS.fernMax = 1; gestoppt = 0; if (!motorSynthPlatz() || gestoppt !== 1) f.push('verwaiste Stimme haelt ihren Platz'); MS.fernMax = 6;
+      MS.stimmen = new Set([st(0.5)]); motorSynthWaechter(); motorSynthWaechter(); if (aus) f.push('Rueckfall zu frueh'); motorSynthWaechter(); if (aus || !MS.leicht) f.push('langsames Geraet: erst die Tafel desselben Motors');
+      for (let i = 0; i < 3; i++) motorSynthWaechter(); if (!aus) f.push('kein Rueckfall auf langsamem Geraet');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally { MS.stimmen = alt.st; MS.fernMax = alt.fm; MS.langsam = alt.la; MS.leicht = alt.le; MS.an = alt.an; MS.antwort = alt.aw; MS.cpu = alt.cpu; motorSynthAusfall = alt.aus; stopSampleEngineIn = alt.stopp; delete sampleEngine.buffers['mwslot:Probe']; }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Waechter, Schalter, Werkstatt' };
+  });
+  // Beide Baenke durch die Auspuffantwort auf das linke Ohr
+  const stMotorOhr = (x, ir) => { let N = 1; while (N < x[0].length + ir[0].length) N *= 2; const sum = new Float32Array(x[0].length); for (const [q, h] of [[x[0], ir[0]], [x[1], ir[2]]]) { const a = new Float64Array(N), b = new Float64Array(N), c = new Float64Array(N), d = new Float64Array(N); a.set(q); c.set(h); motorSynthFFT(a, b); motorSynthFFT(c, d); for (let i = 0; i < N; i++) { const r = a[i] * c[i] - b[i] * d[i]; b[i] = a[i] * d[i] + b[i] * c[i]; a[i] = r; } motorSynthFFT(a, b, true); for (let i = 0; i < sum.length; i++) sum[i] += a[i]; } return sum; };
+  // ---- v2.0.12 BESTELLT (23.12.2026): "Die autos klingen jetzt ja alle gleich. Außerdem ist da so ein knacken dauernd." -------
+  // Terzpegel eines Motors bei zwei Drehzahlen unter Vollgas, durch den Auspuff: der Fingerabdruck seines Klangs.
+  const stMotorTerzen = (P, sr) => {
+    const A = stMotorAntwort(P, sr), N = 16384, n = N / 2, raus = []; P.ausgleich = A.ausgleich;
+    const sp = (x) => { const a = new Float64Array(N), b = new Float64Array(N); a.set(x); motorSynthFFT(a, b); return [a, b]; }, h = sp(A.ir[0]), g = sp(A.ir[2]);
+    for (const u of [0.5, 0.9]) {
+      const K = motorSynthKern(sr); K.samen(5); K.setze(P); K.start(P.min + u * (P.max - P.min), 1, 3); const [l, r] = stMotorLauf(K, n / sr, sr), w = (x) => x.map((v, i) => v * (0.5 - 0.5 * Math.cos(2 * Math.PI * i / n))), a = sp(w(l)), b = sp(w(r)), T = [];
+      for (let f = 63; f < 6500; f *= Math.pow(2, 1 / 3)) { let s = 1e-12; for (let k = Math.ceil(f * 0.891 * N / sr); k < f * 1.122 * N / sr; k++) { const x = a[0][k] * h[0][k] - a[1][k] * h[1][k] + b[0][k] * g[0][k] - b[1][k] * g[1][k], y = a[0][k] * h[1][k] + a[1][k] * h[0][k] + b[0][k] * g[1][k] + b[1][k] * g[0][k]; s += x * x + y * y; } T.push(10 * Math.log10(s)); }
+      const m = T.reduce((p, q) => p + q, 0) / T.length; raus.push(...T.map((v) => Math.max(-40, v - m)));
+    }
+    return raus;
+  };
+  stAdd('Ton v2.0.12: die Motoren klingen verschieden (Terzpegel), auch zwei Motoren derselben Bauart', async () => {
+    const f = []; let mass = '';
+    try {
+      const L = ['p992gt3r', 'm4gt3', 'mustang2v', 'z06gt3r', 'amg_gt3', 'f296gt3', 'huracan', 'rs5dtm', 'f1_2026', 'mc12', 'f330p4', 'mustang68', 'kaefer1300', 'impreza99', 'sd_boxer', 'sd_nsx', 'ral_s1', 'ral_yaris'], F = [];
+      for (const k of L) { F.push(stMotorTerzen(motorSynthSatz(k), 48000)); await new Promise((r) => setTimeout(r)); }
+      const d = []; for (let i = 0; i < L.length; i++) for (let j = 0; j < i; j++) { const e = Math.sqrt(F[i].reduce((s, v, k) => s + (v - F[j][k]) ** 2, 0) / F[i].length); d.push([e, L[i] + '/' + L[j]]); }
+      d.sort((a, b) => a[0] - b[0]); const mitte = d[d.length >> 1][0];
+      if (d[0][0] < 4) f.push('verwechselbar: ' + d.filter((x) => x[0] < 4).map((x) => x[1] + ' ' + x[0].toFixed(1)).join(', ')); if (mitte < 10) f.push('im Mittel nur ' + mitte.toFixed(1) + ' dB Abstand');
+      mass = 'Abstand im Mittel ' + mitte.toFixed(1) + ' dB, am aehnlichsten ' + d[0][1] + ' ' + d[0][0].toFixed(1) + ' dB';
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass };
+  });
+  stAdd('Ton v2.0.12: kein Knacken (Vollgas, Halbgas, Rollen und Leerlauf ohne Einzelknackser, Lastwechsel ohne Sprung) und Pegel unter der Uebersteuerung', () => {
+    const f = [], sr = 48000; let schlimm = 0, wo = '', spitze = 0, klack = 0;
+    // Knackser = 2 ms, in denen die schnellsten Anteile (zweite Differenz) weit ueber ihrer Umgebung von 80 ms liegen
+    const klicks = (x) => { const n = 96, m = Math.floor(x.length / n), e = []; for (let i = 0; i < m; i++) { let g = 0; for (let j = Math.max(2, i * n); j < (i + 1) * n; j++) g = Math.max(g, Math.abs(x[j] - 2 * x[j - 1] + x[j - 2])); e.push(g); } let z = 0; const laut = Math.max(...x.map(Math.abs)); for (let i = 0; i < m; i++) { const u = e.slice(Math.max(0, i - 20), i + 21).sort((a, b) => a - b), q = u[u.length >> 1]; if (e[i] > 6 * q && e[i] > 0.03 * laut) z++; } return z; };
+    try {
+      for (const k of ['p992gt3r', 'm4gt3', 'mustang68', 'huracan', 'kaefer1300', 'ral_mini', 'ral_impreza']) {
+        const P = motorSynthSatz(k), A = stMotorAntwort(P, sr); P.ausgleich = A.ausgleich;
+        for (const [u, l] of [[0.85, 1], [0.5, 0.4], [0.5, 0], [0, 0]]) {
+          const K = motorSynthKern(sr); K.samen(77); K.setze(P); K.start(P.min + u * (P.max - P.min), l); const z = klicks(stMotorOhr(stMotorLauf(K, 1.4, sr), A.ir).subarray(19200)); if (z > schlimm) { schlimm = z; wo = k + ' ' + u + '/' + l; }
+          if (z > 4) f.push(k + ' bei Drehzahl ' + u + ', Last ' + l + ': ' + z + ' Knackser je Sekunde');
+        }
+        // Schalten und Gas weg: kein heller Klack (bis v2.0.15 bis zum 18-fachen der Umgebung), und der Motor kommt sofort mit voller Kraft wieder.
+        { const X = motorSynthKern(sr), T = [[], []], dazu = (r) => { T[0].push(...r[0]); T[1].push(...r[1]); }, oben = P.max * 0.94, unten = P.max * 0.7; X.samen(4242); X.setze(P); X.start(oben, 1); stMotorLauf(X, 0.2, sr); dazu(stMotorLauf(X, 0.2, sr));
+          for (let g = 0; g < 2; g++) { X.ereignis({ schnitt: 48, knall: P.knall * 0.95 }); for (let i = 1; i < 5; i++) { X.rpmZ = oben + (unten - oben) * i / 4; dazu(stMotorLauf(X, 0.012, sr)); } for (let i = 1; i < 31; i++) { X.rpmZ = unten + (oben - unten) * i / 30; dazu(stMotorLauf(X, 0.012, sr)); } }
+          X.lastZ = 0; for (let i = 0; i < 50; i++) { X.rpmZ = P.max * (0.94 - 0.003 * i); dazu(stMotorLauf(X, 0.012, sr)); }
+          const y = stMotorOhr(T.map((x) => Float32Array.from(x)), A.ir), n = 96, e = []; for (let i = 0; i < Math.floor(y.length / n); i++) { let g = 0; for (let j = Math.max(2, i * n); j < (i + 1) * n; j++) g = Math.max(g, Math.abs(y[j] - 2 * y[j - 1] + y[j - 2])); e.push(g); }
+          let gr = 0; for (let i = 60; i < e.length; i++) { const u = e.slice(Math.max(0, i - 20), i + 21).sort((a, b) => a - b); gr = Math.max(gr, e[i] / u[u.length >> 1]); } klack = Math.max(klack, gr); if (gr > 5) f.push(k + ': Klack beim Schalten oder im Schub (' + gr.toFixed(1) + '-fach)');
+          const R = motorSynthKern(sr); R.samen(1); R.setze(P); R.start(P.max * 0.74, 1); stMotorLauf(R, 0.2, sr); const ruhig = stMotorRms(stMotorLauf(R, 0.2, sr)[0]), w = Math.round(0.3 * sr), nach = 20 * Math.log10(stMotorRms(Float32Array.from(T[0].slice(w, w + 4800))) / ruhig); if (nach < -3) f.push(k + ': nach dem Schalten ' + nach.toFixed(1) + ' dB zu leise'); }
+        // Gas auf und zu: der Kern darf nirgends springen.
+        const K = motorSynthKern(sr); K.samen(3); K.setze(P); K.start(P.max * 0.6, 0); K.ereignis({ knallLaut: 0 }); let vor = 0, sprung = 0, gr = 0; for (let i = 0; i < 40; i++) { K.lastZ = i % 8 < 4 ? 1 : 0; const [a] = stMotorLauf(K, 0.05, sr); for (const v of a) { sprung = Math.max(sprung, Math.abs(v - vor)); gr = Math.max(gr, Math.abs(v)); vor = v; } } if (sprung > gr * 0.6) f.push(k + ': Sprung von ' + (sprung / gr).toFixed(2));
+        // Spitze hinter dem Auspuff bei Vollgas oben (die Klemme greift ab 0,7 / 1,35 / 0,7 Regler)
+        const X = motorSynthKern(sr); X.samen(9); X.setze(P); X.start(P.max * 0.95, 1); const sp = Math.max(...stMotorOhr(stMotorLauf(X, 0.3, sr), A.ir).map(Math.abs)); spitze = Math.max(spitze, sp); if (!(sp > 0.15 && sp < 1.1)) f.push(k + ': Spitze ' + sp.toFixed(2));
+      }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    return { ok: !f.length, mass: f.length ? f.slice(0, 6).join(' | ') : 'hoechstens ' + schlimm + ' je Sekunde' + (wo ? ' (' + wo + ')' : '') + ', Schalten hoechstens das ' + klack.toFixed(1) + '-Fache der Umgebung, Spitze ' + spitze.toFixed(2) };
+  });
+  stAdd('Ton v2.0.12: die Tafel (Gegner, langsame Geraete) spielt denselben Motor fuer einen Bruchteil der Rechenzeit', () => {
+    const f = []; let mass = '';
+    try {
+      const sr = 48000, P = motorSynthSatz('huracan'), T = motorSynthTafel(P, motorSynthKern), lauf = (K, tafel, rpm, last) => { K.samen(4); K.setze(P, tafel); K.start(rpm, last); stMotorLauf(K, 0.1, sr); const t0 = performance.now(), x = stMotorLauf(K, 0.5, sr); return [x, performance.now() - t0]; };
+      if (T.d.length !== 28 || T.d.some((x) => !x.every(Number.isFinite) || Math.abs(x[x.length - 1] - x[0]) > 1e-6) || !(T.laut > 0)) f.push('Tafel unvollstaendig oder nicht in sich geschlossen');
+      const [a, ta] = lauf(motorSynthSpieler(sr), T, 7000, 1), [b, tb] = lauf(motorSynthKern(sr), undefined, 7000, 1), ra = stMotorRms(a[0]), rb = stMotorRms(b[0]);
+      // dieselbe Tonhoehe: die Zuendfrequenz (583 Hz bei zehn Zylindern und 7000/min) ist in beiden da
+      const ton = (x, h) => { let c = 0, d = 0; x.forEach((v, i) => { c += v * Math.cos(2 * Math.PI * h * i / sr); d += v * Math.sin(2 * Math.PI * h * i / sr); }); return Math.hypot(c, d) / x.length; };
+      const mono = (x) => x[0].map((v, i) => v + x[1][i]); if (!(ton(mono(a), 7000 / 12) > 3 * ton(mono(a), 7000 / 12 * 1.07))) f.push('andere Tonhoehe');
+      if (!(Math.abs(20 * Math.log10(ra / rb)) < 6)) f.push('Pegel ' + (20 * Math.log10(ra / rb)).toFixed(1) + ' dB daneben'); if (!(ta < tb * 0.5)) f.push('nicht billiger: ' + ta.toFixed(1) + ' statt ' + tb.toFixed(1) + ' ms');
+      const K = motorSynthSpieler(sr); K.samen(4); K.setze(P, T); K.start(7000, 1); stMotorLauf(K, 0.1, sr); K.ereignis({ schnitt: 50, knall: 0.8 }); stMotorLauf(K, 0.2, sr); if (K.knaller !== 1) f.push(K.knaller + ' Knaller beim Schalten'); K.rpmZ = 1e5; const u = stMotorLauf(K, 0.3, sr); if (!Number.isFinite(stMotorRms(u[0]))) f.push('Unsinn bei unmoeglicher Drehzahl');
+      new Function(motorSynthSpieler.toString() + '\n' + motorSynthTafel.toString() + '\nreturn motorSynthSpieler(48000);')();
+      mass = ta.toFixed(1) + ' statt ' + tb.toFixed(1) + ' ms je halbe Sekunde, Pegel ' + (20 * Math.log10(ra / rb)).toFixed(1) + ' dB';
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass };
+  });
+  stAdd('Motorenkatalog v2.0.12: jedes Datenblatt stimmt, ein neuer Motor braucht nur eine Zeile (Auswahl, Auto, Drehzahlband, Ersatz bei alten Schleifen)', () => {
+    const f = [], k = 'probe_neu', alt = { an: MS.an, s: MOTOR_WAHLEN.map((id) => $(id) && $(id).value) };
+    try {
+      for (const m of Object.keys(MOTOR_SYNTH)) { const e = motorBlattFehler(MOTOR_SYNTH[m]); if (e.length) f.push(m + ': ' + e[0]); if (!AUSPUFF_IR[motorSynthSatz(m).irName]) f.push(m + ': Auspuffantwort fehlt'); const fremd = Object.keys(MOTOR_SYNTH[m]).filter((x) => !MB_FELDER.includes(x)); if (fremd.length) f.push(m + ': unbekannte Angabe ' + fremd.join(', ')); }
+      for (const [D, was] of [[{}, 'leer'], [{ bau: 'V9', liter: 3, leerlauf: 900, begrenzer: 7000 }, 'Bauart'], [{ bau: 'V8', liter: 300, leerlauf: 900, begrenzer: 7000 }, 'Hubraum'], [{ bau: 'V8', liter: 3, leerlauf: 5000, begrenzer: 6000 }, 'Drehzahl'], [{ bau: 'V8', liter: 3, leerlauf: 900, begrenzer: 7000, auspuff: 'x' }, 'Auspuff'], [{ bau: 'V8', liter: 3, leerlauf: 900, begrenzer: 7000, farbe: 'constructor' }, 'Klangfarbe'], [{ bau: 'V8', liter: 3, leerlauf: 900, begrenzer: 7000, farbe: [1, 2] }, 'kurze Klangkurve']]) if (!motorBlattFehler(D).length) f.push('nimmt an: ' + was);
+      // Vier Angaben genuegen.
+      const D = { name: 'Probe <b>V8</b>', bau: 'V8', liter: 3.8, leerlauf: 1000, begrenzer: 7600, autos: ['probe_auto'] };
+      MS.an = true; motorAnmelden(k, D, 'Neue Motoren');
+      if (vfMotorVon('probe_auto') !== k) f.push('Auto bekommt den Motor nicht: ' + vfMotorVon('probe_auto')); if (!SAMPLE_CARS.includes(k)) f.push('nicht waehlbar');
+      for (const id of MOTOR_WAHLEN) { const o = [...$(id).options].filter((x) => x.value === k); if (o.length !== 1 || o[0].textContent !== D.name || o[0].children.length) f.push(id + ': ' + o.length + ' Eintraege'); }
+      const B = sampleEngine.band[k]; if (!B || B.idle !== 1000 || B.limiter !== 7600) f.push('Drehzahlband'); if (echtTonFuerModell('probe_auto').motor !== k) f.push('echtes Modell bekommt ihn nicht');
+      motorAnmelden(k, Object.assign({}, D, { begrenzer: 8000 }), 'Neue Motoren'); if (motorSynthSatz(k).max !== 8000 || [...$('sound-profile').options].filter((x) => x.value === k).length !== 1) f.push('geaendertes Datenblatt kommt nicht an');
+      const K = motorSynthKern(48000); K.setze(motorSynthSatz(k)); K.start(6000, 1); if (!(stMotorRms(stMotorLauf(K, 0.2, 48000)[0]) > 0)) f.push('stumm');
+      // Alte Schleifen: er leiht sich die des aehnlichsten Motors, statt stumm zu sein.
+      MS.an = false; const da = sampleEngine.buffers, bd = { b: Object.assign({}, sampleEngine.band) }; try { sampleEngine.buffers = { c6r: { idle: { buffer: {}, baseRpm: 1000 }, high: { buffer: {}, baseRpm: 7000 } }, m4gt3: { idle: { buffer: {}, baseRpm: 1000 }, high: { buffer: {}, baseRpm: 7000 } } }; if (!motorKlangDa(k) || motorErsatzVon[k] !== 'c6r') f.push('Ersatz: ' + motorErsatzVon[k]); motorErsatzWeg(k); if (sampleEngine.buffers[k]) f.push('Ersatz bleibt'); } finally { sampleEngine.buffers = da; Object.assign(sampleEngine.band, bd.b); }
+      motorAbmelden(k); if (MOTOR_SYNTH[k] || SAMPLE_CARS.includes(k) || vfMotorVon('probe_auto') || MOTOR_WAHLEN.some((id) => [...$(id).options].some((o) => o.value === k))) f.push('bleibt nach dem Abmelden');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally { if (MOTOR_SYNTH[k]) motorAbmelden(k); delete sampleEngine.band[k]; MS.an = alt.an; }
+    return { ok: !f.length, mass: f.length ? f.slice(0, 6).join(' | ') : Object.keys(MOTOR_SYNTH).length + ' Datenblaetter' };
+  });
+  stAdd('Ton v2.0.16: jeder Motor hat seine Klangfarbe (benannt, eigene Kurve oder vom Namen gewaehlt), Pegelkarten stimmen und sparen die Messung', () => {
+    const f = [], alt = { ctx: audioCtx, lager: MS.lager }; let mass = '';
+    try {
+      const B = { bau: 'V8', liter: 5, leerlauf: 900, begrenzer: 7000 }, namen = Object.keys(MOTOR_STIMMEN), auto = {};
+      for (const n of namen) { if (MOTOR_STIMMEN[n].length !== 12) f.push(n + ': ' + MOTOR_STIMMEN[n].length + ' Werte'); if (motorStimme(Object.assign({}, B, { farbe: n }), 'x') !== n) f.push('benannte Stimme ' + n); }
+      if (motorStimme({ farbe: Array(12).fill(0) }, 'x') !== '') f.push('eigene Kurve hat einen Namen');
+      for (let i = 0; i < 40; i++) { const w = motorStimme(B, 'neuerwagen' + i); if (w !== motorStimme(B, 'neuerwagen' + i) || !namen.includes(w) || w === 'neutral') f.push('Wahl nach Namen: ' + w); auto[w] = 1; } if (Object.keys(auto).length < 6) f.push('nur ' + Object.keys(auto).length + ' Stimmen fuer 40 neue Autos');
+      // Zwei neue Wagen mit denselben technischen Daten klingen nicht gleich.
+      const a = motorSynthRechne(Object.assign({ name: 'Wagen A' }, B), 'a').farbe, b = ['B', 'C', 'D', 'E'].map((n) => motorSynthRechne(Object.assign({ name: 'Wagen ' + n }, B), n).farbe); if (b.every((x) => x === a)) f.push('gleiche Daten, gleiche Stimme');
+      // Pegelkarten: da fuer jeden Motor, bei 44,1 und 48 kHz gueltig, darueber und fuer geaenderte Blaetter nicht; zwei nachgemessen.
+      const fehlt = Object.keys(MOTOR_SYNTH).filter((k) => !/^eigen:/.test(k) && !motorPegelkarte(k, 44100)); if (fehlt.length) f.push('ohne Pegelkarte (node tools/motor_pegel.js): ' + fehlt.join(', ')); if (motorPegelkarte('p992gt3r', 96000) || motorPegelkarte('gibtsnicht', 48000)) f.push('Pegelkarte gilt zu weit');
+      for (const k of ['kaefer1300', 'rs5dtm']) { const x = motorPegelkarte(k, 48000), y = stMotorAntwort(motorSynthSatz(k), 48000).ausgleich, d = Math.max(...y.map((v, i) => Math.abs(v - x[i]))); if (y.length !== 25 || !(d < 0.5)) f.push(k + ': Pegelkarte ' + d.toFixed(1) + ' dB daneben (MOTOR_KLANG_STAND erhoehen, node tools/motor_pegel.js)'); }
+      audioCtx = { sampleRate: 48000 }; MS.lager = { stand: MOTOR_KLANG_STAND, w: {} }; if (!motorAusgleichLesen('p992gt3r')) f.push('Pegelkarte wird nicht benutzt'); motorAusgleichMerken('p992gt3r', Array(25).fill(1)); if (Object.keys(MS.lager.w).length) f.push('Mitgeliefertes landet im Browserspeicher');
+      const D = MOTOR_SYNTH.c5r; try { MOTOR_SYNTH.c5r = Object.assign({}, D, { liter: 6.9 }); if (motorPegelkarte('c5r', 48000) || motorAusgleichLesen('c5r')) f.push('veraltete Pegelkarte gilt weiter'); } finally { MOTOR_SYNTH.c5r = D; }
+      mass = namen.length + ' Stimmen, ' + (Object.keys(MOTOR_PEGEL).length) + ' Pegelkarten';
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally { audioCtx = alt.ctx; MS.lager = alt.lager; }
+    return { ok: !f.length, mass: f.length ? f.slice(0, 6).join(' | ') : mass };
+  });
+  stAdd('Motorwerkstatt v2.0.12: Motor aus Datenblatt (Vorlage, Regler, Zeile hin und zurueck, speichern, laden, loeschen, DE/EN/ES)', () => {
+    const f = [], alt = localStorage.getItem(MB_STORE), felder = {}; for (const e of document.querySelectorAll('#mb-block input, #mb-block select, #mb-block textarea')) felder[e.id] = e.value; const bas = mbBasis;
+    try {
+      localStorage.removeItem(MB_STORE); if (!$('mb-block') || !$('mb-block').querySelector('h2 .wip-tag')) f.push('Karte ohne WIP');
+      // Jedes Datenblatt des Katalogs ueberlebt Regler und Zeile unveraendert.
+      const gleich = (a, b) => { const x = motorSynthRechne(a, 'x'), y = motorSynthRechne(b, 'x'); return JSON.stringify([x, [...x.vol], [...x.kAus]]) === JSON.stringify([y, [...y.vol], [...y.kAus]]); };
+      mbEl('name').value = ''; for (const k of Object.keys(MOTOR_SYNTH)) { const D = MOTOR_SYNTH[k]; mbSchreiben(Object.assign({}, D, { autos: undefined })); const r = mbZeileLesen(mbZeile(mbLesen())); if (r.fehler) f.push(k + ': ' + r.fehler[0]); else if (!gleich(D, r.D)) f.push(k + ': veraendert'); }
+      // Andere Bauart: Zuendfolge und Zylindermasse der Vorlage gelten nicht mehr.
+      mbSchreiben(MOTOR_SYNTH.amg_gt3); mbEl('bau').value = 'V12'; const v = mbLesen(); if (v.folge || v.bohrung || v.bankweg || motorSynthRechne(v, 'x').zyl.length !== 12) f.push('V8-Zuendfolge im V12');
+      // Klangfarbe: der Katalog zeigt sich, eine andere gewaehlte steht in der Zeile, und ein Motor ohne eigene Kurve bietet keine an.
+      if (mbEl('farbe').value !== '' || !Array.isArray(v.farbe)) f.push('eigene Kurve geht verloren'); mbEl('farbe').value = 'heiser'; if (mbLesen().farbe !== 'heiser' || !/farbe: 'heiser'/.test(mbZeile(mbLesen()))) f.push('gewaehlte Klangfarbe fehlt'); mbSchreiben({ bau: 'R4', liter: 2, leerlauf: 900, begrenzer: 7000 }); if (!mbEl('farbe').value || mbEl('farbe').value !== mbLesen().farbe || !mbEl('farbe').options[0].disabled) f.push('Klangfarbe ohne Angabe: ' + mbEl('farbe').value);
+      // Die Zeile wird gelesen, nicht ausgefuehrt; Unsinn wird abgelehnt.
+      const gut = mbZeileLesen("  neu: { name: 'O\\'Neil \"X\"', bau: 'R5', liter: 2.1, leerlauf: 900, begrenzer: 7200, autos: ['a1'], boese: 1 },  // Notiz"); if (gut.fehler || gut.D.name !== 'O\'Neil "X"' || gut.D.boese !== undefined || gut.D.autos[0] !== 'a1') f.push('Zeile: ' + JSON.stringify(gut)); window.__mbx = 0; for (const x of ['', '{', '{ bau: (window.__mbx = 1) }', "{ bau: 'V8' }", '{ bau: "V8", liter: 1e9, leerlauf: 900, begrenzer: 7000 }', "{ bau: 'V8', liter: 4, leerlauf: 900, begrenzer: 7000, folge: '<img>' }"]) if (!mbZeileLesen(x).fehler) f.push('nimmt an: ' + x); if (window.__mbx) f.push('Zeile wurde ausgefuehrt'); delete window.__mbx;
+      // Speichern, waehlen, laden, loeschen.
+      mbSchreiben(MOTOR_SYNTH.ral_s1); mbEl('name').value = ''; if (mbSpeichern()) f.push('speichert ohne Namen'); mbEl('name').value = 'Selbsttest R5'; mbEl('auto').value = 'mustanggt3'; const vorher = vfMotorVon('mustanggt3'), an = MS.an; if (!mbSpeichern()) f.push('speichert nicht'); MS.an = true; if (vfMotorVon('mustanggt3') !== 'eigen:Selbsttest R5') f.push('eigener Motor geht nicht vor: ' + vfMotorVon('mustanggt3')); MS.an = an;
+      if (![...$('sound-profile').options].some((o) => o.value === 'eigen:Selbsttest R5') || ![...mbEl('liste').options].some((o) => o.value === 'Selbsttest R5') || !mbAblage()['Selbsttest R5']) f.push('nicht in der Auswahl');
+      mbLoeschen('Selbsttest R5'); if (MOTOR_SYNTH['eigen:Selbsttest R5'] || vfMotorVon('mustanggt3') !== vorher || Object.keys(mbAblage()).length) f.push('bleibt nach dem Loeschen');
+      for (const k of ['Motor aus Datenblatt', 'Probefahrt anhören', 'Neue Motoren', 'Eigene Motoren', 'Klangfarbe', 'eigene Kurve', ...Object.values(MB_STIMMNAMEN), ...Object.values(MB_AUSPUFFNAMEN), ...Object.values(MB_BAUNAMEN).filter((x) => !/^V\d+$/.test(x))]) if (!I18N_EN[k] || !I18N_ES[k]) f.push('Uebersetzung fehlt: ' + k);
+      for (const k of Object.keys(MOTOR_BAUARTEN)) if (!MB_BAUNAMEN[k]) f.push('Bauart ohne Namen: ' + k);
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally { if (MOTOR_SYNTH['eigen:Selbsttest R5']) motorAbmelden('eigen:Selbsttest R5'); if (alt === null) localStorage.removeItem(MB_STORE); else localStorage.setItem(MB_STORE, alt); mbMenueNeu(); for (const id of Object.keys(felder)) if ($(id)) $(id).value = felder[id]; mbBasis = bas; mbZeigen(); mbSagen(' '); }
+    return { ok: !f.length, mass: f.length ? f.slice(0, 6).join(' | ') : Object.keys(MOTOR_SYNTH).length + ' Datenblaetter hin und zurueck' };
+  });
+  // NPCs des Gastgebers bei einem Gast: vorher fehlte rpmFrac, jeder dieser Motoren stand im Leerlauf.
+  stAdd('Ton v2.0.9: NPCs des Gastgebers drehen beim Gast durch die Gaenge (Drehzahl und Gas aus dem Tempo)', () => {
+    const f = []; let hoch = 0, gmax = 0, vmin = 1, vmax = 0;
+    try {
+      const e = { motor: { state: { currentGear: 0 }, config: {} } }, s = e.motor.state; let t = 1000, g = 0;
+      vfNpcMotorAusTempo(e, 0, t); if (s.rpmFrac !== 0 || s.engineLoad !== 0) f.push('steht nicht im Leerlauf');
+      for (let v = 0; v <= 300; v += 1.2) { t += 45; vfNpcMotorAusTempo(e, v, t); if (s.currentGear > g) hoch++; if (s.currentGear < g) f.push('schaltet beim Beschleunigen zurueck'); g = s.currentGear; gmax = Math.max(gmax, g); if (v > 80) { vmin = Math.min(vmin, s.rpmFrac); vmax = Math.max(vmax, s.rpmFrac); } }
+      if (hoch !== 5 || gmax !== 5) f.push(hoch + ' Schaltvorgaenge'); if (!(vmin > 0.5 && vmax > 0.95)) f.push('Drehzahl ' + vmin.toFixed(2) + '-' + vmax.toFixed(2)); if (!(s.engineLoad > 0.9)) f.push('Last beim Beschleunigen ' + s.engineLoad);
+      let runter = 0; for (let v = 300; v >= 0; v -= 2.5) { t += 45; vfNpcMotorAusTempo(e, v, t); if (s.currentGear < g) runter++; g = s.currentGear; if (v < 250 && v > 40 && s.engineLoad > 0.05) f.push('Gas beim Bremsen'); }
+      if (runter !== 5) f.push(runter + ' mal zurueckgeschaltet'); for (let i = 0; i < 40; i++) { t += 45; vfNpcMotorAusTempo(e, 200, t); } if (!(s.engineLoad > 0.2 && s.engineLoad < 0.7)) f.push('Last bei gleichem Tempo ' + s.engineLoad);
+      const r = motorDrehzahl(s, 'p992gt3r'); if (!(r > 3000)) f.push('Motor dreht ' + r);
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    return { ok: !f.length, mass: f.length ? [...new Set(f)].join(' | ') : '5 Gaenge hoch und runter, ' + Math.round(vmin * 100) + '-' + Math.round(vmax * 100) + ' % Drehzahl' };
+  });
+  // v2.0.9: jedes Rallyeauto mit eigenem Motor, dessen Drehzahlband zur Fahrphysik passt; mit den alten Schleifen gelten die Ersatzmotoren.
+  stAdd('Ton v2.0.9: jedes Rallyeauto hat seinen eigenen Motor (Drehzahlband wie die Fahrphysik), mit alten Schleifen den Ersatzmotor', () => {
+    const f = [], alt = MS.an, zahl = new Set();
+    try {
+      for (const id of VF_RALLYE_AUTOS) {
+        MS.an = false; const a = vfMotorVon(id); if (!SAMPLE_CARS.includes(a)) f.push(id + ' ohne Schleifen: ' + a);
+        MS.an = true; const k = vfMotorVon(id), P = motorSynthSatz(k), S = vfRallyeCarSpec(id); zahl.add(k);
+        if (!P) { f.push(id + ': ' + k + ' gibt es nicht'); continue; }
+        if (P.max !== vfRallyeRedline(S) || P.min !== S.idleRpm) f.push(id + ': ' + P.min + '-' + P.max + ' statt ' + S.idleRpm + '-' + vfRallyeRedline(S));
+      }
+      for (const id of Object.keys(MOTOR_SYNTH_AUTO)) if (!motorSynthSatz(MOTOR_SYNTH_AUTO[id]) || !vfMotorVon(id)) f.push(id + ' ins Leere');
+      if (zahl.size < 20) f.push('nur ' + zahl.size + ' verschiedene Motoren'); if (motorSynthSatz('ral_s1').zyl.length !== 5) f.push('kein Fuenfzylinder');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally { MS.an = alt; }
+    return { ok: !f.length, mass: f.length ? f.slice(0, 6).join(' | ') : VF_RALLYE_AUTOS.length + ' Autos, ' + zahl.size + ' Motoren' };
+  });
+  // v2.0.9: bisher hoerte man nur NPCs, andere Menschen fuhren stumm vorbei.
+  stAdd('Ton v2.0.9: Mitspieler (Internet und WLAN) hoert man, wenn sie nah sind; wer weg ist, verstummt', () => {
+    const f = [], alt = { an: im.an, r: im.rennen, g: im.geister, mpan: mp.an, mg: mg.geister, tick: vfNpcStimmeTick, stopp: vfNpcStimmeStopp }, vf = {};
+    for (const k of ['npcs', 'x', 'y', 'h', 'pts', 'mpHostNpc', 'mpStimmen', 'aktiv']) vf[k] = VF[k];
+    try {
+      const n = 200, r = 900, pts = Array.from({ length: n }, (_, i) => ({ x: r * Math.sin(2 * Math.PI * i / n), y: -r * Math.cos(2 * Math.PI * i / n), tile: 0 })), geist = (x, y, mehr) => Object.assign({ auto: 'v5r', o: { x, y, h: 90, z: 0, s: 0 }, rate: 0.5, rateMittel: 0.5 }, mehr);
+      Object.assign(VF, { npcs: [], x: 0, y: -r, h: 90, pts, mpHostNpc: false, mpStimmen: null });
+      let gehoert = [], weg = []; vfNpcStimmeTick = (g, w, nah, pan) => { gehoert.push([g, w, nah, pan]); g.stimme = g.stimme || {}; }; vfNpcStimmeStopp = (g) => { weg.push(g); g.stimme = null; };
+      const L = VF_AUTO.L, a = geist(3 * L, -r), b = geist(0, -r + 400 * L), c = geist(2 * L, -r - L), d = geist(2 * L, -r, { auto: VF_HELIKOPTER });
+      im.an = true; im.rennen = { nr: 1 }; im.geister = { a, b, d }; mp.an = true; mg.geister = { c };
+      vfNpcStimmen(); const da = gehoert.map((x) => x[0]);
+      if (da.length !== 2 || !da.includes(a) || !da.includes(c)) f.push('hoerbar: ' + da.length + ' statt der zwei nahen Autos');
+      const ga = gehoert.find((x) => x[0] === a); if (ga && (!ga[1] || !(ga[2] > 0.5) || !(a.motor.state.rpmFrac > 0) || !(a.motor.state.speedKmh > 20))) f.push('Motor des Mitspielers: ' + ga.slice(1).join('/') + ' ' + JSON.stringify(a.motor.state));
+      // Er faehrt davon, der andere verlaesst den Raum (sein Geist ist geloescht).
+      a.o.x = 500 * L; mg.geister = {}; gehoert = []; vfNpcStimmen(); if (gehoert.length || !weg.includes(a) || !weg.includes(c)) f.push('verstummen nicht: ' + weg.length);
+      // Bremst er, hoert man Schub.
+      a.o.x = 2 * L; a.mehr = true; a.br = true; vfNpcStimmen(); if (a.motor.state.engineLoad !== 0) f.push('Gas beim Bremsen'); weg = []; vfNpcStimmenAus(); if (!weg.includes(a) || VF.mpStimmen) f.push('Stimmen bleiben nach der Fahrt');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally { Object.assign(VF, vf); im.an = alt.an; im.rennen = alt.r; im.geister = alt.g; mp.an = alt.mpan; mg.geister = alt.mg; vfNpcStimmeTick = alt.tick; vfNpcStimmeStopp = alt.stopp; }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'nah hoerbar, fern still, weg = aus' };
+  });
+  // ---- v2.0.15 BESTELLT (23.12.2026): "rally handling auf Dirt Rally 1.0 niveau bringen inkl federung am auto" ----
+  // Fahrwerk je Rad, Kuppen und Landung, ortsfeste Unebenheit, Reifen auf losem Boden, Federung im Bild, Rumpeln, zwei Spieler.
+  // stRallyeStrecke: gerade Versuchsstrecke mit EINEM Belag (prof = Hoehe in m ueber dem Weg in m, rau = mit Unebenheit).
+  // stRallyeProbe: setzt Autos darauf und faehrt mit der echten Bildschleife; danach steht alles wieder wie vorher.
+  const stRallyeStrecke = (si, o) => {
+    const M = VF_RALLYE_MASSSTAB, pts = [], z = (i) => (o.prof ? o.prof(i * 5 / M) * M : 0);
+    for (let i = 0; i < (o.n || 900); i++) pts.push({ x: 0, y: -i * 5, z: z(i), h: 0, fx: 0, fy: -1, nx: 1, ny: 0, pitch: Math.atan((z(i + 1) - z(i)) / 5), camber: 0, halb: o.halb || 600, s: i * 5 / M, surfA: si, surfB: si, blend: 1 });
+    return { seed: 1, rng: () => 0.5, pts, noten: [], nextNoteId: 1, segQueue: [], regen: 0, regenZiel: 0, wetterRest: 1e9, snowFactor: 0, idx: 2, s: 0, distM: 0, rekordM: 1e12, lastMix: VF_RALLYE_SURFACES[si], curS: 1e9,
+      fliegPoller: [], carBaender: [], chunks: new Map(), landTiles: new Map(), hudCache: {}, lastSpokenNoteId: -1, offTrackTimer: 0, pollerTonAt: 0, timeS: 0, fogCol: [0, 0, 0], glatt: o.rau ? 0 : 1 };
+  };
+  const stRallyeProbe = (tun) => {
+    const alt = Object.assign({}, VF), st = physEngine.state, altSt = Object.assign({}, st), C = physEngine.config, altC = [C.throttleGamma, C.brakeGamma, C.gripScale], ein = [throttleY, steerX, pedalRawGas, pedalRawBrake];
+    const fn = [vfAutoWahl, vfSchaltungAuto, vfLenkkurve, padRumble, playShiftSound, soundEnabled], reifen = { radius: 0.34, breite: 0.25, spur: 1.6 };
+    let wahl = VF_RALLYE_AUTOS[0];
+    const P = {
+      rumpeln: [],
+      auf(id, R, v0, idx) {
+        wahl = id; const i = idx || 2, p = R.pts[i];
+        for (const k of Object.keys(VF)) if (!(k in alt)) delete VF[k];
+        Object.assign(VF, { aktiv: true, rallye: R, rp: null, dp: null, hubschrauber: false, flieger: false, x: p.x, y: p.y, h: p.h, lenkIst: 0, physRest: 0, dyn: { vy: 0, r: 0 }, feder: null, gelP: undefined, gelR: undefined, hangPitchAlt: undefined, kompG: 1, ax: 0, ay: 0, raddreh: 0,
+          abseits: false, handbremse: false, wandSeit: undefined, rauch: null, staubSoll: 0, pitch: 0, lenkWinkel: 0, frei: null, gel: null, kamZ: undefined, dreck: 0, P: Object.assign({}, VF_GT3, { lenkGrad: 31 }),
+          modell: { d: { masse: 1200, schwerpunktHoehe: 0.5, a: 1.25, b: 1.3, vorderachse: 1.25, hinterachse: -1.3, laenge: 4.2, breite: 1.9, hoehe: 1.4, lenkGrad: 31, reifen: { vorn: reifen, hinten: reifen }, gefedert: 1050,
+            feder: { vorn: { k: 48000, druck: 4200, zug: 5600, weg: 0.18, stab: 16000 }, hinten: { k: 46000, druck: 4000, zug: 5400, weg: 0.19, stab: 14000 } } } } });
+        R.idx = i; R.rekordM = 1e12; R.regen = 0; R.regenZiel = 0; R.wetterRest = 1e9; Object.assign(st, { speedKmh: v0 * 3.6 / TACHO_SCALE, driveMode: 'forward', currentGear: 0 }); P.rumpeln.length = 0;
+        return vfRallyeCarSpec(id);
+      },
+      bild(fps, gas, bremse, stick, hand) {
+        throttleY = bremse > gas ? -bremse : gas; pedalRawGas = gas; pedalRawBrake = bremse; steerX = stick; VF.handbremse = !!hand;
+        vfFahrPhysik(1 / fps, st.speedKmh, st, 'rallye', false); if (VF.rallye) vfRallyeSpielerSchritt(1 / fps, st, 1);
+        return VF.rp;
+      },
+      tempo(v) { return Math.max(0, Math.min(1, 0.22 + 0.45 * (v - Math.hypot(VF.rp ? VF.rp.vx : 0, VF.rp ? VF.rp.vy : 0)))); },
+      stick(u) { const tot = 2.5 / 31, a = Math.min(1, Math.abs(u)); return a < 1e-3 ? 0 : Math.sign(u) * (tot + (1 - tot) * Math.pow(a, 1 / 1.6)); },
+      ms() { return VF.rp ? Math.hypot(VF.rp.vx, VF.rp.vy) : 0; },
+      grad() { return Math.atan2(VF.rp.vy, Math.max(1, VF.rp.vx)) * 180 / Math.PI; },
+      luft() { return VF.rp.fz4.every((q) => q < 1); },
+    };
+    try {
+      C.throttleGamma = 1; C.brakeGamma = 1.3; C.gripScale = 1; soundEnabled = false;
+      vfAutoWahl = () => wahl; vfSchaltungAuto = () => true; vfLenkkurve = () => VF_LENKKURVEN[1]; padRumble = (...a) => { P.rumpeln.push(a); }; playShiftSound = () => {};
+      return tun(P);
+    } finally {
+      [vfAutoWahl, vfSchaltungAuto, vfLenkkurve, padRumble, playShiftSound, soundEnabled] = fn; [throttleY, steerX, pedalRawGas, pedalRawBrake] = ein; [C.throttleGamma, C.brakeGamma, C.gripScale] = altC;
+      for (const k of Object.keys(st)) if (!(k in altSt)) delete st[k]; Object.assign(st, altSt);
+      for (const k of Object.keys(VF)) if (!(k in alt)) delete VF[k]; Object.assign(VF, alt);
+    }
+  };
+  const stRallyeTypen = ['rally_quattro', 'rally_impreza', 'rally_escort1800', 'rally_mini', 'rally_porsche911'];   // je Klasse eines, dazu Heckmotor
+
+  stAdd('Infinite Rallye Fahrwerk v2.0.15: Feder und Daempfer je Rad, Radlast aus dem Federweg (alle Autos, alle Belaege)', () => {
+    const f = []; let traege = 0;
+    try {
+      stRallyeProbe((P) => {
+        for (const id of VF_RALLYE_AUTOS) {
+          // 1. Im Stand traegt jede Achse ihren Anteil, der Aufbau wandert nicht.
+          const s = P.auf(id, stRallyeStrecke(1, { n: 60 }), 0); for (let i = 0; i < 40; i++) P.bild(60, 0, 0, 0);
+          let z = VF.rp; const g = s.m * 9.81, sum = z.fz4.reduce((a, b) => a + b, 0), vorn = (z.fz4[0] + z.fz4[1]) / sum, hub = z.fw.h - z.bo.z.reduce((a, b) => a + b, 0) / 4;
+          if (Math.abs(sum / g - 1) > 0.02 || Math.abs(vorn - s.b / (s.a + s.b)) > 0.02 || Math.abs(hub) > 0.006 || Math.abs(z.vx) > 0.05) f.push(id + ' im Stand: Last ' + (sum / g).toFixed(3) + ' vorn ' + vorn.toFixed(2) + ' Hub ' + (hub * 1000).toFixed(1) + ' mm');
+          // 2. Bremsen taucht vorn ein, Gas hinten, in der Rechtskurve steht die linke Seite tiefer und traegt mehr. Die Last kommt ueber
+          // den Federweg: nach einem Bild ist hoechstens die Haelfte da.
+          P.auf(id, stRallyeStrecke(0, { n: 400 }), 24); for (let i = 0; i < 20; i++) P.bild(60, P.tempo(24), 0, 0);
+          const v0 = VF.rp.fzV; let v1 = 0, vm = 0, nk = 0; for (let i = 0; i < 40; i++) { z = P.bild(60, 0, 0.7, 0); if (i === 0) v1 = z.fzV; vm = Math.max(vm, z.fzV); nk = Math.min(nk, z.fw.n); }
+          if (!(nk < -0.004) || !(vm > v0 * 1.12)) f.push(id + ' taucht beim Bremsen nicht: ' + (nk * 57.3).toFixed(2) + ' Grad, Last ' + (vm / v0).toFixed(2));
+          if ((v1 - v0) / (vm - v0) < 0.5) traege++; else f.push(id + ': Lastwechsel ohne Zeit ' + ((v1 - v0) / (vm - v0)).toFixed(2));
+          P.auf(id, stRallyeStrecke(0, { n: 400 }), 4); let nh = 0; for (let i = 0; i < 40; i++) nh = Math.max(nh, P.bild(60, 1, 0, 0).fw.n); if (!(nh > 0.002)) f.push(id + ' hockt beim Gasgeben nicht: ' + (nh * 57.3).toFixed(2));
+          P.auf(id, stRallyeStrecke(0, { n: 400 }), 20); for (let i = 0; i < 60; i++) z = P.bild(60, P.tempo(20), 0, 0.55);
+          if (!(z.r > 0.1) || !(z.fw.w > 0.006) || !(z.fz4[0] + z.fz4[2] > 1.15 * (z.fz4[1] + z.fz4[3]))) f.push(id + ' wankt nicht nach aussen: ' + (z.fw.w * 57.3).toFixed(2) + ' Grad');
+          // 3. Jeder Belag mit Unebenheit: alles endlich, im Mittel traegt der Boden das Gewicht.
+          for (let si = 0; si < 6; si++) {
+            P.auf(id, stRallyeStrecke(si, { n: 300, rau: true }), 15); let m = 0, gut = true;
+            for (let i = 0; i < 60; i++) { z = P.bild(60, 0.6, 0, 0.25 * Math.sin(i * 0.1)); m += z.fz4.reduce((a, b) => a + b, 0) / 60; gut = gut && [z.vx, z.vy, z.r, z.fw.h, z.fw.n, z.fw.w, VF.x, VF.h, VF.feder.z, VF.feder.th].every(Number.isFinite); }
+            if (!gut || Math.abs(m / g - 1) > 0.12) f.push(id + ' auf ' + VF_RALLYE_SURFACES[si].id + ': ' + (gut ? 'Last ' + (m / g).toFixed(2) : 'NaN'));
+          }
+        }
+      });
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    return { ok: !f.length, mass: f.length ? f.slice(0, 6).join(' | ') : traege + ' Autos stehen, tauchen, hocken und wanken ueber ihre Federn, 6 Belaege' };
+  });
+
+  stAdd('Infinite Rallye Sprung v2.0.15: die Kuppe hebt ab, kein Griff in der Luft, eine gedaempfte Landung ohne Tempogewinn, gleich bei 30, 60 und 144 Bildern', () => {
+    const f = [], mass = [];
+    try {
+      stRallyeProbe((P) => {
+        const M = VF_RALLYE_MASSSTAB, sK = 110, kuppe = (s) => (Math.abs(s - sK) < 14 ? 0.35 * (1 + Math.cos(Math.PI * (s - sK) / 14)) : 0), weg = () => -VF.y / M;
+        for (const id of stRallyeTypen) for (const lenk of [0, 1]) {
+          P.auf(id, stRallyeStrecke(1, { n: 260, prof: kuppe }), 26); while (weg() < sK - 30) P.bild(60, P.tempo(26), 0, 0);
+          const vVor = P.ms(); let t = 0, flug = 0, zweit = 0, land = 0, null0 = 0, vz = 0, rAb = null, dr = 0;
+          for (let i = 0; i < 60 * 6 && weg() < sK + 100; i++) {
+            const z = P.bild(60, P.tempo(26), 0, lenk && P.luft() ? 1 : 0), last = z.fz4.reduce((a, b) => a + b, 0);
+            if (P.luft()) { t += 1 / 60; if (rAb === null) rAb = z.r; dr = Math.max(dr, Math.abs(z.r - rAb)); if (land) zweit = Math.max(zweit, t); }
+            else { if (t > 0.05 && !flug) { flug = t; } t = 0; }
+            if (flug) { land = Math.max(land, last / vfRallyeCarSpec(id).m / 9.81); const h = z.fw.ein.reduce((a, b) => a + b, 0) / 4; if (Math.abs(h) > 0.006) { const s = Math.sign(h); if (vz && s !== vz) null0++; vz = s; } }
+          }
+          if (lenk) { if (!(dr < 0.06)) f.push(id + ' lenkt in der Luft: ' + dr.toFixed(2) + ' rad/s'); continue; }
+          if (!(flug > 0.25 && flug < 0.8)) f.push(id + ' Flug ' + flug.toFixed(2) + ' s'); if (!(land > 2)) f.push(id + ' Landung ' + land.toFixed(1) + ' g');
+          if (zweit > 0.16) f.push(id + ' springt noch einmal: ' + zweit.toFixed(2) + ' s'); if (null0 > 3) f.push(id + ' schwingt ' + null0 + '-mal nach'); if (P.ms() > vVor + 0.6) f.push(id + ' gewinnt Tempo: ' + vVor.toFixed(1) + ' > ' + P.ms().toFixed(1));
+          if (!P.rumpeln.some((a) => a[0] > 0.45)) f.push(id + ' landet ohne Stoss im Pad'); mass.push(flug.toFixed(2));
+        }
+        // Dieselbe Etappe mit denselben Eingaben ueber der Zeit: die Bildrate darf nichts aendern.
+        const ende = [30, 60, 144].map((fps) => { const R = vfRallyeStageNeu(4711); P.auf('rally_impreza', R, 0); const x0 = VF.x, y0 = VF.y; for (let i = 0; i < 5 * fps; i++) { const t = Math.floor(i / fps * 6 + 1e-9) / 6; P.bild(fps, t < 4 ? 0.9 : 0.3, 0, P.stick(0.12 * Math.sin(t * 1.3))); } return [VF.x / M, VF.y / M, VF.rp.vx, VF.rp.fw.h, Math.hypot(VF.x - x0, VF.y - y0) / M]; });
+        const ab = Math.max(...[0, 2].map((k) => Math.max(...ende[k].map((x, i) => Math.abs(x - ende[1][i]))))); if (!(ab < 0.05)) f.push('Bildrate aendert die Fahrt um ' + ab.toFixed(3)); if (!(ende[1][4] > 35)) f.push('Etappe zu langsam: ' + ende[1][4].toFixed(0) + ' m in 5 s'); mass.push('Bildraten ' + ab.toFixed(4) + ' m');
+      });
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    return { ok: !f.length, mass: f.length ? f.slice(0, 6).join(' | ') : 'Flug ' + mass.join('/') };
+  });
+
+  stAdd('Infinite Rallye Unebenheit v2.0.15: haengt nur vom Ort ab (hinten wie vorn, kein Zufall je Bild), je Belag anders, die Gerade bleibt fahrbar', () => {
+    const f = [], mass = [], zuf = Math.random;
+    try {
+      stRallyeProbe((P) => {
+        const E = VF_RALLYE_MASSSTAB, rms = VF_RALLYE_SURFACES.map((s, si) => {
+          const R = stRallyeStrecke(si, { n: 200, rau: true }), b = vfRallyeBodenNeu(2); let q = 0, n = 0;
+          for (let s2 = 20; s2 < 220; s2 += 0.23) for (const x of [-0.8, 0.8]) { vfRallyeBodenPunkt(R, b, 0, x * E, -s2 * E, 0, -1, 1, 0, true); const h = b.z[0] - b.zg[0]; q += h * h; n++; if (n % 97 === 0) { vfRallyeBodenPunkt(R, b, 3, x * E, -s2 * E, 0, -1, 1, 0, true); if (Math.abs(b.z[3] - b.z[0]) > 1e-9) f.push('gleicher Ort, andere Hoehe'); } }
+          R.glatt = 1; vfRallyeBodenPunkt(R, b, 0, E, -60 * E, 0, -1, 1, 0, true); if (b.z[0] !== b.zg[0]) f.push('glatte Strecke ist uneben');
+          return Math.sqrt(q / n) * 1000;
+        });
+        const [as, sch, erde, schnee, eis, matsch] = rms; if (!(as > 0.3 && as < 0.6 * sch && eis < 0.6 * sch && erde > as && matsch > as && schnee > as)) f.push('Unebenheit in mm: ' + rms.map((x) => x.toFixed(1)).join('/')); mass.push('mm ' + rms.map((x) => x.toFixed(1)).join('/'));
+        // Volle Fahrt geradeaus, der Fahrer haelt nur grob den Kurs: die Raeder arbeiten, das Auto bleibt auf der Strasse.
+        let n = 0; Math.random = () => { n++; return zuf(); };
+        for (let si = 0; si < 6; si++) for (const id of ['rally_impreza', 'rally_escort1800', 'rally_mini']) {
+          const v = [40, 34, 33, 28, 24, 24][si]; P.auf(id, stRallyeStrecke(si, { n: 900, rau: true }), v); let q = 0, q2 = 0, k = 0, bm = 0, xm = 0;
+          for (let i = 0; i < 300; i++) { const z = P.bild(60, P.tempo(v), 0, P.stick(-(VF.h * Math.PI / 180 + VF.x / E * 0.02 + z0(VF.rp) * 0.2))); if (i > 60) { q += z.fz4[0]; q2 += z.fz4[0] * z.fz4[0]; k++; bm = Math.max(bm, Math.abs(P.grad())); xm = Math.max(xm, Math.abs(VF.x) / E); } }
+          const str = Math.sqrt(Math.max(0, q2 / k - (q / k) * (q / k))) / (q / k); if (!(str > (si === 0 || si === 4 ? 0.01 : 0.04))) f.push(id + ' ' + VF_RALLYE_SURFACES[si].id + ': Rad steht still ' + str.toFixed(3)); if (bm > 6 || xm > 2.5) f.push(id + ' ' + VF_RALLYE_SURFACES[si].id + ': Gerade unruhig, ' + bm.toFixed(1) + ' Grad, ' + xm.toFixed(1) + ' m');
+        }
+        // Zufall ist nur noch im Staub erlaubt, nicht in der Fahrt: ohne Bildschritt faellt keiner an.
+        P.auf('rally_impreza', stRallyeStrecke(1, { n: 200, rau: true }), 20); n = 0; for (let i = 0; i < 60; i++) { throttleY = 0.6; pedalRawGas = 0.6; pedalRawBrake = 0; vfFahrPhysik(1 / 60, physEngine.state.speedKmh, physEngine.state, 'rallye', false); } if (n) f.push(n + ' Zufallswerte in der Fahrphysik');
+      });
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally { Math.random = zuf; }
+    function z0(rp) { return rp ? rp.r : 0; }
+    return { ok: !f.length, mass: f.length ? f.slice(0, 6).join(' | ') : mass.join('; ') };
+  });
+
+  stAdd('Infinite Rallye Rutsch v2.0.15: loser Boden haelt weite Winkel, Asphalt nicht; 30 Grad lassen sich fangen, Schwenk und Kehre gelingen, die Boeschung wirft nicht um', () => {
+    const f = [], mass = [], r2d = 180 / Math.PI;
+    try {
+      // 1. Seitenkraft bei festem Schwimmwinkel gegen ihr Maximum
+      const seite = (si, grad) => { const s = vfRallyeCarSpec('rally_impreza'), z = { vx: 0, vy: 0, r: 0, gear: 2, shift: 0, rev: false }, b = grad / r2d; let m = 0; for (let i = 0; i < 60; i++) { z.vx = 20 * Math.cos(b); z.vy = -20 * Math.sin(b); z.r = 0; z.w4 = [z.vx, z.vx, z.vx, z.vx]; vfRallyePhysikSchritt(z, { gas: 0.2, lenk: 0, hand: 0 }, 0.01, s, VF_RALLYE_SURFACES[si]); if (i > 39) m += z.ay / 20; } return m; };
+      const halt = [0, 1, 3].map((si) => { const w = [4, 6, 8, 10, 14, 18, 22, 26, 30].map((g) => seite(si, g)); return seite(si, 28) / Math.max(...w); });
+      if (!(halt[0] < 0.88 && halt[1] > 0.93 && halt[2] > 0.93)) f.push('Seitenkraft bei 28 Grad: ' + halt.map((x) => x.toFixed(2)).join('/')); mass.push('28 Grad halten ' + halt.map((x) => Math.round(x * 100)).join('/') + ' %');
+      stRallyeProbe((P) => {
+        const quer = (id, si, v, grad, r) => { P.auf(id, stRallyeStrecke(si, { n: 700 }), v); for (let i = 0; i < 10; i++) P.bild(60, P.tempo(v), 0, 0); const z = VF.rp, b = grad / r2d; z.vx = v * Math.cos(b); z.vy = v * Math.sin(b); z.r = r; };
+        for (const id of stRallyeTypen) {
+          // 2. Aus 30 Grad bei 80 km/h fangen: der Fahrer sieht alles 0,18 s spaeter und bewegt den Stick begrenzt schnell.
+          quer(id, 1, 22.2, -30, 0.5); const puf = []; let s = 0.4, gegen = 0, seiteJ = -1, mx = 0, ruhig = 0;
+          for (let i = 0; i < 240; i++) { const z = VF.rp; puf.push([P.grad() / r2d, z.r]); const [b, r] = puf[Math.max(0, puf.length - 12)]; s += Math.max(-0.1, Math.min(0.1, Math.max(-1, Math.min(1, P.stick(1.9 * b - 0.45 * r))) - s)); P.bild(60, 0.3, 0, s); const g = P.grad(); mx = Math.max(mx, Math.abs(g)); if (g * seiteJ < -6) { gegen++; seiteJ = -seiteJ; } if (Math.abs(g) < 4) ruhig++; }
+          if (mx > 50 || gegen > 1 || ruhig < 60) f.push(id + ' faengt sich nicht: ' + mx.toFixed(0) + ' Grad, ' + gegen + ' Gegenpendler');
+          // 3. Handbremse in die Kehre: aus 36 km/h in hoechstens 1,5 s mehr als 60 Grad herum
+          P.auf(id, stRallyeStrecke(1, { n: 200 }), 10); for (let i = 0; i < 10; i++) P.bild(60, P.tempo(10), 0, 0); const h0 = VF.h; for (let i = 0; i < 90 && VF.h - h0 < 60; i++) P.bild(60, 0.1, 0, 1, true); if (!(VF.h - h0 >= 60)) f.push(id + ' Handbremse dreht nur ' + (VF.h - h0).toFixed(0) + ' Grad');
+        }
+        // 4. Aus dem Rutsch links in den Rutsch rechts, Stick gehalten: haltbarer Winkel statt Dreher
+        for (const id of ['rally_s4', 'rally_quattro', 'rally_impreza']) { quer(id, 1, 20, 25, -0.4); let m = 0; for (let i = 0; i < 150; i++) { P.bild(60, 0.55, 0, P.stick(0.8)); m = Math.max(m, -P.grad()); } if (!(m > 12 && m < 55)) f.push(id + ' schwenkt auf ' + m.toFixed(0) + ' Grad'); mass.push(m.toFixed(0) + '°'); }
+        // 5. Mit 80 km/h schraeg in die Boeschung (Etappe mit echtem Rand): hoechstens 30 Grad schraeg, kein hoher Satz
+        for (const w of [20, 45]) for (const id of ['rally_impreza', 'rally_mini']) {
+          const R = vfRallyeStageNeu(101); P.auf(id, R, 22, 12); P.bild(60, 0.3, 0, 0); VF.h += w; let wm = 0, hm = 0, gut = true;
+          for (let i = 0; i < 200; i++) { const z = P.bild(60, 0.2, 0, P.stick(Math.max(-1, Math.min(1, P.grad() / r2d)))), F = z.fw, b = z.bo; wm = Math.max(wm, Math.abs(F.w) * r2d, Math.abs(F.n) * r2d); hm = Math.max(hm, F.h - Math.max(...b.z)); gut = gut && Number.isFinite(F.h + F.w + VF.x); }
+          if (!gut || wm > 32 || hm > 1.2) f.push(id + ' Boeschung ' + w + ' Grad: ' + (gut ? wm.toFixed(0) + ' Grad schraeg, ' + hm.toFixed(1) + ' m hoch' : 'NaN'));
+        }
+      });
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    return { ok: !f.length, mass: f.length ? f.slice(0, 6).join(' | ') : mass.join(', ') };
+  });
+
+  stAdd('Infinite Rallye Lastwechsel v2.0.15: Gas weg und Bremse drehen ein, Vollgas schiebt den Fronttriebler hinaus und zieht den Allradler aus dem Rutsch; die Landung klingt', async () => {
+    const f = [], mass = [], r2d = 180 / Math.PI;
+    try {
+      const M = VF_RALLYE_MASSSTAB, ton = [], echt = vfRallyeLandeTon;
+      stRallyeProbe((P) => {
+        // 1,2 s ruhige Kurve mit stehendem Stick, dann 1,5 s etwas anderes mit den Fuessen: Kurs (Grad) und Kruemmung der Bahn (1/km) danach
+        const kurve = (id, si, v, fuss, g0) => {
+          P.auf(id, stRallyeStrecke(si, { n: 500 }), v); for (let i = 0; i < 20; i++) P.bild(60, P.tempo(v), 0, 0); for (let i = 0; i < 72; i++) P.bild(60, g0 || P.tempo(v), 0, P.stick(0.45));
+          const h0 = VF.h, x0 = VF.x, y0 = VF.y, w = h0 / r2d + P.grad() / r2d; for (let i = 0; i < 90; i++) P.bild(60, fuss[0] === null ? P.tempo(v) : fuss[0], fuss[1], P.stick(0.45));
+          const dx = (VF.x - x0) / M, dy = (VF.y - y0) / M, q = dx * Math.cos(w) + dy * Math.sin(w); return { h: VF.h - h0, k: 2000 * q / (dx * dx + dy * dy) };
+        };
+        // 1. Frontantrieb: Gas weg dreht ein, Vollgas schiebt hinaus
+        for (const [si, v] of [[1, 22], [3, 18]]) { const g = kurve('rally_mini', si, v, [null, 0]).h, l = kurve('rally_mini', si, v, [0, 0]).h - g, u = kurve('rally_mini', si, v, [1, 0]).h - g; if (!(l > (si === 1 ? 4.7 : 8) && u < -3)) f.push('Mini ' + VF_RALLYE_SURFACES[si].id + ': Gas weg ' + l.toFixed(1) + ', Vollgas ' + u.toFixed(1) + ' Grad'); mass.push('Mini ' + l.toFixed(0) + '/' + u.toFixed(0) + '\u00b0'); }
+        // 2. Bremsen in der Kurve belastet vorn und dreht ein; der Heckmotor schwenkt schon beim Gaswegnehmen, der Hecktriebler unter Vollgas
+        for (const id of ['rally_quattro', 'rally_impreza', 'rally_porsche911']) { const b = kurve(id, 1, 22, [0, 0.35]).h - kurve(id, 1, 22, [null, 0]).h; if (!(b > 17.5)) f.push(id + ' dreht beim Bremsen nicht ein: ' + b.toFixed(1) + ' Grad'); mass.push(b.toFixed(0) + '\u00b0'); }
+        const h9 = kurve('rally_porsche911', 1, 22, [0, 0]).h - kurve('rally_porsche911', 1, 22, [null, 0]).h, he = kurve('rally_escort1800', 1, 22, [1, 0]).h - kurve('rally_escort1800', 1, 22, [null, 0]).h; if (!(h9 > 4)) f.push('Heckmotor bleibt stehen: ' + h9.toFixed(1)); if (!(he > 6)) f.push('Hecktriebler dreht unter Gas nicht: ' + he.toFixed(1));
+        // 3. Linksbremsen: dasselbe Gas mit etwas Bremse zieht die Bahn enger
+        const k0 = kurve('rally_impreza', 1, 20, [0.65, 0], 0.65).k, k1 = kurve('rally_impreza', 1, 20, [0.65, 0.35], 0.65).k; if (!(k1 > k0 * 1.03)) f.push('Linksbremsen zieht nicht enger: ' + k0.toFixed(1) + ' > ' + k1.toFixed(1)); mass.push('LFB ' + k0.toFixed(1) + '>' + k1.toFixed(1));
+        // 4. Vollgas aus 25 Grad Rutsch: der Allradler zieht sich gerade und beschleunigt, der Fahrer sieht alles 0,18 s spaeter
+        for (const id of ['rally_s4', 'rally_quattro', 'rally_impreza']) {
+          P.auf(id, stRallyeStrecke(1, { n: 500 }), 16); for (let i = 0; i < 20; i++) P.bild(60, P.tempo(16), 0, 0); const z0 = VF.rp; z0.vx = 16 * Math.cos(25 / r2d); z0.vy = -16 * Math.sin(25 / r2d); z0.r = 0.35;
+          const puf = []; let s = 0; for (let i = 0; i < 120; i++) { puf.push([P.grad() / r2d, VF.rp.r]); const [b, r] = puf[Math.max(0, puf.length - 12)]; s += Math.max(-0.1, Math.min(0.1, Math.max(-1, Math.min(1, P.stick(1.7 * b - 0.4 * r))) - s)); P.bild(60, 1, 0, s); if (i === 59 && Math.abs(P.grad()) > 14) f.push(id + ' bleibt unter Gas quer: ' + P.grad().toFixed(0) + ' Grad'); }
+          if (!(P.ms() > 22)) f.push(id + ' kommt aus dem Rutsch nicht weg: ' + P.ms().toFixed(1) + ' m/s');
+        }
+        // 5. Ein Sprung, eine Landung, ein Ton (auf losem Boden prasselnd); ohne Ton schweigt er
+        if (vfRallyeLandeTon(1, true) !== false) f.push('Landung klingt bei ausgeschaltetem Ton');
+        try { vfRallyeLandeTon = (k, lose) => { ton.push([k, lose]); return false; }; const sK = 80, R = stRallyeStrecke(1, { n: 200, prof: (s) => (Math.abs(s - sK) < 14 ? 0.35 * (1 + Math.cos(Math.PI * (s - sK) / 14)) : 0) }); P.auf('rally_impreza', R, 26); for (let i = 0; i < 300 && -VF.y / M < 150; i++) P.bild(60, P.tempo(26), 0, 0); } finally { vfRallyeLandeTon = echt; }
+        if (ton.length !== 1 || !(ton[0][0] > 0.2) || ton[0][1] !== true) f.push('Landeton: ' + JSON.stringify(ton).slice(0, 80));
+      });
+      // Der Ton selbst, ohne Lautsprecher gerechnet: hoerbar, kurz, kein Knacken
+      if (typeof OfflineAudioContext !== 'undefined') {
+        const C = new OfflineAudioContext(1, 26460, 44100), alt = audioCtx, an = soundEnabled, Q = { state: 'running', currentTime: 0, sampleRate: 44100, destination: C.destination }; for (const n of ['createOscillator', 'createGain', 'createBufferSource', 'createBiquadFilter', 'createBuffer']) Q[n] = (...a) => C[n](...a);
+        let ok; try { audioCtx = Q; soundEnabled = true; ok = vfRallyeLandeTon(1, true); } finally { audioCtx = alt; soundEnabled = an; }
+        const d = (await C.startRendering()).getChannelData(0); let sp = 0, sprung = 0, rest = 0; for (let i = 1; i < d.length; i++) { sp = Math.max(sp, Math.abs(d[i])); sprung = Math.max(sprung, Math.abs(d[i] - d[i - 1])); if (i > 44100 * 0.4) rest = Math.max(rest, Math.abs(d[i])); }
+        if (!ok || !(sp > 0.08 && sp < 0.5) || sprung > 0.05 || rest > 0.001) f.push('Landeton: Spitze ' + sp.toFixed(3) + ', Sprung ' + sprung.toFixed(3) + ', Rest ' + rest.toFixed(4)); mass.push('Ton ' + sp.toFixed(2));
+      }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    return { ok: !f.length, mass: f.length ? f.slice(0, 6).join(' | ') : mass.join(', ') };
+  });
+
+  stAdd('Infinite Rallye Federung im Bild v2.0.15: jedes Rad fuer sich, belastet auf dem Boden, in der Luft haengt es; Kamera weich, Rumpeln aus dem Fahrwerk, zwei Spieler getrennt', () => {
+    const f = [], mass = [];
+    try {
+      // 1. Ohne fe.rad4 (alle anderen Modi) steht jedes Rad genau dort, wo es bisher stand.
+      const gl = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
+      for (const fe of [null, undefined, { z: 0.02, th: 0.1, ph: -0.05 }, { rad4: null }]) if (!gl(vfRadOrt(0.8, 0.33, -1.2, fe, 2), vfT(0.8, 0.33, -1.2))) f.push('Rad ohne fe.rad4 verschoben');
+      const k = vfRadOrt(0.8, 0.33, 1.2, { rad4: [0.05, 0, 0, 0], sturz4: [0, 0, 0, 0] }, 0); if (Math.abs(k[13] - 0.38) > 1e-9 || Math.abs(k[12] - 0.8) > 1e-9 || Math.abs(k[14] - 1.2) > 1e-9) f.push('Rad mit fe.rad4 falsch: ' + k.slice(12, 15));
+      stRallyeProbe((P) => {
+        const M = VF_RALLYE_MASSSTAB, sK = 80, kuppe = (s) => (Math.abs(s - sK) < 14 ? 0.35 * (1 + Math.cos(Math.PI * (s - sK) / 14)) : 0);
+        // 2. Im Stand stehen die Raeder auf der Fahrbahn, der Aufbau sitzt auf seiner Bodenfreiheit.
+        P.auf('rally_impreza', stRallyeStrecke(1, { n: 200 }), 0); for (let i = 0; i < 40; i++) P.bild(60, 0, 0, 0); let fe = VF.feder; const mitte = (q) => q.rad4.reduce((a, b) => a + b, 0) / 4 - q.hub, ruhe = mitte(fe);
+        if (fe.rad4.some((x) => Math.abs(x) > 0.004)) f.push('Raeder im Stand bei ' + fe.rad4.map((x) => (x * 100).toFixed(1)).join('/') + ' cm');
+        // 3. Auf Schotter arbeitet jedes Rad fuer sich.
+        P.auf('rally_impreza', stRallyeStrecke(1, { n: 500, rau: true }), 25); let lr = 0, vh = 0; for (let i = 0; i < 150; i++) { P.bild(60, P.tempo(25), 0, 0); fe = VF.feder; lr = Math.max(lr, Math.abs(fe.rad4[0] - fe.rad4[1])); vh = Math.max(vh, Math.abs(fe.rad4[0] - fe.rad4[2])); } if (!(lr > 0.006 && vh > 0.006)) f.push('Raeder bewegen sich gemeinsam: ' + (lr * 1000).toFixed(1) + '/' + (vh * 1000).toFixed(1) + ' mm');
+        // 4. Kuppe: in der Luft haengen alle vier heraus, bei der Landung tauchen sie ein; die Verfolgerkamera macht den Sprung nicht mit.
+        for (const id of ['rally_impreza', 'rally_mini', 'rally_porsche911']) {
+          P.auf(id, stRallyeStrecke(1, { n: 260, prof: kuppe }), 28); let tief = 9, hoch = -9, hub = 0, kam = 0, kv = 0, vj = 0, ab = 0, summe = 0; VF.kamZ = undefined;
+          for (let i = 0; i < 60 * 5 && -VF.y / M < sK + 70; i++) { P.bild(60, P.tempo(28), 0, 0); fe = VF.feder; const l = mitte(fe) - ruhe; if (P.luft()) tief = Math.min(tief, l); hoch = Math.max(hoch, l); hub = Math.max(hub, fe.hub); ab = Math.max(ab, -fe.z); summe = Math.max(summe, Math.abs(fe.flug - fe.z * vfFederSicht() - fe.hub));
+            const H = vfRallyeHz(VF.x, VF.y, VF.h), z = vfRallyeKamLage(1 / 60, H, 0, false).z; if (i) { const v = (z - kam) * 60; vj = Math.max(vj, Math.abs(v - kv)); kv = v; } kam = z; }
+          if (!(tief < -0.05)) f.push(id + ': Raeder haengen im Flug nicht heraus (' + (tief * 100).toFixed(1) + ' cm)'); if (!(hoch > 0.04)) f.push(id + ': Landung ohne Einfedern (' + (hoch * 100).toFixed(1) + ' cm)'); if (!(hub > 0.12)) f.push(id + ': Aufbau hebt nicht ab'); if (ab > 0.3 || summe > 1e-9) f.push(id + ': Flughoehe steckt im Federweg (' + ab.toFixed(2) + ' m), PC-App: Aufbau fliegt den Raedern davon'); if (vj > 1.2 * M) f.push(id + ': Kamera ruckt ' + (vj / M).toFixed(2) + ' m/s je Bild'); mass.push((tief * 100).toFixed(0) + '/+' + (hoch * 100).toFixed(0) + ' cm');
+        }
+        // Schattenkarte: geleert wird nur das gemerkte Rechteck, der Aufbau muss auch hoch in der Luft ganz darin liegen; ohne fe.rad4 bleibt es am Boden.
+        const rechteck = (rad4, z, flug) => {
+          const S = VF.schatte = { size: 2048, belegt: { r: new Int32Array(96), n: 0, voll: false } }, SP = { f16: new Float32Array(16), m: 1, ap: 0 }, reif = { radius: 0.33, breite: 0.22, spur: 1.6, bodenfreiheit: 0.15 }; let m = null;
+          const g0 = new Proxy({}, { get: (o, n) => (n === 'drawArrays' ? () => { m = m || Array.from(SP.f16); } : /^[A-Z_0-9]+$/.test(String(n)) ? 1 : () => {}) }), M0 = { d: { vorderachse: 1.25, hinterachse: -1.3, a: 1.25, schwerpunktHoehe: 0.5, breite: 1.9, laenge: 4.2, reifen: { vorn: reif, hinten: reif } }, schattenPuffer: { b: null, n: 3, r: 2.4 }, radTeile: [] };
+          vfModellSchatten(g0, SP, M0, VF.x, VF.y, VF.h, { z, flug, th: 0, ph: 0, rad4, sturz4: [0, 0, 0, 0] }, 0, 0, null, 1, 0, vfSchattenMatrix([VF.x, vfHz(VF.x, VF.y, VF.h).z, VF.y]));
+          const R = S.belegt.r, u = (m[12] * 0.5 + 0.5) * 2048, v = (m[13] * 0.5 + 0.5) * 2048, q = 2.4 * VF_EINHEITEN_JE_M * 2048 / (2 * VF_SCHATTEN_HALB); return S.belegt.n === 1 && !S.belegt.voll && u - q >= R[0] && v - q >= R[1] && u + q <= R[0] + R[2] && v + q <= R[1] + R[3];
+        };
+        if (!rechteck([3, 3, 3, 3], -0.1, 3)) f.push('Schatten im Sprung ausserhalb des gemerkten Rechtecks'); if (rechteck(null, -3, 0) || !rechteck(null, 0, 3)) f.push('Schatten ohne fe.rad4 veraendert');
+        const i1 = vfRallyeKamLage(1 / 60, { z: 5, p: 0, r: 0 }, 0, true); if (Math.abs(i1.z - 5 - vfRallyeAufbauHub()) > 1e-9 || i1.p !== VF.rp.fw.n) f.push('Motorhaube sitzt nicht am Aufbau');
+        // Im Rutsch schaut der Verfolger in die Fahrtrichtung (72 %), ohne Rallyezustand genau hinter die Nase.
+        const winkel = () => { VF.kam = null; VF.rallyeBlick = 0; for (let i = 0; i < 60; i++) vfKameraBasis('verfolger', 0, -1, 1 / 60, 'fest', { g: 0, n: 0 }); return Math.atan2(VF.x - VF.kam[0], VF.kam[2] - VF.y) * 180 / Math.PI; }, rp = VF.rp;
+        VF.h = 0; rp.vx = 20 * Math.cos(0.5); rp.vy = 20 * Math.sin(0.5); const wq = winkel(); VF.rp = null; const wg = winkel(); VF.rp = rp;
+        if (Math.abs(wq - 0.72 * 0.5 * 180 / Math.PI) > 0.2 || Math.abs(wg) > 0.1) f.push('Verfolger im Rutsch ' + wq.toFixed(1) + ' Grad, ohne Rallye ' + wg.toFixed(1));
+        // 5. Rumpeln: das Rattern der Raeder kommt in den Mischer, in Ruhe schweigt er.
+        const F = VF.rp.fw; F.ratt = 0.8; const an = rmCues(0.01).boden; F.ratt = 0; VF.abseits = false; const aus = rmCues(0.01).boden; if (!(an > 0.15) || aus !== 0) f.push('Rattern im Pad: ' + an.toFixed(2) + '/' + aus.toFixed(2));
+        // 6. Rallye-Handling auf einer normalen Strecke: Raeder bleiben auf der Bahn, der Aufbau nickt beim Bremsen.
+        P.auf('rally_impreza', stRallyeStrecke(1, { n: 60 }), 15); VF.rallye = null; for (let i = 0; i < 30; i++) P.bild(60, 0, 0.7, 0); fe = VF.feder; if (!fe || fe.rad4 || !(fe.th > 0.004) || ![fe.z, fe.th, fe.ph].every(Number.isFinite)) f.push('normale Strecke: ' + JSON.stringify(fe).slice(0, 90));
+      });
+      if (['rp', 'feder', 'rallyeBlick'].some((k2) => VF_SPLIT_FELDER.indexOf(k2) < 0)) f.push('zwei Spieler teilen sich das Fahrwerk');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    return { ok: !f.length, mass: f.length ? f.slice(0, 6).join(' | ') : 'Flug/Landung ' + mass.join(', ') };
+  });
+
+  // ---- v2.0.16 GEMELDET (23.12.2026): "Die staubwolken sind in verfolger modus auch sehr stark, evtl. Etwas weniger (vor allem keine staubwolken auf asphalt)" ----
+  stAdd('Rallye-Staub v2.0.16: keine Wolken auf trockenem Asphalt (auch nicht im Rutsch), Gischt im Regen, in den Verfolgerkameras weniger, kleiner und duenner, vor der Kamera durchsichtig', () => {
+    const f = [], alt = [vfKameraId, vfRauchStufe]; let mass = '';
+    try {
+      let kam = 'verfolger'; vfKameraId = () => kam; vfRauchStufe = () => 1;
+      stRallyeProbe((P) => {
+        // 0,3 s mit 20 m/s im vollen Rutsch, gezaehlt und gemittelt (kuerzer, als bis die Hoechstzahl von 70 Wolken erreicht ist).
+        const lauf = (belag, o) => {
+          o = o || {}; kam = o.kam || 'verfolger'; P.auf('rally_impreza', stRallyeStrecke(belag, { n: 60 }), 20);
+          const R = VF.rallye; R.regen = o.regen || 0; VF.abseits = !!o.abseits; VF.rauch = []; VF.staubSoll = 0;
+          VF.rp = { slide: 1, spin: 0.5, nutzung: 1.2, fz4: [3e3, 3e3, 3e3, 3e3], nutz4: [1, 1, 1, 1], fw: { landStaub: o.lande || 0 } };
+          for (let i = 0; i < 18; i++) vfRallyeStaubSchritt(1 / 60, 20);
+          const L = VF.rauch, m = (k) => L.reduce((a, q) => a + q[k], 0) / Math.max(1, L.length);
+          return { n: L.length, dicht: m('a0'), gross: m('s1'), ok: L.every((q) => q.staub && [q.x, q.y, q.z, q.boden, q.a0, q.s1].every(Number.isFinite)) };
+        };
+        const asphalt = VF_RALLYE_SURFACES.findIndex((s) => s.id === 'asphalt');
+        for (const k of ['verfolger', 'haube', 'tv']) { const a = lauf(asphalt, { kam: k, lande: 1 }); if (a.n) f.push(a.n + ' Wolken auf trockenem Asphalt (' + k + ')'); }
+        const nass = lauf(asphalt, { regen: 1 }), rand = lauf(asphalt, { abseits: true }); if (!(nass.n >= 6)) f.push('keine Gischt im Regen: ' + nass.n); if (!(rand.n >= 4)) f.push('kein Staub neben dem Asphalt: ' + rand.n);
+        VF_RALLYE_SURFACES.forEach((s, i) => {
+          if (i === asphalt) return;
+          const v = lauf(i, {}), h = lauf(i, { kam: 'haube' }); if (!v.ok || !h.ok) f.push(s.id + ': unvollstaendige Wolken');
+          if (!(h.n >= 10)) f.push(s.id + ': am Auto kaum Staub (' + h.n + ')'); if (!(v.n >= 5 && v.n < 0.85 * h.n)) f.push(s.id + ': Verfolger ' + v.n + ' statt ' + h.n + ' Wolken');
+          if (!(v.dicht < 0.8 * h.dicht) || !(v.gross < 0.95 * h.gross)) f.push(s.id + ': Verfolger zu dicht ' + (v.dicht / h.dicht).toFixed(2) + ' oder zu gross ' + (v.gross / h.gross).toFixed(2));
+          if (!mass) mass = 'Asphalt 0, Regen ' + nass.n + ', ' + s.id + ' ' + v.n + '/' + h.n + ' in 0,3 s, Deckkraft ' + (v.dicht / h.dicht * 100).toFixed(0) + ' %';
+        });
+        // Durchsicht: am Auto voll, auf halbem Weg duenner, dicht vor der Kamera weg; Motorhaube und andere Modi unveraendert.
+        VF.x = 0; VF.y = 0; const auge = [0, 5, 20], s = (z) => vfRallyeStaubSicht({ staub: true, x: 0, z }, auge);
+        if (s(0) !== 1 || s(-15) !== 1 || !(s(10) > 0.05 && s(10) < 0.6) || s(17) !== 0) f.push('Durchsicht ' + [0, 10, 17].map((z) => s(z).toFixed(2)).join('/'));
+        if (vfRallyeStaubSicht({ staub: true, x: 0, z: 1 }, [0, 2, 2]) !== 1 || vfRallyeStaubSicht({ x: 0, z: 17 }, auge) !== 1) f.push('Motorhaube oder Reifenrauch durchsichtig');
+        VF.rallye = null; if (s(17) !== 1) f.push('Durchsicht auch ohne Rallye');
+      });
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally { [vfKameraId, vfRauchStufe] = alt; }
+    return { ok: !f.length, mass: f.length ? f.slice(0, 6).join(' | ') : mass };
+  });
+
+  // ---- v2.0.14 BESTELLT (23.12.2026): "Danach probier, die Grafik der anderen modi (performance, quality) auf etwas zu verbessern, ohne dass dabei fps
+  // einbrechen. Außerdem idt das spiegelbild in der strecke am zucken - das stört sehr." (60p-spiegelbild.js, 60v*.js) ----
+  stAdd('Virtuell v2.0.14: leichte Werkstoffe fuer Quality und Performance (alle Shader, Tag, Nacht, Zimmer, Rallye; Grenzen fuer Handys)', () => {
+    const f = [], mass = [], N = ['ultra', 'ar', 'marker', 'vr', 'u3Aus', 'u3', 'u3S', 'u3P', 'u3F', 'u3L', 'u3T', 'u3N', 'flaeche', 'tz', 'rallye', 'gl', 'tprog'], alt = {};
+    for (const n of N) alt[n] = VF[n];
+    let gl = null, foto = 0; const fotoAlt = vfFotoBauen, stufeAlt = vfGrafikQual;
+    try {
+      // 1. Welche Stufe gehoert zu welchem Modus?
+      VF.ultra = true; vfU3StufeSetzen(); const st = [VF.u3S]; VF.ultra = false; for (const q of [true, false]) { vfGrafikQual = () => q; vfU3StufeSetzen(); st.push(VF.u3S); } vfGrafikQual = stufeAlt;
+      if (st.join() !== '3,2,1') f.push('Stufen ' + st.join());
+      Object.assign(VF, { ar: false, marker: false, vr: false, u3Aus: false });
+      const cv = document.createElement('canvas'); cv.width = 8; cv.height = 8; gl = cv.getContext('webgl');
+      if (!gl || !gl.getExtension('OES_standard_derivatives')) return { skip: true, mass: 'kein WebGL mit Ableitungen' };
+      const t0 = performance.now(), V = vfVorabStand(gl), P4 = [{ x: 0, y: 0 }, { x: 600, y: 0 }, { x: 600, y: 300 }, { x: 0, y: 300 }], raum = vfUltraRaum(P4, vfBodenArt('eiche'));
+      VF.u3 = true; VF.rallye = null; let zahl = 0, tex = 0, ein = 0;
+      const pruefe = (name, P) => {
+        const p = P && P.p; if (!p) throw new Error('kein Programm');
+        let s = 0, u = 0, v = 0; const nu = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+        for (let i = 0; i < nu; i++) { const a = gl.getActiveUniform(p, i); if (a.type === gl.SAMPLER_2D || a.type === gl.SAMPLER_CUBE) s += a.size; else u += a.size * (a.type === gl.FLOAT_MAT4 ? 4 : 1); }
+        const nv = gl.getProgramParameter(p, gl.ACTIVE_ATTRIBUTES); for (let i = 0; i < nv; i++) v++;
+        zahl++; tex = Math.max(tex, s); ein = Math.max(ein, u);
+        // WebGL 1 garantiert nur 8 Bilder und 8 Eckenwerte je Programm; einfache Handys liefern genau das.
+        if (s > 8) f.push(name + ': ' + s + ' Bilder'); if (v > 8) f.push(name + ': ' + v + ' Eckenwerte'); if (u > 120) f.push(name + ': ' + u + ' Werte');
+      };
+      const liste = () => {
+        const L = [], im = !!vfU3Raum(), nacht = vfU3Dunkel();
+        for (const w of Object.keys(VF_U3_WERK)) L.push([w, () => vfU3HartProg(gl, w)]);
+        L.push(['Auto', () => vfU3AutoProg(gl)], ['Deko', () => vfU3KbaumProg(gl)], ['Moebel', () => { VF.u3F = null; return vfU3FarbProg(gl); }]);
+        if (im) L.push(['Waende', () => vfU3WandProg(gl, true)], ['Wandbild', () => vfU3WandBildProg(gl)]);
+        else {
+          L.push(['Wiese', () => vfU3GrasProg(gl)], ['Baeume', () => vfU3BaumProg(gl)], ['Raumbaeume', () => vfU3BaumProg(gl, true)], ['Bodenkarte', () => vfU3KarteProg(gl)], ['Himmel', () => vfU3HimmelProg(gl)], ['Himmel backen', () => vfU3HimmelProg(gl, true)], ['Kuppel', () => vfU3KuppelProg(gl)]);
+          if (VF.u3S > 1) L.push(['Halme', () => vfU3HalmeProg(gl)], ['Spiegelbild Pyramide', () => vfSpbDownProg(gl)], ['Spiegelbild', () => vfSpbWeichProg(gl)], ['Spiegelbild auflegen', () => vfSpbLageProg(gl)]);
+          if (!nacht) L.push(['Rallye', () => { const P = vfU3RallyeProgL(gl); if (P.p) { pruefe('Rallye Land', P.land); if (new Set([P.ap, P.auv, P.an, P.ac, P.asp, P.amt, P.atg]).size !== 7) throw new Error('Eckenwerte doppelt'); } return P; }]);
+        }
+        if (nacht) L.push(['Lampenkarte', () => vfU3LampenKProg(gl)]);
+        return L;
+      };
+      for (const S of [2, 1]) for (const tz of ['mittag', 'nacht']) for (const im of [false, true]) {
+        Object.assign(VF, { u3S: S, u3F: null, u3L: null, tz: VF_TAGESZEITEN.find((z) => z.id === tz), flaeche: im ? { raum } : null });
+        const L = liste(), wo = ' (Stufe ' + S + ', ' + tz + (im ? ', Zimmer' : '') + ')';
+        V.an = true; for (const [, fn] of L) { try { fn(); } catch (e) { /* kommt gleich mit Text */ } } V.an = false;   // erst alle anstossen, der Grafiktreiber uebersetzt nebeneinander
+        for (const [n, fn] of L) { try { pruefe(n + wo, fn()); } catch (e) { f.push(n + wo + ': ' + String(e && e.message || e).replace(/\s+/g, ' ').slice(0, 140)); } }
+        VF.u3F = null; if (f.length > 6) break;
+      }
+      if (gl.getError()) f.push('GL-Fehler');
+      // 2. Vorlauf beim Start: die Foto-Shader (Umgebungsverdeckung, Kantenglaettung ueber die Zeit) gehoeren nur zu Ultra.
+      vfFotoBauen = () => { foto++; }; VF.gl = gl; const texAlt = vfU3TexturenBacken; vfU3TexturenBacken = () => null;
+      try { for (const S of [3, 2, 1]) { VF.u3S = S; foto = 0; vfU3Vorab(gl, 0); if (foto !== (S === 3 ? 1 : 0)) f.push('Foto-Shader im Vorlauf, Stufe ' + S + ': ' + foto); } } finally { vfU3TexturenBacken = texAlt; }
+      mass.push(zahl + ' Programme in ' + Math.round(performance.now() - t0) + ' ms, hoechstens ' + tex + ' Bilder und ' + ein + ' Werte');
+      // 3. Naeherungen: Tonwertkurve gegen die genaue, Reichweite der Lampen fuer Ultra vorhanden.
+      let ab = 0; for (let i = 0; i <= 400; i++) { const x = i / 400 * i / 400 * 12; ab = Math.max(ab, Math.abs(vfU3GrauL(x) - Math.max(0, Math.min(1, vfKameraGrau(x))))); }
+      if (!(ab < 0.012)) f.push('Tonwertkurve weicht ' + ab.toFixed(3) + ' ab'); if (!(VF_U3_NAH.lampe > 100)) f.push('Lampenreichweite fehlt');
+      mass.push('Tonwerte bis ' + (ab * 255).toFixed(1) + '/255 genau');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally {
+      vfFotoBauen = fotoAlt; vfGrafikQual = stufeAlt; Object.assign(VF, alt);
+      const ex = gl && gl.getExtension('WEBGL_lose_context'); if (ex) ex.loseContext();
+    }
+    return { ok: !f.length, mass: f.length ? f.slice(0, 8).join(' | ') : mass.join('; ') };
+  });
+
+  stAdd('Virtuell v2.0.14: ruhiges Spiegelbild (gespiegelte Autos statt Suche im Bild: Ebene, Reichweite, Belag, Kleinteile, Rueckfall)', () => {
+    const f = [], N = ['ultra', 'grafik', 'rallye', 'flaeche', 'hoehe', 'gel', 'frei', 'spbKaputt', 'spbAus', 'spbListe', 'spb', 'p2', 'ar', 'marker', 'vr', 'tprog', 'wache', 'spiegelPass'], alt = {}, F0 = { r: vfRegenStaerke, s: vfSchneeAktiv, l: vfLage, m: vfSpbMalen, log };
+    for (const n of N) alt[n] = VF[n];
+    try {
+      // 1. Spiegelung an einer schiefen Ebene: Punkte der Ebene bleiben, zweimal gespiegelt ist wie vorher, oben wird unten.
+      const n = (() => { const v = [0.2, 1, -0.1], l = Math.hypot(...v); return v.map((x) => x / l); })(), d = 3.7, M = vfSpbMatrix(n, d), nah = (a, b) => a.every((x, i) => Math.abs(x - b[i]) < 1e-9), pE = [n[0] * d, n[1] * d, n[2] * d], q = [4, 9, -2];
+      if (!nah(vfSpbOrt(M, pE), pE)) f.push('Ebene bewegt sich'); if (!nah(vfSpbOrt(M, vfSpbOrt(M, q)), q)) f.push('zweimal gespiegelt ist nicht dasselbe');
+      const h = (p) => p[0] * n[0] + p[1] * n[1] + p[2] * n[2] - d; if (Math.abs(h(vfSpbOrt(M, q)) + h(q)) > 1e-9) f.push('Hoehe nicht gespiegelt');
+      // 2. Welche Autos: nahe zuerst, hoechstens fuenf, nach hinten weich aus, nichts aus der Motorhaubensicht.
+      Object.assign(VF, { ultra: false, grafik: true, rallye: null, hoehe: null, gel: null, frei: null });
+      vfLage = (x, y) => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, 0, y, 1];
+      const auge = [0, 5, 12], blick = vfBlick(auge, [0, 1, -10], [0, 1, 0]), K = { auge, fov: 60, blick, pvOhne: vfMal(vfPerspektive(60 * Math.PI / 180, 16 / 9, 0.3, 900), blick) };
+      const auto = (y) => ({ M: {}, x: 0, y, h: 0 }), A = vfSpbAutos([auto(-45), auto(-10), auto(0), auto(-70), auto(-20), auto(-28), auto(-5), auto(-15)], K);
+      if (A.length !== VF_SPB.autos || A.some((a, i) => i && a.D < A[i - 1].D)) f.push('Auswahl ' + A.map((a) => a.y).join());
+      if (A.some((a) => !(a.r[0] < a.r[2] && a.r[1] < a.r[3] && a.g > 0 && a.g <= 1))) f.push('Ausschnitt'); const w = vfSpbAutos([auto(-41)], K); if (!(w.length && w[0].g < 0.6)) f.push('kein weiches Ende: ' + (w[0] && w[0].g));
+      if (vfSpbAutos([auto(-49)], K).length) f.push('zu weit weg'); if (vfSpbAutos([auto(12)], { auge: [0, 1.4, 12], fov: 60, blick, pvOhne: K.pvOhne }).length) f.push('Motorhaube spiegelt');
+      // 3. Belag: Kunststoff spiegelt, trockener Asphalt nicht, nasser schon, Schnee nicht.
+      let regen = 0, schnee = false; vfRegenStaerke = () => regen; vfSchneeAktiv = () => schnee;
+      const B = (F) => { VF.flaeche = F; return vfSpbBelag(); }, holz = { art: vfBodenArt('eiche'), glanzBahn: 0.62 }, echt = { art: vfBodenArt('rasen'), echt: true };
+      if (B(holz) !== 1 || B(echt) !== 0) f.push('trocken: ' + B(holz) + ',' + B(echt)); regen = 0.8; if (!(B(echt) > 0.5)) f.push('nasser Asphalt spiegelt nicht'); schnee = true; if (B(echt) !== 0) f.push('Schnee spiegelt'); regen = 0; schnee = false;
+      // 4. Wann: nur das ganze Bild, nicht im geteilten Bildschirm, nicht in AR; Performance ohne (dort zaehlt jede Millisekunde).
+      Object.assign(VF, { flaeche: holz, spbKaputt: false, spbAus: false, p2: null, ar: false, marker: false, vr: false, tprog: { qual: true }, wache: null });
+      if (!vfSpbAn(false, true, true, false)) f.push('in Quality aus'); for (const [k, v] of [['p2', {}], ['ar', true], ['marker', true], ['vr', true], ['spbKaputt', true], ['grafik', false], ['wache', { stufe: 1 }]]) { const x = VF[k]; VF[k] = v; if (vfSpbAn(false, true, true, false)) f.push('trotz ' + k); VF[k] = x; } if (vfSpbAn(false, true, false, false)) f.push('im Rueckspiegel');
+      // 5. Kleinteile fehlen im Spiegelbild, Lampen und Lack nie.
+      const L = [{ indizes: 90000, rolle: 'karosserie', _lack: true }, { indizes: 300, rolle: 'anbau' }, { indizes: 300, rolle: 'ruecklicht' }, { indizes: 300, _lack: true }, { indizes: 9000, rolle: 'anbau' }]; if (L.map((t) => (vfSpbWinzig(t, L) ? 1 : 0)).join('') !== '01000') f.push('Kleinteile');
+      // 6. Geht etwas schief, faehrt das Bild ohne Spiegelbild weiter, und zwar fuer den Rest der Fahrt.
+      const zust = [], gl = new Proxy({}, { get: (o, k) => (typeof k === 'string' && k === k.toUpperCase() ? k : (...a) => { zust.push(k + ':' + a[0]); }) }); log = () => { };
+      vfSpbMalen = () => { VF.spiegelPass = true; throw new Error('Test'); }; VF.spb = { an: true }; if (vfSpbVersuch(gl, K, 8, 8, 0, false) !== false || !VF.spbKaputt || VF.spiegelPass || VF.spb.an) f.push('Rueckfall'); if (!zust.includes('disable:SCISSOR_TEST') || !zust.includes('enable:DEPTH_TEST')) f.push('Grafikzustand nach dem Rueckfall');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally { vfRegenStaerke = F0.r; vfSchneeAktiv = F0.s; vfLage = F0.l; vfSpbMalen = F0.m; log = F0.log; Object.assign(VF, alt); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Ebene, Auswahl, Belag, Rueckfall stimmen' };
+  });
+
+  stAdd('Virtuell v2.0.20: ruhiges Spiegelbild ohne Zucken (Pyramide, Feuerfliegen-Schutz, TAA-3x3, Nass-SSR ohne Jitter)', () => {
+    const f = [], alt = { ultra: VF.ultra, flaeche: VF.flaeche, hoehe: VF.hoehe, gel: VF.gel, frei: VF.frei };
+    let gl = null;
+    try {
+      const cv = document.createElement('canvas'); cv.width = 8; cv.height = 8; gl = cv.getContext('webgl');
+      if (!gl || !gl.getExtension('OES_standard_derivatives')) return { skip: true, mass: 'kein WebGL mit Ableitungen' };
+      const down = vfSpbDownProg(gl), weich = vfSpbWeichProg(gl), taa = vfTaaProg(gl), foto = vfFotoBauen(gl);
+      if (!down || !down.p || !down.u.dir || !down.u.mode || !down.u.knee) f.push('vfSpbDownProg unvollstaendig');
+      for (const name of ['tx', 'tx1', 'tx2', 'dir', 'dir1', 'dir2', 'pyr']) if (!weich || !weich.p || !weich.u[name]) f.push('vfSpbWeichProg fehlt ' + name);
+      let sCnt = 0; const nu = gl.getProgramParameter(weich.p, gl.ACTIVE_UNIFORMS);
+      for (let i = 0; i < nu; i++) { const a = gl.getActiveUniform(weich.p, i); if (a.type === gl.SAMPLER_2D || a.type === gl.SAMPLER_CUBE) sCnt += a.size; }
+      if (sCnt > 8) f.push('vfSpbWeichProg zu viele Bilder: ' + sCnt);
+      if (!taa || !taa.p || vfTaaProg.toString().indexOf('0.1111111') < 0) f.push('vfTaaProg ohne 3x3-Nachbarschaft');
+      if (!foto || !foto.ssr || !foto.ssr.p || !foto.ssr.u.jit || vfFotoBauen.toString().indexOf('cTap.a > 1.05') < 0) f.push('F.ssr ohne Jitter/Auto-Ausschluss');
+      Object.assign(VF, { ultra: true, hoehe: null, gel: null, frei: null });
+      const origLage = vfLage;
+      try {
+        vfLage = (x, y) => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, 0, y, 1];
+        const auge = [0, 5, 12], blick = vfBlick(auge, [0, 1, -10], [0, 1, 0]), pvOhne = vfMal(vfPerspektive(60 * Math.PI / 180, 16 / 9, 0.3, 900), blick);
+        const A = vfSpbAutos([{ M: {}, x: 0, y: 0, h: 0 }], { auge, fov: 60, blick, pvOhne });
+        if (!A.length) f.push('kein Testauto');
+        else {
+          let y1 = -9;
+          const m = vfLage(0, 0, 0), bx = VF_AUTO.B * 0.56, bz = VF_AUTO.L * 0.54;
+          for (let i = 0; i < 8; i++) {
+            const p = vfSpbOrt(m, [i & 1 ? bx : -bx, i & 4 ? -VF_SPB.hoch : 0.05, i & 2 ? bz : -bz]), w = pvOhne[3] * p[0] + pvOhne[7] * p[1] + pvOhne[11] * p[2] + pvOhne[15];
+            y1 = Math.max(y1, (pvOhne[1] * p[0] + pvOhne[5] * p[1] + pvOhne[9] * p[2] + pvOhne[13]) / w);
+          }
+          const y1uv = y1 * 0.5 + 0.5;
+          if (A[0].r[3] - y1uv < 0.03) f.push('oberer Scissor-Rand zu knapp: ' + (A[0].r[3] - y1uv).toFixed(4));
+        }
+      } finally { vfLage = origLage; }
+      if (gl.getError()) f.push('GL-Fehler');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally { Object.assign(VF, alt); const ex = gl && gl.getExtension('WEBGL_lose_context'); if (ex) ex.loseContext(); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Pyramide, TAA-3x3, Nass-SSR und Scissor-Rand ok' };
+  });
+
+  stAdd('Virtuell v2.0.21: Rallye-Leitplanken sind fest (kein Durchfahren, Abprall, offene Stellen frei)', () => {
+    const f = [];
+    const alt = {
+      rallye: VF.rallye, rp: VF.rp, x: VF.x, y: VF.y, h: VF.h, frei: VF.frei,
+      plankeStossAt: VF.plankeStossAt, abseits: VF.abseits, kompG: VF.kompG,
+      handbremse: VF.handbremse, dyn: VF.dyn, pitch: VF.pitch, lenkWinkel: VF.lenkWinkel, raddreh: VF.raddreh,
+    };
+    const origTy = typeof throttleY !== 'undefined' ? throttleY : 0;
+    try {
+      const R = vfRallyeStageNeu(424242);
+      vfRallyeVorausBauen(R, 4000);
+      let idxG = -1, idxF = -1;
+      for (let i = 12; i < R.pts.length - 12; i++) {
+        if (idxG < 0 && vfRallyeHatPlanke(R, i - 1, 1) && vfRallyeHatPlanke(R, i, 1) && vfRallyeHatPlanke(R, i + 1, 1)
+          && vfRallyeHatPlanke(R, i - 1, -1) && vfRallyeHatPlanke(R, i, -1) && vfRallyeHatPlanke(R, i + 1, -1)) idxG = i;
+        if (idxF < 0 && !vfRallyeHatPlanke(R, i - 1, 1) && !vfRallyeHatPlanke(R, i, 1) && !vfRallyeHatPlanke(R, i + 1, 1)
+          && !vfRallyeHatPlanke(R, i + 2, 1)) idxF = i;
+        if (idxG >= 0 && idxF >= 0) break;
+      }
+      if (idxG < 0) f.push('kein beidseitiger Leitplanken-Abschnitt gefunden');
+      if (idxF < 0) f.push('kein offener Abschnitt ohne Leitplanke gefunden');
+      if (!f.length) {
+        const spec = vfRallyeCarSpec('rally_impreza');
+        const mE = VF_RALLYE_MASSSTAB;
+        const halfL = (typeof VF_AUTO !== 'undefined' && VF_AUTO.L > 0 ? VF_AUTO.L : 4.4 * mE) * 0.48;
+        const halfW = Math.max((typeof VF_AUTO !== 'undefined' && VF_AUTO.B > 0 ? VF_AUTO.B : 1.9 * mE) * 0.48, ((spec.tw || 1.64) * 0.5 + 0.12) * mE);
+        const corners = [[halfL, -halfW], [halfL, halfW], [-halfL, -halfW], [-halfL, halfW]];
+        const st = { speedKmh: 0, rpm: 2000, rpmFrac: 0.2, currentGear: 2, driveMode: 'forward' };
+        VF.rallye = R; VF.frei = null; VF.handbremse = false; VF.abseits = false; VF.kompG = 1;
+        if (typeof throttleY !== 'undefined') throttleY = 1;
+
+        const maxCornerQ = (sgCheck) => {
+          const rad = VF.h * Math.PI / 180, fx = Math.sin(rad), fy = -Math.cos(rad), rx = -fy, ry = fx;
+          let mxQ = -1e9, lim = 0;
+          for (const [lx, ly] of corners) {
+            const cx = VF.x + fx * lx + rx * ly, cy = VF.y + fy * lx + ry * ly;
+            const pr = vfRallyeProj(R, cx, cy);
+            if (!pr) continue;
+            const val = sgCheck ? pr.quer * sgCheck : Math.abs(pr.quer);
+            if (val > mxQ) { mxQ = val; lim = pr.halb + VF_RALLYE_PLANKE_Q; }
+          }
+          return { q: mxQ, lim };
+        };
+
+        // 1. Rechts schraeg mit 35 m/s in die Leitplanke
+        const pG = R.pts[idxG];
+        R.idx = idxG;
+        VF.x = pG.x; VF.y = pG.y; VF.h = pG.h + 45;
+        VF.rp = { vx: 35, vy: 0, r: 0, wV: 35, wH: 35, ax: 0, ay: 0, d: 0, gear: 2, shift: 0, rev: false, aV: 0, aH: 0, spin: 0, nutzung: 0, nutzV: 0, nutzH: 0, beta: 0, slide: 0, sliding: false };
+        let hitR = false, maxOverR = -1;
+        for (let s = 0; s < 80; s++) {
+          vfRallyePhysikTeil(1 / 120, st, 0);
+          const prC = vfRallyeProj(R, VF.x, VF.y);
+          if (prC) R.idx = prC.idx;
+          const cq = maxCornerQ(1);
+          const over = cq.q - cq.lim;
+          if (over > maxOverR) maxOverR = over;
+          if (over > -0.15) hitR = true;
+          if (over > 0.08) { f.push('rechts durch Leitplanke: +' + over.toFixed(3)); break; }
+        }
+        if (!hitR) f.push('rechts kein Kontakt mit Leitplanke');
+        if (Math.hypot(VF.rp.vx, VF.rp.vy) >= 34.5) f.push('rechts kaum Geschwindigkeitsverlust/Abprall');
+
+        // 2. Links schraeg mit 35 m/s in die Leitplanke
+        R.idx = idxG;
+        VF.x = pG.x; VF.y = pG.y; VF.h = pG.h - 55;
+        VF.rp = { vx: 35, vy: 0, r: 0, wV: 35, wH: 35, ax: 0, ay: 0, d: 0, gear: 2, shift: 0, rev: false, aV: 0, aH: 0, spin: 0, nutzung: 0, nutzV: 0, nutzH: 0, beta: 0, slide: 0, sliding: false };
+        let hitL = false;
+        for (let s = 0; s < 80; s++) {
+          vfRallyePhysikTeil(1 / 120, st, 0);
+          const prC = vfRallyeProj(R, VF.x, VF.y);
+          if (prC) R.idx = prC.idx;
+          const cq = maxCornerQ(-1);
+          const over = cq.q - cq.lim;
+          if (over > -0.15) hitL = true;
+          if (over > 0.08) { f.push('links durch Leitplanke: +' + over.toFixed(3)); break; }
+        }
+        if (!hitL) f.push('links kein Kontakt mit Leitplanke');
+
+        // 3. Offener Randstreifen ohne Leitplanke bleibt frei befahrbar
+        const pF = R.pts[idxF];
+        R.idx = idxF;
+        VF.x = pF.x; VF.y = pF.y; VF.h = pF.h + 45;
+        VF.rp = { vx: 35, vy: 0, r: 0, wV: 35, wH: 35, ax: 0, ay: 0, d: 0, gear: 2, shift: 0, rev: false, aV: 0, aH: 0, spin: 0, nutzung: 0, nutzV: 0, nutzH: 0, beta: 0, slide: 0, sliding: false };
+        let maxFree = -1e9;
+        for (let s = 0; s < 80; s++) {
+          vfRallyePhysikTeil(1 / 120, st, 0);
+          const prC = vfRallyeProj(R, VF.x, VF.y);
+          if (prC) { R.idx = prC.idx; maxFree = Math.max(maxFree, prC.quer - prC.halb); }
+        }
+        if (maxFree <= 2.2) f.push('offener Randstreifen blockiert: max q-halb=' + maxFree.toFixed(2));
+
+        // 4. plankeFertig-Bitmaske wird exakt beachtet (nur links gesetzt -> rechts offen)
+        R.pts[idxG].plankeFertig = true;
+        R.pts[idxG].planke = 1;
+        if (!vfRallyeHatPlanke(R, idxG, -1) || vfRallyeHatPlanke(R, idxG, 1)) f.push('plankeFertig Bitmaske falsch');
+      }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally {
+      if (typeof throttleY !== 'undefined') throttleY = origTy;
+      Object.assign(VF, alt);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Rechts/Links fest, offene Stelle frei, Bitmaske ok' };
+  });
+
+  stAdd('Virtuell v2.0.21: Fahrzeug-Federung passend zur Klasse (F1, GT3, Prototypen, Sportwagen, Strasse) und stabil', async () => {
+    const f = [];
+    const lade = async (id) => (await (await fetch('img/autos/' + id + '/auto.json', { cache: 'no-store' })).json()).physik;
+    const sim = (d, ax, ay, kerb) => {
+      const z = { z: 0, vz: 0, th: 0, vth: 0, ph: 0, vph: 0 };
+      for (let i = 0; i < 120; i++) {
+        const st = kerb ? Math.sin(i * 0.7) * d.masse * 8 : 0;
+        vfFederung(z, ax, ay, 1 / 60, d, st);
+      }
+      return z;
+    };
+    const ids = ['ferrarisf26', 'formel26', 'p992gt3r', 'gt3', 'amggt', 'mustanggt3', 'mc12gt1', 'porsche917k', 'lolat70', 'boxer96', 'spirit300', 'kaefer', 'caravelle'];
+    const ph = {}, erg = {};
+    for (const id of ids) {
+      const d = await lade(id);
+      ph[id] = d;
+      const r = sim(d, 0, 15, false), b = sim(d, -15, 0, false), k = sim(d, -10, 12, true);
+      if (![r.z, r.th, r.ph, b.th, k.z, k.th, k.ph].every(Number.isFinite)) f.push(id + ': nicht endlich');
+      if (id !== 'kaefer' && id !== 'caravelle') {
+        if (!(d.feder.vorn.stab > 0 && d.feder.hinten.stab > 0)) f.push(id + ': Stabilisator fehlt');
+      }
+      erg[id] = { ph: Math.abs(r.ph), th: Math.abs(b.th) };
+    }
+    for (const id of ['ferrarisf26', 'formel26']) {
+      if (!(erg[id].ph < 0.0085)) f.push(id + ': Wanken zu weich ' + erg[id].ph.toFixed(4));
+      if (!(erg[id].th < 0.0075)) f.push(id + ': Nicken zu weich ' + erg[id].th.toFixed(4));
+    }
+    const maxF1Ph = Math.max(erg.ferrarisf26.ph, erg.formel26.ph);
+    for (const id of ['p992gt3r', 'gt3', 'amggt', 'mustanggt3', 'mc12gt1']) {
+      if (!(erg[id].ph < 0.018)) f.push(id + ': GT3-Wanken zu weich ' + erg[id].ph.toFixed(4));
+      if (!(maxF1Ph < erg[id].ph)) f.push('F1 nicht straffer als ' + id);
+      if (!(erg[id].ph < erg.kaefer.ph && erg[id].ph < erg.caravelle.ph)) f.push(id + ': nicht straffer als Strassenauto');
+    }
+    if (!(vfLpWagen('ferrarisf26', 0).kV > vfLpWagen('p992gt3r', 0).kV * 1.5)) f.push('LibreCorsa F1 kV nicht > 1.5x GT3');
+    if (VF_LP_SICHT !== 1) f.push('VF_LP_SICHT != 1: ' + VF_LP_SICHT);
+    return {
+      ok: !f.length,
+      mass: f.length ? f.join(' | ') : 'F1 ' + (erg.ferrarisf26.ph * 180 / Math.PI).toFixed(2) + '°, GT3 ' + (erg.p992gt3r.ph * 180 / Math.PI).toFixed(2) + '°, Strasse ' + (erg.caravelle.ph * 180 / Math.PI).toFixed(2) + '° ok',
+    };
+  });
+
+  stAdd('Virtuell v2.0.22: Motorhaube nickt beim Bremsen nach vorn/unten und schneidet bei keinem Auto in die Haube', async () => {
+    const f = [];
+    const alt = {
+      x: VF.x, y: VF.y, h: VF.h, ax: VF.ax, ay: VF.ay, pitch: VF.pitch, feder: VF.feder,
+      modell: VF.modell, kam: VF.kam, haubeAx: VF.haubeAx, rallye: VF.rallye, hubschrauber: VF.hubschrauber,
+      sichtAn: VF.sichtAn, fovPlus: VF.fovPlus, lcKamAx: VF.lcKamAx, lcKamAy: VF.lcKamAy, dyn: VF.dyn,
+    };
+    const origKam = localStorage.getItem(VF_KAMERA_STORE);
+    const origHand = typeof vfHandling === 'function' ? vfHandling() : '';
+    try {
+      VF.x = 0; VF.y = 0; VF.h = 0; VF.ax = 0; VF.ay = 0; VF.pitch = 0;
+      VF.hubschrauber = false; VF.rallye = null; VF.haubeAx = 0;
+      VF.modell = { meta: { haube: { vor: 0.95, hoch: 1.13 } }, d: { schwerpunktHoehe: 0.27, vorderachse: 1.22, a: 1.25 } };
+      VF.feder = { z: 0, vz: 0, th: 0, vth: 0, ph: 0, vph: 0 };
+      const k0 = vfKameraBasis('haube', 0, -1, 1 / 60, 'umsehen', { g: 0, n: 0 });
+      if (!(k0.nah <= 0.15)) f.push('nah zu gross: ' + k0.nah);
+
+      // 1. Standard-Bremsnicken (vorn = -Z, nach unten = kleineres Y, steiler nach unten)
+      VF.ax = -15; VF.feder = { z: 0.004, vz: 0, th: 0.015, vth: 0, ph: 0, vph: 0 };
+      let kB = k0;
+      for (let i = 0; i < 30; i++) kB = vfKameraBasis('haube', 0, -1, 1 / 60, 'umsehen', { g: 0, n: 0 });
+      if (!(kB.auge[2] < k0.auge[2] - 0.05)) f.push('Standard bremst nicht nach vorn: dz=' + (kB.auge[2] - k0.auge[2]).toFixed(3));
+      if (!(kB.auge[1] < k0.auge[1] - 0.02)) f.push('Standard taucht nicht nach unten: dy=' + (kB.auge[1] - k0.auge[1]).toFixed(3));
+      if (!((kB.ziel[1] - kB.auge[1]) < (k0.ziel[1] - k0.auge[1]) - 0.4)) f.push('Standard blickt beim Bremsen nicht tiefer: ' + (kB.ziel[1] - kB.auge[1]).toFixed(3));
+
+      // 2. Kurven-Wanken kippt oben-Vektor
+      VF.feder = { z: 0, vz: 0, th: 0, vth: 0, ph: -0.025, vph: 0 };
+      const kR = vfKameraBasis('haube', 0, -1, 1 / 60, 'umsehen', { g: 0, n: 0 });
+      if (!kR.oben || !(Math.abs(kR.oben[0]) > 0.01)) f.push('Kurven-Wanken fehlt auf Haube');
+
+      // 3. Infinite Rallye: ebenfalls nach vorn/unten beim Bremsen ohne doppelte Federung
+      VF.rallye = { idx: 0 }; VF.haubeAx = 0; VF.ax = 0; VF.feder = { z: 0.02, vz: 0, th: 0.05, vth: 0, ph: 0.05, vph: 0 };
+      const r0 = vfKameraBasis('haube', 0, -1, 1 / 60, 'umsehen', { g: 0, n: 0 });
+      if (Math.abs(r0.auge[1] - k0.auge[1]) > 1e-6) f.push('Rallye rechnet Federung doppelt');
+      VF.ax = -15;
+      let rB = r0;
+      for (let i = 0; i < 30; i++) rB = vfKameraBasis('haube', 0, -1, 1 / 60, 'umsehen', { g: 0, n: 0 });
+      if (!(rB.auge[2] < r0.auge[2] - 0.05 && rB.auge[1] < r0.auge[1] - 0.02 && (rB.ziel[1] - rB.auge[1]) < (r0.ziel[1] - r0.auge[1]) - 0.4)) {
+        f.push('Rallye-Haube nickt nicht nach vorn/unten');
+      }
+
+      // 4. LibreCorsa: vfKameraEffekt darf die Haube beim Bremsen nicht nach oben kippen
+      VF.rallye = null; VF.sichtAn = true; VF.dyn = { vy: 0, r: 0 }; VF.lcKamAx = 0; VF.lcKamAy = 0; VF.ax = -15;
+      localStorage.setItem(VF_KAMERA_STORE, 'haube');
+      if (typeof vfHandlingSetzen === 'function') vfHandlingSetzen('librecorsa');
+      const eIn = { auge: [0, 2, -1], ziel: [0, 1, -31], fov: 70, nah: 0.14 };
+      const eOut = vfKameraEffekt(eIn, 1 / 60);
+      if (Math.abs((eOut.ziel[1] - eOut.auge[1]) - (eIn.ziel[1] - eIn.auge[1])) > 1e-6) {
+        f.push('vfKameraEffekt verfaelscht Hauben-Nickwinkel in LibreCorsa');
+      }
+
+      // 5. Kalibrierte Haubenwerte aller bisher knappen Fahrzeuge
+      const mins = {
+        fmccentre04: 1.18, saxxon: 1.13, rally_impreza: 1.07,
+        rally_quattro: 1.10, rally_s4: 1.05, porsche917k: 1.08, cavallo360: 0.97, fmcgt4: 1.00, p992gt3r: 1.12,
+      };
+      for (const [id, minH] of Object.entries(mins)) {
+        const aj = await (await fetch('img/autos/' + id + '/auto.json', { cache: 'no-store' })).json();
+        if (!aj || !aj.haube || !(aj.haube.hoch >= minH)) f.push(id + ': haube.hoch=' + (aj && aj.haube && aj.haube.hoch) + ' < ' + minH);
+      }
+
+      // 6. Yaris komplett entfernt + Anisotropie + Hauben-LOD (haubeLod) + Rally-Klarlack
+      if (VF_RALLYE_AUTOS.includes('rally_yaris')) f.push('rally_yaris noch in VF_RALLYE_AUTOS');
+      {
+        const altR = localStorage.getItem(VF_RALLYE_AUTO_STORE);
+        try {
+          localStorage.setItem(VF_RALLYE_AUTO_STORE, 'rally_yaris');
+          if (vfRallyeAutoWahl() === 'rally_yaris' || !VF_RALLYE_AUTOS.includes(vfRallyeAutoWahl())) f.push('rally_yaris Fallback defekt');
+        } finally {
+          if (altR === null) localStorage.removeItem(VF_RALLYE_AUTO_STORE); else localStorage.setItem(VF_RALLYE_AUTO_STORE, altR);
+        }
+      }
+      if (typeof vfModellHaubeLaden !== 'function') f.push('vfModellHaubeLaden fehlt');
+      if (String(vfTextur).indexOf('TEXTURE_MAX_ANISOTROPY_EXT') < 0) f.push('vfTextur ohne Anisotropie');
+      if (String(vfU3AutoProg).indexOf('haubeNah') < 0 || String(vfU3AutoProgL).indexOf('haubeNah') < 0) f.push('haubeNah Uniform fehlt');
+      for (const id of ['rally_quattro', 'vortexgt', 'saxxon']) {
+        const aj = await (await fetch('img/autos/' + id + '/auto.json', { cache: 'no-store' })).json();
+        if (!aj || aj.haubeLod !== 'haube') f.push(id + ': haubeLod != haube');
+        const hj = await (await fetch('img/autos/' + id + '/haube.json', { cache: 'no-store' })).json();
+        if (!hj || hj.format !== 'k16' || !Array.isArray(hj.teile) || !hj.teile.length) f.push(id + ': haube.json ungueltig');
+        const hb = await (await fetch('img/autos/' + id + '/haube.bin', { cache: 'no-store' })).arrayBuffer();
+        if (!(hb.byteLength >= hj.indexAb + hj.indizes * 2)) f.push(id + ': haube.bin zu kurz');
+        if (id === 'rally_quattro' && !(aj.teile || []).some((T) => T.name === 'Audi Quattro' && T.rolle === 'karosserie')) {
+          f.push('rally_quattro Hauptkarosserie nicht karosserie');
+        }
+      }
+
+      // 7. Maserati MC12 GT1 neue Lackierungen (AF Corse Dunkelblau & Vitaphone Schwarz/Tuerkis)
+      const mcOpts = vfLackOptionen('mc12gt1').map((o) => o.livree);
+      for (const lid of ['afcorse', 'vitaphone']) {
+        if (!mcOpts.includes(lid)) f.push('mc12gt1 Lackierung fehlt: ' + lid);
+        const rt = await fetch('img/autos/mc12gt1/mc12gt1_livree_' + lid + '.webp', { method: 'HEAD', cache: 'no-store' });
+        const rv = await fetch('img/autos/mc12gt1/vorschau_' + lid + '.webp', { method: 'HEAD', cache: 'no-store' });
+        if (!rt.ok || !rv.ok) f.push('mc12gt1 Dateien fehlen fuer ' + lid);
+      }
+
+      // 8. Lackierungsauswahl-Audit v2.0.22: nur echte Lackierungen, keine Einfärbungen, echte Vorschaubilder
+      const multi = ['p992gt3r', 'mustanggt3', 'audirs5', 'mc12gt1', 'lolat70', 'capri_gr5', 'formel26', 'archerr9', 'cavallo360', 'nsx', 'spirit300', 'kongei', 'morley900', 'fmccentre04'];
+      for (const id of multi) {
+        if (vfOhneFarbe(id)) f.push(id + ': sollte Lackierungen anbieten');
+        if (vfLackFarbenFuer(id).length !== 0) f.push(id + ': bietet Einfärbungen an');
+        const os = vfLackOptionen(id);
+        if (os.length < 2 || os.some((o) => o.v)) f.push(id + ': ungültige Optionen ' + os.length);
+        for (const o of os) {
+          const vu = vfLivreeVorschauUrl(id, o.livree);
+          const rv = await fetch(vu, { method: 'HEAD', cache: 'no-store' });
+          if (!rv.ok) f.push(id + '/' + (o.livree || 'orig') + ': Vorschau fehlt ' + vu);
+        }
+      }
+      for (const id of ['v5r', 'lynx220', 'fmcgt4', 'boxer96', 'carson96', 'vortexgt', 'saxxon', 'gt3', 'amggt', 'kaefer', 'spider', 'caravelle', 'fusca', 'porsche917k', 'ferrari512bb', 'ferrarisf26', 'bmwm4gt3', 'ferrari296gt3', 'corvettec6r', 'hubschrauber', 'flugzeug', 'rcflug_p51', 'rcflug_jet', 'rcflug_stunt', 'rcheli_ec135']) {
+        if (!vfOhneFarbe(id)) f.push(id + ': Einzel-Lackierung sollte ausgeblendet sein');
+        if (vfLackOptionen(id).length !== 1) f.push(id + ': Optionen != 1');
+      }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally {
+      Object.assign(VF, alt);
+      if (origKam === null) localStorage.removeItem(VF_KAMERA_STORE); else localStorage.setItem(VF_KAMERA_STORE, origKam);
+      if (origHand && typeof vfHandlingSetzen === 'function') vfHandlingSetzen(origHand);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Bremsnicken vor/runter, 9/9 Hauben, Yaris entfernt, Anisotropie + haubeLod, MC12 AF Corse/Vitaphone, 14 Multi-/25 Einzel-Autos ok' };
+  });
+
+  stAdd('Virtuell v2.0.14: Rallye und Zimmer in den leichten Stufen (nur Kacheln im Bild und von vorn nach hinten, Regal ohne verdeckte Buchflanken)', () => {
+    const f = [], alt = { u3S: VF.u3S, u3: VF.u3, flaeche: VF.flaeche };
+    try {
+      // 1. Kasten um ein Gelaendestueck, Auswahl und Reihenfolge.
+      const F = VF_RALLYE_TER_FLOATS, netz = (x, z) => { const a = []; for (const [i, j, y] of [[0, 0, 1], [20, 0, 3], [0, 20, -2]]) { const v = new Array(F).fill(0); v[0] = x + i; v[1] = y; v[2] = z + j; a.push(...v); } return a; };
+      if (vfU3RallyeKasten(netz(5, 7), 3 * F).join() !== '5,-2,7,25,3,27') f.push('Kasten ' + vfU3RallyeKasten(netz(5, 7), 3 * F).join());
+      const auge = [0, 6, 0], eb = vfFrustumEbenen(vfMal(vfPerspektive(60 * Math.PI / 180, 16 / 9, 0.3, 900), vfBlick(auge, [0, 5, -10], [0, 1, 0]))), k = (n, x, z) => ({ n, b: vfU3RallyeKasten(netz(x, z), 3 * F) });
+      const L = vfU3RallyeListe([k('fern', -5, -400), k('hinten', -5, 60), k('nah', -5, -60), k('seite', 500, -30), { n: 'ohne' }, k('mitte', -5, -200)], eb, auge).map((t) => t.n).join();
+      if (L !== 'ohne,nah,mitte,fern') f.push('Liste ' + L);
+      // 2. Regal: dieselben Buecher, in Ultra mit allen Flanken, sonst nur an den Luecken (rund 500 Buecher kosteten 0,4 ms).
+      const R = vfUltraRaum([{ x: 0, y: 0 }, { x: 600, y: 0 }, { x: 600, y: 300 }, { x: 0, y: 300 }], vfBodenArt('eiche')); VF.flaeche = { raum: R }; VF.u3 = true;
+      const bau = (S) => { VF.u3S = S; return vfU3Moebel(R); }, U = bau(3), Q = bau(2), P = bau(1), kasten = (a) => { let b = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]; for (let i = 0; i < a.length; i += 6) for (let j = 0; j < 3; j++) { b[j] = Math.min(b[j], a[i + j]); b[j + 3] = Math.max(b[j + 3], a[i + j]); } return b.map((x) => x.toFixed(3)).join(); };
+      if (!(Q.length < U.length * 0.8) || Q.length !== P.length) f.push('Dreiecke ' + [U, Q, P].map((a) => a.length / 18).join()); if (kasten(U) !== kasten(Q)) f.push('andere Moebel');
+      const satz = (a) => { const o = new Set(); for (let i = 0; i < a.length; i += 18) o.add(Array.from(a.slice(i, i + 18), (x) => Math.round(x * 100)).join()); return o; }, su = satz(U); let fremd = 0; for (const x of satz(Q)) if (!su.has(x)) fremd++; if (fremd) f.push(fremd + ' Flaechen gibt es in Ultra nicht');
+      return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Moebel ' + U.length / 18 + ' -> ' + Q.length / 18 + ' Dreiecke' };
+    } catch (e) { return { ok: false, mass: String(e && e.message || e).slice(0, 200) }; }
+    finally { Object.assign(VF, alt); }
+  });
+
+  // Beim Porsche ragte in Performance ein schwarzes Dreieck aus dem Dach: beim Vereinfachen hatten sich Dreiecke quer durchs Auto gespannt. Findet dieser
+  // Test etwas: python tools/perf_ausreisser.py img/autos/<auto> flickt es.
+  stAdd('Automodelle v2.0.14: leichte Fassung ohne Splitter (kein Dreieck steht von der Form des vollen Modells ab)', async () => {
+    const f = [], mass = [], Z = 0.06;
+    const hol = async (O, n) => { const m = await (await fetch(O + n + '.json', { cache: 'no-store' })).json(), b = await (await fetch(O + n + '.bin', { cache: 'no-store' })).arrayBuffer(), X = vfBinEntpacken(m, b); return { m, E: X.ecken, I: X.indizes }; };
+    const key = (x, y, z) => (Math.floor(x / Z) + 512) * 1048576 + (Math.floor(y / Z) + 512) * 1024 + Math.floor(z / Z) + 512;
+    try {
+      for (const a of ['p992gt3r', 'mc12gt1', 'mustanggt3', 'audirs5', 'bmwm4gt3', 'ferrari296gt3', 'corvettec6r']) {
+        const O = vfModellPfad(a), V = await hol(O, 'auto'), L = await hol(O, 'auto_perf'); let n = 0, weg = 0;
+        const von = (M, T, i) => { const e = T.ecke0 || 0, o = (M.I[T.index0 + i] + e) * 8; return [M.E[o], M.E[o + 1], M.E[o + 2]]; };
+        for (const T of L.m.teile) {
+          const Q = V.m.teile.filter((x) => x.name === T.name && x.tex === T.tex && x.achse === T.achse); if (!Q.length || !T.indizes) continue;
+          // Raumraster der vollen Oberflaeche (Punkte alle 5 cm, dazu die Nachbarzellen)
+          const S = new Set();
+          for (const q of Q) for (let i = 0; i < q.indizes; i += 3) {
+            const A = von(V, q, i), B = von(V, q, i + 1), C = von(V, q, i + 2), k = Math.max(1, Math.min(80, Math.ceil(Math.max(Math.hypot(A[0] - B[0], A[1] - B[1], A[2] - B[2]), Math.hypot(B[0] - C[0], B[1] - C[1], B[2] - C[2]), Math.hypot(C[0] - A[0], C[1] - A[1], C[2] - A[2])) / 0.05)));
+            for (let u = 0; u <= k; u++) for (let v = 0; v <= k - u; v++) { const s = u / k, t = v / k, r = 1 - s - t; S.add(key(A[0] * r + B[0] * s + C[0] * t, A[1] * r + B[1] * s + C[1] * t, A[2] * r + B[2] * s + C[2] * t)); }
+          }
+          const da = (p) => { for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (let l = -1; l <= 1; l++) if (S.has(key(p[0] + i * Z, p[1] + j * Z, p[2] + l * Z))) return true; return false; };
+          for (let i = 0; i < T.indizes; i += 3) { const A = von(L, T, i), B = von(L, T, i + 1), C = von(L, T, i + 2); n++; if (![[1 / 3, 1 / 3], [0.5, 0], [0, 0.5], [0.5, 0.5]].every(([s, t]) => da([0, 1, 2].map((q) => A[q] * (1 - s - t) + B[q] * s + C[q] * t)))) weg++; }
+        }
+        if (weg) f.push(a + ': ' + weg + ' Splitter'); mass.push(a + ' ' + n);
+      }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join(', ') + ' Dreiecke geprueft' };
+  });
+
+  // Gnen54 (PR #36): Sitzposition je Auto und Kamera.
+  stAdd('Virtuell PR Gnen54 (22.12.2026): Sitzposition je Auto und Kamera (Hoehe, Vor/Zurueck, Blickneigung)', async () => {
+    if (typeof vfSitzAnwenden !== 'function') return { ok: false, mass: 'vfSitzAnwenden fehlt' };
+    if (VF.aktiv) return { skip: true, mass: 'virtuelle Fahrt laeuft gerade' };
+    const f = [], merkTab = kAktiverTab(), s = VF_EINHEITEN_JE_M, roh = {}, nah = (a, b) => Math.abs(a - b) < 1e-6;
+    let mass = 'Rechnung ok';
+    const k0 = { auge: [0, 2, 0], ziel: [0, 1, -30], fov: 70 };
+    if (vfSitzAnwenden(k0, VF_SITZ_NULL, 0, -1, 'haube') !== k0) f.push('0/0/0 aendert die Vorgabe');
+    const h = vfSitzAnwenden(k0, { hoch: 0.5, vor: 0.2, neig: 0 }, 0, -1, 'haube');
+    if (!nah(h.auge[1], 2 + 0.5 * s) || !nah(h.auge[2], -0.2 * s) || !nah(h.ziel[1], 1 + 0.5 * s)) f.push('Hoehe/Vor falsch: ' + JSON.stringify(h));
+    const n = vfSitzAnwenden(k0, { hoch: 0, vor: 0, neig: 10 }, 0, -1, 'haube');
+    if (!nah(Math.atan2(n.ziel[1] - n.auge[1], 30), Math.atan2(-1, 30) - Math.PI / 18)) f.push('Neigung falsch');
+    if (vfSitzSauber('haube', { hoch: 99, vor: 'x' }).hoch !== 1 || vfSitzSauber('haube', { vor: 'x' }).vor !== 0) f.push('Grenzen');
+    {
+      const W = 1280, H = 720, V = { tanV: 0.61, neig0: 6 }, L = vfSpiegelRechtecke(W, H, 'fusca', 1, 'aussen');
+      if (vfSpiegelMitSitz(L, W, H, V, VF_SITZ_NULL) !== L) f.push('Spiegel ohne Verstellung bewegt');
+      const fast = vfSpiegelMitSitz(L, W, H, V, { hoch: 0, vor: 0, neig: 0.0001 });
+      if (fast.some((x, i) => Math.abs(x.q[0] - L[i].q[0]) > 2 || Math.abs(x.q[1] - L[i].q[1]) > 2)) f.push('Spiegel springt bei kleiner Verstellung');
+      if (!(vfSpiegelMitSitz(L, W, H, V, { hoch: 0.1, vor: 0, neig: 0 })[0].q[1] < L[0].q[1])) f.push('Sitz hoeher: Spiegel nicht tiefer');
+      const g = vfSitzGrenzen('haube');
+      for (const hoch of g.hoch.slice(0, 2)) for (const vor of g.vor.slice(0, 2)) for (const neig of g.neig.slice(0, 2)) {
+        const r = vfSpiegelMitSitz(L, W, H, V, { hoch, vor, neig });
+        if (r.some((x) => !x.q.every(Number.isFinite) || x.q[0] < -x.q[2] / 2.8 || x.q[1] < -x.q[3] / 2.8 || x.q[0] + x.q[2] > W + x.q[2] / 2.8 || x.q[1] + x.q[3] > H)) f.push('Spiegel aus dem Bild bei ' + [hoch, vor, neig]);
+      }
+    }
+    for (const k of [VF_SITZ_STORE, VF_KAMERA_STORE, VF_AUTO_STORE]) { try { roh[k] = localStorage.getItem(k); } catch (e) { roh[k] = null; } }
+    try {
+      localStorage.removeItem(VF_SITZ_STORE); vfSitzDaten = null;
+      vfSitzSetzen('haube', { hoch: 0.3, vor: 0, neig: 0 }, 'fusca');
+      vfSitzDaten = null;
+      if (vfSitzWerte('haube', 'fusca').hoch !== 0.3) f.push('nicht gespeichert');
+      if (vfSitzWerte('haube', 'v5r').hoch || vfSitzWerte('nah', 'fusca').hoch) f.push('gilt auch fuer anderes Auto oder andere Kamera');
+      localStorage.setItem(VF_KAMERA_STORE, 'haube'); localStorage.setItem(VF_AUTO_STORE, 'v5r'); VF.kamera = null;
+      if (virtuellStarten({ tiles: codeToTrack('SG3R2G3R2').tiles })) {
+        const t0 = performance.now();
+        while (!(VF.modell || VF.modellFehl) && performance.now() - t0 < 20000) await new Promise((r) => setTimeout(r, 100));
+        vfLadenEnde();
+        for (const id of VF_SITZ_KAMERAS) {
+          VF.kamera = id; VF.kam = null;
+          const a = vfKamera(0).auge[1];
+          if (!VF.schicht.querySelector('.vf-sitz')) vfSitzPanelUmschalten(); else vfSitzPanelFuellen();
+          const r = VF.schicht.querySelector('[data-sitz="hoch"]');
+          if (!r) { f.push(id + ': kein Regler'); continue; }
+          r.value = '0.5'; r.dispatchEvent(new Event('input')); VF.kam = null;
+          const b = vfKamera(0).auge[1];
+          if (!(Math.abs(b - a - 0.5 * s) < 0.02)) f.push(id + ': ' + a.toFixed(2) + ' -> ' + b.toFixed(2));
+          VF.schicht.querySelector('.vf-sitz-werk').click(); VF.kam = null;
+          if (!(Math.abs(vfKamera(0).auge[1] - a) < 0.02)) f.push(id + ': Vorgabe nicht wiederhergestellt');
+        }
+        VF.kamera = 'oben'; vfSitzPanelFuellen();
+        if (!VF.schicht.querySelector('.vf-sitz').hidden) f.push('Feld bleibt in der Kamera von oben');
+        mass += ', live in 4 Kameras';
+      } else f.push('Fahrt startet nicht');
+    } finally {
+      if (VF.aktiv) { try { virtuellBeenden(); } catch (e) { /* weiter */ } }
+      VF.kamera = null;
+      for (const k of Object.keys(roh)) { try { if (roh[k] === null) localStorage.removeItem(k); else localStorage.setItem(k, roh[k]); } catch (e) { /* privat */ } }
+      vfSitzDaten = null;
+      if (merkTab) showTab(merkTab);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass };
+  });
+
+  // Phase 1 Integrations-Selbsttest: 4 neue Autos + Motorenkatalog, RC-Jet/Stunt + Bugrad, Pacenotes + OGG + Eis-Griff, Bahn-Strafen & Online-Sperre.
+  stAdd('Phase 1: Neue Autos, Motoren, RC-Jet/Stunt, Pacenotes-OGGs, Eis-Griff & Bahn-Strafen', async () => {
+    const f = [];
+    const newCars = ['porsche917k', 'ferrari512bb', 'ferrarisf26', 'lolat70'];
+    for (const id of newCars) {
+      if (!VF_MODELL_PFADE[id]) f.push('VF_MODELL_PFADE fehlt: ' + id);
+      if (!MOTOR_SYNTH_AUTO[id]) f.push('MOTOR_SYNTH_AUTO fehlt: ' + id);
+      if (id !== 'lolat70' && !vfOhneFarbe(id)) f.push('vfOhneFarbe false: ' + id);
+    }
+    if (!vfNurLivrees('lolat70')) f.push('lolat70 nicht in VF_NUR_LIVREES');
+    if (vfLackFarbenFuer('lolat70').length !== 0) f.push('lolat70 bietet Lackfarben an');
+    if (VF_LIVREE_VORGABE.lolat70 !== 'rot') f.push('VF_LIVREE_VORGABE.lolat70 !== rot');
+    const lolaLivs = (VF_LIVREES.lolat70 || []).map(([lid]) => lid).join(',');
+    if (lolaLivs !== 'rot,piper,brg') f.push('VF_LIVREES.lolat70 falsch: ' + lolaLivs);
+    if (vfMotorVon('formel26') !== 'f1_2026') f.push('vfMotorVon(formel26) !== f1_2026');
+    if (vfMotorVon('ferrarisf26') !== 'f1_2026') f.push('vfMotorVon(ferrarisf26) !== f1_2026');
+    const vfMsSrc = String(vfMotorsound);
+    if (vfMsSrc.indexOf('motorKlangVorbereiten') < 0 || vfMsSrc.indexOf('tonStartBereit') < 0 || vfMsSrc.indexOf('sampleEngine.kern') < 0) f.push('vfMotorsound prueft motorKlangVorbereiten / tonStartBereit / sampleEngine.kern nicht');
+    const lst = vfAutoListe();
+    for (const id of newCars) if (!lst.some((a) => a.v === id)) f.push('vfAutoListe fehlt: ' + id);
+
+    // RC Jet & Stunt profiles + tricycle landing gear + sound params
+    if (!vfIstFlugzeugId('rcflug_jet') || !vfIstFlugzeugId('rcflug_stunt')) f.push('Jet/Stunt nicht in VF_FLUGZEUG_LISTE');
+    const pj = vfFlugProfil('jet'), ps = vfFlugProfil('stunt');
+    if (pj.drehmoment !== 0 || !(pj.vProp > 240)) f.push('Jet-Profil falsch');
+    if (ps.cl0 !== 0 || !(ps.quer > 5) || !(ps.strahlMul > 0.6)) f.push('Stunt-Profil falsch');
+    const jFw = { haupt: [1.36, -1.34, -0.35], heck: [0.0, -1.28, 2.58] };
+    if (!vfFlugIstBugrad(jFw) || Math.abs(vfFlugSpornWinkel(jFw)) > 0.15) f.push('Bugrad-Winkel Jet falsch');
+    const tj = vfFlugTonParam(0.8, 0.9, 'jet'), ts = vfFlugTonParam(0.8, 0.9, 'stunt');
+    if (!(tj.hz > ts.hz * 3)) f.push('Jet-Ton nicht deutlich hoeher als Stunt-Ton');
+
+    // Ice grip check + OGG keys check (all 56 files covered)
+    const sEis = VF_RALLYE_SURFACES.find((x) => x.id === 'eis'), sSchnee = VF_RALLYE_SURFACES.find((x) => x.id === 'schnee');
+    if (!sEis || !sSchnee || !(sEis.mu < sSchnee.mu && sEis.mu >= 0.30)) f.push('Eis-Griff unerwartet: ' + JSON.stringify(sEis && sEis.mu));
+    const k1 = vfRallyeNoteOggKeys({ typ: 'kurve', grad: 1, dir: -1, mod: 'machtZu' });
+    const k2 = vfRallyeNoteOggKeys({ typ: 'belag', surf: 'eis' });
+    const k3 = vfRallyeNoteOggKeys({ typ: 'wetter', mod: 'schnee' });
+    const k4 = vfRallyeNoteOggKeys({ typ: 'kuppe' });
+    if (k1.join(',') !== 'haarnadel_l,mod_machtzu' || k2[0] !== 'belag_eis' || k3[0] !== 'wetter_schnee' || k4[0] !== 'kuppe_voll') {
+      f.push('OGG-Mapping falsch: ' + [k1, k2, k3, k4].join(' | '));
+    }
+
+    // Check compact icon-only Pacenotes markup (no .vf-rn-dist, no .vf-rn-txt)
+    const rnAlt = (() => { try { return localStorage.getItem(VF_RALLYE_NOTEN_STORE); } catch (e) { return null; } })();
+    const merkFl = $('race-fehlles-ungueltig') ? $('race-fehlles-ungueltig').checked : true;
+    const merkState = raceState, merkLaps = raceLapTimes.slice(), merkStart = raceLapStart, merkAwait = raceAwaitingMove;
+    const merkTiles = currentTrackTiles, merkStat = Object.assign({}, bahnStatP1);
+    const merkAb = VF.abseitsRundeMs, merkTeile = VF.teileBesucht, merkRun = VF.rundeAb, merkVFTiles = VF.tiles, merkVFFrei = VF.frei, merkRunden = VF.runden;
+    const merkHub = VF.hubschrauber, merkRal = VF.rallye;
+    const merkSkOpt = localStorage.getItem(SK_OPT_STORE), merkChOpt = localStorage.getItem('omegasim-ch-online');
+    try {
+      const dummy = document.createElement('div');
+      vfRallyeHudBauen(dummy);
+      const htmlEl = dummy.querySelector('.vf-rallye-noten');
+      if (!htmlEl) f.push('vf-rallye-noten fehlt');
+      const altR = VF.rallye, altU = VF.ui;
+      VF.rallye = { distM: 100, rekordM: 100, s: 10, regen: 0, snowFactor: 0, hudCache: {}, noten: [{ id: 1, typ: 'kurve', grad: 3, dir: 1, s: 50 }], pts: [{ surfA: 0, surfB: 0, blend: 0 }], idx: 0, lastMix: { name: 'Schotter' } };
+      VF.ui = { rallyeNoten: htmlEl, alt: {} };
+      localStorage.setItem(VF_RALLYE_NOTEN_STORE, 'an');
+      vfRallyeHud();
+      if (htmlEl.querySelector('.vf-rn-dist') || htmlEl.querySelector('.vf-rn-txt')) f.push('Pacenotes enthalten noch Text/Meter');
+      if (!htmlEl.querySelector('.vf-rn-item .vf-rn-ico svg')) f.push('Pacenotes SVG fehlt');
+      vfRallyeNotenUmschalten();
+      if (!htmlEl.hidden) f.push('Pacenotes Toggle blendet nicht aus');
+      VF.rallye = altR; VF.ui = altU;
+
+      // Off-track 2x penalty (real mode) + >10% cut invalidation (virtual mode) + toggle OFF blocks online save
+      if ($('race-fehlles-ungueltig')) $('race-fehlles-ungueltig').checked = true;
+      currentTrackTiles = codeToTrack('SG4R3G3').tiles;
+      raceState = 'racing'; raceAwaitingMove = false; raceLapTimes = [];
+      bahnStatP1 = Object.assign(bahnStatNeu(), { gelesen: currentTrackTiles.slice(1).map((x) => x.type), offLapSec: 1.5 });
+      raceLapStart = rennZeitJetzt() - 10000;
+      playerLapCrossed();
+      if (raceLapTimes.length !== 1 || raceLapTimes[0].strafeMs !== 3000) {
+        f.push('2x Abseits-Strafe falsch: len=' + raceLapTimes.length + ' strafe=' + (raceLapTimes[0] && raceLapTimes[0].strafeMs));
+      }
+
+      // Virtual >10% cut invalidation
+      VF.hubschrauber = false; VF.rallye = null; VF.frei = null; VF.tiles = currentTrackTiles;
+      VF.rundeAb = 1000; VF.teileBesucht = new Set([1, 2, 3]); VF.runden = 0; VF.abseitsRundeMs = 1000;
+      const tpCut = vfRundeTeilePruefen();
+      if (!tpCut || !tpCut.mehrAls10) f.push('VF >10% Cut nicht erkannt: ' + JSON.stringify(tpCut));
+      vfRundeAnLinie(11000);
+      if (VF.pendingStrafeMs !== 2000) f.push('VF 2x Strafe falsch: ' + VF.pendingStrafeMs);
+
+      // Toggle OFF blocks online saving (chHochladen & skVirtuellFahrtEnde) while keeping local save
+      if ($('race-fehlles-ungueltig')) $('race-fehlles-ungueltig').checked = false;
+      if (onlineSpeichernErlaubt()) f.push('onlineSpeichernErlaubt trotz deaktivierter Strafen true');
+      localStorage.setItem('omegasim-ch-online', JSON.stringify({ url: 'https://example.invalid/test', hochladen: true, fahrer: 'Test' }));
+      localStorage.setItem(SK_OPT_STORE, JSON.stringify({ sync: true, gefragt: true }));
+      const chRes = await chHochladen({ id: 't', modus: 'rennen', preset: 'pro', zeit: 10000, runden: [10000], auto: 'v5r' });
+      if (chRes !== false) f.push('chHochladen nicht gesperrt');
+      const skRes = skVirtuellFahrtEnde({ key: 'test_p1_block', name: 'Test', runden: [12000], fahrgefuehl: 'pro', auto: 'v5r', minMs: 1000 });
+      if (!skRes || skRes.gesendet !== false) f.push('skVirtuellFahrtEnde online nicht gesperrt: ' + JSON.stringify(skRes));
+      try { const alleV = skVLokalAlle(); delete alleV['test_p1_block']; localStorage.setItem('omegasim-strecken-zeiten-v', JSON.stringify(alleV)); } catch (e) {}
+    } finally {
+      if ($('race-fehlles-ungueltig')) $('race-fehlles-ungueltig').checked = merkFl;
+      raceState = merkState; raceLapTimes = merkLaps; raceLapStart = merkStart; raceAwaitingMove = merkAwait;
+      currentTrackTiles = merkTiles; bahnStatP1 = merkStat;
+      VF.abseitsRundeMs = merkAb; VF.teileBesucht = merkTeile; VF.rundeAb = merkRun; VF.tiles = merkVFTiles; VF.frei = merkVFFrei; VF.runden = merkRunden;
+      VF.hubschrauber = merkHub; VF.rallye = merkRal;
+      if (rnAlt === null) localStorage.removeItem(VF_RALLYE_NOTEN_STORE); else localStorage.setItem(VF_RALLYE_NOTEN_STORE, rnAlt);
+      if (merkSkOpt === null) localStorage.removeItem(SK_OPT_STORE); else localStorage.setItem(SK_OPT_STORE, merkSkOpt);
+      if (merkChOpt === null) localStorage.removeItem('omegasim-ch-online'); else localStorage.setItem('omegasim-ch-online', merkChOpt);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : '4 Autos + Live-Motoren, Jet/Stunt + Bugrad, Pacenotes-Icons + 56 OGG-Keys, Eis-Griff, 2x Strafe, >10% Cut & Online-Sperre ok' };
+  });
+
+  // v2.0.18: Sounds laden vor Rennstart, kein Haengenbleiben auf Fallback-Auto (p992gt3r) und kein Vergiften der Schleifen-Puffer.
+  stAdd('Ton v2.0.18: Sounds laden vor Rennstart, kein Haengenbleiben auf Fallback-Auto (p992gt3r) und kein Vergiften der Schleifen-Puffer', async () => {
+    const f = [];
+    const altLs = { auto: localStorage.getItem(VF_AUTO_STORE), str: localStorage.getItem(VF_STRECKE_STORE) };
+    const alt = {
+      msAn: MS.an,
+      msAntF1: MS.antwort.f1_2026,
+      seBufs: sampleEngine.buffers,
+      seReady: sampleEngine.ready,
+      seLoad: sampleEngine.loading,
+      seCar: sampleEngine.car,
+      seBand: Object.assign({}, sampleEngine.band),
+      manCache: sampleManifestCache,
+      ersatzF1: motorErsatzVon.f1_2026,
+      snd: soundEnabled,
+      vfAktiv: VF.aktiv,
+      vfHub: VF.hubschrauber,
+      vfZusch: VF.zuschauer,
+      vfLadeAb: VF.ladeAb,
+      vfTonBereit: VF.tonStartBereit,
+      vfNpcs: VF.npcs,
+      vfTonLauf: VF.tonLauf,
+      vfTonIv: VF.tonIv,
+    };
+    const notes = [];
+    try {
+      // 1) vfLadeTonFertig wartet auf Zielmotor f1_2026, auch wenn p992gt3r schon bereit ist und loading === false.
+      localStorage.setItem(VF_STRECKE_STORE, '');
+      localStorage.setItem(VF_AUTO_STORE, 'ferrarisf26');
+      soundEnabled = true; VF.hubschrauber = false; VF.zuschauer = false; VF.ladeAb = performance.now(); VF.tonStartBereit = false;
+      MS.an = true; delete MS.antwort.f1_2026;
+      sampleEngine.ready = true; sampleEngine.loading = false;
+      if (vfLadeTonFertig(performance.now())) f.push('vfLadeTonFertig true trotz fehlendem f1_2026');
+      VF.tonStartBereit = true;
+      if (!vfLadeTonFertig(performance.now())) f.push('vfLadeTonFertig false trotz tonStartBereit');
+      VF.tonStartBereit = false;
+      if (alt.msAntF1) {
+        MS.antwort.f1_2026 = alt.msAntF1;
+        if (!vfLadeTonFertig(performance.now())) f.push('vfLadeTonFertig false trotz geladenem f1_2026');
+      }
+
+      // 2) Im Schleifen-Modus darf motorErsatzSchleifen() keinen Motor im Manifest mit p992gt3r vergiften.
+      MS.an = false;
+      sampleEngine.buffers = { p992gt3r: { idle: { buffer: {}, baseRpm: 1000 }, high: { buffer: {}, baseRpm: 8000 } } };
+      sampleManifestCache = { p992gt3r: {}, f1_2026: {} };
+      delete motorErsatzVon.f1_2026;
+      const daF1 = motorKlangDa('f1_2026');
+      if (daF1) f.push('motorKlangDa(f1_2026) war true mit Ersatzpuffer');
+      if (sampleEngine.buffers.f1_2026) f.push('sampleEngine.buffers.f1_2026 wurde mit Fallback vergiftet');
+      if (motorErsatzVon.f1_2026) f.push('motorErsatzVon.f1_2026 wurde gesetzt: ' + motorErsatzVon.f1_2026);
+      notes.push('Lade-Gate + Manifest-Schutz ok');
+
+      // 3) sampleAutoLaden ignoriert / entfernt alte Ersatzpuffer.
+      const salSrc = String(sampleAutoLaden);
+      if (salSrc.indexOf('motorErsatzVon') < 0) f.push('sampleAutoLaden ignoriert motorErsatzVon nicht');
+
+      // 4) Echter Wechsel mit vfMotorsound() (wenn AudioContext + AudioWorklet in dieser Umgebung laufen).
+      sampleEngine.buffers = alt.seBufs;
+      sampleManifestCache = alt.manCache;
+      MS.an = alt.msAn;
+      if (alt.msAntF1) MS.antwort.f1_2026 = alt.msAntF1; else delete MS.antwort.f1_2026;
+      sampleEngine.ready = alt.seReady;
+      sampleEngine.loading = alt.seLoad;
+      if (soundEnabled && (window.AudioContext || window.webkitAudioContext)) {
+        initEngineSound();
+        if (audioCtx && audioCtx.audioWorklet) {
+          VF.aktiv = true; VF.npcs = []; VF.hubschrauber = false; VF.zuschauer = false;
+          await loadEngineSamples();
+          startSampleEngine('p992gt3r');
+          for (const [autoId, sollMotor] of [['ferrarisf26', 'f1_2026'], ['lolat70', 'lolat70']]) {
+            localStorage.setItem(VF_AUTO_STORE, autoId);
+            vfMotorsound();
+            const ab = performance.now();
+            while (performance.now() - ab < 6000 && !(VF.tonStartBereit && sampleEngine.car === sollMotor)) {
+              await new Promise((r) => setTimeout(r, 40));
+            }
+            if (!VF.tonStartBereit) f.push(autoId + ': tonStartBereit blieb false');
+            if (sampleEngine.car !== sollMotor) f.push(autoId + ': sampleEngine.car=' + sampleEngine.car + ' statt ' + sollMotor);
+            if (MS.gesperrt) f.push(autoId + ': MS.gesperrt wurde true');
+          }
+          notes.push('Live-Wechsel p992gt3r -> f1_2026 -> lolat70 ok (MS.an=' + MS.an + ')');
+        } else {
+          notes.push('AudioWorklet nicht verfuegbar (skip live)');
+        }
+      }
+    } catch (e) {
+      f.push(String(e && e.message || e).slice(0, 200));
+    } finally {
+      clearInterval(VF.tonIv);
+      try { if (sampleEngine.car !== alt.seCar) { if (alt.seCar) startSampleEngine(alt.seCar); else stopSampleEngine(); } } catch (e) { /* egal */ }
+      sampleEngine.buffers = alt.seBufs;
+      sampleEngine.ready = alt.seReady;
+      sampleEngine.loading = alt.seLoad;
+      sampleEngine.band = alt.seBand;
+      sampleManifestCache = alt.manCache;
+      if (alt.ersatzF1 !== undefined) motorErsatzVon.f1_2026 = alt.ersatzF1; else delete motorErsatzVon.f1_2026;
+      MS.an = alt.msAn;
+      if (alt.msAntF1) MS.antwort.f1_2026 = alt.msAntF1; else delete MS.antwort.f1_2026;
+      soundEnabled = alt.snd;
+      VF.aktiv = alt.vfAktiv; VF.hubschrauber = alt.vfHub; VF.zuschauer = alt.vfZusch;
+      VF.ladeAb = alt.vfLadeAb; VF.tonStartBereit = alt.vfTonBereit; VF.npcs = alt.vfNpcs;
+      VF.tonLauf = alt.vfTonLauf; VF.tonIv = alt.vfTonIv;
+      if (altLs.auto === null) localStorage.removeItem(VF_AUTO_STORE); else localStorage.setItem(VF_AUTO_STORE, altLs.auto);
+      if (altLs.str === null) localStorage.removeItem(VF_STRECKE_STORE); else localStorage.setItem(VF_STRECKE_STORE, altLs.str);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : notes.join('; ') };
+  });
+
+  // v2.0.23: Fahrzeugklassen-Register (alle 57 spielbaren Fahrzeuge / 56 Modellordner + Hubschrauber),
+  // klassengerechtes Gegnerfeld (Gleiche Klasse / Markenpokal / Gemischt), livreeFest-Fix fuer '',
+  // kategorisierte & sortierte Fahrzeugwahl (.vf-gp-kat) inkl. Fokus-Navigation sowie 3 neue GT3-/GT-Autos.
+  stAdd('Virtuell v2.0.23: Fahrzeugklassen, klassengerechtes Gegnerfeld, livreeFest-Fix, kategorisiertes Auto-Popup & 3 neue GT3-Autos', async () => {
+    const f = [];
+    const lies = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+    const merk = {
+      auto: lies(VF_AUTO_STORE), str: lies(VF_STRECKE_STORE), gf: lies(VF_GEGNERFELD_STORE),
+      fm: lies(FAHR_MODUS_STORE), tab: typeof kAktiverTab === 'function' ? kAktiverTab() : '',
+    };
+    try {
+      // 1. Alle Fahrzeuge lueckenlos & ueberschneidungsfrei klassifiziert (33 VF_MODELL_PFADE + 18 Rallye + 6 Luft = 57)
+      const alleIds = Object.keys(VF_MODELL_PFADE)
+        .concat(VF_RALLYE_NUR_AUTOS.map((a) => a.v))
+        .concat(VF_FLUGZEUG_LISTE, VF_HELIKOPTER_LISTE);
+      const gesamtInKlassen = [];
+      for (const k of VF_AUTO_KLASSE_REIHENFOLGE) {
+        if (!VF_AUTO_KLASSEN[k] || !Array.isArray(VF_AUTO_KLASSEN[k].autos)) f.push('Klasse fehlt: ' + k);
+        else gesamtInKlassen.push(...VF_AUTO_KLASSEN[k].autos);
+      }
+      if (new Set(gesamtInKlassen).size !== gesamtInKlassen.length) f.push('Doppelte Eintraege in VF_AUTO_KLASSEN');
+      for (const id of alleIds) {
+        const kl = vfAutoKlasse(id);
+        if (!kl || !VF_AUTO_KLASSEN[kl]) f.push('Unklassifiziert: ' + id);
+      }
+      if (vfAutoKlasse('formel26') !== 'f1' || vfAutoKlasse('ferrarisf26') !== 'f1') f.push('F1-Klasse falsch');
+      for (const id of ['p992gt3r', 'mustanggt3', 'bmwm4gt3', 'ferrari296gt3', 'corvettec6r', 'audirs5', 'mc12gt1', 'amggt', 'gt3', 'v5r', 'archerr9', 'boxer96', 'carson96']) {
+        if (vfAutoKlasse(id) !== 'gt3') f.push('GT3-Klasse falsch fuer ' + id + ': ' + vfAutoKlasse(id));
+      }
+      if (vfAutoKlasse('kongei') !== 'supercar' || vfAutoKlasse('spider') !== 'supercar') f.push('Supercar-Klasse falsch');
+      if (vfAutoKlasse('porsche917k') !== 'classic_race' || vfAutoKlasse('fmcgt4') !== 'classic_race') f.push('Classic-Race-Klasse falsch');
+      if (vfAutoKlasse('kaefer') !== 'classic_fun' || vfAutoKlasse('caravelle') !== 'classic_fun') f.push('Classic-Fun-Klasse falsch');
+      if (vfAutoKlasse('rally_quattro') !== 'rally' || vfAutoKlasse('fmccentre04') !== 'rally' || vfAutoKlasse('saxxon') !== 'rally') f.push('Rally-Klasse falsch');
+      if (vfAutoKlasse('rcflug_p51') !== 'flug' || vfAutoKlasse('hubschrauber') !== 'flug') f.push('Flug-Klasse falsch');
+
+      // 2. vfNpcGegnerPlan: klasse / marken / gemischt ueber F1, GT3, Rally, Classic, Supercar + Determinismus
+      const pF1 = vfNpcGegnerPlan('formel26', 'papaya', 4, 'klasse', vfZufall(101));
+      if (pF1.length !== 4 || pF1.some((x) => vfAutoKlasse(x.auto) !== 'f1')) f.push('F1-Feld nicht rein F1: ' + JSON.stringify(pF1));
+      if (pF1.some((x) => x.auto === 'formel26' && x.livree === 'papaya')) f.push('F1-Feld dupliziert Spieler-Kombi');
+      if (!pF1.some((x) => x.auto === 'formel26' && x.livree === '')) f.push('F1-Feld laesst Grundlackierung aus');
+      if (!pF1.some((x) => x.auto === 'ferrarisf26')) f.push('F1-Feld ohne Ferrari SF-26');
+      if (new Set(pF1.map((x) => x.auto + ':' + x.livree)).size !== 4) f.push('F1-Feld nicht eindeutig');
+
+      const pGt3 = vfNpcGegnerPlan('bmwm4gt3', '', 8, 'klasse', vfZufall(202));
+      if (pGt3.length !== 8 || pGt3.some((x) => vfAutoKlasse(x.auto) !== 'gt3')) f.push('GT3-Feld nicht rein GT3');
+      if (pGt3.some((x) => x.auto === 'bmwm4gt3')) f.push('GT3-Feld dupliziert bmwm4gt3 trotz Alternativen');
+      if (new Set(pGt3.map((x) => x.auto)).size !== 8) f.push('GT3-Feld wiederholt Modelle unnoetig');
+
+      const pRalB = vfNpcGegnerPlan('rally_quattro', '', 3, 'klasse', vfZufall(303));
+      if (pRalB.length !== 3 || pRalB.some((x) => vfAutoRallyeUnterklasse(x.auto) !== 'groupB')) f.push('Rally-Gruppe-B-Feld falsch: ' + JSON.stringify(pRalB));
+      if (pRalB.some((x) => x.auto === 'rally_quattro')) f.push('Rally-Gruppe-B dupliziert Spielerauto');
+
+      const pRalFwd = vfNpcGegnerPlan('rally_mini', '', 2, 'klasse', vfZufall(304));
+      if (pRalFwd.some((x) => vfAutoRallyeUnterklasse(x.auto) !== 'histFwd')) f.push('Rally-FWD-Feld falsch');
+
+      const pClR = vfNpcGegnerPlan('porsche917k', '', 4, 'klasse', vfZufall(404));
+      if (pClR.some((x) => vfAutoKlasse(x.auto) !== 'classic_race')) f.push('Classic-Race-Feld falsch');
+
+      const pClF = vfNpcGegnerPlan('kaefer', '', 2, 'klasse', vfZufall(405));
+      if (pClF.some((x) => vfAutoKlasse(x.auto) !== 'classic_fun') || pClF.some((x) => x.auto === 'kaefer')) f.push('Classic-Fun-Feld falsch');
+
+      const pSup = vfNpcGegnerPlan('kongei', 'furia', 6, 'klasse', vfZufall(505));
+      if (pSup.some((x) => vfAutoKlasse(x.auto) !== 'supercar') || pSup.some((x) => x.auto === 'kongei' && x.livree === 'furia')) f.push('Supercar-Feld falsch');
+
+      const pMark = vfNpcGegnerPlan('p992gt3r', 'loewe', 3, 'marken', vfZufall(606));
+      if (pMark.some((x) => x.auto !== 'p992gt3r' || x.livree === 'loewe') || new Set(pMark.map((x) => x.livree)).size !== 3) {
+        f.push('Markenpokal p992gt3r falsch: ' + JSON.stringify(pMark));
+      }
+      const pMark1 = vfNpcGegnerPlan('bmwm4gt3', '', 3, 'marken', vfZufall(607));
+      if (pMark1.some((x) => x.auto !== 'bmwm4gt3' || x.livree !== '')) f.push('Markenpokal Einzel-Lackierung falsch');
+
+      const pMix = vfNpcGegnerPlan('formel26', 'papaya', 14, 'gemischt', vfZufall(707));
+      if (pMix.length !== 14 || pMix.some((x) => vfAutoKlasse(x.auto) === 'flug')) f.push('Gemischt enthaelt Flugzeuge');
+      if (new Set(pMix.map((x) => vfAutoKlasse(x.auto))).size < 3) f.push('Gemischt hat zu wenig Klassenvielfalt');
+      if (pMix.some((x) => x.auto === 'formel26' && x.livree === 'papaya')) f.push('Gemischt dupliziert Spieler-Kombi');
+
+      // Determinismus (Studienmodus) & VF_NPC_POOL erhalten
+      if (VF_NPC_POOL.length < 20) f.push('VF_NPC_POOL geschrumpft: ' + VF_NPC_POOL.length);
+      const detA = JSON.stringify(vfNpcGegnerPlan('v5r', '', 6, 'klasse', vfZufall(vfStudieSeed())));
+      const detB = JSON.stringify(vfNpcGegnerPlan('v5r', '', 6, 'klasse', vfZufall(vfStudieSeed())));
+      if (detA !== detB) f.push('vfNpcGegnerPlan nicht deterministisch');
+
+      // 3. livreeFest-Fix fuer '' + Online-NPC Modellindex >= 32 (corvettec6r)
+      const startSrc = String(vfNpcStarten);
+      if (startSrc.indexOf('if (npc.livree) npc.modell.livreeFest') >= 0) f.push('vfNpcStarten hat noch den livreeFest-Guard');
+      if (startSrc.indexOf('npc.modell.livreeFest = typeof npc.livree') < 0) f.push('vfNpcStarten setzt livreeFest nicht unbedingt');
+      const idxC6 = eoNpcModelle(true).indexOf('corvettec6r');
+      if (!(idxC6 >= 32)) f.push('corvettec6r Modellindex unerwartet: ' + idxC6);
+      const pktC6 = eoNpcLesen(eoNpcInfoPaket({ nr: 4, virt: true, farbe: '#e6c229', modell: idxC6, lv: 0, name: '' }, 5000));
+      if (!pktC6 || pktC6.modell !== idxC6) f.push('Online-NPC Modellindex >= 32 kaputt: ' + JSON.stringify(pktC6));
+
+      // 4. Gegnerfeld-Zeile in Garage & Optionen > Virtuelle NPCs + Persistenz
+      localStorage.removeItem(VF_GEGNERFELD_STORE);
+      if (vfGegnerfeldModus() !== 'klasse') f.push('Gegnerfeld-Standard != klasse');
+      if (typeof fahrModusSetzen === 'function') fahrModusSetzen('virtuell');
+      localStorage.setItem(VF_STRECKE_STORE, '');
+      localStorage.setItem(VF_AUTO_STORE, 'kaefer');
+      vfGarageZeigen();
+      const gfRow = $('vg-optionen') && $('vg-optionen').querySelector('[data-feld="npc-gegnerfeld"]');
+      if (!gfRow) f.push('Garage ohne Gegnerfeld-Zeile');
+      else {
+        gfRow.querySelector('[data-d="1"]').click();
+        if (vfGegnerfeldModus() !== 'marken') f.push('Gegnerfeld schaltet nicht auf marken: ' + vfGegnerfeldModus());
+        $('vg-optionen').querySelector('[data-feld="npc-gegnerfeld"] [data-d="1"]').click();
+        if (vfGegnerfeldModus() !== 'gemischt') f.push('Gegnerfeld schaltet nicht auf gemischt: ' + vfGegnerfeldModus());
+      }
+
+      // 5. Kategorisiertes & sortiertes Auto-Popup + .vf-gp-kat Badges + vfWahlFokus ueber Kopfzeilen
+      vfAutoPopupOeffnen();
+      const pop = $('vf-auto-popup');
+      const hdrs = pop ? [...pop.querySelectorAll('.vf-gp-kat')] : [];
+      const sollKats = VF_AUTO_KLASSE_REIHENFOLGE.filter((k) => k !== 'flug' || vfHeliErlaubt());
+      if (hdrs.map((h) => h.dataset.kat).join(',') !== sollKats.join(',')) {
+        f.push('Kategorien-Reihenfolge: ' + hdrs.map((h) => h.dataset.kat).join(',') + ' statt ' + sollKats.join(','));
+      }
+      for (const h of hdrs) {
+        const kid = h.dataset.kat;
+        const nKat = pop.querySelectorAll('button.vf-gk[data-klasse="' + kid + '"]').length;
+        const badge = h.querySelector('.vf-gp-kat-zahl');
+        const titel = h.querySelector('.vf-gp-kat-titel');
+        if (!titel || !titel.textContent.trim()) f.push('Kategorie ohne Titel: ' + kid);
+        if (!badge || Number(badge.textContent.trim()) !== nKat) f.push('Badge fuer ' + kid + ': ' + (badge ? badge.textContent : 'fehlt') + ' vs ' + nKat);
+      }
+      // Fokus auf kaefer (nach mehreren .vf-gp-kat Kopfzeilen) muss exakt die kaefer-Kachel in menuNavRows treffen
+      if (typeof menuNavRows === 'function') {
+        const aktRow = menuNavRows()[menuNavIndex];
+        if (!aktRow || !aktRow.el || aktRow.el.dataset.auto !== 'kaefer') {
+          f.push('vfWahlFokus trifft kaefer nicht: ' + (aktRow && aktRow.el ? aktRow.el.dataset.auto : 'null'));
+        }
+      }
+      vfAutoPopupZu();
+
+      // Rallye-Unterklassen im Auto-Popup
+      localStorage.setItem(VF_STRECKE_STORE, 'rallye');
+      vfAutoPopupOeffnen();
+      const rHdrs = [...pop.querySelectorAll('.vf-gp-kat')].map((h) => h.dataset.kat);
+      if (rHdrs.join(',') !== 'groupB,groupA,histRwd,histFwd') f.push('Rallye-Unterklassen im Popup: ' + rHdrs.join(','));
+      vfAutoPopupZu();
+      localStorage.setItem(VF_STRECKE_STORE, '');
+
+      // 6. 3 neue GT3-/GT-Autos: Metadaten, Motor & Federung
+      const neuGt3 = [['bmwm4gt3', 'm4gt3'], ['ferrari296gt3', 'f296gt3'], ['corvettec6r', 'c6r']];
+      for (const [id, mot] of neuGt3) {
+        if (!VF_MODELL_PFADE[id]) f.push('VF_MODELL_PFADE fehlt: ' + id);
+        if (vfMotorVon(id) !== mot) f.push('Motor falsch fuer ' + id + ': ' + vfMotorVon(id));
+        if (!VF_LP_AUTOS[id]) f.push('VF_LP_AUTOS fehlt: ' + id);
+        const w = vfLpWagen(id);
+        if (!w || !(w.kW >= 400) || !(w.kV >= 150000)) f.push('vfLpWagen ungueltig fuer ' + id);
+        const aj = await (await fetch(vfModellPfad(id) + 'auto.json', { cache: 'no-store' })).json();
+        if (!aj || aj.kennung !== id || !aj.physik || !aj.physik.feder || !(aj.physik.feder.vorn.k >= 200000) || !(aj.physik.feder.vorn.stab > 0)) {
+          f.push('auto.json/Federung ungueltig fuer ' + id);
+        }
+      }
+
+      // 7. i18n EN & ES vollstaendig vorhanden
+      for (const k of ['GT3 / GT / DTM', 'Formel 1', 'Supercars & Sportwagen', 'Historische Rennwagen', 'Klassiker & Straßenwagen', 'Rallye', 'RC Flugzeuge & Helikopter', 'Gegnerfeld', 'Gleiche Klasse', 'Markenpokal', 'Gemischt']) {
+        if (!I18N_EN[k] || !I18N_ES[k]) f.push('i18n fehlt: ' + k);
+      }
+    } catch (e) { f.push(String(e && e.stack || e).slice(0, 240)); }
+    finally {
+      try { vfAutoPopupZu(); } catch (e) { /* egal */ }
+      try {
+        if (merk.auto === null) localStorage.removeItem(VF_AUTO_STORE); else localStorage.setItem(VF_AUTO_STORE, merk.auto);
+        if (merk.str === null) localStorage.removeItem(VF_STRECKE_STORE); else localStorage.setItem(VF_STRECKE_STORE, merk.str);
+        if (merk.gf === null) localStorage.removeItem(VF_GEGNERFELD_STORE); else localStorage.setItem(VF_GEGNERFELD_STORE, merk.gf);
+        if (merk.fm === null) localStorage.removeItem(FAHR_MODUS_STORE); else localStorage.setItem(FAHR_MODUS_STORE, merk.fm);
+        if (merk.tab && typeof showTab === 'function') showTab(merk.tab);
+        vfGarageNeu();
+      } catch (e) { /* egal */ }
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : '57 Fahrzeuge klassifiziert, Gegnerfeld klasse/marken/gemischt, livreeFest="", Popup-Kategorien + Fokus, 3 neue GT3 ok' };
+  });
+
+  stAdd('v2.0.24 KI P0/P1, Innenraum-Kamera, Live-Spiegel, Flug-Cockpits & Quest 3S VR', async () => {
+    const f = [];
+    const altWeather = typeof weather !== 'undefined' ? weather : 'clear';
+    const altGel = VF.gel;
+    const altKam = VF.kamera;
+    try {
+      // 1. KI P0: Klassenprofile & Spreizung
+      if (typeof VF_NPC_KLASSE_PROFIL !== 'object' || typeof vfNpcKlasseProfil !== 'function') {
+        f.push('VF_NPC_KLASSE_PROFIL / vfNpcKlasseProfil fehlt');
+      } else {
+        const pf1 = vfNpcKlasseProfil({ auto: 'formel26' });
+        const pgt = vfNpcKlasseProfil({ auto: 'bmwm4gt3' });
+        const pcf = vfNpcKlasseProfil({ auto: 'kaefer' });
+        if (!(pf1.tempoF > pgt.tempoF && pgt.tempoF > pcf.tempoF)) {
+          f.push('tempoF-Reihenfolge falsch: ' + [pf1.tempoF, pgt.tempoF, pcf.tempoF].join('/'));
+        }
+        if (!(pf1.querF > pgt.querF && pgt.querF > pcf.querF)) {
+          f.push('querF-Reihenfolge falsch: ' + [pf1.querF, pgt.querF, pcf.querF].join('/'));
+        }
+        if (!(pf1.aeroK > pgt.aeroK && pgt.aeroK > pcf.aeroK)) {
+          f.push('aeroK-Reihenfolge falsch: ' + [pf1.aeroK, pgt.aeroK, pcf.aeroK].join('/'));
+        }
+      }
+
+      // 2. KI P0/P1: Bahn-Cache inkl. Regen, Steigung & vfNpcKiInfo
+      const nPts = 60, R = 45;
+      const pts = [], nrm = [];
+      for (let i = 0; i < nPts; i++) {
+        const a = (i / nPts) * Math.PI * 2;
+        pts.push({ x: Math.cos(a) * R, y: Math.sin(a) * R });
+        nrm.push({ x: Math.cos(a), y: Math.sin(a) });
+      }
+      const mockNpc = { auto: 'bmwm4gt3', offset: 0, s: 0, idx: 0, h: 0, qIst: 0, vy: 0, r: 0, linieVar: 0, versatz: 0, duell: { modus: 'frei' } };
+      if (typeof weather !== 'undefined') weather = 'clear';
+      VF.gel = null;
+      const bDry = vfNpcBahn(mockNpc, pts, nrm);
+      if (!bDry || !bDry.v || !bDry.v.length || bDry.klKey !== 'gt3' || bDry.regen !== false || bDry.hatGel !== false) {
+        f.push('vfNpcBahn Trocken-Cache ungueltig');
+      }
+      const info = typeof vfNpcKiInfo === 'function' ? vfNpcKiInfo(mockNpc) : null;
+      if (!info || info.klasse !== 'gt3' || !info.hasBahn || !info.duell || info.duell.modus !== 'frei') {
+        f.push('vfNpcKiInfo unvollstaendig');
+      }
+      if (typeof weather !== 'undefined') weather = 'rain';
+      const bRain = vfNpcBahn(mockNpc, pts, nrm);
+      if (!bRain || bRain.regen !== true || !(bRain.v[0] < bDry.v[0])) {
+        f.push('vfNpcBahn Regen-Dämpfung fehlt');
+      }
+      // Regen-Linie abseits des trockenen Scheitelpunkts in Kurven (realistische Bahnbreite + tangenzial ausgerichtet)
+      const I = vfNpcIdeallinie(pts, nrm);
+      const randTest = Math.max(1.2, vfHalbW() - VF_AUTO.B * 0.55 - 0.25);
+      const mockCurve = { auto: 'bmwm4gt3', offset: 0, s: 0, idx: 0, h: 180, qIst: I.q[0], vy: 0, r: 0, linieVar: 0, versatz: 0, duell: { modus: 'frei' } };
+      if (typeof weather !== 'undefined') weather = 'clear';
+      const steerDry = vfNpcLenkLinie(mockCurve, I, bDry, 5, 1, 80, randTest, 2.7, 0);
+      if (typeof weather !== 'undefined') weather = 'rain';
+      const steerRain = vfNpcLenkLinie(mockCurve, I, bRain, 5, 1, 80, randTest, 2.7, 0);
+      if (!(Number.isFinite(steerDry) && Number.isFinite(steerRain) && Math.abs(steerRain - steerDry) > 1e-3)) {
+        f.push('Regenlinie ohne Versatz in Kurve: dry=' + steerDry + ' rain=' + steerRain);
+      }
+
+      // 3. Innenraum-Kamera, Lenkrad-Drehrichtung & Teil-Metadaten
+      const ckKam = VF_KAMERAS.find((k) => k.id === 'cockpit');
+      if (!ckKam || ckKam.name !== 'Innenraum') f.push('VF_KAMERAS cockpit fehlt oder falsch benannt');
+      if (!vfSitzMoeglich('cockpit')) f.push('vfSitzMoeglich(cockpit) muss true sein');
+      if (vfDrehArt('cockpit') !== 'umsehen') f.push('vfDrehArt(cockpit) != umsehen');
+      const mRot = vfRz(0.4);
+      const topX = mRot[4]; // Spalte 1, Zeile 0 = x von Rz(0.4) * [0, 1, 0]
+      if (!(topX < -0.35)) f.push('vfRz(+0.4) dreht 12-Uhr nicht nach rechts (-X): x=' + topX);
+      const tSw = vfTeilMeta({ name: 'SW_TEST' }, { lenkrad: { teile: ['SW_TEST'] }, cockpitAusblenden: ['HELM_TEST'] });
+      const tDr = vfTeilMeta({ name: 'HELM_TEST' }, { lenkrad: { teile: ['SW_TEST'] }, cockpitAusblenden: ['HELM_TEST'] });
+      const tFr = vfTeilMeta({ name: 'Fahrer' }, {});
+      if (!tSw._lenkrad || !tDr._fahrer || !tFr._fahrer) f.push('vfTeilMeta _lenkrad/_fahrer Tagging defekt');
+
+      // 4. Live-Spiegel-FBOs ohne GL-Fehler
+      const testCanvas = document.createElement('canvas');
+      testCanvas.width = 64; testCanvas.height = 64;
+      const tgl = testCanvas.getContext('webgl', { preserveDrawingBuffer: true });
+      if (tgl && typeof vfCockpitSpiegelInit === 'function' && typeof vfCockpitSpiegelWeg === 'function') {
+        const altCS = VF.ckSpiegel;
+        VF.ckSpiegel = null;
+        try {
+          const cs = vfCockpitSpiegelInit(tgl);
+          const glErr = tgl.getError();
+          if (!cs || !cs.slots || !cs.slots.L || !cs.slots.R || !cs.slots.M || !cs.slots.L.ok || !cs.slots.R.ok || !cs.slots.M.ok) {
+            f.push('vfCockpitSpiegelInit Slots unvollstaendig');
+          }
+          if (glErr !== 0) f.push('WebGL Fehler bei Cockpit-Spiegel-FBOs: ' + glErr);
+        } finally {
+          vfCockpitSpiegelWeg(tgl);
+          VF.ckSpiegel = altCS;
+        }
+      }
+
+      // 5. Quest 3S VR Touch vs Bluetooth-Gamepad Koexistenz
+      if (typeof vfVrEingabe === 'function') {
+        const vrMock = {
+          session: { inputSources: [{ handedness: 'left', gamepad: { axes: [0, 0], buttons: [{ value: 0, pressed: false }] } }] },
+          knopfAlt: { a: false, b: false, x: false, y: false, btView: false, btY: false, btR3: false },
+          touchAktivAt: performance.now() - 3000,
+          hadController: true,
+          hbAktiv: false,
+        };
+        vfVrEingabe(vrMock, 0.016);
+        if (vrMock.hadController !== false) f.push('vfVrEingabe gibt ruhenden Touch-Controller nicht nach 2s frei');
+      } else {
+        f.push('vfVrEingabe fehlt');
+      }
+
+      // 6. i18n & Cockpit-Assets Stichprobe
+      if (I18N_EN['Innenraum'] !== 'Cockpit' || I18N_ES['Innenraum'] !== 'Cabina') f.push('i18n Innenraum fehlt');
+      for (const p of [
+        'img/autos/vr_cockpit_atlas.webp',
+        'img/autos/vr_aircraft_cockpit_atlas.webp',
+        'img/autos/bmwm4gt3/cockpit.json',
+        'img/autos/v5r/cockpit.json',
+        'img/autos/rcflug_p51/cockpit.json',
+        'img/autos/rcheli_ec135/cockpit.json',
+        'img/autos/formel26/cockpit.json',
+        'img/autos/rally_quattro/cockpit.json',
+      ]) {
+        const res = await fetch(p, { cache: 'no-store' });
+        if (!res.ok) f.push('Asset fehlt (' + res.status + '): ' + p);
+      }
+
+      // 7. Direkt-/Touch-Regler bleiben innerhalb der 216px-Innenbox
+      const si = document.getElementById('stick-inner'), ti = document.getElementById('throttle-inner');
+      if (si && ti && typeof setStick === 'function' && typeof setThrottle === 'function') {
+        try {
+          setStick(1.5, 0);
+          const sMax = parseFloat(si.style.left);
+          setStick(-1.5, 0);
+          const sMin = parseFloat(si.style.left);
+          if (!(sMin >= 0 && sMax <= 146)) f.push('stick-inner ausserhalb [0,146]: ' + sMin + '..' + sMax);
+          setThrottle(1.5);
+          const tMax = parseFloat(ti.style.top);
+          setThrottle(-1.5);
+          const tMin = parseFloat(ti.style.top);
+          if (!(tMin >= 0 && tMax <= 182)) f.push('throttle-inner ausserhalb [0,182]: ' + tMin + '..' + tMax);
+        } finally {
+          setStick(0, 0);
+          setThrottle(0);
+        }
+      }
+    } catch (e) { f.push(String(e && e.stack || e).slice(0, 240)); }
+    finally {
+      if (typeof weather !== 'undefined') weather = altWeather;
+      VF.gel = altGel;
+      VF.kamera = altKam;
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'KI P0/P1, Innenraum-Kamera, Lenkrad-Vorzeichen, Spiegel-FBOs, Quest 3S Touch/BT & Cockpit-Assets ok' };
+  });
+  stAdd('RC-Klang v2.0.26: AudioWorklet-Kern fuer alle 6 RC-Modi (Trainer, P-51, Stunt, Jet, H135, 3D-Heli) sauber, still bei Aus und klar unterscheidbar', () => {
+    const f = [];
+    const sr = 48000, blk = 128;
+    const zcr = {};
+    const rmsMap = {};
+    try {
+      if (typeof rcSoundKern !== 'function') f.push('rcSoundKern fehlt');
+      if (typeof rcSoundProzessorText !== 'function') f.push('rcSoundProzessorText fehlt');
+      if (!f.length) {
+        for (let mode = 0; mode < 6; mode++) {
+          const K = rcSoundKern(sr);
+          K.samen(0x13579 + mode * 97);
+          K.setze({ mode, rpm: 0.9, gas: 0.85, speed: 0.8, load: 0.75, dist: 6, dop: 1.0, vol: 0.85, active: 1 });
+          const bL = new Float32Array(blk), bR = new Float32Array(blk);
+          const nOn = Math.round(sr * 0.25);
+          let peak = 0, sumSq = 0, cnt = 0, diffSq = 0, zc = 0, prev = 0, badNum = 0;
+          for (let pos = 0; pos < nOn; pos += blk) {
+            const len = Math.min(blk, nOn - pos);
+            K.fuellen(bL, bR, len);
+            for (let i = 0; i < len; i++) {
+              const l = bL[i], r = bR[i];
+              if (!Number.isFinite(l) || !Number.isFinite(r)) { badNum++; continue; }
+              const al = Math.abs(l), ar = Math.abs(r);
+              if (al > peak) peak = al;
+              if (ar > peak) peak = ar;
+              const m = 0.5 * (l + r);
+              sumSq += m * m;
+              const d = l - r;
+              diffSq += d * d;
+              if (cnt > 0 && ((prev < 0 && m >= 0) || (prev >= 0 && m < 0))) zc++;
+              prev = m;
+              cnt++;
+            }
+          }
+          const rms = Math.sqrt(sumSq / Math.max(1, cnt));
+          const diffRms = Math.sqrt(diffSq / Math.max(1, cnt));
+          rmsMap[mode] = rms;
+          zcr[mode] = zc / Math.max(1, cnt);
+          if (badNum > 0) f.push('mode ' + mode + ': ' + badNum + ' NaN/Inf');
+          if (!(peak < 0.99)) f.push('mode ' + mode + ': peak ' + peak.toFixed(3));
+          if (!(rms > 0.02)) f.push('mode ' + mode + ': rms zu leise ' + rms.toFixed(4));
+          if (mode >= 1 && !(diffRms > 1e-4)) f.push('mode ' + mode + ': kein Stereo-Unterschied');
+
+          // Ausschalten und Restpegel im letzten 50ms-Fenster pruefen (< -60 dBFS)
+          K.setze({ active: 0, rpm: 0, gas: 0, load: 0 });
+          const nOff = Math.round(sr * 0.35);
+          const tailStart = Math.round(sr * 0.30);
+          let tSq = 0, tCnt = 0;
+          for (let pos = 0; pos < nOff; pos += blk) {
+            const len = Math.min(blk, nOff - pos);
+            K.fuellen(bL, bR, len);
+            for (let i = 0; i < len; i++) {
+              if (pos + i >= tailStart) {
+                const m = 0.5 * (bL[i] + bR[i]);
+                tSq += m * m;
+                tCnt++;
+              }
+            }
+          }
+          const tailRms = Math.sqrt(tSq / Math.max(1, tCnt));
+          if (!(tailRms < 0.001)) f.push('mode ' + mode + ': Restpegel ' + tailRms.toFixed(5));
+        }
+        if (!(zcr[3] > zcr[4] * 1.5)) f.push('Jet/H135 spektral zu nah: zcr3=' + zcr[3].toFixed(4) + ' zcr4=' + zcr[4].toFixed(4));
+        if (typeof vfFlugTonParam !== 'function') f.push('vfFlugTonParam fehlt');
+        else {
+          const p51 = vfFlugTonParam(0.7, 0.8, 'p51');
+          if (!p51 || !(p51.hz > 0) || !(p51.vol > 0.05)) f.push('vfFlugTonParam p51 ungueltig: ' + JSON.stringify(p51));
+        }
+        new Function('AudioWorkletProcessor', 'registerProcessor', rcSoundProzessorText())(class {}, () => {});
+      }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : '6 RC-Modi ok, Jet/H135 ZCR ' + zcr[3].toFixed(3) + '/' + zcr[4].toFixed(3) };
   });

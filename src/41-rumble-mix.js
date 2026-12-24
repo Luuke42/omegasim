@@ -41,7 +41,14 @@
       const P = VF.P || (typeof VF_GT3 !== 'undefined' ? VF_GT3 : null), z = VF.dyn || {};
       const kmh = Math.abs((physEngine.state.speedKmh || 0) * TACHO_SCALE);   // v1.8.80: angezeigtes Tempo, ohne Weg-Faktor
       if (VF.kerbJetzt && kmh > 3) c.kerb = (0.55 + 0.35 * Math.min(1, kmh / 300));
-      if (P && P.C && P.BV) {
+      const zr = VF.rp, fw = zr && zr.fw;
+      if (fw) {
+        // v2.0.15 Rallye: Schlupf gegen den Scheitel des Belags (loser Boden gleitet lange weich weiter, erst weit darueber wird es
+        // stark), dazu das Rattern der Raeder aus dem Fahrwerk: jeder Stein und jede Welle, die ein Rad trifft.
+        c.schieben = 0.36 * rmSmooth(1.1, 2.6, zr.nutzV || 0);
+        c.heck = 0.42 * rmSmooth(1.2, 3.2, zr.nutzH || 0);
+        c.boden = 0.46 * rmSmooth(0.04, 0.75, fw.ratt || 0);
+      } else if (P && P.C && P.BV) {
         if (z.rad && z.rad.length === 4) {
           // v1.8.273 (ACC): 4-Rad-Schlupf, pulsierendes ABS und TC-Eingriff direkt aus dem LibreCorsa-Zweispurmodell.
           c.schieben = 0.44 * rmSmooth(0.88, 1.28, z.nutzV || 0);
@@ -58,7 +65,7 @@
           c.heck = 0.45 * rmSmooth(1.0, 1.6, Math.abs(z.aH || 0) / spH);
         }
       }
-      if (VF.abseits) c.boden = 0.4 * 0.6 * rmSmooth(10, 90, kmh);
+      if (VF.abseits) c.boden = Math.max(c.boden, 0.4 * 0.6 * rmSmooth(10, 90, kmh));
     } else {
       const st = physEngine && physEngine.state;
       if (st) {

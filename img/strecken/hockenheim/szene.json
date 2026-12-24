@@ -89,6 +89,10 @@
   {
    "datei": "m83.webp",
    "wdh": true
+  },
+  {
+   "datei": "hockenheim_landmarks.webp",
+   "wdh": false
   }
  ],
  "varianten": 1,
@@ -98,7 +102,7 @@
    "variante": 0,
    "tex": 0,
    "ecke0": 0,
-   "ecken": 2736,
+   "ecken": 4366,
    "index0": 0,
    "indizes": 12600,
    "stufe": "p"
@@ -107,8 +111,8 @@
    "name": "m34",
    "variante": 0,
    "tex": 1,
-   "ecke0": 2736,
-   "ecken": 34,
+   "ecke0": 4366,
+   "ecken": 36,
    "index0": 12600,
    "indizes": 63,
    "stufe": "p"
@@ -117,8 +121,8 @@
    "name": "m44",
    "variante": 0,
    "tex": 2,
-   "ecke0": 2770,
-   "ecken": 1130,
+   "ecke0": 4402,
+   "ecken": 1435,
    "index0": 12663,
    "indizes": 2400,
    "stufe": "p"
@@ -127,8 +131,8 @@
    "name": "m45",
    "variante": 0,
    "tex": 3,
-   "ecke0": 3900,
-   "ecken": 1493,
+   "ecke0": 5837,
+   "ecken": 2165,
    "index0": 15063,
    "indizes": 7200,
    "stufe": "p"
@@ -137,7 +141,7 @@
    "name": "m46",
    "variante": 0,
    "tex": 4,
-   "ecke0": 5393,
+   "ecke0": 8002,
    "ecken": 42,
    "index0": 22263,
    "indizes": 102,
@@ -147,8 +151,8 @@
    "name": "m49",
    "variante": 0,
    "tex": 5,
-   "ecke0": 5435,
-   "ecken": 1800,
+   "ecke0": 8044,
+   "ecken": 2058,
    "index0": 22365,
    "indizes": 5850,
    "stufe": "p"
@@ -157,8 +161,8 @@
    "name": "m50",
    "variante": 0,
    "tex": 6,
-   "ecke0": 7235,
-   "ecken": 1426,
+   "ecke0": 10102,
+   "ecken": 1991,
    "index0": 28215,
    "indizes": 5847,
    "stufe": "p"
@@ -167,7 +171,7 @@
    "name": "m62",
    "variante": 0,
    "tex": 7,
-   "ecke0": 8661,
+   "ecke0": 12093,
    "ecken": 72,
    "index0": 34062,
    "indizes": 192,
@@ -177,8 +181,8 @@
    "name": "m63",
    "variante": 0,
    "tex": 8,
-   "ecke0": 8733,
-   "ecken": 1086,
+   "ecke0": 12165,
+   "ecken": 1411,
    "index0": 34254,
    "indizes": 3081,
    "stufe": "p"
@@ -187,8 +191,8 @@
    "name": "m64",
    "variante": 0,
    "tex": 9,
-   "ecke0": 9819,
-   "ecken": 758,
+   "ecke0": 13576,
+   "ecken": 1216,
    "index0": 37335,
    "indizes": 3447,
    "stufe": "p"
@@ -197,8 +201,8 @@
    "name": "m65",
    "variante": 0,
    "tex": 10,
-   "ecke0": 10577,
-   "ecken": 806,
+   "ecke0": 14792,
+   "ecken": 1493,
    "index0": 40782,
    "indizes": 4839,
    "stufe": "p"
@@ -207,8 +211,8 @@
    "name": "m0",
    "variante": 0,
    "tex": 0,
-   "ecke0": 11383,
-   "ecken": 13358,
+   "ecke0": 16285,
+   "ecken": 14105,
    "index0": 45621,
    "indizes": 26475,
    "stufe": "q"
@@ -217,8 +221,8 @@
    "name": "m25",
    "variante": 0,
    "tex": 11,
-   "ecke0": 24741,
-   "ecken": 58,
+   "ecke0": 30390,
+   "ecken": 61,
    "index0": 72096,
    "indizes": 126,
    "stufe": "q"
@@ -227,8 +231,8 @@
    "name": "m26",
    "variante": 0,
    "tex": 12,
-   "ecke0": 24799,
-   "ecken": 329,
+   "ecke0": 30451,
+   "ecken": 453,
    "index0": 72222,
    "indizes": 1587,
    "stufe": "q"
@@ -237,8 +241,8 @@
    "name": "m31",
    "variante": 0,
    "tex": 13,
-   "ecke0": 25128,
-   "ecken": 1327,
+   "ecke0": 30904,
+   "ecken": 1566,
    "index0": 73809,
    "indizes": 4047,
    "stufe": "q"
@@ -247,8 +251,8 @@
    "name": "m34",
    "variante": 0,
    "tex": 1,
-   "ecke0": 26455,
-   "ecken": 53,
+   "ecke0": 32470,
+   "ecken": 54,
    "index0": 77856,
    "indizes": 114,
    "stufe": "q"
@@ -257,8 +261,8 @@
    "name": "m44",
    "variante": 0,
    "tex": 2,
-   "ecke0": 26508,
-   "ecken": 2351,
+   "ecke0": 32524,
+   "ecken": 2725,
    "index0": 77970,
    "indizes": 4050,
    "stufe": "q"
@@ -267,8 +271,8 @@
    "name": "m45",
    "variante": 0,
    "tex": 3,
-   "ecke0": 28859,
-   "ecken": 3383,
+   "ecke0": 35249,
+   "ecken": 5261,
    "index0": 82020,
    "indizes": 18294,
    "stufe": "q"
@@ -277,7 +281,7 @@
    "name": "m46",
    "variante": 0,
    "tex": 4,
-   "ecke0": 32242,
+   "ecke0": 40510,
    "ecken": 42,
    "index0": 100314,
    "indizes": 102,
@@ -287,8 +291,8 @@
    "name": "m47",
    "variante": 0,
    "tex": 14,
-   "ecke0": 32284,
-   "ecken": 3798,
+   "ecke0": 40552,
+   "ecken": 5621,
    "index0": 100416,
    "indizes": 14907,
    "stufe": "q"
@@ -297,8 +301,8 @@
    "name": "m48",
    "variante": 0,
    "tex": 15,
-   "ecke0": 36082,
-   "ecken": 1344,
+   "ecke0": 46173,
+   "ecken": 1373,
    "index0": 115323,
    "indizes": 2229,
    "stufe": "q"
@@ -307,8 +311,8 @@
    "name": "m49",
    "variante": 0,
    "tex": 5,
-   "ecke0": 37426,
-   "ecken": 2392,
+   "ecke0": 47546,
+   "ecken": 2559,
    "index0": 117552,
    "indizes": 6900,
    "stufe": "q"
@@ -317,8 +321,8 @@
    "name": "m50",
    "variante": 0,
    "tex": 6,
-   "ecke0": 39818,
-   "ecken": 2124,
+   "ecke0": 50105,
+   "ecken": 2782,
    "index0": 124452,
    "indizes": 8136,
    "stufe": "q"
@@ -327,8 +331,8 @@
    "name": "m52",
    "variante": 0,
    "tex": 16,
-   "ecke0": 41942,
-   "ecken": 925,
+   "ecke0": 52887,
+   "ecken": 1058,
    "index0": 132588,
    "indizes": 3000,
    "stufe": "q"
@@ -337,8 +341,8 @@
    "name": "m54",
    "variante": 0,
    "tex": 17,
-   "ecke0": 42867,
-   "ecken": 814,
+   "ecke0": 53945,
+   "ecken": 864,
    "index0": 135588,
    "indizes": 2397,
    "stufe": "q"
@@ -347,7 +351,7 @@
    "name": "m58",
    "variante": 0,
    "tex": 18,
-   "ecke0": 43681,
+   "ecke0": 54809,
    "ecken": 180,
    "index0": 137985,
    "indizes": 408,
@@ -357,8 +361,8 @@
    "name": "m59",
    "variante": 0,
    "tex": 19,
-   "ecke0": 43861,
-   "ecken": 1239,
+   "ecke0": 54989,
+   "ecken": 1409,
    "index0": 138393,
    "indizes": 2802,
    "stufe": "q"
@@ -367,7 +371,7 @@
    "name": "m62",
    "variante": 0,
    "tex": 7,
-   "ecke0": 45100,
+   "ecke0": 56398,
    "ecken": 72,
    "index0": 141195,
    "indizes": 192,
@@ -377,8 +381,8 @@
    "name": "m63",
    "variante": 0,
    "tex": 8,
-   "ecke0": 45172,
-   "ecken": 1937,
+   "ecke0": 56470,
+   "ecken": 2349,
    "index0": 141387,
    "indizes": 4947,
    "stufe": "q"
@@ -387,8 +391,8 @@
    "name": "m64",
    "variante": 0,
    "tex": 9,
-   "ecke0": 47109,
-   "ecken": 1160,
+   "ecke0": 58819,
+   "ecken": 1723,
    "index0": 146334,
    "indizes": 5097,
    "stufe": "q"
@@ -397,8 +401,8 @@
    "name": "m65",
    "variante": 0,
    "tex": 10,
-   "ecke0": 48269,
-   "ecken": 1554,
+   "ecke0": 60542,
+   "ecken": 2655,
    "index0": 151431,
    "indizes": 8094,
    "stufe": "q"
@@ -407,8 +411,8 @@
    "name": "m66",
    "variante": 0,
    "tex": 20,
-   "ecke0": 49823,
-   "ecken": 1250,
+   "ecke0": 63197,
+   "ecken": 1646,
    "index0": 159525,
    "indizes": 5547,
    "stufe": "q"
@@ -417,15 +421,35 @@
    "name": "m83",
    "variante": 0,
    "tex": 21,
-   "ecke0": 51073,
-   "ecken": 983,
+   "ecke0": 64843,
+   "ecken": 1364,
    "index0": 165072,
    "indizes": 4350,
    "stufe": "q"
+  },
+  {
+   "name": "lm_hero_q",
+   "variante": 0,
+   "tex": 22,
+   "ecke0": 66207,
+   "ecken": 19198,
+   "index0": 169422,
+   "indizes": 39312,
+   "stufe": "q"
+  },
+  {
+   "name": "lm_hero_p",
+   "variante": 0,
+   "tex": 22,
+   "ecke0": 85405,
+   "ecken": 6005,
+   "index0": 208734,
+   "indizes": 11820,
+   "stufe": "p"
   }
  ],
- "ecken": 52056,
- "indizes": 169422,
+ "ecken": 91410,
+ "indizes": 220554,
  "groesse": {
   "breite": 1,
   "tiefe": 1,
@@ -435,8 +459,8 @@
  "autor": "SidewalkNZ",
  "lizenz": "CC BY 4.0",
  "dreiecke": {
-  "p": 15207,
-  "q": 41267
+  "p": 19147,
+  "q": 54371
  },
  "marken": {
   "geprueft": [
@@ -461,7 +485,8 @@
    "m64.webp",
    "m65.webp",
    "m66.webp",
-   "m83.webp"
+   "m83.webp",
+   "hockenheim_landmarks.webp"
   ],
   "ersetzt": {
    "m34.webp": "Santander-Bande -> OMEGASIM (erfunden)",

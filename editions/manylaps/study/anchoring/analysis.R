@@ -8,7 +8,9 @@
 #   anker_antwort    answer to the comparison question: schneller (faster) or langsamer (slower)
 #   schaetzung_s     estimate of the best of the three timed laps (seconds)
 #   runde1_ms ... runde3_ms, beste_ms, mittel_ms   timed laps
-#   gewertet         TRUE only for the first run of a participant in this study
+#   gewertet         TRUE only for the first run of a participant in this study, and only if the participant had
+#                    not opened the explanation of this study before
+#   kurse_vorher     number of other studies whose explanation the participant had opened before this run
 
 simulate_mock_data <- function(n = 220, seed = 2027) {
   set.seed(seed)
@@ -30,13 +32,14 @@ simulate_mock_data <- function(n = 220, seed = 2027) {
     runde1_ms = round(laps[, 1]), runde2_ms = round(laps[, 2]), runde3_ms = round(laps[, 3]),
     beste_ms = round(apply(laps, 1, min)), mittel_ms = round(rowMeans(laps)),
     gewertet = runif(n) > 0.08,
+    kurse_vorher = rbinom(n, 5, 0.1),
     stringsAsFactors = FALSE
   )
 }
 
 apply_exclusions <- function(d) {
   steps <- list()
-  keep <- d$gewertet %in% TRUE;                                  steps[["not the first run"]] <- sum(!keep)
+  keep <- d$gewertet %in% TRUE;                                  steps[["not the first run, or explanation read first"]] <- sum(!keep)
   k2 <- keep & d$alter >= 18;                                    steps[["younger than 18"]] <- sum(keep & !k2); keep <- k2
   complete <- stats::complete.cases(d[, c("uebung_ms", "schaetzung_s", "beste_ms")])
   k3 <- keep & complete;                                         steps[["incomplete"]] <- sum(keep & !k3); keep <- k3
@@ -63,5 +66,8 @@ test_h2 <- function(d) {
   list(t = t.test(fehler_s ~ factor(bedingung, levels = c("hoch", "niedrig")), data = d, alternative = "greater"),
        mean_error = tapply(d$fehler_s, d$bedingung, mean))
 }
+
+# Sensitivity analysis: H1 again, only with participants who had not opened the explanation of another study before.
+without_explanations <- function(d) d[d$kurse_vorher %in% 0, ]
 
 fmt_p <- function(p) ifelse(p < .001, "< .001", sprintf("= %.3f", p))

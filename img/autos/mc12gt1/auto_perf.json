@@ -1,8 +1,8 @@
 {
- "lod": "Blender Performance-Fassung: 26398 statt 70366 Dreiecke (Weighted Normals + UV-Decimate, k16)",
- "ecken": 21217,
- "indizes": 79194,
- "indexAb": 297038,
+ "lod": "Blender Performance-Fassung: 29248 statt 70366 Dreiecke (Weighted Normals + UV-Decimate, k16)",
+ "ecken": 23517,
+ "indizes": 87744,
+ "indexAb": 329238,
  "teile": [
   {
    "name": "banner_ext",
@@ -43,9 +43,9 @@
    "tex": "mc12gt1_reifen.webp",
    "achse": "vorn",
    "ecke0": 2050,
-   "ecken": 52,
+   "ecken": 64,
    "index0": 5298,
-   "indizes": 84
+   "indizes": 246
   },
   {
    "name": "generic_tyre hinten",
@@ -53,10 +53,10 @@
    "gruppe": "rad",
    "tex": "mc12gt1_reifen.webp",
    "achse": "hinten",
-   "ecke0": 2102,
-   "ecken": 38,
-   "index0": 5382,
-   "indizes": 84
+   "ecke0": 2114,
+   "ecken": 75,
+   "index0": 5544,
+   "indizes": 282
   },
   {
    "name": "generic_tread vorn",
@@ -64,9 +64,9 @@
    "gruppe": "rad",
    "tex": "mc12gt1_profil.webp",
    "achse": "vorn",
-   "ecke0": 2140,
+   "ecke0": 2189,
    "ecken": 101,
-   "index0": 5466,
+   "index0": 5826,
    "indizes": 402
   },
   {
@@ -75,9 +75,9 @@
    "gruppe": "rad",
    "tex": "mc12gt1_profil.webp",
    "achse": "hinten",
-   "ecke0": 2241,
+   "ecke0": 2290,
    "ecken": 99,
-   "index0": 5868,
+   "index0": 6228,
    "indizes": 402
   },
   {
@@ -85,29 +85,29 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "mc12gt1_innen.webp",
-   "ecke0": 2340,
-   "ecken": 74,
-   "index0": 6270,
-   "indizes": 312
+   "ecke0": 2389,
+   "ecken": 114,
+   "index0": 6630,
+   "indizes": 444
   },
   {
    "name": "undercarriage",
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "mc12gt1_boden.webp",
-   "ecke0": 2414,
-   "ecken": 59,
-   "index0": 6582,
-   "indizes": 246
+   "ecke0": 2503,
+   "ecken": 196,
+   "index0": 7074,
+   "indizes": 915
   },
   {
    "name": "reverse_light_lod0_hinten",
    "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "mc12gt1_licht.webp",
-   "ecke0": 2473,
+   "ecke0": 2699,
    "ecken": 400,
-   "index0": 6828,
+   "index0": 7989,
    "indizes": 2238
   },
   {
@@ -115,9 +115,9 @@
    "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "mc12gt1_licht.webp",
-   "ecke0": 2873,
+   "ecke0": 3099,
    "ecken": 332,
-   "index0": 9066,
+   "index0": 10227,
    "indizes": 1668
   },
   {
@@ -125,9 +125,9 @@
    "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "mc12gt1_licht.webp",
-   "ecke0": 3205,
+   "ecke0": 3431,
    "ecken": 1334,
-   "index0": 10734,
+   "index0": 11895,
    "indizes": 5076
   },
   {
@@ -135,9 +135,9 @@
    "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "mc12gt1_licht.webp",
-   "ecke0": 4539,
+   "ecke0": 4765,
    "ecken": 436,
-   "index0": 15810,
+   "index0": 16971,
    "indizes": 2268
   },
   {
@@ -145,9 +145,9 @@
    "rolle": "scheinwerferglas",
    "gruppe": "auto",
    "tex": "mc12gt1_swglas.webp",
-   "ecke0": 4975,
+   "ecke0": 5201,
    "ecken": 1611,
-   "index0": 18078,
+   "index0": 19239,
    "indizes": 5529
   },
   {
@@ -155,9 +155,9 @@
    "rolle": "scheinwerferglas",
    "gruppe": "auto",
    "tex": "mc12gt1_swglas.webp",
-   "ecke0": 6586,
+   "ecke0": 6812,
    "ecken": 1136,
-   "index0": 23607,
+   "index0": 24768,
    "indizes": 6012
   },
   {
@@ -165,9 +165,9 @@
    "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "mc12gt1_licht.webp",
-   "ecke0": 7722,
+   "ecke0": 7948,
    "ecken": 963,
-   "index0": 29619,
+   "index0": 30780,
    "indizes": 5265
   },
   {
@@ -175,9 +175,9 @@
    "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "mc12gt1_licht.webp",
-   "ecke0": 8685,
+   "ecke0": 8911,
    "ecken": 1788,
-   "index0": 34884,
+   "index0": 36045,
    "indizes": 6870
   },
   {
@@ -185,9 +185,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "mc12gt1_schwarz.webp",
-   "ecke0": 10473,
+   "ecke0": 10699,
    "ecken": 116,
-   "index0": 41754,
+   "index0": 42915,
    "indizes": 336
   },
   {
@@ -195,19 +195,19 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "mc12gt1_carbon.webp",
-   "ecke0": 10589,
-   "ecken": 30,
-   "index0": 42090,
-   "indizes": 60
+   "ecke0": 10815,
+   "ecken": 186,
+   "index0": 43251,
+   "indizes": 465
   },
   {
    "name": "textured_reflector_vorn",
    "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "mc12gt1_licht.webp",
-   "ecke0": 10619,
+   "ecke0": 11001,
    "ecken": 258,
-   "index0": 42150,
+   "index0": 43716,
    "indizes": 924
   },
   {
@@ -215,9 +215,9 @@
    "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "mc12gt1_licht.webp",
-   "ecke0": 10877,
+   "ecke0": 11259,
    "ecken": 2194,
-   "index0": 43074,
+   "index0": 44640,
    "indizes": 10302
   },
   {
@@ -225,49 +225,49 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "mc12gt1_misc.webp",
-   "ecke0": 13071,
-   "ecken": 278,
-   "index0": 53376,
-   "indizes": 1554
+   "ecke0": 13453,
+   "ecken": 1065,
+   "index0": 54942,
+   "indizes": 4446
   },
   {
    "name": "matte_colors",
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "mc12gt1_matt.webp",
-   "ecke0": 13349,
-   "ecken": 261,
-   "index0": 54930,
-   "indizes": 1098
+   "ecke0": 14518,
+   "ecken": 258,
+   "index0": 59388,
+   "indizes": 1149
   },
   {
    "name": "grille1_alpha",
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "mc12gt1_gitter.webp",
-   "ecke0": 13610,
-   "ecken": 74,
-   "index0": 56028,
-   "indizes": 168
+   "ecke0": 14776,
+   "ecken": 120,
+   "index0": 60537,
+   "indizes": 279
   },
   {
    "name": "frame",
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "mc12gt1_schwarz.webp",
-   "ecke0": 13684,
-   "ecken": 49,
-   "index0": 56196,
-   "indizes": 135
+   "ecke0": 14896,
+   "ecken": 288,
+   "index0": 60816,
+   "indizes": 936
   },
   {
    "name": "detail_glass_amber_vorn",
    "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "mc12gt1_licht.webp",
-   "ecke0": 13733,
+   "ecke0": 15184,
    "ecken": 244,
-   "index0": 56331,
+   "index0": 61752,
    "indizes": 1272
   },
   {
@@ -275,9 +275,9 @@
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "mc12gt1_body.webp",
-   "ecke0": 13977,
+   "ecke0": 15428,
    "ecken": 408,
-   "index0": 57603,
+   "index0": 63024,
    "indizes": 948
   },
   {
@@ -285,9 +285,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "mc12gt1_spiegel.webp",
-   "ecke0": 14385,
+   "ecke0": 15836,
    "ecken": 24,
-   "index0": 58551,
+   "index0": 63972,
    "indizes": 66
   },
   {
@@ -295,9 +295,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "mc12gt1_schwarz.webp",
-   "ecke0": 14409,
+   "ecke0": 15860,
    "ecken": 92,
-   "index0": 58617,
+   "index0": 64038,
    "indizes": 216
   },
   {
@@ -305,9 +305,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "mc12gt1_spiegel.webp",
-   "ecke0": 14501,
+   "ecke0": 15952,
    "ecken": 24,
-   "index0": 58833,
+   "index0": 64254,
    "indizes": 66
   },
   {
@@ -315,9 +315,9 @@
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "mc12gt1_body.webp",
-   "ecke0": 14525,
+   "ecke0": 15976,
    "ecken": 5112,
-   "index0": 58899,
+   "index0": 64320,
    "indizes": 14925
   },
   {
@@ -325,29 +325,29 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "mc12gt1_schwarz.webp",
-   "ecke0": 19637,
-   "ecken": 211,
-   "index0": 73824,
-   "indizes": 468
+   "ecke0": 21088,
+   "ecken": 913,
+   "index0": 79245,
+   "indizes": 3006
   },
   {
    "name": "chrome",
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "mc12gt1_chrom.webp",
-   "ecke0": 19848,
-   "ecken": 229,
-   "index0": 74292,
-   "indizes": 738
+   "ecke0": 22001,
+   "ecken": 373,
+   "index0": 82251,
+   "indizes": 1314
   },
   {
    "name": "headliner",
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "mc12gt1_innen.webp",
-   "ecke0": 20077,
+   "ecke0": 22374,
    "ecken": 87,
-   "index0": 75030,
+   "index0": 83565,
    "indizes": 543
   },
   {
@@ -355,19 +355,19 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "mc12gt1_carbon.webp",
-   "ecke0": 20164,
-   "ecken": 587,
-   "index0": 75573,
-   "indizes": 1599
+   "ecke0": 22461,
+   "ecken": 590,
+   "index0": 84108,
+   "indizes": 1614
   },
   {
    "name": "window",
    "rolle": "glas",
    "gruppe": "auto",
    "tex": "mc12gt1_glas.webp",
-   "ecke0": 20751,
+   "ecke0": 23051,
    "ecken": 399,
-   "index0": 77172,
+   "index0": 85722,
    "indizes": 1824
   },
   {
@@ -375,27 +375,27 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "mc12gt1_schwarz.webp",
-   "ecke0": 21150,
+   "ecke0": 23450,
    "ecken": 67,
-   "index0": 78996,
+   "index0": 87546,
    "indizes": 198
   }
  ],
  "format": "k16",
  "quant": {
   "pos": [
-   -1.2755393981933594e-05,
-   0.10673227906227112,
+   2.568960189819336e-05,
+   0.3177075982093811,
    -0.15377724170684814,
-   3.8452728640066534e-05,
-   3.140682096094522e-05,
+   3.192912969444583e-05,
+   2.4968168684352608e-05,
    7.921951161344214e-05
   ],
   "uv": [
-   -202.47519493103027,
-   80.11374640464783,
-   0.0064294929561439776,
-   0.002475354699637087
+   -104.77310180664062,
+   225.39170050621033,
+   0.0097472149848385,
+   0.006909021318539107
   ]
  }
 }

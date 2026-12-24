@@ -1,0 +1,484 @@
+{
+ "ecken": 10034,
+ "indizes": 34425,
+ "indexAb": 140476,
+ "teile": [
+  {
+   "name": "RVMIRROR_s_3",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "rs1-fmc-centre04.webp",
+   "ecke0": 0,
+   "ecken": 1195,
+   "index0": 0,
+   "indizes": 3969
+  },
+  {
+   "name": "FENDER_s_7",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "rs1-fmc-centre04.webp",
+   "ecke0": 1195,
+   "ecken": 312,
+   "index0": 3969,
+   "indizes": 1176
+  },
+  {
+   "name": "WHEELARCH_s_13",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "rs1-fmc-centre04.webp",
+   "ecke0": 1507,
+   "ecken": 320,
+   "index0": 5145,
+   "indizes": 1044
+  },
+  {
+   "name": "FBMPP2_s_15",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "rs1-fmc-centre04.webp",
+   "ecke0": 1827,
+   "ecken": 630,
+   "index0": 6189,
+   "indizes": 2394
+  },
+  {
+   "name": "HOOD_s_3",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "rs1-fmc-centre04.webp",
+   "ecke0": 2457,
+   "ecken": 527,
+   "index0": 8583,
+   "indizes": 2364
+  },
+  {
+   "name": "HOODCREASE_s_2",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "rs1-fmc-centre04.webp",
+   "ecke0": 2984,
+   "ecken": 192,
+   "index0": 10947,
+   "indizes": 696
+  },
+  {
+   "name": "WISUNSHADE_s_0",
+   "rolle": "scheibe",
+   "gruppe": "auto",
+   "tex": "rs1-fmc-centre04.webp",
+   "ecke0": 3176,
+   "ecken": 31,
+   "index0": 11643,
+   "indizes": 120
+  },
+  {
+   "name": "WIFLGT_s_1",
+   "rolle": "scheibe",
+   "gruppe": "auto",
+   "tex": "rs1-fmc-centre04.webp",
+   "ecke0": 3207,
+   "ecken": 186,
+   "index0": 11763,
+   "indizes": 816
+  },
+  {
+   "name": "WILOGOFRONT_s_0",
+   "rolle": "scheibe",
+   "gruppe": "auto",
+   "tex": "rs1-fmc-centre04.webp",
+   "ecke0": 3393,
+   "ecken": 9,
+   "index0": 12579,
+   "indizes": 24
+  },
+  {
+   "name": "WIGRILLEHATCH_s_2",
+   "rolle": "scheibe",
+   "gruppe": "auto",
+   "tex": "rs1-fmc-centre04.webp",
+   "ecke0": 3402,
+   "ecken": 121,
+   "index0": 12603,
+   "indizes": 456
+  },
+  {
+   "name": "WIFRONT_s_0",
+   "rolle": "scheibe",
+   "gruppe": "auto",
+   "tex": "rs1-fmc-centre04.webp",
+   "ecke0": 3523,
+   "ecken": 99,
+   "index0": 13059,
+   "indizes": 384
+  },
+  {
+   "name": "WISIDEFRONT_s_1",
+   "rolle": "scheibe",
+   "gruppe": "auto",
+   "tex": "rs1-fmc-centre04.webp",
+   "ecke0": 3622,
+   "ecken": 36,
+   "index0": 13443,
+   "indizes": 114
+  },
+  {
+   "name": "WIREAR_s_2",
+   "rolle": "scheibe",
+   "gruppe": "auto",
+   "tex": "rs1-fmc-centre04.webp",
+   "ecke0": 3658,
+   "ecken": 23,
+   "index0": 13557,
+   "indizes": 72
+  },
+  {
+   "name": "WISIDEREAR_s_1",
+   "rolle": "scheibe",
+   "gruppe": "auto",
+   "tex": "rs1-fmc-centre04.webp",
+   "ecke0": 3681,
+   "ecken": 40,
+   "index0": 13629,
+   "indizes": 108
+  },
+  {
+   "name": "WIRLGT_s_5",
+   "rolle": "scheibe",
+   "gruppe": "auto",
+   "tex": "rs1-fmc-centre04.webp",
+   "ecke0": 3721,
+   "ecken": 44,
+   "index0": 13737,
+   "indizes": 96
+  },
+  {
+   "name": "RLGTCASE_s_3",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "rs1-fmc-centre04.webp",
+   "ecke0": 3765,
+   "ecken": 38,
+   "index0": 13833,
+   "indizes": 108
+  },
+  {
+   "name": "BODYCREASE_s_6",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "rs1-fmc-centre04.webp",
+   "ecke0": 3803,
+   "ecken": 120,
+   "index0": 13941,
+   "indizes": 294
+  },
+  {
+   "name": "SPACER_s_9",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "rs1-fmc-centre04.webp",
+   "ecke0": 3923,
+   "ecken": 170,
+   "index0": 14235,
+   "indizes": 522
+  },
+  {
+   "name": "BODYF_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "rs1-fmc-centre04.webp",
+   "ecke0": 4093,
+   "ecken": 318,
+   "index0": 14757,
+   "indizes": 1344
+  },
+  {
+   "name": "BODY_s_13",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "rs1-fmc-centre04.webp",
+   "ecke0": 4411,
+   "ecken": 439,
+   "index0": 16101,
+   "indizes": 1578
+  },
+  {
+   "name": "RUBBERWISIDER_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "rs1-fmc-centre04.webp",
+   "ecke0": 4850,
+   "ecken": 70,
+   "index0": 17679,
+   "indizes": 210
+  },
+  {
+   "name": "RUBBERWIREAR_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "rs1-fmc-centre04.webp",
+   "ecke0": 4920,
+   "ecken": 54,
+   "index0": 17889,
+   "indizes": 156
+  },
+  {
+   "name": "TOPAIRDAM_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "rs1-fmc-centre04.webp",
+   "ecke0": 4974,
+   "ecken": 166,
+   "index0": 18045,
+   "indizes": 504
+  },
+  {
+   "name": "RWINGBIGP3_s_17",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "rs1-fmc-centre04.webp",
+   "ecke0": 5140,
+   "ecken": 112,
+   "index0": 18549,
+   "indizes": 228
+  },
+  {
+   "name": "RWINGBIGP2_s_17",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "rs1-fmc-centre04.webp",
+   "ecke0": 5252,
+   "ecken": 277,
+   "index0": 18777,
+   "indizes": 690
+  },
+  {
+   "name": "RWINGBIGP1_s_8",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "rs1-fmc-centre04.webp",
+   "ecke0": 5529,
+   "ecken": 205,
+   "index0": 19467,
+   "indizes": 642
+  },
+  {
+   "name": "BODYSPACER_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "rs1-fmc-centre04.webp",
+   "ecke0": 5734,
+   "ecken": 230,
+   "index0": 20109,
+   "indizes": 780
+  },
+  {
+   "name": "FLGT2_s_7",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "rs1-fmc-centre04.webp",
+   "ecke0": 5964,
+   "ecken": 280,
+   "index0": 20889,
+   "indizes": 1062
+  },
+  {
+   "name": "FLGT1A_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "rs1-fmc-centre04.webp",
+   "ecke0": 6244,
+   "ecken": 90,
+   "index0": 21951,
+   "indizes": 339
+  },
+  {
+   "name": "FLGT1_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "rs1-fmc-centre04.webp",
+   "ecke0": 6334,
+   "ecken": 682,
+   "index0": 22290,
+   "indizes": 2289
+  },
+  {
+   "name": "FBMPP3_s_4",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "rs1-fmc-centre04.webp",
+   "ecke0": 7016,
+   "ecken": 331,
+   "index0": 24579,
+   "indizes": 1098
+  },
+  {
+   "name": "FBMPP1_s_5",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "rs1-fmc-centre04.webp",
+   "ecke0": 7347,
+   "ecken": 628,
+   "index0": 25677,
+   "indizes": 2388
+  },
+  {
+   "name": "EXHAUST_s_4",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "rs1-fmc-centre04.webp",
+   "ecke0": 7975,
+   "ecken": 67,
+   "index0": 28065,
+   "indizes": 180
+  },
+  {
+   "name": "HANDLE_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "rs1-fmc-centre04.webp",
+   "ecke0": 8042,
+   "ecken": 80,
+   "index0": 28245,
+   "indizes": 168
+  },
+  {
+   "name": "REARBUMPER_s_4",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "rs1-fmc-centre04.webp",
+   "ecke0": 8122,
+   "ecken": 187,
+   "index0": 28413,
+   "indizes": 609
+  },
+  {
+   "name": "BOOT_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "rs1-fmc-centre04.webp",
+   "ecke0": 8309,
+   "ecken": 63,
+   "index0": 29022,
+   "indizes": 246
+  },
+  {
+   "name": "RUBBERWIFRONT_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "rs1-fmc-centre04.webp",
+   "ecke0": 8372,
+   "ecken": 222,
+   "index0": 29268,
+   "indizes": 858
+  },
+  {
+   "name": "DOORCREASE1_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "rs1-fmc-centre04.webp",
+   "ecke0": 8594,
+   "ecken": 22,
+   "index0": 30126,
+   "indizes": 66
+  },
+  {
+   "name": "RUBBERWISIDEF_s_3",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "rs1-fmc-centre04.webp",
+   "ecke0": 8616,
+   "ecken": 70,
+   "index0": 30192,
+   "indizes": 246
+  },
+  {
+   "name": "DOOR_s_3",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "rs1-fmc-centre04.webp",
+   "ecke0": 8686,
+   "ecken": 192,
+   "index0": 30438,
+   "indizes": 762
+  },
+  {
+   "name": "BOOTHANDLE_s_2",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "rs1-fmc-centre04.webp",
+   "ecke0": 8878,
+   "ecken": 98,
+   "index0": 31200,
+   "indizes": 180
+  },
+  {
+   "name": "LPCOVE_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "rs1-fmc-centre04.webp",
+   "ecke0": 8976,
+   "ecken": 33,
+   "index0": 31380,
+   "indizes": 102
+  },
+  {
+   "name": "WIPER1_s_33",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "rs1-fmc-centre04.webp",
+   "ecke0": 9009,
+   "ecken": 497,
+   "index0": 31482,
+   "indizes": 1356
+  },
+  {
+   "name": "REARAIRDAM_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "rs1-fmc-centre04.webp",
+   "ecke0": 9506,
+   "ecken": 72,
+   "index0": 32838,
+   "indizes": 144
+  },
+  {
+   "name": "EXHAUSTBAY_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "rs1-fmc-centre04.webp",
+   "ecke0": 9578,
+   "ecken": 27,
+   "index0": 32982,
+   "indizes": 51
+  },
+  {
+   "name": "FAIRDAMIN_s_10",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "rs1-fmc-centre04.webp",
+   "ecke0": 9605,
+   "ecken": 429,
+   "index0": 33033,
+   "indizes": 1392
+  }
+ ],
+ "format": "k16",
+ "quant": {
+  "pos": [
+   0.00029349327087402344,
+   0.7680150186643004,
+   -0.0204620361328125,
+   2.927489577132243e-05,
+   2.250657733081298e-05,
+   6.478850804486462e-05
+  ],
+  "uv": [
+   0.5001349917147309,
+   0.5000649988651276,
+   1.5203863392059998e-05,
+   1.518005988899613e-05
+  ]
+ }
+}

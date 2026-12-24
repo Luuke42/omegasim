@@ -55,7 +55,7 @@
  },
  "haube": {
   "vor": 0.75,
-  "hoch": 0.97
+  "hoch": 1.04
  },
  "physik": {
   "masse": 980.0,
@@ -128,7 +128,7 @@
  "teile": [
   {
    "name": "Porsche 911",
-   "rolle": "anbau",
+   "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "tex.webp",
    "ecke0": 0,
@@ -158,5 +158,6 @@
    "indizes": 1080,
    "achse": "hinten"
   }
- ]
+ ],
+ "haubeLod": "haube"
 }

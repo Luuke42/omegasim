@@ -307,18 +307,18 @@
   },
   "feder": {
    "vorn": {
-    "k": 60000.0,
-    "druck": 6000.0,
-    "zug": 12000.0,
-    "weg": 0.15,
-    "stab": 0.0
+    "k": 165000,
+    "druck": 12500,
+    "zug": 18500,
+    "weg": 0.09,
+    "stab": 68000
    },
    "hinten": {
-    "k": 60000.0,
-    "druck": 6000.0,
-    "zug": 12000.0,
-    "weg": 0.15,
-    "stab": 0.0
+    "k": 175000,
+    "druck": 13000,
+    "zug": 19500,
+    "weg": 0.09,
+    "stab": 56000
    }
   },
   "gefedert": 1014.2
@@ -329,17 +329,20 @@
    {
     "id": "amami",
     "name": "amami",
-    "tex": "sc-murasama-nsx-amami.webp"
+    "tex": "sc-murasama-nsx-amami.webp",
+    "vorschau": "vorschau_amami.webp"
    },
    {
     "id": "tribal",
     "name": "tribal",
-    "tex": "sc-murasama-nsx-tribal.webp"
+    "tex": "sc-murasama-nsx-tribal.webp",
+    "vorschau": "vorschau_tribal.webp"
    }
   ]
  },
  "haube": {
   "vor": 1.16,
-  "hoch": 0.86
- }
+  "hoch": 0.99
+ },
+ "haubeLod": "haube"
 }

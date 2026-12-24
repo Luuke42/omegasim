@@ -55,7 +55,7 @@
  },
  "haube": {
   "vor": 0.71,
-  "hoch": 1.1
+  "hoch": 1.18
  },
  "physik": {
   "masse": 940.0,
@@ -128,7 +128,7 @@
  "teile": [
   {
    "name": "Ford Escort RS1800",
-   "rolle": "anbau",
+   "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "tex.webp",
    "ecke0": 0,
@@ -168,5 +168,6 @@
    "indizes": 720,
    "achse": "vorn"
   }
- ]
+ ],
+ "haubeLod": "haube"
 }

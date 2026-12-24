@@ -251,6 +251,10 @@
   }
 
   // Grasbueschel (Dreiecke, stride Werte je Ecke, x/z an 0/2) nur, wo alle Ecken mit etwas Abstand neben der DXF-Flaeche stehen.
+  function vfRasterRasenAn(x, y) {   // wie vfRasterNurRasen, fuer einen Punkt (Halme der neuen Grafik, 60r)
+    const n = (px, py) => { const b = vfRasterBelag(px, py); return b === 0 || b === 5; };
+    return n(x, y) && n(x + 0.9, y) && n(x - 0.9, y) && n(x, y + 0.9) && n(x, y - 0.9);
+  }
   function vfRasterNurRasen(a, stride) {
     if (!a || !(VF.frei && VF.frei.raster)) return a;
     const aus = [], T = stride * 3, R = 0.9;

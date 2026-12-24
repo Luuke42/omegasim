@@ -457,39 +457,42 @@
   },
   "feder": {
    "vorn": {
-    "k": 180000.0,
-    "druck": 12000.0,
-    "zug": 18000.0,
-    "weg": 0.12,
-    "stab": 0.0
+    "k": 240000,
+    "druck": 16500,
+    "zug": 24500,
+    "weg": 0.075,
+    "stab": 95000
    },
    "hinten": {
-    "k": 180000.0,
-    "druck": 12000.0,
-    "zug": 18000.0,
-    "weg": 0.12,
-    "stab": 0.0
+    "k": 250000,
+    "druck": 17000,
+    "zug": 25500,
+    "weg": 0.075,
+    "stab": 75000
    }
   },
   "gefedert": 1248.0
  },
  "livree": {
-  "paint": "sc-kongei-kk8s-int.webp",
+  "paint": "sc-kongei-kk8s.webp",
   "list": [
    {
     "id": "furia",
     "name": "furia",
-    "tex": "sc-kongei-kk8s-furia.webp"
+    "tex": "sc-kongei-kk8s-furia.webp",
+    "vorschau": "vorschau_furia.webp"
    },
    {
     "id": "rs",
     "name": "rs",
-    "tex": "sc-kongei-kk8s-rs.webp"
+    "tex": "sc-kongei-kk8s-rs.webp",
+    "vorschau": "vorschau_rs.webp"
    }
   ]
  },
  "haube": {
   "vor": 1.2,
-  "hoch": 0.86
- }
+  "hoch": 1.01
+ },
+ "haubeLod": "haube"
 }

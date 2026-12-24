@@ -1,0 +1,56 @@
+{
+ "ecken": 10720,
+ "indizes": 42456,
+ "indexAb": 150080,
+ "teile": [
+  {
+   "name": "Ford Cosworth",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tex.webp",
+   "ecke0": 0,
+   "ecken": 9992,
+   "index0": 0,
+   "indizes": 40056
+  },
+  {
+   "name": "L_front_wheel_geo #370583.001_hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tex.webp",
+   "ecke0": 9992,
+   "ecken": 364,
+   "index0": 40056,
+   "indizes": 1200,
+   "achse": "hinten"
+  },
+  {
+   "name": "L_front_wheel_geo #370583_vorn",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tex.webp",
+   "ecke0": 10356,
+   "ecken": 364,
+   "index0": 41256,
+   "indizes": 1200,
+   "achse": "vorn"
+  }
+ ],
+ "format": "k16",
+ "quant": {
+  "pos": [
+   -2.682209014892578e-07,
+   0.4390575885772705,
+   -0.03650867938995361,
+   2.7158188711470177e-05,
+   2.86586379155025e-05,
+   6.484587708343777e-05
+  ],
+  "uv": [
+   0.49852851079776883,
+   0.5718336999416351,
+   1.513732141447423e-05,
+   1.2929643023042081e-05
+  ]
+ }
+}

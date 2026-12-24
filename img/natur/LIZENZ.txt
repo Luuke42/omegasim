@@ -1,0 +1,10 @@
+Baeume, Buesche und Himmel der Ultra-Grafik (img/natur/)
+
+Alle Bilder in diesem Ordner sind selbst erzeugt: Die Pflanzen sind mit eigenem Code gewachsene und gerechnete Modelle,
+die Himmel sind mit eigenem Code gerechnete Atmosphaeren und Wolken (tools/foto_natur/). Es ist kein Fremdmaterial
+enthalten, weder Fotos noch Texturen noch Modelle anderer.
+
+baeume_s.webp         Farbe und Umriss der Baeume und Buesche, Sonne von der Seite
+baeume_h.webp         dieselben Pflanzen, Licht nur vom Himmel
+himmel_heiter.webp    Himmel mit Wolken
+himmel_bedeckt.webp   bedeckter Himmel

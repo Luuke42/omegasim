@@ -1,0 +1,66 @@
+{
+ "ecken": 5936,
+ "indizes": 23370,
+ "indexAb": 83104,
+ "teile": [
+  {
+   "name": "fanali_geo #370649",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tex.webp",
+   "ecke0": 0,
+   "ecken": 2332,
+   "index0": 0,
+   "indizes": 10260
+  },
+  {
+   "name": "body_geo #370683",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tex.webp",
+   "ecke0": 2332,
+   "ecken": 2952,
+   "index0": 10260,
+   "indizes": 10710
+  },
+  {
+   "name": "L_front_wheel_geo #370474.002_vorn",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tex.webp",
+   "ecke0": 5284,
+   "ecken": 326,
+   "index0": 20970,
+   "indizes": 1200,
+   "achse": "vorn"
+  },
+  {
+   "name": "L_front_wheel_geo #370474.001_hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tex.webp",
+   "ecke0": 5610,
+   "ecken": 326,
+   "index0": 22170,
+   "indizes": 1200,
+   "achse": "hinten"
+  }
+ ],
+ "format": "k16",
+ "quant": {
+  "pos": [
+   1.7881393432617188e-07,
+   0.279293954372406,
+   0.07169073820114136,
+   2.7674349073153388e-05,
+   2.3782889931101596e-05,
+   5.587130065556139e-05
+  ],
+  "uv": [
+   0.49816972388362046,
+   0.501643031835556,
+   1.5192552066713243e-05,
+   1.4997804321688146e-05
+  ]
+ }
+}

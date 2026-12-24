@@ -786,7 +786,8 @@
     zaunNiedrig: { tief: 0.25, hoch: 2.2, takt: 4.4, stahl: [0.55, 0.57, 0.6], gitter: [0.24, 0.25, 0.26] } };
   function vfEchtMauernBauen(E, leicht) {
     const a = [], gitter = [], kasten = [], C = E.C, n = C.length / 2, zahl = {};
-    const vier = (ziel, q, c, f) => { for (const i of [0, 1, 2, 0, 2, 3]) ziel.push(q[i][0], q[i][1], q[i][2], Math.min(1, c[0] * f), Math.min(1, c[1] * f), Math.min(1, c[2] * f)); };
+    const zink = vfU3Zink();   // v2.0.8 (Ultra): Farbe + 2 = verzinkter Stahl (60t-ultra-rallye.js)
+    const vier = (ziel, q, c, f) => { const z = c === VF_ECHT_MAUER.leitplanke.stahl ? zink : 0; for (const i of [0, 1, 2, 0, 2, 3]) ziel.push(q[i][0], q[i][1], q[i][2], Math.min(1, c[0] * f) + z, Math.min(1, c[1] * f) + z, Math.min(1, c[2] * f) + z); };
     const naechst = (x, y) => {
       let bd = Infinity, bi = 0;
       for (let i = 0; i < n; i += 3) { const dx = C[2 * i] - x, dy = C[2 * i + 1] - y, dd = dx * dx + dy * dy; if (dd < bd) { bd = dd; bi = i; } }

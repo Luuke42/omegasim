@@ -1,0 +1,56 @@
+{
+ "ecken": 8988,
+ "indizes": 37476,
+ "indexAb": 125832,
+ "teile": [
+  {
+   "name": "Lancia Fulvia",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tex.webp",
+   "ecke0": 0,
+   "ecken": 8336,
+   "index0": 0,
+   "indizes": 35076
+  },
+  {
+   "name": "L_front_wheel_geo #370474.005_hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tex.webp",
+   "ecke0": 8336,
+   "ecken": 326,
+   "index0": 35076,
+   "indizes": 1200,
+   "achse": "hinten"
+  },
+  {
+   "name": "L_front_wheel_geo #370474_vorn",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tex.webp",
+   "ecke0": 8662,
+   "ecken": 326,
+   "index0": 36276,
+   "indizes": 1200,
+   "achse": "vorn"
+  }
+ ],
+ "format": "k16",
+ "quant": {
+  "pos": [
+   0.0,
+   0.34147578477859497,
+   -0.002306222915649414,
+   2.503235914136222e-05,
+   2.5680586711587725e-05,
+   6.032786065324944e-05
+  ],
+  "uv": [
+   0.5,
+   0.49413490295410156,
+   1.5259254737998596e-05,
+   1.4931099035081624e-05
+  ]
+ }
+}

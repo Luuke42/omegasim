@@ -1,9 +1,0 @@
-Toyota GR Yaris Rally1 WRC (img/autos/rally_yaris/) - Rallye-Modell fuer Infinite Rallye in OmegaSim
-
-"Toyota GR Yaris Rally WRC | www.vecarz.com" (https://sketchfab.com/3d-models/toyota-gr-yaris-rally-wrc-wwwvecarzcom-1c2ce5ff548f4ab49d72183d1e0f2afe)
-by vecarz (https://sketchfab.com/heynic) is licensed under Creative Commons Attribution 4.0
-International (CC BY 4.0), http://creativecommons.org/licenses/by/4.0/
-
-Aenderungen (OmegaSim, 18.12.2026):
-- Mit tools/rallye_autos.py konvertiert, versteckte Innenraum-/Motorraum-Teile entfernt, Texturen auf kompakte WebP skaliert,
-  per Halbkanten-Kollaps auf Ultra-taugliche Dreieckszahl sowie Performance-LOD (auto_perf, k16) verkleinert und Bodenschatten/Vorschau gerendert.

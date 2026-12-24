@@ -1,0 +1,66 @@
+{
+ "ecken": 10117,
+ "indizes": 38358,
+ "indexAb": 141638,
+ "teile": [
+  {
+   "name": "alettone_geo",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tex.webp",
+   "ecke0": 0,
+   "ecken": 319,
+   "index0": 0,
+   "indizes": 888
+  },
+  {
+   "name": "Subaru Impreza",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tex.webp",
+   "ecke0": 319,
+   "ecken": 8854,
+   "index0": 888,
+   "indizes": 35070
+  },
+  {
+   "name": "L_front_wheel_geo #370487.002_hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tex.webp",
+   "ecke0": 9173,
+   "ecken": 472,
+   "index0": 35958,
+   "indizes": 1200,
+   "achse": "hinten"
+  },
+  {
+   "name": "L_front_wheel_geo #370487.001_vorn",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tex.webp",
+   "ecke0": 9645,
+   "ecken": 472,
+   "index0": 37158,
+   "indizes": 1200,
+   "achse": "vorn"
+  }
+ ],
+ "format": "k16",
+ "quant": {
+  "pos": [
+   2.682209014892578e-07,
+   0.3967571258544922,
+   -7.152557373046875e-07,
+   2.6488980277179015e-05,
+   2.7367690843058328e-05,
+   6.418291161129966e-05
+  ],
+  "uv": [
+   0.49711859598755836,
+   0.5045349299907684,
+   1.5089514086025076e-05,
+   1.4864830319255033e-05
+  ]
+ }
+}

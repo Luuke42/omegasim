@@ -53,7 +53,8 @@
   };
   function echtTonFuerModell(id) {
     const m = ECHT_TON_MODELLE[id];
-    if (!m) return { motor: ECHT_TON_STANDARD.motor, getriebe: ECHT_TON_STANDARD.getriebe };
+    // v2.0.12: ein neues Modell bekommt seinen Motor aus dem Motorenkatalog (`autos: ['<modellId>']`, 80f2).
+    if (!m) return { motor: MOTOR_SYNTH_AUTO[id] && SAMPLE_CARS.includes(MOTOR_SYNTH_AUTO[id]) ? MOTOR_SYNTH_AUTO[id] : ECHT_TON_STANDARD.motor, getriebe: ECHT_TON_STANDARD.getriebe };
     return { motor: m.motor, getriebe: m.getriebe };
   }
   function echtTonModus() {

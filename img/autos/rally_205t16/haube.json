@@ -1,0 +1,56 @@
+{
+ "ecken": 5949,
+ "indizes": 23097,
+ "indexAb": 83286,
+ "teile": [
+  {
+   "name": "Peugeot 205",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tex.webp",
+   "ecke0": 0,
+   "ecken": 5301,
+   "index0": 0,
+   "indizes": 21177
+  },
+  {
+   "name": "L_front_wheel_geo #370579.009_hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tex.webp",
+   "ecke0": 5301,
+   "ecken": 324,
+   "index0": 21177,
+   "indizes": 960,
+   "achse": "hinten"
+  },
+  {
+   "name": "L_front_wheel_geo #370579.008_vorn",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tex.webp",
+   "ecke0": 5625,
+   "ecken": 324,
+   "index0": 22137,
+   "indizes": 960,
+   "achse": "vorn"
+  }
+ ],
+ "format": "k16",
+ "quant": {
+  "pos": [
+   0.0,
+   0.4881848692893982,
+   0.06859815120697021,
+   2.8253856764527466e-05,
+   3.0157929297445544e-05,
+   5.902319434404584e-05
+  ],
+  "uv": [
+   0.4955414831638336,
+   0.501134604215622,
+   1.5003583427387521e-05,
+   1.5068565168935764e-05
+  ]
+ }
+}

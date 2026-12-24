@@ -25,6 +25,10 @@
   {
    "datei": "img/tex/b_glas.webp",
    "wdh": true
+  },
+  {
+   "datei": "meppen_landmarks.webp",
+   "wdh": false
   }
  ],
  "varianten": 1,
@@ -34,18 +38,18 @@
    "variante": 0,
    "tex": 0,
    "ecke0": 0,
-   "ecken": 2920,
+   "ecken": 192,
    "index0": 0,
-   "indizes": 4464,
+   "indizes": 288,
    "stufe": "q"
   },
   {
    "name": "tex_1",
    "variante": 0,
    "tex": 1,
-   "ecke0": 2920,
+   "ecke0": 192,
    "ecken": 168,
-   "index0": 4464,
+   "index0": 288,
    "indizes": 246,
    "stufe": "q"
   },
@@ -53,9 +57,9 @@
    "name": "tex_2",
    "variante": 0,
    "tex": 2,
-   "ecke0": 3088,
+   "ecke0": 360,
    "ecken": 46,
-   "index0": 4710,
+   "index0": 534,
    "indizes": 66,
    "stufe": "q"
   },
@@ -63,19 +67,19 @@
    "name": "tex_3",
    "variante": 0,
    "tex": 3,
-   "ecke0": 3134,
-   "ecken": 1022,
-   "index0": 4776,
-   "indizes": 1524,
+   "ecke0": 406,
+   "ecken": 514,
+   "index0": 600,
+   "indizes": 768,
    "stufe": "q"
   },
   {
    "name": "tex_4",
    "variante": 0,
    "tex": 4,
-   "ecke0": 4156,
+   "ecke0": 920,
    "ecken": 432,
-   "index0": 6300,
+   "index0": 1368,
    "indizes": 786,
    "stufe": "q"
   },
@@ -83,9 +87,9 @@
    "name": "tex_6",
    "variante": 0,
    "tex": 5,
-   "ecke0": 4588,
+   "ecke0": 1352,
    "ecken": 80,
-   "index0": 7086,
+   "index0": 2154,
    "indizes": 120,
    "stufe": "q"
   },
@@ -93,19 +97,19 @@
    "name": "tex_0",
    "variante": 0,
    "tex": 0,
-   "ecke0": 4668,
-   "ecken": 872,
-   "index0": 7206,
-   "indizes": 1128,
+   "ecke0": 1432,
+   "ecken": 32,
+   "index0": 2274,
+   "indizes": 48,
    "stufe": "p"
   },
   {
    "name": "tex_1",
    "variante": 0,
    "tex": 1,
-   "ecke0": 5540,
+   "ecke0": 1464,
    "ecken": 168,
-   "index0": 8334,
+   "index0": 2322,
    "indizes": 246,
    "stufe": "p"
   },
@@ -113,9 +117,9 @@
    "name": "tex_2",
    "variante": 0,
    "tex": 2,
-   "ecke0": 5708,
+   "ecke0": 1632,
    "ecken": 46,
-   "index0": 8580,
+   "index0": 2568,
    "indizes": 66,
    "stufe": "p"
   },
@@ -123,19 +127,19 @@
    "name": "tex_3",
    "variante": 0,
    "tex": 3,
-   "ecke0": 5754,
-   "ecken": 904,
-   "index0": 8646,
-   "indizes": 1344,
+   "ecke0": 1678,
+   "ecken": 514,
+   "index0": 2634,
+   "indizes": 768,
    "stufe": "p"
   },
   {
    "name": "tex_4",
    "variante": 0,
    "tex": 4,
-   "ecke0": 6658,
+   "ecke0": 2192,
    "ecken": 432,
-   "index0": 9990,
+   "index0": 3402,
    "indizes": 786,
    "stufe": "p"
   },
@@ -143,15 +147,35 @@
    "name": "tex_6",
    "variante": 0,
    "tex": 5,
-   "ecke0": 7090,
+   "ecke0": 2624,
    "ecken": 80,
-   "index0": 10776,
+   "index0": 4188,
    "indizes": 120,
+   "stufe": "p"
+  },
+  {
+   "name": "lm_hero_q",
+   "variante": 0,
+   "tex": 6,
+   "ecke0": 2704,
+   "ecken": 29137,
+   "index0": 4308,
+   "indizes": 64860,
+   "stufe": "q"
+  },
+  {
+   "name": "lm_hero_p",
+   "variante": 0,
+   "tex": 6,
+   "ecke0": 31841,
+   "ecken": 9728,
+   "index0": 69168,
+   "indizes": 20676,
    "stufe": "p"
   }
  ],
- "ecken": 7170,
- "indizes": 10896,
+ "ecken": 41569,
+ "indizes": 89844,
  "groesse": {
   "breite": 1,
   "tiefe": 1,
@@ -161,7 +185,7 @@
  "autor": "OpenStreetMap contributors",
  "lizenz": "ODbL",
  "dreiecke": {
-  "q": 2402,
-  "p": 1230
+  "q": 22378,
+  "p": 7570
  }
 }

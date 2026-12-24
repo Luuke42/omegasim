@@ -52050,3 +52050,202 @@
     } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : '6 RC-Modi ok, Jet/H135 ZCR ' + zcr[3].toFixed(3) + '/' + zcr[4].toFixed(3) };
   });
+  stAdd('FPV Renndrohne v2.0.27: Blender-Modell, 4x Quad-Rotoren, FPV-Physik (Angle/Acro), 18-Grad-FPV-Kamera & 4-Motor-AudioWorklet', async () => {
+    const f = [];
+    const alt = {
+      auto: localStorage.getItem(VF_AUTO_STORE),
+      flugAuto: localStorage.getItem(VF_FLUG_AUTO_STORE),
+      hub: VF.hubschrauber, flieg: VF.flieger, hMod: VF.heliModell,
+      x: VF.x, y: VF.y, z: VF.z, h: VF.h, pitch: VF.pitch, roll: VF.roll,
+      flug: VF.flug, modell: VF.modell, tasten: VF.hubTasten,
+      gyro: localStorage.getItem(VF_HUB_GYRO_STORE),
+      qRpm: VF.quadRpm, qPh: VF.quadPh, hubWrack: VF.hubWrack,
+    };
+    let mass = '';
+    try {
+      // 1. Typkennung & Listen
+      if (typeof VF_DROHNE === 'undefined' || !vfIstDrohne(VF_DROHNE) || !vfIstHeliId(VF_DROHNE) || !vfIstLuftId(VF_DROHNE)) f.push('Typkennung rcdrohne fehlt');
+      if (!VF_AUTO_KLASSEN.flug || VF_AUTO_KLASSEN.flug.autos.indexOf('rcdrohne') < 0) f.push('rcdrohne fehlt in VF_AUTO_KLASSEN.flug');
+      if (vfModellPfad(VF_DROHNE) !== 'img/autos/rcdrohne/') f.push('Modellpfad falsch: ' + vfModellPfad(VF_DROHNE));
+      if (!I18N_EN['FPV Renndrohne'] || !I18N_ES['FPV Renndrohne']) f.push('Uebersetzung FPV Renndrohne fehlt');
+
+      // 2. Dateien & Aufbau (auto.json, auto.bin, cockpit.json, cockpit.bin, vorschau.webp, Texturen)
+      const base = 'img/autos/rcdrohne/';
+      const meta = await (await fetch(base + 'auto.json', { cache: 'no-store' })).json();
+      const binBuf = await (await fetch(base + 'auto.bin', { cache: 'no-store' })).arrayBuffer();
+      const ckMeta = await (await fetch(base + 'cockpit.json', { cache: 'no-store' })).json();
+      const ckBin = await (await fetch(base + 'cockpit.bin', { cache: 'no-store' })).arrayBuffer();
+      if (!meta || !meta.drohne || !meta.helikopter) f.push('auto.json drohne/helikopter fehlt');
+      if (binBuf.byteLength !== meta.indexAb + meta.indizes * 2) f.push('auto.bin Groesse stimmt nicht');
+      if (ckMeta.format !== 'k16' || ckBin.byteLength !== ckMeta.indexAb + ckMeta.indizes * 2) f.push('cockpit.bin k16 fehlerhaft');
+      const prevRes = await fetch(base + 'vorschau.webp', { method: 'HEAD', cache: 'no-store' });
+      if (!prevRes.ok) f.push('vorschau.webp fehlt');
+      const texSet = new Set((meta.teile || []).map((t) => t.tex).filter(Boolean));
+      for (const tx of texSet) {
+        const tr = await fetch(base + tx, { method: 'HEAD', cache: 'no-store' });
+        if (!tr.ok) f.push('Textur fehlt: ' + tx);
+      }
+      const qRot = (meta.teile || []).filter((t) => t.quadRotor && Array.isArray(t.pivot));
+      const qDisk = (meta.teile || []).filter((t) => t.quadDisk && Array.isArray(t.pivot));
+      if (qRot.length !== 4 || qDisk.length !== 4) f.push('Quad-Teile falsch: ' + qRot.length + '/' + qDisk.length);
+
+      // 3. FPV-Physik (Angle & Acro) + Quad-X-Mix
+      localStorage.setItem(VF_AUTO_STORE, VF_DROHNE);
+      localStorage.setItem(VF_FLUG_AUTO_STORE, VF_DROHNE);
+      VF.hubschrauber = true; VF.flieger = false; VF.heliModell = true; VF.hubWrack = null;
+      VF.x = 0; VF.y = 0; VF.z = 0; VF.h = 0; VF.pitch = 0; VF.roll = 0;
+      VF.flug = { vz: 0, vx: 0, vy: 0, rpm: 0, collective: 0, yawRate: 0, angPitch: 0, angRoll: 0 };
+      VF.quadPh = [0, 0, 0, 0];
+      localStorage.setItem(VF_HUB_GYRO_STORE, 'an');
+      VF.hubTasten = { collHoch: true };
+      for (let i = 0; i < 45; i++) vfHubPhysik(1 / 60);
+      if (!(VF.z > 1.0)) f.push('Drohne hebt nicht ab: z=' + (VF.z || 0).toFixed(2));
+      if (!Array.isArray(VF.quadRpm) || VF.quadRpm.length !== 4 || !VF.quadRpm.every((r) => r > 0.2)) f.push('quadRpm fehlerhaft');
+      if (!Array.isArray(VF.quadPh) || VF.quadPh.every((p) => p === 0)) f.push('quadPh dreht nicht');
+
+      // Acro-Test: ohne Gyro kein Pendel-Ruecklauf bei Stick-Null
+      localStorage.setItem(VF_HUB_GYRO_STORE, 'aus');
+      VF.hubTasten = { pitchVorn: true };
+      for (let i = 0; i < 15; i++) vfHubPhysik(1 / 60);
+      const pAfter = VF.pitch;
+      VF.hubTasten = {};
+      VF.flug.angPitch = 0;
+      for (let i = 0; i < 20; i++) vfHubPhysik(1 / 60);
+      if (Math.abs(VF.pitch - pAfter) > 0.05) f.push('Acro-Modus pendelt zurueck: ' + pAfter.toFixed(2) + ' -> ' + VF.pitch.toFixed(2));
+
+      // 4. 4-Rotor-Matrizen, Wrack & 18-Grad-FPV-Cockpitkamera
+      const M = {
+        meta, ecken: new Float32Array(binBuf, 0, meta.ecken * 8),
+        aufbauTeile: meta.teile.filter((t) => t.rolle !== 'glas' && t.rolle !== 'rotordisk'),
+        glasTeile: meta.teile.filter((t) => t.rolle === 'glas'),
+        diskTeile: meta.teile.filter((t) => t.rolle === 'rotordisk'),
+      };
+      VF.modell = M;
+      VF.pitch = 0; VF.roll = 0;
+      if (!vfHeliModellMatrizen(M) || !M.stellW || M.stellW.size !== 4 || !M.diskW || M.diskW.size !== 4) f.push('vfHeliModellMatrizen Quad fehlerhaft');
+      const ck = vfKameraBasis('cockpit', 0, -1, 1 / 60, null, null);
+      if (!ck || !(ck.ziel[1] > ck.auge[1] + 4)) f.push('FPV-Kamera hat keinen 18-Grad-Uptilt');
+      const wk = vfHeliModellWrackBauen();
+      if (!wk || !wk.teile || wk.teile.length < 8) f.push('Drohnen-Wrack fehlerhaft');
+      VF.hubWrack = wk;
+      if (!vfHeliModellMatrizen(M) || !M.wrackW || M.wrackW.size < 8) f.push('Drohnen-Wrack-Matrizen fehlerhaft');
+      VF.hubWrack = null;
+
+      // 5. AudioWorklet Mode 6 (4-Motor-Brushless-Drohne)
+      const sr = 48000, blk = 128;
+      const K = rcSoundKern(sr);
+      K.samen(0x6d72);
+      K.setze({ mode: 6, rpm: 0.92, gas: 0.85, speed: 0.9, load: 0.8, dist: 6, dop: 1.0, vol: 0.85, active: 1 });
+      const bL = new Float32Array(blk), bR = new Float32Array(blk);
+      let peak = 0, sumSq = 0, diffSq = 0, zc = 0, prev = 0, cnt = 0, badNum = 0;
+      const nOn = Math.round(sr * 0.25);
+      for (let pos = 0; pos < nOn; pos += blk) {
+        const len = Math.min(blk, nOn - pos);
+        K.fuellen(bL, bR, len);
+        for (let i = 0; i < len; i++) {
+          const l = bL[i], r = bR[i];
+          if (!Number.isFinite(l) || !Number.isFinite(r)) { badNum++; continue; }
+          peak = Math.max(peak, Math.abs(l), Math.abs(r));
+          const m = 0.5 * (l + r);
+          sumSq += m * m;
+          diffSq += (l - r) * (l - r);
+          if (cnt > 0 && ((prev < 0 && m >= 0) || (prev >= 0 && m < 0))) zc++;
+          prev = m; cnt++;
+        }
+      }
+      const rms = Math.sqrt(sumSq / Math.max(1, cnt));
+      const diffRms = Math.sqrt(diffSq / Math.max(1, cnt));
+      const zcr6 = zc / Math.max(1, cnt);
+      if (badNum > 0) f.push('Mode 6 NaN/Inf: ' + badNum);
+      if (!(peak < 0.99)) f.push('Mode 6 Peak: ' + peak.toFixed(3));
+      if (!(rms > 0.02)) f.push('Mode 6 RMS zu leise: ' + rms.toFixed(4));
+      if (!(diffRms > 1e-4)) f.push('Mode 6 kein Stereo');
+      K.setze({ active: 0, rpm: 0, gas: 0, load: 0 });
+      const nOff = Math.round(sr * 0.35), tStart = Math.round(sr * 0.30);
+      let tSq = 0, tCnt = 0;
+      for (let pos = 0; pos < nOff; pos += blk) {
+        const len = Math.min(blk, nOff - pos);
+        K.fuellen(bL, bR, len);
+        for (let i = 0; i < len; i++) if (pos + i >= tStart) { const m = 0.5 * (bL[i] + bR[i]); tSq += m * m; tCnt++; }
+      }
+      const tRms = Math.sqrt(tSq / Math.max(1, tCnt));
+      if (!(tRms < 0.001)) f.push('Mode 6 Restpegel: ' + tRms.toFixed(5));
+      mass = Math.round(meta.indizes / 3) + ' Tris, 4x Quad-Rotor, z=' + VF.z.toFixed(1) + ', Mode6 ZCR=' + zcr6.toFixed(3);
+    } catch (e) { f.push(String(e && e.stack || e).slice(0, 220)); }
+    finally {
+      if (alt.auto === null) localStorage.removeItem(VF_AUTO_STORE); else localStorage.setItem(VF_AUTO_STORE, alt.auto);
+      if (alt.flugAuto === null) localStorage.removeItem(VF_FLUG_AUTO_STORE); else localStorage.setItem(VF_FLUG_AUTO_STORE, alt.flugAuto);
+      if (alt.gyro === null) localStorage.removeItem(VF_HUB_GYRO_STORE); else localStorage.setItem(VF_HUB_GYRO_STORE, alt.gyro);
+      VF.hubschrauber = alt.hub; VF.flieger = alt.flieg; VF.heliModell = alt.hMod;
+      VF.x = alt.x; VF.y = alt.y; VF.z = alt.z; VF.h = alt.h; VF.pitch = alt.pitch; VF.roll = alt.roll;
+      VF.flug = alt.flug; VF.modell = alt.modell; VF.hubTasten = alt.tasten;
+      VF.quadRpm = alt.qRpm; VF.quadPh = alt.qPh; VF.hubWrack = alt.hubWrack;
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass };
+  });
+
+  stAdd('Garage v2.0.28: kleine Autobilder links bei verbundenen Autos (Foto, Modellbild & Farbe)', () => {
+    const f = [];
+    const merkTab = kAktiverTab();
+    const merk = { auf: garAufAuto, virt: garVirtuellAuf, kam: garKameraAuf };
+    const ids = ['probe-garbild-foto', 'probe-garbild-mod', 'probe-garbild-farb'];
+    const altFotos = {};
+    ids.forEach((id) => {
+      try { altFotos[id] = localStorage.getItem('omegasim-autofoto:' + id) || ''; } catch (e) { altFotos[id] = ''; }
+    });
+    const cFoto = { role: 'player', device: { id: ids[0] }, alias: 'Probe Foto', colorId: 'rot', modellId: 'porsche911', sim: false };
+    const cMod = { role: 'ghost', device: { id: ids[1] }, alias: 'Probe Modell', colorId: 'blau', modellId: 'porsche911', sim: false };
+    const cFarb = { role: 'none', device: { id: ids[2] }, alias: 'Probe Farbe', colorId: 'gruen', modellId: '', sim: false };
+    let mass = '';
+    try {
+      showTab('garage');
+      garVirtuellAuf = false;
+      garKameraAuf = false;
+      garage.push(cFoto, cMod, cFarb);
+      garAufAuto = cFoto;
+      const cv = document.createElement('canvas'); cv.width = 4; cv.height = 4;
+      const ctx = cv.getContext('2d'); ctx.fillStyle = '#cc2222'; ctx.fillRect(0, 0, 4, 4);
+      const dataUrl = cv.toDataURL('image/jpeg', 0.8);
+      if (!autoFotoSetzen(cFoto, dataUrl)) return { skip: true, mass: 'Speicher voll' };
+      try { localStorage.removeItem('omegasim-autofoto:' + ids[1]); localStorage.removeItem('omegasim-autofoto:' + ids[2]); } catch (e) { /* egal */ }
+      renderGarage();
+      const rows = [...$('gar-list').querySelectorAll('.gar-a-zeile')];
+      const byCar = (c) => rows.find((r) => r._car === c);
+      const masse = [];
+      for (const [label, c, re] of [
+        ['Foto', cFoto, /url\("data:image\//],
+        ['Modell', cMod, /img\/autos\/p992gt3r\/vorschau\.webp/],
+        ['Farbe', cFarb, /linear-gradient/],
+      ]) {
+        const r = byCar(c);
+        if (!r) { f.push(label + ': Zeile fehlt'); continue; }
+        const disp = getComputedStyle(r).display;
+        if (disp !== 'grid') f.push(label + ': display=' + disp + ' statt grid');
+        const b = r.querySelector('.gk-bild');
+        if (!b) { f.push(label + ': .gk-bild fehlt'); continue; }
+        const rc = b.getBoundingClientRect();
+        if (!(rc.width >= 48 && rc.height >= 32)) f.push(label + ': Bild zu klein (' + Math.round(rc.width) + 'x' + Math.round(rc.height) + ')');
+        const st = b.getAttribute('style') || '';
+        if (!re.test(st)) f.push(label + ': Stil passt nicht (' + st.slice(0, 60) + ')');
+        masse.push(label + ':' + Math.round(rc.width) + 'x' + Math.round(rc.height));
+      }
+      mass = masse.join(', ');
+    } finally {
+      [cFoto, cMod, cFarb].forEach((c) => {
+        const i = garage.indexOf(c);
+        if (i >= 0) garage.splice(i, 1);
+      });
+      ids.forEach((id) => {
+        try {
+          if (altFotos[id]) localStorage.setItem('omegasim-autofoto:' + id, altFotos[id]);
+          else localStorage.removeItem('omegasim-autofoto:' + id);
+        } catch (e) { /* egal */ }
+      });
+      garAufAuto = merk.auf;
+      garVirtuellAuf = merk.virt;
+      garKameraAuf = merk.kam;
+      renderGarage();
+      if (merkTab && merkTab !== 'garage') showTab(merkTab);
+    }
+    return { ok: !f.length, mass: f.length ? f.join('; ') : mass };
+  });

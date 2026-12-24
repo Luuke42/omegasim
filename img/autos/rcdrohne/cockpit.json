@@ -1,0 +1,55 @@
+{
+ "version": 2,
+ "style": "aircraft_rcdrohne",
+ "atlas": "img/autos/rcdrohne/drohne_cockpit.webp",
+ "vr_eye": [
+  0.0,
+  0.255,
+  0.48
+ ],
+ "hide_old_interior": false,
+ "ecken": 384,
+ "indizes": 528,
+ "indexAb": 5376,
+ "teile": [
+  {
+   "name": "FPV_Cage_Carbon",
+   "gruppe": "fest",
+   "rolle": "cockpit",
+   "ecke0": 0,
+   "ecken": 192,
+   "index0": 0,
+   "indizes": 264,
+   "rough": 0.34,
+   "metal": 0.2
+  },
+  {
+   "name": "FPV_Cage_Trim",
+   "gruppe": "fest",
+   "rolle": "cockpit",
+   "ecke0": 192,
+   "ecken": 192,
+   "index0": 264,
+   "indizes": 264,
+   "rough": 0.24,
+   "metal": 0.9
+  }
+ ],
+ "format": "k16",
+ "quant": {
+  "pos": [
+   0.0,
+   0.3109999895095825,
+   0.6510000228881836,
+   8.453627430450769e-06,
+   2.6622722826089307e-06,
+   1.261294821262083e-06
+  ],
+  "uv": [
+   0.500095434486866,
+   0.4214008152484894,
+   1.104088753046186e-05,
+   5.683557636574037e-06
+  ]
+ }
+}

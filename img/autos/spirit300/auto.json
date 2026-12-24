@@ -1,485 +1,485 @@
 {
- "name": "Spirit 300",
- "kennung": "spirit300",
- "quelle": "Speed Dreams, data/cars/models/sc-spirit-300",
- "lizenz": "Free Art License 1.3 (Modell, Texturen); GPL-2.0-or-later (Fahrzeugdaten)",
- "koordinaten": "m; +x links, +y oben, +z vorn",
- "ecken": 3627,
- "indizes": 10572,
- "indexAb": 116064,
- "schritt": 32,
- "teile": [
-  {
-   "name": "WIPER_s_2",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "sc-spirit-300.webp",
-   "ecke0": 0,
-   "ecken": 104,
-   "index0": 0,
-   "indizes": 234
+  "name": "Spirit 300",
+  "kennung": "spirit300",
+  "quelle": "Speed Dreams, data/cars/models/sc-spirit-300",
+  "lizenz": "Free Art License 1.3 (Modell, Texturen); GPL-2.0-or-later (Fahrzeugdaten)",
+  "koordinaten": "m; +x links, +y oben, +z vorn",
+  "ecken": 3627,
+  "indizes": 10572,
+  "indexAb": 116064,
+  "schritt": 32,
+  "teile": [
+    {
+      "name": "WIPER_s_2",
+      "rolle": "karosserie",
+      "gruppe": "auto",
+      "tex": "sc-spirit-300.webp",
+      "ecke0": 0,
+      "ecken": 104,
+      "index0": 0,
+      "indizes": 234
+    },
+    {
+      "name": "REARLIGHTSP_s_3",
+      "rolle": "ruecklicht",
+      "gruppe": "auto",
+      "tex": "sc-spirit-300.webp",
+      "ecke0": 104,
+      "ecken": 44,
+      "index0": 234,
+      "indizes": 120
+    },
+    {
+      "name": "REARLIGHTS_s_7",
+      "rolle": "ruecklicht",
+      "gruppe": "auto",
+      "tex": "sc-spirit-300.webp",
+      "ecke0": 148,
+      "ecken": 160,
+      "index0": 354,
+      "indizes": 480
+    },
+    {
+      "name": "PLATE_s_1",
+      "rolle": "karosserie",
+      "gruppe": "auto",
+      "tex": "sc-spirit-300.webp",
+      "ecke0": 308,
+      "ecken": 310,
+      "index0": 834,
+      "indizes": 819
+    },
+    {
+      "name": "OUTSIDE_s_3",
+      "rolle": "scheibe",
+      "gruppe": "auto",
+      "tex": "sc-spirit-300.webp",
+      "ecke0": 618,
+      "ecken": 116,
+      "index0": 1653,
+      "indizes": 486
+    },
+    {
+      "name": "HEAD_s_1",
+      "rolle": "karosserie",
+      "gruppe": "auto",
+      "tex": "sc-spirit-300.webp",
+      "ecke0": 734,
+      "ecken": 57,
+      "index0": 2139,
+      "indizes": 210
+    },
+    {
+      "name": "FRONTLIGHTS_s_11",
+      "rolle": "scheinwerfer",
+      "gruppe": "auto",
+      "tex": "sc-spirit-300.webp",
+      "ecke0": 791,
+      "ecken": 230,
+      "index0": 2349,
+      "indizes": 720
+    },
+    {
+      "name": "EXHAUST_s_3",
+      "rolle": "karosserie",
+      "gruppe": "auto",
+      "tex": "sc-spirit-300.webp",
+      "ecke0": 1021,
+      "ecken": 176,
+      "index0": 3069,
+      "indizes": 384
+    },
+    {
+      "name": "CARBODY5_s_6",
+      "rolle": "karosserie",
+      "gruppe": "auto",
+      "tex": "sc-spirit-300.webp",
+      "ecke0": 1197,
+      "ecken": 232,
+      "index0": 3453,
+      "indizes": 774
+    },
+    {
+      "name": "CARBODY4_s_8",
+      "rolle": "karosserie",
+      "gruppe": "auto",
+      "tex": "sc-spirit-300.webp",
+      "ecke0": 1429,
+      "ecken": 230,
+      "index0": 4227,
+      "indizes": 678
+    },
+    {
+      "name": "CARBODY39_s_1",
+      "rolle": "karosserie",
+      "gruppe": "auto",
+      "tex": "sc-spirit-300.webp",
+      "ecke0": 1659,
+      "ecken": 26,
+      "index0": 4905,
+      "indizes": 66
+    },
+    {
+      "name": "CARBODY37_s_1",
+      "rolle": "karosserie",
+      "gruppe": "auto",
+      "tex": "sc-spirit-300.webp",
+      "ecke0": 1685,
+      "ecken": 10,
+      "index0": 4971,
+      "indizes": 18
+    },
+    {
+      "name": "CARBODY36_s_1",
+      "rolle": "karosserie",
+      "gruppe": "auto",
+      "tex": "sc-spirit-300.webp",
+      "ecke0": 1695,
+      "ecken": 8,
+      "index0": 4989,
+      "indizes": 12
+    },
+    {
+      "name": "CARBODY34_s_1",
+      "rolle": "karosserie",
+      "gruppe": "auto",
+      "tex": "sc-spirit-300.webp",
+      "ecke0": 1703,
+      "ecken": 24,
+      "index0": 5001,
+      "indizes": 60
+    },
+    {
+      "name": "CARBODY33_s_0",
+      "rolle": "karosserie",
+      "gruppe": "auto",
+      "tex": "sc-spirit-300.webp",
+      "ecke0": 1727,
+      "ecken": 22,
+      "index0": 5061,
+      "indizes": 60
+    },
+    {
+      "name": "CARBODY32_s_2",
+      "rolle": "karosserie",
+      "gruppe": "auto",
+      "tex": "sc-spirit-300.webp",
+      "ecke0": 1749,
+      "ecken": 42,
+      "index0": 5121,
+      "indizes": 96
+    },
+    {
+      "name": "CARBODY319_s_0",
+      "rolle": "karosserie",
+      "gruppe": "auto",
+      "tex": "sc-spirit-300.webp",
+      "ecke0": 1791,
+      "ecken": 32,
+      "index0": 5217,
+      "indizes": 90
+    },
+    {
+      "name": "CARBODY318_s_0",
+      "rolle": "karosserie",
+      "gruppe": "auto",
+      "tex": "sc-spirit-300.webp",
+      "ecke0": 1823,
+      "ecken": 22,
+      "index0": 5307,
+      "indizes": 60
+    },
+    {
+      "name": "CARBODY317_s_0",
+      "rolle": "karosserie",
+      "gruppe": "auto",
+      "tex": "sc-spirit-300.webp",
+      "ecke0": 1845,
+      "ecken": 22,
+      "index0": 5367,
+      "indizes": 60
+    },
+    {
+      "name": "CARBODY316_s_0",
+      "rolle": "karosserie",
+      "gruppe": "auto",
+      "tex": "sc-spirit-300.webp",
+      "ecke0": 1867,
+      "ecken": 32,
+      "index0": 5427,
+      "indizes": 90
+    },
+    {
+      "name": "CARBODY313_s_1",
+      "rolle": "karosserie",
+      "gruppe": "auto",
+      "tex": "sc-spirit-300.webp",
+      "ecke0": 1899,
+      "ecken": 10,
+      "index0": 5517,
+      "indizes": 18
+    },
+    {
+      "name": "CARBODY312_s_1",
+      "rolle": "karosserie",
+      "gruppe": "auto",
+      "tex": "sc-spirit-300.webp",
+      "ecke0": 1909,
+      "ecken": 28,
+      "index0": 5535,
+      "indizes": 78
+    },
+    {
+      "name": "CARBODY311_s_0",
+      "rolle": "karosserie",
+      "gruppe": "auto",
+      "tex": "sc-spirit-300.webp",
+      "ecke0": 1937,
+      "ecken": 19,
+      "index0": 5613,
+      "indizes": 51
+    },
+    {
+      "name": "CARBODY310_s_0",
+      "rolle": "karosserie",
+      "gruppe": "auto",
+      "tex": "sc-spirit-300.webp",
+      "ecke0": 1956,
+      "ecken": 17,
+      "index0": 5664,
+      "indizes": 45
+    },
+    {
+      "name": "CARBODY31_s_2",
+      "rolle": "karosserie",
+      "gruppe": "auto",
+      "tex": "sc-spirit-300.webp",
+      "ecke0": 1973,
+      "ecken": 20,
+      "index0": 5709,
+      "indizes": 42
+    },
+    {
+      "name": "CARBODY3_s_2",
+      "rolle": "karosserie",
+      "gruppe": "auto",
+      "tex": "sc-spirit-300.webp",
+      "ecke0": 1993,
+      "ecken": 269,
+      "index0": 5751,
+      "indizes": 948
+    },
+    {
+      "name": "CARBODY2_s_24",
+      "rolle": "karosserie",
+      "gruppe": "auto",
+      "tex": "sc-spirit-300.webp",
+      "ecke0": 2262,
+      "ecken": 446,
+      "index0": 6699,
+      "indizes": 1092
+    },
+    {
+      "name": "CARBODY1_s_7",
+      "rolle": "karosserie",
+      "gruppe": "auto",
+      "tex": "sc-spirit-300.webp",
+      "ecke0": 2708,
+      "ecken": 544,
+      "index0": 7791,
+      "indizes": 1992
+    },
+    {
+      "name": "WI01_s_5",
+      "rolle": "scheibe",
+      "gruppe": "auto",
+      "tex": "sc-spirit-300.webp",
+      "ecke0": 3252,
+      "ecken": 122,
+      "index0": 9783,
+      "indizes": 360
+    },
+    {
+      "name": "DRIVER_s_7",
+      "rolle": "karosserie",
+      "gruppe": "auto",
+      "tex": "sc-spirit-300.webp",
+      "ecke0": 3374,
+      "ecken": 144,
+      "index0": 10143,
+      "indizes": 240
+    },
+    {
+      "name": "DRIVERHAND_s_1",
+      "rolle": "karosserie",
+      "gruppe": "auto",
+      "tex": "sc-spirit-300.webp",
+      "ecke0": 3518,
+      "ecken": 109,
+      "index0": 10383,
+      "indizes": 189
+    }
+  ],
+  "schatten": "shadow.png",
+  "lichter": {
+    "brems": [
+      [
+        0.42,
+        0.76,
+        -2.02,
+        0.12
+      ],
+      [
+        -0.42,
+        0.76,
+        -2.02,
+        0.12
+      ],
+      [
+        0.07,
+        0.91,
+        -2.04,
+        0.06
+      ],
+      [
+        -0.07,
+        0.91,
+        -2.04,
+        0.06
+      ],
+      [
+        0.0,
+        0.91,
+        -2.04,
+        0.06
+      ]
+    ],
+    "rueck": [
+      [
+        0.54,
+        0.76,
+        -2.02,
+        0.12
+      ],
+      [
+        -0.54,
+        0.76,
+        -2.02,
+        0.12
+      ],
+      [
+        0.42,
+        0.76,
+        -2.02,
+        0.12
+      ],
+      [
+        -0.42,
+        0.76,
+        -2.02,
+        0.12
+      ]
+    ],
+    "front": [
+      [
+        0.65,
+        0.5,
+        1.8,
+        0.14
+      ],
+      [
+        -0.65,
+        0.5,
+        1.8,
+        0.14
+      ],
+      [
+        0.72,
+        0.53,
+        1.73,
+        0.18
+      ],
+      [
+        -0.72,
+        0.53,
+        1.73,
+        0.18
+      ]
+    ]
   },
-  {
-   "name": "REARLIGHTSP_s_3",
-   "rolle": "ruecklicht",
-   "gruppe": "auto",
-   "tex": "sc-spirit-300.webp",
-   "ecke0": 104,
-   "ecken": 44,
-   "index0": 234,
-   "indizes": 120
+  "physik": {
+    "masse": 1440.0,
+    "schwerpunktHoehe": 0.285,
+    "radstand": 2.735,
+    "a": 1.5316,
+    "b": 1.2034,
+    "vorderachse": 1.235,
+    "hinterachse": -1.5,
+    "laenge": 4.2,
+    "breite": 1.9,
+    "hoehe": 1.17,
+    "massenVerteilung": 0.62,
+    "lenkGrad": 45.0,
+    "bremsVorn": 0.52,
+    "cx": 0.32,
+    "stirnflaeche": 1.85,
+    "auftriebVorn": 0.65,
+    "auftriebHinten": 0.61,
+    "fluegelVorn": 0.0,
+    "fluegelHinten": 0.0,
+    "leerlauf": 2000.0,
+    "begrenzer": 8500.0,
+    "reifen": {
+      "vorn": {
+        "radius": 0.3179,
+        "breite": 0.255,
+        "spur": 1.56,
+        "bodenfreiheit": 0.11,
+        "mu": 1.3
+      },
+      "hinten": {
+        "radius": 0.3269,
+        "breite": 0.3,
+        "spur": 1.6,
+        "bodenfreiheit": 0.11,
+        "mu": 1.3
+      }
+    },
+    "feder": {
+      "vorn": {
+        "k": 190000,
+        "druck": 15000,
+        "zug": 22000,
+        "weg": 0.09,
+        "stab": 78000
+      },
+      "hinten": {
+        "k": 180000,
+        "druck": 14500,
+        "zug": 21500,
+        "weg": 0.09,
+        "stab": 60000
+      }
+    },
+    "gefedert": 1340.0
   },
-  {
-   "name": "REARLIGHTS_s_7",
-   "rolle": "ruecklicht",
-   "gruppe": "auto",
-   "tex": "sc-spirit-300.webp",
-   "ecke0": 148,
-   "ecken": 160,
-   "index0": 354,
-   "indizes": 480
+  "livree": {
+    "paint": "sc-spirit-300.webp",
+    "list": [
+      {
+        "id": "GTR",
+        "name": "GTR",
+        "tex": "sc-spirit-300-GTR.webp"
+      },
+      {
+        "id": "sport",
+        "name": "sport",
+        "tex": "sc-spirit-300-sport.webp"
+      }
+    ]
   },
-  {
-   "name": "PLATE_s_1",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "sc-spirit-300.webp",
-   "ecke0": 308,
-   "ecken": 310,
-   "index0": 834,
-   "indizes": 819
-  },
-  {
-   "name": "OUTSIDE_s_3",
-   "rolle": "scheibe",
-   "gruppe": "auto",
-   "tex": "sc-spirit-300.webp",
-   "ecke0": 618,
-   "ecken": 116,
-   "index0": 1653,
-   "indizes": 486
-  },
-  {
-   "name": "HEAD_s_1",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "sc-spirit-300.webp",
-   "ecke0": 734,
-   "ecken": 57,
-   "index0": 2139,
-   "indizes": 210
-  },
-  {
-   "name": "FRONTLIGHTS_s_11",
-   "rolle": "scheinwerfer",
-   "gruppe": "auto",
-   "tex": "sc-spirit-300.webp",
-   "ecke0": 791,
-   "ecken": 230,
-   "index0": 2349,
-   "indizes": 720
-  },
-  {
-   "name": "EXHAUST_s_3",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "sc-spirit-300.webp",
-   "ecke0": 1021,
-   "ecken": 176,
-   "index0": 3069,
-   "indizes": 384
-  },
-  {
-   "name": "CARBODY5_s_6",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "sc-spirit-300.webp",
-   "ecke0": 1197,
-   "ecken": 232,
-   "index0": 3453,
-   "indizes": 774
-  },
-  {
-   "name": "CARBODY4_s_8",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "sc-spirit-300.webp",
-   "ecke0": 1429,
-   "ecken": 230,
-   "index0": 4227,
-   "indizes": 678
-  },
-  {
-   "name": "CARBODY39_s_1",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "sc-spirit-300.webp",
-   "ecke0": 1659,
-   "ecken": 26,
-   "index0": 4905,
-   "indizes": 66
-  },
-  {
-   "name": "CARBODY37_s_1",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "sc-spirit-300.webp",
-   "ecke0": 1685,
-   "ecken": 10,
-   "index0": 4971,
-   "indizes": 18
-  },
-  {
-   "name": "CARBODY36_s_1",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "sc-spirit-300.webp",
-   "ecke0": 1695,
-   "ecken": 8,
-   "index0": 4989,
-   "indizes": 12
-  },
-  {
-   "name": "CARBODY34_s_1",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "sc-spirit-300.webp",
-   "ecke0": 1703,
-   "ecken": 24,
-   "index0": 5001,
-   "indizes": 60
-  },
-  {
-   "name": "CARBODY33_s_0",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "sc-spirit-300.webp",
-   "ecke0": 1727,
-   "ecken": 22,
-   "index0": 5061,
-   "indizes": 60
-  },
-  {
-   "name": "CARBODY32_s_2",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "sc-spirit-300.webp",
-   "ecke0": 1749,
-   "ecken": 42,
-   "index0": 5121,
-   "indizes": 96
-  },
-  {
-   "name": "CARBODY319_s_0",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "sc-spirit-300.webp",
-   "ecke0": 1791,
-   "ecken": 32,
-   "index0": 5217,
-   "indizes": 90
-  },
-  {
-   "name": "CARBODY318_s_0",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "sc-spirit-300.webp",
-   "ecke0": 1823,
-   "ecken": 22,
-   "index0": 5307,
-   "indizes": 60
-  },
-  {
-   "name": "CARBODY317_s_0",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "sc-spirit-300.webp",
-   "ecke0": 1845,
-   "ecken": 22,
-   "index0": 5367,
-   "indizes": 60
-  },
-  {
-   "name": "CARBODY316_s_0",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "sc-spirit-300.webp",
-   "ecke0": 1867,
-   "ecken": 32,
-   "index0": 5427,
-   "indizes": 90
-  },
-  {
-   "name": "CARBODY313_s_1",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "sc-spirit-300.webp",
-   "ecke0": 1899,
-   "ecken": 10,
-   "index0": 5517,
-   "indizes": 18
-  },
-  {
-   "name": "CARBODY312_s_1",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "sc-spirit-300.webp",
-   "ecke0": 1909,
-   "ecken": 28,
-   "index0": 5535,
-   "indizes": 78
-  },
-  {
-   "name": "CARBODY311_s_0",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "sc-spirit-300.webp",
-   "ecke0": 1937,
-   "ecken": 19,
-   "index0": 5613,
-   "indizes": 51
-  },
-  {
-   "name": "CARBODY310_s_0",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "sc-spirit-300.webp",
-   "ecke0": 1956,
-   "ecken": 17,
-   "index0": 5664,
-   "indizes": 45
-  },
-  {
-   "name": "CARBODY31_s_2",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "sc-spirit-300.webp",
-   "ecke0": 1973,
-   "ecken": 20,
-   "index0": 5709,
-   "indizes": 42
-  },
-  {
-   "name": "CARBODY3_s_2",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "sc-spirit-300.webp",
-   "ecke0": 1993,
-   "ecken": 269,
-   "index0": 5751,
-   "indizes": 948
-  },
-  {
-   "name": "CARBODY2_s_24",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "sc-spirit-300.webp",
-   "ecke0": 2262,
-   "ecken": 446,
-   "index0": 6699,
-   "indizes": 1092
-  },
-  {
-   "name": "CARBODY1_s_7",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "sc-spirit-300.webp",
-   "ecke0": 2708,
-   "ecken": 544,
-   "index0": 7791,
-   "indizes": 1992
-  },
-  {
-   "name": "WI01_s_5",
-   "rolle": "scheibe",
-   "gruppe": "auto",
-   "tex": "sc-spirit-300.webp",
-   "ecke0": 3252,
-   "ecken": 122,
-   "index0": 9783,
-   "indizes": 360
-  },
-  {
-   "name": "DRIVER_s_7",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "sc-spirit-300.webp",
-   "ecke0": 3374,
-   "ecken": 144,
-   "index0": 10143,
-   "indizes": 240
-  },
-  {
-   "name": "DRIVERHAND_s_1",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "sc-spirit-300.webp",
-   "ecke0": 3518,
-   "ecken": 109,
-   "index0": 10383,
-   "indizes": 189
+  "haube": {
+    "vor": 1.07,
+    "hoch": 0.86
   }
- ],
- "schatten": "shadow.png",
- "lichter": {
-  "brems": [
-   [
-    0.42,
-    0.76,
-    -2.02,
-    0.12
-   ],
-   [
-    -0.42,
-    0.76,
-    -2.02,
-    0.12
-   ],
-   [
-    0.07,
-    0.91,
-    -2.04,
-    0.06
-   ],
-   [
-    -0.07,
-    0.91,
-    -2.04,
-    0.06
-   ],
-   [
-    0.0,
-    0.91,
-    -2.04,
-    0.06
-   ]
-  ],
-  "rueck": [
-   [
-    0.54,
-    0.76,
-    -2.02,
-    0.12
-   ],
-   [
-    -0.54,
-    0.76,
-    -2.02,
-    0.12
-   ],
-   [
-    0.42,
-    0.76,
-    -2.02,
-    0.12
-   ],
-   [
-    -0.42,
-    0.76,
-    -2.02,
-    0.12
-   ]
-  ],
-  "front": [
-   [
-    0.65,
-    0.5,
-    1.8,
-    0.14
-   ],
-   [
-    -0.65,
-    0.5,
-    1.8,
-    0.14
-   ],
-   [
-    0.72,
-    0.53,
-    1.73,
-    0.18
-   ],
-   [
-    -0.72,
-    0.53,
-    1.73,
-    0.18
-   ]
-  ]
- },
- "physik": {
-  "masse": 1440.0,
-  "schwerpunktHoehe": 0.285,
-  "radstand": 2.735,
-  "a": 1.5316,
-  "b": 1.2034,
-  "vorderachse": 1.235,
-  "hinterachse": -1.5,
-  "laenge": 4.2,
-  "breite": 1.9,
-  "hoehe": 1.17,
-  "massenVerteilung": 0.62,
-  "lenkGrad": 45.0,
-  "bremsVorn": 0.52,
-  "cx": 0.32,
-  "stirnflaeche": 1.85,
-  "auftriebVorn": 0.65,
-  "auftriebHinten": 0.61,
-  "fluegelVorn": 0.0,
-  "fluegelHinten": 0.0,
-  "leerlauf": 2000.0,
-  "begrenzer": 8500.0,
-  "reifen": {
-   "vorn": {
-    "radius": 0.3179,
-    "breite": 0.255,
-    "spur": 1.56,
-    "bodenfreiheit": 0.11,
-    "mu": 1.3
-   },
-   "hinten": {
-    "radius": 0.3269,
-    "breite": 0.3,
-    "spur": 1.6,
-    "bodenfreiheit": 0.11,
-    "mu": 1.3
-   }
-  },
-  "feder": {
-   "vorn": {
-    "k": 37000.0,
-    "druck": 8800.0,
-    "zug": 9200.0,
-    "weg": 0.15,
-    "stab": 0.0
-   },
-   "hinten": {
-    "k": 57000.0,
-    "druck": 8680.0,
-    "zug": 9100.0,
-    "weg": 0.15,
-    "stab": 0.0
-   }
-  },
-  "gefedert": 1340.0
- },
- "livree": {
-  "paint": "sc-spirit-300.webp",
-  "list": [
-   {
-    "id": "GTR",
-    "name": "GTR",
-    "tex": "sc-spirit-300-GTR.webp"
-   },
-   {
-    "id": "sport",
-    "name": "sport",
-    "tex": "sc-spirit-300-sport.webp"
-   }
-  ]
- },
- "haube": {
-  "vor": 1.07,
-  "hoch": 0.86
- }
 }

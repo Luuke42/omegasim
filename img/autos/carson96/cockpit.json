@@ -1,195 +1,211 @@
 {
-  "quelle": "speed-dreams/sc-boxer-96",
-  "stil": "sd_native",
-  "hide_old_interior": false,
-  "schritt": 32,
-  "ecken": 1370,
-  "indizes": 6069,
-  "indexAb": 43840,
-  "atlas": "img/autos/carson96/sd_int_metal.webp",
-  "vr_eye": [
-    0.34,
-    0.89,
-    0.13
+ "quelle": "speed-dreams/sc-boxer-96",
+ "stil": "sd_native",
+ "hide_old_interior": false,
+ "ecken": 1370,
+ "indizes": 6069,
+ "indexAb": 19180,
+ "atlas": "img/autos/carson96/sd_int_metal.webp",
+ "vr_eye": [
+  0.34,
+  0.89,
+  0.13
+ ],
+ "lenkrad": {
+  "pivot": [
+   0.34,
+   0.55,
+   0.71
   ],
-  "lenkrad": {
-    "pivot": [
-      0.34,
-      0.55,
-      0.71
-    ],
-    "tilt_deg": 12.0,
-    "faktor": 2.6
+  "tilt_deg": 12.0,
+  "faktor": 2.6
+ },
+ "spiegel": {
+  "L": {
+   "pos": [
+    0.856,
+    0.822,
+    0.184
+   ],
+   "yaw": 14.0
   },
-  "spiegel": {
-    "L": {
-      "pos": [
-        0.856,
-        0.822,
-        0.184
-      ],
-      "yaw": 14.0
-    },
-    "R": {
-      "pos": [
-        -0.856,
-        0.822,
-        0.184
-      ],
-      "yaw": -14.0
-    },
-    "M": {
-      "pos": [
-        0.0,
-        1.265,
-        -2.141
-      ],
-      "yaw": 0.0
-    }
+  "R": {
+   "pos": [
+    -0.856,
+    0.822,
+    0.184
+   ],
+   "yaw": -14.0
   },
-  "teile": [
-    {
-      "name": "INTRUBBER_s_5",
-      "rolle": "cockpit",
-      "gruppe": "fest",
-      "tex": "sd_int_sc-boxer-96.webp",
-      "rough": 0.62,
-      "ecke0": 0,
-      "ecken": 193,
-      "index0": 0,
-      "indizes": 633
-    },
-    {
-      "name": "DASH_s_1",
-      "rolle": "cockpit",
-      "gruppe": "fest",
-      "tex": "sc-carson-96-int.webp",
-      "rough": 0.62,
-      "ecke0": 193,
-      "ecken": 103,
-      "index0": 633,
-      "indizes": 462
-    },
-    {
-      "name": "SEATS_s_9",
-      "rolle": "cockpit",
-      "gruppe": "fest",
-      "tex": "sc-carson-96-int.webp",
-      "rough": 0.62,
-      "ecke0": 296,
-      "ecken": 216,
-      "index0": 1095,
-      "indizes": 696
-    },
-    {
-      "name": "BLAH_s_0",
-      "rolle": "lenkrad",
-      "gruppe": "lenkrad",
-      "tex": "sc-carson-96-int.webp",
-      "rough": 0.72,
-      "ecke0": 512,
-      "ecken": 546,
-      "index0": 1791,
-      "indizes": 3162
-    },
-    {
-      "name": "LFORE_s_0",
-      "rolle": "lenkrad",
-      "gruppe": "lenkrad",
-      "tex": "sd_int_driver.webp",
-      "rough": 0.72,
-      "ecke0": 1058,
-      "ecken": 9,
-      "index0": 4953,
-      "indizes": 27
-    },
-    {
-      "name": "RFORE_s_0",
-      "rolle": "lenkrad",
-      "gruppe": "lenkrad",
-      "tex": "sd_int_driver.webp",
-      "rough": 0.72,
-      "ecke0": 1067,
-      "ecken": 9,
-      "index0": 4980,
-      "indizes": 27
-    },
-    {
-      "name": "LUPPER_s_0",
-      "rolle": "lenkrad",
-      "gruppe": "lenkrad",
-      "tex": "sd_int_driver.webp",
-      "rough": 0.72,
-      "ecke0": 1076,
-      "ecken": 9,
-      "index0": 5007,
-      "indizes": 36
-    },
-    {
-      "name": "RUPPER_s_0",
-      "rolle": "lenkrad",
-      "gruppe": "lenkrad",
-      "tex": "sd_int_driver.webp",
-      "rough": 0.72,
-      "ecke0": 1085,
-      "ecken": 9,
-      "index0": 5043,
-      "indizes": 36
-    },
-    {
-      "name": "GLOVE1_s_5",
-      "rolle": "lenkrad",
-      "gruppe": "lenkrad",
-      "tex": "sd_int_driver.webp",
-      "rough": 0.72,
-      "ecke0": 1094,
-      "ecken": 108,
-      "index0": 5079,
-      "indizes": 354
-    },
-    {
-      "name": "GLOVE2_s_5",
-      "rolle": "lenkrad",
-      "gruppe": "lenkrad",
-      "tex": "sd_int_driver.webp",
-      "rough": 0.72,
-      "ecke0": 1202,
-      "ecken": 156,
-      "index0": 5433,
-      "indizes": 618
-    },
-    {
-      "name": "SD_Spiegel_L",
-      "rolle": "spiegel_l",
-      "gruppe": "fest",
-      "tex": "sd_int_metal.webp",
-      "rough": 0.05,
-      "ecke0": 1358,
-      "ecken": 4,
-      "index0": 6051,
-      "indizes": 6
-    },
-    {
-      "name": "SD_Spiegel_R",
-      "rolle": "spiegel_r",
-      "gruppe": "fest",
-      "tex": "sd_int_metal.webp",
-      "rough": 0.05,
-      "ecke0": 1362,
-      "ecken": 4,
-      "index0": 6057,
-      "indizes": 6
-    },
-    {
-      "name": "SD_Spiegel_M",
-      "rolle": "spiegel_m",
-      "gruppe": "fest",
-      "tex": "sd_int_metal.webp",
-      "rough": 0.05,
-      "ecke0": 1366,
-      "ecken": 4,
-      "index0": 6063,
-      "indizes": 6
-    }
+  "M": {
+   "pos": [
+    0.0,
+    1.265,
+    -2.141
+   ],
+   "yaw": 0.0
+  }
+ },
+ "teile": [
+  {
+   "name": "INTRUBBER_s_5",
+   "rolle": "cockpit",
+   "gruppe": "fest",
+   "tex": "sd_int_sc-boxer-96.webp",
+   "rough": 0.62,
+   "ecke0": 0,
+   "ecken": 193,
+   "index0": 0,
+   "indizes": 633
+  },
+  {
+   "name": "DASH_s_1",
+   "rolle": "cockpit",
+   "gruppe": "fest",
+   "tex": "sc-carson-96-int.webp",
+   "rough": 0.62,
+   "ecke0": 193,
+   "ecken": 103,
+   "index0": 633,
+   "indizes": 462
+  },
+  {
+   "name": "SEATS_s_9",
+   "rolle": "cockpit",
+   "gruppe": "fest",
+   "tex": "sc-carson-96-int.webp",
+   "rough": 0.62,
+   "ecke0": 296,
+   "ecken": 216,
+   "index0": 1095,
+   "indizes": 696
+  },
+  {
+   "name": "BLAH_s_0",
+   "rolle": "lenkrad",
+   "gruppe": "lenkrad",
+   "tex": "sc-carson-96-int.webp",
+   "rough": 0.72,
+   "ecke0": 512,
+   "ecken": 546,
+   "index0": 1791,
+   "indizes": 3162
+  },
+  {
+   "name": "LFORE_s_0",
+   "rolle": "lenkrad",
+   "gruppe": "lenkrad",
+   "tex": "sd_int_driver.webp",
+   "rough": 0.72,
+   "ecke0": 1058,
+   "ecken": 9,
+   "index0": 4953,
+   "indizes": 27
+  },
+  {
+   "name": "RFORE_s_0",
+   "rolle": "lenkrad",
+   "gruppe": "lenkrad",
+   "tex": "sd_int_driver.webp",
+   "rough": 0.72,
+   "ecke0": 1067,
+   "ecken": 9,
+   "index0": 4980,
+   "indizes": 27
+  },
+  {
+   "name": "LUPPER_s_0",
+   "rolle": "lenkrad",
+   "gruppe": "lenkrad",
+   "tex": "sd_int_driver.webp",
+   "rough": 0.72,
+   "ecke0": 1076,
+   "ecken": 9,
+   "index0": 5007,
+   "indizes": 36
+  },
+  {
+   "name": "RUPPER_s_0",
+   "rolle": "lenkrad",
+   "gruppe": "lenkrad",
+   "tex": "sd_int_driver.webp",
+   "rough": 0.72,
+   "ecke0": 1085,
+   "ecken": 9,
+   "index0": 5043,
+   "indizes": 36
+  },
+  {
+   "name": "GLOVE1_s_5",
+   "rolle": "lenkrad",
+   "gruppe": "lenkrad",
+   "tex": "sd_int_driver.webp",
+   "rough": 0.72,
+   "ecke0": 1094,
+   "ecken": 108,
+   "index0": 5079,
+   "indizes": 354
+  },
+  {
+   "name": "GLOVE2_s_5",
+   "rolle": "lenkrad",
+   "gruppe": "lenkrad",
+   "tex": "sd_int_driver.webp",
+   "rough": 0.72,
+   "ecke0": 1202,
+   "ecken": 156,
+   "index0": 5433,
+   "indizes": 618
+  },
+  {
+   "name": "SD_Spiegel_L",
+   "rolle": "spiegel_l",
+   "gruppe": "fest",
+   "tex": "sd_int_metal.webp",
+   "rough": 0.05,
+   "ecke0": 1358,
+   "ecken": 4,
+   "index0": 6051,
+   "indizes": 6
+  },
+  {
+   "name": "SD_Spiegel_R",
+   "rolle": "spiegel_r",
+   "gruppe": "fest",
+   "tex": "sd_int_metal.webp",
+   "rough": 0.05,
+   "ecke0": 1362,
+   "ecken": 4,
+   "index0": 6057,
+   "indizes": 6
+  },
+  {
+   "name": "SD_Spiegel_M",
+   "rolle": "spiegel_m",
+   "gruppe": "fest",
+   "tex": "sd_int_metal.webp",
+   "rough": 0.05,
+   "ecke0": 1366,
+   "ecken": 4,
+   "index0": 6063,
+   "indizes": 6
+  }
+ ],
+ "format": "k16",
+ "quant": {
+  "pos": [
+   -0.00019428133964538574,
+   0.6372864693403244,
+   -0.022707462310791016,
+   2.7829170714554818e-05,
+   1.4963331146716387e-05,
+   4.343035951118959e-05
+  ],
+  "uv": [
+   0.5,
+   0.5,
+   1.5259254737998596e-05,
+   1.5259254737998596e-05
   ]
+ }
 }

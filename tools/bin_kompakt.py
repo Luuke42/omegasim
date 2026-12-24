@@ -108,6 +108,30 @@ def ordner(d, zurueck):
     print('%s: %.2f MB -> %.2f MB%s' % (pb, alt / 1e6, len(b) / 1e6, ' (float32)' if zurueck else ' (k16)'))
 
 
+def ordner_cockpit(d, zurueck):
+    pj, pb = os.path.join(d, 'cockpit.json'), os.path.join(d, 'cockpit.bin')
+    if not (os.path.isfile(pj) and os.path.isfile(pb)):
+        return
+    meta, E, I = lesen(pj, pb)
+    alt = os.path.getsize(pb)
+    if zurueck:
+        if meta.get('format') != 'k16':
+            return
+        meta, b = float_bytes(meta, E, I)
+        meta['schritt'] = 32
+    else:
+        if meta.get('format') == 'k16':
+            return
+        meta, b = packen(meta, E, I)
+        meta.pop('schritt', None)
+        _, E2, I2 = lesen_aus(meta, b)
+        assert np.abs(E2[:, :3] - E[:, :3]).max() <= np.max(meta['quant']['pos'][3:]) * 0.51 + 1e-6
+        assert np.array_equal(I2, I)
+    open(pb, 'wb').write(b)
+    json.dump(meta, open(pj, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    print('%s: %.2f MB -> %.2f MB%s' % (pb, alt / 1e6, len(b) / 1e6, ' (float32)' if zurueck else ' (k16)'))
+
+
 def lesen_aus(meta, b):
     import tempfile
     fd, tj = tempfile.mkstemp(suffix='.json'); os.close(fd)
@@ -123,11 +147,13 @@ def lesen_aus(meta, b):
 def main():
     arg = [a for a in sys.argv[1:] if not a.startswith('--')]
     zurueck = '--zurueck' in sys.argv
+    cockpit = '--cockpit' in sys.argv
     if not arg:
         basis = os.path.join(REPO, 'img', 'autos')
         arg = [os.path.join(basis, n) for n in sorted(os.listdir(basis)) if os.path.isfile(os.path.join(basis, n, 'auto.json'))]
+    fn = ordner_cockpit if cockpit else ordner
     for d in arg:
-        ordner(d, zurueck)
+        fn(d, zurueck)
     return 0
 
 

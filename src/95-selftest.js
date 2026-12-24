@@ -51064,6 +51064,152 @@
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Pyramide, TAA-3x3, Nass-SSR und Scissor-Rand ok' };
   });
 
+  stAdd('Virtuell v2.0.21: Rallye-Leitplanken sind fest (kein Durchfahren, Abprall, offene Stellen frei)', () => {
+    const f = [];
+    const alt = {
+      rallye: VF.rallye, rp: VF.rp, x: VF.x, y: VF.y, h: VF.h, frei: VF.frei,
+      plankeStossAt: VF.plankeStossAt, abseits: VF.abseits, kompG: VF.kompG,
+      handbremse: VF.handbremse, dyn: VF.dyn, pitch: VF.pitch, lenkWinkel: VF.lenkWinkel, raddreh: VF.raddreh,
+    };
+    const origTy = typeof throttleY !== 'undefined' ? throttleY : 0;
+    try {
+      const R = vfRallyeStageNeu(424242);
+      vfRallyeVorausBauen(R, 4000);
+      let idxG = -1, idxF = -1;
+      for (let i = 12; i < R.pts.length - 12; i++) {
+        if (idxG < 0 && vfRallyeHatPlanke(R, i - 1, 1) && vfRallyeHatPlanke(R, i, 1) && vfRallyeHatPlanke(R, i + 1, 1)
+          && vfRallyeHatPlanke(R, i - 1, -1) && vfRallyeHatPlanke(R, i, -1) && vfRallyeHatPlanke(R, i + 1, -1)) idxG = i;
+        if (idxF < 0 && !vfRallyeHatPlanke(R, i - 1, 1) && !vfRallyeHatPlanke(R, i, 1) && !vfRallyeHatPlanke(R, i + 1, 1)
+          && !vfRallyeHatPlanke(R, i + 2, 1)) idxF = i;
+        if (idxG >= 0 && idxF >= 0) break;
+      }
+      if (idxG < 0) f.push('kein beidseitiger Leitplanken-Abschnitt gefunden');
+      if (idxF < 0) f.push('kein offener Abschnitt ohne Leitplanke gefunden');
+      if (!f.length) {
+        const spec = vfRallyeCarSpec('rally_impreza');
+        const mE = VF_RALLYE_MASSSTAB;
+        const halfL = (typeof VF_AUTO !== 'undefined' && VF_AUTO.L > 0 ? VF_AUTO.L : 4.4 * mE) * 0.48;
+        const halfW = Math.max((typeof VF_AUTO !== 'undefined' && VF_AUTO.B > 0 ? VF_AUTO.B : 1.9 * mE) * 0.48, ((spec.tw || 1.64) * 0.5 + 0.12) * mE);
+        const corners = [[halfL, -halfW], [halfL, halfW], [-halfL, -halfW], [-halfL, halfW]];
+        const st = { speedKmh: 0, rpm: 2000, rpmFrac: 0.2, currentGear: 2, driveMode: 'forward' };
+        VF.rallye = R; VF.frei = null; VF.handbremse = false; VF.abseits = false; VF.kompG = 1;
+        if (typeof throttleY !== 'undefined') throttleY = 1;
+
+        const maxCornerQ = (sgCheck) => {
+          const rad = VF.h * Math.PI / 180, fx = Math.sin(rad), fy = -Math.cos(rad), rx = -fy, ry = fx;
+          let mxQ = -1e9, lim = 0;
+          for (const [lx, ly] of corners) {
+            const cx = VF.x + fx * lx + rx * ly, cy = VF.y + fy * lx + ry * ly;
+            const pr = vfRallyeProj(R, cx, cy);
+            if (!pr) continue;
+            const val = sgCheck ? pr.quer * sgCheck : Math.abs(pr.quer);
+            if (val > mxQ) { mxQ = val; lim = pr.halb + VF_RALLYE_PLANKE_Q; }
+          }
+          return { q: mxQ, lim };
+        };
+
+        // 1. Rechts schraeg mit 35 m/s in die Leitplanke
+        const pG = R.pts[idxG];
+        R.idx = idxG;
+        VF.x = pG.x; VF.y = pG.y; VF.h = pG.h + 45;
+        VF.rp = { vx: 35, vy: 0, r: 0, wV: 35, wH: 35, ax: 0, ay: 0, d: 0, gear: 2, shift: 0, rev: false, aV: 0, aH: 0, spin: 0, nutzung: 0, nutzV: 0, nutzH: 0, beta: 0, slide: 0, sliding: false };
+        let hitR = false, maxOverR = -1;
+        for (let s = 0; s < 80; s++) {
+          vfRallyePhysikTeil(1 / 120, st, 0);
+          const prC = vfRallyeProj(R, VF.x, VF.y);
+          if (prC) R.idx = prC.idx;
+          const cq = maxCornerQ(1);
+          const over = cq.q - cq.lim;
+          if (over > maxOverR) maxOverR = over;
+          if (over > -0.15) hitR = true;
+          if (over > 0.08) { f.push('rechts durch Leitplanke: +' + over.toFixed(3)); break; }
+        }
+        if (!hitR) f.push('rechts kein Kontakt mit Leitplanke');
+        if (Math.hypot(VF.rp.vx, VF.rp.vy) >= 34.5) f.push('rechts kaum Geschwindigkeitsverlust/Abprall');
+
+        // 2. Links schraeg mit 35 m/s in die Leitplanke
+        R.idx = idxG;
+        VF.x = pG.x; VF.y = pG.y; VF.h = pG.h - 55;
+        VF.rp = { vx: 35, vy: 0, r: 0, wV: 35, wH: 35, ax: 0, ay: 0, d: 0, gear: 2, shift: 0, rev: false, aV: 0, aH: 0, spin: 0, nutzung: 0, nutzV: 0, nutzH: 0, beta: 0, slide: 0, sliding: false };
+        let hitL = false;
+        for (let s = 0; s < 80; s++) {
+          vfRallyePhysikTeil(1 / 120, st, 0);
+          const prC = vfRallyeProj(R, VF.x, VF.y);
+          if (prC) R.idx = prC.idx;
+          const cq = maxCornerQ(-1);
+          const over = cq.q - cq.lim;
+          if (over > -0.15) hitL = true;
+          if (over > 0.08) { f.push('links durch Leitplanke: +' + over.toFixed(3)); break; }
+        }
+        if (!hitL) f.push('links kein Kontakt mit Leitplanke');
+
+        // 3. Offener Randstreifen ohne Leitplanke bleibt frei befahrbar
+        const pF = R.pts[idxF];
+        R.idx = idxF;
+        VF.x = pF.x; VF.y = pF.y; VF.h = pF.h + 45;
+        VF.rp = { vx: 35, vy: 0, r: 0, wV: 35, wH: 35, ax: 0, ay: 0, d: 0, gear: 2, shift: 0, rev: false, aV: 0, aH: 0, spin: 0, nutzung: 0, nutzV: 0, nutzH: 0, beta: 0, slide: 0, sliding: false };
+        let maxFree = -1e9;
+        for (let s = 0; s < 80; s++) {
+          vfRallyePhysikTeil(1 / 120, st, 0);
+          const prC = vfRallyeProj(R, VF.x, VF.y);
+          if (prC) { R.idx = prC.idx; maxFree = Math.max(maxFree, prC.quer - prC.halb); }
+        }
+        if (maxFree <= 2.2) f.push('offener Randstreifen blockiert: max q-halb=' + maxFree.toFixed(2));
+
+        // 4. plankeFertig-Bitmaske wird exakt beachtet (nur links gesetzt -> rechts offen)
+        R.pts[idxG].plankeFertig = true;
+        R.pts[idxG].planke = 1;
+        if (!vfRallyeHatPlanke(R, idxG, -1) || vfRallyeHatPlanke(R, idxG, 1)) f.push('plankeFertig Bitmaske falsch');
+      }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally {
+      if (typeof throttleY !== 'undefined') throttleY = origTy;
+      Object.assign(VF, alt);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Rechts/Links fest, offene Stelle frei, Bitmaske ok' };
+  });
+
+  stAdd('Virtuell v2.0.21: Fahrzeug-Federung passend zur Klasse (F1, GT3, Prototypen, Sportwagen, Strasse) und stabil', async () => {
+    const f = [];
+    const lade = async (id) => (await (await fetch('img/autos/' + id + '/auto.json', { cache: 'no-store' })).json()).physik;
+    const sim = (d, ax, ay, kerb) => {
+      const z = { z: 0, vz: 0, th: 0, vth: 0, ph: 0, vph: 0 };
+      for (let i = 0; i < 120; i++) {
+        const st = kerb ? Math.sin(i * 0.7) * d.masse * 8 : 0;
+        vfFederung(z, ax, ay, 1 / 60, d, st);
+      }
+      return z;
+    };
+    const ids = ['ferrarisf26', 'formel26', 'p992gt3r', 'gt3', 'amggt', 'mustanggt3', 'mc12gt1', 'porsche917k', 'lolat70', 'boxer96', 'spirit300', 'kaefer', 'caravelle'];
+    const ph = {}, erg = {};
+    for (const id of ids) {
+      const d = await lade(id);
+      ph[id] = d;
+      const r = sim(d, 0, 15, false), b = sim(d, -15, 0, false), k = sim(d, -10, 12, true);
+      if (![r.z, r.th, r.ph, b.th, k.z, k.th, k.ph].every(Number.isFinite)) f.push(id + ': nicht endlich');
+      if (id !== 'kaefer' && id !== 'caravelle') {
+        if (!(d.feder.vorn.stab > 0 && d.feder.hinten.stab > 0)) f.push(id + ': Stabilisator fehlt');
+      }
+      erg[id] = { ph: Math.abs(r.ph), th: Math.abs(b.th) };
+    }
+    for (const id of ['ferrarisf26', 'formel26']) {
+      if (!(erg[id].ph < 0.0085)) f.push(id + ': Wanken zu weich ' + erg[id].ph.toFixed(4));
+      if (!(erg[id].th < 0.0075)) f.push(id + ': Nicken zu weich ' + erg[id].th.toFixed(4));
+    }
+    const maxF1Ph = Math.max(erg.ferrarisf26.ph, erg.formel26.ph);
+    for (const id of ['p992gt3r', 'gt3', 'amggt', 'mustanggt3', 'mc12gt1']) {
+      if (!(erg[id].ph < 0.018)) f.push(id + ': GT3-Wanken zu weich ' + erg[id].ph.toFixed(4));
+      if (!(maxF1Ph < erg[id].ph)) f.push('F1 nicht straffer als ' + id);
+      if (!(erg[id].ph < erg.kaefer.ph && erg[id].ph < erg.caravelle.ph)) f.push(id + ': nicht straffer als Strassenauto');
+    }
+    if (!(vfLpWagen('ferrarisf26', 0).kV > vfLpWagen('p992gt3r', 0).kV * 1.5)) f.push('LibreCorsa F1 kV nicht > 1.5x GT3');
+    if (VF_LP_SICHT !== 1) f.push('VF_LP_SICHT != 1: ' + VF_LP_SICHT);
+    return {
+      ok: !f.length,
+      mass: f.length ? f.join(' | ') : 'F1 ' + (erg.ferrarisf26.ph * 180 / Math.PI).toFixed(2) + '°, GT3 ' + (erg.p992gt3r.ph * 180 / Math.PI).toFixed(2) + '°, Strasse ' + (erg.caravelle.ph * 180 / Math.PI).toFixed(2) + '° ok',
+    };
+  });
+
   stAdd('Virtuell v2.0.14: Rallye und Zimmer in den leichten Stufen (nur Kacheln im Bild und von vorn nach hinten, Regal ohne verdeckte Buchflanken)', () => {
     const f = [], alt = { u3S: VF.u3S, u3: VF.u3, flaeche: VF.flaeche };
     try {

@@ -50,6 +50,7 @@
   const VF_RALLYE_CHUNK_N = 32;       // Stuetzpunkte je Chunk (~86,7 m)
   const VF_RALLYE_CHUNKS_VOR = 6;     // Chunks voraus (~520 m Sichtweite)
   const VF_RALLYE_CHUNKS_HINTEN = 2;  // Chunks hinter dem Auto (~173 m fuer Verfolger/Spiegel)
+  const VF_RALLYE_PLANKE_Q = 1.30;    // Strassenseite der Leitplanke (Pfosten bei halb+1.45, W-Profil 0.15 zur Bahn)
 
   // v2.0.15: mu/wetMu = Haftung der Reibkurve (B, C, E), grabY/grabX = Kraft aus dem Eingraben ins lose Material (waechst mit dem
   // Rutschwinkel weiter), well = lange Bodenwellen im Streckenprofil (m), rauW/rauB = kurze Wellen und Waschbrett (m),
@@ -1635,6 +1636,24 @@
     }
   }
 
+  function vfRallyePlankeRegel(p0, p1, m, cid) {
+    const dh = Math.atan2(Math.sin((p1.h - p0.h) * Math.PI / 180), Math.cos((p1.h - p0.h) * Math.PI / 180));
+    const eng = Math.abs(dh) > 0.025;
+    const hatPlanke = m.hasGuardrail > 0.55 || (m.hasGuardrail > 0.12 && eng && m.snowBank < 0.35 && (cid & 1) === 1);
+    if (!hatPlanke) return { dh, eng, hatPlanke: false, sides: null };
+    const sgn = m.hasGuardrail > 0.55 ? 0 : -Math.sign(dh);
+    return { dh, eng, hatPlanke: true, sides: sgn !== 0 ? [sgn] : [-1, 1] };
+  }
+  function vfRallyeHatPlanke(R, idx, sg) {
+    if (!R || !R.pts || idx < 0 || idx >= R.pts.length - 1) return false;
+    const p0 = R.pts[idx], bit = sg < 0 ? 1 : 2;
+    if (p0.plankeFertig) return !!(p0.planke & bit);
+    const sA = VF_RALLYE_SURFACES[p0.surfA] || VF_RALLYE_SURFACES[1];
+    const sB = VF_RALLYE_SURFACES[p0.surfB] || sA;
+    const mix = vfRallyeSurfMix(sA, sB, p0.blend);
+    const reg = vfRallyePlankeRegel(p0, R.pts[idx + 1], mix, Math.floor(idx / VF_RALLYE_CHUNK_N));
+    return !!(reg.hatPlanke && reg.sides && reg.sides.indexOf(sg) >= 0);
+  }
   // BESTELLT (22.12.2026): "Es sollte trotzdem noch flüssig laufen." v2.0.8: Abschnitte und Landkacheln entstehen in kleinen
   // Schritten (Generatoren). So baut die Fahrt den naechsten Abschnitt im Voraus ueber viele Bilder verteilt (vfRallyeVorausSchritt)
   // statt bis zu 70 ms in einem einzigen Bild. Das Ergebnis ist dasselbe.
@@ -1766,18 +1785,18 @@
       const rw = rows[r], nw = rows[r + 1];
       const p0 = rw.p, p1 = nw.p, m = rw.mix;
       const gIdx = i0 + r;
-      const dh = Math.atan2(Math.sin((p1.h - p0.h) * Math.PI / 180), Math.cos((p1.h - p0.h) * Math.PI / 180));
-      const eng = Math.abs(dh) > 0.025;
-      const hatPlanke = m.hasGuardrail > 0.55 || (m.hasGuardrail > 0.12 && eng && m.snowBank < 0.35 && (cid & 1) === 1);
+      const reg = vfRallyePlankeRegel(p0, p1, m, cid);
+      const dh = reg.dh, eng = reg.eng, hatPlanke = reg.hatPlanke;
+      p0.planke = 0; p0.plankeFertig = true;
       // Leitplanken auf Asphalt-Abschnitten & einigen Felsenkurven
       if (hatPlanke) {
-        const sgn = m.hasGuardrail > 0.55 ? 0 : -Math.sign(dh);
-        const sides = sgn !== 0 ? [sgn] : [-1, 1];
+        const sides = reg.sides;
         for (let si = 0; si < sides.length; si++) {
           const sg = sides[si], qOff = sg * (p0.halb + 1.45);
           const x0 = p0.x + p0.nx * qOff, z0 = p0.y + p0.ny * qOff;
           const x1 = p1.x + p1.nx * qOff, z1 = p1.y + p1.ny * qOff;
           if (vfRallyeMinClearance(chunkSegs, x0, z0, gIdx) < 0.65 || vfRallyeMinClearance(chunkSegs, x1, z1, gIdx) < 0.65) continue;
+          p0.planke |= (sg < 0 ? 1 : 2);
           const y0 = vfRallyeProfilZ(p0, qOff, x0, z0, m);
           const y1 = vfRallyeProfilZ(p1, qOff, x1, z1, nw.mix);
           const railCol = eng && r % 2 === 0 ? [0.85, 0.20, 0.16] : [0.76, 0.78, 0.80];
@@ -3293,6 +3312,111 @@
     return z;
   }
 
+  function vfRallyePlankeKollision(R, z, spec, sdt) {
+    const P = R && R.pts;
+    if (!P || P.length < 4 || !z || !spec) return 0;
+    const n = P.length;
+    const mEcht = (VF.frei && VF.frei.massstab > 0) ? VF.frei.massstab : VF_RALLYE_MASSSTAB;
+    const halfL = (typeof VF_AUTO !== 'undefined' && VF_AUTO.L > 0 ? VF_AUTO.L : 4.4 * mEcht) * 0.48;
+    const halfW = Math.max((typeof VF_AUTO !== 'undefined' && VF_AUTO.B > 0 ? VF_AUTO.B : 1.9 * mEcht) * 0.48, ((spec.tw || 1.64) * 0.5 + 0.12) * mEcht);
+    const ptsL = [
+      [halfL, -halfW], [halfL, halfW],
+      [-halfL, -halfW], [-halfL, halfW],
+      [0, -halfW], [0, halfW],
+    ];
+    let hintIdx = (z.bo && z.bo.i ? z.bo.i[0] : R.idx) || 0;
+    if (hintIdx < 0) hintIdx = 0;
+    if (hintIdx > n - 3) hintIdx = n - 3;
+    const iz = Math.max(100, 0.86 * (spec.Iz || 1700));
+    const m = Math.max(200, spec.m || 1200);
+    let maxVn = 0, hitX = VF.x, hitY = VF.y;
+
+    for (let pass = 0; pass < 2; pass++) {
+      const rad = (VF.h || 0) * Math.PI / 180;
+      const fx = Math.sin(rad), fy = -Math.cos(rad);
+      const rx = -fy, ry = fx;
+      const hits = [];
+      let maxPen = 0, maxSg = 0;
+
+      for (let pk = 0; pk < ptsL.length; pk++) {
+        const lx = ptsL[pk][0], ly = ptsL[pk][1];
+        const cx = VF.x + fx * lx + rx * ly;
+        const cy = VF.y + fy * lx + ry * ly;
+        let i = hintIdx, p0 = P[i], p1 = P[i + 1], a0 = 0, a1 = 0;
+        for (let it = 0; it < 48; it++) {
+          a0 = (cx - p0.x) * p0.fx + (cy - p0.y) * p0.fy;
+          if (a0 < 0 && i > 0) { i--; p1 = p0; p0 = P[i]; continue; }
+          a1 = (cx - p1.x) * p1.fx + (cy - p1.y) * p1.fy;
+          if (a1 > 0 && i < n - 3) { i++; p0 = p1; p1 = P[i + 1]; continue; }
+          break;
+        }
+        const t = Math.max(0, Math.min(1, a0 / Math.max(1e-6, a0 - a1)));
+        const mx = p0.nx + (p1.nx - p0.nx) * t, my = p0.ny + (p1.ny - p0.ny) * t;
+        const ml = Math.sqrt(mx * mx + my * my) || 1, ux = mx / ml, uy = my / ml;
+        const q = ((cx - p0.x - (p1.x - p0.x) * t) * ux + (cy - p0.y - (p1.y - p0.y) * t) * uy) / ml;
+        const halb = p0.halb + (p1.halb - p0.halb) * t;
+        const sg = q < 0 ? -1 : 1, aq = q < 0 ? -q : q;
+        const qLim = halb + VF_RALLYE_PLANKE_Q;
+        if (aq > qLim && vfRallyeHatPlanke(R, i, sg)) {
+          const pen = aq - qLim;
+          hits.push({ pen, sg, lx, ly, cx, cy, inX: -sg * ux, inY: -sg * uy });
+          if (pen > maxPen) { maxPen = pen; maxSg = sg; }
+        }
+      }
+      if (!hits.length) break;
+      let armLx = 0, armLy = 0, cX = 0, cY = 0, inX = 0, inY = 0, cnt = 0;
+      for (let hi = 0; hi < hits.length; hi++) {
+        const h = hits[hi];
+        if (h.sg !== maxSg || h.pen < maxPen - 0.18) continue;
+        armLx += h.lx; armLy += h.ly; cX += h.cx; cY += h.cy; inX += h.inX; inY += h.inY; cnt++;
+      }
+      if (!cnt) break;
+      armLx /= cnt; armLy /= cnt; cX /= cnt; cY /= cnt;
+      const inLen = Math.hypot(inX, inY) || 1;
+      inX /= inLen; inY /= inLen;
+
+      const push = maxPen + 0.015;
+      VF.x += inX * push;
+      VF.y += inY * push;
+      if (z.bo) { z.bo.x = VF.x; z.bo.y = VF.y; }
+
+      const lxM = armLx / mEcht, lyM = armLy / mEcht;
+      const nLx = inX * fx + inY * fy, nLy = inX * rx + inY * ry;
+      const tLx = -nLy, tLy = nLx;
+      const vpx = z.vx - z.r * lyM, vpy = z.vy + z.r * lxM;
+      const vnIn = -(vpx * nLx + vpy * nLy);
+      if (vnIn > 0) {
+        const rn = lxM * nLy - lyM * nLx;
+        const invEff = (1 / m) + (rn * rn) / iz;
+        const e = vnIn > 3 ? 0.16 : 0.08;
+        const jn = (1 + e) * vnIn / invEff;
+        const vt = vpx * tLx + vpy * tLy;
+        const rt = lxM * tLy - lyM * tLx;
+        const invEffT = (1 / m) + (rt * rt) / iz;
+        const jt = vt !== 0 ? -Math.sign(vt) * Math.min(0.24 * jn, Math.abs(vt) / invEffT) : 0;
+        z.vx += (jn * nLx + jt * tLx) / m;
+        z.vy += (jn * nLy + jt * tLy) / m;
+        z.r = Math.max(-5.8, Math.min(5.8, z.r + (jn * rn + 0.35 * jt * rt) / iz));
+        if (vnIn > 4 && Math.abs(nLx) > 0.45 && z.w4) {
+          for (let wk = 0; wk < 4; wk++) z.w4[wk] += (z.vx - z.w4[wk]) * 0.40;
+        }
+        if (vnIn > maxVn) { maxVn = vnIn; hitX = cX; hitY = cY; }
+      }
+    }
+
+    if (maxVn > 0.8) {
+      const now = typeof rennZeitJetzt === 'function' ? rennZeitJetzt() : performance.now();
+      if (VF.plankeStossAt === undefined || now - VF.plankeStossAt > 220) {
+        VF.plankeStossAt = now;
+        if (typeof vfUltraFunken === 'function') vfUltraFunken(hitX, hitY, Math.min(28, 5 + maxVn * 2.2), Math.min(1, maxVn / 12));
+        if (typeof playCrashFxStaerke === 'function') playCrashFxStaerke(maxVn);
+        if (typeof padRumble === 'function') padRumble(Math.min(1, 0.30 + maxVn * 0.045), Math.min(1, 0.25 + maxVn * 0.04), Math.min(180, 75 + maxVn * 6), 'crash');
+        if (typeof rmStoss === 'function') { try { rmStoss(Math.min(1, 0.25 + maxVn * 0.06)); } catch (e) { /* egal */ } }
+      }
+    }
+    return maxVn;
+  }
+
   function vfRallyePhysikTeil(sdt, st, lenk) {
     const R = VF.rallye;
     const mEcht = (VF.frei && VF.frei.massstab > 0) ? VF.frei.massstab : VF_RALLYE_MASSSTAB;
@@ -3361,6 +3485,7 @@
     VF.x += Math.sin(rich) * vE * sdt;
     VF.y -= Math.cos(rich) * vE * sdt;
     if (z.bo) { z.bo.x = VF.x; z.bo.y = VF.y; }
+    if (R && R.pts && R.pts.length > 4) vfRallyePlankeKollision(R, z, spec, sdt);
     VF.lenkWinkel = z.d || 0;
     if (!VF.dyn) VF.dyn = { vy: 0, r: 0 };
     VF.dyn.vy = z.vy; VF.dyn.r = z.r; VF.dyn.aH = z.aH || 0; VF.dyn.aV = z.aV || 0;
@@ -4219,7 +4344,7 @@
     if (!R) return;
     const o = vfRallyeProj(R, VF.x, VF.y) || { px: R.pts[R.idx].x, py: R.pts[R.idx].y, h: R.pts[R.idx].h };
     VF.x = o.px; VF.y = o.py; VF.h = o.h;
-    VF.rp = null; VF.dyn = { vy: 0, r: 0 }; VF.handbremse = false; VF.feder = null; VF.abseits = false; VF.kamZ = undefined;
+    VF.rp = null; VF.dyn = { vy: 0, r: 0 }; VF.handbremse = false; VF.feder = null; VF.abseits = false; VF.kamZ = undefined; VF.plankeStossAt = undefined;
     R.fliegPoller = []; R.carBaender = [];
     if (physEngine && physEngine.state) physEngine.state.speedKmh = 0;
     showHudToast(t('Zurück auf die Etappe gesetzt'));

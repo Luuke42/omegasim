@@ -45,7 +45,7 @@
     m: 1335, iz: 2080, ix: 470, iy: 1950, l: 2.68, vorn: 0.468, h: 0.43, spurV: 1.68, spurH: 1.65,
     rV: 0.335, rH: 0.350, jV: 1.30, jH: 1.65, mRad: 42,
     // Federn je Rad (N/m am Rad), Stabilisator (N/m je m Unterschied links/rechts), Daempfer (N s/m), Reifenfeder
-    kV: 138e3, kH: 162e3, sV: 46e3, sH: 20e3, dV: 8200, dH: 9600, druck: 0.85, zug: 1.15, kR: 310e3, dR: 700,
+    kV: 185e3, kH: 205e3, sV: 68e3, sH: 38e3, dV: 9200, dH: 10400, druck: 0.85, zug: 1.15, kR: 310e3, dR: 700,
     rzV: 0.05, rzH: 0.09, anti: 0.25,
     // Luft: Abtriebsflaeche (cA*A in m^2) und wie weit ihr Druckpunkt hinter dem Schwerpunkt liegt (Anteil des Radstands:
     // mehr = bei Tempo ruhiger), Luftwiderstand (cW*A), Einfluss des Bodenabstands je m
@@ -64,11 +64,13 @@
   const VF_LP_ART = {
     grund: {},
     // Motor vorn: langer Radstand, viel Traegheit um die Hochachse, breites Drehmoment. Stabil, etwas traege, verzeiht.
-    front: { iz: 2230, vorn: 0.495, motor: 'v8', h: 0.435, alH: 5.5, sV: 50e3, sH: 18e3, sperrSchub: 0.36, lenkTempo: 0.92, tauAuf: 0.055 },
+    front: { iz: 2230, vorn: 0.495, motor: 'v8', h: 0.435, alH: 5.5, sV: 74e3, sH: 34e3, sperrSchub: 0.36, lenkTempo: 0.92, tauAuf: 0.055 },
     // Mittelmotor: Masse um den Schwerpunkt, dreht flink ein, reagiert auf Lastwechsel, verzeiht weniger.
-    mitte: { iz: 1800, vorn: 0.440, motor: 'v10', h: 0.415, alH: 5.0, sV: 42e3, sH: 24e3, sperrSchub: 0.18, lenkTempo: 1.08, einlV: 0.25, tauAuf: 0.075 },
+    mitte: { iz: 1800, vorn: 0.440, motor: 'v10', h: 0.415, alH: 5.0, sV: 62e3, sH: 44e3, sperrSchub: 0.18, lenkTempo: 1.08, einlV: 0.25, tauAuf: 0.075 },
     // Heckmotor: 60 % der Last auf den Antriebsraedern: Traktion, leichte Vorderachse, dreht beim Lupfen ein.
-    heck: { iz: 1990, vorn: 0.405, motor: 'boxer', h: 0.425, fzH: 4000, alH: 5.2, sV: 38e3, sH: 27e3, sperrSchub: 0.24, sperrZug: 0.44, tauAuf: 0.060 },
+    heck: { iz: 1990, vorn: 0.405, motor: 'boxer', h: 0.425, fzH: 4000, alH: 5.2, sV: 58e3, sH: 48e3, sperrSchub: 0.24, sperrZug: 0.44, tauAuf: 0.060 },
+    // Formel-Rennwagen: sehr straffe Pushrod-Federn/Stabilisatoren, niedriger Schwerpunkt, kaum Nick/Wank.
+    formel: { iz: 1250, ix: 290, iy: 1180, vorn: 0.455, motor: 'v10', h: 0.28, kV: 380e3, kH: 400e3, sV: 165e3, sH: 145e3, dV: 10500, dH: 11200, anti: 0.45, rzV: 0.04, rzH: 0.06, lenkTempo: 1.18, tauAuf: 0.045 },
   };
   // Garage: welches Auto welche Bauart hat (Radstand und Leistung aus den oeffentlichen Daten des Vorbilds). Alles andere
   // faehrt wie bisher als GT3-Grundauto.
@@ -85,8 +87,11 @@
     fmcgt4:     { art: 'mitte', l: 2.71, vorn: 0.440, kW: 406 },
     p992gt3r:   { art: 'heck', l: 2.507, vorn: 0.400, kW: 416 },
     gt3:        { art: 'heck', l: 2.457, vorn: 0.402, kW: 408 },
-    boxer96:    { art: 'heck', l: 2.45, vorn: 0.405, kW: 408 },
-    carson96:   { art: 'heck', l: 2.45, vorn: 0.405, kW: 408 },
+    boxer96:     { art: 'heck', l: 2.45, vorn: 0.405, kW: 408 },
+    carson96:    { art: 'heck', l: 2.45, vorn: 0.405, kW: 408 },
+    formel26:    { art: 'formel', l: 3.40, vorn: 0.455, kW: 415 },
+    ferrarisf26: { art: 'formel', l: 3.40, vorn: 0.455, kW: 415 },
+    audirs5:     { art: 'front',  l: 2.75, vorn: 0.485, kW: 410 },
   };
   function vfLpArt(id) { return VF_LP_AUTOS[id] ? VF_LP_AUTOS[id].art : 'grund'; }
 
@@ -711,7 +716,7 @@
   // Der Aufbau steht dort, wo ihn die Physik hat: Hub, Nicken, Wanken, etwas ueberzeichnet (VF_LP_SICHT), weil ein GT3 so straff
   // steht, dass man es bei Modellgroesse sonst kaum sieht. Jedes Rad hat seine eigene Hoehe, seinen Sturz und seine Drehzahl:
   // blockiert es, steht es im Bild, dreht es durch, sieht man es auch.
-  const VF_LP_SICHT = 1.6;
+  const VF_LP_SICHT = 1.0;
   function vfLpBild(dt) {
     const z = VF.lp, d = VF.modell && VF.modell.d;
     if (!z) return;

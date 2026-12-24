@@ -7318,7 +7318,7 @@
       st.rpmFrac = Math.max(0, Math.min(1, (st.rpm - IDLE_RPM) / (REDLINE_RPM - IDLE_RPM)));
     }
     VF.ax = z.ax; VF.ay = z.ay !== undefined ? z.ay : z.vx * z.r;
-    VF.pitch = Math.max(-0.03, Math.min(0.03, -(VF.ax || 0) * 0.0018));
+    VF.pitch = (VF.modell && VF.modell.d && VF.modell.d.feder) ? 0 : Math.max(-0.03, Math.min(0.03, -(VF.ax || 0) * 0.0018));
     VF.h += z.r * sdt * 180 / Math.PI;
     const sp = Math.hypot(z.vx, z.vy), rich = VF.h * Math.PI / 180 + (sp > 0.05 ? Math.atan2(z.vy, z.vx) : 0);   // v1.6.58: auch rueckwaerts
     const vE = mEcht > 0 ? sp * mEcht : sp / REAL_SCALE * 100 * TRACK_UNITS_PER_CM;
@@ -7571,7 +7571,7 @@
     // kamen mit slow rebound 800 bzw. 330 kN/(m/s) aus Speed Dreams ueber diese Grenze; die
     // Daempfung wurde zum Anti-Daempfer, die Federung explodierte und die Karosserie tauchte
     // in die Raeder. Die Federwerte in img/autos/<auto>/auto.json liegen jetzt wieder darunter.
-    const schritte = Math.max(1, Math.ceil(dt / 0.002)), hs = dt / schritte;
+    const schritte = Math.max(1, Math.ceil(dt / 0.001)), hs = dt / schritte;
     for (let s = 0; s < schritte; s++) {
       const F = [];
       for (const [x, y, k] of ecken) {
@@ -7595,6 +7595,10 @@
     // Federweg begrenzt (Speed Dreams: suspension course)
     const weg = Math.min(fv.weg || 0.1, fh.weg || 0.1);
     f.z = Math.max(-weg, Math.min(weg, f.z));
+    const maxTh = Math.min(0.18, weg / Math.max(0.5, Math.min(d.a || 1.2, d.b || 1.2)) * 1.4);
+    const maxPh = Math.min(0.22, weg / Math.max(0.4, Math.min(tv || 0.75, th_ || 0.75)) * 1.4);
+    f.th = Math.max(-maxTh, Math.min(maxTh, f.th));
+    f.ph = Math.max(-maxPh, Math.min(maxPh, f.ph));
     return f;
   }
   // ---- Matrizen fuer das Modell ----------------------------------------------------------------
@@ -8745,7 +8749,7 @@
       vfDynamik(VF.dyn, vVoll, ax, Math.max(0, st.longUse || 0), lenk, sdt, mu, VF.P, luftV);
       VF.ax = ax; VF.ay = vVoll * VF.dyn.r;
       // Nickbewegung: beim Bremsen senkt sich die Nase, beim Beschleunigen hebt sie sich (dezent).
-      VF.pitch = Math.max(-0.03, Math.min(0.03, -(VF.ax || 0) * 0.0018));
+      VF.pitch = (VF.modell && VF.modell.d && VF.modell.d.feder) ? 0 : Math.max(-0.03, Math.min(0.03, -(VF.ax || 0) * 0.0018));
       // Weg in der Bahnwelt: Tempo des Modellautos, Richtung = Kurs + Schwimmwinkel.
       VF.h += VF.dyn.r * sdt * 180 / Math.PI;
       const beta = Math.atan2(VF.dyn.vy, Math.max(0.1, vVoll));

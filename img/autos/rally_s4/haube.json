@@ -1,0 +1,56 @@
+{
+ "ecken": 5523,
+ "indizes": 19938,
+ "indexAb": 77322,
+ "teile": [
+  {
+   "name": "Lancia S4",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tex.webp",
+   "ecke0": 0,
+   "ecken": 4795,
+   "index0": 0,
+   "indizes": 17538
+  },
+  {
+   "name": "L_front_wheel_geo #370583.009_hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tex.webp",
+   "ecke0": 4795,
+   "ecken": 364,
+   "index0": 17538,
+   "indizes": 1200,
+   "achse": "hinten"
+  },
+  {
+   "name": "L_front_wheel_geo #370583.008_vorn",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tex.webp",
+   "ecke0": 5159,
+   "ecken": 364,
+   "index0": 18738,
+   "indizes": 1200,
+   "achse": "vorn"
+  }
+ ],
+ "format": "k16",
+ "quant": {
+  "pos": [
+   -5.960464477539063e-08,
+   0.4726518392562866,
+   -0.029430091381072998,
+   2.994295638827135e-05,
+   2.968388437318908e-05,
+   6.0358393322171064e-05
+  ],
+  "uv": [
+   0.49704858707264066,
+   0.5014809370040894,
+   1.5092156348245154e-05,
+   1.498618881037453e-05
+  ]
+ }
+}

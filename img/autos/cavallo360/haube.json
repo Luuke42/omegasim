@@ -1,0 +1,574 @@
+{
+ "ecken": 11769,
+ "indizes": 44562,
+ "indexAb": 164766,
+ "teile": [
+  {
+   "name": "WIPER_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-cavallo-360.webp",
+   "ecke0": 0,
+   "ecken": 358,
+   "index0": 0,
+   "indizes": 1377
+  },
+  {
+   "name": "WFRAME2_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-cavallo-360.webp",
+   "ecke0": 358,
+   "ecken": 162,
+   "index0": 1377,
+   "indizes": 618
+  },
+  {
+   "name": "UNDER_s_8",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-cavallo-360.webp",
+   "ecke0": 520,
+   "ecken": 625,
+   "index0": 1995,
+   "indizes": 2124
+  },
+  {
+   "name": "TLSURROUND3_s_7",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "sc-cavallo-360.webp",
+   "ecke0": 1145,
+   "ecken": 192,
+   "index0": 4119,
+   "indizes": 576
+  },
+  {
+   "name": "TAILLIGHTS_s_3",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "sc-cavallo-360.webp",
+   "ecke0": 1337,
+   "ecken": 52,
+   "index0": 4695,
+   "indizes": 144
+  },
+  {
+   "name": "STEERINGWH_s_2",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-cavallo-360-int.jpg",
+   "ecke0": 1389,
+   "ecken": 178,
+   "index0": 4839,
+   "indizes": 435
+  },
+  {
+   "name": "RVENT5_s_3",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-cavallo-360.webp",
+   "ecke0": 1567,
+   "ecken": 18,
+   "index0": 5274,
+   "indizes": 30
+  },
+  {
+   "name": "RVENT4_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-cavallo-360.webp",
+   "ecke0": 1585,
+   "ecken": 12,
+   "index0": 5304,
+   "indizes": 24
+  },
+  {
+   "name": "RVENT2_s_2",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-cavallo-360.webp",
+   "ecke0": 1597,
+   "ecken": 16,
+   "index0": 5328,
+   "indizes": 30
+  },
+  {
+   "name": "MIRRORS2_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-cavallo-360.webp",
+   "ecke0": 1613,
+   "ecken": 16,
+   "index0": 5358,
+   "indizes": 36
+  },
+  {
+   "name": "MIRRORS_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-cavallo-360.webp",
+   "ecke0": 1629,
+   "ecken": 272,
+   "index0": 5394,
+   "indizes": 696
+  },
+  {
+   "name": "LIGHTS_s_5",
+   "rolle": "scheinwerfer",
+   "gruppe": "auto",
+   "tex": "sc-cavallo-360.webp",
+   "ecke0": 1901,
+   "ecken": 462,
+   "index0": 6090,
+   "indizes": 1404
+  },
+  {
+   "name": "HEADLIGHTS_s_8",
+   "rolle": "scheinwerfer",
+   "gruppe": "auto",
+   "tex": "sc-cavallo-360.webp",
+   "ecke0": 2363,
+   "ecken": 1884,
+   "index0": 7494,
+   "indizes": 7494
+  },
+  {
+   "name": "HEAD_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "driver-sc-cavallo-360.webp",
+   "ecke0": 4247,
+   "ecken": 45,
+   "index0": 14988,
+   "indizes": 210
+  },
+  {
+   "name": "FVENT3_s_3",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-cavallo-360.webp",
+   "ecke0": 4292,
+   "ecken": 106,
+   "index0": 15198,
+   "indizes": 408
+  },
+  {
+   "name": "FAIRDAMIN_s_3",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-cavallo-360.webp",
+   "ecke0": 4398,
+   "ecken": 486,
+   "index0": 15606,
+   "indizes": 1836
+  },
+  {
+   "name": "EXHAUST_s_7",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-cavallo-360.webp",
+   "ecke0": 4884,
+   "ecken": 124,
+   "index0": 17442,
+   "indizes": 360
+  },
+  {
+   "name": "ENGINE1_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-cavallo-360-int.jpg",
+   "ecke0": 5008,
+   "ecken": 26,
+   "index0": 17802,
+   "indizes": 42
+  },
+  {
+   "name": "ENGINE0_s_9",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-cavallo-360.webp",
+   "ecke0": 5034,
+   "ecken": 248,
+   "index0": 17844,
+   "indizes": 456
+  },
+  {
+   "name": "BONNET_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-cavallo-360.webp",
+   "ecke0": 5282,
+   "ecken": 152,
+   "index0": 18300,
+   "indizes": 648
+  },
+  {
+   "name": "PLANE_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-cavallo-360.webp",
+   "ecke0": 5434,
+   "ecken": 8,
+   "index0": 18948,
+   "indizes": 18
+  },
+  {
+   "name": "BODYSIDEAIR_s_4",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-cavallo-360.webp",
+   "ecke0": 5442,
+   "ecken": 76,
+   "index0": 18966,
+   "indizes": 156
+  },
+  {
+   "name": "BODY9001_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-cavallo-360.webp",
+   "ecke0": 5518,
+   "ecken": 10,
+   "index0": 19122,
+   "indizes": 24
+  },
+  {
+   "name": "BODY9_s_15",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-cavallo-360.webp",
+   "ecke0": 5528,
+   "ecken": 2866,
+   "index0": 19146,
+   "indizes": 12453
+  },
+  {
+   "name": "BODY5_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-cavallo-360.webp",
+   "ecke0": 8394,
+   "ecken": 44,
+   "index0": 31599,
+   "indizes": 162
+  },
+  {
+   "name": "BODY39_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-cavallo-360.webp",
+   "ecke0": 8438,
+   "ecken": 14,
+   "index0": 31761,
+   "indizes": 36
+  },
+  {
+   "name": "BODY36_s_3",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-cavallo-360.webp",
+   "ecke0": 8452,
+   "ecken": 98,
+   "index0": 31797,
+   "indizes": 264
+  },
+  {
+   "name": "BODY35_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-cavallo-360.webp",
+   "ecke0": 8550,
+   "ecken": 114,
+   "index0": 32061,
+   "indizes": 414
+  },
+  {
+   "name": "BODY34_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-cavallo-360.webp",
+   "ecke0": 8664,
+   "ecken": 14,
+   "index0": 32475,
+   "indizes": 36
+  },
+  {
+   "name": "BODY33_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-cavallo-360.webp",
+   "ecke0": 8678,
+   "ecken": 7,
+   "index0": 32511,
+   "indizes": 15
+  },
+  {
+   "name": "BODY32_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-cavallo-360.webp",
+   "ecke0": 8685,
+   "ecken": 30,
+   "index0": 32526,
+   "indizes": 72
+  },
+  {
+   "name": "BODY31_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-cavallo-360.webp",
+   "ecke0": 8715,
+   "ecken": 14,
+   "index0": 32598,
+   "indizes": 36
+  },
+  {
+   "name": "BODY30_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-cavallo-360.webp",
+   "ecke0": 8729,
+   "ecken": 30,
+   "index0": 32634,
+   "indizes": 72
+  },
+  {
+   "name": "BODY29_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-cavallo-360.webp",
+   "ecke0": 8759,
+   "ecken": 7,
+   "index0": 32706,
+   "indizes": 15
+  },
+  {
+   "name": "BODY28_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-cavallo-360.webp",
+   "ecke0": 8766,
+   "ecken": 22,
+   "index0": 32721,
+   "indizes": 60
+  },
+  {
+   "name": "BODY27_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-cavallo-360.webp",
+   "ecke0": 8788,
+   "ecken": 23,
+   "index0": 32781,
+   "indizes": 63
+  },
+  {
+   "name": "BODY22_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-cavallo-360.webp",
+   "ecke0": 8811,
+   "ecken": 44,
+   "index0": 32844,
+   "indizes": 108
+  },
+  {
+   "name": "BODY21_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-cavallo-360.webp",
+   "ecke0": 8855,
+   "ecken": 13,
+   "index0": 32952,
+   "indizes": 36
+  },
+  {
+   "name": "BODY20_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-cavallo-360.webp",
+   "ecke0": 8868,
+   "ecken": 8,
+   "index0": 32988,
+   "indizes": 18
+  },
+  {
+   "name": "BODY19_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-cavallo-360.webp",
+   "ecke0": 8876,
+   "ecken": 12,
+   "index0": 33006,
+   "indizes": 24
+  },
+  {
+   "name": "BODY18_s_4",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-cavallo-360.webp",
+   "ecke0": 8888,
+   "ecken": 560,
+   "index0": 33030,
+   "indizes": 2694
+  },
+  {
+   "name": "BODY17_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-cavallo-360.webp",
+   "ecke0": 9448,
+   "ecken": 17,
+   "index0": 35724,
+   "indizes": 45
+  },
+  {
+   "name": "BODY16_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-cavallo-360.webp",
+   "ecke0": 9465,
+   "ecken": 36,
+   "index0": 35769,
+   "indizes": 102
+  },
+  {
+   "name": "BODY15_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-cavallo-360.webp",
+   "ecke0": 9501,
+   "ecken": 8,
+   "index0": 35871,
+   "indizes": 18
+  },
+  {
+   "name": "BODY14_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-cavallo-360.webp",
+   "ecke0": 9509,
+   "ecken": 12,
+   "index0": 35889,
+   "indizes": 24
+  },
+  {
+   "name": "BODY12_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-cavallo-360.webp",
+   "ecke0": 9521,
+   "ecken": 408,
+   "index0": 35913,
+   "indizes": 2106
+  },
+  {
+   "name": "WILIGHTS_s_1",
+   "rolle": "scheibe",
+   "gruppe": "auto",
+   "tex": "sc-cavallo-360.webp",
+   "ecke0": 9929,
+   "ecken": 320,
+   "index0": 38019,
+   "indizes": 1620
+  },
+  {
+   "name": "WI003_s_0",
+   "rolle": "scheibe",
+   "gruppe": "auto",
+   "tex": "sc-cavallo-360.webp",
+   "ecke0": 10249,
+   "ecken": 20,
+   "index0": 39639,
+   "indizes": 54
+  },
+  {
+   "name": "WI002_s_0",
+   "rolle": "scheibe",
+   "gruppe": "auto",
+   "tex": "sc-cavallo-360.webp",
+   "ecke0": 10269,
+   "ecken": 275,
+   "index0": 39693,
+   "indizes": 1209
+  },
+  {
+   "name": "WI001_s_1",
+   "rolle": "scheibe",
+   "gruppe": "auto",
+   "tex": "sc-cavallo-360.webp",
+   "ecke0": 10544,
+   "ecken": 44,
+   "index0": 40902,
+   "indizes": 120
+  },
+  {
+   "name": "WI_s_10",
+   "rolle": "scheibe",
+   "gruppe": "auto",
+   "tex": "sc-cavallo-360.webp",
+   "ecke0": 10588,
+   "ecken": 296,
+   "index0": 41022,
+   "indizes": 1305
+  },
+  {
+   "name": "CHAIR_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-cavallo-360-int.jpg",
+   "ecke0": 10884,
+   "ecken": 136,
+   "index0": 42327,
+   "indizes": 306
+  },
+  {
+   "name": "CHAIR1_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-cavallo-360-int.jpg",
+   "ecke0": 11020,
+   "ecken": 138,
+   "index0": 42633,
+   "indizes": 312
+  },
+  {
+   "name": "DRIVER_s_7",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "driver-sc-cavallo-360.webp",
+   "ecke0": 11158,
+   "ecken": 591,
+   "index0": 42945,
+   "indizes": 1587
+  },
+  {
+   "name": "NECK_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "driver-sc-cavallo-360.webp",
+   "ecke0": 11749,
+   "ecken": 20,
+   "index0": 44532,
+   "indizes": 30
+  }
+ ],
+ "format": "k16",
+ "quant": {
+  "pos": [
+   1.2993812561035156e-05,
+   0.5050705205649137,
+   0.004979968070983887,
+   3.044489818536559e-05,
+   1.6138447862387134e-05,
+   6.763084940279204e-05
+  ],
+  "uv": [
+   0.4986500109080225,
+   0.5025449991226196,
+   1.527817654980356e-05,
+   1.5075991419806931e-05
+  ]
+ }
+}

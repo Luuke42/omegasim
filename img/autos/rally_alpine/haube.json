@@ -1,0 +1,56 @@
+{
+ "ecken": 7336,
+ "indizes": 27210,
+ "indexAb": 102704,
+ "teile": [
+  {
+   "name": "Renault Alpine",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tex.webp",
+   "ecke0": 0,
+   "ecken": 6688,
+   "index0": 0,
+   "indizes": 25050
+  },
+  {
+   "name": "L_front_wheel_geo #370633.001_hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tex.webp",
+   "ecke0": 6688,
+   "ecken": 324,
+   "index0": 25050,
+   "indizes": 1080,
+   "achse": "hinten"
+  },
+  {
+   "name": "L_front_wheel_geo #370633_vorn",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tex.webp",
+   "ecke0": 7012,
+   "ecken": 324,
+   "index0": 26130,
+   "indizes": 1080,
+   "achse": "vorn"
+  }
+ ],
+ "format": "k16",
+ "quant": {
+  "pos": [
+   3.5762786865234375e-07,
+   0.2897704243659973,
+   -0.018094182014465332,
+   2.4915038020434655e-05,
+   2.4102616179876014e-05,
+   5.825836963276949e-05
+  ],
+  "uv": [
+   0.49852984031895176,
+   0.5037453770637512,
+   1.5165434197640398e-05,
+   1.4888453346061748e-05
+  ]
+ }
+}

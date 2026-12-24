@@ -1,0 +1,1004 @@
+{
+ "ecken": 11627,
+ "indizes": 42519,
+ "indexAb": 162778,
+ "teile": [
+  {
+   "name": "UNDERSPLIT1_s_2",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 0,
+   "ecken": 236,
+   "index0": 0,
+   "indizes": 672
+  },
+  {
+   "name": "UNDERARCHES_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 236,
+   "ecken": 250,
+   "index0": 672,
+   "indizes": 882
+  },
+  {
+   "name": "POLY_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 486,
+   "ecken": 216,
+   "index0": 1554,
+   "indizes": 972
+  },
+  {
+   "name": "POLY1_s_11",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 702,
+   "ecken": 774,
+   "index0": 2526,
+   "indizes": 2772
+  },
+  {
+   "name": "POLY2_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 1476,
+   "ecken": 200,
+   "index0": 5298,
+   "indizes": 756
+  },
+  {
+   "name": "CYLINDER_s_3",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 1676,
+   "ecken": 52,
+   "index0": 6054,
+   "indizes": 120
+  },
+  {
+   "name": "CYLINDER1_s_3",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 1728,
+   "ecken": 52,
+   "index0": 6174,
+   "indizes": 120
+  },
+  {
+   "name": "OBJECT1_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 1780,
+   "ecken": 16,
+   "index0": 6294,
+   "indizes": 24
+  },
+  {
+   "name": "STEERINGWH_s_3",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 1796,
+   "ecken": 141,
+   "index0": 6318,
+   "indizes": 333
+  },
+  {
+   "name": "CYLINDER2_s_2",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 1937,
+   "ecken": 39,
+   "index0": 6651,
+   "indizes": 108
+  },
+  {
+   "name": "DRIVERHAND_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 1976,
+   "ecken": 109,
+   "index0": 6759,
+   "indizes": 189
+  },
+  {
+   "name": "DRIVER_s_9",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 2085,
+   "ecken": 273,
+   "index0": 6948,
+   "indizes": 624
+  },
+  {
+   "name": "HEAD_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 2358,
+   "ecken": 57,
+   "index0": 7572,
+   "indizes": 210
+  },
+  {
+   "name": "OBJECT11_s_5",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 2415,
+   "ecken": 808,
+   "index0": 7782,
+   "indizes": 3081
+  },
+  {
+   "name": "UNDER_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 3223,
+   "ecken": 18,
+   "index0": 10863,
+   "indizes": 48
+  },
+  {
+   "name": "OBJECT111_s_3",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 3241,
+   "ecken": 60,
+   "index0": 10911,
+   "indizes": 156
+  },
+  {
+   "name": "OBJECT2_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 3301,
+   "ecken": 14,
+   "index0": 11067,
+   "indizes": 36
+  },
+  {
+   "name": "OBJECT3_s_2",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 3315,
+   "ecken": 32,
+   "index0": 11103,
+   "indizes": 60
+  },
+  {
+   "name": "OBJECT4_s_2",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 3347,
+   "ecken": 32,
+   "index0": 11163,
+   "indizes": 60
+  },
+  {
+   "name": "OBJECT5_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 3379,
+   "ecken": 4,
+   "index0": 11223,
+   "indizes": 6
+  },
+  {
+   "name": "OBJECT6_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 3383,
+   "ecken": 16,
+   "index0": 11229,
+   "indizes": 54
+  },
+  {
+   "name": "OBJECT7_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 3399,
+   "ecken": 16,
+   "index0": 11283,
+   "indizes": 54
+  },
+  {
+   "name": "OBJECT8_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 3415,
+   "ecken": 4,
+   "index0": 11337,
+   "indizes": 6
+  },
+  {
+   "name": "OBJECT9_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 3419,
+   "ecken": 6,
+   "index0": 11343,
+   "indizes": 12
+  },
+  {
+   "name": "OBJECT10_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 3425,
+   "ecken": 6,
+   "index0": 11355,
+   "indizes": 12
+  },
+  {
+   "name": "OBJECT12_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 3431,
+   "ecken": 6,
+   "index0": 11367,
+   "indizes": 12
+  },
+  {
+   "name": "OBJECT13_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 3437,
+   "ecken": 8,
+   "index0": 11379,
+   "indizes": 12
+  },
+  {
+   "name": "OBJECT14_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 3445,
+   "ecken": 16,
+   "index0": 11391,
+   "indizes": 24
+  },
+  {
+   "name": "OBJECT15_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 3461,
+   "ecken": 16,
+   "index0": 11415,
+   "indizes": 24
+  },
+  {
+   "name": "OBJECT18_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 3477,
+   "ecken": 39,
+   "index0": 11439,
+   "indizes": 105
+  },
+  {
+   "name": "OBJECT19_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 3516,
+   "ecken": 28,
+   "index0": 11544,
+   "indizes": 90
+  },
+  {
+   "name": "OBJECT21_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 3544,
+   "ecken": 1233,
+   "index0": 11634,
+   "indizes": 5406
+  },
+  {
+   "name": "OBJECT22_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 4777,
+   "ecken": 42,
+   "index0": 17040,
+   "indizes": 108
+  },
+  {
+   "name": "OBJECT24_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 4819,
+   "ecken": 40,
+   "index0": 17148,
+   "indizes": 120
+  },
+  {
+   "name": "OBJECT25_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 4859,
+   "ecken": 28,
+   "index0": 17268,
+   "indizes": 90
+  },
+  {
+   "name": "OBJECT27_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 4887,
+   "ecken": 6,
+   "index0": 17358,
+   "indizes": 12
+  },
+  {
+   "name": "UNDER1_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 4893,
+   "ecken": 158,
+   "index0": 17370,
+   "indizes": 288
+  },
+  {
+   "name": "UNDER2_s_2",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 5051,
+   "ecken": 44,
+   "index0": 17658,
+   "indizes": 132
+  },
+  {
+   "name": "OBJECT29_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 5095,
+   "ecken": 8,
+   "index0": 17790,
+   "indizes": 12
+  },
+  {
+   "name": "UNDER3_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 5103,
+   "ecken": 48,
+   "index0": 17802,
+   "indizes": 96
+  },
+  {
+   "name": "UNDER4_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 5151,
+   "ecken": 16,
+   "index0": 17898,
+   "indizes": 48
+  },
+  {
+   "name": "UNDER5_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 5167,
+   "ecken": 16,
+   "index0": 17946,
+   "indizes": 48
+  },
+  {
+   "name": "OBJECT_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 5183,
+   "ecken": 380,
+   "index0": 17994,
+   "indizes": 1548
+  },
+  {
+   "name": "OBJECT31_s_2",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 5563,
+   "ecken": 67,
+   "index0": 19542,
+   "indizes": 189
+  },
+  {
+   "name": "OBJECT81_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 5630,
+   "ecken": 7,
+   "index0": 19731,
+   "indizes": 15
+  },
+  {
+   "name": "OBJECT91_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 5637,
+   "ecken": 7,
+   "index0": 19746,
+   "indizes": 15
+  },
+  {
+   "name": "OBJECT101_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 5644,
+   "ecken": 14,
+   "index0": 19761,
+   "indizes": 36
+  },
+  {
+   "name": "OBJECT121_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 5658,
+   "ecken": 36,
+   "index0": 19797,
+   "indizes": 138
+  },
+  {
+   "name": "OBJECT131_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 5694,
+   "ecken": 8,
+   "index0": 19935,
+   "indizes": 12
+  },
+  {
+   "name": "OBJECT141_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 5702,
+   "ecken": 8,
+   "index0": 19947,
+   "indizes": 12
+  },
+  {
+   "name": "OBJECT151_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 5710,
+   "ecken": 14,
+   "index0": 19959,
+   "indizes": 36
+  },
+  {
+   "name": "OBJECT17_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 5724,
+   "ecken": 36,
+   "index0": 19995,
+   "indizes": 138
+  },
+  {
+   "name": "OBJECT26_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 5760,
+   "ecken": 28,
+   "index0": 20133,
+   "indizes": 72
+  },
+  {
+   "name": "OBJECT271_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 5788,
+   "ecken": 28,
+   "index0": 20205,
+   "indizes": 72
+  },
+  {
+   "name": "OBJECT281_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 5816,
+   "ecken": 28,
+   "index0": 20277,
+   "indizes": 72
+  },
+  {
+   "name": "OBJECT291_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 5844,
+   "ecken": 28,
+   "index0": 20349,
+   "indizes": 72
+  },
+  {
+   "name": "OBJECT32_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 5872,
+   "ecken": 14,
+   "index0": 20421,
+   "indizes": 30
+  },
+  {
+   "name": "OBJECT33_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 5886,
+   "ecken": 14,
+   "index0": 20451,
+   "indizes": 30
+  },
+  {
+   "name": "OBJECT34_s_2",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 5900,
+   "ecken": 40,
+   "index0": 20481,
+   "indizes": 90
+  },
+  {
+   "name": "OBJECT37_s_2",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 5940,
+   "ecken": 295,
+   "index0": 20571,
+   "indizes": 849
+  },
+  {
+   "name": "OBJECT113_s_3",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 6235,
+   "ecken": 18,
+   "index0": 21420,
+   "indizes": 30
+  },
+  {
+   "name": "OBJECT114_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 6253,
+   "ecken": 6,
+   "index0": 21450,
+   "indizes": 12
+  },
+  {
+   "name": "OBJECT115_s_3",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 6259,
+   "ecken": 41,
+   "index0": 21462,
+   "indizes": 135
+  },
+  {
+   "name": "OBJECT116_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 6300,
+   "ecken": 6,
+   "index0": 21597,
+   "indizes": 12
+  },
+  {
+   "name": "OBJECT117_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 6306,
+   "ecken": 47,
+   "index0": 21609,
+   "indizes": 156
+  },
+  {
+   "name": "OBJECT118_s_2",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 6353,
+   "ecken": 106,
+   "index0": 21765,
+   "indizes": 324
+  },
+  {
+   "name": "OBJECT119_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 6459,
+   "ecken": 48,
+   "index0": 22089,
+   "indizes": 78
+  },
+  {
+   "name": "OBJECT1110_s_4",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 6507,
+   "ecken": 243,
+   "index0": 22167,
+   "indizes": 576
+  },
+  {
+   "name": "CYLINDER3_s_4",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 6750,
+   "ecken": 100,
+   "index0": 22743,
+   "indizes": 150
+  },
+  {
+   "name": "OBJECT36_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 6850,
+   "ecken": 73,
+   "index0": 22893,
+   "indizes": 210
+  },
+  {
+   "name": "OBJECT35_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 6923,
+   "ecken": 62,
+   "index0": 23103,
+   "indizes": 180
+  },
+  {
+   "name": "OBJECT30_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 6985,
+   "ecken": 41,
+   "index0": 23283,
+   "indizes": 129
+  },
+  {
+   "name": "OBJECT251_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 7026,
+   "ecken": 116,
+   "index0": 23412,
+   "indizes": 414
+  },
+  {
+   "name": "OBJECT241_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 7142,
+   "ecken": 14,
+   "index0": 23826,
+   "indizes": 36
+  },
+  {
+   "name": "OBJECT231_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 7156,
+   "ecken": 14,
+   "index0": 23862,
+   "indizes": 36
+  },
+  {
+   "name": "OBJECT221_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 7170,
+   "ecken": 14,
+   "index0": 23898,
+   "indizes": 36
+  },
+  {
+   "name": "OBJECT211_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 7184,
+   "ecken": 14,
+   "index0": 23934,
+   "indizes": 36
+  },
+  {
+   "name": "OBJECT201_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 7198,
+   "ecken": 14,
+   "index0": 23970,
+   "indizes": 36
+  },
+  {
+   "name": "OBJECT191_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 7212,
+   "ecken": 14,
+   "index0": 24006,
+   "indizes": 36
+  },
+  {
+   "name": "OBJECT181_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 7226,
+   "ecken": 14,
+   "index0": 24042,
+   "indizes": 36
+  },
+  {
+   "name": "OBJECT16_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 7240,
+   "ecken": 36,
+   "index0": 24078,
+   "indizes": 138
+  },
+  {
+   "name": "OBJECT112_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 7276,
+   "ecken": 36,
+   "index0": 24216,
+   "indizes": 138
+  },
+  {
+   "name": "OBJECT71_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 7312,
+   "ecken": 12,
+   "index0": 24354,
+   "indizes": 36
+  },
+  {
+   "name": "OBJECT61_s_5",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 7324,
+   "ecken": 745,
+   "index0": 24390,
+   "indizes": 3456
+  },
+  {
+   "name": "OBJECT51_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 8069,
+   "ecken": 42,
+   "index0": 27846,
+   "indizes": 150
+  },
+  {
+   "name": "OBJECT41_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 8111,
+   "ecken": 42,
+   "index0": 27996,
+   "indizes": 150
+  },
+  {
+   "name": "VENTL_s_5",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 8153,
+   "ecken": 1417,
+   "index0": 28146,
+   "indizes": 6156
+  },
+  {
+   "name": "VENTR_s_4",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 9570,
+   "ecken": 1427,
+   "index0": 34302,
+   "indizes": 6183
+  },
+  {
+   "name": "OBJECT28_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 10997,
+   "ecken": 12,
+   "index0": 40485,
+   "indizes": 30
+  },
+  {
+   "name": "OBJECT23_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 11009,
+   "ecken": 22,
+   "index0": 40515,
+   "indizes": 60
+  },
+  {
+   "name": "OBJECT20_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 11031,
+   "ecken": 22,
+   "index0": 40575,
+   "indizes": 60
+  },
+  {
+   "name": "WI_s_2",
+   "rolle": "scheibe",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 11053,
+   "ecken": 156,
+   "index0": 40635,
+   "indizes": 588
+  },
+  {
+   "name": "WIH_s_1",
+   "rolle": "scheibe",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 11209,
+   "ecken": 92,
+   "index0": 41223,
+   "indizes": 378
+  },
+  {
+   "name": "BLANVAVRL3_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 11301,
+   "ecken": 10,
+   "index0": 41601,
+   "indizes": 18
+  },
+  {
+   "name": "BLANVAVRL2_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 11311,
+   "ecken": 10,
+   "index0": 41619,
+   "indizes": 18
+  },
+  {
+   "name": "BLANVAVRL1_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 11321,
+   "ecken": 10,
+   "index0": 41637,
+   "indizes": 18
+  },
+  {
+   "name": "BODY_s_3",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 11331,
+   "ecken": 214,
+   "index0": 41655,
+   "indizes": 738
+  },
+  {
+   "name": "BLANVAVRL_s_3",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ls2-morley-r900.webp",
+   "ecke0": 11545,
+   "ecken": 82,
+   "index0": 42393,
+   "indizes": 126
+  }
+ ],
+ "format": "k16",
+ "quant": {
+  "pos": [
+   0.0,
+   0.5523139825090766,
+   0.02509152889251709,
+   3.112704912423687e-05,
+   1.641907962415712e-05,
+   7.238656043220521e-05
+  ],
+  "uv": [
+   0.49956498794199433,
+   0.49772000312805176,
+   1.525055659502301e-05,
+   1.5163731232304144e-05
+  ]
+ }
+}

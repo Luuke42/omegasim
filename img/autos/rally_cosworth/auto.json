@@ -55,7 +55,7 @@
  },
  "haube": {
   "vor": 1.04,
-  "hoch": 1.05
+  "hoch": 1.13
  },
  "physik": {
   "masse": 1230.0,
@@ -128,7 +128,7 @@
  "teile": [
   {
    "name": "Ford Cosworth",
-   "rolle": "anbau",
+   "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "tex.webp",
    "ecke0": 0,
@@ -158,5 +158,6 @@
    "indizes": 1200,
    "achse": "vorn"
   }
- ]
+ ],
+ "haubeLod": "haube"
 }

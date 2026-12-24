@@ -1,0 +1,56 @@
+{
+ "ecken": 5798,
+ "indizes": 23784,
+ "indexAb": 81172,
+ "teile": [
+  {
+   "name": "Porsche 911",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tex.webp",
+   "ecke0": 0,
+   "ecken": 5184,
+   "index0": 0,
+   "indizes": 21624
+  },
+  {
+   "name": "L_front_wheel_geo #370591.005_vorn",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tex.webp",
+   "ecke0": 5184,
+   "ecken": 307,
+   "index0": 21624,
+   "indizes": 1080,
+   "achse": "vorn"
+  },
+  {
+   "name": "L_front_wheel_geo #370591.004_hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tex.webp",
+   "ecke0": 5491,
+   "ecken": 307,
+   "index0": 22704,
+   "indizes": 1080,
+   "achse": "hinten"
+  }
+ ],
+ "format": "k16",
+ "quant": {
+  "pos": [
+   -2.980232238769531e-07,
+   0.3617366552352905,
+   -0.050099730491638184,
+   2.7283316263656437e-05,
+   2.629891827861234e-05,
+   6.336451238914576e-05
+  ],
+  "uv": [
+   0.5008337497711182,
+   0.5085585415363312,
+   1.5073202823950104e-05,
+   1.4631173999744583e-05
+  ]
+ }
+}

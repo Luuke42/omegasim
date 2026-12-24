@@ -1,0 +1,66 @@
+{
+ "ecken": 7284,
+ "indizes": 29778,
+ "indexAb": 101976,
+ "teile": [
+  {
+   "name": "alettone_geo #370553",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tex.webp",
+   "ecke0": 0,
+   "ecken": 76,
+   "index0": 0,
+   "indizes": 180
+  },
+  {
+   "name": "Lancia Delta",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tex.webp",
+   "ecke0": 76,
+   "ecken": 6716,
+   "index0": 180,
+   "indizes": 27678
+  },
+  {
+   "name": "L_front_wheel_geo #370500.002_hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tex.webp",
+   "ecke0": 6792,
+   "ecken": 246,
+   "index0": 27858,
+   "indizes": 960,
+   "achse": "hinten"
+  },
+  {
+   "name": "L_front_wheel_geo #370500.001_vorn",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tex.webp",
+   "ecke0": 7038,
+   "ecken": 246,
+   "index0": 28818,
+   "indizes": 960,
+   "achse": "vorn"
+  }
+ ],
+ "format": "k16",
+ "quant": {
+  "pos": [
+   -2.086162567138672e-07,
+   0.4461930990219116,
+   0.06014752388000488,
+   2.7021993180490135e-05,
+   2.887640305862336e-05,
+   5.9538744416159606e-05
+  ],
+  "uv": [
+   0.49628027534345165,
+   0.4996301233768463,
+   1.5087921851495287e-05,
+   1.4956384668941918e-05
+  ]
+ }
+}

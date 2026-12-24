@@ -26,7 +26,7 @@ AUTOS_DIR = os.path.join(REPO, "img", "autos")
 
 NATIVE_OK = {
     "audirs5", "p992gt3r", "mustanggt3", "fusca", "kaefer",
-    "caravelle", "spider", "capri_gr5", "rally_yaris",
+    "caravelle", "spider", "capri_gr5",
 }
 SKIP = {"rcflug"}
 

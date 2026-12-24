@@ -1,0 +1,334 @@
+{
+ "ecken": 10636,
+ "indizes": 38841,
+ "indexAb": 148904,
+ "teile": [
+  {
+   "name": "SPOILERTOP_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-lynx-220.webp",
+   "ecke0": 0,
+   "ecken": 86,
+   "index0": 0,
+   "indizes": 354
+  },
+  {
+   "name": "SPOILERSIDE_s_3",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-lynx-220.webp",
+   "ecke0": 86,
+   "ecken": 104,
+   "index0": 354,
+   "indizes": 252
+  },
+  {
+   "name": "SPOILERHOLD_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-lynx-220.webp",
+   "ecke0": 190,
+   "ecken": 40,
+   "index0": 606,
+   "indizes": 72
+  },
+  {
+   "name": "SPOILERBOTT_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-lynx-220.webp",
+   "ecke0": 230,
+   "ecken": 78,
+   "index0": 678,
+   "indizes": 312
+  },
+  {
+   "name": "CTWALL_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-lynx-220-int.jpg",
+   "ecke0": 308,
+   "ecken": 80,
+   "index0": 990,
+   "indizes": 240
+  },
+  {
+   "name": "XJ220LOGOS0_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-lynx-220.webp",
+   "ecke0": 388,
+   "ecken": 181,
+   "index0": 1230,
+   "indizes": 756
+  },
+  {
+   "name": "WIPERSS3_s_3",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-lynx-220.webp",
+   "ecke0": 569,
+   "ecken": 847,
+   "index0": 1986,
+   "indizes": 3405
+  },
+  {
+   "name": "WIINTERIORG_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-lynx-220-int.jpg",
+   "ecke0": 1416,
+   "ecken": 30,
+   "index0": 5391,
+   "indizes": 114
+  },
+  {
+   "name": "WIGLASS3S1_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-lynx-220.webp",
+   "ecke0": 1446,
+   "ecken": 20,
+   "index0": 5505,
+   "indizes": 48
+  },
+  {
+   "name": "WIGLASS2S1_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-lynx-220.webp",
+   "ecke0": 1466,
+   "ecken": 26,
+   "index0": 5553,
+   "indizes": 66
+  },
+  {
+   "name": "WIGLASS1S0_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-lynx-220.webp",
+   "ecke0": 1492,
+   "ecken": 242,
+   "index0": 5619,
+   "indizes": 1200
+  },
+  {
+   "name": "STEERINGWHE_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-lynx-220.webp",
+   "ecke0": 1734,
+   "ecken": 249,
+   "index0": 6819,
+   "indizes": 678
+  },
+  {
+   "name": "SEATS12_s_21",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-lynx-220-int.jpg",
+   "ecke0": 1983,
+   "ecken": 289,
+   "index0": 7497,
+   "indizes": 543
+  },
+  {
+   "name": "REARLIGHTSS_s_3",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-lynx-220.webp",
+   "ecke0": 2272,
+   "ecken": 24,
+   "index0": 8040,
+   "indizes": 48
+  },
+  {
+   "name": "OBJECT002S0_s_3",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-lynx-220.webp",
+   "ecke0": 2296,
+   "ecken": 560,
+   "index0": 8088,
+   "indizes": 1992
+  },
+  {
+   "name": "OBJECT001S1_s_9",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-lynx-220.webp",
+   "ecke0": 2856,
+   "ecken": 241,
+   "index0": 10080,
+   "indizes": 618
+  },
+  {
+   "name": "NUMBERPLATE_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-lynx-220.webp",
+   "ecke0": 3097,
+   "ecken": 32,
+   "index0": 10698,
+   "indizes": 60
+  },
+  {
+   "name": "MIRRORSS300_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-lynx-220.webp",
+   "ecke0": 3129,
+   "ecken": 48,
+   "index0": 10758,
+   "indizes": 180
+  },
+  {
+   "name": "MIRRORSS3_s_7",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-lynx-220.webp",
+   "ecke0": 3177,
+   "ecken": 966,
+   "index0": 10938,
+   "indizes": 3120
+  },
+  {
+   "name": "HEADS1_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "driver-sc-lynx-220.webp",
+   "ecke0": 4143,
+   "ecken": 45,
+   "index0": 14058,
+   "indizes": 210
+  },
+  {
+   "name": "GROUNDPLATE_s_4",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-lynx-220.webp",
+   "ecke0": 4188,
+   "ecken": 48,
+   "index0": 14268,
+   "indizes": 84
+  },
+  {
+   "name": "FRONTSPOILE_s_8",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-lynx-220.webp",
+   "ecke0": 4236,
+   "ecken": 80,
+   "index0": 14352,
+   "indizes": 126
+  },
+  {
+   "name": "EXHAUSTPART_s_3",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-lynx-220.webp",
+   "ecke0": 4316,
+   "ecken": 160,
+   "index0": 14478,
+   "indizes": 360
+  },
+  {
+   "name": "ENGINE9S0_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-lynx-220.webp",
+   "ecke0": 4476,
+   "ecken": 84,
+   "index0": 14838,
+   "indizes": 156
+  },
+  {
+   "name": "ENGINE8S1_s_3",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-lynx-220.webp",
+   "ecke0": 4560,
+   "ecken": 48,
+   "index0": 14994,
+   "indizes": 84
+  },
+  {
+   "name": "ENGINE7S0_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-lynx-220.webp",
+   "ecke0": 4608,
+   "ecken": 48,
+   "index0": 15078,
+   "indizes": 120
+  },
+  {
+   "name": "ENGINE6S2_s_2",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-lynx-220.webp",
+   "ecke0": 4656,
+   "ecken": 130,
+   "index0": 15198,
+   "indizes": 312
+  },
+  {
+   "name": "ENGINE5S1_s_3",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-lynx-220.webp",
+   "ecke0": 4786,
+   "ecken": 152,
+   "index0": 15510,
+   "indizes": 312
+  },
+  {
+   "name": "DRIVERS9_s_9",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "driver-sc-lynx-220.webp",
+   "ecke0": 4938,
+   "ecken": 208,
+   "index0": 15822,
+   "indizes": 396
+  },
+  {
+   "name": "DRIVERHANDS_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "driver-sc-lynx-220.webp",
+   "ecke0": 5146,
+   "ecken": 109,
+   "index0": 16218,
+   "indizes": 189
+  },
+  {
+   "name": "CARBODYPART_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-lynx-220.webp",
+   "ecke0": 5255,
+   "ecken": 5381,
+   "index0": 16407,
+   "indizes": 22434
+  }
+ ],
+ "format": "k16",
+ "quant": {
+  "pos": [
+   0.004163026809692383,
+   0.5073575051501393,
+   -0.008985042572021484,
+   3.2378399226941044e-05,
+   1.463419006148369e-05,
+   7.191915684093848e-05
+  ],
+  "uv": [
+   0.4997200034267735,
+   0.49921995401382446,
+   1.523178818386206e-05,
+   3.0035402069967265e-05
+  ]
+ }
+}

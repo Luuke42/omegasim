@@ -1,0 +1,414 @@
+{
+ "ecken": 9127,
+ "indizes": 32097,
+ "indexAb": 127778,
+ "teile": [
+  {
+   "name": "WHEEL_s_2",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-fmc-gt4-int.webp",
+   "ecke0": 0,
+   "ecken": 279,
+   "index0": 0,
+   "indizes": 735
+  },
+  {
+   "name": "SUNSHADE180_s_3",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-fmc-gt4.webp",
+   "ecke0": 279,
+   "ecken": 373,
+   "index0": 735,
+   "indizes": 1536
+  },
+  {
+   "name": "SUNSHADE178_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-fmc-gt4.webp",
+   "ecke0": 652,
+   "ecken": 62,
+   "index0": 2271,
+   "indizes": 243
+  },
+  {
+   "name": "SUNSHADE176_s_3",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-fmc-gt4.webp",
+   "ecke0": 714,
+   "ecken": 148,
+   "index0": 2514,
+   "indizes": 513
+  },
+  {
+   "name": "SUNSHADE174_s_5",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-fmc-gt4.webp",
+   "ecke0": 862,
+   "ecken": 130,
+   "index0": 3027,
+   "indizes": 384
+  },
+  {
+   "name": "SUNSHADE170_s_4",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-fmc-gt4.webp",
+   "ecke0": 992,
+   "ecken": 466,
+   "index0": 3411,
+   "indizes": 1743
+  },
+  {
+   "name": "SUNSHADE169_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-fmc-gt4.webp",
+   "ecke0": 1458,
+   "ecken": 91,
+   "index0": 5154,
+   "indizes": 324
+  },
+  {
+   "name": "SUNSHADE167_s_3",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-fmc-gt4.webp",
+   "ecke0": 1549,
+   "ecken": 214,
+   "index0": 5478,
+   "indizes": 738
+  },
+  {
+   "name": "SUNSHADE164_s_2",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-fmc-gt4.webp",
+   "ecke0": 1763,
+   "ecken": 42,
+   "index0": 6216,
+   "indizes": 84
+  },
+  {
+   "name": "SUNSHADE163_s_5",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-fmc-gt4.webp",
+   "ecke0": 1805,
+   "ecken": 134,
+   "index0": 6300,
+   "indizes": 336
+  },
+  {
+   "name": "SUNSHADE158_s_3",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-fmc-gt4.webp",
+   "ecke0": 1939,
+   "ecken": 100,
+   "index0": 6636,
+   "indizes": 186
+  },
+  {
+   "name": "SUNSHADE156_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-fmc-gt4.webp",
+   "ecke0": 2039,
+   "ecken": 72,
+   "index0": 6822,
+   "indizes": 132
+  },
+  {
+   "name": "SUNSHADE154_s_4",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-fmc-gt4.webp",
+   "ecke0": 2111,
+   "ecken": 419,
+   "index0": 6954,
+   "indizes": 1566
+  },
+  {
+   "name": "SUNSHADE152_s_16",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-fmc-gt4.webp",
+   "ecke0": 2530,
+   "ecken": 2647,
+   "index0": 8520,
+   "indizes": 11127
+  },
+  {
+   "name": "SUNSHADE151_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-fmc-gt4.webp",
+   "ecke0": 5177,
+   "ecken": 194,
+   "index0": 19647,
+   "indizes": 498
+  },
+  {
+   "name": "SUNSHADE148_s_7",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-fmc-gt4.webp",
+   "ecke0": 5371,
+   "ecken": 264,
+   "index0": 20145,
+   "indizes": 804
+  },
+  {
+   "name": "SUNSHADE143_s_2",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-fmc-gt4.webp",
+   "ecke0": 5635,
+   "ecken": 84,
+   "index0": 20949,
+   "indizes": 324
+  },
+  {
+   "name": "SUNSHADE141_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-fmc-gt4.webp",
+   "ecke0": 5719,
+   "ecken": 30,
+   "index0": 21273,
+   "indizes": 42
+  },
+  {
+   "name": "SUNSHADE138_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-fmc-gt4.webp",
+   "ecke0": 5749,
+   "ecken": 151,
+   "index0": 21315,
+   "indizes": 453
+  },
+  {
+   "name": "SUNSHADE137_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-fmc-gt4.webp",
+   "ecke0": 5900,
+   "ecken": 443,
+   "index0": 21768,
+   "indizes": 1782
+  },
+  {
+   "name": "SUNSHADE136_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-fmc-gt4.webp",
+   "ecke0": 6343,
+   "ecken": 80,
+   "index0": 23550,
+   "indizes": 234
+  },
+  {
+   "name": "SUNSHADE026_s_2",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-fmc-gt4.webp",
+   "ecke0": 6423,
+   "ecken": 68,
+   "index0": 23784,
+   "indizes": 180
+  },
+  {
+   "name": "SUNSHADE025_s_4",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-fmc-gt4.webp",
+   "ecke0": 6491,
+   "ecken": 670,
+   "index0": 23964,
+   "indizes": 1728
+  },
+  {
+   "name": "SUNSHADE023_s_5",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-fmc-gt4.webp",
+   "ecke0": 7161,
+   "ecken": 166,
+   "index0": 25692,
+   "indizes": 498
+  },
+  {
+   "name": "SUNSHADE021_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-fmc-gt4.webp",
+   "ecke0": 7327,
+   "ecken": 38,
+   "index0": 26190,
+   "indizes": 57
+  },
+  {
+   "name": "SUNSHADE016_s_7",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-fmc-gt4.webp",
+   "ecke0": 7365,
+   "ecken": 64,
+   "index0": 26247,
+   "indizes": 138
+  },
+  {
+   "name": "SUNSHADE013_s_3",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-fmc-gt4.webp",
+   "ecke0": 7429,
+   "ecken": 8,
+   "index0": 26385,
+   "indizes": 12
+  },
+  {
+   "name": "SUNSHADE006_s_3",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-fmc-gt4.webp",
+   "ecke0": 7437,
+   "ecken": 259,
+   "index0": 26397,
+   "indizes": 1053
+  },
+  {
+   "name": "SUNSHADE001_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-fmc-gt4.webp",
+   "ecke0": 7696,
+   "ecken": 117,
+   "index0": 27450,
+   "indizes": 378
+  },
+  {
+   "name": "RVMIRROR_s_2",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-fmc-gt4.webp",
+   "ecke0": 7813,
+   "ecken": 64,
+   "index0": 27828,
+   "indizes": 102
+  },
+  {
+   "name": "HEAD_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "driver-sc-fmc-gt4.jpg",
+   "ecke0": 7877,
+   "ecken": 45,
+   "index0": 27930,
+   "indizes": 210
+  },
+  {
+   "name": "GEARSTICK_s_2",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-fmc-gt4-int.webp",
+   "ecke0": 7922,
+   "ecken": 114,
+   "index0": 28140,
+   "indizes": 159
+  },
+  {
+   "name": "CHAIRS_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-fmc-gt4-int.webp",
+   "ecke0": 8036,
+   "ecken": 79,
+   "index0": 28299,
+   "indizes": 144
+  },
+  {
+   "name": "WIGLASS_s_10",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-fmc-gt4.webp",
+   "ecke0": 8115,
+   "ecken": 641,
+   "index0": 28443,
+   "indizes": 2790
+  },
+  {
+   "name": "DRIVER003_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "driver-sc-fmc-gt4.jpg",
+   "ecke0": 8756,
+   "ecken": 74,
+   "index0": 31233,
+   "indizes": 120
+  },
+  {
+   "name": "DRIVER002_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "driver-sc-fmc-gt4.jpg",
+   "ecke0": 8830,
+   "ecken": 75,
+   "index0": 31353,
+   "indizes": 264
+  },
+  {
+   "name": "DRIVER001_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "driver-sc-fmc-gt4.jpg",
+   "ecke0": 8905,
+   "ecken": 72,
+   "index0": 31617,
+   "indizes": 216
+  },
+  {
+   "name": "DRIVER_s_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "driver-sc-fmc-gt4.jpg",
+   "ecke0": 8977,
+   "ecken": 38,
+   "index0": 31833,
+   "indizes": 72
+  },
+  {
+   "name": "DRIVERHAND_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "driver-sc-fmc-gt4.jpg",
+   "ecke0": 9015,
+   "ecken": 112,
+   "index0": 31905,
+   "indizes": 192
+  }
+ ],
+ "format": "k16",
+ "quant": {
+  "pos": [
+   0.0012770295143127441,
+   0.6232019970193505,
+   -0.0032949447631835938,
+   3.102941916452924e-05,
+   1.876125360646108e-05,
+   7.091204626106833e-05
+  ],
+  "uv": [
+   0.5002299986081198,
+   0.4998449981212616,
+   1.5153050280186079e-05,
+   1.5170902816887017e-05
+  ]
+ }
+}

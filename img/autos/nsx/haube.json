@@ -1,0 +1,224 @@
+{
+ "ecken": 8267,
+ "indizes": 31782,
+ "indexAb": 115738,
+ "teile": [
+  {
+   "name": "WIPER_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-murasama-nsx.webp",
+   "ecke0": 0,
+   "ecken": 358,
+   "index0": 0,
+   "indizes": 1272
+  },
+  {
+   "name": "HANDLES_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-murasama-nsx-int.webp",
+   "ecke0": 358,
+   "ecken": 36,
+   "index0": 1272,
+   "indizes": 72
+  },
+  {
+   "name": "EXHAUST_s_7",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-murasama-nsx.webp",
+   "ecke0": 394,
+   "ecken": 436,
+   "index0": 1344,
+   "indizes": 1296
+  },
+  {
+   "name": "ENGINE_s_5",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-murasama-nsx.webp",
+   "ecke0": 830,
+   "ecken": 75,
+   "index0": 2640,
+   "indizes": 171
+  },
+  {
+   "name": "ANTENNA_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-murasama-nsx.webp",
+   "ecke0": 905,
+   "ecken": 51,
+   "index0": 2811,
+   "indizes": 84
+  },
+  {
+   "name": "WIS31_s_0",
+   "rolle": "scheibe",
+   "gruppe": "auto",
+   "tex": "sc-murasama-nsx.webp",
+   "ecke0": 956,
+   "ecken": 9,
+   "index0": 2895,
+   "indizes": 21
+  },
+  {
+   "name": "WIS30_s_4",
+   "rolle": "scheibe",
+   "gruppe": "auto",
+   "tex": "sc-murasama-nsx.webp",
+   "ecke0": 965,
+   "ecken": 176,
+   "index0": 2916,
+   "indizes": 750
+  },
+  {
+   "name": "UNDERS41_s_4",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-murasama-nsx.webp",
+   "ecke0": 1141,
+   "ecken": 552,
+   "index0": 3666,
+   "indizes": 1962
+  },
+  {
+   "name": "STEERINGWHS_s_2",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-murasama-nsx-int.webp",
+   "ecke0": 1693,
+   "ecken": 164,
+   "index0": 5628,
+   "indizes": 393
+  },
+  {
+   "name": "RVENTS01_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-murasama-nsx.webp",
+   "ecke0": 1857,
+   "ecken": 8,
+   "index0": 6021,
+   "indizes": 12
+  },
+  {
+   "name": "RVENTS00_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-murasama-nsx.webp",
+   "ecke0": 1865,
+   "ecken": 24,
+   "index0": 6033,
+   "indizes": 48
+  },
+  {
+   "name": "REARGRILLES_s_4",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-murasama-nsx.webp",
+   "ecke0": 1889,
+   "ecken": 98,
+   "index0": 6081,
+   "indizes": 150
+  },
+  {
+   "name": "REARGRILLE2_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-murasama-nsx.webp",
+   "ecke0": 1987,
+   "ecken": 6,
+   "index0": 6231,
+   "indizes": 6
+  },
+  {
+   "name": "MIRRORSS3_s_3",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-murasama-nsx.webp",
+   "ecke0": 1993,
+   "ecken": 700,
+   "index0": 6237,
+   "indizes": 2736
+  },
+  {
+   "name": "HEADS1_s_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "driver-sc-murasama-nsx.webp",
+   "ecke0": 2693,
+   "ecken": 45,
+   "index0": 8973,
+   "indizes": 210
+  },
+  {
+   "name": "DRIVERS20_s_11",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "driver-sc-murasama-nsx.webp",
+   "ecke0": 2738,
+   "ecken": 393,
+   "index0": 9183,
+   "indizes": 855
+  },
+  {
+   "name": "BODYSIDE001_s_5",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-murasama-nsx-int.webp",
+   "ecke0": 3131,
+   "ecken": 388,
+   "index0": 10038,
+   "indizes": 1554
+  },
+  {
+   "name": "BODYMREARFR_s_2",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-murasama-nsx.webp",
+   "ecke0": 3519,
+   "ecken": 18,
+   "index0": 11592,
+   "indizes": 36
+  },
+  {
+   "name": "BODYMHOOD2_s_59",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-murasama-nsx.webp",
+   "ecke0": 3537,
+   "ecken": 4546,
+   "index0": 11628,
+   "indizes": 19416
+  },
+  {
+   "name": "BODYMFLGT_s_4",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sc-murasama-nsx.webp",
+   "ecke0": 8083,
+   "ecken": 184,
+   "index0": 31044,
+   "indizes": 738
+  }
+ ],
+ "format": "k16",
+ "quant": {
+  "pos": [
+   0.0010360181331634521,
+   0.6921760039404035,
+   -0.0016800165176391602,
+   2.9904477221632468e-05,
+   2.0579607626854977e-05,
+   7.07246591680512e-05
+  ],
+  "uv": [
+   0.5074099935591221,
+   0.49392998218536377,
+   1.4846644304013105e-05,
+   3.072084911822705e-05
+  ]
+ }
+}

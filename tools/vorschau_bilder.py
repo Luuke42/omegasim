@@ -483,7 +483,7 @@ def mit_alpha_und_schatten(bild, tiefe):
         h = max(4, (x1 - x0) * 0.045)
         m = Image.new("L", (BREITE, HOEHE), 0)
         ImageDraw.Draw(m).ellipse([cx - b, yb - h, cx + b, yb + h * 0.8], fill=140)
-        m = m.filter(ImageFilter.GaussianBlur(radius=h * 1.1))
+        m = m.filter(ImageFilter.GaussianBlur(radius=float(h * 1.1)))
         schatten.putalpha(m)
     schatten.alpha_composite(auto)
     return schatten.resize((AUS_BREITE, AUS_HOEHE), Image.LANCZOS)

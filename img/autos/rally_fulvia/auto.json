@@ -55,7 +55,7 @@
  },
  "haube": {
   "vor": 0.77,
-  "hoch": 0.96
+  "hoch": 1.03
  },
  "physik": {
   "masse": 825.0,
@@ -128,7 +128,7 @@
  "teile": [
   {
    "name": "Lancia Fulvia",
-   "rolle": "anbau",
+   "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "tex.webp",
    "ecke0": 0,
@@ -158,5 +158,6 @@
    "indizes": 1200,
    "achse": "vorn"
   }
- ]
+ ],
+ "haubeLod": "haube"
 }

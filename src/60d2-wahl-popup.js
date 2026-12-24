@@ -145,7 +145,7 @@
   function vfAutoPopupFarbBild(autoId, o) {
     // v1.8.95 BESTELLT: "Dafuer sollten auch die Vorschaubilder angezeigt werden." Autos mit Vorgabe-Lackierung (Mustang,
     // Porsche) zeigen je Lackierung und fuer Original das Vorschaubild des Autos statt der Textur.
-    if (VF_LIVREE_VORGABE[autoId] && !o.v) return { bildUrl: vfLivreeVorschauUrl(autoId, o.livree) };
+    if (!o.v) return { bildUrl: vfLivreeVorschauUrl(autoId, o.livree) };
     if (o.livree) {
       const L = VF_LIVREEN_TEX[autoId] && VF_LIVREEN_TEX[autoId][o.livree];
       if (L) return { bildStil: 'background:#222 url("' + vfModellPfad(autoId) + L + '") center/cover no-repeat;' };
@@ -171,7 +171,7 @@
     if (stufe === 'farbe') {
       const opts = vfLackOptionen(autoId);
       const jetzt = autoId === vfAutoWahl() ? vfLackIndex(autoId) : -1;
-      const G = vfWahlGeruest(f, 'Farbe wählen', vfAutoName(autoId), t('Zurück'), () => vfAutoPopupZurueck());
+      const G = vfWahlGeruest(f, 'Lackierung wählen', vfAutoName(autoId), t('Zurück'), () => vfAutoPopupZurueck());
       opts.forEach((o, i) => {
         G.raster.appendChild(vfWahlKachel(Object.assign({
           daten: { farbe: String(i) }, name: t(o.n), aktuell: i === jetzt,

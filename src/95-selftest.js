@@ -19340,37 +19340,32 @@
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });
-  stAdd('Virtuell v1.6.86: Lackfarbe und Lackierung sind eine Auswahl (Original, Farben, Lackierungen), gegenseitig exklusiv', () => {
+  stAdd('Virtuell v1.6.86: Lackierungsauswahl zeigt seit v2.0.22 nur noch echte Lackierungen (Original + Alternativen, keine Einfärbungen)', () => {
     const f = [];
-    const nFarben = VF_LACK_FARBEN.filter((x) => x.v).length;
-    for (const id of ['cavallo360', 'nsx', 'spirit300', 'archerr9']) {
+    for (const id of ['cavallo360', 'nsx', 'spirit300', 'archerr9', 'kongei', 'morley900', 'fmccentre04']) {
       const opt = vfLackOptionen(id);
-      if (opt.length !== 1 + nFarben + VF_LIVREES[id].length) f.push(id + ': ' + opt.length + ' Optionen');
+      if (opt.length !== 1 + VF_LIVREES[id].length) f.push(id + ': ' + opt.length + ' Optionen');
       if (opt[0].v !== '' || opt[0].livree !== '' || opt[0].n !== 'Original') f.push(id + ': keine Original-Option');
-      if (opt.filter((o) => o.v).length !== nFarben) f.push(id + ': ' + opt.filter((o) => o.v).length + ' Farben');
+      if (opt.some((o) => o.v)) f.push(id + ': bietet Einfärbung an');
       if (opt.filter((o) => o.livree).length !== VF_LIVREES[id].length) f.push(id + ': ' + opt.filter((o) => o.livree).length + ' Lackierungen');
-      if (opt.some((o) => o.v && o.livree)) f.push(id + ': Option mit Farbe und Lackierung');
     }
-    // Ein Auto ohne Lackierungen (v5r): nur Original und Farben.
+    // Ein Auto ohne Lackierungen (v5r): keine Auswahl (nur Original).
     const opt5 = vfLackOptionen('v5r');
-    if (opt5.length !== 1 + nFarben || opt5.some((o) => o.livree)) f.push('v5r: ' + opt5.length + ' Optionen');
-    // Index: Original 0, erste Farbe 1, nach den Farben die Lackierungen.
+    if (opt5.length !== 1 || !vfOhneFarbe('v5r')) f.push('v5r: ' + opt5.length + ' Optionen');
     const merk = (() => { try { return localStorage.getItem(VF_LACK_STORE); } catch (e) { return null; } })();
     const merkL = (() => { try { return localStorage.getItem(VF_LIVREE_STORE); } catch (e) { return null; } })();
     try {
       vfLackSetzen(''); try { localStorage.setItem(VF_LIVREE_STORE, ''); } catch (e) { }
       if (vfLackIndex('cavallo360') !== 0) f.push('Original Index ' + vfLackIndex('cavallo360'));
-      vfLackSetzen(VF_LACK_FARBEN[1].v);
-      if (vfLackIndex('cavallo360') !== 1) f.push('Rot Index ' + vfLackIndex('cavallo360'));
-      vfLackSetzen(''); try { localStorage.setItem(VF_LIVREE_STORE, 'cavallo360:bee'); } catch (e) { }
-      if (vfLackIndex('cavallo360') !== 1 + nFarben) f.push('Bee Index ' + vfLackIndex('cavallo360'));
+      try { localStorage.setItem(VF_LIVREE_STORE, 'cavallo360:bee'); } catch (e) { }
+      if (vfLackIndex('cavallo360') !== 1) f.push('Bee Index ' + vfLackIndex('cavallo360'));
       try { localStorage.setItem(VF_LIVREE_STORE, 'cavallo360:tsubashi'); } catch (e) { }
-      if (vfLackIndex('cavallo360') !== 1 + nFarben + 1) f.push('Tsubashi Index ' + vfLackIndex('cavallo360'));
+      if (vfLackIndex('cavallo360') !== 2) f.push('Tsubashi Index ' + vfLackIndex('cavallo360'));
     } finally {
       try { if (merk === null) localStorage.removeItem(VF_LACK_STORE); else localStorage.setItem(VF_LACK_STORE, merk); } catch (e) { }
       try { if (merkL === null) localStorage.removeItem(VF_LIVREE_STORE); else localStorage.setItem(VF_LIVREE_STORE, merkL); } catch (e) { }
     }
-    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'ok' };
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'ok (nur echte Lackierungen)' };
   });
   stAdd('Virtuell v1.6.54: Drift mit Physik - Pruefstand: Heck kommt mit Gas, Stick haelt den Winkel ohne Dreher, Handbremse dreht ein, halbes Gas greift, ohne Hilfe reine Physik', () => {
     const f = [], mass = [];
@@ -37911,7 +37906,7 @@
       const optL = vfLackOptionen(wahlAuto.v);
       if (fk().length !== optL.length) f.push('Farbkacheln ' + fk().length + ' statt ' + optL.length);
       if (pop.querySelector('button.vf-gk[data-auto]')) f.push('Autokacheln stehen noch im Farbraster');
-      if (!fk().every((b) => b.querySelector('.vf-gk-bild').getAttribute('style'))) f.push('Farbkachel ohne Farbfeld');
+      if (!fk().every((b) => b.querySelector('.vf-gk-bild img') || b.querySelector('.vf-gk-bild').getAttribute('style'))) f.push('Farbkachel ohne Bild/Farbfeld');
       if (localStorage.getItem(VF_AUTO_STORE) !== 'v5r') f.push('Auto schon vor der Farbwahl uebernommen');
       if (!menuNavIstRaum() || menuNavRows().length !== optL.length + 1) f.push('Menuefuehrung im Farbraster: ' + menuNavRows().length);
       if (typeof konsoleZurueck !== 'function' || !konsoleZurueck()) f.push('Zurueck im Farbraster tut nichts');
@@ -37950,9 +37945,9 @@
       if (ri < 0) f.push('Vorschaubild nicht in der Menuefuehrung');
       else { menuNavIndex = ri; menuNavGezeigt = true; menuNavActivate(); if (!vfAutoPopupOffen()) f.push('Bestaetigen auf dem Vorschaubild oeffnet nicht'); }
       if (vfAutoPopupOffen()) {
-        const rz = menuNavRows(), ig = rz.findIndex((r) => r.el.dataset && r.el.dataset.auto === 'gt3');
-        if (ig < 0) f.push('gt3 nicht in der Menuefuehrung');
-        else { menuNavIndex = ig; menuNavActivate(); if (vfAutoPopupStufe !== 'farbe' || vfAutoPopupAuto !== 'gt3') f.push('Bestaetigen auf gt3 oeffnet das Farbraster nicht'); }
+        const rz = menuNavRows(), ig = rz.findIndex((r) => r.el.dataset && r.el.dataset.auto === 'mc12gt1');
+        if (ig < 0) f.push('mc12gt1 nicht in der Menuefuehrung');
+        else { menuNavIndex = ig; menuNavActivate(); if (vfAutoPopupStufe !== 'farbe' || vfAutoPopupAuto !== 'mc12gt1') f.push('Bestaetigen auf mc12gt1 oeffnet das Lackierungsraster nicht'); }
         vfAutoPopupZu();
       }
       // Nur eine Farbe: das zweite Raster entfaellt, das Auto gilt gleich
@@ -39036,14 +39031,13 @@
           vfAutoPopupZu();
         }
       }
-      // Zeichnen: eine gespeicherte Lackfarbe faerbt diese Autos nicht um; Garage ohne Farbpunkte fuer sie
+      // Zeichnen: eine gespeicherte Lackfarbe faerbt diese Autos nicht um; Garage ohne Farbpunkte
       if (String(vfModellZeichnen).indexOf('if (lackHex && M && M.meta && vfNurLivrees(M.meta.kennung)) lackHex') < 0) f.push('Zeichnen nimmt Lackfarbe');
-      if (String(vfGarageOptionen).indexOf("if (!vfNurLivrees(autos[ja].v)) zeile.querySelector('.gk-w').appendChild(palette)") < 0) f.push('Garage mit Farbpunkten');
-      // Andere Autos: wie bisher (Original, Lackfarben, ggf. Lackierungen)
-      const nFarben = VF_LACK_FARBEN.filter((x) => x.v).length;
+      if (String(vfGarageOptionen).indexOf('const paletteFarben = vfLackFarbenFuer(autos[ja].v);') < 0) f.push('Garage mit Farbpunkten');
+      // Andere Autos seit v2.0.22: keine Einfärbe-Lackfarben mehr; cavallo360 hat Original + echte Lackierungen, v5r nur Original.
       setz(VF_AUTO_STORE, 'cavallo360'); setz(VF_LIVREE_STORE, 'cavallo360:'); vfLackSetzen('');
-      if (vfNurLivrees('cavallo360') || vfLackOptionen('cavallo360').length !== 1 + nFarben + VF_LIVREES.cavallo360.length || vfLivree('cavallo360') !== '') f.push('cavallo360 veraendert');
-      if (vfNurLivrees('v5r') || vfLackOptionen('v5r').length !== 1 + nFarben) f.push('v5r veraendert');
+      if (vfNurLivrees('cavallo360') || vfLackOptionen('cavallo360').length !== 1 + VF_LIVREES.cavallo360.length || vfLivree('cavallo360') !== '') f.push('cavallo360 veraendert');
+      if (vfNurLivrees('v5r') || !vfOhneFarbe('v5r') || vfLackOptionen('v5r').length !== 1) f.push('v5r veraendert');
     } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
     finally {
       try { if (typeof vfAutoPopupOffen === 'function' && vfAutoPopupOffen()) vfAutoPopupZu(); } catch (e) { /* weiter */ }
@@ -45949,7 +45943,7 @@
     if (VF_MOTOR_FEST.mc12gt1 !== 'sd_archer') f.push('Motor ' + VF_MOTOR_FEST.mc12gt1);
     if (!vfNurLivrees('mc12gt1')) f.push('mc12gt1 nicht in VF_NUR_LIVREES');
     if (VF_LIVREE_VORGABE.mc12gt1 !== 'weissblau') f.push('Vorgabe ' + VF_LIVREE_VORGABE.mc12gt1);
-    const soll = ['weissblau', 'schwarzsilber', 'blaugelb', 'rotweiss'];
+    const soll = ['weissblau', 'afcorse', 'vitaphone', 'schwarzsilber', 'blaugelb', 'rotweiss'];
     const opts = vfLackOptionen('mc12gt1');
     if (opts.map((o) => o.livree).join(',') !== soll.join(',')) f.push('Lackierungen ' + opts.map((o) => o.livree).join(','));
     const hol = async (d) => {
@@ -45977,7 +45971,7 @@
     if (!daten || !daten.meta || !(daten.indizes && daten.indizes.length > 30000)) f.push('vfModellDaten fehlerhaft');
     return {
       ok: !f.length,
-      mass: f.length ? f.join(' | ') : 'MC12 GT1: ' + ((A.indizes || 0) / 3) + ' / ' + ((P.indizes || 0) / 3) + ' Dreiecke (k16), 4 Lackierungen, V12',
+      mass: f.length ? f.join(' | ') : 'MC12 GT1: ' + ((A.indizes || 0) / 3) + ' / ' + ((P.indizes || 0) / 3) + ' Dreiecke (k16), 6 Lackierungen, V12',
     };
   });
   // ---- v1.9.13: AR-Gyro verbessern (BESTELLT 15.12.2026: "Verbessere den Gyro-AR Modus.") ----------------------------
@@ -47277,11 +47271,11 @@
       if (vfStreckePopupListe().indexOf('rallye') < 0) f.push('rallye fehlt in vfStreckePopupListe');
       if (VF_MODELL_PFADE.capri_gr5 !== 'img/autos/capri_gr5/') f.push('capri_gr5 Pfad fehlt');
       if (VF_MOTOR_FEST.capri_gr5 !== 'capri_zakspeed') f.push('capri_gr5 Motor falsch');
-      if (typeof VF_RALLYE_NUR_AUTOS === 'undefined' || VF_RALLYE_NUR_AUTOS.length !== 19) {
-        f.push('VF_RALLYE_NUR_AUTOS Laenge != 19');
+      if (typeof VF_RALLYE_NUR_AUTOS === 'undefined' || VF_RALLYE_NUR_AUTOS.length !== 18) {
+        f.push('VF_RALLYE_NUR_AUTOS Laenge != 18');
       }
-      if (typeof VF_RALLYE_AUTOS === 'undefined' || VF_RALLYE_AUTOS.length !== 21) {
-        f.push('VF_RALLYE_AUTOS Laenge != 21');
+      if (typeof VF_RALLYE_AUTOS === 'undefined' || VF_RALLYE_AUTOS.length !== 20) {
+        f.push('VF_RALLYE_AUTOS Laenge != 20');
       }
       for (const a of (VF_RALLYE_NUR_AUTOS || [])) {
         if (Object.prototype.hasOwnProperty.call(VF_MODELL_PFADE, a.v)) f.push('Rallye-Auto in VF_MODELL_PFADE: ' + a.v);
@@ -47299,13 +47293,13 @@
       if (!vfIstRallyeModus()) f.push('vfIstRallyeModus() nach Wahl von rallye false');
       if (vfHandling() !== 'rallye') f.push('vfHandling() nicht auf rallye geschaltet: ' + vfHandling());
       const liste = vfAutoListe().map((a) => a.v);
-      if (liste.length !== 21 || liste.join(',') !== VF_RALLYE_AUTOS.join(',')) f.push('vfAutoListe Rallye-Filter falsch: ' + liste.length);
+      if (liste.length !== 20 || liste.join(',') !== VF_RALLYE_AUTOS.join(',')) f.push('vfAutoListe Rallye-Filter falsch: ' + liste.length);
       if (liste.indexOf('capri_gr5') >= 0) f.push('capri_gr5 faelschlich in Rallye waehlbar');
       for (const id of liste) {
         if (!vfModellPfad(id) || vfModellPfad(id) === 'img/autos/v5r/') f.push('Modellpfad fehlt fuer ' + id);
         if (!vfRallyeCarSpec(id)) f.push('Rallye-Physik fehlt fuer ' + id);
       }
-      if (!(vfRallyeCarSpec('rally_yaris').splitV > 0.35 && vfRallyeCarSpec('rally_stratos').splitV < 0.15 && vfRallyeCarSpec('rally_mini').splitV > 0.80)) {
+      if (!(vfRallyeCarSpec('rally_impreza').splitV > 0.35 && vfRallyeCarSpec('rally_stratos').splitV < 0.15 && vfRallyeCarSpec('rally_mini').splitV > 0.80)) {
         f.push('AWD/RWD/FWD-Verteilung der Rallyeautos unplausibel');
       }
       const wahl = vfAutoWahl();
@@ -47322,7 +47316,7 @@
       if (capMeta.perf !== 'auto_perf') f.push('capri_gr5 ohne auto_perf');
       await holOk('img/autos/capri_gr5/auto_perf.json'); await holOk('img/autos/capri_gr5/auto_perf.bin');
       await holOk('img/autos/capri_gr5/vorschau.webp'); await holOk('img/autos/capri_gr5/LIZENZ.txt');
-      for (const rid of ['rally_yaris', 'rally_quattro', 'rally_stratos']) {
+      for (const rid of ['rally_impreza', 'rally_quattro', 'rally_stratos']) {
         await holOk('img/autos/' + rid + '/auto.json'); await holOk('img/autos/' + rid + '/auto.bin');
         await holOk('img/autos/' + rid + '/vorschau.webp'); await holOk('img/autos/' + rid + '/LIZENZ.txt');
       }
@@ -47489,11 +47483,12 @@
 
       vfStreckeSetzen('');
       vfGarageZeigen();
-      if (vfOhneFarbe('v5r')) f.push('vfOhneFarbe true fuer v5r');
+      if (!vfOhneFarbe('v5r')) f.push('vfOhneFarbe false fuer v5r');
       if (vfOhneFarbe('capri_gr5')) f.push('vfOhneFarbe true fuer capri_gr5');
-      if (!vfOhneFarbe('rally_yaris')) f.push('vfOhneFarbe false fuer rally_yaris');
+      if (!vfNurLivrees('capri_gr5')) f.push('capri_gr5 nicht nur Lackierungen');
+      if (!vfOhneFarbe('rally_impreza')) f.push('vfOhneFarbe false fuer rally_impreza');
       if (opt && vor) {
-        if (vfZeilenWahl(opt, ['Lackfarbe', 'NPCs', 'Tageszeit', 'Himmel']).length !== 4) f.push('Normale Garage verliert Standard-Zeilen');
+        if (vfZeilenWahl(opt, ['NPCs', 'Tageszeit', 'Himmel']).length !== 3) f.push('Normale Garage verliert Standard-Zeilen');
         for (const sel of ['[data-ziel="opt-vnpc"]', '[data-vf-reifen]', '[data-feld="reifen-verschleiss"]', '[data-feld="tageszeit"]', '[data-feld="himmel"]', '[data-feld="wetter"]']) {
           if (!opt.querySelector(sel)) f.push('Normale Garage vermisst Feld: ' + sel);
         }
@@ -47517,7 +47512,7 @@
         }
         return { mBeta, mNutz, mAy, mD, eBeta: Math.abs(Math.atan2(z.vy, Math.max(1, Math.abs(z.vx)))) * r2d };
       };
-      const spYaris = vfRallyeCarSpec('rally_yaris');
+      const spYaris = vfRallyeCarSpec('rally_impreza');
       const spStratos = vfRallyeCarSpec('rally_stratos');
       const spMini = vfRallyeCarSpec('rally_mini');
       const spAlpine = vfRallyeCarSpec('rally_alpine');
@@ -48233,7 +48228,7 @@
     } catch (e) { f.push('teppich modell.json nicht ladbar'); }
 
     // 2. Calibrated WebGL haube views across key previously broken/missing cars + preserved onboard/T-cam
-    const checkCars = ['rally_impreza', 'rally_evo6', 'rally_mini', 'rally_yaris', 'kongei', 'morley900', 'spider', 'caravelle', 'fusca', 'kaefer', 'formel26'];
+    const checkCars = ['rally_impreza', 'rally_evo6', 'rally_mini', 'rally_quattro', 'kongei', 'morley900', 'spider', 'caravelle', 'fusca', 'kaefer', 'formel26'];
     for (const cid of checkCars) {
       const aj = await fetch('img/autos/' + cid + '/auto.json').then((r) => r.json());
       const hb = aj && aj.haube;
@@ -48483,7 +48478,7 @@
     };
     const grav = VF_RALLYE_SURFACES[1];
     const asph = VF_RALLYE_SURFACES[0];
-    const spYaris = vfRallyeCarSpec('rally_yaris');
+    const spYaris = Object.assign({ cls: 'rally1', drive: 'awd', m: 1260, Iz: 1920, a: 1.24, b: 1.36, h: 0.50, tw: 1.72, power: 285000, fMax: 13400, splitV: 0.40, rollV: 0.54, rearGrip: 1.00, lsdC: 0.72, lsdV: 0.44, lsdH: 0.54, turbo: 0.28, aero: 0.38, lenkGrad: 32, topSpeedMs: 62, bremsG: 1.36, bremsVorn: 0.63 }, VF_RALLYE_CLASSES.rally1);
     const spQuattro = vfRallyeCarSpec('rally_quattro');
     const spStratos = vfRallyeCarSpec('rally_stratos');
     const spMini = vfRallyeCarSpec('rally_mini');
@@ -48593,7 +48588,7 @@
 
       // 7. Crisp steering across AWD/RWD/FWD specs + zero NaN/divergence across all 6 surfaces & wet weather
       {
-        for (const [nm, sp] of [['rally_yaris', spYaris], ['rally_quattro', spQuattro], ['rally_stratos', spStratos], ['rally_mini', spMini]]) {
+        for (const [nm, sp] of [['rally1', spYaris], ['rally_quattro', spQuattro], ['rally_stratos', spStratos], ['rally_mini', spMini]]) {
           const zT = rStart(20, 2);
           for (let i = 0; i < 15; i++) vfRallyePhysikSchritt(zT, { gas: 0.45, bremse: 0, lenk: 0.90, hand: 0, regen: 0, kompG: 1 }, 0.02, sp, grav);
           if (!(Math.abs(zT.r) > 0.50)) f.push('Einlenken ' + nm + ' zu traege: r=' + zT.r.toFixed(3));
@@ -49358,7 +49353,7 @@
     const r2d = 180 / Math.PI;
     const asph = VF_RALLYE_SURFACES[0], grav = VF_RALLYE_SURFACES[1];
     const rStart = (vx, g0) => ({ vx, vy: 0, r: 0, wV: vx, wH: vx, gear: g0 || 0, shift: 0, ax: 0, rev: false });
-    const spYaris = vfRallyeCarSpec('rally_yaris');
+    const spYaris = Object.assign({ cls: 'rally1', drive: 'awd', m: 1260, Iz: 1920, a: 1.24, b: 1.36, h: 0.50, tw: 1.72, power: 285000, fMax: 13400, splitV: 0.40, rollV: 0.54, rearGrip: 1.00, lsdC: 0.72, lsdV: 0.44, lsdH: 0.54, turbo: 0.28, aero: 0.38, lenkGrad: 32, topSpeedMs: 62, bremsG: 1.36, bremsVorn: 0.63 }, VF_RALLYE_CLASSES.rally1);
     const spS4 = vfRallyeCarSpec('rally_s4');
     const spQuattro = vfRallyeCarSpec('rally_quattro');
     const spImp = vfRallyeCarSpec('rally_impreza');
@@ -49378,7 +49373,7 @@
         if (!sp || !sp.cls || !Array.isArray(sp.gears) || sp.gears.length < 4) f.push('Klasse/Getriebe fehlt: ' + id);
         else klassen.add(sp.cls);
       }
-      if (klassen.size !== 5) f.push('Erwartet 5 Klassen, gefunden: ' + [...klassen].join(','));
+      if (klassen.size !== 4) f.push('Erwartet 4 aktive Klassen, gefunden: ' + [...klassen].join(','));
       if (!(spMini.gears.length === 4 && spYaris.gears.length === 5 && spImp.gears.length === 6)) {
         f.push('Gangzahl je Klasse falsch: Mini=' + spMini.gears.length + ' Yaris=' + spYaris.gears.length + ' Imp=' + spImp.gears.length);
       }
@@ -49478,12 +49473,12 @@
         const zPdl = rStart(18, 2);
         VF.rp = zPdl;
         physEngine.config.autoShift = true;
-        try { localStorage.setItem(VF_RALLYE_AUTO_STORE, 'rally_yaris'); } catch (e) { /* egal */ }
+        try { localStorage.setItem(VF_RALLYE_AUTO_STORE, 'rally_impreza'); } catch (e) { /* egal */ }
         physEngine.triggerShift(-1);
         if (zPdl.gear !== 1 || !(zPdl.manOverrideT > 2.5)) f.push('triggerShift Paddel-Override im Automatikmodus fehlt');
-        for (let i = 0; i < 50; i++) vfRallyePhysikSchritt(zPdl, { gas: 0.20, bremse: 0, lenk: 0, hand: 0, autoShift: true, regen: 0, kompG: 1 }, 0.02, spYaris, asph);
+        for (let i = 0; i < 50; i++) vfRallyePhysikSchritt(zPdl, { gas: 0.20, bremse: 0, lenk: 0, hand: 0, autoShift: true, regen: 0, kompG: 1 }, 0.02, spImp, asph);
         if (zPdl.gear !== 1) f.push('Paddel-Override haelt gewaehlten Gang nicht');
-        for (let i = 0; i < 140; i++) vfRallyePhysikSchritt(zPdl, { gas: 0.25, bremse: 0, lenk: 0, hand: 0, autoShift: true, regen: 0, kompG: 1 }, 0.02, spYaris, asph);
+        for (let i = 0; i < 140; i++) vfRallyePhysikSchritt(zPdl, { gas: 0.25, bremse: 0, lenk: 0, hand: 0, autoShift: true, regen: 0, kompG: 1 }, 0.02, spImp, asph);
         if (zPdl.manOverrideT !== 0 || zPdl.gear < 2) f.push('Automatik nimmt nach Paddel-Timeout nicht wieder auf');
       }
 
@@ -50696,7 +50691,7 @@
       for (const k of Object.keys(VF)) if (!(k in alt)) delete VF[k]; Object.assign(VF, alt);
     }
   };
-  const stRallyeTypen = ['rally_yaris', 'rally_quattro', 'rally_impreza', 'rally_escort1800', 'rally_mini', 'rally_porsche911'];   // je Klasse eines, dazu Heckmotor
+  const stRallyeTypen = ['rally_quattro', 'rally_impreza', 'rally_escort1800', 'rally_mini', 'rally_porsche911'];   // je Klasse eines, dazu Heckmotor
 
   stAdd('Infinite Rallye Fahrwerk v2.0.15: Feder und Daempfer je Rad, Radlast aus dem Federweg (alle Autos, alle Belaege)', () => {
     const f = []; let traege = 0;
@@ -50768,13 +50763,13 @@
         const [as, sch, erde, schnee, eis, matsch] = rms; if (!(as > 0.3 && as < 0.6 * sch && eis < 0.6 * sch && erde > as && matsch > as && schnee > as)) f.push('Unebenheit in mm: ' + rms.map((x) => x.toFixed(1)).join('/')); mass.push('mm ' + rms.map((x) => x.toFixed(1)).join('/'));
         // Volle Fahrt geradeaus, der Fahrer haelt nur grob den Kurs: die Raeder arbeiten, das Auto bleibt auf der Strasse.
         let n = 0; Math.random = () => { n++; return zuf(); };
-        for (let si = 0; si < 6; si++) for (const id of ['rally_yaris', 'rally_escort1800', 'rally_mini']) {
+        for (let si = 0; si < 6; si++) for (const id of ['rally_impreza', 'rally_escort1800', 'rally_mini']) {
           const v = [40, 34, 33, 28, 24, 24][si]; P.auf(id, stRallyeStrecke(si, { n: 900, rau: true }), v); let q = 0, q2 = 0, k = 0, bm = 0, xm = 0;
           for (let i = 0; i < 300; i++) { const z = P.bild(60, P.tempo(v), 0, P.stick(-(VF.h * Math.PI / 180 + VF.x / E * 0.02 + z0(VF.rp) * 0.2))); if (i > 60) { q += z.fz4[0]; q2 += z.fz4[0] * z.fz4[0]; k++; bm = Math.max(bm, Math.abs(P.grad())); xm = Math.max(xm, Math.abs(VF.x) / E); } }
           const str = Math.sqrt(Math.max(0, q2 / k - (q / k) * (q / k))) / (q / k); if (!(str > (si === 0 || si === 4 ? 0.01 : 0.04))) f.push(id + ' ' + VF_RALLYE_SURFACES[si].id + ': Rad steht still ' + str.toFixed(3)); if (bm > 6 || xm > 2.5) f.push(id + ' ' + VF_RALLYE_SURFACES[si].id + ': Gerade unruhig, ' + bm.toFixed(1) + ' Grad, ' + xm.toFixed(1) + ' m');
         }
         // Zufall ist nur noch im Staub erlaubt, nicht in der Fahrt: ohne Bildschritt faellt keiner an.
-        P.auf('rally_yaris', stRallyeStrecke(1, { n: 200, rau: true }), 20); n = 0; for (let i = 0; i < 60; i++) { throttleY = 0.6; pedalRawGas = 0.6; pedalRawBrake = 0; vfFahrPhysik(1 / 60, physEngine.state.speedKmh, physEngine.state, 'rallye', false); } if (n) f.push(n + ' Zufallswerte in der Fahrphysik');
+        P.auf('rally_impreza', stRallyeStrecke(1, { n: 200, rau: true }), 20); n = 0; for (let i = 0; i < 60; i++) { throttleY = 0.6; pedalRawGas = 0.6; pedalRawBrake = 0; vfFahrPhysik(1 / 60, physEngine.state.speedKmh, physEngine.state, 'rallye', false); } if (n) f.push(n + ' Zufallswerte in der Fahrphysik');
       });
     } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
     finally { Math.random = zuf; }
@@ -50800,9 +50795,9 @@
           P.auf(id, stRallyeStrecke(1, { n: 200 }), 10); for (let i = 0; i < 10; i++) P.bild(60, P.tempo(10), 0, 0); const h0 = VF.h; for (let i = 0; i < 90 && VF.h - h0 < 60; i++) P.bild(60, 0.1, 0, 1, true); if (!(VF.h - h0 >= 60)) f.push(id + ' Handbremse dreht nur ' + (VF.h - h0).toFixed(0) + ' Grad');
         }
         // 4. Aus dem Rutsch links in den Rutsch rechts, Stick gehalten: haltbarer Winkel statt Dreher
-        for (const id of ['rally_yaris', 'rally_quattro', 'rally_impreza']) { quer(id, 1, 20, 25, -0.4); let m = 0; for (let i = 0; i < 150; i++) { P.bild(60, 0.55, 0, P.stick(0.8)); m = Math.max(m, -P.grad()); } if (!(m > 12 && m < 55)) f.push(id + ' schwenkt auf ' + m.toFixed(0) + ' Grad'); mass.push(m.toFixed(0) + '°'); }
+        for (const id of ['rally_s4', 'rally_quattro', 'rally_impreza']) { quer(id, 1, 20, 25, -0.4); let m = 0; for (let i = 0; i < 150; i++) { P.bild(60, 0.55, 0, P.stick(0.8)); m = Math.max(m, -P.grad()); } if (!(m > 12 && m < 55)) f.push(id + ' schwenkt auf ' + m.toFixed(0) + ' Grad'); mass.push(m.toFixed(0) + '°'); }
         // 5. Mit 80 km/h schraeg in die Boeschung (Etappe mit echtem Rand): hoechstens 30 Grad schraeg, kein hoher Satz
-        for (const w of [20, 45]) for (const id of ['rally_yaris', 'rally_mini']) {
+        for (const w of [20, 45]) for (const id of ['rally_impreza', 'rally_mini']) {
           const R = vfRallyeStageNeu(101); P.auf(id, R, 22, 12); P.bild(60, 0.3, 0, 0); VF.h += w; let wm = 0, hm = 0, gut = true;
           for (let i = 0; i < 200; i++) { const z = P.bild(60, 0.2, 0, P.stick(Math.max(-1, Math.min(1, P.grad() / r2d)))), F = z.fw, b = z.bo; wm = Math.max(wm, Math.abs(F.w) * r2d, Math.abs(F.n) * r2d); hm = Math.max(hm, F.h - Math.max(...b.z)); gut = gut && Number.isFinite(F.h + F.w + VF.x); }
           if (!gut || wm > 32 || hm > 1.2) f.push(id + ' Boeschung ' + w + ' Grad: ' + (gut ? wm.toFixed(0) + ' Grad schraeg, ' + hm.toFixed(1) + ' m hoch' : 'NaN'));
@@ -50826,19 +50821,19 @@
         // 1. Frontantrieb: Gas weg dreht ein, Vollgas schiebt hinaus
         for (const [si, v] of [[1, 22], [3, 18]]) { const g = kurve('rally_mini', si, v, [null, 0]).h, l = kurve('rally_mini', si, v, [0, 0]).h - g, u = kurve('rally_mini', si, v, [1, 0]).h - g; if (!(l > (si === 1 ? 4.7 : 8) && u < -3)) f.push('Mini ' + VF_RALLYE_SURFACES[si].id + ': Gas weg ' + l.toFixed(1) + ', Vollgas ' + u.toFixed(1) + ' Grad'); mass.push('Mini ' + l.toFixed(0) + '/' + u.toFixed(0) + '\u00b0'); }
         // 2. Bremsen in der Kurve belastet vorn und dreht ein; der Heckmotor schwenkt schon beim Gaswegnehmen, der Hecktriebler unter Vollgas
-        for (const id of ['rally_yaris', 'rally_quattro', 'rally_impreza', 'rally_porsche911']) { const b = kurve(id, 1, 22, [0, 0.35]).h - kurve(id, 1, 22, [null, 0]).h; if (!(b > 17.5)) f.push(id + ' dreht beim Bremsen nicht ein: ' + b.toFixed(1) + ' Grad'); mass.push(b.toFixed(0) + '\u00b0'); }
+        for (const id of ['rally_quattro', 'rally_impreza', 'rally_porsche911']) { const b = kurve(id, 1, 22, [0, 0.35]).h - kurve(id, 1, 22, [null, 0]).h; if (!(b > 17.5)) f.push(id + ' dreht beim Bremsen nicht ein: ' + b.toFixed(1) + ' Grad'); mass.push(b.toFixed(0) + '\u00b0'); }
         const h9 = kurve('rally_porsche911', 1, 22, [0, 0]).h - kurve('rally_porsche911', 1, 22, [null, 0]).h, he = kurve('rally_escort1800', 1, 22, [1, 0]).h - kurve('rally_escort1800', 1, 22, [null, 0]).h; if (!(h9 > 4)) f.push('Heckmotor bleibt stehen: ' + h9.toFixed(1)); if (!(he > 6)) f.push('Hecktriebler dreht unter Gas nicht: ' + he.toFixed(1));
         // 3. Linksbremsen: dasselbe Gas mit etwas Bremse zieht die Bahn enger
-        const k0 = kurve('rally_yaris', 1, 20, [0.65, 0], 0.65).k, k1 = kurve('rally_yaris', 1, 20, [0.65, 0.35], 0.65).k; if (!(k1 > k0 * 1.03)) f.push('Linksbremsen zieht nicht enger: ' + k0.toFixed(1) + ' > ' + k1.toFixed(1)); mass.push('LFB ' + k0.toFixed(1) + '>' + k1.toFixed(1));
+        const k0 = kurve('rally_impreza', 1, 20, [0.65, 0], 0.65).k, k1 = kurve('rally_impreza', 1, 20, [0.65, 0.35], 0.65).k; if (!(k1 > k0 * 1.03)) f.push('Linksbremsen zieht nicht enger: ' + k0.toFixed(1) + ' > ' + k1.toFixed(1)); mass.push('LFB ' + k0.toFixed(1) + '>' + k1.toFixed(1));
         // 4. Vollgas aus 25 Grad Rutsch: der Allradler zieht sich gerade und beschleunigt, der Fahrer sieht alles 0,18 s spaeter
-        for (const id of ['rally_yaris', 'rally_quattro', 'rally_impreza']) {
+        for (const id of ['rally_s4', 'rally_quattro', 'rally_impreza']) {
           P.auf(id, stRallyeStrecke(1, { n: 500 }), 16); for (let i = 0; i < 20; i++) P.bild(60, P.tempo(16), 0, 0); const z0 = VF.rp; z0.vx = 16 * Math.cos(25 / r2d); z0.vy = -16 * Math.sin(25 / r2d); z0.r = 0.35;
           const puf = []; let s = 0; for (let i = 0; i < 120; i++) { puf.push([P.grad() / r2d, VF.rp.r]); const [b, r] = puf[Math.max(0, puf.length - 12)]; s += Math.max(-0.1, Math.min(0.1, Math.max(-1, Math.min(1, P.stick(1.7 * b - 0.4 * r))) - s)); P.bild(60, 1, 0, s); if (i === 59 && Math.abs(P.grad()) > 14) f.push(id + ' bleibt unter Gas quer: ' + P.grad().toFixed(0) + ' Grad'); }
           if (!(P.ms() > 22)) f.push(id + ' kommt aus dem Rutsch nicht weg: ' + P.ms().toFixed(1) + ' m/s');
         }
         // 5. Ein Sprung, eine Landung, ein Ton (auf losem Boden prasselnd); ohne Ton schweigt er
         if (vfRallyeLandeTon(1, true) !== false) f.push('Landung klingt bei ausgeschaltetem Ton');
-        try { vfRallyeLandeTon = (k, lose) => { ton.push([k, lose]); return false; }; const sK = 80, R = stRallyeStrecke(1, { n: 200, prof: (s) => (Math.abs(s - sK) < 14 ? 0.35 * (1 + Math.cos(Math.PI * (s - sK) / 14)) : 0) }); P.auf('rally_yaris', R, 26); for (let i = 0; i < 300 && -VF.y / M < 150; i++) P.bild(60, P.tempo(26), 0, 0); } finally { vfRallyeLandeTon = echt; }
+        try { vfRallyeLandeTon = (k, lose) => { ton.push([k, lose]); return false; }; const sK = 80, R = stRallyeStrecke(1, { n: 200, prof: (s) => (Math.abs(s - sK) < 14 ? 0.35 * (1 + Math.cos(Math.PI * (s - sK) / 14)) : 0) }); P.auf('rally_impreza', R, 26); for (let i = 0; i < 300 && -VF.y / M < 150; i++) P.bild(60, P.tempo(26), 0, 0); } finally { vfRallyeLandeTon = echt; }
         if (ton.length !== 1 || !(ton[0][0] > 0.2) || ton[0][1] !== true) f.push('Landeton: ' + JSON.stringify(ton).slice(0, 80));
       });
       // Der Ton selbst, ohne Lautsprecher gerechnet: hoerbar, kurz, kein Knacken
@@ -50862,12 +50857,12 @@
       stRallyeProbe((P) => {
         const M = VF_RALLYE_MASSSTAB, sK = 80, kuppe = (s) => (Math.abs(s - sK) < 14 ? 0.35 * (1 + Math.cos(Math.PI * (s - sK) / 14)) : 0);
         // 2. Im Stand stehen die Raeder auf der Fahrbahn, der Aufbau sitzt auf seiner Bodenfreiheit.
-        P.auf('rally_yaris', stRallyeStrecke(1, { n: 200 }), 0); for (let i = 0; i < 40; i++) P.bild(60, 0, 0, 0); let fe = VF.feder; const mitte = (q) => q.rad4.reduce((a, b) => a + b, 0) / 4 - q.hub, ruhe = mitte(fe);
+        P.auf('rally_impreza', stRallyeStrecke(1, { n: 200 }), 0); for (let i = 0; i < 40; i++) P.bild(60, 0, 0, 0); let fe = VF.feder; const mitte = (q) => q.rad4.reduce((a, b) => a + b, 0) / 4 - q.hub, ruhe = mitte(fe);
         if (fe.rad4.some((x) => Math.abs(x) > 0.004)) f.push('Raeder im Stand bei ' + fe.rad4.map((x) => (x * 100).toFixed(1)).join('/') + ' cm');
         // 3. Auf Schotter arbeitet jedes Rad fuer sich.
-        P.auf('rally_yaris', stRallyeStrecke(1, { n: 500, rau: true }), 25); let lr = 0, vh = 0; for (let i = 0; i < 150; i++) { P.bild(60, P.tempo(25), 0, 0); fe = VF.feder; lr = Math.max(lr, Math.abs(fe.rad4[0] - fe.rad4[1])); vh = Math.max(vh, Math.abs(fe.rad4[0] - fe.rad4[2])); } if (!(lr > 0.006 && vh > 0.006)) f.push('Raeder bewegen sich gemeinsam: ' + (lr * 1000).toFixed(1) + '/' + (vh * 1000).toFixed(1) + ' mm');
+        P.auf('rally_impreza', stRallyeStrecke(1, { n: 500, rau: true }), 25); let lr = 0, vh = 0; for (let i = 0; i < 150; i++) { P.bild(60, P.tempo(25), 0, 0); fe = VF.feder; lr = Math.max(lr, Math.abs(fe.rad4[0] - fe.rad4[1])); vh = Math.max(vh, Math.abs(fe.rad4[0] - fe.rad4[2])); } if (!(lr > 0.006 && vh > 0.006)) f.push('Raeder bewegen sich gemeinsam: ' + (lr * 1000).toFixed(1) + '/' + (vh * 1000).toFixed(1) + ' mm');
         // 4. Kuppe: in der Luft haengen alle vier heraus, bei der Landung tauchen sie ein; die Verfolgerkamera macht den Sprung nicht mit.
-        for (const id of ['rally_yaris', 'rally_mini', 'rally_porsche911']) {
+        for (const id of ['rally_impreza', 'rally_mini', 'rally_porsche911']) {
           P.auf(id, stRallyeStrecke(1, { n: 260, prof: kuppe }), 28); let tief = 9, hoch = -9, hub = 0, kam = 0, kv = 0, vj = 0, ab = 0, summe = 0; VF.kamZ = undefined;
           for (let i = 0; i < 60 * 5 && -VF.y / M < sK + 70; i++) { P.bild(60, P.tempo(28), 0, 0); fe = VF.feder; const l = mitte(fe) - ruhe; if (P.luft()) tief = Math.min(tief, l); hoch = Math.max(hoch, l); hub = Math.max(hub, fe.hub); ab = Math.max(ab, -fe.z); summe = Math.max(summe, Math.abs(fe.flug - fe.z * vfFederSicht() - fe.hub));
             const H = vfRallyeHz(VF.x, VF.y, VF.h), z = vfRallyeKamLage(1 / 60, H, 0, false).z; if (i) { const v = (z - kam) * 60; vj = Math.max(vj, Math.abs(v - kv)); kv = v; } kam = z; }
@@ -50889,7 +50884,7 @@
         // 5. Rumpeln: das Rattern der Raeder kommt in den Mischer, in Ruhe schweigt er.
         const F = VF.rp.fw; F.ratt = 0.8; const an = rmCues(0.01).boden; F.ratt = 0; VF.abseits = false; const aus = rmCues(0.01).boden; if (!(an > 0.15) || aus !== 0) f.push('Rattern im Pad: ' + an.toFixed(2) + '/' + aus.toFixed(2));
         // 6. Rallye-Handling auf einer normalen Strecke: Raeder bleiben auf der Bahn, der Aufbau nickt beim Bremsen.
-        P.auf('rally_yaris', stRallyeStrecke(1, { n: 60 }), 15); VF.rallye = null; for (let i = 0; i < 30; i++) P.bild(60, 0, 0.7, 0); fe = VF.feder; if (!fe || fe.rad4 || !(fe.th > 0.004) || ![fe.z, fe.th, fe.ph].every(Number.isFinite)) f.push('normale Strecke: ' + JSON.stringify(fe).slice(0, 90));
+        P.auf('rally_impreza', stRallyeStrecke(1, { n: 60 }), 15); VF.rallye = null; for (let i = 0; i < 30; i++) P.bild(60, 0, 0.7, 0); fe = VF.feder; if (!fe || fe.rad4 || !(fe.th > 0.004) || ![fe.z, fe.th, fe.ph].every(Number.isFinite)) f.push('normale Strecke: ' + JSON.stringify(fe).slice(0, 90));
       });
       if (['rp', 'feder', 'rallyeBlick'].some((k2) => VF_SPLIT_FELDER.indexOf(k2) < 0)) f.push('zwei Spieler teilen sich das Fahrwerk');
     } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
@@ -50904,7 +50899,7 @@
       stRallyeProbe((P) => {
         // 0,3 s mit 20 m/s im vollen Rutsch, gezaehlt und gemittelt (kuerzer, als bis die Hoechstzahl von 70 Wolken erreicht ist).
         const lauf = (belag, o) => {
-          o = o || {}; kam = o.kam || 'verfolger'; P.auf('rally_yaris', stRallyeStrecke(belag, { n: 60 }), 20);
+          o = o || {}; kam = o.kam || 'verfolger'; P.auf('rally_impreza', stRallyeStrecke(belag, { n: 60 }), 20);
           const R = VF.rallye; R.regen = o.regen || 0; VF.abseits = !!o.abseits; VF.rauch = []; VF.staubSoll = 0;
           VF.rp = { slide: 1, spin: 0.5, nutzung: 1.2, fz4: [3e3, 3e3, 3e3, 3e3], nutz4: [1, 1, 1, 1], fw: { landStaub: o.lande || 0 } };
           for (let i = 0; i < 18; i++) vfRallyeStaubSchritt(1 / 60, 20);
@@ -51208,6 +51203,128 @@
       ok: !f.length,
       mass: f.length ? f.join(' | ') : 'F1 ' + (erg.ferrarisf26.ph * 180 / Math.PI).toFixed(2) + '°, GT3 ' + (erg.p992gt3r.ph * 180 / Math.PI).toFixed(2) + '°, Strasse ' + (erg.caravelle.ph * 180 / Math.PI).toFixed(2) + '° ok',
     };
+  });
+
+  stAdd('Virtuell v2.0.22: Motorhaube nickt beim Bremsen nach vorn/unten und schneidet bei keinem Auto in die Haube', async () => {
+    const f = [];
+    const alt = {
+      x: VF.x, y: VF.y, h: VF.h, ax: VF.ax, ay: VF.ay, pitch: VF.pitch, feder: VF.feder,
+      modell: VF.modell, kam: VF.kam, haubeAx: VF.haubeAx, rallye: VF.rallye, hubschrauber: VF.hubschrauber,
+      sichtAn: VF.sichtAn, fovPlus: VF.fovPlus, lcKamAx: VF.lcKamAx, lcKamAy: VF.lcKamAy, dyn: VF.dyn,
+    };
+    const origKam = localStorage.getItem(VF_KAMERA_STORE);
+    const origHand = typeof vfHandling === 'function' ? vfHandling() : '';
+    try {
+      VF.x = 0; VF.y = 0; VF.h = 0; VF.ax = 0; VF.ay = 0; VF.pitch = 0;
+      VF.hubschrauber = false; VF.rallye = null; VF.haubeAx = 0;
+      VF.modell = { meta: { haube: { vor: 0.95, hoch: 1.13 } }, d: { schwerpunktHoehe: 0.27, vorderachse: 1.22, a: 1.25 } };
+      VF.feder = { z: 0, vz: 0, th: 0, vth: 0, ph: 0, vph: 0 };
+      const k0 = vfKameraBasis('haube', 0, -1, 1 / 60, 'umsehen', { g: 0, n: 0 });
+      if (!(k0.nah <= 0.15)) f.push('nah zu gross: ' + k0.nah);
+
+      // 1. Standard-Bremsnicken (vorn = -Z, nach unten = kleineres Y, steiler nach unten)
+      VF.ax = -15; VF.feder = { z: 0.004, vz: 0, th: 0.015, vth: 0, ph: 0, vph: 0 };
+      let kB = k0;
+      for (let i = 0; i < 30; i++) kB = vfKameraBasis('haube', 0, -1, 1 / 60, 'umsehen', { g: 0, n: 0 });
+      if (!(kB.auge[2] < k0.auge[2] - 0.05)) f.push('Standard bremst nicht nach vorn: dz=' + (kB.auge[2] - k0.auge[2]).toFixed(3));
+      if (!(kB.auge[1] < k0.auge[1] - 0.02)) f.push('Standard taucht nicht nach unten: dy=' + (kB.auge[1] - k0.auge[1]).toFixed(3));
+      if (!((kB.ziel[1] - kB.auge[1]) < (k0.ziel[1] - k0.auge[1]) - 0.4)) f.push('Standard blickt beim Bremsen nicht tiefer: ' + (kB.ziel[1] - kB.auge[1]).toFixed(3));
+
+      // 2. Kurven-Wanken kippt oben-Vektor
+      VF.feder = { z: 0, vz: 0, th: 0, vth: 0, ph: -0.025, vph: 0 };
+      const kR = vfKameraBasis('haube', 0, -1, 1 / 60, 'umsehen', { g: 0, n: 0 });
+      if (!kR.oben || !(Math.abs(kR.oben[0]) > 0.01)) f.push('Kurven-Wanken fehlt auf Haube');
+
+      // 3. Infinite Rallye: ebenfalls nach vorn/unten beim Bremsen ohne doppelte Federung
+      VF.rallye = { idx: 0 }; VF.haubeAx = 0; VF.ax = 0; VF.feder = { z: 0.02, vz: 0, th: 0.05, vth: 0, ph: 0.05, vph: 0 };
+      const r0 = vfKameraBasis('haube', 0, -1, 1 / 60, 'umsehen', { g: 0, n: 0 });
+      if (Math.abs(r0.auge[1] - k0.auge[1]) > 1e-6) f.push('Rallye rechnet Federung doppelt');
+      VF.ax = -15;
+      let rB = r0;
+      for (let i = 0; i < 30; i++) rB = vfKameraBasis('haube', 0, -1, 1 / 60, 'umsehen', { g: 0, n: 0 });
+      if (!(rB.auge[2] < r0.auge[2] - 0.05 && rB.auge[1] < r0.auge[1] - 0.02 && (rB.ziel[1] - rB.auge[1]) < (r0.ziel[1] - r0.auge[1]) - 0.4)) {
+        f.push('Rallye-Haube nickt nicht nach vorn/unten');
+      }
+
+      // 4. LibreCorsa: vfKameraEffekt darf die Haube beim Bremsen nicht nach oben kippen
+      VF.rallye = null; VF.sichtAn = true; VF.dyn = { vy: 0, r: 0 }; VF.lcKamAx = 0; VF.lcKamAy = 0; VF.ax = -15;
+      localStorage.setItem(VF_KAMERA_STORE, 'haube');
+      if (typeof vfHandlingSetzen === 'function') vfHandlingSetzen('librecorsa');
+      const eIn = { auge: [0, 2, -1], ziel: [0, 1, -31], fov: 70, nah: 0.14 };
+      const eOut = vfKameraEffekt(eIn, 1 / 60);
+      if (Math.abs((eOut.ziel[1] - eOut.auge[1]) - (eIn.ziel[1] - eIn.auge[1])) > 1e-6) {
+        f.push('vfKameraEffekt verfaelscht Hauben-Nickwinkel in LibreCorsa');
+      }
+
+      // 5. Kalibrierte Haubenwerte aller bisher knappen Fahrzeuge
+      const mins = {
+        fmccentre04: 1.18, saxxon: 1.13, rally_impreza: 1.07,
+        rally_quattro: 1.10, rally_s4: 1.05, porsche917k: 1.08, cavallo360: 0.97, fmcgt4: 1.00, p992gt3r: 1.12,
+      };
+      for (const [id, minH] of Object.entries(mins)) {
+        const aj = await (await fetch('img/autos/' + id + '/auto.json', { cache: 'no-store' })).json();
+        if (!aj || !aj.haube || !(aj.haube.hoch >= minH)) f.push(id + ': haube.hoch=' + (aj && aj.haube && aj.haube.hoch) + ' < ' + minH);
+      }
+
+      // 6. Yaris komplett entfernt + Anisotropie + Hauben-LOD (haubeLod) + Rally-Klarlack
+      if (VF_RALLYE_AUTOS.includes('rally_yaris')) f.push('rally_yaris noch in VF_RALLYE_AUTOS');
+      {
+        const altR = localStorage.getItem(VF_RALLYE_AUTO_STORE);
+        try {
+          localStorage.setItem(VF_RALLYE_AUTO_STORE, 'rally_yaris');
+          if (vfRallyeAutoWahl() === 'rally_yaris' || !VF_RALLYE_AUTOS.includes(vfRallyeAutoWahl())) f.push('rally_yaris Fallback defekt');
+        } finally {
+          if (altR === null) localStorage.removeItem(VF_RALLYE_AUTO_STORE); else localStorage.setItem(VF_RALLYE_AUTO_STORE, altR);
+        }
+      }
+      if (typeof vfModellHaubeLaden !== 'function') f.push('vfModellHaubeLaden fehlt');
+      if (String(vfTextur).indexOf('TEXTURE_MAX_ANISOTROPY_EXT') < 0) f.push('vfTextur ohne Anisotropie');
+      if (String(vfU3AutoProg).indexOf('haubeNah') < 0 || String(vfU3AutoProgL).indexOf('haubeNah') < 0) f.push('haubeNah Uniform fehlt');
+      for (const id of ['rally_quattro', 'vortexgt', 'saxxon']) {
+        const aj = await (await fetch('img/autos/' + id + '/auto.json', { cache: 'no-store' })).json();
+        if (!aj || aj.haubeLod !== 'haube') f.push(id + ': haubeLod != haube');
+        const hj = await (await fetch('img/autos/' + id + '/haube.json', { cache: 'no-store' })).json();
+        if (!hj || hj.format !== 'k16' || !Array.isArray(hj.teile) || !hj.teile.length) f.push(id + ': haube.json ungueltig');
+        const hb = await (await fetch('img/autos/' + id + '/haube.bin', { cache: 'no-store' })).arrayBuffer();
+        if (!(hb.byteLength >= hj.indexAb + hj.indizes * 2)) f.push(id + ': haube.bin zu kurz');
+        if (id === 'rally_quattro' && !(aj.teile || []).some((T) => T.name === 'Audi Quattro' && T.rolle === 'karosserie')) {
+          f.push('rally_quattro Hauptkarosserie nicht karosserie');
+        }
+      }
+
+      // 7. Maserati MC12 GT1 neue Lackierungen (AF Corse Dunkelblau & Vitaphone Schwarz/Tuerkis)
+      const mcOpts = vfLackOptionen('mc12gt1').map((o) => o.livree);
+      for (const lid of ['afcorse', 'vitaphone']) {
+        if (!mcOpts.includes(lid)) f.push('mc12gt1 Lackierung fehlt: ' + lid);
+        const rt = await fetch('img/autos/mc12gt1/mc12gt1_livree_' + lid + '.webp', { method: 'HEAD', cache: 'no-store' });
+        const rv = await fetch('img/autos/mc12gt1/vorschau_' + lid + '.webp', { method: 'HEAD', cache: 'no-store' });
+        if (!rt.ok || !rv.ok) f.push('mc12gt1 Dateien fehlen fuer ' + lid);
+      }
+
+      // 8. Lackierungsauswahl-Audit v2.0.22: nur echte Lackierungen, keine Einfärbungen, echte Vorschaubilder
+      const multi = ['p992gt3r', 'mustanggt3', 'audirs5', 'mc12gt1', 'lolat70', 'capri_gr5', 'formel26', 'archerr9', 'cavallo360', 'nsx', 'spirit300', 'kongei', 'morley900', 'fmccentre04'];
+      for (const id of multi) {
+        if (vfOhneFarbe(id)) f.push(id + ': sollte Lackierungen anbieten');
+        if (vfLackFarbenFuer(id).length !== 0) f.push(id + ': bietet Einfärbungen an');
+        const os = vfLackOptionen(id);
+        if (os.length < 2 || os.some((o) => o.v)) f.push(id + ': ungültige Optionen ' + os.length);
+        for (const o of os) {
+          const vu = vfLivreeVorschauUrl(id, o.livree);
+          const rv = await fetch(vu, { method: 'HEAD', cache: 'no-store' });
+          if (!rv.ok) f.push(id + '/' + (o.livree || 'orig') + ': Vorschau fehlt ' + vu);
+        }
+      }
+      for (const id of ['v5r', 'lynx220', 'fmcgt4', 'boxer96', 'carson96', 'vortexgt', 'saxxon', 'gt3', 'amggt', 'kaefer', 'spider', 'caravelle', 'fusca', 'porsche917k', 'ferrari512bb', 'ferrarisf26', 'hubschrauber', 'flugzeug', 'rcflug_p51', 'rcflug_jet', 'rcflug_stunt', 'rcheli_ec135']) {
+        if (!vfOhneFarbe(id)) f.push(id + ': Einzel-Lackierung sollte ausgeblendet sein');
+        if (vfLackOptionen(id).length !== 1) f.push(id + ': Optionen != 1');
+      }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally {
+      Object.assign(VF, alt);
+      if (origKam === null) localStorage.removeItem(VF_KAMERA_STORE); else localStorage.setItem(VF_KAMERA_STORE, origKam);
+      if (origHand && typeof vfHandlingSetzen === 'function') vfHandlingSetzen(origHand);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Bremsnicken vor/runter, 9/9 Hauben, Yaris entfernt, Anisotropie + haubeLod, MC12 AF Corse/Vitaphone, 14 Multi-/22 Einzel-Autos ok' };
   });
 
   stAdd('Virtuell v2.0.14: Rallye und Zimmer in den leichten Stufen (nur Kacheln im Bild und von vorn nach hinten, Regal ohne verdeckte Buchflanken)', () => {

@@ -55,7 +55,7 @@
  },
  "haube": {
   "vor": 0.88,
-  "hoch": 0.97
+  "hoch": 1.08
  },
  "physik": {
   "masse": 1050.0,
@@ -128,7 +128,7 @@
  "teile": [
   {
    "name": "Ford RS200",
-   "rolle": "anbau",
+   "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "tex.webp",
    "ecke0": 0,
@@ -158,5 +158,6 @@
    "indizes": 1080,
    "achse": "vorn"
   }
- ]
+ ],
+ "haubeLod": "haube"
 }

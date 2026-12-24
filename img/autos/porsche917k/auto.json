@@ -51,7 +51,7 @@
   },
   "haube": {
     "vor": 0.65,
-    "hoch": 0.9
+    "hoch": 1.09
   },
   "physik": {
     "masse": 800.0,

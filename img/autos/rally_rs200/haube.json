@@ -1,0 +1,56 @@
+{
+ "ecken": 5838,
+ "indizes": 22962,
+ "indexAb": 81732,
+ "teile": [
+  {
+   "name": "Ford RS200",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tex.webp",
+   "ecke0": 0,
+   "ecken": 5224,
+   "index0": 0,
+   "indizes": 20802
+  },
+  {
+   "name": "L_front_wheel_geo #370591.001_hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tex.webp",
+   "ecke0": 5224,
+   "ecken": 307,
+   "index0": 20802,
+   "indizes": 1080,
+   "achse": "hinten"
+  },
+  {
+   "name": "L_front_wheel_geo #370591_vorn",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tex.webp",
+   "ecke0": 5531,
+   "ecken": 307,
+   "index0": 21882,
+   "indizes": 1080,
+   "achse": "vorn"
+  }
+ ],
+ "format": "k16",
+ "quant": {
+  "pos": [
+   -2.384185791015625e-07,
+   0.4077475666999817,
+   0.030425667762756348,
+   2.7507966491785834e-05,
+   2.7703102716146785e-05,
+   6.160035897215157e-05
+  ],
+  "uv": [
+   0.49754196405410767,
+   0.5251155495643616,
+   1.4953009431099555e-05,
+   1.434669447479262e-05
+  ]
+ }
+}

@@ -1,0 +1,56 @@
+{
+ "ecken": 8429,
+ "indizes": 31710,
+ "indexAb": 118006,
+ "teile": [
+  {
+   "name": "BMW E30",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tex.webp",
+   "ecke0": 0,
+   "ecken": 7781,
+   "index0": 0,
+   "indizes": 29790
+  },
+  {
+   "name": "L_front_wheel_geo #370559.001_hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tex.webp",
+   "ecke0": 7781,
+   "ecken": 324,
+   "index0": 29790,
+   "indizes": 960,
+   "achse": "hinten"
+  },
+  {
+   "name": "L_front_wheel_geo #370559_vorn",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tex.webp",
+   "ecke0": 8105,
+   "ecken": 324,
+   "index0": 30750,
+   "indizes": 960,
+   "achse": "vorn"
+  }
+ ],
+ "format": "k16",
+ "quant": {
+  "pos": [
+   -2.4050474166870117e-05,
+   0.4244905710220337,
+   -0.12944793701171875,
+   2.5884215147140847e-05,
+   2.821407425220599e-05,
+   6.624704736354575e-05
+  ],
+  "uv": [
+   0.49790456146001816,
+   0.5031023919582367,
+   1.492056790191879e-05,
+   1.5086377256757068e-05
+  ]
+ }
+}

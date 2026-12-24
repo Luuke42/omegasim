@@ -55,7 +55,7 @@
  },
  "haube": {
   "vor": 0.88,
-  "hoch": 1.03
+  "hoch": 1.14
  },
  "physik": {
   "masse": 1200.0,
@@ -128,7 +128,7 @@
  "teile": [
   {
    "name": "Toyota Celica",
-   "rolle": "anbau",
+   "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "tex.webp",
    "ecke0": 0,
@@ -158,5 +158,6 @@
    "indizes": 960,
    "achse": "vorn"
   }
- ]
+ ],
+ "haubeLod": "haube"
 }

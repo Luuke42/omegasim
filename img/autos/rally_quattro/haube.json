@@ -1,0 +1,66 @@
+{
+ "ecken": 4104,
+ "indizes": 17034,
+ "indexAb": 57456,
+ "teile": [
+  {
+   "name": "spoiler_geo",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tex.webp",
+   "ecke0": 0,
+   "ecken": 286,
+   "index0": 0,
+   "indizes": 924
+  },
+  {
+   "name": "Audi Quattro",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tex.webp",
+   "ecke0": 286,
+   "ecken": 3170,
+   "index0": 924,
+   "indizes": 14190
+  },
+  {
+   "name": "L_front_wheel_geo #370579.001_hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tex.webp",
+   "ecke0": 3456,
+   "ecken": 324,
+   "index0": 15114,
+   "indizes": 960,
+   "achse": "hinten"
+  },
+  {
+   "name": "L_front_wheel_geo #370579_vorn",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tex.webp",
+   "ecke0": 3780,
+   "ecken": 324,
+   "index0": 16074,
+   "indizes": 960,
+   "achse": "vorn"
+  }
+ ],
+ "format": "k16",
+ "quant": {
+  "pos": [
+   1.5795230865478516e-05,
+   0.4133014678955078,
+   0.06782650947570801,
+   2.8228355573844577e-05,
+   2.78725995024112e-05,
+   6.474384685407738e-05
+  ],
+  "uv": [
+   0.5000848172931001,
+   0.5034868121147156,
+   1.515795758729234e-05,
+   1.4849698594118032e-05
+  ]
+ }
+}

@@ -55,7 +55,7 @@
  },
  "haube": {
   "vor": 0.89,
-  "hoch": 1.04
+  "hoch": 1.11
  },
  "physik": {
   "masse": 1090.0,
@@ -138,7 +138,7 @@
   },
   {
    "name": "Audi Quattro",
-   "rolle": "anbau",
+   "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "tex.webp",
    "ecke0": 286,
@@ -168,5 +168,6 @@
    "indizes": 960,
    "achse": "vorn"
   }
- ]
+ ],
+ "haubeLod": "haube"
 }

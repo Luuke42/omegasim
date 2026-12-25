@@ -747,7 +747,39 @@ def _loewe_assets():
     return _LOEWE_CACHE
 
 
-def farbe_loewe(pos, nrm, part_id=None):
+def _paint_front_grille_black(c, pos, nrm, is_shroud=None):
+    """Paint the entire Porsche 992 GT3 R lower front grille shroud (ISLAND_A arch + outer cheeks,
+    ISLAND_B lower chin bar, ISLAND_C vertical divider struts) + recessed panel-gap shadow seam deep carbon black."""
+    x, y, z = pos[:, 0], pos[:, 1], pos[:, 2]
+    x0 = x - 0.0055
+    ax = np.abs(x0)
+    nx, ny = nrm[:, 0], nrm[:, 1]
+
+    if is_shroud is not None:
+        shroud = is_shroud.astype(bool)
+    else:
+        y_arch = np.interp(ax, [0.0, 0.44, 0.46, 0.66, 0.72, 0.785], [0.354, 0.354, 0.374, 0.370, 0.335, 0.145])
+        shroud = (z > 2.02) & (ax < 0.785) & (y <= y_arch)
+
+    # Tiny recessed panel-gap shadow walls on MAIN_BUMP directly bordering ISLAND_A + bottom splitter fold
+    groove_top = (z > 2.02) & (ax < 0.775) & (y > 0.345) & (y < 0.382) & (ny < -0.55)
+    groove_side = (z > 2.00) & (ax > 0.70) & (ax < 0.795) & (y < 0.375) & (nx * np.sign(x0) < -0.25)
+    chin_under = (z > 1.70) & (y < 0.148)
+    seam_shadow = groove_top | groove_side | chin_under
+
+    if np.any(shroud):
+        # Authentic satin motorsport dry-carbon black with subtle 45° twill micro-weave (±2.5 LSB)
+        sx, sy, sz = x0[shroud], y[shroud], z[shroud]
+        tw = np.sin((sx + sy * 1.1 + sz * 0.4) * 520.0) * np.sin((sx - sy * 1.1 + sz * 0.3) * 520.0)
+        base = np.array([8.0, 9.0, 12.0], dtype=np.float32)
+        c[shroud] = np.clip(base + (tw * 2.5)[:, None], 4.0, 18.0)
+    if np.any(seam_shadow):
+        c[seam_shadow] = np.array([6.0, 7.0, 10.0], dtype=np.float32)
+
+    return shroud | seam_shadow
+
+
+def farbe_loewe(pos, nrm, part_id=None, is_shroud=None):
     """Lionspeed GP #24 Porsche 992 GT3 R museum-grade livery matching all 5 reference photos."""
     A = _loewe_assets()
     x, y, z = pos[:, 0], pos[:, 1], pos[:, 2]
@@ -759,11 +791,9 @@ def farbe_loewe(pos, nrm, part_id=None):
     c[:] = GRAU
 
     # ---- 1. VIVID ORANGE-RED FRONT & REAR SPLITS (smooth anti-aliased transitions) ----
-    # Front diagonal split: right bumper corner (-X) white, sweeps diagonally across nose under right headlight
-    # across hood above nose 'M' to left A-pillar base; full left front fender (+X) & front-lower left door orange!
+    # Front diagonal split: right bumper corner (-X) white, sweeps smoothly diagonally across nose under right headlight
+    # down into the top-right corner of the black carbon front grille shroud (~x0=-0.68) & up across hood to left A-pillar!
     sd_front_diag = z - (1.44 - 0.96 * x0)
-    # On central lower nose bumper (y < 0.45), orange wraps up to x0 > -0.56 cleanly next to right bumper corner
-    front_bumper_mid = (z > 1.92) & (y < 0.46) & (x0 > -0.56)
     # Left front fender fully orange down to door seam z = 0.755
     left_fender_full = (x0 > 0.56) & (z > 0.755)
     # Left lower front door orange rectangle directly below #24 number plate (z in [0.35, 0.76], y < 0.44)
@@ -772,7 +802,7 @@ def farbe_loewe(pos, nrm, part_id=None):
     a_front = np.clip(sd_front_diag / 0.005 + 0.5, 0.0, 1.0)
     # Restrict diagonal bleed onto roof/windshield A-pillar
     a_front = np.where((z < 0.755) & (x0 <= 0.56), 0.0, a_front)
-    a_front = np.where(front_bumper_mid | left_fender_full | left_door_orange, 1.0, a_front)
+    a_front = np.where(left_fender_full | left_door_orange, 1.0, a_front)
 
     # Rear orange split: stays high over white rear fender haunch so black lion mane arch sits cleanly on white!
     z_rear_cut = np.interp(y, [0.30, 0.50, 0.68, 0.80, 0.92, 1.08], [-1.92, -1.86, -1.75, -1.55, -1.26, -0.96])
@@ -857,14 +887,11 @@ def farbe_loewe(pos, nrm, part_id=None):
         rgb_l, a_l = _sample_rgba(A['louvers'], (ax[louver_zone] - 0.64) * 1000.0, (1.49 - z[louver_zone]) * 1000.0)
         c[louver_zone] = c[louver_zone] * (1.0 - a_l[:, None]) + rgb_l * a_l[:, None]
 
-    # ---- 8. BLACK PART #6: GLOSS BLACK FRONT LOWER BUMPER GRILLE SURROUND & REAR LOWER APRON (SMOOTH ANTI-ALIASED!) ----
-    y_front_mouth = np.interp(ax, [0.0, 0.50, 0.62, 0.76, 1.0], [0.318, 0.318, 0.268, 0.195, 0.175])
-    a_front_bk = np.where(z > 1.94, np.clip((y_front_mouth - y) / 0.005 + 0.5, 0.0, 1.0), 0.0)
-    a_chin_bk = np.where(z > 1.55, np.clip((0.175 - y) / 0.004 + 0.5, 0.0, 1.0), 0.0)
+    # ---- 8. BLACK PART #6: EXACT 3D CARBON-BLACK FRONT LOWER GRILLE SHROUD (ARCH + CHEEKS + STRUTS + CHIN) & REAR APRON ----
+    front_grille_bk = _paint_front_grille_black(c, pos, nrm, is_shroud=is_shroud)
     hood_duct = (z > 1.46) & (z < 1.86) & (ax < 0.23) & (y < 0.66) & (ny < 0.58)
-    a_fb = np.maximum(np.maximum(a_front_bk, a_chin_bk), hood_duct.astype(np.float32))
-    _blend(c, SCHWARZ, a_fb)
-    front_black = a_fb > 0.4
+    c[hood_duct] = SCHWARZ
+    front_black = front_grille_bk | hood_duct
 
     # Rear lower bumper apron / exhaust fascia / side corner vents (smooth anti-aliased horizontal cut, uploaded_media_1!)
     y_rear_apron = np.interp(ax, [0.0, 0.62, 0.70, 1.0], [0.484, 0.484, 0.500, 0.500])
@@ -936,19 +963,20 @@ def farbe_loewe(pos, nrm, part_id=None):
         rgb, a = _sample_rgba(A['nose_m'], (x0[nose_m_mask] + 0.22) * 1000.0, (z[nose_m_mask] - 1.91) * 1000.0)
         c[nose_m_mask] = c[nose_m_mask] * (1.0 - a[:, None]) + rgb * a[:, None]
 
-    # Front H&R))) plate cleanly nestled between lower black grille (y=0.318) and 3D tow slot (y=0.392)!
-    hr_f_mask = (z > 2.04) & (nz > 0.35) & (ax < 0.23) & (y > 0.316) & (y < 0.394) & ~front_black
+    # Front H&R))) plate cleanly mounted on the vertical main orange bumper directly ABOVE the black carbon grille shroud (y=0.354)
+    # and right alongside the 3D tow-hook slot (y=0.395), matching reference photo!
+    hr_f_mask = (z > 2.12) & (nz > 0.55) & (ax < 0.215) & (y > 0.356) & (y < 0.436) & ~front_black
     if np.any(hr_f_mask):
         H_p, W_p = A['hr_front'].shape[:2]
-        rgb, a = _sample_rgba(A['hr_front'], x0[hr_f_mask] * 1000.0 + W_p * 0.5, (0.354 - y[hr_f_mask]) * 1000.0 + H_p * 0.5)
+        rgb, a = _sample_rgba(A['hr_front'], x0[hr_f_mask] * 1000.0 + W_p * 0.5, (0.396 - y[hr_f_mask]) * 1000.0 + H_p * 0.5)
         c[hr_f_mask] = c[hr_f_mask] * (1.0 - a[:, None]) + rgb * a[:, None]
 
-    # STALOC white micro-decals flanking front H&R plate
-    for sx in (-0.43, 0.43):
-        st_m = (z > 1.98) & (nz > 0.22) & (np.abs(x0 - sx) < 0.12) & (y > 0.40) & (y < 0.51) & ~front_black
+    # STALOC white micro-decals flanking front H&R plate on the painted upper bumper
+    for sx in (-0.44, 0.44):
+        st_m = (z > 1.98) & (nz > 0.22) & (np.abs(x0 - sx) < 0.12) & (y > 0.405) & (y < 0.515) & ~front_black
         if np.any(st_m):
             H_p, W_p = A['staloc_w'].shape[:2]
-            rgb, a = _sample_rgba(A['staloc_w'], (x0[st_m] - sx) * 1000.0 + W_p * 0.5, (0.455 - y[st_m]) * 1000.0 + H_p * 0.5)
+            rgb, a = _sample_rgba(A['staloc_w'], (x0[st_m] - sx) * 1000.0 + W_p * 0.5, (0.458 - y[st_m]) * 1000.0 + H_p * 0.5)
             c[st_m] = c[st_m] * (1.0 - a[:, None]) + rgb * a[:, None]
 
     # Hood #24 RAVENOL/DEKRA plate cleanly outboard on white right hood (ZERO overlap with 3D fuel filler cap!)
@@ -1097,9 +1125,10 @@ def wolken_kachel():
 WOLKEN = wolken_kachel()
 
 
-def farbe_drache(pos, nrm):
-    """Rot mit goldenem Drachen ueber Tuer und hinterem Kotfluegel (beide Seiten, Kopf nach vorn), goldene
-    Wolkenspiralen vorn auf der Haube und an den Ecken des Stossfaengers, goldene Linie unten an der Seite (Foto #25)."""
+def farbe_drache(pos, nrm, is_shroud=None):
+    """Dunkelrot mit goldenem Drachen ueber Tuer und hinterem Kotfluegel (beide Seiten, Kopf nach vorn), goldene
+    Wolkenspiralen vorn auf der Haube und an den Ecken des Stossfaengers, goldene Linie unten an der Seite (Foto #25),
+    sowie komplett schwarzem unteren Front-Kuehlergrill-Rahmen (v2.0.33)."""
     x, y, z = pos[:, 0], pos[:, 1], pos[:, 2]
     ax = np.abs(x); nx, ny = nrm[:, 0], nrm[:, 1]
     c = np.empty((len(x), 3), np.float32); c[:] = ROT25
@@ -1109,7 +1138,9 @@ def farbe_drache(pos, nrm):
     u = np.mod(z * 1000, 360); v = np.where(np.abs(ny) > 0.5, np.mod(x * 1000, 360), np.mod(y * 1000, 360))
     c[vorn & abtasten(WOLKEN, u, v)] = GOLD25_D
     c[seite & (z > -1.6) & (z < 1.0) & (np.abs(y - 0.31) < 0.008)] = GOLD25
-    return c.astype(np.uint8)
+    # Unterer Front-Kuehlergrill komplett in tiefschwarzem Carbon (Rahmen, Wangen, Streben, Unterlippe)
+    _paint_front_grille_black(c, pos, nrm, is_shroud=is_shroud)
+    return np.clip(np.round(c), 0, 255).astype(np.uint8)
 
 
 def farbe_gelb(pos, nrm):
@@ -1168,7 +1199,7 @@ FELGEN = ['p992gt3r_ext_rim.jpg', 'p992gt3r_ext_rim_0.jpg', 'p992gt3r_ext_rim_1.
 LIVREE_EXTRA = {'drache': {'glanz': 1.8, 'radTex': {f: FELGE_GOLD_DATEI for f in FELGEN}}}
 
 
-def farbe_fuer(pos, nrm, art, part_id=None):
+def farbe_fuer(pos, nrm, art, part_id=None, is_shroud=None):
     """pos, nrm: (k,3). Liefert (k,3) uint8.
 
     v1.7.10 GEMELDET zum ersten Entwurf: "nicht die ganze Oberseite silbern, beim schwarzen nur das Dach und der vordere
@@ -1181,7 +1212,9 @@ def farbe_fuer(pos, nrm, art, part_id=None):
         sollte ein Teil farbig sein (also rot beim weissen zB)". Nicht der Stossfaenger.
     """
     if art == 'loewe':
-        return farbe_loewe(pos, nrm, part_id=part_id)
+        return farbe_loewe(pos, nrm, part_id=part_id, is_shroud=is_shroud)
+    if art == 'drache':
+        return farbe_drache(pos, nrm, is_shroud=is_shroud)
     if art in NEUE_ARTEN:
         return NEUE_ARTEN[art](pos, nrm)
     F = FARBEN[art]
@@ -1200,13 +1233,25 @@ def farbe_fuer(pos, nrm, art, part_id=None):
 
 
 def _raster_bake(D, pids, size):
-    """Fast vectorized UV->(pos, nrm, pid, valid) bake for a given resolution."""
+    """Fast vectorized UV->(pos, nrm, pid, shroud, valid) bake for a given resolution."""
     pos_map = np.zeros((size, size, 3), dtype=np.float32)
     nrm_map = np.zeros((size, size, 3), dtype=np.float32)
     pid_map = np.full((size, size), -1, dtype=np.int8)
+    shroud_map = np.zeros((size, size), dtype=bool)
     valid = np.zeros((size, size), dtype=bool)
 
     uv = D[:, :, 6:8]
+    # Exact 3 isolated front lower grille shroud UV islands (0 non-front tris, 0 UV overlap in auto & auto_perf):
+    #   A: arched grille surround + curved outer cheeks (374 tris)
+    #   B: lower horizontal chin bar across all 3 grilles (100 tris)
+    #   C: two vertical grille divider struts (78 tris)
+    tri_uv = uv.mean(axis=1)
+    tri_z = D[:, :, 2].mean(axis=1)
+    shroud_tri = (tri_z > 1.95) & (
+        ((tri_uv[:, 0] > 0.315) & (tri_uv[:, 0] < 0.555) & (tri_uv[:, 1] > 0.493) & (tri_uv[:, 1] < 0.530))
+        | ((tri_uv[:, 0] > 0.065) & (tri_uv[:, 0] < 0.258) & (tri_uv[:, 1] > 0.615) & (tri_uv[:, 1] < 0.648))
+        | ((tri_uv[:, 0] > 0.004) & (tri_uv[:, 0] < 0.028) & (tri_uv[:, 1] > 0.410) & (tri_uv[:, 1] < 0.466))
+    )
     px_all = uv[:, :, 0] * (size - 1)
     v_min = np.floor(uv[:, :, 1].min(axis=1, keepdims=True))
     py_all = (uv[:, :, 1] - v_min) * (size - 1)
@@ -1250,13 +1295,15 @@ def _raster_bake(D, pids, size):
         pos_map[gy, gx] = w1 * pt[0] + w2 * pt[1] + w3 * pt[2]
         nrm_map[gy, gx] = w1 * nt[0] + w2 * nt[1] + w3 * nt[2]
         pid_map[gy, gx] = pids[i] if pids is not None else 2
+        if shroud_tri[i]:
+            shroud_map[gy, gx] = True
         valid[gy, gx] = True
 
     if np.any(valid):
         nm = nrm_map[valid]
         nm /= np.linalg.norm(nm, axis=1, keepdims=True) + 1e-9
         nrm_map[valid] = nm
-    return pos_map, nrm_map, pid_map, valid
+    return pos_map, nrm_map, pid_map, shroud_map, valid
 
 
 def _dilate_edges(bild, valid, passes=2):
@@ -1280,16 +1327,16 @@ def _dilate_edges(bild, valid, passes=2):
 def malen(D, art, pids=None, _bake_cache=None):
     size = N_LOEWE if art == 'loewe' else N
     if _bake_cache is not None and size in _bake_cache:
-        pos_map, nrm_map, pid_map, valid = _bake_cache[size]
+        pos_map, nrm_map, pid_map, shroud_map, valid = _bake_cache[size]
     else:
-        pos_map, nrm_map, pid_map, valid = _raster_bake(D, pids, size)
+        pos_map, nrm_map, pid_map, shroud_map, valid = _raster_bake(D, pids, size)
         if _bake_cache is not None:
-            _bake_cache[size] = (pos_map, nrm_map, pid_map, valid)
+            _bake_cache[size] = (pos_map, nrm_map, pid_map, shroud_map, valid)
     bild = np.empty((size, size, 3), dtype=np.uint8)
     bild[:] = FARBEN[art]['wagen']
     if np.any(valid):
-        bild[valid] = farbe_fuer(pos_map[valid], nrm_map[valid], art, part_id=pid_map[valid])
-        _dilate_edges(bild, valid, passes=14 if art == 'loewe' else 1)
+        bild[valid] = farbe_fuer(pos_map[valid], nrm_map[valid], art, part_id=pid_map[valid], is_shroud=shroud_map[valid])
+        _dilate_edges(bild, valid, passes=14 if art == 'loewe' else (8 if art == 'drache' else 1))
     return Image.fromarray(bild, 'RGB')
 
 
@@ -1317,9 +1364,9 @@ def main():
         im = malen(D, art, pids=pids, _bake_cache=bake_cache)
         out_path = os.path.join(ORDNER, datei)
         if art == 'loewe':
-            im.save(out_path, quality=93, subsampling=0)
+            im.save(out_path, quality=93, subsampling=0, optimize=True)
         else:
-            im.save(out_path, quality=90)
+            im.save(out_path, quality=90, optimize=True)
         print(art, '->', datei, im.size)
     if no_json:
         return

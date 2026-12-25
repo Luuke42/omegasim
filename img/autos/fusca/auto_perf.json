@@ -195,5 +195,12 @@
    1.5259254737998596e-05,
    1.5259254737998596e-05
   ]
- }
+ },
+ "cockpitAusblenden": [
+  "Fahrer",
+  "Lenkrad",
+  "Innenraum",
+  "Kasten Kofferraum",
+  "Außenspiegel"
+ ]
 }

@@ -291,9 +291,9 @@
   }
  },
  "vr_eye": [
-  -0.29,
-  0.72,
-  -0.16
+  -0.252,
+  0.7,
+  -0.175
  ],
  "spiegel3d": {
   "L": {
@@ -321,5 +321,8 @@
    "yaw": 0.0
   }
  },
- "cockpitFov": 66
+ "cockpitFov": 66,
+ "cockpitAusblenden": [
+  "INT_Cockpit"
+ ]
 }

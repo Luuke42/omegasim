@@ -2,3 +2,4 @@ Chevrolet Corvette C6.R (2010, WIP) (corvettec6r)
 Quelle: Downloads-Archiv (2010 Chevrolet Corvette C6.R)
 Lizenz: Quelle / Lizenz vor Veröffentlichung prüfen (siehe LIZENZ.txt)
 Konvertiert mit tools/import_downloads_gt3.py
+Lackierung "Compuware #3" (c6r_livree_compuware.webp, c6r_wheel_silber.webp, vorschau_compuware.webp): prozedural erzeugt mit tools/corvettec6r_livree.py nach historischem 2005/06 Corvette Racing #3 Vorbild.

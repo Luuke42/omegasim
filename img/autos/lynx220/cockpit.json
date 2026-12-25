@@ -1,21 +1,20 @@
 {
+ "version": 2,
+ "style": "lynx220_gt",
  "quelle": "speed-dreams/sc-lynx-220",
- "stil": "sd_native",
- "hide_old_interior": false,
- "ecken": 6142,
- "indizes": 12984,
- "indexAb": 85988,
  "atlas": "img/autos/vr_cockpit_atlas.webp",
+ "atlas_n": "img/autos/vr_cockpit_atlas_n.webp",
  "vr_eye": [
   -0.377,
-  0.75,
-  0.068
+  0.748,
+  -0.075
  ],
+ "hide_old_interior": true,
  "lenkrad": {
   "pivot": [
    -0.377,
-   0.545,
-   0.468
+   0.556,
+   0.475
   ],
   "tilt_deg": 12.0,
   "faktor": 2.6
@@ -23,180 +22,160 @@
  "spiegel": {
   "L": {
    "pos": [
-    0.977,
-    0.667,
-    0.538
+    0.985,
+    0.712,
+    0.528
    ],
    "yaw": 14.0
   },
   "R": {
    "pos": [
-    -0.977,
-    0.667,
-    0.538
+    -0.985,
+    0.712,
+    0.778
    ],
    "yaw": -14.0
   },
   "M": {
    "pos": [
     0.0,
-    0.95,
-    -2.064
+    0.945,
+    -2.06
    ],
    "yaw": 0.0
   }
  },
+ "ecken": 20221,
+ "indizes": 57708,
  "teile": [
   {
-   "name": "INTERP2006_s_1",
+   "name": "INT_VR_Dash",
    "rolle": "cockpit",
-   "gruppe": "fest",
+   "gruppe": "cockpit",
    "ecke0": 0,
-   "ecken": 76,
+   "ecken": 1380,
    "index0": 0,
-   "indizes": 276,
-   "rough": 0.62,
-   "tex": "sc-lynx-220-int.jpg"
+   "indizes": 3522,
+   "rough": 0.86,
+   "metal": 0.08
   },
   {
-   "name": "INTERP2003_s_2",
+   "name": "INT_VR_Console",
    "rolle": "cockpit",
-   "gruppe": "fest",
-   "ecke0": 76,
-   "ecken": 60,
-   "index0": 276,
-   "indizes": 168,
-   "rough": 0.62,
-   "tex": "sc-lynx-220-int.jpg"
+   "gruppe": "cockpit",
+   "ecke0": 1380,
+   "ecken": 1020,
+   "index0": 3522,
+   "indizes": 2856,
+   "rough": 0.38,
+   "metal": 0.28
   },
   {
-   "name": "INTERP2002_s_1",
+   "name": "INT_VR_Controls",
    "rolle": "cockpit",
-   "gruppe": "fest",
-   "ecke0": 136,
-   "ecken": 24,
-   "index0": 444,
-   "indizes": 60,
-   "rough": 0.62,
-   "tex": "sc-lynx-220-int.jpg"
+   "gruppe": "cockpit",
+   "ecke0": 2400,
+   "ecken": 5840,
+   "index0": 6378,
+   "indizes": 18960,
+   "rough": 0.3,
+   "metal": 0.72
   },
   {
-   "name": "INTERP2001_s_4",
+   "name": "INT_VR_Doors",
    "rolle": "cockpit",
-   "gruppe": "fest",
-   "ecke0": 160,
-   "ecken": 50,
-   "index0": 504,
-   "indizes": 114,
-   "rough": 0.62,
-   "tex": "sc-lynx-220-int.jpg"
+   "gruppe": "cockpit",
+   "ecke0": 8240,
+   "ecken": 1248,
+   "index0": 25338,
+   "indizes": 4260,
+   "rough": 0.74,
+   "metal": 0.1
   },
   {
-   "name": "INTERP2_s_0",
+   "name": "INT_VR_Seats",
    "rolle": "cockpit",
-   "gruppe": "fest",
-   "ecke0": 210,
-   "ecken": 40,
-   "index0": 618,
-   "indizes": 120,
-   "rough": 0.62,
-   "tex": "sc-lynx-220-int.jpg"
+   "gruppe": "cockpit",
+   "ecke0": 9488,
+   "ecken": 2316,
+   "index0": 29598,
+   "indizes": 7632,
+   "rough": 0.76,
+   "metal": 0.06
   },
   {
-   "name": "INTWIN_s_3",
+   "name": "INT_VR_Cabin",
    "rolle": "cockpit",
-   "gruppe": "fest",
-   "ecke0": 250,
-   "ecken": 58,
-   "index0": 738,
-   "indizes": 174,
-   "rough": 0.62,
-   "tex": "sc-lynx-220-int.jpg"
+   "gruppe": "cockpit",
+   "ecke0": 11804,
+   "ecken": 1187,
+   "index0": 37230,
+   "indizes": 3660,
+   "rough": 0.88,
+   "metal": 0.04
   },
   {
-   "name": "SEATS12_s_21",
+   "name": "INT_MirHousing_M",
    "rolle": "cockpit",
    "gruppe": "fest",
-   "ecke0": 308,
-   "ecken": 201,
-   "index0": 912,
-   "indizes": 543,
-   "rough": 0.62,
-   "tex": "sc-lynx-220-int.jpg"
+   "ecke0": 12991,
+   "ecken": 1128,
+   "index0": 40890,
+   "indizes": 3720,
+   "rough": 0.52,
+   "metal": 0.14
   },
   {
-   "name": "MIRRORSS300_s_1",
-   "rolle": "cockpit",
-   "gruppe": "fest",
-   "ecke0": 509,
-   "ecken": 16,
-   "index0": 1455,
-   "indizes": 36,
-   "rough": 0.62,
-   "tex": "sc-lynx-220.webp"
+   "name": "INT_VR_AuxDials",
+   "rolle": "cockpit_emissive",
+   "gruppe": "cockpit",
+   "ecke0": 14119,
+   "ecken": 214,
+   "index0": 44610,
+   "indizes": 462,
+   "rough": 0.14,
+   "metal": 0.04
   },
   {
-   "name": "MIRRORSS3_s_7",
-   "rolle": "cockpit",
-   "gruppe": "fest",
-   "ecke0": 525,
-   "ecken": 172,
-   "index0": 1491,
-   "indizes": 624,
-   "rough": 0.62,
-   "tex": "sc-lynx-220.webp"
+   "name": "INT_VR_ShiftLED",
+   "rolle": "cockpit_shift",
+   "gruppe": "cockpit",
+   "ecke0": 14333,
+   "ecken": 4,
+   "index0": 45072,
+   "indizes": 6,
+   "rough": 0.12,
+   "metal": 0.0
   },
   {
-   "name": "INTERIORPAR_s_1",
+   "name": "INT_VR_TanLeather",
    "rolle": "cockpit",
-   "gruppe": "fest",
-   "ecke0": 697,
-   "ecken": 47,
-   "index0": 2115,
-   "indizes": 192,
-   "rough": 0.62,
-   "tex": "sc-lynx-220-int.jpg"
+   "gruppe": "cockpit",
+   "ecke0": 14337,
+   "ecken": 1156,
+   "index0": 45078,
+   "indizes": 3396,
+   "rough": 0.72,
+   "metal": 0.04,
+   "tex": "img/autos/vr_wheels_atlas.webp"
   },
   {
-   "name": "INTERIORP8S_s_10",
-   "rolle": "cockpit",
-   "gruppe": "fest",
-   "ecke0": 744,
-   "ecken": 86,
-   "index0": 2307,
-   "indizes": 276,
-   "rough": 0.62,
-   "tex": "sc-lynx-220-int.jpg"
-  },
-  {
-   "name": "INTDASH_s_0",
-   "rolle": "cockpit",
-   "gruppe": "fest",
-   "ecke0": 830,
-   "ecken": 20,
-   "index0": 2583,
-   "indizes": 84,
-   "rough": 0.62,
-   "tex": "sc-lynx-220.webp"
-  },
-  {
-   "name": "INTERIORP10_s_8",
-   "rolle": "cockpit",
-   "gruppe": "fest",
-   "ecke0": 850,
-   "ecken": 83,
-   "index0": 2667,
-   "indizes": 291,
-   "rough": 0.62,
-   "tex": "sc-lynx-220-int.jpg"
+   "name": "INT_LiveDash",
+   "rolle": "cockpit_emissive",
+   "gruppe": "cockpit",
+   "ecke0": 15493,
+   "ecken": 4,
+   "index0": 48474,
+   "indizes": 6,
+   "rough": 0.05
   },
   {
    "name": "INT_Spiegel_L",
    "rolle": "spiegel_l",
    "gruppe": "fest",
-   "ecke0": 933,
+   "ecke0": 15497,
    "ecken": 25,
-   "index0": 2958,
+   "index0": 48480,
    "indizes": 72,
    "rough": 0.04
   },
@@ -204,9 +183,9 @@
    "name": "INT_Spiegel_R",
    "rolle": "spiegel_r",
    "gruppe": "fest",
-   "ecke0": 958,
+   "ecke0": 15522,
    "ecken": 25,
-   "index0": 3030,
+   "index0": 48552,
    "indizes": 72,
    "rough": 0.04
   },
@@ -214,49 +193,19 @@
    "name": "INT_Spiegel_M",
    "rolle": "spiegel_m",
    "gruppe": "fest",
-   "ecke0": 983,
+   "ecke0": 15547,
    "ecken": 25,
-   "index0": 3102,
+   "index0": 48624,
    "indizes": 72,
    "rough": 0.04
-  },
-  {
-   "name": "INT_MirHousing_M",
-   "rolle": "cockpit",
-   "gruppe": "fest",
-   "ecke0": 1008,
-   "ecken": 361,
-   "index0": 3174,
-   "indizes": 612,
-   "rough": 0.62
-  },
-  {
-   "name": "INT_LiveDash_Bezel",
-   "rolle": "cockpit",
-   "gruppe": "cockpit",
-   "ecke0": 1369,
-   "ecken": 120,
-   "index0": 3786,
-   "indizes": 180,
-   "rough": 0.55
-  },
-  {
-   "name": "INT_LiveDash",
-   "rolle": "cockpit_emissive",
-   "gruppe": "cockpit",
-   "ecke0": 1489,
-   "ecken": 4,
-   "index0": 3966,
-   "indizes": 6,
-   "rough": 0.05
   },
   {
    "name": "INT_Wheel_V31_Matte",
    "rolle": "cockpit",
    "gruppe": "lenkrad",
-   "ecke0": 1493,
+   "ecke0": 15572,
    "ecken": 3142,
-   "index0": 3972,
+   "index0": 48696,
    "indizes": 4896,
    "rough": 0.88,
    "tex": "img/autos/vr_wheels_atlas.webp"
@@ -265,29 +214,30 @@
    "name": "INT_Wheel_V31_Trim",
    "rolle": "cockpit",
    "gruppe": "lenkrad",
-   "ecke0": 4635,
+   "ecke0": 18714,
    "ecken": 1507,
-   "index0": 8868,
+   "index0": 53592,
    "indizes": 4116,
    "rough": 0.16,
    "tex": "img/autos/vr_wheels_atlas.webp"
   }
  ],
  "format": "k16",
+ "indexAb": 283094,
  "quant": {
   "pos": [
-   0.004163026809692383,
-   0.5089915916323662,
-   0.12011498212814331,
-   3.2378399226941044e-05,
-   1.4410064769925555e-05,
-   4.597552532017109e-05
+   0.0029999613761901855,
+   0.510500006377697,
+   0.45412397384643555,
+   3.167065432609614e-05,
+   1.3931699613992662e-05,
+   2.8027465710413082e-05
   ],
   "uv": [
-   0.49988555279560387,
-   0.43716996908187866,
-   1.5089510753477944e-05,
-   5.489455721152546e-05
+   0.5004121088422835,
+   0.5007735630497336,
+   1.5017720063898814e-05,
+   1.5006248811373841e-05
   ]
  }
 }

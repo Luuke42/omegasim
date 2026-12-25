@@ -716,6 +716,10 @@
  "cockpitAusblenden": [
   "HEAD_s_0",
   "DRIVER_s_7",
-  "STEERINGWH_s_2"
+  "STEERINGWH_s_2",
+  "NECK_s_0",
+  "CHAIR_s_0",
+  "CHAIR1_s_1",
+  "MIRRORS2_s_1"
  ]
 }

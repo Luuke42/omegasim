@@ -502,18 +502,16 @@
            granC: 1.7, granE: -1.0, granGripPlus: 1.0, granHeckReserve: 1.08, granHeck: 1,
            granStabi: 0, granLastGier: 0.5, granVornMin: 0.5, granHintenMax: 1.9, granAbs: 0,
            granTempEinfluss: 1.2, granTempOpt: 0.06 },
-    // v1.5.25 BESTELLT: "mache einen LibreCorsa-Fahrmodus, der sich mit den echten Autos moeglichst genau so anfuehlt.
-    // Uebersteuern wieder ausschaltbar. Entferne die Gran-Hybrismo- und Assetto-Carrera-Modi." Grundlage ist der
-    // Schritt von Assetto Carrera (Lastverlagerung lenkt mit, Reifenfenster), abgestimmt auf den GT3 aus LibreCorsa
-    // (nach dessen veroeffentlichten Messwerten, kein Code): mehr Abtrieb (Quer-g steigt von 1,7 auf 2,0 g mit dem
-    // Tempo), ein etwas weicherer Scheitel, ABS und Traktionskontrolle wie ab Werk im GT3 (granAbs: beim Bremsen
-    // bleibt Lenkung), etwas Stabilitaet. Das Heck kommt NICHT von selbst (granHeck 0): es folgt dem Schalter
-    // "Uebersteuern", Vorgabe aus.
-    librecorsa: { granArt: 'librecorsa', granAeroK: 0.22, granLenkTempo: 0.25, granZentrier: 0.08, granGier: 0.45,
-           granLastEmpf: 0.12, granTauUeber: 0.25, granYawTau: 0.24, granYawFeed: 0.25,
-           granC: 1.55, granE: -0.6, granGripPlus: 1.04, granHeckReserve: 1.15, granHeck: 0,
-           granStabi: 0.2, granLastGier: 0.35, granVornMin: 0.55, granHintenMax: 1.8, granAbs: 0.7,
-           granTempEinfluss: 1.0, granTempOpt: 0.05 },
+    // v1.5.25 / v2.0.32: Echt-Auto LibreCorsa GT3 auf ACC-Niveau (60d5-librecorsa.js): Verbundschlupf (C 1,65,
+    // asymmetrischer Abfall), dynamische Nick-Aero-Balance (Trail-Braking), Lamellensperre (Zug/Schub),
+    // 14-Hz-Schlupf-ABS (0..10, bei 0 echtes Blockieren) und 23-Hz-Schlupf-TC (0..10). Das Heck kommt NICHT von selbst
+    // (granHeck 0): es folgt strikt dem Schalter "Uebersteuern" (Vorgabe aus).
+    librecorsa: { granArt: 'librecorsa', granAeroK: 0.26, granLenkTempo: 0.24, granZentrier: 0.11, granGier: 0.48,
+           granLastEmpf: 0.13, granTauUeber: 0.22, granYawTau: 0.21, granYawFeed: 0.26,
+           granC: 1.65, granE: -0.6, granGripPlus: 1.04, granHeckReserve: 1.16, granHeck: 0,
+           granStabi: 0.18, granLastGier: 0.38, granVornMin: 0.54, granHintenMax: 1.85, granAbs: 0.7,
+           granTempEinfluss: 1.0, granTempOpt: 0.05,
+           lcAbsStufe: 5, lcTcStufe: 5, lcNickAeroV: 0.16, lcNickAeroH: 0.08, lcSperrZug: 0.40, lcSperrSchub: 0.30 },
   };
   // Bisheriger Name fuer die Hybrismo-Werte (Selbsttests, Schnappschuss-Pruefung).
   const GRAN_AN = GRAN_WERTE.gran;
@@ -521,7 +519,8 @@
                      granLastEmpf: 0, granTauUeber: 0.25, granYawTau: 0.28, granYawFeed: 0,
                      granC: 0, granE: null, granGripPlus: 1, granHeckReserve: 0, granHeck: 0,
                      granStabi: 0, granLastGier: 0, granVornMin: 0.6, granHintenMax: 1.6, granAbs: 0,
-                     granTempEinfluss: 1, granTempOpt: 0 };
+                     granTempEinfluss: 1, granTempOpt: 0,
+                     lcAbsStufe: 5, lcTcStufe: 5, lcNickAeroV: 0.16, lcNickAeroH: 0.08, lcSperrZug: 0.40, lcSperrSchub: 0.30 };
   // Die Physikmodi, die mit granStep() rechnen. Alias: der alte Anzeigename "Gran Accelerato"
   // (und seine Schreibweisen) ist Gran Hybrismo.
   const GRAN_MODI = ['gran', 'acc', 'librecorsa'];
@@ -818,12 +817,15 @@
   function pacejkaRueckmeldung(motor, wer) {
     if (!motor.config.pacejka) return false;
     const st = motor.state;
-    if (!st.pacZustand) return false;
+    const istLc = motor.config.granArt === 'librecorsa';
+    const lcTc = istLc && (st.lcTcAn || 0) > 0.15;
+    const lcBlk = istLc && (st.lcRadBlock || 0) > 0.15;
+    if (!st.pacZustand && !lcTc && !lcBlk) return false;
     // v1.5.125: mit angeschlossenem DualSense uebernimmt die Richtungshaptik auf den Griffmotoren
     // das Unter-/Uebersteuern (Spieler 1); der allgemeine Pad-Rumble wuerde sonst doppelt kommen.
     if (wer === 1 && typeof dsGripAktiv === 'function' && dsGripAktiv()) return false;
     const jetzt = performance.now();
-    const takt = st.pacZustand === 'ueber' ? 150 : 250;
+    const takt = st.pacZustand === 'ueber' || lcTc ? 150 : 250;
     if (jetzt - pacRumbleZuletzt[wer] < takt) return false;
     pacRumbleZuletzt[wer] = jetzt;
     if (st.pacZustand === 'ueber') {
@@ -836,6 +838,12 @@
       const ok = padRumbleRichtung(dir, mag, 170, 'rutschen', wer);
       if (ok && st.pacLeistung) setTimeout(() => padRumbleRichtung(dir, 0.12, 60, 'rutschen', wer), 90);
       return ok;
+    }
+    if (lcBlk) {
+      return padRumble(0.28 + 0.24 * st.lcRadBlock, 0.22 + 0.22 * st.lcRadBlock, 110, 'untersteuern', wer);
+    }
+    if (lcTc && !st.pacZustand) {
+      return padRumble(0.14 + 0.18 * st.lcTcAn, 0.08, 70, 'rutschen', wer);
     }
     // v1.1.42 GEMELDET: "Mein Gamepad rumbled dauerhaft beim Gas geben." pacUnter enthaelt auch die
     // Lenkentlastung unter Gas (pacGasFaktor) - ohne jede Kurve stand der Zustand bei Gas auf 'unter'. Gebrummt

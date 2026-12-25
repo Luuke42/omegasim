@@ -1348,8 +1348,8 @@
  "perf": "auto_perf",
  "vr_eye": [
   0.392,
-  0.961,
-  -0.078
+  0.93,
+  -0.175
  ],
  "cockpitFov": 66,
  "lenkrad": {
@@ -1405,6 +1405,28 @@
   }
  },
  "cockpitAusblenden": [
-  "Body-Mirror_n3d"
- ]
+  "Body-Mirror_n3d",
+  "Inside-NetNylon_n3d",
+  "Inside-NetRedAnodized_n3d",
+  "Inside-NetSteel_n3d",
+  "Inside-SeatAlcantara_n3d",
+  "Inside-SeatAluminum_n3d",
+  "Inside-SeatBel-Nylon_n3d",
+  "Inside-SeatBeltBlackPaint_n3d",
+  "Inside-SeatBeltSteel_n3d",
+  "Inside-SeatBlackHole_n3d",
+  "Inside-SeatBlackPaint_n3d",
+  "Inside-SeatBlackPlastic_n3d",
+  "Inside-SeatCarbonFiber_n3d",
+  "Inside-SeatFabric_n3d",
+  "Inside-SeatNylon_n3d",
+  "Inside-BlackPaint_n3d",
+  "Inside-BlackPlastic_n3d",
+  "Inside-BlueAnodize_n3d",
+  "Inside-CarbonFiber_n3d",
+  "Inside-RedPaint_n3d",
+  "Inside-Rubber_n3d",
+  "Inside-Steel_n3d"
+ ],
+ "cockpitNeig": 5.0
 }

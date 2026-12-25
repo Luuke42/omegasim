@@ -397,5 +397,70 @@
    0.0097472149848385,
    0.006909021318539107
   ]
- }
+ },
+ "livree": {
+  "paint": "mc12gt1_body.webp",
+  "list": [
+   {
+    "id": "weissblau",
+    "name": "Weiß / Blau",
+    "tex": "mc12gt1_livree_weissblau.webp",
+    "vorschau": "vorschau.webp",
+    "radTex": {
+     "mc12gt1_felge.webp": "mc12gt1_felge_silber.webp"
+    }
+   },
+   {
+    "id": "afcorse",
+    "name": "Dunkelblau (AF Corse)",
+    "tex": "mc12gt1_livree_afcorse.webp",
+    "vorschau": "vorschau_afcorse.webp",
+    "radTex": {
+     "mc12gt1_felge.webp": "mc12gt1_felge_silber.webp"
+    },
+    "anbauTex": {
+     "mc12gt1_banner.webp": "mc12gt1_banner_afcorse.webp"
+    }
+   },
+   {
+    "id": "vitaphone",
+    "name": "Vitaphone (Schwarz / Türkis)",
+    "tex": "mc12gt1_livree_vitaphone.webp",
+    "vorschau": "vorschau_vitaphone.webp",
+    "anbauTex": {
+     "mc12gt1_banner.webp": "mc12gt1_banner_vitaphone.webp"
+    }
+   },
+   {
+    "id": "schwarzsilber",
+    "name": "Schwarz / Silber",
+    "tex": "mc12gt1_livree_schwarzsilber.webp",
+    "vorschau": "vorschau_schwarzsilber.webp"
+   },
+   {
+    "id": "blaugelb",
+    "name": "Dunkelblau / Gelb",
+    "tex": "mc12gt1_livree_blaugelb.webp",
+    "vorschau": "vorschau_blaugelb.webp"
+   },
+   {
+    "id": "rotweiss",
+    "name": "Rot / Weiß",
+    "tex": "mc12gt1_livree_rotweiss.webp",
+    "vorschau": "vorschau_rotweiss.webp",
+    "radTex": {
+     "mc12gt1_felge.webp": "mc12gt1_felge_gold.webp"
+    }
+   }
+  ]
+ },
+ "cockpitAusblenden": [
+  "mirrorLeft",
+  "mirrorRight",
+  "banner_ext",
+  "black_glass",
+  "chrome",
+  "headliner",
+  "carbon_fiber_no_env"
+ ]
 }

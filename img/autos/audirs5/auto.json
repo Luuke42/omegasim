@@ -395,8 +395,8 @@
  },
  "vr_eye": [
   0.253,
-  0.951,
-  -0.487
+  0.928,
+  -0.495
  ],
  "cockpitFov": 66,
  "lenkrad": {
@@ -439,6 +439,10 @@
  },
  "cockpitAusblenden": [
   "MIRROR",
-  "INT_Steer_Carbon"
- ]
+  "INT_Steer_Carbon",
+  "INT_Carbon",
+  "INT_Cage",
+  "INT_Dash"
+ ],
+ "cockpitNeig": 3.2
 }

@@ -1001,11 +1001,18 @@
   function vfRallyeBodenH(R, x, y) {
     const o = vfRallyeProj(R, x, y);
     if (!o) return 0;
-    if (Math.abs(o.quer) <= o.halb + 3.6) {
+    const aq = Math.abs(o.quer);
+    const qA = o.halb + 2.8, qB = o.halb + 5.6;
+    if (aq <= qA) {
       const pVirt = { z: o.pz, camber: o.camber, halb: o.halb };
       return vfRallyeProfilZ(pVirt, o.quer, x, y, o.mix);
     }
-    return vfRallyeLandSample(R, x, y).y;
+    const zLand = vfRallyeLandSample(R, x, y).y;
+    if (aq >= qB) return zLand;
+    const pVirt = { z: o.pz, camber: o.camber, halb: o.halb };
+    const zProf = vfRallyeProfilZ(pVirt, o.quer, x, y, o.mix);
+    const u = vfRallyeSmooth((aq - qA) / (qB - qA));
+    return zProf + (zLand - zProf) * u;
   }
 
   function vfRallyeHz(x, y, hDeg) {
@@ -3498,6 +3505,9 @@
     const lfbBrake = (typeof pedalRawGas === 'number' && typeof pedalRawBrake === 'number' && pedalRawGas > 0.01 && pedalRawBrake > 0.05 && !(z && z.rev)) ? pedalRawBrake : 0;
     const effThrottle = (lfbBrake > 0) ? Math.max(rawThrottle || 0, pedalRawGas) : (rawThrottle || 0);
     const effBrake = Math.max(rawBrake || 0, lfbBrake);
+    const revAuto = !!(z && z.rev && !z.revManual);
+    const isBraking = revAuto ? ((rawThrottle || 0) > 0.05) : (effBrake > 0.05);
+    const headAn = !!headlightsOn;
     if (ps) {
       const blipLoad = (z && z.blipT > 0 && z.blip > 0) ? z.blip * 0.85 : 0;
       ps.engineLoad = Math.max(0, Math.min(1, Math.max(effThrottle, blipLoad)));
@@ -3505,7 +3515,14 @@
       ps.isShifting = !!(z && (z.shiftCut !== undefined ? z.shiftCut > 0 : z.shift > 0));
       ps.onLimiter = !!(z && z.onLimiter);
     }
-    return { lights: { head: !!headlightsOn, brake: effBrake > 0.05 }, steer, throttle: effThrottle };
+    // v2.0.32: Bremslicht & Scheinwerfer direkt in physEngine.outputs.lights spiegeln (vfModellMalen / Ultra lesen dort).
+    if (typeof physEngine !== 'undefined' && physEngine) {
+      if (!physEngine.outputs) physEngine.outputs = {};
+      if (!physEngine.outputs.lights) physEngine.outputs.lights = { head: false, brake: false };
+      physEngine.outputs.lights.head = headAn;
+      physEngine.outputs.lights.brake = isBraking;
+    }
+    return { lights: { head: headAn, brake: isBraking }, steer, throttle: effThrottle };
   }
 
   function vfRallyeManuellGang(dir, opts) {
@@ -3539,13 +3556,40 @@
   // aussah); im Regen bleibt die Gischt. Die Verfolgerkameras fahren durch die eigene Fahne: dort weniger, kleinere und duennere Wolken,
   // und was zwischen Auto und Kamera liegt, wird zur Kamera hin durchsichtig (vfRallyeStaubSicht, gerufen von beiden Zeichnern).
   const VF_RALLYE_STAUB_KAM = { menge: 0.7, dichte: 0.68, gross: 0.8 }, VF_RALLYE_STAUB_VOLL = { menge: 1, dichte: 1, gross: 1 };
+  function vfIstInnenraumKamera() {
+    return (typeof vfKameraId === 'function' && vfKameraId() === 'cockpit')
+      || !!(typeof VF !== 'undefined' && VF && VF.vr && VF.vr.modus === 0);
+  }
   function vfRallyeStaubKam() { const id = vfKameraId(); return id === 'haube' || id === 'oben' ? VF_RALLYE_STAUB_VOLL : VF_RALLYE_STAUB_KAM; }
   function vfRallyeStaubSicht(p, auge) {
     if (!VF.rallye || !p.staub || !auge) return 1;
     const D = Math.hypot(VF.x - auge[0], VF.y - auge[2]);
-    if (D < 5) return 1;   // Motorhaube, von oben
+    if (D < 5) return 1;   // Motorhaube, von oben (v2.0.16 Selbsttest erwartet 1 bei D < 5)
     const t = Math.max(0, Math.min(1, (Math.hypot(p.x - auge[0], p.z - auge[2]) / D - 0.25) / 0.65));
     return t * t * (3 - 2 * t);
+  }
+  // v2.0.32: Im Cockpit (2D & VR) keinen Staub, Rauch oder Gischt IM Innenraum anzeigen — nur deutlich ausserhalb der Kabine.
+  function vfRauchCockpitSicht(p, groesse, auge) {
+    if (!vfIstInnenraumKamera() || !VF || !auge || !p) return 1;
+    const rad = Math.max(0.6, (groesse || 1) * 0.56);
+    const py = p.boden === undefined ? (p.y || 0) : Math.max(p.y || 0, p.boden + (groesse || 1) * 0.5);
+    const eyeDist = Math.hypot(p.x - auge[0], py - auge[1], p.z - auge[2]);
+    const eyeMin = Math.max(2.6, rad * 1.18);
+    if (eyeDist <= eyeMin) return 0;
+    const hRad = (VF.h || 0) * Math.PI / 180;
+    const fx = Math.sin(hRad), fz = -Math.cos(hRad), rx = Math.cos(hRad), rz = Math.sin(hRad);
+    const dx = p.x - VF.x, dz = p.z - VF.y;
+    const locF = dx * fx + dz * fz, locR = dx * rx + dz * rz;
+    const halfL = (typeof VF_AUTO !== 'undefined' && VF_AUTO.L ? VF_AUTO.L : 8.2) * 0.56;
+    const halfB = (typeof VF_AUTO !== 'undefined' && VF_AUTO.B ? VF_AUTO.B : 3.5) * 0.60;
+    const ex = Math.max(0, Math.abs(locR) - halfB), ez = Math.max(0, Math.abs(locF) - halfL);
+    const boxDist = Math.hypot(ex, ez);
+    const boxMin = rad * 0.96;
+    if (boxDist <= boxMin) return 0;
+    const tBox = Math.min(1, (boxDist - boxMin) / 1.8);
+    const tEye = Math.min(1, (eyeDist - eyeMin) / 2.2);
+    const k = Math.min(tBox, tEye);
+    return k * k * (3 - 2 * k);
   }
   function vfRallyeStaubSchritt(dt, vMs) {
     const R = VF.rallye;
@@ -3610,8 +3654,8 @@
       }
       if (traegt && !(f4[radIdx] > 1)) radIdx = traegt[Math.floor(Math.random() * traegt.length)];
       const vorn = radIdx < 2, seite = (radIdx & 1) ? 1 : -1;
-      const langs = vorn ? -(VF_AUTO.L * 0.28) : (VF_AUTO.L * 0.36);
-      const quer = VF_AUTO.B * 0.44 * seite;
+      const langs = vorn ? -(VF_AUTO.L * 0.24) : (VF_AUTO.L * 0.42);
+      const quer = VF_AUTO.B * 0.52 * seite;
       const hell = 0.88 + Math.random() * 0.24;
       P.push({
         x: VF.x - fx * langs + rx * quer + (Math.random() - 0.5) * 0.5,
@@ -4172,16 +4216,26 @@
     fe.hub = U + VF_RALLYE_BODENFREI;
     fe.th = -(F.n - p) * mehr / (0.55 * g);
     fe.ph = -(F.w - r) * mehr / g;
+    // v2.0.32: Radtraeger folgen dem Aufbau (Nicken/Wanken gegen die Gelaendeebene), damit Raeder im steilen Graben
+    // nicht seitlich Richtung Boden abknicken und die Lenkachse exakt mit dem Federbein ausgerichtet bleibt.
+    const radTh = Math.max(-0.65, Math.min(0.65, fe.th * g * 0.55));
+    const radPh = Math.max(-0.65, Math.min(0.65, fe.ph * g));
+    fe.radTh = radTh;
+    fe.radPh = radPh;
     const b = z.boB || (z.boB = vfRallyeBodenNeu(R.idx)), h = (VF.h || 0) * Math.PI / 180, fx = Math.sin(h), fy = -Math.cos(h), rx = -fy, ry = fx;
     if (!fe.rad4) { fe.rad4 = [0, 0, 0, 0]; fe.sturz4 = [0, 0, 0, 0]; fe.dreh4 = [0, 0, 0, 0]; fe.q4 = [0.02, 0.02, 0.02, 0.02]; fe.lauf4 = [1, 1, 1, 1]; }
     const FW = vfRallyeFahrwerk(vfRallyeCarSpec(typeof vfAutoWahl === 'function' ? vfAutoWahl() : ''));
+    const sTh = Math.sin(radTh), sPh = Math.sin(radPh);
     for (let k = 0; k < 4; k++) {
       const rr = k < 2 ? d.reifen.vorn : d.reifen.hinten, zl = k < 2 ? d.vorderachse : d.hinterachse, xl = (k & 1 ? -0.5 : 0.5) * rr.spur;
       if (Math.abs(b.i[k] - R.idx) > 60) b.i[k] = R.idx;
       vfRallyeBodenPunkt(R, b, k, VF.x + (fx * zl - rx * xl) * E, VF.y + (fy * zl - ry * xl) * E, fx, fy, rx, ry, false);
       // hoechstens 3 cm im Boden: bei der Landung drueckt die Physik den Reifen tiefer zusammen, im Bild saesse die Felge sonst in der Strasse
       const hoch = (b.zn[k] + Math.max(F.zr[k], z.bo.z[k] - 0.03) - z.bo.zg[k]) * M;
-      fe.rad4[k] = ((hoch - H.z) / E - zl * sp + xl * sr * cp) / (cr * cp);
+      const radRoh = ((hoch - H.z) / E - zl * sp + xl * sr * cp) / (cr * cp);
+      // Physikalische Federweg-Anschlaege am jeweiligen Radhaus (verhindert ausreissende Raeder an steilen Grabenkanten)
+      const archNull = fe.hub - VF_RALLYE_BODENFREI - (zl - zSp) * sTh + xl * sPh;
+      fe.rad4[k] = Math.max(archNull - FW.xa[k] - 0.035, Math.min(archNull + FW.xe[k] + 0.025, radRoh));
       // Sturz (Bogenmass, + = oben nach innen): 1 Grad je 2,6 cm Einfedern
       fe.sturz4[k] = Math.max(-0.035, Math.min(0.075, F.ein[k] * 0.67));
       fe.dreh4[k] = ((fe.dreh4[k] || 0) + z.w4[k] * M * dt / (rr.radius * E)) % (Math.PI * 2);
@@ -4198,7 +4252,7 @@
     const z = VF.rp, F = z.fw, fe = VF.feder, S = F.ruettel || (F.ruettel = { z: 0, vz: 0, th: 0, vth: 0, ph: 0, vph: 0 });
     vfFederung(S, 0, 0, sdt, VF.modell.d, stoss);
     const g = typeof vfFederSicht === 'function' ? vfFederSicht() : 1, mehr = 1 + 0.3 * (g - 1);
-    fe.rad4 = null; fe.hub = undefined; fe.flug = 0;
+    fe.rad4 = null; fe.radTh = 0; fe.radPh = 0; fe.hub = undefined; fe.flug = 0;
     fe.z = S.z - F.h / g;
     fe.th = S.th - F.n * mehr / (0.55 * g) - (VF.pitch || 0);   // VF.pitch steht in vfModellZeichnen noch einmal daneben
     fe.ph = S.ph - F.w * mehr / g;

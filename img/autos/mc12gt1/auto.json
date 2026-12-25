@@ -511,6 +511,9 @@
     "vorschau": "vorschau_afcorse.webp",
     "radTex": {
      "mc12gt1_felge.webp": "mc12gt1_felge_silber.webp"
+    },
+    "anbauTex": {
+     "mc12gt1_banner.webp": "mc12gt1_banner_afcorse.webp"
     }
    },
    {
@@ -518,8 +521,8 @@
     "name": "Vitaphone (Schwarz / Türkis)",
     "tex": "mc12gt1_livree_vitaphone.webp",
     "vorschau": "vorschau_vitaphone.webp",
-    "radTex": {
-     "mc12gt1_felge.webp": "mc12gt1_felge_silber.webp"
+    "anbauTex": {
+     "mc12gt1_banner.webp": "mc12gt1_banner_vitaphone.webp"
     }
    },
    {
@@ -548,11 +551,16 @@
  "perf": "auto_perf",
  "vr_eye": [
   0.346,
-  0.83,
-  0.14
+  0.832,
+  0.105
  ],
  "cockpitAusblenden": [
   "mirrorLeft",
-  "mirrorRight"
+  "mirrorRight",
+  "banner_ext",
+  "black_glass",
+  "chrome",
+  "headliner",
+  "carbon_fiber_no_env"
  ]
 }

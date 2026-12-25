@@ -3982,7 +3982,8 @@
   const VF_HELIKOPTER = 'hubschrauber';
   var VF_HELI_EC135 = 'rcheli_ec135';
   var VF_DROHNE = 'rcdrohne';
-  var VF_HELIKOPTER_LISTE = [VF_HELIKOPTER, VF_HELI_EC135, VF_DROHNE];
+  var VF_DROHNE_SIGMA = 'rcdrohne_sigma';
+  var VF_HELIKOPTER_LISTE = [VF_HELIKOPTER, VF_HELI_EC135, VF_DROHNE, VF_DROHNE_SIGMA];
   // v1.7.132: das RC Flugzeug fliegt im selben Zweig (vfHubschrauber() ist auch fuer das Flugzeug wahr, VF.flieger
   // unterscheidet), hat aber ein Modell (img/autos/rcflug/, nicht in VF_MODELL_PFADE: kein NPC-Auto).
   const VF_FLUGZEUG = 'rcflug';
@@ -3990,11 +3991,12 @@
   var VF_FLUG_JET = 'rcflug_jet';
   var VF_FLUG_STUNT = 'rcflug_stunt';
   var VF_FLUGZEUG_LISTE = [VF_FLUGZEUG, VF_FLUG_P51, VF_FLUG_JET, VF_FLUG_STUNT];
-  var VF_FLUG_PFADE = { rcflug: 'img/autos/rcflug/', rcflug_p51: 'img/autos/rcflug_p51/', rcflug_jet: 'img/autos/rcflug_jet/', rcflug_stunt: 'img/autos/rcflug_stunt/', rcheli_ec135: 'img/autos/rcheli_ec135/', rcdrohne: 'img/autos/rcdrohne/' };
+  var VF_FLUG_PFADE = { rcflug: 'img/autos/rcflug/', rcflug_p51: 'img/autos/rcflug_p51/', rcflug_jet: 'img/autos/rcflug_jet/', rcflug_stunt: 'img/autos/rcflug_stunt/', rcheli_ec135: 'img/autos/rcheli_ec135/', rcdrohne: 'img/autos/rcdrohne/', rcdrohne_sigma: 'img/autos/rcdrohne_sigma/' };
   function vfIstHeliId(id) { return VF_HELIKOPTER_LISTE.indexOf(id) >= 0; }
   function vfIstFlugzeugId(id) { return VF_FLUGZEUG_LISTE.indexOf(id) >= 0; }
   function vfIstLuftId(id) { return vfIstHeliId(id) || vfIstFlugzeugId(id); }
-  function vfIstDrohne(id) { return (id || vfAutoWahl()) === VF_DROHNE; }
+  function vfIstSigmaDrohne(id) { return (id || vfAutoWahl()) === VF_DROHNE_SIGMA; }
+  function vfIstDrohne(id) { const a = id || vfAutoWahl(); return a === VF_DROHNE || a === VF_DROHNE_SIGMA; }
   function vfHeliHatModell(id) { id = id || vfAutoWahl(); return vfIstHeliId(id) && Object.prototype.hasOwnProperty.call(VF_FLUG_PFADE, id); }
   function vfHubschrauber() { return vfIstLuftId(vfAutoWahl()); }
   function vfFlugzeug() { return vfIstFlugzeugId(vfAutoWahl()); }
@@ -4245,6 +4247,8 @@
     lolat70: [['rot', 'Rot / Weiß'], ['piper', 'Piper Grün'], ['brg', 'British Racing Green']],
     // v1.9.77 BESTELLT: Zakspeed Ford Capri Gr. 5 (Tiaan.Pretorius, CC BY 4.0) mit Mampe & D&W Rennlackierungen (tools/capri_livree.py).
     capri_gr5: [['mampe', 'Mampe'], ['dw', 'D&W']],
+    // v2.0.32 BESTELLT: Corvette C6.R #3 Compuware Lackierung (tools/corvettec6r_livree.py) zusaetzlich zur Basis-Lackierung.
+    corvettec6r: [['compuware', 'Compuware #3']],
     spirit300: [['GTR', 'GTR'], ['sport', 'Sport']],
     // v1.6.96: die elf Lackierungen des Archer R-9 (Namen aus Speed Dreams, die Texturen liegen
     // in auto.json unter "livree"; sie ersetzen die Karosserietextur).
@@ -4464,6 +4468,7 @@
         { v: VF_FLUG_STUNT, name: t('RC 3D-Kunstflugzeug') + ' (WIP)' },
         { v: VF_HELI_EC135, name: t('H135 Rettungsheli') + ' (WIP)' },
         { v: VF_DROHNE, name: t('FPV Renndrohne') + ' (WIP)' },
+        { v: VF_DROHNE_SIGMA, name: t('Sigma') + ' (WIP)' },
         { v: VF_FLUGZEUG, name: t('RC Flugzeug') + ' (WIP)' },
         { v: VF_HELIKOPTER, name: t('RC Stunt Copter') + ' (WIP)' },
       ];
@@ -4477,6 +4482,7 @@
       .concat(vfHeliErlaubt() ? [{ v: 'hubschrauber', name: t('RC Stunt Copter') + ' (' + t('nur Training') + ', WIP)' },
         { v: VF_HELI_EC135, name: t('H135 Rettungsheli') + ' (' + t('nur Training') + ', WIP)' },
         { v: VF_DROHNE, name: t('FPV Renndrohne') + ' (' + t('nur Training') + ', WIP)' },
+        { v: VF_DROHNE_SIGMA, name: t('Sigma') + ' (' + t('nur Training') + ', WIP)' },
         { v: VF_FLUGZEUG, name: t('RC Flugzeug') + ' (' + t('nur Training') + ', WIP)' },
         { v: VF_FLUG_P51, name: t('P-51D Mustang RC') + ' (' + t('nur Training') + ', WIP)' },
         { v: VF_FLUG_JET, name: t('RC Sport-Jet (EDF)') + ' (' + t('nur Training') + ', WIP)' },
@@ -4621,7 +4627,7 @@
     },
     flug: {
       id: 'flug', name: 'RC Flugzeuge & Helikopter', rang: 7,
-      autos: ['rcflug_p51', 'rcflug_jet', 'rcflug_stunt', 'rcflug', 'rcheli_ec135', 'rcdrohne', 'hubschrauber'],
+      autos: ['rcflug_p51', 'rcflug_jet', 'rcflug_stunt', 'rcflug', 'rcheli_ec135', 'rcdrohne', 'rcdrohne_sigma', 'hubschrauber'],
     },
   };
   const VF_AUTO_KLASSE_REIHENFOLGE = ['gt3', 'f1', 'supercar', 'classic_race', 'classic_fun', 'rally', 'flug'];
@@ -9248,32 +9254,55 @@
     // Steuer-Optionen (Optionen > VIRTUAL): Rollen/Nicken umkehrbar, Gyro richtet ohne Eingang auf.
     if (vfHubInvertRoll()) roll = -roll;
     if (vfHubInvertPitch()) pitch = -pitch;
-    const gyro = vfHubGyro();
+    const istSigma = vfIstSigmaDrohne();
     const istDr = vfIstDrohne();
-    const grav = istDr ? 18.0 * VF_HUB_SKALA : VF_HUB_GRAV;
-    const thrustMax = istDr ? 68.0 * VF_HUB_SKALA : VF_HUB_THRUST;
-    const dragK = istDr ? 0.72 : VF_HUB_DRAG;
-    const maxBank = istDr ? 1.05 : VF_HUB_BANK;
-    const angGain = istDr ? 14.5 : VF_HUB_ANG_GAIN;
+    // v2.0.32: Sigma-Drohne (faltbare Kameradrohne) ist immer selbststabilisierend, kann nicht kopfueber gehen
+    // und haelt im Schwebeflug die Hoehe (Mode 2: linker Stick hoch/runter + drehen, rechter Stick Neigung).
+    const gyro = istSigma ? true : vfHubGyro();
+    const grav = istSigma ? 14.5 * VF_HUB_SKALA : (istDr ? 18.0 * VF_HUB_SKALA : VF_HUB_GRAV);
+    const thrustMax = istSigma ? 30.0 * VF_HUB_SKALA : (istDr ? 68.0 * VF_HUB_SKALA : VF_HUB_THRUST);
+    const dragK = istSigma ? 1.45 : (istDr ? 0.72 : VF_HUB_DRAG);
+    const maxBank = istSigma ? 0.48 : (istDr ? 1.05 : VF_HUB_BANK);
+    const angGain = istSigma ? 10.5 : (istDr ? 14.5 : VF_HUB_ANG_GAIN);
     const angRate = istDr ? 6.8 : VF_HUB_ANG_RATE;
-    const yawMax = istDr ? 260 : VF_HUB_YAW;
-    const crashVz = istDr ? 10.5 * VF_HUB_SKALA : VF_HUB_CRASH_VZ;
-    const crashVh = istDr ? 17.0 * VF_HUB_SKALA : VF_HUB_CRASH_VH;
+    const yawMax = istSigma ? 145 : (istDr ? 260 : VF_HUB_YAW);
+    const crashVz = istSigma ? 14.0 * VF_HUB_SKALA : (istDr ? 10.5 * VF_HUB_SKALA : VF_HUB_CRASH_VZ);
+    const crashVh = istSigma ? 19.0 * VF_HUB_SKALA : (istDr ? 17.0 * VF_HUB_SKALA : VF_HUB_CRASH_VH);
     const hoverPt = grav / thrustMax;
     const F = VF.flug || (VF.flug = { vz: 0, vx: 0, vy: 0, rpm: 0, collective: 0, yawRate: 0, angPitch: 0, angRoll: 0 });
     const inLuft = (VF.z || 0) > 0.0001;
 
-    // --- Collective & Drehzahl (wie im Vorbild): Mitte = leichtes Schweben, hoch = steigen, runter = sinken.
-    // Am Boden ohne Eingang bleibt der Rotor aus, so startet der Copter aus dem Stand.
+    // --- Collective & Drehzahl: Mitte = Schweben, hoch = steigen, runter = sinken (Sigma mit Hoehenhalter).
     let zielColl = hoverPt + coll * (coll >= 0 ? (1 - hoverPt) : hoverPt);
-    if (!inLuft && coll <= 0.05) zielColl = 0;
-    zielColl = Math.max(0, Math.min(1, zielColl));
-    F.collective = (F.collective || 0) + (zielColl - (F.collective || 0)) * Math.min(1, dt * (istDr ? 24 : 9));
-    const zielRpm = istDr
-      ? ((inLuft || F.collective > 0.04) ? Math.max(0.26, Math.min(1.22, 0.26 + F.collective * 0.94)) : 0)
-      : (F.collective > 0.04 ? Math.max(0.48, Math.min(1.15, 0.55 + F.collective * 0.55)) : 0);
-    const spool = istDr ? (zielRpm > (F.rpm || 0) ? 22 : 16) : (zielRpm > (F.rpm || 0) ? 2.8 : 1.4);
-    F.rpm = (F.rpm || 0) + (zielRpm - (F.rpm || 0)) * Math.min(1, dt * spool);
+    let zielRpm;
+    if (istSigma) {
+      if (!inLuft && coll <= 0.06) {
+        zielColl = 0;
+        zielRpm = 0;
+      } else if (!inLuft) {
+        zielRpm = Math.max(0.82, Math.min(1.05, 0.80 + coll * 0.25));
+        zielColl = Math.min(1.0, (grav / (zielRpm * thrustMax)) + coll * 0.36);
+      } else {
+        const uyEst = Math.max(0.76, Math.cos(VF.pitch || 0) * Math.cos(VF.roll || 0));
+        const rpmAkt = Math.max(0.60, F.rpm || 0.85);
+        const vzZiel = Math.abs(coll) < 0.06 ? 0 : coll * 7.5 * VF_HUB_SKALA;
+        const collSchweb = (grav / (rpmAkt * thrustMax)) / uyEst;
+        zielColl = Math.max(0.12, Math.min(1.0, collSchweb + (vzZiel - (F.vz || 0)) * (0.048 / VF_HUB_SKALA)));
+        zielRpm = Math.max(0.62, Math.min(1.05, 0.82 + Math.max(0, coll) * 0.20 + Math.hypot(pitch, roll) * 0.06));
+      }
+      F.collective = (F.collective || 0) + (zielColl - (F.collective || 0)) * Math.min(1, dt * 18);
+      const spoolS = zielRpm > (F.rpm || 0) ? 18 : 12;
+      F.rpm = (F.rpm || 0) + (zielRpm - (F.rpm || 0)) * Math.min(1, dt * spoolS);
+    } else {
+      if (!inLuft && coll <= 0.05) zielColl = 0;
+      zielColl = Math.max(0, Math.min(1, zielColl));
+      F.collective = (F.collective || 0) + (zielColl - (F.collective || 0)) * Math.min(1, dt * (istDr ? 24 : 9));
+      zielRpm = istDr
+        ? ((inLuft || F.collective > 0.04) ? Math.max(0.26, Math.min(1.22, 0.26 + F.collective * 0.94)) : 0)
+        : (F.collective > 0.04 ? Math.max(0.48, Math.min(1.15, 0.55 + F.collective * 0.55)) : 0);
+      const spool = istDr ? (zielRpm > (F.rpm || 0) ? 22 : 16) : (zielRpm > (F.rpm || 0) ? 2.8 : 1.4);
+      F.rpm = (F.rpm || 0) + (zielRpm - (F.rpm || 0)) * Math.min(1, dt * spool);
+    }
 
     // --- Lage: Gyro haelt die Schraeglage am Stick (begrenzt); ohne Gyro ist der Stick eine Drehrate.
     const zielPitch = Math.max(-maxBank, Math.min(maxBank, pitch * maxBank));
@@ -9299,6 +9328,11 @@
       F.angRoll = (F.angRoll || 0) + (roll * angRate + pendRoll - (F.angRoll || 0)) * Math.min(1, dt * rateK);
       VF.pitch = (VF.pitch || 0) + F.angPitch * dt;
       VF.roll = (VF.roll || 0) + F.angRoll * dt;
+    }
+    if (istSigma) {
+      VF.pitch = Math.max(-maxBank, Math.min(maxBank, VF.pitch || 0));
+      VF.roll = Math.max(-maxBank, Math.min(maxBank, VF.roll || 0));
+      F.angPitch = 0; F.angRoll = 0;
     }
     // Am Boden steht er flach auf den Kufen.
     if (!inLuft) {
@@ -11890,7 +11924,10 @@
       const tz = vfTz();   // v1.7.95: Staub (p.farbe) ueber die Sonnenfarbe eingefaerbt
       for (const p of VF.rauch) {
         const u = p.t / p.leben, s = p.s0 + (p.s1 - p.s0) * Math.sqrt(u);
-        gl.uniform1f(L.alf, p.a0 * (1 - u) * Math.min(1, u * 8) * vfRallyeStaubSicht(p, auge));
+        const ckVis = typeof vfRauchCockpitSicht === 'function' ? vfRauchCockpitSicht(p, s, auge) : 1;
+        const alf = p.a0 * (1 - u) * Math.min(1, u * 8) * vfRallyeStaubSicht(p, auge) * ckVis;
+        if (alf <= 0.002) continue;
+        gl.uniform1f(L.alf, alf);
         if (p.farbe) gl.uniform3f(L.sonne, tz.sonne[0] * p.farbe[0] * 1.3, tz.sonne[1] * p.farbe[1] * 1.3, tz.sonne[2] * p.farbe[2] * 1.3);
         zeichne(VF.rauchPuffer, vfKette(vfT(p.x, p.y, p.z), vfRy(p.dreh + u), vfS(s, s * (p.staub ? 0.6 : 0.8), s)));
         if (p.farbe) gl.uniform3f(L.sonne, tz.sonne[0], tz.sonne[1], tz.sonne[2]);
@@ -13668,7 +13705,10 @@
   // mit dem Sturz der Aufhaengung (fe.sturz4, + = oben nach innen), gekippt um den Punkt, auf dem es steht. nr: 0 VL, 1 VR, 2 HL, 3 HR.
   function vfRadOrt(x, y, z, fe, nr) {
     if (!fe || !fe.rad4) return vfT(x, y, z);
-    return vfKette(vfT(x, fe.rad4[nr], z), vfRz((nr & 1 ? -1 : 1) * fe.sturz4[nr]), vfT(0, y, 0));
+    const sturz = (nr & 1 ? -1 : 1) * (fe.sturz4 ? fe.sturz4[nr] : 0);
+    const th = fe.radTh || 0, ph = fe.radPh || 0;
+    if (!th && !ph) return vfKette(vfT(x, fe.rad4[nr], z), vfRz(sturz), vfT(0, y, 0));
+    return vfKette(vfT(x, fe.rad4[nr], z), vfRx(th), vfRz(ph + sturz), vfT(0, y, 0));
   }
   // Ein Modell an einer Stelle zeichnen. Wird fuer das Spielerauto und fuer jeden NPC benutzt:
   // M ist das gebaute Modell (vfModellBauen), T das Texturprogramm, fe der Federungszustand.
@@ -16738,7 +16778,7 @@
       skVirtuellFahrtEnde({ key, name: vfZeitName(), runden: lauf.runden, fahrgefuehl: vfFahrgefuehlId(),
         auto: VF.hubschrauber
           ? (VF.flieger ? ({ [VF_FLUG_P51]: t('P-51D Mustang RC'), [VF_FLUG_JET]: t('RC Sport-Jet (EDF)'), [VF_FLUG_STUNT]: t('RC 3D-Kunstflugzeug') }[vfAutoWahl()] || t('RC Flugzeug'))
-            : (vfAutoWahl() === VF_DROHNE ? t('FPV Renndrohne') : (vfAutoWahl() === VF_HELI_EC135 ? t('H135 Rettungsheli') : t('RC Stunt Copter'))))
+            : (vfAutoWahl() === VF_DROHNE_SIGMA ? t('Sigma') : (vfAutoWahl() === VF_DROHNE ? t('FPV Renndrohne') : (vfAutoWahl() === VF_HELI_EC135 ? t('H135 Rettungsheli') : t('RC Stunt Copter')))))
           : vfAutoName(vfAutoWahl()), minMs });
     } catch (e) { if (typeof log === 'function') log('Virtuelle Streckenzeiten: ' + e.message, 'warn'); }
   }
@@ -16776,6 +16816,7 @@
     VF.tempoFaktor = 1;   // v1.8.261: nach echten 1:1-Strecken sauber auf Standard-Wegfaktor zuruecksetzen
     rennPauseBeenden();
     if (VF.hubschrauber) vfHubTon.ausblenden();
+    VF.hubschrauber = false; VF.flieger = false; VF.heliModell = false;
     vfRcTon.aus(); vfFlugTon.aus();   // v1.7.6
     vfNpcStimmenAus();   // v1.7.10
     vfSplitEnde();   // v1.7.24

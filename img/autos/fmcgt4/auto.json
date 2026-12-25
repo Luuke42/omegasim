@@ -525,7 +525,10 @@
   "DRIVER001_s_1",
   "DRIVER002_s_0",
   "DRIVER003_s_1",
-  "DRIVERHAND_s_1"
+  "DRIVERHAND_s_1",
+  "GEARSTICK_s_2",
+  "CHAIRS_s_1",
+  "RVMIRROR_s_2"
  ],
  "vr_eye": [
   0.41,

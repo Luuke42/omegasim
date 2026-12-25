@@ -494,5 +494,31 @@
   "vor": 1.2,
   "hoch": 1.01
  },
- "haubeLod": "haube"
+ "haubeLod": "haube",
+ "cockpitAusblenden": [
+  "INNERBODY_s_0",
+  "BACKMIRROR_s_3",
+  "TURNSIGNAL_s_0",
+  "GUAGES_s_4",
+  "PEDALBASE_s_0",
+  "BEZZLES_s_3",
+  "SEATS01_s_6",
+  "PEDALS_s_3",
+  "HOUSINGS_s_5",
+  "SHIFTER_s_0",
+  "SEATS02_s_1",
+  "POST_s_0",
+  "HEADLINER_s_2",
+  "KNOBS01_s_1",
+  "PARKINGBRAKE_s_0",
+  "RADIO_s_0",
+  "KNOBS02_s_13",
+  "HANDLES_s_1",
+  "DIAL_s_0"
+ ],
+ "vr_eye": [
+  0.36,
+  0.75,
+  -0.025
+ ]
 }

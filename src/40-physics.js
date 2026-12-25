@@ -146,16 +146,64 @@
   }
   // v1.5.101 (H1): S-Kurve fuer den Lenkwunsch. Gedaempfte Feder zweiter Ordnung (kritisch, omega LC_S_OMEGA) in
   // festen 2-ms-Schritten: der Einschlag laeuft weich an, schnell durch und weich aus, ohne Ueberschwingen.
+  // v2.0.32: optionales omega fuer schnelleres Rueckstellen/Gegenlenken in LibreCorsa (Vorgabe bleibt LC_S_OMEGA).
   const LC_S_OMEGA = 26;
-  function lcSKurve(st, ziel, dt) {
+  function lcSKurve(st, ziel, dt, omega) {
     if (st.lcS === undefined) { st.lcS = ziel; st.lcV = 0; }
-    const n = Math.max(1, Math.ceil(dt / 0.002)), h = dt / n, w = LC_S_OMEGA;
+    const w = omega > 0 ? omega : LC_S_OMEGA;
+    const n = Math.max(1, Math.ceil(dt / 0.002)), h = dt / n;
     for (let i = 0; i < n; i++) {
       st.lcV += (w * w * (ziel - st.lcS) - 2 * w * st.lcV) * h;
       st.lcS += st.lcV * h;
     }
     st.lcS = Math.max(-1, Math.min(1, st.lcS));
     return st.lcS;
+  }
+  // v2.0.32: ACC / Pirelli-DHE Verbundschlupf-Reifenkurve & Regler-Tabellen fuer Echt-Auto LibreCorsa
+  // (angelehnt an 60d5-librecorsa.js). Wirken ausschliesslich bei cfg.gran && cfg.granArt === 'librecorsa'.
+  const LC_LP_C = 1.65, LC_LP_B = Math.tan(Math.PI / (2 * 1.65));
+  const LC_LP_ABS = [0, 1.62, 1.44, 1.28, 1.14, 1.01, 0.90, 0.80, 0.70, 0.61, 0.53];
+  const LC_LP_TC  = [0, 1.70, 1.46, 1.26, 1.09, 0.95, 0.84, 0.74, 0.65, 0.56, 0.48];
+  function lcLpKurve(rho, ab, w) {
+    if (!(rho > 0)) return 0;
+    if (rho <= 1) return Math.sin(LC_LP_C * Math.atan(LC_LP_B * rho));
+    const x = (rho - 1) * (rho - 1);
+    return Math.max(0.25, 1 - ab * x / (x + w));
+  }
+  // GT3-Reifenfenster (74..92 °C um optC - 2 = 83 °C): kalt berechenbarer Schlupf, im Fenster starker Biss, ueberhitzt Fading.
+  function lcTempGriff(T, optC) {
+    const opt = (Number.isFinite(optC) ? optC : 85) - 2;
+    const lo = opt - 9, hi = opt + 9;
+    if (T < lo) return Math.max(0.76, 1 - 0.0044 * (lo - T));
+    if (T <= hi) { const d = (T - opt) / 8.5; return 1 + 0.045 * Math.exp(-d * d); }
+    return Math.max(0.76, 1 - 0.0068 * (T - hi));
+  }
+  function lcAbsStufeLies(cfg, st) {
+    if (st && typeof st.lcAbsStufe === 'number' && Number.isFinite(st.lcAbsStufe) && st.lcAbsStufe >= 0) {
+      return Math.max(0, Math.min(10, Math.round(st.lcAbsStufe)));
+    }
+    const sa = st ? st.setupAbs : -1;
+    if (typeof sa === 'number' && Number.isFinite(sa) && sa >= 0) {
+      if (sa === 0) return 0;
+      if (sa < 1) return Math.max(1, Math.min(10, Math.round((sa / 0.85) * 10)));
+      return Math.max(1, Math.min(10, Math.round(sa)));
+    }
+    const c = cfg ? cfg.lcAbsStufe : undefined;
+    if (typeof c === 'number' && Number.isFinite(c) && c >= 0) return Math.max(0, Math.min(10, Math.round(c)));
+    return (cfg && cfg.granAbs > 0) ? Math.max(1, Math.min(10, Math.round((cfg.granAbs / 0.85) * 10))) : 0;
+  }
+  function lcTcStufeLies(cfg, st) {
+    if (st && typeof st.lcTcStufe === 'number' && Number.isFinite(st.lcTcStufe) && st.lcTcStufe >= 0) {
+      return Math.max(0, Math.min(10, Math.round(st.lcTcStufe)));
+    }
+    const stc = st ? st.setupTc : 0;
+    if (typeof stc === 'number' && Number.isFinite(stc) && stc > 0) {
+      if (stc <= 1) return Math.max(1, Math.min(10, Math.round(stc * 10)));
+      return Math.max(1, Math.min(10, Math.round(stc)));
+    }
+    const c = cfg ? cfg.lcTcStufe : undefined;
+    if (typeof c === 'number' && Number.isFinite(c) && c >= 0) return Math.max(0, Math.min(10, Math.round(c)));
+    return 5;
   }
   // v1.1.3: stetige Lenkabschwaechung unter Gas fuer Pacejka (siehe config pacGasMax). g ist die
   // Laengsausnutzung (0..1); der Regler throttleSteerRelief skaliert: 75 % = Vorgabe, 0 % = vierfach,
@@ -623,6 +671,13 @@
         granAbs: 0,              // ABS-Gefuehl: so viel Einschlag bleibt beim Bremsen am Limit mindestens
         granTempEinfluss: 1,     // wie stark der Reifenzustand (tyreGrip) auf die Haftgrenze wirkt
         granTempOpt: 0,          // Griff-Zuschlag im warmen Fenster um tyreOptimalC (Glocke, +-12 Grad)
+        // v2.0.32: Stellschrauben fuer Echt-Auto LibreCorsa GT3 (ACC-Niveau; nur bei granArt === 'librecorsa').
+        lcAbsStufe: 5,           // Schlupf-ABS-Stufe 0..10 (0 = aus / echtes Blockieren, Vorgabe 5)
+        lcTcStufe: 5,            // Elektronische Schlupf-TC 0..10 (0 = aus, Vorgabe 5)
+        lcNickAeroV: 0.16,       // Nick-Aero-Balance vorn (+ Abtrieb beim Eintauchen)
+        lcNickAeroH: 0.08,       // Nick-Aero-Balance hinten (+ Abtrieb unter Zug)
+        lcSperrZug: 0.40,        // Lamellensperre Zug (Antrieb)
+        lcSperrSchub: 0.30,      // Lamellensperre Schub (Ausrollen/Lupfen)
 
         // ---- Longitudinal weight transfer ----
         // Under braking the mass pitches onto the front axle, under power onto the rear.
@@ -1069,6 +1124,10 @@
         shiftLeft: 0,
         absActive: false,
         lastAbsRumble: 0,
+        // v2.0.32: Echt-Auto LibreCorsa Live-Zustand (Nick-Aero, 14-Hz-ABS, Lockup, 23-Hz-TC, Lamellensperre, Nachlauf).
+        lcNick: 0, lcAbsAn: 0, lcAbsPh: 0, lcAbsDruck: 1, lcRadBlock: 0,
+        lcTcAn: 0, lcTcCut: 0, lcTcI: 0, lcTcPh: 0,
+        lcDiff: 0, lcCaster: 0, lcBremsF: 1, lcVortrieb: 1, lcAbsLvl: 5, lcTcLvl: 5,
       };
       this.outputs = { motorPWM: 0, servoAngle: 0, lights: { head: false, brake: false } };
       this.rebuildGearModel(); // must run BEFORE calibrateAccel — it needs rpmScale
@@ -1237,6 +1296,7 @@
     //     (granHeck), und HALTEN nur mit Schalter (v1.1.25 BESTELLT: kein Weiterlenken ohne Stick).
     //   - pacLeistung (Rumble "rutschen") stand bei jedem Uebersteuern auf true, auch ohne Gas.
     granStep(dt, inputs) {
+      if (this.config.granArt === 'librecorsa') { this.libreCorsaStep(dt, inputs); return; }
       const st = this.state, cfg = this.config;
       const gas = inputs ? Math.max(0, inputs.throttle || 0) : 0;
       const bremse = inputs ? Math.max(0, inputs.brake || 0) : 0;
@@ -1399,6 +1459,266 @@
       // der vorigen Kurve das Auto weiter, wenn man nur Gas gibt - der gemeldete Drift.
       if (Math.abs(gierAufbau) > 0 && Math.abs(roh) > 0.02 && uV < 0.9 && uH < 0.9) {
         servo += gierAufbau * cfg.granYawFeed * Math.max(0, 1 - Math.max(0, (uV - 0.7) / 0.2));
+      }
+      this.outputs.servoAngle = Math.max(-1, Math.min(1, servo));
+    }
+
+    // ---- LIBRECORSA GT3 ECHT-AUTO (v2.0.32): ACC-Niveau nach 60d5-librecorsa.js ---------
+    // Verbundschlupf-Reifenkurve (C = 1,65, abV = 0,32 / abH = 0,20), dynamische Nick-Aero-
+    // Balance (Trail-Braking-Biss), Lamellensperre (Zug/Schub), 14-Hz-Schlupf-ABS (0..10,
+    // bei 0 echtes Vorderrad-Blockieren), 23-Hz-Schlupf-TC (0..10), GT3-Temperaturfenster
+    // (74..92 °C) und schneller Nachlauf-Gegenlenk-Assistent — bei pacejkaUebersteuern = false
+    // strikt ohne eigenstaendiges Weiterlenken.
+    libreCorsaStep(dt, inputs) {
+      const st = this.state, cfg = this.config;
+      const safeDt = Math.max(0.001, Math.min(0.25, Number.isFinite(dt) ? dt : 0.045));
+      const gas = inputs ? Math.max(0, Math.min(1, inputs.throttle || 0)) : 0;
+      const bremse = inputs ? Math.max(0, Math.min(1, inputs.brake || 0)) : 0;
+      const roh = inputs ? Math.max(-1, Math.min(1, inputs.steering === undefined ? 0 : inputs.steering)) : 0;
+      const vMax = Math.max(0.1, cfg.topSpeedKmh || 4);
+      const kmhAnteil = Math.max(0, Math.min(1.5, Math.abs(st.speedKmh || 0) / vMax));
+      const kmhEcht = Math.abs(st.speedKmh || 0) * REAL_SCALE;
+      const tempo = kmhAnteil * kmhAnteil;
+      const absLvl = lcAbsStufeLies(cfg, st);
+      const tcLvl = lcTcStufeLies(cfg, st);
+      st.lcAbsLvl = absLvl;
+      st.lcTcLvl = tcLvl;
+
+      // 1) Tempoabhaengige Lenkung & schnelle Selbstzentrierung (Nachlauf)
+      const tempoF = 1 / (1 + (cfg.granLenkTempo || 0) * tempo);
+      if (st.granZentr === undefined) st.granZentr = 1;
+      if (Math.abs(roh) < 0.02 && cfg.granZentrier > 0) {
+        st.granZentr *= Math.exp(-cfg.granZentrier * 78 * (0.55 + 0.55 * kmhAnteil) * safeDt);
+      } else {
+        st.granZentr = 1;
+      }
+      const lenkF = tempoF * st.granZentr;
+      const lenk = (st.dampedSteering || 0) * lenkF;
+
+      // 2) Dynamische Nick-Lage & Nick-Aero-Balance (Trail-Braking-Biss vs. Vollgas-Traktion)
+      const lf = Math.max(0.08, Math.min(0.92, st.loadFront === undefined ? cfg.loadFrontStatic : st.loadFront));
+      const loadDiff = (lf - cfg.loadFrontStatic) / Math.max(0.05, cfg.transferK || 0.3);
+      const gAnteil = Number.isFinite(st.gLong) ? -Math.max(-1, Math.min(1, st.gLong)) : 0;
+      const nickRoh = Math.max(-1, Math.min(1, 0.72 * loadDiff + 0.28 * gAnteil));
+      st.lcNick = (st.lcNick || 0) + (nickRoh - (st.lcNick || 0)) * (1 - Math.exp(-safeDt / 0.075));
+      const nick = Math.max(-1, Math.min(1, st.lcNick));
+      const nickAeroV = 1 + Math.max(-0.10, Math.min(0.16, nick * (cfg.lcNickAeroV === undefined ? 0.16 : cfg.lcNickAeroV)));
+      const nickAeroH = 1 + Math.max(-0.08, Math.min(0.08, -nick * (cfg.lcNickAeroH === undefined ? 0.08 : cfg.lcNickAeroH)));
+      const setupAero = st.setupAero || 0;
+      const aeroV = (1 + (cfg.granAeroK || 0) * tempo * nickAeroV) * (1 + 0.65 * setupAero * tempo);
+      const aeroH = (1 + (cfg.granAeroK || 0) * tempo * nickAeroH) * (1 + 1.15 * setupAero * tempo);
+
+      // 3) Dynamische Gierregelung (Einspurmodell als Stellglied fuer praezises GT3-Einlenken)
+      const v = kmhEcht / 3.6;
+      let rZiel = 0, gierAufbau = 0;
+      if (v > 2) {
+        const L = cfg.wheelbaseM, m = cfg.vehicleMassKg, p = cfg.stiffnessLoadExp;
+        const Cv = cfg.corneringStiffness * Math.pow(cfg.loadFrontStatic, p);
+        const Ch = cfg.corneringStiffness * Math.pow(1 - cfg.loadFrontStatic, p);
+        const kU = (m * cfg.loadFrontStatic) / Cv - (m * (1 - cfg.loadFrontStatic)) / Ch;
+        const delta = lenk * STEER_MAX_DEG * Math.PI / 180;
+        rZiel = delta * v / Math.max(1e-6, L + kU * v * v);
+        if (st.granYaw === undefined) st.granYaw = 0;
+        st.granYaw = st.granYaw + (rZiel - st.granYaw) * Math.min(1, safeDt / Math.max(0.02, cfg.granYawTau || 0.21));
+        gierAufbau = Math.max(-0.3, Math.min(0.3, (rZiel - st.granYaw) / Math.max(0.1, Math.abs(rZiel))));
+      } else {
+        st.granYaw = 0;
+      }
+
+      // 4) Grundgriff je Achse (GT3-Reifenfenster aus st.tyreGrip + Nick-Aero + Lastempfindlichkeit)
+      const tg = st.tyreGrip === undefined ? 1 : st.tyreGrip;
+      const reifen = Math.max(0.35, 1 + (cfg.granTempEinfluss === undefined ? 1 : cfg.granTempEinfluss) * (tg - 1));
+      const luftDreck = Math.max(0.35, 1 - (cfg.dirtyAirMax || 0) * Math.max(0, Math.min(2, cfg.dirtyAirEffect || 0)) * Math.max(0, Math.min(1, st.dirtyAir || 0)));
+      const basisGrip = Math.max(0.22, reifen * Math.max(0.25, cfg.gripScale || 1)) * (cfg.granGripPlus || 1);
+      const gripV = Math.max(0.22, basisGrip * aeroV * luftDreck);
+      const gripH = Math.max(0.22, basisGrip * aeroH * (1 - 0.3 * (1 - luftDreck)));
+
+      // Mechanische Achslast-Kopplung mit degressiver Reifen-Lastempfindlichkeit (wie 60d5-librecorsa.js, last = 0.13)
+      const vorn = Math.max(cfg.granVornMin || 0.54, Math.min(1.06, cfg.loadFrontStatic / lf));
+      const hinten = Math.max(0.58, Math.min(cfg.granHintenMax || 1.85, (1 - cfg.loadFrontStatic) / Math.max(0.08, 1 - lf)));
+      const kLast = cfg.granLastEmpf || 0.13;
+      const lastF = 1 / Math.max(0.55, 1 - kLast * (1 / vorn - 1));
+      const lastH = 1 / Math.max(0.55, 1 - kLast * (1 / hinten - 1));
+
+      // Querbedarf je Achse (normiert auf den Reifenscheitel = 1)
+      const quer = Math.abs(lenk) * kmhAnteil * cfg.corneringLoad / Math.max(0.1, cfg.pacejkaGrenze || 0.7);
+      const ryV = quer * vorn / gripV * lastF;
+      const ryH = quer * hinten / gripH / Math.max(0.5, cfg.granHeckReserve || cfg.pacejkaHeckReserve || 1.16) * lastH;
+
+      // 5) 14-Hz-Schlupf-ABS (Stufe 0..10) + echtes Vorderrad-Blockieren bei ABS = 0
+      const bias = st.setupBias > 0 ? st.setupBias : (cfg.brakeBias || 0.62);
+      const bEff = bremse * (1 - (st.brakeFade || 0)) * (1 - (st.brakeKalt || 0)) * (st.setupBremsF || 1);
+      const vBrems = Math.max(0, Math.min(1, (kmhEcht - 8) / 35));
+      const rxVRoh = bEff * vBrems * (bias / 0.62) * 1.56 / Math.max(0.32, gripV);
+      let absDruck = st.lcAbsDruck === undefined ? 1 : st.lcAbsDruck;
+      let absHit = 0, blockZiel = 0;
+      if (bremse > 0.03 && vBrems > 0.05) {
+        if (absLvl > 0) {
+          const zielAbs = LC_LP_ABS[absLvl] * Math.sqrt(Math.max(0.24, 1 - (0.18 + 0.045 * absLvl) * Math.min(1.2, ryV * ryV)));
+          const xAbs = rxVRoh / Math.max(0.15, zielAbs);
+          if (xAbs > 1.06) {
+            absDruck = Math.max(0.28, Math.min(absDruck, 1 / xAbs + 0.04) - safeDt * (1.8 + 4.5 * Math.min(1.2, xAbs - 1.06)));
+            absHit = Math.min(1, 0.45 + 0.65 * Math.min(1, xAbs - 1.0));
+          } else if (xAbs < 0.92) {
+            absDruck = Math.min(1, absDruck + safeDt * 4.5);
+          }
+          blockZiel = Math.max(0, (rxVRoh * absDruck - 1.38) * 0.4);
+        } else {
+          absDruck = Math.min(1, absDruck + safeDt * 12);
+          const rhoVRoh = Math.hypot(rxVRoh, ryV);
+          if (rhoVRoh > 1.02 && bEff > 0.35) {
+            blockZiel = Math.min(1, Math.max(0, (rhoVRoh - 1.02) / 0.42) * Math.min(1, bEff * 1.2));
+          }
+        }
+      } else {
+        absDruck = Math.min(1, absDruck + safeDt * 10);
+      }
+      st.lcAbsDruck = absDruck;
+      const aAbs = 1 - Math.exp(-safeDt / (absHit > (st.lcAbsAn || 0) ? 0.025 : 0.085));
+      st.lcAbsAn = (st.lcAbsAn || 0) + (absHit - (st.lcAbsAn || 0)) * aAbs;
+      if (st.lcAbsAn < 0.01 && absHit === 0) st.lcAbsAn = 0;
+      st.lcAbsPh = st.lcAbsAn > 0.04 ? (((st.lcAbsPh || 0) + safeDt * 14) % 1) : 0;
+      const aBlk = 1 - Math.exp(-safeDt / (blockZiel > (st.lcRadBlock || 0) ? 0.055 : 0.040));
+      st.lcRadBlock = (st.lcRadBlock || 0) + (blockZiel - (st.lcRadBlock || 0)) * aBlk;
+      if (st.lcRadBlock < 0.01 && blockZiel === 0) st.lcRadBlock = 0;
+      st.absActive = absLvl > 0 && st.lcAbsAn > 0.08;
+      if (st.absActive) {
+        const now = Date.now();
+        if (now - st.lastAbsRumble > 72) {
+          st.lastAbsRumble = now;
+          this.ruck(0.16 + 0.14 * st.lcAbsAn, 0.08, 55, 'abs');
+        }
+      }
+      st.lcBremsF = absLvl > 0
+        ? Math.max(0.88, Math.min(1, 1 - 0.008 * Math.max(0, absLvl - 4) * (st.lcAbsAn > 0.08 ? 1 : 0.3)))
+        : Math.max(0.84, 1 - 0.16 * st.lcRadBlock);
+
+      // 6) Lamellensperre (Zug/Schub) & 23-Hz-Schlupf-Traktionskontrolle (TC 0..10)
+      const sperrZug = cfg.lcSperrZug === undefined ? 0.40 : cfg.lcSperrZug;
+      const schubBasis = cfg.lcSperrSchub === undefined ? 0.30 : cfg.lcSperrSchub;
+      const sperrSchub = Math.max(0.14, Math.min(0.45, schubBasis + (cfg.loadFrontStatic - 0.468) * 1.1));
+      const diffZiel = gas > 0.08
+        ? sperrZug * gas * Math.min(1, Math.abs(lenk) * 1.5 + 0.2)
+        : (bremse > 0.04 || kmhAnteil > 0.06 ? -sperrSchub * Math.min(1, (bremse + 0.35) * (Math.abs(lenk) * 1.3 + 0.25)) : 0);
+      st.lcDiff = (st.lcDiff || 0) + (diffZiel - (st.lcDiff || 0)) * (1 - Math.exp(-safeDt / 0.06));
+      const gIdx = st.driveMode === 'reverse' ? -1 : st.currentGear;
+      const gRatio = this.gearRatio(gIdx) / Math.max(0.2, cfg.ratioRef || 0.88);
+      const gangF = Math.min(1.65, 0.55 + 0.28 * gRatio);
+      const lsdTraktion = 1 + 0.08 * Math.max(0, st.lcDiff);
+      // Kurven-Entlastung des inneren Hinterrads (wie 60d5-librecorsa.js): am Kurvenausgang dreht das innere Rad
+      // unter Vollgas frueher durch als auf der Geraden; die Zug-Sperre mildert diesen Effekt teilweise.
+      const kurvenLast = 1 + 0.68 * Math.min(1.2, quer) * (1 - 0.30 * Math.max(0, st.lcDiff));
+      const rxHDriveRoh = (gas > 0.04 && st.driveMode !== 'neutral' && !st.isShifting)
+        ? gas * 0.78 * gangF * kurvenLast / Math.max(0.32, gripH * lsdTraktion) : 0;
+      const rxHBrems = bEff * vBrems * ((1 - bias) / 0.38) * 0.86 / Math.max(0.32, gripH);
+      let tcCut = st.lcTcCut || 0;
+      if (tcLvl > 0 && gas > 0.05 && st.driveMode === 'forward' && !st.isShifting) {
+        // Geschlossener ACC-Schlupfregler: vergleicht den tatsaechlichen Schlupf nach TC-Cut mit dem Zielschlupf,
+        // damit jede Stufe 1..10 sauber abgestuft regelt statt am Anschlag zu kleben.
+        const ryTc = Math.min(1.25, Math.max(ryH, 0.72 * quer));
+        const zielTc = LC_LP_TC[tcLvl] * Math.sqrt(Math.max(0.08, 1 - Math.min(1.30, 0.36 + 0.14 * tcLvl) * ryTc * ryTc));
+        const rxHDriveIst = rxHDriveRoh * (1 - 0.82 * tcCut);
+        const eTc = rxHDriveIst / Math.max(0.12, zielTc) - 1;
+        st.lcTcI = Math.max(0, Math.min(0.84, (st.lcTcI || 0) + (eTc > 0 ? Math.min(eTc, 1.5) * 3.0 : Math.max(eTc, -1) * 2.6) * safeDt));
+        const pTerm = Math.max(-0.20, Math.min(0.42, eTc * 0.32 * Math.min(1, zielTc)));
+        const cutZiel = Math.max(0, Math.min(0.85, st.lcTcI + pTerm));
+        tcCut += (cutZiel - tcCut) * (1 - Math.exp(-safeDt / 0.032));
+      } else {
+        st.lcTcI = Math.max(0, (st.lcTcI || 0) - 4.0 * safeDt);
+        tcCut += (0 - tcCut) * (1 - Math.exp(-safeDt / 0.035));
+      }
+      if (tcCut < 0.005) tcCut = 0;
+      st.lcTcCut = tcCut;
+      st.lcTcAn = (tcLvl > 0 && gas > 0.05 && tcCut > 0.03) ? Math.min(1, tcCut) : 0;
+      st.lcTcPh = st.lcTcAn > 0.03 ? (((st.lcTcPh || 0) + safeDt * 23) % 1) : 0;
+      const rxV = rxVRoh * absDruck;
+      const rxHDrive = rxHDriveRoh * (1 - 0.82 * tcCut);
+      const rxH = Math.max(rxHDrive, rxHBrems);
+      const spinVerlust = tcLvl === 0 && rxHDriveRoh > 1.02 ? 0.22 * Math.min(1, (rxHDriveRoh - 1.02) / 0.8) : 0;
+      st.lcVortrieb = Math.max(0.45, Math.min(1.03, (1 - 0.38 * tcCut - spinVerlust) * (1 + 0.025 * Math.max(0, st.lcDiff))));
+
+      // 7) ACC / Pirelli-DHE Verbundschlupf-Reifenkurve (Reibellipse)
+      const rhoV = Math.hypot(rxV, ryV);
+      let rhoH = Math.hypot(rxH, ryH);
+      const heck = !!cfg.pacejkaUebersteuern || cfg.granHeck > 0 || cfg.zevOel > 0;
+      const leistung = heck && gas > 0.4;
+      if (leistung) {
+        const x = Math.min(1, (gas - 0.4) / 0.6);
+        const tcDampf = tcLvl > 0 ? Math.max(0.08, 1 - 0.78 * tcCut - 0.05 * tcLvl) : 1;
+        rhoH *= 1 + cfg.pacejkaLeistung * 0.72 * x * x * (3 - 2 * x) * tcDampf;
+      }
+      st.pacNutzV = rhoV;
+      st.pacNutzH = rhoH;
+
+      const wirkV = (u) => (u <= 1 ? 1 : lcLpKurve(u, 0.32, 2.6) / u);
+      const wirkH = (u) => (u <= 1 ? 1 : lcLpKurve(u, 0.20, 5.0) / u);
+      const lcHilfe = cfg.lenkHilfe !== false;
+      const basisU = (lcHilfe && rhoV > 1 && st.lcRadBlock < 0.15) ? (1 / rhoV) : wirkV(rhoV);
+      let zielU = basisU * pacGasFaktor(cfg, st.longUse);
+      if (absLvl > 0 && bremse > 0.05) {
+        const absFloor = Math.min(0.95, 0.50 + 0.045 * absLvl);
+        zielU = Math.max(zielU, absFloor * Math.min(1, 0.85 + 0.15 * basisU));
+      } else if (st.lcRadBlock > 0.02) {
+        zielU *= Math.max(0.32, 1 - 0.62 * st.lcRadBlock);
+      }
+      st.pacUnter += (zielU - st.pacUnter) * (1 - Math.exp(-safeDt / 0.075));
+
+      // 8) Hinterachse, progressives Abfangen & schneller selbstausrichtender Nachlauf-Gegenlenk
+      let zielO = 0;
+      const richtung = Math.sign(lenk);
+      const gegen = !!(st.pacRichtung && richtung && richtung !== st.pacRichtung)
+        || (lcHilfe && !!st.pacRichtung && Math.abs(roh) < 0.10);
+      if (heck && rhoH > 1 && rhoH > rhoV * 0.94) {
+        if (!st.pacRichtung && richtung) st.pacRichtung = richtung;
+        if (!gegen) zielO = Math.min(cfg.pacejkaUeberMax, (1 - wirkH(rhoH)) * 1.15);
+        if (zielO > 0) st.pacLeistung = leistung;
+      }
+      if (tcLvl > 0 && gas > 0.35) {
+        zielO *= Math.max(0.05, 1 - 0.82 * tcCut - 0.045 * tcLvl);
+      }
+      if (lcHilfe) zielO *= 0.52;
+      if (cfg.granGier > 0 && Math.abs(st.slipAngle) > 0.04 && st.pacRichtung) {
+        const richtungSlip = Math.sign(st.slipAngle);
+        if (richtungSlip && richtungSlip === st.pacRichtung) {
+          zielO *= Math.max(0, 1 - Math.min(1, (cfg.granGier + 0.25 * Math.max(0, -st.lcDiff)) * Math.abs(st.slipAngle)));
+        }
+      }
+      const pedalHalt = Math.min(1, Math.max(gas, bremse) / 0.4);
+      if (cfg.pacejkaUebersteuern && st.pacUeber > 0.05 && st.pacRichtung && !gegen && pedalHalt > 0
+          && kmhAnteil > 0.15 && st.pacHaltSeit < cfg.pacejkaHaltMax) {
+        zielO = Math.max(zielO, st.pacUeber * pedalHalt);
+        st.pacHaltSeit += safeDt;
+      }
+      const tauO = zielO > st.pacUeber ? (cfg.granTauUeber || 0.22) : (gegen ? 0.060 : 0.20);
+      st.pacUeber += (zielO - st.pacUeber) * (1 - Math.exp(-safeDt / tauO));
+      if (!heck || (st.pacUeber < 0.005 && zielO === 0)) {
+        st.pacUeber = 0; st.pacRichtung = 0; st.pacHaltSeit = 0; st.pacLeistung = false;
+      }
+      const casterZiel = (heck && st.pacUeber > 0.02 && st.pacRichtung && (gegen || (lcHilfe && Math.abs(roh) < 0.10)))
+        ? -st.pacRichtung * Math.min(0.18, st.pacUeber * (gegen ? 0.65 : 0.42)) : 0;
+      st.lcCaster = (st.lcCaster || 0) + (casterZiel - (st.lcCaster || 0)) * (1 - Math.exp(-safeDt / 0.055));
+      if (!heck) st.lcCaster = 0;
+
+      st.pacVortrieb = heck
+        ? 1 - cfg.pacejkaRutschVortrieb * Math.min(1, st.pacUeber / Math.max(0.01, cfg.pacejkaUeberMax))
+        : 1;
+      st.pacZustand = st.pacUeber > 0.03 ? 'ueber' : ((st.pacUnter < 0.97 && rhoV > 0.95) || st.lcRadBlock > 0.15 ? 'unter' : '');
+
+      // 9) Servo-Ausgang formen: Nick-Aero-Trail-Braking-Biss + Lamellensperre + Unter-/Uebersteuern + Nachlauf
+      let servo = this.outputs.servoAngle * lenkF;
+      if (cfg.granLastGier) {
+        const biasDreh = 1 + (0.62 - bias) * 2.2;
+        const gNick = nick < 0
+          ? 0.42 * nick
+          : (nick <= 0.45 ? nick * 1.15 : 0.45 * 1.15 * Math.max(0, 1 - nick) / 0.55) * (1 - 0.85 * st.lcRadBlock) * biasDreh;
+        const diffGier = st.lcDiff < 0 ? -0.10 * st.lcDiff : -0.05 * st.lcDiff;
+        servo *= Math.max(0.65, 1 + (cfg.granLastGier * gNick + diffGier) * Math.min(1, kmhAnteil / 0.25));
+      }
+      servo = servo * st.pacUnter
+        + st.pacRichtung * st.pacUeber * (1 - Math.max(0, Math.min(1, cfg.granStabi || 0)))
+        + st.lcCaster;
+      if (Math.abs(gierAufbau) > 0 && Math.abs(roh) > 0.02 && rhoV < 0.92 && rhoH < 0.92 && st.lcRadBlock < 0.1) {
+        servo += gierAufbau * (cfg.granYawFeed || 0) * Math.max(0, 1 - Math.max(0, (rhoV - 0.7) / 0.22));
       }
       this.outputs.servoAngle = Math.max(-1, Math.min(1, servo));
     }
@@ -1626,6 +1946,10 @@
       st.pacNutzV = 0; st.pacNutzH = 0; st.pacZustand = '';
       st.pacVortrieb = 1; st.pacHaltSeit = 0; st.pacLeistung = false;
       st.granYaw = 0; st.granZentr = 1;
+      st.lcNick = 0; st.lcAbsAn = 0; st.lcAbsPh = 0; st.lcAbsDruck = 1; st.lcRadBlock = 0;
+      st.lcTcAn = 0; st.lcTcCut = 0; st.lcTcI = 0; st.lcTcPh = 0;
+      st.lcDiff = 0; st.lcCaster = 0; st.lcBremsF = 1; st.lcVortrieb = 1;
+      st.lcS = undefined; st.lcV = 0;
     }
 
     // rpm comes from the gear RATIO, not from the band edges. Consequence straight out of
@@ -2020,7 +2344,12 @@
         ? Math.max(0.4, Math.min(1, cfg.loadFrontStatic / Math.max(0.05, st.loadFront)))
         : 1;
       // v1.4.54 ABS aus dem Setup: nimmt der Bremse den Anteil absK an der Lenkung (neutral -1 -> 1 - 0).
-      const absRest = 1 - (st.setupAbs > 0 ? st.setupAbs : 0);
+      // v2.0.32: im Echt-Auto-LibreCorsa bestimmt die aktive ABS-Stufe (0..10) den Lenk-Erhalt direkt.
+      const istLc = !!(cfg.gran && cfg.granArt === 'librecorsa');
+      const lcAbsLvl = istLc ? lcAbsStufeLies(cfg, st) : 0;
+      const absRest = istLc
+        ? (lcAbsLvl > 0 ? Math.max(0.28, 1 - 0.065 * lcAbsLvl) : 1)
+        : (1 - (st.setupAbs > 0 ? st.setupAbs : 0));
       const frontUse = cfg.lenkKopplungAus ? 0
         : Math.max(0, -st.longUse) * cfg.brakeUseGain * biasK * lastFrac * wf * absRest;
       // v1.0.45: Trail-Braking-Bonus. Nur wenn das Bremspedal wirklich gedrueckt ist (nicht
@@ -2104,13 +2433,29 @@
       // Die Kuehlung ist fuer alle vier dieselbe - sie haengt an der Umgebung und nicht am
       // Rad.
       const asymAn4 = cfg.tyreAsymEffect > 0;
-      for (let i = 0; i < 4; i++) {
-        const last = asymAn4 ? st.load4[i] : 1;
-        st.tyreTemp4[i] += (cfg.tyreHeatRate * pHeat * Math.max(1, cfg.tyreEffect)
-                            * work * last
-                            - cfg.tyreCoolRate * (st.tyreTemp4[i] - cfg.tyreAmbientC) / span)
-                           * dt;
-        st.tyreTemp4[i] = Math.max(cfg.tyreAmbientC, st.tyreTemp4[i]);
+      if (istLc) {
+        // v2.0.32: GT3-Temperaturhaushalt fuer Echt-Auto LibreCorsa (Ziel ~80..88 °C bei flotter Fahrt, Ueberhitzen bei viel Schlupf).
+        const lcCoolLuft = 0.72 + 0.38 * vFrac;
+        const lcRutschV = Math.max(0, (st.pacNutzV || 0) - 0.85) * 0.45 + (st.lcRadBlock || 0) * 1.1;
+        const lcRutschH = Math.max(0, (st.pacNutzH || 0) - 0.85) * 0.45 + (st.lcTcCut || 0) * 0.25;
+        for (let i = 0; i < 4; i++) {
+          const last = asymAn4 ? st.load4[i] : 1;
+          const wLc = Math.min(1.6, work + (i < 2 ? lcRutschV : lcRutschH) * Math.min(1, vFrac * 2.5));
+          st.tyreTemp4[i] += (cfg.tyreHeatRate * 0.78 * pHeat * Math.max(1, cfg.tyreEffect)
+                              * wLc * last
+                              - cfg.tyreCoolRate * 1.05 * lcCoolLuft * (st.tyreTemp4[i] - cfg.tyreAmbientC) / span)
+                             * dt;
+          st.tyreTemp4[i] = Math.max(cfg.tyreAmbientC, Math.min(150, st.tyreTemp4[i]));
+        }
+      } else {
+        for (let i = 0; i < 4; i++) {
+          const last = asymAn4 ? st.load4[i] : 1;
+          st.tyreTemp4[i] += (cfg.tyreHeatRate * pHeat * Math.max(1, cfg.tyreEffect)
+                              * work * last
+                              - cfg.tyreCoolRate * (st.tyreTemp4[i] - cfg.tyreAmbientC) / span)
+                             * dt;
+          st.tyreTemp4[i] = Math.max(cfg.tyreAmbientC, st.tyreTemp4[i]);
+        }
       }
       // tyreTempC BLEIBT der Mittelwert. Alle vorhandenen Leser - Griffrechnung,
       // Boxenstopp, die Selbsttests - haengen daran, und ein zweiter Weg zur Temperatur
@@ -2162,12 +2507,21 @@
 
       // Grip: cold tyres slide, overheated tyres slide, worn tyres slide. Quadratic below
       // the working range so the last few degrees matter less than the first few.
-      const warm = Math.max(0, Math.min(1, (st.tyreTempC - cfg.tyreAmbientC) / span));
-      let tGrip = 1 - cfg.tyreColdPenalty * pCold * (1 - warm) * (1 - warm);
-      if (st.tyreTempC > cfg.tyreOptimalC) {
-        const over = Math.min(1, (st.tyreTempC - cfg.tyreOptimalC)
-                                 / (cfg.tyreOverheatC - cfg.tyreOptimalC));
-        tGrip *= 1 - cfg.tyreHotPenalty * over * over;
+      let tGrip;
+      if (istLc) {
+        // v2.0.32: GT3 Pirelli-DHE Reifenfenster (74..92 °C, Spitze ~83 °C) fuer Echt-Auto LibreCorsa.
+        const baseT = lcTempGriff(st.tyreTempC, cfg.tyreOptimalC);
+        tGrip = st.tyreTempC < (cfg.tyreOptimalC - 11)
+          ? Math.max(0.65, 1 - (1 - baseT) * pCold)
+          : baseT;
+      } else {
+        const warm = Math.max(0, Math.min(1, (st.tyreTempC - cfg.tyreAmbientC) / span));
+        tGrip = 1 - cfg.tyreColdPenalty * pCold * (1 - warm) * (1 - warm);
+        if (st.tyreTempC > cfg.tyreOptimalC) {
+          const over = Math.min(1, (st.tyreTempC - cfg.tyreOptimalC)
+                                   / (cfg.tyreOverheatC - cfg.tyreOptimalC));
+          tGrip *= 1 - cfg.tyreHotPenalty * over * over;
+        }
       }
       tGrip *= 1 - cfg.tyreWearPenalty * st.tyreWear;
       // Eine kleine Einbusse fuer JEDE Abweichung von der Referenz, nach oben wie nach
@@ -2295,12 +2649,14 @@
           // schlechter, und weil wir das Bremsbyte selbst stellen, wird der Bremsweg
           // wirklich laenger. Der resist-Anteil bleibt unangetastet - Rollwiderstand und
           // Luftwiderstand haben mit der Bremsscheibe nichts zu tun.
+          const bremsSetupF = (st.setupBremsF || 1) * (istLc ? (st.lcBremsF === undefined ? 1 : st.lcBremsF) : 1);
           accel = -(resist + (cfg.brakeDecelBase + cfg.brakeDecelAero * uB)
                              * inputs.brake * st.gripLong * surf * dive
-                             * st.tyreGrip * (1 - st.brakeFade) * (1 - (st.brakeKalt || 0)) / st.massFactor * (st.setupBremsF || 1));
+                             * st.tyreGrip * (1 - st.brakeFade) * (1 - (st.brakeKalt || 0)) / st.massFactor * bremsSetupF);
           // ABS is now only an indicator plus a haptic pulse. Modulating the byte here
           // would reintroduce precisely the stutter that took so long to remove.
-          if (inputs.brake > 0.8 && st.speedKmh > cfg.topSpeedKmh * 0.15) {
+          // v2.0.32: im Echt-Auto-LibreCorsa regelt libreCorsaStep() das 14-Hz-Schlupf-ABS selbst.
+          if (!istLc && inputs.brake > 0.8 && st.speedKmh > cfg.topSpeedKmh * 0.15) {
             st.absActive = true;
             const now = Date.now();
             if (now - st.lastAbsRumble > 140) { st.lastAbsRumble = now; this.ruck(0.18, 0.1, 60, 'abs'); }
@@ -2318,7 +2674,7 @@
                 * st.gripLong * surf * rearGrip * st.tyreGrip / st.massFactor
                 // Pacejka: ein rutschendes Heck bringt weniger auf die Strasse. In "Physik"
                 // ist der Faktor genau 1 - x * 1 === x, der Fingerabdruck bleibt bitgleich.
-                * (cfg.pacejka ? st.pacVortrieb : 1) - resist;
+                * (cfg.pacejka ? (istLc ? st.pacVortrieb * (st.lcVortrieb === undefined ? 1 : st.lcVortrieb) : st.pacVortrieb) : 1) - resist;
         } else {
           st.engineLoad = 0;
           accel = -resist; // lift off and it rolls out
@@ -2476,9 +2832,10 @@
         ? dt * 1000 / cfg.steerDaempfungMs * weg
         : Infinity;
       // v1.5.101 (H1, nur LibreCorsa): Lenkhilfe fuer Gamepad und Tastatur - der Wunsch laeuft durch eine S-Kurve
-      // (gedaempfte Feder zweiter Ordnung) statt als Sprung in den Ratenbegrenzer.
-      const lcHilfe = cfg.granArt === 'librecorsa' && cfg.lenkHilfe !== false;
-      const dS = (lcHilfe ? lcSKurve(this.state, targetSteer, dt) : targetSteer) - this.state.dampedSteering;
+      // (gedaempfte Feder zweiter Ordnung) statt als Sprung in den Ratenbegrenzer; v2.0.32 schneller beim Zurueck-/Gegenlenken.
+      const lcHilfe = istLc && cfg.lenkHilfe !== false;
+      const lcRaus = lcHilfe && this.state.lcS !== undefined && (Math.abs(targetSteer) < Math.abs(this.state.lcS) || targetSteer * this.state.lcS < 0);
+      const dS = (lcHilfe ? lcSKurve(this.state, targetSteer, dt, lcRaus ? 36 : LC_S_OMEGA) : targetSteer) - this.state.dampedSteering;
       this.state.dampedSteering += Math.max(-maxStep, Math.min(maxStep, dS));
       this.state.dampedSteering = Math.max(-1, Math.min(1, this.state.dampedSteering));
 

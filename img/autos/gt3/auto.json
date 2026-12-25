@@ -1,334 +1,341 @@
 {
-  "name": "Porsche 911 GT3 (Gnen54)",
-  "kennung": "gt3",
-  "quelle": "Karosserie von Vehicle World (Designerin Revantika), Aufbau und Anbauteile von Gnen54, 1:50 für das Carrera-HYBRID-Chassis, ×50 auf Originalgröße",
-  "lizenz": "siehe LIZENZ.txt",
-  "koordinaten": "m; +x links, +y oben, +z vorn",
-  "ecken": 163796,
-  "indizes": 551301,
-  "indexAb": 5241472,
-  "schritt": 32,
-  "schatten": "shadow.png",
-  "lichter": {
-    "front": [
-      [
-        0.634,
-        0.731,
-        1.763,
-        0.16
-      ],
-      [
-        -0.634,
-        0.731,
-        1.763,
-        0.16
-      ]
-    ],
-    "rueck": [
-      [
-        0.458,
-        0.754,
-        -2.411,
-        0.045
-      ],
-      [
-        0.572,
-        0.752,
-        -2.33,
-        0.045
-      ],
-      [
-        0.688,
-        0.741,
-        -2.202,
-        0.045
-      ],
-      [
-        -0.458,
-        0.754,
-        -2.411,
-        0.045
-      ],
-      [
-        -0.572,
-        0.752,
-        -2.33,
-        0.045
-      ],
-      [
-        -0.688,
-        0.741,
-        -2.202,
-        0.045
-      ]
-    ],
-    "brems": [
-      [
-        0.458,
-        0.754,
-        -2.411,
-        0.05
-      ],
-      [
-        0.572,
-        0.752,
-        -2.33,
-        0.05
-      ],
-      [
-        0.688,
-        0.741,
-        -2.202,
-        0.05
-      ],
-      [
-        -0.458,
-        0.754,
-        -2.411,
-        0.05
-      ],
-      [
-        -0.572,
-        0.752,
-        -2.33,
-        0.05
-      ],
-      [
-        -0.688,
-        0.741,
-        -2.202,
-        0.05
-      ]
-    ]
-  },
-  "haube": {
-    "vor": 0.6,
-    "hoch": 1.16
-  },
-  "teile": [
-    {
-      "name": "Karosserie 1",
-      "rolle": "karosserie",
-      "gruppe": "auto",
-      "tex": "gt3_weiss.png",
-      "ecke0": 0,
-      "ecken": 22009,
-      "index0": 0,
-      "indizes": 73548
-    },
-    {
-      "name": "Karosserie 2",
-      "rolle": "karosserie",
-      "gruppe": "auto",
-      "tex": "gt3_weiss.png",
-      "ecke0": 22009,
-      "ecken": 55665,
-      "index0": 73548,
-      "indizes": 183213
-    },
-    {
-      "name": "Karosserie 3",
-      "rolle": "karosserie",
-      "gruppe": "auto",
-      "tex": "gt3_weiss.png",
-      "ecke0": 77674,
-      "ecken": 27904,
-      "index0": 256761,
-      "indizes": 97149
-    },
-    {
-      "name": "Rote Lackierung",
-      "rolle": "karosserie",
-      "gruppe": "auto",
-      "tex": "gt3_rot.png",
-      "ecke0": 105578,
-      "ecken": 28089,
-      "index0": 353910,
-      "indizes": 74379
-    },
-    {
-      "name": "Heckflügel",
-      "rolle": "karosserie",
-      "gruppe": "auto",
-      "tex": "gt3_schwarz.png",
-      "ecke0": 133667,
-      "ecken": 6739,
-      "index0": 428289,
-      "indizes": 34083
-    },
-    {
-      "name": "Diffusor",
-      "rolle": "karosserie",
-      "gruppe": "auto",
-      "tex": "gt3_schwarz.png",
-      "ecke0": 140406,
-      "ecken": 6459,
-      "index0": 462372,
-      "indizes": 29463
-    },
-    {
-      "name": "Chassis",
-      "rolle": "karosserie",
-      "gruppe": "auto",
-      "tex": "gt3_schwarz.png",
-      "ecke0": 146865,
-      "ecken": 1104,
-      "index0": 491835,
-      "indizes": 3144
-    },
-    {
-      "name": "Reifen vorn",
-      "rolle": "rad",
-      "gruppe": "rad",
-      "tex": "gt3_reifen.png",
-      "achse": "vorn",
-      "ecke0": 147969,
-      "ecken": 4712,
-      "index0": 494979,
-      "indizes": 12930
-    },
-    {
-      "name": "Felge vorn",
-      "rolle": "rad",
-      "gruppe": "rad",
-      "tex": "gt3_felge.png",
-      "achse": "vorn",
-      "ecke0": 152681,
-      "ecken": 2113,
-      "index0": 507909,
-      "indizes": 7080
-    },
-    {
-      "name": "Reifen hinten",
-      "rolle": "rad",
-      "gruppe": "rad",
-      "tex": "gt3_reifen.png",
-      "achse": "hinten",
-      "ecke0": 154794,
-      "ecken": 614,
-      "index0": 514989,
-      "indizes": 2610
-    },
-    {
-      "name": "Felge hinten",
-      "rolle": "rad",
-      "gruppe": "rad",
-      "tex": "gt3_felge.png",
-      "achse": "hinten",
-      "ecke0": 155408,
-      "ecken": 2102,
-      "index0": 517599,
-      "indizes": 7098
-    },
-    {
-      "name": "Rücklichter",
-      "rolle": "ruecklicht",
-      "gruppe": "auto",
-      "tex": "gt3_ruecklicht.png",
-      "ecke0": 157510,
-      "ecken": 847,
-      "index0": 524697,
-      "indizes": 4419
-    },
-    {
-      "name": "Scheinwerfer",
-      "rolle": "scheinwerfer",
-      "gruppe": "auto",
-      "tex": "gt3_reflektor.png",
-      "ecke0": 158357,
-      "ecken": 1837,
-      "index0": 529116,
-      "indizes": 7038
-    },
-    {
-      "name": "Scheinwerferglas",
-      "rolle": "scheinwerferglas",
-      "gruppe": "auto",
-      "tex": "gt3_scheinwerfer.png",
-      "ecke0": 160194,
-      "ecken": 1861,
-      "index0": 536154,
-      "indizes": 7071
-    },
-    {
-      "name": "Scheiben",
-      "rolle": "glas",
-      "gruppe": "auto",
-      "tex": "gt3_glas.png",
-      "ecke0": 162055,
-      "ecken": 1741,
-      "index0": 543225,
-      "indizes": 8076
-    }
+ "name": "Porsche 911 GT3 (Gnen54)",
+ "kennung": "gt3",
+ "quelle": "Karosserie von Vehicle World (Designerin Revantika), Aufbau und Anbauteile von Gnen54, 1:50 für das Carrera-HYBRID-Chassis, ×50 auf Originalgröße",
+ "lizenz": "siehe LIZENZ.txt",
+ "koordinaten": "m; +x links, +y oben, +z vorn",
+ "ecken": 163796,
+ "indizes": 551301,
+ "indexAb": 5241472,
+ "schritt": 32,
+ "schatten": "shadow.png",
+ "lichter": {
+  "front": [
+   [
+    0.634,
+    0.731,
+    1.763,
+    0.16
+   ],
+   [
+    -0.634,
+    0.731,
+    1.763,
+    0.16
+   ]
   ],
-  "physik": {
-    "masse": 1250.0,
-    "schwerpunktHoehe": 0.3,
-    "radstand": 2.515,
-    "a": 1.4084,
-    "b": 1.1066,
-    "vorderachse": 1.0375,
-    "hinterachse": -1.4775,
-    "laenge": 4.847,
-    "breite": 2.001,
-    "hoehe": 1.383,
-    "massenVerteilung": 0.85,
-    "lenkGrad": 40.0,
-    "bremsVorn": 0.58,
-    "cx": 0.4,
-    "stirnflaeche": 2.0,
-    "auftriebVorn": 0.42,
-    "auftriebHinten": 0.46,
-    "fluegelVorn": 0.2,
-    "fluegelHinten": 0.45,
-    "leerlauf": 2000.0,
-    "begrenzer": 8500.0,
-    "reifen": {
-      "vorn": {
-        "radius": 0.325,
-        "breite": 0.28,
-        "spur": 1.62,
-        "bodenfreiheit": 0.0,
-        "mu": 1.25
-      },
-      "hinten": {
-        "radius": 0.35000000000000003,
-        "breite": 0.405,
-        "spur": 1.525,
-        "bodenfreiheit": 0.0,
-        "mu": 1.25
-      }
-    },
-    "feder": {
-      "vorn": {
-        "k": 280000,
-        "druck": 18000,
-        "zug": 27000,
-        "weg": 0.06,
-        "stab": 118000
-      },
-      "hinten": {
-        "k": 265000,
-        "druck": 16500,
-        "zug": 25500,
-        "weg": 0.06,
-        "stab": 82000
-      }
-    },
-    "gefedert": 1150.0
+  "rueck": [
+   [
+    0.458,
+    0.754,
+    -2.411,
+    0.045
+   ],
+   [
+    0.572,
+    0.752,
+    -2.33,
+    0.045
+   ],
+   [
+    0.688,
+    0.741,
+    -2.202,
+    0.045
+   ],
+   [
+    -0.458,
+    0.754,
+    -2.411,
+    0.045
+   ],
+   [
+    -0.572,
+    0.752,
+    -2.33,
+    0.045
+   ],
+   [
+    -0.688,
+    0.741,
+    -2.202,
+    0.045
+   ]
+  ],
+  "brems": [
+   [
+    0.458,
+    0.754,
+    -2.411,
+    0.05
+   ],
+   [
+    0.572,
+    0.752,
+    -2.33,
+    0.05
+   ],
+   [
+    0.688,
+    0.741,
+    -2.202,
+    0.05
+   ],
+   [
+    -0.458,
+    0.754,
+    -2.411,
+    0.05
+   ],
+   [
+    -0.572,
+    0.752,
+    -2.33,
+    0.05
+   ],
+   [
+    -0.688,
+    0.741,
+    -2.202,
+    0.05
+   ]
+  ]
+ },
+ "haube": {
+  "vor": 0.6,
+  "hoch": 1.16
+ },
+ "teile": [
+  {
+   "name": "Karosserie 1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "gt3_weiss.png",
+   "ecke0": 0,
+   "ecken": 22009,
+   "index0": 0,
+   "indizes": 73548
   },
-  "perf": "auto_perf",
-  "steckbrief": {
-    "charakter": {
-      "de": "Ausgewogener Rennwagen: präzise und berechenbar.",
-      "en": "Balanced race car: precise and predictable.",
-      "es": "Coche de carreras equilibrado: preciso y previsible."
-    },
-    "motor": {
-      "de": "4,0-l-Boxer-Sechszylinder",
-      "en": "4.0 l flat six",
-      "es": "Bóxer de seis cilindros de 4,0 l"
-    }
+  {
+   "name": "Karosserie 2",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "gt3_weiss.png",
+   "ecke0": 22009,
+   "ecken": 55665,
+   "index0": 73548,
+   "indizes": 183213
   },
-  "lodVoll": "v1.8.78: 279976 statt 2023494 Dreiecke (tools/modell_klein.py)"
+  {
+   "name": "Karosserie 3",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "gt3_weiss.png",
+   "ecke0": 77674,
+   "ecken": 27904,
+   "index0": 256761,
+   "indizes": 97149
+  },
+  {
+   "name": "Rote Lackierung",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "gt3_rot.png",
+   "ecke0": 105578,
+   "ecken": 28089,
+   "index0": 353910,
+   "indizes": 74379
+  },
+  {
+   "name": "Heckflügel",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "gt3_schwarz.png",
+   "ecke0": 133667,
+   "ecken": 6739,
+   "index0": 428289,
+   "indizes": 34083
+  },
+  {
+   "name": "Diffusor",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "gt3_schwarz.png",
+   "ecke0": 140406,
+   "ecken": 6459,
+   "index0": 462372,
+   "indizes": 29463
+  },
+  {
+   "name": "Chassis",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "gt3_schwarz.png",
+   "ecke0": 146865,
+   "ecken": 1104,
+   "index0": 491835,
+   "indizes": 3144
+  },
+  {
+   "name": "Reifen vorn",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "gt3_reifen.png",
+   "achse": "vorn",
+   "ecke0": 147969,
+   "ecken": 4712,
+   "index0": 494979,
+   "indizes": 12930
+  },
+  {
+   "name": "Felge vorn",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "gt3_felge.png",
+   "achse": "vorn",
+   "ecke0": 152681,
+   "ecken": 2113,
+   "index0": 507909,
+   "indizes": 7080
+  },
+  {
+   "name": "Reifen hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "gt3_reifen.png",
+   "achse": "hinten",
+   "ecke0": 154794,
+   "ecken": 614,
+   "index0": 514989,
+   "indizes": 2610
+  },
+  {
+   "name": "Felge hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "gt3_felge.png",
+   "achse": "hinten",
+   "ecke0": 155408,
+   "ecken": 2102,
+   "index0": 517599,
+   "indizes": 7098
+  },
+  {
+   "name": "Rücklichter",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "gt3_ruecklicht.png",
+   "ecke0": 157510,
+   "ecken": 847,
+   "index0": 524697,
+   "indizes": 4419
+  },
+  {
+   "name": "Scheinwerfer",
+   "rolle": "scheinwerfer",
+   "gruppe": "auto",
+   "tex": "gt3_reflektor.png",
+   "ecke0": 158357,
+   "ecken": 1837,
+   "index0": 529116,
+   "indizes": 7038
+  },
+  {
+   "name": "Scheinwerferglas",
+   "rolle": "scheinwerferglas",
+   "gruppe": "auto",
+   "tex": "gt3_scheinwerfer.png",
+   "ecke0": 160194,
+   "ecken": 1861,
+   "index0": 536154,
+   "indizes": 7071
+  },
+  {
+   "name": "Scheiben",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "gt3_glas.png",
+   "ecke0": 162055,
+   "ecken": 1741,
+   "index0": 543225,
+   "indizes": 8076
+  }
+ ],
+ "physik": {
+  "masse": 1250.0,
+  "schwerpunktHoehe": 0.3,
+  "radstand": 2.515,
+  "a": 1.4084,
+  "b": 1.1066,
+  "vorderachse": 1.0375,
+  "hinterachse": -1.4775,
+  "laenge": 4.847,
+  "breite": 2.001,
+  "hoehe": 1.383,
+  "massenVerteilung": 0.85,
+  "lenkGrad": 40.0,
+  "bremsVorn": 0.58,
+  "cx": 0.4,
+  "stirnflaeche": 2.0,
+  "auftriebVorn": 0.42,
+  "auftriebHinten": 0.46,
+  "fluegelVorn": 0.2,
+  "fluegelHinten": 0.45,
+  "leerlauf": 2000.0,
+  "begrenzer": 8500.0,
+  "reifen": {
+   "vorn": {
+    "radius": 0.325,
+    "breite": 0.28,
+    "spur": 1.62,
+    "bodenfreiheit": 0.0,
+    "mu": 1.25
+   },
+   "hinten": {
+    "radius": 0.35000000000000003,
+    "breite": 0.405,
+    "spur": 1.525,
+    "bodenfreiheit": 0.0,
+    "mu": 1.25
+   }
+  },
+  "feder": {
+   "vorn": {
+    "k": 280000,
+    "druck": 18000,
+    "zug": 27000,
+    "weg": 0.06,
+    "stab": 118000
+   },
+   "hinten": {
+    "k": 265000,
+    "druck": 16500,
+    "zug": 25500,
+    "weg": 0.06,
+    "stab": 82000
+   }
+  },
+  "gefedert": 1150.0
+ },
+ "perf": "auto_perf",
+ "steckbrief": {
+  "charakter": {
+   "de": "Ausgewogener Rennwagen: präzise und berechenbar.",
+   "en": "Balanced race car: precise and predictable.",
+   "es": "Coche de carreras equilibrado: preciso y previsible."
+  },
+  "motor": {
+   "de": "4,0-l-Boxer-Sechszylinder",
+   "en": "4.0 l flat six",
+   "es": "Bóxer de seis cilindros de 4,0 l"
+  }
+ },
+ "lodVoll": "v1.8.78: 279976 statt 2023494 Dreiecke (tools/modell_klein.py)",
+ "vr_eye": [
+  0.33,
+  1.0,
+  -0.185
+ ],
+ "cockpitFov": 66,
+ "cockpitNeig": 4.2
 }

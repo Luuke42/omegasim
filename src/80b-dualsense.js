@@ -204,17 +204,19 @@
     if (!an || !physicsEnabled || !st) return { physik: false };
     const lcAktiv = typeof VF !== 'undefined' && VF.aktiv && typeof vfHandling === 'function' && vfHandling() === 'librecorsa' && VF.dyn && VF.dyn.rad;
     const lcStf = lcAktiv && typeof vfLcStufen === 'function' ? vfLcStufen() : null;
+    // v2.0.32: Echt-Auto LibreCorsa GT3 speist dieselben Live-Signale (ABS, Blockieren, TC, Schlupf) in die Trigger.
+    const lcEcht = !lcAktiv && !!(physEngine && physEngine.config && physEngine.config.granArt === 'librecorsa');
     const absOk = !!(dsVibEl.abs && dsVibEl.abs.isConnected ? dsVibEl.abs.checked : (dsVibEl.abs = $('vib-abs')) ? dsVibEl.abs.checked : true);
     return {
       physik: true,
       bremse: dsBremseLinks() ? Math.max(0, -(st.longUse || 0)) : 0,
       gas: dsGasRechts() ? Math.max(0, st.longUse || 0) : 0,
-      abs: (lcAktiv ? ((VF.dyn.absAktiv || 0) > 0.08) : !!st.absActive) && absOk,
-      absAn: lcStf ? lcStf.abs > 0 : true,
-      tcAn: lcStf ? lcStf.tc > 0 : (st.setupTc || 0) > 0,
-      nutzV: lcAktiv ? Math.max(VF.dyn.nutzV || 0, (VF.dyn.blockV || 0) > 0.1 ? 1.2 : 0) : (st.pacNutzV || 0),
-      nutzH: lcAktiv ? Math.max(VF.dyn.nutzH || 0, (VF.dyn.tcAktiv || 0) > 0.08 ? 1.15 : 0) : (st.pacNutzH || 0),
-      kmh: Math.abs(st.speedKmh || 0),
+      abs: (lcAktiv ? ((VF.dyn.absAktiv || 0) > 0.08) : lcEcht ? ((st.lcAbsAn || 0) > 0.08) : !!st.absActive) && absOk,
+      absAn: lcStf ? lcStf.abs > 0 : lcEcht ? ((st.lcAbsLvl === undefined ? 5 : st.lcAbsLvl) > 0) : true,
+      tcAn: lcStf ? lcStf.tc > 0 : lcEcht ? ((st.lcTcLvl === undefined ? 5 : st.lcTcLvl) > 0) : (st.setupTc || 0) > 0,
+      nutzV: lcAktiv ? Math.max(VF.dyn.nutzV || 0, (VF.dyn.blockV || 0) > 0.1 ? 1.2 : 0) : lcEcht ? Math.max(st.pacNutzV || 0, (st.lcRadBlock || 0) > 0.1 ? 1.2 : 0) : (st.pacNutzV || 0),
+      nutzH: lcAktiv ? Math.max(VF.dyn.nutzH || 0, (VF.dyn.tcAktiv || 0) > 0.08 ? 1.15 : 0) : lcEcht ? Math.max(st.pacNutzH || 0, (st.lcTcAn || 0) > 0.08 ? 1.15 : 0) : (st.pacNutzH || 0),
+      kmh: Math.abs(st.speedKmh || 0) * (lcEcht && typeof REAL_SCALE === 'number' ? REAL_SCALE : 1),
     };
   }
   // ---- RICHTUNGSHAPTIK AUF DEN GRIFFMOTOREN (v1.5.125) --------------------------------------

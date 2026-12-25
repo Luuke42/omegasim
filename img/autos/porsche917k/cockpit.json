@@ -1,111 +1,14 @@
 {
  "version": 2,
- "style": "native_upgrade",
+ "style": "waveB_classic_917k",
  "atlas": "img/autos/vr_cockpit_atlas.webp",
  "atlas_n": "img/autos/vr_cockpit_atlas_n.webp",
  "vr_eye": [
   -0.28,
-  0.8,
+  0.785,
   0.02
  ],
  "hide_old_interior": false,
- "ecken": 7349,
- "indizes": 15600,
- "indexAb": 102886,
- "teile": [
-  {
-   "name": "INT_917K_Dash",
-   "rolle": "cockpit",
-   "gruppe": "cockpit",
-   "ecke0": 0,
-   "ecken": 192,
-   "index0": 0,
-   "indizes": 648,
-   "rough": 0.82
-  },
-  {
-   "name": "INT_917K_Dials",
-   "rolle": "cockpit_emissive",
-   "gruppe": "cockpit",
-   "ecke0": 192,
-   "ecken": 24,
-   "index0": 648,
-   "indizes": 36,
-   "rough": 0.18
-  },
-  {
-   "name": "INT_917K_Frame",
-   "rolle": "cockpit",
-   "gruppe": "cockpit",
-   "ecke0": 216,
-   "ecken": 520,
-   "index0": 684,
-   "indizes": 1476,
-   "rough": 0.3
-  },
-  {
-   "name": "INT_Spiegel_L",
-   "rolle": "spiegel_l",
-   "gruppe": "fest",
-   "ecke0": 736,
-   "ecken": 25,
-   "index0": 2160,
-   "indizes": 72,
-   "rough": 0.04
-  },
-  {
-   "name": "INT_Spiegel_R",
-   "rolle": "spiegel_r",
-   "gruppe": "fest",
-   "ecke0": 761,
-   "ecken": 25,
-   "index0": 2232,
-   "indizes": 72,
-   "rough": 0.04
-  },
-  {
-   "name": "INT_Spiegel_M",
-   "rolle": "spiegel_m",
-   "gruppe": "fest",
-   "ecke0": 786,
-   "ecken": 25,
-   "index0": 2304,
-   "indizes": 72,
-   "rough": 0.04
-  },
-  {
-   "name": "INT_MirHousing_M",
-   "rolle": "cockpit",
-   "gruppe": "fest",
-   "ecke0": 811,
-   "ecken": 361,
-   "index0": 2376,
-   "indizes": 612,
-   "rough": 0.62
-  },
-  {
-   "name": "INT_Wheel_V31_Matte",
-   "rolle": "cockpit",
-   "gruppe": "lenkrad",
-   "ecke0": 1172,
-   "ecken": 3156,
-   "index0": 2988,
-   "indizes": 4896,
-   "rough": 0.88,
-   "tex": "img/autos/vr_wheels_atlas.webp"
-  },
-  {
-   "name": "INT_Wheel_V31_Trim",
-   "rolle": "cockpit",
-   "gruppe": "lenkrad",
-   "ecke0": 4328,
-   "ecken": 3021,
-   "index0": 7884,
-   "indizes": 7716,
-   "rough": 0.16,
-   "tex": "img/autos/vr_wheels_atlas.webp"
-  }
- ],
  "lenkrad": {
   "pivot": [
    -0.28,
@@ -118,44 +21,183 @@
  "spiegel": {
   "L": {
    "pos": [
-    0.57,
+    0.575,
     0.748,
-    0.28
+    0.29
    ],
    "yaw": 14.0
   },
   "R": {
    "pos": [
-    -0.57,
+    -0.575,
     0.748,
-    0.28
+    0.29
    ],
    "yaw": -14.0
   },
   "M": {
    "pos": [
     0.0,
-    1.0,
-    -2.064
+    0.98,
+    -2.06
    ],
    "yaw": 0.0
   }
  },
+ "ecken": 31000,
+ "indizes": 98418,
+ "teile": [
+  {
+   "name": "INT_917K_Tub",
+   "gruppe": "cockpit",
+   "rolle": "cockpit",
+   "ecke0": 0,
+   "ecken": 1988,
+   "index0": 0,
+   "indizes": 6780,
+   "rough": 0.8,
+   "metal": 0.06
+  },
+  {
+   "name": "INT_917K_Dash",
+   "gruppe": "cockpit",
+   "rolle": "cockpit",
+   "ecke0": 1988,
+   "ecken": 2449,
+   "index0": 6780,
+   "indizes": 9642,
+   "rough": 0.86,
+   "metal": 0.05
+  },
+  {
+   "name": "INT_LiveDash",
+   "gruppe": "cockpit",
+   "rolle": "cockpit_emissive",
+   "ecke0": 4437,
+   "ecken": 165,
+   "index0": 16422,
+   "indizes": 480,
+   "rough": 0.14,
+   "metal": 0.05
+  },
+  {
+   "name": "INT_917K_Spaceframe",
+   "gruppe": "cockpit",
+   "rolle": "cockpit",
+   "ecke0": 4602,
+   "ecken": 7662,
+   "index0": 16902,
+   "indizes": 25092,
+   "rough": 0.3,
+   "metal": 0.82
+  },
+  {
+   "name": "INT_917K_Controls",
+   "gruppe": "cockpit",
+   "rolle": "cockpit",
+   "ecke0": 12264,
+   "ecken": 8898,
+   "index0": 41994,
+   "indizes": 32004,
+   "rough": 0.32,
+   "metal": 0.72
+  },
+  {
+   "name": "INT_917K_Seats",
+   "gruppe": "cockpit",
+   "rolle": "cockpit",
+   "ecke0": 21162,
+   "ecken": 3072,
+   "index0": 73998,
+   "indizes": 10248,
+   "rough": 0.78,
+   "metal": 0.04
+  },
+  {
+   "name": "INT_917K_Harness",
+   "gruppe": "cockpit",
+   "rolle": "cockpit",
+   "ecke0": 24234,
+   "ecken": 514,
+   "index0": 84246,
+   "indizes": 1344,
+   "rough": 0.82,
+   "metal": 0.1
+  },
+  {
+   "name": "INT_Spiegel_L",
+   "gruppe": "fest",
+   "rolle": "spiegel_l",
+   "ecke0": 24748,
+   "ecken": 25,
+   "index0": 85590,
+   "indizes": 72,
+   "rough": 0.04,
+   "metal": 0.92
+  },
+  {
+   "name": "INT_Spiegel_R",
+   "gruppe": "fest",
+   "rolle": "spiegel_r",
+   "ecke0": 24773,
+   "ecken": 25,
+   "index0": 85662,
+   "indizes": 72,
+   "rough": 0.04,
+   "metal": 0.92
+  },
+  {
+   "name": "INT_Spiegel_M",
+   "gruppe": "fest",
+   "rolle": "spiegel_m",
+   "ecke0": 24798,
+   "ecken": 25,
+   "index0": 85734,
+   "indizes": 72,
+   "rough": 0.04,
+   "metal": 0.92
+  },
+  {
+   "name": "INT_Wheel_V31_Matte",
+   "gruppe": "lenkrad",
+   "rolle": "cockpit",
+   "ecke0": 24823,
+   "ecken": 3156,
+   "index0": 85806,
+   "indizes": 4896,
+   "rough": 0.88,
+   "metal": 0.15,
+   "tex": "img/autos/vr_wheels_atlas.webp"
+  },
+  {
+   "name": "INT_Wheel_V31_Trim",
+   "gruppe": "lenkrad",
+   "rolle": "cockpit",
+   "ecke0": 27979,
+   "ecken": 3021,
+   "index0": 90702,
+   "indizes": 7716,
+   "rough": 0.16,
+   "metal": 0.15,
+   "tex": "img/autos/vr_wheels_atlas.webp"
+  }
+ ],
  "format": "k16",
+ "indexAb": 434000,
  "quant": {
   "pos": [
    0.0,
-   0.6900436282157898,
-   0.4752044230699539,
-   1.7782923074158183e-05,
-   1.0788451618615201e-05,
-   1.1743387897432198e-05
+   0.5232727378606796,
+   0.4050000309944153,
+   1.899777222157005e-05,
+   1.2093653181785448e-05,
+   2.3651845935324774e-05
   ],
   "uv": [
    0.49930000281892717,
-   0.4997520779725164,
+   0.49875000468455255,
    1.505172900581775e-05,
-   1.5022799711299614e-05
+   1.4992217928165246e-05
   ]
  }
 }

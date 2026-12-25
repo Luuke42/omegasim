@@ -688,34 +688,37 @@
     g.drawImage(E.baseCv, bx, by, S, S, 0, 0, S, S);
     if (!aircraft) {
       if (col === 1 && row === 2) {
-        // GT3 Bosch DDU10
-        g.fillStyle = '#090c12'; g.fillRect(0, 0, S, S);
-        g.fillStyle = '#0a1018'; g.strokeStyle = '#4a5464'; g.lineWidth = 4;
-        g.fillRect(6, 6, S - 12, S - 12); g.strokeRect(6, 6, S - 12, S - 12);
-        // 15 Shift LEDs
-        g.fillStyle = '#0e1218'; g.fillRect(12, 13, S - 24, 28);
+        // GT3 Bosch DDU10 — v2.0.32: aspect pre-compensated (2.15:1 widescreen) so every digit & LED renders 1.00:1 unstretched
+        const dduW = Math.round(S * 2.15);
+        g.save();
+        g.scale(S / dduW, 1);
+        g.fillStyle = '#090c12'; g.fillRect(0, 0, dduW, S);
+        g.fillStyle = '#0a1018'; g.strokeStyle = '#4a5464'; g.lineWidth = 5;
+        g.fillRect(10, 8, dduW - 20, S - 16); g.strokeRect(10, 8, dduW - 20, S - 16);
+        // 15 Shift LEDs (true 1:1 pill proportions on widescreen display)
+        g.fillStyle = '#0e1218'; g.fillRect(22, 16, dduW - 44, 30);
         const lit = Math.round(D.rpmFrac * 15), flash = D.rpmFrac >= 0.92;
         for (let i = 0; i < 15; i++) {
-          const lx = 19 + i * 14.6;
+          const lx = 34 + i * 33;
           g.fillStyle = i < lit ? (flash ? '#38bdf8' : (i < 5 ? '#24e85c' : i < 10 ? '#ffca18' : '#ff2a1e')) : '#1e242e';
-          g.fillRect(lx, 18, 11, 17);
+          g.fillRect(lx, 22, 22, 18);
         }
         // Center Gear Box
         g.fillStyle = D.rpmFrac >= 0.92 ? '#0284c7' : '#121a26';
-        g.strokeStyle = '#2acdff'; g.lineWidth = 2.5;
-        g.fillRect(92, 62, 72, 86); g.strokeRect(92, 62, 72, 86);
-        g.fillStyle = '#ffffff'; g.font = 'bold 58px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
-        g.fillText(String(D.gear), 128, 108);
+        g.strokeStyle = '#2acdff'; g.lineWidth = 3.5;
+        g.fillRect(220, 56, 110, 104); g.strokeRect(220, 56, 110, 104);
+        g.fillStyle = '#ffffff'; g.font = 'bold 80px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillText(String(D.gear), 275, 110);
         // KM/H left
-        g.fillStyle = '#41e8ff'; g.font = 'bold 34px monospace'; g.textAlign = 'center';
-        g.fillText(String(D.kmh), 50, 96);
-        g.fillStyle = '#87afcd'; g.font = 'bold 12px sans-serif';
-        g.fillText('KM/H', 50, 126);
+        g.fillStyle = '#41e8ff'; g.font = 'bold 64px monospace'; g.textAlign = 'center';
+        g.fillText(String(D.kmh), 114, 96);
+        g.fillStyle = '#87afcd'; g.font = 'bold 18px sans-serif';
+        g.fillText('KM/H', 114, 142);
         // RPM right (x1000)
-        g.fillStyle = '#ffd030'; g.font = 'bold 32px monospace';
-        g.fillText((D.rpm / 1000).toFixed(1), 206, 96);
-        g.fillStyle = '#a5afb9'; g.font = 'bold 12px sans-serif';
-        g.fillText('RPM', 206, 126);
+        g.fillStyle = '#ffd030'; g.font = 'bold 58px monospace';
+        g.fillText((D.rpm / 1000).toFixed(1), 436, 96);
+        g.fillStyle = '#a5afb9'; g.font = 'bold 18px sans-serif';
+        g.fillText('RPM', 436, 142);
         // Bottom 4 telemetry cells: TC, ABS, TYR, FUEL
         const cells = [
           ['TC', D.lc ? String(D.tc) : '-', D.tcA ? '#f59e0b' : '#30d780'],
@@ -724,14 +727,15 @@
           ['FUEL', D.fuelL + 'L', D.tank < 18 ? '#ef4444' : '#e2e8f0'],
         ];
         for (let i = 0; i < 4; i++) {
-          const cx = 19 + i * 56;
-          g.fillStyle = '#101620'; g.strokeStyle = '#37414e'; g.lineWidth = 1.5;
-          g.fillRect(cx, 170, 50, 62); g.strokeRect(cx, 170, 50, 62);
-          g.fillStyle = '#9aa5b4'; g.font = 'bold 11px sans-serif'; g.textAlign = 'center';
-          g.fillText(cells[i][0], cx + 25, 188);
-          g.fillStyle = cells[i][2]; g.font = 'bold 15px monospace';
-          g.fillText(cells[i][1], cx + 25, 214);
+          const cx = 22 + i * 130;
+          g.fillStyle = '#101620'; g.strokeStyle = '#37414e'; g.lineWidth = 2.5;
+          g.fillRect(cx, 172, 116, 66); g.strokeRect(cx, 172, 116, 66);
+          g.fillStyle = '#9aa5b4'; g.font = 'bold 16px sans-serif'; g.textAlign = 'center';
+          g.fillText(cells[i][0], cx + 58, 192);
+          g.fillStyle = cells[i][2]; g.font = 'bold 24px monospace';
+          g.fillText(cells[i][1], cx + 58, 222);
         }
+        g.restore();
       } else if (col === 0 && row === 2) {
         // Rally Stack Tach + WRC MFD + 3 Aux Dials
         g.fillStyle = '#0a0c0f'; g.fillRect(0, 0, S, S);
@@ -803,22 +807,26 @@
         vfInstrDrawDialFace(g, 211, 192, 35, 'FUEL', '', ['E', '', '½', '', 'F'], 150, 390, null, false);
         vfInstrDialNeedle(g, 211, 192, 35, D.tank / 100, 150, 390, '#f44418', 1.6);
       } else if (col === 2 && row === 2) {
-        // F1 Steering-Wheel LCD (preserves surrounding buttons/rotaries!)
-        g.fillStyle = '#101216'; g.fillRect(54, 19, 148, 16);
+        // F1 Steering-Wheel LCD (preserves surrounding buttons/rotaries; v2.0.32 aspect pre-compensated 1.34:1)
+        const f1Asp = 1.34;
+        g.save();
+        g.translate(128, 0); g.scale(1 / f1Asp, 1); g.translate(-128, 0);
+        g.fillStyle = '#101216'; g.fillRect(29, 19, 198, 16);
         const lit = Math.round(D.rpmFrac * 15);
         for (let i = 0; i < 15; i++) {
           g.fillStyle = i < lit ? (i < 6 ? '#28e16e' : i < 11 ? '#ff2d23' : '#46a5ff') : '#242933';
-          g.beginPath(); g.arc(62 + i * 9.5, 27, 3.6, 0, Math.PI * 2); g.fill();
+          g.beginPath(); g.arc(40 + i * 12.57, 27, 4.4, 0, Math.PI * 2); g.fill();
         }
-        g.fillStyle = '#08101a'; g.strokeStyle = '#788291'; g.lineWidth = 3;
-        g.fillRect(54, 46, 148, 88); g.strokeRect(54, 46, 148, 88);
-        g.fillStyle = '#ffffff'; g.font = 'bold 28px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillStyle = '#08101a'; g.strokeStyle = '#788291'; g.lineWidth = 3.5;
+        g.fillRect(29, 46, 198, 88); g.strokeRect(29, 46, 198, 88);
+        g.fillStyle = '#ffffff'; g.font = 'bold 34px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
         const f1g = (D.gear === 'N' || D.gear === 'R') ? (' ' + D.gear) : ('G' + D.gear);
-        g.fillText(f1g + ' ' + String(D.kmh).padStart(3, ' '), 128, 70);
-        g.fillStyle = '#2de1ff'; g.font = 'bold 12px monospace';
+        g.fillText(f1g + '  ' + String(D.kmh).padStart(3, ' '), 128, 70);
+        g.fillStyle = '#2de1ff'; g.font = 'bold 15px monospace';
         g.fillText('RPM ' + (D.rpm / 1000).toFixed(1) + 'k  ' + D.deltaTxt, 128, 98);
-        g.fillStyle = '#ffcd23'; g.font = 'bold 11px monospace';
+        g.fillStyle = '#ffcd23'; g.font = 'bold 14px monospace';
         g.fillText('T:' + D.tyrC + '°  F:' + D.fuelL + 'L', 128, 119);
+        g.restore();
       }
     } else {
       // Aircraft & Helicopter live avionics
@@ -847,22 +855,25 @@
         g.beginPath(); g.moveTo(cx - w * 0.25, cy); g.lineTo(cx - 5, cy); g.moveTo(cx + 5, cy); g.lineTo(cx + w * 0.25, cy); g.stroke();
       };
       if (col === 2 && row === 2) {
-        // Jet Green Additive HUD (pure black background)
+        // Jet Green Additive HUD (pure black background; v2.0.32 aspect pre-compensated 1.25:1)
         g.fillStyle = '#000000'; g.fillRect(0, 0, S, S);
-        g.strokeStyle = '#80ffac'; g.fillStyle = '#80ffac'; g.lineWidth = 2.5;
-        g.beginPath(); g.moveTo(60, 29); g.lineTo(196, 29); g.stroke();
-        g.font = 'bold 11px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.save();
+        g.translate(128, 0); g.scale(1 / 1.25, 1); g.translate(-128, 0);
+        g.strokeStyle = '#80ffac'; g.fillStyle = '#80ffac'; g.lineWidth = 2.8;
+        g.beginPath(); g.moveTo(46, 29); g.lineTo(210, 29); g.stroke();
+        g.font = 'bold 13px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
         g.fillText(String(hdg).padStart(3, '0'), 128, 18);
         g.save(); g.translate(128, 128); g.rotate(-rol);
         const py = Math.max(-45, Math.min(45, pit * 1.5));
-        g.beginPath(); g.moveTo(-58, py); g.lineTo(-14, py); g.moveTo(14, py); g.lineTo(58, py); g.stroke();
+        g.beginPath(); g.moveTo(-66, py); g.lineTo(-16, py); g.moveTo(16, py); g.lineTo(66, py); g.stroke();
         g.restore();
-        g.strokeRect(8, 114, 46, 28); g.font = 'bold 15px monospace';
-        g.fillText(String(spdKmh), 31, 128);
-        g.strokeRect(202, 114, 46, 28);
-        g.fillText(String(altCm), 225, 128);
-        g.font = 'bold 10px monospace';
+        g.strokeRect(-14, 114, 56, 28); g.font = 'bold 16px monospace';
+        g.fillText(String(spdKmh), 14, 128);
+        g.strokeRect(214, 114, 56, 28);
+        g.fillText(String(altCm), 242, 128);
+        g.font = 'bold 12px monospace';
         g.fillText('THR ' + gasPct + '%', 128, 228);
+        g.restore();
       } else if (col === 3 && row === 2) {
         // Jet MFD TL=PFD, TR=SYS
         g.fillStyle = '#08101a'; g.fillRect(4, 4, 120, 120);

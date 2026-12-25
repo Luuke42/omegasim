@@ -1503,13 +1503,17 @@ def build_jet():
     mfd_z = 1.745
     pnl.add_quad((+0.155, 0.520, mfd_z), 0.165, 0.165, A_JET_PFD)
     pnl.add_quad((-0.155, 0.520, mfd_z), 0.165, 0.165, A_JET_RADAR)
-    pnl.add_quad((0.000, 0.525, mfd_z), 0.098, 0.140, A_JET_UFC)
+    # 1:1 square central UFC panel (0.098 x 0.098 m -> stretch = 1.00x, zero vertical distortion!)
+    pnl.add_quad((0.000, 0.546, mfd_z), 0.098, 0.098, A_JET_UFC)
 
     # Beveled 3D MFD frames with 20 OSB perimeter buttons + corner knobs on BOTH MFDs
     trim.add_mfd_bezel((+0.155, 0.520, mfd_z), 0.165, 0.165, A_GUNMETAL, A_ALU, osb_per_side=5, depth=0.013)
     trim.add_mfd_bezel((-0.155, 0.520, mfd_z), 0.165, 0.165, A_GUNMETAL, A_ALU, osb_per_side=5, depth=0.013)
-    # Central UFC frame & Master Caution / Master Arm crimson pushbutton
-    trim.add_mfd_bezel((0.000, 0.525, mfd_z), 0.098, 0.140, A_GUNMETAL, A_ALU, osb_per_side=0, depth=0.010)
+    # Central 1:1 UFC frame + lower landing-gear / flap switch subpanel + Master Caution / Master Arm pushbuttons
+    trim.add_mfd_bezel((0.000, 0.546, mfd_z), 0.098, 0.098, A_GUNMETAL, A_ALU, osb_per_side=0, depth=0.010)
+    trim.add_box((0.000, 0.466, mfd_z + 0.002), (0.098, 0.044, 0.012), A_GUNMETAL, bevel=0.003, segs=2)
+    for sx in (-0.028, 0.0, 0.028):
+        trim.add_rotary_knob((sx, 0.466, mfd_z - 0.004), radius=0.008, height=0.010, tile=A_GUNMETAL, cap_tile=A_ALU, axis="-Z")
     trim.add_box((+0.036, 0.614, mfd_z - 0.005), (0.022, 0.014, 0.010), A_CRIMSON, bevel=0.002, segs=1)
     trim.add_box((-0.036, 0.614, mfd_z - 0.005), (0.022, 0.014, 0.010), A_BRASS, bevel=0.002, segs=1)
 

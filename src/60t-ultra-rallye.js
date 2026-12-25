@@ -142,7 +142,7 @@
     try {
       gl.getExtension('OES_standard_derivatives');
       const Q = vfU3Leicht() ? vfU3FarbProgL(gl) : vfU3Prog(gl, 'attribute vec3 p; attribute vec3 c; uniform mat4 m; uniform mat4 w; varying vec3 vf; varying vec3 vw; void main(){ vec4 q = w * vec4(p, 1.0); gl_Position = m * q; vf = c; vw = q.xyz; }',
-        'varying vec3 vf; varying vec3 vw; uniform vec3 aug; uniform float alf; uniform float roh; uniform float gitter;' + vfU3Glsl() + vfU3StrahlGlsl() + vfU3KarteGlsl()
+        'varying vec3 vf; varying vec3 vw; uniform vec3 aug; uniform float alf; uniform float roh; uniform float gitter;' + vfU3Glsl(gl) + vfU3StrahlGlsl() + vfU3KarteGlsl()
         + 'void main(){ vec3 r = vw - aug; float w = length(r); r /= w; vec3 N = cross(dFdx(vw), dFdy(vw)); N = normalize(N * (dot(N, r) > 0.0 ? -1.0 : 1.0) + vec3(0.0, 1e-9, 0.0)); float me = step(1.5, vf.r); vec3 al = pow(clamp(vf - 2.0 * me, 0.0, 1.0), vec3(2.2)) * 0.92 + 0.003, k = karte(vw, roh);'
         + ' float nl = max(dot(N, SONNE), 0.0), ob = 0.5 + 0.5 * N.y; vec3 di = al * (sonF * (nl * k.r) + himF * ((0.36 + 0.64 * ob) * k.g) + (sonF * (0.85 * k.r) + himF) * vec3(0.110, 0.112, 0.080) * (1.0 - ob) + strahl(vw, N, 0.06));'
         + ' float x = 1.0 - max(dot(N, -r), 0.0), F = 0.035 + 0.40 * x * x * x * x * x; vec3 c = mix(di, mix(horF, himF, 0.5) * k.g, F * 0.8); if (me > 0.5) { vec3 q = reflect(r, N); c = di * 0.55 + al * (mix((sonF * (0.85 * k.r) + himF) * vec3(0.150, 0.150, 0.115), mix(horF, himF, clamp(q.y * 1.6, 0.0, 1.0)) * 1.25, smoothstep(-0.12, 0.10, q.y)) * k.g * (0.75 + 0.25 * x) + sonF * k.r * 0.9 * pow(max(dot(q, SONNE), 0.0), 9.0)); } float a = alf;'
@@ -174,10 +174,19 @@
     if (P.u.gitter) gl.uniform1f(P.u.gitter, gitter ? 1 : 0);
     for (let i = 0; i < 16; i++) { L.pv[i] = pv[i]; L.w16[i] = VF_EINS[i]; }
     gl.uniformMatrix4fv(L.m, false, L.pv); gl.uniformMatrix4fv(L.w, false, L.w16);
-    gl.bindBuffer(gl.ARRAY_BUFFER, pu.b); gl.enableVertexAttribArray(L.p); gl.enableVertexAttribArray(L.c);
-    gl.vertexAttribPointer(L.p, 3, gl.FLOAT, false, 24, 0); gl.vertexAttribPointer(L.c, 3, gl.FLOAT, false, 24, 12);
-    vfZeichneTeile(gl, pu, vfFrustumEbenen(pv), 0, null);
-    gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
+    if (vfGl2VaoHolen(gl, pu, P.p, () => {
+      gl.bindBuffer(gl.ARRAY_BUFFER, pu.b);
+      gl.enableVertexAttribArray(L.p); gl.vertexAttribPointer(L.p, 3, gl.FLOAT, false, 24, 0);
+      gl.enableVertexAttribArray(L.c); gl.vertexAttribPointer(L.c, 3, gl.FLOAT, false, 24, 12);
+    })) {
+      vfZeichneTeile(gl, pu, vfFrustumEbenen(pv), 0, null);
+      vfGl2VaoEnde(gl);
+    } else {
+      gl.bindBuffer(gl.ARRAY_BUFFER, pu.b); gl.enableVertexAttribArray(L.p); gl.enableVertexAttribArray(L.c);
+      gl.vertexAttribPointer(L.p, 3, gl.FLOAT, false, 24, 0); gl.vertexAttribPointer(L.c, 3, gl.FLOAT, false, 24, 12);
+      vfZeichneTeile(gl, pu, vfFrustumEbenen(pv), 0, null);
+      gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
+    }
     gl.useProgram(VF.prog);
     return true;
   }

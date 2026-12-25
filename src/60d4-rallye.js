@@ -1101,7 +1101,7 @@
     const img = new Image();
     img.decoding = 'async';
     img.onload = () => {
-      if (gl.isContextLost()) return;
+      if (gl.isContextLost() || !gl.isTexture(tex)) return;
       gl.bindTexture(gl.TEXTURE_2D, tex);
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
       gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
@@ -1150,14 +1150,14 @@
     const fs = 'precision mediump float;\n'
       + '#ifdef GL_FRAGMENT_PRECISION_HIGH\n#define HP highp\n#else\n#define HP mediump\n#endif\n'
       + 'varying HP vec4 vUv4; varying vec3 vN; varying vec3 vC; varying vec4 vSpTg; varying vec4 vMt; varying vec4 vV;'
-      + (qual ? 'varying HP vec4 vsp; uniform sampler2D sch; uniform float schatt; uniform HP float bias; uniform HP float biasPixel;' : 'varying float vSd;')
+      + (qual ? 'varying HP vec4 vsp; ' + (vfGl2HwSchatten(gl) ? 'uniform highp sampler2DShadow sch;' : 'uniform sampler2D sch;') + ' uniform float schatt; uniform HP float bias; uniform HP float biasPixel;' : 'varying float vSd;')
       + 'uniform sampler2D uTexA; uniform sampler2D uNormA;'
       + 'uniform sampler2D uTexB; uniform sampler2D uNormB;'
       + 'uniform sampler2D uTexLand; uniform sampler2D uNormLand;'
       + 'uniform sampler2D uTexRock;'
       + 'uniform float uLandMode; uniform float uHasB; uniform float uSnowSlot;'
       + 'uniform vec3 nebel; uniform vec3 dunst; uniform vec3 sonne; uniform float maske; uniform float regen;'
-      + (qual ? 'HP float schTiefe(HP vec4 v){ return dot(v, vec4(1.0, 1.0/255.0, 1.0/65025.0, 1.0/16581375.0)); }' + vfSchattenWeichGlsl() : '')
+      + (qual ? (vfGl2HwSchatten(gl) ? '' : 'HP float schTiefe(HP vec4 v){ return dot(v, vec4(1.0, 1.0/255.0, 1.0/65025.0, 1.0/16581375.0)); }') + vfSchattenWeichGlsl(gl) : '')
       + 'float rHash(HP vec2 q){ return fract(sin(dot(q, vec2(127.1, 311.7))) * 43758.5453); }'
       + 'float rNoise(HP vec2 q){ HP vec2 i = floor(q); HP vec2 f = fract(q); f = f * f * (3.0 - 2.0 * f);'
       + ' return mix(mix(rHash(i), rHash(i + vec2(1.0, 0.0)), f.x), mix(rHash(i + vec2(0.0, 1.0)), rHash(i + vec2(1.0, 1.0)), f.x), f.y); }'
@@ -1303,7 +1303,7 @@
       + ' float shF = 1.0;'
       + (qual ? ' if (schatt > 0.5 && vsp.x > 0.0 && vsp.x < 1.0 && vsp.y > 0.0 && vsp.y < 1.0 && vsp.z > 0.0 && vsp.z <= 1.0) {'
         + ' HP float sBias = max(bias * 2.2, bias * 5.0 * (1.0 - max(dot(Ng, L), 0.0)));'
-        + ' HP float b = vsp.z - sBias; float s = ' + vfSchattenWeich('biasPixel', 2.4) + '; shF = mix(1.0, 0.46, s); }' : '')
+        + ' HP float b = vsp.z - sBias; float s = ' + vfSchattenWeich('biasPixel', 2.4, gl) + '; shF = mix(1.0, 0.46, s); }' : '')
       + ' vec3 skyAmb = mix(nebel, vec3(0.76, 0.86, 1.0), 0.52);'
       + ' vec3 hemi = mix(vec3(0.30, 0.32, 0.33), skyAmb * 0.90, 0.5 + 0.5 * N.y);'
       + ' vec3 lit = col * (hemi * 0.54 + sonne * (diffT * 0.78 * shF));'
@@ -2008,7 +2008,7 @@
     gl.bufferData(gl.ARRAY_BUFFER, arr, gl.STATIC_DRAW);
     return { tx, ty, buf, n: arr.length / VF_RALLYE_TER_FLOATS, b: vfU3RallyeKasten(arr, arr.length) };
   }
-  function vfRallyeChunkFrei(gl, ch) { for (const b of [ch.terBuf, ch.propBuf, ch.baumBuf, ch.felsBuf, ch.polBuf]) if (b) gl.deleteBuffer(b); }
+  function vfRallyeChunkFrei(gl, ch) { for (const b of [ch.terBuf, ch.propBuf, ch.baumBuf, ch.felsBuf, ch.polBuf]) if (b) { vfGl2VaoWeg(gl, b); gl.deleteBuffer(b); } }
   // Landkacheln rund um einen Abschnitt: fn(tx, ty, Schluessel).
   function vfRallyeKachelnVon(ch, fn) {
     const pad = VF_RALLYE_LAND_PAD, sz = VF_RALLYE_LAND_SZ;
@@ -2048,7 +2048,7 @@
     const B = R.bau; R.bau = null;
     if (!B || !B.gl || B.gl.isContextLost()) return;
     if (B.ch) vfRallyeChunkFrei(B.gl, B.ch);
-    B.kacheln.forEach((lt) => { if (lt.buf) B.gl.deleteBuffer(lt.buf); });
+    B.kacheln.forEach((lt) => { if (lt.buf) { vfGl2VaoWeg(B.gl, lt.buf); B.gl.deleteBuffer(lt.buf); } });
   }
 
   // sanft (waehrend der Fahrt): der naechste Abschnitt entsteht im Voraus in kleinen Schritten. Sonst alles Fehlende sofort.
@@ -2090,7 +2090,7 @@
       if (R.bau && R.bau.ch) vfRallyeKachelnVon(R.bau.ch, (tx, ty, key) => desired.add(key));   // braucht der naechste Abschnitt noch
       R.landTiles.forEach((lt, key) => {
         if (!desired.has(key)) {
-          if (gl && !gl.isContextLost() && lt.buf) gl.deleteBuffer(lt.buf);
+          if (gl && !gl.isContextLost() && lt.buf) { vfGl2VaoWeg(gl, lt.buf); gl.deleteBuffer(lt.buf); }
           R.landTiles.delete(key);
         }
       });
@@ -2139,10 +2139,11 @@
       gl.uniform1f(u.bias, typeof VF_SCHATTEN_BIAS !== 'undefined' ? VF_SCHATTEN_BIAS : 0.0015);
       gl.uniform1f(u.biasPixel, VF.schatte ? (typeof VF_SCHATTEN_PCF !== 'undefined' ? VF_SCHATTEN_PCF : 1.0) / VF.schatte.size : 0);
       gl.activeTexture(gl.TEXTURE7);
-      gl.bindTexture(gl.TEXTURE_2D, VF.schatte ? VF.schatte.tex : null);
+      gl.bindTexture(gl.TEXTURE_2D, VF.schatte ? VF.schatte.tex : vfGl2LeerSchatten(gl));
     }
     if (P.u3) vfU3RallyeBeginn(gl, P, S, auge, pv);   // v2.0.8 (Ultra): Licht und Kacheln
     const stride = VF_RALLYE_TER_FLOATS * 4;
+    const gl2 = vfGlIst2(gl);
     const bindTerAttribs = () => {
       gl.vertexAttribPointer(P.ap, 3, gl.FLOAT, false, stride, 0);
       gl.vertexAttribPointer(P.auv, 2, gl.FLOAT, false, stride, 12);
@@ -2152,13 +2153,26 @@
       gl.vertexAttribPointer(P.amt, 4, gl.FLOAT, false, stride, 52);
       gl.vertexAttribPointer(P.atg, 2, gl.FLOAT, false, stride, 68);
     };
+    const drawTerBuf = (buf, n) => {
+      if (gl2 && vfGl2VaoHolen(gl, buf, P.p, () => {
+        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+        for (const k of ['ap', 'auv', 'an', 'ac', 'asp', 'amt', 'atg']) if (P[k] >= 0) gl.enableVertexAttribArray(P[k]);
+        bindTerAttribs();
+      })) {
+        gl.drawArrays(gl.TRIANGLES, 0, n);
+      } else {
+        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+        bindTerAttribs();
+        gl.drawArrays(gl.TRIANGLES, 0, n);
+      }
+    };
     const bindPair = P.u3 ? () => {} : (unitA, pair) => {
       gl.activeTexture(gl.TEXTURE0 + unitA);
       gl.bindTexture(gl.TEXTURE_2D, pair.alb);
       gl.activeTexture(gl.TEXTURE0 + unitA + 1);
       gl.bindTexture(gl.TEXTURE_2D, pair.nrm);
     };
-    const ecken = (an) => { for (const k of ['ap', 'auv', 'an', 'ac', 'asp', 'amt', 'atg']) if (an) gl.enableVertexAttribArray(P[k]); else gl.disableVertexAttribArray(P[k]); };
+    const ecken = (an) => { if (gl2) return; for (const k of ['ap', 'auv', 'an', 'ac', 'asp', 'amt', 'atg']) if (an) gl.enableVertexAttribArray(P[k]); else gl.disableVertexAttribArray(P[k]); };
     ecken(true);
     // v2.0.14: Abschnitte und Kacheln ausserhalb des Bilds weglassen, von vorn nach hinten zeichnen
     const eb = vfFrustumEbenen(pv);
@@ -2177,13 +2191,11 @@
       gl.uniform1f(u.uHasB, sa !== sb ? 1.0 : 0.0);
       gl.uniform1f(u.uSnowSlot, snowSlot);
       if (P.u3) vfU3RallyeBelag(gl, P, S, sa, sb);
-      gl.bindBuffer(gl.ARRAY_BUFFER, ch.terBuf);
-      bindTerAttribs();
-      gl.drawArrays(gl.TRIANGLES, 0, ch.terN);
+      drawTerBuf(ch.terBuf, ch.terN);
     });
     // 1b. Welt-Raum-Gelaendekacheln (Fels auf 0..1, Schnee auf 2..3, Wiese auf 4..5 — einmal binden!)
     if (R.landTiles) {
-      if (P.land) { ecken(false); P = P.land; u = P.u; vfU3RallyeBeginn(gl, P, S, auge, pv); ecken(true); }   // v2.0.14: eigenes Programm (60v5-rallye-leicht.js)
+      if (P.land) { if (gl2) vfGl2VaoEnde(gl); ecken(false); P = P.land; u = P.u; vfU3RallyeBeginn(gl, P, S, auge, pv); ecken(true); }   // v2.0.14: eigenes Programm (60v5-rallye-leicht.js)
       gl.uniform1f(u.uLandMode, 1.0);
       gl.uniform1f(u.uHasB, 1.0);
       gl.uniform1f(u.uSnowSlot, 0.0);
@@ -2192,13 +2204,13 @@
       bindPair(4, S.texWiese);
       vfU3RallyeListe(R.landTiles, eb, auge).forEach((lt) => {
         if (!lt.buf || !lt.n) return;
-        gl.bindBuffer(gl.ARRAY_BUFFER, lt.buf);
-        bindTerAttribs();
-        gl.drawArrays(gl.TRIANGLES, 0, lt.n);
+        drawTerBuf(lt.buf, lt.n);
       });
-      if (P.u3) R.chunks.forEach((ch) => { if (!ch.felsBuf) return; gl.bindBuffer(gl.ARRAY_BUFFER, ch.felsBuf); bindTerAttribs(); gl.drawArrays(gl.TRIANGLES, 0, ch.felsN); });
+      if (P.u3) R.chunks.forEach((ch) => { if (!ch.felsBuf) return; drawTerBuf(ch.felsBuf, ch.felsN); });
     }
+    if (gl2) vfGl2VaoEnde(gl);
     if (P.u3) vfU3RallyeEnde(gl);
+    else if (P.qual && u.sch) { gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, null); }
     gl.activeTexture(gl.TEXTURE0);
     ecken(false);
 

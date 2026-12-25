@@ -48268,6 +48268,7 @@
     const origXrDesc = Object.getOwnPropertyDescriptor(navigator, 'xr');
     const origLayer = window.XRWebGLLayer;
     const origMakeXrDesc = typeof WebGLRenderingContext !== 'undefined' ? Object.getOwnPropertyDescriptor(WebGLRenderingContext.prototype, 'makeXRCompatible') : null;
+    const origMakeXr2Desc = typeof WebGL2RenderingContext !== 'undefined' ? Object.getOwnPropertyDescriptor(WebGL2RenderingContext.prototype, 'makeXRCompatible') : null;
     const origTrack = typeof vfStreckeWahl === 'function' ? vfStreckeWahl() : '';
     const origAuto = typeof vfAutoWahl === 'function' ? vfAutoWahl() : '';
     const origHandling = typeof vfHandling === 'function' ? vfHandling() : '';
@@ -48337,6 +48338,9 @@
       // 2. Mock XRWebGLLayer + Start immersive-vr session
       if (typeof WebGLRenderingContext !== 'undefined') {
         Object.defineProperty(WebGLRenderingContext.prototype, 'makeXRCompatible', { value: () => Promise.resolve(), configurable: true, writable: true });
+      }
+      if (typeof WebGL2RenderingContext !== 'undefined') {
+        Object.defineProperty(WebGL2RenderingContext.prototype, 'makeXRCompatible', { value: () => Promise.resolve(), configurable: true, writable: true });
       }
       window.XRWebGLLayer = function (session, gl, opts) {
         this.session = session;
@@ -48451,6 +48455,10 @@
       if (typeof WebGLRenderingContext !== 'undefined') {
         if (origMakeXrDesc) Object.defineProperty(WebGLRenderingContext.prototype, 'makeXRCompatible', origMakeXrDesc);
         else try { delete WebGLRenderingContext.prototype.makeXRCompatible; } catch (e) { /* egal */ }
+      }
+      if (typeof WebGL2RenderingContext !== 'undefined') {
+        if (origMakeXr2Desc) Object.defineProperty(WebGL2RenderingContext.prototype, 'makeXRCompatible', origMakeXr2Desc);
+        else try { delete WebGL2RenderingContext.prototype.makeXRCompatible; } catch (e) { /* egal */ }
       }
       if (typeof vfStreckeSetzen === 'function') vfStreckeSetzen(origTrack);
       if (typeof vfAutoSetzen === 'function' && origAuto) vfAutoSetzen(origAuto);
@@ -52822,4 +52830,140 @@
       try { if (altSt === null) localStorage.removeItem(VF_STRECKE_STORE); else localStorage.setItem(VF_STRECKE_STORE, altSt); } catch (e) {}
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Modellflugplatz AAA + 5 Speed-Dreams-Parkautos + Rallye 5%-Eis & Flatterband-Hochflattern ok' };
+  });
+
+  // v2.0.40: WebGL 2 Kern (GLSL ES 3.00, VfLichtUbo, VAO-Caching, DEPTH_COMPONENT24 + sampler2DShadow Hardware-Schatten,
+  // RGBA16F HDR-FBOs, Nacht/Zimmer/Rallye-Shader-Kompilierung) + sauberer WebGL-1-Fallback.
+  stAdd('v2.0.40: WebGL 2 (GLSL 300 es, UBO, VAO, Hardware-Schatten, HDR RGBA16F & WebGL-1-Fallback)', async () => {
+    const f = [];
+    const altGr = (() => { try { return localStorage.getItem(VF_GRAFIK_STORE); } catch (e) { return null; } })();
+    const altSt = (() => { try { return localStorage.getItem(VF_STRECKE_STORE); } catch (e) { return null; } })();
+    const altZm = (() => { try { return localStorage.getItem(VF_ZIMMER_STORE); } catch (e) { return null; } })();
+    const altTz = (() => { try { return localStorage.getItem(VF_TZ_STORE); } catch (e) { return null; } })();
+    const altGl1 = (() => { try { return localStorage.getItem(VF_WEBGL1_STORE); } catch (e) { return null; } })();
+    const altErzw = VF.webgl1Erzwingen;
+    try {
+      // 1. WebGL-2-Kontext, Erweiterungs-Adapter, DEPTH_COMPONENT24-Hardware-Schatten & RGBA16F-HDR-FBO
+      VF.webgl1Erzwingen = false;
+      try { localStorage.removeItem(VF_WEBGL1_STORE); } catch (e) {}
+      const cv2 = document.createElement('canvas');
+      cv2.width = 64; cv2.height = 64;
+      const gl2 = vfGlHolen(cv2, { antialias: true, alpha: false });
+      if (!gl2 || !vfGlIst2(gl2)) {
+        f.push('WebGL 2 Kontext nicht verfuegbar');
+      } else {
+        for (const extName of ['ANGLE_instanced_arrays', 'OES_element_index_uint', 'WEBGL_depth_texture', 'OES_texture_half_float', 'OES_texture_half_float_linear', 'EXT_shader_texture_lod', 'OES_standard_derivatives']) {
+          if (!gl2.getExtension(extName)) f.push('GL2-Shim fehlt: ' + extName);
+        }
+        if (!vfGl2HwSchatten(gl2)) f.push('vfGl2HwSchatten false');
+        if (!vfGl2UboAktiv(gl2)) f.push('vfGl2UboAktiv false');
+        if (!vfGl2LeerSchatten(gl2)) f.push('vfGl2LeerSchatten null');
+
+        const sch2 = vfSchattenBauen(gl2, 256);
+        if (!sch2 || !sch2.hwDepth) f.push('Hardware-Schattenkarte (DEPTH_COMPONENT24) fehlt');
+        const schP = vfProgrammSchatten(gl2);
+        if (!schP || !schP.p) f.push('vfProgrammSchatten auf GL2 fehlgeschlagen');
+
+        const hdrTyp = vfFotoHdrTyp(gl2);
+        if (!vfHandy() && hdrTyp !== gl2.HALF_FLOAT) f.push('vfFotoHdrTyp != HALF_FLOAT: ' + hdrTyp);
+        const tz = vfFotoTex(gl2, 64, 64, true);
+        const ct = vfFotoTex(gl2, 64, 64, false, hdrTyp || gl2.UNSIGNED_BYTE);
+        const fb = vfFotoFb(gl2, ct, tz);
+        if (!fb || !fb.fb) f.push('HDR/Depth24 Foto-FBO fehlgeschlagen');
+        gl2.deleteFramebuffer(fb.fb); gl2.deleteTexture(ct); gl2.deleteTexture(tz);
+
+        // Legacy-Shader muessen alle sauber als #version 300 es mit sampler2DShadow kompilieren
+        const altUltra = VF.ultra, altU3 = VF.u3;
+        VF.ultra = true; VF.u3 = false;
+        try {
+          for (const [nm, fn] of [
+            ['vfProgramm', () => vfProgramm(gl2)],
+            ['vfProgrammHimmel', () => vfProgrammHimmel(gl2)],
+            ['vfProgrammFlaeche(perf)', () => vfProgrammFlaeche(gl2, false, false)],
+            ['vfProgrammFlaeche(qual)', () => vfProgrammFlaeche(gl2, true, false)],
+            ['vfProgrammFlaeche(ultra)', () => vfProgrammFlaeche(gl2, true, true)],
+            ['vfProgrammTex(perf)', () => vfProgrammTex(gl2, false, false)],
+            ['vfProgrammTex(qual)', () => vfProgrammTex(gl2, true, false)],
+            ['vfProgrammTex(ultra)', () => vfProgrammTex(gl2, true, true)],
+            ['vfKbaumProgramm', () => vfKbaumProgramm(gl2)],
+            ['vfRallyeTerrainProg(perf)', () => vfRallyeTerrainProg(gl2, false)],
+            ['vfRallyeTerrainProg(qual)', () => vfRallyeTerrainProg(gl2, true)],
+            ['vfRallyeBaumProg', () => vfRallyeBaumProg(gl2)],
+          ]) {
+            const pr = fn();
+            if (!pr) f.push(nm + ' null');
+          }
+        } finally { VF.ultra = altUltra; VF.u3 = altU3; }
+        const eInit = gl2.getError();
+        if (eInit !== 0) f.push('GL2-Init-Fehler: ' + eInit);
+      }
+
+      // 2. Live-Fahrt WebGL 2 Ultra (Zimmer + Nacht: testet VfLichtUbo in VS+FS, HW-Schatten, VAO, Spiegelbild, Lampen)
+      vfGrafikSetzen('ultra');
+      try { localStorage.setItem(VF_STRECKE_STORE, ''); localStorage.setItem(VF_ZIMMER_STORE, 'an'); localStorage.setItem(VF_TZ_STORE, 'nacht'); } catch (e) {}
+      if (!virtuellStarten()) f.push('GL2 Ultra Zimmer/Nacht startet nicht');
+      else {
+        try {
+          VF.laedt = false;
+          const gl = VF.gl;
+          if (!vfGlIst2(gl)) f.push('Live Ultra nicht auf WebGL 2');
+          if (!VF.schatte || !VF.schatte.hwDepth) f.push('Live Ultra ohne HW-Schatten');
+          if (!VF.u3) f.push('Live Ultra u3 ausgefallen');
+          // Ein paar echte Frames rendern & UBO / VAO / Fehler pruefen
+          for (let i = 0; i < 4; i++) { vfMalen(); await new Promise((r) => requestAnimationFrame(r)); }
+          if (gl.getParameter(gl.VERTEX_ARRAY_BINDING) !== null) f.push('VAO-Zustand geleakt nach Frame');
+          const ap = VF.tprog && VF.tprog.p;
+          if (ap && gl.getUniformBlockIndex(ap, 'VfLichtUbo') === gl.INVALID_INDEX) f.push('Auto-Shader ohne VfLichtUbo');
+          if (!gl.__gl2Stats || gl.__gl2Stats.shaders300 < 10) f.push('zu wenige GLSL-300-es-Shader: ' + (gl.__gl2Stats && gl.__gl2Stats.shaders300));
+          if (!gl.__gl2Stats || gl.__gl2Stats.vaoCreated < 2) f.push('keine VAOs angelegt: ' + (gl.__gl2Stats && gl.__gl2Stats.vaoCreated));
+          const ge = gl.getError();
+          if (ge !== 0) f.push('Live Ultra GL-Fehler: ' + ge);
+        } finally { virtuellBeenden(); }
+      }
+
+      // 3. Live-Fahrt WebGL 2 Quality (Zimmer + Nacht: testet vfU3WandBildProg Nacht-UBO, vfU3LampenKProg, vfU3SchattenWeich HW-Depth-Toggle, vfU3AutoProgL HW-PCF)
+      vfGrafikSetzen('qual');
+      if (!virtuellStarten()) f.push('GL2 Quality Zimmer/Nacht startet nicht');
+      else {
+        try {
+          VF.laedt = false;
+          const gl = VF.gl;
+          if (!vfGlIst2(gl)) f.push('Live Quality nicht auf WebGL 2');
+          if (!VF.schatte || !VF.schatte.hwDepth) f.push('Live Quality ohne HW-Schatten');
+          for (let i = 0; i < 4; i++) { vfMalen(); await new Promise((r) => requestAnimationFrame(r)); }
+          if (VF.schatte && VF.schatte.weichAus) f.push('vfU3SchattenWeich auf GL2 ausgefallen');
+          if (VF.u3WandBildAus) f.push('vfU3WandBild auf GL2 Nacht ausgefallen');
+          if (VF.u3LkAus) f.push('vfU3LampenKarte auf GL2 Nacht ausgefallen');
+          if (gl.getParameter(gl.VERTEX_ARRAY_BINDING) !== null) f.push('Quality VAO-Leak');
+          const ge = gl.getError();
+          if (ge !== 0) f.push('Live Quality GL-Fehler: ' + ge);
+        } finally { virtuellBeenden(); }
+      }
+
+      // 4. Erzwungener WebGL-1-Fallback (VF.webgl1Erzwingen = true)
+      VF.webgl1Erzwingen = true;
+      vfGrafikSetzen('ultra');
+      if (!virtuellStarten()) f.push('WebGL-1-Fallback startet nicht');
+      else {
+        try {
+          VF.laedt = false;
+          const gl1 = VF.gl;
+          if (vfGlIst2(gl1)) f.push('WebGL-1-Fallback landete auf WebGL 2');
+          if (VF.schatte && VF.schatte.hwDepth) f.push('WebGL-1-Fallback meldet hwDepth');
+          for (let i = 0; i < 3; i++) { vfMalen(); await new Promise((r) => requestAnimationFrame(r)); }
+          const ge = gl1.getError();
+          if (ge !== 0) f.push('WebGL-1-Fallback GL-Fehler: ' + ge);
+        } finally { virtuellBeenden(); }
+      }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally {
+      VF.webgl1Erzwingen = altErzw;
+      if (VF.aktiv) virtuellBeenden();
+      try { if (altGr === null) localStorage.removeItem(VF_GRAFIK_STORE); else localStorage.setItem(VF_GRAFIK_STORE, altGr); } catch (e) {}
+      try { if (altSt === null) localStorage.removeItem(VF_STRECKE_STORE); else localStorage.setItem(VF_STRECKE_STORE, altSt); } catch (e) {}
+      try { if (altZm === null) localStorage.removeItem(VF_ZIMMER_STORE); else localStorage.setItem(VF_ZIMMER_STORE, altZm); } catch (e) {}
+      try { if (altTz === null) localStorage.removeItem(VF_TZ_STORE); else localStorage.setItem(VF_TZ_STORE, altTz); } catch (e) {}
+      try { if (altGl1 === null) localStorage.removeItem(VF_WEBGL1_STORE); else localStorage.setItem(VF_WEBGL1_STORE, altGl1); } catch (e) {}
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'WebGL 2 (GLSL 300 es, VfLichtUbo, VAO, DEPTH_COMPONENT24 HW-PCF, RGBA16F, Nacht/Zimmer) & WebGL-1-Fallback 0 Fehler' };
   });

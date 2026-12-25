@@ -753,8 +753,8 @@
  "schwarzTeile": true,
  "vr_eye": [
   0.299,
-  0.944,
-  -0.164
+  0.94,
+  -0.185
  ],
  "cockpitFov": 66,
  "lenkrad": {
@@ -799,6 +799,12 @@
  "cockpitAusblenden": [
   "MIRROR",
   "INT_Steer",
-  "INT_Steer_Carbon"
- ]
+  "INT_Steer_Carbon",
+  "INT_Carbon_1",
+  "INT_Carbon_0",
+  "INT_Carbon",
+  "EXT_Banner",
+  "AUX_LIGHT_Porsche992"
+ ],
+ "cockpitNeig": 3.5
 }

@@ -1,6 +1,8 @@
-**[⬇ Download the Android app (APK, latest release)](https://github.com/LukasRoeseler/btsr/releases/latest)** · open the `OmegaSim-….apk` file under "Assets" on your phone and install it. After that, updates to the app arrive by themselves (only changes to the Android layer need a new APK).
+[![APK downloads](https://img.shields.io/github/downloads/Luuke42/omegasim/total?label=APK%20downloads)](https://github.com/Luuke42/omegasim/releases) [![Latest APK](https://img.shields.io/github/v/release/Luuke42/omegasim?label=APK)](https://github.com/Luuke42/omegasim/releases/latest)
 
-Play in the browser: [lukasroeseler.github.io/btsr](https://lukasroeseler.github.io/btsr/)
+**[⬇ Download the Android app (APK)](https://github.com/Luuke42/omegasim/releases/latest/download/OmegaSim.apk)** · open the file on your phone and install it. After that, updates to the app arrive by themselves (only changes to the Android layer need a new APK).
+
+Play in the browser: [luuke42.github.io/omegasim](https://luuke42.github.io/omegasim/)
 
 License: the code is GNU AGPL-3.0-or-later (see LICENSE); bundled car models, tracks, sounds and wiki texts have their own licenses (img/autos/*/LIZENZ.txt, img/strecken/LIZENZ.txt, audio/CREDITS.md).
 

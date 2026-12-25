@@ -6653,7 +6653,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">2.0.31</span></span>
+        <span class="foot-ver">v<span id="app-version">2.0.32</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -21144,6 +21144,7 @@
     "P-51D Mustang RC": "P-51D Mustang RC",
     "H135 Rettungsheli": "H135 rescue helicopter",
     "FPV Renndrohne": "FPV Racing Drone",
+    "Sigma": "Sigma",
     "Modellflugplatz": "RC Airfield",
     "VW Caravelle (Bulli), Käfer 1303 RS, Fusca 1500 & Spider NG1 (Grafik & Motorhauben-Kamera): Die vier feinen CAD-Modelle von Gnen54 wurden auf den glatten Stand vor der High-Poly-Reduktion (v1.8.78) zurückgesetzt, sodass Rundungen, Innenräume, Lenkräder, Spiegel und Räder wieder sauber ohne Facettierung erscheinen (Caravelle 280k/72k, Käfer 213k/91k, Fusca 340k/185k, Spider 197k/60k Dreiecke). Beim Spider NG1 sitzt die Motorhauben-Kamera wieder auf ihrer ursprünglichen Position (vor 0,75 m, hoch 1,12 m), sodass die gelbe Haube wieder sichtbar ist.": "VW Caravelle (Bulli), Beetle 1303 RS, Fusca 1500 & Spider NG1 (graphics & hood camera): All four detailed CAD models by Gnen54 have been restored to their smooth pre-reduction state (v1.8.78), bringing back clean curves, interiors, steering wheels, mirrors, and wheels without faceting (Caravelle 280k/72k, Beetle 213k/91k, Fusca 340k/185k, Spider 197k/60k triangles). The Spider NG1 hood camera is also back at its original position (fwd 0.75 m, height 1.12 m) so the yellow hood is clearly visible again.",
     "Flugzeuge & Helis": "Planes & Helis",
@@ -24977,6 +24978,7 @@
     "P-51D Mustang RC": "P-51D Mustang RC",
     "H135 Rettungsheli": "Helicóptero de rescate H135",
     "FPV Renndrohne": "Dron de carreras FPV",
+    "Sigma": "Sigma",
     "Modellflugplatz": "Aeródromo RC",
     "VW Caravelle (Bulli), Käfer 1303 RS, Fusca 1500 & Spider NG1 (Grafik & Motorhauben-Kamera): Die vier feinen CAD-Modelle von Gnen54 wurden auf den glatten Stand vor der High-Poly-Reduktion (v1.8.78) zurückgesetzt, sodass Rundungen, Innenräume, Lenkräder, Spiegel und Räder wieder sauber ohne Facettierung erscheinen (Caravelle 280k/72k, Käfer 213k/91k, Fusca 340k/185k, Spider 197k/60k Dreiecke). Beim Spider NG1 sitzt die Motorhauben-Kamera wieder auf ihrer ursprünglichen Position (vor 0,75 m, hoch 1,12 m), sodass die gelbe Haube wieder sichtbar ist.": "VW Caravelle (Bulli), Escarabajo 1303 RS, Fusca 1500 y Spider NG1 (gráficos y cámara de capó): Los cuatro modelos CAD detallados de Gnen54 se restauraron a su estado suave previo a la reducción (v1.8.78), recuperando curvas limpias, interiores, volantes, espejos y ruedas sin facetas (Caravelle 280k/72k, Escarabajo 213k/91k, Fusca 340k/185k, Spider 197k/60k triángulos). La cámara de capó del Spider NG1 vuelve a su posición original (delante 0,75 m, altura 1,12 m) para que el capó amarillo vuelva a ser visible.",
     "Flugzeuge & Helis": "Aviones y Helis",
@@ -28500,16 +28502,64 @@
   }
   // v1.5.101 (H1): S-Kurve fuer den Lenkwunsch. Gedaempfte Feder zweiter Ordnung (kritisch, omega LC_S_OMEGA) in
   // festen 2-ms-Schritten: der Einschlag laeuft weich an, schnell durch und weich aus, ohne Ueberschwingen.
+  // v2.0.32: optionales omega fuer schnelleres Rueckstellen/Gegenlenken in LibreCorsa (Vorgabe bleibt LC_S_OMEGA).
   const LC_S_OMEGA = 26;
-  function lcSKurve(st, ziel, dt) {
+  function lcSKurve(st, ziel, dt, omega) {
     if (st.lcS === undefined) { st.lcS = ziel; st.lcV = 0; }
-    const n = Math.max(1, Math.ceil(dt / 0.002)), h = dt / n, w = LC_S_OMEGA;
+    const w = omega > 0 ? omega : LC_S_OMEGA;
+    const n = Math.max(1, Math.ceil(dt / 0.002)), h = dt / n;
     for (let i = 0; i < n; i++) {
       st.lcV += (w * w * (ziel - st.lcS) - 2 * w * st.lcV) * h;
       st.lcS += st.lcV * h;
     }
     st.lcS = Math.max(-1, Math.min(1, st.lcS));
     return st.lcS;
+  }
+  // v2.0.32: ACC / Pirelli-DHE Verbundschlupf-Reifenkurve & Regler-Tabellen fuer Echt-Auto LibreCorsa
+  // (angelehnt an 60d5-librecorsa.js). Wirken ausschliesslich bei cfg.gran && cfg.granArt === 'librecorsa'.
+  const LC_LP_C = 1.65, LC_LP_B = Math.tan(Math.PI / (2 * 1.65));
+  const LC_LP_ABS = [0, 1.62, 1.44, 1.28, 1.14, 1.01, 0.90, 0.80, 0.70, 0.61, 0.53];
+  const LC_LP_TC  = [0, 1.70, 1.46, 1.26, 1.09, 0.95, 0.84, 0.74, 0.65, 0.56, 0.48];
+  function lcLpKurve(rho, ab, w) {
+    if (!(rho > 0)) return 0;
+    if (rho <= 1) return Math.sin(LC_LP_C * Math.atan(LC_LP_B * rho));
+    const x = (rho - 1) * (rho - 1);
+    return Math.max(0.25, 1 - ab * x / (x + w));
+  }
+  // GT3-Reifenfenster (74..92 °C um optC - 2 = 83 °C): kalt berechenbarer Schlupf, im Fenster starker Biss, ueberhitzt Fading.
+  function lcTempGriff(T, optC) {
+    const opt = (Number.isFinite(optC) ? optC : 85) - 2;
+    const lo = opt - 9, hi = opt + 9;
+    if (T < lo) return Math.max(0.76, 1 - 0.0044 * (lo - T));
+    if (T <= hi) { const d = (T - opt) / 8.5; return 1 + 0.045 * Math.exp(-d * d); }
+    return Math.max(0.76, 1 - 0.0068 * (T - hi));
+  }
+  function lcAbsStufeLies(cfg, st) {
+    if (st && typeof st.lcAbsStufe === 'number' && Number.isFinite(st.lcAbsStufe) && st.lcAbsStufe >= 0) {
+      return Math.max(0, Math.min(10, Math.round(st.lcAbsStufe)));
+    }
+    const sa = st ? st.setupAbs : -1;
+    if (typeof sa === 'number' && Number.isFinite(sa) && sa >= 0) {
+      if (sa === 0) return 0;
+      if (sa < 1) return Math.max(1, Math.min(10, Math.round((sa / 0.85) * 10)));
+      return Math.max(1, Math.min(10, Math.round(sa)));
+    }
+    const c = cfg ? cfg.lcAbsStufe : undefined;
+    if (typeof c === 'number' && Number.isFinite(c) && c >= 0) return Math.max(0, Math.min(10, Math.round(c)));
+    return (cfg && cfg.granAbs > 0) ? Math.max(1, Math.min(10, Math.round((cfg.granAbs / 0.85) * 10))) : 0;
+  }
+  function lcTcStufeLies(cfg, st) {
+    if (st && typeof st.lcTcStufe === 'number' && Number.isFinite(st.lcTcStufe) && st.lcTcStufe >= 0) {
+      return Math.max(0, Math.min(10, Math.round(st.lcTcStufe)));
+    }
+    const stc = st ? st.setupTc : 0;
+    if (typeof stc === 'number' && Number.isFinite(stc) && stc > 0) {
+      if (stc <= 1) return Math.max(1, Math.min(10, Math.round(stc * 10)));
+      return Math.max(1, Math.min(10, Math.round(stc)));
+    }
+    const c = cfg ? cfg.lcTcStufe : undefined;
+    if (typeof c === 'number' && Number.isFinite(c) && c >= 0) return Math.max(0, Math.min(10, Math.round(c)));
+    return 5;
   }
   // v1.1.3: stetige Lenkabschwaechung unter Gas fuer Pacejka (siehe config pacGasMax). g ist die
   // Laengsausnutzung (0..1); der Regler throttleSteerRelief skaliert: 75 % = Vorgabe, 0 % = vierfach,
@@ -28977,6 +29027,13 @@
         granAbs: 0,              // ABS-Gefuehl: so viel Einschlag bleibt beim Bremsen am Limit mindestens
         granTempEinfluss: 1,     // wie stark der Reifenzustand (tyreGrip) auf die Haftgrenze wirkt
         granTempOpt: 0,          // Griff-Zuschlag im warmen Fenster um tyreOptimalC (Glocke, +-12 Grad)
+        // v2.0.32: Stellschrauben fuer Echt-Auto LibreCorsa GT3 (ACC-Niveau; nur bei granArt === 'librecorsa').
+        lcAbsStufe: 5,           // Schlupf-ABS-Stufe 0..10 (0 = aus / echtes Blockieren, Vorgabe 5)
+        lcTcStufe: 5,            // Elektronische Schlupf-TC 0..10 (0 = aus, Vorgabe 5)
+        lcNickAeroV: 0.16,       // Nick-Aero-Balance vorn (+ Abtrieb beim Eintauchen)
+        lcNickAeroH: 0.08,       // Nick-Aero-Balance hinten (+ Abtrieb unter Zug)
+        lcSperrZug: 0.40,        // Lamellensperre Zug (Antrieb)
+        lcSperrSchub: 0.30,      // Lamellensperre Schub (Ausrollen/Lupfen)
 
         // ---- Longitudinal weight transfer ----
         // Under braking the mass pitches onto the front axle, under power onto the rear.
@@ -29423,6 +29480,10 @@
         shiftLeft: 0,
         absActive: false,
         lastAbsRumble: 0,
+        // v2.0.32: Echt-Auto LibreCorsa Live-Zustand (Nick-Aero, 14-Hz-ABS, Lockup, 23-Hz-TC, Lamellensperre, Nachlauf).
+        lcNick: 0, lcAbsAn: 0, lcAbsPh: 0, lcAbsDruck: 1, lcRadBlock: 0,
+        lcTcAn: 0, lcTcCut: 0, lcTcI: 0, lcTcPh: 0,
+        lcDiff: 0, lcCaster: 0, lcBremsF: 1, lcVortrieb: 1, lcAbsLvl: 5, lcTcLvl: 5,
       };
       this.outputs = { motorPWM: 0, servoAngle: 0, lights: { head: false, brake: false } };
       this.rebuildGearModel(); // must run BEFORE calibrateAccel — it needs rpmScale
@@ -29591,6 +29652,7 @@
     //     (granHeck), und HALTEN nur mit Schalter (v1.1.25 BESTELLT: kein Weiterlenken ohne Stick).
     //   - pacLeistung (Rumble "rutschen") stand bei jedem Uebersteuern auf true, auch ohne Gas.
     granStep(dt, inputs) {
+      if (this.config.granArt === 'librecorsa') { this.libreCorsaStep(dt, inputs); return; }
       const st = this.state, cfg = this.config;
       const gas = inputs ? Math.max(0, inputs.throttle || 0) : 0;
       const bremse = inputs ? Math.max(0, inputs.brake || 0) : 0;
@@ -29753,6 +29815,266 @@
       // der vorigen Kurve das Auto weiter, wenn man nur Gas gibt - der gemeldete Drift.
       if (Math.abs(gierAufbau) > 0 && Math.abs(roh) > 0.02 && uV < 0.9 && uH < 0.9) {
         servo += gierAufbau * cfg.granYawFeed * Math.max(0, 1 - Math.max(0, (uV - 0.7) / 0.2));
+      }
+      this.outputs.servoAngle = Math.max(-1, Math.min(1, servo));
+    }
+
+    // ---- LIBRECORSA GT3 ECHT-AUTO (v2.0.32): ACC-Niveau nach 60d5-librecorsa.js ---------
+    // Verbundschlupf-Reifenkurve (C = 1,65, abV = 0,32 / abH = 0,20), dynamische Nick-Aero-
+    // Balance (Trail-Braking-Biss), Lamellensperre (Zug/Schub), 14-Hz-Schlupf-ABS (0..10,
+    // bei 0 echtes Vorderrad-Blockieren), 23-Hz-Schlupf-TC (0..10), GT3-Temperaturfenster
+    // (74..92 °C) und schneller Nachlauf-Gegenlenk-Assistent — bei pacejkaUebersteuern = false
+    // strikt ohne eigenstaendiges Weiterlenken.
+    libreCorsaStep(dt, inputs) {
+      const st = this.state, cfg = this.config;
+      const safeDt = Math.max(0.001, Math.min(0.25, Number.isFinite(dt) ? dt : 0.045));
+      const gas = inputs ? Math.max(0, Math.min(1, inputs.throttle || 0)) : 0;
+      const bremse = inputs ? Math.max(0, Math.min(1, inputs.brake || 0)) : 0;
+      const roh = inputs ? Math.max(-1, Math.min(1, inputs.steering === undefined ? 0 : inputs.steering)) : 0;
+      const vMax = Math.max(0.1, cfg.topSpeedKmh || 4);
+      const kmhAnteil = Math.max(0, Math.min(1.5, Math.abs(st.speedKmh || 0) / vMax));
+      const kmhEcht = Math.abs(st.speedKmh || 0) * REAL_SCALE;
+      const tempo = kmhAnteil * kmhAnteil;
+      const absLvl = lcAbsStufeLies(cfg, st);
+      const tcLvl = lcTcStufeLies(cfg, st);
+      st.lcAbsLvl = absLvl;
+      st.lcTcLvl = tcLvl;
+
+      // 1) Tempoabhaengige Lenkung & schnelle Selbstzentrierung (Nachlauf)
+      const tempoF = 1 / (1 + (cfg.granLenkTempo || 0) * tempo);
+      if (st.granZentr === undefined) st.granZentr = 1;
+      if (Math.abs(roh) < 0.02 && cfg.granZentrier > 0) {
+        st.granZentr *= Math.exp(-cfg.granZentrier * 78 * (0.55 + 0.55 * kmhAnteil) * safeDt);
+      } else {
+        st.granZentr = 1;
+      }
+      const lenkF = tempoF * st.granZentr;
+      const lenk = (st.dampedSteering || 0) * lenkF;
+
+      // 2) Dynamische Nick-Lage & Nick-Aero-Balance (Trail-Braking-Biss vs. Vollgas-Traktion)
+      const lf = Math.max(0.08, Math.min(0.92, st.loadFront === undefined ? cfg.loadFrontStatic : st.loadFront));
+      const loadDiff = (lf - cfg.loadFrontStatic) / Math.max(0.05, cfg.transferK || 0.3);
+      const gAnteil = Number.isFinite(st.gLong) ? -Math.max(-1, Math.min(1, st.gLong)) : 0;
+      const nickRoh = Math.max(-1, Math.min(1, 0.72 * loadDiff + 0.28 * gAnteil));
+      st.lcNick = (st.lcNick || 0) + (nickRoh - (st.lcNick || 0)) * (1 - Math.exp(-safeDt / 0.075));
+      const nick = Math.max(-1, Math.min(1, st.lcNick));
+      const nickAeroV = 1 + Math.max(-0.10, Math.min(0.16, nick * (cfg.lcNickAeroV === undefined ? 0.16 : cfg.lcNickAeroV)));
+      const nickAeroH = 1 + Math.max(-0.08, Math.min(0.08, -nick * (cfg.lcNickAeroH === undefined ? 0.08 : cfg.lcNickAeroH)));
+      const setupAero = st.setupAero || 0;
+      const aeroV = (1 + (cfg.granAeroK || 0) * tempo * nickAeroV) * (1 + 0.65 * setupAero * tempo);
+      const aeroH = (1 + (cfg.granAeroK || 0) * tempo * nickAeroH) * (1 + 1.15 * setupAero * tempo);
+
+      // 3) Dynamische Gierregelung (Einspurmodell als Stellglied fuer praezises GT3-Einlenken)
+      const v = kmhEcht / 3.6;
+      let rZiel = 0, gierAufbau = 0;
+      if (v > 2) {
+        const L = cfg.wheelbaseM, m = cfg.vehicleMassKg, p = cfg.stiffnessLoadExp;
+        const Cv = cfg.corneringStiffness * Math.pow(cfg.loadFrontStatic, p);
+        const Ch = cfg.corneringStiffness * Math.pow(1 - cfg.loadFrontStatic, p);
+        const kU = (m * cfg.loadFrontStatic) / Cv - (m * (1 - cfg.loadFrontStatic)) / Ch;
+        const delta = lenk * STEER_MAX_DEG * Math.PI / 180;
+        rZiel = delta * v / Math.max(1e-6, L + kU * v * v);
+        if (st.granYaw === undefined) st.granYaw = 0;
+        st.granYaw = st.granYaw + (rZiel - st.granYaw) * Math.min(1, safeDt / Math.max(0.02, cfg.granYawTau || 0.21));
+        gierAufbau = Math.max(-0.3, Math.min(0.3, (rZiel - st.granYaw) / Math.max(0.1, Math.abs(rZiel))));
+      } else {
+        st.granYaw = 0;
+      }
+
+      // 4) Grundgriff je Achse (GT3-Reifenfenster aus st.tyreGrip + Nick-Aero + Lastempfindlichkeit)
+      const tg = st.tyreGrip === undefined ? 1 : st.tyreGrip;
+      const reifen = Math.max(0.35, 1 + (cfg.granTempEinfluss === undefined ? 1 : cfg.granTempEinfluss) * (tg - 1));
+      const luftDreck = Math.max(0.35, 1 - (cfg.dirtyAirMax || 0) * Math.max(0, Math.min(2, cfg.dirtyAirEffect || 0)) * Math.max(0, Math.min(1, st.dirtyAir || 0)));
+      const basisGrip = Math.max(0.22, reifen * Math.max(0.25, cfg.gripScale || 1)) * (cfg.granGripPlus || 1);
+      const gripV = Math.max(0.22, basisGrip * aeroV * luftDreck);
+      const gripH = Math.max(0.22, basisGrip * aeroH * (1 - 0.3 * (1 - luftDreck)));
+
+      // Mechanische Achslast-Kopplung mit degressiver Reifen-Lastempfindlichkeit (wie 60d5-librecorsa.js, last = 0.13)
+      const vorn = Math.max(cfg.granVornMin || 0.54, Math.min(1.06, cfg.loadFrontStatic / lf));
+      const hinten = Math.max(0.58, Math.min(cfg.granHintenMax || 1.85, (1 - cfg.loadFrontStatic) / Math.max(0.08, 1 - lf)));
+      const kLast = cfg.granLastEmpf || 0.13;
+      const lastF = 1 / Math.max(0.55, 1 - kLast * (1 / vorn - 1));
+      const lastH = 1 / Math.max(0.55, 1 - kLast * (1 / hinten - 1));
+
+      // Querbedarf je Achse (normiert auf den Reifenscheitel = 1)
+      const quer = Math.abs(lenk) * kmhAnteil * cfg.corneringLoad / Math.max(0.1, cfg.pacejkaGrenze || 0.7);
+      const ryV = quer * vorn / gripV * lastF;
+      const ryH = quer * hinten / gripH / Math.max(0.5, cfg.granHeckReserve || cfg.pacejkaHeckReserve || 1.16) * lastH;
+
+      // 5) 14-Hz-Schlupf-ABS (Stufe 0..10) + echtes Vorderrad-Blockieren bei ABS = 0
+      const bias = st.setupBias > 0 ? st.setupBias : (cfg.brakeBias || 0.62);
+      const bEff = bremse * (1 - (st.brakeFade || 0)) * (1 - (st.brakeKalt || 0)) * (st.setupBremsF || 1);
+      const vBrems = Math.max(0, Math.min(1, (kmhEcht - 8) / 35));
+      const rxVRoh = bEff * vBrems * (bias / 0.62) * 1.56 / Math.max(0.32, gripV);
+      let absDruck = st.lcAbsDruck === undefined ? 1 : st.lcAbsDruck;
+      let absHit = 0, blockZiel = 0;
+      if (bremse > 0.03 && vBrems > 0.05) {
+        if (absLvl > 0) {
+          const zielAbs = LC_LP_ABS[absLvl] * Math.sqrt(Math.max(0.24, 1 - (0.18 + 0.045 * absLvl) * Math.min(1.2, ryV * ryV)));
+          const xAbs = rxVRoh / Math.max(0.15, zielAbs);
+          if (xAbs > 1.06) {
+            absDruck = Math.max(0.28, Math.min(absDruck, 1 / xAbs + 0.04) - safeDt * (1.8 + 4.5 * Math.min(1.2, xAbs - 1.06)));
+            absHit = Math.min(1, 0.45 + 0.65 * Math.min(1, xAbs - 1.0));
+          } else if (xAbs < 0.92) {
+            absDruck = Math.min(1, absDruck + safeDt * 4.5);
+          }
+          blockZiel = Math.max(0, (rxVRoh * absDruck - 1.38) * 0.4);
+        } else {
+          absDruck = Math.min(1, absDruck + safeDt * 12);
+          const rhoVRoh = Math.hypot(rxVRoh, ryV);
+          if (rhoVRoh > 1.02 && bEff > 0.35) {
+            blockZiel = Math.min(1, Math.max(0, (rhoVRoh - 1.02) / 0.42) * Math.min(1, bEff * 1.2));
+          }
+        }
+      } else {
+        absDruck = Math.min(1, absDruck + safeDt * 10);
+      }
+      st.lcAbsDruck = absDruck;
+      const aAbs = 1 - Math.exp(-safeDt / (absHit > (st.lcAbsAn || 0) ? 0.025 : 0.085));
+      st.lcAbsAn = (st.lcAbsAn || 0) + (absHit - (st.lcAbsAn || 0)) * aAbs;
+      if (st.lcAbsAn < 0.01 && absHit === 0) st.lcAbsAn = 0;
+      st.lcAbsPh = st.lcAbsAn > 0.04 ? (((st.lcAbsPh || 0) + safeDt * 14) % 1) : 0;
+      const aBlk = 1 - Math.exp(-safeDt / (blockZiel > (st.lcRadBlock || 0) ? 0.055 : 0.040));
+      st.lcRadBlock = (st.lcRadBlock || 0) + (blockZiel - (st.lcRadBlock || 0)) * aBlk;
+      if (st.lcRadBlock < 0.01 && blockZiel === 0) st.lcRadBlock = 0;
+      st.absActive = absLvl > 0 && st.lcAbsAn > 0.08;
+      if (st.absActive) {
+        const now = Date.now();
+        if (now - st.lastAbsRumble > 72) {
+          st.lastAbsRumble = now;
+          this.ruck(0.16 + 0.14 * st.lcAbsAn, 0.08, 55, 'abs');
+        }
+      }
+      st.lcBremsF = absLvl > 0
+        ? Math.max(0.88, Math.min(1, 1 - 0.008 * Math.max(0, absLvl - 4) * (st.lcAbsAn > 0.08 ? 1 : 0.3)))
+        : Math.max(0.84, 1 - 0.16 * st.lcRadBlock);
+
+      // 6) Lamellensperre (Zug/Schub) & 23-Hz-Schlupf-Traktionskontrolle (TC 0..10)
+      const sperrZug = cfg.lcSperrZug === undefined ? 0.40 : cfg.lcSperrZug;
+      const schubBasis = cfg.lcSperrSchub === undefined ? 0.30 : cfg.lcSperrSchub;
+      const sperrSchub = Math.max(0.14, Math.min(0.45, schubBasis + (cfg.loadFrontStatic - 0.468) * 1.1));
+      const diffZiel = gas > 0.08
+        ? sperrZug * gas * Math.min(1, Math.abs(lenk) * 1.5 + 0.2)
+        : (bremse > 0.04 || kmhAnteil > 0.06 ? -sperrSchub * Math.min(1, (bremse + 0.35) * (Math.abs(lenk) * 1.3 + 0.25)) : 0);
+      st.lcDiff = (st.lcDiff || 0) + (diffZiel - (st.lcDiff || 0)) * (1 - Math.exp(-safeDt / 0.06));
+      const gIdx = st.driveMode === 'reverse' ? -1 : st.currentGear;
+      const gRatio = this.gearRatio(gIdx) / Math.max(0.2, cfg.ratioRef || 0.88);
+      const gangF = Math.min(1.65, 0.55 + 0.28 * gRatio);
+      const lsdTraktion = 1 + 0.08 * Math.max(0, st.lcDiff);
+      // Kurven-Entlastung des inneren Hinterrads (wie 60d5-librecorsa.js): am Kurvenausgang dreht das innere Rad
+      // unter Vollgas frueher durch als auf der Geraden; die Zug-Sperre mildert diesen Effekt teilweise.
+      const kurvenLast = 1 + 0.68 * Math.min(1.2, quer) * (1 - 0.30 * Math.max(0, st.lcDiff));
+      const rxHDriveRoh = (gas > 0.04 && st.driveMode !== 'neutral' && !st.isShifting)
+        ? gas * 0.78 * gangF * kurvenLast / Math.max(0.32, gripH * lsdTraktion) : 0;
+      const rxHBrems = bEff * vBrems * ((1 - bias) / 0.38) * 0.86 / Math.max(0.32, gripH);
+      let tcCut = st.lcTcCut || 0;
+      if (tcLvl > 0 && gas > 0.05 && st.driveMode === 'forward' && !st.isShifting) {
+        // Geschlossener ACC-Schlupfregler: vergleicht den tatsaechlichen Schlupf nach TC-Cut mit dem Zielschlupf,
+        // damit jede Stufe 1..10 sauber abgestuft regelt statt am Anschlag zu kleben.
+        const ryTc = Math.min(1.25, Math.max(ryH, 0.72 * quer));
+        const zielTc = LC_LP_TC[tcLvl] * Math.sqrt(Math.max(0.08, 1 - Math.min(1.30, 0.36 + 0.14 * tcLvl) * ryTc * ryTc));
+        const rxHDriveIst = rxHDriveRoh * (1 - 0.82 * tcCut);
+        const eTc = rxHDriveIst / Math.max(0.12, zielTc) - 1;
+        st.lcTcI = Math.max(0, Math.min(0.84, (st.lcTcI || 0) + (eTc > 0 ? Math.min(eTc, 1.5) * 3.0 : Math.max(eTc, -1) * 2.6) * safeDt));
+        const pTerm = Math.max(-0.20, Math.min(0.42, eTc * 0.32 * Math.min(1, zielTc)));
+        const cutZiel = Math.max(0, Math.min(0.85, st.lcTcI + pTerm));
+        tcCut += (cutZiel - tcCut) * (1 - Math.exp(-safeDt / 0.032));
+      } else {
+        st.lcTcI = Math.max(0, (st.lcTcI || 0) - 4.0 * safeDt);
+        tcCut += (0 - tcCut) * (1 - Math.exp(-safeDt / 0.035));
+      }
+      if (tcCut < 0.005) tcCut = 0;
+      st.lcTcCut = tcCut;
+      st.lcTcAn = (tcLvl > 0 && gas > 0.05 && tcCut > 0.03) ? Math.min(1, tcCut) : 0;
+      st.lcTcPh = st.lcTcAn > 0.03 ? (((st.lcTcPh || 0) + safeDt * 23) % 1) : 0;
+      const rxV = rxVRoh * absDruck;
+      const rxHDrive = rxHDriveRoh * (1 - 0.82 * tcCut);
+      const rxH = Math.max(rxHDrive, rxHBrems);
+      const spinVerlust = tcLvl === 0 && rxHDriveRoh > 1.02 ? 0.22 * Math.min(1, (rxHDriveRoh - 1.02) / 0.8) : 0;
+      st.lcVortrieb = Math.max(0.45, Math.min(1.03, (1 - 0.38 * tcCut - spinVerlust) * (1 + 0.025 * Math.max(0, st.lcDiff))));
+
+      // 7) ACC / Pirelli-DHE Verbundschlupf-Reifenkurve (Reibellipse)
+      const rhoV = Math.hypot(rxV, ryV);
+      let rhoH = Math.hypot(rxH, ryH);
+      const heck = !!cfg.pacejkaUebersteuern || cfg.granHeck > 0 || cfg.zevOel > 0;
+      const leistung = heck && gas > 0.4;
+      if (leistung) {
+        const x = Math.min(1, (gas - 0.4) / 0.6);
+        const tcDampf = tcLvl > 0 ? Math.max(0.08, 1 - 0.78 * tcCut - 0.05 * tcLvl) : 1;
+        rhoH *= 1 + cfg.pacejkaLeistung * 0.72 * x * x * (3 - 2 * x) * tcDampf;
+      }
+      st.pacNutzV = rhoV;
+      st.pacNutzH = rhoH;
+
+      const wirkV = (u) => (u <= 1 ? 1 : lcLpKurve(u, 0.32, 2.6) / u);
+      const wirkH = (u) => (u <= 1 ? 1 : lcLpKurve(u, 0.20, 5.0) / u);
+      const lcHilfe = cfg.lenkHilfe !== false;
+      const basisU = (lcHilfe && rhoV > 1 && st.lcRadBlock < 0.15) ? (1 / rhoV) : wirkV(rhoV);
+      let zielU = basisU * pacGasFaktor(cfg, st.longUse);
+      if (absLvl > 0 && bremse > 0.05) {
+        const absFloor = Math.min(0.95, 0.50 + 0.045 * absLvl);
+        zielU = Math.max(zielU, absFloor * Math.min(1, 0.85 + 0.15 * basisU));
+      } else if (st.lcRadBlock > 0.02) {
+        zielU *= Math.max(0.32, 1 - 0.62 * st.lcRadBlock);
+      }
+      st.pacUnter += (zielU - st.pacUnter) * (1 - Math.exp(-safeDt / 0.075));
+
+      // 8) Hinterachse, progressives Abfangen & schneller selbstausrichtender Nachlauf-Gegenlenk
+      let zielO = 0;
+      const richtung = Math.sign(lenk);
+      const gegen = !!(st.pacRichtung && richtung && richtung !== st.pacRichtung)
+        || (lcHilfe && !!st.pacRichtung && Math.abs(roh) < 0.10);
+      if (heck && rhoH > 1 && rhoH > rhoV * 0.94) {
+        if (!st.pacRichtung && richtung) st.pacRichtung = richtung;
+        if (!gegen) zielO = Math.min(cfg.pacejkaUeberMax, (1 - wirkH(rhoH)) * 1.15);
+        if (zielO > 0) st.pacLeistung = leistung;
+      }
+      if (tcLvl > 0 && gas > 0.35) {
+        zielO *= Math.max(0.05, 1 - 0.82 * tcCut - 0.045 * tcLvl);
+      }
+      if (lcHilfe) zielO *= 0.52;
+      if (cfg.granGier > 0 && Math.abs(st.slipAngle) > 0.04 && st.pacRichtung) {
+        const richtungSlip = Math.sign(st.slipAngle);
+        if (richtungSlip && richtungSlip === st.pacRichtung) {
+          zielO *= Math.max(0, 1 - Math.min(1, (cfg.granGier + 0.25 * Math.max(0, -st.lcDiff)) * Math.abs(st.slipAngle)));
+        }
+      }
+      const pedalHalt = Math.min(1, Math.max(gas, bremse) / 0.4);
+      if (cfg.pacejkaUebersteuern && st.pacUeber > 0.05 && st.pacRichtung && !gegen && pedalHalt > 0
+          && kmhAnteil > 0.15 && st.pacHaltSeit < cfg.pacejkaHaltMax) {
+        zielO = Math.max(zielO, st.pacUeber * pedalHalt);
+        st.pacHaltSeit += safeDt;
+      }
+      const tauO = zielO > st.pacUeber ? (cfg.granTauUeber || 0.22) : (gegen ? 0.060 : 0.20);
+      st.pacUeber += (zielO - st.pacUeber) * (1 - Math.exp(-safeDt / tauO));
+      if (!heck || (st.pacUeber < 0.005 && zielO === 0)) {
+        st.pacUeber = 0; st.pacRichtung = 0; st.pacHaltSeit = 0; st.pacLeistung = false;
+      }
+      const casterZiel = (heck && st.pacUeber > 0.02 && st.pacRichtung && (gegen || (lcHilfe && Math.abs(roh) < 0.10)))
+        ? -st.pacRichtung * Math.min(0.18, st.pacUeber * (gegen ? 0.65 : 0.42)) : 0;
+      st.lcCaster = (st.lcCaster || 0) + (casterZiel - (st.lcCaster || 0)) * (1 - Math.exp(-safeDt / 0.055));
+      if (!heck) st.lcCaster = 0;
+
+      st.pacVortrieb = heck
+        ? 1 - cfg.pacejkaRutschVortrieb * Math.min(1, st.pacUeber / Math.max(0.01, cfg.pacejkaUeberMax))
+        : 1;
+      st.pacZustand = st.pacUeber > 0.03 ? 'ueber' : ((st.pacUnter < 0.97 && rhoV > 0.95) || st.lcRadBlock > 0.15 ? 'unter' : '');
+
+      // 9) Servo-Ausgang formen: Nick-Aero-Trail-Braking-Biss + Lamellensperre + Unter-/Uebersteuern + Nachlauf
+      let servo = this.outputs.servoAngle * lenkF;
+      if (cfg.granLastGier) {
+        const biasDreh = 1 + (0.62 - bias) * 2.2;
+        const gNick = nick < 0
+          ? 0.42 * nick
+          : (nick <= 0.45 ? nick * 1.15 : 0.45 * 1.15 * Math.max(0, 1 - nick) / 0.55) * (1 - 0.85 * st.lcRadBlock) * biasDreh;
+        const diffGier = st.lcDiff < 0 ? -0.10 * st.lcDiff : -0.05 * st.lcDiff;
+        servo *= Math.max(0.65, 1 + (cfg.granLastGier * gNick + diffGier) * Math.min(1, kmhAnteil / 0.25));
+      }
+      servo = servo * st.pacUnter
+        + st.pacRichtung * st.pacUeber * (1 - Math.max(0, Math.min(1, cfg.granStabi || 0)))
+        + st.lcCaster;
+      if (Math.abs(gierAufbau) > 0 && Math.abs(roh) > 0.02 && rhoV < 0.92 && rhoH < 0.92 && st.lcRadBlock < 0.1) {
+        servo += gierAufbau * (cfg.granYawFeed || 0) * Math.max(0, 1 - Math.max(0, (rhoV - 0.7) / 0.22));
       }
       this.outputs.servoAngle = Math.max(-1, Math.min(1, servo));
     }
@@ -29980,6 +30302,10 @@
       st.pacNutzV = 0; st.pacNutzH = 0; st.pacZustand = '';
       st.pacVortrieb = 1; st.pacHaltSeit = 0; st.pacLeistung = false;
       st.granYaw = 0; st.granZentr = 1;
+      st.lcNick = 0; st.lcAbsAn = 0; st.lcAbsPh = 0; st.lcAbsDruck = 1; st.lcRadBlock = 0;
+      st.lcTcAn = 0; st.lcTcCut = 0; st.lcTcI = 0; st.lcTcPh = 0;
+      st.lcDiff = 0; st.lcCaster = 0; st.lcBremsF = 1; st.lcVortrieb = 1;
+      st.lcS = undefined; st.lcV = 0;
     }
 
     // rpm comes from the gear RATIO, not from the band edges. Consequence straight out of
@@ -30374,7 +30700,12 @@
         ? Math.max(0.4, Math.min(1, cfg.loadFrontStatic / Math.max(0.05, st.loadFront)))
         : 1;
       // v1.4.54 ABS aus dem Setup: nimmt der Bremse den Anteil absK an der Lenkung (neutral -1 -> 1 - 0).
-      const absRest = 1 - (st.setupAbs > 0 ? st.setupAbs : 0);
+      // v2.0.32: im Echt-Auto-LibreCorsa bestimmt die aktive ABS-Stufe (0..10) den Lenk-Erhalt direkt.
+      const istLc = !!(cfg.gran && cfg.granArt === 'librecorsa');
+      const lcAbsLvl = istLc ? lcAbsStufeLies(cfg, st) : 0;
+      const absRest = istLc
+        ? (lcAbsLvl > 0 ? Math.max(0.28, 1 - 0.065 * lcAbsLvl) : 1)
+        : (1 - (st.setupAbs > 0 ? st.setupAbs : 0));
       const frontUse = cfg.lenkKopplungAus ? 0
         : Math.max(0, -st.longUse) * cfg.brakeUseGain * biasK * lastFrac * wf * absRest;
       // v1.0.45: Trail-Braking-Bonus. Nur wenn das Bremspedal wirklich gedrueckt ist (nicht
@@ -30458,13 +30789,29 @@
       // Die Kuehlung ist fuer alle vier dieselbe - sie haengt an der Umgebung und nicht am
       // Rad.
       const asymAn4 = cfg.tyreAsymEffect > 0;
-      for (let i = 0; i < 4; i++) {
-        const last = asymAn4 ? st.load4[i] : 1;
-        st.tyreTemp4[i] += (cfg.tyreHeatRate * pHeat * Math.max(1, cfg.tyreEffect)
-                            * work * last
-                            - cfg.tyreCoolRate * (st.tyreTemp4[i] - cfg.tyreAmbientC) / span)
-                           * dt;
-        st.tyreTemp4[i] = Math.max(cfg.tyreAmbientC, st.tyreTemp4[i]);
+      if (istLc) {
+        // v2.0.32: GT3-Temperaturhaushalt fuer Echt-Auto LibreCorsa (Ziel ~80..88 °C bei flotter Fahrt, Ueberhitzen bei viel Schlupf).
+        const lcCoolLuft = 0.72 + 0.38 * vFrac;
+        const lcRutschV = Math.max(0, (st.pacNutzV || 0) - 0.85) * 0.45 + (st.lcRadBlock || 0) * 1.1;
+        const lcRutschH = Math.max(0, (st.pacNutzH || 0) - 0.85) * 0.45 + (st.lcTcCut || 0) * 0.25;
+        for (let i = 0; i < 4; i++) {
+          const last = asymAn4 ? st.load4[i] : 1;
+          const wLc = Math.min(1.6, work + (i < 2 ? lcRutschV : lcRutschH) * Math.min(1, vFrac * 2.5));
+          st.tyreTemp4[i] += (cfg.tyreHeatRate * 0.78 * pHeat * Math.max(1, cfg.tyreEffect)
+                              * wLc * last
+                              - cfg.tyreCoolRate * 1.05 * lcCoolLuft * (st.tyreTemp4[i] - cfg.tyreAmbientC) / span)
+                             * dt;
+          st.tyreTemp4[i] = Math.max(cfg.tyreAmbientC, Math.min(150, st.tyreTemp4[i]));
+        }
+      } else {
+        for (let i = 0; i < 4; i++) {
+          const last = asymAn4 ? st.load4[i] : 1;
+          st.tyreTemp4[i] += (cfg.tyreHeatRate * pHeat * Math.max(1, cfg.tyreEffect)
+                              * work * last
+                              - cfg.tyreCoolRate * (st.tyreTemp4[i] - cfg.tyreAmbientC) / span)
+                             * dt;
+          st.tyreTemp4[i] = Math.max(cfg.tyreAmbientC, st.tyreTemp4[i]);
+        }
       }
       // tyreTempC BLEIBT der Mittelwert. Alle vorhandenen Leser - Griffrechnung,
       // Boxenstopp, die Selbsttests - haengen daran, und ein zweiter Weg zur Temperatur
@@ -30516,12 +30863,21 @@
 
       // Grip: cold tyres slide, overheated tyres slide, worn tyres slide. Quadratic below
       // the working range so the last few degrees matter less than the first few.
-      const warm = Math.max(0, Math.min(1, (st.tyreTempC - cfg.tyreAmbientC) / span));
-      let tGrip = 1 - cfg.tyreColdPenalty * pCold * (1 - warm) * (1 - warm);
-      if (st.tyreTempC > cfg.tyreOptimalC) {
-        const over = Math.min(1, (st.tyreTempC - cfg.tyreOptimalC)
-                                 / (cfg.tyreOverheatC - cfg.tyreOptimalC));
-        tGrip *= 1 - cfg.tyreHotPenalty * over * over;
+      let tGrip;
+      if (istLc) {
+        // v2.0.32: GT3 Pirelli-DHE Reifenfenster (74..92 °C, Spitze ~83 °C) fuer Echt-Auto LibreCorsa.
+        const baseT = lcTempGriff(st.tyreTempC, cfg.tyreOptimalC);
+        tGrip = st.tyreTempC < (cfg.tyreOptimalC - 11)
+          ? Math.max(0.65, 1 - (1 - baseT) * pCold)
+          : baseT;
+      } else {
+        const warm = Math.max(0, Math.min(1, (st.tyreTempC - cfg.tyreAmbientC) / span));
+        tGrip = 1 - cfg.tyreColdPenalty * pCold * (1 - warm) * (1 - warm);
+        if (st.tyreTempC > cfg.tyreOptimalC) {
+          const over = Math.min(1, (st.tyreTempC - cfg.tyreOptimalC)
+                                   / (cfg.tyreOverheatC - cfg.tyreOptimalC));
+          tGrip *= 1 - cfg.tyreHotPenalty * over * over;
+        }
       }
       tGrip *= 1 - cfg.tyreWearPenalty * st.tyreWear;
       // Eine kleine Einbusse fuer JEDE Abweichung von der Referenz, nach oben wie nach
@@ -30649,12 +31005,14 @@
           // schlechter, und weil wir das Bremsbyte selbst stellen, wird der Bremsweg
           // wirklich laenger. Der resist-Anteil bleibt unangetastet - Rollwiderstand und
           // Luftwiderstand haben mit der Bremsscheibe nichts zu tun.
+          const bremsSetupF = (st.setupBremsF || 1) * (istLc ? (st.lcBremsF === undefined ? 1 : st.lcBremsF) : 1);
           accel = -(resist + (cfg.brakeDecelBase + cfg.brakeDecelAero * uB)
                              * inputs.brake * st.gripLong * surf * dive
-                             * st.tyreGrip * (1 - st.brakeFade) * (1 - (st.brakeKalt || 0)) / st.massFactor * (st.setupBremsF || 1));
+                             * st.tyreGrip * (1 - st.brakeFade) * (1 - (st.brakeKalt || 0)) / st.massFactor * bremsSetupF);
           // ABS is now only an indicator plus a haptic pulse. Modulating the byte here
           // would reintroduce precisely the stutter that took so long to remove.
-          if (inputs.brake > 0.8 && st.speedKmh > cfg.topSpeedKmh * 0.15) {
+          // v2.0.32: im Echt-Auto-LibreCorsa regelt libreCorsaStep() das 14-Hz-Schlupf-ABS selbst.
+          if (!istLc && inputs.brake > 0.8 && st.speedKmh > cfg.topSpeedKmh * 0.15) {
             st.absActive = true;
             const now = Date.now();
             if (now - st.lastAbsRumble > 140) { st.lastAbsRumble = now; this.ruck(0.18, 0.1, 60, 'abs'); }
@@ -30672,7 +31030,7 @@
                 * st.gripLong * surf * rearGrip * st.tyreGrip / st.massFactor
                 // Pacejka: ein rutschendes Heck bringt weniger auf die Strasse. In "Physik"
                 // ist der Faktor genau 1 - x * 1 === x, der Fingerabdruck bleibt bitgleich.
-                * (cfg.pacejka ? st.pacVortrieb : 1) - resist;
+                * (cfg.pacejka ? (istLc ? st.pacVortrieb * (st.lcVortrieb === undefined ? 1 : st.lcVortrieb) : st.pacVortrieb) : 1) - resist;
         } else {
           st.engineLoad = 0;
           accel = -resist; // lift off and it rolls out
@@ -30830,9 +31188,10 @@
         ? dt * 1000 / cfg.steerDaempfungMs * weg
         : Infinity;
       // v1.5.101 (H1, nur LibreCorsa): Lenkhilfe fuer Gamepad und Tastatur - der Wunsch laeuft durch eine S-Kurve
-      // (gedaempfte Feder zweiter Ordnung) statt als Sprung in den Ratenbegrenzer.
-      const lcHilfe = cfg.granArt === 'librecorsa' && cfg.lenkHilfe !== false;
-      const dS = (lcHilfe ? lcSKurve(this.state, targetSteer, dt) : targetSteer) - this.state.dampedSteering;
+      // (gedaempfte Feder zweiter Ordnung) statt als Sprung in den Ratenbegrenzer; v2.0.32 schneller beim Zurueck-/Gegenlenken.
+      const lcHilfe = istLc && cfg.lenkHilfe !== false;
+      const lcRaus = lcHilfe && this.state.lcS !== undefined && (Math.abs(targetSteer) < Math.abs(this.state.lcS) || targetSteer * this.state.lcS < 0);
+      const dS = (lcHilfe ? lcSKurve(this.state, targetSteer, dt, lcRaus ? 36 : LC_S_OMEGA) : targetSteer) - this.state.dampedSteering;
       this.state.dampedSteering += Math.max(-maxStep, Math.min(maxStep, dS));
       this.state.dampedSteering = Math.max(-1, Math.min(1, this.state.dampedSteering));
 
@@ -31412,11 +31771,30 @@
     } else {
       const st = physEngine && physEngine.state;
       if (st) {
-        c.schieben = 0.4 * rmSmooth(1.0, 1.35, st.pacNutzV || 0);
-        const um = (physEngine.config && physEngine.config.pacejkaUeberMax) || 0.35;
-        c.heck = 0.45 * Math.min(1, (st.pacUeber || 0) / um);
-        if (st.pacLeistung) c.heck = Math.max(c.heck, 0.6 * Math.min(1, (st.pacUeber || 0) / um));
-        if (st.absActive) c.abs = 0.5;
+        const istLc = !!(physEngine.config && physEngine.config.granArt === 'librecorsa');
+        if (istLc) {
+          // v2.0.32: Echt-Auto LibreCorsa GT3 — 14-Hz-ABS-Puls, Blockier-Stoss (ABS=0), 23-Hz-TC-Eingriff, Schieben/Heck.
+          const kmh = Math.abs((st.speedKmh || 0) * (typeof TACHO_SCALE === 'number' ? TACHO_SCALE : 68.1));
+          c.schieben = 0.44 * rmSmooth(0.88, 1.28, st.pacNutzV || 0);
+          const um = (physEngine.config && physEngine.config.pacejkaUeberMax) || 0.35;
+          c.heck = Math.max(0.46 * rmSmooth(0.92, 1.48, st.pacNutzH || 0), 0.48 * Math.min(1, (st.pacUeber || 0) / um));
+          if ((st.lcTcAn || 0) > 0.08) {
+            const tcPuls = Math.sin((st.lcTcPh || 0) * 6.2832) > -0.15 ? 1 : 0.45;
+            c.heck = Math.max(c.heck, (0.24 + 0.24 * st.lcTcAn) * tcPuls);
+          }
+          if ((st.lcAbsAn || 0) > 0.08 && kmh > 8) {
+            c.abs = (0.34 + 0.36 * st.lcAbsAn) * (Math.sin((st.lcAbsPh || 0) * 6.2832) > -0.2 ? 1 : 0.35);
+          } else if ((st.lcRadBlock || 0) > 0.12 && kmh > 8) {
+            c.schieben = Math.max(c.schieben, 0.58 * st.lcRadBlock);
+            c.abs = Math.max(c.abs, 0.42 * st.lcRadBlock);
+          }
+        } else {
+          c.schieben = 0.4 * rmSmooth(1.0, 1.35, st.pacNutzV || 0);
+          const um = (physEngine.config && physEngine.config.pacejkaUeberMax) || 0.35;
+          c.heck = 0.45 * Math.min(1, (st.pacUeber || 0) / um);
+          if (st.pacLeistung) c.heck = Math.max(c.heck, 0.6 * Math.min(1, (st.pacUeber || 0) / um));
+          if (st.absActive) c.abs = 0.5;
+        }
       }
     }
     // Randstein-Puls: die Phase laeuft mit ihrer Rate weiter (kein Sprung bei Tempowechsel).
@@ -32119,18 +32497,16 @@
            granC: 1.7, granE: -1.0, granGripPlus: 1.0, granHeckReserve: 1.08, granHeck: 1,
            granStabi: 0, granLastGier: 0.5, granVornMin: 0.5, granHintenMax: 1.9, granAbs: 0,
            granTempEinfluss: 1.2, granTempOpt: 0.06 },
-    // v1.5.25 BESTELLT: "mache einen LibreCorsa-Fahrmodus, der sich mit den echten Autos moeglichst genau so anfuehlt.
-    // Uebersteuern wieder ausschaltbar. Entferne die Gran-Hybrismo- und Assetto-Carrera-Modi." Grundlage ist der
-    // Schritt von Assetto Carrera (Lastverlagerung lenkt mit, Reifenfenster), abgestimmt auf den GT3 aus LibreCorsa
-    // (nach dessen veroeffentlichten Messwerten, kein Code): mehr Abtrieb (Quer-g steigt von 1,7 auf 2,0 g mit dem
-    // Tempo), ein etwas weicherer Scheitel, ABS und Traktionskontrolle wie ab Werk im GT3 (granAbs: beim Bremsen
-    // bleibt Lenkung), etwas Stabilitaet. Das Heck kommt NICHT von selbst (granHeck 0): es folgt dem Schalter
-    // "Uebersteuern", Vorgabe aus.
-    librecorsa: { granArt: 'librecorsa', granAeroK: 0.22, granLenkTempo: 0.25, granZentrier: 0.08, granGier: 0.45,
-           granLastEmpf: 0.12, granTauUeber: 0.25, granYawTau: 0.24, granYawFeed: 0.25,
-           granC: 1.55, granE: -0.6, granGripPlus: 1.04, granHeckReserve: 1.15, granHeck: 0,
-           granStabi: 0.2, granLastGier: 0.35, granVornMin: 0.55, granHintenMax: 1.8, granAbs: 0.7,
-           granTempEinfluss: 1.0, granTempOpt: 0.05 },
+    // v1.5.25 / v2.0.32: Echt-Auto LibreCorsa GT3 auf ACC-Niveau (60d5-librecorsa.js): Verbundschlupf (C 1,65,
+    // asymmetrischer Abfall), dynamische Nick-Aero-Balance (Trail-Braking), Lamellensperre (Zug/Schub),
+    // 14-Hz-Schlupf-ABS (0..10, bei 0 echtes Blockieren) und 23-Hz-Schlupf-TC (0..10). Das Heck kommt NICHT von selbst
+    // (granHeck 0): es folgt strikt dem Schalter "Uebersteuern" (Vorgabe aus).
+    librecorsa: { granArt: 'librecorsa', granAeroK: 0.26, granLenkTempo: 0.24, granZentrier: 0.11, granGier: 0.48,
+           granLastEmpf: 0.13, granTauUeber: 0.22, granYawTau: 0.21, granYawFeed: 0.26,
+           granC: 1.65, granE: -0.6, granGripPlus: 1.04, granHeckReserve: 1.16, granHeck: 0,
+           granStabi: 0.18, granLastGier: 0.38, granVornMin: 0.54, granHintenMax: 1.85, granAbs: 0.7,
+           granTempEinfluss: 1.0, granTempOpt: 0.05,
+           lcAbsStufe: 5, lcTcStufe: 5, lcNickAeroV: 0.16, lcNickAeroH: 0.08, lcSperrZug: 0.40, lcSperrSchub: 0.30 },
   };
   // Bisheriger Name fuer die Hybrismo-Werte (Selbsttests, Schnappschuss-Pruefung).
   const GRAN_AN = GRAN_WERTE.gran;
@@ -32138,7 +32514,8 @@
                      granLastEmpf: 0, granTauUeber: 0.25, granYawTau: 0.28, granYawFeed: 0,
                      granC: 0, granE: null, granGripPlus: 1, granHeckReserve: 0, granHeck: 0,
                      granStabi: 0, granLastGier: 0, granVornMin: 0.6, granHintenMax: 1.6, granAbs: 0,
-                     granTempEinfluss: 1, granTempOpt: 0 };
+                     granTempEinfluss: 1, granTempOpt: 0,
+                     lcAbsStufe: 5, lcTcStufe: 5, lcNickAeroV: 0.16, lcNickAeroH: 0.08, lcSperrZug: 0.40, lcSperrSchub: 0.30 };
   // Die Physikmodi, die mit granStep() rechnen. Alias: der alte Anzeigename "Gran Accelerato"
   // (und seine Schreibweisen) ist Gran Hybrismo.
   const GRAN_MODI = ['gran', 'acc', 'librecorsa'];
@@ -32435,12 +32812,15 @@
   function pacejkaRueckmeldung(motor, wer) {
     if (!motor.config.pacejka) return false;
     const st = motor.state;
-    if (!st.pacZustand) return false;
+    const istLc = motor.config.granArt === 'librecorsa';
+    const lcTc = istLc && (st.lcTcAn || 0) > 0.15;
+    const lcBlk = istLc && (st.lcRadBlock || 0) > 0.15;
+    if (!st.pacZustand && !lcTc && !lcBlk) return false;
     // v1.5.125: mit angeschlossenem DualSense uebernimmt die Richtungshaptik auf den Griffmotoren
     // das Unter-/Uebersteuern (Spieler 1); der allgemeine Pad-Rumble wuerde sonst doppelt kommen.
     if (wer === 1 && typeof dsGripAktiv === 'function' && dsGripAktiv()) return false;
     const jetzt = performance.now();
-    const takt = st.pacZustand === 'ueber' ? 150 : 250;
+    const takt = st.pacZustand === 'ueber' || lcTc ? 150 : 250;
     if (jetzt - pacRumbleZuletzt[wer] < takt) return false;
     pacRumbleZuletzt[wer] = jetzt;
     if (st.pacZustand === 'ueber') {
@@ -32453,6 +32833,12 @@
       const ok = padRumbleRichtung(dir, mag, 170, 'rutschen', wer);
       if (ok && st.pacLeistung) setTimeout(() => padRumbleRichtung(dir, 0.12, 60, 'rutschen', wer), 90);
       return ok;
+    }
+    if (lcBlk) {
+      return padRumble(0.28 + 0.24 * st.lcRadBlock, 0.22 + 0.22 * st.lcRadBlock, 110, 'untersteuern', wer);
+    }
+    if (lcTc && !st.pacZustand) {
+      return padRumble(0.14 + 0.18 * st.lcTcAn, 0.08, 70, 'rutschen', wer);
     }
     // v1.1.42 GEMELDET: "Mein Gamepad rumbled dauerhaft beim Gas geben." pacUnter enthaelt auch die
     // Lenkentlastung unter Gas (pacGasFaktor) - ohne jede Kurve stand der Zustand bei Gas auf 'unter'. Gebrummt
@@ -52103,7 +52489,8 @@
   const VF_HELIKOPTER = 'hubschrauber';
   var VF_HELI_EC135 = 'rcheli_ec135';
   var VF_DROHNE = 'rcdrohne';
-  var VF_HELIKOPTER_LISTE = [VF_HELIKOPTER, VF_HELI_EC135, VF_DROHNE];
+  var VF_DROHNE_SIGMA = 'rcdrohne_sigma';
+  var VF_HELIKOPTER_LISTE = [VF_HELIKOPTER, VF_HELI_EC135, VF_DROHNE, VF_DROHNE_SIGMA];
   // v1.7.132: das RC Flugzeug fliegt im selben Zweig (vfHubschrauber() ist auch fuer das Flugzeug wahr, VF.flieger
   // unterscheidet), hat aber ein Modell (img/autos/rcflug/, nicht in VF_MODELL_PFADE: kein NPC-Auto).
   const VF_FLUGZEUG = 'rcflug';
@@ -52111,11 +52498,12 @@
   var VF_FLUG_JET = 'rcflug_jet';
   var VF_FLUG_STUNT = 'rcflug_stunt';
   var VF_FLUGZEUG_LISTE = [VF_FLUGZEUG, VF_FLUG_P51, VF_FLUG_JET, VF_FLUG_STUNT];
-  var VF_FLUG_PFADE = { rcflug: 'img/autos/rcflug/', rcflug_p51: 'img/autos/rcflug_p51/', rcflug_jet: 'img/autos/rcflug_jet/', rcflug_stunt: 'img/autos/rcflug_stunt/', rcheli_ec135: 'img/autos/rcheli_ec135/', rcdrohne: 'img/autos/rcdrohne/' };
+  var VF_FLUG_PFADE = { rcflug: 'img/autos/rcflug/', rcflug_p51: 'img/autos/rcflug_p51/', rcflug_jet: 'img/autos/rcflug_jet/', rcflug_stunt: 'img/autos/rcflug_stunt/', rcheli_ec135: 'img/autos/rcheli_ec135/', rcdrohne: 'img/autos/rcdrohne/', rcdrohne_sigma: 'img/autos/rcdrohne_sigma/' };
   function vfIstHeliId(id) { return VF_HELIKOPTER_LISTE.indexOf(id) >= 0; }
   function vfIstFlugzeugId(id) { return VF_FLUGZEUG_LISTE.indexOf(id) >= 0; }
   function vfIstLuftId(id) { return vfIstHeliId(id) || vfIstFlugzeugId(id); }
-  function vfIstDrohne(id) { return (id || vfAutoWahl()) === VF_DROHNE; }
+  function vfIstSigmaDrohne(id) { return (id || vfAutoWahl()) === VF_DROHNE_SIGMA; }
+  function vfIstDrohne(id) { const a = id || vfAutoWahl(); return a === VF_DROHNE || a === VF_DROHNE_SIGMA; }
   function vfHeliHatModell(id) { id = id || vfAutoWahl(); return vfIstHeliId(id) && Object.prototype.hasOwnProperty.call(VF_FLUG_PFADE, id); }
   function vfHubschrauber() { return vfIstLuftId(vfAutoWahl()); }
   function vfFlugzeug() { return vfIstFlugzeugId(vfAutoWahl()); }
@@ -52366,6 +52754,8 @@
     lolat70: [['rot', 'Rot / Weiß'], ['piper', 'Piper Grün'], ['brg', 'British Racing Green']],
     // v1.9.77 BESTELLT: Zakspeed Ford Capri Gr. 5 (Tiaan.Pretorius, CC BY 4.0) mit Mampe & D&W Rennlackierungen (tools/capri_livree.py).
     capri_gr5: [['mampe', 'Mampe'], ['dw', 'D&W']],
+    // v2.0.32 BESTELLT: Corvette C6.R #3 Compuware Lackierung (tools/corvettec6r_livree.py) zusaetzlich zur Basis-Lackierung.
+    corvettec6r: [['compuware', 'Compuware #3']],
     spirit300: [['GTR', 'GTR'], ['sport', 'Sport']],
     // v1.6.96: die elf Lackierungen des Archer R-9 (Namen aus Speed Dreams, die Texturen liegen
     // in auto.json unter "livree"; sie ersetzen die Karosserietextur).
@@ -52585,6 +52975,7 @@
         { v: VF_FLUG_STUNT, name: t('RC 3D-Kunstflugzeug') + ' (WIP)' },
         { v: VF_HELI_EC135, name: t('H135 Rettungsheli') + ' (WIP)' },
         { v: VF_DROHNE, name: t('FPV Renndrohne') + ' (WIP)' },
+        { v: VF_DROHNE_SIGMA, name: t('Sigma') + ' (WIP)' },
         { v: VF_FLUGZEUG, name: t('RC Flugzeug') + ' (WIP)' },
         { v: VF_HELIKOPTER, name: t('RC Stunt Copter') + ' (WIP)' },
       ];
@@ -52598,6 +52989,7 @@
       .concat(vfHeliErlaubt() ? [{ v: 'hubschrauber', name: t('RC Stunt Copter') + ' (' + t('nur Training') + ', WIP)' },
         { v: VF_HELI_EC135, name: t('H135 Rettungsheli') + ' (' + t('nur Training') + ', WIP)' },
         { v: VF_DROHNE, name: t('FPV Renndrohne') + ' (' + t('nur Training') + ', WIP)' },
+        { v: VF_DROHNE_SIGMA, name: t('Sigma') + ' (' + t('nur Training') + ', WIP)' },
         { v: VF_FLUGZEUG, name: t('RC Flugzeug') + ' (' + t('nur Training') + ', WIP)' },
         { v: VF_FLUG_P51, name: t('P-51D Mustang RC') + ' (' + t('nur Training') + ', WIP)' },
         { v: VF_FLUG_JET, name: t('RC Sport-Jet (EDF)') + ' (' + t('nur Training') + ', WIP)' },
@@ -52742,7 +53134,7 @@
     },
     flug: {
       id: 'flug', name: 'RC Flugzeuge & Helikopter', rang: 7,
-      autos: ['rcflug_p51', 'rcflug_jet', 'rcflug_stunt', 'rcflug', 'rcheli_ec135', 'rcdrohne', 'hubschrauber'],
+      autos: ['rcflug_p51', 'rcflug_jet', 'rcflug_stunt', 'rcflug', 'rcheli_ec135', 'rcdrohne', 'rcdrohne_sigma', 'hubschrauber'],
     },
   };
   const VF_AUTO_KLASSE_REIHENFOLGE = ['gt3', 'f1', 'supercar', 'classic_race', 'classic_fun', 'rally', 'flug'];
@@ -57369,32 +57761,55 @@
     // Steuer-Optionen (Optionen > VIRTUAL): Rollen/Nicken umkehrbar, Gyro richtet ohne Eingang auf.
     if (vfHubInvertRoll()) roll = -roll;
     if (vfHubInvertPitch()) pitch = -pitch;
-    const gyro = vfHubGyro();
+    const istSigma = vfIstSigmaDrohne();
     const istDr = vfIstDrohne();
-    const grav = istDr ? 18.0 * VF_HUB_SKALA : VF_HUB_GRAV;
-    const thrustMax = istDr ? 68.0 * VF_HUB_SKALA : VF_HUB_THRUST;
-    const dragK = istDr ? 0.72 : VF_HUB_DRAG;
-    const maxBank = istDr ? 1.05 : VF_HUB_BANK;
-    const angGain = istDr ? 14.5 : VF_HUB_ANG_GAIN;
+    // v2.0.32: Sigma-Drohne (faltbare Kameradrohne) ist immer selbststabilisierend, kann nicht kopfueber gehen
+    // und haelt im Schwebeflug die Hoehe (Mode 2: linker Stick hoch/runter + drehen, rechter Stick Neigung).
+    const gyro = istSigma ? true : vfHubGyro();
+    const grav = istSigma ? 14.5 * VF_HUB_SKALA : (istDr ? 18.0 * VF_HUB_SKALA : VF_HUB_GRAV);
+    const thrustMax = istSigma ? 30.0 * VF_HUB_SKALA : (istDr ? 68.0 * VF_HUB_SKALA : VF_HUB_THRUST);
+    const dragK = istSigma ? 1.45 : (istDr ? 0.72 : VF_HUB_DRAG);
+    const maxBank = istSigma ? 0.48 : (istDr ? 1.05 : VF_HUB_BANK);
+    const angGain = istSigma ? 10.5 : (istDr ? 14.5 : VF_HUB_ANG_GAIN);
     const angRate = istDr ? 6.8 : VF_HUB_ANG_RATE;
-    const yawMax = istDr ? 260 : VF_HUB_YAW;
-    const crashVz = istDr ? 10.5 * VF_HUB_SKALA : VF_HUB_CRASH_VZ;
-    const crashVh = istDr ? 17.0 * VF_HUB_SKALA : VF_HUB_CRASH_VH;
+    const yawMax = istSigma ? 145 : (istDr ? 260 : VF_HUB_YAW);
+    const crashVz = istSigma ? 14.0 * VF_HUB_SKALA : (istDr ? 10.5 * VF_HUB_SKALA : VF_HUB_CRASH_VZ);
+    const crashVh = istSigma ? 19.0 * VF_HUB_SKALA : (istDr ? 17.0 * VF_HUB_SKALA : VF_HUB_CRASH_VH);
     const hoverPt = grav / thrustMax;
     const F = VF.flug || (VF.flug = { vz: 0, vx: 0, vy: 0, rpm: 0, collective: 0, yawRate: 0, angPitch: 0, angRoll: 0 });
     const inLuft = (VF.z || 0) > 0.0001;
 
-    // --- Collective & Drehzahl (wie im Vorbild): Mitte = leichtes Schweben, hoch = steigen, runter = sinken.
-    // Am Boden ohne Eingang bleibt der Rotor aus, so startet der Copter aus dem Stand.
+    // --- Collective & Drehzahl: Mitte = Schweben, hoch = steigen, runter = sinken (Sigma mit Hoehenhalter).
     let zielColl = hoverPt + coll * (coll >= 0 ? (1 - hoverPt) : hoverPt);
-    if (!inLuft && coll <= 0.05) zielColl = 0;
-    zielColl = Math.max(0, Math.min(1, zielColl));
-    F.collective = (F.collective || 0) + (zielColl - (F.collective || 0)) * Math.min(1, dt * (istDr ? 24 : 9));
-    const zielRpm = istDr
-      ? ((inLuft || F.collective > 0.04) ? Math.max(0.26, Math.min(1.22, 0.26 + F.collective * 0.94)) : 0)
-      : (F.collective > 0.04 ? Math.max(0.48, Math.min(1.15, 0.55 + F.collective * 0.55)) : 0);
-    const spool = istDr ? (zielRpm > (F.rpm || 0) ? 22 : 16) : (zielRpm > (F.rpm || 0) ? 2.8 : 1.4);
-    F.rpm = (F.rpm || 0) + (zielRpm - (F.rpm || 0)) * Math.min(1, dt * spool);
+    let zielRpm;
+    if (istSigma) {
+      if (!inLuft && coll <= 0.06) {
+        zielColl = 0;
+        zielRpm = 0;
+      } else if (!inLuft) {
+        zielRpm = Math.max(0.82, Math.min(1.05, 0.80 + coll * 0.25));
+        zielColl = Math.min(1.0, (grav / (zielRpm * thrustMax)) + coll * 0.36);
+      } else {
+        const uyEst = Math.max(0.76, Math.cos(VF.pitch || 0) * Math.cos(VF.roll || 0));
+        const rpmAkt = Math.max(0.60, F.rpm || 0.85);
+        const vzZiel = Math.abs(coll) < 0.06 ? 0 : coll * 7.5 * VF_HUB_SKALA;
+        const collSchweb = (grav / (rpmAkt * thrustMax)) / uyEst;
+        zielColl = Math.max(0.12, Math.min(1.0, collSchweb + (vzZiel - (F.vz || 0)) * (0.048 / VF_HUB_SKALA)));
+        zielRpm = Math.max(0.62, Math.min(1.05, 0.82 + Math.max(0, coll) * 0.20 + Math.hypot(pitch, roll) * 0.06));
+      }
+      F.collective = (F.collective || 0) + (zielColl - (F.collective || 0)) * Math.min(1, dt * 18);
+      const spoolS = zielRpm > (F.rpm || 0) ? 18 : 12;
+      F.rpm = (F.rpm || 0) + (zielRpm - (F.rpm || 0)) * Math.min(1, dt * spoolS);
+    } else {
+      if (!inLuft && coll <= 0.05) zielColl = 0;
+      zielColl = Math.max(0, Math.min(1, zielColl));
+      F.collective = (F.collective || 0) + (zielColl - (F.collective || 0)) * Math.min(1, dt * (istDr ? 24 : 9));
+      zielRpm = istDr
+        ? ((inLuft || F.collective > 0.04) ? Math.max(0.26, Math.min(1.22, 0.26 + F.collective * 0.94)) : 0)
+        : (F.collective > 0.04 ? Math.max(0.48, Math.min(1.15, 0.55 + F.collective * 0.55)) : 0);
+      const spool = istDr ? (zielRpm > (F.rpm || 0) ? 22 : 16) : (zielRpm > (F.rpm || 0) ? 2.8 : 1.4);
+      F.rpm = (F.rpm || 0) + (zielRpm - (F.rpm || 0)) * Math.min(1, dt * spool);
+    }
 
     // --- Lage: Gyro haelt die Schraeglage am Stick (begrenzt); ohne Gyro ist der Stick eine Drehrate.
     const zielPitch = Math.max(-maxBank, Math.min(maxBank, pitch * maxBank));
@@ -57420,6 +57835,11 @@
       F.angRoll = (F.angRoll || 0) + (roll * angRate + pendRoll - (F.angRoll || 0)) * Math.min(1, dt * rateK);
       VF.pitch = (VF.pitch || 0) + F.angPitch * dt;
       VF.roll = (VF.roll || 0) + F.angRoll * dt;
+    }
+    if (istSigma) {
+      VF.pitch = Math.max(-maxBank, Math.min(maxBank, VF.pitch || 0));
+      VF.roll = Math.max(-maxBank, Math.min(maxBank, VF.roll || 0));
+      F.angPitch = 0; F.angRoll = 0;
     }
     // Am Boden steht er flach auf den Kufen.
     if (!inLuft) {
@@ -60011,7 +60431,10 @@
       const tz = vfTz();   // v1.7.95: Staub (p.farbe) ueber die Sonnenfarbe eingefaerbt
       for (const p of VF.rauch) {
         const u = p.t / p.leben, s = p.s0 + (p.s1 - p.s0) * Math.sqrt(u);
-        gl.uniform1f(L.alf, p.a0 * (1 - u) * Math.min(1, u * 8) * vfRallyeStaubSicht(p, auge));
+        const ckVis = typeof vfRauchCockpitSicht === 'function' ? vfRauchCockpitSicht(p, s, auge) : 1;
+        const alf = p.a0 * (1 - u) * Math.min(1, u * 8) * vfRallyeStaubSicht(p, auge) * ckVis;
+        if (alf <= 0.002) continue;
+        gl.uniform1f(L.alf, alf);
         if (p.farbe) gl.uniform3f(L.sonne, tz.sonne[0] * p.farbe[0] * 1.3, tz.sonne[1] * p.farbe[1] * 1.3, tz.sonne[2] * p.farbe[2] * 1.3);
         zeichne(VF.rauchPuffer, vfKette(vfT(p.x, p.y, p.z), vfRy(p.dreh + u), vfS(s, s * (p.staub ? 0.6 : 0.8), s)));
         if (p.farbe) gl.uniform3f(L.sonne, tz.sonne[0], tz.sonne[1], tz.sonne[2]);
@@ -61789,7 +62212,10 @@
   // mit dem Sturz der Aufhaengung (fe.sturz4, + = oben nach innen), gekippt um den Punkt, auf dem es steht. nr: 0 VL, 1 VR, 2 HL, 3 HR.
   function vfRadOrt(x, y, z, fe, nr) {
     if (!fe || !fe.rad4) return vfT(x, y, z);
-    return vfKette(vfT(x, fe.rad4[nr], z), vfRz((nr & 1 ? -1 : 1) * fe.sturz4[nr]), vfT(0, y, 0));
+    const sturz = (nr & 1 ? -1 : 1) * (fe.sturz4 ? fe.sturz4[nr] : 0);
+    const th = fe.radTh || 0, ph = fe.radPh || 0;
+    if (!th && !ph) return vfKette(vfT(x, fe.rad4[nr], z), vfRz(sturz), vfT(0, y, 0));
+    return vfKette(vfT(x, fe.rad4[nr], z), vfRx(th), vfRz(ph + sturz), vfT(0, y, 0));
   }
   // Ein Modell an einer Stelle zeichnen. Wird fuer das Spielerauto und fuer jeden NPC benutzt:
   // M ist das gebaute Modell (vfModellBauen), T das Texturprogramm, fe der Federungszustand.
@@ -64859,7 +65285,7 @@
       skVirtuellFahrtEnde({ key, name: vfZeitName(), runden: lauf.runden, fahrgefuehl: vfFahrgefuehlId(),
         auto: VF.hubschrauber
           ? (VF.flieger ? ({ [VF_FLUG_P51]: t('P-51D Mustang RC'), [VF_FLUG_JET]: t('RC Sport-Jet (EDF)'), [VF_FLUG_STUNT]: t('RC 3D-Kunstflugzeug') }[vfAutoWahl()] || t('RC Flugzeug'))
-            : (vfAutoWahl() === VF_DROHNE ? t('FPV Renndrohne') : (vfAutoWahl() === VF_HELI_EC135 ? t('H135 Rettungsheli') : t('RC Stunt Copter'))))
+            : (vfAutoWahl() === VF_DROHNE_SIGMA ? t('Sigma') : (vfAutoWahl() === VF_DROHNE ? t('FPV Renndrohne') : (vfAutoWahl() === VF_HELI_EC135 ? t('H135 Rettungsheli') : t('RC Stunt Copter')))))
           : vfAutoName(vfAutoWahl()), minMs });
     } catch (e) { if (typeof log === 'function') log('Virtuelle Streckenzeiten: ' + e.message, 'warn'); }
   }
@@ -64897,6 +65323,7 @@
     VF.tempoFaktor = 1;   // v1.8.261: nach echten 1:1-Strecken sauber auf Standard-Wegfaktor zuruecksetzen
     rennPauseBeenden();
     if (VF.hubschrauber) vfHubTon.ausblenden();
+    VF.hubschrauber = false; VF.flieger = false; VF.heliModell = false;
     vfRcTon.aus(); vfFlugTon.aus();   // v1.7.6
     vfNpcStimmenAus();   // v1.7.10
     vfSplitEnde();   // v1.7.24
@@ -67356,11 +67783,18 @@
   function vfRallyeBodenH(R, x, y) {
     const o = vfRallyeProj(R, x, y);
     if (!o) return 0;
-    if (Math.abs(o.quer) <= o.halb + 3.6) {
+    const aq = Math.abs(o.quer);
+    const qA = o.halb + 2.8, qB = o.halb + 5.6;
+    if (aq <= qA) {
       const pVirt = { z: o.pz, camber: o.camber, halb: o.halb };
       return vfRallyeProfilZ(pVirt, o.quer, x, y, o.mix);
     }
-    return vfRallyeLandSample(R, x, y).y;
+    const zLand = vfRallyeLandSample(R, x, y).y;
+    if (aq >= qB) return zLand;
+    const pVirt = { z: o.pz, camber: o.camber, halb: o.halb };
+    const zProf = vfRallyeProfilZ(pVirt, o.quer, x, y, o.mix);
+    const u = vfRallyeSmooth((aq - qA) / (qB - qA));
+    return zProf + (zLand - zProf) * u;
   }
 
   function vfRallyeHz(x, y, hDeg) {
@@ -69853,6 +70287,9 @@
     const lfbBrake = (typeof pedalRawGas === 'number' && typeof pedalRawBrake === 'number' && pedalRawGas > 0.01 && pedalRawBrake > 0.05 && !(z && z.rev)) ? pedalRawBrake : 0;
     const effThrottle = (lfbBrake > 0) ? Math.max(rawThrottle || 0, pedalRawGas) : (rawThrottle || 0);
     const effBrake = Math.max(rawBrake || 0, lfbBrake);
+    const revAuto = !!(z && z.rev && !z.revManual);
+    const isBraking = revAuto ? ((rawThrottle || 0) > 0.05) : (effBrake > 0.05);
+    const headAn = !!headlightsOn;
     if (ps) {
       const blipLoad = (z && z.blipT > 0 && z.blip > 0) ? z.blip * 0.85 : 0;
       ps.engineLoad = Math.max(0, Math.min(1, Math.max(effThrottle, blipLoad)));
@@ -69860,7 +70297,14 @@
       ps.isShifting = !!(z && (z.shiftCut !== undefined ? z.shiftCut > 0 : z.shift > 0));
       ps.onLimiter = !!(z && z.onLimiter);
     }
-    return { lights: { head: !!headlightsOn, brake: effBrake > 0.05 }, steer, throttle: effThrottle };
+    // v2.0.32: Bremslicht & Scheinwerfer direkt in physEngine.outputs.lights spiegeln (vfModellMalen / Ultra lesen dort).
+    if (typeof physEngine !== 'undefined' && physEngine) {
+      if (!physEngine.outputs) physEngine.outputs = {};
+      if (!physEngine.outputs.lights) physEngine.outputs.lights = { head: false, brake: false };
+      physEngine.outputs.lights.head = headAn;
+      physEngine.outputs.lights.brake = isBraking;
+    }
+    return { lights: { head: headAn, brake: isBraking }, steer, throttle: effThrottle };
   }
 
   function vfRallyeManuellGang(dir, opts) {
@@ -69894,13 +70338,40 @@
   // aussah); im Regen bleibt die Gischt. Die Verfolgerkameras fahren durch die eigene Fahne: dort weniger, kleinere und duennere Wolken,
   // und was zwischen Auto und Kamera liegt, wird zur Kamera hin durchsichtig (vfRallyeStaubSicht, gerufen von beiden Zeichnern).
   const VF_RALLYE_STAUB_KAM = { menge: 0.7, dichte: 0.68, gross: 0.8 }, VF_RALLYE_STAUB_VOLL = { menge: 1, dichte: 1, gross: 1 };
+  function vfIstInnenraumKamera() {
+    return (typeof vfKameraId === 'function' && vfKameraId() === 'cockpit')
+      || !!(typeof VF !== 'undefined' && VF && VF.vr && VF.vr.modus === 0);
+  }
   function vfRallyeStaubKam() { const id = vfKameraId(); return id === 'haube' || id === 'oben' ? VF_RALLYE_STAUB_VOLL : VF_RALLYE_STAUB_KAM; }
   function vfRallyeStaubSicht(p, auge) {
     if (!VF.rallye || !p.staub || !auge) return 1;
     const D = Math.hypot(VF.x - auge[0], VF.y - auge[2]);
-    if (D < 5) return 1;   // Motorhaube, von oben
+    if (D < 5) return 1;   // Motorhaube, von oben (v2.0.16 Selbsttest erwartet 1 bei D < 5)
     const t = Math.max(0, Math.min(1, (Math.hypot(p.x - auge[0], p.z - auge[2]) / D - 0.25) / 0.65));
     return t * t * (3 - 2 * t);
+  }
+  // v2.0.32: Im Cockpit (2D & VR) keinen Staub, Rauch oder Gischt IM Innenraum anzeigen — nur deutlich ausserhalb der Kabine.
+  function vfRauchCockpitSicht(p, groesse, auge) {
+    if (!vfIstInnenraumKamera() || !VF || !auge || !p) return 1;
+    const rad = Math.max(0.6, (groesse || 1) * 0.56);
+    const py = p.boden === undefined ? (p.y || 0) : Math.max(p.y || 0, p.boden + (groesse || 1) * 0.5);
+    const eyeDist = Math.hypot(p.x - auge[0], py - auge[1], p.z - auge[2]);
+    const eyeMin = Math.max(2.6, rad * 1.18);
+    if (eyeDist <= eyeMin) return 0;
+    const hRad = (VF.h || 0) * Math.PI / 180;
+    const fx = Math.sin(hRad), fz = -Math.cos(hRad), rx = Math.cos(hRad), rz = Math.sin(hRad);
+    const dx = p.x - VF.x, dz = p.z - VF.y;
+    const locF = dx * fx + dz * fz, locR = dx * rx + dz * rz;
+    const halfL = (typeof VF_AUTO !== 'undefined' && VF_AUTO.L ? VF_AUTO.L : 8.2) * 0.56;
+    const halfB = (typeof VF_AUTO !== 'undefined' && VF_AUTO.B ? VF_AUTO.B : 3.5) * 0.60;
+    const ex = Math.max(0, Math.abs(locR) - halfB), ez = Math.max(0, Math.abs(locF) - halfL);
+    const boxDist = Math.hypot(ex, ez);
+    const boxMin = rad * 0.96;
+    if (boxDist <= boxMin) return 0;
+    const tBox = Math.min(1, (boxDist - boxMin) / 1.8);
+    const tEye = Math.min(1, (eyeDist - eyeMin) / 2.2);
+    const k = Math.min(tBox, tEye);
+    return k * k * (3 - 2 * k);
   }
   function vfRallyeStaubSchritt(dt, vMs) {
     const R = VF.rallye;
@@ -69965,8 +70436,8 @@
       }
       if (traegt && !(f4[radIdx] > 1)) radIdx = traegt[Math.floor(Math.random() * traegt.length)];
       const vorn = radIdx < 2, seite = (radIdx & 1) ? 1 : -1;
-      const langs = vorn ? -(VF_AUTO.L * 0.28) : (VF_AUTO.L * 0.36);
-      const quer = VF_AUTO.B * 0.44 * seite;
+      const langs = vorn ? -(VF_AUTO.L * 0.24) : (VF_AUTO.L * 0.42);
+      const quer = VF_AUTO.B * 0.52 * seite;
       const hell = 0.88 + Math.random() * 0.24;
       P.push({
         x: VF.x - fx * langs + rx * quer + (Math.random() - 0.5) * 0.5,
@@ -70527,16 +70998,26 @@
     fe.hub = U + VF_RALLYE_BODENFREI;
     fe.th = -(F.n - p) * mehr / (0.55 * g);
     fe.ph = -(F.w - r) * mehr / g;
+    // v2.0.32: Radtraeger folgen dem Aufbau (Nicken/Wanken gegen die Gelaendeebene), damit Raeder im steilen Graben
+    // nicht seitlich Richtung Boden abknicken und die Lenkachse exakt mit dem Federbein ausgerichtet bleibt.
+    const radTh = Math.max(-0.65, Math.min(0.65, fe.th * g * 0.55));
+    const radPh = Math.max(-0.65, Math.min(0.65, fe.ph * g));
+    fe.radTh = radTh;
+    fe.radPh = radPh;
     const b = z.boB || (z.boB = vfRallyeBodenNeu(R.idx)), h = (VF.h || 0) * Math.PI / 180, fx = Math.sin(h), fy = -Math.cos(h), rx = -fy, ry = fx;
     if (!fe.rad4) { fe.rad4 = [0, 0, 0, 0]; fe.sturz4 = [0, 0, 0, 0]; fe.dreh4 = [0, 0, 0, 0]; fe.q4 = [0.02, 0.02, 0.02, 0.02]; fe.lauf4 = [1, 1, 1, 1]; }
     const FW = vfRallyeFahrwerk(vfRallyeCarSpec(typeof vfAutoWahl === 'function' ? vfAutoWahl() : ''));
+    const sTh = Math.sin(radTh), sPh = Math.sin(radPh);
     for (let k = 0; k < 4; k++) {
       const rr = k < 2 ? d.reifen.vorn : d.reifen.hinten, zl = k < 2 ? d.vorderachse : d.hinterachse, xl = (k & 1 ? -0.5 : 0.5) * rr.spur;
       if (Math.abs(b.i[k] - R.idx) > 60) b.i[k] = R.idx;
       vfRallyeBodenPunkt(R, b, k, VF.x + (fx * zl - rx * xl) * E, VF.y + (fy * zl - ry * xl) * E, fx, fy, rx, ry, false);
       // hoechstens 3 cm im Boden: bei der Landung drueckt die Physik den Reifen tiefer zusammen, im Bild saesse die Felge sonst in der Strasse
       const hoch = (b.zn[k] + Math.max(F.zr[k], z.bo.z[k] - 0.03) - z.bo.zg[k]) * M;
-      fe.rad4[k] = ((hoch - H.z) / E - zl * sp + xl * sr * cp) / (cr * cp);
+      const radRoh = ((hoch - H.z) / E - zl * sp + xl * sr * cp) / (cr * cp);
+      // Physikalische Federweg-Anschlaege am jeweiligen Radhaus (verhindert ausreissende Raeder an steilen Grabenkanten)
+      const archNull = fe.hub - VF_RALLYE_BODENFREI - (zl - zSp) * sTh + xl * sPh;
+      fe.rad4[k] = Math.max(archNull - FW.xa[k] - 0.035, Math.min(archNull + FW.xe[k] + 0.025, radRoh));
       // Sturz (Bogenmass, + = oben nach innen): 1 Grad je 2,6 cm Einfedern
       fe.sturz4[k] = Math.max(-0.035, Math.min(0.075, F.ein[k] * 0.67));
       fe.dreh4[k] = ((fe.dreh4[k] || 0) + z.w4[k] * M * dt / (rr.radius * E)) % (Math.PI * 2);
@@ -70553,7 +71034,7 @@
     const z = VF.rp, F = z.fw, fe = VF.feder, S = F.ruettel || (F.ruettel = { z: 0, vz: 0, th: 0, vth: 0, ph: 0, vph: 0 });
     vfFederung(S, 0, 0, sdt, VF.modell.d, stoss);
     const g = typeof vfFederSicht === 'function' ? vfFederSicht() : 1, mehr = 1 + 0.3 * (g - 1);
-    fe.rad4 = null; fe.hub = undefined; fe.flug = 0;
+    fe.rad4 = null; fe.radTh = 0; fe.radPh = 0; fe.hub = undefined; fe.flug = 0;
     fe.z = S.z - F.h / g;
     fe.th = S.th - F.n * mehr / (0.55 * g) - (VF.pitch || 0);   // VF.pitch steht in vfModellZeichnen noch einmal daneben
     fe.ph = S.ph - F.w * mehr / g;
@@ -72534,34 +73015,37 @@
     g.drawImage(E.baseCv, bx, by, S, S, 0, 0, S, S);
     if (!aircraft) {
       if (col === 1 && row === 2) {
-        // GT3 Bosch DDU10
-        g.fillStyle = '#090c12'; g.fillRect(0, 0, S, S);
-        g.fillStyle = '#0a1018'; g.strokeStyle = '#4a5464'; g.lineWidth = 4;
-        g.fillRect(6, 6, S - 12, S - 12); g.strokeRect(6, 6, S - 12, S - 12);
-        // 15 Shift LEDs
-        g.fillStyle = '#0e1218'; g.fillRect(12, 13, S - 24, 28);
+        // GT3 Bosch DDU10 — v2.0.32: aspect pre-compensated (2.15:1 widescreen) so every digit & LED renders 1.00:1 unstretched
+        const dduW = Math.round(S * 2.15);
+        g.save();
+        g.scale(S / dduW, 1);
+        g.fillStyle = '#090c12'; g.fillRect(0, 0, dduW, S);
+        g.fillStyle = '#0a1018'; g.strokeStyle = '#4a5464'; g.lineWidth = 5;
+        g.fillRect(10, 8, dduW - 20, S - 16); g.strokeRect(10, 8, dduW - 20, S - 16);
+        // 15 Shift LEDs (true 1:1 pill proportions on widescreen display)
+        g.fillStyle = '#0e1218'; g.fillRect(22, 16, dduW - 44, 30);
         const lit = Math.round(D.rpmFrac * 15), flash = D.rpmFrac >= 0.92;
         for (let i = 0; i < 15; i++) {
-          const lx = 19 + i * 14.6;
+          const lx = 34 + i * 33;
           g.fillStyle = i < lit ? (flash ? '#38bdf8' : (i < 5 ? '#24e85c' : i < 10 ? '#ffca18' : '#ff2a1e')) : '#1e242e';
-          g.fillRect(lx, 18, 11, 17);
+          g.fillRect(lx, 22, 22, 18);
         }
         // Center Gear Box
         g.fillStyle = D.rpmFrac >= 0.92 ? '#0284c7' : '#121a26';
-        g.strokeStyle = '#2acdff'; g.lineWidth = 2.5;
-        g.fillRect(92, 62, 72, 86); g.strokeRect(92, 62, 72, 86);
-        g.fillStyle = '#ffffff'; g.font = 'bold 58px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
-        g.fillText(String(D.gear), 128, 108);
+        g.strokeStyle = '#2acdff'; g.lineWidth = 3.5;
+        g.fillRect(220, 56, 110, 104); g.strokeRect(220, 56, 110, 104);
+        g.fillStyle = '#ffffff'; g.font = 'bold 80px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillText(String(D.gear), 275, 110);
         // KM/H left
-        g.fillStyle = '#41e8ff'; g.font = 'bold 34px monospace'; g.textAlign = 'center';
-        g.fillText(String(D.kmh), 50, 96);
-        g.fillStyle = '#87afcd'; g.font = 'bold 12px sans-serif';
-        g.fillText('KM/H', 50, 126);
+        g.fillStyle = '#41e8ff'; g.font = 'bold 64px monospace'; g.textAlign = 'center';
+        g.fillText(String(D.kmh), 114, 96);
+        g.fillStyle = '#87afcd'; g.font = 'bold 18px sans-serif';
+        g.fillText('KM/H', 114, 142);
         // RPM right (x1000)
-        g.fillStyle = '#ffd030'; g.font = 'bold 32px monospace';
-        g.fillText((D.rpm / 1000).toFixed(1), 206, 96);
-        g.fillStyle = '#a5afb9'; g.font = 'bold 12px sans-serif';
-        g.fillText('RPM', 206, 126);
+        g.fillStyle = '#ffd030'; g.font = 'bold 58px monospace';
+        g.fillText((D.rpm / 1000).toFixed(1), 436, 96);
+        g.fillStyle = '#a5afb9'; g.font = 'bold 18px sans-serif';
+        g.fillText('RPM', 436, 142);
         // Bottom 4 telemetry cells: TC, ABS, TYR, FUEL
         const cells = [
           ['TC', D.lc ? String(D.tc) : '-', D.tcA ? '#f59e0b' : '#30d780'],
@@ -72570,14 +73054,15 @@
           ['FUEL', D.fuelL + 'L', D.tank < 18 ? '#ef4444' : '#e2e8f0'],
         ];
         for (let i = 0; i < 4; i++) {
-          const cx = 19 + i * 56;
-          g.fillStyle = '#101620'; g.strokeStyle = '#37414e'; g.lineWidth = 1.5;
-          g.fillRect(cx, 170, 50, 62); g.strokeRect(cx, 170, 50, 62);
-          g.fillStyle = '#9aa5b4'; g.font = 'bold 11px sans-serif'; g.textAlign = 'center';
-          g.fillText(cells[i][0], cx + 25, 188);
-          g.fillStyle = cells[i][2]; g.font = 'bold 15px monospace';
-          g.fillText(cells[i][1], cx + 25, 214);
+          const cx = 22 + i * 130;
+          g.fillStyle = '#101620'; g.strokeStyle = '#37414e'; g.lineWidth = 2.5;
+          g.fillRect(cx, 172, 116, 66); g.strokeRect(cx, 172, 116, 66);
+          g.fillStyle = '#9aa5b4'; g.font = 'bold 16px sans-serif'; g.textAlign = 'center';
+          g.fillText(cells[i][0], cx + 58, 192);
+          g.fillStyle = cells[i][2]; g.font = 'bold 24px monospace';
+          g.fillText(cells[i][1], cx + 58, 222);
         }
+        g.restore();
       } else if (col === 0 && row === 2) {
         // Rally Stack Tach + WRC MFD + 3 Aux Dials
         g.fillStyle = '#0a0c0f'; g.fillRect(0, 0, S, S);
@@ -72649,22 +73134,26 @@
         vfInstrDrawDialFace(g, 211, 192, 35, 'FUEL', '', ['E', '', '½', '', 'F'], 150, 390, null, false);
         vfInstrDialNeedle(g, 211, 192, 35, D.tank / 100, 150, 390, '#f44418', 1.6);
       } else if (col === 2 && row === 2) {
-        // F1 Steering-Wheel LCD (preserves surrounding buttons/rotaries!)
-        g.fillStyle = '#101216'; g.fillRect(54, 19, 148, 16);
+        // F1 Steering-Wheel LCD (preserves surrounding buttons/rotaries; v2.0.32 aspect pre-compensated 1.34:1)
+        const f1Asp = 1.34;
+        g.save();
+        g.translate(128, 0); g.scale(1 / f1Asp, 1); g.translate(-128, 0);
+        g.fillStyle = '#101216'; g.fillRect(29, 19, 198, 16);
         const lit = Math.round(D.rpmFrac * 15);
         for (let i = 0; i < 15; i++) {
           g.fillStyle = i < lit ? (i < 6 ? '#28e16e' : i < 11 ? '#ff2d23' : '#46a5ff') : '#242933';
-          g.beginPath(); g.arc(62 + i * 9.5, 27, 3.6, 0, Math.PI * 2); g.fill();
+          g.beginPath(); g.arc(40 + i * 12.57, 27, 4.4, 0, Math.PI * 2); g.fill();
         }
-        g.fillStyle = '#08101a'; g.strokeStyle = '#788291'; g.lineWidth = 3;
-        g.fillRect(54, 46, 148, 88); g.strokeRect(54, 46, 148, 88);
-        g.fillStyle = '#ffffff'; g.font = 'bold 28px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillStyle = '#08101a'; g.strokeStyle = '#788291'; g.lineWidth = 3.5;
+        g.fillRect(29, 46, 198, 88); g.strokeRect(29, 46, 198, 88);
+        g.fillStyle = '#ffffff'; g.font = 'bold 34px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
         const f1g = (D.gear === 'N' || D.gear === 'R') ? (' ' + D.gear) : ('G' + D.gear);
-        g.fillText(f1g + ' ' + String(D.kmh).padStart(3, ' '), 128, 70);
-        g.fillStyle = '#2de1ff'; g.font = 'bold 12px monospace';
+        g.fillText(f1g + '  ' + String(D.kmh).padStart(3, ' '), 128, 70);
+        g.fillStyle = '#2de1ff'; g.font = 'bold 15px monospace';
         g.fillText('RPM ' + (D.rpm / 1000).toFixed(1) + 'k  ' + D.deltaTxt, 128, 98);
-        g.fillStyle = '#ffcd23'; g.font = 'bold 11px monospace';
+        g.fillStyle = '#ffcd23'; g.font = 'bold 14px monospace';
         g.fillText('T:' + D.tyrC + '°  F:' + D.fuelL + 'L', 128, 119);
+        g.restore();
       }
     } else {
       // Aircraft & Helicopter live avionics
@@ -72693,22 +73182,25 @@
         g.beginPath(); g.moveTo(cx - w * 0.25, cy); g.lineTo(cx - 5, cy); g.moveTo(cx + 5, cy); g.lineTo(cx + w * 0.25, cy); g.stroke();
       };
       if (col === 2 && row === 2) {
-        // Jet Green Additive HUD (pure black background)
+        // Jet Green Additive HUD (pure black background; v2.0.32 aspect pre-compensated 1.25:1)
         g.fillStyle = '#000000'; g.fillRect(0, 0, S, S);
-        g.strokeStyle = '#80ffac'; g.fillStyle = '#80ffac'; g.lineWidth = 2.5;
-        g.beginPath(); g.moveTo(60, 29); g.lineTo(196, 29); g.stroke();
-        g.font = 'bold 11px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.save();
+        g.translate(128, 0); g.scale(1 / 1.25, 1); g.translate(-128, 0);
+        g.strokeStyle = '#80ffac'; g.fillStyle = '#80ffac'; g.lineWidth = 2.8;
+        g.beginPath(); g.moveTo(46, 29); g.lineTo(210, 29); g.stroke();
+        g.font = 'bold 13px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
         g.fillText(String(hdg).padStart(3, '0'), 128, 18);
         g.save(); g.translate(128, 128); g.rotate(-rol);
         const py = Math.max(-45, Math.min(45, pit * 1.5));
-        g.beginPath(); g.moveTo(-58, py); g.lineTo(-14, py); g.moveTo(14, py); g.lineTo(58, py); g.stroke();
+        g.beginPath(); g.moveTo(-66, py); g.lineTo(-16, py); g.moveTo(16, py); g.lineTo(66, py); g.stroke();
         g.restore();
-        g.strokeRect(8, 114, 46, 28); g.font = 'bold 15px monospace';
-        g.fillText(String(spdKmh), 31, 128);
-        g.strokeRect(202, 114, 46, 28);
-        g.fillText(String(altCm), 225, 128);
-        g.font = 'bold 10px monospace';
+        g.strokeRect(-14, 114, 56, 28); g.font = 'bold 16px monospace';
+        g.fillText(String(spdKmh), 14, 128);
+        g.strokeRect(214, 114, 56, 28);
+        g.fillText(String(altCm), 242, 128);
+        g.font = 'bold 12px monospace';
         g.fillText('THR ' + gasPct + '%', 128, 228);
+        g.restore();
       } else if (col === 3 && row === 2) {
         // Jet MFD TL=PFD, TR=SYS
         g.fillStyle = '#08101a'; g.fillRect(4, 4, 120, 120);
@@ -74144,10 +74636,13 @@
     }
     for (const p of liste) {
       const u = p.t / p.leben, s = (p.s0 + (p.s1 - p.s0) * Math.sqrt(u)) * 1.15;
+      const ckVis = typeof vfRauchCockpitSicht === 'function' ? vfRauchCockpitSicht(p, s, a) : 1;
+      const alf = Math.min(0.42, p.a0 * 0.8) * (1 - u) * Math.min(1, u * 6) * vfRallyeStaubSicht(p, a) * ckVis;
+      if (alf <= 0.002) continue;
       gl.uniform3f(P.mitte, p.x, p.boden === undefined ? p.y : Math.max(p.y, p.boden + s * 0.5), p.z);   // Rallye: die Wolke liegt auf dem Boden, statt hart von ihm abgeschnitten zu werden
       gl.uniform1f(P.gr, s);
       gl.uniform1f(P.dreh, p.dreh + u * (p.spin || 1.2));
-      gl.uniform1f(P.alf, Math.min(0.42, p.a0 * 0.8) * (1 - u) * Math.min(1, u * 6) * vfRallyeStaubSicht(p, a));
+      gl.uniform1f(P.alf, alf);
       const g = 0.86 - 0.12 * u;
       if (p.farbe) gl.uniform3f(P.farbe, p.farbe[0] * (1.15 - 0.15 * u), p.farbe[1] * (1.15 - 0.15 * u), p.farbe[2] * (1.15 - 0.15 * u));   // v1.7.95: Staub
       else gl.uniform3f(P.farbe, g, g, g * 1.02);
@@ -74713,9 +75208,12 @@
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     for (const p of R) {
       if (p.art !== 'gischt') continue;
-      const u = p.t / p.leben;
-      gl.uniform3f(P.mitte, p.x, p.y, p.z); gl.uniform1f(P.gr, p.gr * (1 + u * 1.5)); gl.uniform1f(P.dreh, u * 2);
-      gl.uniform1f(P.alf, 0.22 * (1 - u)); gl.uniform3f(P.farbe, 0.86, 0.89, 0.93);
+      const u = p.t / p.leben, gGr = p.gr * (1 + u * 1.5);
+      const ckVis = typeof vfRauchCockpitSicht === 'function' ? vfRauchCockpitSicht(p, gGr, auge) : 1;
+      const alf = 0.22 * (1 - u) * ckVis;
+      if (alf <= 0.002) continue;
+      gl.uniform3f(P.mitte, p.x, p.y, p.z); gl.uniform1f(P.gr, gGr); gl.uniform1f(P.dreh, u * 2);
+      gl.uniform1f(P.alf, alf); gl.uniform3f(P.farbe, 0.86, 0.89, 0.93);
       gl.drawArrays(gl.TRIANGLES, 0, 6);
     }
     // Funken und Glut: addiert mit der runden Lichttextur.
@@ -104081,17 +104579,19 @@
     if (!an || !physicsEnabled || !st) return { physik: false };
     const lcAktiv = typeof VF !== 'undefined' && VF.aktiv && typeof vfHandling === 'function' && vfHandling() === 'librecorsa' && VF.dyn && VF.dyn.rad;
     const lcStf = lcAktiv && typeof vfLcStufen === 'function' ? vfLcStufen() : null;
+    // v2.0.32: Echt-Auto LibreCorsa GT3 speist dieselben Live-Signale (ABS, Blockieren, TC, Schlupf) in die Trigger.
+    const lcEcht = !lcAktiv && !!(physEngine && physEngine.config && physEngine.config.granArt === 'librecorsa');
     const absOk = !!(dsVibEl.abs && dsVibEl.abs.isConnected ? dsVibEl.abs.checked : (dsVibEl.abs = $('vib-abs')) ? dsVibEl.abs.checked : true);
     return {
       physik: true,
       bremse: dsBremseLinks() ? Math.max(0, -(st.longUse || 0)) : 0,
       gas: dsGasRechts() ? Math.max(0, st.longUse || 0) : 0,
-      abs: (lcAktiv ? ((VF.dyn.absAktiv || 0) > 0.08) : !!st.absActive) && absOk,
-      absAn: lcStf ? lcStf.abs > 0 : true,
-      tcAn: lcStf ? lcStf.tc > 0 : (st.setupTc || 0) > 0,
-      nutzV: lcAktiv ? Math.max(VF.dyn.nutzV || 0, (VF.dyn.blockV || 0) > 0.1 ? 1.2 : 0) : (st.pacNutzV || 0),
-      nutzH: lcAktiv ? Math.max(VF.dyn.nutzH || 0, (VF.dyn.tcAktiv || 0) > 0.08 ? 1.15 : 0) : (st.pacNutzH || 0),
-      kmh: Math.abs(st.speedKmh || 0),
+      abs: (lcAktiv ? ((VF.dyn.absAktiv || 0) > 0.08) : lcEcht ? ((st.lcAbsAn || 0) > 0.08) : !!st.absActive) && absOk,
+      absAn: lcStf ? lcStf.abs > 0 : lcEcht ? ((st.lcAbsLvl === undefined ? 5 : st.lcAbsLvl) > 0) : true,
+      tcAn: lcStf ? lcStf.tc > 0 : lcEcht ? ((st.lcTcLvl === undefined ? 5 : st.lcTcLvl) > 0) : (st.setupTc || 0) > 0,
+      nutzV: lcAktiv ? Math.max(VF.dyn.nutzV || 0, (VF.dyn.blockV || 0) > 0.1 ? 1.2 : 0) : lcEcht ? Math.max(st.pacNutzV || 0, (st.lcRadBlock || 0) > 0.1 ? 1.2 : 0) : (st.pacNutzV || 0),
+      nutzH: lcAktiv ? Math.max(VF.dyn.nutzH || 0, (VF.dyn.tcAktiv || 0) > 0.08 ? 1.15 : 0) : lcEcht ? Math.max(st.pacNutzH || 0, (st.lcTcAn || 0) > 0.08 ? 1.15 : 0) : (st.pacNutzH || 0),
+      kmh: Math.abs(st.speedKmh || 0) * (lcEcht && typeof REAL_SCALE === 'number' ? REAL_SCALE : 1),
     };
   }
   // ---- RICHTUNGSHAPTIK AUF DEN GRIFFMOTOREN (v1.5.125) --------------------------------------
@@ -183134,7 +183634,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       vfStreckeSetzen('flugplatz');
       if (!vfIstFlugplatzModus()) f.push('vfIstFlugplatzModus() false');
       const autos = vfAutoListe();
-      if (autos.length !== 6 || autos.some((a) => !vfIstLuftId(a.v))) f.push('vfAutoListe nicht nur 6 Luftfahrzeuge: ' + autos.map((a) => a.v).join(','));
+      const erwLuft = VF_FLUGZEUG_LISTE.length + VF_HELIKOPTER_LISTE.length;
+      if (autos.length !== erwLuft || autos.some((a) => !vfIstLuftId(a.v))) f.push('vfAutoListe nicht nur ' + erwLuft + ' Luftfahrzeuge: ' + autos.map((a) => a.v).join(','));
       if (!vfIstLuftId(vfAutoWahl())) f.push('vfAutoWahl kein Luftfahrzeug: ' + vfAutoWahl());
       if (!renntypErlaubt('practice') || renntypErlaubt('laps') || renntypErlaubt('qualifying') || renntypErlaubt('endurance') || renntypErlaubt('bestzeit')) {
         f.push('renntypErlaubt erlaubt mehr als practice');
@@ -184675,8 +185176,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         if (!rt.ok || !rv.ok) f.push('mc12gt1 Dateien fehlen fuer ' + lid);
       }
 
-      // 8. Lackierungsauswahl-Audit v2.0.22: nur echte Lackierungen, keine Einfärbungen, echte Vorschaubilder
-      const multi = ['p992gt3r', 'mustanggt3', 'audirs5', 'mc12gt1', 'lolat70', 'capri_gr5', 'formel26', 'archerr9', 'cavallo360', 'nsx', 'spirit300', 'kongei', 'morley900', 'fmccentre04'];
+      // 8. Lackierungsauswahl-Audit v2.0.22 / v2.0.32: nur echte Lackierungen, keine Einfärbungen, echte Vorschaubilder
+      const multi = ['p992gt3r', 'mustanggt3', 'audirs5', 'mc12gt1', 'lolat70', 'capri_gr5', 'corvettec6r', 'formel26', 'archerr9', 'cavallo360', 'nsx', 'spirit300', 'kongei', 'morley900', 'fmccentre04'];
       for (const id of multi) {
         if (vfOhneFarbe(id)) f.push(id + ': sollte Lackierungen anbieten');
         if (vfLackFarbenFuer(id).length !== 0) f.push(id + ': bietet Einfärbungen an');
@@ -184688,7 +185189,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
           if (!rv.ok) f.push(id + '/' + (o.livree || 'orig') + ': Vorschau fehlt ' + vu);
         }
       }
-      for (const id of ['v5r', 'lynx220', 'fmcgt4', 'boxer96', 'carson96', 'vortexgt', 'saxxon', 'gt3', 'amggt', 'kaefer', 'spider', 'caravelle', 'fusca', 'porsche917k', 'ferrari512bb', 'ferrarisf26', 'bmwm4gt3', 'ferrari296gt3', 'corvettec6r', 'hubschrauber', 'flugzeug', 'rcflug_p51', 'rcflug_jet', 'rcflug_stunt', 'rcheli_ec135']) {
+      for (const id of ['v5r', 'lynx220', 'fmcgt4', 'boxer96', 'carson96', 'vortexgt', 'saxxon', 'gt3', 'amggt', 'kaefer', 'spider', 'caravelle', 'fusca', 'porsche917k', 'ferrari512bb', 'ferrarisf26', 'bmwm4gt3', 'ferrari296gt3', 'hubschrauber', 'flugzeug', 'rcflug_p51', 'rcflug_jet', 'rcflug_stunt', 'rcheli_ec135', 'rcdrohne_sigma']) {
         if (!vfOhneFarbe(id)) f.push(id + ': Einzel-Lackierung sollte ausgeblendet sein');
         if (vfLackOptionen(id).length !== 1) f.push(id + ': Optionen != 1');
       }
@@ -185760,6 +186261,145 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       }
     } catch (e) { f.push(String(e && e.stack || e).slice(0, 240)); }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'vr_wheels_atlas.webp, 26 Stichproben inkl. 512BB/296GT3/SF26/Formel26/Rallye ok' };
+  });
+
+  // v2.0.32: Lackierungen (Capri D&W, C6.R Compuware, MC12 AF Corse/Vitaphone, Lionspeed Porsche),
+  // AAA 6-DOF VR-Cockpits & entzerrte Instrumente, LibreCorsa Real-Car ACC-Upgrade,
+  // Rallye (kein Cockpit-Staub, Graben-Radkinematik, 18 Autos mit 3D-Lichtern & Sitzposition),
+  // Sigma-Drohne (selbststabilisierend, nicht kopfueber, Mode 2).
+  stAdd('v2.0.32: Lackierungen, AAA-VR-Cockpits, LibreCorsa-Real-Car, Rallye-Fixes & Sigma-Drohne', async () => {
+    const f = [];
+    const alt = {
+      x: VF.x, y: VF.y, z: VF.z, h: VF.h, pitch: VF.pitch, roll: VF.roll,
+      kamera: VF.kamera, vr: VF.vr, flug: VF.flug, hubLuft: VF.hubLuft,
+      stickL: VF.stickL, stick: VF.stick, touchHeli: VF.touchHeli, hubTasten: VF.hubTasten,
+      quadRpm: VF.quadRpm, quadPh: VF.quadPh, rp: VF.rp, rallye: VF.rallye,
+      auto: (() => { try { return localStorage.getItem(VF_AUTO_STORE); } catch (e) { return null; } })(),
+      flugAuto: (() => { try { return localStorage.getItem(VF_FLUG_AUTO_STORE); } catch (e) { return null; } })(),
+    };
+    const merkGyro = typeof vfHubGyro === 'function' ? vfHubGyro : null;
+    try {
+      // 1. Lackierungen & Dateien (Corvette C6.R Compuware, Capri D&W, MC12 AF Corse/Vitaphone, Lionspeed Porsche)
+      if (!VF_LIVREES.corvettec6r || !VF_LIVREES.corvettec6r.some(([id]) => id === 'compuware')) f.push('corvettec6r Compuware fehlt in VF_LIVREES');
+      for (const url of [
+        'img/autos/corvettec6r/c6r_livree_compuware.webp',
+        'img/autos/corvettec6r/vorschau_compuware.webp',
+        'img/autos/capri_gr5/capri_livree_dw.webp',
+        'img/autos/capri_gr5/vorschau_dw.webp',
+        'img/autos/mc12gt1/mc12gt1_livree_afcorse.webp',
+        'img/autos/mc12gt1/mc12gt1_livree_vitaphone.webp',
+        'img/autos/p992gt3r/p992gt3r_livree_loewe.jpg',
+        'img/autos/p992gt3r/vorschau.webp',
+      ]) {
+        const r = await fetch(url, { method: 'HEAD', cache: 'no-store' });
+        if (!r.ok) f.push('Datei fehlt: ' + url);
+      }
+
+      // 2. AAA VR-Cockpits & entzerrte 5-Dial Analog-Instrumente (ferrari512bb, fusca, spider, p992gt3r, capri_gr5, mc12gt1, fmcgt4)
+      const f512c = await (await fetch('img/autos/ferrari512bb/cockpit.json', { cache: 'no-store' })).json();
+      const f512d = (f512c.teile || []).find((t) => t.name === 'INT_LiveDash');
+      if (!f512d || !(f512d.indizes >= 450)) f.push('ferrari512bb INT_LiveDash noch Rechteck statt 5 Rundinstrumente: ' + (f512d && f512d.indizes));
+      for (const cid of ['p992gt3r', 'capri_gr5', 'mc12gt1', 'fusca', 'kaefer', 'spider', 'lolat70', 'caravelle', 'fmcgt4', 'formel26']) {
+        const cj = await (await fetch('img/autos/' + cid + '/cockpit.json', { cache: 'no-store' })).json();
+        const tris = (cj.indizes || 0) / 3;
+        if (!(tris >= 12000)) f.push(cid + ': VR-Cockpit zu wenig Dreiecke (' + tris + ')');
+      }
+
+      // 3. Rallye: kein Staub im Cockpit (vfRauchCockpitSicht), Graben-Radkinematik (vfRadOrt), Bremslicht-Sync, 18 Rallye-Autos 3D-Lichter
+      if (typeof vfRauchCockpitSicht !== 'function') f.push('vfRauchCockpitSicht fehlt');
+      else {
+        VF.x = 0; VF.y = 0; VF.h = 0; VF.kamera = 'cockpit'; VF.vr = null;
+        const visInnen = vfRauchCockpitSicht({ x: 0.2, y: 0.8, z: 0.1 }, 4.0, [0, 1.1, 0]);
+        const visAussen = vfRauchCockpitSicht({ x: 0, y: 1.0, z: 18.0 }, 3.0, [0, 1.1, 0]);
+        if (visInnen !== 0) f.push('Staub im Cockpit nicht ausgeblendet: ' + visInnen);
+        if (!(visAussen > 0.8)) f.push('Staub weit ausserhalb des Cockpits faelschlich ausgeblendet: ' + visAussen);
+        VF.kamera = 'verfolger';
+        if (vfRauchCockpitSicht({ x: 0.2, y: 0.8, z: 0.1 }, 4.0, [0, 1.1, 0]) !== 1) f.push('Staub im Verfolger faelschlich beschnitten');
+      }
+      const feFlat = { rad4: [0.05, 0.05, 0.05, 0.05], sturz4: [0.02, 0.02, 0.02, 0.02] };
+      const feTilt = { rad4: [0.05, 0.05, 0.05, 0.05], sturz4: [0.02, 0.02, 0.02, 0.02], radTh: 0.12, radPh: -0.35 };
+      const mFlat = vfRadOrt(0.8, 0.33, 1.2, feFlat, 0);
+      const mTilt = vfRadOrt(0.8, 0.33, 1.2, feTilt, 0);
+      if (Math.abs(mFlat[5] - mTilt[5]) < 0.03) f.push('vfRadOrt ignoriert radTh/radPh im Graben');
+      VF.rp = { rev: false, revManual: false, vx: 12, vy: 0, shift: 0, onLimiter: false };
+      vfRallyePhysikAusgabe(physEngine.state, 0, 0, 0.8, true);
+      if (!(physEngine.outputs && physEngine.outputs.lights && physEngine.outputs.lights.brake === true && physEngine.outputs.lights.head === true)) {
+        f.push('vfRallyePhysikAusgabe schreibt physEngine.outputs.lights nicht');
+      }
+      vfRallyePhysikAusgabe(physEngine.state, 0, 0.6, 0, false);
+      if (physEngine.outputs.lights.brake !== false || physEngine.outputs.lights.head !== false) {
+        f.push('vfRallyePhysikAusgabe setzt lights nicht zurueck');
+      }
+      for (const rid of ['rally_quattro', 'rally_stratos', 'rally_impreza', 'rally_porsche911', 'rally_mini', 'rally_delta']) {
+        const raj = await (await fetch('img/autos/' + rid + '/auto.json', { cache: 'no-store' })).json();
+        const teile = raj.teile || [];
+        if (!teile.some((t) => t.rolle === 'scheinwerfer') || !teile.some((t) => t.rolle === 'ruecklicht')) {
+          f.push(rid + ': 3D Scheinwerfer/Ruecklichter fehlen');
+        }
+        if (!(raj.lichter && raj.lichter.front && raj.lichter.front.length >= 2 && raj.lichter.brems && raj.lichter.brems.length >= 1)) {
+          f.push(rid + ': lichter.front/brems unvollstaendig');
+        }
+      }
+
+      // 4. LibreCorsa Real-Car ACC-Physik vorhanden & PRESETS.omega unveraendert
+      if (!PRESETS || !PRESETS.librecorsa || !GRAN_WERTE || !GRAN_WERTE.librecorsa) f.push('LibreCorsa Preset/GRAN_WERTE fehlt');
+      const lcSim = new CarreraPhysicsEngine({ ...PRESETS.librecorsa, ...GRAN_WERTE.librecorsa });
+      for (let i = 0; i < 120; i++) lcSim.update({ steering: 0.0, throttle: 1, brake: 0, headlights: false }, 1 / 60);
+      const lcRealKmh = lcSim.state.speedKmh * TACHO_SCALE;
+      if (!(lcRealKmh > 60 && Number.isFinite(lcRealKmh))) f.push('LibreCorsa Real-Car beschleunigt nicht: ' + lcRealKmh);
+
+      // 5. Sigma-Drohne (rcdrohne_sigma): Modell, Mode 2, immer selbststabilisierend, kann nicht kopfueber
+      if (typeof VF_DROHNE_SIGMA === 'undefined' || !vfIstSigmaDrohne(VF_DROHNE_SIGMA) || !vfIstDrohne(VF_DROHNE_SIGMA) || !vfIstHeliId(VF_DROHNE_SIGMA)) {
+        f.push('Sigma Typkennung fehlt');
+      }
+      if (!VF_AUTO_KLASSEN.flug || VF_AUTO_KLASSEN.flug.autos.indexOf('rcdrohne_sigma') < 0) f.push('rcdrohne_sigma fehlt in VF_AUTO_KLASSEN.flug');
+      for (const fn of ['auto.json', 'auto.bin', 'cockpit.json', 'cockpit.bin', 'vorschau.webp', 'sigma_body.webp']) {
+        const rs = await fetch('img/autos/rcdrohne_sigma/' + fn, { method: 'HEAD', cache: 'no-store' });
+        if (!rs.ok) f.push('rcdrohne_sigma/' + fn + ' fehlt');
+      }
+      localStorage.setItem(VF_AUTO_STORE, VF_DROHNE_SIGMA);
+      localStorage.setItem(VF_FLUG_AUTO_STORE, VF_DROHNE_SIGMA);
+      if (typeof vfHubGyro === 'function') vfHubGyro = () => false; // selbst bei Gyro AUS muss Sigma selbststabilisieren!
+      VF.x = 0; VF.y = 0; VF.z = 0; VF.h = 0; VF.pitch = 0; VF.roll = 0; VF.hubLuft = false;
+      VF.flug = { vz: 0, vx: 0, vy: 0, rpm: 0, collective: 0, yawRate: 0, angPitch: 0, angRoll: 0 };
+      // Linker Stick hoch + rechts drehen (Mode 2) -> Abheben & Drehen
+      VF.hubTasten = { collHoch: true, yawRechts: true }; VF.stickL = null; VF.stick = null; VF.touchHeli = null;
+      for (let i = 0; i < 60; i++) vfHubPhysik(1 / 60);
+      if (!(VF.z > 2.0)) f.push('Sigma hebt mit linkem Stick nicht ab: z=' + VF.z);
+      if (!(VF.h > 25)) f.push('Sigma dreht mit linkem Stick nicht: h=' + VF.h);
+      // Rechter Stick Vollneigung vor + rechts (2 s lang) -> darf NIEMALS kopfueber gehen!
+      VF.hubTasten = { pitchVorn: true, rollRechts: true };
+      let minUpY = 1;
+      for (let i = 0; i < 120; i++) {
+        vfHubPhysik(1 / 60);
+        minUpY = Math.min(minUpY, Math.cos(VF.pitch || 0) * Math.cos(VF.roll || 0));
+      }
+      if (!(minUpY > 0.72) || Math.abs(VF.pitch) > 0.50 || Math.abs(VF.roll) > 0.50) {
+        f.push('Sigma kippt zu stark / kopfueber: p=' + VF.pitch.toFixed(2) + ' r=' + VF.roll.toFixed(2) + ' upY=' + minUpY.toFixed(2));
+      }
+      // Beide Sticks loslassen -> muss sich selbst stabilisieren & Hoehe halten
+      const zVorHalt = VF.z;
+      VF.hubTasten = {};
+      for (let i = 0; i < 90; i++) vfHubPhysik(1 / 60);
+      if (Math.abs(VF.pitch) > 0.04 || Math.abs(VF.roll) > 0.04) {
+        f.push('Sigma richtet sich nicht selbst auf: p=' + VF.pitch.toFixed(3) + ' r=' + VF.roll.toFixed(3));
+      }
+      if (Math.abs(VF.z - zVorHalt) > 15 || VF.z <= 0.5) {
+        f.push('Sigma Hoehenhalter instabil: z=' + VF.z.toFixed(2) + ' (vorher ' + zVorHalt.toFixed(2) + ')');
+      }
+    } catch (e) { f.push(String(e && e.stack || e).slice(0, 260)); }
+    finally {
+      if (merkGyro) vfHubGyro = merkGyro;
+      VF.x = alt.x; VF.y = alt.y; VF.z = alt.z; VF.h = alt.h; VF.pitch = alt.pitch; VF.roll = alt.roll;
+      VF.kamera = alt.kamera; VF.vr = alt.vr; VF.flug = alt.flug; VF.hubLuft = alt.hubLuft;
+      VF.stickL = alt.stickL; VF.stick = alt.stick; VF.touchHeli = alt.touchHeli; VF.hubTasten = alt.hubTasten;
+      VF.quadRpm = alt.quadRpm; VF.quadPh = alt.quadPh; VF.rp = alt.rp; VF.rallye = alt.rallye;
+      try {
+        if (alt.auto === null) localStorage.removeItem(VF_AUTO_STORE); else localStorage.setItem(VF_AUTO_STORE, alt.auto);
+        if (alt.flugAuto === null) localStorage.removeItem(VF_FLUG_AUTO_STORE); else localStorage.setItem(VF_FLUG_AUTO_STORE, alt.flugAuto);
+      } catch (e) {}
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Lackierungen, AAA-VR-Cockpits, LibreCorsa Real-Car, Rallye-Fixes & Sigma Mode-2/Anti-Flip ok' };
   });
   // ============================== HOME ==============================
   // Der Schirm beim Laden, erreichbar ueber das Logo. Die Zahl der Einstellungen wird
@@ -197126,8 +197766,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         + 'zum großen Teil), leichtes Untersteuern am Limit und ein Reifenfenster: kalt rutschen die Reifen, warm '
         + 'greifen sie am besten. Das Heck kommt nur mit dem Schalter „Übersteuern“ (Vorgabe aus).',
     v: Object.assign({}, PRESETS.pro.v, { 'phys-mode': 'librecorsa',
-      'phys-steerresp': 3.2, 'setting-steer-calib': 2.6, 'setting-brake-steal': 0.8,
-      'phys-accel': 1.1, 'setting-brakepower': 1.7, 'setting-tyre-blankets': false, 'setting-pac-ueber': false }),
+      'setting-brakebias': 61, 'phys-steerresp': 3.2, 'setting-steer-calib': 2.5, 'setting-brake-steal': 0.85,
+      'phys-accel': 1.1, 'setting-brakepower': 1.75, 'setting-tyre-blankets': false, 'setting-pac-ueber': false }),
   };
   // ---- OMEGA (v1.0.36): Pro, EINGEFROREN -------------------------------------------------
   // BESTELLT: "'Omega'-Fahrgefuehlmodus ergaenzen: so wie das Pro, was so lange bitgleich
@@ -197285,7 +197925,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   // Korrektur nach 1.2.66: Gran Accelerato gehoert dazu - es ist Pro-Pacejka (Pro-Tabelle mit
   // Reifenmodell und echtem Reibkreis) plus Gierregelung, kein vereinfachtes Preset. v1.3.5: beide
   // Nachfolger (Gran Hybrismo 'gran', Assetto Carrera 'acc').
-  const PRESETS_BREMSSTEAL_LAST = ['pro', 'simplus', 'propacejka', 'gran', 'acc', 'gt3', 'f1', 'realgt3'];
+  const PRESETS_BREMSSTEAL_LAST = ['pro', 'simplus', 'propacejka', 'gran', 'acc', 'librecorsa', 'gt3', 'f1', 'realgt3'];
   function setzeBrakeStealLast() {
     if (typeof physEngine !== 'undefined' && physEngine.config) {
       physEngine.config.brakeStealLast = PRESETS_BREMSSTEAL_LAST.includes(presetAktiv()) ? 1 : 0;

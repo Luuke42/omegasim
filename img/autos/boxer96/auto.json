@@ -621,7 +621,13 @@
   "HEAD_s_0",
   "DRIVER_s_6",
   "DRIVERHAND_s_1",
-  "STEERING_s_0"
+  "STEERING_s_0",
+  "SEAT_s_5",
+  "CONSOLE001_s_0",
+  "CONSOLE_s_0",
+  "CABIN_s_12",
+  "INNER_s_2",
+  "CAR_s_0"
  ],
  "vr_eye": [
   0.34,

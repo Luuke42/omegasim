@@ -4,52 +4,64 @@
  "quelle": "\"1965-2002 Rally Cars\" (supercarmodels, Sketchfab); tools/rallye_autos.py",
  "lizenz": "CC BY 4.0, siehe LIZENZ.txt",
  "koordinaten": "m; +x links, +y oben, +z vorn",
- "ecken": 2349,
- "indizes": 6894,
- "indexAb": 75168,
+ "ecken": 3637,
+ "indizes": 13806,
+ "indexAb": 116384,
  "schritt": 32,
  "schatten": "shadow.png",
  "lichter": {
   "front": [
    [
-    0.617,
-    0.424,
-    1.872,
-    0.13
+    0.555,
+    0.559,
+    1.791,
+    0.08
    ],
    [
-    -0.617,
-    0.424,
-    1.872,
-    0.13
+    -0.555,
+    0.559,
+    1.791,
+    0.08
+   ],
+   [
+    0.3,
+    0.513,
+    1.863,
+    0.1
+   ],
+   [
+    -0.3,
+    0.513,
+    1.863,
+    0.1
    ]
   ],
   "rueck": [
    [
-    0.617,
-    0.487,
-    -1.729,
-    0.12
+    0.628,
+    0.545,
+    -1.748,
+    0.107
    ],
    [
-    -0.617,
-    0.487,
-    -1.729,
-    0.12
+    -0.628,
+    0.545,
+    -1.748,
+    0.107
    ]
   ],
   "brems": [
    [
-    0.617,
-    0.487,
-    -1.729,
-    0.15
+    0.628,
+    0.545,
+    -1.748,
+    0.123
    ],
    [
-    -0.617,
-    0.487,
-    -1.729,
-    0.15
+    -0.628,
+    0.545,
+    -1.748,
+    0.123
    ]
   ]
  },
@@ -167,7 +179,34 @@
    "index0": 5694,
    "indizes": 1200,
    "achse": "hinten"
+  },
+  {
+   "name": "Scheinwerfer",
+   "rolle": "scheinwerfer",
+   "gruppe": "auto",
+   "tex": "rally_sw_lens.webp",
+   "ecke0": 2349,
+   "ecken": 966,
+   "index0": 6894,
+   "indizes": 5184
+  },
+  {
+   "name": "Ruecklichter",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "rally_rl_lens.webp",
+   "ecke0": 3315,
+   "ecken": 322,
+   "index0": 12078,
+   "indizes": 1728
   }
  ],
- "haubeLod": "haube"
+ "haubeLod": "haube",
+ "vr_eye": [
+  0.3185,
+  0.8516,
+  -0.0514
+ ],
+ "cockpitFov": 65.0,
+ "cockpitNeig": 4.5
 }

@@ -1,15 +1,13 @@
 {
- "quelle": "speed-dreams/sc-boxer-96",
- "stil": "sd_native",
- "hide_old_interior": false,
- "ecken": 5370,
- "indizes": 11205,
- "indexAb": 75180,
+ "version": 2,
+ "stil": "vr_waveC1_porsche_993",
+ "hide_old_interior": true,
  "atlas": "img/autos/vr_cockpit_atlas.webp",
+ "atlas_n": "img/autos/vr_cockpit_atlas_n.webp",
  "vr_eye": [
   0.34,
-  0.96,
-  -0.08
+  0.945,
+  -0.085
  ],
  "lenkrad": {
   "pivot": [
@@ -23,120 +21,171 @@
  "spiegel": {
   "L": {
    "pos": [
-    0.864,
+    0.885,
     0.798,
-    0.184
+    0.186
    ],
    "yaw": 14.0
   },
   "R": {
    "pos": [
-    -0.865,
+    -0.885,
     0.798,
-    0.184
+    0.186
    ],
    "yaw": -14.0
   },
   "M": {
    "pos": [
     0.0,
-    1.08,
-    -2.064
+    1.088,
+    -2.08
    ],
    "yaw": 0.0
   }
  },
+ "ecken": 31132,
+ "indizes": 97428,
  "teile": [
   {
-   "name": "INTRUBBER_s_5",
-   "rolle": "cockpit",
-   "gruppe": "fest",
-   "ecke0": 0,
-   "ecken": 193,
-   "index0": 0,
-   "indizes": 633,
-   "rough": 0.62,
-   "tex": "sc-boxer-96.webp"
-  },
-  {
-   "name": "DASH_s_1",
-   "rolle": "cockpit",
-   "gruppe": "fest",
-   "ecke0": 193,
-   "ecken": 103,
-   "index0": 633,
-   "indizes": 462,
-   "rough": 0.62,
-   "tex": "sc-boxer-96-int.webp"
-  },
-  {
-   "name": "SEATS_s_9",
-   "rolle": "cockpit",
-   "gruppe": "fest",
-   "ecke0": 296,
-   "ecken": 216,
-   "index0": 1095,
-   "indizes": 696,
-   "rough": 0.62,
-   "tex": "sc-boxer-96-int.webp"
-  },
-  {
-   "name": "INT_Spiegel_L",
-   "rolle": "spiegel_l",
-   "gruppe": "fest",
-   "ecke0": 512,
-   "ecken": 25,
-   "index0": 1791,
-   "indizes": 72,
-   "rough": 0.04
-  },
-  {
-   "name": "INT_Spiegel_R",
-   "rolle": "spiegel_r",
-   "gruppe": "fest",
-   "ecke0": 537,
-   "ecken": 25,
-   "index0": 1863,
-   "indizes": 72,
-   "rough": 0.04
-  },
-  {
-   "name": "INT_Spiegel_M",
-   "rolle": "spiegel_m",
-   "gruppe": "fest",
-   "ecke0": 562,
-   "ecken": 25,
-   "index0": 1935,
-   "indizes": 72,
-   "rough": 0.04
-  },
-  {
-   "name": "INT_LiveDash_Bezel",
+   "name": "INT_VR_Cabin",
    "rolle": "cockpit",
    "gruppe": "cockpit",
-   "ecke0": 587,
-   "ecken": 120,
-   "index0": 2007,
-   "indizes": 180,
-   "rough": 0.55
+   "ecke0": 0,
+   "ecken": 4966,
+   "index0": 0,
+   "indizes": 17280,
+   "rough": 0.84,
+   "metal": 0.05
+  },
+  {
+   "name": "INT_VR_Dash",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 4966,
+   "ecken": 1519,
+   "index0": 17280,
+   "indizes": 4770,
+   "rough": 0.8,
+   "metal": 0.06
+  },
+  {
+   "name": "INT_VR_Console",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 6485,
+   "ecken": 384,
+   "index0": 22050,
+   "indizes": 1296,
+   "rough": 0.52,
+   "metal": 0.14
   },
   {
    "name": "INT_LiveDash",
    "rolle": "cockpit_emissive",
    "gruppe": "cockpit",
-   "ecke0": 707,
-   "ecken": 4,
-   "index0": 2187,
-   "indizes": 6,
-   "rough": 0.05
+   "ecke0": 6869,
+   "ecken": 203,
+   "index0": 23346,
+   "indizes": 558,
+   "rough": 0.1,
+   "metal": 0.04
+  },
+  {
+   "name": "INT_VR_Controls",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 7072,
+   "ecken": 5640,
+   "index0": 23904,
+   "indizes": 20292,
+   "rough": 0.58,
+   "metal": 0.22
+  },
+  {
+   "name": "INT_VR_Metal",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 12712,
+   "ecken": 9510,
+   "index0": 44196,
+   "indizes": 30660,
+   "rough": 0.26,
+   "metal": 0.78
+  },
+  {
+   "name": "INT_VR_Seats",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 22222,
+   "ecken": 2880,
+   "index0": 74856,
+   "indizes": 9720,
+   "rough": 0.76,
+   "metal": 0.05
+  },
+  {
+   "name": "INT_VR_Harness",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 25102,
+   "ecken": 708,
+   "index0": 84576,
+   "indizes": 1896,
+   "rough": 0.84,
+   "metal": 0.08
+  },
+  {
+   "name": "INT_VR_RollCage",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 25810,
+   "ecken": 588,
+   "index0": 86472,
+   "indizes": 1728,
+   "rough": 0.32,
+   "metal": 0.72
+  },
+  {
+   "name": "INT_Spiegel_L",
+   "rolle": "spiegel_l",
+   "gruppe": "fest",
+   "ecke0": 26398,
+   "ecken": 25,
+   "index0": 88200,
+   "indizes": 72,
+   "rough": 0.04,
+   "metal": 0.9
+  },
+  {
+   "name": "INT_Spiegel_R",
+   "rolle": "spiegel_r",
+   "gruppe": "fest",
+   "ecke0": 26423,
+   "ecken": 25,
+   "index0": 88272,
+   "indizes": 72,
+   "rough": 0.04,
+   "metal": 0.9
+  },
+  {
+   "name": "INT_Spiegel_M",
+   "rolle": "spiegel_m",
+   "gruppe": "fest",
+   "ecke0": 26448,
+   "ecken": 25,
+   "index0": 88344,
+   "indizes": 72,
+   "rough": 0.04,
+   "metal": 0.9
   },
   {
    "name": "INT_Wheel_V31_Matte",
    "rolle": "cockpit",
    "gruppe": "lenkrad",
-   "ecke0": 711,
+   "ecke0": 26473,
    "ecken": 3154,
-   "index0": 2193,
+   "index0": 88416,
    "indizes": 4896,
    "rough": 0.88,
    "tex": "img/autos/vr_wheels_atlas.webp"
@@ -145,34 +194,30 @@
    "name": "INT_Wheel_V31_Trim",
    "rolle": "cockpit",
    "gruppe": "lenkrad",
-   "ecke0": 3865,
+   "ecke0": 29627,
    "ecken": 1505,
-   "index0": 7089,
+   "index0": 93312,
    "indizes": 4116,
    "rough": 0.16,
    "tex": "img/autos/vr_wheels_atlas.webp"
   }
  ],
  "format": "k16",
+ "indexAb": 435848,
  "quant": {
   "pos": [
-   -0.00040403008460998535,
-   0.6372864693403244,
-   -0.25091227889060974,
-   2.7685964584467005e-05,
-   1.4963331146716387e-05,
-   3.64658886539302e-05
+   0.0,
+   0.6297000199556351,
+   0.11500000953674316,
+   2.830355489068819e-05,
+   1.5756706677477955e-05,
+   2.2736289705141503e-05
   ],
   "uv": [
    0.49930000281892717,
-   0.5008308687247336,
+   0.4990443461574614,
    1.505172900581775e-05,
-   1.5081305461093111e-05
+   1.5001008953013157e-05
   ]
- },
- "_vr_eye_base_v30": [
-  0.34,
-  0.96,
-  0.08
- ]
+ }
 }

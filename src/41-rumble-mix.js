@@ -69,11 +69,30 @@
     } else {
       const st = physEngine && physEngine.state;
       if (st) {
-        c.schieben = 0.4 * rmSmooth(1.0, 1.35, st.pacNutzV || 0);
-        const um = (physEngine.config && physEngine.config.pacejkaUeberMax) || 0.35;
-        c.heck = 0.45 * Math.min(1, (st.pacUeber || 0) / um);
-        if (st.pacLeistung) c.heck = Math.max(c.heck, 0.6 * Math.min(1, (st.pacUeber || 0) / um));
-        if (st.absActive) c.abs = 0.5;
+        const istLc = !!(physEngine.config && physEngine.config.granArt === 'librecorsa');
+        if (istLc) {
+          // v2.0.32: Echt-Auto LibreCorsa GT3 — 14-Hz-ABS-Puls, Blockier-Stoss (ABS=0), 23-Hz-TC-Eingriff, Schieben/Heck.
+          const kmh = Math.abs((st.speedKmh || 0) * (typeof TACHO_SCALE === 'number' ? TACHO_SCALE : 68.1));
+          c.schieben = 0.44 * rmSmooth(0.88, 1.28, st.pacNutzV || 0);
+          const um = (physEngine.config && physEngine.config.pacejkaUeberMax) || 0.35;
+          c.heck = Math.max(0.46 * rmSmooth(0.92, 1.48, st.pacNutzH || 0), 0.48 * Math.min(1, (st.pacUeber || 0) / um));
+          if ((st.lcTcAn || 0) > 0.08) {
+            const tcPuls = Math.sin((st.lcTcPh || 0) * 6.2832) > -0.15 ? 1 : 0.45;
+            c.heck = Math.max(c.heck, (0.24 + 0.24 * st.lcTcAn) * tcPuls);
+          }
+          if ((st.lcAbsAn || 0) > 0.08 && kmh > 8) {
+            c.abs = (0.34 + 0.36 * st.lcAbsAn) * (Math.sin((st.lcAbsPh || 0) * 6.2832) > -0.2 ? 1 : 0.35);
+          } else if ((st.lcRadBlock || 0) > 0.12 && kmh > 8) {
+            c.schieben = Math.max(c.schieben, 0.58 * st.lcRadBlock);
+            c.abs = Math.max(c.abs, 0.42 * st.lcRadBlock);
+          }
+        } else {
+          c.schieben = 0.4 * rmSmooth(1.0, 1.35, st.pacNutzV || 0);
+          const um = (physEngine.config && physEngine.config.pacejkaUeberMax) || 0.35;
+          c.heck = 0.45 * Math.min(1, (st.pacUeber || 0) / um);
+          if (st.pacLeistung) c.heck = Math.max(c.heck, 0.6 * Math.min(1, (st.pacUeber || 0) / um));
+          if (st.absActive) c.abs = 0.5;
+        }
       }
     }
     // Randstein-Puls: die Phase laeuft mit ihrer Rate weiter (kein Sprung bei Tempowechsel).

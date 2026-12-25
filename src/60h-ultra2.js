@@ -328,9 +328,12 @@
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     for (const p of R) {
       if (p.art !== 'gischt') continue;
-      const u = p.t / p.leben;
-      gl.uniform3f(P.mitte, p.x, p.y, p.z); gl.uniform1f(P.gr, p.gr * (1 + u * 1.5)); gl.uniform1f(P.dreh, u * 2);
-      gl.uniform1f(P.alf, 0.22 * (1 - u)); gl.uniform3f(P.farbe, 0.86, 0.89, 0.93);
+      const u = p.t / p.leben, gGr = p.gr * (1 + u * 1.5);
+      const ckVis = typeof vfRauchCockpitSicht === 'function' ? vfRauchCockpitSicht(p, gGr, auge) : 1;
+      const alf = 0.22 * (1 - u) * ckVis;
+      if (alf <= 0.002) continue;
+      gl.uniform3f(P.mitte, p.x, p.y, p.z); gl.uniform1f(P.gr, gGr); gl.uniform1f(P.dreh, u * 2);
+      gl.uniform1f(P.alf, alf); gl.uniform3f(P.farbe, 0.86, 0.89, 0.93);
       gl.drawArrays(gl.TRIANGLES, 0, 6);
     }
     // Funken und Glut: addiert mit der runden Lichttextur.

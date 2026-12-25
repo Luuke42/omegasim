@@ -1,0 +1,55 @@
+{
+ "version": 2,
+ "style": "aircraft_rcdrohne_sigma",
+ "atlas": "img/autos/rcdrohne_sigma/sigma_cockpit.webp",
+ "vr_eye": [
+  0.0,
+  0.132,
+  0.692
+ ],
+ "hide_old_interior": false,
+ "ecken": 397,
+ "indizes": 924,
+ "indexAb": 5558,
+ "teile": [
+  {
+   "name": "HD_Cam_Visor",
+   "gruppe": "fest",
+   "rolle": "cockpit",
+   "ecke0": 0,
+   "ecken": 205,
+   "index0": 0,
+   "indizes": 660,
+   "rough": 0.36,
+   "metal": 0.16
+  },
+  {
+   "name": "HD_Cam_Trim",
+   "gruppe": "fest",
+   "rolle": "cockpit",
+   "ecke0": 205,
+   "ecken": 192,
+   "index0": 660,
+   "indizes": 264,
+   "rough": 0.26,
+   "metal": 0.04
+  }
+ ],
+ "format": "k16",
+ "quant": {
+  "pos": [
+   0.0,
+   0.12960800528526306,
+   0.9329604804515839,
+   1.0010071384621906e-05,
+   5.632595274196421e-06,
+   7.396900581441124e-07
+  ],
+  "uv": [
+   0.4584920182824135,
+   0.5,
+   1.2515397153986447e-05,
+   1.3476974538412573e-05
+  ]
+ }
+}

@@ -869,5 +869,19 @@
  "cockpitAusblenden": [
   "LOD_A_MIRROR_GLASS_LEFT_mm_misc",
   "LOD_A_STEERING_WHEEL_mm_cab"
- ]
+ ],
+ "livree": {
+  "paint": "tx_vehicle_exterior_mm_ext.webp",
+  "list": [
+   {
+    "id": "compuware",
+    "name": "Compuware #3",
+    "tex": "c6r_livree_compuware.webp",
+    "vorschau": "vorschau_compuware.webp",
+    "radTex": {
+     "tx_vehicle_exterior_mm_wheel.webp": "c6r_wheel_silber.webp"
+    }
+   }
+  ]
+ }
 }

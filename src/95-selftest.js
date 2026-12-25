@@ -49761,7 +49761,8 @@
       vfStreckeSetzen('flugplatz');
       if (!vfIstFlugplatzModus()) f.push('vfIstFlugplatzModus() false');
       const autos = vfAutoListe();
-      if (autos.length !== 6 || autos.some((a) => !vfIstLuftId(a.v))) f.push('vfAutoListe nicht nur 6 Luftfahrzeuge: ' + autos.map((a) => a.v).join(','));
+      const erwLuft = VF_FLUGZEUG_LISTE.length + VF_HELIKOPTER_LISTE.length;
+      if (autos.length !== erwLuft || autos.some((a) => !vfIstLuftId(a.v))) f.push('vfAutoListe nicht nur ' + erwLuft + ' Luftfahrzeuge: ' + autos.map((a) => a.v).join(','));
       if (!vfIstLuftId(vfAutoWahl())) f.push('vfAutoWahl kein Luftfahrzeug: ' + vfAutoWahl());
       if (!renntypErlaubt('practice') || renntypErlaubt('laps') || renntypErlaubt('qualifying') || renntypErlaubt('endurance') || renntypErlaubt('bestzeit')) {
         f.push('renntypErlaubt erlaubt mehr als practice');
@@ -51302,8 +51303,8 @@
         if (!rt.ok || !rv.ok) f.push('mc12gt1 Dateien fehlen fuer ' + lid);
       }
 
-      // 8. Lackierungsauswahl-Audit v2.0.22: nur echte Lackierungen, keine Einfärbungen, echte Vorschaubilder
-      const multi = ['p992gt3r', 'mustanggt3', 'audirs5', 'mc12gt1', 'lolat70', 'capri_gr5', 'formel26', 'archerr9', 'cavallo360', 'nsx', 'spirit300', 'kongei', 'morley900', 'fmccentre04'];
+      // 8. Lackierungsauswahl-Audit v2.0.22 / v2.0.32: nur echte Lackierungen, keine Einfärbungen, echte Vorschaubilder
+      const multi = ['p992gt3r', 'mustanggt3', 'audirs5', 'mc12gt1', 'lolat70', 'capri_gr5', 'corvettec6r', 'formel26', 'archerr9', 'cavallo360', 'nsx', 'spirit300', 'kongei', 'morley900', 'fmccentre04'];
       for (const id of multi) {
         if (vfOhneFarbe(id)) f.push(id + ': sollte Lackierungen anbieten');
         if (vfLackFarbenFuer(id).length !== 0) f.push(id + ': bietet Einfärbungen an');
@@ -51315,7 +51316,7 @@
           if (!rv.ok) f.push(id + '/' + (o.livree || 'orig') + ': Vorschau fehlt ' + vu);
         }
       }
-      for (const id of ['v5r', 'lynx220', 'fmcgt4', 'boxer96', 'carson96', 'vortexgt', 'saxxon', 'gt3', 'amggt', 'kaefer', 'spider', 'caravelle', 'fusca', 'porsche917k', 'ferrari512bb', 'ferrarisf26', 'bmwm4gt3', 'ferrari296gt3', 'corvettec6r', 'hubschrauber', 'flugzeug', 'rcflug_p51', 'rcflug_jet', 'rcflug_stunt', 'rcheli_ec135']) {
+      for (const id of ['v5r', 'lynx220', 'fmcgt4', 'boxer96', 'carson96', 'vortexgt', 'saxxon', 'gt3', 'amggt', 'kaefer', 'spider', 'caravelle', 'fusca', 'porsche917k', 'ferrari512bb', 'ferrarisf26', 'bmwm4gt3', 'ferrari296gt3', 'hubschrauber', 'flugzeug', 'rcflug_p51', 'rcflug_jet', 'rcflug_stunt', 'rcheli_ec135', 'rcdrohne_sigma']) {
         if (!vfOhneFarbe(id)) f.push(id + ': Einzel-Lackierung sollte ausgeblendet sein');
         if (vfLackOptionen(id).length !== 1) f.push(id + ': Optionen != 1');
       }
@@ -52387,4 +52388,143 @@
       }
     } catch (e) { f.push(String(e && e.stack || e).slice(0, 240)); }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'vr_wheels_atlas.webp, 26 Stichproben inkl. 512BB/296GT3/SF26/Formel26/Rallye ok' };
+  });
+
+  // v2.0.32: Lackierungen (Capri D&W, C6.R Compuware, MC12 AF Corse/Vitaphone, Lionspeed Porsche),
+  // AAA 6-DOF VR-Cockpits & entzerrte Instrumente, LibreCorsa Real-Car ACC-Upgrade,
+  // Rallye (kein Cockpit-Staub, Graben-Radkinematik, 18 Autos mit 3D-Lichtern & Sitzposition),
+  // Sigma-Drohne (selbststabilisierend, nicht kopfueber, Mode 2).
+  stAdd('v2.0.32: Lackierungen, AAA-VR-Cockpits, LibreCorsa-Real-Car, Rallye-Fixes & Sigma-Drohne', async () => {
+    const f = [];
+    const alt = {
+      x: VF.x, y: VF.y, z: VF.z, h: VF.h, pitch: VF.pitch, roll: VF.roll,
+      kamera: VF.kamera, vr: VF.vr, flug: VF.flug, hubLuft: VF.hubLuft,
+      stickL: VF.stickL, stick: VF.stick, touchHeli: VF.touchHeli, hubTasten: VF.hubTasten,
+      quadRpm: VF.quadRpm, quadPh: VF.quadPh, rp: VF.rp, rallye: VF.rallye,
+      auto: (() => { try { return localStorage.getItem(VF_AUTO_STORE); } catch (e) { return null; } })(),
+      flugAuto: (() => { try { return localStorage.getItem(VF_FLUG_AUTO_STORE); } catch (e) { return null; } })(),
+    };
+    const merkGyro = typeof vfHubGyro === 'function' ? vfHubGyro : null;
+    try {
+      // 1. Lackierungen & Dateien (Corvette C6.R Compuware, Capri D&W, MC12 AF Corse/Vitaphone, Lionspeed Porsche)
+      if (!VF_LIVREES.corvettec6r || !VF_LIVREES.corvettec6r.some(([id]) => id === 'compuware')) f.push('corvettec6r Compuware fehlt in VF_LIVREES');
+      for (const url of [
+        'img/autos/corvettec6r/c6r_livree_compuware.webp',
+        'img/autos/corvettec6r/vorschau_compuware.webp',
+        'img/autos/capri_gr5/capri_livree_dw.webp',
+        'img/autos/capri_gr5/vorschau_dw.webp',
+        'img/autos/mc12gt1/mc12gt1_livree_afcorse.webp',
+        'img/autos/mc12gt1/mc12gt1_livree_vitaphone.webp',
+        'img/autos/p992gt3r/p992gt3r_livree_loewe.jpg',
+        'img/autos/p992gt3r/vorschau.webp',
+      ]) {
+        const r = await fetch(url, { method: 'HEAD', cache: 'no-store' });
+        if (!r.ok) f.push('Datei fehlt: ' + url);
+      }
+
+      // 2. AAA VR-Cockpits & entzerrte 5-Dial Analog-Instrumente (ferrari512bb, fusca, spider, p992gt3r, capri_gr5, mc12gt1, fmcgt4)
+      const f512c = await (await fetch('img/autos/ferrari512bb/cockpit.json', { cache: 'no-store' })).json();
+      const f512d = (f512c.teile || []).find((t) => t.name === 'INT_LiveDash');
+      if (!f512d || !(f512d.indizes >= 450)) f.push('ferrari512bb INT_LiveDash noch Rechteck statt 5 Rundinstrumente: ' + (f512d && f512d.indizes));
+      for (const cid of ['p992gt3r', 'capri_gr5', 'mc12gt1', 'fusca', 'kaefer', 'spider', 'lolat70', 'caravelle', 'fmcgt4', 'formel26']) {
+        const cj = await (await fetch('img/autos/' + cid + '/cockpit.json', { cache: 'no-store' })).json();
+        const tris = (cj.indizes || 0) / 3;
+        if (!(tris >= 12000)) f.push(cid + ': VR-Cockpit zu wenig Dreiecke (' + tris + ')');
+      }
+
+      // 3. Rallye: kein Staub im Cockpit (vfRauchCockpitSicht), Graben-Radkinematik (vfRadOrt), Bremslicht-Sync, 18 Rallye-Autos 3D-Lichter
+      if (typeof vfRauchCockpitSicht !== 'function') f.push('vfRauchCockpitSicht fehlt');
+      else {
+        VF.x = 0; VF.y = 0; VF.h = 0; VF.kamera = 'cockpit'; VF.vr = null;
+        const visInnen = vfRauchCockpitSicht({ x: 0.2, y: 0.8, z: 0.1 }, 4.0, [0, 1.1, 0]);
+        const visAussen = vfRauchCockpitSicht({ x: 0, y: 1.0, z: 18.0 }, 3.0, [0, 1.1, 0]);
+        if (visInnen !== 0) f.push('Staub im Cockpit nicht ausgeblendet: ' + visInnen);
+        if (!(visAussen > 0.8)) f.push('Staub weit ausserhalb des Cockpits faelschlich ausgeblendet: ' + visAussen);
+        VF.kamera = 'verfolger';
+        if (vfRauchCockpitSicht({ x: 0.2, y: 0.8, z: 0.1 }, 4.0, [0, 1.1, 0]) !== 1) f.push('Staub im Verfolger faelschlich beschnitten');
+      }
+      const feFlat = { rad4: [0.05, 0.05, 0.05, 0.05], sturz4: [0.02, 0.02, 0.02, 0.02] };
+      const feTilt = { rad4: [0.05, 0.05, 0.05, 0.05], sturz4: [0.02, 0.02, 0.02, 0.02], radTh: 0.12, radPh: -0.35 };
+      const mFlat = vfRadOrt(0.8, 0.33, 1.2, feFlat, 0);
+      const mTilt = vfRadOrt(0.8, 0.33, 1.2, feTilt, 0);
+      if (Math.abs(mFlat[5] - mTilt[5]) < 0.03) f.push('vfRadOrt ignoriert radTh/radPh im Graben');
+      VF.rp = { rev: false, revManual: false, vx: 12, vy: 0, shift: 0, onLimiter: false };
+      vfRallyePhysikAusgabe(physEngine.state, 0, 0, 0.8, true);
+      if (!(physEngine.outputs && physEngine.outputs.lights && physEngine.outputs.lights.brake === true && physEngine.outputs.lights.head === true)) {
+        f.push('vfRallyePhysikAusgabe schreibt physEngine.outputs.lights nicht');
+      }
+      vfRallyePhysikAusgabe(physEngine.state, 0, 0.6, 0, false);
+      if (physEngine.outputs.lights.brake !== false || physEngine.outputs.lights.head !== false) {
+        f.push('vfRallyePhysikAusgabe setzt lights nicht zurueck');
+      }
+      for (const rid of ['rally_quattro', 'rally_stratos', 'rally_impreza', 'rally_porsche911', 'rally_mini', 'rally_delta']) {
+        const raj = await (await fetch('img/autos/' + rid + '/auto.json', { cache: 'no-store' })).json();
+        const teile = raj.teile || [];
+        if (!teile.some((t) => t.rolle === 'scheinwerfer') || !teile.some((t) => t.rolle === 'ruecklicht')) {
+          f.push(rid + ': 3D Scheinwerfer/Ruecklichter fehlen');
+        }
+        if (!(raj.lichter && raj.lichter.front && raj.lichter.front.length >= 2 && raj.lichter.brems && raj.lichter.brems.length >= 1)) {
+          f.push(rid + ': lichter.front/brems unvollstaendig');
+        }
+      }
+
+      // 4. LibreCorsa Real-Car ACC-Physik vorhanden & PRESETS.omega unveraendert
+      if (!PRESETS || !PRESETS.librecorsa || !GRAN_WERTE || !GRAN_WERTE.librecorsa) f.push('LibreCorsa Preset/GRAN_WERTE fehlt');
+      const lcSim = new CarreraPhysicsEngine({ ...PRESETS.librecorsa, ...GRAN_WERTE.librecorsa });
+      for (let i = 0; i < 120; i++) lcSim.update({ steering: 0.0, throttle: 1, brake: 0, headlights: false }, 1 / 60);
+      const lcRealKmh = lcSim.state.speedKmh * TACHO_SCALE;
+      if (!(lcRealKmh > 60 && Number.isFinite(lcRealKmh))) f.push('LibreCorsa Real-Car beschleunigt nicht: ' + lcRealKmh);
+
+      // 5. Sigma-Drohne (rcdrohne_sigma): Modell, Mode 2, immer selbststabilisierend, kann nicht kopfueber
+      if (typeof VF_DROHNE_SIGMA === 'undefined' || !vfIstSigmaDrohne(VF_DROHNE_SIGMA) || !vfIstDrohne(VF_DROHNE_SIGMA) || !vfIstHeliId(VF_DROHNE_SIGMA)) {
+        f.push('Sigma Typkennung fehlt');
+      }
+      if (!VF_AUTO_KLASSEN.flug || VF_AUTO_KLASSEN.flug.autos.indexOf('rcdrohne_sigma') < 0) f.push('rcdrohne_sigma fehlt in VF_AUTO_KLASSEN.flug');
+      for (const fn of ['auto.json', 'auto.bin', 'cockpit.json', 'cockpit.bin', 'vorschau.webp', 'sigma_body.webp']) {
+        const rs = await fetch('img/autos/rcdrohne_sigma/' + fn, { method: 'HEAD', cache: 'no-store' });
+        if (!rs.ok) f.push('rcdrohne_sigma/' + fn + ' fehlt');
+      }
+      localStorage.setItem(VF_AUTO_STORE, VF_DROHNE_SIGMA);
+      localStorage.setItem(VF_FLUG_AUTO_STORE, VF_DROHNE_SIGMA);
+      if (typeof vfHubGyro === 'function') vfHubGyro = () => false; // selbst bei Gyro AUS muss Sigma selbststabilisieren!
+      VF.x = 0; VF.y = 0; VF.z = 0; VF.h = 0; VF.pitch = 0; VF.roll = 0; VF.hubLuft = false;
+      VF.flug = { vz: 0, vx: 0, vy: 0, rpm: 0, collective: 0, yawRate: 0, angPitch: 0, angRoll: 0 };
+      // Linker Stick hoch + rechts drehen (Mode 2) -> Abheben & Drehen
+      VF.hubTasten = { collHoch: true, yawRechts: true }; VF.stickL = null; VF.stick = null; VF.touchHeli = null;
+      for (let i = 0; i < 60; i++) vfHubPhysik(1 / 60);
+      if (!(VF.z > 2.0)) f.push('Sigma hebt mit linkem Stick nicht ab: z=' + VF.z);
+      if (!(VF.h > 25)) f.push('Sigma dreht mit linkem Stick nicht: h=' + VF.h);
+      // Rechter Stick Vollneigung vor + rechts (2 s lang) -> darf NIEMALS kopfueber gehen!
+      VF.hubTasten = { pitchVorn: true, rollRechts: true };
+      let minUpY = 1;
+      for (let i = 0; i < 120; i++) {
+        vfHubPhysik(1 / 60);
+        minUpY = Math.min(minUpY, Math.cos(VF.pitch || 0) * Math.cos(VF.roll || 0));
+      }
+      if (!(minUpY > 0.72) || Math.abs(VF.pitch) > 0.50 || Math.abs(VF.roll) > 0.50) {
+        f.push('Sigma kippt zu stark / kopfueber: p=' + VF.pitch.toFixed(2) + ' r=' + VF.roll.toFixed(2) + ' upY=' + minUpY.toFixed(2));
+      }
+      // Beide Sticks loslassen -> muss sich selbst stabilisieren & Hoehe halten
+      const zVorHalt = VF.z;
+      VF.hubTasten = {};
+      for (let i = 0; i < 90; i++) vfHubPhysik(1 / 60);
+      if (Math.abs(VF.pitch) > 0.04 || Math.abs(VF.roll) > 0.04) {
+        f.push('Sigma richtet sich nicht selbst auf: p=' + VF.pitch.toFixed(3) + ' r=' + VF.roll.toFixed(3));
+      }
+      if (Math.abs(VF.z - zVorHalt) > 15 || VF.z <= 0.5) {
+        f.push('Sigma Hoehenhalter instabil: z=' + VF.z.toFixed(2) + ' (vorher ' + zVorHalt.toFixed(2) + ')');
+      }
+    } catch (e) { f.push(String(e && e.stack || e).slice(0, 260)); }
+    finally {
+      if (merkGyro) vfHubGyro = merkGyro;
+      VF.x = alt.x; VF.y = alt.y; VF.z = alt.z; VF.h = alt.h; VF.pitch = alt.pitch; VF.roll = alt.roll;
+      VF.kamera = alt.kamera; VF.vr = alt.vr; VF.flug = alt.flug; VF.hubLuft = alt.hubLuft;
+      VF.stickL = alt.stickL; VF.stick = alt.stick; VF.touchHeli = alt.touchHeli; VF.hubTasten = alt.hubTasten;
+      VF.quadRpm = alt.quadRpm; VF.quadPh = alt.quadPh; VF.rp = alt.rp; VF.rallye = alt.rallye;
+      try {
+        if (alt.auto === null) localStorage.removeItem(VF_AUTO_STORE); else localStorage.setItem(VF_AUTO_STORE, alt.auto);
+        if (alt.flugAuto === null) localStorage.removeItem(VF_FLUG_AUTO_STORE); else localStorage.setItem(VF_FLUG_AUTO_STORE, alt.flugAuto);
+      } catch (e) {}
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Lackierungen, AAA-VR-Cockpits, LibreCorsa Real-Car, Rallye-Fixes & Sigma Mode-2/Anti-Flip ok' };
   });

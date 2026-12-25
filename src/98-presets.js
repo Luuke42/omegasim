@@ -321,8 +321,8 @@
         + 'zum großen Teil), leichtes Untersteuern am Limit und ein Reifenfenster: kalt rutschen die Reifen, warm '
         + 'greifen sie am besten. Das Heck kommt nur mit dem Schalter „Übersteuern“ (Vorgabe aus).',
     v: Object.assign({}, PRESETS.pro.v, { 'phys-mode': 'librecorsa',
-      'phys-steerresp': 3.2, 'setting-steer-calib': 2.6, 'setting-brake-steal': 0.8,
-      'phys-accel': 1.1, 'setting-brakepower': 1.7, 'setting-tyre-blankets': false, 'setting-pac-ueber': false }),
+      'setting-brakebias': 61, 'phys-steerresp': 3.2, 'setting-steer-calib': 2.5, 'setting-brake-steal': 0.85,
+      'phys-accel': 1.1, 'setting-brakepower': 1.75, 'setting-tyre-blankets': false, 'setting-pac-ueber': false }),
   };
   // ---- OMEGA (v1.0.36): Pro, EINGEFROREN -------------------------------------------------
   // BESTELLT: "'Omega'-Fahrgefuehlmodus ergaenzen: so wie das Pro, was so lange bitgleich
@@ -480,7 +480,7 @@
   // Korrektur nach 1.2.66: Gran Accelerato gehoert dazu - es ist Pro-Pacejka (Pro-Tabelle mit
   // Reifenmodell und echtem Reibkreis) plus Gierregelung, kein vereinfachtes Preset. v1.3.5: beide
   // Nachfolger (Gran Hybrismo 'gran', Assetto Carrera 'acc').
-  const PRESETS_BREMSSTEAL_LAST = ['pro', 'simplus', 'propacejka', 'gran', 'acc', 'gt3', 'f1', 'realgt3'];
+  const PRESETS_BREMSSTEAL_LAST = ['pro', 'simplus', 'propacejka', 'gran', 'acc', 'librecorsa', 'gt3', 'f1', 'realgt3'];
   function setzeBrakeStealLast() {
     if (typeof physEngine !== 'undefined' && physEngine.config) {
       physEngine.config.brakeStealLast = PRESETS_BREMSSTEAL_LAST.includes(presetAktiv()) ? 1 : 0;

@@ -348,6 +348,8 @@
  "cockpitAusblenden": [
   "HEADS1_s_1",
   "DRIVERS20_s_11",
-  "STEERINGWHS_s_2"
+  "STEERINGWHS_s_2",
+  "HANDLES_s_1",
+  "BODYSIDE001_s_5"
  ]
 }

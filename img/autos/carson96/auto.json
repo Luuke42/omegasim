@@ -776,5 +776,25 @@
   "vor": 0.97,
   "hoch": 1.03
  },
- "haubeLod": "haube"
+ "haubeLod": "haube",
+ "cockpitAusblenden": [
+  "PEDAL2_s_4",
+  "HANDLES_s_1",
+  "CLUSTER_s_1",
+  "CENTER_s_3",
+  "SPEAKERS_s_1",
+  "RADIO_s_0",
+  "KNOBS_s_1",
+  "FACE_s_5",
+  "LIGHTER_s_1",
+  "BEZEL2_s_1",
+  "BEZEL_s_0",
+  "PEDAL1_s_2",
+  "REST_s_0",
+  "PB_s_0",
+  "TS_s_1",
+  "SPSEATCS_s_17",
+  "COLUM_s_0",
+  "WISUNSHADEINT_s_1"
+ ]
 }

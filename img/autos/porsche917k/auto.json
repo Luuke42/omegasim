@@ -2674,31 +2674,31 @@
  "perf": "auto_perf",
  "vr_eye": [
   -0.28,
-  0.8,
+  0.785,
   0.02
  ],
  "spiegel3d": {
   "L": {
    "pos": [
-    1.118,
-    0.74,
-    0.58
+    0.575,
+    0.748,
+    0.29
    ],
    "yaw": 14.0
   },
   "R": {
    "pos": [
-    -0.552,
+    -0.575,
     0.748,
-    0.289
+    0.29
    ],
    "yaw": -14.0
   },
   "M": {
    "pos": [
     0.0,
-    1.21,
-    -1.978
+    0.98,
+    -2.06
    ],
    "yaw": 0.0
   }
@@ -2706,6 +2706,24 @@
  "cockpitFov": 66,
  "cockpitAusblenden": [
   "por_17_962c_87_cockpit_mirrorR_mirrorRight_",
-  "por_17_962c_87_cockpit_steering_wheel_plastic_"
+  "por_17_962c_87_cockpit_steering_wheel_plastic_",
+  "Object002",
+  "Object002_001",
+  "Object015",
+  "Object001",
+  "Object018",
+  "Object023",
+  "Box001",
+  "Sphere001",
+  "Sphere002",
+  "por_17_962c_87_cockpit_interior_metal_",
+  "por_17_962c_87_cockpit_interior_metal__001",
+  "por_17_962c_87_cockpit_interior_mottled_",
+  "por_17_962c_87_cockpit_interior_mottled__001",
+  "por_17_962c_87_cockpit_interior_plastic_",
+  "por_17_962c_87_cockpit_interior_plastic__001",
+  "por_17_962c_87_cockpit_interior_solid_",
+  "por_17_962c_87_cockpit_interior_leather_",
+  "por_17_962c_87_cockpit_seatR_metal_"
  ]
 }

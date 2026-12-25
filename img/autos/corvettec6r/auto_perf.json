@@ -714,5 +714,19 @@
    1.5213476813509689e-05,
    1.5259254737998596e-05
   ]
+ },
+ "livree": {
+  "paint": "tx_vehicle_exterior_mm_ext.webp",
+  "list": [
+   {
+    "id": "compuware",
+    "name": "Compuware #3",
+    "tex": "c6r_livree_compuware.webp",
+    "vorschau": "vorschau_compuware.webp",
+    "radTex": {
+     "tx_vehicle_exterior_mm_wheel.webp": "c6r_wheel_silber.webp"
+    }
+   }
+  ]
  }
 }

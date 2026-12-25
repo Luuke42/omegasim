@@ -129,7 +129,7 @@
     // Ausgabe auf den Schirm: v1.8.203 gerichtete FXAA-Kantenglaettung gegen "krizzelige" FBO-Kanten (WebGL1-FBO hat kein MSAA),
     // Lichthof, Spitzlichter ins Weisse, Vignette, kaum Rauschen und ohne Farbsaum.
     F.aus = vfFotoProg(gl, 'uniform sampler2D bild; uniform sampler2D hof; uniform float hofK; uniform vec2 px;'
-      + 'uniform float asp; uniform float zeit; uniform float korn; uniform float saum;'
+      + 'uniform float asp; uniform float zeit; uniform float korn; uniform float saum; uniform float msaaAn;'
       + 'float h12(vec2 q){ return fract(sin(dot(q, vec2(12.9898, 78.233))) * 43758.5453); }'
       + 'vec3 fxaa(vec2 uv){ vec3 lw = vec3(0.2126, 0.7152, 0.0722);'
       + ' vec3 cM = TX(bild, uv).rgb;'
@@ -145,7 +145,7 @@
       + ' vec3 cB = cA * 0.5 + 0.25 * (TX(bild, uv - dir * 0.5).rgb + TX(bild, uv + dir * 0.5).rgb);'
       + ' float lB = dot(cB, lw); return (lB < lMin || lB > lMax) ? cA : cB; }'
       + 'void main(){ vec2 d = vuv - 0.5; vec2 ca = d * saum;'
-      + ' vec3 c = saum > 1e-5 ? vec3(fxaa(vuv + ca).r, fxaa(vuv).g, fxaa(vuv - ca).b) : fxaa(vuv);'
+      + ' vec3 c = saum > 1e-5 ? vec3(fxaa(vuv + ca).r, fxaa(vuv).g, fxaa(vuv - ca).b) : (msaaAn > 0.5 ? TX(bild, vuv).rgb : fxaa(vuv));'
       + ' c += texture2D(hof, vuv).rgb * hofK;'
       // Spitzlicht wie ein Sensor: ueber 1 laeuft die Farbe ins Weisse, statt je Kanal hart abgeschnitten zu werden.
       + ' float m = max(max(c.r, c.g), c.b); if (m > 1.0) c = mix(c / m, vec3(1.0), clamp((m - 1.0) * 0.6, 0.0, 1.0));'
@@ -212,7 +212,7 @@
     const t = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, t);
     if (tiefe) gl.texImage2D(gl.TEXTURE_2D, 0, vfGlIst2(gl) ? gl.DEPTH_COMPONENT24 : gl.DEPTH_COMPONENT, w, h, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null);
-    else gl.texImage2D(gl.TEXTURE_2D, 0, (vfGlIst2(gl) && typ === gl.HALF_FLOAT) ? gl.RGBA16F : gl.RGBA, w, h, 0, gl.RGBA, typ || gl.UNSIGNED_BYTE, null);
+    else gl.texImage2D(gl.TEXTURE_2D, 0, vfGlIst2(gl) ? (typ === gl.HALF_FLOAT ? gl.RGBA16F : gl.RGBA8) : gl.RGBA, w, h, 0, gl.RGBA, typ || gl.UNSIGNED_BYTE, null);
     const f = tiefe ? gl.NEAREST : gl.LINEAR;
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, f);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, f);
@@ -229,6 +229,70 @@
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     if (!ok) throw new Error('Foto-Puffer unvollstaendig');
     return { fb, tex };
+  }
+  // WebGL 2 Hardware-MSAA fuer den Foto-Szenenpuffer (aktiv wenn TAA aus ist, z. B. Mobil-Ultra oder VF.taaAus,
+  // da TAA bei mehreren fahrenden Autos exakte objId_-Kanten im Alpha-Kanal braucht). Loest Farbe + Tiefe per blitFramebuffer in F.S auf.
+  function vfFotoMsaaFb(gl, w, h, typ) {
+    if (!vfGlIst2(gl)) return null;
+    const colorFmt = typ === gl.HALF_FLOAT ? gl.RGBA16F : gl.RGBA8;
+    const samples = vfGl2MsaaSamples(gl, colorFmt, vfHandy() ? 2 : 4);
+    if (samples < 2) return null;
+    let fb = null, cb = null, db = null;
+    try {
+      fb = gl.createFramebuffer();
+      cb = gl.createRenderbuffer();
+      db = gl.createRenderbuffer();
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+      gl.bindRenderbuffer(gl.RENDERBUFFER, cb);
+      gl.renderbufferStorageMultisample(gl.RENDERBUFFER, samples, colorFmt, w, h);
+      gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, cb);
+      gl.bindRenderbuffer(gl.RENDERBUFFER, db);
+      gl.renderbufferStorageMultisample(gl.RENDERBUFFER, samples, gl.DEPTH_COMPONENT24, w, h);
+      gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, db);
+      const ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+      gl.bindRenderbuffer(gl.RENDERBUFFER, null);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      if (!ok) { gl.deleteRenderbuffer(cb); gl.deleteRenderbuffer(db); gl.deleteFramebuffer(fb); return null; }
+      return { fb, cb, db, samples, colorFmt, ok: false };
+    } catch (e) {
+      try { gl.bindRenderbuffer(gl.RENDERBUFFER, null); gl.bindFramebuffer(gl.FRAMEBUFFER, null); } catch (e2) { /* egal */ }
+      try { if (cb) gl.deleteRenderbuffer(cb); if (db) gl.deleteRenderbuffer(db); if (fb) gl.deleteFramebuffer(fb); } catch (e2) { /* egal */ }
+      return null;
+    }
+  }
+  function vfFotoMsaaWeg(gl, F) {
+    if (!F || !F.Sm) return;
+    try {
+      if (F.Sm.cb) gl.deleteRenderbuffer(F.Sm.cb);
+      if (F.Sm.db) gl.deleteRenderbuffer(F.Sm.db);
+      if (F.Sm.fb) gl.deleteFramebuffer(F.Sm.fb);
+    } catch (e) { /* egal */ }
+    F.Sm = null;
+  }
+  function vfFotoResolve(gl, F) {
+    if (!F || !F.Sm || !F.S) return false;
+    const sc = gl.isEnabled(gl.SCISSOR_TEST);
+    if (sc) gl.disable(gl.SCISSOR_TEST);
+    gl.colorMask(true, true, true, true);
+    gl.depthMask(true);
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, F.Sm.fb);
+    gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, F.S.fb);
+    gl.blitFramebuffer(0, 0, F.W, F.H, 0, 0, F.W, F.H, gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT, gl.NEAREST);
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null);
+    gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
+    if (sc) gl.enable(gl.SCISSOR_TEST);
+    if (!F.Sm.ok) {
+      const err = gl.getError();
+      if (err !== gl.NO_ERROR) {
+        vfFotoMsaaWeg(gl, F);
+        F.msaaAus = true; F.msaa = false;
+        log('Virtuell: Foto-MSAA Rueckfall (' + err + ').', 'warn');
+        return false;
+      }
+      F.Sm.ok = true;
+    }
+    if (gl.__gl2Stats) gl.__gl2Stats.msaaResolves++;
+    return true;
   }
   // Ueberabtastung: kleine Schirme bis 1,5-fach, grosse nicht ueber ~5 Mio. Pixel.
   // Handy/Tablet (Touch): keine Ueberabtastung, Ultra rechnet dort schon mit bis zu 2-facher Aufloesung (vfMalen).
@@ -251,11 +315,13 @@
     if (!F) return null;
     // v2.0.8: mit Kantenglaettung (vfTaaAn) kleinere Szene, Verlauf in Ausgabegroesse (F.T); sonst der bisherige Faktor, nach Leistung kleiner.
     const taa = vfTaaAn(F), kT = taa ? vfAuflFaktor() * Math.min(1, Math.sqrt(VF_FOTO_PIXEL * 1.25 / Math.max(1, w * h))) : vfFotoFaktor(w, h, vfHandy()) * vfAuflFaktor(true);
-    if (F.w !== w || F.h !== h || F.kT !== kT) {
+    const msaa = !!(vfGlIst2(gl) && !F.msaaAus && !VF.fotoMsaaAus && (!taa || VF.fotoMsaa));
+    if (F.w !== w || F.h !== h || F.kT !== kT || F.msaa !== msaa) {
       const k = kT, max = gl.getParameter(gl.MAX_TEXTURE_SIZE) || 4096;
       const W = Math.min(max, Math.round(w * k)), H = Math.min(max, Math.round(h * k)), hw = Math.max(1, W >> 1), hh = Math.max(1, H >> 1);
       const qw = Math.max(1, W >> 2), qh = Math.max(1, H >> 2);
       const weg = () => {
+        vfFotoMsaaWeg(gl, F);
         [F.tz, F.S && F.S.tex, F.C && F.C.tex, F.A1 && F.A1.tex, F.A2 && F.A2.tex, F.R1 && F.R1.tex, F.R2 && F.R2.tex, F.H1 && F.H1.tex, F.H2 && F.H2.tex, F.V && F.V.tex].concat(F.T ? F.T.map((x) => x.tex) : []).forEach((x) => { if (x) gl.deleteTexture(x); });
         [F.S, F.C, F.A1, F.A2, F.R1, F.R2, F.H1, F.H2, F.V].concat(F.T || []).forEach((x) => { if (x) gl.deleteFramebuffer(x.fb); });
         F.tz = F.S = F.C = F.A1 = F.A2 = F.R1 = F.R2 = F.H1 = F.H2 = F.V = F.T = null;
@@ -263,6 +329,7 @@
       const baue = (typ) => {
         F.tz = vfFotoTex(gl, W, H, true);
         F.S = vfFotoFb(gl, vfFotoTex(gl, W, H, false, typ), F.tz);
+        F.Sm = msaa ? vfFotoMsaaFb(gl, W, H, typ) : null;
         F.C = vfFotoFb(gl, vfFotoTex(gl, W, H, false, typ));
         F.A1 = vfFotoFb(gl, vfFotoTex(gl, hw, hh)); F.A2 = vfFotoFb(gl, vfFotoTex(gl, hw, hh));
         F.R1 = vfFotoFb(gl, vfFotoTex(gl, qw, qh, false, typ)); F.R2 = vfFotoFb(gl, vfFotoTex(gl, qw, qh, false, typ));   // v1.8.12: Viertelaufloesung
@@ -278,7 +345,7 @@
           weg(); F.hdr = 0; VF.fotoOhneHdr = true; baue(0);
         }
       } catch (e) { VF.foto = null; VF.fotoKaputt = true; log('Virtuell: Fotolook aus (' + e.message + ').', 'info'); return null; }
-      F.w = w; F.h = h; F.kT = kT; F.W = W; F.H = H; F.hw = hw; F.hh = hh; F.qw = qw; F.qh = qh;
+      F.w = w; F.h = h; F.kT = kT; F.msaa = msaa; F.W = W; F.H = H; F.hw = hw; F.hh = hh; F.qw = qw; F.qh = qh;
     }
     return F;
   }
@@ -291,16 +358,27 @@
     gl.uniformMatrix4fv(M.m, false, M.f16);
     gl.uniform1i(M.tx, 0);
     gl.activeTexture(gl.TEXTURE0);
-    gl.enableVertexAttribArray(M.ap); gl.enableVertexAttribArray(M.auv);
+    const gl2M = vfGlIst2(gl), pidM = gl2M ? vfGl2ProgId(M.p) : 0;
+    if (!gl2M) { gl.enableVertexAttribArray(M.ap); gl.enableVertexAttribArray(M.auv); }
     const zeichne = (pu, tx, g, o1, o2) => {
       if (!pu || g <= 0) return;
       gl.polygonOffset(o1, o2);
       gl.uniform1f(M.g, g);
       gl.bindTexture(gl.TEXTURE_2D, tx);
-      gl.bindBuffer(gl.ARRAY_BUFFER, pu.b);
-      gl.vertexAttribPointer(M.ap, 3, gl.FLOAT, false, 32, 0);
-      gl.vertexAttribPointer(M.auv, 2, gl.FLOAT, false, 32, 12);
-      gl.drawArrays(gl.TRIANGLES, 0, pu.n);
+      if (gl2M) {
+        vfGl2VaoHolen(gl, pu, pidM, () => {
+          gl.bindBuffer(gl.ARRAY_BUFFER, pu.b);
+          gl.enableVertexAttribArray(M.ap); gl.vertexAttribPointer(M.ap, 3, gl.FLOAT, false, 32, 0);
+          gl.enableVertexAttribArray(M.auv); gl.vertexAttribPointer(M.auv, 2, gl.FLOAT, false, 32, 12);
+        });
+        gl.drawArrays(gl.TRIANGLES, 0, pu.n);
+        vfGl2VaoEnde(gl);
+      } else {
+        gl.bindBuffer(gl.ARRAY_BUFFER, pu.b);
+        gl.vertexAttribPointer(M.ap, 3, gl.FLOAT, false, 32, 0);
+        gl.vertexAttribPointer(M.auv, 2, gl.FLOAT, false, 32, 12);
+        gl.drawArrays(gl.TRIANGLES, 0, pu.n);
+      }
     };
     // v1.7.116: kein getParameter(DEPTH_FUNC) je Bild (synchrone GPU-Abfrage, kostete rund die Haelfte der Hauptthread-Zeit); die Szene zeichnet mit LESS.
     const war = { tiefe: gl.isEnabled(gl.DEPTH_TEST), blend: gl.isEnabled(gl.BLEND), func: gl.LESS };
@@ -318,7 +396,7 @@
     gl.disable(gl.POLYGON_OFFSET_FILL);
     gl.colorMask(true, true, true, true); gl.depthMask(true); gl.depthFunc(war.func);
     if (!war.tiefe) gl.disable(gl.DEPTH_TEST); if (war.blend) gl.enable(gl.BLEND);
-    gl.disableVertexAttribArray(M.ap); gl.disableVertexAttribArray(M.auv);
+    if (!gl2M) { gl.disableVertexAttribArray(M.ap); gl.disableVertexAttribArray(M.auv); }
   }
   function vfFotoZug(gl, F, P, ziel, w, h, tex, setze) {
     gl.bindFramebuffer(gl.FRAMEBUFFER, ziel ? ziel.fb : null);
@@ -407,6 +485,7 @@
       if (u.px) gl.uniform2f(u.px, 1 / Math.max(1, F.W), 1 / Math.max(1, F.H));
       gl.uniform1f(u.asp, w / Math.max(1, h)); gl.uniform1f(u.zeit, (performance.now() / 1000) % 100);
       gl.uniform1f(u.korn, 0.002); gl.uniform1f(u.saum, 0.0);
+      if (u.msaaAn) gl.uniform1f(u.msaaAn, F.Sm ? 1 : 0);
     });
     zurueck();
   }

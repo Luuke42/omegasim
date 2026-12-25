@@ -274,10 +274,18 @@
     gl.uniform3f(u.fwd, B.f[0], B.f[1], B.f[2]); gl.uniform3f(u.right, B.r[0], B.r[1], B.r[2]); gl.uniform3f(u.up, B.o[0], B.o[1], B.o[2]); gl.uniform2f(u.halb, B.hx, B.hy);
     if (u.ez) gl.uniform1f(u.ez, B.spaet ? 1 : 0);   // v2.0.14: nach dem Boden auf der Fernebene (vfU3HimmelSpaet, 60v-leichte-werkstoffe.js)
     if (B.spaet) { gl.enable(gl.DEPTH_TEST); gl.depthMask(false); gl.depthFunc(gl.LEQUAL); } else if (B.tiefe) { gl.enable(gl.DEPTH_TEST); gl.depthMask(false); } else gl.disable(gl.DEPTH_TEST);
-    gl.bindBuffer(gl.ARRAY_BUFFER, VF.himmel.b);
-    gl.enableVertexAttribArray(P.a.p); gl.vertexAttribPointer(P.a.p, 3, gl.FLOAT, false, 12, 0);
-    gl.drawArrays(gl.TRIANGLES, 0, VF.himmel.n);
-    gl.disableVertexAttribArray(P.a.p);
+    if (vfGl2VaoHolen(gl, VF.himmel, vfGl2ProgId(P.p), () => {
+      gl.bindBuffer(gl.ARRAY_BUFFER, VF.himmel.b);
+      gl.enableVertexAttribArray(P.a.p); gl.vertexAttribPointer(P.a.p, 3, gl.FLOAT, false, 12, 0);
+    })) {
+      gl.drawArrays(gl.TRIANGLES, 0, VF.himmel.n);
+      vfGl2VaoEnde(gl);
+    } else {
+      gl.bindBuffer(gl.ARRAY_BUFFER, VF.himmel.b);
+      gl.enableVertexAttribArray(P.a.p); gl.vertexAttribPointer(P.a.p, 3, gl.FLOAT, false, 12, 0);
+      gl.drawArrays(gl.TRIANGLES, 0, VF.himmel.n);
+      gl.disableVertexAttribArray(P.a.p);
+    }
     for (const e of [2, 1]) { gl.activeTexture(gl.TEXTURE0 + e); gl.bindTexture(gl.TEXTURE_2D, null); }
     gl.activeTexture(gl.TEXTURE0);
     gl.enable(gl.DEPTH_TEST); if (B.tiefe || B.spaet) gl.depthMask(true); if (B.spaet) gl.depthFunc(gl.LESS);

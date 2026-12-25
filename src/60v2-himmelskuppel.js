@@ -76,11 +76,22 @@
     if (B.spaet || B.tiefe) { gl.enable(gl.DEPTH_TEST); gl.depthMask(false); } else gl.disable(gl.DEPTH_TEST);
     if (cull) gl.disable(gl.CULL_FACE);
     gl.activeTexture(gl.TEXTURE0); gl.uniform1i(u.tx, 0);
-    gl.bindBuffer(gl.ARRAY_BUFFER, K.b);
-    gl.enableVertexAttribArray(P.a.d); gl.vertexAttribPointer(P.a.d, 3, gl.FLOAT, false, 20, 0); gl.enableVertexAttribArray(P.a.uv); gl.vertexAttribPointer(P.a.uv, 2, gl.FLOAT, false, 20, 12);
-    gl.bindTexture(gl.TEXTURE_2D, K.Z[0].t); gl.drawArrays(gl.TRIANGLES, K.unten[0], K.unten[1]);
-    gl.bindTexture(gl.TEXTURE_2D, K.Z[1].t); gl.drawArrays(gl.TRIANGLES, K.oben[0], K.oben[1]);
-    gl.disableVertexAttribArray(P.a.d); gl.disableVertexAttribArray(P.a.uv); gl.bindTexture(gl.TEXTURE_2D, null);
+    if (vfGl2VaoHolen(gl, K, vfGl2ProgId(P.p), () => {
+      gl.bindBuffer(gl.ARRAY_BUFFER, K.b);
+      gl.enableVertexAttribArray(P.a.d); gl.vertexAttribPointer(P.a.d, 3, gl.FLOAT, false, 20, 0);
+      gl.enableVertexAttribArray(P.a.uv); gl.vertexAttribPointer(P.a.uv, 2, gl.FLOAT, false, 20, 12);
+    })) {
+      gl.bindTexture(gl.TEXTURE_2D, K.Z[0].t); gl.drawArrays(gl.TRIANGLES, K.unten[0], K.unten[1]);
+      gl.bindTexture(gl.TEXTURE_2D, K.Z[1].t); gl.drawArrays(gl.TRIANGLES, K.oben[0], K.oben[1]);
+      vfGl2VaoEnde(gl);
+    } else {
+      gl.bindBuffer(gl.ARRAY_BUFFER, K.b);
+      gl.enableVertexAttribArray(P.a.d); gl.vertexAttribPointer(P.a.d, 3, gl.FLOAT, false, 20, 0); gl.enableVertexAttribArray(P.a.uv); gl.vertexAttribPointer(P.a.uv, 2, gl.FLOAT, false, 20, 12);
+      gl.bindTexture(gl.TEXTURE_2D, K.Z[0].t); gl.drawArrays(gl.TRIANGLES, K.unten[0], K.unten[1]);
+      gl.bindTexture(gl.TEXTURE_2D, K.Z[1].t); gl.drawArrays(gl.TRIANGLES, K.oben[0], K.oben[1]);
+      gl.disableVertexAttribArray(P.a.d); gl.disableVertexAttribArray(P.a.uv);
+    }
+    gl.bindTexture(gl.TEXTURE_2D, null);
     gl.enable(gl.DEPTH_TEST); gl.depthMask(true); if (cull) gl.enable(gl.CULL_FACE);
     return true;
   }

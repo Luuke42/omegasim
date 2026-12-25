@@ -416,14 +416,23 @@
     else gl.uniform3f(H.u.mass, VF_HIMMEL_BAUM_R, 1, 0);
     gl.uniform1f(H.u.fuss, ring ? VF_HIMMEL_RING_FUSS : 0.7);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, H.tx); gl.uniform1i(H.u.tx, 0);
-    gl.bindBuffer(gl.ARRAY_BUFFER, H.vbo);
-    gl.enableVertexAttribArray(H.ap); gl.vertexAttribPointer(H.ap, 3, gl.FLOAT, false, 20, 0);
-    gl.enableVertexAttribArray(H.auv); gl.vertexAttribPointer(H.auv, 2, gl.FLOAT, false, 20, 12);
     const cull = gl.isEnabled(gl.CULL_FACE); if (cull) gl.disable(gl.CULL_FACE);
     gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-    gl.drawArrays(gl.TRIANGLES, 0, H.n);
+    if (vfGl2VaoHolen(gl, H, vfGl2ProgId(H.p), () => {
+      gl.bindBuffer(gl.ARRAY_BUFFER, H.vbo);
+      gl.enableVertexAttribArray(H.ap); gl.vertexAttribPointer(H.ap, 3, gl.FLOAT, false, 20, 0);
+      gl.enableVertexAttribArray(H.auv); gl.vertexAttribPointer(H.auv, 2, gl.FLOAT, false, 20, 12);
+    })) {
+      gl.drawArrays(gl.TRIANGLES, 0, H.n);
+      vfGl2VaoEnde(gl);
+    } else {
+      gl.bindBuffer(gl.ARRAY_BUFFER, H.vbo);
+      gl.enableVertexAttribArray(H.ap); gl.vertexAttribPointer(H.ap, 3, gl.FLOAT, false, 20, 0);
+      gl.enableVertexAttribArray(H.auv); gl.vertexAttribPointer(H.auv, 2, gl.FLOAT, false, 20, 12);
+      gl.drawArrays(gl.TRIANGLES, 0, H.n);
+      gl.disableVertexAttribArray(H.ap); gl.disableVertexAttribArray(H.auv);
+    }
     gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); if (cull) gl.enable(gl.CULL_FACE);
-    gl.disableVertexAttribArray(H.ap); gl.disableVertexAttribArray(H.auv);
   }
   function vfHex(hex) {
     const h = String(hex || '#888888').replace('#', '');
@@ -647,7 +656,7 @@
   // in den Optionen. Ihre Stosskaesten haengen hinter denen der Deko (VF.autoMauerKasten merkt sie zum Entfernen).
   function vfAutoMauernSetzen(gl, tiles, seite) {
     if (VF.autoMauerKasten) { const weg = new Set(VF.autoMauerKasten); VF.dekoKasten = (VF.dekoKasten || []).filter((k) => !weg.has(k)); }
-    for (const pu of [VF.autoMauer, VF.autoMauerGitter]) if (pu && gl) { try { gl.deleteBuffer(pu.b); } catch (e) { /* egal */ } }
+    for (const pu of [VF.autoMauer, VF.autoMauerGitter]) if (pu && gl) { try { vfGl2VaoWeg(gl, pu); gl.deleteBuffer(pu.b); } catch (e) { /* egal */ } }
     VF.autoMauer = null; VF.autoMauerGitter = null; VF.autoMauerKasten = null;
     // v1.8.70: echte Strecke - Mauern, Leitplanken, Reifenstapel und Zaeune aus den Streckendaten (immer, unabhaengig von der
     // Option), mit Stosskaesten wie die automatischen Mauern.
@@ -676,7 +685,7 @@
   function vfRandUmschalten() {
     if (!VF.aktiv || !VF.gl || !VF.flaeche || !VF.pts || !VF.nrm || !VF.tiles) return;
     const gl = VF.gl, F = VF.flaeche;
-    try { if (F.rand && F.rand.b) gl.deleteBuffer(F.rand.b); } catch (e) { /* egal */ }
+    try { if (F.rand && F.rand.b) { vfGl2VaoWeg(gl, F.rand); gl.deleteBuffer(F.rand.b); } } catch (e) { /* egal */ }
     const b = vfBahnGeometrie(VF.pts, VF.nrm, VF.tiles, F.qual ? VF_AO_INNEN : 1);
     F.rand = vfPufferF(gl, b.rand);
     if (VF.ultra && F.qual && typeof vfUltraLichtBacken === 'function') {
@@ -688,7 +697,7 @@
     const gl = VF.gl, stil = vfBaumStil(), rasen = !!(VF.flaeche && VF.flaeche.art && VF.flaeche.art.art === 'rasen');
     const istTeppich = !!(VF.flaeche && VF.flaeche.art && VF.flaeche.art.id === 'teppich');
     // v1.7.116: alte Puffer freigeben (jedes Umschalten liess einen Baumpuffer bis zum Fahrtende liegen)
-    try { if (VF.baeume && VF.baeume.b) gl.deleteBuffer(VF.baeume.b); if (VF.weh && VF.weh.baeume && VF.weh.baeume.b) gl.deleteBuffer(VF.weh.baeume.b); } catch (e) {}
+    try { if (VF.baeume && VF.baeume.b) { vfGl2VaoWeg(gl, VF.baeume); gl.deleteBuffer(VF.baeume.b); } if (VF.weh && VF.weh.baeume && VF.weh.baeume.b) { vfGl2VaoWeg(gl, VF.weh.baeume); gl.deleteBuffer(VF.weh.baeume.b); } } catch (e) {}
     VF.baeume = null; VF.baumOrte = []; VF.kbaumSzene = []; VF.kbaumStil = stil;
     if (VF.weh) VF.weh.baeume = null;
     if (VF.u3N) { VF.u3N.baeume = null; if (VF.u3Karte) VF.u3Karte.nx = VF.u3Karte.wx = 1e9; }
@@ -2457,7 +2466,7 @@
     const F = VF.aktiv && VF.gl && VF.flaeche;
     if (!F || F.prog.einfach || !F.posterPts || vfHimmelStatt()) return;
     const alt = F.poster;   // v1.7.116: alten Puffer und Textur freigeben
-    try { if (alt && alt.puffer && alt.puffer.b) VF.gl.deleteBuffer(alt.puffer.b); if (alt && alt.tx) VF.gl.deleteTexture(alt.tx); } catch (e) {}
+    try { if (alt && alt.puffer && alt.puffer.b) { vfGl2VaoWeg(VF.gl, alt.puffer); VF.gl.deleteBuffer(alt.puffer.b); } if (alt && alt.tx) VF.gl.deleteTexture(alt.tx); } catch (e) {}
     F.poster = vfPosterBauen(VF.gl, F.posterPts, F.art, F.qual);
   }
   const VF_AUFLAGE_Y = -0.04;
@@ -2539,17 +2548,27 @@
     const z = vfTz(), st = vfAuflageStaerke(z);
     gl.uniform2f(P.u.st, st[0], st[1]);
     gl.uniform3f(P.u.sonne, z.sonne[0], z.sonne[1], z.sonne[2]);
-    gl.bindBuffer(gl.ARRAY_BUFFER, A.b);
-    gl.enableVertexAttribArray(P.ap); gl.enableVertexAttribArray(P.ac); gl.enableVertexAttribArray(P.aw);
-    gl.vertexAttribPointer(P.ap, 3, gl.FLOAT, false, 32, 0);
-    gl.vertexAttribPointer(P.ac, 4, gl.FLOAT, false, 32, 12);
-    gl.vertexAttribPointer(P.aw, 1, gl.FLOAT, false, 32, 28);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     const cull = gl.isEnabled(gl.CULL_FACE); if (cull) gl.disable(gl.CULL_FACE);
-    gl.drawArrays(gl.TRIANGLES, 0, A.n);
+    if (vfGl2VaoHolen(gl, A, vfGl2ProgId(P.p), () => {
+      gl.bindBuffer(gl.ARRAY_BUFFER, A.b);
+      gl.enableVertexAttribArray(P.ap); gl.vertexAttribPointer(P.ap, 3, gl.FLOAT, false, 32, 0);
+      gl.enableVertexAttribArray(P.ac); gl.vertexAttribPointer(P.ac, 4, gl.FLOAT, false, 32, 12);
+      gl.enableVertexAttribArray(P.aw); gl.vertexAttribPointer(P.aw, 1, gl.FLOAT, false, 32, 28);
+    })) {
+      gl.drawArrays(gl.TRIANGLES, 0, A.n);
+      vfGl2VaoEnde(gl);
+    } else {
+      gl.bindBuffer(gl.ARRAY_BUFFER, A.b);
+      gl.enableVertexAttribArray(P.ap); gl.enableVertexAttribArray(P.ac); gl.enableVertexAttribArray(P.aw);
+      gl.vertexAttribPointer(P.ap, 3, gl.FLOAT, false, 32, 0);
+      gl.vertexAttribPointer(P.ac, 4, gl.FLOAT, false, 32, 12);
+      gl.vertexAttribPointer(P.aw, 1, gl.FLOAT, false, 32, 28);
+      gl.drawArrays(gl.TRIANGLES, 0, A.n);
+      gl.disableVertexAttribArray(P.ap); gl.disableVertexAttribArray(P.ac); gl.disableVertexAttribArray(P.aw);
+    }
     if (cull) gl.enable(gl.CULL_FACE);
     gl.disable(gl.BLEND);
-    gl.disableVertexAttribArray(P.ap); gl.disableVertexAttribArray(P.ac); gl.disableVertexAttribArray(P.aw);
     gl.useProgram(F.prog.p);
   }
   // v1.7.81 BESTELLT: "For the grass version, please abandon the low-poly optics and go for model build visuals. The trees should
@@ -2863,18 +2882,30 @@
     gl.uniform1f(u.zeit, (performance.now() / 1000) % 1000);
     // Im Regen weht es staerker.
     gl.uniform1f(u.wind, 0);   // v1.7.81: Modellanlage im Zimmer - Grasbueschel und Baeume stehen still
-    gl.enableVertexAttribArray(P.ap); gl.enableVertexAttribArray(P.ac); gl.enableVertexAttribArray(P.ak);
+    const gl2 = vfGlIst2(gl), pidW = gl2 ? vfGl2ProgId(P.p) : 0;
+    if (!gl2) { gl.enableVertexAttribArray(P.ap); gl.enableVertexAttribArray(P.ac); gl.enableVertexAttribArray(P.ak); }
     const eb = vfFrustumEbenen(pv), auge = VF.augeJetzt;
     const baumFern2 = (VF.pts && VF.pts.length > 5000) ? 1650 * 1650 : 0;
     for (const pu of [W.baeume, W.gras]) {
       if (!pu || !pu.n || (pu === W.gras && (VF.umwPass || vfU3NaturDa()))) continue;
-      gl.bindBuffer(gl.ARRAY_BUFFER, pu.b);
-      gl.vertexAttribPointer(P.ap, 3, gl.FLOAT, false, 28, 0);
-      gl.vertexAttribPointer(P.ac, 3, gl.FLOAT, false, 28, 12);
-      gl.vertexAttribPointer(P.ak, 1, gl.FLOAT, false, 28, 24);
-      vfZeichneTeile(gl, pu, eb, pu === W.gras ? 280 * 280 : baumFern2, auge);
+      if (gl2) {
+        vfGl2VaoHolen(gl, pu, pidW, () => {
+          gl.bindBuffer(gl.ARRAY_BUFFER, pu.b);
+          gl.enableVertexAttribArray(P.ap); gl.vertexAttribPointer(P.ap, 3, gl.FLOAT, false, 28, 0);
+          gl.enableVertexAttribArray(P.ac); gl.vertexAttribPointer(P.ac, 3, gl.FLOAT, false, 28, 12);
+          gl.enableVertexAttribArray(P.ak); gl.vertexAttribPointer(P.ak, 1, gl.FLOAT, false, 28, 24);
+        });
+        vfZeichneTeile(gl, pu, eb, pu === W.gras ? 280 * 280 : baumFern2, auge);
+        vfGl2VaoEnde(gl);
+      } else {
+        gl.bindBuffer(gl.ARRAY_BUFFER, pu.b);
+        gl.vertexAttribPointer(P.ap, 3, gl.FLOAT, false, 28, 0);
+        gl.vertexAttribPointer(P.ac, 3, gl.FLOAT, false, 28, 12);
+        gl.vertexAttribPointer(P.ak, 1, gl.FLOAT, false, 28, 24);
+        vfZeichneTeile(gl, pu, eb, pu === W.gras ? 280 * 280 : baumFern2, auge);
+      }
     }
-    gl.disableVertexAttribArray(P.ap); gl.disableVertexAttribArray(P.ac); gl.disableVertexAttribArray(P.ak);
+    if (!gl2) { gl.disableVertexAttribArray(P.ap); gl.disableVertexAttribArray(P.ac); gl.disableVertexAttribArray(P.ak); }
     gl.useProgram(VF.prog);
   }
   // ---- v1.7.88: LOW-POLY-BAEUME (00amza, CC BY 4.0) ----
@@ -3155,7 +3186,7 @@
       dazu(o[5] || stil, [o[0], o[1], o[2] * Math.PI / 180, o[3], o[4] || 0, hB(o[0], o[1], o[5] || stil)]);
     });
     const weg = () => {
-      if (VF.kbaum) VF.kbaum.liste.forEach((L) => L.inst.forEach((I) => { if (I.b) gl.deleteBuffer(I.b); if (I.sichtB) gl.deleteBuffer(I.sichtB); }));
+      if (VF.kbaum) VF.kbaum.liste.forEach((L) => L.inst.forEach((I) => { vfGl2VaoWeg(gl, I); if (I.b) gl.deleteBuffer(I.b); if (I.sichtB) gl.deleteBuffer(I.sichtB); }));
       VF.kbaum = null;
     };
     const ids = Object.keys(quellen);
@@ -3208,7 +3239,9 @@
     gl.uniform1f(u.zeit, (performance.now() / 1000) % 3600);
     gl.activeTexture(gl.TEXTURE0); gl.uniform1i(u.tx, 0);
     const cull = gl.isEnabled(gl.CULL_FACE); if (cull) gl.disable(gl.CULL_FACE);
-    gl.enableVertexAttribArray(P.ap); gl.enableVertexAttribArray(P.an); gl.enableVertexAttribArray(P.auv);
+    const useVao = !!(vfGlIst2(gl) && ext && P.ai >= 0);
+    const pidK = useVao ? vfGl2ProgId(P.p) : 0;
+    if (!useVao) { gl.enableVertexAttribArray(P.ap); gl.enableVertexAttribArray(P.an); gl.enableVertexAttribArray(P.auv); }
     const sonne = vfSonne(), eb = vfFrustumEbenen(pv);
     const auge = VF.augeJetzt, fernMax = (VF.umwPass ? 920 : vfFern()) + 25, fern2 = fernMax * fernMax;
     gl.uniform2f(u.schR, sonne[0] / sonne[1], sonne[2] / sonne[1]);
@@ -3225,7 +3258,7 @@
     };
     K.liste.forEach((L) => {
       gl.uniform1f(u.wind, L.wind);
-      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, L.ibo);
+      if (!useVao) gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, L.ibo);
       // v1.8.220 (Leistung): viele Baum-Instanzen je Bild gegen den Sichtkegel filtern (spart ~75 % der Baum-Dreiecke).
       for (let v = 0; v < L.inst.length; v++) {
         const I = L.inst[v];
@@ -3261,41 +3294,64 @@
         }
       }
       let cTex = null, cEcke = -1;
-      const teile = () => L.teile.forEach((T) => {
-        const I = L.inst[T.variante];
-        if (!I || !I._nSicht || vfU3DruckTeil(T)) return;
-        if (I.n === 1 && T.box) {
-          if (!T._wbox || T._wboxX !== I.a[0] || T._wboxZ !== I.a[1] || T._wboxR !== I.a[2]) {
-            T._wbox = weltBox1(T.box, I.a, L.schatten); T._wboxX = I.a[0]; T._wboxZ = I.a[1]; T._wboxR = I.a[2];
+      const teile = () => {
+        if (useVao) gl.uniform1f(u.instAn, 1);
+        L.teile.forEach((T) => {
+          const I = L.inst[T.variante];
+          if (!I || !I._nSicht || vfU3DruckTeil(T)) return;
+          if (I.n === 1 && T.box) {
+            if (!T._wbox || T._wboxX !== I.a[0] || T._wboxZ !== I.a[1] || T._wboxR !== I.a[2]) {
+              T._wbox = weltBox1(T.box, I.a, L.schatten); T._wboxX = I.a[0]; T._wboxZ = I.a[1]; T._wboxR = I.a[2];
+            }
+            if (!vfBoxImFrustum(eb, T._wbox)) return;
           }
-          if (!vfBoxImFrustum(eb, T._wbox)) return;
-        }
-        const tx = L.tx[T.tex] || L.tx[0];
-        if (cTex !== tx) { gl.bindTexture(gl.TEXTURE_2D, tx); cTex = tx; }
-        const o = T.ecke0 * 32;
-        if (cEcke !== o) {
-          gl.bindBuffer(gl.ARRAY_BUFFER, L.vbo);
-          gl.vertexAttribPointer(P.ap, 3, gl.FLOAT, false, 32, o); gl.vertexAttribPointer(P.an, 3, gl.FLOAT, false, 32, o + 12); gl.vertexAttribPointer(P.auv, 2, gl.FLOAT, false, 32, o + 24);
-          cEcke = o;
-        }
-        if (ext && P.ai >= 0) {
-          gl.uniform1f(u.instAn, 1);
-          gl.bindBuffer(gl.ARRAY_BUFFER, I._buf);
-          gl.enableVertexAttribArray(P.ai); gl.vertexAttribPointer(P.ai, 4, gl.FLOAT, false, 20, 0);
-          ext.vertexAttribDivisorANGLE(P.ai, 1);
-          if (P.aih >= 0) { gl.enableVertexAttribArray(P.aih); gl.vertexAttribPointer(P.aih, 1, gl.FLOAT, false, 20, 16); ext.vertexAttribDivisorANGLE(P.aih, 1); }
-          ext.drawElementsInstancedANGLE(gl.TRIANGLES, T.indizes, gl.UNSIGNED_SHORT, T.index0 * 2, I._nSicht);
-          ext.vertexAttribDivisorANGLE(P.ai, 0); gl.disableVertexAttribArray(P.ai);
-          if (P.aih >= 0) { ext.vertexAttribDivisorANGLE(P.aih, 0); gl.disableVertexAttribArray(P.aih); }
-          cEcke = -1;
-        } else {
-          gl.uniform1f(u.instAn, 0);
-          if (P.ai >= 0) gl.vertexAttrib4f(P.ai, 0, 0, 0, 1);
-          if (P.aih >= 0) gl.vertexAttrib1f(P.aih, 0);
-          const A = I.a;
-          for (let k = 0; k < I.n; k++) { gl.uniform4f(u.einzeln, A[k * 5], A[k * 5 + 1], A[k * 5 + 2], A[k * 5 + 3]); gl.uniform1f(u.einzelnH, A[k * 5 + 4]); gl.drawElements(gl.TRIANGLES, T.indizes, gl.UNSIGNED_SHORT, T.index0 * 2); }
-        }
-      });
+          const tx = L.tx[T.tex] || L.tx[0];
+          if (cTex !== tx) { gl.bindTexture(gl.TEXTURE_2D, tx); cTex = tx; }
+          const o = T.ecke0 * 32;
+          if (useVao) {
+            const vKey = (pidK * 131072 + T.ecke0) * 2 + (I._buf === I.sichtB ? 1 : 0);
+            vfGl2VaoHolen(gl, I, vKey, () => {
+              gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, L.ibo);
+              gl.bindBuffer(gl.ARRAY_BUFFER, L.vbo);
+              gl.enableVertexAttribArray(P.ap); gl.vertexAttribPointer(P.ap, 3, gl.FLOAT, false, 32, o);
+              gl.enableVertexAttribArray(P.an); gl.vertexAttribPointer(P.an, 3, gl.FLOAT, false, 32, o + 12);
+              gl.enableVertexAttribArray(P.auv); gl.vertexAttribPointer(P.auv, 2, gl.FLOAT, false, 32, o + 24);
+              gl.bindBuffer(gl.ARRAY_BUFFER, I._buf);
+              gl.enableVertexAttribArray(P.ai); gl.vertexAttribPointer(P.ai, 4, gl.FLOAT, false, 20, 0);
+              ext.vertexAttribDivisorANGLE(P.ai, 1);
+              if (P.aih >= 0) {
+                gl.enableVertexAttribArray(P.aih); gl.vertexAttribPointer(P.aih, 1, gl.FLOAT, false, 20, 16);
+                ext.vertexAttribDivisorANGLE(P.aih, 1);
+              }
+            });
+            ext.drawElementsInstancedANGLE(gl.TRIANGLES, T.indizes, gl.UNSIGNED_SHORT, T.index0 * 2, I._nSicht);
+            return;
+          }
+          if (cEcke !== o) {
+            gl.bindBuffer(gl.ARRAY_BUFFER, L.vbo);
+            gl.vertexAttribPointer(P.ap, 3, gl.FLOAT, false, 32, o); gl.vertexAttribPointer(P.an, 3, gl.FLOAT, false, 32, o + 12); gl.vertexAttribPointer(P.auv, 2, gl.FLOAT, false, 32, o + 24);
+            cEcke = o;
+          }
+          if (ext && P.ai >= 0) {
+            gl.uniform1f(u.instAn, 1);
+            gl.bindBuffer(gl.ARRAY_BUFFER, I._buf);
+            gl.enableVertexAttribArray(P.ai); gl.vertexAttribPointer(P.ai, 4, gl.FLOAT, false, 20, 0);
+            ext.vertexAttribDivisorANGLE(P.ai, 1);
+            if (P.aih >= 0) { gl.enableVertexAttribArray(P.aih); gl.vertexAttribPointer(P.aih, 1, gl.FLOAT, false, 20, 16); ext.vertexAttribDivisorANGLE(P.aih, 1); }
+            ext.drawElementsInstancedANGLE(gl.TRIANGLES, T.indizes, gl.UNSIGNED_SHORT, T.index0 * 2, I._nSicht);
+            ext.vertexAttribDivisorANGLE(P.ai, 0); gl.disableVertexAttribArray(P.ai);
+            if (P.aih >= 0) { ext.vertexAttribDivisorANGLE(P.aih, 0); gl.disableVertexAttribArray(P.aih); }
+            cEcke = -1;
+          } else {
+            gl.uniform1f(u.instAn, 0);
+            if (P.ai >= 0) gl.vertexAttrib4f(P.ai, 0, 0, 0, 1);
+            if (P.aih >= 0) gl.vertexAttrib1f(P.aih, 0);
+            const A = I.a;
+            for (let k = 0; k < I.n; k++) { gl.uniform4f(u.einzeln, A[k * 5], A[k * 5 + 1], A[k * 5 + 2], A[k * 5 + 3]); gl.uniform1f(u.einzelnH, A[k * 5 + 4]); gl.drawElements(gl.TRIANGLES, T.indizes, gl.UNSIGNED_SHORT, T.index0 * 2); }
+          }
+        });
+        if (useVao) vfGl2VaoEnde(gl);
+      };
       gl.uniform1f(u.schatten, 0); teile();
       // v1.8.13: Bodenschatten (Modelle mit schatten: true, alle Grafikstufen): dieselben Dreiecke auf den Boden geklappt, nur
       // die der Sonne zugewandten (sonst zaehlt jede Flaeche doppelt), halbdurchsichtig, ohne Tiefe zu schreiben.
@@ -3309,7 +3365,7 @@
         gl.disable(gl.POLYGON_OFFSET_FILL); gl.depthMask(true); gl.disable(gl.BLEND); gl.uniform1f(u.schatten, 0);
       }
     });
-    gl.disableVertexAttribArray(P.ap); gl.disableVertexAttribArray(P.an); gl.disableVertexAttribArray(P.auv);
+    if (!useVao) { gl.disableVertexAttribArray(P.ap); gl.disableVertexAttribArray(P.an); gl.disableVertexAttribArray(P.auv); }
     if (cull) gl.enable(gl.CULL_FACE);
     gl.useProgram(VF.prog);
   }
@@ -3510,8 +3566,8 @@
       gl.activeTexture(gl.TEXTURE0);
       if (P.ultra) vfUltraFlaecheSetzen(gl, F, u);   // v1.7.116
     }
-    gl.enableVertexAttribArray(P.ap); gl.enableVertexAttribArray(P.ac);
-    if (P.auv >= 0) gl.enableVertexAttribArray(P.auv);
+    const gl2 = vfGlIst2(gl), pidF = gl2 ? vfGl2ProgId(P.p) : 0;
+    if (!gl2) { gl.enableVertexAttribArray(P.ap); gl.enableVertexAttribArray(P.ac); if (P.auv >= 0) gl.enableVertexAttribArray(P.auv); }
     const nmK = F.nm || {};
     const fg = typeof VF_FOTO_GLANZ !== 'undefined' ? VF_FOTO_GLANZ : { bahn: 0.74, rand: 0.64, boden: 1.45 };
     const schreibeMaske = !!(P.ultra && VF.zielFb && !VF.umwPass);
@@ -3528,11 +3584,22 @@
         }
       }
       gl.bindTexture(gl.TEXTURE_2D, tx);
-      gl.bindBuffer(gl.ARRAY_BUFFER, pu.b);
-      gl.vertexAttribPointer(P.ap, 3, gl.FLOAT, false, 32, 0);
-      if (P.auv >= 0) gl.vertexAttribPointer(P.auv, 2, gl.FLOAT, false, 32, 12);
-      gl.vertexAttribPointer(P.ac, 3, gl.FLOAT, false, 32, 20);
-      vfZeichneTeile(gl, pu, eb, 0, null);
+      if (gl2) {
+        vfGl2VaoHolen(gl, pu, pidF, () => {
+          gl.bindBuffer(gl.ARRAY_BUFFER, pu.b);
+          gl.enableVertexAttribArray(P.ap); gl.vertexAttribPointer(P.ap, 3, gl.FLOAT, false, 32, 0);
+          if (P.auv >= 0) { gl.enableVertexAttribArray(P.auv); gl.vertexAttribPointer(P.auv, 2, gl.FLOAT, false, 32, 12); }
+          gl.enableVertexAttribArray(P.ac); gl.vertexAttribPointer(P.ac, 3, gl.FLOAT, false, 32, 20);
+        });
+        vfZeichneTeile(gl, pu, eb, 0, null);
+        vfGl2VaoEnde(gl);
+      } else {
+        gl.bindBuffer(gl.ARRAY_BUFFER, pu.b);
+        gl.vertexAttribPointer(P.ap, 3, gl.FLOAT, false, 32, 0);
+        if (P.auv >= 0) gl.vertexAttribPointer(P.auv, 2, gl.FLOAT, false, 32, 12);
+        gl.vertexAttribPointer(P.ac, 3, gl.FLOAT, false, 32, 20);
+        vfZeichneTeile(gl, pu, eb, 0, null);
+      }
     };
     // Erst Fahrbahn und Randsteine (schreiben Tiefe), dann der Boden: seine Pixel unter der Bahn fallen
     // im Tiefentest weg, bevor sie gerechnet werden. Damit er nirgends durch die Bahn schimmert (auch
@@ -3571,8 +3638,7 @@
       // v1.7.81: Waldposter (senkrecht, schreiben Tiefe; die Wand dahinter faellt im Tiefentest weg). Ohne Lichtbild.
       if (F.poster && F.poster.tx) { if (P.ultra) { gl.uniform1f(u.lmAn, 0); gl.uniform1f(u.falten, 0); } zeichne(F.poster.puffer, F.poster.tx, 0, 0, null, 0); }
     }
-    gl.disableVertexAttribArray(P.ap); gl.disableVertexAttribArray(P.ac);
-    if (P.auv >= 0) gl.disableVertexAttribArray(P.auv);
+    if (!gl2) { gl.disableVertexAttribArray(P.ap); gl.disableVertexAttribArray(P.ac); if (P.auv >= 0) gl.disableVertexAttribArray(P.auv); }
     if (P.qual) { gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, null); gl.activeTexture(gl.TEXTURE0); }
     // v1.7.81: Auflage (ein Zeichenaufruf, alle Modi), wie der Boden hinter der Bahn und ohne Tiefe; in AR nicht.
     if (F.auflage && !VF.ar && !VF.marker) {
@@ -10058,7 +10124,7 @@
   function vfHubWrackEnde() {
     const W = VF.hubWrack;
     VF.hubWrack = null;
-    if (W && VF.gl) W.teile.forEach((T) => { try { if (T.pu) VF.gl.deleteBuffer(T.pu.b); } catch (e) { /* egal */ } });
+    if (W && VF.gl) W.teile.forEach((T) => { try { if (T.pu) { vfGl2VaoWeg(VF.gl, T.pu); VF.gl.deleteBuffer(T.pu.b); } } catch (e) { /* egal */ } });
     if (VF.aktiv && VF.pts) { vfZuruecksetzen(); if (W && W.flug) VF.flug = vfFlugStart(); }   // v1.8.13: Flugzeug wieder am Start
   }
   // Weltmatrix (spaltenweise) eines Wrackteils.
@@ -11821,16 +11887,27 @@
     gl.uniformMatrix4fv(L.m, false, L.pv);
     vfTzSetzen(gl, L);
     gl.uniform1f(L.alf, 1.0);
-    const ebSzene = vfFrustumEbenen(pv);
+    const ebSzene = vfFrustumEbenen(pv), gl2Sz = vfGlIst2(gl), pidSz = gl2Sz ? vfGl2ProgId(VF.prog) : 0;
     const zeichne = (pu, welt, maxD2) => {
       for (let i = 0; i < 16; i++) L.w16[i] = welt[i];
       gl.uniformMatrix4fv(L.w, false, L.w16);
-      gl.bindBuffer(gl.ARRAY_BUFFER, pu.b);
-      gl.enableVertexAttribArray(L.p); gl.enableVertexAttribArray(L.c);
-      gl.vertexAttribPointer(L.p, 3, gl.FLOAT, false, 24, 0);
-      gl.vertexAttribPointer(L.c, 3, gl.FLOAT, false, 24, 12);
-      if (welt === VF_EINS) vfZeichneTeile(gl, pu, ebSzene, maxD2 || 0, maxD2 ? auge : null);
-      else gl.drawArrays(gl.TRIANGLES, 0, pu.n);
+      if (gl2Sz) {
+        vfGl2VaoHolen(gl, pu, pidSz, () => {
+          gl.bindBuffer(gl.ARRAY_BUFFER, pu.b);
+          gl.enableVertexAttribArray(L.p); gl.vertexAttribPointer(L.p, 3, gl.FLOAT, false, 24, 0);
+          gl.enableVertexAttribArray(L.c); gl.vertexAttribPointer(L.c, 3, gl.FLOAT, false, 24, 12);
+        });
+        if (welt === VF_EINS) vfZeichneTeile(gl, pu, ebSzene, maxD2 || 0, maxD2 ? auge : null);
+        else gl.drawArrays(gl.TRIANGLES, 0, pu.n);
+        vfGl2VaoEnde(gl);
+      } else {
+        gl.bindBuffer(gl.ARRAY_BUFFER, pu.b);
+        gl.enableVertexAttribArray(L.p); gl.enableVertexAttribArray(L.c);
+        gl.vertexAttribPointer(L.p, 3, gl.FLOAT, false, 24, 0);
+        gl.vertexAttribPointer(L.c, 3, gl.FLOAT, false, 24, 12);
+        if (welt === VF_EINS) vfZeichneTeile(gl, pu, ebSzene, maxD2 || 0, maxD2 ? auge : null);
+        else gl.drawArrays(gl.TRIANGLES, 0, pu.n);
+      }
     };
     if (VF.boxStriche) {
       // v1.8.228 BESTELLT: "You removed the markings from the pitstop piece. Add them back in (virtual driving)" -
@@ -12104,17 +12181,19 @@
           gl.__fotoBlend = true;
           gl.blendFunc = (s, d) => (VF.zielFb && VF.flaeche && VF.flaeche.maskeDirekt) ? obfs(s, d, gl.ZERO, gl.ONE) : obf(s, d);
         }
-        VF.zielFb = F.S.fb; VF.fotoKam = null;
+        const szFb = (F.Sm && F.Sm.fb) || F.S.fb;
+        VF.zielFb = szFb; VF.fotoKam = null;
         // v2.0.8: lineares Licht im Halbfloat-Puffer (60o-kamera.js), Zeitmessung der Karte fuer die Aufloesung.
         vfAufloesung(gl, VF.dtRoh || 0); vfAuflMessen(gl, true);
         vfHdrZiel(gl, !!(F.hdr && F.ausL));
-        gl.bindFramebuffer(gl.FRAMEBUFFER, F.S.fb);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, szFb);
         gl.viewport(0, 0, F.W, F.H);
         if (VF.hdrZiel) gl.clearColor(vfVonBild(tzH[0]), vfVonBild(tzH[1]), vfVonBild(tzH[2]), 1); else gl.clearColor(tzH[0], tzH[1], tzH[2], 1);
         gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
         try {
           vfAnsichtMalen(gl, 0, F.W, F.H, true, true, false, true);
           if (VF.fotoKam && !(VF.flaeche && VF.flaeche.maskeDirekt)) vfFotoMaske(gl, F, VF.fotoKam.pv);
+          if (F.Sm) vfFotoResolve(gl, F);
           if (VF.fotoKam && VF.spbListe) vfPassZeit('spb', () => vfSpbVersuch(gl, VF.fotoKam, w, h, F.hdr && F.ausL ? F.hdr : 0, true)); else if (VF.spb) VF.spb.an = false;
         }
         finally { VF.zielFb = null; vfHdrZiel(gl, false); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); gl.colorMask(true, true, true, true); }
@@ -12161,9 +12240,6 @@
     if (!u3H) {
     gl.disable(gl.DEPTH_TEST);
     gl.useProgram(VF.himmelProg.p);
-    gl.bindBuffer(gl.ARRAY_BUFFER, VF.himmel.b);
-    gl.enableVertexAttribArray(VF.himmelProg.ap);
-    gl.vertexAttribPointer(VF.himmelProg.ap, 3, gl.FLOAT, false, 12, 0);
     // Kamera-Basis fuer die Weltraum-Blickrichtung (v1.3.124), als Zahlen statt Arrays je Bild.
     {
       const ob = k.oben || VF_OBEN;
@@ -12184,8 +12260,20 @@
       { const d = (VF.rallye && VF.rallye.fogCol) || VF.dunstF || vfTz().horizont; gl.uniform3f(VF.himmelProg.dunst, d[0], d[1], d[2]); }
       gl.uniform1f(VF.himmelProg.umwelt, 0);
     }
-    gl.drawArrays(gl.TRIANGLES, 0, VF.himmel.n);
-    gl.disableVertexAttribArray(VF.himmelProg.ap);
+    if (vfGl2VaoHolen(gl, VF.himmel, vfGl2ProgId(VF.himmelProg.p), () => {
+      gl.bindBuffer(gl.ARRAY_BUFFER, VF.himmel.b);
+      gl.enableVertexAttribArray(VF.himmelProg.ap);
+      gl.vertexAttribPointer(VF.himmelProg.ap, 3, gl.FLOAT, false, 12, 0);
+    })) {
+      gl.drawArrays(gl.TRIANGLES, 0, VF.himmel.n);
+      vfGl2VaoEnde(gl);
+    } else {
+      gl.bindBuffer(gl.ARRAY_BUFFER, VF.himmel.b);
+      gl.enableVertexAttribArray(VF.himmelProg.ap);
+      gl.vertexAttribPointer(VF.himmelProg.ap, 3, gl.FLOAT, false, 12, 0);
+      gl.drawArrays(gl.TRIANGLES, 0, VF.himmel.n);
+      gl.disableVertexAttribArray(VF.himmelProg.ap);
+    }
     gl.enable(gl.DEPTH_TEST);
     }
     const blick = vfBlick(k.auge, k.ziel, k.oben || VF_OBEN);

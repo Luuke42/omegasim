@@ -221,11 +221,19 @@
       + ' float gegen = max(dot(-V, SONNE), 0.0), fl = 1.0 - max(V.y, 0.0); gegen *= gegen * gegen; fl *= fl; fl *= fl; al = mix(al, vec3(al.g) * vec3(1.02, 1.0, 0.66), 0.34 * fl * (1.0 - er));'
       + ' float wFern = gel > 0.5 ? smoothstep(520.0, 2100.0, w) : 0.0;'
       + ' if (wFern > 0.002) { vec4 wf = texture2D(wies, P * 0.0014); vec3 krone = mix(' + M + ' * vec3(0.56, 0.72, 0.76), ' + M + ' * vec3(1.16, 1.14, 0.88), smoothstep(0.32, 0.72, wf.r * 0.65 + wf.g * 0.35)) * (0.68 + 0.55 * wf.a); al = mix(al, krone, wFern * 0.88); }'
-      + ' if (mass > 3.0 && mass < 10.0) { float mp = (1.0 - smoothstep(420.0, 560.0, abs(vw.x))) * (1.0 - smoothstep(135.0, 265.0, abs(vw.z - 25.0))); al *= 1.0 + mp * (0.045 * sin(vw.z * 0.145) + 0.04); }'
+      + ' if (mass > 3.0 && mass < 10.0) { float mp = (1.0 - smoothstep(420.0, 560.0, abs(vw.x))) * (1.0 - smoothstep(135.0, 265.0, abs(vw.z - 25.0))); al *= 1.0 + mp * (0.045 * sin(vw.z * 0.145) + 0.04);'
+      + '  float rAir = length(vw.xz), fLand = smoothstep(2100.0, 3900.0, rAir);'
+      + '  if (fLand > 0.002) { vec2 fr = vec2(vw.x * 0.00023 - vw.z * 0.00017, vw.x * 0.00017 + vw.z * 0.00023); vec4 lp = texture2D(wies, vw.xz * 0.00037), l2 = texture2D(wies, fr * 2.3);'
+      + '   vec3 wK = mix(' + M + ' * vec3(0.52, 0.70, 0.74), ' + M + ' * vec3(1.04, 1.10, 0.80), smoothstep(0.28, 0.72, l2.g)) * (0.60 + 0.68 * l2.a);'
+      + '   vec3 feld = mix(vec3(0.088, 0.128, 0.036) * (0.80 + 0.36 * l2.r), vec3(0.175, 0.148, 0.064) * (0.80 + 0.34 * lp.a), smoothstep(0.54, 0.78, l2.g * 0.65 + lp.r * 0.35));'
+      + '   float waldM = smoothstep(0.35, 0.58, lp.r * 0.55 + l2.g * 0.45 + smoothstep(6000.0, 18000.0, rAir) * 0.22);'
+      + '   al = mix(al, mix(feld, wK, waldM), fLand * 0.92); } }'
       + ' vec3 li = sonF * ((nl * so) * (0.96 + 0.26 * fl * (1.0 - wFern))) + himF * (k.g * ao) + sonF.g * 0.03;' + (nacht ? ' vec4 lk = lampenK(vw.xz); li += lk.rgb + KEGEL * (lk.a * 1.4);' : '')
       + ' vec3 c = al * li + al * vec3(1.25, 1.30, 0.50) * sonF * (gegen * so * 0.55 * (1.0 - wFern)) + himF * ((0.022 + 0.045 * nass) * fl * k.g);'
-      + ' if (gel < 0.5) c = mix(c, ' + M + ' * (sonF * 0.34 + himF * 0.54), mass > 1.5 ? smoothstep(2800.0, 4600.0, w) : smoothstep(700.0, 1500.0, w));'
-      + ' gl_FragColor = vec4(raus(dunst(c, -V, gel > 0.5 ? min(w, 3400.0) : (mass > 1.5 ? w : min(w, 2000.0)))), 1.0); }', K.kopf);
+      + ' if (gel < 0.5 && !(mass > 3.0 && mass < 10.0)) c = mix(c, ' + M + ' * (sonF * 0.34 + himF * 0.54), mass > 1.5 ? smoothstep(2800.0, 4600.0, w) : smoothstep(700.0, 1500.0, w));'
+      + ' if (mass > 3.0 && mass < 10.0) c = mix(c, ' + M + ' * (sonF * 0.34 + himF * 0.54), smoothstep(14000.0, 32000.0, w) * 0.85);'
+      + ' float wD = gel > 0.5 ? min(w, 3400.0) : ((mass > 3.0 && mass < 10.0) ? min(54000.0, w + pow(max(w - 11000.0, 0.0) / 26000.0, 2.0) * 24000.0) : (mass > 1.5 ? w : min(w, 2000.0)));'
+      + ' gl_FragColor = vec4(raus(dunst(c, -V, wD)), 1.0); }', K.kopf);
   }
   function vec3Text(v) { return 'vec3(' + v.map((x) => x.toFixed(4)).join(', ') + ')'; }
 

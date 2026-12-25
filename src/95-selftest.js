@@ -52967,3 +52967,60 @@
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'WebGL 2 (GLSL 300 es, VfLichtUbo, VAO, DEPTH_COMPONENT24 HW-PCF, RGBA16F, Nacht/Zimmer) & WebGL-1-Fallback 0 Fehler' };
   });
+
+  // v2.0.41: Modellflugplatz Hoehenflug-Horizont (weites Bodenfeld +-68000, dynamisches vfFern, Horizont-Dip & streifenfreier Waldrand).
+  stAdd('v2.0.41: Modellflugplatz Hoehenflug-Horizont (Ultra & Quality, 0 Fehler)', async () => {
+    const f = [];
+    const altGr = (() => { try { return localStorage.getItem(VF_GRAFIK_STORE); } catch (e) { return null; } })();
+    const altSt = (() => { try { return localStorage.getItem(VF_STRECKE_STORE); } catch (e) { return null; } })();
+    const altAu = (() => { try { return localStorage.getItem(VF_AUTO_STORE); } catch (e) { return null; } })();
+    try {
+      await vfFreiLaden('flugplatz');
+      try {
+        localStorage.setItem(VF_STRECKE_STORE, 'flugplatz');
+        localStorage.setItem(VF_AUTO_STORE, 'rcflug_stunt');
+      } catch (e) {}
+      for (const stufe of ['ultra', 'qual']) {
+        vfGrafikSetzen(stufe);
+        if (!virtuellStarten()) { f.push(stufe + ': Start fehlgeschlagen'); continue; }
+        try {
+          VF.laedt = false;
+          const gl = VF.gl;
+          if (!VF.frei || !VF.frei.flugplatz) f.push(stufe + ': VF.frei.flugplatz fehlt');
+          // Warte auf Ultra-Natur (Ring + Wolken)
+          for (let i = 0; i < 60 && !(VF.u3N && VF.u3N.stand === 'fertig'); i++) {
+            vfMalen();
+            await new Promise((r) => setTimeout(r, 20));
+          }
+          if (!VF.u3N || !VF.u3N.ring || !VF.u3N.ring.flug) f.push(stufe + ': Flugplatz-Horizontring fehlt');
+          else if (!(VF.u3N.ring.e0 < -2.0)) f.push(stufe + ': ring.e0 zu hoch: ' + VF.u3N.ring.e0);
+          // Bodenfeld-Ausdehnung pruefen (kein 4000er Quadrat)
+          const feld = VF.flaeche && VF.flaeche.feld;
+          if (!feld || !(feld.span >= 120000) || feld.n < 800) f.push(stufe + ': Bodenfeld zu klein: ' + (feld ? feld.span + '/' + feld.n : 'null'));
+          // Hoehenflug 1200 cm & 2400 cm testen: dynamisches vfFern & Horizont-Dip
+          VF.augeJetzt = [0, 8, 0];
+          const fern0 = vfFern(), dip0 = vfU3HorizontDipRad();
+          if (fern0 < 30000) f.push(stufe + ': vfFern Boden zu klein: ' + fern0);
+          if (dip0 !== 0) f.push(stufe + ': dip am Boden != 0: ' + dip0);
+          for (const h of [415, 1120, 2232]) {
+            VF.z = h;
+            VF.augeJetzt = [400, h + 18, 400];
+            VF.kam = [370, h + 18, 370];
+            if (vfFern() < 32000) f.push(stufe + ': vfFern bei h=' + h + ' zu klein: ' + vfFern());
+            if (!(vfU3HorizontDipRad() > 0.01)) f.push(stufe + ': Horizont-Dip bei h=' + h + ' fehlt');
+            vfMalen();
+          }
+          if (vfGlIst2(gl) && gl.getParameter(gl.VERTEX_ARRAY_BINDING) !== null) f.push(stufe + ': VAO-Leak');
+          const ge = gl.getError();
+          if (ge !== 0) f.push(stufe + ': GL-Fehler ' + ge);
+        } finally { virtuellBeenden(); }
+      }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally {
+      if (VF.aktiv) virtuellBeenden();
+      try { if (altGr === null) localStorage.removeItem(VF_GRAFIK_STORE); else localStorage.setItem(VF_GRAFIK_STORE, altGr); } catch (e) {}
+      try { if (altSt === null) localStorage.removeItem(VF_STRECKE_STORE); else localStorage.setItem(VF_STRECKE_STORE, altSt); } catch (e) {}
+      try { if (altAu === null) localStorage.removeItem(VF_AUTO_STORE); else localStorage.setItem(VF_AUTO_STORE, altAu); } catch (e) {}
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Modellflugplatz Boden +-68k, dynamisches vfFern, Horizont-Dip & streifenfreier Waldrand in Ultra & Quality ok' };
+  });

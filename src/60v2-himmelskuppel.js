@@ -8,7 +8,7 @@
   const VF_U3_KUPPEL = { spalten: 24, seiten: 48 };
   function vfU3RingDa(N) { return !!(N.ring && ((VF.frei && VF.frei.himmel === 'baeume') || VF.himmelRaum || VF.rallye)); }
   function vfU3KuppelProg(gl) {
-    return vfU3Prog(gl, 'attribute vec3 d; attribute vec2 uv; uniform vec3 right; uniform vec3 up; uniform vec3 fwd; uniform vec2 halb; varying vec2 v; void main(){ float w = dot(d, fwd); gl_Position = vec4(dot(d, right) * halb.x, dot(d, up) * halb.y, w * 0.999999, w); v = uv; }',
+    return vfU3Prog(gl, 'attribute vec3 d; attribute vec2 uv; uniform vec3 right; uniform vec3 up; uniform vec3 fwd; uniform vec2 halb; uniform float dip; varying vec2 v; void main(){ vec3 q = d; if (dip > 0.0) { q.y -= dip * smoothstep(0.45, 0.0, max(d.y, 0.0)); q = normalize(q); } float w = dot(q, fwd); gl_Position = vec4(dot(q, right) * halb.x, dot(q, up) * halb.y, w * 0.999999, w); v = uv; }',
       'varying vec2 v; uniform sampler2D tx; void main(){ gl_FragColor = vec4(texture2D(tx, v).rgb, 1.0); }');
   }
   // Halbkugel: Streifen (von senkrecht unten bis e1 Grad) und Kuppel (e1 bis 90 Grad). Je Ecke Richtung und Bildpunkt.
@@ -36,7 +36,7 @@
   // Spalten a bis b (Anteile der Breite) beider Bilder mit dem Licht von jetzt rechnen.
   function vfU3KuppelRechnen(gl, N, K, a, b) {
     const P = N.P.kuppelB || (N.P.kuppelB = vfU3HimmelProg(gl, true)), u = P.u, war = [gl.isEnabled(gl.DEPTH_TEST), gl.isEnabled(gl.CULL_FACE), gl.isEnabled(gl.BLEND)];
-    gl.useProgram(P.p); vfU3HimmelSetzen(gl, N, u, false);
+    gl.useProgram(P.p); vfU3HimmelSetzen(gl, N, u, false, true);
     gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND);
     gl.bindBuffer(gl.ARRAY_BUFFER, VF.himmel.b); gl.enableVertexAttribArray(P.a.p); gl.vertexAttribPointer(P.a.p, 3, gl.FLOAT, false, 12, 0);
     const teil = a > 0 || b < 1; if (teil) gl.enable(gl.SCISSOR_TEST);
@@ -72,6 +72,7 @@
     const P = K.P, u = P.u, cull = gl.isEnabled(gl.CULL_FACE);
     gl.useProgram(P.p);
     gl.uniform3f(u.fwd, B.f[0], B.f[1], B.f[2]); gl.uniform3f(u.right, B.r[0], B.r[1], B.r[2]); gl.uniform3f(u.up, B.o[0], B.o[1], B.o[2]); gl.uniform2f(u.halb, 1 / B.hx, 1 / B.hy);
+    if (u.dip) gl.uniform1f(u.dip, Math.sin(vfU3HorizontDipRad()));
     if (B.spaet || B.tiefe) { gl.enable(gl.DEPTH_TEST); gl.depthMask(false); } else gl.disable(gl.DEPTH_TEST);
     if (cull) gl.disable(gl.CULL_FACE);
     gl.activeTexture(gl.TEXTURE0); gl.uniform1i(u.tx, 0);

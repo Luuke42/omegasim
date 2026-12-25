@@ -442,11 +442,22 @@
       + '  vec3 krone = mix(fichte, buche, smoothstep(0.32, 0.72, n1 * 0.65 + n2 * 0.35)) * (0.64 + 0.62 * n3);'
       + '  al = mix(al, krone, wFern * 0.88); }'
       + ' if (gel > 0.5 && k.g < 0.94) { float sch = smoothstep(0.94, 0.38, k.g); al = mix(al, al * vec3(0.72, 0.76, 0.66), sch * 0.45); }'
-      // v2.0.38: Auf dem Modellflugplatz (mass ~ 4.8) dezente gemaehte Maehstreifen rund um die Startbahn + weicher Uebergang in Naturwiese & weite Waelder.
-      + ' if (mass > 3.0 && mass < 10.0) { float mp = (1.0 - smoothstep(420.0, 560.0, abs(vw.x))) * (1.0 - smoothstep(135.0, 265.0, abs(vw.z - 25.0))); float stM = sin(vw.z * 0.145); al *= 1.0 + mp * (0.048 * stM + 0.045); al = mix(al, al * vec3(0.95, 1.04, 0.90), mp * 0.32); }'
+      // v2.0.38 / v2.0.41: Auf dem Modellflugplatz (mass ~ 4.8) gemaehte Maehstreifen rund um die Startbahn + weite europaeische Kulturlandschaft
+      // (strukturierte Waelder, Wiesen & Felder bis zum fernen Horizont, ohne Kachel-Muster und mit physikalischem Luftperspektiven-Dunst).
+      + ' if (mass > 3.0 && mass < 10.0) { float mp = (1.0 - smoothstep(420.0, 560.0, abs(vw.x))) * (1.0 - smoothstep(135.0, 265.0, abs(vw.z - 25.0))); float stM = sin(vw.z * 0.145); al *= 1.0 + mp * (0.048 * stM + 0.045); al = mix(al, al * vec3(0.95, 1.04, 0.90), mp * 0.32);'
+      + '  float rAir = length(vw.xz), fLand = smoothstep(2100.0, 3900.0, rAir);'
+      + '  if (fLand > 0.002) { vec2 fp = vw.xz * 0.00037, fr = vec2(vw.x * 0.00023 - vw.z * 0.00017, vw.x * 0.00017 + vw.z * 0.00023);'
+      + '   float p1 = texture2D(rausch, fp).r, p2 = texture2D(rausch, fr * 2.3).g, p3 = texture2D(rausch, vw.xz * 0.0041 + fr * 0.7).b, p4 = texture2D(rausch, R * 0.0029).r;'
+      + '   vec3 fichte = WALD * vec3(0.52, 0.70, 0.74), buche = WALD * vec3(1.04, 1.10, 0.80), wK = mix(fichte, buche, smoothstep(0.28, 0.72, p2)) * (0.58 + 0.72 * p3);'
+      + '   vec3 wieseF = vec3(0.088, 0.128, 0.036) * (0.78 + 0.38 * p4), ackerF = vec3(0.175, 0.148, 0.064) * (0.80 + 0.34 * p3);'
+      + '   vec3 feld = mix(wieseF, ackerF, smoothstep(0.54, 0.78, p2 * 0.65 + p4 * 0.35));'
+      + '   float waldM = smoothstep(0.35, 0.58, p1 * 0.55 + p2 * 0.45 + smoothstep(6000.0, 18000.0, rAir) * 0.22);'
+      + '   al = mix(al, mix(feld, wK, waldM), fLand * 0.92); } }'
       + ' vec3 c = al * (sonF * (nl * so) * (0.96 + 0.26 * fl * (1.0 - wFern)) + himF * (k.g * ao) + sonF.g * 0.03 + lDif + strahl(vw, N, 0.45)) + al * vec3(1.25, 1.30, 0.50) * sonF * (gegen * so * 0.55 * (1.0 - wFern)) + himF * ((0.022 + 0.045 * nass) * fl * k.g);'
-      + ' if (gel < 0.5) c = mix(c, WALD * (sonF * 0.34 + himF * 0.54), mass > 1.5 ? smoothstep(2800.0, 4600.0, w) : smoothstep(700.0, 1500.0, w));'
-      + ' gl_FragColor = vec4(raus(dunst(c, -V, gel > 0.5 ? min(w, 3400.0) : (mass > 1.5 ? w : min(w, 2000.0)))), 1.0); }', K.kopf);
+      + ' if (gel < 0.5 && !(mass > 3.0 && mass < 10.0)) c = mix(c, WALD * (sonF * 0.34 + himF * 0.54), mass > 1.5 ? smoothstep(2800.0, 4600.0, w) : smoothstep(700.0, 1500.0, w));'
+      + ' if (mass > 3.0 && mass < 10.0) c = mix(c, WALD * (sonF * 0.34 + himF * 0.54), smoothstep(14000.0, 32000.0, w) * 0.85);'
+      + ' float wD = gel > 0.5 ? min(w, 3400.0) : ((mass > 3.0 && mass < 10.0) ? min(54000.0, w + pow(max(w - 11000.0, 0.0) / 26000.0, 2.0) * 24000.0) : (mass > 1.5 ? w : min(w, 2000.0)));'
+      + ' gl_FragColor = vec4(raus(dunst(c, -V, wD)), 1.0); }', K.kopf);
   }
   // Farben des Rasens je Boden (linear): satt und trocken; erde = Anteil offener Erde.
   const VF_U3_RASEN = {
@@ -528,12 +539,22 @@
     return vfPufferF(gl, a);
   }
   // Wiese einer gebauten Strecke: ein Feld aus grossen Vierecken bis zum Dunst (Farbe und Halme rechnet der Shader aus dem Ort).
+  // v2.0.41: Auf dem Modellflugplatz erstreckt sich das Gitter bis +-68000 Einheiten (immer jenseits zFar auch diagonal in 25 m Hoehe).
   function vfU3Feldboden(gl, pts) {
-    const a = [], y = -0.05, W = 4000; let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9;
+    const a = [], y = -0.05, istFlug = !!(VF.frei && VF.frei.flugplatz);
+    let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9;
     for (const p of pts) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); z0 = Math.min(z0, p.y); z1 = Math.max(z1, p.y); }
-    const X = [x0 - W, x0 - 700, x0 - 150, (x0 + x1) / 2, x1 + 150, x1 + 700, x1 + W], Z = [z0 - W, z0 - 700, z0 - 150, (z0 + z1) / 2, z1 + 150, z1 + 700, z1 + W];
-    for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) vfViereck(a, [X[i], y, Z[j], 0, 0], [X[i + 1], y, Z[j], 0, 0], [X[i + 1], y, Z[j + 1], 0, 0], [X[i], y, Z[j + 1], 0, 0], [1, 1, 1]);
-    return vfPufferF(gl, a);
+    const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
+    const X = istFlug
+      ? [cx - 68000, cx - 34000, cx - 14000, cx - 5000, cx - 1600, cx - 450, cx, cx + 450, cx + 1600, cx + 5000, cx + 14000, cx + 34000, cx + 68000]
+      : [x0 - 4000, x0 - 700, x0 - 150, cx, x1 + 150, x1 + 700, x1 + 4000];
+    const Z = istFlug
+      ? [cz - 68000, cz - 34000, cz - 14000, cz - 5000, cz - 1600, cz - 450, cz, cz + 450, cz + 1600, cz + 5000, cz + 14000, cz + 34000, cz + 68000]
+      : [z0 - 4000, z0 - 700, z0 - 150, cz, z1 + 150, z1 + 700, z1 + 4000];
+    for (let i = 0; i + 1 < X.length; i++) for (let j = 0; j + 1 < Z.length; j++) vfViereck(a, [X[i], y, Z[j], 0, 0], [X[i + 1], y, Z[j], 0, 0], [X[i + 1], y, Z[j + 1], 0, 0], [X[i], y, Z[j + 1], 0, 0], [1, 1, 1]);
+    const pu = vfPufferF(gl, a);
+    pu.span = Math.min(X[X.length - 1] - X[0], Z[Z.length - 1] - Z[0]);
+    return pu;
   }
   function vfU3Attribute(gl, P, pu) {
     gl.bindBuffer(gl.ARRAY_BUFFER, pu.b);

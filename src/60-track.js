@@ -99,14 +99,25 @@
                       PIT: 0x100, ENGE: 0x101 };
 
   // Was das Auto meldet, ist nicht immer, was die Karte fuehrt. EINE Stelle dafuer.
+  // v2.0.43: Carrera Hybrid Boxengasse per Code-Sonde gemessen: 0x0e (Einfahrt / Spur) und 0x0f (Haltebereich / Bucht),
+  // gefolgt von 0x02 (Gerade) bei der Ausfahrt. CODE_PIT (0x07) bleibt fuer Altbestand gueltig.
   const CODE_PIT = 0x07;
+  const CODE_BOX_EIN = 0x0e;
+  const CODE_BOX_BUCHT = 0x0f;
   const CODE_ENGE = 0x0a;
+
+  function isCarreraBoxCode(c) { return c === CODE_BOX_EIN || c === CODE_BOX_BUCHT; }
+  function isBoxCode(c) { return c === CODE_PIT || isCarreraBoxCode(c); }
+  function trackHatBoxengasse(tiles) {
+    const t = tiles || (typeof currentTrackTiles !== 'undefined' ? currentTrackTiles : null);
+    return !!(Array.isArray(t) && t.some((x) => x && x.type === TILE_TYPE.PIT));
+  }
 
   function codeZuTyp(code) {
     if (code === undefined || code === null) return code;
     // Start/Ziel haengt an der Leseart - siehe isStartCode().
     if (isStartCode(code)) return TILE_TYPE.START;
-    if (code === CODE_PIT) return TILE_TYPE.PIT;
+    if (isBoxCode(code)) return TILE_TYPE.PIT;
     // NUR AUF DER SCHIENE. Im Ausdruck-Modus IST 0x0a der Startcode, und der ist schon
     // oben abgefangen - diese Zeile kann dort also gar nicht greifen. Sie steht trotzdem
     // mit Bedingung da, weil eine Uebersetzung, die den Modus nicht nennt, die naechste
@@ -209,6 +220,9 @@
     [TILE_TYPE.CURVE_RIGHT]: 'Rechtskurve',
     [TILE_TYPE.CURVE_LEFT]: 'Linkskurve',
     [TILE_TYPE.PIT]: 'Boxengasse',
+    [CODE_PIT]: 'Boxengasse',
+    [CODE_BOX_EIN]: 'Boxengasse (Einfahrt)',
+    [CODE_BOX_BUCHT]: 'Boxengasse',
     [TILE_TYPE.HAIRPIN]: 'Haarnadel rechts',
     [TILE_TYPE.HAIRPIN_LEFT]: 'Haarnadel links',
     [TILE_TYPE.WEIT_LEFT]: 'Weite Kurve links',
@@ -6960,6 +6974,7 @@
   const CODE_NAMES = { 0x00: 'kein Muster', 0x01: 'Start/Ziel', 0x02: 'Gerade',
                        0x03: 'Kurve links', 0x04: 'Kurve rechts',
                        0x05: 'Haarnadel links', 0x06: 'Haarnadel rechts',
+                       0x07: 'Boxengasse', 0x0e: 'Boxengasse (Einfahrt)', 0x0f: 'Boxengasse',
                        0xff: 'keine Lesung' };
   let cmOn = false, cmCounts = {}, cmTotal = 0, cmPaint = 0, cmLastCar = null;
 

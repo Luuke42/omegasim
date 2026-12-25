@@ -2618,10 +2618,11 @@
     ['ghost-w-recovery-lenk', 'rueckwegLenkung'],
     ['ghost-staffel', 'staffelStart'],
     ['ghost-paar-kurve', 'paarKurve'],
-    // Die zwei Boxenstopp-Schalter. Sie gehoeren in dieselbe Liste, weil sie dieselbe Form
+    // Die Boxenstopp-Schalter. Sie gehoeren in dieselbe Liste, weil sie dieselbe Form
     // haben - Kaestchen an, Feld true - und nicht, weil sie mit der Wuerze zu tun haetten.
     ['ghost-pit', 'pitAn'],
     ['ghost-pit-free', 'pitFrei'],
+    ['ghost-pit-boxengasse', 'pitBoxengasse'],
   ];
   for (const [id, feld] of WUERZE_SCHALTER) {
     const el = $(id);

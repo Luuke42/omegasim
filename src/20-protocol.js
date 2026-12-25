@@ -282,6 +282,11 @@
     // v1.0.28: unter Autopilot auch ohne Akku-Ausgleich - den haben die NPCs nicht, und er nimmt
     // bei vollem Akku Gas weg (GEMELDET: "bei gelber Flagge ist mein Auto langsamer als der NPC").
     if (!apFaehrt) throttle *= batteryCompensationScale();
+    // v2.0.43: Nach Ausfahrt aus der Carrera Hybrid Boxengasse (Mitlenken-Modus) den Firmware-Schub sanft deckeln.
+    if (throttle > 0 && !apFaehrt && typeof pitBoxExitThrottleDeckel === 'function') {
+      const bxDeckel = pitBoxExitThrottleDeckel();
+      if (bxDeckel < 1) throttle = Math.min(throttle, bxDeckel);
+    }
     // NUR den Verbrauch zaehlen. Die Drosselung sitzt in physicsStep(), also vor der
     // Physik - sonst zeigt der Tacho die Simulation und das Auto bekommt weniger.
     fuelTankTick(throttle);
@@ -581,7 +586,8 @@
       let steer = (physicsEnabled || physApLenkt) ? physOutSteer : steerX;
       // v0.10.5: der Rohmodus heisst jetzt RC und laeuft durch rcGas() (Auslaufen, Bremse,
       // Rueckwaerts nach zweitem Druck). Drift gibt es nicht mehr.
-      let throttle = physJetzt ? physOutThrottle : rcGas(throttleY);
+      let throttle = physJetzt ? physOutThrottle : rcGas(pitThrottleLock && throttleY > 0 ? 0 : throttleY);
+      if (pitThrottleLock && throttle > 0) throttle = 0;
       // v1.3.132: Ampel rot auch im RC-Modus - physicsStep() kehrt dort vor der Sperre zurueck.
       if (!physJetzt) { try { if (fruehstartGasPruefen(1, throttleY)) throttle = 0; } catch (e) { /* beim Laden */ } }
       if (driftModus) steer = driftGegenlenken(steer);

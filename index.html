@@ -6653,7 +6653,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">2.0.42</span></span>
+        <span class="foot-ver">v<span id="app-version">2.0.43</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -12741,6 +12741,11 @@
           <small><b>&Uuml;berall halten</b> ist die Vorgabe: ein angeforderter Boxenstopp
           wird durch Anhalten bedient, egal wo. Braucht keinen Ausdruck und keine
           Schiene.<br>
+          <b>Carrera Hybrid Boxengasse (0x0E / 0x0F)</b>: der Stopp klappt ausschlie&szlig;lich
+          in der physischen Carrera-Hybrid-Boxengasse (Code 0x0E Einfahrt, 0x0F Bucht). Ist eine
+          Boxengasse im Streckenlayout eingebaut, gilt diese Regel automatisch. Im Mitlenken-Modus
+          (Fahrhilfe Querlage/Voll) l&ouml;st der Boxenstopp beim Einfahren und Halten automatisch
+          aus, und beim Herausfahren d&auml;mpft eine sanfte Rampe den Firmware-Geschwindigkeitsschub.<br>
           <b>Neben der Strecke</b>: der Stopp wird von Hand angefordert und beginnt erst,
           wenn das Auto neben der Bahn steht (Byte&nbsp;12&nbsp;=&nbsp;0x00). Der Knopf sagt
           also, DASS ein Stopp kommt, die Bahnkante sagt, WO er anf&auml;ngt. Nur auf der
@@ -12753,6 +12758,7 @@
           Anhalten in dieser Zeit startet den Service.</small></div>
         <select id="pit-trigger">
           <option value="anywhere" selected>&Uuml;berall halten</option>
+          <option value="boxengasse">Carrera Hybrid Boxengasse (0x0E / 0x0F)</option>
           <option value="offtrack">Neben der Strecke (von Hand, Start erst abseits)</option>
           <option value="double">Doppelter Start-Ausdruck (experimentell)</option>
         </select></div>
@@ -14726,6 +14732,12 @@
           sieht nach einem Fehler aus &ndash; deshalb getrennt abschaltbar. Im Rennen und in
           der Rennsimulation gilt der Schalter dar&uuml;ber.</small></div>
         <label class="tgl"><input type="checkbox" id="ghost-pit-free" checked><span></span></label></div>
+      <div class="opt-row"><div class="opt-label">NPC: Carrera Hybrid Boxengasse nutzen <span class="wip-tag">WIP</span>
+          <small>An (Vorgabe): sobald eine Carrera Hybrid Boxengasse im Streckenlayout eingebaut
+          oder als Boxen-Option gew&auml;hlt ist, fahren NPCs automatisch hinein (0x0E / 0x0F)
+          und halten dort ihre exakte Standzeit ein. Aus: NPCs weichen auf den unten gew&auml;hlten
+          Tankort aus; komplett abschalten lassen sich NPC-Boxenstopps &uuml;ber den Schalter ganz oben.</small></div>
+        <label class="tgl"><input type="checkbox" id="ghost-pit-boxengasse" checked><span></span></label></div>
       <div class="opt-head">Tank und Reifen</div>
       <!-- v1.8.105 BESTELLT: "Default should be that NPC fuel and tyres is depleted at approximately the speed of player
            cars' fuel, so that the cars go for a pit stop in time or slow down when the box is blocked and they are out of
@@ -14746,14 +14758,30 @@
           <option value="mehr">Mehr (1,5x)</option>
           <option value="aus">Aus (Rundenband)</option>
         </select></div>
+      <div class="opt-row"><div class="opt-label">NPC: Boxenstrategie <span class="wip-tag">WIP</span>
+          <small>Verteilt unterschiedliche Boxenstrategien mit Reifenmischungen (Weich, Mittel, Hart, Regen)
+          und Tankmengen auf die NPCs. Aggressiv f&auml;hrt weich mit k&uuml;rzeren Stints und leichterem Tank
+          (k&uuml;rzere Stopps); Ausdauer f&auml;hrt hart mit langen Stints und vollerem Tank; Spritsparer spart
+          Sprit und tankt punktgenau. Wie voll ein NPC tankt, verl&auml;ngert direkt seine Standzeit (22&nbsp;%/s).
+          Aus: einheitlich ohne Strategie mit fester Standzeit.</small></div>
+        <select id="npc-strategie">
+          <option value="gemischt" selected>Gemischt (verschiedene Strategien)</option>
+          <option value="ausgewogen">Alle Ausgewogen (Mittel)</option>
+          <option value="aggressiv">Alle Aggressiv (Weich, kurze Stopps)</option>
+          <option value="ausdauer">Alle Ausdauer (Hart, 1-Stopp)</option>
+          <option value="spritsparer">Alle Spritsparer (knapp tanken)</option>
+          <option value="aus">Aus (einheitlich, feste Standzeit)</option>
+        </select></div>
       <div class="opt-head">Ablauf in der Box</div>
       <div class="opt-row"><div class="opt-label">NPC: Tankort <span class="wip-tag">WIP</span><small>Wie ein NPC zum
           Boxenstopp an den Rand f&auml;hrt. Einparkfolge (Standard): wie das Safety Car mit der aufgenommenen Ein- und
           Ausparkfolge. Streckenrand &uuml;ber Querlage: das Auto zieht auf dem Boxenteil per Querlage an den rechten Rand,
-          bremst dort, steht und zieht danach per Querlage wieder auf die Fahrbahn &ndash; ohne Lenkfolge.</small></div>
+          bremst dort, steht und zieht danach per Querlage wieder auf die Fahrbahn &ndash; ohne Lenkfolge. Carrera Hybrid
+          Boxengasse: nutzt immer die physische Boxengasse (0x0E / 0x0F).</small></div>
         <select id="ghost-pit-ort">
           <option value="folge" selected>Einparkfolge (wie Safety Car)</option>
           <option value="rand">Streckenrand &uuml;ber Querlage</option>
+          <option value="boxengasse">Carrera Hybrid Boxengasse</option>
         </select></div>
       <div class="opt-row"><div class="opt-label">NPC: Boxenstopp-L&auml;nge
           <span class="wip-tag">experimentell</span>
@@ -22932,6 +22960,21 @@
     "Bestimmt die Fahrzeugauswahl der virtuellen Gegner. Gleiche Klasse (Vorgabe): Gegner fahren Fahrzeuge deiner Klasse (z. B. Formel 1 gegen Formel 1, GT3 gegen GT3). Markenpokal: alle Gegner fahren dein Modell in verschiedenen Lackierungen. Gemischt: buntes Feld aus allen kompatiblen Renn- und Straßenfahrzeugen.": "Controls how virtual opponent cars are picked. Same class (default): opponents drive cars from your class (e.g. Formula 1 vs. Formula 1, GT3 vs. GT3). One-make: all opponents drive your model in varied liveries. Mixed: diverse grid across all compatible race and road cars.",
     "Studio-Vorschauen, 3 neue GT3-/GT-Autos, klassengerechtes Gegnerfeld & kategorisierte Fahrzeugwahl (WIP): Alle 56 Fahrzeuge und 47 Alternativ-Lackierungen erhalten einheitlich in Blender 5.3 Cycles gerenderte Studio-Vorschaubilder. Neu im Fuhrpark sind drei GT3-/GT-Rennwagen: BMW M4 GT3, Ferrari 296 GT3 und Chevrolet Corvette C6.R mit passendem Motorklang und LibreCorsa-Fahrwerk. Das neue Gegnerfeld-System (Garage & Optionen > Virtuelle NPCs: Gleiche Klasse, Markenpokal oder Gemischt) ordnet allen Fahrzeugen eine Klasse zu, sodass Formel-1-Autos gegen Formel-1-Gegner und GT3 gegen GT3 antreten, vermeidet doppelte Spieler-Lackierungen und behebt die Grundlackierungs-Zuordnung bei NPCs. Außerdem gruppiert und sortiert das Fahrzeugwahl-Popup alle Fahrzeuge übersichtlich nach Kategorien (bzw. Rallye-Unterklassen) mit Kopfzeilen und Zähler-Badges.": "Studio previews, 3 new GT3/GT cars, class-matched opponent fields & categorized vehicle picker (WIP): All 56 vehicles and 47 alternate liveries now feature unified studio previews rendered in Blender 5.3 Cycles. Three new GT3/GT race cars join the roster: BMW M4 GT3, Ferrari 296 GT3 and Chevrolet Corvette C6.R, complete with matching engine audio and LibreCorsa suspension setups. The new Opponent field system (Garage & Options > Virtual NPCs: Same class, One-make or Mixed) classifies every vehicle so Formula 1 races Formula 1 and GT3 races GT3, avoids duplicating the player's car/livery combo, and fixes base-paint assignment for NPCs. The vehicle picker popup also groups and sorts all vehicles cleanly by category (or Rally sub-classes) with header rows and count badges.",
     "KI-Upgrade, Innenraum-Kamera, Live-Spiegel, alle 5 Flug-Cockpits & Quest 3S VR (WIP): Virtuelle Gegner fahren jetzt mit klassenspezifischen Motor-, Aero-, Griff- und Bremsprofilen, steigungsabhängigen Bremszonen, Zweikampf-Zustandsmaschine (inkl. 2-breit in Kurven), echter Blauer Flagge (nur bei Überrundung, Boxenausfahrt oder leerem Tank), Regenlinie abseits der Ideallinie sowie Undercut-/Overcut-Boxenstrategie. Neu ist die Innenraum-Kamera (Cockpit) für Desktop, Mobilgeräte und VR samt drehenden Lenkrädern, ausgeblendetem Fahrer und drei niedrig aufgelösten Live-Spiegeln (Links, Rechts, Mitte). Alle 15 nativen Innenräume wurden überarbeitet, 13 authentische Speed-Dreams-Innenräume wiederhergestellt, alle 5 Flugzeuge und Helikopter mit filmreifen 3D-Cockpits samt beweglichen Steuerorganen ausgestattet und die übrigen 23 Fahrzeuge mit hochauflösenden Epochen-Cockpits (2048px-Atlas) aufgerüstet. Meta Quest 3S wird jetzt im Standalone-VR mit Bluetooth-Gamepad-Koexistenz und 1:1-Pilotenlinie auf dem Modellflugplatz unterstützt.": "AI upgrade, cockpit camera, live mirrors, all 5 aircraft cockpits & Quest 3S VR (WIP): Virtual opponents now drive with class-specific engine, aero, grip and braking profiles, slope-aware braking zones, a dueling state machine (including two-wide corners), real blue flags (only when lapped, exiting pits or out of fuel), a wet racing line off the rubbered apex, and undercut/overcut pit strategy. A new Cockpit camera is available on desktop, mobile and VR with rotating steering wheels, hidden driver meshes and three low-res live mirrors (left, right, center). All 15 native interiors were upgraded, 13 authentic Speed Dreams interiors were recovered, all 5 planes and helicopters received film-grade 3D cockpits with animated controls, and the remaining 23 cars were upgraded to high-res era cockpits (2048px atlas). Meta Quest 3S standalone VR now supports Bluetooth gamepad coexistence and a 1:1 pilot line at the RC Airfield.",
+    // v2.0.43: Carrera Hybrid Boxengasse (0x0E / 0x0F), Mitlenken-Modus & NPC-Boxenstrategien
+    "Boxengasse (Einfahrt)": "Pit lane (entry)",
+    "Boxengasse erkannt – Service startet beim Halt": "Pit lane detected – service starts on stop",
+    "Carrera Hybrid Boxengasse (0x0E / 0x0F)": "Carrera Hybrid Pit Lane (0x0E / 0x0F)",
+    "Carrera Hybrid Boxengasse": "Carrera Hybrid Pit Lane",
+    "NPC: Carrera Hybrid Boxengasse nutzen": "NPC: Use Carrera Hybrid Pit Lane",
+    "An (Vorgabe): sobald eine Carrera Hybrid Boxengasse im Streckenlayout eingebaut oder als Boxen-Option gewählt ist, fahren NPCs automatisch hinein (0x0E / 0x0F) und halten dort ihre exakte Standzeit ein. Aus: NPCs weichen auf den unten gewählten Tankort aus; komplett abschalten lassen sich NPC-Boxenstopps über den Schalter ganz oben.": "On (default): whenever a Carrera Hybrid Pit Lane is built into the track layout or chosen as pit option, NPCs automatically enter it (0x0E / 0x0F) and hold their exact pit stand time. Off: NPCs use the refuel spot chosen below; disable NPC pit stops completely using the top switch.",
+    "NPC: Boxenstrategie": "NPC: Pit strategy",
+    "Verteilt unterschiedliche Boxenstrategien mit Reifenmischungen (Weich, Mittel, Hart, Regen) und Tankmengen auf die NPCs. Aggressiv fährt weich mit kürzeren Stints und leichterem Tank (kürzere Stopps); Ausdauer fährt hart mit langen Stints und vollerem Tank; Spritsparer spart Sprit und tankt punktgenau. Wie voll ein NPC tankt, verlängert direkt seine Standzeit (22 %/s). Aus: einheitlich ohne Strategie mit fester Standzeit.": "Assigns diverse pit strategies with tyre compounds (Soft, Medium, Hard, Wet) and fuel loads across NPCs. Aggressive runs softs with shorter stints and lighter fuel (shorter stops); Endurance runs hards with long stints and fuller tanks; Fuel-saver conserves fuel and refuels accurately. How much fuel an NPC takes directly increases pit stand time (22 %/s). Off: uniform stops with fixed stand time.",
+    "Gemischt (verschiedene Strategien)": "Mixed (diverse strategies)",
+    "Alle Ausgewogen (Mittel)": "All Balanced (Medium)",
+    "Alle Aggressiv (Weich, kurze Stopps)": "All Aggressive (Soft, short stops)",
+    "Alle Ausdauer (Hart, 1-Stopp)": "All Endurance (Hard, 1-stop)",
+    "Alle Spritsparer (knapp tanken)": "All Fuel-saver (tight refuel)",
+    "Aus (einheitlich, feste Standzeit)": "Off (uniform, fixed stand time)",
   };
 
   // Spanisches Woerterbuch. Gleiche Schluessel (der deutsche Text) wie I18N_EN, aber nur die
@@ -25935,6 +25978,21 @@
     "Bestimmt die Fahrzeugauswahl der virtuellen Gegner. Gleiche Klasse (Vorgabe): Gegner fahren Fahrzeuge deiner Klasse (z. B. Formel 1 gegen Formel 1, GT3 gegen GT3). Markenpokal: alle Gegner fahren dein Modell in verschiedenen Lackierungen. Gemischt: buntes Feld aus allen kompatiblen Renn- und Straßenfahrzeugen.": "Define cómo se eligen los vehículos rivales virtuales. Misma clase (por defecto): los rivales conducen coches de tu categoría (p. ej., Fórmula 1 contra Fórmula 1, GT3 contra GT3). Monomarca: todos los rivales conducen tu modelo con distintas libreas. Mixto: parrilla variada con todos los coches compatibles de circuito y calle.",
     "Studio-Vorschauen, 3 neue GT3-/GT-Autos, klassengerechtes Gegnerfeld & kategorisierte Fahrzeugwahl (WIP): Alle 56 Fahrzeuge und 47 Alternativ-Lackierungen erhalten einheitlich in Blender 5.3 Cycles gerenderte Studio-Vorschaubilder. Neu im Fuhrpark sind drei GT3-/GT-Rennwagen: BMW M4 GT3, Ferrari 296 GT3 und Chevrolet Corvette C6.R mit passendem Motorklang und LibreCorsa-Fahrwerk. Das neue Gegnerfeld-System (Garage & Optionen > Virtuelle NPCs: Gleiche Klasse, Markenpokal oder Gemischt) ordnet allen Fahrzeugen eine Klasse zu, sodass Formel-1-Autos gegen Formel-1-Gegner und GT3 gegen GT3 antreten, vermeidet doppelte Spieler-Lackierungen und behebt die Grundlackierungs-Zuordnung bei NPCs. Außerdem gruppiert und sortiert das Fahrzeugwahl-Popup alle Fahrzeuge übersichtlich nach Kategorien (bzw. Rallye-Unterklassen) mit Kopfzeilen und Zähler-Badges.": "Vistas de estudio, 3 nuevos coches GT3/GT, parrilla por clase y selector de vehículos categorizado (WIP): Los 56 vehículos y 47 libreas alternativas cuentan ahora con vistas previas de estudio unificadas renderizadas en Blender 5.3 Cycles. Se incorporan tres nuevos coches de carreras GT3/GT: BMW M4 GT3, Ferrari 296 GT3 y Chevrolet Corvette C6.R, con sonido de motor y suspensión LibreCorsa propios. El nuevo sistema de parrilla rival (Garaje y Opciones > NPCs virtuales: Misma clase, Monomarca o Mixto) clasifica cada vehículo para que Fórmula 1 compita contra Fórmula 1 y GT3 contra GT3, evita duplicar la combinación coche/librea del jugador y corrige la pintura base en los NPCs. Además, el selector de vehículos agrupa y ordena todos los vehículos por categorías (o subclases de rally) con encabezados y contadores.",
     "KI-Upgrade, Innenraum-Kamera, Live-Spiegel, alle 5 Flug-Cockpits & Quest 3S VR (WIP): Virtuelle Gegner fahren jetzt mit klassenspezifischen Motor-, Aero-, Griff- und Bremsprofilen, steigungsabhängigen Bremszonen, Zweikampf-Zustandsmaschine (inkl. 2-breit in Kurven), echter Blauer Flagge (nur bei Überrundung, Boxenausfahrt oder leerem Tank), Regenlinie abseits der Ideallinie sowie Undercut-/Overcut-Boxenstrategie. Neu ist die Innenraum-Kamera (Cockpit) für Desktop, Mobilgeräte und VR samt drehenden Lenkrädern, ausgeblendetem Fahrer und drei niedrig aufgelösten Live-Spiegeln (Links, Rechts, Mitte). Alle 15 nativen Innenräume wurden überarbeitet, 13 authentische Speed-Dreams-Innenräume wiederhergestellt, alle 5 Flugzeuge und Helikopter mit filmreifen 3D-Cockpits samt beweglichen Steuerorganen ausgestattet und die übrigen 23 Fahrzeuge mit hochauflösenden Epochen-Cockpits (2048px-Atlas) aufgerüstet. Meta Quest 3S wird jetzt im Standalone-VR mit Bluetooth-Gamepad-Koexistenz und 1:1-Pilotenlinie auf dem Modellflugplatz unterstützt.": "Mejora de IA, cámara interior, retrovisores en vivo, las 5 cabinas aéreas y VR Quest 3S (WIP): Los rivales virtuales ahora usan perfiles específicos de motor, aerodinámica, agarre y frenada por clase, zonas de frenada según pendiente, máquina de duelos (incluido en paralelo en curvas), bandera azul real (solo con vuelta perdida, salida de boxes o sin combustible), trazada de lluvia fuera de la línea seca y estrategia de boxes undercut/overcut. Nueva cámara Cabina para escritorio, móvil y VR con volantes giratorios, conductor oculto y tres retrovisores en vivo de baja resolución (izq., der., centro). Se mejoraron los 15 interiores nativos, se recuperaron 13 interiores auténticos de Speed Dreams, los 5 aviones y helicópteros recibieron cabinas 3D de calidad cinematográfica con mandos animados y los 23 coches restantes subieron a cabinas de época en alta resolución (atlas 2048px). Meta Quest 3S VR independiente ahora admite mandos Bluetooth y línea de piloto 1:1 en el aeródromo RC.",
+    // v2.0.43: Carrera Hybrid Boxengasse (0x0E / 0x0F), Mitlenken-Modus & NPC-Boxenstrategien
+    "Boxengasse (Einfahrt)": "Pit lane (entrada)",
+    "Boxengasse erkannt – Service startet beim Halt": "Pit lane detectado – el servicio inicia al parar",
+    "Carrera Hybrid Boxengasse (0x0E / 0x0F)": "Pit lane Carrera Hybrid (0x0E / 0x0F)",
+    "Carrera Hybrid Boxengasse": "Pit lane Carrera Hybrid",
+    "NPC: Carrera Hybrid Boxengasse nutzen": "NPC: usar pit lane Carrera Hybrid",
+    "An (Vorgabe): sobald eine Carrera Hybrid Boxengasse im Streckenlayout eingebaut oder als Boxen-Option gewählt ist, fahren NPCs automatisch hinein (0x0E / 0x0F) und halten dort ihre exakte Standzeit ein. Aus: NPCs weichen auf den unten gewählten Tankort aus; komplett abschalten lassen sich NPC-Boxenstopps über den Schalter ganz oben.": "Activado (predeterminado): cuando el circuito incluye un pit lane Carrera Hybrid o se elige esa opción, los NPC entran automáticamente (0x0E / 0x0F) y cumplen su tiempo exacto de parada. Desactivado: los NPC usan el lugar elegido abajo; desactiva todas las paradas NPC con el interruptor superior.",
+    "NPC: Boxenstrategie": "NPC: estrategia de boxes",
+    "Verteilt unterschiedliche Boxenstrategien mit Reifenmischungen (Weich, Mittel, Hart, Regen) und Tankmengen auf die NPCs. Aggressiv fährt weich mit kürzeren Stints und leichterem Tank (kürzere Stopps); Ausdauer fährt hart mit langen Stints und vollerem Tank; Spritsparer spart Sprit und tankt punktgenau. Wie voll ein NPC tankt, verlängert direkt seine Standzeit (22 %/s). Aus: einheitlich ohne Strategie mit fester Standzeit.": "Reparte distintas estrategias de boxes con compuestos (Blando, Medio, Duro, Lluvia) y cargas de combustible entre los NPC. Agresivo usa blandos con stints cortos y menos combustible (paradas más cortas); Resistencia usa duros con stints largos y depósito más lleno; Ahorro conserva combustible y reposta con precisión. Cuanto más reposta un NPC, mayor es su tiempo de parada (22 %/s). Desactivado: uniforme con tiempo fijo.",
+    "Gemischt (verschiedene Strategien)": "Mixto (estrategias variadas)",
+    "Alle Ausgewogen (Mittel)": "Todos equilibrados (Medio)",
+    "Alle Aggressiv (Weich, kurze Stopps)": "Todos agresivos (Blando, paradas cortas)",
+    "Alle Ausdauer (Hart, 1-Stopp)": "Todos resistencia (Duro, 1 parada)",
+    "Alle Spritsparer (knapp tanken)": "Todos ahorro (repostaje justo)",
+    "Aus (einheitlich, feste Standzeit)": "Desactivado (uniforme, tiempo fijo)",
   };
 
   // ============================================================================
@@ -27131,6 +27189,11 @@
     // v1.0.28: unter Autopilot auch ohne Akku-Ausgleich - den haben die NPCs nicht, und er nimmt
     // bei vollem Akku Gas weg (GEMELDET: "bei gelber Flagge ist mein Auto langsamer als der NPC").
     if (!apFaehrt) throttle *= batteryCompensationScale();
+    // v2.0.43: Nach Ausfahrt aus der Carrera Hybrid Boxengasse (Mitlenken-Modus) den Firmware-Schub sanft deckeln.
+    if (throttle > 0 && !apFaehrt && typeof pitBoxExitThrottleDeckel === 'function') {
+      const bxDeckel = pitBoxExitThrottleDeckel();
+      if (bxDeckel < 1) throttle = Math.min(throttle, bxDeckel);
+    }
     // NUR den Verbrauch zaehlen. Die Drosselung sitzt in physicsStep(), also vor der
     // Physik - sonst zeigt der Tacho die Simulation und das Auto bekommt weniger.
     fuelTankTick(throttle);
@@ -27430,7 +27493,8 @@
       let steer = (physicsEnabled || physApLenkt) ? physOutSteer : steerX;
       // v0.10.5: der Rohmodus heisst jetzt RC und laeuft durch rcGas() (Auslaufen, Bremse,
       // Rueckwaerts nach zweitem Druck). Drift gibt es nicht mehr.
-      let throttle = physJetzt ? physOutThrottle : rcGas(throttleY);
+      let throttle = physJetzt ? physOutThrottle : rcGas(pitThrottleLock && throttleY > 0 ? 0 : throttleY);
+      if (pitThrottleLock && throttle > 0) throttle = 0;
       // v1.3.132: Ampel rot auch im RC-Modus - physicsStep() kehrt dort vor der Sperre zurueck.
       if (!physJetzt) { try { if (fruehstartGasPruefen(1, throttleY)) throttle = 0; } catch (e) { /* beim Laden */ } }
       if (driftModus) steer = driftGegenlenken(steer);
@@ -35832,7 +35896,8 @@
     //
     // Nur nach vorn: die Bremse hat ihre eigene Kennlinie, und ein Bremspedal, das sich
     // je nach Gaseinstellung anders anfuehlt, waere eine Falle.
-    const gasKurve = gasKennlinie(Math.max(0, throttleY), physEngine.config.throttleGamma);
+    const gasEingabe = (typeof pitThrottleLock !== 'undefined' && pitThrottleLock) ? 0 : throttleY;
+    const gasKurve = gasKennlinie(Math.max(0, gasEingabe), physEngine.config.throttleGamma);
     let rawThrottle = fuelDamageDerate(gasKurve, fuelCut);
     let rawBrake = gasKennlinie(Math.max(0, -throttleY), physEngine.config.brakeGamma);
     // Der rohe Lenk-Input geht unveraendert durch. Steht die Fahrhilfe auf 'quer' (siehe
@@ -40247,14 +40312,25 @@
                       PIT: 0x100, ENGE: 0x101 };
 
   // Was das Auto meldet, ist nicht immer, was die Karte fuehrt. EINE Stelle dafuer.
+  // v2.0.43: Carrera Hybrid Boxengasse per Code-Sonde gemessen: 0x0e (Einfahrt / Spur) und 0x0f (Haltebereich / Bucht),
+  // gefolgt von 0x02 (Gerade) bei der Ausfahrt. CODE_PIT (0x07) bleibt fuer Altbestand gueltig.
   const CODE_PIT = 0x07;
+  const CODE_BOX_EIN = 0x0e;
+  const CODE_BOX_BUCHT = 0x0f;
   const CODE_ENGE = 0x0a;
+
+  function isCarreraBoxCode(c) { return c === CODE_BOX_EIN || c === CODE_BOX_BUCHT; }
+  function isBoxCode(c) { return c === CODE_PIT || isCarreraBoxCode(c); }
+  function trackHatBoxengasse(tiles) {
+    const t = tiles || (typeof currentTrackTiles !== 'undefined' ? currentTrackTiles : null);
+    return !!(Array.isArray(t) && t.some((x) => x && x.type === TILE_TYPE.PIT));
+  }
 
   function codeZuTyp(code) {
     if (code === undefined || code === null) return code;
     // Start/Ziel haengt an der Leseart - siehe isStartCode().
     if (isStartCode(code)) return TILE_TYPE.START;
-    if (code === CODE_PIT) return TILE_TYPE.PIT;
+    if (isBoxCode(code)) return TILE_TYPE.PIT;
     // NUR AUF DER SCHIENE. Im Ausdruck-Modus IST 0x0a der Startcode, und der ist schon
     // oben abgefangen - diese Zeile kann dort also gar nicht greifen. Sie steht trotzdem
     // mit Bedingung da, weil eine Uebersetzung, die den Modus nicht nennt, die naechste
@@ -40357,6 +40433,9 @@
     [TILE_TYPE.CURVE_RIGHT]: 'Rechtskurve',
     [TILE_TYPE.CURVE_LEFT]: 'Linkskurve',
     [TILE_TYPE.PIT]: 'Boxengasse',
+    [CODE_PIT]: 'Boxengasse',
+    [CODE_BOX_EIN]: 'Boxengasse (Einfahrt)',
+    [CODE_BOX_BUCHT]: 'Boxengasse',
     [TILE_TYPE.HAIRPIN]: 'Haarnadel rechts',
     [TILE_TYPE.HAIRPIN_LEFT]: 'Haarnadel links',
     [TILE_TYPE.WEIT_LEFT]: 'Weite Kurve links',
@@ -47108,6 +47187,7 @@
   const CODE_NAMES = { 0x00: 'kein Muster', 0x01: 'Start/Ziel', 0x02: 'Gerade',
                        0x03: 'Kurve links', 0x04: 'Kurve rechts',
                        0x05: 'Haarnadel links', 0x06: 'Haarnadel rechts',
+                       0x07: 'Boxengasse', 0x0e: 'Boxengasse (Einfahrt)', 0x0f: 'Boxengasse',
                        0xff: 'keine Lesung' };
   let cmOn = false, cmCounts = {}, cmTotal = 0, cmPaint = 0, cmLastCar = null;
 
@@ -57764,6 +57844,10 @@
     if (tile !== VF.kachel) {
       if (VF.kachel !== -2) VF.zaehler = (VF.zaehler + 1) & 0xff;
       VF.kachel = tile;
+    }
+    if (VF.rundeAb && !VF.abseits && !VF.hubschrauber && !VF.rallye && !VF.frei && VF.tiles && VF.tiles[tile] && VF.tiles[tile].type !== TILE_TYPE.START) {
+      if (!VF.teileBesucht) VF.teileBesucht = new Set();
+      VF.teileBesucht.add(tile);
     }
     // v1.5.84 GEMELDET: "Rundenzeitenmessung und Ansage ist verbuggt und startet dann mittendrin". Bis 1.5.83 stand
     // Byte 15 Bit 3 (Ziellinie) in JEDEM Paket. Die App wertet nur die steigende Flanke (handleDashboardBytes): sie sah
@@ -86009,9 +86093,9 @@
   // Zustandswechsel hinweg feuern. Die Zeile kostet nichts und schliesst eine Luecke, die
   // man sonst erst im Betrieb findet.
   let pitLimiterTimer = null;
-  let limitPit = 1, limitYellow = 1, limitFormation = 1;
+  let limitPit = 1, limitYellow = 1, limitFormation = 1, limitBoxExit = 1;
   function applySpeedLimit() {
-    const f = Math.min(limitPit, limitYellow, limitFormation);
+    const f = Math.min(limitPit, limitYellow, limitFormation, limitBoxExit);
     physEngine.config.speedLimitFactor = f;
     // Die Ghosts bekommen ihr Limit nicht ueber die Physik, sondern ueber ihr Zieltempo -
     // siehe ghostTick. Hier steht nur der Wert, den sie dort lesen.
@@ -87034,6 +87118,7 @@
     garage.forEach(c => { c.race = { laps: [], lapStart: null, pending: null, seen: 0,
                                      lastActed: 0, lastCount: null, bahnStat: bahnStatNeu() }; });
     if (typeof npcVerbrauchRennstart === 'function') npcVerbrauchRennstart();   // v1.8.105: NPC-Tank voll, neue Reifen
+    if (typeof dashBoxZuruecksetzen === 'function') dashBoxZuruecksetzen();     // v2.0.43: Boxengassen-Zustand frisch
     raceLapTimes = [];
     // v1.3.81: die Sektorzeiten gehoeren zum Rennen wie die Rundenzeiten - die Zeitentabelle
     // ordnet sectorHistory[k] der Runde k zu, und Runden aus dem freien Fahren davor
@@ -88386,6 +88471,9 @@
     // der Modus eine Aufgabenteilung: der Knopf sagt DASS, die Kante sagt WO.
     lastTileCode = type;
     tileTimelineTick(type, counter);
+    // v2.0.43: Carrera Hybrid Boxengasse (0x0e Einfahrt, 0x0f Haltebereich) vor dem Kachelzaehler-Ruecksprung
+    // verfolgen: im Stand in der Box wiederholt das Auto 0x0f/0x0e ohne Kachelzaehler-Wechsel.
+    dashBoxCodePruefen(type, counter);
     const probe = $('tile-probe');
     if (probe) {
       const bewegt = dashLastTileCounter !== null && counter !== dashLastTileCounter;
@@ -89836,24 +89924,167 @@
   // every comparison against it false until the Muster-Sonde has actually measured a value.
   let pitLaneEnabled = true;
 
-  // ---- Wo ist die Boxengasse? Drei Varianten ----
+  // ---- Wo ist die Boxengasse? Vier Varianten ----
   //
-  // 'anywhere'  Vorgabe. Ein angeforderter Boxenstopp wird durch Anhalten bedient, egal wo.
-  //             Braucht keinen Ausdruck und keine Schiene.
-  // 'offtrack'  Der Stopp wird von HAND angefordert und beginnt erst, wenn Byte 12 den
-  //             Wert 0x00 meldet, das Auto also neben der Bahn steht. Nur auf der
-  //             CH-Schiene sinnvoll, weil nur dort "abseits" eine Bedeutung hat.
-  //             Loeste bis v0.4.43 von selbst aus, sobald das Auto die Bahn verliess -
-  //             damit war jeder Abflug eine Boxeneinfahrt.
-  // 'double'    Experimentell: zwei Ausdrucke im Abstand von 50 cm.
+  // 'anywhere'   Vorgabe. Ein angeforderter Boxenstopp wird durch Anhalten bedient, egal wo.
+  //              Braucht keinen Ausdruck und keine Schiene.
+  // 'boxengasse' Carrera Hybrid Boxengasse (Code 0x0e Einfahrt / 0x0f Bucht). Ist eine
+  //              Boxengasse im Streckenlayout eingebaut (TILE_TYPE.PIT), gilt automatisch nur
+  //              sie. Im Mitlenken-Modus loest der Stopp beim Einfahren/Halten automatisch aus
+  //              und daempft beim Weiterfahren den Firmware-Geschwindigkeitsschub.
+  // 'offtrack'   Der Stopp wird von HAND angefordert und beginnt erst, wenn Byte 12 den
+  //              Wert 0x00 meldet, das Auto also neben der Bahn steht. Nur auf der
+  //              CH-Schiene sinnvoll, weil nur dort "abseits" eine Bedeutung hat.
+  //              Loeste bis v0.4.43 von selbst aus, sobald das Auto die Bahn verliess -
+  //              damit war jeder Abflug eine Boxeneinfahrt.
+  // 'double'     Experimentell: zwei Ausdrucke im Abstand von 50 cm.
   let pitTrigger = 'anywhere';
+  function carreraBoxengasseEingebaut() {
+    try { if (typeof VF !== 'undefined' && VF && VF.aktiv) return false; } catch (e) { /* egal */ }
+    return trackMode === 'on' && typeof trackHatBoxengasse === 'function' && trackHatBoxengasse();
+  }
   // v1.8.13 GEMELDET (Luuke42/omegasim #26, gnen54): "Der Boxenstopp wird nicht ausgefuehrt, da in den Einstellungen fuer
   // reelles Fahren nicht Boxenstopp an allen Stellen auf der Strecke eingestellt ist." Die Ausloeser "Neben der Strecke"
-  // (Byte 12) und "Doppelter Ausdruck" gibt es nur mit dem echten Auto. In der virtuellen Fahrt gilt immer "ueberall
-  // halten"; wo der Service beginnt, entscheidet dort die Boxenbucht (vfBoxOrtOk).
+  // (Byte 12), "Carrera Hybrid Boxengasse" und "Doppelter Ausdruck" gibt es nur mit dem echten Auto. In der virtuellen
+  // Fahrt gilt immer "ueberall halten"; wo der Service beginnt, entscheidet dort die Boxenbucht (vfBoxOrtOk).
   function pitTriggerWirksam() {
     try { if (typeof VF !== 'undefined' && VF && VF.aktiv) return 'anywhere'; } catch (e) { /* VF noch nicht da */ }
+    if (pitTrigger === 'boxengasse') return 'boxengasse';
+    if (carreraBoxengasseEingebaut()) return 'boxengasse';
     return pitTrigger;
+  }
+  // Mitlenken-Modus (Fahrhilfe 'quer' = Querlage oder 'voll' = Auto lenkt selbst):
+  // Firmware drosselt in der Carrera Hybrid Boxengasse (0x0e/0x0f), haelt an und faehrt weiter.
+  function mitlenkenAktiv(car) {
+    try {
+      const c = car || (typeof playerCar !== 'undefined' ? playerCar : null);
+      if (typeof fahrhilfeModusVon === 'function') return fahrhilfeModusVon(c) !== 'aus';
+      return typeof fahrhilfeModus === 'string' && fahrhilfeModus !== 'aus';
+    } catch (e) { return false; }
+  }
+  // Zustand der physischen Carrera Hybrid Boxengasse (Codes 0x0e / 0x0f, gemessen mit Code-Sonde).
+  let dashInBox = false;
+  let dashBoxCode = 0;            // 0 | 0x0e | 0x0f | 0x07
+  let dashBoxSeit = 0;            // Eintritt in die Boxengasse
+  let dashBoxCodeSeit = 0;        // Zeitpunkt seit letztem Kachelzaehler-Wechsel in der Box
+  let dashBoxZaehler = null;      // letzter Kachelzaehler in der Box
+  let dashBoxPending = -1;        // Entprellung: letzter Code (ohne 0xff)
+  let dashBoxSeen = 0;            // Entprellung: Wiederholungen in Folge
+  let pitBoxAutoAusgeloest = false;
+  let pitBoxExitStart = 0;
+  let pitBoxExitBis = 0;
+  const PIT_BOX_STAND_MS = 380;       // 0x0f (Haltebereich): nach 380 ms Stillstand in Mitlenken -> Service
+  const PIT_BOX_EIN_STAND_MS = 1400;  // 0x0e (Einfahrt): Durchfahrt ~700-800 ms, Halt >= 1,4 s -> Service
+  const PIT_BOX_EXIT_RAMPE_MS = 2200; // Nach Boxenausfahrt in Mitlenken 2,2 s sanft hochregeln gegen Firmware-Schub
+  const PIT_BOX_EXIT_MIN_THR = 0.34;  // Start-Gasdeckel beim Herausfahren aus der Boxengasse
+
+  function dashBoxZuruecksetzen() {
+    dashInBox = false; dashBoxCode = 0; dashBoxSeit = 0; dashBoxCodeSeit = 0;
+    dashBoxZaehler = null; dashBoxPending = -1; dashBoxSeen = 0;
+    pitBoxAutoAusgeloest = false;
+    pitBoxExitStart = 0; pitBoxExitBis = 0;
+    if (limitBoxExit !== 1) { limitBoxExit = 1; applySpeedLimit(); }
+  }
+  function pitBoxExitStarten(now) {
+    const t0 = now !== undefined ? now : rennZeitJetzt();
+    pitBoxExitStart = t0;
+    pitBoxExitBis = t0 + PIT_BOX_EXIT_RAMPE_MS;
+    limitBoxExit = PIT_SPEED_FACTOR;
+    const maxKmh = physEngine.config.topSpeedKmh * PIT_SPEED_FACTOR;
+    if (Math.abs(physEngine.state.speedKmh) > maxKmh) {
+      physEngine.state.speedKmh = Math.sign(physEngine.state.speedKmh || 1) * maxKmh;
+      if (typeof physEngine.state.virtualSpeed === 'number') {
+        physEngine.state.virtualSpeed = Math.min(physEngine.state.virtualSpeed, PIT_SPEED_FACTOR);
+      }
+    }
+    applySpeedLimit();
+  }
+  function pitBoxExitFortschritt(now) {
+    if (!pitBoxExitBis) return 1;
+    const t0 = now !== undefined ? now : rennZeitJetzt();
+    if (t0 >= pitBoxExitBis) return 1;
+    const span = Math.max(1, pitBoxExitBis - pitBoxExitStart);
+    return Math.max(0, Math.min(1, (t0 - pitBoxExitStart) / span));
+  }
+  function pitBoxExitThrottleDeckel(now) {
+    if (!pitBoxExitBis) return 1;
+    const p = pitBoxExitFortschritt(now);
+    if (p >= 1) return 1;
+    return PIT_BOX_EXIT_MIN_THR + (1 - PIT_BOX_EXIT_MIN_THR) * p;
+  }
+  function pitBoxExitTick(now) {
+    if (!pitBoxExitBis) return;
+    const p = pitBoxExitFortschritt(now);
+    if (p >= 1) {
+      pitBoxExitStart = 0; pitBoxExitBis = 0;
+      if (limitBoxExit !== 1) { limitBoxExit = 1; applySpeedLimit(); }
+      return;
+    }
+    limitBoxExit = PIT_SPEED_FACTOR + (1 - PIT_SPEED_FACTOR) * p;
+    applySpeedLimit();
+  }
+  function dashBoxCodePruefen(code, counter) {
+    if (code === 0xff || code === undefined || code === null) return;
+    if (code !== dashBoxPending) { dashBoxPending = code; dashBoxSeen = 1; return; }
+    if (++dashBoxSeen < 2) return;
+    const now = rennZeitJetzt();
+    const boxJetzt = typeof isBoxCode === 'function' && isBoxCode(code);
+    if (boxJetzt) {
+      const neu = !dashInBox;
+      if (neu || dashBoxCode !== code || (counter !== undefined && counter !== dashBoxZaehler)) {
+        dashBoxCodeSeit = now;
+      }
+      if (neu) {
+        dashInBox = true;
+        dashBoxSeit = now;
+        log('Carrera Hybrid Boxengasse erkannt (0x' + code.toString(16).padStart(2, '0') + ').', 'info');
+      }
+      dashBoxCode = code;
+      dashBoxZaehler = counter;
+      // Automatische Ausloesung beim Einfahren in die Carrera Hybrid Boxengasse (insb. im Mitlenken-Modus).
+      if (pitLaneEnabled && pitTriggerWirksam() === 'boxengasse' && pitState === 'off' && now >= pitRearmBlockedUntil) {
+        pitBoxAutoAusgeloest = true;
+        setPitState('limited');
+        if (mitlenkenAktiv()) {
+          const maxKmh = physEngine.config.topSpeedKmh * PIT_SPEED_FACTOR;
+          if (Math.abs(physEngine.state.speedKmh) > maxKmh) {
+            physEngine.state.speedKmh = Math.sign(physEngine.state.speedKmh || 1) * maxKmh;
+          }
+          showHudToast(t('Boxengasse erkannt – Service startet beim Halt'));
+        } else {
+          showHudToast('Boxengasse, Tempolimit');
+        }
+      }
+      return;
+    }
+    // Nicht-Box-Code bestaetigt (z. B. 0x02 Gerade nach Verlassen der Boxengasse).
+    // Kurzes 0x00-Rauschen im Stand in der Boxengasse loescht dashInBox erst nach Entprellung ueber offtrackAktiv.
+    if (code === TILE_OFFTRACK && dashInBox && !istAbseits()) return;
+    if (dashInBox) {
+      const warMitlenken = mitlenkenAktiv();
+      const warAuto = pitBoxAutoAusgeloest;
+      const warInBox = pitState !== 'off' && pitTriggerWirksam() === 'boxengasse';
+      dashInBox = false;
+      dashBoxCode = 0;
+      dashBoxSeit = 0;
+      dashBoxCodeSeit = 0;
+      dashBoxZaehler = null;
+      pitBoxAutoAusgeloest = false;
+      if (warMitlenken && (warInBox || pitLaneEnabled)) {
+        // Firmware beschleunigt nach der Boxengasse z.T. zu stark: sanfte Ausfahrrampe aktivieren.
+        pitBoxExitStarten(now);
+        log('Carrera Hybrid Boxengasse verlassen (Mitlenken): Ausfahrrampe '
+            + (PIT_BOX_EXIT_RAMPE_MS / 1000).toFixed(1) + ' s gegen Firmware-Schub aktiv.', 'info');
+      }
+      if (pitTriggerWirksam() === 'boxengasse') {
+        if (pitState === 'servicing') {
+          setPitState('off');
+          showHudToast('Boxengasse verlassen');
+        } else if (pitState === 'limited' && warAuto) {
+          setPitState('off');
+        }
+      }
+    }
   }
   // Wieviele Runden ein Paar (Boxeneinfahrt) zaehlt. 1 (Vorgabe): der erste Kontakt ist die
   // Runde, der zweite loest nur die Box aus. 0: auch der erste wird zurueckgenommen - fuer
@@ -90132,16 +90363,28 @@
     const dt = pitLastTick ? Math.min(0.5, (now - pitLastTick) / 1000) : 0;
     pitLastTick = now;
 
+    // v2.0.43: Ausfahrrampe nach Verlassen der Carrera Hybrid Boxengasse (Mitlenken-Modus).
+    pitBoxExitTick(now);
+
+    const trig = pitTriggerWirksam();
     // Variante 'double': das 4-Sekunden-Fenster laeuft ab. Wer in dieser Zeit nicht anhaelt,
     // faehrt durch - und dann ist die Boxengasse wieder aus, statt dass das Tempolimit
     // haengen bleibt.
-    if (pitTriggerWirksam() === 'double' && pitDoubleArmedUntil
+    if (trig === 'double' && pitDoubleArmedUntil
         && now > pitDoubleArmedUntil && pitState === 'limited') {
       pitDoubleArmedUntil = 0;
       setPitState('off');
       showHudToast('BOXENGASSE VORBEI');
       log('Boxengasse per doppeltem Ausdruck: nicht angehalten, Fenster abgelaufen.', 'info');
       return;
+    }
+
+    // v2.0.43: Im Mitlenken-Modus in der Carrera Hybrid Boxengasse (0x0e / 0x0f) automatisch ausloesen,
+    // auch wenn das Auto beim Start bereits in der Box stand oder die Sperre gerade abgelaufen ist.
+    if (pitState === 'off' && pitLaneEnabled && trig === 'boxengasse' && dashInBox
+        && mitlenkenAktiv() && now >= pitRearmBlockedUntil) {
+      pitBoxAutoAusgeloest = true;
+      setPitState('limited');
     }
 
     if (pitState === 'off') return;
@@ -90151,35 +90394,52 @@
     // Bremse halten gilt als Stehen (aus PR 4 von gnen54): throttleY ist Gas minus Bremse, also negativ.
     // Mit |throttleY| < 0.1 bekam nie den Service, wer in der Box auf der Bremse stand ("Tanken startet nicht").
     const stopped = Math.abs(physEngine.state.speedKmh) < PIT_STANDSTILL_KMH && throttleY < 0.1;
+    // Im Mitlenken-Modus haelt die Carrera-Hybrid-Firmware das Auto selbst in der Boxengasse (0x0f, bzw. laenger auf 0x0e)
+    // an, auch wenn der Fahrer noch leicht am Gas steht: stabiler Code ohne Kachelzaehler-Wechsel zaehlt dann als Halt.
+    const boxStehtMs = dashInBox && dashBoxCodeSeit ? (now - dashBoxCodeSeit) : 0;
+    const boxFirmwareHalt = trig === 'boxengasse' && dashInBox && mitlenkenAktiv()
+      && ((dashBoxCode === CODE_BOX_BUCHT && boxStehtMs >= PIT_BOX_STAND_MS)
+          || (typeof isBoxCode === 'function' && isBoxCode(dashBoxCode) && boxStehtMs >= PIT_BOX_EIN_STAND_MS));
+    const effektivSteht = stopped || boxFirmwareHalt;
     // Im Modus "Neben der Strecke" gehoert zum Anfangen mehr als Stillstand: das Auto muss
-    // auch neben der Bahn stehen. Das ist die Haelfte des Modus, die geblieben ist, nachdem
-    // die Selbstausloesung weg ist - der Knopf sagt DASS ein Stopp kommt, die Bahnkante WO.
-    //
-    // Gelesen wird die ENTPRELLTE Lage (istAbseits, Vorgabe 1 s durchgehend), nicht das
-    // rohe Byte: ein einzelnes 0x00 zwischen zwei Kacheln ist kein Ort. Genau diese
-    // Entprellung hat schon bei den Ghosts einen Fehler gekostet.
-    // Direkt gerufen und nicht mit typeof abgesichert: istAbseits() ist eine
-    // Funktionsdeklaration im selben Skriptblock und damit hochgezogen - genau wie
-    // stopGhost(), das von hier aus schon immer gerufen wird. Eine Wache, die nie greifen
-    // kann, liest sich wie eine echte und verdeckt, dass die Abhaengigkeit sicher ist.
+    // auch neben der Bahn stehen. Im Modus "Carrera Hybrid Boxengasse" (oder sobald eine Boxengasse
+    // im Layout eingebaut ist) klappt der Stopp ausschliesslich innerhalb 0x0e/0x0f (dashInBox).
     // Virtuelle Fahrt (aus PR 4 von gnen54): hat die Strecke eine Boxengasse, gibt es Service nur dort
     // (vfBoxOrtOk, 60d-virtuell.js), nicht mitten auf der Strecke.
     const vfOrtOk = typeof vfBoxOrtOk !== 'function' || vfBoxOrtOk();
-    const amOrt = (pitTriggerWirksam() !== 'offtrack' || istAbseits()) && vfOrtOk;
-    if (pitState === 'limited' && stopped && amOrt) { setPitState('servicing'); return; }
+    const amOrt = (trig === 'offtrack' ? istAbseits()
+                 : trig === 'boxengasse' ? dashInBox
+                 : true) && vfOrtOk;
+    if (pitState === 'limited' && effektivSteht && amOrt) {
+      if (boxFirmwareHalt) {
+        physEngine.state.speedKmh = 0;
+        if (typeof physEngine.state.virtualSpeed === 'number') physEngine.state.virtualSpeed = 0;
+      }
+      setPitState('servicing');
+      return;
+    }
     if (pitState === 'limited' && stopped && !amOrt && !pitOrtGemeldet) {
       pitOrtGemeldet = true;
-      showHudToast(vfOrtOk ? 'NEBEN DIE STRECKE FAHREN' : t('In die Boxengasse fahren'));
-      log('Boxenstopp angefordert, aber das Auto steht auf der Bahn: der Service beginnt '
-          + 'erst neben der Strecke.', 'info');
+      showHudToast((trig === 'boxengasse' || !vfOrtOk) ? t('In die Boxengasse fahren') : 'NEBEN DIE STRECKE FAHREN');
+      log(trig === 'boxengasse'
+          ? 'Boxenstopp angefordert, aber das Auto steht nicht in der Carrera Hybrid Boxengasse (0x0E / 0x0F).'
+          : 'Boxenstopp angefordert, aber das Auto steht auf der Bahn: der Service beginnt erst neben der Strecke.', 'info');
     }
     if (!stopped) pitOrtGemeldet = false;
 
     if (pitState === 'servicing') {
-      // Im Minigame kommt man vor dem Ende nicht los (Gas und Bremse sind gesperrt, siehe
-      // refreshPitThrottleLock), und eine Eingabe bricht den Stopp auch nicht ab - das tut
-      // nur Kreuz tippen (requestPitStop).
-      if (!stopped && !(pitSpiel && !pitReady)) { setPitState('off'); showHudToast('Boxengasse verlassen'); return; }
+      // Im Mitlenken-Modus in der Carrera Hybrid Boxengasse haelt pitThrottleLock das Gas auf 0,
+      // bis der Service fertig ist (pitReady). Danach beendet Gasgeben oder physisches Verlassen der Box
+      // den Stopp und aktiviert die Ausfahrrampe gegen Firmware-Uebertempo.
+      const boxMitlenkHalten = trig === 'boxengasse' && mitlenkenAktiv() && dashInBox && !pitReady;
+      const boxVerlassen = trig === 'boxengasse' && !dashInBox;
+      if (boxVerlassen || (!stopped && !boxMitlenkHalten && !(pitSpiel && !pitReady))) {
+        if (trig === 'boxengasse' && mitlenkenAktiv()) pitBoxExitStarten(now);
+        pitBoxAutoAusgeloest = false;
+        setPitState('off');
+        showHudToast('Boxengasse verlassen');
+        return;
+      }
       if (pitSpiel) { pitSpielTick(dt); return; }
       const p = pitPlan || {};
       pitStandElapsed += dt;
@@ -90469,6 +90729,7 @@
     if (wrap) wrap.style.display = pitTrigger === 'double' ? '' : 'none';
     if (wrapW) wrapW.style.display = pitTrigger === 'double' ? '' : 'none';
     log('Boxengasse: ' + (pitTrigger === 'anywhere' ? 'ueberall halten'
+        : pitTrigger === 'boxengasse' ? 'Carrera Hybrid Boxengasse (0x0E / 0x0F)'
         : pitTrigger === 'offtrack' ? 'neben der Strecke (Byte 12 = 0x00)'
         : 'doppelter Start-Ausdruck, 2 Kontakte in ' + (PIT_DOUBLE_WINDOW_MS / 1000)
           + ' s bei mindestens ' + (PIT_DOUBLE_MIN_MS / 1000) + ' s Abstand'), 'info');
@@ -92062,8 +92323,10 @@
   }
 
   function refreshPitThrottleLock() {
-    pitThrottleLock = pitState === 'servicing' && !!pitPlan && pitPlan.tyres
-                      && !!pitDone && !pitDone.tyres;
+    const boxMitlenkSperre = pitState === 'servicing' && !pitReady
+      && pitTriggerWirksam() === 'boxengasse' && dashInBox && mitlenkenAktiv();
+    pitThrottleLock = !pitReady && ((pitState === 'servicing' && !!pitPlan && pitPlan.tyres
+                       && !!pitDone && !pitDone.tyres) || boxMitlenkSperre);
     // Im Minigame: den ganzen Stopp, und auch Rueckwaerts/Bremse (BESTELLT: "Vorher kann
     // nicht losgefahren werden").
     pitVollSperre = pitState === 'servicing' && !!pitSpiel && !pitReady;
@@ -104933,10 +105196,11 @@
     ['ghost-w-recovery-lenk', 'rueckwegLenkung'],
     ['ghost-staffel', 'staffelStart'],
     ['ghost-paar-kurve', 'paarKurve'],
-    // Die zwei Boxenstopp-Schalter. Sie gehoeren in dieselbe Liste, weil sie dieselbe Form
+    // Die Boxenstopp-Schalter. Sie gehoeren in dieselbe Liste, weil sie dieselbe Form
     // haben - Kaestchen an, Feld true - und nicht, weil sie mit der Wuerze zu tun haetten.
     ['ghost-pit', 'pitAn'],
     ['ghost-pit-free', 'pitFrei'],
+    ['ghost-pit-boxengasse', 'pitBoxengasse'],
   ];
   for (const [id, feld] of WUERZE_SCHALTER) {
     const el = $(id);
@@ -113823,6 +114087,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     // probiert aus, und ein Auto, das dabei ploetzlich zehn Sekunden steht, sieht nach einem
     // Fehler aus. Vorgabe an, damit es nicht versteckt ist.
     pitFrei: true,
+    // v2.0.43: Wenn die Carrera Hybrid Boxengasse im Layout eingebaut oder als Option gewaehlt ist,
+    // fahren NPCs standardmaessig hinein (im NPC-Menue abschaltbar).
+    pitBoxengasse: true,
     // Die Standzeit. 5 s ist die Mitte des bestellten Bandes von 3 bis 10 und keine Messung -
     // wie lange ein Boxenstopp aussehen soll, ist Geschmack, deshalb der Regler.
     pitSek: 5,
@@ -114074,6 +114341,26 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
             + ', ist ' + ziel + ').', 'info');
       }
       return;
+    }
+
+    // v2.0.43: Carrera Hybrid Boxengasse (0x0e / 0x0f) ist eindeutig, sobald das Layout eine PIT-Kachel hat.
+    if (typeof isCarreraBoxCode === 'function' && isCarreraBoxCode(code)) {
+      let bestBox = -1, besterD = Infinity;
+      for (let i = 0; i < n; i++) {
+        if (tiles[i] && tiles[i].type === TILE_TYPE.PIT) {
+          let d = Math.abs(i - g.tileIndex);
+          d = Math.min(d, n - d);
+          if (d < besterD) { besterD = d; bestBox = i; }
+        }
+      }
+      if (bestBox >= 0) {
+        g.ortSicher = true;
+        if (g.tileIndex !== bestBox) {
+          g.tileIndex = bestBox;
+          g.ortAngewandt = true;
+        }
+        return;
+      }
     }
 
     // ---- 2. Die Abstimmung, als VORSCHAU bis zum ersten Zieldurchgang ---------------
@@ -115207,7 +115494,13 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   // Vorlauf". Beim Tankort 'rand' wieder die volle Querlage (1,0), sofort gesetzt (pitRandSofort: keine Quertraegheit), und
   // das Ziehen an den Rand beginnt ein Teil vor dem Boxenplatz (Phase 'rand' mit p.vorlauf, gehalten wird erst am Platz).
   const PIT_RAND_ORT = 1.0;
-  function pitRandQuer(p) { return p && p.ort === 'rand' ? PIT_RAND_ORT : PIT_RAND; }
+  function pitRandQuer(p) { return p && (p.ort === 'rand' || p.ort === 'boxengasse') ? PIT_RAND_ORT : PIT_RAND; }
+  // v2.0.43: Carrera Hybrid Boxengasse (0x0e Einfahrt -> 0x0f Bucht): Einschwingzeit in 0x0f,
+  // Stillstandserkennung auf 0x0e und Rueckfall ohne physische Codes (Simulation/Pruefstand).
+  const PIT_BOX_BAY_SETTLE_MS = 220;
+  const PIT_BOX_EIN_HOLD_MS = 1200;
+  const PIT_BOX_FALLBACK_MS = 1400;
+  const PIT_BOX_EXIT_NPC_MS = 2200;
   // v1.7.124 BESTELLT: "am rand pitstop bei npcs im echten fahren: abrupter bremsen, vorher langsamer, am anfang des
   // geradenteils maximale rechts querlage und moeglichst auf demselben teil halten. Die rechtslage soll dabei nicht von
   // max querlage begrenzt werden". Beim Tankort 'rand':
@@ -115253,11 +115546,14 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     if (!pitRandSofort(car)) return null;
     return pitQuer(car);
   }
-  // Querlage ohne Traegheit: Querlagen-Tankort vom Rand-Ziehen bis zum Ende der Standzeit (sowie Online-Zwilling beim Randhalt).
+  // Querlage ohne Traegheit: Querlagen-Tankort vom Rand-Ziehen bis zum Ende der Standzeit,
+  // Carrera Hybrid Boxengasse bei der Einfahrt (sowie Online-Zwilling beim Randhalt).
   function pitRandSofort(car) {
     if (car && car.role === 'online' && typeof eoRandSofort === 'function' && eoRandSofort(car)) return true;
     const p = car && car.ghost && car.ghost.pit;
-    return !!(p && p.ort === 'rand' && (p.phase === 'rand' || p.phase === 'halt' || p.phase === 'stand'));
+    if (!p) return false;
+    if (p.ort === 'boxengasse') return p.phase === 'box_einfahrt' || p.phase === 'halt' || p.phase === 'stand';
+    return p.ort === 'rand' && (p.phase === 'rand' || p.phase === 'halt' || p.phase === 'stand');
   }
   // ---- DIE BREMSPHASE IST EINE ZEIT UND KEINE SCHWELLE -------------------------------
   //
@@ -115458,6 +115754,11 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   // rund zwei Teile Rollweg - dann liegt die NPC-Box auf dem ersten Stueck mit zwei Geraden ab drei Teilen dahinter.
   function pitKachel() {
     if (!currentTrackTiles || currentTrackTiles.length < 3) return -1;
+    // v2.0.43: Ist die Carrera Hybrid Boxengasse aktiv und im Layout eingebaut, pitten NPCs direkt dort.
+    if (npcBoxengasseAktiv()) {
+      const bi = currentTrackTiles.findIndex((t) => t && t.type === TILE_TYPE.PIT);
+      if (bi >= 0) return bi;
+    }
     const s = ortStartIndex(currentTrackTiles);
     const sc = typeof garage !== 'undefined' && garage.some((c) => c.role === 'safetycar' && c.device);
     if (!sc) return s;
@@ -115541,8 +115842,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     if (!amPlatz && pitVorbeiNoetig(car)) return PIT_VORBEI;
     if (p.phase === 'raus') {
       const f = Math.max(0, 1 - (rennZeitJetzt() - p.at) / PIT_RAUS_MS);
-      return pitRandQuer(p) * f;
+      return (p.ort === 'boxengasse' ? 0.5 : pitRandQuer(p)) * f;
     }
+    if (p.phase === 'stand' && p.ort === 'boxengasse') return 0;
     return pitRandQuer(p);
   }
 
@@ -115560,6 +115862,12 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     }
     const p = car.ghost && car.ghost.pit;
     if (!p) return null;
+    // Carrera Hybrid Boxengasse: vor und in der Einfahrt kontrolliert langsam rollen (oberhalb Leseschwelle).
+    if (p.phase === 'box_einfahrt') {
+      return p.boxGesehen
+        ? Math.max(GHOST_READ_MIN, formationPace() * 0.72)
+        : pitRandTempo();
+    }
     // 'rand' faehrt weiter - das ist der Sinn der Phase: eine Sekunde am Rand ROLLEN,
     // damit die Querbewegung ueberhaupt stattfinden kann.
     if (p.phase === 'rand' && p.ort === 'rand') return pitRandTempo();   // v1.7.124: vorher langsamer
@@ -115631,7 +115939,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     // Dauer nicht von einer Phase vorgegeben wird, sondern das Auto einfach wieder ins
     // Feld faehrt.
     const seit = now - (p.at || 0);
-    const dauernd = p.phase === 'rand' || p.phase === 'halt' || p.phase === 'stand';
+    const dauernd = p.phase === 'rand' || p.phase === 'box_einfahrt' || p.phase === 'halt' || p.phase === 'stand';
     g.pitBlink = dauernd ? pitBlinkMuster(seit)
                          : !!(p.phase === 'raus' && pitBlinkDunkel(seit));
   }
@@ -116124,7 +116432,18 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       // pitZiel bedienen sie weiter); Standard bleibt die Einparkfolge.
       const nT = (typeof currentTrackTiles !== 'undefined' && currentTrackTiles) ? currentTrackTiles.length : 0;
       const vorPk = nT > 1 ? (pk - 1 + nT) % nT : pk;
-      if ((g.tileIndex === pk || g.tileIndex === vorPk) && npcTankort() === 'rand') {
+      const ort = npcTankort();
+      if (ort === 'boxengasse' && (g.tileIndex === pk || g.tileIndex === vorPk || (typeof isBoxCode === 'function' && isBoxCode(car.tileCode)))) {
+        p.ort = 'boxengasse'; p.phase = 'box_einfahrt'; p.at = now;
+        p.boxGesehen = typeof isBoxCode === 'function' && isBoxCode(car.tileCode);
+        p.boxBayAt = (car.tileCode === CODE_BOX_BUCHT) ? now : 0;
+        p.boxCodeSeit = now;
+        p.boxZaehler = car.tileCount;
+        p.pkSeit = g.tileIndex === pk ? now : 0;
+        log(garageLabel(car) + ': zieht rechts in die Carrera Hybrid Boxengasse.', 'info');
+        return true;
+      }
+      if ((g.tileIndex === pk || g.tileIndex === vorPk) && ort === 'rand') {
         p.ort = 'rand'; p.phase = 'rand'; p.at = now; p.vorlauf = g.tileIndex !== pk;   // v1.7.76: ein Teil Vorlauf
         p.lrAt = 0;   // v1.8.13: kein Impuls vor dem Halt, er kommt beim Losfahren
         log(garageLabel(car) + ': zieht per Querlage an den Rand der Box' + (p.vorlauf ? ' (ein Teil vorher).' : '.'), 'info');
@@ -116137,6 +116456,47 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
           vonDrive: letztesGas(car, sk[0][2]), haltMs: 500, sofort: true, ohneStopp: true,
           fertig: (c) => npcBoxStehen(c) });
         log(garageLabel(car) + ': parkt in der Box ein (Safety-Car-Folge).', 'info');
+      }
+      return true;
+    }
+    if (p.phase === 'box_einfahrt') {
+      const code = car.tileCode;
+      const boxCode = typeof isBoxCode === 'function' && isBoxCode(code);
+      if (car.tileCount !== p.boxZaehler) {
+        p.boxZaehler = car.tileCount;
+        p.boxCodeSeit = now;
+      }
+      if (boxCode) {
+        p.boxGesehen = true;
+        if (code === CODE_BOX_BUCHT) {
+          if (!p.boxBayAt) p.boxBayAt = now;
+          if (now - p.boxBayAt >= PIT_BOX_BAY_SETTLE_MS) {
+            npcBoxStehen(car);
+            return true;
+          }
+        } else if (now - (p.boxCodeSeit || now) >= PIT_BOX_EIN_HOLD_MS) {
+          // Auto ist bereits in 0x0e (Einfahrt) zum Stehen gekommen -> Standzeit jetzt exakt zaehlen.
+          npcBoxStehen(car);
+          return true;
+        }
+        return true;
+      }
+      // Ohne physischen 0x0e/0x0f-Code (z. B. Simulation/Pruefstand oder Einfahrt verpasst):
+      if (g.tileIndex === pk) {
+        if (!p.pkSeit) p.pkSeit = now;
+        if (now - p.pkSeit >= PIT_BOX_FALLBACK_MS) {
+          p.phase = 'halt'; p.at = now;
+          log(garageLabel(car) + ': bremst in der Boxengasse ab.', 'info');
+        }
+        return true;
+      }
+      const nT2 = (typeof currentTrackTiles !== 'undefined' && currentTrackTiles) ? currentTrackTiles.length : 0;
+      const vorPk2 = nT2 > 1 ? (pk - 1 + nT2) % nT2 : pk;
+      if (g.tileIndex !== vorPk2 && !p.boxGesehen && now - p.at > 400) {
+        log(garageLabel(car) + ': Boxengasse verpasst – nächster Versuch in der nächsten Runde.', 'info');
+        g.pit = null;
+        pitPlatzRaeumen(car);
+        return false;
       }
       return true;
     }
@@ -116184,7 +116544,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         npcBoxKlang(car, false);
         // v1.2.4: Ausparken wie das Safety Car (scAus, mit dem Gasfaktor), ohne Halt in das normale Fahren.
         // v1.2.67: beim Querlagen-Tankort heraus ueber die Querlage (pitQuer blendet in PIT_RAUS_MS aus).
-        if (p.ort !== 'rand') {
+        // v2.0.43: in der Carrera Hybrid Boxengasse ebenfalls direkt vorwaerts heraus ohne Safety-Car-Lenkskript.
+        if (p.ort !== 'rand' && p.ort !== 'boxengasse') {
           randHaltStarten(car, { phase: 'skript', quer: 0, skript: scAusSkript(), anpassMs: 0, vonDrive: 0, weiter: true,
             fertig: (c) => { if (c.ghost) { c.ghost.pit = null; } pitPlatzRaeumen(c); if (c.ghost) pitFaelligZiehen(c.ghost); } });
         }
@@ -116199,11 +116560,13 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         // die bei laufendem Regen Slicks aufzieht, weil der Stopp anders begruendet war,
         // gibt es nicht. Damit erledigt ein Planstopp den Reifenwechsel gleich mit, und der
         // Ghost braucht nicht zweimal herein.
-        npcBoxDienst(car);   // v1.8.105: voller Tank, neue Reifen
+        npcBoxDienst(car, p.plan);   // v1.8.105 / v2.0.43: geplante Tankmenge, neue Reifenmischung
         const will = reifenPassend();
-        if (g.reifen !== will) {
-          log(garageLabel(car) + ': ' + reifenName(will) + 'reifen aufgezogen.', 'info');
+        const neuMix = (p.plan && p.plan.zielMischung) ? p.plan.zielMischung : (will === 'regen' ? 'regen' : 'mittel');
+        if (g.reifen !== will || g.npcMischung !== neuMix) {
+          if (g.reifen !== will) log(garageLabel(car) + ': ' + reifenName(will) + 'reifen aufgezogen.', 'info');
           g.reifen = will;
+          if (will === 'regen') g.npcMischung = 'regen';
           // Die Oberflaeche gleich mit, nicht erst im naechsten Takt: der Regler liest sie
           // im selben Durchlauf weiter unten.
           ghostOberflaecheSetzen(car);
@@ -116212,6 +116575,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         // den Leseschwellen-Boden schon eingebaut. Ein eigener Hochlauf waere ein zweiter Ort
         // fuer dieselbe Rampe.
         g.unparkAt = now;
+        if (p.ort === 'boxengasse') g.boxExitBis = now + PIT_BOX_EXIT_NPC_MS;
         g.iTerm = 0;
         log(garageLabel(car) + ': f\u00e4hrt aus der Box.', 'info');
       }
@@ -116226,10 +116590,33 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     }
     return true;
   }
-  // Ende der Einparkfolge: die Standzeit beginnt (mit Rammstrafe), dazu die Ratsche.
+  // v2.0.43: Fahren NPCs in die physische Carrera Hybrid Boxengasse?
+  // Standardmaessig AN, sobald eine Boxengasse eingebaut (TILE_TYPE.PIT) oder als Boxen-Option gewaehlt ist -
+  // ausser der Nutzer schaltet NPC-Boxenstopps (#ghost-pit) oder #ghost-pit-boxengasse im NPC-Menue ab.
+  function npcBoxengasseAktiv() {
+    if (!ghostCfg.pitAn) return false;
+    const s = $('ghost-pit-ort');
+    if (s && s.value === 'boxengasse') return true;
+    if (ghostCfg.pitBoxengasse === false) return false;
+    try { if (typeof VF !== 'undefined' && VF && VF.aktiv) return false; } catch (e) { /* egal */ }
+    const mitBox = (typeof trackHatBoxengasse === 'function' && trackHatBoxengasse())
+                || (typeof pitTrigger === 'string' && pitTrigger === 'boxengasse');
+    return trackMode === 'on' && mitBox;
+  }
   function npcTankort() {
+    if (npcBoxengasseAktiv()) return 'boxengasse';
     const s = $('ghost-pit-ort');
     return s && s.value === 'rand' ? 'rand' : 'folge';
+  }
+  // Nicht-pittende NPCs auf der Boxengassen-Kachel links halten, damit sie nicht versehentlich rechts abbiegen.
+  function pitBoxengasseMeiden(car) {
+    if (!npcBoxengasseAktiv() || !car || !car.ghost || car.ghost.pit) return false;
+    const tiles = currentTrackTiles;
+    if (!tiles || tiles.length < 3 || car.ghost.tileIndex === null || car.ghost.tileIndex === undefined) return false;
+    const bi = tiles.findIndex((t) => t && t.type === TILE_TYPE.PIT);
+    if (bi < 0) return false;
+    const n = tiles.length, vorBi = (bi - 1 + n) % n;
+    return car.ghost.tileIndex === bi || car.ghost.tileIndex === vorBi;
   }
   // v1.3.123: maximale NPC-Querlage (Optionen -> NPCs). BESTELLT: "Bei allen NPC-Linien ca. 5 %
   // der Aussenseite begrenzen ... das Firmware-Update erlaubt den NPCs weit aussen zu fahren,
@@ -118903,8 +119290,13 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       }
       g.tileStart = now;
       g.lastCount = c.tileCount;
-      g.tileIndex = g.tileIndex === null ? 0 : (g.tileIndex + schritte) % currentTrackTiles.length;
-      g.tilesTotal = (g.tilesTotal || 0) + 1;
+      // v2.0.43: 0x0e -> 0x0f sind zwei Zaehlerschritte innerhalb derselben doppelt langen Boxengassen-Kachel.
+      const bleibtAufBox = typeof isCarreraBoxCode === 'function' && isCarreraBoxCode(c.tileCode)
+        && g.tileIndex !== null && currentTrackTiles[g.tileIndex] && currentTrackTiles[g.tileIndex].type === TILE_TYPE.PIT;
+      if (!bleibtAufBox) {
+        g.tileIndex = g.tileIndex === null ? 0 : (g.tileIndex + schritte) % currentTrackTiles.length;
+        g.tilesTotal = (g.tilesTotal || 0) + 1;
+      }
       // Und die Ausrichtung ueber den gemeldeten Code. Sie braucht einen Startwert, den die
       // Zeile darueber liefert - ortAbgleich() VERFEINERT den Index, es setzt ihn nicht.
       ortAbgleich(c);
@@ -120496,7 +120888,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     // Die erste Faelligkeit ziehen. Ohne sie steht pitFaellig auf 0 und der Ghost pittet in
     // der ersten Runde - ein Boxenstopp, bevor jemand eine Runde gefahren ist.
     pitFaelligZiehen(car.ghost);
-    npcVerbrauchInit(car.ghost);   // v1.8.105: Tank wie der Spieler beim Start, neue Reifen
+    npcVerbrauchInit(car.ghost, undefined, car);   // v1.8.105 / v2.0.43: Tank, Reifen, Strategie & Mischung
     npcVerbrauchUebernehmen(altG, car.ghost);   // v1.8.105: Neustart mitten im Rennen tankt nicht auf
     // Den ersten Versuch ziehen, wenn gelernt werden soll. Ohne ihn steht tryPace auf null,
     // und learnSettle() kehrt in genau diesem Fall frueh zurueck, OHNE einen zu ziehen - das
@@ -120892,9 +121284,15 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       // der Zaehlersprung IST die Kachelgrenze, und ein Rest waere die Behauptung, man
       // wuesste, wieviel davon noch zur alten gehoerte.
       g.kachelWeg = 0;
-      g.tilesTotal = (g.tilesTotal || 0) + 1;
       g.lastCount = car.tileCount;
-      g.tileIndex = g.tileIndex === null ? 0 : g.tileIndex + 1;
+      // v2.0.43: 0x0e -> 0x0f sind zwei Kachelzaehler-Schritte innerhalb der doppelt langen Boxengasse (TILE_TYPE.PIT).
+      const bleibtAufBoxG = typeof isCarreraBoxCode === 'function' && isCarreraBoxCode(car.tileCode)
+        && g.tileIndex !== null && currentTrackTiles && currentTrackTiles[g.tileIndex]
+        && currentTrackTiles[g.tileIndex].type === TILE_TYPE.PIT;
+      if (!bleibtAufBoxG) {
+        g.tilesTotal = (g.tilesTotal || 0) + 1;
+        g.tileIndex = g.tileIndex === null ? 0 : g.tileIndex + 1;
+      }
       // Safety Car von neben der Strecke: die Kacheln seit dem Losfahren mitzaehlen (-1 = noch keine).
       if (g.scBoxK !== undefined && g.scBoxK !== null) g.scBoxK++;
       if (g.scHeim) g.scHeimKacheln = (g.scHeimKacheln || 0) + 1;     // Heimweg: Kacheln seit Gruen
@@ -120999,18 +121397,30 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         // einer da ist - der Aufruf hier ist derselbe und liefert deshalb keine -1.
         const platz = pitPlatzSuchen(car);
         pitPlatzBelegen(car, platz);
-        g.pit = { phase: 'anfahrt', at: now, laenge: Math.max(1, ghostCfg.pitSek) * 1000,
+        const grund = reifenNot ? 'reifen' : (verbrauchGrund || 'plan');
+        const plan = typeof npcBoxPlan === 'function' ? npcBoxPlan(car, grund) : null;
+        const dauerMs = plan ? plan.dauerMs : Math.max(1, ghostCfg.pitSek) * 1000;
+        const inBoxengasse = npcTankort() === 'boxengasse';
+        g.pit = { phase: 'anfahrt', at: now, laenge: dauerMs,
                   // Der Platz, und damit die Kachel, auf der dieses Auto haelt.
                   platz: platz,
+                  // Strategie- & Tankplan fuer Standzeit und Service-Uebernahme.
+                  plan: plan,
                   // Der Grund wird MITGEFUEHRT und nicht am Ende neu erfragt: bis der Stopp
                   // vorbei ist, kann das Wetter schon wieder gewechselt haben, und dann
                   // haette ein Reifenstopp rueckblickend keinen Grund gehabt.
-                  grund: reifenNot ? 'reifen' : (verbrauchGrund || 'plan') };
-        log(garageLabel(car) + ': f\u00e4hrt in die Box, Platz ' + (platz + 1)
-            + ' (Kachel ' + pitKachelFuer(platz) + '), h\u00e4lt rechts am Rand'
-            + (reifenNot ? ' \u2013 ' + reifenName(reifenPassend()) + 'reifen.'
-               : verbrauchGrund === 'sprit' ? ' \u2013 tanken.' : verbrauchGrund === 'verschleiss' ? ' \u2013 neue Reifen.' : '.'),
-            'info');
+                  grund: grund };
+        const planInfo = plan && typeof npcStrategieAktiv === 'function' && npcStrategieAktiv() && npcVerbrauchAktiv(car)
+          ? ' [' + plan.strategieName + ', ' + (typeof mischungName === 'function' ? mischungName(plan.zielMischung) : plan.zielMischung)
+            + ', Tank ' + Math.round(plan.tankVor) + '->' + Math.round(plan.tankZiel) + ' %, '
+            + (dauerMs / 1000).toFixed(1) + ' s]'
+          : '';
+        log(garageLabel(car) + ': f\u00e4hrt in die ' + (inBoxengasse ? 'Carrera Hybrid Boxengasse' : 'Box')
+            + ', Platz ' + (platz + 1) + ' (Kachel ' + pitKachelFuer(platz) + ')'
+            + (inBoxengasse ? '' : ', h\u00e4lt rechts am Rand')
+            + (reifenNot ? ' \u2013 ' + reifenName(reifenPassend()) + 'reifen'
+               : verbrauchGrund === 'sprit' ? ' \u2013 tanken' : verbrauchGrund === 'verschleiss' ? ' \u2013 neue Reifen' : '')
+            + planInfo + '.', 'info');
         showHudToast(garageLabel(car).toUpperCase()
                      + (reifenNot ? ' HOLT ' + reifenName(reifenPassend()).toUpperCase()
                                     + 'REIFEN'
@@ -121592,6 +122002,16 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
           target = Math.max(target * rampe, Math.min(target, GHOST_LESE_TEMPO));
         }
       }
+      // v2.0.43: Nach Ausfahrt aus der Carrera Hybrid Boxengasse zusaetzliche Deckel-Rampe gegen Firmware-Schub.
+      if (g.boxExitBis) {
+        if (now >= g.boxExitBis) {
+          g.boxExitBis = 0;
+        } else {
+          const pBx = 1 - (g.boxExitBis - now) / PIT_BOX_EXIT_NPC_MS;
+          const bxDeckel = formationPace() + (1 - formationPace()) * Math.max(0, Math.min(1, pBx));
+          target = Math.min(target, bxDeckel);
+        }
+      }
 
       // ---- DER BOXENSTOPP UEBERSCHREIBT DAS ZIEL ------------------------------------
       //
@@ -121934,6 +122354,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         // ist die Zusage. Sie steht NACH der Ratenbegrenzung, damit sie nicht wegen der
         // Traegheit einen Takt zu spaet greift.
         if (pitSperreRechts(car)) steer = Math.min(steer, 0);
+        if (pitBoxengasseMeiden(car)) steer = Math.min(steer, -0.15);
         const querRoh = Math.max(-1, Math.min(1, steer));
         // ---- DER NACHLAUF IST JETZT EINE ZEITKONSTANTE UND KEIN TAKTBRUCHTEIL ---------
         //
@@ -122061,11 +122482,15 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     // down would keep a byte on the motor for another second or two, and "stops driving"
     // has to mean stops, not eases off — the car is somewhere it should not be.
     // Safety Car neben der Strecke: der Gegenschub in der Bremsphase geht auch ABSEITS hinaus (sonst hart null).
-    const drive = car.role === 'online'
-      ? Math.max(0, (armed && !offTrack && !g.onlineWartet) ? out.motorPWM : 0)
-      : scGegenschubDrive(car, (armed && !offTrack) ? out.motorPWM : 0);
+    // v2.0.43: Waehrend der Standphase in der Box (insb. Carrera Hybrid Boxengasse) hart 0 senden,
+    // damit die Firmware das Auto nicht vor Ablauf der exakten Standzeit weiterfahren laesst.
+    const boxStehtHart = !!(g.pit && g.pit.phase === 'stand');
+    const drive = boxStehtHart ? 0
+      : (car.role === 'online'
+        ? Math.max(0, (armed && !offTrack && !g.onlineWartet) ? out.motorPWM : 0)
+        : scGegenschubDrive(car, (armed && !offTrack) ? out.motorPWM : 0));
     npcVerbrauchTakt(car, drive, dt);   // v1.8.105: Tank und Reifen mit dem Byte, das hinausgeht
-    if (!armed || offTrack || (car.role === 'online' && g.onlineWartet && drive === 0)) { e.state.speedKmh = 0; e.state.virtualSpeed = 0; }
+    if (boxStehtHart || !armed || offTrack || (car.role === 'online' && g.onlineWartet && drive === 0)) { e.state.speedKmh = 0; e.state.virtualSpeed = 0; }
     let lights = car.railLight !== null && car.railLight !== undefined
       ? car.railLight
       : (trackModeBit() | LIGHT_HEAD | (brake > 0.05 ? LIGHT_BRAKE : 0));
@@ -122318,7 +122743,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   // g.freeRun, und beides liegt am Auto. Ein Ghost-Objekt allein reichte nicht.
   function ghostReifenTempo(car) {
     const reifen = reifenGefahren(car);
-    const z = REIFEN_GRIFF[reifen] || REIFEN_GRIFF.trocken;
+    const z = (typeof npcReifenGriffZeile === 'function')
+      ? npcReifenGriffZeile(car)
+      : (REIFEN_GRIFF[reifen] || REIFEN_GRIFF.trocken);
     const nass = ghostNassAnteil(car);
     // Der Griff, den DIESER Reifen gerade hat, und der Griff, den der richtige haette.
     const griff = z.dry + (z.rain - z.dry) * nass;
@@ -122327,30 +122754,18 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     // Die abgenommene Grundlinie: nass kostet 0,85, trocken nichts. Ueber dieselbe Rampe,
     // damit auch dieser Teil nicht springt.
     const basis = 1 + (GHOST_REGEN_TEMPO - 1) * nass;
-    // Und darauf das Verhaeltnis der Griffe. Bei passenden Reifen ist es genau 1, der
-    // bekannte Fall bleibt also unberuehrt.
+    // Und darauf das Verhaeltnis der Griffe. Bei passenden Reifen (Mittel im Trockenen, Regen im Regen)
+    // ist es genau 1; Weich faehrt schneller, Hart etwas ruhiger aber haltbarer.
     return basis * Math.sqrt(Math.max(0.05, griff) / Math.max(1e-6, griffSoll));
   }
 
-  // Die Oberflaeche im MOTOR des Ghosts, damit Bremsweg und Anfahren zur Reifenwahl passen.
-  //
-  // DAS BEHEBT AUCH EINEN STILLEN FEHLER, der vor dieser Bestellung schon da war:
-  // startGhost() kopiert mit Object.assign das ganze Konfigurationsobjekt des Spielers, und
-  // darin stehen gripScale und aquaplaning. Ein Ghost erbte also die REIFENWAHL DES SPIELERS
-  // im Moment seines Starts - wer mit Regenreifen im Trockenen losfuhr, gab den Ghosts
-  // seinen Nachteil mit -, und danach aenderte sie niemand mehr: ein Wetterwechsel im Rennen
-  // liess die Oberflaeche der Ghosts stehen, wo sie beim Start war.
-  //
-  // Ohne mischungWert(): das ist die Interpolation gegen den Mittelreifen, und sie liefert
-  // Staerke 0, wenn die Reifensimulation des SPIELERS aus ist. Nasser Asphalt ist aber
-  // Wetter und kein Verschleissmodell - dass ein Ghost im Regen laenger bremst, haengt nicht
-  // daran, ob der Spieler seine Reifen simuliert. Der Ausschalter fuer dieses Verhalten ist
-  // der Ghost-Boxenstopp-Schalter, nicht der Reifenregler des Spielers.
   function ghostOberflaecheSetzen(car) {
     const g = car && car.ghost;
     if (!g || !g.engine) return;
     const reifen = reifenGefahren(car);
-    const z = REIFEN_GRIFF[reifen] || REIFEN_GRIFF.trocken;
+    const z = (typeof npcReifenGriffZeile === 'function')
+      ? npcReifenGriffZeile(car)
+      : (REIFEN_GRIFF[reifen] || REIFEN_GRIFF.trocken);
     const nass = ghostNassAnteil(car);
     g.engine.config.gripScale = z.dry + (z.rain - z.dry) * nass;
     // Oel (Zufallsevents): weniger Griff als nass, wie beim Spieler.
@@ -123700,36 +124115,27 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   // movement, because the car has mass, the tyres need time and the steering has a top
   // speed. Everything here reuses the SAME physics instance class the car is driven with —
   // a separate toy model would teach a fiction.
-  // ============================ NPC-VERBRAUCH: TANK UND REIFEN DER ECHTEN NPCs (v1.8.105, WIP) ============================
+  // ============================ NPC-VERBRAUCH, BOXENSTRATEGIEN & STANDZEIT (v1.8.105 / v2.0.43) ============================
   //
-  // BESTELLT: "Real NPCs: Move the pitstop settings into their own NPC pitstop section. Default should be that NPC fuel and
+  // BESTELLT (v1.8.105): "Real NPCs: Move the pitstop settings into their own NPC pitstop section. Default should be that NPC fuel and
   // tyres is depleted at approximately the speed of player cars' fuel, so that the cars go for a pit stop in time or slow
   // down when the box is blocked and they are out of fuel."
+  // BESTELLT (v2.0.43): "Baue auch verschiedene NPC Boxenstrategien ein mit Reifenmischung usw. Wie voll die NPCs tanken,
+  // soll sich auch auf die Standzeit auswirken."
   //
-  // Bis v1.8.104 hatten die echten NPCs weder Tank noch Reifenverschleiss (startGhost: fuelWeightEffect 0, tyreEffect 0);
-  // sie pitteten nach einem gezogenen Rundenband (ghost-pit-min/-max). Jetzt traegt jeder NPC einen Tank und einen
-  // Verschleisswert, nach DEMSELBEN Modell wie das Spielerauto:
-  //   - Sprit: |Antrieb| x dt x fuelDrainPerSec (Prozent je Sekunde bei Vollgas, wie fuelTankTick() in 70-race.js). Der
-  //     Antrieb ist das Byte, das ans Auto geht (out.motorPWM nach scGegenschubDrive), wie beim Spieler das gesendete Gas.
-  //   - Reifen: tyreWearRate x Mischung (tyreWearMix) x tyreEffect x Arbeit x dt (wie 40-physics.js); die Arbeit aus Quer-
-  //     und Laengsausnutzung mal Tempo durch Hoechsttempo aus dem Motor des NPCs. Ohne Temperatur und Reifendruck: der
-  //     NPC-Motor hat kein Reifenmodell (sein Griff bleibt so abgestimmt wie bisher), dafuer der Faktor NPC_VB.waerme,
-  //     abgeglichen auf das Spielermodell in derselben Fahrt (Selbsttest "NPC v1.8.105: Verbrauch wie Spieler").
-  //   - Faktor aus der Option "NPC: Verbrauch" (npc-verbrauch): Wie Spieler 1 (Vorgabe), Weniger 0,5, Mehr 1,5, Aus 0.
-  //     Ist der Tankverbrauch oder das Reifenmodell des Spielers aus, ist es das auch fuer die NPCs.
-  // Folgen:
-  //   - Entscheidung einmal je Runde auf der Kachel vor der Box (dort, wo schon der Plan- und der Reifenstopp angesetzt
-  //     werden): npcBoxGrund(). Tank reicht nicht bis ins Ziel UND nicht mehr fuer eine weitere Runde mit Reserve ->
-  //     'sprit'; Reifen ueber 70 % oder in der naechsten Runde ueber 90 % und halten nicht bis ins Ziel -> 'verschleiss'.
-  //     In der Zielrunde (Rest unter 0,3 Runden) nie. Kurzes Rennen: der Tank reicht, also kein Stopp.
-  //   - Box besetzt (pitErlaubt() falsch: Platz belegt, Gelb, Einfuehrungsrunde): weiterfahren, naechste Runde erneut.
-  //   - Leerer Tank: das Zieltempo geht wie beim Spieler ueber FUEL_CUT_TAU zurueck, aber nur bis zur Leseschwelle
-  //     (GHOST_READ_MIN): darunter liest das echte Auto die Bahn nicht mehr und der Abgangsmelder stellte es ab.
-  //   - Abgefahrene Reifen: in Kurven Tempo mal Wurzel aus (1 - tyreWearPenalty x Verschleiss), wie die Kurvengriff-
-  //     Rechnung der virtuellen NPCs (60d-virtuell.js, vfNpcBoxRennen).
-  //   - Beim Stopp (Phase 'raus' in pitTick) voller Tank und neue Reifen; beim Rennstart voller Tank wie der Spieler.
-  //   - Rundenband: im Verbrauchsmodus gilt es nur, wenn es nicht auf der Werkseinstellung 5 bis 9 steht (also selbst
-  //     verstellt wurde) - dann bleibt die alte Wahl des Nutzers wirksam. Mit Verbrauch "Aus" gilt es wie bisher.
+  // Jeder NPC traegt einen Tank, Reifenverschleiss, eine Reifenmischung (weich / mittel / hart / regen aus TYRE_MIX)
+  // und eine Boxenstrategie (ausgewogen / aggressiv / ausdauer / spritsparer):
+  //   - Sprit: |Antrieb| x dt x fuelDrainPerSec x Verbrauchsfaktor x Strategie-Faktor (wie fuelTankTick()).
+  //   - Reifen: tyreWearRate x Mischung (npcMischungVerschleiss) x tyreEffect x Arbeit x NPC_VB.waerme x dt x Faktor.
+  //   - Strategien (bei #npc-strategie = 'gemischt' ueber das Feld verteilt; Platz 0 bleibt 'ausgewogen'/Mittel fuer
+  //     bitgleiche Einzelauto-Basis):
+  //       ausgewogen  : Mittel -> Mittel/Weich, mittlere Stints, tankt Restbedarf + 14 % Reserve
+  //       aggressiv   : Weich -> Weich/Mittel (Undercut), kuerzere Stints, leichterer Tank -> kuerzere Stopps
+  //       ausdauer    : Hart -> Hart/Mittel (Overcut / 1-Stopp), lange Stints, vollerer Tank -> laengere Stopps
+  //       spritsparer : Mittel -> Hart, spart ~10 % Sprit, praezises Nachtanken (+8 % Reserve) -> kurze Endstopps
+  //   - Standzeit (npcBoxDauerMs): Basiszeit (Reifenwechsel oder Splash-and-Dash, skaliert mit ghostCfg.pitSek)
+  //     PLUS reine Tankzeit = nachfuellPct / PIT_FUEL_PER_SEC. Mehr getankter Sprit verlaengert die Standzeit also
+  //     direkt und spuerbar (z. B. +20 % ~ +0,9 s, +60 % ~ +2,7 s, +100 % ~ +4,5 s).
 
   const NPC_VERBRAUCH_STUFEN = { spieler: 1, weniger: 0.5, mehr: 1.5, aus: 0 };
   const NPC_BOX_BAND_WERK = [5, 9];   // Markup ghost-pit-min / ghost-pit-max und ghostCfg
@@ -123743,11 +124149,32 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     waerme: 0.87,           // Abgleich auf das Spielermodell: gleiche Fahrt, NPC-Motor ohne Faktor 1,148-mal so viel (Selbsttest)
   };
 
+  // Vier Rennstrategien fuer echte NPCs.
+  // Slot 0 in 'gemischt' ist immer 'ausgewogen' (Start auf 'mittel', 1.0x Griff & 1.0x Verschleiss), damit
+  // Einzelauto-Messungen und bestehende Paritaetstests exakt ihre Grundlinie behalten.
+  const NPC_STRATEGIEN = {
+    ausgewogen:  { name: 'Ausgewogen',  mischungen: ['mittel', 'mittel', 'weich'], reifenMax: 0.70, reserve: 0.35,
+                   tankReserve: 1.14, tankBasis: 85, maxStintTank: 88, minStintTank: 60, verbrauchsFaktor: 1.00, tempoFaktor: 1.000 },
+    aggressiv:   { name: 'Aggressiv',   mischungen: ['weich', 'weich', 'mittel'],  reifenMax: 0.62, reserve: 0.45,
+                   tankReserve: 1.10, tankBasis: 62, maxStintTank: 70, minStintTank: 48, verbrauchsFaktor: 1.04, tempoFaktor: 1.015 },
+    ausdauer:    { name: 'Ausdauer',    mischungen: ['hart', 'hart', 'mittel'],    reifenMax: 0.78, reserve: 0.25,
+                   tankReserve: 1.18, tankBasis: 100, maxStintTank: 100, minStintTank: 85, verbrauchsFaktor: 0.97, tempoFaktor: 0.995 },
+    spritsparer: { name: 'Spritsparer', mischungen: ['mittel', 'hart', 'mittel'],  reifenMax: 0.75, reserve: 0.22,
+                   tankReserve: 1.08, tankBasis: 74, maxStintTank: 80, minStintTank: 52, verbrauchsFaktor: 0.90, tempoFaktor: 0.985 },
+  };
+  const NPC_STRATEGIE_FOLGE = ['ausgewogen', 'aggressiv', 'ausdauer', 'spritsparer'];
+
   function npcVerbrauchFaktor() {
     const el = typeof document !== 'undefined' ? document.getElementById('npc-verbrauch') : null;
     const v = el ? NPC_VERBRAUCH_STUFEN[el.value] : undefined;
     return v === undefined ? 1 : v;
   }
+  function npcStrategieModus() {
+    const el = typeof document !== 'undefined' ? document.getElementById('npc-strategie') : null;
+    const v = el ? el.value : 'gemischt';
+    return (v === 'aus' || v === 'gemischt' || NPC_STRATEGIEN[v]) ? v : 'gemischt';
+  }
+  function npcStrategieAktiv() { return npcStrategieModus() !== 'aus'; }
   function npcSpritAn() { return typeof fuelSimOn === 'function' ? fuelSimOn() : fuelDrainPerSec > 0; }
   function npcReifenAn() {
     return physEngine.config.tyreEffect > 0 && physEngine.config.tyreWearRate > 0;
@@ -123774,12 +124201,85 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     return !npcVerbrauchAktiv(car) || npcBandEigen();
   }
 
+  function npcMischungErlaubt(m) {
+    if (m === 'regen') return 'regen';
+    if (typeof mischungErlaubt === 'function') return mischungErlaubt(m || 'mittel');
+    return (m === 'weich' || m === 'mittel' || m === 'hart') ? m : 'mittel';
+  }
+  function npcSlotIndex(car) {
+    if (!car || typeof garage === 'undefined') return 0;
+    let idx = 0;
+    for (const c of garage) {
+      if (c === car) return idx;
+      if (c && c.role === 'ghost') idx++;
+    }
+    return idx;
+  }
+  function npcStrategieKeyFuer(car, slotIdx) {
+    const modus = npcStrategieModus();
+    if (modus === 'aus') return 'ausgewogen';
+    if (NPC_STRATEGIEN[modus]) return modus;
+    // Im freien Fahren (ohne Rennstart / ohne explizite Slot-Zuweisung) bleibt 'gemischt' neutral ('ausgewogen'/Mittel),
+    // damit freie Testfahrten und Wetter-Proben bitgleich auf 1,00 Grundlinie bleiben; beim Rennstart verteilt
+    // npcVerbrauchRennstart() alle vier Strategien ueber das Feld.
+    const imRennen = raceState === 'racing' || raceState === 'finishing';
+    if (!imRennen && slotIdx === undefined) return 'ausgewogen';
+    const i = slotIdx !== undefined ? slotIdx : npcSlotIndex(car);
+    return NPC_STRATEGIE_FOLGE[((i % NPC_STRATEGIE_FOLGE.length) + NPC_STRATEGIE_FOLGE.length) % NPC_STRATEGIE_FOLGE.length];
+  }
+  function npcStrategieVon(car) {
+    const g = car && car.ghost;
+    const key = (g && g.npcStrategie && NPC_STRATEGIEN[g.npcStrategie]) ? g.npcStrategie : 'ausgewogen';
+    return NPC_STRATEGIEN[key];
+  }
+  function npcStrategieZuweisen(car, slotIdx) {
+    const g = car && car.ghost;
+    if (!g) return null;
+    const key = npcStrategieKeyFuer(car, slotIdx);
+    const strat = NPC_STRATEGIEN[key] || NPC_STRATEGIEN.ausgewogen;
+    g.npcStrategie = key;
+    const regenJetzt = typeof reifenPassend === 'function' && reifenPassend() === 'regen';
+    g.npcMischung = regenJetzt ? 'regen' : npcMischungErlaubt(strat.mischungen[0]);
+    if (typeof ghostOberflaecheSetzen === 'function' && car.ghost && car.ghost.engine) {
+      ghostOberflaecheSetzen(car);
+    }
+    return key;
+  }
+  function npcMischungVon(car) {
+    const g = car && car.ghost;
+    if (!g) return 'mittel';
+    const gef = typeof reifenGefahren === 'function' ? reifenGefahren(car) : (g.reifen || 'trocken');
+    if (gef === 'regen') return 'regen';
+    if (!npcStrategieAktiv() || !g.npcMischung || g.npcMischung === 'regen') return 'mittel';
+    return npcMischungErlaubt(g.npcMischung);
+  }
+  function npcMischungVerschleiss(car) {
+    const g = car && car.ghost;
+    if (!npcStrategieAktiv() || !g || !g.npcMischung) return (physEngine.config.tyreWearMix || 1);
+    const mix = npcMischungVon(car);
+    if (typeof TYRE_MIX !== 'undefined' && TYRE_MIX[mix]) {
+      // Wenn der NPC auf der Standardmischung 'mittel' faehrt und der Spieler selbst eine andere Mischung gewaehlt hat,
+      // bleibt die NPC-Mischung eigenstaendig (1.0 fuer mittel, 1.6 fuer weich, 0.55 fuer hart, 0.85 fuer regen).
+      return TYRE_MIX[mix].verschleiss;
+    }
+    return 1;
+  }
+  function npcReifenGriffZeile(car) {
+    const gef = typeof reifenGefahren === 'function' ? reifenGefahren(car) : 'trocken';
+    if (gef === 'regen') return { dry: 0.88, rain: 0.80 };
+    const mix = npcMischungVon(car);
+    if (typeof TYRE_MIX !== 'undefined' && TYRE_MIX[mix] && mix !== 'mittel') {
+      return { dry: TYRE_MIX[mix].griff, rain: TYRE_MIX[mix].nass };
+    }
+    return { dry: 1.00, rain: 0.45 };
+  }
+
   function npcTankStart() {
     let t = 100;
     try { t = (typeof setupStartTankL === 'function' ? setupStartTankL() : raceFuelStartL) / FUEL_TANK_LITERS * 100; } catch (e) { t = 100; }
     return Math.max(5, Math.min(100, t || 100));
   }
-  function npcVerbrauchInit(g, tank) {
+  function npcVerbrauchInit(g, tank, car, slotIdx) {
     if (!g) return;
     g.npcTank = tank === undefined ? npcTankStart() : tank;
     g.npcReifen = 0;
@@ -123788,44 +124288,63 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     g.npcRundeTank = 0; g.npcRundeReifen = 0; g.npcRundeMs = 0;
     g.npcMessTank = g.npcTank; g.npcMessReifen = 0; g.npcMessAb = 0; g.npcMessGueltig = false;
     g.npcWartet = 0;
+    if (car) {
+      npcStrategieZuweisen(car, slotIdx);
+    } else {
+      const stratKey = npcStrategieModus() === 'aus' ? 'ausgewogen'
+        : (NPC_STRATEGIEN[npcStrategieModus()] ? npcStrategieModus() : 'ausgewogen');
+      g.npcStrategie = stratKey;
+      const regenJetzt = typeof reifenPassend === 'function' && reifenPassend() === 'regen';
+      g.npcMischung = regenJetzt ? 'regen' : npcMischungErlaubt(NPC_STRATEGIEN[stratKey].mischungen[0]);
+    }
   }
   // startGhost() legt jedes Mal einen frischen Ghost an. Mitten im Rennen (Neustart nach einem Abflug, erneutes
-  // Losfahren) bleiben Tank, Reifen und Stoppzahl des alten - sonst waere ein Neustart ein Gratis-Boxenstopp.
+  // Losfahren) bleiben Tank, Reifen, Mischung, Strategie und Stoppzahl des alten - sonst waere ein Neustart ein Gratis-Stopp.
   function npcVerbrauchUebernehmen(alt, neu) {
     if (!alt || !neu || alt === neu || alt.npcTank === undefined) return;
     if (raceState !== 'racing' && raceState !== 'finishing') return;
-    for (const k of ['npcTank', 'npcReifen', 'npcStopps', 'npcRundeTank', 'npcRundeReifen', 'npcRundeMs']) neu[k] = alt[k];
+    for (const k of ['npcTank', 'npcReifen', 'npcStopps', 'npcRundeTank', 'npcRundeReifen', 'npcRundeMs', 'npcStrategie', 'npcMischung']) {
+      if (alt[k] !== undefined) neu[k] = alt[k];
+    }
     neu.npcMessGueltig = false;
   }
-  // Beim Rennstart (70-race.js, neben dem Ruecksetzen der Rundenlisten): alle NPCs voll und auf neuen Reifen.
+  // Beim Rennstart (70-race.js, neben dem Ruecksetzen der Rundenlisten): alle NPCs voll, auf frischer Strategie-Mischung.
   function npcVerbrauchRennstart() {
     if (typeof garage === 'undefined') return;
-    for (const c of garage) if (c && c.ghost) npcVerbrauchInit(c.ghost);
+    let slot = 0;
+    for (const c of garage) {
+      if (c && c.ghost) {
+        const sIdx = c.role === 'ghost' ? slot++ : 0;
+        npcVerbrauchInit(c.ghost, undefined, c, sIdx);
+      }
+    }
   }
 
   // Ein Takt Verbrauch, NACH e.update(): `antrieb` ist das Byte, das hinausgeht.
   function npcVerbrauchTakt(car, antrieb, dt) {
     const g = car && car.ghost;
     if (!g) return;
-    if (g.npcTank === undefined) npcVerbrauchInit(g);
+    if (g.npcTank === undefined) npcVerbrauchInit(g, undefined, car);
     if (!npcVerbrauchGilt(car) || !(dt > 0)) return;
     if (g.pit && g.pit.phase === 'stand') return;          // in der Box laeuft der Motor nicht
     const f = npcVerbrauchFaktor();
+    const strat = npcStrategieAktiv() ? npcStrategieVon(car) : NPC_STRATEGIEN.ausgewogen;
     if (npcSpritAn()) {
       const vorher = g.npcTank;
       g.npcTank = Math.max(0, g.npcTank - Math.abs(antrieb || 0) * dt * fuelDrainPerSec * f
+        * (strat.verbrauchsFaktor || 1)
         * (typeof vfSpritFaktor === 'function' ? vfSpritFaktor() : 1));
       if (vorher > 0 && g.npcTank <= 0) log(garageLabel(car) + ': Tank leer, fährt langsam bis zur Box.', 'warn');
     }
     if (npcReifenAn() && g.engine && g.engine.state) {
       const st = g.engine.state, top = (g.engine.config && g.engine.config.topSpeedKmh) || 1, c = physEngine.config;
       const arbeit = Math.min(1, (Math.abs(st.latUse || 0) + Math.abs(st.longUse || 0)) * (Math.abs(st.speedKmh || 0) / top));
-      g.npcReifen = Math.min(1, g.npcReifen + c.tyreWearRate * (c.tyreWearMix || 1) * c.tyreEffect * arbeit * NPC_VB.waerme * dt * f);
+      const mixWear = npcMischungVerschleiss(car);
+      g.npcReifen = Math.min(1, g.npcReifen + c.tyreWearRate * mixWear * c.tyreEffect * arbeit * NPC_VB.waerme * dt * f);
     }
   }
 
-  // Das Zieltempo: leerer Tank (Rampe bis zur Leseschwelle) und abgefahrene Reifen in Kurven. `kurve` ist der
-  // Kurvenabzug aus ghostTick (tight > 0).
+  // Das Zieltempo: leerer Tank (Rampe bis zur Leseschwelle), Strategie-Grundtempo und abgefahrene Reifen in Kurven.
   function npcVerbrauchTempo(car, target, kurve, dt) {
     const g = car && car.ghost;
     if (!g || g.npcTank === undefined || !npcVerbrauchGilt(car)) { if (g) g.npcCut = 1; return target; }
@@ -123833,6 +124352,10 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     if (ziel > (g.npcCut === undefined ? 1 : g.npcCut)) g.npcCut = 1;                // Tanken wirkt sofort
     else g.npcCut += (ziel - g.npcCut) * (1 - Math.exp(-Math.max(0, dt || 0) / FUEL_CUT_TAU));
     if (g.npcCut < 0.999) target = Math.min(target, GHOST_READ_MIN + (1 - GHOST_READ_MIN) * g.npcCut);
+    if (npcStrategieAktiv()) {
+      const strat = npcStrategieVon(car);
+      if (strat.tempoFaktor && strat.tempoFaktor !== 1) target *= strat.tempoFaktor;
+    }
     if (kurve && npcReifenAn() && g.npcReifen > 0) {
       const strafe = (physEngine.config.tyreWearPenalty || 0) * Math.min(1, physEngine.config.tyreEffect || 0);
       target *= Math.sqrt(Math.max(0.05, 1 - strafe * g.npcReifen));
@@ -123860,19 +124383,121 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     if (!g || g.npcTank === undefined || !npcVerbrauchGilt(car)) return '';
     if (rest === undefined) rest = npcRestRunden(car);
     if (!(rest > NPC_VB.zielRest)) return '';
+    const strat = npcStrategieAktiv() ? npcStrategieVon(car) : NPC_STRATEGIEN.ausgewogen;
+    const reserve = strat.reserve !== undefined ? strat.reserve : NPC_VB.reserve;
+    const reifenMax = strat.reifenMax !== undefined ? strat.reifenMax : NPC_VB.reifenMax;
     if (npcSpritAn()) {
       const f = g.npcRundeTank;
       if (f > 0) {
         const reicht = g.npcTank / f;                       // Runden, die der Tank noch hergibt
-        if (reicht < rest + NPC_VB.ziel && reicht < 1 + NPC_VB.reserve) return 'sprit';
+        if (reicht < rest + NPC_VB.ziel && reicht < 1 + reserve) return 'sprit';
       } else if (g.npcTank < NPC_VB.notTank) return 'sprit';
     }
     if (npcReifenAn()) {
       const w = Math.max(0, g.npcRundeReifen || 0);
       const haelt = g.npcReifen + w * rest < 0.95;          // reicht bis ins Ziel: kein Stopp
-      if (!haelt && (g.npcReifen >= NPC_VB.reifenMax || g.npcReifen + w > NPC_VB.reifenNaechste)) return 'verschleiss';
+      if (!haelt && (g.npcReifen >= reifenMax || g.npcReifen + w > NPC_VB.reifenNaechste)) return 'verschleiss';
     }
     return '';
+  }
+
+  // Welche Reifenmischung zieht dieser NPC beim naechsten Stopp auf?
+  function npcNaechsteMischung(car, rest) {
+    const willRegen = typeof reifenPassend === 'function' && reifenPassend() === 'regen';
+    if (willRegen) return 'regen';
+    if (!npcStrategieAktiv()) return 'mittel';
+    const imRennen = raceState === 'racing' || raceState === 'finishing';
+    if (!imRennen && npcStrategieModus() === 'gemischt') return 'mittel';
+    const g = car && car.ghost;
+    const strat = npcStrategieVon(car);
+    const r = rest === undefined ? npcRestRunden(car) : rest;
+    const stoppNr = (g && g.npcStopps ? g.npcStopps : 0) + 1;
+    // Kurzer Schlussstint im Rennen: Weich lohnt sich (falls erlaubt) fuer maximale Schluss-Pace.
+    const w = Math.max(0, (g && g.npcRundeReifen) || 0);
+    if (Number.isFinite(r) && r > 0 && w > 0) {
+      const weichRate = (typeof TYRE_MIX !== 'undefined' && TYRE_MIX.weich) ? TYRE_MIX.weich.verschleiss : 1.6;
+      const altRate = Math.max(0.2, npcMischungVerschleiss(car));
+      const weichRestVerschleiss = w * (weichRate / altRate) * r;
+      if (weichRestVerschleiss < 0.55) return npcMischungErlaubt('weich');
+      const mittelRestVerschleiss = w * (1.0 / altRate) * r;
+      if (mittelRestVerschleiss > 0.85) return 'hart';
+    }
+    const folge = strat.mischungen || ['mittel'];
+    return npcMischungErlaubt(folge[stoppNr % folge.length]);
+  }
+
+  // Wie voll tankt der NPC beim Stopp (in Prozent, 0..100)?
+  // Im freien Fahren ohne Rundenbegrenzung: 100 % (kompatibel zu v1.8.105).
+  // Im Rennen mit gemessener Verbrauchsrate: nur so viel, wie der verbleibende Stint + Sicherheitsreserve braucht!
+  function npcTankZiel(car, rest) {
+    const g = car && car.ghost;
+    if (!g) return 100;
+    const aktuell = Math.max(0, Math.min(100, g.npcTank === undefined ? 100 : g.npcTank));
+    if (!npcSpritAn() || !npcVerbrauchGilt(car) || !npcStrategieAktiv()) return 100;
+    const strat = npcStrategieVon(car);
+    const r = rest === undefined ? npcRestRunden(car) : rest;
+    const f = g.npcRundeTank || 0;
+    if (!Number.isFinite(r)) {
+      // Freies Fahren ohne Rennende: immer voll tanken (erwartet auch der v1.8.105-Test).
+      return 100;
+    }
+    if (!(f > 0)) {
+      return Math.max(aktuell, Math.min(100, strat.tankBasis || 100));
+    }
+    const bedarf = r * f * (strat.tankReserve || 1.14) + Math.min(5, 0.35 * f);
+    let ziel;
+    if (bedarf <= 100) {
+      // Reicht mit einem Stopp bis ins Ziel: punktgenau nachtanken (Splash-and-Dash spart Standzeit!).
+      ziel = Math.ceil(bedarf);
+    } else {
+      // Noch mindestens ein weiterer Stopp noetig: Stint-Fuellung nach Strategie aufteilen.
+      const stints = Math.max(2, Math.ceil(bedarf / (strat.maxStintTank || 90)));
+      ziel = Math.ceil(Math.max(strat.minStintTank || 55, Math.min(strat.maxStintTank || 100, bedarf / stints)));
+    }
+    return Math.max(aktuell, Math.min(100, ziel));
+  }
+
+  // Standzeit in Millisekunden: Basiszeit (Reifenwechsel oder kurzes Tanken) PLUS echte Tankzeit nach Fuel-Menge.
+  // So wirkt sich direkt aus, wie voll ein NPC tankt (z. B. +20 % Sprit = +0,9 s, +90 % Sprit = +4,1 s bei 22 %/s).
+  function npcBoxDauerMs(car, plan) {
+    const basisRegler = Math.max(1, ghostCfg.pitSek || 5);
+    if (!plan || !npcStrategieAktiv() || !npcVerbrauchAktiv(car)) {
+      return Math.round(basisRegler * 1000);
+    }
+    const basisSek = plan.reifenWechsel
+      ? Math.max(1.8, basisRegler * 0.65)
+      : Math.max(1.2, basisRegler * 0.25);
+    const pumpRate = (typeof PIT_FUEL_PER_SEC === 'number' && PIT_FUEL_PER_SEC > 0) ? PIT_FUEL_PER_SEC : 22;
+    const tankSek = Math.max(0, plan.nachfuellPct || 0) / pumpRate;
+    return Math.round((basisSek + tankSek) * 1000);
+  }
+
+  // Vollstaendiger Boxenstopp-Plan eines NPCs (berechnet beim Ansetzen des Stopps).
+  function npcBoxPlan(car, grund, rest) {
+    const g = car && car.ghost;
+    const r = rest === undefined ? npcRestRunden(car) : rest;
+    const tankVor = (g && g.npcTank !== undefined) ? Math.max(0, Math.min(100, g.npcTank)) : 100;
+    const zielMischung = npcNaechsteMischung(car, r);
+    const aktMischung = npcMischungVon(car);
+    const wetterWechsel = (zielMischung === 'regen') !== ((g && g.reifen) === 'regen');
+    const reifenWechsel = wetterWechsel || grund === 'reifen' || grund === 'verschleiss' || grund === 'plan'
+      || zielMischung !== aktMischung || !g || (g.npcReifen || 0) >= 0.25 || !Number.isFinite(r) || r > 3;
+    const tankZiel = npcTankZiel(car, r);
+    const nachfuellPct = (npcSpritAn() && npcVerbrauchGilt(car)) ? Math.max(0, tankZiel - tankVor) : 0;
+    const strat = npcStrategieVon(car);
+    const plan = {
+      grund: grund || 'plan',
+      strategie: (g && g.npcStrategie) || 'ausgewogen',
+      strategieName: strat.name,
+      zielMischung,
+      reifenWechsel,
+      tankVor,
+      tankZiel,
+      nachfuellPct,
+      dauerMs: 0,
+    };
+    plan.dauerMs = npcBoxDauerMs(car, plan);
+    return plan;
   }
 
   // Rundenschluss (ghostTick, g.laps++): Verbrauch der Runde messen. Die erste Runde nach einem Stopp oder nach dem
@@ -123889,30 +124514,45 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     g.npcMessTank = g.npcTank; g.npcMessReifen = g.npcReifen; g.npcMessAb = now; g.npcMessGueltig = true;
   }
 
-  // Beim Verlassen der Box (pitTick, Phase 'raus'): voller Tank, neue Reifen.
-  function npcBoxDienst(car) {
+  // Beim Verlassen der Box (pitTick, Phase 'raus'): geplante Tankmenge und neue Reifenmischung uebernehmen.
+  function npcBoxDienst(car, planArg) {
     const g = car && car.ghost;
     if (!g) return;
-    if (g.npcTank === undefined) npcVerbrauchInit(g);
-    const war = { tank: g.npcTank, reifen: g.npcReifen };
+    if (g.npcTank === undefined) npcVerbrauchInit(g, undefined, car);
+    const plan = planArg || (g.pit && g.pit.plan) || null;
+    const war = { tank: g.npcTank, reifen: g.npcReifen, mischung: g.npcMischung };
     g.npcStopps = (g.npcStopps || 0) + 1;
+    if (plan && plan.zielMischung) {
+      g.npcMischung = plan.zielMischung;
+    }
     if (!npcVerbrauchGilt(car)) return war;
-    g.npcTank = 100; g.npcReifen = 0; g.npcCut = 1; g.npcWartet = 0;
+    const zielTank = (plan && typeof plan.tankZiel === 'number') ? Math.max(g.npcTank, Math.min(100, plan.tankZiel)) : 100;
+    const wechseltReifen = !plan || plan.reifenWechsel !== false;
+    g.npcTank = zielTank;
+    if (wechseltReifen) g.npcReifen = 0;
+    g.npcCut = 1; g.npcWartet = 0;
     g.npcMessGueltig = false;
-    if (war.tank < 99 || war.reifen > 0.01) {
-      log(garageLabel(car) + ': getankt (' + Math.round(war.tank) + ' auf 100 %), neue Reifen (' + Math.round(war.reifen * 100)
-          + ' % abgefahren).', 'info');
+    if (war.tank < zielTank - 0.5 || (wechseltReifen && war.reifen > 0.01) || (plan && plan.zielMischung !== war.mischung)) {
+      const mName = typeof mischungName === 'function' ? mischungName(npcMischungVon(car)) : npcMischungVon(car);
+      const sName = npcStrategieAktiv() ? ' (' + npcStrategieVon(car).name + ')' : '';
+      log(garageLabel(car) + sName + ': getankt (' + Math.round(war.tank) + ' auf ' + Math.round(zielTank) + ' %)'
+          + (wechseltReifen ? ', neue Reifen ' + mName + ' (' + Math.round(war.reifen * 100) + ' % abgefahren).' : ', ohne Reifenwechsel.'), 'info');
     }
     return war;
   }
 
-  // Kurz fuer die Rennuebersicht: Tank und Reifenrest in Prozent, oder '' wenn der Verbrauch nicht gilt.
+  // Kurz fuer die Rennuebersicht: Tank und Reifenrest (inkl. Mischung) in genau zwei mit ' · ' getrennten Teilen.
   function npcVerbrauchKurz(car) {
     const g = car && car.ghost;
     if (!g || g.npcTank === undefined || !npcVerbrauchAktiv(car)) return '';
     const teile = [];
     if (npcSpritAn()) teile.push(t('Tank') + ' ' + Math.round(g.npcTank) + ' %');
-    if (npcReifenAn()) teile.push(t('Reifen') + ' ' + Math.round((1 - g.npcReifen) * 100) + ' %');
+    if (npcReifenAn()) {
+      const mix = npcMischungVon(car);
+      const raw = npcStrategieAktiv() && typeof mischungName === 'function' ? mischungName(mix) : '';
+      const mKurz = raw ? (' ' + raw.charAt(0).toUpperCase() + raw.slice(1)) : '';
+      teile.push(t('Reifen') + mKurz + ' ' + Math.round((1 - g.npcReifen) * 100) + ' %');
+    }
     return teile.join(' · ');
   }
   // =====================================================================================
@@ -153743,12 +154383,16 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       const vorn = (s) => (q) => s * q.x > 0.75 && q.z > 0.9 && q.z < 1.6 && q.y > 0.5 && q.y < 0.85;
       const links = anteil(vorn(1), orange), rechts = anteil(vorn(-1), orange);
       if (!(links > 0.45 && rechts >= 0 && rechts < 0.15)) f.push('keine Schraeglinie vorn: links ' + links.toFixed(2) + ', rechts ' + rechts.toFixed(2) + ' orange');
-      for (const s of [1, -1]) {
-        const lw = anteil((q) => s * q.x > 0.75 && q.z > -1.1 && q.z < -0.2 && q.y > 0.45 && q.y < 0.9, schwarz);
-        if (!(lw > 0.15)) f.push('kein Loewe ' + (s > 0 ? 'links' : 'rechts') + ' (' + lw.toFixed(2) + ' schwarz)');
-      }
+      // v2.0.43: Echte Carrera-Hybrid Lionspeed-GP-#24-Lackierung ist asymmetrisch:
+      // Links (+X): weisse Seitenflanke mit schwarzem Loewen; Rechts (-X): orangerote Seitenflanke mit weissem Loewen.
+      const weiss = (q) => q.r > 200 && q.g > 200 && q.b > 200;
+      const lwL = anteil((q) => q.x > 0.75 && q.z > -1.1 && q.z < -0.2 && q.y > 0.45 && q.y < 0.9, schwarz);
+      if (!(lwL > 0.15)) f.push('kein schwarzer Loewe links (' + lwL.toFixed(2) + ' schwarz)');
+      const orgR = anteil((q) => -q.x > 0.75 && q.z > -1.5 && q.z < -0.2 && q.y > 0.40 && q.y < 0.85, orange);
+      const lwR = anteil((q) => -q.x > 0.75 && q.z > -1.5 && q.z < -0.2 && q.y > 0.40 && q.y < 0.85, weiss);
+      if (!(orgR > 0.25 && lwR > 0.12)) f.push('kein weisser Loewe auf Orange rechts (orange ' + orgR.toFixed(2) + ', weiss ' + lwR.toFixed(2) + ')');
     } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
-    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'vorn links orange, rechts grau (Schraeglinie), Loewe schwarz hinter beiden Tueren' };
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'vorn links orange, rechts weiss (Schraeglinie), links schwarzer & rechts weisser Loewe' };
   });
 
   stAdd('Virtuell v1.7.97: Porsche-Lackierung Orange / Grau (nach Foto, ohne Marken)', async () => {
@@ -158114,9 +158758,10 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       // ghost-rail ist raus (Phase 12, Punkt 13): der Leitplanken-Modus ist nicht mehr
       // abschaltbar, es gibt also kein Kaestchen mehr, das hier gegen ghostCfg.railMode
       // stehen koennte.
-      // Die zwei Boxenstopp-Schalter.
+      // Die drei Boxenstopp-Schalter.
       ['ghost-pit', () => ghostCfg.pitAn],
       ['ghost-pit-free', () => ghostCfg.pitFrei],
+      ['ghost-pit-boxengasse', () => ghostCfg.pitBoxengasse],
       ['pit-enable', () => pitLaneEnabled],
       ['race-flying', () => raceFlying],
       ['race-wx-change', () => raceWxChange],
@@ -188747,6 +189392,279 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       try { if (altSt === null) localStorage.removeItem(VF_STRECKE_STORE); else localStorage.setItem(VF_STRECKE_STORE, altSt); } catch (e) {}
       try { if (altZm === null) localStorage.removeItem(VF_ZIMMER_STORE); else localStorage.setItem(VF_ZIMMER_STORE, altZm); } catch (e) {}
     }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  // ---- v2.0.43: Carrera Hybrid Boxengasse (0x0E / 0x0F), Mitlenken-Modus, NPC-Boxengasse & Strategien ----
+  stAdd('Boxengasse v2.0.43: 0x0E/0x0F Code-Sonde, strikte Ortsbindung & Mitlenken Auto-Pitstop + Ausfahrrampe', () => {
+    const f = [], mass = [];
+    const merk = {
+      tiles: currentTrackTiles, trig: pitTrigger, an: pitLaneEnabled, modus: pitModus,
+      tm: trackMode, vf: VF.aktiv, fh: fahrhilfeModus,
+      kmh: physEngine.state.speedKmh, thr: throttleY, rearm: pitRearmBlockedUntil,
+      fuel, dmg: damage, now: Date.now,
+    };
+    try {
+      // 1. Codes & Namen (0x0e Einfahrt, 0x0f Boxengasse)
+      if (!isCarreraBoxCode(0x0e) || !isCarreraBoxCode(0x0f) || isCarreraBoxCode(0x02)) f.push('isCarreraBoxCode falsch');
+      if (codeZuTyp(0x0e) !== TILE_TYPE.PIT || codeZuTyp(0x0f) !== TILE_TYPE.PIT) f.push('codeZuTyp 0x0e/0x0f != PIT');
+      if (!TILE_LABEL[0x0e] || !TILE_LABEL[0x0f] || !CODE_NAMES[0x0e] || !CODE_NAMES[0x0f]) f.push('Code-Sonde Namen fehlen');
+      const ptSel = $('pit-trigger');
+      if (!ptSel || ![...ptSel.options].some((o) => o.value === 'boxengasse')) f.push('pit-trigger Option boxengasse fehlt');
+
+      // 2. Eingebaute Boxengasse erzwingt 'boxengasse' (nur echt, nicht virtuell)
+      const mitBox = codeToTrack('SGR2G2R2').tiles;
+      mitBox.splice(1, 0, { type: TILE_TYPE.PIT });
+      currentTrackTiles = mitBox;
+      trackMode = 'on'; VF.aktiv = false; pitTrigger = 'anywhere'; pitLaneEnabled = true; pitModus = 'standard';
+      if (!trackHatBoxengasse()) f.push('trackHatBoxengasse falsch');
+      if (pitTriggerWirksam() !== 'boxengasse') f.push('eingebaute Boxengasse erzwingt trigger nicht: ' + pitTriggerWirksam());
+      VF.aktiv = true;
+      if (pitTriggerWirksam() !== 'anywhere') f.push('virtuell durch Boxengasse blockiert');
+      VF.aktiv = false;
+
+      // 3. Strikte Ortsbindung: ausserhalb (0x02) klappt kein Pitstop, drinnen (0x0e/0x0f) schon
+      let uhr = merk.now.call(Date);
+      Date.now = () => uhr;
+      dashBoxZuruecksetzen(); setPitState('off'); pitRearmBlockedUntil = 0;
+      fahrhilfeModus = 'aus';
+      requestPitStop();
+      if (pitState !== 'limited') f.push('Anforderung in boxengasse fehlgeschlagen: ' + pitState);
+      physEngine.state.speedKmh = 0; throttleY = 0;
+      dashBoxCodePruefen(0x02, 10); dashBoxCodePruefen(0x02, 10);
+      pitLaneTick();
+      if (pitState !== 'limited') f.push('Service startete ausserhalb der Boxengasse auf 0x02 (' + pitState + ')');
+      dashBoxCodePruefen(0x0f, 11); dashBoxCodePruefen(0x0f, 11);
+      pitLaneTick();
+      if (pitState !== 'servicing') f.push('Service startete in Boxengasse 0x0f nicht (' + pitState + ')');
+      mass.push('Ortsbindung ok');
+
+      // 4. Mitlenken-Modus ('quer'): Auto-Trigger auf 0x0e->0x0f trotz Gas + Haltesperre + Ausfahrrampe gegen Firmware-Schub
+      setPitState('off'); dashBoxZuruecksetzen(); pitRearmBlockedUntil = 0;
+      fahrhilfeModus = 'quer';
+      physEngine.state.speedKmh = physEngine.config.topSpeedKmh * 0.9;
+      throttleY = 0.65; fuel = 60; damage = 0;
+      dashBoxCodePruefen(0x0e, 26); dashBoxCodePruefen(0x0e, 26);
+      if (pitState !== 'limited') f.push('Mitlenken: 0x0e loest limited nicht automatisch aus (' + pitState + ')');
+      if (physEngine.state.speedKmh > physEngine.config.topSpeedKmh * PIT_SPEED_FACTOR + 0.05) {
+        f.push('Mitlenken: Tempo bei 0x0e nicht auf Boxenlimit gedrosselt');
+      }
+      uhr += 750;
+      dashBoxCodePruefen(0x0f, 27); dashBoxCodePruefen(0x0f, 27);
+      uhr += 420;
+      pitLaneTick();
+      if (pitState !== 'servicing') f.push('Mitlenken: 0x0f Halt triggert Service nicht automatisch (' + pitState + ')');
+      if (!pitThrottleLock) f.push('Mitlenken: pitThrottleLock waehrend Service nicht aktiv');
+      // Service fertigfahren, dann 0x02 (Verlassen) -> Ausfahrrampe aktiv und danach wieder 1.0
+      pitFertig(); refreshPitThrottleLock();
+      if (pitThrottleLock) f.push('Mitlenken: pitThrottleLock nach pitFertig noch aktiv');
+      uhr += 100;
+      dashBoxCodePruefen(0x02, 28); dashBoxCodePruefen(0x02, 28);
+      if (pitState !== 'off') f.push('Mitlenken: Verlassen 0x02 beendet Service nicht (' + pitState + ')');
+      const dStart = pitBoxExitThrottleDeckel(uhr);
+      if (!(dStart < 0.5 && limitBoxExit < 0.5)) f.push('Ausfahrrampe nicht aktiv (' + dStart.toFixed(2) + '/' + limitBoxExit.toFixed(2) + ')');
+      uhr += PIT_BOX_EXIT_RAMPE_MS / 2; pitLaneTick();
+      const dMid = pitBoxExitThrottleDeckel(uhr);
+      if (!(dMid > dStart + 0.2 && dMid < 0.9)) f.push('Ausfahrrampe steigt nicht stetig (' + dMid.toFixed(2) + ')');
+      uhr += PIT_BOX_EXIT_RAMPE_MS; pitLaneTick();
+      if (pitBoxExitThrottleDeckel(uhr) !== 1 || limitBoxExit !== 1) f.push('Ausfahrrampe loest sich nicht wieder');
+      mass.push('Mitlenken Auto-Pit + Rampe ' + dStart.toFixed(2) + '->' + dMid.toFixed(2) + '->1.00');
+    } finally {
+      Date.now = merk.now;
+      dashBoxZuruecksetzen(); setPitState('off');
+      currentTrackTiles = merk.tiles; pitTrigger = merk.trig; pitLaneEnabled = merk.an; pitModus = merk.modus;
+      trackMode = merk.tm; VF.aktiv = merk.vf; fahrhilfeModus = merk.fh;
+      physEngine.state.speedKmh = merk.kmh; throttleY = merk.thr; pitRearmBlockedUntil = merk.rearm;
+      fuel = merk.fuel; damage = merk.dmg;
+      applySpeedLimit(); refreshPitThrottleLock();
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  stAdd('NPC v2.0.43: Carrera Hybrid Boxengasse Default/Opt-out, exakte Standzeit, Strategien & tankabhaengige Dauer', () => {
+    const f = [], mass = [];
+    const m = stNpcVbMerk();
+    const merk = {
+      tiles: currentTrackTiles, garage: garage.slice(), tm: trackMode, vf: VF.aktiv,
+      pitBox: ghostCfg.pitBoxengasse, ort: $('ghost-pit-ort') ? $('ghost-pit-ort').value : null,
+      strat: $('npc-strategie') ? $('npc-strategie').value : null,
+      weich: $('race-weich-verboten') ? $('race-weich-verboten').checked : false,
+      wx: weather, limit: raceLimit, now: Date.now,
+    };
+    try {
+      // 1. Neue NPC-Menue-Elemente vorhanden & in Selbstsicherung
+      for (const id of ['ghost-pit-boxengasse', 'npc-strategie']) {
+        const el = $(id);
+        if (!el || !$('sub-opt-npcbox').contains(el)) f.push(id + ' fehlt in sub-opt-npcbox');
+        else if (!el.closest('.opt-row').querySelector('.opt-label small')) f.push(id + ' ohne small');
+      }
+      const ges = sicherungRegler().map((el) => el.id);
+      if (ges.indexOf('ghost-pit-boxengasse') < 0 || ges.indexOf('npc-strategie') < 0) f.push('neue Regler nicht in Selbstsicherung');
+      if (![...$('ghost-pit-ort').options].some((o) => o.value === 'boxengasse')) f.push('ghost-pit-ort boxengasse fehlt');
+
+      // 2. Boxengasse eingebaut -> NPCs nutzen sie per Default, abwaehlbar im NPC-Menue
+      const mitBox = codeToTrack('SGR2G2R2').tiles;
+      mitBox.splice(2, 0, { type: TILE_TYPE.PIT });   // Index 2 = Boxengasse
+      currentTrackTiles = mitBox;
+      trackMode = 'on'; VF.aktiv = false; ghostCfg.pitAn = true; ghostCfg.pitBoxengasse = true;
+      $('ghost-pit-ort').value = 'folge';
+      if (!npcBoxengasseAktiv() || npcTankort() !== 'boxengasse') f.push('NPC-Boxengasse bei eingebautem PIT nicht Default aktiv');
+      if (pitKachel() !== 2) f.push('pitKachel ' + pitKachel() + ' statt 2 (PIT)');
+      ghostCfg.pitBoxengasse = false;
+      if (npcBoxengasseAktiv()) f.push('NPC-Boxengasse Opt-out (ghost-pit-boxengasse=false) wirkungslos');
+      ghostCfg.pitBoxengasse = true;
+      ghostCfg.pitAn = false;
+      if (npcBoxengasseAktiv()) f.push('NPC-Boxengasse aktiv trotz ghost-pit=false');
+      ghostCfg.pitAn = true;
+
+      // 3. Exakte Standzeit in physischer Boxengasse (0x0e -> 0x0f) + Nicht-Pitter links
+      let uhr = merk.now.call(Date);
+      Date.now = () => uhr;
+      const npc = stNpcVbAuto('B1');
+      const anderer = stNpcVbAuto('B2');
+      garage.length = 0; garage.push(npc, anderer);
+      anderer.ghost.tileIndex = 2;
+      if (!pitBoxengasseMeiden(anderer)) f.push('Nicht-Pitter meidet Boxengassen-Einfahrt nicht');
+
+      const standSoll = 4800;
+      npc.ghost.tileIndex = 1; npc.tileCode = 0x02; npc.tileCount = 25;
+      npc.ghost.pit = { phase: 'anfahrt', platz: 0, laenge: standSoll, at: uhr, grund: 'sprit' };
+      pitPlatzBelegen(npc, 0);
+      pitTick(npc);
+      if (npc.ghost.pit.phase !== 'box_einfahrt' || npc.ghost.pit.ort !== 'boxengasse') f.push('keine box_einfahrt (' + npc.ghost.pit.phase + ')');
+      if (pitQuer(npc) !== 1 || !pitRandSofort(npc)) f.push('Einfahrt nicht sofort voll rechts');
+      // 0x0e Einfahrt -> bleibt in box_einfahrt
+      npc.tileCode = 0x0e; npc.tileCount = 26; npc.ghost.tileIndex = 2; uhr += 300;
+      pitTick(npc);
+      if (npc.ghost.pit.phase !== 'box_einfahrt') f.push('auf 0x0e zu frueh gestoppt (' + npc.ghost.pit.phase + ')');
+      // 0x0f Bucht -> nach Einschwingzeit exakt 'stand'
+      npc.tileCode = 0x0f; npc.tileCount = 27; uhr += 100; pitTick(npc);
+      uhr += PIT_BOX_BAY_SETTLE_MS + 20; pitTick(npc);
+      if (npc.ghost.pit.phase !== 'stand') f.push('auf 0x0f nicht in stand (' + npc.ghost.pit.phase + ')');
+      const standStart = npc.ghost.pit.at;
+      if (pitZiel(npc) !== 0 || pitBremse(npc) !== 1) f.push('im stand nicht aktiv gebremst');
+      // 50 ms vor Ablauf noch exakt im Stand
+      uhr = standStart + standSoll - 50; pitTick(npc);
+      if (npc.ghost.pit.phase !== 'stand') f.push('Standzeit zu frueh beendet');
+      // Exakt bei Ablauf -> 'raus' + Ausfahrrampe
+      uhr = standStart + standSoll; pitTick(npc);
+      if (npc.ghost.pit.phase !== 'raus' || !(npc.ghost.boxExitBis > uhr)) f.push('Ausfahrt/Rampe nach Standzeit fehlt');
+      npcBoxKlang(npc, false);
+      pitPlatzRaeumen(npc);
+      mass.push('Boxengasse 0x0e->0x0f Standzeit ' + standSoll + ' ms exakt');
+
+      // 4. Verschiedene Strategien, Reifenmischungen & tankabhaengige Standzeit
+      weather = 'dry';
+      if ($('race-weich-verboten')) $('race-weich-verboten').checked = false;
+      $('npc-verbrauch').value = 'spieler';
+      $('npc-strategie').value = 'gemischt';
+      ghostCfg.pitSek = 5; fuelDrainPerSec = 1; physEngine.config.tyreEffect = 1;
+      raceMode = 'laps'; raceState = 'racing'; raceLimit = 18;
+      const g4 = [stNpcVbAuto('S0'), stNpcVbAuto('S1'), stNpcVbAuto('S2'), stNpcVbAuto('S3')];
+      garage.length = 0; g4.forEach((c) => garage.push(c));
+      npcVerbrauchRennstart();
+      const strats = g4.map((c) => c.ghost.npcStrategie);
+      const mixes = g4.map((c) => c.ghost.npcMischung);
+      if (new Set(strats).size !== 4) f.push('nicht 4 Strategien verteilt: ' + strats.join(','));
+      if (mixes[0] !== 'mittel' || mixes[1] !== 'weich' || mixes[2] !== 'hart') f.push('Startmischungen ' + mixes.join(','));
+      const tWeich = ghostReifenTempo(g4[1]), tMittel = ghostReifenTempo(g4[0]), tHart = ghostReifenTempo(g4[2]);
+      if (!(tWeich > tMittel && tMittel > tHart)) f.push('Mischungs-Tempo falsch: ' + [tWeich, tMittel, tHart].map((x) => x.toFixed(3)).join('/'));
+      const wWeich = npcMischungVerschleiss(g4[1]), wMittel = npcMischungVerschleiss(g4[0]), wHart = npcMischungVerschleiss(g4[2]);
+      if (!(wWeich > wMittel && wMittel > wHart)) f.push('Mischungs-Verschleiss falsch: ' + [wWeich, wMittel, wHart].join('/'));
+
+      // Tankmenge wirkt sich direkt & monoton auf die Standzeit aus
+      const cT = g4[0];
+      cT.ghost.npcRundeTank = 8; cT.ghost.npcReifen = 0.5;
+      cT.ghost.npcTank = 80; const pKurz = npcBoxPlan(cT, 'verschleiss', 20);  // wenig nachtanken (~20 %)
+      cT.ghost.npcTank = 45; const pMid = npcBoxPlan(cT, 'verschleiss', 20);   // mittel nachtanken (~43 %)
+      cT.ghost.npcTank = 10; const pVoll = npcBoxPlan(cT, 'sprit', 10);        // voll nachtanken (~80-90 %)
+      if (!(pKurz.dauerMs < pMid.dauerMs && pMid.dauerMs < pVoll.dauerMs)) {
+        f.push('Standzeit waechst nicht mit Tankmenge: ' + [pKurz.dauerMs, pMid.dauerMs, pVoll.dauerMs].join('/'));
+      }
+      // Aggressiv tankt leichter (kuerzere Standzeit) als Ausdauer im Mehr-Stint-Rennen
+      g4[1].ghost.npcTank = 15; g4[1].ghost.npcRundeTank = 10;
+      g4[2].ghost.npcTank = 15; g4[2].ghost.npcRundeTank = 10;
+      const pAgg = npcBoxPlan(g4[1], 'sprit', 14);
+      const pAus = npcBoxPlan(g4[2], 'sprit', 14);
+      if (!(pAgg.tankZiel < pAus.tankZiel && pAgg.dauerMs < pAus.dauerMs)) {
+        f.push('Aggressiv nicht leichter/kuerzer als Ausdauer: Tank ' + pAgg.tankZiel + '/' + pAus.tankZiel + ', ms ' + pAgg.dauerMs + '/' + pAus.dauerMs);
+      }
+      // Anzeige enthaelt Mischung und genau zwei Teile
+      const kurz = npcVerbrauchKurz(g4[1]);
+      if (kurz.split('·').length !== 2 || kurz.indexOf('Weich') < 0) f.push('npcVerbrauchKurz: "' + kurz + '"');
+      mass.push('Strategien ' + strats.join('/') + ', Standzeit ' + (pKurz.dauerMs / 1000).toFixed(1) + '<' + (pMid.dauerMs / 1000).toFixed(1) + '<' + (pVoll.dauerMs / 1000).toFixed(1) + ' s');
+    } finally {
+      Date.now = merk.now;
+      currentTrackTiles = merk.tiles;
+      garage.length = 0; merk.garage.forEach((c) => garage.push(c));
+      pitInhaberSetzen(null);
+      trackMode = merk.tm; VF.aktiv = merk.vf;
+      ghostCfg.pitBoxengasse = merk.pitBox;
+      if ($('ghost-pit-ort') && merk.ort !== null) $('ghost-pit-ort').value = merk.ort;
+      if ($('npc-strategie') && merk.strat !== null) $('npc-strategie').value = merk.strat;
+      if ($('race-weich-verboten')) $('race-weich-verboten').checked = merk.weich;
+      weather = merk.wx; raceLimit = merk.limit;
+      stNpcVbZurueck(m);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  // v2.0.43: Porsche 992 GT3 R Lionspeed GP #24 asymmetrische Lackierung nach Carrera-Hybrid-Vorlage
+  stAdd('v2.0.43: Porsche 992 GT3 R Lionspeed asymmetrische Lackierung (links weiss/schwarz, rechts orange/weiss)', async () => {
+    const f = [], mass = [];
+    try {
+      const d = await vfModellDaten('img/autos/p992gt3r/');
+      const li = ((d.meta.livree || {}).list || []).find((x) => x.id === 'loewe');
+      if (!li) throw new Error('Lackierung loewe fehlt');
+      const [P, szTex, szPrev] = await Promise.all([
+        new Promise((ok, nein) => {
+          const im = new Image();
+          im.onload = () => {
+            const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+            const g = c.getContext('2d'); g.drawImage(im, 0, 0, 512, 512);
+            ok({ w: 512, h: 512, d: g.getImageData(0, 0, 512, 512).data, natW: im.naturalWidth });
+          };
+          im.onerror = () => nein(new Error(li.tex + ' laedt nicht'));
+          im.src = 'img/autos/p992gt3r/' + li.tex + '?st=' + Date.now();
+        }),
+        fetch('img/autos/p992gt3r/' + li.tex, { cache: 'no-store' }).then((r) => r.arrayBuffer()).then((b) => b.byteLength),
+        fetch('img/autos/p992gt3r/' + li.vorschau, { cache: 'no-store' }).then((r) => r.arrayBuffer()).then((b) => b.byteLength),
+      ]);
+      if (P.natW < 2048) f.push('Aufloesung nur ' + P.natW);
+      if (szTex > 640 * 1024) f.push('loewe.jpg zu gross: ' + Math.round(szTex / 1024) + ' KB');
+      if (szPrev > 40 * 1024) f.push('vorschau.webp zu gross: ' + Math.round(szPrev / 1024) + ' KB');
+      const E = d.ecken, pkt = [];
+      for (const t of d.meta.teile) {
+        if (t.rolle !== 'karosserie') continue;
+        for (let i = t.ecke0; i < t.ecke0 + t.ecken; i++) {
+          const o = i * 8;
+          const px = Math.min(P.w - 1, Math.max(0, Math.floor(E[o + 6] * P.w)));
+          const py = Math.min(P.h - 1, Math.max(0, Math.floor(E[o + 7] * P.h)));
+          const k = (py * P.w + px) * 4;
+          pkt.push({ x: E[o] - 0.0055, y: E[o + 1], z: E[o + 2], r: P.d[k], g: P.d[k + 1], b: P.d[k + 2] });
+        }
+      }
+      const anteil = (wo, fn) => { const a = pkt.filter(wo); return a.length ? a.filter(fn).length / a.length : -1; };
+      const isOrg = (q) => q.r > 190 && q.g > 35 && q.g < 110 && q.b < 80;
+      const isWht = (q) => q.r > 200 && q.g > 200 && q.b > 200;
+      const isBlk = (q) => Math.max(q.r, q.g, q.b) < 60;
+      // 1. Vorn links orange, vorn rechts weiss
+      const fL = anteil((q) => q.x > 0.72 && q.z > 0.9 && q.z < 1.6 && q.y > 0.5 && q.y < 0.82, isOrg);
+      const fR = anteil((q) => q.x < -0.72 && q.z > 0.9 && q.z < 1.6 && q.y > 0.5 && q.y < 0.82, isWht);
+      if (!(fL > 0.55 && fR > 0.65)) f.push('Kotfluegel vorn: L-org=' + fL.toFixed(2) + ' R-wht=' + fR.toFixed(2));
+      // 2. Schweller unten: links schwarz, rechts orange
+      const schwL = anteil((q) => q.x > 0.72 && q.z > -0.45 && q.z < 0.28 && q.y > 0.18 && q.y < 0.285, isBlk);
+      const schwR = anteil((q) => q.x < -0.72 && q.z > -0.45 && q.z < 0.28 && q.y > 0.18 && q.y < 0.285, isOrg);
+      if (!(schwL > 0.55 && schwR > 0.55)) f.push('Schweller: L-blk=' + schwL.toFixed(2) + ' R-org=' + schwR.toFixed(2));
+      // 3. Hinterer Kotfluegel / Loewe: links weiss+schwarz, rechts orange+weiss
+      const hL_blk = anteil((q) => q.x > 0.72 && q.z > -1.55 && q.z < -0.20 && q.y > 0.42 && q.y < 0.84, isBlk);
+      const hL_wht = anteil((q) => q.x > 0.72 && q.z > -1.55 && q.z < -0.20 && q.y > 0.42 && q.y < 0.84, isWht);
+      const hR_org = anteil((q) => q.x < -0.72 && q.z > -1.55 && q.z < -0.20 && q.y > 0.42 && q.y < 0.84, isOrg);
+      const hR_wht = anteil((q) => q.x < -0.72 && q.z > -1.55 && q.z < -0.20 && q.y > 0.42 && q.y < 0.84, isWht);
+      if (!(hL_blk > 0.16 && hL_wht > 0.35)) f.push('Heckseite links: blk=' + hL_blk.toFixed(2) + ' wht=' + hL_wht.toFixed(2));
+      if (!(hR_org > 0.30 && hR_wht > 0.15)) f.push('Heckseite rechts: org=' + hR_org.toFixed(2) + ' wht=' + hR_wht.toFixed(2));
+      mass.push('L(schw=' + Math.round(schwL * 100) + '%blk, loewe=' + Math.round(hL_blk * 100) + '%blk/' + Math.round(hL_wht * 100) + '%wht) | R(schw=' + Math.round(schwR * 100) + '%org, loewe=' + Math.round(hR_wht * 100) + '%wht/' + Math.round(hR_org * 100) + '%org) | ' + Math.round(szTex / 1024) + 'KB/' + Math.round(szPrev / 1024) + 'KB');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 180)); }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });
   // ============================== HOME ==============================

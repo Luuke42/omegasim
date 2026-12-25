@@ -6653,7 +6653,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">2.0.31</span></span>
+        <span class="foot-ver">v<span id="app-version">2.0.43</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -8085,6 +8085,7 @@
       <p class="muted"><b><span data-i18n-skip>2.0</span></b></p>
       <ul class="muted" id="patchnotes-20" style="padding-left:20px; line-height:1.7">
         <li>Virtuell: Neue Strecke &#8222;InDeQ Gravel Park&#8220; von Gnen54 (WIP), eine Mischung aus Asphalt und festgefahrenem Sand mit unterschiedlich breiter Fahrbahn nach der DXF. Start an drei Pollern in einer Senke mit Startampel auf dem mittleren Poller, Servicebereich mit Steg-Curb, drei Boxen und Boxenampel, Flatterband und Leitpfosten an den Sandabschnitten, Nissenh&#252;tten aus Wellblech, Beachflag und Picknickbank. Abends und nachts leuchten vier Holzmasten mit Strahlern an der Strecke und ein kleiner Strahler an der Nissenh&#252;tte &#252;ber der Fahrerbox. Auf dieser Strecke fahren Spieler und NPCs nur Rallye-Autos.</li>
+        <li>InDeQ Gravel Park (Panzerstrecke, von Gnen54, WIP): Neue Panzerstrecke au&#223;en herum, als zweiter Weg neben der bisherigen Runde: Sie zweigt in der Sandkehre ab, kommt vor dem Start zur&#252;ck, und die Runde z&#228;hlt auf beiden Wegen. Sie liegt tiefer als die Umgebung, mit Panzerspuren, Bodenwellen und Kuppen. Auf ihr und direkt daneben wird das Auto nicht abgebremst. NPCs bleiben auf der bisherigen Runde. Die Beachflag zeigt das Logo jetzt komplett rund, und die Nissenh&#252;tten haben eine R&#252;ckwand.</li>
         <li>InDeQ-Ring by Ingo T&#246;rner (Flutlicht, von Gnen54, WIP): Sechs mobile Flutlichtmasten auf Anh&#228;ngern mit Stromaggregat und je vier Strahlern beleuchten den Ring abends und nachts, dazu ein kleiner Strahler am Boxengeb&#228;ude &#252;ber der Fahrerbox. Die Strecke ist absichtlich nicht gleichm&#228;&#223;ig hell: Lichtinseln wechseln sich mit dunklen Abschnitten ab.</li>
         <li>KI-Upgrade, Innenraum-Kamera, Live-Spiegel, alle 5 Flug-Cockpits &amp; Quest 3S VR (WIP): Virtuelle Gegner fahren jetzt mit klassenspezifischen Motor-, Aero-, Griff- und Bremsprofilen, steigungsabh&#228;ngigen Bremszonen, Zweikampf-Zustandsmaschine (inkl. 2-breit in Kurven), echter Blauer Flagge (nur bei &#220;berrundung, Boxenausfahrt oder leerem Tank), Regenlinie abseits der Ideallinie sowie Undercut-/Overcut-Boxenstrategie. Neu ist die Innenraum-Kamera (Cockpit) f&#252;r Desktop, Mobilger&#228;te und VR samt drehenden Lenkr&#228;dern, ausgeblendetem Fahrer und drei niedrig aufgel&#246;sten Live-Spiegeln (Links, Rechts, Mitte). Alle 15 nativen Innenr&#228;ume wurden &#252;berarbeitet, 13 authentische Speed-Dreams-Innenr&#228;ume wiederhergestellt, alle 5 Flugzeuge und Helikopter mit filmreifen 3D-Cockpits samt beweglichen Steuerorganen ausgestattet und die &#252;brigen 23 Fahrzeuge mit hochaufl&#246;senden Epochen-Cockpits (2048px-Atlas) aufger&#252;stet. Meta Quest 3S wird jetzt im Standalone-VR mit Bluetooth-Gamepad-Koexistenz und 1:1-Pilotenlinie auf dem Modellflugplatz unterst&#252;tzt.</li>
         <li>Studio-Vorschauen, 3 neue GT3-/GT-Autos, klassengerechtes Gegnerfeld &amp; kategorisierte Fahrzeugwahl (WIP): Alle 56 Fahrzeuge und 47 Alternativ-Lackierungen erhalten einheitlich in Blender 5.3 Cycles gerenderte Studio-Vorschaubilder. Neu im Fuhrpark sind drei GT3-/GT-Rennwagen: BMW M4 GT3, Ferrari 296 GT3 und Chevrolet Corvette C6.R mit passendem Motorklang und LibreCorsa-Fahrwerk. Das neue Gegnerfeld-System (Garage &amp; Optionen &gt; Virtuelle NPCs: Gleiche Klasse, Markenpokal oder Gemischt) ordnet allen Fahrzeugen eine Klasse zu, sodass Formel-1-Autos gegen Formel-1-Gegner und GT3 gegen GT3 antreten, vermeidet doppelte Spieler-Lackierungen und behebt die Grundlackierungs-Zuordnung bei NPCs. Au&#223;erdem gruppiert und sortiert das Fahrzeugwahl-Popup alle Fahrzeuge &#252;bersichtlich nach Kategorien (bzw. Rallye-Unterklassen) mit Kopfzeilen und Z&#228;hler-Badges.</li>
@@ -12744,6 +12745,11 @@
           <small><b>&Uuml;berall halten</b> ist die Vorgabe: ein angeforderter Boxenstopp
           wird durch Anhalten bedient, egal wo. Braucht keinen Ausdruck und keine
           Schiene.<br>
+          <b>Carrera Hybrid Boxengasse (0x0E / 0x0F)</b>: der Stopp klappt ausschlie&szlig;lich
+          in der physischen Carrera-Hybrid-Boxengasse (Code 0x0E Einfahrt, 0x0F Bucht). Ist eine
+          Boxengasse im Streckenlayout eingebaut, gilt diese Regel automatisch. Im Mitlenken-Modus
+          (Fahrhilfe Querlage/Voll) l&ouml;st der Boxenstopp beim Einfahren und Halten automatisch
+          aus, und beim Herausfahren d&auml;mpft eine sanfte Rampe den Firmware-Geschwindigkeitsschub.<br>
           <b>Neben der Strecke</b>: der Stopp wird von Hand angefordert und beginnt erst,
           wenn das Auto neben der Bahn steht (Byte&nbsp;12&nbsp;=&nbsp;0x00). Der Knopf sagt
           also, DASS ein Stopp kommt, die Bahnkante sagt, WO er anf&auml;ngt. Nur auf der
@@ -12756,6 +12762,7 @@
           Anhalten in dieser Zeit startet den Service.</small></div>
         <select id="pit-trigger">
           <option value="anywhere" selected>&Uuml;berall halten</option>
+          <option value="boxengasse">Carrera Hybrid Boxengasse (0x0E / 0x0F)</option>
           <option value="offtrack">Neben der Strecke (von Hand, Start erst abseits)</option>
           <option value="double">Doppelter Start-Ausdruck (experimentell)</option>
         </select></div>
@@ -14729,6 +14736,12 @@
           sieht nach einem Fehler aus &ndash; deshalb getrennt abschaltbar. Im Rennen und in
           der Rennsimulation gilt der Schalter dar&uuml;ber.</small></div>
         <label class="tgl"><input type="checkbox" id="ghost-pit-free" checked><span></span></label></div>
+      <div class="opt-row"><div class="opt-label">NPC: Carrera Hybrid Boxengasse nutzen <span class="wip-tag">WIP</span>
+          <small>An (Vorgabe): sobald eine Carrera Hybrid Boxengasse im Streckenlayout eingebaut
+          oder als Boxen-Option gew&auml;hlt ist, fahren NPCs automatisch hinein (0x0E / 0x0F)
+          und halten dort ihre exakte Standzeit ein. Aus: NPCs weichen auf den unten gew&auml;hlten
+          Tankort aus; komplett abschalten lassen sich NPC-Boxenstopps &uuml;ber den Schalter ganz oben.</small></div>
+        <label class="tgl"><input type="checkbox" id="ghost-pit-boxengasse" checked><span></span></label></div>
       <div class="opt-head">Tank und Reifen</div>
       <!-- v1.8.105 BESTELLT: "Default should be that NPC fuel and tyres is depleted at approximately the speed of player
            cars' fuel, so that the cars go for a pit stop in time or slow down when the box is blocked and they are out of
@@ -14749,14 +14762,30 @@
           <option value="mehr">Mehr (1,5x)</option>
           <option value="aus">Aus (Rundenband)</option>
         </select></div>
+      <div class="opt-row"><div class="opt-label">NPC: Boxenstrategie <span class="wip-tag">WIP</span>
+          <small>Verteilt unterschiedliche Boxenstrategien mit Reifenmischungen (Weich, Mittel, Hart, Regen)
+          und Tankmengen auf die NPCs. Aggressiv f&auml;hrt weich mit k&uuml;rzeren Stints und leichterem Tank
+          (k&uuml;rzere Stopps); Ausdauer f&auml;hrt hart mit langen Stints und vollerem Tank; Spritsparer spart
+          Sprit und tankt punktgenau. Wie voll ein NPC tankt, verl&auml;ngert direkt seine Standzeit (22&nbsp;%/s).
+          Aus: einheitlich ohne Strategie mit fester Standzeit.</small></div>
+        <select id="npc-strategie">
+          <option value="gemischt" selected>Gemischt (verschiedene Strategien)</option>
+          <option value="ausgewogen">Alle Ausgewogen (Mittel)</option>
+          <option value="aggressiv">Alle Aggressiv (Weich, kurze Stopps)</option>
+          <option value="ausdauer">Alle Ausdauer (Hart, 1-Stopp)</option>
+          <option value="spritsparer">Alle Spritsparer (knapp tanken)</option>
+          <option value="aus">Aus (einheitlich, feste Standzeit)</option>
+        </select></div>
       <div class="opt-head">Ablauf in der Box</div>
       <div class="opt-row"><div class="opt-label">NPC: Tankort <span class="wip-tag">WIP</span><small>Wie ein NPC zum
           Boxenstopp an den Rand f&auml;hrt. Einparkfolge (Standard): wie das Safety Car mit der aufgenommenen Ein- und
           Ausparkfolge. Streckenrand &uuml;ber Querlage: das Auto zieht auf dem Boxenteil per Querlage an den rechten Rand,
-          bremst dort, steht und zieht danach per Querlage wieder auf die Fahrbahn &ndash; ohne Lenkfolge.</small></div>
+          bremst dort, steht und zieht danach per Querlage wieder auf die Fahrbahn &ndash; ohne Lenkfolge. Carrera Hybrid
+          Boxengasse: nutzt immer die physische Boxengasse (0x0E / 0x0F).</small></div>
         <select id="ghost-pit-ort">
           <option value="folge" selected>Einparkfolge (wie Safety Car)</option>
           <option value="rand">Streckenrand &uuml;ber Querlage</option>
+          <option value="boxengasse">Carrera Hybrid Boxengasse</option>
         </select></div>
       <div class="opt-row"><div class="opt-label">NPC: Boxenstopp-L&auml;nge
           <span class="wip-tag">experimentell</span>

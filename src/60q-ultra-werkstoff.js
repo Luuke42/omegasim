@@ -47,12 +47,14 @@
   }
   function vfU3LichtSetzen(gl, u) {
     const L = vfU3Licht();
+    const dk = vfU3Raum() ? 0 : VF_U3_DUNST.dichte * (1 + 0.7 * L.k * L.k + 4.3 * (L.R || 0) * (L.R || 0)) * (VF.flaeche && VF.flaeche.terr ? VF_U3_DUNST.garten : VF.rallye ? VF_U3_DUNST.rallye : VF.frei && VF.frei.flugplatz ? VF_U3_DUNST.flug : 1);
+    if (vfGl2UboAktiv(gl)) vfGl2UboSetLicht(gl, L, dk);
     if (u.sonF) gl.uniform3f(u.sonF, L.s[0], L.s[1], L.s[2]);
     if (u.himF) gl.uniform3f(u.himF, L.h[0], L.h[1], L.h[2]);
     if (u.horF) gl.uniform3f(u.horF, L.hz[0], L.hz[1], L.hz[2]);
     if (u.zenF) gl.uniform3f(u.zenF, L.z[0], L.z[1], L.z[2]);
     if (u.dunF) gl.uniform3f(u.dunF, L.d[0], L.d[1], L.d[2]);
-    if (u.dunstK) gl.uniform1f(u.dunstK, vfU3Raum() ? 0 : VF_U3_DUNST.dichte * (1 + 0.7 * L.k * L.k + 4.3 * (L.R || 0) * (L.R || 0)) * (VF.flaeche && VF.flaeche.terr ? VF_U3_DUNST.garten : VF.rallye ? VF_U3_DUNST.rallye : VF.frei && VF.frei.flugplatz ? VF_U3_DUNST.flug : 1));
+    if (u.dunstK) gl.uniform1f(u.dunstK, dk);
     if (u.fenF) vfU3ZimmerSetzen(gl, u);
     if (u.slN) { const A = VF.umwPass ? null : VF.u3A; gl.uniform1f(u.slN, A ? A.s : 0); if (A && A.s) { gl.uniform4fv(u.slp, A.sp); gl.uniform4fv(u.slf, A.sf); gl.uniform4fv(u.slr, A.sr); } }
     return L;
@@ -62,9 +64,11 @@
   const VF_U3_DUNST = { dichte: 1 / 5400, hoch: 1.15, garten: 0.18, rallye: 1.7, flug: 0.15 };
   const VF_U3_SONNE = 'vec3(0.350880, 0.902262, 0.250628)';
   // Gemeinsame GLSL-Teile: Ausgabe, Dunst, Schatten der Autos, Bodenkarte (feste Schatten), Glanz.
-  function vfU3Glsl() {
-    if (vfU3Leicht()) return vfU3GlslL();
-    return 'uniform float hdrAus_; uniform vec3 sonF; uniform vec3 himF; uniform vec3 horF; uniform vec3 dunF; uniform float dunstK; const vec3 SONNE = ' + VF_U3_SONNE + ';'
+  function vfU3Glsl(gl) {
+    const g = gl || (typeof VF !== 'undefined' && VF ? VF.gl : null);
+    if (vfU3Leicht()) return vfU3GlslL(g);
+    const lUbo = vfGl2UboAktiv(g) ? vfGl2LichtUboGlsl(g) : 'uniform float hdrAus_; uniform vec3 sonF; uniform vec3 himF; uniform vec3 horF; uniform vec3 dunF; uniform float dunstK; ';
+    return lUbo + 'const vec3 SONNE = ' + VF_U3_SONNE + ';'
       + vfKameraGlsl()
       + 'vec3 raus(vec3 c){ return hdrAus_ > 0.5 ? c : kamera(c); }'
       // r: vom Auge weg (genormt), w: Weg
@@ -82,7 +86,16 @@
       + 'vec3 strahl(vec3 p, vec3 N, float weich){ vec3 s = vec3(0.0); if (slN > 0.5) for (int i = 0; i < ' + n + '; i++) { if (float(i) < slN) { vec3 L = slp[i].xyz - p; float d2 = dot(L, L), a = 1.0 - d2 / (slp[i].w * slp[i].w); if (a > 0.0) {'
       + ' L *= inversesqrt(d2 + 0.03); float r = max(-dot(L, slr[i].xyz), 0.0), r2 = r * r, r4 = r2 * r2, r8 = r4 * r4; s += slf[i].rgb * (r8 * r8 * (0.72 + 0.60 * r8 * r8 * r8) * a * a / (1.0 + d2 * 0.0025) * smoothstep(4.0, 30.0, d2) * mix(max(dot(N, L), 0.0), 1.0, weich)); } } } return s; }';
   }
-  function vfU3SchattenGlsl(lod) {   // lod: feste Stufe, damit der Zweig ohne Auto in der Naehe wirklich uebersprungen wird
+  function vfU3SchattenGlsl(lod, gl) {   // lod: feste Stufe; WebGL 2 nutzt 4x Hardware-2x2-PCF (= 16 Vergleiche bei halben Texturzugriffen)
+    const g = gl || (typeof VF !== 'undefined' && VF ? VF.gl : null);
+    if (vfGl2HwSchatten(g)) {
+      return 'uniform highp sampler2DShadow sch; uniform float schatt; uniform vec2 schK; uniform float bildNr;'
+        + 'float autoSchatten(vec3 s){ if (schatt < 0.5 || s.x < 0.002 || s.x > 0.998 || s.y < 0.002 || s.y > 0.998 || s.z > 1.0) return 0.0;'
+        + ' float w = fract(52.9829189 * fract(dot(gl_FragCoord.xy + 5.588238 * bildNr, vec2(0.06711056, 0.00583715)))) * 6.2832, lit = 0.0, z = s.z - schK.y;'
+        + ' for (int i = 0; i < 4; i++) { float f = float(i), r = sqrt((f + 0.5) * 0.25) * schK.x, a = w + f * 2.39996;'
+        + '  lit += texture(sch, vec3(s.xy + vec2(cos(a), sin(a)) * r, z)); }'
+        + ' return 1.0 - lit * 0.25; }';
+    }
     return 'uniform sampler2D sch; uniform float schatt; uniform vec2 schK; uniform float bildNr;'
       + 'float autoSchatten(vec3 s){ if (schatt < 0.5 || s.x < 0.002 || s.x > 0.998 || s.y < 0.002 || s.y > 0.998 || s.z > 1.0) return 0.0;'
       + ' float w = fract(52.9829189 * fract(dot(gl_FragCoord.xy + 5.588238 * bildNr, vec2(0.06711056, 0.00583715)))) * 6.2832, g = 0.0;'
@@ -370,7 +383,7 @@
     const NL = String.fromCharCode(10), lod = gl.getExtension('EXT_shader_texture_lod');
     gl.getExtension('OES_standard_derivatives');
     return { kopf: '#extension GL_OES_standard_derivatives : enable' + NL + (lod ? '#extension GL_EXT_shader_texture_lod : enable' + NL : ''), lod: !!lod,
-      gem: 'varying vec2 vuv; varying vec3 vc; varying vec3 vw; varying vec3 vsp; uniform vec3 auge; uniform sampler2D rausch;' + vfU3Glsl() + vfU3StrahlGlsl() + vfU3SchattenGlsl(!!lod) + vfU3KarteGlsl() + VF_U3_GLANZ_GLSL + vfU3AutosGlsl() + vfU3NahGlsl() };
+      gem: 'varying vec2 vuv; varying vec3 vc; varying vec3 vw; varying vec3 vsp; uniform vec3 auge; uniform sampler2D rausch;' + vfU3Glsl(gl) + vfU3StrahlGlsl() + vfU3SchattenGlsl(!!lod, gl) + vfU3KarteGlsl() + VF_U3_GLANZ_GLSL + vfU3AutosGlsl() + vfU3NahGlsl() };
   }
   function vfU3HartProg(gl, werk) {
     if (vfU3Leicht()) return vfU3HartProgL(gl, werk);
@@ -422,8 +435,29 @@
       + ' float nl = max(dot(N, SONNE), 0.0), ao = 1.0, so = k.r, nv = max(V.y, 0.03), nq = nah2(vw.xz); if (nq < nR) { ao = unterAuto(vw); so *= 1.0 - autoSchatten(vsp); } lDif = lSpe = vec3(0.0); if (nq < ' + VF_U3_NAH.lampe.toFixed(1) + ') lampen(vw, N, V, nv, 0.9, 0.02);'
       // Flach gesehen sieht man die trockenen Spitzen: heller und blasser. Halme gegen das Licht leuchten gelbgruen durch.
       + ' float gegen = pow(max(dot(-V, SONNE), 0.0), 3.0), fl = pow(1.0 - max(V.y, 0.0), 4.0); al = mix(al, vec3(al.g) * vec3(1.02, 1.0, 0.66), 0.34 * fl * (1.0 - er));'
-      + ' vec3 c = al * (sonF * (nl * so) * (0.96 + 0.26 * fl) + himF * (k.g * ao) + sonF.g * 0.03 + lDif' + vfStrLichtGlsl() + ' + strahl(vw, N, 0.45)) + al * vec3(1.25, 1.30, 0.50) * sonF * (gegen * so * 0.55) + himF * ((0.022 + 0.045 * nass) * fl * k.g);'
-      + ' c = mix(c, WALD * (sonF * 0.27 + himF * 0.50), mass > 1.5 ? smoothstep(2600.0, 4200.0, w) : smoothstep(700.0, 1500.0, w)); gl_FragColor = vec4(raus(dunst(c, -V, mass > 1.5 ? w : min(w, 2000.0))), 1.0); }', K.kopf);
+      // v2.0.37: Auf echten Huegelstrecken (gel > 0.5) entfernte Eifelhaenge als beleuchtete, mehrfarbige Waldkronen statt flacher grauer Flaeche.
+      + ' float wFern = gel > 0.5 ? smoothstep(520.0, 2100.0, w) : 0.0;'
+      + ' if (wFern > 0.002) { float n1 = texture2D(rausch, P * 0.0014).r, n2 = texture2D(rausch, R * 0.0062).g, n3 = texture2D(rausch, P * 0.024).b;'
+      + '  vec3 fichte = WALD * vec3(0.56, 0.72, 0.76), buche = WALD * vec3(1.16, 1.14, 0.88);'
+      + '  vec3 krone = mix(fichte, buche, smoothstep(0.32, 0.72, n1 * 0.65 + n2 * 0.35)) * (0.64 + 0.62 * n3);'
+      + '  al = mix(al, krone, wFern * 0.88); }'
+      + ' if (gel > 0.5 && k.g < 0.94) { float sch = smoothstep(0.94, 0.38, k.g); al = mix(al, al * vec3(0.72, 0.76, 0.66), sch * 0.45); }'
+      // v2.0.38 / v2.0.41: Auf dem Modellflugplatz (mass ~ 4.8) gemaehte Maehstreifen rund um die Startbahn + weite europaeische Kulturlandschaft
+      // (strukturierte Waelder, Wiesen & Felder bis zum fernen Horizont, ohne Kachel-Muster und mit physikalischem Luftperspektiven-Dunst).
+      + ' if (mass > 3.0 && mass < 10.0) { float mp = (1.0 - smoothstep(420.0, 560.0, abs(vw.x))) * (1.0 - smoothstep(135.0, 265.0, abs(vw.z - 25.0))); float stM = sin(vw.z * 0.145); al *= 1.0 + mp * (0.048 * stM + 0.045); al = mix(al, al * vec3(0.95, 1.04, 0.90), mp * 0.32);'
+      + '  float rAir = length(vw.xz), fLand = smoothstep(2100.0, 3900.0, rAir);'
+      + '  if (fLand > 0.002) { vec2 fp = vw.xz * 0.00037, fr = vec2(vw.x * 0.00023 - vw.z * 0.00017, vw.x * 0.00017 + vw.z * 0.00023);'
+      + '   float p1 = texture2D(rausch, fp).r, p2 = texture2D(rausch, fr * 2.3).g, p3 = texture2D(rausch, vw.xz * 0.0041 + fr * 0.7).b, p4 = texture2D(rausch, R * 0.0029).r;'
+      + '   vec3 fichte = WALD * vec3(0.52, 0.70, 0.74), buche = WALD * vec3(1.04, 1.10, 0.80), wK = mix(fichte, buche, smoothstep(0.28, 0.72, p2)) * (0.58 + 0.72 * p3);'
+      + '   vec3 wieseF = vec3(0.088, 0.128, 0.036) * (0.78 + 0.38 * p4), ackerF = vec3(0.175, 0.148, 0.064) * (0.80 + 0.34 * p3);'
+      + '   vec3 feld = mix(wieseF, ackerF, smoothstep(0.54, 0.78, p2 * 0.65 + p4 * 0.35));'
+      + '   float waldM = smoothstep(0.35, 0.58, p1 * 0.55 + p2 * 0.45 + smoothstep(6000.0, 18000.0, rAir) * 0.22);'
+      + '   al = mix(al, mix(feld, wK, waldM), fLand * 0.92); } }'
+      + ' vec3 c = al * (sonF * (nl * so) * (0.96 + 0.26 * fl * (1.0 - wFern)) + himF * (k.g * ao) + sonF.g * 0.03 + lDif' + vfStrLichtGlsl() + ' + strahl(vw, N, 0.45)) + al * vec3(1.25, 1.30, 0.50) * sonF * (gegen * so * 0.55 * (1.0 - wFern)) + himF * ((0.022 + 0.045 * nass) * fl * k.g);'
+      + ' if (gel < 0.5 && !(mass > 3.0 && mass < 10.0)) c = mix(c, WALD * (sonF * 0.34 + himF * 0.54), mass > 1.5 ? smoothstep(2800.0, 4600.0, w) : smoothstep(700.0, 1500.0, w));'
+      + ' if (mass > 3.0 && mass < 10.0) c = mix(c, WALD * (sonF * 0.34 + himF * 0.54), smoothstep(14000.0, 32000.0, w) * 0.85);'
+      + ' float wD = gel > 0.5 ? min(w, 3400.0) : ((mass > 3.0 && mass < 10.0) ? min(54000.0, w + pow(max(w - 11000.0, 0.0) / 26000.0, 2.0) * 24000.0) : (mass > 1.5 ? w : min(w, 2000.0)));'
+      + ' gl_FragColor = vec4(raus(dunst(c, -V, wD)), 1.0); }', K.kopf);
   }
   // Farben des Rasens je Boden (linear): satt und trocken; erde = Anteil offener Erde.
   const VF_U3_RASEN = {
@@ -505,21 +539,33 @@
     return vfPufferF(gl, a);
   }
   // Wiese einer gebauten Strecke: ein Feld aus grossen Vierecken bis zum Dunst (Farbe und Halme rechnet der Shader aus dem Ort).
+  // v2.0.41: Auf dem Modellflugplatz erstreckt sich das Gitter bis +-68000 Einheiten (immer jenseits zFar auch diagonal in 25 m Hoehe).
   function vfU3Feldboden(gl, pts) {
-    const a = [], y = -0.05, W = 4000; let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9;
+    const a = [], y = -0.05, istFlug = !!(VF.frei && VF.frei.flugplatz);
+    let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9;
     for (const p of pts) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); z0 = Math.min(z0, p.y); z1 = Math.max(z1, p.y); }
-    const X = [x0 - W, x0 - 700, x0 - 150, (x0 + x1) / 2, x1 + 150, x1 + 700, x1 + W], Z = [z0 - W, z0 - 700, z0 - 150, (z0 + z1) / 2, z1 + 150, z1 + 700, z1 + W];
+    const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
+    const X = istFlug
+      ? [cx - 68000, cx - 34000, cx - 14000, cx - 5000, cx - 1600, cx - 450, cx, cx + 450, cx + 1600, cx + 5000, cx + 14000, cx + 34000, cx + 68000]
+      : [x0 - 4000, x0 - 700, x0 - 150, cx, x1 + 150, x1 + 700, x1 + 4000];
+    const Z = istFlug
+      ? [cz - 68000, cz - 34000, cz - 14000, cz - 5000, cz - 1600, cz - 450, cz, cz + 450, cz + 1600, cz + 5000, cz + 14000, cz + 34000, cz + 68000]
+      : [z0 - 4000, z0 - 700, z0 - 150, cz, z1 + 150, z1 + 700, z1 + 4000];
     // Gnen54 (24.12.2026): Senke am Start des Gravel Parks - Feld dort in Zellen von ~1 Einheit unter die Matte abgesenkt (vfGpBodenY).
-    const s = typeof vfGpSenke === 'function' ? vfGpSenke() : null, in0 = (v, l, h) => v > l + 1e-6 && v < h - 1e-6;
+    // 25.12.2026 (Gnen54): mit Panzerstrecke der ganze Kasten aus vfGpTiefBauen, darin die Zellen aus vfGpTiefFeld.
+    const gT = typeof vfGpTief === 'function' ? vfGpTief() : null, s = gT || (typeof vfGpSenke === 'function' ? vfGpSenke() : null), in0 = (v, l, h) => v > l + 1e-6 && v < h - 1e-6;
     const teilen = (L, l, h) => { const N = Math.max(1, Math.ceil(h - l)), M = L.filter((v) => !in0(v, l, h)); for (let k = 0; k <= N; k++) M.push(l + (h - l) * k / N); return M.sort((p, q) => p - q).filter((v, k, A) => !k || v - A[k - 1] > 1e-6); };
     const feld = (XX, ZZ, hoch) => { for (let i = 0; i + 1 < XX.length; i++) for (let j = 0; j + 1 < ZZ.length; j++) { const e = (p, q) => [XX[p], hoch ? vfGpBodenY(XX[p], ZZ[q], y) : y, ZZ[q], 0, 0]; vfViereck(a, e(i, j), e(i + 1, j), e(i + 1, j + 1), e(i, j + 1), [1, 1, 1]); } };
     if (!s) feld(X, Z, false);
     else {
       const l = (L, v) => L.filter((w) => w < v - 1e-6).concat(v), r = (L, v) => [v].concat(L.filter((w) => w > v + 1e-6)), mi = [s.x0, ...X.filter((w) => in0(w, s.x0, s.x1)), s.x1];
       feld(l(X, s.x0), Z, false); feld(r(X, s.x1), Z, false); feld(mi, l(Z, s.y0), false); feld(mi, r(Z, s.y1), false);
-      feld(teilen([], s.x0, s.x1), teilen([], s.y0, s.y1), true);
+      if (gT) vfGpTiefFeld(y, s.x0, s.y0, s.x1, s.y1, (xa, za, xb, zb, h00, h10, h11, h01) => vfViereck(a, [xa, h00, za, 0, 0], [xb, h10, za, 0, 0], [xb, h11, zb, 0, 0], [xa, h01, zb, 0, 0], [1, 1, 1]));
+      else feld(teilen([], s.x0, s.x1), teilen([], s.y0, s.y1), true);
     }
-    return vfPufferF(gl, a);
+    const pu = vfPufferF(gl, a);
+    pu.span = Math.min(X[X.length - 1] - X[0], Z[Z.length - 1] - Z[0]);
+    return pu;
   }
   function vfU3Attribute(gl, P, pu) {
     gl.bindBuffer(gl.ARRAY_BUFFER, pu.b);
@@ -539,8 +585,9 @@
     if (u.schK) gl.uniform2f(u.schK, S ? (vfU3Raum() ? 34 : 2.7 + 8 * L.k) / S.size : 0.001, VF_SCHATTEN_BIAS);   // v2.0.14: 1,7 Texel liessen Treppen am Schattenrand stehen
     if (u.staubTx) vfBahnStaubSetzen(gl, u);
     if (u.bildNr) gl.uniform1f(u.bildNr, VF.taa && VF.taa.an ? VF.taa.n : 0);
-    const T = U.T, bind = (e, tex, name, art) => { if (!u[name]) return; gl.activeTexture(gl.TEXTURE0 + e); gl.bindTexture(art || gl.TEXTURE_2D, tex); gl.uniform1i(u[name], e); };
-    bind(1, S ? S.tex : null, 'sch'); bind(2, T.rausch, 'rausch');
+    const T = U.T, tu = P._tu || (P._tu = Object.create(null));
+    const bind = (e, tex, name, art) => { if (!u[name]) return; gl.activeTexture(gl.TEXTURE0 + e); gl.bindTexture(art || gl.TEXTURE_2D, tex); if (tu[name] !== e) { gl.uniform1i(u[name], e); tu[name] = e; } };
+    bind(1, S ? S.tex : vfGl2LeerSchatten(gl), 'sch'); bind(2, T.rausch, 'rausch');
     if (u.schw) { const W = hat && S.weich && !S.weichAus ? S.weich.Z[1].t : null; bind(1, W, 'schw'); gl.uniform1f(u.schatt, W ? 1 : 0); }   // v2.0.14: 60v-leichte-werkstoffe.js
     bind(6, T.wies, 'wies');
     vfU3LampenKBinden(gl, u, 7);   // 60v3-lampenkarte.js
@@ -584,18 +631,25 @@
     const rasen = F.art.art === 'rasen', bahnArt = F.u3Bahn || (F.u3Bahn = F.echt ? 'asphalt' : vfBahnArt());
     if (rasen && !F.echt && !F.feld) F.feld = vfU3Feldboden(gl, VF.pts);
     let H = null;
-    const zu = () => { if (H) for (const n of ['p', 'uv', 'c']) if (H.a[n] >= 0) gl.disableVertexAttribArray(H.a[n]); H = null; };
-    const auf = (P) => { if (H === P) return; zu(); H = P; vfU3Beginn(gl, F, P, auge); for (const n of ['p', 'uv', 'c']) if (P.a[n] >= 0) gl.enableVertexAttribArray(P.a[n]); if (P.u.maske) gl.uniform1f(P.u.maske, maske); if (P.u.tx) gl.uniform1i(P.u.tx, 0); if (P.u.korn) gl.uniform1i(P.u.korn, 4); };
+    const gl2 = vfGlIst2(gl);
+    const zu = () => { if (!gl2 && H) for (const n of ['p', 'uv', 'c']) if (H.a[n] >= 0) gl.disableVertexAttribArray(H.a[n]); H = null; };
+    const auf = (P) => { if (H === P) return; zu(); H = P; vfU3Beginn(gl, F, P, auge); if (!gl2) for (const n of ['p', 'uv', 'c']) if (P.a[n] >= 0) gl.enableVertexAttribArray(P.a[n]); if (P.u.maske) gl.uniform1f(P.u.maske, maske); if (P.u.tx) gl.uniform1i(P.u.tx, 0); if (P.u.korn) gl.uniform1i(P.u.korn, 4); };
     const zeichne = (pu, tx, werk, korn, geo, setze) => {
       if (!pu || !pu.n) return;
       auf(vfU3Werk(gl, werk));
       if (H.u.geo) gl.uniform1f(H.u.geo, geo || F.echt ? 1 : 0);
       if (setze) setze(H.u);
       gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, korn || T.asphalt); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tx);
-      vfU3Attribute(gl, H, pu); vfZeichneTeile(gl, pu, eb, 0, null);
+      if (gl2 && vfGl2VaoHolen(gl, pu, H.p, () => {
+        gl.bindBuffer(gl.ARRAY_BUFFER, pu.b);
+        gl.enableVertexAttribArray(H.a.p); gl.vertexAttribPointer(H.a.p, 3, gl.FLOAT, false, 32, 0);
+        if (H.a.uv >= 0) { gl.enableVertexAttribArray(H.a.uv); gl.vertexAttribPointer(H.a.uv, 2, gl.FLOAT, false, 32, 12); }
+        if (H.a.c >= 0) { gl.enableVertexAttribArray(H.a.c); gl.vertexAttribPointer(H.a.c, 3, gl.FLOAT, false, 32, 20); }
+      })) { vfZeichneTeile(gl, pu, eb, 0, null); vfGl2VaoEnde(gl); }
+      else { vfU3Attribute(gl, H, pu); vfZeichneTeile(gl, pu, eb, 0, null); }
     };
     const flach = vfRandFlach() && !VF.frei && !VF.gel;
-    if (VF.kbaum) for (const X of vfU3DruckBauen(gl, F).l) zeichne(X.pu, X.tx, X.werk, null, 1);
+    if (VF.kbaum) for (const X of vfU3DruckBauen(gl, F).l) zeichne(X.pu, X.tx, X.werk, null, X.geo);
     if (flach) { gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -4); }
     // Gnen54 (24.12.2026) GEMELDET: "an Start- und Zielposition die Poller sind komplett weg" - auf Raster-Strecken (Gravel Park) ist die Bahn die
     // Matte der Szene; das Band fester Breite deckte Senke, Poller und Ziellinie zu (wie ohneBand in vfFlaechenMalen).
@@ -631,10 +685,16 @@
       auf(U.gras);
       const u = H.u;
       gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, T.gras); gl.activeTexture(gl.TEXTURE0);
-      gl.uniform1f(u.mass, F.garten ? VF_U3_TERRASSE.mass : 1); vfU3WieseSetzen(gl, u, R); gl.uniform3f(u.mittel, T.mittel[0], T.mittel[1], T.mittel[2]);
+      gl.uniform1f(u.mass, F.garten ? VF_U3_TERRASSE.mass : ((VF.frei && VF.frei.flugplatz) ? 4.8 : 1)); vfU3WieseSetzen(gl, u, R); gl.uniform3f(u.mittel, T.mittel[0], T.mittel[1], T.mittel[2]);
       if (u.filz) gl.uniform1f(u.filz, R.filz ? 1 : 0);
       const pu = F.garten || F.feld || F.boden;
-      vfU3Attribute(gl, H, pu); vfZeichneTeile(gl, pu, eb, 0, null);
+      if (gl2 && vfGl2VaoHolen(gl, pu, H.p, () => {
+        gl.bindBuffer(gl.ARRAY_BUFFER, pu.b);
+        gl.enableVertexAttribArray(H.a.p); gl.vertexAttribPointer(H.a.p, 3, gl.FLOAT, false, 32, 0);
+        if (H.a.uv >= 0) { gl.enableVertexAttribArray(H.a.uv); gl.vertexAttribPointer(H.a.uv, 2, gl.FLOAT, false, 32, 12); }
+        if (H.a.c >= 0) { gl.enableVertexAttribArray(H.a.c); gl.vertexAttribPointer(H.a.c, 3, gl.FLOAT, false, 32, 20); }
+      })) { vfZeichneTeile(gl, pu, eb, 0, null); vfGl2VaoEnde(gl); }
+      else { vfU3Attribute(gl, H, pu); vfZeichneTeile(gl, pu, eb, 0, null); }
     }
     zu();
     gl.disable(gl.POLYGON_OFFSET_FILL); gl.depthMask(true);
@@ -662,7 +722,8 @@
         }
         const tx = L.tx[T.tex] || L.tx[0];
         gl.bindTexture(gl.TEXTURE_2D, tx); if (an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(VF_U3_L[vfU3Stufe()].aniso, gl.getParameter(an.MAX_TEXTURE_MAX_ANISOTROPY_EXT) || 1));
-        X.l.push({ pu: vfPufferF(gl, a), tx, werk: flug ? 'flugfeld' : 'druck' }); X.teile.add(T);
+        X.l.push({ pu: vfPufferF(gl, a), tx, werk: flug ? 'flugfeld' : 'druck', geo: T.glatt ? 0 : 1 });   // glatt (25.12.2026, Gnen54): Licht der Neigung steckt im Bild (Panzerstrecke), sonst Facetten
+        X.teile.add(T);
       }
     }
     return X;
@@ -679,7 +740,7 @@
         + 'void main(){ vec4 I = instAn > 0.5 ? inst : einzeln; float H0 = instAn > 0.5 ? ih : einzelnH, c = cos(I.z), s = sin(I.z); vec3 q = vec3(c * p.x + s * p.z, p.y, -s * p.x + c * p.z) * I.w + vec3(I.x, H0, I.y); float ph = I.x * 0.071 + I.y * 0.053;'
         + ' q.xz += wind * I.w * p.y * p.y * vec2(sin(zeit * 1.3 + ph) + 0.35 * sin(zeit * 3.1 + ph * 1.7), 0.6 * cos(zeit * 1.1 + ph * 1.3)); vn = vec3(c * n.x + s * n.z, n.y, -s * n.x + c * n.z); vh = max(q.y - H0, 0.0);'
         + ' if (schatten > 0.5) { q.xz -= (q.y - H0) * schR; q.y = H0 + 0.04; } gl_Position = m * vec4(q, 1.0); vuv = uv; vw = q; }',
-        'varying vec2 vuv; varying vec3 vn; varying vec3 vw; varying float vh; uniform sampler2D tx; uniform float schatten; uniform vec3 aug;' + vfU3Glsl() + vfU3StrahlGlsl() + vfU3KarteGlsl()
+        'varying vec2 vuv; varying vec3 vn; varying vec3 vw; varying float vh; uniform sampler2D tx; uniform float schatten; uniform vec3 aug;' + vfU3Glsl(gl) + vfU3StrahlGlsl() + vfU3KarteGlsl()
         + 'void main(){ vec3 r = vw - aug; float w = length(r); r /= w; if (schatten > 0.5) { gl_FragColor = vec4(0.0, 0.0, 0.0, 0.78 * sonF.g / (sonF.g + himF.g + 1e-4) * exp(-w * dunstK)); return; }'
         + ' vec4 t = texture2D(tx, vuv); if (t.a < 0.45) discard; vec3 g = cross(dFdx(vw), dFdy(vw)); g = normalize(g * (dot(g, r) > 0.0 ? -1.0 : 1.0) + vec3(0.0, 1e-9, 0.0)); vec3 N = dot(vn, vn) > 0.25 ? normalize(vn) : g; if (dot(N, g) < 0.0) N = -N;'
         + ' vec3 al = min(pow(t.rgb, vec3(2.2)), vec3(0.78)) * 0.94 + 0.004, k = karte(vw, vh); float nl = max(dot(N, SONNE), 0.0), ob = 0.5 + 0.5 * N.y, bo = smoothstep(0.0, 2.5, vh);'

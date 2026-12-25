@@ -15509,7 +15509,8 @@
         if (liste.map((x) => x.id).join(',') !== S.ids) f.push(auto + ' auto.json ' + liste.map((x) => x.id).join(','));
         const dateien = [];
         for (const x of liste) {
-          dateien.push([x.tex, 136 * 1024]);
+          // v2.0.32: Lionspeed (loewe) ist seit der Ueberarbeitung eine 2048x2048-Lackierung; alle uebrigen bleiben <= 136 KB.
+          dateien.push([x.tex, (auto === 'p992gt3r' && x.id === 'loewe') ? 640 * 1024 : 136 * 1024]);
           dateien.push([vfLivreeVorschauUrl(auto, x.id).slice(O.length), 40 * 1024]);
           if (x.vorschau !== vfLivreeVorschauUrl(auto, x.id).slice(O.length)) f.push(auto + ' ' + x.id + ' vorschau ' + x.vorschau);
         }
@@ -18151,12 +18152,16 @@
       const vorn = (s) => (q) => s * q.x > 0.75 && q.z > 0.9 && q.z < 1.6 && q.y > 0.5 && q.y < 0.85;
       const links = anteil(vorn(1), orange), rechts = anteil(vorn(-1), orange);
       if (!(links > 0.45 && rechts >= 0 && rechts < 0.15)) f.push('keine Schraeglinie vorn: links ' + links.toFixed(2) + ', rechts ' + rechts.toFixed(2) + ' orange');
-      for (const s of [1, -1]) {
-        const lw = anteil((q) => s * q.x > 0.75 && q.z > -1.1 && q.z < -0.2 && q.y > 0.45 && q.y < 0.9, schwarz);
-        if (!(lw > 0.15)) f.push('kein Loewe ' + (s > 0 ? 'links' : 'rechts') + ' (' + lw.toFixed(2) + ' schwarz)');
-      }
+      // v2.0.43: Echte Carrera-Hybrid Lionspeed-GP-#24-Lackierung ist asymmetrisch:
+      // Links (+X): weisse Seitenflanke mit schwarzem Loewen; Rechts (-X): orangerote Seitenflanke mit weissem Loewen.
+      const weiss = (q) => q.r > 200 && q.g > 200 && q.b > 200;
+      const lwL = anteil((q) => q.x > 0.75 && q.z > -1.1 && q.z < -0.2 && q.y > 0.45 && q.y < 0.9, schwarz);
+      if (!(lwL > 0.15)) f.push('kein schwarzer Loewe links (' + lwL.toFixed(2) + ' schwarz)');
+      const orgR = anteil((q) => -q.x > 0.75 && q.z > -1.5 && q.z < -0.2 && q.y > 0.40 && q.y < 0.85, orange);
+      const lwR = anteil((q) => -q.x > 0.75 && q.z > -1.5 && q.z < -0.2 && q.y > 0.40 && q.y < 0.85, weiss);
+      if (!(orgR > 0.25 && lwR > 0.12)) f.push('kein weisser Loewe auf Orange rechts (orange ' + orgR.toFixed(2) + ', weiss ' + lwR.toFixed(2) + ')');
     } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
-    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'vorn links orange, rechts grau (Schraeglinie), Loewe schwarz hinter beiden Tueren' };
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'vorn links orange, rechts weiss (Schraeglinie), links schwarzer & rechts weisser Loewe' };
   });
 
   stAdd('Virtuell v1.7.97: Porsche-Lackierung Orange / Grau (nach Foto, ohne Marken)', async () => {
@@ -22522,9 +22527,10 @@
       // ghost-rail ist raus (Phase 12, Punkt 13): der Leitplanken-Modus ist nicht mehr
       // abschaltbar, es gibt also kein Kaestchen mehr, das hier gegen ghostCfg.railMode
       // stehen koennte.
-      // Die zwei Boxenstopp-Schalter.
+      // Die drei Boxenstopp-Schalter.
       ['ghost-pit', () => ghostCfg.pitAn],
       ['ghost-pit-free', () => ghostCfg.pitFrei],
+      ['ghost-pit-boxengasse', () => ghostCfg.pitBoxengasse],
       ['pit-enable', () => pitLaneEnabled],
       ['race-flying', () => raceFlying],
       ['race-wx-change', () => raceWxChange],
@@ -48267,6 +48273,7 @@
     const origXrDesc = Object.getOwnPropertyDescriptor(navigator, 'xr');
     const origLayer = window.XRWebGLLayer;
     const origMakeXrDesc = typeof WebGLRenderingContext !== 'undefined' ? Object.getOwnPropertyDescriptor(WebGLRenderingContext.prototype, 'makeXRCompatible') : null;
+    const origMakeXr2Desc = typeof WebGL2RenderingContext !== 'undefined' ? Object.getOwnPropertyDescriptor(WebGL2RenderingContext.prototype, 'makeXRCompatible') : null;
     const origTrack = typeof vfStreckeWahl === 'function' ? vfStreckeWahl() : '';
     const origAuto = typeof vfAutoWahl === 'function' ? vfAutoWahl() : '';
     const origHandling = typeof vfHandling === 'function' ? vfHandling() : '';
@@ -48336,6 +48343,9 @@
       // 2. Mock XRWebGLLayer + Start immersive-vr session
       if (typeof WebGLRenderingContext !== 'undefined') {
         Object.defineProperty(WebGLRenderingContext.prototype, 'makeXRCompatible', { value: () => Promise.resolve(), configurable: true, writable: true });
+      }
+      if (typeof WebGL2RenderingContext !== 'undefined') {
+        Object.defineProperty(WebGL2RenderingContext.prototype, 'makeXRCompatible', { value: () => Promise.resolve(), configurable: true, writable: true });
       }
       window.XRWebGLLayer = function (session, gl, opts) {
         this.session = session;
@@ -48450,6 +48460,10 @@
       if (typeof WebGLRenderingContext !== 'undefined') {
         if (origMakeXrDesc) Object.defineProperty(WebGLRenderingContext.prototype, 'makeXRCompatible', origMakeXrDesc);
         else try { delete WebGLRenderingContext.prototype.makeXRCompatible; } catch (e) { /* egal */ }
+      }
+      if (typeof WebGL2RenderingContext !== 'undefined') {
+        if (origMakeXr2Desc) Object.defineProperty(WebGL2RenderingContext.prototype, 'makeXRCompatible', origMakeXr2Desc);
+        else try { delete WebGL2RenderingContext.prototype.makeXRCompatible; } catch (e) { /* egal */ }
       }
       if (typeof vfStreckeSetzen === 'function') vfStreckeSetzen(origTrack);
       if (typeof vfAutoSetzen === 'function' && origAuto) vfAutoSetzen(origAuto);
@@ -49761,7 +49775,8 @@
       vfStreckeSetzen('flugplatz');
       if (!vfIstFlugplatzModus()) f.push('vfIstFlugplatzModus() false');
       const autos = vfAutoListe();
-      if (autos.length !== 6 || autos.some((a) => !vfIstLuftId(a.v))) f.push('vfAutoListe nicht nur 6 Luftfahrzeuge: ' + autos.map((a) => a.v).join(','));
+      const erwLuft = VF_FLUGZEUG_LISTE.length + VF_HELIKOPTER_LISTE.length;
+      if (autos.length !== erwLuft || autos.some((a) => !vfIstLuftId(a.v))) f.push('vfAutoListe nicht nur ' + erwLuft + ' Luftfahrzeuge: ' + autos.map((a) => a.v).join(','));
       if (!vfIstLuftId(vfAutoWahl())) f.push('vfAutoWahl kein Luftfahrzeug: ' + vfAutoWahl());
       if (!renntypErlaubt('practice') || renntypErlaubt('laps') || renntypErlaubt('qualifying') || renntypErlaubt('endurance') || renntypErlaubt('bestzeit')) {
         f.push('renntypErlaubt erlaubt mehr als practice');
@@ -50028,6 +50043,59 @@
     finally { VF.tz = merk.tz; VF.freiId = merk.id; VF.frei = merk.frei; VF.gel = merk.gel; }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : n + ' Lampen, 2 Boxenstrahler, nur abends und nachts' };
   });
+  // 25.12.2026 (Gnen54): Panzerstrecke im Gravel Park - tiefer gelegt, tiefe Spuren, nirgends Abseitsbremse, Runde zaehlt, Wiese darunter.
+  stAdd('Virtuell v2.0.44: Gravel Park Panzerstrecke (tiefe Spuren, keine Abseitsbremse, Runde zaehlt)', async () => {
+    const f = [], alt = { frei: VF.frei }, altP = vfPufferF;
+    const D = await vfFreiLaden('gravelpark');
+    if (!D.panzer || !D.raster || !D.relief || !D.relief.tief) return { ok: false, mass: 'keine Panzerstrecke' };
+    let tiefst = 0, summe = 0, spur = 0, fehl = 40, ueber = 0;
+    try {
+      VF.frei = D;
+      const M = D.panzer, n = M.length;
+      let sechs = 0, brems = 0;
+      for (let i = 1; i + 1 < n; i++) {
+        const dx = M[i + 1][0] - M[i - 1][0], dy = M[i + 1][1] - M[i - 1][1], l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l;
+        if (vfRasterBelag(M[i][0], M[i][1]) === 6) sechs++;
+        // bis 48 cm neben der Mitte (weit ueber die Kante hinaus) darf nichts bremsen; Richtung alte Strecke nur bis dorthin
+        if (i > 15 && i < n - 15) for (const sg of [1, -1]) for (let q = 0; q <= 45; q += 3) { const b = vfRasterBelag(M[i][0] + sg * nx * q, M[i][1] + sg * ny * q); if (b > 0 && b < 5) break; if (b === 0) brems++; }
+        let lo = 9, hi = -9, su = 0, z = 0;
+        for (let q = -9; q <= 9; q += 0.25) { const h = vfGpReliefH(M[i][0] + nx * q, M[i][1] + ny * q); lo = Math.min(lo, h); hi = Math.max(hi, h); su += h; z++; }
+        tiefst = Math.min(tiefst, lo); if (i > 15 && i < n - 15) { spur += (hi - lo) / (n - 31); summe += su / z / (n - 31); }
+      }
+      if (sechs < n * 0.8) f.push('Raster 6 nur ' + sechs + '/' + n);
+      if (brems) f.push('Abseitsbremse an ' + brems + ' Stellen');
+      if (!(tiefst < -1.4)) f.push('tiefste Spur ' + tiefst.toFixed(2));
+      if (!(summe < -0.7)) f.push('nicht tiefer gelegt ' + summe.toFixed(2));
+      if (!(spur > 0.45)) f.push('Spuren zu flach ' + spur.toFixed(2));
+      const m = M[n >> 1];
+      if (vfSandGriff(m[0], m[1]) !== VF_GP.panzerGriff) f.push('Griff ' + vfSandGriff(m[0], m[1]));
+      // Runde ueber die Panzerstrecke: der Bahnpunkt laeuft auf der alten Mittellinie mit, die Runde bleibt gueltig
+      const P = vfSchliessstelle(D.pts), N = trackNormals(P), k = P.length, nah = (q) => { let b = 0, bd = 1e9; P.forEach((p, i) => { const e = Math.hypot(p.x - q[0], p.y - q[1]); if (e < bd) { bd = e; b = i; } }); return b; };
+      let W = M.map((q) => [q[0], q[1]]), a = nah(W[0]), e = nah(W[n - 1]);
+      if (a > e) { W.reverse(); [a, e] = [e, a]; }
+      const weg = P.slice(0, a).map((p) => [p.x, p.y]).concat(W, P.slice(e + 1).map((p) => [p.x, p.y]));
+      const fein = []; weg.forEach((q, i) => { const r = weg[(i + 1) % weg.length], s = Math.max(1, Math.ceil(Math.hypot(r[0] - q[0], r[1] - q[1]) / 0.8)); for (let j = 0; j < s; j++) fein.push([q[0] + (r[0] - q[0]) * j / s, q[1] + (r[1] - q[1]) * j / s]); });
+      let idx = 0, fort = 0, prev = null; const da = new Set();
+      for (const q of fein) {
+        const o = vfOrt(P, N, q[0], q[1], idx); let d = o.idx - idx; if (d > k / 2) d -= k; if (d < -k / 2) d += k; fort += d; idx = o.idx;
+        const bk = Math.min(39, Math.floor(idx / k * 40)); if (prev !== null && (bk - prev + 40) % 40 === 2) da.add((prev + 1) % 40); da.add(bk); prev = bk;
+      }
+      fehl = 40 - da.size;
+      if (!(fort > k * 0.95 && fort < k * 1.05)) f.push('Runde ' + fort + '/' + k);
+      if (fehl > 4) f.push(fehl + ' von 40 Abschnitten fehlen');
+      // Wiese liegt unter der Panzerstrecke (neue Grafik)
+      let v = null; vfPufferF = (gl, x) => { v = x; return { n: x.length / 8 }; };
+      vfU3Feldboden(null, D.pts);
+      for (let i = 0; i < v.length; i += 24) for (const [p, q, r] of [[1 / 3, 1 / 3, 1 / 3], [0.8, 0.1, 0.1], [0.1, 0.8, 0.1], [0.1, 0.1, 0.8]]) {
+        const c = (o) => v[i + o] * p + v[i + 8 + o] * q + v[i + 16 + o] * r, x = c(0), z = c(2);
+        if (vfRasterBelag(x, z) === 6 && c(1) > vfGpReliefH(x, z) + 0.08) ueber++;
+      }
+      if (ueber) f.push('Wiese ragt an ' + ueber + ' Stellen heraus');
+      if (vfLadeKarteSvg(null, D.pts).indexOf('#8a6238') < 0) f.push('Karte ohne Panzerstrecke');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally { VF.frei = alt.frei; vfPufferF = altP; }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'im Mittel ' + summe.toFixed(2) + ', tiefste Spur ' + tiefst.toFixed(2) + ', Spurtiefe ' + spur.toFixed(2) + ' Einheiten, ' + fehl + ' Abschnitte ausgelassen' };
+  });
   stAdd('Virtuell v2.0.26: Gravel Park in der neuen Grafik - Senke, Poller und Ziellinie frei (kein Fahrbahnband, Wiese abgesenkt, kein Gras auf der Matte)', async () => {
     const f = [], alt = VF.frei, altP = vfPufferF;
     const d = await fetch('img/strecken/gravelpark.json').then((r) => r.json());
@@ -50079,7 +50147,7 @@
     const d = await fetch('img/strecken/gravelpark.json', { cache: 'no-cache' }).then((r) => r.json());
     const Rl = vfGpReliefDekodieren(d.relief);
     if (!Rl || !Rl.senke) return { ok: false, mass: 'keine Senke' };
-    let lo = 0; for (let i = 0; i < Rl.h.length; i++) lo = Math.min(lo, Rl.h[i]);
+    const S = Rl.senke; let lo = 0; for (let i = 0; i < Rl.h.length; i++) { const x = Rl.x0 + (i % Rl.nx) * Rl.d, y = Rl.y0 + Math.floor(i / Rl.nx) * Rl.d; if (x >= S.x0 && x <= S.x1 && y >= S.y0 && y <= S.y1) lo = Math.min(lo, Rl.h[i]); }
     if (!(lo < -0.8 && lo > -1.3)) f.push('Tiefe ' + lo.toFixed(2));
     const altF = VF.frei;
     let hPol = 0, yB = 0;
@@ -51442,8 +51510,8 @@
         if (!rt.ok || !rv.ok) f.push('mc12gt1 Dateien fehlen fuer ' + lid);
       }
 
-      // 8. Lackierungsauswahl-Audit v2.0.22: nur echte Lackierungen, keine Einfärbungen, echte Vorschaubilder
-      const multi = ['p992gt3r', 'mustanggt3', 'audirs5', 'mc12gt1', 'lolat70', 'capri_gr5', 'formel26', 'archerr9', 'cavallo360', 'nsx', 'spirit300', 'kongei', 'morley900', 'fmccentre04'];
+      // 8. Lackierungsauswahl-Audit v2.0.22 / v2.0.32: nur echte Lackierungen, keine Einfärbungen, echte Vorschaubilder
+      const multi = ['p992gt3r', 'mustanggt3', 'audirs5', 'mc12gt1', 'lolat70', 'capri_gr5', 'corvettec6r', 'formel26', 'archerr9', 'cavallo360', 'nsx', 'spirit300', 'kongei', 'morley900', 'fmccentre04'];
       for (const id of multi) {
         if (vfOhneFarbe(id)) f.push(id + ': sollte Lackierungen anbieten');
         if (vfLackFarbenFuer(id).length !== 0) f.push(id + ': bietet Einfärbungen an');
@@ -51455,7 +51523,7 @@
           if (!rv.ok) f.push(id + '/' + (o.livree || 'orig') + ': Vorschau fehlt ' + vu);
         }
       }
-      for (const id of ['v5r', 'lynx220', 'fmcgt4', 'boxer96', 'carson96', 'vortexgt', 'saxxon', 'gt3', 'amggt', 'kaefer', 'spider', 'caravelle', 'fusca', 'porsche917k', 'ferrari512bb', 'ferrarisf26', 'bmwm4gt3', 'ferrari296gt3', 'corvettec6r', 'hubschrauber', 'flugzeug', 'rcflug_p51', 'rcflug_jet', 'rcflug_stunt', 'rcheli_ec135']) {
+      for (const id of ['v5r', 'lynx220', 'fmcgt4', 'boxer96', 'carson96', 'vortexgt', 'saxxon', 'gt3', 'amggt', 'kaefer', 'spider', 'caravelle', 'fusca', 'porsche917k', 'ferrari512bb', 'ferrarisf26', 'bmwm4gt3', 'ferrari296gt3', 'hubschrauber', 'flugzeug', 'rcflug_p51', 'rcflug_jet', 'rcflug_stunt', 'rcheli_ec135', 'rcdrohne_sigma']) {
         if (!vfOhneFarbe(id)) f.push(id + ': Einzel-Lackierung sollte ausgeblendet sein');
         if (vfLackOptionen(id).length !== 1) f.push(id + ': Optionen != 1');
       }
@@ -52527,4 +52595,1037 @@
       }
     } catch (e) { f.push(String(e && e.stack || e).slice(0, 240)); }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'vr_wheels_atlas.webp, 26 Stichproben inkl. 512BB/296GT3/SF26/Formel26/Rallye ok' };
+  });
+
+  // v2.0.32: Lackierungen (Capri D&W, C6.R Compuware, MC12 AF Corse/Vitaphone, Lionspeed Porsche),
+  // AAA 6-DOF VR-Cockpits & entzerrte Instrumente, LibreCorsa Real-Car ACC-Upgrade,
+  // Rallye (kein Cockpit-Staub, Graben-Radkinematik, 18 Autos mit 3D-Lichtern & Sitzposition),
+  // Sigma-Drohne (selbststabilisierend, nicht kopfueber, Mode 2).
+  stAdd('v2.0.32: Lackierungen, AAA-VR-Cockpits, LibreCorsa-Real-Car, Rallye-Fixes & Sigma-Drohne', async () => {
+    const f = [];
+    const alt = {
+      x: VF.x, y: VF.y, z: VF.z, h: VF.h, pitch: VF.pitch, roll: VF.roll,
+      kamera: VF.kamera, vr: VF.vr, flug: VF.flug, hubLuft: VF.hubLuft,
+      stickL: VF.stickL, stick: VF.stick, touchHeli: VF.touchHeli, hubTasten: VF.hubTasten,
+      quadRpm: VF.quadRpm, quadPh: VF.quadPh, rp: VF.rp, rallye: VF.rallye,
+      auto: (() => { try { return localStorage.getItem(VF_AUTO_STORE); } catch (e) { return null; } })(),
+      flugAuto: (() => { try { return localStorage.getItem(VF_FLUG_AUTO_STORE); } catch (e) { return null; } })(),
+    };
+    const merkGyro = typeof vfHubGyro === 'function' ? vfHubGyro : null;
+    try {
+      // 1. Lackierungen & Dateien (Corvette C6.R Compuware, Capri D&W, MC12 AF Corse/Vitaphone, Lionspeed Porsche)
+      if (!VF_LIVREES.corvettec6r || !VF_LIVREES.corvettec6r.some(([id]) => id === 'compuware')) f.push('corvettec6r Compuware fehlt in VF_LIVREES');
+      for (const url of [
+        'img/autos/corvettec6r/c6r_livree_compuware.webp',
+        'img/autos/corvettec6r/vorschau_compuware.webp',
+        'img/autos/capri_gr5/capri_livree_dw.webp',
+        'img/autos/capri_gr5/vorschau_dw.webp',
+        'img/autos/mc12gt1/mc12gt1_livree_afcorse.webp',
+        'img/autos/mc12gt1/mc12gt1_livree_vitaphone.webp',
+        'img/autos/p992gt3r/p992gt3r_livree_loewe.jpg',
+        'img/autos/p992gt3r/vorschau.webp',
+      ]) {
+        const r = await fetch(url, { method: 'HEAD', cache: 'no-store' });
+        if (!r.ok) f.push('Datei fehlt: ' + url);
+      }
+
+      // 2. AAA VR-Cockpits & entzerrte 5-Dial Analog-Instrumente (ferrari512bb, fusca, spider, p992gt3r, capri_gr5, mc12gt1, fmcgt4)
+      const f512c = await (await fetch('img/autos/ferrari512bb/cockpit.json', { cache: 'no-store' })).json();
+      const f512d = (f512c.teile || []).find((t) => t.name === 'INT_LiveDash');
+      if (!f512d || !(f512d.indizes >= 450)) f.push('ferrari512bb INT_LiveDash noch Rechteck statt 5 Rundinstrumente: ' + (f512d && f512d.indizes));
+      for (const cid of ['p992gt3r', 'capri_gr5', 'mc12gt1', 'fusca', 'kaefer', 'spider', 'lolat70', 'caravelle', 'fmcgt4', 'formel26']) {
+        const cj = await (await fetch('img/autos/' + cid + '/cockpit.json', { cache: 'no-store' })).json();
+        const tris = (cj.indizes || 0) / 3;
+        if (!(tris >= 12000)) f.push(cid + ': VR-Cockpit zu wenig Dreiecke (' + tris + ')');
+      }
+
+      // 3. Rallye: kein Staub im Cockpit (vfRauchCockpitSicht), Graben-Radkinematik (vfRadOrt), Bremslicht-Sync, 18 Rallye-Autos 3D-Lichter
+      if (typeof vfRauchCockpitSicht !== 'function') f.push('vfRauchCockpitSicht fehlt');
+      else {
+        VF.x = 0; VF.y = 0; VF.h = 0; VF.kamera = 'cockpit'; VF.vr = null;
+        const visInnen = vfRauchCockpitSicht({ x: 0.2, y: 0.8, z: 0.1 }, 4.0, [0, 1.1, 0]);
+        const visAussen = vfRauchCockpitSicht({ x: 0, y: 1.0, z: 18.0 }, 3.0, [0, 1.1, 0]);
+        if (visInnen !== 0) f.push('Staub im Cockpit nicht ausgeblendet: ' + visInnen);
+        if (!(visAussen > 0.8)) f.push('Staub weit ausserhalb des Cockpits faelschlich ausgeblendet: ' + visAussen);
+        VF.kamera = 'verfolger';
+        if (vfRauchCockpitSicht({ x: 0.2, y: 0.8, z: 0.1 }, 4.0, [0, 1.1, 0]) !== 1) f.push('Staub im Verfolger faelschlich beschnitten');
+      }
+      const feFlat = { rad4: [0.05, 0.05, 0.05, 0.05], sturz4: [0.02, 0.02, 0.02, 0.02] };
+      const feTilt = { rad4: [0.05, 0.05, 0.05, 0.05], sturz4: [0.02, 0.02, 0.02, 0.02], radTh: 0.12, radPh: -0.35 };
+      const mFlat = vfRadOrt(0.8, 0.33, 1.2, feFlat, 0);
+      const mTilt = vfRadOrt(0.8, 0.33, 1.2, feTilt, 0);
+      if (Math.abs(mFlat[5] - mTilt[5]) < 0.03) f.push('vfRadOrt ignoriert radTh/radPh im Graben');
+      VF.rp = { rev: false, revManual: false, vx: 12, vy: 0, shift: 0, onLimiter: false };
+      vfRallyePhysikAusgabe(physEngine.state, 0, 0, 0.8, true);
+      if (!(physEngine.outputs && physEngine.outputs.lights && physEngine.outputs.lights.brake === true && physEngine.outputs.lights.head === true)) {
+        f.push('vfRallyePhysikAusgabe schreibt physEngine.outputs.lights nicht');
+      }
+      vfRallyePhysikAusgabe(physEngine.state, 0, 0.6, 0, false);
+      if (physEngine.outputs.lights.brake !== false || physEngine.outputs.lights.head !== false) {
+        f.push('vfRallyePhysikAusgabe setzt lights nicht zurueck');
+      }
+      for (const rid of ['rally_quattro', 'rally_stratos', 'rally_impreza', 'rally_porsche911', 'rally_mini', 'rally_delta']) {
+        const raj = await (await fetch('img/autos/' + rid + '/auto.json', { cache: 'no-store' })).json();
+        const teile = raj.teile || [];
+        if (!teile.some((t) => t.rolle === 'scheinwerfer') || !teile.some((t) => t.rolle === 'ruecklicht')) {
+          f.push(rid + ': 3D Scheinwerfer/Ruecklichter fehlen');
+        }
+        if (!(raj.lichter && raj.lichter.front && raj.lichter.front.length >= 2 && raj.lichter.brems && raj.lichter.brems.length >= 1)) {
+          f.push(rid + ': lichter.front/brems unvollstaendig');
+        }
+      }
+
+      // 4. LibreCorsa Real-Car ACC-Physik vorhanden & PRESETS.omega unveraendert
+      if (!PRESETS || !PRESETS.librecorsa || !GRAN_WERTE || !GRAN_WERTE.librecorsa) f.push('LibreCorsa Preset/GRAN_WERTE fehlt');
+      const lcSim = new CarreraPhysicsEngine({ ...PRESETS.librecorsa, ...GRAN_WERTE.librecorsa });
+      for (let i = 0; i < 120; i++) lcSim.update({ steering: 0.0, throttle: 1, brake: 0, headlights: false }, 1 / 60);
+      const lcRealKmh = lcSim.state.speedKmh * TACHO_SCALE;
+      if (!(lcRealKmh > 60 && Number.isFinite(lcRealKmh))) f.push('LibreCorsa Real-Car beschleunigt nicht: ' + lcRealKmh);
+
+      // 5. Sigma-Drohne (rcdrohne_sigma): Modell, Mode 2, immer selbststabilisierend, kann nicht kopfueber
+      if (typeof VF_DROHNE_SIGMA === 'undefined' || !vfIstSigmaDrohne(VF_DROHNE_SIGMA) || !vfIstDrohne(VF_DROHNE_SIGMA) || !vfIstHeliId(VF_DROHNE_SIGMA)) {
+        f.push('Sigma Typkennung fehlt');
+      }
+      if (!VF_AUTO_KLASSEN.flug || VF_AUTO_KLASSEN.flug.autos.indexOf('rcdrohne_sigma') < 0) f.push('rcdrohne_sigma fehlt in VF_AUTO_KLASSEN.flug');
+      for (const fn of ['auto.json', 'auto.bin', 'cockpit.json', 'cockpit.bin', 'vorschau.webp', 'sigma_body.webp']) {
+        const rs = await fetch('img/autos/rcdrohne_sigma/' + fn, { method: 'HEAD', cache: 'no-store' });
+        if (!rs.ok) f.push('rcdrohne_sigma/' + fn + ' fehlt');
+      }
+      localStorage.setItem(VF_AUTO_STORE, VF_DROHNE_SIGMA);
+      localStorage.setItem(VF_FLUG_AUTO_STORE, VF_DROHNE_SIGMA);
+      if (typeof vfHubGyro === 'function') vfHubGyro = () => false; // selbst bei Gyro AUS muss Sigma selbststabilisieren!
+      VF.x = 0; VF.y = 0; VF.z = 0; VF.h = 0; VF.pitch = 0; VF.roll = 0; VF.hubLuft = false;
+      VF.flug = { vz: 0, vx: 0, vy: 0, rpm: 0, collective: 0, yawRate: 0, angPitch: 0, angRoll: 0 };
+      // Linker Stick hoch + rechts drehen (Mode 2) -> Abheben & Drehen
+      VF.hubTasten = { collHoch: true, yawRechts: true }; VF.stickL = null; VF.stick = null; VF.touchHeli = null;
+      for (let i = 0; i < 60; i++) vfHubPhysik(1 / 60);
+      if (!(VF.z > 2.0)) f.push('Sigma hebt mit linkem Stick nicht ab: z=' + VF.z);
+      if (!(VF.h > 25)) f.push('Sigma dreht mit linkem Stick nicht: h=' + VF.h);
+      // Rechter Stick Vollneigung vor + rechts (2 s lang) -> darf NIEMALS kopfueber gehen!
+      VF.hubTasten = { pitchVorn: true, rollRechts: true };
+      let minUpY = 1;
+      for (let i = 0; i < 120; i++) {
+        vfHubPhysik(1 / 60);
+        minUpY = Math.min(minUpY, Math.cos(VF.pitch || 0) * Math.cos(VF.roll || 0));
+      }
+      if (!(minUpY > 0.72) || Math.abs(VF.pitch) > 0.50 || Math.abs(VF.roll) > 0.50) {
+        f.push('Sigma kippt zu stark / kopfueber: p=' + VF.pitch.toFixed(2) + ' r=' + VF.roll.toFixed(2) + ' upY=' + minUpY.toFixed(2));
+      }
+      // Beide Sticks loslassen -> muss sich selbst stabilisieren & Hoehe halten
+      const zVorHalt = VF.z;
+      VF.hubTasten = {};
+      for (let i = 0; i < 90; i++) vfHubPhysik(1 / 60);
+      if (Math.abs(VF.pitch) > 0.04 || Math.abs(VF.roll) > 0.04) {
+        f.push('Sigma richtet sich nicht selbst auf: p=' + VF.pitch.toFixed(3) + ' r=' + VF.roll.toFixed(3));
+      }
+      if (Math.abs(VF.z - zVorHalt) > 15 || VF.z <= 0.5) {
+        f.push('Sigma Hoehenhalter instabil: z=' + VF.z.toFixed(2) + ' (vorher ' + zVorHalt.toFixed(2) + ')');
+      }
+    } catch (e) { f.push(String(e && e.stack || e).slice(0, 260)); }
+    finally {
+      if (merkGyro) vfHubGyro = merkGyro;
+      VF.x = alt.x; VF.y = alt.y; VF.z = alt.z; VF.h = alt.h; VF.pitch = alt.pitch; VF.roll = alt.roll;
+      VF.kamera = alt.kamera; VF.vr = alt.vr; VF.flug = alt.flug; VF.hubLuft = alt.hubLuft;
+      VF.stickL = alt.stickL; VF.stick = alt.stick; VF.touchHeli = alt.touchHeli; VF.hubTasten = alt.hubTasten;
+      VF.quadRpm = alt.quadRpm; VF.quadPh = alt.quadPh; VF.rp = alt.rp; VF.rallye = alt.rallye;
+      try {
+        if (alt.auto === null) localStorage.removeItem(VF_AUTO_STORE); else localStorage.setItem(VF_AUTO_STORE, alt.auto);
+        if (alt.flugAuto === null) localStorage.removeItem(VF_FLUG_AUTO_STORE); else localStorage.setItem(VF_FLUG_AUTO_STORE, alt.flugAuto);
+      } catch (e) {}
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Lackierungen, AAA-VR-Cockpits, LibreCorsa Real-Car, Rallye-Fixes & Sigma Mode-2/Anti-Flip ok' };
+  });
+
+  // v2.0.33: Porsche 992 GT3 R (Dunkelrot/drache & Lionspeed/loewe) mit komplett schwarzem unteren Front-Kuehlergrill
+  stAdd('v2.0.33: Porsche 992 GT3 R Dunkelrot & Lionspeed unterer Front-Kuehlergrill schwarz', async () => {
+    const f = [], mass = [];
+    try {
+      const d = await vfModellDaten('img/autos/p992gt3r/');
+      const E = d.ecken, I = d.indizes;
+      const ka = d.meta.teile.filter((t) => t.name === 'EXT_Carpaint_Inst').sort((a, b) => b.indizes - a.indizes)[0];
+      if (!ka) return { ok: false, mass: 'EXT_Carpaint_Inst fehlt' };
+      // Alle 552 Dreiecke der 3 isolierten UV-Inseln des unteren Front-Kuehlergrill-Rahmens (Bogen, Unterlippe, 2 Streben)
+      const shroudUvs = [];
+      for (let i = ka.index0; i < ka.index0 + ka.indizes; i += 3) {
+        let z = 0, u = 0, v = 0;
+        for (let k = 0; k < 3; k++) { const o = (I[i + k] + ka.ecke0) * 8; z += E[o + 2]; u += E[o + 6]; v += E[o + 7]; }
+        z /= 3; u /= 3; v /= 3;
+        const istShroud = z > 1.95 && (
+          (u > 0.315 && u < 0.555 && v > 0.493 && v < 0.530) ||
+          (u > 0.065 && u < 0.258 && v > 0.615 && v < 0.648) ||
+          (u > 0.004 && u < 0.028 && v > 0.410 && v < 0.466)
+        );
+        if (istShroud) shroudUvs.push([u, v]);
+      }
+      if (shroudUvs.length < 500) f.push('zu wenig Grill-Dreiecke: ' + shroudUvs.length);
+      for (const id of ['loewe', 'drache']) {
+        const li = ((d.meta.livree || {}).list || []).find((x) => x.id === id);
+        if (!li) { f.push(id + ' fehlt'); continue; }
+        const P = await new Promise((ok, nein) => {
+          const im = new Image();
+          im.onload = () => {
+            const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
+            const g = c.getContext('2d'); g.drawImage(im, 0, 0);
+            ok({ w: c.width, h: c.height, d: g.getImageData(0, 0, c.width, c.height).data });
+          };
+          im.onerror = () => nein(new Error(li.tex + ' laedt nicht'));
+          im.src = 'img/autos/p992gt3r/' + li.tex + '?st=' + Date.now();
+        });
+        let schwarz = 0;
+        for (const [u, v] of shroudUvs) {
+          const px = Math.min(P.w - 1, Math.max(0, Math.floor(u * P.w)));
+          const py = Math.min(P.h - 1, Math.max(0, Math.floor(v * P.h)));
+          const k = (py * P.w + px) * 4;
+          if (Math.max(P.d[k], P.d[k + 1], P.d[k + 2]) < 40) schwarz++;
+        }
+        const anteil = shroudUvs.length ? schwarz / shroudUvs.length : 0;
+        if (!(anteil >= 0.98)) f.push(id + ' Grill-Schwarz nur ' + (anteil * 100).toFixed(1) + '%');
+        mass.push(id + ' ' + (anteil * 100).toFixed(1) + '% schwarz (' + P.w + 'px)');
+      }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join(', ') };
+  });
+
+  // v2.0.36: Eigene LibreCorsa-Profile fuer alle Rundstrecken-Autos (kein Rueckfall auf GT3-Grundauto mehr)
+  stAdd('v2.0.36: LibreCorsa eigene Fahrprofile fuer alle Rundstrecken-Autos (Supercars, Klassiker, Bus & Asphalt-Rallye)', async () => {
+    const f = [];
+    try {
+      // 1. Alle Autos aus gt3, f1, supercar, classic_race, classic_fun + fmccentre04/saxxon muessen ein eigenes Profil in VF_LP_AUTOS haben
+      const pflicht = []
+        .concat(VF_AUTO_KLASSEN.gt3.autos, VF_AUTO_KLASSEN.f1.autos, VF_AUTO_KLASSEN.supercar.autos,
+          VF_AUTO_KLASSEN.classic_race.autos, VF_AUTO_KLASSEN.classic_fun.autos, ['fmccentre04', 'saxxon']);
+      for (const id of pflicht) {
+        if (!VF_LP_AUTOS[id] || vfLpArt(id) === 'grund') f.push(id + ' faellt noch auf grund zurueck');
+      }
+      // 2. Physik-Pruefstand fuer alle 13 neuen Profile (Kurve bei 80 km/h stabil + eindeutige Fahrzeug-Unterschiede)
+      const neu13 = ['spirit300', 'vortexgt', 'morley900', 'spider', 'porsche917k', 'ferrari512bb',
+        'lolat70', 'capri_gr5', 'kaefer', 'fusca', 'caravelle', 'fmccentre04', 'saxxon'];
+      const kurve80 = (id) => {
+        const W = vfLpWagen(id, 0), z = vfLpNeu(W);
+        z.T.fill(83); z.Tk.fill(83);
+        const vx = 80 / 3.6;
+        z.vx = vx; for (let k = 0; k < 4; k++) z.w[k] = vx / W.R[k];
+        z.gang = vfLpGangFuer(z); z.gangAus = z.gang; z.n = vfLpDrehzahl(z, z.gang); z.kup = 1;
+        const E = vfLpEingabeNeu(); E.halten = true; E.warm = false; E.gas = 0.25; E.tc = 5;
+        let maxRoll = 0, maxBeta = 0;
+        for (let i = 0; i < 1200; i++) {
+          vfLpLenkung(z, 0.85, E, false, 0.002);
+          vfLpSchritt(z, E, 0.002);
+          if (Math.abs(z.wa) > maxRoll) maxRoll = Math.abs(z.wa);
+          const beta = Math.abs(Math.atan2(z.vy, Math.max(1, z.vx))) * 180 / Math.PI;
+          if (beta > maxBeta) maxBeta = beta;
+        }
+        return { W, g: Math.abs(z.vx * z.r) / 9.81, roll: maxRoll * 180 / Math.PI, beta: maxBeta, ok: Number.isFinite(z.ay) && maxBeta < 20 };
+      };
+      const erg = {};
+      for (const id of neu13.concat(['p992gt3r'])) {
+        erg[id] = kurve80(id);
+        if (!erg[id].ok || !(erg[id].g > 0.85)) f.push(id + ' instabil: g=' + erg[id].g.toFixed(2) + ' beta=' + erg[id].beta.toFixed(1));
+      }
+      // 3. Spuerbare, physikalisch echte Unterschiede zwischen Klassen
+      if (!(erg.capri_gr5.g > erg.porsche917k.g && erg.porsche917k.g > erg.caravelle.g)) {
+        f.push('Quer-g Reihenfolge unplausibel: capri=' + erg.capri_gr5.g.toFixed(2) + ' 917k=' + erg.porsche917k.g.toFixed(2) + ' bus=' + erg.caravelle.g.toFixed(2));
+      }
+      if (!(erg.caravelle.roll > erg.p992gt3r.roll * 1.5)) {
+        f.push('Caravelle wankt kaum mehr als GT3: bus=' + erg.caravelle.roll.toFixed(2) + ' gt3=' + erg.p992gt3r.roll.toFixed(2));
+      }
+      if (!(erg.porsche917k.W.m < 850 && erg.porsche917k.W.kW >= 430 && erg.caravelle.W.m >= 1700 && erg.fusca.W.kW <= 120)) {
+        f.push('Masse/Leistung unplausibel');
+      }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 180)); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Alle 33 Rundstrecken-Autos mit eigenem LibreCorsa-Profil, 13 neue Profile stabil & deutlich unterscheidbar' };
+  });
+
+  // v2.0.37: Nordschleife "Gruene Hoelle" (lueckenloses Bankett & 3-Stufen-LOD, mehrschichtiger Eifelwald + Unterholz,
+  // durchgaengige Leitplanken, geerdete Schilder/Karussell-Infield ohne schwebende T13-Reste) & Sektorzeit-Ansagen ab Werk aus.
+  stAdd('v2.0.37: Nordschleife Gruene Hoelle (Bankett/LOD, 20k Eifelwald, Leitplanken, AAA-Szenerie) & Sektor-Ansagen ab Werk aus', async () => {
+    const f = [];
+    const altSt = (() => { try { return localStorage.getItem(VF_STRECKE_STORE); } catch (e) { return null; } })();
+    try {
+      // 1. Sektorzeit-Ansagen ab Werk aus + einmalige Migration fuer Alt-Sicherungen vorhanden
+      const sekEl = $('setting-announce-sektor');
+      if (!sekEl || sekEl.defaultChecked) f.push('setting-announce-sektor ab Werk nicht aus');
+      if (typeof autoSicherungLaden === 'function' && String(autoSicherungLaden).indexOf('sektoraus2037') < 0) f.push('sektoraus2037 Migration fehlt');
+
+      // 2. Nordschleife Streckendaten pruefen (20k+ mehrschichtiger Wald, Unterholz, durchgaengige Leitplanken, Kerbs)
+      const njR = await fetch('img/strecken/nordschleife.json?st=' + Date.now());
+      if (!njR.ok) throw new Error('nordschleife.json HTTP ' + njR.status);
+      const nj = await njR.json();
+      const baeume = nj.baeume || [];
+      if (baeume.length < 18000) f.push('zu wenig Eifelbaeume: ' + baeume.length);
+      let unterholz = 0;
+      for (let i = 0; i < baeume.length; i++) if (baeume[i][2] < 10.5) unterholz++;
+      if (unterholz < 3000) f.push('zu wenig Wald-Unterholz: ' + unterholz);
+      const mau = nj.mauern || [];
+      const lp = mau.filter((m) => m.art === 'leitplanke');
+      const zn = mau.filter((m) => m.art === 'zaun');
+      const rf = mau.filter((m) => m.art === 'reifen');
+      let lpLenM = 0;
+      for (let i = 0; i < lp.length; i++) {
+        const pp = lp[i].pts || [];
+        for (let k = 1; k < pp.length; k++) lpLenM += Math.hypot(pp[k][0] - pp[k - 1][0], pp[k][1] - pp[k - 1][1]) / 1.845;
+      }
+      if (lpLenM < 38000) f.push('Leitplanken-Gesamtlaenge zu kurz: ' + lpLenM.toFixed(0) + ' m');
+      if (mau.length < 100) f.push('zu wenig Barrieren: ' + mau.length);
+      if (zn.length < 15) f.push('zu wenig Fangzaeune: ' + zn.length);
+      if (rf.length < 30) f.push('zu wenig Reifenstapel: ' + rf.length);
+      if ((nj.markierungen || []).length < 100) f.push('zu wenig Kerbs: ' + (nj.markierungen || []).length);
+
+      // 3. Szenerie: v2.0.37 Props-Atlas geladen, keine schwebenden T13-UFO-Zinnen (Y >= 560.2 um X[-1706..-1665], Z[4206..4246])
+      const szR = await fetch('img/strecken/nordschleife/szene.json?st=' + Date.now());
+      if (!szR.ok) throw new Error('szene.json HTTP ' + szR.status);
+      const sz = await szR.json();
+      const hatAtlas = (sz.texturen || []).some((x) => x && x.datei === 'nordschleife_v37_props.webp');
+      if (!hatAtlas) f.push('nordschleife_v37_props.webp fehlt in szene.json');
+      if (!((sz.dreiecke && sz.dreiecke.q) >= 35000)) f.push('szene.json dreiecke.q zu klein: ' + (sz.dreiecke && sz.dreiecke.q));
+      const sbR = await fetch('img/strecken/nordschleife/szene.bin?st=' + Date.now());
+      if (!sbR.ok) throw new Error('szene.bin HTTP ' + sbR.status);
+      const sbBuf = await sbR.arrayBuffer();
+      const E = new Float32Array(sbBuf, 0, sz.ecken * 8);
+      const tex0 = (sz.teile || []).find((t) => t.name === 'tex_0' && t.stufe === 'q');
+      let ufoVerts = 0;
+      if (tex0) {
+        for (let vi = tex0.ecke0; vi < tex0.ecke0 + tex0.ecken; vi++) {
+          const x = E[vi * 8] * 100, y = E[vi * 8 + 1] * 100, z = E[vi * 8 + 2] * 100;
+          // Prueft die fruehere kreisfoermige Zinnen-Krone ueber dem T13-Turm (ausserhalb des Turmdachs X[-1685..-1655], Z[4196..4227])
+          if (y > 560.25 && x < -1685.5 && x > -1706 && z > 4206 && z < 4246) ufoVerts++;
+        }
+      }
+      if (ufoVerts > 0) f.push('schwebende T13-UFO-Zinnen noch vorhanden: ' + ufoVerts);
+
+      // 4. Live-Engine Nordschleife: kein Karussell-Klippenabriss (karDipMax < 1.1), baumMax >= 20000
+      if (!((VF_FREIE.nordschleife && VF_FREIE.nordschleife.baumMax) >= 20000)) f.push('baumMax zu klein');
+      const d = await vfFreiLaden('nordschleife');
+      localStorage.setItem(VF_STRECKE_STORE, 'nordschleife');
+      if (!virtuellStarten()) f.push('Nordschleife startet nicht');
+      else {
+        try {
+          const pv = VF.pts, nv = VF.nrm, hw = vfHalbW(), kw = TRACK_KERB_W;
+          let karDip = 0;
+          for (let i = 5180; i <= 5270 && i < pv.length - 1; i += 2) {
+            for (const sg of [-1, 1]) {
+              const ex = pv[i].x + nv[i].x * (hw + kw) * sg, ez = pv[i].y + nv[i].y * (hw + kw) * sg;
+              const dh = vfGelH(ex, ez) - vfGelG(ex, ez);
+              if (dh > karDip) karDip = dh;
+            }
+          }
+          if (!(karDip < 1.15)) f.push('Karussell-Kante zu steil: ' + karDip.toFixed(2));
+          if ((VF.baumOrte || []).length < 18000) f.push('VF.baumOrte zu klein: ' + (VF.baumOrte || []).length);
+        } finally { virtuellBeenden(); }
+      }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 180)); }
+    finally {
+      if (VF.aktiv) virtuellBeenden();
+      try { if (altSt === null) localStorage.removeItem(VF_STRECKE_STORE); else localStorage.setItem(VF_STRECKE_STORE, altSt); } catch (e) {}
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Nordschleife v2.0.37 (20k+ Eifelwald, Bankett, Karussell-Infield, 0 UFO-Zinnen) & Sektor-Ansagen aus ok' };
+  });
+
+  // v2.0.38: Modellflugplatz AAA-Ueberarbeitung (2000+ mehrschichtige Baeume & Buesche, freie Einflugschneisen,
+  // 5 echte Speed-Dreams-Autos auf dem Parkplatz, Feldscheune & Heuballen) + Infinite Rallye (5% Eis, Flatterbaender einmal hochflattern).
+  stAdd('v2.0.38: Modellflugplatz (2000+ Baeume/Buesche, Speed-Dreams-Parkplatz) & Infinite Rallye (5% Eis, Flatterband-Hochflattern)', async () => {
+    const f = [];
+    const altSt = (() => { try { return localStorage.getItem(VF_STRECKE_STORE); } catch (e) { return null; } })();
+    try {
+      // 1. Modellflugplatz Streckendaten: >= 2000 Baeume & Buesche, freie Einflugschneisen 09/27, weite Landschaft
+      const fjR = await fetch('img/strecken/flugplatz.json?st=' + Date.now());
+      if (!fjR.ok) throw new Error('flugplatz.json HTTP ' + fjR.status);
+      const fj = await fjR.json();
+      const baeume = fj.baeume || [];
+      if (baeume.length < 2000) f.push('flugplatz baeume zu wenig: ' + baeume.length);
+      let buesche = 0, maxR = 0, inSchneise = 0;
+      for (let i = 0; i < baeume.length; i++) {
+        const bx = baeume[i][0], bz = baeume[i][1], bh = baeume[i][2];
+        if (bh < 75) buesche++;
+        maxR = Math.max(maxR, Math.hypot(bx, bz));
+        if (Math.abs(bx) < 1200 && Math.abs(bz) < 240) inSchneise++;
+      }
+      if (buesche < 500) f.push('flugplatz buesche zu wenig: ' + buesche);
+      if (maxR < 2600) f.push('flugplatz wald-radius zu klein: ' + Math.round(maxR));
+      if (inSchneise > 0) f.push('baeume in einflugschneise 09/27: ' + inSchneise);
+      if (!((VF_FREIE.flugplatz && VF_FREIE.flugplatz.baumMax) >= 3000)) f.push('flugplatz baumMax zu klein');
+
+      // 2. Modellflugplatz Szenerie: AAA-Dreiecksbudget + alle Texturen HTTP 200
+      const szR = await fetch('img/strecken/flugplatz/szene.json?st=' + Date.now());
+      if (!szR.ok) throw new Error('flugplatz szene.json HTTP ' + szR.status);
+      const sz = await szR.json();
+      if (!((sz.dreiecke && sz.dreiecke.q) >= 25000)) f.push('flugplatz dreiecke.q zu klein: ' + (sz.dreiecke && sz.dreiecke.q));
+      for (const tx of (sz.texturen || [])) {
+        const r = await fetch('img/strecken/flugplatz/' + tx.datei, { method: 'HEAD' });
+        if (!r.ok) f.push(tx.datei + ' HTTP ' + r.status);
+      }
+
+      // 3. Live Modellflugplatz: 2000+ Baeume + 5 echte Speed-Dreams-Autos auf dem Parkplatz
+      await vfFreiLaden('flugplatz');
+      if (typeof fahrModusSetzen === 'function') fahrModusSetzen('virtuell');
+      vfStreckeSetzen('flugplatz');
+      if (!virtuellStarten({ frei: 'flugplatz' })) f.push('flugplatz startet nicht');
+      else {
+        try {
+          if ((VF.baumOrte || []).length < 2000) f.push('VF.baumOrte zu klein: ' + (VF.baumOrte || []).length);
+          if (!Array.isArray(VF.parkAutos) || VF.parkAutos.length !== 5) f.push('VF.parkAutos != 5: ' + (VF.parkAutos ? VF.parkAutos.length : 0));
+          else {
+            const ids = VF.parkAutos.map((p) => p.auto).join(',');
+            if (ids.indexOf('boxer96') < 0 || ids.indexOf('cavallo360') < 0 || ids.indexOf('nsx') < 0) f.push('Speed-Dreams-Parkautos fehlen: ' + ids);
+          }
+        } finally { virtuellBeenden(); }
+      }
+
+      // 4. Infinite Rallye: Eis kommt in ~5 % der Faelle vor (Start + Uebergaenge)
+      const eisIdx = VF_RALLYE_SURFACES.findIndex((s) => s.id === 'eis');
+      let eisStart = 0;
+      const nStart = 2000;
+      for (let i = 0; i < nStart; i++) {
+        const st = vfRallyeStageNeu(100003 + i * 7919);
+        if (st.surfA === eisIdx) eisStart++;
+      }
+      const startAnteil = eisStart / nStart;
+      if (startAnteil < 0.025 || startAnteil > 0.080) f.push('Rallye Eis-Startanteil ausserhalb 2.5..8%: ' + (startAnteil * 100).toFixed(2) + '%');
+
+      const rngT = vfRallyePrng(202638);
+      const vis = new Array(VF_RALLYE_SURFACES.length).fill(0);
+      let prev = 1, eisTrans = 0;
+      const nTrans = 4000;
+      for (let i = 0; i < nTrans; i++) {
+        const nxt = vfRallyeSurfPick(rngT, prev, vis);
+        vis[nxt]++;
+        if (nxt === eisIdx) eisTrans++;
+        prev = nxt;
+      }
+      const transAnteil = eisTrans / nTrans;
+      if (transAnteil < 0.030 || transAnteil > 0.075) f.push('Rallye Eis-Uebergangsanteil ausserhalb 3..7.5%: ' + (transAnteil * 100).toFixed(2) + '%');
+
+      // 5. Infinite Rallye: mitgerissene Flatterbaender loesen sich rasch (<0.6 s), flattern einmal hoch (maxY > 1.8) und verschwinden nach <3 s
+      const RB = vfRallyeStageNeu(7772038);
+      const nd = (x, z, pin) => ({ s: 5, x, y: 0.9, z, origX: x, origY: 0.9, origZ: z, baseY: 0, fx: 0, fz: -1, rx: 1, rz: 0, vx: 0, vy: 0, vz: 0, pinned: !!pin, postRef: null });
+      const bT = { nodes: [nd(1, -2, true), nd(2, -8, false), nd(3, -14, false), nd(4, -20, true)], segRest: 6.1, minS: 0, maxS: 30 };
+      RB.chunks.set(888, { cid: 888, poller: [], baender: [bT] });
+      RB.s = 5;
+      vfRallyeBaenderSchritt(RB, 0.02, 2, 0, -8, 0, 0, -34, 20);
+      if (!RB.carBaender || RB.carBaender.length !== 1) f.push('Flatterband wurde nicht mitgerissen');
+      else {
+        let maxY = 0, detachedAt = -1, goneAt = -1;
+        for (let step = 1; step <= 80; step++) {
+          const dt = 0.04;
+          RB.timeS += dt;
+          vfRallyeBaenderSchritt(RB, dt, 2, 0, -8 - step * 1.4, 0, 0, -34, 20);
+          if (RB.carBaender.length) {
+            const cb = RB.carBaender[0];
+            if (cb.detached && detachedAt < 0) detachedAt = step * dt;
+            for (const q of cb.nodes) if (q.y > maxY) maxY = q.y;
+          } else if (goneAt < 0) {
+            goneAt = step * dt;
+            break;
+          }
+        }
+        if (detachedAt < 0 || detachedAt > 0.65) f.push('Flatterband loest sich nicht rechtzeitig: ' + detachedAt.toFixed(2) + ' s');
+        if (!(maxY > 1.8)) f.push('Flatterband flattert nicht hoch: maxY=' + maxY.toFixed(2));
+        if (goneAt < 0 || goneAt > 3.0) f.push('Flatterband zieht zu lange mit: goneAt=' + goneAt);
+      }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 180)); }
+    finally {
+      if (VF.aktiv) virtuellBeenden();
+      try { if (altSt === null) localStorage.removeItem(VF_STRECKE_STORE); else localStorage.setItem(VF_STRECKE_STORE, altSt); } catch (e) {}
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Modellflugplatz AAA + 5 Speed-Dreams-Parkautos + Rallye 5%-Eis & Flatterband-Hochflattern ok' };
+  });
+
+  // v2.0.40: WebGL 2 Kern (GLSL ES 3.00, VfLichtUbo, VAO-Caching, DEPTH_COMPONENT24 + sampler2DShadow Hardware-Schatten,
+  // RGBA16F HDR-FBOs, Nacht/Zimmer/Rallye-Shader-Kompilierung) + sauberer WebGL-1-Fallback.
+  stAdd('v2.0.40: WebGL 2 (GLSL 300 es, UBO, VAO, Hardware-Schatten, HDR RGBA16F & WebGL-1-Fallback)', async () => {
+    const f = [];
+    const altGr = (() => { try { return localStorage.getItem(VF_GRAFIK_STORE); } catch (e) { return null; } })();
+    const altSt = (() => { try { return localStorage.getItem(VF_STRECKE_STORE); } catch (e) { return null; } })();
+    const altZm = (() => { try { return localStorage.getItem(VF_ZIMMER_STORE); } catch (e) { return null; } })();
+    const altTz = (() => { try { return localStorage.getItem(VF_TZ_STORE); } catch (e) { return null; } })();
+    const altGl1 = (() => { try { return localStorage.getItem(VF_WEBGL1_STORE); } catch (e) { return null; } })();
+    const altErzw = VF.webgl1Erzwingen;
+    try {
+      // 1. WebGL-2-Kontext, Erweiterungs-Adapter, DEPTH_COMPONENT24-Hardware-Schatten & RGBA16F-HDR-FBO
+      VF.webgl1Erzwingen = false;
+      try { localStorage.removeItem(VF_WEBGL1_STORE); } catch (e) {}
+      const cv2 = document.createElement('canvas');
+      cv2.width = 64; cv2.height = 64;
+      const gl2 = vfGlHolen(cv2, { antialias: true, alpha: false });
+      if (!gl2 || !vfGlIst2(gl2)) {
+        f.push('WebGL 2 Kontext nicht verfuegbar');
+      } else {
+        for (const extName of ['ANGLE_instanced_arrays', 'OES_element_index_uint', 'WEBGL_depth_texture', 'OES_texture_half_float', 'OES_texture_half_float_linear', 'EXT_shader_texture_lod', 'OES_standard_derivatives']) {
+          if (!gl2.getExtension(extName)) f.push('GL2-Shim fehlt: ' + extName);
+        }
+        if (!vfGl2HwSchatten(gl2)) f.push('vfGl2HwSchatten false');
+        if (!vfGl2UboAktiv(gl2)) f.push('vfGl2UboAktiv false');
+        if (!vfGl2LeerSchatten(gl2)) f.push('vfGl2LeerSchatten null');
+
+        const sch2 = vfSchattenBauen(gl2, 256);
+        if (!sch2 || !sch2.hwDepth) f.push('Hardware-Schattenkarte (DEPTH_COMPONENT24) fehlt');
+        const schP = vfProgrammSchatten(gl2);
+        if (!schP || !schP.p) f.push('vfProgrammSchatten auf GL2 fehlgeschlagen');
+
+        const hdrTyp = vfFotoHdrTyp(gl2);
+        if (!vfHandy() && hdrTyp !== gl2.HALF_FLOAT) f.push('vfFotoHdrTyp != HALF_FLOAT: ' + hdrTyp);
+        const tz = vfFotoTex(gl2, 64, 64, true);
+        const ct = vfFotoTex(gl2, 64, 64, false, hdrTyp || gl2.UNSIGNED_BYTE);
+        const fb = vfFotoFb(gl2, ct, tz);
+        if (!fb || !fb.fb) f.push('HDR/Depth24 Foto-FBO fehlgeschlagen');
+        gl2.deleteFramebuffer(fb.fb); gl2.deleteTexture(ct); gl2.deleteTexture(tz);
+
+        // Legacy-Shader muessen alle sauber als #version 300 es mit sampler2DShadow kompilieren
+        const altUltra = VF.ultra, altU3 = VF.u3;
+        VF.ultra = true; VF.u3 = false;
+        try {
+          for (const [nm, fn] of [
+            ['vfProgramm', () => vfProgramm(gl2)],
+            ['vfProgrammHimmel', () => vfProgrammHimmel(gl2)],
+            ['vfProgrammFlaeche(perf)', () => vfProgrammFlaeche(gl2, false, false)],
+            ['vfProgrammFlaeche(qual)', () => vfProgrammFlaeche(gl2, true, false)],
+            ['vfProgrammFlaeche(ultra)', () => vfProgrammFlaeche(gl2, true, true)],
+            ['vfProgrammTex(perf)', () => vfProgrammTex(gl2, false, false)],
+            ['vfProgrammTex(qual)', () => vfProgrammTex(gl2, true, false)],
+            ['vfProgrammTex(ultra)', () => vfProgrammTex(gl2, true, true)],
+            ['vfKbaumProgramm', () => vfKbaumProgramm(gl2)],
+            ['vfRallyeTerrainProg(perf)', () => vfRallyeTerrainProg(gl2, false)],
+            ['vfRallyeTerrainProg(qual)', () => vfRallyeTerrainProg(gl2, true)],
+            ['vfRallyeBaumProg', () => vfRallyeBaumProg(gl2)],
+          ]) {
+            const pr = fn();
+            if (!pr) f.push(nm + ' null');
+          }
+        } finally { VF.ultra = altUltra; VF.u3 = altU3; }
+        const eInit = gl2.getError();
+        if (eInit !== 0) f.push('GL2-Init-Fehler: ' + eInit);
+      }
+
+      // 2. Live-Fahrt WebGL 2 Ultra (Zimmer + Nacht: testet VfLichtUbo in VS+FS, HW-Schatten, VAO, Spiegelbild, Lampen)
+      vfGrafikSetzen('ultra');
+      try { localStorage.setItem(VF_STRECKE_STORE, ''); localStorage.setItem(VF_ZIMMER_STORE, 'an'); localStorage.setItem(VF_TZ_STORE, 'nacht'); } catch (e) {}
+      if (!virtuellStarten()) f.push('GL2 Ultra Zimmer/Nacht startet nicht');
+      else {
+        try {
+          VF.laedt = false;
+          const gl = VF.gl;
+          if (!vfGlIst2(gl)) f.push('Live Ultra nicht auf WebGL 2');
+          if (!VF.schatte || !VF.schatte.hwDepth) f.push('Live Ultra ohne HW-Schatten');
+          if (!VF.u3) f.push('Live Ultra u3 ausgefallen');
+          // Ein paar echte Frames rendern & UBO / VAO / Fehler pruefen
+          for (let i = 0; i < 4; i++) { vfMalen(); await new Promise((r) => requestAnimationFrame(r)); }
+          if (gl.getParameter(gl.VERTEX_ARRAY_BINDING) !== null) f.push('VAO-Zustand geleakt nach Frame');
+          const ap = VF.tprog && VF.tprog.p;
+          if (ap && gl.getUniformBlockIndex(ap, 'VfLichtUbo') === gl.INVALID_INDEX) f.push('Auto-Shader ohne VfLichtUbo');
+          if (!gl.__gl2Stats || gl.__gl2Stats.shaders300 < 10) f.push('zu wenige GLSL-300-es-Shader: ' + (gl.__gl2Stats && gl.__gl2Stats.shaders300));
+          if (!gl.__gl2Stats || gl.__gl2Stats.vaoCreated < 2) f.push('keine VAOs angelegt: ' + (gl.__gl2Stats && gl.__gl2Stats.vaoCreated));
+          const ge = gl.getError();
+          if (ge !== 0) f.push('Live Ultra GL-Fehler: ' + ge);
+        } finally { virtuellBeenden(); }
+      }
+
+      // 3. Live-Fahrt WebGL 2 Quality (Zimmer + Nacht: testet vfU3WandBildProg Nacht-UBO, vfU3LampenKProg, vfU3SchattenWeich HW-Depth-Toggle, vfU3AutoProgL HW-PCF)
+      vfGrafikSetzen('qual');
+      if (!virtuellStarten()) f.push('GL2 Quality Zimmer/Nacht startet nicht');
+      else {
+        try {
+          VF.laedt = false;
+          const gl = VF.gl;
+          if (!vfGlIst2(gl)) f.push('Live Quality nicht auf WebGL 2');
+          if (!VF.schatte || !VF.schatte.hwDepth) f.push('Live Quality ohne HW-Schatten');
+          for (let i = 0; i < 4; i++) { vfMalen(); await new Promise((r) => requestAnimationFrame(r)); }
+          if (VF.schatte && VF.schatte.weichAus) f.push('vfU3SchattenWeich auf GL2 ausgefallen');
+          if (VF.u3WandBildAus) f.push('vfU3WandBild auf GL2 Nacht ausgefallen');
+          if (VF.u3LkAus) f.push('vfU3LampenKarte auf GL2 Nacht ausgefallen');
+          if (gl.getParameter(gl.VERTEX_ARRAY_BINDING) !== null) f.push('Quality VAO-Leak');
+          const ge = gl.getError();
+          if (ge !== 0) f.push('Live Quality GL-Fehler: ' + ge);
+        } finally { virtuellBeenden(); }
+      }
+
+      // 4. Erzwungener WebGL-1-Fallback (VF.webgl1Erzwingen = true)
+      VF.webgl1Erzwingen = true;
+      vfGrafikSetzen('ultra');
+      if (!virtuellStarten()) f.push('WebGL-1-Fallback startet nicht');
+      else {
+        try {
+          VF.laedt = false;
+          const gl1 = VF.gl;
+          if (vfGlIst2(gl1)) f.push('WebGL-1-Fallback landete auf WebGL 2');
+          if (VF.schatte && VF.schatte.hwDepth) f.push('WebGL-1-Fallback meldet hwDepth');
+          for (let i = 0; i < 3; i++) { vfMalen(); await new Promise((r) => requestAnimationFrame(r)); }
+          const ge = gl1.getError();
+          if (ge !== 0) f.push('WebGL-1-Fallback GL-Fehler: ' + ge);
+        } finally { virtuellBeenden(); }
+      }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally {
+      VF.webgl1Erzwingen = altErzw;
+      if (VF.aktiv) virtuellBeenden();
+      try { if (altGr === null) localStorage.removeItem(VF_GRAFIK_STORE); else localStorage.setItem(VF_GRAFIK_STORE, altGr); } catch (e) {}
+      try { if (altSt === null) localStorage.removeItem(VF_STRECKE_STORE); else localStorage.setItem(VF_STRECKE_STORE, altSt); } catch (e) {}
+      try { if (altZm === null) localStorage.removeItem(VF_ZIMMER_STORE); else localStorage.setItem(VF_ZIMMER_STORE, altZm); } catch (e) {}
+      try { if (altTz === null) localStorage.removeItem(VF_TZ_STORE); else localStorage.setItem(VF_TZ_STORE, altTz); } catch (e) {}
+      try { if (altGl1 === null) localStorage.removeItem(VF_WEBGL1_STORE); else localStorage.setItem(VF_WEBGL1_STORE, altGl1); } catch (e) {}
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'WebGL 2 (GLSL 300 es, VfLichtUbo, VAO, DEPTH_COMPONENT24 HW-PCF, RGBA16F, Nacht/Zimmer) & WebGL-1-Fallback 0 Fehler' };
+  });
+
+  // v2.0.41: Modellflugplatz Hoehenflug-Horizont (weites Bodenfeld +-68000, dynamisches vfFern, Horizont-Dip & streifenfreier Waldrand).
+  stAdd('v2.0.41: Modellflugplatz Hoehenflug-Horizont (Ultra & Quality, 0 Fehler)', async () => {
+    const f = [];
+    const altGr = (() => { try { return localStorage.getItem(VF_GRAFIK_STORE); } catch (e) { return null; } })();
+    const altSt = (() => { try { return localStorage.getItem(VF_STRECKE_STORE); } catch (e) { return null; } })();
+    const altAu = (() => { try { return localStorage.getItem(VF_AUTO_STORE); } catch (e) { return null; } })();
+    try {
+      await vfFreiLaden('flugplatz');
+      try {
+        localStorage.setItem(VF_STRECKE_STORE, 'flugplatz');
+        localStorage.setItem(VF_AUTO_STORE, 'rcflug_stunt');
+      } catch (e) {}
+      for (const stufe of ['ultra', 'qual']) {
+        vfGrafikSetzen(stufe);
+        if (!virtuellStarten()) { f.push(stufe + ': Start fehlgeschlagen'); continue; }
+        try {
+          VF.laedt = false;
+          const gl = VF.gl;
+          if (!VF.frei || !VF.frei.flugplatz) f.push(stufe + ': VF.frei.flugplatz fehlt');
+          // Warte auf Ultra-Natur (Ring + Wolken)
+          for (let i = 0; i < 60 && !(VF.u3N && VF.u3N.stand === 'fertig'); i++) {
+            vfMalen();
+            await new Promise((r) => setTimeout(r, 20));
+          }
+          if (!VF.u3N || !VF.u3N.ring || !VF.u3N.ring.flug) f.push(stufe + ': Flugplatz-Horizontring fehlt');
+          else if (!(VF.u3N.ring.e0 < -2.0)) f.push(stufe + ': ring.e0 zu hoch: ' + VF.u3N.ring.e0);
+          // Bodenfeld-Ausdehnung pruefen (kein 4000er Quadrat)
+          const feld = VF.flaeche && VF.flaeche.feld;
+          if (!feld || !(feld.span >= 120000) || feld.n < 800) f.push(stufe + ': Bodenfeld zu klein: ' + (feld ? feld.span + '/' + feld.n : 'null'));
+          // Hoehenflug 1200 cm & 2400 cm testen: dynamisches vfFern & Horizont-Dip
+          VF.augeJetzt = [0, 8, 0];
+          const fern0 = vfFern(), dip0 = vfU3HorizontDipRad();
+          if (fern0 < 30000) f.push(stufe + ': vfFern Boden zu klein: ' + fern0);
+          if (dip0 !== 0) f.push(stufe + ': dip am Boden != 0: ' + dip0);
+          for (const h of [415, 1120, 2232]) {
+            VF.z = h;
+            VF.augeJetzt = [400, h + 18, 400];
+            VF.kam = [370, h + 18, 370];
+            if (vfFern() < 32000) f.push(stufe + ': vfFern bei h=' + h + ' zu klein: ' + vfFern());
+            if (!(vfU3HorizontDipRad() > 0.01)) f.push(stufe + ': Horizont-Dip bei h=' + h + ' fehlt');
+            vfMalen();
+          }
+          if (vfGlIst2(gl) && gl.getParameter(gl.VERTEX_ARRAY_BINDING) !== null) f.push(stufe + ': VAO-Leak');
+          const ge = gl.getError();
+          if (ge !== 0) f.push(stufe + ': GL-Fehler ' + ge);
+        } finally { virtuellBeenden(); }
+      }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally {
+      if (VF.aktiv) virtuellBeenden();
+      try { if (altGr === null) localStorage.removeItem(VF_GRAFIK_STORE); else localStorage.setItem(VF_GRAFIK_STORE, altGr); } catch (e) {}
+      try { if (altSt === null) localStorage.removeItem(VF_STRECKE_STORE); else localStorage.setItem(VF_STRECKE_STORE, altSt); } catch (e) {}
+      try { if (altAu === null) localStorage.removeItem(VF_AUTO_STORE); else localStorage.setItem(VF_AUTO_STORE, altAu); } catch (e) {}
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Modellflugplatz Boden +-68k, dynamisches vfFern, Horizont-Dip & streifenfreier Waldrand in Ultra & Quality ok' };
+  });
+
+  // v2.0.42: WebGL 2 Abschluss (Rest-VAOs, HDR/LDR Hardware-MSAA-Resolve, VR OVR_multiview2 + XRProjectionLayer Fallback).
+  stAdd('v2.0.42: WebGL 2 Abschluss (VAOs, MSAA-Resolve RGBA16F/RGBA8, VR OVR_multiview2 & Fallback)', async () => {
+    const f = [], mass = [];
+    const altGr = (() => { try { return localStorage.getItem(VF_GRAFIK_STORE); } catch (e) { return null; } })();
+    const altSt = (() => { try { return localStorage.getItem(VF_STRECKE_STORE); } catch (e) { return null; } })();
+    const altZm = (() => { try { return localStorage.getItem(VF_ZIMMER_STORE); } catch (e) { return null; } })();
+    const altTaa = VF.taaAus, altOhneHdr = VF.fotoOhneHdr, altMsaaAus = VF.fotoMsaaAus;
+    try {
+      // 1. HDR RGBA16F MSAA-Resolve (TAA aus) + TAA-Standard (kein MSAA wegen objId_-Alpha)
+      vfGrafikSetzen('ultra');
+      try { localStorage.setItem(VF_STRECKE_STORE, ''); localStorage.setItem(VF_ZIMMER_STORE, 'an'); } catch (e) {}
+      VF.taaAus = false; VF.fotoOhneHdr = false; VF.fotoMsaaAus = false;
+      if (!virtuellStarten()) f.push('Ultra Start fehlgeschlagen');
+      else {
+        try {
+          VF.laedt = false;
+          const gl = VF.gl;
+          if (!vfGlIst2(gl)) f.push('nicht auf WebGL 2');
+          // 1a. TAA aktiv -> F.Sm muss null bleiben (exakte objId_-Kanten)
+          for (let i = 0; i < 3; i++) { vfMalen(); await new Promise((r) => requestAnimationFrame(r)); }
+          if (VF.foto && VF.foto.hdr && VF.foto.taaP && VF.foto.Sm) f.push('MSAA trotz TAA aktiv');
+          // 1b. TAA aus -> RGBA16F Hardware-MSAA muss greifen & fehlerfrei aufloesen
+          const samples16 = vfGl2MsaaSamples(gl, gl.RGBA16F, 4);
+          VF.taaAus = true;
+          for (let i = 0; i < 3; i++) { vfMalen(); await new Promise((r) => requestAnimationFrame(r)); }
+          if (samples16 >= 2) {
+            if (!VF.foto || !VF.foto.Sm) f.push('RGBA16F MSAA nicht angelegt (samples=' + samples16 + ')');
+            else if (!VF.foto.Sm.ok) f.push('RGBA16F MSAA Resolve fehlgeschlagen');
+            if (!(gl.__gl2Stats && gl.__gl2Stats.msaaResolves >= 2)) f.push('msaaResolves=' + (gl.__gl2Stats && gl.__gl2Stats.msaaResolves));
+            mass.push('RGBA16F ' + (VF.foto && VF.foto.Sm ? VF.foto.Sm.samples : 0) + 'x MSAA');
+          }
+          if (gl.getParameter(gl.VERTEX_ARRAY_BINDING) !== null) f.push('VAO-Leak nach HDR-MSAA');
+          if (gl.getError() !== 0) f.push('GL-Fehler nach HDR-MSAA');
+          // 1c. RGBA8-Modus (Mobil-Ultra-Simulation) -> RGBA8 MSAA + FXAA aus
+          VF.foto = undefined; VF.fotoOhneHdr = true;
+          const samples8 = vfGl2MsaaSamples(gl, gl.RGBA8, 4);
+          for (let i = 0; i < 3; i++) { vfMalen(); await new Promise((r) => requestAnimationFrame(r)); }
+          if (samples8 >= 2) {
+            if (!VF.foto || !VF.foto.Sm || VF.foto.Sm.colorFmt !== gl.RGBA8) f.push('RGBA8 MSAA nicht angelegt');
+            else if (!VF.foto.Sm.ok) f.push('RGBA8 MSAA Resolve fehlgeschlagen');
+            mass.push('RGBA8 ' + (VF.foto && VF.foto.Sm ? VF.foto.Sm.samples : 0) + 'x MSAA');
+          }
+          if (gl.getParameter(gl.VERTEX_ARRAY_BINDING) !== null) f.push('VAO-Leak nach RGBA8-MSAA');
+          if (gl.getError() !== 0) f.push('GL-Fehler nach RGBA8-MSAA');
+        } finally { virtuellBeenden(); }
+      }
+
+      // 2. VR OVR_multiview2 GLSL-Transformation, VfVrMvUbo, Vereinigungs-Frustum & XRProjectionLayer-Fallback
+      const cv = document.createElement('canvas'); cv.width = 64; cv.height = 64;
+      const gl = vfGlHolen(cv, { antialias: false, alpha: false });
+      if (!vfGlIst2(gl)) f.push('Test-Kontext kein WebGL 2');
+      else {
+        try {
+          gl.__mvCompile = true;
+          const vsTest = vfGlsl300(gl, gl.VERTEX_SHADER,
+            'attribute vec3 p; uniform mat4 m; uniform vec3 auge; void main(){ gl_Position = m * vec4(p - auge, 1.0); }');
+          const vsSky = vfGlsl300(gl, gl.VERTEX_SHADER,
+            'attribute vec3 p; uniform vec3 right; uniform vec3 up; uniform vec3 fwd; uniform vec2 halb; varying vec3 vdir; void main(){ gl_Position = vec4(p, 1.0); vdir = fwd + right * (p.x * halb.x) + up * (p.y * halb.y); }');
+          gl.__mvHud = true;
+          const vsHud = vfGlsl300(gl, gl.VERTEX_SHADER,
+            'attribute vec3 p; uniform mat4 m; void main(){ gl_Position = m * vec4(p, 1.0); }');
+          gl.__mvHud = false; gl.__mvCompile = false;
+          if (vsTest.indexOf('#extension GL_OVR_multiview2 : require') < 0 || vsTest.indexOf('layout(num_views = 2) in;') < 0) f.push('MV-Header fehlt');
+          if (vsTest.indexOf('uMvPv_[gl_ViewID_OVR]') < 0 || vsTest.indexOf('uMvAuge_[gl_ViewID_OVR]') < 0) f.push('MV-UBO-Ersetzung fehlt');
+          if (vsSky.indexOf('uMvFwd_[gl_ViewID_OVR]') < 0 || vsSky.indexOf('uMvHalb_[gl_ViewID_OVR]') < 0) f.push('MV-Himmel-Ersetzung fehlt');
+          if (vsHud.indexOf('uMvHud_[gl_ViewID_OVR]') < 0) f.push('MV-HUD-Ersetzung fehlt');
+
+          // VfVrMvUbo Upload ohne Fehler
+          const ubo = vfGl2MvUboInit(gl);
+          if (!ubo) f.push('VfVrMvUbo fehlgeschlagen');
+          else {
+            const id = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+            vfGl2MvUboSet(gl, id, id, id, id, [0, 1, 0], [0.06, 1, 0], [0, 0, -1], [0, 0, -1], [1, 0, 0], [1, 0, 0], [0, 1, 0], [0, 1, 0], [1, 1], [1, 1]);
+          }
+          // Vereinigungs-Frustum: pruefen, dass Punkte aus beiden Augen im Frustum liegen
+          const mkProj = (l, r, b, t, n, fa) => new Float32Array([2 * n / (r - l), 0, 0, 0, 0, 2 * n / (t - b), 0, 0, (r + l) / (r - l), (t + b) / (t - b), -(fa + n) / (fa - n), -1, 0, 0, -2 * fa * n / (fa - n), 0]);
+          const mkView = (ex) => ({
+            projectionMatrix: mkProj(ex < 0 ? -0.11 : -0.09, ex < 0 ? 0.09 : 0.11, -0.10, 0.10, 0.1, 1000),
+            transform: { position: { x: ex, y: 0, z: 0 }, inverse: { matrix: new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -ex, 0, 0, 1]) } },
+          });
+          const rig = { xrToWorld: VF_EINS, worldToXr: VF_EINS };
+          const cull = vfVrCullPv(mkView(-0.032), mkView(0.032), rig);
+          const eb = vfFrustumEbenen(cull.pv);
+          for (const bx of [[-10.5, 0, -10.1, -10.3, 0.2, -9.9], [10.3, 0, -10.1, 10.5, 0.2, -9.9], [0, 0, -5, 0.1, 0.1, -4.9]]) {
+            if (!vfBoxImFrustum(eb, bx)) f.push('Vereinigungs-Frustum schneidet Auge weg: ' + bx[0]);
+          }
+
+          // Falls OVR_multiview2 auf dieser GPU vorhanden: echte Multiview-Shader kompilieren & linken
+          const mvInfo = vfGl2MvExt(gl);
+          if (mvInfo) {
+            const pMv = vfVrMvBuild(gl, () => vfProgramm(gl));
+            const hMv = vfVrMvBuild(gl, () => vfProgrammHimmel(gl));
+            const tMv = vfVrMvBuild(gl, () => vfProgrammTex(gl, true, false));
+            const fMv = vfVrMvBuild(gl, () => vfProgrammFlaeche(gl, true, false));
+            if (!pMv || !hMv || !tMv || !fMv) f.push('MV-Shader-Link fehlgeschlagen');
+            if (pMv && gl.getUniformBlockIndex(pMv, 'VfVrMvUbo') === gl.INVALID_INDEX) f.push('MV-Prog ohne VfVrMvUbo');
+            [pMv, hMv && hMv.p, tMv && tMv.p, fMv && fMv.p].forEach((x) => { if (x) gl.deleteProgram(x); });
+            mass.push('OVR_multiview2 GPU-Link ok');
+          } else {
+            mass.push('OVR_multiview2-Extension auf Desktop abwesend (GLSL+UBO+Frustum+Tier2-TextureArray geprueft)');
+          }
+
+          // Tier-2 XRProjectionLayer texture-array Rendering (framebufferTextureLayer) live testen
+          const texC = gl.createTexture(), texD = gl.createTexture(), fb = gl.createFramebuffer();
+          gl.bindTexture(gl.TEXTURE_2D_ARRAY, texC);
+          gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 1, gl.RGBA8, 32, 32, 2);
+          gl.bindTexture(gl.TEXTURE_2D_ARRAY, texD);
+          gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 1, gl.DEPTH_COMPONENT24, 32, 32, 2);
+          gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+          for (let eye = 0; eye < 2; eye++) {
+            gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, texC, 0, eye);
+            gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, texD, 0, eye);
+            if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) f.push('TextureArray-Auge ' + eye + ' unvollstaendig');
+            gl.viewport(0, 0, 32, 32); gl.clearColor(eye ? 0.2 : 0.8, 0.4, 0.6, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+          }
+          gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+          gl.deleteFramebuffer(fb); gl.deleteTexture(texC); gl.deleteTexture(texD);
+          vfGl2MvUboWeg(gl);
+          if (gl.getError() !== 0) f.push('VR-MV-Test GL-Fehler');
+        } finally {
+          const ex = gl.getExtension('WEBGL_lose_context'); if (ex) ex.loseContext();
+        }
+      }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally {
+      VF.taaAus = altTaa; VF.fotoOhneHdr = altOhneHdr; VF.fotoMsaaAus = altMsaaAus;
+      if (VF.aktiv) virtuellBeenden();
+      try { if (altGr === null) localStorage.removeItem(VF_GRAFIK_STORE); else localStorage.setItem(VF_GRAFIK_STORE, altGr); } catch (e) {}
+      try { if (altSt === null) localStorage.removeItem(VF_STRECKE_STORE); else localStorage.setItem(VF_STRECKE_STORE, altSt); } catch (e) {}
+      try { if (altZm === null) localStorage.removeItem(VF_ZIMMER_STORE); else localStorage.setItem(VF_ZIMMER_STORE, altZm); } catch (e) {}
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  // ---- v2.0.43: Carrera Hybrid Boxengasse (0x0E / 0x0F), Mitlenken-Modus, NPC-Boxengasse & Strategien ----
+  stAdd('Boxengasse v2.0.43: 0x0E/0x0F Code-Sonde, strikte Ortsbindung & Mitlenken Auto-Pitstop + Ausfahrrampe', () => {
+    const f = [], mass = [];
+    const merk = {
+      tiles: currentTrackTiles, trig: pitTrigger, an: pitLaneEnabled, modus: pitModus,
+      tm: trackMode, vf: VF.aktiv, fh: fahrhilfeModus,
+      kmh: physEngine.state.speedKmh, thr: throttleY, rearm: pitRearmBlockedUntil,
+      fuel, dmg: damage, now: Date.now,
+    };
+    try {
+      // 1. Codes & Namen (0x0e Einfahrt, 0x0f Boxengasse)
+      if (!isCarreraBoxCode(0x0e) || !isCarreraBoxCode(0x0f) || isCarreraBoxCode(0x02)) f.push('isCarreraBoxCode falsch');
+      if (codeZuTyp(0x0e) !== TILE_TYPE.PIT || codeZuTyp(0x0f) !== TILE_TYPE.PIT) f.push('codeZuTyp 0x0e/0x0f != PIT');
+      if (!TILE_LABEL[0x0e] || !TILE_LABEL[0x0f] || !CODE_NAMES[0x0e] || !CODE_NAMES[0x0f]) f.push('Code-Sonde Namen fehlen');
+      const ptSel = $('pit-trigger');
+      if (!ptSel || ![...ptSel.options].some((o) => o.value === 'boxengasse')) f.push('pit-trigger Option boxengasse fehlt');
+
+      // 2. Eingebaute Boxengasse erzwingt 'boxengasse' (nur echt, nicht virtuell)
+      const mitBox = codeToTrack('SGR2G2R2').tiles;
+      mitBox.splice(1, 0, { type: TILE_TYPE.PIT });
+      currentTrackTiles = mitBox;
+      trackMode = 'on'; VF.aktiv = false; pitTrigger = 'anywhere'; pitLaneEnabled = true; pitModus = 'standard';
+      if (!trackHatBoxengasse()) f.push('trackHatBoxengasse falsch');
+      if (pitTriggerWirksam() !== 'boxengasse') f.push('eingebaute Boxengasse erzwingt trigger nicht: ' + pitTriggerWirksam());
+      VF.aktiv = true;
+      if (pitTriggerWirksam() !== 'anywhere') f.push('virtuell durch Boxengasse blockiert');
+      VF.aktiv = false;
+
+      // 3. Strikte Ortsbindung: ausserhalb (0x02) klappt kein Pitstop, drinnen (0x0e/0x0f) schon
+      let uhr = merk.now.call(Date);
+      Date.now = () => uhr;
+      dashBoxZuruecksetzen(); setPitState('off'); pitRearmBlockedUntil = 0;
+      fahrhilfeModus = 'aus';
+      requestPitStop();
+      if (pitState !== 'limited') f.push('Anforderung in boxengasse fehlgeschlagen: ' + pitState);
+      physEngine.state.speedKmh = 0; throttleY = 0;
+      dashBoxCodePruefen(0x02, 10); dashBoxCodePruefen(0x02, 10);
+      pitLaneTick();
+      if (pitState !== 'limited') f.push('Service startete ausserhalb der Boxengasse auf 0x02 (' + pitState + ')');
+      dashBoxCodePruefen(0x0f, 11); dashBoxCodePruefen(0x0f, 11);
+      pitLaneTick();
+      if (pitState !== 'servicing') f.push('Service startete in Boxengasse 0x0f nicht (' + pitState + ')');
+      mass.push('Ortsbindung ok');
+
+      // 4. Mitlenken-Modus ('quer'): Auto-Trigger auf 0x0e->0x0f trotz Gas + Haltesperre + Ausfahrrampe gegen Firmware-Schub
+      setPitState('off'); dashBoxZuruecksetzen(); pitRearmBlockedUntil = 0;
+      fahrhilfeModus = 'quer';
+      physEngine.state.speedKmh = physEngine.config.topSpeedKmh * 0.9;
+      throttleY = 0.65; fuel = 60; damage = 0;
+      dashBoxCodePruefen(0x0e, 26); dashBoxCodePruefen(0x0e, 26);
+      if (pitState !== 'limited') f.push('Mitlenken: 0x0e loest limited nicht automatisch aus (' + pitState + ')');
+      if (physEngine.state.speedKmh > physEngine.config.topSpeedKmh * PIT_SPEED_FACTOR + 0.05) {
+        f.push('Mitlenken: Tempo bei 0x0e nicht auf Boxenlimit gedrosselt');
+      }
+      uhr += 750;
+      dashBoxCodePruefen(0x0f, 27); dashBoxCodePruefen(0x0f, 27);
+      uhr += 420;
+      pitLaneTick();
+      if (pitState !== 'servicing') f.push('Mitlenken: 0x0f Halt triggert Service nicht automatisch (' + pitState + ')');
+      if (!pitThrottleLock) f.push('Mitlenken: pitThrottleLock waehrend Service nicht aktiv');
+      // Service fertigfahren, dann 0x02 (Verlassen) -> Ausfahrrampe aktiv und danach wieder 1.0
+      pitFertig(); refreshPitThrottleLock();
+      if (pitThrottleLock) f.push('Mitlenken: pitThrottleLock nach pitFertig noch aktiv');
+      uhr += 100;
+      dashBoxCodePruefen(0x02, 28); dashBoxCodePruefen(0x02, 28);
+      if (pitState !== 'off') f.push('Mitlenken: Verlassen 0x02 beendet Service nicht (' + pitState + ')');
+      const dStart = pitBoxExitThrottleDeckel(uhr);
+      if (!(dStart < 0.5 && limitBoxExit < 0.5)) f.push('Ausfahrrampe nicht aktiv (' + dStart.toFixed(2) + '/' + limitBoxExit.toFixed(2) + ')');
+      uhr += PIT_BOX_EXIT_RAMPE_MS / 2; pitLaneTick();
+      const dMid = pitBoxExitThrottleDeckel(uhr);
+      if (!(dMid > dStart + 0.2 && dMid < 0.9)) f.push('Ausfahrrampe steigt nicht stetig (' + dMid.toFixed(2) + ')');
+      uhr += PIT_BOX_EXIT_RAMPE_MS; pitLaneTick();
+      if (pitBoxExitThrottleDeckel(uhr) !== 1 || limitBoxExit !== 1) f.push('Ausfahrrampe loest sich nicht wieder');
+      mass.push('Mitlenken Auto-Pit + Rampe ' + dStart.toFixed(2) + '->' + dMid.toFixed(2) + '->1.00');
+    } finally {
+      Date.now = merk.now;
+      dashBoxZuruecksetzen(); setPitState('off');
+      currentTrackTiles = merk.tiles; pitTrigger = merk.trig; pitLaneEnabled = merk.an; pitModus = merk.modus;
+      trackMode = merk.tm; VF.aktiv = merk.vf; fahrhilfeModus = merk.fh;
+      physEngine.state.speedKmh = merk.kmh; throttleY = merk.thr; pitRearmBlockedUntil = merk.rearm;
+      fuel = merk.fuel; damage = merk.dmg;
+      applySpeedLimit(); refreshPitThrottleLock();
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  stAdd('NPC v2.0.43: Carrera Hybrid Boxengasse Default/Opt-out, exakte Standzeit, Strategien & tankabhaengige Dauer', () => {
+    const f = [], mass = [];
+    const m = stNpcVbMerk();
+    const merk = {
+      tiles: currentTrackTiles, garage: garage.slice(), tm: trackMode, vf: VF.aktiv,
+      pitBox: ghostCfg.pitBoxengasse, ort: $('ghost-pit-ort') ? $('ghost-pit-ort').value : null,
+      strat: $('npc-strategie') ? $('npc-strategie').value : null,
+      weich: $('race-weich-verboten') ? $('race-weich-verboten').checked : false,
+      wx: weather, limit: raceLimit, now: Date.now,
+    };
+    try {
+      // 1. Neue NPC-Menue-Elemente vorhanden & in Selbstsicherung
+      for (const id of ['ghost-pit-boxengasse', 'npc-strategie']) {
+        const el = $(id);
+        if (!el || !$('sub-opt-npcbox').contains(el)) f.push(id + ' fehlt in sub-opt-npcbox');
+        else if (!el.closest('.opt-row').querySelector('.opt-label small')) f.push(id + ' ohne small');
+      }
+      const ges = sicherungRegler().map((el) => el.id);
+      if (ges.indexOf('ghost-pit-boxengasse') < 0 || ges.indexOf('npc-strategie') < 0) f.push('neue Regler nicht in Selbstsicherung');
+      if (![...$('ghost-pit-ort').options].some((o) => o.value === 'boxengasse')) f.push('ghost-pit-ort boxengasse fehlt');
+
+      // 2. Boxengasse eingebaut -> NPCs nutzen sie per Default, abwaehlbar im NPC-Menue
+      const mitBox = codeToTrack('SGR2G2R2').tiles;
+      mitBox.splice(2, 0, { type: TILE_TYPE.PIT });   // Index 2 = Boxengasse
+      currentTrackTiles = mitBox;
+      trackMode = 'on'; VF.aktiv = false; ghostCfg.pitAn = true; ghostCfg.pitBoxengasse = true;
+      $('ghost-pit-ort').value = 'folge';
+      if (!npcBoxengasseAktiv() || npcTankort() !== 'boxengasse') f.push('NPC-Boxengasse bei eingebautem PIT nicht Default aktiv');
+      if (pitKachel() !== 2) f.push('pitKachel ' + pitKachel() + ' statt 2 (PIT)');
+      ghostCfg.pitBoxengasse = false;
+      if (npcBoxengasseAktiv()) f.push('NPC-Boxengasse Opt-out (ghost-pit-boxengasse=false) wirkungslos');
+      ghostCfg.pitBoxengasse = true;
+      ghostCfg.pitAn = false;
+      if (npcBoxengasseAktiv()) f.push('NPC-Boxengasse aktiv trotz ghost-pit=false');
+      ghostCfg.pitAn = true;
+
+      // 3. Exakte Standzeit in physischer Boxengasse (0x0e -> 0x0f) + Nicht-Pitter links
+      let uhr = merk.now.call(Date);
+      Date.now = () => uhr;
+      const npc = stNpcVbAuto('B1');
+      const anderer = stNpcVbAuto('B2');
+      garage.length = 0; garage.push(npc, anderer);
+      anderer.ghost.tileIndex = 2;
+      if (!pitBoxengasseMeiden(anderer)) f.push('Nicht-Pitter meidet Boxengassen-Einfahrt nicht');
+
+      const standSoll = 4800;
+      npc.ghost.tileIndex = 1; npc.tileCode = 0x02; npc.tileCount = 25;
+      npc.ghost.pit = { phase: 'anfahrt', platz: 0, laenge: standSoll, at: uhr, grund: 'sprit' };
+      pitPlatzBelegen(npc, 0);
+      pitTick(npc);
+      if (npc.ghost.pit.phase !== 'box_einfahrt' || npc.ghost.pit.ort !== 'boxengasse') f.push('keine box_einfahrt (' + npc.ghost.pit.phase + ')');
+      if (pitQuer(npc) !== 1 || !pitRandSofort(npc)) f.push('Einfahrt nicht sofort voll rechts');
+      // 0x0e Einfahrt -> bleibt in box_einfahrt
+      npc.tileCode = 0x0e; npc.tileCount = 26; npc.ghost.tileIndex = 2; uhr += 300;
+      pitTick(npc);
+      if (npc.ghost.pit.phase !== 'box_einfahrt') f.push('auf 0x0e zu frueh gestoppt (' + npc.ghost.pit.phase + ')');
+      // 0x0f Bucht -> nach Einschwingzeit exakt 'stand'
+      npc.tileCode = 0x0f; npc.tileCount = 27; uhr += 100; pitTick(npc);
+      uhr += PIT_BOX_BAY_SETTLE_MS + 20; pitTick(npc);
+      if (npc.ghost.pit.phase !== 'stand') f.push('auf 0x0f nicht in stand (' + npc.ghost.pit.phase + ')');
+      const standStart = npc.ghost.pit.at;
+      if (pitZiel(npc) !== 0 || pitBremse(npc) !== 1) f.push('im stand nicht aktiv gebremst');
+      // 50 ms vor Ablauf noch exakt im Stand
+      uhr = standStart + standSoll - 50; pitTick(npc);
+      if (npc.ghost.pit.phase !== 'stand') f.push('Standzeit zu frueh beendet');
+      // Exakt bei Ablauf -> 'raus' + Ausfahrrampe
+      uhr = standStart + standSoll; pitTick(npc);
+      if (npc.ghost.pit.phase !== 'raus' || !(npc.ghost.boxExitBis > uhr)) f.push('Ausfahrt/Rampe nach Standzeit fehlt');
+      npcBoxKlang(npc, false);
+      pitPlatzRaeumen(npc);
+      mass.push('Boxengasse 0x0e->0x0f Standzeit ' + standSoll + ' ms exakt');
+
+      // 4. Verschiedene Strategien, Reifenmischungen & tankabhaengige Standzeit
+      weather = 'dry';
+      if ($('race-weich-verboten')) $('race-weich-verboten').checked = false;
+      $('npc-verbrauch').value = 'spieler';
+      $('npc-strategie').value = 'gemischt';
+      ghostCfg.pitSek = 5; fuelDrainPerSec = 1; physEngine.config.tyreEffect = 1;
+      raceMode = 'laps'; raceState = 'racing'; raceLimit = 18;
+      const g4 = [stNpcVbAuto('S0'), stNpcVbAuto('S1'), stNpcVbAuto('S2'), stNpcVbAuto('S3')];
+      garage.length = 0; g4.forEach((c) => garage.push(c));
+      npcVerbrauchRennstart();
+      const strats = g4.map((c) => c.ghost.npcStrategie);
+      const mixes = g4.map((c) => c.ghost.npcMischung);
+      if (new Set(strats).size !== 4) f.push('nicht 4 Strategien verteilt: ' + strats.join(','));
+      if (mixes[0] !== 'mittel' || mixes[1] !== 'weich' || mixes[2] !== 'hart') f.push('Startmischungen ' + mixes.join(','));
+      const tWeich = ghostReifenTempo(g4[1]), tMittel = ghostReifenTempo(g4[0]), tHart = ghostReifenTempo(g4[2]);
+      if (!(tWeich > tMittel && tMittel > tHart)) f.push('Mischungs-Tempo falsch: ' + [tWeich, tMittel, tHart].map((x) => x.toFixed(3)).join('/'));
+      const wWeich = npcMischungVerschleiss(g4[1]), wMittel = npcMischungVerschleiss(g4[0]), wHart = npcMischungVerschleiss(g4[2]);
+      if (!(wWeich > wMittel && wMittel > wHart)) f.push('Mischungs-Verschleiss falsch: ' + [wWeich, wMittel, wHart].join('/'));
+
+      // Tankmenge wirkt sich direkt & monoton auf die Standzeit aus
+      const cT = g4[0];
+      cT.ghost.npcRundeTank = 8; cT.ghost.npcReifen = 0.5;
+      cT.ghost.npcTank = 80; const pKurz = npcBoxPlan(cT, 'verschleiss', 20);  // wenig nachtanken (~20 %)
+      cT.ghost.npcTank = 45; const pMid = npcBoxPlan(cT, 'verschleiss', 20);   // mittel nachtanken (~43 %)
+      cT.ghost.npcTank = 10; const pVoll = npcBoxPlan(cT, 'sprit', 10);        // voll nachtanken (~80-90 %)
+      if (!(pKurz.dauerMs < pMid.dauerMs && pMid.dauerMs < pVoll.dauerMs)) {
+        f.push('Standzeit waechst nicht mit Tankmenge: ' + [pKurz.dauerMs, pMid.dauerMs, pVoll.dauerMs].join('/'));
+      }
+      // Aggressiv tankt leichter (kuerzere Standzeit) als Ausdauer im Mehr-Stint-Rennen
+      g4[1].ghost.npcTank = 15; g4[1].ghost.npcRundeTank = 10;
+      g4[2].ghost.npcTank = 15; g4[2].ghost.npcRundeTank = 10;
+      const pAgg = npcBoxPlan(g4[1], 'sprit', 14);
+      const pAus = npcBoxPlan(g4[2], 'sprit', 14);
+      if (!(pAgg.tankZiel < pAus.tankZiel && pAgg.dauerMs < pAus.dauerMs)) {
+        f.push('Aggressiv nicht leichter/kuerzer als Ausdauer: Tank ' + pAgg.tankZiel + '/' + pAus.tankZiel + ', ms ' + pAgg.dauerMs + '/' + pAus.dauerMs);
+      }
+      // Anzeige enthaelt Mischung und genau zwei Teile
+      const kurz = npcVerbrauchKurz(g4[1]);
+      if (kurz.split('·').length !== 2 || kurz.indexOf('Weich') < 0) f.push('npcVerbrauchKurz: "' + kurz + '"');
+      mass.push('Strategien ' + strats.join('/') + ', Standzeit ' + (pKurz.dauerMs / 1000).toFixed(1) + '<' + (pMid.dauerMs / 1000).toFixed(1) + '<' + (pVoll.dauerMs / 1000).toFixed(1) + ' s');
+    } finally {
+      Date.now = merk.now;
+      currentTrackTiles = merk.tiles;
+      garage.length = 0; merk.garage.forEach((c) => garage.push(c));
+      pitInhaberSetzen(null);
+      trackMode = merk.tm; VF.aktiv = merk.vf;
+      ghostCfg.pitBoxengasse = merk.pitBox;
+      if ($('ghost-pit-ort') && merk.ort !== null) $('ghost-pit-ort').value = merk.ort;
+      if ($('npc-strategie') && merk.strat !== null) $('npc-strategie').value = merk.strat;
+      if ($('race-weich-verboten')) $('race-weich-verboten').checked = merk.weich;
+      weather = merk.wx; raceLimit = merk.limit;
+      stNpcVbZurueck(m);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  // v2.0.43: Porsche 992 GT3 R Lionspeed GP #24 asymmetrische Lackierung nach Carrera-Hybrid-Vorlage
+  stAdd('v2.0.43: Porsche 992 GT3 R Lionspeed asymmetrische Lackierung (links weiss/schwarz, rechts orange/weiss)', async () => {
+    const f = [], mass = [];
+    try {
+      const d = await vfModellDaten('img/autos/p992gt3r/');
+      const li = ((d.meta.livree || {}).list || []).find((x) => x.id === 'loewe');
+      if (!li) throw new Error('Lackierung loewe fehlt');
+      const [P, szTex, szPrev] = await Promise.all([
+        new Promise((ok, nein) => {
+          const im = new Image();
+          im.onload = () => {
+            const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+            const g = c.getContext('2d'); g.drawImage(im, 0, 0, 512, 512);
+            ok({ w: 512, h: 512, d: g.getImageData(0, 0, 512, 512).data, natW: im.naturalWidth });
+          };
+          im.onerror = () => nein(new Error(li.tex + ' laedt nicht'));
+          im.src = 'img/autos/p992gt3r/' + li.tex + '?st=' + Date.now();
+        }),
+        fetch('img/autos/p992gt3r/' + li.tex, { cache: 'no-store' }).then((r) => r.arrayBuffer()).then((b) => b.byteLength),
+        fetch('img/autos/p992gt3r/' + li.vorschau, { cache: 'no-store' }).then((r) => r.arrayBuffer()).then((b) => b.byteLength),
+      ]);
+      if (P.natW < 2048) f.push('Aufloesung nur ' + P.natW);
+      if (szTex > 640 * 1024) f.push('loewe.jpg zu gross: ' + Math.round(szTex / 1024) + ' KB');
+      if (szPrev > 40 * 1024) f.push('vorschau.webp zu gross: ' + Math.round(szPrev / 1024) + ' KB');
+      const E = d.ecken, pkt = [];
+      for (const t of d.meta.teile) {
+        if (t.rolle !== 'karosserie') continue;
+        for (let i = t.ecke0; i < t.ecke0 + t.ecken; i++) {
+          const o = i * 8;
+          const px = Math.min(P.w - 1, Math.max(0, Math.floor(E[o + 6] * P.w)));
+          const py = Math.min(P.h - 1, Math.max(0, Math.floor(E[o + 7] * P.h)));
+          const k = (py * P.w + px) * 4;
+          pkt.push({ x: E[o] - 0.0055, y: E[o + 1], z: E[o + 2], r: P.d[k], g: P.d[k + 1], b: P.d[k + 2] });
+        }
+      }
+      const anteil = (wo, fn) => { const a = pkt.filter(wo); return a.length ? a.filter(fn).length / a.length : -1; };
+      const isOrg = (q) => q.r > 190 && q.g > 35 && q.g < 110 && q.b < 80;
+      const isWht = (q) => q.r > 200 && q.g > 200 && q.b > 200;
+      const isBlk = (q) => Math.max(q.r, q.g, q.b) < 60;
+      // 1. Vorn links orange, vorn rechts weiss
+      const fL = anteil((q) => q.x > 0.72 && q.z > 0.9 && q.z < 1.6 && q.y > 0.5 && q.y < 0.82, isOrg);
+      const fR = anteil((q) => q.x < -0.72 && q.z > 0.9 && q.z < 1.6 && q.y > 0.5 && q.y < 0.82, isWht);
+      if (!(fL > 0.55 && fR > 0.65)) f.push('Kotfluegel vorn: L-org=' + fL.toFixed(2) + ' R-wht=' + fR.toFixed(2));
+      // 2. Schweller unten: links schwarz, rechts orange
+      const schwL = anteil((q) => q.x > 0.72 && q.z > -0.45 && q.z < 0.28 && q.y > 0.18 && q.y < 0.285, isBlk);
+      const schwR = anteil((q) => q.x < -0.72 && q.z > -0.45 && q.z < 0.28 && q.y > 0.18 && q.y < 0.285, isOrg);
+      if (!(schwL > 0.55 && schwR > 0.55)) f.push('Schweller: L-blk=' + schwL.toFixed(2) + ' R-org=' + schwR.toFixed(2));
+      // 3. Hinterer Kotfluegel / Loewe: links weiss+schwarz, rechts orange+weiss
+      const hL_blk = anteil((q) => q.x > 0.72 && q.z > -1.55 && q.z < -0.20 && q.y > 0.42 && q.y < 0.84, isBlk);
+      const hL_wht = anteil((q) => q.x > 0.72 && q.z > -1.55 && q.z < -0.20 && q.y > 0.42 && q.y < 0.84, isWht);
+      const hR_org = anteil((q) => q.x < -0.72 && q.z > -1.55 && q.z < -0.20 && q.y > 0.42 && q.y < 0.84, isOrg);
+      const hR_wht = anteil((q) => q.x < -0.72 && q.z > -1.55 && q.z < -0.20 && q.y > 0.42 && q.y < 0.84, isWht);
+      if (!(hL_blk > 0.16 && hL_wht > 0.35)) f.push('Heckseite links: blk=' + hL_blk.toFixed(2) + ' wht=' + hL_wht.toFixed(2));
+      if (!(hR_org > 0.30 && hR_wht > 0.15)) f.push('Heckseite rechts: org=' + hR_org.toFixed(2) + ' wht=' + hR_wht.toFixed(2));
+      mass.push('L(schw=' + Math.round(schwL * 100) + '%blk, loewe=' + Math.round(hL_blk * 100) + '%blk/' + Math.round(hL_wht * 100) + '%wht) | R(schw=' + Math.round(schwR * 100) + '%org, loewe=' + Math.round(hR_wht * 100) + '%wht/' + Math.round(hR_org * 100) + '%org) | ' + Math.round(szTex / 1024) + 'KB/' + Math.round(szPrev / 1024) + 'KB');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 180)); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });

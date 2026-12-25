@@ -124,7 +124,7 @@
       // 1. Leinwand und AR-Ebene sofort.
       ar.cv = document.createElement('canvas');
       ar.cv.style.visibility = 'hidden';
-      ar.gl = ar.cv.getContext('webgl', { antialias: true, alpha: false, xrCompatible: true });
+      ar.gl = vfGlHolen(ar.cv, { antialias: true, alpha: false, xrCompatible: true });
       if (!ar.gl) { vfArLog(ar, 'kein WebGL'); session.end().catch(() => {}); return; }
       (ar.gl.makeXRCompatible ? ar.gl.makeXRCompatible() : Promise.resolve()).then(() => {
         if (ar.beendet) return;

@@ -96,10 +96,13 @@
     }
     for (const p of liste) {
       const u = p.t / p.leben, s = (p.s0 + (p.s1 - p.s0) * Math.sqrt(u)) * 1.15;
+      const ckVis = typeof vfRauchCockpitSicht === 'function' ? vfRauchCockpitSicht(p, s, a) : 1;
+      const alf = Math.min(0.42, p.a0 * 0.8) * (1 - u) * Math.min(1, u * 6) * vfRallyeStaubSicht(p, a) * ckVis;
+      if (alf <= 0.002) continue;
       gl.uniform3f(P.mitte, p.x, p.boden === undefined ? p.y : Math.max(p.y, p.boden + s * 0.5), p.z);   // Rallye: die Wolke liegt auf dem Boden, statt hart von ihm abgeschnitten zu werden
       gl.uniform1f(P.gr, s);
       gl.uniform1f(P.dreh, p.dreh + u * (p.spin || 1.2));
-      gl.uniform1f(P.alf, Math.min(0.42, p.a0 * 0.8) * (1 - u) * Math.min(1, u * 6) * vfRallyeStaubSicht(p, a));
+      gl.uniform1f(P.alf, alf);
       const g = 0.86 - 0.12 * u;
       if (p.farbe) gl.uniform3f(P.farbe, p.farbe[0] * (1.15 - 0.15 * u), p.farbe[1] * (1.15 - 0.15 * u), p.farbe[2] * (1.15 - 0.15 * u));   // v1.7.95: Staub
       else gl.uniform3f(P.farbe, g, g, g * 1.02);

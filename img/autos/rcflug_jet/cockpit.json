@@ -35,9 +35,10 @@
    1.82
   ]
  },
- "ecken": 15746,
- "indizes": 50544,
- "indexAb": 220444,
+ "ecken": 16442,
+ "indizes": 52596,
+ "indexAb": 526144,
+ "schritt": 32,
  "teile": [
   {
    "name": "JET_Tub",
@@ -77,9 +78,9 @@
    "gruppe": "fest",
    "rolle": "cockpit",
    "ecke0": 1924,
-   "ecken": 10770,
+   "ecken": 11466,
    "index0": 6252,
-   "indizes": 34920,
+   "indizes": 36972,
    "rough": 0.34,
    "metal": 0.7
   },
@@ -87,9 +88,9 @@
    "name": "AIR_Stick",
    "gruppe": "knueppel",
    "rolle": "cockpit",
-   "ecke0": 12694,
+   "ecke0": 13390,
    "ecken": 1579,
-   "index0": 41172,
+   "index0": 43224,
    "indizes": 5280,
    "rough": 0.62,
    "metal": 0.28
@@ -98,9 +99,9 @@
    "name": "AIR_Throttle",
    "gruppe": "schub",
    "rolle": "cockpit",
-   "ecke0": 14273,
+   "ecke0": 14969,
    "ecken": 489,
-   "index0": 46452,
+   "index0": 48504,
    "indizes": 1428,
    "rough": 0.45,
    "metal": 0.42
@@ -109,29 +110,12 @@
    "name": "AIR_Pedals",
    "gruppe": "pedale",
    "rolle": "cockpit",
-   "ecke0": 14762,
+   "ecke0": 15458,
    "ecken": 984,
-   "index0": 47880,
+   "index0": 49932,
    "indizes": 2664,
    "rough": 0.42,
    "metal": 0.68
   }
- ],
- "format": "k16",
- "quant": {
-  "pos": [
-   0.0,
-   0.5652499794960022,
-   1.3949999511241913,
-   1.419110701548139e-05,
-   9.392070883772075e-06,
-   2.9450359934435068e-05
-  ],
-  "uv": [
-   0.6249249875545502,
-   0.4978749989531934,
-   1.1289559383615276e-05,
-   1.5041810841052232e-05
-  ]
- }
+ ]
 }

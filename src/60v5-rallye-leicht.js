@@ -30,7 +30,7 @@
       + ' vec3 c = al * li * (1.0 - F) + al * vec3(1.25, 1.30, 0.50) * sonF * (gegen * so * 0.5) + sp; gl_FragColor = vec4(raus(dunst(c, -V, w)), 1.0); }';
     const anfang = 'void main(){ vec3 V = auge - vw; float w = length(V); V /= w; vec2 P = vw.xz, R = vec2(P.x * 0.829 - P.y * 0.559, P.x * 0.559 + P.y * 0.829); vec4 r1 = texture2D(rausch, P * 0.0123), r2 = texture2D(rausch, P * 0.171 + 0.31);' + masse
       + ' vec3 Ng = normalize(vn), k = karte(vw, 0.0); float hang = 1.0 - clamp(Ng.y, 0.0, 1.0), ra = 0.92, f0 = 0.03, sn = 0.0, hal, er; vec2 nd = vec2(0.0); vec3 al;';
-    return { S, K, hol, gras, schnee, licht, anfang, gem: K.gem + vfU3RundumGlsl() + 'varying vec3 vn; varying vec4 vm; uniform sampler2D gras; uniform vec3 mittel; uniform float nass; float lgP;' + wiese };
+    return { S, K, hol, gras, schnee, licht, anfang, gem: K.gem + vfU3RundumGlsl(gl) + 'varying vec3 vn; varying vec4 vm; uniform sampler2D gras; uniform vec3 mittel; uniform float nass; float lgP;' + wiese };
   }
   function vfU3RallyeVsL(S, strasse) {
     return 'attribute vec3 p; attribute vec3 n; attribute vec4 mt;' + (strasse ? ' attribute vec2 uv; attribute vec3 c; attribute vec2 sp; varying vec2 vuv; varying vec3 vc; varying vec2 vs_;' : '') + ' uniform mat4 m;' + (S > 1 ? ' uniform mat4 schM; varying vec3 vsp;' : '') + ' varying vec3 vw; varying vec3 vn; varying vec4 vm;'

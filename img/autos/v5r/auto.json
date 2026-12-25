@@ -309,5 +309,13 @@
   "vor": 0.8,
   "hoch": 0.94
  },
- "haubeLod": "haube"
+ "haubeLod": "haube",
+ "cockpitAusblenden": [
+  "BDYOUTERBANNER_s_0"
+ ],
+ "vr_eye": [
+  0.43,
+  0.832,
+  -0.695
+ ]
 }

@@ -69,7 +69,7 @@
     gl.getExtension('OES_standard_derivatives');
     return vfU3Prog(gl, backen ? 'attribute vec4 q; uniform vec4 von; uniform vec3 mass2; uniform float um; varying vec4 vq; void main(){ gl_Position = vec4((q.w > 3.5 ? q.xy / mass2.xy : vec2((q.x + dot(von, step(abs(vec4(0.0, 1.0, 2.0, 3.0) - q.w), vec4(0.5)))) / um, q.y / mass2.z)) * 2.0 - 1.0, 0.0, 1.0); vq = q; }'
       : 'attribute vec3 p; attribute vec4 q; uniform mat4 m; varying vec3 vw; varying vec4 vq; void main(){ gl_Position = m * vec4(p, 1.0); vw = p; vq = q; }',
-      (backen ? '' : 'varying vec3 vw; uniform vec3 aug; ') + 'varying vec4 vq; uniform sampler2D rausch; uniform vec3 fenF; uniform vec3 lamF; uniform vec3 deckF; uniform vec3 masse; uniform float poster;' + vfU3Glsl() + (backen ? '' : vfU3StrahlGlsl())
+      (backen ? '' : 'varying vec3 vw; uniform vec3 aug; ') + 'varying vec4 vq; uniform sampler2D rausch; uniform vec3 fenF; uniform vec3 lamF; uniform vec3 deckF; uniform vec3 masse; uniform float poster;' + vfU3Glsl(gl) + (backen ? '' : vfU3StrahlGlsl())
       + 'float ka(float d, float w){ return clamp(0.5 - d / w, 0.0, 1.0); }'
       + 'vec3 c; float glas_ = 0.0; void auf(vec3 x, float k){ c = mix(c, x, k); glas_ *= 1.0 - k; }'
       + 'void main(){ ' + (backen ? 'vec3 r = vec3(0.0, 0.0, 1.0);' : 'vec3 r = vw - aug; r = normalize(r);') + ' vec2 fw = fwidth(vq.xy) + 0.02; float t = vq.x, y = vq.y, L = vq.z;'

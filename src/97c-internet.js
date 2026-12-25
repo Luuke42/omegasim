@@ -2924,7 +2924,21 @@
   // Kleines eigenes Programm: ein Rechteck im Bildraum (Mitte, halbe Breite/Hoehe in NDC) auf fester Tiefe.
   let imSchildP = null;
   function imSchildProgramm(gl) {
-    if (imSchildP && imSchildP.gl === gl && !imSchildP.kaputt) return imSchildP;
+    if (imSchildP && imSchildP.gl === gl && !imSchildP.kaputt) {
+      if (gl.__mvPass && !imSchildP.istMv) {
+        if (!imSchildP.mv) {
+          const mv = vfVrMvProgLink(gl,
+            'attribute vec2 a; uniform vec4 r; uniform float z; varying vec2 uv;'
+            + 'void main(){ uv = vec2(a.x * 0.5 + 0.5, 0.5 - a.y * 0.5); gl_Position = vec4(r.xy + a * r.zw, z, 1.0); }',
+            'precision mediump float; varying vec2 uv; uniform sampler2D tx; uniform float alf;'
+            + 'void main(){ vec4 c = texture2D(tx, uv); gl_FragColor = vec4(c.rgb, c.a * alf); }',
+            ['r', 'z', 'tx', 'alf'], ['a']);
+          imSchildP.mv = { gl, p: mv.p, b: imSchildP.b, a: mv.a.a, r: mv.u.r, z: mv.u.z, tx: mv.u.tx, alf: mv.u.alf, istMv: true };
+        }
+        return imSchildP.mv;
+      }
+      return imSchildP;
+    }
     const p = gl.createProgram();
     gl.attachShader(p, vfShader(gl, gl.VERTEX_SHADER,
       'attribute vec2 a; uniform vec4 r; uniform float z; varying vec2 uv;'
@@ -2939,7 +2953,24 @@
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
     imSchildP = { gl, p, b, a: gl.getAttribLocation(p, 'a'), r: gl.getUniformLocation(p, 'r'), z: gl.getUniformLocation(p, 'z'),
       tx: gl.getUniformLocation(p, 'tx'), alf: gl.getUniformLocation(p, 'alf') };
+    if (gl.__mvPass) return imSchildProgramm(gl);
     return imSchildP;
+  }
+  function imSchildMvSwap(gl, an, saved) {
+    if (!an) { if (saved && imSchildP === saved.mv) imSchildP = saved.alt; return null; }
+    if (!imSchildP || imSchildP.gl !== gl || imSchildP.kaputt) return null;
+    const alt = imSchildP;
+    if (!alt.mv) {
+      const mv = vfVrMvProgLink(gl,
+        'attribute vec2 a; uniform vec4 r; uniform float z; varying vec2 uv;'
+        + 'void main(){ uv = vec2(a.x * 0.5 + 0.5, 0.5 - a.y * 0.5); gl_Position = vec4(r.xy + a * r.zw, z, 1.0); }',
+        'precision mediump float; varying vec2 uv; uniform sampler2D tx; uniform float alf;'
+        + 'void main(){ vec4 c = texture2D(tx, uv); gl_FragColor = vec4(c.rgb, c.a * alf); }',
+        ['r', 'z', 'tx', 'alf'], ['a']);
+      alt.mv = { gl, p: mv.p, b: alt.b, a: mv.a.a, r: mv.u.r, z: mv.u.z, tx: mv.u.tx, alf: mv.u.alf, istMv: true };
+    }
+    imSchildP = alt.mv;
+    return { alt, mv: alt.mv };
   }
   function imSchildMalen(gl, pv, auge, g) {
     if (!g || !g.o || !g.name || !auge || (imSchildP && imSchildP.gl === gl && imSchildP.kaputt)) return;

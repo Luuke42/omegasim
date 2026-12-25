@@ -693,8 +693,8 @@
  "uvV": "app",
  "vr_eye": [
   0.321,
-  1.005,
-  -0.388
+  0.985,
+  -0.385
  ],
  "cockpitFov": 66,
  "lenkrad": {
@@ -737,6 +737,8 @@
  },
  "cockpitAusblenden": [
   "MUS_Glass_Mirror",
-  "MUS_Cockpit_SteeringWheel"
- ]
+  "MUS_Cockpit_SteeringWheel",
+  "MUS_Cockpit_Seat"
+ ],
+ "cockpitNeig": 4.0
 }

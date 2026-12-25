@@ -1,0 +1,382 @@
+{
+ "name": "Sigma",
+ "kennung": "rcdrohne_sigma",
+ "quelle": "Eigenbau in Blender 5.3 (tools/blender_rcdrohne_sigma.py)",
+ "lizenz": "AGPL-3.0 (eigenes OmegaSim-Modell, siehe LIZENZ.txt)",
+ "koordinaten": "m; +x links, +y oben, +z vorn",
+ "ecken": 32947,
+ "indizes": 127128,
+ "indexAb": 1054304,
+ "schritt": 32,
+ "teile": [
+  {
+   "name": "Rumpf",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sigma_body.webp",
+   "ecke0": 0,
+   "ecken": 3950,
+   "index0": 0,
+   "indizes": 19344
+  },
+  {
+   "name": "Rumpf_Detail",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "sigma_detail.webp",
+   "ecke0": 3950,
+   "ecken": 1688,
+   "index0": 19344,
+   "indizes": 5064
+  },
+  {
+   "name": "HD_Kamera",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "sigma_detail.webp",
+   "ecke0": 5638,
+   "ecken": 1830,
+   "index0": 24408,
+   "indizes": 5688
+  },
+  {
+   "name": "Verglasung",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "sigma_glas.webp",
+   "ecke0": 7468,
+   "ecken": 161,
+   "index0": 30096,
+   "indizes": 864
+  },
+  {
+   "name": "Arme_Motoren",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "sigma_detail.webp",
+   "ecke0": 7629,
+   "ecken": 12598,
+   "index0": 30960,
+   "indizes": 40176
+  },
+  {
+   "name": "LED_Nav",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "sigma_detail.webp",
+   "ecke0": 20227,
+   "ecken": 384,
+   "index0": 71136,
+   "indizes": 720
+  },
+  {
+   "name": "Prop_Schutz",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "sigma_detail.webp",
+   "ecke0": 20611,
+   "ecken": 7720,
+   "index0": 71856,
+   "indizes": 35376
+  },
+  {
+   "name": "Rotor_FL",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "sigma_prop.webp",
+   "ecke0": 28331,
+   "ecken": 1090,
+   "index0": 107232,
+   "indizes": 4782,
+   "quadRotor": true,
+   "blatt": true,
+   "quadIdx": 0,
+   "pivot": [
+    0.86,
+    0.332,
+    0.69
+   ],
+   "spinDir": 1
+  },
+  {
+   "name": "RotorDisk_FL",
+   "rolle": "rotordisk",
+   "gruppe": "auto",
+   "tex": "sigma_disk.webp",
+   "ecke0": 29421,
+   "ecken": 64,
+   "index0": 112014,
+   "indizes": 192,
+   "quadDisk": true,
+   "quadIdx": 0,
+   "pivot": [
+    0.86,
+    0.332,
+    0.69
+   ],
+   "spinDir": 1
+  },
+  {
+   "name": "Rotor_FR",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "sigma_prop.webp",
+   "ecke0": 29485,
+   "ecken": 1090,
+   "index0": 112206,
+   "indizes": 4782,
+   "quadRotor": true,
+   "blatt": true,
+   "quadIdx": 1,
+   "pivot": [
+    -0.86,
+    0.332,
+    0.69
+   ],
+   "spinDir": -1
+  },
+  {
+   "name": "RotorDisk_FR",
+   "rolle": "rotordisk",
+   "gruppe": "auto",
+   "tex": "sigma_disk.webp",
+   "ecke0": 30575,
+   "ecken": 64,
+   "index0": 116988,
+   "indizes": 192,
+   "quadDisk": true,
+   "quadIdx": 1,
+   "pivot": [
+    -0.86,
+    0.332,
+    0.69
+   ],
+   "spinDir": -1
+  },
+  {
+   "name": "Rotor_RL",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "sigma_prop.webp",
+   "ecke0": 30639,
+   "ecken": 1090,
+   "index0": 117180,
+   "indizes": 4782,
+   "quadRotor": true,
+   "blatt": true,
+   "quadIdx": 2,
+   "pivot": [
+    0.77,
+    0.332,
+    -0.73
+   ],
+   "spinDir": -1
+  },
+  {
+   "name": "RotorDisk_RL",
+   "rolle": "rotordisk",
+   "gruppe": "auto",
+   "tex": "sigma_disk.webp",
+   "ecke0": 31729,
+   "ecken": 64,
+   "index0": 121962,
+   "indizes": 192,
+   "quadDisk": true,
+   "quadIdx": 2,
+   "pivot": [
+    0.77,
+    0.332,
+    -0.73
+   ],
+   "spinDir": -1
+  },
+  {
+   "name": "Rotor_RR",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "sigma_prop.webp",
+   "ecke0": 31793,
+   "ecken": 1090,
+   "index0": 122154,
+   "indizes": 4782,
+   "quadRotor": true,
+   "blatt": true,
+   "quadIdx": 3,
+   "pivot": [
+    -0.77,
+    0.332,
+    -0.73
+   ],
+   "spinDir": 1
+  },
+  {
+   "name": "RotorDisk_RR",
+   "rolle": "rotordisk",
+   "gruppe": "auto",
+   "tex": "sigma_disk.webp",
+   "ecke0": 32883,
+   "ecken": 64,
+   "index0": 126936,
+   "indizes": 192,
+   "quadDisk": true,
+   "quadIdx": 3,
+   "pivot": [
+    -0.77,
+    0.332,
+    -0.73
+   ],
+   "spinDir": 1
+  }
+ ],
+ "helikopter": true,
+ "drohne": true,
+ "drohneSigma": true,
+ "quadRotoren": [
+  [
+   0.86,
+   0.332,
+   0.69,
+   1
+  ],
+  [
+   -0.86,
+   0.332,
+   0.69,
+   -1
+  ],
+  [
+   0.77,
+   0.332,
+   -0.73,
+   -1
+  ],
+  [
+   -0.77,
+   0.332,
+   -0.73,
+   1
+  ]
+ ],
+ "flugLichter": [
+  {
+   "art": "nav",
+   "pos": [
+    0.932,
+    0.116,
+    0.729
+   ],
+   "farbe": [
+    0.12,
+    1.0,
+    0.36
+   ],
+   "gr": 0.16
+  },
+  {
+   "art": "nav",
+   "pos": [
+    -0.932,
+    0.116,
+    0.729
+   ],
+   "farbe": [
+    0.12,
+    1.0,
+    0.36
+   ],
+   "gr": 0.16
+  },
+  {
+   "art": "nav",
+   "pos": [
+    0.829,
+    0.116,
+    -0.787
+   ],
+   "farbe": [
+    1.0,
+    0.16,
+    0.14
+   ],
+   "gr": 0.16
+  },
+  {
+   "art": "nav",
+   "pos": [
+    -0.829,
+    0.116,
+    -0.787
+   ],
+   "farbe": [
+    1.0,
+    0.16,
+    0.14
+   ],
+   "gr": 0.16
+  },
+  {
+   "art": "beacon",
+   "pos": [
+    0.0,
+    0.286,
+    0.102
+   ],
+   "farbe": [
+    1.0,
+    0.56,
+    0.12
+   ],
+   "gr": 0.1
+  }
+ ],
+ "unten": 0.0,
+ "physik": {
+  "masse": 0.42,
+  "schwerpunktHoehe": 0.0,
+  "radstand": 1.514,
+  "a": 0.757,
+  "b": 0.757,
+  "vorderachse": 0.757,
+  "hinterachse": -0.757,
+  "laenge": 2.611,
+  "breite": 3.043,
+  "hoehe": 0.388,
+  "reifen": {
+   "vorn": {
+    "radius": 0.14,
+    "breite": 0.08,
+    "spur": 1.64,
+    "bodenfreiheit": 0.0
+   },
+   "hinten": {
+    "radius": 0.14,
+    "breite": 0.08,
+    "spur": 1.64,
+    "bodenfreiheit": 0.0
+   }
+  }
+ },
+ "steckbrief": {
+  "charakter": {
+   "de": "Faltbare Sigma Z3 Profi Kameradrohne mit selbststabilisierendem Optical-Flow-Schwebeflug, integrierter HD-Frontkamera, 360°-Propellerschutzbügeln und leisen Zweiblatt-Rotoren.",
+   "en": "Foldable Sigma Z3 Profi camera quadcopter with self-stabilizing optical-flow hover, integrated front HD camera, wrap-around loop prop guards and smooth 2-blade rotors.",
+   "es": "Dron plegable con cámara Sigma Z3 Profi con vuelo estacionario autoestabilizado Optical-Flow, cámara HD frontal integrada, protectores envolventes y hélices bipala."
+  },
+  "motor": {
+   "de": "4x Elektro-Quadromotor mit 2-Blatt-Rotoren & Optical-Flow-Sensor",
+   "en": "4x electric quad motors with 2-blade props & optical-flow sensor",
+   "es": "4x motores eléctricos con hélices bipala y sensor Optical-Flow"
+  }
+ },
+ "vr_eye": [
+  0.0,
+  0.132,
+  0.692
+ ],
+ "cockpitFov": 74,
+ "cockpitPitchDeg": -4,
+ "cockpitAusblenden": [
+  "Verglasung",
+  "HD_Kamera"
+ ]
+}

@@ -9,4 +9,4 @@ Aenderungen (OmegaSim, 18.12.2026):
   Performance-Fassung (auto_perf.json, auto_perf.bin, k16).
 - Texturen als kompakte WebP gespeichert (hoechstens 1024 px), gestaffelte Raeder normiert,
   Bodenschatten (shadow.png) und Vorschaubild (vorschau.webp) neu gerendert.
-- Markenfreie Mampe- und D&W-inspirierte Rennlackierungen erzeugt mit tools/capri_livree.py.
+- Markenfreie 2048px-Rennlackierungen erzeugt mit tools/capri_livree.py (Mampo #52 Halb und Halb & B&M #3 K. Nordwind Parodien, ohne geschuetzte Markennamen).

@@ -2583,5 +2583,27 @@
    0.01606988983987856,
    0.008645099850959998
   ]
- }
+ },
+ "cockpitAusblenden": [
+  "Object002",
+  "Object002_001",
+  "Object015",
+  "Object001",
+  "Object018",
+  "Object023",
+  "Box001",
+  "Sphere001",
+  "Sphere002",
+  "por_17_962c_87_cockpit_mirrorR_mirrorRight_",
+  "por_17_962c_87_cockpit_steering_wheel_plastic_",
+  "por_17_962c_87_cockpit_interior_metal_",
+  "por_17_962c_87_cockpit_interior_metal__001",
+  "por_17_962c_87_cockpit_interior_mottled_",
+  "por_17_962c_87_cockpit_interior_mottled__001",
+  "por_17_962c_87_cockpit_interior_plastic_",
+  "por_17_962c_87_cockpit_interior_plastic__001",
+  "por_17_962c_87_cockpit_interior_solid_",
+  "por_17_962c_87_cockpit_interior_leather_",
+  "por_17_962c_87_cockpit_seatR_metal_"
+ ]
 }

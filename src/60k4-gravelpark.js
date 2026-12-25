@@ -12,7 +12,9 @@
   // 2 = Sand (nach dem Druckbild). "Neben der Bahn" heisst hier: die Wagenmitte liegt ausserhalb der DXF-Flaeche. Sand hat
   // weniger Griff (VF_GP.sandGriff), bremst aber nicht (kein Kiesbett). Die Poller sind feste Kaesten (VF.dekoKasten, wie die
   // Boxenmauer); die NPCs fahren durch eine der beiden Gassen zwischen den Pollern (vfNpcKorridor).
-  const VF_GP = { sandGriff: 0.74, pollerH: 1.3, rand: 0.35 };
+  // 25.12.2026 BESTELLT (Gnen54): "upgrade InDeQ Gravel Park um Panzerstrecke", "Gelaendestruktur mit tiefen Panzerspuren". Raster 6 =
+  // Panzerstrecke (tools/strecken/gravelpark_panzer.py): nie "neben der Bahn". NPCs bleiben auf der bisherigen Runde (vfGpRand).
+  const VF_GP = { sandGriff: 0.74, pollerH: 1.3, rand: 0.35, panzerGriff: 0.70, federung: 0.05 };
 
   // RLE (Wert, Anzahl, ...) -> Uint8Array; einmal beim Laden.
   function vfRasterDekodieren(r) {
@@ -35,7 +37,11 @@
   function vfRasterSteg(x, y) { return vfRasterBelag(x, y) === 4; }
   // Griff-Faktor fuer das Spielerauto (1 ausser auf Sand).
   // 23.12.2026: Raster 5 = Auslauf neben Sand (Gnen54: "zu frueh abgebremst"): keine Abseitsbremse, Griff wie Sand.
-  function vfSandGriff(x, y) { const b = vfRasterBelag(x, y); return b === 2 || b === 5 ? VF_GP.sandGriff : 1; }
+  function vfSandGriff(x, y) {
+    const b = vfRasterBelag(x, y);
+    if (b === 6) return VF_GP.panzerGriff;
+    return b === 2 || b === 5 ? VF_GP.sandGriff : 1;
+  }
 
   // Poller als Stosskaesten (Format VF.dekoKasten: Mitte, Richtung h in Grad, Laenge L laengs h, Breite B), aus der JSON
   // (kaesten, von gravelpark_bau.py aus den Poller-Umrissen der DXF angenaehert).
@@ -305,8 +311,12 @@
         if (v < -0.02) { const ix = i % r.nx, iy = (i - ix) / r.nx; lo = Math.min(lo, v); x0 = Math.min(x0, ix); x1 = Math.max(x1, ix); y0 = Math.min(y0, iy); y1 = Math.max(y1, iy); }
       }
       // 23.12.2026 Senke am Start: Bereich unter 0, dort wird der Rasenboden mit abgesenkt (vfGpBodenY)
-      const senke = lo < 0 ? { x0: r.x0 + (x0 - 1) * r.d, x1: r.x0 + (x1 + 1) * r.d, y0: r.y0 + (y0 - 1) * r.d, y1: r.y0 + (y1 + 1) * r.d } : null;
-      return { x0: r.x0, y0: r.y0, d: r.d, nx: r.nx, ny: r.ny, h, senke };
+      // 25.12.2026 Panzerstrecke: sie liegt auch unter 0, deckt aber einen viel groesseren Kasten ab. Dann nennt die JSON den Kasten der
+      // Startsenke (r.senke), und der Wiesenboden unter der Panzerstrecke kommt aus vfGpTiefBauen.
+      const senke = Array.isArray(r.senke) ? { x0: r.senke[0], x1: r.senke[1], y0: r.senke[2], y1: r.senke[3] } : lo < 0 ? { x0: r.x0 + (x0 - 1) * r.d, x1: r.x0 + (x1 + 1) * r.d, y0: r.y0 + (y0 - 1) * r.d, y1: r.y0 + (y1 + 1) * r.d } : null;
+      const aus = { x0: r.x0, y0: r.y0, d: r.d, nx: r.nx, ny: r.ny, h, senke, tief: null };
+      if (Array.isArray(r.senke)) aus.tief = vfGpTiefBauen(aus);
+      return aus;
     } catch (e) { return null; }
   }
   function vfGpReliefH(x, y) {
@@ -334,5 +344,69 @@
     return o;
   }
   // Rasenboden (vfBodenGeometrie) in der Senke: unter die Matte (UEBER 0,08) absenken, sonst deckt der ebene Boden sie zu.
+  // 25.12.2026 Wiesenboden unter der Panzerstrecke: Ecken im Abstand 1 Einheit auf dem tiefsten Gelaendepunkt ihrer Umgebung (0 = Wiese
+  // bleibt eben). Der Randstreifen der Panzerstrecke ist breiter als eine Ecke plus eine Zelle, daneben sinkt die Wiese also nie ab.
+  function vfGpTiefBauen(R) {
+    const st = Math.round(1 / R.d), nx = Math.floor((R.nx - 1) / st) + 1, nz = Math.floor((R.ny - 1) / st) + 1, v = new Float32Array(nx * nz), S = R.senke;
+    let i0 = nx, i1 = -1, j0 = nz, j1 = -1;
+    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
+      const X = R.x0 + i, Z = R.y0 + j;
+      if (S && X >= S.x0 && X <= S.x1 && Z >= S.y0 && Z <= S.y1) continue;   // dort vfGpBodenY
+      let t = 0;
+      for (let b = Math.max(0, j * st - st); b <= Math.min(R.ny - 1, j * st + st); b++) for (let a = Math.max(0, i * st - st); a <= Math.min(R.nx - 1, i * st + st); a++) t = Math.min(t, R.h[b * R.nx + a]);
+      if (t > -0.02) continue;
+      v[j * nx + i] = t - 0.12; i0 = Math.min(i0, i); i1 = Math.max(i1, i); j0 = Math.min(j0, j); j1 = Math.max(j1, j);
+    }
+    if (i1 < 0) return null;
+    // Kasten um alles Abgesenkte samt Startsenke, ganze Zellen
+    let x0 = R.x0 + i0 - 1, x1 = R.x0 + i1 + 1, y0 = R.y0 + j0 - 1, y1 = R.y0 + j1 + 1;
+    if (S) { x0 = Math.min(x0, S.x0); x1 = Math.max(x1, S.x1); y0 = Math.min(y0, S.y0); y1 = Math.max(y1, S.y1); }
+    return { x0, x1, y0, y1, gx: R.x0, gy: R.y0, nx, nz, v };
+  }
+  // Wiesenboden im Kasten T (vfGpTiefBauen), Ausschnitt [xa, xb] x [za, zb]: aus(x0, z0, x1, z1, y00, y10, y11, y01) je Viereck.
+  // Ebene Zellen einer Reihe werden zusammengefasst.
+  function vfGpTiefFeld(y, xa, za, xb, zb, aus) {
+    const R = VF.frei.relief, T = R.tief, S = R.senke;
+    const E = (i, j) => (i < 0 || j < 0 || i >= T.nx || j >= T.nz ? 0 : T.v[j * T.nx + i]);
+    const inS = (x, z) => S && x >= S.x0 && x < S.x1 && z >= S.y0 && z < S.y1;
+    for (let z = Math.floor(za); z < zb; z++) {
+      const z0 = Math.max(z, za), z1 = Math.min(z + 1, zb), j = z - T.gy;
+      if (!(z1 > z0)) continue;
+      let lauf = null;
+      const zu = (x) => { if (lauf !== null && x > lauf) aus(lauf, z0, x, z1, y, y, y, y); lauf = null; };
+      for (let x = Math.floor(xa); x < xb; x++) {
+        const x0 = Math.max(x, xa), x1 = Math.min(x + 1, xb), i = x - T.gx;
+        if (!(x1 > x0)) continue;
+        if (inS(x, z)) {   // Startsenke mit steilen Raendern: halbe Zellen
+          zu(x0);
+          const xm = (x0 + x1) / 2, zm = (z0 + z1) / 2;
+          for (const [p, q] of [[x0, xm], [xm, x1]]) for (const [r, s] of [[z0, zm], [zm, z1]]) aus(p, r, q, s, vfGpBodenY(p, r, y), vfGpBodenY(q, r, y), vfGpBodenY(q, s, y), vfGpBodenY(p, s, y));
+          continue;
+        }
+        const a = E(i, j), b = E(i + 1, j), c = E(i + 1, j + 1), e = E(i, j + 1);
+        if (!a && !b && !c && !e) { if (lauf === null) lauf = x0; continue; }
+        zu(x0);
+        const h = (X, Z) => { const u = X - x, w = Z - z; return Math.min(y, y + (a * (1 - u) + b * u) * (1 - w) + (e * (1 - u) + c * u) * w); };
+        aus(x0, z0, x1, z1, h(x0, z0), h(x1, z0), h(x1, z1), h(x0, z1));
+      }
+      zu(xb);
+    }
+  }
+  // Karte der Strecke (vfLadeKarteSvg bekommt nur Punkte): Mittellinie der Panzerstrecke, wenn die Punkte zu dieser Strecke gehoeren.
+  function vfGpKarteNeben(pts) {
+    const D = typeof vfFreiCache !== 'undefined' ? vfFreiCache.gravelpark : null, p = pts && pts[0], q = D && D.pts && D.pts[0];
+    return D && D.panzer && p && q && p.x === q.x && p.y === q.y ? D.panzer.map((m) => ({ x: m[0], y: m[1] })) : null;
+  }
+  function vfGpTief() { const R = VF.frei && VF.frei.relief; return R && R.tief ? R.tief : null; }
+  // Federung auf der Panzerstrecke: die tiefen Spuren wuerden Auto und Kamera beim Queren von einem Bild aufs naechste versetzen.
+  // Zeitlich geglaettet (VF_GP.federung Sekunden), nur auf Raster 6; nach Sprung oder Pause sofort neu.
+  function vfGpFedern(H) {
+    const F = VF.gpFeder, t = performance.now();
+    if (vfRasterBelag(VF.x, VF.y) !== 6) { VF.gpFeder = null; return H; }
+    if (!F || t - F.t > 250 || Math.hypot(VF.x - F.x, VF.y - F.y) > 12) { VF.gpFeder = { t, x: VF.x, y: VF.y, z: H.z, p: H.p, r: H.r }; return H; }
+    const a = 1 - Math.exp(-(t - F.t) / 1000 / VF_GP.federung);
+    F.t = t; F.x = VF.x; F.y = VF.y; F.z += (H.z - F.z) * a; F.p += (H.p - F.p) * a; F.r += (H.r - F.r) * a;
+    return { z: F.z, p: F.p, r: F.r };
+  }
   function vfGpSenke() { const R = VF.frei && VF.frei.relief; return R && R.senke ? R.senke : null; }
   function vfGpBodenY(x, z, y) { return Math.min(y, vfGpReliefH(x, z) + 0.08 - 0.14); }

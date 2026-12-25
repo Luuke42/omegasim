@@ -6653,7 +6653,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">2.0.35</span></span>
+        <span class="foot-ver">v<span id="app-version">2.0.36</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -71266,10 +71266,13 @@
 
   // ---- Drehmomentkurven (Anteil am groessten Moment) von Leerlauf bis Begrenzer in acht gleichen Stufen ---------------
   const VF_LP_MOTOR = {
-    grund: [0.62, 0.75, 0.87, 0.95, 1.00, 0.99, 0.95, 0.88, 0.77],
-    boxer: [0.55, 0.66, 0.77, 0.87, 0.95, 1.00, 0.99, 0.94, 0.83],   // Sechszylinder-Saugmotor: zieht oben
-    v8:    [0.76, 0.88, 0.96, 1.00, 0.99, 0.95, 0.89, 0.82, 0.72],   // grosser V8: viel Moment aus der Mitte
-    v10:   [0.50, 0.61, 0.72, 0.83, 0.92, 0.99, 1.00, 0.97, 0.88],   // hochdrehender Mittelmotor
+    grund:   [0.62, 0.75, 0.87, 0.95, 1.00, 0.99, 0.95, 0.88, 0.77],
+    boxer:   [0.55, 0.66, 0.77, 0.87, 0.95, 1.00, 0.99, 0.94, 0.83],   // Sechszylinder-Saugmotor: zieht oben
+    v8:      [0.76, 0.88, 0.96, 1.00, 0.99, 0.95, 0.89, 0.82, 0.72],   // grosser V8: viel Moment aus der Mitte
+    v10:     [0.50, 0.61, 0.72, 0.83, 0.92, 0.99, 1.00, 0.97, 0.88],   // hochdrehender Mittelmotor
+    turbo:   [0.36, 0.44, 0.58, 0.78, 0.96, 1.00, 0.98, 0.90, 0.76],   // klassischer Rennturbo (Gr. 5 / Rallye): harter Schub ab Mitte
+    flat12:  [0.46, 0.57, 0.69, 0.81, 0.91, 0.98, 1.00, 0.99, 0.92],   // hochdrehender 70er-Le-Mans-12-Zylinder
+    classic: [0.68, 0.80, 0.91, 0.98, 1.00, 0.96, 0.88, 0.76, 0.62],   // klassischer Boxer / Oettinger: kraeftige Mitte, oben weicher
   };
   // ---- Grundauto: ein GT3 in runden Zahlen aus oeffentlichen Daten ----------------------------------------------------
   // Gewicht 1250 bis 1310 kg nach Balance of Performance plus Fahrer, rund 400 kW, Reifen 30/68-18 vorn und 31/71-18 hinten,
@@ -71304,6 +71307,54 @@
     heck: { iz: 1990, vorn: 0.405, motor: 'boxer', h: 0.425, fzH: 4000, alH: 5.2, sV: 58e3, sH: 48e3, sperrSchub: 0.24, sperrZug: 0.44, tauAuf: 0.060 },
     // Formel-Rennwagen: sehr straffe Pushrod-Federn/Stabilisatoren, niedriger Schwerpunkt, kaum Nick/Wank.
     formel: { iz: 1250, ix: 290, iy: 1180, vorn: 0.455, motor: 'v10', h: 0.28, kV: 380e3, kH: 400e3, sV: 165e3, sH: 145e3, dV: 10500, dH: 11200, anti: 0.45, rzV: 0.04, rzH: 0.06, lenkTempo: 1.18, tauAuf: 0.045 },
+    // Klassische 70er/80er Le-Mans- & Gruppe-5-Rennwagen: leicht, breiter Grenzbereich, weniger Abtrieb, spielerisches Heck.
+    klassik_renn: {
+      mRad: 32, kR: 255e3, dR: 620, jV: 1.05, jH: 1.38, hubMax: 0.065,
+      kV: 132e3, kH: 148e3, sV: 44e3, sH: 28e3, dV: 6800, dH: 7600, rzV: 0.06, rzH: 0.10, anti: 0.18,
+      muV: 1.54, muH: 1.82, muLV: 1.44, muLH: 1.46, last: 0.14, alV: 8.6, alH: 6.6, kaV: 0.115, kaH: 0.112,
+      abV: 0.24, abH: 0.16, wV: 3.6, wH: 6.2, einlV: 0.34, einlH: 0.36,
+      sperrZug: 0.48, sperrSchub: 0.16, vorspann: 70, bremsG: 1.85, bremsV: 0.635,
+      lenk: 23, lenkTempo: 1.04, gQuer: 1.48, gQuerV: 9.0e-5,
+    },
+    // Leichte Mittelmotor-Supercars & Trackday-Sportwagen: direkt, agil, Strassen-/Semi-Slick-Reifen, hohes Tempo.
+    supercar: {
+      mRad: 38, kR: 285e3, dR: 660, jV: 1.20, jH: 1.50, hubMax: 0.060,
+      kV: 155e3, kH: 170e3, sV: 54e3, sH: 34e3, dV: 7800, dH: 8600, rzV: 0.06, rzH: 0.10, anti: 0.22,
+      muV: 1.66, muH: 1.94, muLV: 1.52, muLH: 1.52, last: 0.13, alV: 7.8, alH: 5.9, kaV: 0.106, kaH: 0.104,
+      abV: 0.28, abH: 0.18, wV: 3.0, wH: 5.4, einlV: 0.30, einlH: 0.32,
+      sperrZug: 0.38, sperrSchub: 0.22, vorspann: 80, bremsG: 2.05, bremsV: 0.655,
+      lenk: 22, lenkTempo: 1.05, gQuer: 1.52, gQuerV: 1.1e-4,
+    },
+    // Klassische Heckmotor-Strassenautos (Kaefer / Fusca): stark hecklastig, weich gefedert, schmale Spur, spuerbare Lastwechsel.
+    klassik_strasse: {
+      mRad: 28, kR: 215e3, dR: 540, jV: 0.90, jH: 1.08, hubMax: 0.085,
+      kV: 66e3, kH: 76e3, sV: 30e3, sH: 13e3, dV: 4600, dH: 5200, rzV: 0.08, rzH: 0.13, anti: 0.12,
+      ca: 0.26, caH0: 0.04, cwA: 0.84, nickV: 2.0, nickH: 1.0,
+      muV: 1.24, muH: 1.52, muLV: 1.22, muLH: 1.26, last: 0.14, alV: 9.8, alH: 6.9, kaV: 0.122, kaH: 0.120,
+      abV: 0.22, abH: 0.14, wV: 4.0, wH: 6.8, einlV: 0.40, einlH: 0.42,
+      sperrZug: 0.26, sperrSchub: 0.16, vorspann: 45, bremsG: 1.42, bremsV: 0.610,
+      lenk: 26, lenkTempo: 0.94, tauAuf: 0.080, gQuer: 1.22, gQuerV: 2.0e-5,
+    },
+    // Schwerer klassischer Bus / Van (VW Caravelle T3): hoher Schwerpunkt, starkes Wanken/Nicken, gutmuetige Strassenreifen.
+    bus: {
+      mRad: 44, kR: 250e3, dR: 620, jV: 1.35, jH: 1.50, hubMax: 0.095,
+      kV: 84e3, kH: 96e3, sV: 36e3, sH: 14e3, dV: 6800, dH: 7600, rzV: 0.11, rzH: 0.16, anti: 0.10,
+      ca: 0.10, caH0: 0.03, cwA: 1.52, nickV: 1.2, nickH: 0.8,
+      muV: 1.04, muH: 1.28, muLV: 1.02, muLH: 1.06, last: 0.13, alV: 11.2, alH: 7.8, kaV: 0.130, kaH: 0.128,
+      abV: 0.20, abH: 0.13, wV: 4.4, wH: 7.2, einlV: 0.46, einlH: 0.48,
+      sperrZug: 0.22, sperrSchub: 0.16, vorspann: 40, bremsG: 1.25, bremsV: 0.650,
+      lenk: 27, lenkTempo: 0.78, tauAuf: 0.095, gQuer: 1.04, gQuerV: 1.0e-5,
+    },
+    // Asphalt-Rallye-Abstimmung (fuer Rallye-Autos auf normalen Rundstrecken im LibreCorsa-Modus): kurzes Getriebe, weich, flink.
+    rally_asphalt: {
+      mRad: 36, kR: 260e3, dR: 620, jV: 1.10, jH: 1.25, hubMax: 0.085,
+      kV: 108e3, kH: 102e3, sV: 36e3, sH: 28e3, dV: 6400, dH: 6200, rzV: 0.08, rzH: 0.12, anti: 0.18,
+      ca: 0.90, caH0: 0.04, cwA: 0.96, nickV: 3.0, nickH: 1.5,
+      muV: 1.58, muH: 1.86, muLV: 1.48, muLH: 1.52, last: 0.13, alV: 8.4, alH: 6.4, kaV: 0.112, kaH: 0.110,
+      abV: 0.25, abH: 0.17, wV: 3.4, wH: 5.8, einlV: 0.34, einlH: 0.36,
+      sperrZug: 0.55, sperrSchub: 0.28, vorspann: 95, bremsG: 1.85, bremsV: 0.630,
+      lenk: 24, lenkTempo: 1.12, tauAuf: 0.095, gQuer: 1.46, gQuerV: 6.0e-5,
+    },
   };
   // Garage: welches Auto welche Bauart hat (Radstand und Leistung aus den oeffentlichen Daten des Vorbilds). Alles andere
   // faehrt wie bisher als GT3-Grundauto.
@@ -71328,6 +71379,82 @@
     bmwm4gt3:      { art: 'front', l: 2.917, vorn: 0.495, kW: 412 },
     ferrari296gt3: { art: 'mitte', l: 2.660, vorn: 0.435, kW: 415 },
     corvettec6r:   { art: 'front', l: 2.685, vorn: 0.495, kW: 415 },
+    // v2.0.36: Eigene authentische LibreCorsa-Profile fuer die 11 bisher auf GT3-Grundauto laufenden Rundstrecken-Autos + 2 Rallye-Rundstrecken-Autos
+    spirit300: {
+      art: 'supercar', m: 1440, iz: 2380, ix: 540, iy: 2280, l: 2.735, vorn: 0.515, h: 0.46, spurV: 1.56, spurH: 1.60, rV: 0.318, rH: 0.327,
+      fzV: 3900, fzH: 3700, ca: 1.05, caH0: 0.04, cwA: 0.88, kW: 365, motor: 'turbo', tauAuf: 0.090,
+      gaenge: [86, 126, 168, 212, 256, 294], kV: 138e3, kH: 146e3, dV: 7400, dH: 7900, sV: 48e3, sH: 28e3,
+      muV: 1.58, muH: 1.84, bremsG: 1.90, lenkTempo: 0.94, gQuer: 1.44, gQuerV: 7.0e-5,
+    },
+    vortexgt: {
+      art: 'supercar', m: 1070, iz: 1480, ix: 390, iy: 1460, l: 2.490, vorn: 0.430, h: 0.40, spurV: 1.66, spurH: 1.64, rV: 0.336, rH: 0.364,
+      fzV: 2450, fzH: 3250, ca: 1.65, caH0: 0.045, cwA: 0.96, kW: 425, motor: 'v10', tauAuf: 0.060,
+      gaenge: [106, 150, 194, 238, 282, 322], kV: 162e3, kH: 178e3, dV: 7600, dH: 8400, sV: 56e3, sH: 38e3,
+      muV: 1.72, muH: 2.02, bremsG: 2.15, lenkTempo: 1.10, gQuer: 1.58, gQuerV: 1.2e-4,
+    },
+    morley900: {
+      art: 'supercar', m: 1220, iz: 1960, ix: 440, iy: 1920, l: 3.000, vorn: 0.435, h: 0.39, spurV: 1.76, spurH: 1.70, rV: 0.335, rH: 0.354,
+      fzV: 2800, fzH: 3650, ca: 1.85, caH0: 0.050, cwA: 0.92, kW: 485, motor: 'v10', tauAuf: 0.062,
+      gaenge: [118, 166, 214, 260, 306, 348], kV: 172e3, kH: 186e3, dV: 8200, dH: 8900, sV: 60e3, sH: 40e3,
+      muV: 1.74, muH: 2.04, bremsG: 2.18, lenkTempo: 1.04, gQuer: 1.60, gQuerV: 1.3e-4,
+    },
+    spider: {
+      art: 'supercar', m: 900, iz: 1180, ix: 310, iy: 1120, l: 2.515, vorn: 0.440, h: 0.37, spurV: 1.62, spurH: 1.60, rV: 0.325, rH: 0.350,
+      mRad: 30, kR: 255e3, jV: 1.00, jH: 1.25, fzV: 2100, fzH: 2700, ca: 1.35, caH0: 0.048, cwA: 0.86, kW: 255, motor: 'boxer', tauAuf: 0.052,
+      gaenge: [84, 122, 160, 198, 236, 268], kV: 112e3, kH: 120e3, dV: 6000, dH: 6600, sV: 48e3, sH: 22e3,
+      muV: 1.60, muH: 1.96, alV: 8.0, alH: 5.7, bremsG: 2.05, lenkTempo: 1.14, gQuer: 1.52, gQuerV: 1.0e-4,
+    },
+    porsche917k: {
+      art: 'klassik_renn', m: 800, iz: 1040, ix: 290, iy: 1080, l: 2.260, vorn: 0.435, h: 0.35, spurV: 1.53, spurH: 1.60, rV: 0.292, rH: 0.313,
+      mRad: 29, kR: 245e3, jV: 0.96, jH: 1.28, fzV: 1860, fzH: 2420, ca: 1.05, caH0: 0.065, cwA: 0.86, kW: 440, motor: 'flat12', tauAuf: 0.068,
+      gaenge: [128, 186, 244, 300, 355], kV: 124e3, kH: 142e3, dV: 6000, dH: 6900, sV: 40e3, sH: 26e3,
+      muV: 1.52, muH: 1.82, bremsG: 1.82, lenkTempo: 1.08, gQuer: 1.48, gQuerV: 8.5e-5,
+    },
+    ferrari512bb: {
+      art: 'klassik_renn', m: 1050, iz: 1480, ix: 380, iy: 1480, l: 2.452, vorn: 0.430, h: 0.38, spurV: 1.58, spurH: 1.66, rV: 0.290, rH: 0.300,
+      fzV: 2420, fzH: 3180, ca: 1.25, caH0: 0.055, cwA: 0.96, kW: 360, motor: 'flat12', tauAuf: 0.066,
+      gaenge: [112, 164, 216, 270, 324], kV: 138e3, kH: 156e3, dV: 6900, dH: 7800, sV: 46e3, sH: 30e3,
+      muV: 1.54, muH: 1.82, bremsG: 1.88, lenkTempo: 1.02, gQuer: 1.48, gQuerV: 9.0e-5,
+    },
+    lolat70: {
+      art: 'klassik_renn', m: 880, iz: 1220, ix: 320, iy: 1220, l: 2.410, vorn: 0.440, h: 0.36, spurV: 1.54, spurH: 1.50, rV: 0.302, rH: 0.327,
+      mRad: 30, kR: 245e3, jV: 1.00, jH: 1.32, fzV: 2060, fzH: 2620, ca: 0.90, caH0: 0.060, cwA: 0.90, kW: 350, motor: 'v8', tauAuf: 0.062,
+      gaenge: [114, 166, 218, 270, 320], kV: 126e3, kH: 140e3, dV: 6200, dH: 6900, sV: 42e3, sH: 26e3,
+      muV: 1.48, muH: 1.76, bremsG: 1.78, lenkTempo: 1.04, gQuer: 1.44, gQuerV: 7.5e-5,
+    },
+    capri_gr5: {
+      art: 'klassik_renn', m: 890, iz: 1360, ix: 340, iy: 1320, l: 2.601, vorn: 0.495, h: 0.38, spurV: 1.57, spurH: 1.65, rV: 0.295, rH: 0.347,
+      mRad: 31, kR: 265e3, jV: 1.02, jH: 1.36, fzV: 2350, fzH: 2400, ca: 1.85, caH0: 0.055, cwA: 1.24, kW: 395, motor: 'turbo', tauAuf: 0.115,
+      gaenge: [104, 148, 194, 244, 294], kV: 158e3, kH: 162e3, dV: 7400, dH: 7600, sV: 54e3, sH: 34e3,
+      muV: 1.66, muH: 1.94, alV: 7.9, alH: 6.0, bremsG: 2.02, bremsV: 0.650, lenkTempo: 1.06, gQuer: 1.58, gQuerV: 1.4e-4,
+    },
+    kaefer: {
+      art: 'klassik_strasse', m: 950, iz: 1280, ix: 390, iy: 1340, l: 2.515, vorn: 0.385, h: 0.44, spurV: 1.44, spurH: 1.44, rV: 0.340, rH: 0.350,
+      fzV: 1940, fzH: 3100, ca: 0.32, cwA: 0.84, kW: 185, motor: 'boxer', tauAuf: 0.068,
+      gaenge: [74, 114, 154, 196, 236], kV: 76e3, kH: 88e3, dV: 4900, dH: 5600, sV: 36e3, sH: 15e3,
+      muV: 1.34, muH: 1.64, alV: 9.2, alH: 6.5, bremsG: 1.56, bremsV: 0.605, lenkTempo: 0.98, gQuer: 1.32, gQuerV: 2.5e-5,
+    },
+    fusca: {
+      art: 'klassik_strasse', m: 820, iz: 1080, ix: 340, iy: 1140, l: 2.515, vorn: 0.380, h: 0.45, spurV: 1.44, spurH: 1.44, rV: 0.340, rH: 0.350,
+      mRad: 26, kR: 205e3, fzV: 1650, fzH: 2690, ca: 0.22, cwA: 0.86, kW: 110, motor: 'classic', tauAuf: 0.085,
+      gaenge: [58, 92, 126, 158, 188], kV: 62e3, kH: 70e3, dV: 4200, dH: 4800, sV: 29e3, sH: 12e3,
+      muV: 1.18, muH: 1.46, alV: 9.8, alH: 6.9, bremsG: 1.35, bremsV: 0.605, lenkTempo: 0.92, gQuer: 1.18, gQuerV: 1.5e-5,
+    },
+    caravelle: {
+      art: 'bus', m: 1750, iz: 2850, ix: 880, iy: 2900, l: 2.515, vorn: 0.490, h: 0.58, spurV: 1.62, spurH: 1.58, rV: 0.325, rH: 0.350,
+      fzV: 4550, fzH: 4750, kW: 132, motor: 'classic',
+      gaenge: [56, 90, 124, 156, 186],
+    },
+    fmccentre04: {
+      art: 'rally_asphalt', m: 1230, iz: 1920, ix: 490, iy: 1860, l: 2.650, vorn: 0.520, h: 0.47, spurV: 1.56, spurH: 1.58, rV: 0.324, rH: 0.324,
+      fzV: 3400, fzH: 3150, kW: 245, motor: 'turbo',
+      gaenge: [74, 108, 142, 174, 204, 232],
+    },
+    saxxon: {
+      art: 'rally_asphalt', m: 1205, iz: 1660, ix: 460, iy: 1640, l: 2.450, vorn: 0.505, h: 0.46, spurV: 1.53, spurH: 1.54, rV: 0.323, rH: 0.323,
+      fzV: 3250, fzH: 3200, kW: 220, motor: 'turbo',
+      gaenge: [70, 102, 134, 164, 194, 222], muV: 1.62, muH: 1.90, lenkTempo: 1.15,
+    },
   };
   function vfLpArt(id) { return VF_LP_AUTOS[id] ? VF_LP_AUTOS[id].art : 'grund'; }
 
@@ -71357,7 +71484,8 @@
     for (let k = 0; k < 66; k++) W.tab[k] *= W.mMax;
     W.bremsM = W.m * 9.81 * W.bremsG;   // N an der Aufstandsflaeche bei vollem Pedal
     // Quer-g am Rand der Haftung (nur fuer den Lenkbereich, vfLpLenkung)
-    W.gQuer = 1.60; W.gQuerV = 1.6e-4;
+    if (W.gQuer === undefined) W.gQuer = 1.60;
+    if (W.gQuerV === undefined) W.gQuerV = 1.6e-4;
     return W;
   }
   // Fahrprofil der Fahrt (vfHandlingProfil): gefahren wird mit P.wagen, die alten Felder (a, b, lenkGrad, C, BV ...) bleiben fuer
@@ -71427,9 +71555,9 @@
       const f0 = m * G * (a ? 1 - W.vorn : W.vorn) * 0.5, feder0 = f0 - W.mRad * G;
       const zA = z.z - z.ni * xA, vA = z.vz - z.vni * xA;
       const dl = hub[l] - (zA + z.wa * t2), dr = hub[e] - (zA - z.wa * t2), ul = hubV[l] - (vA + z.vwa * t2), ur = hubV[e] - (vA - z.vwa * t2);
-      const st = (a ? W.sH : W.sV) * (dl - dr);
+      const st = (a ? W.sH : W.sV) * (dl - dr), hubMax = W.hubMax || 0.045;
       let fl = kF * dl + dF * ul * (ul > 0 ? W.druck : W.zug) + st, fr = kF * dr + dF * ur * (ur > 0 ? W.druck : W.zug) - st;
-      if (dl > 0.045) fl += (dl - 0.045) * 9e5; if (dr > 0.045) fr += (dr - 0.045) * 9e5;   // Anschlag
+      if (dl > hubMax) fl += (dl - hubMax) * 9e5; if (dr > hubMax) fr += (dr - hubMax) * 9e5;   // Anschlag
       if (fl < -feder0) fl = -feder0; if (fr < -feder0) fr = -feder0;                        // Feder zieht nicht
       let nl = f0 + W.kR * (zs[l] - hub[l]) + W.dR * (z.zsV[l] - hubV[l]), nr = f0 + W.kR * (zs[e] - hub[e]) + W.dR * (z.zsV[e] - hubV[e]);
       if (nl < 0) nl = 0; if (nr < 0) nr = 0;
@@ -186451,6 +186579,56 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       }
     } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join(', ') };
+  });
+
+  // v2.0.36: Eigene LibreCorsa-Profile fuer alle Rundstrecken-Autos (kein Rueckfall auf GT3-Grundauto mehr)
+  stAdd('v2.0.36: LibreCorsa eigene Fahrprofile fuer alle Rundstrecken-Autos (Supercars, Klassiker, Bus & Asphalt-Rallye)', async () => {
+    const f = [];
+    try {
+      // 1. Alle Autos aus gt3, f1, supercar, classic_race, classic_fun + fmccentre04/saxxon muessen ein eigenes Profil in VF_LP_AUTOS haben
+      const pflicht = []
+        .concat(VF_AUTO_KLASSEN.gt3.autos, VF_AUTO_KLASSEN.f1.autos, VF_AUTO_KLASSEN.supercar.autos,
+          VF_AUTO_KLASSEN.classic_race.autos, VF_AUTO_KLASSEN.classic_fun.autos, ['fmccentre04', 'saxxon']);
+      for (const id of pflicht) {
+        if (!VF_LP_AUTOS[id] || vfLpArt(id) === 'grund') f.push(id + ' faellt noch auf grund zurueck');
+      }
+      // 2. Physik-Pruefstand fuer alle 13 neuen Profile (Kurve bei 80 km/h stabil + eindeutige Fahrzeug-Unterschiede)
+      const neu13 = ['spirit300', 'vortexgt', 'morley900', 'spider', 'porsche917k', 'ferrari512bb',
+        'lolat70', 'capri_gr5', 'kaefer', 'fusca', 'caravelle', 'fmccentre04', 'saxxon'];
+      const kurve80 = (id) => {
+        const W = vfLpWagen(id, 0), z = vfLpNeu(W);
+        z.T.fill(83); z.Tk.fill(83);
+        const vx = 80 / 3.6;
+        z.vx = vx; for (let k = 0; k < 4; k++) z.w[k] = vx / W.R[k];
+        z.gang = vfLpGangFuer(z); z.gangAus = z.gang; z.n = vfLpDrehzahl(z, z.gang); z.kup = 1;
+        const E = vfLpEingabeNeu(); E.halten = true; E.warm = false; E.gas = 0.25; E.tc = 5;
+        let maxRoll = 0, maxBeta = 0;
+        for (let i = 0; i < 1200; i++) {
+          vfLpLenkung(z, 0.85, E, false, 0.002);
+          vfLpSchritt(z, E, 0.002);
+          if (Math.abs(z.wa) > maxRoll) maxRoll = Math.abs(z.wa);
+          const beta = Math.abs(Math.atan2(z.vy, Math.max(1, z.vx))) * 180 / Math.PI;
+          if (beta > maxBeta) maxBeta = beta;
+        }
+        return { W, g: Math.abs(z.vx * z.r) / 9.81, roll: maxRoll * 180 / Math.PI, beta: maxBeta, ok: Number.isFinite(z.ay) && maxBeta < 20 };
+      };
+      const erg = {};
+      for (const id of neu13.concat(['p992gt3r'])) {
+        erg[id] = kurve80(id);
+        if (!erg[id].ok || !(erg[id].g > 0.85)) f.push(id + ' instabil: g=' + erg[id].g.toFixed(2) + ' beta=' + erg[id].beta.toFixed(1));
+      }
+      // 3. Spuerbare, physikalisch echte Unterschiede zwischen Klassen
+      if (!(erg.capri_gr5.g > erg.porsche917k.g && erg.porsche917k.g > erg.caravelle.g)) {
+        f.push('Quer-g Reihenfolge unplausibel: capri=' + erg.capri_gr5.g.toFixed(2) + ' 917k=' + erg.porsche917k.g.toFixed(2) + ' bus=' + erg.caravelle.g.toFixed(2));
+      }
+      if (!(erg.caravelle.roll > erg.p992gt3r.roll * 1.5)) {
+        f.push('Caravelle wankt kaum mehr als GT3: bus=' + erg.caravelle.roll.toFixed(2) + ' gt3=' + erg.p992gt3r.roll.toFixed(2));
+      }
+      if (!(erg.porsche917k.W.m < 850 && erg.porsche917k.W.kW >= 430 && erg.caravelle.W.m >= 1700 && erg.fusca.W.kW <= 120)) {
+        f.push('Masse/Leistung unplausibel');
+      }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 180)); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Alle 33 Rundstrecken-Autos mit eigenem LibreCorsa-Profil, 13 neue Profile stabil & deutlich unterscheidbar' };
   });
   // ============================== HOME ==============================
   // Der Schirm beim Laden, erreichbar ueber das Logo. Die Zahl der Einstellungen wird

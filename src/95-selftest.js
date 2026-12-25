@@ -52579,3 +52579,53 @@
     } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join(', ') };
   });
+
+  // v2.0.36: Eigene LibreCorsa-Profile fuer alle Rundstrecken-Autos (kein Rueckfall auf GT3-Grundauto mehr)
+  stAdd('v2.0.36: LibreCorsa eigene Fahrprofile fuer alle Rundstrecken-Autos (Supercars, Klassiker, Bus & Asphalt-Rallye)', async () => {
+    const f = [];
+    try {
+      // 1. Alle Autos aus gt3, f1, supercar, classic_race, classic_fun + fmccentre04/saxxon muessen ein eigenes Profil in VF_LP_AUTOS haben
+      const pflicht = []
+        .concat(VF_AUTO_KLASSEN.gt3.autos, VF_AUTO_KLASSEN.f1.autos, VF_AUTO_KLASSEN.supercar.autos,
+          VF_AUTO_KLASSEN.classic_race.autos, VF_AUTO_KLASSEN.classic_fun.autos, ['fmccentre04', 'saxxon']);
+      for (const id of pflicht) {
+        if (!VF_LP_AUTOS[id] || vfLpArt(id) === 'grund') f.push(id + ' faellt noch auf grund zurueck');
+      }
+      // 2. Physik-Pruefstand fuer alle 13 neuen Profile (Kurve bei 80 km/h stabil + eindeutige Fahrzeug-Unterschiede)
+      const neu13 = ['spirit300', 'vortexgt', 'morley900', 'spider', 'porsche917k', 'ferrari512bb',
+        'lolat70', 'capri_gr5', 'kaefer', 'fusca', 'caravelle', 'fmccentre04', 'saxxon'];
+      const kurve80 = (id) => {
+        const W = vfLpWagen(id, 0), z = vfLpNeu(W);
+        z.T.fill(83); z.Tk.fill(83);
+        const vx = 80 / 3.6;
+        z.vx = vx; for (let k = 0; k < 4; k++) z.w[k] = vx / W.R[k];
+        z.gang = vfLpGangFuer(z); z.gangAus = z.gang; z.n = vfLpDrehzahl(z, z.gang); z.kup = 1;
+        const E = vfLpEingabeNeu(); E.halten = true; E.warm = false; E.gas = 0.25; E.tc = 5;
+        let maxRoll = 0, maxBeta = 0;
+        for (let i = 0; i < 1200; i++) {
+          vfLpLenkung(z, 0.85, E, false, 0.002);
+          vfLpSchritt(z, E, 0.002);
+          if (Math.abs(z.wa) > maxRoll) maxRoll = Math.abs(z.wa);
+          const beta = Math.abs(Math.atan2(z.vy, Math.max(1, z.vx))) * 180 / Math.PI;
+          if (beta > maxBeta) maxBeta = beta;
+        }
+        return { W, g: Math.abs(z.vx * z.r) / 9.81, roll: maxRoll * 180 / Math.PI, beta: maxBeta, ok: Number.isFinite(z.ay) && maxBeta < 20 };
+      };
+      const erg = {};
+      for (const id of neu13.concat(['p992gt3r'])) {
+        erg[id] = kurve80(id);
+        if (!erg[id].ok || !(erg[id].g > 0.85)) f.push(id + ' instabil: g=' + erg[id].g.toFixed(2) + ' beta=' + erg[id].beta.toFixed(1));
+      }
+      // 3. Spuerbare, physikalisch echte Unterschiede zwischen Klassen
+      if (!(erg.capri_gr5.g > erg.porsche917k.g && erg.porsche917k.g > erg.caravelle.g)) {
+        f.push('Quer-g Reihenfolge unplausibel: capri=' + erg.capri_gr5.g.toFixed(2) + ' 917k=' + erg.porsche917k.g.toFixed(2) + ' bus=' + erg.caravelle.g.toFixed(2));
+      }
+      if (!(erg.caravelle.roll > erg.p992gt3r.roll * 1.5)) {
+        f.push('Caravelle wankt kaum mehr als GT3: bus=' + erg.caravelle.roll.toFixed(2) + ' gt3=' + erg.p992gt3r.roll.toFixed(2));
+      }
+      if (!(erg.porsche917k.W.m < 850 && erg.porsche917k.W.kW >= 430 && erg.caravelle.W.m >= 1700 && erg.fusca.W.kW <= 120)) {
+        f.push('Masse/Leistung unplausibel');
+      }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 180)); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Alle 33 Rundstrecken-Autos mit eigenem LibreCorsa-Profil, 13 neue Profile stabil & deutlich unterscheidbar' };
+  });

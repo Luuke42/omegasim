@@ -38951,6 +38951,11 @@
       if (!vfSpiegelImCockpit()) f.push('ohne Cockpitmodell aus');
       VF.modell = { meta: {}, vrCockpit: { meta: { teile: [{ rolle: 'spiegel_l' }] } } };
       if (vfSpiegelImCockpit()) f.push('doppelt mit 3D-Spiegeln');
+      // Die Spiegel wandern auch in der Innenraumkamera mit der Sitzposition.
+      const L = vfSpiegelRechtecke(1280, 720, 'baja', 1, 'aussen'), V = { tanV: 0.675, neig0: vfSpiegelNeigung('cockpit', {}) };
+      const y = (hoch) => vfSpiegelMitSitz(L, 1280, 720, V, { hoch, vor: 0, neig: 0 })[0].q[1];
+      if (!(y(0.15) < y(0) && y(0) < y(-0.15))) f.push('Hoehenverstellung bewegt die Spiegel nicht: ' + [y(0.15), y(0), y(-0.15)]);
+      if (Math.abs(V.neig0 - 2.58) > 0.01 || vfSpiegelNeigung('haube', { haube: { neigung: 6 } }) !== 6) f.push('Neigung');
     } finally { VF.modell = m; VF.vr = vr; }
     return { ok: !f.length, mass: f.join(' | ') || 'Baja ja, mit 3D-Spiegeln nein' };
   });

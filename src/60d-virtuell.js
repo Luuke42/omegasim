@@ -12737,6 +12737,12 @@
   }
   // Gnen54 (22.12.2026): Aussenspiegel wandern mit der Sitzposition.
   const VF_SPIEGEL_TIEFE = 0.8;
+  // Blickneigung der Kamera ohne Sitzverstellung in Grad (Motorhaube bzw. Innenraum, wie in vfKamera).
+  function vfSpiegelNeigung(kam, meta) {
+    const hb = meta && meta.haube;
+    if (kam === 'cockpit') return meta && typeof meta.cockpitNeig === 'number' ? meta.cockpitNeig : 0.045 * 180 / Math.PI;
+    return hb && typeof hb.neigung === 'number' ? hb.neigung : Math.atan(1.2 / 30) * 180 / Math.PI;
+  }
   function vfSpiegelMitSitz(liste, w, h, V, sitz) {
     if (!sitz.hoch && !sitz.vor && !sitz.neig) return liste;
     const p0 = V.neig0 * Math.PI / 180, p1 = p0 + sitz.neig * Math.PI / 180, tv = V.tanV, th = V.tanV * w / Math.max(1, h);
@@ -12769,11 +12775,12 @@
     const auto = vfAutoWahl();
     const hb = VF.modell.meta && VF.modell.meta.haube, sp = VF.modell.meta && VF.modell.meta.spiegel;
     let liste = vfSpiegelRechtecke(w, h, auto, dpr);
-    if (vfKameraId() === 'haube' && vfSitzMoeglich('haube')) {
+    const kam = vfKameraId();
+    if (vfSitzMoeglich(kam)) {
       liste = vfSpiegelMitSitz(liste, w, h, {
         tanV: Math.tan((VF.fovJetzt || 70) * Math.PI / 360),
-        neig0: hb && typeof hb.neigung === 'number' ? hb.neigung : Math.atan(1.2 / 30) * 180 / Math.PI,
-      }, vfSitzWerte('haube'));
+        neig0: vfSpiegelNeigung(kam, VF.modell.meta),
+      }, vfSitzWerte(kam));
     }
     const tzH = vfTz().horizont;
     gl.enable(gl.SCISSOR_TEST);

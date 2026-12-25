@@ -6653,7 +6653,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">2.0.32</span></span>
+        <span class="foot-ver">v<span id="app-version">2.0.35</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -149382,7 +149382,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         if (liste.map((x) => x.id).join(',') !== S.ids) f.push(auto + ' auto.json ' + liste.map((x) => x.id).join(','));
         const dateien = [];
         for (const x of liste) {
-          dateien.push([x.tex, 136 * 1024]);
+          // v2.0.32: Lionspeed (loewe) ist seit der Ueberarbeitung eine 2048x2048-Lackierung; alle uebrigen bleiben <= 136 KB.
+          dateien.push([x.tex, (auto === 'p992gt3r' && x.id === 'loewe') ? 640 * 1024 : 136 * 1024]);
           dateien.push([vfLivreeVorschauUrl(auto, x.id).slice(O.length), 40 * 1024]);
           if (x.vorschau !== vfLivreeVorschauUrl(auto, x.id).slice(O.length)) f.push(auto + ' ' + x.id + ' vorschau ' + x.vorschau);
         }
@@ -186400,6 +186401,56 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       } catch (e) {}
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Lackierungen, AAA-VR-Cockpits, LibreCorsa Real-Car, Rallye-Fixes & Sigma Mode-2/Anti-Flip ok' };
+  });
+
+  // v2.0.33: Porsche 992 GT3 R (Dunkelrot/drache & Lionspeed/loewe) mit komplett schwarzem unteren Front-Kuehlergrill
+  stAdd('v2.0.33: Porsche 992 GT3 R Dunkelrot & Lionspeed unterer Front-Kuehlergrill schwarz', async () => {
+    const f = [], mass = [];
+    try {
+      const d = await vfModellDaten('img/autos/p992gt3r/');
+      const E = d.ecken, I = d.indizes;
+      const ka = d.meta.teile.filter((t) => t.name === 'EXT_Carpaint_Inst').sort((a, b) => b.indizes - a.indizes)[0];
+      if (!ka) return { ok: false, mass: 'EXT_Carpaint_Inst fehlt' };
+      // Alle 552 Dreiecke der 3 isolierten UV-Inseln des unteren Front-Kuehlergrill-Rahmens (Bogen, Unterlippe, 2 Streben)
+      const shroudUvs = [];
+      for (let i = ka.index0; i < ka.index0 + ka.indizes; i += 3) {
+        let z = 0, u = 0, v = 0;
+        for (let k = 0; k < 3; k++) { const o = (I[i + k] + ka.ecke0) * 8; z += E[o + 2]; u += E[o + 6]; v += E[o + 7]; }
+        z /= 3; u /= 3; v /= 3;
+        const istShroud = z > 1.95 && (
+          (u > 0.315 && u < 0.555 && v > 0.493 && v < 0.530) ||
+          (u > 0.065 && u < 0.258 && v > 0.615 && v < 0.648) ||
+          (u > 0.004 && u < 0.028 && v > 0.410 && v < 0.466)
+        );
+        if (istShroud) shroudUvs.push([u, v]);
+      }
+      if (shroudUvs.length < 500) f.push('zu wenig Grill-Dreiecke: ' + shroudUvs.length);
+      for (const id of ['loewe', 'drache']) {
+        const li = ((d.meta.livree || {}).list || []).find((x) => x.id === id);
+        if (!li) { f.push(id + ' fehlt'); continue; }
+        const P = await new Promise((ok, nein) => {
+          const im = new Image();
+          im.onload = () => {
+            const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
+            const g = c.getContext('2d'); g.drawImage(im, 0, 0);
+            ok({ w: c.width, h: c.height, d: g.getImageData(0, 0, c.width, c.height).data });
+          };
+          im.onerror = () => nein(new Error(li.tex + ' laedt nicht'));
+          im.src = 'img/autos/p992gt3r/' + li.tex + '?st=' + Date.now();
+        });
+        let schwarz = 0;
+        for (const [u, v] of shroudUvs) {
+          const px = Math.min(P.w - 1, Math.max(0, Math.floor(u * P.w)));
+          const py = Math.min(P.h - 1, Math.max(0, Math.floor(v * P.h)));
+          const k = (py * P.w + px) * 4;
+          if (Math.max(P.d[k], P.d[k + 1], P.d[k + 2]) < 40) schwarz++;
+        }
+        const anteil = shroudUvs.length ? schwarz / shroudUvs.length : 0;
+        if (!(anteil >= 0.98)) f.push(id + ' Grill-Schwarz nur ' + (anteil * 100).toFixed(1) + '%');
+        mass.push(id + ' ' + (anteil * 100).toFixed(1) + '% schwarz (' + P.w + 'px)');
+      }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join(', ') };
   });
   // ============================== HOME ==============================
   // Der Schirm beim Laden, erreichbar ueber das Logo. Die Zahl der Einstellungen wird

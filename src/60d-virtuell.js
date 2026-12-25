@@ -8867,6 +8867,10 @@
       if (VF.kachel !== -2) VF.zaehler = (VF.zaehler + 1) & 0xff;
       VF.kachel = tile;
     }
+    if (VF.rundeAb && !VF.abseits && !VF.hubschrauber && !VF.rallye && !VF.frei && VF.tiles && VF.tiles[tile] && VF.tiles[tile].type !== TILE_TYPE.START) {
+      if (!VF.teileBesucht) VF.teileBesucht = new Set();
+      VF.teileBesucht.add(tile);
+    }
     // v1.5.84 GEMELDET: "Rundenzeitenmessung und Ansage ist verbuggt und startet dann mittendrin". Bis 1.5.83 stand
     // Byte 15 Bit 3 (Ziellinie) in JEDEM Paket. Die App wertet nur die steigende Flanke (handleDashboardBytes): sie sah
     // die "Linie" also im ersten Paket, wo immer das Auto stand, und danach nur nach jedem Abflug, mitten in der Runde.

@@ -3837,7 +3837,8 @@
     //
     // Nur nach vorn: die Bremse hat ihre eigene Kennlinie, und ein Bremspedal, das sich
     // je nach Gaseinstellung anders anfuehlt, waere eine Falle.
-    const gasKurve = gasKennlinie(Math.max(0, throttleY), physEngine.config.throttleGamma);
+    const gasEingabe = (typeof pitThrottleLock !== 'undefined' && pitThrottleLock) ? 0 : throttleY;
+    const gasKurve = gasKennlinie(Math.max(0, gasEingabe), physEngine.config.throttleGamma);
     let rawThrottle = fuelDamageDerate(gasKurve, fuelCut);
     let rawBrake = gasKennlinie(Math.max(0, -throttleY), physEngine.config.brakeGamma);
     // Der rohe Lenk-Input geht unveraendert durch. Steht die Fahrhilfe auf 'quer' (siehe

@@ -18152,12 +18152,16 @@
       const vorn = (s) => (q) => s * q.x > 0.75 && q.z > 0.9 && q.z < 1.6 && q.y > 0.5 && q.y < 0.85;
       const links = anteil(vorn(1), orange), rechts = anteil(vorn(-1), orange);
       if (!(links > 0.45 && rechts >= 0 && rechts < 0.15)) f.push('keine Schraeglinie vorn: links ' + links.toFixed(2) + ', rechts ' + rechts.toFixed(2) + ' orange');
-      for (const s of [1, -1]) {
-        const lw = anteil((q) => s * q.x > 0.75 && q.z > -1.1 && q.z < -0.2 && q.y > 0.45 && q.y < 0.9, schwarz);
-        if (!(lw > 0.15)) f.push('kein Loewe ' + (s > 0 ? 'links' : 'rechts') + ' (' + lw.toFixed(2) + ' schwarz)');
-      }
+      // v2.0.43: Echte Carrera-Hybrid Lionspeed-GP-#24-Lackierung ist asymmetrisch:
+      // Links (+X): weisse Seitenflanke mit schwarzem Loewen; Rechts (-X): orangerote Seitenflanke mit weissem Loewen.
+      const weiss = (q) => q.r > 200 && q.g > 200 && q.b > 200;
+      const lwL = anteil((q) => q.x > 0.75 && q.z > -1.1 && q.z < -0.2 && q.y > 0.45 && q.y < 0.9, schwarz);
+      if (!(lwL > 0.15)) f.push('kein schwarzer Loewe links (' + lwL.toFixed(2) + ' schwarz)');
+      const orgR = anteil((q) => -q.x > 0.75 && q.z > -1.5 && q.z < -0.2 && q.y > 0.40 && q.y < 0.85, orange);
+      const lwR = anteil((q) => -q.x > 0.75 && q.z > -1.5 && q.z < -0.2 && q.y > 0.40 && q.y < 0.85, weiss);
+      if (!(orgR > 0.25 && lwR > 0.12)) f.push('kein weisser Loewe auf Orange rechts (orange ' + orgR.toFixed(2) + ', weiss ' + lwR.toFixed(2) + ')');
     } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
-    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'vorn links orange, rechts grau (Schraeglinie), Loewe schwarz hinter beiden Tueren' };
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'vorn links orange, rechts weiss (Schraeglinie), links schwarzer & rechts weisser Loewe' };
   });
 
   stAdd('Virtuell v1.7.97: Porsche-Lackierung Orange / Grau (nach Foto, ohne Marken)', async () => {
@@ -22523,9 +22527,10 @@
       // ghost-rail ist raus (Phase 12, Punkt 13): der Leitplanken-Modus ist nicht mehr
       // abschaltbar, es gibt also kein Kaestchen mehr, das hier gegen ghostCfg.railMode
       // stehen koennte.
-      // Die zwei Boxenstopp-Schalter.
+      // Die drei Boxenstopp-Schalter.
       ['ghost-pit', () => ghostCfg.pitAn],
       ['ghost-pit-free', () => ghostCfg.pitFrei],
+      ['ghost-pit-boxengasse', () => ghostCfg.pitBoxengasse],
       ['pit-enable', () => pitLaneEnabled],
       ['race-flying', () => raceFlying],
       ['race-wx-change', () => raceWxChange],
@@ -53156,5 +53161,278 @@
       try { if (altSt === null) localStorage.removeItem(VF_STRECKE_STORE); else localStorage.setItem(VF_STRECKE_STORE, altSt); } catch (e) {}
       try { if (altZm === null) localStorage.removeItem(VF_ZIMMER_STORE); else localStorage.setItem(VF_ZIMMER_STORE, altZm); } catch (e) {}
     }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  // ---- v2.0.43: Carrera Hybrid Boxengasse (0x0E / 0x0F), Mitlenken-Modus, NPC-Boxengasse & Strategien ----
+  stAdd('Boxengasse v2.0.43: 0x0E/0x0F Code-Sonde, strikte Ortsbindung & Mitlenken Auto-Pitstop + Ausfahrrampe', () => {
+    const f = [], mass = [];
+    const merk = {
+      tiles: currentTrackTiles, trig: pitTrigger, an: pitLaneEnabled, modus: pitModus,
+      tm: trackMode, vf: VF.aktiv, fh: fahrhilfeModus,
+      kmh: physEngine.state.speedKmh, thr: throttleY, rearm: pitRearmBlockedUntil,
+      fuel, dmg: damage, now: Date.now,
+    };
+    try {
+      // 1. Codes & Namen (0x0e Einfahrt, 0x0f Boxengasse)
+      if (!isCarreraBoxCode(0x0e) || !isCarreraBoxCode(0x0f) || isCarreraBoxCode(0x02)) f.push('isCarreraBoxCode falsch');
+      if (codeZuTyp(0x0e) !== TILE_TYPE.PIT || codeZuTyp(0x0f) !== TILE_TYPE.PIT) f.push('codeZuTyp 0x0e/0x0f != PIT');
+      if (!TILE_LABEL[0x0e] || !TILE_LABEL[0x0f] || !CODE_NAMES[0x0e] || !CODE_NAMES[0x0f]) f.push('Code-Sonde Namen fehlen');
+      const ptSel = $('pit-trigger');
+      if (!ptSel || ![...ptSel.options].some((o) => o.value === 'boxengasse')) f.push('pit-trigger Option boxengasse fehlt');
+
+      // 2. Eingebaute Boxengasse erzwingt 'boxengasse' (nur echt, nicht virtuell)
+      const mitBox = codeToTrack('SGR2G2R2').tiles;
+      mitBox.splice(1, 0, { type: TILE_TYPE.PIT });
+      currentTrackTiles = mitBox;
+      trackMode = 'on'; VF.aktiv = false; pitTrigger = 'anywhere'; pitLaneEnabled = true; pitModus = 'standard';
+      if (!trackHatBoxengasse()) f.push('trackHatBoxengasse falsch');
+      if (pitTriggerWirksam() !== 'boxengasse') f.push('eingebaute Boxengasse erzwingt trigger nicht: ' + pitTriggerWirksam());
+      VF.aktiv = true;
+      if (pitTriggerWirksam() !== 'anywhere') f.push('virtuell durch Boxengasse blockiert');
+      VF.aktiv = false;
+
+      // 3. Strikte Ortsbindung: ausserhalb (0x02) klappt kein Pitstop, drinnen (0x0e/0x0f) schon
+      let uhr = merk.now.call(Date);
+      Date.now = () => uhr;
+      dashBoxZuruecksetzen(); setPitState('off'); pitRearmBlockedUntil = 0;
+      fahrhilfeModus = 'aus';
+      requestPitStop();
+      if (pitState !== 'limited') f.push('Anforderung in boxengasse fehlgeschlagen: ' + pitState);
+      physEngine.state.speedKmh = 0; throttleY = 0;
+      dashBoxCodePruefen(0x02, 10); dashBoxCodePruefen(0x02, 10);
+      pitLaneTick();
+      if (pitState !== 'limited') f.push('Service startete ausserhalb der Boxengasse auf 0x02 (' + pitState + ')');
+      dashBoxCodePruefen(0x0f, 11); dashBoxCodePruefen(0x0f, 11);
+      pitLaneTick();
+      if (pitState !== 'servicing') f.push('Service startete in Boxengasse 0x0f nicht (' + pitState + ')');
+      mass.push('Ortsbindung ok');
+
+      // 4. Mitlenken-Modus ('quer'): Auto-Trigger auf 0x0e->0x0f trotz Gas + Haltesperre + Ausfahrrampe gegen Firmware-Schub
+      setPitState('off'); dashBoxZuruecksetzen(); pitRearmBlockedUntil = 0;
+      fahrhilfeModus = 'quer';
+      physEngine.state.speedKmh = physEngine.config.topSpeedKmh * 0.9;
+      throttleY = 0.65; fuel = 60; damage = 0;
+      dashBoxCodePruefen(0x0e, 26); dashBoxCodePruefen(0x0e, 26);
+      if (pitState !== 'limited') f.push('Mitlenken: 0x0e loest limited nicht automatisch aus (' + pitState + ')');
+      if (physEngine.state.speedKmh > physEngine.config.topSpeedKmh * PIT_SPEED_FACTOR + 0.05) {
+        f.push('Mitlenken: Tempo bei 0x0e nicht auf Boxenlimit gedrosselt');
+      }
+      uhr += 750;
+      dashBoxCodePruefen(0x0f, 27); dashBoxCodePruefen(0x0f, 27);
+      uhr += 420;
+      pitLaneTick();
+      if (pitState !== 'servicing') f.push('Mitlenken: 0x0f Halt triggert Service nicht automatisch (' + pitState + ')');
+      if (!pitThrottleLock) f.push('Mitlenken: pitThrottleLock waehrend Service nicht aktiv');
+      // Service fertigfahren, dann 0x02 (Verlassen) -> Ausfahrrampe aktiv und danach wieder 1.0
+      pitFertig(); refreshPitThrottleLock();
+      if (pitThrottleLock) f.push('Mitlenken: pitThrottleLock nach pitFertig noch aktiv');
+      uhr += 100;
+      dashBoxCodePruefen(0x02, 28); dashBoxCodePruefen(0x02, 28);
+      if (pitState !== 'off') f.push('Mitlenken: Verlassen 0x02 beendet Service nicht (' + pitState + ')');
+      const dStart = pitBoxExitThrottleDeckel(uhr);
+      if (!(dStart < 0.5 && limitBoxExit < 0.5)) f.push('Ausfahrrampe nicht aktiv (' + dStart.toFixed(2) + '/' + limitBoxExit.toFixed(2) + ')');
+      uhr += PIT_BOX_EXIT_RAMPE_MS / 2; pitLaneTick();
+      const dMid = pitBoxExitThrottleDeckel(uhr);
+      if (!(dMid > dStart + 0.2 && dMid < 0.9)) f.push('Ausfahrrampe steigt nicht stetig (' + dMid.toFixed(2) + ')');
+      uhr += PIT_BOX_EXIT_RAMPE_MS; pitLaneTick();
+      if (pitBoxExitThrottleDeckel(uhr) !== 1 || limitBoxExit !== 1) f.push('Ausfahrrampe loest sich nicht wieder');
+      mass.push('Mitlenken Auto-Pit + Rampe ' + dStart.toFixed(2) + '->' + dMid.toFixed(2) + '->1.00');
+    } finally {
+      Date.now = merk.now;
+      dashBoxZuruecksetzen(); setPitState('off');
+      currentTrackTiles = merk.tiles; pitTrigger = merk.trig; pitLaneEnabled = merk.an; pitModus = merk.modus;
+      trackMode = merk.tm; VF.aktiv = merk.vf; fahrhilfeModus = merk.fh;
+      physEngine.state.speedKmh = merk.kmh; throttleY = merk.thr; pitRearmBlockedUntil = merk.rearm;
+      fuel = merk.fuel; damage = merk.dmg;
+      applySpeedLimit(); refreshPitThrottleLock();
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  stAdd('NPC v2.0.43: Carrera Hybrid Boxengasse Default/Opt-out, exakte Standzeit, Strategien & tankabhaengige Dauer', () => {
+    const f = [], mass = [];
+    const m = stNpcVbMerk();
+    const merk = {
+      tiles: currentTrackTiles, garage: garage.slice(), tm: trackMode, vf: VF.aktiv,
+      pitBox: ghostCfg.pitBoxengasse, ort: $('ghost-pit-ort') ? $('ghost-pit-ort').value : null,
+      strat: $('npc-strategie') ? $('npc-strategie').value : null,
+      weich: $('race-weich-verboten') ? $('race-weich-verboten').checked : false,
+      wx: weather, limit: raceLimit, now: Date.now,
+    };
+    try {
+      // 1. Neue NPC-Menue-Elemente vorhanden & in Selbstsicherung
+      for (const id of ['ghost-pit-boxengasse', 'npc-strategie']) {
+        const el = $(id);
+        if (!el || !$('sub-opt-npcbox').contains(el)) f.push(id + ' fehlt in sub-opt-npcbox');
+        else if (!el.closest('.opt-row').querySelector('.opt-label small')) f.push(id + ' ohne small');
+      }
+      const ges = sicherungRegler().map((el) => el.id);
+      if (ges.indexOf('ghost-pit-boxengasse') < 0 || ges.indexOf('npc-strategie') < 0) f.push('neue Regler nicht in Selbstsicherung');
+      if (![...$('ghost-pit-ort').options].some((o) => o.value === 'boxengasse')) f.push('ghost-pit-ort boxengasse fehlt');
+
+      // 2. Boxengasse eingebaut -> NPCs nutzen sie per Default, abwaehlbar im NPC-Menue
+      const mitBox = codeToTrack('SGR2G2R2').tiles;
+      mitBox.splice(2, 0, { type: TILE_TYPE.PIT });   // Index 2 = Boxengasse
+      currentTrackTiles = mitBox;
+      trackMode = 'on'; VF.aktiv = false; ghostCfg.pitAn = true; ghostCfg.pitBoxengasse = true;
+      $('ghost-pit-ort').value = 'folge';
+      if (!npcBoxengasseAktiv() || npcTankort() !== 'boxengasse') f.push('NPC-Boxengasse bei eingebautem PIT nicht Default aktiv');
+      if (pitKachel() !== 2) f.push('pitKachel ' + pitKachel() + ' statt 2 (PIT)');
+      ghostCfg.pitBoxengasse = false;
+      if (npcBoxengasseAktiv()) f.push('NPC-Boxengasse Opt-out (ghost-pit-boxengasse=false) wirkungslos');
+      ghostCfg.pitBoxengasse = true;
+      ghostCfg.pitAn = false;
+      if (npcBoxengasseAktiv()) f.push('NPC-Boxengasse aktiv trotz ghost-pit=false');
+      ghostCfg.pitAn = true;
+
+      // 3. Exakte Standzeit in physischer Boxengasse (0x0e -> 0x0f) + Nicht-Pitter links
+      let uhr = merk.now.call(Date);
+      Date.now = () => uhr;
+      const npc = stNpcVbAuto('B1');
+      const anderer = stNpcVbAuto('B2');
+      garage.length = 0; garage.push(npc, anderer);
+      anderer.ghost.tileIndex = 2;
+      if (!pitBoxengasseMeiden(anderer)) f.push('Nicht-Pitter meidet Boxengassen-Einfahrt nicht');
+
+      const standSoll = 4800;
+      npc.ghost.tileIndex = 1; npc.tileCode = 0x02; npc.tileCount = 25;
+      npc.ghost.pit = { phase: 'anfahrt', platz: 0, laenge: standSoll, at: uhr, grund: 'sprit' };
+      pitPlatzBelegen(npc, 0);
+      pitTick(npc);
+      if (npc.ghost.pit.phase !== 'box_einfahrt' || npc.ghost.pit.ort !== 'boxengasse') f.push('keine box_einfahrt (' + npc.ghost.pit.phase + ')');
+      if (pitQuer(npc) !== 1 || !pitRandSofort(npc)) f.push('Einfahrt nicht sofort voll rechts');
+      // 0x0e Einfahrt -> bleibt in box_einfahrt
+      npc.tileCode = 0x0e; npc.tileCount = 26; npc.ghost.tileIndex = 2; uhr += 300;
+      pitTick(npc);
+      if (npc.ghost.pit.phase !== 'box_einfahrt') f.push('auf 0x0e zu frueh gestoppt (' + npc.ghost.pit.phase + ')');
+      // 0x0f Bucht -> nach Einschwingzeit exakt 'stand'
+      npc.tileCode = 0x0f; npc.tileCount = 27; uhr += 100; pitTick(npc);
+      uhr += PIT_BOX_BAY_SETTLE_MS + 20; pitTick(npc);
+      if (npc.ghost.pit.phase !== 'stand') f.push('auf 0x0f nicht in stand (' + npc.ghost.pit.phase + ')');
+      const standStart = npc.ghost.pit.at;
+      if (pitZiel(npc) !== 0 || pitBremse(npc) !== 1) f.push('im stand nicht aktiv gebremst');
+      // 50 ms vor Ablauf noch exakt im Stand
+      uhr = standStart + standSoll - 50; pitTick(npc);
+      if (npc.ghost.pit.phase !== 'stand') f.push('Standzeit zu frueh beendet');
+      // Exakt bei Ablauf -> 'raus' + Ausfahrrampe
+      uhr = standStart + standSoll; pitTick(npc);
+      if (npc.ghost.pit.phase !== 'raus' || !(npc.ghost.boxExitBis > uhr)) f.push('Ausfahrt/Rampe nach Standzeit fehlt');
+      npcBoxKlang(npc, false);
+      pitPlatzRaeumen(npc);
+      mass.push('Boxengasse 0x0e->0x0f Standzeit ' + standSoll + ' ms exakt');
+
+      // 4. Verschiedene Strategien, Reifenmischungen & tankabhaengige Standzeit
+      weather = 'dry';
+      if ($('race-weich-verboten')) $('race-weich-verboten').checked = false;
+      $('npc-verbrauch').value = 'spieler';
+      $('npc-strategie').value = 'gemischt';
+      ghostCfg.pitSek = 5; fuelDrainPerSec = 1; physEngine.config.tyreEffect = 1;
+      raceMode = 'laps'; raceState = 'racing'; raceLimit = 18;
+      const g4 = [stNpcVbAuto('S0'), stNpcVbAuto('S1'), stNpcVbAuto('S2'), stNpcVbAuto('S3')];
+      garage.length = 0; g4.forEach((c) => garage.push(c));
+      npcVerbrauchRennstart();
+      const strats = g4.map((c) => c.ghost.npcStrategie);
+      const mixes = g4.map((c) => c.ghost.npcMischung);
+      if (new Set(strats).size !== 4) f.push('nicht 4 Strategien verteilt: ' + strats.join(','));
+      if (mixes[0] !== 'mittel' || mixes[1] !== 'weich' || mixes[2] !== 'hart') f.push('Startmischungen ' + mixes.join(','));
+      const tWeich = ghostReifenTempo(g4[1]), tMittel = ghostReifenTempo(g4[0]), tHart = ghostReifenTempo(g4[2]);
+      if (!(tWeich > tMittel && tMittel > tHart)) f.push('Mischungs-Tempo falsch: ' + [tWeich, tMittel, tHart].map((x) => x.toFixed(3)).join('/'));
+      const wWeich = npcMischungVerschleiss(g4[1]), wMittel = npcMischungVerschleiss(g4[0]), wHart = npcMischungVerschleiss(g4[2]);
+      if (!(wWeich > wMittel && wMittel > wHart)) f.push('Mischungs-Verschleiss falsch: ' + [wWeich, wMittel, wHart].join('/'));
+
+      // Tankmenge wirkt sich direkt & monoton auf die Standzeit aus
+      const cT = g4[0];
+      cT.ghost.npcRundeTank = 8; cT.ghost.npcReifen = 0.5;
+      cT.ghost.npcTank = 80; const pKurz = npcBoxPlan(cT, 'verschleiss', 20);  // wenig nachtanken (~20 %)
+      cT.ghost.npcTank = 45; const pMid = npcBoxPlan(cT, 'verschleiss', 20);   // mittel nachtanken (~43 %)
+      cT.ghost.npcTank = 10; const pVoll = npcBoxPlan(cT, 'sprit', 10);        // voll nachtanken (~80-90 %)
+      if (!(pKurz.dauerMs < pMid.dauerMs && pMid.dauerMs < pVoll.dauerMs)) {
+        f.push('Standzeit waechst nicht mit Tankmenge: ' + [pKurz.dauerMs, pMid.dauerMs, pVoll.dauerMs].join('/'));
+      }
+      // Aggressiv tankt leichter (kuerzere Standzeit) als Ausdauer im Mehr-Stint-Rennen
+      g4[1].ghost.npcTank = 15; g4[1].ghost.npcRundeTank = 10;
+      g4[2].ghost.npcTank = 15; g4[2].ghost.npcRundeTank = 10;
+      const pAgg = npcBoxPlan(g4[1], 'sprit', 14);
+      const pAus = npcBoxPlan(g4[2], 'sprit', 14);
+      if (!(pAgg.tankZiel < pAus.tankZiel && pAgg.dauerMs < pAus.dauerMs)) {
+        f.push('Aggressiv nicht leichter/kuerzer als Ausdauer: Tank ' + pAgg.tankZiel + '/' + pAus.tankZiel + ', ms ' + pAgg.dauerMs + '/' + pAus.dauerMs);
+      }
+      // Anzeige enthaelt Mischung und genau zwei Teile
+      const kurz = npcVerbrauchKurz(g4[1]);
+      if (kurz.split('·').length !== 2 || kurz.indexOf('Weich') < 0) f.push('npcVerbrauchKurz: "' + kurz + '"');
+      mass.push('Strategien ' + strats.join('/') + ', Standzeit ' + (pKurz.dauerMs / 1000).toFixed(1) + '<' + (pMid.dauerMs / 1000).toFixed(1) + '<' + (pVoll.dauerMs / 1000).toFixed(1) + ' s');
+    } finally {
+      Date.now = merk.now;
+      currentTrackTiles = merk.tiles;
+      garage.length = 0; merk.garage.forEach((c) => garage.push(c));
+      pitInhaberSetzen(null);
+      trackMode = merk.tm; VF.aktiv = merk.vf;
+      ghostCfg.pitBoxengasse = merk.pitBox;
+      if ($('ghost-pit-ort') && merk.ort !== null) $('ghost-pit-ort').value = merk.ort;
+      if ($('npc-strategie') && merk.strat !== null) $('npc-strategie').value = merk.strat;
+      if ($('race-weich-verboten')) $('race-weich-verboten').checked = merk.weich;
+      weather = merk.wx; raceLimit = merk.limit;
+      stNpcVbZurueck(m);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  // v2.0.43: Porsche 992 GT3 R Lionspeed GP #24 asymmetrische Lackierung nach Carrera-Hybrid-Vorlage
+  stAdd('v2.0.43: Porsche 992 GT3 R Lionspeed asymmetrische Lackierung (links weiss/schwarz, rechts orange/weiss)', async () => {
+    const f = [], mass = [];
+    try {
+      const d = await vfModellDaten('img/autos/p992gt3r/');
+      const li = ((d.meta.livree || {}).list || []).find((x) => x.id === 'loewe');
+      if (!li) throw new Error('Lackierung loewe fehlt');
+      const [P, szTex, szPrev] = await Promise.all([
+        new Promise((ok, nein) => {
+          const im = new Image();
+          im.onload = () => {
+            const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+            const g = c.getContext('2d'); g.drawImage(im, 0, 0, 512, 512);
+            ok({ w: 512, h: 512, d: g.getImageData(0, 0, 512, 512).data, natW: im.naturalWidth });
+          };
+          im.onerror = () => nein(new Error(li.tex + ' laedt nicht'));
+          im.src = 'img/autos/p992gt3r/' + li.tex + '?st=' + Date.now();
+        }),
+        fetch('img/autos/p992gt3r/' + li.tex, { cache: 'no-store' }).then((r) => r.arrayBuffer()).then((b) => b.byteLength),
+        fetch('img/autos/p992gt3r/' + li.vorschau, { cache: 'no-store' }).then((r) => r.arrayBuffer()).then((b) => b.byteLength),
+      ]);
+      if (P.natW < 2048) f.push('Aufloesung nur ' + P.natW);
+      if (szTex > 640 * 1024) f.push('loewe.jpg zu gross: ' + Math.round(szTex / 1024) + ' KB');
+      if (szPrev > 40 * 1024) f.push('vorschau.webp zu gross: ' + Math.round(szPrev / 1024) + ' KB');
+      const E = d.ecken, pkt = [];
+      for (const t of d.meta.teile) {
+        if (t.rolle !== 'karosserie') continue;
+        for (let i = t.ecke0; i < t.ecke0 + t.ecken; i++) {
+          const o = i * 8;
+          const px = Math.min(P.w - 1, Math.max(0, Math.floor(E[o + 6] * P.w)));
+          const py = Math.min(P.h - 1, Math.max(0, Math.floor(E[o + 7] * P.h)));
+          const k = (py * P.w + px) * 4;
+          pkt.push({ x: E[o] - 0.0055, y: E[o + 1], z: E[o + 2], r: P.d[k], g: P.d[k + 1], b: P.d[k + 2] });
+        }
+      }
+      const anteil = (wo, fn) => { const a = pkt.filter(wo); return a.length ? a.filter(fn).length / a.length : -1; };
+      const isOrg = (q) => q.r > 190 && q.g > 35 && q.g < 110 && q.b < 80;
+      const isWht = (q) => q.r > 200 && q.g > 200 && q.b > 200;
+      const isBlk = (q) => Math.max(q.r, q.g, q.b) < 60;
+      // 1. Vorn links orange, vorn rechts weiss
+      const fL = anteil((q) => q.x > 0.72 && q.z > 0.9 && q.z < 1.6 && q.y > 0.5 && q.y < 0.82, isOrg);
+      const fR = anteil((q) => q.x < -0.72 && q.z > 0.9 && q.z < 1.6 && q.y > 0.5 && q.y < 0.82, isWht);
+      if (!(fL > 0.55 && fR > 0.65)) f.push('Kotfluegel vorn: L-org=' + fL.toFixed(2) + ' R-wht=' + fR.toFixed(2));
+      // 2. Schweller unten: links schwarz, rechts orange
+      const schwL = anteil((q) => q.x > 0.72 && q.z > -0.45 && q.z < 0.28 && q.y > 0.18 && q.y < 0.285, isBlk);
+      const schwR = anteil((q) => q.x < -0.72 && q.z > -0.45 && q.z < 0.28 && q.y > 0.18 && q.y < 0.285, isOrg);
+      if (!(schwL > 0.55 && schwR > 0.55)) f.push('Schweller: L-blk=' + schwL.toFixed(2) + ' R-org=' + schwR.toFixed(2));
+      // 3. Hinterer Kotfluegel / Loewe: links weiss+schwarz, rechts orange+weiss
+      const hL_blk = anteil((q) => q.x > 0.72 && q.z > -1.55 && q.z < -0.20 && q.y > 0.42 && q.y < 0.84, isBlk);
+      const hL_wht = anteil((q) => q.x > 0.72 && q.z > -1.55 && q.z < -0.20 && q.y > 0.42 && q.y < 0.84, isWht);
+      const hR_org = anteil((q) => q.x < -0.72 && q.z > -1.55 && q.z < -0.20 && q.y > 0.42 && q.y < 0.84, isOrg);
+      const hR_wht = anteil((q) => q.x < -0.72 && q.z > -1.55 && q.z < -0.20 && q.y > 0.42 && q.y < 0.84, isWht);
+      if (!(hL_blk > 0.16 && hL_wht > 0.35)) f.push('Heckseite links: blk=' + hL_blk.toFixed(2) + ' wht=' + hL_wht.toFixed(2));
+      if (!(hR_org > 0.30 && hR_wht > 0.15)) f.push('Heckseite rechts: org=' + hR_org.toFixed(2) + ' wht=' + hR_wht.toFixed(2));
+      mass.push('L(schw=' + Math.round(schwL * 100) + '%blk, loewe=' + Math.round(hL_blk * 100) + '%blk/' + Math.round(hL_wht * 100) + '%wht) | R(schw=' + Math.round(schwR * 100) + '%org, loewe=' + Math.round(hR_wht * 100) + '%wht/' + Math.round(hR_org * 100) + '%org) | ' + Math.round(szTex / 1024) + 'KB/' + Math.round(szPrev / 1024) + 'KB');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 180)); }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });

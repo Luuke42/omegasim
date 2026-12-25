@@ -6653,7 +6653,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">2.0.42</span></span>
+        <span class="foot-ver">v<span id="app-version">2.0.43</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -12741,6 +12741,11 @@
           <small><b>&Uuml;berall halten</b> ist die Vorgabe: ein angeforderter Boxenstopp
           wird durch Anhalten bedient, egal wo. Braucht keinen Ausdruck und keine
           Schiene.<br>
+          <b>Carrera Hybrid Boxengasse (0x0E / 0x0F)</b>: der Stopp klappt ausschlie&szlig;lich
+          in der physischen Carrera-Hybrid-Boxengasse (Code 0x0E Einfahrt, 0x0F Bucht). Ist eine
+          Boxengasse im Streckenlayout eingebaut, gilt diese Regel automatisch. Im Mitlenken-Modus
+          (Fahrhilfe Querlage/Voll) l&ouml;st der Boxenstopp beim Einfahren und Halten automatisch
+          aus, und beim Herausfahren d&auml;mpft eine sanfte Rampe den Firmware-Geschwindigkeitsschub.<br>
           <b>Neben der Strecke</b>: der Stopp wird von Hand angefordert und beginnt erst,
           wenn das Auto neben der Bahn steht (Byte&nbsp;12&nbsp;=&nbsp;0x00). Der Knopf sagt
           also, DASS ein Stopp kommt, die Bahnkante sagt, WO er anf&auml;ngt. Nur auf der
@@ -12753,6 +12758,7 @@
           Anhalten in dieser Zeit startet den Service.</small></div>
         <select id="pit-trigger">
           <option value="anywhere" selected>&Uuml;berall halten</option>
+          <option value="boxengasse">Carrera Hybrid Boxengasse (0x0E / 0x0F)</option>
           <option value="offtrack">Neben der Strecke (von Hand, Start erst abseits)</option>
           <option value="double">Doppelter Start-Ausdruck (experimentell)</option>
         </select></div>
@@ -14726,6 +14732,12 @@
           sieht nach einem Fehler aus &ndash; deshalb getrennt abschaltbar. Im Rennen und in
           der Rennsimulation gilt der Schalter dar&uuml;ber.</small></div>
         <label class="tgl"><input type="checkbox" id="ghost-pit-free" checked><span></span></label></div>
+      <div class="opt-row"><div class="opt-label">NPC: Carrera Hybrid Boxengasse nutzen <span class="wip-tag">WIP</span>
+          <small>An (Vorgabe): sobald eine Carrera Hybrid Boxengasse im Streckenlayout eingebaut
+          oder als Boxen-Option gew&auml;hlt ist, fahren NPCs automatisch hinein (0x0E / 0x0F)
+          und halten dort ihre exakte Standzeit ein. Aus: NPCs weichen auf den unten gew&auml;hlten
+          Tankort aus; komplett abschalten lassen sich NPC-Boxenstopps &uuml;ber den Schalter ganz oben.</small></div>
+        <label class="tgl"><input type="checkbox" id="ghost-pit-boxengasse" checked><span></span></label></div>
       <div class="opt-head">Tank und Reifen</div>
       <!-- v1.8.105 BESTELLT: "Default should be that NPC fuel and tyres is depleted at approximately the speed of player
            cars' fuel, so that the cars go for a pit stop in time or slow down when the box is blocked and they are out of
@@ -14746,14 +14758,30 @@
           <option value="mehr">Mehr (1,5x)</option>
           <option value="aus">Aus (Rundenband)</option>
         </select></div>
+      <div class="opt-row"><div class="opt-label">NPC: Boxenstrategie <span class="wip-tag">WIP</span>
+          <small>Verteilt unterschiedliche Boxenstrategien mit Reifenmischungen (Weich, Mittel, Hart, Regen)
+          und Tankmengen auf die NPCs. Aggressiv f&auml;hrt weich mit k&uuml;rzeren Stints und leichterem Tank
+          (k&uuml;rzere Stopps); Ausdauer f&auml;hrt hart mit langen Stints und vollerem Tank; Spritsparer spart
+          Sprit und tankt punktgenau. Wie voll ein NPC tankt, verl&auml;ngert direkt seine Standzeit (22&nbsp;%/s).
+          Aus: einheitlich ohne Strategie mit fester Standzeit.</small></div>
+        <select id="npc-strategie">
+          <option value="gemischt" selected>Gemischt (verschiedene Strategien)</option>
+          <option value="ausgewogen">Alle Ausgewogen (Mittel)</option>
+          <option value="aggressiv">Alle Aggressiv (Weich, kurze Stopps)</option>
+          <option value="ausdauer">Alle Ausdauer (Hart, 1-Stopp)</option>
+          <option value="spritsparer">Alle Spritsparer (knapp tanken)</option>
+          <option value="aus">Aus (einheitlich, feste Standzeit)</option>
+        </select></div>
       <div class="opt-head">Ablauf in der Box</div>
       <div class="opt-row"><div class="opt-label">NPC: Tankort <span class="wip-tag">WIP</span><small>Wie ein NPC zum
           Boxenstopp an den Rand f&auml;hrt. Einparkfolge (Standard): wie das Safety Car mit der aufgenommenen Ein- und
           Ausparkfolge. Streckenrand &uuml;ber Querlage: das Auto zieht auf dem Boxenteil per Querlage an den rechten Rand,
-          bremst dort, steht und zieht danach per Querlage wieder auf die Fahrbahn &ndash; ohne Lenkfolge.</small></div>
+          bremst dort, steht und zieht danach per Querlage wieder auf die Fahrbahn &ndash; ohne Lenkfolge. Carrera Hybrid
+          Boxengasse: nutzt immer die physische Boxengasse (0x0E / 0x0F).</small></div>
         <select id="ghost-pit-ort">
           <option value="folge" selected>Einparkfolge (wie Safety Car)</option>
           <option value="rand">Streckenrand &uuml;ber Querlage</option>
+          <option value="boxengasse">Carrera Hybrid Boxengasse</option>
         </select></div>
       <div class="opt-row"><div class="opt-label">NPC: Boxenstopp-L&auml;nge
           <span class="wip-tag">experimentell</span>

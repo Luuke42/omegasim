@@ -49,12 +49,12 @@ FARBEN = {
 }
 SILBER = (176, 179, 184)
 GRAU = np.array([244, 245, 248], dtype=np.float32)
-ORANGE = np.array([234, 42, 12], dtype=np.float32)
-SCHWARZ = np.array([8, 9, 12], dtype=np.float32)
-STAUB = np.array([190, 192, 198], dtype=np.float32)
-BLAU_R = np.array([14, 48, 156], dtype=np.float32)
-GELB_R = np.array([246, 212, 22], dtype=np.float32)
-GRUEN_R = np.array([18, 146, 62], dtype=np.float32)
+ORANGE = np.array([228, 39, 5], dtype=np.float32)
+SCHWARZ = np.array([9, 10, 13], dtype=np.float32)
+STAUB = np.array([186, 188, 194], dtype=np.float32)
+BLAU_R = np.array([12, 48, 168], dtype=np.float32)
+GELB_R = np.array([248, 214, 18], dtype=np.float32)
+GRUEN_R = np.array([16, 140, 58], dtype=np.float32)
 ROT_R = np.array([224, 26, 30], dtype=np.float32)
 
 
@@ -256,118 +256,129 @@ def _blend(c, rgb, alpha, mask=None):
 
 
 def loewe_seite():
-    """Lionspeed GP #24 side tribal lion head + sweeping flame-mane ribbons (1 px = 1 mm, 1970 x 720, 2x SS).
-    z in [-1.92, +0.05] -> u = (z + 1.92)*1000 (+Z forward right), y in [0.18, 0.90] -> v = (0.90 - y)*1000.
-    Returns uint8 alpha mask (255 = jet black, 0 = transparent)."""
-    W, H, SS = 1970, 720, 2
+    """Lionspeed GP #24 side tribal lion head + sleek tapered flame-mane ribbons (1 px = 1 mm, 2040 x 760, 2x SS).
+    z in [-1.98, +0.06] -> u = (z + 1.98)*1000 (+Z forward right), y in [0.16, 0.92] -> v = (0.92 - y)*1000.
+    Returns uint8 alpha mask (255 = lion graphic, 0 = background). Applied as JET BLACK on WHITE (left +X)
+    and CRISP WHITE on ORANGE-RED (right -X), matching Carrera Hybrid Lionspeed GP #24 photos 33137-33139."""
+    W, H, SS = 2040, 760, 2
     im = Image.new('L', (W * SS, H * SS), 0)
     d = ImageDraw.Draw(im)
 
     def zy(z, y):
-        return ((z + 1.92) * 1000.0, (0.90 - y) * 1000.0)
+        return ((z + 1.98) * 1000.0, (0.92 - y) * 1000.0)
 
-    # 1. PRIMARY TOP SWEEPING MANE ARCH (bold sweeping flame arch over rear haunch & behind rear wheel!)
-    top_arch = [
-        zy(-0.58, 0.728), zy(-0.73, 0.795), zy(-0.90, 0.842), zy(-0.96, 0.876),
-        zy(-1.02, 0.844), zy(-1.18, 0.862), zy(-1.40, 0.850), zy(-1.59, 0.802),
-        zy(-1.74, 0.708), zy(-1.84, 0.580), zy(-1.89, 0.430), zy(-1.90, 0.295),
-        zy(-1.81, 0.305), zy(-1.78, 0.452), zy(-1.70, 0.605), zy(-1.55, 0.718),
-        zy(-1.36, 0.782), zy(-1.14, 0.794), zy(-0.94, 0.778), zy(-0.74, 0.748),
-        zy(-0.61, 0.688),
+    # 1. SLEEK UPPER HAUNCH FLAME-WAVE CREST + C-CURL (slim dynamic ribbons so rear fender paint shows cleanly in top-down 33137!)
+    # Main upper crest flame sweeping gracefully along outer rear haunch over wheel arch and curving down tail
+    upper_crest = [
+        zy(-0.66, 0.720), zy(-0.84, 0.772), zy(-1.04, 0.812), zy(-1.28, 0.822),
+        zy(-1.52, 0.796), zy(-1.72, 0.722), zy(-1.86, 0.618), zy(-1.95, 0.495),
     ]
-    _poly_smooth(d, top_arch, 255, ss=SS, closed=True)
+    _ribbon(d, upper_crest, [22, 34, 38, 36, 32, 30, 24, 12], 255, ss=SS)
 
-    # 2. ICONIC THICK CURLED CHEEK / MANE SPIRAL directly behind side intake
-    spiral_spine = [
-        zy(-0.63, 0.710), zy(-0.76, 0.754), zy(-0.89, 0.740), zy(-0.97, 0.678),
-        zy(-0.93, 0.604), zy(-0.83, 0.580), zy(-0.74, 0.608), zy(-0.73, 0.654),
-        zy(-0.79, 0.672), zy(-0.84, 0.646),
+    # Iconic top-down hooked C-wave swirl directly over the rear haunch shoulder (33137.jpg landmark!)
+    haunch_hook = [
+        zy(-0.88, 0.805), zy(-1.02, 0.858), zy(-1.18, 0.862), zy(-1.26, 0.824),
+        zy(-1.17, 0.792), zy(-1.06, 0.806),
     ]
-    _ribbon(d, spiral_spine, [64, 74, 70, 60, 54, 48, 44, 40, 36, 32], 255, ss=SS, cap_end=True)
+    _ribbon(d, haunch_hook, [24, 30, 28, 22, 18, 12], 255, ss=SS, cap_end=True)
 
-    # 3. SECOND BOLD SWEEPING MANE RIBBON arching cleanly over rear wheel arch & curving down behind tire
-    arch2 = [
-        zy(-0.94, 0.708), zy(-1.10, 0.754), zy(-1.29, 0.758), zy(-1.48, 0.718),
-        zy(-1.64, 0.618), zy(-1.74, 0.482), zy(-1.76, 0.332), zy(-1.74, 0.222),
+    # Second crisp upper-haunch flame spike tapering cleanly back behind the C-hook (visible in 33137 top-down!)
+    haunch_spike2 = [
+        zy(-1.24, 0.848), zy(-1.46, 0.845), zy(-1.66, 0.805), zy(-1.82, 0.730), zy(-1.92, 0.640),
     ]
-    _ribbon(d, arch2, [34, 52, 56, 54, 52, 50, 46, 38], 255, ss=SS)
+    _ribbon(d, haunch_spike2, [18, 28, 26, 20, 10], 255, ss=SS)
 
-    # 4. THIRD INNER WHEEL-ARCH FLAME RIBBON hugging rear half of wheel arch behind tire
-    arch3 = [
-        zy(-1.02, 0.654), zy(-1.16, 0.704), zy(-1.33, 0.704), zy(-1.48, 0.654),
-        zy(-1.59, 0.554), zy(-1.64, 0.422), zy(-1.64, 0.292), zy(-1.61, 0.212),
+    # 2. CURLED CHEEK / MANE SPIRAL directly behind side intake
+    curl_spine = [
+        zy(-0.68, 0.695), zy(-0.81, 0.742), zy(-0.95, 0.726), zy(-1.02, 0.664),
+        zy(-0.97, 0.598), zy(-0.87, 0.580), zy(-0.80, 0.608), zy(-0.81, 0.650),
+        zy(-0.86, 0.662),
     ]
-    _ribbon(d, arch3, [22, 30, 34, 36, 38, 38, 36, 30], 255, ss=SS)
+    _ribbon(d, curl_spine, [38, 46, 44, 38, 34, 30, 26, 22, 18], 255, ss=SS, cap_end=True)
 
-    # 5. FOUR BOLD RADIATING DIAGONAL MANE BARS fanning ahead of rear wheel arch into the black lower rocker
-    bars = [
-        ([zy(-1.00, 0.604), zy(-0.88, 0.544), zy(-0.75, 0.484)], [38, 40, 28]),
-        ([zy(-0.93, 0.516), zy(-0.80, 0.452), zy(-0.67, 0.388)], [46, 48, 34]),
-        ([zy(-0.87, 0.422), zy(-0.74, 0.354), zy(-0.62, 0.292)], [50, 52, 36]),
+    # 3. FOUR RAZOR-SHARP TAPERING WHEEL-ARCH FLAME TONGUES arching over rear wheel & sweeping diagonally behind rear tire!
+    flame_ribbons = [
+        # Outer sweeping flame over rear wheel arch & tail corner
+        ([zy(-1.02, 0.715), zy(-1.20, 0.760), zy(-1.42, 0.752), zy(-1.61, 0.688),
+          zy(-1.76, 0.578), zy(-1.87, 0.455), zy(-1.95, 0.355)],
+         [20, 36, 40, 38, 36, 30, 14]),
+        # Mid wheel-arch flame hugging curve behind rear tire
+        ([zy(-1.12, 0.665), zy(-1.30, 0.700), zy(-1.49, 0.678), zy(-1.64, 0.592),
+          zy(-1.76, 0.468), zy(-1.86, 0.352), zy(-1.94, 0.262)],
+         [16, 28, 30, 32, 32, 26, 12]),
+        # Lower rear corner diagonal flame stripe behind rear wheel (matches 33138/33139 rear corner!)
+        ([zy(-1.56, 0.525), zy(-1.68, 0.415), zy(-1.80, 0.312), zy(-1.93, 0.228)],
+         [22, 30, 26, 12]),
+        # Lowest tail flame accent behind rear wheel
+        ([zy(-1.60, 0.390), zy(-1.72, 0.295), zy(-1.86, 0.215)],
+         [18, 22, 10]),
     ]
-    for sp, ws in bars:
+    for sp, ws in flame_ribbons:
         _ribbon(d, sp, ws, 255, ss=SS)
 
-    # Lowest bold black sweep connecting front base of rear wheel arch seamlessly into black lower door rocker
-    foot_poly = [
-        zy(-0.83, 0.340), zy(-0.76, 0.270), zy(-0.69, 0.195), zy(-0.44, 0.195),
-        zy(-0.44, 0.298), zy(-0.59, 0.300), zy(-0.69, 0.326), zy(-0.78, 0.365),
+    # 4. THREE SLEEK RADIATING FORWARD MANE BARS fanning ahead of rear wheel arch (slim, zero sill blobs!)
+    fwd_bars = [
+        ([zy(-0.98, 0.605), zy(-0.85, 0.542), zy(-0.73, 0.482)], [28, 32, 18]),
+        ([zy(-0.92, 0.512), zy(-0.79, 0.445), zy(-0.66, 0.382)], [34, 38, 22]),
+        ([zy(-0.86, 0.412), zy(-0.75, 0.348), zy(-0.65, 0.298)], [34, 36, 18]),
     ]
-    _poly_smooth(d, foot_poly, 255, ss=SS, closed=True)
+    for sp, ws in fwd_bars:
+        _ribbon(d, sp, ws, 255, ss=SS)
 
-    # 6. ICONIC GEOMETRIC LION HEAD (straddling rear of door & dark side intake, clear of white door handle!)
+    # 5. SLEEK COMPACT PREDATOR LION HEAD (tucked cleanly against dark carbon side intake, clear of door handle!)
+    # Matches 33139.jpg & 33138.jpg: bold sweeping black/white silhouette with crisp geometric eye & cheek A-notch
     head_pts = [
-        zy(-0.70, 0.688),  # crown top into intake
-        zy(-0.58, 0.712),  # brow peak
-        zy(-0.47, 0.678),  # upper forehead (cleanly behind door handle!)
-        zy(-0.38, 0.588),  # nose bridge
-        zy(-0.30, 0.502),  # snout top corner
-        zy(-0.22, 0.470),  # geometric square-cut lion nose top
-        zy(-0.20, 0.432),  # blunt nose front face
-        zy(-0.25, 0.398),  # upper lip tuck
-        zy(-0.29, 0.384),  # mouth indent
-        zy(-0.31, 0.348),  # jaw front corner
-        zy(-0.43, 0.324),  # massive rounded lower jaw bottom
-        zy(-0.58, 0.336),  # jaw rear bottom
-        zy(-0.68, 0.402),  # jaw rear (meets intake bottom)
-        zy(-0.71, 0.538),  # back cheek (inside intake)
+        zy(-0.69, 0.672),  # crown rear meeting top of intake
+        zy(-0.56, 0.696),  # bold arched brow crest
+        zy(-0.43, 0.664),  # sleek curved forehead (sits right under/behind door handle)
+        zy(-0.32, 0.586),  # nose bridge angle
+        zy(-0.22, 0.506),  # upper snout ridge
+        zy(-0.16, 0.464),  # sharp lion nose top
+        zy(-0.15, 0.422),  # blunt angled lion nose front
+        zy(-0.20, 0.388),  # upper lip tuck
+        zy(-0.25, 0.374),  # mouth indent
+        zy(-0.27, 0.342),  # sharp chin front
+        zy(-0.40, 0.322),  # powerful curved lower jaw
+        zy(-0.56, 0.342),  # rear jaw angle
+        zy(-0.66, 0.412),  # cheek base meeting intake bottom
+        zy(-0.70, 0.545),  # back cheek merging with dark intake lip
     ]
-    # Fast O(1) separable Gaussian dilation for razor-clean round white separator channel (0.05s instead of 90s!)
     head_mask = Image.new('L', (W * SS, H * SS), 0)
     _poly_smooth(ImageDraw.Draw(head_mask), head_pts, 255, ss=SS, closed=True)
     halo_mask = head_mask.filter(ImageFilter.GaussianBlur(radius=16 * SS)).point(lambda v: 255 if v > 12 else 0)
     im.paste(0, (0, 0), halo_mask)
     im.paste(255, (0, 0), head_mask)
 
-    # Fierce sleek stylized WHITE EYE CUTOUT cleanly behind/above door handle
-    eye_white = [
-        zy(-0.535, 0.618), zy(-0.480, 0.638), zy(-0.422, 0.612),
-        zy(-0.412, 0.590), zy(-0.464, 0.586), zy(-0.516, 0.600),
+    # Crisp sleek forward-angled EYE SLIT positioned BELOW door handle (y ~ 0.54..0.58)
+    eye_slit = [
+        zy(-0.495, 0.565), zy(-0.435, 0.584), zy(-0.365, 0.556),
+        zy(-0.352, 0.540), zy(-0.412, 0.546), zy(-0.475, 0.552),
     ]
-    _poly_smooth(d, eye_white, 0, ss=SS, closed=True)
-    eye_pupil = [
-        zy(-0.500, 0.612), zy(-0.466, 0.620), zy(-0.436, 0.606), zy(-0.470, 0.598),
+    _poly_smooth(d, eye_slit, 0, ss=SS, closed=True)
+
+    # Razor-thin aerodynamic brow line above eye
+    _ribbon(d, [zy(-0.540, 0.618), zy(-0.470, 0.632), zy(-0.400, 0.608)], [5, 8, 4], 0, ss=SS)
+
+    # Iconic compact stylized 'A' / chevron cheek cutout visible on Carrera Hybrid side lion (33139.jpg!)
+    cheek_a = [
+        zy(-0.515, 0.455), zy(-0.460, 0.502), zy(-0.402, 0.455),
+        zy(-0.428, 0.452), zy(-0.460, 0.478), zy(-0.490, 0.452),
     ]
-    _poly_smooth(d, eye_pupil, 255, ss=SS, closed=True)
-
-    # Crisp brow slash & subtle compact cheek notch matching reference close-up
-    _ribbon(d, [zy(-0.585, 0.654), zy(-0.518, 0.670), zy(-0.452, 0.656)], [7, 11, 6], 0, ss=SS)
-    _ribbon(d, [zy(-0.565, 0.534), zy(-0.495, 0.520), zy(-0.440, 0.528)], [13, 11, 5], 0, ss=SS)
-
-    # Graceful white swallow flying along the top mane arch
-    _swallow(d, *zy(-1.26, 0.832), scale=28, angle_deg=175, fill=0, ss=SS)
+    _poly_smooth(d, cheek_a, 0, ss=SS, closed=True)
+    # Crisp slender jaw contour cut
+    _ribbon(d, [zy(-0.525, 0.398), zy(-0.425, 0.384), zy(-0.335, 0.394)], [6, 8, 4], 0, ss=SS)
 
     return np.asarray(im.resize((W, H), Image.LANCZOS))
 
 
 def loewe_dach():
-    """Dedicated Roof RGB plate (1260 x 1120, 1 px = 1 mm, 2x SS) matching Carrera Hybrid top-down photo:
+    """Dedicated Roof RGB plate (1260 x 1120, 1 px = 1 mm, 2x SS) matching Carrera Hybrid top-down photo (33137.jpg):
     u = (0.34 - z)*1000 in [0, 1260] (left=+Z front, right=-Z rear)
     v = (x0 + 0.56)*1000 in [0, 1120] (top=-X passenger side, bottom=+X driver side)."""
     W, H, SS = 1260, 1120, 2
     WHITE = (244, 245, 248)
-    BLACK = (8, 9, 12)
-    GREY_SW = (190, 192, 198)
+    BLACK = (9, 10, 13)
+    GREY_SW = (186, 188, 194)
     RED = (218, 22, 24)
 
     im = Image.new('RGB', (W * SS, H * SS), WHITE)
@@ -375,31 +386,31 @@ def loewe_dach():
 
     # 1. Scattered light-grey swallows on white front-left roof (cleanly clear of lion head!)
     grey_swallows = [
-        (210, 245, 42, -10),
-        (230, 385, 44, -6),
-        (285, 480, 46, -14),
-        (225, 600, 46, -8),
-        (235, 755, 50, -5),
-        (365, 665, 40, -12),
-        (380, 825, 46, -8),
-        (495, 795, 54, -10),
-        (560, 935, 30, -4),
-        (715, 975, 40, -16),
+        (215, 250, 40, -10),
+        (235, 388, 42, -6),
+        (292, 485, 44, -14),
+        (230, 605, 44, -8),
+        (240, 758, 48, -5),
+        (368, 670, 38, -12),
+        (385, 828, 44, -8),
+        (500, 798, 50, -10),
+        (565, 935, 30, -4),
+        (718, 975, 38, -16),
     ]
     for cx, cy, sc, ang in grey_swallows:
         _swallow(d, cx, cy, sc, ang, GREY_SW, ss=SS)
 
-    # 2. Six bold alternating black / white sweeping mane rays terminating sharply at u = 1015
-    ray1 = [(645, 295), (825, 230), (1035, 165), (1035, 268), (835, 342), (675, 390)]
+    # 2. Six bold alternating black / white sweeping mane rays terminating sharply at u = 1012
+    ray1 = [(645, 290), (825, 224), (1032, 160), (1032, 264), (835, 336), (675, 384)]
     _poly_smooth(d, ray1, BLACK, ss=SS, closed=True)
-    _ribbon(d, [(675, 435), (845, 368), (1035, 315)], [72, 82, 92], BLACK, ss=SS)
-    _ribbon(d, [(715, 528), (870, 472), (1035, 442)], [64, 72, 76], BLACK, ss=SS)
-    _ribbon(d, [(760, 622), (890, 588), (1035, 562)], [60, 66, 70], BLACK, ss=SS)
-    _ribbon(d, [(805, 720), (910, 682), (975, 700), (1035, 692)], [54, 62, 66, 70], BLACK, ss=SS)
-    _ribbon(d, [(825, 825), (915, 795), (980, 818), (1035, 812)], [54, 60, 64, 66], BLACK, ss=SS)
-    _ribbon(d, [(845, 918), (930, 895), (1035, 912)], [38, 44, 48], BLACK, ss=SS)
+    _ribbon(d, [(675, 430), (845, 364), (1032, 312)], [70, 80, 88], BLACK, ss=SS)
+    _ribbon(d, [(715, 524), (870, 468), (1032, 438)], [62, 70, 74], BLACK, ss=SS)
+    _ribbon(d, [(760, 620), (890, 586), (1032, 560)], [58, 64, 68], BLACK, ss=SS)
+    _ribbon(d, [(805, 718), (910, 680), (975, 698), (1032, 690)], [52, 60, 64, 68], BLACK, ss=SS)
+    _ribbon(d, [(825, 822), (915, 794), (980, 816), (1032, 810)], [52, 58, 62, 64], BLACK, ss=SS)
+    _ribbon(d, [(845, 916), (930, 894), (1032, 910)], [36, 42, 46], BLACK, ss=SS)
 
-    # 3. Huge bold jet-black roof lion head + iconic calligraphic cheek spiral (fast O(1) Gaussian halo!)
+    # 3. Huge bold jet-black roof lion head + iconic calligraphic cheek spiral
     head_roof = [
         (252, 292), (278, 236), (318, 212), (432, 180), (560, 236),
         (652, 322), (666, 392), (600, 438), (670, 522), (782, 608),
@@ -415,7 +426,7 @@ def loewe_dach():
     # Crisp subtle nose-bridge notch
     _poly_smooth(d, [(282, 224), (315, 240), (305, 206)], WHITE, ss=SS, closed=True)
     # Iconic white swallow cutout on upper forehead
-    _swallow(d, 468, 305, 62, -16, WHITE, ss=SS)
+    _swallow(d, 468, 305, 60, -16, WHITE, ss=SS)
     # Sleek white almond eye cutout with tilted black inner pupil
     eye_w = [(412, 452), (472, 470), (542, 538), (562, 592), (502, 574), (440, 514)]
     _poly_smooth(d, eye_w, WHITE, ss=SS, closed=True)
@@ -432,26 +443,38 @@ def loewe_dach():
     _ribbon(d, outer_groove, [14, 24, 30, 28, 22], WHITE, ss=SS)
 
     # Crisp white negative-space swallows flying across cheek & mane rays
-    for cx, cy, sc, ang in ((692, 412, 42, -20), (625, 575, 32, -16), (578, 695, 28, -12),
-                            (890, 470, 42, -14), (825, 632, 30, -10), (952, 745, 40, -14)):
+    for cx, cy, sc, ang in ((692, 412, 40, -20), (625, 575, 30, -16), (578, 695, 26, -12),
+                            (890, 470, 40, -14), (825, 632, 28, -10), (952, 745, 38, -14)):
         _swallow(d, cx, cy, sc, ang, WHITE, ss=SS)
 
     # 4. Razor-sharp straight transverse mane cutoff ahead of REMUS
-    d.rectangle([1015 * SS, 0, W * SS, H * SS], fill=WHITE)
+    d.rectangle([1012 * SS, 0, W * SS, H * SS], fill=WHITE)
 
-    # 5. LIFE CAPITAL GROUP across front white roof (upright when viewed from front!)
-    f_lcg = _font(['C:/Windows/Fonts/arialbd.ttf', 'C:/Windows/Fonts/bahnschrift.ttf'], int(54 * SS))
-    txt_im = Image.new('RGBA', (int(900 * SS), int(145 * SS)), (0, 0, 0, 0))
+    # 5. LIFE CAPITAL GROUP across front white roof with bold mountain-peak 'A' (33137.jpg, tight crisp kerning!)
+    f_lcg = _font(['C:/Windows/Fonts/arialbd.ttf', 'C:/Windows/Fonts/bahnschrift.ttf'], int(58 * SS))
+    txt_im = Image.new('RGBA', (int(940 * SS), int(146 * SS)), (0, 0, 0, 0))
     td = ImageDraw.Draw(txt_im)
-    s_pre, s_mid, s_all = 'LIFE   ', 'CAPITAL', 'LIFE   CAPITAL   GROUP'
-    x0 = int(42 * SS)
-    mx = x0 + (f_lcg.getbbox(s_pre)[2] + f_lcg.getbbox(s_pre + s_mid)[2]) // 2
-    my = int(76 * SS)
-    td.polygon([(mx - 74 * SS, my + 28 * SS), (mx - 6 * SS, my - 46 * SS), (mx + 62 * SS, my + 28 * SS),
-                (mx + 34 * SS, my + 28 * SS), (mx - 6 * SS, my - 16 * SS), (mx - 46 * SS, my + 28 * SS)], fill=(58, 62, 68, 255))
-    td.text((x0, int(42 * SS)), s_all, font=f_lcg, fill=(22, 24, 28, 255))
+    ink = (14, 16, 20, 255)
+    p1 = 'LIFE  CAPIT'
+    p2 = 'L  GROUP'
+    x0 = int(38 * SS)
+    y_txt = int(42 * SS)
+    td.text((x0, y_txt), p1, font=f_lcg, fill=ink)
+    x_a = x0 + f_lcg.getbbox(p1)[2] + int(2 * SS)
+    aw = int(64 * SS)
+    ah = int(68 * SS)
+    yb = y_txt + int(48 * SS)
+    yt = yb - ah
+    td.polygon([
+        (x_a, yb), (x_a + aw // 2, yt), (x_a + aw, yb),
+        (x_a + aw - int(16 * SS), yb), (x_a + aw // 2, yt + int(24 * SS)), (x_a + int(16 * SS), yb),
+    ], fill=ink)
+    td.polygon([
+        (x_a + int(22 * SS), yb), (x_a + aw // 2, yb - int(22 * SS)), (x_a + aw - int(22 * SS), yb),
+    ], fill=(64, 68, 76, 255))
+    td.text((x_a + aw + int(1 * SS), y_txt), p2, font=f_lcg, fill=ink)
     rot_lcg = txt_im.rotate(-90, expand=True)
-    im.paste(rot_lcg, (int(46 * SS), int(110 * SS)), rot_lcg)
+    im.paste(rot_lcg, (int(42 * SS), int(92 * SS)), rot_lcg)
 
     # 6. REMUS rear roof strip (upright when viewed from rear!)
     f_rem = _font(['C:/Windows/Fonts/arialbi.ttf', 'C:/Windows/Fonts/arialbd.ttf'], int(86 * SS))
@@ -472,28 +495,33 @@ def loewe_dach():
 
 
 def _build_number_plate(w_mm=340, h_mm=260):
-    """Crisp RAVENOL / 24 / DEKRA yellow-bordered racing number plate RGBA (1 px = 1 mm, 2x SS)."""
+    """Authentic Nuerburgring 24h RAVENOL (yellow/black) / 24 (white/black) / 24h DEKRA (green/white) plate (1 px = 1 mm, 2x SS)."""
     SS = 2
-    W, H = w_mm * SS, h_mm * SS
+    W, H = 340 * SS, 260 * SS
     im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
-    # Racing yellow outer border with slight chamfered rounded corners
-    d.rounded_rectangle([0, 0, W - 1, H - 1], radius=14 * SS, fill=(246, 212, 22, 255))
-    # Top RAVENOL deep navy-blue header bar (also supplies rich deep-blue texels for selftest v1.7.102!)
-    d.rectangle([12 * SS, 12 * SS, W - 12 * SS, int(68 * SS)], fill=(14, 48, 156, 255))
-    f_rav = _font(['C:/Windows/Fonts/arialbd.ttf'], int(38 * SS))
+    # Racing yellow outer border matching Carrera Hybrid photos 33137-33141
+    d.rounded_rectangle([0, 0, W - 1, H - 1], radius=12 * SS, fill=(248, 214, 18, 255), outline=(24, 24, 26, 255), width=2 * SS)
+    # Top RAVENOL bright yellow header with crisp black lettering
+    d.rectangle([10 * SS, 10 * SS, W - 10 * SS, int(68 * SS)], fill=(248, 214, 18, 255))
+    f_rav = _font(['C:/Windows/Fonts/arialbi.ttf', 'C:/Windows/Fonts/arialbd.ttf'], int(40 * SS))
     bb = f_rav.getbbox('RAVENOL')
-    d.text(((W - (bb[2] - bb[0])) // 2 - bb[0], int(20 * SS) - bb[1]), 'RAVENOL', font=f_rav, fill=(248, 220, 38, 255))
+    d.text(((W - (bb[2] - bb[0])) // 2 - bb[0], int(38 * SS) - (bb[3] + bb[1]) // 2), 'RAVENOL', font=f_rav, fill=(14, 15, 18, 255))
+    # Thin horizontal separator bar
+    d.rectangle([10 * SS, int(68 * SS), W - 10 * SS, int(73 * SS)], fill=(18, 20, 24, 255))
     # Middle white box with huge bold '24'
-    d.rectangle([12 * SS, int(72 * SS), W - 12 * SS, int(192 * SS)], fill=(246, 247, 250, 255))
+    d.rectangle([10 * SS, int(73 * SS), W - 10 * SS, int(192 * SS)], fill=(246, 247, 250, 255))
     f_num = _font(['C:/Windows/Fonts/impact.ttf', 'C:/Windows/Fonts/arialbd.ttf'], int(112 * SS))
     bb2 = f_num.getbbox('24')
     d.text(((W - (bb2[2] - bb2[0])) // 2 - bb2[0], int(132 * SS) - (bb2[3] + bb2[1]) // 2), '24', font=f_num, fill=(14, 15, 18, 255))
-    # Bottom DEKRA green bar
-    d.rectangle([12 * SS, int(196 * SS), W - 12 * SS, H - 12 * SS], fill=(18, 146, 62, 255))
-    f_dek = _font(['C:/Windows/Fonts/arialbd.ttf'], int(38 * SS))
+    # Bottom DEKRA green bar with '24h' badge on left + bold white 'DEKRA'
+    d.rectangle([10 * SS, int(192 * SS), W - 10 * SS, H - 10 * SS], fill=(16, 140, 58, 255))
+    f_24h = _font(['C:/Windows/Fonts/arialbd.ttf'], int(24 * SS))
+    d.rectangle([18 * SS, int(202 * SS), int(84 * SS), H - 18 * SS], outline=(244, 246, 248, 255), width=2 * SS)
+    d.text((int(25 * SS), int(207 * SS)), '24h', font=f_24h, fill=(246, 248, 250, 255))
+    f_dek = _font(['C:/Windows/Fonts/arialbd.ttf'], int(42 * SS))
     bb3 = f_dek.getbbox('DEKRA')
-    d.text(((W - (bb3[2] - bb3[0])) // 2 - bb3[0], int(223 * SS) - (bb3[3] + bb3[1]) // 2), 'DEKRA', font=f_dek, fill=(246, 248, 250, 255))
+    d.text((int(96 * SS) - bb3[0], int(221 * SS) - (bb3[3] + bb3[1]) // 2), 'DEKRA', font=f_dek, fill=(246, 248, 250, 255))
     return np.asarray(im.resize((w_mm, h_mm), Image.LANCZOS))
 
 
@@ -565,38 +593,68 @@ def _build_air_asset(w_mm=380, h_mm=124):
     return np.asarray(im.resize((w_mm, h_mm), Image.LANCZOS))
 
 
-def _build_rocker_logos(w_mm=560, h_mm=48):
-    """Crisp white 'RIEDEL  SONIC  BILLING  CASEX' micro-logos centered cleanly on flat black lower door rocker."""
+def _build_rocker_logos(w_mm=560, h_mm=52):
+    """Crisp bright-white 'RIEDEL  SONIC  BILLING  CASEX' micro-logos on black (left) or orange-red (right) rocker."""
     SS = 2
     W, H = w_mm * SS, h_mm * SS
     im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
-    f = _font(['C:/Windows/Fonts/arialbd.ttf'], int(25 * SS))
-    f_sm = _font(['C:/Windows/Fonts/arialbd.ttf'], int(16 * SS))
-    wh = (242, 244, 248, 255)
-    d.text((int(14 * SS), int(10 * SS)), 'RIEDEL', font=f, fill=wh)
-    d.text((int(154 * SS), int(10 * SS)), 'SONIC', font=f, fill=wh)
-    d.rectangle([int(284 * SS), int(12 * SS), int(370 * SS), int(36 * SS)], outline=wh, width=2 * SS)
-    d.text((int(293 * SS), int(15 * SS)), 'BILLING', font=f_sm, fill=wh)
-    d.text((int(400 * SS), int(10 * SS)), 'CASEX', font=f, fill=wh)
+    f = _font(['C:/Windows/Fonts/arialbd.ttf'], int(28 * SS))
+    f_sm = _font(['C:/Windows/Fonts/arialbd.ttf'], int(18 * SS))
+    wh = (252, 252, 255, 255)
+    d.text((int(12 * SS), int(10 * SS)), 'RIEDEL', font=f, fill=wh)
+    d.text((int(156 * SS), int(10 * SS)), 'SONIC', font=f, fill=wh)
+    d.rectangle([int(284 * SS), int(12 * SS), int(374 * SS), int(39 * SS)], outline=wh, width=2 * SS)
+    d.text((int(293 * SS), int(16 * SS)), 'BILLING', font=f_sm, fill=wh)
+    d.text((int(398 * SS), int(10 * SS)), 'CASEX', font=f, fill=wh)
     return np.asarray(im.resize((w_mm, h_mm), Image.LANCZOS))
 
 
-def _build_falken(w_mm=310, h_mm=56):
-    """Crisp bold deep-blue FALKEN badge with crisp white outline (1 px = 1 mm, 2x SS)."""
+def _build_carlisle_hood(w_mm=320, h_mm=132):
+    """Stacked 2-line 'Carlisle / MANAGEMENT' hood decal matching Carrera Hybrid photos 33137 & 33141."""
     SS = 2
     W, H = w_mm * SS, h_mm * SS
     im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
-    f = _font(['C:/Windows/Fonts/arialbi.ttf', 'C:/Windows/Fonts/impact.ttf'], int(44 * SS))
+    f1 = _font(['C:/Windows/Fonts/georgiab.ttf', 'C:/Windows/Fonts/arialbd.ttf'], int(70 * SS))
+    f2 = _font(['C:/Windows/Fonts/arialbd.ttf'], int(32 * SS))
+    col = (14, 15, 18, 255)
+    bb1 = f1.getbbox('Carlisle')
+    d.text(((W - (bb1[2] - bb1[0])) // 2 - bb1[0], int(6 * SS)), 'Carlisle', font=f1, fill=col)
+    bb2 = f2.getbbox('MANAGEMENT')
+    d.text(((W - (bb2[2] - bb2[0])) // 2 - bb2[0], int(86 * SS)), 'MANAGEMENT', font=f2, fill=col)
+    return np.asarray(im.resize((w_mm, h_mm), Image.LANCZOS))
+
+
+def _build_lionspeed_hood(w_mm=490, h_mm=132):
+    """Crisp 2-line italic white-outlined 'LIONSPEED / GP' for the orange side of the hood diagonal (33137 & 33141)."""
+    SS = 2
+    W, H = w_mm * SS, h_mm * SS
+    im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    f1 = _font(['C:/Windows/Fonts/arialbi.ttf', 'C:/Windows/Fonts/impact.ttf'], int(58 * SS))
+    f2 = _font(['C:/Windows/Fonts/arialbi.ttf', 'C:/Windows/Fonts/impact.ttf'], int(52 * SS))
+    wh = (250, 251, 254, 255)
+    og = (228, 39, 5, 255)
+    for txt, fnt, ty in (('LIONSPEED', f1, int(8 * SS)), ('GP', f2, int(68 * SS))):
+        bb = fnt.getbbox(txt)
+        tx = (W - (bb[2] - bb[0])) // 2 - bb[0]
+        d.text((tx, ty), txt, font=fnt, fill=og, stroke_width=int(4.0 * SS), stroke_fill=wh)
+    return np.asarray(im.resize((w_mm, h_mm), Image.LANCZOS))
+
+
+def _build_falken(w_mm=360, h_mm=68, color=(12, 48, 168)):
+    """Crisp bold solid FALKEN badge (deep royal blue on white right fender; jet black on orange left fender)."""
+    SS = 2
+    W, H = w_mm * SS, h_mm * SS
+    im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    f = _font(['C:/Windows/Fonts/arialbi.ttf', 'C:/Windows/Fonts/impact.ttf'], int(54 * SS))
     txt = 'FALKEN'
     bb = f.getbbox(txt)
     tx = (W - (bb[2] - bb[0])) // 2 - bb[0]
     ty = (H - (bb[3] - bb[1])) // 2 - bb[1]
-    for dx in (-3 * SS, 0, 3 * SS):
-        for dy in (-3 * SS, 0, 3 * SS):
-            d.text((tx + dx, ty + dy), txt, font=f, fill=(244, 246, 250, 255))
-    d.text((tx, ty), txt, font=f, fill=(14, 48, 156, 255))
+    d.text((tx, ty), txt, font=f, fill=(*color, 255))
     return np.asarray(im.resize((w_mm, h_mm), Image.LANCZOS))
 
 
@@ -724,25 +782,25 @@ def _loewe_assets():
             'side_lion': loewe_seite(),
             'roof': loewe_dach(),
             'plate_door': _build_number_plate(340, 260),
-            'plate_hood': _build_number_plate(290, 225),
+            'plate_hood': _build_number_plate(255, 200),
             'hr_front': _build_hr_plate(390, 72),
             'hr_rear': _build_hr_plate(460, 104),
             'carlisle': _build_carlisle(540, 78),
-            'carlisle_hood': _build_carlisle(400, 62),
-            'air_asset': _build_air_asset(380, 124),
-            'rocker': _build_rocker_logos(560, 48),
-            'falken': _build_falken(300, 56),
+            'carlisle_hood': _build_carlisle_hood(320, 132),
+            'air_asset': _build_air_asset(345, 114),
+            'rocker': _build_rocker_logos(560, 52),
+            'falken_blue': _build_falken(360, 68, color=(12, 48, 168)),
+            'falken_black': _build_falken(360, 68, color=(14, 15, 18)),
             'corner_orange': _build_corner_badges(200, 142, dark_text=False),
             'corner_white': _build_corner_badges(200, 142, dark_text=True),
             'nose_m': _build_nose_m(440, 300),
-            'louvers': _build_fender_louvers(200, 300),
-            'gt_badge': _build_gt_badge(120, 72),
+            'gt_badge': _build_gt_badge(136, 80),
             'drivers': _build_driver_strip(760, 34),
             'hood_sw': _build_hood_swallows(1000, 900),
-            'welcome': _build_text_rgba('WELCOME FUNDS', 26, ['C:/Windows/Fonts/arialbd.ttf'], (244, 246, 250, 255)),
+            'welcome_dark': _build_text_rgba('WELCOME FUNDS', 25, ['C:/Windows/Fonts/arialbd.ttf'], (22, 18, 18, 255)),
             'staloc_w': _build_text_rgba('STALOC', 28, ['C:/Windows/Fonts/arialbi.ttf'], (244, 246, 250, 255)),
             'predictive': _build_text_rgba('Predictive', 30, ['C:/Windows/Fonts/ariali.ttf', 'C:/Windows/Fonts/arialbd.ttf'], (244, 246, 250, 255)),
-            'lionspeed_r': _build_text_rgba('LIONSPEED GP', 36, ['C:/Windows/Fonts/arialbi.ttf'], (238, 48, 22, 255)),
+            'lionspeed_hood': _build_lionspeed_hood(490, 132),
         }
     return _LOEWE_CACHE
 
@@ -780,7 +838,11 @@ def _paint_front_grille_black(c, pos, nrm, is_shroud=None):
 
 
 def farbe_loewe(pos, nrm, part_id=None, is_shroud=None):
-    """Lionspeed GP #24 Porsche 992 GT3 R museum-grade livery matching all 5 reference photos."""
+    """Authentic asymmetric Lionspeed GP #24 Porsche 992 GT3 R livery matching all 5 Carrera Hybrid photos (33137-33141):
+    - LEFT (+X, driver): orange front fender (black FALKEN) + orange lower front door, white mid/rear door & rear haunch
+      with JET BLACK lion head & flame-mane ribbons, jet-black lower rocker, orange tail wrap.
+    - RIGHT (-X, passenger): white front fender (blue FALKEN) + white front/mid door, diagonal sweep into VIBRANT ORANGE-RED
+      lower rocker, rear door, C-pillar, rear fender & rear bumper with CRISP WHITE lion head & flame-mane ribbons."""
     A = _loewe_assets()
     x, y, z = pos[:, 0], pos[:, 1], pos[:, 2]
     x0 = x - 0.0055  # exact mesh centerline symmetry offset
@@ -790,26 +852,37 @@ def farbe_loewe(pos, nrm, part_id=None, is_shroud=None):
     c = np.empty((len(x), 3), dtype=np.float32)
     c[:] = GRAU
 
-    # ---- 1. VIVID ORANGE-RED FRONT & REAR SPLITS (smooth anti-aliased transitions) ----
-    # Front diagonal split: right bumper corner (-X) white, sweeps smoothly diagonally across nose under right headlight
-    # down into the top-right corner of the black carbon front grille shroud (~x0=-0.68) & up across hood to left A-pillar!
-    sd_front_diag = z - (1.44 - 0.96 * x0)
-    # Left front fender fully orange down to door seam z = 0.755
-    left_fender_full = (x0 > 0.56) & (z > 0.755)
-    # Left lower front door orange rectangle directly below #24 number plate (z in [0.35, 0.76], y < 0.44)
-    left_door_orange = (x0 > 0.56) & (z > 0.355) & (z <= 0.765) & (y < 0.442)
-    # Smooth anti-aliased front orange mask
+    # ---- 1. ASYMMETRIC ORANGE-RED / WHITE BASE LAYOUT (smooth anti-aliased transitions) ----
+    # Front diagonal split: right front bumper/headlight (-X) WHITE, sweeps straight across hood through central black
+    # hood vent (x0 ~ -0.15, z ~ 1.60) back to left A-pillar base (x0 ~ +0.52, z ~ 0.84)!
+    sd_front_diag = z - (1.42 - 1.12 * x0)
+    z_rock_front = 0.350
+    left_fender_full = (x0 > 0.54) & (z > 0.755)
+    left_door_orange = (x0 > 0.54) & (z > z_rock_front) & (z <= 0.765) & (y < 0.448)
     a_front = np.clip(sd_front_diag / 0.005 + 0.5, 0.0, 1.0)
-    # Restrict diagonal bleed onto roof/windshield A-pillar
-    a_front = np.where((z < 0.755) & (x0 <= 0.56), 0.0, a_front)
+    a_front = np.where((z < 0.755) & (x0 <= 0.54), 0.0, a_front)
+    a_front = np.where((x0 < -0.54) & (z < 2.02), 0.0, a_front)
     a_front = np.where(left_fender_full | left_door_orange, 1.0, a_front)
 
-    # Rear orange split: stays high over white rear fender haunch so black lion mane arch sits cleanly on white!
-    z_rear_cut = np.interp(y, [0.30, 0.50, 0.68, 0.80, 0.92, 1.08], [-1.92, -1.86, -1.75, -1.55, -1.26, -0.96])
-    a_rear = np.clip((z_rear_cut - z) / 0.005 + 0.5, 0.0, 1.0)
-    # Keep white roof panel ahead of z = -0.92 untouched
-    a_rear = np.where((y > 1.04) & (z > -0.93), 0.0, a_rear)
+    # Rear orange zone: ASYMMETRIC!
+    # - LEFT (+X): white rear haunch stays white back to tail corner (z_rear_L), where orange rear bumper wraps cleanly
+    z_rear_L = np.interp(y, [0.28, 0.50, 0.68, 0.78, 0.90, 1.06], [-1.95, -1.90, -1.78, -1.52, -1.24, -0.95])
+    # - RIGHT (-X): ONE smooth continuous diagonal sweep from bottom sill (z=+0.35 behind WELCOME FUNDS) smoothly up
+    #   cleanly behind AIR ASSET MANAGEMENT into Carlisle on upper door (z=-0.02 at y=0.78), covering the entire right
+    #   rear door, C-pillar behind/under quarter window, rear fender haunch, rear wheel arch & rear bumper (33138 & 33137)!
+    z_right_split = np.interp(
+        y,
+        [0.15, 0.29, 0.40, 0.52, 0.64, 0.78, 0.84, 0.92, 1.06],
+        [0.350, 0.340, 0.140, -0.015, -0.070, -0.025, -0.480, -0.560, -0.780],
+    )
+    a_rear_L = np.clip((z_rear_L - z) / 0.005 + 0.5, 0.0, 1.0)
+    a_rear_R = np.where(x0 < -0.45, np.clip((z_right_split - z) / 0.005 + 0.5, 0.0, 1.0), a_rear_L)
+    # Keep white roof panel (ax < 0.51, y > 1.04, z > -0.93) and right front-window cantrail cleanly white!
+    roof_keep = (y > 1.04) & (z > -0.93) & (ax < 0.51)
+    a_rear_R = np.where(roof_keep, 0.0, a_rear_R)
+    a_rear_L = np.where((y > 1.04) & (z > -0.93), 0.0, a_rear_L)
 
+    a_rear = np.where(x0 < 0.0, a_rear_R, a_rear_L)
     a_orange = np.maximum(a_front, a_rear)
     _blend(c, ORANGE, a_orange)
     is_white = a_orange < 0.35
@@ -838,18 +911,26 @@ def farbe_loewe(pos, nrm, part_id=None, is_shroud=None):
             idx_d = np.flatnonzero(dach)[ok]
             c[idx_d] = rgb_r
 
-    # ---- 4. SIDE TRIBAL LION HEAD & SWEEPING FLAME-MANE RIBBONS (BOTH +X AND -X FLANKS, FACING +Z) ----
+    # ---- 4. ASYMMETRIC SIDE TRIBAL LION HEAD & SWEEPING FLAME-MANE RIBBONS (BOTH FLANKS, FACING +Z) ----
+    # Arc-length Y wrapping over curved upper rear haunch shoulder prevents horizontal pancake stretch in top-down view!
     seite = (ax > 0.62) & (np.abs(nx) > 0.24)
-    # Include the full curved rear haunch shoulder AND recessed side air intake funnel (no |nx| drop-out!)
-    lion_zone = (ax > 0.62) & (z >= -1.92) & (z <= 0.05) & (y >= 0.18) & (y <= 0.89) & (a_rear < 0.5)
-    if np.any(lion_zone):
-        a_lion = _sample_alpha(A['side_lion'], (z[lion_zone] + 1.92) * 1000.0, (0.90 - y[lion_zone]) * 1000.0)
-        c[lion_zone] = c[lion_zone] * (1.0 - a_lion[:, None]) + SCHWARZ * a_lion[:, None]
-    # Ensure entire recessed side air intake funnel interior (faces +Z inside scoop) is deep jet-black with zero white slivers!
+    y_wrap = y + np.maximum(0.0, 0.88 - ax) * 0.42 * np.clip((y - 0.72) / 0.12, 0.0, 1.0)
+    lion_base = (ax > 0.62) & (z >= -1.97) & (z <= 0.04) & (y >= 0.17) & (y <= 0.88) & (y_wrap <= 0.91)
+    lion_L = lion_base & (x0 > 0.0) & ~((z < -1.52) & (y > 0.78) & (ax < 0.76))
+    if np.any(lion_L):
+        a_lion = _sample_alpha(A['side_lion'], (z[lion_L] + 1.98) * 1000.0, (0.92 - y_wrap[lion_L]) * 1000.0)
+        c[lion_L] = c[lion_L] * (1.0 - a_lion[:, None]) + SCHWARZ * a_lion[:, None]
+    lion_R = lion_base & (x0 < 0.0) & (a_orange > 0.45) & ~((z < -1.52) & (y > 0.78) & (ax < 0.76))
+    if np.any(lion_R):
+        a_lion = _sample_alpha(A['side_lion'], (z[lion_R] + 1.98) * 1000.0, (0.92 - y_wrap[lion_R]) * 1000.0)
+        c[lion_R] = c[lion_R] * (1.0 - a_lion[:, None]) + GRAU * a_lion[:, None]
+
+    # Recessed side air intake funnel interior stays JET BLACK on BOTH sides
     intake_funnel = (ax > 0.68) & (z >= -0.74) & (z <= -0.49) & (y >= 0.36) & (y <= 0.71) & (nz > 0.25)
     c[intake_funnel] = SCHWARZ
 
-    # ---- 5. BLACK PART #3: GLOSS BLACK SIDE MIRRORS, DOOR WINDOW FRAMES, B-PILLAR, A-PILLAR & QUARTER BEZEL ----
+    # ---- 5. GLOSS BLACK SIDE MIRRORS, DOOR WINDOW FRAMES, B-PILLAR, A-PILLAR & ROOF SEALS ----
+    # Note: rear quarter window louver is its own separate dark part — keep surrounding C-pillar cleanly painted!
     y_belt = np.interp(z, [-0.52, 0.35, 0.56, 0.62, 0.76], [0.815, 0.778, 0.770, 0.796, 0.805])
     if part_id is not None:
         is_door = (part_id == 0) | (part_id == 1)
@@ -860,15 +941,13 @@ def farbe_loewe(pos, nrm, part_id=None, is_shroud=None):
         door_trim = (z > -0.51) & (z < 0.58) & (y > y_belt) & (ax > 0.55)
     mirror_cap = (z > 0.20) & (z < 0.58) & (y > 0.745) & (y < 0.94) & (ax > 0.76)
     a_pillar = is_body & (z > 0.28) & (z < 0.94) & (y > 0.805) & (ax > 0.535) & (ax < 0.74)
-    # Keep windshield top & rear glass seals strictly inside ax < 0.48 so white C-pillar stays spotless!
     roof_seals = is_body & (ny > 0.55) & (ax < 0.48) & (((z >= 0.315) & (z <= 0.365) & (y > 1.11)) | ((z >= -0.94) & (z <= -0.905) & (y > 1.07)))
-    b_pillar = is_body & (z > -0.58) & (z < -0.45) & (y > 0.815) & (y < 1.095) & (ax > 0.55)
-    qtr_bezel = is_body & (z > -1.20) & (z < -0.48) & (y > 0.815) & (y < 0.868) & (ax > 0.62) & (ax < 0.78)
+    b_pillar = is_body & (z > -0.56) & (z < -0.46) & (y > 0.825) & (y < 1.090) & (ax > 0.55)
 
-    black_upper = door_trim | mirror_cap | a_pillar | roof_seals | b_pillar | qtr_bezel
+    black_upper = door_trim | mirror_cap | a_pillar | roof_seals | b_pillar
     c[black_upper] = SCHWARZ
 
-    # Tiny crisp white 'M' emblem on top of BOTH gloss-black mirror caps (uploaded_media_0 & 4)
+    # Tiny crisp white 'M' emblem on top of BOTH gloss-black mirror caps (33137.jpg & 33141.jpg)
     mirror_top = mirror_cap & (y > 0.865) & (ny > 0.35) & (ax > 0.85) & (ax < 0.97) & (z > 0.29) & (z < 0.42)
     if np.any(mirror_top):
         um = (ax[mirror_top] - 0.875) / 0.070 * 440.0
@@ -876,30 +955,25 @@ def farbe_loewe(pos, nrm, part_id=None, is_shroud=None):
         rgb_m, a_m = _sample_rgba(A['nose_m'], um, vm)
         c[mirror_top] = c[mirror_top] * (1.0 - a_m[:, None]) + np.array([244, 245, 248], dtype=np.float32) * a_m[:, None]
 
-    # ---- 6. BLACK PART #4: GLOSS BLACK LOWER SIDE ROCKER BAR ALONG WHITE DOOR ----
-    z_rock_front = 0.350 - (y - 0.20) * 0.22
-    rocker_bar = (ax > 0.72) & (y >= 0.165) & (y <= 0.296) & (z >= -0.62) & (z <= z_rock_front)
-    c[rocker_bar] = SCHWARZ
+    # ---- 6. ASYMMETRIC LOWER DOOR ROCKER BAR ----
+    # LEFT (+X): JET BLACK lower rocker bar (33139.jpg); RIGHT (-X): stays VIBRANT ORANGE-RED (33138.jpg)!
+    rocker_zone = (ax > 0.72) & (y >= 0.165) & (y <= 0.296) & (z >= -0.62) & (z <= z_rock_front)
+    rocker_left_black = rocker_zone & (x0 > 0.0)
+    c[rocker_left_black] = SCHWARZ
 
-    # ---- 7. BLACK PART #5: COMPACT SCULPTED BLACK FRONT FENDER TOP VENT LOUVERS (BOTH SIDES) ----
-    louver_zone = (ny > 0.58) & (y > 0.71) & (ax >= 0.64) & (ax <= 0.84) & (z >= 1.19) & (z <= 1.49)
-    if np.any(louver_zone):
-        rgb_l, a_l = _sample_rgba(A['louvers'], (ax[louver_zone] - 0.64) * 1000.0, (1.49 - z[louver_zone]) * 1000.0)
-        c[louver_zone] = c[louver_zone] * (1.0 - a_l[:, None]) + rgb_l * a_l[:, None]
-
-    # ---- 8. BLACK PART #6: EXACT 3D CARBON-BLACK FRONT LOWER GRILLE SHROUD (ARCH + CHEEKS + STRUTS + CHIN) & REAR APRON ----
+    # ---- 7. EXACT 3D CARBON-BLACK FRONT LOWER GRILLE SHROUD (ARCH + CHEEKS + STRUTS + CHIN) & REAR APRON ----
     front_grille_bk = _paint_front_grille_black(c, pos, nrm, is_shroud=is_shroud)
     hood_duct = (z > 1.46) & (z < 1.86) & (ax < 0.23) & (y < 0.66) & (ny < 0.58)
     c[hood_duct] = SCHWARZ
     front_black = front_grille_bk | hood_duct
 
-    # Rear lower bumper apron / exhaust fascia / side corner vents (smooth anti-aliased horizontal cut, uploaded_media_1!)
+    # Rear lower bumper apron / exhaust fascia / side corner vents (smooth anti-aliased horizontal cut, 33140.jpg!)
     y_rear_apron = np.interp(ax, [0.0, 0.62, 0.70, 1.0], [0.484, 0.484, 0.500, 0.500])
     a_rear_bk = np.where(z < -1.74, np.clip((y_rear_apron - y) / 0.005 + 0.5, 0.0, 1.0), 0.0)
     _blend(c, SCHWARZ, a_rear_bk)
     rear_black = a_rear_bk > 0.4
 
-    # ---- 9. CRISP AUTHENTIC LIONSPEED GP #24 DECALS (UN-MIRRORED ON BOTH SIDES!) ----
+    # ---- 8. CRISP AUTHENTIC LIONSPEED GP #24 DECALS (UN-MIRRORED ON BOTH SIDES!) ----
     def paste_side(plate, zc, yc, mask_extra=None, flip_right=True):
         H_p, W_p = plate.shape[:2]
         m = seite if mask_extra is None else (seite & mask_extra)
@@ -918,27 +992,31 @@ def farbe_loewe(pos, nrm, part_id=None, is_shroud=None):
             an = a[nz_m, None]
             c[idx] = c[idx] * (1.0 - an) + rgb[nz_m] * an
 
-    paste_side(A['plate_door'], 0.545, 0.565, (y > 0.42) & (y < 0.72) & (z > 0.34) & (z < 0.75))
-    paste_side(A['welcome'], 0.525, 0.305, (x0 > 0.55) & (y > 0.22) & (y < 0.40) & (z > 0.36) & (z < 0.72))
-    paste_side(A['gt_badge'], 0.65, 0.735, (y > 0.69) & (y < 0.79) & (z > 0.56) & (z < 0.75) & ~black_upper)
-    paste_side(A['carlisle'], -0.02, 0.725, (y > 0.67) & (y < 0.78) & (z > -0.35) & (z < 0.30) & ~black_upper)
-    paste_side(A['air_asset'], 0.08, 0.545, (y > 0.46) & (y < 0.64) & (z > -0.16) & (z < 0.32))
-    paste_side(A['rocker'], -0.02, 0.246, rocker_bar)
+    paste_side(A['plate_door'], 0.545, 0.562, (y > 0.42) & (y < 0.72) & (z > 0.34) & (z < 0.75))
+    # WELCOME FUNDS in dark ink directly below #24 on BOTH sides (orange left, white right — 33139 & 33138!)
+    paste_side(A['welcome_dark'], 0.535, 0.312, (y > 0.22) & (y < 0.40) & (z > 0.36) & (z < 0.72))
+    paste_side(A['gt_badge'], 0.635, 0.735, (y > 0.68) & (y < 0.79) & (z > 0.53) & (z < 0.75) & ~black_upper)
+    paste_side(A['carlisle'], -0.01, 0.725, (y > 0.67) & (y < 0.78) & (z > -0.35) & (z < 0.32) & ~black_upper)
+    # AIR ASSET MANAGEMENT cleanly ahead of the lion head & right-side orange sweep
+    paste_side(A['air_asset'], 0.165, 0.535, (y > 0.45) & (y < 0.63) & (z > -0.05) & (z < 0.37))
+    # Crisp white rocker sponsor strip on BOTH sides (over black on left +X, over orange-red on right -X!)
+    paste_side(A['rocker'], -0.02, 0.244, rocker_zone)
 
-    # FALKEN bold blue/white badge cleanly along the upper outer shoulder of BOTH front wheel arches (uploaded_media_0!)
-    falk_m = (ax > 0.80) & (ax < 0.99) & (z > 1.02) & (z < 1.50) & (y > 0.66) & (y < 0.79) & ~louver_zone
-    if np.any(falk_m):
-        xm, ym, zm = x0[falk_m], y[falk_m], z[falk_m]
-        H_p, W_p = A['falken'].shape[:2]
-        # Left (+X): left-to-right is +Z -> -Z; Right (-X): -Z -> +Z. Vertical axis wraps across shoulder (ax + y arc)!
-        u = np.where(xm > 0.0, 1.26 - zm, zm - 1.26) * 1000.0 + W_p * 0.5
-        s_arc = (0.765 - ym) * 0.65 + (np.abs(xm) - 0.875) * 0.75
-        v = s_arc * 1000.0 + H_p * 0.5
-        rgb, a = _sample_rgba(A['falken'], u, v)
-        nz_m = a > 1e-4
-        if np.any(nz_m):
-            idx = np.flatnonzero(falk_m)[nz_m]
-            c[idx] = c[idx] * (1.0 - a[nz_m, None]) + rgb[nz_m] * a[nz_m, None]
+    # FALKEN along outer upper front wheel arch crest: BLACK on left orange (+X), DEEP ROYAL BLUE on right white (-X)!
+    for side_sign, falk_key in ((1.0, 'falken_black'), (-1.0, 'falken_blue')):
+        falk_m = (side_sign * x0 > 0.74) & (ax < 0.99) & (z > 0.98) & (z < 1.56) & (y > 0.64) & (y < 0.80) & (ny > 0.30)
+        if np.any(falk_m):
+            xm, ym, zm = x0[falk_m], y[falk_m], z[falk_m]
+            plate = A[falk_key]
+            H_p, W_p = plate.shape[:2]
+            u = np.where(xm > 0.0, 1.27 - zm, zm - 1.27) * 1000.0 + W_p * 0.5
+            s_arc = (0.768 - ym) * 0.65 + (np.abs(xm) - 0.862) * 0.75
+            v = s_arc * 1000.0 + H_p * 0.5
+            rgb, a = _sample_rgba(plate, u, v)
+            nz_m = a > 1e-4
+            if np.any(nz_m):
+                idx = np.flatnonzero(falk_m)[nz_m]
+                c[idx] = c[idx] * (1.0 - a[nz_m, None]) + rgb[nz_m] * a[nz_m, None]
 
     corner_m = (ax > 0.68) & (z > 1.72) & (z < 2.12) & (y > 0.24) & (y < 0.49) & ~front_black
     paste_side(A['corner_orange'], 1.89, 0.370, corner_m & (x0 > 0.0))
@@ -956,22 +1034,18 @@ def farbe_loewe(pos, nrm, part_id=None, is_shroud=None):
             idx = np.flatnonzero(cantrail)[nz_m]
             c[idx] = c[idx] * (1.0 - a[nz_m, None]) + rgb[nz_m] * a[nz_m, None]
 
-    # ---- FRONT NOSE & HOOD GRAPHICS ----
-    # White geometric 'M' nose emblem centered DEAD-ON the 3D Porsche crest (z=2.08, x0=0, uploaded_media_0 & 2!)
+    # ---- FRONT NOSE & HOOD GRAPHICS (33137.jpg & 33141.jpg) ----
     nose_m_mask = (ny > 0.20) & (z > 1.89) & (z < 2.22) & (ax < 0.24) & (y > 0.46) & ~hood_duct
     if np.any(nose_m_mask):
         rgb, a = _sample_rgba(A['nose_m'], (x0[nose_m_mask] + 0.22) * 1000.0, (z[nose_m_mask] - 1.91) * 1000.0)
         c[nose_m_mask] = c[nose_m_mask] * (1.0 - a[:, None]) + rgb * a[:, None]
 
-    # Front H&R))) plate cleanly mounted on the vertical main orange bumper directly ABOVE the black carbon grille shroud (y=0.354)
-    # and right alongside the 3D tow-hook slot (y=0.395), matching reference photo!
     hr_f_mask = (z > 2.12) & (nz > 0.55) & (ax < 0.215) & (y > 0.356) & (y < 0.436) & ~front_black
     if np.any(hr_f_mask):
         H_p, W_p = A['hr_front'].shape[:2]
         rgb, a = _sample_rgba(A['hr_front'], x0[hr_f_mask] * 1000.0 + W_p * 0.5, (0.396 - y[hr_f_mask]) * 1000.0 + H_p * 0.5)
         c[hr_f_mask] = c[hr_f_mask] * (1.0 - a[:, None]) + rgb * a[:, None]
 
-    # STALOC white micro-decals flanking front H&R plate on the painted upper bumper
     for sx in (-0.44, 0.44):
         st_m = (z > 1.98) & (nz > 0.22) & (np.abs(x0 - sx) < 0.12) & (y > 0.405) & (y < 0.515) & ~front_black
         if np.any(st_m):
@@ -979,49 +1053,55 @@ def farbe_loewe(pos, nrm, part_id=None, is_shroud=None):
             rgb, a = _sample_rgba(A['staloc_w'], (x0[st_m] - sx) * 1000.0 + W_p * 0.5, (0.458 - y[st_m]) * 1000.0 + H_p * 0.5)
             c[st_m] = c[st_m] * (1.0 - a[:, None]) + rgb * a[:, None]
 
-    # Hood #24 RAVENOL/DEKRA plate cleanly outboard on white right hood (ZERO overlap with 3D fuel filler cap!)
-    hood_24 = (ny > 0.50) & (x0 > -0.68) & (x0 < -0.32) & (z > 1.06) & (z < 1.48) & ~hood_duct
+    # Hood #24 RAVENOL/DEKRA plate cleanly outboard on smooth white right hood — ZERO fuel-cap overlap (33137 & 33141!)
+    hood_24 = (ny > 0.45) & (x0 > -0.74) & (x0 < -0.34) & (z > 1.18) & (z < 1.58) & ~hood_duct
     if np.any(hood_24):
         H_p, W_p = A['plate_hood'].shape[:2]
-        dx = (x0[hood_24] + 0.50) * 1000.0
-        dz = (z[hood_24] - 1.26) * 1000.0
-        ca, sa = np.cos(np.radians(-14.0)), np.sin(np.radians(-14.0))
+        dx = (x0[hood_24] + 0.54) * 1000.0
+        dz = (z[hood_24] - 1.38) * 1000.0
+        ca, sa = np.cos(np.radians(-10.0)), np.sin(np.radians(-10.0))
         u = ca * dx - sa * dz + W_p * 0.5
         v = sa * dx + ca * dz + H_p * 0.5
         rgb, a = _sample_rgba(A['plate_hood'], u, v)
         c[hood_24] = c[hood_24] * (1.0 - a[:, None]) + rgb * a[:, None]
 
-    # Carlisle MANAGEMENT on white upper hood (centered just ahead of windshield)
-    hood_carl = (ny > 0.52) & (z > 0.90) & (z < 1.12) & (x0 > -0.22) & (x0 < 0.26) & is_white
+    # Crisp GT badge on white right hood directly ahead of #24 plate (clear of fuel filler cap!)
+    hood_gt = (ny > 0.42) & (x0 > -0.58) & (x0 < -0.34) & (z > 1.56) & (z < 1.76) & is_white & ~hood_duct
+    if np.any(hood_gt):
+        H_p, W_p = A['gt_badge'].shape[:2]
+        u = (x0[hood_gt] + 0.46) * 1000.0 + W_p * 0.5
+        v = (z[hood_gt] - 1.66) * 1000.0 + H_p * 0.5
+        rgb, a = _sample_rgba(A['gt_badge'], u, v)
+        c[hood_gt] = c[hood_gt] * (1.0 - a[:, None]) + rgb * a[:, None]
+
+    # Stacked 2-line Carlisle / MANAGEMENT on white center-rear hood right behind hood duct (33137 & 33141!)
+    hood_carl = (ny > 0.52) & (z > 0.96) & (z < 1.32) & (x0 > -0.22) & (x0 < 0.22) & is_white
     if np.any(hood_carl):
         H_p, W_p = A['carlisle_hood'].shape[:2]
-        u = (x0[hood_carl] - 0.02) * 1000.0 + W_p * 0.5
-        v = (z[hood_carl] - 1.01) * 1000.0 + H_p * 0.5
+        u = (x0[hood_carl] - 0.00) * 1000.0 + W_p * 0.5
+        v = (z[hood_carl] - 1.14) * 1000.0 + H_p * 0.5
         rgb, a = _sample_rgba(A['carlisle_hood'], u, v)
         c[hood_carl] = c[hood_carl] * (1.0 - a[:, None]) + rgb * a[:, None]
 
-    # LIONSPEED GP italic along left hood diagonal edge (uploaded_media_0!)
-    hood_ls = (ny > 0.48) & (z > 0.98) & (z < 1.50) & (x0 > 0.14) & (x0 < 0.60) & is_white
+    # Crisp 2-line white-outlined LIONSPEED / GP on the ORANGE-RED side of the hood diagonal split (33137 & 33141!)
+    hood_ls = (ny > 0.45) & (z > 0.90) & (z < 1.58) & (x0 > 0.00) & (x0 < 0.60) & (a_orange > 0.65) & ~hood_duct
     if np.any(hood_ls):
-        H_p, W_p = A['lionspeed_r'].shape[:2]
-        dx = (x0[hood_ls] - 0.36) * 1000.0
+        H_p, W_p = A['lionspeed_hood'].shape[:2]
+        dx = (x0[hood_ls] - 0.28) * 1000.0
         dz = (z[hood_ls] - 1.24) * 1000.0
-        ca, sa = np.cos(np.radians(42.0)), np.sin(np.radians(42.0))
+        ca, sa = np.cos(np.radians(48.0)), np.sin(np.radians(48.0))
         u = ca * dx - sa * dz + W_p * 0.5
         v = sa * dx + ca * dz + H_p * 0.5
-        rgb, a = _sample_rgba(A['lionspeed_r'], u, v)
+        rgb, a = _sample_rgba(A['lionspeed_hood'], u, v)
         c[hood_ls] = c[hood_ls] * (1.0 - a[:, None]) + rgb * a[:, None]
 
-    # ---- REAR BUMPER GRAPHICS (uploaded_media_1!) ----
-    # Rear H&R))) plate centered right above black lower rear apron
+    # ---- REAR BUMPER GRAPHICS (33140.jpg!) ----
     hr_r_mask = (z < -2.02) & (nz < -0.35) & (ax < 0.26) & (y > 0.492) & (y < 0.615) & ~rear_black
     if np.any(hr_r_mask):
         H_p, W_p = A['hr_rear'].shape[:2]
-        # Looking at rear (-Z): left is +X, right is -X -> u = -x0*1000 + W/2; up is +Y -> v = (0.554 - y)*1000 + H/2
         rgb, a = _sample_rgba(A['hr_rear'], -x0[hr_r_mask] * 1000.0 + W_p * 0.5, (0.554 - y[hr_r_mask]) * 1000.0 + H_p * 0.5)
         c[hr_r_mask] = c[hr_r_mask] * (1.0 - a[:, None]) + rgb * a[:, None]
 
-    # Predictive white micro-text flanking rear H&R plate
     for sx in (-0.48, 0.48):
         pr_m = (z < -1.94) & (nz < -0.32) & (np.abs(x0 - sx) < 0.14) & (y > 0.51) & (y < 0.60) & ~rear_black
         if np.any(pr_m):

@@ -52629,3 +52629,88 @@
     } catch (e) { f.push(String(e && e.message || e).slice(0, 180)); }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Alle 33 Rundstrecken-Autos mit eigenem LibreCorsa-Profil, 13 neue Profile stabil & deutlich unterscheidbar' };
   });
+
+  // v2.0.37: Nordschleife "Gruene Hoelle" (lueckenloses Bankett & 3-Stufen-LOD, mehrschichtiger Eifelwald + Unterholz,
+  // durchgaengige Leitplanken, geerdete Schilder/Karussell-Infield ohne schwebende T13-Reste) & Sektorzeit-Ansagen ab Werk aus.
+  stAdd('v2.0.37: Nordschleife Gruene Hoelle (Bankett/LOD, 20k Eifelwald, Leitplanken, AAA-Szenerie) & Sektor-Ansagen ab Werk aus', async () => {
+    const f = [];
+    const altSt = (() => { try { return localStorage.getItem(VF_STRECKE_STORE); } catch (e) { return null; } })();
+    try {
+      // 1. Sektorzeit-Ansagen ab Werk aus + einmalige Migration fuer Alt-Sicherungen vorhanden
+      const sekEl = $('setting-announce-sektor');
+      if (!sekEl || sekEl.defaultChecked) f.push('setting-announce-sektor ab Werk nicht aus');
+      if (typeof autoSicherungLaden === 'function' && String(autoSicherungLaden).indexOf('sektoraus2037') < 0) f.push('sektoraus2037 Migration fehlt');
+
+      // 2. Nordschleife Streckendaten pruefen (20k+ mehrschichtiger Wald, Unterholz, durchgaengige Leitplanken, Kerbs)
+      const njR = await fetch('img/strecken/nordschleife.json?st=' + Date.now());
+      if (!njR.ok) throw new Error('nordschleife.json HTTP ' + njR.status);
+      const nj = await njR.json();
+      const baeume = nj.baeume || [];
+      if (baeume.length < 18000) f.push('zu wenig Eifelbaeume: ' + baeume.length);
+      let unterholz = 0;
+      for (let i = 0; i < baeume.length; i++) if (baeume[i][2] < 10.5) unterholz++;
+      if (unterholz < 3000) f.push('zu wenig Wald-Unterholz: ' + unterholz);
+      const mau = nj.mauern || [];
+      const lp = mau.filter((m) => m.art === 'leitplanke');
+      const zn = mau.filter((m) => m.art === 'zaun');
+      const rf = mau.filter((m) => m.art === 'reifen');
+      let lpLenM = 0;
+      for (let i = 0; i < lp.length; i++) {
+        const pp = lp[i].pts || [];
+        for (let k = 1; k < pp.length; k++) lpLenM += Math.hypot(pp[k][0] - pp[k - 1][0], pp[k][1] - pp[k - 1][1]) / 1.845;
+      }
+      if (lpLenM < 38000) f.push('Leitplanken-Gesamtlaenge zu kurz: ' + lpLenM.toFixed(0) + ' m');
+      if (mau.length < 100) f.push('zu wenig Barrieren: ' + mau.length);
+      if (zn.length < 15) f.push('zu wenig Fangzaeune: ' + zn.length);
+      if (rf.length < 30) f.push('zu wenig Reifenstapel: ' + rf.length);
+      if ((nj.markierungen || []).length < 100) f.push('zu wenig Kerbs: ' + (nj.markierungen || []).length);
+
+      // 3. Szenerie: v2.0.37 Props-Atlas geladen, keine schwebenden T13-UFO-Zinnen (Y >= 560.2 um X[-1706..-1665], Z[4206..4246])
+      const szR = await fetch('img/strecken/nordschleife/szene.json?st=' + Date.now());
+      if (!szR.ok) throw new Error('szene.json HTTP ' + szR.status);
+      const sz = await szR.json();
+      const hatAtlas = (sz.texturen || []).some((x) => x && x.datei === 'nordschleife_v37_props.webp');
+      if (!hatAtlas) f.push('nordschleife_v37_props.webp fehlt in szene.json');
+      if (!((sz.dreiecke && sz.dreiecke.q) >= 35000)) f.push('szene.json dreiecke.q zu klein: ' + (sz.dreiecke && sz.dreiecke.q));
+      const sbR = await fetch('img/strecken/nordschleife/szene.bin?st=' + Date.now());
+      if (!sbR.ok) throw new Error('szene.bin HTTP ' + sbR.status);
+      const sbBuf = await sbR.arrayBuffer();
+      const E = new Float32Array(sbBuf, 0, sz.ecken * 8);
+      const tex0 = (sz.teile || []).find((t) => t.name === 'tex_0' && t.stufe === 'q');
+      let ufoVerts = 0;
+      if (tex0) {
+        for (let vi = tex0.ecke0; vi < tex0.ecke0 + tex0.ecken; vi++) {
+          const x = E[vi * 8] * 100, y = E[vi * 8 + 1] * 100, z = E[vi * 8 + 2] * 100;
+          // Prueft die fruehere kreisfoermige Zinnen-Krone ueber dem T13-Turm (ausserhalb des Turmdachs X[-1685..-1655], Z[4196..4227])
+          if (y > 560.25 && x < -1685.5 && x > -1706 && z > 4206 && z < 4246) ufoVerts++;
+        }
+      }
+      if (ufoVerts > 0) f.push('schwebende T13-UFO-Zinnen noch vorhanden: ' + ufoVerts);
+
+      // 4. Live-Engine Nordschleife: kein Karussell-Klippenabriss (karDipMax < 1.1), baumMax >= 20000
+      if (!((VF_FREIE.nordschleife && VF_FREIE.nordschleife.baumMax) >= 20000)) f.push('baumMax zu klein');
+      const d = await vfFreiLaden('nordschleife');
+      localStorage.setItem(VF_STRECKE_STORE, 'nordschleife');
+      if (!virtuellStarten()) f.push('Nordschleife startet nicht');
+      else {
+        try {
+          const pv = VF.pts, nv = VF.nrm, hw = vfHalbW(), kw = TRACK_KERB_W;
+          let karDip = 0;
+          for (let i = 5180; i <= 5270 && i < pv.length - 1; i += 2) {
+            for (const sg of [-1, 1]) {
+              const ex = pv[i].x + nv[i].x * (hw + kw) * sg, ez = pv[i].y + nv[i].y * (hw + kw) * sg;
+              const dh = vfGelH(ex, ez) - vfGelG(ex, ez);
+              if (dh > karDip) karDip = dh;
+            }
+          }
+          if (!(karDip < 1.15)) f.push('Karussell-Kante zu steil: ' + karDip.toFixed(2));
+          if ((VF.baumOrte || []).length < 18000) f.push('VF.baumOrte zu klein: ' + (VF.baumOrte || []).length);
+        } finally { virtuellBeenden(); }
+      }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 180)); }
+    finally {
+      if (VF.aktiv) virtuellBeenden();
+      try { if (altSt === null) localStorage.removeItem(VF_STRECKE_STORE); else localStorage.setItem(VF_STRECKE_STORE, altSt); } catch (e) {}
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Nordschleife v2.0.37 (20k+ Eifelwald, Bankett, Karussell-Infield, 0 UFO-Zinnen) & Sektor-Ansagen aus ok' };
+  });

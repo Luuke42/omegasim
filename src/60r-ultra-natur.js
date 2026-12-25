@@ -135,8 +135,8 @@
   const VF_U3_RING = { e0: -1.6, e1: 9.6, garten1: 21 };
   function vfU3Wellen(rnd, n, von) { const W = []; for (let i = 0; i < n; i++) W.push([von + i, rnd() * 6.2832, 1 / (1 + i * 0.55)]); const s = W.reduce((a, w) => a + w[2], 0); return (g) => { let v = 0; for (const w of W) v += Math.sin(g * 0.0174533 * w[0] + w[1]) * w[2]; return 0.5 + 0.5 * v / s * 1.6; }; }
   function vfU3RingBauen(gl, N, klein) {
-    const garten = !!(VF.flaeche && VF.flaeche.terr), W = Math.min(klein ? 4096 : 8192, gl.getParameter(gl.MAX_TEXTURE_SIZE)), H = garten ? 512 : 256;
-    const E0 = VF_U3_RING.e0, E1 = garten ? VF_U3_RING.garten1 : VF_U3_RING.e1, A = VF_U3_NATUR.arten, rnd = vfZufall(garten ? 2207 : 1207), a = [];
+    const garten = !!(VF.flaeche && VF.flaeche.terr), berg = !!VF.gel, W = Math.min(klein ? 4096 : 8192, gl.getParameter(gl.MAX_TEXTURE_SIZE)), H = (garten || berg) ? 512 : 256;
+    const E0 = berg ? -4.5 : VF_U3_RING.e0, E1 = garten ? VF_U3_RING.garten1 : VF_U3_RING.e1, A = VF_U3_NATUR.arten, rnd = vfZufall(garten ? 2207 : 1207), a = [];
     const X = (g) => g / 180, Y = (e) => (e - E0) / (E1 - E0) * 2 - 1, code = (D) => Math.sqrt(D / 9000);
     // Rechteck mit linkem/rechtem Winkel, unten/oben; Bild u0..u1 (u0 beim groesseren Winkel: im Blick links), an der Naht doppelt.
     const rechteck = (g0, g1, un, ob, u0, v0, u1, v1, D, hell, typ) => {
@@ -147,30 +147,36 @@
         for (const e of [[x0, y0, u1, v1], [x1, y0, u0, v1], [x1, y1, u0, v0], [x0, y0, u1, v1], [x1, y1, u0, v0], [x0, y1, u1, v0]]) a.push(e[0], e[1], e[2], e[3], c, hell, typ);
       }
     };
-    const baum = (g, D, hoch, art, hell) => {
+    const baum = (g, D, hoch, art, hell, basisE) => {
       const M = A[art], br = Math.atan(M.halb * hoch / D) * 57.2958, ob = Math.atan(1.01 * hoch / D) * 57.2958, k = Math.round((((g + 180) % 360 + 360) % 360) / 45) % 8, q = M.xy[k];
-      rechteck(g - br, g + br, -0.05 - 0.012 * ob, ob, (q[0] + 0.5) / 4096, (q[1] + 0.5) / 2048, (q[0] + M.w - 0.5) / 4096, (q[1] + M.h - 0.5) / 2048, D, hell, 0);
+      const b0 = basisE || 0;
+      rechteck(g - br, g + br, b0 - 0.05 - 0.012 * ob, b0 + ob, (q[0] + 0.5) / 4096, (q[1] + 0.5) / 2048, (q[0] + M.w - 0.5) / 4096, (q[1] + M.h - 0.5) / 2048, D, hell, 0);
     };
-    // Huegel in der Ferne: nur Umriss und grobe Flecken.
-    const huegel = garten ? [] : [[8600, 1.0, 2.5], [6400, 0.7, 1.9], [4700, 0.35, 1.35]];
-    huegel.forEach(([D, grund, hub], j) => { const w = vfU3Wellen(rnd, 9, 1 + j); for (let g = -180; g < 180; g += 0.5) { const ob = grund + hub * w(g + 0.25); rechteck(g, g + 0.502, E0, ob, g + 0.5, 0, g, ob - E0, D, 0.85 + 0.2 * w(g * 3), 1); } });
+    // Huegel in der Ferne: auf echten Bergstrecken (Nordschleife) mehrschichtige bewaldete Eifel-Hoehenzuege bis E0 = -4.5 Grad (kein grauer See unter dem Horizont).
+    const huegel = garten ? [] : (berg ? [[5200, 1.5, 2.8], [3600, 0.85, 2.1], [2400, 0.15, 1.45], [1650, -0.55, 1.0]] : [[8600, 1.0, 2.5], [6400, 0.7, 1.9], [4700, 0.35, 1.35]]);
+    const bergKamm = [];
+    huegel.forEach(([D, grund, hub], j) => { const w = vfU3Wellen(rnd, 9, 1 + j); bergKamm.push(w); for (let g = -180; g < 180; g += 0.5) { const ob = grund + hub * w(g + 0.25); rechteck(g, g + 0.502, E0, ob, g + 0.5, 0, g, ob - E0, D, (berg ? 0.52 : 0.85) + 0.24 * w(g * 3), 1); } });
     // Waldstreifen, hinten dicht, vorn mit Luecken. Arten in Gruppen (Nadelwald, Laubwald).
     const nadel = vfU3Wellen(rnd, 7, 2), streifen = garten
       ? [[7000, 900, 1.0, 1, 0.36], [5200, 950, 0.9, 2, 0.45], [4100, 1000, 0.66, 2, 0.62]]
-      : [[3300, 46, 1.0, 2, 0.30], [2450, 44, 0.80, 3, 0.34], [1750, 42, 0.56, 3, 0.40], [1250, 40, 0.34, 3, 0.48]];
+      : berg
+        ? [[3400, 56, 1.0, 2, 0.26], [2500, 52, 0.96, 3, 0.30], [1850, 48, 0.86, 3, 0.34]]
+        : [[3300, 46, 1.0, 2, 0.30], [2450, 44, 0.80, 3, 0.34], [1750, 42, 0.56, 3, 0.40], [1250, 40, 0.34, 3, 0.48]];
     streifen.forEach(([D0, H0, voll, reihen, eng], j) => {
       const da = vfU3Wellen(rnd, 8, 2 + j);
+      const kammW = berg && bergKamm.length ? bergKamm[Math.min(bergKamm.length - 1, j + 1)] : null;
       for (let r = 0; r < reihen; r++) {
         const D = D0 * (1 + 0.05 * (reihen - 1 - r)), schritt = H0 * eng / D * 57.2958;
         for (let g = -180; g < 180; g += schritt * (0.6 + 0.8 * rnd())) {
           if (da(g) > voll * 1.15) continue;
-          const n = nadel(g + j * 9) + (rnd() - 0.5) * 0.5, art = n > 0.62 ? (rnd() < 0.55 ? 3 : rnd() < 0.6 ? 4 : 5) : (rnd() < 0.42 ? 0 : rnd() < 0.7 ? 1 : 2);
-          baum(g, D * (0.985 + 0.03 * rnd()), H0 * (0.72 + 0.5 * rnd()) * (art >= 3 ? 1.12 : 1), art, 0.80 + 0.32 * rnd());
+          const n = nadel(g + j * 9) + (rnd() - 0.5) * 0.5, art = n > (berg ? 0.48 : 0.62) ? (rnd() < 0.55 ? 3 : rnd() < 0.6 ? 4 : 5) : (rnd() < 0.46 ? 0 : rnd() < 0.82 ? 1 : 2);
+          const bE = berg && kammW ? (-0.75 + 1.15 * kammW(g) - j * 0.25) : 0;
+          baum(g, D * (0.985 + 0.03 * rnd()), H0 * (0.72 + 0.5 * rnd()) * (art >= 3 ? 1.12 : 1), art, 0.76 + 0.32 * rnd(), bE);
         }
       }
     });
-    // Fuss: Wiese im Dunst bis knapp ueber den Horizont (der Boden der Szene endet davor).
-    rechteck(-180, 180, E0, garten ? 0.35 : 0.03, 0, 0, 0, 0, garten ? 5000 : 2000, 1, 2);   // gleiche Ferne wie der Boden (vfU3GrasProg: hoechstens 2000)
+    // Fuss: nur auf flachen Strecken Wiesenband im Dunst; auf Bergstrecken decken die bewaldeten Huegel bis E0 = -4.5 Grad bereits lueckenlos.
+    if (!berg) rechteck(-180, 180, E0, garten ? 0.35 : 0.03, 0, 0, 0, 0, garten ? 5000 : 2000, 1, 2);   // gleiche Ferne wie der Boden (vfU3GrasProg: hoechstens 2000)
     const P = vfU3Prog(gl, 'attribute vec4 p; attribute vec3 k; varying vec2 vu; varying vec3 vk; varying float vy; void main(){ gl_Position = vec4(p.xy, 0.0, 1.0); vu = p.zw; vk = k; vy = p.y; }',
       'varying vec2 vu; varying vec3 vk; varying float vy; uniform sampler2D atlas; uniform sampler2D rausch;'
       + 'void main(){ if (vk.z < 0.5) { vec4 t = texture2D(atlas, vu, -0.6); gl_FragColor = vec4(t.r * vk.y, t.g * (0.5 + 0.5 * vk.y), vk.x, smoothstep(0.08, 0.62, t.a)); }'
@@ -303,11 +309,24 @@
     if (zi) for (const [x, z] of vfU3PflanzenOrte(zi)) L.push({ x, z, y: 26 * TRACK_UNITS_PER_CM, h: (92 + rnd() * 40) * TRACK_UNITS_PER_CM, art: 6, hell: 0.95, gelb: -0.3, z0: rnd() });   // Zimmerpflanzen (60u)
     const ab = vfU3Bahnabstand(), rand = vfHalbW() + TRACK_KERB_W + 2.5;
     // Orte der Szene (Zufall an gebauten Strecken, Waelder aus den Karten an echten). Kronen ragen nie ueber die Bahn.
+    const istNordW = !!(VF.gel && VF.frei && VF.frei.echt && VF.frei.echt.info && VF.frei.echt.info.belagStil === 'nordschleife');
+    const eifelArt = (x, z) => {
+      const n = vfU3Feld(x / 185, z / 185, 1) * 0.74 + rnd() * 0.38, q = rnd();
+      return n > 0.50 ? (q < 0.54 ? 3 : q < 0.86 ? 4 : 5) : (q < 0.54 ? 0 : q < 0.92 ? 1 : 2);
+    };
     if (stil === 'modell' && F && F.art && F.art.art === 'rasen') {
       for (const o of VF.baumOrte || []) {
-        const d = ab(o[0], o[1]) - rand; let art = artWahl(o[0], o[1]), h = o[2] * (VF.gel ? 1.55 : 1.25);
-        if (!VF.gel && (o[2] < 13.5 || h * A[art].r > d)) { if (o[2] < 13.5) { art = 6; h = o[2] * 0.36; } else if (rnd() < 0.6) art = rnd() < 0.5 ? 4 : 2; }
-        h = Math.min(h, Math.max(3, d / A[art].r));
+        const d = ab(o[0], o[1]) - rand;
+        let art = istNordW ? eifelArt(o[0], o[1]) : artWahl(o[0], o[1]);
+        let h = o[2] * (VF.gel ? 1.55 : 1.25);
+        if (istNordW && o[2] < 10.5) {
+          // v2.0.37: Waldsaum-Unterholz & dichte Buesche schliessen Luecken zwischen den Staemmen der vordersten Reihe.
+          art = 6;
+          h = o[2] * 0.94;
+        } else if (!VF.gel && (o[2] < 13.5 || h * A[art].r > d)) {
+          if (o[2] < 13.5) { art = 6; h = o[2] * 0.36; } else if (rnd() < 0.6) art = rnd() < 0.5 ? 4 : 2;
+        }
+        h = Math.min(h, Math.max(art === 6 ? 4.5 : 3, (d + (istNordW && art === 6 ? 1.8 : 0)) / A[art].r));
         setz(o[0], o[1], h, art);
       }
       // Gebaute Strecke: einzelne Gruppen in der Weite bis zum Waldrand, dazu Straeucher.
@@ -397,9 +416,11 @@
     if (dx * dx + dz * dz < weit * weit && B.fern === fern) return;
     B.x = auge[0]; B.z = auge[2]; B.fern = fern; B.raumX = undefined;   // Raumbaeume neu waehlen (60r3-raumbaum.js)
     let n = 0; const K = B.schl, f2 = (fern + 40) * (fern + 40);
-    for (let i = 0; i < B.n; i++) { const x = B.D[i * 12] - B.x, z = B.D[i * 12 + 2] - B.z, d = x * x + z * z; if (d < f2) K[n++] = Math.floor(d) * 16384 + i; }
-    const S = K.subarray(0, n).sort(), m = Math.min(n, VF_U3_NATUR.dicht);
-    for (let i = 0; i < m; i++) { const o = (S[i] % 16384) * 12; for (let j = 0; j < 12; j++) B.S[i * 12 + j] = B.D[o + j]; }
+    // v2.0.37: 65536 statt 16384 -> sicher fuer >20.000 mehrreihige Eifelwald-Baeume auf der Nordschleife ohne Index-Ueberlauf.
+    for (let i = 0; i < B.n; i++) { const x = B.D[i * 12] - B.x, z = B.D[i * 12 + 2] - B.z, d = x * x + z * z; if (d < f2) K[n++] = Math.floor(d) * 65536 + i; }
+    const dichtMax = B.n > 8000 ? (vfU3Mobil() ? 1500 : (vfU3Leicht() ? 1850 : 3400)) : VF_U3_NATUR.dicht;
+    const S = K.subarray(0, n).sort(), m = Math.min(n, dichtMax);
+    for (let i = 0; i < m; i++) { const o = (S[i] % 65536) * 12; for (let j = 0; j < 12; j++) B.S[i * 12 + j] = B.D[o + j]; }
     B.zahl = m;
     gl.bindBuffer(gl.ARRAY_BUFFER, B.b); gl.bufferData(gl.ARRAY_BUFFER, B.S.subarray(0, m * 12), gl.DYNAMIC_DRAW);
   }
@@ -430,7 +451,7 @@
     }
     const P = N.P.baum, B = vfU3BaeumeBereit(gl, N);
     if (!B.n) return;
-    vfU3BaeumeSortieren(gl, B, auge, VF.flaeche && VF.flaeche.terr ? 5200 : VF_U3_NATUR.sicht);
+    vfU3BaeumeSortieren(gl, B, auge, VF.flaeche && VF.flaeche.terr ? 5200 : (B.n > 8000 ? 2250 : VF_U3_NATUR.sicht));
     if (!B.zahl) return;
     let R = null;
     try {

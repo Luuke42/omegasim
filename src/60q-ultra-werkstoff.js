@@ -422,8 +422,16 @@
       + ' float nl = max(dot(N, SONNE), 0.0), ao = 1.0, so = k.r, nv = max(V.y, 0.03), nq = nah2(vw.xz); if (nq < nR) { ao = unterAuto(vw); so *= 1.0 - autoSchatten(vsp); } lDif = lSpe = vec3(0.0); if (nq < ' + VF_U3_NAH.lampe.toFixed(1) + ') lampen(vw, N, V, nv, 0.9, 0.02);'
       // Flach gesehen sieht man die trockenen Spitzen: heller und blasser. Halme gegen das Licht leuchten gelbgruen durch.
       + ' float gegen = pow(max(dot(-V, SONNE), 0.0), 3.0), fl = pow(1.0 - max(V.y, 0.0), 4.0); al = mix(al, vec3(al.g) * vec3(1.02, 1.0, 0.66), 0.34 * fl * (1.0 - er));'
-      + ' vec3 c = al * (sonF * (nl * so) * (0.96 + 0.26 * fl) + himF * (k.g * ao) + sonF.g * 0.03 + lDif + strahl(vw, N, 0.45)) + al * vec3(1.25, 1.30, 0.50) * sonF * (gegen * so * 0.55) + himF * ((0.022 + 0.045 * nass) * fl * k.g);'
-      + ' c = mix(c, WALD * (sonF * 0.27 + himF * 0.50), mass > 1.5 ? smoothstep(2600.0, 4200.0, w) : smoothstep(700.0, 1500.0, w)); gl_FragColor = vec4(raus(dunst(c, -V, mass > 1.5 ? w : min(w, 2000.0))), 1.0); }', K.kopf);
+      // v2.0.37: Auf echten Huegelstrecken (gel > 0.5) entfernte Eifelhaenge als beleuchtete, mehrfarbige Waldkronen statt flacher grauer Flaeche.
+      + ' float wFern = gel > 0.5 ? smoothstep(520.0, 2100.0, w) : 0.0;'
+      + ' if (wFern > 0.002) { float n1 = texture2D(rausch, P * 0.0014).r, n2 = texture2D(rausch, R * 0.0062).g, n3 = texture2D(rausch, P * 0.024).b;'
+      + '  vec3 fichte = WALD * vec3(0.56, 0.72, 0.76), buche = WALD * vec3(1.16, 1.14, 0.88);'
+      + '  vec3 krone = mix(fichte, buche, smoothstep(0.32, 0.72, n1 * 0.65 + n2 * 0.35)) * (0.64 + 0.62 * n3);'
+      + '  al = mix(al, krone, wFern * 0.88); }'
+      + ' if (gel > 0.5 && k.g < 0.94) { float sch = smoothstep(0.94, 0.38, k.g); al = mix(al, al * vec3(0.72, 0.76, 0.66), sch * 0.45); }'
+      + ' vec3 c = al * (sonF * (nl * so) * (0.96 + 0.26 * fl * (1.0 - wFern)) + himF * (k.g * ao) + sonF.g * 0.03 + lDif + strahl(vw, N, 0.45)) + al * vec3(1.25, 1.30, 0.50) * sonF * (gegen * so * 0.55 * (1.0 - wFern)) + himF * ((0.022 + 0.045 * nass) * fl * k.g);'
+      + ' if (gel < 0.5) c = mix(c, WALD * (sonF * 0.27 + himF * 0.50), mass > 1.5 ? smoothstep(2600.0, 4200.0, w) : smoothstep(700.0, 1500.0, w));'
+      + ' gl_FragColor = vec4(raus(dunst(c, -V, gel > 0.5 ? min(w, 3400.0) : (mass > 1.5 ? w : min(w, 2000.0)))), 1.0); }', K.kopf);
   }
   // Farben des Rasens je Boden (linear): satt und trocken; erde = Anteil offener Erde.
   const VF_U3_RASEN = {

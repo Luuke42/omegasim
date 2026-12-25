@@ -105,8 +105,9 @@
     }
     const h = new Float32Array(N), g = new Float32Array(N), bel = new Uint8Array(N), nah = new Uint8Array(N), unter = new Uint8Array(N), rand = new Float32Array(N);
     const kw = typeof TRACK_KERB_W === 'number' ? TRACK_KERB_W : 2.2;
-    const dipTiefe = d > 4.5 ? 0.95 : G.dip;
-    const unterPad = Math.max(1.2, d * 0.72);
+    const istGrossGel = d > 4.5;
+    const dipTiefe = istGrossGel ? 0.44 : G.dip;
+    const unterPad = Math.max(1.8, d * 0.78);
     for (let iy = 0; iy < ny; iy++) for (let ix = 0; ix < nx; ix++) {
       const k = iy * nx + ix, D = vfGelDem(E.dem, x0 + ix * d, y0 + iy * d);
       if (best[k] > 1e8) { h[k] = D; g[k] = D; rand[k] = 99; continue; }
@@ -122,8 +123,17 @@
       }
       const w = vfGelSmooth(kante + G.flach, kante + G.flach + G.blend, aq);
       const H = Ht * (1 - w) + D * w;
-      const bowlDip = (bv && bv[k] > 0.01) ? (1.65 * bv[k] * (1 - vfGelSmooth(kante + G.dipRand + 4.0, kante + G.dipRand + 20.0, aq))) : 0;
-      h[k] = H; g[k] = H - dipTiefe * (1 - vfGelSmooth(kante + G.dipRand, kante + G.dipRand + 8.0, aq)) - bowlDip;
+      // v2.0.37: Auf grossen Strecken (Nordschleife) Rasen nur unter der Fahrbahn absenken und direkt jenseits der Kante
+      // wieder buendig anheben (kein 0,95..2,60-E-Graben / schwarze Klippe neben Randstein oder im Karussell).
+      const dipFade = istGrossGel
+        ? (1 - vfGelSmooth(kante + kw + 0.4, kante + kw + 8.5, aq))
+        : (1 - vfGelSmooth(kante + G.dipRand, kante + G.dipRand + 8.0, aq));
+      const bowlDip = (bv && bv[k] > 0.01)
+        ? (istGrossGel
+          ? (0.52 * bv[k] * (1 - vfGelSmooth(kante + kw * 0.35, kante + kw + 5.5, aq)))
+          : (1.65 * bv[k] * (1 - vfGelSmooth(kante + G.dipRand + 4.0, kante + G.dipRand + 20.0, aq))))
+        : 0;
+      h[k] = H; g[k] = H - dipTiefe * dipFade - bowlDip;
       if (aq <= kante + kw) bel[k] = VF_BELAG_BAHN;
       if (aq <= kante - unterPad) unter[k] = 1;
     }
@@ -270,55 +280,115 @@
     for (let i = 0; i + 2 < a.length; i += stride) a[i + 1] += vfGelWert(A, G, a[i], a[i + 2]) + p;
     return a;
   }
-  // Seitenkante der Fahrbahn: ein dunkler Streifen von der Bahnkante nach unten (deckt auch groessere Absenkung an Steilhaengen).
+  // v2.0.37: Selbstschnitt-freie versetzte Kante entlang der Strecke (wie vfBahnGeometrie.kante), fuer Schuerze & Bankett.
+  function vfGelKante(pts, nrm, distFn, sg) {
+    const n = pts.length, E = [];
+    for (let i = 0; i < n; i++) {
+      const d = distFn(i, sg) * sg;
+      E.push([pts[i].x + nrm[i].x * d, pts[i].y + nrm[i].y * d]);
+    }
+    for (let j = 0; j + 1 < n; j++) {
+      const a = E[j], b = E[j + 1];
+      for (let k = j + 2; k + 1 < n && k < j + 60; k++) {
+        const c = E[k], d = E[k + 1];
+        const r = [b[0] - a[0], b[1] - a[1]], q = [d[0] - c[0], d[1] - c[1]];
+        const den = r[0] * q[1] - r[1] * q[0];
+        if (Math.abs(den) < 1e-9) continue;
+        const t = ((c[0] - a[0]) * q[1] - (c[1] - a[1]) * q[0]) / den, u = ((c[0] - a[0]) * r[1] - (c[1] - a[1]) * r[0]) / den;
+        if (t > 0 && t < 1 && u > 0 && u < 1) {
+          const x = [a[0] + r[0] * t, a[1] + r[1] * t];
+          for (let m = j + 1; m <= k; m++) E[m] = x;
+          j = k - 1; break;
+        }
+      }
+    }
+    return E;
+  }
+  // Karussell-Innenseite (Betonrinne): schmalerer Rand statt breiter GP-Rumpelzone, damit Bahn, Schuerze & Bankett exakt buendig abschliessen.
+  function vfGelKarInnen(pts) {
+    const E = VF.frei && VF.frei.echt;
+    const bankS = E && E.info && Array.isArray(E.info.bankSonder) && E.info.bankSonder.length ? E.info.bankSonder : null;
+    if (!bankS) return null;
+    const n = pts.length, mN = Math.max(1, n - 1), gegen = !!(typeof VF !== 'undefined' && VF.gegen);
+    const sgArr = new Int8Array(n);
+    for (const sp of bankS) {
+      const bi0 = ((sp[0] | 0) % mN + mN) % mN, bi1 = ((sp[1] | 0) % mN + mN) % mN;
+      const sgIn = (sp[3] > 0 ? -1 : 1) * (gegen ? -1 : 1);
+      const span = (bi1 - bi0 + mN) % mN;
+      for (let k_ = 0; k_ <= span; k_++) {
+        const origI = (bi0 + k_) % mN;
+        const idxM = gegen ? (mN - origI) % mN : origI;
+        sgArr[idxM] = sgIn;
+      }
+    }
+    return sgArr;
+  }
+  // Seitenkante der Fahrbahn: feine dunkle Asphalt-/Beton-Kantenlippe (kein 1,4-m-Absturz mehr; das Rasenbankett schliesst direkt buendig an).
   function vfGelSchuerze(rand, pts, nrm, hw) {
-    const n = pts.length, c = [0.2, 0.2, 0.21], u = 4 / VF_RAND_B;
-    const tief = (VF.gel && VF.gel.d > 4.5) ? -1.35 : -0.6;
+    const n = pts.length, c = [0.22, 0.22, 0.21], u = 4 / VF_RAND_B;
+    const tief = (VF.gel && VF.gel.d > 4.5) ? -0.18 : -0.45;
     for (const sg of [1, -1]) {
+      const K = vfGelKante(pts, nrm, hw, sg);
       for (let i = 0; i + 1 < n; i++) {
-        const a = [pts[i].x + nrm[i].x * hw(i, sg) * sg, pts[i].y + nrm[i].y * hw(i, sg) * sg];
-        const b = [pts[i + 1].x + nrm[i + 1].x * hw(i + 1, sg) * sg, pts[i + 1].y + nrm[i + 1].y * hw(i + 1, sg) * sg];
+        const a = K[i], b = K[i + 1];
+        if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 1e-4) continue;
         vfViereck(rand, [a[0], -0.004, a[1], u, -1], [b[0], -0.004, b[1], u, -1], [b[0], tief, b[1], u, -1], [a[0], tief, a[1], u, -1], c);
       }
     }
   }
-  // Boden der echten Strecke: Rasenkacheln (wie vfBodenStueck, Rasen) im Raster, nahe der Strecke 6 x 6 unterteilt, sonst
-  // 2 x 2, Hoehen aus g. Wo eine feine an eine grobe Kachel stoesst, liegen die Randecken der feinen auf der Kante der
-  // groben (keine Risse). Dahinter ein Ring bis VF_BODEN_WEIT in der Farbe des Mittelwerts.
-  function vfGelBodenGeometrie(pts, T, art) {
-    const G = VF.gel, a = [], L = art.laengeCm * TRACK_UNITS_PER_CM, rnd = vfZufall(9001 + pts.length);
+  // Boden der echten Strecke: Rasenkacheln im 3-Stufen-LOD (gross: 12x12 an der Bahn, 4x4 im Streckenumfeld, 1x1 fern;
+  // kleine Strecken: 6x6 / 2x2), nahtlose T-Stoss-Kanten, buendiges Rasenbankett am Fahrbahnrand und weite Umgebung.
+  function vfGelBodenGeometrie(pts, T, art, nrmArg, tilesArg) {
+    const G = VF.gel, a = [], L = art.laengeCm * TRACK_UNITS_PER_CM;
     let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
     pts.forEach((p) => { minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x); minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y); });
     const R = VF_BODEN_RAND, X0 = Math.floor((minX - R) / L) * L, Z0 = Math.floor((minY - R) / L) * L;
     const NX = Math.ceil((maxX + R - X0) / L), NZ = Math.ceil((maxY + R - Z0) / L);
     const hb = (x, z) => vfGelWert(G.g, G, x, z);
     const gross = NX * NZ > 1500;
-    const kFein = gross ? 8 : 6, kGrob = gross ? 1 : 2;
+    const kFein = gross ? 12 : 6, kMid = gross ? 4 : 2, kGrob = gross ? 1 : 2;
     const kk = new Uint8Array(NX * NZ);
     for (let tj = 0; tj < NZ; tj++) for (let ti = 0; ti < NX; ti++) {
-      let nah = false;
-      for (let s = 0; s <= kFein && !nah; s++) for (let t = 0; t <= kFein && !nah; t++) {
-        const ix = Math.round((X0 + (ti + s / kFein) * L - G.x0) / G.d), iy = Math.round((Z0 + (tj + t / kFein) * L - G.y0) / G.d);
+      let hatBahn = false, hatNah = false;
+      const probeK = gross ? 8 : kFein;
+      for (let s = 0; s <= probeK && !hatBahn; s++) for (let t = 0; t <= probeK && !hatBahn; t++) {
+        const ix = Math.round((X0 + (ti + s / probeK) * L - G.x0) / G.d), iy = Math.round((Z0 + (tj + t / probeK) * L - G.y0) / G.d);
         if (ix >= 0 && iy >= 0 && ix < G.nx && iy < G.ny) {
-          // Bei riesigen Strecken (Nordschleife) 8x8-Feinraster gezielt auf Kacheln legen, die die Fahrbahn beruehren (~75k statt 196k Tri -> schneller Start, 0 Durchstiche)
-          if (gross ? (G.b[iy * G.nx + ix] === VF_BELAG_BAHN) : G.nah[iy * G.nx + ix]) nah = true;
+          if (G.b[iy * G.nx + ix] === VF_BELAG_BAHN) hatBahn = true;
+          else if (G.nah[iy * G.nx + ix]) hatNah = true;
         }
       }
-      kk[tj * NX + ti] = nah ? kFein : kGrob;
+      kk[tj * NX + ti] = gross ? (hatBahn ? kFein : hatNah ? kMid : kGrob) : ((hatBahn || hatNah) ? kFein : kGrob);
+    }
+    // Bei grossen Strecken: direkte Nachbarkacheln einer Fahrbahn-Kachel mindestens kMid (keine 60-m-Stufe neben der Leitplanke).
+    if (gross) {
+      const alt = kk.slice();
+      for (let tj = 0; tj < NZ; tj++) for (let ti = 0; ti < NX; ti++) {
+        if (alt[tj * NX + ti] !== kFein) continue;
+        for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+          const ni = ti + di, nj = tj + dj;
+          if (ni >= 0 && nj >= 0 && ni < NX && nj < NZ && kk[nj * NX + ni] < kMid) kk[nj * NX + ni] = kMid;
+        }
+      }
     }
     const kOf = (ti, tj) => (ti < 0 || tj < 0 || ti >= NX || tj >= NZ) ? kGrob : kk[tj * NX + ti];
     let dreiecke = 0;
-    // Hoehe einer Ecke (s, t von 0..k) der Kachel ti, tj; Randecken an groberen Nachbarn auf deren Kante.
+    // Hoehe einer Ecke (s, t von 0..k) der Kachel ti, tj; Randecken an groberen Nachbarn exakt auf deren Kante (kMid | kFein, kGrob | kMid -> 0 Risse).
     const hEcke = (ti, tj, s, t, k) => {
       const x = X0 + (ti + s / k) * L, z = Z0 + (tj + t / k) * L;
-      const kante = (f, festX) => {   // f: Anteil 0..1 entlang der Kante, Stuetzstellen der groben Kachel je L / kGrob
-        const c = Math.min(kGrob - 1, Math.floor(f * kGrob)), fr = f * kGrob - c;
-        const p = (m) => festX ? hb(x, Z0 + (tj + m / kGrob) * L) : hb(X0 + (ti + m / kGrob) * L, z);
+      const kante = (f, festX, kn) => {
+        const c = Math.min(kn - 1, Math.floor(f * kn)), fr = f * kn - c;
+        const p = (m) => festX ? hb(x, Z0 + (tj + m / kn) * L) : hb(X0 + (ti + m / kn) * L, z);
         return p(c) + (p(c + 1) - p(c)) * fr;
       };
       if (k > kGrob) {
-        if ((s === 0 && kOf(ti - 1, tj) < k) || (s === k && kOf(ti + 1, tj) < k)) return kante(t / k, true);
-        if ((t === 0 && kOf(ti, tj - 1) < k) || (t === k && kOf(ti, tj + 1) < k)) return kante(s / k, false);
+        let knX = k, knZ = k;
+        if (s === 0) knX = Math.min(knX, kOf(ti - 1, tj));
+        else if (s === k) knX = Math.min(knX, kOf(ti + 1, tj));
+        if (t === 0) knZ = Math.min(knZ, kOf(ti, tj - 1));
+        else if (t === k) knZ = Math.min(knZ, kOf(ti, tj + 1));
+        if (knX < k && !(t === 0 || t === k)) return kante(t / k, true, knX);
+        if (knZ < k && !(s === 0 || s === k)) return kante(s / k, false, knZ);
       }
       return hb(x, z);
     };
@@ -333,15 +403,53 @@
       for (let t = 0; t < k; t++) for (let s = 0; s < k; s++) {
         const p0 = E[t * (k + 1) + s], p1 = E[t * (k + 1) + s + 1], p2 = E[(t + 1) * (k + 1) + s + 1], p3 = E[(t + 1) * (k + 1) + s];
         for (const tri of [[p0, p1, p2], [p0, p2, p3]]) {
-          // Dreiecke nur weglassen, wenn alle 3 Ecken strikt im Fahrbahn-Inneren liegen (nie am Rand -> niemals Himmelsloecker neben der Bahn!)
-          if (k === kFein && vfGelUnter(tri[0][0], tri[0][2]) && vfGelUnter(tri[1][0], tri[1][2]) && vfGelUnter(tri[2][0], tri[2][2])) continue;
+          // Dreiecke nur weglassen, wenn alle 3 Ecken UND Schwerpunkt strikt im Fahrbahn-Inneren liegen (mathematisch 0 Luecken am Rand!).
+          if (k === kFein && vfGelUnter(tri[0][0], tri[0][2]) && vfGelUnter(tri[1][0], tri[1][2]) && vfGelUnter(tri[2][0], tri[2][2])) {
+            const cx = (tri[0][0] + tri[1][0] + tri[2][0]) / 3, cz = (tri[0][2] + tri[1][2] + tri[2][2]) / 3;
+            if (vfGelRandAbstand(cx, cz) < -2.2) continue;
+          }
           for (const q of tri) a.push(q[0], q[1], q[2], q[3], q[4], q[5], q[6], q[7]);
           dreiecke += 1;
         }
       }
     }
-    // Ring bis VF_BODEN_WEIT: innen auf den Ecken der groben Randkacheln (Schritt L / 2), aussen das Gelaende am Rand.
-    const F = VF_BODEN_WEIT, uv = [0.5 / T.w, 0.5 / T.h], cf = T.ferne.map((x) => x * VF_BODEN_HELL);
+    // v2.0.37: Nahtloses, buendiges Rasen-Bankett beidseits am Fahrbahnrand (schliesst jede Seitenluecke zwischen Asphalt/Kerb/Karussell und Rasen).
+    const nrm = nrmArg || (typeof VF !== 'undefined' && VF.nrm && VF.nrm.length === pts.length ? VF.nrm : (typeof trackNormals === 'function' ? trackNormals(pts) : null));
+    const tiles = tilesArg || (typeof VF !== 'undefined' ? VF.tiles : null);
+    if (gross && nrm && pts.length > 4) {
+      const half = vfHalbW(), kw = TRACK_KERB_W;
+      const bucht = (tiles && typeof vfBoxBucht === 'function') ? vfBoxBucht(pts, tiles).b : null;
+      const gasse = (tiles && (tiles.find((x) => x && x.gasse) || {}).gasse) || null;
+      const karIn = vfGelKarInnen(pts);
+      const kwEff = (i, sg) => (karIn && karIn[i] === sg) ? 0.65 : kw;
+      const hw0 = (i, sg) => half + (!gasse && sg === VF_BOX_SEITE && bucht ? (bucht[i] || 0) : 0) + kwEff(i, sg);
+      const pushV = (x, y, z) => {
+        const [hh, gg] = vfRasenFleck(x, z), m = hl * (1 + 0.13 * hh);
+        a.push(x, y, z, (x - X0) * su, (z - Z0) * sv, m * (1 + 0.07 * gg), m, m * (1 - 0.10 * gg));
+      };
+      for (const sg of [1, -1]) {
+        const K0 = vfGelKante(pts, nrm, (i, s) => hw0(i, s) - 0.10, sg);
+        const K1 = vfGelKante(pts, nrm, (i, s) => hw0(i, s) + 2.8, sg);
+        const K2 = vfGelKante(pts, nrm, (i, s) => hw0(i, s) + 7.8, sg);
+        const y0 = (p) => { const hh = vfGelWert(G.h, G, p[0], p[1]), gg = hb(p[0], p[1]); return Math.min(hh - 0.022, gg + 0.52); };
+        const y1 = (p) => { const b = vfGelBelag(p[0], p[1]); const gg = hb(p[0], p[1]); if (b && b !== VF_BELAG_BAHN) return gg + 0.02; const hh = vfGelWert(G.h, G, p[0], p[1]); return Math.min(hh * 0.35 + gg * 0.65 - 0.015, gg + 0.36); };
+        const y2 = (p) => hb(p[0], p[1]) - 0.06;
+        for (let i = 0; i + 1 < pts.length; i++) {
+          const a0 = K0[i], b0 = K0[i + 1], a1 = K1[i], b1 = K1[i + 1], a2 = K2[i], b2 = K2[i + 1];
+          if (Math.hypot(b0[0] - a0[0], b0[1] - a0[1]) < 1e-4) continue;
+          const ya0 = y0(a0), yb0 = y0(b0), ya1 = y1(a1), yb1 = y1(b1), ya2 = y2(a2), yb2 = y2(b2);
+          // Streifen 1: buendige Schulter (K0 -> K1)
+          pushV(a0[0], ya0, a0[1]); pushV(b0[0], yb0, b0[1]); pushV(b1[0], yb1, b1[1]);
+          pushV(a0[0], ya0, a0[1]); pushV(b1[0], yb1, b1[1]); pushV(a1[0], ya1, a1[1]);
+          // Streifen 2: weicher Uebergang ins Rasenraster (K1 -> K2)
+          pushV(a1[0], ya1, a1[1]); pushV(b1[0], yb1, b1[1]); pushV(b2[0], yb2, b2[1]);
+          pushV(a1[0], ya1, a1[1]); pushV(b2[0], yb2, b2[1]); pushV(a2[0], ya2, a2[1]);
+          dreiecke += 4;
+        }
+      }
+    }
+    // Ring bis VF_BODEN_WEIT (auf grossen Bergstrecken 4800 E fuer nahtlosen Horizontuebergang): alle Ecken auf hb(x,z).
+    const F = gross ? Math.max(VF_BODEN_WEIT, 4800) : VF_BODEN_WEIT, uv = [0.5 / T.w, 0.5 / T.h], cf = T.ferne.map((x) => x * VF_BODEN_HELL);
     const xa = X0, xb = X0 + NX * L, za = Z0, zb = Z0 + NZ * L;
     const pkt = (x, z) => [x, hb(x, z), z, uv[0], uv[1], cf[0], cf[1], cf[2]];
     const ring = (P0, P1, aus) => {   // innere Kante P0 -> P1, aus = Richtung nach aussen
@@ -895,13 +1003,13 @@
             band(gitter, 0, 0.05, 0, K.hoch, K.gitter, 1);
             band(a, -0.03, K.hoch - 0.08, -0.03, K.hoch, K.stahl, 0.9);
           }
-          // Pfosten (Leitplanke, Zaeune) im Takt laengs des Linienzugs; Performance: jeder zweite (Leitplanke jeder dritte).
+          // Pfosten (Leitplanke, Zaeune) im Takt laengs des Linienzugs; Nordschleife Quality/Ultra echte ~2-m-RAL-Pfostenteilung.
           if (K.takt) {
-            const takt = K.takt * (leicht ? (art === 'leitplanke' ? 3 : 2) : 1) * (n > 5000 ? 2 : 1);
+            const takt = K.takt * (leicht ? (art === 'leitplanke' ? 3 : 2) : 1) * (n > 5000 && leicht ? 1.5 : 1);
             while (naechsterPfosten <= lauf + segL + 1e-6) {
               const u = Math.max(0, Math.min(1, (naechsterPfosten - lauf) / segL));
-              if (art === 'leitplanke') pfosten(u, 0.36, -0.3, K.y + K.hoch + 0.05, 0.2, K.pfosten);
-              else pfosten(u, 0.05, -0.3, K.hoch, art === 'zaun' ? 0.16 : 0.12, K.stahl);
+              if (art === 'leitplanke') pfosten(u, 0.36, -0.55, K.y + K.hoch + 0.05, 0.2, K.pfosten);
+              else pfosten(u, 0.05, -0.55, K.hoch, art === 'zaun' ? 0.16 : 0.12, K.stahl);
               naechsterPfosten += takt;
             }
           }
@@ -983,7 +1091,8 @@
     }
     const kw = TRACK_KERB_W, bucht = vfBoxBucht(pts, tiles).b;
     const gasse = (tiles.find((x) => x && x.gasse) || {}).gasse || null;
-    vfGelSchuerze(bahn.rand, pts, nrm, (i, sg) => half + (!gasse && sg === VF_BOX_SEITE ? (bucht[i] || 0) : 0) + kw);
+    const karIn = vfGelKarInnen(pts);
+    vfGelSchuerze(bahn.rand, pts, nrm, (i, sg) => half + (!gasse && sg === VF_BOX_SEITE ? (bucht[i] || 0) : 0) + ((karIn && karIn[i] === sg) ? 0.65 : kw));
     vfGelAnheben(S, 8, 'h');
     if (bahn.karussell && bahn.karussell.length) vfGelAnheben(bahn.karussell, 8, 'h');
     vfGelAnheben(bahn.rand, 8, 'h');

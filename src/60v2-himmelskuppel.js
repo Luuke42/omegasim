@@ -21,8 +21,8 @@
     return { a: new Float32Array(a), unten, oben };
   }
   function vfU3KuppelBauen(gl) {
-    const klein = vfU3Mobil(), garten = !!(VF.flaeche && VF.flaeche.terr), e0 = VF_U3_RING.e0, e1 = garten ? VF_U3_RING.garten1 : VF_U3_RING.e1, gr = gl.getParameter(gl.MAX_TEXTURE_SIZE);
-    const K = { e0, e1, bild: -1, key: '', s: -1, fertig: false, P: vfU3KuppelProg(gl), Z: [[Math.min(gr, klein ? 4096 : 8192), garten ? 512 : 256, e0, e1], [klein ? 2048 : 4096, klein ? 512 : 1024, e1, 90]] };
+    const klein = vfU3Mobil(), garten = !!(VF.flaeche && VF.flaeche.terr), rN = VF.u3N && VF.u3N.ring, e0 = rN ? rN.e0 : VF_U3_RING.e0, e1 = rN ? rN.e1 : (garten ? VF_U3_RING.garten1 : VF_U3_RING.e1), gr = gl.getParameter(gl.MAX_TEXTURE_SIZE);
+    const K = { e0, e1, bild: -1, key: '', s: -1, fertig: false, P: vfU3KuppelProg(gl), Z: [[Math.min(gr, klein ? 4096 : 8192), (garten || e0 < -2) ? 512 : 256, e0, e1], [klein ? 2048 : 4096, klein ? 512 : 1024, e1, 90]] };
     K.Z = K.Z.map(([w, h, von, bis]) => {
       const t = vfU3Kachel(gl, w, h), fb = gl.createFramebuffer(); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);

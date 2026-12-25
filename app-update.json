@@ -1,5 +1,5 @@
-{"version":"2.0.36","apk":2,"dateien":[
-{"p":"index.html","h":"dada4997c3c984e509cb55e747b9d11b4f11074a38b6bacef392be016056899e","g":14544870},
+{"version":"2.0.37","apk":2,"dateien":[
+{"p":"index.html","h":"668cb41877bebf3b80e96ff80087302369a3948607c41d06fbe20a668585add8","g":14561193},
 {"p":"mp-overview.html","h":"61388dad99cb805de167fe9a10b9ffdb1d4655c450f175f4eeb9ede3a24d04aa","g":9956},
 {"p":"manifest.webmanifest","h":"868416fe2c9d41ebed0b5d479f07bbd16679dd4835e9c526da9eae8046e1e36a","g":639},
 {"p":"favicon.svg","h":"bc804f771d409b0efff2f2a78238a91d843d8d02efc2c614c6bdc544763de931","g":5456},
@@ -2485,11 +2485,12 @@
 {"p":"img/strecken/meppen/meppen_landmarks.webp","h":"f65676ef1b3e63d6d926e52eb3f1b89b7e1c5ddb6fc8494b93e467716d72c6ab","g":164536},
 {"p":"img/strecken/meppen/szene.bin","h":"544bfafa7d55bc7f3961414199523bbbf77e8554bfc096d134ae00d7e99e5564","g":1509896},
 {"p":"img/strecken/meppen/szene.json","h":"212644ff271d4c826936bca13340f77fe1f3a555f72d0054ceb975634febc012","g":2856},
-{"p":"img/strecken/nordschleife.json","h":"4fe2d26bfbb9fad6f93a3e2253a943fa1e08c654ff8ee50bf9ad537c88db2610","g":633752},
+{"p":"img/strecken/nordschleife.json","h":"a40f64e902098de9da0e906c1adcdc09b8f0fb56d7f5823f07b75329875ee5d0","g":922676},
 {"p":"img/strecken/nordschleife/nordschleife_hero_ao.webp","h":"90986a2da73f9004281bf8a5f23768ca321907b2526630c34d60ecbe1b4542c1","g":49540},
 {"p":"img/strecken/nordschleife/nordschleife_landmarks.webp","h":"2db2c8210589793b2c689bbb7a17581624216118b5544dcfb47d5a0097e5450a","g":170660},
-{"p":"img/strecken/nordschleife/szene.bin","h":"ee138efbf72a6dbfee0e13400886351bdea56eb92ff1287cb35e6c40054dd457","g":2226254},
-{"p":"img/strecken/nordschleife/szene.json","h":"6d44ae47bedbb214a533f114358b535e82e3c1cdbd11ecdb76627a169e9f79ae","g":3649},
+{"p":"img/strecken/nordschleife/nordschleife_v37_props.webp","h":"0fd42daf1d756e93d0190d9eb15cd4f901f1c401c176ff0b7e6341e1f856d672","g":76204},
+{"p":"img/strecken/nordschleife/szene.bin","h":"184a4948edb9ccc4ec908a12d544cada8784af379451c50a86db4bbe4364c421","g":3371226},
+{"p":"img/strecken/nordschleife/szene.json","h":"620a3fe95e1e8dedeb8bb63b6462ac04eb84d60dc9881fa64b4272b098561145","g":4037},
 {"p":"img/strecken/sachsenring.json","h":"2731cc65be70cb295f907e99b0eaa7dc04b58a95f11ebccc31e2c8f68525a953","g":376905},
 {"p":"img/strecken/sachsenring/sachsenring_hero_ao.webp","h":"af763164de9a899109509e37a3464ef9e2433de5cdb0c36d9ab24c916a0006df","g":11232},
 {"p":"img/strecken/sachsenring/sachsenring_landmarks.webp","h":"d109d9fc0e020557105eb617cab5635250ec5df2633977eb642117da1c8777ef","g":181716},

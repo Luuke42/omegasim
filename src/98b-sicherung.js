@@ -409,6 +409,19 @@
         } catch (e) { /* dann eben nur fuer diese Sitzung */ }
       }
     }
+    // ---- EINMALIG (v2.0.37): Sektorzeit-Ansagen standardmaessig aus (auch nach aelterem Backup) --
+    {
+      let erledigt = false;
+      try { erledigt = localStorage.getItem('chc.migrate.sektoraus2037.v1') === '1'; } catch (e) { /* privat */ }
+      if (!erledigt) {
+        let geaendert = false;
+        if (cfg['setting-announce-sektor'] === true || cfg['setting-announce-sektor'] === 'true') { cfg['setting-announce-sektor'] = false; geaendert = true; }
+        try {
+          localStorage.setItem('chc.migrate.sektoraus2037.v1', '1');
+          if (geaendert) localStorage.setItem(AUTO_STORE, JSON.stringify(cfg));
+        } catch (e) { /* dann eben nur fuer diese Sitzung */ }
+      }
+    }
     // AUCH HIER GEPRUEFT. Die eigene Ablage ist nicht vertrauenswuerdiger als eine Datei:
     // sie kann aus einer aelteren Fassung stammen, in der ein Regler andere Grenzen hatte.
     const { bad } = presetPruefen(cfg);

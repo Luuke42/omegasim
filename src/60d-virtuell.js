@@ -4054,7 +4054,7 @@
   // img/autos/v5r/: Modell ohne Innenraum, Rad, Lichtorte und die Fahrzeugdaten aus der .xml. Laengen in
   // Metern, im Auto +x links, +y oben, +z vorn; gezeichnet mal VF_AUTO.L / Laenge (so lang wie der Kasten).
   const VF_AUTO_STORE = 'omegasim-vf-auto';
-  const VF_MODELL_PFADE = { v5r: 'img/autos/v5r/', lynx220: 'img/autos/lynx220/', fmcgt4: 'img/autos/fmcgt4/', boxer96: 'img/autos/boxer96/', kaefer: 'img/autos/kaefer/', spider: 'img/autos/spider/', caravelle: 'img/autos/caravelle/', fusca: 'img/autos/fusca/', audirs5: 'img/autos/audirs5/', cavallo360: 'img/autos/cavallo360/', nsx: 'img/autos/nsx/', spirit300: 'img/autos/spirit300/', archerr9: 'img/autos/archerr9/', morley900: 'img/autos/morley900/', vortexgt: 'img/autos/vortexgt/', kongei: 'img/autos/kongei/', carson96: 'img/autos/carson96/', fmccentre04: 'img/autos/fmccentre04/', saxxon: 'img/autos/saxxon/', p992gt3r: 'img/autos/p992gt3r/', mustanggt3: 'img/autos/mustanggt3/', mc12gt1: 'img/autos/mc12gt1/', formel26: 'img/autos/formel26/',
+  const VF_MODELL_PFADE = { v5r: 'img/autos/v5r/', lynx220: 'img/autos/lynx220/', fmcgt4: 'img/autos/fmcgt4/', boxer96: 'img/autos/boxer96/', kaefer: 'img/autos/kaefer/', spider: 'img/autos/spider/', caravelle: 'img/autos/caravelle/', fusca: 'img/autos/fusca/', p356: 'img/autos/p356/', audirs5: 'img/autos/audirs5/', cavallo360: 'img/autos/cavallo360/', nsx: 'img/autos/nsx/', spirit300: 'img/autos/spirit300/', archerr9: 'img/autos/archerr9/', morley900: 'img/autos/morley900/', vortexgt: 'img/autos/vortexgt/', kongei: 'img/autos/kongei/', carson96: 'img/autos/carson96/', fmccentre04: 'img/autos/fmccentre04/', saxxon: 'img/autos/saxxon/', p992gt3r: 'img/autos/p992gt3r/', mustanggt3: 'img/autos/mustanggt3/', mc12gt1: 'img/autos/mc12gt1/', formel26: 'img/autos/formel26/',
     // PR von gnen54 (07.12.2026): Porsche 911 GT3 und Mercedes-AMG GT, Karosserien von Vehicle World (Freigabe der
     // Designerin am 07.12.2026), siehe img/autos/gt3/LIZENZ.txt und img/autos/amggt/LIZENZ.txt.
     gt3: 'img/autos/gt3/', amggt: 'img/autos/amggt/',
@@ -4527,6 +4527,9 @@
             // PR von Gnen54 (08.12.2026): Eigenbau (CC BY 4.0) auf derselben Basis wie der Kaefer 1303 RS, tiefergelegt,
             // dunkelblau mit Laengsstreifen. WIP: Fahrdaten geschaetzt, siehe img/autos/fusca/LIZENZ.txt
             { v: 'fusca', name: t('VW Fusca 1500 Oettinger (Gnen54, WIP)') },
+            // PR von Gnen54 (25.12.2026): Aufbau auf einer Karosserie von Vehicle World (Freigabe), silber mit blauen
+            // Streifen, Rennversion. WIP: Fahrdaten geschaetzt, siehe img/autos/p356/LIZENZ.txt
+            { v: 'p356', name: t('Porsche 356 A Rennversion (Gnen54, WIP)') },
             { v: 'v5r', name: 'Vulture V5.R (Speed Dreams)' }, { v: 'lynx220', name: 'Lynx 220 (Jaguar XJ220, Speed Dreams)' },
             { v: 'fmcgt4', name: 'FMC GT4 (Ford GT40 Mk1, Speed Dreams)' }, { v: 'boxer96', name: 'Boxer 96 (Porsche 911 GT3, Speed Dreams)' },
             // v1.6.85 (Issue #17): die drei weiteren Speed-Dreams-Autos (Modell und Texturen Free Art
@@ -4623,7 +4626,7 @@
   // v1.6.39 BESTELLT: "Bitte virtuelle Autos mit den Motorsounds fest verknuepfen mit passenden Sounds." Jetzt jedes Auto:
   // Vulture V5.R = Corvette C5-R (das Vorbild), FMC GT4 = Ford GT40, Boxer 96 = Porsche 911 GT3 (Boxer-6), Lynx 220 =
   // Jaguar XJ220 mit V6-Biturbo (naechster Klang: Ferrari 296 GT3, V6), Audi RS5 DTM = sein eigener Reihen-4-Turbo.
-  const VF_MOTOR_FEST = { kaefer: 'boxster986', spider: 'listerstorm', caravelle: 'boxster986', fusca: 'fusca1500',
+  const VF_MOTOR_FEST = { kaefer: 'boxster986', spider: 'listerstorm', caravelle: 'boxster986', fusca: 'fusca1500', p356: 'fusca1500',
     v5r: 'c5r', fmcgt4: 'gt40', boxer96: 'p992gt3r', lynx220: 'f296gt3', audirs5: 'rs5dtm',
     // v1.6.103: der Porsche 992 GT3 R nutzt denselben Boxer-6-Klang wie der Boxer 96 (Porsche 911 GT3).
     p992gt3r: 'p992gt3r',
@@ -4699,7 +4702,7 @@
     },
     classic_race: {
       id: 'classic_race', name: 'Historische Rennwagen', rang: 4,
-      autos: ['porsche917k', 'ferrari512bb', 'lolat70', 'capri_gr5', 'fmcgt4'],
+      autos: ['porsche917k', 'ferrari512bb', 'lolat70', 'capri_gr5', 'fmcgt4', 'p356'],
     },
     classic_fun: {
       id: 'classic_fun', name: 'Klassiker & Straßenwagen', rang: 5,
@@ -4711,7 +4714,7 @@
         'rally_205t16', 'rally_alpine', 'rally_celica', 'rally_cosworth', 'rally_delta', 'rally_e30',
         'rally_escort1800', 'rally_evo6', 'rally_fiat131', 'rally_fulvia', 'rally_impreza', 'rally_mini',
         'rally_porsche911', 'rally_quattro', 'rally_r5turbo', 'rally_rs200', 'rally_s4', 'rally_stratos',
-        'fmccentre04', 'saxxon',
+        'fmccentre04', 'saxxon', 'baja',
       ],
     },
     flug: {
@@ -5527,7 +5530,9 @@
   function vfNpcMotor(npc) {
     const e = new CarreraPhysicsEngine();
     Object.assign(e.config, physEngine.config);
-    e.config.gears = physEngine.config.gears;
+    // NPCs fahren ohne die eigene Gangabstufung des Spielerautos (vfGetriebeSetzen).
+    if (VF.getriebeVorher) { e.config.upshiftRpm = VF.getriebeVorher.up; e.config.downshiftRpm = VF.getriebeVorher.down; }
+    e.config.gears = VF.getriebeVorher ? VF.getriebeVorher.gears : physEngine.config.gears;
     // v1.8.136: autoKlug aus - die kluge Automatik gilt nur fuer Fahrerautos, NPCs behalten Tempo und Rundenzeiten.
     Object.assign(e.config, { autoShift: true, autoKlug: false, speedLimitFactor: 1, fuelWeightEffect: 0, tyreEffect: 0, gripScale: 1, aquaplaning: 0 });
     // v2.0.24 (KI P0): Klassenspezifische Hoechstgeschwindigkeit, Beschleunigung & Schaltzeit (bei uebergebenem NPC).
@@ -7510,7 +7515,7 @@
         // v2.0.23: livreeFest auch bei '' (Grundlackierung) setzen, sonst faellt vfModellZeichnen auf VF_LIVREE_VORGABE / Spielerwahl zurueck.
         npc.modell.livreeFest = typeof npc.livree === 'string' ? npc.livree : '';
         vfModellLodLaden(gl, npc.modell, pfad);   // v1.7.32
-        npc.P = vfHandlingProfil(vfPhysikAus(daten.meta.physik));
+        npc.P = vfHandlingProfil(vfPhysikAus(Object.assign({}, daten.meta.physik, { heck: null })));   // NPCs ohne physik.heck
         npc.bahn = null;
         if (npc.motor && npc.auto) npc.motor = vfNpcMotor(npc);
       }).catch(() => { npc.modellFehl = true; /* NPC ohne Modell bleibt unsichtbar */ });
@@ -7520,14 +7525,40 @@
       vfNpcStimmeVorladen(VF.npcs.map((x) => vfMotorVon(x.auto)).filter(Boolean));
     }
   }
+  // PR Gnen54 (25.12.2026, Baja-Kaefer): eigene Gangabstufung je Auto, physik.getriebe = { baender: [Anteil der
+  // Hoechstgeschwindigkeit am Ende jedes Gangs], hoch, runter } (Schaltdrehzahlen). Gilt nur waehrend der virtuellen Fahrt des
+  // Spielers. Drehzahlbezug (rpmScale) und Kalibrierung bleiben, ein kuerzerer Gang zieht also auch staerker. Eigenes Feld statt
+  // Aendern des gemeinsamen: NPCs und echte Autos behalten ihres.
+  function vfGetriebeSetzen(G) {
+    vfGetriebeZurueck();
+    const c = physEngine && physEngine.config;
+    if (!c || !G || !Array.isArray(G.baender) || G.baender.length < 2) return;
+    VF.getriebeVorher = { gears: c.gears, up: c.upshiftRpm, down: c.downshiftRpm };
+    c.gears = G.baender.map((x) => ({ ratio: REDLINE_RPM / c.rpmScale / x, topFrac: x }));
+    if (G.hoch) c.upshiftRpm = G.hoch;
+    if (G.runter) c.downshiftRpm = G.runter;
+    VF.getriebeEigen = c.gears;
+    physEngine.state.currentGear = Math.min(physEngine.state.currentGear || 0, c.gears.length - 1);
+  }
+  function vfGetriebeZurueck() {
+    const a = VF.getriebeVorher, c = physEngine && physEngine.config;
+    if (a && c && c.gears === VF.getriebeEigen) {
+      c.gears = a.gears; c.upshiftRpm = a.up; c.downshiftRpm = a.down;
+      physEngine.state.currentGear = Math.min(physEngine.state.currentGear || 0, c.gears.length - 1);
+    }
+    VF.getriebeVorher = null; VF.getriebeEigen = null;
+  }
   // Fahrprofil fuer vfDynamik aus den Daten der .xml. Die Reibwerte von Speed Dreams sind ohne den dortigen
   // Reifentemperatur-Zuschlag gerechnet: mal 1,3 vorn, hinten wie beim GT3 abgestimmt 28 % mehr (breitere
   // Reifen, Abtrieb hinten). Abtrieb in N je (m/s)^2 aus Auftriebsbeiwert plus Fluegel, je Achse.
   function vfPhysikAus(d) {
     const mu = (d.reifen && d.reifen.vorn ? d.reifen.vorn.mu : 1.2) * 1.3;
-    return Object.assign({}, VF_GT3, {
+    // PR Gnen54 (25.12.2026, Baja-Kaefer): physik.heck = { griff, tc, grenze } je Auto: Griff hinten zu vorn (sonst 1,28), Anteil des
+    // Hinterachsgriffs fuer den Antrieb (sonst wie GT3), Schwimmwinkel in Grad, ab dem die Traktion zuruecknimmt. Nur der Spieler.
+    const hk = d.heck || null;
+    return Object.assign({}, VF_GT3, hk ? { tc: hk.tc || VF_GT3.tc, driftGrenze: hk.grenze || 0 } : null, {
       m: d.masse, Iz: d.masse * (d.laenge * d.laenge + d.breite * d.breite) / 12 * (d.massenVerteilung || 0.85),
-      a: d.a, b: d.b, h: d.schwerpunktHoehe, muV: mu, muH: mu * 1.28, lenkGrad: d.lenkGrad, bremsVorn: d.bremsVorn,
+      a: d.a, b: d.b, h: d.schwerpunktHoehe, muV: mu, muH: mu * (hk && hk.griff || 1.28), lenkGrad: d.lenkGrad, bremsVorn: d.bremsVorn,
       kV: 0.5 * 1.23 * ((d.auftriebVorn || 0) + (d.fluegelVorn || 0)), kH: 0.5 * 1.23 * ((d.auftriebHinten || 0) + (d.fluegelHinten || 0)) });
   }
   // Die schnellere Abstimmung auf ein Fahrprofil anwenden: mehr Grip, mehr Einschlag und eine
@@ -8583,6 +8614,7 @@
       : /MIRROR|EXALT|EXHAUST|CALIPER|CHROME/i.test(n) ? 2 : t.rolle === 'anbau' ? 3 : 0;
     t._felge = /RIM|FELGE|WHEEL/i.test(n) ? 0.52 : 0.04;
     t._glasArt = /EMISSIVE.*REAR|TAILLIGHT/i.test(n) ? 1 : (t.rolle !== 'glas' || /EMISSIVE.*FRONT|HEADLIGHT/i.test(n)) ? 2 : 0;
+    t._figur = /^(INT_)?Fahrer/.test(n);   // Fahrerfigur der Autos von Gnen54 (ohne Lenkrad)
     t._meta = true;
     return t;
   }
@@ -8611,7 +8643,7 @@
     const map = new Map(), liste = [];
     for (let i = 0; i < teile.length; i++) {
       const t = vfTeilMeta(teile[i]);
-      if (!istRad && (t.prop || t.nabe || t._lenkrad || t._fahrer)) { liste.push([t]); continue; }
+      if (!istRad && (t.prop || t.nabe || t._lenkrad || t._fahrer || t._figur)) { liste.push([t]); continue; }
       const rKey = istRad ? (t.achse || '') + '|' + t._felge
         : ((t.rolle === 'scheinwerfer' || t.rolle === 'ruecklicht') ? t.rolle : '') + '|' + (t._innen ? 1 : 0) + '|' + (t._lack ? 1 : 0) + '|' + t._klarKat;
       const schl = (uint32Ok ? '0' : (t.ecke0 || 0)) + '|' + t.tex + '|' + rKey;
@@ -11163,8 +11195,45 @@
   // v1.7.24: der Schritt EINES Spielers je Bild (bis 1.7.23 mitten in vfBild): Rueckwaertsgang, Fahrphysik, Spuren,
   // Geist (nur Spieler 1), Einschlag der Raeder, Ort auf der Strecke, Bruecke, Box (nur Spieler 1), Abseits, Randstein.
   // Fuer Spieler 2 laeuft er mit dessen Zustand in VF (vfSplitTausch). nr = Spieler (Rumpeln an dessen Pad).
+  // PR Gnen54 (14.12.2026): eigene Motorleistung je Auto. Das Fahrmodell ist fuer alle Autos auf
+  // einen GT3 abgestimmt; ein Auto mit physik.leistungFaktor / physik.vmaxFaktor (auto.json) faehrt mit weniger Antrieb
+  // und Hoechsttempo. Genutzt werden die Faktoren des Motorkennfelds (state.setupLeistung/setupVmax, 98i-setup.js): die
+  // Basis (Setup oder neutral) wird je Bild mit dem Faktor des Autos multipliziert. Setzt der Rennstart das Setup neu,
+  // wird der neue Wert die Basis. Beim Beenden kommt die Basis zurueck (vfLeistungZurueck). Ohne Faktor: nichts geschieht.
+  // Mehr Moment unten herum (physik.drehmomentUnten). Die gemeinsame Drehmomentkurve (torqueAt, 30-input.js) bleibt unveraendert; der
+  // Antrieb dieses Autos wird je Bild mit (m + u * (1 - m)) / m multipliziert, m = Moment bei der aktuellen Drehzahl.
+  // Am Spitzenmoment (6200 U/min) und darueber: Faktor 1, Hoechsttempo unveraendert.
+  function vfDrehmomentFaktor(st, u) {
+    if (!(u > 0) || !physEngine || typeof physEngine.rpmRawAt !== 'function') return 1;
+    const g = st.currentGear || 0;
+    if (g < 0) return 1;
+    const raw = physEngine.rpmRawAt(Math.abs(st.speedKmh || 0), g);
+    // wie thrustAt: im ersten Gang schleift die Kupplung bis zur Startdrehzahl, dort gilt schon das Spitzenmoment
+    if (g === 0 && raw < (physEngine.config.launchClutchRpm || 0)) return 1;
+    const m = torqueAt(Math.min(Math.max(raw, 0), REDLINE_RPM));
+    return m > 0 && m < 1 ? (m + u * (1 - m)) / m : 1;
+  }
+  function vfLeistungHalten(st) {
+    if (!st) return;
+    const fL = (VF.leistungF || 1) * vfDrehmomentFaktor(st, VF.momentU || 0), fV = VF.vmaxF || 1;
+    if (fL === 1 && fV === 1 && st.vfLeistSoll === undefined) return;
+    const bL = st.vfLeistSoll !== undefined && st.setupLeistung === st.vfLeistSoll ? st.vfLeistBasis : (st.setupLeistung || 1);
+    const bV = st.vfVmaxSoll !== undefined && st.setupVmax === st.vfVmaxSoll ? st.vfVmaxBasis : (st.setupVmax || 1);
+    st.vfLeistBasis = bL; st.vfVmaxBasis = bV;
+    st.setupLeistung = st.vfLeistSoll = bL * fL;
+    st.setupVmax = st.vfVmaxSoll = bV * fV;
+  }
+  function vfLeistungZurueck(st) {
+    if (st && st.vfLeistSoll !== undefined) {
+      if (st.setupLeistung === st.vfLeistSoll) st.setupLeistung = st.vfLeistBasis;
+      if (st.setupVmax === st.vfVmaxSoll) st.setupVmax = st.vfVmaxBasis;
+    }
+    if (st) { st.vfLeistSoll = st.vfVmaxSoll = st.vfLeistBasis = st.vfVmaxBasis = undefined; }
+    VF.leistungF = 1; VF.vmaxF = 1; VF.momentU = 0;
+  }
   function vfSpielerSchritt(dt, st, nr) {
     const p1 = nr === 1;
+    if (p1 && physEngine && physEngine.state === st) vfLeistungHalten(st);   // Motorleistung je Auto (PR Gnen54)
     // Rueckwaertsgang raus wie auf der echten Bahn (aus PR 4 von gnen54: "Sobald er dann wieder steht und ich Gas
     // gebe, geht er aus dem Rueckwaertsgang raus"), nur Automatik: erst rueckwaerts gefahren, dann mit losgelassenem
     // Gas zum Stehen gekommen - der naechste Gasstoss legt den Vorwaertsgang ein. Ausgewertet wird der ANSTIEG des
@@ -12594,8 +12663,16 @@
   // Spiegel und Rahmen erst ab deutlichem Umsehen ausblenden (15 Grad): schon 2 Grad (ein Stick, der nicht ganz in
   // die Mitte zurueckfaellt) liessen sie sonst verschwinden (aus PR 4 von gnen54).
   function vfKameraWeitGedreht() { const D = vfDreh(), w = 15 * Math.PI / 180; return Math.abs(D.g) > w || Math.abs(D.n) > w; }
+  // PR Gnen54 (25.12.2026, GEMELDET: "die Aussenspiegel werden beim Baja nicht mehr angezeigt"): in der Innenraumkamera haben nur
+  // Autos mit eigenem Cockpitmodell (cockpit.json) lebende 3D-Spiegel. Alle anderen zeigen dort den gewaehlten Rueckspiegel
+  // wie in der Kamera "Motorhaube". Nicht in VR.
+  function vfSpiegelImCockpit() {
+    if (VF.vr || !VF.modell || VF.flieger || VF.heliModell) return false;
+    const c = VF.modell.vrCockpit, T = c && typeof c === 'object' && c.meta && c.meta.teile;
+    return !(Array.isArray(T) && T.some((x) => /^spiegel_/.test(x.rolle || '')));
+  }
   function vfSpiegelSichtbar() {
-    return vfSpiegelAn() && vfKameraId() === 'haube' && !!(VF.modell && VF.tprog) && !VF.laedt && !vfKameraWeitGedreht();
+    return vfSpiegelAn() && (vfKameraId() === 'haube' || (vfKameraId() === 'cockpit' && vfSpiegelImCockpit())) && !!(VF.modell && VF.tprog) && !VF.laedt && !vfKameraWeitGedreht();
   }
   // Rahmen als HTML (je Spiegel ein div.vf-spiegel), null = alle weg.
   function vfSpiegelRahmen(liste) {
@@ -12692,7 +12769,7 @@
     const auto = vfAutoWahl();
     const hb = VF.modell.meta && VF.modell.meta.haube, sp = VF.modell.meta && VF.modell.meta.spiegel;
     let liste = vfSpiegelRechtecke(w, h, auto, dpr);
-    if (vfSitzMoeglich('haube')) {
+    if (vfKameraId() === 'haube' && vfSitzMoeglich('haube')) {
       liste = vfSpiegelMitSitz(liste, w, h, {
         tanV: Math.tan((VF.fovJetzt || 70) * Math.PI / 360),
         neig0: hb && typeof hb.neigung === 'number' ? hb.neigung : Math.atan(1.2 / 30) * 180 / Math.PI,
@@ -14086,9 +14163,18 @@
     // v1.8.105: Glanz der Lackierung (auto.json list[].glanz): Klarlack der lackierten Karosserie 0,5 * glanz (Quality; Ultra
     // liest klar ueber 0,5 als staerkere Spiegelung, VF_ULTRA_AUTO_PLASTIK). Performance hat keinen Klarlack: unveraendert.
     const klarLack = 0.5 * ((livreeId && !lackHex && M.livreeGlanz && M.livreeGlanz[livreeId]) || 1);
+    // PR Gnen54 (25.12.2026): Klarlack je Auto ohne Lackierungsliste (auto.json "lack": { tex, glanz }), z. B. Silber Metallic des
+    // Porsche 356 A. Nur die Teile mit dieser Textur, nur ohne eigene Lackfarbe; sonst 0,5 wie bisher.
+    const lackEig = M.meta && M.meta.lack && M.meta.lack.glanz > 0 && !lackHex ? M.meta.lack : null;
     const vrCockpit = istCockpit;
+    // Die Kamera "haube" sitzt bei den Autos von Gnen54 auf Augenhoehe im Innenraum und laesst sich ueber die Sitzposition
+    // verschieben, also bis in die Fahrerfigur: dann die Figur weglassen (nicht im Spiegel, nicht bei Gegnern).
+    const kopfWeg = !spiegel && !vfGeistA && !VF.umwPass && M === VF.modell && vfKameraId() === 'haube';
     const innen = vrCockpit || (auge && Math.hypot(auge[0] - x, auge[2] - y) < d.laenge * s * 0.45 && auge[1] < (d.hoehe || 1.4) * s);
-    const glasToenung = vfScheibenToenung(), glasOpak = !innen && glasToenung >= 1;
+    // auto.json "glas": { tint: [r, g, b], alpha, glanz }: eigene Toenung, Deckkraft und Spiegelung; alpha gilt, solange die
+    // Option Scheibentoenung auf der Vorgabe steht.
+    const glasEig = (M.meta && M.meta.glas) || null, glasWahl = vfScheibenToenung();
+    const glasToenung = (glasEig && glasEig.alpha && glasWahl === VF_SCHEIBE_VORGABE) ? glasEig.alpha : glasWahl, glasOpak = !innen && glasToenung >= 1;
     const autoDreck = vfUltraDreckFuer(x, y);
     const nutzAuf = (!M.wrackW && !M.stellW && !M.animW && Q.aufbauGruppen) ? Q.aufbauGruppen : null;
     const aufListe = nutzAuf ? nutzAuf.teile : Q.aufbauTeile, aufIbo = nutzAuf ? nutzAuf.ibo : Q.ibo;
@@ -14109,6 +14195,7 @@
       if ((fern || glasOpak) && vfIstInnen(t)) continue;
       if (spiegel && vfSpbWinzig(t, aufListe)) continue;
       if (vrCockpit && t._fahrer) continue;
+      if (kopfWeg && t._figur) continue;
       if (vrCockpit && M.vrCockpit && typeof M.vrCockpit === 'object' && M.vrCockpit.meta && M.vrCockpit.meta.hide_old_interior && vfIstInnen(t)) continue;
       if (!M.wrackW && t.blatt && M.blattAlpha !== undefined && M.blattAlpha < 0.99) { blattFade.push(t); continue; }
       const istSw = t.rolle === 'scheinwerfer', istRl = t.rolle === 'ruecklicht';
@@ -14116,7 +14203,7 @@
       const lackTeil = t._lack;
       dreckJetzt = lackTeil ? autoDreck : 0;
       const teilTint = lackTeil ? lackTint : (istSw && lk > 0 ? VF_TINT_SW : (istRl && (lk > 0 || bremst) ? VF_TINT_RL : VF_WEISS));
-      const teilKlar = vfTeilKlar(t, (M.livree && t.tex === M.livree.paint) ? klarLack : 0.5);
+      const teilKlar = vfTeilKlar(t, ((M.livree && t.tex === M.livree.paint) ? klarLack : 0.5) * ((lackEig && t.tex === lackEig.tex) ? lackEig.glanz : 1));
       const teilW = (t._lenkrad && nativeLenkW) ? nativeLenkW
         : (M.wrackW && M.wrackW.get(t)) || (M.stellW && M.stellW.get(t)) || (M.animW && M.animW.get(t)) || (t.prop && M.propW) || (t.nabe && M.radW && M.radW.get(t)) || aufbau;
       if (u.uVrCut && ckMetaCut) {
@@ -14210,7 +14297,7 @@
         gl.depthMask(false);
         gl.enable(gl.BLEND);
       } else {
-        setze(gW, VF_GLAS_TINT, 0, innen ? Math.min(0.12, glasToenung) : glasToenung, 0, 1, 0, innen ? 0.2 : 1); teil(t);
+        setze(gW, (glasEig && glasEig.tint) || VF_GLAS_TINT, 0, innen ? Math.min(0.12, glasToenung) : glasToenung, 0, 1, 0, innen ? 0.2 : ((glasEig && glasEig.glanz) || 1)); teil(t);
       }
     }
     gl.disable(gl.POLYGON_OFFSET_FILL);
@@ -15704,6 +15791,12 @@
             if (VF.downshiftVorher === undefined) VF.downshiftVorher = physEngine.config.downshiftRpm;
             physEngine.config.downshiftRpm = Math.min(phR.rueckschaltRpm, 5300);
           }
+          vfGetriebeSetzen(phR.getriebe);   // eigene Gangabstufung je Auto (PR Gnen54, Baja-Kaefer)
+          // PR Gnen54 (14.12.2026): eigene Motorleistung je Auto (physik.leistungFaktor, physik.vmaxFaktor, physik.drehmomentUnten).
+          // Wirkt nur waehrend der virtuellen Fahrt, siehe vfLeistungHalten.
+          VF.leistungF = phR.leistungFaktor > 0 ? +phR.leistungFaktor : 1;
+          VF.vmaxF = phR.vmaxFaktor > 0 ? Math.min(1, +phR.vmaxFaktor) : 1;
+          VF.momentU = phR.drehmomentUnten > 0 ? Math.min(1, +phR.drehmomentUnten) : 0;
         }).catch(() => { if (VF.gl === gl) VF.modellFehl = true; showHudToast(t('Auto-Modell nicht ladbar – es fährt der Kasten')); });
       }
     }
@@ -15944,7 +16037,7 @@
   // Standard ist der Vulture V5.R (wie das Auto); "Wie in Optionen" folgt dem globalen Ton (sentinel).
   function vfMotorGewaehlt() {
     if (vfMotorFest()) return vfMotorFest();
-    const def = ({ v5r: 'sd_v5r', lynx220: 'sd_lynx', fmcgt4: 'sd_fmc', boxer96: 'sd_boxer', kaefer: 'boxster986', spider: 'listerstorm', caravelle: 'boxster986', fusca: 'fusca1500' })[vfAutoWahl()] || 'sd_v5r';
+    const def = ({ v5r: 'sd_v5r', lynx220: 'sd_lynx', fmcgt4: 'sd_fmc', boxer96: 'sd_boxer', kaefer: 'boxster986', spider: 'listerstorm', caravelle: 'boxster986', fusca: 'fusca1500', p356: 'fusca1500' })[vfAutoWahl()] || 'sd_v5r';
     try { const v = localStorage.getItem(VF_MOTOR_STORE); return v === null ? def : v; } catch (e) { return def; }
   }
   function vfMotorZiel() { const g = vfMotorGewaehlt(); if (g && g !== VF_MOTOR_GLOBAL) return g; return $('sound-profile') ? $('sound-profile').value : ''; }
@@ -17138,8 +17231,10 @@
     VF.vorherSpieler = null;
     if (VF.autoShiftVorher !== undefined) physEngine.config.autoShift = VF.autoShiftVorher;
     VF.autoShiftVorher = undefined;
+    vfGetriebeZurueck();   // vor downshiftVorher
     if (VF.downshiftVorher !== undefined && physEngine && physEngine.config) physEngine.config.downshiftRpm = VF.downshiftVorher;
     VF.downshiftVorher = undefined;
+    if (physEngine) vfLeistungZurueck(physEngine.state);   // Motorleistung je Auto (PR Gnen54)
     // v1.3.66 BESTELLT: "Wenn ich aus dem virtuellen Fahren zurueckkomme, das Auto-Tempo auf 0 km/h
     // zuruecksetzen." Die Fahrphysik ist dieselbe wie im Cockpit; ohne Reset stand dort noch das
     // Tempo (und der Gang) der virtuellen Fahrt, bis das echte Auto sich bewegte.

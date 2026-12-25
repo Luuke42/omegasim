@@ -429,8 +429,10 @@
       + '  vec3 krone = mix(fichte, buche, smoothstep(0.32, 0.72, n1 * 0.65 + n2 * 0.35)) * (0.64 + 0.62 * n3);'
       + '  al = mix(al, krone, wFern * 0.88); }'
       + ' if (gel > 0.5 && k.g < 0.94) { float sch = smoothstep(0.94, 0.38, k.g); al = mix(al, al * vec3(0.72, 0.76, 0.66), sch * 0.45); }'
+      // v2.0.38: Auf dem Modellflugplatz (mass ~ 4.8) dezente gemaehte Maehstreifen rund um die Startbahn + weicher Uebergang in Naturwiese & weite Waelder.
+      + ' if (mass > 3.0 && mass < 10.0) { float mp = (1.0 - smoothstep(420.0, 560.0, abs(vw.x))) * (1.0 - smoothstep(135.0, 265.0, abs(vw.z - 25.0))); float stM = sin(vw.z * 0.145); al *= 1.0 + mp * (0.048 * stM + 0.045); al = mix(al, al * vec3(0.95, 1.04, 0.90), mp * 0.32); }'
       + ' vec3 c = al * (sonF * (nl * so) * (0.96 + 0.26 * fl * (1.0 - wFern)) + himF * (k.g * ao) + sonF.g * 0.03 + lDif + strahl(vw, N, 0.45)) + al * vec3(1.25, 1.30, 0.50) * sonF * (gegen * so * 0.55 * (1.0 - wFern)) + himF * ((0.022 + 0.045 * nass) * fl * k.g);'
-      + ' if (gel < 0.5) c = mix(c, WALD * (sonF * 0.27 + himF * 0.50), mass > 1.5 ? smoothstep(2600.0, 4200.0, w) : smoothstep(700.0, 1500.0, w));'
+      + ' if (gel < 0.5) c = mix(c, WALD * (sonF * 0.34 + himF * 0.54), mass > 1.5 ? smoothstep(2800.0, 4600.0, w) : smoothstep(700.0, 1500.0, w));'
       + ' gl_FragColor = vec4(raus(dunst(c, -V, gel > 0.5 ? min(w, 3400.0) : (mass > 1.5 ? w : min(w, 2000.0)))), 1.0); }', K.kopf);
   }
   // Farben des Rasens je Boden (linear): satt und trocken; erde = Anteil offener Erde.
@@ -627,7 +629,7 @@
       auf(U.gras);
       const u = H.u;
       gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, T.gras); gl.activeTexture(gl.TEXTURE0);
-      gl.uniform1f(u.mass, F.garten ? VF_U3_TERRASSE.mass : 1); vfU3WieseSetzen(gl, u, R); gl.uniform3f(u.mittel, T.mittel[0], T.mittel[1], T.mittel[2]);
+      gl.uniform1f(u.mass, F.garten ? VF_U3_TERRASSE.mass : ((VF.frei && VF.frei.flugplatz) ? 4.8 : 1)); vfU3WieseSetzen(gl, u, R); gl.uniform3f(u.mittel, T.mittel[0], T.mittel[1], T.mittel[2]);
       if (u.filz) gl.uniform1f(u.filz, R.filz ? 1 : 0);
       const pu = F.garten || F.feld || F.boden;
       vfU3Attribute(gl, H, pu); vfZeichneTeile(gl, pu, eb, 0, null);

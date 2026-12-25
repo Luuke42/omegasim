@@ -22,9 +22,9 @@
    "variante": 0,
    "tex": 0,
    "ecke0": 0,
-   "ecken": 1022,
+   "ecken": 934,
    "index0": 0,
-   "indizes": 1668,
+   "indizes": 1530,
    "stufe": "q"
   },
   {
@@ -32,54 +32,54 @@
    "variante": 0,
    "tex": 0,
    "ecke0": 0,
-   "ecken": 1022,
+   "ecken": 934,
    "index0": 0,
-   "indizes": 1668,
+   "indizes": 1530,
    "stufe": "p"
   },
   {
    "name": "flug_bau",
    "variante": 0,
    "tex": 1,
-   "ecke0": 1022,
-   "ecken": 14992,
-   "index0": 1668,
-   "indizes": 22554,
+   "ecke0": 934,
+   "ecken": 19798,
+   "index0": 1530,
+   "indizes": 29760,
    "stufe": "q"
   },
   {
    "name": "flug_bau",
    "variante": 0,
    "tex": 1,
-   "ecke0": 1022,
-   "ecken": 14992,
-   "index0": 1668,
-   "indizes": 22554,
+   "ecke0": 934,
+   "ecken": 19798,
+   "index0": 1530,
+   "indizes": 29760,
    "stufe": "p"
   },
   {
    "name": "flug_detail",
    "variante": 0,
    "tex": 2,
-   "ecke0": 16014,
-   "ecken": 29888,
-   "index0": 24222,
-   "indizes": 48216,
+   "ecke0": 20732,
+   "ecken": 42528,
+   "index0": 31290,
+   "indizes": 67452,
    "stufe": "q"
   },
   {
    "name": "flug_detail",
    "variante": 0,
    "tex": 2,
-   "ecke0": 16014,
-   "ecken": 29888,
-   "index0": 24222,
-   "indizes": 48216,
+   "ecke0": 20732,
+   "ecken": 42528,
+   "index0": 31290,
+   "indizes": 67452,
    "stufe": "p"
   }
  ],
- "ecken": 45902,
- "indizes": 72438,
+ "ecken": 63260,
+ "indizes": 98742,
  "groesse": {
   "breite": 1,
   "tiefe": 1,
@@ -88,7 +88,7 @@
  "autor": "OmegaSim (Blender 5.3)",
  "lizenz": "AGPL-3.0",
  "dreiecke": {
-  "q": 24146,
-  "p": 24146
+  "q": 32914,
+  "p": 32914
  }
 }

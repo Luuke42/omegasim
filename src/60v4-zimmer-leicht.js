@@ -7,9 +7,9 @@
   const VF_U3_WANDBILD = { n: [2048, 256, 256], gross: [8192, 512, 512], spalten: 16 };
   function vfU3WandBildProg(gl) {
     const nacht = vfU3Dunkel();
-    return vfU3Prog(gl, 'attribute vec3 p; attribute vec2 uv; attribute vec2 n; uniform mat4 m; varying vec3 vw; varying vec2 v;' + (nacht ? ' uniform vec3 horF; varying vec3 vstr;' + vfU3StrahlGlsl() : '') + ' void main(){ gl_Position = m * vec4(p, 1.0); vw = p; v = uv;'
+    return vfU3Prog(gl, 'attribute vec3 p; attribute vec2 uv; attribute vec2 n; uniform mat4 m; varying vec3 vw; varying vec2 v;' + (nacht ? (vfGl2UboAktiv(gl) ? vfGl2LichtUboGlsl(gl) : ' uniform vec3 horF;') + ' varying vec3 vstr;' + vfU3StrahlGlsl() : '') + ' void main(){ gl_Position = m * vec4(p, 1.0); vw = p; v = uv;'
       + (nacht ? ' vstr = strahl(p, vec3(n.x, n.x == 0.0 && n.y == 0.0 ? -1.0 : 0.0, n.y), 0.05) * 1.6 / max(horF.g, 0.05);' : '') + ' }',
-      'varying vec3 vw; varying vec2 v;' + (nacht ? ' varying vec3 vstr;' : '') + ' uniform sampler2D tx; uniform sampler2D rausch; uniform vec3 fenF; uniform vec3 aug;' + vfU3Glsl()
+      'varying vec3 vw; varying vec2 v;' + (nacht ? ' varying vec3 vstr;' : '') + ' uniform sampler2D tx; uniform sampler2D rausch; uniform vec3 fenF; uniform vec3 aug;' + vfU3Glsl(gl)
       + 'void main(){ vec4 t = texture2D(tx, v); vec3 o = t.rgb; if (t.a < 0.996) { vec3 r = normalize(vw - aug); float az = atan(r.x, r.z), hk = 0.05 + 0.17 * texture2D(rausch, vec2(az * 0.62, 0.21)).r;'
       + ' vec3 dr = mix(fenF * vec3(0.27, 0.31, 0.19) * (0.7 + 0.6 * texture2D(rausch, vec2(az * 2.3, r.y * 3.0)).b), fenF * mix(vec3(1.06, 1.02, 0.96), vec3(0.82, 0.93, 1.06), clamp(r.y * 1.4, 0.0, 1.0)), smoothstep(hk - 0.03, hk + 0.05, r.y)); o = mix(raus(dr), o, t.a); }'
       // Scheinwerfer auf der Wand: heller, ohne auszureissen (0 = genau das Bild).

@@ -149,7 +149,7 @@
       } catch (e) { /* optional */ }
       vr.cv = document.createElement('canvas');
       vr.cv.style.visibility = 'hidden';
-      vr.gl = vr.cv.getContext('webgl', { antialias: true, alpha: false, xrCompatible: true });
+      vr.gl = vfGlHolen(vr.cv, { antialias: true, alpha: false, xrCompatible: true });
       if (!vr.gl) { vfVrLog(vr, 'kein WebGL'); session.end().catch(() => {}); return; }
       (vr.gl.makeXRCompatible ? vr.gl.makeXRCompatible() : Promise.resolve()).then(() => {
         if (vr.beendet) return;

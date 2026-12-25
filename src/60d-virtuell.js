@@ -93,7 +93,7 @@
   // ---- WebGL ------------------------------------------------------------------------------
   function vfShader(gl, typ, quelle) {
     const s = gl.createShader(typ);
-    quelle = vfHdrQuelle(gl, typ, quelle);   // v2.0.8 (Ultra, 60o-kamera.js): Ausgabe wahlweise als lineares Licht
+    quelle = vfGlsl300(gl, typ, vfHdrQuelle(gl, typ, quelle));   // v2.0.8 HDR + v2.0.40 GLSL ES 3.00 (WebGL 2)
     gl.shaderSource(s, quelle); gl.compileShader(s);
     if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
     return s;
@@ -1370,12 +1370,12 @@
         + 'HP float h21(HP vec2 q){ return fract(sin(dot(q, vec2(127.1, 311.7))) * 43758.5453); }'
         + 'float rausch(HP vec2 q){ HP vec2 i = floor(q); vec2 f = fract(q); f = f * f * (3.0 - 2.0 * f);'
         + ' return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y); }' : '')
-        + 'uniform sampler2D tx; uniform vec3 nebel; uniform sampler2D sch; uniform float schatt; uniform float glanz;'
+        + 'uniform sampler2D tx; uniform vec3 nebel; ' + (vfGl2HwSchatten(gl) ? 'uniform highp sampler2DShadow sch;' : 'uniform sampler2D sch;') + ' uniform float schatt; uniform float glanz;'
         + 'uniform float belichtung; uniform float bump; uniform HP float bias; uniform HP float biasPixel; uniform vec3 sonne; uniform float studio;'
         + (ULT ? 'uniform float fotoGlanzA;' : 'uniform vec4 qb;')   // v1.8.105: Fahrbahn in Quality; v1.8.220: direkte SSR-Maske in Ultra
         + 'vec3 filmic(vec3 x){ return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14), 0.0, 1.0); }'
-        + 'HP float schTiefe(HP vec4 v){ return dot(v, vec4(1.0, 1.0/255.0, 1.0/65025.0, 1.0/16581375.0)); }'
-        + vfSchattenWeichGlsl()   // v1.7.78: weicher Schattenrand
+        + (vfGl2HwSchatten(gl) ? '' : 'HP float schTiefe(HP vec4 v){ return dot(v, vec4(1.0, 1.0/255.0, 1.0/65025.0, 1.0/16581375.0)); }')
+        + vfSchattenWeichGlsl(gl)   // v1.7.78 / v2.0.40: weicher Schattenrand (HW-PCF auf WebGL 2)
         + vfFotoGlsl()            // v1.7.78: Fotolook
         + (ULT ? vfUltraFlaecheUniforms() : '')
         + 'void main(){'
@@ -1418,7 +1418,7 @@
         + '   HP float b = vsp.z - bias;'
         // v1.7.78 GEMELDET: "einige Schatten sind noch eckig ... sie duerfen verschwommen sein, aber bitte nicht kantig, und
         // schon gar nicht im Ultra-Modus". Weiche Scheibe statt 3x3-Gitter (vfSchattenWeich): gleich viele Abtastungen.
-        + '   float s = ' + vfSchattenWeich('biasPixel', 2.4) + ';'
+        + '   float s = ' + vfSchattenWeich('biasPixel', 2.4, gl) + ';'
         + '   c *= mix(1.0, 0.42, s); }'
         + ' float f = ' + vfNebelF() + '; gl_FragColor = vec4(mix(c, mix(nebel, dunst, vsd * vsd), f), ' + (ULT ? 'fotoGlanzA > 0.0 ? 1.0 - clamp(fotoGlanzA * t.a, 0.0, 1.0) : 1.0' : '1.0') + '); }'));
     }
@@ -3487,7 +3487,7 @@
       gl.uniform1f(u.bias, VF_SCHATTEN_BIAS);
       gl.uniform1f(u.biasPixel, VF.schatte ? VF_SCHATTEN_PCF / VF.schatte.size : 0);
       gl.activeTexture(gl.TEXTURE1);
-      gl.bindTexture(gl.TEXTURE_2D, VF.schatte ? VF.schatte.tex : null);
+      gl.bindTexture(gl.TEXTURE_2D, VF.schatte ? VF.schatte.tex : vfGl2LeerSchatten(gl));
       // v1.7.20 (Ultra): eingebranntes Licht auf Einheit 3 (nur Ultra-Shader hat lm/lmAn/nass/wzeit).
       if (P.ultra) {
         const lmAn = !!(VF.lm && vfUltraAn());
@@ -3564,6 +3564,7 @@
     }
     gl.disableVertexAttribArray(P.ap); gl.disableVertexAttribArray(P.ac);
     if (P.auv >= 0) gl.disableVertexAttribArray(P.auv);
+    if (P.qual) { gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, null); gl.activeTexture(gl.TEXTURE0); }
     // v1.7.81: Auflage (ein Zeichenaufruf, alle Modi), wie der Boden hinter der Bahn und ohne Tiefe; in AR nicht.
     if (F.auflage && !VF.ar && !VF.marker) {
       gl.depthMask(false); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1, 8);
@@ -7994,28 +7995,29 @@
   // Ultra 16 (mit 1,35-fachem Radius). Die Drehung laeuft ueber eine feste Matrix weiter (ein sin/cos je Bildpunkt).
   // v1.7.78 / v1.8.175: weicher Schattenrand mit vorberechneten Spiral-Radien (kein sqrt je Pixel/Abtastung).
   // Quality: Touch 6, Rechner 8 (weich durch IGN-Drehung, 33 % weniger Texturzugriffe); Ultra bleibt bei 16.
-  function vfSchattenWeichN() {
+  function vfSchattenWeichN(gl) {
     const ultra = typeof VF !== 'undefined' && VF.ultra;
-    return ultra ? 16 : (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0) ? 6 : 8;
+    const base = ultra ? 16 : (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0) ? 6 : 8;
+    return vfGl2HwSchatten(gl) ? Math.max(4, base >> 1) : base;
   }
-  function vfSchattenWeich(tex, r) {
+  function vfSchattenWeich(tex, r, gl) {
     const ultra = typeof VF !== 'undefined' && VF.ultra;
-    const N = vfSchattenWeichN();
+    const N = vfSchattenWeichN(gl);
     const R = (r * (ultra ? 1.35 : 1)).toFixed(2);
     return '(function_sw_' + N + '(sch, vsp.xy, b, ' + tex + ' * ' + R + '))';
   }
-  // Die zugehoerige GLSL-Funktion (vor main einzufuegen; schTiefe muss vorher stehen).
-  function vfSchattenWeichGlsl() {
-    const N = vfSchattenWeichN();
-    let body = 'float function_sw_' + N + '(sampler2D sm, vec2 p, float b, float rad) {'
+  // Die zugehoerige GLSL-Funktion (vor main einzufuegen; schTiefe muss bei WebGL 1 vorher stehen).
+  function vfSchattenWeichGlsl(gl) {
+    const N = vfSchattenWeichN(gl), hw = vfGl2HwSchatten(gl);
+    let body = 'float function_sw_' + N + '(' + (hw ? 'highp sampler2DShadow sm, highp vec2 p, highp float b, highp float rad' : 'sampler2D sm, vec2 p, float b, float rad') + ') {'
       + ' float ign = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));'
       + ' float a0 = ign * 6.2831853; vec2 v = vec2(cos(a0), sin(a0)); mat2 dr = mat2(-0.7373688, 0.6754903, -0.6754903, -0.7373688);'
       + ' float s = 0.0;';
     for (let i = 0; i < N; i++) {
       const rr = Math.sqrt((i + 0.5) / N).toFixed(4);
-      body += ' s += step(schTiefe(texture2D(sm, p + v * (' + rr + ' * rad))), b);' + (i < N - 1 ? ' v = dr * v;' : '');
+      body += (hw ? ' s += texture(sm, vec3(p + v * (' + rr + ' * rad), b));' : ' s += step(schTiefe(texture2D(sm, p + v * (' + rr + ' * rad))), b);') + (i < N - 1 ? ' v = dr * v;' : '');
     }
-    return body + ' return s * ' + (1 / N).toFixed(5) + '; }';
+    return body + ' return ' + (hw ? '1.0 - s * ' : 's * ') + (1 / N).toFixed(5) + '; }';
   }
   // v1.7.116: ultra = Quality-Autoprogramm mit Fensterlicht und Licht ueber Weiss (60m-material.js).
   function vfProgrammTex(gl, qual, ultra) {
@@ -8058,11 +8060,11 @@
         + 'varying vec2 vuv; varying vec3 vn; varying float vd; varying vec3 vv; varying HP vec3 vsp; varying float vsd; varying vec3 vlp; uniform vec3 dunst; uniform vec4 uVrCut;'
         + 'uniform samplerCube umw; uniform float umwAn; uniform float dreck; uniform float nass; varying float vhy;'
         + 'uniform sampler2D tx; uniform vec3 tint; uniform float emis; uniform float alpha; uniform float am; uniform float licht; uniform vec3 nebel;'
-        + 'uniform float klar; uniform float glas; uniform sampler2D sch; uniform float schatt; uniform HP float bias; uniform HP float biasPixel; uniform float lack; uniform vec3 sonne;'
+        + 'uniform float klar; uniform float glas; ' + (vfGl2HwSchatten(gl) ? 'uniform highp sampler2DShadow sch;' : 'uniform sampler2D sch;') + ' uniform float schatt; uniform HP float bias; uniform HP float biasPixel; uniform float lack; uniform vec3 sonne;'
         + 'uniform vec3 horizont; uniform vec3 zenit; uniform float studio;'
         + 'vec3 filmic(vec3 x){ return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14), 0.0, 1.0); }'
-        + 'HP float schTiefe(HP vec4 v){ return dot(v, vec4(1.0, 1.0/255.0, 1.0/65025.0, 1.0/16581375.0)); }'
-        + vfFotoGlsl() + vfSchattenWeichGlsl()   // v1.7.78: weicher Schattenrand
+        + (vfGl2HwSchatten(gl) ? '' : 'HP float schTiefe(HP vec4 v){ return dot(v, vec4(1.0, 1.0/255.0, 1.0/65025.0, 1.0/16581375.0)); }')
+        + vfFotoGlsl() + vfSchattenWeichGlsl(gl)   // v1.7.78 / v2.0.40: weicher Schattenrand (HW-PCF auf WebGL 2)
         + (ULT ? vfUltraAutoUniforms() : '')
         + 'void main(){ if (uVrCut.w > 0.5 && vlp.y > uVrCut.y && vlp.z > uVrCut.x && vlp.z < uVrCut.z) discard; vec4 t = texture2D(tx, vuv); vec3 tb = mix(t.rgb, vec3(min(dot(t.rgb, vec3(0.299, 0.587, 0.114)) * 1.7, 0.62)), lack); vec3 N = normalize(vn); vec3 L = normalize(vec3(0.35, 0.9, 0.25));'
         + ' float opakG = step(1.5, am), amK = clamp(am * (1.0 - opakG), 0.0, 1.0);'
@@ -8119,7 +8121,7 @@
         // (GL_OES_standard_derivatives) faellt der Kern auf den festen biasPixel zurueck.
         // v1.5.158 (Review): Kern 5x5 am Rechner, 3x3 auf Touch-Geraeten (VF_PCF_R); 7x7 kostete 49 Abtastungen je Pixel.
         // v1.7.78: weiche Scheibe (vfSchattenWeich) statt 3x3/5x5-Gitter - keine Treppen, auf dem Rechner weniger Abtastungen.
-        + '   float s = ' + vfSchattenWeich('k', 1.8) + ';'
+        + '   float s = ' + vfSchattenWeich('k', 1.8, gl) + ';'
         + '   c *= mix(1.0, 0.55, s * (1.0 - 0.65 * opakG)); }'
         + ' float f = ' + vfNebelF() + '; gl_FragColor = vec4(mix(c, mix(nebel, dunst, vsd * vsd), f), mix(alpha, alpha * t.a, amK)); }'));
     }
@@ -8140,23 +8142,42 @@
   // (0.35, 0.9, 0.25). Die Tiefe steht gepackt in einer RGBA-Textur (v1.3.123); gelingt das Framebuffer
   // nicht, bleibt der weiche Blob-Schatten (M.schatten).
   function vfProgrammSchatten(gl) {
-    const p = gl.createProgram();
+    const p = gl.createProgram(), hw = vfGl2HwSchatten(gl);
     gl.attachShader(p, vfShader(gl, gl.VERTEX_SHADER,
       'attribute vec3 p; uniform mat4 m; void main(){ gl_Position = m * vec4(p, 1.0); }'));
-    gl.attachShader(p, vfShader(gl, gl.FRAGMENT_SHADER,
-      // highp, wo vorhanden: in mediump (10 Bit Mantisse) waren die drei unteren Bytes Rauschen.
-      '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n'
+    gl.attachShader(p, vfShader(gl, gl.FRAGMENT_SHADER, hw
+      ? '/*ROH*/precision highp float; void main(){}'
+      : '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n'
       + 'vec4 pack(float d){ vec4 r = vec4(d, fract(d*255.0), fract(d*65025.0), fract(d*16581375.0)); r -= r.yzww * vec4(1.0/255.0, 1.0/255.0, 1.0/255.0, 0.0); return r; }'
       + 'void main(){ gl_FragColor = pack(gl_FragCoord.z); }'));
     gl.linkProgram(p);
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
     return { p, m: gl.getUniformLocation(p, 'm'), ap: gl.getAttribLocation(p, 'p'), f16: new Float32Array(16) };
   }
-  // Schattenkarte anlegen: die Tiefe wird als Graustufen-Farbe in eine RGBA-Textur geschrieben
-  // (WebGL1 kann Depth-Texturen nicht zuverlaessig abtasten; in eine RGBA-Textur dagegen ja).
-  // Das Tiefen-Renderbuffer dient nur dem Tiefentest beim Zeichnen. Liefert null, wenn das
-  // Framebuffer unvollstaendig bleibt - dann gibt es eben keine echten Schatten.
+  // Schattenkarte anlegen: auf WebGL 2 echte DEPTH_COMPONENT24-Tiefentextur mit Hardware-PCF (kein Farbpuffer,
+  // halbe Texturbandbreite); auf WebGL 1 gepackte Tiefe in einer RGBA-Textur.
   function vfSchattenBauen(gl, size) {
+    if (vfGl2HwSchatten(gl)) {
+      const tex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT24, size, size, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL);
+      const fbo = gl.createFramebuffer();
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, tex, 0);
+      gl.drawBuffers([gl.NONE]);
+      gl.readBuffer(gl.NONE);
+      const ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      if (ok) return { fbo, tex, size, hwDepth: true };
+      gl.deleteTexture(tex); gl.deleteFramebuffer(fbo);
+      gl.__gl2KeinHwSchatten = true;
+    }
     const tex = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, tex);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, size, size, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
@@ -8174,7 +8195,7 @@
     const ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     if (!ok) return null;
-    return { fbo, tex, size };
+    return { fbo, tex, size, hwDepth: false };
   }
   // Orthografische Projektion (spaltenweise, wie vfPerspektive), fuer die Schattenkamera.
   function vfOrtho(l, r, b, t, n, f) {
@@ -8209,7 +8230,7 @@
   // v2.0.14 (Leistung): Die Karte wird nur noch dort geleert, wo im letzten Bild Autos standen. Ganz leeren kostete in Ultra (2048 x 2048 mit Tiefe)
   // gut 0,5 ms je Bild, zehnmal so viel wie die Autos selbst. belegt: Rechtecke (x, y, breite, hoehe) in Texeln; voll: naechstes Mal alles leeren.
   function vfSchattenLeeren(gl, S) {
-    const B = S.belegt, was = gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT;
+    const B = S.belegt, was = S.hwDepth ? gl.DEPTH_BUFFER_BIT : (gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     if (!B || B.voll) gl.clear(was);
     else if (B.n) {
       gl.enable(gl.SCISSOR_TEST);
@@ -8245,12 +8266,22 @@
     vfSchattenMerken(VF.schatte, schM, fez.rad4 ? aufbau : lage, M);   // v2.0.15: im Sprung liegt der Aufbau ueber der Fahrbahn, das Rechteck geht mit (sonst ab etwa 2 m Hoehe Reste in der Karte)
     matrix(aufbau);
     const SQ = M.lod || M;   // v1.7.32 (Leistung): Schatten aus der leichten Fassung, wenn geladen
-    gl.enableVertexAttribArray(SP.ap);
     if (SQ.schattenPuffer && !M.wrackW && !M.stellW && !M.animW) {
-      gl.bindBuffer(gl.ARRAY_BUFFER, SQ.schattenPuffer.b);
-      gl.vertexAttribPointer(SP.ap, 3, gl.FLOAT, false, 12, 0);
-      gl.drawArrays(gl.TRIANGLES, 0, SQ.schattenPuffer.n);
+      if (vfGl2VaoHolen(gl, SQ.schattenPuffer, SP.ap, () => {
+        gl.bindBuffer(gl.ARRAY_BUFFER, SQ.schattenPuffer.b);
+        gl.enableVertexAttribArray(SP.ap);
+        gl.vertexAttribPointer(SP.ap, 3, gl.FLOAT, false, 12, 0);
+      })) {
+        gl.drawArrays(gl.TRIANGLES, 0, SQ.schattenPuffer.n);
+        vfGl2VaoEnde(gl);
+      } else {
+        gl.enableVertexAttribArray(SP.ap);
+        gl.bindBuffer(gl.ARRAY_BUFFER, SQ.schattenPuffer.b);
+        gl.vertexAttribPointer(SP.ap, 3, gl.FLOAT, false, 12, 0);
+        gl.drawArrays(gl.TRIANGLES, 0, SQ.schattenPuffer.n);
+      }
     } else {
+      gl.enableVertexAttribArray(SP.ap);
       gl.bindBuffer(gl.ARRAY_BUFFER, SQ.vbo);
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, SQ.ibo);
       // v1.5.104 (aus PR 3 von gnen54): die Indizes zaehlen je Teil ab dessen erster Ecke (ecke0) - wie im Farb-Durchgang
@@ -8272,12 +8303,18 @@
     // v2.0.8 (Ultra): Raeder als glatte, stehende Zylinder (60s-ultra-auto.js), sonst faellt Licht unter den Wagen durch.
     if (VF.u3 && !M.flugW && !M.wrackW) {
       const Z = vfU3RadSchatten(gl);
-      gl.bindBuffer(gl.ARRAY_BUFFER, Z.b); gl.vertexAttribPointer(SP.ap, 3, gl.FLOAT, false, 12, 0);
+      const hatZ = vfGl2VaoHolen(gl, Z, SP.ap, () => {
+        gl.bindBuffer(gl.ARRAY_BUFFER, Z.b);
+        gl.enableVertexAttribArray(SP.ap);
+        gl.vertexAttribPointer(SP.ap, 3, gl.FLOAT, false, 12, 0);
+      });
+      if (!hatZ) { gl.enableVertexAttribArray(SP.ap); gl.bindBuffer(gl.ARRAY_BUFFER, Z.b); gl.vertexAttribPointer(SP.ap, 3, gl.FLOAT, false, 12, 0); }
       for (let k = 0; k < 4; k++) {
         const seite = (k & 1) ? -1 : 1, ax = k < 2 ? 'vorn' : 'hinten', z = k < 2 ? d.vorderachse : d.hinterachse, r = d.reifen[ax];
         matrix(vfKette(lage, vfRadOrt(seite * r.spur / 2, r.radius, z, fez, k), vfRy(ax === 'vorn' ? -(lenkWinkel || 0) : 0), vfS(seite * r.breite, 2 * r.radius, 2 * r.radius)));
         gl.drawArrays(gl.TRIANGLES, 0, Z.n);
       }
+      if (hatZ) vfGl2VaoEnde(gl);
     }
     if (VF_RAD_KARTENSCHATTEN) {
     const radTeile = M.radTeile;
@@ -8314,14 +8351,13 @@
   // Der Schatten-Durchgang: Spielerauto und NPCs einmal in die Schattenkarte rendern.
   function vfSchattenPass(gl) {
     if (!VF.schatte || !VF.schatteProg || !VF.schM) return;
-    const SP = VF.schatteProg;
+    const SP = VF.schatteProg, hw = !!VF.schatte.hwDepth;
     gl.bindFramebuffer(gl.FRAMEBUFFER, VF.schatte.fbo);
     gl.viewport(0, 0, VF.schatte.size, VF.schatte.size);
-    // v1.3.123: Die Tiefe liegt als Graustufen-Farbe in der RGBA-Textur. Fern = 1.0 (weiss) wird
-    // zuverlaessig per clearColor geleert (bei Depth-Texturen auf WebGL1 ging das nicht, und das
-    // ganze Lichtquadrat ums Auto wurde abgedunkelt -> "weisses Quadrat").
-    gl.clearColor(1, 1, 1, 1);
+    if (hw) gl.colorMask(false, false, false, false);
+    else gl.clearColor(1, 1, 1, 1);
     gl.clearDepth(1);
+    try {
     vfSchattenLeeren(gl, VF.schatte);
     gl.useProgram(SP.p);
     if (!VF.zuschauer) {
@@ -8386,8 +8422,11 @@
     if (typeof imGeisterSchatten === 'function') imGeisterSchatten(gl, SP);
     if (typeof mgGeisterSchatten === 'function') mgGeisterSchatten(gl, SP);
     if (typeof eoNpcSchatten === 'function') eoNpcSchatten(gl, SP);   // v1.9.32: NPCs der Mitspieler (97f)
-    gl.disableVertexAttribArray(SP.ap);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, VF.zielFb || null);   // Fotolook (60l): zurueck in den Szenenpuffer
+    } finally {
+      if (hw) gl.colorMask(true, true, true, true);
+      gl.disableVertexAttribArray(SP.ap);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, VF.zielFb || null);   // Fotolook (60l): zurueck in den Szenenpuffer
+    }
   }
   // v1.7.32 (Leistung): in Quality zusaetzlich die leichte Fassung (auto.json "perf", wie in Performance) laden - fuer die
   // Schattenkarte und fuer Autos weiter als gut drei Wagenlaengen. Caravelle 1,67 Mio. -> 182 000 Dreiecke, 992 233 000 ->
@@ -8631,12 +8670,12 @@
     bild.onerror = fertig;
     bild.onload = () => {
       fertig();
-      if (VF.gl !== gl) return;
+      if (VF.gl !== gl || gl.isContextLost() || !gl.isTexture(tx)) return;
       gl.bindTexture(gl.TEXTURE_2D, tx);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bild);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
       const zwei = (v) => (v & (v - 1)) === 0;
-      if (zwei(bild.width) && zwei(bild.height)) {
+      if (vfGlIst2(gl) || (zwei(bild.width) && zwei(bild.height))) {
         gl.generateMipmap(gl.TEXTURE_2D);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
         const an = gl.getExtension('EXT_texture_filter_anisotropic')
@@ -13808,7 +13847,7 @@
       gl.uniform1f(u.biasPixel, VF.schatte ? VF_SCHATTEN_PCF / VF.schatte.size : 0);
       gl.uniform1i(u.sch, 1);
       gl.activeTexture(gl.TEXTURE1);
-      gl.bindTexture(gl.TEXTURE_2D, VF.schatte ? VF.schatte.tex : null);
+      gl.bindTexture(gl.TEXTURE_2D, VF.schatte ? VF.schatte.tex : vfGl2LeerSchatten(gl));
       // v1.5.94 (G2): Umgebungskarte auf Einheit 2.
       const umw = VF.umw && VF.umw.fertig ? VF.umw.tex : null;
       gl.uniform1i(u.umw, 2); gl.uniform1f(u.umwAn, umw ? 1 : 0);
@@ -13825,7 +13864,9 @@
     if (u.haubeNah) gl.uniform1f(u.haubeNah, haubeAnsicht ? 1 : 0);
     let wGleich = false;   // erst nach dem ersten Upload in diesem Aufruf gueltig
     // v1.8.175 (Leistung): WebGL-Zustand (Puffer, Textur, Uniforms) je Auto zwischen den Teilen cachen.
-    let cVbo = null, cIbo = null, cEcke = -1, cTex = null;
+    let cVbo = null, cIbo = null, cEcke = -1, cTex = null, cVao = null;
+    const gl2 = vfGlIst2(gl);
+    const vaoAus = () => { if (cVao) { gl.bindVertexArray(null); cVao = null; } };
     let cDreck = -1, cT0 = -1, cT1 = -1, cT2 = -1, cEmis = -1, cAlf = -1, cAm = -1, cHell = -1, cLack = -1, cKlar = -1, cGlas = -1;
     const setze = (w, tint, emis, alpha, am, hell, klar, glas, lackF) => {
       if (u.dreck && dreckJetzt !== cDreck) { gl.uniform1f(u.dreck, dreckJetzt); cDreck = dreckJetzt; }
@@ -13853,17 +13894,36 @@
       const gls = glas || 0;
       if (u.glas && gls !== cGlas) { gl.uniform1f(u.glas, gls); cGlas = gls; }
     };
+    const attrKey = gl2 ? (((T.ap & 63) << 12) | ((T.an & 63) << 6) | (T.auv & 63)) : 0;
     const teil = (t, iboAlt) => {
-      if (cVbo !== Q.vbo) { gl.bindBuffer(gl.ARRAY_BUFFER, Q.vbo); cVbo = Q.vbo; cEcke = -1; }
-      const e0 = t.ecke0 || 0;
-      if (cEcke !== e0) {
-        gl.vertexAttribPointer(T.ap, 3, gl.FLOAT, false, 32, e0 * 32);
-        gl.vertexAttribPointer(T.an, 3, gl.FLOAT, false, 32, e0 * 32 + 12);
-        gl.vertexAttribPointer(T.auv, 2, gl.FLOAT, false, 32, e0 * 32 + 24);
-        cEcke = e0;
+      const e0 = t.ecke0 || 0, zielIbo = iboAlt || Q.ibo;
+      if (gl2) {
+        if (zielIbo.__vbo !== Q.vbo) { zielIbo.__vaos = null; zielIbo.__vbo = Q.vbo; }
+        const vKey = e0 * 262144 + attrKey;
+        let vao = zielIbo.__vaos && zielIbo.__vaosGl === gl ? zielIbo.__vaos.get(vKey) : null;
+        if (!vao) {
+          vao = vfGl2VaoHolen(gl, zielIbo, vKey, () => {
+            gl.bindBuffer(gl.ARRAY_BUFFER, Q.vbo);
+            gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, zielIbo);
+            gl.enableVertexAttribArray(T.ap); gl.vertexAttribPointer(T.ap, 3, gl.FLOAT, false, 32, e0 * 32);
+            gl.enableVertexAttribArray(T.an); gl.vertexAttribPointer(T.an, 3, gl.FLOAT, false, 32, e0 * 32 + 12);
+            gl.enableVertexAttribArray(T.auv); gl.vertexAttribPointer(T.auv, 2, gl.FLOAT, false, 32, e0 * 32 + 24);
+          });
+          cVao = vao;
+        } else if (cVao !== vao) {
+          gl.bindVertexArray(vao);
+          cVao = vao;
+        }
+      } else {
+        if (cVbo !== Q.vbo) { gl.bindBuffer(gl.ARRAY_BUFFER, Q.vbo); cVbo = Q.vbo; cEcke = -1; }
+        if (cEcke !== e0) {
+          gl.vertexAttribPointer(T.ap, 3, gl.FLOAT, false, 32, e0 * 32);
+          gl.vertexAttribPointer(T.an, 3, gl.FLOAT, false, 32, e0 * 32 + 12);
+          gl.vertexAttribPointer(T.auv, 2, gl.FLOAT, false, 32, e0 * 32 + 24);
+          cEcke = e0;
+        }
+        if (cIbo !== zielIbo) { gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, zielIbo); cIbo = zielIbo; }
       }
-      const zielIbo = iboAlt || Q.ibo;
-      if (cIbo !== zielIbo) { gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, zielIbo); cIbo = zielIbo; }
       // v1.6.85 (Issue #17): swap the base paint texture for the chosen livery (same UV layout).
       let tx = M.tex[t.tex];
       if (livreeId && t.tex === M.livree.paint && M.livreeTex[livreeId]) tx = M.livreeTex[livreeId];
@@ -13875,6 +13935,7 @@
       gl.drawElements(gl.TRIANGLES, t.indizes, t._u32 ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, t.index0 * (t._u32 ? 4 : 2));
     };
     const flaeche = (ecken, tx) => {      // ecken: je Ecke x y z u v (Welt), bis 24 Ecken ohne bufferData-Neuallokation
+      vaoAus();
       const cap = 24 * 8, nE = ecken.length;
       const a = (M.quadF && M.quadF.length >= cap) ? M.quadF : (M.quadF = new Float32Array(cap));
       for (let i = 0; i < nE; i++) {
@@ -13965,7 +14026,7 @@
       teil(t, aufIbo);
     }
     if (u.uVrCut && vrCut) gl.uniform4f(u.uVrCut, 0, 0, 0, 0);
-    if (vrCockpit && typeof vfVrCockpitMalen === 'function') vfVrCockpitMalen(gl, T, M, aufbau, lenkWinkel, setze, () => { cVbo = null; cIbo = null; cEcke = -1; cTex = null; });
+    if (vrCockpit && typeof vfVrCockpitMalen === 'function') { vaoAus(); vfVrCockpitMalen(gl, T, M, aufbau, lenkWinkel, setze, () => { cVbo = null; cIbo = null; cEcke = -1; cTex = null; }); }
     dreckJetzt = 0;
     // 3. Raeder: Mitte auf Reifenradius, vorn eingeschlagen, alle drehen; rechts gespiegelt (Muttern aussen)
     const nutzRad = Q.radGruppen, radTeile = nutzRad ? nutzRad.teile : Q.radTeile, radIbo = nutzRad ? nutzRad.ibo : Q.ibo;
@@ -14004,6 +14065,7 @@
         // Fallback: die echten Rad-Teile der Vulture V5.R (mit Reifen-/Felgen-Textur).
         const radM = radModell;
         if (radM && radM.teile.length) {
+          vaoAus();
           const xW = seite * vfRadX(r, halbW);
           const wF = vfKette(lage, vfRadOrt(xW + radX, r.radius * (1 - q) + radY, z, eigen, radNr), dreh, quetsch, vfRx(rollt),
             vfS(seite * r.breite, 2 * r.radius, 2 * r.radius));
@@ -14175,9 +14237,11 @@
         1.35, VF_TINT_PUNKT_BL, 0.55 * rueckSicht);
     }
     }
+    vaoAus();
     VF.objId = 0;   // v2.0.8: ab hier wieder feste Welt (60o-kamera.js)
     gl.depthMask(true); gl.disable(gl.BLEND);
     gl.disableVertexAttribArray(T.ap); gl.disableVertexAttribArray(T.an); gl.disableVertexAttribArray(T.auv);
+    if (T.qual) { gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, null); gl.activeTexture(gl.TEXTURE0); }
   }
   const VF_TINT_SW = [0.44, 0.76, 1.0], VF_TINT_RL = [1.0, 0.035, 0.008];
   const VF_TINT_GLAS_RL = [0.96, 0.03, 0.008], VF_TINT_GLAS_SW = [0.42, 0.75, 1.0];
@@ -15216,7 +15280,7 @@
     // v1.6.46 GEMELDET: "der Schatten unter den virtuellen Autos im Performance-Modus ist heller als die Strasse". Mit dem
     // Alphakanal der Leinwand (Vorgabe) senkte jede halbdurchsichtige Flaeche (Schatten, Geist, Rauch) die Deckkraft des
     // Bildes, und der helle Seitenhintergrund schien durch. alpha: false = undurchsichtige Leinwand.
-    const gl = cv.getContext('webgl', { antialias: true, alpha: false, xrCompatible: !!(opts.ar || opts.vr) }) || cv.getContext('experimental-webgl', { alpha: false });
+    const gl = vfGlHolen(cv, { antialias: true, alpha: false, xrCompatible: !!(opts.ar || opts.vr) });
     if (!gl) { vfMpZwangAufraeumen(); schicht.remove(); showHudToast(t('Dieses Gerät kann kein WebGL')); return false; }
     if (VF.ar || VF.vr) cv.style.visibility = 'hidden';
     // v1.6.73: in AR (WebXR und Marker) kein Dunst/Nebel - er beginnt 250 Einheiten vor dem Auge, in AR (1:2) also schon

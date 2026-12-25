@@ -200,6 +200,9 @@
   function vfHandy() { return /Android|iPhone|iPad|iPod|Mobile|Quest|Oculus/i.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function vfFotoHdrTyp(gl) {
     if (vfHandy() || VF.fotoOhneHdr) return 0;
+    if (vfGlIst2(gl)) {
+      return (gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float')) ? gl.HALF_FLOAT : 0;
+    }
     const hf = gl.getExtension('OES_texture_half_float');
     if (!hf || !gl.getExtension('OES_texture_half_float_linear')) return 0;
     gl.getExtension('EXT_color_buffer_half_float');
@@ -208,8 +211,8 @@
   function vfFotoTex(gl, w, h, tiefe, typ) {
     const t = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, t);
-    if (tiefe) gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT, w, h, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null);
-    else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, typ || gl.UNSIGNED_BYTE, null);
+    if (tiefe) gl.texImage2D(gl.TEXTURE_2D, 0, vfGlIst2(gl) ? gl.DEPTH_COMPONENT24 : gl.DEPTH_COMPONENT, w, h, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null);
+    else gl.texImage2D(gl.TEXTURE_2D, 0, (vfGlIst2(gl) && typ === gl.HALF_FLOAT) ? gl.RGBA16F : gl.RGBA, w, h, 0, gl.RGBA, typ || gl.UNSIGNED_BYTE, null);
     const f = tiefe ? gl.NEAREST : gl.LINEAR;
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, f);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, f);
@@ -327,11 +330,20 @@
       if (P.u[tex[i][0]]) gl.uniform1i(P.u[tex[i][0]], i);
     }
     setze(P.u);
-    gl.bindBuffer(gl.ARRAY_BUFFER, F.quad);
-    gl.enableVertexAttribArray(P.a);
-    gl.vertexAttribPointer(P.a, 2, gl.FLOAT, false, 8, 0);
-    gl.drawArrays(gl.TRIANGLES, 0, 6);
-    gl.disableVertexAttribArray(P.a);
+    if (vfGl2VaoHolen(gl, F, P.a, () => {
+      gl.bindBuffer(gl.ARRAY_BUFFER, F.quad);
+      gl.enableVertexAttribArray(P.a);
+      gl.vertexAttribPointer(P.a, 2, gl.FLOAT, false, 8, 0);
+    })) {
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+      vfGl2VaoEnde(gl);
+    } else {
+      gl.bindBuffer(gl.ARRAY_BUFFER, F.quad);
+      gl.enableVertexAttribArray(P.a);
+      gl.vertexAttribPointer(P.a, 2, gl.FLOAT, false, 8, 0);
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+      gl.disableVertexAttribArray(P.a);
+    }
   }
   // Nach der Szene (in F.S): alle Durchgaenge, Ausgabe auf die Leinwand w x h.
   function vfFotoNach(gl, F, w, h) {

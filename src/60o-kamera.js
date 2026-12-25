@@ -84,7 +84,7 @@
   function vfProgHolen(gl, vs, fs) {
     const V = vfVorabStand(gl), key = vs + '|' + fs; let E = V.M.get(key);
     if (!E) {
-      const mk = (typ, q) => { const s = gl.createShader(typ); gl.shaderSource(s, vfHdrQuelle(gl, typ, q)); gl.compileShader(s); return s; };
+      const mk = (typ, q) => { const s = gl.createShader(typ); gl.shaderSource(s, vfGlsl300(gl, typ, vfHdrQuelle(gl, typ, q))); gl.compileShader(s); return s; };
       E = { p: gl.createProgram(), v: mk(gl.VERTEX_SHADER, vs), f: mk(gl.FRAGMENT_SHADER, fs) };
       gl.attachShader(E.p, E.v); gl.attachShader(E.p, E.f); gl.linkProgram(E.p);
       if (V.an) V.M.set(key, E);
@@ -96,6 +96,7 @@
       throw new Error(t || gl.getProgramInfoLog(E.p) || 'Shader');
     }
     gl.deleteShader(E.v); gl.deleteShader(E.f);
+    vfGl2UboBind(gl, E.p);
     return E.p;
   }
   // Programme bekommen hdrAus_/objId_ beim Einschalten (useProgram); das Mischen schaltet die Autonummer aus (sie steht im Alpha).
@@ -108,6 +109,7 @@
     gl.useProgram = (p) => {
       up(p); P = p;
       if (!p) return;
+      if (vfGl2UboAktiv(gl)) vfGl2UboSetHdr(gl, VF.hdrZiel);
       if (p.hdrLoc_ === undefined) { p.hdrLoc_ = gl.getUniformLocation(p, 'hdrAus_'); p.objLoc_ = gl.getUniformLocation(p, 'objId_'); }
       if (p.hdrLoc_) { const v = VF.hdrZiel ? 1 : 0; if (p.hdrWert_ !== v) { gl.uniform1f(p.hdrLoc_, v); p.hdrWert_ = v; } }
       obj();
@@ -117,7 +119,7 @@
     gl.__objNeu = obj;
   }
   // Umschalten zwischen linearem Licht (Fotopuffer) und Bildschirmfarben; das laufende Programm wird neu gesetzt.
-  function vfHdrZiel(gl, an) { VF.hdrZiel = !!an; }
+  function vfHdrZiel(gl, an) { VF.hdrZiel = !!an; if (vfGl2UboAktiv(gl)) vfGl2UboSetHdr(gl, VF.hdrZiel); }
 
   // ---- Fahrende Autos fuer die Kantenglaettung ----
   // Jedes gezeichnete Auto bekommt je Bild eine Nummer (1 bis VF_TAA_OBJ) und meldet seine Weltmatrix; aus der Matrix des

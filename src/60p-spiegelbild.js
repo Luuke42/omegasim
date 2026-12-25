@@ -149,7 +149,7 @@
       B.A = vfFotoFb(gl, vfFotoTex(gl, W * 2, H * 2, false, typ)); B.P0 = vfFotoFb(gl, vfFotoTex(gl, W, H, false, typ));
       B.C = vfFotoFb(gl, vfFotoTex(gl, W, H, false, typ)); B.D = vfFotoFb(gl, vfFotoTex(gl, W, H, false, typ));
       B.V1 = vfFotoFb(gl, vfFotoTex(gl, W, H1, false, typ)); B.V2 = vfFotoFb(gl, vfFotoTex(gl, W, H2, false, typ));
-      B.tiefe = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, B.tiefe); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, W * 2, H * 2);
+      B.tiefe = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, B.tiefe); gl.renderbufferStorage(gl.RENDERBUFFER, vfGlIst2(gl) ? gl.DEPTH_COMPONENT24 : gl.DEPTH_COMPONENT16, W * 2, H * 2);
       gl.bindFramebuffer(gl.FRAMEBUFFER, B.A.fb); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, B.tiefe);
       if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error('Spiegelpuffer unvollstaendig');
       B.w = W; B.h = H; B.h1 = H1; B.h2 = H2; B.typ = typ;
@@ -217,47 +217,53 @@
       const a = Math.max(0, Math.floor(x0) - pad), b = Math.max(0, Math.floor(y0) - pad), c = Math.min(tw, Math.ceil(x1) + pad), d = Math.min(th, Math.ceil(y1) + pad);
       gl.scissor(a, b, Math.max(1, c - a), Math.max(1, d - b));
     };
-    const PD = B.down, ud = PD.u;
-    gl.useProgram(PD.p); gl.enableVertexAttribArray(PD.a); gl.vertexAttribPointer(PD.a, 2, gl.FLOAT, false, 8, 0);
+    const PD = B.down, ud = PD.u, gl2 = vfGlIst2(gl);
+    const drawQuad = (attr) => {
+      if (gl2 && vfGl2VaoHolen(gl, B, attr, () => { gl.bindBuffer(gl.ARRAY_BUFFER, B.quad); gl.enableVertexAttribArray(attr); gl.vertexAttribPointer(attr, 2, gl.FLOAT, false, 8, 0); })) {
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        vfGl2VaoEnde(gl);
+      } else {
+        gl.bindBuffer(gl.ARRAY_BUFFER, B.quad); gl.enableVertexAttribArray(attr); gl.vertexAttribPointer(attr, 2, gl.FLOAT, false, 8, 0); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disableVertexAttribArray(attr);
+      }
+    };
+    gl.useProgram(PD.p);
     gl.activeTexture(gl.TEXTURE0); gl.uniform1i(ud.tx, 0);
     gl.enable(gl.SCISSOR_TEST);
     // Pass 0: B.A (2W x 2H) -> B.P0 (W x H) mit 4x4-Zeltfilter und Spitzlicht-Daempfung
     gl.viewport(0, 0, W, H); sc(R[0], R[1], R[2], R[3], W, H, 2);
     gl.bindFramebuffer(gl.FRAMEBUFFER, B.P0.fb); gl.bindTexture(gl.TEXTURE_2D, B.A.tex);
-    gl.uniform2f(ud.dir, 1 / W, 1 / H); gl.uniform1f(ud.mode, 0); gl.uniform1f(ud.knee, B.typ ? 1 : 0); gl.drawArrays(gl.TRIANGLES, 0, 3);
-    gl.disableVertexAttribArray(PD.a);
+    gl.uniform2f(ud.dir, 1 / W, 1 / H); gl.uniform1f(ud.mode, 0); gl.uniform1f(ud.knee, B.typ ? 1 : 0); drawQuad(PD.a);
 
     const P = B.weich, u = P.u, bl = K.blick, ty = Math.tan(K.fov * Math.PI / 360), tx = ty * (K.asp || (w / Math.max(1, h))), fpx = H / 2 / ty;
     autos.forEach((a, i) => { const r = a.h * Math.PI / 180; B.au.set([a.x, a.y, Math.sin(r), Math.cos(r)], i * 4); B.ay.set([a.m[13] + a.ueber, a.g], i * 2); });
-    gl.useProgram(P.p); gl.enableVertexAttribArray(P.a); gl.vertexAttribPointer(P.a, 2, gl.FLOAT, false, 8, 0);
+    gl.useProgram(P.p);
     gl.uniform3f(u.auge, K.auge[0], K.auge[1], K.auge[2]); gl.uniform3f(u.re, bl[0] * tx, bl[4] * tx, bl[8] * tx); gl.uniform3f(u.ob, bl[1] * ty, bl[5] * ty, bl[9] * ty); gl.uniform3f(u.vo, -bl[2], -bl[6], -bl[10]);
     gl.uniform4fv(u.au, B.au); gl.uniform2fv(u.ay, B.ay); gl.uniform1f(u.auN, autos.length); gl.uniform2f(u.auM, VF_AUTO.B * 0.47, VF_AUTO.L * 0.48);
     gl.uniform1i(u.tx, 0); gl.uniform1i(u.tx1, 1); gl.uniform1i(u.tx2, 2);
-    // Pass 1: B.P0 -> B.D (waagerecht, kleine Streuung)
+    // Pass 1: B.P0 -> B.D (waagerecht, kleine Streuung); Einheiten 1 & 2 sauber leeren (kein Schatten-Sampler auf WebGL 2).
     gl.viewport(0, 0, W, H); sc(R[0], R[1], R[2], R[3], W, H, 2);
+    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, null);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, null);
     gl.activeTexture(gl.TEXTURE0); gl.bindFramebuffer(gl.FRAMEBUFFER, B.D.fb); gl.bindTexture(gl.TEXTURE_2D, B.P0.tex);
-    gl.uniform2f(u.dir, 1 / W, 0); gl.uniform1f(u.pyr, 0); gl.uniform4f(u.kf, VF_SPB.kegel * fpx, VF_SPB.kleinst, 1, 0); gl.drawArrays(gl.TRIANGLES, 0, 3);
-    gl.disableVertexAttribArray(P.a);
+    gl.uniform2f(u.dir, 1 / W, 0); gl.uniform1f(u.pyr, 0); gl.uniform4f(u.kf, VF_SPB.kegel * fpx, VF_SPB.kleinst, 1, 0); drawQuad(P.a);
 
     // Pass 2 & 3: senkrechte Pyramide B.D -> B.V1 -> B.V2
-    gl.useProgram(PD.p); gl.enableVertexAttribArray(PD.a); gl.vertexAttribPointer(PD.a, 2, gl.FLOAT, false, 8, 0);
+    gl.useProgram(PD.p);
     gl.activeTexture(gl.TEXTURE0); gl.uniform1i(ud.tx, 0); gl.uniform1f(ud.mode, 1); gl.uniform1f(ud.knee, 0);
     gl.viewport(0, 0, W, H1); sc(R[0], R[1] * H1 / H, R[2], R[3] * H1 / H, W, H1, 2);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, B.V1.fb); gl.bindTexture(gl.TEXTURE_2D, B.D.tex); gl.uniform2f(ud.dir, 0, 1 / H1); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, B.V1.fb); gl.bindTexture(gl.TEXTURE_2D, B.D.tex); gl.uniform2f(ud.dir, 0, 1 / H1); drawQuad(PD.a);
     gl.viewport(0, 0, W, H2); sc(R[0], R[1] * H2 / H, R[2], R[3] * H2 / H, W, H2, 2);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, B.V2.fb); gl.bindTexture(gl.TEXTURE_2D, B.V1.tex); gl.uniform2f(ud.dir, 0, 1 / H2); gl.drawArrays(gl.TRIANGLES, 0, 3);
-    gl.disableVertexAttribArray(PD.a);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, B.V2.fb); gl.bindTexture(gl.TEXTURE_2D, B.V1.tex); gl.uniform2f(ud.dir, 0, 1 / H2); drawQuad(PD.a);
 
     // Pass 4: {B.D, B.V1, B.V2} -> B.C (senkrecht ueber passende Pyramidenstufen ohne Luecken)
-    gl.useProgram(P.p); gl.enableVertexAttribArray(P.a); gl.vertexAttribPointer(P.a, 2, gl.FLOAT, false, 8, 0);
+    gl.useProgram(P.p);
     gl.viewport(0, 0, W, H); gl.scissor(R[0], R[1], Math.max(1, R[2] - R[0]), Math.max(1, R[3] - R[1]));
     gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, B.V2.tex);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, B.V1.tex);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, B.D.tex);
     gl.bindFramebuffer(gl.FRAMEBUFFER, B.C.fb);
     gl.uniform2f(u.dir, 0, 1 / H); gl.uniform2f(u.dir1, 0, 1 / H1); gl.uniform2f(u.dir2, 0, 1 / H2);
-    gl.uniform1f(u.pyr, 1); gl.uniform4f(u.kf, VF_SPB.kegel * fpx, VF_SPB.kleinst, 0, 1); gl.drawArrays(gl.TRIANGLES, 0, 3);
-    gl.disableVertexAttribArray(P.a);
+    gl.uniform1f(u.pyr, 1); gl.uniform4f(u.kf, VF_SPB.kegel * fpx, VF_SPB.kleinst, 0, 1); drawQuad(P.a);
     gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, null);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, null);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, null);

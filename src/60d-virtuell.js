@@ -1745,15 +1745,21 @@
           const istNord = !!(echt && VF.frei && VF.frei.echt && VF.frei.echt.info && VF.frei.echt.info.belagStil === 'nordschleife');
           const lw = echt ? (istNord ? 0.28 : 0.38) : kw * 0.3, uk = sg > 0 ? ua : ub, um = (sg > 0 ? 4 : 132) / VF_RAND_B;
           const yLin = echt ? 0.017 : 0.012, cLin = echt ? (istNord ? [0.82, 0.83, 0.80] : [0.95, 0.95, 0.93]) : [1, 1, 1];
-          const E0 = kante(sg, 0), EK = kante(sg, kw), EL = kante(sg, lw);
+          const E0 = kante(sg, 0), EK = kante(sg, kw), EKar = karMask ? kante(sg, 0.65) : null, EL = kante(sg, lw);
           for (let i = tl.i0; i <= tl.i1; i++) {
             // Mit eigenen Markierungen (gestrichelte Ein-/Ausfahrt aus der DXF) bleibt die Kante an der Muendung offen,
             // auch knapp innerhalb geprueft - dort, wo die Gasse spitz einmuendet (aus dem Fork gnen54).
             const mk_ = !!(VF.frei && VF.frei.markierungen);
             const offen = !!gasse && (mk_ ? [-0.5, 0, 0.5, 1.0] : [0.5, 1.0]).some((f) => vfInGasse(gasse, off(i, (half + kw * f) * sg)) || vfInGasse(gasse, off(i + 1, (half + kw * f) * sg)));
-            const iA = E0[i], iB = E0[i + 1], oA = EK[i], oB = EK[i + 1], lA = EL[i], lB = EL[i + 1];
+            const karInnen = !!(karMask && karMask[i] > 0 && karMask[i + 1] > 0 && karSg[i] === sg);
+            const iA = E0[i], iB = E0[i + 1], oA = karInnen ? EKar[i] : EK[i], oB = karInnen ? EKar[i + 1] : EK[i + 1], lA = EL[i], lB = EL[i + 1];
             const zA = zz(i), zB = zz(i + 1);
-            if (echt) {
+            if (echt && karInnen) {
+              // v2.0.37: Innenseite Karussell / Kl. Karussell: schmale verwitterte Betonrinne statt 1,2-m-Asphaltrand.
+              const vk0 = acc[i - tl.i0] / (L / Math.max(1, Math.round(L / 10.5)));
+              const vk1 = acc[i - tl.i0 + 1] / (L / Math.max(1, Math.round(L / 10.5)));
+              vfViereck(karussell, [iA[0], zA, iA[1], 0.88, vk0], [iB[0], zB, iB[1], 0.88, vk1], [oB[0], zB, oB[1], 0.99, vk1], [oA[0], zA, oA[1], 0.99, vk0], ct);
+            } else if (echt) {
               // v1.8.70: Rumpelzone mit derselben Asphalttextur, u weiter ueber die Kante hinaus
               const uI = (j) => sg > 0 ? -(hw(j, sg) - half) / uBr : 1 + (hw(j, sg) - half) / uBr, uO = (j) => uI(j) + (sg > 0 ? -kw : kw) / uBr;
               const w0 = acc[i - tl.i0] / Sk, w1 = acc[i - tl.i0 + 1] / Sk;
@@ -2698,13 +2704,18 @@
     // Orten aus den OSM-Waeldern (Karteneinheiten, mit Mindestabstand zur Bahn schon in der Datei), keine zufaelligen Gruppen am Rand.
     const osmOrte = (typeof VF !== 'undefined' && VF.frei && VF.frei.baeume === 'osm' && VF.frei.baeumeOrte) ? VF.frei.baeumeOrte : null;
     if (osmOrte) {
-      const maxB = (VF.frei && VF.frei.baumMax > 0) ? (dichtWald && leicht ? Math.round(VF.frei.baumMax * 0.52) : VF.frei.baumMax) : M.n * 2;
-      const zB = 45, gB = osmOrte.length > 500 ? new Map() : null;
+      const tiefWald = !!(VF.frei && VF.frei.baumMax > 8000);
+      const maxB = (VF.frei && VF.frei.baumMax > 0)
+        ? (nurOrte ? VF.frei.baumMax : (tiefWald ? (leicht ? 2800 : 5200) : (dichtWald && leicht ? Math.round(VF.frei.baumMax * 0.52) : VF.frei.baumMax)))
+        : M.n * 2;
+      const zB = 45, gB = (!nurOrte || !tiefWald) && osmOrte.length > 500 ? new Map() : null;
       const abF = dichtWald ? 0.28 : 0.55;
-      for (let i = 0; i < osmOrte.length && orte.length < maxB; i++) {
-        if (leicht && i % 2) continue;
+      const schrittO = (!nurOrte && tiefWald && osmOrte.length > maxB) ? Math.max(1, Math.floor(osmOrte.length / maxB)) : 1;
+      for (let i = 0; i < osmOrte.length && orte.length < maxB; i += schrittO) {
+        if (!nurOrte && leicht && (i % 2)) continue;
         const x = osmOrte[i][0], z = osmOrte[i][1], hoch = osmOrte[i][2] || 18, r = hoch * 0.3;
         if (x < K.x0 + r + 3 || x > K.x1 - r - 3 || z < K.z0 + r + 3 || z > K.z1 - r - 3) continue;
+        if (nurOrte && tiefWald) { orte.push([x, z, hoch]); continue; }
         if (!frei(x, z, r * (dichtWald ? 0.55 : 0.8))) continue;
         let nahB = false;
         if (gB) {
@@ -3414,8 +3425,8 @@
     const art = vfBodenArt(istFlugplatz ? 'rasen' : vfBodenWahl());
     const TB = vfBodenTexturDaten(art.id);
     const bahn = istFlugplatz ? { strasse: [], rand: [], bruecke: [], karussell: [] } : vfBahnGeometrie(pts, nrm, tiles, q ? VF_AO_INNEN : 1);
-    // v1.8.70 (echte Strecke): Boden als Gelaende (unterteilte Rasenkacheln), Bahn und Raender angehoben, Belag als Auflage.
-    const echt = !!VF.gel, boden = echt ? vfGelBodenGeometrie(pts, TB, art) : vfBodenGeometrie(pts, TB, art);
+    // v1.8.70 (echte Strecke): Boden als Gelaende (unterteilte Rasenkacheln + Bankett), Bahn und Raender angehoben, Belag als Auflage.
+    const echt = !!VF.gel, boden = echt ? vfGelBodenGeometrie(pts, TB, art, nrm, tiles) : vfBodenGeometrie(pts, TB, art);
     if (echt) vfEchtBahnNach(bahn, pts, nrm, tiles);
     // v2.0.8 (Ultra): Holz- und Steinboden ohne Zimmer ist eine Terrasse im Garten (60q-ultra-werkstoff.js).
     const terr = VF.u3 && vfU3Bereit(gl) ? vfU3Terrasse(pts, art) : null;
@@ -4089,7 +4100,7 @@
     meppen: { name: 'Racepark Meppen (WIP)', pfad: 'img/strecken/meppen.json', szene: 'meppszene', baeume: 'osm', himmel: 'baeume', fern: 7500, nebel: 2.5, massstab: 1.845 },
     // v1.8.270 BESTELLT: "Dafuer jetzt nordschleife einbauen"
     // Nuerburgring Nordschleife (20,7 km, ~283 m Hoehenunterschied, Karussell & Mini-Karussell Steilkurven) aus OSM Relation 38566 & EU-DEM 25 m.
-    nordschleife: { name: 'Nürburgring Nordschleife (WIP)', pfad: 'img/strecken/nordschleife.json', szene: 'nordszene', baeume: 'osm', baumMax: 5600, himmel: 'baeume', fern: 9500, nebel: 3.0, massstab: 1.845 },
+    nordschleife: { name: 'Nürburgring Nordschleife (WIP)', pfad: 'img/strecken/nordschleife.json', szene: 'nordszene', baeume: 'osm', baumMax: 24000, himmel: 'baeume', fern: 9500, nebel: 3.0, massstab: 1.845 },
     // Modellflugplatz: Blender-Szenerie mit Asphaltbahn 09/27, Helipad, Windsack, Vereinshaus, Hangar; nur Flugzeuge & Helis, nur Training.
     flugplatz: { name: 'Modellflugplatz', pfad: 'img/strecken/flugplatz.json', szene: 'flugszene', baeume: 'osm', baumMax: 160, himmel: 'baeume', fern: 9500, nebel: 4.0, keineBoxMauer: true, ohneLinien: true, flugplatz: true } };
   // v1.6.23 BESTELLT: "Wenn ich auf virtuell geschaltet habe, moechte ich bei der Streckenwahl auch die Rollrennstrecken

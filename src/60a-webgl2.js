@@ -1,13 +1,16 @@
   // =========================================================================
-  // WebGL 2 Kern, GLSL ES 3.00, UBO, VAO & Hardware-Schatten (v2.0.40)
+  // WebGL 2 Kern, GLSL ES 3.00, UBO, VAO, MSAA, Hardware-Schatten & VR-Multiview (v2.0.42)
   // =========================================================================
   // Bevorzugt WebGL 2 fuer alle 3D-Kontexte (Virtuell, AR, VR) mit sauberem
   // WebGL-1-Rueckfall (automatisch oder ueber localStorage omegasim-vf-webgl1=1).
-  // Stellt kompatible Erweiterungs-Adapter, GLSL-300-es-Uebersetzung, einen
-  // gemeinsamen Licht-/Dunst-UBO (VfLichtUbo, Binding 0), Hardware-Schattenkarten
-  // (DEPTH_COMPONENT24 + sampler2DShadow) sowie VAO-Caching ohne Zustandslecks bereit.
+  // Stellt kompatible Erweiterungs-Adapter, GLSL-300-es-Uebersetzung, gemeinsame
+  // Uniform-Buffer (VfLichtUbo Binding 0, VfVrMvUbo Binding 1), Hardware-Schattenkarten
+  // (DEPTH_COMPONENT24 + sampler2DShadow), MSAA-Aufloesung, VR-Multiview (OVR_multiview2
+  // / OCULUS_multiview) sowie VAO-Caching ohne Zustandslecks bereit.
   const VF_WEBGL1_STORE = 'omegasim-vf-webgl1';
   const VF_GL2_UBO_BINDING = 0;
+  const VF_GL2_MV_UBO_BINDING = 1;
+  let vfGl2ProgSeq = 0;
 
   function vfWebgl1Erzwungen() {
     if (typeof VF !== 'undefined' && VF && VF.webgl1Erzwingen) return true;
@@ -16,6 +19,46 @@
   function vfGlIst2(gl) { return !!(gl && gl.__gl2); }
   function vfGl2HwSchatten(gl) { return !!(gl && gl.__gl2 && !gl.__gl2KeinHwSchatten); }
   function vfGl2UboAktiv(gl) { return !!(gl && gl.__gl2 && gl.__lichtUbo); }
+  function vfGl2ProgId(p) { return p ? (p.__gl2Id || (p.__gl2Id = ++vfGl2ProgSeq)) : 0; }
+
+  // Ermittelt die hoechste gemeinsame MSAA-Stufe (<= maxWanted) fuer Farb- und Tiefenpuffer.
+  function vfGl2MsaaSamples(gl, colorFmt, maxWanted) {
+    if (!vfGlIst2(gl) || typeof gl.getInternalformatParameter !== 'function') return 0;
+    try {
+      const lim = Math.max(0, maxWanted || 4);
+      const maxDev = gl.getParameter(gl.MAX_SAMPLES) || 0;
+      const cap = Math.min(lim, maxDev);
+      if (cap < 2) return 0;
+      const cList = gl.getInternalformatParameter(gl.RENDERBUFFER, colorFmt, gl.SAMPLES);
+      const dList = gl.getInternalformatParameter(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, gl.SAMPLES);
+      if (!cList || !cList.length || !dList || !dList.length) return 0;
+      const dSet = new Set(Array.from(dList));
+      let best = 0;
+      for (let i = 0; i < cList.length; i++) {
+        const s = cList[i] | 0;
+        if (s >= 2 && s <= cap && s > best && dSet.has(s)) best = s;
+      }
+      return best;
+    } catch (e) {
+      return 0;
+    }
+  }
+
+  // Prueft OVR_multiview2 / OCULUS_multiview fuer VR-Single-Pass-Stereo.
+  function vfGl2MvExt(gl) {
+    if (!vfGlIst2(gl)) return null;
+    if (typeof VF !== 'undefined' && VF && VF.vrKeinMultiview) return null;
+    try {
+      const oculus = gl.getExtension('OCULUS_multiview') || null;
+      const ext = gl.getExtension('OVR_multiview2') || oculus;
+      if (!ext || typeof ext.framebufferTextureMultiviewOVR !== 'function') return null;
+      const maxViews = ext.MAX_VIEWS_OVR ? (gl.getParameter(ext.MAX_VIEWS_OVR) || 2) : 2;
+      if (maxViews < 2) return null;
+      return { ext, oculus, maxViews };
+    } catch (e) {
+      return null;
+    }
+  }
 
   function vfGl2LeerSchattenBauen(gl) {
     try {
@@ -121,7 +164,7 @@
 
     // 1x1 DEPTH_COMPONENT24-Ersatztextur fuer unbenutzte sampler2DShadow-Einheiten (ANGLE D3D11).
     gl.__gl2LeerSchatten = vfGl2LeerSchattenBauen(gl);
-    gl.__gl2Stats = { uboUploads: 0, vaoCreated: 0, shaders300: 0 };
+    gl.__gl2Stats = { uboUploads: 0, vaoCreated: 0, shaders300: 0, shadersMv: 0, msaaResolves: 0, mvFrames: 0 };
     return gl;
   }
 
@@ -155,11 +198,76 @@
       + '#define dunF (uDunF_.xyz)\n';
   }
   function vfGl2UboBind(gl, prog) {
-    if (!vfGl2UboAktiv(gl) || !prog) return;
-    const idx = gl.getUniformBlockIndex(prog, 'VfLichtUbo');
-    if (idx !== gl.INVALID_INDEX && idx !== 0xffffffff) {
-      gl.uniformBlockBinding(prog, idx, VF_GL2_UBO_BINDING);
+    if (!vfGlIst2(gl) || !prog) return;
+    if (gl.__lichtUbo) {
+      const idx = gl.getUniformBlockIndex(prog, 'VfLichtUbo');
+      if (idx !== gl.INVALID_INDEX && idx !== 0xffffffff) {
+        gl.uniformBlockBinding(prog, idx, VF_GL2_UBO_BINDING);
+      }
     }
+    if (gl.__mvUbo) {
+      const idxMv = gl.getUniformBlockIndex(prog, 'VfVrMvUbo');
+      if (idxMv !== gl.INVALID_INDEX && idxMv !== 0xffffffff) {
+        gl.uniformBlockBinding(prog, idxMv, VF_GL2_MV_UBO_BINDING);
+      }
+    }
+  }
+
+  // ---- VR-Multiview-UBO (VfVrMvUbo, std140, Binding 1, 104 Floats = 416 Byte) ----
+  const VF_GL2_MV_UBO_GLSL = 'layout(std140) uniform VfVrMvUbo {\n'
+    + '  highp mat4 uMvPv_[2];\n'
+    + '  highp mat4 uMvHud_[2];\n'
+    + '  highp vec4 uMvAuge_[2];\n'
+    + '  highp vec4 uMvFwd_[2];\n'
+    + '  highp vec4 uMvRight_[2];\n'
+    + '  highp vec4 uMvUp_[2];\n'
+    + '  highp vec4 uMvHalb_[2];\n'
+    + '};\n';
+
+  function vfGl2MvUboInit(gl) {
+    if (!vfGlIst2(gl)) return null;
+    if (gl.__mvUbo) return gl.__mvUbo;
+    try {
+      const buf = gl.createBuffer();
+      const d = new Float32Array(104);
+      gl.bindBuffer(gl.UNIFORM_BUFFER, buf);
+      gl.bufferData(gl.UNIFORM_BUFFER, d.byteLength, gl.DYNAMIC_DRAW);
+      gl.bindBufferBase(gl.UNIFORM_BUFFER, VF_GL2_MV_UBO_BINDING, buf);
+      gl.bindBuffer(gl.UNIFORM_BUFFER, null);
+      gl.__mvUbo = { buf, d };
+      return gl.__mvUbo;
+    } catch (e) {
+      gl.__mvUbo = null;
+      return null;
+    }
+  }
+  function vfGl2MvUboSet(gl, pv0, pv1, hud0, hud1, aug0, aug1, fwd0, fwd1, right0, right1, up0, up1, halb0, halb1) {
+    const U = gl && gl.__mvUbo;
+    if (!U) return;
+    const d = U.d;
+    for (let i = 0; i < 16; i++) {
+      d[i] = pv0[i]; d[16 + i] = pv1[i];
+      d[32 + i] = hud0[i]; d[48 + i] = hud1[i];
+    }
+    d[64] = aug0[0]; d[65] = aug0[1]; d[66] = aug0[2]; d[67] = 1;
+    d[68] = aug1[0]; d[69] = aug1[1]; d[70] = aug1[2]; d[71] = 1;
+    d[72] = fwd0[0]; d[73] = fwd0[1]; d[74] = fwd0[2]; d[75] = 0;
+    d[76] = fwd1[0]; d[77] = fwd1[1]; d[78] = fwd1[2]; d[79] = 0;
+    d[80] = right0[0]; d[81] = right0[1]; d[82] = right0[2]; d[83] = 0;
+    d[84] = right1[0]; d[85] = right1[1]; d[86] = right1[2]; d[87] = 0;
+    d[88] = up0[0]; d[89] = up0[1]; d[90] = up0[2]; d[91] = 0;
+    d[92] = up1[0]; d[93] = up1[1]; d[94] = up1[2]; d[95] = 0;
+    d[96] = halb0[0]; d[97] = halb0[1]; d[98] = 0; d[99] = 0;
+    d[100] = halb1[0]; d[101] = halb1[1]; d[102] = 0; d[103] = 0;
+    gl.bindBuffer(gl.UNIFORM_BUFFER, U.buf);
+    gl.bufferSubData(gl.UNIFORM_BUFFER, 0, d);
+    gl.bindBuffer(gl.UNIFORM_BUFFER, null);
+    if (gl.__gl2Stats) gl.__gl2Stats.uboUploads++;
+  }
+  function vfGl2MvUboWeg(gl) {
+    if (!gl || !gl.__mvUbo) return;
+    try { if (!gl.isContextLost() && gl.__mvUbo.buf) gl.deleteBuffer(gl.__mvUbo.buf); } catch (e) { /* egal */ }
+    gl.__mvUbo = null;
   }
   function vfGl2UboSetLicht(gl, L, dunstK) {
     const U = gl && gl.__lichtUbo;
@@ -218,6 +326,37 @@
       .replace(/\btexture2D\s*\(/g, 'texture(')
       .replace(/\btextureCube\s*\(/g, 'texture(');
     let kopf = '#version 300 es\n';
+    if (gl.__mvCompile && typ === gl.VERTEX_SHADER) {
+      kopf += '#extension GL_OVR_multiview2 : require\nlayout(num_views = 2) in;\n';
+      let brauchtUbo = false;
+      const matExpr = gl.__mvHud ? 'uMvHud_[gl_ViewID_OVR]' : 'uMvPv_[gl_ViewID_OVR]';
+      if (/\buniform\s+mat4\s+m\s*;/.test(s)) {
+        s = s.replace(/\buniform\s+mat4\s+m\s*;/, '\n#define m (' + matExpr + ')\n');
+        brauchtUbo = true;
+      }
+      if (!gl.__mvHud && /\buniform\s+mat4\s+pv\s*;/.test(s)) {
+        s = s.replace(/\buniform\s+mat4\s+pv\s*;/, '\n#define pv (uMvPv_[gl_ViewID_OVR])\n');
+        brauchtUbo = true;
+      }
+      if (/\buniform\s+vec3\s+auge\s*;/.test(s)) {
+        s = s.replace(/\buniform\s+vec3\s+auge\s*;/, '\n#define auge (uMvAuge_[gl_ViewID_OVR].xyz)\n');
+        brauchtUbo = true;
+      }
+      if (/\buniform\s+vec3\s+aug\s*;/.test(s)) {
+        s = s.replace(/\buniform\s+vec3\s+aug\s*;/, '\n#define aug (uMvAuge_[gl_ViewID_OVR].xyz)\n');
+        brauchtUbo = true;
+      }
+      if (/\buniform\s+vec3\s+right\s*;/.test(s) && /\buniform\s+vec3\s+up\s*;/.test(s)
+          && /\buniform\s+vec3\s+fwd\s*;/.test(s) && /\buniform\s+vec2\s+halb\s*;/.test(s)) {
+        s = s.replace(/\buniform\s+vec3\s+right\s*;/, '\n#define right (uMvRight_[gl_ViewID_OVR].xyz)\n')
+          .replace(/\buniform\s+vec3\s+up\s*;/, '\n#define up (uMvUp_[gl_ViewID_OVR].xyz)\n')
+          .replace(/\buniform\s+vec3\s+fwd\s*;/, '\n#define fwd (uMvFwd_[gl_ViewID_OVR].xyz)\n')
+          .replace(/\buniform\s+vec2\s+halb\s*;/, '\n#define halb (uMvHalb_[gl_ViewID_OVR].xy)\n');
+        brauchtUbo = true;
+      }
+      if (brauchtUbo) kopf += VF_GL2_MV_UBO_GLSL;
+      if (gl.__gl2Stats) gl.__gl2Stats.shadersMv++;
+    }
     if (typ === gl.FRAGMENT_SHADER && /\bgl_FragColor\b/.test(s)) {
       s = s.replace(/\bgl_FragColor\b/g, 'vfFragOut_');
       kopf += 'layout(location = 0) out highp vec4 vfFragOut_;\n';

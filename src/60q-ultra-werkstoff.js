@@ -574,7 +574,8 @@
     if (u.schK) gl.uniform2f(u.schK, S ? (vfU3Raum() ? 34 : 2.7 + 8 * L.k) / S.size : 0.001, VF_SCHATTEN_BIAS);   // v2.0.14: 1,7 Texel liessen Treppen am Schattenrand stehen
     if (u.staubTx) vfBahnStaubSetzen(gl, u);
     if (u.bildNr) gl.uniform1f(u.bildNr, VF.taa && VF.taa.an ? VF.taa.n : 0);
-    const T = U.T, bind = (e, tex, name, art) => { if (!u[name]) return; gl.activeTexture(gl.TEXTURE0 + e); gl.bindTexture(art || gl.TEXTURE_2D, tex); gl.uniform1i(u[name], e); };
+    const T = U.T, tu = P._tu || (P._tu = Object.create(null));
+    const bind = (e, tex, name, art) => { if (!u[name]) return; gl.activeTexture(gl.TEXTURE0 + e); gl.bindTexture(art || gl.TEXTURE_2D, tex); if (tu[name] !== e) { gl.uniform1i(u[name], e); tu[name] = e; } };
     bind(1, S ? S.tex : vfGl2LeerSchatten(gl), 'sch'); bind(2, T.rausch, 'rausch');
     if (u.schw) { const W = hat && S.weich && !S.weichAus ? S.weich.Z[1].t : null; bind(1, W, 'schw'); gl.uniform1f(u.schatt, W ? 1 : 0); }   // v2.0.14: 60v-leichte-werkstoffe.js
     bind(6, T.wies, 'wies');

@@ -69,6 +69,29 @@
   }
   function vfU3RaumMalen(gl, N, R, ext) {
     const P = N.P.raum, A = (n, z, of, schritt, teiler) => { const a = P.a[n]; if (!(a >= 0)) return; gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, z, gl.FLOAT, false, schritt, of); if (teiler !== undefined) ext.vertexAttribDivisorANGLE(a, teiler); };
+    if (vfGlIst2(gl)) {
+      if (!R.instA) R.instA = R.arten.map(() => gl.createBuffer());
+      const pid = vfGl2ProgId(P.p);
+      R.arten.forEach((a, k) => {
+        const m = R.je[k].length; if (!m) return;
+        const ib = R.instA[k];
+        gl.bindBuffer(gl.ARRAY_BUFFER, ib);
+        gl.bufferData(gl.ARRAY_BUFFER, R.S.subarray(a.ab * 12, (a.ab + m) * 12), gl.DYNAMIC_DRAW);
+      });
+      R.arten.forEach((a, k) => {
+        const m = R.je[k].length; if (!m) return;
+        const ib = R.instA[k];
+        vfGl2VaoHolen(gl, R, pid * 64 + k, () => {
+          gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, R.i);
+          gl.bindBuffer(gl.ARRAY_BUFFER, R.b); A('e0', 4, 0, 32); A('e1', 4, 16, 32);
+          gl.bindBuffer(gl.ARRAY_BUFFER, ib);
+          ['i0', 'i1', 'i2'].forEach((q, j) => A(q, 4, j * 16, 48, 1));
+        });
+        ext.drawElementsInstancedANGLE(gl.TRIANGLES, a.zahl * 6, gl.UNSIGNED_SHORT, a.von * 12, m);
+        vfGl2VaoEnde(gl);
+      });
+      return;
+    }
     gl.bindBuffer(gl.ARRAY_BUFFER, R.b); A('e0', 4, 0, 32); A('e1', 4, 16, 32);
     gl.bindBuffer(gl.ARRAY_BUFFER, R.inst); gl.bufferData(gl.ARRAY_BUFFER, R.S.subarray(0, R.n * 12), gl.DYNAMIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, R.i);
     R.arten.forEach((a, k) => { const m = R.je[k].length; if (!m) return; ['i0', 'i1', 'i2'].forEach((q, j) => A(q, 4, a.ab * 48 + j * 16, 48, 1)); ext.drawElementsInstancedANGLE(gl.TRIANGLES, a.zahl * 6, gl.UNSIGNED_SHORT, a.von * 12, m); });

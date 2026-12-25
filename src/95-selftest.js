@@ -53024,3 +53024,137 @@
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Modellflugplatz Boden +-68k, dynamisches vfFern, Horizont-Dip & streifenfreier Waldrand in Ultra & Quality ok' };
   });
+
+  // v2.0.42: WebGL 2 Abschluss (Rest-VAOs, HDR/LDR Hardware-MSAA-Resolve, VR OVR_multiview2 + XRProjectionLayer Fallback).
+  stAdd('v2.0.42: WebGL 2 Abschluss (VAOs, MSAA-Resolve RGBA16F/RGBA8, VR OVR_multiview2 & Fallback)', async () => {
+    const f = [], mass = [];
+    const altGr = (() => { try { return localStorage.getItem(VF_GRAFIK_STORE); } catch (e) { return null; } })();
+    const altSt = (() => { try { return localStorage.getItem(VF_STRECKE_STORE); } catch (e) { return null; } })();
+    const altZm = (() => { try { return localStorage.getItem(VF_ZIMMER_STORE); } catch (e) { return null; } })();
+    const altTaa = VF.taaAus, altOhneHdr = VF.fotoOhneHdr, altMsaaAus = VF.fotoMsaaAus;
+    try {
+      // 1. HDR RGBA16F MSAA-Resolve (TAA aus) + TAA-Standard (kein MSAA wegen objId_-Alpha)
+      vfGrafikSetzen('ultra');
+      try { localStorage.setItem(VF_STRECKE_STORE, ''); localStorage.setItem(VF_ZIMMER_STORE, 'an'); } catch (e) {}
+      VF.taaAus = false; VF.fotoOhneHdr = false; VF.fotoMsaaAus = false;
+      if (!virtuellStarten()) f.push('Ultra Start fehlgeschlagen');
+      else {
+        try {
+          VF.laedt = false;
+          const gl = VF.gl;
+          if (!vfGlIst2(gl)) f.push('nicht auf WebGL 2');
+          // 1a. TAA aktiv -> F.Sm muss null bleiben (exakte objId_-Kanten)
+          for (let i = 0; i < 3; i++) { vfMalen(); await new Promise((r) => requestAnimationFrame(r)); }
+          if (VF.foto && VF.foto.hdr && VF.foto.taaP && VF.foto.Sm) f.push('MSAA trotz TAA aktiv');
+          // 1b. TAA aus -> RGBA16F Hardware-MSAA muss greifen & fehlerfrei aufloesen
+          const samples16 = vfGl2MsaaSamples(gl, gl.RGBA16F, 4);
+          VF.taaAus = true;
+          for (let i = 0; i < 3; i++) { vfMalen(); await new Promise((r) => requestAnimationFrame(r)); }
+          if (samples16 >= 2) {
+            if (!VF.foto || !VF.foto.Sm) f.push('RGBA16F MSAA nicht angelegt (samples=' + samples16 + ')');
+            else if (!VF.foto.Sm.ok) f.push('RGBA16F MSAA Resolve fehlgeschlagen');
+            if (!(gl.__gl2Stats && gl.__gl2Stats.msaaResolves >= 2)) f.push('msaaResolves=' + (gl.__gl2Stats && gl.__gl2Stats.msaaResolves));
+            mass.push('RGBA16F ' + (VF.foto && VF.foto.Sm ? VF.foto.Sm.samples : 0) + 'x MSAA');
+          }
+          if (gl.getParameter(gl.VERTEX_ARRAY_BINDING) !== null) f.push('VAO-Leak nach HDR-MSAA');
+          if (gl.getError() !== 0) f.push('GL-Fehler nach HDR-MSAA');
+          // 1c. RGBA8-Modus (Mobil-Ultra-Simulation) -> RGBA8 MSAA + FXAA aus
+          VF.foto = undefined; VF.fotoOhneHdr = true;
+          const samples8 = vfGl2MsaaSamples(gl, gl.RGBA8, 4);
+          for (let i = 0; i < 3; i++) { vfMalen(); await new Promise((r) => requestAnimationFrame(r)); }
+          if (samples8 >= 2) {
+            if (!VF.foto || !VF.foto.Sm || VF.foto.Sm.colorFmt !== gl.RGBA8) f.push('RGBA8 MSAA nicht angelegt');
+            else if (!VF.foto.Sm.ok) f.push('RGBA8 MSAA Resolve fehlgeschlagen');
+            mass.push('RGBA8 ' + (VF.foto && VF.foto.Sm ? VF.foto.Sm.samples : 0) + 'x MSAA');
+          }
+          if (gl.getParameter(gl.VERTEX_ARRAY_BINDING) !== null) f.push('VAO-Leak nach RGBA8-MSAA');
+          if (gl.getError() !== 0) f.push('GL-Fehler nach RGBA8-MSAA');
+        } finally { virtuellBeenden(); }
+      }
+
+      // 2. VR OVR_multiview2 GLSL-Transformation, VfVrMvUbo, Vereinigungs-Frustum & XRProjectionLayer-Fallback
+      const cv = document.createElement('canvas'); cv.width = 64; cv.height = 64;
+      const gl = vfGlHolen(cv, { antialias: false, alpha: false });
+      if (!vfGlIst2(gl)) f.push('Test-Kontext kein WebGL 2');
+      else {
+        try {
+          gl.__mvCompile = true;
+          const vsTest = vfGlsl300(gl, gl.VERTEX_SHADER,
+            'attribute vec3 p; uniform mat4 m; uniform vec3 auge; void main(){ gl_Position = m * vec4(p - auge, 1.0); }');
+          const vsSky = vfGlsl300(gl, gl.VERTEX_SHADER,
+            'attribute vec3 p; uniform vec3 right; uniform vec3 up; uniform vec3 fwd; uniform vec2 halb; varying vec3 vdir; void main(){ gl_Position = vec4(p, 1.0); vdir = fwd + right * (p.x * halb.x) + up * (p.y * halb.y); }');
+          gl.__mvHud = true;
+          const vsHud = vfGlsl300(gl, gl.VERTEX_SHADER,
+            'attribute vec3 p; uniform mat4 m; void main(){ gl_Position = m * vec4(p, 1.0); }');
+          gl.__mvHud = false; gl.__mvCompile = false;
+          if (vsTest.indexOf('#extension GL_OVR_multiview2 : require') < 0 || vsTest.indexOf('layout(num_views = 2) in;') < 0) f.push('MV-Header fehlt');
+          if (vsTest.indexOf('uMvPv_[gl_ViewID_OVR]') < 0 || vsTest.indexOf('uMvAuge_[gl_ViewID_OVR]') < 0) f.push('MV-UBO-Ersetzung fehlt');
+          if (vsSky.indexOf('uMvFwd_[gl_ViewID_OVR]') < 0 || vsSky.indexOf('uMvHalb_[gl_ViewID_OVR]') < 0) f.push('MV-Himmel-Ersetzung fehlt');
+          if (vsHud.indexOf('uMvHud_[gl_ViewID_OVR]') < 0) f.push('MV-HUD-Ersetzung fehlt');
+
+          // VfVrMvUbo Upload ohne Fehler
+          const ubo = vfGl2MvUboInit(gl);
+          if (!ubo) f.push('VfVrMvUbo fehlgeschlagen');
+          else {
+            const id = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+            vfGl2MvUboSet(gl, id, id, id, id, [0, 1, 0], [0.06, 1, 0], [0, 0, -1], [0, 0, -1], [1, 0, 0], [1, 0, 0], [0, 1, 0], [0, 1, 0], [1, 1], [1, 1]);
+          }
+          // Vereinigungs-Frustum: pruefen, dass Punkte aus beiden Augen im Frustum liegen
+          const mkProj = (l, r, b, t, n, fa) => new Float32Array([2 * n / (r - l), 0, 0, 0, 0, 2 * n / (t - b), 0, 0, (r + l) / (r - l), (t + b) / (t - b), -(fa + n) / (fa - n), -1, 0, 0, -2 * fa * n / (fa - n), 0]);
+          const mkView = (ex) => ({
+            projectionMatrix: mkProj(ex < 0 ? -0.11 : -0.09, ex < 0 ? 0.09 : 0.11, -0.10, 0.10, 0.1, 1000),
+            transform: { position: { x: ex, y: 0, z: 0 }, inverse: { matrix: new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -ex, 0, 0, 1]) } },
+          });
+          const rig = { xrToWorld: VF_EINS, worldToXr: VF_EINS };
+          const cull = vfVrCullPv(mkView(-0.032), mkView(0.032), rig);
+          const eb = vfFrustumEbenen(cull.pv);
+          for (const bx of [[-10.5, 0, -10.1, -10.3, 0.2, -9.9], [10.3, 0, -10.1, 10.5, 0.2, -9.9], [0, 0, -5, 0.1, 0.1, -4.9]]) {
+            if (!vfBoxImFrustum(eb, bx)) f.push('Vereinigungs-Frustum schneidet Auge weg: ' + bx[0]);
+          }
+
+          // Falls OVR_multiview2 auf dieser GPU vorhanden: echte Multiview-Shader kompilieren & linken
+          const mvInfo = vfGl2MvExt(gl);
+          if (mvInfo) {
+            const pMv = vfVrMvBuild(gl, () => vfProgramm(gl));
+            const hMv = vfVrMvBuild(gl, () => vfProgrammHimmel(gl));
+            const tMv = vfVrMvBuild(gl, () => vfProgrammTex(gl, true, false));
+            const fMv = vfVrMvBuild(gl, () => vfProgrammFlaeche(gl, true, false));
+            if (!pMv || !hMv || !tMv || !fMv) f.push('MV-Shader-Link fehlgeschlagen');
+            if (pMv && gl.getUniformBlockIndex(pMv, 'VfVrMvUbo') === gl.INVALID_INDEX) f.push('MV-Prog ohne VfVrMvUbo');
+            [pMv, hMv && hMv.p, tMv && tMv.p, fMv && fMv.p].forEach((x) => { if (x) gl.deleteProgram(x); });
+            mass.push('OVR_multiview2 GPU-Link ok');
+          } else {
+            mass.push('OVR_multiview2-Extension auf Desktop abwesend (GLSL+UBO+Frustum+Tier2-TextureArray geprueft)');
+          }
+
+          // Tier-2 XRProjectionLayer texture-array Rendering (framebufferTextureLayer) live testen
+          const texC = gl.createTexture(), texD = gl.createTexture(), fb = gl.createFramebuffer();
+          gl.bindTexture(gl.TEXTURE_2D_ARRAY, texC);
+          gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 1, gl.RGBA8, 32, 32, 2);
+          gl.bindTexture(gl.TEXTURE_2D_ARRAY, texD);
+          gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 1, gl.DEPTH_COMPONENT24, 32, 32, 2);
+          gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+          for (let eye = 0; eye < 2; eye++) {
+            gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, texC, 0, eye);
+            gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, texD, 0, eye);
+            if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) f.push('TextureArray-Auge ' + eye + ' unvollstaendig');
+            gl.viewport(0, 0, 32, 32); gl.clearColor(eye ? 0.2 : 0.8, 0.4, 0.6, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+          }
+          gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+          gl.deleteFramebuffer(fb); gl.deleteTexture(texC); gl.deleteTexture(texD);
+          vfGl2MvUboWeg(gl);
+          if (gl.getError() !== 0) f.push('VR-MV-Test GL-Fehler');
+        } finally {
+          const ex = gl.getExtension('WEBGL_lose_context'); if (ex) ex.loseContext();
+        }
+      }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally {
+      VF.taaAus = altTaa; VF.fotoOhneHdr = altOhneHdr; VF.fotoMsaaAus = altMsaaAus;
+      if (VF.aktiv) virtuellBeenden();
+      try { if (altGr === null) localStorage.removeItem(VF_GRAFIK_STORE); else localStorage.setItem(VF_GRAFIK_STORE, altGr); } catch (e) {}
+      try { if (altSt === null) localStorage.removeItem(VF_STRECKE_STORE); else localStorage.setItem(VF_STRECKE_STORE, altSt); } catch (e) {}
+      try { if (altZm === null) localStorage.removeItem(VF_ZIMMER_STORE); else localStorage.setItem(VF_ZIMMER_STORE, altZm); } catch (e) {}
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });

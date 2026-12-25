@@ -124,7 +124,7 @@
     try {
       anfrage = navigator.xr.requestSession('immersive-vr', {
         requiredFeatures: ['local'],
-        optionalFeatures: ['local-floor'],
+        optionalFeatures: ['local-floor', 'layers'],
       });
     } catch (e) {
       fehlschlag(t('VR konnte nicht starten'), (e && e.message) || String(e));
@@ -153,14 +153,53 @@
       if (!vr.gl) { vfVrLog(vr, 'kein WebGL'); session.end().catch(() => {}); return; }
       (vr.gl.makeXRCompatible ? vr.gl.makeXRCompatible() : Promise.resolve()).then(() => {
         if (vr.beendet) return;
-        const layer = new window.XRWebGLLayer(session, vr.gl, { framebufferScaleFactor: vfVrScale() });
-        if ('fixedFoveation' in layer) {
-          const isQuest = /Quest|Oculus/i.test(navigator.userAgent || '');
-          try { layer.fixedFoveation = isQuest ? 0.80 : 0.75; vr.foveation = layer.fixedFoveation; } catch (e) { vr.foveation = 0; }
+        let mv = null;
+        const mvInfo = typeof vfGl2MvExt === 'function' ? vfGl2MvExt(vr.gl) : null;
+        if (mvInfo && typeof window.XRWebGLBinding === 'function' && session.renderState && 'layers' in session.renderState) {
+          try {
+            const binding = new window.XRWebGLBinding(session, vr.gl);
+            if (typeof binding.createProjectionLayer === 'function') {
+              const pLayer = binding.createProjectionLayer({
+                textureType: 'texture-array',
+                colorFormat: vr.gl.RGBA8,
+                depthFormat: vr.gl.DEPTH_COMPONENT24,
+                scaleFactor: vfVrScale(),
+              });
+              if ('fixedFoveation' in pLayer) {
+                const isQuest = /Quest|Oculus/i.test(navigator.userAgent || '');
+                try { pLayer.fixedFoveation = isQuest ? 0.80 : 0.75; vr.foveation = pLayer.fixedFoveation; } catch (e) { vr.foveation = 0; }
+              }
+              session.updateRenderState({ layers: [pLayer] });
+              const ubo = vfGl2MvUboInit(vr.gl);
+              const fb = vr.gl.createFramebuffer();
+              if (ubo && fb) {
+                const oculus = mvInfo.oculus && typeof mvInfo.oculus.framebufferTextureMultisampleMultiviewOVR === 'function' ? mvInfo.oculus : null;
+                const msaa = oculus ? vfGl2MsaaSamples(vr.gl, vr.gl.RGBA8, 4) : 0;
+                mv = { ext: mvInfo.ext, oculus, binding, layer: pLayer, fb, msaa, msaaOk: null, aktiv: true, progs: Object.create(null), frames: 0, fallbackFrames: 0 };
+              } else {
+                if (fb) vr.gl.deleteFramebuffer(fb);
+              }
+            }
+          } catch (e) {
+            vfVrLog(vr, 'Multiview-Ebene Rueckfall: ' + ((e && e.message) || e));
+            mv = null;
+          }
         }
-        session.updateRenderState({ baseLayer: layer });
-        vr.layerOk = true;
-        vfVrLog(vr, 'VR-Ebene bereit (Foveation ' + vr.foveation + ')');
+        if (mv) {
+          vr.mv = mv;
+          vr.layerOk = true;
+          vfVrLog(vr, 'VR-Ebene bereit (OVR_multiview2 Single-Pass' + (mv.msaa >= 2 ? ' + ' + mv.msaa + 'x MSAA' : '') + ', Foveation ' + vr.foveation + ')');
+        } else {
+          vr.mv = null;
+          const layer = new window.XRWebGLLayer(session, vr.gl, { framebufferScaleFactor: vfVrScale() });
+          if ('fixedFoveation' in layer) {
+            const isQuest = /Quest|Oculus/i.test(navigator.userAgent || '');
+            try { layer.fixedFoveation = isQuest ? 0.80 : 0.75; vr.foveation = layer.fixedFoveation; } catch (e) { vr.foveation = 0; }
+          }
+          session.updateRenderState({ baseLayer: layer });
+          vr.layerOk = true;
+          vfVrLog(vr, 'VR-Ebene bereit (Foveation ' + vr.foveation + ')');
+        }
         session.requestAnimationFrame(vfVrBild);
         return session.requestReferenceSpace('local').then((ref) => {
           vr.ref = ref;
@@ -208,9 +247,24 @@
     }
     try { if (typeof releaseInput === 'function' && typeof SRC !== 'undefined' && SRC.VR) releaseInput(SRC.VR); } catch (e) { /* egal */ }
     if (VF.zielFb) VF.zielFb = null;
+    if (vr.mv && vr.gl) {
+      try {
+        const gl = vr.gl;
+        const progs = vr.mv.progs || {};
+        for (const k of Object.keys(progs)) {
+          const it = progs[k];
+          const p = (it && it.p) || (it && it.prog) || (typeof WebGLProgram !== 'undefined' && it instanceof WebGLProgram ? it : null);
+          if (p) gl.deleteProgram(p);
+        }
+        if (vr.mv.fb) gl.deleteFramebuffer(vr.mv.fb);
+        if (typeof vfGl2MvUboWeg === 'function') vfGl2MvUboWeg(gl);
+      } catch (e) { /* Kontext evtl. verloren */ }
+      vr.mv = null;
+    }
     if (vr.hud && vr.gl) {
       try {
         const gl = vr.gl;
+        vfGl2VaoWeg(gl, vr.hud);
         if (vr.hud.tex) gl.deleteTexture(vr.hud.tex);
         if (vr.hud.vbo) gl.deleteBuffer(vr.hud.vbo);
         if (vr.hud.prog) gl.deleteProgram(vr.hud.prog);
@@ -1074,8 +1128,13 @@
     const u3 = typeof VF !== 'undefined' && !!VF.u3;
     const dynTex = vfCockpitInstrTex(gl, C);
     gl.activeTexture(gl.TEXTURE0);
-    gl.bindBuffer(gl.ARRAY_BUFFER, C.vbo);
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, C.ibo);
+    const gl2 = vfGlIst2(gl);
+    const attrKey = gl2 ? (((T.ap & 63) << 12) | ((T.an & 63) << 6) | (T.auv & 63)) : 0;
+    let cVao = null;
+    if (!gl2) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, C.vbo);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, C.ibo);
+    }
     let lastTex = null;
     const cull = gl.isEnabled(gl.CULL_FACE);
     if (cull) gl.disable(gl.CULL_FACE);
@@ -1105,9 +1164,27 @@
         am = 1; hell = 0; klar = 0.0; tint = u3 ? [0.72, 0.76, 0.72] : VF_WEISS;
       }
       if (lastTex !== tx) { gl.bindTexture(gl.TEXTURE_2D, tx); lastTex = tx; }
-      gl.vertexAttribPointer(T.ap, 3, gl.FLOAT, false, 32, e0 * 32);
-      gl.vertexAttribPointer(T.an, 3, gl.FLOAT, false, 32, e0 * 32 + 12);
-      gl.vertexAttribPointer(T.auv, 2, gl.FLOAT, false, 32, e0 * 32 + 24);
+      if (gl2) {
+        const vKey = e0 * 262144 + attrKey;
+        let vao = C.__vaos && C.__vaosGl === gl ? C.__vaos.get(vKey) : null;
+        if (!vao) {
+          vao = vfGl2VaoHolen(gl, C, vKey, () => {
+            gl.bindBuffer(gl.ARRAY_BUFFER, C.vbo);
+            gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, C.ibo);
+            gl.enableVertexAttribArray(T.ap); gl.vertexAttribPointer(T.ap, 3, gl.FLOAT, false, 32, e0 * 32);
+            gl.enableVertexAttribArray(T.an); gl.vertexAttribPointer(T.an, 3, gl.FLOAT, false, 32, e0 * 32 + 12);
+            gl.enableVertexAttribArray(T.auv); gl.vertexAttribPointer(T.auv, 2, gl.FLOAT, false, 32, e0 * 32 + 24);
+          });
+          cVao = vao;
+        } else if (cVao !== vao) {
+          gl.bindVertexArray(vao);
+          cVao = vao;
+        }
+      } else {
+        gl.vertexAttribPointer(T.ap, 3, gl.FLOAT, false, 32, e0 * 32);
+        gl.vertexAttribPointer(T.an, 3, gl.FLOAT, false, 32, e0 * 32 + 12);
+        gl.vertexAttribPointer(T.auv, 2, gl.FLOAT, false, 32, e0 * 32 + 24);
+      }
       const mat = t.gruppe === 'lenkrad' ? radM
         : t.gruppe === 'knueppel' ? knueppelM
         : t.gruppe === 'schub' ? schubM
@@ -1125,6 +1202,7 @@
         gl.drawElements(gl.TRIANGLES, t.indizes, gl.UNSIGNED_SHORT, t.index0 * 2);
       }
     }
+    if (cVao) vfGl2VaoEnde(gl);
     if (cull) gl.enable(gl.CULL_FACE);
     if (resetCache) resetCache();
   }
@@ -1266,14 +1344,17 @@
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, H.cv);
   }
 
+  function vfVrHudModel(vr) {
+    const isTisch = VF_VR_MODI[vr.modus] === 'tisch';
+    return isTisch
+      ? vfKette(vfT(0, -0.46, -1.35), vfRx(-0.28))
+      : vfKette(vfT(0, -0.34, -1.15), vfRx(-0.24));
+  }
+
   function vfVrHudMalen(gl, vr, proj, sicht) {
     const H = vr.hud;
     if (!H || !H.prog || !H.tex || !H.vbo) return;
-    const isTisch = VF_VR_MODI[vr.modus] === 'tisch';
-    const hudModel = isTisch
-      ? vfKette(vfT(0, -0.46, -1.35), vfRx(-0.28))
-      : vfKette(vfT(0, -0.34, -1.15), vfRx(-0.24));
-    const m = vfMal(proj, vfMal(sicht, hudModel));
+    const m = vfMal(proj, vfMal(sicht, vfVrHudModel(vr)));
     for (let i = 0; i < 16; i++) H.f16[i] = m[i];
     const cull = gl.isEnabled(gl.CULL_FACE);
     if (cull) gl.disable(gl.CULL_FACE);
@@ -1286,18 +1367,332 @@
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, H.tex);
     gl.uniform1i(H.atx, 0);
-    gl.bindBuffer(gl.ARRAY_BUFFER, H.vbo);
-    gl.enableVertexAttribArray(H.ap);
-    gl.enableVertexAttribArray(H.auv);
-    gl.vertexAttribPointer(H.ap, 3, gl.FLOAT, false, 20, 0);
-    gl.vertexAttribPointer(H.auv, 2, gl.FLOAT, false, 20, 12);
-    gl.drawArrays(gl.TRIANGLES, 0, 6);
-    gl.disableVertexAttribArray(H.ap);
-    gl.disableVertexAttribArray(H.auv);
+    if (vfGl2VaoHolen(gl, H, vfGl2ProgId(H.prog), () => {
+      gl.bindBuffer(gl.ARRAY_BUFFER, H.vbo);
+      gl.enableVertexAttribArray(H.ap); gl.vertexAttribPointer(H.ap, 3, gl.FLOAT, false, 20, 0);
+      gl.enableVertexAttribArray(H.auv); gl.vertexAttribPointer(H.auv, 2, gl.FLOAT, false, 20, 12);
+    })) {
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+      vfGl2VaoEnde(gl);
+    } else {
+      gl.bindBuffer(gl.ARRAY_BUFFER, H.vbo);
+      gl.enableVertexAttribArray(H.ap);
+      gl.enableVertexAttribArray(H.auv);
+      gl.vertexAttribPointer(H.ap, 3, gl.FLOAT, false, 20, 0);
+      gl.vertexAttribPointer(H.auv, 2, gl.FLOAT, false, 20, 12);
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+      gl.disableVertexAttribArray(H.ap);
+      gl.disableVertexAttribArray(H.auv);
+    }
     gl.enable(gl.DEPTH_TEST);
     gl.depthMask(true);
     gl.disable(gl.BLEND);
     if (cull) gl.enable(gl.CULL_FACE);
+  }
+
+  // ---- OVR_multiview2 Single-Pass-Stereo Helfer (v2.0.42) ---------------------------------------
+  function vfVrMvBuild(gl, buildFn, isHud) {
+    gl.__mvCompile = true;
+    gl.__mvHud = !!isHud;
+    try {
+      const res = buildFn();
+      const prog = (res && res.p) ? res.p : (res && res.prog) ? res.prog : res;
+      if (prog) vfGl2UboBind(gl, prog);
+      return res;
+    } finally {
+      gl.__mvCompile = false;
+      gl.__mvHud = false;
+    }
+  }
+
+  function vfVrMvProgLink(gl, vs, fs, uniNames, attrNames, isHud) {
+    return vfVrMvBuild(gl, () => {
+      const p = gl.createProgram();
+      gl.attachShader(p, vfShader(gl, gl.VERTEX_SHADER, vs));
+      gl.attachShader(p, vfShader(gl, gl.FRAGMENT_SHADER, fs));
+      gl.linkProgram(p);
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) || 'MV-Link');
+      const u = {};
+      (uniNames || []).forEach((k) => { u[k] = gl.getUniformLocation(p, k); });
+      const a = {};
+      (attrNames || []).forEach((k) => { a[k] = gl.getAttribLocation(p, k); });
+      return { p, u, a };
+    }, isHud);
+  }
+
+  // Vereinigungs-Sichtkegel beider Augen: garantiert null Kanten-Popping im Single-Pass-Stereo.
+  function vfVrCullPv(view0, view1, rig) {
+    const p0 = view0.projectionMatrix, p1 = view1.projectionMatrix;
+    const extT = (p) => {
+      const a = Math.abs(p[0]) > 1e-4 ? p[0] : 1, b = Math.abs(p[5]) > 1e-4 ? p[5] : 1;
+      const nDen = p[10] - 1, fDen = p[10] + 1;
+      const near = Math.abs(nDen) > 1e-5 ? Math.max(0.02, p[14] / nDen) : 0.05;
+      const far = Math.abs(fDen) > 1e-5 ? Math.max(near + 10, p[14] / fDen) : 5000;
+      return { l: (p[8] - 1) / a, r: (p[8] + 1) / a, b: (p[9] - 1) / b, t: (p[9] + 1) / b, near, far };
+    };
+    const f0 = extT(p0), f1 = extT(p1);
+    const tL = Math.min(f0.l, f1.l) * 1.04, tR = Math.max(f0.r, f1.r) * 1.04;
+    const tB = Math.min(f0.b, f1.b) * 1.04, tT = Math.max(f0.t, f1.t) * 1.04;
+    const near = Math.min(f0.near, f1.near), far = Math.max(f0.far, f1.far);
+    const pos0 = view0.transform.position, pos1 = view1.transform.position;
+    const ipd = Math.hypot(pos1.x - pos0.x, pos1.y - pos0.y, pos1.z - pos0.z);
+    const back = 0.55 * ipd / Math.max(0.25, Math.min(Math.abs(tL), Math.abs(tR)));
+    const s0 = view0.transform.inverse.matrix, s1 = view1.transform.inverse.matrix;
+    const sichtMid = Array.from(s0);
+    sichtMid[12] = 0.5 * (s0[12] + s1[12]);
+    sichtMid[13] = 0.5 * (s0[13] + s1[13]);
+    sichtMid[14] = 0.5 * (s0[14] + s1[14]) - back;
+    const projCull = [
+      2 / (tR - tL), 0, 0, 0,
+      0, 2 / (tT - tB), 0, 0,
+      (tR + tL) / (tR - tL), (tT + tB) / (tT - tB), -(far + near) / (far - near), -1,
+      0, 0, -2 * far * near / (far - near), 0,
+    ];
+    const blickMid = vfMal(sichtMid, rig.worldToXr);
+    const augeMid = vfVrPunkt(rig.xrToWorld, [0.5 * (pos0.x + pos1.x), 0.5 * (pos0.y + pos1.y), 0.5 * (pos0.z + pos1.z)]);
+    return { pv: vfMal(projCull, blickMid), blick: blickMid, auge: augeMid };
+  }
+
+  function vfVrHimmelBasis(proj, blick) {
+    const rx = blick[0], ry = blick[4], rz = blick[8];
+    const ux = blick[1], uy = blick[5], uz = blick[9];
+    const fx0 = -blick[2], fy0 = -blick[6], fz0 = -blick[10];
+    const p0 = Math.abs(proj[0]) > 0.01 ? proj[0] : 1;
+    const p5 = Math.abs(proj[5]) > 0.01 ? proj[5] : 1;
+    const ox = (proj[8] || 0) / p0, oy = (proj[9] || 0) / p5;
+    return {
+      right: [rx, ry, rz],
+      up: [ux, uy, uz],
+      fwd: [fx0 + rx * ox + ux * oy, fy0 + ry * ox + uy * oy, fz0 + rz * ox + uz * oy],
+      halb: [1 / Math.abs(p0), 1 / Math.abs(p5)],
+    };
+  }
+
+  function vfVrHimmelMalen(gl, basis) {
+    if (!VF.himmelProg || !VF.himmel) return;
+    gl.disable(gl.DEPTH_TEST);
+    gl.useProgram(VF.himmelProg.p);
+    const z = vfTz();
+    const zh = (VF.rallye && VF.rallye.fogCol) || z.horizont;
+    if (basis) {
+      gl.uniform3f(VF.himmelProg.right, basis.right[0], basis.right[1], basis.right[2]);
+      gl.uniform3f(VF.himmelProg.up, basis.up[0], basis.up[1], basis.up[2]);
+      gl.uniform3f(VF.himmelProg.fwd, basis.fwd[0], basis.fwd[1], basis.fwd[2]);
+      gl.uniform2f(VF.himmelProg.halb, basis.halb[0], basis.halb[1]);
+    }
+    gl.uniform3f(VF.himmelProg.horizont, zh[0], zh[1], zh[2]);
+    gl.uniform3f(VF.himmelProg.zenit, z.zenit[0], z.zenit[1], z.zenit[2]);
+    vfHimmelWetter(gl, VF.himmelProg);
+    gl.uniform1f(VF.himmelProg.zeit, (performance.now() / 1000) % 10000);
+    const dunst = (VF.rallye && VF.rallye.fogCol) || VF.dunstF || z.horizont;
+    gl.uniform3f(VF.himmelProg.dunst, dunst[0], dunst[1], dunst[2]);
+    gl.uniform1f(VF.himmelProg.umwelt, 0);
+    if (vfGl2VaoHolen(gl, VF.himmel, vfGl2ProgId(VF.himmelProg.p), () => {
+      gl.bindBuffer(gl.ARRAY_BUFFER, VF.himmel.b);
+      gl.enableVertexAttribArray(VF.himmelProg.ap);
+      gl.vertexAttribPointer(VF.himmelProg.ap, 3, gl.FLOAT, false, 12, 0);
+    })) {
+      gl.drawArrays(gl.TRIANGLES, 0, VF.himmel.n);
+      vfGl2VaoEnde(gl);
+    } else {
+      gl.bindBuffer(gl.ARRAY_BUFFER, VF.himmel.b);
+      gl.enableVertexAttribArray(VF.himmelProg.ap);
+      gl.vertexAttribPointer(VF.himmelProg.ap, 3, gl.FLOAT, false, 12, 0);
+      gl.drawArrays(gl.TRIANGLES, 0, VF.himmel.n);
+      gl.disableVertexAttribArray(VF.himmelProg.ap);
+    }
+    gl.enable(gl.DEPTH_TEST);
+  }
+
+  // Stellt sicher, dass lazy-erzeugte VR-Shader bereits existieren, bevor der Multiview-Pass startet.
+  function vfVrMvVorbereiten(gl) {
+    if (VF.rallye && (!VF.rallye.res || VF.rallye.res.gl !== gl) && typeof vfRallyeResInit === 'function') {
+      VF.rallye.res = vfRallyeResInit(gl, !!VF.grafik);
+    }
+    if (((VF.frei && VF.frei.himmel === 'baeume') || VF.himmelRaum) && (!VF.himBaeume || VF.himBaeume.gl !== gl)) {
+      try { VF.himBaeume = vfHimmelBaeumeBauen(gl); } catch (e) { VF.himBaeume = { gl, kaputt: true }; }
+    }
+    if (typeof vfKontaktAn === 'function' && vfKontaktAn() && VF.ultra2 === undefined && typeof vfUltra2Prog === 'function') {
+      vfUltra2Prog(gl);
+    }
+    if (typeof vfRegenStaerke === 'function' && vfRegenStaerke() >= 0.02) {
+      if (!VF.schleier) {
+        try {
+          const p = gl.createProgram();
+          gl.attachShader(p, vfShader(gl, gl.VERTEX_SHADER, 'attribute vec2 a; varying float vy; void main(){ vy = a.y; gl_Position = vec4(a, 0.0, 1.0); }'));
+          gl.attachShader(p, vfShader(gl, gl.FRAGMENT_SHADER, 'precision mediump float; varying float vy; uniform float st;'
+            + 'void main(){ gl_FragColor = vec4(mix(vec3(0.16, 0.19, 0.24), vec3(0.30, 0.35, 0.42), vy * 0.5 + 0.5), 0.38 * st); }'));
+          gl.linkProgram(p);
+          if (gl.getProgramParameter(p, gl.LINK_STATUS)) {
+            const b = gl.createBuffer();
+            gl.bindBuffer(gl.ARRAY_BUFFER, b);
+            gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1]), gl.STATIC_DRAW);
+            VF.schleier = { p, b, a: gl.getAttribLocation(p, 'a'), st: gl.getUniformLocation(p, 'st') };
+          }
+        } catch (e) { /* egal */ }
+      }
+      if (typeof vfSchneeAktiv === 'function' && vfSchneeAktiv()) {
+        if (!VF.schnee && typeof vfSchneeBauen === 'function') VF.schnee = vfSchneeBauen(gl, VF.grafik && vfWacheStufe() < 2 ? VF_SCHNEE_N.qual : VF_SCHNEE_N.perf);
+      } else if (!VF.regen && typeof vfRegenBauen === 'function') {
+        VF.regen = vfRegenBauen(gl, VF.grafik && vfWacheStufe() < 2 ? VF_REGEN_N.qual : VF_REGEN_N.perf);
+      }
+    }
+  }
+
+  // Tauscht alle aktiven VR-Shader gegen ihre OVR_multiview2-Varianten (einmal je Sitzung kompiliert).
+  function vfVrMvSwap(gl, vr) {
+    const P = vr.mv.progs, saved = [];
+    const getOr = (key, fn) => (P[key] || (P[key] = fn()));
+    const swapField = (obj, field, val) => {
+      saved.push([obj, field, obj[field]]);
+      obj[field] = val;
+    };
+    let mvMainProg = null;
+    if (VF.prog) {
+      const e = getOr('prog_' + vfGl2ProgId(VF.prog), () => {
+        const p = vfVrMvBuild(gl, () => vfProgramm(gl));
+        const loc = {
+          m: gl.getUniformLocation(p, 'm'), w: gl.getUniformLocation(p, 'w'),
+          nebel: gl.getUniformLocation(p, 'nebel'), alf: gl.getUniformLocation(p, 'alf'),
+          sonne: gl.getUniformLocation(p, 'sonne'), dunst: gl.getUniformLocation(p, 'dunst'),
+          aug: gl.getUniformLocation(p, 'aug'),
+          p: gl.getAttribLocation(p, 'p'), c: gl.getAttribLocation(p, 'c'),
+          pv: new Float32Array(16), w16: new Float32Array(16),
+        };
+        return { p, loc };
+      });
+      mvMainProg = e.p;
+      swapField(VF, 'prog', e.p);
+      swapField(VF, 'loc', e.loc);
+    }
+    if (VF.tprog && VF.tprog.p) {
+      const mvT = getOr('tprog_' + vfGl2ProgId(VF.tprog.p), () => vfVrMvBuild(gl, () => vfProgrammTex(gl, !!VF.tprog.qual, false)));
+      swapField(VF, 'tprog', mvT);
+    }
+    if (VF.flaeche && VF.flaeche.prog && VF.flaeche.prog.p) {
+      const Fp = VF.flaeche.prog;
+      const mvF = getOr('flaeche_' + vfGl2ProgId(Fp.p), () => (Fp.einfach && mvMainProg
+        ? vfProgrammFlaecheEinfach(gl, mvMainProg)
+        : vfVrMvBuild(gl, () => vfProgrammFlaeche(gl, !!Fp.qual, false))));
+      swapField(VF.flaeche, 'prog', mvF);
+    }
+    if (VF.flaeche && VF.flaeche.auflage && VF.flaeche.auflage.prog && VF.flaeche.auflage.prog.p) {
+      const mvA = getOr('aufl_' + vfGl2ProgId(VF.flaeche.auflage.prog.p), () => vfVrMvBuild(gl, () => vfProgrammAuflage(gl)));
+      swapField(VF.flaeche.auflage, 'prog', mvA);
+    }
+    if (VF.himmelProg && VF.himmelProg.p) {
+      const mvH = getOr('him_' + vfGl2ProgId(VF.himmelProg.p), () => vfVrMvBuild(gl, () => vfProgrammHimmel(gl)));
+      swapField(VF, 'himmelProg', mvH);
+    }
+    if (VF.himBaeume && VF.himBaeume.p && !VF.himBaeume.kaputt) {
+      const hb = getOr('himb_' + vfGl2ProgId(VF.himBaeume.p), () => vfVrMvProgLink(gl,
+        'attribute vec3 p; attribute vec2 uv; uniform mat4 m; uniform vec3 aug; uniform vec3 mass; varying vec2 vuv; varying float vh;'
+        + 'void main(){ vec3 q = vec3(aug.x + p.x * mass.x, p.y * mass.y + mass.z, aug.z + p.z * mass.x); gl_Position = m * vec4(q, 1.0); vuv = uv; vh = uv.y; }',
+        'precision mediump float; uniform sampler2D tx; uniform vec3 nebel; uniform vec3 sonne; uniform float fuss; varying vec2 vuv; varying float vh;'
+        + 'void main(){ vec4 t = texture2D(tx, vuv); if (t.a < 0.04) discard;'
+        + ' float dunst = clamp(0.30 + fuss * smoothstep(0.55, 1.0, vh), 0.0, 1.0);'
+        + ' vec3 c = mix(t.rgb * (0.35 + 0.65 * sonne), nebel, dunst * 0.8);'
+        + ' gl_FragColor = vec4(c, t.a); }',
+        ['m', 'aug', 'mass', 'tx', 'nebel', 'sonne', 'fuss'], ['p', 'uv']));
+      swapField(VF.himBaeume, 'p', hb.p);
+      swapField(VF.himBaeume, 'u', hb.u);
+      swapField(VF.himBaeume, 'ap', hb.a.p);
+      swapField(VF.himBaeume, 'auv', hb.a.uv);
+    }
+    if (VF.kbaumGpu && VF.kbaumGpu.prog && VF.kbaumGpu.prog.p) {
+      const mvK = getOr('kbaum_' + vfGl2ProgId(VF.kbaumGpu.prog.p), () => vfVrMvBuild(gl, () => vfKbaumProgramm(gl)));
+      swapField(VF.kbaumGpu, 'prog', mvK);
+      if (VF.kbaum) swapField(VF.kbaum, 'prog', mvK);
+    }
+    if (VF.weh && VF.weh.prog && VF.weh.prog.p) {
+      const mvW = getOr('weh_' + vfGl2ProgId(VF.weh.prog.p), () => vfVrMvBuild(gl, () => vfProgrammWehen(gl)));
+      swapField(VF.weh, 'prog', mvW);
+    }
+    if (VF.ultra2 && VF.ultra2.stapel && VF.ultra2.stapel.p) {
+      const st = getOr('stapel_' + vfGl2ProgId(VF.ultra2.stapel.p), () => {
+        const o = vfVrMvProgLink(gl,
+          'attribute vec3 p; attribute vec2 e; attribute vec4 fa; attribute vec2 ws; uniform mat4 pv; varying vec2 ve; varying vec4 vfa; varying vec2 vws;'
+          + 'void main(){ ve = e; vfa = fa; vws = ws; gl_Position = pv * vec4(p, 1.0); }',
+          'precision mediump float; varying vec2 ve; varying vec4 vfa; varying vec2 vws;'
+          + 'void main(){ float wx = mix(1.0, 0.3 + 0.7 * (ve.y * 0.5 + 0.5), vws.y); float r = length(vec2(ve.x / wx, ve.y));'
+          + ' float a = vfa.a * (1.0 - smoothstep(vws.x, 1.0, r)); if (a < 0.003) discard; gl_FragColor = vec4(vfa.rgb, a); }',
+          ['pv'], ['p', 'e', 'fa', 'ws']);
+        return { p: o.p, u: o.u, ap: o.a.p, ae: o.a.e, afa: o.a.fa, aws: o.a.ws };
+      });
+      swapField(VF.ultra2, 'stapel', st);
+    }
+    if (VF.rallye && VF.rallye.res) {
+      const R = VF.rallye.res;
+      if (R.prog && R.prog.p) {
+        const mvRt = getOr('rter_' + vfGl2ProgId(R.prog.p), () => vfVrMvBuild(gl, () => vfRallyeTerrainProg(gl, !!R.prog.qual)));
+        swapField(R, 'prog', mvRt);
+      }
+      if (R.baumProg && R.baumProg.p) {
+        const mvRb = getOr('rbaum_' + vfGl2ProgId(R.baumProg.p), () => vfVrMvBuild(gl, () => vfRallyeBaumProg(gl)));
+        swapField(R, 'baumProg', mvRb);
+      }
+    }
+    if (VF.regen && VF.regen.p) {
+      const rg = getOr('regen_' + vfGl2ProgId(VF.regen.p), () => vfVrMvProgLink(gl,
+        'attribute vec4 a; uniform mat4 m; uniform vec3 auge; uniform vec3 kasten; uniform vec3 fall; uniform vec3 strich; uniform float t;'
+        + 'varying float va;'
+        + 'void main(){ vec3 lo = auge - kasten * 0.5; vec3 q = a.xyz * kasten + fall * t;'
+        + ' q = mod(q - lo, kasten) + lo; q -= strich * a.w;'
+        + ' gl_Position = m * vec4(q, 1.0); va = 1.0 - a.w * 0.85; }',
+        'precision mediump float; varying float va; uniform float staerke;'
+        + 'void main(){ gl_FragColor = vec4(0.82, 0.87, 0.94, 0.62 * va * staerke); }',
+        ['m', 'auge', 'kasten', 'fall', 'strich', 't', 'staerke'], ['a']));
+      swapField(VF.regen, 'p', rg.p); swapField(VF.regen, 'u', rg.u); swapField(VF.regen, 'a', rg.a.a);
+    }
+    if (VF.schnee && VF.schnee.p) {
+      const sn = getOr('schnee_' + vfGl2ProgId(VF.schnee.p), () => vfVrMvProgLink(gl,
+        'attribute vec4 a; uniform mat4 m; uniform vec3 auge; uniform vec3 kasten; uniform float fall; uniform float t; uniform float px;'
+        + 'varying float va;'
+        + 'void main(){ vec3 lo = auge - kasten * 0.5; float ph = a.w * 6.2831;'
+        + ' vec3 q = a.xyz * kasten + vec3(0.0, -fall * (0.65 + 0.7 * a.w) * t, 0.0);'
+        + ' q.x += sin(t * (0.5 + a.w * 0.9) + ph * 3.0) * 1.6; q.z += cos(t * (0.4 + a.w * 0.8) + ph * 5.0) * 1.6;'
+        + ' q = mod(q - lo, kasten) + lo;'
+        + ' gl_Position = m * vec4(q, 1.0); float w = max(gl_Position.w, 0.5);'
+        + ' gl_PointSize = clamp(px * (0.35 + 0.9 * a.w) / w, 1.5, 14.0); va = 0.55 + 0.45 * a.w; }',
+        'precision mediump float; varying float va; uniform float staerke;'
+        + 'void main(){ float d = length(gl_PointCoord - 0.5) * 2.0; float k = 1.0 - smoothstep(0.35, 1.0, d);'
+        + ' gl_FragColor = vec4(0.96, 0.98, 1.0, 0.9 * k * va * staerke); }',
+        ['m', 'auge', 'kasten', 'fall', 't', 'px', 'staerke'], ['a']));
+      swapField(VF.schnee, 'p', sn.p); swapField(VF.schnee, 'u', sn.u); swapField(VF.schnee, 'a', sn.a.a);
+    }
+    if (VF.schleier && VF.schleier.p) {
+      const sl = getOr('schl_' + vfGl2ProgId(VF.schleier.p), () => vfVrMvProgLink(gl,
+        'attribute vec2 a; varying float vy; void main(){ vy = a.y; gl_Position = vec4(a, 0.0, 1.0); }',
+        'precision mediump float; varying float vy; uniform float st;'
+        + 'void main(){ gl_FragColor = vec4(mix(vec3(0.16, 0.19, 0.24), vec3(0.30, 0.35, 0.42), vy * 0.5 + 0.5), 0.38 * st); }',
+        ['st'], ['a']));
+      swapField(VF.schleier, 'p', sl.p); swapField(VF.schleier, 'st', sl.u.st); swapField(VF.schleier, 'a', sl.a.a);
+    }
+    if (vr.hud && vr.hud.prog) {
+      const hd = getOr('hud_' + vfGl2ProgId(vr.hud.prog), () => vfVrMvProgLink(gl,
+        'attribute vec3 p; attribute vec2 uv; uniform mat4 m; varying vec2 vuv;'
+        + 'void main(){ gl_Position = m * vec4(p, 1.0); vuv = uv; }',
+        'precision mediump float; varying vec2 vuv; uniform sampler2D tx;'
+        + 'void main(){ gl_FragColor = texture2D(tx, vuv); }',
+        ['m', 'tx'], ['p', 'uv'], true));
+      swapField(vr.hud, 'prog', hd.p);
+      swapField(vr.hud, 'am', hd.u.m);
+      swapField(vr.hud, 'atx', hd.u.tx);
+      swapField(vr.hud, 'ap', hd.a.p);
+      swapField(vr.hud, 'auv', hd.a.uv);
+    }
+    let imSaved = null;
+    if (typeof imSchildMvSwap === 'function') imSaved = imSchildMvSwap(gl, true);
+    return { saved, imSaved };
+  }
+
+  function vfVrMvRestore(gl, state) {
+    if (!state) return;
+    if (state.imSaved && typeof imSchildMvSwap === 'function') imSchildMvSwap(gl, false, state.imSaved);
+    for (let i = state.saved.length - 1; i >= 0; i--) {
+      const s = state.saved[i];
+      s[0][s[1]] = s[2];
+    }
   }
 
   function vfVrMalen(frame) {
@@ -1308,7 +1703,8 @@
     if (!pose) return;
     vr.letztePose = pose.transform.matrix;
     if (!vr.recenter.bereit) vfVrRecenter(vr);
-    const layer = vr.session.renderState.baseLayer;
+    const mv = vr.mv || null;
+    const layer = mv ? mv.layer : (vr.session.renderState && vr.session.renderState.baseLayer);
     if (!layer) return;
     if (!VF.himmelProg && VF.prog) { VF.himmelProg = vfProgrammHimmel(gl); VF.himmel = vfHimmel(gl); }
     const ready = VF.aktiv && !VF.laedt && VF.prog;
@@ -1322,7 +1718,8 @@
     }
 
     const tzH = (VF.rallye && VF.rallye.fogCol) || (typeof vfTz === 'function' ? vfTz().horizont : [0.2, 0.3, 0.45]);
-    VF.zielFb = layer.framebuffer || null;
+    // Vor-Durchgaenge (Umgebungskarte, Schattenkarte, HUD-Textur) laufen stets in normalen 2D-Puffern (Single-View).
+    VF.zielFb = mv ? null : (layer.framebuffer || null);
     try {
       if (ready) {
         const now = performance.now();
@@ -1339,18 +1736,119 @@
         vfVrHudUpdate(gl, vr);
       }
 
-      gl.bindFramebuffer(gl.FRAMEBUFFER, layer.framebuffer || null);
-      gl.clearColor(tzH[0], tzH[1], tzH[2], 1);
-      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-      gl.enable(gl.DEPTH_TEST);
-      if (!ready) return;
+      // ---- Stufe 1: WebGL 2 OVR_multiview2 Single-Pass-Stereo (beide Augen in einem Zeichenaufruf) ----
+      if (mv && mv.aktiv && pose.views.length === 2) {
+        let subL = null, subR = null;
+        try {
+          subL = mv.binding.getViewSubImage(mv.layer, pose.views[0]);
+          subR = mv.binding.getViewSubImage(mv.layer, pose.views[1]);
+        } catch (e) { subL = subR = null; }
+        if (subL && subR && subL.colorTexture && subL.colorTexture === subR.colorTexture
+            && subL.depthStencilTexture && subL.imageIndex === 0 && subR.imageIndex === 1) {
+          const vp = subL.viewport;
+          gl.bindFramebuffer(gl.FRAMEBUFFER, mv.fb);
+          let attached = false;
+          if (mv.oculus && mv.msaa >= 2 && mv.msaaOk !== false) {
+            mv.oculus.framebufferTextureMultisampleMultiviewOVR(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, subL.colorTexture, 0, mv.msaa, 0, 2);
+            mv.oculus.framebufferTextureMultisampleMultiviewOVR(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, subL.depthStencilTexture, 0, mv.msaa, 0, 2);
+            if (mv.msaaOk === null) {
+              mv.msaaOk = (gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE);
+              if (!mv.msaaOk) vfVrLog(vr, 'OCULUS_multiview MSAA Rueckfall auf OVR_multiview2');
+            }
+            attached = !!mv.msaaOk;
+          }
+          if (!attached) {
+            mv.ext.framebufferTextureMultiviewOVR(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, subL.colorTexture, 0, 0, 2);
+            mv.ext.framebufferTextureMultiviewOVR(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, subL.depthStencilTexture, 0, 0, 2);
+            attached = (gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE);
+          }
+          if (attached) {
+            gl.viewport(vp.x, vp.y, vp.width, vp.height);
+            gl.clearColor(tzH[0], tzH[1], tzH[2], 1);
+            gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+            gl.enable(gl.DEPTH_TEST);
+            if (!ready) { gl.bindFramebuffer(gl.FRAMEBUFFER, null); return; }
+            const rig = vfVrRigMatrix(vr, VF.dtBild || 0.011);
+            const v0 = pose.views[0], v1 = pose.views[1];
+            const proj0 = Array.from(v0.projectionMatrix), proj1 = Array.from(v1.projectionMatrix);
+            const sicht0 = Array.from(v0.transform.inverse.matrix), sicht1 = Array.from(v1.transform.inverse.matrix);
+            const blick0 = vfMal(sicht0, rig.worldToXr), blick1 = vfMal(sicht1, rig.worldToXr);
+            const pv0 = vfMal(proj0, blick0), pv1 = vfMal(proj1, blick1);
+            const p0 = v0.transform.position, p1 = v1.transform.position;
+            const aug0 = vfVrPunkt(rig.xrToWorld, [p0.x, p0.y, p0.z]);
+            const aug1 = vfVrPunkt(rig.xrToWorld, [p1.x, p1.y, p1.z]);
+            const hMod = vfVrHudModel(vr);
+            const hud0 = vfMal(proj0, vfMal(sicht0, hMod)), hud1 = vfMal(proj1, vfMal(sicht1, hMod));
+            const b0 = vfVrHimmelBasis(proj0, blick0), b1 = vfVrHimmelBasis(proj1, blick1);
+            vfGl2MvUboSet(gl, pv0, pv1, hud0, hud1, aug0, aug1, b0.fwd, b1.fwd, b0.right, b1.right, b0.up, b1.up, b0.halb, b1.halb);
+            const cull = vfVrCullPv(v0, v1, rig);
+            vr.letzteAugen = [aug0, aug1];
+            VF.augeJetzt = cull.auge;
+            VF.malW = vp.width;
+            VF.malH = vp.height;
+            VF.zielFb = mv.fb;
+            let mvSwap = null;
+            try {
+              vfVrMvVorbereiten(gl);
+              mvSwap = vfVrMvSwap(gl, vr);
+              gl.__mvPass = true;
+              vfVrHimmelMalen(gl, null);
+              if ((VF.frei && VF.frei.himmel === 'baeume') || VF.himmelRaum) {
+                try { vfHimmelBaeumeMalen(gl, cull.pv, cull.auge); } catch (e) { VF.himBaeume = { gl, kaputt: true }; }
+              }
+              vfSzeneMalen(gl, cull.pv, cull.blick, cull.auge);
+              try { vfRegenMalen(gl, cull.pv, cull.auge, VF.dtBild || 0.011); } catch (e) { VF.regen = null; }
+              vfVrHudMalen(gl, vr, proj0, sicht0);
+              mv.frames++;
+              if (gl.__gl2Stats) gl.__gl2Stats.mvFrames++;
+              return;
+            } catch (e) {
+              mv.aktiv = false;
+              vfVrLog(vr, 'Multiview-Durchgang Rueckfall: ' + ((e && e.message) || e));
+            } finally {
+              gl.__mvPass = false;
+              vfVrMvRestore(gl, mvSwap);
+              gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+            }
+          } else {
+            mv.aktiv = false;
+            gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+            vfVrLog(vr, 'Multiview-Framebuffer unvollstaendig, Rueckfall auf 2-Augen-Stereo');
+          }
+        }
+      }
 
-      const rig = vfVrRigMatrix(vr, VF.dtBild || 0.011);
+      // ---- Stufe 2 (ProjectionLayer pro Auge) & Stufe 3 (klassisches XRWebGLLayer Stereo) ----
+      if (!mv) {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, layer.framebuffer || null);
+        gl.clearColor(tzH[0], tzH[1], tzH[2], 1);
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+        gl.enable(gl.DEPTH_TEST);
+        if (!ready) return;
+      }
+
+      const rig = ready ? vfVrRigMatrix(vr, VF.dtBild || 0.011) : null;
       vr.letzteAugen = [];
       for (let vi = 0; vi < pose.views.length; vi++) {
         const view = pose.views[vi];
-        const vp = layer.getViewport(view);
-        gl.viewport(vp.x, vp.y, vp.width, vp.height);
+        let vp;
+        if (mv) {
+          const sub = mv.binding.getViewSubImage(mv.layer, view);
+          if (!sub || !sub.colorTexture || !sub.depthStencilTexture) continue;
+          vp = sub.viewport;
+          gl.bindFramebuffer(gl.FRAMEBUFFER, mv.fb);
+          gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, sub.colorTexture, 0, sub.imageIndex);
+          gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, sub.depthStencilTexture, 0, sub.imageIndex);
+          gl.viewport(vp.x, vp.y, vp.width, vp.height);
+          gl.clearColor(tzH[0], tzH[1], tzH[2], 1);
+          gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+          gl.enable(gl.DEPTH_TEST);
+          VF.zielFb = mv.fb;
+          if (!ready) continue;
+        } else {
+          vp = layer.getViewport(view);
+          gl.viewport(vp.x, vp.y, vp.width, vp.height);
+        }
         const proj = Array.from(view.projectionMatrix);
         const sicht = Array.from(view.transform.inverse.matrix);
         const blick = vfMal(sicht, rig.worldToXr);
@@ -1362,37 +1860,7 @@
         VF.malW = vp.width;
         VF.malH = vp.height;
 
-        // Himmel mit exakter asymmetrischer VR-Projektion
-        if (VF.himmelProg && VF.himmel) {
-          const rx = blick[0], ry = blick[4], rz = blick[8];
-          const ux = blick[1], uy = blick[5], uz = blick[9];
-          const fx0 = -blick[2], fy0 = -blick[6], fz0 = -blick[10];
-          const p0 = Math.abs(proj[0]) > 0.01 ? proj[0] : 1;
-          const p5 = Math.abs(proj[5]) > 0.01 ? proj[5] : 1;
-          const ox = (proj[8] || 0) / p0, oy = (proj[9] || 0) / p5;
-          gl.disable(gl.DEPTH_TEST);
-          gl.useProgram(VF.himmelProg.p);
-          gl.bindBuffer(gl.ARRAY_BUFFER, VF.himmel.b);
-          gl.enableVertexAttribArray(VF.himmelProg.ap);
-          gl.vertexAttribPointer(VF.himmelProg.ap, 3, gl.FLOAT, false, 12, 0);
-          const z = vfTz();
-          const zh = (VF.rallye && VF.rallye.fogCol) || z.horizont;
-          gl.uniform3f(VF.himmelProg.right, rx, ry, rz);
-          gl.uniform3f(VF.himmelProg.up, ux, uy, uz);
-          gl.uniform3f(VF.himmelProg.fwd, fx0 + rx * ox + ux * oy, fy0 + ry * ox + uy * oy, fz0 + rz * ox + uz * oy);
-          gl.uniform2f(VF.himmelProg.halb, 1 / Math.abs(p0), 1 / Math.abs(p5));
-          gl.uniform3f(VF.himmelProg.horizont, zh[0], zh[1], zh[2]);
-          gl.uniform3f(VF.himmelProg.zenit, z.zenit[0], z.zenit[1], z.zenit[2]);
-          vfHimmelWetter(gl, VF.himmelProg);
-          gl.uniform1f(VF.himmelProg.zeit, (performance.now() / 1000) % 10000);
-          const dunst = (VF.rallye && VF.rallye.fogCol) || VF.dunstF || z.horizont;
-          gl.uniform3f(VF.himmelProg.dunst, dunst[0], dunst[1], dunst[2]);
-          gl.uniform1f(VF.himmelProg.umwelt, 0);
-          gl.drawArrays(gl.TRIANGLES, 0, VF.himmel.n);
-          gl.disableVertexAttribArray(VF.himmelProg.ap);
-          gl.enable(gl.DEPTH_TEST);
-        }
-
+        vfVrHimmelMalen(gl, vfVrHimmelBasis(proj, blick));
         if ((VF.frei && VF.frei.himmel === 'baeume') || VF.himmelRaum) {
           try { vfHimmelBaeumeMalen(gl, pv, auge); } catch (e) { VF.himBaeume = { gl, kaputt: true }; }
         }
@@ -1400,6 +1868,7 @@
         try { vfRegenMalen(gl, pv, auge, VF.dtBild || 0.011); } catch (e) { VF.regen = null; }
         vfVrHudMalen(gl, vr, proj, sicht);
       }
+      if (mv) { mv.fallbackFrames++; gl.bindFramebuffer(gl.FRAMEBUFFER, null); }
     } finally {
       VF.zielFb = null;
     }

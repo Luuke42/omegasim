@@ -6653,7 +6653,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">2.0.37</span></span>
+        <span class="foot-ver">v<span id="app-version">2.0.39</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -50626,9 +50626,10 @@
     pts.forEach((p) => { minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x); minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y); });
     // Fischgraet hat 18-mal so viele Stuecke je Flaeche: dort ein schmalerer Rand (Ecken je Bild).
     const istFlug = (typeof VF !== 'undefined' && VF.frei && VF.frei.flugplatz);
-    const R = istFlug ? 1100 : (art.art === 'fischgraet' ? VF_BODEN_RAND_FG : VF_BODEN_RAND);
+    const R = istFlug ? 4600 : (art.art === 'fischgraet' ? VF_BODEN_RAND_FG : VF_BODEN_RAND);
     const x0 = minX - R, x1 = maxX + R, z0 = minY - R, z1 = maxY + R;
-    const B = art.breiteCm * cm, L = art.laengeCm * cm, rnd = vfZufall(9001 + pts.length);
+    const flugSk = istFlug ? 3.0 : 1;
+    const B = art.breiteCm * cm * flugSk, L = art.laengeCm * cm * flugSk, rnd = vfZufall(9001 + pts.length);
     const reihen = [];
     let stuecke = 0;
     if (art.art === 'flaeche') {
@@ -50711,7 +50712,7 @@
     let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
     pts.forEach((p) => { minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x); minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y); });
     const istFlug = (typeof VF !== 'undefined' && VF.frei && VF.frei.flugplatz);
-    const R = (istFlug ? 950 : (art.art === 'rasen' ? VF_MODELL_RAND : art.art === 'fischgraet' ? VF_BODEN_RAND_FG : VF_BODEN_RAND)) - 15;
+    const R = (istFlug ? 3400 : (art.art === 'rasen' ? VF_MODELL_RAND : art.art === 'fischgraet' ? VF_BODEN_RAND_FG : VF_BODEN_RAND)) - 15;
     const x0 = minX - R, x1 = maxX + R, z0 = minY - R, z1 = maxY + R, cm = TRACK_UNITS_PER_CM;
     const zimmer = art.art !== 'flaeche';
     const seiten = [[[x0, z0], [x1, z0], [0, 1]], [[x1, z0], [x1, z1], [-1, 0]], [[x1, z1], [x0, z1], [0, -1]], [[x0, z1], [x0, z0], [1, 0]]];
@@ -51211,19 +51212,20 @@
     // Orten aus den OSM-Waeldern (Karteneinheiten, mit Mindestabstand zur Bahn schon in der Datei), keine zufaelligen Gruppen am Rand.
     const osmOrte = (typeof VF !== 'undefined' && VF.frei && VF.frei.baeume === 'osm' && VF.frei.baeumeOrte) ? VF.frei.baeumeOrte : null;
     if (osmOrte) {
-      const tiefWald = !!(VF.frei && VF.frei.baumMax > 8000);
+      const istFlugB = !!(VF.frei && VF.frei.flugplatz);
+      const tiefWald = !!(VF.frei && (VF.frei.baumMax > 8000 || istFlugB));
       const maxB = (VF.frei && VF.frei.baumMax > 0)
-        ? (nurOrte ? VF.frei.baumMax : (tiefWald ? (leicht ? 2800 : 5200) : (dichtWald && leicht ? Math.round(VF.frei.baumMax * 0.52) : VF.frei.baumMax)))
+        ? (nurOrte ? VF.frei.baumMax : (tiefWald ? (leicht ? (istFlugB ? 900 : 2800) : (istFlugB ? 1600 : 5200)) : (dichtWald && leicht ? Math.round(VF.frei.baumMax * 0.52) : VF.frei.baumMax)))
         : M.n * 2;
-      const zB = 45, gB = (!nurOrte || !tiefWald) && osmOrte.length > 500 ? new Map() : null;
+      const zB = istFlugB ? 160 : 45, gB = (!nurOrte || !tiefWald) && osmOrte.length > 500 ? new Map() : null;
       const abF = dichtWald ? 0.28 : 0.55;
       const schrittO = (!nurOrte && tiefWald && osmOrte.length > maxB) ? Math.max(1, Math.floor(osmOrte.length / maxB)) : 1;
       for (let i = 0; i < osmOrte.length && orte.length < maxB; i += schrittO) {
         if (!nurOrte && leicht && (i % 2)) continue;
         const x = osmOrte[i][0], z = osmOrte[i][1], hoch = osmOrte[i][2] || 18, r = hoch * 0.3;
-        if (x < K.x0 + r + 3 || x > K.x1 - r - 3 || z < K.z0 + r + 3 || z > K.z1 - r - 3) continue;
+        if (!istFlugB && (x < K.x0 + r + 3 || x > K.x1 - r - 3 || z < K.z0 + r + 3 || z > K.z1 - r - 3)) continue;
         if (nurOrte && tiefWald) { orte.push([x, z, hoch]); continue; }
-        if (!frei(x, z, r * (dichtWald ? 0.55 : 0.8))) continue;
+        if (!istFlugB && !frei(x, z, r * (dichtWald ? 0.55 : 0.8))) continue;
         let nahB = false;
         if (gB) {
           const gx = Math.floor(x / zB), gz = Math.floor(z / zB);
@@ -52609,7 +52611,7 @@
     // Nuerburgring Nordschleife (20,7 km, ~283 m Hoehenunterschied, Karussell & Mini-Karussell Steilkurven) aus OSM Relation 38566 & EU-DEM 25 m.
     nordschleife: { name: 'Nürburgring Nordschleife (WIP)', pfad: 'img/strecken/nordschleife.json', szene: 'nordszene', baeume: 'osm', baumMax: 24000, himmel: 'baeume', fern: 9500, nebel: 3.0, massstab: 1.845 },
     // Modellflugplatz: Blender-Szenerie mit Asphaltbahn 09/27, Helipad, Windsack, Vereinshaus, Hangar; nur Flugzeuge & Helis, nur Training.
-    flugplatz: { name: 'Modellflugplatz', pfad: 'img/strecken/flugplatz.json', szene: 'flugszene', baeume: 'osm', baumMax: 160, himmel: 'baeume', fern: 9500, nebel: 4.0, keineBoxMauer: true, ohneLinien: true, flugplatz: true } };
+    flugplatz: { name: 'Modellflugplatz', pfad: 'img/strecken/flugplatz.json', szene: 'flugszene', baeume: 'osm', baumMax: 3600, himmel: 'baeume', fern: 9500, nebel: 4.0, keineBoxMauer: true, ohneLinien: true, flugplatz: true } };
   // v1.6.23 BESTELLT: "Wenn ich auf virtuell geschaltet habe, moechte ich bei der Streckenwahl auch die Rollrennstrecken
   // auswaehlen koennen (Toernerring, Toernerring mit Bruecke; jeweils mit Fahrtrichtungsoption)."
   // Die Strecken-Kachel auf FAHREN blaettert im Modus Virtuell durch: gebaute Bahn, dann die freien Strecken, Infinite Rallye und Modellflugplatz.
@@ -56740,8 +56742,8 @@
   const VF_RAD_KARTENSCHATTEN = false;   // v1.5.19: Raeder ohne Schatten in der Schattenkarte (siehe unten)
   function vfModellSchatten(gl, SP, M, x, y, h, fe, lenkWinkel, raddreh, radModell, fs, nick, schM) {
     const d = M.d;
-    const s = VF_EINHEITEN_JE_M;
-    const lage = M.flugW || vfMal(vfLage(x, y, h), vfS(s, s, s));   // v1.7.132: RC Flugzeug
+    const s = (M && M.parkSk > 0) ? M.parkSk : VF_EINHEITEN_JE_M;
+    const lage = M.flugW || vfMal(vfLage(x, y, h), M.parkY ? vfKette(vfT(0, M.parkY, 0), vfS(s, s, s)) : vfS(s, s, s));   // v1.7.132 / v2.0.38: RC Flugzeug & geparkte Autos
     const g = fs || 1, fez = fe || { z: 0, th: 0, ph: 0 };
     const zSp = d.vorderachse - d.a, boden = (d.reifen.vorn.bodenfreiheit + d.reifen.hinten.bodenfreiheit) / 2;
     const aufbau = M.flugW ? lage : vfKette(lage, vfT(0, boden - fez.z * g + (fez.rad4 ? fez.flug : 0), zSp), vfT(0, d.schwerpunktHoehe, 0), vfRx((fez.th + (nick || 0)) * g * 0.55), vfRz(fez.ph * g),
@@ -56875,6 +56877,16 @@
       for (let i = 0; i < schListe.length; i++) {
         const npc = schListe[i].npc;
         vfModellSchatten(gl, SP, npc.modell, npc.x, npc.y, npc.h, npc.feder, npc.lenkWinkel, npc.raddreh, VF.radModell, VF_NPC_NEIGUNG, 0, VF.schM);
+      }
+    }
+    // v2.0.38: Geparkte Speed-Dreams-Autos auf dem Modellflugplatz-Parkplatz werfen ebenfalls Schatten.
+    if (VF.parkAutos && VF.tprog) {
+      const rPark2 = (VF_SCHATTEN_HALB + 48) * (VF_SCHATTEN_HALB + 48);
+      for (const pa of VF.parkAutos) {
+        if (!pa.modell) continue;
+        const dx = pa.x - VF.x, dy = pa.y - VF.y;
+        if (dx * dx + dy * dy > rPark2) continue;
+        vfModellSchatten(gl, SP, pa.modell, pa.x, pa.y, pa.h, null, pa.lenk || 0, 0, VF.radModell, 1, 0, VF.schM);
       }
     }
     // v1.8.136: die Mitspieler (Internet und WLAN) sind jetzt undurchsichtig und werfen Schatten wie die NPCs.
@@ -60469,6 +60481,17 @@
           !!(npc.motor && npc.motor.outputs && npc.motor.outputs.lights && npc.motor.outputs.lights.brake), VF_NPC_NEIGUNG, 0, auge, undefined, vfNpcBoxAnim(npc));
       }
     }
+    // v2.0.38: Echte Speed-Dreams-Strassenautos auf dem Modellflugplatz-Parkplatz (1:1-Massstab S_M = 8.5 u/m, Licht aus).
+    if (VF.parkAutos && VF.tprog) {
+      const fx = -blick[2], fz = -blick[10], fernMax = vfFern() + 120, fern2 = fernMax * fernMax;
+      for (const pa of VF.parkAutos) {
+        if (!pa.modell) continue;
+        const dx = pa.x - auge[0], dz = pa.y - auge[2];
+        if (dx * dx + dz * dz > fern2) continue;
+        if (dx * fx + dz * fz < -65) continue;
+        vfModellZeichnen(gl, pv, blick, pa.modell, VF.tprog, pa.x, pa.y, pa.h, null, pa.lenk || 0, 0, VF.radModell, 0, false, 1, 0, auge);
+      }
+    }
     vfUltraFxMalen(gl, pv, blick, auge);   // v1.7.26: Funken, Gischt, Glut
     // v1.5.84: der Geist als durchscheinende Kopie des gewaehlten Autos, nach allen undurchsichtigen Autos.
     if (geistModell) vfGeistMalen(gl, pv, blick, auge);
@@ -62249,7 +62272,7 @@
     const livreeId = (M.livree && M.livreeTex) ? (typeof M.livreeFest === 'string' ? M.livreeFest : vfLivree(M.meta.kennung)) : '';
     // v1.7.32 / v1.8.175 / v1.9.51 (Leistung): bei grossen Feldern (ab 5 NPCs) frueher auf die leichte LOD-Fassung wechseln.
     const entf = auge ? Math.hypot(auge[0] - x, auge[2] - y) : 0;
-    const lodAb = (VF.npcs && VF.npcs.length >= 5 && M !== VF.modell) ? VF_AUTO.L * 1.15 : VF_AUTO.L * 2.2;
+    const lodAb = (M && M.parkSk > 0) ? 520 : ((VF.npcs && VF.npcs.length >= 5 && M !== VF.modell) ? VF_AUTO.L * 1.15 : VF_AUTO.L * 2.2);
     const fern = spiegel || !!(auge && entf > lodAb);
     const istCockpit = !spiegel && !vfGeistA && !VF.umwPass && M === VF.modell
       && (vfKameraId() === 'cockpit' || !!(VF.vr && VF.vr.modus === 0));
@@ -62263,9 +62286,9 @@
     }
     const Q = (istCockpit ? M : ((haubeAnsicht && M.haubeLod && typeof M.haubeLod === 'object') ? M.haubeLod
       : ((fern && M.lod) ? M.lod : M)));
-    const s = VF_EINHEITEN_JE_M;   // aus PR 24 von gnen54: echte 1:50-Groesse
-    // v1.7.132: das RC Flugzeug bringt seine Weltmatrix mit (M.flugW, vfFlugModellMatrizen), ohne Federung.
-    const lage = M.flugW || vfMal(vfLage(x, y, h), vfS(s, s, s));
+    const s = (M && M.parkSk > 0) ? M.parkSk : VF_EINHEITEN_JE_M;   // aus PR 24 von gnen54: echte 1:50-Groesse (oder 1:1 Parkplatz-Massstab)
+    // v1.7.132 / v2.0.38: das RC Flugzeug bringt seine Weltmatrix mit (M.flugW); geparkte Speed-Dreams-Autos nutzen M.parkSk/M.parkY.
+    const lage = M.flugW || vfMal(vfLage(x, y, h), M.parkY ? vfKette(vfT(0, M.parkY, 0), vfS(s, s, s)) : vfS(s, s, s));
     const g = fs || 1, fez = fe || { z: 0, th: 0, ph: 0 };
     const zSp = d.vorderachse - d.a, boden = (d.reifen.vorn.bodenfreiheit + d.reifen.hinten.bodenfreiheit) / 2;
     // Aufbau: um den Schwerpunkt genickt und gerollt, eingefedert nach unten.
@@ -63957,8 +63980,12 @@
     VF.z = 0; VF.roll = 0; VF.pitch = 0; VF.rotor = 0; VF.flug = null; VF.hubTasten = {}; VF.flugAnim = vfFlugAnimNeu();   // Flugzustand
     VF.hubLuft = false; VF.hubLast = 0; VF.hubSpeed = 0;   // Copter: Bodenflag + Werte fuer den Rotor-Ton
     // Quality-Autoshader, sonst (oder wenn er nicht kompiliert) der von Performance; ohne beide bleibt der Kasten.
-    // v1.8.265: Im Mehrspieler brauchen auch Hubschrauber und Flugzeug VF.tprog + VF.radModell fuer die anderen Mitspieler.
+    // v1.8.265 / v2.0.38: Im Mehrspieler UND auf dem Modellflugplatz (geparkte Speed-Dreams-Autos auf dem Parkplatz)
+    // brauchen auch Hubschrauber, Drohnen und Flugzeuge VF.tprog + VF.radModell.
     const mpAktiv = !!((typeof im !== 'undefined' && im.an) || (typeof mp !== 'undefined' && mp.an) || opts.extern === 'rennen');
+    const flugPark = !!(VF.frei && VF.frei.flugplatz);
+    const brauchtAutoS = mpAktiv || flugPark;
+    VF.parkAutos = null;
     VF.tprog = null;
     if (VF.zuschauer) {
       if (VF.grafik) { try { VF.tprog = vfProgrammTex(gl, true); } catch (e) { VF.tprog = null; } }
@@ -63971,7 +63998,7 @@
       if (VF.grafik) { try { VF.tprog = vfProgrammTex(gl, true); } catch (e) { VF.tprog = null; } }
       if (!VF.tprog) { try { VF.tprog = vfProgrammTex(gl, false); } catch (e) { VF.tprog = null; } }
       if (VF.tprog) {
-        if (mpAktiv) vfRadModellBauen(gl).then((rad) => { if (VF.aktiv && VF.gl === gl) VF.radModell = rad; }, () => { if (VF.gl === gl) VF.radFehl = true; });
+        if (brauchtAutoS) vfRadModellBauen(gl).then((rad) => { if (VF.aktiv && VF.gl === gl) VF.radModell = rad; }, () => { if (VF.gl === gl) VF.radFehl = true; });
         const pfadFlug = vfModellPfad();
         vfModellDaten(pfadFlug).then((daten) => {
           if (!VF.aktiv || VF.gl !== gl) return;
@@ -63983,7 +64010,7 @@
       if (VF.grafik) { try { VF.tprog = vfProgrammTex(gl, true); } catch (e) { VF.tprog = null; } }
       if (!VF.tprog) { try { VF.tprog = vfProgrammTex(gl, false); } catch (e) { VF.tprog = null; } }
       if (VF.tprog) {
-        if (mpAktiv) vfRadModellBauen(gl).then((rad) => { if (VF.aktiv && VF.gl === gl) VF.radModell = rad; }, () => { if (VF.gl === gl) VF.radFehl = true; });
+        if (brauchtAutoS) vfRadModellBauen(gl).then((rad) => { if (VF.aktiv && VF.gl === gl) VF.radModell = rad; }, () => { if (VF.gl === gl) VF.radFehl = true; });
         const pfadHeli = vfModellPfad();
         vfModellDaten(pfadHeli).then((daten) => {
           if (!VF.aktiv || VF.gl !== gl) return;
@@ -63991,7 +64018,7 @@
           vfHeliModellMatrizen(VF.modell);
         }).catch(() => { if (VF.gl === gl) VF.modellFehl = true; });
       }
-    } else if (VF.hubschrauber && mpAktiv) {
+    } else if (VF.hubschrauber && brauchtAutoS) {
       if (VF.grafik) { try { VF.tprog = vfProgrammTex(gl, true); } catch (e) { VF.tprog = null; } }
       if (!VF.tprog) { try { VF.tprog = vfProgrammTex(gl, false); } catch (e) { VF.tprog = null; } }
       if (VF.tprog) {
@@ -64020,6 +64047,27 @@
             physEngine.config.downshiftRpm = Math.min(phR.rueckschaltRpm, 5300);
           }
         }).catch(() => { if (VF.gl === gl) VF.modellFehl = true; showHudToast(t('Auto-Modell nicht ladbar – es fährt der Kasten')); });
+      }
+    }
+    // v2.0.38: 5 echte Speed-Dreams-Strassenautos auf dem Modellflugplatz-Parkplatz asynchron laden.
+    if (flugPark && VF.tprog) {
+      VF.parkAutos = [
+        { auto: 'spirit300',  x: -192, y: -409, h:    2, lenk: -0.08, modell: null },
+        { auto: 'boxer96',    x:  -96, y: -410, h:   -3, lenk:  0.06, modell: null },
+        { auto: 'cavallo360', x:    0, y: -408, h:  177, lenk:  0.04, modell: null },
+        { auto: 'nsx',        x:   96, y: -409, h:    4, lenk: -0.07, modell: null },
+        { auto: 'lynx220',    x:  192, y: -406, h: -177, lenk:  0.05, modell: null },
+      ];
+      for (const pa of VF.parkAutos) {
+        const pfadP = vfModellPfad(pa.auto);
+        vfModellDaten(pfadP).then((daten) => {
+          if (!VF.aktiv || VF.gl !== gl) return;
+          const m = vfModellBauen(gl, daten, pfadP);
+          m.livreeFest = '';
+          m.parkSk = 8.5;
+          m.parkY = 0.04;
+          pa.modell = m;
+        }).catch(() => {});
       }
     }
     // Start eine halbe Kachel vor Start/Ziel, in Fahrtrichtung (oben berechnet, auch fuer die Gegenrichtung).
@@ -65366,7 +65414,7 @@
     }
     for (const e of [physEngine, physEngine2]) { if (e && e.state) { e.state.anzGang = undefined; e.state.anzRpmFrac = undefined; } }   // v1.8.12
     VF.laedt = false;
-    VF.npcs = null; VF.npcBogen = null; VF.npcRunde = 0;
+    VF.npcs = null; VF.npcBogen = null; VF.npcRunde = 0; VF.parkAutos = null;
     try { vfCockpitSpiegelWeg(VF.gl); } catch (e) { /* egal */ }
     try { if (typeof vfCockpitInstrWeg === 'function') vfCockpitInstrWeg(VF.gl); } catch (e) { /* egal */ }
     VF.ckSpiegelKaputt = false;
@@ -67276,10 +67324,17 @@
   const VF_RALLYE_LAND_N = 20;         // 20x20 Zellen (3.2 u Abstand, max Diagonale 4.525 u)
   const VF_RALLYE_LAND_PAD = 115;      // Landschafts-Saum um aktive Strassen-Chunks
   const VF_RALLYE_LAND_INF = 135;      // Segment-Suchradius um jede Terrain-Kachel
+  const VF_RALLYE_EIS_CHANCE = 0.05;   // v2.0.38: Eis nur in ~5 % der Faelle (Start + Uebergaenge)
   function vfRallyeSurfPick(rng, prevIdx, visitedCount) {
     const n = VF_RALLYE_SURFACES.length;
+    const eisIdx = VF_RALLYE_SURFACES.findIndex((s) => s.id === 'eis');
+    // Stationaere 2-Zustands-Kette (kein Eis -> Eis -> kein Eis): p = c / (1 - c) ergibt exakt c = 5 % Eisanteil.
+    if (eisIdx >= 0 && prevIdx !== eisIdx && rng() < VF_RALLYE_EIS_CHANCE / (1 - VF_RALLYE_EIS_CHANCE)) {
+      return eisIdx;
+    }
     const pool = [];
-    for (let i = 0; i < n; i++) if (i !== prevIdx) pool.push(i);
+    for (let i = 0; i < n; i++) if (i !== prevIdx && i !== eisIdx) pool.push(i);
+    if (!pool.length) return 0;
     pool.sort((a, b) => (visitedCount[a] || 0) - (visitedCount[b] || 0));
     const top = pool.slice(0, Math.min(3, pool.length));
     return top[Math.floor(rng() * top.length)];
@@ -67510,7 +67565,16 @@
     const useSeed = seed !== undefined ? (seed >>> 0) : ((Date.now() ^ Math.floor(Math.random() * 0x100000000)) >>> 0);
     const rng = vfRallyePrng(useSeed);
     const visits = new Array(VF_RALLYE_SURFACES.length).fill(0);
-    const startSurf = Math.floor(rng() * VF_RALLYE_SURFACES.length);
+    const eisIdx = VF_RALLYE_SURFACES.findIndex((s) => s.id === 'eis');
+    const nonEis = [];
+    for (let i = 0; i < VF_RALLYE_SURFACES.length; i++) if (i !== eisIdx) nonEis.push(i);
+    // Genau ein rng()-Aufruf (haelt nachfolgende deterministische Strecken-Seeds stabil):
+    // [0..0.05) = Eis (5 %), [0.05..1.0) gleichmaessig auf die 5 anderen Belaege (je 19 %).
+    const rSurf = rng();
+    const eisP = eisIdx >= 0 ? VF_RALLYE_EIS_CHANCE : 0;
+    const startSurf = rSurf < eisP
+      ? eisIdx
+      : nonEis[Math.min(nonEis.length - 1, Math.floor(((rSurf - eisP) / (1 - eisP)) * nonEis.length))];
     visits[startSurf] = 1;
     const startRain = rng() < 0.20 ? (0.55 + rng() * 0.45) : 0;
     const R = {
@@ -70955,7 +71019,7 @@
     }
   }
 
-  function vfRallyeBandNodesStep(R, nodes, segRest, dt, windX, windY, windZ, attachX, attachY, attachZ, carVx, carVz, phaseOffset) {
+  function vfRallyeBandNodesStep(R, nodes, segRest, dt, windX, windY, windZ, attachX, attachY, attachZ, carVx, carVz, phaseOffset, freeAir) {
     const n = nodes.length;
     if (n < 2) return;
     if (attachX !== undefined) {
@@ -70967,7 +71031,7 @@
     const tz = vTrail > 1 ? -carVz / vTrail : 1;
     const px = -tz, pz = tx;
     const tS = R.timeS || 0;
-    const damp = Math.exp(-3.4 * dt);
+    const damp = Math.exp(-(freeAir ? 2.4 : 3.4) * dt);
 
     for (let i = 0; i < n; i++) {
       const nd = nodes[i];
@@ -70979,14 +71043,21 @@
         continue;
       }
       if (attachX !== undefined) {
-        // Starkes aerodynamisches Flattern hinter dem Auto entlang der Welle i
+        // Kurzes Mitreissen beim Aufprall: starkes Hoch- und Seitwaertsflattern entlang der Welle i
         const amp = (0.28 + 0.14 * (i / Math.max(1, n - 1))) * Math.max(6, vTrail);
         const wv = tS * (13 + vTrail * 0.45) - i * 1.15 + (phaseOffset || 0);
         const sideW = Math.sin(wv) * amp * 2.4;
-        const vertW = Math.cos(wv * 1.35) * amp * 0.9;
+        const vertW = Math.cos(wv * 1.35) * amp * 1.05;
         nd.vx += (tx * Math.max(10, vTrail * 1.35) + px * sideW + windX) * dt;
-        nd.vy += (-3.4 + vertW + windY) * dt;
+        nd.vy += (2.4 + vertW + windY) * dt;
         nd.vz += (tz * Math.max(10, vTrail * 1.35) + pz * sideW + windZ) * dt;
+      } else if (freeAir) {
+        // v2.0.38: Einmaliges Hochflattern im Fahrtwind-Sog, dann leichtes Herabsegeln als Kunststoffband
+        const wv = tS * 11.5 - i * 0.95 + (phaseOffset || 0);
+        const swirl = 4.8 + 2.4 * (i / Math.max(1, n - 1));
+        nd.vx += (Math.sin(wv) * swirl + windX) * dt;
+        nd.vy += (-2.25 + Math.cos(wv * 1.35) * 2.6 + windY) * dt;
+        nd.vz += (Math.cos(wv * 0.88) * swirl + windZ) * dt;
       } else {
         const wv = tS * 5.2 + i * 0.9 + (nd.s || 0);
         nd.vx += (Math.sin(wv) * 3.8 + windX) * dt;
@@ -71064,13 +71135,19 @@
           for (let ti = 0; ti < 9; ti++) {
             tail.push({
               x: ax0 + dirBx * ti * 0.85,
-              y: carY + 0.62,
+              y: carY + 0.62 + ti * 0.08,
               z: az0 + dirBz * ti * 0.85,
-              vx: carVx * 0.7, vy: 1.5, vz: carVz * 0.7,
+              vx: carVx * 0.55, vy: 3.4 + ti * 0.55, vz: carVz * 0.55,
               pinned: false, postRef: null, s: R.s,
             });
           }
-          carBands.push({ nodes: tail, segRest: 0.85, locR: attachR, locF: attachF, locY: 0.62, age: 0 });
+          // v2.0.38: Mitgerissenes Flatterband nicht mehr 14 s am Auto mitschleifen — nur kurz anreissen (~0.32 s),
+          // dann einmal kraeftig im Fahrtwind hochflattern und frei davontrudeln lassen (~2.35 s Gesamtdauer).
+          carBands.push({
+            nodes: tail, segRest: 0.85, locR: attachR, locF: attachF, locY: 0.62,
+            age: 0, detachAt: 0.28 + (bi % 3) * 0.06, maxAge: 2.35, detached: false,
+            wakeX: dirBx, wakeZ: dirBz, sideSign: attachR >= 0 ? 1 : -1,
+          });
           if (carBands.length > 3) carBands.shift();
           // Strassenband an Rissstelle auftrennen: eine Haelfte bleibt locker flatternd stehen
           if (hitIdx >= 2) {
@@ -71092,10 +71169,28 @@
     for (let i = carBands.length - 1; i >= 0; i--) {
       const cb = carBands[i];
       cb.age += dt;
-      if (cb.age > 14) { carBands.splice(i, 1); continue; }
-      const ax = carX + rx * cb.locR + fx * cb.locF;
-      const az = carZ + rz * cb.locR + fz * cb.locF;
-      vfRallyeBandNodesStep(R, cb.nodes, cb.segRest, dt, 0, 0.4, 0, ax, carY + cb.locY, az, carVx, carVz, i * 2.1);
+      if (cb.age > (cb.maxAge || 2.35)) { carBands.splice(i, 1); continue; }
+      const detachAt = cb.detachAt || 0.32;
+      if (cb.age < detachAt) {
+        const ax = carX + rx * cb.locR + fx * cb.locF;
+        const az = carZ + rz * cb.locR + fz * cb.locF;
+        vfRallyeBandNodesStep(R, cb.nodes, cb.segRest, dt, 0, 1.8, 0, ax, carY + cb.locY, az, carVx, carVz, i * 2.1, false);
+      } else {
+        if (!cb.detached) {
+          cb.detached = true;
+          const vKick = Math.max(7, Math.min(28, Math.hypot(carVx, carVz) * 0.62));
+          const sx = rx * (cb.sideSign || 1), sz = rz * (cb.sideSign || 1);
+          for (let k = 0; k < cb.nodes.length; k++) {
+            const nd = cb.nodes[k], frac = k / Math.max(1, cb.nodes.length - 1);
+            nd.vx = carVx * 0.25 + (cb.wakeX || -fx) * vKick * (0.28 + 0.22 * frac) + sx * (2.6 + 2.0 * Math.sin(k * 1.1));
+            nd.vy = 6.4 + 4.2 * (1 - Math.abs(frac - 0.55));
+            nd.vz = carVz * 0.25 + (cb.wakeZ || -fz) * vKick * (0.28 + 0.22 * frac) + sz * (2.6 + 2.0 * Math.sin(k * 1.1));
+          }
+        }
+        const freeT = cb.age - detachAt;
+        const liftY = Math.max(0, 1 - freeT * 1.55) * 6.4;
+        vfRallyeBandNodesStep(R, cb.nodes, cb.segRest, dt, (cb.wakeX || 0) * 1.4, liftY, (cb.wakeZ || 0) * 1.4, undefined, undefined, undefined, carVx, carVz, i * 2.1, true);
+      }
     }
   }
 
@@ -80568,8 +80663,10 @@
       + '  vec3 krone = mix(fichte, buche, smoothstep(0.32, 0.72, n1 * 0.65 + n2 * 0.35)) * (0.64 + 0.62 * n3);'
       + '  al = mix(al, krone, wFern * 0.88); }'
       + ' if (gel > 0.5 && k.g < 0.94) { float sch = smoothstep(0.94, 0.38, k.g); al = mix(al, al * vec3(0.72, 0.76, 0.66), sch * 0.45); }'
+      // v2.0.38: Auf dem Modellflugplatz (mass ~ 4.8) dezente gemaehte Maehstreifen rund um die Startbahn + weicher Uebergang in Naturwiese & weite Waelder.
+      + ' if (mass > 3.0 && mass < 10.0) { float mp = (1.0 - smoothstep(420.0, 560.0, abs(vw.x))) * (1.0 - smoothstep(135.0, 265.0, abs(vw.z - 25.0))); float stM = sin(vw.z * 0.145); al *= 1.0 + mp * (0.048 * stM + 0.045); al = mix(al, al * vec3(0.95, 1.04, 0.90), mp * 0.32); }'
       + ' vec3 c = al * (sonF * (nl * so) * (0.96 + 0.26 * fl * (1.0 - wFern)) + himF * (k.g * ao) + sonF.g * 0.03 + lDif + strahl(vw, N, 0.45)) + al * vec3(1.25, 1.30, 0.50) * sonF * (gegen * so * 0.55 * (1.0 - wFern)) + himF * ((0.022 + 0.045 * nass) * fl * k.g);'
-      + ' if (gel < 0.5) c = mix(c, WALD * (sonF * 0.27 + himF * 0.50), mass > 1.5 ? smoothstep(2600.0, 4200.0, w) : smoothstep(700.0, 1500.0, w));'
+      + ' if (gel < 0.5) c = mix(c, WALD * (sonF * 0.34 + himF * 0.54), mass > 1.5 ? smoothstep(2800.0, 4600.0, w) : smoothstep(700.0, 1500.0, w));'
       + ' gl_FragColor = vec4(raus(dunst(c, -V, gel > 0.5 ? min(w, 3400.0) : (mass > 1.5 ? w : min(w, 2000.0)))), 1.0); }', K.kopf);
   }
   // Farben des Rasens je Boden (linear): satt und trocken; erde = Anteil offener Erde.
@@ -80766,7 +80863,7 @@
       auf(U.gras);
       const u = H.u;
       gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, T.gras); gl.activeTexture(gl.TEXTURE0);
-      gl.uniform1f(u.mass, F.garten ? VF_U3_TERRASSE.mass : 1); vfU3WieseSetzen(gl, u, R); gl.uniform3f(u.mittel, T.mittel[0], T.mittel[1], T.mittel[2]);
+      gl.uniform1f(u.mass, F.garten ? VF_U3_TERRASSE.mass : ((VF.frei && VF.frei.flugplatz) ? 4.8 : 1)); vfU3WieseSetzen(gl, u, R); gl.uniform3f(u.mittel, T.mittel[0], T.mittel[1], T.mittel[2]);
       if (u.filz) gl.uniform1f(u.filz, R.filz ? 1 : 0);
       const pu = F.garten || F.feld || F.boden;
       vfU3Attribute(gl, H, pu); vfZeichneTeile(gl, pu, eb, 0, null);
@@ -80983,8 +81080,9 @@
   const VF_U3_RING = { e0: -1.6, e1: 9.6, garten1: 21 };
   function vfU3Wellen(rnd, n, von) { const W = []; for (let i = 0; i < n; i++) W.push([von + i, rnd() * 6.2832, 1 / (1 + i * 0.55)]); const s = W.reduce((a, w) => a + w[2], 0); return (g) => { let v = 0; for (const w of W) v += Math.sin(g * 0.0174533 * w[0] + w[1]) * w[2]; return 0.5 + 0.5 * v / s * 1.6; }; }
   function vfU3RingBauen(gl, N, klein) {
-    const garten = !!(VF.flaeche && VF.flaeche.terr), berg = !!VF.gel, W = Math.min(klein ? 4096 : 8192, gl.getParameter(gl.MAX_TEXTURE_SIZE)), H = (garten || berg) ? 512 : 256;
-    const E0 = berg ? -4.5 : VF_U3_RING.e0, E1 = garten ? VF_U3_RING.garten1 : VF_U3_RING.e1, A = VF_U3_NATUR.arten, rnd = vfZufall(garten ? 2207 : 1207), a = [];
+    const garten = !!(VF.flaeche && VF.flaeche.terr), berg = !!VF.gel, flug = !!(VF.frei && VF.frei.flugplatz);
+    const W = Math.min(klein ? 4096 : 8192, gl.getParameter(gl.MAX_TEXTURE_SIZE)), H = (garten || berg || flug) ? 512 : 256;
+    const E0 = berg ? -4.5 : (flug ? -1.6 : VF_U3_RING.e0), E1 = garten ? VF_U3_RING.garten1 : (flug ? 11.5 : VF_U3_RING.e1), A = VF_U3_NATUR.arten, rnd = vfZufall(garten ? 2207 : flug ? 3207 : 1207), a = [];
     const X = (g) => g / 180, Y = (e) => (e - E0) / (E1 - E0) * 2 - 1, code = (D) => Math.sqrt(D / 9000);
     // Rechteck mit linkem/rechtem Winkel, unten/oben; Bild u0..u1 (u0 beim groesseren Winkel: im Blick links), an der Naht doppelt.
     const rechteck = (g0, g1, un, ob, u0, v0, u1, v1, D, hell, typ) => {
@@ -81000,31 +81098,38 @@
       const b0 = basisE || 0;
       rechteck(g - br, g + br, b0 - 0.05 - 0.012 * ob, b0 + ob, (q[0] + 0.5) / 4096, (q[1] + 0.5) / 2048, (q[0] + M.w - 0.5) / 4096, (q[1] + M.h - 0.5) / 2048, D, hell, 0);
     };
-    // Huegel in der Ferne: auf echten Bergstrecken (Nordschleife) mehrschichtige bewaldete Eifel-Hoehenzuege bis E0 = -4.5 Grad (kein grauer See unter dem Horizont).
-    const huegel = garten ? [] : (berg ? [[5200, 1.5, 2.8], [3600, 0.85, 2.1], [2400, 0.15, 1.45], [1650, -0.55, 1.0]] : [[8600, 1.0, 2.5], [6400, 0.7, 1.9], [4700, 0.35, 1.35]]);
+    // Huegel in der Ferne: auf echten Bergstrecken (Nordschleife) mehrschichtige bewaldete Eifel-Hoehenzuege bis E0 = -4.5 Grad;
+    // auf dem Modellflugplatz sanfte bewaldete Mittelgebirgskuppen im 1:1-Landschaftsmassstab (S_M = 8.5 u/m).
+    const huegel = garten ? [] : (berg
+      ? [[5200, 1.5, 2.8], [3600, 0.85, 2.1], [2400, 0.15, 1.45], [1650, -0.55, 1.0]]
+      : flug
+        ? [[6800, 1.6, 2.7], [4800, 0.9, 2.0], [3200, 0.15, 1.35]]
+        : [[8600, 1.0, 2.5], [6400, 0.7, 1.9], [4700, 0.35, 1.35]]);
     const bergKamm = [];
-    huegel.forEach(([D, grund, hub], j) => { const w = vfU3Wellen(rnd, 9, 1 + j); bergKamm.push(w); for (let g = -180; g < 180; g += 0.5) { const ob = grund + hub * w(g + 0.25); rechteck(g, g + 0.502, E0, ob, g + 0.5, 0, g, ob - E0, D, (berg ? 0.52 : 0.85) + 0.24 * w(g * 3), 1); } });
+    huegel.forEach(([D, grund, hub], j) => { const w = vfU3Wellen(rnd, 9, 1 + j); bergKamm.push(w); for (let g = -180; g < 180; g += 0.5) { const ob = grund + hub * w(g + 0.25); rechteck(g, g + 0.502, E0, ob, g + 0.5, 0, g, ob - E0, D, (berg ? 0.52 : flug ? 0.84 : 0.85) + 0.22 * w(g * 3), 1); } });
     // Waldstreifen, hinten dicht, vorn mit Luecken. Arten in Gruppen (Nadelwald, Laubwald).
     const nadel = vfU3Wellen(rnd, 7, 2), streifen = garten
       ? [[7000, 900, 1.0, 1, 0.36], [5200, 950, 0.9, 2, 0.45], [4100, 1000, 0.66, 2, 0.62]]
       : berg
         ? [[3400, 56, 1.0, 2, 0.26], [2500, 52, 0.96, 3, 0.30], [1850, 48, 0.86, 3, 0.34]]
-        : [[3300, 46, 1.0, 2, 0.30], [2450, 44, 0.80, 3, 0.34], [1750, 42, 0.56, 3, 0.40], [1250, 40, 0.34, 3, 0.48]];
+        : flug
+          ? [[3600, 165, 1.0, 2, 0.28], [2800, 155, 0.92, 3, 0.32], [2150, 145, 0.78, 3, 0.36]]
+          : [[3300, 46, 1.0, 2, 0.30], [2450, 44, 0.80, 3, 0.34], [1750, 42, 0.56, 3, 0.40], [1250, 40, 0.34, 3, 0.48]];
     streifen.forEach(([D0, H0, voll, reihen, eng], j) => {
       const da = vfU3Wellen(rnd, 8, 2 + j);
-      const kammW = berg && bergKamm.length ? bergKamm[Math.min(bergKamm.length - 1, j + 1)] : null;
+      const kammW = (berg || flug) && bergKamm.length ? bergKamm[Math.min(bergKamm.length - 1, j + 1)] : null;
       for (let r = 0; r < reihen; r++) {
         const D = D0 * (1 + 0.05 * (reihen - 1 - r)), schritt = H0 * eng / D * 57.2958;
         for (let g = -180; g < 180; g += schritt * (0.6 + 0.8 * rnd())) {
           if (da(g) > voll * 1.15) continue;
-          const n = nadel(g + j * 9) + (rnd() - 0.5) * 0.5, art = n > (berg ? 0.48 : 0.62) ? (rnd() < 0.55 ? 3 : rnd() < 0.6 ? 4 : 5) : (rnd() < 0.46 ? 0 : rnd() < 0.82 ? 1 : 2);
-          const bE = berg && kammW ? (-0.75 + 1.15 * kammW(g) - j * 0.25) : 0;
+          const n = nadel(g + j * 9) + (rnd() - 0.5) * 0.5, art = n > (berg ? 0.48 : flug ? 0.58 : 0.62) ? (rnd() < 0.55 ? 3 : rnd() < 0.6 ? 4 : 5) : (rnd() < 0.46 ? 0 : rnd() < 0.82 ? 1 : 2);
+          const bE = berg && kammW ? (-0.75 + 1.15 * kammW(g) - j * 0.25) : (flug && kammW ? (-0.35 + 0.65 * kammW(g) - j * 0.14) : 0);
           baum(g, D * (0.985 + 0.03 * rnd()), H0 * (0.72 + 0.5 * rnd()) * (art >= 3 ? 1.12 : 1), art, 0.76 + 0.32 * rnd(), bE);
         }
       }
     });
-    // Fuss: nur auf flachen Strecken Wiesenband im Dunst; auf Bergstrecken decken die bewaldeten Huegel bis E0 = -4.5 Grad bereits lueckenlos.
-    if (!berg) rechteck(-180, 180, E0, garten ? 0.35 : 0.03, 0, 0, 0, 0, garten ? 5000 : 2000, 1, 2);   // gleiche Ferne wie der Boden (vfU3GrasProg: hoechstens 2000)
+    // Fuss: nur auf flachen Strecken Wiesenband im Dunst; auf Bergstrecken & Modellflugplatz decken die bewaldeten Huegel lueckenlos.
+    if (!berg && !flug) rechteck(-180, 180, E0, garten ? 0.35 : 0.03, 0, 0, 0, 0, garten ? 5000 : 2000, 1, 2);   // gleiche Ferne wie der Boden (vfU3GrasProg: hoechstens 2000)
     const P = vfU3Prog(gl, 'attribute vec4 p; attribute vec3 k; varying vec2 vu; varying vec3 vk; varying float vy; void main(){ gl_Position = vec4(p.xy, 0.0, 1.0); vu = p.zw; vk = k; vy = p.y; }',
       'varying vec2 vu; varying vec3 vk; varying float vy; uniform sampler2D atlas; uniform sampler2D rausch;'
       + 'void main(){ if (vk.z < 0.5) { vec4 t = texture2D(atlas, vu, -0.6); gl_FragColor = vec4(t.r * vk.y, t.g * (0.5 + 0.5 * vk.y), vk.x, smoothstep(0.08, 0.62, t.a)); }'
@@ -81158,12 +81263,23 @@
     const ab = vfU3Bahnabstand(), rand = vfHalbW() + TRACK_KERB_W + 2.5;
     // Orte der Szene (Zufall an gebauten Strecken, Waelder aus den Karten an echten). Kronen ragen nie ueber die Bahn.
     const istNordW = !!(VF.gel && VF.frei && VF.frei.echt && VF.frei.echt.info && VF.frei.echt.info.belagStil === 'nordschleife');
+    const istFlugW = !!(VF.frei && VF.frei.flugplatz);
     const eifelArt = (x, z) => {
       const n = vfU3Feld(x / 185, z / 185, 1) * 0.74 + rnd() * 0.38, q = rnd();
       return n > 0.50 ? (q < 0.54 ? 3 : q < 0.86 ? 4 : 5) : (q < 0.54 ? 0 : q < 0.92 ? 1 : 2);
     };
+    const flugArt = (x, z) => {
+      const n = vfU3Feld(x / 520, z / 520, 3) * 0.74 + rnd() * 0.36, q = rnd();
+      return n > 0.60 ? (q < 0.48 ? 3 : q < 0.78 ? 4 : 5) : (q < 0.44 ? 0 : q < 0.82 ? 1 : 2);
+    };
     if (stil === 'modell' && F && F.art && F.art.art === 'rasen') {
       for (const o of VF.baumOrte || []) {
+        if (istFlugW) {
+          // v2.0.38: Modellflugplatz (S_M = 8.5 u/m) - Unterholz-Buesche (< 75 u) & gemischter Kulturlandschafts-Wald ohne Schrumpfung an der Luft-Platzrunde.
+          if (o[2] < 75.0) setz(o[0], o[1], o[2] * 0.82, 6);
+          else setz(o[0], o[1], o[2] * 1.18, flugArt(o[0], o[1]));
+          continue;
+        }
         const d = ab(o[0], o[1]) - rand;
         let art = istNordW ? eifelArt(o[0], o[1]) : artWahl(o[0], o[1]);
         let h = o[2] * (VF.gel ? 1.55 : 1.25);
@@ -81266,7 +81382,8 @@
     let n = 0; const K = B.schl, f2 = (fern + 40) * (fern + 40);
     // v2.0.37: 65536 statt 16384 -> sicher fuer >20.000 mehrreihige Eifelwald-Baeume auf der Nordschleife ohne Index-Ueberlauf.
     for (let i = 0; i < B.n; i++) { const x = B.D[i * 12] - B.x, z = B.D[i * 12 + 2] - B.z, d = x * x + z * z; if (d < f2) K[n++] = Math.floor(d) * 65536 + i; }
-    const dichtMax = B.n > 8000 ? (vfU3Mobil() ? 1500 : (vfU3Leicht() ? 1850 : 3400)) : VF_U3_NATUR.dicht;
+    const istFlugS = !!(VF.frei && VF.frei.flugplatz);
+    const dichtMax = B.n > 8000 ? (vfU3Mobil() ? 1500 : (vfU3Leicht() ? 1850 : 3400)) : (istFlugS ? (vfU3Mobil() ? 1200 : (vfU3Leicht() ? 2000 : 2800)) : VF_U3_NATUR.dicht);
     const S = K.subarray(0, n).sort(), m = Math.min(n, dichtMax);
     for (let i = 0; i < m; i++) { const o = (S[i] % 65536) * 12; for (let j = 0; j < 12; j++) B.S[i * 12 + j] = B.D[o + j]; }
     B.zahl = m;
@@ -81299,7 +81416,7 @@
     }
     const P = N.P.baum, B = vfU3BaeumeBereit(gl, N);
     if (!B.n) return;
-    vfU3BaeumeSortieren(gl, B, auge, VF.flaeche && VF.flaeche.terr ? 5200 : (B.n > 8000 ? 2250 : VF_U3_NATUR.sicht));
+    vfU3BaeumeSortieren(gl, B, auge, VF.flaeche && VF.flaeche.terr ? 5200 : ((VF.frei && VF.frei.flugplatz) ? 4800 : (B.n > 8000 ? 2250 : VF_U3_NATUR.sicht)));
     if (!B.zahl) return;
     let R = null;
     try {
@@ -81340,12 +81457,12 @@
       K = VF.u3Karte = { tex, fb, n, P: vfU3KarteProg(gl), buf: gl.createBuffer(), b: [0, 0, 1, 1], w: [0, 0, 1, 1], nx: 1e9, nz: 1e9, wx: 1e9, wz: 1e9, fertig: false, rand: vfU3KarteRand(gl) };
       gl.bindFramebuffer(gl.FRAMEBUFFER, VF.zielFb || null);
     }
-    const terr = VF.flaeche && VF.flaeche.terr, gross = terr ? 3 : 1, cx = auge[0] + f[0] * 26 * gross, cz = auge[2] + f[2] * 26 * gross, far = (a, b, d) => a * a + b * b > d * d;
+    const terr = VF.flaeche && VF.flaeche.terr, istFlugK = !!(VF.frei && VF.frei.flugplatz), gross = terr ? 3 : (istFlugK ? 3.2 : 1), cx = auge[0] + f[0] * 26 * gross, cz = auge[2] + f[2] * 26 * gross, far = (a, b, d) => a * a + b * b > d * d;
     const nah = far(cx - K.nx, cz - K.nz, 10 * gross), weit = far(cx - K.wx, cz - K.wz, 70 * gross);
     if (!nah && !weit) return;
     const war = [gl.isEnabled(gl.DEPTH_TEST), gl.isEnabled(gl.CULL_FACE), gl.isEnabled(gl.BLEND), gl.isEnabled(gl.SCISSOR_TEST)];
     gl.bindFramebuffer(gl.FRAMEBUFFER, K.fb); gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.enable(gl.SCISSOR_TEST);
-    if (weit) { K.wx = cx; K.wz = cz; vfU3KarteMalen(gl, N, K, 1, cx, cz, VF_U3_KARTE.fern * (terr ? 1.6 : 1)); }
+    if (weit) { K.wx = cx; K.wz = cz; vfU3KarteMalen(gl, N, K, 1, cx, cz, VF_U3_KARTE.fern * (terr ? 1.6 : (istFlugK ? 3.4 : 1))); }
     if (nah) { K.nx = cx; K.nz = cz; vfU3KarteMalen(gl, N, K, 0, cx, cz, VF_U3_KARTE.nah * gross); }
     gl.colorMask(true, true, true, true); gl.disable(gl.SCISSOR_TEST); gl.disable(gl.BLEND);
     if (war[0]) gl.enable(gl.DEPTH_TEST); if (war[1]) gl.enable(gl.CULL_FACE); if (war[2]) gl.enable(gl.BLEND); if (war[3]) gl.enable(gl.SCISSOR_TEST);
@@ -81355,7 +81472,7 @@
   // Streifen beidseits der Bahn (1 an der Kante, 0 nach VF_U3_KARTE.erde Einheiten).
   function vfU3KarteRand(gl) {
     const a = [], p = VF.rallye ? [] : VF.pts, m = VF.nrm, hw = vfHalbW() + 0.2, w = VF_U3_KARTE.erde;
-    if (!VF.gel && m && !(VF.flaeche && VF.flaeche.terr)) for (let i = 0; i + 1 < p.length; i++) for (const s of [1, -1]) {
+    if (!VF.gel && m && !(VF.flaeche && VF.flaeche.terr) && !(VF.frei && VF.frei.flugplatz)) for (let i = 0; i + 1 < p.length; i++) for (const s of [1, -1]) {
       const e = (k, d, u) => [p[k].x + m[k].x * d * s, p[k].y + m[k].y * d * s, u, 0, 2];
       a.push(...e(i, hw, 1), ...e(i + 1, hw, 1), ...e(i + 1, hw + w, 0), ...e(i, hw, 1), ...e(i + 1, hw + w, 0), ...e(i, hw + w, 0));
     }
@@ -81373,6 +81490,14 @@
       const a = A[t.art], k = a.kasten, u = (t.art % 4) * 0.25, w = Math.floor(t.art / 4) * 0.5, r = t.h * a.r * 1.15;
       q(t.x + k[0] * t.h, t.z + k[1] * t.h, t.x + k[2] * t.h, t.z + k[3] * t.h, u + 0.0078125, w + 0.015625, u + 0.2421875, w + 0.484375, 0);
       q(t.x - r, t.z - r, t.x + r, t.z + r, -1, -1, 1, 1, 1);
+    }
+    // v2.0.38: Weiche Kontaktschatten unter den geparkten Speed-Dreams-Autos auf dem Flugplatz-Parkplatz (auch aus der Luft).
+    if (VF.parkAutos) {
+      for (const pa of VF.parkAutos) {
+        if (!pa.modell) continue;
+        if (Math.abs(pa.x - cx) > h + 30 || Math.abs(pa.y - cz) > h + 30) continue;
+        q(pa.x - 11.5, pa.y - 21.5, pa.x + 11.5, pa.y + 21.5, -1, -1, 1, 1, 1);
+      }
     }
     gl.useProgram(P.p); gl.uniform4f(P.u.b, b[0], b[1], b[2], b[3]);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, N.sch); if (P.u.tx) gl.uniform1i(P.u.tx, 0);
@@ -82261,9 +82386,10 @@
       + ' float gegen = max(dot(-V, SONNE), 0.0), fl = 1.0 - max(V.y, 0.0); gegen *= gegen * gegen; fl *= fl; fl *= fl; al = mix(al, vec3(al.g) * vec3(1.02, 1.0, 0.66), 0.34 * fl * (1.0 - er));'
       + ' float wFern = gel > 0.5 ? smoothstep(520.0, 2100.0, w) : 0.0;'
       + ' if (wFern > 0.002) { vec4 wf = texture2D(wies, P * 0.0014); vec3 krone = mix(' + M + ' * vec3(0.56, 0.72, 0.76), ' + M + ' * vec3(1.16, 1.14, 0.88), smoothstep(0.32, 0.72, wf.r * 0.65 + wf.g * 0.35)) * (0.68 + 0.55 * wf.a); al = mix(al, krone, wFern * 0.88); }'
+      + ' if (mass > 3.0 && mass < 10.0) { float mp = (1.0 - smoothstep(420.0, 560.0, abs(vw.x))) * (1.0 - smoothstep(135.0, 265.0, abs(vw.z - 25.0))); al *= 1.0 + mp * (0.045 * sin(vw.z * 0.145) + 0.04); }'
       + ' vec3 li = sonF * ((nl * so) * (0.96 + 0.26 * fl * (1.0 - wFern))) + himF * (k.g * ao) + sonF.g * 0.03;' + (nacht ? ' vec4 lk = lampenK(vw.xz); li += lk.rgb + KEGEL * (lk.a * 1.4);' : '')
       + ' vec3 c = al * li + al * vec3(1.25, 1.30, 0.50) * sonF * (gegen * so * 0.55 * (1.0 - wFern)) + himF * ((0.022 + 0.045 * nass) * fl * k.g);'
-      + ' if (gel < 0.5) c = mix(c, ' + M + ' * (sonF * 0.27 + himF * 0.50), mass > 1.5 ? smoothstep(2600.0, 4200.0, w) : smoothstep(700.0, 1500.0, w));'
+      + ' if (gel < 0.5) c = mix(c, ' + M + ' * (sonF * 0.34 + himF * 0.54), mass > 1.5 ? smoothstep(2800.0, 4600.0, w) : smoothstep(700.0, 1500.0, w));'
       + ' gl_FragColor = vec4(raus(dunst(c, -V, gel > 0.5 ? min(w, 3400.0) : (mass > 1.5 ? w : min(w, 2000.0)))), 1.0); }', K.kopf);
   }
   function vec3Text(v) { return 'vec3(' + v.map((x) => x.toFixed(4)).join(', ') + ')'; }
@@ -186866,6 +186992,115 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       try { if (altSt === null) localStorage.removeItem(VF_STRECKE_STORE); else localStorage.setItem(VF_STRECKE_STORE, altSt); } catch (e) {}
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Nordschleife v2.0.37 (20k+ Eifelwald, Bankett, Karussell-Infield, 0 UFO-Zinnen) & Sektor-Ansagen aus ok' };
+  });
+
+  // v2.0.38: Modellflugplatz AAA-Ueberarbeitung (2000+ mehrschichtige Baeume & Buesche, freie Einflugschneisen,
+  // 5 echte Speed-Dreams-Autos auf dem Parkplatz, Feldscheune & Heuballen) + Infinite Rallye (5% Eis, Flatterbaender einmal hochflattern).
+  stAdd('v2.0.38: Modellflugplatz (2000+ Baeume/Buesche, Speed-Dreams-Parkplatz) & Infinite Rallye (5% Eis, Flatterband-Hochflattern)', async () => {
+    const f = [];
+    const altSt = (() => { try { return localStorage.getItem(VF_STRECKE_STORE); } catch (e) { return null; } })();
+    try {
+      // 1. Modellflugplatz Streckendaten: >= 2000 Baeume & Buesche, freie Einflugschneisen 09/27, weite Landschaft
+      const fjR = await fetch('img/strecken/flugplatz.json?st=' + Date.now());
+      if (!fjR.ok) throw new Error('flugplatz.json HTTP ' + fjR.status);
+      const fj = await fjR.json();
+      const baeume = fj.baeume || [];
+      if (baeume.length < 2000) f.push('flugplatz baeume zu wenig: ' + baeume.length);
+      let buesche = 0, maxR = 0, inSchneise = 0;
+      for (let i = 0; i < baeume.length; i++) {
+        const bx = baeume[i][0], bz = baeume[i][1], bh = baeume[i][2];
+        if (bh < 75) buesche++;
+        maxR = Math.max(maxR, Math.hypot(bx, bz));
+        if (Math.abs(bx) < 1200 && Math.abs(bz) < 240) inSchneise++;
+      }
+      if (buesche < 500) f.push('flugplatz buesche zu wenig: ' + buesche);
+      if (maxR < 2600) f.push('flugplatz wald-radius zu klein: ' + Math.round(maxR));
+      if (inSchneise > 0) f.push('baeume in einflugschneise 09/27: ' + inSchneise);
+      if (!((VF_FREIE.flugplatz && VF_FREIE.flugplatz.baumMax) >= 3000)) f.push('flugplatz baumMax zu klein');
+
+      // 2. Modellflugplatz Szenerie: AAA-Dreiecksbudget + alle Texturen HTTP 200
+      const szR = await fetch('img/strecken/flugplatz/szene.json?st=' + Date.now());
+      if (!szR.ok) throw new Error('flugplatz szene.json HTTP ' + szR.status);
+      const sz = await szR.json();
+      if (!((sz.dreiecke && sz.dreiecke.q) >= 25000)) f.push('flugplatz dreiecke.q zu klein: ' + (sz.dreiecke && sz.dreiecke.q));
+      for (const tx of (sz.texturen || [])) {
+        const r = await fetch('img/strecken/flugplatz/' + tx.datei, { method: 'HEAD' });
+        if (!r.ok) f.push(tx.datei + ' HTTP ' + r.status);
+      }
+
+      // 3. Live Modellflugplatz: 2000+ Baeume + 5 echte Speed-Dreams-Autos auf dem Parkplatz
+      await vfFreiLaden('flugplatz');
+      if (typeof fahrModusSetzen === 'function') fahrModusSetzen('virtuell');
+      vfStreckeSetzen('flugplatz');
+      if (!virtuellStarten({ frei: 'flugplatz' })) f.push('flugplatz startet nicht');
+      else {
+        try {
+          if ((VF.baumOrte || []).length < 2000) f.push('VF.baumOrte zu klein: ' + (VF.baumOrte || []).length);
+          if (!Array.isArray(VF.parkAutos) || VF.parkAutos.length !== 5) f.push('VF.parkAutos != 5: ' + (VF.parkAutos ? VF.parkAutos.length : 0));
+          else {
+            const ids = VF.parkAutos.map((p) => p.auto).join(',');
+            if (ids.indexOf('boxer96') < 0 || ids.indexOf('cavallo360') < 0 || ids.indexOf('nsx') < 0) f.push('Speed-Dreams-Parkautos fehlen: ' + ids);
+          }
+        } finally { virtuellBeenden(); }
+      }
+
+      // 4. Infinite Rallye: Eis kommt in ~5 % der Faelle vor (Start + Uebergaenge)
+      const eisIdx = VF_RALLYE_SURFACES.findIndex((s) => s.id === 'eis');
+      let eisStart = 0;
+      const nStart = 2000;
+      for (let i = 0; i < nStart; i++) {
+        const st = vfRallyeStageNeu(100003 + i * 7919);
+        if (st.surfA === eisIdx) eisStart++;
+      }
+      const startAnteil = eisStart / nStart;
+      if (startAnteil < 0.025 || startAnteil > 0.080) f.push('Rallye Eis-Startanteil ausserhalb 2.5..8%: ' + (startAnteil * 100).toFixed(2) + '%');
+
+      const rngT = vfRallyePrng(202638);
+      const vis = new Array(VF_RALLYE_SURFACES.length).fill(0);
+      let prev = 1, eisTrans = 0;
+      const nTrans = 4000;
+      for (let i = 0; i < nTrans; i++) {
+        const nxt = vfRallyeSurfPick(rngT, prev, vis);
+        vis[nxt]++;
+        if (nxt === eisIdx) eisTrans++;
+        prev = nxt;
+      }
+      const transAnteil = eisTrans / nTrans;
+      if (transAnteil < 0.030 || transAnteil > 0.075) f.push('Rallye Eis-Uebergangsanteil ausserhalb 3..7.5%: ' + (transAnteil * 100).toFixed(2) + '%');
+
+      // 5. Infinite Rallye: mitgerissene Flatterbaender loesen sich rasch (<0.6 s), flattern einmal hoch (maxY > 1.8) und verschwinden nach <3 s
+      const RB = vfRallyeStageNeu(7772038);
+      const nd = (x, z, pin) => ({ s: 5, x, y: 0.9, z, origX: x, origY: 0.9, origZ: z, baseY: 0, fx: 0, fz: -1, rx: 1, rz: 0, vx: 0, vy: 0, vz: 0, pinned: !!pin, postRef: null });
+      const bT = { nodes: [nd(1, -2, true), nd(2, -8, false), nd(3, -14, false), nd(4, -20, true)], segRest: 6.1, minS: 0, maxS: 30 };
+      RB.chunks.set(888, { cid: 888, poller: [], baender: [bT] });
+      RB.s = 5;
+      vfRallyeBaenderSchritt(RB, 0.02, 2, 0, -8, 0, 0, -34, 20);
+      if (!RB.carBaender || RB.carBaender.length !== 1) f.push('Flatterband wurde nicht mitgerissen');
+      else {
+        let maxY = 0, detachedAt = -1, goneAt = -1;
+        for (let step = 1; step <= 80; step++) {
+          const dt = 0.04;
+          RB.timeS += dt;
+          vfRallyeBaenderSchritt(RB, dt, 2, 0, -8 - step * 1.4, 0, 0, -34, 20);
+          if (RB.carBaender.length) {
+            const cb = RB.carBaender[0];
+            if (cb.detached && detachedAt < 0) detachedAt = step * dt;
+            for (const q of cb.nodes) if (q.y > maxY) maxY = q.y;
+          } else if (goneAt < 0) {
+            goneAt = step * dt;
+            break;
+          }
+        }
+        if (detachedAt < 0 || detachedAt > 0.65) f.push('Flatterband loest sich nicht rechtzeitig: ' + detachedAt.toFixed(2) + ' s');
+        if (!(maxY > 1.8)) f.push('Flatterband flattert nicht hoch: maxY=' + maxY.toFixed(2));
+        if (goneAt < 0 || goneAt > 3.0) f.push('Flatterband zieht zu lange mit: goneAt=' + goneAt);
+      }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 180)); }
+    finally {
+      if (VF.aktiv) virtuellBeenden();
+      try { if (altSt === null) localStorage.removeItem(VF_STRECKE_STORE); else localStorage.setItem(VF_STRECKE_STORE, altSt); } catch (e) {}
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Modellflugplatz AAA + 5 Speed-Dreams-Parkautos + Rallye 5%-Eis & Flatterband-Hochflattern ok' };
   });
   // ============================== HOME ==============================
   // Der Schirm beim Laden, erreichbar ueber das Logo. Die Zahl der Einstellungen wird

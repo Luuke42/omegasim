@@ -52714,3 +52714,112 @@
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Nordschleife v2.0.37 (20k+ Eifelwald, Bankett, Karussell-Infield, 0 UFO-Zinnen) & Sektor-Ansagen aus ok' };
   });
+
+  // v2.0.38: Modellflugplatz AAA-Ueberarbeitung (2000+ mehrschichtige Baeume & Buesche, freie Einflugschneisen,
+  // 5 echte Speed-Dreams-Autos auf dem Parkplatz, Feldscheune & Heuballen) + Infinite Rallye (5% Eis, Flatterbaender einmal hochflattern).
+  stAdd('v2.0.38: Modellflugplatz (2000+ Baeume/Buesche, Speed-Dreams-Parkplatz) & Infinite Rallye (5% Eis, Flatterband-Hochflattern)', async () => {
+    const f = [];
+    const altSt = (() => { try { return localStorage.getItem(VF_STRECKE_STORE); } catch (e) { return null; } })();
+    try {
+      // 1. Modellflugplatz Streckendaten: >= 2000 Baeume & Buesche, freie Einflugschneisen 09/27, weite Landschaft
+      const fjR = await fetch('img/strecken/flugplatz.json?st=' + Date.now());
+      if (!fjR.ok) throw new Error('flugplatz.json HTTP ' + fjR.status);
+      const fj = await fjR.json();
+      const baeume = fj.baeume || [];
+      if (baeume.length < 2000) f.push('flugplatz baeume zu wenig: ' + baeume.length);
+      let buesche = 0, maxR = 0, inSchneise = 0;
+      for (let i = 0; i < baeume.length; i++) {
+        const bx = baeume[i][0], bz = baeume[i][1], bh = baeume[i][2];
+        if (bh < 75) buesche++;
+        maxR = Math.max(maxR, Math.hypot(bx, bz));
+        if (Math.abs(bx) < 1200 && Math.abs(bz) < 240) inSchneise++;
+      }
+      if (buesche < 500) f.push('flugplatz buesche zu wenig: ' + buesche);
+      if (maxR < 2600) f.push('flugplatz wald-radius zu klein: ' + Math.round(maxR));
+      if (inSchneise > 0) f.push('baeume in einflugschneise 09/27: ' + inSchneise);
+      if (!((VF_FREIE.flugplatz && VF_FREIE.flugplatz.baumMax) >= 3000)) f.push('flugplatz baumMax zu klein');
+
+      // 2. Modellflugplatz Szenerie: AAA-Dreiecksbudget + alle Texturen HTTP 200
+      const szR = await fetch('img/strecken/flugplatz/szene.json?st=' + Date.now());
+      if (!szR.ok) throw new Error('flugplatz szene.json HTTP ' + szR.status);
+      const sz = await szR.json();
+      if (!((sz.dreiecke && sz.dreiecke.q) >= 25000)) f.push('flugplatz dreiecke.q zu klein: ' + (sz.dreiecke && sz.dreiecke.q));
+      for (const tx of (sz.texturen || [])) {
+        const r = await fetch('img/strecken/flugplatz/' + tx.datei, { method: 'HEAD' });
+        if (!r.ok) f.push(tx.datei + ' HTTP ' + r.status);
+      }
+
+      // 3. Live Modellflugplatz: 2000+ Baeume + 5 echte Speed-Dreams-Autos auf dem Parkplatz
+      await vfFreiLaden('flugplatz');
+      if (typeof fahrModusSetzen === 'function') fahrModusSetzen('virtuell');
+      vfStreckeSetzen('flugplatz');
+      if (!virtuellStarten({ frei: 'flugplatz' })) f.push('flugplatz startet nicht');
+      else {
+        try {
+          if ((VF.baumOrte || []).length < 2000) f.push('VF.baumOrte zu klein: ' + (VF.baumOrte || []).length);
+          if (!Array.isArray(VF.parkAutos) || VF.parkAutos.length !== 5) f.push('VF.parkAutos != 5: ' + (VF.parkAutos ? VF.parkAutos.length : 0));
+          else {
+            const ids = VF.parkAutos.map((p) => p.auto).join(',');
+            if (ids.indexOf('boxer96') < 0 || ids.indexOf('cavallo360') < 0 || ids.indexOf('nsx') < 0) f.push('Speed-Dreams-Parkautos fehlen: ' + ids);
+          }
+        } finally { virtuellBeenden(); }
+      }
+
+      // 4. Infinite Rallye: Eis kommt in ~5 % der Faelle vor (Start + Uebergaenge)
+      const eisIdx = VF_RALLYE_SURFACES.findIndex((s) => s.id === 'eis');
+      let eisStart = 0;
+      const nStart = 2000;
+      for (let i = 0; i < nStart; i++) {
+        const st = vfRallyeStageNeu(100003 + i * 7919);
+        if (st.surfA === eisIdx) eisStart++;
+      }
+      const startAnteil = eisStart / nStart;
+      if (startAnteil < 0.025 || startAnteil > 0.080) f.push('Rallye Eis-Startanteil ausserhalb 2.5..8%: ' + (startAnteil * 100).toFixed(2) + '%');
+
+      const rngT = vfRallyePrng(202638);
+      const vis = new Array(VF_RALLYE_SURFACES.length).fill(0);
+      let prev = 1, eisTrans = 0;
+      const nTrans = 4000;
+      for (let i = 0; i < nTrans; i++) {
+        const nxt = vfRallyeSurfPick(rngT, prev, vis);
+        vis[nxt]++;
+        if (nxt === eisIdx) eisTrans++;
+        prev = nxt;
+      }
+      const transAnteil = eisTrans / nTrans;
+      if (transAnteil < 0.030 || transAnteil > 0.075) f.push('Rallye Eis-Uebergangsanteil ausserhalb 3..7.5%: ' + (transAnteil * 100).toFixed(2) + '%');
+
+      // 5. Infinite Rallye: mitgerissene Flatterbaender loesen sich rasch (<0.6 s), flattern einmal hoch (maxY > 1.8) und verschwinden nach <3 s
+      const RB = vfRallyeStageNeu(7772038);
+      const nd = (x, z, pin) => ({ s: 5, x, y: 0.9, z, origX: x, origY: 0.9, origZ: z, baseY: 0, fx: 0, fz: -1, rx: 1, rz: 0, vx: 0, vy: 0, vz: 0, pinned: !!pin, postRef: null });
+      const bT = { nodes: [nd(1, -2, true), nd(2, -8, false), nd(3, -14, false), nd(4, -20, true)], segRest: 6.1, minS: 0, maxS: 30 };
+      RB.chunks.set(888, { cid: 888, poller: [], baender: [bT] });
+      RB.s = 5;
+      vfRallyeBaenderSchritt(RB, 0.02, 2, 0, -8, 0, 0, -34, 20);
+      if (!RB.carBaender || RB.carBaender.length !== 1) f.push('Flatterband wurde nicht mitgerissen');
+      else {
+        let maxY = 0, detachedAt = -1, goneAt = -1;
+        for (let step = 1; step <= 80; step++) {
+          const dt = 0.04;
+          RB.timeS += dt;
+          vfRallyeBaenderSchritt(RB, dt, 2, 0, -8 - step * 1.4, 0, 0, -34, 20);
+          if (RB.carBaender.length) {
+            const cb = RB.carBaender[0];
+            if (cb.detached && detachedAt < 0) detachedAt = step * dt;
+            for (const q of cb.nodes) if (q.y > maxY) maxY = q.y;
+          } else if (goneAt < 0) {
+            goneAt = step * dt;
+            break;
+          }
+        }
+        if (detachedAt < 0 || detachedAt > 0.65) f.push('Flatterband loest sich nicht rechtzeitig: ' + detachedAt.toFixed(2) + ' s');
+        if (!(maxY > 1.8)) f.push('Flatterband flattert nicht hoch: maxY=' + maxY.toFixed(2));
+        if (goneAt < 0 || goneAt > 3.0) f.push('Flatterband zieht zu lange mit: goneAt=' + goneAt);
+      }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 180)); }
+    finally {
+      if (VF.aktiv) virtuellBeenden();
+      try { if (altSt === null) localStorage.removeItem(VF_STRECKE_STORE); else localStorage.setItem(VF_STRECKE_STORE, altSt); } catch (e) {}
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Modellflugplatz AAA + 5 Speed-Dreams-Parkautos + Rallye 5%-Eis & Flatterband-Hochflattern ok' };
+  });

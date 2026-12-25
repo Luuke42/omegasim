@@ -374,10 +374,17 @@
   const VF_RALLYE_LAND_N = 20;         // 20x20 Zellen (3.2 u Abstand, max Diagonale 4.525 u)
   const VF_RALLYE_LAND_PAD = 115;      // Landschafts-Saum um aktive Strassen-Chunks
   const VF_RALLYE_LAND_INF = 135;      // Segment-Suchradius um jede Terrain-Kachel
+  const VF_RALLYE_EIS_CHANCE = 0.05;   // v2.0.38: Eis nur in ~5 % der Faelle (Start + Uebergaenge)
   function vfRallyeSurfPick(rng, prevIdx, visitedCount) {
     const n = VF_RALLYE_SURFACES.length;
+    const eisIdx = VF_RALLYE_SURFACES.findIndex((s) => s.id === 'eis');
+    // Stationaere 2-Zustands-Kette (kein Eis -> Eis -> kein Eis): p = c / (1 - c) ergibt exakt c = 5 % Eisanteil.
+    if (eisIdx >= 0 && prevIdx !== eisIdx && rng() < VF_RALLYE_EIS_CHANCE / (1 - VF_RALLYE_EIS_CHANCE)) {
+      return eisIdx;
+    }
     const pool = [];
-    for (let i = 0; i < n; i++) if (i !== prevIdx) pool.push(i);
+    for (let i = 0; i < n; i++) if (i !== prevIdx && i !== eisIdx) pool.push(i);
+    if (!pool.length) return 0;
     pool.sort((a, b) => (visitedCount[a] || 0) - (visitedCount[b] || 0));
     const top = pool.slice(0, Math.min(3, pool.length));
     return top[Math.floor(rng() * top.length)];
@@ -608,7 +615,16 @@
     const useSeed = seed !== undefined ? (seed >>> 0) : ((Date.now() ^ Math.floor(Math.random() * 0x100000000)) >>> 0);
     const rng = vfRallyePrng(useSeed);
     const visits = new Array(VF_RALLYE_SURFACES.length).fill(0);
-    const startSurf = Math.floor(rng() * VF_RALLYE_SURFACES.length);
+    const eisIdx = VF_RALLYE_SURFACES.findIndex((s) => s.id === 'eis');
+    const nonEis = [];
+    for (let i = 0; i < VF_RALLYE_SURFACES.length; i++) if (i !== eisIdx) nonEis.push(i);
+    // Genau ein rng()-Aufruf (haelt nachfolgende deterministische Strecken-Seeds stabil):
+    // [0..0.05) = Eis (5 %), [0.05..1.0) gleichmaessig auf die 5 anderen Belaege (je 19 %).
+    const rSurf = rng();
+    const eisP = eisIdx >= 0 ? VF_RALLYE_EIS_CHANCE : 0;
+    const startSurf = rSurf < eisP
+      ? eisIdx
+      : nonEis[Math.min(nonEis.length - 1, Math.floor(((rSurf - eisP) / (1 - eisP)) * nonEis.length))];
     visits[startSurf] = 1;
     const startRain = rng() < 0.20 ? (0.55 + rng() * 0.45) : 0;
     const R = {
@@ -4053,7 +4069,7 @@
     }
   }
 
-  function vfRallyeBandNodesStep(R, nodes, segRest, dt, windX, windY, windZ, attachX, attachY, attachZ, carVx, carVz, phaseOffset) {
+  function vfRallyeBandNodesStep(R, nodes, segRest, dt, windX, windY, windZ, attachX, attachY, attachZ, carVx, carVz, phaseOffset, freeAir) {
     const n = nodes.length;
     if (n < 2) return;
     if (attachX !== undefined) {
@@ -4065,7 +4081,7 @@
     const tz = vTrail > 1 ? -carVz / vTrail : 1;
     const px = -tz, pz = tx;
     const tS = R.timeS || 0;
-    const damp = Math.exp(-3.4 * dt);
+    const damp = Math.exp(-(freeAir ? 2.4 : 3.4) * dt);
 
     for (let i = 0; i < n; i++) {
       const nd = nodes[i];
@@ -4077,14 +4093,21 @@
         continue;
       }
       if (attachX !== undefined) {
-        // Starkes aerodynamisches Flattern hinter dem Auto entlang der Welle i
+        // Kurzes Mitreissen beim Aufprall: starkes Hoch- und Seitwaertsflattern entlang der Welle i
         const amp = (0.28 + 0.14 * (i / Math.max(1, n - 1))) * Math.max(6, vTrail);
         const wv = tS * (13 + vTrail * 0.45) - i * 1.15 + (phaseOffset || 0);
         const sideW = Math.sin(wv) * amp * 2.4;
-        const vertW = Math.cos(wv * 1.35) * amp * 0.9;
+        const vertW = Math.cos(wv * 1.35) * amp * 1.05;
         nd.vx += (tx * Math.max(10, vTrail * 1.35) + px * sideW + windX) * dt;
-        nd.vy += (-3.4 + vertW + windY) * dt;
+        nd.vy += (2.4 + vertW + windY) * dt;
         nd.vz += (tz * Math.max(10, vTrail * 1.35) + pz * sideW + windZ) * dt;
+      } else if (freeAir) {
+        // v2.0.38: Einmaliges Hochflattern im Fahrtwind-Sog, dann leichtes Herabsegeln als Kunststoffband
+        const wv = tS * 11.5 - i * 0.95 + (phaseOffset || 0);
+        const swirl = 4.8 + 2.4 * (i / Math.max(1, n - 1));
+        nd.vx += (Math.sin(wv) * swirl + windX) * dt;
+        nd.vy += (-2.25 + Math.cos(wv * 1.35) * 2.6 + windY) * dt;
+        nd.vz += (Math.cos(wv * 0.88) * swirl + windZ) * dt;
       } else {
         const wv = tS * 5.2 + i * 0.9 + (nd.s || 0);
         nd.vx += (Math.sin(wv) * 3.8 + windX) * dt;
@@ -4162,13 +4185,19 @@
           for (let ti = 0; ti < 9; ti++) {
             tail.push({
               x: ax0 + dirBx * ti * 0.85,
-              y: carY + 0.62,
+              y: carY + 0.62 + ti * 0.08,
               z: az0 + dirBz * ti * 0.85,
-              vx: carVx * 0.7, vy: 1.5, vz: carVz * 0.7,
+              vx: carVx * 0.55, vy: 3.4 + ti * 0.55, vz: carVz * 0.55,
               pinned: false, postRef: null, s: R.s,
             });
           }
-          carBands.push({ nodes: tail, segRest: 0.85, locR: attachR, locF: attachF, locY: 0.62, age: 0 });
+          // v2.0.38: Mitgerissenes Flatterband nicht mehr 14 s am Auto mitschleifen — nur kurz anreissen (~0.32 s),
+          // dann einmal kraeftig im Fahrtwind hochflattern und frei davontrudeln lassen (~2.35 s Gesamtdauer).
+          carBands.push({
+            nodes: tail, segRest: 0.85, locR: attachR, locF: attachF, locY: 0.62,
+            age: 0, detachAt: 0.28 + (bi % 3) * 0.06, maxAge: 2.35, detached: false,
+            wakeX: dirBx, wakeZ: dirBz, sideSign: attachR >= 0 ? 1 : -1,
+          });
           if (carBands.length > 3) carBands.shift();
           // Strassenband an Rissstelle auftrennen: eine Haelfte bleibt locker flatternd stehen
           if (hitIdx >= 2) {
@@ -4190,10 +4219,28 @@
     for (let i = carBands.length - 1; i >= 0; i--) {
       const cb = carBands[i];
       cb.age += dt;
-      if (cb.age > 14) { carBands.splice(i, 1); continue; }
-      const ax = carX + rx * cb.locR + fx * cb.locF;
-      const az = carZ + rz * cb.locR + fz * cb.locF;
-      vfRallyeBandNodesStep(R, cb.nodes, cb.segRest, dt, 0, 0.4, 0, ax, carY + cb.locY, az, carVx, carVz, i * 2.1);
+      if (cb.age > (cb.maxAge || 2.35)) { carBands.splice(i, 1); continue; }
+      const detachAt = cb.detachAt || 0.32;
+      if (cb.age < detachAt) {
+        const ax = carX + rx * cb.locR + fx * cb.locF;
+        const az = carZ + rz * cb.locR + fz * cb.locF;
+        vfRallyeBandNodesStep(R, cb.nodes, cb.segRest, dt, 0, 1.8, 0, ax, carY + cb.locY, az, carVx, carVz, i * 2.1, false);
+      } else {
+        if (!cb.detached) {
+          cb.detached = true;
+          const vKick = Math.max(7, Math.min(28, Math.hypot(carVx, carVz) * 0.62));
+          const sx = rx * (cb.sideSign || 1), sz = rz * (cb.sideSign || 1);
+          for (let k = 0; k < cb.nodes.length; k++) {
+            const nd = cb.nodes[k], frac = k / Math.max(1, cb.nodes.length - 1);
+            nd.vx = carVx * 0.25 + (cb.wakeX || -fx) * vKick * (0.28 + 0.22 * frac) + sx * (2.6 + 2.0 * Math.sin(k * 1.1));
+            nd.vy = 6.4 + 4.2 * (1 - Math.abs(frac - 0.55));
+            nd.vz = carVz * 0.25 + (cb.wakeZ || -fz) * vKick * (0.28 + 0.22 * frac) + sz * (2.6 + 2.0 * Math.sin(k * 1.1));
+          }
+        }
+        const freeT = cb.age - detachAt;
+        const liftY = Math.max(0, 1 - freeT * 1.55) * 6.4;
+        vfRallyeBandNodesStep(R, cb.nodes, cb.segRest, dt, (cb.wakeX || 0) * 1.4, liftY, (cb.wakeZ || 0) * 1.4, undefined, undefined, undefined, carVx, carVz, i * 2.1, true);
+      }
     }
   }
 

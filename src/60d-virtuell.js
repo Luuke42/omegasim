@@ -2119,9 +2119,10 @@
     pts.forEach((p) => { minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x); minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y); });
     // Fischgraet hat 18-mal so viele Stuecke je Flaeche: dort ein schmalerer Rand (Ecken je Bild).
     const istFlug = (typeof VF !== 'undefined' && VF.frei && VF.frei.flugplatz);
-    const R = istFlug ? 1100 : (art.art === 'fischgraet' ? VF_BODEN_RAND_FG : VF_BODEN_RAND);
+    const R = istFlug ? 4600 : (art.art === 'fischgraet' ? VF_BODEN_RAND_FG : VF_BODEN_RAND);
     const x0 = minX - R, x1 = maxX + R, z0 = minY - R, z1 = maxY + R;
-    const B = art.breiteCm * cm, L = art.laengeCm * cm, rnd = vfZufall(9001 + pts.length);
+    const flugSk = istFlug ? 3.0 : 1;
+    const B = art.breiteCm * cm * flugSk, L = art.laengeCm * cm * flugSk, rnd = vfZufall(9001 + pts.length);
     const reihen = [];
     let stuecke = 0;
     if (art.art === 'flaeche') {
@@ -2204,7 +2205,7 @@
     let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
     pts.forEach((p) => { minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x); minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y); });
     const istFlug = (typeof VF !== 'undefined' && VF.frei && VF.frei.flugplatz);
-    const R = (istFlug ? 950 : (art.art === 'rasen' ? VF_MODELL_RAND : art.art === 'fischgraet' ? VF_BODEN_RAND_FG : VF_BODEN_RAND)) - 15;
+    const R = (istFlug ? 3400 : (art.art === 'rasen' ? VF_MODELL_RAND : art.art === 'fischgraet' ? VF_BODEN_RAND_FG : VF_BODEN_RAND)) - 15;
     const x0 = minX - R, x1 = maxX + R, z0 = minY - R, z1 = maxY + R, cm = TRACK_UNITS_PER_CM;
     const zimmer = art.art !== 'flaeche';
     const seiten = [[[x0, z0], [x1, z0], [0, 1]], [[x1, z0], [x1, z1], [-1, 0]], [[x1, z1], [x0, z1], [0, -1]], [[x0, z1], [x0, z0], [1, 0]]];
@@ -2704,19 +2705,20 @@
     // Orten aus den OSM-Waeldern (Karteneinheiten, mit Mindestabstand zur Bahn schon in der Datei), keine zufaelligen Gruppen am Rand.
     const osmOrte = (typeof VF !== 'undefined' && VF.frei && VF.frei.baeume === 'osm' && VF.frei.baeumeOrte) ? VF.frei.baeumeOrte : null;
     if (osmOrte) {
-      const tiefWald = !!(VF.frei && VF.frei.baumMax > 8000);
+      const istFlugB = !!(VF.frei && VF.frei.flugplatz);
+      const tiefWald = !!(VF.frei && (VF.frei.baumMax > 8000 || istFlugB));
       const maxB = (VF.frei && VF.frei.baumMax > 0)
-        ? (nurOrte ? VF.frei.baumMax : (tiefWald ? (leicht ? 2800 : 5200) : (dichtWald && leicht ? Math.round(VF.frei.baumMax * 0.52) : VF.frei.baumMax)))
+        ? (nurOrte ? VF.frei.baumMax : (tiefWald ? (leicht ? (istFlugB ? 900 : 2800) : (istFlugB ? 1600 : 5200)) : (dichtWald && leicht ? Math.round(VF.frei.baumMax * 0.52) : VF.frei.baumMax)))
         : M.n * 2;
-      const zB = 45, gB = (!nurOrte || !tiefWald) && osmOrte.length > 500 ? new Map() : null;
+      const zB = istFlugB ? 160 : 45, gB = (!nurOrte || !tiefWald) && osmOrte.length > 500 ? new Map() : null;
       const abF = dichtWald ? 0.28 : 0.55;
       const schrittO = (!nurOrte && tiefWald && osmOrte.length > maxB) ? Math.max(1, Math.floor(osmOrte.length / maxB)) : 1;
       for (let i = 0; i < osmOrte.length && orte.length < maxB; i += schrittO) {
         if (!nurOrte && leicht && (i % 2)) continue;
         const x = osmOrte[i][0], z = osmOrte[i][1], hoch = osmOrte[i][2] || 18, r = hoch * 0.3;
-        if (x < K.x0 + r + 3 || x > K.x1 - r - 3 || z < K.z0 + r + 3 || z > K.z1 - r - 3) continue;
+        if (!istFlugB && (x < K.x0 + r + 3 || x > K.x1 - r - 3 || z < K.z0 + r + 3 || z > K.z1 - r - 3)) continue;
         if (nurOrte && tiefWald) { orte.push([x, z, hoch]); continue; }
-        if (!frei(x, z, r * (dichtWald ? 0.55 : 0.8))) continue;
+        if (!istFlugB && !frei(x, z, r * (dichtWald ? 0.55 : 0.8))) continue;
         let nahB = false;
         if (gB) {
           const gx = Math.floor(x / zB), gz = Math.floor(z / zB);
@@ -4102,7 +4104,7 @@
     // Nuerburgring Nordschleife (20,7 km, ~283 m Hoehenunterschied, Karussell & Mini-Karussell Steilkurven) aus OSM Relation 38566 & EU-DEM 25 m.
     nordschleife: { name: 'Nürburgring Nordschleife (WIP)', pfad: 'img/strecken/nordschleife.json', szene: 'nordszene', baeume: 'osm', baumMax: 24000, himmel: 'baeume', fern: 9500, nebel: 3.0, massstab: 1.845 },
     // Modellflugplatz: Blender-Szenerie mit Asphaltbahn 09/27, Helipad, Windsack, Vereinshaus, Hangar; nur Flugzeuge & Helis, nur Training.
-    flugplatz: { name: 'Modellflugplatz', pfad: 'img/strecken/flugplatz.json', szene: 'flugszene', baeume: 'osm', baumMax: 160, himmel: 'baeume', fern: 9500, nebel: 4.0, keineBoxMauer: true, ohneLinien: true, flugplatz: true } };
+    flugplatz: { name: 'Modellflugplatz', pfad: 'img/strecken/flugplatz.json', szene: 'flugszene', baeume: 'osm', baumMax: 3600, himmel: 'baeume', fern: 9500, nebel: 4.0, keineBoxMauer: true, ohneLinien: true, flugplatz: true } };
   // v1.6.23 BESTELLT: "Wenn ich auf virtuell geschaltet habe, moechte ich bei der Streckenwahl auch die Rollrennstrecken
   // auswaehlen koennen (Toernerring, Toernerring mit Bruecke; jeweils mit Fahrtrichtungsoption)."
   // Die Strecken-Kachel auf FAHREN blaettert im Modus Virtuell durch: gebaute Bahn, dann die freien Strecken, Infinite Rallye und Modellflugplatz.
@@ -8233,8 +8235,8 @@
   const VF_RAD_KARTENSCHATTEN = false;   // v1.5.19: Raeder ohne Schatten in der Schattenkarte (siehe unten)
   function vfModellSchatten(gl, SP, M, x, y, h, fe, lenkWinkel, raddreh, radModell, fs, nick, schM) {
     const d = M.d;
-    const s = VF_EINHEITEN_JE_M;
-    const lage = M.flugW || vfMal(vfLage(x, y, h), vfS(s, s, s));   // v1.7.132: RC Flugzeug
+    const s = (M && M.parkSk > 0) ? M.parkSk : VF_EINHEITEN_JE_M;
+    const lage = M.flugW || vfMal(vfLage(x, y, h), M.parkY ? vfKette(vfT(0, M.parkY, 0), vfS(s, s, s)) : vfS(s, s, s));   // v1.7.132 / v2.0.38: RC Flugzeug & geparkte Autos
     const g = fs || 1, fez = fe || { z: 0, th: 0, ph: 0 };
     const zSp = d.vorderachse - d.a, boden = (d.reifen.vorn.bodenfreiheit + d.reifen.hinten.bodenfreiheit) / 2;
     const aufbau = M.flugW ? lage : vfKette(lage, vfT(0, boden - fez.z * g + (fez.rad4 ? fez.flug : 0), zSp), vfT(0, d.schwerpunktHoehe, 0), vfRx((fez.th + (nick || 0)) * g * 0.55), vfRz(fez.ph * g),
@@ -8368,6 +8370,16 @@
       for (let i = 0; i < schListe.length; i++) {
         const npc = schListe[i].npc;
         vfModellSchatten(gl, SP, npc.modell, npc.x, npc.y, npc.h, npc.feder, npc.lenkWinkel, npc.raddreh, VF.radModell, VF_NPC_NEIGUNG, 0, VF.schM);
+      }
+    }
+    // v2.0.38: Geparkte Speed-Dreams-Autos auf dem Modellflugplatz-Parkplatz werfen ebenfalls Schatten.
+    if (VF.parkAutos && VF.tprog) {
+      const rPark2 = (VF_SCHATTEN_HALB + 48) * (VF_SCHATTEN_HALB + 48);
+      for (const pa of VF.parkAutos) {
+        if (!pa.modell) continue;
+        const dx = pa.x - VF.x, dy = pa.y - VF.y;
+        if (dx * dx + dy * dy > rPark2) continue;
+        vfModellSchatten(gl, SP, pa.modell, pa.x, pa.y, pa.h, null, pa.lenk || 0, 0, VF.radModell, 1, 0, VF.schM);
       }
     }
     // v1.8.136: die Mitspieler (Internet und WLAN) sind jetzt undurchsichtig und werfen Schatten wie die NPCs.
@@ -11962,6 +11974,17 @@
           !!(npc.motor && npc.motor.outputs && npc.motor.outputs.lights && npc.motor.outputs.lights.brake), VF_NPC_NEIGUNG, 0, auge, undefined, vfNpcBoxAnim(npc));
       }
     }
+    // v2.0.38: Echte Speed-Dreams-Strassenautos auf dem Modellflugplatz-Parkplatz (1:1-Massstab S_M = 8.5 u/m, Licht aus).
+    if (VF.parkAutos && VF.tprog) {
+      const fx = -blick[2], fz = -blick[10], fernMax = vfFern() + 120, fern2 = fernMax * fernMax;
+      for (const pa of VF.parkAutos) {
+        if (!pa.modell) continue;
+        const dx = pa.x - auge[0], dz = pa.y - auge[2];
+        if (dx * dx + dz * dz > fern2) continue;
+        if (dx * fx + dz * fz < -65) continue;
+        vfModellZeichnen(gl, pv, blick, pa.modell, VF.tprog, pa.x, pa.y, pa.h, null, pa.lenk || 0, 0, VF.radModell, 0, false, 1, 0, auge);
+      }
+    }
     vfUltraFxMalen(gl, pv, blick, auge);   // v1.7.26: Funken, Gischt, Glut
     // v1.5.84: der Geist als durchscheinende Kopie des gewaehlten Autos, nach allen undurchsichtigen Autos.
     if (geistModell) vfGeistMalen(gl, pv, blick, auge);
@@ -13742,7 +13765,7 @@
     const livreeId = (M.livree && M.livreeTex) ? (typeof M.livreeFest === 'string' ? M.livreeFest : vfLivree(M.meta.kennung)) : '';
     // v1.7.32 / v1.8.175 / v1.9.51 (Leistung): bei grossen Feldern (ab 5 NPCs) frueher auf die leichte LOD-Fassung wechseln.
     const entf = auge ? Math.hypot(auge[0] - x, auge[2] - y) : 0;
-    const lodAb = (VF.npcs && VF.npcs.length >= 5 && M !== VF.modell) ? VF_AUTO.L * 1.15 : VF_AUTO.L * 2.2;
+    const lodAb = (M && M.parkSk > 0) ? 520 : ((VF.npcs && VF.npcs.length >= 5 && M !== VF.modell) ? VF_AUTO.L * 1.15 : VF_AUTO.L * 2.2);
     const fern = spiegel || !!(auge && entf > lodAb);
     const istCockpit = !spiegel && !vfGeistA && !VF.umwPass && M === VF.modell
       && (vfKameraId() === 'cockpit' || !!(VF.vr && VF.vr.modus === 0));
@@ -13756,9 +13779,9 @@
     }
     const Q = (istCockpit ? M : ((haubeAnsicht && M.haubeLod && typeof M.haubeLod === 'object') ? M.haubeLod
       : ((fern && M.lod) ? M.lod : M)));
-    const s = VF_EINHEITEN_JE_M;   // aus PR 24 von gnen54: echte 1:50-Groesse
-    // v1.7.132: das RC Flugzeug bringt seine Weltmatrix mit (M.flugW, vfFlugModellMatrizen), ohne Federung.
-    const lage = M.flugW || vfMal(vfLage(x, y, h), vfS(s, s, s));
+    const s = (M && M.parkSk > 0) ? M.parkSk : VF_EINHEITEN_JE_M;   // aus PR 24 von gnen54: echte 1:50-Groesse (oder 1:1 Parkplatz-Massstab)
+    // v1.7.132 / v2.0.38: das RC Flugzeug bringt seine Weltmatrix mit (M.flugW); geparkte Speed-Dreams-Autos nutzen M.parkSk/M.parkY.
+    const lage = M.flugW || vfMal(vfLage(x, y, h), M.parkY ? vfKette(vfT(0, M.parkY, 0), vfS(s, s, s)) : vfS(s, s, s));
     const g = fs || 1, fez = fe || { z: 0, th: 0, ph: 0 };
     const zSp = d.vorderachse - d.a, boden = (d.reifen.vorn.bodenfreiheit + d.reifen.hinten.bodenfreiheit) / 2;
     // Aufbau: um den Schwerpunkt genickt und gerollt, eingefedert nach unten.
@@ -15450,8 +15473,12 @@
     VF.z = 0; VF.roll = 0; VF.pitch = 0; VF.rotor = 0; VF.flug = null; VF.hubTasten = {}; VF.flugAnim = vfFlugAnimNeu();   // Flugzustand
     VF.hubLuft = false; VF.hubLast = 0; VF.hubSpeed = 0;   // Copter: Bodenflag + Werte fuer den Rotor-Ton
     // Quality-Autoshader, sonst (oder wenn er nicht kompiliert) der von Performance; ohne beide bleibt der Kasten.
-    // v1.8.265: Im Mehrspieler brauchen auch Hubschrauber und Flugzeug VF.tprog + VF.radModell fuer die anderen Mitspieler.
+    // v1.8.265 / v2.0.38: Im Mehrspieler UND auf dem Modellflugplatz (geparkte Speed-Dreams-Autos auf dem Parkplatz)
+    // brauchen auch Hubschrauber, Drohnen und Flugzeuge VF.tprog + VF.radModell.
     const mpAktiv = !!((typeof im !== 'undefined' && im.an) || (typeof mp !== 'undefined' && mp.an) || opts.extern === 'rennen');
+    const flugPark = !!(VF.frei && VF.frei.flugplatz);
+    const brauchtAutoS = mpAktiv || flugPark;
+    VF.parkAutos = null;
     VF.tprog = null;
     if (VF.zuschauer) {
       if (VF.grafik) { try { VF.tprog = vfProgrammTex(gl, true); } catch (e) { VF.tprog = null; } }
@@ -15464,7 +15491,7 @@
       if (VF.grafik) { try { VF.tprog = vfProgrammTex(gl, true); } catch (e) { VF.tprog = null; } }
       if (!VF.tprog) { try { VF.tprog = vfProgrammTex(gl, false); } catch (e) { VF.tprog = null; } }
       if (VF.tprog) {
-        if (mpAktiv) vfRadModellBauen(gl).then((rad) => { if (VF.aktiv && VF.gl === gl) VF.radModell = rad; }, () => { if (VF.gl === gl) VF.radFehl = true; });
+        if (brauchtAutoS) vfRadModellBauen(gl).then((rad) => { if (VF.aktiv && VF.gl === gl) VF.radModell = rad; }, () => { if (VF.gl === gl) VF.radFehl = true; });
         const pfadFlug = vfModellPfad();
         vfModellDaten(pfadFlug).then((daten) => {
           if (!VF.aktiv || VF.gl !== gl) return;
@@ -15476,7 +15503,7 @@
       if (VF.grafik) { try { VF.tprog = vfProgrammTex(gl, true); } catch (e) { VF.tprog = null; } }
       if (!VF.tprog) { try { VF.tprog = vfProgrammTex(gl, false); } catch (e) { VF.tprog = null; } }
       if (VF.tprog) {
-        if (mpAktiv) vfRadModellBauen(gl).then((rad) => { if (VF.aktiv && VF.gl === gl) VF.radModell = rad; }, () => { if (VF.gl === gl) VF.radFehl = true; });
+        if (brauchtAutoS) vfRadModellBauen(gl).then((rad) => { if (VF.aktiv && VF.gl === gl) VF.radModell = rad; }, () => { if (VF.gl === gl) VF.radFehl = true; });
         const pfadHeli = vfModellPfad();
         vfModellDaten(pfadHeli).then((daten) => {
           if (!VF.aktiv || VF.gl !== gl) return;
@@ -15484,7 +15511,7 @@
           vfHeliModellMatrizen(VF.modell);
         }).catch(() => { if (VF.gl === gl) VF.modellFehl = true; });
       }
-    } else if (VF.hubschrauber && mpAktiv) {
+    } else if (VF.hubschrauber && brauchtAutoS) {
       if (VF.grafik) { try { VF.tprog = vfProgrammTex(gl, true); } catch (e) { VF.tprog = null; } }
       if (!VF.tprog) { try { VF.tprog = vfProgrammTex(gl, false); } catch (e) { VF.tprog = null; } }
       if (VF.tprog) {
@@ -15513,6 +15540,27 @@
             physEngine.config.downshiftRpm = Math.min(phR.rueckschaltRpm, 5300);
           }
         }).catch(() => { if (VF.gl === gl) VF.modellFehl = true; showHudToast(t('Auto-Modell nicht ladbar – es fährt der Kasten')); });
+      }
+    }
+    // v2.0.38: 5 echte Speed-Dreams-Strassenautos auf dem Modellflugplatz-Parkplatz asynchron laden.
+    if (flugPark && VF.tprog) {
+      VF.parkAutos = [
+        { auto: 'spirit300',  x: -192, y: -409, h:    2, lenk: -0.08, modell: null },
+        { auto: 'boxer96',    x:  -96, y: -410, h:   -3, lenk:  0.06, modell: null },
+        { auto: 'cavallo360', x:    0, y: -408, h:  177, lenk:  0.04, modell: null },
+        { auto: 'nsx',        x:   96, y: -409, h:    4, lenk: -0.07, modell: null },
+        { auto: 'lynx220',    x:  192, y: -406, h: -177, lenk:  0.05, modell: null },
+      ];
+      for (const pa of VF.parkAutos) {
+        const pfadP = vfModellPfad(pa.auto);
+        vfModellDaten(pfadP).then((daten) => {
+          if (!VF.aktiv || VF.gl !== gl) return;
+          const m = vfModellBauen(gl, daten, pfadP);
+          m.livreeFest = '';
+          m.parkSk = 8.5;
+          m.parkY = 0.04;
+          pa.modell = m;
+        }).catch(() => {});
       }
     }
     // Start eine halbe Kachel vor Start/Ziel, in Fahrtrichtung (oben berechnet, auch fuer die Gegenrichtung).
@@ -16859,7 +16907,7 @@
     }
     for (const e of [physEngine, physEngine2]) { if (e && e.state) { e.state.anzGang = undefined; e.state.anzRpmFrac = undefined; } }   // v1.8.12
     VF.laedt = false;
-    VF.npcs = null; VF.npcBogen = null; VF.npcRunde = 0;
+    VF.npcs = null; VF.npcBogen = null; VF.npcRunde = 0; VF.parkAutos = null;
     try { vfCockpitSpiegelWeg(VF.gl); } catch (e) { /* egal */ }
     try { if (typeof vfCockpitInstrWeg === 'function') vfCockpitInstrWeg(VF.gl); } catch (e) { /* egal */ }
     VF.ckSpiegelKaputt = false;

@@ -137,7 +137,7 @@
   function vfU3RingBauen(gl, N, klein) {
     const garten = !!(VF.flaeche && VF.flaeche.terr), berg = !!VF.gel, flug = !!(VF.frei && VF.frei.flugplatz);
     const W = Math.min(klein ? 4096 : 8192, gl.getParameter(gl.MAX_TEXTURE_SIZE)), H = (garten || berg || flug) ? 512 : 256;
-    const E0 = berg ? -4.5 : (flug ? -1.6 : VF_U3_RING.e0), E1 = garten ? VF_U3_RING.garten1 : (flug ? 11.5 : VF_U3_RING.e1), A = VF_U3_NATUR.arten, rnd = vfZufall(garten ? 2207 : flug ? 3207 : 1207), a = [];
+    const E0 = berg ? -4.5 : (flug ? -2.4 : VF_U3_RING.e0), E1 = garten ? VF_U3_RING.garten1 : (flug ? 7.6 : VF_U3_RING.e1), A = VF_U3_NATUR.arten, rnd = vfZufall(garten ? 2207 : flug ? 3207 : 1207), a = [];
     const X = (g) => g / 180, Y = (e) => (e - E0) / (E1 - E0) * 2 - 1, code = (D) => Math.sqrt(D / 9000);
     // Rechteck mit linkem/rechtem Winkel, unten/oben; Bild u0..u1 (u0 beim groesseren Winkel: im Blick links), an der Naht doppelt.
     const rechteck = (g0, g1, un, ob, u0, v0, u1, v1, D, hell, typ) => {
@@ -154,21 +154,21 @@
       rechteck(g - br, g + br, b0 - 0.05 - 0.012 * ob, b0 + ob, (q[0] + 0.5) / 4096, (q[1] + 0.5) / 2048, (q[0] + M.w - 0.5) / 4096, (q[1] + M.h - 0.5) / 2048, D, hell, 0);
     };
     // Huegel in der Ferne: auf echten Bergstrecken (Nordschleife) mehrschichtige bewaldete Eifel-Hoehenzuege bis E0 = -4.5 Grad;
-    // auf dem Modellflugplatz sanfte bewaldete Mittelgebirgskuppen im 1:1-Landschaftsmassstab (S_M = 8.5 u/m).
+    // auf dem Modellflugplatz weite, sanft im Dunst gestaffelte Mittelgebirgskuppen am fernen Horizont (kein uebergrosser Nah-Baumwall).
     const huegel = garten ? [] : (berg
       ? [[5200, 1.5, 2.8], [3600, 0.85, 2.1], [2400, 0.15, 1.45], [1650, -0.55, 1.0]]
       : flug
-        ? [[6800, 1.6, 2.7], [4800, 0.9, 2.0], [3200, 0.15, 1.35]]
+        ? [[8600, 0.55, 1.65], [7100, 0.20, 1.15], [5600, -0.15, 0.70]]
         : [[8600, 1.0, 2.5], [6400, 0.7, 1.9], [4700, 0.35, 1.35]]);
     const bergKamm = [];
-    huegel.forEach(([D, grund, hub], j) => { const w = vfU3Wellen(rnd, 9, 1 + j); bergKamm.push(w); for (let g = -180; g < 180; g += 0.5) { const ob = grund + hub * w(g + 0.25); rechteck(g, g + 0.502, E0, ob, g + 0.5, 0, g, ob - E0, D, (berg ? 0.52 : flug ? 0.84 : 0.85) + 0.22 * w(g * 3), 1); } });
+    huegel.forEach(([D, grund, hub], j) => { const w = vfU3Wellen(rnd, 9, 1 + j); bergKamm.push(w); for (let g = -180; g < 180; g += 0.5) { const ob = grund + hub * w(g + 0.25); rechteck(g, g + 0.502, E0, ob, g + 0.5, 0, g, ob - E0, D, (berg ? 0.52 : flug ? 0.74 : 0.85) + 0.22 * w(g * 3), 1); } });
     // Waldstreifen, hinten dicht, vorn mit Luecken. Arten in Gruppen (Nadelwald, Laubwald).
     const nadel = vfU3Wellen(rnd, 7, 2), streifen = garten
       ? [[7000, 900, 1.0, 1, 0.36], [5200, 950, 0.9, 2, 0.45], [4100, 1000, 0.66, 2, 0.62]]
       : berg
         ? [[3400, 56, 1.0, 2, 0.26], [2500, 52, 0.96, 3, 0.30], [1850, 48, 0.86, 3, 0.34]]
         : flug
-          ? [[3600, 165, 1.0, 2, 0.28], [2800, 155, 0.92, 3, 0.32], [2150, 145, 0.78, 3, 0.36]]
+          ? [[7400, 58, 0.90, 2, 0.38], [6000, 48, 0.76, 2, 0.42]]
           : [[3300, 46, 1.0, 2, 0.30], [2450, 44, 0.80, 3, 0.34], [1750, 42, 0.56, 3, 0.40], [1250, 40, 0.34, 3, 0.48]];
     streifen.forEach(([D0, H0, voll, reihen, eng], j) => {
       const da = vfU3Wellen(rnd, 8, 2 + j);
@@ -178,7 +178,7 @@
         for (let g = -180; g < 180; g += schritt * (0.6 + 0.8 * rnd())) {
           if (da(g) > voll * 1.15) continue;
           const n = nadel(g + j * 9) + (rnd() - 0.5) * 0.5, art = n > (berg ? 0.48 : flug ? 0.58 : 0.62) ? (rnd() < 0.55 ? 3 : rnd() < 0.6 ? 4 : 5) : (rnd() < 0.46 ? 0 : rnd() < 0.82 ? 1 : 2);
-          const bE = berg && kammW ? (-0.75 + 1.15 * kammW(g) - j * 0.25) : (flug && kammW ? (-0.35 + 0.65 * kammW(g) - j * 0.14) : 0);
+          const bE = berg && kammW ? (-0.75 + 1.15 * kammW(g) - j * 0.25) : (flug && kammW ? (-0.30 + 0.55 * kammW(g) - j * 0.14) : 0);
           baum(g, D * (0.985 + 0.03 * rnd()), H0 * (0.72 + 0.5 * rnd()) * (art >= 3 ? 1.12 : 1), art, 0.76 + 0.32 * rnd(), bE);
         }
       }
@@ -205,7 +205,7 @@
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(fb); gl.deleteBuffer(b); gl.deleteProgram(P.p);
     if (!war[2]) gl.disable(gl.BLEND); if (war[0]) gl.enable(gl.DEPTH_TEST); if (war[1]) gl.enable(gl.CULL_FACE);
     vfU3Fertig(gl, t, 1); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    return { tex: t, e0: E0, e1: E1, garten };
+    return { tex: t, e0: E0, e1: E1, garten, flug };
   }
 
   // ---- Himmel ----
@@ -215,27 +215,46 @@
     const hol = (t, uv, l) => lod ? 'texture2DLodEXT(' + t + ', ' + uv + ', ' + l + ')' : 'texture2D(' + t + ', ' + uv + ')';
     return vfU3Prog(gl, backen ? 'attribute vec3 p; uniform vec2 eb; varying vec2 vq; void main(){ gl_Position = vec4(p.xy, 0.0, 1.0); vq = vec2(p.x * 3.14159265, mix(eb.x, eb.y, p.y * 0.5 + 0.5)); }'
       : 'attribute vec3 p; uniform vec3 right; uniform vec3 up; uniform vec3 fwd; uniform vec2 halb; uniform float ez; varying vec3 vdir; void main(){ gl_Position = vec4(p.xy, ez, 1.0); vdir = fwd + right * (p.x * halb.x) + up * (p.y * halb.y); }',
-      (backen ? 'varying vec2 vq;' : 'varying vec3 vdir;') + vfU3Glsl(gl) + (vfGl2UboAktiv(gl) ? '' : 'uniform vec3 zenF; ') + 'uniform sampler2D wolk; uniform sampler2D wolkB; uniform sampler2D ring; uniform vec4 an; uniform vec2 ringE; uniform vec2 lodK; uniform float nachtK; uniform float umwelt; uniform vec3 unten;'
+      (backen ? 'varying vec2 vq;' : 'varying vec3 vdir;') + vfU3Glsl(gl) + (vfGl2UboAktiv(gl) ? '' : 'uniform vec3 zenF; ') + 'uniform sampler2D wolk; uniform sampler2D wolkB; uniform sampler2D ring; uniform vec4 an; uniform vec4 ringE; uniform vec2 lodK; uniform float nachtK; uniform float umwelt; uniform vec3 unten;'
       + 'float hz1(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }'
       // Wolkenbild: Sonnenanteil, Durchsicht, Himmelsanteil; zum Horizont im Dunst.
       + 'vec3 wolken(vec3 c, vec4 k, float hz, float hb){ return c * k.g + mix(k.r * k.r * 2.8125 * sonF + k.b * hb * himF, horF * 0.98 * (1.0 - k.g), hz); }'
-      + 'void main(){ vec3 d = ' + (backen ? 'vec3(sin(vq.x) * cos(vq.y), sin(vq.y), cos(vq.x) * cos(vq.y))' : 'normalize(vdir)') + '; float y = max(d.y, 0.0), g = max(dot(d, SONNE), 0.0); vec2 hd = d.xz * inversesqrt(dot(d.xz, d.xz) + 1e-5); float s = max(dot(hd, vec2(0.8137, 0.5812)), 0.0);'
+      + 'void main(){ vec3 d = ' + (backen ? 'vec3(sin(vq.x) * cos(vq.y), sin(vq.y), cos(vq.x) * cos(vq.y))' : 'normalize(vdir)') + '; float dipR = ringE.w * 0.0174533, yH = max(d.y + dipR * smoothstep(0.45, 0.0, max(d.y, 0.0)), 0.0), y = yH, g = max(dot(d, SONNE), 0.0); vec2 hd = d.xz * inversesqrt(dot(d.xz, d.xz) + 1e-5); float s = max(dot(hd, vec2(0.8137, 0.5812)), 0.0);'
       + ' float f = 0.82 * exp(-5.2 * y) + 0.18 * exp(-26.0 * y); vec3 c = mix(zenF, horF, f) * mix(1.0, 0.86 + 0.30 * g * g, smoothstep(0.0, 0.3, y)); c = mix(c, dunF, s * s * 0.8 * exp(-9.0 * y));'
       + ' c += dunF * (0.28 * pow(g, 32.0) + 1.5 * pow(g, 350.0)) * (1.0 - an.y); if (umwelt < 0.5) c += sonF * 30.0 * smoothstep(0.999984, 0.999992, g) * (1.0 - an.y);'
       // Sterne: ein runder Punkt in wenigen Zellen eines Gitters am Himmel.
       + ' if (nachtK > 0.0 && d.y > 0.02) { vec2 q = d.xz / (d.y + 0.25) * 170.0; float r = hz1(floor(q)); c += vec3(0.75, 0.83, 1.0) * (step(0.993, r) * smoothstep(0.42, 0.05, length(fract(q) - 0.5)) * smoothstep(0.02, 0.25, d.y) * nachtK * (0.05 + 0.40 * pow(fract(r * 977.0), 3.0))); }'
-      + ' float u = atan(d.x, d.z) * 0.15915494; if (d.y > 0.0) { vec2 q = vec2(u, 1.0 - sqrt(asin(min(y, 1.0)) * 0.63661977)); float hz = (1.0 - exp(-0.075 / max(y, 0.004))) * 0.85; vec3 b = c;'
+      + ' float u = atan(d.x, d.z) * 0.15915494; if (y > 0.0) { vec2 q = vec2(u, 1.0 - sqrt(asin(min(y, 1.0)) * 0.63661977)); float hz = (1.0 - exp(-0.075 / max(y, 0.004))) * 0.85; vec3 b = c;'
       + '  if (an.x > 0.5) c = wolken(b, ' + hol('wolk', 'q', 'lodK.x') + ', hz, 1.15); if (an.y > 0.0) c = mix(c, wolken(b, ' + hol('wolkB', 'q', 'max(lodK.x - 1.0, 0.0)') + ', hz, 3.6), an.y); }'
-      + ' float e = (asin(clamp(d.y, -1.0, 1.0)) * 57.29578 - ringE.x) * ringE.y; if (an.z > 0.5 && e < 0.998) { vec4 r = ' + hol('ring', 'vec2(u + 0.5, max(e, 0.004))', 'lodK.y') + '; if (r.a > 0.004) { r.rgb /= r.a;'
-      + '  vec3 w = ' + n3(VF_U3_NATUR.laub) + ' * vec3(1.02, 1.02, 1.1) * (sonF * (r.r * r.r * 1.35) + himF * (0.08 + 1.4 * r.g * r.g)); c = mix(c, dunst(w, d, r.b * r.b * 9000.0), r.a); } }'
+      // v2.0.41: Waldrand-Ring ohne vertikales Verschmieren unterhalb E0 (nahtloser Uebergang in fernen Erddunst erdHz) und mit Hoehenflug-Horizontabsenkung (ringE.w).
+      + ' float deg = asin(clamp(d.y, -1.0, 1.0)) * 57.29578, e = (deg + ringE.w - ringE.x) * ringE.y;'
+      + ' bool istFlug = ringE.z > 15000.0;'
+      + ' vec3 erdHz = dunst(' + n3(VF_U3_NATUR.laub) + ' * (sonF * 0.34 + himF * 0.54), d, 54000.0);'
+      + ' if (istFlug) c = mix(c, erdHz, smoothstep(0.15, -0.35, deg + ringE.w));'
+      + ' float bFade = istFlug ? smoothstep(0.02, 0.22, e) : smoothstep(-0.06, 0.02, e);'
+      + ' if (an.z > 0.5 && bFade > 0.002 && e < 0.998) { vec4 r = ' + hol('ring', 'vec2(u + 0.5, clamp(e, 0.004, 0.996))', 'lodK.y') + '; if (r.a > 0.004) { r.rgb /= r.a;'
+      + '  vec3 w = ' + n3(VF_U3_NATUR.laub) + ' * vec3(1.02, 1.02, 1.1) * (sonF * (r.r * r.r * 1.35) + himF * (0.08 + 1.4 * r.g * r.g));'
+      + '  vec3 rc = dunst(w, d, r.b * r.b * ringE.z); if (istFlug) rc = mix(erdHz, rc, smoothstep(0.02, 0.28, e));'
+      + '  c = mix(c, rc, r.a * bFade); } }'
       + ' if (umwelt > 0.5 && d.y < 0.0) c = mix(c, unten, smoothstep(0.0, 0.06, -d.y));'
       + ' gl_FragColor = vec4(raus(c), 1.0); }', lod ? '#extension GL_EXT_shader_texture_lod : enable' + NL : '');
   }
+  // Horizontabsenkung beim Hoehenflug auf dem Modellflugplatz (Radiant): exakt passend zur Bodenkante bei vfFern().
+  function vfU3HorizontDipRad() {
+    if (!(VF.frei && VF.frei.flugplatz && VF.augeJetzt)) return 0;
+    const h = Math.max(0, (VF.augeJetzt[1] || 0) - 10);
+    if (h <= 0) return 0;
+    return Math.min(8.0 * Math.PI / 180, Math.atan2(h, vfFern()));
+  }
   // Licht, Wolken, Waldrand und Stufen des Himmelsprogramms (Texturen 0 bis 2).
-  function vfU3HimmelSetzen(gl, N, u, umwelt) {
+  function vfU3HimmelSetzen(gl, N, u, umwelt, backen) {
     const L = vfU3LichtSetzen(gl, u), tz = vfTz(), ringDa = vfU3RingDa(N), bed = N.wolkenB ? Math.min(1, L.k * 1.2) : 0;
     gl.uniform4f(u.an, N.wolken ? 1 : 0, bed, ringDa ? 1 : 0, 0);
-    if (u.ringE) gl.uniform2f(u.ringE, N.ring ? N.ring.e0 : 0, N.ring ? 1 / (N.ring.e1 - N.ring.e0) : 1);
+    if (u.ringE) {
+      const flug = !!(N.ring && N.ring.flug);
+      const dipDeg = (!umwelt && !backen && flug) ? vfU3HorizontDipRad() * 57.29578 : 0;
+      gl.uniform4f(u.ringE, N.ring ? N.ring.e0 : 0, N.ring ? 1 / (N.ring.e1 - N.ring.e0) : 1, flug ? 62000 : 9000, dipDeg);
+    }
     if (u.lodK) gl.uniform2f(u.lodK, umwelt ? 2 : 0, umwelt ? 3 : 0);
     if (u.nachtK) gl.uniform1f(u.nachtK, (tz.nacht || 0) * (1 - L.k));
     if (u.umwelt) gl.uniform1f(u.umwelt, umwelt ? 1 : 0);

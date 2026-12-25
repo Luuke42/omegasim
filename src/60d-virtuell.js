@@ -410,7 +410,9 @@
     // Dunst steigt zum Fuss nur noch um VF_HIMMEL_RING_FUSS statt 0,7: die Baeume stehen gruen auf dem Boden. Nur Carrera-Bahnen
     // (echte Strecken behalten ihren Ring). Kein Zusatzaufwand: ein Uniform, gleicher Zeichenaufruf.
     const ring = VF.himmelRaum && !(VF.frei && VF.frei.himmel);
+    const flugRing = !!(VF.frei && VF.frei.flugplatz);
     if (ring) gl.uniform3f(H.u.mass, VF_HIMMEL_RING_R, VF_HIMMEL_RING_R / VF_HIMMEL_BAUM_R, -VF_HIMMEL_RING_SENK);
+    else if (flugRing) gl.uniform3f(H.u.mass, 16000, 1.8, -110);
     else gl.uniform3f(H.u.mass, VF_HIMMEL_BAUM_R, 1, 0);
     gl.uniform1f(H.u.fuss, ring ? VF_HIMMEL_RING_FUSS : 0.7);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, H.tx); gl.uniform1i(H.u.tx, 0);
@@ -1305,7 +1307,14 @@
     return vfDrinnen() ? '(clamp((vd - 600.0) / 2600.0, 0.0, 1.0) * 0.55)' : 'clamp((vd - 250.0) / 900.0, 0.0, 1.0)';
   }
   // Ferne Ebene der Kamera: 1300 Einheiten, grosse freie Strecken bringen ihre eigene mit (VF_FREIE.fern).
-  function vfFern() { return (typeof VF !== 'undefined' && VF && VF.frei && VF.frei.fern > 1300) ? VF.frei.fern : ((typeof VF !== 'undefined' && VF && VF.himmelRaum) ? VF_HIMMEL_FERN : 1300); }
+  // v2.0.41: Auf dem Modellflugplatz waechst die Sichtweite dynamisch mit der Flughoehe, damit der Boden bis zum Horizont durchlaeuft.
+  function vfFern() {
+    if (typeof VF !== 'undefined' && VF && VF.frei && VF.frei.flugplatz) {
+      const h = Math.max(0, (VF.augeJetzt && VF.augeJetzt[1]) || VF.z || 0);
+      return Math.min(44000, Math.max(VF.frei.fern || 32000, 30000 + h * 10));
+    }
+    return (typeof VF !== 'undefined' && VF && VF.frei && VF.frei.fern > 1300) ? VF.frei.fern : ((typeof VF !== 'undefined' && VF && VF.himmelRaum) ? VF_HIMMEL_FERN : 1300);
+  }
   // v1.7.140: Shaderquelle ohne Nebel (AR): der aktuelle Nebelterm und der alte Draussen-Term werden zu 0.0.
   function vfOhneNebel(src, nebel) {
     return String(src).split(nebel || vfNebelF()).join('0.0').replace(/clamp\(\(vd - 250\.0\) \/ 900\.0, 0\.0, 1\.0\)/g, '0.0');
@@ -2180,9 +2189,9 @@
         for (let x = x0 - ver; x < x1; x += L) { vfBodenStueck(a, T, rnd, [x, z], [1, 0], L, [0, 1], B, y); stuecke++; }
       }
     }
-    // Weite Flaeche ausserhalb der Dielen: vier Streifen bis VF_BODEN_WEIT, Farbe = Mittelwert ueber
+    // Weite Flaeche ausserhalb der Dielen: vier Streifen bis VF_BODEN_WEIT (Flugplatz 36000 fuer Hoehenflug), Farbe = Mittelwert ueber
     // das Texel (0,0) (konstante Koordinate = immer genau dieses Texel, Alpha dort = mittlerer Glanz).
-    const F = VF_BODEN_WEIT, uv = [0.5 / T.w, 0.5 / T.h], c = T.ferne.map((x) => x * VF_BODEN_HELL);
+    const F = istFlug ? 36000 : VF_BODEN_WEIT, uv = [0.5 / T.w, 0.5 / T.h], c = T.ferne.map((x) => x * VF_BODEN_HELL);
     const streifen = (xa, za, xb, zb) => vfViereck(a, [xa, y, za, uv[0], uv[1]], [xb, y, za, uv[0], uv[1]], [xb, y, zb, uv[0], uv[1]], [xa, y, zb, uv[0], uv[1]], c);
     const xa = x0 - L, xb = x1 + L, za = z0 - L, zb = z1 + L;
     streifen(xa - F, za - F, xb + F, za); streifen(xa - F, zb, xb + F, zb + F);
@@ -4105,7 +4114,7 @@
     // Nuerburgring Nordschleife (20,7 km, ~283 m Hoehenunterschied, Karussell & Mini-Karussell Steilkurven) aus OSM Relation 38566 & EU-DEM 25 m.
     nordschleife: { name: 'Nürburgring Nordschleife (WIP)', pfad: 'img/strecken/nordschleife.json', szene: 'nordszene', baeume: 'osm', baumMax: 24000, himmel: 'baeume', fern: 9500, nebel: 3.0, massstab: 1.845 },
     // Modellflugplatz: Blender-Szenerie mit Asphaltbahn 09/27, Helipad, Windsack, Vereinshaus, Hangar; nur Flugzeuge & Helis, nur Training.
-    flugplatz: { name: 'Modellflugplatz', pfad: 'img/strecken/flugplatz.json', szene: 'flugszene', baeume: 'osm', baumMax: 3600, himmel: 'baeume', fern: 9500, nebel: 4.0, keineBoxMauer: true, ohneLinien: true, flugplatz: true } };
+    flugplatz: { name: 'Modellflugplatz', pfad: 'img/strecken/flugplatz.json', szene: 'flugszene', baeume: 'osm', baumMax: 3600, himmel: 'baeume', fern: 32000, nebel: 4.0, keineBoxMauer: true, ohneLinien: true, flugplatz: true } };
   // v1.6.23 BESTELLT: "Wenn ich auf virtuell geschaltet habe, moechte ich bei der Streckenwahl auch die Rollrennstrecken
   // auswaehlen koennen (Toernerring, Toernerring mit Bruecke; jeweils mit Fahrtrichtungsoption)."
   // Die Strecken-Kachel auf FAHREN blaettert im Modus Virtuell durch: gebaute Bahn, dann die freien Strecken, Infinite Rallye und Modellflugplatz.

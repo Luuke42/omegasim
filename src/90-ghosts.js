@@ -1560,7 +1560,11 @@
     const bremsEin = !!(lightBits & LIGHT_BRAKE) && (!lb || !(lb[2] & LIGHT_BRAKE));
     const istEngCode = (c) => c === TILE_TYPE.HAIRPIN || c === TILE_TYPE.HAIRPIN_LEFT || c === CODE_ENGE;
     const haarnadelBlick = !modusGleich && !!modeBytes && (istEngCode(m16) || istEngCode(m17) || istEngCode(m18));
-    const dringend = !!(halt || scharfRunter || bremsEin || haarnadelBlick);
+    // v2.0.51: Bei Boxengassen-Einfahrt Lenksprung nach rechts (+1.0) & Vortrieb auf 0x0E sofort senden.
+    const boxEinfahrtDringend = !!(g && g.pit && g.pit.ort === 'boxengasse' && g.pit.phase === 'box_einfahrt'
+      && (!lb || Math.abs(lb[0] - steer) >= 0.2
+          || (car.tileCode === CODE_BOX_EIN && Math.abs(lb[1] - throttle) >= 0.05)));
+    const dringend = !!(halt || scharfRunter || bremsEin || haarnadelBlick || boxEinfahrtDringend);
     if (car.writeInFlight && jetzt - (car.writeSeit || 0) < FUNK_HAENGT_MS) {
       // BESTELLT: Latenz (Stabilitaet und geringe Latenz auf 100-EUR-Handys, 2 Spieler + 2 NPCs).
       // Korrektur nach 1.2.66: 1.2.50 liess Einpark-/Haltefolgen (randHalt) und den Zieleinlauf
@@ -5647,10 +5651,13 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   // das Ziehen an den Rand beginnt ein Teil vor dem Boxenplatz (Phase 'rand' mit p.vorlauf, gehalten wird erst am Platz).
   const PIT_RAND_ORT = 1.0;
   function pitRandQuer(p) { return p && (p.ort === 'rand' || p.ort === 'boxengasse') ? PIT_RAND_ORT : PIT_RAND; }
-  // v2.0.43: Carrera Hybrid Boxengasse (0x0e Einfahrt -> 0x0f Bucht): Einschwingzeit in 0x0f,
-  // Stillstandserkennung auf 0x0e und Rueckfall ohne physische Codes (Simulation/Pruefstand).
-  const PIT_BOX_BAY_SETTLE_MS = 220;
-  const PIT_BOX_EIN_HOLD_MS = 1200;
+  // v2.0.43 / v2.0.51: Carrera Hybrid Boxengasse (0x0e Einfahrt -> 0x0f Bucht):
+  // Einschwingzeit in 0x0f (genug Weg, um vollstaendig in die verbreiterte Bucht einzufahren),
+  // Timeout auf 0x0e (auf 0x0e wird NIEMALS gehalten - sonst steht der NPC am rechten Rand der Hauptspur),
+  // Entprellung beim Verlassen von 0x0e ohne 0x0f und Sim-Fallback.
+  const PIT_BOX_BAY_SETTLE_MS = 650;
+  const PIT_BOX_EIN_TIMEOUT_MS = 4500;
+  const PIT_BOX_VERLASSEN_MS = 180;
   const PIT_BOX_FALLBACK_MS = 1400;
   const PIT_BOX_EXIT_NPC_MS = 2200;
   // v1.7.124 BESTELLT: "am rand pitstop bei npcs im echten fahren: abrupter bremsen, vorher langsamer, am anfang des
@@ -6013,8 +6020,11 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     const amPlatz = car.ghost.tileIndex === pitKachelFuer(p.platz);
     if (!amPlatz && pitVorbeiNoetig(car)) return PIT_VORBEI;
     if (p.phase === 'raus') {
+      // v2.0.51: Aus der Carrera-Hybrid-Bucht gerade/mittig (0) auf die Hauptspur zurueckfuehren,
+      // statt mit +0,5 gegen die sich schliessende rechte Boxenwand zu druecken.
+      if (p.ort === 'boxengasse') return 0;
       const f = Math.max(0, 1 - (rennZeitJetzt() - p.at) / PIT_RAUS_MS);
-      return (p.ort === 'boxengasse' ? 0.5 : pitRandQuer(p)) * f;
+      return pitRandQuer(p) * f;
     }
     if (p.phase === 'stand' && p.ort === 'boxengasse') return 0;
     return pitRandQuer(p);
@@ -6034,11 +6044,13 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     }
     const p = car.ghost && car.ghost.pit;
     if (!p) return null;
-    // Carrera Hybrid Boxengasse: vor und in der Einfahrt kontrolliert langsam rollen (oberhalb Leseschwelle).
+    // v2.0.51: Carrera Hybrid Boxengasse: vor der Einfahrt ruhig auf Formationstempo (0,42) abbremsen,
+    // auf 0x0E (Einfahrt) mit stetigem Vortrieb (0,48, ohne Abbremsen!) und vollem Rechtseinschlag
+    // sicher ueber die gestrichelte Linie in die Bucht (0x0F) ziehen; erst auf 0x0F sanft hineinrollen.
     if (p.phase === 'box_einfahrt') {
-      return p.boxGesehen
-        ? Math.max(GHOST_READ_MIN, formationPace() * 0.72)
-        : pitRandTempo();
+      if (car.tileCode === CODE_BOX_BUCHT) return Math.max(GHOST_READ_MIN, formationPace() * 0.85);
+      if (p.boxGesehen || car.tileCode === CODE_BOX_EIN) return Math.max(formationPace() * 1.15, 0.48);
+      return formationPace();
     }
     // 'rand' faehrt weiter - das ist der Sinn der Phase: eine Sekunde am Rand ROLLEN,
     // damit die Querbewegung ueberhaupt stattfinden kann.
@@ -6111,7 +6123,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     // Dauer nicht von einer Phase vorgegeben wird, sondern das Auto einfach wieder ins
     // Feld faehrt.
     const seit = now - (p.at || 0);
-    const dauernd = p.phase === 'rand' || p.phase === 'box_einfahrt' || p.phase === 'halt' || p.phase === 'stand';
+    // v2.0.51: Waehrend box_einfahrt Scheinwerfer ruhig an lassen (gleiches Byte 14 wie Spieler-Mitlenken);
+    // Blinken laeuft im Halt, Stand und beim Herausfahren.
+    const dauernd = p.phase === 'rand' || p.phase === 'halt' || p.phase === 'stand';
     g.pitBlink = dauernd ? pitBlinkMuster(seit)
                          : !!(p.phase === 'raus' && pitBlinkDunkel(seit));
   }
@@ -6612,7 +6626,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (ort === 'boxengasse' && (g.tileIndex === pk || g.tileIndex === vorPk || g.tileIndex === vorPk2 || (typeof isBoxCode === 'function' && isBoxCode(car.tileCode)))) {
         p.ort = 'boxengasse'; p.phase = 'box_einfahrt'; p.at = now;
         p.boxGesehen = typeof isBoxCode === 'function' && isBoxCode(car.tileCode);
-        p.boxBayAt = (car.tileCode === CODE_BOX_BUCHT) ? now : 0;
+        p.boxBayAt = (car.tileCode === CODE_BOX_BUCHT || car.tileCode === CODE_PIT) ? now : 0;
+        p.boxEinSeit = (car.tileCode === CODE_BOX_EIN) ? now : 0;
+        p.boxVerlassenSeit = 0;
         p.boxCodeSeit = now;
         p.boxZaehler = car.tileCount;
         p.pkSeit = g.tileIndex === pk ? now : 0;
@@ -6644,16 +6660,37 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       }
       if (boxCode) {
         p.boxGesehen = true;
-        if (code === CODE_BOX_BUCHT) {
+        p.boxVerlassenSeit = 0;
+        if (code === CODE_BOX_BUCHT || code === CODE_PIT) {
+          // Erst in der echten Boxenbucht (0x0F) sauber hineinrollen und dann exakt die Standzeit halten.
           if (!p.boxBayAt) p.boxBayAt = now;
           if (now - p.boxBayAt >= PIT_BOX_BAY_SETTLE_MS) {
             npcBoxStehen(car);
             return true;
           }
-        } else if (now - (p.boxCodeSeit || now) >= PIT_BOX_EIN_HOLD_MS) {
-          // Auto ist bereits in 0x0e (Einfahrt) zum Stehen gekommen -> Standzeit jetzt exakt zaehlen.
-          npcBoxStehen(car);
-          return true;
+        } else {
+          // v2.0.51: 0x0E ist Einfahrt / normale Streckenbreite! Ein echtes Auto darf auf 0x0E NIEMALS
+          // stehen bleiben (sonst pittet es am rechten Rand der normalen Spur). Mit Vortrieb und vollem
+          // Rechtseinschlag weiter in die 0x0F-Bucht fahren; bleibt es zu lange ohne 0x0F, sauber abbrechen.
+          if (!p.boxEinSeit) p.boxEinSeit = now;
+          if (!car.sim && now - p.boxEinSeit >= PIT_BOX_EIN_TIMEOUT_MS) {
+            log(garageLabel(car) + ': Boxenbucht (0x0F) auf 0x0E nicht erreicht - naechster Versuch in der naechsten Runde.', 'info');
+            g.pit = null;
+            pitPlatzRaeumen(car);
+            return false;
+          }
+        }
+        return true;
+      }
+      // v2.0.51: Nach 0x0E direkt wieder Nicht-Box-Code (z. B. 0x02/0x01) ohne 0x0F-Bucht ->
+      // Auto blieb auf der Hauptspur und hat die Boxenbucht verfehlt -> sauber abbrechen statt stecken zu bleiben.
+      if (p.boxGesehen && !car.sim && code !== TILE_OFFTRACK && code !== 0xff) {
+        if (!p.boxVerlassenSeit) p.boxVerlassenSeit = now;
+        if (now - p.boxVerlassenSeit >= PIT_BOX_VERLASSEN_MS) {
+          log(garageLabel(car) + ': Boxenbucht (0x0F) verfehlt (nur 0x0E gesehen) - naechster Versuch in der naechsten Runde.', 'info');
+          g.pit = null;
+          pitPlatzRaeumen(car);
+          return false;
         }
         return true;
       }
@@ -6681,7 +6718,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       const vorPk1 = nT2 > 1 ? (pk - 1 + nT2) % nT2 : pk;
       const vorPk2b = (nT2 >= 4 && tileTightness(currentTrackTiles[(pk - 2 + nT2) % nT2] && currentTrackTiles[(pk - 2 + nT2) % nT2].type) < 2)
         ? (pk - 2 + nT2) % nT2 : vorPk1;
-      if (g.tileIndex !== vorPk1 && g.tileIndex !== vorPk2b && !p.boxGesehen && now - p.at > 400) {
+      if (g.tileIndex !== vorPk1 && g.tileIndex !== vorPk2b && now - p.at > 400) {
         log(garageLabel(car) + ': Boxengasse verpasst - naechster Versuch in der naechsten Runde.', 'info');
         g.pit = null;
         pitPlatzRaeumen(car);
@@ -11578,12 +11615,18 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       const reifenNot = !reifenPassen(car);
       // v1.8.105: Tank und Reifen (90a-npc-verbrauch.js). Mit Verbrauch gilt das Rundenband nur, wenn es selbst
       // verstellt ist (npcBandGilt); der Verbrauchsgrund ('sprit', 'verschleiss') wird wie der Reifengrund mitgefuehrt.
-      const vorBox = pk0 >= 0 && g.tileIndex !== null && (g.tileIndex + 1) % currentTrackTiles.length === pk0;
+      // v2.0.51: Bei physischer Carrera Hybrid Boxengasse schon 2 Teile vorher ansetzen (ausser vor/in einer Haarnadel),
+      // damit der NPC bereits ruhig auf der rechten Seite ankommt, statt erst direkt vor 0x0E voll abzubremsen.
+      const nTr = currentTrackTiles.length;
+      const boxZweiVor = npcBoxengasseAktiv() && nTr >= 4 && pk0 >= 0
+        && tileTightness(currentTrackTiles[(pk0 - 2 + nTr) % nTr] && currentTrackTiles[(pk0 - 2 + nTr) % nTr].type) < 2;
+      const vorBoxDirekt = pk0 >= 0 && g.tileIndex !== null && (g.tileIndex + 1) % nTr === pk0;
+      const vorBox = vorBoxDirekt || (boxZweiVor && g.tileIndex !== null && (g.tileIndex + 2) % nTr === pk0);
       const verbrauchGrund = vorBox ? npcBoxGrund(car) : '';
       const planFaellig = (g.laps || 0) >= (g.pitFaellig || 0) && npcBandGilt(car);
       const boxFrei = vorBox && (planFaellig || reifenNot || verbrauchGrund) && pitErlaubt(car);
       // Box besetzt oder gesperrt (Gelb, anderes Auto im Platz): weiterfahren und in der naechsten Runde wieder fragen.
-      if (vorBox && verbrauchGrund && !boxFrei && !g.pit) {
+      if (vorBoxDirekt && verbrauchGrund && !boxFrei && !g.pit) {
         g.npcWartet = (g.npcWartet || 0) + 1;
         log(garageLabel(car) + ': will in die Box (' + (verbrauchGrund === 'sprit' ? 'Tank' : 'Reifen')
             + '), sie ist besetzt – nächste Runde.', 'info');

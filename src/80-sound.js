@@ -2087,7 +2087,7 @@
   function stimmeStoppenVon(z) { if (audioCtx) stopSampleEngineIn(z.stimme); }
   function updateEngineSoundVon(z) {
     if (!soundEnabled || !audioCtx) return;
-    if (!z.stimme.nodes && !stimmeStartenVon(z)) return;
+    if (!z.stimme.nodes && !z.stimme.kern && !stimmeStartenVon(z)) return;
     const st = z.motor.state;
     const load = Math.max(0, Math.min(1, st.engineLoad || 0));
     const leise = load <= 0.01 && (st.virtualSpeed || 0) <= 0.01
@@ -2683,7 +2683,7 @@
   // bis 5000 oder 12500. Zwei Zahlen fuer dieselbe Sache waeren ein Ton, der der Anzeige
   // widerspricht.
   function updateEngineSound2() {
-    if (!soundEnabled || !audioCtx || !stimmeZwei.nodes) return;
+    if (!soundEnabled || !audioCtx || (!stimmeZwei.nodes && !stimmeZwei.kern)) return;
     const st = physEngine2.state;
     const load = Math.max(0, Math.min(1, st.engineLoad || 0));
     const leise = load <= 0.01 && (st.virtualSpeed || 0) <= 0.01
@@ -2700,7 +2700,7 @@
       // Auto 1 zuerst: sein Panner entsteht hier, und danach muss seine Stimme neu
       // verbunden werden - sonst sitzt sie weiter mittig und die Trennung fehlt.
       if (sampleEngine.car) startSampleEngine(sampleEngine.car);
-      return !!stimmeZwei.nodes;
+      return !!(stimmeZwei.nodes || stimmeZwei.kern);
     }
     stimmeZweiStoppen();
     for (let n = 3; n <= SPIELER_MAX; n++) stimmeStoppenVon(zusatzPlatz(n));
@@ -2746,7 +2746,7 @@
     if (selN) {
       selN.addEventListener('change', () => {
         const z = zusatzPlatz(nr);
-        if (typeof zweiSpieler !== 'undefined' && zweiSpieler && z && z.stimme.nodes) stimmeStartenVon(z);
+        if (typeof zweiSpieler !== 'undefined' && zweiSpieler && z && (z.stimme.nodes || z.stimme.kern)) stimmeStartenVon(z);
       });
     }
   }
@@ -2754,7 +2754,7 @@
     $('sound-profile-2').addEventListener('change', () => {
       // Nur neu starten, wenn Auto 2 gerade wirklich spielt - sonst greift die naechste
       // stimmeZweiStarten() (beim naechsten Motorwechsel oder Anschalten) von selbst zu.
-      if (typeof zweiSpieler !== 'undefined' && zweiSpieler && stimmeZwei.nodes) {
+      if (typeof zweiSpieler !== 'undefined' && zweiSpieler && (stimmeZwei.nodes || stimmeZwei.kern)) {
         stimmeZweiStarten();
       }
     });

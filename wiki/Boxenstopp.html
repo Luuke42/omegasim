@@ -17,7 +17,7 @@
 </div>
 <h1 class="wiki-title">Boxenstopp</h1>
 <div class="mw-content-ltr mw-parser-output" lang="de" dir="ltr"><div class="omegasim-stand" style="border:1px solid #a2a9b1; border-left:4px solid #36c; background-color:var(--background-color-neutral-subtle, #f8f9fa); color:inherit; padding:6px 12px; margin:0 0 1em 0; font-size:90%; line-height:1.5;">
-<p><b>Stand dieses Artikels:</b> OmegaSim <b>2.0.44</b> vom 2026-12-26 · Firmware des Autos: nicht bekannt (OmegaSim liest die Firmware-Version nicht aus)<br />
+<p><b>Stand dieses Artikels:</b> OmegaSim <b>2.0.55</b> vom 2026-12-26 · Firmware des Autos: nicht bekannt (OmegaSim liest die Firmware-Version nicht aus)<br />
 <small>Dieser Text wurde <b>mithilfe von KI erstellt</b> (Gemini) und ist nicht in jedem Punkt von Menschen geprüft. Fehler bitte direkt verbessern oder auf der Diskussionsseite melden, siehe <a href="./Mitmachen.html" title="Mitmachen">Mitmachen</a>. Die öffentliche Fassung auf luuke42.github.io/omegasim kann älter sein als der hier beschriebene Stand.</small>
 </p>
 </div>
@@ -25,7 +25,7 @@
 <p>Der <b>Boxenstopp</b> ist die Funktion von <a href="./OmegaSim.html" title="OmegaSim">OmegaSim</a>, mit der ein Fahrzeug während einer Sitzung getankt, mit neuen Reifen versehen und repariert wird. Er setzt die simulierten Zustände aus dem Artikel <a href="./Verschleiß.html" title="Verschleiß">Verschleiß</a> zurück und kostet dafür Standzeit. Gefahren werden kann sowohl <b>ohne physische Boxengasse</b> (Anhalten an beliebiger Stelle, neben der Strecke oder per doppeltem Start-Ausdruck) als auch mit der echten <b>Carrera Hybrid Boxengasse</b> (Streckencodes <code>0x0E</code> für die Einfahrt und <code>0x0F</code> für den Haltebereich). Ist eine Carrera Hybrid Boxengasse im Streckenlayout verbaut, sind Boxenstopps automatisch auf die Boxengasse beschränkt; mit aktivem Mitlenken löst die Einfahrt den Stopp selbsttätig aus und dämpft beim Herausfahren den Geschwindigkeitsschub der Auto-Firmware weich ab. Technisch arbeitet der Boxenstopp als <b>Zustandsmaschine</b> mit drei Zuständen (aus, Anfahrt mit Tempolimit, Service) im 45-ms-Steuertakt. Ab Werk ist das <b>4-Tasten-Boxen-Minigame</b> ohne Zeitlimit aktiv; außerdem fahren <b>NPCs standardmäßig mit eigenen Reifen- und Tankstrategien</b> sowie tankmengenabhängiger Standzeit an die Box.
 </p>
 <meta property="mw:PageProp/toc" />
-<div class="mw-heading mw-heading2"><h2 id="Neuerungen_bis_v2.0.44">Neuerungen bis v2.0.44</h2></div>
+<div class="mw-heading mw-heading2"><h2 id="Neuerungen_bis_v2.0.55">Neuerungen bis v2.0.55</h2></div>
 <ul><li><b>Carrera Hybrid Boxengasse (<code>0x0E</code>/<code>0x0F</code>, seit v2.0.43):</b> Eigene Option <i>Carrera Hybrid Boxengasse</i> unter <i>Wo ist die Boxengasse?</i>; automatische Beschränkung des Boxenstopps auf die Boxengasse, sobald ein Boxengassen-Teil (<code>B</code>) im Layout liegt; automatischer Boxenstopp-Auslöser bei aktivem Mitlenken sowie 2,2-s-Ausfahrtsrampe gegen den Firmware-Temposprung.</li>
 <li><b>NPC-Boxenstopps &amp; Strategien (<code>src/90a-npc-verbrauch.js</code>):</b> Eigener Bereich unter <i>Optionen → NPCs</i> (ab Werk <b>eingeschaltet</b>), vier abwechslungsreiche Reifen-/Tankstrategien (<i>Ausgewogen</i>, <i>Aggressiv</i>, <i>Ausdauer</i>, <i>Spritsparer</i>) und <b>tankabhängige Standzeit</b> (22&#160;%/s Nachtankrate).</li>
 <li><b>Minigame ohne Zeitlimit:</b> Vier Knöpfe ohne Ablauf-Timeout (Reaktionsbonus bis zu 40&#160;% Zeitersparnis), paarweiser Reifenwechsel (erst hinten, dann vorn) und ACC-Boxenschirm.</li></ul>
@@ -557,7 +557,7 @@ ab       = (Fortschritt · 2 − Fenster) ≤ 0,66</pre>
 <td>NPC-Boxenstopp ab Werk eingeschaltet, eigenes NPC-Verbrauchsmodell (<code>src/90a-npc-verbrauch.js</code>), vier Reifen-/Tankstrategien (Ausgewogen, Aggressiv, Ausdauer, Spritsparer) und tankmengenabhängige Standzeit (<code>npcBoxDauerMs</code>).
 </td></tr>
 <tr>
-<td>2.0 (2.0.43–2.0.44)</td>
+<td>2.0 (2.0.43–2.0.55)</td>
 <td>Physische <b>Carrera Hybrid Boxengasse</b> mit den gemessenen Codes <code>0x0E</code> (Einfahrt) und <code>0x0F</code> (Haltebereich): Option <i>Carrera Hybrid Boxengasse</i>, automatische Beschränkung auf die Boxengasse bei verbautem <code>B</code>-Teil, automatischer Mitlenken-Stopp und 2,2-s-Ausfahrtsrampe gegen den Firmware-Geschwindigkeitsschub.
 </td></tr></tbody></table>
 <div class="mw-heading mw-heading2"><h2 id="Siehe_auch">Siehe auch</h2></div>

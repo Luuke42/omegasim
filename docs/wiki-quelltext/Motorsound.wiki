@@ -1,4 +1,4 @@
-{{Stand|app=2.0.44|appdatum=2026-12-26|ki=Gemini}}
+{{Stand|app=2.0.55|appdatum=2026-12-26|ki=Gemini}}
 [[Datei:OmegaSim-Ton.png|mini|Die Seite Optionen → Ton in OmegaSim]]
 Der '''Motorsound''' von [[OmegaSim]] erzeugt den Echtzeit-Antriebsklang für echte [[Carrera HYBRID]]-Autos ebenso wie für alle Fahrzeuge, Rallye-Wagen, RC-Flugmodelle und Drohnen im Modus [[Virtuelles Fahren]]. Seit Version 2.0 berechnet ein physikalischer '''Live-Gaswechsel-Synthesizer''' im <code>AudioWorklet</code> (<code>src/80f-motor-synth.js</code>) Zylinderdruck, Verbrennung, Ventilströmung und digitale Wellenleiter-Abgasanlagen Probe für Probe in Echtzeit; ergänzend stehen klassische Ogg-Drehzahlbänder (Synthese & Aufnahmen in <code>src/80-sound.js</code>), ein eigenes '''48-kHz-RC- und Drohnen-AudioWorklet''' (<code>src/80h-rc-sound.js</code>) sowie die '''Motorwerkstatt''' samt Generator '''„Motor aus Datenblatt“''' bereit.
 
@@ -8,7 +8,7 @@ Der '''Motorsound''' von [[OmegaSim]] erzeugt den Echtzeit-Antriebsklang für ec
 |-
 | Menüpfad || '''Optionen → Ton → Motorsound-Profil'''; im Modus Virtuell automatisch der fahrzeugspezifische Datenblatt-Motor (oder frei wählbar); '''Motorwerkstatt''' & '''Motor aus Datenblatt''' unter '''Optionen → Ton'''
 |-
-| Live-Synthese (Standard) || Echtzeit-Gaswechsel-<code>AudioWorklet</code> (<code>motorSynthKern</code>) mit Wiebe-Verbrennung, Ein-/Auslassventilen, Primärrohr-/Sammler-/Endrohr-Wellenleitern (Stereo-Doppelendrohr), Auspuff-Impulsantwort-Faltung (<code>80f1-auspuff-ir.js</code>), 12-Band-Klangformung, natürlichem Schubblubbern ohne Knacken und sattem Schaltstoß; schlanker Tabellen-Abspieler (<code>motorSynthTafel</code>) für NPCs und schwächere Mobilgeräte
+| Live-Synthese (Standard) || Echtzeit-Gaswechsel-<code>AudioWorklet</code> (<code>motorSynthKern</code>) mit Wiebe-Verbrennung, Ein-/Auslassventilen, Primärrohr-/Sammler-/Endrohr-Wellenleitern (Stereo-Doppelendrohr), Auspuff-Impulsantwort-Faltung (<code>80f1-auspuff-ir.js</code>), 12-Band-Klangformung, natürlichem Schubblubbern ohne Knacken, sattem Schaltstoß, kurzem fahrzeugspezifischem Startklang beim Verbinden (statt App-Startton) sowie '''Stereo-Splitscreen-Ton für beide Spieler''' (Autos, RC Drift, Helis, Drohnen & Flugzeuge); schlanker Tabellen-Abspieler (<code>motorSynthTafel</code>) für NPCs und schwächere Mobilgeräte
 |-
 | Motorenkatalog || '''Über 55 fahrzeugspezifische Motoren''' im Datenblatt-Katalog (<code>MOTOR_SYNTH</code> in <code>src/80f2-motorenkatalog.js</code>) plus Ogg-Aufnahmeprofile und 7 physikalische RC-/Drohnen-Klangmodi
 |-
@@ -27,7 +27,7 @@ Statt vorab gerenderter Audioschleifen rechnet der Live-Synthesizer (<code>motor
 
 Für zahlreiche gleichzeitig hörbare [[NPC-Fahrverhalten|NPC-Autos]] oder ältere Smartphones steht daneben der ressourcenschonende Wellenform-Tabellenspieler <code>motorSynthTafel</code> sowie die nahtlose Ogg-Bandleiter (<code>src/80-sound.js</code>) bereit.
 
-== Fahrzeugspezifischer Motorenkatalog (Stand v2.0.44) ==
+== Fahrzeugspezifischer Motorenkatalog (Stand v2.0.55) ==
 In <code>src/80f2-motorenkatalog.js</code> ist jedes virtuelle Fahrzeug einem eigenen Motorprofil nach realen Motordaten (Bohrung, Hub, Zylinderzahl, Bankwinkel, Kurbelwelle, Zündfolge, Drehzahlgrenze, Aufladung) zugeordnet; alle Profile lassen sich auch für echte Bluetooth-Autos wählen:
 
 {| class="wikitable"

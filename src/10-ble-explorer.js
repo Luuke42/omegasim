@@ -5934,6 +5934,18 @@
     "Sonstige": "Other",
     "Multiplayer": "Multiplayer",
     "Aktuelle Multiplayer-Strecke": "Current multiplayer track",
+    // v2.0.55: Modellflugplatz-Kollisionen, Speed-Knopf & Heli-Gyro-Anzeige
+    "Kollision": "Collision",
+    "Gebäude": "Building",
+    "Hangar": "Hangar",
+    "Zaun": "Fence",
+    "Windsack": "Windsock",
+    "Fahnenmast": "Flagpole",
+    "Heuballen": "Hay bale",
+    "Hochsitz": "Watchtower",
+    "Fluggeschwindigkeit": "Flight speed",
+    "Gyro": "Gyro",
+    "Sigma: Gyro immer aktiv": "Sigma: Gyro always active",
   };
 
   // Spanisches Woerterbuch. Gleiche Schluessel (der deutsche Text) wie I18N_EN, aber nur die
@@ -8974,6 +8986,18 @@
     "Sonstige": "Otros",
     "Multiplayer": "Multijugador",
     "Aktuelle Multiplayer-Strecke": "Pista multijugador actual",
+    // v2.0.55: Modellflugplatz-Kollisionen, Speed-Knopf & Heli-Gyro-Anzeige
+    "Kollision": "Colisión",
+    "Gebäude": "Edificio",
+    "Hangar": "Hangar",
+    "Zaun": "Valla",
+    "Windsack": "Manga de viento",
+    "Fahnenmast": "Mástil",
+    "Heuballen": "Fardo de heno",
+    "Hochsitz": "Torre de observación",
+    "Fluggeschwindigkeit": "Velocidad de vuelo",
+    "Gyro": "Giroscopio",
+    "Sigma: Gyro immer aktiv": "Sigma: giroscopio siempre activo",
   };
 
   // ============================================================================

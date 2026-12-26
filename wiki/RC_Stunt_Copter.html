@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RC Stunt Copter - OmegaSim Wiki</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="wiki-top">
+<a class="wiki-brand" href="./index.html">OmegaSim Wiki</a>
+<nav class="wiki-nav"><a href="./index.html">Startseite</a></nav>
+</header>
+<main class="wiki-main">
+<div class="wiki-disclaimer">
+<p><b>OmegaSim Wiki</b> &ndash; die Idee dazu stammt von <b>Gnen54</b>. Hier stehen die offenen Artikel von Nutzer <b>Luuke42</b> unter der Lizenz <b>CC BY-SA 4.0</b>.</p>
+</div>
+<h1 class="wiki-title">RC Stunt Copter</h1>
+<div class="mw-content-ltr mw-parser-output" lang="de" dir="ltr"><div class="omegasim-stand" style="border:1px solid #a2a9b1; border-left:4px solid #36c; background-color:var(--background-color-neutral-subtle, #f8f9fa); color:inherit; padding:6px 12px; margin:0 0 1em 0; font-size:90%; line-height:1.5;">
+<p><b>Stand dieses Artikels:</b> OmegaSim <b>2.0.55</b> vom 2026-12-26 · Firmware des Autos: nicht bekannt (OmegaSim liest die Firmware-Version nicht aus)<br />
+<small>Dieser Text wurde <b>mithilfe von KI erstellt</b> (Gemini) und ist nicht in jedem Punkt von Menschen geprüft. Fehler bitte direkt verbessern oder auf der Diskussionsseite melden, siehe <a href="./Mitmachen.html" title="Mitmachen">Mitmachen</a>. Die öffentliche Fassung auf luuke42.github.io/omegasim kann älter sein als der hier beschriebene Stand.</small>
+</p>
+</div>
+<p>Der <b>RC Stunt Copter</b> (WIP) ist der ferngesteuerte 3D-Kunstflug-Helikopter im <a href="./Virtuelles_Fahren.html" title="Virtuelles Fahren">virtuellen Fahren</a> von <a href="./OmegaSim.html" title="OmegaSim">OmegaSim</a>. Zusammen mit dem <b>H135 Rettungsheli</b>, der <b>5-Zoll-6S-FPV-Renndrohne</b>, der faltbaren Kameradrohne <b>Sigma</b> sowie den vier <b>RC-Flugzeugen</b> (Trainer, P-51D Mustang RC, 3D-Kunstflugzeug und 12-Blatt-EDF-Sport-Jet) bildet er den Modellflug-Bereich auf dem <b>Modellflugplatz</b> und auf jeder gebauten Strecke.</p>
+<div class="mw-heading mw-heading2"><h2 id="Steuerung">Steuerung &amp; Speed-Knopf</h2></div>
+<ul>
+<li><b>Mode 2 (Standard):</b> Linker Stick = Steigen/Sinken (Kollektiv) und Drehen (Gieren); rechter Stick = Nicken (vor/zurück) und Rollen (links/rechts). Tastatur: <code>W</code>/<code>S</code>, <code>A</code>/<code>D</code> und Pfeiltasten.</li>
+<li><b>Touch-Steuerung am Handy:</b> Zwei Touch-Sticks (links Steigen/Drehen, rechts Neigen/Rollen).</li>
+<li><b>Speed-Knopf (seit v2.0.55):</b> Über den klickbaren <b>Speed-Knopf</b> im Flug-HUD, das Blitz-Symbol in der oberen Knopfleiste, die Taste <code>B</code> oder <code>R1</code>/<code>RB</code> am Controller lässt sich das Flugtempo live zwischen <b><code>0,6×</code></b>, <b><code>1×</code></b> (Standard), <b><code>1,5×</code></b> und <b><code>2×</code></b> umschalten.</li>
+<li><b>Anzeige &amp; Tore:</b> Höhe, Flugtempo, Speed-Stufe und Gyro-Status stehen im HUD (auch kompakt im Cockpit-HUD); Runden zählen beim Durchfliegen der leuchtenden Tore.</li>
+</ul>
+<div class="mw-heading mw-heading2"><h2 id="Gyro">Gyro-Anzeige &amp; Optionen</h2></div>
+<ul>
+<li>Direkt nach der Auswahl eines Helikopters, einer Drohne oder eines Flugzeugs in der virtuellen Garage zeigt eine kurze Meldung sowie das klickbare <b>Gyro-Abzeichen</b> (<i>Gyro: An</i> / <i>Gyro: Aus</i>) unter dem Fahrzeugnamen sofort den aktuellen Stabilisierungsmodus.</li>
+<li>Auch während des Flugs lässt sich der Gyro direkt per Klick auf die <b>Gyro-Kachel</b> im HUD umschalten (ausgenommen die selbststabilisierende Kameradrohne <b>Sigma</b>, bei der Gyro dauerhaft aktiv bleibt).</li>
+<li>Weitere Einstellungen stehen unter <b>Optionen → RC Heli</b>: Gyro-Stabilisierung, Rollen umkehren, Nicken umkehren.</li>
+</ul>
+<div class="mw-heading mw-heading2"><h2 id="Kollisionen">Modellflugplatz-Kollisionen &amp; Splitscreen</h2></div>
+<ul>
+<li><b>3D-Kollisionen (seit v2.0.55):</b> Auf dem <b>Modellflugplatz</b> kollidieren Helikopter, Drohnen und Flugzeuge mit allen 2297 Bäumen, dem Vereinsheim, den Wänden/Toren/Dach des vorn offenen Hangars, dem Pavillon, dem DMFV-Schutzzaun, Windsack, Fahnenmast, Feldscheune, Heuballen, Hochsitzen und den fünf geparkten Speed-Dreams-Autos &ndash; inklusive physikalischem Wrack-Zerfall und Kollisionsmeldung.</li>
+<li><b>2-Spieler-Splitscreen mit Stereo-Ton:</b> Mit zwei Gamepads starten auch der kleine RC Stunt Copter, H135, Drohnen und RC-Flugzeuge nebeneinander im Splitscreen; seit <b>v2.0.55</b> erhalten beide Spieler getrennten, im Panorama (links/rechts) verteilten 48-kHz-AudioWorklet-Klang.</li>
+</ul>
+<div class="mw-heading mw-heading2"><h2 id="Modell">Modell &amp; Ton</h2></div>
+<p>Das 3D-Modell des RC Stunt Copters ist der TREX 700 von Belzar Sirus (CC BY 4.0) mit separatem Haupt- und Heckrotor sowie eigenem 48-kHz-AudioWorklet-Rotorklang (<code>src/80h-rc-sound.js</code>) inklusive Blattspitzenwirbel (Blade-Slap) und Doppler-Effekt.</p>
+<div class="mw-heading mw-heading2"><h2 id="Siehe_auch">Siehe auch</h2></div>
+<ul>
+<li><a href="./Virtuelles_Fahren.html" title="Virtuelles Fahren">Virtuelles Fahren</a></li>
+<li><a href="./Motorsound.html" title="Motorsound">Motorsound</a></li>
+<li><a href="./Optionen.html" title="Optionen">Optionen</a></li>
+</ul>
+</div>
+</main>
+<footer class="wiki-foot">Snapshot aus dem OmegaSim Wiki (CC BY-SA 4.0)</footer>
+</body>
+</html>

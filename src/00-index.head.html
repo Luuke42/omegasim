@@ -4357,6 +4357,14 @@
   .vf-hub-k { padding: .4em .6em; display: grid; gap: .25em; justify-items: center; min-width: 5em; }
   .vf-hub-lbl { font-size: .78em; opacity: .7; text-transform: uppercase; letter-spacing: .12em; }
   .vf-hub-k b { font-size: 1.5em; font-weight: 700; line-height: 1; }
+  .vf-hub-btn { cursor: pointer; pointer-events: auto; color: #f3f4f6; font-family: inherit; font-size: inherit;
+    border-left: 0; border-right: 0; border-bottom: 0; transition: background .15s, color .15s; }
+  .vf-hub-btn:hover, .vf-hub-btn:focus-visible { background: var(--vf-linie); color: var(--k-blau-text, #04070c); outline: 0; }
+  .vf-hub-btn.vf-an { border-top-color: var(--good, #3ddc84); }
+  .vf-hub-btn.vf-aus { border-top-color: var(--warn, #ffb02e); }
+  .vf-ck-luft .vf-hub-btn { min-width: 4.1em; padding: .36em .52em; }
+  .vf-ck-luft .vf-hub-btn b { font-size: 1.15em; }
+  .vf-schicht:not(.vf-hub-aktiv) .vf-knoepfe [data-vf="speed"] { display: none !important; }
   /* v2.0.30: In Cockpit-Ansicht unteres Mittel-HUD ausblenden und Rest kompakt unten rechts zeigen */
   .vf-schicht.vf-cockpit-ansicht .vf-acc, .vf-schicht.vf-cockpit-ansicht .vf-hub { display: none !important; }
   .vf-ck-rest { position: absolute; right: max(8px, env(safe-area-inset-right)); bottom: max(8px, env(safe-area-inset-bottom));
@@ -4758,6 +4766,15 @@
      v1.6.81: das Bild bringt seinen grauen Verlauf selbst mit (tools/vorschau_bilder.py), abgerundet. */
   .vg-vorschau .vf-vorschau-bild { position: relative; z-index: 1; width: 100%; height: 100%; max-width: none; max-height: none; object-fit: cover; object-position: center; border-radius: 8px; }
   .vg-name { font-weight: 700; font-size: clamp(13px, 1.8vw, 18px); text-align: center; }
+  /* v2.0.55: Sichtbare Gyro-Statusanzeige direkt nach der Helikopter-/Luftfahrzeug-Auswahl in der Garage. */
+  .vg-gyro-badge { align-self: center; display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px;
+    border-radius: 999px; border: 1px solid var(--border-strong); background: var(--panel-2); color: var(--ink);
+    font: 700 13px/1.2 var(--k-font, inherit); letter-spacing: .04em; cursor: pointer; }
+  .vg-gyro-badge::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--warn, #ffb02e); }
+  .vg-gyro-badge.an { border-color: var(--good, #3ddc84); }
+  .vg-gyro-badge.an::before { background: var(--good, #3ddc84); box-shadow: 0 0 8px var(--good, #3ddc84); }
+  .vg-gyro-badge.aus { border-color: var(--warn, #ffb02e); }
+  .vg-gyro-badge:hover, .vg-gyro-badge:focus-visible { background: var(--panel-3); outline: 0; }
   /* Steckbrief (WIP, 06.12.2026): Fahrverhalten unter dem Vorschaubild. */
   .vg-steckbrief { display: flex; flex-direction: column; gap: 3px; font-size: 0.86em; padding: 6px 8px; border-radius: 8px; background: rgba(127,127,127,0.10); }
   .vg-sb-kopf { font-weight: 700; margin-bottom: 2px; }
@@ -6653,7 +6670,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">2.0.54</span></span>
+        <span class="foot-ver">v<span id="app-version">2.0.55</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>

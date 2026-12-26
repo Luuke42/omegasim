@@ -1,11 +1,11 @@
-{{Stand|app=2.0.44|appdatum=2026-12-26|ki=Gemini}}
+{{Stand|app=2.0.55|appdatum=2026-12-26|ki=Gemini}}
 [[Datei:OmegaSim-Garage.png|mini|Die Garage von OmegaSim, über die auch der Modus Virtuell erreichbar ist]]
 '''Virtuelles Fahren''' ist der 3D- und VR-Simulationsmodus von [[OmegaSim]], in dem Fahrzeuge und Flugmodelle ohne Bluetooth-Verbindung in einer eigenen '''WebGL-2'''-Grafikengine (mit '''VR / WebXR'''-Unterstützung) gesteuert werden. Für die Rennlogik der App erzeugt ein virtuelles Fahrzeug dieselben 19-Byte-Meldungen im 45-ms-Takt wie ein echtes [[Carrera HYBRID]]-Auto; dadurch laufen Rundenzählung, Sektoren, [[Rennarten]], [[Boxenstopp]], [[Motorsound|Live-Motorsound aus dem Gaswechsel]], Telemetrie, [[Challenges]], Meisterschaft und [[Mehrspieler|Internet-Mehrspieler]] nahtlos mit. Verwandt, aber getrennt davon ist '''Rennen simulieren''' (<code>src/90b-sim.js</code>), bei dem NPC-Attrappen ohne 3D-Ansicht mit der vollständigen [[NPC-Fahrverhalten|NPC-Steuerung]] gegeneinander antreten.
 
 [[Datei:OmegaSim-Virtuell-Fahren.png|mini|Virtuelles Fahren in der 3D-Ansicht über eine Strecke aus dem Editor]]
 [[Datei:OmegaSim-Virtuell-Auto.png|mini|Der Vulture V5.R aus [https://www.speed-dreams.org/ Speed Dreams] in der nahen Verfolgerkamera]]
 
-Die Fahrzeugflotte umfasst in Version '''2.0.44''' '''über 55 spielbare Modelle''' (60 Einträge inkl. RC-Flugmodellen und Drohnen) aus freien Projekten wie '''[https://www.speed-dreams.org/ Speed Dreams]''', '''vecarz''' sowie Community-Bauten (u.&nbsp;a. von '''Gnen54'''), jeweils mit eigener Lizenzdatei unter <code>img/autos/*/LIZENZ.txt</code>, passendem Datenblatt-Motor und 3D-Cockpit.
+Die Fahrzeugflotte umfasst in Version '''2.0.55''' '''über 55 spielbare Modelle''' (über 60 Einträge inkl. Baja Käfer, RC-Flugmodellen und Drohnen) aus freien Projekten wie '''[https://www.speed-dreams.org/ Speed Dreams]''', '''vecarz''' sowie Community-Bauten (u.&nbsp;a. von '''Gnen54'''), jeweils mit eigener Lizenzdatei unter <code>img/autos/*/LIZENZ.txt</code>, passendem Datenblatt-Motor und vorab geladenem 3D-Cockpit.
 
 == Auf einen Blick ==
 {| class="wikitable"
@@ -23,7 +23,7 @@ Die Fahrzeugflotte umfasst in Version '''2.0.44''' '''über 55 spielbare Modelle
 |-
 | Fahrphysik (Handling) || '''LibreCorsa''' (500-Hz-4-Rad-SI-Modell mit eigenen Fahrzeugprofilen), '''GT3''' (maßstabsgetreu 1:50 bzw. 1:1), '''Pacejka''' (<code>VF_PACEJKA_TEMPO = 3,4</code>, <code>VF_PACEJKA_GRIFF = 2,8</code>, kalibriert auf echte Carrera-Hybrid-Zeiten), '''Drift''' und '''RC DRIFT'''
 |-
-| Mehrspieler || 2-Spieler-Splitscreen an einem Gerät (zwei Gamepads) sowie [[Mehrspieler#Internet-Mehrspieler|Internet-Mehrspieler]] (auch gemischt mit echten Bluetooth-Autos)
+| Mehrspieler || 2-Spieler-Splitscreen an einem Gerät (zwei Gamepads, für Autos, RC Drift, Helis, Drohnen & Flugzeuge mit Stereo-Ton für beide Spieler) sowie [[Mehrspieler#Internet-Mehrspieler|Internet-Mehrspieler]] (auch gemischt mit echten Bluetooth-Autos)
 |-
 | Beteiligte Quelldateien || <code>src/60a-webgl2.js</code>, <code>src/60d-virtuell.js</code>, <code>src/60d2-wahl-popup.js</code>, <code>src/60d3-echt-strecke.js</code>, <code>src/60d4-rallye.js</code>, <code>src/60d5-librecorsa.js</code>, <code>src/60e2-vr.js</code>, <code>src/60p-spiegelbild.js</code>, <code>src/90b-sim.js</code>
 |}
@@ -51,7 +51,7 @@ Jedes Fahrzeug verfügt über ein ausgebautes 3D-Cockpit (<code>cockpit.bin</cod
 Ein Tipp auf das Fahrzeug in der virtuellen Garage öffnet das Kachel-Popup (<code>src/60d2-wahl-popup.js</code>) mit Cycles-Vorschauen und – im zweiten Schritt – einem Lackierungsgitter (<code>VF_LIVREES</code>) mit authentischen, markenfreien Rennlackierungen (einfarbige Tönungen wurden zugunsten echter Designs abgelöst). Über die Option '''Gegnerfeld''' (''Gleiche Klasse'', ''Markenpokal'' oder ''Gemischt'') fahren auf dem PC bis zu 20 und auf Mobilgeräten bis zu 10 virtuelle Gegner mit.
 
 {| class="wikitable"
-! Kategorie !! Enthaltene Fahrzeuge (Stand v2.0.44)
+! Kategorie !! Enthaltene Fahrzeuge (Stand v2.0.55)
 |-
 | '''GT3 / GT / DTM''' (inkl. LMH) || '''Ferrari 499P LMH''' (vecarz, neu in 2.0.44), '''Mercedes-AMG GT3 Evo 2020''' (vecarz, neu in 2.0.44), '''Chevrolet Corvette C8.R GT3 TF Sport''' (vecarz, neu in 2.0.44), '''Porsche 992 GT3 R''' (vecarz, u.&nbsp;a. asymmetrische Lionspeed-Lackierung), Ford Mustang GT3, BMW M4 GT3, Ferrari 296 GT3, Chevrolet Corvette C6.R (inkl. Compuware #3), Audi RS5 DTM 2019, Maserati MC12 GT1 (AF Corse / Vitaphone), Porsche 911 GT3 & Mercedes-AMG GT (Gnen54) sowie die Speed-Dreams-GTs Vulture V5.R, Archer R-9 und Boxer 96 / Carson
 |-
@@ -61,7 +61,7 @@ Ein Tipp auf das Fahrzeug in der virtuellen Garage öffnet das Kachel-Popup (<co
 |-
 | '''Historische Rennwagen''' || Porsche 917K, Ferrari 512 BB LM, Lola T70 MkIII GT (u.&nbsp;a. Piper-Grün mit Goldfelgen), Ford Capri Zakspeed Gr.&nbsp;5 (Mampe / D&amp;W), FMC GT4
 |-
-| '''Klassiker & Straßenwagen''' || VW Käfer 1303 RS, VW Fusca 1500 Oettinger, VW Caravelle Oettinger (Gnen54)
+| '''Klassiker & Straßenwagen''' || VW Käfer 1303 RS, '''Baja Käfer''' (Gnen54), VW Fusca 1500 Oettinger, VW Caravelle Oettinger (Gnen54)
 |-
 | '''Rallye''' (18 Rallye-Autos + 2 Speed-Dreams-Modelle) || '''18 dedizierte Rallye-Fahrzeuge''' mit 3D-Scheinwerfern und Bremslichtern in vier Untergruppen: ''Gruppe B'' (Audi Sport Quattro S1, Lancia Delta S4, Ford RS200, Peugeot 205 T16), ''Gruppe A / WRC'' (Lancia Delta HF Integrale, Subaru Impreza 555 WRC, Mitsubishi Lancer Evo VI, Toyota Celica GT-Four, Ford Escort RS Cosworth), ''Historisch RWD'' (Lancia Stratos HF, Ford Escort RS1800 Mk2, Fiat 131 Abarth, BMW M3 E30 Rally, Porsche 911 SC RS, Renault 5 Turbo, Alpine A110 1600S) und ''Historisch FWD'' (Lancia Fulvia HF, Mini Cooper S 1275); dazu FMC Centre RS1 und Saxxon Hatcho RS2 aus Speed Dreams
 |-
@@ -84,6 +84,7 @@ Auch die Streckenwahl öffnet ein kategorisiertes Kachel-Popup mit SVG-Draufsich
 Große Community-Teppich- und Mattenbahnen im Maßstab 1:50 mit eigener Fahrbahndarstellung:
 * '''Törnerschleife 2.0''', '''Törnerschleife 2.0 mit Brücke''' und '''Törnerschleife V3'''
 * '''InDeQ-Ring by Ingo Törner''' – inklusive überhöhter Steilkurve hinter der Dunlop-Brücke und eigener Brücken-Startampel.
+* '''InDeQ Gravel Park''' (Gnen54) – Offroad-Schotterkurs inklusive separater Panzer-Teststrecke.
 
 === 3. Echte Strecken (Maßstab 1:1) ===
 Reale Rundstrecken im echten Maßstab 1:1 (<code>massstab: 1.845</code>, aufbereitet in <code>src/60d3-echt-strecke.js</code> aus OpenStreetMap-Verläufen und EU-DEM-25-m-Höhendaten mit Kuppen, Senken, Kurvenüberhöhung, Kerbs und Leitplanken):
@@ -95,7 +96,7 @@ Reale Rundstrecken im echten Maßstab 1:1 (<code>massstab: 1.845</code>, aufbere
 
 === 4. Sonstige: Infinite Rallye und Modellflugplatz ===
 * '''Infinite Rallye''' (<code>src/60d4-rallye.js</code>): Prozedural generierte Endlos-Wertungsprüfungen in 86,7-m-Abschnitten. Gefahren wird mit den '''18 Rallye-Autos''' (alle mit voll modellierten '''3D-Scheinwerfern und Bremslichtern''') über sechs wechselnde Beläge – Asphalt, Schotter, Erde, Schnee, '''Eis (5 % Wahrscheinlichkeit)''' und Matsch – bei dynamischem Wetter, Einzelrad-Federung über Sprungkuppen, festen Leitplanken, flatterndem Absperrband und gesprochenen Beifahrer-Ansagen (Gebetbuch/Pacenotes mit Kurvensymbolen). Auf Asphalt entsteht kein Schotterstaub, und in der '''Cockpitansicht dringt kein Staub ins Fahrzeuginnere'''.
-* '''Modellflugplatz''' (<code>VF_FREIE.flugplatz</code>): Weitläufiges Vereinsgelände mit Asphaltpiste 09/27, Helipad, Windsack, Vereinsheim, Hangar, DMFV-Fangzaun, '''2297 Bäumen und Büschen''' sowie '''fünf geparkten Speed-Dreams-Autos'''. Für Flüge in großer Höhe reicht der Horizont über '''±68 km''' Kulturlandschaft mit dynamischer Sichtweite ohne harte Waldkanten-Naht; hier starten alle RC-Flugmodelle, Helikopter, die FPV-Renndrohne und die Kameradrohne '''Sigma''' (sowie auf Wunsch auch Autos im freien Training).
+* '''Modellflugplatz''' (<code>VF_FREIE.flugplatz</code>): Weitläufiges Vereinsgelände mit Asphaltpiste 09/27, Helipad, Windsack, Vereinsheim, vorn offenem Hangar, Pavillon, DMFV-Fangzaun, Feldscheune, Heuballen, Hochsitzen, '''2297 Bäumen und Büschen''' sowie '''fünf geparkten Speed-Dreams-Autos'''. Seit '''v2.0.55''' sind '''3D-Kollisionen''' mit allen Bäumen, Gebäuden, Hangar-Wänden/Dach, Zäunen, Masten und geparkten Fahrzeugen aktiv; ein '''Speed-Knopf''' (<code>0,6×</code> / <code>1×</code> / <code>1,5×</code> / <code>2×</code> per HUD, Leiste, Taste <code>B</code> oder <code>R1</code>) passt das Flugtempo an, und nach der Wahl eines Helis bzw. Flugmodells zeigt ein klickbares '''Gyro-Abzeichen''' (An/Aus) den aktuellen Stabilisierungsmodus. Für Flüge in großer Höhe reicht der Horizont über '''±68 km''' Kulturlandschaft mit dynamischer Sichtweite ohne harte Waldkanten-Naht.
 
 == Bedienung und Steuerung ==
 # Auf '''FAHREN''' oben den Umschalter '''Echt | Virtuell''' auf '''Virtuell''' stellen.
@@ -162,6 +163,8 @@ Unter '''Optionen → NPCs → Rennen simulieren''' (<code>src/90b-sim.js</code>
 | 2.0.24–2.0.36 || '''VR / WebXR''' für Meta Quest 3 / 3S (90 Hz, Multiview), '''6-DOF-AAA-Cockpits''' mit geformten Live-Rückspiegeln & 3D-Instrumenten (unteres HUD im Cockpit ausgeblendet, Restdaten unten rechts), einheitliches '''500-Hz-4-Rad-SI-Modell LibreCorsa''' für alle Rundstreckenautos, faltbare Kameradrohne '''Sigma''' (Mode 2)
 |-
 | 2.0.40–2.0.44 || '''WebGL 2''' mit <code>RGBA16F</code>-HDR, Hardware-MSAA, Hardware-Shadow-Maps und UBO/VAO-Pipeline; Pacejka-Kalibrierung (<code>3,4</code> / <code>2,8</code>); kategorisierte Auto- und Strecken-Popups inkl. direkter Wahl der '''aktuellen Multiplayer-Strecke''' unter ''Carrera Hybrid'' ohne Überschreiben der Editor-Bahn; neue vecarz-Modelle '''Ferrari 499P LMH''', '''Mercedes-AMG GT3 Evo 2020''' und '''Chevrolet Corvette C8.R GT3 TF Sport'''
+|-
+| 2.0.45–2.0.55 || '''Baja Käfer''' und '''InDeQ Gravel Park''' (inkl. Panzer-Teststrecke, Gnen54); Vorabladen der 3D-Cockpits & Instrumenten-Atlanten für ruckelfreien Kamerawechsel; realistisches Ausdrehen virtueller NPCs bei Unfällen (mit Reifenreibung und Gegenlenken statt Cartoon-Kreisel); '''Modellflugplatz-Kollisionen''' mit Bäumen, Gebäuden, Hangar, Zäunen und geparkten Autos; '''Speed-Knopf''' (<code>0,6×</code>–<code>2×</code>), sofortige '''Gyro-Anzeige''' nach Heli-Auswahl, fehlerfreier Splitscreen für den kleinen RC-Heli sowie '''Stereo-Ton für beide Spieler im Splitscreen''' (Autos, RC Drift, Helis, Drohnen und Flugzeuge)
 |}
 
 == Einzelnachweise ==

@@ -1,0 +1,18 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "omegasim-zeiten",
+  "main": "src/index.js",
+  "compatibility_date": "2026-01-01",
+  // GDPR / DSGVO: keine Server-Logs oder Request-Traces speichern.
+  "observability": {
+    "enabled": false
+  },
+  // Nach `npx wrangler d1 create omegasim-zeiten` hier die erzeugte database_id eintragen.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "omegasim-zeiten",
+      "database_id": "REPLACE_WITH_D1_DATABASE_ID"
+    }
+  ]
+}

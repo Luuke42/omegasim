@@ -108,9 +108,30 @@
 
   function isCarreraBoxCode(c) { return c === CODE_BOX_EIN || c === CODE_BOX_BUCHT; }
   function isBoxCode(c) { return c === CODE_PIT || isCarreraBoxCode(c); }
+  // v2.0.55: Live-Erkennung einer physischen Carrera Hybrid Boxengasse (0x0E/0x0F), auch wenn das geladene Layout
+  // statt B noch zwei Geraden (G2) enthaelt oder Werkseinstellungen aktiv sind.
+  let trackBoxLive = { tiles: null, idx: -1 };
+  function trackBoxLiveMelden(idx, tiles) {
+    const t = tiles || (typeof currentTrackTiles !== 'undefined' ? currentTrackTiles : null);
+    if (!Array.isArray(t) || t.length < 3) return;
+    const okIdx = (typeof idx === 'number' && idx >= 0 && idx < t.length) ? idx : -1;
+    if (trackBoxLive.tiles !== t) {
+      trackBoxLive = { tiles: t, idx: okIdx };
+    } else if (okIdx >= 0 && trackBoxLive.idx < 0) {
+      trackBoxLive.idx = okIdx;
+    }
+  }
+  function trackBoxLiveIndex(tiles) {
+    const t = tiles || (typeof currentTrackTiles !== 'undefined' ? currentTrackTiles : null);
+    if (!Array.isArray(t) || trackBoxLive.tiles !== t) return -1;
+    return (trackBoxLive.idx >= 0 && trackBoxLive.idx < t.length) ? trackBoxLive.idx : -1;
+  }
+  function trackBoxLiveZuruecksetzen() { trackBoxLive = { tiles: null, idx: -1 }; }
   function trackHatBoxengasse(tiles) {
     const t = tiles || (typeof currentTrackTiles !== 'undefined' ? currentTrackTiles : null);
-    return !!(Array.isArray(t) && t.some((x) => x && x.type === TILE_TYPE.PIT));
+    if (!Array.isArray(t)) return false;
+    if (t.some((x) => x && x.type === TILE_TYPE.PIT)) return true;
+    return trackBoxLive.tiles === t;
   }
 
   function codeZuTyp(code) {

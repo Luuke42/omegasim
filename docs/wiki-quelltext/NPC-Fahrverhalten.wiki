@@ -1,10 +1,10 @@
-{{Stand|app=2.0.44|appdatum=2026-12-26|ki=Gemini}}
+{{Stand|app=2.0.55|appdatum=2026-12-26|ki=Gemini}}
 [[Datei:OmegaSim-NPC.png|mini|NPC-Einstellungen in OmegaSim]]
 Das '''NPC-Fahrverhalten''' ist die Steuerlogik, mit der [[OmegaSim]] echte [[Carrera HYBRID]]-Autos ohne menschlichen Fahrer über die Bahn bewegt. Ein solches Auto heißt in der App NPC (''non-player character'', computergesteuerter Gegner); im Quelltext und in älteren Fassungen hieß es „Ghost“. Jeder NPC ist ein per [[Bluetooth Low Energy]] verbundenes Auto mit der Garagenrolle '''NPC'''. Die App rechnet für ihn im selben 45-ms-Takt wie für das Fahrerauto ein Zieltempo und eine gewünschte Querlage aus Streckenlayout, Ideallinie, Rennsituation und den anderen Autos, führt beides durch ein eigenes Fahrzeugmodell und schickt das Ergebnis als Gas- und Lenkbyte an das Auto. Weil das Auto weder seine Position auf der Kachel noch seine Querlage meldet, ist fast alles daran Schätzung und Steuerung ohne Rückmeldung; die Seite beschreibt, welche Formeln und Schwellen dabei im Code stehen.
 
 
-== Neuerungen bis v2.0.44 ==
-Ghosts heißen NPCs; der '''NPC-Boxenstopp ist im NPC-Menü ab Werk eingeschaltet''' und nutzt ein eigenes Tank- und Reifenverschleißmodell (<code>src/90a-npc-verbrauch.js</code>) mit '''vier abwechslungsreichen Reifen- und Tankstrategien''' (''Ausgewogen'', ''Aggressiv'', ''Ausdauer'', ''Spritsparer''), '''tankabhängiger Standzeit''' (<code>npcBoxDauerMs</code>, 22&nbsp;%/s Nachtankrate) sowie direkter Erkennung der physischen '''[[Boxenstopp|Carrera Hybrid Boxengasse]]''' (<code>0x0E</code>/<code>0x0F</code>).
+== Neuerungen bis v2.0.55 ==
+Ghosts heißen NPCs; der '''NPC-Boxenstopp ist im NPC-Menü ab Werk eingeschaltet''' und nutzt ein eigenes Tank- und Reifenverschleißmodell (<code>src/90a-npc-verbrauch.js</code>) mit '''vier abwechslungsreichen Reifen- und Tankstrategien''' (''Ausgewogen'', ''Aggressiv'', ''Ausdauer'', ''Spritsparer''), '''tankabhängiger Standzeit''' (<code>npcBoxDauerMs</code>, 22&nbsp;%/s Nachtankrate) sowie direkter Live-Erkennung der physischen '''[[Boxenstopp|Carrera Hybrid Boxengasse]]''' (<code>0x0E</code>/<code>0x0F</code>, ohne Rückfall auf die Startgerade). Bei 2-Spieler-Betrieb plus NPC sowie in der nativen Android-App bleibt die strenge Bluetooth-Funkpriorität zugunsten der Spielerautos geschützt. Lokale '''Drivatare''' entstehen seit v2.0.55 automatisch im Rennen wie auch im freien Fahren (<code>src/70b-telemetrie.js</code>, <code>src/98p-drivatar.js</code>).
 
 == Auf einen Blick ==
 {| class="wikitable"

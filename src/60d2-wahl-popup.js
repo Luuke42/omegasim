@@ -195,6 +195,12 @@
     }
     vfAutoPopupZu();
     vfGarageNeu();
+    // v2.0.55: Direkt nach der Auswahl eines Helikopters / Luftfahrzeugs anzeigen, ob Gyro an oder aus ist.
+    if (typeof vfIstLuftId === 'function' && vfIstLuftId(autoId) && typeof showHudToast === 'function') {
+      const istSigma = typeof VF_DROHNE_SIGMA !== 'undefined' && autoId === VF_DROHNE_SIGMA;
+      const gyroAn = istSigma ? true : (typeof vfHubGyro === 'function' ? vfHubGyro() : true);
+      showHudToast(vfAutoName(autoId) + ' · ' + t('Gyro') + ': ' + (gyroAn ? t('An') : t('Aus')));
+    }
   }
   function vfAutoPopupFarbBild(autoId, o) {
     // v1.8.95 BESTELLT: "Dafuer sollten auch die Vorschaubilder angezeigt werden." Autos mit Vorgabe-Lackierung (Mustang,

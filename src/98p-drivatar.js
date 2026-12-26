@@ -18,6 +18,7 @@
   const DV_STORE = 'omegasim-drivatar.v1';
   const DV_MAX = 60;
   let dvDaten = null;
+  let dvTeleGeprueft = false;
   function dvLesen() {
     let d = null;
     try { d = JSON.parse(localStorage.getItem(DV_STORE) || 'null'); } catch (e) { d = null; }
@@ -30,6 +31,36 @@
   function dvD() { if (!dvDaten) dvDaten = dvLesen(); return dvDaten; }
   function dvSichern() { try { localStorage.setItem(DV_STORE, JSON.stringify(dvD())); } catch (e) { /* voll */ } }
   function dvAutoAn() { return dvD().auto !== false; }
+  // v2.0.55: Bereits lokal gespeicherte eigene Telemetrie-Spuren (omegasim-telemetrie) einmalig als eigene
+  // Drivatare uebernehmen, damit schon vor v2.0.55 gefahrene Runden sofort als Drivatar erscheinen.
+  function dvAusTelemetrieNachladen() {
+    if (dvTeleGeprueft || !dvAutoAn()) return 0;
+    dvTeleGeprueft = true;
+    if (typeof teleLesen !== 'function') return 0;
+    let neu = 0;
+    try {
+      const td = teleLesen();
+      if (!td || typeof td !== 'object') return 0;
+      const oCh = typeof chOnline === 'function' ? chOnline() : null;
+      const dGer = typeof chGeraet === 'function' ? chGeraet() : 'lokal';
+      const vorher = dvD().liste.length;
+      Object.keys(td).forEach((sk) => {
+        const fahrerMap = td[sk] && td[sk].fahrer;
+        if (!fahrerMap || typeof fahrerMap !== 'object') return;
+        Object.keys(fahrerMap).forEach((fk) => {
+          if (fk.indexOf('fremd:') === 0) return;
+          const sp = fahrerMap[fk] && fahrerMap[fk].beste;
+          if (!sp || sp.fremd || !Array.isArray(sp.teile)) return;
+          const name = (oCh && oCh.fahrer) ? oCh.fahrer : (sp.auto || (typeof t === 'function' ? t('Ich') : 'Ich'));
+          const fahrtR = fahrerMap[fk].fahrt && Array.isArray(fahrerMap[fk].fahrt.runden)
+            ? fahrerMap[fk].fahrt.runden.map((x) => x.ms) : null;
+          dvAusSpur(sp, name, dGer, 'eigen', { liste: 'lokal|' + sk, runden: fahrtR });
+        });
+      });
+      neu = Math.max(0, dvD().liste.length - vorher);
+    } catch (e) { /* egal */ }
+    return neu;
+  }
 
   // Eine Spur pruefen und als Drivatar merken (je Person und Strecke die schnellste). Rueckgabe: der Eintrag oder null.
   // v1.9.14 BESTELLT: "Verbessere die Drivatars." info (optional) = { liste, runden }: die Bestenliste, aus der die Spur
@@ -70,15 +101,39 @@
     dvSichern();
     return e;
   }
-  // Drivatare, die auf die Strecke im Editor passen (gleich oder gespiegelt), schnellste zuerst.
+  // Drivatare, die auf die Strecke im Editor passen (gleich, gespiegelt oder B<->G2-aequivalent), schnellste zuerst.
   function dvFuerStrecke(tiles) {
+    dvAusTelemetrieNachladen();
     tiles = tiles || currentTrackTiles;
     if (!tiles || tiles.length < 3) return [];
-    return dvD().liste.filter((x) => x.n === tiles.length && dvTeile(x, tiles)).sort((a, b) => a.ms - b.ms);
+    const skJetzt = typeof skSchluessel === 'function' ? skSchluessel(tiles) : '';
+    return dvD().liste.filter((x) => {
+      if (x.n === tiles.length && dvTeile(x, tiles)) return true;
+      return !!(skJetzt && x.strecke && x.strecke === skJetzt && dvTeile(x, tiles));
+    }).sort((a, b) => a.ms - b.ms);
   }
   function dvTeile(x, tiles) {
-    try { return typeof teleAusrichten === 'function' ? teleAusrichten(x, tiles) : (x.code === trackToCode(tiles, 0) ? x.teile.slice() : null); }
-    catch (e) { return null; }
+    try {
+      const exakt = typeof teleAusrichten === 'function' ? teleAusrichten(x, tiles) : (x.code === trackToCode(tiles, 0) ? x.teile.slice() : null);
+      if (exakt) return exakt;
+      // v2.0.55: Boxengasse (B = 86 cm) vs zwei Geraden (G2 = 2x43 cm) ueber gemeinsamen Streckenschluessel angleichen.
+      if (x && Array.isArray(x.teile) && x.teile.length >= 3 && tiles && tiles.length >= 3
+          && typeof skSchluessel === 'function' && x.strecke && x.strecke === skSchluessel(tiles)) {
+        const altN = x.teile.length, neuN = tiles.length, ms = +x.ms || 0;
+        if (!(ms > 0)) return null;
+        const out = [0];
+        for (let k = 1; k < neuN; k++) {
+          const pos = k * (altN / neuN);
+          const i0 = Math.floor(pos), frac = pos - i0;
+          const t0 = i0 < altN ? x.teile[i0] : ms;
+          const t1 = (i0 + 1) < altN ? x.teile[i0 + 1] : ms;
+          const val = Math.round(t0 + (t1 - t0) * frac);
+          out.push(Math.max(out[k - 1] + 1, Math.min(ms - (neuN - k), val)));
+        }
+        return out;
+      }
+      return null;
+    } catch (e) { return null; }
   }
 
   // ---- v1.9.14: Fahrcharakter aus der Spur ----
@@ -163,17 +218,18 @@
     const g = Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
     return Math.max(-2.5, Math.min(2.5, g)) * streu;
   }
-  // Herkunft aus der Liste der Spur: 'challenge', 'community', 'strecke' (Streckenzeiten) oder '' (unbekannt).
+  // Herkunft aus der Liste der Spur: 'lokal', 'challenge', 'community', 'strecke' (Streckenzeiten) oder '' (unbekannt).
   function dvHerkunft(x) {
     const l = x && x.liste ? String(x.liste) : '';
     if (!l) return '';
+    if (l.indexOf('lokal|') === 0) return 'lokal';
     if (l.indexOf('community|') === 0) return 'community';
     if (l.indexOf('strecke|') === 0) return 'strecke';
     return 'challenge';
   }
   function dvHerkunftText(x) {
     const h = dvHerkunft(x);
-    const txt = h === 'community' ? t('Community') : h === 'strecke' ? t('Streckenzeiten') : h === 'challenge' ? t('Challenge') : '';
+    const txt = h === 'lokal' ? '' : h === 'community' ? t('Community') : h === 'strecke' ? t('Streckenzeiten') : h === 'challenge' ? t('Challenge') : '';
     return x && x.quelle === 'eigen' ? (txt ? txt + ', ' : '') + t('eigene Zeit') : txt;
   }
   // v1.7.95 BESTELLT: "For NPCs with a drivatar, add a pictogram label (maybe a helmet?) next to their names in fitting places

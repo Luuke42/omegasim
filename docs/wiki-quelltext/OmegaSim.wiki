@@ -1,4 +1,4 @@
-{{Stand|app=2.0.44|appdatum=2026-12-26|ki=Gemini}}
+{{Stand|app=2.0.55|appdatum=2026-12-26|ki=Gemini}}
 [[Datei:OmegaSim-Startseite.png|mini|Titelbildschirm von OmegaSim]]
 '''OmegaSim''' ist eine freie, quelloffene App zur Steuerung von [[Carrera HYBRID]]-Autos per [[Bluetooth Low Energy]] sowie ein vollständiger 3D- und VR-Rennsimulator im Modus [[Virtuelles Fahren]]. Sie läuft direkt im Browser (Chrome, Edge, Quest Browser) und als kompakte Android-App (APK mit integrierten OTA-Updates) und ergänzt echte wie virtuelle Fahrzeuge um ein physikalisches [[Fahrverhalten]] (darunter das 500-Hz-4-Rad-Modell ''LibreCorsa''), [[Motorsound|Live-Motorsound aus dem Gaswechsel]], computergesteuerte Gegner ([[NPC-Fahrverhalten|NPCs]]) mit Boxen- und Reifenstrategien, [[Rennarten]], [[Zufallsevents]], die physische [[Boxenstopp|Carrera Hybrid Boxengasse]] (<code>0x0E</code>/<code>0x0F</code>), einen [[Strecken- und Raum-Editor]], [[Challenges]] mit Online-Bestenliste sowie [[Mehrspieler]] über Internet, WLAN und an einem Gerät. Im virtuellen Modus ('''WebGL 2''' mit HDR & MSAA, '''VR / WebXR''' für Meta Quest 3/3S) stehen über 55 Fahrzeuge, Carrera-Bahnen (inkl. aktueller Multiplayer-Strecke), Rollrennstrecken, echte 1:1-Rennstrecken wie die Nürburgring Nordschleife, '''Infinite Rallye''' und der '''Modellflugplatz''' mit RC-Modellen und der faltbaren Kameradrohne '''Sigma''' bereit. OmegaSim ist unabhängig vom Hersteller Carrera; es spricht dieselbe Funkschnittstelle wie die [[Original-App]], deren Protokoll für das Projekt aus Mitschnitten rekonstruiert wurde. Technisch wird OmegaSim als eine einzige HTML-Datei mit JavaScript gebaut, die ohne Server läuft; die Android-Fassung legt eine schlanke Java-Hülle darum. Der Titelbildschirm nennt als Leitsatz „Vollständige Gestaltungsfreiheit für deine Carrera Hybrid Bahn“. In älteren Dateien des Repositorys heißt das Projekt noch „CH Control“.
 
@@ -10,7 +10,7 @@
 |-
 | Lizenz || AGPL-3.0-or-later; mitgelieferte Fahrzeugmodelle, Strecken, Tonaufnahmen, Druckmuster und Wiki-Texte haben eigene Bedingungen (siehe <code>img/autos/*/LIZENZ.txt</code>, <code>img/strecken/LIZENZ.txt</code>, <code>audio/CREDITS.md</code>)
 |-
-| Aktuelle Version || 2.0.44 vom 26.12.2026 (Schema 2.&lt;Woche&gt;.&lt;Push&gt; seit 2.0, davor 1.&lt;Woche&gt;.&lt;Push&gt;)
+| Aktuelle Version || 2.0.55 vom 26.12.2026 (Schema 2.&lt;Woche&gt;.&lt;Push&gt; seit 2.0, davor 1.&lt;Woche&gt;.&lt;Push&gt;)
 |-
 | Plattformen || Browser mit Web Bluetooth & WebGL 2 (Chrome, Edge) am PC und unter Android; WebXR-VR direkt im Browser (Meta Quest 3 / 3S, PCVR); Android-App (APK unter 100 MB mit OTA-Updates, ab Android 7); im Modus Virtuell auf jedem WebGL-fähigen Gerät auch ohne Bluetooth spielbar
 |-
@@ -18,11 +18,11 @@
 |-
 | Programmiersprachen || JavaScript, GLSL ES 3.00 / 1.00 (WebGL 2 / WebGL 1), HTML, CSS; Java (Android-Hülle); Python (Bau, Blender-/Asset-Werkzeuge, Mehrspieler-Host); Cloudflare Workers / Durable Objects & Google Apps Script (Internet-Mehrspieler, Bestenliste, Studie); siehe [[Aufbau von OmegaSim]]
 |-
-| Umfang || 117 JavaScript-Dateien und 2 HTML-Teile in <code>src/</code>, rund 190&nbsp;000 Zeilen JavaScript; kompakte Android-APK unter 100 MB dank k16-Kompression für 3D-Modelle und Cockpits
+| Umfang || 119 JavaScript-Dateien und 2 HTML-Teile in <code>src/</code>, rund 195&nbsp;000 Zeilen JavaScript; kompakte Android-APK unter 100 MB dank k16-Kompression für 3D-Modelle und Cockpits
 |-
 | Android-Kennung || <code>de.lroeseler.omegasim</code>, Capacitor 8.5.2
 |-
-| Selbsttest || 1066 Prüfungen in <code>src/95-selftest.js</code>
+| Selbsttest || über 1070 Prüfungen in <code>src/95-selftest.js</code>
 |-
 | Hauptmenü || FAHREN (Modus Echt / Virtuell) · Challenges · Mehrspieler (Internet, WLAN, Ein Gerät) · Optionen · (Entwickler)
 |-
@@ -74,7 +74,7 @@ OmegaSim vereint fünf nahtlos verzahnte Spielbereiche in derselben Oberfläche:
 * '''Modus Virtuell (3D)''' – 3D-Rennsimulation auf Basis von '''WebGL 2''' (GLSL ES 3.00, <code>RGBA16F</code>-HDR-Framebuffer, Hardware-MSAA, Hardware-Shadow-Maps, automatischer WebGL-1-Fallback) mit über 55 Fahrzeugen, 2-Spieler-Splitscreen, kategorisierter Auto- und Streckenwahl (Carrera Hybrid inkl. aktueller Multiplayer-Strecke, Rollrennstrecken 1:50 und echte 1:1-Strecken wie Nürburgring Nordschleife, Hockenheimring, Zolder, Sachsenring und Racepark Meppen).
 * '''VR / WebXR''' – direkt im Browser der '''Meta Quest 3 / 3S''' oder mit PCVR-Headset (90 Hz, <code>OVR_multiview2</code>-Single-Pass-Stereo) in voll modellierten 6-DOF-3D-Cockpits mit geformten Live-Rückspiegeln und 3D-Bordinstrumenten.
 * '''Infinite Rallye''' – prozedural generierte Endlos-Wertungsprüfungen mit sechs Fahrbahnbelägen (Asphalt, Schotter, Erde, Schnee, 5 % Eis, Matsch), Beifahrer-Gebetbuch und 18 eigenen Rallye-Klassikern samt 3D-Scheinwerfern und Bremslichtern.
-* '''Modellflugplatz''' – freies Gelände mit Asphaltpiste 09/27, Helipad, Vereinsheim, Bäumen, geparkten Speed-Dreams-Autos, RC-Flugzeugen, Helikoptern, FPV-Renndrohne und der selbststabilisierenden faltbaren Kameradrohne '''Sigma''' (Mode-2-Steuerung).
+* '''Modellflugplatz''' – freies Gelände mit Asphaltpiste 09/27, Helipad, Vereinsheim, Hangar, 3D-Kollisionen (Bäume, Gebäude, Zäune, geparkte Speed-Dreams-Autos), Speed-Knopf (<code>0,6×</code>–<code>2×</code>), Gyro-Anzeige, RC-Flugzeugen, Helikoptern (auch im 2-Spieler-Splitscreen mit Stereo-Ton), FPV-Renndrohne und der selbststabilisierenden faltbaren Kameradrohne '''Sigma''' (Mode-2-Steuerung).
 
 == Bedienung ==
 === Im Browser ===

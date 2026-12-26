@@ -1,11 +1,14 @@
-{{Stand|app=1.4.80|appdatum=15.11.2026}}
-'''Telemetrie''' ist ein Analysewerkzeug in [[OmegaSim]], mit dem sich zwei Runden derselben Strecke vergleichen lassen. Die Seite wird über '''Optionen → Telemetrie''' geöffnet und zeigt, wo auf der Strecke Zeit gewonnen oder verloren wird.
+{{Stand|app=2.0.55|appdatum=2026-12-26|ki=Gemini}}
+'''Telemetrie''' ist das Runden- und Spur-Analysewerkzeug in [[OmegaSim]], mit dem sich zwei Runden derselben Strecke vergleichen lassen und aus dem automatisch lokale '''Drivatare''' entstehen. Die Seite wird über '''Optionen → Telemetrie''' geöffnet und zeigt, wo auf der Strecke Zeit gewonnen oder verloren wird.
 
 == Überblick ==
-Während einer gewerteten Fahrt zeichnet OmegaSim eine Runde als ''Spur'' auf: die Zwischenzeiten je Streckenteil, die Gesamtzeit und etwa zehn Messpunkte pro Sekunde mit Tempo, Gas, Bremse, Gang und Lenkung. Die Telemetrie-Seite lädt gespeicherte Spuren und stellt zwei Runden A und B einander gegenüber. Sie ist als WIP gekennzeichnet.
+Während einer Fahrt im Bahn-Modus zeichnet OmegaSim jede gültige Runde als ''Spur'' auf: die Zwischenzeiten je Streckenteil, die Gesamtzeit und rund zehn Messpunkte pro Sekunde mit Tempo, Gas, Bremse, Gang und Lenkung. Die Telemetrie-Seite lädt gespeicherte Spuren und stellt zwei Runden A und B einander gegenüber.
 
-== Aufzeichnung ==
-Eine Spur wird nur während eines aktiven Rennens oder einer Time-Attack-Fahrt aufgezeichnet. Bei jedem bestätigten Teilwechsel wird die Zwischenzeit festgehalten; parallel laufen Messpunkte im Abstand von 100 Millisekunden. Pro Strecke werden die beste und die letzte Runde sowie alle gewerteten Runden der letzten Fahrt gespeichert. Gespiegelt gefahrene Strecken zählen wie in der Time Attack als dieselbe Strecke.
+== Aufzeichnung & automatische Drivatare ==
+* '''Rennen, Time Attack und Freies Fahren (seit v2.0.55):''' Spuren werden nicht mehr nur in gewerteten Rennen oder der Time Attack aufgezeichnet, sondern ab '''v2.0.55''' auch im '''freien Fahren''' auf der gebauten Bahn (<code>trackMode === 'on'</code>).
+* '''Boxengassen-Deduplizierung:''' Aufeinanderfolgende Meldungen der physischen Carrera Hybrid Boxengasse (<code>0x0E</code> → <code>0x0F</code>) zählen als ein einzelnes Streckenteil, sodass Spuren mit Boxengasse sauber mit dem Layout übereinstimmen.
+* '''Sofortige lokale Drivatare:''' Sobald eine gültige Telemetrie-Runde gespeichert wird (und beim Nachladen bereits früher gefahrener Runden aus <code>omegasim-telemetrie</code>), legt OmegaSim daraus sofort einen eigenen lokalen '''Drivatar''' (<code>src/98p-drivatar.js</code>) an – ganz ohne Online-Upload. Beim Streckenabgleich gelten eine Boxengasse (<code>B</code>) und eine Doppelgerade (<code>G2</code>) als geometrisch gleichwertig, sodass Drivatare auf beiden Varianten erscheinen.
+* Pro Strecke werden die beste und die letzte Runde sowie alle gewerteten Runden der letzten Fahrt gespeichert; gespiegelt gefahrene Strecken zählen wie in der Time Attack als dieselbe Strecke.
 
 == Auswertung ==
 Auf der Seite wählt man Strecke sowie Runde A und B (letzte, beste oder eine konkrete Runde der letzten Fahrt). Das Ergebnis umfasst:
@@ -15,11 +18,12 @@ Auf der Seite wählt man Strecke sowie Runde A und B (letzte, beste oder eine ko
 * ein Balkendiagramm mit dem Gewinn oder Verlust je Teil
 * eine Tempokurve über den Rundenweg mit Gas- und Bremsspuren von A
 
-== Live-Delta ==
-In der Time Attack zeigt das Cockpit an jedem Teilwechsel einen Live-Wert, wie weit die laufende Runde von der eigenen Bestrunde entfernt ist (grün für schneller, rot für langsamer). Damit sieht man schon während der Runde, wo Zeit verloren geht.
+== Live-Delta & Online-Spuren ==
+In der Time Attack zeigt das Cockpit an jedem Teilwechsel einen Live-Wert, wie weit die laufende Runde von der eigenen Bestrunde entfernt ist (grün für schneller, rot für langsamer). Beim Hochladen von Online-Streckenzeiten (über Google Apps Script oder den seit '''v2.0.55''' verfügbaren '''Cloudflare-Workers-/D1-Backend-Ersatz''' in <code>tools/cf-zeiten/</code>) werden passende Spuren zusätzlich als Online-Drivatare für andere Fahrer geteilt.
 
-== Weblinks ==
+== Siehe auch ==
 * [[Statistik]]
+* [[NPC-Fahrverhalten]]
 * [[Pacejka]]
 
 [[Kategorie:OmegaSim]]

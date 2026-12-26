@@ -17,13 +17,13 @@
 </div>
 <h1 class="wiki-title">Virtuelles Fahren</h1>
 <div class="mw-content-ltr mw-parser-output" lang="de" dir="ltr"><div class="omegasim-stand" style="border:1px solid #a2a9b1; border-left:4px solid #36c; background-color:var(--background-color-neutral-subtle, #f8f9fa); color:inherit; padding:6px 12px; margin:0 0 1em 0; font-size:90%; line-height:1.5;">
-<p><b>Stand dieses Artikels:</b> OmegaSim <b>2.0.44</b> vom 2026-12-26 · Firmware des Autos: nicht bekannt (OmegaSim liest die Firmware-Version nicht aus)<br />
+<p><b>Stand dieses Artikels:</b> OmegaSim <b>2.0.55</b> vom 2026-12-26 · Firmware des Autos: nicht bekannt (OmegaSim liest die Firmware-Version nicht aus)<br />
 <small>Dieser Text wurde <b>mithilfe von KI erstellt</b> (Gemini) und ist nicht in jedem Punkt von Menschen geprüft. Fehler bitte direkt verbessern oder auf der Diskussionsseite melden, siehe <a href="./Mitmachen.html" title="Mitmachen">Mitmachen</a>. Die öffentliche Fassung auf luuke42.github.io/omegasim kann älter sein als der hier beschriebene Stand.</small>
 </p>
 </div>
 <figure class="mw-default-size" typeof="mw:File/Thumb"><a href="https://omegasim.miraheze.org/wiki/Datei:OmegaSim-Garage.png" class="mw-file-description"><img src="images/250px-OmegaSim-Garage.png" decoding="async" loading="lazy" width="250" height="168" class="mw-file-element" srcset="images/500px-OmegaSim-Garage.png 2x" data-file-width="1280" data-file-height="860" /></a><figcaption>Die Garage von OmegaSim, über die auch der Modus Virtuell erreichbar ist</figcaption></figure>
 <p><b>Virtuelles Fahren</b> ist der 3D- und VR-Simulationsmodus von <a href="./OmegaSim.html" title="OmegaSim">OmegaSim</a>, in dem Fahrzeuge und Flugmodelle ohne Bluetooth-Verbindung in einer eigenen <b>WebGL-2</b>-Grafikengine (mit <b>VR / WebXR</b>-Unterstützung) gesteuert werden. Für die Rennlogik der App erzeugt ein virtuelles Fahrzeug dieselben 19-Byte-Meldungen im 45-ms-Takt wie ein echtes <a href="./Carrera_HYBRID.html" title="Carrera HYBRID">Carrera HYBRID</a>-Auto; dadurch laufen Rundenzählung, Sektoren, <a href="./Rennarten.html" title="Rennarten">Rennarten</a>, <a href="./Boxenstopp.html" title="Boxenstopp">Boxenstopp</a>, <a href="./Motorsound.html" title="Motorsound">Live-Motorsound aus dem Gaswechsel</a>, Telemetrie, <a href="./Challenges.html" title="Challenges">Challenges</a>, Meisterschaft und <a href="./Mehrspieler.html" title="Mehrspieler">Internet-Mehrspieler</a> nahtlos mit. Verwandt, aber getrennt davon ist <b>Rennen simulieren</b> (<code>src/90b-sim.js</code>), bei dem NPC-Attrappen ohne 3D-Ansicht mit der vollständigen <a href="./NPC-Fahrverhalten.html" title="NPC-Fahrverhalten">NPC-Steuerung</a> gegeneinander antreten.
-</p><p>Die Fahrzeugflotte umfasst in Version <b>2.0.44</b> <b>über 55 spielbare Modelle</b> (60 Einträge inkl. RC-Flugmodellen und Drohnen) aus freien Projekten wie <b><a rel="nofollow" class="external text" href="https://www.speed-dreams.org/">Speed Dreams</a></b>, <b>vecarz</b> sowie Community-Bauten (u.&#160;a. von <b>Gnen54</b>), jeweils mit eigener Lizenzdatei unter <code>img/autos/*/LIZENZ.txt</code>, passendem Datenblatt-Motor und 3D-Cockpit.
+</p><p>Die Fahrzeugflotte umfasst in Version <b>2.0.55</b> <b>über 55 spielbare Modelle</b> (60 Einträge inkl. RC-Flugmodellen und Drohnen) aus freien Projekten wie <b><a rel="nofollow" class="external text" href="https://www.speed-dreams.org/">Speed Dreams</a></b>, <b>vecarz</b> sowie Community-Bauten (u.&#160;a. von <b>Gnen54</b>), jeweils mit eigener Lizenzdatei unter <code>img/autos/*/LIZENZ.txt</code>, passendem Datenblatt-Motor und 3D-Cockpit.
 </p>
 <meta property="mw:PageProp/toc" />
 <div class="mw-heading mw-heading2"><h2 id="Auf_einen_Blick">Auf einen Blick</h2></div>
@@ -89,11 +89,11 @@
 <table class="wikitable">
 <tbody><tr>
 <th>Kategorie</th>
-<th>Enthaltene Fahrzeuge (Stand v2.0.44)
+<th>Enthaltene Fahrzeuge (Stand v2.0.55)
 </th></tr>
 <tr>
 <td><b>GT3 / GT / DTM</b> (inkl. LMH)</td>
-<td><b>Ferrari 499P LMH</b> (vecarz, neu in 2.0.44), <b>Mercedes-AMG GT3 Evo 2020</b> (vecarz, neu in 2.0.44), <b>Chevrolet Corvette C8.R GT3 TF Sport</b> (vecarz, neu in 2.0.44), <b>Porsche 992 GT3 R</b> (vecarz, u.&#160;a. asymmetrische Lionspeed-Lackierung), Ford Mustang GT3, BMW M4 GT3, Ferrari 296 GT3, Chevrolet Corvette C6.R (inkl. Compuware #3), Audi RS5 DTM 2019, Maserati MC12 GT1 (AF Corse / Vitaphone), Porsche 911 GT3 &amp; Mercedes-AMG GT (Gnen54) sowie die Speed-Dreams-GTs Vulture V5.R, Archer R-9 und Boxer 96 / Carson
+<td><b>Ferrari 499P LMH</b> (vecarz, neu in 2.0.55), <b>Mercedes-AMG GT3 Evo 2020</b> (vecarz, neu in 2.0.55), <b>Chevrolet Corvette C8.R GT3 TF Sport</b> (vecarz, neu in 2.0.55), <b>Porsche 992 GT3 R</b> (vecarz, u.&#160;a. asymmetrische Lionspeed-Lackierung), Ford Mustang GT3, BMW M4 GT3, Ferrari 296 GT3, Chevrolet Corvette C6.R (inkl. Compuware #3), Audi RS5 DTM 2019, Maserati MC12 GT1 (AF Corse / Vitaphone), Porsche 911 GT3 &amp; Mercedes-AMG GT (Gnen54) sowie die Speed-Dreams-GTs Vulture V5.R, Archer R-9 und Boxer 96 / Carson
 </td></tr>
 <tr>
 <td><b>Formel 1</b> (Formel 26)</td>
@@ -246,7 +246,7 @@
 <td><b>VR / WebXR</b> für Meta Quest 3 / 3S (90 Hz, Multiview), <b>6-DOF-AAA-Cockpits</b> mit geformten Live-Rückspiegeln &amp; 3D-Instrumenten (unteres HUD im Cockpit ausgeblendet, Restdaten unten rechts), einheitliches <b>500-Hz-4-Rad-SI-Modell LibreCorsa</b> für alle Rundstreckenautos, faltbare Kameradrohne <b>Sigma</b> (Mode 2)
 </td></tr>
 <tr>
-<td>2.0.40–2.0.44</td>
+<td>2.0.40–2.0.55</td>
 <td><b>WebGL 2</b> mit <code>RGBA16F</code>-HDR, Hardware-MSAA, Hardware-Shadow-Maps und UBO/VAO-Pipeline; Pacejka-Kalibrierung (<code>3,4</code> / <code>2,8</code>); kategorisierte Auto- und Strecken-Popups inkl. direkter Wahl der <b>aktuellen Multiplayer-Strecke</b> unter <i>Carrera Hybrid</i> ohne Überschreiben der Editor-Bahn; neue vecarz-Modelle <b>Ferrari 499P LMH</b>, <b>Mercedes-AMG GT3 Evo 2020</b> und <b>Chevrolet Corvette C8.R GT3 TF Sport</b>
 </td></tr></tbody></table>
 <div class="mw-heading mw-heading2"><h2 id="Einzelnachweise">Einzelnachweise</h2></div>

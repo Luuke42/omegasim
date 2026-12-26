@@ -3850,6 +3850,9 @@
     // hinausgehen - die Begruendung steht bei fahrhilfeVollGilt(). In 'aus' und 'quer' ist
     // diese Zeile dieselbe wie vorher.
     let steer = fahrhilfeVollGilt() ? 0 : steerX;
+    // v2.0.55: Carrera Hybrid Boxengasse im Mitlenken-Modus ('quer' / 'voll'):
+    // gezielter Rechtseinschlag (+1.0) in das Firmware-Einparkmakro bzw. gerades Ausfahren ohne Pit-Loop.
+    if (typeof pitBoxMitlenkLenk === 'function') steer = pitBoxMitlenkLenk(steer);
     // Bei gelber Flagge und in der Einfuehrungsrunde faehrt das Auto selbst. Siehe
     // autopilotGrund() fuer die zwei Gruende und autopilot() fuer die Regelung.
     const ap = autopilot(rawBrake);
@@ -3874,9 +3877,22 @@
     // Abseits der Bahn gedeckelt, und zwar VOR der Physik. Genau das war der Fehler beim
     // Gasfaktor: er wirkte nach der Physik auf die Ausgabe, der Tacho zeigte volles Tempo
     // und das Auto fuhr langsamer. Hier sagen Anzeige und Auto dasselbe.
-    // Die Drosselung an ihrem Schalter ...
+    // v2.0.55: Fuer echte Autos mit neuer Firmware NICHT die Beschleunigung aus dem Stand
+    // abwuergen (sonst kommt das echte Auto abseits nicht mehr vom Fleck!): volles Anfahrgas
+    // bis zum Abseits-Tempolimit, erst ab dort sanft auf das Abseits-Tempo deckeln.
     if (offtrackGilt()) {
-      rawThrottle = Math.min(rawThrottle, OFFTRACK_GAS);
+      const istVfOff = typeof vfAktiv === 'function' && vfAktiv();
+      if (istVfOff) {
+        rawThrottle = Math.min(rawThrottle, OFFTRACK_GAS);
+      } else {
+        const offMaxKmh = (physEngine.config.topSpeedKmh || 4.0) * OFFTRACK_GAS;
+        const vOff = Math.abs(physEngine.state.speedKmh || 0);
+        if (vOff >= offMaxKmh) rawThrottle = Math.min(rawThrottle, OFFTRACK_GAS);
+        else if (vOff > offMaxKmh * 0.85) {
+          const uOff = (vOff - offMaxKmh * 0.85) / Math.max(0.05, offMaxKmh * 0.15);
+          rawThrottle = Math.min(rawThrottle, 1 - (1 - OFFTRACK_GAS) * uOff);
+        }
+      }
     }
     // Fruehstart-Strafe (70-race.js): kurz kein Gas und bremsen. try, weil der Takt schon laeuft,
     // bevor 70-race.js seine Konstanten angelegt hat (temporale Todeszone beim Laden).
@@ -4063,7 +4079,20 @@
       // Die Lenkung nur, wenn er sie fuehren DARF - siehe `lenkt` in autopilot().
       if (ap2.lenkt) lenkung = ap2.steer;
     }
-    if (offtrackGiltFuer(z.nr)) gas = Math.min(gas, OFFTRACK_GAS);
+    if (offtrackGiltFuer(z.nr)) {
+      const istVfOffZ = typeof vfAktiv === 'function' && vfAktiv();
+      if (istVfOffZ) {
+        gas = Math.min(gas, OFFTRACK_GAS);
+      } else {
+        const offMaxZ = (z.motor.config.topSpeedKmh || 4.0) * OFFTRACK_GAS;
+        const vOffZ = Math.abs(z.motor.state.speedKmh || 0);
+        if (vOffZ >= offMaxZ) gas = Math.min(gas, OFFTRACK_GAS);
+        else if (vOffZ > offMaxZ * 0.85) {
+          const uOffZ = (vOffZ - offMaxZ * 0.85) / Math.max(0.05, offMaxZ * 0.15);
+          gas = Math.min(gas, 1 - (1 - OFFTRACK_GAS) * uOffZ);
+        }
+      }
+    }
     let startSperreZ = false;
     try {
       if (fruehstartStrafeAktiv(z.nr)) { gas = 0; bremse = Math.max(bremse, FRUEHSTART_BREMSE); }

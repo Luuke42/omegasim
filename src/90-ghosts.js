@@ -1556,7 +1556,7 @@
     const lm = car.letzteModeBytes;
     const modusGleich = lm ? (lm[0] === m16 && lm[1] === m17 && lm[2] === m18) : (m16 < 0 && m17 < 0 && m18 < 0);
     const halt = throttle === 0 && lb && lb[1] !== 0;
-    const scharfRunter = !!(lb && lb[1] > 0 && (lb[1] - throttle) >= 0.06);
+    const scharfRunter = !!(lb && lb[1] > 0 && (lb[1] - throttle) >= 0.10);
     const bremsEin = !!(lightBits & LIGHT_BRAKE) && (!lb || !(lb[2] & LIGHT_BRAKE));
     const istEngCode = (c) => c === TILE_TYPE.HAIRPIN || c === TILE_TYPE.HAIRPIN_LEFT || c === CODE_ENGE;
     const haarnadelBlick = !modusGleich && !!modeBytes && (istEngCode(m16) || istEngCode(m17) || istEngCode(m18));
@@ -1565,6 +1565,14 @@
       && (!lb || Math.abs(lb[0] - steer) >= 0.2
           || (car.tileCode === CODE_BOX_EIN && Math.abs(lb[1] - throttle) >= 0.05)));
     const dringend = !!(halt || scharfRunter || bremsEin || haarnadelBlick || boxEinfahrtDringend);
+    // v2.0.55 BLE-PRIORITAET: Bei mehreren menschlichen Spielern (z.B. Spieler 2 + NPC) oder auf nativer
+    // Android-APK (CONNECTION_PRIORITY_HIGH) duerfen NPCs NIEMALS writeInFlight umgehen (Ruecken-an-Ruecken-
+    // Warteschlange aus v1.2.66). Auf Single-Player-PC-Web-BLE nur echte Kanten (halt/bremsEin/haarnadelBlick/
+    // boxEinfahrtDringend), NICHT jede sanfte 0,06-Rampe von scharfRunter!
+    const mehrSpielerAktiv = typeof zweiSpieler !== 'undefined' && zweiSpieler
+      && typeof zusatzAktiv === 'function' && zusatzAktiv().length > 0;
+    const istNativApp = typeof window !== 'undefined' && !!(window.OMEGA_APP && window.OMEGA_APP.nativ);
+    const dringendFlanke = !!(halt || bremsEin || haarnadelBlick || boxEinfahrtDringend);
     if (car.writeInFlight && jetzt - (car.writeSeit || 0) < FUNK_HAENGT_MS) {
       // BESTELLT: Latenz (Stabilitaet und geringe Latenz auf 100-EUR-Handys, 2 Spieler + 2 NPCs).
       // Korrektur nach 1.2.66: 1.2.50 liess Einpark-/Haltefolgen (randHalt) und den Zieleinlauf
@@ -1578,11 +1586,10 @@
       // wird wie immer verworfen. Durchgereicht wird OHNE writeInFlight/writeGen anzufassen:
       // funkSchreiben() legt das Paket in den einen Warteplatz (ersetzt dort ein aelteres), und
       // der laufende Aufruf sendet es im selben Durchgang - erst danach faellt writeInFlight.
-      // v2.0.48: Auch dringende Brems-/Haarnadel-Vorausblick-Pakete laufender NPCs werden in den
-      // einen Warteplatz von funkSchreiben() durchgereicht, damit WinRT-Web-Bluetooth am PC keine
-      // Bremsung verwirft, solange noch ein altes Vollgas-Paket unterwegs ist.
+      // v2.0.48 / v2.0.55: Nur im Single-Player-PC-Web-BLE duerfen harte Brems-/Haarnadel-Flanken
+      // laufender NPCs in den Warteplatz durchgereicht werden.
       const folge = g && (g.randHalt || g.finish);
-      const dringendNpc = !folge && dringend && g && g.running && car.role !== 'player';
+      const dringendNpc = !folge && !mehrSpielerAktiv && !istNativApp && dringendFlanke && g && g.running && car.role !== 'player';
       if ((!folge && !dringendNpc) || car.testSenke) return;
       const phase = folge ? (g.randHalt ? 'r:' : 'f:') + folge.phase : null;
       const pktNeu = buildCommandPacket(steer, throttle, lightBits, modeBytes,
@@ -5866,12 +5873,17 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     }
   }
 
-  // Alle Kachel-Indizes mit physischer Carrera Hybrid Boxengasse (TILE_TYPE.PIT) im aktuellen Layout.
+  // Alle Kachel-Indizes mit physischer Carrera Hybrid Boxengasse (TILE_TYPE.PIT) im aktuellen Layout
+  // (inkl. v2.0.55 live per 0x0E/0x0F erkannter Boxengassen-Kachel, falls Layout G2 statt B hat).
   function pitBoxIndizes() {
     const out = [];
     if (!currentTrackTiles) return out;
     for (let i = 0; i < currentTrackTiles.length; i++) {
       if (currentTrackTiles[i] && currentTrackTiles[i].type === TILE_TYPE.PIT) out.push(i);
+    }
+    if (!out.length && typeof trackBoxLiveIndex === 'function') {
+      const liveIdx = trackBoxLiveIndex(currentTrackTiles);
+      if (liveIdx >= 0) out.push(liveIdx);
     }
     return out;
   }
@@ -5929,10 +5941,11 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   // rund zwei Teile Rollweg - dann liegt die NPC-Box auf dem ersten Stueck mit zwei Geraden ab drei Teilen dahinter.
   function pitKachel() {
     if (!currentTrackTiles || currentTrackTiles.length < 3) return -1;
-    // v2.0.43: Ist die Carrera Hybrid Boxengasse aktiv und im Layout eingebaut, pitten NPCs direkt dort.
+    // v2.0.43 / v2.0.55: Ist die Carrera Hybrid Boxengasse aktiv, pitten NPCs direkt dort — und fallen
+    // NIEMALS auf die Start/Ziel-Gerade (ortStartIndex) zurueck, wenn keine PIT-Kachel im Layout markiert ist!
     if (npcBoxengasseAktiv()) {
-      const bi = currentTrackTiles.findIndex((t) => t && t.type === TILE_TYPE.PIT);
-      if (bi >= 0) return bi;
+      const boxen = pitBoxIndizes();
+      return boxen.length ? boxen[0] : -1;
     }
     const s = ortStartIndex(currentTrackTiles);
     const sc = typeof garage !== 'undefined' && garage.some((c) => c.role === 'safetycar' && c.device);
@@ -6617,13 +6630,13 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       // aktuelle sein)." Der Querlagen-Weg sind die Phasen rand > halt > stand > raus von vor v1.2.4 (pitQuer und
       // pitZiel bedienen sie weiter); Standard bleibt die Einparkfolge.
       const nT = (typeof currentTrackTiles !== 'undefined' && currentTrackTiles) ? currentTrackTiles.length : 0;
-      const vorPk = nT > 1 ? (pk - 1 + nT) % nT : pk;
+      const vorPk = (pk >= 0 && nT > 1) ? (pk - 1 + nT) % nT : -1;
       // v2.0.48: Bei physischer Boxengasse schon 2 Teile vorher rechts ansetzen (ausser vor/in einer Haarnadel),
       // damit ein NPC von der linken Spur sicher rechtzeitig die rechte Boxeneinfahrt (0x0E) trifft.
-      const vorPk2 = (nT >= 4 && tileTightness(currentTrackTiles[(pk - 2 + nT) % nT] && currentTrackTiles[(pk - 2 + nT) % nT].type) < 2)
+      const vorPk2 = (pk >= 0 && nT >= 4 && tileTightness(currentTrackTiles[(pk - 2 + nT) % nT] && currentTrackTiles[(pk - 2 + nT) % nT].type) < 2)
         ? (pk - 2 + nT) % nT : vorPk;
       const ort = npcTankort();
-      if (ort === 'boxengasse' && (g.tileIndex === pk || g.tileIndex === vorPk || g.tileIndex === vorPk2 || (typeof isBoxCode === 'function' && isBoxCode(car.tileCode)))) {
+      if (ort === 'boxengasse' && ((pk >= 0 && (g.tileIndex === pk || g.tileIndex === vorPk || g.tileIndex === vorPk2)) || (typeof isBoxCode === 'function' && isBoxCode(car.tileCode)))) {
         p.ort = 'boxengasse'; p.phase = 'box_einfahrt'; p.at = now;
         p.boxGesehen = typeof isBoxCode === 'function' && isBoxCode(car.tileCode);
         p.boxBayAt = (car.tileCode === CODE_BOX_BUCHT || car.tileCode === CODE_PIT) ? now : 0;
@@ -6714,6 +6727,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         }
         return true;
       }
+      if (pk < 0) return true;
       const nT2 = (typeof currentTrackTiles !== 'undefined' && currentTrackTiles) ? currentTrackTiles.length : 0;
       const vorPk1 = nT2 > 1 ? (pk - 1 + nT2) % nT2 : pk;
       const vorPk2b = (nT2 >= 4 && tileTightness(currentTrackTiles[(pk - 2 + nT2) % nT2] && currentTrackTiles[(pk - 2 + nT2) % nT2].type) < 2)
@@ -6839,10 +6853,10 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     if (!npcBoxengasseAktiv() || !car || !car.ghost || car.ghost.pit) return false;
     const tiles = currentTrackTiles;
     if (!tiles || tiles.length < 3 || car.ghost.tileIndex === null || car.ghost.tileIndex === undefined) return false;
-    const bi = tiles.findIndex((t) => t && t.type === TILE_TYPE.PIT);
-    if (bi < 0) return false;
-    const n = tiles.length, vorBi = (bi - 1 + n) % n;
-    return car.ghost.tileIndex === bi || car.ghost.tileIndex === vorBi;
+    const boxen = pitBoxIndizes();
+    if (!boxen.length) return typeof isCarreraBoxCode === 'function' && isCarreraBoxCode(car.tileCode);
+    const n = tiles.length;
+    return boxen.some((bi) => car.ghost.tileIndex === bi || car.ghost.tileIndex === ((bi - 1 + n) % n));
   }
   // v1.3.123: maximale NPC-Querlage (Optionen -> NPCs). BESTELLT: "Bei allen NPC-Linien ca. 5 %
   // der Aussenseite begrenzen ... das Firmware-Update erlaubt den NPCs weit aussen zu fahren,
@@ -11577,6 +11591,11 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       // dauert mindestens 250 ms, waehrend dieser Takt alle 45 ms laeuft: zwei Wechsel
       // zwischen zwei Takten kann es nicht geben.
       ortAbgleich(car);
+      // v2.0.55: Live-Erkennung physischer 0x0E/0x0F-Boxengasse auch ueber NPCs (damit NPCs selbst dann
+      // in die Boxengasse statt auf die Startgerade fahren, wenn das Layout G2 statt B hat).
+      if (typeof trackBoxLiveMelden === 'function' && typeof isCarreraBoxCode === 'function' && isCarreraBoxCode(car.tileCode)) {
+        trackBoxLiveMelden(g.tileIndex);
+      }
       // Und die Richtungsprobe: sie braucht nur den gemeldeten Code und das Layout, also
       // dieselbe Gelegenheit. Begruendung bei richtungPruefen().
       richtungPruefen(car);
@@ -11621,7 +11640,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       const boxZweiVor = npcBoxengasseAktiv() && nTr >= 4 && pk0 >= 0
         && tileTightness(currentTrackTiles[(pk0 - 2 + nTr) % nTr] && currentTrackTiles[(pk0 - 2 + nTr) % nTr].type) < 2;
       const vorBoxDirekt = pk0 >= 0 && g.tileIndex !== null && (g.tileIndex + 1) % nTr === pk0;
-      const vorBox = vorBoxDirekt || (boxZweiVor && g.tileIndex !== null && (g.tileIndex + 2) % nTr === pk0);
+      const direktAufLiveBox = npcBoxengasseAktiv() && pk0 < 0 && typeof isCarreraBoxCode === 'function' && isCarreraBoxCode(car.tileCode);
+      const vorBox = vorBoxDirekt || direktAufLiveBox || (boxZweiVor && g.tileIndex !== null && (g.tileIndex + 2) % nTr === pk0);
       const verbrauchGrund = vorBox ? npcBoxGrund(car) : '';
       const planFaellig = (g.laps || 0) >= (g.pitFaellig || 0) && npcBandGilt(car);
       const boxFrei = vorBox && (planFaellig || reifenNot || verbrauchGrund) && pitErlaubt(car);
@@ -14126,7 +14146,12 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       prevTyreSelect = tyreNow;
 
       const fuelNow = readBindingValue(pad, bindings.fuelSelect) > BUTTON_CAPTURE_THRESHOLD;
-      if (fuelNow && !prevFuelSelect) { if (trackEditorPad('next')) { /* Editor */ } else if (konsoleMenue()) konsoleReiterSchritt(1); else pitVorwahlSchalten('refuel'); }
+      if (fuelNow && !prevFuelSelect) {
+        if (trackEditorPad('next')) { /* Editor */ }
+        else if (konsoleMenue()) konsoleReiterSchritt(1);
+        else if (imVf && typeof VF !== 'undefined' && VF.hubschrauber && !VF.zuschauer && typeof vfFlugSpeedWechseln === 'function') vfFlugSpeedWechseln();
+        else pitVorwahlSchalten('refuel');
+      }
       prevFuelSelect = fuelNow;
 
       // L3: Vollbild umschalten - im Cockpit race-fs, im Streckeneditor track-fs. Nach

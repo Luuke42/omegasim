@@ -1,19 +1,27 @@
-{{Stand|app=1.7.48|appdatum=2026-12-01}}
-Der '''RC Stunt Copter''' (WIP) ist ein ferngesteuerter Hubschrauber im [[Virtuelles Fahren|virtuellen Fahren]] von [[OmegaSim]]. Er wurde von DeepSeek gebaut und geprüft und fliegt im freien Training über die Strecke.
+{{Stand|app=2.0.55|appdatum=2026-12-26|ki=Gemini}}
+Der '''RC Stunt Copter''' (WIP) ist der ferngesteuerte 3D-Kunstflug-Helikopter im [[Virtuelles Fahren|virtuellen Fahren]] von [[OmegaSim]]. Zusammen mit dem '''H135 Rettungsheli''', der '''5-Zoll-6S-FPV-Renndrohne''', der faltbaren Kameradrohne '''Sigma''' sowie den vier '''RC-Flugzeugen''' (Trainer, P-51D Mustang RC, 3D-Kunstflugzeug und 12-Blatt-EDF-Sport-Jet) bildet er den Modellflug-Bereich auf dem '''Modellflugplatz''' und auf jeder gebauten Strecke.
 
-== Steuerung ==
-* Zwei Sticks wie bei einer RC-Fernsteuerung im Mode 2; Tastatur W/S, A/D und Pfeiltasten.
-* Am Handy ohne Gamepad zwei Touch-Sticks: links Steigen und Drehen, rechts Neigen und Rollen. Seit 1.7.42 sind sie etwas größer.
-* Höhe und Tempo stehen im HUD; Runden zählen an Toren.
+== Steuerung & Speed-Knopf ==
+* '''Mode 2 (Standard):''' Linker Stick = Steigen/Sinken (Kollektiv) und Drehen (Gieren); rechter Stick = Nicken (vor/zurück) und Rollen (links/rechts). Tastatur: <code>W</code>/<code>S</code>, <code>A</code>/<code>D</code> und Pfeiltasten.
+* '''Touch-Steuerung am Handy:''' Zwei Touch-Sticks (links Steigen/Drehen, rechts Neigen/Rollen).
+* '''Speed-Knopf (seit v2.0.55):''' Über den klickbaren '''Speed-Knopf''' im Flug-HUD, das Blitz-Symbol in der oberen Knopfleiste, die Taste <code>B</code> oder <code>R1</code>/<code>RB</code> am Controller lässt sich das Flugtempo live zwischen '''<code>0,6×</code>''', '''<code>1×</code>''' (Standard), '''<code>1,5×</code>''' und '''<code>2×</code>''' umschalten.
+* '''Anzeige & Tore:''' Höhe, Flugtempo, Speed-Stufe und Gyro-Status stehen im HUD (auch kompakt im Cockpit-HUD); Runden zählen beim Durchfliegen der leuchtenden Tore.
 
-== Optionen ==
-Unter '''Optionen → RC Heli''': Gyro-Stabilisierung (richtet den Hubschrauber ohne Eingabe von selbst auf), Rollen umkehren, Nicken umkehren.
+== Gyro-Anzeige & Optionen ==
+* Direkt nach der Auswahl eines Helikopters, einer Drohne oder eines Flugzeugs in der virtuellen Garage zeigt eine kurze Meldung sowie das klickbare '''Gyro-Abzeichen''' (''Gyro: An'' / ''Gyro: Aus'') unter dem Fahrzeugnamen sofort den aktuellen Stabilisierungsmodus.
+* Auch während des Flugs lässt sich der Gyro direkt per Klick auf die '''Gyro-Kachel''' im HUD umschalten (ausgenommen die selbststabilisierende Kameradrohne '''Sigma''', bei der Gyro dauerhaft aktiv bleibt).
+* Weitere Einstellungen stehen unter '''Optionen → RC Heli''': Gyro-Stabilisierung, Rollen umkehren, Nicken umkehren.
 
-== Modell ==
-Das 3D-Modell ist der TREX 700 von Belzar Sirus (CC BY 4.0). Dazu kommt ein eigener Rotorklang.
+== Modellflugplatz-Kollisionen & Splitscreen ==
+* '''3D-Kollisionen (seit v2.0.55):''' Auf dem '''Modellflugplatz''' kollidieren Helikopter, Drohnen und Flugzeuge mit allen 2297 Bäumen, dem Vereinsheim, den Wänden/Toren/Dach des vorn offenen Hangars, dem Pavillon, dem DMFV-Schutzzaun, Windsack, Fahnenmast, Feldscheune, Heuballen, Hochsitzen und den fünf geparkten Speed-Dreams-Autos – inklusive physikalischem Wrack-Zerfall und Kollisionsmeldung.
+* '''2-Spieler-Splitscreen mit Stereo-Ton:''' Mit zwei Gamepads starten auch der kleine RC Stunt Copter, H135, Drohnen und RC-Flugzeuge nebeneinander im Splitscreen; seit '''v2.0.55''' erhalten beide Spieler getrennten, im Panorama (links/rechts) verteilten 48-kHz-AudioWorklet-Klang.
+
+== Modell & Ton ==
+Das 3D-Modell des RC Stunt Copters ist der TREX 700 von Belzar Sirus (CC BY 4.0) mit separatem Haupt- und Heckrotor sowie eigenem 48-kHz-AudioWorklet-Rotorklang (<code>src/80h-rc-sound.js</code>) inklusive Blattspitzenwirbel (Blade-Slap) und Doppler-Effekt.
 
 == Siehe auch ==
 * [[Virtuelles Fahren]]
+* [[Motorsound]]
 * [[Optionen]]
 
 [[Kategorie:OmegaSim]]

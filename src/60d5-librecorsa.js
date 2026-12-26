@@ -1194,21 +1194,40 @@
     }
 
     // 1:1 Kurvenkruemmung -> BLE servoAngle fuer das echte 1:50 Carrera-Hybrid-Auto
-    const vxAbs = Math.abs(z.vx);
-    const kappaKin = Math.tan(z.delta) / W.l;
-    const kappaDyn = vxAbs > 1.5 ? (z.r / vxAbs) : kappaKin;
-    const wDyn = Math.max(0, Math.min(1, (vxAbs - 1.5) / 2.5));
-    let kappa = kappaKin * (1 - wDyn) + kappaDyn * wDyn;
-    if (!ueberAn) {
-      if (Math.abs(u) < 0.03) kappa = 0;
-      else if (kappa * u < 0) kappa = 0;
-      else if (Math.abs(kappa) > Math.abs(kappaKin)) kappa = Math.sign(kappa) * Math.abs(kappaKin);
-    }
-    if (maxBlock > 0.05) kappa *= Math.max(0.28, 1 - 0.65 * maxBlock);
-    const deltaCh = Math.atan(LC_CH_RADSTAND_M * REAL_SCALE * kappa);
+    // v2.0.55:
+    //  - Im Mitlenken-Modus ('quer') bedeutet Byte 7 die gewuenschte QUERLAGE (-1..+1), keinen Radwinkel:
+    //    dort darf die Kruemmung die Querlage nicht beschneiden (sonst sind Scheitel & Boxengasse +1 unerreichbar).
+    //  - In Selbststeuern ('aus'): niedrige/mittlere Haarnadel-Tempi (<= 85 km/h) behalten kraeftigen Einschlag
+    //    fuer echte 1:50-Haarnadeln (insb. Porsche mit Heckmotor/neuer Firmware), waehrend schnelle Kurven (200 km/h)
+    //    weiterhin realistisch geschwindigkeitsabhaengig untersteuern.
     const trim = (cfg.steerResponse || 3.0) / 3.0;
     const zug = (st.tyrePull || 0) * Math.min(1, Math.abs(st.speedKmh) / (cfg.topSpeedKmh * 0.15));
-    engine.outputs.servoAngle = Math.max(-1, Math.min(1, (deltaCh / LC_CH_LOCK_RAD) * trim + zug));
+    const istEchtQuer = typeof fahrhilfeModus === 'string' && fahrhilfeModus === 'quer'
+      && !(typeof vfAktiv === 'function' && vfAktiv());
+    let servoOut;
+    if (istEchtQuer) {
+      servoOut = u + zug * 0.4;
+    } else {
+      const vxAbs = Math.abs(z.vx);
+      const kappaKin = Math.tan(z.delta) / W.l;
+      const kappaDyn = vxAbs > 1.5 ? (z.r / vxAbs) : kappaKin;
+      // Bei langsamer Haarnadelfahrt (bis ~85 km/h = 23,6 m/s) staerker am kinematischen Einschlag bleiben,
+      // damit hecklastige Wagen (Porsche 992 GT3 R, vorn 40%) auf neuer Firmware nicht vor dem Scheitel verhungern.
+      const wDyn = Math.max(0, Math.min(1, (vxAbs - 14.0) / 14.0));
+      let kappa = kappaKin * (1 - wDyn) + kappaDyn * wDyn;
+      if (!ueberAn) {
+        if (Math.abs(u) < 0.03) kappa = 0;
+        else if (kappa * u < 0) kappa = 0;
+        else if (Math.abs(kappa) > Math.abs(kappaKin)) kappa = Math.sign(kappa) * Math.abs(kappaKin);
+      }
+      if (maxBlock > 0.05) kappa *= Math.max(0.28, 1 - 0.65 * maxBlock);
+      const deltaCh = Math.atan(LC_CH_RADSTAND_M * REAL_SCALE * kappa);
+      // Haarnadel-Verstaerkung fuer 1:50-Servogeometrie bei <= 90 km/h (klingt bis 150 km/h auf 1,0 ab)
+      const kmhReal = vxAbs * 3.6;
+      const haarBoost = 1 + 0.35 * Math.max(0, Math.min(1, (140 - kmhReal) / 65));
+      servoOut = (deltaCh / LC_CH_LOCK_RAD) * trim * haarBoost + zug;
+    }
+    engine.outputs.servoAngle = Math.max(-1, Math.min(1, servoOut));
     engine.outputs.motorPWM = Math.max(-1, Math.min(1, output));
     engine.outputs.lights.head = !!inputs.headlights;
     engine.outputs.lights.brake = !E.rueck && bremsIn > 0.02;

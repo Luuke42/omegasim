@@ -1,4 +1,4 @@
-{{Stand|app=2.0.44|appdatum=2026-12-26|ki=Gemini}}
+{{Stand|app=2.0.55|appdatum=2026-12-26|ki=Gemini}}
 [[Datei:OmegaSim-Fahrgefuehl.png|mini|Die Einstellungsseite Fahrgefühl in OmegaSim]]
 Das '''Fahrverhalten''' von [[OmegaSim]] ist die Art, wie die App aus den Eingaben am Controller (Gas, Bremse, Lenkung) die zwei Steuerwerte berechnet, die per [[Bluetooth Low Energy]] an ein [[Carrera HYBRID]]-Auto gehen: einen Gaswert und einen Lenkwert. Dazwischen liegt ein vollständiges Fahrzeugmodell mit Motor, Getriebe, Reibkreis, Gewichtsverlagerung, Reifen- und Bremsentemperatur, einem Einspurmodell und, im Fahrgefühl Pacejka, einer Reifenkennlinie nach der Magic Formula. Das echte Modellauto rutscht, bremst und lenkt dabei mit seiner eigenen [[Firmware]]; was das Modell der App berechnet, wirkt am Auto ausschließlich über diese zwei Bytes. Abgestimmt wird das Fahrverhalten über zehn fertige Sätze von Reglerwerten, die '''Fahrgefühle''' (in der App auch Voreinstellungen oder Presets genannt), und über rund 45 einzelne Regler.
 
@@ -20,7 +20,7 @@ Das '''Fahrverhalten''' von [[OmegaSim]] ist die Art, wie die App aus den Eingab
 |-
 | Status || Physik und LibreCorsa stabil; Pacejka als Werksvorgabe kalibriert; RC in Arbeit (WIP); Fahrgefühl je Spieler seit 1.2.4
 |-
-| Seit Version || Physikmodell seit den 0.4-Fassungen, Pacejka seit 0.8, Sim+ seit 0.10.5, RC seit 1.0.22, Omega seit 1.0.36, LibreCorsa seit 1.5.25 (ACC/Pirelli-DHE-Upgrade echt ab 2.0.32, 500-Hz-4-Rad-SI virtuell ab 2.0.36)
+| Seit Version || Physikmodell seit den 0.4-Fassungen, Pacejka seit 0.8, Sim+ seit 0.10.5, RC seit 1.0.22, Omega seit 1.0.36, LibreCorsa seit 1.5.25 (ACC/Pirelli-DHE-Upgrade echt ab 2.0.32, 500-Hz-4-Rad-SI virtuell ab 2.0.36; reale LibreCorsa-Skalierung mit fahrzeugspezifischer Dynamik, Porsche-Haarnadel-Abstimmung & ungebremster Off-Track-Anfahrt auf neuer Firmware ab 2.0.52–2.0.55)
 |-
 | Quelldateien || <code>src/40-physics.js</code>, <code>src/60d5-librecorsa.js</code>, <code>src/60d-virtuell.js</code>, <code>src/50-drive.js</code>, <code>src/98-presets.js</code>, <code>src/49-spieler.js</code>, <code>src/30-input.js</code>, <code>src/20-protocol.js</code>
 |}

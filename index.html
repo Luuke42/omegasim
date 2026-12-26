@@ -4357,6 +4357,14 @@
   .vf-hub-k { padding: .4em .6em; display: grid; gap: .25em; justify-items: center; min-width: 5em; }
   .vf-hub-lbl { font-size: .78em; opacity: .7; text-transform: uppercase; letter-spacing: .12em; }
   .vf-hub-k b { font-size: 1.5em; font-weight: 700; line-height: 1; }
+  .vf-hub-btn { cursor: pointer; pointer-events: auto; color: #f3f4f6; font-family: inherit; font-size: inherit;
+    border-left: 0; border-right: 0; border-bottom: 0; transition: background .15s, color .15s; }
+  .vf-hub-btn:hover, .vf-hub-btn:focus-visible { background: var(--vf-linie); color: var(--k-blau-text, #04070c); outline: 0; }
+  .vf-hub-btn.vf-an { border-top-color: var(--good, #3ddc84); }
+  .vf-hub-btn.vf-aus { border-top-color: var(--warn, #ffb02e); }
+  .vf-ck-luft .vf-hub-btn { min-width: 4.1em; padding: .36em .52em; }
+  .vf-ck-luft .vf-hub-btn b { font-size: 1.15em; }
+  .vf-schicht:not(.vf-hub-aktiv) .vf-knoepfe [data-vf="speed"] { display: none !important; }
   /* v2.0.30: In Cockpit-Ansicht unteres Mittel-HUD ausblenden und Rest kompakt unten rechts zeigen */
   .vf-schicht.vf-cockpit-ansicht .vf-acc, .vf-schicht.vf-cockpit-ansicht .vf-hub { display: none !important; }
   .vf-ck-rest { position: absolute; right: max(8px, env(safe-area-inset-right)); bottom: max(8px, env(safe-area-inset-bottom));
@@ -4758,6 +4766,15 @@
      v1.6.81: das Bild bringt seinen grauen Verlauf selbst mit (tools/vorschau_bilder.py), abgerundet. */
   .vg-vorschau .vf-vorschau-bild { position: relative; z-index: 1; width: 100%; height: 100%; max-width: none; max-height: none; object-fit: cover; object-position: center; border-radius: 8px; }
   .vg-name { font-weight: 700; font-size: clamp(13px, 1.8vw, 18px); text-align: center; }
+  /* v2.0.55: Sichtbare Gyro-Statusanzeige direkt nach der Helikopter-/Luftfahrzeug-Auswahl in der Garage. */
+  .vg-gyro-badge { align-self: center; display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px;
+    border-radius: 999px; border: 1px solid var(--border-strong); background: var(--panel-2); color: var(--ink);
+    font: 700 13px/1.2 var(--k-font, inherit); letter-spacing: .04em; cursor: pointer; }
+  .vg-gyro-badge::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--warn, #ffb02e); }
+  .vg-gyro-badge.an { border-color: var(--good, #3ddc84); }
+  .vg-gyro-badge.an::before { background: var(--good, #3ddc84); box-shadow: 0 0 8px var(--good, #3ddc84); }
+  .vg-gyro-badge.aus { border-color: var(--warn, #ffb02e); }
+  .vg-gyro-badge:hover, .vg-gyro-badge:focus-visible { background: var(--panel-3); outline: 0; }
   /* Steckbrief (WIP, 06.12.2026): Fahrverhalten unter dem Vorschaubild. */
   .vg-steckbrief { display: flex; flex-direction: column; gap: 3px; font-size: 0.86em; padding: 6px 8px; border-radius: 8px; background: rgba(127,127,127,0.10); }
   .vg-sb-kopf { font-weight: 700; margin-bottom: 2px; }
@@ -6653,7 +6670,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">2.0.54</span></span>
+        <span class="foot-ver">v<span id="app-version">2.0.55</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -23007,6 +23024,18 @@
     "Sonstige": "Other",
     "Multiplayer": "Multiplayer",
     "Aktuelle Multiplayer-Strecke": "Current multiplayer track",
+    // v2.0.55: Modellflugplatz-Kollisionen, Speed-Knopf & Heli-Gyro-Anzeige
+    "Kollision": "Collision",
+    "Gebäude": "Building",
+    "Hangar": "Hangar",
+    "Zaun": "Fence",
+    "Windsack": "Windsock",
+    "Fahnenmast": "Flagpole",
+    "Heuballen": "Hay bale",
+    "Hochsitz": "Watchtower",
+    "Fluggeschwindigkeit": "Flight speed",
+    "Gyro": "Gyro",
+    "Sigma: Gyro immer aktiv": "Sigma: Gyro always active",
   };
 
   // Spanisches Woerterbuch. Gleiche Schluessel (der deutsche Text) wie I18N_EN, aber nur die
@@ -26047,6 +26076,18 @@
     "Sonstige": "Otros",
     "Multiplayer": "Multijugador",
     "Aktuelle Multiplayer-Strecke": "Pista multijugador actual",
+    // v2.0.55: Modellflugplatz-Kollisionen, Speed-Knopf & Heli-Gyro-Anzeige
+    "Kollision": "Colisión",
+    "Gebäude": "Edificio",
+    "Hangar": "Hangar",
+    "Zaun": "Valla",
+    "Windsack": "Manga de viento",
+    "Fahnenmast": "Mástil",
+    "Heuballen": "Fardo de heno",
+    "Hochsitz": "Torre de observación",
+    "Fluggeschwindigkeit": "Velocidad de vuelo",
+    "Gyro": "Giroscopio",
+    "Sigma: Gyro immer aktiv": "Sigma: giroscopio siempre activo",
   };
 
   // ============================================================================
@@ -35991,6 +36032,9 @@
     // hinausgehen - die Begruendung steht bei fahrhilfeVollGilt(). In 'aus' und 'quer' ist
     // diese Zeile dieselbe wie vorher.
     let steer = fahrhilfeVollGilt() ? 0 : steerX;
+    // v2.0.55: Carrera Hybrid Boxengasse im Mitlenken-Modus ('quer' / 'voll'):
+    // gezielter Rechtseinschlag (+1.0) in das Firmware-Einparkmakro bzw. gerades Ausfahren ohne Pit-Loop.
+    if (typeof pitBoxMitlenkLenk === 'function') steer = pitBoxMitlenkLenk(steer);
     // Bei gelber Flagge und in der Einfuehrungsrunde faehrt das Auto selbst. Siehe
     // autopilotGrund() fuer die zwei Gruende und autopilot() fuer die Regelung.
     const ap = autopilot(rawBrake);
@@ -36015,9 +36059,22 @@
     // Abseits der Bahn gedeckelt, und zwar VOR der Physik. Genau das war der Fehler beim
     // Gasfaktor: er wirkte nach der Physik auf die Ausgabe, der Tacho zeigte volles Tempo
     // und das Auto fuhr langsamer. Hier sagen Anzeige und Auto dasselbe.
-    // Die Drosselung an ihrem Schalter ...
+    // v2.0.55: Fuer echte Autos mit neuer Firmware NICHT die Beschleunigung aus dem Stand
+    // abwuergen (sonst kommt das echte Auto abseits nicht mehr vom Fleck!): volles Anfahrgas
+    // bis zum Abseits-Tempolimit, erst ab dort sanft auf das Abseits-Tempo deckeln.
     if (offtrackGilt()) {
-      rawThrottle = Math.min(rawThrottle, OFFTRACK_GAS);
+      const istVfOff = typeof vfAktiv === 'function' && vfAktiv();
+      if (istVfOff) {
+        rawThrottle = Math.min(rawThrottle, OFFTRACK_GAS);
+      } else {
+        const offMaxKmh = (physEngine.config.topSpeedKmh || 4.0) * OFFTRACK_GAS;
+        const vOff = Math.abs(physEngine.state.speedKmh || 0);
+        if (vOff >= offMaxKmh) rawThrottle = Math.min(rawThrottle, OFFTRACK_GAS);
+        else if (vOff > offMaxKmh * 0.85) {
+          const uOff = (vOff - offMaxKmh * 0.85) / Math.max(0.05, offMaxKmh * 0.15);
+          rawThrottle = Math.min(rawThrottle, 1 - (1 - OFFTRACK_GAS) * uOff);
+        }
+      }
     }
     // Fruehstart-Strafe (70-race.js): kurz kein Gas und bremsen. try, weil der Takt schon laeuft,
     // bevor 70-race.js seine Konstanten angelegt hat (temporale Todeszone beim Laden).
@@ -36204,7 +36261,20 @@
       // Die Lenkung nur, wenn er sie fuehren DARF - siehe `lenkt` in autopilot().
       if (ap2.lenkt) lenkung = ap2.steer;
     }
-    if (offtrackGiltFuer(z.nr)) gas = Math.min(gas, OFFTRACK_GAS);
+    if (offtrackGiltFuer(z.nr)) {
+      const istVfOffZ = typeof vfAktiv === 'function' && vfAktiv();
+      if (istVfOffZ) {
+        gas = Math.min(gas, OFFTRACK_GAS);
+      } else {
+        const offMaxZ = (z.motor.config.topSpeedKmh || 4.0) * OFFTRACK_GAS;
+        const vOffZ = Math.abs(z.motor.state.speedKmh || 0);
+        if (vOffZ >= offMaxZ) gas = Math.min(gas, OFFTRACK_GAS);
+        else if (vOffZ > offMaxZ * 0.85) {
+          const uOffZ = (vOffZ - offMaxZ * 0.85) / Math.max(0.05, offMaxZ * 0.15);
+          gas = Math.min(gas, 1 - (1 - OFFTRACK_GAS) * uOffZ);
+        }
+      }
+    }
     let startSperreZ = false;
     try {
       if (fruehstartStrafeAktiv(z.nr)) { gas = 0; bremse = Math.max(bremse, FRUEHSTART_BREMSE); }
@@ -40460,9 +40530,30 @@
 
   function isCarreraBoxCode(c) { return c === CODE_BOX_EIN || c === CODE_BOX_BUCHT; }
   function isBoxCode(c) { return c === CODE_PIT || isCarreraBoxCode(c); }
+  // v2.0.55: Live-Erkennung einer physischen Carrera Hybrid Boxengasse (0x0E/0x0F), auch wenn das geladene Layout
+  // statt B noch zwei Geraden (G2) enthaelt oder Werkseinstellungen aktiv sind.
+  let trackBoxLive = { tiles: null, idx: -1 };
+  function trackBoxLiveMelden(idx, tiles) {
+    const t = tiles || (typeof currentTrackTiles !== 'undefined' ? currentTrackTiles : null);
+    if (!Array.isArray(t) || t.length < 3) return;
+    const okIdx = (typeof idx === 'number' && idx >= 0 && idx < t.length) ? idx : -1;
+    if (trackBoxLive.tiles !== t) {
+      trackBoxLive = { tiles: t, idx: okIdx };
+    } else if (okIdx >= 0 && trackBoxLive.idx < 0) {
+      trackBoxLive.idx = okIdx;
+    }
+  }
+  function trackBoxLiveIndex(tiles) {
+    const t = tiles || (typeof currentTrackTiles !== 'undefined' ? currentTrackTiles : null);
+    if (!Array.isArray(t) || trackBoxLive.tiles !== t) return -1;
+    return (trackBoxLive.idx >= 0 && trackBoxLive.idx < t.length) ? trackBoxLive.idx : -1;
+  }
+  function trackBoxLiveZuruecksetzen() { trackBoxLive = { tiles: null, idx: -1 }; }
   function trackHatBoxengasse(tiles) {
     const t = tiles || (typeof currentTrackTiles !== 'undefined' ? currentTrackTiles : null);
-    return !!(Array.isArray(t) && t.some((x) => x && x.type === TILE_TYPE.PIT));
+    if (!Array.isArray(t)) return false;
+    if (t.some((x) => x && x.type === TILE_TYPE.PIT)) return true;
+    return trackBoxLive.tiles === t;
   }
 
   function codeZuTyp(code) {
@@ -52947,7 +53038,12 @@
   let vfHubModell = null;
   let vfHubErsatz = null;
   function vfHubModellLaden(gl) {
-    if (vfHubModell && vfHubModell.gl === gl) return;   // schon fuer diesen Grafikkontext
+    if (vfHubModell && vfHubModell.gl === gl) {
+      if (vfHubModell.bereit && vfHubModell.rumpf && VF.hubschrauber && !VF.flieger && !VF.heliModell) {
+        VF.auto = vfHubModell.rumpf; VF.hubHeck = vfHubModell.heck; VF.hubRotor = vfHubModell.rotor; VF.hubTrex = true;
+      }
+      return;   // schon fuer diesen Grafikkontext
+    }
     const e = { gl, bereit: false, rumpf: null, heck: null, rotor: null };
     vfHubModell = e;
     fetch('img/vf/hub.bin').then((r) => { if (!r.ok) throw new Error('hub.bin ' + r.status); return r.arrayBuffer(); })
@@ -52974,7 +53070,7 @@
         // v1.7.95: die Ecken bleiben fuer das Wrack (vfHubWrackBauen) im Speicher.
         e.rumpf.daten = heck.length ? rumpf : bodyF; if (e.heck) e.heck.daten = heck; e.rotor.daten = rotorF;
         e.bereit = true;
-        if (VF.hubschrauber && !VF.flieger) {
+        if (VF.hubschrauber && !VF.flieger && !VF.heliModell) {
           VF.auto = e.rumpf; VF.hubHeck = e.heck; VF.hubRotor = e.rotor; VF.hubTrex = true;
         }
       }).catch(() => { /* Kasten bleibt */ });
@@ -53000,6 +53096,7 @@
     gl.uniformMatrix4fv(L.m, false, L.pv);
     vfTzSetzen(gl, L);
     gl.uniform1f(L.alf, 1.0);
+    if (typeof vfGl2VaoEnde === 'function') vfGl2VaoEnde(gl);
     const zeichne = (pu, welt) => {
       for (let i = 0; i < 16; i++) L.w16[i] = welt[i];
       gl.uniformMatrix4fv(L.w, false, L.w16);
@@ -54622,10 +54719,46 @@
   const VF_HUB_INVERT_ROLL_STORE = 'omegasim-vf-hub-invert-roll';
   const VF_HUB_INVERT_PITCH_STORE = 'omegasim-vf-hub-invert-pitch';
   const VF_HUB_GYRO_STORE = 'omegasim-vf-hub-gyro';
+  const VF_FLUG_SPEED_STORE = 'omegasim-vf-flug-speed';
+  const VF_FLUG_SPEED_STUFEN = [1, 1.5, 2, 0.6];
   function vfHubInvertRoll() { try { return localStorage.getItem(VF_HUB_INVERT_ROLL_STORE) === 'an'; } catch (e) { return false; } }
   function vfHubInvertPitch() { try { return localStorage.getItem(VF_HUB_INVERT_PITCH_STORE) === 'an'; } catch (e) { return false; } }
   function vfHubGyro() { try { return localStorage.getItem(VF_HUB_GYRO_STORE) !== 'aus'; } catch (e) { return true; } }
   function vfHubSetzen(key, an) { try { localStorage.setItem(key, an ? 'an' : 'aus'); } catch (e) { /* egal */ } }
+  function vfFlugSpeedFaktor() {
+    try {
+      const v = parseFloat(localStorage.getItem(VF_FLUG_SPEED_STORE));
+      return VF_FLUG_SPEED_STUFEN.indexOf(v) >= 0 ? v : 1;
+    } catch (e) { return 1; }
+  }
+  function vfFlugSpeedText(f) {
+    const v = (f !== undefined ? f : vfFlugSpeedFaktor());
+    const s = String(v).replace('.', (typeof lang !== 'undefined' && lang === 'en') ? '.' : ',');
+    return s + '×';
+  }
+  function vfFlugSpeedWechseln(stufe) {
+    const cur = vfFlugSpeedFaktor();
+    const idx = VF_FLUG_SPEED_STUFEN.indexOf(cur);
+    const neu = (typeof stufe === 'number' && VF_FLUG_SPEED_STUFEN.indexOf(stufe) >= 0)
+      ? stufe
+      : VF_FLUG_SPEED_STUFEN[(idx + 1) % VF_FLUG_SPEED_STUFEN.length];
+    try { localStorage.setItem(VF_FLUG_SPEED_STORE, String(neu)); } catch (e) { /* egal */ }
+    if (VF.aktiv && VF.ui) vfHud();
+    if (typeof showHudToast === 'function') showHudToast(t('Geschwindigkeit') + ': ' + vfFlugSpeedText(neu));
+    return neu;
+  }
+  function vfHubGyroWechseln() {
+    if (vfIstSigmaDrohne()) {
+      if (typeof showHudToast === 'function') showHudToast(t('Sigma: Gyro immer aktiv'));
+      return true;
+    }
+    const neu = !vfHubGyro();
+    vfHubSetzen(VF_HUB_GYRO_STORE, neu);
+    if (VF.aktiv && VF.ui) vfHud();
+    if (typeof vfGarageNeu === 'function' && !VF.aktiv) vfGarageNeu();
+    if (typeof showHudToast === 'function') showHudToast(t('Gyro') + ': ' + (neu ? t('An') : t('Aus')));
+    return neu;
+  }
   // v1.5 (WIP, Plan Paket 4 "Tageszeit"): Farbstimmung der virtuellen Fahrt. Himmel (Horizont, Zenit), Nebel
   // und die Farbe des Lichts auf allem Beleuchteten; selbstleuchtende Teile (Lichter) bleiben, wie sie sind.
   // Die Sonnenrichtung bleibt fest (die Schattenkarte haengt an ihr). Keine Nacht: es gibt keine Lichtkegel.
@@ -56385,7 +56518,7 @@
   //   - Bild: zwei Haelften mit eigener Kamera (vfAnsichtMalen); jede zeigt auch das andere Auto; Schatten je Haelfte.
   //   - Runden von Spieler 2 an der Ziellinie (VF.zielIdx), Anzeige rechts unten; Beruehrung schiebt beide auseinander.
   //   - Ohne NPCs, ohne Box fuer Spieler 2, nicht in AR, Studie, Challenge/Rennen der App, Helikopter und Tutorial.
-  const VF_SPLIT_FELDER = ['x', 'y', 'h', 'z', 'roll', 'rotor', 'heckRotor', 'prop', 'flug', 'ruder', 'radHaupt', 'radHeck', 'flugSteuer', 'flugAnim',
+  const VF_SPLIT_FELDER = ['x', 'y', 'h', 'z', 'roll', 'rotor', 'heckRotor', 'quadPh', 'quadRpm', 'prop', 'flug', 'ruder', 'radHaupt', 'radHeck', 'flugSteuer', 'flugAnim',
     'hubLuft', 'hubLast', 'hubSpeed', 'flugTempo', 'hubWrack', 'idx', 'dyn', 'dp', 'dpKmh', 'lenkIst', 'lenkWinkel', 'physRest', 'teilschritte', 'raddreh', 'feder',
     'pitch', 'ax', 'ay', 'tyreTemp', 'handbremse', 'rueckGas', 'rueckLief', 'rueckHalt', 'abseits', 'abseitsSeit', 'kerbJetzt', 'kerbSeit', 'wandSeit',
     'spurLetzt', 'driftHitze', 'rauchSoll', 'splits', 'kam', 'dreh', 'drehLos', 'stick', 'stickL', 'tasten', 'fahrer', 'fahrerZoom', 'tv', 'kEff', 'fovPlus',
@@ -56467,9 +56600,9 @@
       const hr = (VF.h || 0) * Math.PI / 180, fx = Math.sin(hr), fy = -Math.cos(hr);
       const nx2 = istFlugP ? -fy : n.x, ny2 = istFlugP ? fx : n.y;
       const sx2 = VF.x - fx * back + nx2 * quer, sy2 = VF.y - fy * back + ny2 * quer;
-      const flug2 = VF.flieger ? vfFlugStartFuer(VF.h) : null;
+      const flug2 = VF.flieger ? vfFlugStartFuer(VF.h) : { vz: 0, vx: 0, vy: 0, rpm: 0, collective: 0, yawRate: 0, angPitch: 0, angRoll: 0 };
       const z2 = VF.flieger ? vfFlugBodenZ(vfFlugSpornWinkel()) : 0;
-      Object.assign(S, { x: sx2, y: sy2, h: VF.h, z: z2, roll: 0, pitch: 0, rotor: 0, heckRotor: 0, prop: 0,
+      Object.assign(S, { x: sx2, y: sy2, h: VF.h, z: z2, roll: 0, pitch: 0, rotor: 0, heckRotor: 0, quadPh: null, quadRpm: null, prop: 0,
         flug: flug2, ruder: { h: 0, s: 0, q: 0 }, radHaupt: 0, radHeck: 0, flugSteuer: 0, flugAnim: vfFlugAnimNeu(),
         hubLuft: false, hubLast: 0, hubSpeed: 0, flugTempo: 0, hubWrack: null, idx: i2, dyn: { vy: 0, r: 0 }, dp: null,
         lenkIst: 0, physRest: 0, raddreh: 0, feder: null, ax: 0, ay: 0, abseits: false, kam: null, splits: [], stick: null, stickL: null, tasten: {}, spurLetzt: null, driftHitze: 0 });
@@ -56478,7 +56611,7 @@
         raddreh: 0, feder: null, pitch: 0, ax: 0, ay: 0, abseits: false, kam: null, splits: [], stick: null, stickL: null, tasten: {}, spurLetzt: null, driftHitze: 0 });
     }
     VF.p2 = { s: S, idxVor: undefined, rundeAb: 0, letzte: null, beste: null, runden: 0, zweiVorher: typeof zweiSpieler !== 'undefined' ? zweiSpieler : false,
-      kontaktAt: 0, getauscht: false };
+      kontaktAt: 0, getauscht: false, augeJetzt: null };
     // Gleiches Auto, gleiches Fahrgefuehl: die Einstellung von Spieler 1 ohne die eigene Ueberlagerung von Spieler 2.
     Object.assign(physEngine2.config, physEngine.config);
     if (Array.isArray(physEngine.config.gears)) physEngine2.config.gears = physEngine.config.gears.map((g) => Object.assign({}, g));
@@ -56488,6 +56621,14 @@
     p2Steer = 0; p2Throttle = 0;
     zweiSpieler = true;
     try { const z = zusatzPlatz(2); z.lastTime = null; } catch (e) { /* egal */ }
+    // v2.0.55: Im Splitscreen bekommen BEIDE Spieler eigenen Ton (Stereo links/rechts).
+    if (!VF.hubschrauber && vfHandling() !== 'rcdrift' && typeof soundEnabled !== 'undefined' && soundEnabled) {
+      try {
+        if (typeof stimmeZweiSetzen === 'function' && typeof sampleEngine !== 'undefined' && sampleEngine.car) stimmeZweiSetzen(true);
+        if (typeof stimmeZwei !== 'undefined' && !stimmeZwei.nodes && !stimmeZwei.kern && typeof sampleEngine !== 'undefined' && sampleEngine.car && typeof stimmeZweiAusgang === 'function')
+          startSampleEngineIn(stimmeZwei, sampleEngine.car, stimmeZweiAusgang);
+      } catch (e) { /* ohne Ton */ }
+    }
     if (VF.schicht) {
       VF.schicht.classList.add('vf-split');
       const d = document.createElement('div');
@@ -56521,13 +56662,19 @@
     const e = physEngine; physEngine = physEngine2; physEngine2 = e;
     P.getauscht = !P.getauscht;
   }
-  // Aus vfPaket (45 ms): Motor von Spieler 2 rechnen (nicht waehrend Laden oder Pause; bei Ampel fuer Motorheulen im Stand aktiv), zweite Stimme starten.
+  // Aus vfPaket (45 ms): Motor von Spieler 2 rechnen (nicht waehrend Laden oder Pause; bei Ampel fuer Motorheulen im Stand aktiv), zweite Stimme starten & nachfuehren.
   function vfSplitTakt() {
     if (!VF.p2 || VF.laedt || VF.p2.getauscht) return;
+    if (VF.hubschrauber) return;
     try { physicsStepVon(zusatzPlatz(2)); } catch (e) { /* beim Laden */ }
+    if (vfHandling() === 'rcdrift') return;
     try {
-      if (typeof stimmeZwei !== 'undefined' && !stimmeZwei.nodes && !stimmeZwei.kern && typeof sampleEngine !== 'undefined' && sampleEngine.car && typeof stimmeZweiAusgang === 'function')
-        startSampleEngineIn(stimmeZwei, sampleEngine.car, stimmeZweiAusgang);
+      if (typeof soundEnabled !== 'undefined' && soundEnabled && typeof audioCtx !== 'undefined' && audioCtx && typeof sampleEngine !== 'undefined' && sampleEngine.car) {
+        if ((typeof panEins === 'undefined' || !panEins) && typeof stimmeZweiSetzen === 'function') stimmeZweiSetzen(true);
+        if (typeof stimmeZwei !== 'undefined' && !stimmeZwei.nodes && !stimmeZwei.kern && typeof stimmeZweiAusgang === 'function')
+          startSampleEngineIn(stimmeZwei, sampleEngine.car, stimmeZweiAusgang);
+        if (typeof updateEngineSound2 === 'function') updateEngineSound2();
+      }
     } catch (e) { /* ohne Ton */ }
   }
   // Aus vfBild: Spieler 2 einen Schritt fahren lassen, Runde zaehlen, Beruehrung, Anzeige.
@@ -56643,7 +56790,12 @@
     if (P.getauscht) vfSplitTausch();
     zweiSpieler = P.zweiVorher;
     p2Steer = 0; p2Throttle = 0; VF.p2Stick = null; VF.p2StickL = null;
-    try { if (typeof stimmeZweiStoppen === 'function') stimmeZweiStoppen(); } catch (e) { /* egal */ }
+    try {
+      if (!P.zweiVorher && typeof stimmeZweiSetzen === 'function') stimmeZweiSetzen(false);
+      else if (typeof stimmeZweiStoppen === 'function') stimmeZweiStoppen();
+    } catch (e) { /* egal */ }
+    try { vfRcTon2.aus(); vfFlugTon2.aus(); vfHubTon2.ausblenden(); } catch (e) { /* egal */ }
+    try { vfRcTon.setPan(0); vfFlugTon.setPan(0); vfHubTon.setPan(0); } catch (e) { /* egal */ }
     try { physEngine2.reset(); } catch (e) { /* egal */ }
     VF.p2 = null; VF.splitWunsch = false;
   }
@@ -57323,7 +57475,10 @@
     const mu = (physEngine.config.gripScale || 1) * (VF.abseits ? vfAbseitsGriff() : 1) * (VF.frei && VF.frei.raster ? vfSandGriff(VF.x, VF.y) : 1);   // 22.12.2026 Sand
     const DA = vfDriftAuto();
     vfDriftSchritt(z, { lenk, gas, bremse, hand: !!VF.handbremse, hilfe: hh.hilfe, gyro: hh.gyro, mu }, sdt, DA);
-    if (DA === VF_RCDRIFT_AUTO) vfRcTon.update(Math.max(0, z.w) / DA.topSpeedMs, gas);
+    if (DA === VF_RCDRIFT_AUTO) {
+      const istP2 = !!(VF.p2 && VF.p2.getauscht);
+      (istP2 ? vfRcTon2 : vfRcTon).update(Math.max(0, z.w) / DA.topSpeedMs, gas, istP2 ? 0.5 : (VF.p2 ? -0.5 : 0));
+    }
     // v1.6.90: Gang und Drehzahl fuer den Tacho-Block aus dem Drift-Getriebe. Das echte physEngine.update()
     // laeuft im Drift nicht, also blieben Gang und Drehzahl sonst stehen.
     if (st) {
@@ -58937,6 +59092,7 @@
   function vfHubTaste(e, an) {
     if (!VF.aktiv || !VF.hubschrauber || e.ctrlKey || e.altKey || e.metaKey) return;
     const k = (e.key || '').toLowerCase();
+    if (k === 'b' && an && !e.repeat) { vfFlugSpeedWechseln(); e.preventDefault(); return; }
     const t = VF_HUB_TASTEN[k];
     if (!t) return;
     if (!VF.hubTasten) VF.hubTasten = {};
@@ -58981,13 +59137,17 @@
     // v2.0.32: Sigma-Drohne (faltbare Kameradrohne) ist immer selbststabilisierend, kann nicht kopfueber gehen
     // und haelt im Schwebeflug die Hoehe (Mode 2: linker Stick hoch/runter + drehen, rechter Stick Neigung).
     const gyro = istSigma ? true : vfHubGyro();
+    const sf = vfFlugSpeedFaktor();
     const grav = istSigma ? 14.5 * VF_HUB_SKALA : (istDr ? 18.0 * VF_HUB_SKALA : VF_HUB_GRAV);
-    const thrustMax = istSigma ? 30.0 * VF_HUB_SKALA : (istDr ? 68.0 * VF_HUB_SKALA : VF_HUB_THRUST);
-    const dragK = istSigma ? 1.45 : (istDr ? 0.72 : VF_HUB_DRAG);
-    const maxBank = istSigma ? 0.48 : (istDr ? 1.05 : VF_HUB_BANK);
+    const thrustBase = istSigma ? 30.0 * VF_HUB_SKALA : (istDr ? 68.0 * VF_HUB_SKALA : VF_HUB_THRUST);
+    const thrustMax = thrustBase * (0.45 + 0.55 * sf);
+    const dragBase = istSigma ? 1.45 : (istDr ? 0.72 : VF_HUB_DRAG);
+    const dragK = dragBase / Math.pow(sf, 0.85);
+    const bankBase = istSigma ? 0.48 : (istDr ? 1.05 : VF_HUB_BANK);
+    const maxBank = Math.min(1.18, bankBase * Math.pow(sf, 0.35));
     const angGain = istSigma ? 10.5 : (istDr ? 14.5 : VF_HUB_ANG_GAIN);
-    const angRate = istDr ? 6.8 : VF_HUB_ANG_RATE;
-    const yawMax = istSigma ? 145 : (istDr ? 260 : VF_HUB_YAW);
+    const angRate = (istDr ? 6.8 : VF_HUB_ANG_RATE) * (0.75 + 0.25 * sf);
+    const yawMax = (istSigma ? 145 : (istDr ? 260 : VF_HUB_YAW)) * (0.7 + 0.3 * sf);
     const crashVz = istSigma ? 14.0 * VF_HUB_SKALA : (istDr ? 10.5 * VF_HUB_SKALA : VF_HUB_CRASH_VZ);
     const crashVh = istSigma ? 19.0 * VF_HUB_SKALA : (istDr ? 17.0 * VF_HUB_SKALA : VF_HUB_CRASH_VH);
     const hoverPt = grav / thrustMax;
@@ -59007,7 +59167,7 @@
       } else {
         const uyEst = Math.max(0.76, Math.cos(VF.pitch || 0) * Math.cos(VF.roll || 0));
         const rpmAkt = Math.max(0.60, F.rpm || 0.85);
-        const vzZiel = Math.abs(coll) < 0.06 ? 0 : coll * 7.5 * VF_HUB_SKALA;
+        const vzZiel = Math.abs(coll) < 0.06 ? 0 : coll * 7.5 * VF_HUB_SKALA * sf;
         const collSchweb = (grav / (rpmAkt * thrustMax)) / uyEst;
         zielColl = Math.max(0.12, Math.min(1.0, collSchweb + (vzZiel - (F.vz || 0)) * (0.048 / VF_HUB_SKALA)));
         zielRpm = Math.max(0.62, Math.min(1.05, 0.82 + Math.max(0, coll) * 0.20 + Math.hypot(pitch, roll) * 0.06));
@@ -59103,6 +59263,12 @@
       F.vx = (F.vx || 0) * 0.88; F.vy = (F.vy || 0) * 0.88;
     } else VF.hubLuft = true;
     if (VF.z > VF_HUB_MAXH) { VF.z = VF_HUB_MAXH; if ((F.vz || 0) > 0) F.vz = 0; }
+    // v2.0.55: Kollisionen auf dem Modellflugplatz mit Baeumen, Gebaeuden, Zaeunen und geparkten Fahrzeugen.
+    if (VF.frei && VF.frei.flugplatz) {
+      const rHit = istDr ? 1.4 : (VF.heliModell ? 2.8 : 2.0);
+      const hit = vfFlugplatzKollision(VF.x, VF.y, VF.z || 0, rHit);
+      if (hit) { vfHubCrash(t('Kollision') + ': ' + t(hit)); return; }
+    }
 
     // --- Rotor-Optik & Werte fuer den Ton.
     VF.rotor = ((VF.rotor || 0) + (F.rpm || 0) * VF_HUB_ROTOR_DREH * dt) % (Math.PI * 2);
@@ -59146,6 +59312,142 @@
       A.windeDrop += ((lowHover ? 0.22 : 0) - A.windeDrop) * Math.min(1, dt * 1.4);
     }
   }
+  // ---- v2.0.55: MODELLFLUGPLATZ-KOLLISIONEN (Baeume, Gebaeude, Hangar, Zaeune, geparkte Fahrzeuge) ----
+  // Koordinaten exakt aus tools/strecken/flugplatz_bau.py (OmegaSim worldX = bx, worldY = -by, Hoehe = bz).
+  const VF_FLUGPLATZ_KASTEN = [
+    // Vereinshaus MFG OMEGA + Schornstein + Flugleiter-Podest
+    { x0: -172, x1: -58, y0: -333, y1: -258, z0: 0, z1: 44, name: 'Gebäude' },
+    { x0: -152, x1: -146, y0: -317, y1: -311, z0: 40, z1: 50.5, name: 'Gebäude' },
+    { x0: -202, x1: -172, y0: -296, y1: -268, z0: 0, z1: 21, name: 'Gebäude' },
+    // Frequenztafel-Unterstand
+    { x0: -223, x1: -201, y0: -255, y1: -249, z0: 0, z1: 19.5, name: 'Gebäude' },
+    // RC Hangar (vorn offen: man kann in die Halle fliegen, aber Waende, Tore und Dach kollidieren!)
+    { x0: 11, x1: 133, y0: -344, y1: -340, z0: 0, z1: 34, name: 'Hangar' },
+    { x0: 11, x1: 14, y0: -344, y1: -262, z0: 0, z1: 34, name: 'Hangar' },
+    { x0: 130, x1: 133, y0: -344, y1: -262, z0: 0, z1: 34, name: 'Hangar' },
+    { x0: 11, x1: 133, y0: -264, y1: -260, z0: 26, z1: 34, name: 'Hangar' },
+    { x0: 12, x1: 38, y0: -263, y1: -260, z0: 0, z1: 27, name: 'Hangar' },
+    { x0: 106, x1: 132, y0: -263, y1: -260, z0: 0, z1: 27, name: 'Hangar' },
+    { x0: 8, x1: 136, y0: -347, y1: -257, z0: 33.5, z1: 46, name: 'Hangar' },
+    // Pavillon-Dach (Pfosten als Zylinder unten)
+    { x0: 183, x1: 253, y0: -312, y1: -264, z0: 21, z1: 29.5, name: 'Gebäude' },
+    // 4 Aufruesttische + 4 Pilotenstaende
+    { x0: -187, x1: -163, y0: -243, y1: -233, z0: 0, z1: 11, name: 'Gebäude' },
+    { x0: -127, x1: -103, y0: -243, y1: -233, z0: 0, z1: 11, name: 'Gebäude' },
+    { x0: -67, x1: -43, y0: -243, y1: -233, z0: 0, z1: 11, name: 'Gebäude' },
+    { x0: -7, x1: 17, y0: -243, y1: -233, z0: 0, z1: 11, name: 'Gebäude' },
+    { x0: -183, x1: -167, y0: -209, y1: -199, z0: 0, z1: 8.5, name: 'Zaun' },
+    { x0: -123, x1: -107, y0: -209, y1: -199, z0: 0, z1: 8.5, name: 'Zaun' },
+    { x0: -63, x1: -47, y0: -209, y1: -199, z0: 0, z1: 8.5, name: 'Zaun' },
+    { x0: -3, x1: 13, y0: -209, y1: -199, z0: 0, z1: 8.5, name: 'Zaun' },
+    // DMFV Schutzzaun (Pilotschutznetz)
+    { x0: -225, x1: 100, y0: -215.5, y1: -209.5, z0: 0, z1: 27.5, name: 'Zaun' },
+    // Feldscheune im Suedosten
+    { x0: 495, x1: 585, y0: 393, y1: 466, z0: 0, z1: 44, name: 'Gebäude' },
+    // Windsack-Kegel oben am Mast
+    { x0: -244, x1: -214, y0: -122, y1: -114, z0: 70, z1: 78, name: 'Windsack' },
+    // Parkplatz-Holzzaun
+    { x0: -295, x1: 295, y0: -453.5, y1: -450.5, z0: 0, z1: 9.5, name: 'Zaun' },
+    { x0: -296.5, x1: -293.5, y0: -452, y1: -365, z0: 0, z1: 9.5, name: 'Zaun' },
+  ];
+  const VF_FLUGPLATZ_ZYL = [
+    // 6 Pavillon-Pfosten
+    { x: 189.5, y: -306.5, r: 1.5, z0: 0, z1: 22, name: 'Gebäude' },
+    { x: 218.0, y: -306.5, r: 1.5, z0: 0, z1: 22, name: 'Gebäude' },
+    { x: 246.5, y: -306.5, r: 1.5, z0: 0, z1: 22, name: 'Gebäude' },
+    { x: 189.5, y: -269.5, r: 1.5, z0: 0, z1: 22, name: 'Gebäude' },
+    { x: 218.0, y: -269.5, r: 1.5, z0: 0, z1: 22, name: 'Gebäude' },
+    { x: 246.5, y: -269.5, r: 1.5, z0: 0, z1: 22, name: 'Gebäude' },
+    // Windsack-Mast & Fahnenmast
+    { x: -245, y: -118, r: 3.5, z0: 0, z1: 76, name: 'Windsack' },
+    { x: -195, y: -274, r: 2.2, z0: 0, z1: 64, name: 'Fahnenmast' },
+    // 11 Heuballen (worldY = -by)
+    { x: -420, y: 375, r: 7.5, z0: 0, z1: 14, name: 'Heuballen' },
+    { x: -396, y: 392, r: 7.5, z0: 0, z1: 14, name: 'Heuballen' },
+    { x: -438, y: 406, r: 7.5, z0: 0, z1: 14, name: 'Heuballen' },
+    { x: -365, y: 415, r: 7.5, z0: 0, z1: 14, name: 'Heuballen' },
+    { x: -340, y: 388, r: 7.5, z0: 0, z1: 14, name: 'Heuballen' },
+    { x: 482, y: 432, r: 7.5, z0: 0, z1: 14, name: 'Heuballen' },
+    { x: 470, y: 450, r: 7.5, z0: 0, z1: 14, name: 'Heuballen' },
+    { x: 596, y: 418, r: 7.5, z0: 0, z1: 14, name: 'Heuballen' },
+    { x: 560, y: -315, r: 7.5, z0: 0, z1: 14, name: 'Heuballen' },
+    { x: 585, y: -334, r: 7.5, z0: 0, z1: 14, name: 'Heuballen' },
+    { x: 542, y: -342, r: 7.5, z0: 0, z1: 14, name: 'Heuballen' },
+    // 2 Hochsitze am Waldrand
+    { x: -565, y: 495, r: 14, z0: 0, z1: 42, name: 'Hochsitz' },
+    { x: 695, y: -425, r: 14, z0: 0, z1: 42, name: 'Hochsitz' },
+  ];
+  function vfFlugplatzBaumGitter() {
+    const orte = VF.baumOrte;
+    if (!Array.isArray(orte) || !orte.length) return null;
+    if (VF.baumGitter && VF.baumGitter.orte === orte) return VF.baumGitter;
+    const zelle = 100, m = new Map();
+    for (let i = 0; i < orte.length; i++) {
+      const b = orte[i];
+      if (!b || b.length < 3) continue;
+      const gx = Math.floor(b[0] / zelle), gy = Math.floor(b[1] / zelle);
+      const key = gx + ',' + gy;
+      let arr = m.get(key);
+      if (!arr) { arr = []; m.set(key, arr); }
+      arr.push(b);
+    }
+    VF.baumGitter = { orte, zelle, m };
+    return VF.baumGitter;
+  }
+  function vfFlugplatzKollision(x, y, z, r) {
+    const rad = Math.max(0.5, r || 2.0);
+    // 1. Gebaeude, Hangar, Zaeune, Tische, Scheune
+    for (let i = 0; i < VF_FLUGPLATZ_KASTEN.length; i++) {
+      const k = VF_FLUGPLATZ_KASTEN[i];
+      if (z + rad >= k.z0 && z - rad <= k.z1 && x + rad >= k.x0 && x - rad <= k.x1 && y + rad >= k.y0 && y - rad <= k.y1) return k.name;
+    }
+    // 2. Masten, Pfosten, Heuballen, Hochsitze
+    for (let i = 0; i < VF_FLUGPLATZ_ZYL.length; i++) {
+      const c = VF_FLUGPLATZ_ZYL[i];
+      if (z + rad < c.z0 || z - rad > c.z1) continue;
+      const dx = x - c.x, dy = y - c.y, lim = c.r + rad;
+      if (dx * dx + dy * dy <= lim * lim) return c.name;
+    }
+    // 3. Geparkte Speed-Dreams-Fahrzeuge auf dem Parkplatz (parkSk = 8.5 -> ca. 19 x 40 x 12.5 E)
+    if (Array.isArray(VF.parkAutos) && z - rad <= 13) {
+      for (let i = 0; i < VF.parkAutos.length; i++) {
+        const pa = VF.parkAutos[i];
+        if (!pa) continue;
+        const dx = x - pa.x, dy = y - pa.y;
+        if (dx * dx + dy * dy > 32 * 32) continue;
+        const hr = (pa.h || 0) * Math.PI / 180;
+        const s = Math.sin(hr), c = Math.cos(hr);
+        const lx = dx * c + dy * s;
+        const ly = dx * s - dy * c;
+        if (Math.abs(lx) <= 9.5 + rad && Math.abs(ly) <= 20.0 + rad && z + rad >= 0 && z - rad <= 12.5) return 'Fahrzeug';
+      }
+    }
+    // 4. Baeume & Buesche (O(1) Gitter-Abfrage: Stamm-Zylinder + Kronen-Ellipsoid)
+    const G = vfFlugplatzBaumGitter();
+    if (G) {
+      const gx0 = Math.floor(x / G.zelle), gy0 = Math.floor(y / G.zelle);
+      for (let ox = -1; ox <= 1; ox++) {
+        for (let oy = -1; oy <= 1; oy++) {
+          const arr = G.m.get((gx0 + ox) + ',' + (gy0 + oy));
+          if (!arr) continue;
+          for (let i = 0; i < arr.length; i++) {
+            const b = arr[i], bx = b[0], by = b[1], bh = Math.max(8, b[2] || 40);
+            if (z - rad > bh * 0.98) continue;
+            const dx = x - bx, dy = y - by, d2 = dx * dx + dy * dy;
+            const rStamm = Math.max(2.2, bh * 0.08) + rad;
+            if (z + rad >= 0 && z - rad <= bh * 0.36 && d2 <= rStamm * rStamm) return 'Baum';
+            const rx = Math.max(5.5, bh * 0.27) + rad;
+            const cz = bh * 0.60, rz = Math.max(4.5, bh * 0.36) + rad;
+            if (d2 <= rx * rx) {
+              const dz = (z - cz) / rz;
+              if ((d2 / (rx * rx)) + dz * dz <= 1.0) return 'Baum';
+            }
+          }
+        }
+      }
+    }
+    return null;
+  }
   // ---- ROTOR-TON DES RC STUNT COPTERS (v1.6.27, Issue #15) -----------------------------
   // Synthetisch wie im Vorbild (Web Audio, keine Dateien): ein tiefer, pulsierender Blatt-Schlag
   // (BVI) aus rosa Rauschen durch einen Bandpass, dazu das mechanische Getriebe-Wimmern (zwei
@@ -59157,49 +59459,64 @@
   // beim Gasgeben. Lautstaerke mit dem Motorregler (engineVolume, falls vorhanden).
   // v1.7.6, v1.7.10 GEMELDET: "der Sound ist zu hoch und nervig". Jetzt ein weicher Brushless-Ton: Dreieck (Grundton) plus
   // leiser Sinus (Oktave), Tiefpass bei 900 Hz, Tonhoehe 80 bis 560 Hz mit der Raddrehzahl, leise; kein Regler-Pfeifen mehr.
-  const vfRcTon = {
-    ctx: null, o1: null, o2: null, f: null, g: null, rg: null, rf: null,
-    init() {
-      if (this.ctx || typeof audioCtx === 'undefined' || !audioCtx) return;
-      try {
-        const c = this.ctx = audioCtx;
-        this.o1 = c.createOscillator(); this.o1.type = 'triangle';
-        this.o2 = c.createOscillator(); this.o2.type = 'sine';
-        this.f = c.createBiquadFilter(); this.f.type = 'lowpass'; this.f.frequency.value = 900; this.f.Q.value = 0.7;
-        this.g = c.createGain(); this.g.gain.value = 0.0001;
-        const m2 = c.createGain(); m2.gain.value = 0.25;
-        this.o1.connect(this.f); this.o2.connect(m2).connect(this.f);
-        // Sanftes Zahnriemen-/Ritzel-Summen (warmes gefiltertes Rauschen, sehr leise)
-        const n = Math.floor(c.sampleRate * 1.0), buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0);
-        for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
-        const ns = c.createBufferSource(); ns.buffer = buf; ns.loop = true;
-        this.rf = c.createBiquadFilter(); this.rf.type = 'bandpass'; this.rf.frequency.value = 620; this.rf.Q.value = 1.4;
-        this.rg = c.createGain(); this.rg.gain.value = 0.0001;
-        ns.connect(this.rf).connect(this.rg).connect(this.g);
-        this.f.connect(this.g).connect(c.destination);
-        this.o1.start(); this.o2.start(); ns.start();
-      } catch (e) { this.ctx = null; }
-    },
-    update(anteil, gas) {
-      if (typeof soundEnabled !== 'undefined' && !soundEnabled) { this.aus(); return; }
-      this.init();
-      if (!this.ctx) return;
-      const t = this.ctx.currentTime, a = Math.max(0, Math.min(1.2, anteil || 0)), gg = Math.max(0, Math.min(1, gas || 0));
-      const hz = 80 + 480 * a;
-      const vol = (typeof engineVolume === 'number' ? Math.max(0.05, engineVolume) : 0.5);
-      this.o1.frequency.setTargetAtTime(hz, t, 0.04); this.o2.frequency.setTargetAtTime(hz * 2, t, 0.04);
-      if (this.rf && this.rg) {
-        this.rf.frequency.setTargetAtTime(420 + 780 * a, t, 0.05);
-        this.rg.gain.setTargetAtTime(a > 0.02 ? (0.012 + 0.025 * gg + 0.015 * a) : 0.0001, t, 0.06);
-      }
-      this.g.gain.setTargetAtTime((a > 0.01 || gg > 0.02 ? 0.025 + 0.05 * gg + 0.03 * a : 0.0001) * vol, t, 0.06);
-    },
-    aus() {
-      if (!this.ctx) return;
-      this.g.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.06);
-      if (this.rg) this.rg.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.06);
-    },
-  };
+  // v2.0.55: Eigene Stereo-Stimmen fuer Spieler 1 und Spieler 2 im Splitscreen (links/rechts gepannt).
+  function vfRcTonNeu(panStandard) {
+    return {
+      ctx: null, o1: null, o2: null, f: null, g: null, rg: null, rf: null, pan: null, panWert: panStandard || 0,
+      init() {
+        if (this.ctx || typeof audioCtx === 'undefined' || !audioCtx) return;
+        try {
+          const c = this.ctx = audioCtx;
+          this.o1 = c.createOscillator(); this.o1.type = 'triangle';
+          this.o2 = c.createOscillator(); this.o2.type = 'sine';
+          this.f = c.createBiquadFilter(); this.f.type = 'lowpass'; this.f.frequency.value = 900; this.f.Q.value = 0.7;
+          this.g = c.createGain(); this.g.gain.value = 0.0001;
+          const m2 = c.createGain(); m2.gain.value = 0.25;
+          this.o1.connect(this.f); this.o2.connect(m2).connect(this.f);
+          // Sanftes Zahnriemen-/Ritzel-Summen (warmes gefiltertes Rauschen, sehr leise)
+          const n = Math.floor(c.sampleRate * 1.0), buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0);
+          for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+          const ns = c.createBufferSource(); ns.buffer = buf; ns.loop = true;
+          this.rf = c.createBiquadFilter(); this.rf.type = 'bandpass'; this.rf.frequency.value = 620; this.rf.Q.value = 1.4;
+          this.rg = c.createGain(); this.rg.gain.value = 0.0001;
+          ns.connect(this.rf).connect(this.rg).connect(this.g);
+          const dest = (typeof motorAusgang === 'function') ? motorAusgang() : c.destination;
+          this.pan = typeof c.createStereoPanner === 'function' ? c.createStereoPanner() : null;
+          if (this.pan) { this.pan.pan.value = this.panWert; this.f.connect(this.g).connect(this.pan).connect(dest); }
+          else this.f.connect(this.g).connect(dest);
+          this.o1.start(); this.o2.start(); ns.start();
+        } catch (e) { this.ctx = null; }
+      },
+      setPan(p) {
+        this.panWert = Math.max(-1, Math.min(1, Number(p) || 0));
+        if (this.pan && this.ctx) {
+          try { this.pan.pan.setTargetAtTime(this.panWert, this.ctx.currentTime, 0.02); } catch (e) { this.pan.pan.value = this.panWert; }
+        }
+      },
+      update(anteil, gas, panWert) {
+        if (typeof soundEnabled !== 'undefined' && !soundEnabled) { this.aus(); return; }
+        if (typeof panWert === 'number') this.setPan(panWert);
+        this.init();
+        if (!this.ctx) return;
+        const t = this.ctx.currentTime, a = Math.max(0, Math.min(1.2, anteil || 0)), gg = Math.max(0, Math.min(1, gas || 0));
+        const hz = 80 + 480 * a;
+        const vol = (typeof engineVolume === 'number' ? Math.max(0.05, engineVolume) : 0.5);
+        this.o1.frequency.setTargetAtTime(hz, t, 0.04); this.o2.frequency.setTargetAtTime(hz * 2, t, 0.04);
+        if (this.rf && this.rg) {
+          this.rf.frequency.setTargetAtTime(420 + 780 * a, t, 0.05);
+          this.rg.gain.setTargetAtTime(a > 0.02 ? (0.012 + 0.025 * gg + 0.015 * a) : 0.0001, t, 0.06);
+        }
+        this.g.gain.setTargetAtTime((a > 0.01 || gg > 0.02 ? 0.025 + 0.05 * gg + 0.03 * a : 0.0001) * vol, t, 0.06);
+      },
+      aus() {
+        if (!this.ctx) return;
+        this.g.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.06);
+        if (this.rg) this.rg.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.06);
+      },
+    };
+  }
+  const vfRcTon = vfRcTonNeu(0);
+  const vfRcTon2 = vfRcTonNeu(0.5);
   // v1.8.13 BESTELLT: "Make the plane sound more rattling / deeper". Das Flugzeug klingt jetzt wie ein kleiner RC-Gluehzuender-
   // /Benzinmotor statt eines Brushless-Motors: tiefere Grundtonhoehe (48 bis 220 Hz statt 80 bis 560), ein pulsierendes
   // "Knattern" (Amplitudenmodulation mit der Zuendfrequenz 10 bis 45 Hz, waechst mit Drehzahl und Gas), dazu Rauhigkeit
@@ -59222,277 +59539,311 @@
     return { hz: 48 + 140 * a, lpHz: 650, bpHz: 520, feuer: 10 + 30 * a + 5 * g, tiefe: 0.45 + 0.25 * g, zittern: 1.5 + 9 * a, rauschen: 0.05 + 0.18 * g + 0.05 * a,
       vol: a > 0.01 || g > 0.02 ? 0.03 + 0.07 * g + 0.03 * a : 0.0001 };
   }
-  const vfFlugTon = {
-    ctx: null, o1: null, o2: null, lfo: null, jit: null, lfoTiefe: null, jitTiefe: null, rGain: null, g: null, lp: null, bp: null, wk: null,
-    init() {
-      if (typeof audioCtx !== 'undefined' && audioCtx && typeof rcSoundLaden === 'function') rcSoundLaden();
-      if (this.ctx || typeof audioCtx === 'undefined' || !audioCtx) return;
-      try {
-        const c = this.ctx = audioCtx;
-        this.o1 = c.createOscillator(); this.o1.type = 'sawtooth';
-        this.o2 = c.createOscillator(); this.o2.type = 'square';
-        const lp = this.lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 650; lp.Q.value = 1.2;
-        const m2 = c.createGain(); m2.gain.value = 0.18;
-        const puls = c.createGain(); puls.gain.value = 0.6;   // 0,6 +- tiefe: der Ton wird im Zuendtakt getastet
-        this.lfo = c.createOscillator(); this.lfo.type = 'square'; this.lfo.frequency.value = 12;
-        this.lfoTiefe = c.createGain(); this.lfoTiefe.gain.value = 0.4;
-        this.lfo.connect(this.lfoTiefe).connect(puls.gain);
-        this.jit = c.createOscillator(); this.jit.type = 'triangle'; this.jit.frequency.value = 7.3;
-        this.jitTiefe = c.createGain(); this.jitTiefe.gain.value = 2;
-        this.jit.connect(this.jitTiefe); this.jitTiefe.connect(this.o1.frequency);
-        // Rauschen im Takt (Auspuff-Zischen)
-        const n = Math.floor(c.sampleRate * 1.0), buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0);
-        for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
-        const ns = c.createBufferSource(); ns.buffer = buf; ns.loop = true;
-        const bp = this.bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 520; bp.Q.value = 0.9;
-        this.rGain = c.createGain(); this.rGain.gain.value = 0.05;
-        ns.connect(bp).connect(this.rGain).connect(puls);
-        this.o1.connect(lp); this.o2.connect(m2).connect(lp); lp.connect(puls);
-        this.g = c.createGain(); this.g.gain.value = 0.0001;
-        puls.connect(this.g).connect(c.destination);
-        this.o1.start(); this.o2.start(); this.lfo.start(); this.jit.start(); ns.start();
-      } catch (e) { this.ctx = null; }
-    },
-    update(anteil, gas, typ, extra) {
-      if (typeof soundEnabled !== 'undefined' && !soundEnabled) { this.aus(); return; }
-      this.init();
-      const vol = (typeof engineVolume === 'number' ? Math.max(0.05, engineVolume) : 0.5);
-      // v2.0.26: 48 kHz AudioWorklet-Stimme (Trainer, P-51D Merlin, Extra 330SC 70ccm, ViperJet 12-Blatt-EDF)
-      const mode = typ === 'jet' ? 3 : typ === 'stunt' ? 2 : typ === 'p51' ? 1 : 0;
-      if (typeof rcSoundStimme === 'function' && typeof rcSoundTakt === 'function') {
-        const wk = this.wk = rcSoundStimme('flug', mode) || this.wk;
-        if (wk && wk.ctx === audioCtx) {
-          const ex = extra || {};
-          const a = Math.max(0, Math.min(1.3, anteil || 0)), gg = Math.max(0, Math.min(1, gas || 0));
-          const active = (a > 0.01 || gg > 0.02) ? 1 : 0;
-          if (rcSoundTakt(wk, { mode, rpm: a, gas: gg, speed: ex.speed || 0, load: ex.load || gg, dist: ex.dist !== undefined ? ex.dist : 8, dop: ex.dop || 1, vol: Math.min(1.3, vol * 1.15), active })) {
-            if (this.g && this.ctx) this.g.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.04);
-            return;
+  function vfFlugTonNeu(wkKey, panStandard) {
+    return {
+      wkKey: wkKey || 'flug', panWert: panStandard || 0, pan: null,
+      ctx: null, o1: null, o2: null, lfo: null, jit: null, lfoTiefe: null, jitTiefe: null, rGain: null, g: null, lp: null, bp: null, wk: null,
+      init() {
+        if (typeof audioCtx !== 'undefined' && audioCtx && typeof rcSoundLaden === 'function') rcSoundLaden();
+        if (this.ctx || typeof audioCtx === 'undefined' || !audioCtx) return;
+        try {
+          const c = this.ctx = audioCtx;
+          this.o1 = c.createOscillator(); this.o1.type = 'sawtooth';
+          this.o2 = c.createOscillator(); this.o2.type = 'square';
+          const lp = this.lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 650; lp.Q.value = 1.2;
+          const m2 = c.createGain(); m2.gain.value = 0.18;
+          const puls = c.createGain(); puls.gain.value = 0.6;   // 0,6 +- tiefe: der Ton wird im Zuendtakt getastet
+          this.lfo = c.createOscillator(); this.lfo.type = 'square'; this.lfo.frequency.value = 12;
+          this.lfoTiefe = c.createGain(); this.lfoTiefe.gain.value = 0.4;
+          this.lfo.connect(this.lfoTiefe).connect(puls.gain);
+          this.jit = c.createOscillator(); this.jit.type = 'triangle'; this.jit.frequency.value = 7.3;
+          this.jitTiefe = c.createGain(); this.jitTiefe.gain.value = 2;
+          this.jit.connect(this.jitTiefe); this.jitTiefe.connect(this.o1.frequency);
+          // Rauschen im Takt (Auspuff-Zischen)
+          const n = Math.floor(c.sampleRate * 1.0), buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0);
+          for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+          const ns = c.createBufferSource(); ns.buffer = buf; ns.loop = true;
+          const bp = this.bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 520; bp.Q.value = 0.9;
+          this.rGain = c.createGain(); this.rGain.gain.value = 0.05;
+          ns.connect(bp).connect(this.rGain).connect(puls);
+          this.o1.connect(lp); this.o2.connect(m2).connect(lp); lp.connect(puls);
+          this.g = c.createGain(); this.g.gain.value = 0.0001;
+          const dest = (typeof motorAusgang === 'function') ? motorAusgang() : c.destination;
+          this.pan = typeof c.createStereoPanner === 'function' ? c.createStereoPanner() : null;
+          if (this.pan) { this.pan.pan.value = this.panWert; puls.connect(this.g).connect(this.pan).connect(dest); }
+          else puls.connect(this.g).connect(dest);
+          this.o1.start(); this.o2.start(); this.lfo.start(); this.jit.start(); ns.start();
+        } catch (e) { this.ctx = null; }
+      },
+      setPan(p) {
+        this.panWert = Math.max(-1, Math.min(1, Number(p) || 0));
+        if (this.pan && this.ctx) {
+          try { this.pan.pan.setTargetAtTime(this.panWert, this.ctx.currentTime, 0.02); } catch (e) { this.pan.pan.value = this.panWert; }
+        }
+        if (this.wk && typeof rcSoundPan === 'function') rcSoundPan(this.wk, this.panWert);
+      },
+      update(anteil, gas, typ, extra) {
+        if (typeof soundEnabled !== 'undefined' && !soundEnabled) { this.aus(); return; }
+        if (extra && typeof extra.pan === 'number') this.setPan(extra.pan);
+        this.init();
+        const vol = (typeof engineVolume === 'number' ? Math.max(0.05, engineVolume) : 0.5);
+        // v2.0.26: 48 kHz AudioWorklet-Stimme (Trainer, P-51D Merlin, Extra 330SC 70ccm, ViperJet 12-Blatt-EDF)
+        const mode = typ === 'jet' ? 3 : typ === 'stunt' ? 2 : typ === 'p51' ? 1 : 0;
+        if (typeof rcSoundStimme === 'function' && typeof rcSoundTakt === 'function') {
+          const wk = this.wk = rcSoundStimme(this.wkKey, mode, this.panWert) || this.wk;
+          if (wk && wk.ctx === audioCtx) {
+            if (typeof rcSoundPan === 'function') rcSoundPan(wk, this.panWert);
+            const ex = extra || {};
+            const a = Math.max(0, Math.min(1.3, anteil || 0)), gg = Math.max(0, Math.min(1, gas || 0));
+            const active = (a > 0.01 || gg > 0.02) ? 1 : 0;
+            if (rcSoundTakt(wk, { mode, rpm: a, gas: gg, speed: ex.speed || 0, load: ex.load || gg, dist: ex.dist !== undefined ? ex.dist : 8, dop: ex.dop || 1, vol: Math.min(1.3, vol * 1.15), active })) {
+              if (this.g && this.ctx) this.g.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.04);
+              return;
+            }
           }
         }
-      }
-      if (!this.ctx) return;
-      const t = this.ctx.currentTime, P = vfFlugTonParam(anteil, gas, typ);
-      this.o1.frequency.setTargetAtTime(P.hz, t, 0.05); this.o2.frequency.setTargetAtTime(P.hz * (typ === 'jet' ? 1.5 : 2), t, 0.05);
-      if (this.lp) this.lp.frequency.setTargetAtTime(P.lpHz, t, 0.06);
-      if (this.bp) this.bp.frequency.setTargetAtTime(P.bpHz, t, 0.06);
-      this.lfo.frequency.setTargetAtTime(P.feuer, t, 0.05); this.lfoTiefe.gain.setTargetAtTime(P.tiefe, t, 0.08);
-      this.jitTiefe.gain.setTargetAtTime(P.zittern, t, 0.08); this.rGain.gain.setTargetAtTime(P.rauschen, t, 0.08);
-      this.g.gain.setTargetAtTime(P.vol * vol, t, 0.06);
-    },
-    aus() {
-      if (this.wk && typeof rcSoundAus === 'function') rcSoundAus(this.wk);
-      if (!this.ctx) return;
-      this.g.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.06);
-    },
-  };
-  const vfHubTon = {
-    ctx: null, master: null, bvi: null, bviFilter: null, bviGain: null,
-    tail: null, tailFilter: null, tailGain: null,
-    gear1: null, gear2: null, gearFilter: null, gearGain: null,
-    air: null, airFilter: null, airGain: null,
-    phase: 0, tailPhase: 0, letzt: 0, wk: null, lastDist: null, dopSm: 1,
-    // Einen rosa (oder weissen) Rausch-Puffer bauen, wie im Vorbild.
-    rausch(sek, rosa) {
-      const n = Math.floor(this.ctx.sampleRate * sek);
-      const buf = this.ctx.createBuffer(1, n, this.ctx.sampleRate);
-      const d = buf.getChannelData(0);
-      let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
-      for (let i = 0; i < n; i++) {
-        const w = Math.random() * 2 - 1;
-        if (rosa) {
-          b0 = 0.99886 * b0 + w * 0.0555179;
-          b1 = 0.99332 * b1 + w * 0.0750759;
-          b2 = 0.96900 * b2 + w * 0.1538520;
-          b3 = 0.86650 * b3 + w * 0.3104856;
-          b4 = 0.55000 * b4 + w * 0.5329522;
-          b5 = -0.7616 * b5 - w * 0.0168980;
-          d[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.06;
-          b6 = w * 0.115926;
-        } else d[i] = w * 0.5;
-      }
-      return buf;
-    },
-    init() {
-      if (typeof audioCtx !== 'undefined' && audioCtx && typeof rcSoundLaden === 'function') rcSoundLaden();
-      if (this.ctx || !audioCtx) return;
-      try {
-        this.ctx = audioCtx;
-        this.master = this.ctx.createGain();
-        this.master.gain.value = 0.8;
-        this.master.connect(this.ctx.destination);
-        const pink = this.rausch(3.0, true);
-        // 1. Hauptrotor (BVI): rosa Rauschen durch einen Bandpass, pulsierend (Blatt-Schlag).
-        const bviNoise = this.ctx.createBufferSource();
-        bviNoise.buffer = pink; bviNoise.loop = true;
-        this.bviFilter = this.ctx.createBiquadFilter();
-        this.bviFilter.type = 'bandpass'; this.bviFilter.frequency.value = 115; this.bviFilter.Q.value = 1.65;
-        this.bviGain = this.ctx.createGain(); this.bviGain.gain.value = 0.0001;
-        bviNoise.connect(this.bviFilter).connect(this.bviGain).connect(this.master);
-        bviNoise.start();
-        // 2. Heckrotor-Schlag (~4,5x schneller als der Hauptrotor).
-        const tailNoise = this.ctx.createBufferSource();
-        tailNoise.buffer = pink; tailNoise.loop = true;
-        this.tailFilter = this.ctx.createBiquadFilter();
-        this.tailFilter.type = 'bandpass'; this.tailFilter.frequency.value = 900; this.tailFilter.Q.value = 2.2;
-        this.tailGain = this.ctx.createGain(); this.tailGain.gain.value = 0.0001;
-        tailNoise.connect(this.tailFilter).connect(this.tailGain).connect(this.master);
-        tailNoise.start();
-        // 3. Getriebe (Hauptzahnrad + Ritzel): zwei Oszillatoren durch einen Bandpass.
-        this.gear1 = this.ctx.createOscillator(); this.gear1.type = 'sawtooth'; this.gear1.frequency.value = 380;
-        this.gear2 = this.ctx.createOscillator(); this.gear2.type = 'triangle'; this.gear2.frequency.value = 763;
-        this.gearFilter = this.ctx.createBiquadFilter();
-        this.gearFilter.type = 'bandpass'; this.gearFilter.frequency.value = 620; this.gearFilter.Q.value = 3.2;
-        this.gearGain = this.ctx.createGain(); this.gearGain.gain.value = 0.0001;
-        this.gear1.connect(this.gearFilter); this.gear2.connect(this.gearFilter);
-        this.gearFilter.connect(this.gearGain).connect(this.master);
-        this.gear1.start(); this.gear2.start();
-        // 4. Luftrauschen (Abwind + Fahrtwind).
-        const airNoise = this.ctx.createBufferSource();
-        airNoise.buffer = pink; airNoise.loop = true;
-        this.airFilter = this.ctx.createBiquadFilter();
-        this.airFilter.type = 'bandpass'; this.airFilter.frequency.value = 820; this.airFilter.Q.value = 0.85;
-        this.airGain = this.ctx.createGain(); this.airGain.gain.value = 0.0001;
-        airNoise.connect(this.airFilter).connect(this.airGain).connect(this.master);
-        airNoise.start();
-        this.letzt = this.ctx.currentTime;
-      } catch (e) { this.ctx = null; }
-    },
-    update(rpm, load, airspeed, dist, aus, istH135) {
-      if (!this.ctx || !audioCtx || this.ctx.state !== 'running') return;
-      const now = this.ctx.currentTime;
-      const dt = Math.min(0.05, Math.max(0.001, now - this.letzt));
-      this.letzt = now;
-      const r = Math.max(0.04, Math.min(1.3, rpm));
-      const last = Math.max(0, Math.min(1.5, load));
-      const speed = Math.min(1.0, airspeed);
-      const dNow = dist || 0;
-      let dop = 1;
-      if (this.lastDist !== null && dt > 0.002) {
-        const vr = (dNow - this.lastDist) / dt;
-        const dRaw = Math.max(0.84, Math.min(1.18, 1 / (1 + vr / 343)));
-        this.dopSm += (dRaw - this.dopSm) * 0.14;
-        dop = this.dopSm;
-      }
-      this.lastDist = dNow;
-      // v2.0.26: 48 kHz AudioWorklet-Stimme (H135 Fenestron, FPV Renndrohne bzw. klassischer 2-Blatt-RC-Heli)
-      if (typeof rcSoundStimme === 'function' && typeof rcSoundTakt === 'function') {
-        const mode = (istH135 === 'drohne' || istH135 === 6) ? 6 : (istH135 ? 4 : 5);
-        const wk = this.wk = rcSoundStimme('heli', mode) || this.wk;
-        if (wk && wk.ctx === audioCtx) {
-          const active = (!aus && rpm > 0.025) ? 1 : 0;
-          const vol = (typeof engineVolume === 'number' ? Math.max(0.05, engineVolume) : 0.6) * 1.1;
-          if (rcSoundTakt(wk, { mode, rpm: active ? r : 0, gas: active ? Math.min(1, last) : 0, speed, load: last, dist: dNow, dop, vol: Math.min(1.3, vol), active })) {
-            const g = 0.0001;
-            this.bviGain.gain.setTargetAtTime(g, now, 0.04);
-            this.tailGain.gain.setTargetAtTime(g, now, 0.04);
-            this.gearGain.gain.setTargetAtTime(g, now, 0.04);
-            this.airGain.gain.setTargetAtTime(g, now, 0.04);
-            return;
-          }
+        if (!this.ctx) return;
+        const t = this.ctx.currentTime, P = vfFlugTonParam(anteil, gas, typ);
+        this.o1.frequency.setTargetAtTime(P.hz, t, 0.05); this.o2.frequency.setTargetAtTime(P.hz * (typ === 'jet' ? 1.5 : 2), t, 0.05);
+        if (this.lp) this.lp.frequency.setTargetAtTime(P.lpHz, t, 0.06);
+        if (this.bp) this.bp.frequency.setTargetAtTime(P.bpHz, t, 0.06);
+        this.lfo.frequency.setTargetAtTime(P.feuer, t, 0.05); this.lfoTiefe.gain.setTargetAtTime(P.tiefe, t, 0.08);
+        this.jitTiefe.gain.setTargetAtTime(P.zittern, t, 0.08); this.rGain.gain.setTargetAtTime(P.rauschen, t, 0.08);
+        this.g.gain.setTargetAtTime(P.vol * vol, t, 0.06);
+      },
+      aus() {
+        if (this.wk && typeof rcSoundAus === 'function') rcSoundAus(this.wk);
+        if (!this.ctx) return;
+        this.g.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.06);
+      },
+    };
+  }
+  const vfFlugTon = vfFlugTonNeu('flug', 0);
+  const vfFlugTon2 = vfFlugTonNeu('flug2', 0.48);
+  function vfHubTonNeu(wkKey, panStandard) {
+    return {
+      wkKey: wkKey || 'heli', panWert: panStandard || 0, pan: null,
+      ctx: null, master: null, bvi: null, bviFilter: null, bviGain: null,
+      tail: null, tailFilter: null, tailGain: null,
+      gear1: null, gear2: null, gearFilter: null, gearGain: null,
+      air: null, airFilter: null, airGain: null,
+      phase: 0, tailPhase: 0, letzt: 0, wk: null, lastDist: null, dopSm: 1,
+      // Einen rosa (oder weissen) Rausch-Puffer bauen, wie im Vorbild.
+      rausch(sek, rosa) {
+        const n = Math.floor(this.ctx.sampleRate * sek);
+        const buf = this.ctx.createBuffer(1, n, this.ctx.sampleRate);
+        const d = buf.getChannelData(0);
+        let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+        for (let i = 0; i < n; i++) {
+          const w = Math.random() * 2 - 1;
+          if (rosa) {
+            b0 = 0.99886 * b0 + w * 0.0555179;
+            b1 = 0.99332 * b1 + w * 0.0750759;
+            b2 = 0.96900 * b2 + w * 0.1538520;
+            b3 = 0.86650 * b3 + w * 0.3104856;
+            b4 = 0.55000 * b4 + w * 0.5329522;
+            b5 = -0.7616 * b5 - w * 0.0168980;
+            d[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.06;
+            b6 = w * 0.115926;
+          } else d[i] = w * 0.5;
         }
-      }
-      const atten = 1 / (1 + dNow * 0.032);
-      if (aus || rpm <= 0.025) {
-        const g = 0.0001;
-        this.bviGain.gain.setTargetAtTime(g, now, 0.07);
-        this.tailGain.gain.setTargetAtTime(g, now, 0.07);
-        this.gearGain.gain.setTargetAtTime(g, now, 0.07);
-        this.airGain.gain.setTargetAtTime(g, now, 0.07);
-        return;
-      }
-      // Hauptrotor: Blatt-Passfrequenz (22 Hz Leerlauf -> 46 Hz voll) und Pulsform (scharfer Angriff, Abfall).
-      const bp = 18 + r * 28 + last * 3.5;
-      this.phase = (this.phase + bp * dt) % 1.0;
-      const pulse = Math.pow(1 - this.phase, 2.6);
-      const slap = 0.32 + 0.68 * pulse;
-      this.bviFilter.frequency.setTargetAtTime(95 + r * 75 + last * 65 + pulse * 45, now, 0.015);
-      this.bviGain.gain.setTargetAtTime(Math.min(0.68, (0.14 + r * 0.34 + last * 0.22) * slap * atten), now, 0.012);
-      // Heckrotor.
-      const tp = bp * 4.5;
-      this.tailPhase = (this.tailPhase + tp * dt) % 1.0;
-      const tPulse = 0.45 + 0.55 * Math.pow(1 - this.tailPhase, 2.0);
-      this.tailFilter.frequency.setTargetAtTime(460 + r * 260, now, 0.02);
-      this.tailGain.gain.setTargetAtTime(Math.min(0.24, (0.04 + r * 0.11 + last * 0.05) * tPulse * atten), now, 0.015);
-      // Getriebe.
-      const pin = 260 + r * 540 + last * 95;
-      this.gear1.frequency.setTargetAtTime(pin, now, 0.03);
-      this.gear2.frequency.setTargetAtTime(pin * 2.01, now, 0.03);
-      this.gearFilter.frequency.setTargetAtTime(pin * 1.4, now, 0.03);
-      this.gearGain.gain.setTargetAtTime(Math.min(0.11, (0.018 + r * 0.042 + last * 0.025) * atten), now, 0.03);
-      // Luftrauschen.
-      this.airFilter.frequency.setTargetAtTime(520 + speed * 780 + last * 260, now, 0.04);
-      this.airGain.gain.setTargetAtTime(Math.min(0.36, (0.03 + r * 0.12 + speed * 0.24 + last * 0.08) * atten), now, 0.04);
-    },
-    // Ein kurzer Ton (fuer den Crash): Oszillator mit Frequenz- und Lautstaerke-Abfall.
-    ton(freq, endFreq, dur, typ, gain) {
-      if (!this.ctx || this.ctx.state !== 'running') return;
-      try {
-        const now = this.ctx.currentTime, osc = this.ctx.createOscillator(), g = this.ctx.createGain();
-        osc.type = typ;
-        osc.frequency.setValueAtTime(freq, now);
-        if (endFreq) osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + dur);
-        g.gain.setValueAtTime(gain, now);
-        g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-        osc.connect(g).connect(this.ctx.destination);
-        osc.start(); osc.stop(now + dur + 0.02);
-      } catch (e) { /* egal */ }
-    },
-    // Crash: ein Rausch-Knall plus tiefer Stoß und metallische Klaenge (wie im Vorbild).
-    crash(intensitaet) {
-      if (!this.ctx || this.ctx.state !== 'running') return;
-      try {
+        return buf;
+      },
+      init() {
+        if (typeof audioCtx !== 'undefined' && audioCtx && typeof rcSoundLaden === 'function') rcSoundLaden();
+        if (this.ctx || !audioCtx) return;
+        try {
+          this.ctx = audioCtx;
+          this.master = this.ctx.createGain();
+          this.master.gain.value = 0.8;
+          const dest = (typeof motorAusgang === 'function') ? motorAusgang() : this.ctx.destination;
+          this.pan = typeof this.ctx.createStereoPanner === 'function' ? this.ctx.createStereoPanner() : null;
+          if (this.pan) { this.pan.pan.value = this.panWert; this.master.connect(this.pan).connect(dest); }
+          else this.master.connect(dest);
+          const pink = this.rausch(3.0, true);
+          // 1. Hauptrotor (BVI): rosa Rauschen durch einen Bandpass, pulsierend (Blatt-Schlag).
+          const bviNoise = this.ctx.createBufferSource();
+          bviNoise.buffer = pink; bviNoise.loop = true;
+          this.bviFilter = this.ctx.createBiquadFilter();
+          this.bviFilter.type = 'bandpass'; this.bviFilter.frequency.value = 115; this.bviFilter.Q.value = 1.65;
+          this.bviGain = this.ctx.createGain(); this.bviGain.gain.value = 0.0001;
+          bviNoise.connect(this.bviFilter).connect(this.bviGain).connect(this.master);
+          bviNoise.start();
+          // 2. Heckrotor-Schlag (~4,5x schneller als der Hauptrotor).
+          const tailNoise = this.ctx.createBufferSource();
+          tailNoise.buffer = pink; tailNoise.loop = true;
+          this.tailFilter = this.ctx.createBiquadFilter();
+          this.tailFilter.type = 'bandpass'; this.tailFilter.frequency.value = 900; this.tailFilter.Q.value = 2.2;
+          this.tailGain = this.ctx.createGain(); this.tailGain.gain.value = 0.0001;
+          tailNoise.connect(this.tailFilter).connect(this.tailGain).connect(this.master);
+          tailNoise.start();
+          // 3. Getriebe (Hauptzahnrad + Ritzel): zwei Oszillatoren durch einen Bandpass.
+          this.gear1 = this.ctx.createOscillator(); this.gear1.type = 'sawtooth'; this.gear1.frequency.value = 380;
+          this.gear2 = this.ctx.createOscillator(); this.gear2.type = 'triangle'; this.gear2.frequency.value = 763;
+          this.gearFilter = this.ctx.createBiquadFilter();
+          this.gearFilter.type = 'bandpass'; this.gearFilter.frequency.value = 620; this.gearFilter.Q.value = 3.2;
+          this.gearGain = this.ctx.createGain(); this.gearGain.gain.value = 0.0001;
+          this.gear1.connect(this.gearFilter); this.gear2.connect(this.gearFilter);
+          this.gearFilter.connect(this.gearGain).connect(this.master);
+          this.gear1.start(); this.gear2.start();
+          // 4. Luftrauschen (Abwind + Fahrtwind).
+          const airNoise = this.ctx.createBufferSource();
+          airNoise.buffer = pink; airNoise.loop = true;
+          this.airFilter = this.ctx.createBiquadFilter();
+          this.airFilter.type = 'bandpass'; this.airFilter.frequency.value = 820; this.airFilter.Q.value = 0.85;
+          this.airGain = this.ctx.createGain(); this.airGain.gain.value = 0.0001;
+          airNoise.connect(this.airFilter).connect(this.airGain).connect(this.master);
+          airNoise.start();
+          this.letzt = this.ctx.currentTime;
+        } catch (e) { this.ctx = null; }
+      },
+      setPan(p) {
+        this.panWert = Math.max(-1, Math.min(1, Number(p) || 0));
+        if (this.pan && this.ctx) {
+          try { this.pan.pan.setTargetAtTime(this.panWert, this.ctx.currentTime, 0.02); } catch (e) { this.pan.pan.value = this.panWert; }
+        }
+        if (this.wk && typeof rcSoundPan === 'function') rcSoundPan(this.wk, this.panWert);
+      },
+      update(rpm, load, airspeed, dist, aus, istH135, panWert) {
+        if (typeof panWert === 'number') this.setPan(panWert);
+        if (!this.ctx || !audioCtx || this.ctx.state !== 'running') return;
         const now = this.ctx.currentTime;
-        const amp = Math.min(1.4, Math.max(0.4, intensitaet || 1));
-        const buf = this.rausch(0.5, true);
-        const src = this.ctx.createBufferSource(); src.buffer = buf;
-        const g = this.ctx.createGain();
-        g.gain.setValueAtTime(0.55 * amp, now);
-        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.5);
-        src.connect(g).connect(this.ctx.destination); src.start();
-        this.ton(125, 30, 0.30, 'sine', 0.52 * amp);
-        setTimeout(() => this.ton(420, 180, 0.12, 'triangle', 0.22 * amp), 65);
-        setTimeout(() => this.ton(310, 140, 0.10, 'triangle', 0.15 * amp), 140);
-      } catch (e) { /* egal */ }
-    },
-    // v1.8.78 BESTELLT: "Flugzeugcrashtöne sind blips. Mach solche wie beim Heli": ein einzelner Aufprall (Wrackteil, Landestoss) mit
-    // denselben Bausteinen wie crash() - Rausch-Stoss (Tiefpass faellt), tiefer Sinus-Stoss, bei Metall ein Klang -, aber
-    // skaliert: staerke 0..1,4 bestimmt Laenge (0,12 bis 0,5 s), Lautstaerke und Tiefe. Nie ein kurzer Piepser: auch der
-    // leichteste Stoss hat Rauschen und mindestens 0,12 s Abklang. Die Teile des Wracks rufen es oft, darum zaehlt eine
-    // Mindestpause (VF_AUFPRALL_PAUSE) und eine Obergrenze gleichzeitiger Stoesse.
-    aufprall(staerke, art) {
-      if (!this.ctx || this.ctx.state !== 'running') return false;
-      const now = this.ctx.currentTime;
-      if (now - (this.aufprallAt || -9) < VF_AUFPRALL_PAUSE) return false;
-      this.aufprallAt = now;
-      try {
-        const st = Math.min(1.4, Math.max(0.15, staerke || 0.5)), dur = 0.12 + 0.38 * Math.min(1, st);
-        if (!this.crashBuf) this.crashBuf = this.rausch(0.6, true);
-        const src = this.ctx.createBufferSource(); src.buffer = this.crashBuf;
-        const lp = this.ctx.createBiquadFilter(); lp.type = 'lowpass';
-        lp.frequency.setValueAtTime(art === 'metall' ? 2400 : 1300, now);
-        lp.frequency.exponentialRampToValueAtTime(220, now + dur);
-        const g = this.ctx.createGain();
-        g.gain.setValueAtTime(0.6 * st, now);
-        g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-        src.connect(lp).connect(g).connect(this.ctx.destination); src.start(now, Math.random() * 0.1);
-        src.stop(now + dur + 0.02);
-        this.ton(95 + 40 / (0.5 + st), 30, 0.14 + 0.2 * Math.min(1, st), 'sine', 0.46 * st);
-        if (art === 'metall') this.ton(380 + Math.random() * 120, 170, 0.09 + 0.05 * st, 'triangle', 0.13 * st);
-        return true;
-      } catch (e) { return false; }
-    },
-    ausblenden() {
-      if (this.wk && typeof rcSoundAus === 'function') rcSoundAus(this.wk);
-      this.lastDist = null;
-      if (!this.ctx || this.ctx.state !== 'running') return;
-      const now = this.ctx.currentTime;
-      this.bviGain.gain.setTargetAtTime(0.0001, now, 0.07);
-      this.tailGain.gain.setTargetAtTime(0.0001, now, 0.07);
-      this.gearGain.gain.setTargetAtTime(0.0001, now, 0.07);
-      this.airGain.gain.setTargetAtTime(0.0001, now, 0.07);
-    }
-  };
+        const dt = Math.min(0.05, Math.max(0.001, now - this.letzt));
+        this.letzt = now;
+        const r = Math.max(0.04, Math.min(1.3, rpm));
+        const last = Math.max(0, Math.min(1.5, load));
+        const speed = Math.min(1.0, airspeed);
+        const dNow = dist || 0;
+        let dop = 1;
+        if (this.lastDist !== null && dt > 0.002) {
+          const vr = (dNow - this.lastDist) / dt;
+          const dRaw = Math.max(0.84, Math.min(1.18, 1 / (1 + vr / 343)));
+          this.dopSm += (dRaw - this.dopSm) * 0.14;
+          dop = this.dopSm;
+        }
+        this.lastDist = dNow;
+        // v2.0.26: 48 kHz AudioWorklet-Stimme (H135 Fenestron, FPV Renndrohne bzw. klassischer 2-Blatt-RC-Heli)
+        if (typeof rcSoundStimme === 'function' && typeof rcSoundTakt === 'function') {
+          const mode = (istH135 === 'drohne' || istH135 === 6) ? 6 : (istH135 ? 4 : 5);
+          const wk = this.wk = rcSoundStimme(this.wkKey, mode, this.panWert) || this.wk;
+          if (wk && wk.ctx === audioCtx) {
+            if (typeof rcSoundPan === 'function') rcSoundPan(wk, this.panWert);
+            const active = (!aus && rpm > 0.025) ? 1 : 0;
+            const vol = (typeof engineVolume === 'number' ? Math.max(0.05, engineVolume) : 0.6) * 1.1;
+            if (rcSoundTakt(wk, { mode, rpm: active ? r : 0, gas: active ? Math.min(1, last) : 0, speed, load: last, dist: dNow, dop, vol: Math.min(1.3, vol), active })) {
+              const g = 0.0001;
+              this.bviGain.gain.setTargetAtTime(g, now, 0.04);
+              this.tailGain.gain.setTargetAtTime(g, now, 0.04);
+              this.gearGain.gain.setTargetAtTime(g, now, 0.04);
+              this.airGain.gain.setTargetAtTime(g, now, 0.04);
+              return;
+            }
+          }
+        }
+        const atten = 1 / (1 + dNow * 0.032);
+        if (aus || rpm <= 0.025) {
+          const g = 0.0001;
+          this.bviGain.gain.setTargetAtTime(g, now, 0.07);
+          this.tailGain.gain.setTargetAtTime(g, now, 0.07);
+          this.gearGain.gain.setTargetAtTime(g, now, 0.07);
+          this.airGain.gain.setTargetAtTime(g, now, 0.07);
+          return;
+        }
+        // Hauptrotor: Blatt-Passfrequenz (22 Hz Leerlauf -> 46 Hz voll) und Pulsform (scharfer Angriff, Abfall).
+        const bp = 18 + r * 28 + last * 3.5;
+        this.phase = (this.phase + bp * dt) % 1.0;
+        const pulse = Math.pow(1 - this.phase, 2.6);
+        const slap = 0.32 + 0.68 * pulse;
+        this.bviFilter.frequency.setTargetAtTime(95 + r * 75 + last * 65 + pulse * 45, now, 0.015);
+        this.bviGain.gain.setTargetAtTime(Math.min(0.68, (0.14 + r * 0.34 + last * 0.22) * slap * atten), now, 0.012);
+        // Heckrotor.
+        const tp = bp * 4.5;
+        this.tailPhase = (this.tailPhase + tp * dt) % 1.0;
+        const tPulse = 0.45 + 0.55 * Math.pow(1 - this.tailPhase, 2.0);
+        this.tailFilter.frequency.setTargetAtTime(460 + r * 260, now, 0.02);
+        this.tailGain.gain.setTargetAtTime(Math.min(0.24, (0.04 + r * 0.11 + last * 0.05) * tPulse * atten), now, 0.015);
+        // Getriebe.
+        const pin = 260 + r * 540 + last * 95;
+        this.gear1.frequency.setTargetAtTime(pin, now, 0.03);
+        this.gear2.frequency.setTargetAtTime(pin * 2.01, now, 0.03);
+        this.gearFilter.frequency.setTargetAtTime(pin * 1.4, now, 0.03);
+        this.gearGain.gain.setTargetAtTime(Math.min(0.11, (0.018 + r * 0.042 + last * 0.025) * atten), now, 0.03);
+        // Luftrauschen.
+        this.airFilter.frequency.setTargetAtTime(520 + speed * 780 + last * 260, now, 0.04);
+        this.airGain.gain.setTargetAtTime(Math.min(0.36, (0.03 + r * 0.12 + speed * 0.24 + last * 0.08) * atten), now, 0.04);
+      },
+      // Ein kurzer Ton (fuer den Crash): Oszillator mit Frequenz- und Lautstaerke-Abfall.
+      ton(freq, endFreq, dur, typ, gain) {
+        if (!this.ctx || this.ctx.state !== 'running') return;
+        try {
+          const now = this.ctx.currentTime, osc = this.ctx.createOscillator(), g = this.ctx.createGain();
+          osc.type = typ;
+          osc.frequency.setValueAtTime(freq, now);
+          if (endFreq) osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + dur);
+          g.gain.setValueAtTime(gain, now);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          osc.connect(g).connect(this.ctx.destination);
+          osc.start(); osc.stop(now + dur + 0.02);
+        } catch (e) { /* egal */ }
+      },
+      // Crash: ein Rausch-Knall plus tiefer Stoß und metallische Klaenge (wie im Vorbild).
+      crash(intensitaet) {
+        if (!this.ctx || this.ctx.state !== 'running') return;
+        try {
+          const now = this.ctx.currentTime;
+          const amp = Math.min(1.4, Math.max(0.4, intensitaet || 1));
+          const buf = this.rausch(0.5, true);
+          const src = this.ctx.createBufferSource(); src.buffer = buf;
+          const g = this.ctx.createGain();
+          g.gain.setValueAtTime(0.55 * amp, now);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 0.5);
+          src.connect(g).connect(this.ctx.destination); src.start();
+          this.ton(125, 30, 0.30, 'sine', 0.52 * amp);
+          setTimeout(() => this.ton(420, 180, 0.12, 'triangle', 0.22 * amp), 65);
+          setTimeout(() => this.ton(310, 140, 0.10, 'triangle', 0.15 * amp), 140);
+        } catch (e) { /* egal */ }
+      },
+      // v1.8.78 BESTELLT: "Flugzeugcrashtöne sind blips. Mach solche wie beim Heli": ein einzelner Aufprall (Wrackteil, Landestoss) mit
+      // denselben Bausteinen wie crash() - Rausch-Stoss (Tiefpass faellt), tiefer Sinus-Stoss, bei Metall ein Klang -, aber
+      // skaliert: staerke 0..1,4 bestimmt Laenge (0,12 bis 0,5 s), Lautstaerke und Tiefe. Nie ein kurzer Piepser: auch der
+      // leichteste Stoss hat Rauschen und mindestens 0,12 s Abklang. Die Teile des Wracks rufen es oft, darum zaehlt eine
+      // Mindestpause (VF_AUFPRALL_PAUSE) und eine Obergrenze gleichzeitiger Stoesse.
+      aufprall(staerke, art) {
+        if (!this.ctx || this.ctx.state !== 'running') return false;
+        const now = this.ctx.currentTime;
+        if (now - (this.aufprallAt || -9) < VF_AUFPRALL_PAUSE) return false;
+        this.aufprallAt = now;
+        try {
+          const st = Math.min(1.4, Math.max(0.15, staerke || 0.5)), dur = 0.12 + 0.38 * Math.min(1, st);
+          if (!this.crashBuf) this.crashBuf = this.rausch(0.6, true);
+          const src = this.ctx.createBufferSource(); src.buffer = this.crashBuf;
+          const lp = this.ctx.createBiquadFilter(); lp.type = 'lowpass';
+          lp.frequency.setValueAtTime(art === 'metall' ? 2400 : 1300, now);
+          lp.frequency.exponentialRampToValueAtTime(220, now + dur);
+          const g = this.ctx.createGain();
+          g.gain.setValueAtTime(0.6 * st, now);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          src.connect(lp).connect(g).connect(this.ctx.destination); src.start(now, Math.random() * 0.1);
+          src.stop(now + dur + 0.02);
+          this.ton(95 + 40 / (0.5 + st), 30, 0.14 + 0.2 * Math.min(1, st), 'sine', 0.46 * st);
+          if (art === 'metall') this.ton(380 + Math.random() * 120, 170, 0.09 + 0.05 * st, 'triangle', 0.13 * st);
+          return true;
+        } catch (e) { return false; }
+      },
+      ausblenden() {
+        if (this.wk && typeof rcSoundAus === 'function') rcSoundAus(this.wk);
+        this.lastDist = null;
+        if (!this.ctx || this.ctx.state !== 'running') return;
+        const now = this.ctx.currentTime;
+        this.bviGain.gain.setTargetAtTime(0.0001, now, 0.07);
+        this.tailGain.gain.setTargetAtTime(0.0001, now, 0.07);
+        this.gearGain.gain.setTargetAtTime(0.0001, now, 0.07);
+        this.airGain.gain.setTargetAtTime(0.0001, now, 0.07);
+      }
+    };
+  }
+  const vfHubTon = vfHubTonNeu('heli', 0);
+  const vfHubTon2 = vfHubTonNeu('heli2', 0.48);
   const VF_AUFPRALL_PAUSE = 0.08;   // v1.8.78: Mindestpause zwischen zwei Wrack-Stoessen (s)
   // v1.8.78: Der Ton eines Flugzeug-Stosses ueber den Heli-Klang (vfHubTon): staerke 0..1,4, art 'metall' oder 'dumpf'.
   // Ohne Ton oder ohne Audio nichts. Liefert true, wenn ein Stoss gespielt wurde.
@@ -59508,8 +59859,10 @@
   // Rueckprall 0,35 und Reibung 0,55), so dass Teile kippen, rollen und liegen bleiben. Der Rumpf qualmt, auf Rasen staubt es.
   // Die Kamera folgt dem Rumpf; nach VF_HUB_WRACK_S Sekunden steht der Heli wieder auf der Bahn.
   const VF_HUB_WRACK_S = 4.2;
-  function vfHubCrash() {
-    if (soundEnabled) vfHubTon.crash(1);
+  function vfHubCrash(grund) {
+    const istP2 = !!(VF.p2 && VF.p2.getauscht);
+    const msg = (istP2 ? (t('Spieler') + ' 2: ') : '') + (grund || 'Crash!');
+    if (soundEnabled) { vfHubTon.init(); vfHubTon.crash(1); }
     VF.hubLuft = false;
     let W = null;
     try {
@@ -59517,9 +59870,9 @@
         ? vfHeliModellWrackBauen()
         : (VF.aktiv && VF.gl && VF.auto && VF.auto.daten ? vfHubWrackBauen(VF.gl) : null);
     } catch (e) { W = null; log('Heli-Wrack: ' + e.message, 'warn'); }
-    if (W) { VF.hubWrack = W; showHudToast('Crash!'); return; }
+    if (W) { VF.hubWrack = W; showHudToast(msg); return; }
     vfZuruecksetzen();
-    showHudToast('Crash!');   // ueberschreibt den Standard-Text von vfZuruecksetzen
+    showHudToast(msg);   // ueberschreibt den Standard-Text von vfZuruecksetzen
   }
   // Kleine Vektorhelfer (3er-Felder) und 3x3-Matrizen zeilenweise [[..],[..],[..]].
   const vfV = { add: (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
@@ -59718,19 +60071,36 @@
     return [R[0][0], R[1][0], R[2][0], 0, R[0][1], R[1][1], R[2][1], 0, R[0][2], R[1][2], R[2][2], 0, p[0], p[1], p[2], 1];
   }
   // Je Bild: den Rotor-Ton mit der aktuellen Drehzahl, Last und Entfernung fahren (nach vfMalen,
-  // dann ist VF.augeJetzt frisch fuer die Entfernungsdaempfung).
+  // dann ist VF.augeJetzt frisch fuer die Entfernungsdaempfung). Im Splitscreen bekommen beide Spieler Ton (Stereo).
   function vfHubTonSchritt(dt) {
     if (!VF.hubschrauber) return;
-    if (!soundEnabled) { vfHubTon.ausblenden(); return; }
+    if (!soundEnabled) { vfHubTon.ausblenden(); vfHubTon2.ausblenden(); return; }
     vfHubTon.init();
-    if (!vfHubTon.ctx) return;
-    const F = VF.flug;
-    const rpm = F ? (F.rpm || 0) : 0;
-    const last = VF.hubLast || 0;
-    const speed = Math.min(1, (VF.hubSpeed || 0) / VF_HUB_MAXV);
-    const auge = VF.augeJetzt;
-    const dist = auge ? Math.hypot(auge[0] - VF.x, auge[1] - (VF.z || 0), auge[2] - VF.y) : 0;
-    vfHubTon.update(rpm, last, speed, dist, false, vfIstDrohne() ? 'drohne' : !!VF.heliModell);
+    const art = vfIstDrohne() ? 'drohne' : !!VF.heliModell;
+    const split = !!VF.p2;
+    if (vfHubTon.ctx) {
+      const F = VF.flug;
+      const rpm = F ? (F.rpm || 0) : 0;
+      const last = VF.hubLast || 0;
+      const speed = Math.min(1, (VF.hubSpeed || 0) / VF_HUB_MAXV);
+      const auge = VF.augeJetzt;
+      const dist = auge ? Math.hypot(auge[0] - VF.x, auge[1] - (VF.z || 0), auge[2] - VF.y) : 0;
+      vfHubTon.update(rpm, last, speed, dist, false, art, split ? -0.48 : 0);
+    }
+    if (split && VF.p2.s) {
+      vfHubTon2.init();
+      if (vfHubTon2.ctx) {
+        const o = VF.p2.s, F2 = o.flug;
+        const rpm2 = F2 ? (F2.rpm || 0) : 0;
+        const last2 = o.hubLast || 0;
+        const speed2 = Math.min(1, (o.hubSpeed || 0) / VF_HUB_MAXV);
+        const auge2 = VF.p2.augeJetzt || VF.augeJetzt;
+        const dist2 = auge2 ? Math.hypot(auge2[0] - o.x, auge2[1] - (o.z || 0), auge2[2] - o.y) : 0;
+        vfHubTon2.update(rpm2, last2, speed2, dist2, false, art, 0.48);
+      }
+    } else {
+      vfHubTon2.ausblenden();
+    }
   }
   // ---- LEUCHTENDE TORE FUER DEN HELI (v1.6.27, WIP) ----
   // BESTELLT: "Dort wo Sektoren sind, bitte - wenn der Heli ausgewaehlt ist - leuchtende Tore an der Strecke senkrecht
@@ -60136,9 +60506,11 @@
     VF.flugCrashTon = { staerke: aufSt, tempo: aufT, grund: grund || '' };
     S.crash = VF_FLUG.crashS; S.v = [0, 0, 0]; S.gas = 0; S.rpm = 0;
     VF.hubLuft = false;
+    const istP2 = !!(VF.p2 && VF.p2.getauscht);
+    const msg = (istP2 ? (t('Spieler') + ' 2: ') : '') + (grund || 'Crash!');
     try { if (soundEnabled) { vfHubTon.init(); vfHubTon.crash(aufSt); setTimeout(() => vfFlugAufprallTon(aufSt * 0.7, 'metall'), 90); } } catch (e) { /* ohne Ton */ }
-    vfRcTon.aus(); vfFlugTon.aus();
-    showHudToast(grund || 'Crash!');
+    if (istP2) { vfRcTon2.aus(); vfFlugTon2.aus(); } else { vfRcTon.aus(); vfFlugTon.aus(); }
+    showHudToast(msg);
   }
   // v1.8.13: Wrack des Flugzeugs. Teile = Gruppen der aufbauTeile (Rumpf, jede Tragflaechenhaelfte, Hoehen- und Seitenleitwerk,
   // Kabine, Spinner, Propeller, Fahrwerk-Streben, je Rad Reifen + Felge zusammen). Jedes Teil ist ein starrer Koerper wie beim
@@ -60240,11 +60612,13 @@
       const quer = Math.asin(Math.max(-1, Math.min(1, S.L[1])));
       if (S.U[1] > 0.2) zP += -2.2 * quer * Math.max(0, 1 - Math.abs(roll) * 1.5);
     }
-    // Kraefte (je Masse): Auftrieb, Widerstand, Querkraft, Schub, Schwerkraft
+    // Kraefte (je Masse): Auftrieb, Widerstand, Querkraft, Schub, Schwerkraft (Speed-Knopf skaliert Schub & Endtempo)
+    const sf = vfFlugSpeedFaktor();
     const cl = vfFlugCl(alpha, C);
     const lift = vf > 0 ? C.kL * vf * vf * cl : 0;
-    const drag = C.kL * V * V * (C.cd0 + C.cdi * cl * cl);
-    const schub = C.schub * S.gas * Math.max(0, 1 - Math.max(0, vf) / C.vProp);
+    const cd0Eff = sf > 1 ? C.cd0 / Math.pow(sf, 0.45) : C.cd0;
+    const drag = C.kL * V * V * (cd0Eff + C.cdi * cl * cl);
+    const schub = (C.schub * sf) * S.gas * Math.max(0, 1 - Math.max(0, vf) / (C.vProp * sf));
     let acc = vfV.mul(S.U, lift);
     if (V > 0.01) acc = vfV.add(acc, vfV.mul(v, -drag / V));
     acc = vfV.add(acc, vfV.mul(S.L, -0.9 * vl * Math.min(1, V / 20)));
@@ -60335,6 +60709,11 @@
       if (!drin && (K.zimmer || VF.z < K.H)) { vfFlugCrash(); return; }
       if (VF.x < K.x0 - C.aussen || VF.x > K.x1 + C.aussen || VF.y < K.z0 - C.aussen || VF.y > K.z1 + C.aussen) { vfFlugCrash(t('Außer Reichweite')); return; }
     }
+    // v2.0.55: Kollisionen auf dem Modellflugplatz mit Baeumen, Gebaeuden, Hangar, Zaeunen und geparkten Fahrzeugen.
+    if (VF.frei && VF.frei.flugplatz) {
+      const hit = vfFlugplatzKollision(VF.x, VF.y, VF.z || 0, 2.6);
+      if (hit) { vfFlugCrash(t('Kollision') + ': ' + t(hit)); return; }
+    }
     // Fuer Kamera, Tore, Anzeige: Kurs aus der Nase (bleibt bei senkrechter Nase stehen), Werte fuer den Ton
     const fh = Math.hypot(S.F[0], S.F[2]);
     if (fh > 0.15) VF.h = Math.atan2(S.F[0], -S.F[2]) * 180 / Math.PI;
@@ -60374,22 +60753,29 @@
       A.vib = Math.sin(A.zeit * 48) * 0.002 * (S.rpm || 0);
     }
   }
-  function vfFlugTonSchritt() {
-    const S = VF.flug;
-    if (!S || !S.F || S.crash > 0 || !soundEnabled) { vfFlugTon.aus(); return; }
-    const flugSoundTyp = vfAutoWahl() === VF_FLUG_P51 ? 'p51' : vfFlugTyp();
-    const auge = VF.augeJetzt;
-    const dist = auge ? Math.hypot(auge[0] - VF.x, auge[1] - (VF.z || 0), auge[2] - VF.y) : 10;
+  function vfFlugTonSchrittEin(ton, S, x, y, z, tempo, auge, flugSoundTyp, pan) {
+    if (!S || !S.F || S.crash > 0 || !soundEnabled) { ton.aus(); return; }
+    const dist = auge ? Math.hypot(auge[0] - x, auge[1] - (z || 0), auge[2] - y) : 10;
     let dop = 1;
     if (auge && S.v && dist > 0.5) {
-      const rx = (VF.x - auge[0]) / dist, ry = ((VF.z || 0) - auge[1]) / dist, rz = (VF.y - auge[2]) / dist;
+      const rx = (x - auge[0]) / dist, ry = ((z || 0) - auge[1]) / dist, rz = (y - auge[2]) / dist;
       const vr = (S.v[0] || 0) * rx + (S.v[1] || 0) * ry + (S.v[2] || 0) * rz;
       dop = Math.max(0.80, Math.min(1.25, 1 / (1 + vr / 343)));
     }
-    const tempo = VF.flugTempo || 0;
-    const speed = Math.min(1.5, tempo / 110);
+    const speed = Math.min(1.5, (tempo || 0) / 110);
     const load = Math.min(1.5, (S.gas || 0) * 0.9 + Math.min(0.6, Math.abs(S.pitchRate || 0) * 0.25));
-    vfFlugTon.update(S.rpm > 0.02 ? 0.15 + S.rpm * 0.95 + Math.min(0.15, tempo / 800) : 0, S.gas, flugSoundTyp, { speed, load, dist, dop });
+    ton.update(S.rpm > 0.02 ? 0.15 + S.rpm * 0.95 + Math.min(0.15, (tempo || 0) / 800) : 0, S.gas, flugSoundTyp, { speed, load, dist, dop, pan });
+  }
+  function vfFlugTonSchritt() {
+    const flugSoundTyp = vfAutoWahl() === VF_FLUG_P51 ? 'p51' : vfFlugTyp();
+    const split = !!VF.p2;
+    vfFlugTonSchrittEin(vfFlugTon, VF.flug, VF.x, VF.y, VF.z || 0, VF.flugTempo || 0, VF.augeJetzt, flugSoundTyp, split ? -0.48 : 0);
+    if (split && VF.p2.s) {
+      const o = VF.p2.s;
+      vfFlugTonSchrittEin(vfFlugTon2, o.flug, o.x, o.y, o.z || 0, o.flugTempo || 0, VF.p2.augeJetzt || VF.augeJetzt, flugSoundTyp, 0.48);
+    } else {
+      vfFlugTon2.aus();
+    }
   }
   // Drehung um die Achse durch a mit der Richtung b - a um den Winkel w (Rodrigues), spaltenweise 4x4 (Modellmeter).
   function vfAchsDrehung(a, b, w) {
@@ -60606,8 +60992,9 @@
     if (rennPauseAktiv()) {
       VF.letzt = now; VF.dtBild = 0; vfMalen(); vfHud();
       if (physEngine && physEngine.state) physEngine.state.vfNutzung = 0;
-      if (VF.hubschrauber) vfHubTon.ausblenden();
-      if (VF.flieger) vfFlugTon.aus();
+      if (VF.hubschrauber) { vfHubTon.ausblenden(); vfHubTon2.ausblenden(); }
+      if (VF.flieger) { vfFlugTon.aus(); vfFlugTon2.aus(); }
+      vfRcTon.aus(); vfRcTon2.aus();
       return;
     }
     const dt = VF.letzt ? Math.min(0.05, (now - VF.letzt) / 1000) : 0.016;
@@ -61859,7 +62246,8 @@
     // v1.3.124 Studienmodus: festes Sichtfeld aus Bildschirmgroesse und Sitzabstand.
     if (VF_STUDIE) { const sf = vfStudieFov(); if (sf) k.fov = sf; }
     else k = vfKameraEffekt(k, VF.dtBild || 0.016);
-    VF.augeJetzt = k.auge; VF.fovJetzt = k.fov;
+    if (VF.p2 && VF.p2.getauscht) VF.p2.augeJetzt = k.auge; else VF.augeJetzt = k.auge;
+    VF.fovJetzt = k.fov;
     if (erste) VF.u3Bild = ((VF.u3Bild || 0) + 1) % 1e6;
     // v1.5.94 (G2): Umgebungskarte fuer den Lack (nur Quality-Autoshader), alle 2 s neu (Wolken, Regen).
     if (erste && VF.tprog && VF.tprog.qual && vfWacheStufe() < 1) {
@@ -64041,7 +64429,7 @@
               rpm: q('.vf-rpm'), reifen: Array.from(schicht.querySelectorAll('.vf-reifen > i')), tank: q('.vf-tank'), tankBar: q('.vf-tank-bar > i'),
               dreh: q('.vf-dreh-stab'), kamFrei: q('.vf-kamfrei'),
               lc: { box: q('.vf-acc-elek'), tc: q('.vf-lc-tc'), abs: q('.vf-lc-abs') },
-              hub: { box: q('.vf-hub'), z: q('.vf-hub-z'), v: q('.vf-hub-v') },
+              hub: { box: q('.vf-hub'), z: q('.vf-hub-z'), v: q('.vf-hub-v'), spBtn: q('.vf-hub-speed'), sp: q('.vf-hub-sp'), gyBtn: q('.vf-hub-gyro'), gy: q('.vf-hub-gy') },
               ck: {
                 box: q('.vf-ck-rest'),
                 autoBox: q('.vf-ck-auto'),
@@ -64054,6 +64442,10 @@
                 luftBox: q('.vf-ck-luft'),
                 luftZ: q('.vf-ck-luft-z'),
                 luftV: q('.vf-ck-luft-v'),
+                luftSpBtn: q('.vf-ck-luft-speed'),
+                luftSp: q('.vf-ck-luft-sp'),
+                luftGyBtn: q('.vf-ck-luft-gyro'),
+                luftGy: q('.vf-ck-luft-gy'),
               },
               alt: {} };
     if (VF.ui.lc.tc) VF.ui.lc.tc.addEventListener('click', (e) => { e.stopPropagation(); vfLcStufeSetzen('tc', (vfLcStufen().tc + 1) % 11); vfHud(); });
@@ -64124,11 +64516,25 @@
     if (u.abseits.hidden === VF.abseits) u.abseits.hidden = !VF.abseits;
     const frei = vfKameraGedreht();
     if (u.kamFrei.hidden === frei) u.kamFrei.hidden = !frei;
-    // v1.6.27 (Issue #15): Helikopter - statt Tacho-Block die Anzeige von Hoehe und Tempo.
+    // v1.6.27 (Issue #15): Helikopter - statt Tacho-Block die Anzeige von Hoehe, Tempo, Speed-Knopf und Gyro-Status.
     if (u.hub && u.hub.box) {
       const an = !!VF.hubschrauber;
       if (A.hub !== an) { A.hub = an; u.hub.box.hidden = !an; u.acc.hidden = an; }
       if (an) {
+        const sf = vfFlugSpeedFaktor(), spTxt = vfFlugSpeedText(sf);
+        const gyroAn = vfIstSigmaDrohne() ? true : vfHubGyro(), gyTxt = gyroAn ? t('An') : t('Aus');
+        if (u.hub.sp) txt(u.hub.sp, 'hsp', spTxt);
+        if (u.hub.spBtn) u.hub.spBtn.classList.toggle('vf-an', sf > 1);
+        if (u.hub.gy) txt(u.hub.gy, 'hgy', gyTxt);
+        if (u.hub.gyBtn) { u.hub.gyBtn.classList.toggle('vf-an', gyroAn); u.hub.gyBtn.classList.toggle('vf-aus', !gyroAn); }
+        const spBar = VF.schicht ? VF.schicht.querySelector('[data-vf="speed"]') : null;
+        if (spBar) { spBar.classList.toggle('vf-an', sf > 1); spBar.title = t('Fluggeschwindigkeit') + ': ' + spTxt; }
+        if (u.ck) {
+          if (u.ck.luftSp) txt(u.ck.luftSp, 'cksp', spTxt);
+          if (u.ck.luftSpBtn) u.ck.luftSpBtn.classList.toggle('vf-an', sf > 1);
+          if (u.ck.luftGy) txt(u.ck.luftGy, 'ckgy', gyTxt);
+          if (u.ck.luftGyBtn) { u.ck.luftGyBtn.classList.toggle('vf-an', gyroAn); u.ck.luftGyBtn.classList.toggle('vf-aus', !gyroAn); }
+        }
         const F = VF.flug || { vx: 0, vy: 0 };
         if (VF.zuschauer) {
       if (VF.grafik) { try { VF.tprog = vfProgrammTex(gl, true); } catch (e) { VF.tprog = null; } }
@@ -64490,6 +64896,7 @@
     kam: '<rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8.5 7l1.5-3h4l1.5 3"/>',
     sitz: '<path d="M7 3l2 10h7a2 2 0 0 1 2 2v2H8.5L5 4z"/><path d="M9 17v4M16 17v4M6.5 21h12"/>',
     noten: '<path d="M7 18V9a4 4 0 0 1 4-4h6"/><path d="M14 2l3 3-3 3"/>',
+    speed: '<path class="vf-ikon-fuell" d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
     reset: '<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/>',
     autoreset: '<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/><path d="M10 15.5l2-6 2 6"/><path d="M10.7 13.5h2.6"/>',
     touch: '<path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11M12 10V8.5a1.5 1.5 0 0 1 3 0V11M15 10.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-.5a6 6 0 0 1-5-2.7l-2.2-2.7a1.5 1.5 0 0 1 2.4-1.8L9 16"/>',
@@ -64563,7 +64970,7 @@
       + (extra || '') + '>' + vfIkon(id) + '</button>';
     const zu = vfLeisteZu();
     return '<div class="vf-knoepfe' + (zu ? ' vf-knoepfe-zu' : '') + '" role="toolbar" aria-label="' + a(t('Knöpfe der virtuellen Fahrt')) + '">'
-      + k('box', t('Box')) + k('flag', t('Gelbe Flagge')) + k('licht', t('Licht')) + k('wetter', t('Wetter')) + k('noten', t('Pacenotes'), ' aria-pressed="' + ((typeof vfRallyeNotenAn === 'function' ? vfRallyeNotenAn() : true) ? 'true' : 'false') + '"') + k('kam', t('Kamera')) + k('sitz', t('Sitzposition')) + k('paddiag', t('Pad-Diagnose'))
+      + k('box', t('Box')) + k('flag', t('Gelbe Flagge')) + k('licht', t('Licht')) + k('wetter', t('Wetter')) + k('noten', t('Pacenotes'), ' aria-pressed="' + ((typeof vfRallyeNotenAn === 'function' ? vfRallyeNotenAn() : true) ? 'true' : 'false') + '"') + k('speed', t('Fluggeschwindigkeit')) + k('kam', t('Kamera')) + k('sitz', t('Sitzposition')) + k('paddiag', t('Pad-Diagnose'))
       + k('reset', t('Zurücksetzen')) + k('autoreset', vfAutoResetTitel(), ' aria-pressed="' + (vfZuruecksetzenAn() ? 'true' : 'false') + '"')
       + k('touch', t('Steuerung'), ' hidden') + k('zu', t('Beenden'))
       + k('leiste', t(zu ? 'Knöpfe einblenden' : 'Knöpfe ausblenden'), ' aria-pressed="' + (zu ? 'true' : 'false') + '"')
@@ -64610,9 +65017,12 @@
   // Stand des Ladens: anteil 0..1, fertig, und was noch fehlt (Text).
   function vfLadeStand(jetzt) {
     const tp = !!VF.tprog, npcs = VF.npcs || [];
-    // v1.7.135 GEMELDET: "Flugzeug: ewiger Ladebildschirm" - das Flugzeug laedt kein Rad-Modell (eigenes Fahrwerk im
-    // Modell), das Ladebild wartete darauf bis VF_LADE_MAX_MS.
-    const autoDa = !tp || !!VF.zuschauer || !!VF.modell || !!VF.modellFehl, radDa = !tp || !!VF.flieger || !!VF.heliModell || !!VF.radModell || !!VF.radFehl;
+    // v1.7.135 / v2.0.55: Das Flugzeug und der H135/Drohne laden ein Modell ohne Rad-Modell; der kleine RC-Heli
+    // (hubschrauber: hub.bin ueber VF.auto) laedt gar kein VF.modell - auch dann nicht, wenn VF.tprog fuer geparkte
+    // Modellflugplatz-Autos oder Mehrspieler aktiv ist (bisher hing er sonst 60 s im Splitscreen-Ladebildschirm).
+    const brauchtAutoModell = !VF.zuschauer && (!VF.hubschrauber || !!VF.flieger || !!VF.heliModell);
+    const autoDa = !tp || !brauchtAutoModell || !!VF.modell || !!VF.modellFehl;
+    const radDa = !tp || !!VF.hubschrauber || !!VF.radModell || !!VF.radFehl;
     const npcDa = npcs.filter((n) => n.modell || n.modellFehl).length;
     const autos = 1 + npcs.length, autosDa = (autoDa ? 1 : 0) + npcDa;
     const modelle = autoDa && radDa && npcDa === npcs.length;
@@ -64975,10 +65385,12 @@
       + '<div class="vf-acc-elek" hidden><button type="button" class="vf-lc-btn vf-lc-tc" title="TC (0–10)">TC 5</button>'
       + '<button type="button" class="vf-lc-btn vf-lc-abs" title="ABS (0–10)">ABS 5</button></div></div>'
       + '<div class="vf-kachel vf-acc-tank">' + lbl(t('Tank')) + '<b class="vf-tank"></b><i class="vf-tank-bar"><i></i></i></div></div>'
-      // v1.6.27 (Issue #15): Helikopter-Anzeige (Hoehe + Tempo) statt des Tacho-Blocks.
+      // v1.6.27 / v2.0.55: Helikopter-/Flugzeug-Anzeige (Hoehe, Tempo, Speed-Knopf & Gyro-Status) statt des Tacho-Blocks.
       + '<div class="vf-acc vf-hub" hidden data-i18n-skip>'
       + '<div class="vf-kachel vf-hub-k"><div class="vf-hub-lbl">' + lbl(t('Höhe')) + '</div><b class="vf-hub-z"></b></div>'
-      + '<div class="vf-kachel vf-hub-k"><div class="vf-hub-lbl">' + lbl(t('Tempo')) + '</div><b class="vf-hub-v"></b></div></div>'
+      + '<div class="vf-kachel vf-hub-k"><div class="vf-hub-lbl">' + lbl(t('Tempo')) + '</div><b class="vf-hub-v"></b></div>'
+      + '<button type="button" class="vf-kachel vf-hub-k vf-hub-btn vf-hub-speed" data-vf="speed" title="' + t('Fluggeschwindigkeit') + ' (B / R1)"><div class="vf-hub-lbl">Speed</div><b class="vf-hub-sp">1×</b></button>'
+      + '<button type="button" class="vf-kachel vf-hub-k vf-hub-btn vf-hub-gyro" data-vf="gyro" title="' + t('Gyro') + '"><div class="vf-hub-lbl">' + lbl(t('Gyro')) + '</div><b class="vf-hub-gy"></b></button></div>'
       // v2.0.30: Kompakter Rest unten rechts in der Cockpit-Ansicht (nur was nicht ins 3D-Armaturenbrett passt).
       + '<div class="vf-ck-rest" data-i18n-skip>'
       + '<div class="vf-ck-auto">'
@@ -64988,7 +65400,9 @@
       + '<button type="button" class="vf-lc-btn vf-ck-abs" title="ABS (0–10)">ABS 5</button></div></div>'
       + '<div class="vf-ck-luft" hidden>'
       + '<div class="vf-kachel vf-ck-luft-k"><div class="vf-hub-lbl">' + lbl(t('Höhe')) + '</div><b class="vf-ck-luft-z"></b></div>'
-      + '<div class="vf-kachel vf-ck-luft-k"><div class="vf-hub-lbl">' + lbl(t('Tempo')) + '</div><b class="vf-ck-luft-v"></b></div></div></div>'
+      + '<div class="vf-kachel vf-ck-luft-k"><div class="vf-hub-lbl">' + lbl(t('Tempo')) + '</div><b class="vf-ck-luft-v"></b></div>'
+      + '<button type="button" class="vf-kachel vf-ck-luft-k vf-hub-btn vf-ck-luft-speed" data-vf="speed" title="' + t('Fluggeschwindigkeit') + ' (B / R1)"><div class="vf-hub-lbl">Speed</div><b class="vf-ck-luft-sp">1×</b></button>'
+      + '<button type="button" class="vf-kachel vf-ck-luft-k vf-hub-btn vf-ck-luft-gyro" data-vf="gyro" title="' + t('Gyro') + '"><div class="vf-hub-lbl">' + lbl(t('Gyro')) + '</div><b class="vf-ck-luft-gy"></b></button></div></div>'
       + vfKnopfLeisteHtml()
       + '<div class="vf-zuschauer-bar" ' + (VF.zuschauer ? '' : 'hidden ') + 'data-i18n-skip>'
       + '<button type="button" data-vf="z-prev" title="' + t('Vorheriges Auto') + '" aria-label="' + t('Vorheriges Auto') + '">&larr;</button>'
@@ -65303,6 +65717,7 @@
     VF.hubschrauber = !VF.zuschauer && vfHubschrauber();
     VF.flieger = VF.hubschrauber && vfFlugzeug();   // v1.7.132: RC Flugzeug (Modell, eigenes Flugmodell)
     VF.heliModell = VF.hubschrauber && !VF.flieger && vfHeliHatModell();
+    if (VF.schicht) VF.schicht.classList.toggle('vf-hub-aktiv', !!VF.hubschrauber);
     VF.flugRaum = null; VF.prop = 0;
     // Lackfarbe (Garage) gilt auch fuer den Hubschrauber: gesetzt -> die gewaehlte Farbe, sonst Autofarbe.
     const hubFarbe = VF.hubschrauber ? (vfLack() ? vfHex(vfLack()) : vfHex(carColor(car).hex)) : vfHex(carColor(car).hex);
@@ -65469,6 +65884,8 @@
       else if (b.dataset.vf === 'reset') vfZuruecksetzen();
       else if (b.dataset.vf === 'autoreset') vfAutoResetUmschalten(b);
       else if (b.dataset.vf === 'kam') vfKameraWechseln();
+      else if (b.dataset.vf === 'speed') vfFlugSpeedWechseln();
+      else if (b.dataset.vf === 'gyro') vfHubGyroWechseln();
       else if (b.dataset.vf === 'sitz') vfSitzPanelUmschalten();
       else if (b.dataset.vf === 'noten') {
         if (typeof vfRallyeNotenUmschalten === 'function') {
@@ -65892,6 +66309,19 @@
     name.setAttribute('data-i18n-skip', '');
     name.textContent = vfAutoName(vfAutoWahl()) + ' · ' + vfStreckeName();
     vor.appendChild(name);
+    // v2.0.55: Nach Auswahl eines Helikopters / Luftfahrzeugs sofort sichtbar zeigen, ob Gyro an/aus ist (klickbar zum Umschalten).
+    if (vfHubschrauber()) {
+      const istSigma = vfIstSigmaDrohne();
+      const gyroAn = istSigma ? true : vfHubGyro();
+      const gb = document.createElement('button');
+      gb.type = 'button';
+      gb.className = 'vg-gyro-badge ' + (gyroAn ? 'an' : 'aus');
+      gb.dataset.vfGyroBadge = '1';
+      gb.setAttribute('data-i18n-skip', '');
+      gb.textContent = t('Gyro') + ': ' + (gyroAn ? t('An') : t('Aus'));
+      gb.onclick = (e) => { e.stopPropagation(); vfHubGyroWechseln(); };
+      vor.appendChild(gb);
+    }
     vfSteckbriefZeigen(vor, vfAutoWahl());
     const los = host.querySelector('.vf-los-zeile');
     if (los) vor.appendChild(los);
@@ -66759,9 +67189,9 @@
     vfLpEnde();   // v2.0.x LibreCorsa: physEngine rechnet wieder allein
     VF.tempoFaktor = 1;   // v1.8.261: nach echten 1:1-Strecken sauber auf Standard-Wegfaktor zuruecksetzen
     rennPauseBeenden();
-    if (VF.hubschrauber) vfHubTon.ausblenden();
+    if (VF.hubschrauber) { vfHubTon.ausblenden(); vfHubTon2.ausblenden(); }
     VF.hubschrauber = false; VF.flieger = false; VF.heliModell = false;
-    vfRcTon.aus(); vfFlugTon.aus();   // v1.7.6
+    vfRcTon.aus(); vfRcTon2.aus(); vfFlugTon.aus(); vfFlugTon2.aus();   // v1.7.6 / v2.0.55
     vfNpcStimmenAus();   // v1.7.10
     vfSplitEnde();   // v1.7.24
     vfNpcFest = null;   // v1.7.8
@@ -67111,6 +67541,12 @@
     }
     vfAutoPopupZu();
     vfGarageNeu();
+    // v2.0.55: Direkt nach der Auswahl eines Helikopters / Luftfahrzeugs anzeigen, ob Gyro an oder aus ist.
+    if (typeof vfIstLuftId === 'function' && vfIstLuftId(autoId) && typeof showHudToast === 'function') {
+      const istSigma = typeof VF_DROHNE_SIGMA !== 'undefined' && autoId === VF_DROHNE_SIGMA;
+      const gyroAn = istSigma ? true : (typeof vfHubGyro === 'function' ? vfHubGyro() : true);
+      showHudToast(vfAutoName(autoId) + ' · ' + t('Gyro') + ': ' + (gyroAn ? t('An') : t('Aus')));
+    }
   }
   function vfAutoPopupFarbBild(autoId, o) {
     // v1.8.95 BESTELLT: "Dafuer sollten auch die Vorschaubilder angezeigt werden." Autos mit Vorgabe-Lackierung (Mustang,
@@ -74081,21 +74517,40 @@
     }
 
     // 1:1 Kurvenkruemmung -> BLE servoAngle fuer das echte 1:50 Carrera-Hybrid-Auto
-    const vxAbs = Math.abs(z.vx);
-    const kappaKin = Math.tan(z.delta) / W.l;
-    const kappaDyn = vxAbs > 1.5 ? (z.r / vxAbs) : kappaKin;
-    const wDyn = Math.max(0, Math.min(1, (vxAbs - 1.5) / 2.5));
-    let kappa = kappaKin * (1 - wDyn) + kappaDyn * wDyn;
-    if (!ueberAn) {
-      if (Math.abs(u) < 0.03) kappa = 0;
-      else if (kappa * u < 0) kappa = 0;
-      else if (Math.abs(kappa) > Math.abs(kappaKin)) kappa = Math.sign(kappa) * Math.abs(kappaKin);
-    }
-    if (maxBlock > 0.05) kappa *= Math.max(0.28, 1 - 0.65 * maxBlock);
-    const deltaCh = Math.atan(LC_CH_RADSTAND_M * REAL_SCALE * kappa);
+    // v2.0.55:
+    //  - Im Mitlenken-Modus ('quer') bedeutet Byte 7 die gewuenschte QUERLAGE (-1..+1), keinen Radwinkel:
+    //    dort darf die Kruemmung die Querlage nicht beschneiden (sonst sind Scheitel & Boxengasse +1 unerreichbar).
+    //  - In Selbststeuern ('aus'): niedrige/mittlere Haarnadel-Tempi (<= 85 km/h) behalten kraeftigen Einschlag
+    //    fuer echte 1:50-Haarnadeln (insb. Porsche mit Heckmotor/neuer Firmware), waehrend schnelle Kurven (200 km/h)
+    //    weiterhin realistisch geschwindigkeitsabhaengig untersteuern.
     const trim = (cfg.steerResponse || 3.0) / 3.0;
     const zug = (st.tyrePull || 0) * Math.min(1, Math.abs(st.speedKmh) / (cfg.topSpeedKmh * 0.15));
-    engine.outputs.servoAngle = Math.max(-1, Math.min(1, (deltaCh / LC_CH_LOCK_RAD) * trim + zug));
+    const istEchtQuer = typeof fahrhilfeModus === 'string' && fahrhilfeModus === 'quer'
+      && !(typeof vfAktiv === 'function' && vfAktiv());
+    let servoOut;
+    if (istEchtQuer) {
+      servoOut = u + zug * 0.4;
+    } else {
+      const vxAbs = Math.abs(z.vx);
+      const kappaKin = Math.tan(z.delta) / W.l;
+      const kappaDyn = vxAbs > 1.5 ? (z.r / vxAbs) : kappaKin;
+      // Bei langsamer Haarnadelfahrt (bis ~85 km/h = 23,6 m/s) staerker am kinematischen Einschlag bleiben,
+      // damit hecklastige Wagen (Porsche 992 GT3 R, vorn 40%) auf neuer Firmware nicht vor dem Scheitel verhungern.
+      const wDyn = Math.max(0, Math.min(1, (vxAbs - 14.0) / 14.0));
+      let kappa = kappaKin * (1 - wDyn) + kappaDyn * wDyn;
+      if (!ueberAn) {
+        if (Math.abs(u) < 0.03) kappa = 0;
+        else if (kappa * u < 0) kappa = 0;
+        else if (Math.abs(kappa) > Math.abs(kappaKin)) kappa = Math.sign(kappa) * Math.abs(kappaKin);
+      }
+      if (maxBlock > 0.05) kappa *= Math.max(0.28, 1 - 0.65 * maxBlock);
+      const deltaCh = Math.atan(LC_CH_RADSTAND_M * REAL_SCALE * kappa);
+      // Haarnadel-Verstaerkung fuer 1:50-Servogeometrie bei <= 90 km/h (klingt bis 150 km/h auf 1,0 ab)
+      const kmhReal = vxAbs * 3.6;
+      const haarBoost = 1 + 0.35 * Math.max(0, Math.min(1, (140 - kmhReal) / 65));
+      servoOut = (deltaCh / LC_CH_LOCK_RAD) * trim * haarBoost + zug;
+    }
+    engine.outputs.servoAngle = Math.max(-1, Math.min(1, servoOut));
     engine.outputs.motorPWM = Math.max(-1, Math.min(1, output));
     engine.outputs.lights.head = !!inputs.headlights;
     engine.outputs.lights.brake = !E.rueck && bremsIn > 0.02;
@@ -90324,15 +90779,23 @@
       autoSekGrenze(autoSekSp, counter, jetztT);
       renderSectors();
     }
-    // Telemetrie (70b-telemetrie.js): jeder bestaetigte Teilwechsel mit Zeit.
-    if (typeof teleKachel === 'function') teleKachel(type, jetztT);
-    // Challenges: jedes bestaetigte Teil fuer die Rundenpruefung (72-challenges.js).
-    if (typeof challengeTeilGelesen === 'function') challengeTeilGelesen(type);
-    // Online-Streckenzeiten (72c-strecken-online.js): nur ein Eintrag in ein Feld, geprueft wird nach dem Rennen.
-    if (typeof skTeilGelesen === 'function') skTeilGelesen(type);
-    if (raceWarBahnModus && (raceState === 'racing' || raceState === 'finishing') && !raceFormationLap && !raceAwaitingMove
-        && !isStartCode(type) && type !== TILE_OFFTRACK && type !== 0xff) {
-      bahnStatP1.gelesen.push(type);
+    // v2.0.55: Doppel-Lesung der Carrera Hybrid Boxengasse (0x0E Einfahrt -> 0x0F Bucht = EINE Kachel)
+    // fuer Telemetrie, Drivatare, Challenges & Streckenzeiten zusammenfassen, sonst verfaelscht die
+    // zweite Halbkachel die Teilezahl auf kurzen Strecken (< 90 % Quote -> keine Drivatar-Spur!).
+    const boxZweiteHaelfte = typeof CODE_BOX_BUCHT !== 'undefined' && typeof CODE_BOX_EIN !== 'undefined'
+      && type === CODE_BOX_BUCHT && dashLetzteKachelCode === CODE_BOX_EIN;
+    dashLetzteKachelCode = type;
+    if (!boxZweiteHaelfte) {
+      // Telemetrie (70b-telemetrie.js): jeder bestaetigte Teilwechsel mit Zeit.
+      if (typeof teleKachel === 'function') teleKachel(type, jetztT);
+      // Challenges: jedes bestaetigte Teil fuer die Rundenpruefung (72-challenges.js).
+      if (typeof challengeTeilGelesen === 'function') challengeTeilGelesen(type);
+      // Online-Streckenzeiten (72c-strecken-online.js): nur ein Eintrag in ein Feld, geprueft wird nach dem Rennen.
+      if (typeof skTeilGelesen === 'function') skTeilGelesen(type);
+      if (raceWarBahnModus && (raceState === 'racing' || raceState === 'finishing') && !raceFormationLap && !raceAwaitingMove
+          && !isStartCode(type) && type !== TILE_OFFTRACK && type !== 0xff) {
+        bahnStatP1.gelesen.push(type);
+      }
     }
 
     // Guard 2 applies only to the two codes that trigger something irreversible; the
@@ -90828,6 +91291,7 @@
     // Automatische Sektoren (v1.3.81): die Runde ist voll, ihre Sektorzeiten ablegen und an
     // der Linie neu ansetzen. Die Rundenzeit unten bleibt davon unberuehrt.
     autoSekSpielerRunde(now);
+    const prevDashLapStart = dashLapStart;
     if (dashLapStart !== null) dashLapTimes.push(now - dashLapStart);
     dashLapStart = now;
     // Mehrspieler: eine Runde ist der Moment, in dem sich die Rangliste wirklich aendert.
@@ -90950,6 +91414,11 @@
       const istBest = frueher.length > 0 && rundeMs >= minMs && rundeMs < Math.min.apply(null, frueher);
       playLapChime(istBest);
       speakLap(rundeMs, istBest);
+      // v2.0.55: Auch in der freien Fahrt eine Telemetrie-Spur (und damit den eigenen lokalen Drivatar)
+      // speichern, sobald eine vollstaendige, plausible Runde gefahren wurde.
+      if (prevDashLapStart !== null && typeof teleRunde === 'function') {
+        teleRunde(prevDashLapStart, now, rundeMs >= minMs);
+      }
       if (typeof skFreieRunde === 'function' && trackMode === 'on'
           && !(typeof vfAktiv === 'function' && vfAktiv())
           && !(typeof challengeLaeuft === 'function' && challengeLaeuft())) {
@@ -91777,16 +92246,19 @@
   let dashBoxSeen = 0;            // Entprellung: Wiederholungen in Folge
   let dashBoxRechtsGelenkt = false; // v2.0.51: ab Bahnteilbeginn der Boxengasse nach rechts gelenkt?
   let dashBoxErstRechts = false;    // Rechtslenkung bereits beim ersten Rohpaket des Boxen-Codes
+  let dashBoxStoppErledigt = false; // v2.0.55: Stopp in diesem Boxenbesuch abgeschlossen -> verhindert Endlos-Pit-Loop!
+  let dashLetzteKachelCode = -1;    // v2.0.55: fuer 0x0E->0x0F-Deduplizierung in Telemetrie/Drivatar
   let pitBoxAutoAusgeloest = false;
   let pitBoxExitStart = 0;
   let pitBoxExitBis = 0;
   const PIT_BOX_STAND_MS = 380;          // 0x0f (Haltebereich): nach 380 ms Stillstand in Mitlenken -> Service
   const PIT_BOX_EIN_STAND_MS = 1400;     // 0x0e (Einfahrt): Durchfahrt ~700-800 ms, Halt >= 1,4 s (nur mit Rechtslenkung!) -> Service
   const PIT_BOX_RECHTS_SCHWELLE = 0.20;  // v2.0.51: Rechtslenk-Schwelle ab Bahnteilbeginn (steerX > 0 = rechts)
-  const PIT_BOX_EINFAHRT_FENSTER_MS = 650; // v2.0.51: Zeitfenster ab Bahnteilbeginn, in dem Rechtslenken den Stopp freigibt
+  const PIT_BOX_EINFAHRT_FENSTER_MS = 650; // v2.0.51: Zeitfenster ab Bahnteilbeginn fuer Stillstand-Abgrenzung
   const PIT_BOX_EINFAHRT_ROLL_MS = 250;  // Erste 250 ms ab Eintritt gelten auch beim Ausrollen im RC-Modus
   const PIT_BOX_EXIT_RAMPE_MS = 2200;    // Nach Boxenausfahrt in Mitlenken 2,2 s sanft hochregeln gegen Firmware-Schub
   const PIT_BOX_EXIT_MIN_THR = 0.34;     // Start-Gasdeckel beim Herausfahren aus der Boxengasse
+  const PIT_BOX_REARM_MS = 4500;         // v2.0.55: Sperrfrist nach Boxenstopp gegen sofortigen Re-Trigger auf 0x0F
 
   function boxLenktRechtsJetzt() {
     return typeof steerX === 'number' && steerX >= PIT_BOX_RECHTS_SCHWELLE;
@@ -91795,21 +92267,59 @@
     if (!dashInBox || dashBoxRechtsGelenkt) return dashBoxRechtsGelenkt;
     const t0 = now !== undefined ? now : rennZeitJetzt();
     const seit = dashBoxSeit ? (t0 - dashBoxSeit) : Infinity;
-    if (seit > PIT_BOX_EINFAHRT_FENSTER_MS) return false;
-    const inFahrtOderEintritt = seit <= PIT_BOX_EINFAHRT_ROLL_MS
-      || (typeof physicsEnabled !== 'undefined' && physicsEnabled
-          ? Math.abs(physEngine.state.speedKmh) >= PIT_STANDSTILL_KMH
-          : throttleY > 0.05);
+    const inFahrt = (typeof physicsEnabled !== 'undefined' && physicsEnabled)
+      ? Math.abs(physEngine.state.speedKmh) >= PIT_STANDSTILL_KMH
+      : throttleY > 0.05;
+    // v2.0.55: Waehrend das Auto noch in Fahrt durch die Einfahrt (0x0E) rollt (auch mit aktivem
+    // Pit-Limiter, der laenger als 650 ms ueber 0x0E braucht!), darf Rechtslenken das Einparken
+    // freigeben. Im Stand links nach Ablauf des Einfahrtfensters bleibt spaetes Wackeln gesperrt!
+    if (seit > PIT_BOX_EINFAHRT_FENSTER_MS && !inFahrt) return false;
+    const inFahrtOderEintritt = seit <= PIT_BOX_EINFAHRT_ROLL_MS || inFahrt;
     if (inFahrtOderEintritt && boxLenktRechtsJetzt()) {
       dashBoxRechtsGelenkt = true;
     }
     return dashBoxRechtsGelenkt;
+  }
+  // v2.0.55: Lenk-Assist fuer 'quer' (Querlage) & 'voll' (komplett selbst lenken) in der Carrera Hybrid Boxengasse:
+  //  1) Nach abgeschlossenem Stopp (dashBoxStoppErledigt) auf 0x0E/0x0F NICHT rechts lenken (<= 0), damit
+  //     die Firmware nicht erneut ins Einparkmakro faellt (Endlos-Pit-Loop).
+  //  2) Bei aktivem Boxenwunsch (pitState === 'limited') vor dem Stopp gezielt volle Rechts-Querlage (+1.0)
+  //     setzen, um das Auto zuverlaessig ins Einparkmakro der Boxenbucht zu druecken (in 'quer' sobald der
+  //     Fahrer rechts lenkt, in 'voll' automatisch auf der Boxengassen-Kachel).
+  function pitBoxMitlenkLenk(steerIn) {
+    try {
+      if (typeof VF !== 'undefined' && VF && VF.aktiv) return steerIn;
+      if (pitTriggerWirksam() !== 'boxengasse' || !mitlenkenAktiv()) return steerIn;
+      const fh = typeof fahrhilfeModusVon === 'function'
+        ? fahrhilfeModusVon(typeof playerCar !== 'undefined' ? playerCar : null)
+        : (typeof fahrhilfeModus === 'string' ? fahrhilfeModus : 'aus');
+      if (dashBoxStoppErledigt && dashInBox) {
+        return fh === 'voll' ? 0 : Math.min(steerIn, 0);
+      }
+      if (pitState === 'limited' && !dashBoxStoppErledigt) {
+        if (fh === 'voll') {
+          const pIdx = (typeof playerCar !== 'undefined' && playerCar && playerCar.ghost) ? playerCar.ghost.tileIndex : null;
+          const bIdx = (typeof pitBoxIndizes === 'function') ? pitBoxIndizes() : [];
+          const nT = (typeof currentTrackTiles !== 'undefined' && currentTrackTiles) ? currentTrackTiles.length : 0;
+          const nahBox = dashInBox || (pIdx !== null && nT >= 3 && bIdx.some((bi) => pIdx === bi || ((pIdx + 1) % nT) === bi));
+          if (nahBox) {
+            if (dashInBox) dashBoxRechtsGelenkt = true;
+            return 1.0;
+          }
+        } else if (fh === 'quer' && dashInBox && boxLenktRechtsJetzt()) {
+          dashBoxRechtsGelenkt = true;
+          return 1.0;
+        }
+      }
+    } catch (e) { /* sicherer Rueckfall */ }
+    return steerIn;
   }
 
   function dashBoxZuruecksetzen() {
     dashInBox = false; dashBoxCode = 0; dashBoxSeit = 0; dashBoxCodeSeit = 0;
     dashBoxZaehler = null; dashBoxPending = -1; dashBoxSeen = 0;
     dashBoxRechtsGelenkt = false; dashBoxErstRechts = false;
+    dashBoxStoppErledigt = false; dashLetzteKachelCode = -1;
     pitBoxAutoAusgeloest = false;
     pitBoxExitStart = 0; pitBoxExitBis = 0;
     if (limitBoxExit !== 1) { limitBoxExit = 1; applySpeedLimit(); }
@@ -91864,6 +92374,12 @@
     const now = rennZeitJetzt();
     const boxJetzt = typeof isBoxCode === 'function' && isBoxCode(code);
     if (boxJetzt) {
+      // v2.0.55: Physische Carrera Hybrid Boxengasse auf der Strecke live vormerken (auch wenn Layout G2 statt B hat).
+      if (typeof trackBoxLiveMelden === 'function' && typeof isCarreraBoxCode === 'function' && isCarreraBoxCode(code)) {
+        const idxLive = (typeof playerCar !== 'undefined' && playerCar && playerCar.ghost && playerCar.ghost.tileIndex !== null && playerCar.ghost.tileIndex !== undefined)
+          ? playerCar.ghost.tileIndex : dashMinimapIndex;
+        trackBoxLiveMelden(idxLive);
+      }
       const neu = !dashInBox;
       if (neu || dashBoxCode !== code || (counter !== undefined && counter !== dashBoxZaehler)) {
         dashBoxCodeSeit = now;
@@ -91871,6 +92387,7 @@
       if (neu) {
         dashInBox = true;
         dashBoxSeit = now;
+        dashBoxStoppErledigt = false;
         dashBoxRechtsGelenkt = dashBoxErstRechts || boxLenktRechtsJetzt();
         dashBoxErstRechts = false;
         log('Carrera Hybrid Boxengasse erkannt (0x' + code.toString(16).padStart(2, '0')
@@ -91898,6 +92415,7 @@
       dashBoxCodeSeit = 0;
       dashBoxZaehler = null;
       dashBoxRechtsGelenkt = false;
+      dashBoxStoppErledigt = false;
       pitBoxAutoAusgeloest = false;
       if (warMitlenken && warServicing) {
         // Firmware beschleunigt nach einem Boxenstopp z.T. zu stark: sanfte Ausfahrrampe nur nach echtem Service.
@@ -92206,11 +92724,12 @@
 
     // v2.0.51: Rechtslenkung ab Bahnteilbeginn der Boxengasse auch im 45-ms-Herzschlag pruefen.
     dashBoxRechtsPruefen(now);
-    const boxBerechtigt = dashInBox && dashBoxRechtsGelenkt;
+    const boxBerechtigt = dashInBox && dashBoxRechtsGelenkt && !dashBoxStoppErledigt;
 
     // Im Mitlenken-Modus haelt die Carrera-Hybrid-Firmware das Auto selbst in der Boxengasse (0x0f, bzw. laenger auf 0x0e)
     // an, auch wenn der Fahrer noch leicht am Gas steht: stabiler Code ohne Kachelzaehler-Wechsel zaehlt dann als Halt.
     // v2.0.51: Nur zulassen, wenn ab Bahnteilbeginn nach rechts gelenkt wurde (kein Stopp links auf der Hauptspur!).
+    // v2.0.55: Nach abgeschlossenem Stopp in diesem Besuch (dashBoxStoppErledigt) blockiert -> kein Endlos-Pit-Loop!
     const boxStehtMs = dashInBox && dashBoxCodeSeit ? (now - dashBoxCodeSeit) : 0;
     const boxFirmwareHalt = trig === 'boxengasse' && boxBerechtigt && mitlenkenAktiv()
       && ((dashBoxCode === CODE_BOX_BUCHT && boxStehtMs >= PIT_BOX_STAND_MS)
@@ -92273,7 +92792,11 @@
       const boxMitlenkHalten = trig === 'boxengasse' && mitlenkenAktiv() && dashInBox && !pitReady;
       const boxVerlassen = trig === 'boxengasse' && !dashInBox;
       if (boxVerlassen || (!stopped && !boxMitlenkHalten && !(pitSpiel && !pitReady))) {
-        if (trig === 'boxengasse' && mitlenkenAktiv()) pitBoxExitStarten(now);
+        if (trig === 'boxengasse') {
+          if (dashInBox) dashBoxStoppErledigt = true;
+          pitRearmBlockedUntil = Math.max(pitRearmBlockedUntil, now + PIT_BOX_REARM_MS);
+          if (mitlenkenAktiv()) pitBoxExitStarten(now);
+        }
         pitBoxAutoAusgeloest = false;
         setPitState('off');
         showHudToast('Boxengasse verlassen');
@@ -95517,6 +96040,10 @@
     // afterwards does nothing, because the state machine is back to off.
     const wasServicing = pitState === 'servicing';
     pitRearmBlockedUntil = now + PIT_REARM_BLOCK_MS;
+    if (dashInBox && pitTriggerWirksam() === 'boxengasse') {
+      dashBoxStoppErledigt = true;
+      pitRearmBlockedUntil = Math.max(pitRearmBlockedUntil, now + PIT_BOX_REARM_MS);
+    }
     // Das Fenster des doppelten Ausdrucks mit schliessen: sonst haelt pitLaneTick es fuer
     // offen und meldet gleich darauf "BOXENGASSE VORBEI" fuer einen Stopp, den es nicht
     // mehr gibt.
@@ -95560,13 +96087,26 @@
     return (raceState === 'racing' || raceState === 'finishing') && raceLapStart !== null
       && !raceFormationLap;
   }
-  // Der Lauf gehoert immer zur Runde, die raceLapStart gerade misst. Beginnt eine neue (Start,
+  // v2.0.55: Auch freie Fahrt auf der Bahn (raceState === 'idle' mit laufender Runden-Uhr dashLapStart)
+  // zeichnet Telemetrie-Spuren auf, damit der eigene lokale Drivatar nach jeder gefahrenen Runde entsteht.
+  function teleAktivStart() {
+    if (teleRennenAktiv()) return raceLapStart;
+    if (typeof raceState !== 'undefined' && raceState === 'idle'
+        && typeof dashLapStart !== 'undefined' && dashLapStart !== null
+        && typeof trackMode !== 'undefined' && trackMode === 'on'
+        && typeof currentTrackTiles !== 'undefined' && currentTrackTiles && currentTrackTiles.length >= 3) {
+      return dashLapStart;
+    }
+    return null;
+  }
+  // Der Lauf gehoert immer zur Runde, die teleAktivStart() gerade misst. Beginnt eine neue (Start,
   // erste Bewegung, Ueberfahrt), faengt er neu an - ohne eigenen Haken an jeder dieser Stellen.
   function teleLaufHier() {
-    if (!teleRennenAktiv()) { teleLauf = null; return null; }
-    if (!teleLauf || teleLauf.start !== raceLapStart) {
-      teleLauf = { start: raceLapStart, ev: [], pr: [], probeAt: 0 };
-      teleVergleichSetzen();
+    const start = teleAktivStart();
+    if (start === null) { teleLauf = null; return null; }
+    if (!teleLauf || teleLauf.start !== start) {
+      teleLauf = { start, ev: [], pr: [], probeAt: 0 };
+      if (teleRennenAktiv()) teleVergleichSetzen();
     }
     return teleLauf;
   }
@@ -95582,8 +96122,10 @@
   // Aus physicsStep, jeden Takt; gespeichert wird etwa alle 100 ms.
   function teleProbe(gas, bremse) {
     if (rennPauseAktiv()) return;
-    const l = teleLauf;
-    if (!l || !teleRennenAktiv() || l.start !== raceLapStart) return;
+    const start = teleAktivStart();
+    if (start === null) return;
+    const l = teleLaufHier();
+    if (!l || l.start !== start) return;
     const jetzt = rennZeitJetzt();
     if (jetzt - l.probeAt < TELE_PROBE_MS) return;
     l.probeAt = jetzt;
@@ -95769,6 +96311,18 @@
         .slice(0, alle.length - TELE_STRECKEN_MAX).forEach((x) => delete d[x]);
     }
     teleSchreiben(d);
+    // v2.0.55: Jede lokal gespeicherte gueltige Runde erzeugt/aktualisiert sofort den eigenen Drivatar
+    // (funktioniert in freier Fahrt, Training, Time Attack & Rennen – auch ohne Online-Upload).
+    try {
+      if (typeof dvAusSpur === 'function' && typeof dvAutoAn === 'function' && dvAutoAn()) {
+        const oCh = typeof chOnline === 'function' ? chOnline() : null;
+        const dName = (oCh && oCh.fahrer) ? oCh.fahrer : (spur.auto || (typeof t === 'function' ? t('Ich') : 'Ich'));
+        const dGer = typeof chGeraet === 'function' ? chGeraet() : 'lokal';
+        const rundenArr = f.fahrt && Array.isArray(f.fahrt.runden) ? f.fahrt.runden.map((x) => x.ms) : null;
+        const skKey = typeof skSchluessel === 'function' ? skSchluessel(tiles) : k;
+        dvAusSpur(spur, dName, dGer, 'eigen', { liste: 'lokal|' + skKey, runden: rundenArr });
+      }
+    } catch (e) { /* Drivatar optional */ }
   }
   // Die beste eigene Spur auf den gerade gelegten Teilen (oder null).
   function teleBeste(car, tilesOpt) {
@@ -106504,7 +107058,7 @@
   function stimmeStoppenVon(z) { if (audioCtx) stopSampleEngineIn(z.stimme); }
   function updateEngineSoundVon(z) {
     if (!soundEnabled || !audioCtx) return;
-    if (!z.stimme.nodes && !stimmeStartenVon(z)) return;
+    if (!z.stimme.nodes && !z.stimme.kern && !stimmeStartenVon(z)) return;
     const st = z.motor.state;
     const load = Math.max(0, Math.min(1, st.engineLoad || 0));
     const leise = load <= 0.01 && (st.virtualSpeed || 0) <= 0.01
@@ -107100,7 +107654,7 @@
   // bis 5000 oder 12500. Zwei Zahlen fuer dieselbe Sache waeren ein Ton, der der Anzeige
   // widerspricht.
   function updateEngineSound2() {
-    if (!soundEnabled || !audioCtx || !stimmeZwei.nodes) return;
+    if (!soundEnabled || !audioCtx || (!stimmeZwei.nodes && !stimmeZwei.kern)) return;
     const st = physEngine2.state;
     const load = Math.max(0, Math.min(1, st.engineLoad || 0));
     const leise = load <= 0.01 && (st.virtualSpeed || 0) <= 0.01
@@ -107117,7 +107671,7 @@
       // Auto 1 zuerst: sein Panner entsteht hier, und danach muss seine Stimme neu
       // verbunden werden - sonst sitzt sie weiter mittig und die Trennung fehlt.
       if (sampleEngine.car) startSampleEngine(sampleEngine.car);
-      return !!stimmeZwei.nodes;
+      return !!(stimmeZwei.nodes || stimmeZwei.kern);
     }
     stimmeZweiStoppen();
     for (let n = 3; n <= SPIELER_MAX; n++) stimmeStoppenVon(zusatzPlatz(n));
@@ -107163,7 +107717,7 @@
     if (selN) {
       selN.addEventListener('change', () => {
         const z = zusatzPlatz(nr);
-        if (typeof zweiSpieler !== 'undefined' && zweiSpieler && z && z.stimme.nodes) stimmeStartenVon(z);
+        if (typeof zweiSpieler !== 'undefined' && zweiSpieler && z && (z.stimme.nodes || z.stimme.kern)) stimmeStartenVon(z);
       });
     }
   }
@@ -107171,7 +107725,7 @@
     $('sound-profile-2').addEventListener('change', () => {
       // Nur neu starten, wenn Auto 2 gerade wirklich spielt - sonst greift die naechste
       // stimmeZweiStarten() (beim naechsten Motorwechsel oder Anschalten) von selbst zu.
-      if (typeof zweiSpieler !== 'undefined' && zweiSpieler && stimmeZwei.nodes) {
+      if (typeof zweiSpieler !== 'undefined' && zweiSpieler && (stimmeZwei.nodes || stimmeZwei.kern)) {
         stimmeZweiStarten();
       }
     });
@@ -111977,10 +112531,12 @@
     return _rcSnd.laden;
   }
 
-  function rcSoundStimme(key, mode) {
+  function rcSoundStimme(key, mode, pan) {
     if (!_rcSnd.bereit || _rcSnd.ctx !== audioCtx || !audioCtx) return null;
     if (_rcSnd.stimmen[key] && _rcSnd.stimmen[key].ctx === audioCtx) {
-      return _rcSnd.stimmen[key];
+      const ex = _rcSnd.stimmen[key];
+      if (typeof pan === 'number') rcSoundPan(ex, pan);
+      return ex;
     }
     try {
       const node = new AudioWorkletNode(audioCtx, 'omegasim-rc', {
@@ -111992,8 +112548,14 @@
       const gain = audioCtx.createGain();
       gain.gain.value = 1.0;
       const dest = (typeof motorAusgang === 'function') ? motorAusgang() : audioCtx.destination;
-      node.connect(gain).connect(dest);
-      const st = { ctx: audioCtx, node, gain, mode: mode || 0, active: false };
+      const panner = (typeof audioCtx.createStereoPanner === 'function') ? audioCtx.createStereoPanner() : null;
+      if (panner) {
+        panner.pan.value = Math.max(-1, Math.min(1, Number(pan) || 0));
+        node.connect(gain).connect(panner).connect(dest);
+      } else {
+        node.connect(gain).connect(dest);
+      }
+      const st = { ctx: audioCtx, node, gain, pan: panner, mode: mode || 0, active: false };
       node.onprocessorerror = () => { _rcSnd.gesperrt = true; rcSoundAus(st); };
       _rcSnd.stimmen[key] = st;
       return st;
@@ -112001,6 +112563,12 @@
       _rcSnd.gesperrt = true;
       return null;
     }
+  }
+
+  function rcSoundPan(st, pan) {
+    if (!st || !st.pan || !audioCtx || st.ctx !== audioCtx) return;
+    const v = Math.max(-1, Math.min(1, Number(pan) || 0));
+    try { st.pan.pan.setTargetAtTime(v, audioCtx.currentTime, 0.02); } catch (e) { st.pan.pan.value = v; }
   }
 
   function rcSoundTakt(st, p) {
@@ -113578,7 +114146,7 @@
     const lm = car.letzteModeBytes;
     const modusGleich = lm ? (lm[0] === m16 && lm[1] === m17 && lm[2] === m18) : (m16 < 0 && m17 < 0 && m18 < 0);
     const halt = throttle === 0 && lb && lb[1] !== 0;
-    const scharfRunter = !!(lb && lb[1] > 0 && (lb[1] - throttle) >= 0.06);
+    const scharfRunter = !!(lb && lb[1] > 0 && (lb[1] - throttle) >= 0.10);
     const bremsEin = !!(lightBits & LIGHT_BRAKE) && (!lb || !(lb[2] & LIGHT_BRAKE));
     const istEngCode = (c) => c === TILE_TYPE.HAIRPIN || c === TILE_TYPE.HAIRPIN_LEFT || c === CODE_ENGE;
     const haarnadelBlick = !modusGleich && !!modeBytes && (istEngCode(m16) || istEngCode(m17) || istEngCode(m18));
@@ -113587,6 +114155,14 @@
       && (!lb || Math.abs(lb[0] - steer) >= 0.2
           || (car.tileCode === CODE_BOX_EIN && Math.abs(lb[1] - throttle) >= 0.05)));
     const dringend = !!(halt || scharfRunter || bremsEin || haarnadelBlick || boxEinfahrtDringend);
+    // v2.0.55 BLE-PRIORITAET: Bei mehreren menschlichen Spielern (z.B. Spieler 2 + NPC) oder auf nativer
+    // Android-APK (CONNECTION_PRIORITY_HIGH) duerfen NPCs NIEMALS writeInFlight umgehen (Ruecken-an-Ruecken-
+    // Warteschlange aus v1.2.66). Auf Single-Player-PC-Web-BLE nur echte Kanten (halt/bremsEin/haarnadelBlick/
+    // boxEinfahrtDringend), NICHT jede sanfte 0,06-Rampe von scharfRunter!
+    const mehrSpielerAktiv = typeof zweiSpieler !== 'undefined' && zweiSpieler
+      && typeof zusatzAktiv === 'function' && zusatzAktiv().length > 0;
+    const istNativApp = typeof window !== 'undefined' && !!(window.OMEGA_APP && window.OMEGA_APP.nativ);
+    const dringendFlanke = !!(halt || bremsEin || haarnadelBlick || boxEinfahrtDringend);
     if (car.writeInFlight && jetzt - (car.writeSeit || 0) < FUNK_HAENGT_MS) {
       // BESTELLT: Latenz (Stabilitaet und geringe Latenz auf 100-EUR-Handys, 2 Spieler + 2 NPCs).
       // Korrektur nach 1.2.66: 1.2.50 liess Einpark-/Haltefolgen (randHalt) und den Zieleinlauf
@@ -113600,11 +114176,10 @@
       // wird wie immer verworfen. Durchgereicht wird OHNE writeInFlight/writeGen anzufassen:
       // funkSchreiben() legt das Paket in den einen Warteplatz (ersetzt dort ein aelteres), und
       // der laufende Aufruf sendet es im selben Durchgang - erst danach faellt writeInFlight.
-      // v2.0.48: Auch dringende Brems-/Haarnadel-Vorausblick-Pakete laufender NPCs werden in den
-      // einen Warteplatz von funkSchreiben() durchgereicht, damit WinRT-Web-Bluetooth am PC keine
-      // Bremsung verwirft, solange noch ein altes Vollgas-Paket unterwegs ist.
+      // v2.0.48 / v2.0.55: Nur im Single-Player-PC-Web-BLE duerfen harte Brems-/Haarnadel-Flanken
+      // laufender NPCs in den Warteplatz durchgereicht werden.
       const folge = g && (g.randHalt || g.finish);
-      const dringendNpc = !folge && dringend && g && g.running && car.role !== 'player';
+      const dringendNpc = !folge && !mehrSpielerAktiv && !istNativApp && dringendFlanke && g && g.running && car.role !== 'player';
       if ((!folge && !dringendNpc) || car.testSenke) return;
       const phase = folge ? (g.randHalt ? 'r:' : 'f:') + folge.phase : null;
       const pktNeu = buildCommandPacket(steer, throttle, lightBits, modeBytes,
@@ -117888,12 +118463,17 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     }
   }
 
-  // Alle Kachel-Indizes mit physischer Carrera Hybrid Boxengasse (TILE_TYPE.PIT) im aktuellen Layout.
+  // Alle Kachel-Indizes mit physischer Carrera Hybrid Boxengasse (TILE_TYPE.PIT) im aktuellen Layout
+  // (inkl. v2.0.55 live per 0x0E/0x0F erkannter Boxengassen-Kachel, falls Layout G2 statt B hat).
   function pitBoxIndizes() {
     const out = [];
     if (!currentTrackTiles) return out;
     for (let i = 0; i < currentTrackTiles.length; i++) {
       if (currentTrackTiles[i] && currentTrackTiles[i].type === TILE_TYPE.PIT) out.push(i);
+    }
+    if (!out.length && typeof trackBoxLiveIndex === 'function') {
+      const liveIdx = trackBoxLiveIndex(currentTrackTiles);
+      if (liveIdx >= 0) out.push(liveIdx);
     }
     return out;
   }
@@ -117951,10 +118531,11 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   // rund zwei Teile Rollweg - dann liegt die NPC-Box auf dem ersten Stueck mit zwei Geraden ab drei Teilen dahinter.
   function pitKachel() {
     if (!currentTrackTiles || currentTrackTiles.length < 3) return -1;
-    // v2.0.43: Ist die Carrera Hybrid Boxengasse aktiv und im Layout eingebaut, pitten NPCs direkt dort.
+    // v2.0.43 / v2.0.55: Ist die Carrera Hybrid Boxengasse aktiv, pitten NPCs direkt dort — und fallen
+    // NIEMALS auf die Start/Ziel-Gerade (ortStartIndex) zurueck, wenn keine PIT-Kachel im Layout markiert ist!
     if (npcBoxengasseAktiv()) {
-      const bi = currentTrackTiles.findIndex((t) => t && t.type === TILE_TYPE.PIT);
-      if (bi >= 0) return bi;
+      const boxen = pitBoxIndizes();
+      return boxen.length ? boxen[0] : -1;
     }
     const s = ortStartIndex(currentTrackTiles);
     const sc = typeof garage !== 'undefined' && garage.some((c) => c.role === 'safetycar' && c.device);
@@ -118639,13 +119220,13 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       // aktuelle sein)." Der Querlagen-Weg sind die Phasen rand > halt > stand > raus von vor v1.2.4 (pitQuer und
       // pitZiel bedienen sie weiter); Standard bleibt die Einparkfolge.
       const nT = (typeof currentTrackTiles !== 'undefined' && currentTrackTiles) ? currentTrackTiles.length : 0;
-      const vorPk = nT > 1 ? (pk - 1 + nT) % nT : pk;
+      const vorPk = (pk >= 0 && nT > 1) ? (pk - 1 + nT) % nT : -1;
       // v2.0.48: Bei physischer Boxengasse schon 2 Teile vorher rechts ansetzen (ausser vor/in einer Haarnadel),
       // damit ein NPC von der linken Spur sicher rechtzeitig die rechte Boxeneinfahrt (0x0E) trifft.
-      const vorPk2 = (nT >= 4 && tileTightness(currentTrackTiles[(pk - 2 + nT) % nT] && currentTrackTiles[(pk - 2 + nT) % nT].type) < 2)
+      const vorPk2 = (pk >= 0 && nT >= 4 && tileTightness(currentTrackTiles[(pk - 2 + nT) % nT] && currentTrackTiles[(pk - 2 + nT) % nT].type) < 2)
         ? (pk - 2 + nT) % nT : vorPk;
       const ort = npcTankort();
-      if (ort === 'boxengasse' && (g.tileIndex === pk || g.tileIndex === vorPk || g.tileIndex === vorPk2 || (typeof isBoxCode === 'function' && isBoxCode(car.tileCode)))) {
+      if (ort === 'boxengasse' && ((pk >= 0 && (g.tileIndex === pk || g.tileIndex === vorPk || g.tileIndex === vorPk2)) || (typeof isBoxCode === 'function' && isBoxCode(car.tileCode)))) {
         p.ort = 'boxengasse'; p.phase = 'box_einfahrt'; p.at = now;
         p.boxGesehen = typeof isBoxCode === 'function' && isBoxCode(car.tileCode);
         p.boxBayAt = (car.tileCode === CODE_BOX_BUCHT || car.tileCode === CODE_PIT) ? now : 0;
@@ -118736,6 +119317,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         }
         return true;
       }
+      if (pk < 0) return true;
       const nT2 = (typeof currentTrackTiles !== 'undefined' && currentTrackTiles) ? currentTrackTiles.length : 0;
       const vorPk1 = nT2 > 1 ? (pk - 1 + nT2) % nT2 : pk;
       const vorPk2b = (nT2 >= 4 && tileTightness(currentTrackTiles[(pk - 2 + nT2) % nT2] && currentTrackTiles[(pk - 2 + nT2) % nT2].type) < 2)
@@ -118861,10 +119443,10 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     if (!npcBoxengasseAktiv() || !car || !car.ghost || car.ghost.pit) return false;
     const tiles = currentTrackTiles;
     if (!tiles || tiles.length < 3 || car.ghost.tileIndex === null || car.ghost.tileIndex === undefined) return false;
-    const bi = tiles.findIndex((t) => t && t.type === TILE_TYPE.PIT);
-    if (bi < 0) return false;
-    const n = tiles.length, vorBi = (bi - 1 + n) % n;
-    return car.ghost.tileIndex === bi || car.ghost.tileIndex === vorBi;
+    const boxen = pitBoxIndizes();
+    if (!boxen.length) return typeof isCarreraBoxCode === 'function' && isCarreraBoxCode(car.tileCode);
+    const n = tiles.length;
+    return boxen.some((bi) => car.ghost.tileIndex === bi || car.ghost.tileIndex === ((bi - 1 + n) % n));
   }
   // v1.3.123: maximale NPC-Querlage (Optionen -> NPCs). BESTELLT: "Bei allen NPC-Linien ca. 5 %
   // der Aussenseite begrenzen ... das Firmware-Update erlaubt den NPCs weit aussen zu fahren,
@@ -123599,6 +124181,11 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       // dauert mindestens 250 ms, waehrend dieser Takt alle 45 ms laeuft: zwei Wechsel
       // zwischen zwei Takten kann es nicht geben.
       ortAbgleich(car);
+      // v2.0.55: Live-Erkennung physischer 0x0E/0x0F-Boxengasse auch ueber NPCs (damit NPCs selbst dann
+      // in die Boxengasse statt auf die Startgerade fahren, wenn das Layout G2 statt B hat).
+      if (typeof trackBoxLiveMelden === 'function' && typeof isCarreraBoxCode === 'function' && isCarreraBoxCode(car.tileCode)) {
+        trackBoxLiveMelden(g.tileIndex);
+      }
       // Und die Richtungsprobe: sie braucht nur den gemeldeten Code und das Layout, also
       // dieselbe Gelegenheit. Begruendung bei richtungPruefen().
       richtungPruefen(car);
@@ -123643,7 +124230,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       const boxZweiVor = npcBoxengasseAktiv() && nTr >= 4 && pk0 >= 0
         && tileTightness(currentTrackTiles[(pk0 - 2 + nTr) % nTr] && currentTrackTiles[(pk0 - 2 + nTr) % nTr].type) < 2;
       const vorBoxDirekt = pk0 >= 0 && g.tileIndex !== null && (g.tileIndex + 1) % nTr === pk0;
-      const vorBox = vorBoxDirekt || (boxZweiVor && g.tileIndex !== null && (g.tileIndex + 2) % nTr === pk0);
+      const direktAufLiveBox = npcBoxengasseAktiv() && pk0 < 0 && typeof isCarreraBoxCode === 'function' && isCarreraBoxCode(car.tileCode);
+      const vorBox = vorBoxDirekt || direktAufLiveBox || (boxZweiVor && g.tileIndex !== null && (g.tileIndex + 2) % nTr === pk0);
       const verbrauchGrund = vorBox ? npcBoxGrund(car) : '';
       const planFaellig = (g.laps || 0) >= (g.pitFaellig || 0) && npcBandGilt(car);
       const boxFrei = vorBox && (planFaellig || reifenNot || verbrauchGrund) && pitErlaubt(car);
@@ -126148,7 +126736,12 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       prevTyreSelect = tyreNow;
 
       const fuelNow = readBindingValue(pad, bindings.fuelSelect) > BUTTON_CAPTURE_THRESHOLD;
-      if (fuelNow && !prevFuelSelect) { if (trackEditorPad('next')) { /* Editor */ } else if (konsoleMenue()) konsoleReiterSchritt(1); else pitVorwahlSchalten('refuel'); }
+      if (fuelNow && !prevFuelSelect) {
+        if (trackEditorPad('next')) { /* Editor */ }
+        else if (konsoleMenue()) konsoleReiterSchritt(1);
+        else if (imVf && typeof VF !== 'undefined' && VF.hubschrauber && !VF.zuschauer && typeof vfFlugSpeedWechseln === 'function') vfFlugSpeedWechseln();
+        else pitVorwahlSchalten('refuel');
+      }
       prevFuelSelect = fuelNow;
 
       // L3: Vollbild umschalten - im Cockpit race-fs, im Streckeneditor track-fs. Nach
@@ -154213,10 +154806,10 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (vfSplitSpaet(1100) || ruf) f.push('Drosselung 0,7 s fehlt');
       if (!vfSplitSpaet(2000) || ruf !== 1 || ruft !== 7 || !VF.p2) f.push('zweites Pad steigt nicht ein');
       if (VF.npcs.length !== 0 || vfNpcFest !== 0) f.push('NPCs bleiben');
-      // Helikopter/Flugzeug mit zwei Pads: kein geteilter Bildschirm.
-      VF.p2 = null; VF.splitSpaetAt = 0; VF.hubschrauber = true; ruf = 0;
-      if (vfSplitSpaet(5000) || ruf) f.push('Helikopter/Flugzeug geteilt');
-      VF.hubschrauber = false; VF.extern = 'rennen'; VF.splitSpaetAt = 0;
+      // v2.0.55: Helikopter/Flugzeug mit zwei Pads erlaubt jetzt Splitscreen (auch der kleine RC-Heli ohne VF.modell).
+      VF.p2 = null; VF.splitSpaetAt = 0; VF.hubschrauber = true; VF.flieger = false; VF.heliModell = false; VF.modell = null; VF.tprog = {}; ruf = 0;
+      if (!vfSplitSpaet(5000) || ruf !== 1) f.push('Kleiner RC-Heli Splitscreen blockiert');
+      VF.p2 = null; VF.hubschrauber = false; VF.modell = {}; VF.extern = 'rennen'; VF.splitSpaetAt = 0; ruf = 0;
       if (vfSplitSpaet(9000) || ruf) f.push('Rennen geteilt');
       VF.extern = null;
       // Fehler beim Einrichten: Aufraeumen stellt zweiSpieler wieder her.
@@ -193223,6 +193816,295 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       VF.frei = merkFrei; VF.gel = merkGel; VF.tempoFaktor = merkTempo;
     }
   });
+
+  // v2.0.55 (1): Echte Autos neben der Strecke (neue Firmware): volle Beschleunigung bis offMaxKmh, Virtuell unveraendert.
+  stAdd('v2.0.55: Echte Autos neben der Strecke beschleunigen normal aus dem Stand (neue Firmware)', () => {
+    const f = [];
+    const merk = {
+      vf: VF.aktiv, ot: offtrackAktiv, eff: offtrackEffekt, tm: trackMode,
+      th: throttleY, st: steerX, pit: pitState, flag: flagState, race: raceState,
+      p2Th: p2Throttle, p2St: p2Steer, zwei: zweiSpieler,
+      p2Ab: zusatzPlatz(2).abseits.aktiv,
+      physAn: physicsEnabled, physT: physLastTime,
+      e1: Object.assign({}, physEngine.state), e2: Object.assign({}, physEngine2.state),
+      cfg1: Object.assign({}, physEngine.config), cfg2: Object.assign({}, physEngine2.config),
+    };
+    try {
+      VF.aktiv = false;
+      physicsEnabled = true;
+      offtrackEffekt = true; trackMode = 'on';
+      pitState = 'none'; flagState = 'green'; raceState = 'idle';
+      steerX = 0; throttleY = 1.0;
+      // 1a. Vergleich On-Track vs Off-Track aus dem Stand (10 Ticks a 45 ms = 0,45 s): volle Beschleunigung!
+      physEngine.reset(); physEngine.state.driveMode = 'forward'; offtrackAktiv = false;
+      for (let i = 0; i < 10; i++) { physLastTime = performance.now() - 45; physicsStep(); }
+      const vOn5 = physEngine.state.speedKmh;
+      physEngine.reset(); physEngine.state.driveMode = 'forward'; offtrackAktiv = true;
+      for (let i = 0; i < 10; i++) { physLastTime = performance.now() - 45; physicsStep(); }
+      const vOff5 = physEngine.state.speedKmh;
+      if (!(vOff5 > 0.1 && Math.abs(vOff5 - vOn5) < Math.max(0.08, vOn5 * 0.15))) {
+        f.push('Off-Track Anfahrt abgewuergt: on=' + vOn5.toFixed(3) + ' off=' + vOff5.toFixed(3));
+      }
+      // 1b. Hoechsttempo neben der Strecke bleibt bei ~OFFTRACK_GAS * topSpeedKmh gedeckelt
+      const offMax = (physEngine.config.topSpeedKmh || 4) * OFFTRACK_GAS;
+      for (let i = 0; i < 160; i++) { physLastTime = performance.now() - 45; physicsStep(); }
+      const vOffTop = physEngine.state.speedKmh;
+      if (!(vOffTop >= offMax * 0.78 && vOffTop <= offMax * 1.15)) {
+        f.push('Off-Track Deckel verfehlt: top=' + vOffTop.toFixed(3) + ' soll~' + offMax.toFixed(3));
+      }
+      // 1c. Auch Spieler 2 (physicsStepVon) beschleunigt neben der Strecke normal aus dem Stand
+      zweiSpieler = true; p2Throttle = 1.0; p2Steer = 0;
+      const z2 = zusatzPlatz(2);
+      z2.abseits.aktiv = true; z2.lastTime = null;
+      physEngine2.reset(); physEngine2.state.driveMode = 'forward';
+      for (let i = 0; i < 10; i++) { z2.lastTime = performance.now() - 45; physicsStepVon(z2); }
+      const vP2Off = physEngine2.state.speedKmh;
+      if (!(vP2Off > vOn5 * 0.7)) f.push('P2 Off-Track Anfahrt zu schwach: ' + vP2Off.toFixed(3));
+      return { ok: !f.length, mass: f.length ? f.join(' | ') : ('5-Tick on/off=' + vOn5.toFixed(2) + '/' + vOff5.toFixed(2) + ', offMax=' + vOffTop.toFixed(2) + '/' + offMax.toFixed(2)) };
+    } finally {
+      VF.aktiv = merk.vf; offtrackAktiv = merk.ot; offtrackEffekt = merk.eff; trackMode = merk.tm;
+      throttleY = merk.th; steerX = merk.st; pitState = merk.pit; flagState = merk.flag; raceState = merk.race;
+      p2Throttle = merk.p2Th; p2Steer = merk.p2St; zweiSpieler = merk.zwei;
+      zusatzPlatz(2).abseits.aktiv = merk.p2Ab;
+      physicsEnabled = merk.physAn; physLastTime = merk.physT;
+      Object.assign(physEngine.state, merk.e1); Object.assign(physEngine2.state, merk.e2);
+      Object.assign(physEngine.config, merk.cfg1); Object.assign(physEngine2.config, merk.cfg2);
+    }
+  });
+
+  // v2.0.55 (2): Porsche 911 Haarnadel-Lenkung (aus + quer) auf neuer Firmware
+  stAdd('v2.0.55: Porsche 911 (neue Firmware) volle Haarnadel-Lenkung in Selbststeuern & Querlage', () => {
+    const f = [];
+    const merkFh = typeof fahrhilfeModus !== 'undefined' ? fahrhilfeModus : 'aus';
+    const merkVf = VF.aktiv;
+    try {
+      VF.aktiv = false;
+      const bau = () => {
+        const e = new CarreraPhysicsEngine();
+        Object.assign(e.config, { gran: true, pacejka: true, tyreBlankets: true, tyreEffect: 1, brakeFadeEffect: 0,
+                                  fuelWeightEffect: 0, accelerationFactor: 1, brakeDecelBase: 0.72, steerResponse: 3.0 },
+                      GRAN_WERTE.librecorsa);
+        e.setLcAuto('porsche911');
+        e.state.driveMode = 'forward';
+        return e;
+      };
+      // Selbststeuern ('aus'): 45 km/h & 75 km/h erreichen >= 0.80 Einschlag, 200 km/h bleibt < 0.45 * sLow
+      fahrhilfeModus = 'aus';
+      const eAus = bau();
+      eAus.state.speedKmh = 45 / REAL_SCALE;
+      let s45 = 0; for (let i = 0; i < 10; i++) s45 = eAus.update({ throttle: 0.25, brake: 0, steering: 1, headlights: false }, 0.045).servoAngle;
+      eAus.state.speedKmh = 75 / REAL_SCALE;
+      let s75 = 0; for (let i = 0; i < 10; i++) s75 = eAus.update({ throttle: 0.30, brake: 0, steering: 1, headlights: false }, 0.045).servoAngle;
+      eAus.state.speedKmh = 200 / REAL_SCALE;
+      let s200 = 0; for (let i = 0; i < 10; i++) s200 = eAus.update({ throttle: 0.50, brake: 0, steering: 1, headlights: false }, 0.045).servoAngle;
+      if (!(s45 >= 0.85)) f.push('Porsche aus 45 km/h zu wenig Lenkung: ' + s45.toFixed(3));
+      if (!(s75 >= 0.78)) f.push('Porsche aus 75 km/h zu wenig Lenkung: ' + s75.toFixed(3));
+      if (!(s200 > 0.05 && s200 < s45 * 0.45)) f.push('Porsche 200 km/h Untersteuern defekt: ' + s200.toFixed(3));
+      // Querlage ('quer'): voller Ausschlag +/-1.0 fuer Haarnadel-Scheitel & Boxeneinfahrt
+      fahrhilfeModus = 'quer';
+      const eQuer = bau();
+      eQuer.state.speedKmh = 95 / REAL_SCALE;
+      let sQuer = 0; for (let i = 0; i < 10; i++) sQuer = eQuer.update({ throttle: 0.4, brake: 0, steering: 1, headlights: false }, 0.045).servoAngle;
+      if (!(sQuer >= 0.95)) f.push('Porsche quer 95 km/h erreicht keinen Vollausschlag: ' + sQuer.toFixed(3));
+      return { ok: !f.length, mass: f.length ? f.join(' | ') : ('aus 45/75/200=' + s45.toFixed(2) + '/' + s75.toFixed(2) + '/' + s200.toFixed(2) + ', quer=' + sQuer.toFixed(2)) };
+    } finally {
+      fahrhilfeModus = merkFh; VF.aktiv = merkVf;
+    }
+  });
+
+  // v2.0.55 (3): Boxengasse Endlos-Schleife (Querlage & Selbstlenken), Mitlenk-Parkhilfe, bewegtes Rechtslenken
+  stAdd('v2.0.55: Boxengasse ohne Endlos-Schleife (quer/voll), Mitlenk-Parkhilfe & Rechtslenken in Fahrt', () => {
+    const f = [];
+    const merk = {
+      fh: fahrhilfeModus, pit: pitState, tiles: currentTrackTiles, vf: VF.aktiv,
+      inBox: dashInBox, seit: dashBoxSeit, codeSeit: dashBoxCodeSeit, rechts: dashBoxRechtsGelenkt, erledigt: dashBoxStoppErledigt,
+      ausAt: pitBoxExitStart, st: steerX, spd: physEngine.state.speedKmh, physAn: physicsEnabled,
+      trig: pitTrigger, tm: trackMode,
+    };
+    try {
+      VF.aktiv = false; trackMode = 'on'; physicsEnabled = true;
+      currentTrackTiles = codeToTrack('SGBR3G2R3').tiles;
+      pitTrigger = 'boxengasse';
+      // 3a. Bewegtes Rechtslenken nach > 650 ms auf 0x0E wird akzeptiert; im Stand links nach > 650 ms bleibt gesperrt!
+      dashBoxZuruecksetzen();
+      dashInBox = true; dashBoxSeit = 1000; dashBoxCodeSeit = 1000; dashBoxRechtsGelenkt = false; steerX = 0.8;
+      physEngine.state.speedKmh = 0.45; // faehrt langsam unter Pit-Limiter
+      dashBoxRechtsPruefen(2200);
+      if (!dashBoxRechtsGelenkt) f.push('Rechtslenken in Bewegung (>650ms auf 0x0E) nicht erkannt');
+      dashBoxZuruecksetzen();
+      dashInBox = true; dashBoxSeit = 1000; dashBoxCodeSeit = 1000; dashBoxRechtsGelenkt = false; steerX = 0.8;
+      physEngine.state.speedKmh = 0.0; // steht bereits links
+      dashBoxRechtsPruefen(2200);
+      if (dashBoxRechtsGelenkt) f.push('Spaetes Rechtslenken im Stand links faelschlich erlaubt');
+      // 3b. Endlos-Schleife verhindert: nach erledigtem Boxenstopp sperrt dashBoxStoppErledigt bis Verlassen
+      dashBoxStoppErledigt = true; pitBoxExitStart = performance.now(); dashInBox = true;
+      fahrhilfeModus = 'quer'; pitState = 'none';
+      if (pitBoxMitlenkLenk(0.6) > 0) f.push('Nach Boxenstopp nicht nach links/gerade auf Ausfahrt begrenzt');
+      // 3c. Bei aktivem Pit-Limiter lenkt pitBoxMitlenkLenk in 'quer' (bei Rechtslenken) & 'voll' (auf PIT) voll rechts (+1.0)
+      dashBoxStoppErledigt = false; pitBoxExitStart = 0; pitState = 'limited';
+      fahrhilfeModus = 'quer';
+      if (pitBoxMitlenkLenk(0.5) < 0.99) f.push('quer-Parkhilfe lenkt nicht voll rechts in Box');
+      fahrhilfeModus = 'voll';
+      if (pitBoxMitlenkLenk(0) < 0.99) f.push('voll-Parkhilfe lenkt auf PIT nicht voll rechts in Box');
+      return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Rechtslenken in Fahrt ok, Stand links blockiert, Ausfahrt-Sperre & quer/voll-Parkhilfe aktiv' };
+    } finally {
+      fahrhilfeModus = merk.fh; pitState = merk.pit; currentTrackTiles = merk.tiles; VF.aktiv = merk.vf;
+      dashInBox = merk.inBox; dashBoxSeit = merk.seit; dashBoxCodeSeit = merk.codeSeit; dashBoxRechtsGelenkt = merk.rechts;
+      dashBoxStoppErledigt = merk.erledigt; pitBoxExitStart = merk.ausAt; steerX = merk.st;
+      physEngine.state.speedKmh = merk.spd; physicsEnabled = merk.physAn; pitTrigger = merk.trig; trackMode = merk.tm;
+    }
+  });
+
+  // v2.0.55 (4): NPC-Boxengasse (Live-Erkennung 0x0E/0x0F, kein Startgeraden-Fallback) & BLE-Prioritaetsschutz
+  stAdd('v2.0.55: NPC-Boxengasse erkennt 0x0E/0x0F live (kein Startgeraden-Fallback) & BLE-Prioritaet geschuetzt', () => {
+    const f = [];
+    const merkTiles = currentTrackTiles;
+    const merkPitAn = ghostCfg.pitAn, merkPitBox = ghostCfg.pitBoxengasse;
+    const merkOrt = $('ghost-pit-ort') ? $('ghost-pit-ort').value : null;
+    try {
+      trackBoxLiveZuruecksetzen();
+      const tOhneB = codeToTrack('SG2G2R3G2R3').tiles; // kein explizites B-Teil im Layout
+      currentTrackTiles = tOhneB;
+      ghostCfg.pitAn = true; ghostCfg.pitBoxengasse = true;
+      if ($('ghost-pit-ort')) $('ghost-pit-ort').value = 'boxengasse';
+      // 4a. Wenn Boxengasse aktiv, aber kein B im Layout: pitKachel() darf NICHT auf Startgerade (0) fallen!
+      const pkLeer = pitKachel({ tileIndex: 2 });
+      if (pkLeer >= 0) f.push('pitKachel fiel trotz Boxengasse-Modus auf Startgerade zurueck: ' + pkLeer);
+      // 4b. Physische 0x0E/0x0F-Meldung auf Kachel 2 -> trackHatBoxengasse & pitKachel erkennen sie sofort!
+      trackBoxLiveMelden(2, tOhneB);
+      if (!trackHatBoxengasse(tOhneB)) f.push('trackHatBoxengasse erkennt gemeldete 0x0E/0x0F-Box nicht');
+      if (pitKachel({ tileIndex: 0 }) !== 2) f.push('pitKachel nutzt live gemeldete Box nicht: ' + pitKachel({ tileIndex: 0 }));
+      // 4c. BLE-Prioritaet: writeToCar blockiert dringendNpc-Durchlass bei Spieler 2 + NPC sowie Android-APK
+      const wSrc = typeof writeToCar === 'function' ? String(writeToCar) : '';
+      if (wSrc.indexOf('zusatzAktiv().length > 0') < 0 || wSrc.indexOf('OMEGA_APP.nativ') < 0) {
+        f.push('writeToCar schuetzt Spieler 2 / Android-APK nicht vor dringendNpc-Durchlass');
+      }
+      return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Kein Startgeraden-Fallback, Live-0x0E/0x0F erkannt (Kachel 2), BLE-Prioritaet P2+NPC & Android geschuetzt' };
+    } finally {
+      trackBoxLiveZuruecksetzen();
+      currentTrackTiles = merkTiles;
+      ghostCfg.pitAn = merkPitAn; ghostCfg.pitBoxengasse = merkPitBox;
+      if ($('ghost-pit-ort') && merkOrt !== null) $('ghost-pit-ort').value = merkOrt;
+    }
+  });
+
+  // v2.0.55 (5): Lokale Drivatare (Freies Fahren + Bestandstelemetrie + 0x0E/0x0F-Dedup + B<->G2)
+  stAdd('v2.0.55: Drivatare entstehen sofort lokal im Freien Fahren & aus Alt-Telemetrie (B<->G2 kompatibel)', () => {
+    const f = [];
+    const merkDv = localStorage.getItem('omegasim-drivatar'), merkTel = localStorage.getItem('omegasim-telemetrie');
+    const merkTiles = currentTrackTiles, merkMode = trackMode, merkRace = raceState, merkLap = dashLapStart, merkLauf = teleLauf;
+    try {
+      const tilesB = codeToTrack('SGBR3G2R3').tiles; // 1 Boxengasse (86 cm) entspricht G2 (2x43 cm)
+      const tilesG = codeToTrack('SGG2R3G2R3').tiles;
+      currentTrackTiles = tilesB; trackMode = 'on'; raceState = 'idle'; dashLapStart = 10000;
+      localStorage.removeItem('omegasim-drivatar');
+      localStorage.removeItem('omegasim-telemetrie');
+      teleLauf = null;
+      // Freies Fahren zeichnet Kacheln auf und erzeugt beim Rundenabschluss einen lokalen 'eigen'-Drivatar
+      if (!teleAktivStart()) f.push('teleAktivStart im Freien Fahren liefert false');
+      for (let k = 1; k < tilesB.length; k++) {
+        const tp = tilesB[k].type;
+        const c = tp === TILE_TYPE.PIT ? 0x0E : tp === TILE_TYPE.RIGHT ? 0x05 : tp === TILE_TYPE.LEFT ? 0x04 : 0x02;
+        teleKachel(c, 10000 + k * 700);
+      }
+      teleRunde(10000, 10000 + tilesB.length * 700, true);
+      const fuerB = dvFuerStrecke(tilesB);
+      const fuerG = dvFuerStrecke(tilesG);
+      if (!fuerB.length || fuerB[0].quelle !== 'eigen') f.push('Kein lokaler Drivatar erzeugt: ' + fuerB.length + ' (' + (fuerB[0] && fuerB[0].quelle) + ')');
+      if (!fuerG.length) f.push('B<->G2-Abgleich findet lokalen Drivatar nicht');
+      // Nachladen aus gespeicherter Alt-Telemetrie (wenn Drivatar-Speicher leer ist)
+      localStorage.removeItem('omegasim-drivatar');
+      const nachgeladen = dvFuerStrecke(tilesB);
+      if (!nachgeladen.length) f.push('dvAusTelemetrieNachladen migriert Alt-Telemetrie nicht');
+      return { ok: !f.length, mass: f.length ? f.join(' | ') : ('Drivatar erzeugt (' + fuerB[0].fahrer + '), B<->G2 ok, Alt-Telemetrie nachgeladen') };
+    } finally {
+      if (merkDv === null) localStorage.removeItem('omegasim-drivatar'); else localStorage.setItem('omegasim-drivatar', merkDv);
+      if (merkTel === null) localStorage.removeItem('omegasim-telemetrie'); else localStorage.setItem('omegasim-telemetrie', merkTel);
+      currentTrackTiles = merkTiles; trackMode = merkMode; raceState = merkRace; dashLapStart = merkLap;
+      teleLauf = merkLauf;
+    }
+  });
+
+  // v2.0.55 (6): Kleiner RC-Heli Splitscreen-Laden, Modellflugplatz-Kollisionen, Speed-Knopf & Gyro-Anzeige
+  stAdd('v2.0.55: RC-Heli Splitscreen-Laden, Modellflugplatz-Kollisionen, Speed-Knopf & Gyro-Anzeige', () => {
+    const f = [];
+    const merk = {
+      hub: VF.hubschrauber, fl: VF.flieger, hm: VF.heliModell, tp: VF.tprog, mod: VF.modell, modF: VF.modellFehl,
+      rad: VF.radModell, radF: VF.radFehl, zus: VF.zuschauer, npcs: VF.npcs, texO: VF.texOffen, texG: VF.texGesamt,
+      baum: VF.baumOrte, gitter: VF.baumGitter, park: VF.parkAutos, frei: VF.frei,
+      speedLs: localStorage.getItem(VF_FLUG_SPEED_STORE), gyroLs: localStorage.getItem(VF_HUB_GYRO_STORE),
+    };
+    try {
+      // 6a. Kleiner RC-Heli laedt auf Modellflugplatz (tprog gesetzt, kein VF.modell) sofort ohne 60s-Haenger!
+      VF.hubschrauber = true; VF.flieger = false; VF.heliModell = false; VF.zuschauer = false;
+      VF.tprog = {}; VF.modell = null; VF.modellFehl = false; VF.radModell = null; VF.radFehl = false;
+      VF.npcs = []; VF.texOffen = 0; VF.texGesamt = 0;
+      const stand = vfLadeStand(performance.now());
+      if (!stand.fertig) f.push('Kleiner RC-Heli haengt im Ladebildschirm: ' + stand.text);
+      // 6b. Modellflugplatz-Kollisionen: Gebaeude, Hangar, Zaun, Masten, Heuballen, Hochsitz, geparkte Autos & Baeume
+      VF.parkAutos = [{ auto: 'spirit300', x: -192, y: -409, h: 2 }];
+      VF.baumOrte = [[420, -280, 50]]; VF.baumGitter = null;
+      const treffer = [
+        ['Vereinshaus', -110, -295, 15, 'Gebäude'],
+        ['Hangar-Rueckwand', 70, -342, 12, 'Hangar'],
+        ['Hangar-Dach', 70, -300, 38, 'Hangar'],
+        ['Schutzzaun', -50, -212, 10, 'Zaun'],
+        ['Windsack', -245, -118, 30, 'Windsack'],
+        ['Fahnenmast', -195, -274, 25, 'Fahnenmast'],
+        ['Heuballen', -420, 375, 5, 'Heuballen'],
+        ['Hochsitz', -565, 495, 15, 'Hochsitz'],
+        ['Parkauto', -192, -409, 4, 'Fahrzeug'],
+        ['Baum-Stamm', 420, -280, 8, 'Baum'],
+        ['Baum-Krone', 428, -280, 30, 'Baum'],
+      ];
+      for (const [nm, x, y, z, erw] of treffer) {
+        const hit = vfFlugplatzKollision(x, y, z, 2.0);
+        if (hit !== erw) f.push('Kollision ' + nm + ': ' + hit + ' != ' + erw);
+      }
+      // Offene Hangar-Einfahrt & alle Startplaetze (P1 + P2) muessen frei bleiben!
+      const freiPunkte = [
+        ['Hangar-Innenraum', 70, -300, 10],
+        ['Flugzeug-Start-P1', -300, 0, 1],
+        ['Flugzeug-Start-P2', -324, 22, 1],
+        ['Heli-Start-P1', 195, -152, 0],
+        ['Heli-Start-P2', 213, -160, 0],
+      ];
+      for (const [nm, x, y, z] of freiPunkte) {
+        const hit = vfFlugplatzKollision(x, y, z, 2.0);
+        if (hit) f.push('Fehl-Kollision an ' + nm + ': ' + hit);
+      }
+      // 6c. Speed-Knopf Zyklus (1 -> 1.5 -> 2 -> 0.6 -> 1)
+      localStorage.removeItem(VF_FLUG_SPEED_STORE);
+      const seq = [vfFlugSpeedFaktor(), vfFlugSpeedWechseln(), vfFlugSpeedWechseln(), vfFlugSpeedWechseln(), vfFlugSpeedWechseln()];
+      if (seq.join(',') !== '1,1.5,2,0.6,1') f.push('Speed-Zyklus falsch: ' + seq.join(','));
+      // 6d. Gyro-Toast & Garage-Badge im Code vorhanden
+      if (String(vfAutoPopupUebernehmen).indexOf('vfIstLuftId') < 0) f.push('Gyro-Toast nach Heli-Auswahl fehlt');
+      if (String(vfGarageSeite).indexOf('vg-gyro-badge') < 0) f.push('Gyro-Badge in virtueller Garage fehlt');
+      return { ok: !f.length, mass: f.length ? f.join(' | ') : 'RC-Heli sofort bereit, 11 Kollisionstypen + 5 freie Zonen ok, Speed 1->1.5->2->0.6->1, Gyro-Badge aktiv' };
+    } finally {
+      VF.hubschrauber = merk.hub; VF.flieger = merk.fl; VF.heliModell = merk.hm; VF.tprog = merk.tp;
+      VF.modell = merk.mod; VF.modellFehl = merk.modF; VF.radModell = merk.rad; VF.radFehl = merk.radF;
+      VF.zuschauer = merk.zus; VF.npcs = merk.npcs; VF.texOffen = merk.texO; VF.texGesamt = merk.texG;
+      VF.baumOrte = merk.baum; VF.baumGitter = merk.gitter; VF.parkAutos = merk.park; VF.frei = merk.frei;
+      if (merk.speedLs === null) localStorage.removeItem(VF_FLUG_SPEED_STORE); else localStorage.setItem(VF_FLUG_SPEED_STORE, merk.speedLs);
+      if (merk.gyroLs === null) localStorage.removeItem(VF_HUB_GYRO_STORE); else localStorage.setItem(VF_HUB_GYRO_STORE, merk.gyroLs);
+    }
+  });
+
+  // v2.0.55 (7): Splitscreen-Ton fuer BEIDE Spieler (Autos AudioWorklet+Samples, RC Drift, Heli & Flugzeug Stereo-Pan)
+  stAdd('v2.0.55: Splitscreen-Ton fuer beide Spieler (Autos, RC Drift, Helis & Flugzeuge Stereo)', () => {
+    const f = [];
+    if (typeof rcSoundPan !== 'function') f.push('rcSoundPan fehlt');
+    if (String(updateEngineSound2).indexOf('stimmeZwei.kern') < 0) f.push('updateEngineSound2 ignoriert AudioWorklet-kern');
+    if (String(updateEngineSoundVon).indexOf('z.stimme.kern') < 0) f.push('updateEngineSoundVon ignoriert AudioWorklet-kern');
+    if (String(vfSplitTakt).indexOf('updateEngineSound2') < 0) f.push('vfSplitTakt treibt updateEngineSound2 nicht an');
+    if (typeof vfRcTon2 !== 'object' || vfRcTon2 === vfRcTon) f.push('vfRcTon2 fehlt');
+    if (typeof vfHubTon2 !== 'object' || vfHubTon2 === vfHubTon || vfHubTon2.wkKey !== 'heli2') f.push('vfHubTon2 fehlt oder falsche wkKey');
+    if (typeof vfFlugTon2 !== 'object' || vfFlugTon2 === vfFlugTon || vfFlugTon2.wkKey !== 'flug2') f.push('vfFlugTon2 fehlt oder falsche wkKey');
+    if (String(vfHubTonSchritt).indexOf('vfHubTon2') < 0) f.push('vfHubTonSchritt bedient Spieler 2 nicht');
+    if (String(vfFlugTonSchritt).indexOf('vfFlugTon2') < 0) f.push('vfFlugTonSchritt bedient Spieler 2 nicht');
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Auto-AudioWorklet+Sample P2, RC-Drift P2, Heli2 & Flug2 Stereo-Stimmen aktiv' };
+  });
   // ============================== HOME ==============================
   // Der Schirm beim Laden, erreichbar ueber das Logo. Die Zahl der Einstellungen wird
   // zur Laufzeit gezaehlt, damit sie nicht veraltet.
@@ -212381,6 +213263,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   const DV_STORE = 'omegasim-drivatar.v1';
   const DV_MAX = 60;
   let dvDaten = null;
+  let dvTeleGeprueft = false;
   function dvLesen() {
     let d = null;
     try { d = JSON.parse(localStorage.getItem(DV_STORE) || 'null'); } catch (e) { d = null; }
@@ -212393,6 +213276,36 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   function dvD() { if (!dvDaten) dvDaten = dvLesen(); return dvDaten; }
   function dvSichern() { try { localStorage.setItem(DV_STORE, JSON.stringify(dvD())); } catch (e) { /* voll */ } }
   function dvAutoAn() { return dvD().auto !== false; }
+  // v2.0.55: Bereits lokal gespeicherte eigene Telemetrie-Spuren (omegasim-telemetrie) einmalig als eigene
+  // Drivatare uebernehmen, damit schon vor v2.0.55 gefahrene Runden sofort als Drivatar erscheinen.
+  function dvAusTelemetrieNachladen() {
+    if (dvTeleGeprueft || !dvAutoAn()) return 0;
+    dvTeleGeprueft = true;
+    if (typeof teleLesen !== 'function') return 0;
+    let neu = 0;
+    try {
+      const td = teleLesen();
+      if (!td || typeof td !== 'object') return 0;
+      const oCh = typeof chOnline === 'function' ? chOnline() : null;
+      const dGer = typeof chGeraet === 'function' ? chGeraet() : 'lokal';
+      const vorher = dvD().liste.length;
+      Object.keys(td).forEach((sk) => {
+        const fahrerMap = td[sk] && td[sk].fahrer;
+        if (!fahrerMap || typeof fahrerMap !== 'object') return;
+        Object.keys(fahrerMap).forEach((fk) => {
+          if (fk.indexOf('fremd:') === 0) return;
+          const sp = fahrerMap[fk] && fahrerMap[fk].beste;
+          if (!sp || sp.fremd || !Array.isArray(sp.teile)) return;
+          const name = (oCh && oCh.fahrer) ? oCh.fahrer : (sp.auto || (typeof t === 'function' ? t('Ich') : 'Ich'));
+          const fahrtR = fahrerMap[fk].fahrt && Array.isArray(fahrerMap[fk].fahrt.runden)
+            ? fahrerMap[fk].fahrt.runden.map((x) => x.ms) : null;
+          dvAusSpur(sp, name, dGer, 'eigen', { liste: 'lokal|' + sk, runden: fahrtR });
+        });
+      });
+      neu = Math.max(0, dvD().liste.length - vorher);
+    } catch (e) { /* egal */ }
+    return neu;
+  }
 
   // Eine Spur pruefen und als Drivatar merken (je Person und Strecke die schnellste). Rueckgabe: der Eintrag oder null.
   // v1.9.14 BESTELLT: "Verbessere die Drivatars." info (optional) = { liste, runden }: die Bestenliste, aus der die Spur
@@ -212433,15 +213346,39 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     dvSichern();
     return e;
   }
-  // Drivatare, die auf die Strecke im Editor passen (gleich oder gespiegelt), schnellste zuerst.
+  // Drivatare, die auf die Strecke im Editor passen (gleich, gespiegelt oder B<->G2-aequivalent), schnellste zuerst.
   function dvFuerStrecke(tiles) {
+    dvAusTelemetrieNachladen();
     tiles = tiles || currentTrackTiles;
     if (!tiles || tiles.length < 3) return [];
-    return dvD().liste.filter((x) => x.n === tiles.length && dvTeile(x, tiles)).sort((a, b) => a.ms - b.ms);
+    const skJetzt = typeof skSchluessel === 'function' ? skSchluessel(tiles) : '';
+    return dvD().liste.filter((x) => {
+      if (x.n === tiles.length && dvTeile(x, tiles)) return true;
+      return !!(skJetzt && x.strecke && x.strecke === skJetzt && dvTeile(x, tiles));
+    }).sort((a, b) => a.ms - b.ms);
   }
   function dvTeile(x, tiles) {
-    try { return typeof teleAusrichten === 'function' ? teleAusrichten(x, tiles) : (x.code === trackToCode(tiles, 0) ? x.teile.slice() : null); }
-    catch (e) { return null; }
+    try {
+      const exakt = typeof teleAusrichten === 'function' ? teleAusrichten(x, tiles) : (x.code === trackToCode(tiles, 0) ? x.teile.slice() : null);
+      if (exakt) return exakt;
+      // v2.0.55: Boxengasse (B = 86 cm) vs zwei Geraden (G2 = 2x43 cm) ueber gemeinsamen Streckenschluessel angleichen.
+      if (x && Array.isArray(x.teile) && x.teile.length >= 3 && tiles && tiles.length >= 3
+          && typeof skSchluessel === 'function' && x.strecke && x.strecke === skSchluessel(tiles)) {
+        const altN = x.teile.length, neuN = tiles.length, ms = +x.ms || 0;
+        if (!(ms > 0)) return null;
+        const out = [0];
+        for (let k = 1; k < neuN; k++) {
+          const pos = k * (altN / neuN);
+          const i0 = Math.floor(pos), frac = pos - i0;
+          const t0 = i0 < altN ? x.teile[i0] : ms;
+          const t1 = (i0 + 1) < altN ? x.teile[i0 + 1] : ms;
+          const val = Math.round(t0 + (t1 - t0) * frac);
+          out.push(Math.max(out[k - 1] + 1, Math.min(ms - (neuN - k), val)));
+        }
+        return out;
+      }
+      return null;
+    } catch (e) { return null; }
   }
 
   // ---- v1.9.14: Fahrcharakter aus der Spur ----
@@ -212526,17 +213463,18 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     const g = Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
     return Math.max(-2.5, Math.min(2.5, g)) * streu;
   }
-  // Herkunft aus der Liste der Spur: 'challenge', 'community', 'strecke' (Streckenzeiten) oder '' (unbekannt).
+  // Herkunft aus der Liste der Spur: 'lokal', 'challenge', 'community', 'strecke' (Streckenzeiten) oder '' (unbekannt).
   function dvHerkunft(x) {
     const l = x && x.liste ? String(x.liste) : '';
     if (!l) return '';
+    if (l.indexOf('lokal|') === 0) return 'lokal';
     if (l.indexOf('community|') === 0) return 'community';
     if (l.indexOf('strecke|') === 0) return 'strecke';
     return 'challenge';
   }
   function dvHerkunftText(x) {
     const h = dvHerkunft(x);
-    const txt = h === 'community' ? t('Community') : h === 'strecke' ? t('Streckenzeiten') : h === 'challenge' ? t('Challenge') : '';
+    const txt = h === 'lokal' ? '' : h === 'community' ? t('Community') : h === 'strecke' ? t('Streckenzeiten') : h === 'challenge' ? t('Challenge') : '';
     return x && x.quelle === 'eigen' ? (txt ? txt + ', ' : '') + t('eigene Zeit') : txt;
   }
   // v1.7.95 BESTELLT: "For NPCs with a drivatar, add a pictogram label (maybe a helmet?) next to their names in fitting places

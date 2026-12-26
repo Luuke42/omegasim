@@ -571,10 +571,12 @@
     return _rcSnd.laden;
   }
 
-  function rcSoundStimme(key, mode) {
+  function rcSoundStimme(key, mode, pan) {
     if (!_rcSnd.bereit || _rcSnd.ctx !== audioCtx || !audioCtx) return null;
     if (_rcSnd.stimmen[key] && _rcSnd.stimmen[key].ctx === audioCtx) {
-      return _rcSnd.stimmen[key];
+      const ex = _rcSnd.stimmen[key];
+      if (typeof pan === 'number') rcSoundPan(ex, pan);
+      return ex;
     }
     try {
       const node = new AudioWorkletNode(audioCtx, 'omegasim-rc', {
@@ -586,8 +588,14 @@
       const gain = audioCtx.createGain();
       gain.gain.value = 1.0;
       const dest = (typeof motorAusgang === 'function') ? motorAusgang() : audioCtx.destination;
-      node.connect(gain).connect(dest);
-      const st = { ctx: audioCtx, node, gain, mode: mode || 0, active: false };
+      const panner = (typeof audioCtx.createStereoPanner === 'function') ? audioCtx.createStereoPanner() : null;
+      if (panner) {
+        panner.pan.value = Math.max(-1, Math.min(1, Number(pan) || 0));
+        node.connect(gain).connect(panner).connect(dest);
+      } else {
+        node.connect(gain).connect(dest);
+      }
+      const st = { ctx: audioCtx, node, gain, pan: panner, mode: mode || 0, active: false };
       node.onprocessorerror = () => { _rcSnd.gesperrt = true; rcSoundAus(st); };
       _rcSnd.stimmen[key] = st;
       return st;
@@ -595,6 +603,12 @@
       _rcSnd.gesperrt = true;
       return null;
     }
+  }
+
+  function rcSoundPan(st, pan) {
+    if (!st || !st.pan || !audioCtx || st.ctx !== audioCtx) return;
+    const v = Math.max(-1, Math.min(1, Number(pan) || 0));
+    try { st.pan.pan.setTargetAtTime(v, audioCtx.currentTime, 0.02); } catch (e) { st.pan.pan.value = v; }
   }
 
   function rcSoundTakt(st, p) {

@@ -15699,10 +15699,10 @@
       if (vfSplitSpaet(1100) || ruf) f.push('Drosselung 0,7 s fehlt');
       if (!vfSplitSpaet(2000) || ruf !== 1 || ruft !== 7 || !VF.p2) f.push('zweites Pad steigt nicht ein');
       if (VF.npcs.length !== 0 || vfNpcFest !== 0) f.push('NPCs bleiben');
-      // Helikopter/Flugzeug mit zwei Pads: kein geteilter Bildschirm.
-      VF.p2 = null; VF.splitSpaetAt = 0; VF.hubschrauber = true; ruf = 0;
-      if (vfSplitSpaet(5000) || ruf) f.push('Helikopter/Flugzeug geteilt');
-      VF.hubschrauber = false; VF.extern = 'rennen'; VF.splitSpaetAt = 0;
+      // v2.0.55: Helikopter/Flugzeug mit zwei Pads erlaubt jetzt Splitscreen (auch der kleine RC-Heli ohne VF.modell).
+      VF.p2 = null; VF.splitSpaetAt = 0; VF.hubschrauber = true; VF.flieger = false; VF.heliModell = false; VF.modell = null; VF.tprog = {}; ruf = 0;
+      if (!vfSplitSpaet(5000) || ruf !== 1) f.push('Kleiner RC-Heli Splitscreen blockiert');
+      VF.p2 = null; VF.hubschrauber = false; VF.modell = {}; VF.extern = 'rennen'; VF.splitSpaetAt = 0; ruf = 0;
       if (vfSplitSpaet(9000) || ruf) f.push('Rennen geteilt');
       VF.extern = null;
       // Fehler beim Einrichten: Aufraeumen stellt zweiSpieler wieder her.
@@ -54708,4 +54708,293 @@
       VF.pts = merkPts; VF.nrm = merkNrm; VF.aktiv = merkAktiv; VF.npcs = merkNpcs;
       VF.frei = merkFrei; VF.gel = merkGel; VF.tempoFaktor = merkTempo;
     }
+  });
+
+  // v2.0.55 (1): Echte Autos neben der Strecke (neue Firmware): volle Beschleunigung bis offMaxKmh, Virtuell unveraendert.
+  stAdd('v2.0.55: Echte Autos neben der Strecke beschleunigen normal aus dem Stand (neue Firmware)', () => {
+    const f = [];
+    const merk = {
+      vf: VF.aktiv, ot: offtrackAktiv, eff: offtrackEffekt, tm: trackMode,
+      th: throttleY, st: steerX, pit: pitState, flag: flagState, race: raceState,
+      p2Th: p2Throttle, p2St: p2Steer, zwei: zweiSpieler,
+      p2Ab: zusatzPlatz(2).abseits.aktiv,
+      physAn: physicsEnabled, physT: physLastTime,
+      e1: Object.assign({}, physEngine.state), e2: Object.assign({}, physEngine2.state),
+      cfg1: Object.assign({}, physEngine.config), cfg2: Object.assign({}, physEngine2.config),
+    };
+    try {
+      VF.aktiv = false;
+      physicsEnabled = true;
+      offtrackEffekt = true; trackMode = 'on';
+      pitState = 'none'; flagState = 'green'; raceState = 'idle';
+      steerX = 0; throttleY = 1.0;
+      // 1a. Vergleich On-Track vs Off-Track aus dem Stand (10 Ticks a 45 ms = 0,45 s): volle Beschleunigung!
+      physEngine.reset(); physEngine.state.driveMode = 'forward'; offtrackAktiv = false;
+      for (let i = 0; i < 10; i++) { physLastTime = performance.now() - 45; physicsStep(); }
+      const vOn5 = physEngine.state.speedKmh;
+      physEngine.reset(); physEngine.state.driveMode = 'forward'; offtrackAktiv = true;
+      for (let i = 0; i < 10; i++) { physLastTime = performance.now() - 45; physicsStep(); }
+      const vOff5 = physEngine.state.speedKmh;
+      if (!(vOff5 > 0.1 && Math.abs(vOff5 - vOn5) < Math.max(0.08, vOn5 * 0.15))) {
+        f.push('Off-Track Anfahrt abgewuergt: on=' + vOn5.toFixed(3) + ' off=' + vOff5.toFixed(3));
+      }
+      // 1b. Hoechsttempo neben der Strecke bleibt bei ~OFFTRACK_GAS * topSpeedKmh gedeckelt
+      const offMax = (physEngine.config.topSpeedKmh || 4) * OFFTRACK_GAS;
+      for (let i = 0; i < 160; i++) { physLastTime = performance.now() - 45; physicsStep(); }
+      const vOffTop = physEngine.state.speedKmh;
+      if (!(vOffTop >= offMax * 0.78 && vOffTop <= offMax * 1.15)) {
+        f.push('Off-Track Deckel verfehlt: top=' + vOffTop.toFixed(3) + ' soll~' + offMax.toFixed(3));
+      }
+      // 1c. Auch Spieler 2 (physicsStepVon) beschleunigt neben der Strecke normal aus dem Stand
+      zweiSpieler = true; p2Throttle = 1.0; p2Steer = 0;
+      const z2 = zusatzPlatz(2);
+      z2.abseits.aktiv = true; z2.lastTime = null;
+      physEngine2.reset(); physEngine2.state.driveMode = 'forward';
+      for (let i = 0; i < 10; i++) { z2.lastTime = performance.now() - 45; physicsStepVon(z2); }
+      const vP2Off = physEngine2.state.speedKmh;
+      if (!(vP2Off > vOn5 * 0.7)) f.push('P2 Off-Track Anfahrt zu schwach: ' + vP2Off.toFixed(3));
+      return { ok: !f.length, mass: f.length ? f.join(' | ') : ('5-Tick on/off=' + vOn5.toFixed(2) + '/' + vOff5.toFixed(2) + ', offMax=' + vOffTop.toFixed(2) + '/' + offMax.toFixed(2)) };
+    } finally {
+      VF.aktiv = merk.vf; offtrackAktiv = merk.ot; offtrackEffekt = merk.eff; trackMode = merk.tm;
+      throttleY = merk.th; steerX = merk.st; pitState = merk.pit; flagState = merk.flag; raceState = merk.race;
+      p2Throttle = merk.p2Th; p2Steer = merk.p2St; zweiSpieler = merk.zwei;
+      zusatzPlatz(2).abseits.aktiv = merk.p2Ab;
+      physicsEnabled = merk.physAn; physLastTime = merk.physT;
+      Object.assign(physEngine.state, merk.e1); Object.assign(physEngine2.state, merk.e2);
+      Object.assign(physEngine.config, merk.cfg1); Object.assign(physEngine2.config, merk.cfg2);
+    }
+  });
+
+  // v2.0.55 (2): Porsche 911 Haarnadel-Lenkung (aus + quer) auf neuer Firmware
+  stAdd('v2.0.55: Porsche 911 (neue Firmware) volle Haarnadel-Lenkung in Selbststeuern & Querlage', () => {
+    const f = [];
+    const merkFh = typeof fahrhilfeModus !== 'undefined' ? fahrhilfeModus : 'aus';
+    const merkVf = VF.aktiv;
+    try {
+      VF.aktiv = false;
+      const bau = () => {
+        const e = new CarreraPhysicsEngine();
+        Object.assign(e.config, { gran: true, pacejka: true, tyreBlankets: true, tyreEffect: 1, brakeFadeEffect: 0,
+                                  fuelWeightEffect: 0, accelerationFactor: 1, brakeDecelBase: 0.72, steerResponse: 3.0 },
+                      GRAN_WERTE.librecorsa);
+        e.setLcAuto('porsche911');
+        e.state.driveMode = 'forward';
+        return e;
+      };
+      // Selbststeuern ('aus'): 45 km/h & 75 km/h erreichen >= 0.80 Einschlag, 200 km/h bleibt < 0.45 * sLow
+      fahrhilfeModus = 'aus';
+      const eAus = bau();
+      eAus.state.speedKmh = 45 / REAL_SCALE;
+      let s45 = 0; for (let i = 0; i < 10; i++) s45 = eAus.update({ throttle: 0.25, brake: 0, steering: 1, headlights: false }, 0.045).servoAngle;
+      eAus.state.speedKmh = 75 / REAL_SCALE;
+      let s75 = 0; for (let i = 0; i < 10; i++) s75 = eAus.update({ throttle: 0.30, brake: 0, steering: 1, headlights: false }, 0.045).servoAngle;
+      eAus.state.speedKmh = 200 / REAL_SCALE;
+      let s200 = 0; for (let i = 0; i < 10; i++) s200 = eAus.update({ throttle: 0.50, brake: 0, steering: 1, headlights: false }, 0.045).servoAngle;
+      if (!(s45 >= 0.85)) f.push('Porsche aus 45 km/h zu wenig Lenkung: ' + s45.toFixed(3));
+      if (!(s75 >= 0.78)) f.push('Porsche aus 75 km/h zu wenig Lenkung: ' + s75.toFixed(3));
+      if (!(s200 > 0.05 && s200 < s45 * 0.45)) f.push('Porsche 200 km/h Untersteuern defekt: ' + s200.toFixed(3));
+      // Querlage ('quer'): voller Ausschlag +/-1.0 fuer Haarnadel-Scheitel & Boxeneinfahrt
+      fahrhilfeModus = 'quer';
+      const eQuer = bau();
+      eQuer.state.speedKmh = 95 / REAL_SCALE;
+      let sQuer = 0; for (let i = 0; i < 10; i++) sQuer = eQuer.update({ throttle: 0.4, brake: 0, steering: 1, headlights: false }, 0.045).servoAngle;
+      if (!(sQuer >= 0.95)) f.push('Porsche quer 95 km/h erreicht keinen Vollausschlag: ' + sQuer.toFixed(3));
+      return { ok: !f.length, mass: f.length ? f.join(' | ') : ('aus 45/75/200=' + s45.toFixed(2) + '/' + s75.toFixed(2) + '/' + s200.toFixed(2) + ', quer=' + sQuer.toFixed(2)) };
+    } finally {
+      fahrhilfeModus = merkFh; VF.aktiv = merkVf;
+    }
+  });
+
+  // v2.0.55 (3): Boxengasse Endlos-Schleife (Querlage & Selbstlenken), Mitlenk-Parkhilfe, bewegtes Rechtslenken
+  stAdd('v2.0.55: Boxengasse ohne Endlos-Schleife (quer/voll), Mitlenk-Parkhilfe & Rechtslenken in Fahrt', () => {
+    const f = [];
+    const merk = {
+      fh: fahrhilfeModus, pit: pitState, tiles: currentTrackTiles, vf: VF.aktiv,
+      inBox: dashInBox, seit: dashBoxSeit, codeSeit: dashBoxCodeSeit, rechts: dashBoxRechtsGelenkt, erledigt: dashBoxStoppErledigt,
+      ausAt: pitBoxExitStart, st: steerX, spd: physEngine.state.speedKmh, physAn: physicsEnabled,
+      trig: pitTrigger, tm: trackMode,
+    };
+    try {
+      VF.aktiv = false; trackMode = 'on'; physicsEnabled = true;
+      currentTrackTiles = codeToTrack('SGBR3G2R3').tiles;
+      pitTrigger = 'boxengasse';
+      // 3a. Bewegtes Rechtslenken nach > 650 ms auf 0x0E wird akzeptiert; im Stand links nach > 650 ms bleibt gesperrt!
+      dashBoxZuruecksetzen();
+      dashInBox = true; dashBoxSeit = 1000; dashBoxCodeSeit = 1000; dashBoxRechtsGelenkt = false; steerX = 0.8;
+      physEngine.state.speedKmh = 0.45; // faehrt langsam unter Pit-Limiter
+      dashBoxRechtsPruefen(2200);
+      if (!dashBoxRechtsGelenkt) f.push('Rechtslenken in Bewegung (>650ms auf 0x0E) nicht erkannt');
+      dashBoxZuruecksetzen();
+      dashInBox = true; dashBoxSeit = 1000; dashBoxCodeSeit = 1000; dashBoxRechtsGelenkt = false; steerX = 0.8;
+      physEngine.state.speedKmh = 0.0; // steht bereits links
+      dashBoxRechtsPruefen(2200);
+      if (dashBoxRechtsGelenkt) f.push('Spaetes Rechtslenken im Stand links faelschlich erlaubt');
+      // 3b. Endlos-Schleife verhindert: nach erledigtem Boxenstopp sperrt dashBoxStoppErledigt bis Verlassen
+      dashBoxStoppErledigt = true; pitBoxExitStart = performance.now(); dashInBox = true;
+      fahrhilfeModus = 'quer'; pitState = 'none';
+      if (pitBoxMitlenkLenk(0.6) > 0) f.push('Nach Boxenstopp nicht nach links/gerade auf Ausfahrt begrenzt');
+      // 3c. Bei aktivem Pit-Limiter lenkt pitBoxMitlenkLenk in 'quer' (bei Rechtslenken) & 'voll' (auf PIT) voll rechts (+1.0)
+      dashBoxStoppErledigt = false; pitBoxExitStart = 0; pitState = 'limited';
+      fahrhilfeModus = 'quer';
+      if (pitBoxMitlenkLenk(0.5) < 0.99) f.push('quer-Parkhilfe lenkt nicht voll rechts in Box');
+      fahrhilfeModus = 'voll';
+      if (pitBoxMitlenkLenk(0) < 0.99) f.push('voll-Parkhilfe lenkt auf PIT nicht voll rechts in Box');
+      return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Rechtslenken in Fahrt ok, Stand links blockiert, Ausfahrt-Sperre & quer/voll-Parkhilfe aktiv' };
+    } finally {
+      fahrhilfeModus = merk.fh; pitState = merk.pit; currentTrackTiles = merk.tiles; VF.aktiv = merk.vf;
+      dashInBox = merk.inBox; dashBoxSeit = merk.seit; dashBoxCodeSeit = merk.codeSeit; dashBoxRechtsGelenkt = merk.rechts;
+      dashBoxStoppErledigt = merk.erledigt; pitBoxExitStart = merk.ausAt; steerX = merk.st;
+      physEngine.state.speedKmh = merk.spd; physicsEnabled = merk.physAn; pitTrigger = merk.trig; trackMode = merk.tm;
+    }
+  });
+
+  // v2.0.55 (4): NPC-Boxengasse (Live-Erkennung 0x0E/0x0F, kein Startgeraden-Fallback) & BLE-Prioritaetsschutz
+  stAdd('v2.0.55: NPC-Boxengasse erkennt 0x0E/0x0F live (kein Startgeraden-Fallback) & BLE-Prioritaet geschuetzt', () => {
+    const f = [];
+    const merkTiles = currentTrackTiles;
+    const merkPitAn = ghostCfg.pitAn, merkPitBox = ghostCfg.pitBoxengasse;
+    const merkOrt = $('ghost-pit-ort') ? $('ghost-pit-ort').value : null;
+    try {
+      trackBoxLiveZuruecksetzen();
+      const tOhneB = codeToTrack('SG2G2R3G2R3').tiles; // kein explizites B-Teil im Layout
+      currentTrackTiles = tOhneB;
+      ghostCfg.pitAn = true; ghostCfg.pitBoxengasse = true;
+      if ($('ghost-pit-ort')) $('ghost-pit-ort').value = 'boxengasse';
+      // 4a. Wenn Boxengasse aktiv, aber kein B im Layout: pitKachel() darf NICHT auf Startgerade (0) fallen!
+      const pkLeer = pitKachel({ tileIndex: 2 });
+      if (pkLeer >= 0) f.push('pitKachel fiel trotz Boxengasse-Modus auf Startgerade zurueck: ' + pkLeer);
+      // 4b. Physische 0x0E/0x0F-Meldung auf Kachel 2 -> trackHatBoxengasse & pitKachel erkennen sie sofort!
+      trackBoxLiveMelden(2, tOhneB);
+      if (!trackHatBoxengasse(tOhneB)) f.push('trackHatBoxengasse erkennt gemeldete 0x0E/0x0F-Box nicht');
+      if (pitKachel({ tileIndex: 0 }) !== 2) f.push('pitKachel nutzt live gemeldete Box nicht: ' + pitKachel({ tileIndex: 0 }));
+      // 4c. BLE-Prioritaet: writeToCar blockiert dringendNpc-Durchlass bei Spieler 2 + NPC sowie Android-APK
+      const wSrc = typeof writeToCar === 'function' ? String(writeToCar) : '';
+      if (wSrc.indexOf('zusatzAktiv().length > 0') < 0 || wSrc.indexOf('OMEGA_APP.nativ') < 0) {
+        f.push('writeToCar schuetzt Spieler 2 / Android-APK nicht vor dringendNpc-Durchlass');
+      }
+      return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Kein Startgeraden-Fallback, Live-0x0E/0x0F erkannt (Kachel 2), BLE-Prioritaet P2+NPC & Android geschuetzt' };
+    } finally {
+      trackBoxLiveZuruecksetzen();
+      currentTrackTiles = merkTiles;
+      ghostCfg.pitAn = merkPitAn; ghostCfg.pitBoxengasse = merkPitBox;
+      if ($('ghost-pit-ort') && merkOrt !== null) $('ghost-pit-ort').value = merkOrt;
+    }
+  });
+
+  // v2.0.55 (5): Lokale Drivatare (Freies Fahren + Bestandstelemetrie + 0x0E/0x0F-Dedup + B<->G2)
+  stAdd('v2.0.55: Drivatare entstehen sofort lokal im Freien Fahren & aus Alt-Telemetrie (B<->G2 kompatibel)', () => {
+    const f = [];
+    const merkDv = localStorage.getItem('omegasim-drivatar'), merkTel = localStorage.getItem('omegasim-telemetrie');
+    const merkTiles = currentTrackTiles, merkMode = trackMode, merkRace = raceState, merkLap = dashLapStart, merkLauf = teleLauf;
+    try {
+      const tilesB = codeToTrack('SGBR3G2R3').tiles; // 1 Boxengasse (86 cm) entspricht G2 (2x43 cm)
+      const tilesG = codeToTrack('SGG2R3G2R3').tiles;
+      currentTrackTiles = tilesB; trackMode = 'on'; raceState = 'idle'; dashLapStart = 10000;
+      localStorage.removeItem('omegasim-drivatar');
+      localStorage.removeItem('omegasim-telemetrie');
+      teleLauf = null;
+      // Freies Fahren zeichnet Kacheln auf und erzeugt beim Rundenabschluss einen lokalen 'eigen'-Drivatar
+      if (!teleAktivStart()) f.push('teleAktivStart im Freien Fahren liefert false');
+      for (let k = 1; k < tilesB.length; k++) {
+        const tp = tilesB[k].type;
+        const c = tp === TILE_TYPE.PIT ? 0x0E : tp === TILE_TYPE.RIGHT ? 0x05 : tp === TILE_TYPE.LEFT ? 0x04 : 0x02;
+        teleKachel(c, 10000 + k * 700);
+      }
+      teleRunde(10000, 10000 + tilesB.length * 700, true);
+      const fuerB = dvFuerStrecke(tilesB);
+      const fuerG = dvFuerStrecke(tilesG);
+      if (!fuerB.length || fuerB[0].quelle !== 'eigen') f.push('Kein lokaler Drivatar erzeugt: ' + fuerB.length + ' (' + (fuerB[0] && fuerB[0].quelle) + ')');
+      if (!fuerG.length) f.push('B<->G2-Abgleich findet lokalen Drivatar nicht');
+      // Nachladen aus gespeicherter Alt-Telemetrie (wenn Drivatar-Speicher leer ist)
+      localStorage.removeItem('omegasim-drivatar');
+      const nachgeladen = dvFuerStrecke(tilesB);
+      if (!nachgeladen.length) f.push('dvAusTelemetrieNachladen migriert Alt-Telemetrie nicht');
+      return { ok: !f.length, mass: f.length ? f.join(' | ') : ('Drivatar erzeugt (' + fuerB[0].fahrer + '), B<->G2 ok, Alt-Telemetrie nachgeladen') };
+    } finally {
+      if (merkDv === null) localStorage.removeItem('omegasim-drivatar'); else localStorage.setItem('omegasim-drivatar', merkDv);
+      if (merkTel === null) localStorage.removeItem('omegasim-telemetrie'); else localStorage.setItem('omegasim-telemetrie', merkTel);
+      currentTrackTiles = merkTiles; trackMode = merkMode; raceState = merkRace; dashLapStart = merkLap;
+      teleLauf = merkLauf;
+    }
+  });
+
+  // v2.0.55 (6): Kleiner RC-Heli Splitscreen-Laden, Modellflugplatz-Kollisionen, Speed-Knopf & Gyro-Anzeige
+  stAdd('v2.0.55: RC-Heli Splitscreen-Laden, Modellflugplatz-Kollisionen, Speed-Knopf & Gyro-Anzeige', () => {
+    const f = [];
+    const merk = {
+      hub: VF.hubschrauber, fl: VF.flieger, hm: VF.heliModell, tp: VF.tprog, mod: VF.modell, modF: VF.modellFehl,
+      rad: VF.radModell, radF: VF.radFehl, zus: VF.zuschauer, npcs: VF.npcs, texO: VF.texOffen, texG: VF.texGesamt,
+      baum: VF.baumOrte, gitter: VF.baumGitter, park: VF.parkAutos, frei: VF.frei,
+      speedLs: localStorage.getItem(VF_FLUG_SPEED_STORE), gyroLs: localStorage.getItem(VF_HUB_GYRO_STORE),
+    };
+    try {
+      // 6a. Kleiner RC-Heli laedt auf Modellflugplatz (tprog gesetzt, kein VF.modell) sofort ohne 60s-Haenger!
+      VF.hubschrauber = true; VF.flieger = false; VF.heliModell = false; VF.zuschauer = false;
+      VF.tprog = {}; VF.modell = null; VF.modellFehl = false; VF.radModell = null; VF.radFehl = false;
+      VF.npcs = []; VF.texOffen = 0; VF.texGesamt = 0;
+      const stand = vfLadeStand(performance.now());
+      if (!stand.fertig) f.push('Kleiner RC-Heli haengt im Ladebildschirm: ' + stand.text);
+      // 6b. Modellflugplatz-Kollisionen: Gebaeude, Hangar, Zaun, Masten, Heuballen, Hochsitz, geparkte Autos & Baeume
+      VF.parkAutos = [{ auto: 'spirit300', x: -192, y: -409, h: 2 }];
+      VF.baumOrte = [[420, -280, 50]]; VF.baumGitter = null;
+      const treffer = [
+        ['Vereinshaus', -110, -295, 15, 'Gebäude'],
+        ['Hangar-Rueckwand', 70, -342, 12, 'Hangar'],
+        ['Hangar-Dach', 70, -300, 38, 'Hangar'],
+        ['Schutzzaun', -50, -212, 10, 'Zaun'],
+        ['Windsack', -245, -118, 30, 'Windsack'],
+        ['Fahnenmast', -195, -274, 25, 'Fahnenmast'],
+        ['Heuballen', -420, 375, 5, 'Heuballen'],
+        ['Hochsitz', -565, 495, 15, 'Hochsitz'],
+        ['Parkauto', -192, -409, 4, 'Fahrzeug'],
+        ['Baum-Stamm', 420, -280, 8, 'Baum'],
+        ['Baum-Krone', 428, -280, 30, 'Baum'],
+      ];
+      for (const [nm, x, y, z, erw] of treffer) {
+        const hit = vfFlugplatzKollision(x, y, z, 2.0);
+        if (hit !== erw) f.push('Kollision ' + nm + ': ' + hit + ' != ' + erw);
+      }
+      // Offene Hangar-Einfahrt & alle Startplaetze (P1 + P2) muessen frei bleiben!
+      const freiPunkte = [
+        ['Hangar-Innenraum', 70, -300, 10],
+        ['Flugzeug-Start-P1', -300, 0, 1],
+        ['Flugzeug-Start-P2', -324, 22, 1],
+        ['Heli-Start-P1', 195, -152, 0],
+        ['Heli-Start-P2', 213, -160, 0],
+      ];
+      for (const [nm, x, y, z] of freiPunkte) {
+        const hit = vfFlugplatzKollision(x, y, z, 2.0);
+        if (hit) f.push('Fehl-Kollision an ' + nm + ': ' + hit);
+      }
+      // 6c. Speed-Knopf Zyklus (1 -> 1.5 -> 2 -> 0.6 -> 1)
+      localStorage.removeItem(VF_FLUG_SPEED_STORE);
+      const seq = [vfFlugSpeedFaktor(), vfFlugSpeedWechseln(), vfFlugSpeedWechseln(), vfFlugSpeedWechseln(), vfFlugSpeedWechseln()];
+      if (seq.join(',') !== '1,1.5,2,0.6,1') f.push('Speed-Zyklus falsch: ' + seq.join(','));
+      // 6d. Gyro-Toast & Garage-Badge im Code vorhanden
+      if (String(vfAutoPopupUebernehmen).indexOf('vfIstLuftId') < 0) f.push('Gyro-Toast nach Heli-Auswahl fehlt');
+      if (String(vfGarageSeite).indexOf('vg-gyro-badge') < 0) f.push('Gyro-Badge in virtueller Garage fehlt');
+      return { ok: !f.length, mass: f.length ? f.join(' | ') : 'RC-Heli sofort bereit, 11 Kollisionstypen + 5 freie Zonen ok, Speed 1->1.5->2->0.6->1, Gyro-Badge aktiv' };
+    } finally {
+      VF.hubschrauber = merk.hub; VF.flieger = merk.fl; VF.heliModell = merk.hm; VF.tprog = merk.tp;
+      VF.modell = merk.mod; VF.modellFehl = merk.modF; VF.radModell = merk.rad; VF.radFehl = merk.radF;
+      VF.zuschauer = merk.zus; VF.npcs = merk.npcs; VF.texOffen = merk.texO; VF.texGesamt = merk.texG;
+      VF.baumOrte = merk.baum; VF.baumGitter = merk.gitter; VF.parkAutos = merk.park; VF.frei = merk.frei;
+      if (merk.speedLs === null) localStorage.removeItem(VF_FLUG_SPEED_STORE); else localStorage.setItem(VF_FLUG_SPEED_STORE, merk.speedLs);
+      if (merk.gyroLs === null) localStorage.removeItem(VF_HUB_GYRO_STORE); else localStorage.setItem(VF_HUB_GYRO_STORE, merk.gyroLs);
+    }
+  });
+
+  // v2.0.55 (7): Splitscreen-Ton fuer BEIDE Spieler (Autos AudioWorklet+Samples, RC Drift, Heli & Flugzeug Stereo-Pan)
+  stAdd('v2.0.55: Splitscreen-Ton fuer beide Spieler (Autos, RC Drift, Helis & Flugzeuge Stereo)', () => {
+    const f = [];
+    if (typeof rcSoundPan !== 'function') f.push('rcSoundPan fehlt');
+    if (String(updateEngineSound2).indexOf('stimmeZwei.kern') < 0) f.push('updateEngineSound2 ignoriert AudioWorklet-kern');
+    if (String(updateEngineSoundVon).indexOf('z.stimme.kern') < 0) f.push('updateEngineSoundVon ignoriert AudioWorklet-kern');
+    if (String(vfSplitTakt).indexOf('updateEngineSound2') < 0) f.push('vfSplitTakt treibt updateEngineSound2 nicht an');
+    if (typeof vfRcTon2 !== 'object' || vfRcTon2 === vfRcTon) f.push('vfRcTon2 fehlt');
+    if (typeof vfHubTon2 !== 'object' || vfHubTon2 === vfHubTon || vfHubTon2.wkKey !== 'heli2') f.push('vfHubTon2 fehlt oder falsche wkKey');
+    if (typeof vfFlugTon2 !== 'object' || vfFlugTon2 === vfFlugTon || vfFlugTon2.wkKey !== 'flug2') f.push('vfFlugTon2 fehlt oder falsche wkKey');
+    if (String(vfHubTonSchritt).indexOf('vfHubTon2') < 0) f.push('vfHubTonSchritt bedient Spieler 2 nicht');
+    if (String(vfFlugTonSchritt).indexOf('vfFlugTon2') < 0) f.push('vfFlugTonSchritt bedient Spieler 2 nicht');
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Auto-AudioWorklet+Sample P2, RC-Drift P2, Heli2 & Flug2 Stereo-Stimmen aktiv' };
   });

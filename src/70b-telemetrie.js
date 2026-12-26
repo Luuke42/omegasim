@@ -29,13 +29,26 @@
     return (raceState === 'racing' || raceState === 'finishing') && raceLapStart !== null
       && !raceFormationLap;
   }
-  // Der Lauf gehoert immer zur Runde, die raceLapStart gerade misst. Beginnt eine neue (Start,
+  // v2.0.55: Auch freie Fahrt auf der Bahn (raceState === 'idle' mit laufender Runden-Uhr dashLapStart)
+  // zeichnet Telemetrie-Spuren auf, damit der eigene lokale Drivatar nach jeder gefahrenen Runde entsteht.
+  function teleAktivStart() {
+    if (teleRennenAktiv()) return raceLapStart;
+    if (typeof raceState !== 'undefined' && raceState === 'idle'
+        && typeof dashLapStart !== 'undefined' && dashLapStart !== null
+        && typeof trackMode !== 'undefined' && trackMode === 'on'
+        && typeof currentTrackTiles !== 'undefined' && currentTrackTiles && currentTrackTiles.length >= 3) {
+      return dashLapStart;
+    }
+    return null;
+  }
+  // Der Lauf gehoert immer zur Runde, die teleAktivStart() gerade misst. Beginnt eine neue (Start,
   // erste Bewegung, Ueberfahrt), faengt er neu an - ohne eigenen Haken an jeder dieser Stellen.
   function teleLaufHier() {
-    if (!teleRennenAktiv()) { teleLauf = null; return null; }
-    if (!teleLauf || teleLauf.start !== raceLapStart) {
-      teleLauf = { start: raceLapStart, ev: [], pr: [], probeAt: 0 };
-      teleVergleichSetzen();
+    const start = teleAktivStart();
+    if (start === null) { teleLauf = null; return null; }
+    if (!teleLauf || teleLauf.start !== start) {
+      teleLauf = { start, ev: [], pr: [], probeAt: 0 };
+      if (teleRennenAktiv()) teleVergleichSetzen();
     }
     return teleLauf;
   }
@@ -51,8 +64,10 @@
   // Aus physicsStep, jeden Takt; gespeichert wird etwa alle 100 ms.
   function teleProbe(gas, bremse) {
     if (rennPauseAktiv()) return;
-    const l = teleLauf;
-    if (!l || !teleRennenAktiv() || l.start !== raceLapStart) return;
+    const start = teleAktivStart();
+    if (start === null) return;
+    const l = teleLaufHier();
+    if (!l || l.start !== start) return;
     const jetzt = rennZeitJetzt();
     if (jetzt - l.probeAt < TELE_PROBE_MS) return;
     l.probeAt = jetzt;
@@ -238,6 +253,18 @@
         .slice(0, alle.length - TELE_STRECKEN_MAX).forEach((x) => delete d[x]);
     }
     teleSchreiben(d);
+    // v2.0.55: Jede lokal gespeicherte gueltige Runde erzeugt/aktualisiert sofort den eigenen Drivatar
+    // (funktioniert in freier Fahrt, Training, Time Attack & Rennen – auch ohne Online-Upload).
+    try {
+      if (typeof dvAusSpur === 'function' && typeof dvAutoAn === 'function' && dvAutoAn()) {
+        const oCh = typeof chOnline === 'function' ? chOnline() : null;
+        const dName = (oCh && oCh.fahrer) ? oCh.fahrer : (spur.auto || (typeof t === 'function' ? t('Ich') : 'Ich'));
+        const dGer = typeof chGeraet === 'function' ? chGeraet() : 'lokal';
+        const rundenArr = f.fahrt && Array.isArray(f.fahrt.runden) ? f.fahrt.runden.map((x) => x.ms) : null;
+        const skKey = typeof skSchluessel === 'function' ? skSchluessel(tiles) : k;
+        dvAusSpur(spur, dName, dGer, 'eigen', { liste: 'lokal|' + skKey, runden: rundenArr });
+      }
+    } catch (e) { /* Drivatar optional */ }
   }
   // Die beste eigene Spur auf den gerade gelegten Teilen (oder null).
   function teleBeste(car, tilesOpt) {

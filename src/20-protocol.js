@@ -594,9 +594,19 @@
       // v1.1.26: eine laufende Fahrtenwiedergabe sendet genau das Aufgenommene (siehe runPlayback).
       const mw = typeof macroWiedergabeWert === 'function' ? macroWiedergabeWert() : null;
       if (mw) { steer = mw.steer; throttle = mw.throttle; }
-      // v1.7.116: abgelehnte Zusagen nicht verschlucken.
-      sendControlValue(steer, throttle).catch(e => log('Senden fehlgeschlagen: ' + (e && e.message || e), 'err'));
-      spielerZweiSenden();
+      // v2.0.47: Waehrend in der Garage ein weiteres Auto per BLE verbunden wird und alle Autos ruhen,
+      // Leerlauf-Pakete kurz auf ~4 Hz drosseln, damit der Bluetooth-Adapter Luft fuer gatt.connect() hat.
+      const bleVerbindet = typeof garVerbindetGerade !== 'undefined' && garVerbindetGerade.size > 0;
+      const imLeerlauf = bleVerbindet && Math.abs(steer) < 0.01 && Math.abs(throttle) < 0.01
+        && typeof raceState !== 'undefined' && raceState !== 'racing' && raceState !== 'countdown' && raceState !== 'finishing'
+        && (typeof garage === 'undefined' || !garage.some((c) => c && c.ghost && c.ghost.running));
+      const jetztFunk = performance.now();
+      if (!imLeerlauf || jetztFunk - (controlHeartbeatInnen.leerAt || 0) >= 250) {
+        if (imLeerlauf) controlHeartbeatInnen.leerAt = jetztFunk;
+        // v1.7.116: abgelehnte Zusagen nicht verschlucken.
+        sendControlValue(steer, throttle).catch(e => log('Senden fehlgeschlagen: ' + (e && e.message || e), 'err'));
+        spielerZweiSenden();
+      }
     } finally {
       // v0.9.57: die Ghost-Takte aus demselben Herzschlag, NACH dem Spielerpaket.
       if (typeof ghostHerzschlag === 'function') ghostHerzschlag();

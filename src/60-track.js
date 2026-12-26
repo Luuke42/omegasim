@@ -7098,16 +7098,76 @@
   // car: genau EIN Auto speist das Lernen. Mit zwei Autos liefen deren Kachelzaehler in
   // dasselbe Objekt, mischten sich und das gelernte Layout waere Unsinn gewesen - eine
   // Kachelfolge aus zwei Fahrzeugen ist keine Runde.
-  const learn = { car: null, seq: [], votes: {}, lastCount: null, started: false, laps: 0 };
+  const learn = { car: null, seq: [], votes: {}, lastCount: null, started: false, laps: 0, boxPaarOffen: false };
 
   function learnReset() {
     learn.car = null;
     learn.seq = []; learn.votes = {}; learn.lastCount = null;
-    learn.started = false; learn.laps = 0;
+    learn.started = false; learn.laps = 0; learn.boxPaarOffen = false;
     // Der Vorlauf und der Sperrzustand gehoeren mit zurueckgesetzt: bleiben sie stehen,
     // meldet der naechste Lauf keinen Fortschritt mehr, und eine haengende Sperrflanke
     // wuerde ihn an der falschen Kachel ankern.
     learn.vorlauf = 0; learn.sperreVor = false; learn.sperreFlanke = false;
+  }
+
+  // v2.0.47: Carrera Hybrid Boxengasse (0x0e Einfahrt + 0x0f Bucht) ist 86 cm lang (= 2 Geraden = 1 TILE_TYPE.PIT),
+  // erzeugt beim Ueberfahren aber ZWEI Kachelzaehler-Uebergaenge (je 43 cm fuer 1. und 2. Haelfte).
+  // Ohne Paarbildung schieben garageScanTick/learnTick ZWEI TILE_TYPE.PIT (172 cm) hinein -> ~86 cm Luecke!
+  // Zwei direkt aufeinanderfolgende Carrera-Box-Codes werden daher zu EINEM TILE_TYPE.PIT zusammengefasst;
+  // vier hintereinander (zwei physische Boxengassen aneinander) ergeben sauber wieder zwei TILE_TYPE.PIT.
+  function scanKachelAnhaengen(seq, rawCode, zustand) {
+    const typ = codeZuTyp(rawCode);
+    if (isCarreraBoxCode(rawCode)) {
+      if (zustand && zustand.boxPaarOffen && seq.length > 0 && seq[seq.length - 1].type === TILE_TYPE.PIT) {
+        seq[seq.length - 1]._boxHalbe = 2;
+        zustand.boxPaarOffen = false;
+        return;
+      }
+      seq.push({ type: TILE_TYPE.PIT, _boxHalbe: 1 });
+      if (zustand) zustand.boxPaarOffen = true;
+      return;
+    }
+    if (zustand) zustand.boxPaarOffen = false;
+    seq.push({ type: typ });
+  }
+  function scanSeqBereinigt(seq) {
+    return (seq || []).map((t) => ({ type: t.type }));
+  }
+  // Rueckfall fuer Randfaelle an der 86-cm-Boxengasse (nur wenn die unveraenderte Runde NICHT schliesst):
+  //   1) Hauptspur-Vorbeifahrt meldet nur 1x 0x0e/0x0f (_boxHalbe === 1) plus 1x 0x02 (Gerade) fuer die 2. Haelfte
+  //      -> 129 cm statt 86 cm (+43 cm Luecke). Nachbar-Gerade in das PIT aufnehmen, falls die Runde dadurch schliesst.
+  //   2) 3-Flanken-Uebergang (z. B. 0x0e -> 0x0f -> 0x0e) erzeugt PIT(2) + PIT(1) (+86 cm Luecke)
+  //      -> zu einem PIT zusammenlegen, falls die Runde erst dadurch schliesst.
+  function scanBoxHalbeBereinigen(seq) {
+    const basis = scanSeqBereinigt(seq);
+    const s0 = trackSchluss(trackCenterline(basis));
+    if (s0.closed || !seq || seq.length < 3) return { tiles: basis, schluss: s0, bereinigt: false };
+    let bester = null;
+    const pruefe = (cand) => {
+      if (cand.length < 3) return;
+      const cl = scanSeqBereinigt(cand);
+      const sc = trackSchluss(trackCenterline(cl));
+      if (sc.closed && (!bester || sc.lueckeCm < bester.schluss.lueckeCm)) {
+        bester = { tiles: cl, schluss: sc, bereinigt: true };
+      }
+    };
+    for (let i = 0; i < seq.length; i++) {
+      const t = seq[i];
+      if (!t || t.type !== TILE_TYPE.PIT) continue;
+      if (t._boxHalbe === 1) {
+        if (i + 1 < seq.length && seq[i + 1].type === TILE_TYPE.STRAIGHT) {
+          pruefe(seq.slice(0, i + 1).concat(seq.slice(i + 2)));
+        }
+        if (i > 0 && seq[i - 1].type === TILE_TYPE.STRAIGHT) {
+          pruefe(seq.slice(0, i - 1).concat(seq.slice(i)));
+        }
+      }
+      if (i + 1 < seq.length && seq[i + 1].type === TILE_TYPE.PIT
+          && (t._boxHalbe === 1 || seq[i + 1]._boxHalbe === 1)) {
+        pruefe(seq.slice(0, i + 1).concat(seq.slice(i + 2)));
+      }
+    }
+    return bester || { tiles: basis, schluss: s0, bereinigt: false };
   }
 
   // Die Start/Ziel-Sperre des Autos, Byte 15 Bit 3 - dieselbe, aus der 70-race.js die
@@ -7171,6 +7231,7 @@
       learn.started = true;
       learn.vorlauf = 0;
       learn.seq = [{ type: TILE_TYPE.START }];
+      learn.boxPaarOffen = false;
       return;
     }
     if (anker) {
@@ -7185,19 +7246,18 @@
       //
       // Gemessen: ohne diese Unterscheidung lernte eine Runde aus sechs Teilen nur fuenf.
       // UEBERSETZT und nicht roh: der Scanner schrieb bisher den gemeldeten Code direkt
-      // als Kachelart. Fuer Gerade und Kurven ist das dasselbe, fuer Boxengasse (0x07) und
-      // Engstelle (0x0a auf der Schiene) nicht - die Karte fuehrt dafuer eigene Typen,
+      // als Kachelart. Fuer Gerade und Kurven ist das dasselbe, fuer Boxengasse (0x07/0x0e/0x0f)
+      // und Engstelle (0x0a auf der Schiene) nicht - die Karte fuehrt dafuer eigene Typen,
       // weil 0x0a dort schon Start/Ziel bedeutet.
-      if (sperre && !isStartCode(best)) learn.seq.push({ type: codeZuTyp(best) });
+      if (sperre && !isStartCode(best)) scanKachelAnhaengen(learn.seq, best, learn);
       learn.laps++;
       if (learn.seq.length >= 3) learnCommit();
       learn.seq = [{ type: TILE_TYPE.START }];
+      learn.boxPaarOffen = false;
       return;
     }
-    // v1.2.12: AUCH HIER uebersetzt (gefunden beim Wiki-Schreiben). Nur der Anker oben ging durch
-    // codeZuTyp(); jede andere Kachel landete roh - eine Engstelle der Schiene (0x0a) also als
-    // ZWEITES Start/Ziel in der Karte und eine Boxengasse (0x07) als Typ ohne Buchstaben.
-    learn.seq.push({ type: codeZuTyp(best) });
+    // v1.2.12 / v2.0.47: uebersetzt + Carrera-Boxengassen-Paarbildung (0x0e + 0x0f -> 1x TILE_TYPE.PIT).
+    scanKachelAnhaengen(learn.seq, best, learn);
     // Eine Runde kann nicht beliebig lang sein. Laeuft es davon, ist die Start/Ziel-Kachel
     // nicht erkannt worden, und weiterzuzaehlen wuerde nur Unsinn ansammeln.
     if (learn.seq.length > 60) {
@@ -7209,7 +7269,7 @@
   }
 
   function learnCommit() {
-    const got = learn.seq.slice();
+    const got = scanBoxHalbeBereinigen(learn.seq).tiles;
     const had = currentTrackTiles.length;
     // Nur uebernehmen, wenn noch keine richtige Strecke da ist. Eine von Hand gebaute oder
     // gescannte Strecke ueberschreibt man nicht ungefragt.
@@ -7278,6 +7338,8 @@
     garageScan.aktiv = true;
     garageScan.car = car;
     garageScan.seq = [];
+    garageScan.roh = [];
+    garageScan.boxPaarOffen = false;
     garageScan.started = false;
     garageScan.sperreVor = false;
     garageScan.sperreFlanke = false;
@@ -7328,34 +7390,41 @@
       if (!anker) return;
       garageScan.started = true;
       garageScan.seq = [{ type: TILE_TYPE.START }];
+      garageScan.roh = [best];
+      garageScan.boxPaarOffen = false;
       garageScanStatus('Scan läuft: 1 Teil (Auto fährt automatisch) …');
       return;
     }
     if (anker) {
-      if (sperre && !isStartCode(best)) garageScan.seq.push({ type: codeZuTyp(best) });
+      if (sperre && !isStartCode(best)) {
+        scanKachelAnhaengen(garageScan.seq, best, garageScan);
+        if (garageScan.roh) garageScan.roh.push(best);
+      }
       // ---- DIE SCHLUSSPRUEFUNG, und genau das ist die Bestellung -------------------
-      const schluss = trackSchluss(trackCenterline(garageScan.seq));
-      if (schluss.closed && garageScan.seq.length >= 3) {
-        currentTrackTiles = garageScan.seq;
+      const geprueft = scanBoxHalbeBereinigen(garageScan.seq);
+      const schluss = geprueft.schluss;
+      if (schluss.closed && geprueft.tiles.length >= 3) {
+        currentTrackTiles = geprueft.tiles;
         refreshTrackPreview();
         const wie = 'Lücke ' + schluss.lueckeCm.toFixed(1) + ' cm, Winkel '
           + schluss.winkel.toFixed(1) + '°';
         const gescannt = garageScan.car;
-        garageScanAbbrechen('Fertig: ' + garageScan.seq.length + ' Teile, Rundkurs '
+        garageScanAbbrechen('Fertig: ' + geprueft.tiles.length + ' Teile, Rundkurs '
           + 'geschlossen (' + wie + ').');
         if (typeof scanAnhalten === 'function') scanAnhalten(gescannt);
-        showHudToast('STRECKE GESCANNT: ' + garageScan.seq.length + ' TEILE');
-        log('Garagenscan fertig: ' + garageScan.seq.length + ' Teile, geschlossen (' + wie
+        showHudToast('STRECKE GESCANNT: ' + geprueft.tiles.length + ' TEILE');
+        log('Garagenscan fertig: ' + geprueft.tiles.length + ' Teile, geschlossen (' + wie
             + ') nach ' + garageScan.versuch + ' Versuch(en).', 'info');
         return;
       }
       // NICHT GESCHLOSSEN: noch eine Runde messen, wie bestellt - statt aufzugeben.
+      const rohHex = (garageScan.roh || []).map((c) => '0x' + c.toString(16).padStart(2, '0')).join(' ');
       garageScan.versuch++;
       if (garageScan.versuch > GARAGE_SCAN_VERSUCHE_MAX) {
         garageScanAbbrechen('Abgebrochen: nach ' + GARAGE_SCAN_VERSUCHE_MAX + ' Versuchen '
-          + 'schliesst die gemessene Runde nicht (zuletzt ' + garageScan.seq.length
+          + 'schliesst die gemessene Runde nicht (zuletzt ' + geprueft.tiles.length
           + ' Teile, Lücke ' + schluss.lueckeCm.toFixed(1) + ' cm). Bitte von Hand prüfen.');
-        log('Garagenscan aufgegeben nach ' + GARAGE_SCAN_VERSUCHE_MAX + ' Versuchen.', 'err');
+        log('Garagenscan aufgegeben nach ' + GARAGE_SCAN_VERSUCHE_MAX + ' Versuchen. Codes: ' + rohHex, 'err');
         return;
       }
       garageScanStatus('Runde ' + (garageScan.versuch - 1) + ' schliesst nicht (Lücke '
@@ -7363,11 +7432,14 @@
         + '°) – miss noch eine Runde …');
       log('Garagenscan: Runde schliesst nicht (Lücke ' + schluss.lueckeCm.toFixed(1)
           + ' cm, Winkel ' + schluss.winkel.toFixed(1) + '°), Versuch ' + garageScan.versuch
-          + ' von ' + GARAGE_SCAN_VERSUCHE_MAX + ' …', 'info');
+          + ' von ' + GARAGE_SCAN_VERSUCHE_MAX + ' … Codes: ' + rohHex, 'info');
       garageScan.seq = [{ type: TILE_TYPE.START }];
+      garageScan.roh = [best];
+      garageScan.boxPaarOffen = false;
       return;
     }
-    garageScan.seq.push({ type: codeZuTyp(best) });
+    scanKachelAnhaengen(garageScan.seq, best, garageScan);
+    if (garageScan.roh) garageScan.roh.push(best);
     if (garageScan.seq.length > 60) {
       garageScanAbbrechen('Abgebrochen: 60 Teile ohne zweite Start/Ziel-Überfahrt.');
       log('Garagenscan verworfen: 60 Teile ohne zweite Start/Ziel-Ueberfahrt.', 'err');

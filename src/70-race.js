@@ -5368,20 +5368,9 @@
       }
       dashBoxCode = code;
       dashBoxZaehler = counter;
-      // Automatische Ausloesung beim Einfahren in die Carrera Hybrid Boxengasse (insb. im Mitlenken-Modus).
-      if (pitLaneEnabled && pitTriggerWirksam() === 'boxengasse' && pitState === 'off' && now >= pitRearmBlockedUntil) {
-        pitBoxAutoAusgeloest = true;
-        setPitState('limited');
-        if (mitlenkenAktiv()) {
-          const maxKmh = physEngine.config.topSpeedKmh * PIT_SPEED_FACTOR;
-          if (Math.abs(physEngine.state.speedKmh) > maxKmh) {
-            physEngine.state.speedKmh = Math.sign(physEngine.state.speedKmh || 1) * maxKmh;
-          }
-          showHudToast(t('Boxengasse erkannt – Service startet beim Halt'));
-        } else {
-          showHudToast('Boxengasse, Tempolimit');
-        }
-      }
+      // v2.0.47: Kein automatischer Pit Limiter mehr beim Befahren der Boxengasse (0x0e / 0x0f).
+      // Tempolimit wird nur noch manuell per Boxenstopp-Knopf aktiviert; im Mitlenken-Modus startet
+      // pitLaneTick() den Service erst beim echten Firmware-Halt in der Boxengasse.
       return;
     }
     // Nicht-Box-Code bestaetigt (z. B. 0x02 Gerade nach Verlassen der Boxengasse).
@@ -5389,27 +5378,22 @@
     if (code === TILE_OFFTRACK && dashInBox && !istAbseits()) return;
     if (dashInBox) {
       const warMitlenken = mitlenkenAktiv();
-      const warAuto = pitBoxAutoAusgeloest;
-      const warInBox = pitState !== 'off' && pitTriggerWirksam() === 'boxengasse';
+      const warServicing = pitState === 'servicing' && pitTriggerWirksam() === 'boxengasse';
       dashInBox = false;
       dashBoxCode = 0;
       dashBoxSeit = 0;
       dashBoxCodeSeit = 0;
       dashBoxZaehler = null;
       pitBoxAutoAusgeloest = false;
-      if (warMitlenken && (warInBox || pitLaneEnabled)) {
-        // Firmware beschleunigt nach der Boxengasse z.T. zu stark: sanfte Ausfahrrampe aktivieren.
+      if (warMitlenken && warServicing) {
+        // Firmware beschleunigt nach einem Boxenstopp z.T. zu stark: sanfte Ausfahrrampe nur nach echtem Service.
         pitBoxExitStarten(now);
         log('Carrera Hybrid Boxengasse verlassen (Mitlenken): Ausfahrrampe '
             + (PIT_BOX_EXIT_RAMPE_MS / 1000).toFixed(1) + ' s gegen Firmware-Schub aktiv.', 'info');
       }
-      if (pitTriggerWirksam() === 'boxengasse') {
-        if (pitState === 'servicing') {
-          setPitState('off');
-          showHudToast('Boxengasse verlassen');
-        } else if (pitState === 'limited' && warAuto) {
-          setPitState('off');
-        }
+      if (warServicing) {
+        setPitState('off');
+        showHudToast('Boxengasse verlassen');
       }
     }
   }
@@ -5706,12 +5690,22 @@
       return;
     }
 
-    // v2.0.43: Im Mitlenken-Modus in der Carrera Hybrid Boxengasse (0x0e / 0x0f) automatisch ausloesen,
-    // auch wenn das Auto beim Start bereits in der Box stand oder die Sperre gerade abgelaufen ist.
-    if (pitState === 'off' && pitLaneEnabled && trig === 'boxengasse' && dashInBox
-        && mitlenkenAktiv() && now >= pitRearmBlockedUntil) {
+    // Im Mitlenken-Modus haelt die Carrera-Hybrid-Firmware das Auto selbst in der Boxengasse (0x0f, bzw. laenger auf 0x0e)
+    // an, auch wenn der Fahrer noch leicht am Gas steht: stabiler Code ohne Kachelzaehler-Wechsel zaehlt dann als Halt.
+    const boxStehtMs = dashInBox && dashBoxCodeSeit ? (now - dashBoxCodeSeit) : 0;
+    const boxFirmwareHalt = trig === 'boxengasse' && dashInBox && mitlenkenAktiv()
+      && ((dashBoxCode === CODE_BOX_BUCHT && boxStehtMs >= PIT_BOX_STAND_MS)
+          || (typeof isBoxCode === 'function' && isBoxCode(dashBoxCode) && boxStehtMs >= PIT_BOX_EIN_STAND_MS));
+
+    // v2.0.47: Kein automatischer Pit Limiter beim Befahren der Boxengasse. Im Mitlenken-Modus wird der
+    // Service erst dann automatisch gestartet, wenn die Firmware das Auto in der Boxengasse angehalten hat.
+    if (pitState === 'off' && pitLaneEnabled && trig === 'boxengasse' && boxFirmwareHalt
+        && now >= pitRearmBlockedUntil) {
       pitBoxAutoAusgeloest = true;
-      setPitState('limited');
+      physEngine.state.speedKmh = 0;
+      if (typeof physEngine.state.virtualSpeed === 'number') physEngine.state.virtualSpeed = 0;
+      setPitState('servicing');
+      return;
     }
 
     if (pitState === 'off') return;
@@ -5721,12 +5715,6 @@
     // Bremse halten gilt als Stehen (aus PR 4 von gnen54): throttleY ist Gas minus Bremse, also negativ.
     // Mit |throttleY| < 0.1 bekam nie den Service, wer in der Box auf der Bremse stand ("Tanken startet nicht").
     const stopped = Math.abs(physEngine.state.speedKmh) < PIT_STANDSTILL_KMH && throttleY < 0.1;
-    // Im Mitlenken-Modus haelt die Carrera-Hybrid-Firmware das Auto selbst in der Boxengasse (0x0f, bzw. laenger auf 0x0e)
-    // an, auch wenn der Fahrer noch leicht am Gas steht: stabiler Code ohne Kachelzaehler-Wechsel zaehlt dann als Halt.
-    const boxStehtMs = dashInBox && dashBoxCodeSeit ? (now - dashBoxCodeSeit) : 0;
-    const boxFirmwareHalt = trig === 'boxengasse' && dashInBox && mitlenkenAktiv()
-      && ((dashBoxCode === CODE_BOX_BUCHT && boxStehtMs >= PIT_BOX_STAND_MS)
-          || (typeof isBoxCode === 'function' && isBoxCode(dashBoxCode) && boxStehtMs >= PIT_BOX_EIN_STAND_MS));
     const effektivSteht = stopped || boxFirmwareHalt;
     // Im Modus "Neben der Strecke" gehoert zum Anfangen mehr als Stillstand: das Auto muss
     // auch neben der Bahn stehen. Im Modus "Carrera Hybrid Boxengasse" (oder sobald eine Boxengasse

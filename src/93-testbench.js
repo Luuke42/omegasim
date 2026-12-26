@@ -1857,6 +1857,7 @@
         Object.keys(bindings2).forEach((k) => delete bindings2[k]);
         Object.keys(merkB2).forEach((k) => { bindings2[k] = merkB2[k]; });
         speicherZurueck();
+        if (typeof renderBindTable === 'function') renderBindTable();
       }
     },
     // ---- Die Zustandsansagen, ohne Stimme und ohne Rennen -------------------------

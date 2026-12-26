@@ -6653,7 +6653,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">2.0.46</span></span>
+        <span class="foot-ver">v<span id="app-version">2.0.47</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -12743,9 +12743,10 @@
           Schiene.<br>
           <b>Carrera Hybrid Boxengasse (0x0E / 0x0F)</b>: der Stopp klappt ausschlie&szlig;lich
           in der physischen Carrera-Hybrid-Boxengasse (Code 0x0E Einfahrt, 0x0F Bucht). Ist eine
-          Boxengasse im Streckenlayout eingebaut, gilt diese Regel automatisch. Im Mitlenken-Modus
-          (Fahrhilfe Querlage/Voll) l&ouml;st der Boxenstopp beim Einfahren und Halten automatisch
-          aus, und beim Herausfahren d&auml;mpft eine sanfte Rampe den Firmware-Geschwindigkeitsschub.<br>
+          Boxengasse im Streckenlayout eingebaut, gilt diese Regel automatisch. Kein automatischer
+          Pit Limiter beim Vorbeifahren; im Mitlenken-Modus (Fahrhilfe Querlage/Voll) startet der
+          Service beim Anhalten in der Boxengasse automatisch, und nach dem Service d&auml;mpft
+          eine sanfte Rampe den Firmware-Geschwindigkeitsschub.<br>
           <b>Neben der Strecke</b>: der Stopp wird von Hand angefordert und beginnt erst,
           wenn das Auto neben der Bahn steht (Byte&nbsp;12&nbsp;=&nbsp;0x00). Der Knopf sagt
           also, DASS ein Stopp kommt, die Bahnkante sagt, WO er anf&auml;ngt. Nur auf der
@@ -18948,7 +18949,7 @@
     "Latenz: Das schnelle Verbindungsintervall wird nur noch einmal je Verbindung nachgefordert, und erst wenn ein Auto 5 s lang langsamer als alle 120 ms meldet (vorher alle 20 s je Auto ab 75 ms – mit vier Autos handelte das Handy etwa alle 5 s eine Verbindung neu aus). Linienmodell SIMULATOR: Die Linie wird nur noch im Strecken-Editor berechnet und gespeichert, beim Fahren nie mehr im Hintergrund; fehlt sie, fahren die NPCs die normale Linie.": "Latency: the fast connection interval is requested again only once per connection, and only after a car has reported more slowly than every 120 ms for 5 s (before: every 20 s per car from 75 ms – with four cars the phone renegotiated a connection about every 5 s). Line model SIMULATOR: the line is only computed and saved in the track editor, never in the background while driving; if it is missing, the NPCs drive the normal line.",
     "Streckenrand über Querlage": "Track edge via lateral position",
     "Einparkfolge (wie Safety Car)": "Parking sequence (like safety car)",
-    "Wie ein NPC zum Boxenstopp an den Rand fährt. Einparkfolge (Standard): wie das Safety Car mit der aufgenommenen Ein- und Ausparkfolge. Streckenrand über Querlage: das Auto zieht auf dem Boxenteil per Querlage an den rechten Rand, bremst dort, steht und zieht danach per Querlage wieder auf die Fahrbahn – ohne Lenkfolge.": "How an NPC pulls over to the edge for a pit stop. Parking sequence (default): like the safety car, with the recorded parking and exit sequence. Track edge via lateral position: on the pit piece the car moves to the right edge via its lateral position, brakes there, stands and then moves back onto the track via its lateral position, without a steering sequence.",
+    "Wie ein NPC zum Boxenstopp an den Rand fährt. Einparkfolge (Standard): wie das Safety Car mit der aufgenommenen Ein- und Ausparkfolge. Streckenrand über Querlage: das Auto zieht auf dem Boxenteil per Querlage an den rechten Rand, bremst dort, steht und zieht danach per Querlage wieder auf die Fahrbahn – ohne Lenkfolge. Carrera Hybrid Boxengasse: nutzt immer die physische Boxengasse (0x0E / 0x0F).": "How an NPC pulls over to the edge for a pit stop. Parking sequence (default): like the safety car, with the recorded parking and exit sequence. Track edge via lateral position: on the pit piece the car moves to the right edge via its lateral position, brakes there, stands and then moves back onto the track via its lateral position, without a steering sequence. Carrera Hybrid pit lane: always uses the physical pit lane (0x0E / 0x0F).",
     "NPC: Tankort": "NPC: refuelling spot",
     "Seit 1.2.47: Wiki-Knopf auf der Startseite und Wiki-Kachel in den Optionen. Das Safety Car parkt nach der ersten Runde. Boxen-Minigame ohne lange Wartezeit zwischen den Knöpfen; eine Lücke von 90 ms bleibt, damit ein Wechsel auf dasselbe Symbol sichtbar ist und ein doppelter Druck nicht für den nächsten Knopf zählt. Pacejka hat eine eigene Abstimmung (Beschleunigungsfaktor 1,1, Lenkkalibrierung 280 %, Bremsen nimmt Lenkung 75 %); sie steht nur im Preset Pacejka, das beim ersten Start gesetzt wird, die Werkseinstellungen der Regler sind wieder die von vor 1.2.48. NPC-Einpark- und Haltefolgen laufen bei Simulationsautos mit der Physikzeit, bei echten Autos nach der Uhr. Der Challenger regelt sein Tempo additiv gegen die Bestzeit, und für MAX gilt ein Deckel je Streckenteil statt des 60-%-Kurvendeckels. Streckeneditor-Optionen (WIP): Länge/Teile, Linkslastig, Brücken und Strecke spiegeln. Neues Fahrgefühl Gran Accelerato (WIP): Pacejka mit Abtrieb, Selbstzentrierung und dynamischer Gierregelung; es gilt jetzt auch für Spieler 2 und 3 und in Challenges, und seine Werte hängen am Modus, bleiben also nach dem Laden und beim Verstellen eines Reglers erhalten. OmegaLabs-Studie auf der Startseite, Layout spiegelbar (WIP, wird mit den Studiendaten gespeichert; nach der Studie ist Spiegeln wieder aus). Randstein-Rumpeln beim virtuellen Fahren (WIP). Latenz: Pakete von NPCs in Einpark- und Haltefolgen werden nur noch bei geändertem Befehl oder Phasenwechsel nachgereicht, sonst wie immer verworfen; virtuelles Fahren liest den Handling-Modus nicht mehr in jedem Bild und legt für das Randstein-Rattern keinen neuen Tonpuffer mehr an.": "Since 1.2.47: Wiki button on the start screen and a Wiki tile in the options. The safety car parks after the first lap. Pit minigame without the long wait between buttons; a 90 ms gap remains so that a change to the same symbol is visible and a double press does not count for the next button. Pacejka has its own setup (acceleration factor 1.1, steering calibration 280 %, braking takes steering 75 %); it lives only in the Pacejka preset, which is applied on first start, and the factory defaults of the sliders are back to those before 1.2.48. NPC parking and stopping sequences run on physics time for simulated cars and on the clock for real cars. The Challenger adjusts its pace additively against the best time, and MAX has a cap per track piece instead of the 60 % corner cap. Track editor options (WIP): length/pieces, left-heavy, bridges and mirror track. New driving feel Gran Accelerato (WIP): Pacejka with downforce, self-centring and dynamic yaw control; it now also applies to players 2 and 3 and in challenges, and its values follow the mode, so they survive loading and adjusting a slider. OmegaLabs study on the start screen, layout can be mirrored (WIP, stored with the study data; mirroring is off again after the study). Kerb rumble in virtual driving (WIP). Latency: packets from NPCs in parking and stopping sequences are only passed on when the command changes or a phase switches, otherwise dropped as always; virtual driving no longer reads the handling mode every frame and no longer creates a new sound buffer for the kerb rattle.",
     "Neue Option „NPC: Tankort“ (WIP, Optionen → NPCs): Einparkfolge wie das Safety Car (Standard, wie bisher) oder „Streckenrand über Querlage“ – der NPC zieht auf dem Boxenteil per Querlage an den rechten Rand, bremst, steht mit Ratsche und zieht per Querlage wieder heraus, ohne Lenkfolge.": "New option “NPC: refuelling spot” (WIP, Options → NPCs): parking sequence like the safety car (default, as before) or “track edge via lateral position” – on the pit piece the NPC moves to the right edge via its lateral position, brakes, stands with the ratchet and moves back out via its lateral position, without a steering sequence.",
@@ -22970,7 +22971,8 @@
     "KI-Upgrade, Innenraum-Kamera, Live-Spiegel, alle 5 Flug-Cockpits & Quest 3S VR (WIP): Virtuelle Gegner fahren jetzt mit klassenspezifischen Motor-, Aero-, Griff- und Bremsprofilen, steigungsabhängigen Bremszonen, Zweikampf-Zustandsmaschine (inkl. 2-breit in Kurven), echter Blauer Flagge (nur bei Überrundung, Boxenausfahrt oder leerem Tank), Regenlinie abseits der Ideallinie sowie Undercut-/Overcut-Boxenstrategie. Neu ist die Innenraum-Kamera (Cockpit) für Desktop, Mobilgeräte und VR samt drehenden Lenkrädern, ausgeblendetem Fahrer und drei niedrig aufgelösten Live-Spiegeln (Links, Rechts, Mitte). Alle 15 nativen Innenräume wurden überarbeitet, 13 authentische Speed-Dreams-Innenräume wiederhergestellt, alle 5 Flugzeuge und Helikopter mit filmreifen 3D-Cockpits samt beweglichen Steuerorganen ausgestattet und die übrigen 23 Fahrzeuge mit hochauflösenden Epochen-Cockpits (2048px-Atlas) aufgerüstet. Meta Quest 3S wird jetzt im Standalone-VR mit Bluetooth-Gamepad-Koexistenz und 1:1-Pilotenlinie auf dem Modellflugplatz unterstützt.": "AI upgrade, cockpit camera, live mirrors, all 5 aircraft cockpits & Quest 3S VR (WIP): Virtual opponents now drive with class-specific engine, aero, grip and braking profiles, slope-aware braking zones, a dueling state machine (including two-wide corners), real blue flags (only when lapped, exiting pits or out of fuel), a wet racing line off the rubbered apex, and undercut/overcut pit strategy. A new Cockpit camera is available on desktop, mobile and VR with rotating steering wheels, hidden driver meshes and three low-res live mirrors (left, right, center). All 15 native interiors were upgraded, 13 authentic Speed Dreams interiors were recovered, all 5 planes and helicopters received film-grade 3D cockpits with animated controls, and the remaining 23 cars were upgraded to high-res era cockpits (2048px atlas). Meta Quest 3S standalone VR now supports Bluetooth gamepad coexistence and a 1:1 pilot line at the RC Airfield.",
     // v2.0.43: Carrera Hybrid Boxengasse (0x0E / 0x0F), Mitlenken-Modus & NPC-Boxenstrategien
     "Boxengasse (Einfahrt)": "Pit lane (entry)",
-    "Boxengasse erkannt – Service startet beim Halt": "Pit lane detected – service starts on stop",
+    ": der Stopp klappt ausschließlich in der physischen Carrera-Hybrid-Boxengasse (Code 0x0E Einfahrt, 0x0F Bucht). Ist eine Boxengasse im Streckenlayout eingebaut, gilt diese Regel automatisch. Kein automatischer Pit Limiter beim Vorbeifahren; im Mitlenken-Modus (Fahrhilfe Querlage/Voll) startet der Service beim Anhalten in der Boxengasse automatisch, und nach dem Service dämpft eine sanfte Rampe den Firmware-Geschwindigkeitsschub.": ": the stop works exclusively inside the physical Carrera Hybrid pit lane (code 0x0E entry, 0x0F bay). If a pit lane is part of the track layout, this rule applies automatically. No automatic pit limiter when driving past; in steer-along mode (assist lateral/full), service starts automatically when stopping in the pit lane, and a gentle ramp smooths the firmware exit boost afterwards.",
+    "Hinweis: Viele Bluetooth-Adapter erlauben höchstens 6-7 gleichzeitige BLE-Verbindungen. Tipp: Controller per USB verbinden oder „Zweiter Laptop“ nutzen.": "Note: Many Bluetooth adapters allow at most 6-7 simultaneous BLE connections. Tip: connect controller via USB or use \"Second Laptop\".",
     "Carrera Hybrid Boxengasse (0x0E / 0x0F)": "Carrera Hybrid Pit Lane (0x0E / 0x0F)",
     "Carrera Hybrid Boxengasse": "Carrera Hybrid Pit Lane",
     "NPC: Carrera Hybrid Boxengasse nutzen": "NPC: Use Carrera Hybrid Pit Lane",
@@ -25138,7 +25140,7 @@
     "NPC: Tankort": "NPC: lugar de repostaje",
     "Einparkfolge (wie Safety Car)": "Secuencia de aparcamiento (como el Safety Car)",
     "Streckenrand über Querlage": "Borde de la pista por posición lateral",
-    "Wie ein NPC zum Boxenstopp an den Rand fährt. Einparkfolge (Standard): wie das Safety Car mit der aufgenommenen Ein- und Ausparkfolge. Streckenrand über Querlage: das Auto zieht auf dem Boxenteil per Querlage an den rechten Rand, bremst dort, steht und zieht danach per Querlage wieder auf die Fahrbahn – ohne Lenkfolge.": "Cómo un NPC se aparta al borde para la parada en boxes. Secuencia de aparcamiento (estándar): como el Safety Car, con la secuencia grabada de entrada y salida. Borde de la pista por posición lateral: en la pieza de boxes el coche se desplaza lateralmente al borde derecho, frena allí, se detiene y después vuelve a la calzada por posición lateral, sin secuencia de dirección.",
+    "Wie ein NPC zum Boxenstopp an den Rand fährt. Einparkfolge (Standard): wie das Safety Car mit der aufgenommenen Ein- und Ausparkfolge. Streckenrand über Querlage: das Auto zieht auf dem Boxenteil per Querlage an den rechten Rand, bremst dort, steht und zieht danach per Querlage wieder auf die Fahrbahn – ohne Lenkfolge. Carrera Hybrid Boxengasse: nutzt immer die physische Boxengasse (0x0E / 0x0F).": "Cómo un NPC se aparta al borde para la parada en boxes. Secuencia de aparcamiento (estándar): como el Safety Car, con la secuencia grabada de entrada y salida. Borde de la pista por posición lateral: en la pieza de boxes el coche se desplaza lateralmente al borde derecho, frena allí, se detiene y después vuelve a la calzada por posición lateral, sin secuencia de dirección. Pit lane Carrera Hybrid: utiliza siempre el pit lane físico (0x0E / 0x0F).",
     "Teile eingeben": "Introducir piezas",
     "Zufällige Strecke aus den vorhandenen Teilen bauen": "Construir una pista aleatoria con las piezas disponibles",
     "Zufall": "Aleatorio",
@@ -26000,7 +26002,8 @@
     "KI-Upgrade, Innenraum-Kamera, Live-Spiegel, alle 5 Flug-Cockpits & Quest 3S VR (WIP): Virtuelle Gegner fahren jetzt mit klassenspezifischen Motor-, Aero-, Griff- und Bremsprofilen, steigungsabhängigen Bremszonen, Zweikampf-Zustandsmaschine (inkl. 2-breit in Kurven), echter Blauer Flagge (nur bei Überrundung, Boxenausfahrt oder leerem Tank), Regenlinie abseits der Ideallinie sowie Undercut-/Overcut-Boxenstrategie. Neu ist die Innenraum-Kamera (Cockpit) für Desktop, Mobilgeräte und VR samt drehenden Lenkrädern, ausgeblendetem Fahrer und drei niedrig aufgelösten Live-Spiegeln (Links, Rechts, Mitte). Alle 15 nativen Innenräume wurden überarbeitet, 13 authentische Speed-Dreams-Innenräume wiederhergestellt, alle 5 Flugzeuge und Helikopter mit filmreifen 3D-Cockpits samt beweglichen Steuerorganen ausgestattet und die übrigen 23 Fahrzeuge mit hochauflösenden Epochen-Cockpits (2048px-Atlas) aufgerüstet. Meta Quest 3S wird jetzt im Standalone-VR mit Bluetooth-Gamepad-Koexistenz und 1:1-Pilotenlinie auf dem Modellflugplatz unterstützt.": "Mejora de IA, cámara interior, retrovisores en vivo, las 5 cabinas aéreas y VR Quest 3S (WIP): Los rivales virtuales ahora usan perfiles específicos de motor, aerodinámica, agarre y frenada por clase, zonas de frenada según pendiente, máquina de duelos (incluido en paralelo en curvas), bandera azul real (solo con vuelta perdida, salida de boxes o sin combustible), trazada de lluvia fuera de la línea seca y estrategia de boxes undercut/overcut. Nueva cámara Cabina para escritorio, móvil y VR con volantes giratorios, conductor oculto y tres retrovisores en vivo de baja resolución (izq., der., centro). Se mejoraron los 15 interiores nativos, se recuperaron 13 interiores auténticos de Speed Dreams, los 5 aviones y helicópteros recibieron cabinas 3D de calidad cinematográfica con mandos animados y los 23 coches restantes subieron a cabinas de época en alta resolución (atlas 2048px). Meta Quest 3S VR independiente ahora admite mandos Bluetooth y línea de piloto 1:1 en el aeródromo RC.",
     // v2.0.43: Carrera Hybrid Boxengasse (0x0E / 0x0F), Mitlenken-Modus & NPC-Boxenstrategien
     "Boxengasse (Einfahrt)": "Pit lane (entrada)",
-    "Boxengasse erkannt – Service startet beim Halt": "Pit lane detectado – el servicio inicia al parar",
+    ": der Stopp klappt ausschließlich in der physischen Carrera-Hybrid-Boxengasse (Code 0x0E Einfahrt, 0x0F Bucht). Ist eine Boxengasse im Streckenlayout eingebaut, gilt diese Regel automatisch. Kein automatischer Pit Limiter beim Vorbeifahren; im Mitlenken-Modus (Fahrhilfe Querlage/Voll) startet der Service beim Anhalten in der Boxengasse automatisch, und nach dem Service dämpft eine sanfte Rampe den Firmware-Geschwindigkeitsschub.": ": la parada funciona exclusivamente dentro del pit lane físico Carrera Hybrid (código 0x0E entrada, 0x0F zona de boxes). Si el circuito incluye un pit lane, esta regla se aplica automáticamente. Sin limitador automático al pasar; en modo de asistencia lateral/completa, el servicio comienza automáticamente al detenerse en boxes y una rampa suave atenúa el impulso de salida del firmware.",
+    "Hinweis: Viele Bluetooth-Adapter erlauben höchstens 6-7 gleichzeitige BLE-Verbindungen. Tipp: Controller per USB verbinden oder „Zweiter Laptop“ nutzen.": "Nota: Muchos adaptadores Bluetooth admiten como máximo 6-7 conexiones BLE simultáneas. Consejo: conecta el mando por USB o usa «Segundo portátil».",
     "Carrera Hybrid Boxengasse (0x0E / 0x0F)": "Pit lane Carrera Hybrid (0x0E / 0x0F)",
     "Carrera Hybrid Boxengasse": "Pit lane Carrera Hybrid",
     "NPC: Carrera Hybrid Boxengasse nutzen": "NPC: usar pit lane Carrera Hybrid",
@@ -27529,9 +27532,19 @@
       // v1.1.26: eine laufende Fahrtenwiedergabe sendet genau das Aufgenommene (siehe runPlayback).
       const mw = typeof macroWiedergabeWert === 'function' ? macroWiedergabeWert() : null;
       if (mw) { steer = mw.steer; throttle = mw.throttle; }
-      // v1.7.116: abgelehnte Zusagen nicht verschlucken.
-      sendControlValue(steer, throttle).catch(e => log('Senden fehlgeschlagen: ' + (e && e.message || e), 'err'));
-      spielerZweiSenden();
+      // v2.0.47: Waehrend in der Garage ein weiteres Auto per BLE verbunden wird und alle Autos ruhen,
+      // Leerlauf-Pakete kurz auf ~4 Hz drosseln, damit der Bluetooth-Adapter Luft fuer gatt.connect() hat.
+      const bleVerbindet = typeof garVerbindetGerade !== 'undefined' && garVerbindetGerade.size > 0;
+      const imLeerlauf = bleVerbindet && Math.abs(steer) < 0.01 && Math.abs(throttle) < 0.01
+        && typeof raceState !== 'undefined' && raceState !== 'racing' && raceState !== 'countdown' && raceState !== 'finishing'
+        && (typeof garage === 'undefined' || !garage.some((c) => c && c.ghost && c.ghost.running));
+      const jetztFunk = performance.now();
+      if (!imLeerlauf || jetztFunk - (controlHeartbeatInnen.leerAt || 0) >= 250) {
+        if (imLeerlauf) controlHeartbeatInnen.leerAt = jetztFunk;
+        // v1.7.116: abgelehnte Zusagen nicht verschlucken.
+        sendControlValue(steer, throttle).catch(e => log('Senden fehlgeschlagen: ' + (e && e.message || e), 'err'));
+        spielerZweiSenden();
+      }
     } finally {
       // v0.9.57: die Ghost-Takte aus demselben Herzschlag, NACH dem Spielerpaket.
       if (typeof ghostHerzschlag === 'function') ghostHerzschlag();
@@ -47387,16 +47400,76 @@
   // car: genau EIN Auto speist das Lernen. Mit zwei Autos liefen deren Kachelzaehler in
   // dasselbe Objekt, mischten sich und das gelernte Layout waere Unsinn gewesen - eine
   // Kachelfolge aus zwei Fahrzeugen ist keine Runde.
-  const learn = { car: null, seq: [], votes: {}, lastCount: null, started: false, laps: 0 };
+  const learn = { car: null, seq: [], votes: {}, lastCount: null, started: false, laps: 0, boxPaarOffen: false };
 
   function learnReset() {
     learn.car = null;
     learn.seq = []; learn.votes = {}; learn.lastCount = null;
-    learn.started = false; learn.laps = 0;
+    learn.started = false; learn.laps = 0; learn.boxPaarOffen = false;
     // Der Vorlauf und der Sperrzustand gehoeren mit zurueckgesetzt: bleiben sie stehen,
     // meldet der naechste Lauf keinen Fortschritt mehr, und eine haengende Sperrflanke
     // wuerde ihn an der falschen Kachel ankern.
     learn.vorlauf = 0; learn.sperreVor = false; learn.sperreFlanke = false;
+  }
+
+  // v2.0.47: Carrera Hybrid Boxengasse (0x0e Einfahrt + 0x0f Bucht) ist 86 cm lang (= 2 Geraden = 1 TILE_TYPE.PIT),
+  // erzeugt beim Ueberfahren aber ZWEI Kachelzaehler-Uebergaenge (je 43 cm fuer 1. und 2. Haelfte).
+  // Ohne Paarbildung schieben garageScanTick/learnTick ZWEI TILE_TYPE.PIT (172 cm) hinein -> ~86 cm Luecke!
+  // Zwei direkt aufeinanderfolgende Carrera-Box-Codes werden daher zu EINEM TILE_TYPE.PIT zusammengefasst;
+  // vier hintereinander (zwei physische Boxengassen aneinander) ergeben sauber wieder zwei TILE_TYPE.PIT.
+  function scanKachelAnhaengen(seq, rawCode, zustand) {
+    const typ = codeZuTyp(rawCode);
+    if (isCarreraBoxCode(rawCode)) {
+      if (zustand && zustand.boxPaarOffen && seq.length > 0 && seq[seq.length - 1].type === TILE_TYPE.PIT) {
+        seq[seq.length - 1]._boxHalbe = 2;
+        zustand.boxPaarOffen = false;
+        return;
+      }
+      seq.push({ type: TILE_TYPE.PIT, _boxHalbe: 1 });
+      if (zustand) zustand.boxPaarOffen = true;
+      return;
+    }
+    if (zustand) zustand.boxPaarOffen = false;
+    seq.push({ type: typ });
+  }
+  function scanSeqBereinigt(seq) {
+    return (seq || []).map((t) => ({ type: t.type }));
+  }
+  // Rueckfall fuer Randfaelle an der 86-cm-Boxengasse (nur wenn die unveraenderte Runde NICHT schliesst):
+  //   1) Hauptspur-Vorbeifahrt meldet nur 1x 0x0e/0x0f (_boxHalbe === 1) plus 1x 0x02 (Gerade) fuer die 2. Haelfte
+  //      -> 129 cm statt 86 cm (+43 cm Luecke). Nachbar-Gerade in das PIT aufnehmen, falls die Runde dadurch schliesst.
+  //   2) 3-Flanken-Uebergang (z. B. 0x0e -> 0x0f -> 0x0e) erzeugt PIT(2) + PIT(1) (+86 cm Luecke)
+  //      -> zu einem PIT zusammenlegen, falls die Runde erst dadurch schliesst.
+  function scanBoxHalbeBereinigen(seq) {
+    const basis = scanSeqBereinigt(seq);
+    const s0 = trackSchluss(trackCenterline(basis));
+    if (s0.closed || !seq || seq.length < 3) return { tiles: basis, schluss: s0, bereinigt: false };
+    let bester = null;
+    const pruefe = (cand) => {
+      if (cand.length < 3) return;
+      const cl = scanSeqBereinigt(cand);
+      const sc = trackSchluss(trackCenterline(cl));
+      if (sc.closed && (!bester || sc.lueckeCm < bester.schluss.lueckeCm)) {
+        bester = { tiles: cl, schluss: sc, bereinigt: true };
+      }
+    };
+    for (let i = 0; i < seq.length; i++) {
+      const t = seq[i];
+      if (!t || t.type !== TILE_TYPE.PIT) continue;
+      if (t._boxHalbe === 1) {
+        if (i + 1 < seq.length && seq[i + 1].type === TILE_TYPE.STRAIGHT) {
+          pruefe(seq.slice(0, i + 1).concat(seq.slice(i + 2)));
+        }
+        if (i > 0 && seq[i - 1].type === TILE_TYPE.STRAIGHT) {
+          pruefe(seq.slice(0, i - 1).concat(seq.slice(i)));
+        }
+      }
+      if (i + 1 < seq.length && seq[i + 1].type === TILE_TYPE.PIT
+          && (t._boxHalbe === 1 || seq[i + 1]._boxHalbe === 1)) {
+        pruefe(seq.slice(0, i + 1).concat(seq.slice(i + 2)));
+      }
+    }
+    return bester || { tiles: basis, schluss: s0, bereinigt: false };
   }
 
   // Die Start/Ziel-Sperre des Autos, Byte 15 Bit 3 - dieselbe, aus der 70-race.js die
@@ -47460,6 +47533,7 @@
       learn.started = true;
       learn.vorlauf = 0;
       learn.seq = [{ type: TILE_TYPE.START }];
+      learn.boxPaarOffen = false;
       return;
     }
     if (anker) {
@@ -47474,19 +47548,18 @@
       //
       // Gemessen: ohne diese Unterscheidung lernte eine Runde aus sechs Teilen nur fuenf.
       // UEBERSETZT und nicht roh: der Scanner schrieb bisher den gemeldeten Code direkt
-      // als Kachelart. Fuer Gerade und Kurven ist das dasselbe, fuer Boxengasse (0x07) und
-      // Engstelle (0x0a auf der Schiene) nicht - die Karte fuehrt dafuer eigene Typen,
+      // als Kachelart. Fuer Gerade und Kurven ist das dasselbe, fuer Boxengasse (0x07/0x0e/0x0f)
+      // und Engstelle (0x0a auf der Schiene) nicht - die Karte fuehrt dafuer eigene Typen,
       // weil 0x0a dort schon Start/Ziel bedeutet.
-      if (sperre && !isStartCode(best)) learn.seq.push({ type: codeZuTyp(best) });
+      if (sperre && !isStartCode(best)) scanKachelAnhaengen(learn.seq, best, learn);
       learn.laps++;
       if (learn.seq.length >= 3) learnCommit();
       learn.seq = [{ type: TILE_TYPE.START }];
+      learn.boxPaarOffen = false;
       return;
     }
-    // v1.2.12: AUCH HIER uebersetzt (gefunden beim Wiki-Schreiben). Nur der Anker oben ging durch
-    // codeZuTyp(); jede andere Kachel landete roh - eine Engstelle der Schiene (0x0a) also als
-    // ZWEITES Start/Ziel in der Karte und eine Boxengasse (0x07) als Typ ohne Buchstaben.
-    learn.seq.push({ type: codeZuTyp(best) });
+    // v1.2.12 / v2.0.47: uebersetzt + Carrera-Boxengassen-Paarbildung (0x0e + 0x0f -> 1x TILE_TYPE.PIT).
+    scanKachelAnhaengen(learn.seq, best, learn);
     // Eine Runde kann nicht beliebig lang sein. Laeuft es davon, ist die Start/Ziel-Kachel
     // nicht erkannt worden, und weiterzuzaehlen wuerde nur Unsinn ansammeln.
     if (learn.seq.length > 60) {
@@ -47498,7 +47571,7 @@
   }
 
   function learnCommit() {
-    const got = learn.seq.slice();
+    const got = scanBoxHalbeBereinigen(learn.seq).tiles;
     const had = currentTrackTiles.length;
     // Nur uebernehmen, wenn noch keine richtige Strecke da ist. Eine von Hand gebaute oder
     // gescannte Strecke ueberschreibt man nicht ungefragt.
@@ -47567,6 +47640,8 @@
     garageScan.aktiv = true;
     garageScan.car = car;
     garageScan.seq = [];
+    garageScan.roh = [];
+    garageScan.boxPaarOffen = false;
     garageScan.started = false;
     garageScan.sperreVor = false;
     garageScan.sperreFlanke = false;
@@ -47617,34 +47692,41 @@
       if (!anker) return;
       garageScan.started = true;
       garageScan.seq = [{ type: TILE_TYPE.START }];
+      garageScan.roh = [best];
+      garageScan.boxPaarOffen = false;
       garageScanStatus('Scan läuft: 1 Teil (Auto fährt automatisch) …');
       return;
     }
     if (anker) {
-      if (sperre && !isStartCode(best)) garageScan.seq.push({ type: codeZuTyp(best) });
+      if (sperre && !isStartCode(best)) {
+        scanKachelAnhaengen(garageScan.seq, best, garageScan);
+        if (garageScan.roh) garageScan.roh.push(best);
+      }
       // ---- DIE SCHLUSSPRUEFUNG, und genau das ist die Bestellung -------------------
-      const schluss = trackSchluss(trackCenterline(garageScan.seq));
-      if (schluss.closed && garageScan.seq.length >= 3) {
-        currentTrackTiles = garageScan.seq;
+      const geprueft = scanBoxHalbeBereinigen(garageScan.seq);
+      const schluss = geprueft.schluss;
+      if (schluss.closed && geprueft.tiles.length >= 3) {
+        currentTrackTiles = geprueft.tiles;
         refreshTrackPreview();
         const wie = 'Lücke ' + schluss.lueckeCm.toFixed(1) + ' cm, Winkel '
           + schluss.winkel.toFixed(1) + '°';
         const gescannt = garageScan.car;
-        garageScanAbbrechen('Fertig: ' + garageScan.seq.length + ' Teile, Rundkurs '
+        garageScanAbbrechen('Fertig: ' + geprueft.tiles.length + ' Teile, Rundkurs '
           + 'geschlossen (' + wie + ').');
         if (typeof scanAnhalten === 'function') scanAnhalten(gescannt);
-        showHudToast('STRECKE GESCANNT: ' + garageScan.seq.length + ' TEILE');
-        log('Garagenscan fertig: ' + garageScan.seq.length + ' Teile, geschlossen (' + wie
+        showHudToast('STRECKE GESCANNT: ' + geprueft.tiles.length + ' TEILE');
+        log('Garagenscan fertig: ' + geprueft.tiles.length + ' Teile, geschlossen (' + wie
             + ') nach ' + garageScan.versuch + ' Versuch(en).', 'info');
         return;
       }
       // NICHT GESCHLOSSEN: noch eine Runde messen, wie bestellt - statt aufzugeben.
+      const rohHex = (garageScan.roh || []).map((c) => '0x' + c.toString(16).padStart(2, '0')).join(' ');
       garageScan.versuch++;
       if (garageScan.versuch > GARAGE_SCAN_VERSUCHE_MAX) {
         garageScanAbbrechen('Abgebrochen: nach ' + GARAGE_SCAN_VERSUCHE_MAX + ' Versuchen '
-          + 'schliesst die gemessene Runde nicht (zuletzt ' + garageScan.seq.length
+          + 'schliesst die gemessene Runde nicht (zuletzt ' + geprueft.tiles.length
           + ' Teile, Lücke ' + schluss.lueckeCm.toFixed(1) + ' cm). Bitte von Hand prüfen.');
-        log('Garagenscan aufgegeben nach ' + GARAGE_SCAN_VERSUCHE_MAX + ' Versuchen.', 'err');
+        log('Garagenscan aufgegeben nach ' + GARAGE_SCAN_VERSUCHE_MAX + ' Versuchen. Codes: ' + rohHex, 'err');
         return;
       }
       garageScanStatus('Runde ' + (garageScan.versuch - 1) + ' schliesst nicht (Lücke '
@@ -47652,11 +47734,14 @@
         + '°) – miss noch eine Runde …');
       log('Garagenscan: Runde schliesst nicht (Lücke ' + schluss.lueckeCm.toFixed(1)
           + ' cm, Winkel ' + schluss.winkel.toFixed(1) + '°), Versuch ' + garageScan.versuch
-          + ' von ' + GARAGE_SCAN_VERSUCHE_MAX + ' …', 'info');
+          + ' von ' + GARAGE_SCAN_VERSUCHE_MAX + ' … Codes: ' + rohHex, 'info');
       garageScan.seq = [{ type: TILE_TYPE.START }];
+      garageScan.roh = [best];
+      garageScan.boxPaarOffen = false;
       return;
     }
-    garageScan.seq.push({ type: codeZuTyp(best) });
+    scanKachelAnhaengen(garageScan.seq, best, garageScan);
+    if (garageScan.roh) garageScan.roh.push(best);
     if (garageScan.seq.length > 60) {
       garageScanAbbrechen('Abgebrochen: 60 Teile ohne zweite Start/Ziel-Überfahrt.');
       log('Garagenscan verworfen: 60 Teile ohne zweite Start/Ziel-Ueberfahrt.', 'err');
@@ -90341,20 +90426,9 @@
       }
       dashBoxCode = code;
       dashBoxZaehler = counter;
-      // Automatische Ausloesung beim Einfahren in die Carrera Hybrid Boxengasse (insb. im Mitlenken-Modus).
-      if (pitLaneEnabled && pitTriggerWirksam() === 'boxengasse' && pitState === 'off' && now >= pitRearmBlockedUntil) {
-        pitBoxAutoAusgeloest = true;
-        setPitState('limited');
-        if (mitlenkenAktiv()) {
-          const maxKmh = physEngine.config.topSpeedKmh * PIT_SPEED_FACTOR;
-          if (Math.abs(physEngine.state.speedKmh) > maxKmh) {
-            physEngine.state.speedKmh = Math.sign(physEngine.state.speedKmh || 1) * maxKmh;
-          }
-          showHudToast(t('Boxengasse erkannt – Service startet beim Halt'));
-        } else {
-          showHudToast('Boxengasse, Tempolimit');
-        }
-      }
+      // v2.0.47: Kein automatischer Pit Limiter mehr beim Befahren der Boxengasse (0x0e / 0x0f).
+      // Tempolimit wird nur noch manuell per Boxenstopp-Knopf aktiviert; im Mitlenken-Modus startet
+      // pitLaneTick() den Service erst beim echten Firmware-Halt in der Boxengasse.
       return;
     }
     // Nicht-Box-Code bestaetigt (z. B. 0x02 Gerade nach Verlassen der Boxengasse).
@@ -90362,27 +90436,22 @@
     if (code === TILE_OFFTRACK && dashInBox && !istAbseits()) return;
     if (dashInBox) {
       const warMitlenken = mitlenkenAktiv();
-      const warAuto = pitBoxAutoAusgeloest;
-      const warInBox = pitState !== 'off' && pitTriggerWirksam() === 'boxengasse';
+      const warServicing = pitState === 'servicing' && pitTriggerWirksam() === 'boxengasse';
       dashInBox = false;
       dashBoxCode = 0;
       dashBoxSeit = 0;
       dashBoxCodeSeit = 0;
       dashBoxZaehler = null;
       pitBoxAutoAusgeloest = false;
-      if (warMitlenken && (warInBox || pitLaneEnabled)) {
-        // Firmware beschleunigt nach der Boxengasse z.T. zu stark: sanfte Ausfahrrampe aktivieren.
+      if (warMitlenken && warServicing) {
+        // Firmware beschleunigt nach einem Boxenstopp z.T. zu stark: sanfte Ausfahrrampe nur nach echtem Service.
         pitBoxExitStarten(now);
         log('Carrera Hybrid Boxengasse verlassen (Mitlenken): Ausfahrrampe '
             + (PIT_BOX_EXIT_RAMPE_MS / 1000).toFixed(1) + ' s gegen Firmware-Schub aktiv.', 'info');
       }
-      if (pitTriggerWirksam() === 'boxengasse') {
-        if (pitState === 'servicing') {
-          setPitState('off');
-          showHudToast('Boxengasse verlassen');
-        } else if (pitState === 'limited' && warAuto) {
-          setPitState('off');
-        }
+      if (warServicing) {
+        setPitState('off');
+        showHudToast('Boxengasse verlassen');
       }
     }
   }
@@ -90679,12 +90748,22 @@
       return;
     }
 
-    // v2.0.43: Im Mitlenken-Modus in der Carrera Hybrid Boxengasse (0x0e / 0x0f) automatisch ausloesen,
-    // auch wenn das Auto beim Start bereits in der Box stand oder die Sperre gerade abgelaufen ist.
-    if (pitState === 'off' && pitLaneEnabled && trig === 'boxengasse' && dashInBox
-        && mitlenkenAktiv() && now >= pitRearmBlockedUntil) {
+    // Im Mitlenken-Modus haelt die Carrera-Hybrid-Firmware das Auto selbst in der Boxengasse (0x0f, bzw. laenger auf 0x0e)
+    // an, auch wenn der Fahrer noch leicht am Gas steht: stabiler Code ohne Kachelzaehler-Wechsel zaehlt dann als Halt.
+    const boxStehtMs = dashInBox && dashBoxCodeSeit ? (now - dashBoxCodeSeit) : 0;
+    const boxFirmwareHalt = trig === 'boxengasse' && dashInBox && mitlenkenAktiv()
+      && ((dashBoxCode === CODE_BOX_BUCHT && boxStehtMs >= PIT_BOX_STAND_MS)
+          || (typeof isBoxCode === 'function' && isBoxCode(dashBoxCode) && boxStehtMs >= PIT_BOX_EIN_STAND_MS));
+
+    // v2.0.47: Kein automatischer Pit Limiter beim Befahren der Boxengasse. Im Mitlenken-Modus wird der
+    // Service erst dann automatisch gestartet, wenn die Firmware das Auto in der Boxengasse angehalten hat.
+    if (pitState === 'off' && pitLaneEnabled && trig === 'boxengasse' && boxFirmwareHalt
+        && now >= pitRearmBlockedUntil) {
       pitBoxAutoAusgeloest = true;
-      setPitState('limited');
+      physEngine.state.speedKmh = 0;
+      if (typeof physEngine.state.virtualSpeed === 'number') physEngine.state.virtualSpeed = 0;
+      setPitState('servicing');
+      return;
     }
 
     if (pitState === 'off') return;
@@ -90694,12 +90773,6 @@
     // Bremse halten gilt als Stehen (aus PR 4 von gnen54): throttleY ist Gas minus Bremse, also negativ.
     // Mit |throttleY| < 0.1 bekam nie den Service, wer in der Box auf der Bremse stand ("Tanken startet nicht").
     const stopped = Math.abs(physEngine.state.speedKmh) < PIT_STANDSTILL_KMH && throttleY < 0.1;
-    // Im Mitlenken-Modus haelt die Carrera-Hybrid-Firmware das Auto selbst in der Boxengasse (0x0f, bzw. laenger auf 0x0e)
-    // an, auch wenn der Fahrer noch leicht am Gas steht: stabiler Code ohne Kachelzaehler-Wechsel zaehlt dann als Halt.
-    const boxStehtMs = dashInBox && dashBoxCodeSeit ? (now - dashBoxCodeSeit) : 0;
-    const boxFirmwareHalt = trig === 'boxengasse' && dashInBox && mitlenkenAktiv()
-      && ((dashBoxCode === CODE_BOX_BUCHT && boxStehtMs >= PIT_BOX_STAND_MS)
-          || (typeof isBoxCode === 'function' && isBoxCode(dashBoxCode) && boxStehtMs >= PIT_BOX_EIN_STAND_MS));
     const effektivSteht = stopped || boxFirmwareHalt;
     // Im Modus "Neben der Strecke" gehoert zum Anfangen mehr als Stillstand: das Auto muss
     // auch neben der Bahn stehen. Im Modus "Carrera Hybrid Boxengasse" (oder sobald eine Boxengasse
@@ -111320,8 +111393,7 @@
   function padLoopTick() {
     padLoopPending = false;
     if (!padLoopRunning) return;
-    pollGamepad();
-    schedulePadTick();
+    try { pollGamepad(); } finally { schedulePadTick(); }
   }
 
   window.addEventListener('gamepadconnected', (e) => {
@@ -112056,11 +112128,26 @@
   // (97-sessions.js schreibt car.role mit), und ein umbenannter Rollenname wuerde jede
   // gespeicherte Garage einer aelteren Fassung ungueltig machen. Also: englisch wie die
   // drei anderen, und ab jetzt fest.
+  // v2.0.47: Merkt, ob der Mehrspieler-Modus nur automatisch beim Durchblaettern der
+  // Rollen ueber "Spieler 2..4" eingeschaltet wurde (nicht manuell in Optionen -> 2 Spieler).
+  // Sobald kein Auto mehr Spieler 2..4 traegt, schaltet der Modus automatisch wieder aus,
+  // damit weder padNativ noch die aktive Pad-Auswahl nach einem Autowechsel verstellt bleiben.
+  let zweiSpielerAutoAn = false;
   function setCarRole(car, role) {
+    const warPlayerCar = playerCar;
     if (role === 'player') {
       // Exactly one player. Anything that was the player falls back to no role rather than
       // silently becoming a ghost.
-      garage.forEach(c => { if (c !== car && c.role === 'player') c.role = 'none'; });
+      garage.forEach(c => {
+        if (c !== car && c.role === 'player') {
+          c.role = 'none';
+          c.ghost = null;
+          c.modeBytes = null;
+          c.railLight = null;
+          if (c.rx) writeToCar(c, 0, 0, trackModeBit() | LIGHT_HEAD);
+          carRolleMerken(c);
+        }
+      });
       playerCar = car;
     } else if (playerCar === car) {
       playerCar = null;
@@ -112088,6 +112175,7 @@
     // Kaestchen in den Optionen geht mit (siehe zweiSpielerSetzen in 50-drive.js).
     const zNeu = zusatzPlatzVonRolle(role);
     if (zNeu && !zweiSpieler) {
+      zweiSpielerAutoAn = true;
       if (typeof zweiSpielerSetzen === 'function') zweiSpielerSetzen(true);
       showHudToast(t('MEHRSPIELER-MODUS AN'));
       log('Mehrspieler-Modus eingeschaltet, weil eine Rolle "Spieler ' + zNeu.nr + '" vergeben wurde.',
@@ -112120,6 +112208,27 @@
       car.modeBytes = null;
       car.railLight = null;
       car.parked = null;
+    }
+    // v2.0.47: Wurde Mehrspieler nur beim Durchschalten ueber Spieler 2..4 eingeschaltet und
+    // traegt jetzt kein Auto mehr eine Zusatzspieler-Rolle, wieder sauber abschalten.
+    if (zweiSpieler && zweiSpielerAutoAn && !zusatzPlaetze().some((z) => z.car)) {
+      zweiSpielerAutoAn = false;
+      if (typeof zweiSpielerSetzen === 'function') zweiSpielerSetzen(false);
+    }
+    // v2.0.47: Beim Wechsel des gesteuerten Autos (Spieler 1) Boxen-Sensorstatus und haengende
+    // Pad-Sperren sauber zuruecksetzen sowie Pad-Pollschleife und Motorton absichern.
+    if (playerCar !== warPlayerCar) {
+      if (typeof dashBoxZuruecksetzen === 'function') dashBoxZuruecksetzen();
+      if (typeof rennPauseAktiv === 'function' && !rennPauseAktiv() && typeof rennPause !== 'undefined') {
+        rennPause.gasWarten[1] = false;
+        rennPause.inputWarten.delete(SRC.PAD);
+        rennPause.steerWarten.delete(SRC.PAD);
+      }
+      if (typeof releaseInput === 'function') releaseInput(SRC.PAD);
+      if (!padLoopRunning && navigator.getGamepads && Array.from(navigator.getGamepads()).some(Boolean)) {
+        startPadLoop();
+      }
+      if (typeof echtTonAnwenden === 'function') { try { echtTonAnwenden(); } catch (e) { /* egal */ } }
     }
     // v1.0.25: ein geparktes Safety Car steht dunkel.
     if (role === 'safetycar' && typeof safetyCarLichtAus === 'function') safetyCarLichtAus(car);
@@ -113012,7 +113121,14 @@
   const VERB_SCHRITT_NAME = { connect: 'Verbindung', Dienste: 'Dienste', Abo: 'Abo der Meldungen' };
   function verbGrund(schritt, err) {
     const n = VERB_SCHRITT_NAME[schritt];
-    return (n ? t(n) + ': ' : '') + verbFehlerText(err);
+    const msg = verbFehlerText(err);
+    let text = (n ? t(n) + ': ' : '') + msg;
+    // v2.0.47: Viele Windows-/Intel-Bluetooth-Adapter (z. B. AX200) begrenzen auf 6-7 gleichzeitige BLE-Verbindungen.
+    const echteAutos = garage.filter((c) => c && !c.sim).length;
+    if (schritt === 'connect' && echteAutos >= 6 && /Connection attempt failed|timeout|Zeitüberschreitung/i.test(msg)) {
+      text += ' (' + t('Hinweis: Viele Bluetooth-Adapter erlauben höchstens 6-7 gleichzeitige BLE-Verbindungen. Tipp: Controller per USB verbinden oder „Zweiter Laptop“ nutzen.') + ')';
+    }
+    return text;
   }
   function verbLageText() {
     if (verbLage.art === 'fehler') {
@@ -123829,6 +123945,13 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     const roh = list.filter(p => p.mapping !== 'standard');
     return gemappt.concat(roh);
   }
+  function padsAktivBest(sortiert) {
+    const gemappt = sortiert.filter(p => p.mapping === 'standard');
+    const pool = gemappt.length ? gemappt : sortiert;
+    let best = pool[0] || null;
+    pool.forEach((p) => { if (best && (p.timestamp || 0) > (best.timestamp || 0)) best = p; });
+    return best;
+  }
   function padsFuerSpieler() {
     const sortiert = padsSortiert();
     // OHNE ZWEI-SPIELER-MODUS (v0.8.41): das zuletzt benutzte Pad faehrt und bedient die Menues,
@@ -123837,11 +123960,15 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     // pollGamepad kehrte vor allen Menues zurueck; und das "erste" Pad der Browserliste kippt,
     // wenn ein Bluetooth-Pad kurz schlaeft.
     if (typeof zweiSpieler === 'undefined' || !zweiSpieler) {
-      const gemappt = sortiert.filter(p => p.mapping === 'standard');
-      const pool = gemappt.length ? gemappt : sortiert;
-      let best = pool[0] || null;
-      pool.forEach((p) => { if (best && (p.timestamp || 0) > (best.timestamp || 0)) best = p; });
-      return { p1: best, p2: null, p3: null, p4: null };
+      return { p1: padsAktivBest(sortiert), p2: null, p3: null, p4: null };
+    }
+    // v2.0.47: Solange kein Zusatzspieler-Auto (Spieler 2..4) und kein virtueller Splitscreen aktiv ist,
+    // bleibt das zuletzt bewegte Standard-Pad Spieler 1 (bei gleichen Zeitstempeln unveraendert sortiert[0..3]).
+    const echtMehr = zusatzAktiv().length > 0 || (typeof VF !== 'undefined' && VF && VF.p2);
+    if (!echtMehr) {
+      const best = padsAktivBest(sortiert);
+      const rest = best ? sortiert.filter((p) => p !== best) : [];
+      return { p1: best, p2: rest[0] || null, p3: rest[1] || null, p4: rest[2] || null };
     }
     const a = sortiert[0] || null;
     const b = sortiert.length > 1 ? sortiert[1] : null;
@@ -123893,6 +124020,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
 
   if ($('opt-zwei-an')) {
     $('opt-zwei-an').addEventListener('change', (e) => {
+      zweiSpielerAutoAn = false;
       zweiSpielerSetzen(e.target.checked);
       zweiSpielerKachelZeichnen();
     });
@@ -124040,13 +124168,16 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   function padNativ(pad) {
     padNativLage.an = false;
     const o = window.OmegaPad;
+    const mehrPad = typeof zweiSpieler !== 'undefined' && zweiSpieler
+      && (zusatzAktiv().length > 0 || (typeof VF !== 'undefined' && VF && VF.p2))
+      && padsSortiert().length > 1;
     // DIAGNOSE (temporaer, Latenz): ein paar Mal ausgeben, warum der Direktweg nicht greift.
     if (window.MT_DIAG && window.MT_DIAG.padLog < 3) {
       let dw = null, grund;
       if (!pad) grund = 'kein Web-Pad';
       else if (!o || typeof o.lesen !== 'function') grund = 'kein OmegaPad/lesen';
       else if (pad.mapping !== 'standard') grund = 'mapping=' + pad.mapping;
-      else if (typeof zweiSpieler !== 'undefined' && zweiSpieler) grund = 'zweiSpieler-Modus';
+      else if (mehrPad) grund = 'zweiSpieler-Modus (mehrere Pads)';
       else {
         try { dw = String(o.lesen()).split(',').map(Number); } catch (e) { dw = null; }
         if (!dw || dw.length < 8) grund = 'lesen() leer';
@@ -124058,7 +124189,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       log('[Pad-Diagnose] Direktweg aus: ' + grund + (dw ? ' · geraete=' + dw[7] + ' · ereignisse=' + dw[8] : ''), 'warn');
     }
     if (!pad || !o || typeof o.lesen !== 'function' || pad.mapping !== 'standard') return pad;
-    if (typeof zweiSpieler !== 'undefined' && zweiSpieler) return pad;
+    if (mehrPad) return pad;
     let w;
     try { w = String(o.lesen()).split(',').map(Number); } catch (e) { return pad; }
     padNativLage.letzte = w;
@@ -124117,8 +124248,14 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     }
     // Spieler 2 zuerst, und ohne Bedingung auf `pad`: sein Eingang muss auch dann auf null
     // gehen, wenn Spieler 1 gar kein Pad hat (der Rumpf darunter kehrt dann frueh zurueck).
+    // v2.0.47: Ist kein Spieler-1-Auto vergeben, aber genau ein Zusatzspieler-Auto (z. B. Spieler 2
+    // nach Rollenwechsel) und nur 1 Controller verbunden, faehrt dieser im Cockpit ueber p1 mit.
+    const aktivZ = zweiSpieler ? zusatzAktiv() : [];
+    const alleinZ = (!playerCar && aktivZ.length === 1 && spieler.p1 && !spieler['p' + aktivZ[0].nr]
+      && !(typeof VF !== 'undefined' && VF && VF.aktiv)
+      && !(typeof konsoleMenue === 'function' && konsoleMenue())) ? aktivZ[0] : null;
     for (const z of zusatzPlaetze()) {
-      if (zweiSpieler) pollPadZusatz(spieler['p' + z.nr] || null, z);
+      if (zweiSpieler) pollPadZusatz(spieler['p' + z.nr] || (z === alleinZ ? spieler.p1 : null), z);
       else {
         z.steer = 0; z.throttle = 0;
         if (typeof gasBremseRueckwaertsPruefen === 'function') gasBremseRueckwaertsPruefen(0, 0, z);
@@ -128505,6 +128642,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         Object.keys(bindings2).forEach((k) => delete bindings2[k]);
         Object.keys(merkB2).forEach((k) => { bindings2[k] = merkB2[k]; });
         speicherZurueck();
+        if (typeof renderBindTable === 'function') renderBindTable();
       }
     },
     // ---- Die Zustandsansagen, ohne Stimme und ohne Rennen -------------------------
@@ -189903,19 +190041,43 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (pitState !== 'servicing') f.push('Service startete in Boxengasse 0x0f nicht (' + pitState + ')');
       mass.push('Ortsbindung ok');
 
-      // 4. Mitlenken-Modus ('quer'): Auto-Trigger auf 0x0e->0x0f trotz Gas + Haltesperre + Ausfahrrampe gegen Firmware-Schub
+      // 4. v2.0.47: Kein automatischer Pit Limiter beim Befahren der Boxengasse (weder normal noch Mitlenken).
+      //    Durchfahrt 0x0e->0x0f->0x02 aktiviert weder limited noch Ausfahrrampe; erst echter Firmware-Halt im
+      //    Mitlenken-Modus startet Service direkt + Haltesperre + Ausfahrrampe beim Verlassen.
+      setPitState('off'); dashBoxZuruecksetzen(); pitRearmBlockedUntil = 0;
+      fahrhilfeModus = 'aus';
+      physEngine.state.speedKmh = physEngine.config.topSpeedKmh * 0.9;
+      throttleY = 0.65; fuel = 60; damage = 0;
+      dashBoxCodePruefen(0x0e, 20); dashBoxCodePruefen(0x0e, 20);
+      pitLaneTick();
+      if (pitState !== 'off') f.push('Normal: 0x0e aktivierte Pit Limiter automatisch (' + pitState + ')');
+      dashBoxCodePruefen(0x0f, 21); dashBoxCodePruefen(0x0f, 21);
+      pitLaneTick();
+      if (pitState !== 'off') f.push('Normal: 0x0f aktivierte Pit Limiter automatisch (' + pitState + ')');
+      dashBoxCodePruefen(0x02, 22); dashBoxCodePruefen(0x02, 22);
+      if (limitBoxExit !== 1) f.push('Normal: Durchfahrt loeste Ausfahrrampe aus');
+
       setPitState('off'); dashBoxZuruecksetzen(); pitRearmBlockedUntil = 0;
       fahrhilfeModus = 'quer';
       physEngine.state.speedKmh = physEngine.config.topSpeedKmh * 0.9;
       throttleY = 0.65; fuel = 60; damage = 0;
       dashBoxCodePruefen(0x0e, 26); dashBoxCodePruefen(0x0e, 26);
-      if (pitState !== 'limited') f.push('Mitlenken: 0x0e loest limited nicht automatisch aus (' + pitState + ')');
-      if (physEngine.state.speedKmh > physEngine.config.topSpeedKmh * PIT_SPEED_FACTOR + 0.05) {
-        f.push('Mitlenken: Tempo bei 0x0e nicht auf Boxenlimit gedrosselt');
+      pitLaneTick();
+      if (pitState !== 'off') f.push('Mitlenken: 0x0e aktivierte Pit Limiter automatisch (' + pitState + ')');
+      if (physEngine.state.speedKmh < physEngine.config.topSpeedKmh * 0.85) {
+        f.push('Mitlenken: Tempo bei 0x0e trotz aus-Limiter gedrosselt');
       }
-      uhr += 750;
-      dashBoxCodePruefen(0x0f, 27); dashBoxCodePruefen(0x0f, 27);
-      uhr += 420;
+      // Durchfahrt ohne Halt darf keine Ausfahrrampe ausloesen
+      dashBoxCodePruefen(0x02, 27); dashBoxCodePruefen(0x02, 27);
+      if (limitBoxExit !== 1 || pitBoxExitThrottleDeckel(uhr) !== 1) f.push('Mitlenken: Vorbeifahrt loeste Ausfahrrampe aus');
+      // Jetzt echte Einfahrt mit Firmware-Halt auf 0x0f -> Service startet direkt ohne vorherigen Auto-Limiter
+      uhr += 200;
+      dashBoxCodePruefen(0x0e, 28); dashBoxCodePruefen(0x0e, 28);
+      uhr += 400;
+      dashBoxCodePruefen(0x0f, 29); dashBoxCodePruefen(0x0f, 29);
+      pitLaneTick();
+      if (pitState !== 'off') f.push('Mitlenken: 0x0f loeste vor Halt schon aus (' + pitState + ')');
+      uhr += PIT_BOX_STAND_MS + 40;
       pitLaneTick();
       if (pitState !== 'servicing') f.push('Mitlenken: 0x0f Halt triggert Service nicht automatisch (' + pitState + ')');
       if (!pitThrottleLock) f.push('Mitlenken: pitThrottleLock waehrend Service nicht aktiv');
@@ -189923,7 +190085,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       pitFertig(); refreshPitThrottleLock();
       if (pitThrottleLock) f.push('Mitlenken: pitThrottleLock nach pitFertig noch aktiv');
       uhr += 100;
-      dashBoxCodePruefen(0x02, 28); dashBoxCodePruefen(0x02, 28);
+      dashBoxCodePruefen(0x02, 30); dashBoxCodePruefen(0x02, 30);
       if (pitState !== 'off') f.push('Mitlenken: Verlassen 0x02 beendet Service nicht (' + pitState + ')');
       const dStart = pitBoxExitThrottleDeckel(uhr);
       if (!(dStart < 0.5 && limitBoxExit < 0.5)) f.push('Ausfahrrampe nicht aktiv (' + dStart.toFixed(2) + '/' + limitBoxExit.toFixed(2) + ')');
@@ -189932,7 +190094,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (!(dMid > dStart + 0.2 && dMid < 0.9)) f.push('Ausfahrrampe steigt nicht stetig (' + dMid.toFixed(2) + ')');
       uhr += PIT_BOX_EXIT_RAMPE_MS; pitLaneTick();
       if (pitBoxExitThrottleDeckel(uhr) !== 1 || limitBoxExit !== 1) f.push('Ausfahrrampe loest sich nicht wieder');
-      mass.push('Mitlenken Auto-Pit + Rampe ' + dStart.toFixed(2) + '->' + dMid.toFixed(2) + '->1.00');
+      mass.push('kein Auto-Limiter, Mitlenken Halt->Service + Rampe ' + dStart.toFixed(2) + '->' + dMid.toFixed(2) + '->1.00');
     } finally {
       Date.now = merk.now;
       dashBoxZuruecksetzen(); setPitState('off');
@@ -190332,6 +190494,178 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       VF.ampel = merkAmpel; VF.npcs = merkNpcs;
       vfNpcStartHeulReset();
       ghostStartHeulenStoppen();
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  // v2.0.47: Streckenscan & Streckenlernen mit Carrera Hybrid Boxengasse (0x0e + 0x0f -> 1x TILE_TYPE.PIT statt 2x = 86 cm Luecke)
+  stAdd('Streckenscan v2.0.47: Boxengasse (0x0e + 0x0f) schliesst ohne 86-cm-Luecke (Paarbildung, Hauptspur-Fallback, 2x Box)', () => {
+    const f = [], mass = [];
+    const merkTiles = currentTrackTiles, merkMode = trackMode;
+    const merkScan = Object.assign({}, garageScan);
+    const merkLearn = Object.assign({}, learn, { seq: (learn.seq || []).slice() });
+    const merkLearnAn = ghostCfg.learn;
+    const paket = (cnt, code, sperre) => {
+      const b = new Uint8Array(19);
+      b[0] = 0xaf; b[11] = cnt & 0xff; b[12] = code; b[15] = sperre ? 0x08 : 0;
+      return b;
+    };
+    const scanneRunde = (codes) => {
+      garageScan.aktiv = true; garageScan.car = null; garageScan.seq = []; garageScan.roh = [];
+      garageScan.boxPaarOffen = false; garageScan.started = false; garageScan.sperreVor = false;
+      garageScan.sperreFlanke = false; garageScan.versuch = 1; garageScan.lastCount = null; garageScan.votes = {};
+      currentTrackTiles = [{ type: TILE_TYPE.START }];
+      let cnt = 1;
+      // Vorlauf + 1 volle Runde + schliessender Start-Anker
+      const alle = [0x02].concat(codes).concat([0x01, 0x02]);
+      for (const c of alle) {
+        for (let k = 0; k < 3; k++) garageScanTick(paket(cnt, c, false));
+        cnt++;
+      }
+      return currentTrackTiles.slice();
+    };
+    try {
+      trackMode = 'on';
+      // 1) Standard-Oval mit 1x Carrera Hybrid Boxengasse (0x0e + 0x0f = 86 cm gegenueber S + G = 86 cm)
+      const r1 = scanneRunde([0x01, 0x04, 0x04, 0x04, 0x0e, 0x0f, 0x04, 0x04, 0x04, 0x02]);
+      const p1 = r1.filter((t) => t.type === TILE_TYPE.PIT).length;
+      const s1 = trackSchluss(trackCenterline(r1));
+      if (p1 !== 1 || !s1.closed || r1.some((t) => t._boxHalbe !== undefined)) {
+        f.push('0x0e+0x0f: pit=' + p1 + ' closed=' + s1.closed + ' gap=' + (s1.lueckeCm || 0).toFixed(1));
+      }
+      // 2) Hauptspur-Vorbeifahrt: 1x 0x0e + 1x 0x02 fuer die zweite 43-cm-Haelfte
+      const r2 = scanneRunde([0x01, 0x04, 0x04, 0x04, 0x0e, 0x02, 0x04, 0x04, 0x04, 0x02]);
+      const p2 = r2.filter((t) => t.type === TILE_TYPE.PIT).length;
+      const s2 = trackSchluss(trackCenterline(r2));
+      if (p2 !== 1 || !s2.closed) {
+        f.push('0x0e+0x02: pit=' + p2 + ' closed=' + s2.closed + ' gap=' + (s2.lueckeCm || 0).toFixed(1));
+      }
+      // 3) 3-Flanken-Uebergang (0x0e -> 0x0f -> 0x0e)
+      const r3 = scanneRunde([0x01, 0x04, 0x04, 0x04, 0x0e, 0x0f, 0x0e, 0x04, 0x04, 0x04, 0x02]);
+      const p3 = r3.filter((t) => t.type === TILE_TYPE.PIT).length;
+      const s3 = trackSchluss(trackCenterline(r3));
+      if (p3 !== 1 || !s3.closed) {
+        f.push('0x0e+0x0f+0x0e: pit=' + p3 + ' closed=' + s3.closed + ' gap=' + (s3.lueckeCm || 0).toFixed(1));
+      }
+      // 4) Zwei echte Boxengassen direkt hintereinander (4 Halbe: 0x0e, 0x0f, 0x0e, 0x0f gegenueber S + 3G)
+      const r4 = scanneRunde([0x01, 0x04, 0x04, 0x04, 0x0e, 0x0f, 0x0e, 0x0f, 0x04, 0x04, 0x04, 0x02, 0x02, 0x02]);
+      const p4 = r4.filter((t) => t.type === TILE_TYPE.PIT).length;
+      const s4 = trackSchluss(trackCenterline(r4));
+      if (p4 !== 2 || !s4.closed) {
+        f.push('2xBox: pit=' + p4 + ' closed=' + s4.closed + ' gap=' + (s4.lueckeCm || 0).toFixed(1));
+      }
+      // 5) learnTick(): 0x0e + 0x0f lernt ebenfalls genau 1x TILE_TYPE.PIT
+      ghostCfg.learn = true; learnReset(); currentTrackTiles = [{ type: TILE_TYPE.START }];
+      let cL = 1;
+      for (const c of [0x02, 0x01, 0x04, 0x04, 0x04, 0x0e, 0x0f, 0x04, 0x04, 0x04, 0x02, 0x01, 0x02]) {
+        for (let k = 0; k < 3; k++) learnTick(paket(cL, c, false));
+        cL++;
+      }
+      const pL = currentTrackTiles.filter((t) => t.type === TILE_TYPE.PIT).length;
+      const sL = trackSchluss(trackCenterline(currentTrackTiles));
+      if (pL !== 1 || !sL.closed || currentTrackTiles.some((t) => t._boxHalbe !== undefined)) {
+        f.push('learnTick: pit=' + pL + ' closed=' + sL.closed);
+      }
+      mass.push('0x0e+0x0f=' + s1.lueckeCm.toFixed(1) + 'cm, 0x0e+0x02=' + s2.lueckeCm.toFixed(1) + 'cm, 3-Flanken=' + s3.lueckeCm.toFixed(1) + 'cm, 2xBox=' + p4 + 'PIT, learn=' + pL + 'PIT');
+    } finally {
+      Object.assign(garageScan, merkScan);
+      Object.assign(learn, merkLearn);
+      ghostCfg.learn = merkLearnAn;
+      trackMode = merkMode;
+      currentTrackTiles = merkTiles;
+      refreshTrackPreview();
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  // v2.0.47: Controller-Fahren nach Wechsel des gesteuerten Autos + BLE-Limit-Hinweis bei >=6 Autos
+  stAdd('Controller v2.0.47: Autowechsel haengt Mehrspieler/padNativ/Pad-Wahl nicht ab, BLE-Hinweis ab 6 Autos', () => {
+    const f = [], mass = [];
+    const merk = {
+      garage: garage.slice(), pc: playerCar, pc2: playerCar2,
+      zwei: zweiSpieler, autoAn: zweiSpielerAutoAn,
+      cb: $('opt-zwei-an') ? $('opt-zwei-an').checked : false,
+      pads: navigator.getGamepads, omegaPad: window.OmegaPad,
+      tab: typeof kAktiverTab === 'function' ? kAktiverTab() : 'fahren',
+      sx: steerX, ty: throttleY,
+    };
+    const mkCar = (id) => ({ device: { id, name: 'HYBRID-' + id }, role: 'none', sim: false, testSenke: [] });
+    const mkPad = (idx, id, ts, steer, gas) => {
+      const btns = Array.from({ length: 16 }, () => ({ pressed: false, touched: false, value: 0 }));
+      if (gas > 0) btns[7] = { pressed: gas > 0.1, touched: true, value: gas };
+      return { id, index: idx, mapping: 'standard', connected: true, timestamp: ts, axes: [steer, 0, 0, 0], buttons: btns };
+    };
+    try {
+      const a = mkCar('SW-A'), b = mkCar('SW-B');
+      garage.length = 0; garage.push(a, b);
+      zweiSpielerSetzen(false);
+      zweiSpielerAutoAn = false;
+      setCarRole(a, 'player');
+      setCarRole(b, 'ghost');
+
+      // 1) Typischer Autowechsel per Controller/Pfeile: A geht von player -> player2 -> ghost, B von ghost -> player2 -> player
+      setCarRole(a, 'player2');
+      if (!zweiSpieler) f.push('player2 schaltete zweiSpieler nicht ein');
+      setCarRole(a, 'ghost');
+      if (zweiSpieler || ($('opt-zwei-an') && $('opt-zwei-an').checked)) {
+        f.push('zweiSpieler blieb nach Weiterblaettern auf ghost haengen');
+      }
+      setCarRole(b, 'player2');
+      setCarRole(b, 'player');
+      if (playerCar !== b || zweiSpieler) {
+        f.push('Autowechsel auf B: playerCar=' + (playerCar && playerCar.device.id) + ', zweiSpieler=' + zweiSpieler);
+      }
+
+      // 2) Zwei Pads vorhanden (altes schlafendes Pad auf Slot 0, aktives auf Slot 1): auch bei manuellem zweiSpieler=true
+      //    bleibt ohne player2-Auto das aktive Pad auf p1 und pollGamepad() faehrt B mit Lenkung & Gas im Cockpit
+      showTab('race');
+      zweiSpieler = true;
+      const altPad = mkPad(0, 'Pad-Schlafend', 100, 0, 0);
+      const aktivPad = mkPad(1, 'Pad-Aktiv', 5000, 0.55, 0.8);
+      navigator.getGamepads = () => [altPad, aktivPad];
+      const sp = padsFuerSpieler();
+      if (!sp.p1 || sp.p1.id !== 'Pad-Aktiv') f.push('aktives Pad nicht p1 nach Autowechsel: ' + (sp.p1 && sp.p1.id));
+      pollGamepad();
+      if (!(steerX > 0.3 && throttleY > 0.5)) {
+        f.push('Controller faehrt neues Auto nicht (steer=' + steerX.toFixed(2) + ', thr=' + throttleY.toFixed(2) + ')');
+      }
+
+      // 3) Android padNativ: bei 1 Controller bleibt Direktweg aktiv, auch wenn zweiSpieler=true
+      navigator.getGamepads = () => [mkPad(0, 'Pad-Einzeln', 6000, 0, 0)];
+      window.OmegaPad = { lesen: () => '0.42,0,0,0,0,0.75,5,1,12,1' };
+      const np = padNativ(padsFuerSpieler().p1);
+      if (!padNativLage.an || Math.abs(np.axes[0] - 0.42) > 0.01 || Math.abs(np.buttons[7].value - 0.75) > 0.01) {
+        f.push('padNativ bei 1 Controller faelschlich deaktiviert');
+      }
+      window.OmegaPad = merk.omegaPad;
+
+      // 4) Ein einzelnes Auto versehentlich auf player2 (kein playerCar) mit 1 Controller im Cockpit -> faehrt trotzdem
+      setCarRole(b, 'player2');
+      showTab('race');
+      navigator.getGamepads = () => [mkPad(0, 'Pad-Einzeln', 7000, -0.5, 0.7)];
+      pollGamepad();
+      if (!(p2Steer < -0.3 && p2Throttle > 0.4)) {
+        f.push('Alleiniges player2-Auto mit 1 Controller im Cockpit faehrt nicht (s=' + p2Steer.toFixed(2) + ', t=' + p2Throttle.toFixed(2) + ')');
+      }
+
+      // 5) BLE-Hinweis ab 6 Autos bei Connection attempt failed
+      garage.length = 0;
+      for (let i = 0; i < 6; i++) garage.push(mkCar('BLE-' + i));
+      const gTxt = verbGrund('connect', new Error('Connection Error: Connection attempt failed.'));
+      if (!/6-7/.test(gTxt)) f.push('BLE-Limit-Hinweis ab 6 Autos fehlt: ' + gTxt);
+      mass.push('Auto-Revert ok, aktives Pad ok, padNativ ok, solo-p2 ok, BLE-Hinweis ok');
+    } finally {
+      navigator.getGamepads = merk.pads;
+      window.OmegaPad = merk.omegaPad;
+      garage.length = 0; merk.garage.forEach((c) => garage.push(c));
+      playerCar = merk.pc; playerCar2 = merk.pc2;
+      zweiSpielerAutoAn = merk.autoAn;
+      zweiSpielerSetzen(merk.zwei);
+      if ($('opt-zwei-an')) $('opt-zwei-an').checked = merk.cb;
+      releaseInput(SRC.PAD);
+      setStick(merk.sx, 0); setThrottleLogical(merk.ty);
+      if (merk.tab) showTab(merk.tab);
+      renderGarage();
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });

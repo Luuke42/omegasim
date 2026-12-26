@@ -53209,19 +53209,43 @@
       if (pitState !== 'servicing') f.push('Service startete in Boxengasse 0x0f nicht (' + pitState + ')');
       mass.push('Ortsbindung ok');
 
-      // 4. Mitlenken-Modus ('quer'): Auto-Trigger auf 0x0e->0x0f trotz Gas + Haltesperre + Ausfahrrampe gegen Firmware-Schub
+      // 4. v2.0.47: Kein automatischer Pit Limiter beim Befahren der Boxengasse (weder normal noch Mitlenken).
+      //    Durchfahrt 0x0e->0x0f->0x02 aktiviert weder limited noch Ausfahrrampe; erst echter Firmware-Halt im
+      //    Mitlenken-Modus startet Service direkt + Haltesperre + Ausfahrrampe beim Verlassen.
+      setPitState('off'); dashBoxZuruecksetzen(); pitRearmBlockedUntil = 0;
+      fahrhilfeModus = 'aus';
+      physEngine.state.speedKmh = physEngine.config.topSpeedKmh * 0.9;
+      throttleY = 0.65; fuel = 60; damage = 0;
+      dashBoxCodePruefen(0x0e, 20); dashBoxCodePruefen(0x0e, 20);
+      pitLaneTick();
+      if (pitState !== 'off') f.push('Normal: 0x0e aktivierte Pit Limiter automatisch (' + pitState + ')');
+      dashBoxCodePruefen(0x0f, 21); dashBoxCodePruefen(0x0f, 21);
+      pitLaneTick();
+      if (pitState !== 'off') f.push('Normal: 0x0f aktivierte Pit Limiter automatisch (' + pitState + ')');
+      dashBoxCodePruefen(0x02, 22); dashBoxCodePruefen(0x02, 22);
+      if (limitBoxExit !== 1) f.push('Normal: Durchfahrt loeste Ausfahrrampe aus');
+
       setPitState('off'); dashBoxZuruecksetzen(); pitRearmBlockedUntil = 0;
       fahrhilfeModus = 'quer';
       physEngine.state.speedKmh = physEngine.config.topSpeedKmh * 0.9;
       throttleY = 0.65; fuel = 60; damage = 0;
       dashBoxCodePruefen(0x0e, 26); dashBoxCodePruefen(0x0e, 26);
-      if (pitState !== 'limited') f.push('Mitlenken: 0x0e loest limited nicht automatisch aus (' + pitState + ')');
-      if (physEngine.state.speedKmh > physEngine.config.topSpeedKmh * PIT_SPEED_FACTOR + 0.05) {
-        f.push('Mitlenken: Tempo bei 0x0e nicht auf Boxenlimit gedrosselt');
+      pitLaneTick();
+      if (pitState !== 'off') f.push('Mitlenken: 0x0e aktivierte Pit Limiter automatisch (' + pitState + ')');
+      if (physEngine.state.speedKmh < physEngine.config.topSpeedKmh * 0.85) {
+        f.push('Mitlenken: Tempo bei 0x0e trotz aus-Limiter gedrosselt');
       }
-      uhr += 750;
-      dashBoxCodePruefen(0x0f, 27); dashBoxCodePruefen(0x0f, 27);
-      uhr += 420;
+      // Durchfahrt ohne Halt darf keine Ausfahrrampe ausloesen
+      dashBoxCodePruefen(0x02, 27); dashBoxCodePruefen(0x02, 27);
+      if (limitBoxExit !== 1 || pitBoxExitThrottleDeckel(uhr) !== 1) f.push('Mitlenken: Vorbeifahrt loeste Ausfahrrampe aus');
+      // Jetzt echte Einfahrt mit Firmware-Halt auf 0x0f -> Service startet direkt ohne vorherigen Auto-Limiter
+      uhr += 200;
+      dashBoxCodePruefen(0x0e, 28); dashBoxCodePruefen(0x0e, 28);
+      uhr += 400;
+      dashBoxCodePruefen(0x0f, 29); dashBoxCodePruefen(0x0f, 29);
+      pitLaneTick();
+      if (pitState !== 'off') f.push('Mitlenken: 0x0f loeste vor Halt schon aus (' + pitState + ')');
+      uhr += PIT_BOX_STAND_MS + 40;
       pitLaneTick();
       if (pitState !== 'servicing') f.push('Mitlenken: 0x0f Halt triggert Service nicht automatisch (' + pitState + ')');
       if (!pitThrottleLock) f.push('Mitlenken: pitThrottleLock waehrend Service nicht aktiv');
@@ -53229,7 +53253,7 @@
       pitFertig(); refreshPitThrottleLock();
       if (pitThrottleLock) f.push('Mitlenken: pitThrottleLock nach pitFertig noch aktiv');
       uhr += 100;
-      dashBoxCodePruefen(0x02, 28); dashBoxCodePruefen(0x02, 28);
+      dashBoxCodePruefen(0x02, 30); dashBoxCodePruefen(0x02, 30);
       if (pitState !== 'off') f.push('Mitlenken: Verlassen 0x02 beendet Service nicht (' + pitState + ')');
       const dStart = pitBoxExitThrottleDeckel(uhr);
       if (!(dStart < 0.5 && limitBoxExit < 0.5)) f.push('Ausfahrrampe nicht aktiv (' + dStart.toFixed(2) + '/' + limitBoxExit.toFixed(2) + ')');
@@ -53238,7 +53262,7 @@
       if (!(dMid > dStart + 0.2 && dMid < 0.9)) f.push('Ausfahrrampe steigt nicht stetig (' + dMid.toFixed(2) + ')');
       uhr += PIT_BOX_EXIT_RAMPE_MS; pitLaneTick();
       if (pitBoxExitThrottleDeckel(uhr) !== 1 || limitBoxExit !== 1) f.push('Ausfahrrampe loest sich nicht wieder');
-      mass.push('Mitlenken Auto-Pit + Rampe ' + dStart.toFixed(2) + '->' + dMid.toFixed(2) + '->1.00');
+      mass.push('kein Auto-Limiter, Mitlenken Halt->Service + Rampe ' + dStart.toFixed(2) + '->' + dMid.toFixed(2) + '->1.00');
     } finally {
       Date.now = merk.now;
       dashBoxZuruecksetzen(); setPitState('off');
@@ -53638,6 +53662,178 @@
       VF.ampel = merkAmpel; VF.npcs = merkNpcs;
       vfNpcStartHeulReset();
       ghostStartHeulenStoppen();
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  // v2.0.47: Streckenscan & Streckenlernen mit Carrera Hybrid Boxengasse (0x0e + 0x0f -> 1x TILE_TYPE.PIT statt 2x = 86 cm Luecke)
+  stAdd('Streckenscan v2.0.47: Boxengasse (0x0e + 0x0f) schliesst ohne 86-cm-Luecke (Paarbildung, Hauptspur-Fallback, 2x Box)', () => {
+    const f = [], mass = [];
+    const merkTiles = currentTrackTiles, merkMode = trackMode;
+    const merkScan = Object.assign({}, garageScan);
+    const merkLearn = Object.assign({}, learn, { seq: (learn.seq || []).slice() });
+    const merkLearnAn = ghostCfg.learn;
+    const paket = (cnt, code, sperre) => {
+      const b = new Uint8Array(19);
+      b[0] = 0xaf; b[11] = cnt & 0xff; b[12] = code; b[15] = sperre ? 0x08 : 0;
+      return b;
+    };
+    const scanneRunde = (codes) => {
+      garageScan.aktiv = true; garageScan.car = null; garageScan.seq = []; garageScan.roh = [];
+      garageScan.boxPaarOffen = false; garageScan.started = false; garageScan.sperreVor = false;
+      garageScan.sperreFlanke = false; garageScan.versuch = 1; garageScan.lastCount = null; garageScan.votes = {};
+      currentTrackTiles = [{ type: TILE_TYPE.START }];
+      let cnt = 1;
+      // Vorlauf + 1 volle Runde + schliessender Start-Anker
+      const alle = [0x02].concat(codes).concat([0x01, 0x02]);
+      for (const c of alle) {
+        for (let k = 0; k < 3; k++) garageScanTick(paket(cnt, c, false));
+        cnt++;
+      }
+      return currentTrackTiles.slice();
+    };
+    try {
+      trackMode = 'on';
+      // 1) Standard-Oval mit 1x Carrera Hybrid Boxengasse (0x0e + 0x0f = 86 cm gegenueber S + G = 86 cm)
+      const r1 = scanneRunde([0x01, 0x04, 0x04, 0x04, 0x0e, 0x0f, 0x04, 0x04, 0x04, 0x02]);
+      const p1 = r1.filter((t) => t.type === TILE_TYPE.PIT).length;
+      const s1 = trackSchluss(trackCenterline(r1));
+      if (p1 !== 1 || !s1.closed || r1.some((t) => t._boxHalbe !== undefined)) {
+        f.push('0x0e+0x0f: pit=' + p1 + ' closed=' + s1.closed + ' gap=' + (s1.lueckeCm || 0).toFixed(1));
+      }
+      // 2) Hauptspur-Vorbeifahrt: 1x 0x0e + 1x 0x02 fuer die zweite 43-cm-Haelfte
+      const r2 = scanneRunde([0x01, 0x04, 0x04, 0x04, 0x0e, 0x02, 0x04, 0x04, 0x04, 0x02]);
+      const p2 = r2.filter((t) => t.type === TILE_TYPE.PIT).length;
+      const s2 = trackSchluss(trackCenterline(r2));
+      if (p2 !== 1 || !s2.closed) {
+        f.push('0x0e+0x02: pit=' + p2 + ' closed=' + s2.closed + ' gap=' + (s2.lueckeCm || 0).toFixed(1));
+      }
+      // 3) 3-Flanken-Uebergang (0x0e -> 0x0f -> 0x0e)
+      const r3 = scanneRunde([0x01, 0x04, 0x04, 0x04, 0x0e, 0x0f, 0x0e, 0x04, 0x04, 0x04, 0x02]);
+      const p3 = r3.filter((t) => t.type === TILE_TYPE.PIT).length;
+      const s3 = trackSchluss(trackCenterline(r3));
+      if (p3 !== 1 || !s3.closed) {
+        f.push('0x0e+0x0f+0x0e: pit=' + p3 + ' closed=' + s3.closed + ' gap=' + (s3.lueckeCm || 0).toFixed(1));
+      }
+      // 4) Zwei echte Boxengassen direkt hintereinander (4 Halbe: 0x0e, 0x0f, 0x0e, 0x0f gegenueber S + 3G)
+      const r4 = scanneRunde([0x01, 0x04, 0x04, 0x04, 0x0e, 0x0f, 0x0e, 0x0f, 0x04, 0x04, 0x04, 0x02, 0x02, 0x02]);
+      const p4 = r4.filter((t) => t.type === TILE_TYPE.PIT).length;
+      const s4 = trackSchluss(trackCenterline(r4));
+      if (p4 !== 2 || !s4.closed) {
+        f.push('2xBox: pit=' + p4 + ' closed=' + s4.closed + ' gap=' + (s4.lueckeCm || 0).toFixed(1));
+      }
+      // 5) learnTick(): 0x0e + 0x0f lernt ebenfalls genau 1x TILE_TYPE.PIT
+      ghostCfg.learn = true; learnReset(); currentTrackTiles = [{ type: TILE_TYPE.START }];
+      let cL = 1;
+      for (const c of [0x02, 0x01, 0x04, 0x04, 0x04, 0x0e, 0x0f, 0x04, 0x04, 0x04, 0x02, 0x01, 0x02]) {
+        for (let k = 0; k < 3; k++) learnTick(paket(cL, c, false));
+        cL++;
+      }
+      const pL = currentTrackTiles.filter((t) => t.type === TILE_TYPE.PIT).length;
+      const sL = trackSchluss(trackCenterline(currentTrackTiles));
+      if (pL !== 1 || !sL.closed || currentTrackTiles.some((t) => t._boxHalbe !== undefined)) {
+        f.push('learnTick: pit=' + pL + ' closed=' + sL.closed);
+      }
+      mass.push('0x0e+0x0f=' + s1.lueckeCm.toFixed(1) + 'cm, 0x0e+0x02=' + s2.lueckeCm.toFixed(1) + 'cm, 3-Flanken=' + s3.lueckeCm.toFixed(1) + 'cm, 2xBox=' + p4 + 'PIT, learn=' + pL + 'PIT');
+    } finally {
+      Object.assign(garageScan, merkScan);
+      Object.assign(learn, merkLearn);
+      ghostCfg.learn = merkLearnAn;
+      trackMode = merkMode;
+      currentTrackTiles = merkTiles;
+      refreshTrackPreview();
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  // v2.0.47: Controller-Fahren nach Wechsel des gesteuerten Autos + BLE-Limit-Hinweis bei >=6 Autos
+  stAdd('Controller v2.0.47: Autowechsel haengt Mehrspieler/padNativ/Pad-Wahl nicht ab, BLE-Hinweis ab 6 Autos', () => {
+    const f = [], mass = [];
+    const merk = {
+      garage: garage.slice(), pc: playerCar, pc2: playerCar2,
+      zwei: zweiSpieler, autoAn: zweiSpielerAutoAn,
+      cb: $('opt-zwei-an') ? $('opt-zwei-an').checked : false,
+      pads: navigator.getGamepads, omegaPad: window.OmegaPad,
+      tab: typeof kAktiverTab === 'function' ? kAktiverTab() : 'fahren',
+      sx: steerX, ty: throttleY,
+    };
+    const mkCar = (id) => ({ device: { id, name: 'HYBRID-' + id }, role: 'none', sim: false, testSenke: [] });
+    const mkPad = (idx, id, ts, steer, gas) => {
+      const btns = Array.from({ length: 16 }, () => ({ pressed: false, touched: false, value: 0 }));
+      if (gas > 0) btns[7] = { pressed: gas > 0.1, touched: true, value: gas };
+      return { id, index: idx, mapping: 'standard', connected: true, timestamp: ts, axes: [steer, 0, 0, 0], buttons: btns };
+    };
+    try {
+      const a = mkCar('SW-A'), b = mkCar('SW-B');
+      garage.length = 0; garage.push(a, b);
+      zweiSpielerSetzen(false);
+      zweiSpielerAutoAn = false;
+      setCarRole(a, 'player');
+      setCarRole(b, 'ghost');
+
+      // 1) Typischer Autowechsel per Controller/Pfeile: A geht von player -> player2 -> ghost, B von ghost -> player2 -> player
+      setCarRole(a, 'player2');
+      if (!zweiSpieler) f.push('player2 schaltete zweiSpieler nicht ein');
+      setCarRole(a, 'ghost');
+      if (zweiSpieler || ($('opt-zwei-an') && $('opt-zwei-an').checked)) {
+        f.push('zweiSpieler blieb nach Weiterblaettern auf ghost haengen');
+      }
+      setCarRole(b, 'player2');
+      setCarRole(b, 'player');
+      if (playerCar !== b || zweiSpieler) {
+        f.push('Autowechsel auf B: playerCar=' + (playerCar && playerCar.device.id) + ', zweiSpieler=' + zweiSpieler);
+      }
+
+      // 2) Zwei Pads vorhanden (altes schlafendes Pad auf Slot 0, aktives auf Slot 1): auch bei manuellem zweiSpieler=true
+      //    bleibt ohne player2-Auto das aktive Pad auf p1 und pollGamepad() faehrt B mit Lenkung & Gas im Cockpit
+      showTab('race');
+      zweiSpieler = true;
+      const altPad = mkPad(0, 'Pad-Schlafend', 100, 0, 0);
+      const aktivPad = mkPad(1, 'Pad-Aktiv', 5000, 0.55, 0.8);
+      navigator.getGamepads = () => [altPad, aktivPad];
+      const sp = padsFuerSpieler();
+      if (!sp.p1 || sp.p1.id !== 'Pad-Aktiv') f.push('aktives Pad nicht p1 nach Autowechsel: ' + (sp.p1 && sp.p1.id));
+      pollGamepad();
+      if (!(steerX > 0.3 && throttleY > 0.5)) {
+        f.push('Controller faehrt neues Auto nicht (steer=' + steerX.toFixed(2) + ', thr=' + throttleY.toFixed(2) + ')');
+      }
+
+      // 3) Android padNativ: bei 1 Controller bleibt Direktweg aktiv, auch wenn zweiSpieler=true
+      navigator.getGamepads = () => [mkPad(0, 'Pad-Einzeln', 6000, 0, 0)];
+      window.OmegaPad = { lesen: () => '0.42,0,0,0,0,0.75,5,1,12,1' };
+      const np = padNativ(padsFuerSpieler().p1);
+      if (!padNativLage.an || Math.abs(np.axes[0] - 0.42) > 0.01 || Math.abs(np.buttons[7].value - 0.75) > 0.01) {
+        f.push('padNativ bei 1 Controller faelschlich deaktiviert');
+      }
+      window.OmegaPad = merk.omegaPad;
+
+      // 4) Ein einzelnes Auto versehentlich auf player2 (kein playerCar) mit 1 Controller im Cockpit -> faehrt trotzdem
+      setCarRole(b, 'player2');
+      showTab('race');
+      navigator.getGamepads = () => [mkPad(0, 'Pad-Einzeln', 7000, -0.5, 0.7)];
+      pollGamepad();
+      if (!(p2Steer < -0.3 && p2Throttle > 0.4)) {
+        f.push('Alleiniges player2-Auto mit 1 Controller im Cockpit faehrt nicht (s=' + p2Steer.toFixed(2) + ', t=' + p2Throttle.toFixed(2) + ')');
+      }
+
+      // 5) BLE-Hinweis ab 6 Autos bei Connection attempt failed
+      garage.length = 0;
+      for (let i = 0; i < 6; i++) garage.push(mkCar('BLE-' + i));
+      const gTxt = verbGrund('connect', new Error('Connection Error: Connection attempt failed.'));
+      if (!/6-7/.test(gTxt)) f.push('BLE-Limit-Hinweis ab 6 Autos fehlt: ' + gTxt);
+      mass.push('Auto-Revert ok, aktives Pad ok, padNativ ok, solo-p2 ok, BLE-Hinweis ok');
+    } finally {
+      navigator.getGamepads = merk.pads;
+      window.OmegaPad = merk.omegaPad;
+      garage.length = 0; merk.garage.forEach((c) => garage.push(c));
+      playerCar = merk.pc; playerCar2 = merk.pc2;
+      zweiSpielerAutoAn = merk.autoAn;
+      zweiSpielerSetzen(merk.zwei);
+      if ($('opt-zwei-an')) $('opt-zwei-an').checked = merk.cb;
+      releaseInput(SRC.PAD);
+      setStick(merk.sx, 0); setThrottleLogical(merk.ty);
+      if (merk.tab) showTab(merk.tab);
+      renderGarage();
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });

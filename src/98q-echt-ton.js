@@ -225,6 +225,25 @@
     delete echtMwFehler[name];
   }
 
+  // v2.0.49: Konkreten Motorklang fuer ein beliebiges verbundenes Auto ermitteln (Spieler, NPC, Safety Car).
+  // Beruecksichtigt Modellzuordnung, eigene Wahl je Modell (inkl. Motorwerkstatt) und ghostMotor-Rueckfall.
+  function echtTonMotorFuerAuto(car) {
+    if (car) {
+      const modell = typeof carModellWert === 'function' ? carModellWert(car.modellId) : '';
+      const wahl = echtMotortonWahl(modell);
+      if (wahl.indexOf('mw:') === 0) {
+        const name = wahl.slice(3);
+        if (echtMwFertig(name)) return ECHT_MW_PRAEFIX + name;
+        if (echtMwAblage()[name]) echtMwVorbereiten(name);
+      } else if (wahl !== 'auto') {
+        return wahl;
+      }
+      if (modell) return echtTonFuerModell(modell).motor;
+      if (car.ghostMotor) return car.ghostMotor;
+    }
+    return ($('sound-profile') && $('sound-profile').value) || ECHT_TON_STANDARD.motor;
+  }
+
   function echtTonAnwenden() {
     // Virtuell hat seinen eigenen festen Klang (VF_MOTOR_FEST); die echte Motorwahl bleibt unberuehrt.
     if (typeof vfAktiv === 'function' && vfAktiv()) return false;

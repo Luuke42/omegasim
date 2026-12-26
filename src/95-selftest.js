@@ -54023,3 +54023,72 @@
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : '6 NPCs: Bremsen/Bremslicht/Haarnadel-Lookahead sofort, writeInFlight-Durchreichen & Browser-Rampe 0,57 ok' };
   });
+
+  // v2.0.49: Kein Motorsoundton beim App-Start; stattdessen beim Verbinden kurz der eigene Ton des jeweiligen Autos.
+  stAdd('Motorton Start & Verbinden v2.0.49: stumm beim App-Start, beim Verbinden eigener Autoton', () => {
+    const f = [];
+    const merkIdle = engineIdleSince;
+    const merkLoad = physEngine.state.engineLoad;
+    const merkVs = physEngine.state.virtualSpeed;
+    const merkSound = soundEnabled;
+    const merkKarte = echtMotortonKarte();
+    try {
+      // 1) Initialwert: engineIdleSince === 0 -> beim App-Start ohne Gas/Fahrt sofort stumm (kein 4-s-Leerlauf).
+      if (String(updateEngineSound).indexOf('now - engineIdleSince > 4000') < 0) f.push('Leerlauf-Schwelle in updateEngineSound geaendert');
+      engineIdleSince = 0;
+      physEngine.state.engineLoad = 0;
+      physEngine.state.virtualSpeed = 0;
+      const vorIdle = engineIdleSince;
+      if (audioCtx && engineOsc) {
+        updateEngineSound(0);
+        if (engineIdleSince !== vorIdle) f.push('updateEngineSound(0) hat engineIdleSince beim App-Start neu gestartet: ' + engineIdleSince);
+      }
+      // Beim Gasgeben wacht der Motor wie gewohnt auf (engineIdleSince -> null).
+      if (audioCtx && engineOsc) {
+        physEngine.state.engineLoad = 0.5;
+        updateEngineSound(0.5);
+        if (engineIdleSince !== null) f.push('Gasgeben hat engineIdleSince nicht zurueckgesetzt');
+      }
+
+      // 2) Zuordnung verbundener Autos zum eigenen Motorklang (unabhaengig von #sound-profile / Spieler 1)
+      const profAlt = $('sound-profile') ? $('sound-profile').value : 'p992gt3r';
+      if ($('sound-profile')) $('sound-profile').value = 'p992gt3r';
+      echtMotortonKarteSchreiben({});
+      const pruef = [
+        ['fordmustang', 'mustang2v'],
+        ['mercedes', 'amg_gt3'],
+        ['ferrari', 'f296gt3'],
+        ['bmw', 'm4gt3'],
+        ['audi', 'rs5dtm'],
+        ['redbull', 'f1_2026'],
+        ['vwkaefer', 'boxster986'],
+        ['mclaren', 'sd_cavallo'],
+        ['porsche911', 'p992gt3r'],
+      ];
+      for (const [mod, soll] of pruef) {
+        const ist = verbindeMotorFuer({ modellId: mod, role: 'ghost' });
+        if (ist !== soll) f.push(mod + ' -> ' + ist + ' statt ' + soll);
+      }
+      // Eigene Modell-Wahl in den Ton-Optionen wird ebenfalls uebernommen
+      echtMotortonWahlMerken('fordmustang', 'c6r');
+      if (verbindeMotorFuer({ modellId: 'fordmustang', role: 'ghost' }) !== 'c6r') {
+        f.push('eigene Modell-Tonwahl ignoriert');
+      }
+      if ($('sound-profile')) $('sound-profile').value = profAlt;
+
+      // 3) garageGeraetAufnehmen uebergibt das verbundene Auto an playStartFx(car)
+      if (String(garageGeraetAufnehmen).indexOf('playStartFx(car)') < 0) {
+        f.push('garageGeraetAufnehmen ruft playStartFx(car) nicht mit dem Auto auf');
+      }
+      // Bei Ton aus bleibt playStartFx(car) stumm (false)
+      soundEnabled = false;
+      if (playStartFx({ modellId: 'fordmustang' }) !== false) f.push('playStartFx spielte trotz Ton aus');
+    } finally {
+      engineIdleSince = merkIdle;
+      physEngine.state.engineLoad = merkLoad;
+      physEngine.state.virtualSpeed = merkVs;
+      soundEnabled = merkSound;
+      echtMotortonKarteSchreiben(merkKarte);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'App-Start stumm (engineIdleSince=0), alle 9 Modelle + eigene Wahl + playStartFx(car) ok' };
+  });

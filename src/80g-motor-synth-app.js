@@ -414,3 +414,54 @@
     setTimeout(() => motorSynthEnde(K), (ab - audioCtx.currentTime + dauer + 0.1) * 1000);
     return true;
   }
+
+  // ---- v2.0.49: Kurzer Motorton beim Verbinden eines Autos ---------------------------------------------------------------
+  // Spielt den zum verbundenen Auto gehoerenden Live-Motorklang ca. 1,15 s kurz aufheulend ab, ohne die laufende
+  // Fahrstimme (sampleEngine) zu stoeren. Laedt den Worklet/Motor bei Bedarf nach; bei Ausfall ruft es `rueckfall`.
+  function motorSynthVerbindenTon(k, rueckfall) {
+    if (!soundEnabled || !audioCtx || !k || motorKlangAlt || MS.gesperrt || !motorSynthSatz(k)) return false;
+    const spielen = () => {
+      if (!soundEnabled || !audioCtx || !MS.an) { if (rueckfall) rueckfall(); return false; }
+      const P = motorSynthSatz(k);
+      if (!P || !MS.antwort[k]) { if (rueckfall) rueckfall(); return false; }
+      const t0 = audioCtx.currentTime + 0.02;
+      const dauer = 1.15;
+      const g = audioCtx.createGain();
+      const pegel = Math.max(0.2, Math.min(1, engineVolume || 0.7)) * 0.9;
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.linearRampToValueAtTime(pegel, t0 + 0.06);
+      g.gain.setValueAtTime(pegel, t0 + 0.72);
+      g.gain.linearRampToValueAtTime(0.0001, t0 + dauer);
+      g.connect(motorAusgang());
+      const K = motorSynthStimme(k, g, false, P.min);
+      if (!K) { try { g.disconnect(); } catch (e) { /* schon weg */ } if (rueckfall) rueckfall(); return false; }
+      const span = Math.max(1000, P.max - P.min);
+      const rHoch = P.min + span * 0.56;
+      const rKurz = P.min + span * 0.14;
+      K.rpm.setValueAtTime(P.min, t0);
+      K.rpm.linearRampToValueAtTime(rHoch, t0 + 0.24);
+      K.rpm.linearRampToValueAtTime(rKurz, t0 + 0.82);
+      K.rpm.linearRampToValueAtTime(P.min, t0 + dauer);
+      K.last.setValueAtTime(0.88, t0);
+      K.last.setValueAtTime(0.88, t0 + 0.22);
+      K.last.linearRampToValueAtTime(0.05, t0 + 0.42);
+      K.last.setValueAtTime(0.0, t0 + dauer);
+      setTimeout(() => {
+        motorSynthEnde(K, 0);
+        setTimeout(() => { try { g.disconnect(); } catch (e) { /* schon weg */ } }, 250);
+      }, (dauer + 0.08) * 1000);
+      return true;
+    };
+    const holenUndSpielen = () => {
+      if (MS.antwort[k] && (!MS.leicht || motorSynthTafelDa(k))) return spielen();
+      (MS.leicht ? motorKlangHolenFern(k) : motorKlangHolen(k))
+        .then((da) => { if (da) spielen(); else if (rueckfall) rueckfall(); })
+        .catch(() => { if (rueckfall) rueckfall(); });
+      return true;
+    };
+    if (MS.an) return holenUndSpielen();
+    motorSynthLaden()
+      .then((ok) => { if (ok) holenUndSpielen(); else if (rueckfall) rueckfall(); })
+      .catch(() => { if (rueckfall) rueckfall(); });
+    return true;
+  }

@@ -678,9 +678,57 @@
   // tools/engine_fx.py (bei Mustang und Blazer die echte Aufnahme, die genauso piepsig klingt).
   // Wir springen an die Stelle, an der der Motor anspringt (crank_end dort), statt alle
   // Dateien neu zu erzeugen.
+  // v2.0.49: Beim Verbinden eines Autos wird kurz der EIGENE Motorklang genau dieses Autos
+  // gespielt (live gerechnet ueber motorSynthVerbindenTon, sonst Schleifen-Aufheulen, sonst
+  // fxBuffers.start ab START_FX_AB als Rueckfall).
   const START_FX_AB = 0.95;
-  function playStartFx() {
-    return playFx(fxBuffers.start[$('sound-profile').value] || fxBuffers.start.p992gt3r, 0.85, 0, START_FX_AB);
+  function verbindeMotorFuer(carOrMotor) {
+    if (typeof carOrMotor === 'string' && carOrMotor) return carOrMotor;
+    if (carOrMotor && typeof echtTonMotorFuerAuto === 'function') return echtTonMotorFuerAuto(carOrMotor);
+    return ($('sound-profile') && $('sound-profile').value) || 'p992gt3r';
+  }
+  function playSampleVerbindenTon(motor) {
+    if (!soundEnabled || !audioCtx || !motor) return false;
+    const baender = powerBands(motor);
+    if (!baender.length) return false;
+    const info = sampleEngine.buffers[motor][baender[Math.min(1, baender.length - 1)]] || sampleEngine.buffers[motor][baender[0]];
+    if (!info || !info.buffer) return false;
+    const t0 = audioCtx.currentTime + 0.02, dauer = 1.15;
+    const src = audioCtx.createBufferSource();
+    src.buffer = info.buffer;
+    src.loop = true;
+    const b = sampleEngine.band[motor];
+    const idleRpm = (b && b.idle) || 1200, limRpm = (b && b.limiter) || 8000;
+    const scale = sampleEngine.rpmScale[motor] || 1;
+    const rate = (r) => Math.max(0.5, Math.min(2.0, r * scale / Math.max(500, info.baseRpm || 2500)));
+    src.playbackRate.setValueAtTime(rate(idleRpm), t0);
+    src.playbackRate.linearRampToValueAtTime(rate(idleRpm + (limRpm - idleRpm) * 0.52), t0 + 0.24);
+    src.playbackRate.linearRampToValueAtTime(rate(idleRpm + (limRpm - idleRpm) * 0.12), t0 + 0.82);
+    src.playbackRate.linearRampToValueAtTime(rate(idleRpm), t0 + dauer);
+    const g = audioCtx.createGain();
+    const pegel = Math.max(0.2, Math.min(1, engineVolume || 0.7)) * 0.75;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.linearRampToValueAtTime(pegel, t0 + 0.06);
+    g.gain.setValueAtTime(pegel, t0 + 0.72);
+    g.gain.linearRampToValueAtTime(0.0001, t0 + dauer);
+    src.connect(g).connect(audioCtx.destination);
+    src.start(t0);
+    src.stop(t0 + dauer + 0.05);
+    return true;
+  }
+  function playStartFx(carOrMotor) {
+    if (!soundEnabled) return false;
+    if (!audioCtx) initEngineSound();
+    if (audioCtx && audioCtx.state === 'suspended') {
+      try { audioCtx.resume(); } catch (e) { /* Autoplay-Sperre */ }
+    }
+    const motor = verbindeMotorFuer(carOrMotor);
+    const fxFallback = () => playFx(fxBuffers.start[motor] || fxBuffers.start.p992gt3r, 0.85, 0, START_FX_AB);
+    if (typeof motorSynthVerbindenTon === 'function' && motorSynthVerbindenTon(motor, () => {
+      if (!playSampleVerbindenTon(motor)) fxFallback();
+    })) return true;
+    if (playSampleVerbindenTon(motor)) return true;
+    return fxFallback();
   }
 
   // Fuel warning, built like a modern seatbelt reminder rather than like a falling chime.
@@ -3039,7 +3087,9 @@
   // the gear immediately while isShifting only clears later, the revs drop on the very
   // same tick — so the note audibly falls at each upshift and climbs again, instead of
   // rising monotonically with road speed as it used to.
-  let engineIdleSince = null;
+  // v2.0.49: Mit 0 statt null starten, damit beim App-Start kein 4-s-Leerlauf-Motorton loslaeuft,
+  // solange noch kein Gas gegeben wurde (erst beim Fahren/Aufheulen setzt busy=true ihn zurueck).
+  let engineIdleSince = 0;
   // ============================== MOTORTON-ZUSAETZE [WIP] ==============================
   //
   // SECHS ZUSAETZE, und alle sechs haengen an Zustandsfeldern, die es schon gibt - keiner

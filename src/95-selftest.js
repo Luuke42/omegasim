@@ -53837,3 +53837,189 @@
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });
+
+  // v2.0.48: Physische Boxengasse fuer NPCs: genau so viele Plaetze wie PIT-Teile (kein Stopp auf Hauptschiene dahinter),
+  // kein Hauptschienen-Fallback-Stopp fuer echte Autos ohne 0x0E/0x0F, frueher Rechtsansatz 2 Teile vorher.
+  stAdd('NPC Boxengasse v2.0.48: Platzlimit = PIT-Anzahl, kein Hauptschienen-Halt ohne 0x0E/0x0F, 2-Teile-Vorlauf', () => {
+    const f = [], mass = [];
+    const merk = {
+      tiles: currentTrackTiles, garage: garage.slice(), tm: trackMode, vf: VF.aktiv,
+      pitAn: ghostCfg.pitAn, pitBox: ghostCfg.pitBoxengasse,
+      ort: $('ghost-pit-ort') ? $('ghost-pit-ort').value : null,
+      now: Date.now,
+    };
+    try {
+      let uhr = merk.now.call(Date);
+      Date.now = () => uhr;
+      trackMode = 'on'; VF.aktiv = false; ghostCfg.pitAn = true; ghostCfg.pitBoxengasse = true;
+      if ($('ghost-pit-ort')) $('ghost-pit-ort').value = 'folge';
+
+      // 1) 1 physische Boxengasse im Layout (Index 3) -> genau 1 Platz (zweiter NPC landet NICHT auf Kachel 4)
+      const t1 = codeToTrack('SGR2G2R2').tiles;
+      t1.splice(3, 0, { type: TILE_TYPE.PIT });
+      currentTrackTiles = t1;
+      if (pitPlaetzeZahl() !== 1) f.push('1 PIT -> pitPlaetzeZahl=' + pitPlaetzeZahl() + ' statt 1');
+      if (pitKachelFuer(0) !== 3 || pitKachelFuer(1) !== 3) f.push('pitKachelFuer bei 1 PIT: ' + pitKachelFuer(0) + '/' + pitKachelFuer(1));
+
+      const npc1 = { device: { id: 'b48-1' }, role: 'ghost', sim: false, tileCode: 0x02, tileCount: 10, testSenke: [],
+                     ghost: { running: true, tileIndex: 1, pit: { phase: 'anfahrt', platz: 0, laenge: 4000, at: uhr, grund: 'sprit' } } };
+      const npc2 = { device: { id: 'b48-2' }, role: 'ghost', sim: false, tileCode: 0x02, tileCount: 10, testSenke: [],
+                     ghost: { running: true, tileIndex: 0, pit: null } };
+      garage.length = 0; garage.push(npc1, npc2);
+      pitPlatzBelegen(npc1, 0);
+      if (pitPlatzFrei(npc2)) f.push('2. NPC bekam Platz trotz belegter Einzel-Boxengasse');
+
+      // 2) Frueher Rechtsansatz 2 Teile vor PIT (Index 1 = Gerade, 2 Teile vor Index 3)
+      pitTick(npc1);
+      if (npc1.ghost.pit.phase !== 'box_einfahrt' || npc1.ghost.pit.ort !== 'boxengasse') {
+        f.push('2-Teile-Vorlauf startete box_einfahrt nicht (' + npc1.ghost.pit.phase + ')');
+      }
+
+      // 3) Echtes Auto (!sim) verpasst 0x0E/0x0F auf pk (bleibt auf 0x02) -> darf NICHT auf Hauptschiene in halt/stand gehen!
+      npc1.ghost.tileIndex = 3; npc1.tileCode = 0x02; npc1.tileCount = 12;
+      pitTick(npc1);
+      uhr += PIT_BOX_FALLBACK_MS + 100;
+      pitTick(npc1);
+      if (npc1.ghost.pit && (npc1.ghost.pit.phase === 'halt' || npc1.ghost.pit.phase === 'stand')) {
+        f.push('Echtes Auto hielt ohne 0x0E/0x0F auf Hauptschiene (' + npc1.ghost.pit.phase + ')');
+      }
+      // Nach Verlassen von pk ohne 0x0E/0x0F sauberer Abbruch fuer naechste Runde
+      npc1.ghost.tileIndex = 4; npc1.tileCount = 13; uhr += 500;
+      pitTick(npc1);
+      if (npc1.ghost.pit !== null) f.push('Verpasste Boxengasse wurde nach pk nicht abgebrochen');
+
+      // 4) Simulationsauto (sim: true) darf weiterhin den Zeit-Fallback auf pk nutzen
+      const simNpc = { device: { id: 'b48-sim' }, role: 'ghost', sim: true, tileCode: 0x02, tileCount: 20, testSenke: [],
+                       ghost: { running: true, tileIndex: 3, pit: { phase: 'anfahrt', platz: 0, laenge: 4000, at: uhr, grund: 'sprit' } } };
+      garage.push(simNpc);
+      pitPlatzBelegen(simNpc, 0);
+      pitTick(simNpc);
+      uhr += PIT_BOX_FALLBACK_MS + 50;
+      pitTick(simNpc);
+      if (!simNpc.ghost.pit || simNpc.ghost.pit.phase !== 'halt') f.push('Sim-Fallback auf pk defekt');
+      pitPlatzRaeumen(simNpc);
+
+      // 5) 2 eingebaute Boxengassen -> pitBoxIndizes liefert beide, pitPlaetzeZahl bleibt auf PIT_PLAETZE_MAX gedeckelt
+      const t2 = t1.slice();
+      t2.splice(6, 0, { type: TILE_TYPE.PIT });
+      currentTrackTiles = t2;
+      const boxI = pitBoxIndizes();
+      if (boxI.length !== 2 || pitPlaetzeZahl() !== Math.min(PIT_PLAETZE_MAX, 2) || pitKachelFuer(0) !== 3 || pitKachelFuer(1) !== 6) {
+        f.push('2 PITs falsch: boxI=' + boxI.join(',') + ', zahl=' + pitPlaetzeZahl() + ', k=' + pitKachelFuer(0) + '/' + pitKachelFuer(1));
+      }
+      mass.push('1 PIT=1 Platz, 2-Teile-Vorlauf, kein Hauptschienen-Stopp ohne 0x0E/0x0F, Sim-Fallback ok');
+    } finally {
+      Date.now = merk.now;
+      pitPlaetze.fill(null);
+      garage.length = 0; merk.garage.forEach((c) => garage.push(c));
+      currentTrackTiles = merk.tiles;
+      trackMode = merk.tm; VF.aktiv = merk.vf;
+      ghostCfg.pitAn = merk.pitAn; ghostCfg.pitBoxengasse = merk.pitBox;
+      if ($('ghost-pit-ort') && merk.ort !== null) $('ghost-pit-ort').value = merk.ort;
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  // v2.0.48: PC/Web-Bluetooth MAX-NPCs in der Haarnadel: Bremsen, Bremslicht-Anfang und Haarnadel-Vorausblick
+  // duerfen bei 6 NPCs nicht von npcSendeAbstand()/NPC_GLEICH_MS oder WinRT-writeInFlight verschluckt werden,
+  // und Browser-Web-BLE erhaelt etwas mehr Bremsvorlauf auf der Haarnadelrampe.
+  stAdd('MAX-NPC Haarnadel PC/Web-BLE v2.0.48: Brems-/Vorausblick-Prioritaet, writeInFlight-Durchreichen, Browser-Rampe', async () => {
+    const f = [];
+    const merkG = garage.slice();
+    const merkT = currentTrackTiles;
+    const merkC = Object.assign({}, ghostCfg);
+    const echtPN = performance.now.bind(performance);
+    let uhr = echtPN() + 50000;
+    try {
+      performance.now = () => uhr;
+      const gesendet = [];
+      let inFlightLoese = null;
+      const mk = (id, langsam) => ({
+        role: 'ghost', alias: id, sim: false, device: { id }, ghost: { running: true },
+        rx: {
+          properties: { writeWithoutResponse: true },
+          writeValueWithoutResponse(p) {
+            gesendet.push({ id, b: Array.from(p) });
+            if (langsam && !inFlightLoese) {
+              return new Promise((res) => { inFlightLoese = res; });
+            }
+            return Promise.resolve();
+          }
+        }
+      });
+      const autos = [mk('N1', false), mk('N2', false), mk('N3', false), mk('N4', false), mk('N5', false), mk('N6', false)];
+      garage.length = 0; autos.forEach((c) => garage.push(c));
+      npcZahlCache.at = 0;
+      const ab = npcSendeAbstand();
+      if (!(ab >= 190 && ab <= 210)) f.push('npcSendeAbstand bei 6 NPCs: ' + ab + ' ms');
+
+      // 1) Vollgas auf Gerader senden, 45 ms spaeter unveraendert -> muss gedrosselt bleiben
+      const c0 = autos[0];
+      const mbGerade = { 10: AUTO_MODE.b10, 15: AUTO_MODE.b15, 16: 0x02, 17: 0x02, 18: 0x02 };
+      const mbHaar = { 10: AUTO_MODE.b10, 15: AUTO_MODE.b15, 16: 0x02, 17: 0x02, 18: TILE_TYPE.HAIRPIN };
+      await writeToCar(c0, 0, 1.0, LIGHT_HEAD, mbGerade);
+      const n1 = gesendet.length;
+      uhr += 45;
+      await writeToCar(c0, 0, 1.0, LIGHT_HEAD, mbGerade);
+      if (gesendet.length !== n1) f.push('unveraenderter Vollgas-Takt nicht gedrosselt');
+
+      // 2) Scharfes Abbremsen (1.0 -> 0.84) nach nur 45 ms -> muss SOFORT durch (nicht 195 ms warten!)
+      uhr += 45;
+      await writeToCar(c0, 0, 0.84, LIGHT_HEAD, mbGerade);
+      if (gesendet.length !== n1 + 1) f.push('scharfes Abbremsen (1.0->0.84) gedrosselt');
+
+      // 3) Bremslicht-Flanke (kleiner Gasschritt 0.84 -> 0.82, aber LIGHT_BRAKE neu an) -> sofort durch
+      uhr += 45;
+      await writeToCar(c0, 0, 0.82, LIGHT_HEAD | LIGHT_BRAKE, mbGerade);
+      if (gesendet.length !== n1 + 2) f.push('Bremslicht-Flanke gedrosselt');
+
+      // 4) Neuer Haarnadel-Vorausblick (Byte 18 -> 0x06) bei sonst identischem Gas/Lenkung/Licht -> sofort durch
+      uhr += 45;
+      await writeToCar(c0, 0, 0.82, LIGHT_HEAD | LIGHT_BRAKE, mbHaar);
+      if (gesendet.length !== n1 + 3 || gesendet[gesendet.length - 1].b[18] !== TILE_TYPE.HAIRPIN) {
+        f.push('Haarnadel-Vorausblick (Byte 18) gedrosselt');
+      }
+
+      // 5) WinRT writeInFlight aktiv (langsamer Vollgas-Write unterwegs):
+      //    unveraendertes Paket wird verworfen, scharfes Bremsen wird in den funkSchreiben-Warteplatz durchgereicht
+      const cSlow = mk('NSlow', true);
+      garage.push(cSlow);
+      const pSlow = writeToCar(cSlow, 0, 1.0, LIGHT_HEAD, mbGerade);
+      const vorSlow = gesendet.length;
+      uhr += 45;
+      await writeToCar(cSlow, 0, 1.0, LIGHT_HEAD, mbGerade);   // unveraendert -> verwerfen
+      if (cSlow.funkDurchgereicht) f.push('unveraendertes Paket waehrend writeInFlight durchgereicht');
+      uhr += 45;
+      await writeToCar(cSlow, 0, 0.65, LIGHT_HEAD | LIGHT_BRAKE, mbHaar); // dringend -> durchreichen!
+      if (cSlow.funkDurchgereicht !== 1) f.push('Bremsung waehrend writeInFlight nicht durchgereicht');
+      if (inFlightLoese) inFlightLoese();
+      await pSlow;
+      if (gesendet.length !== vorSlow + 1 || gesendet[gesendet.length - 1].b[18] !== TILE_TYPE.HAIRPIN) {
+        f.push('durchgereichte Bremsung nach writeInFlight-Ende nicht abgesetzt');
+      }
+
+      // 6) Browser-Haarnadelrampe fuer echte Autos (k=3: 0.57 statt 0.65; Sim bleibt 0.65)
+      Object.assign(ghostCfg, { maxGerade: 1, maxR1: 0.52, maxR2: 0.9, maxBremspunkt: 'schiene', haarnadelMax: 0.35 });
+      currentTrackTiles = [TILE_TYPE.START, TILE_TYPE.STRAIGHT, TILE_TYPE.STRAIGHT, TILE_TYPE.STRAIGHT,
+                           TILE_TYPE.HAIRPIN, TILE_TYPE.STRAIGHT].map((type) => ({ type }));
+      const merkOrt = ortStimmt;
+      ortStimmt = () => true;
+      try {
+        const echtCar = { role: 'ghost', sim: false, ghostStufe: GHOST_STUFE_MAX, tileCode: 0x02, ghost: { tileIndex: 1 } };
+        const simCar = { role: 'ghost', sim: true, ghostStufe: GHOST_STUFE_MAX, tileCode: 0x02, ghost: { tileIndex: 1 } };
+        const vEcht = +ghostMaxTempo(echtCar).toFixed(2);
+        const vSim = +ghostMaxTempo(simCar).toFixed(2);
+        if (vSim !== 0.65) f.push('Sim-Rampe veraendert: ' + vSim);
+        if (!(window.OMEGA_APP && window.OMEGA_APP.nativ) && !(vEcht <= 0.57 && vEcht < vSim)) {
+          f.push('Browser-Bremsrampe nicht frueher: ' + vEcht + ' vs Sim ' + vSim);
+        }
+      } finally { ortStimmt = merkOrt; }
+    } finally {
+      performance.now = echtPN;
+      garage.length = 0; merkG.forEach((c) => garage.push(c));
+      currentTrackTiles = merkT;
+      Object.assign(ghostCfg, merkC);
+      npcZahlCache.at = 0;
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : '6 NPCs: Bremsen/Bremslicht/Haarnadel-Lookahead sofort, writeInFlight-Durchreichen & Browser-Rampe 0,57 ok' };
+  });

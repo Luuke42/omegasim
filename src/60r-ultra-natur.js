@@ -535,7 +535,7 @@
   function vfU3KarteProg(gl) {
     return vfU3Prog(gl, 'attribute vec4 a; attribute float t; uniform vec4 b; varying vec2 vu; varying float vt; void main(){ gl_Position = vec4((a.xy - b.xy) * b.zw * 2.0 - 1.0, 0.0, 1.0); vu = a.zw; vt = t; }',
       'varying vec2 vu; varying float vt; uniform sampler2D tx; uniform float plus; void main(){ float r = dot(vu, vu), k = exp(-r * 2.6) * (1.0 - smoothstep(0.7, 1.0, r));'
-      + ' if (plus > 0.5) gl_FragColor = vec4(0.0, 0.0, vt > 1.5 ? vu.x * vu.x : 0.75 * k, 1.0);'
+      + ' if (vt > 2.5) gl_FragColor = vec4(0.0, 0.0, 0.0, (vt - 3.0) * (1.0 - smoothstep(0.0, 1.0, r)) / (1.0 + 2.2 * r)); else if (plus > 0.5) gl_FragColor = vec4(0.0, 0.0, vt > 1.5 ? vu.x * vu.x : 0.75 * k, 1.0);'
       + ' else if (vt < 0.5) gl_FragColor = vec4(1.0 - 0.97 * texture2D(tx, vu).r, 1.0, 1.0, 1.0); else gl_FragColor = vec4(1.0, 1.0 - 0.62 * k, 1.0, 1.0); }');
   }
   function vfU3KarteTakt(gl, auge, f) {
@@ -575,7 +575,7 @@
     const A = VF_U3_NATUR.arten, P = K.P, b = [cx - h, cz - h, 0.5 / h, 0.5 / h], v = [], B = vfU3BaeumeBereit(gl, N);
     if (seite) K.w = b; else K.b = b;
     gl.viewport(seite * K.n, 0, K.n, K.n); gl.scissor(seite * K.n, 0, K.n, K.n);
-    gl.clearColor(1, 1, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.clearColor(1, 1, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);   // Alpha: Streckenlicht (60k5-streckenlicht.js)
     const q = (x0, z0, x1, z1, u0, v0, u1, v1, t) => { if (x1 < cx - h || x0 > cx + h || z1 < cz - h || z0 > cz + h) return; for (const e of [[x0, z0, u0, v0], [x1, z0, u1, v0], [x1, z1, u1, v1], [x0, z0, u0, v0], [x1, z1, u1, v1], [x0, z1, u0, v1]]) v.push(e[0], e[1], e[2], e[3], t); };
     for (const t of B.L) {
       if (Math.abs(t.x - cx) > h + t.h * 1.3 || Math.abs(t.z - cz) > h + t.h * 1.3) continue;
@@ -600,6 +600,7 @@
     // Naehe zur Strecke und Boden unter den Kronen: aufaddiert, nur im Blaukanal.
     gl.colorMask(false, false, true, false); gl.uniform1f(P.u.plus, 1); gl.blendFunc(gl.ONE, gl.ONE); los(K.rand.b, K.rand.n);
     if (!seite || v.length < 60000) vfU3KarteKronen(gl, K, v, los);
+    { const sl = vfStrLichtKarte(cx, cz, h); if (sl.length) { gl.colorMask(false, false, false, true); gl.blendFuncSeparate(gl.ONE, gl.ONE, gl.ONE, gl.ONE); gl.bindBuffer(gl.ARRAY_BUFFER, K.buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(sl), gl.DYNAMIC_DRAW); los(K.buf, sl.length / 5); } }
     gl.colorMask(true, true, true, true);
     gl.disableVertexAttribArray(P.a.a); gl.disableVertexAttribArray(P.a.t);
   }
@@ -648,7 +649,7 @@
       + ' vt = vec2(mod(i1.x, 2.0) + 0.5 + e.x * 0.497, floor(i1.x * 0.5) + e.y * 0.985 + 0.004) * 0.5;'
       + ' float er; vec3 k = karte(vec3(i0.x, 0.0, i0.z), 0.0), to = wiese(i0.xz, k.b, er); to = mix(to, vec3(to.g) * vec3(1.30, 1.10, 0.60), clamp(0.50 * er + 0.22 * i1.w, 0.0, 1.0)); to *= mix(1.0, 0.62, nass) * (0.90 + 0.22 * fract(i1.w * 7.0));'
       + ' vec3 bl = normalize(p - auge); float gegen = pow(max(dot(bl, SONNE), 0.0), 2.0), fl = pow(1.0 - max(-bl.y, 0.0), 4.0); to = mix(to, vec3(to.g) * vec3(1.02, 1.0, 0.66), 0.30 * fl);'
-      + ' vf = to; vd = to * vec3(1.3, 1.35, 0.5) * sonF * (gegen * k.r * 0.45); vk = vec4(k.r, k.g, clamp(1.25 - 0.75 * er, 0.0, 1.0), i1.w); vs = strahl(vec3(i0.x, i0.y + 0.1, i0.z), vec3(0.0, 1.0, 0.0), 0.75); }',
+      + ' vf = to; vd = to * vec3(1.3, 1.35, 0.5) * sonF * (gegen * k.r * 0.45); vk = vec4(k.r, k.g, clamp(1.25 - 0.75 * er, 0.0, 1.0), i1.w); vs = strahl(vec3(i0.x, i0.y + 0.1, i0.z), vec3(0.0, 1.0, 0.0), 0.75)' + vfStrLichtGlsl() + '; }',
       'varying vec2 vt; varying vec3 vw; varying vec3 vf; varying vec3 vd; varying vec4 vk; varying vec3 vs; uniform vec3 auge; uniform sampler2D halme; uniform float zitter; uniform float bildNr;' + vfU3Glsl(gl)
       + 'void main(){ vec4 a = texture2D(halme, vt, -0.7); float al = clamp((a.a - 0.40) / max(fwidth(a.a) * 1.1, 0.10) + 0.5, 0.0, 1.0) * vk.z;'
       + (leicht ? ' if (al <= mix(0.5, 0.10, zitter)) discard;' : ' if (al <= mix(0.5, fract(52.9829189 * fract(dot(gl_FragCoord.xy + 5.588238 * bildNr, vec2(0.06711056, 0.00583715)))) * 0.98 + 0.01, zitter)) discard;')
@@ -669,7 +670,7 @@
   }
   function vfU3HalmZelle(gl, N, i, j) {
     const Z = VF_U3_HALME.zelle, H = VF_U3_HZ, g = H.g, D = H.aus, zw = vfZufall(((i * 73856093) ^ (j * 19349663)) & 0x7fffffff), M = vfU3HalmMuster(Math.floor(zw() * 7.999)), sx = zw() < 0.5, sz = zw() < 0.5, dreh = zw() < 0.5;
-    const ab = N.bahnAb || (N.bahnAb = vfU3Bahnabstand()), rand = vfHalbW() + TRACK_KERB_W, bucht = VF.boxBucht && VF.boxBucht.b, gel = !!VF.gel, kb = VF.flaeche.u3Kies && VF.flaeche.u3Kies.pu ? VF.flaeche.u3Kies.breite : null, n = Math.round(VF_U3_HALME.je * (vfU3Mobil() ? 0.3 : VF_U3_L[vfU3Stufe()].je || 1));
+    const ab = N.bahnAb || (N.bahnAb = vfU3Bahnabstand()), rand = vfHalbW() + TRACK_KERB_W, bucht = VF.boxBucht && VF.boxBucht.b, gel = !!VF.gel, gras = !!(VF.frei && VF.frei.raster), kb = !gras && VF.flaeche.u3Kies && VF.flaeche.u3Kies.pu ? VF.flaeche.u3Kies.breite : null, n = Math.round(VF_U3_HALME.je * (vfU3Mobil() ? 0.3 : VF_U3_L[vfU3Stufe()].je || 1));
     const weit = ab((i + 0.5) * Z, (j + 0.5) * Z) > Z + rand + 12;
     for (let v = 0, k = 0; v < g; v++) for (let u = 0; u < g; u++, k++) {
       const x = (i + u / (g - 1)) * Z, z = (j + v / (g - 1)) * Z;
@@ -688,6 +689,8 @@
       const f = H.f[e] * w0 + H.f[e + 1] * w1 + H.f[e + g] * w2 + H.f[e + g + 1] * w3, wild = Math.max(0, Math.min(1, (d - VF_U3_HALME.rand) / 14)) * Math.max(0, Math.min(1, (f - 0.42) * 3.2));
       let h = 0.11 + 0.12 * r1, br = 0.30 + 0.18 * M[o + 5], y = -0.05;
       if (wild > 0) { h += wild * (0.06 + 0.16 * r1); br *= 1 + wild * 0.4; }
+      if (gras && !vfRasterRasenAn(x, z)) continue;   // Gravel Park: kein Gras auf der Matte
+      if (gras && VF.frei.relief) y = vfGpReliefH(x, z) - 0.05;
       if (gel) { if (vfGelBelag(x, z) !== 0) continue; y = vfGelG(x, z) - 0.05; h *= 1.25; }
       D[m] = x; D[m + 1] = y - 0.01; D[m + 2] = z; D[m + 3] = h; D[m + 4] = Math.min(3, Math.floor(M[o + 4] * 4)); D[m + 5] = br; D[m + 6] = M[o + 6]; D[m + 7] = r0; m += 8;
     }

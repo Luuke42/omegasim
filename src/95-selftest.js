@@ -15162,11 +15162,13 @@
       try { localStorage.setItem(VF_STRECKE_STORE, ''); localStorage.setItem(VF_RICHTUNG_STORE, 'normal'); } catch (e) { /* egal */ }
       konsoleFahrenZeichnen();
       const l = vfStreckenListe();
-      if (l.join(',') !== ',indeq,indeqBruecke,toerner3,toerner3steil,hockenheim,zolder,sachsenring,meppen,nordschleife,rallye,flugplatz') f.push('Liste ' + l.join(','));   // + Toernerschleife V3, InDeQ-Ring (PR 33 Gnen54), Hockenheimring, Zolder (v1.8.45), Sachsenring (v1.8.261), Racepark Meppen (v1.8.263), Nordschleife (v1.8.270), Infinite Rallye (v1.9.76), Modellflugplatz
-      if (kQuadPunkte('bahn').anzahl !== 12) f.push('Punkte ' + kQuadPunkte('bahn').anzahl);   // gebaute Bahn + 10 freie Strecken + Infinite Rallye
+      if (l.join(',') !== ',mp_tag,indeq,indeqBruecke,toerner3,toerner3steil,hockenheim,zolder,sachsenring,meppen,nordschleife,gravelpark,rallye,flugplatz') f.push('Liste ' + l.join(','));   // + mp_tag (v2.0.44), Toernerschleife V3, InDeQ-Ring (PR 33 Gnen54), Hockenheimring, Zolder (v1.8.45), Sachsenring (v1.8.261), Racepark Meppen (v1.8.263), Nordschleife (v1.8.270), InDeQ Gravel Park (v2.0.50), Infinite Rallye (v1.9.76), Modellflugplatz
+      if (kQuadPunkte('bahn').anzahl !== 14) f.push('Punkte ' + kQuadPunkte('bahn').anzahl);   // gebaute Bahn + mp_tag + 10 freie Strecken (+ InDeQ Gravel Park) + Infinite Rallye + Modellflugplatz
       if ($('fa-strecke-titel').textContent !== t('Gebaute Bahn')) f.push('Titel ' + $('fa-strecke-titel').textContent);
       if ($('fa-scan').hidden !== true || $('fa-richtung').hidden) f.push('Knoepfe: Scan ' + !$('fa-scan').hidden + ', Richtung ' + !$('fa-richtung').hidden);
-      for (let i = 0; i < 9; i++) {
+      konsoleQuadWechsel('bahn', 1);
+      if (vfStreckeWahl() !== 'mp_tag' || kQuadPunkte('bahn').index !== 1) f.push('mp_tag: Wahl/Punkt ' + vfStreckeWahl() + '/' + kQuadPunkte('bahn').index);
+      for (let i = 0; i < 10; i++) {   // 10 freie Strecken (+ InDeQ Gravel Park)
         konsoleQuadWechsel('bahn', 1);
         const k = vfFreiWahl();
         await vfFreiLaden(k);
@@ -15175,7 +15177,7 @@
         if ($('fa-strecke-titel').textContent !== t(VF_FREIE[k].name)) f.push(k + ': Titel ' + $('fa-strecke-titel').textContent);
         if (!$('fa-strecke-bild').querySelector('svg path')) f.push(k + ': keine Karte');
         if (!$('fa-editor').hidden) f.push(k + ': Editor sichtbar');
-        if (kQuadPunkte('bahn').index !== i + 1) f.push(k + ': Punkt ' + kQuadPunkte('bahn').index);
+        if (kQuadPunkte('bahn').index !== i + 2) f.push(k + ': Punkt ' + kQuadPunkte('bahn').index);
       }
       // Fahrtrichtung per Knopf, sichtbar in der Info und auf dem Knopf.
       $('fa-richtung').click();
@@ -15187,7 +15189,7 @@
       if ($('fa-strecke-titel').textContent !== t('Infinite Rallye')) f.push('rallye: Titel ' + $('fa-strecke-titel').textContent);
       if (!$('fa-strecke-bild').querySelector('svg path')) f.push('rallye: keine Karte');
       if (!$('fa-editor').hidden || !$('fa-richtung').hidden) f.push('rallye: Editor/Richtung sichtbar');
-      if (kQuadPunkte('bahn').index !== 10) f.push('rallye: Punkt ' + kQuadPunkte('bahn').index);
+      if (kQuadPunkte('bahn').index !== 12) f.push('rallye: Punkt ' + kQuadPunkte('bahn').index);
       konsoleQuadWechsel('bahn', 1);
       if (vfStreckeWahl() !== 'flugplatz' || vfFreiWahl() !== 'flugplatz') f.push('Modellflugplatz nicht gewaehlt: ' + vfStreckeWahl());
       await vfFreiLaden('flugplatz');
@@ -15196,7 +15198,7 @@
       if ($('fa-strecke-titel').textContent !== t('Modellflugplatz')) f.push('flugplatz: Titel ' + $('fa-strecke-titel').textContent);
       if (!$('fa-strecke-bild').querySelector('svg path')) f.push('flugplatz: keine Karte');
       if (!$('fa-editor').hidden || !$('fa-richtung').hidden) f.push('flugplatz: Editor/Richtung sichtbar');
-      if (kQuadPunkte('bahn').index !== 11) f.push('flugplatz: Punkt ' + kQuadPunkte('bahn').index);
+      if (kQuadPunkte('bahn').index !== 13) f.push('flugplatz: Punkt ' + kQuadPunkte('bahn').index);
       konsoleQuadWechsel('bahn', 1);
       if (vfStreckeWahl() !== '' || vfFreiWahl() !== '') f.push('nach Modellflugplatz nicht zurueck zur gebauten Bahn');
       // Echt: wie bisher (Auf der Bahn / Frei), Richtung versteckt.
@@ -38918,6 +38920,78 @@
     if (String(vfFlaechenBauen).indexOf('bahnQ: (q && !prog.ultra && !echt) ? vfQualBahn() : null') < 0) f.push('bahnQ nicht nur Quality/Carrera');
     return { ok: !f.length, mass: f.length ? f.join(' | ') : m.join('; ') };
   });
+  // PR Gnen54 (25.12.2026): Baja-Kaefer (uebernommen in v2.0.50).
+  stAdd('Virtuell PR Gnen54 (25.12.2026): Baja-Käfer mit Modell, leichter Fassung, Instrumenten, Klang und Fahrerkamera', async () => {
+    if (location.protocol === 'file:') return { skip: true, mass: 'file://, der Browser verbietet das Laden' };
+    const f = [], mass = [], hol = async (u, art) => { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) throw new Error(u + ' ' + r.status); return art === 'bin' ? r.arrayBuffer() : r.json(); };
+    try {
+      if (!VF_RALLYE_AUTOS.includes('baja') || VF_MODELL_PFADE.baja || vfAutoKlasse('baja') !== 'rally') f.push('Baja nicht (nur) in der Rallye-Liste');
+      if (vfModellPfad('baja') !== 'img/autos/baja/') f.push('Baja-Pfad ' + vfModellPfad('baja'));
+      if (MOTOR_SYNTH_AUTO.baja !== 'ral_baja') f.push('Baja-Motor ' + MOTOR_SYNTH_AUTO.baja);
+      const sp = vfRallyeCarSpec('baja');
+      if (sp === VF_RALLYE_CAR_SPECS.default || sp.drive !== 'rwd' || sp.layout !== 'rr') f.push('Baja ohne Rallye-Physik');
+      const id = 'baja', muss = ['INT_Sitze', 'INT_Lenkrad', 'INT_Fahrer Anzug', 'Scheiben', 'Kennzeichen', 'INT_Instrumente', 'Schwarz Fensternetz'];
+      const O = vfModellPfad(id), A = await hol(O + 'auto.json'), P = await hol(O + 'auto_perf.json');
+      const B = await hol(O + 'auto.bin', 'bin'), Bl = await hol(O + 'auto_perf.bin', 'bin');
+      if (B.byteLength !== A.indexAb + A.indizes * 2 || Bl.byteLength !== P.indexAb + P.indizes * 2) f.push(id + ': Dateilaenge');
+      if (P.format !== 'k16') f.push(id + ': leicht nicht kompakt');
+      for (const n of muss) for (const M of [A, P]) if (!M.teile.some((x) => x.name === n || x.name.indexOf(n + ' ') === 0)) f.push(id + (M === P ? ' leicht' : '') + ' ohne ' + n);
+      if (!(A.haube && A.haube.vor < 0.5 && A.haube.seite > 0)) f.push(id + ': Kamera nicht auf dem Fahrerplatz');
+      if (!A.teile.some((x) => vfTeilMeta(Object.assign({}, x))._figur)) f.push(id + ': Fahrerfigur nicht erkannt');
+      if (!(A.lenkrad && A.lenkrad.pivot.every(Number.isFinite) && A.lenkrad.teile.every((n) => A.teile.some((x) => x.name === n)))) f.push(id + ': Lenkrad dreht nicht mit');
+      if (A.lack && !A.teile.some((x) => x.tex === A.lack.tex)) f.push(id + ': lack.tex ' + A.lack.tex);
+      mass.push(id + ' ' + (A.indizes / 3) + ' / ' + (P.indizes / 3) + ' Dreiecke');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+  stAdd('Virtuell PR Gnen54 (25.12.2026): Rückspiegel auch in der Innenraumkamera, wenn das Auto keine 3D-Spiegel hat (Baja)', () => {
+    const f = [], m = VF.modell, vr = VF.vr;
+    try {
+      VF.vr = null; VF.modell = { meta: { kennung: 'baja' } };
+      if (!vfSpiegelImCockpit()) f.push('ohne Cockpitmodell aus');
+      VF.modell = { meta: {}, vrCockpit: { meta: { teile: [{ rolle: 'spiegel_l' }] } } };
+      if (vfSpiegelImCockpit()) f.push('doppelt mit 3D-Spiegeln');
+      // Die Spiegel wandern auch in der Innenraumkamera mit der Sitzposition.
+      const L = vfSpiegelRechtecke(1280, 720, 'baja', 1, 'aussen'), V = { tanV: 0.675, neig0: vfSpiegelNeigung('cockpit', {}) };
+      const y = (hoch) => vfSpiegelMitSitz(L, 1280, 720, V, { hoch, vor: 0, neig: 0 })[0].q[1];
+      if (!(y(0.15) < y(0) && y(0) < y(-0.15))) f.push('Hoehenverstellung bewegt die Spiegel nicht: ' + [y(0.15), y(0), y(-0.15)]);
+      if (Math.abs(V.neig0 - 2.58) > 0.01 || vfSpiegelNeigung('haube', { haube: { neigung: 6 } }) !== 6) f.push('Neigung');
+    } finally { VF.modell = m; VF.vr = vr; }
+    return { ok: !f.length, mass: f.join(' | ') || 'Baja ja, mit 3D-Spiegeln nein' };
+  });
+  stAdd('Virtuell PR Gnen54 (25.12.2026): Motorleistung, Gangabstufung und Heckgriff je Auto wirken und gehen nach der Fahrt zurück', async () => {
+    if (location.protocol === 'file:') return { skip: true, mass: 'file://, der Browser verbietet das Laden' };
+    const f = [], merk = [VF.leistungF, VF.vmaxF, VF.momentU];
+    let mass = '';
+    try {
+      const st = { setupLeistung: 1, setupVmax: 1 };
+      VF.leistungF = 0.6; VF.vmaxF = 0.75; VF.momentU = 0;
+      vfLeistungHalten(st); vfLeistungHalten(st);
+      if (Math.abs(st.setupLeistung - 0.6) > 1e-9 || Math.abs(st.setupVmax - 0.75) > 1e-9) f.push('Leistung ' + st.setupLeistung + '/' + st.setupVmax);
+      st.setupLeistung = 1.08; st.setupVmax = 1;   // Rennstart setzt das Setup neu
+      vfLeistungHalten(st); vfLeistungZurueck(st);
+      if (st.setupLeistung !== 1.08 || st.setupVmax !== 1 || VF.leistungF !== 1) f.push('Leistung nicht zurueck');
+      const st2 = { setupLeistung: 1, setupVmax: 1 }; vfLeistungHalten(st2);
+      if (st2.setupLeistung !== 1 || st2.vfLeistSoll !== undefined) f.push('ohne Faktor veraendert');
+      const p = (await (await fetch('img/autos/baja/auto.json')).json()).physik;
+      const P = vfPhysikAus(p), nk = vfPhysikAus(Object.assign({}, p, { heck: null })), z = { vy: 0, r: 0 };
+      if (Math.abs(nk.muH / nk.muV - 1.28) > 1e-9 || nk.tc !== VF_GT3.tc || nk.driftGrenze) f.push('ohne heck veraendert');
+      let mx = 0; for (let i = 0; i < 240; i++) { vfDynamik(z, 14, 2, 1, 0.5, 1 / 60, 0.74, P); mx = Math.max(mx, -Math.atan2(z.vy, 14) * 57.3); }
+      if (!(mx > 6 && mx < 20)) f.push('Heck unter Gas ' + mx.toFixed(1) + ' Grad');
+      const c = physEngine.config, vor = [c.gears, c.upshiftRpm, c.downshiftRpm];
+      if (!VF.getriebeVorher) {
+        try {
+          vfGetriebeSetzen(p.getriebe);
+          if (c.gears === vor[0] || c.gears.length !== p.getriebe.baender.length || !(c.gears[0].ratio > vor[0][0].ratio)) f.push('Getriebe nicht gesetzt');
+          for (let i = 1; i < c.gears.length; i++) if (!(c.upshiftRpm * c.gears[i].ratio / c.gears[i - 1].ratio > c.downshiftRpm + 300)) f.push('Gang ' + (i + 1) + ' pendelt');
+        } finally { vfGetriebeZurueck(); }
+        if (c.gears !== vor[0] || c.upshiftRpm !== vor[1] || c.downshiftRpm !== vor[2]) f.push('Getriebe nicht zurueck');
+      }
+      mass = 'Heck unter Gas ' + mx.toFixed(1) + ' Grad, ' + p.getriebe.baender.length + ' eigene Gaenge';
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally { [VF.leistungF, VF.vmaxF, VF.momentU] = merk; }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass };
+  });
   // v1.8.105 BESTELLT: "der rote Porsche mit Drachen sollte etwas dunkelroter sein, goldene Felgen haben, und sehr glänzend sein
   // (glänzender Lack)"
   stAdd('Virtuell PR Gnen54 (08.12.2026): VW Fusca 1500 Oettinger in der Liste mit Modell, leichter Fassung und eigenem Boxer-4-Klang; Kaefer 1303 mit Innenraum, Fahrer, Lenkrad und Fahrerkamera', async () => {
@@ -47279,11 +47353,11 @@
       if (vfStreckePopupListe().indexOf('rallye') < 0) f.push('rallye fehlt in vfStreckePopupListe');
       if (VF_MODELL_PFADE.capri_gr5 !== 'img/autos/capri_gr5/') f.push('capri_gr5 Pfad fehlt');
       if (VF_MOTOR_FEST.capri_gr5 !== 'capri_zakspeed') f.push('capri_gr5 Motor falsch');
-      if (typeof VF_RALLYE_NUR_AUTOS === 'undefined' || VF_RALLYE_NUR_AUTOS.length !== 18) {
-        f.push('VF_RALLYE_NUR_AUTOS Laenge != 18');
+      if (typeof VF_RALLYE_NUR_AUTOS === 'undefined' || VF_RALLYE_NUR_AUTOS.length !== 19) {
+        f.push('VF_RALLYE_NUR_AUTOS Laenge != 19');
       }
-      if (typeof VF_RALLYE_AUTOS === 'undefined' || VF_RALLYE_AUTOS.length !== 20) {
-        f.push('VF_RALLYE_AUTOS Laenge != 20');
+      if (typeof VF_RALLYE_AUTOS === 'undefined' || VF_RALLYE_AUTOS.length !== 21) {
+        f.push('VF_RALLYE_AUTOS Laenge != 21');
       }
       for (const a of (VF_RALLYE_NUR_AUTOS || [])) {
         if (Object.prototype.hasOwnProperty.call(VF_MODELL_PFADE, a.v)) f.push('Rallye-Auto in VF_MODELL_PFADE: ' + a.v);
@@ -47301,7 +47375,7 @@
       if (!vfIstRallyeModus()) f.push('vfIstRallyeModus() nach Wahl von rallye false');
       if (vfHandling() !== 'rallye') f.push('vfHandling() nicht auf rallye geschaltet: ' + vfHandling());
       const liste = vfAutoListe().map((a) => a.v);
-      if (liste.length !== 20 || liste.join(',') !== VF_RALLYE_AUTOS.join(',')) f.push('vfAutoListe Rallye-Filter falsch: ' + liste.length);
+      if (liste.length !== 21 || liste.join(',') !== VF_RALLYE_AUTOS.join(',')) f.push('vfAutoListe Rallye-Filter falsch: ' + liste.length);
       if (liste.indexOf('capri_gr5') >= 0) f.push('capri_gr5 faelschlich in Rallye waehlbar');
       for (const id of liste) {
         if (!vfModellPfad(id) || vfModellPfad(id) === 'img/autos/v5r/') f.push('Modellpfad fehlt fuer ' + id);
@@ -50020,7 +50094,200 @@
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : '19 Floats, 6 Belaege + Wiese + Fels, ' + progInfo };
   });
-
+  // 22.12.2026 (Gnen54): InDeQ Gravel Park - Raster der DXF-Flaeche (Asphalt/Sand), Poller-Kaesten, Startampel, NPC-Gassen.
+  stAdd('Virtuell v2.0.26: Streckenlicht (Strahler an der Fahrerbox, Flutlichtmasten) am Gravel Park und InDeQ-Ring', () => {
+    const f = [], merk = { tz: VF.tz, id: VF.freiId, frei: VF.frei, gel: VF.gel };
+    let n = 0;
+    try {
+      VF.frei = null; VF.gel = null;
+      for (const id of Object.keys(VF_STRLICHT.strecken)) {
+        if (!VF_FREIE[id]) f.push(id + ': Strecke fehlt');
+        const S = VF_STRLICHT.strecken[id], K = vfStrLichtKreise(id), D = vfStrLichtDaten(id, () => 0), b = S.strahler;
+        const koepfe = S.masten.length + (S.fluter || []).reduce((z, F) => z + F.ziele.length, 0);
+        n += koepfe;
+        if (K.length !== koepfe + 1 || D.punkte.length !== koepfe + 1) f.push(id + ': Anzahl');
+        if (D.daten.some((v) => !Number.isFinite(v)) || D.glas.some((v) => !Number.isFinite(v))) f.push(id + ': Zahlen');
+        if (Math.hypot(b.licht[0] - b.fuss[0], b.licht[1] - b.fuss[1]) > 12) f.push(id + ': Strahler zu weit weg');
+        if (S.masten.some((m) => m.length !== 5 || !(m[4] > 0))) f.push(id + ': Mast ohne Lichtabstand');
+        VF.freiId = id;
+        VF.tz = VF_TAGESZEITEN.find((z) => z.id === 'mittag'); if (vfStrLichtKarte(b.licht[0], b.licht[1], 48).length || vfStrLichtGlsl()) f.push(id + ': leuchtet mittags'); if (vfStrLichtSichtbar() !== !!S.immer) f.push(id + ': Masten am Tag');
+        for (const tz of ['abend', 'nacht']) { VF.tz = VF_TAGESZEITEN.find((z) => z.id === tz); if (!vfStrLichtKarte(b.licht[0], b.licht[1], 48).length || !vfStrLichtGlsl('ob')) f.push(id + ': kein Licht ' + tz); }
+        VF.freiId = 'zolder'; if (vfStrLichtKarte(b.licht[0], b.licht[1], 48).length) f.push('Licht auf fremder Strecke');
+      }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally { VF.tz = merk.tz; VF.freiId = merk.id; VF.frei = merk.frei; VF.gel = merk.gel; }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : n + ' Lampen, 2 Boxenstrahler, nur abends und nachts' };
+  });
+  // 25.12.2026 (Gnen54): Panzerstrecke im Gravel Park - tiefer gelegt, tiefe Spuren, nirgends Abseitsbremse, Runde zaehlt, Wiese darunter.
+  stAdd('Virtuell v2.0.50: Gravel Park Panzerstrecke (tiefe Spuren, keine Abseitsbremse, Runde zaehlt)', async () => {
+    const f = [], alt = { frei: VF.frei }, altP = vfPufferF;
+    const D = await vfFreiLaden('gravelpark');
+    if (!D.panzer || !D.raster || !D.relief || !D.relief.tief) return { ok: false, mass: 'keine Panzerstrecke' };
+    let tiefst = 0, summe = 0, spur = 0, fehl = 40, ueber = 0;
+    try {
+      VF.frei = D;
+      const M = D.panzer, n = M.length;
+      let sechs = 0, brems = 0;
+      for (let i = 1; i + 1 < n; i++) {
+        const dx = M[i + 1][0] - M[i - 1][0], dy = M[i + 1][1] - M[i - 1][1], l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l;
+        if (vfRasterBelag(M[i][0], M[i][1]) === 6) sechs++;
+        // bis 48 cm neben der Mitte (weit ueber die Kante hinaus) darf nichts bremsen; Richtung alte Strecke nur bis dorthin
+        if (i > 15 && i < n - 15) for (const sg of [1, -1]) for (let q = 0; q <= 45; q += 3) { const b = vfRasterBelag(M[i][0] + sg * nx * q, M[i][1] + sg * ny * q); if (b > 0 && b < 5) break; if (b === 0) brems++; }
+        let lo = 9, hi = -9, su = 0, z = 0;
+        for (let q = -9; q <= 9; q += 0.25) { const h = vfGpReliefH(M[i][0] + nx * q, M[i][1] + ny * q); lo = Math.min(lo, h); hi = Math.max(hi, h); su += h; z++; }
+        tiefst = Math.min(tiefst, lo); if (i > 15 && i < n - 15) { spur += (hi - lo) / (n - 31); summe += su / z / (n - 31); }
+      }
+      if (sechs < n * 0.8) f.push('Raster 6 nur ' + sechs + '/' + n);
+      if (brems) f.push('Abseitsbremse an ' + brems + ' Stellen');
+      if (!(tiefst < -1.4)) f.push('tiefste Spur ' + tiefst.toFixed(2));
+      if (!(summe < -0.7)) f.push('nicht tiefer gelegt ' + summe.toFixed(2));
+      if (!(spur > 0.45)) f.push('Spuren zu flach ' + spur.toFixed(2));
+      const m = M[n >> 1];
+      if (vfSandGriff(m[0], m[1]) !== VF_GP.panzerGriff) f.push('Griff ' + vfSandGriff(m[0], m[1]));
+      // Runde ueber die Panzerstrecke: der Bahnpunkt laeuft auf der alten Mittellinie mit, die Runde bleibt gueltig
+      const P = vfSchliessstelle(D.pts), N = trackNormals(P), k = P.length, nah = (q) => { let b = 0, bd = 1e9; P.forEach((p, i) => { const e = Math.hypot(p.x - q[0], p.y - q[1]); if (e < bd) { bd = e; b = i; } }); return b; };
+      let W = M.map((q) => [q[0], q[1]]), a = nah(W[0]), e = nah(W[n - 1]);
+      if (a > e) { W.reverse(); [a, e] = [e, a]; }
+      const weg = P.slice(0, a).map((p) => [p.x, p.y]).concat(W, P.slice(e + 1).map((p) => [p.x, p.y]));
+      const fein = []; weg.forEach((q, i) => { const r = weg[(i + 1) % weg.length], s = Math.max(1, Math.ceil(Math.hypot(r[0] - q[0], r[1] - q[1]) / 0.8)); for (let j = 0; j < s; j++) fein.push([q[0] + (r[0] - q[0]) * j / s, q[1] + (r[1] - q[1]) * j / s]); });
+      let idx = 0, fort = 0, prev = null; const da = new Set();
+      for (const q of fein) {
+        const o = vfOrt(P, N, q[0], q[1], idx); let d = o.idx - idx; if (d > k / 2) d -= k; if (d < -k / 2) d += k; fort += d; idx = o.idx;
+        const bk = Math.min(39, Math.floor(idx / k * 40)); if (prev !== null && (bk - prev + 40) % 40 === 2) da.add((prev + 1) % 40); da.add(bk); prev = bk;
+      }
+      fehl = 40 - da.size;
+      if (!(fort > k * 0.95 && fort < k * 1.05)) f.push('Runde ' + fort + '/' + k);
+      if (fehl > 4) f.push(fehl + ' von 40 Abschnitten fehlen');
+      // Wiese liegt unter der Panzerstrecke (neue Grafik)
+      let v = null; vfPufferF = (gl, x) => { v = x; return { n: x.length / 8 }; };
+      vfU3Feldboden(null, D.pts);
+      for (let i = 0; i < v.length; i += 24) for (const [p, q, r] of [[1 / 3, 1 / 3, 1 / 3], [0.8, 0.1, 0.1], [0.1, 0.8, 0.1], [0.1, 0.1, 0.8]]) {
+        const c = (o) => v[i + o] * p + v[i + 8 + o] * q + v[i + 16 + o] * r, x = c(0), z = c(2);
+        if (vfRasterBelag(x, z) === 6 && c(1) > vfGpReliefH(x, z) + 0.08) ueber++;
+      }
+      if (ueber) f.push('Wiese ragt an ' + ueber + ' Stellen heraus');
+      if (vfLadeKarteSvg(null, D.pts).indexOf('#8a6238') < 0) f.push('Karte ohne Panzerstrecke');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally { VF.frei = alt.frei; vfPufferF = altP; }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'im Mittel ' + summe.toFixed(2) + ', tiefste Spur ' + tiefst.toFixed(2) + ', Spurtiefe ' + spur.toFixed(2) + ' Einheiten, ' + fehl + ' Abschnitte ausgelassen' };
+  });
+  stAdd('Virtuell v2.0.26: Gravel Park in der neuen Grafik - Senke, Poller und Ziellinie frei (kein Fahrbahnband, Wiese abgesenkt, kein Gras auf der Matte)', async () => {
+    const f = [], alt = VF.frei, altP = vfPufferF;
+    const d = await fetch('img/strecken/gravelpark.json').then((r) => r.json());
+    try {
+      VF.frei = { raster: vfRasterDekodieren(d.raster), relief: vfGpReliefDekodieren(d.relief) };
+      const s = vfGpSenke(); if (!s) f.push('keine Senke');
+      let a = null; vfPufferF = (gl, x) => { a = x; return { n: x.length / 8 }; };
+      vfU3Feldboden(null, d.pts.map((p) => ({ x: p[0], y: p[1] })));
+      let zu = 0, tief = 0, fl = 0;
+      for (let i = 0; i < a.length; i += 24) {
+        fl += Math.abs((a[i + 8] - a[i]) * (a[i + 18] - a[i + 2]) - (a[i + 16] - a[i]) * (a[i + 10] - a[i + 2])) / 2;
+        const x = (a[i] + a[i + 8] + a[i + 16]) / 3, y = (a[i + 1] + a[i + 9] + a[i + 17]) / 3, z = (a[i + 2] + a[i + 10] + a[i + 18]) / 3, h = vfGpReliefH(x, z);
+        if (h < -0.2) { tief++; if (y > h + 0.12) zu++; }
+      }
+      const X = d.pts.map((p) => p[0]), Y = d.pts.map((p) => p[1]), soll = (Math.max(...X) - Math.min(...X) + 8000) * (Math.max(...Y) - Math.min(...Y) + 8000);
+      if (Math.abs(fl / soll - 1) > 1e-3) f.push('Feld hat Luecken oder Ueberlappung: ' + (fl / soll).toFixed(4));
+      if (!(tief > 100)) f.push('Senke nicht geteilt: ' + tief); if (zu) f.push(zu + ' Dreiecke der Wiese ueber der Senke');
+      if (d.gitter.plaetze.some((p) => vfRasterRasenAn(p[0], p[1]))) f.push('Gras auf den Startplaetzen');
+      if (vfU3FlaechenZeichnen.toString().indexOf('if (!ohneBand) zeichne(F.strasse') < 0) f.push('Fahrbahnband auf Raster-Strecken');
+    } finally { VF.frei = alt; vfPufferF = altP; }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Wiese liegt in der Senke unter der Matte, kein Band darueber' };
+  });
+  stAdd('Virtuell v2.0.7: InDeQ Gravel Park (Raster, Sand, Poller, Startampel)', async () => {
+    const f = [];
+    const d = await fetch('img/strecken/gravelpark.json', { cache: 'no-cache' }).then((r) => r.json());
+    const R = vfRasterDekodieren(d.raster);
+    if (!R || R.b.length !== d.raster.nx * d.raster.ny) f.push('Raster');
+    const zahl = [0, 0, 0];
+    if (R) for (let i = 0; i < R.b.length; i++) zahl[R.b[i]] = (zahl[R.b[i]] || 0) + 1;
+    if (!(zahl[1] > 1000 && zahl[2] > 500)) f.push('Asphalt/Sand ' + zahl.join('/'));
+    const altF = VF.frei;
+    try {
+      VF.frei = { raster: R };
+      const p0 = d.pts[0];
+      if (vfRasterBelag(p0[0], p0[1]) !== 1) f.push('Start nicht auf Asphalt');
+      if (vfRasterBelag(1e4, 1e4) !== 0) f.push('aussen nicht neben der Bahn');
+      let sand = null;
+      for (const p of d.pts) if (vfRasterBelag(p[0], p[1]) === 2) { sand = p; break; }
+      if (!sand || vfSandGriff(sand[0], sand[1]) >= 1) f.push('Sandgriff');
+    } finally { VF.frei = altF; }
+    const K = vfHindernisKaesten(d.kaesten);
+    if (K.length < 3) f.push('Poller ' + K.length);
+    if (!d.startAmpel || typeof vfBoxAmpelDaten !== 'function') f.push('Startampel');
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Raster ' + d.raster.nx + 'x' + d.raster.ny + ', Asphalt ' + zahl[1] + ', Sand ' + zahl[2] + ', Poller-Kaesten ' + K.length };
+  });
+  // 22.12.2026 (Gnen54, Karte "Curb wie Toerner, Ein-/Ausfahrt an Enden"): Servicebereich aus service.dxf.
+  stAdd('Virtuell v2.0.15: Gravel Park Senke am Start (Fusion Senke.stl, Rasenboden abgesenkt, Poller auf dem Senkenboden)', async () => {
+    const f = [];
+    const d = await fetch('img/strecken/gravelpark.json', { cache: 'no-cache' }).then((r) => r.json());
+    const Rl = vfGpReliefDekodieren(d.relief);
+    if (!Rl || !Rl.senke) return { ok: false, mass: 'keine Senke' };
+    const S = Rl.senke; let lo = 0; for (let i = 0; i < Rl.h.length; i++) { const x = Rl.x0 + (i % Rl.nx) * Rl.d, y = Rl.y0 + Math.floor(i / Rl.nx) * Rl.d; if (x >= S.x0 && x <= S.x1 && y >= S.y0 && y <= S.y1) lo = Math.min(lo, Rl.h[i]); }
+    if (!(lo < -0.8 && lo > -1.3)) f.push('Tiefe ' + lo.toFixed(2));
+    const altF = VF.frei;
+    let hPol = 0, yB = 0;
+    try {
+      VF.frei = { relief: Rl };
+      hPol = vfGpReliefH(d.startAmpel.x, d.startAmpel.y);
+      yB = vfGpBodenY(d.startAmpel.x, d.startAmpel.y, -0.05);
+    } finally { VF.frei = altF; }
+    if (!(hPol < -0.4)) f.push('Pollerspitze nicht in der Senke ' + hPol.toFixed(2));   // Gelaende laeuft bis zum Pollerfuss (-5 mm) an
+    if (!(yB < hPol)) f.push('Rasenboden nicht abgesenkt');
+    return { ok: !f.length, mass: f.length ? f.join(', ') : ('Senke bis ' + lo.toFixed(2) + ' Einheiten, Ampel auf ' + hPol.toFixed(2)) };
+  });
+  stAdd('Virtuell v2.0.12: Gravel Park Gelaende im Sand (Relief, Spurrillen, Asphalt eben) und Startampel bodengleich', async () => {
+    const f = [];
+    const d = await fetch('img/strecken/gravelpark.json', { cache: 'no-cache' }).then((r) => r.json());
+    const Rl = vfGpReliefDekodieren(d.relief), Ra = vfRasterDekodieren(d.raster);
+    if (!Rl) return { ok: false, mass: 'kein Relief' };
+    const altF = VF.frei;
+    let sand = 0, sandN = 0, asph = 0, maxH = 0;
+    try {
+      VF.frei = { relief: Rl, raster: Ra };
+      for (let y = -90; y <= 90; y += 1.5) for (let x = -135; x <= 135; x += 1.5) {
+        const b = vfRasterBelag(x, y), h = vfGpReliefH(x, y);
+        maxH = Math.max(maxH, h);
+        if (b === 2) { sandN++; if (h > 0.05) sand++; }
+        if (b === 1 && h > 0.02) asph++;
+      }
+    } finally { VF.frei = altF; }
+    if (!(sand > sandN * 0.6)) f.push('Sand ohne Hoehe ' + sand + '/' + sandN);
+    if (asph > 20) f.push('Asphalt nicht eben ' + asph);
+    if (!(maxH > 0.3 && maxH < 0.8)) f.push('max ' + maxH.toFixed(2));
+    if (!(d.startAmpel && d.startAmpel.h === 0)) f.push('Startampel nicht bodengleich');
+    return { ok: !f.length, mass: f.length ? f.join(', ') : ('Sand mit Hoehe ' + sand + '/' + sandN + ', max ' + maxH.toFixed(2)) };
+  });
+  stAdd('Virtuell v2.0.8: Gravel Park Servicebereich (Gasse im Raster, Steg-Curb, 3 Boxen, NPC-Box frei, Flatterband, nur Rallye-Autos)', async () => {
+    const f = [];
+    const d = await fetch('img/strecken/gravelpark.json', { cache: 'no-cache' }).then((r) => r.json());
+    const R = vfRasterDekodieren(d.raster), zahl = [0, 0, 0, 0, 0, 0];
+    if (R) for (let i = 0; i < R.b.length; i++) zahl[R.b[i]]++;
+    if (!(zahl[3] > 300 && zahl[4] > 50)) f.push('Raster Gasse/Steg ' + zahl[3] + '/' + zahl[4]);
+    if (d.kacheln.filter((k) => k === 'PIT').length !== 1) f.push('PIT-Kachel');
+    if (!d.steg || !(d.steg.pts.length > 20) || !(Math.abs(d.steg.b - 2.15) < 1e-6)) f.push('Steg');
+    if (!Array.isArray(d.buchtPkt) || d.buchtPkt.length !== d.pts.length) f.push('buchtPkt');
+    const quer = (d.markierungen || []).filter((m) => m.immer && m.pts.length === 2);
+    if (quer.length !== 10) f.push('Boxenlinien ' + quer.length);
+    if (!VF_FREIE.gravelpark.stegCurb || !VF_FREIE.gravelpark.npcDruck) f.push('stegCurb/npcDruck');
+    const altF = VF.frei;
+    try {
+      VF.frei = { raster: R };
+      const m = d.steg.pts[Math.floor(d.steg.pts.length / 2)];
+      if (!vfRasterSteg(m[0], m[1])) f.push('Steg nicht im Raster');
+    } finally { VF.frei = altF; }
+    // Box besetzt: ein zweiter NPC mit demselben Feld faehrt eine Runde spaeter.
+    if (vfNpcBoxEntscheiden.toString().indexOf('vfNpcBoxFeldNr(o) === vfNpcBoxFeldNr(npc)') < 0) f.push('Feld-Sperre');
+    // Nur Rallye-Autos (Spieler und NPCs) wie bei der Infinite Rallye
+    if (typeof vfIstGravelModus !== 'function' || vfAutoListe.toString().indexOf('vfIstGravelModus()') < 0 || vfAutoWahl.toString().indexOf('vfIstGravelModus()') < 0
+      || vfNpcGegnerPlan.toString().indexOf('vfIstGravelModus()') < 0) f.push('Rallye-Autos');
+    // Flatterband und Leitpfosten an den Sandabschnitten
+    if (!Array.isArray(d.baender) || d.baender.length < 4) f.push('Flatterband');
+    else {
+      const altF2 = VF.frei, altB = VF.gpBand;
+      try { VF.frei = { baender: d.baender }; vfGpBandStart(); if (!VF.gpBand || !(VF.gpBand.pfosten.length > 20)) f.push('Pfosten'); } finally { VF.frei = altF2; VF.gpBand = altB; }
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Gasse ' + zahl[3] + ', Steg ' + zahl[4] + ' Zellen, 3 Boxen (10 Linien), Steg ' + d.steg.pts.length + ' Punkte' };
+  });
   // ---- v2.0.8 BESTELLT: "Mach die Grafik im Ulta-Modus fotorealistisch. Es sollte trotzdem noch flüssig laufen." ----
   stAdd('Virtuell v2.0.8: Kamera in Ultra (lineares Licht, Tonwertkurve samt Umkehrung, alte Shader, Kantenglaettung, Aufloesung nach Leistung)', () => {
     const f = [], mass = [];

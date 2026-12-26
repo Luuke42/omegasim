@@ -54669,3 +54669,43 @@
     if (sMalen.indexOf('VF_CK_TINT_EMIS_U3') < 0) f.push('vfVrCockpitMalen nutzt noch Inline-Farb-Arrays');
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Preload in virtuellStarten + Atlas-Preload + max 2 Kacheln/66ms + konstante Tint-Arrays' };
   });
+
+  // v2.0.54: Realistisches NPC-Wegdrehen bei Crashes (begrenzte Gierrate, Reifenreibung, kein Cartoon-Kreisel)
+  stAdd('v2.0.54: Virtuelle NPC-Crashes drehen realistisch aus (kein Cartoon-Kreisel, Daempfung & Gegenlenken)', () => {
+    const f = [];
+    const merkPts = VF.pts, merkNrm = VF.nrm, merkAktiv = VF.aktiv, merkNpcs = VF.npcs;
+    const merkFrei = VF.frei, merkGel = VF.gel, merkTempo = VF.tempoFaktor;
+    try {
+      const pts = vfSchliessstelle(trackCenterline(codeToTrack('SG11R3G12R3').tiles)), nrm = trackNormals(pts);
+      const bg = vfNpcBogen(pts);
+      VF.pts = pts; VF.nrm = nrm; VF.npcBogen = bg.bogen; VF.npcRunde = bg.runde; VF.aktiv = false; VF.frei = null; VF.gel = null; VF.tempoFaktor = 1;
+      const npc = { auto: 'v5r', idx: 20, s: null, offset: 0, versatz: 0, versatzZiel: 0, kmh: 2.2, faktor: 1, aggro: 0.5, x: pts[20].x, y: pts[20].y, h: pts[20].heading || 0, motor: vfNpcMotor(), bahn: null };
+      vfNpcSteuern(npc, 0, pts, nrm);
+      const h0 = npc.h;
+      vfNpcRaus(npc, 0, -1, 1, 0, 0.5, 3.2, 12.0);
+      const wrStart = Math.abs(npc.raus ? npc.raus.wr : 0);
+      if (!(wrStart >= 90 && wrStart <= 250)) f.push('Start-Gierrate unrealistisch: ' + wrStart.toFixed(1) + ' deg/s');
+      npc.raus.bis = rennZeitJetzt() + 100000;
+      let gesamtDreh = 0, lenkAktiv = false;
+      for (let k = 0; k < 60; k++) {
+        const hVor = npc.h;
+        vfNpcRausSchritt(npc, 1 / 30);
+        gesamtDreh += Math.abs(((npc.h - hVor) % 360 + 540) % 360 - 180);
+        if (Math.abs(npc.lenkWinkel || 0) > 0.08) lenkAktiv = true;
+      }
+      const wrEnde = Math.abs(npc.raus ? npc.raus.wr : 0);
+      if (!(gesamtDreh >= 65 && gesamtDreh <= 250)) f.push('Gesamtdrehung unrealistisch: ' + gesamtDreh.toFixed(1) + ' deg');
+      if (!(wrEnde < 20)) f.push('Drehrate klingt nicht ab: ' + wrEnde.toFixed(1) + ' deg/s');
+      if (!lenkAktiv) f.push('Kein Gegenlenken beim Rutschen');
+      // Leichtes Tuer-an-Tuer-Schubsen (vnMs ~ 3 m/s) darf keinen Voll-Spin ausloesen
+      const a = { idx: 20, s: 0, offset: 0, versatz: 0, kmh: 2.0, x: pts[20].x, y: pts[20].y, h: 0, vy: 0, r: 0, motor: { state: { speedKmh: 2.0 } } };
+      const b = { idx: 20, s: 0, offset: 0, versatz: 0, kmh: 1.9, x: pts[20].x + VF_AUTO.B * 0.72, y: pts[20].y, h: 0, vy: 0, r: 0, motor: { state: { speedKmh: 1.9 } } };
+      VF.npcs = [a, b]; VF.npcCrashBis = 0;
+      vfNpcGegenseitig(0.05, 8);
+      if (a.raus || b.raus) f.push('Leichter Tuer-Kontakt loest Abflug aus');
+      return { ok: !f.length, mass: f.length ? f.join(' | ') : ('wr0=' + wrStart.toFixed(0) + ' deg/s -> ' + gesamtDreh.toFixed(0) + ' deg gesamt, wrEnde=' + wrEnde.toFixed(1) + ' deg/s, Gegenlenken ok') };
+    } finally {
+      VF.pts = merkPts; VF.nrm = merkNrm; VF.aktiv = merkAktiv; VF.npcs = merkNpcs;
+      VF.frei = merkFrei; VF.gel = merkGel; VF.tempoFaktor = merkTempo;
+    }
+  });

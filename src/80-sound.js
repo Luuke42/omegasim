@@ -77,7 +77,10 @@
       if (sampleEngine.master) sampleEngine.master.gain.setTargetAtTime(0, audioCtx.currentTime, 0.05);
     }
     // v1.7.116: Brems-, Reifen- und Offroad-Schleifen laufen sonst nach "Ton aus" weiter.
-    if (!soundEnabled) schleifenStoppen();
+    if (!soundEnabled) {
+      schleifenStoppen();
+      if (typeof ghostStartHeulenStoppen === 'function') ghostStartHeulenStoppen();
+    }
   });
 
   // Der ERSATZMOTOR, seit v0.5 nicht mehr im Menue. Vier Oszillator-Charaktere, live
@@ -2114,6 +2117,7 @@
   // v1.0.30 BESTELLT: "Wenn das Rennen beendet wird, stoppe auch die Ghost-Sounds." Alle
   // NPC-Stimmen aus, auch bei denen, die noch ihre Auslaufrunde fahren oder abstellen.
   function ghostStimmenRennende() {
+    ghostStartHeulenStoppen();
     for (const c of garage) {
       if (!c.ghost || c.ghost.nurOrt) continue;
       c.ghost.stumm = true;
@@ -2310,6 +2314,164 @@
       else ghostStimmeStoppen(c);
     }
   });
+
+  // ---- v2.0.45: MOTORHEULEN BEIM START (SPIELER + NPCs, ECHT & VIRTUELL) --------------------------------------------
+  // BESTELLT: "Erlaube motorheulen beim start auch von npcs".
+  // An der roten Startampel bleiben alle Autos sicher auf ihrem Startplatz (speedKmh = 0, motorPWM = 0),
+  // aber Spieler und NPCs duerfen die Motoren im Stand frei hochdrehen: Spieler ueber das Gaspedal,
+  // NPCs ueber gestaffelte, natuerliche Gasstoesse (Lichter 1-3) und Launch-Drehzahl-Halten (Lichter 4-5).
+  let startHeulenAn = true;
+  if ($('setting-start-heulen')) {
+    const elH = $('setting-start-heulen');
+    startHeulenAn = elH.checked;
+    elH.addEventListener('change', () => {
+      startHeulenAn = elH.checked;
+      if (!startHeulenAn) ghostStartHeulenStoppen();
+    });
+  }
+  function startHeulPlanNeu(idx) {
+    const k = Math.max(0, idx | 0);
+    const r = () => Math.random();
+    const b1t = 0.28 + (k % 5) * 0.27 + r() * 0.34;
+    const b1d = 0.24 + r() * 0.18;
+    const b1g = 0.62 + r() * 0.26;
+    const b2t = b1t + b1d + 0.68 + r() * 0.72;
+    const b2d = 0.22 + r() * 0.17;
+    const b2g = 0.58 + r() * 0.26;
+    const doppel = r() < 0.40;
+    return {
+      b1t, b1d, b1g,
+      b2t, b2d, b2g,
+      b3t: doppel ? (b2t + b2d + 0.16) : 99,
+      b3d: 0.16 + r() * 0.10,
+      b3g: 0.66 + r() * 0.22,
+      holdAb: 3.15 + (k % 4) * 0.18 + r() * 0.42,
+      holdGas: 0.58 + r() * 0.22,
+      f1: 3.4 + r() * 2.8, p1: r() * Math.PI * 2,
+      f2: 7.2 + r() * 4.4, p2: r() * Math.PI * 2,
+    };
+  }
+  function startHeulNpcGas(plan, tSek, stufe) {
+    if (!plan || !Number.isFinite(tSek) || tSek < 0) return 0;
+    const s = Number(stufe) || 0;
+    let g = 0;
+    const blip = (t0, dur, amp) => {
+      if (tSek < t0 || tSek > t0 + dur) return 0;
+      const u = (tSek - t0) / Math.max(0.05, dur);
+      return amp * Math.sin(u * Math.PI);
+    };
+    g = Math.max(g, blip(plan.b1t, plan.b1d, plan.b1g));
+    g = Math.max(g, blip(plan.b2t, plan.b2d, plan.b2g));
+    g = Math.max(g, blip(plan.b3t, plan.b3d, plan.b3g));
+    if (s >= 4 || tSek >= plan.holdAb) {
+      const ramp = Math.min(1, Math.max(0, (tSek - Math.min(plan.holdAb, 3.35)) / 0.45));
+      const mod = 0.045 * Math.sin(tSek * plan.f1 + plan.p1) + 0.025 * Math.sin(tSek * plan.f2 + plan.p2);
+      const hold = Math.max(0.42, Math.min(0.92, plan.holdGas + mod)) * Math.max(0.55, ramp);
+      g = Math.max(g, hold);
+    }
+    return Math.max(0, Math.min(1, g));
+  }
+  function startHeulenAnwenden(eng, gasEingabe, dt) {
+    if (!eng || !eng.state) return;
+    const st = eng.state;
+    const dtS = Math.max(0.004, Math.min(0.12, Number(dt) || 0.045));
+    const gas = Math.max(0, Math.min(1, Number(gasEingabe) || 0));
+    const cur = Number.isFinite(st.startHeulRpm) ? st.startHeulRpm : 0;
+    const tau = gas > cur ? 0.13 : 0.28;
+    const a = 1 - Math.exp(-dtS / tau);
+    let next = cur + (gas - cur) * a;
+    if (next < 0.002 && gas < 0.02) next = 0;
+    next = Math.max(0, Math.min(1, next));
+    // Sanftes Begrenzer-Stottern bei Vollgas im Stand, wie an einem echten Drehzahlbegrenzer
+    const onLim = next > 0.955 && gas > 0.88;
+    const eff = onLim ? (0.945 + 0.045 * (0.5 + 0.5 * Math.sin(performance.now() * 0.15))) : next;
+    st.startHeulRpm = next;
+    st.speedKmh = 0;
+    st.virtualSpeed = 0;
+    st.rpmFrac = eff;
+    st.rpm = IDLE_RPM + eff * (REDLINE_RPM - IDLE_RPM);
+    if (st.anzRpmFrac !== undefined) st.anzRpmFrac = eff;
+    st.engineLoad = gas > 0.03 ? Math.max(0.22, gas) : 0;
+    st.onLimiter = onLim;
+    st.isShifting = false;
+  }
+  function startHeulenAus(eng) {
+    if (!eng || !eng.state) return;
+    eng.state.startHeulRpm = 0;
+  }
+  let ghostStartHeulTimer = null, ghostStartHeulListe = [], ghostStartHeulAb = 0, ghostStartHeulStufeWert = 0;
+  function ghostStartHeulenStufe(stufe) {
+    ghostStartHeulStufeWert = Math.max(0, Math.min(5, Number(stufe) || 0));
+  }
+  function ghostStartHeulenStoppen() {
+    if (ghostStartHeulTimer) { clearInterval(ghostStartHeulTimer); ghostStartHeulTimer = null; }
+    for (const e of ghostStartHeulListe) {
+      if (audioCtx && e && e.stimme) {
+        stopSampleEngineIn(e.stimme);
+        if (e.stimme.pan) { try { e.stimme.pan.disconnect(); } catch (err) { /* egal */ } e.stimme.pan = null; }
+      }
+    }
+    ghostStartHeulListe = [];
+    ghostStartHeulAb = 0;
+    ghostStartHeulStufeWert = 0;
+  }
+  function ghostStartHeulenStarten() {
+    ghostStartHeulenStoppen();
+    if (!startHeulenAn || !soundEnabled || !audioCtx || typeof garage === 'undefined') return 0;
+    const ghosts = garage.filter((c) => c && c.role === 'ghost' && c.ghostSound !== false).slice(0, 3);
+    if (!ghosts.length) return 0;
+    ghostStartHeulAb = performance.now();
+    ghostStartHeulStufeWert = 1;
+    ghostStartHeulListe = ghosts.map((car, i) => ({
+      car,
+      plan: startHeulPlanNeu(i),
+      engine: {
+        state: {
+          rpm: IDLE_RPM, rpmFrac: 0, engineLoad: 0, speedKmh: 0, virtualSpeed: 0,
+          onLimiter: false, isShifting: false, currentGear: 0, startHeulRpm: 0,
+        },
+        config: { shiftMs: 120 },
+      },
+      stimme: { master: null, pan: null, nodes: null, over: null, car: null, knallMerk: {} },
+      letzt: ghostStartHeulAb,
+    }));
+    const schritt = () => {
+      if (!startHeulenAn || !soundEnabled || !audioCtx || (typeof raceState !== 'undefined' && raceState !== 'countdown')) {
+        ghostStartHeulenStoppen();
+        return;
+      }
+      if (typeof rennPauseAktiv === 'function' && rennPauseAktiv()) return;
+      const jetzt = performance.now();
+      const tSek = (jetzt - ghostStartHeulAb) / 1000;
+      for (const e of ghostStartHeulListe) {
+        const dt = Math.max(0.01, Math.min(0.12, (jetzt - e.letzt) / 1000));
+        e.letzt = jetzt;
+        const gas = startHeulNpcGas(e.plan, tSek, ghostStartHeulStufeWert);
+        startHeulenAnwenden(e.engine, gas, dt);
+        const st = e.stimme;
+        const soll = ghostStimmeModell(e.car);
+        if (!soll) continue;
+        if (!st.nodes || st.car !== soll) {
+          const aus = () => {
+            if (!audioCtx || !audioCtx.createStereoPanner) return motorAusgang();
+            if (!st.pan) { st.pan = audioCtx.createStereoPanner(); st.pan.connect(motorAusgang()); }
+            st.pan.pan.value = ghostStimmePan(e.car);
+            return st.pan;
+          };
+          if (!startSampleEngineIn(st, soll, aus, true)) continue;
+        }
+        const load = Math.max(0, Math.min(1, e.engine.state.engineLoad || 0));
+        updateSampleEngineIn(st, motorDrehzahl(e.engine.state, st.car), load, false, e.engine, 1);
+        if (!st.kern) {
+          const faktor = (!npcKlangAlt ? 0.8 : 0.45) * GHOST_LEISE;
+          fremdKnallTick(st.knallMerk, e.engine.state, load, st.pan || audioCtx.destination, faktor);
+        }
+      }
+    };
+    schritt();
+    ghostStartHeulTimer = setInterval(schritt, 45);
+    return ghostStartHeulListe.length;
+  }
 
   // ---- Was die Knoten gerade tun, fuer den Pruefstand ------------------------------
   //

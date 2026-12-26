@@ -313,6 +313,7 @@
       if (rennPause.erststart) {
         rennZeitTimeoutStop(raceCountdownTimer); raceCountdownTimer = null;
         ampelPlan = null; ampelSchritt = null;
+        if (typeof ghostStartHeulenStoppen === 'function') ghostStartHeulenStoppen();
         // Ein laufendes Rennintro (80d-rennintro.js) ebenfalls abbrechen: es spielt auf der
         // Audiouhr weiter und wuerde danach die Startampel MITTEN in der Pause beginnen. Die
         // Generation zuerst, damit sein "weiter" in startRaceCountdown() nichts mehr tut; den

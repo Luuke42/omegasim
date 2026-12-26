@@ -22539,6 +22539,7 @@
       ['setting-crash-damage', () => crashDetectionEnabled],
       ['setting-crash-stationary', () => crashStationarySafe],
       ['setting-offtrack', () => offtrackEffekt],
+      ['setting-start-heulen', () => startHeulenAn],
       ['setting-tyre-blankets', () => physEngine.config.tyreBlankets],
       ['setting-vibration', () => rumbleOn],
       ['sound-enable', () => soundEnabled],
@@ -53552,4 +53553,91 @@
       } catch (e) { f.push(id + ': ' + String(e && e.message || e)); }
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join(', ') };
+  });
+
+  // v2.0.45: Motorheulen beim Start fuer Spieler (Echt + Virtuell) und NPCs (virtuell + echte Ghosts)
+  stAdd('Motorheulen beim Start v2.0.45: Schalter, Spieler-Standgas (motorPWM=0), NPC-Gasstoesse & Ghost-Lebenszyklus', () => {
+    const f = [], mass = [];
+    const el = $('setting-start-heulen');
+    const merkHeul = startHeulenAn, merkEl = el ? el.checked : true;
+    const merkState = raceState, merkFlying = raceFlying, merkPhys = physicsEnabled;
+    const merkStrafe = $('race-fruehstart-strafe') ? $('race-fruehstart-strafe').value : 'pit';
+    const merkDrive = physEngine.state.driveMode, merkTy = throttleY;
+    const merkAmpel = VF.ampel, merkNpcs = VF.npcs;
+    let spRpm = 0;
+    try {
+      if (!el) f.push('#setting-start-heulen fehlt');
+      else {
+        if (!el.checked || !startHeulenAn) f.push('Vorgabe nicht aktiv');
+        if (!el.hasAttribute('data-preset-skip')) f.push('data-preset-skip fehlt');
+      }
+      // 1) NPC-Startplan: Gasstoesse bei Lichter 1-3 & Launch-Drehzahl bei Lichter 4-5
+      let maxBlip = 0, maxHold = 0;
+      for (let k = 0; k < 4; k++) {
+        const pl = startHeulPlanNeu(k);
+        for (let t = 0; t <= 3.2; t += 0.05) maxBlip = Math.max(maxBlip, startHeulNpcGas(pl, t, 2));
+        for (let t = 3.8; t <= 5.5; t += 0.1) maxHold = Math.max(maxHold, startHeulNpcGas(pl, t, 5));
+      }
+      if (maxBlip < 0.45) f.push('NPC-Gasstoss zu schwach (' + maxBlip.toFixed(2) + ')');
+      if (maxHold < 0.50) f.push('NPC-Launch-Drehzahl zu tief (' + maxHold.toFixed(2) + ')');
+      // 2) startHeulenAnwenden hebt RPM & Last bei speedKmh === 0
+      const probe = new CarreraPhysicsEngine();
+      for (let i = 0; i < 12; i++) startHeulenAnwenden(probe, 0.95, 0.045);
+      if (probe.state.speedKmh !== 0) f.push('speedKmh != 0 beim Heulen (' + probe.state.speedKmh + ')');
+      if (probe.state.rpmFrac < 0.70 || probe.state.engineLoad < 0.80) f.push('Drehzahl/Last nicht gestiegen (' + probe.state.rpmFrac.toFixed(2) + ')');
+      // 3) Spieler im Countdown: in Neutral (N) kein Fruehstart, motorPWM === 0, RPM steigt
+      physicsEnabled = true;
+      raceState = 'countdown'; raceFlying = false;
+      if ($('race-fruehstart-strafe')) $('race-fruehstart-strafe').value = 'pit';
+      fruehstartReset();
+      physEngine.state.driveMode = 'neutral';
+      startHeulenAus(physEngine);
+      throttleY = 0.85;
+      startHeulenAn = true;
+      for (let i = 0; i < 6; i++) { physLastTime = null; physicsStep(); }
+      spRpm = physEngine.state.rpmFrac || 0;
+      if (fruehstartGas(1)) f.push('Neutral-Heulen loeste Fruehstart aus');
+      if (physOutThrottle !== 0) f.push('motorPWM != 0 im Countdown (' + physOutThrottle + ')');
+      if (spRpm < 0.45) f.push('Spieler-RPM stieg im Stand nicht (' + spRpm.toFixed(2) + ')');
+      // Gegenprobe: im Gang loest Gas bei aktiver Strafe weiterhin Fruehstart aus
+      fruehstartReset();
+      physEngine.state.driveMode = 'forward';
+      physLastTime = null; physicsStep();
+      if (!fruehstartGas(1)) f.push('Gang-Gas bei aktiver Strafe nicht als Fruehstart erkannt');
+      if (physOutThrottle !== 0) f.push('motorPWM != 0 im Gang-Countdown (' + physOutThrottle + ')');
+      // 4) Virtuelle Ampel: NPCs heulen auf (und bleiben bei startHeulenAn=false im Leerlauf)
+      const dummyNpc = { kmh: 0, ax: 0, ay: 0, x: 0, y: 0, h: 0, startX: 0, startY: 0, startH: 0, startS: 0, motor: vfNpcMotor({ auto: 'gt3' }) };
+      VF.npcs = [dummyNpc];
+      const t0 = performance.now();
+      VF.ampel = { t0, aus: 6000, letzt: t0 };
+      let npcMaxRpm = 0;
+      for (let ms = 40; ms <= 4800; ms += 40) {
+        vfAmpelSchritt(t0 + ms);
+        npcMaxRpm = Math.max(npcMaxRpm, dummyNpc.motor.state.rpmFrac || 0);
+        if (dummyNpc.motor.state.speedKmh !== 0) { f.push('Virtueller NPC bewegte sich bei Rot'); break; }
+      }
+      if (npcMaxRpm < 0.40) f.push('Virtueller NPC heulte an der Ampel nicht auf (' + npcMaxRpm.toFixed(2) + ')');
+      startHeulenAn = false;
+      vfAmpelSchritt(t0 + 4900);
+      if ((dummyNpc.motor.state.rpmFrac || 0) > 0.01) f.push('Schalter Aus stoppt virtuelles NPC-Heulen nicht');
+      // 5) Echte Ghosts: Stop-Lebenszyklus wirft nie und raeumt sauber auf
+      try { ghostStartHeulenStoppen(); } catch (e) { f.push('ghostStartHeulenStoppen wirft: ' + e.message); }
+      mass.push('blip=' + maxBlip.toFixed(2) + ', hold=' + maxHold.toFixed(2) + ', spRpm=' + spRpm.toFixed(2) + ', npcRpm=' + npcMaxRpm.toFixed(2));
+    } finally {
+      startHeulenAn = merkHeul;
+      if (el) el.checked = merkEl;
+      physicsEnabled = merkPhys;
+      raceState = merkState; raceFlying = merkFlying;
+      if ($('race-fruehstart-strafe')) $('race-fruehstart-strafe').value = merkStrafe;
+      fruehstartReset();
+      physEngine.state.driveMode = merkDrive;
+      startHeulenAus(physEngine);
+      throttleY = merkTy;
+      VF.ampel = null;
+      try { vfAmpelSchritt(performance.now()); } catch (e) { /* egal */ }
+      VF.ampel = merkAmpel; VF.npcs = merkNpcs;
+      vfNpcStartHeulReset();
+      ghostStartHeulenStoppen();
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });

@@ -54,7 +54,16 @@
     const vor = ((iE - iA) % n + n) % n;
     const ausEnde = vor <= n / 2;            // true: P[letzter] ist die Ausfahrt
     const von0 = ausEnde ? iA : iE, bis = ausEnde ? iE : iA;
-    const S = ausEnde ? P[P.length - 1] : P[0], S2 = ausEnde ? P[P.length - 2] : P[1];
+    let S = ausEnde ? P[P.length - 1] : P[0], S2 = ausEnde ? P[P.length - 2] : P[1];
+    // 19.12.2026 GEMELDET (Gnen54): "Die Ampel fuer den Boxenausgang sollte ein Stueck zurueckgesetzt
+    // werden ... auf Hoehe der markierten Linie vor dem Boxenausgang" - steg.ampel [x, y]: Mast am naechsten Stegpunkt.
+    let zurueck = false;
+    if (Array.isArray(steg.ampel) && steg.ampel.length === 2) {
+      let j = 0, bd = Infinity;
+      for (let k = 0; k < P.length; k++) { const d = (P[k][0] - steg.ampel[0]) ** 2 + (P[k][1] - steg.ampel[1]) ** 2; if (d < bd) { bd = d; j = k; } }
+      const k2 = ausEnde ? Math.max(0, j - 1) : Math.min(P.length - 1, j + 1);
+      if (k2 !== j) { S = P[j]; S2 = P[k2]; zurueck = true; }
+    }
     let fx = S[0] - S2[0], fy = S[1] - S2[1];
     const fl = Math.hypot(fx, fy) || 1; fx /= fl; fy /= fl;
     // Zur Gasse hin: weg von der Mittellinie (die Gasse liegt jenseits des Stegs).
@@ -65,10 +74,32 @@
     const M = P[Math.floor(P.length / 2)], iM = vfBoxAmpelNaechster(pts, M[0], M[1]);
     const seite = ((M[0] - pts[iM].x) * nrm[iM].x + (M[1] - pts[iM].y) * nrm[iM].y) >= 0 ? 1 : -1;
     // Mast: am hinteren Ende der Mauer (die ist dort um VF_BOXMAUER.kurz kuerzer), etwas zur Gasse hin.
-    const kurz = (typeof VF_BOXMAUER !== 'undefined' ? VF_BOXMAUER.kurz : 0.6) + 0.2;
+    const kurz = zurueck ? 0 : (typeof VF_BOXMAUER !== 'undefined' ? VF_BOXMAUER.kurz : 0.6) + 0.2;
     const sl = VF_BOXAMPEL.seitlich;
     const spanne = ((bis - von0) % n + n) % n, spaet = Math.round(spanne * (VF_BOXAMPEL.spaeter || 0));
-    return { x: S[0] - fx * kurz + qx * sl, y: S[1] - fy * kurz + qy * sl, F: [fx, fy], Q: [qx, qy],
+    // 19.12.2026 GEMELDET (Gnen54): "muss die Ampel zur Boxengasse gedreht werden ... zwischen 20 und 30 Grad,
+    // sonst sieht der Fahrer aus der Boxengasse die Ampel nicht" - steg.ampelDreh (Grad): Lampen um diesen Winkel zur Gasse hin.
+    let F = [fx, fy], Q = [qx, qy];
+    // 23.12.2026 GEMELDET (Gnen54, Gravel Park): "die Ampelerkennung fuer Rot muss ein ganzes Stueck vorverlegt werden" -
+    // steg.rotVor: so viele Mittellinienpunkte frueher beginnt der Rot-Abschnitt auf der Strecke.
+    if (steg.rotVor > 0) vorlauf = (vorlauf || 0) + steg.rotVor;
+    if (steg.ampelDreh) {
+      const w = steg.ampelDreh * Math.PI / 180, c = Math.cos(w), s = Math.sin(w);
+      F = [c * fx - s * qx, c * fy - s * qy]; Q = [c * qx + s * fx, c * qy + s * fy];
+    }
+    // 23.12.2026 GEMELDET (Gnen54, Gravel Park): "die Boxenampel muss ganz rechts am Ende des Servicebereichs ...
+    // sonst sieht Platz eins die Ampel nicht" - steg.ampelXY [x, y]: Mast frei gesetzt, steg.ampelBlick [x, y]: Punkt, von dem
+    // aus die Lampen zu sehen sein sollen (Fahrerbox); F zeigt vom Blickpunkt zum Mast (wie die Fahrtrichtung auf die Ampel zu).
+    if (Array.isArray(steg.ampelXY) && steg.ampelXY.length === 2) {
+      const ax = steg.ampelXY[0], ay = steg.ampelXY[1];
+      if (Array.isArray(steg.ampelBlick) && steg.ampelBlick.length === 2) {
+        let gx = ax - steg.ampelBlick[0], gy = ay - steg.ampelBlick[1]; const gl = Math.hypot(gx, gy) || 1; gx /= gl; gy /= gl;
+        let hx = -gy, hy = gx; if (hx * Q[0] + hy * Q[1] < 0) { hx = -hx; hy = -hy; }
+        F = [gx, gy]; Q = [hx, hy];
+      }
+      return { x: ax, y: ay, F, Q, von: ((von0 + spaet - (vorlauf || 0)) % n + n) % n, bis, seite };
+    }
+    return { x: S[0] - fx * kurz + qx * sl, y: S[1] - fy * kurz + qy * sl, F, Q,
       von: ((von0 + spaet - (vorlauf || 0)) % n + n) % n, bis, seite };
   }
 
@@ -221,7 +252,8 @@
     if (!VF.pts || !VF.nrm || typeof vfNpcBoxOrt !== 'function') return null;
     const O = vfNpcBoxOrt(VF.pts), F = O && O.felder;
     if (!O || !O.bucht || !F || F.length < 2) return null;
-    const P = VF.pts, N = VF.nrm, n = P.length, C = VF_NPC_MARKE, bb = VF.boxBucht && VF.boxBucht.b;
+    const P = VF.pts, N = VF.nrm, n = P.length, C = Object.assign({}, VF_NPC_MARKE, VF.frei.npcDruck || {}),   // 19.12.2026: Druckversatz je Strecke (npcDruck)
+      bb = VF.boxBucht && VF.boxBucht.b;
     const seite = VF.boxSeite || VF_BOX_SEITE, halb = vfHalbW();
     const rand = Math.max(0, Math.min(halb * VF_NPC_BOX.rand, halb - VF_AUTO.B * 0.55));
     const lage = (f) => {   // Mittellinie bei Index mit Bruchteil
@@ -231,9 +263,7 @@
     };
     const d = [], felder = new Set();
     for (let platz = 0; platz < Math.min(3, anzahl); platz++) {
-      let k = Math.min(F.length - 1, [1, 2, 4][platz]);
-      if (k === 3) k = 2;
-      felder.add(k);
+      felder.add(vfNpcFeldK(platz, F.length));
     }
     for (const k of felder) {
       const f = F[k], q = lage(f), q2 = lage(f + 0.5);

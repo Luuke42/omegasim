@@ -20,6 +20,14 @@ Blender-1:50-Streckenfuehrungs-Props img/deko/leitpfeil/ (tools/leitpfeil_blende
 Skripte Streckenfuehrung & Szenenkorrektur: tools/strecken/toerner3_fuehrung.py, tools/strecken/toerner3_szene_fix.py.
 Marken und Logos auf den Banden und der Bruecke (tools/strecken/toerner3_decals/) gehoeren ihren jeweiligen Inhabern.
 
+InDeQ Gravel Park (img/strecken/gravelpark.json, img/strecken/gravelparkmatte/) - Strecke nur fuer die virtuelle Fahrt in OmegaSim
+
+Streckenlayout (DXF), Servicebereich, Poller, Senke am Start, Nissenhuetten, Beachflag und Picknickbank (Fusion/STL): Gnen54.
+Logo InDeQ Racing Team auf der Beachflag: Gnen54 (tools/strecken/toerner3_decals/).
+Bodenmatte: eigene Erzeugung aus den OmegaSim-Bodentexturen (img/tex/rallye, beton, eiche) in tools/strecken/gravelpark_bau.py,
+kein fremdes Druckbild. tools/strecken/gravelpark_druckdaten.npz enthaelt nur abgeleitete Geometrie (Sandflaechen, Lage des Trenn-Curbs).
+Skripte: tools/strecken/gravelpark_bau.py, toerner_baeume.py, steg_curb_enden.py; Quellen tools/strecken/gravelpark_*.dxf, senke/, nissen/.
+
 Hockenheimring (img/strecken/hockenheim.json) - Strecke nur fuer die virtuelle Fahrt in OmegaSim
 
 This work is based on "Hockenheimring" (https://sketchfab.com/3d-models/hockenheimring-baaf504a7b8b4a2aa04e0fde5d6f9866)

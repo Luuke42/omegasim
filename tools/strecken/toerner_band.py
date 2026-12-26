@@ -5,6 +5,8 @@ Fuer die flachen Toernerschleifen (2.0, 2.0 Bruecke, V3): ein Band entlang der M
 je Punkt, auch auf der Bruecke), dazu Steg und Boxengasse (boxDreiecke). u, v aus der Lage auf der Platte
 (Platte = JSON + _versatz, Druckbild deckungsgleich 3,60 x 1,80 m). Format v2 wie toerner3_matte.
 Aufruf: python toerner_band.py druckbild.jpg zielordner strecke.json
+19.12.2026 (Gnen54): andere Plattengroesse ueber platteMm [Breite, Tiefe] in der Strecken-JSON (Massstab aus halb/breiteMm),
+Herkunft des Druckbilds dann aus druckbild {titel, quelle, autor, lizenz}; druckDreiecke (x, y je Ecke) = weitere Flaechen mit Druckbild.
 """
 import json, math, os, shutil, sys
 import numpy as np
@@ -15,9 +17,17 @@ UEBER = 0.08
 QUER = 4            # Unterteilung quer zur Bahn
 
 
+def platte(d):
+    """Halbe Plattenmasse in Bahneinheiten: Toerner-Platte 3,60 x 1,80 m oder platteMm der Strecke."""
+    if 'platteMm' not in d: return BX, BY
+    e = 2 * d['halb'] / d['breiteMm']
+    return d['platteMm'][0] / 2 * e, d['platteMm'][1] / 2 * e
+
+
 def main(bild, ziel, strecke):
     d = json.load(open(strecke, encoding='utf-8'))
     vx, vy = d.get('_versatz', [0, 0]); halb = d['halb']
+    BX, BY = platte(d)
     os.makedirs(ziel, exist_ok=True)
     shutil.copyfile(bild, os.path.join(ziel, 'matte.jpg'))
     uv = lambda x, y: ((x + vx + BX) / (2 * BX), (y + vy + BY) / (2 * BY))
@@ -50,7 +60,8 @@ def main(bild, ziel, strecke):
             if prev: I += [prev[0], cur[0], prev[1], prev[1], cur[0], cur[1]]
             prev = cur
     # Boxengasse
-    t = d.get('boxDreiecke') or []
+    # 19.12.2026 (Gnen54): druckDreiecke = weitere Flaechen mit Druckbild (gedruckte Boxenflaeche neben der DXF-Gasse)
+    t = (d.get('boxDreiecke') or []) + (d.get('druckDreiecke') or [])
     for j in range(0, len(t) - 5, 6):
         I += [ecke(t[j], t[j + 1], 0), ecke(t[j + 2], t[j + 3], 0), ecke(t[j + 4], t[j + 5], 0)]
     assert len(E) < 65536
@@ -62,6 +73,7 @@ def main(bild, ziel, strecke):
          'teile': teile, 'ecken': len(E), 'indizes': len(I), 'groesse': {'breite': 1, 'tiefe': 1, 'hoehe': 1},
          'quelle': 'https://driftstrecken.de', 'autor': 'Driftstrecken.de (Layout Toernerschleife 2.0 / InDeQ-Ring), Umsetzung Gnen54',
          'lizenz': 'Freigabe Driftstrecken.de 18.11.2026 (nur OmegaSim)', 'dreiecke': {'q': len(I) // 3, 'p': len(I) // 3}}
+    m.update(d.get('druckbild') or {})
     json.dump(m, open(os.path.join(ziel, 'szene.json'), 'w', encoding='utf-8'), ensure_ascii=False)
     print(strecke, 'Ecken', len(E), 'Dreiecke', len(I) // 3)
 

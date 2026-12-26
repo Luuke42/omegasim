@@ -40,10 +40,10 @@
   function vfU3GrauL(x) { const c = Math.max(0, x) * VF_KAMERA.ev; return Math.max(0, Math.min(1, c * (11.62199 * c + 5.06704) / (c * (11.38769 * c + 10.63409) + 1))); }
   // Bodenkarte mit einem Zugriff: nah oder weit, nicht beides. Im Zimmer steht nichts darin, was man sieht (vier Topfpflanzen in den Ecken).
   function vfU3KarteGlslL() {
-    if (vfU3Raum()) return 'vec3 karte(vec3 p, float h){ return vec3(1.0, 1.0, 0.0); }';
-    return 'uniform sampler2D sbTx; uniform vec4 sbB; uniform vec4 sbF; uniform float sbAn;'
+    if (vfU3Raum()) return 'float klB; vec3 karte(vec3 p, float h){ klB = 0.0; return vec3(1.0, 1.0, 0.0); }';
+    return 'uniform sampler2D sbTx; uniform vec4 sbB; uniform vec4 sbF; uniform float sbAn; float klB;'
       + 'vec3 karte(vec3 p, float h){ vec2 q = p.xz - vec2(0.388888, 0.277777) * h, a = (q - sbB.xy) * sbB.zw, b = (q - sbF.xy) * sbF.zw, r = abs(a - 0.5), s = abs(b - 0.5);'
-      + ' vec2 u = max(r.x, r.y) < 0.49 ? vec2(a.x * 0.5, a.y) : vec2(0.5 + clamp(b.x, 0.001, 0.999) * 0.5, b.y); return mix(vec3(1.0, 1.0, 0.0), texture2D(sbTx, u).rgb, sbAn * (1.0 - smoothstep(0.44, 0.49, max(s.x, s.y)))); }';
+      + ' vec2 u = max(r.x, r.y) < 0.49 ? vec2(a.x * 0.5, a.y) : vec2(0.5 + clamp(b.x, 0.001, 0.999) * 0.5, b.y); vec4 c = mix(vec4(1.0, 1.0, 0.0, 0.0), texture2D(sbTx, u), sbAn * (1.0 - smoothstep(0.44, 0.49, max(s.x, s.y)))); klB = c.a; return c.rgb; }';
   }
 
   // ---- Autos auf dem Boden ----
@@ -185,7 +185,7 @@
       + ' N = normalize(N + vec3(nd.x, 0.0, nd.y) * max(N.y, 0.0)); ra = clamp(sqrt(ra * ra + min(w * 0.0006, 0.10)), 0.05, 1.0); float nv = max(dot(N, V), 0.03), nl = max(dot(N, SONNE), 0.0);'
       + ' vec3 k = karte(vw, 0.0); float ao = 1.0, so = k.r, nq = nah2(P); if (nq < nR) autos(vw, ao, so);'
       + (zi ? ' { vec2 q = min(P - rMin.xz, rMax.xz - P); ao *= (1.0 - 0.34 * exp(-max(q.x, 0.0) / 20.0)) * (1.0 - 0.34 * exp(-max(q.y, 0.0) / 20.0)); }' : '')
-      + ' vec3 li = sonF * (nl * so) + himF * (k.g * ao) + vec3(0.02, 0.018, 0.014) * (sonF.g * ao)' + (zi ? ' + solF * (nl * so * sonneZ(vw))' : '') + ';' + (nacht ? ' vec4 lk = lampenK(P); li += lk.rgb;' : '')
+      + ' vec3 li = sonF * (nl * so) + himF * (k.g * ao) + vec3(0.02, 0.018, 0.014) * (sonF.g * ao)' + (zi ? ' + solF * (nl * so * sonneZ(vw))' : '') + ';' + (nacht ? ' vec4 lk = lampenK(P); li += lk.rgb' + vfStrLichtGlsl() + ';' : '')
       + ' vec3 di = al * li' + (nacht ? ' + (al + 0.014) * KEGEL * (lk.a * (1.6 - 0.6 * N.y))' : '') + ', R = reflect(-V, N); R.y = mix(R.y, max(R.y, 0.03), step(0.5, N.y)); float F = fres(f0, nv, ra); vec3 sp = ' + (zi ? 'zimmerIn(vw, R, ra, nv)' : 'himmelIn(R, ra, es)') + ' * (F * mix(0.72, 1.0, k.g) * ao * (1.0 - 0.35 * ra));'
       + ' vec3 H = normalize(V + SONNE); sp += sonF * (3.14159 * nl * so * min(ggx(max(dot(N, H), 0.0), ra) * sicht(nl, nv, ra), 40.0) * fres(f0, max(dot(H, V), 0.0), 0.0));'
       + ' gl_FragColor = vec4(raus(dunst(di * (1.0 - F) + sp, -V, w)), 1.0); }', K.kopf);
@@ -228,7 +228,7 @@
       + '   vec3 feld = mix(vec3(0.088, 0.128, 0.036) * (0.80 + 0.36 * l2.r), vec3(0.175, 0.148, 0.064) * (0.80 + 0.34 * lp.a), smoothstep(0.54, 0.78, l2.g * 0.65 + lp.r * 0.35));'
       + '   float waldM = smoothstep(0.35, 0.58, lp.r * 0.55 + l2.g * 0.45 + smoothstep(6000.0, 18000.0, rAir) * 0.22);'
       + '   al = mix(al, mix(feld, wK, waldM), fLand * 0.92); } }'
-      + ' vec3 li = sonF * ((nl * so) * (0.96 + 0.26 * fl * (1.0 - wFern))) + himF * (k.g * ao) + sonF.g * 0.03;' + (nacht ? ' vec4 lk = lampenK(vw.xz); li += lk.rgb + KEGEL * (lk.a * 1.4);' : '')
+      + ' vec3 li = sonF * ((nl * so) * (0.96 + 0.26 * fl * (1.0 - wFern))) + himF * (k.g * ao) + sonF.g * 0.03;' + (nacht ? ' vec4 lk = lampenK(vw.xz); li += lk.rgb + KEGEL * (lk.a * 1.4)' + vfStrLichtGlsl() + ';' : '')
       + ' vec3 c = al * li + al * vec3(1.25, 1.30, 0.50) * sonF * (gegen * so * 0.55 * (1.0 - wFern)) + himF * ((0.022 + 0.045 * nass) * fl * k.g);'
       + ' if (gel < 0.5 && !(mass > 3.0 && mass < 10.0)) c = mix(c, ' + M + ' * (sonF * 0.34 + himF * 0.54), mass > 1.5 ? smoothstep(2800.0, 4600.0, w) : smoothstep(700.0, 1500.0, w));'
       + ' if (mass > 3.0 && mass < 10.0) c = mix(c, ' + M + ' * (sonF * 0.34 + himF * 0.54), smoothstep(14000.0, 32000.0, w) * 0.85);'
@@ -244,7 +244,7 @@
     return vfU3Prog(gl, 'attribute vec3 p; attribute vec3 c; uniform mat4 m; uniform mat4 w; varying vec3 vf; varying vec3 vw;' + (nacht ? ' varying vec3 vstr;' + vfU3StrahlGlsl() : '') + ' void main(){ vec4 q = w * vec4(p, 1.0); gl_Position = m * q; vf = c; vw = q.xyz;' + (nacht ? ' vstr = strahl(vw, vec3(0.0, 1.0, 0.0), 0.5);' : '') + ' }',
       'varying vec3 vf; varying vec3 vw;' + (nacht ? ' varying vec3 vstr;' : '') + ' uniform vec3 aug; uniform float alf; uniform float roh; uniform float gitter;' + vfU3Glsl(gl) + (zi ? '' : vfU3KarteGlsl())
       + 'void main(){ vec3 r = vw - aug; float w = length(r); r /= w; vec3 N = cross(dFdx(vw), dFdy(vw)); N = normalize(N * (dot(N, r) > 0.0 ? -1.0 : 1.0) + vec3(0.0, 1e-9, 0.0)); float me = step(1.5, vf.r); vec3 al = lin(clamp(vf - 2.0 * me, 0.0, 1.0)) * 0.92 + 0.003, k = ' + (zi ? 'vec3(1.0, 1.0, 0.0)' : 'karte(vw, roh)') + ';'
-      + ' float nl = max(dot(N, SONNE), 0.0), ob = 0.5 + 0.5 * N.y; vec3 un = sonF * (0.85 * k.r) + himF, di = al * (sonF * (nl * k.r) + himF * ((0.36 + 0.64 * ob) * k.g) + un * vec3(0.110, 0.112, 0.080) * (1.0 - ob)' + (nacht ? ' + vstr' : '') + ');'
+      + ' float nl = max(dot(N, SONNE), 0.0), ob = 0.5 + 0.5 * N.y; vec3 un = sonF * (0.85 * k.r) + himF, di = al * (sonF * (nl * k.r) + himF * ((0.36 + 0.64 * ob) * k.g) + un * vec3(0.110, 0.112, 0.080) * (1.0 - ob)' + (nacht ? ' + vstr' + (zi ? '' : vfStrLichtGlsl('ob')) : '') + ');'
       + ' float x = 1.0 - max(dot(N, -r), 0.0), x2 = x * x, F = 0.035 + 0.40 * x2 * x2 * x; vec3 c = mix(di, mix(horF, himF, 0.5) * k.g, F * 0.8);'
       + (zi ? '' : ' if (me > 0.5) { vec3 q = reflect(r, N); float g = max(dot(q, SONNE), 0.0), g2 = g * g; g2 *= g2; c = di * 0.55 + al * (mix(un * vec3(0.150, 0.150, 0.115), mix(horF, himF, clamp(q.y * 1.6, 0.0, 1.0)) * 1.25, smoothstep(-0.12, 0.10, q.y)) * k.g * (0.75 + 0.25 * x) + sonF * (k.r * 0.9 * g2 * g2 * g)); }')
       + ' float a = alf;' + (zi ? '' : ' if (gitter > 0.5) { vec2 t = normalize(vec2(-N.z, N.x) + 1e-5); float s = dot(vw.xz, t); vec2 q = vec2(s + vw.y, s - vw.y) * 6.6, f = fwidth(q), z = clamp((abs(fract(q) - 0.5) - 0.446) / max(f, vec2(1e-4)) + 0.5, 0.0, 1.0); z = mix(z, vec2(0.108), smoothstep(vec2(0.30), vec2(0.75), f)); a = 1.0 - (1.0 - z.x) * (1.0 - z.y); if (a < 0.01) discard; }')
@@ -284,7 +284,7 @@
       + ' float nv = max(dot(N, V), 0.02), nl = max(dot(N, SONNE), 0.0), h = max(vw.y - bodenY, 0.0); vec3 k = karte(vw, h); float so = k.r;' + (q ? ' if (nl > 0.0 && schatt > 0.5) so *= 1.0 - autoSchatten(vsp);' : '')
       + ' float ob = 0.5 + 0.5 * N.y, ho = smoothstep(0.0, 1.6, h), ra2 = mix(1.0, 1.0 - 0.62 * smoothstep(0.75, 1.45, h), max(gum, step(0.505, klar) * step(klar, 0.535)));'
       + ' vec3 himmel = himF * (ob * (0.62 + 0.38 * ob) * mix(0.70, 1.0, max(ho, ob)) * k.g) + mix(horF, himF, 0.5) * (0.26 * (1.0 - N.y * N.y) * k.g * mix(0.55, 1.0, ho)), un = bodF * (sonF * (0.85 * mix(0.30, 1.0, k.r)) + himF);'
-      + ' vec3 di = al * (sonF * (nl * so) + (himmel + un * ((1.0 - ob) * mix(mix(0.10, 0.75, ho), 1.0, clamp(1.0 + N.y, 0.0, 1.0) * 0.5))) * ra2' + (vfU3Dunkel() ? ' + strahl(vw, N, 0.06)' : '') + ');'
+      + ' vec3 di = al * (sonF * (nl * so) + (himmel + un * ((1.0 - ob) * mix(mix(0.10, 0.75, ho), 1.0, clamp(1.0 + N.y, 0.0, 1.0) * 0.5))) * ra2' + (vfU3Dunkel() ? ' + strahl(vw, N, 0.06)' + vfStrLichtGlsl('ob') : '') + ');'
       + ' vec3 R = reflect(-V, N); float F = fres(f0, nv, ra), oc = mix(mix(0.25, 0.85, ho), 1.0, smoothstep(-0.35, 0.12, R.y)) * mix(0.62, 1.0, k.g) * ra2; vec3 sp = umgeb(R, ra, un) * (F * oc * (1.0 + 0.8 * nass * (1.0 - gum)));'
       + ' if (nl * so > 0.0) { vec3 H = normalize(V + SONNE); float nh = max(dot(N, H), 0.0), fh = fres(f0, max(dot(H, V), 0.0), 0.0), rk = max(ra * 0.5, 0.075); sp += sonF * (3.14159 * nl * so * fh * (0.70 * min(ggx(nh, ra) * sicht(nl, nv, ra), spbPass > 0.5 ? 10.0 : 40.0) + 0.30 * lk * min(ggx(nh, rk) * sicht(nl, nv, rk), spbPass > 0.5 ? 10.0 : 160.0))); }'
       + ' vec3 c = di * (1.0 - F) + sp;'

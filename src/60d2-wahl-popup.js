@@ -185,7 +185,7 @@
   }
   // Fahrzeug UND Farbe uebernehmen (erst jetzt, nicht schon bei der Wahl des Fahrzeugs), Popup zu, Garage neu.
   function vfAutoPopupUebernehmen(autoId, o) {
-    const store = (typeof vfIstRallyeModus === 'function' && vfIstRallyeModus()) ? VF_RALLYE_AUTO_STORE
+    const store = ((typeof vfIstRallyeModus === 'function' && vfIstRallyeModus()) || (typeof vfIstGravelModus === 'function' && vfIstGravelModus())) ? VF_RALLYE_AUTO_STORE
       : (typeof vfIstFlugplatzModus === 'function' && vfIstFlugplatzModus()) ? VF_FLUG_AUTO_STORE
       : VF_AUTO_STORE;
     try { localStorage.setItem(store, autoId); } catch (e) { /* egal */ }
@@ -228,7 +228,7 @@
       return c !== 0 ? c : String((a && a.v) || '').localeCompare(String((b && b.v) || ''));
     };
     const gruppen = [];
-    const rallyeAn = typeof vfIstRallyeModus === 'function' && vfIstRallyeModus();
+    const rallyeAn = (typeof vfIstRallyeModus === 'function' && vfIstRallyeModus()) || (typeof vfIstGravelModus === 'function' && vfIstGravelModus());
     if (rallyeAn && typeof VF_RALLYE_UNTERKLASSEN !== 'undefined' && typeof vfAutoRallyeUnterklasse === 'function') {
       const rest = [];
       const jeSub = new Map();
@@ -289,7 +289,7 @@
       return;
     }
     const liste = vfAutoListe(), jetzt = vfAutoWahl();
-    const unter = (typeof vfIstRallyeModus === 'function' && vfIstRallyeModus()) ? t('Rallye-Fahrzeuge')
+    const unter = ((typeof vfIstRallyeModus === 'function' && vfIstRallyeModus()) || (typeof vfIstGravelModus === 'function' && vfIstGravelModus())) ? t('Rallye-Fahrzeuge')
       : (typeof vfIstFlugplatzModus === 'function' && vfIstFlugplatzModus()) ? t('Modellflugplatz · Nur Flugzeuge & Helikopter') : '';
     const G = vfWahlGeruest(f, 'Fahrzeug wählen', unter, t('Schließen'), () => vfAutoPopupZu());
     const gruppen = vfAutoKategorien(liste);

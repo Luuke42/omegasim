@@ -29,6 +29,8 @@
     { v: 'rally_alpine',     name: 'Alpine A110 1600S (1973, supercarmodels)' },
     { v: 'rally_fulvia',     name: 'Lancia Fulvia HF (1972, supercarmodels)' },
     { v: 'rally_mini',       name: 'Mini Cooper S 1275 (1965, supercarmodels)' },
+    // PR Gnen54 (25.12.2026): Baja-Kaefer, siehe img/autos/baja/LIZENZ.txt
+    { v: 'baja',             name: 'Baja-Käfer (Gnen54, WIP)' },
   ];
   const VF_RALLYE_MODELL_PFADE = {};
   VF_RALLYE_NUR_AUTOS.forEach((a) => { VF_RALLYE_MODELL_PFADE[a.v] = 'img/autos/' + a.v + '/'; });
@@ -39,7 +41,7 @@
     rally_cosworth: 'capri_zakspeed', rally_stratos: 'f296gt3', rally_escort1800: 'sd_spirit',
     rally_fiat131: 'sd_spirit', rally_e30: 'sd_spirit', rally_porsche911: 'p992gt3r',
     rally_r5turbo: 'capri_zakspeed', rally_alpine: 'fusca1500', rally_fulvia: 'fusca1500',
-    rally_mini: 'fusca1500',
+    rally_mini: 'fusca1500', baja: 'fusca1500',
   };
   const VF_RALLYE_AUTOS = VF_RALLYE_NUR_AUTOS.map((a) => a.v).concat(['fmccentre04', 'saxxon']);
   const VF_RALLYE_AUTO_STORE = 'omegasim-vf-rallye-auto';
@@ -196,6 +198,8 @@
     rally_alpine:     { cls: 'histRwd', layout: 'rr', drive: 'rwd', m: 710,  Iz: 960,  a: 1.24, b: 0.94, h: 0.43, tw: 1.48, power: 138000, fMax: 8000,  splitV: 0.00, rollV: 0.48, rearGrip: 1.00, lsdC: 0.00, lsdV: 0.00, lsdH: 0.56, lsdHPow: 0.64, lsdHCoast: 0.28, turbo: 0.00, aero: 0.05, lenkGrad: 35, topSpeedMs: 47, bremsG: 1.16, bremsVorn: 0.59, gears: [3.18, 2.22, 1.60, 1.20, 0.92], redline: 7800, limiterRpm: 7660, maxDownshiftRpm: 7500, rpmPeakT: 5400, rpmPeakP: 6900, shiftUp: 0.165, shiftDown: 0.175, wH: 12.0, zH: 0.46 },
     rally_fulvia:     { cls: 'histFwd', drive: 'fwd', m: 825,  Iz: 1140, a: 0.94, b: 1.39, h: 0.46, tw: 1.46, power: 120000, fMax: 7400,  splitV: 1.00, rollV: 0.54, rearGrip: 1.04, lsdC: 0.00, lsdV: 0.56, lsdVPow: 0.64, lsdVCoast: 0.11, lsdH: 0.00, turbo: 0.00, aero: 0.04, lenkGrad: 33, topSpeedMs: 45, bremsG: 1.15, bremsVorn: 0.66, gears: [3.20, 2.24, 1.62, 1.22, 0.94], redline: 8000, limiterRpm: 7860, maxDownshiftRpm: 7700, shiftUp: 0.160, shiftDown: 0.168, wH: 13.0, zH: 0.49 },
     rally_mini:       { cls: 'histFwd', drive: 'fwd', m: 680,  Iz: 790,  a: 0.82, b: 1.22, h: 0.43, tw: 1.38, power: 100000, fMax: 6600,  splitV: 1.00, rollV: 0.55, rearGrip: 1.04, lsdC: 0.00, lsdV: 0.60, lsdVPow: 0.68, lsdVCoast: 0.10, lsdH: 0.00, turbo: 0.00, aero: 0.04, lenkGrad: 35, topSpeedMs: 43, bremsG: 1.15, bremsVorn: 0.67, gears: [3.08, 2.04, 1.38, 0.98], redline: 7800, limiterRpm: 7660, maxDownshiftRpm: 7500, rpmPeakT: 5400, rpmPeakP: 6900, shiftUp: 0.180, shiftDown: 0.185, wH: 14.4, zH: 0.50 },
+    // Baja-Kaefer: 2,3-l-Boxer im Heck, 280 PS, 850 kg (geschaetzt), langer Federweg
+    baja:             { cls: 'histRwd', layout: 'rr', drive: 'rwd', m: 850,  Iz: 1150, a: 1.56, b: 0.96, h: 0.50, tw: 1.51, power: 206000, fMax: 9900,  splitV: 0.00, rollV: 0.45, rearGrip: 0.96, lsdC: 0.00, lsdV: 0.00, lsdH: 0.56, lsdHPow: 0.64, lsdHCoast: 0.26, turbo: 0.00, aero: 0.03, lenkGrad: 40, topSpeedMs: 50, bremsG: 1.14, bremsVorn: 0.58, gears: [3.55, 2.50, 1.82, 1.36, 1.00], redline: 7000, limiterRpm: 6860, maxDownshiftRpm: 6700, rpmPeakT: 4400, rpmPeakP: 6100, launchRpm: 3900, shiftUp: 0.165, shiftDown: 0.175, wH: 10.0, zH: 0.46 },
     fmccentre04:      { cls: 'groupA',  drive: 'awd', m: 1230, Iz: 1960, a: 1.24, b: 1.38, h: 0.52, tw: 1.66, power: 248000, fMax: 11800, splitV: 0.42, rollV: 0.54, rearGrip: 1.01, lsdC: 0.58, lsdV: 0.34, lsdH: 0.48, turbo: 0.24, aero: 0.20, lenkGrad: 31, topSpeedMs: 55, bremsG: 1.26, bremsVorn: 0.63, redline: 7600, limiterRpm: 7460, maxDownshiftRpm: 7340, shiftUp: 0.085, shiftDown: 0.092 },
     saxxon:           { cls: 'groupA',  drive: 'awd', m: 1080, Iz: 1680, a: 1.15, b: 1.32, h: 0.50, tw: 1.60, power: 218000, fMax: 10700, splitV: 0.44, rollV: 0.54, rearGrip: 1.01, lsdC: 0.58, lsdV: 0.34, lsdH: 0.46, turbo: 0.22, aero: 0.16, lenkGrad: 33, topSpeedMs: 52, bremsG: 1.22, bremsVorn: 0.64, redline: 7600, limiterRpm: 7460, maxDownshiftRpm: 7340, shiftUp: 0.085, shiftDown: 0.092 },
     default:          { cls: 'groupA',  drive: 'awd', m: 1200, Iz: 1880, a: 1.20, b: 1.36, h: 0.51, tw: 1.64, power: 238000, fMax: 11300, splitV: 0.42, rollV: 0.54, rearGrip: 1.01, lsdC: 0.58, lsdV: 0.34, lsdH: 0.48, turbo: 0.24, aero: 0.18, lenkGrad: 32, topSpeedMs: 54, bremsG: 1.24, bremsVorn: 0.63, redline: 7600, limiterRpm: 7460, maxDownshiftRpm: 7340, shiftUp: 0.085, shiftDown: 0.092 },

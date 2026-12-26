@@ -1,0 +1,599 @@
+{
+ "ecken": 49196,
+ "indizes": 127266,
+ "indexAb": 688744,
+ "teile": [
+  {
+   "name": "Object_10",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mi_mercedes_amg_gt3_evo_cockpit_screen.webp",
+   "ecke0": 0,
+   "ecken": 91,
+   "index0": 0,
+   "indizes": 414
+  },
+  {
+   "name": "Object_102",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mi_mercedes_amg_gt3_evo_steering_wheel_i.webp",
+   "ecke0": 91,
+   "ecken": 80,
+   "index0": 414,
+   "indizes": 153
+  },
+  {
+   "name": "Object_104",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mi_mercedes_amg_gt3_evo_steering_wheel_i.webp",
+   "ecke0": 171,
+   "ecken": 878,
+   "index0": 567,
+   "indizes": 1500
+  },
+  {
+   "name": "Object_106",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mi_mercedes_amg_gt3_evo_suspension_inst.webp",
+   "ecke0": 1049,
+   "ecken": 121,
+   "index0": 2067,
+   "indizes": 129
+  },
+  {
+   "name": "Object_108",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mi_mercedes_amg_gt3_evo_suspension_inst.webp",
+   "ecke0": 1170,
+   "ecken": 1168,
+   "index0": 2196,
+   "indizes": 1452
+  },
+  {
+   "name": "Object_112",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_glas_tinted.webp",
+   "ecke0": 2338,
+   "ecken": 2012,
+   "index0": 3648,
+   "indizes": 9408
+  },
+  {
+   "name": "Object_114",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mi_vehicle_windows_stickers.webp",
+   "ecke0": 4350,
+   "ecken": 138,
+   "index0": 13056,
+   "indizes": 393
+  },
+  {
+   "name": "Object_116",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_screws_share.webp",
+   "ecke0": 4488,
+   "ecken": 495,
+   "index0": 13449,
+   "indizes": 729
+  },
+  {
+   "name": "Object_118",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mirror_chrome.webp",
+   "ecke0": 4983,
+   "ecken": 153,
+   "index0": 14178,
+   "indizes": 522
+  },
+  {
+   "name": "Object_12",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mi_mercedes_amg_gt3_evo_interactive_ligh.webp",
+   "ecke0": 5136,
+   "ecken": 230,
+   "index0": 14700,
+   "indizes": 660
+  },
+  {
+   "name": "Object_14",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_net_share.webp",
+   "ecke0": 5366,
+   "ecken": 676,
+   "index0": 15360,
+   "indizes": 1170
+  },
+  {
+   "name": "Object_16",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_stitches_share.webp",
+   "ecke0": 6042,
+   "ecken": 344,
+   "index0": 16530,
+   "indizes": 516
+  },
+  {
+   "name": "Object_18",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mi_carbon_fiber_tile_tow_normalmap_cockp.webp",
+   "ecke0": 6386,
+   "ecken": 381,
+   "index0": 17046,
+   "indizes": 957
+  },
+  {
+   "name": "Object_20",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mi_carbon_fiber_tile_tow_normalmap_engin.webp",
+   "ecke0": 6767,
+   "ecken": 255,
+   "index0": 18003,
+   "indizes": 459
+  },
+  {
+   "name": "Object_22",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mi_carbon_fiber_tile_tow_normalmap_exter.webp",
+   "ecke0": 7022,
+   "ecken": 704,
+   "index0": 18462,
+   "indizes": 1395
+  },
+  {
+   "name": "Object_24",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mi_carbon_fiber_tile_tow_normalmap_inter.webp",
+   "ecke0": 7726,
+   "ecken": 241,
+   "index0": 19857,
+   "indizes": 585
+  },
+  {
+   "name": "Object_26",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mi_carbon_fiber_tile_tow_normalmap_pedal.webp",
+   "ecke0": 7967,
+   "ecken": 242,
+   "index0": 20442,
+   "indizes": 780
+  },
+  {
+   "name": "Object_28",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mi_carbon_fiber_tile_tow_normalmap_steer.webp",
+   "ecke0": 8209,
+   "ecken": 59,
+   "index0": 21222,
+   "indizes": 201
+  },
+  {
+   "name": "Object_30",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mi_mercedes_amg_gt3_evo_brake_disc_inst.webp",
+   "ecke0": 8268,
+   "ecken": 535,
+   "index0": 21423,
+   "indizes": 1395
+  },
+  {
+   "name": "Object_32",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mi_mercedes_amg_gt3_evo_caliper_inst.webp",
+   "ecke0": 8803,
+   "ecken": 725,
+   "index0": 22818,
+   "indizes": 1401
+  },
+  {
+   "name": "Object_34",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mi_mercedes_amg_gt3_evo_caliper_inst.webp",
+   "ecke0": 9528,
+   "ecken": 362,
+   "index0": 24219,
+   "indizes": 786
+  },
+  {
+   "name": "Object_36",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mi_mercedes_amg_gt3_evo_cockpit_console.webp",
+   "ecke0": 9890,
+   "ecken": 52,
+   "index0": 25005,
+   "indizes": 120
+  },
+  {
+   "name": "Object_38",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mi_mercedes_amg_gt3_evo_cockpit_console.webp",
+   "ecke0": 9942,
+   "ecken": 605,
+   "index0": 25125,
+   "indizes": 927
+  },
+  {
+   "name": "Object_40",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mi_mercedes_amg_gt3_evo_engine_component.webp",
+   "ecke0": 10547,
+   "ecken": 201,
+   "index0": 26052,
+   "indizes": 219
+  },
+  {
+   "name": "Object_42",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mi_mercedes_amg_gt3_evo_engine_component.webp",
+   "ecke0": 10748,
+   "ecken": 1302,
+   "index0": 26271,
+   "indizes": 1872
+  },
+  {
+   "name": "Object_44",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mi_mercedes_amg_gt3_evo_exterior_details.webp",
+   "ecke0": 12050,
+   "ecken": 154,
+   "index0": 28143,
+   "indizes": 339
+  },
+  {
+   "name": "Object_46",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mi_mercedes_amg_gt3_evo_exterior_details.webp",
+   "ecke0": 12204,
+   "ecken": 1170,
+   "index0": 28482,
+   "indizes": 2259
+  },
+  {
+   "name": "Object_48",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mi_mercedes_amg_gt3_evo_exterior_details.webp",
+   "ecke0": 13374,
+   "ecken": 298,
+   "index0": 30741,
+   "indizes": 504
+  },
+  {
+   "name": "Object_50",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mi_mercedes_amg_gt3_evo_exterior_details.webp",
+   "ecke0": 13672,
+   "ecken": 1774,
+   "index0": 31245,
+   "indizes": 3363
+  },
+  {
+   "name": "Object_52",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mi_mercedes_amg_gt3_evo_exterior_details.webp",
+   "ecke0": 15446,
+   "ecken": 1233,
+   "index0": 34608,
+   "indizes": 2553
+  },
+  {
+   "name": "Object_54",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mi_mercedes_amg_gt3_evo_exterior_details.webp",
+   "ecke0": 16679,
+   "ecken": 843,
+   "index0": 37161,
+   "indizes": 1392
+  },
+  {
+   "name": "Object_56",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mi_mercedes_amg_gt3_evo_grille_logo.webp",
+   "ecke0": 17522,
+   "ecken": 128,
+   "index0": 38553,
+   "indizes": 270
+  },
+  {
+   "name": "Object_58",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mi_mercedes_amg_gt3_evo_interior_chassis.webp",
+   "ecke0": 17650,
+   "ecken": 140,
+   "index0": 38823,
+   "indizes": 210
+  },
+  {
+   "name": "Object_6",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mi_carbon_fiber_tile_tow_normalmap_seat.webp",
+   "ecke0": 17790,
+   "ecken": 536,
+   "index0": 39033,
+   "indizes": 2070
+  },
+  {
+   "name": "Object_60",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mi_mercedes_amg_gt3_evo_interior_chassis.webp",
+   "ecke0": 18326,
+   "ecken": 955,
+   "index0": 41103,
+   "indizes": 1701
+  },
+  {
+   "name": "Object_62",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mi_mercedes_amg_gt3_evo_interior_details.webp",
+   "ecke0": 19281,
+   "ecken": 173,
+   "index0": 42804,
+   "indizes": 213
+  },
+  {
+   "name": "Object_64",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mi_mercedes_amg_gt3_evo_interior_details.webp",
+   "ecke0": 19454,
+   "ecken": 2612,
+   "index0": 43017,
+   "indizes": 3726
+  },
+  {
+   "name": "Object_66",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mi_mercedes_amg_gt3_evo_interior_details.webp",
+   "ecke0": 22066,
+   "ecken": 619,
+   "index0": 46743,
+   "indizes": 825
+  },
+  {
+   "name": "Object_68",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mi_mercedes_amg_gt3_evo_interior_details.webp",
+   "ecke0": 22685,
+   "ecken": 231,
+   "index0": 47568,
+   "indizes": 291
+  },
+  {
+   "name": "Object_70",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mi_mercedes_amg_gt3_evo_interior_pedals.webp",
+   "ecke0": 22916,
+   "ecken": 196,
+   "index0": 47859,
+   "indizes": 300
+  },
+  {
+   "name": "Object_72",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mi_mercedes_amg_gt3_evo_interior_seat.webp",
+   "ecke0": 23112,
+   "ecken": 174,
+   "index0": 48159,
+   "indizes": 369
+  },
+  {
+   "name": "Object_74",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mi_mercedes_amg_gt3_evo_interior_sticker.webp",
+   "ecke0": 23286,
+   "ecken": 641,
+   "index0": 48528,
+   "indizes": 1023
+  },
+  {
+   "name": "Object_76",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_mi_mercedes_amg_gt3_evo_lights.webp",
+   "ecke0": 23927,
+   "ecken": 1043,
+   "index0": 49551,
+   "indizes": 1827
+  },
+  {
+   "name": "Object_78",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_mi_mercedes_amg_gt3_evo_lights.webp",
+   "ecke0": 24970,
+   "ecken": 5126,
+   "index0": 51378,
+   "indizes": 11799
+  },
+  {
+   "name": "Object_8",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mi_carbon_fiber_tile_tow_normalmap_suspe.webp",
+   "ecke0": 30096,
+   "ecken": 192,
+   "index0": 63177,
+   "indizes": 282
+  },
+  {
+   "name": "Object_80",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_mi_mercedes_amg_gt3_evo_lights.webp",
+   "ecke0": 30288,
+   "ecken": 2930,
+   "index0": 63459,
+   "indizes": 7824
+  },
+  {
+   "name": "Object_82",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_glas_tinted.webp",
+   "ecke0": 33218,
+   "ecken": 1338,
+   "index0": 71283,
+   "indizes": 5496
+  },
+  {
+   "name": "Object_84",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_mi_mercedes_amg_gt3_evo_livery.webp",
+   "ecke0": 34556,
+   "ecken": 1123,
+   "index0": 76779,
+   "indizes": 3582
+  },
+  {
+   "name": "Object_86",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_mi_mercedes_amg_gt3_evo_livery.webp",
+   "ecke0": 35679,
+   "ecken": 870,
+   "index0": 80361,
+   "indizes": 3150
+  },
+  {
+   "name": "Object_88",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_mi_mercedes_amg_gt3_evo_livery.webp",
+   "ecke0": 36549,
+   "ecken": 1377,
+   "index0": 83511,
+   "indizes": 4497
+  },
+  {
+   "name": "Object_90",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_mi_mercedes_amg_gt3_evo_livery.webp",
+   "ecke0": 37926,
+   "ecken": 1107,
+   "index0": 88008,
+   "indizes": 3297
+  },
+  {
+   "name": "Object_92",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_mi_mercedes_amg_gt3_evo_livery.webp",
+   "ecke0": 39033,
+   "ecken": 664,
+   "index0": 91305,
+   "indizes": 1884
+  },
+  {
+   "name": "Object_110_fl",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_mi_mercedes_amg_gt3_evo_tyre_inst.webp",
+   "achse": "vorn",
+   "ecke0": 39697,
+   "ecken": 1129,
+   "index0": 93189,
+   "indizes": 5544
+  },
+  {
+   "name": "Object_94_fl",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_mi_mercedes_amg_gt3_evo_rim_inst.webp",
+   "achse": "vorn",
+   "ecke0": 40826,
+   "ecken": 3519,
+   "index0": 98733,
+   "indizes": 11280
+  },
+  {
+   "name": "Object_110_rl",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_mi_mercedes_amg_gt3_evo_tyre_inst.webp",
+   "achse": "hinten",
+   "ecke0": 44345,
+   "ecken": 1129,
+   "index0": 110013,
+   "indizes": 5544
+  },
+  {
+   "name": "Object_96_rl",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_mi_mercedes_amg_gt3_evo_rim_inst.webp",
+   "achse": "hinten",
+   "ecke0": 45474,
+   "ecken": 332,
+   "index0": 115557,
+   "indizes": 612
+  },
+  {
+   "name": "Object_98_rl",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_mi_mercedes_amg_gt3_evo_rim_inst.webp",
+   "achse": "hinten",
+   "ecke0": 45806,
+   "ecken": 3390,
+   "index0": 116169,
+   "indizes": 11097
+  }
+ ],
+ "format": "k16",
+ "quant": {
+  "pos": [
+   -0.0009614825248718262,
+   0.382326140999794,
+   0.0006996393203735352,
+   3.219150145700643e-05,
+   2.692727778549979e-05,
+   7.237562433416786e-05
+  ],
+  "uv": [
+   0.49004552513360977,
+   0.4991646409034729,
+   1.5655836316632386e-05,
+   1.524501343534817e-05
+  ]
+ }
+}

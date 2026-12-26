@@ -4063,7 +4063,8 @@
     // Downloads-Modelle & Eigenbau Lola T70 (siehe img/autos/<id>/LIZENZ.txt).
     porsche917k: 'img/autos/porsche917k/', ferrari512bb: 'img/autos/ferrari512bb/',
     ferrarisf26: 'img/autos/ferrarisf26/', lolat70: 'img/autos/lolat70/',
-    bmwm4gt3: 'img/autos/bmwm4gt3/', ferrari296gt3: 'img/autos/ferrari296gt3/', corvettec6r: 'img/autos/corvettec6r/' };
+    bmwm4gt3: 'img/autos/bmwm4gt3/', ferrari296gt3: 'img/autos/ferrari296gt3/', corvettec6r: 'img/autos/corvettec6r/',
+    ferrari499p: 'img/autos/ferrari499p/', amggt3evo: 'img/autos/amggt3evo/', corvettec8r: 'img/autos/corvettec8r/' };
   // v1.6.27 (Issue #15): der RC Stunt Copter in der Garage. Er ist KEIN Auto: er hat kein
   // auto.json/auto.bin (VF_MODELL_PFADE), sondern wird als eigener Hubschrauber gebaut und
   // mit zwei Sticks geflogen. Ueberall, wo ein Auto-Modell oder ein Fahrprofil gebraucht wird,
@@ -4181,25 +4182,80 @@
     nordschleife: { name: 'Nürburgring Nordschleife (WIP)', pfad: 'img/strecken/nordschleife.json', szene: 'nordszene', baeume: 'osm', baumMax: 24000, himmel: 'baeume', fern: 9500, nebel: 3.0, massstab: 1.845 },
     // Modellflugplatz: Blender-Szenerie mit Asphaltbahn 09/27, Helipad, Windsack, Vereinshaus, Hangar; nur Flugzeuge & Helis, nur Training.
     flugplatz: { name: 'Modellflugplatz', pfad: 'img/strecken/flugplatz.json', szene: 'flugszene', baeume: 'osm', baumMax: 3600, himmel: 'baeume', fern: 32000, nebel: 4.0, keineBoxMauer: true, ohneLinien: true, flugplatz: true } };
-  // v1.6.23 BESTELLT: "Wenn ich auf virtuell geschaltet habe, moechte ich bei der Streckenwahl auch die Rollrennstrecken
-  // auswaehlen koennen (Toernerring, Toernerring mit Bruecke; jeweils mit Fahrtrichtungsoption)."
-  // Die Strecken-Kachel auf FAHREN blaettert im Modus Virtuell durch: gebaute Bahn, dann die freien Strecken, Infinite Rallye und Modellflugplatz.
-  function vfStreckenListe() { return ['', ...Object.keys(VF_FREIE).filter((k) => k !== 'flugplatz'), 'rallye', 'flugplatz']; }
-  function vfStreckeWahl() { try { const v = localStorage.getItem(VF_STRECKE_STORE) || ''; return (v === 'rallye' || VF_FREIE[v]) ? v : ''; } catch (e) { return ''; } }
+  // v2.0.44: Aktuelle Carrera-Hybrid-Multiplayer-Strecke ermitteln (aktiver Raum oder taegliche MP-Strecke aus
+  // IM_TAGES_STRECKEN nach derselben Europe/Berlin-Formel wie dailyInfo() in tools/cf-multiplayer/src/index.js).
+  let vfMpTagFmt = null;
+  let vfMpTilesMerk = null;
+  function vfMpAktuelleStrecke(now) {
+    // 1. Aktiver Internet-Multiplayer-Raum mit gebauter CH-Strecke (wenn verbunden)
+    try {
+      if (typeof im !== 'undefined' && im && im.an && im.raum) {
+        const st = typeof imPlanSt === 'function' ? imPlanSt(im.raum.plan) : null;
+        if (st && !st.f && st.c) {
+          const code = String(st.c).replace(/\|g$/, '');
+          if (code) return { code, name: st.n || im.raum.track || t('Aktuelle Multiplayer-Strecke'), quelle: 'raum' };
+        }
+        if (im.raum.tc && !im.raum.tf) {
+          const code = String(im.raum.tc).replace(/\|g$/, '');
+          if (code) return { code, name: im.raum.track || t('Aktuelle Multiplayer-Strecke'), quelle: 'raum' };
+        }
+      }
+    } catch (e) { /* weiter zur Tagesstrecke */ }
+    // 2. Offizielle Tagesstrecke der MP-Trainingsraeume (DAY24 / DAYGT), Zeitzone Europe/Berlin
+    const liste = typeof IM_TAGES_STRECKEN !== 'undefined' && Array.isArray(IM_TAGES_STRECKEN) && IM_TAGES_STRECKEN.length
+      ? IM_TAGES_STRECKEN : [{ c: VF_ERSATZ_CODE, n: 'Balkonia 50 Kilometers' }];
+    const ts = Number.isFinite(now) ? now : Date.now();
+    let y = 2026, mo = 1, d = 1;
+    try {
+      if (!vfMpTagFmt) {
+        vfMpTagFmt = new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'Europe/Berlin', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit'
+        });
+      }
+      const p = {};
+      vfMpTagFmt.formatToParts(new Date(ts)).forEach((x) => { p[x.type] = x.value; });
+      y = Number(p.year) || 2026; mo = Number(p.month) || 1; d = Number(p.day) || 1;
+    } catch (e) {
+      const dt = new Date(ts + 3600000);
+      y = dt.getUTCFullYear(); mo = dt.getUTCMonth() + 1; d = dt.getUTCDate();
+    }
+    const pad2 = (n) => (n < 10 ? '0' + n : String(n));
+    const key = y + '-' + pad2(mo) + '-' + pad2(d);
+    const dayNum = Math.floor(Date.UTC(y, mo - 1, d) / 86400000);
+    const idx = ((dayNum % liste.length) + liste.length) % liste.length;
+    const tr = liste[idx];
+    return { code: tr.c, name: tr.n, quelle: 'tag', tag: key, idx };
+  }
+  function vfMpAktuelleTiles(now) {
+    const info = vfMpAktuelleStrecke(now);
+    if (!info || !info.code) return null;
+    if (vfMpTilesMerk && vfMpTilesMerk.code === info.code && vfMpTilesMerk.name === info.name && vfMpTilesMerk.quelle === info.quelle) {
+      return vfMpTilesMerk;
+    }
+    let tiles = null;
+    try { const p = codeToTrack(info.code); tiles = p && p.tiles && p.tiles.length >= 3 ? p.tiles : null; } catch (e) { tiles = null; }
+    const out = Object.assign({}, info, { tiles });
+    vfMpTilesMerk = out;
+    return out;
+  }
+  // v1.6.23 / v2.0.44: Streckenliste im Modus Virtuell: Carrera Hybrid (gebaute Bahn, aktuelle Multiplayer-Strecke),
+  // Rollrennstrecken, Echte Strecken, Sonstige (Infinite Rallye, Modellflugplatz).
+  function vfStreckenListe() { return ['', 'mp_tag', ...Object.keys(VF_FREIE).filter((k) => k !== 'flugplatz'), 'rallye', 'flugplatz']; }
+  function vfStreckeWahl() { try { const v = localStorage.getItem(VF_STRECKE_STORE) || ''; return (v === 'rallye' || v === 'mp_tag' || VF_FREIE[v]) ? v : ''; } catch (e) { return ''; } }
   function vfStreckeWechseln(dir) {
     const l = vfStreckenListe(), j = Math.max(0, l.indexOf(vfStreckeWahl()));
     const n = l[(j + (dir || 1) + l.length) % l.length];
     try { localStorage.setItem(VF_STRECKE_STORE, n); } catch (e) { /* egal */ }
-    if (n && n !== 'rallye') vfFreiLaden(n).catch(() => {});
+    if (n && n !== 'rallye' && n !== 'mp_tag') vfFreiLaden(n).catch(() => {});
     if (typeof renntypenFiltern === 'function') renntypenFiltern();
     return n;
   }
-  // v1.7.22: Strecke direkt setzen ('' = gebaute Bahn), freie Strecke vorladen.
+  // v1.7.22 / v2.0.44: Strecke direkt setzen ('' = gebaute Bahn, 'mp_tag' = aktuelle MP-Strecke), freie Strecke vorladen.
   function vfStreckeSetzen(k) {
     const n = vfStreckenListe().indexOf(k) >= 0 ? k : '';
     try { localStorage.setItem(VF_STRECKE_STORE, n); } catch (e) { /* egal */ }
     if (typeof renntypenFiltern === 'function') renntypenFiltern();
-    if (n && n !== 'rallye') vfFreiLaden(n).then(() => { if (typeof konsoleFahrenZeichnen === 'function') konsoleFahrenZeichnen(); }, () => {});
+    if (n && n !== 'rallye' && n !== 'mp_tag') vfFreiLaden(n).then(() => { if (typeof konsoleFahrenZeichnen === 'function') konsoleFahrenZeichnen(); }, () => {});
     else if (typeof konsoleFahrenZeichnen === 'function') konsoleFahrenZeichnen();
     return n;
   }
@@ -4503,6 +4559,9 @@
             { v: 'bmwm4gt3', name: t('BMW M4 GT3 (WIP)') },
             { v: 'ferrari296gt3', name: t('Ferrari 296 GT3 (MattDoesBlender, WIP)') },
             { v: 'corvettec6r', name: t('Chevrolet Corvette C6.R (WIP)') },
+            { v: 'ferrari499p', name: t('Ferrari 499P LMH (vecarz, WIP)') },
+            { v: 'amggt3evo', name: t('Mercedes-AMG GT3 Evo 2020 (vecarz, WIP)') },
+            { v: 'corvettec8r', name: t('Chevrolet Corvette C8.R GT3 TF Sport (vecarz, WIP)') },
             { v: 'capri_gr5', name: 'Ford Capri Zakspeed Gr. 5 (Tiaan.Pretorius, WIP)' },
             // v1.7.115 BESTELLT: "Add the F1 car" - "NEW F1 CAR 2026 NEW CAR" von Abu Saif (Sketchfab, CC BY 4.0), mit
             // tools/f1_auto.py vereinfacht (1,6 Mio. -> 167 000 Dreiecke), eigene UVs und Lackierungen, siehe
@@ -4582,10 +4641,15 @@
       || (typeof VF_RALLYE_NUR_AUTOS !== 'undefined' && VF_RALLYE_NUR_AUTOS.find((x) => x.v === id));
     return a ? a.name : id;
   }
-  // Name der gewaehlten Strecke der virtuellen Fahrt (freie Strecke, Infinite Rallye oder die gebaute Bahn).
-  function vfStreckeName() {
-    const k = typeof vfStreckeWahl === 'function' ? vfStreckeWahl() : vfFreiWahl();
-    return k === 'rallye' ? t('Infinite Rallye') : k ? t(VF_FREIE[k].name) : t('Gebaute Bahn');
+  // Name der gewaehlten Strecke der virtuellen Fahrt (gebaute Bahn, aktuelle Multiplayer-Strecke, freie Strecke oder Infinite Rallye).
+  function vfStreckeName(kOpt) {
+    const k = kOpt !== undefined ? kOpt : (typeof vfStreckeWahl === 'function' ? vfStreckeWahl() : vfFreiWahl());
+    if (k === 'rallye') return t('Infinite Rallye');
+    if (k === 'mp_tag') {
+      const mp = typeof vfMpAktuelleStrecke === 'function' ? vfMpAktuelleStrecke() : null;
+      return t('Multiplayer') + (mp && mp.name ? ': ' + mp.name : '');
+    }
+    return k && VF_FREIE[k] ? t(VF_FREIE[k].name) : t('Gebaute Bahn');
   }
   function vfAutoWahl() {
     if (vfIstFlugplatzModus()) {
@@ -4651,7 +4715,8 @@
     capri_gr5: 'capri_zakspeed',
     porsche917k: 'porsche917k', ferrari512bb: 'ferrari512bb',
     ferrarisf26: 'f1_2026', lolat70: 'lolat70',
-    bmwm4gt3: 'm4gt3', ferrari296gt3: 'f296gt3', corvettec6r: 'c6r' };
+    bmwm4gt3: 'm4gt3', ferrari296gt3: 'f296gt3', corvettec6r: 'c6r',
+    ferrari499p: 'f499p', amggt3evo: 'amggt3', corvettec8r: 'z06gt3r' };
   // v2.0.9: live gerechnet haben auch die Rallyeautos und einige andere ihren eigenen Motor (MOTOR_SYNTH_AUTO, 80f2). v2.0.12: ein
   // neues Auto braucht hier nichts mehr, sein Motor steht mit `autos: ['<id>']` im Motorenkatalog 80f2-motorenkatalog.js.
   function vfMotorVon(id) {
@@ -4687,7 +4752,7 @@
   const VF_AUTO_KLASSEN = {
     gt3: {
       id: 'gt3', name: 'GT3 / GT / DTM', rang: 1,
-      autos: ['p992gt3r', 'mustanggt3', 'bmwm4gt3', 'ferrari296gt3', 'corvettec6r', 'audirs5', 'mc12gt1', 'amggt', 'gt3', 'v5r', 'archerr9', 'boxer96', 'carson96'],
+      autos: ['p992gt3r', 'mustanggt3', 'bmwm4gt3', 'ferrari296gt3', 'corvettec6r', 'ferrari499p', 'amggt3evo', 'corvettec8r', 'audirs5', 'mc12gt1', 'amggt', 'gt3', 'v5r', 'archerr9', 'boxer96', 'carson96'],
     },
     f1: {
       id: 'f1', name: 'Formel 1', rang: 2,
@@ -11536,7 +11601,7 @@
   // freien Strecken (ohne Carrera-Teile) bleiben die eigene virtuelle Fahrt.
   function vfLosfahrenWahl() {
     const rennen = typeof raceMode !== 'undefined' && raceMode !== 'practice';
-    const gebaut = !vfFreiWahl() && !(typeof vfIstRallyeModus === 'function' && vfIstRallyeModus()) && typeof currentTrackTiles !== 'undefined' && currentTrackTiles && currentTrackTiles.length >= 4;
+    const gebaut = !vfFreiWahl() && vfStreckeWahl() !== 'mp_tag' && !(typeof vfIstRallyeModus === 'function' && vfIstRallyeModus()) && typeof currentTrackTiles !== 'undefined' && currentTrackTiles && currentTrackTiles.length >= 4;
     if (rennen && gebaut && !vfHubschrauber() && typeof konsoleLosfahren === 'function' && typeof fahrModusVirtuell === 'function' && fahrModusVirtuell()) {
       konsoleLosfahren();
       return true;
@@ -15241,7 +15306,9 @@
     VF.freiId = freiK || '';   // v1.6.60: Schluessel der virtuellen Streckenzeiten (frei:<id>)
     VF.zeitLauf = { runden: [] };
     VF_BOX_SEITE = (!istRallye && frei) ? frei.seite : -1;   // freie Strecken: Box auf der Seite der DXF (boxSeite)
-    const tiles = istRallye ? [{ type: TILE_TYPE.START }] : (frei ? frei.tiles : (opts.tiles && opts.tiles.length >= 3 ? opts.tiles : vfTilesWaehlen()));
+    const mpTagTiles = (!istRallye && !frei && !(opts.tiles && opts.tiles.length >= 3) && !opts.studie && !opts.extern && vfStreckeWahl() === 'mp_tag')
+      ? ((vfMpAktuelleTiles() || {}).tiles || null) : null;
+    const tiles = istRallye ? [{ type: TILE_TYPE.START }] : (frei ? frei.tiles : (opts.tiles && opts.tiles.length >= 3 ? opts.tiles : (mpTagTiles || vfTilesWaehlen())));
     if (!tiles) { vfStartHinweis(t('Erst eine Strecke bauen')); return false; }
     // v1.8.155: gemeinsames Internet-Rennen (opts.mp = { platz, menschen }, 97c-internet.js): Startplatz in der
     // gemeinsamen Aufstellung (vfMpGitterPlatz), NPCs dahinter. Die Strecke des Rennens gilt fuer die Fahrt auch als
@@ -16048,13 +16115,13 @@
     }
     if (host.querySelector('.opt-label small:not(.opt-info-versteckt)') && typeof optInfoEinrichten === 'function') optInfoEinrichten();
   }
-  // v1.8.63 BESTELLT: "Wenn ich bei Virtuell auf die Strecke drücke, mach ein pop-up menü: Dort soll die Editor-Strecke sein,
-  // die Törnerringe, Hockenheim, Zolder." Die Liste kommt aus vfStreckenListe()/VF_FREIE (neue Strecken erscheinen von selbst):
-  // erst die gebaute Bahn des Editors, dann die Törner-Varianten, dann der Rest. Auswahl wie freiWahl der Garagenzeile.
+  // v1.8.63 / v2.0.44: Strecken-Popup im virtuellen Fahren kategorisiert wie die Fahrzeugwahl:
+  // Carrera Hybrid (Gebaute Bahn + aktuelle Multiplayer-Strecke), Rollrennstrecken, Echte Strecken, Sonstige (Rallye, Modellflug).
   function vfStreckePopupListe() {
-    const l = vfStreckenListe().filter((k) => k && k !== 'rallye' && k !== 'flugplatz');
+    if (typeof vfStreckenKategorien === 'function') return vfStreckenKategorien().flatMap((g) => g.strecken);
+    const l = vfStreckenListe().filter((k) => k && k !== 'mp_tag' && k !== 'rallye' && k !== 'flugplatz');
     const toerner = (k) => /t(ö|oe)rner/i.test(VF_FREIE[k].name);
-    return ['', ...l.filter(toerner), ...l.filter((k) => !toerner(k)), 'rallye', 'flugplatz'];
+    return ['', 'mp_tag', ...l.filter(toerner), ...l.filter((k) => !toerner(k)), 'rallye', 'flugplatz'];
   }
   function vfStreckePopupOffen() { const f = document.getElementById('vf-strecke-popup'); return !!(f && !f.hidden); }
   function vfStreckePopupZu() {
@@ -16069,15 +16136,13 @@
     if (typeof renntypenFiltern === 'function') renntypenFiltern();
     // v1.8.95: das Popup oeffnet jetzt auch die Kachel STRECKE auf FAHREN; deren Bild und Name nach dem Laden neu zeichnen.
     const fahren = () => { if (typeof konsoleFahrenZeichnen === 'function' && typeof kAktiverTab === 'function' && kAktiverTab() === 'fahren') konsoleFahrenZeichnen(); };
-    if (k && k !== 'rallye') vfFreiLaden(k).then(fahren, () => {});
+    if (k && k !== 'rallye' && k !== 'mp_tag') vfFreiLaden(k).then(fahren, () => {});
     vfStreckePopupZu();
     vfGarageNeu();
     fahren();
     if (typeof kAktiverTab === 'function' && kAktiverTab() === 'fahren' && typeof konsoleFokusAuf === 'function') konsoleFokusAuf('fa-strecke');
   }
-  // v1.8.70 BESTELLT: "Strecken-Popup im virtuellen fahren mit kacheln und bildern der streckenlayouts ersetzen." Kachelraster
-  // (src/60d2-wahl-popup.js): je Strecke das Layout von oben (aus ihren eigenen Daten gezeichnet, gemerkt) und der Name; die
-  // aktuelle Strecke ist markiert. Die freien Strecken werden dafuer vorgeladen und ihre Kachel danach gefuellt.
+  // v1.8.70 / v2.0.44: Kachelraster mit Kategorien (identisch zur Fahrzeugwahl: .vf-gp-kat Kopfzeilen + Zaehler-Badges).
   function vfStreckePopupOeffnen() {
     let f = document.getElementById('vf-strecke-popup');
     if (!f) {
@@ -16094,24 +16159,52 @@
     const jetzt = vfStreckeWahl();
     const G = vfWahlGeruest(f, 'Strecke wählen', '', t('Schließen'), () => vfStreckePopupZu());
     const E = vfEditorBahnTeile();
-    vfStreckePopupListe().forEach((k) => {
-      const kachel = vfWahlKachel({
-        daten: { strecke: k },
-        name: k === 'rallye' ? t('Infinite Rallye') : k ? t(VF_FREIE[k].name) : t('Gebaute Bahn') + (E.ersatz ? ' (' + vfErsatzName() + ')' : ''),
-        aktuell: k === jetzt, bildHtml: vfStreckenBildSvg(k), onclick: () => vfStreckePopupWaehlen(k),
+    const mpInfo = typeof vfMpAktuelleStrecke === 'function' ? vfMpAktuelleStrecke() : null;
+    const gruppen = typeof vfStreckenKategorien === 'function'
+      ? vfStreckenKategorien() : [{ id: 'alle', name: 'Strecken', strecken: vfStreckePopupListe() }];
+    gruppen.forEach((kat) => {
+      const hdr = document.createElement('div');
+      hdr.className = 'vf-gp-kat';
+      hdr.dataset.kat = kat.id;
+      hdr.setAttribute('role', 'heading');
+      hdr.setAttribute('aria-level', '3');
+      const ttl = document.createElement('span');
+      ttl.className = 'vf-gp-kat-titel';
+      ttl.setAttribute('data-i18n-skip', '');
+      ttl.textContent = t(kat.name);
+      const cnt = document.createElement('span');
+      cnt.className = 'vf-gp-kat-zahl';
+      cnt.setAttribute('data-i18n-skip', '');
+      cnt.textContent = String(kat.strecken.length);
+      hdr.appendChild(ttl);
+      hdr.appendChild(cnt);
+      G.raster.appendChild(hdr);
+      kat.strecken.forEach((k) => {
+        const name = k === 'rallye' ? t('Infinite Rallye')
+          : k === 'mp_tag' ? (t('Multiplayer') + (mpInfo && mpInfo.name ? ': ' + mpInfo.name : ''))
+          : k ? t(VF_FREIE[k].name)
+          : t('Gebaute Bahn') + (E.ersatz ? ' (' + vfErsatzName() + ')' : '');
+        const titel = k === 'mp_tag' && mpInfo
+          ? (t('Aktuelle Multiplayer-Strecke') + ': ' + mpInfo.name + (mpInfo.tag ? ' (' + mpInfo.tag + ')' : ''))
+          : name;
+        const kachel = vfWahlKachel({
+          daten: { strecke: k, klasse: kat.id },
+          name, titel,
+          aktuell: k === jetzt, bildHtml: vfStreckenBildSvg(k), onclick: () => vfStreckePopupWaehlen(k),
+        });
+        G.raster.appendChild(kachel);
+        if (k && k !== 'rallye' && k !== 'mp_tag' && !vfStreckenBildSvg(k)) {
+          kachel.classList.add('laedt');
+          vfFreiLaden(k).then(() => {
+            const svg = vfStreckenBildSvg(k);
+            if (svg) { kachel.querySelector('.vf-gk-bild').innerHTML = svg; kachel.classList.remove('laedt'); }
+          }).catch(() => { kachel.classList.remove('laedt'); });
+        }
       });
-      G.raster.appendChild(kachel);
-      if (k && k !== 'rallye' && !vfStreckenBildSvg(k)) {
-        kachel.classList.add('laedt');
-        vfFreiLaden(k).then(() => {
-          const svg = vfStreckenBildSvg(k);
-          if (svg) { kachel.querySelector('.vf-gk-bild').innerHTML = svg; kachel.classList.remove('laedt'); }
-        }).catch(() => { kachel.classList.remove('laedt'); });
-      }
     });
     if (typeof i18nApply === 'function') i18nApply(f);
     f.hidden = false;
-    vfWahlFokus(Math.max(0, vfStreckePopupListe().indexOf(jetzt)));
+    vfWahlFokus(f.querySelector('.k-knopf.vf-gk.aktuell') || 0, f);
     return true;
   }
   function vfGarageNeu() {
@@ -16407,12 +16500,13 @@
     const freiWahl = (dd) => {
       const ni = (jf + dd + freiListe.length) % freiListe.length;
       try { localStorage.setItem(VF_STRECKE_STORE, freiListe[ni]); } catch (e) { /* egal */ }
-      if (freiListe[ni] && freiListe[ni] !== 'rallye') vfFreiLaden(freiListe[ni]).catch(() => {});   // schon vorladen (aus PR 4 von gnen54)
+      if (freiListe[ni] && freiListe[ni] !== 'rallye' && freiListe[ni] !== 'mp_tag') vfFreiLaden(freiListe[ni]).catch(() => {});   // schon vorladen (aus PR 4 von gnen54)
       vfGarageNeu();
     };
     const skSel = freiListe[jf];
     const streckeTxt = skSel === 'rallye'
       ? t('Infinite Rallye') + ' (' + t('nur virtuell') + ')'
+      : skSel === 'mp_tag' ? vfStreckeName('mp_tag')
       : skSel ? t(VF_FREIE[skSel].name) + ' (' + t('nur virtuell') + ')' : t('Gebaute Bahn');
     const freiZeile = garWertZeile(t('Strecke'), streckeTxt, () => freiWahl(-1), () => freiWahl(1));
     freiZeile.dataset.vfStrecke = '1';

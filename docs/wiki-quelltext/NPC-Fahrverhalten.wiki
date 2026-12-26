@@ -1,26 +1,26 @@
-﻿{{Stand|app=1.4.80|appdatum=15.11.2026}}
+{{Stand|app=2.0.44|appdatum=2026-12-26|ki=Gemini}}
 [[Datei:OmegaSim-NPC.png|mini|NPC-Einstellungen in OmegaSim]]
 Das '''NPC-Fahrverhalten''' ist die Steuerlogik, mit der [[OmegaSim]] echte [[Carrera HYBRID]]-Autos ohne menschlichen Fahrer über die Bahn bewegt. Ein solches Auto heißt in der App NPC (''non-player character'', computergesteuerter Gegner); im Quelltext und in älteren Fassungen hieß es „Ghost“. Jeder NPC ist ein per [[Bluetooth Low Energy]] verbundenes Auto mit der Garagenrolle '''NPC'''. Die App rechnet für ihn im selben 45-ms-Takt wie für das Fahrerauto ein Zieltempo und eine gewünschte Querlage aus Streckenlayout, Ideallinie, Rennsituation und den anderen Autos, führt beides durch ein eigenes Fahrzeugmodell und schickt das Ergebnis als Gas- und Lenkbyte an das Auto. Weil das Auto weder seine Position auf der Kachel noch seine Querlage meldet, ist fast alles daran Schätzung und Steuerung ohne Rückmeldung; die Seite beschreibt, welche Formeln und Schwellen dabei im Code stehen.
 
 
-== Neuerungen seit 1.3.93 ==
-Ghosts heißen jetzt NPCs; dazu NPC-Boxenstopp, Tankort, Windschatten und ein Start je Startreihe versetzt.
+== Neuerungen bis v2.0.44 ==
+Ghosts heißen NPCs; der '''NPC-Boxenstopp ist im NPC-Menü ab Werk eingeschaltet''' und nutzt ein eigenes Tank- und Reifenverschleißmodell (<code>src/90a-npc-verbrauch.js</code>) mit '''vier abwechslungsreichen Reifen- und Tankstrategien''' (''Ausgewogen'', ''Aggressiv'', ''Ausdauer'', ''Spritsparer''), '''tankabhängiger Standzeit''' (<code>npcBoxDauerMs</code>, 22&nbsp;%/s Nachtankrate) sowie direkter Erkennung der physischen '''[[Boxenstopp|Carrera Hybrid Boxengasse]]''' (<code>0x0E</code>/<code>0x0F</code>).
 
 == Auf einen Blick ==
 {| class="wikitable"
 ! Merkmal !! Wert
 |-
-| Menüpfad || '''Optionen → NPCs''' (Regler), '''FAHREN → Autos → Garage''' (Rolle, Stufe, Ton und Motor je Auto), '''Optionen → Ton''' (NPC-Motorsound)
+| Menüpfad || '''Optionen → NPCs''' (Regler, Boxenstopp & Strategien), '''FAHREN → Autos → Garage''' (Rolle, Stufe, Ton und Motor je Auto), '''Optionen → Ton''' (NPC-Motorsound)
 |-
-| Wichtigste Regler (Standard) || NPC-Tempo 55&nbsp;% · Kurvendrosselung 20&nbsp;% · Höchsttempo in der Haarnadel 35&nbsp;% · Ideallinie 200&nbsp;% · Feld zusammenhalten an, Stärke 10&nbsp;% · Rennhärte 50&nbsp;%
+| Wichtigste Regler (Standard) || NPC-Tempo 55&nbsp;% · Kurvendrosselung 20&nbsp;% · Höchsttempo in der Haarnadel 35&nbsp;% · Ideallinie 200&nbsp;% · Feld zusammenhalten an, Stärke 10&nbsp;% · Rennhärte 50&nbsp;% · '''NPC-Boxenstopp an''' (Verbrauch 1,0×, Strategie Gemischt)
 |-
-| Stufen in der Garage || einfach 45&nbsp;% · mittel 55&nbsp;% (Standard) · schnell 65&nbsp;% · MAX (in Arbeit)
+| Stufen in der Garage || einfach 45&nbsp;% · mittel 55&nbsp;% (Standard) · schnell 65&nbsp;% · MAX
 |-
-| Status || Grundsteuerung stabil; Stufe MAX, Haarnadel-Höchsttempo, Linienmodell SIMULATOR, NPC-Boxenstopp und NPC-Motorklang in Arbeit; Rennwürze-Zutaten, Tempo-Streuung, Startversatz experimentell
+| Status || Grundsteuerung, Stufe MAX und NPC-Boxenstopp mit Verbrauchs-/Reifenstrategien stabil; Rennwürze-Zutaten, Tempo-Streuung und Rückweg-Optionen fein einstellbar
 |-
-| Seit Version || NPCs (damals „Ghosts“) seit den 0.x-Fassungen; Umbenennung in „NPC“ im Patchnotes-Abschnitt 1.0; Stufen seit 0.9.56; MAX seit 1.1.42; MAX-Motormodell seit 1.2.5; MAX mit Arcade-Werten seit 1.3.7; MAX-Radius-2-Kurve seit 1.3.93
+| Seit Version || NPCs (damals „Ghosts“) seit den 0.x-Fassungen; Umbenennung in „NPC“ in 1.0; Stufen seit 0.9.56; MAX seit 1.1.42; NPC-Verbrauch, 4 Strategien & tankabhängige Standzeit ab 1.8–2.0; Carrera Hybrid Boxengasse (<code>0x0E</code>/<code>0x0F</code>) ab 2.0.43
 |-
-| Beteiligte Quelldateien || <code>src/90-ghosts.js</code> (Steuerung), <code>src/61-simlinie.js</code> (Linie SIMULATOR), <code>src/60-track.js</code> (Linienmodelle, Kachellängen), <code>src/90b-sim.js</code> (Rennen simulieren), <code>src/80-sound.js</code> (Regler, NPC-Klang), <code>src/40-physics.js</code> (Fahrzeugmodell)
+| Beteiligte Quelldateien || <code>src/90-ghosts.js</code> (Steuerung & Box), <code>src/90a-npc-verbrauch.js</code> (Tank, Reifen & Strategien), <code>src/61-simlinie.js</code> (Linie SIMULATOR), <code>src/60-track.js</code> (Linienmodelle, Kachellängen, Boxencodes <code>0x0E</code>/<code>0x0F</code>), <code>src/90b-sim.js</code> (Rennen simulieren), <code>src/80-sound.js</code> / <code>src/80f-motor-synth.js</code> (NPC-Klang), <code>src/40-physics.js</code> (Fahrzeugmodell)
 |}
 
 == Grundlagen ==
@@ -181,11 +181,15 @@ Die Standardwerte sind die Werte, mit denen die Regler im Markup stehen; beim La
 {| class="wikitable"
 ! Name in der App !! Bereich !! Standard !! Wirkung laut Code !! Schlüssel
 |-
-| NPC: Boxenstopp (experimentell) || an/aus || aus || NPCs fahren je nach Fälligkeit an die Box || <code>ghost-pit</code>
+| NPC: Boxenstopp || an/aus || '''an''' || NPCs fahren nach Verbrauch, Wetter oder Rundenband an die Box || <code>ghost-pit</code>
+|-
+| NPC: Tank- & Reifenverbrauch || Aus, 0,5×, Wie Spieler (1,0×), 1,5×, 2,0× || Wie Spieler (1,0×) || skaliert Tank- und Reifenverschleiß der NPCs (<code>src/90a-npc-verbrauch.js</code>) || <code>npc-verbrauch</code>
+|-
+| NPC: Boxenstrategie || Gemischt, Ausgewogen, Aggressiv, Ausdauer, Spritsparer || Gemischt || weist den NPCs abwechslungsreiche Reifen- und Tankstrategien zu || <code>npc-strategie</code>
 |-
 | NPC: Boxenstopp im freien Fahren || an/aus || an || erlaubt Stopps außerhalb von Rennen || <code>ghost-pit-free</code>
 |-
-| NPC: Boxenstopp-Länge || 3–10&nbsp;s || 5&nbsp;s || Standzeit (plus Rammstrafe) || <code>ghost-pit-sec</code>
+| NPC: Boxenstopp-Länge || 3–10&nbsp;s || 5&nbsp;s || Basis-Standzeit (zuzüglich Nachtankzeit aus <code>nachfuellPct / 22</code> und Rammstrafe) || <code>ghost-pit-sec</code>
 |-
 | NPC: Boxenstopp frühestens nach || 2–20 Runden || 5 || untere Grenze des Fälligkeitsbandes || <code>ghost-pit-min</code>
 |-
@@ -432,28 +436,30 @@ Fällt ein Platz in Haarnadel oder Engstelle, rücken er und alle dahinter um ga
 
 '''Nach dem Rennen.''' Auf der Bahn mit Layout fahren die NPCs zurück in die Startaufstellung: Platz = Zahl der menschlichen Fahrer + Reihenfolge des Zieleinlaufs. Ohne diese Bedingungen rollen sie aus: der Erste min(5; n − 1 − Platz) Kacheln weit, mindestens 700&nbsp;ms, höchstens 4000&nbsp;ms, abwechselnd links und rechts am Rand, dann 450&nbsp;ms Bremse und dreimal Blinken.
 
-=== NPC-Boxenstopp (in Arbeit) ===
-'''Fälligkeit.''' Nach jedem Stopp zieht der NPC
-<pre>
-fällig = Runden + max(1, lo + Zufall(0 … hi − lo) + Charakter.pitVersatz)
-</pre>
-mit lo = „frühestens“, hi = „spätestens“. Außerdem kommt er herein, wenn seine Reifen nicht zum Wetter passen. Es gibt genau einen Boxenplatz (<code>PIT_PLAETZE_MAX = 1</code>); wer gleichzeitig fällig ist, wartet.
-
-'''Lage der Box.''' Ohne verbundenes Safety Car ist es das erste Start/Ziel-Teil. Mit Safety Car ist es das erste Teil i, das mindestens drei Teile hinter dessen Parkplatz liegt und bei dem i und i + 1 Geraden sind (sonst Parkplatz + 3).<ref><code>pitKachel()</code>, <code>npcBoxNeben()</code>.</ref>
+=== NPC-Boxenstopp, Verbrauch und Strategien ===
+Im Menü '''Optionen → NPCs''' besitzt der Boxenstopp einen eigenen Abschnitt und ist '''ab Werk eingeschaltet''' (<code>ghost-pit = an</code>, <code>ghostCfg.pitAn = true</code>). Mit <code>src/90a-npc-verbrauch.js</code> simulieren echte NPCs ihren eigenen Kraftstoffverbrauch und Reifenabbau (Standard '''Wie Spieler, 1,0×''' über <code>npc-verbrauch</code>):
+* '''Auslöser des Stopps:''' Ein NPC kommt an die Box, sobald sein Tankvorrat für die nächste Runde knapp wird, seine Reifen die Verschleißschwelle seiner Strategie erreichen, das Wetter wechselt (Slicks ↔ Regenreifen) oder – bei ausgeschaltetem Verbrauch – das gezogene Rundenfenster (<code>lo … hi + Charakter.pitVersatz</code>) erreicht ist. Es gibt einen aktiven Serviceplatz (<code>PIT_PLAETZE_MAX = 1</code>); weitere fällige NPCs fahren eine Runde weiter.
+* '''Vier variierte Reifen- und Tankstrategien''' (<code>npc-strategie</code>, Standard '''Gemischt'''):
+** '''Ausgewogen:''' Medium/Soft-Mischungen, tankt passend bis Rennende plus '''+14&nbsp;%''' Sicherheitsreserve.
+** '''Aggressiv:''' Soft/Medium für schnellen Undercut, tankt leichtere Teilmengen für geringeres Fahrzeuggewicht.
+** '''Ausdauer:''' Hard/Medium für lange Stints (Overcut), tankt beim Stopp auf '''100&nbsp;%''' voll.
+** '''Spritsparer:''' Medium/Hard, '''−10&nbsp;%''' reduzierter Verbrauch und knappe '''+8&nbsp;%''' Zielreserve.
+* '''Tankabhängige Standzeit (<code>npcBoxDauerMs</code>):''' Die Standzeit richtet sich nach der tatsächlich nachgetankten Menge: Zur Basis-/Reifenwechselzeit kommt <code>nachfuellPct / 22</code> Sekunden (analog zu <code>PIT_FUEL_PER_SEC = 22&nbsp;%/s</code> beim Spieler) sowie eine eventuelle Rammstrafe hinzu. Ein kurzer Zwischenstopp mit +20&nbsp;% Sprit kostet damit rund 3,6&nbsp;s weniger Standzeit als ein Volltanken (+100&nbsp;% ≈ +4,5&nbsp;s).
+* '''Lage der Box & physische Carrera Hybrid Boxengasse:''' Ist im Bahnlayout eine physische [[Boxenstopp|Carrera Hybrid Boxengasse]] verbaut, erkennen NPCs die gemessenen Streckencodes '''<code>0x0E</code>''' (Einfahrt) und '''<code>0x0F</code>''' (Haltebereich) direkt. Ohne Boxengassen-Schiene liegt die Box auf dem ersten Start/Ziel-Teil bzw. mit verbundenem Safety Car mindestens drei Teile hinter dessen Parkplatz auf zwei aufeinanderfolgenden Geraden.<ref><code>pitKachel()</code>, <code>npcBoxNeben()</code>.</ref>
 {| class="wikitable"
 ! Zustand !! Bedingung !! nächster Zustand
 |-
-| (fahren) || auf dem Teil vor der Box, fällig, erlaubt (Grün, keine Einführungsrunde, Platz frei) || anfahrt
+| (fahren) || vor der Box bzw. Einfahrt <code>0x0E</code>/<code>0x0F</code>, fällig, erlaubt (Grün, keine Einführungsrunde, Platz frei) || anfahrt
 |-
-| anfahrt (Formationstempo 0,35) || Teil der Box erreicht || einparken
+| anfahrt (Formationstempo 0,35) || Boxenkachel bzw. Haltebereich erreicht || einparken
 |-
-| einparken (Safety-Car-Folge, 300&nbsp;ms Angleichen) || Folge zu Ende || stand
+| einparken (Safety-Car-Folge, 300&nbsp;ms Angleichen, oder Halt auf <code>0x0F</code>) || Folge zu Ende / steht || stand
 |-
-| stand (Ratsche, Gas 0) || Standzeit + Rammstrafe vorbei; Reifen werden gewechselt || raus
+| stand (Ratsche, Gas 0) || tankabhängige Standzeit (<code>npcBoxDauerMs</code>) + Rammstrafe vorbei; Reifen & Tank nach Strategie gesetzt || raus
 |-
-| raus (Ausparkfolge, Anfahrrampe 2,5&nbsp;s) || Folge zu Ende || (fahren), neue Fälligkeit
+| raus (Ausparkfolge, Anfahrrampe 2,5&nbsp;s bzw. 2,2-s-Boxenausfahrtsrampe) || Folge zu Ende || (fahren), nächste Strategiephase
 |}
-Die anderen NPCs weichen auf der Boxenkachel und dem Teil davor nach links aus (400&nbsp;ms, laufend erneuert), ihre Querlage ist dort nach rechts gesperrt. Während des ganzen Stopps wird die Abgang-Gnade laufend erneuert, sonst würde der stehende NPC nach etwa vier Sekunden als „Bahn verlassen“ geparkt. NPCs haben keinen Reifenverschleiß und kein Tankmodell; ihr Reifengriff hängt nur am Wetter (siehe [[Verschleiß]]).
+Die anderen NPCs weichen auf der Boxenkachel und dem Teil davor nach links aus (400&nbsp;ms, laufend erneuert), ihre Querlage ist dort nach rechts gesperrt. Während des gesamten Stopps wird die Abgang-Gnade laufend erneuert, damit der stehende NPC nicht als „Bahn verlassen“ geparkt wird.
 
 === Funklast ===
 Mehrere NPCs teilen sich ein Budget von 30 Paketen je Sekunde:
@@ -547,6 +553,10 @@ Zeitlücke 0,8&nbsp;s, Annäherung 0: nötig 1,2&nbsp;s; Würze × (1 − 0,26 �
 | 1.3.7 || MAX fährt mit den Arcade-Werten statt mit den Sim+-Werten der anderen Stufen
 |-
 | 1.3.93 || MAX-Tempo in der Radius-2-Kurve von 80 % auf 90 % angehoben
+|-
+| 1.8–2.0 || NPC-Boxenstopp ab Werk eingeschaltet; eigenes NPC-Tank- und Reifenverschleißmodell (<code>src/90a-npc-verbrauch.js</code>) mit vier Strategien (Ausgewogen, Aggressiv, Ausdauer, Spritsparer) und tankmengenabhängiger Standzeit (<code>npcBoxDauerMs</code>)
+|-
+| 2.0.43–2.0.44 || Direkte Unterstützung der physischen Carrera Hybrid Boxengasse (Codes <code>0x0E</code> Einfahrt / <code>0x0F</code> Haltebereich) samt Ausfahrtsdämpfung
 |}
 Die Patchnotes der App sind nach Nebenversionen (1.2, 1.1 …) gegliedert; genaue Patchnummern stammen aus Kommentaren im Code.
 
@@ -566,7 +576,7 @@ Die Patchnotes der App sind nach Nebenversionen (1.2, 1.1 …) gegliedert; genau
 * [[Aufbau von OmegaSim]]
 
 == Quellen im Code ==
-* <code>src/90-ghosts.js</code>: <code>ghostTick()</code>, <code>ghostSpeedControl()</code>, <code>ghostStufeFaktor()</code>, <code>ghostMaxMotor()</code>, <code>ghostMaxTempo()</code>, <code>ghostFeldStaffel()</code>, <code>ghostSpice()</code>, <code>ghostRennhaerteAnwenden()</code>, <code>ghostLineOffset()</code>, <code>ghostLineFromCode()</code>, <code>ghostTilePhase()</code>, <code>ghostNoteTileTime()</code>, <code>ghostNoteTileWeg()</code>, <code>ghostHaarnadelDeckel()</code>, <code>ghostFahrBoden()</code>, <code>ghostReifenTempo()</code>, <code>ghostAssignBias()</code>, <code>ghostPaare()</code>, <code>learnSettle()</code>, <code>aufstellZielOrt()</code>, <code>aufstellenStarten()</code>, <code>pitTick()</code>, <code>pitKachel()</code>, <code>pitFaelligZiehen()</code>, <code>npcSendeAbstand()</code>, <code>startGhost()</code>, <code>finishGhost()</code>
+* <code>src/90-ghosts.js</code>, <code>src/90a-npc-verbrauch.js</code>: <code>ghostTick()</code>, <code>ghostSpeedControl()</code>, <code>ghostStufeFaktor()</code>, <code>ghostMaxMotor()</code>, <code>ghostMaxTempo()</code>, <code>ghostFeldStaffel()</code>, <code>ghostSpice()</code>, <code>ghostRennhaerteAnwenden()</code>, <code>ghostLineOffset()</code>, <code>ghostLineFromCode()</code>, <code>ghostTilePhase()</code>, <code>ghostNoteTileTime()</code>, <code>ghostNoteTileWeg()</code>, <code>ghostHaarnadelDeckel()</code>, <code>ghostFahrBoden()</code>, <code>ghostReifenTempo()</code>, <code>ghostAssignBias()</code>, <code>ghostPaare()</code>, <code>learnSettle()</code>, <code>aufstellZielOrt()</code>, <code>aufstellenStarten()</code>, <code>pitTick()</code>, <code>pitKachel()</code>, <code>npcBoxDauerMs()</code>, <code>npcSendeAbstand()</code>, <code>startGhost()</code>, <code>finishGhost()</code>, NPC-Verbrauch & Strategien
 * <code>src/61-simlinie.js</code>: <code>simulatorLinie()</code>, <code>simSuche()</code>, <code>simFahren()</code>
 * <code>src/80-sound.js</code>: Regler-Anbindung, <code>updateGhostSound()</code>
 * <code>src/90b-sim.js</code>: <code>simStart()</code>, <code>simTeilschritt()</code>

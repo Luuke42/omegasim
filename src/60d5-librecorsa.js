@@ -146,6 +146,14 @@
     bmwm4gt3:      { art: 'front', l: 2.917, vorn: 0.495, kW: 412 },
     ferrari296gt3: { art: 'mitte', l: 2.660, vorn: 0.435, kW: 415 },
     corvettec6r:   { art: 'front', l: 2.685, vorn: 0.495, kW: 415 },
+    ferrari499p: {
+      art: 'mitte', m: 1060, iz: 1580, ix: 360, iy: 1540, l: 3.160, vorn: 0.460, h: 0.34, spurV: 1.64, spurH: 1.65, rV: 0.351, rH: 0.369,
+      fzV: 2700, fzH: 3180, ca: 3.15, caH0: 0.048, cwA: 1.15, kW: 500, motor: 'v10', tauAuf: 0.052,
+      gaenge: [118, 160, 202, 246, 290, 332], kV: 235e3, kH: 255e3, dV: 10200, dH: 11000, sV: 88e3, sH: 62e3,
+      muV: 1.94, muH: 2.28, bremsG: 2.65, bremsV: 0.655, lenkTempo: 1.12,
+    },
+    amggt3evo:     { art: 'front', l: 2.687, vorn: 0.495, kW: 408 },
+    corvettec8r:   { art: 'mitte', l: 2.618, vorn: 0.435, kW: 412 },
     // v2.0.36: Eigene authentische LibreCorsa-Profile fuer die 11 bisher auf GT3-Grundauto laufenden Rundstrecken-Autos + 2 Rallye-Rundstrecken-Autos
     spirit300: {
       art: 'supercar', m: 1440, iz: 2380, ix: 540, iy: 2280, l: 2.735, vorn: 0.515, h: 0.46, spurV: 1.56, spurH: 1.60, rV: 0.318, rH: 0.327,

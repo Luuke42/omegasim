@@ -16,19 +16,15 @@
 <p><b>OmegaSim Wiki</b> &ndash; die Idee dazu stammt von <b>Gnen54</b>. Hier stehen die offenen Artikel von Nutzer <b>Luuke42</b> unter der Lizenz <b>CC BY-SA 4.0</b>.</p>
 </div>
 <h1 class="wiki-title">Motorsound</h1>
-<div class="mw-content-ltr mw-parser-output" lang="de" dir="ltr"><p>﻿</p><div class="omegasim-stand" style="border:1px solid #a2a9b1; border-left:4px solid #36c; background-color:var(--background-color-neutral-subtle, #f8f9fa); color:inherit; padding:6px 12px; margin:0 0 1em 0; font-size:90%; line-height:1.5;">
-<p><b>Stand dieses Artikels:</b> OmegaSim <b>1.4.80</b> vom 15.11.2026 · Firmware des Autos: nicht bekannt (OmegaSim liest die Firmware-Version nicht aus)<br />
-<small>Dieser Text wurde <b>mithilfe von KI erstellt</b> (Claude) und ist nicht in jedem Punkt von Menschen geprüft. Fehler bitte direkt verbessern oder auf der Diskussionsseite melden, siehe <a href="./Mitmachen.html" title="Mitmachen">Mitmachen</a>. Die öffentliche Fassung auf luuke42.github.io/omegasim kann älter sein als der hier beschriebene Stand.</small>
+<div class="mw-content-ltr mw-parser-output" lang="de" dir="ltr"><div class="omegasim-stand" style="border:1px solid #a2a9b1; border-left:4px solid #36c; background-color:var(--background-color-neutral-subtle, #f8f9fa); color:inherit; padding:6px 12px; margin:0 0 1em 0; font-size:90%; line-height:1.5;">
+<p><b>Stand dieses Artikels:</b> OmegaSim <b>2.0.44</b> vom 2026-12-26 · Firmware des Autos: nicht bekannt (OmegaSim liest die Firmware-Version nicht aus)<br />
+<small>Dieser Text wurde <b>mithilfe von KI erstellt</b> (Gemini) und ist nicht in jedem Punkt von Menschen geprüft. Fehler bitte direkt verbessern oder auf der Diskussionsseite melden, siehe <a href="./Mitmachen.html" title="Mitmachen">Mitmachen</a>. Die öffentliche Fassung auf luuke42.github.io/omegasim kann älter sein als der hier beschriebene Stand.</small>
 </p>
 </div>
 <figure class="mw-default-size" typeof="mw:File/Thumb"><a href="https://omegasim.miraheze.org/wiki/Datei:OmegaSim-Ton.png" class="mw-file-description"><img src="images/250px-OmegaSim-Ton.png" decoding="async" loading="lazy" width="250" height="168" class="mw-file-element" srcset="images/500px-OmegaSim-Ton.png 2x" data-file-width="1280" data-file-height="860" /></a><figcaption>Die Seite Optionen → Ton in OmegaSim</figcaption></figure>
-<p>Der <b>Motorsound</b> von <a href="./OmegaSim.html" title="OmegaSim">OmegaSim</a> ist der Klang, den das <a href="./Carrera_HYBRID.html" title="Carrera HYBRID">Carrera HYBRID</a>-Auto über die Web Audio API erzeugt, während es fährt. Er folgt der Drehzahl und dem Gas des Fahrzeugs und besteht aus mehreren nahtlos aneinandergereihten <b>Drehzahlbändern</b>. Es gibt zwei Wege, wie die Klänge entstehen: eine <b>Synthese</b> nach dem Modell von <i>engine-sim</i> und echte <b>Aufnahmen</b>. Beides wird in der App gleich abgespielt.
-</p><p><br />
+<p>Der <b>Motorsound</b> von <a href="./OmegaSim.html" title="OmegaSim">OmegaSim</a> erzeugt den Echtzeit-Antriebsklang für echte <a href="./Carrera_HYBRID.html" title="Carrera HYBRID">Carrera HYBRID</a>-Autos ebenso wie für alle Fahrzeuge, Rallye-Wagen, RC-Flugmodelle und Drohnen im Modus <a href="./Virtuelles_Fahren.html" title="Virtuelles Fahren">Virtuelles Fahren</a>. Seit Version 2.0 berechnet ein physikalischer <b>Live-Gaswechsel-Synthesizer</b> im <code>AudioWorklet</code> (<code>src/80f-motor-synth.js</code>) Zylinderdruck, Verbrennung, Ventilströmung und digitale Wellenleiter-Abgasanlagen Probe für Probe in Echtzeit; ergänzend stehen klassische Ogg-Drehzahlbänder (Synthese &amp; Aufnahmen in <code>src/80-sound.js</code>), ein eigenes <b>48-kHz-RC- und Drohnen-AudioWorklet</b> (<code>src/80h-rc-sound.js</code>) sowie die <b>Motorwerkstatt</b> samt Generator <b>„Motor aus Datenblatt“</b> bereit.
 </p>
 <meta property="mw:PageProp/toc" />
-<div class="mw-heading mw-heading2"><h2 id="Neuerungen_seit_1.3.93">Neuerungen seit 1.3.93</h2></div>
-<p>Die Motorwerkstatt (Engine-Workshop) zum Bauen eigener Motoren sitzt auf der Ton-Seite; die Motorenliste wurde erweitert.
-</p>
 <div class="mw-heading mw-heading2"><h2 id="Auf_einen_Blick">Auf einen Blick</h2></div>
 <table class="wikitable">
 <tbody><tr>
@@ -37,161 +33,111 @@
 </th></tr>
 <tr>
 <td>Menüpfad</td>
-<td>Optionen → Ton → Motorsound-Profil; Motorwerkstatt für eigene Klänge
+<td><b>Optionen → Ton → Motorsound-Profil</b>; im Modus Virtuell automatisch der fahrzeugspezifische Datenblatt-Motor (oder frei wählbar); <b>Motorwerkstatt</b> &amp; <b>Motor aus Datenblatt</b> unter <b>Optionen → Ton</b>
 </td></tr>
 <tr>
-<td>Motoren</td>
-<td>41 Profile (GT3, Formel 1, Tourenwagen, historische Rennwagen, Straßenklassiker, Aufnahmen)
+<td>Live-Synthese (Standard)</td>
+<td>Echtzeit-Gaswechsel-<code>AudioWorklet</code> (<code>motorSynthKern</code>) mit Wiebe-Verbrennung, Ein-/Auslassventilen, Primärrohr-/Sammler-/Endrohr-Wellenleitern (Stereo-Doppelendrohr), Auspuff-Impulsantwort-Faltung (<code>80f1-auspuff-ir.js</code>), 12-Band-Klangformung, natürlichem Schubblubbern ohne Knacken und sattem Schaltstoß; schlanker Tabellen-Abspieler (<code>motorSynthTafel</code>) für NPCs und schwächere Mobilgeräte
 </td></tr>
 <tr>
-<td>Klangerzeugung</td>
-<td>Synthese (engine-sim) und Aufnahmen; beides als Ogg-Drehzahlbänder
+<td>Motorenkatalog</td>
+<td><b>Über 55 fahrzeugspezifische Motoren</b> im Datenblatt-Katalog (<code>MOTOR_SYNTH</code> in <code>src/80f2-motorenkatalog.js</code>) plus Ogg-Aufnahmeprofile und 7 physikalische RC-/Drohnen-Klangmodi
 </td></tr>
 <tr>
-<td>Werkzeug</td>
-<td><b>Motorwerkstatt</b> (Optionen → Ton): zwölf Regler, Drehzahl-Slider, drei Diagramme, „Als Profil übernehmen“
+<td>Werkzeuge</td>
+<td><b>Motorwerkstatt</b> (<code>src/94-engine-workshop.js</code>) mit 12 Akustikreglern &amp; 3 Live-Diagrammen sowie <b>Motor aus Datenblatt</b> (<code>src/94a-motorblatt.js</code>) aus Bohrung, Hub, Zylinderzahl, Bankwinkel und Zündfolge
 </td></tr>
 <tr>
-<td>Quelle</td>
-<td><code>tools/engine_synth.py</code>, <code>tools/engine_fx.py</code>, <code>tools/engine_loops.py</code>, <code>src/80-sound.js</code>, <code>src/94-engine-workshop.js</code>
+<td>Quelldateien</td>
+<td><code>src/80f-motor-synth.js</code>, <code>src/80f1-auspuff-ir.js</code>, <code>src/80f2-motorenkatalog.js</code>, <code>src/80h-rc-sound.js</code>, <code>src/80-sound.js</code>, <code>src/94-engine-workshop.js</code>, <code>src/94a-motorblatt.js</code>
 </td></tr></tbody></table>
-<div class="mw-heading mw-heading2"><h2 id="Wie_der_Motorsound_entsteht">Wie der Motorsound entsteht</h2></div>
-<p>Der Klang eines Motors ist kein einzelner Ton, sondern ein Zug von <b>Zündimpulsen</b>, die durch die <b>Resonanz des Auspuffs</b> geformt werden. Entscheidend ist dabei nicht die Tonhöhe, sondern das <b>Muster der Zündung</b>: Ein gleichmäßig zündender Reihen- oder Boxer-Sechser klingt wie ein glattes Kreischen, ein <b>Cross-Plane-V8</b> (siehe <a rel="nofollow" class="external text" href="https://en.wikipedia.org/wiki/Crossplane">Crossplane</a> auf Wikipedia) zündet innerhalb jeder Bank ungleichmäßig – das ist das „Blubbern“, das man von amerikanischen V8 kennt.
-</p><p>Die Zündrate ist physikalisch bestimmt:
+<div class="mw-heading mw-heading2"><h2 id="Live-Gaswechsel-Synthese_im_AudioWorklet">Live-Gaswechsel-Synthese im AudioWorklet</h2></div>
+<p>Statt vorab gerenderter Audioschleifen rechnet der Live-Synthesizer (<code>motorSynthKern</code>, inspiriert von <i>engine-sim</i>) den thermodynamischen Arbeitszyklus über 720° Kurbelwinkel direkt im Audio-Thread der Web Audio API:
 </p>
-<pre>Zündrate [Hz] = Umdrehungen/min ÷ 60 × Zylinder ÷ 2</pre>
-<p>Für jede Drehzahl wird eine eigene Schleife gerechnet. Damit die Abspielrate nie mehr als eine Oktave streckt, baut die App eine <b>Bandleiter</b> aus den Ankern Leerlauf, Mitte, Vollgas und geometrischen Zwischenstufen. Jede Schleife ist ein ganzzahliges Vielfaches eines 720°-Arbeitszyklus und alle Filter sind zirkulär gefaltet – die Schleife ist also exakt periodisch und hat keine Naht.
+<ol><li><b>Zylinder &amp; Wiebe-Verbrennung:</b> Für jeden Zylinder werden Volumen aus Bohrung, Hub und Pleuelgeometrie, Kompressionsdruck, Temperatur und die Energiefreisetzung der Zündung nach der Wiebe-Funktion berechnet.</li>
+<li><b>Einlass- und Auslassventile:</b> Nockenprofile steuern den Massenstrom in den Ansaugtrakt (Ansauggeräusch unter Last) und in die Abgaskrümmer. Die Grundzündrate folgt direkt aus der Physik:
+<pre>Zündrate [Hz] = Umdrehungen/min ÷ 60 × Zylinder ÷ 2   (Viertakt)</pre></li>
+<li><b>Digitale Wellenleiter &amp; Auspuff-Faltung:</b> Unterschiedlich lange Primärrohre, Sammler (Collector) und zwei getrennte Stereo-Endrohre formen durch Laufzeit und Reflexion das typische Klangbild – vom kreischenden Flat-Plane-Achtzylinder bis zum unregelmäßig blubbernden Cross-Plane-V8. Eine Impulsantwort-Faltung (<code>src/80f1-auspuff-ir.js</code>) und 12 Stimm-Bänder ergänzen Gehäuse- und Dämpferresonanzen.</li>
+<li><b>Schubbetrieb &amp; Gangwechsel:</b> Beim Gaswegnehmen entstehen echte unverbrannte Schub-Fehlzündungen (Overrun Pops) ohne digitales Knacken; unter Last liefert jeder Schaltvorgang einen tiefen mechanischen Schaltstoß.</li></ol>
+<p>Für zahlreiche gleichzeitig hörbare <a href="./NPC-Fahrverhalten.html" title="NPC-Fahrverhalten">NPC-Autos</a> oder ältere Smartphones steht daneben der ressourcenschonende Wellenform-Tabellenspieler <code>motorSynthTafel</code> sowie die nahtlose Ogg-Bandleiter (<code>src/80-sound.js</code>) bereit.
 </p>
-<div class="mw-heading mw-heading2"><h2 id="Die_verfügbaren_Motoren"><span id="Die_verf.C3.BCgbaren_Motoren"></span>Die verfügbaren Motoren</h2></div>
-<p>Unter <b>Optionen → Ton → Motorsound-Profil</b> (<code>#sound-profile</code>) stehen 41 Profile, gruppiert:
+<div class="mw-heading mw-heading2"><h2 id="Fahrzeugspezifischer_Motorenkatalog_(Stand_v2.0.44)">Fahrzeugspezifischer Motorenkatalog (Stand v2.0.44)</h2></div>
+<p>In <code>src/80f2-motorenkatalog.js</code> ist jedes virtuelle Fahrzeug einem eigenen Motorprofil nach realen Motordaten (Bohrung, Hub, Zylinderzahl, Bankwinkel, Kurbelwelle, Zündfolge, Drehzahlgrenze, Aufladung) zugeordnet; alle Profile lassen sich auch für echte Bluetooth-Autos wählen:
 </p>
 <table class="wikitable">
 <tbody><tr>
-<th>Gruppe</th>
-<th>Beispiele
+<th>Bauart / Kategorie</th>
+<th>Beispiele im Motorenkatalog
 </th></tr>
 <tr>
-<td>GT3 / GT-Rennmotoren</td>
-<td>Porsche 911 GT3 R (Boxer-6), BMW M4 GT3, Ford Mustang GT3 (Cross-Plane), Ferrari 296 GT3 (V6), Mercedes-AMG GT3, Corvette C6.R/C5-R, Corvette Z06 GT3.R, Aston Martin Vantage GT3, Huracan GT3/R8 LMS (V10)
+<td><b>V6 Biturbo &amp; Hybrid</b></td>
+<td><b>Ferrari 499P LMH</b> (3,0-l-120°-V6-Biturbo, neu in 2.0.44), <b>Ferrari 296 GT3</b> (120°-V6-Biturbo), <b>Formel 1 2026</b> / Ferrari SF-26 (1,6-l-V6-Turbo-Hybrid bis 12&#160;500/min), Lancia Stratos HF (2,4-l-Dino-V6)
 </td></tr>
 <tr>
-<td>Formel 1</td>
-<td>F1 2026 (1,6-l-V6 Turbo-Hybrid)
+<td><b>Flat-Plane-V8</b></td>
+<td><b>Chevrolet Corvette C8.R GT3 TF Sport</b> / Z06 GT3.R (5,5-l-DOHC-Flat-Plane-V8), Cavallo 360
 </td></tr>
 <tr>
-<td>Langstrecken-Prototyp</td>
-<td>Lister Storm LMP (Jaguar-V12)
+<td><b>6,2-l- &amp; Cross-Plane-V8</b></td>
+<td><b>Mercedes-AMG GT3 Evo 2020</b> (6,2-l-M159-Saug-V8), <b>Ford Mustang GT3</b> (5,4-l-Coyote-Cross-Plane), <b>Chevrolet Corvette C6.R</b> (7,0-l-LS7.R-V8), Lola T70 MkIII GT, Ford GT40, Muscle- &amp; NASCAR-V8
 </td></tr>
 <tr>
-<td>Tourenwagen, DTM, NASCAR</td>
-<td>Audi RS5 DTM 2019, Chevrolet Impala SS NASCAR
+<td><b>Flat-12 (180°-Zwölfzylinder)</b></td>
+<td><b>Porsche 917K</b> (4,9-l-Luftkühlungs-180°-V12), <b>Ferrari 512 BB LM</b> (5,0-l-180°-Boxer/V12)
 </td></tr>
 <tr>
-<td>Historische Rennwagen</td>
-<td>Ford GT40 Mk I, Lola T70 Mk3B, Ferrari 330 P4, Maserati MC12, Ford Capri Zakspeed, Porsche 935 K4
+<td><b>Boxer-6 &amp; Boxer-4</b></td>
+<td><b>Porsche 992 GT3 R</b> (4,2-l-Sechszylinder-Boxer bis 9200/min), Porsche 911 SC RS, Porsche 935, <b>Subaru Impreza 555 WRC</b> (2,0-l-Turbo-Boxer), <b>VW Käfer 1303 RS</b>, VW Fusca 1500 &amp; Caravelle Oettinger
 </td></tr>
 <tr>
-<td>Straßen- und Rallyeklassiker</td>
-<td>Lamborghini Countach LP500, Subaru Impreza WRX STI 1999
+<td><b>Reihensechser (R6)</b></td>
+<td><b>BMW M4 GT3</b> (3,0-l-S58-Reihensechszylinder-Biturbo)
 </td></tr>
 <tr>
-<td>Amerikanische Straßenmotoren</td>
-<td>Dodge Challenger SRT Demon, Ford Mustang 390 GT, Chevrolet Blazer 1990
+<td><b>Turbo Gruppe 5 &amp; DTM</b></td>
+<td><b>Ford Capri Zakspeed Gr. 5</b> (hochdrehender 1,4-/1,7-l-R4-Turbo mit Wastegate-Fauchen), <b>Audi RS5 DTM 2019</b> (2,0-l-Class-1-R4-Turbo)
 </td></tr>
 <tr>
-<td>Alltagsklassiker vor 1970</td>
-<td>Ford Tudor Slantback 1937, VW Käfer 1300
+<td><b>V10 &amp; V12</b></td>
+<td>Huracán GT3 / R8 LMS (5,2-l-V10), <b>Maserati MC12 GT1</b> (6,0-l-V12), Lister Storm LMP (7,0-l-V12), Ferrari 330 P4
 </td></tr>
 <tr>
-<td>Speed Dreams (Aufnahmen)</td>
-<td>sd_v8gt, sd_v10, sd_v8muscle, sd_v8alt, sd_v12, sd_toro, sd_v5r, sd_lynx, sd_fmc, sd_boxer
+<td><b>Rallye-Spezialmotoren (18+ Profile)</b></td>
+<td><b>Audi Sport Quattro S1</b> (2,1-l-Reihenfünfzylinder-20V-Turbo mit charakteristischem 5-Zylinder-Puls), <b>Lancia Delta S4</b> (1,8-l-Twincharger mit Kompressor + Turbo), Ford RS200, Peugeot 205 T16, Delta HF Integrale, Mitsubishi Lancer Evo VI, Toyota Celica GT-Four, Escort RS Cosworth, Escort RS1800 Mk2 (BDA), Fiat 131 Abarth, BMW M3 E30 Rally (S14), Renault 5 Turbo, Alpine A110 1600S, Lancia Fulvia HF (V4), Mini Cooper S 1275
 </td></tr>
 <tr>
-<td>Aufnahmen des Nutzers</td>
-<td>AMG GT3, Huracán GT3 Evo
+<td><b>RC-Flugmodelle, Helis &amp; Drohne Sigma</b></td>
+<td>Eigener <b>48-kHz-RC-AudioWorklet-Synthesizer</b> (<code>src/80h-rc-sound.js</code>) mit <b>7 physikalischen Modi</b>: 2-Takt-Glühzünder (Trainer), V12-Merlin-Propeller (P-51D Mustang), 70-cm³-2-Takt-Boxer (3D-Kunstflugzeug), 12-Blatt-EDF-Impeller-Jet, H135-Wellenturbine mit Fenestron, 3D-Stunt-Helikopter (mit Blattspitzenwirbel / Blade-Slap) sowie 4-Rotor-Brushless-Antrieb für die 5-Zoll-6S-FPV-Renndrohne und die faltbare Kameradrohne <b>Sigma</b>
+</td></tr>
+<tr>
+<td><b>Aufnahmen (Speed Dreams &amp; Nutzer)</b></td>
+<td>Klassische Ogg-Drehzahlbänder (<code>sd_v8gt</code>, <code>sd_v10</code>, <code>sd_v12</code>, <code>sd_v5r</code>, <code>sd_lynx</code>, <code>sd_fmc</code>, <code>sd_boxer</code> sowie AMG GT3 &amp; Huracán GT3 Evo)
 </td></tr></tbody></table>
-<p>Jeder Motor führt sein eigenes Drehzahlband. Zum Beispiel dreht der Porsche 911 GT3 R von Leerlauf 1200 bis Begrenzer 8800 U/min, der Formel-1-Motor von 4200 bis 12500, und der Blazer von 650 bis 5000 – damit Anzeige und Ton dieselbe Drehzahl zeigen.
+<div class="mw-heading mw-heading2"><h2 id="Beispielklänge_und_Hörbeispiele">Beispielklänge und Hörbeispiele</h2></div>
+<p>Im Ordner <code>audio/</code> liegen zusätzlich vorproduzierte Ogg-Bänder und Effekte (<code>brake_squeal.ogg</code>, <code>tyre_squeal.ogg</code>, <code>crash_*.ogg</code>, <code>shift_up/down.ogg</code>, <code>pit_wrench_paar.ogg</code>).
 </p>
-<div class="mw-heading mw-heading2"><h2 id="Beispielklänge"><span id="Beispielkl.C3.A4nge"></span>Beispielklänge</h2></div>
-<p>Zum Anhören liegen die fertigen Ogg-Dateien im <code>audio/</code>-Ordner der App:
+<div class="mw-heading mw-heading2"><h2 id="Motorwerkstatt_und_„Motor_aus_Datenblatt“">Motorwerkstatt und „Motor aus Datenblatt“</h2></div>
+<p>Unter <b>Optionen → Ton → Motorwerkstatt</b> lässt sich das Klangmodell interaktiv erforschen und erweitern:
 </p>
-<ul><li><b>Drehzahlbänder</b> eines Motors, z. B. <code>audio/p992gt3r_idle.ogg</code>, <code>p992gt3r_mid.ogg</code>, <code>p992gt3r_high.ogg</code> (Leerlauf, Mitte, Vollgas) oder <code>audio/mustang_idle.ogg</code>/<code>_mid</code>/<code>_high</code> (Cross-Plane-V8).</li></ul>
-<pre>* <b>Beschleunigungs-Demo</b>: <code>audio/p992gt3r_demo.ogg</code> – Beschleunigung aus dem Stand mit Gangwechseln.
-</pre>
-<ul><li><b>Motorstart</b>: <code>audio/p992gt3r_start.ogg</code> – Anlasser, Anspringen, Leerlauf.</li>
-<li><b>Effekte</b>: <code>audio/brake_squeal.ogg</code>, <code>audio/tyre_squeal.ogg</code>, <code>audio/crash_*.ogg</code>, <code>audio/shift_up/down.ogg</code>, <code>audio/pit_wrench.ogg</code>.</li></ul>
-<p>Am besten hört man die Unterschiede aber in der <b>Motorwerkstatt</b>, wo man den Drehzahl-Slider zieht und den Motor bei jeder Drehzahl anhört.
-</p>
-<div class="mw-heading mw-heading2"><h2 id="Hörbeispiele"><span id="H.C3.B6rbeispiele"></span>Hörbeispiele</h2></div>
-<p>Hier lassen sich vier fertige Klänge direkt anhören – je zwei aus der <b>Synthese</b> (engine-sim) und zwei aus den <b>Aufnahmen</b> (Speed Dreams, CC0). Im Browser öffnet sich ein Abspieler; jeder Klang ist eine <b>Beschleunigung aus dem Stand bis zum Höchsttempo mit 5 Gangwechseln</b> (der Ton dreht hoch und fällt beim Schalten kurz ab).
-</p>
-<div class="mw-heading mw-heading3"><h3 id="Aus_der_Synthese_(engine-sim)"><span id="Aus_der_Synthese_.28engine-sim.29"></span>Aus der Synthese (engine-sim)</h3></div>
-<figure class="mw-default-size" typeof="mw:Error mw:File/Thumb"><a href="https://omegasim.miraheze.org/wiki/Spezial:Hochladen?wpDestFile=P992gt3r_demo.ogg" class="new" title="Datei:P992gt3r demo.ogg"><span class="mw-file-element mw-broken-media" data-width="180">Datei:P992gt3r demo.ogg</span></a><figcaption>Porsche 911 GT3 R (Boxer-6): gleichmäßige Zündung, glattes Kreischen – der Ton dreht hoch und schaltet</figcaption></figure>
-<figure class="mw-default-size" typeof="mw:Error mw:File/Thumb"><a href="https://omegasim.miraheze.org/wiki/Spezial:Hochladen?wpDestFile=Mustang_demo.ogg" class="new" title="Datei:Mustang demo.ogg"><span class="mw-file-element mw-broken-media" data-width="180">Datei:Mustang demo.ogg</span></a><figcaption>Ford Mustang GT3 (Cross-Plane-V8): die ungleichmäßige Zündung „blubbert“ beim Hochdrehen</figcaption></figure>
-<div class="mw-heading mw-heading3"><h3 id="Aus_den_Aufnahmen_(Speed_Dreams,_CC0)"><span id="Aus_den_Aufnahmen_.28Speed_Dreams.2C_CC0.29"></span>Aus den Aufnahmen (Speed Dreams, CC0)</h3></div>
-<figure class="mw-default-size" typeof="mw:Error mw:File/Thumb"><a href="https://omegasim.miraheze.org/wiki/Spezial:Hochladen?wpDestFile=Sd_v8gt_demo.ogg" class="new" title="Datei:Sd v8gt demo.ogg"><span class="mw-file-element mw-broken-media" data-width="180">Datei:Sd v8gt demo.ogg</span></a><figcaption>Nissan GT-R GT500 (V8): Aufnahme, als Beschleunigung mit Gangwechseln zusammengesetzt</figcaption></figure>
-<figure class="mw-default-size" typeof="mw:Error mw:File/Thumb"><a href="https://omegasim.miraheze.org/wiki/Spezial:Hochladen?wpDestFile=Sd_v10_demo.ogg" class="new" title="Datei:Sd v10 demo.ogg"><span class="mw-file-element mw-broken-media" data-width="180">Datei:Sd v10 demo.ogg</span></a><figcaption>Audi R8 LMS (V10): Aufnahme, hochdrehend bis zum Begrenzer</figcaption></figure>
-<div class="mw-heading mw-heading2"><h2 id="Die_Motorwerkstatt:_das_Drehzahl-Werkzeug">Die Motorwerkstatt: das Drehzahl-Werkzeug</h2></div>
-<p>Unter <b>Optionen → Ton → Motorwerkstatt</b> läuft der komplette Synthese-Kern live im Browser. Jede Änderung ist sofort hörbar, ohne dass eine Datei entsteht.
-</p>
-<div class="mw-heading mw-heading3"><h3 id="Regler">Regler</h3></div>
-<p>Zwölf Regler und Auswahlen:
-</p>
-<ul><li><b>Zylinder</b> (3–12), <b>Bauart</b> (Reihe / V / Boxer), <b>Kurbelwelle</b> (gleichmäßig/Flat-Plane oder Cross-Plane)</li>
-<li><b>Drehzahl</b> (<code>#mw-rpm</code>, 700–18000, Schritt 50) – der <b>Drehzahl-Regler</b></li>
-<li><b>Primärrohr</b> (6–60″), <b>Impulslänge</b>, <b>Auspuffnachhall</b>, <b>Sättigung</b>, <b>Ventiltrieb</b>, <b>Zündstreuung</b>, <b>Ansauganteil</b>, <b>Last</b> (Zug/Schub)</li></ul>
-<div class="mw-heading mw-heading3"><h3 id="Anhören"><span id="Anh.C3.B6ren"></span>Anhören</h3></div>
-<p>Der Knopf <b>Anhören</b> rendert eine nahtlose Schleife bei der eingestellten Drehzahl und spielt sie in einer Schleife ab. Das Rendern läuft über einen <code>OfflineAudioContext</code> mit Faltungsnachhall, damit der Regler nicht hakt. Wird ein Regler bewegt, während eine Schleife läuft, wird automatisch neu gerendert – der Drehzahl-Regler wirkt also wie ein <b>Rev-Regler</b>, der den Motor bei der gewählten Drehzahl vorführt.
-</p>
-<div class="mw-heading mw-heading3"><h3 id="Diagramme">Diagramme</h3></div>
-<p>Drei Live-Diagramme aus demselben Modell:
-</p>
-<ul><li>die <b>Zündfolge über 720°</b> (Bank A/B, Abstände in Grad),</li>
-<li>ein <b>Zündimpuls mit Nachhall</b> (roh grau, nach Rohr und Sättigung orange),</li>
-<li>die <b>Resonanz des Rohrs</b> (blaue Marke <code>c/(4L)</code>, rote Marke = Zündrate).</li></ul>
-<div class="mw-heading mw-heading3"><h3 id="Als_Profil_übernehmen"><span id="Als_Profil_.C3.BCbernehmen"></span>Als Profil übernehmen</h3></div>
-<p>Der Knopf <b>Als Profil übernehmen</b> rendert drei Bänder (Leerlauf, Mitte, Vollgas bei 30&#160;%, 100&#160;%, 175&#160;% der Drehzahl) und fügt das Ergebnis als neues Profil in die Motorsound-Liste ein – der eigene Motor ist dann im Cockpit fahrbar. Daneben lassen sich Klänge in <code>localStorage</code> ablegen und als JSON exportieren/importieren.
-</p>
+<ul><li><b>Zwölf Akustik-Regler &amp; Rev-Slider:</b> Zylinderzahl (3–12), Bauart (Reihe, V, Boxer), Kurbelwelle (Flat-Plane / Cross-Plane), Drehzahl (700–18&#160;000/min), Primärrohrlänge, Impulslänge, Auspuffnachhall, Sättigung, Ventiltrieb, Zündstreuung, Ansauganteil und Last (Zug/Schub) – samt drei Live-Diagrammen für <b>720°-Zündfolge</b>, <b>Zündimpuls</b> und <b>Rohrresonanz</b>.</li>
+<li><b>Generator „Motor aus Datenblatt“ (<code>src/94a-motorblatt.js</code>):</b> Aus realen Motorkenndaten (Bohrung × Hub, Zylinderzahl, Bauform/Bankwinkel, Zündfolge, Nenndrehzahl, Saugmotor oder Turbo) erzeugt OmegaSim automatisch ein einzeiliges Datenblatt-Profil für den Live-Gaswechsel-Synthesizer.</li>
+<li><b>Als Profil übernehmen / JSON-Austausch:</b> Eigene Motoren lassen sich sofort ins Auswahlmenü übernehmen, in <code>localStorage</code> (<code>chc.motorwerkstatt.v1</code>) sichern und als JSON teilen.</li></ul>
 <div class="mw-heading mw-heading2"><h2 id="Siehe_auch">Siehe auch</h2></div>
 <ul><li><a href="./OmegaSim.html" title="OmegaSim">OmegaSim</a></li>
-<li><a href="./Aufbau_von_OmegaSim.html" title="Aufbau von OmegaSim">Aufbau von OmegaSim</a></li>
+<li><a href="./Virtuelles_Fahren.html" title="Virtuelles Fahren">Virtuelles Fahren</a></li>
+<li><a href="./Fahrverhalten.html" title="Fahrverhalten">Fahrverhalten</a></li>
+<li><a href="./NPC-Fahrverhalten.html" title="NPC-Fahrverhalten">NPC-Fahrverhalten</a></li>
 <li><a href="./Glossar.html" title="Glossar">Glossar</a></li></ul>
 <div class="mw-heading mw-heading2"><h2 id="Quellen_im_Code">Quellen im Code</h2></div>
-<ul><li><code>tools/engine_synth.py</code>: <code>CARS</code>, <code>synth_loop()</code>, <code>band_ladder()</code>, <code>cross_plane_v8()</code>, <code>main()</code></li>
-<li><code>tools/engine_fx.py</code>: <code>render_rpm_curve()</code>, <code>engine_start()</code>, <code>brake_squeal()</code>, <code>tyre_squeal()</code>, <code>crash()</code></li>
-<li><code>src/80-sound.js</code>: <code>loadEngineSamples()</code>, <code>startSampleEngineIn()</code>, <code>updateSampleEngineIn()</code>, <code>sampleWeights()</code>, <code>extrasWerte()</code></li>
-<li><code>src/94-engine-workshop.js</code>: <code>mwListen()</code>, <code>mwRender()</code>, <code>mwAdopt()</code></li>
-<li><code>audio/loops.json</code>, <code>audio/fx.json</code>, <code>audio/CREDITS.md</code></li></ul>
+<ul><li><code>src/80f-motor-synth.js</code>: <code>motorSynthKern</code> (Live-Gaswechsel-<code>AudioWorklet</code>), <code>motorSynthTafel</code></li>
+<li><code>src/80f1-auspuff-ir.js</code>: Impulsantworten für Abgasanlage und Endrohre</li>
+<li><code>src/80f2-motorenkatalog.js</code>: <code>MOTOR_SYNTH</code> (fahrzeugspezifischer Datenblatt-Motorenkatalog für über 55 Fahrzeuge)</li>
+<li><code>src/80h-rc-sound.js</code>: 48-kHz-RC- und Drohnen-<code>AudioWorklet</code> (7 Modi inkl. FPV- &amp; Sigma-Drohne)</li>
+<li><code>src/80-sound.js</code>: Sample-Bandleiter, Reifen-/Brems-/Schalt-/Umgebungsklänge, NPC-Klangmischung</li>
+<li><code>src/94-engine-workshop.js</code>, <code>src/94a-motorblatt.js</code>: Motorwerkstatt und Generator „Motor aus Datenblatt“</li>
+<li><code>audio/CREDITS.md</code></li></ul>
 <div class="mw-heading mw-heading2"><h2 id="Weblinks">Weblinks</h2></div>
 <ul><li>Browserfassung, Android-App und Quellcode: Links auf der <a href="./Hauptseite.html" title="Hauptseite">Hauptseite</a></li></ul>
-<!-- 
-NewPP limit report
-Parsed by mw152
-Cached time: 20261115192208
-Cache expiry: 1296000
-Reduced expiry: false
-Complications: [show‐toc]
-CPU time usage: 0.049 seconds
-Real time usage: 0.557 seconds
-Preprocessor visited node count: 76/1000000
-Revision size: 8558/2097152 bytes
-Post‐expand include size: 753/2097152 bytes
-Template argument size: 16/2097152 bytes
-Highest expansion depth: 3/100
-Expensive parser function count: 0/99
-Unstrip recursion depth: 0/20
-Unstrip post‐expand size: 66/5000000 bytes
--->
-<!--
-Transclusion expansion time report (%,ms,calls,template)
-100.00%    3.148      1 Vorlage:Stand
-100.00%    3.148      1 -total
--->
-
-<!-- Render ID d940c199-e129-11f1-898e-bc2411edb98b -->
-
-<!-- Saved in parser cache with key omegasimwiki:pcache:81:|#|:idhash:canonical and timestamp 20261115192207 and revision id 858. Rendering was triggered because: page-edit
- -->
 </div>
 </main>
 <footer class="wiki-foot">Snapshot aus dem OmegaSim Wiki (CC BY-SA 4.0)</footer>

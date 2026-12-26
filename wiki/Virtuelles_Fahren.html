@@ -17,16 +17,13 @@
 </div>
 <h1 class="wiki-title">Virtuelles Fahren</h1>
 <div class="mw-content-ltr mw-parser-output" lang="de" dir="ltr"><div class="omegasim-stand" style="border:1px solid #a2a9b1; border-left:4px solid #36c; background-color:var(--background-color-neutral-subtle, #f8f9fa); color:inherit; padding:6px 12px; margin:0 0 1em 0; font-size:90%; line-height:1.5;">
-<p><b>Stand dieses Artikels:</b> OmegaSim <b>1.5.107</b> vom 2026-11-17 · Firmware des Autos: nicht bekannt (OmegaSim liest die Firmware-Version nicht aus)<br />
-<small>Dieser Text wurde <b>mithilfe von KI erstellt</b> (Claude) und ist nicht in jedem Punkt von Menschen geprüft. Fehler bitte direkt verbessern oder auf der Diskussionsseite melden, siehe <a href="./Mitmachen.html" title="Mitmachen">Mitmachen</a>. Die öffentliche Fassung auf luuke42.github.io/omegasim kann älter sein als der hier beschriebene Stand.</small>
+<p><b>Stand dieses Artikels:</b> OmegaSim <b>2.0.44</b> vom 2026-12-26 · Firmware des Autos: nicht bekannt (OmegaSim liest die Firmware-Version nicht aus)<br />
+<small>Dieser Text wurde <b>mithilfe von KI erstellt</b> (Gemini) und ist nicht in jedem Punkt von Menschen geprüft. Fehler bitte direkt verbessern oder auf der Diskussionsseite melden, siehe <a href="./Mitmachen.html" title="Mitmachen">Mitmachen</a>. Die öffentliche Fassung auf luuke42.github.io/omegasim kann älter sein als der hier beschriebene Stand.</small>
 </p>
 </div>
-<figure class="mw-default-size" typeof="mw:File/Thumb"><a href="https://omegasim.miraheze.org/wiki/Datei:OmegaSim-Garage.png" class="mw-file-description"><img src="images/250px-OmegaSim-Garage.png" decoding="async" loading="lazy" width="250" height="168" class="mw-file-element" srcset="images/500px-OmegaSim-Garage.png 2x" data-file-width="1280" data-file-height="860" /></a><figcaption>Die Garage von OmegaSim, in der die virtuelle Fahrt gestartet wird</figcaption></figure>
-<p><b>Virtuelles Fahren</b> (in der App „Virtuell fahren“, in Arbeit) ist ein Modus von <a href="./OmegaSim.html" title="OmegaSim">OmegaSim</a>, in dem ein simuliertes Auto ohne Bluetooth-Verbindung in einer 3D-Ansicht über die Strecke aus dem <a href="./Strecken-_und_Raum-Editor.html" title="Strecken- und Raum-Editor">Strecken- und Raum-Editor</a> fährt. Das virtuelle Auto ist für die App ein gewöhnliches Garagenauto, das sich seine Funkmeldungen selbst erzeugt; dadurch laufen Rundenzeit, Rennen, Telemetrie und Motorklang unverändert mit. Gefahren wird mit dem Tempo des gewählten Fahrgefühls und einem Querdynamikmodell nach dem Vorbild eines GT3-Rennwagens. Verwandt, aber getrennt davon ist <b>Rennen simulieren</b>: Dort fahren NPC-Attrappen ohne Hardware mit der echten NPC-Steuerung (siehe <a href="./NPC-Fahrverhalten.html" title="NPC-Fahrverhalten">NPC-Fahrverhalten</a>); beides wird auf dieser Seite beschrieben, weil beide Autos ohne <a href="./Carrera_HYBRID.html" title="Carrera HYBRID">Carrera HYBRID</a>-Hardware bewegen.
-</p>
-<figure class="mw-default-size" typeof="mw:Error mw:File/Thumb"><a href="https://omegasim.miraheze.org/wiki/Spezial:Hochladen?wpDestFile=OmegaSim-Virtuell-Fahren.png" class="new" title="Datei:OmegaSim-Virtuell-Fahren.png"><span class="mw-file-element mw-broken-media" data-width="180">Datei:OmegaSim-Virtuell-Fahren.png</span></a><figcaption>Die virtuelle Fahrt: der Vulture V5.R aus Speed Dreams in der 3D-Ansicht, mit Verfolgerkamera über die Strecke aus dem Editor.</figcaption></figure>
-<figure class="mw-default-size" typeof="mw:Error mw:File/Thumb"><a href="https://omegasim.miraheze.org/wiki/Spezial:Hochladen?wpDestFile=OmegaSim-Virtuell-Auto.png" class="new" title="Datei:OmegaSim-Virtuell-Auto.png"><span class="mw-file-element mw-broken-media" data-width="180">Datei:OmegaSim-Virtuell-Auto.png</span></a><figcaption>Das virtuelle Auto, der Vulture V5.R aus <a rel="nofollow" class="external text" href="https://www.speed-dreams.org/">Speed Dreams</a> (nahe Verfolgerkamera).</figcaption></figure>
-<p>Das <b>Fahrzeugmodell</b> stammt für das Standard-Auto aus <b><a rel="nofollow" class="external text" href="https://www.speed-dreams.org/">Speed Dreams</a></b>, einem freien Rennsimulator: Das Modell <code>ls1-vulture-v5r</code> (Vulture V5.R) wird mit <code>tools/sd_auto.py</code> übernommen – samt Lichtorten, Rädern und den Fahrzeugdaten (Masse, Schwerpunkt, Radstand, Einschlag, Bremsbalance, Abtrieb) aus der <code>.xml</code>-Datei des Originals. Modell und Texturen stehen unter der Free Art License 1.3, die Fahrzeugdaten unter GPL-2.0-or-later (siehe <code>img/autos/v5r/LIZENZ.txt</code>). Einige weitere Modelle folgen demselben Schema (<a href="#Einstellungen">siehe Auto-Auswahl</a>).
+<figure class="mw-default-size" typeof="mw:File/Thumb"><a href="https://omegasim.miraheze.org/wiki/Datei:OmegaSim-Garage.png" class="mw-file-description"><img src="images/250px-OmegaSim-Garage.png" decoding="async" loading="lazy" width="250" height="168" class="mw-file-element" srcset="images/500px-OmegaSim-Garage.png 2x" data-file-width="1280" data-file-height="860" /></a><figcaption>Die Garage von OmegaSim, über die auch der Modus Virtuell erreichbar ist</figcaption></figure>
+<p><b>Virtuelles Fahren</b> ist der 3D- und VR-Simulationsmodus von <a href="./OmegaSim.html" title="OmegaSim">OmegaSim</a>, in dem Fahrzeuge und Flugmodelle ohne Bluetooth-Verbindung in einer eigenen <b>WebGL-2</b>-Grafikengine (mit <b>VR / WebXR</b>-Unterstützung) gesteuert werden. Für die Rennlogik der App erzeugt ein virtuelles Fahrzeug dieselben 19-Byte-Meldungen im 45-ms-Takt wie ein echtes <a href="./Carrera_HYBRID.html" title="Carrera HYBRID">Carrera HYBRID</a>-Auto; dadurch laufen Rundenzählung, Sektoren, <a href="./Rennarten.html" title="Rennarten">Rennarten</a>, <a href="./Boxenstopp.html" title="Boxenstopp">Boxenstopp</a>, <a href="./Motorsound.html" title="Motorsound">Live-Motorsound aus dem Gaswechsel</a>, Telemetrie, <a href="./Challenges.html" title="Challenges">Challenges</a>, Meisterschaft und <a href="./Mehrspieler.html" title="Mehrspieler">Internet-Mehrspieler</a> nahtlos mit. Verwandt, aber getrennt davon ist <b>Rennen simulieren</b> (<code>src/90b-sim.js</code>), bei dem NPC-Attrappen ohne 3D-Ansicht mit der vollständigen <a href="./NPC-Fahrverhalten.html" title="NPC-Fahrverhalten">NPC-Steuerung</a> gegeneinander antreten.
+</p><p>Die Fahrzeugflotte umfasst in Version <b>2.0.44</b> <b>über 55 spielbare Modelle</b> (60 Einträge inkl. RC-Flugmodellen und Drohnen) aus freien Projekten wie <b><a rel="nofollow" class="external text" href="https://www.speed-dreams.org/">Speed Dreams</a></b>, <b>vecarz</b> sowie Community-Bauten (u.&#160;a. von <b>Gnen54</b>), jeweils mit eigener Lizenzdatei unter <code>img/autos/*/LIZENZ.txt</code>, passendem Datenblatt-Motor und 3D-Cockpit.
 </p>
 <meta property="mw:PageProp/toc" />
 <div class="mw-heading mw-heading2"><h2 id="Auf_einen_Blick">Auf einen Blick</h2></div>
@@ -37,391 +34,253 @@
 </th></tr>
 <tr>
 <td>Menüpfad</td>
-<td><b>FAHREN → Autos → Garage</b>, ganz unten <b>Virtuell fahren</b> (Optionen rechts, dann <b>Losfahren</b>); Rennsimulation: <b>Optionen → NPCs → Rennen simulieren</b>
+<td><b>FAHREN</b>, Umschalter <b>Echt | Virtuell</b> auf <i>Virtuell</i> → kategorisierte Kachel-Popups für <b>Auto / Lackierung</b> und <b>Strecke</b>, dazu Handling, Reifen, Gegnerfeld/NPCs und <b>Losfahren</b> (bzw. <b>VR starten</b>); Detailoptionen unter <b>Optionen → Virtuell</b>, <b>Optionen → Darstellung</b> und <b>Optionen → RC Heli</b>; Rennsimulation unter <b>Optionen → NPCs → Rennen simulieren</b>
 </td></tr>
 <tr>
-<td>Wichtigste Optionen (Standard)</td>
-<td>Auto: Vulture V5.R · Schaltung: Automatik · Handling: GT3 · Boden: Rasen · Grafik: Quality · Licht: aus · Geist folgt meiner Linie: an · NPCs: 3 · Neigung sichtbar: 1× · Motorsound: Motor des gewählten Autos
+<td>Grafik &amp; VR</td>
+<td><b>WebGL 2</b> (GLSL ES 3.00, <code>RGBA16F</code>-HDR, Hardware-MSAA, Hardware-Shadow-Maps, UBOs, VAO-Cache, automatischer WebGL-1-Fallback), mehrstufige Reflexionspyramide + 3×3-TAA, Blender-Cycles-Studiovorschauen (<code>vorschau.webp</code>), <b>VR / WebXR</b> (90 Hz, <code>OVR_multiview2</code>, Meta Quest 3 / 3S &amp; PCVR)
 </td></tr>
 <tr>
-<td>Status</td>
-<td>in Arbeit (WIP-Zeichen im Bild); Rennsimulation experimentell
+<td>Cockpits &amp; HUD</td>
+<td>Voll modellierte <b>6-DOF-AAA-Cockpits</b> mit authentischen Lenkrädern, <b>geformten Live-Rückspiegeln</b> und integrierten <b>3D-Cockpit-Instrumenten</b>; unteres HUD in der Cockpitansicht ausgeblendet, Restdaten kompakt unten rechts
 </td></tr>
 <tr>
-<td>Seit Version</td>
-<td>1.1.3 (Grundmodus), 1.1.9 (Speed-Dreams-Auto), 1.1.11 (direkte Lenkung, Kameras), 1.1.46 (virtuelle NPCs), 1.1.52 (Handling „Schnell“), 1.5.22 (Handling „LibreCorsa GT3“), 1.5.101 (Lenkhilfe)
+<td>Fahrzeuge</td>
+<td>Über 55 Fahrzeuge in 7 Kategorien: GT3/LMH (inkl. Ferrari 499P LMH, Mercedes-AMG GT3 Evo 2020, Corvette C8.R GT3 TF Sport), Formel 26, Supercars, Historische Rennwagen, Klassiker, <b>18 Rallye-Autos</b> sowie RC-Flugmodelle/Helis und faltbare Kameradrohne <b>Sigma</b> (Mode 2)
+</td></tr>
+<tr>
+<td>Strecken</td>
+<td>4 Kategorien: <b>Carrera Hybrid</b> (Gebaute Bahn + direkte Wahl der <b>aktuellen Multiplayer-Strecke</b> <code>mp_tag</code> ohne Überschreiben der Editor-Bahn), <b>Rollrennstrecken</b> (1:50, Törnerschleifen &amp; InDeQ-Ring), <b>Echte Strecken</b> (1:1: Nürburgring Nordschleife, Hockenheimring, Zolder, Sachsenring, Racepark Meppen) und <b>Sonstige</b> (<b>Infinite Rallye</b>, <b>Modellflugplatz</b>)
+</td></tr>
+<tr>
+<td>Fahrphysik (Handling)</td>
+<td><b>LibreCorsa</b> (500-Hz-4-Rad-SI-Modell mit eigenen Fahrzeugprofilen), <b>GT3</b> (maßstabsgetreu 1:50 bzw. 1:1), <b>Pacejka</b> (<code>VF_PACEJKA_TEMPO = 3,4</code>, <code>VF_PACEJKA_GRIFF = 2,8</code>, kalibriert auf echte Carrera-Hybrid-Zeiten), <b>Drift</b> und <b>RC DRIFT</b>
+</td></tr>
+<tr>
+<td>Mehrspieler</td>
+<td>2-Spieler-Splitscreen an einem Gerät (zwei Gamepads) sowie <a href="./Mehrspieler.html#Internet-Mehrspieler" title="Mehrspieler">Internet-Mehrspieler</a> (auch gemischt mit echten Bluetooth-Autos)
 </td></tr>
 <tr>
 <td>Beteiligte Quelldateien</td>
-<td><code>src/60d-virtuell.js</code> (virtuelle Fahrt), <code>src/90b-sim.js</code> (Rennen simulieren), <code>src/60-track.js</code> (Mittellinie, Maße, Fahrzeugmaße), <code>src/40-physics.js</code> (Fahrzeugmodell), <code>src/51-konsole.js</code> (Tasten), <code>src/90-ghosts.js</code> (Rollen, <code>onCarNotify</code>)
+<td><code>src/60a-webgl2.js</code>, <code>src/60d-virtuell.js</code>, <code>src/60d2-wahl-popup.js</code>, <code>src/60d3-echt-strecke.js</code>, <code>src/60d4-rallye.js</code>, <code>src/60d5-librecorsa.js</code>, <code>src/60e2-vr.js</code>, <code>src/60p-spiegelbild.js</code>, <code>src/90b-sim.js</code>
 </td></tr></tbody></table>
-<div class="mw-heading mw-heading2"><h2 id="Grundlagen">Grundlagen</h2></div>
-<div class="mw-heading mw-heading3"><h3 id="Simulation_mit_festem_Takt">Simulation mit festem Takt</h3></div>
-<p>Eine Simulation rechnet die Welt nicht stetig, sondern in kleinen <b>Zeitschritten</b> dt: Aus Ort und Tempo jetzt wird Ort und Tempo nach dt. Je kleiner dt, desto genauer, aber desto mehr Rechenarbeit. OmegaSim nutzt mehrere Takte nebeneinander:
+<div class="mw-heading mw-heading2"><h2 id="Grafik:_WebGL_2,_HDR,_MSAA_und_Cycles-Studiovorschauen">Grafik: WebGL 2, HDR, MSAA und Cycles-Studiovorschauen</h2></div>
+<p>OmegaSim nutzt einen eigenen, bibliotheksfreien 3D-Renderer, der in Version 2.0 auf <b>WebGL 2</b> (<code>src/60a-webgl2.js</code>) ausgebaut wurde und auf älteren Geräten automatisch auf WebGL 1 zurückfällt (erzwingbar über <code>omegasim-vf-webgl1=1</code>):
 </p>
-<ul><li>den <b>Meldetakt</b> von 45&#160;ms, in dem auch ein echtes Auto seine Meldungen schickt,</li>
-<li>den <b>Bildtakt</b> des Browsers (meist 60 Bilder je Sekunde, also etwa 16&#160;ms), in dem das Auto bewegt und gezeichnet wird,</li>
-<li>einen <b>Feintakt</b> von 2&#160;ms innerhalb des Reifenmodells, weil die Reifenkräfte bei größeren Schritten schwingen würden.</li></ul>
-<div class="mw-heading mw-heading3"><h3 id="Koordinaten_und_Transformation">Koordinaten und Transformation</h3></div>
-<p>Die Strecke liegt in einem ebenen <b>Koordinatensystem</b> mit x und y in „Streckeneinheiten“: Eine 43&#160;cm lange Gerade ist 40 Einheiten lang, also 0,930 Einheiten je Zentimeter. Die Fahrtrichtung ist ein Winkel h in Grad. Für die 3D-Ansicht wird jeder Punkt mit <b>Matrizen</b> umgerechnet (Transformation): erst an die Stelle und Drehung des Autos, dann in den Blick der Kamera, dann perspektivisch auf den Bildschirm.
+<ul><li><b>GLSL ES 3.00, UBOs und VAO-Caching:</b> Licht- und Kameradaten liegen in Uniform Buffer Objects (<code>VfLichtUbo</code> auf Binding 0, <code>VfVrMvUbo</code> auf Binding 1). Geometrien nutzen gecachte Vertex Array Objects (VAOs) einschließlich der Hot-Loop-Pfade für Strecke, Bäume und Fahrzeuge.</li>
+<li><b>HDR-Framebuffer und Hardware-MSAA:</b> Die Szene wird in einen Gleitkomma-Framebuffer (<code>RGBA16F</code>) mit Hardware-Multisampling (MSAA-Resolve für HDR und LDR) gerendert, ergänzt um ACES-nahes Tonemapping und Bloom für Scheinwerfer, Bremslichter und Sonne.</li>
+<li><b>Hardware-Shadow-Maps und Spiegelungen:</b> Schatten nutzen Tiefentexturen im Format <code>DEPTH_COMPONENT24</code> mit Hardware-PCF-Vergleich (<code>sampler2DShadow</code>). Für Lack- und Fahrbahnreflexionen berechnet <code>src/60p-spiegelbild.js</code> eine mehrstufige Reflexionspyramide mit 3×3-TAA sowie Screen-Space-Reflections (SSR) auf nasser Strecke.</li>
+<li><b>Cycles-Studiovorschauen:</b> Alle Fahrzeuge besitzen vorgerenderte Blender-Cycles-Studiovorschauen (<code>vorschau.webp</code>), die in der virtuellen Garage und im Kachel-Auswahlmenü sofort geladen werden.</li></ul>
+<div class="mw-heading mw-heading2"><h2 id="VR_/_WebXR,_6-DOF-Cockpits_und_Cockpit-HUD">VR / WebXR, 6-DOF-Cockpits und Cockpit-HUD</h2></div>
+<div class="mw-heading mw-heading3"><h3 id="Browser-VR_für_Meta_Quest_3_/_3S_und_PCVR">Browser-VR für Meta Quest 3 / 3S und PCVR</h3></div>
+<p>Über die WebXR-Schnittstelle (<code>src/60e2-vr.js</code>) läuft OmegaSim ohne App-Store-Installation direkt im Browser als <code>immersive-vr</code>-Sitzung – insbesondere im Meta Quest Browser auf <b>Meta Quest 3 und Quest 3S</b> (über HTTPS) sowie mit PCVR-Brillen an Chrome oder Edge:
 </p>
-<div class="mw-heading mw-heading3"><h3 id="Einspurmodell">Einspurmodell</h3></div>
-<p>Das <b>Einspurmodell</b> (auch Fahrradmodell) fasst die beiden Räder einer Achse zu einem zusammen. Mit Radstand L, Radeinschlag δ und Tempo v dreht sich das Auto mit der Gierrate ω = v · tan(δ) / L. Mehr Querkraft, als die Reifen übertragen können, gibt es nicht: Dann rutscht das Auto.
+<ul><li><b>90 Hz &amp; Single-Pass-Stereo:</b> Die VR-Pipeline zielt auf 90 Hz Bildwiederholrate, aktiviert Fixed Foveated Rendering (Stufe <code>0,75</code>) und zeichnet beide Augen über <code>OVR_multiview2</code> / <code>OCULUS_multiview</code> in einem einzigen Durchgang.</li>
+<li><b>Vier VR-Kameramodi (Taste A rechts):</b> <i>Cockpit VR</i> (Maßstab 1:1 im Fahrersitz mit 6-DOF-Kopfbewegung), <i>Motorhaube VR</i>, <i>Verfolger VR</i> und <i>1:50-Tisch VR</i> (Blick wie ein Riese auf die Carrera-Bahn im Raum).</li>
+<li><b>Quest-Touch-Plus-Belegung:</b> Linker Stick lenkt, linker Trigger bremst, linker Grip zieht die Handbremse, <b>X</b> zentriert die Sitzposition neu, <b>Y</b> setzt das Auto auf die Strecke zurück; rechter Trigger gibt Gas, <b>A</b> wechselt die VR-Kamera und <b>B</b> schaltet die Horizont-Stabilisierung um. Natürlich kann auch in VR mit Gamepad oder Lenkrad gefahren werden.</li></ul>
+<div class="mw-heading mw-heading3"><h3 id="6-DOF-AAA-Cockpits,_Live-Rückspiegel_und_integrierte_Instrumente">6-DOF-AAA-Cockpits, Live-Rückspiegel und integrierte Instrumente</h3></div>
+<p>Jedes Fahrzeug verfügt über ein ausgebautes 3D-Cockpit (<code>cockpit.bin</code> mit Texturatlas <code>vr_cockpit_atlas.webp</code>) und ein fahrzeugspezifisches AAA-Lenkrad, das sich synchron zum Einschlag mitdreht:
 </p>
-<div class="mw-heading mw-heading3"><h3 id="Reifenmodell_nach_Pacejka">Reifenmodell nach Pacejka</h3></div>
-<p>Die <b>Magic Formula</b> von Hans Pacejka (von Grund auf erklärt im Artikel <a href="./Pacejka.html" title="Pacejka">Pacejka</a>) beschreibt, wie viel Seitenkraft ein Reifen bei einem bestimmten <b>Schräglaufwinkel</b> α (Winkel zwischen Laufrichtung und Blickrichtung des Rads) überträgt. Die vereinfachte Form lautet F = D · sin(C · arctan(B · α)): Bei kleinem α steigt die Kraft fast linear, erreicht ein Maximum D und fällt dann leicht ab. Ein <b>Reibkreis</b> teilt die Haftung zwischen Bremsen/Antreiben und Kurvenkraft auf: Wer voll bremst, hat weniger Seitenhalt. Mehr dazu unter <a href="./Fahrverhalten.html" title="Fahrverhalten">Fahrverhalten</a>.
+<ul><li><b>Geformte Live-Rückspiegel:</b> Innen- und Außenspiegel sind in die 3D-Spiegelgehäuse des jeweiligen Cockpits eingepasst und zeigen das echte Live-Bild der Strecke und Verfolger hinter dem Fahrzeug.</li>
+<li><b>Integrierte Cockpit-Instrumente &amp; aufgeräumtes HUD:</b> Gang, Geschwindigkeit, Drehzahlband/Schalt-LEDs und Rundeninfos werden direkt auf den 3D-Displays und Rundinstrumenten im Armaturenbrett bzw. Lenkrad dargestellt. Damit das Cockpit unverdeckt bleibt, wird die <b>untere HUD-Leiste in der Cockpitansicht automatisch ausgeblendet</b>; verbleibende Renndaten (wie Platzierung, Runde oder Restzeit) stehen kompakt <b>unten rechts</b>.</li></ul>
+<div class="mw-heading mw-heading2"><h2 id="Kategorisierte_Fahrzeugauswahl">Kategorisierte Fahrzeugauswahl</h2></div>
+<p>Ein Tipp auf das Fahrzeug in der virtuellen Garage öffnet das Kachel-Popup (<code>src/60d2-wahl-popup.js</code>) mit Cycles-Vorschauen und – im zweiten Schritt – einem Lackierungsgitter (<code>VF_LIVREES</code>) mit authentischen, markenfreien Rennlackierungen (einfarbige Tönungen wurden zugunsten echter Designs abgelöst). Über die Option <b>Gegnerfeld</b> (<i>Gleiche Klasse</i>, <i>Markenpokal</i> oder <i>Gemischt</i>) fahren auf dem PC bis zu 20 und auf Mobilgeräten bis zu 10 virtuelle Gegner mit.
 </p>
-<div class="mw-heading mw-heading3"><h3 id="WebGL">WebGL</h3></div>
-<p>WebGL ist die Schnittstelle des Browsers, mit der Programme die Grafikkarte nutzen. OmegaSim bringt dafür einen eigenen, kleinen Zeichner mit, ohne fremde Bibliothek (zum Aufbau der App siehe <a href="./Aufbau_von_OmegaSim.html" title="Aufbau von OmegaSim">Aufbau von OmegaSim</a>).
+<table class="wikitable">
+<tbody><tr>
+<th>Kategorie</th>
+<th>Enthaltene Fahrzeuge (Stand v2.0.44)
+</th></tr>
+<tr>
+<td><b>GT3 / GT / DTM</b> (inkl. LMH)</td>
+<td><b>Ferrari 499P LMH</b> (vecarz, neu in 2.0.44), <b>Mercedes-AMG GT3 Evo 2020</b> (vecarz, neu in 2.0.44), <b>Chevrolet Corvette C8.R GT3 TF Sport</b> (vecarz, neu in 2.0.44), <b>Porsche 992 GT3 R</b> (vecarz, u.&#160;a. asymmetrische Lionspeed-Lackierung), Ford Mustang GT3, BMW M4 GT3, Ferrari 296 GT3, Chevrolet Corvette C6.R (inkl. Compuware #3), Audi RS5 DTM 2019, Maserati MC12 GT1 (AF Corse / Vitaphone), Porsche 911 GT3 &amp; Mercedes-AMG GT (Gnen54) sowie die Speed-Dreams-GTs Vulture V5.R, Archer R-9 und Boxer 96 / Carson
+</td></tr>
+<tr>
+<td><b>Formel 1</b> (Formel 26)</td>
+<td>Formel 2026 (Abu Saif), Ferrari SF-26
+</td></tr>
+<tr>
+<td><b>Supercars &amp; Sportwagen</b></td>
+<td>Speed-Dreams-Sportwagen (Kongei KK8S, Lynx 220, Cavallo 360, Murasama NSX, Spirit 300, Vortex GT, Morley R900) sowie Spider NG1 (Gnen54)
+</td></tr>
+<tr>
+<td><b>Historische Rennwagen</b></td>
+<td>Porsche 917K, Ferrari 512 BB LM, Lola T70 MkIII GT (u.&#160;a. Piper-Grün mit Goldfelgen), Ford Capri Zakspeed Gr.&#160;5 (Mampe / D&amp;W), FMC GT4
+</td></tr>
+<tr>
+<td><b>Klassiker &amp; Straßenwagen</b></td>
+<td>VW Käfer 1303 RS, VW Fusca 1500 Oettinger, VW Caravelle Oettinger (Gnen54)
+</td></tr>
+<tr>
+<td><b>Rallye</b> (18 Rallye-Autos + 2 Speed-Dreams-Modelle)</td>
+<td><b>18 dedizierte Rallye-Fahrzeuge</b> mit 3D-Scheinwerfern und Bremslichtern in vier Untergruppen: <i>Gruppe B</i> (Audi Sport Quattro S1, Lancia Delta S4, Ford RS200, Peugeot 205 T16), <i>Gruppe A / WRC</i> (Lancia Delta HF Integrale, Subaru Impreza 555 WRC, Mitsubishi Lancer Evo VI, Toyota Celica GT-Four, Ford Escort RS Cosworth), <i>Historisch RWD</i> (Lancia Stratos HF, Ford Escort RS1800 Mk2, Fiat 131 Abarth, BMW M3 E30 Rally, Porsche 911 SC RS, Renault 5 Turbo, Alpine A110 1600S) und <i>Historisch FWD</i> (Lancia Fulvia HF, Mini Cooper S 1275); dazu FMC Centre RS1 und Saxxon Hatcho RS2 aus Speed Dreams
+</td></tr>
+<tr>
+<td><b>RC Flugzeuge &amp; Helikopter</b> (inkl. Drohnen)</td>
+<td>P-51D Mustang RC, RC Sport-Jet (12-Blatt-EDF), RC 3D-Kunstflugzeug, RC Flugzeug (Trainer), H135 Rettungsheli, RC Stunt Copter, 5-Zoll-6S-FPV-Renndrohne sowie die faltbare Kameradrohne <b>Sigma</b> (<code>rcdrohne_sigma</code>)
+</td></tr></tbody></table>
+<div class="mw-heading mw-heading3"><h3 id="Faltbare_Kameradrohne_Sigma_(Mode-2-Steuerung)">Faltbare Kameradrohne Sigma (Mode-2-Steuerung)</h3></div>
+<p>Die faltbare Kameradrohne <b>Sigma</b> ist selbststabilisierend ausgelegt, hält beim Loslassen der Knüppel automatisch die Höhe und folgt dem im Modellflug üblichen <b>Mode-2-Steuerungsschema</b>:
 </p>
-<div class="mw-heading mw-heading3"><h3 id="Kollisionsprüfung"><span id="Kollisionspr.C3.BCfung"></span>Kollisionsprüfung</h3></div>
-<p>Die Rennsimulation prüft Berührungen mit einem einfachen Rechteckvergleich: Zwei Autos berühren sich, wenn sie in Längsrichtung näher als eine Autolänge und quer näher als eine Autobreite beieinander sind. Das ist grob, aber schnell und für eine Zählung ausreichend.
+<ul><li><b>Linker Stick:</b> vertikal Steigen / Sinken (Kollektivschub mit Höhenhaltung in Mittelstellung), horizontal Gieren (Drehung um die Hochachse).</li>
+<li><b>Rechter Stick:</b> vertikal Nicken (vorwärts / rückwärts), horizontal Rollen (seitwärts links / rechts).</li></ul>
+<div class="mw-heading mw-heading2"><h2 id="Kategorisierte_Streckenauswahl_und_Streckenwelten">Kategorisierte Streckenauswahl und Streckenwelten</h2></div>
+<p>Auch die Streckenwahl öffnet ein kategorisiertes Kachel-Popup mit SVG-Draufsichten in vier Rubriken (<code>VF_STRECKEN_KLASSEN</code> in <code>src/60d2-wahl-popup.js</code>):
 </p>
-<div class="mw-heading mw-heading2"><h2 id="Bedienung">Bedienung</h2></div>
-<ol><li>Unter <b>FAHREN → Autos → Garage</b> ganz unten auf <b>Virtuell fahren</b> tippen. Rechts erscheinen die Optionen.</li>
-<li>Optionen nach Wunsch einstellen (Tabelle unten). Eine Zeile zeigt, ob die Motoraufnahme spielt, lädt oder fehlt.</li>
-<li>Renntyp unter <b>Renneinstellungen</b> wählen, falls gewünscht (Training, Runden, Endurance oder Qualifying).</li>
-<li><b>Losfahren</b> drücken. Das Auto steht eine halbe Kachel vor Start/Ziel; die Ansicht wechselt ins Cockpit mit der 3D-Schicht darüber.</li>
-<li>Fahren mit Gamepad, Tastatur oder Pfeiltasten wie mit einem echten Auto.</li>
-<li>Beenden mit dem Knopf <b>✕</b>, mit <b>Escape</b> oder mit <b>Options</b> am Controller. Danach geht es zurück in die Garage.</li></ol>
-<p><b>Tasten in der virtuellen Fahrt</b>:
+<div class="mw-heading mw-heading3"><h3 id="1._Carrera_Hybrid_(inkl._aktueller_Multiplayer-Strecke)">1. Carrera Hybrid (inkl. aktueller Multiplayer-Strecke)</h3></div>
+<ul><li><b>Gebaute Bahn:</b> fährt die aktuell im <a href="./Strecken-_und_Raum-Editor.html" title="Strecken- und Raum-Editor">Strecken- und Raum-Editor</a> aufgebaute Carrera-Hybrid-Bahn (mit Carrera-Kunststoff samt sichtbaren Sensortrapezen, Randsteinen und – falls verbaut – physischer <a href="./Boxenstopp.html" title="Boxenstopp">Carrera Hybrid Boxengasse</a> <code>0x0E</code>/<code>0x0F</code>; ohne Editor-Strecke dient <i>Balkonia</i> als Rückfall).</li>
+<li><b>Aktuelle Multiplayer-Strecke (<code>mp_tag</code>):</b> wählt direkt aus dem Strecken-Popup unter <i>Carrera Hybrid</i> die Strecke des momentan verbundenen <a href="./Mehrspieler.html#Internet-Mehrspieler" title="Mehrspieler">Internet-Mehrspieler</a>-Raums oder – wenn kein eigener Raum offen ist – die heutige offizielle Tagesstrecke aus den öffentlichen Räumen <code>DAY24</code> / <code>DAYGT</code>. Die eigene im Editor gebaute Bahn (<code>currentTrackTiles</code>) wird dabei <b>nicht überschrieben</b> und bleibt beim Zurückwechseln vollständig erhalten.</li></ul>
+<div class="mw-heading mw-heading3"><h3 id="2._Rollrennstrecken_(Maßstab_1:50)">2. Rollrennstrecken (Maßstab 1:50)</h3></div>
+<p>Große Community-Teppich- und Mattenbahnen im Maßstab 1:50 mit eigener Fahrbahndarstellung:
 </p>
+<ul><li><b>Törnerschleife 2.0</b>, <b>Törnerschleife 2.0 mit Brücke</b> und <b>Törnerschleife V3</b></li>
+<li><b>InDeQ-Ring by Ingo Törner</b> – inklusive überhöhter Steilkurve hinter der Dunlop-Brücke und eigener Brücken-Startampel.</li></ul>
+<div class="mw-heading mw-heading3"><h3 id="3._Echte_Strecken_(Maßstab_1:1)">3. Echte Strecken (Maßstab 1:1)</h3></div>
+<p>Reale Rundstrecken im echten Maßstab 1:1 (<code>massstab: 1.845</code>, aufbereitet in <code>src/60d3-echt-strecke.js</code> aus OpenStreetMap-Verläufen und EU-DEM-25-m-Höhendaten mit Kuppen, Senken, Kurvenüberhöhung, Kerbs und Leitplanken):
+</p>
+<ul><li><b>Nürburgring Nordschleife</b> – 20,7 km Eifelkurs mit rund 283 m Höhenunterschied, überhöhtem <i>Karussell</i> und <i>Mini-Karussell</i>, durchgehendem Grasbankett und Leitplanken sowie über 20&#160;000 Bäumen.</li>
+<li><b>Hockenheimring</b> – Grand-Prix-Kurs mit Parabolika und Motodrom.</li>
+<li><b>Circuit Zolder</b> – belgischer Traditionskurs mit Schikanen und Kuppe.</li>
+<li><b>Sachsenring</b> – technisch anspruchsvoller Berg-und-Tal-Kurs.</li>
+<li><b>Racepark Meppen</b> – kompakter Rundkurs auf dem ehemaligen Kraftwerksgelände inklusive des markanten 131-m-Kühlturms.</li></ul>
+<div class="mw-heading mw-heading3"><h3 id="4._Sonstige:_Infinite_Rallye_und_Modellflugplatz">4. Sonstige: Infinite Rallye und Modellflugplatz</h3></div>
+<ul><li><b>Infinite Rallye</b> (<code>src/60d4-rallye.js</code>): Prozedural generierte Endlos-Wertungsprüfungen in 86,7-m-Abschnitten. Gefahren wird mit den <b>18 Rallye-Autos</b> (alle mit voll modellierten <b>3D-Scheinwerfern und Bremslichtern</b>) über sechs wechselnde Beläge – Asphalt, Schotter, Erde, Schnee, <b>Eis (5&#160;% Wahrscheinlichkeit)</b> und Matsch – bei dynamischem Wetter, Einzelrad-Federung über Sprungkuppen, festen Leitplanken, flatterndem Absperrband und gesprochenen Beifahrer-Ansagen (Gebetbuch/Pacenotes mit Kurvensymbolen). Auf Asphalt entsteht kein Schotterstaub, und in der <b>Cockpitansicht dringt kein Staub ins Fahrzeuginnere</b>.</li>
+<li><b>Modellflugplatz</b> (<code>VF_FREIE.flugplatz</code>): Weitläufiges Vereinsgelände mit Asphaltpiste 09/27, Helipad, Windsack, Vereinsheim, Hangar, DMFV-Fangzaun, <b>2297 Bäumen und Büschen</b> sowie <b>fünf geparkten Speed-Dreams-Autos</b>. Für Flüge in großer Höhe reicht der Horizont über <b>±68 km</b> Kulturlandschaft mit dynamischer Sichtweite ohne harte Waldkanten-Naht; hier starten alle RC-Flugmodelle, Helikopter, die FPV-Renndrohne und die Kameradrohne <b>Sigma</b> (sowie auf Wunsch auch Autos im freien Training).</li></ul>
+<div class="mw-heading mw-heading2"><h2 id="Bedienung_und_Steuerung">Bedienung und Steuerung</h2></div>
+<ol><li>Auf <b>FAHREN</b> oben den Umschalter <b>Echt | Virtuell</b> auf <b>Virtuell</b> stellen.</li>
+<li>Fahrzeugkachel antippen → Klasse, Modell und Lackierung wählen; Streckenkachel antippen → Kategorie und Strecke wählen.</li>
+<li>Handling (Standard <i>LibreCorsa</i> bzw. <i>GT3</i>), Reifenmischung, Renntyp und Gegnerfeld einstellen.</li>
+<li>Mit <b>Losfahren</b> auf dem Bildschirm oder mit <b>VR starten</b> im WebXR-Headset auf die Strecke gehen.</li></ol>
 <table class="wikitable">
 <tbody><tr>
 <th>Aktion</th>
-<th>Bedienung
+<th>Tastatur / Controller / VR
 </th></tr>
 <tr>
-<td>Kamera weiterschalten (Verfolger, nah, Motorhaube, von oben, statisch)</td>
-<td>Lichthupen-Belegung (Standard R3) oder Taste C
+<td>Kamera wechseln (Cockpit, Motorhaube, Verfolger nah/fern, TV, Dach/Oben)</td>
+<td>Taste <b>C</b>, <b>R3</b> (Lichthupen-Belegung) oder in VR Taste <b>A</b> rechts
 </td></tr>
 <tr>
-<td>Licht an/aus</td>
-<td>Knopf <b>Licht</b> oder die Scheinwerfer-Belegung (Standard Dreieck)
+<td>Scheinwerfer an / aus</td>
+<td>Knopf <b>Licht</b> oder <b>Dreieck</b> / <b>Y</b>
 </td></tr>
 <tr>
-<td>Auf die Bahn zurücksetzen</td>
-<td>Knopf <b>Zurücksetzen</b>
+<td>Auf die Strecke zurücksetzen</td>
+<td>Knopf <b>Zurücksetzen</b> oder in VR Taste <b>Y</b> links
 </td></tr>
 <tr>
-<td>Fahrt beenden</td>
-<td>✕, Escape oder Options
+<td>VR-Sitzposition neu zentrieren / Horizont-Lock</td>
+<td>in VR <b>X</b> links (Zentrieren) bzw. <b>B</b> rechts (Horizont)
+</td></tr>
+<tr>
+<td>2-Spieler-Splitscreen</td>
+<td>zwei Gamepads verbinden und im Modus Virtuell starten
+</td></tr>
+<tr>
+<td>Fahrt beenden / Pause</td>
+<td><b>✕</b>, <b>Esc</b> oder <b>Options</b>
 </td></tr></tbody></table>
-<p><b>Rennen simulieren</b>:
+<div class="mw-heading mw-heading2"><h2 id="Funktionsweise_unter_der_Haube">Funktionsweise unter der Haube</h2></div>
+<div class="mw-heading mw-heading3"><h3 id="Virtuelles_Garagenauto_und_45-ms-Meldetakt">Virtuelles Garagenauto und 45-ms-Meldetakt</h3></div>
+<p><code>virtuellStarten()</code> legt ein virtuelles Garagenauto an, sichert die Rollen eventuell verbundener echter Autos und stellt beim Beenden den ursprünglichen Zustand wieder her.<sup id="cite&#95;ref-1" class="reference"><a href="#cite_note-1"><span class="cite-bracket">&#91;</span>1<span class="cite-bracket">&#93;</span></a></sup> Alle 45&#160;ms (<code>VF_TAKT_MS</code>) baut <code>vfPaket()</code> ein 19-Byte-Statuspaket wie ein echtes Carrera-Auto (inklusive Start/Ziel <code>0x01</code>, Boxengasse <code>0x0E</code>/<code>0x0F</code> bzw. Rückfall <code>0x07</code> und Abseits <code>0x00</code>) und übergibt es an <code>onCarNotify()</code>.<sup id="cite&#95;ref-2" class="reference"><a href="#cite_note-2"><span class="cite-bracket">&#91;</span>2<span class="cite-bracket">&#93;</span></a></sup> Dadurch funktionieren Rundenzeiten, Boxenstopps, Strafen, Sprachansagen und Sitzungsstatistiken ohne Sonderpfade.
 </p>
-<ol><li><b>Optionen → NPCs → Rennen simulieren</b> aufklappen.</li>
-<li>Anzahl NPCs (2–6) und Runden (1, 2, 3, 5, 10) wählen, bei Bedarf <b>Doppelte Geschwindigkeit</b>.</li>
-<li><b>Simulation starten</b>. Auf der Karte wandern die Punkte, darunter steht eine Zeitentabelle. <b>Abbrechen</b> beendet vorzeitig.</li></ol>
+<div class="mw-heading mw-heading3"><h3 id="Die_drei_Haupt-Fahrmodelle_(Handling)">Die drei Haupt-Fahrmodelle (Handling)</h3></div>
+<ul><li><b>LibreCorsa (500-Hz-4-Rad-SI-Modell, <code>src/60d5-librecorsa.js</code>):</b> Rechnet mit festem 2-ms-Feintakt (500 Hz) komplett in SI-Einheiten (Meter, Kilogramm, Sekunden, Newton) und integriert Längs-, Quer- und Gierbewegung sowie die vier Einzelradlasten direkt aus denselben Reifenkräften. Jedes Rundstreckenfahrzeug besitzt ein eigenes Profil (<code>VF_LP_AUTOS</code>) mit Drehmomentkurve, Schwungmasse, 6-Gang-Getriebe, Sperrdifferenzial (Zug/Schub), standhöhenabhängigem Abtrieb, Combined-Slip-Reifen (<code>C = 1,65</code>, Einlauflänge, Temperaturfenster, Rückstellmoment) sowie Schlupfreglern für ABS (0–10) und TC (0–10).</li>
+<li><b>GT3 (maßstabsgetreu, <code>vfDynamik()</code>):</b> 2-Achsen-Querdynamikmodell mit Pacejka-Seitenkräften, Reibkreis und Lastwechsel im 2-ms-Teilschritt, ausgelegt auf maßstabsgetreue Fahrzeugabmessungen – <b>1:50</b> auf Carrera-Hybrid- und Rollrennstrecken (<code>VF_EINHEITEN_JE_M</code>) sowie <b>1:1</b> auf den echten Rennstrecken (<code>massstab: 1,845</code>).</li>
+<li><b>Pacejka (<code>schnell</code>):</b> Direkt auf die realen Rundenzeiten physischer Carrera-Hybrid-Autos kalibriertes Modell mit <b><code>VF_PACEJKA_TEMPO = 3,4</code></b> und <b><code>VF_PACEJKA_GRIFF = 2,8</code></b> (maximaler 3D-Radeinschlag 45° über <code>VF_PACEJKA_LENK_DYN = 34,14°</code>). Dieser Modus wird auch im <a href="./Mehrspieler.html#Internet-Mehrspieler" title="Mehrspieler">Internet-Mehrspieler</a> automatisch für virtuelle Mitfahrer aktiviert, wenn der Raum-Host mit einem echten Auto fährt.</li></ul>
+<p>Einzelheiten zu Formeln und Reglern stehen in <a href="./Fahrverhalten.html" title="Fahrverhalten">Fahrverhalten</a> und <a href="./Fahrgefuehl.html" title="Fahrgefuehl">Fahrgefühl</a>.
+</p>
+<div class="mw-heading mw-heading3"><h3 id="Rennen_simulieren_(ohne_3D-Ansicht)">Rennen simulieren (ohne 3D-Ansicht)</h3></div>
+<p>Unter <b>Optionen → NPCs → Rennen simulieren</b> (<code>src/90b-sim.js</code>) lässt <code>simStart()</code> zwei bis sechs NPC-Attrappen (<code>S1</code> … <code>S6</code>) auf der aktuellen Strecke mit der echten <a href="./NPC-Fahrverhalten.html" title="NPC-Fahrverhalten">NPC-Steuerung</a>, eigenem Simulationsuhrwerk (auf Wunsch doppelte Geschwindigkeit), Berührungszählung (<code>simKontakteTick()</code>) und Überholstatistik (<code>simUeberholTick()</code>) gegeneinander fahren.<sup id="cite&#95;ref-3" class="reference"><a href="#cite_note-3"><span class="cite-bracket">&#91;</span>3<span class="cite-bracket">&#93;</span></a></sup>
+</p>
 <div class="mw-heading mw-heading2"><h2 id="Einstellungen">Einstellungen</h2></div>
-<p>Die Optionen der virtuellen Fahrt werden je Gerät im Browser gespeichert.
-</p>
 <table class="wikitable">
 <tbody><tr>
-<th>Name in der App</th>
-<th>Werte</th>
-<th>Standard</th>
-<th>Wirkung laut Code</th>
-<th>Schlüssel
+<th>Ort</th>
+<th>Wichtige Einstellungen
 </th></tr>
 <tr>
-<td>Motorsound</td>
-<td>„Wie in Optionen“ oder jeder Motor aus Optionen → Ton</td>
-<td>Motor des gewählten Autos (V5.R → <code>sd_v5r</code>, Lynx → <code>sd_lynx</code> …)</td>
-<td>startet die Aufnahme beim Losfahren, beim Beenden kommt der vorherige Motor zurück</td>
-<td><code>omegasim-vf-motor</code>
+<td><b>Virtuelle Garage / FAHREN</b></td>
+<td>Auto &amp; Lackierung (Popup), Strecke (4 Kategorien inkl. aktueller Multiplayer-Strecke), Handling (LibreCorsa, GT3, Pacejka, Drift, RC DRIFT), Reifenmischung, Gegnerfeld (Gleiche Klasse, Markenpokal, Gemischt) &amp; NPC-Anzahl
 </td></tr>
 <tr>
-<td>Auto</td>
-<td>Vulture V5.R, Lynx 220, FMC GT4, Boxer 96, VW Käfer 1303 RS, Spider NG1, Einfaches Modell</td>
-<td>Vulture V5.R</td>
-<td>3D-Modell und Fahrdaten (Masse, Schwerpunkt, Radstand, Einschlag, Bremsbalance, Abtrieb) aus Speed Dreams; „Einfaches Modell“ ist ein Kasten mit GT3-Grundwerten</td>
-<td><code>omegasim-vf-auto</code>
+<td><b>Optionen → Virtuell</b></td>
+<td>Schaltung (Automatik/Manuell), ABS- &amp; TC-Stufen (LibreCorsa), Lenkkurve &amp; Totzone, Drift-Gyro, Kein Tempoverlust / Zurücksetzen neben der Bahn, Pflicht-Boxendurchfahrt, Geist folgt meiner Linie, Strecken-Ambience
 </td></tr>
 <tr>
-<td>Schaltung</td>
-<td>Automatik, Manuell</td>
-<td>Automatik</td>
-<td>setzt <code>autoShift</code> des Fahrzeugmodells für die Dauer der Fahrt</td>
-<td><code>omegasim-vf-schaltung</code>
+<td><b>Optionen → Darstellung</b></td>
+<td>Grafikstufe (Performance, Quality, Ultra), WebGL-2-HDR/MSAA, Rauch-Auflösung, Fahrbahn (Carrera-Kunststoff mit Trapezen, Carrera-Matte, Asphalt), Boden (Rasen RoRe/klassisch, Holz, Stein), Tageszeit, Sichtfeld mit Tempo, Live-Rückspiegel, Federneigung sichtbar
 </td></tr>
 <tr>
-<td>Handling</td>
-<td>GT3, Schnell, LibreCorsa GT3 (WIP)</td>
-<td>GT3</td>
-<td>Schnell: Griff vorn und hinten × 1,35, Lenkeinschlag × 1,5 (höchstens 45°), Gierdämpfung × 0,6, Tempo × 1,15; LibreCorsa GT3: nach den veröffentlichten Messwerten des GT3 aus LibreCorsa (kein Code übernommen), siehe unten</td>
-<td><code>omegasim-vf-handling</code>
-</td></tr>
-<tr>
-<td>Geist folgt meiner Linie</td>
-<td>an, aus</td>
-<td>an</td>
-<td>zeichnet die erste Runde auf und spielt sie ab der zweiten als hellblaues Auto ab</td>
-<td><code>omegasim-vf-geist</code>
-</td></tr>
-<tr>
-<td>NPCs</td>
-<td>aus, 1, 2, 3</td>
-<td>3</td>
-<td>virtuelle Mitfahrer auf der Mittellinie (keine echte NPC-Logik)</td>
-<td><code>omegasim-vf-npc</code>
-</td></tr>
-<tr>
-<td>Neigung sichtbar</td>
-<td>1×, 2×, 3×, 5×, 8×</td>
-<td>1×</td>
-<td>vergrößert nur den sichtbaren Federweg, nicht das Fahrverhalten; fehlt beim einfachen Modell</td>
-<td><code>omegasim-vf-feder</code>
-</td></tr>
-<tr>
-<td>Kamera (über Taste)</td>
-<td>Verfolger, nah, Motorhaube, von oben, statisch</td>
-<td>Verfolger</td>
-<td>wird gemerkt</td>
-<td><code>omegasim-vf-kamera</code>
+<td><b>Optionen → RC Heli</b></td>
+<td>Gyro-Stabilisierung, Höhenhaltung / Mode-2-Parameter (Drohne Sigma &amp; Helis), Rollen umkehren, Nicken umkehren
 </td></tr></tbody></table>
-<p>Für <b>Rennen simulieren</b> gelten die drei Felder Anzahl NPCs (<code>sim-ghosts</code>, Standard 4), Anzahl Runden (<code>sim-laps</code>, Standard 3) und Doppelte Geschwindigkeit (<code>sim-fast</code>, aus), dazu alle NPC-Regler.
-</p>
-<div class="mw-heading mw-heading2"><h2 id="Funktionsweise">Funktionsweise</h2></div>
-<div class="mw-heading mw-heading3"><h3 id="Das_Garagenauto_ohne_Funk">Das Garagenauto ohne Funk</h3></div>
-<p><code>virtuellStarten()</code> baut ein Auto-Objekt mit der Kennung <code>virtuell</code>, dessen Sendekanal eine Attrappe ist, die nichts tut, legt es in die Garage und gibt ihm die Rolle Spieler&#160;1.<sup id="cite&#95;ref-1" class="reference"><a href="#cite_note-1"><span class="cite-bracket">&#91;</span>1<span class="cite-bracket">&#93;</span></a></sup> Ein verbundenes echtes Fahrerauto bekommt für die Dauer die Rolle „Aus“. Außerdem stellt die App die Leseart auf „Bahn“, merkt sich Strecke, Schaltung und Motor und stellt alles beim Beenden wieder her. Voraussetzungen: ein Fahrgefühl mit Physik (mit RC erscheint „Virtuell braucht ein Fahrgefühl mit Physik (nicht RC)“) und WebGL.
-</p><p><b>Strecke.</b> Liegt im Editor eine Strecke mit mindestens drei Teilen, wird sie gefahren, sonst die Challenge-Strecke Balkonia; die Editor-Strecke wird beim Beenden zurückgesetzt. Aus den Teilen entsteht die Mittellinie mit 14 Abtastpunkten je Teil und den Normalen (Querrichtungen), daraus Fahrbahn (25&#160;cm breit), Randsteine (links blau-weiß, rechts rot-weiß) und Teilegrenzen.
-</p><p><b>Renntypen.</b> Übernommen werden Training, Runden, Endurance und Qualifying; andere Renntypen fallen mit einem Hinweis auf Training zurück. Bei „Runden“ endet die Fahrt nach der eingestellten Rundenzahl, bei den Zeitrennen nach der eingestellten Minutenzahl, jeweils 1,6&#160;s nach der Meldung „Rennen beendet“.
-</p>
-<div class="mw-heading mw-heading3"><h3 id="Die_Meldungen_im_45-ms-Takt">Die Meldungen im 45-ms-Takt</h3></div>
-<p><code>vfPaket()</code> läuft alle 45&#160;ms (<code>VF_TAKT_MS</code>) und baut ein 19-Byte-Paket, wie es ein echtes Auto meldet, und gibt es an <code>onCarNotify()</code>, also an dieselbe Stelle, an der echte Funkmeldungen ankommen:<sup id="cite&#95;ref-2" class="reference"><a href="#cite_note-2"><span class="cite-bracket">&#91;</span>2<span class="cite-bracket">&#93;</span></a></sup>
-</p>
-<div class="mw-highlight mw-highlight-lang-javascript mw-content-ltr" dir="ltr"><pre><span></span><span class="c1">// src/60d-virtuell.js, vfPaket() (gekürzt)</span>
-<span class="kd">const</span><span class="w"> </span><span class="nx">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nb">Uint8Array</span><span class="p">(</span><span class="mf">19</span><span class="p">);</span>
-<span class="nx">b</span><span class="p">[</span><span class="mf">0</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mh">0xaf</span><span class="p">;</span><span class="w"> </span><span class="nx">b</span><span class="p">[</span><span class="mf">2</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mh">0x9c</span><span class="p">;</span><span class="w"> </span><span class="nx">b</span><span class="p">[</span><span class="mf">10</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">100</span><span class="p">;</span>
-<span class="nx">b</span><span class="p">[</span><span class="mf">11</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">VF</span><span class="p">.</span><span class="nx">zaehler</span><span class="p">;</span><span class="w">                                   </span><span class="c1">// Kachelzähler, +1 je neues Teil</span>
-<span class="nx">b</span><span class="p">[</span><span class="mf">12</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">VF</span><span class="p">.</span><span class="nx">abseits</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="nx">TILE_OFFTRACK</span><span class="w">                    </span><span class="c1">// 0x00 neben der Bahn</span>
-<span class="w">                   </span><span class="o">:</span><span class="w"> </span><span class="nx">vfCode</span><span class="p">(</span><span class="nx">VF</span><span class="p">.</span><span class="nx">tiles</span><span class="p">[</span><span class="nx">tile</span><span class="p">].</span><span class="nx">type</span><span class="p">);</span><span class="w">     </span><span class="c1">// Teilecode (Start/Ziel 0x01 auf der Bahn)</span>
-<span class="nx">b</span><span class="p">[</span><span class="mf">15</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">VF</span><span class="p">.</span><span class="nx">abseits</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="mf">0</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="mh">0x08</span><span class="p">;</span>
-<span class="nx">onCarNotify</span><span class="p">(</span><span class="nx">VF</span><span class="p">.</span><span class="nx">car</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">target</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">value</span><span class="o">:</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nb">DataView</span><span class="p">(</span><span class="nx">b</span><span class="p">.</span><span class="nx">buffer</span><span class="p">)</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">});</span>
-</pre></div>
-<p>Der Zähler springt, sobald der nächste Abtastpunkt der Mittellinie zu einem anderen Teil gehört, und läuft modulo 256 (<code>&amp; 0xff</code>). Überfährt das Auto auf der Bahn ein Start/Ziel-Teil, zählt <code>vfPaket</code> zusätzlich eine eigene Runde für die Anzeige im Bild, das Geisterauto und das Rundenende. Rundenzeit, Sektoren, Rangliste und Telemetrie kommen dagegen aus der normalen Auswertung der Meldungen. Teilecodes: Start/Ziel wird zum Bahn-Startcode, Box zu <code>0x07</code>, Engstelle zu <code>0x0a</code>, alle anderen behalten ihren Typcode.
-</p>
-<div class="mw-heading mw-heading3"><h3 id="Bewegung_je_Bild">Bewegung je Bild</h3></div>
-<p><code>vfBild()</code> läuft je Bild mit dt = Zeit seit dem letzten Bild, höchstens 0,05&#160;s. Die Schritte:
-</p>
-<ol><li><b>Tempo</b> aus dem Fahrzeugmodell des Fahrgefühls: kmh = physEngine.speedKmh × Tempofaktor (1,0 bei GT3, 1,15 bei „Schnell“). Das ist das Modelltempo (Vollgas etwa 4&#160;km/h), das mit REAL_SCALE = 73,75 auf die angezeigten Rennwagen-km/h umgerechnet wird.</li>
-<li><b>Lenkung</b> direkt vom Stick, nicht über die Servodämpfung des echten Autos:</li></ol>
-<pre>v_GT3     = |kmh| × 73,75 / 3,6                        (m/s eines GT3)
-Lenk_Ziel = Stick / (1 + (v_GT3 / 55)²)
-Lenk      = Lenk_alt ± höchstens dt / 0,09
-</pre>
-<dl><dd>Von der Mitte auf vollen Einschlag dauert es also 0,09&#160;s (der Kommentar im Code und die Patchnotes nennen 0,12&#160;s; es gilt der Code). Bei hohem Tempo wird der Einschlag wie bei einem Spiel-Lenkfilter verkleinert.</dd></dl>
-<ol><li><b>Querdynamik</b>: vorwärts mit <code>vfDynamik()</code> (nächster Abschnitt), rückwärts rein kinematisch mit dem Einspurmodell <code>vfSchritt()</code>.</li>
-<li><b>Ort</b> weiterschreiben, mit Schwimmwinkel β = atan2(v_quer, v_längs):</li></ol>
-<pre>v_E = kmh / 3,6 × 100 × 0,930           (Streckeneinheiten je Sekunde)
-h   = h + r × dt × 180/π                (r = Gierrate in rad/s)
-x   = x + sin(h + β) × v_E × dt
-y   = y − cos(h + β) × v_E × dt
-</pre>
-<ol><li><b>Bahnbezug</b> (<code>vfOrt()</code>): Unter den Abtastpunkten von 12 hinter bis 40 vor dem letzten wird der nächste gesucht; seine Normale ergibt den Querabstand q.</li>
-<li><b>Neben der Bahn</b>, wenn |q| &gt; TRACK_HALF_W × 1,19 + Autobreite × 0,3 = 11,63 × 1,19 + 4,4 × 0,3 ≈ 15,2 Einheiten (rund 16&#160;cm von der Mitte). Dann fällt das Modelltempo mit e^(−3·dt) je Bild, der Griff sinkt auf 55&#160;%, das Auto rüttelt, das Paket meldet <code>0x00</code>; nach 2,5&#160;s daneben wird es auf den nächsten Punkt der Mittellinie zurückgesetzt, mit Tempo 0.</li>
-<li><b>Geist, NPCs, Federung</b> weiterrechnen, dann zeichnen.</li></ol>
-<p>Weil das Tempo aus dem Fahrzeugmodell der App stammt, fährt die virtuelle Fahrt mit denselben Gängen, Drehzahlen, dem Tank und dem Verschleiß wie ein echtes Auto; nur die Richtung rechnet <code>60d-virtuell.js</code>.
-</p>
-<div class="mw-heading mw-heading3"><h3 id="Das_GT3-Modell:_vfDynamik">Das GT3-Modell: vfDynamik</h3></div>
-<p>Grundwerte <code>VF_GT3</code>: Masse m = 1300&#160;kg, Trägheit I_z = 2300&#160;kg·m², Schwerpunkt a = 1,20&#160;m hinter der Vorderachse und b = 1,50&#160;m vor der Hinterachse, Schwerpunkthöhe h = 0,38&#160;m, Haftbeiwert vorn 1,60, hinten 2,05, Pacejka-Steifigkeit B vorn 9,0, hinten 11,0, Formfaktor C = 1,35, Lenkeinschlag 16°, Bremsbalance 75&#160;% vorn, Antrieb bis 7&#160;m/s², Traktionskontrolle 0,60, ABS 0,80, Lastempfindlichkeit 0,15, Gierdämpfung 1,5. Mit einem Speed-Dreams-Auto ersetzt <code>vfPhysikAus()</code> diese Werte durch die Fahrdaten des Modells (Haftbeiwert der Vorderreifen × 1,3, hinten noch × 1,28, Abtrieb aus Flügeln und Auftriebsbeiwerten).<sup id="cite&#95;ref-3" class="reference"><a href="#cite_note-3"><span class="cite-bracket">&#91;</span>3<span class="cite-bracket">&#93;</span></a></sup>
-</p>
-<pre>unter 3 m/s:   kinematisch, r = v·tan(δ)/L
-ΔF_z      = m × a_x × h / L                          (Lastwechsel, a_x geklemmt auf −12 … 8 m/s²)
-F_z,vorn  = m·g·b/L − ΔF_z + k_V·v²,   F_z,hinten = m·g·a/L + ΔF_z + k_H·v²   (je mindestens 800 N)
-F_max     = μ × Griff × F_z × (1 − 0,15 × (F_z/F_z0 − 1))
-F_x,vorn  = min(0,80·F_max,vorn, 0,75 × Bremskraft)
-F_x,hinten= min((ABS 0,80 bzw. TC 0,60)·F_max,hinten, Rest der Bremse bzw. Antrieb × m × 7)
-D         = √(F_max² − F_x²)                         (Reibkreis)
-α_vorn    = atan2(v_y + a·r, v_x) − δ,   α_hinten = atan2(v_y − b·r, v_x)
-F_y       = −D × sin(1,35 × atan(B × α))
-dv_y/dt   = (F_y,vorn·cos δ + F_y,hinten)/m − v_x·r
-dr/dt     = (a·F_y,vorn·cos δ − b·F_y,hinten)/I_z − 1,5·r
-</pre>
-<p>Gerechnet in Teilschritten von höchstens 2&#160;ms; danach werden v_y auf ±v_x und r auf ±5&#160;rad/s begrenzt. Die Längsbeschleunigung a_x ist die Längs-G der App × 15 (also bis 1,5&#160;g), nicht die Ableitung des Modelltempos, weil dieses umgerechnet weit stärker beschleunigt als jedes echte Auto. Das Ergebnis: am Limit leichtes Untersteuern, Anbremsen dreht das Auto ein, Vollgas in engen Kurven lässt das Heck kommen.
-</p>
-<div class="mw-heading mw-heading4"><h4 id="LibreCorsa_GT3">LibreCorsa GT3</h4></div>
-<p>Seit 1.5.22 gibt es zusätzlich das Handling <b>LibreCorsa GT3</b> (WIP): nachgebaut nach den veröffentlichten Messwerten des GT3 aus dem freien Rennsimulator LibreCorsa (kein Code übernommen). Es erreicht eine dauerhafte Querbeschleunigung von 1,7 g bei 81 km/h bis 1,9 g bei 171 km/h (der Abtrieb wächst mit dem Tempo), einen Untersteuergradienten von 1,4 Grad je g und ein Reifenfenster, in dem die Reifen am besten greifen. Ein Selbsttest misst das wie das Vorbild in stationärer Kreisfahrt; die Werte liegen innerhalb von 3&#160;%. Seit 1.5.101 gibt es im Handling LibreCorsa eine <b>Lenkhilfe</b> für Gamepad und Tastatur: Der Einschlag läuft weich an und aus, geht nie über den Punkt des besten Grips der Vorderräder hinaus, die Räder stellen sich beim Loslassen in Fahrtrichtung, und ein rutschendes Heck wird teilweise abgefangen.
-</p><p>Rückwärts gilt das Einspurmodell mit Radeinschlag 26° und Radstand 7 Einheiten (etwa 7,5&#160;cm), begrenzt durch die Haftgrenze ω ≤ μ·g/v.
-</p>
-<div class="mw-heading mw-heading3"><h3 id="Geist_und_virtuelle_NPCs">Geist und virtuelle NPCs</h3></div>
-<p>Der <b>Geist</b> schreibt in der ersten Runde je Bild Ort, Richtung und Zeit mit. Ab der ersten Start/Ziel-Überfahrt spielt er die Aufzeichnung in einer Schleife ab, zwischen zwei Punkten linear eingeblendet.
-</p><p>Die <b>virtuellen NPCs</b> (seit 1.1.46) sind <b>keine</b> echten NPCs. Jeder folgt seiner eigenen Spur, der Mittellinie mit festem Querversatz (+3, −3 und 0 Einheiten), mit eigenem Tempofaktor (0,97, 1,00, 1,03), gleichmäßig über die Runde verteilt gestartet. Seit 1.2.32 fahren sie mit dem Tempo der Garagenstufe 1 (mittel) und mit einem eigenen, stummen Fahrzeugmodell wie das eigene Auto:<sup id="cite&#95;ref-4" class="reference"><a href="#cite_note-4"><span class="cite-bracket">&#91;</span>4<span class="cite-bracket">&#93;</span></a></sup>
-</p>
-<pre>v_Gerade = Stufenwert / 0,55 × ghostCfg.speed × topSpeedKmh   (Stufe 1, Vorgabe: 0,55 × 4 = 2,2 Modell-km/h)
-k        = Richtungsänderung zwischen den Sehnen über ±3 Punkte / halbe Sehnenlänge   (1/Einheit)
-v_Kurve  = √(13 m/s² × 100 × 0,930 / (73,75 × k)) Einheiten/s                         (höchstens 1,3 g im GT3-Maß)
-v_i      = min(v_Gerade, v_Kurve, √(v_(i+1)² + 2 × 0,8 km/h/s × ds))                  (Bremspunkte, rückwärts um die Runde)
-Ziel     = min(v hier, v 0,5 s voraus) × Faktor;  Gas = Fehl / (0,06 × top), Bremse = −Fehl / (0,05 × top)
-a_quer   = v_GT3 × k × v_E   (für die Federung, Neigung 1×)
-</pre>
-<p>Vorher (bis 1.2.31) fuhren sie mit festem Geradentempo 3,2 Modell-km/h, beschleunigten mit 2,5 und bremsten mit 6,0 km/h je s, und die Querbeschleunigung für die Federung sprang zwischen zwei Mittellinienpunkten (bis 225 m/s², Rollen bis 34 Grad). Sie haben keine Berührungen mit dem eigenen Auto und keine Rundenwertung; es gibt in der virtuellen Fahrt überhaupt keine Kollisionsprüfung.
-</p>
-<div class="mw-heading mw-heading3"><h3 id="Rennen_simulieren">Rennen simulieren</h3></div>
-<p><code>simStart()</code> nimmt die eingetragene Strecke (ohne Strecke die Vorgabe SR3GLR2GR2G2, „geliehen“), legt die echte Garage beiseite und füllt sie mit 2 bis 6 Attrappen <code>S1</code> … <code>S6</code>; nach dem Ende kommt die Garage zurück. Jede Attrappe bekommt <code>startGhost()</code> und fährt mit der vollen NPC-Logik.<sup id="cite&#95;ref-5" class="reference"><a href="#cite_note-5"><span class="cite-bracket">&#91;</span>5<span class="cite-bracket">&#93;</span></a></sup>
-</p><p><b>Takt.</b> Ein Zeitgeber ruft alle 45&#160;ms (<code>SIM_TAKT_MS</code>) <code>simSchritt()</code>. Die tatsächlich vergangene Zeit (höchstens 250&#160;ms, bei „doppelt“ × 2) wird in Teilschritte von höchstens 60&#160;ms zerlegt. In jedem Teilschritt läuft eine eigene Simulationsuhr; <code>Date.now</code> wird dafür vorübergehend durch diese Uhr ersetzt, damit alle Zeitstempel der NPC-Logik zur Simulation passen.
-</p><p><b>Bewegung.</b> Je Teilschritt:
-</p>
-<ol><li><code>ghostTick()</code> für jede Attrappe (sie erzeugt Gas und Lenkung und rechnet ihr Fahrzeugmodell).</li>
-<li>Weg auf der Bahn: s = s + kmh × 27,78 × 0,930 × dt (Einheiten); über die Rundenlänge gewickelt, mit Rundenzeit.</li>
-<li>Aus s die Kachel und die Phase (Bahn als Folge der Kachellängen); bei Kachelwechsel Zähler + 1 (modulo 256), Zeitstempel und Teilecode zurück in die Attrappe, so wie es ein echtes Auto melden würde.</li></ol>
-<p>Damit weiß die NPC-Logik nicht mehr als am echten Auto, und Ortsabgleich, Phasenschätzung und Abstandsregel werden mitgeprüft. Gegenprobe im Code: halbes Gas sind rund 55&#160;cm/s, eine Gerade dauert damit 0,78&#160;s.
-</p><p><b>Kollisionsprüfung.</b> <code>simKontakteTick()</code> vergleicht nach jedem Teilschritt jedes Paar:
-</p>
-<pre>d_längs = |s_A − s_B| mod Rundenlänge   (über die Ziellinie gefaltet, höchstens halbe Runde)
-d_quer  = |querSoll_A − querSoll_B| × TRACK_HALF_W
-Berührung, wenn d_längs &lt; AUTO_LANG und d_quer &lt; AUTO_BREIT
-</pre>
-<ul><li>AUTO_LANG = 9,5&#160;cm × 0,930 = 8,84 Einheiten, AUTO_BREIT = 3,8&#160;cm × 0,930 = 3,53 Einheiten<sup id="cite&#95;ref-6" class="reference"><a href="#cite_note-6"><span class="cite-bracket">&#91;</span>6<span class="cite-bracket">&#93;</span></a></sup></li>
-<li>TRACK_HALF_W = 12,5&#160;cm × 0,930 = 11,63 Einheiten; querSoll ist die geschätzte Querlage des NPC (−1 bis +1)</li></ul>
-<p>Eine Berührung zählt neu, wenn das Paar vorher nicht in Berührung war und die letzte Zählung mehr als 1000&#160;ms zurückliegt; die Berührungsdauer und der engste Längsabstand werden mitgeschrieben. <b>Überholungen</b> zählt <code>simUeberholTick()</code>: Wechselt bei einem Paar mit mehr als einer Autolänge Abstand das Vorzeichen des Gesamtfortschritts, ist das ein Platztausch.
-</p><p><b>Ende.</b> Wenn alle Attrappen die Rundenzahl erreicht haben, nach 20 Minuten Simulationszeit oder mit „Abbrechen“.
-</p>
-<div class="mw-heading mw-heading2"><h2 id="Beispiele">Beispiele</h2></div>
-<div class="mw-heading mw-heading3"><h3 id="Vom_Modelltempo_zur_Bewegung">Vom Modelltempo zur Bewegung</h3></div>
-<p>Das Fahrzeugmodell meldet 3,0 Modell-km/h (Handling GT3):
-</p>
-<ol><li>Angezeigt: 3,0 × 73,75 = 221&#160;km/h; v_GT3 = 61,5&#160;m/s.</li>
-<li>In der Strecke: v_E = 3,0 / 3,6 × 100 × 0,930 = 77,5 Einheiten/s, also 83&#160;cm/s; eine Gerade (40 Einheiten) dauert 0,52&#160;s, gut elf Meldetakte.</li>
-<li>Lenkung: voller Stick ergibt Lenk_Ziel = 1 / (1 + (61,5/55)²) = 1 / 2,25 = 0,44; bei 30&#160;m/s wären es 1 / (1 + 0,30) = 0,77.</li>
-<li>Bei 60 Bildern je Sekunde (dt = 0,0167&#160;s) wandert die Lenkung je Bild höchstens um 0,0167/0,09 = 0,19.</li></ol>
-<div class="mw-heading mw-heading3"><h3 id="Neben_der_Bahn">Neben der Bahn</h3></div>
-<p>Das Auto steht mit q = 16 Einheiten neben der Mittellinie: über der Grenze 15,2, also „neben der Bahn“. Bei 60 Bildern je Sekunde schrumpft das Tempo je Bild auf e^(−3 × 0,0167) = 0,951, nach einer Sekunde auf e^(−3) ≈ 5&#160;%. Nach 2,5&#160;s daneben wird es zurückgesetzt.
-</p>
-<div class="mw-heading mw-heading3"><h3 id="Virtueller_NPC_vor_einer_Kurve">Virtueller NPC vor einer Kurve</h3></div>
-<p>Bei 14 Abtastpunkten je Teil ändert sich die Richtung in einer 60°-Kurve um etwa 60/14 ≈ 4,3° je Punkt (vereinfacht, gleichmäßige Verteilung angenommen). κ = 4,3 / 2,86 = 1,5; Ziel = 3,2 × (1 − 1,5/4,5 × 0,7) = 3,2 × 0,767 = 2,45 Modell-km/h (× 0,97 beim ersten NPC = 2,38). Auf der Geraden davor fährt er 3,2 × 0,97 = 3,10 und braucht zum Abbremsen auf 2,38 bei 6&#160;km/h je s rund 0,12&#160;s.
-</p>
-<div class="mw-heading mw-heading3"><h3 id="Eine_gezählte_Berührung"><span id="Eine_gez.C3.A4hlte_Ber.C3.BChrung"></span>Eine gezählte Berührung</h3></div>
-<p>Zwei Simulations-NPCs liegen 5&#160;cm hintereinander (d_längs = 4,65 Einheiten &lt; 8,84). Ihre Querlagen sind +0,2 und −0,1: d_quer = 0,3 × 11,63 = 3,49 Einheiten &lt; 3,53, also eine Berührung. Bei −0,2 statt −0,1 wären es 4,65 Einheiten, keine Berührung.
-</p>
-<div class="mw-heading mw-heading2"><h2 id="Grenzen_und_bekannte_Probleme">Grenzen und bekannte Probleme</h2></div>
-<ul><li><b>In Arbeit.</b> Der Modus trägt das WIP-Zeichen.</li>
-<li><b>Physik nötig, WebGL nötig.</b> Mit dem Fahrgefühl RC startet die Fahrt nicht; ohne WebGL erscheint „Dieses Gerät kann kein WebGL“.</li>
-<li><b>Keine Kollisionen in der virtuellen Fahrt.</b> Weder mit den virtuellen NPCs noch mit dem Geist; die virtuellen NPCs folgen nur der Mittellinie.</li>
-<li><b>Motoraufnahmen bei Dateiaufruf.</b> Wird OmegaSim direkt als Datei geöffnet, lassen sich die Aufnahmen nicht laden, es spielt ein Ersatzton; Abhilfe ist der Start über „Start OmegaSim.bat“.</li>
-<li><b>Rennsimulation ist ein Modell.</b> Reibung, Staub, abfliegende Autos und eine Schiene, die ein Auto nicht mehr hält, fehlen. Wer dort vorn liegt, ist es im Modell. Die Berührungszählung schwankt zwischen identischen Läufen stark (siehe <a href="./NPC-Fahrverhalten.html#Grenzen_und_bekannte_Probleme" title="NPC-Fahrverhalten">NPC-Fahrverhalten#Grenzen und bekannte Probleme</a>).</li>
-<li><b>Echtes Auto nach der virtuellen Fahrt.</b> Die Seite <a href="./CH_ControlBox.html" title="CH ControlBox">CH ControlBox</a> beschreibt, dass ein echtes Auto nach einer virtuellen Fahrt hängen bleiben konnte. Weder Code noch Patchnotes bis 1.2.9 nennen dazu eine ausdrückliche Korrektur. Der aktuelle Code zeigt drei Stellen, an denen ein solches Verhalten entstehen kann; ob eine davon die beobachtete Ursache ist, ist noch nicht gesichert:
-<ul><li>Beim Start bekommt das echte Fahrerauto die Rolle „Aus“ (<code>setCarRole(playerCar, 'none')</code>). Dabei wird kein Halt-Befehl geschickt, und während der ganzen virtuellen Fahrt erhält das echte Auto überhaupt keine Pakete, weil die App nur an Spieler, NPCs und Sonderrollen sendet. Was die <a href="./Firmware.html" title="Firmware">Firmware</a> ohne Befehle tut, ist im Code nicht beschrieben.</li>
-<li>Beim Beenden bekommt das echte Auto seine Rolle nur zurück, wenn es noch in der Garage steht. Reißt seine Verbindung während der Fahrt endgültig ab (fünf vergebliche Wiederverbindungen) und wird es neu verbunden, ist zu diesem Zeitpunkt das virtuelle Auto Spieler&#160;1; das echte Auto wird deshalb als NPC aufgenommen und bleibt es auch nach dem Beenden.</li>
-<li>Die Rolle „Aus“ wird für das Auto gespeichert; beim nächsten Verbinden wird eine gespeicherte Rolle „Aus“ aber ignoriert, das Auto wird dann Spieler&#160;1 oder NPC.</li></ul></li></ul>
-<dl><dd>Reagiert das Auto nach dem Beenden nicht, in der Garage seine Rolle prüfen und gegebenenfalls auf Spieler&#160;1 setzen; sonst hilft die Seite <a href="./Keine_Reaktion_des_Fahrzeugs.html" title="Keine Reaktion des Fahrzeugs">Keine Reaktion des Fahrzeugs</a>.</dd></dl>
-<div class="mw-heading mw-heading2"><h2 id="Versionsgeschichte">Versionsgeschichte</h2></div>
+<div class="mw-heading mw-heading2"><h2 id="Versionsgeschichte_(Auswahl)">Versionsgeschichte (Auswahl)</h2></div>
 <table class="wikitable">
 <tbody><tr>
 <th>Version</th>
 <th>Änderung
 </th></tr>
 <tr>
-<td>1.1.3</td>
-<td>Virtuell fahren (WIP): Garagenauto ohne Bluetooth auf der Editor-Strecke, Rückfall Balkonia, 3D-Ansicht, Fahrmodell wie ein GT3 in Assetto Corsa Competizione, Motorsound aus den Aufnahmen, Optionen in der Garage
+<td>1.1.3–1.1.52</td>
+<td>Erster Prototyp der virtuellen Fahrt auf der Editor-Strecke, Vulture V5.R aus Speed Dreams, direkte Stick-Lenkung, virtuelle NPCs und Handling „Schnell“
 </td></tr>
 <tr>
-<td>1.1.9</td>
-<td>Vulture V5.R aus Speed Dreams mit Modell, Lichtern, Federung und Fahrdaten; Auswahl „Neigung sichtbar“
+<td>1.5.22–1.5.107</td>
+<td>Handling LibreCorsa mit Lenkhilfe, Tageszeit, 3D-Regen, Bloom, VW Käfer 1303 RS und Spider NG1 (Gnen54)
 </td></tr>
 <tr>
-<td>1.1.11</td>
-<td>Lenkung direkt vom Stick statt über die Servodämpfung, Kamera zeitbasiert, Kamerawechsel mit R3 oder C; Ampel und Meldungen während der Fahrt sichtbar
+<td>1.6–1.7</td>
+<td>Eigene virtuelle Garage, Optionen → Virtuell / Darstellung / RC Heli, Grafikstufe Ultra, 2-Spieler-Splitscreen, Törnerschleife 2.0, AR / Marker-AR
 </td></tr>
 <tr>
-<td>1.1 (Abschnitt)</td>
-<td>Studie: Fahrverhaltens-Challenge auch virtuell (Homington, fünf Runden)
+<td>1.8–1.9</td>
+<td>Echte 1:1-Rennstrecken aus OSM + EU-DEM (Nürburgring Nordschleife, Hockenheimring, Zolder, Sachsenring, Racepark Meppen), InDeQ-Ring, Internet-Mehrspieler
 </td></tr>
 <tr>
-<td>1.1.46</td>
-<td>Virtuelle NPCs (0 bis 3)
+<td>2.0.0–2.0.23</td>
+<td><b>Infinite Rallye</b> mit 18 Rallye-Autos (3D-Lichter, 6 Beläge inkl. 5&#160;% Eis, kein Staub im Cockpit), <b>Modellflugplatz</b> mit geparkten Speed-Dreams-Autos, Bäumen und ±68-km-Horizont, markenfreie Rennlackierungen und Cycles-Studiovorschauen
 </td></tr>
 <tr>
-<td>1.1.52</td>
-<td>Handling-Modus „Schnell“
+<td>2.0.24–2.0.36</td>
+<td><b>VR / WebXR</b> für Meta Quest 3 / 3S (90 Hz, Multiview), <b>6-DOF-AAA-Cockpits</b> mit geformten Live-Rückspiegeln &amp; 3D-Instrumenten (unteres HUD im Cockpit ausgeblendet, Restdaten unten rechts), einheitliches <b>500-Hz-4-Rad-SI-Modell LibreCorsa</b> für alle Rundstreckenautos, faltbare Kameradrohne <b>Sigma</b> (Mode 2)
 </td></tr>
 <tr>
-<td>1.2.62</td>
-<td>Randstein-Rumpeln (vib-kerb) beim Überfahren von Randsteinen.
-</td></tr>
-<tr>
-<td>1.3.50</td>
-<td>virtuelles Fahren mit echten Bahn- und Bodentexturen, Kamera „Fahrer am Rand“.
-</td></tr>
-<tr>
-<td>1.3.57</td>
-<td>Kamera mit dem rechten Stick, HUD- und Cockpit-Ansicht im ACC-Stil.
-</td></tr>
-<tr>
-<td>1.5.22</td>
-<td>Handling „LibreCorsa GT3“ (WIP): nach den veröffentlichten Messwerten des GT3 aus LibreCorsa, kein Code übernommen.
-</td></tr>
-<tr>
-<td>1.5.101</td>
-<td>Lenkhilfe im Handling LibreCorsa; kalte Bremsscheiben bremsen bis zu 10&#160;% schwächer; dreckige Luft kostet Grip an der Vorderachse.
-</td></tr>
-<tr>
-<td>1.5.107</td>
-<td>Rasen als Standardboden, Grafik „Quality“ ab Werk, Licht aus beim Start, Tageszeit, TV-Kamera, Bloom und Lackreflexe, Dunst zur Sonne, wehendes Gras, Sichtfeld mit Tempo, 3D-Regen mit Wetter-Knopf, Boxengasse auf Balkonia, Ziellinie bei 80&#160;%, Geist = gewähltes Auto, feste 500-Hz-Schritte; neue Autos VW Käfer 1303 RS und Spider NG1 (Gnen54).
+<td>2.0.40–2.0.44</td>
+<td><b>WebGL 2</b> mit <code>RGBA16F</code>-HDR, Hardware-MSAA, Hardware-Shadow-Maps und UBO/VAO-Pipeline; Pacejka-Kalibrierung (<code>3,4</code> / <code>2,8</code>); kategorisierte Auto- und Strecken-Popups inkl. direkter Wahl der <b>aktuellen Multiplayer-Strecke</b> unter <i>Carrera Hybrid</i> ohne Überschreiben der Editor-Bahn; neue vecarz-Modelle <b>Ferrari 499P LMH</b>, <b>Mercedes-AMG GT3 Evo 2020</b> und <b>Chevrolet Corvette C8.R GT3 TF Sport</b>
 </td></tr></tbody></table>
 <div class="mw-heading mw-heading2"><h2 id="Einzelnachweise">Einzelnachweise</h2></div>
 <div class="mw-references-wrap"><ol class="references">
-<li id="cite&#95;note-1"><span class="mw-cite-backlink"><a href="#cite_ref-1">↑</a></span> <span class="reference-text"><code>src/60d-virtuell.js</code>, <code>virtuellStarten()</code>.</span>
+<li id="cite&#95;note-1"><span class="mw-cite-backlink"><a href="#cite_ref-1">↑</a></span> <span class="reference-text"><code>src/60d-virtuell.js</code>, <code>virtuellStarten()</code>, <code>virtuellBeenden()</code>.</span>
 </li>
-<li id="cite&#95;note-2"><span class="mw-cite-backlink"><a href="#cite_ref-2">↑</a></span> <span class="reference-text"><code>vfPaket()</code>.</span>
+<li id="cite&#95;note-2"><span class="mw-cite-backlink"><a href="#cite_ref-2">↑</a></span> <span class="reference-text"><code>src/60d-virtuell.js</code>, <code>vfPaket()</code>.</span>
 </li>
-<li id="cite&#95;note-3"><span class="mw-cite-backlink"><a href="#cite_ref-3">↑</a></span> <span class="reference-text"><code>VF_GT3</code>, <code>vfDynamik()</code>, <code>vfPhysikAus()</code>.</span>
-</li>
-<li id="cite&#95;note-4"><span class="mw-cite-backlink"><a href="#cite_ref-4">↑</a></span> <span class="reference-text"><code>vfNpcStufenTempo()</code>, <code>vfNpcBahn()</code>, <code>vfNpcSteuern()</code>, <code>vfNpcStarten()</code>.</span>
-</li>
-<li id="cite&#95;note-5"><span class="mw-cite-backlink"><a href="#cite_ref-5">↑</a></span> <span class="reference-text"><code>src/90b-sim.js</code>, <code>simStart()</code>, <code>simSchritt()</code>, <code>simTeilschritt()</code>.</span>
-</li>
-<li id="cite&#95;note-6"><span class="mw-cite-backlink"><a href="#cite_ref-6">↑</a></span> <span class="reference-text"><code>src/60-track.js</code>, <code>AUTO_LANG_CM = 9.5</code>, <code>AUTO_BREIT_CM = 3.8</code>.</span>
+<li id="cite&#95;note-3"><span class="mw-cite-backlink"><a href="#cite_ref-3">↑</a></span> <span class="reference-text"><code>src/90b-sim.js</code>, <code>simStart()</code>, <code>simSchritt()</code>, <code>simKontakteTick()</code>.</span>
 </li>
 </ol></div>
 <div class="mw-heading mw-heading2"><h2 id="Siehe_auch">Siehe auch</h2></div>
-<ul><li><a href="./Fahrverhalten.html" title="Fahrverhalten">Fahrverhalten</a></li>
-<li><a href="./NPC-Fahrverhalten.html" title="NPC-Fahrverhalten">NPC-Fahrverhalten</a></li>
-<li><a href="./Strecken-_und_Raum-Editor.html" title="Strecken- und Raum-Editor">Strecken- und Raum-Editor</a></li>
-<li><a href="./Rennarten.html" title="Rennarten">Rennarten</a></li>
-<li><a href="./CH_ControlBox.html" title="CH ControlBox">CH ControlBox</a></li>
-<li><a href="./Keine_Reaktion_des_Fahrzeugs.html" title="Keine Reaktion des Fahrzeugs">Keine Reaktion des Fahrzeugs</a></li>
-<li><a href="./Aufbau_von_OmegaSim.html" title="Aufbau von OmegaSim">Aufbau von OmegaSim</a></li>
+<ul><li><a href="./OmegaSim.html" title="OmegaSim">OmegaSim</a></li>
+<li><a href="./Fahrverhalten.html" title="Fahrverhalten">Fahrverhalten</a></li>
+<li><a href="./Fahrgefuehl.html" title="Fahrgefuehl">Fahrgefühl</a></li>
+<li><a href="./Motorsound.html" title="Motorsound">Motorsound</a></li>
+<li><a href="./Mehrspieler.html" title="Mehrspieler">Mehrspieler</a></li>
+<li><a href="./Boxenstopp.html" title="Boxenstopp">Boxenstopp</a></li>
+<li><a href="./Strecke.html" title="Strecke">Strecke</a></li>
+<li><a href="./Optionen.html" title="Optionen">Optionen</a></li>
 <li><a href="./Glossar.html" title="Glossar">Glossar</a></li></ul>
 <div class="mw-heading mw-heading2"><h2 id="Quellen_im_Code">Quellen im Code</h2></div>
-<ul><li><code>src/60d-virtuell.js</code>: <code>virtuellStarten()</code>, <code>virtuellBeenden()</code>, <code>vfPaket()</code>, <code>vfBild()</code>, <code>vfDynamik()</code>, <code>vfSchritt()</code>, <code>vfOrt()</code>, <code>vfZuruecksetzen()</code>, <code>vfNpcSteuern()</code>, <code>vfNpcStarten()</code>, <code>vfPhysikAus()</code>, <code>vfHandlingProfil()</code>, <code>vfFederung()</code>, <code>vfKamera()</code>, <code>vfGarageOptionen()</code>, <code>VF_GT3</code></li>
-<li><code>src/90b-sim.js</code>: <code>simStart()</code>, <code>simSchritt()</code>, <code>simTeilschritt()</code>, <code>simKontakteTick()</code>, <code>simUeberholTick()</code>, <code>simStop()</code></li>
-<li><code>src/60-track.js</code>: <code>TRACK_TILE_CM</code>, <code>TRACK_UNITS_PER_CM</code>, <code>TRACK_HALF_W</code>, <code>AUTO_LANG</code>, <code>AUTO_BREIT</code>, <code>trackCenterline()</code></li>
-<li><code>src/90-ghosts.js</code>: <code>setCarRole()</code>, <code>removeCar()</code>, <code>onCarNotify()</code></li>
-<li><code>src/51-konsole.js</code>: Tasten Escape, C und Options in der virtuellen Fahrt</li>
-<li><code>tools/sd_auto.py</code>, <code>img/autos/v5r/</code>: das Speed-Dreams-Auto (Vulture V5.R) mit Modell, Lichtern und Fahrdaten</li></ul>
+<ul><li><code>src/60a-webgl2.js</code>: WebGL-2-Kontext, GLSL ES 3.00, <code>VfLichtUbo</code>, <code>VfVrMvUbo</code>, VAO-Cache, <code>RGBA16F</code>-HDR &amp; Hardware-MSAA</li>
+<li><code>src/60d-virtuell.js</code>: <code>virtuellStarten()</code>, <code>virtuellBeenden()</code>, <code>vfPaket()</code>, <code>vfBild()</code>, <code>vfDynamik()</code>, 6-DOF-Cockpits, Live-Rückspiegel, Modellflugplatz (<code>VF_FREIE.flugplatz</code>) und Drohne Sigma (<code>rcdrohne_sigma</code>)</li>
+<li><code>src/60d2-wahl-popup.js</code>: <code>VF_AUTO_KLASSEN</code>, <code>VF_STRECKEN_KLASSEN</code>, <code>mp_tag</code> (aktuelle Multiplayer-Strecke)</li>
+<li><code>src/60d3-echt-strecke.js</code>: 1:1-Rundstrecken (Nordschleife, Hockenheimring, Zolder, Sachsenring, Racepark Meppen)</li>
+<li><code>src/60d4-rallye.js</code>: <i>Infinite Rallye</i>, <code>VF_RALLYE_NUR_AUTOS</code> (18 Rallye-Autos), 6 Beläge, Beifahrer-Ansagen</li>
+<li><code>src/60d5-librecorsa.js</code>: 500-Hz-4-Rad-SI-Modell <code>VF_LP_GRUND</code>, <code>VF_LP_AUTOS</code></li>
+<li><code>src/60e2-vr.js</code>: WebXR-VR-Sitzung, Multiview-Stereo, Quest-Touch-Plus-Steuerung</li>
+<li><code>src/60p-spiegelbild.js</code>: Reflexionspyramide, 3×3-TAA und Nässe-SSR</li>
+<li><code>src/90b-sim.js</code>: <code>simStart()</code>, <code>simSchritt()</code>, <code>simKontakteTick()</code>, <code>simUeberholTick()</code></li></ul>
 <div class="mw-heading mw-heading2"><h2 id="Weblinks">Weblinks</h2></div>
 <ul><li>Browserfassung, Android-App und Quellcode: Links auf der <a href="./Hauptseite.html" title="Hauptseite">Hauptseite</a></li>
-<li><a rel="nofollow" class="external text" href="https://www.speed-dreams.org/">Speed Dreams</a> – der freie Rennsimulator, aus dem die virtuellen Autos (Vulture V5.R u.&#160;a.) stammen</li>
-<li><a rel="nofollow" class="external text" href="https://sourceforge.net/projects/speed-dreams/">Speed Dreams auf SourceForge</a></li></ul>
-<!-- 
-NewPP limit report
-Parsed by mw183
-Cached time: 20261118151314
-Cache expiry: 1296000
-Reduced expiry: false
-Complications: [show‐toc]
-CPU time usage: 0.093 seconds
-Real time usage: 0.881 seconds
-Preprocessor visited node count: 193/1000000
-Revision size: 29372/2097152 bytes
-Post‐expand include size: 754/2097152 bytes
-Template argument size: 17/2097152 bytes
-Highest expansion depth: 3/100
-Expensive parser function count: 1/99
-Unstrip recursion depth: 0/20
-Unstrip post‐expand size: 8161/5000000 bytes
--->
-<!--
-Transclusion expansion time report (%,ms,calls,template)
-100.00%    3.544      1 Vorlage:Stand
-100.00%    3.544      1 -total
--->
-
-<!-- Render ID 93227381-e362-11f1-9d0c-bc2411058fd2 -->
-
-<!-- Saved in parser cache with key omegasimwiki:pcache:36:|#|:idhash:canonical and timestamp 20261118151313 and revision id 872. Rendering was triggered because: page-edit
- -->
+<li><a rel="nofollow" class="external text" href="https://www.speed-dreams.org/">Speed Dreams</a> – freier Rennsimulator, aus dem zahlreiche GT-, Sportwagen- und Rallye-Grundmodelle stammen</li></ul>
 </div>
 </main>
 <footer class="wiki-foot">Snapshot aus dem OmegaSim Wiki (CC BY-SA 4.0)</footer>

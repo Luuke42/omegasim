@@ -1,5 +1,5 @@
-{{Stand|app=1.7.48|appdatum=2026-12-01}}
-Das '''Glossar''' erklärt die Fachbegriffe, die in [[OmegaSim]], beim [[Carrera HYBRID]] und in den Artikeln dieses Wikis vorkommen, in alphabetischer Reihenfolge. Jeder Eintrag gibt eine kurze Erklärung und verweist auf den Artikel, in dem der Begriff ausführlich behandelt wird. Begriffe aus der Technik (Bluetooth, Zahlensysteme, Programmierung) sind so erklärt, dass sie ohne Vorwissen verständlich sind; Zahlen stammen aus dem Quellcode von OmegaSim 1.5.107.
+{{Stand|app=2.0.44|appdatum=2026-12-26|ki=Gemini}}
+Das '''Glossar''' erklärt die Fachbegriffe, die in [[OmegaSim]], beim [[Carrera HYBRID]] und in den Artikeln dieses Wikis vorkommen, in alphabetischer Reihenfolge. Jeder Eintrag gibt eine kurze Erklärung und verweist auf den Artikel, in dem der Begriff ausführlich behandelt wird. Begriffe aus der Technik (Bluetooth, Zahlensysteme, Grafik, Programmierung) sind so erklärt, dass sie ohne Vorwissen verständlich sind; Zahlen stammen aus dem Quellcode von OmegaSim '''2.0.44'''.
 
 == Auf einen Blick ==
 {| class="wikitable"
@@ -48,15 +48,17 @@ Das '''Glossar''' erklärt die Fachbegriffe, die in [[OmegaSim]], beim [[Carrera
 ; BLE-Werkbank
 : Werkzeug in den Entwicklertools, das den GATT-Baum eines Autos anzeigt und jeden geschriebenen Befehl als Hex-Folge protokolliert; früher „BLE-Explorer“. Siehe [[Bluetooth Low Energy]].
 ; Boxengasse
-: Der Ort, an dem ein Boxenstopp stattfindet. Unter „Wo ist die Boxengasse?“ wählbar: überall halten (Vorgabe), neben der Strecke oder ein doppelter Start-Ausdruck (experimentell). Siehe [[Boxenstopp]].
+: Der Ort, an dem ein Boxenstopp stattfindet. Unter „Wo ist die Boxengasse?“ wählbar: überall halten (Vorgabe ohne Boxengassen-Schiene), '''Carrera Hybrid Boxengasse''' (Codes <code>0x0E</code>/<code>0x0F</code>, automatisch aktiv und verpflichtend bei eingebautem <code>B</code>-Teil), neben der Strecke oder doppelter Start-Ausdruck. Siehe [[Boxenstopp]].
 ; Boxen-Minigame
-: Ab Werk eingestellter Ablauf des Boxenstopps (experimentell): Nacheinander erscheinen fünf Tasten; jeder richtige Druck kürzt den Stopp um 8 % der Grunddauer, jeder falsche verlängert ihn. Während des Stopps sind Gas und Bremse gesperrt. Siehe [[Boxenstopp]].
+: Ab Werk eingestellter Ablauf des Boxenstopps: Vier Tasten ohne Zeitlimit; zügiges fehlerfreies Drücken spart bis zu 40 % der Grunddauer. Während des Stopps sind Gas und Bremse gesperrt. Siehe [[Boxenstopp]].
 ; Byte
 : Acht Bit, also eine Zahl von 0 bis 255 bzw. <code>0x00</code> bis <code>0xFF</code>. Ein Fahrbefehl an das Auto besteht aus 20 Byte. Siehe [[Hexadezimalsystem]].
 
 == C ==
 ; Capacitor
-: Rahmenwerk, das eine Web-App in eine Android-App mit WebView packt und ihr über Plugins Fähigkeiten des Telefons gibt. Die Android-App von OmegaSim nutzt Capacitor 8.5.2. Siehe [[Aufbau von OmegaSim]].
+: Rahmenwerk, das eine Web-App in eine Android-App mit WebView packt und ihr über Plugins Fähigkeiten des Telefons gibt. Die Android-App von OmegaSim nutzt Capacitor 8.5.2 (APK unter 100 MB mit integrierten OTA-Updates). Siehe [[Aufbau von OmegaSim]].
+; Carrera Hybrid Boxengasse
+: Physisches, 86 cm langes Boxengassen-Bauteil (Buchstabe <code>B</code>, interner Kartentyp <code>0x100</code>), das über den Bodensensor zwei Codes meldet: <code>0x0E</code> auf der Einfahrt und <code>0x0F</code> im Haltebereich. Mit aktivem Mitlenken löst das Anhalten dort den Service automatisch aus; beim Verlassen glättet eine 2,2-s-Rampe den Firmware-Geschwindigkeitsschub. Siehe [[Boxenstopp]], [[Strecke]].
 ; Central
 : Siehe ''Zentrale''.
 ; Challenge
@@ -78,9 +80,13 @@ Das '''Glossar''' erklärt die Fachbegriffe, die in [[OmegaSim]], beim [[Carrera
 ; Drift
 : Fahrzustand, in dem das Heck ausbricht und das Auto quer zur Fahrtrichtung rutscht. OmegaSim hatte einen Drift-Modus mit Gegenlenken gegen das gemessene Drehsignal; er wurde entfernt, seine Stellung „Aus“ heißt seitdem RC. Siehe [[Fahrverhalten]].
 ; Darstellung
-: Untermenü der Optionen (seit 1.7.42) für Grafik, Fahrbahn, Boden, Tageszeit und Kamera der virtuellen Fahrt. Siehe [[Optionen]].
+: Untermenü der Optionen für WebGL-2-Grafik (HDR, MSAA, Performance/Quality/Ultra), Fahrbahn, Boden, Tageszeit, Live-Rückspiegel und Kamera der virtuellen Fahrt. Siehe [[Optionen]].
+; Drohne Sigma
+: Selbststabilisierende, faltbare Kameradrohne (<code>rcdrohne_sigma</code>) im Modus [[Virtuelles Fahren]] und auf dem ''Modellflugplatz''; hält beim Loslassen automatisch die Höhe und wird im Mode-2-Schema geflogen (links Steigen/Sinken & Gieren, rechts Nicken & Rollen).
 
 == E ==
+; Echte Strecken
+: Im Maßstab 1:1 aus OpenStreetMap- und EU-DEM-25-m-Höhendaten aufbereitete reale Rundstrecken im Modus [[Virtuelles Fahren]]: Nürburgring Nordschleife, Hockenheimring, Circuit Zolder, Sachsenring und Racepark Meppen.
 ; Einführungsrunde
 : Runde vor dem Rennen beim fliegenden Start (experimentell): Das Feld fährt mit Boxengassen-Tempo, das eigene Auto im Autopiloten; frei ist das Rennen, wenn das erste Auto Start/Ziel erreicht. Siehe [[Rennarten]].
 ; Einspurmodell
@@ -104,9 +110,7 @@ Das '''Glossar''' erklärt die Fachbegriffe, die in [[OmegaSim]], beim [[Carrera
 
 == G ==
 ; Garage
-: Bereich unter '''FAHREN → Autos''', in dem Autos verbunden, benannt und mit einer Rolle versehen werden (Fahrer, NPC, Safety Car usw.). Siehe [[OmegaSim]].
-; LibreCorsa
-: Fahrgefühl (WIP), abgestimmt auf den GT3 aus dem freien Rennsimulator LibreCorsa (nach dessen veröffentlichten Messwerten, kein Code übernommen); Gran Hybrismo und Assetto Carrera wurden in 1.5.28 entfernt und durch LibreCorsa ersetzt. Siehe [[Fahrgefühl]].
+: Bereich unter '''FAHREN → Autos''', in dem echte Autos verbunden, benannt und mit einer Rolle versehen werden (Fahrer, NPC, Safety Car usw.) bzw. im Modus Virtuell das kategorisierte Fahrzeug- und Strecken-Popup geöffnet wird. Siehe [[OmegaSim]], [[Virtuelles Fahren]].
 ; GATT
 : ''Generic Attribute Profile'': die Ordnung der Daten eines Bluetooth-Geräts in Dienste, Charakteristiken und Deskriptoren. Siehe [[Bluetooth Low Energy]].
 ; Gelbe Flagge
@@ -116,7 +120,7 @@ Das '''Glossar''' erklärt die Fachbegriffe, die in [[OmegaSim]], beim [[Carrera
 ; Gummiband
 : Einstellung für Challenger und NPCs, bei der ein Gegner langsamer fährt, wenn er vorn liegt, und schneller, wenn er zurückliegt, damit das Rennen eng bleibt. Siehe [[Rennarten]].
 ; Geteilter Bildschirm
-: Zwei Spieler fahren virtuell nebeneinander auf einem Bildschirm, wenn beim Start zwei Gamepads verbunden sind (WIP).
+: Zwei Spieler fahren virtuell im WebGL-2-Splitscreen nebeneinander auf einem Bildschirm, wenn beim Start zwei Gamepads verbunden sind. Siehe [[Virtuelles Fahren]].
 
 == H ==
 ; Haarnadel
@@ -126,13 +130,17 @@ Das '''Glossar''' erklärt die Fachbegriffe, die in [[OmegaSim]], beim [[Carrera
 ; Hex
 : Kurz für Hexadezimalzahl: Zahl zur Basis 16 mit den Ziffern 0–9 und A–F, geschrieben etwa <code>0x0A</code> (= 10). Siehe [[Hexadezimalsystem]].
 ; Host
-: Gerät, das im WLAN-Mehrspieler die gemeinsame Rangliste führt: die Android-App oder ein PC mit einem Python-Programm. Siehe [[Mehrspieler]].
+: Gerät oder Raumleiter, der im WLAN-Mehrspieler (Android-App oder Python am PC) bzw. im Internet-Mehrspieler (EU-WebSocket-Relay / WebRTC) den gemeinsamen Rennplan und die Rangliste verwaltet. Siehe [[Mehrspieler]].
 
 == I ==
 ; Ideallinie
 : Die schnellste Fahrlinie durch eine Strecke. OmegaSim berechnet sie nach einem wählbaren Linienmodell (Standard SIMULATOR) und lässt NPCs ihr folgen; der Editor zeichnet sie ein. Siehe [[NPC-Fahrverhalten]], [[Strecken- und Raum-Editor]].
 ; IIFE
 : ''Immediately invoked function expression'': eine Funktion, die sofort ausgeführt wird. Fast alle JavaScript-Dateien von OmegaSim bilden zusammen eine solche Funktion und teilen sich damit einen Gültigkeitsbereich. Siehe [[Aufbau von OmegaSim]].
+; Infinite Rallye
+: Endloser prozeduraler Rallye-Modus (<code>src/60d4-rallye.js</code>) mit 18 dedizierten Rallye-Autos (mit 3D-Scheinwerfern & Bremslichtern), sechs Fahrbahnbelägen (Asphalt, Schotter, Erde, Schnee, 5 % Eis, Matsch), dynamischem Wetter, Beifahrer-Ansagen und staubfreiem Cockpit. Siehe [[Virtuelles Fahren]].
+; Internet-Mehrspieler
+: Online-Mehrspielermodus (<code>src/97c-internet.js</code>) über einen DSGVO-konformen EU-WebSocket-Server und WebRTC/PeerJS-Datenkanäle mit 5-stelligen Raumcodes, täglichen offiziellen Räumen (<code>DAY24</code>/<code>DAYGT</code>) und gemischten Rennen aus echten Bluetooth-Autos und virtuellen 3D-Fahrern. Siehe [[Mehrspieler]].
 
 == K ==
 ; Kachel
@@ -149,6 +157,10 @@ Das '''Glossar''' erklärt die Fachbegriffe, die in [[OmegaSim]], beim [[Carrera
 : Betriebsart der Original-App, in der die App dem Auto die Typen der nächsten drei Streckenteile mitschickt (Bytes 16–18); OmegaSim nutzt diesen Vorausblick ebenfalls. Siehe [[Original-App]].
 ; Leseart
 : Betriebsart des Streckensensors: Bahn-Modus oder Ausdruck-Modus, gewählt mit jedem Fahrbefehl. Siehe [[Strecke]].
+; LibreCorsa
+: Physikalisches Referenz-Fahrgefühl von OmegaSim: im Modus Virtuell ein einheitliches '''500-Hz-4-Rad-SI-Modell''' (<code>src/60d5-librecorsa.js</code>) mit eigenen Fahrzeugprofilen für alle Rundstreckenautos; im Echt-Modus seit v2.0.32 mit ACC-/Pirelli-DHE-Combined-Slip-Reifenkurve (<code>C = 1,65</code>), dynamischer Nick-Aero, Sperrdifferenzial, 14-Hz-Schlupf-ABS (0–10), 23-Hz-Schlupf-TC (0–10) und 74–92-°C-Reifenfenster. Siehe [[Fahrgefuehl]], [[Fahrverhalten]].
+; Live-Motorsound
+: Echtzeit-Gaswechsel-Synthesizer im <code>AudioWorklet</code> (<code>src/80f-motor-synth.js</code>), der Zylinderdruck, Wiebe-Verbrennung, Ventilströmung und Wellenleiter-Auspuffrohre für über 55 fahrzeugspezifische Motoren live berechnet. Siehe [[Motorsound]].
 ; localStorage
 : Kleiner Datenspeicher des Browsers je Webseite. OmegaSim legt alle Einstellungen, Strecken und Zeiten dort ab; gesichert werden sie über eine Sicherungsdatei. Siehe [[Aufbau von OmegaSim]].
 ; Luuke-Linie
@@ -162,7 +174,9 @@ Das '''Glossar''' erklärt die Fachbegriffe, die in [[OmegaSim]], beim [[Carrera
 ; Meisterschaft
 : Folge mehrerer Rennen mit Punktewertung, jedes mit eigener Strecke, eigenem Format und Wetter. Siehe [[Rennarten]].
 ; Minigame
-: Kleines Geschicklichkeitsspiel innerhalb der App; gemeint ist meist das Boxen-Minigame. Siehe [[Boxenstopp]].
+: Kleines Geschicklichkeitsspiel innerhalb der App; gemeint ist meist das 4-Tasten-Boxen-Minigame ohne Zeitlimit. Siehe [[Boxenstopp]].
+; Modellflugplatz
+: Freies 3D-Gelände im Modus [[Virtuelles Fahren]] mit Asphaltpiste 09/27, Helipad, Vereinsheim, 2297 Bäumen und Büschen, fünf geparkten Speed-Dreams-Autos und ±68-km-Horizont für RC-Flugmodelle, Helikopter und die Kameradrohne ''Sigma''.
 ; MTU
 : ''Maximum Transmission Unit'': größte Nachricht, die Bluetooth in einem Stück überträgt. Ohne Aushandlung bleiben 20 Byte Nutzlast, genau die Länge des Fahrbefehls. Siehe [[Bluetooth Low Energy]].
 ; ManyLaps
@@ -178,7 +192,7 @@ Das '''Glossar''' erklärt die Fachbegriffe, die in [[OmegaSim]], beim [[Carrera
 ; Notification
 : Bluetooth-Meldung, die ein Gerät von sich aus und ohne Bestätigung an den Client schickt. Das Auto meldet so laufend Akku, Streckencode, Kachelzähler und Bewegungswerte. Siehe [[Bluetooth Low Energy]].
 ; NPC
-: ''Non-player character'': ein echtes, per Bluetooth verbundenes Auto, das die App selbst fährt (Garagenrolle NPC). Die App berechnet Gas und Lenkung aus Streckenlayout, Ideallinie und den anderen Autos. Bis Version 1.0 „Ghost“. Siehe [[NPC-Fahrverhalten]].
+: ''Non-player character'': ein per Bluetooth verbundenes oder virtuelles Fahrzeug, das die App selbst steuert (Garagenrolle NPC). Echte NPCs fahren standardmäßig mit eigenem Tank- und Reifenverschleiß, vier Boxenstrategien und tankabhängiger Standzeit. Bis Version 1.0 „Ghost“. Siehe [[NPC-Fahrverhalten]].
 
 == O ==
 ; OmegaBle
@@ -192,7 +206,7 @@ Das '''Glossar''' erklärt die Fachbegriffe, die in [[OmegaSim]], beim [[Carrera
 
 == P ==
 ; Pacejka
-: Fahrgefühl und Lenkmodell (experimentell) mit einer Reifen-Haftgrenze nach der Magic Formula: Über der Grenze kommt weniger Einschlag an (Untersteuern). Benannt nach Hans B. Pacejka. Siehe [[Fahrverhalten]].
+: Werksvorgabe-Fahrgefühl mit Reifen-Haftgrenze nach der Magic Formula von Hans B. Pacejka; im Modus Virtuell direkt auf reale Carrera-Hybrid-Rundenzeiten kalibriert (<code>VF_PACEJKA_TEMPO = 3,4</code>, <code>VF_PACEJKA_GRIFF = 2,8</code>) und in gemischten Echt-/Virtuell-Mehrspielerräumen automatisch aktiv. Siehe [[Fahrverhalten]].
 ; Patchnotes
 : Liste der Änderungen je Version unter '''Optionen → Patchnotes''', mit einem Abschnitt je Nebenversion und englischer Übersetzung. Siehe [[OmegaSim]].
 ; Peripheral
@@ -228,7 +242,7 @@ Das '''Glossar''' erklärt die Fachbegriffe, die in [[OmegaSim]], beim [[Carrera
 ; Sektoren
 : Abschnitte der Strecke, die durch weitere Start/Ziel-Teile oder über den Streckeneditor (automatisch/manuell) entstehen, mit grünen Grenzlinien. Siehe [[Strecken- und Raum-Editor#Sektoren]].
 ; Selbsttest
-: Eingebaute Prüfung der laufenden App mit 600 Einzeltests (<code>stAdd</code>), die jeweils ihr Maß angeben; zu finden unter '''Entwickler → Selbsttest'''. Siehe [[Aufbau von OmegaSim]].
+: Eingebaute Prüfung der laufenden App mit '''1066''' Einzeltests (<code>stAdd</code> in <code>src/95-selftest.js</code>), die jeweils ihr Maß angeben; zu finden unter '''Entwickler → Selbsttest'''. Siehe [[OmegaSim]].
 ; Service Worker
 : Skript, das der Browser neben einer Webseite laufen lässt und das Anfragen aus einem Zwischenspeicher beantworten kann. OmegaSim holt <code>index.html</code> damit „Netz zuerst“ und startet so auch ohne Netz. Siehe [[Aufbau von OmegaSim]].
 ; SIMULATOR-Linie
@@ -248,7 +262,7 @@ Das '''Glossar''' erklärt die Fachbegriffe, die in [[OmegaSim]], beim [[Carrera
 ; Time Attack
 : Renntyp (experimentell), in dem auf Bestzeit gefahren wird, mit Medaillen nach der Gold-Formel; früher „Bestzeit“. Siehe [[Rennarten]].
 ; Törnerring
-: Freie virtuelle Strecke (Törnerschleife 2.0, mit und ohne Brücke), nur virtuell befahrbar; ab Werk mit Asphalt.
+: Rollrennstrecke im Maßstab 1:50 im Modus [[Virtuelles Fahren]] (Törnerschleife 2.0 mit/ohne Brücke, V3 sowie InDeQ-Ring by Ingo Törner).
 ; Trapezmuster
 : Sensormuster der echten Carrera-Hybrid-Bahnteile: Keile nebeneinander, am einen Rand etwa 5 mm, am anderen etwa 20 mm breit. Auf der virtuellen Kunststoffbahn schwach sichtbar.
 
@@ -266,13 +280,17 @@ Das '''Glossar''' erklärt die Fachbegriffe, die in [[OmegaSim]], beim [[Carrera
 ; Vibe-Coding
 : Programmieren, indem man einer KI in natürlicher Sprache beschreibt, was man haben will, und das Ergebnis vor allem durch Ausprobieren prüft; Begriff von Anfang 2025. OmegaSim entsteht so. Siehe [[Vibe-Coding]].
 ; Virtuelles Fahren
-: Modus (in Arbeit), in dem ein simuliertes Auto ohne Bluetooth in 3D über die Editor-Strecke fährt. Siehe [[Virtuelles Fahren]].
+: 3D- und VR-Simulationsmodus von OmegaSim ohne Bluetooth-Pflicht: über 55 Fahrzeuge, kategorisierte Fahrzeug- und Streckenwahl (inkl. aktueller Multiplayer-Strecke unter ''Carrera Hybrid''), echte 1:1-Rennstrecken, ''Infinite Rallye'' und ''Modellflugplatz''. Siehe [[Virtuelles Fahren]].
 ; Vorausblick
 : Die Typen der nächsten drei Streckenteile, die OmegaSim im Leitplanken-Modus in den Bytes 16–18 des Fahrbefehls mitschickt. Siehe [[Original-App]], [[Strecke]].
+; VR / WebXR
+: Browser-basierter Virtual-Reality-Modus (<code>src/60e2-vr.js</code>) für Meta Quest 3 / 3S und PCVR mit 90 Hz, <code>OVR_multiview2</code>-Single-Pass-Stereo, 6-DOF-AAA-Cockpits, geformten Live-Rückspiegeln und 3D-Cockpit-Instrumenten. Siehe [[Virtuelles Fahren]].
 
 == W ==
 ; Web Bluetooth
 : Browserschnittstelle, mit der eine Webseite Bluetooth-Geräte nutzen kann; vorhanden in Chrome und Edge, nur in einem sicheren Kontext. Siehe [[Bluetooth Low Energy]].
+; WebGL 2
+: 3D-Grafikschnittstelle im Browser, auf der der Renderer von OmegaSim (<code>src/60a-webgl2.js</code>) mit GLSL ES 3.00, <code>RGBA16F</code>-HDR, Hardware-MSAA, Hardware-Shadow-Maps, UBOs und VAO-Cache läuft (mit automatischem Rückfall auf WebGL 1). Siehe [[Virtuelles Fahren]].
 ; WebView
 : In eine App eingebettetes Browserfenster ohne Adresszeile. Die Android-App zeigt OmegaSim in einer WebView; Web Bluetooth gibt es dort nicht, daher die Brücke und [[OmegaBle]]. Siehe [[Aufbau von OmegaSim]].
 ; Windschatten

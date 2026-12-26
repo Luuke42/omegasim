@@ -4,12 +4,12 @@ __NOTOC__
 <div style="font-size:150%; font-weight:bold; margin-bottom:4px;"><translate><!--T:1--> Willkommen bei {{SITENAME}}</translate></div>
 <translate>
 <!--T:2-->
-Dieses Wiki sammelt Wissen und Hilfe rund um '''[[Spezial:MyLanguage/OmegaSim|OmegaSim]]''', eine freie App, mit der man '''[[Spezial:MyLanguage/Carrera HYBRID|Carrera HYBRID]]'''-Autos per Bluetooth steuert: mit eigenem [[Spezial:MyLanguage/Fahrverhalten|Fahrgefühl]], [[Spezial:MyLanguage/Rennarten|Rennen]], [[Spezial:MyLanguage/NPC-Fahrverhalten|NPC-Gegnern]], [[Spezial:MyLanguage/Safety Car und Reinigungswagen|Safety Car]], [[Spezial:MyLanguage/Boxenstopp|Boxenstopps]] und [[Spezial:MyLanguage/Mehrspieler|Mehrspieler]]. Derzeit gibt es hier '''{{NUMBEROFARTICLES}}''' Artikel.
+Dieses Wiki sammelt Wissen und Hilfe rund um '''[[Spezial:MyLanguage/OmegaSim|OmegaSim]]''' (Stand '''v2.0.44'''), eine freie App, mit der man '''[[Spezial:MyLanguage/Carrera HYBRID|Carrera HYBRID]]'''-Autos per Bluetooth steuert und [[Spezial:MyLanguage/Virtuelles Fahren|virtuell in 3D und VR/WebXR]] fährt: mit eigenem [[Spezial:MyLanguage/Fahrverhalten|Fahrverhalten]] (LibreCorsa 500 Hz, GT3, Pacejka), [[Spezial:MyLanguage/Motorsound|Live-Motorsound aus dem Gaswechsel]], [[Spezial:MyLanguage/Rennarten|Rennen]], [[Spezial:MyLanguage/NPC-Fahrverhalten|NPC-Gegnern]] mit Reifen- und Tankstrategien, [[Spezial:MyLanguage/Safety Car und Reinigungswagen|Safety Car]], physischer [[Spezial:MyLanguage/Boxenstopp|Carrera Hybrid Boxengasse]] und [[Spezial:MyLanguage/Mehrspieler|Internet- & WLAN-Mehrspieler]]. Im virtuellen Modus (WebGL 2 mit HDR & MSAA) stehen '''über 55 Fahrzeuge''', kategorisierte Auto- und Streckenwahl (inkl. aktueller Multiplayer-Strecke), echte Rennstrecken (u. a. Nürburgring Nordschleife), '''Infinite Rallye''' sowie der '''Modellflugplatz''' samt faltbarer Kameradrohne '''Sigma''' bereit. Derzeit gibt es hier '''{{NUMBEROFARTICLES}}''' Artikel.
 </translate>
 
 <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:10px;">
-<div style="flex:1 1 220px; border:1px solid #36c; padding:8px 12px;">'''▶ [https://luuke42.github.io/omegasim/ <translate><!--T:3--> Jetzt im Browser spielen</translate>]'''<br /><small><translate><!--T:4--> Chrome oder Edge mit Web Bluetooth, am PC oder Android-Handy</translate></small></div>
-<div style="flex:1 1 220px; border:1px solid #36c; padding:8px 12px;">'''⬇ [https://github.com/Luuke42/omegasim/releases <translate><!--T:5--> Android-App (APK)</translate>]'''<br /><small><translate><!--T:6--> nötig für WLAN-Mehrspieler und den schnellsten Funkweg</translate></small></div>
+<div style="flex:1 1 220px; border:1px solid #36c; padding:8px 12px;">'''▶ [https://luuke42.github.io/omegasim/ <translate><!--T:3--> Jetzt im Browser spielen</translate>]'''<br /><small><translate><!--T:4--> Chrome oder Edge (Web Bluetooth, WebGL 2, WebXR-VR auf Meta Quest 3/3S)</translate></small></div>
+<div style="flex:1 1 220px; border:1px solid #36c; padding:8px 12px;">'''⬇ [https://github.com/Luuke42/omegasim/releases <translate><!--T:5--> Android-App (APK)</translate>]'''<br /><small><translate><!--T:6--> nötig für WLAN-Host und den schnellsten Bluetooth-Funkweg (OTA-Updates integriert)</translate></small></div>
 <div style="flex:1 1 220px; border:1px solid #36c; padding:8px 12px;">'''⌨ [https://github.com/Luuke42/omegasim <translate><!--T:7--> Quellcode auf GitHub (Luuke42/omegasim)</translate>]'''<br /><small><translate><!--T:8--> AGPL-3.0-or-later, Fehler melden über „Issues“</translate></small></div>
 </div>
 </div>
@@ -34,7 +34,7 @@ Dieses Wiki sammelt Wissen und Hilfe rund um '''[[Spezial:MyLanguage/OmegaSim|Om
 
 <!--T:13-->
 * [[Spezial:MyLanguage/Carrera HYBRID|Carrera HYBRID]] – das Auto: Aufbau, Sensor, Akku, Bluetooth
-* [[Spezial:MyLanguage/Strecke|Strecke]] – Bahnteile, Ausdruck-Strecke und Streckenscan
+* [[Spezial:MyLanguage/Strecke|Strecke]] – Bahnteile (inkl. Carrera Hybrid Boxengasse <code>0x0E</code>/<code>0x0F</code>), Ausdruck-Strecke und Streckenscan
 * [[Spezial:MyLanguage/CAD und 3D-Druck|CAD und 3D-Druck]] – Karosserien konstruieren, Netze reparieren und drucken
 
 == Software == <!--T:14-->
@@ -53,19 +53,19 @@ Dieses Wiki sammelt Wissen und Hilfe rund um '''[[Spezial:MyLanguage/OmegaSim|Om
 {| class="wikitable" style="width:100%;"
 |-
 ! <translate><!--T:17--> Fahren</translate>
-| <translate><!--T:18--> [[Spezial:MyLanguage/Fahrverhalten|Fahrverhalten]] · [[Spezial:MyLanguage/Verschleiß|Verschleiß]] · [[Spezial:MyLanguage/Virtuelles Fahren|Virtuelles Fahren]]</translate>
+| <translate><!--T:18--> [[Spezial:MyLanguage/Fahrverhalten|Fahrverhalten]] · [[Spezial:MyLanguage/Fahrgefuehl|Fahrgefühl]] · [[Spezial:MyLanguage/Motorsound|Motorsound]] · [[Spezial:MyLanguage/Verschleiß|Verschleiß]] · [[Spezial:MyLanguage/Virtuelles Fahren|Virtuelles Fahren]] (WebGL 2, VR/WebXR, Infinite Rallye, Modellflugplatz)</translate>
 |-
 ! <translate><!--T:19--> Rennen</translate>
-| <translate><!--T:20--> [[Spezial:MyLanguage/Rennarten|Rennarten]] · [[Spezial:MyLanguage/Boxenstopp|Boxenstopp]] · [[Spezial:MyLanguage/Challenges|Challenges]]</translate>
+| <translate><!--T:20--> [[Spezial:MyLanguage/Rennarten|Rennarten]] · [[Spezial:MyLanguage/Boxenstopp|Boxenstopp]] · [[Spezial:MyLanguage/Challenges|Challenges]] · [[Spezial:MyLanguage/Einführung|Einführung]]</translate>
 |-
 ! <translate><!--T:21--> Gegner</translate>
 | <translate><!--T:22--> [[Spezial:MyLanguage/NPC-Fahrverhalten|NPC-Fahrverhalten]] · [[Spezial:MyLanguage/Safety Car und Reinigungswagen|Safety Car und Reinigungswagen]]</translate>
 |-
 ! <translate><!--T:23--> Strecke</translate>
-| <translate><!--T:24--> [[Spezial:MyLanguage/Strecken- und Raum-Editor|Strecken- und Raum-Editor]]</translate>
+| <translate><!--T:24--> [[Spezial:MyLanguage/Strecken- und Raum-Editor|Strecken- und Raum-Editor]] · [[Spezial:MyLanguage/Optionen|Optionen]]</translate>
 |-
 ! <translate><!--T:25--> Zusammen</translate>
-| <translate><!--T:26--> [[Spezial:MyLanguage/Mehrspieler|Mehrspieler]] (WLAN und mehrere Spieler an einem Gerät)</translate>
+| <translate><!--T:26--> [[Spezial:MyLanguage/Mehrspieler|Mehrspieler]] (Internet-Mehrspieler, Tagesstrecken, WLAN & ein Gerät)</translate>
 |-
 ! <translate><!--T:27--> Grundlagen</translate>
 | <translate><!--T:28--> [[Spezial:MyLanguage/Hexadezimalsystem|Hexadezimalsystem]] · [[Spezial:MyLanguage/Bluetooth Low Energy|Bluetooth Low Energy]] · [[Spezial:MyLanguage/Aufbau von OmegaSim|Aufbau von OmegaSim]] · [[Spezial:MyLanguage/Vibe-Coding|Vibe-Coding]] · [[Spezial:MyLanguage/Glossar|Glossar]]</translate>
@@ -135,35 +135,43 @@ Alle Seiten des Wikis mit Bereich, Inhalt, letzter Änderung, letztem Bearbeiter
 |-
 | <translate><!--T:62--> Hardware</translate> || <translate><!--T:63--> [[Spezial:MyLanguage/Carrera HYBRID|Carrera HYBRID]]</translate> || <translate><!--T:64--> Das Auto: Aufbau, Sensor, Akku, Protokoll</translate> || {{#time:d.m.Y|{{REVISIONTIMESTAMP:Carrera HYBRID}}}} || {{REVISIONUSER:Carrera HYBRID}} || {{formatnum:{{PAGESIZE:Carrera HYBRID}}}}
 |-
-| <translate><!--T:65--> Hardware</translate> || <translate><!--T:66--> [[Spezial:MyLanguage/Strecke|Strecke]]</translate> || <translate><!--T:67--> Alle Streckenteile mit Bild und Code, Bahn- und Ausdruck-Modus, Streckenscan</translate> || {{#time:d.m.Y|{{REVISIONTIMESTAMP:Strecke}}}} || {{REVISIONUSER:Strecke}} || {{formatnum:{{PAGESIZE:Strecke}}}}
+| <translate><!--T:65--> Hardware</translate> || <translate><!--T:66--> [[Spezial:MyLanguage/Strecke|Strecke]]</translate> || <translate><!--T:67--> Alle Streckenteile inkl. Carrera Hybrid Boxengasse (0x0E/0x0F), Bahn- und Ausdruck-Modus, Streckenscan</translate> || {{#time:d.m.Y|{{REVISIONTIMESTAMP:Strecke}}}} || {{REVISIONUSER:Strecke}} || {{formatnum:{{PAGESIZE:Strecke}}}}
 |-
 | <translate><!--T:68--> Software</translate> || <translate><!--T:69--> [[Spezial:MyLanguage/Firmware|Firmware]]</translate> || <translate><!--T:70--> Die Software im Auto: was bekannt ist und was nicht</translate> || {{#time:d.m.Y|{{REVISIONTIMESTAMP:Firmware}}}} || {{REVISIONUSER:Firmware}} || {{formatnum:{{PAGESIZE:Firmware}}}}
 |-
 | <translate><!--T:71--> Software</translate> || <translate><!--T:72--> [[Spezial:MyLanguage/Original-App|Original-App]]</translate> || <translate><!--T:73--> Die Hersteller-App und der Unterschied zu OmegaSim</translate> || {{#time:d.m.Y|{{REVISIONTIMESTAMP:Original-App}}}} || {{REVISIONUSER:Original-App}} || {{formatnum:{{PAGESIZE:Original-App}}}}
 |-
-| <translate><!--T:74--> Software</translate> || <translate><!--T:75--> [[Spezial:MyLanguage/OmegaSim|OmegaSim]]</translate> || <translate><!--T:76--> Überblick über die App</translate> || {{#time:d.m.Y|{{REVISIONTIMESTAMP:OmegaSim}}}} || {{REVISIONUSER:OmegaSim}} || {{formatnum:{{PAGESIZE:OmegaSim}}}}
+| <translate><!--T:74--> Software</translate> || <translate><!--T:75--> [[Spezial:MyLanguage/OmegaSim|OmegaSim]]</translate> || <translate><!--T:76--> Überblick über die App (v2.0.44), Modi, Architektur und OTA-Updates</translate> || {{#time:d.m.Y|{{REVISIONTIMESTAMP:OmegaSim}}}} || {{REVISIONUSER:OmegaSim}} || {{formatnum:{{PAGESIZE:OmegaSim}}}}
+|-
+| <translate>Software</translate> || <translate>[[Spezial:MyLanguage/Optionen|Optionen]]</translate> || <translate>Alle Einstellungsgruppen, Schnell-Einstellungen, Virtuell & Darstellung</translate> || {{#time:d.m.Y|{{REVISIONTIMESTAMP:Optionen}}}} || {{REVISIONUSER:Optionen}} || {{formatnum:{{PAGESIZE:Optionen}}}}
+|-
+| <translate>Hilfe</translate> || <translate>[[Spezial:MyLanguage/Einführung|Einführung]]</translate> || <translate>Geführtes Tutorial im echten Cockpit und im Modus Virtuell</translate> || {{#time:d.m.Y|{{REVISIONTIMESTAMP:Einführung}}}} || {{REVISIONUSER:Einführung}} || {{formatnum:{{PAGESIZE:Einführung}}}}
 |-
 | <translate><!--T:77--> Software</translate> || <translate><!--T:78--> [[Spezial:MyLanguage/OmegaBle|OmegaBle]]</translate> || <translate><!--T:79--> Das native Bluetooth-Plugin der Android-App</translate> || {{#time:d.m.Y|{{REVISIONTIMESTAMP:OmegaBle}}}} || {{REVISIONUSER:OmegaBle}} || {{formatnum:{{PAGESIZE:OmegaBle}}}}
 |-
-| <translate><!--T:80--> Fahren</translate> || <translate><!--T:81--> [[Spezial:MyLanguage/Fahrverhalten|Fahrverhalten]]</translate> || <translate><!--T:82--> Physikmodell, Pacejka, Fahrgefühle, Getriebe</translate> || {{#time:d.m.Y|{{REVISIONTIMESTAMP:Fahrverhalten}}}} || {{REVISIONUSER:Fahrverhalten}} || {{formatnum:{{PAGESIZE:Fahrverhalten}}}}
+| <translate><!--T:80--> Fahren</translate> || <translate><!--T:81--> [[Spezial:MyLanguage/Fahrverhalten|Fahrverhalten]]</translate> || <translate><!--T:82--> Physikmodell, LibreCorsa (500 Hz & Echt-Upgrade), GT3, Pacejka, Getriebe</translate> || {{#time:d.m.Y|{{REVISIONTIMESTAMP:Fahrverhalten}}}} || {{REVISIONUSER:Fahrverhalten}} || {{formatnum:{{PAGESIZE:Fahrverhalten}}}}
+|-
+| <translate>Fahren</translate> || <translate>[[Spezial:MyLanguage/Fahrgefuehl|Fahrgefühl]]</translate> || <translate>Alle zehn Presets im Vergleich, Handling-Modi der virtuellen Fahrt</translate> || {{#time:d.m.Y|{{REVISIONTIMESTAMP:Fahrgefuehl}}}} || {{REVISIONUSER:Fahrgefuehl}} || {{formatnum:{{PAGESIZE:Fahrgefuehl}}}}
+|-
+| <translate>Fahren</translate> || <translate>[[Spezial:MyLanguage/Motorsound|Motorsound]]</translate> || <translate>Live-Gaswechsel-Synthese, erweiterter Motorenkatalog, RC-AudioWorklet & Motorwerkstatt</translate> || {{#time:d.m.Y|{{REVISIONTIMESTAMP:Motorsound}}}} || {{REVISIONUSER:Motorsound}} || {{formatnum:{{PAGESIZE:Motorsound}}}}
 |-
 | <translate><!--T:83--> Fahren</translate> || <translate><!--T:84--> [[Spezial:MyLanguage/Verschleiß|Verschleiß]]</translate> || <translate><!--T:85--> Reifen, Tank, Schaden, Wetter</translate> || {{#time:d.m.Y|{{REVISIONTIMESTAMP:Verschleiß}}}} || {{REVISIONUSER:Verschleiß}} || {{formatnum:{{PAGESIZE:Verschleiß}}}}
 |-
-| <translate><!--T:86--> Fahren</translate> || <translate><!--T:87--> [[Spezial:MyLanguage/Virtuelles Fahren|Virtuelles Fahren]]</translate> || <translate><!--T:88--> Fahren ohne echtes Auto</translate> || {{#time:d.m.Y|{{REVISIONTIMESTAMP:Virtuelles Fahren}}}} || {{REVISIONUSER:Virtuelles Fahren}} || {{formatnum:{{PAGESIZE:Virtuelles Fahren}}}}
+| <translate><!--T:86--> Fahren</translate> || <translate><!--T:87--> [[Spezial:MyLanguage/Virtuelles Fahren|Virtuelles Fahren]]</translate> || <translate><!--T:88--> WebGL 2, VR/WebXR, über 55 Fahrzeuge, echte Strecken, Infinite Rallye, Modellflugplatz & Drohne Sigma</translate> || {{#time:d.m.Y|{{REVISIONTIMESTAMP:Virtuelles Fahren}}}} || {{REVISIONUSER:Virtuelles Fahren}} || {{formatnum:{{PAGESIZE:Virtuelles Fahren}}}}
 |-
 | <translate><!--T:89--> Rennen</translate> || <translate><!--T:90--> [[Spezial:MyLanguage/Rennarten|Rennarten]]</translate> || <translate><!--T:91--> Alle Renntypen, Start, Aufstellung, Meisterschaft</translate> || {{#time:d.m.Y|{{REVISIONTIMESTAMP:Rennarten}}}} || {{REVISIONUSER:Rennarten}} || {{formatnum:{{PAGESIZE:Rennarten}}}}
 |-
-| <translate><!--T:92--> Rennen</translate> || <translate><!--T:93--> [[Spezial:MyLanguage/Boxenstopp|Boxenstopp]]</translate> || <translate><!--T:94--> Ablauf, Minigame, NPC-Boxenstopp</translate> || {{#time:d.m.Y|{{REVISIONTIMESTAMP:Boxenstopp}}}} || {{REVISIONUSER:Boxenstopp}} || {{formatnum:{{PAGESIZE:Boxenstopp}}}}
+| <translate><!--T:92--> Rennen</translate> || <translate><!--T:93--> [[Spezial:MyLanguage/Boxenstopp|Boxenstopp]]</translate> || <translate><!--T:94--> Carrera Hybrid Boxengasse (0x0E/0x0F), Mitlenken-Automatik, Minigame & NPC-Boxenstrategien</translate> || {{#time:d.m.Y|{{REVISIONTIMESTAMP:Boxenstopp}}}} || {{REVISIONUSER:Boxenstopp}} || {{formatnum:{{PAGESIZE:Boxenstopp}}}}
 |-
 | <translate><!--T:95--> Rennen</translate> || <translate><!--T:96--> [[Spezial:MyLanguage/Challenges|Challenges]]</translate> || <translate><!--T:97--> Wöchentliche Challenges und Community-Bestzeiten</translate> || {{#time:d.m.Y|{{REVISIONTIMESTAMP:Challenges}}}} || {{REVISIONUSER:Challenges}} || {{formatnum:{{PAGESIZE:Challenges}}}}
 |-
-| <translate><!--T:98--> Gegner</translate> || <translate><!--T:99--> [[Spezial:MyLanguage/NPC-Fahrverhalten|NPC-Fahrverhalten]]</translate> || <translate><!--T:100--> Computergegner: Tempo, Ideallinie, Überholen, MAX-Stufe</translate> || {{#time:d.m.Y|{{REVISIONTIMESTAMP:NPC-Fahrverhalten}}}} || {{REVISIONUSER:NPC-Fahrverhalten}} || {{formatnum:{{PAGESIZE:NPC-Fahrverhalten}}}}
+| <translate><!--T:98--> Gegner</translate> || <translate><!--T:99--> [[Spezial:MyLanguage/NPC-Fahrverhalten|NPC-Fahrverhalten]]</translate> || <translate><!--T:100--> Computergegner: Tempo, Ideallinie, MAX-Stufe, Boxenstrategien & tankabhängige Standzeit</translate> || {{#time:d.m.Y|{{REVISIONTIMESTAMP:NPC-Fahrverhalten}}}} || {{REVISIONUSER:NPC-Fahrverhalten}} || {{formatnum:{{PAGESIZE:NPC-Fahrverhalten}}}}
 |-
 | <translate><!--T:101--> Gegner</translate> || <translate><!--T:102--> [[Spezial:MyLanguage/Safety Car und Reinigungswagen|Safety Car und Reinigungswagen]]</translate> || <translate><!--T:103--> Gelbphasen, Parken, Einparkfolge</translate> || {{#time:d.m.Y|{{REVISIONTIMESTAMP:Safety Car und Reinigungswagen}}}} || {{REVISIONUSER:Safety Car und Reinigungswagen}} || {{formatnum:{{PAGESIZE:Safety Car und Reinigungswagen}}}}
 |-
 | <translate><!--T:104--> Strecke</translate> || <translate><!--T:105--> [[Spezial:MyLanguage/Strecken- und Raum-Editor|Strecken- und Raum-Editor]]</translate> || <translate><!--T:106--> Editor, Zufallsstrecke mit Formel, Raumgestalter</translate> || {{#time:d.m.Y|{{REVISIONTIMESTAMP:Strecken- und Raum-Editor}}}} || {{REVISIONUSER:Strecken- und Raum-Editor}} || {{formatnum:{{PAGESIZE:Strecken- und Raum-Editor}}}}
 |-
-| <translate><!--T:107--> Zusammen</translate> || <translate><!--T:108--> [[Spezial:MyLanguage/Mehrspieler|Mehrspieler]]</translate> || <translate><!--T:109--> WLAN-Mehrspieler und mehrere Spieler an einem Gerät</translate> || {{#time:d.m.Y|{{REVISIONTIMESTAMP:Mehrspieler}}}} || {{REVISIONUSER:Mehrspieler}} || {{formatnum:{{PAGESIZE:Mehrspieler}}}}
+| <translate><!--T:107--> Zusammen</translate> || <translate><!--T:108--> [[Spezial:MyLanguage/Mehrspieler|Mehrspieler]]</translate> || <translate><!--T:109--> Internet-Mehrspieler (WebRTC/EU-Server, DAY24/DAYGT, Echt + Virtuell), WLAN & ein Gerät</translate> || {{#time:d.m.Y|{{REVISIONTIMESTAMP:Mehrspieler}}}} || {{REVISIONUSER:Mehrspieler}} || {{formatnum:{{PAGESIZE:Mehrspieler}}}}
 |-
 | <translate><!--T:110--> Zubehör</translate> || <translate><!--T:111--> [[Spezial:MyLanguage/CH ControlBox|CH ControlBox]]</translate> || <translate><!--T:112--> RC-Funke als Bluetooth-Gamepad</translate> || {{#time:d.m.Y|{{REVISIONTIMESTAMP:CH ControlBox}}}} || {{REVISIONUSER:CH ControlBox}} || {{formatnum:{{PAGESIZE:CH ControlBox}}}}
 |-

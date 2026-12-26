@@ -37767,7 +37767,7 @@
       if (vfFreiWahl() !== '') f.push('Editor-Strecke nicht gewaehlt');
       // Pfeile blaettern weiter
       zeile().querySelector('[data-d="1"]').click();
-      if (vfFreiWahl() === '') f.push('Pfeil blaettert nicht');
+      if (vfStreckeWahl() === '') f.push('Pfeil blaettert nicht');
     } finally {
       try { vfStreckePopupZu(); } catch (e) { /* weiter */ }
       try { if (merkFm === null) localStorage.removeItem(FAHR_MODUS_STORE); else fahrModusSetzen(merkFm); } catch (e) { /* weiter */ }
@@ -37825,7 +37825,7 @@
       const zielKey = sel1 ? sel1.dataset.strecke : '';
       menuNavActivate();
       if (vfStreckePopupOffen()) f.push('Bestaetigen schliesst nicht');
-      if (zielKey && vfFreiWahl() !== zielKey) f.push('Bestaetigen waehlt nicht: ' + vfFreiWahl() + ' statt ' + zielKey);
+      if (zielKey && vfStreckeWahl() !== zielKey) f.push('Bestaetigen waehlt nicht: ' + vfStreckeWahl() + ' statt ' + zielKey);
       // Zurueck (Kreis) schliesst, Tipp daneben schliesst, Auswahl per Tipp
       vfStreckePopupOeffnen();
       if (typeof konsoleZurueck !== 'function' || !konsoleZurueck() || vfStreckePopupOffen()) f.push('Zurueck schliesst nicht');
@@ -53435,4 +53435,121 @@
       mass.push('L(schw=' + Math.round(schwL * 100) + '%blk, loewe=' + Math.round(hL_blk * 100) + '%blk/' + Math.round(hL_wht * 100) + '%wht) | R(schw=' + Math.round(schwR * 100) + '%org, loewe=' + Math.round(hR_wht * 100) + '%wht/' + Math.round(hR_org * 100) + '%org) | ' + Math.round(szTex / 1024) + 'KB/' + Math.round(szPrev / 1024) + 'KB');
     } catch (e) { f.push(String(e && e.message || e).slice(0, 180)); }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  // v2.0.44: Streckenauswahl im virtuellen Fahren kategorisiert wie die Fahrzeugauswahl + aktuelle Multiplayer-Strecke unter Carrera Hybrid
+  stAdd('Virtuell v2.0.44: Streckenauswahl kategorisiert (Carrera Hybrid inkl. Multiplayer-Strecke, Rollrennstrecken, Echte Strecken, Sonstige)', () => {
+    if (typeof vfStreckePopupOeffnen !== 'function' || typeof VF === 'undefined') return { skip: true, mass: 'kein virtuelles Fahren' };
+    if (VF.aktiv) return { skip: true, mass: 'virtuelle Fahrt laeuft gerade' };
+    const f = [], mass = [];
+    const merkS = localStorage.getItem(VF_STRECKE_STORE), merkFm = localStorage.getItem(FAHR_MODUS_STORE), merkTab = kAktiverTab();
+    const merkTiles = Array.isArray(currentTrackTiles) ? currentTrackTiles.slice() : currentTrackTiles;
+    const merkIm = typeof im !== 'undefined' && im ? { an: im.an, raum: im.raum } : null;
+    try {
+      // 1. Kategorien & Reihenfolge wie Fahrzeugauswahl
+      const kats = vfStreckenKategorien();
+      const katIds = kats.map((g) => g.id).join(',');
+      if (katIds !== 'ch,roll,echt,sonstige') f.push('Kategorien: ' + katIds);
+      const byId = Object.fromEntries(kats.map((g) => [g.id, g.strecken]));
+      if (!byId.ch || byId.ch[0] !== '' || byId.ch.indexOf('mp_tag') < 0) f.push('CH-Kategorie unvollstaendig: ' + (byId.ch || []).join(','));
+      if (!byId.roll || byId.roll.indexOf('indeq') < 0 || byId.roll.indexOf('toerner3steil') < 0) f.push('Rollrennstrecken: ' + (byId.roll || []).join(','));
+      if (!byId.echt || byId.echt.indexOf('hockenheim') < 0 || byId.echt.indexOf('nordschleife') < 0) f.push('Echte Strecken: ' + (byId.echt || []).join(','));
+      if (!byId.sonstige || byId.sonstige.join(',') !== 'rallye,flugplatz') f.push('Sonstige: ' + (byId.sonstige || []).join(','));
+
+      // 2. Tagesaktuelle MP-Strecke stimmt mit IM_TAGES_STRECKEN (Europe/Berlin) ueberein + Raum-Vorrang
+      if (merkIm) { im.an = false; im.raum = null; }
+      const mpTag = vfMpAktuelleStrecke();
+      const mpT = vfMpAktuelleTiles();
+      if (!mpTag || !mpTag.code || !mpTag.name || !mpT || !mpT.tiles || mpT.tiles.length < 4) {
+        f.push('MP-Tagesstrecke ungueltig: ' + JSON.stringify(mpTag));
+      }
+      if (merkIm) {
+        im.an = true;
+        im.raum = { tc: 'SG4R2G4R2', track: 'Raumtest', plan: { x: JSON.stringify({ st: { m: 'v', f: '', c: 'SG4R2G4R2', n: 'Raumtest' } }) } };
+        const mpRaum = vfMpAktuelleStrecke();
+        if (!mpRaum || mpRaum.quelle !== 'raum' || mpRaum.code !== 'SG4R2G4R2' || mpRaum.name !== 'Raumtest') {
+          f.push('aktiver MP-Raum nicht uebernommen: ' + JSON.stringify(mpRaum));
+        }
+        im.an = false; im.raum = null;
+      }
+
+      // 3. Popup-DOM mit .vf-gp-kat Kopfzeilen + Zaehler-Badges + Layout-SVG fuer mp_tag
+      const editorProbe = codeToTrack('SG3R2G3R2').tiles;
+      currentTrackTiles = editorProbe;
+      localStorage.setItem(VF_STRECKE_STORE, '');
+      fahrModusSetzen('virtuell');
+      konsoleZeige('fahren');
+      vfStreckePopupOeffnen();
+      const pop = $('vf-strecke-popup');
+      const hdrs = [...pop.querySelectorAll('.vf-gp-kat')];
+      if (hdrs.map((h) => h.dataset.kat).join(',') !== 'ch,roll,echt,sonstige') f.push('Popup-Header: ' + hdrs.map((h) => h.dataset.kat).join(','));
+      hdrs.forEach((h, i) => {
+        const z = h.querySelector('.vf-gp-kat-zahl');
+        if (!z || Number(z.textContent) !== kats[i].strecken.length) f.push('Zaehler ' + h.dataset.kat + ' falsch');
+      });
+      const mpBtn = pop.querySelector('button.vf-gk[data-strecke="mp_tag"]');
+      if (!mpBtn) f.push('mp_tag Kachel fehlt');
+      else {
+        if (mpBtn.dataset.klasse !== 'ch') f.push('mp_tag Klasse ' + mpBtn.dataset.klasse);
+        if (!mpBtn.querySelector('.vf-gk-bild svg path')) f.push('mp_tag ohne Layout-SVG');
+        if (mpBtn.querySelector('.vf-gk-name').textContent.indexOf(mpTag.name) < 0) f.push('mp_tag Name: ' + mpBtn.querySelector('.vf-gk-name').textContent);
+        mpBtn.click();
+      }
+      if (vfStreckeWahl() !== 'mp_tag' || vfFreiWahl() !== '') f.push('mp_tag Auswahl falsch: ' + vfStreckeWahl() + '/' + vfFreiWahl());
+      // Editor-Strecke bleibt unberuehrt, FAHREN zeigt die MP-Strecke, imVirtWahl liefert mp.tiles
+      if (trackToCode(currentTrackTiles) !== trackToCode(editorProbe)) f.push('Editor-Strecke ueberschrieben');
+      if ($('fa-strecke-titel').textContent.indexOf(mpTag.name) < 0) f.push('FAHREN Titel: ' + $('fa-strecke-titel').textContent);
+      if (typeof imVirtWahl === 'function') {
+        const vw = imVirtWahl();
+        if (!vw || vw.f || !vw.tiles || trackToCode(vw.tiles) !== trackToCode(mpT.tiles)) f.push('imVirtWahl liefert nicht MP-Strecke');
+      }
+      mass.push('4 Kategorien (' + kats.map((g) => g.id + ':' + g.strecken.length).join(', ') + '), MP=' + mpTag.name);
+    } finally {
+      try { vfStreckePopupZu(); } catch (e) { /* weiter */ }
+      if (merkIm) { im.an = merkIm.an; im.raum = merkIm.raum; }
+      currentTrackTiles = merkTiles;
+      try { if (merkS === null) localStorage.removeItem(VF_STRECKE_STORE); else localStorage.setItem(VF_STRECKE_STORE, merkS); } catch (e) { /* weiter */ }
+      try { if (merkFm === null) localStorage.removeItem(FAHR_MODUS_STORE); else fahrModusSetzen(merkFm); } catch (e) { /* weiter */ }
+      if (merkTab) showTab(merkTab);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  // v2.0.44: 3 neue vecarz-Autos (Ferrari 499P LMH, Mercedes-AMG GT3 Evo 2020, Chevrolet Corvette C8.R GT3 TF Sport)
+  stAdd('Virtuell v2.0.44b: 3 neue vecarz-Autos (ferrari499p, amggt3evo, corvettec8r) mit k16 Perf, AAA VR-Cockpits, Vorschauen, LibreCorsa & Motorsound', async () => {
+    const f = [], mass = [];
+    const neu = [
+      ['ferrari499p', 'f499p'],
+      ['amggt3evo', 'amggt3'],
+      ['corvettec8r', 'z06gt3r'],
+    ];
+    for (const [id, mot] of neu) {
+      if (!VF_MODELL_PFADE[id]) f.push(id + ' fehlt in VF_MODELL_PFADE');
+      if (!vfAutoListe().some((x) => x.v === id)) f.push(id + ' fehlt in vfAutoListe');
+      if (vfAutoKlasse(id) !== 'gt3') f.push(id + ' Klasse=' + vfAutoKlasse(id));
+      if (VF_MOTOR_FEST[id] !== mot) f.push(id + ' Motor=' + VF_MOTOR_FEST[id]);
+      if (typeof MOTOR_SYNTH === 'undefined' || !MOTOR_SYNTH[mot]) f.push(id + ' MOTOR_SYNTH[' + mot + '] fehlt');
+      if (typeof VF_LP_AUTOS === 'undefined' || !VF_LP_AUTOS[id]) f.push(id + ' fehlt in VF_LP_AUTOS');
+      try {
+        const aj = await fetch('img/autos/' + id + '/auto.json', { cache: 'no-store' }).then((r) => r.ok ? r.json() : null);
+        const pj = await fetch('img/autos/' + id + '/auto_perf.json', { cache: 'no-store' }).then((r) => r.ok ? r.json() : null);
+        const cj = await fetch('img/autos/' + id + '/cockpit.json', { cache: 'no-store' }).then((r) => r.ok ? r.json() : null);
+        const pv = await fetch('img/autos/' + id + '/vorschau.webp', { cache: 'no-store' }).then((r) => r.ok ? r.blob() : null);
+        if (!aj || !aj.teile || !aj.teile.length) f.push(id + ' auto.json ungueltig');
+        if (!pj || pj.format !== 'k16') f.push(id + ' auto_perf.json nicht k16');
+        if (!cj || cj.format !== 'k16' || !cj.vr_eye || !cj.lenkrad || !cj.spiegel || !cj.spiegel.L || !cj.spiegel.R || !cj.spiegel.M) {
+          f.push(id + ' cockpit.json unvollstaendig');
+        } else {
+          const tris = Math.round((cj.indizes || 0) / 3);
+          const hatDash = (cj.teile || []).some((t) => t.name === 'INT_LiveDash');
+          const hatRad = (cj.teile || []).some((t) => t.gruppe === 'lenkrad');
+          if (tris < 12000) f.push(id + ' cockpit zu grob: ' + tris + ' tris');
+          if (!hatDash) f.push(id + ' INT_LiveDash fehlt');
+          if (!hatRad) f.push(id + ' lenkrad fehlt');
+          mass.push(id + '(ck=' + tris + 't,prev=' + (pv ? Math.round(pv.size / 1024) : 0) + 'KB)');
+        }
+        if (!pv || pv.size < 4000 || pv.size > 40960) f.push(id + ' vorschau.webp Groesse ' + (pv ? pv.size : 0));
+      } catch (e) { f.push(id + ': ' + String(e && e.message || e)); }
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join(', ') };
   });

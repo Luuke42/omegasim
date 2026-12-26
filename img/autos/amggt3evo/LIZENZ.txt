@@ -1,0 +1,4 @@
+Mercedes-AMG GT3 Evo 2020 (vecarz, WIP) (amggt3evo)
+Quelle: Downloads-Archiv (vecarz.com: 2020 Mercedes-AMG GT3 Evo)
+Lizenz: Quelle / Lizenz vor Veröffentlichung prüfen (siehe LIZENZ.txt)
+Konvertiert mit tools/import_downloads_v2044.py

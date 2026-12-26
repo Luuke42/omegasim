@@ -1,37 +1,51 @@
-{{Stand|app=1.7.48|appdatum=2026-12-01}}
-Die '''Optionen''' von [[OmegaSim]] sammeln alle Einstellungen der App. Seit 1.7.13 sind sie neu geordnet (WIP).
+{{Stand|app=2.0.44|appdatum=2026-12-26|ki=Gemini}}
+Die '''Optionen''' von [[OmegaSim]] bündeln alle Einstellungen für echte [[Carrera HYBRID]]-Autos, den 3D- und VR-Modus [[Virtuelles Fahren]], Ton, Gegner, Mehrspieler, Controller und System.
 
-== Aufbau ==
-* '''Geleitetes Setup''' (oben): führt Schritt für Schritt durch Ansicht, Fahrgefühl, Rundenzeiten, Ambiente, Tank, Reifen, Schaden und Getriebe.
-* '''Ansicht Einfach oder Erweitert''': Einfach zeigt je Seite nur die wichtigsten Einstellungen.
-* '''Schnell-Einstellungen''': ''Einfach'', ''Erweitert'', ''Party'' und ''Simulation'' setzen Werte über mehrere Seiten auf einmal. Die übrigen Einstellungen bleiben.
-* '''Suche''': findet jede Einstellung nach Name und Erklärung und öffnet die passende Seite.
-* '''Seite zurücksetzen''' und eine Markierung für Werte, die von der Werkseinstellung abweichen.
+== Aufbau und Bedienhilfen ==
+* '''Geleitetes Setup''' (oben): führt Schritt für Schritt durch Ansicht, [[Fahrgefuehl|Fahrgefühl]], Rundenzeiten, Ambiente, Tank, Reifen, Schaden und Getriebe.
+* '''Ansicht Einfach oder Erweitert''': ''Einfach'' blendet Spezialregler aus und zeigt je Seite nur die wichtigsten Einstellungen.
+* '''Schnell-Einstellungen''': ''Einfach'', ''Erweitert'', ''Party'' und ''Simulation'' setzen aufeinander abgestimmte Regler über mehrere Seiten hinweg; nicht betroffene Einstellungen bleiben erhalten.
+* '''Volltextsuche''': durchsucht Optionsnamen sowie ⓘ-Hilfetexte und springt direkt zur passenden Unterseite.
+* '''Seite zurücksetzen & Abweichungs-Markierung''': Werte, die von der Werkseinstellung abweichen, werden markiert; jede Seite lässt sich einzeln auf Standardwerte zurücksetzen.
 
-== Gruppen ==
+== Einstellungsgruppen (Stand v2.0.44) ==
 {| class="wikitable"
-! Gruppe !! Seiten
+! Gruppe !! Seiten & Schwerpunkte
 |-
-| Fahren || Allgemein, Fahrgefühl, Renneinstellungen, NPCs, Safety Car
+| '''Fahren''' || '''Allgemein''' (Leseart ''Auf der Bahn'', Tank & Schaden, '''Wo ist die Boxengasse?''' inkl. '''Carrera Hybrid Boxengasse''' <code>0x0E</code>/<code>0x0F</code>, 4-Tasten-Boxen-Minigame), '''Fahrgefühl''' (10 Presets inkl. LibreCorsa mit ACC/Pirelli-DHE-Upgrade, Fahrhilfe/Mitlenken), '''Renneinstellungen''' (Renntyp, Pflichtstopps, Strafen), '''NPCs''' (Tempo, MAX-Profil, '''standardmäßig aktivierter NPC-Boxenstopp''', Verbrauch & 4 Boxenstrategien), '''Safety Car'''
 |-
-| Ton & Ansagen || Ton, Ansagen, Vibration
+| '''Ton & Ansagen''' || '''Ton''' (Live-Gaswechsel-Motorsynthese über >55 Motoren, Sample-Profile, '''Motorwerkstatt''' & Generator '''„Motor aus Datenblatt“''', NPC-Motorsound, Boxensignale), '''Ansagen''' (Rennstand, Beifahrer/Gebetbuch in ''Infinite Rallye''), '''Vibration''' (inkl. DualSense-ABS-Trigger)
 |-
-| Virtuell || Virtuell (Steuerung, Strecke und Regeln, Ton), Darstellung (Grafik, Fahrbahn, Boden, Tageszeit, Kamera), RC Heli
+| '''Virtuell''' || '''Virtuell''' (Schaltung, LibreCorsa-ABS/TC 0–10, Lenkkurve, Totzone, Drift-Gyro, Bahnregeln, Geist, Strecken-Ambience), '''Darstellung''' ('''WebGL 2''' mit HDR & Hardware-MSAA, Grafikstufe Performance/Quality/Ultra, Fahrbahn, Boden, Tageszeit, Sichtfeld, '''geformte Live-Rückspiegel''', Federneigung; in '''VR / WebXR''' 90-Hz-Stereo & 6-DOF-Cockpits), '''RC Heli''' (Gyro-Stabilisierung, Höhenhaltung und '''Mode-2-Steuerung''' für Helis, FPV-Drohne und Kameradrohne '''Sigma''')
 |-
-| Geräte & Daten || Controller, Startampel, System, Daten sichern, Online, Statistiken, Telemetrie, Mehrspieler, OmegaLab
+| '''Geräte & Daten''' || '''Controller''' (Tastenbelegung für bis zu 3 Spieler, Lenkräder, Quest Touch Plus), '''Startampel''', '''System''' (Sprache DE/EN/ES, Profile, Entwicklertools), '''App & Updates''' (drahtlose OTA-Updates via <code>OmegaUpdate</code>), '''Daten sichern''' (JSON-Komplettsicherung), '''Mehrspieler''' (Internet-Mehrspieler EU/WebRTC, Tagesräume <code>DAY24</code>/<code>DAYGT</code>, WLAN, Ein Gerät), '''Statistiken''' (inkl. Statistikbereinigung), '''Telemetrie''', '''OmegaLab'''
 |-
-| Hilfe || Tutorials
-|-
-| Info || Wozu?, Was du brauchst, Funktionen, Rechtliches, Credits, Patchnotes, Wiki
+| '''Hilfe & Info''' || '''Tutorials''' (geführte [[Einführung]] echt & virtuell sowie Bildfolgen), '''Wozu?''', '''Was du brauchst''', '''Funktionen''', '''Rechtliches''', '''Credits''', '''Patchnotes''', '''Wiki'''
 |}
-Im Modus Virtuell steht die Gruppe ''Virtuell'' oben.
+Ist auf '''FAHREN''' der Modus ''Virtuell'' aktiv, rückt die Gruppe '''Virtuell''' automatisch an die erste Stelle.
 
-== Virtuell und Darstellung ==
-Seit 1.7.42 gibt es für die virtuelle Fahrt zwei Seiten. ''Virtuell'' enthält Steuerung (Schaltung, Lenkkurve, Totzone Neigen, Drift-Gyro), Strecke und Regeln (Kein Tempoverlust neben der Bahn, Zurücksetzen neben der Bahn, Pflicht-Boxendurchfahrt, Geist folgt meiner Linie) und Ton (Strecken-Ambience). ''Darstellung'' enthält Grafik (Grafik, Rauch-Auflösung), Bahn und Umgebung (Fahrbahn für die gebaute Bahn und für die Törnerringe, Boden, Tageszeit) sowie Kamera und Auto (Sichtfeld mit Tempo, Rückspiegel, Neigung sichtbar). Auto, Lackfarbe, Strecke, Handling, Reifen und NPCs stehen in der virtuellen Garage.
+== Kategorisierte Fahrzeug- und Strecken-Popups (Virtuell) ==
+Die Auswahl von Fahrzeug, Lackierung und Strecke liegt direkt in der virtuellen Garage auf '''FAHREN''' in übersichtlichen Kachel-Popups (<code>src/60d2-wahl-popup.js</code>):
+* '''Fahrzeug- und Lackierungswahl (7 Klassen, über 55 Modelle):''' ''GT3 / GT / DTM'' (inkl. LMH und den neuen vecarz-Modellen Ferrari 499P LMH, Mercedes-AMG GT3 Evo 2020 und Chevrolet Corvette C8.R GT3 TF Sport), ''Formel 1'' (Formel 26), ''Supercars & Sportwagen'', ''Historische Rennwagen'', ''Klassiker & Straßenwagen'', ''Rallye'' (18 Rallye-Autos mit 3D-Lichtern + 2 Speed-Dreams-Modelle) sowie ''RC Flugzeuge & Helikopter'' samt faltbarer Kameradrohne '''Sigma'''. Alle Kacheln zeigen Blender-Cycles-Studiovorschauen (<code>vorschau.webp</code>) und im zweiten Schritt markenfreie Rennlackierungen.
+* '''Streckenwahl (4 Kategorien mit SVG-Draufsicht):'''
+** '''Carrera Hybrid:''' ''Gebaute Bahn'' (aus dem Editor) sowie '''Aktuelle Multiplayer-Strecke''' (<code>mp_tag</code>: lädt direkt die Strecke des aktiven Internet-Mehrspieler-Raums oder die offizielle Tagesstrecke aus <code>DAY24</code>/<code>DAYGT</code>, '''ohne die gebaute Editor-Bahn zu überschreiben'''),
+** '''Rollrennstrecken (1:50):''' Törnerschleife 2.0 (mit/ohne Brücke), V3 und InDeQ-Ring,
+** '''Echte Strecken (1:1):''' Nürburgring Nordschleife, Hockenheimring, Circuit Zolder, Sachsenring, Racepark Meppen,
+** '''Sonstige:''' ''Infinite Rallye'' und ''Modellflugplatz''.
+
+== Wichtige Neuerungen in Einzeloptionen bis v2.0.44 ==
+* '''Carrera Hybrid Boxengasse (<code>pit-trigger</code>):''' Unter ''Optionen → Allgemein → Tank & Schaden → Wo ist die Boxengasse?'' wählt '''Carrera Hybrid Boxengasse''' die echten Boxengassen-Codes <code>0x0E</code> (Einfahrt) und <code>0x0F</code> (Haltebereich). Ist ein Boxengassen-Teil (<code>B</code>) im Bahn-Layout verbaut, beschränkt OmegaSim Boxenstopps automatisch auf die Boxengasse, löst mit aktivem Mitlenken beim Anhalten selbsttätig aus und glättet den Firmware-Geschwindigkeitsschub am Ausgang über eine 2,2-s-Rampe (siehe [[Boxenstopp]]).
+* '''Cockpit-HUD & VR:''' In den 6-DOF-3D-Cockpits (Bildschirm und WebXR-VR auf Meta Quest 3/3S) sind Live-Instrumente und geformte Live-Rückspiegel direkt ins Armaturenbrett integriert; die untere HUD-Leiste wird im Cockpit automatisch ausgeblendet und die Restdaten erscheinen kompakt unten rechts.
 
 == Siehe auch ==
+* [[OmegaSim]]
 * [[Virtuelles Fahren]]
 * [[Fahrgefuehl]]
+* [[Boxenstopp]]
+* [[NPC-Fahrverhalten]]
+* [[Motorsound]]
+* [[Mehrspieler]]
+* [[Strecke]]
 * [[Glossar]]
 
 [[Kategorie:OmegaSim]]

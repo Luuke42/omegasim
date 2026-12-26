@@ -1,30 +1,30 @@
-{{Stand|app=1.5.107|appdatum=2026-11-17}}
+{{Stand|app=2.0.44|appdatum=2026-12-26|ki=Gemini}}
 [[Datei:OmegaSim-Startseite.png|mini|Titelbildschirm von OmegaSim]]
-'''OmegaSim''' ist eine freie, quelloffene App zur Steuerung von [[Carrera HYBRID]]-Autos per [[Bluetooth Low Energy]]. Sie läuft im Browser (Chrome, Edge) und als Android-App und ergänzt die Autos um ein eigenes Fahrmodell, simulierte Motorgeräusche, computergesteuerte Gegner (NPCs), Rennarten, [[Zufallsevents]], einen Strecken- und Raum-Editor, Challenges mit Online-Bestenliste und Mehrspieler. OmegaSim ist unabhängig vom Hersteller Carrera; es spricht dieselbe Funkschnittstelle wie die [[Original-App]], deren Protokoll für das Projekt aus Mitschnitten rekonstruiert wurde. Technisch ist OmegaSim eine einzige HTML-Datei mit JavaScript, die ohne Server läuft; die Android-Fassung legt eine dünne Java-Hülle darum. Der Titelbildschirm nennt als Leitsatz „Vollständige Gestaltungsfreiheit für deine Carrera Hybrid Bahn“. In älteren Dateien des Repositorys heißt das Projekt noch „CH Control“.
+'''OmegaSim''' ist eine freie, quelloffene App zur Steuerung von [[Carrera HYBRID]]-Autos per [[Bluetooth Low Energy]] sowie ein vollständiger 3D- und VR-Rennsimulator im Modus [[Virtuelles Fahren]]. Sie läuft direkt im Browser (Chrome, Edge, Quest Browser) und als kompakte Android-App (APK mit integrierten OTA-Updates) und ergänzt echte wie virtuelle Fahrzeuge um ein physikalisches [[Fahrverhalten]] (darunter das 500-Hz-4-Rad-Modell ''LibreCorsa''), [[Motorsound|Live-Motorsound aus dem Gaswechsel]], computergesteuerte Gegner ([[NPC-Fahrverhalten|NPCs]]) mit Boxen- und Reifenstrategien, [[Rennarten]], [[Zufallsevents]], die physische [[Boxenstopp|Carrera Hybrid Boxengasse]] (<code>0x0E</code>/<code>0x0F</code>), einen [[Strecken- und Raum-Editor]], [[Challenges]] mit Online-Bestenliste sowie [[Mehrspieler]] über Internet, WLAN und an einem Gerät. Im virtuellen Modus ('''WebGL 2''' mit HDR & MSAA, '''VR / WebXR''' für Meta Quest 3/3S) stehen über 55 Fahrzeuge, Carrera-Bahnen (inkl. aktueller Multiplayer-Strecke), Rollrennstrecken, echte 1:1-Rennstrecken wie die Nürburgring Nordschleife, '''Infinite Rallye''' und der '''Modellflugplatz''' mit RC-Modellen und der faltbaren Kameradrohne '''Sigma''' bereit. OmegaSim ist unabhängig vom Hersteller Carrera; es spricht dieselbe Funkschnittstelle wie die [[Original-App]], deren Protokoll für das Projekt aus Mitschnitten rekonstruiert wurde. Technisch wird OmegaSim als eine einzige HTML-Datei mit JavaScript gebaut, die ohne Server läuft; die Android-Fassung legt eine schlanke Java-Hülle darum. Der Titelbildschirm nennt als Leitsatz „Vollständige Gestaltungsfreiheit für deine Carrera Hybrid Bahn“. In älteren Dateien des Repositorys heißt das Projekt noch „CH Control“.
 
 == Auf einen Blick ==
 {| class="wikitable"
 ! Merkmal !! Wert
 |-
-| Autor || Luuke (GitHub: Luuke42); weitere Beiträge unter anderem von Playdater1974 (Bambi007)
+| Autor || Luuke (GitHub: Luuke42); weitere Beiträge unter anderem von Playdater1974 (Bambi007) und Gnen54
 |-
-| Lizenz || AGPL-3.0-or-later; mitgelieferte Tonaufnahmen und Druckmuster haben eigene Bedingungen (siehe <code>audio/CREDITS.md</code>)
+| Lizenz || AGPL-3.0-or-later; mitgelieferte Fahrzeugmodelle, Strecken, Tonaufnahmen, Druckmuster und Wiki-Texte haben eigene Bedingungen (siehe <code>img/autos/*/LIZENZ.txt</code>, <code>img/strecken/LIZENZ.txt</code>, <code>audio/CREDITS.md</code>)
 |-
-| Aktuelle Version || 1.5.107 vom 17.11.2026 (Schema 1.&lt;Woche&gt;.&lt;Push&gt;)
+| Aktuelle Version || 2.0.44 vom 26.12.2026 (Schema 2.&lt;Woche&gt;.&lt;Push&gt; seit 2.0, davor 1.&lt;Woche&gt;.&lt;Push&gt;)
 |-
-| Plattformen || Browser mit Web Bluetooth (Chrome, Edge) am PC und unter Android; Android-App (APK, ab Android 7); auf iPhone/iPad nur Streckenbau und Doku
+| Plattformen || Browser mit Web Bluetooth & WebGL 2 (Chrome, Edge) am PC und unter Android; WebXR-VR direkt im Browser (Meta Quest 3 / 3S, PCVR); Android-App (APK unter 100 MB mit OTA-Updates, ab Android 7); im Modus Virtuell auf jedem WebGL-fähigen Gerät auch ohne Bluetooth spielbar
 |-
 | Sprachen der Oberfläche || Deutsch (Quelle), Englisch, Spanisch
 |-
-| Programmiersprachen || JavaScript, HTML, CSS; Java (Android-Hülle); Python (Bau, Werkzeuge, Mehrspieler-Host); Google Apps Script (Bestenliste, Studie); siehe [[Aufbau von OmegaSim]]
+| Programmiersprachen || JavaScript, GLSL ES 3.00 / 1.00 (WebGL 2 / WebGL 1), HTML, CSS; Java (Android-Hülle); Python (Bau, Blender-/Asset-Werkzeuge, Mehrspieler-Host); Cloudflare Workers / Durable Objects & Google Apps Script (Internet-Mehrspieler, Bestenliste, Studie); siehe [[Aufbau von OmegaSim]]
 |-
-| Umfang || 56 JavaScript-Dateien und 2 HTML-Teile in <code>src/</code>, rund 100&nbsp;000 Zeilen JavaScript; ausgeliefert als <code>index.html</code> mit rund 7,7 MB
+| Umfang || 117 JavaScript-Dateien und 2 HTML-Teile in <code>src/</code>, rund 190&nbsp;000 Zeilen JavaScript; kompakte Android-APK unter 100 MB dank k16-Kompression für 3D-Modelle und Cockpits
 |-
 | Android-Kennung || <code>de.lroeseler.omegasim</code>, Capacitor 8.5.2
 |-
-| Selbsttest || 667 Prüfungen in <code>src/95-selftest.js</code>
+| Selbsttest || 1066 Prüfungen in <code>src/95-selftest.js</code>
 |-
-| Hauptmenü || FAHREN · Challenges · WLAN Mehrspieler · Optionen · (Entwickler)
+| Hauptmenü || FAHREN (Modus Echt / Virtuell) · Challenges · Mehrspieler (Internet, WLAN, Ein Gerät) · Optionen · (Entwickler)
 |-
 | Status || stabil; einzelne Funktionen als WIP oder experimentell gekennzeichnet
 |}
@@ -68,20 +68,29 @@ Der Browser stellt jeder Seite einen kleinen Schlüssel-Wert-Speicher bereit, ''
 === Wie der Quelltext entstanden ist ===
 Viele Kommentare im Code beginnen mit „BESTELLT:“ oder „GEMELDET:“ und zitieren den Wunsch oder Fehlerbericht wörtlich, auf den die Stelle zurückgeht; Messungen stehen mit Zahlen daneben. Wie diese Arbeitsweise mit KI-Werkzeugen funktioniert, beschreibt [[Vibe-Coding]]; Hinweise für KI-gestützte Beiträge stehen in [[Anleitung für KIs]].
 
+=== Spielmodi ===
+OmegaSim vereint fünf nahtlos verzahnte Spielbereiche in derselben Oberfläche:
+* '''Modus Echt''' – Steuerung physischer Carrera-HYBRID-Autos per Bluetooth auf Original-Bahnteilen (<code>0x20</code>, inkl. physischer Carrera Hybrid Boxengasse <code>0x0E</code>/<code>0x0F</code>) oder frei auf dem Boden bzw. mit Ausdruck-Strecke (<code>0x80</code>), wahlweise mit ACC-/Pirelli-DHE-Physik (''LibreCorsa'') und echten NPC-Gegnern.
+* '''Modus Virtuell (3D)''' – 3D-Rennsimulation auf Basis von '''WebGL 2''' (GLSL ES 3.00, <code>RGBA16F</code>-HDR-Framebuffer, Hardware-MSAA, Hardware-Shadow-Maps, automatischer WebGL-1-Fallback) mit über 55 Fahrzeugen, 2-Spieler-Splitscreen, kategorisierter Auto- und Streckenwahl (Carrera Hybrid inkl. aktueller Multiplayer-Strecke, Rollrennstrecken 1:50 und echte 1:1-Strecken wie Nürburgring Nordschleife, Hockenheimring, Zolder, Sachsenring und Racepark Meppen).
+* '''VR / WebXR''' – direkt im Browser der '''Meta Quest 3 / 3S''' oder mit PCVR-Headset (90 Hz, <code>OVR_multiview2</code>-Single-Pass-Stereo) in voll modellierten 6-DOF-3D-Cockpits mit geformten Live-Rückspiegeln und 3D-Bordinstrumenten.
+* '''Infinite Rallye''' – prozedural generierte Endlos-Wertungsprüfungen mit sechs Fahrbahnbelägen (Asphalt, Schotter, Erde, Schnee, 5 % Eis, Matsch), Beifahrer-Gebetbuch und 18 eigenen Rallye-Klassikern samt 3D-Scheinwerfern und Bremslichtern.
+* '''Modellflugplatz''' – freies Gelände mit Asphaltpiste 09/27, Helipad, Vereinsheim, Bäumen, geparkten Speed-Dreams-Autos, RC-Flugzeugen, Helikoptern, FPV-Renndrohne und der selbststabilisierenden faltbaren Kameradrohne '''Sigma''' (Mode-2-Steuerung).
+
 == Bedienung ==
 === Im Browser ===
-# OmegaSim in Chrome oder Edge öffnen (Link auf der [[Hauptseite]]) oder <code>index.html</code> von der Festplatte starten.
-# Auf dem Titelbildschirm '''Starten''' wählen; '''Tutorial''' führt durch die ersten Schritte, '''Steuerung''' zeigt die Tastenbelegung.
-# '''FAHREN → Autos''': Auto verbinden (für jedes Auto ein Klick im Auswahlfenster des Browsers).
-# '''FAHREN → Strecke''': Leseart wählen (Auf der Bahn / Ausdruck), Strecke scannen oder im Editor bauen (siehe [[Strecke]], [[Strecken- und Raum-Editor]]).
-# '''FAHREN → Rennoptionen''': Renntyp wählen (siehe [[Rennarten]]), dann '''Rennen starten'''.
-# Gefahren wird im '''Cockpit''' mit Drehzahl, Gang, Rundenzeiten und Zustand des Autos.
+# OmegaSim in Chrome oder Edge öffnen (Link auf der [[Hauptseite]]) oder <code>index.html</code> von der Festplatte starten; für VR auf der Meta Quest 3 / 3S die HTTPS-Adresse im Quest Browser öffnen.
+# Auf dem Titelbildschirm '''Starten''' wählen; die Kachel '''Tutorial''' auf '''FAHREN''' führt durch die ersten Schritte (echt oder virtuell), '''Steuerung''' zeigt die Tastenbelegung.
+# Auf '''FAHREN''' oben zwischen '''Echt''' und '''Virtuell''' umschalten:
+#* '''Echt''': unter '''Autos''' Bluetooth-Auto verbinden, unter '''Strecke''' Leseart wählen (Auf der Bahn / Ausdruck), Strecke scannen oder im Editor bauen (siehe [[Strecke]], [[Strecken- und Raum-Editor]]).
+#* '''Virtuell''': im kategorisierten Auto- und Strecken-Popup Fahrzeug, Lackierung und Strecke (z.&nbsp;B. gebaute Bahn, aktuelle Multiplayer-Strecke, Nordschleife, Infinite Rallye oder Modellflugplatz) wählen – ganz ohne gekoppeltes Auto.
+# '''FAHREN → Rennoptionen''': Renntyp wählen (siehe [[Rennarten]]), dann '''Rennen starten''' (oder in VR auf '''VR starten''' tippen).
+# Gefahren wird im '''Cockpit''' bzw. in der 3D-/VR-Ansicht mit Drehzahl, Gang, Rundenzeiten und Fahrzeugzustand.
 # Optional: Über das Symbol in der Adresszeile oder den Knopf '''Als App installieren''' als PWA installieren; dann startet OmegaSim auch ohne Netz.
 
-=== In der Android-App ===
-# Die APK von der Titelseite der Browserfassung herunterladen und installieren („Unbekannte Quellen“ für den Browser erlauben).
-# Die App fragt beim Start nach Updates (Optionen → App & Updates); eine neue APK ist nur nötig, wenn die App das meldet.
-# Autos verbinden wie im Browser; bekannte Autos verbindet die App beim Start selbst.
+=== In der Android-App (APK & OTA-Updates) ===
+# Die kompakte APK (unter 100 MB) von der Titelseite der Browserfassung oder den GitHub-Releases herunterladen und einmalig installieren („Unbekannte Quellen“ für den Browser erlauben).
+# Danach aktualisiert sich die App über '''OmegaUpdate''' drahtlos selbst (OTA via <code>app-update.json</code>, einstellbar unter '''Optionen → App & Updates'''): Geänderte Dateien werden per SHA-256-Differenz nachgeladen, unveränderte lokal kopiert, und ein 25-s-Wachhund rollt fehlerhafte Stände automatisch zurück. Eine neue APK ist nur nötig, wenn sich die native Android-Schicht (<code>APK_STUFE</code>) ändert.
+# Autos verbinden wie im Browser; bekannte Autos verbindet die App beim Start automatisch über '''OmegaBle'''.
 # Daten liegen zusätzlich in einer Sicherungsdatei in ''Dokumente/OmegaSim''.
 
 === Navigation ===
@@ -90,15 +99,15 @@ Mit dem Gamepad wechseln L1/R1 die Reiter, das Steuerkreuz wählt, Kreuz bestät
 {| class="wikitable"
 ! Reiter !! Inhalt
 |-
-| '''FAHREN''' || Kacheln '''Autos''' (Garage), '''Strecke''' (Leseart, Scan, Editor, Laden, Raum, Druckvorlagen), '''Rennoptionen''', '''Meisterschaft''', '''Rennen starten'''
+| '''FAHREN''' || Umschalter '''Echt / Virtuell''', Kacheln '''Autos''' (Garage bzw. kategorisierte Fahrzeug- & Lackierungswahl), '''Strecke''' (Leseart, Scan, Editor, kategorisierte Streckenwahl inkl. Multiplayer-Tagesstrecke, Raum, Druckvorlagen), '''Rennoptionen''', '''Meisterschaft''', '''Tutorial''', '''Rennen starten'''
 |-
 | '''Challenges''' || feste Strecken und Wochenstrecken mit Online-Bestenliste (siehe [[Challenges]])
 |-
-| '''WLAN Mehrspieler''' || gemeinsame Rennen mehrerer Geräte, Host am PC oder in der Android-App (siehe [[Mehrspieler]])
+| '''Mehrspieler''' || '''Internet-Mehrspieler''' (EU-WebSocket-Server & WebRTC/PeerJS, 5-stellige Raumcodes, offizielle Tagesräume <code>DAY24</code>/<code>DAYGT</code>, Echt + Virtuell gemischt), '''WLAN-Mehrspieler''' (Host am PC oder in der Android-App) und '''Ein Gerät''' (siehe [[Mehrspieler]])
 |-
-| '''Optionen''' || Allgemein, Fahrgefühl, Renneinstellungen, Ton, Ansagen, Vibration, NPCs, Safety Car, Controller, System, Daten sichern, Mehrspieler, Statistiken, Telemetrie (WIP), OmegaLab (WIP), Tutorials, Info-Seiten mit Patchnotes
+| '''Optionen''' || Allgemein, Fahrgefühl, Virtuell & Darstellung, Renneinstellungen, Ton (inkl. Motorwerkstatt & Datenblatt-Generator), Ansagen, Vibration, NPCs (inkl. Boxenstopp & Strategien), Safety Car, Controller, System, App & Updates, Daten sichern, Mehrspieler, Statistiken, Telemetrie, OmegaLab, Tutorials, Info-Seiten mit Patchnotes
 |-
-| '''Entwickler''' || nur mit Optionen → System → Entwicklertools zeigen: Doku, Programmierschule, BLE-Werkbank, Selbsttest, Code-Sonde, Zahlensysteme, Aufnahme-Modus
+| '''Entwickler''' || nur mit Optionen → System → Entwicklertools zeigen: Doku, Programmierschule, BLE-Werkbank, Selbsttest (1066 Prüfungen), Code-Sonde, Zahlensysteme, Aufnahme-Modus
 |}
 
 == Einstellungen ==
@@ -141,7 +150,7 @@ Hier stehen nur die Einstellungen, die OmegaSim als Ganzes betreffen; die übrig
 |-
 | <code>30-input.js</code> || Eingabe: wer darf steuern (Tastatur, Gamepad, Touch, Neigung), Tempo-Skalen, Mitschrift.
 |-
-| <code>40-physics.js</code> || Die Fahrphysik als Klasse: Gänge, Reifen, Reibkreis, Gewichtsverlagerung, Einspurmodell (siehe [[Fahrverhalten]]).
+| <code>40-physics.js</code> || Die Fahrphysik für echte Autos: Gänge, Reifen, Reibkreis, Gewichtsverlagerung, Einspurmodell sowie das ACC-/Pirelli-DHE-Upgrade ''LibreCorsa'' (<code>libreCorsaStep()</code>, 14-Hz-ABS, 23-Hz-TC; siehe [[Fahrverhalten]]).
 |-
 | <code>49-spieler.js</code> || Spielerplätze 2 und 3 für Mehrspieler an einem Gerät.
 |-
@@ -149,19 +158,33 @@ Hier stehen nur die Einstellungen, die OmegaSim als Ganzes betreffen; die übrig
 |-
 | <code>50b-menu-nav.js</code> || Menüführung mit Steuerkreuz und Pfeiltasten im Cockpit und in den Optionen.
 |-
-| <code>51-konsole.js</code> || Menü im Konsolenstil mit Kacheln, Titelbildschirm und PS5-Tastenlogik.
+| <code>51-konsole.js</code> || Menü im Konsolenstil mit Kacheln, Moduswahl Echt/Virtuell, Titelbildschirm und PS5-Tastenlogik.
 |-
-| <code>51b-tutorial.js</code> || Geführte Einführung vom Titelbildschirm aus.
+| <code>51b-tutorial.js</code> || Geführte [[Einführung]] auf der Bahn und im Modus Virtuell.
 |-
 | <code>59-lade.js</code> || Ladeanimation: ein sich drehendes Streckenteil.
 |-
-| <code>60-track.js</code> || Strecke: Modell, Geometrie, Codes, Editor, Ideallinie, Scan (siehe [[Strecke]]).
+| <code>60-track.js</code> || Strecke: Modell, Geometrie, Codes (inkl. Carrera Hybrid Boxengasse <code>0x0E</code>/<code>0x0F</code>), Editor, Ideallinie, Scan (siehe [[Strecke]]).
+|-
+| <code>60a-webgl2.js</code> || WebGL-2-Renderer-Upgrade: GLSL ES 3.00, Uniform Buffer Objects, VAO-Cache, Hardware-Shadow-Maps, <code>RGBA16F</code>-HDR-Framebuffer und Hardware-MSAA mit WebGL-1-Fallback.
 |-
 | <code>60b-raum.js</code> || Raumdesigner und Platzierung der Strecke im Raum (siehe [[Strecken- und Raum-Editor]]).
 |-
 | <code>60c-streckenbild.js</code> || Export der Strecke als PNG-Bild.
 |-
-| <code>60d-virtuell.js</code> || [[Virtuelles Fahren]]: ein Auto ohne Bluetooth in 3D auf der Editor-Strecke.
+| <code>60d-virtuell.js</code> || [[Virtuelles Fahren]]: 3D-Szene, über 55 Fahrzeuge, 6-DOF-Cockpits mit Live-Rückspiegeln, Modellflugplatz, Drohne Sigma, Splitscreen.
+|-
+| <code>60d2-wahl-popup.js</code> || Kategorisierte Kachel-Popups für Fahrzeug-/Lackierungswahl und Streckenwahl (inkl. aktueller Multiplayer-Strecke <code>mp_tag</code>).
+|-
+| <code>60d3-echt-strecke.js</code> || Echte 1:1-Rennstrecken aus OSM- und EU-DEM-Höhendaten (Nürburgring Nordschleife, Hockenheimring, Zolder, Sachsenring, Meppen).
+|-
+| <code>60d4-rallye.js</code> || ''Infinite Rallye'': prozedurale Wertungsprüfungen, 6 Beläge, Wetter, Beifahrer-Ansagen und 18 Rallye-Autos.
+|-
+| <code>60d5-librecorsa.js</code> || Virtuelles 500-Hz-4-Rad-SI-Physikmodell ''LibreCorsa'' mit eigenen Fahrzeugprofilen für das gesamte Rundstreckenfeld.
+|-
+| <code>60e-ar.js</code>, <code>60e2-vr.js</code>, <code>60f-ar-marker.js</code> || AR-Ansicht, '''VR / WebXR''' (90 Hz, <code>OVR_multiview2</code>, Meta Quest 3/3S) und Marker-AR.
+|-
+| <code>60p-spiegelbild.js</code> || Mehrstufige Reflexionspyramide, 3×3-TAA und Nässe-Spiegelungen (SSR).
 |-
 | <code>61-simlinie.js</code> || SIMULATOR-Ideallinie: Suche über Linien und Tempopläne mit derselben Physik.
 |-
@@ -179,15 +202,19 @@ Hier stehen nur die Einstellungen, die OmegaSim als Ganzes betreffen; die übrig
 |-
 | <code>74-zufallsevents.js</code> || [[Zufallsevents]]: Plan und Zeitsteuerung der zufälligen Rennereignisse (experimentell).
 |-
-| <code>80-sound.js</code> || Der Ton: Motorklang aus Aufnahmen, Effekte, Reifenquietschen.
+| <code>80-sound.js</code> || Der Ton: Sample-Motorklang, Effekte, Reifenquietschen, Umgebungs- und Schaltklänge.
 |-
-| <code>80b-dualsense.js</code> || Trigger-Effekt des DualSense-Controllers bei ABS (WIP, WebHID).
+| <code>80b-dualsense.js</code> || Trigger-Effekt des DualSense-Controllers bei ABS (WebHID & nativ in der App).
 |-
 | <code>80c-rennstand.js</code> || Ansagen zum Rennstand aus vorproduzierten Sprachclips (siehe [[Rennarten#Rennstand-Ansage]]).
 |-
 | <code>80d-rennintro.js</code> || Rennintro vor der Startampel (siehe [[Rennarten#Rennintro]]).
 |-
-| <code>90-ghosts.js</code> || Garage und Verbindungen, NPCs, Ortung auf der Strecke, Gamepad-Belegung (siehe [[NPC-Fahrverhalten]], [[Safety Car und Reinigungswagen]]).
+| <code>80f-motor-synth.js</code>, <code>80f1-auspuff-ir.js</code>, <code>80f2-motorenkatalog.js</code> || [[Motorsound]]: Live-Gaswechsel-Synthese im <code>AudioWorklet</code>, Auspuff-Faltungshall und Datenblatt-Motorenkatalog für über 55 Motoren.
+|-
+| <code>80h-rc-sound.js</code> || Physikalisches 48-kHz-RC-<code>AudioWorklet</code> mit 7 Modi für Propellermaschinen, EDF-Jet, Helikopter, FPV- und Sigma-Drohne.
+|-
+| <code>90-ghosts.js</code>, <code>90a-npc-verbrauch.js</code> || Garage und Verbindungen, NPCs, Tank-/Reifenverbrauch, 4 Boxenstrategien und tankabhängige Standzeit (siehe [[NPC-Fahrverhalten]], [[Safety Car und Reinigungswagen]]).
 |-
 | <code>90b-sim.js</code> || „Rennen simulieren“: ein Rennen ohne Autos im Modell.
 |-
@@ -203,9 +230,9 @@ Hier stehen nur die Einstellungen, die OmegaSim als Ganzes betreffen; die übrig
 |-
 | <code>93-testbench.js</code> || Messstände für Selbsttest und Konsole (<code>OMEGA_TEST</code>).
 |-
-| <code>94-engine-workshop.js</code> || Motorwerkstatt: elf Größen des Motormodells zum Drehen.
+| <code>94-engine-workshop.js</code>, <code>94a-motorblatt.js</code> || Motorwerkstatt und Generator „Motor aus Datenblatt“ (siehe [[Motorsound]]).
 |-
-| <code>95-selftest.js</code> || Der Selbsttest mit 600 Prüfungen.
+| <code>95-selftest.js</code> || Der Selbsttest mit 1066 Prüfungen.
 |-
 | <code>96-home.js</code> || Gezählte Angaben für die Info-Seite (Zahl der Einstellungen).
 |-
@@ -214,6 +241,8 @@ Hier stehen nur die Einstellungen, die OmegaSim als Ganzes betreffen; die übrig
 | <code>97b-app.js</code> || Nur in der App: Selbstaktualisierung (OmegaUpdate) und Host ohne PC (OmegaHost).
 |-
 | <code>97b-fahrstil.js</code> || Fahrstil-Kennwerte der letzten Sitzung (WIP).
+|-
+| <code>97c-internet.js</code> || [[Mehrspieler#Internet-Mehrspieler|Internet-Mehrspieler]]: EU-WebSocket-Relay, WebRTC/PeerJS-Datenkanäle, Tagesräume (<code>DAY24</code>/<code>DAYGT</code>) und gemischte Echt-/Virtuell-Rennen.
 |-
 | <code>98-presets.js</code> || Voreinstellungen (Presets) der Abstimmung.
 |-
@@ -388,7 +417,7 @@ Die '''Statistikbereinigung''' (Optionen → Statistiken → „Statistiken bere
 Der Preis dieser Bauform: Zwei gleiche deutsche Sätze bekommen immer dieselbe Übersetzung; kurze mehrdeutige Wörter stehen deshalb nur mit Zusammenhang im Wörterbuch. Der Vorteil: Am Markup muss nichts ausgezeichnet werden, bei rund 1460 Textstellen.
 
 === Selbsttest ===
-'''Entwickler → Selbsttest → Selbsttest starten''' führt alle mit <code>stAdd(name, fn)</code> angemeldeten Prüfungen der Reihe nach aus (Fassung 1.5.107: 667). Drei Grundsätze stehen im Kopf der Datei<ref>Kopfkommentar, <code>src/95-selftest.js</code>.</ref>:
+'''Entwickler → Selbsttest → Selbsttest starten''' führt alle mit <code>stAdd(name, fn)</code> angemeldeten Prüfungen der Reihe nach aus (Fassung 2.0.44: 1066). Drei Grundsätze stehen im Kopf der Datei<ref>Kopfkommentar, <code>src/95-selftest.js</code>.</ref>:
 # Jede Zeile nennt ihr '''Maß''', nicht nur „grün“ oder „rot“, damit man sieht, wie knapp es war.
 # „nicht prüfbar“ ist ein eigenes Ergebnis und kein Fehler (etwa Tonschleifen über <code>file://</code>).
 # Die Prüfungen benutzen dieselben Funktionen wie die App, keine nachgebauten.
@@ -423,7 +452,12 @@ Zwischen zwei Prüfungen gibt der Test dem Browser über einen <code>MessageChan
 | 1.2 (ab 26.10.2026) || sauberes Trennen von Bluetooth-Verbindungen (1.2.3), Renntypen je Leseart und Fahrgefühl je Spieler (1.2.4), schnellerer Streckenscan (1.2.5), Karten-Autos als Silhouetten (1.2.9)
 |-
 | 1.3 (ab 02.11.2026) || Streckeneditor-Optionen und echte Teilebilder, Online-Streckenzeiten, Gran Accelerato/Hybrismo/Assetto Carrera, ACC-Cockpit und ACC-HUD, [[Zufallsevents]] (experimentell), Sektoren über den Editor
+|-
 | 1.5 (ab 16.11.2026) || Fahrgefühl LibreCorsa ersetzt Gran Hybrismo und Assetto Carrera (entfernt); Onboard-Kamera, KI-Persönlichkeit, Showroom, Karriere, Zwei Laptops, DualSense-Trigger in der App
+|-
+| 1.7–1.9 (Dez. 2026) || Ausbau des virtuellen Modus mit neuen Strecken, Rollrennstrecken, 2-Spieler-Splitscreen, NPC-Verbrauch & Boxenstrategien, Internet-Mehrspieler (EU-Relay & WebRTC) und echten 1:1-Rennstrecken
+|-
+| 2.0 (ab 21.12.2026) || '''OmegaSim 2.0''' (bis '''2.0.44'''): WebGL 2 mit HDR & Hardware-MSAA, VR / WebXR (Meta Quest 3/3S) mit 6-DOF-AAA-Cockpits & Live-Rückspiegeln, 500-Hz-4-Rad-Modell LibreCorsa (virtuell) + ACC/Pirelli-DHE-Upgrade (echt), Live-Gaswechsel-Motorsynthese, Infinite Rallye (18 Rallye-Autos), Modellflugplatz & Kameradrohne Sigma, physische Carrera Hybrid Boxengasse (<code>0x0E</code>/<code>0x0F</code>), kategorisierte Auto-/Streckenwahl inkl. aktueller Multiplayer-Strecke und neue GT3/LMH-Fahrzeuge (Ferrari 499P LMH, Mercedes-AMG GT3 Evo 2020, Corvette C8.R GT3 TF Sport)
 |}
 
 == Beispiele ==
@@ -471,7 +505,12 @@ Ein Rennen mit Spieler 1 und vier NPCs: Spieler 1 sendet alle 45 ms, also 22,2 P
 | 1.2 || Studie heißt OmegaLab; Bluetooth sauber trennen; Renntypen je Leseart
 |-
 | 1.3 || Zufallsevents (experimentell); Online-Streckenzeiten; ACC-Cockpit; Sektoren; neue Fahrgefühle Gran Hybrismo und Assetto Carrera
-| 1.5 || Fahrgefühl LibreCorsa ersetzt Gran Hybrismo und Assetto Carrera; Onboard-Kamera, KI-Persönlichkeit, Showroom, Karriere, Zwei Laptops, DualSense-Trigger über USB in der App; Virtuelles Fahren auf Stand 1.5.107
+|-
+| 1.5 || Fahrgefühl LibreCorsa ersetzt Gran Hybrismo und Assetto Carrera; Onboard-Kamera, KI-Persönlichkeit, Showroom, Karriere, Zwei Laptops, DualSense-Trigger über USB in der App
+|-
+| 1.7–1.9 || Internet-Mehrspieler mit Tagesräumen (<code>DAY24</code>/<code>DAYGT</code>), echte 1:1-Strecken (u.&nbsp;a. Nordschleife), NPC-Tank-/Reifenstrategien, kompakte APK unter 100 MB
+|-
+| 2.0 (bis 2.0.44) || WebGL 2 + HDR + MSAA, VR / WebXR (Meta Quest 3/3S), 6-DOF-3D-Cockpits mit Live-Rückspiegeln & Bordinstrumenten, LibreCorsa 500 Hz (virtuell) & Pirelli-DHE-Upgrade (echt), Live-Motorsound aus dem Gaswechsel, Infinite Rallye, Modellflugplatz & Drohne Sigma, Carrera Hybrid Boxengasse (<code>0x0E</code>/<code>0x0F</code>), kategorisierte Fahrzeug- und Strecken-Popups inkl. aktueller Multiplayer-Strecke
 |}
 
 == Einzelnachweise ==

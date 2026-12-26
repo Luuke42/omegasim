@@ -2310,6 +2310,9 @@
     "BMW M4 GT3 (WIP)": "BMW M4 GT3 (WIP)",
     "Ferrari 296 GT3 (MattDoesBlender, WIP)": "Ferrari 296 GT3 (MattDoesBlender, WIP)",
     "Chevrolet Corvette C6.R (WIP)": "Chevrolet Corvette C6.R (WIP)",
+    "Ferrari 499P LMH (vecarz, WIP)": "Ferrari 499P LMH (vecarz, WIP)",
+    "Mercedes-AMG GT3 Evo 2020 (vecarz, WIP)": "Mercedes-AMG GT3 Evo 2020 (vecarz, WIP)",
+    "Chevrolet Corvette C8.R GT3 TF Sport (vecarz, WIP)": "Chevrolet Corvette C8.R GT3 TF Sport (vecarz, WIP)",
     "RC Sport-Jet (EDF)": "RC Sport Jet (EDF)",
     "RC 3D-Kunstflugzeug": "RC 3D Aerobatic Plane",
     "Pacenotes": "Pacenotes",
@@ -5912,6 +5915,13 @@
     "Alle Ausdauer (Hart, 1-Stopp)": "All Endurance (Hard, 1-stop)",
     "Alle Spritsparer (knapp tanken)": "All Fuel-saver (tight refuel)",
     "Aus (einheitlich, feste Standzeit)": "Off (uniform, fixed stand time)",
+    // v2.0.44: Kategorisierte Streckenauswahl im virtuellen Fahren inkl. aktueller Multiplayer-Strecke
+    "Carrera Hybrid": "Carrera Hybrid",
+    "Rollrennstrecken": "Roll-out tracks",
+    "Echte Strecken": "Real circuits",
+    "Sonstige": "Other",
+    "Multiplayer": "Multiplayer",
+    "Aktuelle Multiplayer-Strecke": "Current multiplayer track",
   };
 
   // Spanisches Woerterbuch. Gleiche Schluessel (der deutsche Text) wie I18N_EN, aber nur die
@@ -7134,6 +7144,9 @@
     "BMW M4 GT3 (WIP)": "BMW M4 GT3 (WIP)",
     "Ferrari 296 GT3 (MattDoesBlender, WIP)": "Ferrari 296 GT3 (MattDoesBlender, WIP)",
     "Chevrolet Corvette C6.R (WIP)": "Chevrolet Corvette C6.R (WIP)",
+    "Ferrari 499P LMH (vecarz, WIP)": "Ferrari 499P LMH (vecarz, WIP)",
+    "Mercedes-AMG GT3 Evo 2020 (vecarz, WIP)": "Mercedes-AMG GT3 Evo 2020 (vecarz, WIP)",
+    "Chevrolet Corvette C8.R GT3 TF Sport (vecarz, WIP)": "Chevrolet Corvette C8.R GT3 TF Sport (vecarz, WIP)",
     "RC Sport-Jet (EDF)": "Jet deportivo RC (EDF)",
     "RC 3D-Kunstflugzeug": "Avión acrobático 3D RC",
     "Pacenotes": "Notas de ruta",
@@ -8930,6 +8943,13 @@
     "Alle Ausdauer (Hart, 1-Stopp)": "Todos resistencia (Duro, 1 parada)",
     "Alle Spritsparer (knapp tanken)": "Todos ahorro (repostaje justo)",
     "Aus (einheitlich, feste Standzeit)": "Desactivado (uniforme, tiempo fijo)",
+    // v2.0.44: Kategorisierte Streckenauswahl im virtuellen Fahren inkl. aktueller Multiplayer-Strecke
+    "Carrera Hybrid": "Carrera Hybrid",
+    "Rollrennstrecken": "Pistas enrollables",
+    "Echte Strecken": "Circuitos reales",
+    "Sonstige": "Otros",
+    "Multiplayer": "Multijugador",
+    "Aktuelle Multiplayer-Strecke": "Pista multijugador actual",
   };
 
   // ============================================================================

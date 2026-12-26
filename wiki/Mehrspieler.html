@@ -16,51 +16,79 @@
 <p><b>OmegaSim Wiki</b> &ndash; die Idee dazu stammt von <b>Gnen54</b>. Hier stehen die offenen Artikel von Nutzer <b>Luuke42</b> unter der Lizenz <b>CC BY-SA 4.0</b>.</p>
 </div>
 <h1 class="wiki-title">Mehrspieler</h1>
-<div class="mw-content-ltr mw-parser-output" lang="de" dir="ltr"><p>﻿</p><div class="omegasim-stand" style="border:1px solid #a2a9b1; border-left:4px solid #36c; background-color:var(--background-color-neutral-subtle, #f8f9fa); color:inherit; padding:6px 12px; margin:0 0 1em 0; font-size:90%; line-height:1.5;">
-<p><b>Stand dieses Artikels:</b> OmegaSim <b>1.4.80</b> vom 15.11.2026 · Firmware des Autos: nicht bekannt (OmegaSim liest die Firmware-Version nicht aus)<br />
-<small>Dieser Text wurde <b>mithilfe von KI erstellt</b> (Claude) und ist nicht in jedem Punkt von Menschen geprüft. Fehler bitte direkt verbessern oder auf der Diskussionsseite melden, siehe <a href="./Mitmachen.html" title="Mitmachen">Mitmachen</a>. Die öffentliche Fassung auf luuke42.github.io/omegasim kann älter sein als der hier beschriebene Stand.</small>
+<div class="mw-content-ltr mw-parser-output" lang="de" dir="ltr"><div class="omegasim-stand" style="border:1px solid #a2a9b1; border-left:4px solid #36c; background-color:var(--background-color-neutral-subtle, #f8f9fa); color:inherit; padding:6px 12px; margin:0 0 1em 0; font-size:90%; line-height:1.5;">
+<p><b>Stand dieses Artikels:</b> OmegaSim <b>2.0.44</b> vom 2026-12-26 · Firmware des Autos: nicht bekannt (OmegaSim liest die Firmware-Version nicht aus)<br />
+<small>Dieser Text wurde <b>mithilfe von KI erstellt</b> (Gemini) und ist nicht in jedem Punkt von Menschen geprüft. Fehler bitte direkt verbessern oder auf der Diskussionsseite melden, siehe <a href="./Mitmachen.html" title="Mitmachen">Mitmachen</a>. Die öffentliche Fassung auf luuke42.github.io/omegasim kann älter sein als der hier beschriebene Stand.</small>
 </p>
 </div>
-<figure class="mw-default-size" typeof="mw:File/Thumb"><a href="https://omegasim.miraheze.org/wiki/Datei:OmegaSim-Mehrspieler.png" class="mw-file-description"><img src="images/250px-OmegaSim-Mehrspieler.png" decoding="async" loading="lazy" width="250" height="168" class="mw-file-element" srcset="images/500px-OmegaSim-Mehrspieler.png 2x" data-file-width="1280" data-file-height="860" /></a><figcaption>Der Reiter WLAN Mehrspieler in OmegaSim</figcaption></figure>
-<p><b>Mehrspieler</b> bezeichnet in <a href="./OmegaSim.html" title="OmegaSim">OmegaSim</a> zwei getrennte Funktionen, mit denen mehrere Menschen gegeneinander fahren: den <b>Mehrspieler-Modus an einem Gerät</b>, bei dem bis zu drei Spieler mit je einem Controller und einem eigenen <a href="./Carrera_HYBRID.html" title="Carrera HYBRID">Carrera HYBRID</a>-Auto an einem Telefon oder PC fahren, und den <b>WLAN-Mehrspieler</b> (experimentell), bei dem mehrere Geräte mit je einem Auto über ein gemeinsames Netz eine Rangliste, einen gemeinsamen Start und gleiche Renneinstellungen teilen. Im ersten Fall rechnet ein Gerät alle Autos in einem gemeinsamen Sendetakt; im zweiten rechnet jedes Gerät nur sein eigenes Auto, und ein Host vermittelt über eine kleine HTTP-Schnittstelle. Beide lassen sich mit NPCs kombinieren (siehe <a href="./NPC-Fahrverhalten.html" title="NPC-Fahrverhalten">NPC-Fahrverhalten</a>).
-</p><p><br />
+<figure class="mw-default-size" typeof="mw:File/Thumb"><a href="https://omegasim.miraheze.org/wiki/Datei:OmegaSim-Mehrspieler.png" class="mw-file-description"><img src="images/250px-OmegaSim-Mehrspieler.png" decoding="async" loading="lazy" width="250" height="168" class="mw-file-element" srcset="images/500px-OmegaSim-Mehrspieler.png 2x" data-file-width="1280" data-file-height="860" /></a><figcaption>Der Reiter Mehrspieler in OmegaSim</figcaption></figure>
+<p><b>Mehrspieler</b> umfasst in <a href="./OmegaSim.html" title="OmegaSim">OmegaSim</a> drei Wege, mit denen mehrere Menschen gemeinsam trainieren und Rennen fahren: den <b>Internet-Mehrspieler</b> über einen DSGVO-konformen EU-WebSocket-Server sowie <b>WebRTC / PeerJS</b>-Datenkanäle (inklusive öffentlicher Tagesräume <code>DAY24</code>/<code>DAYGT</code> und gemischter Rennen aus <b>echten Bluetooth-Autos und virtuellen 3D-Fahrern</b>), den <b>Mehrspieler-Modus an einem Gerät</b> (bis zu drei echte <a href="./Carrera_HYBRID.html" title="Carrera HYBRID">Carrera HYBRID</a>-Autos im Cockpit bzw. zwei Spieler im 3D-Splitscreen) und den lokalen <b>WLAN-Mehrspieler</b> über die Android-App oder einen Python-Host am PC. Alle drei Modi lassen sich mit <a href="./NPC-Fahrverhalten.html" title="NPC-Fahrverhalten">NPCs</a> kombinieren; zudem kann die aktuelle Multiplayer-Strecke im Modus <a href="./Virtuelles_Fahren.html" title="Virtuelles Fahren">Virtuelles Fahren</a> direkt unter <i>Carrera Hybrid</i> ausgewählt werden, ohne die im Editor gebaute Bahn zu überschreiben.
 </p>
 <meta property="mw:PageProp/toc" />
-<div class="mw-heading mw-heading2"><h2 id="Neuerungen_seit_1.3.93">Neuerungen seit 1.3.93</h2></div>
-<p>Spieler 2 und 3 wählen ein eigenes Fahrgefühl; Funkpriorität beim Start; die Meisterschaft hat einen Leiter im WLAN-Mehrspieler.
-</p>
+<div class="mw-heading mw-heading2"><h2 id="Neuerungen_bis_v2.0.44">Neuerungen bis v2.0.44</h2></div>
+<ul><li><b>Internet-Mehrspieler (<code>src/97c-internet.js</code>):</b> 5-stellige Raumcodes und Server-Browser über den kostenlosen EU-Relay-Server (Cloudflare Workers / Durable Objects, 40 Hz virtuell / 22 Hz echt, ohne IP-Preisgabe im Relay-Modus) sowie sternförmige <b>WebRTC / PeerJS</b>-P2P-Datenkanäle mit Google-Apps-Script-Rückfall und automatischem 90-Minuten-Wiederbeitritt für Gäste.</li>
+<li><b>Offizielle Tagesstrecken (<code>DAY24</code> / <code>DAYGT</code>):</b> Dauerhaft geöffnete öffentliche Räume, deren Strecke täglich um Mitternacht (<code>Europe/Berlin</code>) über 13 kuratierte Carrera-Hybrid-Kurse mit Boxengasse wechselt.</li>
+<li><b>Gemischte Echt- + Virtuell-Rennen:</b> Echte Bluetooth-Autos und virtuelle 3D-Fahrer treten im selben Raum gegeneinander an (kollisionsfreie 3D-Geister mit Namensschildern); fährt der Host mit einem echten Auto (<code>imEchtHostPacejka</code>), werden virtuelle Gäste für Chancengleichheit <b>automatisch auf das kalibrierte Pacejka-Handling</b> (<code>3,4</code> / <code>2,8</code>) umgestellt.</li>
+<li><b>Direkte Streckenwahl im Virtuellen Fahren (<code>mp_tag</code>):</b> Im kategorisierten Strecken-Popup unter <i>Carrera Hybrid</i> lässt sich die aktuelle Multiplayer-Strecke (aktiver Raum oder heutige Tagesstrecke) direkt starten, ohne die eigene Editor-Bahn zu überschreiben.</li></ul>
 <div class="mw-heading mw-heading2"><h2 id="Auf_einen_Blick">Auf einen Blick</h2></div>
 <table class="wikitable">
 <tbody><tr>
 <th>Merkmal</th>
+<th>Internet-Mehrspieler</th>
 <th>An einem Gerät</th>
 <th>WLAN-Mehrspieler
 </th></tr>
 <tr>
 <td>Menüpfad</td>
-<td><b>Optionen → Mehrspieler</b>; Rollen in <b>FAHREN → Autos → Garage</b>; Belegung in <b>Optionen → Controller</b></td>
-<td>Reiter <b>WLAN Mehrspieler</b> mit den Seiten <b>Über Android-App</b> und <b>Über PC mit Python</b>
+<td>Reiter <b>Mehrspieler → Internet</b> (Raumcode, Server-Browser, Tagesräume <code>DAY24</code>/<code>DAYGT</code>)</td>
+<td><b>Optionen → Mehrspieler</b>; Rollen in <b>FAHREN → Autos → Garage</b>; 3D-Splitscreen im Modus <b>Virtuell</b></td>
+<td>Reiter <b>Mehrspieler → WLAN</b> (<b>Über Android-App</b> oder <b>Über PC mit Python</b>)
 </td></tr>
 <tr>
-<td>Wichtigste Schalter (Standard)</td>
-<td>Mehrspieler-Modus (aus; schaltet sich mit einer Rolle Spieler&#160;2/3 ein) · Fahrgefühl je Spieler („wie Spieler 1“)</td>
-<td>Host-Adresse, Mein Name · Renneinstellungen erzwingen (an)
+<td>Technik</td>
+<td>EU-WebSocket-Relay (40 Hz / 22 Hz) + <b>WebRTC / PeerJS</b> P2P-DataChannels + Apps-Script-Rückfall</td>
+<td>Ein gemeinsamer 45-ms-Sendetakt (bis 3 echte Autos) bzw. 2-Spieler-WebGL-2-Splitscreen</td>
+<td>Lokaler HTTP-Host (Port 8080, mDNS <code>_omegasim._tcp</code>, Cristian-Uhrenabgleich)
+</td></tr>
+<tr>
+<td>Echt + Virtuell</td>
+<td><b>Ja, gemischt im selben Raum</b> (automatischer Pacejka-Abgleich bei Echt-Host)</td>
+<td>Getrennt (bis 3 echte Autos oder 2 virtuelle Splitscreen-Spieler)</td>
+<td>Echte Autos je Gerät + Info-Screen (<code>/?info</code>)
 </td></tr>
 <tr>
 <td>Status</td>
-<td>stabil (seit dem 1.1-Abschnitt nicht mehr experimentell)</td>
-<td>experimentell
-</td></tr>
-<tr>
-<td>Seit Version</td>
-<td>zwei Spieler 0.6.44, drei Spieler 0.9.17, Übernehmen/Abbrechen beim Belegen 1.2.3, Fahrgefühl je Spieler 1.2.4</td>
-<td>gemeinsamer Start 0.8.42, Bereitschaftsschirm 0.8.126, Feinabgleich und „für alle beenden“ 0.9.32
+<td>stabil</td>
+<td>stabil</td>
+<td>experimentell (lokales Heimnetz ohne Internet)
 </td></tr>
 <tr>
 <td>Beteiligte Quelldateien</td>
-<td><code>src/49-spieler.js</code>, <code>src/20-protocol.js</code>, <code>src/90-ghosts.js</code> (Pads, Belegung, Rollen), <code>src/50-drive.js</code> (Cockpit), <code>src/98-presets.js</code></td>
-<td><code>src/97-sessions.js</code> (Client), <code>tools/omegasim_host.py</code> (PC-Host), <code>android-app/…/HostServer.java</code>, <code>OmegaHostPlugin.java</code>, <code>OmegaHostService.java</code> (Telefon-Host)
+<td><code>src/97c-internet.js</code>, <code>src/60d2-wahl-popup.js</code> (<code>mp_tag</code>), <code>src/60d-virtuell.js</code></td>
+<td><code>src/49-spieler.js</code>, <code>src/20-protocol.js</code>, <code>src/90-ghosts.js</code>, <code>src/50-drive.js</code>, <code>src/98-presets.js</code></td>
+<td><code>src/97-sessions.js</code>, <code>tools/omegasim_host.py</code>, <code>HostServer.java</code>, <code>OmegaHostPlugin.java</code>
 </td></tr></tbody></table>
+<div class="mw-heading mw-heading2"><h2 id="Internet-Mehrspieler">Internet-Mehrspieler</h2></div>
+<div class="mw-heading mw-heading3"><h3 id="Verbindungswege:_EU-WebSocket-Relay_und_WebRTC_/_PeerJS">Verbindungswege: EU-WebSocket-Relay und WebRTC / PeerJS</h3></div>
+<p>Der Internet-Mehrspieler (<code>src/97c-internet.js</code>) funktioniert im Browser, in der Android-App und in VR ohne Portfreigaben am Router:
+</p>
+<ul><li><b>EU-WebSocket-Server (Standard):</b> Ein kostenloser, DSGVO-konformer Relay-Server auf Cloudflare Workers / Durable Objects (<code>omegasim-mp.omegasim.workers.dev</code>) vermittelt Räume, Serverliste, Startampel und Live-Positionen mit <b>40&#160;Hz</b> im virtuellen Modus bzw. <b>22&#160;Hz</b> im Echt-Modus. Da der Verkehr über den Relay-Server läuft, sehen Mitspieler gegenseitig keine IP-Adressen.</li>
+<li><b>WebRTC / PeerJS (P2P-Datenkanäle):</b> Ergänzend oder alternativ baut der Raum-Host sternförmige <b>WebRTC-DataChannels</b> über PeerJS zu den Gästen auf (mit Google Apps Script als Signalisierungs-/Listen-Rückfall), um Telemetrie direkt von Browser zu Browser zu übertragen.</li>
+<li><b>5-stellige Raumcodes &amp; 90-Minuten-Rejoin:</b> Private wie öffentliche Räume erhalten einen kurzen 5-Zeichen-Code. Bricht bei einem Gast unterwegs kurz das Mobilfunk- oder WLAN-Signal ab, verbindet sich die App innerhalb von <b>90 Minuten</b> automatisch wieder in denselben Raum.</li></ul>
+<div class="mw-heading mw-heading3"><h3 id="Offizielle_Tagesstrecken_(DAY24_und_DAYGT)">Offizielle Tagesstrecken (DAY24 und DAYGT)</h3></div>
+<p>In der Raumliste stehen jederzeit zwei offizielle, dauerhaft offene Tagesräume bereit (<b><code>DAY24</code></b> und <b><code>DAYGT</code></b>). Ihre Strecke wechselt automatisch jede Nacht um 00:00 Uhr (<code>Europe/Berlin</code>) aus einem Pool von <b>13 kuratierten Carrera-Hybrid-Strecken mit Boxengasse</b> (<code>IM_TAGES_STRECKEN</code>):
+<i>Balkonia 50 Kilometers</i>, <i>Wellental</i>, <i>Windrad</i>, <i>Hufeisenring</i>, <i>Kehrenwald</i>, <i>Langer Haken</i>, <i>Kurvenwerk</i>, <i>Ostbucht</i>, <i>Uferweg</i>, <i>Zickzackhof</i>, <i>Gabelberg</i>, <i>Kiesbucht</i> und <i>Pfeilspitze</i>.
+</p>
+<div class="mw-heading mw-heading3"><h3 id="Gemischte_Rennen:_Echt_+_Virtuell_im_selben_Raum">Gemischte Rennen: Echt + Virtuell im selben Raum</h3></div>
+<p>OmegaSim erlaubt gemeinsame Online-Rennen zwischen Fahrern mit <b>physischer Carrera-Hybrid-Bahn</b> zu Hause und Fahrern im <b>3D-/VR-Modus Virtuell</b>:
+</p>
+<ul><li>Virtuelle Teilnehmer sehen alle Mitfahrer als kollisionsfreie 3D-Fahrzeuge samt Namensschildern auf derselben Strecke; echte Fahrer sehen Abstände, Sektoren, Positionspunkte und Live-Rangliste im Cockpit.</li>
+<li><b>Automatischer Pacejka-Abgleich (<code>imEchtHostPacejka</code>):</b> Eröffnet ein Host den Raum im Modus <b>Echt</b>, stellt OmegaSim hinzukommende virtuelle Mitfahrer automatisch auf das auf reale Carrera-Hybrid-Rundenzeiten kalibrierte Handling <b><a href="./Fahrverhalten.html#Pacejka-Modus" title="Fahrverhalten">Pacejka</a></b> (<code>VF_PACEJKA_TEMPO = 3,4</code>, <code>VF_PACEJKA_GRIFF = 2,8</code>) um. Dadurch fahren echte 1:50-Autos auf dem Teppich und virtuelle 3D-Autos auf die Zehntelsekunde vergleichbare Rundenzeiten.</li></ul>
+<div class="mw-heading mw-heading3"><h3 id="Direkte_Wahl_der_aktuellen_Multiplayer-Strecke_im_Virtuellen_Fahren">Direkte Wahl der aktuellen Multiplayer-Strecke im Virtuellen Fahren</h3></div>
+<p>Wer für das nächste Online-Rennen offline trainieren oder im Modus <a href="./Virtuelles_Fahren.html" title="Virtuelles Fahren">Virtuelles Fahren</a> schnell auf die Tagesstrecke wechseln möchte, findet im Strecken-Popup unter <b>Carrera Hybrid</b> neben <i>Gebaute Bahn</i> direkt die Kachel <b>Aktuelle Multiplayer-Strecke</b> (intern <code>mp_tag</code> in <code>src/60d2-wahl-popup.js</code>):
+</p>
+<ul><li>Ist man bereits in einem Internet-Mehrspieler-Raum verbunden, lädt die Kachel dessen Raumstrecke; andernfalls lädt sie automatisch die heutige offizielle Tagesstrecke aus <code>DAY24</code>/<code>DAYGT</code>.</li>
+<li>Die eigene im <a href="./Strecken-_und_Raum-Editor.html" title="Strecken- und Raum-Editor">Strecken- und Raum-Editor</a> aufgebaute Bahn (<code>currentTrackTiles</code>) wird dabei <b>nicht überschrieben</b>, sondern bleibt unangetastet erhalten.</li></ul>
 <div class="mw-heading mw-heading2"><h2 id="Grundlagen">Grundlagen</h2></div>
 <div class="mw-heading mw-heading3"><h3 id="Ein_Gerät,_mehrere_Autos"><span id="Ein_Ger.C3.A4t.2C_mehrere_Autos"></span>Ein Gerät, mehrere Autos</h3></div>
 <p>Ein Telefon kann sich per <a href="./Bluetooth_Low_Energy.html" title="Bluetooth Low Energy">Bluetooth Low Energy</a> mit mehreren Autos zugleich verbinden. Jedes Auto bekommt etwa alle 45&#160;ms ein Steuerpaket. Für mehrere Spieler an einem Gerät heißt das: Die App liest mehrere Gamepads, rechnet für jedes Auto ein eigenes Fahrzeugmodell und schickt alle Pakete im selben Takt. Gamepads meldet der Browser über die <i>Gamepad-Schnittstelle</i>; er gibt ein Pad aber erst nach dem ersten Tastendruck heraus.
@@ -546,6 +574,18 @@ lokal   = Host_Zeit − offset
 <tr>
 <td>1.3.92</td>
 <td><a href="./Zufallsevents.html" title="Zufallsevents">Zufallsevents</a> im WLAN: das startende Telefon würfelt den Plan, alle anderen folgen ab derselben Grünzeit.
+</td></tr>
+<tr>
+<td>1.7.24</td>
+<td>Virtueller 2-Spieler-Splitscreen an einem Gerät mit zwei verbundenen Gamepads.
+</td></tr>
+<tr>
+<td>1.8–2.0</td>
+<td><b>Internet-Mehrspieler</b> (<code>src/97c-internet.js</code>): EU-WebSocket-Relay (Cloudflare Workers / Durable Objects) + <b>WebRTC / PeerJS</b>-P2P-Datenkanäle, 5-stellige Raumcodes, Server-Browser, 90-Minuten-Auto-Rejoin und offizielle Tagesräume (<code>DAY24</code>/<code>DAYGT</code>) mit 13 rotierenden Strecken samt Boxengasse.
+</td></tr>
+<tr>
+<td>2.0.40–2.0.44</td>
+<td><b>Gemischte Echt- + Virtuell-Rennen</b> mit automatischem Pacejka-Abgleich (<code>imEchtHostPacejka</code>) bei Echt-Auto-Host sowie direkte Auswahl der <b>aktuellen Multiplayer-Strecke</b> (<code>mp_tag</code>) unter <i>Carrera Hybrid</i> im <a href="./Virtuelles_Fahren.html" title="Virtuelles Fahren">virtuellen Fahren</a>, ohne die gebaute Editor-Bahn zu überschreiben.
 </td></tr></tbody></table>
 <div class="mw-heading mw-heading2"><h2 id="Einzelnachweise">Einzelnachweise</h2></div>
 <div class="mw-references-wrap mw-references-columns"><ol class="references">
@@ -582,7 +622,9 @@ lokal   = Host_Zeit − offset
 <li><a href="./Aufbau_von_OmegaSim.html" title="Aufbau von OmegaSim">Aufbau von OmegaSim</a></li>
 <li><a href="./Glossar.html" title="Glossar">Glossar</a></li></ul>
 <div class="mw-heading mw-heading2"><h2 id="Quellen_im_Code">Quellen im Code</h2></div>
-<ul><li><code>src/49-spieler.js</code>: <code>SPIELER_MAX</code>, <code>zusatzPlatz()</code>, <code>zusatzPlatzNeu()</code>, <code>zusatzPlatzZwei()</code>, <code>zusatzAktiv()</code>, <code>spielerNrVon()</code>, <code>spielerPan()</code>, <code>zusatzMotorAbgleichen()</code>, <code>spielerGefuehlUeberlagern()</code>, <code>spielerPhysikAn()</code></li>
+<ul><li><code>src/97c-internet.js</code>: Internet-Mehrspieler (EU-WebSocket-Relay, WebRTC/PeerJS-DataChannels, <code>DAY24</code>/<code>DAYGT</code>, <code>IM_TAGES_STRECKEN</code>, <code>imEchtHostPacejka</code>)</li>
+<li><code>src/60d2-wahl-popup.js</code>: <code>mp_tag</code> (direkte Wahl der aktuellen Multiplayer-Strecke unter <i>Carrera Hybrid</i>)</li>
+<li><code>src/49-spieler.js</code>: <code>SPIELER_MAX</code>, <code>zusatzPlatz()</code>, <code>zusatzPlatzNeu()</code>, <code>zusatzPlatzZwei()</code>, <code>zusatzAktiv()</code>, <code>spielerNrVon()</code>, <code>spielerPan()</code>, <code>zusatzMotorAbgleichen()</code>, <code>spielerGefuehlUeberlagern()</code>, <code>spielerPhysikAn()</code></li>
 <li><code>src/20-protocol.js</code>: <code>spielerZweiSenden()</code>, <code>spielerSendenVon()</code></li>
 <li><code>src/90-ghosts.js</code>: <code>padsSortiert()</code>, <code>padsFuerSpieler()</code>, <code>padBelegungAbgleichen()</code>, <code>loadBindingsZusatz()</code>, <code>bindSitzungStarten()</code>, <code>bindSitzungEnde()</code>, <code>bindPadSitzung()</code>, <code>setCarRole()</code>, <code>garRollenFrei()</code></li>
 <li><code>src/50-drive.js</code>: <code>COCKPIT_SCREENS</code>, <code>cockpitMainMalen()</code>, <code>zweiSpielerAktiv()</code></li>

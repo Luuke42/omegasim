@@ -1,4 +1,4 @@
-﻿{{Stand|app=1.5.107|appdatum=2026-11-17}}
+{{Stand|app=2.0.44|appdatum=2026-12-26|ki=Gemini}}
 [[Datei:OmegaSim-Fahrgefuehl.png|mini|Die Einstellungsseite Fahrgefühl in OmegaSim]]
 Das '''Fahrgefühl''' ist in [[OmegaSim]] der fertige Satz von Reglerwerten, der bestimmt, wie sich ein [[Carrera HYBRID]]-Auto fährt: wie stark es beschleunigt, bremst, lenkt und in der Kurve hält. Es gibt zehn solche Sätze (Voreinstellungen oder Presets). Vier davon stehen im '''FAHREN'''-Menü, in der '''Garage''' und am '''Cockpit-Knopf''' – '''Arcade''', '''Sim+''', '''Pacejka''' und '''LibreCorsa''' – die übrigen sechs liegen unter '''Optionen → Fahrgefühl → Voreinstellungen''' (dort stehen alle zehn).
 
@@ -12,15 +12,15 @@ Die Fahrhilfe (Auto lenkt selbst) hat die Stufen aus, Querlage und voll; sie ist
 |-
 | Menüpfad || Optionen → Fahrgefühl; Kurzwahl in FAHREN, in der Garage und am Cockpit-Knopf
 |-
-| Fahrgefühle in FAHREN || Arcade, Sim+, Pacejka, LibreCorsa (WIP)
+| Fahrgefühle in FAHREN || Arcade, Sim+, Pacejka, LibreCorsa
 |-
 | Übrige Fahrgefühle || Pro, GT3, F1, Realismus GT3, Omega, RC (WIP)
 |-
-| Vorgabe nach Neuinstallation || die Werte im Markup entsprechen dem Fahrgefühl '''Pacejka''' (Steuerungsmodus Pacejka, sonst Pro-Werte)
+| Vorgabe nach Neuinstallation || die Werte im Markup entsprechen dem Fahrgefühl '''Pacejka''' (Steuerungsmodus Pacejka, sonst Pro-Werte); virtuell ''LibreCorsa'' bzw. ''GT3''
 |-
 | Steuerungsmodus || Physik, Pacejka, LibreCorsa, RC („Aus“); seit 1.0.22 ausgeblendet, hängt am Fahrgefühl
 |-
-| Quelle || <code>src/98-presets.js</code> (Reglerwerte), <code>src/40-physics.js</code> (Rechenweg), <code>src/50-drive.js</code> (Umschaltung)
+| Quelle || <code>src/98-presets.js</code> (Reglerwerte), <code>src/40-physics.js</code> (Echt-Physik & <code>libreCorsaStep()</code>), <code>src/60d5-librecorsa.js</code> (Virtuell 500-Hz-SI), <code>src/50-drive.js</code> (Umschaltung)
 |}
 
 == Die Grund-Fahrgefühle im FAHREN-Menü ==
@@ -36,9 +36,9 @@ Das '''Arcade'''-Fahrgefühl ist der einfachste und nachsichtigste Satz. Es scha
 '''Pacejka''' ist Pro plus der Reifenkennlinie nach der '''Magic Formula''' (von Grund auf erklärt im Artikel [[Pacejka]], Abrechnung siehe [[Fahrverhalten]]). Der Rechenweg läuft genauso wie bei Physik, aber die Lenkung wird am Limit von der Pacejka-Kurve geformt. Unterhalb der Haftgrenze fährt sich Pacejka wie Physik; darüber reduziert es den Einschlag (Untersteuern) oder – bei eingeschaltetem Übersteuern – lenkt es von selbst weiter ein. Pacejka ist '''experimentell''' und die '''Vorgabe nach Neuinstallation'''.
 
 === LibreCorsa ===
-'''LibreCorsa''' (WIP) ist das neueste Fahrgefühl: abgestimmt auf den GT3 aus dem freien Rennsimulator LibreCorsa (nach dessen veröffentlichten Messwerten, kein Code übernommen). Es bietet viel Grip, der mit dem Tempo durch Abtrieb weiter wächst, einen kräftigen Antritt, eine sehr starke Bremse mit ABS (die Lenkung bleibt beim Bremsen zum großen Teil), leichtes Untersteuern am Limit und ein Reifenfenster: kalt rutschen die Reifen, warm greifen sie am besten. Das Heck kommt nur mit dem Schalter „Übersteuern“ (Vorgabe aus).
-
-'''Neu seit 1.5.101:''' Im Fahrmodus LibreCorsa (echt und virtuell) gibt es eine '''Lenkhilfe''' für Gamepad und Tastatur: Der Einschlag läuft weich an und aus, geht nie über den Punkt des besten Grips der Vorderräder hinaus, die Räder stellen sich beim Loslassen in Fahrtrichtung, und ein rutschendes Heck wird teilweise abgefangen. '''Kalte Bremsscheiben''' bremsen bis zu 10 % schwächer, bis sie warm sind (in LibreCorsa und Pacejka, Schalter wie das Bremsfading). '''Dreckige Luft''' hinter einem anderen Auto kostet jetzt auch beim virtuellen Fahren Grip an der Vorderachse.
+'''LibreCorsa''' ist das modernste Simulations-Fahrgefühl in OmegaSim und wurde sowohl im Modus '''Echt''' als auch im Modus '''Virtuell''' bis Version 2.0.44 grundlegend ausgebaut:
+* '''Im Modus Echt (ACC-/Pirelli-DHE-Upgrade seit v2.0.32, <code>libreCorsaStep()</code> in <code>src/40-physics.js</code>):''' Nutzt eine Combined-Slip-Reifenkennlinie nach dem Vorbild moderner GT3-/Pirelli-DHE-Slicks (<code>C = 1,65</code>, Abfall hinter dem Scheitel <code>abV = 0,32</code> vorn und <code>abH = 0,20</code> hinten), dynamische Nick-Aerodynamik für spürbaren ''Trail-Braking''-Einlenkbiss, ein Lamellen-Sperrdifferenzial (Zug/Schub), ein echtes '''14-Hz-Schlupf-ABS (Stufen 0–10, mit realem Blockieren der Vorderräder auf Stufe 0)''', eine '''23-Hz-Closed-Loop-Traktionskontrolle (Stufen 0–10)''', das GT3-Reifentemperaturfenster (optimaler Grip bei '''74–92 °C'''), kalte Bremsscheiben sowie eine schnelle Nachlauf-Gegenlenkhilfe (Caster Self-Aligning Torque).
+* '''Im Modus Virtuell (500-Hz-4-Rad-SI-Modell, <code>src/60d5-librecorsa.js</code>):''' Ein einheitliches 500-Hz-Vier-Rad-Modell in SI-Einheiten (<code>m, kg, s, N</code>), das Längstempo und 3D-Position aus denselben vier Radkräften integriert – mit Einzelrad-Federung (Hub/Nicken/Wanken + Stabilisatoren), standhöhenabhängiger Aerodynamik, Schwungmasse, 6-Gang-Getriebe, Sperrdifferenzial, ABS/TC (0–10) und eigenen Fahrzeugprofilen (<code>VF_LP_AUTOS</code>) für alle Rundstreckenautos (seit v2.0.36). Dazu gehört die für Gamepad und Tastatur abgestimmte Lenkhilfe sowie der Vorderachs-Gripverlust in ''dreckiger Luft'' hinter vorausfahrenden Autos.
 
 == Die übrigen Fahrgefühle ==
 Die übrigen Sätze (dazu LibreCorsa, das auch im FAHREN-Menü steht) liegen unter '''Optionen → Fahrgefühl → Voreinstellungen''' (Reihenfolge dort):
@@ -58,17 +58,17 @@ Die übrigen Sätze (dazu LibreCorsa, das auch im FAHREN-Menü steht) liegen unt
 |-
 | '''RC (WIP)''' || wie ein Fernsteuerungsauto: Arcade mit allen Reglern am Anschlag, Steuerungsmodus „Aus“ – Gas läuft in 2 s aus, Bremse sofort, zweiter Bremsdruck im Stand = rückwärts
 |-
-| '''LibreCorsa (WIP)''' || wie der GT3 aus dem freien Rennsimulator LibreCorsa (nach dessen veröffentlichten Messwerten, kein Code übernommen): viel Grip, der mit dem Tempo durch Abtrieb weiter wächst, kräftiger Antritt, sehr starke Bremse mit ABS, leichtes Untersteuern am Limit, Reifenfenster. Eigener Steuerungsmodus „LibreCorsa“.
+| '''LibreCorsa''' || ACC-/Pirelli-DHE-nahes GT3-Modell: Combined-Slip-Reifen (<code>C = 1,65</code>), dynamische Nick-Aero (Trail-Braking), Zug-/Schub-Sperrdifferenzial, 14-Hz-ABS (0–10), 23-Hz-TC (0–10), Reifenfenster 74–92 °C und Nachlauf-Gegenlenkhilfe; virtuell als 500-Hz-4-Rad-SI-Modell mit eigenen Fahrzeugprofilen. Eigener Steuerungsmodus „LibreCorsa“.
 |}
 
 == Fahrgefühle der virtuellen Fahrt ==
-Im [[Virtuelles Fahren|virtuellen Fahren]] heißt das Fahrgefühl ''Handling'' und steht in der virtuellen Garage:
-* '''GT3''' (Standard): das Fahrmodell aus den Fahrdaten des Autos.
-* '''Pacejka''' (WIP): wie die echten Carrera-Hybrid-Autos, mit Tempofaktor.
-* '''LibreCorsa GT3''' (WIP): nachgebaut nach veröffentlichten Messwerten, mit Lenkhilfe für Gamepad und Tastatur.
-* '''Drift''' (WIP): physikbasiertes Driften mit Gyro.
-* '''RC DRIFT''' (WIP): wie ein RC-Driftauto im Maßstab 1:10, ohne Tempo- und Drehzahlanzeige.
-Lenkkurve und Totzone stehen unter Optionen → Virtuell.
+Im [[Virtuelles Fahren|virtuellen Fahren]] heißt das Fahrgefühl ''Handling'' und wird in der virtuellen Garage gewählt:
+* '''LibreCorsa''': einheitliches '''500-Hz-4-Rad-SI-Modell''' (<code>src/60d5-librecorsa.js</code>) mit Einzelradlasten, Standhöhen-Aero, Sperrdifferenzial, ABS/TC (0–10), eigenen Profilen für das gesamte Rundstreckenfeld und Gamepad-/Tastatur-Lenkhilfe.
+* '''GT3''': Querdynamikmodell aus den Fahrdaten des gewählten Autos in '''maßstabsgetreuen Abmessungen''' – '''1:50''' auf Carrera-Hybrid- und Rollrennstrecken (<code>VF_EINHEITEN_JE_M</code>) sowie '''1:1''' auf den echten Rennstrecken (<code>massstab: 1,845</code>).
+* '''Pacejka''' (intern <code>schnell</code>): direkt auf die realen Rundenzeiten physischer Carrera-Hybrid-Autos kalibriert mit '''<code>VF_PACEJKA_TEMPO = 3,4</code>''' und '''<code>VF_PACEJKA_GRIFF = 2,8</code>''' (maximaler 3D-Lenkeinschlag 45°). Wird im [[Mehrspieler#Internet-Mehrspieler|Internet-Mehrspieler]] automatisch gesetzt, wenn gegen einen Echt-Auto-Host gefahren wird.
+* '''Drift''': physikbasiertes Driften mit einstellbarem Drift-Gyro.
+* '''RC DRIFT''': wie ein RC-Driftauto im Maßstab 1:10, ohne Tempo- und Drehzahlanzeige.
+Lenkkurve, Totzone sowie ABS-/TC-Stufen stehen unter '''Optionen → Virtuell'''.
 
 == Der Steuerungsmodus ==
 Hinter jedem Fahrgefühl steht ein '''Steuerungsmodus''' (Rechenweg der Fahrphysik). Er ist seit 1.0.22 ausgeblendet und hängt am Fahrgefühl, ist aber der eigentliche Unterschied zwischen den Sätzen:
@@ -80,7 +80,7 @@ Hinter jedem Fahrgefühl steht ein '''Steuerungsmodus''' (Rechenweg der Fahrphys
 |-
 | <code>pacejka</code> || „Pacejka (experimentell)“ || wie Physik, zusätzlich Reifenkennlinie nach der Magic Formula. Der Standard im Markup.
 |-
-| <code>librecorsa</code> || „LibreCorsa (WIP)“ || wie Pacejka, danach der verfeinerte Schritt (<code>granStep()</code>) mit den Werten für LibreCorsa: Abtrieb, sehr starke Bremse mit ABS, Reifenfenster, leichtes Untersteuern am Limit. Entspricht dem Fahrgefühl LibreCorsa.
+| <code>librecorsa</code> || „LibreCorsa“ || Combined-Slip-Reifenmodell (<code>libreCorsaStep()</code>, <code>C = 1,65</code>), dynamische Nick-Aero, Sperrdifferenzial, 14-Hz-Schlupf-ABS (0–10), 23-Hz-Schlupf-TC (0–10), Reifenfenster 74–92 °C und Nachlauf-Gegenlenkhilfe (im Modus Virtuell 500-Hz-4-Rad-SI-Modell in <code>src/60d5-librecorsa.js</code>). Entspricht dem Fahrgefühl LibreCorsa.
 |-
 | <code>aus</code> || „RC (experimentell)“ || kein Fahrzeugmodell – der Stick geht roh ans Auto. Entspricht dem Fahrgefühl RC.
 |}
@@ -106,7 +106,9 @@ Zwei Kurven erklären das Fahrgefühl am besten:
 
 == Quellen im Code ==
 * <code>src/98-presets.js</code>: <code>PRESETS</code>, <code>PRESETS_FAHREN</code>, <code>applyPreset()</code>, <code>setzeBrakeStealLast()</code>
-* <code>src/40-physics.js</code>: <code>pacejkaStep()</code>, <code>pacY()</code>, <code>pacB()</code>, Reibkreis
+* <code>src/40-physics.js</code>: <code>pacejkaStep()</code>, <code>libreCorsaStep()</code>, <code>pacY()</code>, <code>pacB()</code>, Reibkreis
+* <code>src/60d5-librecorsa.js</code>: 500-Hz-4-Rad-SI-Modell (virtuell), <code>VF_LP_GRUND</code>, <code>VF_LP_AUTOS</code>
+* <code>src/60d-virtuell.js</code>: <code>VF_PACEJKA_TEMPO = 3.4</code>, <code>VF_PACEJKA_GRIFF = 2.8</code>, Maßstab 1:50 / 1:1
 * <code>src/50-drive.js</code>: <code>physModusAnwenden()</code>
 * <code>src/00-index.head.html</code>: Regler unter <code>#sub-opt-feel</code>
 

@@ -102,6 +102,16 @@
   function vfStreckenBildSvg(k) {
     if (k === 'rallye') return typeof vfRallyeVorschauSvg === 'function' ? vfRallyeVorschauSvg() : '';
     if (k === 'flugplatz') return typeof vfFlugplatzVorschauSvg === 'function' ? vfFlugplatzVorschauSvg() : '';
+    if (k === 'mp_tag') {
+      const mp = typeof vfMpAktuelleTiles === 'function' ? vfMpAktuelleTiles() : null;
+      if (!mp || !mp.tiles) return '';
+      const c = vfStreckenBildCache.mp_tag;
+      if (c && c.code === mp.code) return c.svg;
+      let svg = '';
+      try { svg = vfLadeKarteSvg(mp.tiles, null); } catch (e) { svg = ''; }
+      if (svg) vfStreckenBildCache.mp_tag = { code: mp.code, svg };
+      return svg;
+    }
     if (k) {
       if (vfStreckenBildCache[k]) return vfStreckenBildCache[k];
       const D = typeof vfFreiCache !== 'undefined' ? vfFreiCache[k] : null;
@@ -121,6 +131,38 @@
     try { svg = vfLadeKarteSvg(E.tiles, null); } catch (e) { svg = ''; }
     if (svg) vfStreckenBildCache[''] = { code, svg };
     return svg;
+  }
+  // v2.0.44: Strecken-Kategorien fuer das Strecken-Popup im virtuellen Fahren (wie vfAutoKategorien bei Fahrzeugen):
+  // Carrera Hybrid (Gebaute Bahn + aktuelle Multiplayer-Strecke), Rollrennstrecken, Echte Strecken, Sonstige (Rallye, Modellflug).
+  const VF_STRECKEN_KLASSEN = [
+    { id: 'ch', name: 'Carrera Hybrid' },
+    { id: 'roll', name: 'Rollrennstrecken' },
+    { id: 'echt', name: 'Echte Strecken' },
+    { id: 'sonstige', name: 'Sonstige' },
+  ];
+  function vfStreckeKlasse(k) {
+    if (!k || k === 'mp_tag') return 'ch';
+    if (k === 'rallye' || k === 'flugplatz') return 'sonstige';
+    const def = typeof VF_FREIE !== 'undefined' && VF_FREIE[k];
+    if (def && def.flugplatz) return 'sonstige';
+    if (def && def.massstab > 0) return 'echt';
+    return 'roll';
+  }
+  function vfStreckenKategorien(liste) {
+    const alle = Array.isArray(liste) ? liste : (typeof vfStreckenListe === 'function' ? vfStreckenListe() : ['']);
+    const jeKat = new Map();
+    VF_STRECKEN_KLASSEN.forEach((d) => jeKat.set(d.id, []));
+    alle.forEach((k) => {
+      const id = vfStreckeKlasse(k);
+      if (!jeKat.has(id)) jeKat.set(id, []);
+      jeKat.get(id).push(k);
+    });
+    const gruppen = [];
+    VF_STRECKEN_KLASSEN.forEach((d) => {
+      const items = jeKat.get(d.id);
+      if (items && items.length) gruppen.push({ id: d.id, name: d.name, strecken: items });
+    });
+    return gruppen;
   }
 
   // ---- Fahrzeugwahl ---------------------------------------------------------------------------------------------------

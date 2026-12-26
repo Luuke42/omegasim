@@ -6653,7 +6653,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">2.0.48</span></span>
+        <span class="foot-ver">v<span id="app-version">2.0.49</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -103629,9 +103629,57 @@
   // tools/engine_fx.py (bei Mustang und Blazer die echte Aufnahme, die genauso piepsig klingt).
   // Wir springen an die Stelle, an der der Motor anspringt (crank_end dort), statt alle
   // Dateien neu zu erzeugen.
+  // v2.0.49: Beim Verbinden eines Autos wird kurz der EIGENE Motorklang genau dieses Autos
+  // gespielt (live gerechnet ueber motorSynthVerbindenTon, sonst Schleifen-Aufheulen, sonst
+  // fxBuffers.start ab START_FX_AB als Rueckfall).
   const START_FX_AB = 0.95;
-  function playStartFx() {
-    return playFx(fxBuffers.start[$('sound-profile').value] || fxBuffers.start.p992gt3r, 0.85, 0, START_FX_AB);
+  function verbindeMotorFuer(carOrMotor) {
+    if (typeof carOrMotor === 'string' && carOrMotor) return carOrMotor;
+    if (carOrMotor && typeof echtTonMotorFuerAuto === 'function') return echtTonMotorFuerAuto(carOrMotor);
+    return ($('sound-profile') && $('sound-profile').value) || 'p992gt3r';
+  }
+  function playSampleVerbindenTon(motor) {
+    if (!soundEnabled || !audioCtx || !motor) return false;
+    const baender = powerBands(motor);
+    if (!baender.length) return false;
+    const info = sampleEngine.buffers[motor][baender[Math.min(1, baender.length - 1)]] || sampleEngine.buffers[motor][baender[0]];
+    if (!info || !info.buffer) return false;
+    const t0 = audioCtx.currentTime + 0.02, dauer = 1.15;
+    const src = audioCtx.createBufferSource();
+    src.buffer = info.buffer;
+    src.loop = true;
+    const b = sampleEngine.band[motor];
+    const idleRpm = (b && b.idle) || 1200, limRpm = (b && b.limiter) || 8000;
+    const scale = sampleEngine.rpmScale[motor] || 1;
+    const rate = (r) => Math.max(0.5, Math.min(2.0, r * scale / Math.max(500, info.baseRpm || 2500)));
+    src.playbackRate.setValueAtTime(rate(idleRpm), t0);
+    src.playbackRate.linearRampToValueAtTime(rate(idleRpm + (limRpm - idleRpm) * 0.52), t0 + 0.24);
+    src.playbackRate.linearRampToValueAtTime(rate(idleRpm + (limRpm - idleRpm) * 0.12), t0 + 0.82);
+    src.playbackRate.linearRampToValueAtTime(rate(idleRpm), t0 + dauer);
+    const g = audioCtx.createGain();
+    const pegel = Math.max(0.2, Math.min(1, engineVolume || 0.7)) * 0.75;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.linearRampToValueAtTime(pegel, t0 + 0.06);
+    g.gain.setValueAtTime(pegel, t0 + 0.72);
+    g.gain.linearRampToValueAtTime(0.0001, t0 + dauer);
+    src.connect(g).connect(audioCtx.destination);
+    src.start(t0);
+    src.stop(t0 + dauer + 0.05);
+    return true;
+  }
+  function playStartFx(carOrMotor) {
+    if (!soundEnabled) return false;
+    if (!audioCtx) initEngineSound();
+    if (audioCtx && audioCtx.state === 'suspended') {
+      try { audioCtx.resume(); } catch (e) { /* Autoplay-Sperre */ }
+    }
+    const motor = verbindeMotorFuer(carOrMotor);
+    const fxFallback = () => playFx(fxBuffers.start[motor] || fxBuffers.start.p992gt3r, 0.85, 0, START_FX_AB);
+    if (typeof motorSynthVerbindenTon === 'function' && motorSynthVerbindenTon(motor, () => {
+      if (!playSampleVerbindenTon(motor)) fxFallback();
+    })) return true;
+    if (playSampleVerbindenTon(motor)) return true;
+    return fxFallback();
   }
 
   // Fuel warning, built like a modern seatbelt reminder rather than like a falling chime.
@@ -105990,7 +106038,9 @@
   // the gear immediately while isShifting only clears later, the revs drop on the very
   // same tick — so the note audibly falls at each upshift and climbs again, instead of
   // rising monotonically with road speed as it used to.
-  let engineIdleSince = null;
+  // v2.0.49: Mit 0 statt null starten, damit beim App-Start kein 4-s-Leerlauf-Motorton loslaeuft,
+  // solange noch kein Gas gegeben wurde (erst beim Fahren/Aufheulen setzt busy=true ihn zurueck).
+  let engineIdleSince = 0;
   // ============================== MOTORTON-ZUSAETZE [WIP] ==============================
   //
   // SECHS ZUSAETZE, und alle sechs haengen an Zustandsfeldern, die es schon gibt - keiner
@@ -109835,6 +109885,57 @@
     setTimeout(() => motorSynthEnde(K), (ab - audioCtx.currentTime + dauer + 0.1) * 1000);
     return true;
   }
+
+  // ---- v2.0.49: Kurzer Motorton beim Verbinden eines Autos ---------------------------------------------------------------
+  // Spielt den zum verbundenen Auto gehoerenden Live-Motorklang ca. 1,15 s kurz aufheulend ab, ohne die laufende
+  // Fahrstimme (sampleEngine) zu stoeren. Laedt den Worklet/Motor bei Bedarf nach; bei Ausfall ruft es `rueckfall`.
+  function motorSynthVerbindenTon(k, rueckfall) {
+    if (!soundEnabled || !audioCtx || !k || motorKlangAlt || MS.gesperrt || !motorSynthSatz(k)) return false;
+    const spielen = () => {
+      if (!soundEnabled || !audioCtx || !MS.an) { if (rueckfall) rueckfall(); return false; }
+      const P = motorSynthSatz(k);
+      if (!P || !MS.antwort[k]) { if (rueckfall) rueckfall(); return false; }
+      const t0 = audioCtx.currentTime + 0.02;
+      const dauer = 1.15;
+      const g = audioCtx.createGain();
+      const pegel = Math.max(0.2, Math.min(1, engineVolume || 0.7)) * 0.9;
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.linearRampToValueAtTime(pegel, t0 + 0.06);
+      g.gain.setValueAtTime(pegel, t0 + 0.72);
+      g.gain.linearRampToValueAtTime(0.0001, t0 + dauer);
+      g.connect(motorAusgang());
+      const K = motorSynthStimme(k, g, false, P.min);
+      if (!K) { try { g.disconnect(); } catch (e) { /* schon weg */ } if (rueckfall) rueckfall(); return false; }
+      const span = Math.max(1000, P.max - P.min);
+      const rHoch = P.min + span * 0.56;
+      const rKurz = P.min + span * 0.14;
+      K.rpm.setValueAtTime(P.min, t0);
+      K.rpm.linearRampToValueAtTime(rHoch, t0 + 0.24);
+      K.rpm.linearRampToValueAtTime(rKurz, t0 + 0.82);
+      K.rpm.linearRampToValueAtTime(P.min, t0 + dauer);
+      K.last.setValueAtTime(0.88, t0);
+      K.last.setValueAtTime(0.88, t0 + 0.22);
+      K.last.linearRampToValueAtTime(0.05, t0 + 0.42);
+      K.last.setValueAtTime(0.0, t0 + dauer);
+      setTimeout(() => {
+        motorSynthEnde(K, 0);
+        setTimeout(() => { try { g.disconnect(); } catch (e) { /* schon weg */ } }, 250);
+      }, (dauer + 0.08) * 1000);
+      return true;
+    };
+    const holenUndSpielen = () => {
+      if (MS.antwort[k] && (!MS.leicht || motorSynthTafelDa(k))) return spielen();
+      (MS.leicht ? motorKlangHolenFern(k) : motorKlangHolen(k))
+        .then((da) => { if (da) spielen(); else if (rueckfall) rueckfall(); })
+        .catch(() => { if (rueckfall) rueckfall(); });
+      return true;
+    };
+    if (MS.an) return holenUndSpielen();
+    motorSynthLaden()
+      .then((ok) => { if (ok) holenUndSpielen(); else if (rueckfall) rueckfall(); })
+      .catch(() => { if (rueckfall) rueckfall(); });
+    return true;
+  }
   // =========================================================================
   // RC-FLUGZEUG- & HELIKOPTER-KLANG, 48 kHz AUDIOWORKLET (v2.0.26)
   // =========================================================================
@@ -113467,7 +113568,9 @@
       else verbLageSetzen('');
       log(`${garageLabel(car)} verbunden (${garage.length} insgesamt)` + (opt && opt.auto ? ' - automatisch beim Start.' : '.')
           + (ersterGrund ? ' Zweiter, schonender Versuch.' : ''), 'info');
-      playStartFx();
+      // v2.0.49: Motorwahl sofort an das verbundene Auto angleichen und kurz SEINEN Motorklang abspielen.
+      if (typeof echtTonAnwenden === 'function') echtTonAnwenden();
+      playStartFx(car);
     } finally {
       garVerbindetGerade.delete(String(dev.id));
     }
@@ -190923,6 +191026,75 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : '6 NPCs: Bremsen/Bremslicht/Haarnadel-Lookahead sofort, writeInFlight-Durchreichen & Browser-Rampe 0,57 ok' };
   });
+
+  // v2.0.49: Kein Motorsoundton beim App-Start; stattdessen beim Verbinden kurz der eigene Ton des jeweiligen Autos.
+  stAdd('Motorton Start & Verbinden v2.0.49: stumm beim App-Start, beim Verbinden eigener Autoton', () => {
+    const f = [];
+    const merkIdle = engineIdleSince;
+    const merkLoad = physEngine.state.engineLoad;
+    const merkVs = physEngine.state.virtualSpeed;
+    const merkSound = soundEnabled;
+    const merkKarte = echtMotortonKarte();
+    try {
+      // 1) Initialwert: engineIdleSince === 0 -> beim App-Start ohne Gas/Fahrt sofort stumm (kein 4-s-Leerlauf).
+      if (String(updateEngineSound).indexOf('now - engineIdleSince > 4000') < 0) f.push('Leerlauf-Schwelle in updateEngineSound geaendert');
+      engineIdleSince = 0;
+      physEngine.state.engineLoad = 0;
+      physEngine.state.virtualSpeed = 0;
+      const vorIdle = engineIdleSince;
+      if (audioCtx && engineOsc) {
+        updateEngineSound(0);
+        if (engineIdleSince !== vorIdle) f.push('updateEngineSound(0) hat engineIdleSince beim App-Start neu gestartet: ' + engineIdleSince);
+      }
+      // Beim Gasgeben wacht der Motor wie gewohnt auf (engineIdleSince -> null).
+      if (audioCtx && engineOsc) {
+        physEngine.state.engineLoad = 0.5;
+        updateEngineSound(0.5);
+        if (engineIdleSince !== null) f.push('Gasgeben hat engineIdleSince nicht zurueckgesetzt');
+      }
+
+      // 2) Zuordnung verbundener Autos zum eigenen Motorklang (unabhaengig von #sound-profile / Spieler 1)
+      const profAlt = $('sound-profile') ? $('sound-profile').value : 'p992gt3r';
+      if ($('sound-profile')) $('sound-profile').value = 'p992gt3r';
+      echtMotortonKarteSchreiben({});
+      const pruef = [
+        ['fordmustang', 'mustang2v'],
+        ['mercedes', 'amg_gt3'],
+        ['ferrari', 'f296gt3'],
+        ['bmw', 'm4gt3'],
+        ['audi', 'rs5dtm'],
+        ['redbull', 'f1_2026'],
+        ['vwkaefer', 'boxster986'],
+        ['mclaren', 'sd_cavallo'],
+        ['porsche911', 'p992gt3r'],
+      ];
+      for (const [mod, soll] of pruef) {
+        const ist = verbindeMotorFuer({ modellId: mod, role: 'ghost' });
+        if (ist !== soll) f.push(mod + ' -> ' + ist + ' statt ' + soll);
+      }
+      // Eigene Modell-Wahl in den Ton-Optionen wird ebenfalls uebernommen
+      echtMotortonWahlMerken('fordmustang', 'c6r');
+      if (verbindeMotorFuer({ modellId: 'fordmustang', role: 'ghost' }) !== 'c6r') {
+        f.push('eigene Modell-Tonwahl ignoriert');
+      }
+      if ($('sound-profile')) $('sound-profile').value = profAlt;
+
+      // 3) garageGeraetAufnehmen uebergibt das verbundene Auto an playStartFx(car)
+      if (String(garageGeraetAufnehmen).indexOf('playStartFx(car)') < 0) {
+        f.push('garageGeraetAufnehmen ruft playStartFx(car) nicht mit dem Auto auf');
+      }
+      // Bei Ton aus bleibt playStartFx(car) stumm (false)
+      soundEnabled = false;
+      if (playStartFx({ modellId: 'fordmustang' }) !== false) f.push('playStartFx spielte trotz Ton aus');
+    } finally {
+      engineIdleSince = merkIdle;
+      physEngine.state.engineLoad = merkLoad;
+      physEngine.state.virtualSpeed = merkVs;
+      soundEnabled = merkSound;
+      echtMotortonKarteSchreiben(merkKarte);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'App-Start stumm (engineIdleSince=0), alle 9 Modelle + eigene Wahl + playStartFx(car) ok' };
+  });
   // ============================== HOME ==============================
   // Der Schirm beim Laden, erreichbar ueber das Logo. Die Zahl der Einstellungen wird
   // zur Laufzeit gezaehlt, damit sie nicht veraltet.
@@ -211214,6 +211386,25 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     delete sampleEngine.buffers[motor];
     delete echtMwGerechnet[name];
     delete echtMwFehler[name];
+  }
+
+  // v2.0.49: Konkreten Motorklang fuer ein beliebiges verbundenes Auto ermitteln (Spieler, NPC, Safety Car).
+  // Beruecksichtigt Modellzuordnung, eigene Wahl je Modell (inkl. Motorwerkstatt) und ghostMotor-Rueckfall.
+  function echtTonMotorFuerAuto(car) {
+    if (car) {
+      const modell = typeof carModellWert === 'function' ? carModellWert(car.modellId) : '';
+      const wahl = echtMotortonWahl(modell);
+      if (wahl.indexOf('mw:') === 0) {
+        const name = wahl.slice(3);
+        if (echtMwFertig(name)) return ECHT_MW_PRAEFIX + name;
+        if (echtMwAblage()[name]) echtMwVorbereiten(name);
+      } else if (wahl !== 'auto') {
+        return wahl;
+      }
+      if (modell) return echtTonFuerModell(modell).motor;
+      if (car.ghostMotor) return car.ghostMotor;
+    }
+    return ($('sound-profile') && $('sound-profile').value) || ECHT_TON_STANDARD.motor;
   }
 
   function echtTonAnwenden() {

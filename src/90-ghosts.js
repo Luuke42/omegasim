@@ -3014,7 +3014,9 @@
       else verbLageSetzen('');
       log(`${garageLabel(car)} verbunden (${garage.length} insgesamt)` + (opt && opt.auto ? ' - automatisch beim Start.' : '.')
           + (ersterGrund ? ' Zweiter, schonender Versuch.' : ''), 'info');
-      playStartFx();
+      // v2.0.49: Motorwahl sofort an das verbundene Auto angleichen und kurz SEINEN Motorklang abspielen.
+      if (typeof echtTonAnwenden === 'function') echtTonAnwenden();
+      playStartFx(car);
     } finally {
       garVerbindetGerade.delete(String(dev.id));
     }

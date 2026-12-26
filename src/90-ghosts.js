@@ -1543,6 +1543,24 @@
     // WACHHUND: haengt ein Schreibvorgang laenger als FUNK_HAENGT_MS, gilt er als verloren -
     // sonst stuende dieses Auto (Spieler 2, Ghost) fuer immer still.
     const jetzt = performance.now();
+    // v2.0.48: Bremsen, Bremspunkt-Flanke und Haarnadel-/Engstellen-Vorausblick fuer NPCs priorisieren.
+    // Bis v2.0.47 ging nur throttle===0 (Halt) an writeInFlight und npcSendeAbstand() vorbei. Bei 5-7 NPCs
+    // am PC (npcSendeAbstand 160-230 ms + WinRT Web-Bluetooth writeInFlight ohne CONNECTION_PRIORITY_HIGH)
+    // wurden Bremsbefehle (z.B. 1,0 -> 0,65 -> 0,35) und der Haarnadel-Vorausblick (modeBytes 16..18)
+    // 200-300 ms verschluckt - MAX-NPCs bremsten eine knappe Schiene zu spaet und flogen aus der Haarnadel.
+    const g = car.ghost;
+    const lb = car.letzterBefehl;
+    const m16 = modeBytes ? (modeBytes[16] | 0) : -1;
+    const m17 = modeBytes ? (modeBytes[17] | 0) : -1;
+    const m18 = modeBytes ? (modeBytes[18] | 0) : -1;
+    const lm = car.letzteModeBytes;
+    const modusGleich = lm ? (lm[0] === m16 && lm[1] === m17 && lm[2] === m18) : (m16 < 0 && m17 < 0 && m18 < 0);
+    const halt = throttle === 0 && lb && lb[1] !== 0;
+    const scharfRunter = !!(lb && lb[1] > 0 && (lb[1] - throttle) >= 0.06);
+    const bremsEin = !!(lightBits & LIGHT_BRAKE) && (!lb || !(lb[2] & LIGHT_BRAKE));
+    const istEngCode = (c) => c === TILE_TYPE.HAIRPIN || c === TILE_TYPE.HAIRPIN_LEFT || c === CODE_ENGE;
+    const haarnadelBlick = !modusGleich && !!modeBytes && (istEngCode(m16) || istEngCode(m17) || istEngCode(m18));
+    const dringend = !!(halt || scharfRunter || bremsEin || haarnadelBlick);
     if (car.writeInFlight && jetzt - (car.writeSeit || 0) < FUNK_HAENGT_MS) {
       // BESTELLT: Latenz (Stabilitaet und geringe Latenz auf 100-EUR-Handys, 2 Spieler + 2 NPCs).
       // Korrektur nach 1.2.66: 1.2.50 liess Einpark-/Haltefolgen (randHalt) und den Zieleinlauf
@@ -1556,16 +1574,21 @@
       // wird wie immer verworfen. Durchgereicht wird OHNE writeInFlight/writeGen anzufassen:
       // funkSchreiben() legt das Paket in den einen Warteplatz (ersetzt dort ein aelteres), und
       // der laufende Aufruf sendet es im selben Durchgang - erst danach faellt writeInFlight.
-      const g = car.ghost;
+      // v2.0.48: Auch dringende Brems-/Haarnadel-Vorausblick-Pakete laufender NPCs werden in den
+      // einen Warteplatz von funkSchreiben() durchgereicht, damit WinRT-Web-Bluetooth am PC keine
+      // Bremsung verwirft, solange noch ein altes Vollgas-Paket unterwegs ist.
       const folge = g && (g.randHalt || g.finish);
-      if (!folge || car.testSenke) return;
-      const phase = (g.randHalt ? 'r:' : 'f:') + folge.phase;
+      const dringendNpc = !folge && dringend && g && g.running && car.role !== 'player';
+      if ((!folge && !dringendNpc) || car.testSenke) return;
+      const phase = folge ? (g.randHalt ? 'r:' : 'f:') + folge.phase : null;
       const pktNeu = buildCommandPacket(steer, throttle, lightBits, modeBytes,
                                         typeof lichtSchadenVon === 'function' ? lichtSchadenVon(car) : undefined);
-      if (phase === car.letztePhase && funkPaketGleich(pktNeu, car.letztesPaket)) return;
-      car.letztePhase = phase;
+      if (folge ? (phase === car.letztePhase && funkPaketGleich(pktNeu, car.letztesPaket))
+                : funkPaketGleich(pktNeu, car.letztesPaket)) return;
+      if (folge) car.letztePhase = phase;
       car.letztesPaket = pktNeu;
       car.letzterBefehl = [steer, throttle, lightBits];
+      car.letzteModeBytes = modeBytes ? [m16, m17, m18] : null;
       car.letzterBefehlAt = jetzt;
       car.funkDurchgereicht = (car.funkDurchgereicht || 0) + 1;
       recWrite(pktNeu, garageLabel(car));
@@ -1577,18 +1600,19 @@
     // NPCs und dem Fahrer ~110 Pakete/s ueber einen Bluetooth-Adapter; er war belegt, wiederholte und
     // verwarf (1.1.16: 4K geschrieben, 2,4K wiederholt, 1,2K verworfen) - auch die Pakete des Fahrers.
     // Jetzt teilen sich die NPCs ein festes Budget (npcSendeAbstand): ab dem zweiten NPC schreibt jeder
-    // seltener, ein unveraenderter Befehl noch seltener. Ein Wechsel auf Gas 0 (Halt) geht immer sofort.
+    // seltener, ein unveraenderter Befehl noch seltener. Ein Wechsel auf Gas 0 (Halt) sowie v2.0.48 scharfes
+    // Abbremsen, Bremslicht-Anfang und neuer Haarnadel-Vorausblick gehen immer sofort.
     // Einpark- und Haltefolgen (randHalt) und der Zieleinlauf (finish) bleiben im vollen Takt: ihre
     // Lenkimpulse und Bremsphasen dauern nur ~100 ms.
-    if (car.ghost && car.ghost.running && car.role !== 'player' && !car.ghost.randHalt && !car.ghost.finish) {
+    if (g && g.running && car.role !== 'player' && !g.randHalt && !g.finish) {
       const abstand = npcSendeAbstand();
-      const gleich = car.letzterBefehl && car.letzterBefehl[0] === steer && car.letzterBefehl[1] === throttle
-                     && car.letzterBefehl[2] === lightBits;
-      const halt = throttle === 0 && car.letzterBefehl && car.letzterBefehl[1] !== 0;
+      const gleich = lb && lb[0] === steer && lb[1] === throttle
+                     && lb[2] === lightBits && modusGleich;
       const seit = jetzt - (car.letzterBefehlAt || 0);
-      if (!halt && seit < (gleich ? Math.max(abstand, NPC_GLEICH_MS) : abstand)) return;
+      if (!dringend && seit < (gleich ? Math.max(abstand, NPC_GLEICH_MS) : abstand)) return;
     }
     car.letzterBefehl = [steer, throttle, lightBits];
+    car.letzteModeBytes = modeBytes ? [m16, m17, m18] : null;
     car.letzterBefehlAt = jetzt;
     const gen = (car.writeGen || 0) + 1;
     car.writeGen = gen;
@@ -5833,10 +5857,26 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     }
   }
 
+  // Alle Kachel-Indizes mit physischer Carrera Hybrid Boxengasse (TILE_TYPE.PIT) im aktuellen Layout.
+  function pitBoxIndizes() {
+    const out = [];
+    if (!currentTrackTiles) return out;
+    for (let i = 0; i < currentTrackTiles.length; i++) {
+      if (currentTrackTiles[i] && currentTrackTiles[i].type === TILE_TYPE.PIT) out.push(i);
+    }
+    return out;
+  }
+
   // Wieviele Plaetze das aktuelle Layout hergibt.
+  // v2.0.48: Bei physischer Carrera Hybrid Boxengasse nur so viele Plaetze wie eingebaute Boxengassen
+  // (sonst schickt Platz 1 den zweiten NPC auf die normale Gerade hinter der Boxengasse).
   function pitPlaetzeZahl() {
     const n = currentTrackTiles ? currentTrackTiles.length : 0;
     if (n < 3) return 0;
+    if (npcBoxengasseAktiv()) {
+      const boxN = pitBoxIndizes().length;
+      return Math.max(1, Math.min(PIT_PLAETZE_MAX, boxN || 1));
+    }
     return Math.max(1, Math.min(PIT_PLAETZE_MAX, n - 2));
   }
 
@@ -5903,8 +5943,12 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   }
 
   // Und die Kachel eines beliebigen Platzes. Platz 1 liegt eine Kachel SPAETER, also in
-  // Fahrtrichtung hinter der Linie.
+  // Fahrtrichtung hinter der Linie (bei physischer Boxengasse nur echte TILE_TYPE.PIT-Kacheln).
   function pitKachelFuer(platz) {
+    if (npcBoxengasseAktiv()) {
+      const boxen = pitBoxIndizes();
+      if (boxen.length) return boxen[Math.min(platz || 0, boxen.length - 1)];
+    }
     const pk = pitKachel();
     if (pk < 0) return -1;
     const n = currentTrackTiles.length;
@@ -6558,8 +6602,12 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       // pitZiel bedienen sie weiter); Standard bleibt die Einparkfolge.
       const nT = (typeof currentTrackTiles !== 'undefined' && currentTrackTiles) ? currentTrackTiles.length : 0;
       const vorPk = nT > 1 ? (pk - 1 + nT) % nT : pk;
+      // v2.0.48: Bei physischer Boxengasse schon 2 Teile vorher rechts ansetzen (ausser vor/in einer Haarnadel),
+      // damit ein NPC von der linken Spur sicher rechtzeitig die rechte Boxeneinfahrt (0x0E) trifft.
+      const vorPk2 = (nT >= 4 && tileTightness(currentTrackTiles[(pk - 2 + nT) % nT] && currentTrackTiles[(pk - 2 + nT) % nT].type) < 2)
+        ? (pk - 2 + nT) % nT : vorPk;
       const ort = npcTankort();
-      if (ort === 'boxengasse' && (g.tileIndex === pk || g.tileIndex === vorPk || (typeof isBoxCode === 'function' && isBoxCode(car.tileCode)))) {
+      if (ort === 'boxengasse' && (g.tileIndex === pk || g.tileIndex === vorPk || g.tileIndex === vorPk2 || (typeof isBoxCode === 'function' && isBoxCode(car.tileCode)))) {
         p.ort = 'boxengasse'; p.phase = 'box_einfahrt'; p.at = now;
         p.boxGesehen = typeof isBoxCode === 'function' && isBoxCode(car.tileCode);
         p.boxBayAt = (car.tileCode === CODE_BOX_BUCHT) ? now : 0;
@@ -6607,19 +6655,32 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         }
         return true;
       }
-      // Ohne physischen 0x0e/0x0f-Code (z. B. Simulation/Pruefstand oder Einfahrt verpasst):
+      // v2.0.48: Ohne physischen 0x0e/0x0f-Code (Simulation/Pruefstand) weiter ueber Zeit-Fallback auf pk bremsen.
+      // Echte Autos (!car.sim) duerfen NICHT am rechten Rand der Hauptschiene halten, wenn sie 0x0e/0x0f verpasst haben:
+      // stattdessen sauber abbrechen und in der naechsten Runde erneut die Boxengasse anfahren.
       if (g.tileIndex === pk) {
         if (!p.pkSeit) p.pkSeit = now;
-        if (now - p.pkSeit >= PIT_BOX_FALLBACK_MS) {
-          p.phase = 'halt'; p.at = now;
-          log(garageLabel(car) + ': bremst in der Boxengasse ab.', 'info');
+        if (car.sim) {
+          if (now - p.pkSeit >= PIT_BOX_FALLBACK_MS) {
+            p.phase = 'halt'; p.at = now;
+            log(garageLabel(car) + ': bremst in der Boxengasse ab.', 'info');
+          }
+          return true;
+        }
+        if (!p.boxGesehen && now - p.pkSeit >= PIT_BOX_FALLBACK_MS * 2.5) {
+          log(garageLabel(car) + ': Boxengasse nicht getroffen (kein 0x0E/0x0F) - naechster Versuch in der naechsten Runde.', 'info');
+          g.pit = null;
+          pitPlatzRaeumen(car);
+          return false;
         }
         return true;
       }
       const nT2 = (typeof currentTrackTiles !== 'undefined' && currentTrackTiles) ? currentTrackTiles.length : 0;
-      const vorPk2 = nT2 > 1 ? (pk - 1 + nT2) % nT2 : pk;
-      if (g.tileIndex !== vorPk2 && !p.boxGesehen && now - p.at > 400) {
-        log(garageLabel(car) + ': Boxengasse verpasst – nächster Versuch in der nächsten Runde.', 'info');
+      const vorPk1 = nT2 > 1 ? (pk - 1 + nT2) % nT2 : pk;
+      const vorPk2b = (nT2 >= 4 && tileTightness(currentTrackTiles[(pk - 2 + nT2) % nT2] && currentTrackTiles[(pk - 2 + nT2) % nT2].type) < 2)
+        ? (pk - 2 + nT2) % nT2 : vorPk1;
+      if (g.tileIndex !== vorPk1 && g.tileIndex !== vorPk2b && !p.boxGesehen && now - p.at > 400) {
+        log(garageLabel(car) + ': Boxengasse verpasst - naechster Versuch in der naechsten Runde.', 'info');
         g.pit = null;
         pitPlatzRaeumen(car);
         return false;
@@ -8838,6 +8899,11 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   function ghostIstMax(car) { return !!car && car.ghostStufe === GHOST_STUFE_MAX; }
   // Zuschlag auf haarnadelMax je Abstand (Teile) vor einer Haarnadel, fuer MAX-NPCs (ghostMaxTempo).
   var MAX_HAARNADEL_RAMPE = { 2: 0.12, 3: 0.3 };   // var: ghostTick kann beim Laden vor dieser Zeile laufen
+  // v2.0.48: Im PC-/Desktop-Browser fehlt Web Bluetooth das Android-CONNECTION_PRIORITY_HIGH (7,5-15 ms vs.
+  // 30-60 ms WinRT-Intervall + Mehrfach-Auto-Last). Fuer echte Autos im Browser deshalb etwas frueherer Vorlauf
+  // auf der Bremsrampe (3 Teile davor 0,57 statt 0,65; 2 Teile davor 0,43 statt 0,47), damit sie trotz hoeherer
+  // BLE-Latenz sicher mit haarnadelMax in die Haarnadel einfahren. Android-App und Sim bleiben unveraendert.
+  var MAX_HAARNADEL_RAMPE_BROWSER = { 2: 0.08, 3: 0.22 };
   function ghostMaxArt(typ) {
     if (typ === undefined || typ === null) return 'gerade';
     if (tileTightness(typ) >= 2) return 'haarnadel';
@@ -8869,8 +8935,10 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     // die normale Haarnadel-Logik (Obergrenze haarnadelMax).
     if (ortOk) {
       const hm = ghostMaxWert('haarnadel');
+      const webBleEcht = !(car && car.sim) && !(typeof window !== 'undefined' && window.OMEGA_APP && window.OMEGA_APP.nativ);
+      const rampe = webBleEcht ? MAX_HAARNADEL_RAMPE_BROWSER : MAX_HAARNADEL_RAMPE;
       for (let k = 2; k <= 3; k++) {
-        if (tileTightness(tiles[(g.tileIndex + k) % n].type) >= 2) { v = Math.min(v, hm + MAX_HAARNADEL_RAMPE[k]); break; }
+        if (tileTightness(tiles[(g.tileIndex + k) % n].type) >= 2) { v = Math.min(v, hm + rampe[k]); break; }
       }
     }
     return Math.max(0.05, Math.min(1, v));

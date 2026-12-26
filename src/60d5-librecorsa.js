@@ -633,7 +633,7 @@
   // sich; wer loslaesst, haelt den Rutsch; wer gegenlenkt, faengt ihn. Voller Stick gegen den Rutsch zeigt L.gegen (Anteil des
   // Schlupfs der groessten Kraft) ueber die Fahrtrichtung hinaus.
   const VF_LP_LENK = { ueber: 1.34, taste: 0.86, gegen: 0.50, tauRein: 0.055, tauTempo: 0.095, tauRaus: 0.042, grad: 90, gradTempo: 20, ueberTempo: 1.12, gradRaus: 125, nachlauf: 0.85, tauNach: 0.075 };
-  function vfLpLenkung(z, u, E, taste, dt) {
+  function vfLpLenkung(z, u, E, taste, dt, ohneHilfe) {
     const W = z.W, L = VF_LP_LENK, G = Math.PI / 180, lock = W.lenk * G, vx = Math.max(0, z.vx), v2 = Math.max(16, vx * vx);
     if (taste) {   // Tasten kennen nur ganz oder gar nicht: die Hand faehrt den Weg ab, bei Tempo langsamer
       const rate = Math.abs(u) > Math.abs(z.tasten) && u * z.tasten >= 0 ? 4.6 / (1 + vx / 38) : 7.5;
@@ -641,10 +641,12 @@
     } else z.tasten = u;
     // bf: Fahrtrichtung der Vorderachse gegen den Wagen. Nur wenn sie ENTGEGEN der Drehung zeigt, rutscht das Heck.
     const spV = W.alV * G, bf = vx > 5 ? Math.atan2(z.vy + W.a * z.r, vx) : 0, rutscht = bf * z.r < 0 ? Math.abs(bf) : 0, gegen = u * bf > 0;
-    const rutsch = Math.min(1, Math.max(0, rutscht - 1.2 * G) / (2.5 * G)), selbst = L.nachlauf * rutsch * bf * (gegen ? 1 : Math.max(0, 1 - 2.2 * Math.abs(u)));
+    const rutsch = Math.min(1, Math.max(0, rutscht - 1.2 * G) / (2.5 * G));
+    const selbst = ohneHilfe ? 0 : L.nachlauf * rutsch * bf * (gegen ? 1 : Math.max(0, 1 - 2.2 * Math.abs(u)));
     z.nachl += (selbst - z.nachl) * (1 - Math.exp(-dt / L.tauNach));
-    let voll = W.l * (W.gQuer + W.gQuerV * v2) * 9.81 * Math.min(1, E.grip) / v2 + (taste ? L.taste : L.ueber + (L.ueberTempo - L.ueber) * Math.min(1, vx / 62)) * spV - 0.8 * W.alH * G + 0.02;
-    if (gegen && rutsch > 0) voll += (Math.abs(bf - z.nachl) + L.gegen * spV - voll) * rutsch;
+    const ueberF = ohneHilfe ? 1.55 : 1;
+    let voll = W.l * (W.gQuer + W.gQuerV * v2) * 9.81 * Math.min(1, E.grip) / v2 + (taste ? L.taste : (L.ueber + (L.ueberTempo - L.ueber) * Math.min(1, vx / 62)) * ueberF) * spV - 0.8 * W.alH * G + 0.02;
+    if (gegen && rutsch > 0 && !ohneHilfe) voll += (Math.abs(bf - z.nachl) + L.gegen * spV - voll) * rutsch;
     const ziel = Math.max(-lock, Math.min(lock, u * Math.min(lock, voll) + z.nachl));
     const raus = Math.abs(ziel) < Math.abs(z.delta) || ziel * z.delta < 0 || rutsch > 0 && ziel * bf > 0;
     const tau = (raus ? L.tauRaus : L.tauRein + (L.tauTempo - L.tauRein) * Math.min(1, vx * vx / 3600)) / W.lenkTempo, r = (raus ? L.gradRaus : L.grad + (L.gradTempo - L.grad) * Math.min(1, Math.sqrt(vx / 62))) * G * W.lenkTempo * dt;
@@ -906,4 +908,309 @@
     z.nutzV = q.nutzV; z.nutzH = q.nutzH; z.nutzung = Math.max(q.nutzV, q.nutzH); z.blockV = q.blockV; z.tcAktiv = q.tcAn; z.absAktiv = q.absZeit;
     z.absPh = q.absZeit > 0.05 ? ((z.absPh || 0) + dt * 14) % 1 : 0; z.aV = (q.rad[0].alL + q.rad[1].alL) * 0.5; z.aH = (q.rad[2].alL + q.rad[3].alL) * 0.5; z.lenkGyro = q.delta;
     return z;
+  }
+
+  // ---- ECHT-AUTO LIBRECORSA (v2.0.52): 1:1 SKALIERUNG, RUNDENZEITEN & FAHRZEUGPROFILE WIE VIRTUELL ------------------------
+  // BESTELLT: "Kannst du die Skalierung vom librecorsa Fahrmodus im echten fahren an das virtuelle fahren anpassen?
+  // Also die rundenzeiten im virtuellen librecorsa sind ja ziemlich realistisch. Nun sollten die echten librecorsa zeiten
+  // und das fahrverhalten exakt wie bei librecorsa sein. Hier duerfen sich die autos auch unterscheiden."
+  //
+  // 1. BAHNGESCHWINDIGKEIT 1:1: Virtuelles LibreCorsa bewegt das Auto auf einer gebauten Bahn mit
+  //    v_bahn = v_real / REAL_SCALE (st.speedKmh in km/h auf der Bahn). Ein echtes Carrera-Hybrid-Auto faehrt bei
+  //    Byte 127 (motorPWM = 1,0, topSpeedScale = 1,0) gemessen 1,514 m/s = 5,45 km/h (= 4,0 * TACHO_SCALE / 50,
+  //    30-input.js). Daher liefert motorPWM = st.speedKmh / LC_ECHT_VOLL_KMH exakt dieselbe Bahngeschwindigkeit
+  //    und dieselben Rundenzeiten wie im virtuellen LibreCorsa (bei jedem Tempo von 0 bis 330+ km/h).
+  // 2. KURVENKRUEMMUNG 1:1: Die echte 1:50-Lenkung bildet die Bahnkruemmung kappa_bahn = REAL_SCALE * (z.r / vx)
+  //    auf den Radstand (~5,4 cm) und mechanischen Anschlag (~26 Grad) des Carrera-Hybrid-Autos ab.
+  // 3. FAHRZEUGPROFILE: Jedes zugeordnete Modell aus der Garage (CAR_MODELLE) faehrt mit seinem eigenen
+  //    VF_LP_AUTOS-Datensatz (Leistung, Masse, Radstand, Balance, Aero, Getriebe, Bremsen, Reifen).
+  const LC_ECHT_AUTO_KARTE = {
+    porsche911:  'p992gt3r',
+    bmw:         'bmwm4gt3',
+    fordmustang: 'mustanggt3',
+    ferrari:     'ferrari296gt3',
+    audi:        'audirs5',
+    mclaren:     'lynx220',
+    mercedes:    'amggt3evo',
+    redbull:     'formel26',
+    vwkaefer:    'kaefer',
+  };
+  const LC_ECHT_LAYOUT_ART = { front: 'front', mid: 'mitte', rear: 'heck' };
+  const LC_ECHT_VOLL_KMH = 4.0 * (typeof TACHO_SCALE === 'number' ? TACHO_SCALE : 68.125) / 50;   // 5,45 km/h real bei Byte 127
+  const LC_CH_RADSTAND_M = 0.054;
+  const LC_CH_LOCK_RAD = 26 * Math.PI / 180;
+
+  function lcEchtAutoFuer(modellId) {
+    if (!modellId) return '';
+    if (LC_ECHT_AUTO_KARTE[modellId]) return LC_ECHT_AUTO_KARTE[modellId];
+    if (VF_LP_AUTOS[modellId]) return modellId;
+    return '';
+  }
+  function lcEchtWagen(autoId, layoutName, gearCount) {
+    const id = lcEchtAutoFuer(autoId);
+    let W;
+    if (id) {
+      W = vfLpWagen(id, 0);
+      if (gearCount > 0 && gearCount !== W.i.length && (id === 'formel26' || gearCount === 8)) {
+        vfLpGangzahl(W, gearCount);
+      }
+    } else {
+      const art = LC_ECHT_LAYOUT_ART[layoutName] || '';
+      if (art && VF_LP_ART[art]) {
+        const tmp = Object.assign({ id: '', art }, VF_LP_GRUND, VF_LP_ART[art]);
+        W = vfLpWagen('', 0);
+        Object.assign(W, tmp);
+        W.a = W.l * (1 - W.vorn); W.b = W.l * W.vorn;
+        W.caV = W.ca * (W.vorn - W.caH0); W.caH = W.ca - W.caV;
+        W.x = new Float64Array([W.a, W.a, -W.b, -W.b]);
+        W.fzN = new Float64Array([W.fzV, W.fzV, W.fzH, W.fzH]);
+        W.al = new Float64Array([Math.tan(W.alV * Math.PI / 180), Math.tan(W.alV * Math.PI / 180), Math.tan(W.alH * Math.PI / 180), Math.tan(W.alH * Math.PI / 180)]);
+        const T = VF_LP_MOTOR[W.motor] || VF_LP_MOTOR.grund; let pm = 0;
+        for (let k = 0; k < 66; k++) { const f = Math.min(1, k / 64) * 8, j = Math.min(7, Math.floor(f)), s = f - j; W.tab[k] = T[j] + (T[j + 1] - T[j]) * (s * s * (3 - 2 * s)); }
+        for (let k = 0; k <= 64; k++) pm = Math.max(pm, W.tab[k] * (VF_LP_NLEER + (VF_LP_NMAX - VF_LP_NLEER) * k / 64) * VF_LP_RAD);
+        W.mMax = W.kW * 1000 / pm;
+        for (let k = 0; k < 66; k++) W.tab[k] *= W.mMax;
+      } else {
+        W = vfLpWagen('', 0);
+      }
+      if (gearCount > 0 && gearCount !== W.i.length) vfLpGangzahl(W, gearCount);
+    }
+    return W;
+  }
+
+  function lcEchtSchritt(engine, inputs, dt) {
+    const st = engine.state, cfg = engine.config;
+    const safeDt = Math.max(0.001, Math.min(0.25, Number.isFinite(dt) ? dt : 0.045));
+    const skala = REAL_SCALE / 3.6;
+    const gLen = cfg.gears && cfg.gears.length ? cfg.gears.length : 6;
+    const autoId = lcEchtAutoFuer(engine.lcAutoId || '');
+    const sig = autoId + '|' + (engine.layoutName || 'neutral') + '|' + gLen;
+    let z = engine.lcEcht;
+    if (!z || engine.lcEchtSig !== sig) {
+      const W = lcEchtWagen(autoId, engine.layoutName, gLen);
+      const T0 = cfg.tyreBlankets ? 80 : 62;
+      z = engine.lcEcht = vfLpNeu(W);
+      engine.lcEchtSig = sig;
+      z.T.fill(T0); z.Tk.fill(T0);
+      if (Math.abs(st.speedKmh || 0) > 0.02) {
+        const v0 = st.speedKmh * skala;
+        z.vx = v0;
+        for (let k = 0; k < 4; k++) z.w[k] = v0 / W.R[k];
+        z.gang = vfLpGangFuer(z);
+        z.n = Math.max(VF_LP_NLEER, vfLpDrehzahl(z, z.gang));
+        z.kup = 1;
+        z.kmhAus = st.speedKmh;
+      }
+    }
+    const W = z.W, E = z.E;
+
+    // Automatik im Leerlauf: Gas legt sofort den 1. Gang ein (wie 40-physics.js).
+    if (cfg.autoShift && st.driveMode === 'neutral' && inputs.throttle > 0.02) {
+      st.driveMode = 'forward';
+      st.currentGear = 0;
+      st.neutralRpm = 0;
+    }
+
+    // Extern geaenderte Geschwindigkeit uebernehmen (Not-Halt, Box, Kollision, Autopilot, Tests).
+    const kmhIn = +st.speedKmh || 0;
+    if (kmhIn !== z.kmhAus) {
+      const neu = kmhIn * skala;
+      if (Math.abs(neu) < 0.02) {
+        vfLpStand(z);
+        z.kmhAus = kmhIn;
+      } else {
+        const alt = z.kmhAus === z.kmhAus ? z.kmhAus * skala : 0;
+        if (Math.abs(alt) > 0.5 && neu * alt > 0) {
+          const f = neu / alt;
+          z.vx *= f; z.vy *= f;
+          for (let k = 0; k < 4; k++) z.w[k] *= f;
+        } else {
+          z.vx = neu; z.vy = 0; z.r = 0;
+          for (let k = 0; k < 4; k++) z.w[k] = neu / W.R[k];
+        }
+        if (Math.abs(neu - alt) > 4) z.gangNeu = true;
+      }
+    }
+
+    // Eingaben & Umgebung exakt nach 60d5-librecorsa.js
+    const gasIn = Math.max(0, Math.min(1, inputs.throttle || 0));
+    const bremsIn = Math.max(0, Math.min(1, inputs.brake || 0));
+    const rohLenk = Math.max(-1, Math.min(1, inputs.steering === undefined ? 0 : inputs.steering));
+    const u = typeof lenkKennlinie === 'function' ? lenkKennlinie(rohLenk, cfg.steerExpo) : rohLenk;
+    const absLvl = typeof lcAbsStufeLies === 'function' ? lcAbsStufeLies(cfg, st) : 5;
+    const tcLvl = typeof lcTcStufeLies === 'function' ? lcTcStufeLies(cfg, st) : 5;
+    E.abs = absLvl;
+    E.tc = tcLvl;
+    E.masse = st.massFactor || 1;
+    E.leistung = (st.setupLeistung || 1) * (cfg.accelerationFactor > 0 ? cfg.accelerationFactor : 1);
+    E.cw = (st.setupDrag || 1) / Math.pow(st.setupVmax || 1, 3);
+    const dreck = (cfg.dirtyAirMax || 0) * Math.max(0, Math.min(2, cfg.dirtyAirEffect || 0)) * Math.max(0, Math.min(1, st.dirtyAir || 0));
+    E.luftV = (1 + 0.6 * (st.setupAero || 0)) * Math.max(0.35, 1 - 2.6 * dreck);
+    E.luftH = (1 + 1.3 * (st.setupAero || 0)) * (1 - 0.5 * dreck);
+    const bias = st.setupBias > 0 ? st.setupBias : (cfg.brakeBias || 0.62);
+    E.bremsV = bias > 0.4 && bias < 0.85 ? Math.max(0.55, Math.min(0.76, W.bremsV + (bias - 0.62) * 0.8)) : W.bremsV;
+    const bremsSlider = Math.max(0.25, Math.min(2.5, (cfg.brakeDecelBase || 0.72) / 0.72));
+    E.bremsK = (1 - (st.brakeFade || 0)) * (1 - (st.brakeKalt || 0)) * (st.setupBremsF || 1) * bremsSlider;
+    E.grip = cfg.gripScale > 0 ? cfg.gripScale : 1;
+    E.nass = (typeof weather !== 'undefined' && weather === 'rain') || E.grip < 0.75;
+    E.warm = cfg.tyreEffect > 0;
+    if (!E.warm) { z.T.fill(83); z.Tk.fill(83); }
+    E.dreck = 1;
+    E.schwere = 9.81; E.gx = 0; E.gy = 0; E.sog = 0;
+    const vz = (cfg.tyreWearPenalty || 0) * Math.max(0, Math.min(1, cfg.tyreEffect || 0));
+    const A4 = st.tyreWear4, mitte = A4 && A4.length === 4 ? (A4[0] + A4[1] + A4[2] + A4[3]) * 0.25 : 0;
+    for (let k = 0; k < 4; k++) z.ver[k] = Math.max(0, Math.min(0.6, vz * (mitte + 0.33 * (((A4 && A4[k]) || 0) - mitte))));
+    const oelMu = cfg.zevOel > 0 ? Math.max(0.45, 1 - 0.45 * cfg.zevOel) : 1;
+    z.mu.fill(oelMu); z.zieh.fill(0); z.zs.fill(0); z.zsV.fill(0);
+    if (z.ortNeu) { z.z = 0; z.vz = 0; z.ortNeu = false; }
+
+    // Tempolimit (Boxengasse, Gelb, Abseits): sonst bestimmt jedes Auto sein Vmax aus Motor, Getriebe & Luftwiderstand.
+    const revAnteil = inputs.apFaehrt ? 1 : Math.max(0.05, Math.min(1, cfg.reverseTempo === undefined ? 1 : cfg.reverseTempo));
+    E.vMax = cfg.speedLimitFactor < 1
+      ? (cfg.topSpeedKmh || 4) * cfg.speedLimitFactor * skala
+      : (st.driveMode === 'reverse' ? (W.rueck / 3.6) * revAnteil : 1e9);
+
+    const isKey = typeof steerClaim !== 'undefined' && typeof SRC !== 'undefined' && !!steerClaim[SRC.KEY] && engine.spieler === 1;
+    const ohneHilfe = cfg.lenkHilfe === false;
+    const nSub = Math.max(1, Math.round(safeDt / 0.002));
+    const h = safeDt / nSub;
+    let maxNutzV = 0, maxNutzH = 0, maxAbs = 0, maxBlock = 0, maxTc = 0;
+
+    for (let s = 0; s < nSub; s++) {
+      let g = gasIn, b = bremsIn;
+      if (st.driveMode === 'reverse') {
+        // Im Rueckwaertsgang: Gas faehrt rueckwaerts, Bremse verzoegert.
+        if (Math.abs(z.vx) > E.vMax * 0.985) { g = 0; if (Math.abs(z.vx) > E.vMax * 1.01) b = Math.max(b, 0.25); }
+      } else if (z.vx > E.vMax * 0.985) {
+        g = 0;
+        if (z.vx > E.vMax * 1.01) b = Math.max(b, Math.min(0.28, (z.vx / E.vMax - 1) * 5));
+      }
+      E.gas += Math.max(-h * 16, Math.min(h * 11, g - E.gas));
+      E.bremse += Math.max(-h * 18, Math.min(h * 15, b - E.bremse));
+      if (g < 0.02 && b < 0.14 && st.driveMode !== 'neutral' && Math.abs(z.vx) < 1.1) E.bremse = Math.max(E.bremse, 0.14);
+
+      vfLpGetriebe(z, E, st, engine, h);
+      vfLpLenkung(z, u, E, isKey, h, ohneHilfe);
+      vfLpSchritt(z, E, h);
+
+      // Ohne Schalter "Uebersteuern" bleibt das Heck sicher eingefangen (kein unkontrollierter Dreher auf der Bahn).
+      if (!cfg.pacejkaUebersteuern && !cfg.zevOel && z.vx > 4) {
+        const beta = Math.atan2(z.vy, z.vx);
+        if (Math.abs(beta) > 0.13) {
+          z.vy *= Math.max(0, 1 - 14 * h);
+          const rKin = Math.tan(z.delta) * z.vx / W.l;
+          z.r += (rKin - z.r) * Math.min(1, 8 * h);
+        }
+      }
+      if (z.nutzV > maxNutzV) maxNutzV = z.nutzV;
+      if (z.nutzH > maxNutzH) maxNutzH = z.nutzH;
+      if (z.absZeit > maxAbs) maxAbs = z.absZeit;
+      if (z.blockV > maxBlock) maxBlock = z.blockV;
+      if (z.tcAn > maxTc) maxTc = z.tcAn;
+      z.takt++;
+    }
+
+    // Zustand an App, Cockpit, Ton, Telemetrie, Rumble & DualSense zurueckschreiben
+    const v = Math.hypot(z.vx, z.vy);
+    const steht = v < 0.06 && gasIn < 0.02;
+    st.speedKmh = z.kmhAus = steht ? 0 : (E.rueck ? -v : v) / skala;
+    st.virtualSpeed = Math.abs(st.speedKmh) / (cfg.topSpeedKmh || 4);
+    if (!E.leer && !E.rueck) st.currentGear = Math.min(gLen - 1, z.gang);
+    z.gangAus = E.leer || E.rueck ? -9 : st.currentGear;
+    const nRpm = Math.max(VF_LP_NLEER, Math.min(VF_LP_NMAX, z.n));
+    const rf = (nRpm - VF_LP_NLEER) / (VF_LP_NMAX - VF_LP_NLEER);
+    st.rpm = IDLE_RPM + rf * (REDLINE_RPM - IDLE_RPM);
+    st.rpmFrac = rf;
+    if (E.leer) st.neutralRpm = rf;
+    st.isShifting = z.sPh > 0;
+    st.shiftLeft = 0;
+    st.onLimiter = !!z.begr;
+    st.engineLoad = z.sPh === 1 ? (z.sR < 0 ? 0.55 : 0) : z.last * (1 - z.tcC) * (z.begr ? 0.3 : 1);
+    st.gLong = st.gLongV = Math.max(-1.6, Math.min(1.6, z.ax / 15));
+    st.gLat = Math.max(-1, Math.min(1, z.ay / Math.max(1, (W.gQuer || 1.6) * 9.81)));
+    st.latUse = Math.min(1, Math.max(maxNutzV, maxNutzH));
+    st.yawRate = z.r;
+    const fzSum = Math.max(100, z.fz[0] + z.fz[1] + z.fz[2] + z.fz[3]);
+    st.loadFront = Math.max(0.08, Math.min(0.92, (z.fz[0] + z.fz[1]) / fzSum));
+    if (st.load4 && st.load4.length === 4) {
+      for (let k = 0; k < 4; k++) st.load4[k] = z.fz[k] / fzSum * 4;
+    }
+    if (st.tyreTemp4 && st.tyreTemp4.length === 4) {
+      for (let k = 0; k < 4; k++) st.tyreTemp4[k] = z.rad[k].temp;
+      st.tyreTempC = (z.rad[0].temp + z.rad[1].temp + z.rad[2].temp + z.rad[3].temp) * 0.25;
+      st.tyreGrip = vfLcTempGriff(st.tyreTempC);
+    }
+
+    st.lcAutoId = W.id || '';
+    st.lcAbsLvl = absLvl;
+    st.lcTcLvl = tcLvl;
+    st.lcAbsAn = maxAbs;
+    st.lcAbsPh = maxAbs > 0.04 ? (((st.lcAbsPh || 0) + safeDt * 14) % 1) : 0;
+    st.lcRadBlock = maxBlock;
+    st.lcTcAn = maxTc;
+    st.lcTcCut = z.tcC;
+    st.lcTcPh = maxTc > 0.03 ? (((st.lcTcPh || 0) + safeDt * 23) % 1) : 0;
+    st.lcNick = Math.max(-1, Math.min(1, z.ni * 20));
+    st.absActive = absLvl > 0 && maxAbs > 0.08;
+    if (st.absActive) {
+      const now = Date.now();
+      if (now - st.lastAbsRumble > 72) {
+        st.lastAbsRumble = now;
+        engine.ruck(0.16 + 0.14 * maxAbs, 0.08, 55, 'abs');
+      }
+    }
+
+    const lock = W.lenk * Math.PI / 180;
+    st.dampedSteering = Math.max(-1, Math.min(1, z.delta / lock));
+    st.pacNutzV = maxNutzV;
+    st.pacNutzH = maxNutzH;
+    const wirkV = (rho) => (rho <= 1 ? 1 : vfLpKurve(rho, W.abV, W.wV) / rho);
+    const zielU = maxNutzV <= 1 ? 1 : ((!ohneHilfe && maxBlock < 0.15) ? (1 / maxNutzV) : wirkV(maxNutzV));
+    st.pacUnter = zielU;
+    const betaEnd = z.vx > 4 ? Math.atan2(z.vy, z.vx) : 0;
+    const ueberAn = !!(cfg.pacejkaUebersteuern || cfg.zevOel > 0);
+    if (ueberAn && maxNutzH > 1.02 && Math.abs(betaEnd) > 0.04) {
+      st.pacUeber = Math.min(cfg.pacejkaUeberMax || 0.35, Math.abs(betaEnd) * 1.4);
+      st.pacRichtung = Math.sign(z.r || u || st.pacRichtung);
+      st.pacLeistung = gasIn > 0.4;
+      st.pacZustand = 'ueber';
+    } else {
+      st.pacUeber = 0;
+      st.pacLeistung = false;
+      st.pacZustand = maxNutzV > 1.02 ? 'unter' : '';
+      if (!st.pacZustand) st.pacRichtung = 0;
+    }
+
+    // 1:1 Bahngeschwindigkeit -> BLE motorPWM (gemessen 5,45 km/h real bei motorPWM = 1,0 & topSpeedScale = 1,0)
+    let output;
+    if (E.rueck) {
+      output = -Math.min(cfg.reverseOutputSpan, Math.abs(st.speedKmh) / LC_ECHT_VOLL_KMH);
+      if (gasIn > 0.02) output = Math.min(output, -cfg.minMoveThrottle * gasIn * cfg.reverseOutputSpan);
+      output = Math.max(-cfg.reverseOutputSpan, Math.min(0, output));
+    } else {
+      output = Math.min(1, Math.max(0, st.speedKmh) / LC_ECHT_VOLL_KMH);
+      if (gasIn > 0.02 && !E.leer) output = Math.max(output, cfg.minMoveThrottle * gasIn);
+      if (gasIn <= 0.02 && Math.abs(st.speedKmh) < cfg.crawlCutoffKmh && v < 2.0) output = 0;
+    }
+
+    // 1:1 Kurvenkruemmung -> BLE servoAngle fuer das echte 1:50 Carrera-Hybrid-Auto
+    const vxAbs = Math.abs(z.vx);
+    const kappaKin = Math.tan(z.delta) / W.l;
+    const kappaDyn = vxAbs > 1.5 ? (z.r / vxAbs) : kappaKin;
+    const wDyn = Math.max(0, Math.min(1, (vxAbs - 1.5) / 2.5));
+    let kappa = kappaKin * (1 - wDyn) + kappaDyn * wDyn;
+    if (!ueberAn) {
+      if (Math.abs(u) < 0.03) kappa = 0;
+      else if (kappa * u < 0) kappa = 0;
+      else if (Math.abs(kappa) > Math.abs(kappaKin)) kappa = Math.sign(kappa) * Math.abs(kappaKin);
+    }
+    if (maxBlock > 0.05) kappa *= Math.max(0.28, 1 - 0.65 * maxBlock);
+    const deltaCh = Math.atan(LC_CH_RADSTAND_M * REAL_SCALE * kappa);
+    const trim = (cfg.steerResponse || 3.0) / 3.0;
+    const zug = (st.tyrePull || 0) * Math.min(1, Math.abs(st.speedKmh) / (cfg.topSpeedKmh * 0.15));
+    engine.outputs.servoAngle = Math.max(-1, Math.min(1, (deltaCh / LC_CH_LOCK_RAD) * trim + zug));
+    engine.outputs.motorPWM = Math.max(-1, Math.min(1, output));
+    engine.outputs.lights.head = !!inputs.headlights;
+    engine.outputs.lights.brake = !E.rueck && bremsIn > 0.02;
+    return engine.outputs;
   }

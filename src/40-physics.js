@@ -1950,7 +1950,9 @@
       st.lcTcAn = 0; st.lcTcCut = 0; st.lcTcI = 0; st.lcTcPh = 0;
       st.lcDiff = 0; st.lcCaster = 0; st.lcBremsF = 1; st.lcVortrieb = 1;
       st.lcS = undefined; st.lcV = 0;
+      if (this.lcEcht && typeof vfLpStand === 'function') vfLpStand(this.lcEcht);
     }
+    setLcAuto(id) { this.lcAutoId = id || ''; }
 
     // rpm comes from the gear RATIO, not from the band edges. Consequence straight out of
     // the real data: gears 1-5 hit the limiter at their top speed, 6th tops out at
@@ -2602,6 +2604,13 @@
       st.brakeKalt = (cfg.gran || cfg.pacejka) ? Math.min(0.5, Math.min(1, cfg.brakeFadeEffect)
         * (bias * kaltVon(st.brakeTempF) + (1 - bias) * kaltVon(st.brakeTempR))) : 0;
 
+      // v2.0.52: Echt-Auto LibreCorsa nutzt exakt dasselbe 4-Rad-Modell & die 1:1-Bahnskalierung
+      // aus 60d5-librecorsa.js (inkl. modellspezifischer Fahrzeugprofile). Virtuelles LibreCorsa
+      // fuehrt this.vfLp und bleibt davon unberuehrt; alle anderen Modi laufen bitgleich weiter.
+      if (istLc && !this.vfLp && typeof lcEchtSchritt === 'function') {
+        return lcEchtSchritt(this, inputs, dt);
+      }
+
       const resist = this.resistAt(st.speedKmh, A, onPower, st.currentGear, st.setupDrag); // always >= 0
       let accel = 0;
       let output = 0;
@@ -3030,6 +3039,14 @@
       if (this.spieler === 1 && !quelle && typeof VF !== 'undefined' && VF && VF.aktiv && VF.rallye && typeof vfRallyeManuellGang === 'function') {
         vfRallyeManuellGang(direction, { autoMode: !!cfg.autoShift });
         return;
+      }
+      if (cfg.gran && cfg.granArt === 'librecorsa' && this.lcEcht && !this.vfLp) {
+        if (quelle === 'auto') return;
+        if (!cfg.autoShift && st.driveMode === 'forward' && direction < 0 && this.lcEcht.gang > 0
+            && typeof vfLpDrehzahl === 'function' && vfLpDrehzahl(this.lcEcht, this.lcEcht.gang - 1) >= 9250) {
+          this.lcEcht.wunschT = 0.45;
+          return;
+        }
       }
       const stopped = Math.abs(st.speedKmh) < cfg.reverseStandstillKmh;
       const vomGetriebe = quelle === 'auto';

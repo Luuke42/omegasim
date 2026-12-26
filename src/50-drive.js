@@ -3921,6 +3921,11 @@
     const ziel = (typeof dirtyAirLevel === 'function') ? dirtyAirLevel() : 0;
     const ps = physEngine.state;
     ps.dirtyAir += (ziel - ps.dirtyAir) * Math.min(1, dt * 4);
+    if (typeof lcEchtAutoFuer === 'function') {
+      const m1 = (typeof playerCar !== 'undefined' && playerCar && typeof carModellWert === 'function')
+        ? carModellWert(playerCar.modellId) : '';
+      physEngine.lcAutoId = lcEchtAutoFuer(m1);
+    }
     const out = (typeof VF !== 'undefined' && VF && VF.aktiv && VF.rallye && typeof vfRallyePhysikAusgabe === 'function')
       ? vfRallyePhysikAusgabe(physEngine.state, steer, rawThrottle, rawBrake, headlightsOn)
       : physEngine.update({ steering: steer, throttle: rawThrottle, brake: rawBrake,
@@ -4083,6 +4088,10 @@
         z.rumbleAt = jetzt;
         padRumble(0.12, 0.34, OFFTRACK_RUMBLE_MS, 'abseits', z.nr);
       }
+    }
+    if (typeof lcEchtAutoFuer === 'function') {
+      const mz = (z && z.car && typeof carModellWert === 'function') ? carModellWert(z.car.modellId) : '';
+      z.motor.lcAutoId = lcEchtAutoFuer(mz);
     }
     const out = z.motor.update({ steering: lenkung, throttle: gas,
                                      brake: bremse,

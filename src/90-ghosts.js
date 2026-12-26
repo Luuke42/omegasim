@@ -940,8 +940,7 @@
   function padLoopTick() {
     padLoopPending = false;
     if (!padLoopRunning) return;
-    pollGamepad();
-    schedulePadTick();
+    try { pollGamepad(); } finally { schedulePadTick(); }
   }
 
   window.addEventListener('gamepadconnected', (e) => {
@@ -1676,11 +1675,26 @@
   // (97-sessions.js schreibt car.role mit), und ein umbenannter Rollenname wuerde jede
   // gespeicherte Garage einer aelteren Fassung ungueltig machen. Also: englisch wie die
   // drei anderen, und ab jetzt fest.
+  // v2.0.47: Merkt, ob der Mehrspieler-Modus nur automatisch beim Durchblaettern der
+  // Rollen ueber "Spieler 2..4" eingeschaltet wurde (nicht manuell in Optionen -> 2 Spieler).
+  // Sobald kein Auto mehr Spieler 2..4 traegt, schaltet der Modus automatisch wieder aus,
+  // damit weder padNativ noch die aktive Pad-Auswahl nach einem Autowechsel verstellt bleiben.
+  let zweiSpielerAutoAn = false;
   function setCarRole(car, role) {
+    const warPlayerCar = playerCar;
     if (role === 'player') {
       // Exactly one player. Anything that was the player falls back to no role rather than
       // silently becoming a ghost.
-      garage.forEach(c => { if (c !== car && c.role === 'player') c.role = 'none'; });
+      garage.forEach(c => {
+        if (c !== car && c.role === 'player') {
+          c.role = 'none';
+          c.ghost = null;
+          c.modeBytes = null;
+          c.railLight = null;
+          if (c.rx) writeToCar(c, 0, 0, trackModeBit() | LIGHT_HEAD);
+          carRolleMerken(c);
+        }
+      });
       playerCar = car;
     } else if (playerCar === car) {
       playerCar = null;
@@ -1708,6 +1722,7 @@
     // Kaestchen in den Optionen geht mit (siehe zweiSpielerSetzen in 50-drive.js).
     const zNeu = zusatzPlatzVonRolle(role);
     if (zNeu && !zweiSpieler) {
+      zweiSpielerAutoAn = true;
       if (typeof zweiSpielerSetzen === 'function') zweiSpielerSetzen(true);
       showHudToast(t('MEHRSPIELER-MODUS AN'));
       log('Mehrspieler-Modus eingeschaltet, weil eine Rolle "Spieler ' + zNeu.nr + '" vergeben wurde.',
@@ -1740,6 +1755,27 @@
       car.modeBytes = null;
       car.railLight = null;
       car.parked = null;
+    }
+    // v2.0.47: Wurde Mehrspieler nur beim Durchschalten ueber Spieler 2..4 eingeschaltet und
+    // traegt jetzt kein Auto mehr eine Zusatzspieler-Rolle, wieder sauber abschalten.
+    if (zweiSpieler && zweiSpielerAutoAn && !zusatzPlaetze().some((z) => z.car)) {
+      zweiSpielerAutoAn = false;
+      if (typeof zweiSpielerSetzen === 'function') zweiSpielerSetzen(false);
+    }
+    // v2.0.47: Beim Wechsel des gesteuerten Autos (Spieler 1) Boxen-Sensorstatus und haengende
+    // Pad-Sperren sauber zuruecksetzen sowie Pad-Pollschleife und Motorton absichern.
+    if (playerCar !== warPlayerCar) {
+      if (typeof dashBoxZuruecksetzen === 'function') dashBoxZuruecksetzen();
+      if (typeof rennPauseAktiv === 'function' && !rennPauseAktiv() && typeof rennPause !== 'undefined') {
+        rennPause.gasWarten[1] = false;
+        rennPause.inputWarten.delete(SRC.PAD);
+        rennPause.steerWarten.delete(SRC.PAD);
+      }
+      if (typeof releaseInput === 'function') releaseInput(SRC.PAD);
+      if (!padLoopRunning && navigator.getGamepads && Array.from(navigator.getGamepads()).some(Boolean)) {
+        startPadLoop();
+      }
+      if (typeof echtTonAnwenden === 'function') { try { echtTonAnwenden(); } catch (e) { /* egal */ } }
     }
     // v1.0.25: ein geparktes Safety Car steht dunkel.
     if (role === 'safetycar' && typeof safetyCarLichtAus === 'function') safetyCarLichtAus(car);
@@ -2632,7 +2668,14 @@
   const VERB_SCHRITT_NAME = { connect: 'Verbindung', Dienste: 'Dienste', Abo: 'Abo der Meldungen' };
   function verbGrund(schritt, err) {
     const n = VERB_SCHRITT_NAME[schritt];
-    return (n ? t(n) + ': ' : '') + verbFehlerText(err);
+    const msg = verbFehlerText(err);
+    let text = (n ? t(n) + ': ' : '') + msg;
+    // v2.0.47: Viele Windows-/Intel-Bluetooth-Adapter (z. B. AX200) begrenzen auf 6-7 gleichzeitige BLE-Verbindungen.
+    const echteAutos = garage.filter((c) => c && !c.sim).length;
+    if (schritt === 'connect' && echteAutos >= 6 && /Connection attempt failed|timeout|Zeitüberschreitung/i.test(msg)) {
+      text += ' (' + t('Hinweis: Viele Bluetooth-Adapter erlauben höchstens 6-7 gleichzeitige BLE-Verbindungen. Tipp: Controller per USB verbinden oder „Zweiter Laptop“ nutzen.') + ')';
+    }
+    return text;
   }
   function verbLageText() {
     if (verbLage.art === 'fehler') {
@@ -13449,6 +13492,13 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     const roh = list.filter(p => p.mapping !== 'standard');
     return gemappt.concat(roh);
   }
+  function padsAktivBest(sortiert) {
+    const gemappt = sortiert.filter(p => p.mapping === 'standard');
+    const pool = gemappt.length ? gemappt : sortiert;
+    let best = pool[0] || null;
+    pool.forEach((p) => { if (best && (p.timestamp || 0) > (best.timestamp || 0)) best = p; });
+    return best;
+  }
   function padsFuerSpieler() {
     const sortiert = padsSortiert();
     // OHNE ZWEI-SPIELER-MODUS (v0.8.41): das zuletzt benutzte Pad faehrt und bedient die Menues,
@@ -13457,11 +13507,15 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     // pollGamepad kehrte vor allen Menues zurueck; und das "erste" Pad der Browserliste kippt,
     // wenn ein Bluetooth-Pad kurz schlaeft.
     if (typeof zweiSpieler === 'undefined' || !zweiSpieler) {
-      const gemappt = sortiert.filter(p => p.mapping === 'standard');
-      const pool = gemappt.length ? gemappt : sortiert;
-      let best = pool[0] || null;
-      pool.forEach((p) => { if (best && (p.timestamp || 0) > (best.timestamp || 0)) best = p; });
-      return { p1: best, p2: null, p3: null, p4: null };
+      return { p1: padsAktivBest(sortiert), p2: null, p3: null, p4: null };
+    }
+    // v2.0.47: Solange kein Zusatzspieler-Auto (Spieler 2..4) und kein virtueller Splitscreen aktiv ist,
+    // bleibt das zuletzt bewegte Standard-Pad Spieler 1 (bei gleichen Zeitstempeln unveraendert sortiert[0..3]).
+    const echtMehr = zusatzAktiv().length > 0 || (typeof VF !== 'undefined' && VF && VF.p2);
+    if (!echtMehr) {
+      const best = padsAktivBest(sortiert);
+      const rest = best ? sortiert.filter((p) => p !== best) : [];
+      return { p1: best, p2: rest[0] || null, p3: rest[1] || null, p4: rest[2] || null };
     }
     const a = sortiert[0] || null;
     const b = sortiert.length > 1 ? sortiert[1] : null;
@@ -13513,6 +13567,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
 
   if ($('opt-zwei-an')) {
     $('opt-zwei-an').addEventListener('change', (e) => {
+      zweiSpielerAutoAn = false;
       zweiSpielerSetzen(e.target.checked);
       zweiSpielerKachelZeichnen();
     });
@@ -13660,13 +13715,16 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   function padNativ(pad) {
     padNativLage.an = false;
     const o = window.OmegaPad;
+    const mehrPad = typeof zweiSpieler !== 'undefined' && zweiSpieler
+      && (zusatzAktiv().length > 0 || (typeof VF !== 'undefined' && VF && VF.p2))
+      && padsSortiert().length > 1;
     // DIAGNOSE (temporaer, Latenz): ein paar Mal ausgeben, warum der Direktweg nicht greift.
     if (window.MT_DIAG && window.MT_DIAG.padLog < 3) {
       let dw = null, grund;
       if (!pad) grund = 'kein Web-Pad';
       else if (!o || typeof o.lesen !== 'function') grund = 'kein OmegaPad/lesen';
       else if (pad.mapping !== 'standard') grund = 'mapping=' + pad.mapping;
-      else if (typeof zweiSpieler !== 'undefined' && zweiSpieler) grund = 'zweiSpieler-Modus';
+      else if (mehrPad) grund = 'zweiSpieler-Modus (mehrere Pads)';
       else {
         try { dw = String(o.lesen()).split(',').map(Number); } catch (e) { dw = null; }
         if (!dw || dw.length < 8) grund = 'lesen() leer';
@@ -13678,7 +13736,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       log('[Pad-Diagnose] Direktweg aus: ' + grund + (dw ? ' · geraete=' + dw[7] + ' · ereignisse=' + dw[8] : ''), 'warn');
     }
     if (!pad || !o || typeof o.lesen !== 'function' || pad.mapping !== 'standard') return pad;
-    if (typeof zweiSpieler !== 'undefined' && zweiSpieler) return pad;
+    if (mehrPad) return pad;
     let w;
     try { w = String(o.lesen()).split(',').map(Number); } catch (e) { return pad; }
     padNativLage.letzte = w;
@@ -13737,8 +13795,14 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     }
     // Spieler 2 zuerst, und ohne Bedingung auf `pad`: sein Eingang muss auch dann auf null
     // gehen, wenn Spieler 1 gar kein Pad hat (der Rumpf darunter kehrt dann frueh zurueck).
+    // v2.0.47: Ist kein Spieler-1-Auto vergeben, aber genau ein Zusatzspieler-Auto (z. B. Spieler 2
+    // nach Rollenwechsel) und nur 1 Controller verbunden, faehrt dieser im Cockpit ueber p1 mit.
+    const aktivZ = zweiSpieler ? zusatzAktiv() : [];
+    const alleinZ = (!playerCar && aktivZ.length === 1 && spieler.p1 && !spieler['p' + aktivZ[0].nr]
+      && !(typeof VF !== 'undefined' && VF && VF.aktiv)
+      && !(typeof konsoleMenue === 'function' && konsoleMenue())) ? aktivZ[0] : null;
     for (const z of zusatzPlaetze()) {
-      if (zweiSpieler) pollPadZusatz(spieler['p' + z.nr] || null, z);
+      if (zweiSpieler) pollPadZusatz(spieler['p' + z.nr] || (z === alleinZ ? spieler.p1 : null), z);
       else {
         z.steer = 0; z.throttle = 0;
         if (typeof gasBremseRueckwaertsPruefen === 'function') gasBremseRueckwaertsPruefen(0, 0, z);

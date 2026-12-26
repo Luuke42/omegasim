@@ -6653,7 +6653,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">2.0.46</span></span>
+        <span class="foot-ver">v<span id="app-version">2.0.47</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -12743,9 +12743,10 @@
           Schiene.<br>
           <b>Carrera Hybrid Boxengasse (0x0E / 0x0F)</b>: der Stopp klappt ausschlie&szlig;lich
           in der physischen Carrera-Hybrid-Boxengasse (Code 0x0E Einfahrt, 0x0F Bucht). Ist eine
-          Boxengasse im Streckenlayout eingebaut, gilt diese Regel automatisch. Im Mitlenken-Modus
-          (Fahrhilfe Querlage/Voll) l&ouml;st der Boxenstopp beim Einfahren und Halten automatisch
-          aus, und beim Herausfahren d&auml;mpft eine sanfte Rampe den Firmware-Geschwindigkeitsschub.<br>
+          Boxengasse im Streckenlayout eingebaut, gilt diese Regel automatisch. Kein automatischer
+          Pit Limiter beim Vorbeifahren; im Mitlenken-Modus (Fahrhilfe Querlage/Voll) startet der
+          Service beim Anhalten in der Boxengasse automatisch, und nach dem Service d&auml;mpft
+          eine sanfte Rampe den Firmware-Geschwindigkeitsschub.<br>
           <b>Neben der Strecke</b>: der Stopp wird von Hand angefordert und beginnt erst,
           wenn das Auto neben der Bahn steht (Byte&nbsp;12&nbsp;=&nbsp;0x00). Der Knopf sagt
           also, DASS ein Stopp kommt, die Bahnkante sagt, WO er anf&auml;ngt. Nur auf der

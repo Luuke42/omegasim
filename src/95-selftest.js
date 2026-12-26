@@ -54655,3 +54655,17 @@
     mass.push('Porsche vs Kaefer 5,85s: ' + vP.toFixed(0) + ' vs ' + vK.toFixed(0) + ' km/h; Lenk low/high=' + sLow.toFixed(2) + '/' + sHigh.toFixed(2) + '; ABS0 blk=' + maxBlk.toFixed(2));
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });
+
+  // v2.0.53: Cockpit-Mesh & Instrumenten-Atlas werden schon beim Fahrzeugladen vorab geladen (kein Ruckeln beim Kamerawechsel)
+  stAdd('v2.0.53: Virtuelles Cockpit wird beim Fahrzeugstart vorab geladen & Instrumenten-Upload gedrosselt', () => {
+    const f = [];
+    const sStart = typeof virtuellStarten === 'function' ? String(virtuellStarten) : '';
+    const sLaden = typeof vfVrCockpitLaden === 'function' ? String(vfVrCockpitLaden) : '';
+    const sInstr = typeof vfCockpitInstrTex === 'function' ? String(vfCockpitInstrTex) : '';
+    const sMalen = typeof vfVrCockpitMalen === 'function' ? String(vfVrCockpitMalen) : '';
+    if (sStart.indexOf('vfVrCockpitLaden(gl, VF.modell)') < 0) f.push('virtuellStarten laedt Cockpit nicht vorab');
+    if (sLaden.indexOf('vfInstrEntry(gl, atlasUrl)') < 0) f.push('vfVrCockpitLaden laedt Instrumenten-Atlas nicht vorab');
+    if (sInstr.indexOf('uploads < 2') < 0 || sInstr.indexOf('< 66') < 0) f.push('vfCockpitInstrTex nicht auf 66ms/2 Kacheln begrenzt');
+    if (sMalen.indexOf('VF_CK_TINT_EMIS_U3') < 0) f.push('vfVrCockpitMalen nutzt noch Inline-Farb-Arrays');
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Preload in virtuellStarten + Atlas-Preload + max 2 Kacheln/66ms + konstante Tint-Arrays' };
+  });

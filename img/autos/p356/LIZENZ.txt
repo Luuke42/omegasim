@@ -1,0 +1,9 @@
+Porsche 356 A Rennversion – Aufbau von Gnen54 (OmegaSim CAD) auf einer Karosserie von Vehicle World (Designerin Revantika),
+1:50 für das Carrera-HYBRID-Chassis. Freigabe: Vehicle World erlaubt die Verwendung ihrer Karosserien (Cults-Nachricht
+07.12.2026, gilt laut Gnen54 für alle Fahrzeuge von Vehicle World); von Gnen54 am 14.12.2026 zur Veröffentlichung freigegeben.
+Eigene Teile (Stoßstangen, Leuchten, Außenspiegel, Felgen, Reifen, Innenraum, Armaturenbrett, Lenkrad, Fahrer, Chassis,
+Scheiben, Farben, Fahrzeugdaten): Gnen54, CC BY 4.0.
+Umgewandelt für die virtuelle Fahrt (13.12.2026): ×50 auf Originalgröße, Karosserie per Quadrik-Vereinfachung (30 %, Performance 10 %)
+vereinfacht, Scheiben aus den Öffnungen der Karosserie erzeugt. Fahrzeugdaten sind Schätzwerte.
+Sportauspuff „Sebring“ (14.12.2026) von Gnen54 aus Fusion (STL, 1:50), längs nach Gnen54s Bild am Chassis, Höhe so, dass das Endrohr knapp unter der hinteren Stoßstange endet, ×50; Performance-Fassung per Quadrik-Vereinfachung.
+Instrumente, Lenkrad und Fahrer (für die virtuelle Fahrt erzeugt): Gnen54, CC BY 4.0 (25.12.2026).

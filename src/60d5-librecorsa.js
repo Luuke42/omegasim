@@ -215,6 +215,13 @@
       gaenge: [58, 92, 126, 158, 188], kV: 62e3, kH: 70e3, dV: 4200, dH: 4800, sV: 29e3, sH: 12e3,
       muV: 1.18, muH: 1.46, alV: 9.8, alH: 6.9, bremsG: 1.35, bremsV: 0.605, lenkTempo: 0.92, gQuer: 1.18, gQuerV: 1.5e-5,
     },
+    // PR Gnen54 (25.12.2026): Porsche 356 A Rennversion, 1,6-l-Boxer mit 115 PS (geschaetzt, wie der Fusca abgeleitet)
+    p356: {
+      art: 'klassik_strasse', m: 820, iz: 1060, ix: 310, iy: 1130, l: 2.515, vorn: 0.380, h: 0.40, spurV: 1.44, spurH: 1.44, rV: 0.350, rH: 0.350,
+      mRad: 26, kR: 210e3, fzV: 1650, fzH: 2690, ca: 0.22, cwA: 0.72, kW: 85, motor: 'classic', tauAuf: 0.080,
+      gaenge: [58, 92, 126, 158, 190], kV: 68e3, kH: 74e3, dV: 4500, dH: 5000, sV: 32e3, sH: 13e3,
+      muV: 1.22, muH: 1.50, alV: 9.6, alH: 6.8, bremsG: 1.38, bremsV: 0.605, lenkTempo: 0.94, gQuer: 1.22, gQuerV: 1.5e-5,
+    },
     caravelle: {
       art: 'bus', m: 1750, iz: 2850, ix: 880, iy: 2900, l: 2.515, vorn: 0.490, h: 0.58, spurV: 1.62, spurH: 1.58, rV: 0.325, rH: 0.350,
       fzV: 4550, fzH: 4750, kW: 132, motor: 'classic',

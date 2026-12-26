@@ -1,0 +1,440 @@
+{
+ "name": "Porsche 356 A Rennversion (Gnen54)",
+ "kennung": "p356",
+ "quelle": "Karosserie Porsche 356 A von Vehicle World (Designerin Revantika), Aufbau und Anbauteile von Gnen54, 1:50 für das Carrera-HYBRID-Chassis, ×50 auf Originalgröße; Rennausführung (hartes Fahrwerk, getunter Motor); Scheiben aus den Karosserie-Öffnungen erzeugt; Fahrdaten geschätzt. Freigabe Vehicle World (07.12.2026), siehe LIZENZ.txt.",
+ "lizenz": "Karosserie: Vehicle World (Freigabe); eigene Teile Gnen54, CC BY 4.0 – siehe LIZENZ.txt",
+ "koordinaten": "m; +x links, +y oben, +z vorn",
+ "ecken": 273108,
+ "indizes": 1626444,
+ "indexAb": 8739456,
+ "schritt": 32,
+ "teile": [
+  {
+   "name": "Karosserie 1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "p356_silber.png",
+   "ecke0": 0,
+   "ecken": 45383,
+   "index0": 0,
+   "indizes": 269505
+  },
+  {
+   "name": "Karosserie 2",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "p356_silber.png",
+   "ecke0": 45383,
+   "ecken": 45839,
+   "index0": 269505,
+   "indizes": 269502
+  },
+  {
+   "name": "Karosserie 3",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "p356_silber.png",
+   "ecke0": 91222,
+   "ecken": 45343,
+   "index0": 539007,
+   "indizes": 269502
+  },
+  {
+   "name": "Rennstreifen",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "p356_blau.png",
+   "ecke0": 136565,
+   "ecken": 20086,
+   "index0": 808509,
+   "indizes": 117303
+  },
+  {
+   "name": "Kennzeichen",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "p356_kennzeichen.png",
+   "ecke0": 156651,
+   "ecken": 4,
+   "index0": 925812,
+   "indizes": 6
+  },
+  {
+   "name": "Stoßstangen",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "p356_stoss.png",
+   "ecke0": 156655,
+   "ecken": 9960,
+   "index0": 925818,
+   "indizes": 59994
+  },
+  {
+   "name": "Chassis",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "p356_unterboden.png",
+   "ecke0": 166615,
+   "ecken": 6785,
+   "index0": 985812,
+   "indizes": 42000
+  },
+  {
+   "name": "Innenraum",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "p356_innen.png",
+   "ecke0": 173400,
+   "ecken": 2603,
+   "index0": 1027812,
+   "indizes": 15780
+  },
+  {
+   "name": "Armaturenbrett",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "p356_silber_d.png",
+   "ecke0": 176003,
+   "ecken": 5999,
+   "index0": 1043592,
+   "indizes": 35994
+  },
+  {
+   "name": "Lenkrad",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "p356_lenkrad.png",
+   "ecke0": 182002,
+   "ecken": 7728,
+   "index0": 1079586,
+   "indizes": 45108
+  },
+  {
+   "name": "Außenspiegel",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "p356_blau.png",
+   "ecke0": 189730,
+   "ecken": 3976,
+   "index0": 1124694,
+   "indizes": 23994
+  },
+  {
+   "name": "Rücklichter",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "p356_ruecklicht.png",
+   "ecke0": 193706,
+   "ecken": 1168,
+   "index0": 1148688,
+   "indizes": 6984
+  },
+  {
+   "name": "Scheinwerferglas",
+   "rolle": "scheinwerferglas",
+   "gruppe": "auto",
+   "tex": "p356_scheinwerfer.png",
+   "ecke0": 194874,
+   "ecken": 6030,
+   "index0": 1155672,
+   "indizes": 35994
+  },
+  {
+   "name": "Blickschutz",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "p356_schwarz.png",
+   "ecke0": 200904,
+   "ecken": 8,
+   "index0": 1191666,
+   "indizes": 36
+  },
+  {
+   "name": "Scheiben",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "p356_glas.png",
+   "ecke0": 200912,
+   "ecken": 15977,
+   "index0": 1191702,
+   "indizes": 90000
+  },
+  {
+   "name": "Reifen vorn",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "p356_reifen.png",
+   "ecke0": 216889,
+   "ecken": 2174,
+   "index0": 1281702,
+   "indizes": 13044,
+   "achse": "vorn"
+  },
+  {
+   "name": "Felge vorn",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "p356_felge.png",
+   "ecke0": 219063,
+   "ecken": 12698,
+   "index0": 1294746,
+   "indizes": 86796,
+   "achse": "vorn"
+  },
+  {
+   "name": "Reifen hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "p356_reifen.png",
+   "ecke0": 231761,
+   "ecken": 2174,
+   "index0": 1381542,
+   "indizes": 13044,
+   "achse": "hinten"
+  },
+  {
+   "name": "Felge hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "p356_felge.png",
+   "ecke0": 233935,
+   "ecken": 14556,
+   "index0": 1394586,
+   "indizes": 95310,
+   "achse": "hinten"
+  },
+  {
+   "name": "Auspuff",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "p356_auspuff.png",
+   "ecke0": 248491,
+   "ecken": 11490,
+   "index0": 1489896,
+   "indizes": 58662
+  },
+  {
+   "name": "Instrumente",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "p356_uhren.png",
+   "ecke0": 259981,
+   "ecken": 123,
+   "index0": 1548558,
+   "indizes": 360
+  },
+  {
+   "name": "Fahrer Anzug",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "p356_blau.png",
+   "ecke0": 260104,
+   "ecken": 7056,
+   "index0": 1548918,
+   "indizes": 42216
+  },
+  {
+   "name": "Fahrer Handschuhe",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "p356_schwarz.png",
+   "ecke0": 267160,
+   "ecken": 2780,
+   "index0": 1591134,
+   "indizes": 16632
+  },
+  {
+   "name": "Fahrer Helm",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "p356_silber_d.png",
+   "ecke0": 269940,
+   "ecken": 729,
+   "index0": 1607766,
+   "indizes": 4362
+  },
+  {
+   "name": "Fahrer Visier",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "p356_schwarz.png",
+   "ecke0": 270669,
+   "ecken": 385,
+   "index0": 1612128,
+   "indizes": 2028
+  },
+  {
+   "name": "Fahrer Gurt",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "p356_ruecklicht.png",
+   "ecke0": 271054,
+   "ecken": 2054,
+   "index0": 1614156,
+   "indizes": 12288
+  }
+ ],
+ "schatten": "shadow.png",
+ "lichter": {
+  "brems": [
+   [
+    0.52,
+    0.353,
+    -2.117,
+    0.12
+   ],
+   [
+    -0.52,
+    0.353,
+    -2.117,
+    0.12
+   ]
+  ],
+  "rueck": [
+   [
+    0.52,
+    0.353,
+    -2.117,
+    0.12
+   ],
+   [
+    -0.52,
+    0.353,
+    -2.117,
+    0.12
+   ]
+  ],
+  "front": [
+   [
+    0.723,
+    0.64,
+    1.997,
+    0.14
+   ],
+   [
+    -0.723,
+    0.64,
+    1.997,
+    0.14
+   ]
+  ]
+ },
+ "physik": {
+  "masse": 820.0,
+  "schwerpunktHoehe": 0.34,
+  "radstand": 2.515,
+  "a": 1.5593,
+  "b": 0.9557,
+  "vorderachse": 1.3415,
+  "hinterachse": -1.1735,
+  "laenge": 4.566,
+  "breite": 2.073,
+  "hoehe": 1.383,
+  "massenVerteilung": 0.8,
+  "lenkGrad": 40.0,
+  "bremsVorn": 0.62,
+  "cx": 0.46,
+  "stirnflaeche": 1.8,
+  "auftriebVorn": 0.3,
+  "auftriebHinten": 0.3,
+  "fluegelVorn": 0.0,
+  "fluegelHinten": 0.0,
+  "leerlauf": 850.0,
+  "begrenzer": 6900.0,
+  "reifen": {
+   "vorn": {
+    "radius": 0.35,
+    "breite": 0.31,
+    "spur": 1.435,
+    "bodenfreiheit": 0.06,
+    "mu": 1.2
+   },
+   "hinten": {
+    "radius": 0.35,
+    "breite": 0.31,
+    "spur": 1.435,
+    "bodenfreiheit": 0.06,
+    "mu": 1.2
+   }
+  },
+  "feder": {
+   "vorn": {
+    "k": 140000.0,
+    "druck": 12500.0,
+    "zug": 19000.0,
+    "weg": 0.09,
+    "stab": 60000.0
+   },
+   "hinten": {
+    "k": 115000.0,
+    "druck": 9000.0,
+    "zug": 17000.0,
+    "weg": 0.09,
+    "stab": 22000.0
+   }
+  },
+  "gefedert": 740.0,
+  "rueckschaltRpm": 5200,
+  "drehmomentUnten": 0.7,
+  "leistungFaktor": 0.751
+ },
+ "haube": {
+  "vor": -0.08,
+  "hoch": 1.18,
+  "seite": 0.36,
+  "neigung": 6,
+  "fov": 70,
+  "fovH": 95
+ },
+ "spiegel": {
+  "vor": 0.31,
+  "hoch": 0.99,
+  "seite": 0.92
+ },
+ "glas": {
+  "tint": [
+   0.03,
+   0.04,
+   0.045
+  ],
+  "alpha": 0.86
+ },
+ "steckbrief": {
+  "charakter": {
+   "de": "Leichter Renn-Klassiker: hart abgestimmt, giftig von unten, das Heck will mit Gefühl geführt werden.",
+   "en": "Light racing classic: stiffly set up, eager from low revs, the tail wants a gentle hand.",
+   "es": "Clásico de carreras ligero: reglaje duro, vivo desde abajo, la zaga pide tacto."
+  },
+  "motor": {
+   "de": "1,6-l-Boxer-Vierzylinder, luftgekühlt, Renntuning",
+   "en": "1.6 l air-cooled flat four, race tuned",
+   "es": "Bóxer de cuatro cilindros de 1,6 l refrigerado por aire, preparación de carreras"
+  },
+  "daten": {
+   "hubraum": 1.6,
+   "ps": 115
+  }
+ },
+ "lack": {
+  "tex": "p356_silber.png",
+  "glanz": 2.6
+ },
+ "perf": "auto_perf",
+ "vr_eye": [
+  0.36,
+  1.18,
+  -0.08
+ ],
+ "lenkrad": {
+  "pivot": [
+   0.3721,
+   0.7302,
+   0.2967
+  ],
+  "tilt_deg": 23.5,
+  "faktor": 2.8,
+  "teile": [
+   "Lenkrad"
+  ]
+ }
+}

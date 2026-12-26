@@ -1,0 +1,8 @@
+Baja-Käfer – Aufbau von Gnen54 (OmegaSim CAD) auf einer Karosserie von Vehicle World (Designerin Revantika), 1:50 für das
+Carrera-HYBRID-Chassis, ×50 auf Originalgröße (25.12.2026). Freigabe: Vehicle World erlaubt die Verwendung ihrer Karosserien
+(Cults-Nachricht 07.12.2026, gilt laut Gnen54 für alle Fahrzeuge von Vehicle World).
+Eigene Teile: Gnen54, Creative Commons Namensnennung 4.0 (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/deed.de
+  - aus Fusion: Auspuff, Armaturenbrett, Blickschutz, Fuchsfelgen, Chassis
+  - aus VW Käfer 1303 RS und VW Fusca 1500 Oettinger: Unterboden, Außenspiegel
+  - für die virtuelle Fahrt erzeugt: Reifen, Lenkrad, Sitze, Fahrer, Fensternetze, Scheiben, Spritzwand, Zifferblätter, Kennzeichen, Farben
+Leichte Fassung per Quadrik-Vereinfachung. Fahrzeugdaten sind Schätzwerte.

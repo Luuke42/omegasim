@@ -38235,7 +38235,7 @@
     const rm = $('race-mode'), merkRm = rm ? rm.value : null;
     const merkA = localStorage.getItem(VF_AUTO_STORE);
     try {
-      const gt3 = ['p992gt3r', 'mustanggt3', 'audirs5', 'mc12gt1', 'capri_gr5'], formel = ['formel26'], gnen = ['gt3', 'amggt', 'kaefer', 'spider', 'caravelle', 'fusca'];
+      const gt3 = ['p992gt3r', 'mustanggt3', 'audirs5', 'mc12gt1', 'capri_gr5'], formel = ['formel26'], gnen = ['gt3', 'amggt', 'kaefer', 'spider', 'caravelle', 'fusca', 'p356'];
       const kopf = gt3.concat(formel, gnen);
       rm.value = 'race';
       const L = vfAutoListe().map((a) => a.v);
@@ -38919,6 +38919,79 @@
   });
   // v1.8.105 BESTELLT: "der rote Porsche mit Drachen sollte etwas dunkelroter sein, goldene Felgen haben, und sehr glänzend sein
   // (glänzender Lack)"
+  // PR Gnen54 (25.12.2026): Porsche 356 A Rennversion und Baja-Kaefer.
+  stAdd('Virtuell PR Gnen54 (25.12.2026): Porsche 356 A und Baja-Käfer mit Modell, leichter Fassung, Instrumenten, Klang und Fahrerkamera', async () => {
+    if (location.protocol === 'file:') return { skip: true, mass: 'file://, der Browser verbietet das Laden' };
+    const f = [], mass = [], hol = async (u, art) => { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) throw new Error(u + ' ' + r.status); return art === 'bin' ? r.arrayBuffer() : r.json(); };
+    try {
+      if (VF_MODELL_PFADE.p356 !== 'img/autos/p356/' || VF_MOTOR_FEST.p356 !== 'fusca1500' || vfAutoKlasse('p356') !== 'classic_race') f.push('356 nicht eingetragen');
+      if (!VF_RALLYE_AUTOS.includes('baja') || VF_MODELL_PFADE.baja || vfAutoKlasse('baja') !== 'rally') f.push('Baja nicht (nur) in der Rallye-Liste');
+      if (vfModellPfad('baja') !== 'img/autos/baja/') f.push('Baja-Pfad ' + vfModellPfad('baja'));
+      const sp = vfRallyeCarSpec('baja');
+      if (sp === VF_RALLYE_CAR_SPECS.default || sp.drive !== 'rwd' || sp.layout !== 'rr') f.push('Baja ohne Rallye-Physik');
+      for (const [id, muss] of [['p356', ['Innenraum', 'Lenkrad', 'Fahrer', 'Scheiben', 'Kennzeichen', 'Instrumente']], ['baja', ['INT_Sitze', 'INT_Lenkrad', 'INT_Fahrer Anzug', 'Scheiben', 'Kennzeichen', 'INT_Instrumente', 'Schwarz Fensternetz']]]) {
+        const O = vfModellPfad(id), A = await hol(O + 'auto.json'), P = await hol(O + 'auto_perf.json');
+        const B = await hol(O + 'auto.bin', 'bin'), Bl = await hol(O + 'auto_perf.bin', 'bin');
+        if (B.byteLength !== A.indexAb + A.indizes * 2 || Bl.byteLength !== P.indexAb + P.indizes * 2) f.push(id + ': Dateilaenge');
+        if (P.format !== 'k16') f.push(id + ': leicht nicht kompakt');
+        for (const n of muss) for (const M of [A, P]) if (!M.teile.some((x) => x.name === n || x.name.indexOf(n + ' ') === 0)) f.push(id + (M === P ? ' leicht' : '') + ' ohne ' + n);
+        if (!(A.haube && A.haube.vor < 0.5 && A.haube.seite > 0)) f.push(id + ': Kamera nicht auf dem Fahrerplatz');
+        if (!A.teile.some((x) => vfTeilMeta(Object.assign({}, x))._figur)) f.push(id + ': Fahrerfigur nicht erkannt');
+        if (!(A.lenkrad && A.lenkrad.pivot.every(Number.isFinite) && A.lenkrad.teile.every((n) => A.teile.some((x) => x.name === n)))) f.push(id + ': Lenkrad dreht nicht mit');
+        if (A.lack && !A.teile.some((x) => x.tex === A.lack.tex)) f.push(id + ': lack.tex ' + A.lack.tex);
+        mass.push(id + ' ' + (A.indizes / 3) + ' / ' + (P.indizes / 3) + ' Dreiecke');
+      }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+  stAdd('Virtuell PR Gnen54 (25.12.2026): Rückspiegel auch in der Innenraumkamera, wenn das Auto keine 3D-Spiegel hat (Baja, 356)', () => {
+    const f = [], m = VF.modell, vr = VF.vr;
+    try {
+      VF.vr = null; VF.modell = { meta: { kennung: 'baja' } };
+      if (!vfSpiegelImCockpit()) f.push('ohne Cockpitmodell aus');
+      VF.modell = { meta: {}, vrCockpit: { meta: { teile: [{ rolle: 'spiegel_l' }] } } };
+      if (vfSpiegelImCockpit()) f.push('doppelt mit 3D-Spiegeln');
+      // Die Spiegel wandern auch in der Innenraumkamera mit der Sitzposition.
+      const L = vfSpiegelRechtecke(1280, 720, 'baja', 1, 'aussen'), V = { tanV: 0.675, neig0: vfSpiegelNeigung('cockpit', {}) };
+      const y = (hoch) => vfSpiegelMitSitz(L, 1280, 720, V, { hoch, vor: 0, neig: 0 })[0].q[1];
+      if (!(y(0.15) < y(0) && y(0) < y(-0.15))) f.push('Hoehenverstellung bewegt die Spiegel nicht: ' + [y(0.15), y(0), y(-0.15)]);
+      if (Math.abs(V.neig0 - 2.58) > 0.01 || vfSpiegelNeigung('haube', { haube: { neigung: 6 } }) !== 6) f.push('Neigung');
+    } finally { VF.modell = m; VF.vr = vr; }
+    return { ok: !f.length, mass: f.join(' | ') || 'Baja ja, mit 3D-Spiegeln nein' };
+  });
+  stAdd('Virtuell PR Gnen54 (25.12.2026): Motorleistung, Gangabstufung und Heckgriff je Auto wirken und gehen nach der Fahrt zurück', async () => {
+    if (location.protocol === 'file:') return { skip: true, mass: 'file://, der Browser verbietet das Laden' };
+    const f = [], merk = [VF.leistungF, VF.vmaxF, VF.momentU];
+    let mass = '';
+    try {
+      const st = { setupLeistung: 1, setupVmax: 1 };
+      VF.leistungF = 0.6; VF.vmaxF = 0.75; VF.momentU = 0;
+      vfLeistungHalten(st); vfLeistungHalten(st);
+      if (Math.abs(st.setupLeistung - 0.6) > 1e-9 || Math.abs(st.setupVmax - 0.75) > 1e-9) f.push('Leistung ' + st.setupLeistung + '/' + st.setupVmax);
+      st.setupLeistung = 1.08; st.setupVmax = 1;   // Rennstart setzt das Setup neu
+      vfLeistungHalten(st); vfLeistungZurueck(st);
+      if (st.setupLeistung !== 1.08 || st.setupVmax !== 1 || VF.leistungF !== 1) f.push('Leistung nicht zurueck');
+      const st2 = { setupLeistung: 1, setupVmax: 1 }; vfLeistungHalten(st2);
+      if (st2.setupLeistung !== 1 || st2.vfLeistSoll !== undefined) f.push('ohne Faktor veraendert');
+      const p = (await (await fetch('img/autos/baja/auto.json')).json()).physik;
+      const P = vfPhysikAus(p), nk = vfPhysikAus(Object.assign({}, p, { heck: null })), z = { vy: 0, r: 0 };
+      if (Math.abs(nk.muH / nk.muV - 1.28) > 1e-9 || nk.tc !== VF_GT3.tc || nk.driftGrenze) f.push('ohne heck veraendert');
+      let mx = 0; for (let i = 0; i < 240; i++) { vfDynamik(z, 14, 2, 1, 0.5, 1 / 60, 0.74, P); mx = Math.max(mx, -Math.atan2(z.vy, 14) * 57.3); }
+      if (!(mx > 6 && mx < 20)) f.push('Heck unter Gas ' + mx.toFixed(1) + ' Grad');
+      const c = physEngine.config, vor = [c.gears, c.upshiftRpm, c.downshiftRpm];
+      if (!VF.getriebeVorher) {
+        try {
+          vfGetriebeSetzen(p.getriebe);
+          if (c.gears === vor[0] || c.gears.length !== p.getriebe.baender.length || !(c.gears[0].ratio > vor[0][0].ratio)) f.push('Getriebe nicht gesetzt');
+          for (let i = 1; i < c.gears.length; i++) if (!(c.upshiftRpm * c.gears[i].ratio / c.gears[i - 1].ratio > c.downshiftRpm + 300)) f.push('Gang ' + (i + 1) + ' pendelt');
+        } finally { vfGetriebeZurueck(); }
+        if (c.gears !== vor[0] || c.upshiftRpm !== vor[1] || c.downshiftRpm !== vor[2]) f.push('Getriebe nicht zurueck');
+      }
+      mass = 'Heck unter Gas ' + mx.toFixed(1) + ' Grad, ' + p.getriebe.baender.length + ' eigene Gaenge';
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally { [VF.leistungF, VF.vmaxF, VF.momentU] = merk; }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass };
+  });
   stAdd('Virtuell PR Gnen54 (08.12.2026): VW Fusca 1500 Oettinger in der Liste mit Modell, leichter Fassung und eigenem Boxer-4-Klang; Kaefer 1303 mit Innenraum, Fahrer, Lenkrad und Fahrerkamera', async () => {
     if (location.protocol === 'file:') return { skip: true, mass: 'file://, der Browser verbietet das Laden' };
     const f = [], mass = [];
@@ -47278,11 +47351,11 @@
       if (vfStreckePopupListe().indexOf('rallye') < 0) f.push('rallye fehlt in vfStreckePopupListe');
       if (VF_MODELL_PFADE.capri_gr5 !== 'img/autos/capri_gr5/') f.push('capri_gr5 Pfad fehlt');
       if (VF_MOTOR_FEST.capri_gr5 !== 'capri_zakspeed') f.push('capri_gr5 Motor falsch');
-      if (typeof VF_RALLYE_NUR_AUTOS === 'undefined' || VF_RALLYE_NUR_AUTOS.length !== 18) {
-        f.push('VF_RALLYE_NUR_AUTOS Laenge != 18');
+      if (typeof VF_RALLYE_NUR_AUTOS === 'undefined' || VF_RALLYE_NUR_AUTOS.length !== 19) {
+        f.push('VF_RALLYE_NUR_AUTOS Laenge != 19');
       }
-      if (typeof VF_RALLYE_AUTOS === 'undefined' || VF_RALLYE_AUTOS.length !== 20) {
-        f.push('VF_RALLYE_AUTOS Laenge != 20');
+      if (typeof VF_RALLYE_AUTOS === 'undefined' || VF_RALLYE_AUTOS.length !== 21) {
+        f.push('VF_RALLYE_AUTOS Laenge != 21');
       }
       for (const a of (VF_RALLYE_NUR_AUTOS || [])) {
         if (Object.prototype.hasOwnProperty.call(VF_MODELL_PFADE, a.v)) f.push('Rallye-Auto in VF_MODELL_PFADE: ' + a.v);
@@ -47300,7 +47373,7 @@
       if (!vfIstRallyeModus()) f.push('vfIstRallyeModus() nach Wahl von rallye false');
       if (vfHandling() !== 'rallye') f.push('vfHandling() nicht auf rallye geschaltet: ' + vfHandling());
       const liste = vfAutoListe().map((a) => a.v);
-      if (liste.length !== 20 || liste.join(',') !== VF_RALLYE_AUTOS.join(',')) f.push('vfAutoListe Rallye-Filter falsch: ' + liste.length);
+      if (liste.length !== 21 || liste.join(',') !== VF_RALLYE_AUTOS.join(',')) f.push('vfAutoListe Rallye-Filter falsch: ' + liste.length);
       if (liste.indexOf('capri_gr5') >= 0) f.push('capri_gr5 faelschlich in Rallye waehlbar');
       for (const id of liste) {
         if (!vfModellPfad(id) || vfModellPfad(id) === 'img/autos/v5r/') f.push('Modellpfad fehlt fuer ' + id);

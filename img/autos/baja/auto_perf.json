@@ -1,0 +1,532 @@
+{
+ "lod": "Performance-Fassung: 172896 statt 366020 Dreiecke (Quadrik-Vereinfachung, 25.12.2026)",
+ "ecken": 168127,
+ "indizes": 518688,
+ "indexAb": 2353778,
+ "teile": [
+  {
+   "name": "INT_Innenhaut",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "baja_schwarz.png",
+   "ecke0": 0,
+   "ecken": 2718,
+   "index0": 0,
+   "indizes": 7728
+  },
+  {
+   "name": "Schwarz Lufthutzen",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "baja_schwarz.png",
+   "ecke0": 2718,
+   "ecken": 1003,
+   "index0": 7728,
+   "indizes": 3198
+  },
+  {
+   "name": "Schwarz Rahmenrohr",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "baja_schwarz.png",
+   "ecke0": 3721,
+   "ecken": 6845,
+   "index0": 10926,
+   "indizes": 20094
+  },
+  {
+   "name": "Unterfahrschutz",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "baja_alu.png",
+   "ecke0": 10566,
+   "ecken": 1672,
+   "index0": 31020,
+   "indizes": 4710
+  },
+  {
+   "name": "Griffe",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "baja_chrom.png",
+   "ecke0": 12238,
+   "ecken": 3521,
+   "index0": 35730,
+   "indizes": 11784
+  },
+  {
+   "name": "Scheinwerferringe",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "baja_chrom.png",
+   "ecke0": 15759,
+   "ecken": 2422,
+   "index0": 47514,
+   "indizes": 10620
+  },
+  {
+   "name": "Scheinwerfer",
+   "rolle": "scheinwerfer",
+   "gruppe": "auto",
+   "tex": "baja_lampe.png",
+   "ecke0": 18181,
+   "ecken": 891,
+   "index0": 58134,
+   "indizes": 4296
+  },
+  {
+   "name": "Schwarz Auspuff",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "baja_schwarz.png",
+   "ecke0": 19072,
+   "ecken": 1820,
+   "index0": 62430,
+   "indizes": 6630
+  },
+  {
+   "name": "Schwarz Auspuffhalter",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "baja_schwarz.png",
+   "ecke0": 20892,
+   "ecken": 695,
+   "index0": 69060,
+   "indizes": 2592
+  },
+  {
+   "name": "Schwarz Ruecklichtringe",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "baja_schwarz.png",
+   "ecke0": 21587,
+   "ecken": 1917,
+   "index0": 71652,
+   "indizes": 4620
+  },
+  {
+   "name": "Rücklichter",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "baja_ruecklicht.png",
+   "ecke0": 23504,
+   "ecken": 1505,
+   "index0": 76272,
+   "indizes": 7422
+  },
+  {
+   "name": "Schwarz Lampengitter",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "baja_schwarz.png",
+   "ecke0": 25009,
+   "ecken": 8322,
+   "index0": 83694,
+   "indizes": 14892
+  },
+  {
+   "name": "Schwarz Lampen",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "baja_schwarz.png",
+   "ecke0": 33331,
+   "ecken": 8027,
+   "index0": 98586,
+   "indizes": 24699
+  },
+  {
+   "name": "Lampengläser",
+   "rolle": "scheinwerfer",
+   "gruppe": "auto",
+   "tex": "baja_lampe.png",
+   "ecke0": 41358,
+   "ecken": 897,
+   "index0": 123285,
+   "indizes": 2796
+  },
+  {
+   "name": "Schwarz Türdichtung",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "baja_gummi.png",
+   "ecke0": 42255,
+   "ecken": 660,
+   "index0": 126081,
+   "indizes": 1818
+  },
+  {
+   "name": "Dach und Heck blau",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "baja_blau.png",
+   "ecke0": 42915,
+   "ecken": 4814,
+   "index0": 127899,
+   "indizes": 17304
+  },
+  {
+   "name": "Dach und Heck weiss",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "baja_weiss.png",
+   "ecke0": 47729,
+   "ecken": 736,
+   "index0": 145203,
+   "indizes": 3930
+  },
+  {
+   "name": "Tür rechts blau",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "baja_blau.png",
+   "ecke0": 48465,
+   "ecken": 2050,
+   "index0": 149133,
+   "indizes": 5751
+  },
+  {
+   "name": "Tür rechts weiss",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "baja_weiss.png",
+   "ecke0": 50515,
+   "ecken": 1563,
+   "index0": 154884,
+   "indizes": 4620
+  },
+  {
+   "name": "Tür links blau",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "baja_blau.png",
+   "ecke0": 52078,
+   "ecken": 2008,
+   "index0": 159504,
+   "indizes": 5706
+  },
+  {
+   "name": "Tür links weiss",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "baja_weiss.png",
+   "ecke0": 54086,
+   "ecken": 1534,
+   "index0": 165210,
+   "indizes": 4623
+  },
+  {
+   "name": "Seite rechts blau",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "baja_blau.png",
+   "ecke0": 55620,
+   "ecken": 1440,
+   "index0": 169833,
+   "indizes": 3342
+  },
+  {
+   "name": "Seite rechts weiss",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "baja_weiss.png",
+   "ecke0": 57060,
+   "ecken": 985,
+   "index0": 173175,
+   "indizes": 4404
+  },
+  {
+   "name": "Seite links blau",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "baja_blau.png",
+   "ecke0": 58045,
+   "ecken": 1467,
+   "index0": 177579,
+   "indizes": 3318
+  },
+  {
+   "name": "Seite links weiss",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "baja_weiss.png",
+   "ecke0": 59512,
+   "ecken": 892,
+   "index0": 180897,
+   "indizes": 4320
+  },
+  {
+   "name": "Scharniere",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "baja_weiss.png",
+   "ecke0": 60404,
+   "ecken": 288,
+   "index0": 185217,
+   "indizes": 672
+  },
+  {
+   "name": "Hauben",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "baja_blau.png",
+   "ecke0": 60692,
+   "ecken": 12185,
+   "index0": 185889,
+   "indizes": 43596
+  },
+  {
+   "name": "Kotflügel",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "baja_blau.png",
+   "ecke0": 72877,
+   "ecken": 15990,
+   "index0": 229485,
+   "indizes": 50664
+  },
+  {
+   "name": "Schwarz Fensternetz",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "baja_netz.png",
+   "ecke0": 88867,
+   "ecken": 10214,
+   "index0": 280149,
+   "indizes": 28680
+  },
+  {
+   "name": "Verschluss Fensternetz",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "baja_rot.png",
+   "ecke0": 99081,
+   "ecken": 48,
+   "index0": 308829,
+   "indizes": 72
+  },
+  {
+   "name": "Scheiben",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "baja_glas.png",
+   "ecke0": 99129,
+   "ecken": 509,
+   "index0": 308901,
+   "indizes": 2739
+  },
+  {
+   "name": "Kennzeichen",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "baja_kennzeichen.png",
+   "ecke0": 99638,
+   "ecken": 16,
+   "index0": 311640,
+   "indizes": 24
+  },
+  {
+   "name": "Schwarz Unterboden",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "baja_unterboden.png",
+   "ecke0": 99654,
+   "ecken": 3327,
+   "index0": 311664,
+   "indizes": 10698
+  },
+  {
+   "name": "INT_Blickschutz",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "baja_unterboden.png",
+   "ecke0": 102981,
+   "ecken": 205,
+   "index0": 322362,
+   "indizes": 648
+  },
+  {
+   "name": "INT_Armaturenbrett",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "baja_blau.png",
+   "ecke0": 103186,
+   "ecken": 3581,
+   "index0": 323010,
+   "indizes": 14793
+  },
+  {
+   "name": "INT_Armaturenbrett oben",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "baja_schwarz.png",
+   "ecke0": 106767,
+   "ecken": 1945,
+   "index0": 337803,
+   "indizes": 7899
+  },
+  {
+   "name": "INT_Instrumente",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "baja_uhren.png",
+   "ecke0": 108712,
+   "ecken": 123,
+   "index0": 345702,
+   "indizes": 360
+  },
+  {
+   "name": "INT_Spritzwand",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "baja_unterboden.png",
+   "ecke0": 108835,
+   "ecken": 96,
+   "index0": 346062,
+   "indizes": 144
+  },
+  {
+   "name": "Felge",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "baja_felge.png",
+   "ecke0": 108931,
+   "ecken": 10100,
+   "index0": 346206,
+   "indizes": 21624
+  },
+  {
+   "name": "Felgenring",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "baja_felge.png",
+   "ecke0": 119031,
+   "ecken": 3414,
+   "index0": 367830,
+   "indizes": 9888
+  },
+  {
+   "name": "Felge innen",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "baja_schwarz.png",
+   "ecke0": 122445,
+   "ecken": 27807,
+   "index0": 377718,
+   "indizes": 64824
+  },
+  {
+   "name": "INT_Lenkrad",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "baja_lenkrad.png",
+   "ecke0": 150252,
+   "ecken": 3698,
+   "index0": 442542,
+   "indizes": 14406
+  },
+  {
+   "name": "INT_Fahrer Anzug",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "baja_anzug.png",
+   "ecke0": 153950,
+   "ecken": 2092,
+   "index0": 456948,
+   "indizes": 13488
+  },
+  {
+   "name": "INT_Fahrer Handschuhe",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "baja_schwarz.png",
+   "ecke0": 156042,
+   "ecken": 895,
+   "index0": 470436,
+   "indizes": 5322
+  },
+  {
+   "name": "INT_Fahrer Helm",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "baja_weiss.png",
+   "ecke0": 156937,
+   "ecken": 729,
+   "index0": 475758,
+   "indizes": 4362
+  },
+  {
+   "name": "INT_Fahrer Visier",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "baja_sitz.png",
+   "ecke0": 157666,
+   "ecken": 385,
+   "index0": 480120,
+   "indizes": 2028
+  },
+  {
+   "name": "INT_Fahrer Gurt",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "baja_guertel.png",
+   "ecke0": 158051,
+   "ecken": 665,
+   "index0": 482148,
+   "indizes": 3930
+  },
+  {
+   "name": "INT_Sitze",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "baja_sitz.png",
+   "ecke0": 158716,
+   "ecken": 3479,
+   "index0": 486078,
+   "indizes": 19914
+  },
+  {
+   "name": "Schwarz Spiegel",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "baja_chrom.png",
+   "ecke0": 162195,
+   "ecken": 2845,
+   "index0": 505992,
+   "indizes": 7674
+  },
+  {
+   "name": "Reifen",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "baja_reifen.png",
+   "ecke0": 165040,
+   "ecken": 3087,
+   "index0": 513666,
+   "indizes": 5022
+  }
+ ],
+ "cockpitAusblenden": [
+  "INT_Fahrer Anzug",
+  "INT_Fahrer Handschuhe",
+  "INT_Fahrer Helm",
+  "INT_Fahrer Visier",
+  "INT_Fahrer Gurt"
+ ],
+ "format": "k16",
+ "quant": {
+  "pos": [
+   -0.0005599856376647949,
+   0.49494002759456635,
+   0.09950757026672363,
+   3.2085025481870386e-05,
+   3.029633542276023e-05,
+   6.639278924224702e-05
+  ],
+  "uv": [
+   0.5,
+   0.5,
+   1.5259254737998596e-05,
+   1.5259254737998596e-05
+  ]
+ }
+}

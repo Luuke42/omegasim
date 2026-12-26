@@ -1,0 +1,269 @@
+{
+ "lod": "Performance-Fassung: 217363 statt 507826 Dreiecke (Karosserie per Quadrik-Vereinfachung, 13.12.2026)",
+ "ecken": 118535,
+ "indizes": 694794,
+ "indexAb": 1659490,
+ "teile": [
+  {
+   "name": "Karosserie",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "p356_silber.png",
+   "ecke0": 0,
+   "ecken": 44891,
+   "index0": 0,
+   "indizes": 269190
+  },
+  {
+   "name": "Rennstreifen",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "p356_blau.png",
+   "ecke0": 44891,
+   "ecken": 6814,
+   "index0": 269190,
+   "indizes": 39396
+  },
+  {
+   "name": "Kennzeichen",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "p356_kennzeichen.png",
+   "ecke0": 51705,
+   "ecken": 4,
+   "index0": 308586,
+   "indizes": 6
+  },
+  {
+   "name": "Stoßstangen",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "p356_stoss.png",
+   "ecke0": 51709,
+   "ecken": 2963,
+   "index0": 308592,
+   "indizes": 17994
+  },
+  {
+   "name": "Chassis",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "p356_unterboden.png",
+   "ecke0": 54672,
+   "ecken": 2902,
+   "index0": 326586,
+   "indizes": 17880
+  },
+  {
+   "name": "Innenraum",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "p356_innen.png",
+   "ecke0": 57574,
+   "ecken": 2603,
+   "index0": 344466,
+   "indizes": 15780
+  },
+  {
+   "name": "Armaturenbrett",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "p356_silber_d.png",
+   "ecke0": 60177,
+   "ecken": 2468,
+   "index0": 360246,
+   "indizes": 14808
+  },
+  {
+   "name": "Außenspiegel",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "p356_blau.png",
+   "ecke0": 62645,
+   "ecken": 1184,
+   "index0": 375054,
+   "indizes": 7200
+  },
+  {
+   "name": "Rücklichter",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "p356_ruecklicht.png",
+   "ecke0": 63829,
+   "ecken": 1168,
+   "index0": 382254,
+   "indizes": 6984
+  },
+  {
+   "name": "Scheinwerferglas",
+   "rolle": "scheinwerferglas",
+   "gruppe": "auto",
+   "tex": "p356_scheinwerfer.png",
+   "ecke0": 64997,
+   "ecken": 3419,
+   "index0": 389238,
+   "indizes": 20424
+  },
+  {
+   "name": "Blickschutz",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "p356_schwarz.png",
+   "ecke0": 68416,
+   "ecken": 8,
+   "index0": 409662,
+   "indizes": 36
+  },
+  {
+   "name": "Scheiben",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "p356_glas.png",
+   "ecke0": 68424,
+   "ecken": 5064,
+   "index0": 409698,
+   "indizes": 26997
+  },
+  {
+   "name": "Reifen vorn",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "p356_reifen.png",
+   "ecke0": 73488,
+   "ecken": 750,
+   "index0": 436695,
+   "indizes": 4500,
+   "achse": "vorn"
+  },
+  {
+   "name": "Felge vorn",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "p356_felge.png",
+   "ecke0": 74238,
+   "ecken": 12698,
+   "index0": 441195,
+   "indizes": 86796,
+   "achse": "vorn"
+  },
+  {
+   "name": "Reifen hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "p356_reifen.png",
+   "ecke0": 86936,
+   "ecken": 750,
+   "index0": 527991,
+   "indizes": 4500,
+   "achse": "hinten"
+  },
+  {
+   "name": "Felge hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "p356_felge.png",
+   "ecke0": 87686,
+   "ecken": 14556,
+   "index0": 532491,
+   "indizes": 95310,
+   "achse": "hinten"
+  },
+  {
+   "name": "Auspuff",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "p356_auspuff.png",
+   "ecke0": 102242,
+   "ecken": 5092,
+   "index0": 627801,
+   "indizes": 17598
+  },
+  {
+   "name": "Instrumente",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "p356_uhren.png",
+   "ecke0": 107334,
+   "ecken": 123,
+   "index0": 645399,
+   "indizes": 360
+  },
+  {
+   "name": "Lenkrad",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "p356_lenkrad.png",
+   "ecke0": 107457,
+   "ecken": 3706,
+   "index0": 645759,
+   "indizes": 18042
+  },
+  {
+   "name": "Fahrer Anzug",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "p356_blau.png",
+   "ecke0": 111163,
+   "ecken": 4980,
+   "index0": 663801,
+   "indizes": 16884
+  },
+  {
+   "name": "Fahrer Handschuhe",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "p356_schwarz.png",
+   "ecke0": 116143,
+   "ecken": 1116,
+   "index0": 680685,
+   "indizes": 6648
+  },
+  {
+   "name": "Fahrer Helm",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "p356_silber_d.png",
+   "ecke0": 117259,
+   "ecken": 292,
+   "index0": 687333,
+   "indizes": 1740
+  },
+  {
+   "name": "Fahrer Visier",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "p356_schwarz.png",
+   "ecke0": 117551,
+   "ecken": 159,
+   "index0": 689073,
+   "indizes": 807
+  },
+  {
+   "name": "Fahrer Gurt",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "p356_ruecklicht.png",
+   "ecke0": 117710,
+   "ecken": 825,
+   "index0": 689880,
+   "indizes": 4914
+  }
+ ],
+ "format": "k16",
+ "quant": {
+  "pos": [
+   1.4543533325195312e-05,
+   0.4500814825296402,
+   -0.00870823860168457,
+   3.170621483516667e-05,
+   2.8992035651107286e-05,
+   6.99344260373827e-05
+  ],
+  "uv": [
+   0.5,
+   0.5,
+   1.5259254737998596e-05,
+   1.5259254737998596e-05
+  ]
+ }
+}

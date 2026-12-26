@@ -305,24 +305,27 @@
   // haengen am Modus (GRAN_WERTE, 50-drive.js), hier stehen nur die Regler.
   // v1.5.25: Gran Hybrismo und Assetto Carrera sind ENTFERNT (BESTELLT: "Entferne die Gran-Hybrismo- und
   // Assetto-Carrera-Modi"). Ihre Schluessel laden ueber PRESET_ALIAS als LibreCorsa.
-  // ---- LIBRECORSA (v1.5.25, WIP) ----------------------------------------------------------------
-  // BESTELLT: "Schaue aufs normale Fahren mit echten Autos und mache einen LibreCorsa-Fahrmodus, der sich mit den echten
-  // Autos moeglichst genau so anfuehlt. Uebersteuern wieder ausschaltbar." Physikmodus 'librecorsa' (GRAN_WERTE,
-  // 50-drive.js). Laengs wie der GT3 dort: kraeftiger Antritt (0,85 g aus Kurven), sehr starke Bremse (bis 2 g mit
-  // ABS, die Lenkung bleibt beim Bremsen zum grossen Teil), Reifenmodell mit Fenster, keine Reifenwaermer.
+  // ---- LIBRECORSA (v1.5.25 / v2.0.52, WIP) --------------------------------------------------------
+  // BESTELLT: "Kannst du die Skalierung vom librecorsa Fahrmodus im echten fahren an das virtuelle fahren
+  // anpassen? Also die rundenzeiten im virtuellen librecorsa sind ja ziemlich realistisch. Nun sollten die
+  // echten librecorsa zeiten und das fahrverhalten exakt wie bei librecorsa sein. Hier duerfen sich die
+  // autos auch unterscheiden." Physikmodus 'librecorsa' (GRAN_WERTE + lcEchtSchritt in 60d5-librecorsa.js):
+  // 1:1-Bahnskalierung (setting-topspeed 1.0, motorPWM = st.speedKmh / 5.45), exakt dasselbe 4-Rad-Modell
+  // wie im virtuellen LibreCorsa inkl. modellspezifischer Fahrzeugprofile (CAR_MODELLE -> VF_LP_AUTOS).
   // Uebersteuern aus (Schalter bleibt bedienbar).
   PRESETS.librecorsa = {
     label: 'LibreCorsa',
     wip: true,
-    kurz: 'GT3 wie im Rennsimulator LibreCorsa: Abtrieb, starke Bremse, Reifenfenster',
-    text: 'Automatik, Reifenmodell und Tankgewicht an, ohne Reifenwärmer. Abgestimmt auf den GT3 aus dem freien '
-        + 'Rennsimulator LibreCorsa (nach dessen veröffentlichten Messwerten): viel Grip, der mit dem Tempo durch '
-        + 'Abtrieb weiter wächst, kräftiger Antritt, eine sehr starke Bremse mit ABS (die Lenkung bleibt beim Bremsen '
-        + 'zum großen Teil), leichtes Untersteuern am Limit und ein Reifenfenster: kalt rutschen die Reifen, warm '
-        + 'greifen sie am besten. Das Heck kommt nur mit dem Schalter „Übersteuern“ (Vorgabe aus).',
+    kurz: '1:1 wie virtuelles LibreCorsa: echte Skalierung, Rundenzeiten & Fahrzeugprofile',
+    text: 'Automatik, Reifenmodell und Tankgewicht an, ohne Reifenwärmer. Rechnet auch beim echten Auto mit dem '
+        + '4-Rad-Fahrzeugmodell aus dem virtuellen LibreCorsa in 1:1-Bahnskalierung für realistische Rundenzeiten '
+        + 'und identisches Fahrverhalten (Abtrieb, Bremse mit ABS, Traktionskontrolle, Reifenfenster). '
+        + 'Jedes zugeordnete Modell aus der Garage fährt mit eigenem Profil (Leistung, Gewicht, Balance, Getriebe). '
+        + 'Das Heck kommt nur mit dem Schalter „Übersteuern“ (Vorgabe aus).',
     v: Object.assign({}, PRESETS.pro.v, { 'phys-mode': 'librecorsa',
-      'setting-brakebias': 61, 'phys-steerresp': 3.2, 'setting-steer-calib': 2.5, 'setting-brake-steal': 0.85,
-      'phys-accel': 1.1, 'setting-brakepower': 1.75, 'setting-tyre-blankets': false, 'setting-pac-ueber': false }),
+      'setting-topspeed': 1.0, 'phys-accel': 1.0, 'setting-brakepower': 1.0,
+      'setting-brakebias': 62, 'phys-steerresp': 3.0, 'setting-steer-calib': 2.5, 'setting-brake-steal': 0.85,
+      'setting-tyre-blankets': false, 'setting-pac-ueber': false }),
   };
   // ---- OMEGA (v1.0.36): Pro, EINGEFROREN -------------------------------------------------
   // BESTELLT: "'Omega'-Fahrgefuehlmodus ergaenzen: so wie das Pro, was so lange bitgleich

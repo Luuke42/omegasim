@@ -54522,3 +54522,136 @@
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });
+
+  // ---- v2.0.52: Echt-Auto LibreCorsa 1:1 Skalierung, identisches Fahrverhalten & Fahrzeugprofile ----
+  stAdd('v2.0.52: Echt-Auto LibreCorsa 1:1 Skalierung wie virtuell, Rundenzeiten-Paritaet & Fahrzeugprofile', () => {
+    const f = [], mass = [];
+    // 1. Preset-Skalierung 1:1 (kein 1,8x-Gaszuschlag mehr aus Pro)
+    const pv = PRESETS && PRESETS.librecorsa && PRESETS.librecorsa.v;
+    if (!pv) return { ok: false, mass: 'PRESETS.librecorsa fehlt' };
+    if (pv['setting-topspeed'] !== 1.0) f.push('setting-topspeed=' + pv['setting-topspeed'] + ' (erwartet 1.0)');
+    if (pv['phys-accel'] !== 1.0) f.push('phys-accel=' + pv['phys-accel'] + ' (erwartet 1.0)');
+    if (pv['setting-brakepower'] !== 1.0) f.push('setting-brakepower=' + pv['setting-brakepower'] + ' (erwartet 1.0)');
+    if (pv['setting-pac-ueber'] !== false) f.push('Uebersteuern im Preset nicht aus');
+
+    // Hilfsfunktion: echte LibreCorsa-Instanz mit gewaehltem Garage-Modell bauen
+    const bauEcht = (modell, extraCfg) => {
+      const e = new CarreraPhysicsEngine();
+      Object.assign(e.config, { gran: true, pacejka: true, tyreBlankets: true, tyreEffect: 1, brakeFadeEffect: 0,
+                                fuelWeightEffect: 0, accelerationFactor: 1, brakeDecelBase: 0.72, steerResponse: 3.0 },
+                    GRAN_WERTE.librecorsa, extraCfg || {});
+      e.setLcAuto(modell || '');
+      return e;
+    };
+
+    // 2. Exakte 1:1 Beschleunigungs-, Brems- & Bahngeschwindigkeits-Paritaet zu virtuell vfLpSchritt (Porsche 911)
+    const eP = bauEcht('porsche911');
+    const Wv = vfLpWagen('p992gt3r', 0), zv = vfLpNeu(Wv);
+    zv.T.fill(80); zv.Tk.fill(80);
+    const Ev = zv.E; Ev.abs = 5; Ev.tc = 5; Ev.warm = true; Ev.grip = 1; Ev.masse = 1; Ev.leistung = 1;
+    const fakeSt = { driveMode: 'forward', currentGear: 0 };
+    const fakeEng = { config: { autoShift: true }, ruck() {}, schaltTon() {} };
+    let outE;
+    for (let step = 0; step < 100; step++) { // 4.5 s bei 45 ms Takt (BLE-Herzschlag)
+      outE = eP.update({ throttle: 1, brake: 0, steering: 0, headlights: false }, 0.045);
+      for (let s = 0; s < 22; s++) {
+        const h = 0.045 / 22;
+        Ev.gas += Math.max(-h * 16, Math.min(h * 11, 1 - Ev.gas));
+        Ev.bremse += Math.max(-h * 18, Math.min(h * 15, 0 - Ev.bremse));
+        vfLpGetriebe(zv, Ev, fakeSt, fakeEng, h);
+        vfLpSchritt(zv, Ev, h);
+        zv.gangAus = zv.gang;
+      }
+    }
+    const kmhEcht45 = eP.state.speedKmh * REAL_SCALE;
+    const kmhVirt45 = zv.vx * 3.6;
+    if (Math.abs(kmhEcht45 - kmhVirt45) > 2.0) {
+      f.push('4,5s Beschleunigung weicht ab: echt=' + kmhEcht45.toFixed(1) + ' vs virt=' + kmhVirt45.toFixed(1));
+    }
+    // Bahngeschwindigkeit: motorPWM * 5,45 km/h === st.speedKmh === v_virt / REAL_SCALE
+    const erwartetPwm = Math.min(1, eP.state.speedKmh / LC_ECHT_VOLL_KMH);
+    if (Math.abs(outE.motorPWM - erwartetPwm) > 1e-3) {
+      f.push('motorPWM-Skala falsch: ' + outE.motorPWM.toFixed(4) + ' vs ' + erwartetPwm.toFixed(4));
+    }
+    mass.push('Porsche 4,5s: echt ' + kmhEcht45.toFixed(1) + ' vs virt ' + kmhVirt45.toFixed(1) + ' km/h (PWM ' + outE.motorPWM.toFixed(3) + ')');
+
+    // Brems-Paritaet aus 200 km/h (1,5 s Vollbremsung mit ABS 5)
+    eP.state.speedKmh = 200 / REAL_SCALE;
+    zv.vx = 200 / 3.6; zv.vy = 0; zv.r = 0; for (let k = 0; k < 4; k++) zv.w[k] = zv.vx / Wv.R[k];
+    for (let step = 0; step < 34; step++) { // 1,53 s
+      eP.update({ throttle: 0, brake: 1, steering: 0, headlights: false }, 0.045);
+      for (let s = 0; s < 22; s++) {
+        const h = 0.045 / 22;
+        Ev.gas += Math.max(-h * 16, Math.min(h * 11, 0 - Ev.gas));
+        Ev.bremse += Math.max(-h * 18, Math.min(h * 15, 1 - Ev.bremse));
+        vfLpGetriebe(zv, Ev, fakeSt, fakeEng, h);
+        vfLpSchritt(zv, Ev, h);
+        zv.gangAus = zv.gang;
+      }
+    }
+    const bremsE = eP.state.speedKmh * REAL_SCALE, bremsV = zv.vx * 3.6;
+    if (Math.abs(bremsE - bremsV) > 4.0) {
+      f.push('1,5s Bremsen weicht ab: echt=' + bremsE.toFixed(1) + ' vs virt=' + bremsV.toFixed(1));
+    }
+
+    // 3. Echte Fahrzeugunterschiede zwischen CAR_MODELLE (Porsche 911, BMW, Ferrari, Red Bull, VW Kaefer)
+    const eKaefer = bauEcht('vwkaefer');
+    const eBmw = bauEcht('bmw');
+    const eFer = bauEcht('ferrari');
+    const eP2 = bauEcht('porsche911');
+    for (let i = 0; i < 130; i++) { // ~5,85 s Vollgas
+      eP2.update({ throttle: 1, brake: 0, steering: 0, headlights: false }, 0.045);
+      eKaefer.update({ throttle: 1, brake: 0, steering: 0, headlights: false }, 0.045);
+    }
+    const vP = eP2.state.speedKmh * REAL_SCALE, vK = eKaefer.state.speedKmh * REAL_SCALE;
+    if (!(vP > vK + 20)) f.push('Porsche kaum schneller als Kaefer: ' + vP.toFixed(1) + ' vs ' + vK.toFixed(1));
+    if (eP2.state.lcAutoId !== 'p992gt3r' || eKaefer.state.lcAutoId !== 'kaefer') {
+      f.push('lcAutoId falsch: ' + eP2.state.lcAutoId + '/' + eKaefer.state.lcAutoId);
+    }
+    // Statische Gewichtsverteilung: BMW (Front ~49,5 %) vs Porsche 911 (Heck ~40 %)
+    eBmw.update({ throttle: 0, brake: 0, steering: 0, headlights: false }, 0.045);
+    const ePStat = bauEcht('porsche911');
+    ePStat.update({ throttle: 0, brake: 0, steering: 0, headlights: false }, 0.045);
+    if (!(eBmw.state.loadFront > ePStat.state.loadFront + 0.05)) {
+      f.push('Achslast BMW vs Porsche fehlt: ' + eBmw.state.loadFront.toFixed(3) + ' vs ' + ePStat.state.loadFront.toFixed(3));
+    }
+    // Einlenk-Agilitaet: Ferrari (Mittelmotor, lenkTempo 1,08) lenkt bei 120 km/h rascher ein als BMW (Front, 0,92)
+    eBmw.state.driveMode = eFer.state.driveMode = 'forward';
+    eBmw.state.speedKmh = eFer.state.speedKmh = 120 / REAL_SCALE;
+    for (let i = 0; i < 4; i++) {
+      eBmw.update({ throttle: 0.3, brake: 0, steering: 0.7, headlights: false }, 0.045);
+      eFer.update({ throttle: 0.3, brake: 0, steering: 0.7, headlights: false }, 0.045);
+    }
+    if (!(Math.abs(eFer.state.yawRate) > Math.abs(eBmw.state.yawRate))) {
+      f.push('Ferrari lenkt nicht agiler ein als BMW: ' + eFer.state.yawRate.toFixed(3) + ' vs ' + eBmw.state.yawRate.toFixed(3));
+    }
+
+    // 4. Kurvenkruemmung & Tempo-Skalierung der Lenkung (Haarnadel eng, Schnellkurve untersteuert, ABS=0 blockiert)
+    const eLenk = bauEcht('porsche911');
+    eLenk.state.driveMode = 'forward';
+    eLenk.state.speedKmh = 40 / REAL_SCALE;
+    let sLow = 0;
+    for (let i = 0; i < 12; i++) sLow = eLenk.update({ throttle: 0.2, brake: 0, steering: 1, headlights: false }, 0.045).servoAngle;
+    eLenk.state.speedKmh = 200 / REAL_SCALE;
+    let sHigh = 0;
+    for (let i = 0; i < 12; i++) sHigh = eLenk.update({ throttle: 0.5, brake: 0, steering: 1, headlights: false }, 0.045).servoAngle;
+    if (!(sLow > 0.65 && sHigh > 0.05 && sHigh < sLow * 0.45)) {
+      f.push('Lenk-Kruemmung unplausibel: low=' + sLow.toFixed(3) + ' high=' + sHigh.toFixed(3));
+    }
+    // Ohne Uebersteuern: Loslassen -> servoAngle zurueck auf 0
+    const sNull = eLenk.update({ throttle: 0, brake: 0, steering: 0, headlights: false }, 0.045).servoAngle;
+    if (Math.abs(sNull) > 0.02) f.push('Servo lenkt ohne Stick nach: ' + sNull.toFixed(3));
+
+    // ABS=0 Vollbremsung aus 190 km/h blockiert Vorderrad
+    const eAbs0 = bauEcht('porsche911', { lcAbsStufe: 0 });
+    eAbs0.state.driveMode = 'forward'; eAbs0.state.speedKmh = 190 / REAL_SCALE;
+    let maxBlk = 0;
+    for (let i = 0; i < 12; i++) {
+      eAbs0.update({ throttle: 0, brake: 1, steering: 0.4, headlights: false }, 0.045);
+      if (eAbs0.state.lcRadBlock > maxBlk) maxBlk = eAbs0.state.lcRadBlock;
+    }
+    if (!(maxBlk > 0.20)) f.push('ABS=0 blockiert nicht: maxBlk=' + maxBlk.toFixed(3));
+
+    mass.push('Porsche vs Kaefer 5,85s: ' + vP.toFixed(0) + ' vs ' + vK.toFixed(0) + ' km/h; Lenk low/high=' + sLow.toFixed(2) + '/' + sHigh.toFixed(2) + '; ABS0 blk=' + maxBlk.toFixed(2));
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });

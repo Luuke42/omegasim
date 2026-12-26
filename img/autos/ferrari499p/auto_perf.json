@@ -1,0 +1,1000 @@
+{
+ "ecken": 54319,
+ "indizes": 161616,
+ "indexAb": 760466,
+ "teile": [
+  {
+   "name": "day_rear_Body_emisive_0",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_body_emisive.webp",
+   "ecke0": 0,
+   "ecken": 2705,
+   "index0": 0,
+   "indizes": 13410
+  },
+  {
+   "name": "DISPLAY2_DISPLAY2_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_display2.webp",
+   "ecke0": 2705,
+   "ecken": 43,
+   "index0": 13410,
+   "indizes": 54
+  },
+  {
+   "name": "display_DISPLAY_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_display.webp",
+   "ecke0": 2748,
+   "ecken": 10,
+   "index0": 13464,
+   "indizes": 18
+  },
+  {
+   "name": "EXT_Wiper_Tex_0185_0.dds_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_tex_0185_0_dds.webp",
+   "ecke0": 2758,
+   "ecken": 579,
+   "index0": 13482,
+   "indizes": 1062
+  },
+  {
+   "name": "EXT_Wiperpin_Tex_0185_0.dds_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_tex_0185_0_dds.webp",
+   "ecke0": 3337,
+   "ecken": 18,
+   "index0": 14544,
+   "indizes": 48
+  },
+  {
+   "name": "frontcos_logo_cos_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_logo_cos.webp",
+   "ecke0": 3355,
+   "ecken": 6,
+   "index0": 14592,
+   "indizes": 6
+  },
+  {
+   "name": "glow01_GLOW_0",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_glow.webp",
+   "ecke0": 3361,
+   "ecken": 752,
+   "index0": 14598,
+   "indizes": 1974
+  },
+  {
+   "name": "glow_GLOW.001_0",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_glow_001.webp",
+   "ecke0": 4113,
+   "ecken": 752,
+   "index0": 16572,
+   "indizes": 1974
+  },
+  {
+   "name": "int_cag_001_seats_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_seats.webp",
+   "ecke0": 4865,
+   "ecken": 136,
+   "index0": 18546,
+   "indizes": 270
+  },
+  {
+   "name": "int_cag_002_seats_carbon_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_seats_carbon.webp",
+   "ecke0": 5001,
+   "ecken": 123,
+   "index0": 18816,
+   "indizes": 474
+  },
+  {
+   "name": "int_cag_003_main_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_main.webp",
+   "ecke0": 5124,
+   "ecken": 984,
+   "index0": 19290,
+   "indizes": 1830
+  },
+  {
+   "name": "int_cag_004x_carbon_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_carbon.webp",
+   "ecke0": 6108,
+   "ecken": 530,
+   "index0": 21120,
+   "indizes": 1272
+  },
+  {
+   "name": "int_cag_007_INT_ButtonBox_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_int_buttonbox.webp",
+   "ecke0": 6638,
+   "ecken": 288,
+   "index0": 22392,
+   "indizes": 612
+  },
+  {
+   "name": "int_cag_008_dials_alpha_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_dials_alpha.webp",
+   "ecke0": 6926,
+   "ecken": 12,
+   "index0": 23004,
+   "indizes": 24
+  },
+  {
+   "name": "LED_06_shift_lights_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_shift_lights.webp",
+   "ecke0": 6938,
+   "ecken": 26,
+   "index0": 23028,
+   "indizes": 72
+  },
+  {
+   "name": "LED_07_shift_lights_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_shift_lights.webp",
+   "ecke0": 6964,
+   "ecken": 26,
+   "index0": 23100,
+   "indizes": 72
+  },
+  {
+   "name": "LED_08_shift_lights_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_shift_lights.webp",
+   "ecke0": 6990,
+   "ecken": 26,
+   "index0": 23172,
+   "indizes": 72
+  },
+  {
+   "name": "LED_09_shift_lights_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_shift_lights.webp",
+   "ecke0": 7016,
+   "ecken": 26,
+   "index0": 23244,
+   "indizes": 72
+  },
+  {
+   "name": "LED_10_shift_lights_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_shift_lights.webp",
+   "ecke0": 7042,
+   "ecken": 26,
+   "index0": 23316,
+   "indizes": 72
+  },
+  {
+   "name": "LED_Blue_963_CLEARLED_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_963_clearled.webp",
+   "ecke0": 7068,
+   "ecken": 180,
+   "index0": 23388,
+   "indizes": 657
+  },
+  {
+   "name": "LED_KERS_0_kers_green_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_kers_green.webp",
+   "ecke0": 7248,
+   "ecken": 4,
+   "index0": 24045,
+   "indizes": 6
+  },
+  {
+   "name": "LED_KERS_10_kers_green_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_kers_green.webp",
+   "ecke0": 7252,
+   "ecken": 4,
+   "index0": 24051,
+   "indizes": 6
+  },
+  {
+   "name": "LED_KERS_11_kers_yellow_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_kers_yellow.webp",
+   "ecke0": 7256,
+   "ecken": 4,
+   "index0": 24057,
+   "indizes": 6
+  },
+  {
+   "name": "LED_KERS_12_kers_yellow_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_kers_yellow.webp",
+   "ecke0": 7260,
+   "ecken": 4,
+   "index0": 24063,
+   "indizes": 6
+  },
+  {
+   "name": "LED_KERS_13_kers_red_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_kers_red.webp",
+   "ecke0": 7264,
+   "ecken": 4,
+   "index0": 24069,
+   "indizes": 6
+  },
+  {
+   "name": "LED_KERS_14_kers_red_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_kers_red.webp",
+   "ecke0": 7268,
+   "ecken": 4,
+   "index0": 24075,
+   "indizes": 6
+  },
+  {
+   "name": "LED_KERS_15_kers_red_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_kers_red.webp",
+   "ecke0": 7272,
+   "ecken": 4,
+   "index0": 24081,
+   "indizes": 6
+  },
+  {
+   "name": "LED_KERS_16_kers_red_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_kers_red.webp",
+   "ecke0": 7276,
+   "ecken": 4,
+   "index0": 24087,
+   "indizes": 6
+  },
+  {
+   "name": "LED_KERS_17_kers_red_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_kers_red.webp",
+   "ecke0": 7280,
+   "ecken": 4,
+   "index0": 24093,
+   "indizes": 6
+  },
+  {
+   "name": "LED_KERS_1_kers_green_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_kers_green.webp",
+   "ecke0": 7284,
+   "ecken": 4,
+   "index0": 24099,
+   "indizes": 6
+  },
+  {
+   "name": "LED_KERS_2_kers_green_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_kers_green.webp",
+   "ecke0": 7288,
+   "ecken": 4,
+   "index0": 24105,
+   "indizes": 6
+  },
+  {
+   "name": "LED_KERS_3_kers_green_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_kers_green.webp",
+   "ecke0": 7292,
+   "ecken": 4,
+   "index0": 24111,
+   "indizes": 6
+  },
+  {
+   "name": "LED_KERS_4_kers_green_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_kers_green.webp",
+   "ecke0": 7296,
+   "ecken": 4,
+   "index0": 24117,
+   "indizes": 6
+  },
+  {
+   "name": "LED_KERS_5_kers_green_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_kers_green.webp",
+   "ecke0": 7300,
+   "ecken": 4,
+   "index0": 24123,
+   "indizes": 6
+  },
+  {
+   "name": "LED_KERS_6_kers_green_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_kers_green.webp",
+   "ecke0": 7304,
+   "ecken": 4,
+   "index0": 24129,
+   "indizes": 6
+  },
+  {
+   "name": "LED_KERS_7_kers_green_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_kers_green.webp",
+   "ecke0": 7308,
+   "ecken": 4,
+   "index0": 24135,
+   "indizes": 6
+  },
+  {
+   "name": "LED_KERS_8_kers_green_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_kers_green.webp",
+   "ecke0": 7312,
+   "ecken": 4,
+   "index0": 24141,
+   "indizes": 6
+  },
+  {
+   "name": "LED_KERS_9_kers_green_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_kers_green.webp",
+   "ecke0": 7316,
+   "ecken": 4,
+   "index0": 24147,
+   "indizes": 6
+  },
+  {
+   "name": "LED_Yellow_963_CLEARLED_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_963_clearled.webp",
+   "ecke0": 7320,
+   "ecken": 121,
+   "index0": 24153,
+   "indizes": 171
+  },
+  {
+   "name": "mesh_int_glass_INT_Glass_0",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_glas_tinted.webp",
+   "ecke0": 7441,
+   "ecken": 324,
+   "index0": 24324,
+   "indizes": 1434
+  },
+  {
+   "name": "MIRROR_C_MIRRORS_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mirrors.webp",
+   "ecke0": 7765,
+   "ecken": 14,
+   "index0": 25758,
+   "indizes": 36
+  },
+  {
+   "name": "mirrors-glass_Mirrorsx_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mirrorsx.webp",
+   "ecke0": 7779,
+   "ecken": 97,
+   "index0": 25794,
+   "indizes": 420
+  },
+  {
+   "name": "Object-01_Body-lights_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_body_lights.webp",
+   "ecke0": 7876,
+   "ecken": 860,
+   "index0": 26214,
+   "indizes": 2520
+  },
+  {
+   "name": "Object-02-1_Body_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_body.webp",
+   "ecke0": 8736,
+   "ecken": 359,
+   "index0": 28734,
+   "indizes": 1422
+  },
+  {
+   "name": "Object-02_SM_Light_Front_0",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_sm_light_front.webp",
+   "ecke0": 9095,
+   "ecken": 2425,
+   "index0": 30156,
+   "indizes": 5076
+  },
+  {
+   "name": "Object-03-1_Body_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_body.webp",
+   "ecke0": 11520,
+   "ecken": 341,
+   "index0": 35232,
+   "indizes": 996
+  },
+  {
+   "name": "Object-03_SM_Light_Front_pulse_0",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_sm_light_front_pulse.webp",
+   "ecke0": 11861,
+   "ecken": 2898,
+   "index0": 36228,
+   "indizes": 5640
+  },
+  {
+   "name": "Object-04-1_Body_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_body.webp",
+   "ecke0": 14759,
+   "ecken": 133,
+   "index0": 41868,
+   "indizes": 522
+  },
+  {
+   "name": "Object-04_SM_Light_Front_0",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_sm_light_front.webp",
+   "ecke0": 14892,
+   "ecken": 2991,
+   "index0": 42390,
+   "indizes": 5640
+  },
+  {
+   "name": "Object-05-1_Body_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_body.webp",
+   "ecke0": 17883,
+   "ecken": 299,
+   "index0": 48030,
+   "indizes": 777
+  },
+  {
+   "name": "Object-05_SM_Light_Front_pulse_0",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_sm_light_front_pulse.webp",
+   "ecke0": 18182,
+   "ecken": 1088,
+   "index0": 48807,
+   "indizes": 1692
+  },
+  {
+   "name": "Object-07_Body_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_body.webp",
+   "ecke0": 19270,
+   "ecken": 65,
+   "index0": 50499,
+   "indizes": 192
+  },
+  {
+   "name": "Object-08_Body_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_body.webp",
+   "ecke0": 19335,
+   "ecken": 4521,
+   "index0": 50691,
+   "indizes": 13935
+  },
+  {
+   "name": "Object-09_Body_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_body.webp",
+   "ecke0": 23856,
+   "ecken": 202,
+   "index0": 64626,
+   "indizes": 597
+  },
+  {
+   "name": "Object-10_Body_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_body.webp",
+   "ecke0": 24058,
+   "ecken": 578,
+   "index0": 65223,
+   "indizes": 1872
+  },
+  {
+   "name": "Object-11_Body_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_body.webp",
+   "ecke0": 24636,
+   "ecken": 404,
+   "index0": 67095,
+   "indizes": 1467
+  },
+  {
+   "name": "Object-13_Bottom_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_bottom.webp",
+   "ecke0": 25040,
+   "ecken": 702,
+   "index0": 68562,
+   "indizes": 1647
+  },
+  {
+   "name": "Object-14_Bottom_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_bottom.webp",
+   "ecke0": 25742,
+   "ecken": 88,
+   "index0": 70209,
+   "indizes": 306
+  },
+  {
+   "name": "Object-15_Bottom_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_bottom.webp",
+   "ecke0": 25830,
+   "ecken": 320,
+   "index0": 70515,
+   "indizes": 894
+  },
+  {
+   "name": "Object-16_Bottom_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_bottom.webp",
+   "ecke0": 26150,
+   "ecken": 745,
+   "index0": 71409,
+   "indizes": 1965
+  },
+  {
+   "name": "Object-17_Bottom_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_bottom.webp",
+   "ecke0": 26895,
+   "ecken": 264,
+   "index0": 73374,
+   "indizes": 915
+  },
+  {
+   "name": "Object-18_Bottom_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_bottom.webp",
+   "ecke0": 27159,
+   "ecken": 681,
+   "index0": 74289,
+   "indizes": 1758
+  },
+  {
+   "name": "Object-19_Bottom_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_bottom.webp",
+   "ecke0": 27840,
+   "ecken": 252,
+   "index0": 76047,
+   "indizes": 978
+  },
+  {
+   "name": "Object-25_Glass_0",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_glass.webp",
+   "ecke0": 28092,
+   "ecken": 1676,
+   "index0": 77025,
+   "indizes": 9456
+  },
+  {
+   "name": "Object-26_Glass_0",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_glass.webp",
+   "ecke0": 29768,
+   "ecken": 2102,
+   "index0": 86481,
+   "indizes": 11928
+  },
+  {
+   "name": "Object-27_Glass_0",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_glass.webp",
+   "ecke0": 31870,
+   "ecken": 1476,
+   "index0": 98409,
+   "indizes": 8256
+  },
+  {
+   "name": "Object020_carbon_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_carbon.webp",
+   "ecke0": 33346,
+   "ecken": 256,
+   "index0": 106665,
+   "indizes": 786
+  },
+  {
+   "name": "Object8_002_carbon_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_carbon.webp",
+   "ecke0": 33602,
+   "ecken": 72,
+   "index0": 107451,
+   "indizes": 354
+  },
+  {
+   "name": "Object8_carbon_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_carbon.webp",
+   "ecke0": 33674,
+   "ecken": 258,
+   "index0": 107805,
+   "indizes": 786
+  },
+  {
+   "name": "Object9_carbon_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_carbon.webp",
+   "ecke0": 33932,
+   "ecken": 72,
+   "index0": 108591,
+   "indizes": 354
+  },
+  {
+   "name": "ORECA_03_CALIPER_LF_LADX_caliper_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_caliper.webp",
+   "ecke0": 34004,
+   "ecken": 456,
+   "index0": 108945,
+   "indizes": 843
+  },
+  {
+   "name": "ORECA_03_CALIPER_LR_LADX_caliper_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_caliper.webp",
+   "ecke0": 34460,
+   "ecken": 350,
+   "index0": 109788,
+   "indizes": 696
+  },
+  {
+   "name": "ORECA_03_CALIPER_RF_LADX_caliper_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_caliper.webp",
+   "ecke0": 34810,
+   "ecken": 452,
+   "index0": 110484,
+   "indizes": 846
+  },
+  {
+   "name": "ORECA_03_CALIPER_RR_LADX_caliper_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_caliper.webp",
+   "ecke0": 35262,
+   "ecken": 350,
+   "index0": 111330,
+   "indizes": 696
+  },
+  {
+   "name": "ORECA_03A_DISC_LF_LADX_brake_disk_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_brake_disk.webp",
+   "ecke0": 35612,
+   "ecken": 330,
+   "index0": 112026,
+   "indizes": 576
+  },
+  {
+   "name": "ORECA_03A_DISC_LR_LADX_brake_disk_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_brake_disk.webp",
+   "ecke0": 35942,
+   "ecken": 292,
+   "index0": 112602,
+   "indizes": 576
+  },
+  {
+   "name": "ORECA_03A_DISC_RF_LADX_brake_disk_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_brake_disk.webp",
+   "ecke0": 36234,
+   "ecken": 317,
+   "index0": 113178,
+   "indizes": 576
+  },
+  {
+   "name": "ORECA_03A_DISC_RR_LADX_brake_disk_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_brake_disk.webp",
+   "ecke0": 36551,
+   "ecken": 294,
+   "index0": 113754,
+   "indizes": 576
+  },
+  {
+   "name": "STEER_HR_SUB0_963_sw_carbon_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_963_sw_carbon.webp",
+   "ecke0": 36845,
+   "ecken": 200,
+   "index0": 114330,
+   "indizes": 351
+  },
+  {
+   "name": "STEER_HR_SUB1_sw_buttons_names_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sw_buttons_names.webp",
+   "ecke0": 37045,
+   "ecken": 158,
+   "index0": 114681,
+   "indizes": 258
+  },
+  {
+   "name": "STEER_HR_SUB3_sw_handles_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sw_handles.webp",
+   "ecke0": 37203,
+   "ecken": 234,
+   "index0": 114939,
+   "indizes": 525
+  },
+  {
+   "name": "STEER_HR_SUB4_sw_handles_grey_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sw_handles_grey.webp",
+   "ecke0": 37437,
+   "ecken": 99,
+   "index0": 115464,
+   "indizes": 225
+  },
+  {
+   "name": "STEER_HR_SUB5_sw_plastic_grey_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sw_plastic_grey.webp",
+   "ecke0": 37536,
+   "ecken": 135,
+   "index0": 115689,
+   "indizes": 273
+  },
+  {
+   "name": "STEER_HR_SUB6_sw_switches_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sw_switches.webp",
+   "ecke0": 37671,
+   "ecken": 752,
+   "index0": 115962,
+   "indizes": 948
+  },
+  {
+   "name": "sw_metal_sw_metal_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_sw_metal.webp",
+   "ecke0": 38423,
+   "ecken": 865,
+   "index0": 116910,
+   "indizes": 993
+  },
+  {
+   "name": "TAG_0_963_CLEARLED_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_963_clearled.webp",
+   "ecke0": 39288,
+   "ecken": 214,
+   "index0": 117903,
+   "indizes": 438
+  },
+  {
+   "name": "TAG_1_963_CLEARLED_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_963_clearled.webp",
+   "ecke0": 39502,
+   "ecken": 222,
+   "index0": 118341,
+   "indizes": 438
+  },
+  {
+   "name": "TAG_2_963_CLEARLED_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_963_clearled.webp",
+   "ecke0": 39724,
+   "ecken": 200,
+   "index0": 118779,
+   "indizes": 438
+  },
+  {
+   "name": "TAG_3_963_CLEARLED_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_963_clearled.webp",
+   "ecke0": 39924,
+   "ecken": 200,
+   "index0": 119217,
+   "indizes": 438
+  },
+  {
+   "name": "TAG_4_963_CLEARLED_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_963_clearled.webp",
+   "ecke0": 40124,
+   "ecken": 214,
+   "index0": 119655,
+   "indizes": 438
+  },
+  {
+   "name": "uppercos_logo_cos_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_logo_cos.webp",
+   "ecke0": 40338,
+   "ecken": 14,
+   "index0": 120093,
+   "indizes": 30
+  },
+  {
+   "name": "g_Tyre_LF_EXT_Tyre_0",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_ext_tyre.webp",
+   "achse": "vorn",
+   "ecke0": 40352,
+   "ecken": 684,
+   "index0": 120123,
+   "indizes": 2808
+  },
+  {
+   "name": "object-36_Wheels_0",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_wheels.webp",
+   "achse": "vorn",
+   "ecke0": 41036,
+   "ecken": 3639,
+   "index0": 122931,
+   "indizes": 9192
+  },
+  {
+   "name": "rim_lf1_RIMS_0",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_rims.webp",
+   "achse": "vorn",
+   "ecke0": 44675,
+   "ecken": 2600,
+   "index0": 132123,
+   "indizes": 8745
+  },
+  {
+   "name": "g_Tyre_LR_EXT_Tyre_0",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_ext_tyre.webp",
+   "achse": "hinten",
+   "ecke0": 47275,
+   "ecken": 684,
+   "index0": 140868,
+   "indizes": 2808
+  },
+  {
+   "name": "object-37-l_Wheels_0",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_wheels.webp",
+   "achse": "hinten",
+   "ecke0": 47959,
+   "ecken": 3778,
+   "index0": 143676,
+   "indizes": 9192
+  },
+  {
+   "name": "rimm_lr1_RIMS_0",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_rims.webp",
+   "achse": "hinten",
+   "ecke0": 51737,
+   "ecken": 2582,
+   "index0": 152868,
+   "indizes": 8748
+  }
+ ],
+ "format": "k16",
+ "quant": {
+  "pos": [
+   2.09808349609375e-05,
+   0.37793898582458496,
+   0.011183977127075195,
+   3.149961862783246e-05,
+   2.6559976690743308e-05,
+   7.766033181571675e-05
+  ],
+  "uv": [
+   -10.37405014038086,
+   -85.63829612731934,
+   0.0035823220485159063,
+   0.00359013020422918
+  ]
+ }
+}

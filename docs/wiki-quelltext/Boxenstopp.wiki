@@ -1,38 +1,37 @@
-﻿{{Stand|app=1.4.80|appdatum=15.11.2026}}
+{{Stand|app=2.0.44|appdatum=2026-12-26|ki=Gemini}}
 [[Datei:OmegaSim-Rennen.png|mini|Das Cockpit; der Boxenschirm ist einer seiner Schirme]]
-Der '''Boxenstopp''' ist die Funktion von [[OmegaSim]], mit der ein Fahrzeug während einer Sitzung getankt, mit neuen Reifen versehen und repariert wird. Er setzt die simulierten Zustände aus dem Artikel [[Verschleiß]] zurück und kostet dafür Standzeit. Eine echte Boxengasse braucht es nicht: In der Vorgabe wird ein angeforderter Stopp dadurch bedient, dass das Auto an beliebiger Stelle anhält. Technisch ist der Boxenstopp eine '''Zustandsmaschine''' mit drei Zuständen (aus, Anfahrt mit Tempolimit, Service), die im 45-ms-Takt der Steuerung läuft. Ab Werk ist das '''Boxen-Minigame''' eingestellt, bei dem Tastendrücke den Stopp verkürzen. Auch NPCs können an die Box fahren; sie parken dafür mit derselben aufgenommenen Einparkfolge wie das [[Safety Car und Reinigungswagen|Safety Car]].
+Der '''Boxenstopp''' ist die Funktion von [[OmegaSim]], mit der ein Fahrzeug während einer Sitzung getankt, mit neuen Reifen versehen und repariert wird. Er setzt die simulierten Zustände aus dem Artikel [[Verschleiß]] zurück und kostet dafür Standzeit. Gefahren werden kann sowohl '''ohne physische Boxengasse''' (Anhalten an beliebiger Stelle, neben der Strecke oder per doppeltem Start-Ausdruck) als auch mit der echten '''Carrera Hybrid Boxengasse''' (Streckencodes <code>0x0E</code> für die Einfahrt und <code>0x0F</code> für den Haltebereich). Ist eine Carrera Hybrid Boxengasse im Streckenlayout verbaut, sind Boxenstopps automatisch auf die Boxengasse beschränkt; mit aktivem Mitlenken löst die Einfahrt den Stopp selbsttätig aus und dämpft beim Herausfahren den Geschwindigkeitsschub der Auto-Firmware weich ab. Technisch arbeitet der Boxenstopp als '''Zustandsmaschine''' mit drei Zuständen (aus, Anfahrt mit Tempolimit, Service) im 45-ms-Steuertakt. Ab Werk ist das '''4-Tasten-Boxen-Minigame''' ohne Zeitlimit aktiv; außerdem fahren '''NPCs standardmäßig mit eigenen Reifen- und Tankstrategien''' sowie tankmengenabhängiger Standzeit an die Box.
 
-
-== Neuerungen seit 1.3.93 ==
-Seit 1.3.93 sind das Boxen-Minigame, die Reifenfolge (erst hinten, dann vorn) und der NPC-Boxenstopp wie das Safety Car ergänzt; „Tanken: nein“ gilt jetzt.
+== Neuerungen bis v2.0.44 ==
+* '''Carrera Hybrid Boxengasse (<code>0x0E</code>/<code>0x0F</code>, seit v2.0.43):''' Eigene Option ''Carrera Hybrid Boxengasse'' unter ''Wo ist die Boxengasse?''; automatische Beschränkung des Boxenstopps auf die Boxengasse, sobald ein Boxengassen-Teil (<code>B</code>) im Layout liegt; automatischer Boxenstopp-Auslöser bei aktivem Mitlenken sowie 2,2-s-Ausfahrtsrampe gegen den Firmware-Temposprung.
+* '''NPC-Boxenstopps & Strategien (<code>src/90a-npc-verbrauch.js</code>):''' Eigener Bereich unter ''Optionen → NPCs'' (ab Werk '''eingeschaltet'''), vier abwechslungsreiche Reifen-/Tankstrategien (''Ausgewogen'', ''Aggressiv'', ''Ausdauer'', ''Spritsparer'') und '''tankabhängige Standzeit''' (22&nbsp;%/s Nachtankrate).
+* '''Minigame ohne Zeitlimit:''' Vier Knöpfe ohne Ablauf-Timeout (Reaktionsbonus bis zu 40&nbsp;% Zeitersparnis), paarweiser Reifenwechsel (erst hinten, dann vorn) und ACC-Boxenschirm.
 
 == Auf einen Blick ==
 {| class="wikitable"
 ! Merkmal !! Wert
 |-
-| Menüpfade || Optionen → Allgemein → Tank & Schaden (Boxengasse, Modus); Optionen → Renneinstellungen (Pflichtstopps, Strafe, Weich-Verbot); Optionen → NPCs (NPC-Boxenstopp); Optionen → Ton (Signaltöne)
+| Menüpfade || Optionen → Allgemein → Tank & Schaden (Boxengasse, Modus); Optionen → Renneinstellungen (Pflichtstopps, Strafe, Weich-Verbot); Optionen → NPCs (NPC-Boxenstopp, Verbrauch & Strategie); Optionen → Ton (Signaltöne)
 |-
-| Anfordern || Knopf Boxenstopp im Cockpit oder Boxentaste des Controllers
+| Anfordern || Knopf Boxenstopp im Cockpit, Boxentaste des Controllers oder automatisch beim Einfahren in die Carrera Hybrid Boxengasse (<code>0x0E</code>/<code>0x0F</code>, insbesondere mit Mitlenken)
 |-
-| Boxenmodus || Minigame (Vorgabe, experimentell) oder Standard
+| Boxenmodus || Minigame (Vorgabe, 4 Knöpfe ohne Zeitlimit) oder Standard
 |-
-| Boxengasse || Überall halten (Vorgabe), Neben der Strecke, Doppelter Start-Ausdruck (experimentell)
+| Boxengasse || Überall halten (Vorgabe ohne Boxengassen-Schiene), '''Carrera Hybrid Boxengasse''' (<code>0x0E</code>/<code>0x0F</code>, automatisch aktiv bei eingebauter Boxengasse), Neben der Strecke, Doppelter Start-Ausdruck
 |-
-| Tempolimit || 80 km/h auf dem Tacho, 60 km/h beim doppelten Ausdruck
+| Tempolimit & Ausfahrt || 80 km/h auf dem Tacho (60 km/h beim doppelten Ausdruck); nach physischer Boxengasse 2,2-s-Gasrampe ab Faktor 0,34 gegen Firmware-Schub
 |-
-| Reifenwechsel || im Mittel 4,0 s (Streuung 0,2 s), erst hinten, dann vorn
+| Reifenwechsel || im Mittel 4,0 s (Streuung 0,2 s), paarweise erst hinten, dann vorn
 |-
-| Tanken || 22 % je Sekunde (24,2 l/s)
+| Tanken || 22 % je Sekunde (24,2 l/s) – bestimmt bei großem Nachtankbedarf auch die Standzeit von Spielern und NPCs
 |-
-| Minigame || 5 Tasten, je richtige Taste 8 % der Grunddauer weniger
+| Minigame || 4 Tasten ohne Zeitlimit, bis zu 40 % der Grunddauer Ersparnis bei schneller fehlerfreier Eingabe
 |-
 | Pflichtstopp zählt || ab 3 s Standzeit im Rennen
 |-
-| NPC-Boxenstopp || experimentell, ab Werk aus, 5 s, alle 5 bis 9 Runden
+| NPC-Boxenstopp || '''ab Werk eingeschaltet''', eigener Tank-/Reifenverbrauch, 4 Strategien (Ausgewogen, Aggressiv, Ausdauer, Spritsparer) und tankabhängige Standzeit
 |-
-| Status || Grundablauf stabil; Minigame und doppelter Ausdruck experimentell; NPC-Box WIP; Weich-Verbot WIP
-|-
-| Quelldateien || <code>src/70-race.js</code>, <code>src/90-ghosts.js</code>, <code>src/71-rammen.js</code>, <code>src/50-drive.js</code>, <code>audio/CREDITS.md</code>
+| Quelldateien || <code>src/70-race.js</code>, <code>src/60-track.js</code>, <code>src/90-ghosts.js</code>, <code>src/90a-npc-verbrauch.js</code>, <code>src/71-rammen.js</code>, <code>src/50-drive.js</code>, <code>audio/CREDITS.md</code>
 |}
 
 == Grundlagen ==
@@ -57,10 +56,10 @@ Die Dauer des Reifenwechsels ist nicht fest, sondern wird je Stopp '''gezogen'''
 # Nach „Fertig, losfahren!“ losfahren. Im Standardmodus beendet Losfahren den Stopp jederzeit; im Minigame geht es erst, wenn alles fertig ist.
 # Abbrechen: ein weiterer Druck auf den Boxenknopf (nicht, solange die Räder ab sind), im Minigame Tippen auf das Kreuz.
 
-=== NPC-Boxenstopp einschalten ===
-# '''Optionen → NPCs → NPC: Boxenstopp''' einschalten (ab Werk aus).
-# Länge, frühesten und spätesten Stopp in Runden einstellen.
-# Mit „NPC: Boxenstopp im freien Fahren“ (ab Werk an) gilt es auch außerhalb von Rennen.
+=== NPC-Boxenstopp und Strategien einstellen ===
+# Unter '''Optionen → NPCs''' ist '''NPC: Boxenstopp''' (<code>ghost-pit</code>) '''ab Werk eingeschaltet'''.
+# Über '''NPC: Tank- & Reifenverbrauch''' (Standard ''Wie Spieler, 1,0×'') und '''NPC: Boxenstrategie''' (Standard ''Gemischt'') wählen, ob alle NPCs unterschiedliche Strategien (''Ausgewogen'', ''Aggressiv'', ''Ausdauer'', ''Spritsparer'') oder eine einheitliche Vorgabe fahren.
+# Basis-Standzeit sowie frühestes und spätestes Stoppfenster lassen sich ergänzend anpassen; mit „NPC: Boxenstopp im freien Fahren“ (ab Werk an) stoppen NPCs auch im Training.
 
 == Einstellungen ==
 {| class="wikitable sortable"
@@ -68,7 +67,7 @@ Die Dauer des Reifenwechsels ist nicht fest, sondern wird je Stopp '''gezogen'''
 |-
 | Boxengasse aktiv || an/aus || an || aus: kein Tempolimit, kein Service, ein laufender Stopp wird beendet || <code>pit-enable</code> → <code>pitLaneEnabled</code>
 |-
-| Wo ist die Boxengasse? || Überall halten, Neben der Strecke, Doppelter Start-Ausdruck || Überall halten || bestimmt Auslöser und Ort des Service || <code>pit-trigger</code> → <code>pitTrigger</code>
+| Wo ist die Boxengasse? || Überall halten, '''Carrera Hybrid Boxengasse''', Neben der Strecke, Doppelter Start-Ausdruck || Überall halten (bzw. automatisch Boxengasse, wenn im Bahn-Layout verbaut) || bestimmt Auslöser und erlaubten Halteort des Service; mit verbauter Boxengasse sind Stopps auf <code>0x0E</code>/<code>0x0F</code> beschränkt || <code>pit-trigger</code> → <code>pitTrigger</code>
 |-
 | Boxenstopp-Modus (experimentell) || Standard, Minigame || Minigame || siehe [[#Ablauf im Minigame|Minigame]] || <code>pit-modus</code> → <code>pitModus</code>
 |-
@@ -92,11 +91,15 @@ Die Dauer des Reifenwechsels ist nicht fest, sondern wird je Stopp '''gezogen'''
 |-
 | Alte Boxen-Signaltöne, Optionen → Ton || an/aus || aus || elektronische statt mechanischer Signale || <code>setting-pit-alt-toene</code>
 |-
-| NPC: Boxenstopp (experimentell) || an/aus || aus || NPCs fahren an die Box || <code>ghost-pit</code> → <code>ghostCfg.pitAn</code>
+| NPC: Boxenstopp || an/aus || '''an''' || NPCs fahren mit Reifen-/Tankstrategie an die Box || <code>ghost-pit</code> → <code>ghostCfg.pitAn</code>
+|-
+| NPC: Tank- & Reifenverbrauch || Aus, 0,5×, Wie Spieler (1,0×), 1,5×, 2,0× || Wie Spieler (1,0×) || skaliert Sprit- und Reifenverschleiß der NPCs || <code>npc-verbrauch</code>
+|-
+| NPC: Boxenstrategie || Gemischt, Ausgewogen, Aggressiv, Ausdauer, Spritsparer || Gemischt || verteilt die vier Reifen- und Nachtankstrategien auf das Feld || <code>npc-strategie</code>
 |-
 | NPC: Boxenstopp im freien Fahren || an/aus || an || auch außerhalb eines Rennens || <code>ghost-pit-free</code> → <code>ghostCfg.pitFrei</code>
 |-
-| NPC: Boxenstopp-Länge (experimentell) || 3 bis 10 s || 5 s || Standzeit eines NPC || <code>ghost-pit-sec</code> → <code>ghostCfg.pitSek</code>
+| NPC: Boxenstopp-Länge || 3 bis 10 s || 5 s || Basis-Standzeit eines NPCs (zuzüglich Nachtankzeit aus <code>nachfuellPct / 22</code> und Rammstrafe) || <code>ghost-pit-sec</code> → <code>ghostCfg.pitSek</code>
 |-
 | NPC: Boxenstopp frühestens nach || 2 bis 20 Runden || 5 || untere Grenze des Bandes || <code>ghost-pit-min</code> → <code>ghostCfg.pitRundenMin</code>
 |-
@@ -154,26 +157,21 @@ Seit 1.1.42 werden erst beide hinteren, dann beide vorderen Räder gewechselt, j
 <pre>Fenster  = floor(Fortschritt · 2)          (0 = hinten, 1 = vorn)
 ab       = (Fortschritt · 2 − Fenster) ≤ 0,66</pre>
 
-=== Ablauf im Minigame ===
-Im Minigame (<code>pitSpielStart()</code>, <code>pitSpielTick()</code>, <code>pitSpielTaste()</code>) wird alles erledigt, was geplant und möglich ist, und Gas und Bremse sind bis zum Ende gesperrt (<code>pitVollSperre</code>). Es gibt das Minigame nur, solange kein zweiter oder dritter Spieler fährt.
+=== Carrera Hybrid Boxengasse (Codes 0x0E und 0x0F) ===
+Die physische '''Carrera Hybrid Boxengasse''' (doppelt langes 86-cm-Bauteil <code>B</code> / <code>TILE_TYPE.PIT</code>) meldet über den optischen Bodensensor zwei aufeinanderfolgende Streckencodes (gemessen mit der Code-Sonde in v2.0.43; der ältere Code <code>0x07</code> bleibt als Rückfall erhalten):
+* '''<code>0x0E</code> – Boxeneinfahrt:''' Weiche und Einfahrtspur in die Boxengasse (erster Zählerschritt),
+* '''<code>0x0F</code> – Haltebereich (Boxenbucht):''' eigentliche Service- und Standzone vor der Wiederausfahrt (zweiter Zählerschritt).
 
-'''Grunddauer''':
-<pre>T = max(5 s ; Reifendauer ; (Ziel − Tank)/22 ; Reparaturdauer) + offene Rammstrafe</pre>
-'''Tastenfolge''': 5 Tasten (<code>PIT_SPIEL_ANZAHL</code>), jede mit 50 % Wahrscheinlichkeit Quadrat oder Kreis; die letzte ist immer Kreis, damit ein nachfolgendes Quadrat nicht in den Rückwärtsgang schaltet.
+Daraus ergeben sich im Bahnmodus drei eng abgestimmte Komfort- und Regelmechanismen (<code>src/70-race.js</code>, <code>src/60-track.js</code>):
+# '''Boxenstopp nur in der Boxengasse:''' Steht die Option ''Wo ist die Boxengasse?'' auf '''Carrera Hybrid Boxengasse''' (<code>boxengasse</code>) – oder erkennt <code>carreraBoxengasseEingebaut()</code> im aktuellen Bahn-Layout ein eingebautes Boxengassen-Teil –, ist ein Boxenstopp '''ausschließlich auf den Boxengassen-Codes <code>0x0E</code>/<code>0x0F</code>''' möglich. Ein Anhalten auf der normalen Strecke löst dann keinen Service aus.
+# '''Automatischer Auslöser mit Mitlenken:''' Ist die [[Fahrverhalten#Fahrhilfe|Fahrhilfe (Mitlenken)]] auf ''Querlage'' oder ''voll'' gestellt und biegt das Auto in die Boxengasse ein (<code>0x0E</code> oder <code>0x0F</code>), schaltet OmegaSim ohne Tastendruck auf <code>limited</code> (Tempolimit) und startet den Service automatisch, sobald das Auto im Haltebereich <code>0x0F</code> für '''380&nbsp;ms''' (bzw. auf der Einfahrt <code>0x0E</code> für '''1400&nbsp;ms''') stillsteht.
+# '''Dämpfung des Ausfahrts-Geschwindigkeitsschubs:''' Weil die Firmware des Carrera-Hybrid-Autos beim Wechsel vom Boxengassen-Muster zurück auf die Hauptstrecke kurzzeitig stark nach vorn schießt, legt OmegaSim beim Verlassen von <code>0x0E</code>/<code>0x0F</code> eine '''2,2 Sekunden lange weiche Ausfahrtsrampe''' (<code>PIT_BOX_EXIT_RAMPE_MS = 2200</code>, ansteigend ab Faktor <code>0,34</code>) über das Gasbyte und verhindert so ein Ausbrechen am Boxenausgang.
 
-'''Zeitfenster''' je Taste und Pause:
-<pre>Fenster = max(0,7 s ; T/5 − 0,25 s)        (PIT_SPIEL_FENSTER_MIN, PIT_SPIEL_PAUSE)
-nach jeder Taste (gedrückt oder abgelaufen) 0,25 s leeres Feld</pre>
-'''Wertung''' je Taste (<code>PIT_SPIEL_BONUS</code> = 0,08):
-<pre>richtig:  Bonus += 0,08 · T      (grüner Haken)
-falsch:   Bonus −= 0,08 · T      (rotes Kreuz)
-abgelaufen: nichts               (seit 1.2.4 weder Haken noch Kreuz)</pre>
-'''Fortschritt''' und Ende:
-<pre>Anteil = min(1, (Standzeit + Bonus) / T)
-Tank    = Tank_Start + (Ziel − Tank_Start) · Anteil
-Schaden = Schaden_Start · (1 − Anteil)
-bei Anteil = 1: Erholung 1,0 s + 0,3 s je Fehler (PIT_ERHOL_BASE, PIT_ERHOL_PRO_FEHLER), dann fertig</pre>
-Alle fünf richtig sparen 40 % der Grunddauer. Der Erfolgston steigt mit jeder Taste (660 Hz + 55 Hz je Taste, die letzte als Dreiklang bis 2400 Hz); ein Fehler klingt als tiefer, fallender Rechteckton.
+=== Ablauf im Minigame (4 Tasten ohne Zeitlimit) ===
+Im Minigame (<code>pitSpielStart()</code>, <code>pitSpielTaste()</code>) sind Gas und Bremse bis zum Ende des Service gesperrt (<code>pitVollSperre</code>). Es erscheint bei Einzelspieler-Stopps:
+* '''Grunddauer:''' <code>T = max(5 s ; Reifendauer ; (Ziel − Tank)/22 ; Reparaturdauer) + offene Rammstrafe</code>.
+* '''4 Knöpfe ohne Zeitlimit:''' Seit Version 1.3.65 zeigt das Minigame '''vier Tasten ohne ablaufendes Zeitfenster''' (90&nbsp;ms kurze Pause zwischen zwei Eingaben; die letzte Taste ist immer Kreis, damit kein Rückwärtsgang eingelegt wird).
+* '''Reaktionsbonus statt Timeout:''' Niemand verliert durch ein ablaufendes Fenster; wer die vier Symbole zügig und fehlerfrei drückt, spart bis zu '''40&nbsp;% der Grunddauer''' (ein Fehldruck zieht Bonuszeit ab und verlängert die kurze Erholphase am Ende um 0,3&nbsp;s).
 
 === Spieler 2 und 3 ===
 Zusatzspieler haben eine eigene, einfachere Zustandsmaschine (<code>boxAnfordernVon()</code>, <code>boxTickVon()</code>): <code>aus</code> → <code>angefordert</code> (Tempolimit) → <code>service</code> (steht) → <code>aus</code> (losgefahren). Beim Beginn wird die gewählte Mischung montiert, getankt wird auf das eigene Tankziel (100, 75, 50 oder 25 %, <code>TANK_ZIELE_2</code>), repariert wird nach derselben Rate. Fertig ist der Stopp frühestens nach 5 s und nach der Rammstrafe. Ein Minigame gibt es für sie nicht; ihre Klänge laufen auf ihrer Stereoseite.
@@ -219,28 +217,26 @@ Jede Aufgabe hat eine '''Schleife''', die läuft, solange sie läuft, und ein ''
 ==== Herkunft der Klänge ====
 Laut <code>audio/CREDITS.md</code> stammt der Schlagschrauber je Radpaar aus einer Aufnahme bei Pixabay („Sound Effect by Jun Su from Pixabay“), verwendet unter der Pixabay-Inhaltslizenz und bearbeitet mit <code>tools/pit_wrench_pixabay.py</code>: vier der fünf Schrauberstöße wurden ausgeschnitten, gefiltert (Hochpass 120 Hz, Tiefpass 9 kHz), je zwei leicht versetzt übereinandergelegt (zwei Mechaniker: lösen bei 0 s, anziehen bei 1,28 s) und auf −3 dBFS gebracht. Die Lizenz erlaubt Nutzung und Bearbeitung ohne Namensnennung, verbietet aber die Weitergabe als Einzeldatei; das Original liegt deshalb nicht im Repository, und die Datei ist nur als Teil von OmegaSim gedacht. Die Schleifen für Tanken und Reparatur sind synthetisch erzeugt (<code>tools/pit_sounds.py</code>); alle Reparaturschläge liegen auf einer Grundfrequenz (196 Hz), damit die Schleife nicht wie eine Melodie klingt.
 
-=== NPC-Boxenstopp ===
-NPCs haben keinen Reifen- und Tankverschleiß. Sie kommen aus zwei Gründen herein (<code>src/90-ghosts.js</code>):
-* '''Plan''': ihre gezogene Fälligkeit ist erreicht. Nach jedem Stopp wird neu gezogen: <code>Runden + max(1, min + Zufall · (max − min + 1) + Versatz)</code>, wobei der Versatz aus dem Fahrercharakter kommt.
-* '''Reifen''': das Wetter passt nicht zur Mischung (Regenbeginn oder -ende); dieser Grund wartet nicht auf die Fälligkeit.
+=== NPC-Boxenstopp, Strategien und tankabhängige Standzeit ===
+NPCs besitzen ein eigenes Tank- und Reifenverschleißmodell (<code>src/90a-npc-verbrauch.js</code>) und haben den Boxenstopp '''ab Werk eingeschaltet''' (<code>ghostCfg.pitAn = true</code>). Sie steuern die Box aus drei Gründen an (<code>src/90-ghosts.js</code>):
+* '''Tank- oder Reifenverschleiß:''' Der Tank nähert sich der Reserve für eine weitere Runde oder der Reifenzustand unterschreitet die Schwelle der gewählten Strategie.
+* '''Wetterwechsel:''' Regenbeginn oder abtrocknende Strecke erzwingt den Wechsel zwischen Slicks und Regenreifen.
+* '''Rundenfenster:''' Ergänzendes Fälligkeitsband (<code>ghost-pit-min</code> bis <code>ghost-pit-max</code>), falls der Verbrauch abgeschaltet ist.
 
-'''Wo''': <code>pitKachel()</code> ist die Start/Ziel-Kachel. Steht ein Safety Car in der Garage, ist es <code>npcBoxNeben(scParkKachel())</code>: das erste Teil ab drei Teilen hinter dem Safety-Car-Parkplatz, auf das zwei Geraden folgen (Rückfall: drei Teile dahinter). Es steht immer nur ein Auto in der Box (<code>pitInhaberSetzen()</code>); bei einem Wetterwechsel kommt also etwa ein NPC je Runde herein.
-
-'''Wann darf er''' (<code>pitErlaubt()</code>): Schalter an, nicht schon im Stopp, nicht im Ziel, keine Einführungsrunde, grüne Flagge, Strecke mit mindestens 3 Teilen, im Rennen oder im freien Fahren mit „im freien Fahren“, und der Platz ist frei. Ausgelöst wird auf der Kachel vor der Box.
-
-'''Phasen''' (seit 1.2.4, <code>pitTick()</code>):
+'''Vier NPC-Boxenstrategien''' (<code>npc-strategie = 'gemischt'</code> verteilt sie abwechslungsreich über das Starterfeld):
 {| class="wikitable"
-! Phase !! Bedingung !! nächste Phase !! was passiert
+! Strategie !! Reifenwahl (trocken) !! Tankziel & Charakter
 |-
-| <code>anfahrt</code> || Kachel = eigene Boxenkachel || <code>einparken</code> || Formationstempo; auf der Boxenkachel startet die Einparkfolge des Safety Cars (<code>MANOEVER.scEin</code>), mit 300 ms Angleichen ans Aufnahmetempo
+| '''Ausgewogen''' || Medium / Soft || tankt bedarfsgerecht bis Rennende mit '''+14 %''' Reserve
 |-
-| <code>einparken</code> || Folge zu Ende, 500 ms gehalten || <code>stand</code> || das Auto steht (<code>npcBoxStehen()</code>)
+| '''Aggressiv''' || Soft / Medium || früher Undercut mit leichtem Auto und kleinerer Nachtankmenge
 |-
-| <code>stand</code> || Standzeit (5 s + Rammstrafe) abgelaufen || <code>raus</code> || Ratsche in Schleife auf der Stereoseite des NPC; am Ende passende Reifen fürs aktuelle Wetter
+| '''Ausdauer''' || Hard / Medium || langer Stint (Overcut), tankt beim Stopp auf '''100 %''' voll
 |-
-| <code>raus</code> || Ausparkfolge (<code>scAus</code>, Gas × 1,5) zu Ende || – || Platz frei, neue Fälligkeit gezogen; Rückfall nach fester Zeit
+| '''Spritsparer''' || Medium / Hard || '''−10 %''' geringerer Kraftstoffverbrauch, knappe '''+8 %''' Reserve
 |}
-Die alten Phasen <code>rand</code> und <code>halt</code> (an den Rand fahren, dann abbremsen) sind im Code noch vorhanden. Während des Stopps weichen die anderen auf der Boxenkachel nach links aus. Weitere Einzelheiten stehen bei [[NPC-Fahrverhalten]] und [[Safety Car und Reinigungswagen]].
+
+'''Tankabhängige Standzeit (<code>npcBoxDauerMs</code>):''' Ein NPC steht nicht mehr pauschal gleich lang, sondern berechnet seine Standzeit aus der Basis-/Reifenwechselzeit zuzüglich der tatsächlichen Nachtankmenge bei '''22&nbsp;%/s''' (<code>PIT_FUEL_PER_SEC</code>) und eventueller Rammstrafen: Ein kurzer Splash-and-Dash (+20&nbsp;% Sprit, ca. +0,9&nbsp;s) geht deutlich schneller als ein Volltanken (+100&nbsp;% Sprit, ca. +4,5&nbsp;s). Ist eine physische Carrera Hybrid Boxengasse verbaut, erkennen auch NPCs die Codes <code>0x0E</code> und <code>0x0F</code> direkt; ohne Boxengassen-Schiene nutzen sie den Parkplatz auf Start/Ziel bzw. drei Teile hinter dem [[Safety Car und Reinigungswagen|Safety Car]] mit dessen Ein- und Ausparkfolge (<code>MANOEVER.scEin</code> / <code>scAus</code>).
 
 == Beispiele ==
 === Beispiel 1: Standardstopp ===
@@ -264,12 +260,9 @@ Zwei Pflichtstopps, Strafe 10 s. Ein Stopp mit 4,2 s Standzeit zählt, ein „Du
 Band 5 bis 9 Runden, kein Versatz. Nach dem Start zieht ein NPC zum Beispiel 7; er fährt in Runde 7 auf der Kachel vor der Box in die Anfahrt. Nach dem Stopp zieht er neu, etwa 5: der nächste Stopp kommt nach weiteren 5 Runden.
 
 == Grenzen und bekannte Probleme ==
-* Die Boxengasse kennt den echten Ort nur in den Modi „Neben der Strecke“ (Byte 12 meldet abseits) und „Doppelter Start-Ausdruck“; sonst ist jeder Halt eine Box.
-* Für einen eigenen Boxenmarker-Code gibt es keinen gesicherten Wert; die Vorgabe ist leer, der Marker löst also ab Werk nie aus.
-* Das Minigame gibt es nur ohne Zusatzspieler; mit Spieler 2 oder 3 fährt jeder seinen Stopp ohne Minigame.
-* Wer im Minigame nichts drückt, steht wegen der Erholungszeit länger als die Grunddauer.
-* Der NPC kann nicht messen, wo der Rand ist; die Querlage eines Autos wird nicht gemeldet. Die Einparkfolge ist eine Aufnahme, die auf anderen Böden anders ausfallen kann.
-* Der NPC-Boxenstopp ist in Arbeit und ab Werk aus.
+* Ohne verbaute Carrera Hybrid Boxengasse (<code>0x0E</code>/<code>0x0F</code>) kennt die App den echten Halteort nur in den Modi „Neben der Strecke“ (Byte 12 meldet abseits) und „Doppelter Start-Ausdruck“; bei „Überall halten“ genügt jeder Stillstand. Sobald eine Boxengassen-Schiene im Bahn-Layout liegt, wird der Stopp automatisch auf <code>0x0E</code>/<code>0x0F</code> beschränkt.
+* Das Minigame gibt es nur ohne Zusatzspieler; mit Spieler 2 oder 3 fährt jeder seinen Stopp im Standardmodus.
+* Ohne physische Boxengasse parken echte NPCs mit einer aufgenommenen Einparkfolge, deren Querversatz je nach Bodenbelag leicht variieren kann.
 
 == Versionsgeschichte ==
 {| class="wikitable"
@@ -300,6 +293,10 @@ Band 5 bis 9 Runden, kein Versatz. Nach dem Start zieht ein NPC zum Beispiel 7; 
 | 1.3 (1.3.65) || Boxen-Minispiel: vier Knöpfe ohne Zeitlimit.
 |-
 | 1.3 (1.3.80) || Box- und Rennen-Schirm im ACC-Stil mit Strafen-Spalte.
+|-
+| 1.8–2.0 || NPC-Boxenstopp ab Werk eingeschaltet, eigenes NPC-Verbrauchsmodell (<code>src/90a-npc-verbrauch.js</code>), vier Reifen-/Tankstrategien (Ausgewogen, Aggressiv, Ausdauer, Spritsparer) und tankmengenabhängige Standzeit (<code>npcBoxDauerMs</code>).
+|-
+| 2.0 (2.0.43–2.0.44) || Physische '''Carrera Hybrid Boxengasse''' mit den gemessenen Codes <code>0x0E</code> (Einfahrt) und <code>0x0F</code> (Haltebereich): Option ''Carrera Hybrid Boxengasse'', automatische Beschränkung auf die Boxengasse bei verbautem <code>B</code>-Teil, automatischer Mitlenken-Stopp und 2,2-s-Ausfahrtsrampe gegen den Firmware-Geschwindigkeitsschub.
 |}
 
 == Siehe auch ==
@@ -313,7 +310,8 @@ Band 5 bis 9 Runden, kein Versatz. Nach dem Start zieht ein NPC zum Beispiel 7; 
 
 == Quellen im Code ==
 * <code>src/70-race.js</code>: <code>setPitState()</code>, <code>pitLaneTick()</code>, <code>requestPitStop()</code>, <code>makePitPlan()</code>, <code>pitToggle()</code>, <code>pitSpielStart()</code>, <code>pitSpielTick()</code>, <code>pitSpielTaste()</code>, <code>pitSpielDauer()</code>, <code>pitSpielFenster()</code>, <code>pitWheelsOff()</code>, <code>refreshPitThrottleLock()</code>, <code>pitDoubleCheck()</code>, <code>pitSignalMechanisch()</code>, <code>schrauberPaare()</code>, <code>setPitLoop()</code>, <code>setPitLoopFuer()</code>, <code>boxTickVon()</code>, <code>racePenaltyMs()</code>, <code>strafeMsVon()</code>, <code>weichVerbotAnwenden()</code>, <code>repairRateAt()</code>, <code>gaussian()</code>; Konstanten <code>PIT_*</code>, <code>TANK_STUFEN</code>
-* <code>src/90-ghosts.js</code>: <code>pitKachel()</code>, <code>npcBoxNeben()</code>, <code>pitErlaubt()</code>, <code>pitFaelligZiehen()</code>, <code>pitTick()</code>, <code>npcBoxStehen()</code>, <code>npcBoxKlang()</code>, <code>MANOEVER</code>, <code>scAusSkript()</code>
+* <code>src/60-track.js</code>: <code>TILE_TYPE.PIT</code>, <code>isBoxCode()</code> (<code>0x0E</code>, <code>0x0F</code>, Rückfall <code>0x07</code>), <code>carreraBoxengasseEingebaut()</code>
+* <code>src/90-ghosts.js</code>, <code>src/90a-npc-verbrauch.js</code>: <code>pitKachel()</code>, <code>npcBoxNeben()</code>, <code>pitErlaubt()</code>, <code>pitTick()</code>, <code>npcBoxDauerMs()</code>, <code>npcBoxStehen()</code>, <code>npcBoxKlang()</code>, NPC-Verbrauch & 4 Strategien
 * <code>src/71-rammen.js</code>: <code>rammStrafeOffen()</code>, <code>rammStrafeAbsitzen()</code>, <code>RAMM_FENSTER_MS</code>
 * <code>audio/CREDITS.md</code>: Herkunft und Lizenz der Boxenklänge
 

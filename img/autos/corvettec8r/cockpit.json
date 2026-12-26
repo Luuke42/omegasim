@@ -1,0 +1,211 @@
+{
+ "version": 3,
+ "style": "vr_v2044_gt3",
+ "atlas": "img/autos/vr_cockpit_atlas.webp",
+ "atlas_n": "img/autos/vr_cockpit_atlas_n.webp",
+ "vr_eye": [
+  0.316,
+  0.878,
+  -0.275
+ ],
+ "vr_cut": [
+  0,
+  0,
+  0,
+  0
+ ],
+ "hide_old_interior": true,
+ "ecken": 20442,
+ "indizes": 64572,
+ "teile": [
+  {
+   "name": "INT_VR_Cabin",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 0,
+   "index0": 0,
+   "indizes": 9780,
+   "rough": 0.84
+  },
+  {
+   "name": "INT_VR_Dash",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 3022,
+   "index0": 9780,
+   "indizes": 3786,
+   "rough": 0.8
+  },
+  {
+   "name": "INT_VR_Trim",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 4262,
+   "index0": 13566,
+   "indizes": 8340,
+   "rough": 0.34
+  },
+  {
+   "name": "INT_VR_Console",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 7032,
+   "index0": 21906,
+   "indizes": 2400,
+   "rough": 0.4
+  },
+  {
+   "name": "INT_VR_Controls",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 7754,
+   "index0": 24306,
+   "indizes": 13392,
+   "rough": 0.3
+  },
+  {
+   "name": "INT_VR_Seats",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 12478,
+   "index0": 37698,
+   "indizes": 3564,
+   "rough": 0.78
+  },
+  {
+   "name": "INT_VR_Harness",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 13534,
+   "index0": 41262,
+   "indizes": 3096,
+   "rough": 0.82
+  },
+  {
+   "name": "INT_VR_RollCage",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 14428,
+   "index0": 44358,
+   "indizes": 4008,
+   "rough": 0.34
+  },
+  {
+   "name": "INT_LiveDash",
+   "rolle": "cockpit_emissive",
+   "gruppe": "cockpit",
+   "ecke0": 15628,
+   "index0": 48366,
+   "indizes": 12,
+   "rough": 0.06
+  },
+  {
+   "name": "INT_VR_ShiftLED",
+   "rolle": "cockpit_shift",
+   "gruppe": "cockpit",
+   "ecke0": 15636,
+   "index0": 48378,
+   "indizes": 6,
+   "rough": 0.1
+  },
+  {
+   "name": "INT_Spiegel_M",
+   "rolle": "spiegel_m",
+   "gruppe": "fest",
+   "ecke0": 15640,
+   "index0": 48384,
+   "indizes": 72,
+   "rough": 0.04
+  },
+  {
+   "name": "INT_Spiegel_L",
+   "rolle": "spiegel_l",
+   "gruppe": "fest",
+   "ecke0": 15665,
+   "index0": 48456,
+   "indizes": 72,
+   "rough": 0.04
+  },
+  {
+   "name": "INT_Spiegel_R",
+   "rolle": "spiegel_r",
+   "gruppe": "fest",
+   "ecke0": 15690,
+   "index0": 48528,
+   "indizes": 72,
+   "rough": 0.04
+  },
+  {
+   "name": "INT_Wheel_corvettec8r_0",
+   "rolle": "cockpit",
+   "gruppe": "lenkrad",
+   "ecke0": 15715,
+   "index0": 48600,
+   "indizes": 8784,
+   "rough": 0.42,
+   "tex": "img/autos/corvettec8r/tx_cockpit.webp"
+  },
+  {
+   "name": "INT_Wheel_corvettec8r_Detail",
+   "rolle": "cockpit",
+   "gruppe": "lenkrad",
+   "ecke0": 17886,
+   "index0": 57384,
+   "indizes": 7188,
+   "rough": 0.26
+  }
+ ],
+ "lenkrad": {
+  "pivot": [
+   0.3157,
+   0.6552,
+   0.1453
+  ],
+  "tilt_deg": 14.0,
+  "faktor": 2.6
+ },
+ "spiegel": {
+  "M": {
+   "pos": [
+    0.0,
+    1.08,
+    -2.3
+   ],
+   "yaw": 0.0
+  },
+  "L": {
+   "pos": [
+    1.035,
+    0.784,
+    0.345
+   ],
+   "yaw": 15.0
+  },
+  "R": {
+   "pos": [
+    -1.035,
+    0.784,
+    0.345
+   ],
+   "yaw": -15.0
+  }
+ },
+ "format": "k16",
+ "indexAb": 286188,
+ "quant": {
+  "pos": [
+   0.0,
+   0.5885000079870224,
+   0.12999999523162842,
+   3.166327082278051e-05,
+   1.5060884706537532e-05,
+   3.0823694279709976e-05
+  ],
+  "uv": [
+   0.49694099178304896,
+   0.49982999125495553,
+   1.5126407416766774e-05,
+   1.4945240787656742e-05
+  ]
+ }
+}

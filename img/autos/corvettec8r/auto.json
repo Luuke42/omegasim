@@ -1,0 +1,1216 @@
+{
+ "name": "Chevrolet Corvette C8.R GT3 TF Sport (vecarz, WIP)",
+ "kennung": "corvettec8r",
+ "quelle": "Downloads-Archiv (vecarz.com: Chevrolet Corvette C8.R / Z06 GT3.R TF Sport)",
+ "lizenz": "Quelle / Lizenz vor Veröffentlichung prüfen (siehe LIZENZ.txt)",
+ "koordinaten": "m; +x links, +y oben, +z vorn",
+ "schatten": "shadow.png",
+ "lichter": {
+  "front": [
+   [
+    0.716,
+    0.316,
+    2.003,
+    0.14
+   ],
+   [
+    -0.716,
+    0.316,
+    2.003,
+    0.14
+   ]
+  ],
+  "rueck": [
+   [
+    0.733,
+    0.645,
+    -2.209,
+    0.13
+   ],
+   [
+    -0.733,
+    0.645,
+    -2.209,
+    0.13
+   ]
+  ],
+  "brems": [
+   [
+    0.733,
+    0.645,
+    -2.209,
+    0.15
+   ],
+   [
+    -0.733,
+    0.645,
+    -2.209,
+    0.15
+   ]
+  ]
+ },
+ "haube": {
+  "vor": 0.85,
+  "hoch": 1.04
+ },
+ "physik": {
+  "masse": 1270.0,
+  "gefedert": 1170.0,
+  "schwerpunktHoehe": 0.26,
+  "a": 1.52,
+  "b": 1.2,
+  "massenVerteilung": 0.7,
+  "lenkGrad": 42.0,
+  "bremsVorn": 0.54,
+  "cx": 0.46,
+  "stirnflaeche": 1.94,
+  "auftriebVorn": 0.46,
+  "auftriebHinten": 0.54,
+  "fluegelVorn": 0.3,
+  "fluegelHinten": 0.56,
+  "leerlauf": 1300.0,
+  "begrenzer": 8600.0,
+  "feder": {
+   "vorn": {
+    "k": 275000,
+    "druck": 17500,
+    "zug": 26500,
+    "weg": 0.06,
+    "stab": 115000
+   },
+   "hinten": {
+    "k": 295000,
+    "druck": 18500,
+    "zug": 28000,
+    "weg": 0.06,
+    "stab": 88000
+   }
+  },
+  "radstand": 2.6177,
+  "vorderachse": 1.1888,
+  "hinterachse": -1.4289,
+  "laenge": 4.63,
+  "breite": 2.1309,
+  "hoehe": 1.3822,
+  "reifen": {
+   "vorn": {
+    "radius": 0.329,
+    "breite": 0.314,
+    "spur": 1.6692,
+    "bodenfreiheit": 0.05,
+    "mu": 1.33
+   },
+   "hinten": {
+    "radius": 0.3389,
+    "breite": 0.3335,
+    "spur": 1.6522,
+    "bodenfreiheit": 0.05,
+    "mu": 1.33
+   }
+  }
+ },
+ "steckbrief": {
+  "charakter": {
+   "de": "Mittelmotor-GT3 im TF-Sport-Langstreckentrimm mit aggressiver Aero und hochdrehendem 5,5-Liter-Flat-Plane-V8.",
+   "en": "Mid-engine GT3 in TF Sport endurance trim with sharp aero and a high-revving 5.5-litre flat-plane V8.",
+   "es": "GT3 de motor central con decoración TF Sport, aerodinámica afilada y un V8 plano de 5,5 litros de alto régimen."
+  },
+  "motor": {
+   "de": "5,5 l Flat-Plane V8 (ca. 550 PS)",
+   "en": "5.5 L Flat-Plane V8 (~550 hp)",
+   "es": "5,5 L V8 cigüeñal plano (~550 CV)"
+  }
+ },
+ "ecken": 117883,
+ "indizes": 414411,
+ "indexAb": 3772256,
+ "schritt": 32,
+ "teile": [
+  {
+   "name": "Object_101",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_cockpit.webp",
+   "ecke0": 0,
+   "ecken": 1165,
+   "index0": 0,
+   "indizes": 4731
+  },
+  {
+   "name": "Object_103",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_cockpit.webp",
+   "ecke0": 1165,
+   "ecken": 14,
+   "index0": 4731,
+   "indizes": 36
+  },
+  {
+   "name": "Object_106",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_interior.webp",
+   "ecke0": 1179,
+   "ecken": 1021,
+   "index0": 4767,
+   "indizes": 3117
+  },
+  {
+   "name": "Object_108",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_interior.webp",
+   "ecke0": 2200,
+   "ecken": 711,
+   "index0": 7884,
+   "indizes": 3084
+  },
+  {
+   "name": "Object_110",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_interior.webp",
+   "ecke0": 2911,
+   "ecken": 441,
+   "index0": 10968,
+   "indizes": 1680
+  },
+  {
+   "name": "Object_112",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_interior.webp",
+   "ecke0": 3352,
+   "ecken": 221,
+   "index0": 12648,
+   "indizes": 654
+  },
+  {
+   "name": "Object_114",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_interior.webp",
+   "ecke0": 3573,
+   "ecken": 2262,
+   "index0": 13302,
+   "indizes": 7671
+  },
+  {
+   "name": "Object_116",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_interior.webp",
+   "ecke0": 5835,
+   "ecken": 22,
+   "index0": 20973,
+   "indizes": 48
+  },
+  {
+   "name": "Object_118",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_interior.webp",
+   "ecke0": 5857,
+   "ecken": 51,
+   "index0": 21021,
+   "indizes": 108
+  },
+  {
+   "name": "Object_120",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_interior.webp",
+   "ecke0": 5908,
+   "ecken": 802,
+   "index0": 21129,
+   "indizes": 4146
+  },
+  {
+   "name": "Object_122",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_interior.webp",
+   "ecke0": 6710,
+   "ecken": 1907,
+   "index0": 25275,
+   "indizes": 6168
+  },
+  {
+   "name": "Object_124",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_interior.webp",
+   "ecke0": 8617,
+   "ecken": 72,
+   "index0": 31443,
+   "indizes": 108
+  },
+  {
+   "name": "Object_126",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_interior.webp",
+   "ecke0": 8689,
+   "ecken": 320,
+   "index0": 31551,
+   "indizes": 936
+  },
+  {
+   "name": "Object_128",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_interior.webp",
+   "ecke0": 9009,
+   "ecken": 2033,
+   "index0": 32487,
+   "indizes": 5430
+  },
+  {
+   "name": "Object_130",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_interior.webp",
+   "ecke0": 11042,
+   "ecken": 2132,
+   "index0": 37917,
+   "indizes": 7773
+  },
+  {
+   "name": "Object_132",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_interior.webp",
+   "ecke0": 13174,
+   "ecken": 5272,
+   "index0": 45690,
+   "indizes": 15855
+  },
+  {
+   "name": "Object_134",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_interior.webp",
+   "ecke0": 18446,
+   "ecken": 446,
+   "index0": 61545,
+   "indizes": 2112
+  },
+  {
+   "name": "Object_136",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_interior.webp",
+   "ecke0": 18892,
+   "ecken": 739,
+   "index0": 63657,
+   "indizes": 2562
+  },
+  {
+   "name": "Object_138",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_interior.webp",
+   "ecke0": 19631,
+   "ecken": 676,
+   "index0": 66219,
+   "indizes": 1800
+  },
+  {
+   "name": "Object_140",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_interior.webp",
+   "ecke0": 20307,
+   "ecken": 363,
+   "index0": 68019,
+   "indizes": 1128
+  },
+  {
+   "name": "Object_142",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_interior.webp",
+   "ecke0": 20670,
+   "ecken": 3080,
+   "index0": 69147,
+   "indizes": 5922
+  },
+  {
+   "name": "Object_144",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_interior.webp",
+   "ecke0": 23750,
+   "ecken": 1143,
+   "index0": 75069,
+   "indizes": 5520
+  },
+  {
+   "name": "Object_147",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_body.webp",
+   "ecke0": 24893,
+   "ecken": 15699,
+   "index0": 80589,
+   "indizes": 78585
+  },
+  {
+   "name": "Object_149",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_body.webp",
+   "ecke0": 40592,
+   "ecken": 2273,
+   "index0": 159174,
+   "indizes": 9552
+  },
+  {
+   "name": "Object_151",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_body.webp",
+   "ecke0": 42865,
+   "ecken": 463,
+   "index0": 168726,
+   "indizes": 1686
+  },
+  {
+   "name": "Object_153",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_body.webp",
+   "ecke0": 43328,
+   "ecken": 658,
+   "index0": 170412,
+   "indizes": 2010
+  },
+  {
+   "name": "Object_155",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_body.webp",
+   "ecke0": 43986,
+   "ecken": 687,
+   "index0": 172422,
+   "indizes": 2928
+  },
+  {
+   "name": "Object_157",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_body.webp",
+   "ecke0": 44673,
+   "ecken": 791,
+   "index0": 175350,
+   "indizes": 2016
+  },
+  {
+   "name": "Object_159",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_body.webp",
+   "ecke0": 45464,
+   "ecken": 2695,
+   "index0": 177366,
+   "indizes": 8424
+  },
+  {
+   "name": "Object_161",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_body.webp",
+   "ecke0": 48159,
+   "ecken": 1461,
+   "index0": 185790,
+   "indizes": 7098
+  },
+  {
+   "name": "Object_163",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_body.webp",
+   "ecke0": 49620,
+   "ecken": 744,
+   "index0": 192888,
+   "indizes": 3138
+  },
+  {
+   "name": "Object_165",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_body.webp",
+   "ecke0": 50364,
+   "ecken": 769,
+   "index0": 196026,
+   "indizes": 1884
+  },
+  {
+   "name": "Object_167",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_body.webp",
+   "ecke0": 51133,
+   "ecken": 402,
+   "index0": 197910,
+   "indizes": 1008
+  },
+  {
+   "name": "Object_169",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_body.webp",
+   "ecke0": 51535,
+   "ecken": 617,
+   "index0": 198918,
+   "indizes": 2688
+  },
+  {
+   "name": "Object_17",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_wheelrear.webp",
+   "ecke0": 52152,
+   "ecken": 201,
+   "index0": 201606,
+   "indizes": 600
+  },
+  {
+   "name": "Object_171",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_body.webp",
+   "ecke0": 52353,
+   "ecken": 1771,
+   "index0": 202206,
+   "indizes": 5388
+  },
+  {
+   "name": "Object_174",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_glass.webp",
+   "ecke0": 54124,
+   "ecken": 57,
+   "index0": 207594,
+   "indizes": 204
+  },
+  {
+   "name": "Object_176",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_glass.webp",
+   "ecke0": 54181,
+   "ecken": 1546,
+   "index0": 207798,
+   "indizes": 5190
+  },
+  {
+   "name": "Object_178",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_glass.webp",
+   "ecke0": 55727,
+   "ecken": 514,
+   "index0": 212988,
+   "indizes": 2694
+  },
+  {
+   "name": "Object_180",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_glass.webp",
+   "ecke0": 56241,
+   "ecken": 1286,
+   "index0": 215682,
+   "indizes": 5160
+  },
+  {
+   "name": "Object_182",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_glass.webp",
+   "ecke0": 57527,
+   "ecken": 470,
+   "index0": 220842,
+   "indizes": 2196
+  },
+  {
+   "name": "Object_184",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_glass.webp",
+   "ecke0": 57997,
+   "ecken": 4624,
+   "index0": 223038,
+   "indizes": 10110
+  },
+  {
+   "name": "Object_186",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_glass.webp",
+   "ecke0": 62621,
+   "ecken": 572,
+   "index0": 233148,
+   "indizes": 2184
+  },
+  {
+   "name": "Object_188",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_glass.webp",
+   "ecke0": 63193,
+   "ecken": 307,
+   "index0": 235332,
+   "indizes": 1128
+  },
+  {
+   "name": "Object_19",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_wheelrear.webp",
+   "ecke0": 63500,
+   "ecken": 1297,
+   "index0": 236460,
+   "indizes": 3438
+  },
+  {
+   "name": "Object_190",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_glass.webp",
+   "ecke0": 64797,
+   "ecken": 4503,
+   "index0": 239898,
+   "indizes": 11523
+  },
+  {
+   "name": "Object_192",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_glass.webp",
+   "ecke0": 69300,
+   "ecken": 101,
+   "index0": 251421,
+   "indizes": 504
+  },
+  {
+   "name": "Object_194",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_glass.webp",
+   "ecke0": 69401,
+   "ecken": 498,
+   "index0": 251925,
+   "indizes": 1326
+  },
+  {
+   "name": "Object_196",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_glass.webp",
+   "ecke0": 69899,
+   "ecken": 170,
+   "index0": 253251,
+   "indizes": 636
+  },
+  {
+   "name": "Object_198",
+   "rolle": "licht",
+   "gruppe": "auto",
+   "tex": "tx_glass.webp",
+   "ecke0": 70069,
+   "ecken": 506,
+   "index0": 253887,
+   "indizes": 2592
+  },
+  {
+   "name": "Object_200",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_glass.webp",
+   "ecke0": 70575,
+   "ecken": 448,
+   "index0": 256479,
+   "indizes": 2022
+  },
+  {
+   "name": "Object_203",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_chassis.webp",
+   "ecke0": 71023,
+   "ecken": 166,
+   "index0": 258501,
+   "indizes": 468
+  },
+  {
+   "name": "Object_205",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_chassis.webp",
+   "ecke0": 71189,
+   "ecken": 1896,
+   "index0": 258969,
+   "indizes": 8370
+  },
+  {
+   "name": "Object_207",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_chassis.webp",
+   "ecke0": 73085,
+   "ecken": 1102,
+   "index0": 267339,
+   "indizes": 4824
+  },
+  {
+   "name": "Object_209",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_chassis.webp",
+   "ecke0": 74187,
+   "ecken": 6,
+   "index0": 272163,
+   "indizes": 12
+  },
+  {
+   "name": "Object_211",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_chassis.webp",
+   "ecke0": 74193,
+   "ecken": 662,
+   "index0": 272175,
+   "indizes": 3510
+  },
+  {
+   "name": "Object_213",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_chassis.webp",
+   "ecke0": 74855,
+   "ecken": 234,
+   "index0": 275685,
+   "indizes": 1056
+  },
+  {
+   "name": "Object_215",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_chassis.webp",
+   "ecke0": 75089,
+   "ecken": 199,
+   "index0": 276741,
+   "indizes": 648
+  },
+  {
+   "name": "Object_217",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_chassis.webp",
+   "ecke0": 75288,
+   "ecken": 1255,
+   "index0": 277389,
+   "indizes": 3534
+  },
+  {
+   "name": "Object_219",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_chassis.webp",
+   "ecke0": 76543,
+   "ecken": 54,
+   "index0": 280923,
+   "indizes": 144
+  },
+  {
+   "name": "Object_221",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_chassis.webp",
+   "ecke0": 76597,
+   "ecken": 629,
+   "index0": 281067,
+   "indizes": 2196
+  },
+  {
+   "name": "Object_223",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_chassis.webp",
+   "ecke0": 77226,
+   "ecken": 110,
+   "index0": 283263,
+   "indizes": 504
+  },
+  {
+   "name": "Object_225",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_chassis.webp",
+   "ecke0": 77336,
+   "ecken": 6,
+   "index0": 283767,
+   "indizes": 12
+  },
+  {
+   "name": "Object_227",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_chassis.webp",
+   "ecke0": 77342,
+   "ecken": 3672,
+   "index0": 283779,
+   "indizes": 8145
+  },
+  {
+   "name": "Object_229",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_chassis.webp",
+   "ecke0": 81014,
+   "ecken": 3698,
+   "index0": 291924,
+   "indizes": 14634
+  },
+  {
+   "name": "Object_231",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_chassis.webp",
+   "ecke0": 84712,
+   "ecken": 481,
+   "index0": 306558,
+   "indizes": 1977
+  },
+  {
+   "name": "Object_233",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_chassis.webp",
+   "ecke0": 85193,
+   "ecken": 457,
+   "index0": 308535,
+   "indizes": 1974
+  },
+  {
+   "name": "Object_235",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_chassis.webp",
+   "ecke0": 85650,
+   "ecken": 96,
+   "index0": 310509,
+   "indizes": 216
+  },
+  {
+   "name": "Object_33",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_wheelfront.webp",
+   "ecke0": 85746,
+   "ecken": 201,
+   "index0": 310725,
+   "indizes": 600
+  },
+  {
+   "name": "Object_35",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_wheelfront.webp",
+   "ecke0": 85947,
+   "ecken": 665,
+   "index0": 311325,
+   "indizes": 1674
+  },
+  {
+   "name": "Object_47",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_wheelrear.webp",
+   "ecke0": 86612,
+   "ecken": 201,
+   "index0": 312999,
+   "indizes": 600
+  },
+  {
+   "name": "Object_49",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_wheelrear.webp",
+   "ecke0": 86813,
+   "ecken": 1296,
+   "index0": 313599,
+   "indizes": 3438
+  },
+  {
+   "name": "Object_6",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_wheelfront.webp",
+   "ecke0": 88109,
+   "ecken": 201,
+   "index0": 317037,
+   "indizes": 600
+  },
+  {
+   "name": "Object_61",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_cockpit.webp",
+   "ecke0": 88310,
+   "ecken": 519,
+   "index0": 317637,
+   "indizes": 1830
+  },
+  {
+   "name": "Object_63",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_cockpit.webp",
+   "ecke0": 88829,
+   "ecken": 1721,
+   "index0": 319467,
+   "indizes": 4527
+  },
+  {
+   "name": "Object_65",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_cockpit.webp",
+   "ecke0": 90550,
+   "ecken": 1208,
+   "index0": 323994,
+   "indizes": 3144
+  },
+  {
+   "name": "Object_67",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_cockpit.webp",
+   "ecke0": 91758,
+   "ecken": 172,
+   "index0": 327138,
+   "indizes": 492
+  },
+  {
+   "name": "Object_69",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_cockpit.webp",
+   "ecke0": 91930,
+   "ecken": 735,
+   "index0": 327630,
+   "indizes": 2994
+  },
+  {
+   "name": "Object_71",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_cockpit.webp",
+   "ecke0": 92665,
+   "ecken": 3171,
+   "index0": 330624,
+   "indizes": 9603
+  },
+  {
+   "name": "Object_73",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_cockpit.webp",
+   "ecke0": 95836,
+   "ecken": 1028,
+   "index0": 340227,
+   "indizes": 3477
+  },
+  {
+   "name": "Object_75",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_cockpit.webp",
+   "ecke0": 96864,
+   "ecken": 397,
+   "index0": 343704,
+   "indizes": 2022
+  },
+  {
+   "name": "Object_77",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_cockpit.webp",
+   "ecke0": 97261,
+   "ecken": 837,
+   "index0": 345726,
+   "indizes": 3102
+  },
+  {
+   "name": "Object_79",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_cockpit.webp",
+   "ecke0": 98098,
+   "ecken": 1052,
+   "index0": 348828,
+   "indizes": 3312
+  },
+  {
+   "name": "Object_8",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_wheelfront.webp",
+   "ecke0": 99150,
+   "ecken": 672,
+   "index0": 352140,
+   "indizes": 1674
+  },
+  {
+   "name": "Object_81",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_cockpit.webp",
+   "ecke0": 99822,
+   "ecken": 683,
+   "index0": 353814,
+   "indizes": 1836
+  },
+  {
+   "name": "Object_83",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_cockpit.webp",
+   "ecke0": 100505,
+   "ecken": 92,
+   "index0": 355650,
+   "indizes": 216
+  },
+  {
+   "name": "Object_85",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_cockpit.webp",
+   "ecke0": 100597,
+   "ecken": 294,
+   "index0": 355866,
+   "indizes": 546
+  },
+  {
+   "name": "Object_87",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_cockpit.webp",
+   "ecke0": 100891,
+   "ecken": 608,
+   "index0": 356412,
+   "indizes": 1467
+  },
+  {
+   "name": "Object_89",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_cockpit.webp",
+   "ecke0": 101499,
+   "ecken": 849,
+   "index0": 357879,
+   "indizes": 2760
+  },
+  {
+   "name": "Object_91",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_cockpit.webp",
+   "ecke0": 102348,
+   "ecken": 632,
+   "index0": 360639,
+   "indizes": 3132
+  },
+  {
+   "name": "Object_93",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_cockpit.webp",
+   "ecke0": 102980,
+   "ecken": 207,
+   "index0": 363771,
+   "indizes": 786
+  },
+  {
+   "name": "Object_95",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_cockpit.webp",
+   "ecke0": 103187,
+   "ecken": 1294,
+   "index0": 364557,
+   "indizes": 3390
+  },
+  {
+   "name": "Object_97",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_cockpit.webp",
+   "ecke0": 104481,
+   "ecken": 893,
+   "index0": 367947,
+   "indizes": 2709
+  },
+  {
+   "name": "Object_99",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_cockpit.webp",
+   "ecke0": 105374,
+   "ecken": 903,
+   "index0": 370656,
+   "indizes": 3219
+  },
+  {
+   "name": "Object_10",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_wheelfront.webp",
+   "achse": "vorn",
+   "ecke0": 106277,
+   "ecken": 124,
+   "index0": 373875,
+   "indizes": 504
+  },
+  {
+   "name": "Object_12",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_wheelfront.webp",
+   "achse": "vorn",
+   "ecke0": 106401,
+   "ecken": 917,
+   "index0": 374379,
+   "indizes": 1710
+  },
+  {
+   "name": "Object_14",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_wheelfront.webp",
+   "achse": "vorn",
+   "ecke0": 107318,
+   "ecken": 3245,
+   "index0": 376089,
+   "indizes": 9417
+  },
+  {
+   "name": "Object_27",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_tire.webp",
+   "achse": "vorn",
+   "ecke0": 110563,
+   "ecken": 1547,
+   "index0": 385506,
+   "indizes": 8640
+  },
+  {
+   "name": "Object_21",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_wheelrear.webp",
+   "achse": "hinten",
+   "ecke0": 112110,
+   "ecken": 123,
+   "index0": 394146,
+   "indizes": 504
+  },
+  {
+   "name": "Object_23",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_wheelrear.webp",
+   "achse": "hinten",
+   "ecke0": 112233,
+   "ecken": 895,
+   "index0": 394650,
+   "indizes": 1710
+  },
+  {
+   "name": "Object_25",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_wheelrear.webp",
+   "achse": "hinten",
+   "ecke0": 113128,
+   "ecken": 3208,
+   "index0": 396360,
+   "indizes": 9411
+  },
+  {
+   "name": "Object_30",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_tire.webp",
+   "achse": "hinten",
+   "ecke0": 116336,
+   "ecken": 1547,
+   "index0": 405771,
+   "indizes": 8640
+  }
+ ],
+ "perf": "auto_perf",
+ "vr_eye": [
+  0.316,
+  0.878,
+  -0.275
+ ],
+ "cockpitFov": 66,
+ "cockpitNeig": 3.5,
+ "cockpitAusblenden": [
+  "Object_101",
+  "Object_103",
+  "Object_106",
+  "Object_108",
+  "Object_110",
+  "Object_112",
+  "Object_114",
+  "Object_116",
+  "Object_118",
+  "Object_120",
+  "Object_122",
+  "Object_124",
+  "Object_126",
+  "Object_128",
+  "Object_130",
+  "Object_132",
+  "Object_134",
+  "Object_136",
+  "Object_138",
+  "Object_140",
+  "Object_142",
+  "Object_144",
+  "Object_174",
+  "Object_176",
+  "Object_180",
+  "Object_188",
+  "Object_194",
+  "Object_200",
+  "Object_61",
+  "Object_63",
+  "Object_65",
+  "Object_67",
+  "Object_69",
+  "Object_71",
+  "Object_73",
+  "Object_75",
+  "Object_77",
+  "Object_79",
+  "Object_81",
+  "Object_83",
+  "Object_85",
+  "Object_87",
+  "Object_89",
+  "Object_91",
+  "Object_93",
+  "Object_95",
+  "Object_97",
+  "Object_99"
+ ]
+}

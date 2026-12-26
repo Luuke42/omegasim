@@ -17,8 +17,8 @@
 </div>
 <h1 class="wiki-title">Fahrverhalten</h1>
 <div class="mw-content-ltr mw-parser-output" lang="de" dir="ltr"><div class="omegasim-stand" style="border:1px solid #a2a9b1; border-left:4px solid #36c; background-color:var(--background-color-neutral-subtle, #f8f9fa); color:inherit; padding:6px 12px; margin:0 0 1em 0; font-size:90%; line-height:1.5;">
-<p><b>Stand dieses Artikels:</b> OmegaSim <b>1.5.107</b> vom 2026-11-17 · Firmware des Autos: nicht bekannt (OmegaSim liest die Firmware-Version nicht aus)<br />
-<small>Dieser Text wurde <b>mithilfe von KI erstellt</b> (Claude) und ist nicht in jedem Punkt von Menschen geprüft. Fehler bitte direkt verbessern oder auf der Diskussionsseite melden, siehe <a href="./Mitmachen.html" title="Mitmachen">Mitmachen</a>. Die öffentliche Fassung auf luuke42.github.io/omegasim kann älter sein als der hier beschriebene Stand.</small>
+<p><b>Stand dieses Artikels:</b> OmegaSim <b>2.0.44</b> vom 2026-12-26 · Firmware des Autos: nicht bekannt (OmegaSim liest die Firmware-Version nicht aus)<br />
+<small>Dieser Text wurde <b>mithilfe von KI erstellt</b> (Gemini) und ist nicht in jedem Punkt von Menschen geprüft. Fehler bitte direkt verbessern oder auf der Diskussionsseite melden, siehe <a href="./Mitmachen.html" title="Mitmachen">Mitmachen</a>. Die öffentliche Fassung auf luuke42.github.io/omegasim kann älter sein als der hier beschriebene Stand.</small>
 </p>
 </div>
 <figure class="mw-default-size" typeof="mw:File/Thumb"><a href="https://omegasim.miraheze.org/wiki/Datei:OmegaSim-Fahrgefuehl.png" class="mw-file-description"><img src="images/250px-OmegaSim-Fahrgefuehl.png" decoding="async" loading="lazy" width="250" height="168" class="mw-file-element" srcset="images/500px-OmegaSim-Fahrgefuehl.png 2x" data-file-width="1280" data-file-height="860" /></a><figcaption>Die Einstellungsseite Fahrgefühl in OmegaSim</figcaption></figure>
@@ -57,15 +57,15 @@
 </td></tr>
 <tr>
 <td>Status</td>
-<td>Physik stabil; Pacejka experimentell; RC in Arbeit (WIP); Fahrgefühl je Spieler seit 1.2.4
+<td>Physik und LibreCorsa stabil; Pacejka als Werksvorgabe kalibriert; RC in Arbeit (WIP); Fahrgefühl je Spieler seit 1.2.4
 </td></tr>
 <tr>
 <td>Seit Version</td>
-<td>Physikmodell seit den 0.4-Fassungen, Pacejka seit 0.8, Omega seit 1.0.36, Sim+ seit 0.10.5, RC seit 1.0.22, LibreCorsa seit 1.5.25
+<td>Physikmodell seit den 0.4-Fassungen, Pacejka seit 0.8, Sim+ seit 0.10.5, RC seit 1.0.22, Omega seit 1.0.36, LibreCorsa seit 1.5.25 (ACC/Pirelli-DHE-Upgrade echt ab 2.0.32, 500-Hz-4-Rad-SI virtuell ab 2.0.36)
 </td></tr>
 <tr>
 <td>Quelldateien</td>
-<td><code>src/40-physics.js</code>, <code>src/50-drive.js</code>, <code>src/98-presets.js</code>, <code>src/49-spieler.js</code>, <code>src/30-input.js</code>, <code>src/20-protocol.js</code>
+<td><code>src/40-physics.js</code>, <code>src/60d5-librecorsa.js</code>, <code>src/60d-virtuell.js</code>, <code>src/50-drive.js</code>, <code>src/98-presets.js</code>, <code>src/49-spieler.js</code>, <code>src/30-input.js</code>, <code>src/20-protocol.js</code>
 </td></tr></tbody></table>
 <div class="mw-heading mw-heading2"><h2 id="Grundlagen">Grundlagen</h2></div>
 <p>Dieser Abschnitt erklärt die Begriffe, die weiter unten gebraucht werden. Wer sie kennt, kann ihn überspringen; Fachbegriffe stehen auch im <a href="./Glossar.html" title="Glossar">Glossar</a>.
@@ -847,7 +847,21 @@ Untersteuern: pacUnter → Wirkfaktor(uV) · Gasfaktor, nachgeführt mit 80 ms
 Übersteuern:  nur wenn uH &gt; 1 und uH &gt; uV: Zuschlag = min(0,35&#160;; 1 − Wirkfaktor(uH))
 servoAngle = clamp(servoAngle · pacUnter + Richtung · pacUeber)</pre>
 <p>Gegenlenken (Stick gegen die Rutschrichtung) baut den Zuschlag mit 0,1 s ab, sonst mit 0,25 s; der Aufbau dauert 0,12 s. Unter- und Übersteuern lösen Vibration aus (Untersteuern als leises Brummen nur, wenn die Vorderachse wirklich über der Grenze ist, Übersteuern als kräftiger Stoß alle 150 ms) und Reifenquietschen. Mit Haftgrenze 0,7 ist voller Einschlag ab etwa 115 km/h am Limit, halber Einschlag ab etwa 230 km/h.
+</p><p><b>Kalibrierung von Pacejka, GT3 und LibreCorsa im Modus Virtuell:</b>
 </p>
+<ul><li><b>Pacejka virtuell (<code>schnell</code>, <code>src/60d-virtuell.js</code>):</b> Damit virtuelle Autos auf Carrera-Hybrid-Strecken exakt die Rundenzeiten physischer Carrera-Hybrid-Autos treffen (auch in gemischten Echt-/Virtuell-Räumen des <a href="./Mehrspieler.html#Internet-Mehrspieler" title="Mehrspieler">Internet-Mehrspielers</a>), ist das virtuelle Pacejka-Handling auf <b><code>VF_PACEJKA_TEMPO = 3,4</code></b> und <b><code>VF_PACEJKA_GRIFF = 2,8</code></b> kalibriert (maximaler 3D-Radeinschlag 45° über <code>VF_PACEJKA_LENK_DYN = 34,14°</code>).</li>
+<li><b>GT3 virtuell (maßstabsgetreu):</b> Fährt auf Carrera-Hybrid-Bahnen und Rollrennstrecken im echten <b>Maßstab 1:50</b> (<code>VF_EINHEITEN_JE_M</code>) und auf den <a href="./Virtuelles_Fahren.html" title="Virtuelles Fahren">echten Rennstrecken</a> im <b>Maßstab 1:1</b> (<code>massstab: 1,845</code>).</li></ul>
+<div class="mw-heading mw-heading3"><h3 id="LibreCorsa_(Echt-Upgrade_&amp;_virtuelles_500-Hz-SI-Modell)">LibreCorsa (Echt-Upgrade &amp; virtuelles 500-Hz-SI-Modell)</h3></div>
+<p><b>LibreCorsa</b> bildet die physikalische Referenzstufe von OmegaSim:
+</p>
+<ul><li><b>Modus Echt (ACC-/Pirelli-DHE-Upgrade seit v2.0.32, <code>libreCorsaStep()</code> in <code>src/40-physics.js</code>):</b>
+<ul><li><b>Combined-Slip-Reifenkurve:</b> Magic-Formula-Charakteristik eines Pirelli-DHE-GT3-Slicks mit Formfaktor <code>C = 1,65</code> und gezieltem Kraftabfall hinter dem Scheitel (<code>abV = 0,32</code> vorn, <code>abH = 0,20</code> hinten).</li>
+<li><b>Dynamische Nick-Aerodynamik &amp; Sperrdifferenzial:</b> Beim Anbremsen wandert das Aero-Zentrum nach vorn und erzeugt echten <i>Trail-Braking</i>-Einlenkbiss; ein Zug-/Schub-Lamellensperrdifferenzial stabilisiert Anbremsen und Herausbeschleunigen.</li>
+<li><b>Schlupfgeregeltes ABS &amp; TC (je 0–10):</b> Ein <b>14-Hz-Schlupf-ABS</b> regelt den Bremsschlupf (auf Stufe <b>0</b> blockieren die Vorderräder tatsächlich und verlieren Seitenführung), während eine <b>23-Hz-Closed-Loop-Traktionskontrolle</b> den Antriebsschlupf an der Hinterachse einregelt.</li>
+<li><b>GT3-Reifenfenster &amp; Nachlauf-Gegenlenken:</b> Optimaler Grip liegt im Temperaturfenster von <b>74–92 °C</b>; ein schnelles Nachlauf-Rückstellmoment (Caster Self-Aligning Torque) unterstützt das Einfangen von Querstehern.</li></ul></li>
+<li><b>Modus Virtuell (500-Hz-4-Rad-SI-Modell, <code>src/60d5-librecorsa.js</code>):</b>
+<ul><li>Rechnet mit festem <b>500-Hz-Takt</b> (<code>dt = 0,002 s</code>) komplett in SI-Einheiten (<code>m, kg, s, N</code>) und bestimmt sowohl Geschwindigkeit als auch 3D-Fahrzeugposition direkt aus den vier Radkräften.</li>
+<li>Simuliert Hub-, Nick- und Wankfederung samt Reifenfedern und Stabilisatoren, standhöhenabhängigen Abtrieb, Motordrehmomentkurve mit Schwungmasse, sequenzielles 6-Gang-Getriebe, Lamellensperrdifferenzial, Reifeneinlauflänge, Temperatur und Rückstellmoment. Seit v2.0.36 besitzen alle Rundstreckenfahrzeuge eigene abgestimmte Profile in <code>VF_LP_AUTOS</code>.</li></ul></li></ul>
 <div class="mw-heading mw-heading3"><h3 id="Steuerungsmodus_RC">Steuerungsmodus RC</h3></div>
 <p>Im Fahrgefühl RC (Steuerungsmodus „aus“) rechnet die App kein Fahrzeugmodell, solange kein Autopilot fährt. Der Lenkstick geht roh ans Auto, nie begrenzt. Das Gas läuft durch <code>rcGas()</code> (<code>src/20-protocol.js</code>):
 </p>
@@ -1534,10 +1548,26 @@ Byte 19  = CRC-8 über Byte 0 bis 18 (Polynom 0x31, Startwert 0xFF)</pre>
 <tr>
 <td>1.3 (1.3.7)</td>
 <td>Fahrgefühle Gran Hybrismo und Assetto Carrera; seit 1.3.7 fährt die NPC-Stufe MAX mit den Arcade-Werten.
-</td>
+</td></tr>
+<tr>
 <td>1.5 (1.5.25)</td>
-<td>-\n| 1.5 (1.5.28)</td>
+<td>Fahrgefühl LibreCorsa für die echten Autos (Steuerungsmodus <code>librecorsa</code>).
+</td></tr>
+<tr>
+<td>1.5 (1.5.28)</td>
 <td>Gran Hybrismo und Assetto Carrera entfernt; wer sie gewählt hatte (auch in gespeicherten Presets und im virtuellen Fahren), fährt LibreCorsa.
+</td></tr>
+<tr>
+<td>2.0 (2.0.32)</td>
+<td>LibreCorsa-Upgrade für echte Autos (<code>libreCorsaStep()</code>): ACC-/Pirelli-DHE-Combined-Slip-Kurve (<code>C = 1,65</code>), dynamische Nick-Aero (Trail-Braking), Sperrdifferenzial, 14-Hz-Schlupf-ABS (0–10), 23-Hz-Schlupf-TC (0–10), 74–92-°C-Reifenfenster und Nachlauf-Gegenlenkhilfe.
+</td></tr>
+<tr>
+<td>2.0 (2.0.36)</td>
+<td>Einheitliches 500-Hz-4-Rad-SI-Modell LibreCorsa im Modus Virtuell (<code>src/60d5-librecorsa.js</code>) mit eigenen Fahrzeugprofilen für alle Rundstreckenautos; GT3 maßstabsgetreu 1:50 bzw. 1:1.
+</td></tr>
+<tr>
+<td>2.0 (2.0.40–2.0.44)</td>
+<td>Virtuelle Pacejka-Kalibrierung auf echte Carrera-Hybrid-Rundenzeiten (<code>VF_PACEJKA_TEMPO = 3,4</code>, <code>VF_PACEJKA_GRIFF = 2,8</code>) samt automatischem Pacejka-Abgleich in gemischten Echt-/Virtuell-Mehrspielerräumen.
 </td></tr></tbody></table>
 <div class="mw-heading mw-heading2"><h2 id="Siehe_auch">Siehe auch</h2></div>
 <ul><li><a href="./Verschleiß.html" title="Verschleiß">Verschleiß</a></li>
@@ -1552,7 +1582,9 @@ Byte 19  = CRC-8 über Byte 0 bis 18 (Polynom 0x31, Startwert 0xFF)</pre>
 <li><a href="./Glossar.html" title="Glossar">Glossar</a></li>
 <li><a href="./Keine_Reaktion_des_Fahrzeugs.html" title="Keine Reaktion des Fahrzeugs">Keine Reaktion des Fahrzeugs</a></li></ul>
 <div class="mw-heading mw-heading2"><h2 id="Quellen_im_Code">Quellen im Code</h2></div>
-<ul><li><code>src/40-physics.js</code>: <code>CarreraPhysicsEngine</code> mit <code>update()</code>, <code>thrustAt()</code>, <code>resistAt()</code>, <code>calibrateAccel()</code>, <code>simulateLaunch()</code>, <code>triggerShift()</code>, <code>yawStep()</code>, <code>pacejkaStep()</code>, <code>applyLayout()</code>, <code>applyGearbox()</code>; freie Funktionen <code>kennlinie()</code>, <code>lenkVollAnteil()</code>, <code>steerDaempfungFor()</code>, <code>pacY()</code>, <code>pacB()</code>, <code>pacGasFaktor()</code>; Konstanten <code>STEER_MAX_DEG</code>, <code>LAYOUTS</code></li>
+<ul><li><code>src/40-physics.js</code>: <code>CarreraPhysicsEngine</code> mit <code>update()</code>, <code>thrustAt()</code>, <code>resistAt()</code>, <code>calibrateAccel()</code>, <code>simulateLaunch()</code>, <code>triggerShift()</code>, <code>yawStep()</code>, <code>pacejkaStep()</code>, <code>libreCorsaStep()</code>, <code>applyLayout()</code>, <code>applyGearbox()</code>; freie Funktionen <code>kennlinie()</code>, <code>lenkVollAnteil()</code>, <code>steerDaempfungFor()</code>, <code>pacY()</code>, <code>pacB()</code>, <code>pacGasFaktor()</code>; Konstanten <code>STEER_MAX_DEG</code>, <code>LAYOUTS</code></li>
+<li><code>src/60d5-librecorsa.js</code>: 500-Hz-4-Rad-SI-Modell (virtuell), <code>VF_LP_GRUND</code>, <code>VF_LP_ART</code>, <code>VF_LP_AUTOS</code></li>
+<li><code>src/60d-virtuell.js</code>: <code>VF_PACEJKA_TEMPO = 3.4</code>, <code>VF_PACEJKA_GRIFF = 2.8</code>, <code>VF_EINHEITEN_JE_M</code> (1:50 / 1:1)</li>
 <li><code>src/30-input.js</code>: <code>REAL_SCALE</code>, <code>TACHO_SCALE</code>, <code>GT3_GEARS</code>, <code>F1_GEARS</code>, <code>P412_GEARS</code>, <code>GEARBOXES</code>, <code>TORQUE_CURVE</code>, <code>torqueAt()</code></li>
 <li><code>src/50-drive.js</code>: <code>physicsStep()</code>, <code>physicsStepVon()</code>, <code>physModusAnwenden()</code>, <code>gasBremseRueckwaertsPruefen()</code>, <code>pacejkaRueckmeldung()</code>, <code>fahrhilfeVollGilt()</code>, Regler-Handler</li>
 <li><code>src/20-protocol.js</code>: <code>buildCommandPacket()</code>, <code>sendControlValue()</code>, <code>controlHeartbeat()</code>, <code>rcGas()</code>, <code>driftGegenlenken()</code>, <code>CONTROL_SEND_INTERVAL_MS</code></li>

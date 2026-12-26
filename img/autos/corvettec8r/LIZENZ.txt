@@ -1,0 +1,4 @@
+Chevrolet Corvette C8.R GT3 TF Sport (vecarz, WIP) (corvettec8r)
+Quelle: Downloads-Archiv (vecarz.com: Chevrolet Corvette C8.R / Z06 GT3.R TF Sport)
+Lizenz: Quelle / Lizenz vor Veröffentlichung prüfen (siehe LIZENZ.txt)
+Konvertiert mit tools/import_downloads_v2044.py

@@ -661,7 +661,9 @@
     if (typeof vfStreckenListe !== 'function') return;
     const jetzt = typeof vfStreckeWahl === 'function' ? vfStreckeWahl() : vfFreiWahl();
     const knoepfe = vfStreckenListe().map((k) => {
-      const name = k === 'rallye' ? t('Infinite Rallye') : k ? t(VF_FREIE[k].name) : t('Gebaute Bahn');
+      const name = k === 'rallye' ? t('Infinite Rallye')
+        : k === 'mp_tag' ? (typeof vfStreckeName === 'function' ? vfStreckeName('mp_tag') : t('Multiplayer'))
+        : k ? t(VF_FREIE[k].name) : t('Gebaute Bahn');
       return [(k === jetzt ? '✓ ' : '') + name, () => { vfStreckeSetzen(k); konsoleFahrenZeichnen(); }];
     });
     knoepfe.push([t('Abbrechen'), null]);
@@ -1112,8 +1114,10 @@
     ]);
     const bahn = ($('setting-ontrack') || {}).checked;
     const foto = konsoleFoto();
-    // v1.6.23: im Modus Virtuell die gewaehlte Strecke der virtuellen Fahrt (gebaute Bahn oder Rollrennstrecke).
-    const vfK = !rallyeAn && !flugAn && vfM && typeof vfFreiWahl === 'function' ? vfFreiWahl() : '';
+    // v1.6.23 / v2.0.44: im Modus Virtuell die gewaehlte Strecke (gebaute Bahn, aktuelle MP-Strecke oder freie Strecke).
+    const mpTagAn = vfM && !rallyeAn && !flugAn && typeof vfStreckeWahl === 'function' && vfStreckeWahl() === 'mp_tag';
+    const mpTagDaten = mpTagAn && typeof vfMpAktuelleTiles === 'function' ? vfMpAktuelleTiles() : null;
+    const vfK = !rallyeAn && !flugAn && !mpTagAn && vfM && typeof vfFreiWahl === 'function' ? vfFreiWahl() : '';
     const vfFreiKarte = vfK && typeof vfFreiCache !== 'undefined' ? vfFreiCache[vfK] || null : null;
     if (vfK && !vfFreiKarte && typeof vfFreiLaden === 'function') vfFreiLaden(vfK).then(() => konsoleFahrenZeichnen(), () => {});
     $('fa-strecke-titel').textContent = rallyeAn ? t('Infinite Rallye') : flugAn ? t('Modellflugplatz') : vfM ? vfStreckeName() : bahn ? t('Auf der Bahn') : t('Frei');
@@ -1122,9 +1126,10 @@
     // zeigt das Band die Streckenvorschau aus dem Editor statt des Beispielbilds.
     let teileAn = 0;
     try { teileAn = currentTrackTiles.length; } catch (e) { teileAn = 0; }
-    // v1.7.22 BESTELLT: "Bei BUILT TRACK soll immer direkt die gebaute Strecke angezeigt werden. Wenn keine da ist, zeig
-    // die Fallbackstrecke an (auch im REAL modus)." Ohne gebaute Bahn zeigt die Kachel Balkonia (VF_ERSATZ_CODE).
-    let vorschauTiles = teileAn >= 3 ? currentTrackTiles : null, ersatzVorschau = false;
+    // v1.7.22 / v2.0.44: bei mp_tag direkt die aktuelle Multiplayer-Strecke zeigen (Editor bleibt unberuehrt);
+    // ohne gebaute Bahn zeigt die Kachel Balkonia (VF_ERSATZ_CODE).
+    let vorschauTiles = mpTagAn && mpTagDaten && mpTagDaten.tiles ? mpTagDaten.tiles : (teileAn >= 3 ? currentTrackTiles : null);
+    let ersatzVorschau = false;
     // v1.8.105: Ersatzstrecke = Strecke der neuesten echten Zeiten mit Boxengasse (vfErsatzCode), sonst Balkonia.
     let ersatzCode = '', ersatzName = t('Ersatzstrecke Balkonia');
     if (!vorschauTiles) {
@@ -1145,8 +1150,10 @@
     } else if (flugAn) {
       bildNeu = 'vfflugplatz';
     } else if (vorschauAn) {
-      try { bildNeu = ersatzVorschau ? 'karte:ersatz:' + ersatzCode : 'karte:' + trackToCode(currentTrackTiles, trackRotationDeg); }
-      catch (e) { bildNeu = 'karte'; }
+      try {
+        bildNeu = mpTagAn && mpTagDaten ? 'karte:mp:' + mpTagDaten.code
+          : ersatzVorschau ? 'karte:ersatz:' + ersatzCode : 'karte:' + trackToCode(currentTrackTiles, trackRotationDeg);
+      } catch (e) { bildNeu = 'karte'; }
     } else {
       bildNeu = !bahn && foto ? 'foto:' + foto.length : (bahn ? 'strecke-bahn' : 'strecke-frei');
     }
@@ -1183,7 +1190,8 @@
       ? [[t('Fahrzeuge'), t('Flugzeuge & Helis')], [t('Modus'), t('Nur Training')]]
       : vfM
       ? [[t('Fahrtrichtung'), typeof vfGegenAn === 'function' && vfGegenAn() ? t('Gegenrichtung') : t('Normal')],
-         vfK ? [t('Strecke'), t('nur virtuell')] : ersatzVorschau ? [t('Strecke'), ersatzName] : [t('Teile'), String(kTeile())]]
+         mpTagAn && mpTagDaten ? [t('Multiplayer'), mpTagDaten.name + (mpTagDaten.tiles ? ' (' + mpTagDaten.tiles.length + ')' : '')]
+         : vfK ? [t('Strecke'), t('nur virtuell')] : ersatzVorschau ? [t('Strecke'), ersatzName] : [t('Teile'), String(kTeile())]]
       : bahn
       ? (ersatzVorschau ? [[t('Strecke'), ersatzName], ['Code', '–']] : [[t('Teile'), String(kTeile())], ['Code', kCode() || '–']])
       : [[t('Modus'), t('Ausdruck, ohne Bahn')], [t('Streckenfoto'), foto ? t('hochgeladen') : t('keins')]]);
@@ -1205,7 +1213,7 @@
     // v1.6.23: virtuell zaehlen nur Editor und Laden (gebaute Bahn) und die Fahrtrichtung.
     if (vfM) {
       ['fa-scan', 'fa-raum', 'fa-druck', 'fa-foto', 'fa-foto-weg', 'fa-reinig-stre'].forEach((id) => { if ($(id)) $(id).hidden = true; });
-      ['fa-editor', 'fa-laden'].forEach((id) => { if ($(id)) $(id).hidden = !!(vfK || rallyeAn || flugAn); });
+      ['fa-editor', 'fa-laden'].forEach((id) => { if ($(id)) $(id).hidden = !!(vfK || mpTagAn || rallyeAn || flugAn); });
     }
     // v1.7.130 BESTELLT: "im fahren menue in streckenkachel kleines symbol anzeigen, wenn es zeiten gibt. Button einfuegen
     // 'Zeiten anzeigen', der zur seite der strecke im challenges menue fuehrt". Gesucht wird in den Listen von Challenges >

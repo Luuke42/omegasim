@@ -1,115 +1,93 @@
-﻿{{Stand|app=1.4.80|appdatum=15.11.2026}}
+{{Stand|app=2.0.44|appdatum=2026-12-26|ki=Gemini}}
 [[Datei:OmegaSim-Ton.png|mini|Die Seite Optionen → Ton in OmegaSim]]
-Der '''Motorsound''' von [[OmegaSim]] ist der Klang, den das [[Carrera HYBRID]]-Auto über die Web Audio API erzeugt, während es fährt. Er folgt der Drehzahl und dem Gas des Fahrzeugs und besteht aus mehreren nahtlos aneinandergereihten '''Drehzahlbändern'''. Es gibt zwei Wege, wie die Klänge entstehen: eine '''Synthese''' nach dem Modell von ''engine-sim'' und echte '''Aufnahmen'''. Beides wird in der App gleich abgespielt.
-
-
-== Neuerungen seit 1.3.93 ==
-Die Motorwerkstatt (Engine-Workshop) zum Bauen eigener Motoren sitzt auf der Ton-Seite; die Motorenliste wurde erweitert.
+Der '''Motorsound''' von [[OmegaSim]] erzeugt den Echtzeit-Antriebsklang für echte [[Carrera HYBRID]]-Autos ebenso wie für alle Fahrzeuge, Rallye-Wagen, RC-Flugmodelle und Drohnen im Modus [[Virtuelles Fahren]]. Seit Version 2.0 berechnet ein physikalischer '''Live-Gaswechsel-Synthesizer''' im <code>AudioWorklet</code> (<code>src/80f-motor-synth.js</code>) Zylinderdruck, Verbrennung, Ventilströmung und digitale Wellenleiter-Abgasanlagen Probe für Probe in Echtzeit; ergänzend stehen klassische Ogg-Drehzahlbänder (Synthese & Aufnahmen in <code>src/80-sound.js</code>), ein eigenes '''48-kHz-RC- und Drohnen-AudioWorklet''' (<code>src/80h-rc-sound.js</code>) sowie die '''Motorwerkstatt''' samt Generator '''„Motor aus Datenblatt“''' bereit.
 
 == Auf einen Blick ==
 {| class="wikitable"
 ! Merkmal !! Wert
 |-
-| Menüpfad || Optionen → Ton → Motorsound-Profil; Motorwerkstatt für eigene Klänge
+| Menüpfad || '''Optionen → Ton → Motorsound-Profil'''; im Modus Virtuell automatisch der fahrzeugspezifische Datenblatt-Motor (oder frei wählbar); '''Motorwerkstatt''' & '''Motor aus Datenblatt''' unter '''Optionen → Ton'''
 |-
-| Motoren || 41 Profile (GT3, Formel 1, Tourenwagen, historische Rennwagen, Straßenklassiker, Aufnahmen)
+| Live-Synthese (Standard) || Echtzeit-Gaswechsel-<code>AudioWorklet</code> (<code>motorSynthKern</code>) mit Wiebe-Verbrennung, Ein-/Auslassventilen, Primärrohr-/Sammler-/Endrohr-Wellenleitern (Stereo-Doppelendrohr), Auspuff-Impulsantwort-Faltung (<code>80f1-auspuff-ir.js</code>), 12-Band-Klangformung, natürlichem Schubblubbern ohne Knacken und sattem Schaltstoß; schlanker Tabellen-Abspieler (<code>motorSynthTafel</code>) für NPCs und schwächere Mobilgeräte
 |-
-| Klangerzeugung || Synthese (engine-sim) und Aufnahmen; beides als Ogg-Drehzahlbänder
+| Motorenkatalog || '''Über 55 fahrzeugspezifische Motoren''' im Datenblatt-Katalog (<code>MOTOR_SYNTH</code> in <code>src/80f2-motorenkatalog.js</code>) plus Ogg-Aufnahmeprofile und 7 physikalische RC-/Drohnen-Klangmodi
 |-
-| Werkzeug || '''Motorwerkstatt''' (Optionen → Ton): zwölf Regler, Drehzahl-Slider, drei Diagramme, „Als Profil übernehmen“
+| Werkzeuge || '''Motorwerkstatt''' (<code>src/94-engine-workshop.js</code>) mit 12 Akustikreglern & 3 Live-Diagrammen sowie '''Motor aus Datenblatt''' (<code>src/94a-motorblatt.js</code>) aus Bohrung, Hub, Zylinderzahl, Bankwinkel und Zündfolge
 |-
-| Quelle || <code>tools/engine_synth.py</code>, <code>tools/engine_fx.py</code>, <code>tools/engine_loops.py</code>, <code>src/80-sound.js</code>, <code>src/94-engine-workshop.js</code>
+| Quelldateien || <code>src/80f-motor-synth.js</code>, <code>src/80f1-auspuff-ir.js</code>, <code>src/80f2-motorenkatalog.js</code>, <code>src/80h-rc-sound.js</code>, <code>src/80-sound.js</code>, <code>src/94-engine-workshop.js</code>, <code>src/94a-motorblatt.js</code>
 |}
 
-== Wie der Motorsound entsteht ==
-Der Klang eines Motors ist kein einzelner Ton, sondern ein Zug von '''Zündimpulsen''', die durch die '''Resonanz des Auspuffs''' geformt werden. Entscheidend ist dabei nicht die Tonhöhe, sondern das '''Muster der Zündung''': Ein gleichmäßig zündender Reihen- oder Boxer-Sechser klingt wie ein glattes Kreischen, ein '''Cross-Plane-V8''' (siehe [https://en.wikipedia.org/wiki/Crossplane Crossplane] auf Wikipedia) zündet innerhalb jeder Bank ungleichmäßig – das ist das „Blubbern“, das man von amerikanischen V8 kennt.
+== Live-Gaswechsel-Synthese im AudioWorklet ==
+Statt vorab gerenderter Audioschleifen rechnet der Live-Synthesizer (<code>motorSynthKern</code>, inspiriert von ''engine-sim'') den thermodynamischen Arbeitszyklus über 720° Kurbelwinkel direkt im Audio-Thread der Web Audio API:
+# '''Zylinder & Wiebe-Verbrennung:''' Für jeden Zylinder werden Volumen aus Bohrung, Hub und Pleuelgeometrie, Kompressionsdruck, Temperatur und die Energiefreisetzung der Zündung nach der Wiebe-Funktion berechnet.
+# '''Einlass- und Auslassventile:''' Nockenprofile steuern den Massenstrom in den Ansaugtrakt (Ansauggeräusch unter Last) und in die Abgaskrümmer. Die Grundzündrate folgt direkt aus der Physik:
+#:<pre>Zündrate [Hz] = Umdrehungen/min ÷ 60 × Zylinder ÷ 2   (Viertakt)</pre>
+# '''Digitale Wellenleiter & Auspuff-Faltung:''' Unterschiedlich lange Primärrohre, Sammler (Collector) und zwei getrennte Stereo-Endrohre formen durch Laufzeit und Reflexion das typische Klangbild – vom kreischenden Flat-Plane-Achtzylinder bis zum unregelmäßig blubbernden Cross-Plane-V8. Eine Impulsantwort-Faltung (<code>src/80f1-auspuff-ir.js</code>) und 12 Stimm-Bänder ergänzen Gehäuse- und Dämpferresonanzen.
+# '''Schubbetrieb & Gangwechsel:''' Beim Gaswegnehmen entstehen echte unverbrannte Schub-Fehlzündungen (Overrun Pops) ohne digitales Knacken; unter Last liefert jeder Schaltvorgang einen tiefen mechanischen Schaltstoß.
 
-Die Zündrate ist physikalisch bestimmt:
-<pre>Zündrate [Hz] = Umdrehungen/min ÷ 60 × Zylinder ÷ 2</pre>
-Für jede Drehzahl wird eine eigene Schleife gerechnet. Damit die Abspielrate nie mehr als eine Oktave streckt, baut die App eine '''Bandleiter''' aus den Ankern Leerlauf, Mitte, Vollgas und geometrischen Zwischenstufen. Jede Schleife ist ein ganzzahliges Vielfaches eines 720°-Arbeitszyklus und alle Filter sind zirkulär gefaltet – die Schleife ist also exakt periodisch und hat keine Naht.
+Für zahlreiche gleichzeitig hörbare [[NPC-Fahrverhalten|NPC-Autos]] oder ältere Smartphones steht daneben der ressourcenschonende Wellenform-Tabellenspieler <code>motorSynthTafel</code> sowie die nahtlose Ogg-Bandleiter (<code>src/80-sound.js</code>) bereit.
 
-== Die verfügbaren Motoren ==
-Unter '''Optionen → Ton → Motorsound-Profil''' (<code>#sound-profile</code>) stehen 41 Profile, gruppiert:
+== Fahrzeugspezifischer Motorenkatalog (Stand v2.0.44) ==
+In <code>src/80f2-motorenkatalog.js</code> ist jedes virtuelle Fahrzeug einem eigenen Motorprofil nach realen Motordaten (Bohrung, Hub, Zylinderzahl, Bankwinkel, Kurbelwelle, Zündfolge, Drehzahlgrenze, Aufladung) zugeordnet; alle Profile lassen sich auch für echte Bluetooth-Autos wählen:
 
 {| class="wikitable"
-! Gruppe !! Beispiele
+! Bauart / Kategorie !! Beispiele im Motorenkatalog
 |-
-| GT3 / GT-Rennmotoren || Porsche 911 GT3 R (Boxer-6), BMW M4 GT3, Ford Mustang GT3 (Cross-Plane), Ferrari 296 GT3 (V6), Mercedes-AMG GT3, Corvette C6.R/C5-R, Corvette Z06 GT3.R, Aston Martin Vantage GT3, Huracan GT3/R8 LMS (V10)
+| '''V6 Biturbo & Hybrid''' || '''Ferrari 499P LMH''' (3,0-l-120°-V6-Biturbo, neu in 2.0.44), '''Ferrari 296 GT3''' (120°-V6-Biturbo), '''Formel 1 2026''' / Ferrari SF-26 (1,6-l-V6-Turbo-Hybrid bis 12&nbsp;500/min), Lancia Stratos HF (2,4-l-Dino-V6)
 |-
-| Formel 1 || F1 2026 (1,6-l-V6 Turbo-Hybrid)
+| '''Flat-Plane-V8''' || '''Chevrolet Corvette C8.R GT3 TF Sport''' / Z06 GT3.R (5,5-l-DOHC-Flat-Plane-V8), Cavallo 360
 |-
-| Langstrecken-Prototyp || Lister Storm LMP (Jaguar-V12)
+| '''6,2-l- & Cross-Plane-V8''' || '''Mercedes-AMG GT3 Evo 2020''' (6,2-l-M159-Saug-V8), '''Ford Mustang GT3''' (5,4-l-Coyote-Cross-Plane), '''Chevrolet Corvette C6.R''' (7,0-l-LS7.R-V8), Lola T70 MkIII GT, Ford GT40, Muscle- & NASCAR-V8
 |-
-| Tourenwagen, DTM, NASCAR || Audi RS5 DTM 2019, Chevrolet Impala SS NASCAR
+| '''Flat-12 (180°-Zwölfzylinder)''' || '''Porsche 917K''' (4,9-l-Luftkühlungs-180°-V12), '''Ferrari 512 BB LM''' (5,0-l-180°-Boxer/V12)
 |-
-| Historische Rennwagen || Ford GT40 Mk I, Lola T70 Mk3B, Ferrari 330 P4, Maserati MC12, Ford Capri Zakspeed, Porsche 935 K4
+| '''Boxer-6 & Boxer-4''' || '''Porsche 992 GT3 R''' (4,2-l-Sechszylinder-Boxer bis 9200/min), Porsche 911 SC RS, Porsche 935, '''Subaru Impreza 555 WRC''' (2,0-l-Turbo-Boxer), '''VW Käfer 1303 RS''', VW Fusca 1500 & Caravelle Oettinger
 |-
-| Straßen- und Rallyeklassiker || Lamborghini Countach LP500, Subaru Impreza WRX STI 1999
+| '''Reihensechser (R6)''' || '''BMW M4 GT3''' (3,0-l-S58-Reihensechszylinder-Biturbo)
 |-
-| Amerikanische Straßenmotoren || Dodge Challenger SRT Demon, Ford Mustang 390 GT, Chevrolet Blazer 1990
+| '''Turbo Gruppe 5 & DTM''' || '''Ford Capri Zakspeed Gr. 5''' (hochdrehender 1,4-/1,7-l-R4-Turbo mit Wastegate-Fauchen), '''Audi RS5 DTM 2019''' (2,0-l-Class-1-R4-Turbo)
 |-
-| Alltagsklassiker vor 1970 || Ford Tudor Slantback 1937, VW Käfer 1300
+| '''V10 & V12''' || Huracán GT3 / R8 LMS (5,2-l-V10), '''Maserati MC12 GT1''' (6,0-l-V12), Lister Storm LMP (7,0-l-V12), Ferrari 330 P4
 |-
-| Speed Dreams (Aufnahmen) || sd_v8gt, sd_v10, sd_v8muscle, sd_v8alt, sd_v12, sd_toro, sd_v5r, sd_lynx, sd_fmc, sd_boxer
+| '''Rallye-Spezialmotoren (18+ Profile)''' || '''Audi Sport Quattro S1''' (2,1-l-Reihenfünfzylinder-20V-Turbo mit charakteristischem 5-Zylinder-Puls), '''Lancia Delta S4''' (1,8-l-Twincharger mit Kompressor + Turbo), Ford RS200, Peugeot 205 T16, Delta HF Integrale, Mitsubishi Lancer Evo VI, Toyota Celica GT-Four, Escort RS Cosworth, Escort RS1800 Mk2 (BDA), Fiat 131 Abarth, BMW M3 E30 Rally (S14), Renault 5 Turbo, Alpine A110 1600S, Lancia Fulvia HF (V4), Mini Cooper S 1275
 |-
-| Aufnahmen des Nutzers || AMG GT3, Huracán GT3 Evo
+| '''RC-Flugmodelle, Helis & Drohne Sigma''' || Eigener '''48-kHz-RC-AudioWorklet-Synthesizer''' (<code>src/80h-rc-sound.js</code>) mit '''7 physikalischen Modi''': 2-Takt-Glühzünder (Trainer), V12-Merlin-Propeller (P-51D Mustang), 70-cm³-2-Takt-Boxer (3D-Kunstflugzeug), 12-Blatt-EDF-Impeller-Jet, H135-Wellenturbine mit Fenestron, 3D-Stunt-Helikopter (mit Blattspitzenwirbel / Blade-Slap) sowie 4-Rotor-Brushless-Antrieb für die 5-Zoll-6S-FPV-Renndrohne und die faltbare Kameradrohne '''Sigma'''
+|-
+| '''Aufnahmen (Speed Dreams & Nutzer)''' || Klassische Ogg-Drehzahlbänder (<code>sd_v8gt</code>, <code>sd_v10</code>, <code>sd_v12</code>, <code>sd_v5r</code>, <code>sd_lynx</code>, <code>sd_fmc</code>, <code>sd_boxer</code> sowie AMG GT3 & Huracán GT3 Evo)
 |}
 
-Jeder Motor führt sein eigenes Drehzahlband. Zum Beispiel dreht der Porsche 911 GT3 R von Leerlauf 1200 bis Begrenzer 8800 U/min, der Formel-1-Motor von 4200 bis 12500, und der Blazer von 650 bis 5000 – damit Anzeige und Ton dieselbe Drehzahl zeigen.
+== Beispielklänge und Hörbeispiele ==
+Im Ordner <code>audio/</code> liegen zusätzlich vorproduzierte Ogg-Bänder und Effekte (<code>brake_squeal.ogg</code>, <code>tyre_squeal.ogg</code>, <code>crash_*.ogg</code>, <code>shift_up/down.ogg</code>, <code>pit_wrench_paar.ogg</code>):
 
-== Beispielklänge ==
-Zum Anhören liegen die fertigen Ogg-Dateien im <code>audio/</code>-Ordner der App:
-
-* '''Drehzahlbänder''' eines Motors, z. B. <code>audio/p992gt3r_idle.ogg</code>, <code>p992gt3r_mid.ogg</code>, <code>p992gt3r_high.ogg</code> (Leerlauf, Mitte, Vollgas) oder <code>audio/mustang_idle.ogg</code>/<code>_mid</code>/<code>_high</code> (Cross-Plane-V8).
- * '''Beschleunigungs-Demo''': <code>audio/p992gt3r_demo.ogg</code> – Beschleunigung aus dem Stand mit Gangwechseln.
-* '''Motorstart''': <code>audio/p992gt3r_start.ogg</code> – Anlasser, Anspringen, Leerlauf.
-* '''Effekte''': <code>audio/brake_squeal.ogg</code>, <code>audio/tyre_squeal.ogg</code>, <code>audio/crash_*.ogg</code>, <code>audio/shift_up/down.ogg</code>, <code>audio/pit_wrench.ogg</code>.
-
-Am besten hört man die Unterschiede aber in der '''Motorwerkstatt''', wo man den Drehzahl-Slider zieht und den Motor bei jeder Drehzahl anhört.
-
-== Hörbeispiele ==
-Hier lassen sich vier fertige Klänge direkt anhören – je zwei aus der '''Synthese''' (engine-sim) und zwei aus den '''Aufnahmen''' (Speed Dreams, CC0). Im Browser öffnet sich ein Abspieler; jeder Klang ist eine '''Beschleunigung aus dem Stand bis zum Höchsttempo mit 5 Gangwechseln''' (der Ton dreht hoch und fällt beim Schalten kurz ab).
-
-=== Aus der Synthese (engine-sim) ===
-[[Datei:p992gt3r_demo.ogg|mini|Porsche 911 GT3 R (Boxer-6): gleichmäßige Zündung, glattes Kreischen – der Ton dreht hoch und schaltet]]
-[[Datei:mustang_demo.ogg|mini|Ford Mustang GT3 (Cross-Plane-V8): die ungleichmäßige Zündung „blubbert“ beim Hochdrehen]]
+=== Aus der Synthese ===
+[[Datei:p992gt3r_demo.ogg|mini|Porsche 911 GT3 R (Boxer-6): gleichmäßige Zündung, heiseres Sägen bis zum Begrenzer mit Gangwechseln]]
+[[Datei:mustang_demo.ogg|mini|Ford Mustang GT3 (Cross-Plane-V8): unregelmäßige Bank-Zündfolge erzeugt das typische V8-Blubbern]]
 
 === Aus den Aufnahmen (Speed Dreams, CC0) ===
-[[Datei:sd_v8gt_demo.ogg|mini|Nissan GT-R GT500 (V8): Aufnahme, als Beschleunigung mit Gangwechseln zusammengesetzt]]
-[[Datei:sd_v10_demo.ogg|mini|Audi R8 LMS (V10): Aufnahme, hochdrehend bis zum Begrenzer]]
+[[Datei:sd_v8gt_demo.ogg|mini|GT500-V8: Aufnahme als Beschleunigung mit fünf Gangwechseln]]
+[[Datei:sd_v10_demo.ogg|mini|GT3-V10: Aufnahme beim Ausdrehen bis zum Begrenzer]]
 
-== Die Motorwerkstatt: das Drehzahl-Werkzeug ==
-Unter '''Optionen → Ton → Motorwerkstatt''' läuft der komplette Synthese-Kern live im Browser. Jede Änderung ist sofort hörbar, ohne dass eine Datei entsteht.
-
-=== Regler ===
-Zwölf Regler und Auswahlen:
-* '''Zylinder''' (3–12), '''Bauart''' (Reihe / V / Boxer), '''Kurbelwelle''' (gleichmäßig/Flat-Plane oder Cross-Plane)
-* '''Drehzahl''' (<code>#mw-rpm</code>, 700–18000, Schritt 50) – der '''Drehzahl-Regler'''
-* '''Primärrohr''' (6–60″), '''Impulslänge''', '''Auspuffnachhall''', '''Sättigung''', '''Ventiltrieb''', '''Zündstreuung''', '''Ansauganteil''', '''Last''' (Zug/Schub)
-
-=== Anhören ===
-Der Knopf '''Anhören''' rendert eine nahtlose Schleife bei der eingestellten Drehzahl und spielt sie in einer Schleife ab. Das Rendern läuft über einen <code>OfflineAudioContext</code> mit Faltungsnachhall, damit der Regler nicht hakt. Wird ein Regler bewegt, während eine Schleife läuft, wird automatisch neu gerendert – der Drehzahl-Regler wirkt also wie ein '''Rev-Regler''', der den Motor bei der gewählten Drehzahl vorführt.
-
-=== Diagramme ===
-Drei Live-Diagramme aus demselben Modell:
-* die '''Zündfolge über 720°''' (Bank A/B, Abstände in Grad),
-* ein '''Zündimpuls mit Nachhall''' (roh grau, nach Rohr und Sättigung orange),
-* die '''Resonanz des Rohrs''' (blaue Marke <code>c/(4L)</code>, rote Marke = Zündrate).
-
-=== Als Profil übernehmen ===
-Der Knopf '''Als Profil übernehmen''' rendert drei Bänder (Leerlauf, Mitte, Vollgas bei 30 %, 100 %, 175 % der Drehzahl) und fügt das Ergebnis als neues Profil in die Motorsound-Liste ein – der eigene Motor ist dann im Cockpit fahrbar. Daneben lassen sich Klänge in <code>localStorage</code> ablegen und als JSON exportieren/importieren.
+== Motorwerkstatt und „Motor aus Datenblatt“ ==
+Unter '''Optionen → Ton → Motorwerkstatt''' lässt sich das Klangmodell interaktiv erforschen und erweitern:
+* '''Zwölf Akustik-Regler & Rev-Slider:''' Zylinderzahl (3–12), Bauart (Reihe, V, Boxer), Kurbelwelle (Flat-Plane / Cross-Plane), Drehzahl (700–18&nbsp;000/min), Primärrohrlänge, Impulslänge, Auspuffnachhall, Sättigung, Ventiltrieb, Zündstreuung, Ansauganteil und Last (Zug/Schub) – samt drei Live-Diagrammen für '''720°-Zündfolge''', '''Zündimpuls''' und '''Rohrresonanz'''.
+* '''Generator „Motor aus Datenblatt“ (<code>src/94a-motorblatt.js</code>):''' Aus realen Motorkenndaten (Bohrung × Hub, Zylinderzahl, Bauform/Bankwinkel, Zündfolge, Nenndrehzahl, Saugmotor oder Turbo) erzeugt OmegaSim automatisch ein einzeiliges Datenblatt-Profil für den Live-Gaswechsel-Synthesizer.
+* '''Als Profil übernehmen / JSON-Austausch:''' Eigene Motoren lassen sich sofort ins Auswahlmenü übernehmen, in <code>localStorage</code> (<code>chc.motorwerkstatt.v1</code>) sichern und als JSON teilen.
 
 == Siehe auch ==
 * [[OmegaSim]]
-* [[Aufbau von OmegaSim]]
+* [[Virtuelles Fahren]]
+* [[Fahrverhalten]]
+* [[NPC-Fahrverhalten]]
 * [[Glossar]]
 
 == Quellen im Code ==
-* <code>tools/engine_synth.py</code>: <code>CARS</code>, <code>synth_loop()</code>, <code>band_ladder()</code>, <code>cross_plane_v8()</code>, <code>main()</code>
-* <code>tools/engine_fx.py</code>: <code>render_rpm_curve()</code>, <code>engine_start()</code>, <code>brake_squeal()</code>, <code>tyre_squeal()</code>, <code>crash()</code>
-* <code>src/80-sound.js</code>: <code>loadEngineSamples()</code>, <code>startSampleEngineIn()</code>, <code>updateSampleEngineIn()</code>, <code>sampleWeights()</code>, <code>extrasWerte()</code>
-* <code>src/94-engine-workshop.js</code>: <code>mwListen()</code>, <code>mwRender()</code>, <code>mwAdopt()</code>
-* <code>audio/loops.json</code>, <code>audio/fx.json</code>, <code>audio/CREDITS.md</code>
+* <code>src/80f-motor-synth.js</code>: <code>motorSynthKern</code> (Live-Gaswechsel-<code>AudioWorklet</code>), <code>motorSynthTafel</code>
+* <code>src/80f1-auspuff-ir.js</code>: Impulsantworten für Abgasanlage und Endrohre
+* <code>src/80f2-motorenkatalog.js</code>: <code>MOTOR_SYNTH</code> (fahrzeugspezifischer Datenblatt-Motorenkatalog für über 55 Fahrzeuge)
+* <code>src/80h-rc-sound.js</code>: 48-kHz-RC- und Drohnen-<code>AudioWorklet</code> (7 Modi inkl. FPV- & Sigma-Drohne)
+* <code>src/80-sound.js</code>: Sample-Bandleiter, Reifen-/Brems-/Schalt-/Umgebungsklänge, NPC-Klangmischung
+* <code>src/94-engine-workshop.js</code>, <code>src/94a-motorblatt.js</code>: Motorwerkstatt und Generator „Motor aus Datenblatt“
+* <code>audio/CREDITS.md</code>
 
 == Weblinks ==
 * Browserfassung, Android-App und Quellcode: Links auf der [[Hauptseite]]

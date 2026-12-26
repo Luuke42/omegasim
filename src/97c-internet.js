@@ -823,6 +823,10 @@
     const f = typeof vfFreiWahl === 'function' ? vfFreiWahl() : '';
     const g = typeof vfGegenAn === 'function' && vfGegenAn();
     if (f) return { f, g, tiles: null };
+    if (typeof vfStreckeWahl === 'function' && vfStreckeWahl() === 'mp_tag' && typeof vfMpAktuelleTiles === 'function') {
+      const mp = vfMpAktuelleTiles();
+      if (mp && mp.tiles && mp.tiles.length >= 3) return { f: '', g, tiles: mp.tiles };
+    }
     const tl = typeof currentTrackTiles !== 'undefined' && currentTrackTiles && currentTrackTiles.length >= 3 ? currentTrackTiles : imErsatzTiles();
     return { f: '', g, tiles: tl };
   }

@@ -2,12 +2,12 @@ __NOTOC__
 <languages/>
 <div style="border:1px solid #a2a9b1; background-color:var(--background-color-neutral-subtle, #f8f9fa); color:inherit; padding:14px 18px; margin-bottom:14px;">
 <div style="font-size:150%; font-weight:bold; margin-bottom:4px;">Welcome to {{SITENAME}}</div>
-This wiki collects knowledge and help around '''[[Special:MyLanguage/OmegaSim|OmegaSim]]''', a free app for controlling '''[[Special:MyLanguage/Carrera HYBRID|Carrera HYBRID]]''' cars via Bluetooth: with its own [[Special:MyLanguage/Fahrverhalten|driving feel]], [[Special:MyLanguage/Rennarten|races]], [[Special:MyLanguage/NPC-Fahrverhalten|NPC opponents]], [[Special:MyLanguage/Safety Car und Reinigungswagen|safety car]], [[Special:MyLanguage/Boxenstopp|pit stops]] and [[Special:MyLanguage/Mehrspieler|multiplayer]]. There are currently '''{{NUMBEROFARTICLES}}''' articles here. The wiki is written in German; translations are being added step by step.
+This wiki collects knowledge and help around '''[[Special:MyLanguage/OmegaSim|OmegaSim]]''' (as of '''v2.0.44'''), a free app for controlling '''[[Special:MyLanguage/Carrera HYBRID|Carrera HYBRID]]''' cars via Bluetooth and driving [[Special:MyLanguage/Virtuelles Fahren|virtually in 3D and VR/WebXR]]: with its own [[Special:MyLanguage/Fahrverhalten|driving physics]] (LibreCorsa 500 Hz, GT3, Pacejka), [[Special:MyLanguage/Motorsound|live gas-exchange engine sound]], [[Special:MyLanguage/Rennarten|races]], [[Special:MyLanguage/NPC-Fahrverhalten|NPC opponents]] with tyre and fuel strategies, [[Special:MyLanguage/Safety Car und Reinigungswagen|safety car]], physical [[Special:MyLanguage/Boxenstopp|Carrera Hybrid pit lane]] and [[Special:MyLanguage/Mehrspieler|Internet & Wi-Fi multiplayer]]. Virtual mode (WebGL 2 with HDR & MSAA) features '''over 55 vehicles''', categorized car and track selection (including the current multiplayer track), real-world circuits (including Nürburgring Nordschleife), '''Infinite Rallye''', and the '''RC Airfield''' with the foldable camera drone '''Sigma'''. There are currently '''{{NUMBEROFARTICLES}}''' articles here. The wiki is written in German; translations are being added step by step.
 
 <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:10px;">
-<div style="flex:1 1 220px; border:1px solid #36c; padding:8px 12px;">'''▶ [https://luuke42.github.io/omegasim/ Play now in the browser]'''<br /><small>Chrome or Edge with Web Bluetooth, on a PC or Android phone</small></div>
-<div style="flex:1 1 220px; border:1px solid #36c; padding:8px 12px;">'''⬇ [https://github.com/Luuke42/omegasim/releases Android app (APK)]'''<br /><small>needed for Wi-Fi multiplayer and the fastest radio link</small></div>
-<div style="flex:1 1 220px; border:1px solid #36c; padding:8px 12px;">'''⌨ [https://github.com/Luuke42/omegasim Source code on GitHub (Luuke42/omegasim)]'''<br /><small>MIT licence, report bugs via “Issues”</small></div>
+<div style="flex:1 1 220px; border:1px solid #36c; padding:8px 12px;">'''▶ [https://luuke42.github.io/omegasim/ Play now in the browser]'''<br /><small>Chrome or Edge (Web Bluetooth, WebGL 2, WebXR VR on Meta Quest 3/3S)</small></div>
+<div style="flex:1 1 220px; border:1px solid #36c; padding:8px 12px;">'''⬇ [https://github.com/Luuke42/omegasim/releases Android app (APK)]'''<br /><small>needed for Wi-Fi host and the fastest Bluetooth radio link (OTA updates built in)</small></div>
+<div style="flex:1 1 220px; border:1px solid #36c; padding:8px 12px;">'''⌨ [https://github.com/Luuke42/omegasim Source code on GitHub (Luuke42/omegasim)]'''<br /><small>AGPL-3.0-or-later, report bugs via “Issues”</small></div>
 </div>
 </div>
 
@@ -27,7 +27,8 @@ This wiki collects knowledge and help around '''[[Special:MyLanguage/OmegaSim|Om
 == Hardware ==
 
 * [[Special:MyLanguage/Carrera HYBRID|Carrera HYBRID]] – the car: design, sensor, battery, Bluetooth
-* [[Special:MyLanguage/Strecke|Track]] – track pieces, printed track and track scan
+* [[Special:MyLanguage/Strecke|Track]] – track pieces (incl. Carrera Hybrid pit lane <code>0x0E</code>/<code>0x0F</code>), printed track and track scan
+* [[Special:MyLanguage/CAD und 3D-Druck|CAD and 3D printing]] – designing car bodies, repairing meshes and printing
 
 == Software ==
 
@@ -42,19 +43,19 @@ This wiki collects knowledge and help around '''[[Special:MyLanguage/OmegaSim|Om
 {| class="wikitable" style="width:100%;"
 |-
 ! Driving
-| [[Special:MyLanguage/Fahrverhalten|Driving behaviour]] · [[Special:MyLanguage/Verschleiß|Wear]] · [[Special:MyLanguage/Virtuelles Fahren|Virtual driving]]
+| [[Special:MyLanguage/Fahrverhalten|Driving behaviour]] · [[Special:MyLanguage/Fahrgefuehl|Driving feel]] · [[Special:MyLanguage/Motorsound|Engine sound]] · [[Special:MyLanguage/Verschleiß|Wear]] · [[Special:MyLanguage/Virtuelles Fahren|Virtual driving]] (WebGL 2, VR/WebXR, Infinite Rallye, RC Airfield)
 |-
 ! Racing
-| [[Special:MyLanguage/Rennarten|Race types]] · [[Special:MyLanguage/Boxenstopp|Pit stop]] · [[Special:MyLanguage/Challenges|Challenges]]
+| [[Special:MyLanguage/Rennarten|Race types]] · [[Special:MyLanguage/Boxenstopp|Pit stop]] · [[Special:MyLanguage/Challenges|Challenges]] · [[Special:MyLanguage/Einführung|Tutorial]]
 |-
 ! Opponents
 | [[Special:MyLanguage/NPC-Fahrverhalten|NPC driving behaviour]] · [[Special:MyLanguage/Safety Car und Reinigungswagen|Safety car and cleaning car]]
 |-
 ! Track
-| [[Special:MyLanguage/Strecken- und Raum-Editor|Track and room editor]]
+| [[Special:MyLanguage/Strecken- und Raum-Editor|Track and room editor]] · [[Special:MyLanguage/Optionen|Options]]
 |-
 ! Together
-| [[Special:MyLanguage/Mehrspieler|Multiplayer]] (Wi-Fi and several players on one device)
+| [[Special:MyLanguage/Mehrspieler|Multiplayer]] (Internet multiplayer, daily tracks, Wi-Fi & single device)
 |-
 ! Basics
 | [[Special:MyLanguage/Hexadezimalsystem|Hexadecimal system]] · [[Special:MyLanguage/Bluetooth Low Energy|Bluetooth Low Energy]] · [[Special:MyLanguage/Aufbau von OmegaSim|How OmegaSim is built]] · [[Special:MyLanguage/Vibe-Coding|Vibe coding]] · [[Special:MyLanguage/Glossar|Glossary]]
@@ -118,35 +119,43 @@ All pages of the wiki with section, content, last change, last editor and size i
 |-
 | Hardware || [[Special:MyLanguage/Carrera HYBRID|Carrera HYBRID]] || The car: design, sensor, battery, protocol || {{#time:d.m.Y|{{REVISIONTIMESTAMP:Carrera HYBRID}}}} || {{REVISIONUSER:Carrera HYBRID}} || {{formatnum:{{PAGESIZE:Carrera HYBRID}}}}
 |-
-| Hardware || [[Special:MyLanguage/Strecke|Track]] || All track pieces with picture and code, track and printout mode, track scan || {{#time:d.m.Y|{{REVISIONTIMESTAMP:Strecke}}}} || {{REVISIONUSER:Strecke}} || {{formatnum:{{PAGESIZE:Strecke}}}}
+| Hardware || [[Special:MyLanguage/Strecke|Track]] || All track pieces incl. Carrera Hybrid pit lane (0x0E/0x0F), track and printout mode, track scan || {{#time:d.m.Y|{{REVISIONTIMESTAMP:Strecke}}}} || {{REVISIONUSER:Strecke}} || {{formatnum:{{PAGESIZE:Strecke}}}}
 |-
 | Software || [[Special:MyLanguage/Firmware|Firmware]] || The software in the car: what is known and what is not || {{#time:d.m.Y|{{REVISIONTIMESTAMP:Firmware}}}} || {{REVISIONUSER:Firmware}} || {{formatnum:{{PAGESIZE:Firmware}}}}
 |-
 | Software || [[Special:MyLanguage/Original-App|Original app]] || The manufacturer’s app and how it differs from OmegaSim || {{#time:d.m.Y|{{REVISIONTIMESTAMP:Original-App}}}} || {{REVISIONUSER:Original-App}} || {{formatnum:{{PAGESIZE:Original-App}}}}
 |-
-| Software || [[Special:MyLanguage/OmegaSim|OmegaSim]] || Overview of the app || {{#time:d.m.Y|{{REVISIONTIMESTAMP:OmegaSim}}}} || {{REVISIONUSER:OmegaSim}} || {{formatnum:{{PAGESIZE:OmegaSim}}}}
+| Software || [[Special:MyLanguage/OmegaSim|OmegaSim]] || Overview of the app (v2.0.44), modes, architecture and OTA updates || {{#time:d.m.Y|{{REVISIONTIMESTAMP:OmegaSim}}}} || {{REVISIONUSER:OmegaSim}} || {{formatnum:{{PAGESIZE:OmegaSim}}}}
+|-
+| Software || [[Special:MyLanguage/Optionen|Options]] || All option groups, quick presets, Virtual & Display || {{#time:d.m.Y|{{REVISIONTIMESTAMP:Optionen}}}} || {{REVISIONUSER:Optionen}} || {{formatnum:{{PAGESIZE:Optionen}}}}
+|-
+| Help || [[Special:MyLanguage/Einführung|Tutorial]] || Guided tutorial in the real cockpit and in virtual mode || {{#time:d.m.Y|{{REVISIONTIMESTAMP:Einführung}}}} || {{REVISIONUSER:Einführung}} || {{formatnum:{{PAGESIZE:Einführung}}}}
 |-
 | Software || [[Special:MyLanguage/OmegaBle|OmegaBle]] || The native Bluetooth plugin of the Android app || {{#time:d.m.Y|{{REVISIONTIMESTAMP:OmegaBle}}}} || {{REVISIONUSER:OmegaBle}} || {{formatnum:{{PAGESIZE:OmegaBle}}}}
 |-
-| Driving || [[Special:MyLanguage/Fahrverhalten|Driving behaviour]] || Physics model, Pacejka, driving feels, gearbox || {{#time:d.m.Y|{{REVISIONTIMESTAMP:Fahrverhalten}}}} || {{REVISIONUSER:Fahrverhalten}} || {{formatnum:{{PAGESIZE:Fahrverhalten}}}}
+| Driving || [[Special:MyLanguage/Fahrverhalten|Driving behaviour]] || Physics model, LibreCorsa (500 Hz & real-car upgrade), GT3, Pacejka, gearbox || {{#time:d.m.Y|{{REVISIONTIMESTAMP:Fahrverhalten}}}} || {{REVISIONUSER:Fahrverhalten}} || {{formatnum:{{PAGESIZE:Fahrverhalten}}}}
+|-
+| Driving || [[Special:MyLanguage/Fahrgefuehl|Driving feel]] || All ten presets compared, virtual handling modes || {{#time:d.m.Y|{{REVISIONTIMESTAMP:Fahrgefuehl}}}} || {{REVISIONUSER:Fahrgefuehl}} || {{formatnum:{{PAGESIZE:Fahrgefuehl}}}}
+|-
+| Driving || [[Special:MyLanguage/Motorsound|Engine sound]] || Live gas-exchange synthesis, expanded engine catalog, RC AudioWorklet & engine workshop || {{#time:d.m.Y|{{REVISIONTIMESTAMP:Motorsound}}}} || {{REVISIONUSER:Motorsound}} || {{formatnum:{{PAGESIZE:Motorsound}}}}
 |-
 | Driving || [[Special:MyLanguage/Verschleiß|Wear]] || Tyres, fuel, damage, weather || {{#time:d.m.Y|{{REVISIONTIMESTAMP:Verschleiß}}}} || {{REVISIONUSER:Verschleiß}} || {{formatnum:{{PAGESIZE:Verschleiß}}}}
 |-
-| Driving || [[Special:MyLanguage/Virtuelles Fahren|Virtual driving]] || Driving without a real car || {{#time:d.m.Y|{{REVISIONTIMESTAMP:Virtuelles Fahren}}}} || {{REVISIONUSER:Virtuelles Fahren}} || {{formatnum:{{PAGESIZE:Virtuelles Fahren}}}}
+| Driving || [[Special:MyLanguage/Virtuelles Fahren|Virtual driving]] || WebGL 2, VR/WebXR, over 55 vehicles, real circuits, Infinite Rallye, RC Airfield & Sigma drone || {{#time:d.m.Y|{{REVISIONTIMESTAMP:Virtuelles Fahren}}}} || {{REVISIONUSER:Virtuelles Fahren}} || {{formatnum:{{PAGESIZE:Virtuelles Fahren}}}}
 |-
 | Racing || [[Special:MyLanguage/Rennarten|Race types]] || All race types, start, grid, championship || {{#time:d.m.Y|{{REVISIONTIMESTAMP:Rennarten}}}} || {{REVISIONUSER:Rennarten}} || {{formatnum:{{PAGESIZE:Rennarten}}}}
 |-
-| Racing || [[Special:MyLanguage/Boxenstopp|Pit stop]] || Procedure, minigame, NPC pit stop || {{#time:d.m.Y|{{REVISIONTIMESTAMP:Boxenstopp}}}} || {{REVISIONUSER:Boxenstopp}} || {{formatnum:{{PAGESIZE:Boxenstopp}}}}
+| Racing || [[Special:MyLanguage/Boxenstopp|Pit stop]] || Carrera Hybrid pit lane (0x0E/0x0F), steer-assist trigger, minigame & NPC strategies || {{#time:d.m.Y|{{REVISIONTIMESTAMP:Boxenstopp}}}} || {{REVISIONUSER:Boxenstopp}} || {{formatnum:{{PAGESIZE:Boxenstopp}}}}
 |-
 | Racing || [[Special:MyLanguage/Challenges|Challenges]] || Weekly challenges and community best times || {{#time:d.m.Y|{{REVISIONTIMESTAMP:Challenges}}}} || {{REVISIONUSER:Challenges}} || {{formatnum:{{PAGESIZE:Challenges}}}}
 |-
-| Opponents || [[Special:MyLanguage/NPC-Fahrverhalten|NPC driving behaviour]] || Computer opponents: pace, racing line, overtaking, MAX level || {{#time:d.m.Y|{{REVISIONTIMESTAMP:NPC-Fahrverhalten}}}} || {{REVISIONUSER:NPC-Fahrverhalten}} || {{formatnum:{{PAGESIZE:NPC-Fahrverhalten}}}}
+| Opponents || [[Special:MyLanguage/NPC-Fahrverhalten|NPC driving behaviour]] || Computer opponents: pace, racing line, MAX level, pit strategies & refuel stand time || {{#time:d.m.Y|{{REVISIONTIMESTAMP:NPC-Fahrverhalten}}}} || {{REVISIONUSER:NPC-Fahrverhalten}} || {{formatnum:{{PAGESIZE:NPC-Fahrverhalten}}}}
 |-
 | Opponents || [[Special:MyLanguage/Safety Car und Reinigungswagen|Safety car and cleaning car]] || Yellow phases, parking, parking order || {{#time:d.m.Y|{{REVISIONTIMESTAMP:Safety Car und Reinigungswagen}}}} || {{REVISIONUSER:Safety Car und Reinigungswagen}} || {{formatnum:{{PAGESIZE:Safety Car und Reinigungswagen}}}}
 |-
 | Track || [[Special:MyLanguage/Strecken- und Raum-Editor|Track and room editor]] || Editor, random track by formula, room designer || {{#time:d.m.Y|{{REVISIONTIMESTAMP:Strecken- und Raum-Editor}}}} || {{REVISIONUSER:Strecken- und Raum-Editor}} || {{formatnum:{{PAGESIZE:Strecken- und Raum-Editor}}}}
 |-
-| Together || [[Special:MyLanguage/Mehrspieler|Multiplayer]] || Wi-Fi multiplayer and several players on one device || {{#time:d.m.Y|{{REVISIONTIMESTAMP:Mehrspieler}}}} || {{REVISIONUSER:Mehrspieler}} || {{formatnum:{{PAGESIZE:Mehrspieler}}}}
+| Together || [[Special:MyLanguage/Mehrspieler|Multiplayer]] || Internet multiplayer (WebRTC/EU server, DAY24/DAYGT, Real + Virtual), Wi-Fi & single device || {{#time:d.m.Y|{{REVISIONTIMESTAMP:Mehrspieler}}}} || {{REVISIONUSER:Mehrspieler}} || {{formatnum:{{PAGESIZE:Mehrspieler}}}}
 |-
 | Accessories || [[Special:MyLanguage/CH ControlBox|CH ControlBox]] || RC transmitter as a Bluetooth gamepad || {{#time:d.m.Y|{{REVISIONTIMESTAMP:CH ControlBox}}}} || {{REVISIONUSER:CH ControlBox}} || {{formatnum:{{PAGESIZE:CH ControlBox}}}}
 |-

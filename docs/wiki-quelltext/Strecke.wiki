@@ -1,4 +1,4 @@
-{{Stand|app=1.3.93|appdatum=05.11.2026}}
+{{Stand|app=2.0.44|appdatum=2026-12-26|ki=Gemini}}
 Die '''Strecke''' eines [[Carrera HYBRID]]-Autos besteht aus lose ausgelegten Kunststoffteilen (Gerade, Kurven, Haarnadel, Start/Ziel und weitere), die auf ihrer Oberfläche ein für Menschen kaum sichtbares Balkenmuster tragen, oder aus gedruckten Mustern auf Papier. Ein Sensor an der Unterseite des Autos liest dieses Muster; das Auto meldet über [[Bluetooth Low Energy]] in jedem Statuspaket, welches Teil es zuletzt erkannt hat (Byte 12) und wie viele Teilwechsel es gezählt hat (Byte 11). Aus diesen beiden Zahlen zählt [[OmegaSim]] Runden, baut eine Streckenkarte, ortet die Autos auf der Karte und steuert [[NPC-Fahrverhalten|NPCs]], [[Safety Car und Reinigungswagen|Safety Car]] und Startaufstellung. Dieser Artikel beschreibt die Teile, ihre Codes, wie das Auto sie liest, den Streckencode und den Streckenscan. Das Bauen und Einpassen einer Strecke in einen Raum steht unter [[Strecken- und Raum-Editor]].
 
 [[Datei:OmegaSim-Strecke.png|mini|Der Bereich Strecke in OmegaSim]]
@@ -7,17 +7,17 @@ Die '''Strecke''' eines [[Carrera HYBRID]]-Autos besteht aus lose ausgelegten Ku
 {| class="wikitable"
 ! Merkmal !! Inhalt
 |-
-| Menüpfad || Reiter '''Strecke''' (Unterseiten Editor, Streckenscan, Strecke laden, Meine Teile, Raum, Druckvorlagen); '''Fahren''' → Kachel '''Strecke'''; '''Optionen → Allgemein → Auf der Bahn'''
+| Menüpfad || Reiter '''Strecke''' (Unterseiten Editor, Streckenscan, Strecke laden, Meine Teile, Raum, Druckvorlagen); '''FAHREN''' → Kachel '''Strecke''' (im Modus Virtuell kategorisiertes Strecken-Popup inkl. aktueller Multiplayer-Strecke); '''Optionen → Allgemein → Auf der Bahn'''
 |-
 | Wichtigster Schalter || '''Auf der Bahn''' (Leseart), Standard: an (<code>setting-ontrack</code>)
 |-
-| Weitere Schalter || '''Strecke beim Fahren lernen''' (Standard aus), '''NPC braucht Streckencode''' (Standard aus), beide unter Optionen → NPC
+| Weitere Schalter || '''Strecke beim Fahren lernen''' (Standard aus), '''NPC braucht Streckencode''' (Standard aus), beide unter Optionen → NPCs; '''Wo ist die Boxengasse?''' (inkl. '''Carrera Hybrid Boxengasse''') unter Optionen → Allgemein
 |-
-| Status || Leseart, Rundenzählung, Streckenscan, Streckencode: stabil. Codes für Boxengasse, Engstelle und 30-Grad-Kurven: nur aus einer fremden Tabelle, am Auto nicht gemessen. Druckvorlage Start/Ziel: stabil; Bahn zum Auslegen und Trapez-Muster: experimentell
+| Status || Leseart, Rundenzählung, Streckenscan, Streckencode und '''Carrera Hybrid Boxengasse''' (<code>0x0E</code>/<code>0x0F</code>, am echten Teil per Code-Sonde gemessen): stabil. Codes für Engstelle und 30-Grad-Kurven: aus seVens Tabelle. Druckvorlage Start/Ziel: stabil; Bahn zum Auslegen und Trapez-Muster: experimentell
 |-
-| Seit Version || Leseart-abhängige Startcodes seit 0.6.14, alle zwölf Teiltypen seit 0.6.19, Streckenscan in heutiger Form seit 0.7, Scan-Tempi von 1.2.5
+| Seit Version || Leseart-abhängige Startcodes seit 0.6.14, alle zwölf Teiltypen seit 0.6.19, Streckenscan seit 0.7 (Tempi 1.2.5), echte 1:1-Strecken & Infinite Rallye ab 1.8–2.0, gemessene Carrera Hybrid Boxengasse (<code>0x0E</code>/<code>0x0F</code>) & kategorisiertes Strecken-Popup ab 2.0.43–2.0.44
 |-
-| Quelldateien || <code>src/60-track.js</code> (Datenmodell, Codes, Geometrie, Streckencode, Scan), <code>src/20-protocol.js</code> (Leseart-Bits), <code>src/50-drive.js</code> (Leseart-Schalter, Scan-Tempo), <code>src/90-ghosts.js</code> (Scan-Fahrer, Kachelzeiten), <code>src/70-race.js</code> (Teillängen für die Tempomessung), <code>tools/make_pattern.py</code>, <code>tools/make_track_sheets.py</code>, <code>tools/make_pattern_sheets.py</code>, <code>tools/make_patterns.py</code>
+| Quelldateien || <code>src/60-track.js</code> (Datenmodell, Codes, Boxengasse <code>0x0E</code>/<code>0x0F</code>, Geometrie, Streckencode, Scan), <code>src/60d2-wahl-popup.js</code> (kategorisierte virtuelle Streckenwahl inkl. <code>mp_tag</code>), <code>src/60d3-echt-strecke.js</code> (1:1-Strecken), <code>src/20-protocol.js</code> (Leseart-Bits), <code>src/50-drive.js</code>, <code>src/90-ghosts.js</code>, <code>src/70-race.js</code>, <code>tools/make_pattern.py</code>, <code>tools/make_track_sheets.py</code>, <code>tools/make_pattern_sheets.py</code>, <code>tools/make_patterns.py</code>
 |}
 
 == Grundlagen ==
@@ -127,7 +127,7 @@ OmegaSim unterscheidet zwölf Teiltypen (<code>TILE_TYPE</code> in <code>src/60-
 |-
 | [[Datei:Streckenteil-Kleine-Kurve-links.svg|80px|so zeichnet OmegaSim 1.2.9 das Teil]] || Kleine 30°-Kurve links || M || <code>0x0b</code> || nicht bekannt || wie K, gespiegelt || Code nur aus seVens Tabelle
 |-
-| [[Datei:Streckenteil-Boxengasse.svg|80px|so zeichnet OmegaSim 1.2.9 das Teil]] || Boxengasse || B || <code>0x07</code> || nicht bekannt || gerade, 86 cm (zwei Kachellängen), Ausbuchtung rechts gezeichnet || Code nur aus seVens Tabelle („Boxengasse / lange Gerade“); künstlicher Kartentyp <code>0x100</code>
+| [[Datei:Streckenteil-Boxengasse.svg|80px|so zeichnet OmegaSim 1.2.9 das Teil]] || Boxengasse (Carrera Hybrid Boxengasse) || B || '''<code>0x0E</code>''' (Einfahrt) / '''<code>0x0F</code>''' (Haltebereich); Rückfall <code>0x07</code> || nicht bekannt || gerade, 86 cm (zwei Kachellängen = zwei Zählerschritte in der Boxenspur), Ausbuchtung rechts gezeichnet || <code>0x0E</code> und <code>0x0F</code> in v2.0.43 mit der Code-Sonde an der echten Carrera Hybrid Boxengasse gemessen (<code>0x07</code> aus seVens Tabelle bleibt als Rückfall); künstlicher Kartentyp <code>0x100</code> (siehe [[Boxenstopp]])
 |-
 | [[Datei:Streckenteil-Engstelle.svg|80px|so zeichnet OmegaSim 1.2.9 das Teil]] || Engstelle || E || <code>0x0a</code> || – (<code>0x0a</code> heißt dort Start/Ziel) || gerade, 43 cm; gezeichnet je Seite um bis zu 34 % der halben Bahnbreite eingezogen (höchstens 4,25 cm, schmalste Stelle 16,5 cm) || Code nur aus seVens Tabelle („NarrowSection“); künstlicher Kartentyp <code>0x101</code>; die Einschnürung ist eine Darstellung, keine Messung
 |}
@@ -216,13 +216,15 @@ Dieselbe Zahl in Byte 12 bedeutet je Leseart etwas anderes. Das ist der Punkt, a
 |-
 | <code>0x05</code> / <code>0x06</code> || Haarnadel links / rechts || nicht bekannt || gemessen 24.08.2026
 |-
-| <code>0x07</code> || Boxengasse bzw. lange Gerade || nicht bekannt || nur seVen
+| <code>0x07</code> || Boxengasse (alter Tabellenwert / Rückfall) || nicht bekannt || seVen (als Rückfall in <code>isBoxCode()</code> erhalten)
 |-
 | <code>0x08</code> / <code>0x09</code> || weite 30°-Kurve links / rechts || nicht bekannt || nur seVen
 |-
 | <code>0x0a</code> || Engstelle || Start/Ziel auf dem Original-Blatt von Carrera || Bahn: seVen; Ausdruck: gemessen 25.08.2026
 |-
 | <code>0x0b</code> / <code>0x0c</code> || kleine 30°-Kurve links / rechts || nicht bekannt || nur seVen
+|-
+| '''<code>0x0e</code> / <code>0x0f</code>''' || '''Carrera Hybrid Boxengasse: Einfahrt (<code>0x0E</code>) / Haltebereich (<code>0x0F</code>)''' || nicht bekannt || gemessen mit der Code-Sonde in v2.0.43 (zwei Zählerschritte auf dem 86-cm-Teil)
 |-
 | <code>0xff</code> || noch nie gelesen || noch nie gelesen || Mitschnitte
 |}
@@ -247,7 +249,7 @@ Die Karte führt Start/Ziel seit jeher als <code>0x0a</code>. Auf der Schiene is
 function codeZuTyp(code) {
   if (code === undefined || code === null) return code;
   if (isStartCode(code)) return TILE_TYPE.START;                 // 0x0a (Kartentyp)
-  if (code === CODE_PIT) return TILE_TYPE.PIT;                   // 0x07 -> 0x100
+  if (isBoxCode(code)) return TILE_TYPE.PIT;                     // 0x0E / 0x0F (und 0x07) -> 0x100
   if (typeof trackMode === 'string' && trackMode === 'on' && code === CODE_ENGE) {
     return TILE_TYPE.ENGE;                                       // 0x0a -> 0x101, nur Bahn
   }
@@ -263,7 +265,7 @@ function codeZuTyp(code) {
 |-
 | Bahn || <code>0x0a</code> || nein || Engstelle (<code>0x101</code>) || keine Runde; NPCs drosseln wie in der Haarnadel
 |-
-| Bahn || <code>0x07</code> || nein || Boxengasse (<code>0x100</code>) || Teil wird benannt
+| Bahn || <code>0x0e</code>, <code>0x0f</code> (oder <code>0x07</code>) || nein || Boxengasse (<code>0x100</code>) || löst [[Boxenstopp]] in der Carrera Hybrid Boxengasse aus (mit Mitlenken automatisch; 2,2-s-Ausfahrtsdämpfung)
 |-
 | Bahn || <code>0x02</code> … <code>0x06</code>, <code>0x08</code>, <code>0x09</code>, <code>0x0b</code>, <code>0x0c</code> || nein || unverändert || Teil wird benannt
 |-
@@ -416,6 +418,13 @@ Gemessen an den NPCs dauert eine 60°-Kurve 1,18-mal und eine Haarnadel 1,43-mal
 * '''Strecke aus einer Aufnahme lernen''' (WIP, <code>src/90c-macro-track.js</code>): spielt eine aufgezeichnete Fahrt einmal ab und schaltet dafür das Lernen vorübergehend ein.
 * Der frühere '''Live-Scan''' (mitlesen, während man selbst fährt) ist seit 0.9.64 aus der Oberfläche entfernt.
 
+=== Kategorisierte Streckenauswahl im Modus Virtuell ===
+Ist auf '''FAHREN''' der Modus '''[[Virtuelles Fahren|Virtuell]]''' gewählt, öffnet die Kachel '''Strecke''' ein kategorisiertes Kachel-Popup mit SVG-Streckenvorschauen in vier Rubriken (<code>VF_STRECKEN_KLASSEN</code> in <code>src/60d2-wahl-popup.js</code>):
+* '''Carrera Hybrid:''' enthält '''Gebaute Bahn''' (die aktuelle Strecke aus dem Editor bzw. ''Balkonia'' als Rückfall) sowie '''Aktuelle Multiplayer-Strecke''' (<code>mp_tag</code>: übernimmt direkt die Raumstrecke des aktiven [[Mehrspieler#Internet-Mehrspieler|Internet-Mehrspieler]]-Raums oder die heutige offizielle Tagesstrecke aus <code>DAY24</code>/<code>DAYGT</code>, '''ohne die im Editor gebaute Bahn zu überschreiben''').
+* '''Rollrennstrecken (1:50):''' ''Törnerschleife 2.0'', ''Törnerschleife 2.0 mit Brücke'', ''Törnerschleife V3'' und ''InDeQ-Ring by Ingo Törner''.
+* '''Echte Strecken (1:1):''' ''Nürburgring Nordschleife'', ''Hockenheimring'', ''Circuit Zolder'', ''Sachsenring'' und ''Racepark Meppen'' (aus OSM- und EU-DEM-25-m-Höhendaten, <code>src/60d3-echt-strecke.js</code>).
+* '''Sonstige:''' ''Infinite Rallye'' (prozedurale Endlos-Etappen auf 6 Belägen) und ''Modellflugplatz'' (Asphaltpiste, Helipad, geparkte Speed-Dreams-Autos, Bäume und Kameradrohne Sigma).
+
 == Streckencode ==
 Der '''Streckencode''' ist eine kurze, lesbare Zeichenkette, die eine Strecke vollständig beschreibt: welche Teile in welcher Reihenfolge und wie die ganze Strecke gedreht ist. Er steht im Editor unter der Karte mit dem Knopf '''Kopieren'''; darunter nimmt ein Feld einen Code von einem anderen Gerät an ('''Übernehmen'''). Das Verfahren ist eine '''Lauflängenkodierung''': Gleiche aufeinanderfolgende Teile werden zu „Buchstabe + Anzahl“ zusammengefasst.
 
@@ -493,7 +502,7 @@ Die Vorgabestrecke <code>SR3GLR2GR2G2</code> hat 5 gerade Kacheln (S und vier G)
 
 == Grenzen und bekannte Probleme ==
 * Die Balkenwörter für Gerade und Kurven sind nicht entziffert. Gedruckte Bahnteile („Bahn zum Auslegen“) tragen deshalb das Start/Ziel-Wort und melden überall Start/Ziel.
-* Die Codes für Boxengasse, weite und kleine 30°-Kurve und Engstelle stammen nur aus einer fremden Protokollbeschreibung (seVen) und sind am Auto nicht gemessen.
+* Die Codes für weite und kleine 30°-Kurven sowie die Engstelle stammen aus einer externen Protokollbeschreibung (seVen); die '''Carrera Hybrid Boxengasse''' ist dagegen seit v2.0.43 am echten Bauteil mit <code>0x0E</code> (Einfahrt) und <code>0x0F</code> (Haltebereich) vermessen.
 * '''Rohe Codes im Scan''' (Befund aus dem Code, am Auto nicht geprüft): <code>garageScanTick()</code> und <code>learnTick()</code> übersetzen nur die Ankerkachel mit <code>codeZuTyp()</code>; alle anderen Kacheln werden mit dem roh gemeldeten Wert angehängt. Eine gescannte Engstelle (<code>0x0a</code> auf der Bahn) landet dadurch als Kartentyp <code>0x0a</code>, also als weitere Start/Ziel-Kachel (Sektorgrenze) in der Karte, und eine Boxengasse (<code>0x07</code>) als Typ ohne Buchstaben, der im Streckencode fehlt. Der Editor warnt selbst: „Die Hex-Codes stimmen noch nicht für alle Streckenteile. Die Schikane zum Beispiel scannt das Auto nicht richtig.“
 * Der Scan zählt jede Änderung von Byte 11 als genau eine Kachel; springt der Zähler wegen eines verlorenen Pakets um 2, fehlt in der gescannten Liste ein Teil, und die Runde schließt nicht. Der Scan misst dann bis zu fünfmal.
 * Die Breite der Engstelle ist nicht gemessen; die Karte zieht sie nur zur Darstellung ein. Die Geometrie rechnet sie wie eine Gerade.
@@ -539,6 +548,10 @@ Die Vorgabestrecke <code>SR3GLR2GR2G2</code> hat 5 gerade Kacheln (S und vier G)
 | 1.3.20 || Engstelle und Startgerade wie die Originalteile; Online-Streckenzeiten.
 |-
 | 1.3.86 || Sektoren über den Streckeneditor (automatisch/manuell), grüne Grenzlinien.
+|-
+| 1.8–2.0 || Virtuelle Streckenerweiterung um Rollrennstrecken (u.&nbsp;a. InDeQ-Ring), echte 1:1-Rundstrecken (Nordschleife, Hockenheimring, Zolder, Sachsenring, Meppen), Infinite Rallye und Modellflugplatz.
+|-
+| 2.0.43–2.0.44 || Physische '''Carrera Hybrid Boxengasse''' am Bauteil gemessen: Codes <code>0x0E</code> (Einfahrt) und <code>0x0F</code> (Haltebereich) in <code>isBoxCode()</code> / <code>codeZuTyp()</code>; kategorisiertes Strecken-Popup im Modus Virtuell inkl. direkter Wahl der aktuellen Multiplayer-Strecke (<code>mp_tag</code>) ohne Überschreiben der Editor-Bahn.
 |}
 
 == Einzelnachweise ==
@@ -556,7 +569,8 @@ Die Vorgabestrecke <code>SR3GLR2GR2G2</code> hat 5 gerade Kacheln (S und vier G)
 * [[Glossar]]
 
 == Quellen im Code ==
-* <code>src/60-track.js</code>: <code>TILE_TYPE</code>, <code>codeZuTyp()</code>, <code>isStartCode()</code>, <code>START_CODE_RAIL</code>, <code>START_CODE_PRINT</code>, <code>migrateTiles()</code>, <code>trackCenterline()</code>, <code>tileTurnDeg()</code>, <code>tileRadius()</code>, <code>trackSchluss()</code>, <code>TRACK_CODE_LETTER</code>, <code>trackToCode()</code>, <code>codeToTrack()</code>, <code>cmTick()</code>, <code>learnTick()</code>, <code>garageScanStart()</code>, <code>garageScanTick()</code>
+* <code>src/60-track.js</code>: <code>TILE_TYPE</code>, <code>codeZuTyp()</code>, <code>isStartCode()</code>, <code>isBoxCode()</code> (<code>0x0E</code>/<code>0x0F</code>, Rückfall <code>0x07</code>), <code>carreraBoxengasseEingebaut()</code>, <code>START_CODE_RAIL</code>, <code>START_CODE_PRINT</code>, <code>migrateTiles()</code>, <code>trackCenterline()</code>, <code>tileTurnDeg()</code>, <code>tileRadius()</code>, <code>trackSchluss()</code>, <code>TRACK_CODE_LETTER</code>, <code>trackToCode()</code>, <code>codeToTrack()</code>, <code>cmTick()</code>, <code>learnTick()</code>, <code>garageScanStart()</code>, <code>garageScanTick()</code>
+* <code>src/60d2-wahl-popup.js</code>, <code>src/60d3-echt-strecke.js</code>: <code>VF_STRECKEN_KLASSEN</code>, <code>mp_tag</code> und 1:1-Strecken
 * <code>src/20-protocol.js</code>: <code>TRACK_BIT_RAIL</code>, <code>TRACK_BIT_PRINT</code>, <code>trackModeBit()</code>
 * <code>src/50-drive.js</code>: <code>applyScanMode()</code>, <code>SCAN_TEMPO</code>, <code>SCAN_TEMPO_KURVE</code>, <code>SCAN_TEMPO_HAARNADEL</code>
 * <code>src/90-ghosts.js</code>: <code>formationPace()</code>, <code>scanFahrStart()</code>, <code>scanTempoFaktor()</code>, <code>tileTightness()</code>, <code>tileLength()</code>, <code>ghostNoteTileTime()</code>, <code>spielerOrtTick()</code>

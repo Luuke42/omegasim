@@ -1,0 +1,322 @@
+{
+ "version": 3,
+ "style": "vr_v2044_lmh",
+ "atlas": "img/autos/vr_cockpit_atlas.webp",
+ "atlas_n": "img/autos/vr_cockpit_atlas_n.webp",
+ "vr_eye": [
+  0.146,
+  0.784,
+  0.265
+ ],
+ "vr_cut": [
+  0,
+  0,
+  0,
+  0
+ ],
+ "hide_old_interior": true,
+ "ecken": 33235,
+ "indizes": 90468,
+ "teile": [
+  {
+   "name": "INT_VR_Cabin",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 0,
+   "index0": 0,
+   "indizes": 7116,
+   "rough": 0.84
+  },
+  {
+   "name": "INT_VR_Dash",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 2208,
+   "index0": 7116,
+   "indizes": 3786,
+   "rough": 0.8
+  },
+  {
+   "name": "INT_VR_Trim",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 3477,
+   "index0": 10902,
+   "indizes": 6948,
+   "rough": 0.34
+  },
+  {
+   "name": "INT_VR_Console",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 5789,
+   "index0": 17850,
+   "indizes": 780,
+   "rough": 0.4
+  },
+  {
+   "name": "INT_VR_Controls",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 6031,
+   "index0": 18630,
+   "indizes": 6492,
+   "rough": 0.3
+  },
+  {
+   "name": "INT_VR_Seats",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 8299,
+   "index0": 25122,
+   "indizes": 3564,
+   "rough": 0.78
+  },
+  {
+   "name": "INT_VR_Harness",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 9355,
+   "index0": 28686,
+   "indizes": 3096,
+   "rough": 0.82
+  },
+  {
+   "name": "INT_VR_RollCage",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 10249,
+   "index0": 31782,
+   "indizes": 2568,
+   "rough": 0.34
+  },
+  {
+   "name": "INT_LiveDash",
+   "rolle": "cockpit_emissive",
+   "gruppe": "cockpit",
+   "ecke0": 11009,
+   "index0": 34350,
+   "indizes": 12,
+   "rough": 0.06
+  },
+  {
+   "name": "INT_VR_ShiftLED",
+   "rolle": "cockpit_shift",
+   "gruppe": "cockpit",
+   "ecke0": 11017,
+   "index0": 34362,
+   "indizes": 6,
+   "rough": 0.1
+  },
+  {
+   "name": "INT_Spiegel_M",
+   "rolle": "spiegel_m",
+   "gruppe": "fest",
+   "ecke0": 11021,
+   "index0": 34368,
+   "indizes": 72,
+   "rough": 0.04
+  },
+  {
+   "name": "INT_Spiegel_L",
+   "rolle": "spiegel_l",
+   "gruppe": "fest",
+   "ecke0": 11046,
+   "index0": 34440,
+   "indizes": 72,
+   "rough": 0.04
+  },
+  {
+   "name": "INT_Spiegel_R",
+   "rolle": "spiegel_r",
+   "gruppe": "fest",
+   "ecke0": 11071,
+   "index0": 34512,
+   "indizes": 72,
+   "rough": 0.04
+  },
+  {
+   "name": "INT_Wheel_ferrari499p_0",
+   "rolle": "cockpit",
+   "gruppe": "lenkrad",
+   "ecke0": 11096,
+   "index0": 34584,
+   "indizes": 4161,
+   "rough": 0.42,
+   "tex": "img/autos/ferrari499p/tx_963_clearled.webp"
+  },
+  {
+   "name": "INT_Wheel_ferrari499p_1",
+   "rolle": "cockpit",
+   "gruppe": "lenkrad",
+   "ecke0": 12946,
+   "index0": 38745,
+   "indizes": 2694,
+   "rough": 0.42,
+   "tex": "img/autos/ferrari499p/tx_963_sw_carbon.webp"
+  },
+  {
+   "name": "INT_Wheel_ferrari499p_2",
+   "rolle": "cockpit",
+   "gruppe": "lenkrad",
+   "ecke0": 13856,
+   "index0": 41439,
+   "indizes": 18,
+   "rough": 0.42,
+   "tex": "img/autos/ferrari499p/tx_display.webp"
+  },
+  {
+   "name": "INT_Wheel_ferrari499p_3",
+   "rolle": "cockpit",
+   "gruppe": "lenkrad",
+   "ecke0": 13866,
+   "index0": 41457,
+   "indizes": 66,
+   "rough": 0.42,
+   "tex": "img/autos/ferrari499p/tx_kers_green.webp"
+  },
+  {
+   "name": "INT_Wheel_ferrari499p_4",
+   "rolle": "cockpit",
+   "gruppe": "lenkrad",
+   "ecke0": 13910,
+   "index0": 41523,
+   "indizes": 30,
+   "rough": 0.42,
+   "tex": "img/autos/ferrari499p/tx_kers_red.webp"
+  },
+  {
+   "name": "INT_Wheel_ferrari499p_5",
+   "rolle": "cockpit",
+   "gruppe": "lenkrad",
+   "ecke0": 13930,
+   "index0": 41553,
+   "indizes": 12,
+   "rough": 0.42,
+   "tex": "img/autos/ferrari499p/tx_kers_yellow.webp"
+  },
+  {
+   "name": "INT_Wheel_ferrari499p_6",
+   "rolle": "cockpit",
+   "gruppe": "lenkrad",
+   "ecke0": 13938,
+   "index0": 41565,
+   "indizes": 36,
+   "rough": 0.42,
+   "tex": "img/autos/ferrari499p/tx_logo_cos.webp"
+  },
+  {
+   "name": "INT_Wheel_ferrari499p_7",
+   "rolle": "cockpit",
+   "gruppe": "lenkrad",
+   "ecke0": 13958,
+   "index0": 41601,
+   "indizes": 1980,
+   "rough": 0.42,
+   "tex": "img/autos/ferrari499p/tx_sw_buttons_names.webp"
+  },
+  {
+   "name": "INT_Wheel_ferrari499p_8",
+   "rolle": "cockpit",
+   "gruppe": "lenkrad",
+   "ecke0": 14831,
+   "index0": 43581,
+   "indizes": 5628,
+   "rough": 0.42,
+   "tex": "img/autos/ferrari499p/tx_sw_handles.webp"
+  },
+  {
+   "name": "INT_Wheel_ferrari499p_9",
+   "rolle": "cockpit",
+   "gruppe": "lenkrad",
+   "ecke0": 16377,
+   "index0": 49209,
+   "indizes": 6912,
+   "rough": 0.42,
+   "tex": "img/autos/ferrari499p/tx_sw_handles_grey.webp"
+  },
+  {
+   "name": "INT_Wheel_ferrari499p_10",
+   "rolle": "cockpit",
+   "gruppe": "lenkrad",
+   "ecke0": 17819,
+   "index0": 56121,
+   "indizes": 13308,
+   "rough": 0.42,
+   "tex": "img/autos/ferrari499p/tx_sw_metal.webp"
+  },
+  {
+   "name": "INT_Wheel_ferrari499p_11",
+   "rolle": "cockpit",
+   "gruppe": "lenkrad",
+   "ecke0": 25241,
+   "index0": 69429,
+   "indizes": 8364,
+   "rough": 0.42,
+   "tex": "img/autos/ferrari499p/tx_sw_plastic_grey.webp"
+  },
+  {
+   "name": "INT_Wheel_ferrari499p_12",
+   "rolle": "cockpit",
+   "gruppe": "lenkrad",
+   "ecke0": 27985,
+   "index0": 77793,
+   "indizes": 12675,
+   "rough": 0.42,
+   "tex": "img/autos/ferrari499p/tx_sw_switches.webp"
+  }
+ ],
+ "lenkrad": {
+  "pivot": [
+   0.1456,
+   0.6105,
+   0.6852
+  ],
+  "tilt_deg": 12.0,
+  "faktor": 2.2
+ },
+ "spiegel": {
+  "M": {
+   "pos": [
+    0.0,
+    0.96,
+    -2.5
+   ],
+   "yaw": 0.0
+  },
+  "L": {
+   "pos": [
+    0.975,
+    0.76,
+    0.88
+   ],
+   "yaw": 16.0
+  },
+  "R": {
+   "pos": [
+    -0.975,
+    0.76,
+    0.88
+   ],
+   "yaw": -16.0
+  }
+ },
+ "format": "k16",
+ "indexAb": 465290,
+ "quant": {
+  "pos": [
+   0.0,
+   0.5115000009536743,
+   0.5288117974996567,
+   2.9829562585318272e-05,
+   1.3931699386612047e-05,
+   2.643477228390933e-05
+  ],
+  "uv": [
+   0.5,
+   1.0051021641120315,
+   1.5259254737998596e-05,
+   3.036279903219607e-05
+  ]
+ }
+}

@@ -1,24 +1,40 @@
-{{Stand|app=1.7.48|appdatum=2026-12-01}}
-'''Einführung''' (früher ''Tutorial'') ist eine geführte Fahrt in [[OmegaSim]], die neue Fahrer Schritt für Schritt mit der Bedienung vertraut macht. Sie wird seit 1.7.38 über die Kachel '''Tutorial''' auf FAHREN (unten links) oder unter '''Optionen → Tutorials''' gestartet; den Knopf ''Tutorial'' auf dem Titel gibt es nicht mehr.
+{{Stand|app=2.0.44|appdatum=2026-12-26|ki=Gemini}}
+'''Einführung''' (früher ''Tutorial'') ist eine geführte Fahrt in [[OmegaSim]], die neue Fahrerinnen und Fahrer Schritt für Schritt mit der Bedienung, den Spielmodi und den Fahrgefühlen vertraut macht. Sie wird über die Kachel '''Tutorial''' auf '''FAHREN''' (unten links) oder unter '''Optionen → Tutorials''' gestartet; den früheren Knopf ''Tutorial'' auf dem Titelbildschirm gibt es seit Version 1.7.38 nicht mehr.
 
-== Überblick ==
-Die Einführung benötigt ein verbundenes Carrera Hybrid Auto mit der Rolle Spieler 1 und einen Controller (so sagt es auch die Ansage). Sie ist eine Zustandsmaschine im Cockpit und dauert höchstens vier Minuten. Die Stimme ist auf Deutsch mit der Stimme ''Kerstin'' vorab aufgenommen; auf Englisch und Spanisch spricht die Stimme des Geräts. Während der Fahrt gesetzte Einstellungen werden am Ende wiederhergestellt, und die Einführung rollt automatisch ins Menü zurück.
+== Einstieg und Plattformen ==
+OmegaSim läuft ohne Installation direkt im Browser (Chrome, Edge, Quest Browser für VR/WebXR) sowie als kompakte Android-App (APK unter 100 MB mit automatischen drahtlosen OTA-Updates über '''Optionen → App & Updates'''). Auf dem Reiter '''FAHREN''' wählt man oben den Grundmodus:
+* '''Modus Echt''' – Fahrt mit einem physischen [[Carrera HYBRID]]-Auto per Bluetooth auf Original-Bahnteilen (inkl. physischer [[Boxenstopp|Carrera Hybrid Boxengasse]]) oder frei auf dem Boden bzw. einer Ausdruck-Strecke.
+* '''Modus Virtuell''' – 3D-Rennsimulation mit '''WebGL 2''' (HDR & MSAA) ganz ohne Bluetooth-Auto: auf Carrera-Bahnen (inkl. aktueller [[Mehrspieler]]-Strecke), Rollrennstrecken, echten 1:1-Rennstrecken (u.&nbsp;a. Nürburgring Nordschleife), in '''VR / WebXR''' (Meta Quest 3 / 3S), in der '''Infinite Rallye''' oder auf dem '''Modellflugplatz''' mit RC-Flugmodellen und der Kameradrohne '''Sigma''' (siehe [[Virtuelles Fahren]]).
 
-== Ablauf ==
-Die geführte Fahrt erklärt nacheinander: die Wahl zwischen Bahn und Boden, Gas, Bremse, Lenken, Licht, die Fahrgefühle Arcade und Pacejka, Beschleunigung und Untersteuern, den Rückwärtsgang, Wetterwechsel und Regenreifen, den Boxenstopp mit Minispiel, das manuelle Schalten und wieder die Automatik sowie den Wechsel des Motorklangs. Zum Abschluss gibt es Hinweise auf Garage und Optionen.
+== Ablauf im Modus Echt ==
+Im Modus '''Echt''' benötigt die Einführung ein verbundenes Carrera-HYBRID-Auto mit der Rolle ''Spieler 1'' und einen Controller (wie es auch die Ansage erklärt). Sie läuft als Zustandsmaschine direkt im Cockpit und dauert höchstens vier Minuten. Auf Deutsch ist die Stimme ''Kerstin'' vorab aufgenommen; auf Englisch und Spanisch spricht die Sprachausgabe des Geräts. Während der Fahrt geänderte Einstellungen werden am Ende automatisch auf den vorherigen Stand zurückgesetzt, und die Einführung kehrt ins Menü zurück.
+
+Erklärt werden nacheinander:
+* die Wahl zwischen Bahn (<code>0x20</code>) und Boden/Ausdruck (<code>0x80</code>),
+* Gas, Bremse, Lenken und Licht,
+* die [[Fahrgefuehl|Fahrgefühle]] ''Arcade'' und ''Pacejka'' (und der Ausblick auf ''LibreCorsa''),
+* Beschleunigung, Bremsweg und Untersteuern,
+* der Rückwärtsgang,
+* Wetterwechsel und Regenreifen,
+* der [[Boxenstopp]] samt 4-Tasten-Minispiel,
+* das manuelle Schalten und die Rückkehr zur Automatik sowie der Wechsel des [[Motorsound|Motorklangs]].
+Zum Abschluss folgen Hinweise auf Garage, [[NPC-Fahrverhalten|NPC-Gegner]] und [[Optionen]].
 
 == Virtuelle Einführung ==
-Im Modus Virtuell startet die Kachel ''Tutorial'' eine virtuelle Probefahrt ohne echtes Auto. Ihre Schritte werden vorgelesen (Deutsch und Englisch als Aufnahme, Spanisch mit der Stimme des Geräts). Die Karte mit dem Text steht klein am oberen Rand; mit ▾ wird sie aufgeklappt, mit ▴ wieder zu.
+Ist auf '''FAHREN''' der Modus '''Virtuell''' aktiv, startet die Kachel '''Tutorial''' sofort eine geführte 3D-Probefahrt in WebGL 2 ohne gekoppeltes Auto. Die Schritte werden vorgelesen (auf Deutsch und Englisch als Sprachaufnahme, auf Spanisch über die Gerätestimme). Die kompakte Hinweiskarte liegt oben am Bildschirmrand; mit '''▾''' lässt sie sich aufklappen und mit '''▴''' wieder einklappen. Von dort aus lassen sich anschließend direkt andere Fahrzeugklassen, echte Rennstrecken, VR/WebXR, ''Infinite Rallye'' oder der ''Modellflugplatz'' ausprobieren.
 
 == Beenden ==
-Die Einführung lässt sich über den Knopf ''Beenden'', mit Options oder Esc beenden. Wer das Cockpit verlässt oder zum Titel geht, bricht sie ebenfalls ab. Abbrechen geht vor dem Cockpit mit Kreis oder Esc.
+Die Einführung lässt sich jederzeit über den Knopf '''Beenden''', mit der ''Options''-Taste des Controllers oder mit <code>Esc</code> beenden. Wer das Cockpit verlässt oder zum Titelbildschirm zurückkehrt, bricht sie ebenfalls sauber ab. Vor dem Start ins Cockpit bricht ''Kreis'' bzw. <code>Esc</code> ab.
 
 == Weitere Führungen ==
-Unter '''Optionen → Tutorials''' gibt es zusätzlich geführte Bildfolgen (keine Fahr-Fahrten) zu Steuerung, Streckeneditor, Raumgestalter, Safety Car, Meisterschaft, Time Attack und Telemetrie sowie Challenges.
+Unter '''Optionen → Tutorials''' stehen zusätzlich interaktive Schritt-für-Schritt-Bildfolgen (ohne laufende Fahrt) zu Steuerung, [[Strecken- und Raum-Editor|Streckeneditor]], Raumgestalter, [[Safety Car und Reinigungswagen|Safety Car]], Meisterschaft, Time Attack, Telemetrie und [[Challenges]] bereit.
 
-== Weblinks ==
+== Siehe auch ==
+* [[OmegaSim]]
+* [[Virtuelles Fahren]]
 * [[Fahrgefuehl]]
 * [[Boxenstopp]]
+* [[Optionen]]
 
 [[Kategorie:OmegaSim]]
 [[Kategorie:Hilfe]]

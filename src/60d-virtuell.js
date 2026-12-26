@@ -15997,6 +15997,7 @@
         vfModellDaten(pfadFlug).then((daten) => {
           if (!VF.aktiv || VF.gl !== gl) return;
           VF.modell = vfModellBauen(gl, daten, pfadFlug);
+          if (typeof vfVrCockpitLaden === 'function') vfVrCockpitLaden(gl, VF.modell);   // v2.0.53: Cockpit vorab laden
           if (VF.flug && VF.flug.boden && VF.flug.F) VF.z = vfFlugBodenZ(Math.asin(Math.max(-1, Math.min(1, VF.flug.F[1]))));
         }).catch(() => { if (VF.gl === gl) VF.modellFehl = true; });
       }
@@ -16009,6 +16010,7 @@
         vfModellDaten(pfadHeli).then((daten) => {
           if (!VF.aktiv || VF.gl !== gl) return;
           VF.modell = vfModellBauen(gl, daten, pfadHeli);
+          if (typeof vfVrCockpitLaden === 'function') vfVrCockpitLaden(gl, VF.modell);   // v2.0.53: Cockpit vorab laden
           vfHeliModellMatrizen(VF.modell);
         }).catch(() => { if (VF.gl === gl) VF.modellFehl = true; });
       }
@@ -16027,6 +16029,7 @@
           if (!VF.aktiv || VF.gl !== gl) return;
           VF.modell = vfModellBauen(gl, daten);
           vfModellLodLaden(gl, VF.modell);   // v1.7.32
+          if (typeof vfVrCockpitLaden === 'function') vfVrCockpitLaden(gl, VF.modell);   // v2.0.53: Cockpit vorab laden, kein Ruckeln beim Kamerawechsel
           // Ausgaben mit festem Fahrverhalten (ManyLaps, BESTELLT: "say that they all drive the same") setzen
           // window.OMEGA_PHYSIK (Fahrdaten eines Autos); jedes Modell faehrt dann damit. OmegaSim: die Daten des Modells.
           // PR 24 (gnen54): Kasten (Kollision, Rand) aus den Massen des Modells; mit festen Fahrdaten aus diesen.

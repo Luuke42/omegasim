@@ -992,7 +992,8 @@
       E.tileKey = Object.create(null);
     }
     const now = performance.now();
-    if (E.lastAt && now - E.lastAt < 40) return E.tex;
+    // v2.0.53: maximal 1-2 Instrumenten-Kacheln je Frame mit 66 ms Takt hochladen, damit die Cockpit-FPS stabil bleiben.
+    if (E.lastAt && now - E.lastAt < 66) return E.tex;
     E.lastAt = now;
     const D = aircraft ? null : vfInstrCarData();
     const tiles = aircraft
@@ -1002,12 +1003,17 @@
       ? [Math.round(VF.z || 0), Math.round(VF.flugTempo || 0), Math.round((VF.pitch || 0) * 20), Math.round((VF.roll || 0) * 20), Math.round(VF.h || 0), Math.round(((VF.flug && VF.flug.collective) || 0) * 100)].join('|')
       : [D.kmh, D.gear, Math.round(D.rpmFrac * 40), D.tyrC, D.fuelL, D.tc, D.abs, Math.round(D.distKm * 100), D.zTxt, D.deltaTxt].join('|');
     gl.bindTexture(gl.TEXTURE_2D, E.tex);
-    for (let i = 0; i < tiles.length; i++) {
-      const col = tiles[i][0], row = tiles[i][1], tk = col + ',' + row;
+    const startIdx = (E.cursor || 0) % tiles.length;
+    let uploads = 0;
+    for (let step = 0; step < tiles.length && uploads < 2; step++) {
+      const idx = (startIdx + step) % tiles.length;
+      const col = tiles[idx][0], row = tiles[idx][1], tk = col + ',' + row;
       if (E.tileKey[tk] === key) continue;
       E.tileKey[tk] = key;
       vfInstrDrawTile(E, col, row, aircraft, D);
       gl.texSubImage2D(gl.TEXTURE_2D, 0, col * VF_INSTR_TILE, row * VF_INSTR_TILE, gl.RGBA, gl.UNSIGNED_BYTE, E.tileCv);
+      uploads++;
+      E.cursor = (idx + 1) % tiles.length;
     }
     return E.tex;
   }
@@ -1036,6 +1042,7 @@
       if (!meta || !meta.ecken || !meta.indizes || !meta.indexAb) { M.vrCockpit = false; return null; }
       return fetch(pfad + 'cockpit.bin').then((r) => (r.ok ? r.arrayBuffer() : null)).then((buf) => {
         if (!buf) { M.vrCockpit = false; return; }
+        if (typeof VF !== 'undefined' && VF.gl && VF.gl !== gl) { M.vrCockpit = undefined; return; }
         if (meta.indexAb > buf.byteLength) { M.vrCockpit = false; return; }
         let ecken, indizes;
         if (meta.format === 'k16' && typeof vfBinEntpacken === 'function') {
@@ -1055,7 +1062,10 @@
         const ibo = gl.createBuffer();
         gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
         gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indizes, gl.STATIC_DRAW);
-        const tex = vfVrAtlasTextur(gl, meta.atlas || 'img/autos/vr_cockpit_atlas.webp');
+        const atlasUrl = meta.atlas || 'img/autos/vr_cockpit_atlas.webp';
+        const tex = vfVrAtlasTextur(gl, atlasUrl);
+        // v2.0.53: Instrumenten-Basisbild gleich vorab laden, damit der erste Cockpit-Frame ohne Nachlade-Ruckler erscheint.
+        if (typeof vfInstrEntry === 'function') vfInstrEntry(gl, atlasUrl);
         const texMap = Object.create(null);
         const teile = meta.teile || [];
         for (let i = 0; i < teile.length; i++) {
@@ -1080,6 +1090,14 @@
     const yMin = Math.max(0.55, eyeY - 0.30);
     return [-1.6, yMin, zMax, 1];
   }
+
+  const VF_CK_TINT_SHIFT_HI = [1.0, 0.25, 0.12];
+  const VF_CK_TINT_SHIFT_MID = [0.25, 0.95, 0.35];
+  const VF_CK_TINT_EMIS_U3 = [0.66, 0.68, 0.70];
+  const VF_CK_TINT_EMIS_STD = [0.96, 0.98, 1.0];
+  const VF_CK_TINT_MIR_U3 = [0.65, 0.67, 0.69];
+  const VF_CK_TINT_MIR_OFF = [0.16, 0.20, 0.24];
+  const VF_CK_TINT_HUD_U3 = [0.72, 0.76, 0.72];
 
   function vfVrCockpitMalen(gl, T, M, aufbau, lenkWinkel, setze, resetCache) {
     const C = M && M.vrCockpit;
@@ -1145,23 +1163,23 @@
       let tx = (t.tex && C.texMap && C.texMap[t.tex]) ? C.texMap[t.tex] : (useDyn && dynTex ? dynTex : C.tex);
       let emis = t.rolle === 'cockpit_hud' ? 1.15
         : t.rolle === 'cockpit_shift' ? (rpmFrac > 0.78 ? 1.8 : 0.12) : 0;
-      let tint = t.rolle === 'cockpit_shift' && rpmFrac > 0.90 ? [1.0, 0.25, 0.12]
-        : t.rolle === 'cockpit_shift' && rpmFrac > 0.78 ? [0.25, 0.95, 0.35] : VF_WEISS;
+      let tint = t.rolle === 'cockpit_shift' && rpmFrac > 0.90 ? VF_CK_TINT_SHIFT_HI
+        : t.rolle === 'cockpit_shift' && rpmFrac > 0.78 ? VF_CK_TINT_SHIFT_MID : VF_WEISS;
       let klar = t.rough !== undefined ? Math.max(0.04, Math.min(0.45, (1 - t.rough) * 0.4)) : 0.12;
       let am = 0, hell = 1;
       const isHud = t.rolle === 'cockpit_hud';
       if (t.rolle === 'cockpit_emissive') {
-        emis = 0.0; am = 1; hell = 0; tint = u3 ? [0.66, 0.68, 0.70] : [0.96, 0.98, 1.0]; klar = 0.03;
+        emis = 0.0; am = 1; hell = 0; tint = u3 ? VF_CK_TINT_EMIS_U3 : VF_CK_TINT_EMIS_STD; klar = 0.03;
       } else if (t.rolle === 'spiegel_l' || t.rolle === 'spiegel_r' || t.rolle === 'spiegel_m') {
         const sk = t.rolle === 'spiegel_l' ? 'L' : t.rolle === 'spiegel_r' ? 'R' : 'M';
         const S = cs && cs[sk];
         if (S && S.ready && S.tex) {
-          tx = S.tex; emis = 0.0; am = 1; hell = 0; tint = u3 ? [0.65, 0.67, 0.69] : [0.96, 0.98, 1.0]; klar = 0.04;
+          tx = S.tex; emis = 0.0; am = 1; hell = 0; tint = u3 ? VF_CK_TINT_MIR_U3 : VF_CK_TINT_EMIS_STD; klar = 0.04;
         } else {
-          emis = 0.0; am = 0; hell = 1; tint = [0.16, 0.20, 0.24]; klar = 0.04;
+          emis = 0.0; am = 0; hell = 1; tint = VF_CK_TINT_MIR_OFF; klar = 0.04;
         }
       } else if (isHud) {
-        am = 1; hell = 0; klar = 0.0; tint = u3 ? [0.72, 0.76, 0.72] : VF_WEISS;
+        am = 1; hell = 0; klar = 0.0; tint = u3 ? VF_CK_TINT_HUD_U3 : VF_WEISS;
       }
       if (lastTex !== tx) { gl.bindTexture(gl.TEXTURE_2D, tx); lastTex = tx; }
       if (gl2) {

@@ -1430,6 +1430,11 @@
     paintGantry(step);
     // v1.8.200: 3D-Deko-Startampel im virtuellen App-Rennen synchron mit den App-Ampellichtern schalten.
     if (typeof VF !== 'undefined' && VF.aktiv && !VF.ampel) VF.ampelAn = (step === 'go' || !step) ? 0 : Math.min(5, +step || 0);
+    // v2.0.45: Echte NPC-Startstimmen (80-sound.js) synchron mit der Ampelstufe fuehren bzw. bei Gruen/Aus stoppen.
+    if (typeof ghostStartHeulenStufe === 'function') {
+      if (step === 'go' || !step) { if (typeof ghostStartHeulenStoppen === 'function') ghostStartHeulenStoppen(); }
+      else ghostStartHeulenStufe(+step || 0);
+    }
   }
 
   // Same state, drawn as the gantry over the cockpit AND as the grosse GT3-Overlay.
@@ -2511,6 +2516,12 @@
       if (ampelGestartet || raceState !== 'countdown') return;
       ampelGestartet = true;
       $('race-status').textContent = 'Countdown…';
+      // v2.0.45: Echte NPC-Ghosts heulen waehrend der roten Startampel im Stand auf (ohne BLE-Fahrbefehl).
+      if (!raceFlying && !(typeof challengeLaeuft === 'function' && challengeLaeuft())
+          && !(typeof vfAktiv === 'function' && vfAktiv())
+          && typeof ghostStartHeulenStarten === 'function') {
+        ghostStartHeulenStarten();
+      }
       // Zufaellige 1-3 s Pause vor dem Start; im Mehrspieler gibt der Host sie im Plan vor,
       // damit alle gleichzeitig losfahren (sonst wuerde jedes Telefon anders wuerfeln).
       const ampelVerzog = (mpPlan && Number.isFinite(mpPlan.ampelVerzog)) ? mpPlan.ampelVerzog
@@ -2593,6 +2604,7 @@
     if (typeof skFreiAbschliessen === 'function') { try { skFreiAbschliessen(); } catch (e) { /* egal */ } }
     if (typeof skGelesen !== 'undefined' && Array.isArray(skGelesen)) skGelesen.length = 0;
     if (typeof ampelLos === 'function') ampelLos();   // v1.6.60: Startampel aus
+    if (typeof ghostStartHeulenStoppen === 'function') ghostStartHeulenStoppen();   // v2.0.45: Uebergabe an fahrende Ghosts
     zevGruen();
     fruehstartGruen();
     rammReset();
@@ -2732,6 +2744,7 @@
   function requestRaceStop() {
     if (raceState !== 'racing' && raceState !== 'countdown' && raceState !== 'finishing') return;
     if (raceCountdownTimer) { rennZeitTimeoutStop(raceCountdownTimer); raceCountdownTimer = null; }
+    if (typeof ghostStartHeulenStoppen === 'function') ghostStartHeulenStoppen();
     setRaceLights(0);
     // KEIN AUSLAUFEN bei einem Abbruch von Hand. Wer abbricht, will, dass es aufhoert -
     // eine Extrarunde saehe aus, als haette der Knopf nichts getan. Dieselbe Ueberlegung,

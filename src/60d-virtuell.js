@@ -6982,6 +6982,39 @@
     if (typeof mg !== 'undefined' && mg && typeof mp !== 'undefined' && mp && mp.an) dazu(mg.geister);
     return out;
   }
+  // v2.0.45: Motorheulen virtueller NPCs waehrend der Startampel (VF.ampel oder App-Rennen-Countdown).
+  // Jeder NPC erhaelt einen eigenen Gasstoss- & Launch-RPM-Plan (80-sound.js) und bleibt dabei fest auf der Startbox.
+  function vfStartHeulAmpelAktiv() {
+    if (VF.laedt || VF.hubschrauber) return false;
+    if (typeof startHeulenAn === 'undefined' || !startHeulenAn) return false;
+    if (typeof rennintroAktiv === 'function' && rennintroAktiv()) return false;
+    const g = $('race-gridscreen');
+    if (g && !g.hidden) return false;
+    if (VF.ampel) return true;
+    if (typeof raceState !== 'undefined' && raceState === 'countdown' && !(typeof raceFlying !== 'undefined' && raceFlying)) return true;
+    if (VF.ampelAn && VF.ampelAn > 0) return true;
+    return false;
+  }
+  function vfNpcStartHeulEinzel(npc, dt, tSek, stufe, idx) {
+    if (!npc || !npc.motor || !npc.motor.state) return;
+    if (typeof startHeulenAn === 'undefined' || !startHeulenAn || typeof startHeulenAnwenden !== 'function') {
+      if (typeof startHeulenAus === 'function') startHeulenAus(npc.motor);
+      npc.motor.state.speedKmh = 0; npc.motor.state.engineLoad = 0; npc.motor.state.rpmFrac = 0; npc.motor.state.rpm = IDLE_RPM;
+      return;
+    }
+    if (!npc.startHeul) npc.startHeul = typeof startHeulPlanNeu === 'function' ? startHeulPlanNeu(idx) : null;
+    const gas = typeof startHeulNpcGas === 'function' ? startHeulNpcGas(npc.startHeul, tSek, stufe) : 0;
+    startHeulenAnwenden(npc.motor, gas, dt);
+  }
+  function vfNpcStartHeulReset() {
+    VF.ampelHeulT0 = 0;
+    if (VF.npcs) {
+      for (const npc of VF.npcs) {
+        npc.startHeul = null;
+        if (npc.motor && typeof startHeulenAus === 'function') startHeulenAus(npc.motor);
+      }
+    }
+  }
   // v1.7.10 / v1.9.52: Motorstimmen der NPCs (lokal + synchronisierte Host-NPCs auf Gaesten, 3 naechste, eigener Klang + Doppler + Stereo).
   function vfNpcStimmen() {
     if (typeof vfNpcStimmeTick !== 'function') return;
@@ -6997,13 +7030,26 @@
       aktiv.push({ n, x: n.x, y: n.y, h: n.h || 0, kmh: n.kmh || 0, auto: n.auto, dx, dy, d: Math.sqrt(d2) });
     }
     if (VF.mpHostNpc && typeof eoNpcWeltListe === 'function') {
+      const hostHeul = vfStartHeulAmpelAktiv();
+      const jetztH = performance.now();
+      if (hostHeul && !VF.ampelHeulT0) VF.ampelHeulT0 = jetztH;
+      const tSekH = hostHeul && VF.ampelHeulT0 ? (jetztH - VF.ampelHeulT0) / 1000 : 0;
+      let hostIdx = 0;
       for (const fn of eoNpcWeltListe()) {
         const e = fn.e;
         const dx = fn.x - VF.x, dy = fn.y - VF.y, d2 = dx * dx + dy * dy;
-        if (d2 > reich2) { if (e.stimme) vfNpcStimmeStopp(e); continue; }
+        if (d2 > reich2) { if (e.stimme) vfNpcStimmeStopp(e); hostIdx++; continue; }
         if (!e.motor) e.motor = { state: { rpm: 1400, engineLoad: 0, speedKmh: 0, onLimiter: false, isShifting: false }, config: { shiftMs: 120 } };
         const kmh = fn.kmh || 0;
-        vfNpcMotorAusTempo(e, kmh);
+        if (hostHeul && kmh < 0.5) {
+          const dtH = e.heulAb ? Math.max(0.008, Math.min(0.1, (jetztH - e.heulAb) / 1000)) : 0.016;
+          e.heulAb = jetztH;
+          vfNpcStartHeulEinzel(e, dtH, tSekH, VF.ampelAn || 1, hostIdx);
+        } else {
+          e.startHeul = null; e.heulAb = 0;
+          vfNpcMotorAusTempo(e, kmh);
+        }
+        hostIdx++;
         aktiv.push({ n: e, x: fn.x, y: fn.y, h: fn.h || 0, kmh, auto: fn.auto, dx, dy, d: Math.sqrt(d2) });
       }
     }
@@ -7187,9 +7233,9 @@
     const e = physEngine; physEngine = physEngine2; physEngine2 = e;
     P.getauscht = !P.getauscht;
   }
-  // Aus vfPaket (45 ms): Motor von Spieler 2 rechnen (nicht waehrend Laden, Ampel, Pause), zweite Stimme starten.
+  // Aus vfPaket (45 ms): Motor von Spieler 2 rechnen (nicht waehrend Laden oder Pause; bei Ampel fuer Motorheulen im Stand aktiv), zweite Stimme starten.
   function vfSplitTakt() {
-    if (!VF.p2 || VF.laedt || VF.ampel || VF.p2.getauscht) return;
+    if (!VF.p2 || VF.laedt || VF.p2.getauscht) return;
     try { physicsStepVon(zusatzPlatz(2)); } catch (e) { /* beim Laden */ }
     try {
       if (typeof stimmeZwei !== 'undefined' && !stimmeZwei.nodes && !stimmeZwei.kern && typeof sampleEngine !== 'undefined' && sampleEngine.car && typeof stimmeZweiAusgang === 'function')
@@ -11125,12 +11171,14 @@
     const startGesperrt = vfNpcStartGesperrt();
     let physMs = 0, ortMs = 0;
     if (startGesperrt) {
+      if (VF.vr && typeof vfVrEingabe === 'function') vfVrEingabe(VF.vr, dt);   // v2.0.45: VR-Trigger fuer Motorheulen beim Start
       VF.x = VF.startX; VF.y = VF.startY; VF.h = VF.startH;
       if (typeof VF.startIdx === 'number') VF.idx = VF.startIdx;
       st.speedKmh = 0;
       if (VF.dp) VF.dpKmh = 0;
       if (VF.dyn) { VF.dyn.vy = 0; VF.dyn.r = 0; }
     } else {
+      if (VF.ampelHeulT0 || (VF.npcs && VF.npcs.some((n) => n.startHeul))) vfNpcStartHeulReset();
       if (VF.vr && typeof vfVrEingabe === 'function') vfVrEingabe(VF.vr, dt);
     const sp = vfSpielerSchritt(dt, st, 1);
       physMs = sp.physMs; ortMs = sp.ortMs;
@@ -11146,9 +11194,17 @@
     const tNpc0 = performance.now();
     if (VF.npcs && VF.npcBogen) {
       if (startGesperrt) {
-        for (const npc of VF.npcs) {
+        const heulAktiv = vfStartHeulAmpelAktiv();
+        if (heulAktiv && !VF.ampelHeulT0) VF.ampelHeulT0 = now;
+        const tSek = heulAktiv && VF.ampelHeulT0 ? (now - VF.ampelHeulT0) / 1000 : 0;
+        const stufe = VF.ampelAn || 1;
+        for (let k = 0; k < VF.npcs.length; k++) {
+          const npc = VF.npcs[k];
           npc.kmh = 0; npc.ax = 0; npc.ay = 0;
-          if (npc.motor && npc.motor.state) npc.motor.state.speedKmh = 0;
+          if (heulAktiv) vfNpcStartHeulEinzel(npc, dt, tSek, stufe, k);
+          else if (npc.motor && npc.motor.state) {
+            npc.motor.state.speedKmh = 0; npc.motor.state.engineLoad = 0; npc.motor.state.rpmFrac = 0; npc.motor.state.rpm = IDLE_RPM;
+          }
           if (npc.startS !== null && npc.startS !== undefined) npc.s = npc.startS;
           if (npc.startX !== null && npc.startX !== undefined) { npc.x = npc.startX; npc.y = npc.startY; npc.h = npc.startH; }
         }
@@ -15104,6 +15160,8 @@
     const dt = now - A.t0;
     if (dt >= A.aus) {
       VF.ampel = null; VF.letzt = 0; VF.ampelAn = 0;
+      vfNpcStartHeulReset();
+      if (typeof startHeulenAus === 'function' && typeof physEngine !== 'undefined') startHeulenAus(physEngine);
       if (el) el.remove();
       if (VF.bahnAmpel) vfBahnAmpelBefehl('LOS');
       try { showHudToast(t('Los!')); } catch (e) { /* ohne */ }
@@ -15118,19 +15176,28 @@
       for (let i = 0; i < 5; i++) el.appendChild(document.createElement('span'));
       schicht.appendChild(el);
     }
+    const dtA = A.letzt ? Math.max(0.004, Math.min(0.05, (now - A.letzt) / 1000)) : 0.016;
+    A.letzt = now;
     const an = Math.min(5, Math.floor(dt / 1000) + 1);
     VF.ampelAn = an;   // v1.7.68: die Startampel aus dem Deko-Editor leuchtet mit (vfSzeneMalen)
     if (el) [...el.children].forEach((l, i) => l.classList.toggle('an', i < an));
+    if (VF.vr && typeof vfVrEingabe === 'function') vfVrEingabe(VF.vr, dtA);
     if (physEngine && physEngine.state) physEngine.state.speedKmh = 0;
     VF.x = VF.startX; VF.y = VF.startY; VF.h = VF.startH;
     if (VF.npcs) {
-      for (const npc of VF.npcs) {
+      const heulAn = typeof startHeulenAn !== 'undefined' && startHeulenAn;
+      const tSek = dt / 1000;
+      for (let k = 0; k < VF.npcs.length; k++) {
+        const npc = VF.npcs[k];
         npc.kmh = 0; npc.ax = 0; npc.ay = 0;
-        if (npc.motor && npc.motor.state) npc.motor.state.speedKmh = 0;
+        if (heulAn) vfNpcStartHeulEinzel(npc, dtA, tSek, an, k);
+        else if (npc.motor && npc.motor.state) {
+          npc.motor.state.speedKmh = 0; npc.motor.state.engineLoad = 0; npc.motor.state.rpmFrac = 0; npc.motor.state.rpm = IDLE_RPM;
+        }
         if (npc.startS !== null && npc.startS !== undefined) npc.s = npc.startS;
         if (npc.startX !== null && npc.startX !== undefined) { npc.x = npc.startX; npc.y = npc.startY; npc.h = npc.startH; }
       }
-      vfNpcStimmen();   // v1.9.52: Gegner-Motoren schon in der Startaufstellung hoerbar im Leerlauf
+      vfNpcStimmen();   // v1.9.52 / v2.0.45: Gegner-Motoren heulen schon in der Startaufstellung auf
     }
     return true;
   }

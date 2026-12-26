@@ -3880,10 +3880,22 @@
     }
     // Fruehstart-Strafe (70-race.js): kurz kein Gas und bremsen. try, weil der Takt schon laeuft,
     // bevor 70-race.js seine Konstanten angelegt hat (temporale Todeszone beim Laden).
+    let startSperre1 = false;
     try {
       if (fruehstartStrafeAktiv(1)) { rawThrottle = 0; rawBrake = Math.max(rawBrake, FRUEHSTART_BREMSE); }
-      // Ampel rot (v1.3.115): Gas gesperrt; wer Gas gibt, bekommt die Fruehstart-Strafe.
-      if (fruehstartGasPruefen(1, throttleY)) rawThrottle = 0;
+      // Ampel rot (v1.3.115 / v2.0.45): Gas am Antrieb bleibt gesperrt (Auto steht fest).
+      // Im Leerlauf (driveMode === 'neutral') oder ohne Fruehstart-Strafe ist Motorheulen straffrei;
+      // im Gang mit aktiver Strafe zaehlt es weiter als Fruehstart, heult aber hoerbar auf.
+      const ampelSperre1 = fruehstartGasSperre(1);
+      const vfSperre1 = typeof VF !== 'undefined' && VF && VF.aktiv && typeof vfNpcStartGesperrt === 'function' && vfNpcStartGesperrt();
+      if (ampelSperre1 || vfSperre1) {
+        startSperre1 = true;
+        if (ampelSperre1) {
+          const straffrei1 = physEngine.state.driveMode === 'neutral' || (typeof fruehstartStrafe === 'function' && fruehstartStrafe() === 'keine');
+          if (!straffrei1) fruehstartGasPruefen(1, throttleY);
+        }
+        rawThrottle = 0;
+      }
       // Derby bei 0 % (v0.9.16): das Auto bleibt stehen - vorher wurde nur das Tempo EINMAL auf
       // null gesetzt, danach fuhr es mit dem Gas weiter.
       if (typeof derbyLaeuft !== 'undefined' && derbyLaeuft && derbyTot1) { rawThrottle = 0; rawBrake = 1; }
@@ -3913,6 +3925,16 @@
       ? vfRallyePhysikAusgabe(physEngine.state, steer, rawThrottle, rawBrake, headlightsOn)
       : physEngine.update({ steering: steer, throttle: rawThrottle, brake: rawBrake,
                             headlights: headlightsOn, apFaehrt: !!ap }, dt);
+    // v2.0.45: Motorheulen beim Start (Spieler 1, Echt & Virtuell) - Motor dreht mit dem Pedal hoch,
+    // aber motorPWM und speedKmh bleiben strikt 0 (kein Losrollen vor Gruen).
+    const heulBlock1 = (typeof VF !== 'undefined' && VF && VF.aktiv && (VF.laedt || VF.hubschrauber))
+      || (typeof rennintroAktiv === 'function' && rennintroAktiv());
+    if (startSperre1 && !heulBlock1 && typeof startHeulenAn !== 'undefined' && startHeulenAn && typeof startHeulenAnwenden === 'function') {
+      startHeulenAnwenden(physEngine, Math.max(0, gasEingabe), dt);
+      out.motorPWM = 0;
+    } else if (physEngine.state.startHeulRpm && typeof startHeulenAus === 'function') {
+      startHeulenAus(physEngine);
+    }
     pacejkaRueckmeldung(physEngine, 1);
     // Telemetrie: etwa 10 Proben je Sekunde (Tempo, Gas, Bremse, Gang, Lenkung).
     if (typeof teleProbe === 'function') teleProbe(rawThrottle, rawBrake);
@@ -4037,10 +4059,20 @@
       if (ap2.lenkt) lenkung = ap2.steer;
     }
     if (offtrackGiltFuer(z.nr)) gas = Math.min(gas, OFFTRACK_GAS);
+    let startSperreZ = false;
     try {
       if (fruehstartStrafeAktiv(z.nr)) { gas = 0; bremse = Math.max(bremse, FRUEHSTART_BREMSE); }
-      // Ampel rot (v1.3.115): Gas gesperrt; wer Gas gibt, bekommt die Fruehstart-Strafe.
-      if (fruehstartGasPruefen(z.nr, z.throttle)) gas = 0;
+      // Ampel rot (v1.3.115 / v2.0.45): Gas gesperrt; im Leerlauf (N) oder ohne Strafe straffreies Motorheulen.
+      const ampelSperreZ = fruehstartGasSperre(z.nr);
+      const vfSperreZ = typeof VF !== 'undefined' && VF && VF.aktiv && typeof vfNpcStartGesperrt === 'function' && vfNpcStartGesperrt();
+      if (ampelSperreZ || vfSperreZ) {
+        startSperreZ = true;
+        if (ampelSperreZ) {
+          const straffreiZ = (z.motor && z.motor.state && z.motor.state.driveMode === 'neutral') || (typeof fruehstartStrafe === 'function' && fruehstartStrafe() === 'keine');
+          if (!straffreiZ) fruehstartGasPruefen(z.nr, z.throttle);
+        }
+        gas = 0;
+      }
       if (typeof derbyLaeuft !== 'undefined' && derbyLaeuft && z.derbyTot) { gas = 0; bremse = 1; }
     } catch (e) { /* beim Laden */ }
     // Und das Rumpeln, an seinen eigenen Pad. Bis v0.6.45 waere es der Pad von Spieler 1
@@ -4055,6 +4087,14 @@
     const out = z.motor.update({ steering: lenkung, throttle: gas,
                                      brake: bremse,
                                      headlights: z.licht }, dt);
+    const heulBlockZ = (typeof VF !== 'undefined' && VF && VF.aktiv && (VF.laedt || VF.hubschrauber))
+      || (typeof rennintroAktiv === 'function' && rennintroAktiv());
+    if (startSperreZ && !heulBlockZ && typeof startHeulenAn !== 'undefined' && startHeulenAn && typeof startHeulenAnwenden === 'function') {
+      startHeulenAnwenden(z.motor, Math.max(0, z.throttle || 0), dt);
+      out.motorPWM = 0;
+    } else if (z.motor && z.motor.state && z.motor.state.startHeulRpm && typeof startHeulenAus === 'function') {
+      startHeulenAus(z.motor);
+    }
     pacejkaRueckmeldung(z.motor, z.nr);
     // Der Motorton von Auto 2, aus SEINER Drehzahl - dieselbe Zahl, die seine Anzeige
     // bekommt. Defensiv gerufen, weil 80-sound.js SPAETER gebaut wird: zur Laufzeit ist die

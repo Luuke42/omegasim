@@ -6653,7 +6653,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">2.0.44</span></span>
+        <span class="foot-ver">v<span id="app-version">2.0.46</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -13447,6 +13447,9 @@
           <small>Welcher Motor bei den NPCs klingt, wenn in der Garage f&uuml;r das Auto nichts anderes
           eingestellt ist. &bdquo;Wie Spieler 1&ldquo; nimmt deinen Motor.</small></div>
         <select id="ghost-motor"><option value="">Wie Spieler 1</option></select></div>
+      <div class="opt-row"><div class="opt-label">Motorheulen beim Start
+          <small>An (Standard): An der roten Startampel darfst du im Stand mit dem Gas aufheulen (Auto bleibt stehen; im virtuellen Ampelstart, im Leerlauf N oder ohne Fr&uuml;hstart-Strafe straffrei), und auch NPCs geben im Stand realistische Gasst&ouml;&szlig;e bis Gr&uuml;n.</small></div>
+        <label class="tgl"><input type="checkbox" id="setting-start-heulen" checked data-preset-skip><span></span></label></div>
       <div class="opt-row"><div class="opt-label">Motorton-Zus&auml;tze
           <small>Sieben mechanische Ger&auml;usche &uuml;ber dem Motorton, alle an diesem
           einen Schalter &ndash; zum Vergleichen einfach ausschalten. Bis auf den Auspuffknall
@@ -17578,6 +17581,8 @@
     "Der Stick geht direkt ans Auto wie bei einer Fernsteuerung, ohne Gänge: Gas weg läuft in zwei Sekunden aus, die Bremse greift sofort, ein zweiter Bremsdruck im Stand fährt rückwärts. Lenkung, Bremse und Anzug stehen am Anschlag, kein Reifenverschleiß, kein Tankgewicht, Crashs ohne Schaden.": "The stick goes straight to the car like a remote control, without gears: lifting off coasts out in two seconds, the brake bites at once, a second brake press at standstill drives backwards. Steering, brake and acceleration are at the limit, no tyre wear, no fuel weight, crashes without damage.",
     "Aktuell keine Ergebnisse verfügbar. Nach einem Rennen stehen sie hier.": "No results available yet. They appear here after a race.",
     "NPC-Motor": "NPC engine",
+    "Motorheulen beim Start": "Engine revving at start",
+    "An (Standard): An der roten Startampel darfst du im Stand mit dem Gas aufheulen (Auto bleibt stehen; im virtuellen Ampelstart, im Leerlauf N oder ohne Frühstart-Strafe straffrei), und auch NPCs geben im Stand realistische Gasstöße bis Grün.": "On (default): At the red starting lights you can rev the engine at standstill (car stays put; penalty-free in virtual grid starts, in neutral N, or without jump-start penalty), and NPCs also rev realistically until green.",
     "Wie Spieler 1": "Like player 1",
     "Vorgabe": "Default",
     "Welcher Motor bei den NPCs klingt, wenn in der Garage für das Auto nichts anderes eingestellt ist. „Wie Spieler 1“ nimmt deinen Motor.": "Which engine the NPCs sound like when nothing else is set for the car in the garage. “Like player 1” uses your engine.",
@@ -23091,6 +23096,8 @@
     "Der Stick geht direkt ans Auto wie bei einer Fernsteuerung, ohne Gänge: Gas weg läuft in zwei Sekunden aus, die Bremse greift sofort, ein zweiter Bremsdruck im Stand fährt rückwärts. Lenkung, Bremse und Anzug stehen am Anschlag, kein Reifenverschleiß, kein Tankgewicht, Crashs ohne Schaden.": "El stick va directo al coche como un mando a distancia, sin marchas: al soltar el gas rueda dos segundos, el freno actúa al instante y una segunda pulsación parado va marcha atrás. Dirección, freno y aceleración al máximo, sin desgaste de neumáticos, sin peso de combustible, choques sin daño.",
     "Aktuell keine Ergebnisse verfügbar. Nach einem Rennen stehen sie hier.": "Aún no hay resultados. Aparecerán aquí después de una carrera.",
     "NPC-Motor": "Motor NPC",
+    "Motorheulen beim Start": "Acelerones al arrancar",
+    "An (Standard): An der roten Startampel darfst du im Stand mit dem Gas aufheulen (Auto bleibt stehen; im virtuellen Ampelstart, im Leerlauf N oder ohne Frühstart-Strafe straffrei), und auch NPCs geben im Stand realistische Gasstöße bis Grün.": "Activado (predeterminado): En el semáforo en rojo puedes dar acelerones parado (el coche no se mueve; sin sanción en salidas virtuales, en punto muerto N o sin sanción por salida falsa), y los NPC también aceleran hasta el verde.",
     "Wie Spieler 1": "Como el jugador 1",
     "Vorgabe": "Predeterminado",
     "Welcher Motor bei den NPCs klingt, wenn in der Garage für das Auto nichts anderes eingestellt ist. „Wie Spieler 1“ nimmt deinen Motor.": "Qué motor suena en los NPC cuando en el garaje no hay otro ajuste para el coche. «Como el jugador 1» usa tu motor.",
@@ -26888,6 +26895,7 @@
       if (rennPause.erststart) {
         rennZeitTimeoutStop(raceCountdownTimer); raceCountdownTimer = null;
         ampelPlan = null; ampelSchritt = null;
+        if (typeof ghostStartHeulenStoppen === 'function') ghostStartHeulenStoppen();
         // Ein laufendes Rennintro (80d-rennintro.js) ebenfalls abbrechen: es spielt auf der
         // Audiouhr weiter und wuerde danach die Startampel MITTEN in der Pause beginnen. Die
         // Generation zuerst, damit sein "weiter" in startRaceCountdown() nichts mehr tut; den
@@ -35959,10 +35967,22 @@
     }
     // Fruehstart-Strafe (70-race.js): kurz kein Gas und bremsen. try, weil der Takt schon laeuft,
     // bevor 70-race.js seine Konstanten angelegt hat (temporale Todeszone beim Laden).
+    let startSperre1 = false;
     try {
       if (fruehstartStrafeAktiv(1)) { rawThrottle = 0; rawBrake = Math.max(rawBrake, FRUEHSTART_BREMSE); }
-      // Ampel rot (v1.3.115): Gas gesperrt; wer Gas gibt, bekommt die Fruehstart-Strafe.
-      if (fruehstartGasPruefen(1, throttleY)) rawThrottle = 0;
+      // Ampel rot (v1.3.115 / v2.0.45): Gas am Antrieb bleibt gesperrt (Auto steht fest).
+      // Im Leerlauf (driveMode === 'neutral') oder ohne Fruehstart-Strafe ist Motorheulen straffrei;
+      // im Gang mit aktiver Strafe zaehlt es weiter als Fruehstart, heult aber hoerbar auf.
+      const ampelSperre1 = fruehstartGasSperre(1);
+      const vfSperre1 = typeof VF !== 'undefined' && VF && VF.aktiv && typeof vfNpcStartGesperrt === 'function' && vfNpcStartGesperrt();
+      if (ampelSperre1 || vfSperre1) {
+        startSperre1 = true;
+        if (ampelSperre1) {
+          const straffrei1 = physEngine.state.driveMode === 'neutral' || (typeof fruehstartStrafe === 'function' && fruehstartStrafe() === 'keine');
+          if (!straffrei1) fruehstartGasPruefen(1, throttleY);
+        }
+        rawThrottle = 0;
+      }
       // Derby bei 0 % (v0.9.16): das Auto bleibt stehen - vorher wurde nur das Tempo EINMAL auf
       // null gesetzt, danach fuhr es mit dem Gas weiter.
       if (typeof derbyLaeuft !== 'undefined' && derbyLaeuft && derbyTot1) { rawThrottle = 0; rawBrake = 1; }
@@ -35992,6 +36012,16 @@
       ? vfRallyePhysikAusgabe(physEngine.state, steer, rawThrottle, rawBrake, headlightsOn)
       : physEngine.update({ steering: steer, throttle: rawThrottle, brake: rawBrake,
                             headlights: headlightsOn, apFaehrt: !!ap }, dt);
+    // v2.0.45: Motorheulen beim Start (Spieler 1, Echt & Virtuell) - Motor dreht mit dem Pedal hoch,
+    // aber motorPWM und speedKmh bleiben strikt 0 (kein Losrollen vor Gruen).
+    const heulBlock1 = (typeof VF !== 'undefined' && VF && VF.aktiv && (VF.laedt || VF.hubschrauber))
+      || (typeof rennintroAktiv === 'function' && rennintroAktiv());
+    if (startSperre1 && !heulBlock1 && typeof startHeulenAn !== 'undefined' && startHeulenAn && typeof startHeulenAnwenden === 'function') {
+      startHeulenAnwenden(physEngine, Math.max(0, gasEingabe), dt);
+      out.motorPWM = 0;
+    } else if (physEngine.state.startHeulRpm && typeof startHeulenAus === 'function') {
+      startHeulenAus(physEngine);
+    }
     pacejkaRueckmeldung(physEngine, 1);
     // Telemetrie: etwa 10 Proben je Sekunde (Tempo, Gas, Bremse, Gang, Lenkung).
     if (typeof teleProbe === 'function') teleProbe(rawThrottle, rawBrake);
@@ -36116,10 +36146,20 @@
       if (ap2.lenkt) lenkung = ap2.steer;
     }
     if (offtrackGiltFuer(z.nr)) gas = Math.min(gas, OFFTRACK_GAS);
+    let startSperreZ = false;
     try {
       if (fruehstartStrafeAktiv(z.nr)) { gas = 0; bremse = Math.max(bremse, FRUEHSTART_BREMSE); }
-      // Ampel rot (v1.3.115): Gas gesperrt; wer Gas gibt, bekommt die Fruehstart-Strafe.
-      if (fruehstartGasPruefen(z.nr, z.throttle)) gas = 0;
+      // Ampel rot (v1.3.115 / v2.0.45): Gas gesperrt; im Leerlauf (N) oder ohne Strafe straffreies Motorheulen.
+      const ampelSperreZ = fruehstartGasSperre(z.nr);
+      const vfSperreZ = typeof VF !== 'undefined' && VF && VF.aktiv && typeof vfNpcStartGesperrt === 'function' && vfNpcStartGesperrt();
+      if (ampelSperreZ || vfSperreZ) {
+        startSperreZ = true;
+        if (ampelSperreZ) {
+          const straffreiZ = (z.motor && z.motor.state && z.motor.state.driveMode === 'neutral') || (typeof fruehstartStrafe === 'function' && fruehstartStrafe() === 'keine');
+          if (!straffreiZ) fruehstartGasPruefen(z.nr, z.throttle);
+        }
+        gas = 0;
+      }
       if (typeof derbyLaeuft !== 'undefined' && derbyLaeuft && z.derbyTot) { gas = 0; bremse = 1; }
     } catch (e) { /* beim Laden */ }
     // Und das Rumpeln, an seinen eigenen Pad. Bis v0.6.45 waere es der Pad von Spieler 1
@@ -36134,6 +36174,14 @@
     const out = z.motor.update({ steering: lenkung, throttle: gas,
                                      brake: bremse,
                                      headlights: z.licht }, dt);
+    const heulBlockZ = (typeof VF !== 'undefined' && VF && VF.aktiv && (VF.laedt || VF.hubschrauber))
+      || (typeof rennintroAktiv === 'function' && rennintroAktiv());
+    if (startSperreZ && !heulBlockZ && typeof startHeulenAn !== 'undefined' && startHeulenAn && typeof startHeulenAnwenden === 'function') {
+      startHeulenAnwenden(z.motor, Math.max(0, z.throttle || 0), dt);
+      out.motorPWM = 0;
+    } else if (z.motor && z.motor.state && z.motor.state.startHeulRpm && typeof startHeulenAus === 'function') {
+      startHeulenAus(z.motor);
+    }
     pacejkaRueckmeldung(z.motor, z.nr);
     // Der Motorton von Auto 2, aus SEINER Drehzahl - dieselbe Zahl, die seine Anzeige
     // bekommt. Defensiv gerufen, weil 80-sound.js SPAETER gebaut wird: zur Laufzeit ist die
@@ -55988,6 +56036,39 @@
     if (typeof mg !== 'undefined' && mg && typeof mp !== 'undefined' && mp && mp.an) dazu(mg.geister);
     return out;
   }
+  // v2.0.45: Motorheulen virtueller NPCs waehrend der Startampel (VF.ampel oder App-Rennen-Countdown).
+  // Jeder NPC erhaelt einen eigenen Gasstoss- & Launch-RPM-Plan (80-sound.js) und bleibt dabei fest auf der Startbox.
+  function vfStartHeulAmpelAktiv() {
+    if (VF.laedt || VF.hubschrauber) return false;
+    if (typeof startHeulenAn === 'undefined' || !startHeulenAn) return false;
+    if (typeof rennintroAktiv === 'function' && rennintroAktiv()) return false;
+    const g = $('race-gridscreen');
+    if (g && !g.hidden) return false;
+    if (VF.ampel) return true;
+    if (typeof raceState !== 'undefined' && raceState === 'countdown' && !(typeof raceFlying !== 'undefined' && raceFlying)) return true;
+    if (VF.ampelAn && VF.ampelAn > 0) return true;
+    return false;
+  }
+  function vfNpcStartHeulEinzel(npc, dt, tSek, stufe, idx) {
+    if (!npc || !npc.motor || !npc.motor.state) return;
+    if (typeof startHeulenAn === 'undefined' || !startHeulenAn || typeof startHeulenAnwenden !== 'function') {
+      if (typeof startHeulenAus === 'function') startHeulenAus(npc.motor);
+      npc.motor.state.speedKmh = 0; npc.motor.state.engineLoad = 0; npc.motor.state.rpmFrac = 0; npc.motor.state.rpm = IDLE_RPM;
+      return;
+    }
+    if (!npc.startHeul) npc.startHeul = typeof startHeulPlanNeu === 'function' ? startHeulPlanNeu(idx) : null;
+    const gas = typeof startHeulNpcGas === 'function' ? startHeulNpcGas(npc.startHeul, tSek, stufe) : 0;
+    startHeulenAnwenden(npc.motor, gas, dt);
+  }
+  function vfNpcStartHeulReset() {
+    VF.ampelHeulT0 = 0;
+    if (VF.npcs) {
+      for (const npc of VF.npcs) {
+        npc.startHeul = null;
+        if (npc.motor && typeof startHeulenAus === 'function') startHeulenAus(npc.motor);
+      }
+    }
+  }
   // v1.7.10 / v1.9.52: Motorstimmen der NPCs (lokal + synchronisierte Host-NPCs auf Gaesten, 3 naechste, eigener Klang + Doppler + Stereo).
   function vfNpcStimmen() {
     if (typeof vfNpcStimmeTick !== 'function') return;
@@ -56003,13 +56084,26 @@
       aktiv.push({ n, x: n.x, y: n.y, h: n.h || 0, kmh: n.kmh || 0, auto: n.auto, dx, dy, d: Math.sqrt(d2) });
     }
     if (VF.mpHostNpc && typeof eoNpcWeltListe === 'function') {
+      const hostHeul = vfStartHeulAmpelAktiv();
+      const jetztH = performance.now();
+      if (hostHeul && !VF.ampelHeulT0) VF.ampelHeulT0 = jetztH;
+      const tSekH = hostHeul && VF.ampelHeulT0 ? (jetztH - VF.ampelHeulT0) / 1000 : 0;
+      let hostIdx = 0;
       for (const fn of eoNpcWeltListe()) {
         const e = fn.e;
         const dx = fn.x - VF.x, dy = fn.y - VF.y, d2 = dx * dx + dy * dy;
-        if (d2 > reich2) { if (e.stimme) vfNpcStimmeStopp(e); continue; }
+        if (d2 > reich2) { if (e.stimme) vfNpcStimmeStopp(e); hostIdx++; continue; }
         if (!e.motor) e.motor = { state: { rpm: 1400, engineLoad: 0, speedKmh: 0, onLimiter: false, isShifting: false }, config: { shiftMs: 120 } };
         const kmh = fn.kmh || 0;
-        vfNpcMotorAusTempo(e, kmh);
+        if (hostHeul && kmh < 0.5) {
+          const dtH = e.heulAb ? Math.max(0.008, Math.min(0.1, (jetztH - e.heulAb) / 1000)) : 0.016;
+          e.heulAb = jetztH;
+          vfNpcStartHeulEinzel(e, dtH, tSekH, VF.ampelAn || 1, hostIdx);
+        } else {
+          e.startHeul = null; e.heulAb = 0;
+          vfNpcMotorAusTempo(e, kmh);
+        }
+        hostIdx++;
         aktiv.push({ n: e, x: fn.x, y: fn.y, h: fn.h || 0, kmh, auto: fn.auto, dx, dy, d: Math.sqrt(d2) });
       }
     }
@@ -56193,9 +56287,9 @@
     const e = physEngine; physEngine = physEngine2; physEngine2 = e;
     P.getauscht = !P.getauscht;
   }
-  // Aus vfPaket (45 ms): Motor von Spieler 2 rechnen (nicht waehrend Laden, Ampel, Pause), zweite Stimme starten.
+  // Aus vfPaket (45 ms): Motor von Spieler 2 rechnen (nicht waehrend Laden oder Pause; bei Ampel fuer Motorheulen im Stand aktiv), zweite Stimme starten.
   function vfSplitTakt() {
-    if (!VF.p2 || VF.laedt || VF.ampel || VF.p2.getauscht) return;
+    if (!VF.p2 || VF.laedt || VF.p2.getauscht) return;
     try { physicsStepVon(zusatzPlatz(2)); } catch (e) { /* beim Laden */ }
     try {
       if (typeof stimmeZwei !== 'undefined' && !stimmeZwei.nodes && !stimmeZwei.kern && typeof sampleEngine !== 'undefined' && sampleEngine.car && typeof stimmeZweiAusgang === 'function')
@@ -60131,12 +60225,14 @@
     const startGesperrt = vfNpcStartGesperrt();
     let physMs = 0, ortMs = 0;
     if (startGesperrt) {
+      if (VF.vr && typeof vfVrEingabe === 'function') vfVrEingabe(VF.vr, dt);   // v2.0.45: VR-Trigger fuer Motorheulen beim Start
       VF.x = VF.startX; VF.y = VF.startY; VF.h = VF.startH;
       if (typeof VF.startIdx === 'number') VF.idx = VF.startIdx;
       st.speedKmh = 0;
       if (VF.dp) VF.dpKmh = 0;
       if (VF.dyn) { VF.dyn.vy = 0; VF.dyn.r = 0; }
     } else {
+      if (VF.ampelHeulT0 || (VF.npcs && VF.npcs.some((n) => n.startHeul))) vfNpcStartHeulReset();
       if (VF.vr && typeof vfVrEingabe === 'function') vfVrEingabe(VF.vr, dt);
     const sp = vfSpielerSchritt(dt, st, 1);
       physMs = sp.physMs; ortMs = sp.ortMs;
@@ -60152,9 +60248,17 @@
     const tNpc0 = performance.now();
     if (VF.npcs && VF.npcBogen) {
       if (startGesperrt) {
-        for (const npc of VF.npcs) {
+        const heulAktiv = vfStartHeulAmpelAktiv();
+        if (heulAktiv && !VF.ampelHeulT0) VF.ampelHeulT0 = now;
+        const tSek = heulAktiv && VF.ampelHeulT0 ? (now - VF.ampelHeulT0) / 1000 : 0;
+        const stufe = VF.ampelAn || 1;
+        for (let k = 0; k < VF.npcs.length; k++) {
+          const npc = VF.npcs[k];
           npc.kmh = 0; npc.ax = 0; npc.ay = 0;
-          if (npc.motor && npc.motor.state) npc.motor.state.speedKmh = 0;
+          if (heulAktiv) vfNpcStartHeulEinzel(npc, dt, tSek, stufe, k);
+          else if (npc.motor && npc.motor.state) {
+            npc.motor.state.speedKmh = 0; npc.motor.state.engineLoad = 0; npc.motor.state.rpmFrac = 0; npc.motor.state.rpm = IDLE_RPM;
+          }
           if (npc.startS !== null && npc.startS !== undefined) npc.s = npc.startS;
           if (npc.startX !== null && npc.startX !== undefined) { npc.x = npc.startX; npc.y = npc.startY; npc.h = npc.startH; }
         }
@@ -64110,6 +64214,8 @@
     const dt = now - A.t0;
     if (dt >= A.aus) {
       VF.ampel = null; VF.letzt = 0; VF.ampelAn = 0;
+      vfNpcStartHeulReset();
+      if (typeof startHeulenAus === 'function' && typeof physEngine !== 'undefined') startHeulenAus(physEngine);
       if (el) el.remove();
       if (VF.bahnAmpel) vfBahnAmpelBefehl('LOS');
       try { showHudToast(t('Los!')); } catch (e) { /* ohne */ }
@@ -64124,19 +64230,28 @@
       for (let i = 0; i < 5; i++) el.appendChild(document.createElement('span'));
       schicht.appendChild(el);
     }
+    const dtA = A.letzt ? Math.max(0.004, Math.min(0.05, (now - A.letzt) / 1000)) : 0.016;
+    A.letzt = now;
     const an = Math.min(5, Math.floor(dt / 1000) + 1);
     VF.ampelAn = an;   // v1.7.68: die Startampel aus dem Deko-Editor leuchtet mit (vfSzeneMalen)
     if (el) [...el.children].forEach((l, i) => l.classList.toggle('an', i < an));
+    if (VF.vr && typeof vfVrEingabe === 'function') vfVrEingabe(VF.vr, dtA);
     if (physEngine && physEngine.state) physEngine.state.speedKmh = 0;
     VF.x = VF.startX; VF.y = VF.startY; VF.h = VF.startH;
     if (VF.npcs) {
-      for (const npc of VF.npcs) {
+      const heulAn = typeof startHeulenAn !== 'undefined' && startHeulenAn;
+      const tSek = dt / 1000;
+      for (let k = 0; k < VF.npcs.length; k++) {
+        const npc = VF.npcs[k];
         npc.kmh = 0; npc.ax = 0; npc.ay = 0;
-        if (npc.motor && npc.motor.state) npc.motor.state.speedKmh = 0;
+        if (heulAn) vfNpcStartHeulEinzel(npc, dtA, tSek, an, k);
+        else if (npc.motor && npc.motor.state) {
+          npc.motor.state.speedKmh = 0; npc.motor.state.engineLoad = 0; npc.motor.state.rpmFrac = 0; npc.motor.state.rpm = IDLE_RPM;
+        }
         if (npc.startS !== null && npc.startS !== undefined) npc.s = npc.startS;
         if (npc.startX !== null && npc.startX !== undefined) { npc.x = npc.startX; npc.y = npc.startY; npc.h = npc.startH; }
       }
-      vfNpcStimmen();   // v1.9.52: Gegner-Motoren schon in der Startaufstellung hoerbar im Leerlauf
+      vfNpcStimmen();   // v1.9.52 / v2.0.45: Gegner-Motoren heulen schon in der Startaufstellung auf
     }
     return true;
   }
@@ -86288,6 +86403,11 @@
     paintGantry(step);
     // v1.8.200: 3D-Deko-Startampel im virtuellen App-Rennen synchron mit den App-Ampellichtern schalten.
     if (typeof VF !== 'undefined' && VF.aktiv && !VF.ampel) VF.ampelAn = (step === 'go' || !step) ? 0 : Math.min(5, +step || 0);
+    // v2.0.45: Echte NPC-Startstimmen (80-sound.js) synchron mit der Ampelstufe fuehren bzw. bei Gruen/Aus stoppen.
+    if (typeof ghostStartHeulenStufe === 'function') {
+      if (step === 'go' || !step) { if (typeof ghostStartHeulenStoppen === 'function') ghostStartHeulenStoppen(); }
+      else ghostStartHeulenStufe(+step || 0);
+    }
   }
 
   // Same state, drawn as the gantry over the cockpit AND as the grosse GT3-Overlay.
@@ -87369,6 +87489,12 @@
       if (ampelGestartet || raceState !== 'countdown') return;
       ampelGestartet = true;
       $('race-status').textContent = 'Countdown…';
+      // v2.0.45: Echte NPC-Ghosts heulen waehrend der roten Startampel im Stand auf (ohne BLE-Fahrbefehl).
+      if (!raceFlying && !(typeof challengeLaeuft === 'function' && challengeLaeuft())
+          && !(typeof vfAktiv === 'function' && vfAktiv())
+          && typeof ghostStartHeulenStarten === 'function') {
+        ghostStartHeulenStarten();
+      }
       // Zufaellige 1-3 s Pause vor dem Start; im Mehrspieler gibt der Host sie im Plan vor,
       // damit alle gleichzeitig losfahren (sonst wuerde jedes Telefon anders wuerfeln).
       const ampelVerzog = (mpPlan && Number.isFinite(mpPlan.ampelVerzog)) ? mpPlan.ampelVerzog
@@ -87451,6 +87577,7 @@
     if (typeof skFreiAbschliessen === 'function') { try { skFreiAbschliessen(); } catch (e) { /* egal */ } }
     if (typeof skGelesen !== 'undefined' && Array.isArray(skGelesen)) skGelesen.length = 0;
     if (typeof ampelLos === 'function') ampelLos();   // v1.6.60: Startampel aus
+    if (typeof ghostStartHeulenStoppen === 'function') ghostStartHeulenStoppen();   // v2.0.45: Uebergabe an fahrende Ghosts
     zevGruen();
     fruehstartGruen();
     rammReset();
@@ -87590,6 +87717,7 @@
   function requestRaceStop() {
     if (raceState !== 'racing' && raceState !== 'countdown' && raceState !== 'finishing') return;
     if (raceCountdownTimer) { rennZeitTimeoutStop(raceCountdownTimer); raceCountdownTimer = null; }
+    if (typeof ghostStartHeulenStoppen === 'function') ghostStartHeulenStoppen();
     setRaceLights(0);
     // KEIN AUSLAUFEN bei einem Abbruch von Hand. Wer abbricht, will, dass es aufhoert -
     // eine Extrarunde saehe aus, als haette der Knopf nichts getan. Dieselbe Ueberlegung,
@@ -102827,7 +102955,10 @@
       if (sampleEngine.master) sampleEngine.master.gain.setTargetAtTime(0, audioCtx.currentTime, 0.05);
     }
     // v1.7.116: Brems-, Reifen- und Offroad-Schleifen laufen sonst nach "Ton aus" weiter.
-    if (!soundEnabled) schleifenStoppen();
+    if (!soundEnabled) {
+      schleifenStoppen();
+      if (typeof ghostStartHeulenStoppen === 'function') ghostStartHeulenStoppen();
+    }
   });
 
   // Der ERSATZMOTOR, seit v0.5 nicht mehr im Menue. Vier Oszillator-Charaktere, live
@@ -104864,6 +104995,7 @@
   // v1.0.30 BESTELLT: "Wenn das Rennen beendet wird, stoppe auch die Ghost-Sounds." Alle
   // NPC-Stimmen aus, auch bei denen, die noch ihre Auslaufrunde fahren oder abstellen.
   function ghostStimmenRennende() {
+    ghostStartHeulenStoppen();
     for (const c of garage) {
       if (!c.ghost || c.ghost.nurOrt) continue;
       c.ghost.stumm = true;
@@ -105060,6 +105192,164 @@
       else ghostStimmeStoppen(c);
     }
   });
+
+  // ---- v2.0.45: MOTORHEULEN BEIM START (SPIELER + NPCs, ECHT & VIRTUELL) --------------------------------------------
+  // BESTELLT: "Erlaube motorheulen beim start auch von npcs".
+  // An der roten Startampel bleiben alle Autos sicher auf ihrem Startplatz (speedKmh = 0, motorPWM = 0),
+  // aber Spieler und NPCs duerfen die Motoren im Stand frei hochdrehen: Spieler ueber das Gaspedal,
+  // NPCs ueber gestaffelte, natuerliche Gasstoesse (Lichter 1-3) und Launch-Drehzahl-Halten (Lichter 4-5).
+  let startHeulenAn = true;
+  if ($('setting-start-heulen')) {
+    const elH = $('setting-start-heulen');
+    startHeulenAn = elH.checked;
+    elH.addEventListener('change', () => {
+      startHeulenAn = elH.checked;
+      if (!startHeulenAn) ghostStartHeulenStoppen();
+    });
+  }
+  function startHeulPlanNeu(idx) {
+    const k = Math.max(0, idx | 0);
+    const r = () => Math.random();
+    const b1t = 0.28 + (k % 5) * 0.27 + r() * 0.34;
+    const b1d = 0.24 + r() * 0.18;
+    const b1g = 0.62 + r() * 0.26;
+    const b2t = b1t + b1d + 0.68 + r() * 0.72;
+    const b2d = 0.22 + r() * 0.17;
+    const b2g = 0.58 + r() * 0.26;
+    const doppel = r() < 0.40;
+    return {
+      b1t, b1d, b1g,
+      b2t, b2d, b2g,
+      b3t: doppel ? (b2t + b2d + 0.16) : 99,
+      b3d: 0.16 + r() * 0.10,
+      b3g: 0.66 + r() * 0.22,
+      holdAb: 3.15 + (k % 4) * 0.18 + r() * 0.42,
+      holdGas: 0.58 + r() * 0.22,
+      f1: 3.4 + r() * 2.8, p1: r() * Math.PI * 2,
+      f2: 7.2 + r() * 4.4, p2: r() * Math.PI * 2,
+    };
+  }
+  function startHeulNpcGas(plan, tSek, stufe) {
+    if (!plan || !Number.isFinite(tSek) || tSek < 0) return 0;
+    const s = Number(stufe) || 0;
+    let g = 0;
+    const blip = (t0, dur, amp) => {
+      if (tSek < t0 || tSek > t0 + dur) return 0;
+      const u = (tSek - t0) / Math.max(0.05, dur);
+      return amp * Math.sin(u * Math.PI);
+    };
+    g = Math.max(g, blip(plan.b1t, plan.b1d, plan.b1g));
+    g = Math.max(g, blip(plan.b2t, plan.b2d, plan.b2g));
+    g = Math.max(g, blip(plan.b3t, plan.b3d, plan.b3g));
+    if (s >= 4 || tSek >= plan.holdAb) {
+      const ramp = Math.min(1, Math.max(0, (tSek - Math.min(plan.holdAb, 3.35)) / 0.45));
+      const mod = 0.045 * Math.sin(tSek * plan.f1 + plan.p1) + 0.025 * Math.sin(tSek * plan.f2 + plan.p2);
+      const hold = Math.max(0.42, Math.min(0.92, plan.holdGas + mod)) * Math.max(0.55, ramp);
+      g = Math.max(g, hold);
+    }
+    return Math.max(0, Math.min(1, g));
+  }
+  function startHeulenAnwenden(eng, gasEingabe, dt) {
+    if (!eng || !eng.state) return;
+    const st = eng.state;
+    const dtS = Math.max(0.004, Math.min(0.12, Number(dt) || 0.045));
+    const gas = Math.max(0, Math.min(1, Number(gasEingabe) || 0));
+    const cur = Number.isFinite(st.startHeulRpm) ? st.startHeulRpm : 0;
+    const tau = gas > cur ? 0.13 : 0.28;
+    const a = 1 - Math.exp(-dtS / tau);
+    let next = cur + (gas - cur) * a;
+    if (next < 0.002 && gas < 0.02) next = 0;
+    next = Math.max(0, Math.min(1, next));
+    // Sanftes Begrenzer-Stottern bei Vollgas im Stand, wie an einem echten Drehzahlbegrenzer
+    const onLim = next > 0.955 && gas > 0.88;
+    const eff = onLim ? (0.945 + 0.045 * (0.5 + 0.5 * Math.sin(performance.now() * 0.15))) : next;
+    st.startHeulRpm = next;
+    st.speedKmh = 0;
+    st.virtualSpeed = 0;
+    st.rpmFrac = eff;
+    st.rpm = IDLE_RPM + eff * (REDLINE_RPM - IDLE_RPM);
+    if (st.anzRpmFrac !== undefined) st.anzRpmFrac = eff;
+    st.engineLoad = gas > 0.03 ? Math.max(0.22, gas) : 0;
+    st.onLimiter = onLim;
+    st.isShifting = false;
+  }
+  function startHeulenAus(eng) {
+    if (!eng || !eng.state) return;
+    eng.state.startHeulRpm = 0;
+  }
+  let ghostStartHeulTimer = null, ghostStartHeulListe = [], ghostStartHeulAb = 0, ghostStartHeulStufeWert = 0;
+  function ghostStartHeulenStufe(stufe) {
+    ghostStartHeulStufeWert = Math.max(0, Math.min(5, Number(stufe) || 0));
+  }
+  function ghostStartHeulenStoppen() {
+    if (ghostStartHeulTimer) { clearInterval(ghostStartHeulTimer); ghostStartHeulTimer = null; }
+    for (const e of ghostStartHeulListe) {
+      if (audioCtx && e && e.stimme) {
+        stopSampleEngineIn(e.stimme);
+        if (e.stimme.pan) { try { e.stimme.pan.disconnect(); } catch (err) { /* egal */ } e.stimme.pan = null; }
+      }
+    }
+    ghostStartHeulListe = [];
+    ghostStartHeulAb = 0;
+    ghostStartHeulStufeWert = 0;
+  }
+  function ghostStartHeulenStarten() {
+    ghostStartHeulenStoppen();
+    if (!startHeulenAn || !soundEnabled || !audioCtx || typeof garage === 'undefined') return 0;
+    const ghosts = garage.filter((c) => c && c.role === 'ghost' && c.ghostSound !== false).slice(0, 3);
+    if (!ghosts.length) return 0;
+    ghostStartHeulAb = performance.now();
+    ghostStartHeulStufeWert = 1;
+    ghostStartHeulListe = ghosts.map((car, i) => ({
+      car,
+      plan: startHeulPlanNeu(i),
+      engine: {
+        state: {
+          rpm: IDLE_RPM, rpmFrac: 0, engineLoad: 0, speedKmh: 0, virtualSpeed: 0,
+          onLimiter: false, isShifting: false, currentGear: 0, startHeulRpm: 0,
+        },
+        config: { shiftMs: 120 },
+      },
+      stimme: { master: null, pan: null, nodes: null, over: null, car: null, knallMerk: {} },
+      letzt: ghostStartHeulAb,
+    }));
+    const schritt = () => {
+      if (!startHeulenAn || !soundEnabled || !audioCtx || (typeof raceState !== 'undefined' && raceState !== 'countdown')) {
+        ghostStartHeulenStoppen();
+        return;
+      }
+      if (typeof rennPauseAktiv === 'function' && rennPauseAktiv()) return;
+      const jetzt = performance.now();
+      const tSek = (jetzt - ghostStartHeulAb) / 1000;
+      for (const e of ghostStartHeulListe) {
+        const dt = Math.max(0.01, Math.min(0.12, (jetzt - e.letzt) / 1000));
+        e.letzt = jetzt;
+        const gas = startHeulNpcGas(e.plan, tSek, ghostStartHeulStufeWert);
+        startHeulenAnwenden(e.engine, gas, dt);
+        const st = e.stimme;
+        const soll = ghostStimmeModell(e.car);
+        if (!soll) continue;
+        if (!st.nodes || st.car !== soll) {
+          const aus = () => {
+            if (!audioCtx || !audioCtx.createStereoPanner) return motorAusgang();
+            if (!st.pan) { st.pan = audioCtx.createStereoPanner(); st.pan.connect(motorAusgang()); }
+            st.pan.pan.value = ghostStimmePan(e.car);
+            return st.pan;
+          };
+          if (!startSampleEngineIn(st, soll, aus, true)) continue;
+        }
+        const load = Math.max(0, Math.min(1, e.engine.state.engineLoad || 0));
+        updateSampleEngineIn(st, motorDrehzahl(e.engine.state, st.car), load, false, e.engine, 1);
+        if (!st.kern) {
+          const faktor = (!npcKlangAlt ? 0.8 : 0.45) * GHOST_LEISE;
+          fremdKnallTick(st.knallMerk, e.engine.state, load, st.pan || audioCtx.destination, faktor);
+        }
+      }
+    };
+    schritt();
+    ghostStartHeulTimer = setInterval(schritt, 45);
+    return ghostStartHeulListe.length;
+  }
 
   // ---- Was die Knoten gerade tun, fuer den Pruefstand ------------------------------
   //
@@ -158943,6 +159233,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       ['setting-crash-damage', () => crashDetectionEnabled],
       ['setting-crash-stationary', () => crashStationarySafe],
       ['setting-offtrack', () => offtrackEffekt],
+      ['setting-start-heulen', () => startHeulenAn],
       ['setting-tyre-blankets', () => physEngine.config.tyreBlankets],
       ['setting-vibration', () => rumbleOn],
       ['sound-enable', () => soundEnabled],
@@ -189956,6 +190247,93 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       } catch (e) { f.push(id + ': ' + String(e && e.message || e)); }
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join(', ') };
+  });
+
+  // v2.0.45: Motorheulen beim Start fuer Spieler (Echt + Virtuell) und NPCs (virtuell + echte Ghosts)
+  stAdd('Motorheulen beim Start v2.0.45: Schalter, Spieler-Standgas (motorPWM=0), NPC-Gasstoesse & Ghost-Lebenszyklus', () => {
+    const f = [], mass = [];
+    const el = $('setting-start-heulen');
+    const merkHeul = startHeulenAn, merkEl = el ? el.checked : true;
+    const merkState = raceState, merkFlying = raceFlying, merkPhys = physicsEnabled;
+    const merkStrafe = $('race-fruehstart-strafe') ? $('race-fruehstart-strafe').value : 'pit';
+    const merkDrive = physEngine.state.driveMode, merkTy = throttleY;
+    const merkAmpel = VF.ampel, merkNpcs = VF.npcs;
+    let spRpm = 0;
+    try {
+      if (!el) f.push('#setting-start-heulen fehlt');
+      else {
+        if (!el.checked || !startHeulenAn) f.push('Vorgabe nicht aktiv');
+        if (!el.hasAttribute('data-preset-skip')) f.push('data-preset-skip fehlt');
+      }
+      // 1) NPC-Startplan: Gasstoesse bei Lichter 1-3 & Launch-Drehzahl bei Lichter 4-5
+      let maxBlip = 0, maxHold = 0;
+      for (let k = 0; k < 4; k++) {
+        const pl = startHeulPlanNeu(k);
+        for (let t = 0; t <= 3.2; t += 0.05) maxBlip = Math.max(maxBlip, startHeulNpcGas(pl, t, 2));
+        for (let t = 3.8; t <= 5.5; t += 0.1) maxHold = Math.max(maxHold, startHeulNpcGas(pl, t, 5));
+      }
+      if (maxBlip < 0.45) f.push('NPC-Gasstoss zu schwach (' + maxBlip.toFixed(2) + ')');
+      if (maxHold < 0.50) f.push('NPC-Launch-Drehzahl zu tief (' + maxHold.toFixed(2) + ')');
+      // 2) startHeulenAnwenden hebt RPM & Last bei speedKmh === 0
+      const probe = new CarreraPhysicsEngine();
+      for (let i = 0; i < 12; i++) startHeulenAnwenden(probe, 0.95, 0.045);
+      if (probe.state.speedKmh !== 0) f.push('speedKmh != 0 beim Heulen (' + probe.state.speedKmh + ')');
+      if (probe.state.rpmFrac < 0.70 || probe.state.engineLoad < 0.80) f.push('Drehzahl/Last nicht gestiegen (' + probe.state.rpmFrac.toFixed(2) + ')');
+      // 3) Spieler im Countdown: in Neutral (N) kein Fruehstart, motorPWM === 0, RPM steigt
+      physicsEnabled = true;
+      raceState = 'countdown'; raceFlying = false;
+      if ($('race-fruehstart-strafe')) $('race-fruehstart-strafe').value = 'pit';
+      fruehstartReset();
+      physEngine.state.driveMode = 'neutral';
+      startHeulenAus(physEngine);
+      throttleY = 0.85;
+      startHeulenAn = true;
+      for (let i = 0; i < 6; i++) { physLastTime = null; physicsStep(); }
+      spRpm = physEngine.state.rpmFrac || 0;
+      if (fruehstartGas(1)) f.push('Neutral-Heulen loeste Fruehstart aus');
+      if (physOutThrottle !== 0) f.push('motorPWM != 0 im Countdown (' + physOutThrottle + ')');
+      if (spRpm < 0.45) f.push('Spieler-RPM stieg im Stand nicht (' + spRpm.toFixed(2) + ')');
+      // Gegenprobe: im Gang loest Gas bei aktiver Strafe weiterhin Fruehstart aus
+      fruehstartReset();
+      physEngine.state.driveMode = 'forward';
+      physLastTime = null; physicsStep();
+      if (!fruehstartGas(1)) f.push('Gang-Gas bei aktiver Strafe nicht als Fruehstart erkannt');
+      if (physOutThrottle !== 0) f.push('motorPWM != 0 im Gang-Countdown (' + physOutThrottle + ')');
+      // 4) Virtuelle Ampel: NPCs heulen auf (und bleiben bei startHeulenAn=false im Leerlauf)
+      const dummyNpc = { kmh: 0, ax: 0, ay: 0, x: 0, y: 0, h: 0, startX: 0, startY: 0, startH: 0, startS: 0, motor: vfNpcMotor({ auto: 'gt3' }) };
+      VF.npcs = [dummyNpc];
+      const t0 = performance.now();
+      VF.ampel = { t0, aus: 6000, letzt: t0 };
+      let npcMaxRpm = 0;
+      for (let ms = 40; ms <= 4800; ms += 40) {
+        vfAmpelSchritt(t0 + ms);
+        npcMaxRpm = Math.max(npcMaxRpm, dummyNpc.motor.state.rpmFrac || 0);
+        if (dummyNpc.motor.state.speedKmh !== 0) { f.push('Virtueller NPC bewegte sich bei Rot'); break; }
+      }
+      if (npcMaxRpm < 0.40) f.push('Virtueller NPC heulte an der Ampel nicht auf (' + npcMaxRpm.toFixed(2) + ')');
+      startHeulenAn = false;
+      vfAmpelSchritt(t0 + 4900);
+      if ((dummyNpc.motor.state.rpmFrac || 0) > 0.01) f.push('Schalter Aus stoppt virtuelles NPC-Heulen nicht');
+      // 5) Echte Ghosts: Stop-Lebenszyklus wirft nie und raeumt sauber auf
+      try { ghostStartHeulenStoppen(); } catch (e) { f.push('ghostStartHeulenStoppen wirft: ' + e.message); }
+      mass.push('blip=' + maxBlip.toFixed(2) + ', hold=' + maxHold.toFixed(2) + ', spRpm=' + spRpm.toFixed(2) + ', npcRpm=' + npcMaxRpm.toFixed(2));
+    } finally {
+      startHeulenAn = merkHeul;
+      if (el) el.checked = merkEl;
+      physicsEnabled = merkPhys;
+      raceState = merkState; raceFlying = merkFlying;
+      if ($('race-fruehstart-strafe')) $('race-fruehstart-strafe').value = merkStrafe;
+      fruehstartReset();
+      physEngine.state.driveMode = merkDrive;
+      startHeulenAus(physEngine);
+      throttleY = merkTy;
+      VF.ampel = null;
+      try { vfAmpelSchritt(performance.now()); } catch (e) { /* egal */ }
+      VF.ampel = merkAmpel; VF.npcs = merkNpcs;
+      vfNpcStartHeulReset();
+      ghostStartHeulenStoppen();
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });
   // ============================== HOME ==============================
   // Der Schirm beim Laden, erreichbar ueber das Logo. Die Zahl der Einstellungen wird

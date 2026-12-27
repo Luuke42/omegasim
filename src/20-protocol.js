@@ -581,9 +581,13 @@
       // v1.0.25: im Modus "Aus" (RC) rechnet physicsStep() nur, wenn der Autopilot faehrt -
       // dann gilt dessen Ausgabe (physApTakt), sonst der rohe Stick.
       const physJetzt = physicsEnabled || physApTakt;
-      // v1.1.3: im RC-Modus nie begrenzt - unter Autopilot geht der rohe Stick hinaus, ausser der
-      // Autopilot lenkt selbst (Aufstellung, Scan: physApLenkt).
-      let steer = (physicsEnabled || physApLenkt) ? physOutSteer : steerX;
+      // v1.1.3 / v2.0.58: im RC-Modus nie begrenzt - unter Autopilot geht der rohe Stick hinaus, ausser der
+      // Autopilot lenkt selbst (Aufstellung, Scan: physApLenkt). Im Modus 'voll' (Selbstfahren ohne Lenken)
+      // wird der Roh-Stick auch ohne Physik auf 0 gesetzt; pitBoxMitlenkLenk greift NACH physOutSteer direkt
+      // auf Byte 7 (am Servoweg/LibreCorsa vorbei, genau wie pitRandByte bei NPCs!).
+      let steer = (physicsEnabled || physApLenkt) ? physOutSteer
+        : ((typeof fahrhilfeVollGilt === 'function' && fahrhilfeVollGilt()) ? 0 : steerX);
+      if (!physApLenkt && typeof pitBoxMitlenkLenk === 'function') steer = pitBoxMitlenkLenk(steer);
       // v0.10.5: der Rohmodus heisst jetzt RC und laeuft durch rcGas() (Auslaufen, Bremse,
       // Rueckwaerts nach zweitem Druck). Drift gibt es nicht mehr.
       let throttle = physJetzt ? physOutThrottle : rcGas(pitThrottleLock && throttleY > 0 ? 0 : throttleY);

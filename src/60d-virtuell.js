@@ -3474,7 +3474,7 @@
   // VF_SICHT.kmh angezeigten km/h, gedaempft), und auf dem Randstein ruckelt das Bild leicht senkrecht. Die Kamera selbst
   // bleibt unberuehrt: geaendert wird eine Kopie (feste Arrays, keine Allokation je Bild).
   const VF_SICHT_STORE = 'omegasim-vf-sicht-tempo';
-  const VF_SICHT = { plus: 9, kmh: 260, wackeln: 0.06 };   // v1.8.80: kmhPacejka (340) entfallen, Tacho wie GT3
+  const VF_SICHT = { plus: 4.5, kmh: 260, wackeln: 0.06 };   // v2.0.56: subtilerer Tempo-FOV-Effekt (vorher 9 Grad)
   function vfSichtTempoAn() { try { return localStorage.getItem(VF_SICHT_STORE) !== 'aus'; } catch (e) { return true; } }
   function vfKameraEffekt(k, dt) {
     const id = vfKameraId();
@@ -3483,8 +3483,8 @@
     // v1.8.12 GEMELDET: "Autos fuehlen sich auf dem Handy viel schneller an". In Pacejka (Tempofaktor 3,4) lag der Tacho
     // schon bei normaler Fahrt (~230) an der Sichtfeld-Grenze von 260, das Bild war ab dem Start voll geweitet.
     // v1.8.80: der Tacho zeigt in Pacejka das Modelltempo wie GT3, also gilt dieselbe Grenze (VF_SICHT.kmh).
-    const ziel = VF_SICHT.plus * Math.pow(Math.min(1, kmh / VF_SICHT.kmh), 1.3);
-    VF.fovPlus = (VF.fovPlus || 0) + (ziel - (VF.fovPlus || 0)) * Math.min(1, dt * 3);
+    const ziel = VF_SICHT.plus * Math.pow(Math.min(1, kmh / VF_SICHT.kmh), 1.45);
+    VF.fovPlus = (VF.fovPlus || 0) + (ziel - (VF.fovPlus || 0)) * Math.min(1, dt * 2.5);
     const E = VF.kEff || (VF.kEff = { auge: [0, 0, 0], ziel: [0, 0, 0] });
     let ruck = 0;
     if (VF.kerbJetzt && kmh > 5) ruck = (Math.random() - 0.5) * VF_SICHT.wackeln * Math.min(1, kmh / 150) * (id === 'haube' ? 0.6 : 1);
@@ -7241,7 +7241,7 @@
   const VF_SPLIT_FELDER = ['x', 'y', 'h', 'z', 'roll', 'rotor', 'heckRotor', 'quadPh', 'quadRpm', 'prop', 'flug', 'ruder', 'radHaupt', 'radHeck', 'flugSteuer', 'flugAnim',
     'hubLuft', 'hubLast', 'hubSpeed', 'flugTempo', 'hubWrack', 'idx', 'dyn', 'dp', 'dpKmh', 'lenkIst', 'lenkWinkel', 'physRest', 'teilschritte', 'raddreh', 'feder',
     'pitch', 'ax', 'ay', 'tyreTemp', 'handbremse', 'rueckGas', 'rueckLief', 'rueckHalt', 'abseits', 'abseitsSeit', 'kerbJetzt', 'kerbSeit', 'wandSeit',
-    'spurLetzt', 'driftHitze', 'rauchSoll', 'splits', 'kam', 'dreh', 'drehLos', 'stick', 'stickL', 'tasten', 'fahrer', 'fahrerZoom', 'tv', 'kEff', 'fovPlus',
+    'spurLetzt', 'driftHitze', 'rauchSoll', 'splits', 'kam', 'kamRel', 'dreh', 'drehLos', 'stick', 'stickL', 'tasten', 'fahrer', 'fahrerZoom', 'tv', 'kEff', 'fovPlus',
     'rp', 'rallyeBlick',   // v2.0.15: Rallye-Handling zu zweit: jeder hat seinen eigenen Fahrzustand (bisher teilten sich beide Autos einen)
     'lp', 'lcKamAx', 'lcKamAy', 'lcBlick'];   // v2.0.x: LibreCorsa GT3 genauso (60d5)
   // v1.7.140 GEMELDET: "Mit 2 USB-Gamepads geht es nicht, einmal war nur 1 Auto da". Zwei billige USB-Pads melden oft EIN
@@ -7325,10 +7325,10 @@
       Object.assign(S, { x: sx2, y: sy2, h: VF.h, z: z2, roll: 0, pitch: 0, rotor: 0, heckRotor: 0, quadPh: null, quadRpm: null, prop: 0,
         flug: flug2, ruder: { h: 0, s: 0, q: 0 }, radHaupt: 0, radHeck: 0, flugSteuer: 0, flugAnim: vfFlugAnimNeu(),
         hubLuft: false, hubLast: 0, hubSpeed: 0, flugTempo: 0, hubWrack: null, idx: i2, dyn: { vy: 0, r: 0 }, dp: null,
-        lenkIst: 0, physRest: 0, raddreh: 0, feder: null, ax: 0, ay: 0, abseits: false, kam: null, splits: [], stick: null, stickL: null, tasten: {}, spurLetzt: null, driftHitze: 0 });
+        lenkIst: 0, physRest: 0, raddreh: 0, feder: null, ax: 0, ay: 0, abseits: false, kam: null, kamRel: null, splits: [], stick: null, stickL: null, tasten: {}, spurLetzt: null, driftHitze: 0 });
     } else {
       Object.assign(S, { x: p.x + n.x * quer, y: p.y + n.y * quer, h: p.heading, idx: i2, dyn: { vy: 0, r: 0 }, dp: null, lenkIst: 0, physRest: 0,
-        raddreh: 0, feder: null, pitch: 0, ax: 0, ay: 0, abseits: false, kam: null, splits: [], stick: null, stickL: null, tasten: {}, spurLetzt: null, driftHitze: 0 });
+        raddreh: 0, feder: null, pitch: 0, ax: 0, ay: 0, abseits: false, kam: null, kamRel: null, splits: [], stick: null, stickL: null, tasten: {}, spurLetzt: null, driftHitze: 0 });
     }
     VF.p2 = { s: S, idxVor: undefined, rundeAb: 0, letzte: null, beste: null, runden: 0, zweiVorher: typeof zweiSpieler !== 'undefined' ? zweiSpieler : false,
       kontaktAt: 0, getauscht: false, augeJetzt: null };
@@ -14493,7 +14493,15 @@
       const rK = VF.h * Math.PI / 180 + VF.lcBlick;
       fxK = Math.sin(rK); fzK = -Math.cos(rK);
     }
-    let kv = { auge: [VF.x - fxK * hinten, hoehe + hubH, VF.y - fzK * hinten], ziel: [VF.x + fxK * vor, zh + hubH, VF.y + fzK * vor] };
+    // v2.0.56: Relativer Nachlauf (VF.kamRel) statt unbegrenztem Welt-Positions-Nachlauf (v * tau):
+    // Kurvendrehung bleibt weich (tau), aber bei hohem Tempo faellt die Verfolgerkamera nicht mehr weit zurueck,
+    // sondern zieht nur subtil und begrenzt mit dem Tempo nach hinten (+6..10 % bei 260 km/h).
+    const kmhKam = (typeof vfAnzeigeKmh === 'function' && physEngine && physEngine.state)
+      ? vfAnzeigeKmh(Math.max(0, physEngine.state.speedKmh || 0)) : 0;
+    const vAnteil = (!VF.hubschrauber && VF.sichtAn)
+      ? Math.pow(Math.min(1, Math.max(0, kmhKam) / VF_SICHT.kmh), 1.4) : 0;
+    const hintenEff = hinten * (1 + vAnteil * (naeher ? 0.06 : (nah ? 0.08 : 0.10)));
+    let kv = { auge: [VF.x - fxK * hintenEff, hoehe + hubH, VF.y - fzK * hintenEff], ziel: [VF.x + fxK * vor, zh + hubH, VF.y + fzK * vor] };
     if (vfSitzMoeglich(id)) kv = vfSitzAnwenden(kv, vfSitzWerte(id), fxK, fzK, id);
     const k = vfDrehAnwenden(kv, art, D, VF.x, zh + hubH, VF.y);
     // Seitennah: zur Seite oder nach vorn geschwenkt bis zu 25 % naeher am Auto (gnen54, 42ab1c6).
@@ -14514,9 +14522,10 @@
         k.auge = [k.auge[0], k.auge[1] + (zielY - k.auge[1]) * w, k.auge[2]];
       }
     }
-    const soll = k.auge;
+    const sollRel = [k.auge[0] - VF.x, k.auge[1] - hubH, k.auge[2] - VF.y];
     const a = 1 - Math.exp(-Math.max(0, dt) / tau);
-    VF.kam = VF.kam ? VF.kam.map((q, i) => q + (soll[i] - q) * a) : soll;
+    VF.kamRel = (VF.kam && VF.kamRel) ? VF.kamRel.map((q, i) => q + (sollRel[i] - q) * a) : sollRel;
+    VF.kam = [VF.x + VF.kamRel[0], hubH + VF.kamRel[1], VF.y + VF.kamRel[2]];
     return { auge: VF.kam, ziel: k.ziel, fov: naeher ? 62 : (nah ? 58 : 54), nah: naeher ? 0.3 : 0.5 };
   }
   // v1.5.84 BESTELLT: "Ghostcar sollte wie das ausgewählte Auto aussehen". Dasselbe Modell mit derselben Lackfarbe,

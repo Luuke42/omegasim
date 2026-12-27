@@ -6711,7 +6711,10 @@
       window.OMEGA_BRUECKE.prioNachVerbindenSelbst = funkPrioNachVerbindenSelbst;
       // 1. Training ohne Ampel: der Aufruf steht VOR dem Training-Ruecksprung, Losfahren ruft ihn auch.
       const q = String(startRaceCountdown);
-      const iPrio = q.indexOf('funkPrioritaetVorStart()'), iTraining = q.indexOf("raceMode === 'practice' && !gruenBei");
+      const iPrio = q.indexOf('funkPrioritaetVorStart()');
+      const iTraining = q.indexOf("raceMode === 'practice' && !gruenBei") >= 0
+        ? q.indexOf("raceMode === 'practice' && !gruenBei")
+        : q.indexOf("nachstieg || raceMode === 'practice'");
       if (iPrio < 0 || iTraining < 0 || iPrio > iTraining) f.push('Training ohne Ampel setzt keine Prioritaet');
       if (String(garageGhostsStarten).indexOf('funkPrioritaetVorStart()') < 0) f.push('Losfahren setzt keine Prioritaet');
       if (String(setCarRole).indexOf('funkPrioRolleGeaendert()') < 0) f.push('Rollenwechsel setzt keine Prioritaet');
@@ -53460,8 +53463,8 @@
       if (pitTriggerWirksam() !== 'anywhere') f.push('virtuell durch Boxengasse blockiert');
       VF.aktiv = false;
 
-      // 3. Strikte Ortsbindung: ausserhalb (0x02) und ohne Rechtslenkung ab Bahnteilbeginn klappt kein Pitstop,
-      //    erst mit Rechtslenkung ab Bahnteilbeginn (v2.0.51) in 0x0e/0x0f startet der Service.
+      // 3. Strikte Ortsbindung (v2.0.58): ausserhalb (0x02) und auf der Einfahrt/Hauptspur (0x0e) klappt kein Pitstop,
+      //    erst in der echten Boxenbucht (0x0f) startet der Service zuverlaessig (auch ohne fragiles Rechtslenk-Flag).
       let uhr = merk.now.call(Date);
       Date.now = () => uhr;
       dashBoxZuruecksetzen(); setPitState('off'); pitRearmBlockedUntil = 0;
@@ -53472,18 +53475,17 @@
       dashBoxCodePruefen(0x02, 10); dashBoxCodePruefen(0x02, 10);
       pitLaneTick();
       if (pitState !== 'limited') f.push('Service startete ausserhalb der Boxengasse auf 0x02 (' + pitState + ')');
-      // Ohne Rechtslenkung (z. B. links auf 0x0f angehalten) bleibt der Service gesperrt
-      dashBoxCodePruefen(0x0f, 11); dashBoxCodePruefen(0x0f, 11);
-      pitLaneTick();
-      if (pitState !== 'limited') f.push('Service startete auf 0x0f ohne Rechtslenkung (' + pitState + ')');
-      // Mit Rechtslenkung ab Bahnteilbeginn klappt der Service
-      dashBoxCodePruefen(0x02, 12); dashBoxCodePruefen(0x02, 12);
+      // Auf 0x0e (Hauptspur/Einfahrt) bleibt der Service selbst mit Rechtslenkung gesperrt
       steerX = 0.7;
-      dashBoxCodePruefen(0x0f, 13); dashBoxCodePruefen(0x0f, 13);
-      steerX = 0;
+      dashBoxCodePruefen(0x0e, 11); dashBoxCodePruefen(0x0e, 11);
       pitLaneTick();
-      if (pitState !== 'servicing') f.push('Service startete in Boxengasse 0x0f mit Rechtslenkung nicht (' + pitState + ')');
-      mass.push('Ortsbindung + Rechtslenkung ok');
+      if (pitState !== 'limited') f.push('Service startete faelschlich auf 0x0e Hauptspur (' + pitState + ')');
+      // In der echten Boxenbucht 0x0f klappt der Service sofort zuverlaessig (auch mit Lenkrad gerade)
+      steerX = 0;
+      dashBoxCodePruefen(0x0f, 13); dashBoxCodePruefen(0x0f, 13);
+      pitLaneTick();
+      if (pitState !== 'servicing') f.push('Service startete in Boxenbucht 0x0f nicht (' + pitState + ')');
+      mass.push('Ortsbindung strikt 0x0f ok');
 
       // 4. v2.0.47: Kein automatischer Pit Limiter beim Befahren der Boxengasse (weder normal noch Mitlenken).
       //    Durchfahrt 0x0e->0x0f->0x02 aktiviert weder limited noch Ausfahrrampe; erst echter Firmware-Halt im
@@ -54240,39 +54242,38 @@
       await writeToCar(c0, 0, 1.0, LIGHT_HEAD, mbGerade);
       if (gesendet.length !== n1) f.push('unveraenderter Vollgas-Takt nicht gedrosselt');
 
-      // 2) Scharfes Abbremsen (1.0 -> 0.84) nach nur 45 ms -> muss SOFORT durch (nicht 195 ms warten!)
+      // 2) v2.0.58: Exakter v1.9.91-BLE-Budget-Schutz: normale Brems-/Vorausblick-Aenderungen werden bei 6 NPCs
+      //    unter npcSendeAbstand() gedrosselt (kein BLE-Adapter-Flood bei 2 Spielern + NPCs); NUR echter Halt
+      //    (throttle === 0) geht sofort an npcSendeAbstand() vorbei!
       uhr += 45;
-      await writeToCar(c0, 0, 0.84, LIGHT_HEAD, mbGerade);
-      if (gesendet.length !== n1 + 1) f.push('scharfes Abbremsen (1.0->0.84) gedrosselt');
+      await writeToCar(c0, 0, 0.84, LIGHT_HEAD | LIGHT_BRAKE, mbHaar);
+      if (gesendet.length !== n1) f.push('laufender NPC umging npcSendeAbstand bei 6 NPCs (BLE-Flood!)');
 
-      // 3) Bremslicht-Flanke (kleiner Gasschritt 0.84 -> 0.82, aber LIGHT_BRAKE neu an) -> sofort durch
+      // 3) Echter Halt (throttle === 0 nach > 0) geht wie in v1.9.91 sofort durch
       uhr += 45;
-      await writeToCar(c0, 0, 0.82, LIGHT_HEAD | LIGHT_BRAKE, mbGerade);
-      if (gesendet.length !== n1 + 2) f.push('Bremslicht-Flanke gedrosselt');
+      await writeToCar(c0, 0, 0, LIGHT_HEAD | LIGHT_BRAKE, mbGerade);
+      if (gesendet.length !== n1 + 1) f.push('Halt (throttle===0) wurde gedrosselt');
 
-      // 4) Neuer Haarnadel-Vorausblick (Byte 18 -> 0x06) bei sonst identischem Gas/Lenkung/Licht -> sofort durch
-      uhr += 45;
-      await writeToCar(c0, 0, 0.82, LIGHT_HEAD | LIGHT_BRAKE, mbHaar);
-      if (gesendet.length !== n1 + 3 || gesendet[gesendet.length - 1].b[18] !== TILE_TYPE.HAIRPIN) {
-        f.push('Haarnadel-Vorausblick (Byte 18) gedrosselt');
+      // 4) Nach Ablauf von npcSendeAbstand() geht ein geaenderter Befehl regulaer durch
+      uhr += ab + 10;
+      await writeToCar(c0, 0, 0.65, LIGHT_HEAD | LIGHT_BRAKE, mbHaar);
+      if (gesendet.length !== n1 + 2 || gesendet[gesendet.length - 1].b[18] !== TILE_TYPE.HAIRPIN) {
+        f.push('Befehl nach npcSendeAbstand nicht gesendet');
       }
 
-      // 5) WinRT writeInFlight aktiv (langsamer Vollgas-Write unterwegs):
-      //    unveraendertes Paket wird verworfen, scharfes Bremsen wird in den funkSchreiben-Warteplatz durchgereicht
+      // 5) writeInFlight aktiv: laufende NPCs (ohne randHalt/finish) werden NIEMALS in funkSchreiben durchgereicht
+      //    (exaktes v1.9.91-Verhalten gegen Ruecken-an-Ruecken-Warteschlangen aus v1.2.66)
       const cSlow = mk('NSlow', true);
       garage.push(cSlow);
       const pSlow = writeToCar(cSlow, 0, 1.0, LIGHT_HEAD, mbGerade);
       const vorSlow = gesendet.length;
       uhr += 45;
-      await writeToCar(cSlow, 0, 1.0, LIGHT_HEAD, mbGerade);   // unveraendert -> verwerfen
-      if (cSlow.funkDurchgereicht) f.push('unveraendertes Paket waehrend writeInFlight durchgereicht');
-      uhr += 45;
-      await writeToCar(cSlow, 0, 0.65, LIGHT_HEAD | LIGHT_BRAKE, mbHaar); // dringend -> durchreichen!
-      if (cSlow.funkDurchgereicht !== 1) f.push('Bremsung waehrend writeInFlight nicht durchgereicht');
+      await writeToCar(cSlow, 0, 0.65, LIGHT_HEAD | LIGHT_BRAKE, mbHaar);
+      if (cSlow.funkDurchgereicht) f.push('laufender NPC umging writeInFlight (Ruecken-an-Ruecken-Gefahr!)');
       if (inFlightLoese) inFlightLoese();
       await pSlow;
-      if (gesendet.length !== vorSlow + 1 || gesendet[gesendet.length - 1].b[18] !== TILE_TYPE.HAIRPIN) {
-        f.push('durchgereichte Bremsung nach writeInFlight-Ende nicht abgesetzt');
+      if (gesendet.length !== vorSlow) {
+        f.push('verworfenes writeInFlight-Paket wurde doch noch abgesetzt');
       }
 
       // 6) Browser-Haarnadelrampe fuer echte Autos (k=3: 0.57 statt 0.65; Sim bleibt 0.65)
@@ -54412,33 +54413,35 @@
       pitLaneTick();
       if (pitState !== 'limited' || dashBoxRechtsGelenkt) f.push('Spaetes Rechtslenken im Stand links gab Pitstop frei');
 
-      // --- 2. Spieler Mitlenken: Links ohne Rechtslenkung angehalten -> KEIN Auto-Pitstop ---
+      // --- 2. Spieler Mitlenken: Auf 0x0E (Hauptspur) KEIN Auto-Pitstop; auf 0x0F (Bucht) nach PIT_BOX_STAND_MS -> servicing ---
       dashBoxCodePruefen(0x02, 12); dashBoxCodePruefen(0x02, 12);
       setPitState('off'); fahrhilfeModus = 'quer'; steerX = -0.5;
       physEngine.state.speedKmh = 2.0; throttleY = 0.5;
       dashBoxCodePruefen(0x0e, 13); dashBoxCodePruefen(0x0e, 13);
-      uhr += 400;
-      dashBoxCodePruefen(0x0f, 14); dashBoxCodePruefen(0x0f, 14);
-      uhr += PIT_BOX_EIN_STAND_MS + 200;
+      uhr += PIT_BOX_STAND_MS + 400;
       pitLaneTick();
-      if (pitState !== 'off') f.push('Mitlenken loeste links ohne Rechtslenkung Auto-Pitstop aus (' + pitState + ')');
+      if (pitState !== 'off') f.push('Mitlenken loeste auf 0x0E Hauptspur Auto-Pitstop aus (' + pitState + ')');
+      dashBoxCodePruefen(0x0f, 14); dashBoxCodePruefen(0x0f, 14);
+      uhr += PIT_BOX_STAND_MS + 50;
+      pitLaneTick();
+      if (pitState !== 'servicing') f.push('Mitlenken loeste in 0x0F-Bucht keinen Auto-Pitstop aus (' + pitState + ')');
 
-      // --- 3. Spieler: Ab Bahnteilbeginn rechts gelenkt, dann in Bucht links gegengelenkt -> ERLAUBT ---
+      // --- 3. Spieler: In 0x0F-Bucht klappt Pitstop zuverlaessig (auch mit Gegenlenken/gerade) ---
       dashBoxCodePruefen(0x02, 15); dashBoxCodePruefen(0x02, 15);
       fahrhilfeModus = 'aus'; setPitState('off'); requestPitStop();
       steerX = 0.75; physEngine.state.speedKmh = 2.0; throttleY = 0.4;
-      dashBoxCodePruefen(0x0e, 16); // 1. Rohpaket mit Rechtslenkung
-      steerX = -0.35;               // danach Gegenlenken zum Geradestellen in der Bucht
-      dashBoxCodePruefen(0x0e, 16); // 2. Paket bestaetigt Eintritt
+      dashBoxCodePruefen(0x0e, 16);
+      steerX = -0.35;
+      dashBoxCodePruefen(0x0e, 16);
       uhr += 350;
       dashBoxCodePruefen(0x0f, 17); dashBoxCodePruefen(0x0f, 17);
       steerX = 0; physEngine.state.speedKmh = 0; throttleY = 0;
       pitLaneTick();
-      if (pitState !== 'servicing') f.push('Rechtslenkung ab Bahnteilbeginn + Gegenlenken abgelehnt (' + pitState + ')');
+      if (pitState !== 'servicing') f.push('Service in 0x0F-Bucht abgelehnt (' + pitState + ')');
       setPitState('off'); dashBoxZuruecksetzen();
-      mass.push('Spieler Rechtslenk-Tor ok');
+      mass.push('Spieler 0x0F-Bindung ok');
 
-      // --- 4. NPC: Auf 0x0E (normale Breite) NIEMALS anhalten, stetiger Vortrieb -> erst auf 0x0F nach 650 ms in stand ---
+      // --- 4. NPC: Auf 0x0E (normale Breite) NIEMALS anhalten, stetiger Vortrieb -> auf 0x0F SOFORT (0 ms) in stand ---
       const npc = { device: { id: 'b51-1' }, role: 'ghost', sim: false, tileCode: 0x02, tileCount: 20, testSenke: [],
                     ghost: { running: true, tileIndex: 1, pit: { phase: 'anfahrt', platz: 0, laenge: 4500, at: uhr, grund: 'sprit' } } };
       garage.length = 0; garage.push(npc);
@@ -54458,13 +54461,11 @@
       if (!npc.ghost.pit || npc.ghost.pit.phase !== 'box_einfahrt') {
         f.push('Echter NPC hielt nach 2 s auf 0x0E (normale Breite) an: ' + (npc.ghost.pit && npc.ghost.pit.phase));
       }
-      // Auf 0x0F (Bucht): bei 250 ms noch weiter hineinrollen, nach PIT_BOX_BAY_SETTLE_MS (650 ms) exakt stand
+      // Auf 0x0F (Bucht, v2.0.58): sofort 0-ms-Stopp (pitZiel=0, phase='stand'), kein 650-ms-Weiterfahren gegen Firmware-Halt!
       npc.tileCode = CODE_BOX_BUCHT; npc.tileCount = 22;
-      uhr += 100; pitTick(npc);
-      uhr += 250; pitTick(npc);
-      if (npc.ghost.pit.phase !== 'box_einfahrt') f.push('NPC stoppte auf 0x0F schon nach 250 ms zu frueh');
-      uhr += PIT_BOX_BAY_SETTLE_MS; pitTick(npc);
-      if (npc.ghost.pit.phase !== 'stand') f.push('NPC ging auf 0x0F nach 650 ms nicht in stand (' + npc.ghost.pit.phase + ')');
+      if (pitZiel(npc) !== 0) f.push('pitZiel auf 0x0F nicht sofort 0 (' + pitZiel(npc) + ')');
+      uhr += 45; pitTick(npc);
+      if (npc.ghost.pit.phase !== 'stand') f.push('NPC ging auf 0x0F nicht sofort in stand (' + npc.ghost.pit.phase + ')');
       const standStart = npc.ghost.pit.at;
       uhr = standStart + 4500; pitTick(npc);
       if (npc.ghost.pit.phase !== 'raus' || pitQuer(npc) !== 0) {
@@ -54486,10 +54487,10 @@
         f.push('NPC nach 0x0E->0x02 ohne 0x0F blieb in box_einfahrt haengen');
       }
 
-      // --- 6. writeToCar priorisiert box_einfahrt-Rechtslenkung auch bei 6 NPCs ---
+      // --- 6. writeToCar (v1.9.91): Halt (throttle===0) auf 0x0F geht auch bei 6 NPCs sofort durch ---
       const ges = [];
       const mk = (id) => ({
-        role: 'ghost', alias: id, sim: false, device: { id }, tileCode: CODE_BOX_EIN,
+        role: 'ghost', alias: id, sim: false, device: { id }, tileCode: CODE_BOX_BUCHT,
         ghost: { running: true, pit: null },
         rx: { properties: { writeWithoutResponse: true }, writeValueWithoutResponse(p) { ges.push({ id, b: Array.from(p) }); return Promise.resolve(); } }
       });
@@ -54497,14 +54498,13 @@
       garage.length = 0; g6.forEach((c) => garage.push(c));
       npcZahlCache.at = 0;
       const mb = { 10: AUTO_MODE.b10, 15: AUTO_MODE.b15, 16: 0x02, 17: 0x02, 18: 0x02 };
-      await writeToCar(g6[0], 0, 0.5, RAIL_MODE.b14bit | LIGHT_HEAD, mb);
-      g6[0].ghost.pit = { ort: 'boxengasse', phase: 'box_einfahrt', platz: 0 };
-      puhr += 45; // deutlich unter npcSendeAbstand (~195 ms)
       await writeToCar(g6[0], 1.0, 0.48, RAIL_MODE.b14bit | LIGHT_HEAD, mb);
-      if (ges.length !== 2 || ges[1].b[7] !== 127) {
-        f.push('box_einfahrt Rechtslenkung bei 6 NPCs verzoegert/geschluckt (n=' + ges.length + ')');
+      puhr += 45;
+      await writeToCar(g6[0], 0, 0, RAIL_MODE.b14bit | LIGHT_HEAD | LIGHT_BRAKE, mb);
+      if (ges.length !== 2 || ges[1].b[6] !== 0xdf) {
+        f.push('0x0F-Halt (throttle=0) bei 6 NPCs verzoegert/geschluckt (n=' + ges.length + ')');
       }
-      mass.push('NPC 0x0E-Vortrieb 0,48 -> 0x0F-Halt 650 ms, Abbruch ohne 0x0F, 6-NPC-Prioritaet ok');
+      mass.push('NPC 0x0E-Vortrieb 0,48 -> 0x0F-Soforthalt, Abbruch ohne 0x0F, v1.9.91-Halt ok');
     } finally {
       Date.now = merk.now;
       performance.now = merk.pnow;
@@ -54867,12 +54867,12 @@
       trackBoxLiveMelden(2, tOhneB);
       if (!trackHatBoxengasse(tOhneB)) f.push('trackHatBoxengasse erkennt gemeldete 0x0E/0x0F-Box nicht');
       if (pitKachel({ tileIndex: 0 }) !== 2) f.push('pitKachel nutzt live gemeldete Box nicht: ' + pitKachel({ tileIndex: 0 }));
-      // 4c. BLE-Prioritaet: writeToCar blockiert dringendNpc-Durchlass bei Spieler 2 + NPC sowie Android-APK
+      // 4c. BLE-Prioritaet (v2.0.58): writeToCar ist komplett frei von heuristischen NPC-Bypass-Flags (exakt v1.9.91)
       const wSrc = typeof writeToCar === 'function' ? String(writeToCar) : '';
-      if (wSrc.indexOf('zusatzAktiv().length > 0') < 0 || wSrc.indexOf('OMEGA_APP.nativ') < 0) {
-        f.push('writeToCar schuetzt Spieler 2 / Android-APK nicht vor dringendNpc-Durchlass');
+      if (/dringendNpc|scharfRunter|haarnadelBlick|boxEinfahrtDringend|modusGleich/.test(wSrc)) {
+        f.push('writeToCar enthaelt noch riskante NPC-BLE-Prioritaets-Bypasses');
       }
-      return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Kein Startgeraden-Fallback, Live-0x0E/0x0F erkannt (Kachel 2), BLE-Prioritaet P2+NPC & Android geschuetzt' };
+      return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Kein Startgeraden-Fallback, Live-0x0E/0x0F erkannt (Kachel 2), BLE-Prioritaet sauber wie v1.9.91' };
     } finally {
       trackBoxLiveZuruecksetzen();
       currentTrackTiles = merkTiles;
@@ -55094,4 +55094,176 @@
       if (!pv || pv.size < 4000 || pv.size > 40960) f.push('vorschau.webp Groesse ' + (pv ? pv.size : 0));
     } catch (e) { f.push(String(e && e.message || e)); }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join(', ') };
+  });
+
+  // v2.0.58 (1): BLE-Prioritaet exakt v1.9.91 & NPC-Kurvenschutz (kein >1,00x Griff/Tempo-Overdrive, kein Links-Zwang in Kurve vor Box)
+  stAdd('v2.0.58: BLE-Prioritaet exakt v1.9.91 & NPC-Kurvenschutz (max 1,00x Griff/Tempo, kein Links-Zwang in Kurve vor Box)', async () => {
+    const f = [], mass = [];
+    const m = stNpcVbMerk();
+    const merk = {
+      tiles: currentTrackTiles, garage: garage.slice(), tm: trackMode, vf: VF.aktiv,
+      strat: $('npc-strategie') ? $('npc-strategie').value : null,
+      pitAn: ghostCfg.pitAn, pitBox: ghostCfg.pitBoxengasse, wx: weather,
+      pnow: performance.now.bind(performance),
+    };
+    try {
+      // 1) writeToCar enthaelt keinerlei heuristische NPC-Prioritaets-Bypasses (exakt v1.9.91)
+      const wSrc = String(writeToCar);
+      for (const verboten of ['dringend', 'dringendNpc', 'scharfRunter', 'bremsEin', 'haarnadelBlick', 'boxEinfahrtDringend', 'modusGleich']) {
+        if (wSrc.indexOf(verboten) >= 0) f.push('writeToCar enthaelt ' + verboten);
+      }
+
+      // 2) Alle NPC-Strategien & Reifenmischungen strikt <= 1,00x Griff & <= 1,00x Tempo (kein +11,2%-Kurven-Overdrive!)
+      for (const [k, s] of Object.entries(NPC_STRATEGIEN)) {
+        if (s.tempoFaktor > 1.0001) f.push('Strategie ' + k + ' tempoFaktor=' + s.tempoFaktor + ' > 1.00');
+      }
+      weather = 'dry';
+      raceMode = 'laps'; raceState = 'racing';
+      ghostCfg.pitAn = true; ghostCfg.pitBoxengasse = true;
+      if ($('npc-strategie')) $('npc-strategie').value = 'gemischt';
+      const g4 = [stNpcVbAuto('C0'), stNpcVbAuto('C1'), stNpcVbAuto('C2'), stNpcVbAuto('C3')];
+      garage.length = 0; g4.forEach((c) => garage.push(c));
+      npcVerbrauchRennstart();
+      for (const c of g4) {
+        const tf = ghostReifenTempo(c);
+        ghostOberflaecheSetzen(c);
+        const gs = c.ghost.engine.config.gripScale;
+        const vt = npcVerbrauchTempo(c, 1.0, true, 0.045);
+        if (tf > 1.0001) f.push(c.ghost.npcStrategie + '/' + c.ghost.npcMischung + ' ghostReifenTempo=' + tf.toFixed(3) + ' > 1');
+        if (gs > 1.0001) f.push(c.ghost.npcStrategie + '/' + c.ghost.npcMischung + ' gripScale=' + gs.toFixed(3) + ' > 1');
+        if (vt > 1.0001) f.push(c.ghost.npcStrategie + '/' + c.ghost.npcMischung + ' npcVerbrauchTempo=' + vt.toFixed(3) + ' > 1');
+      }
+      const tW = ghostReifenTempo(g4[1]), tM = ghostReifenTempo(g4[0]), tH = ghostReifenTempo(g4[2]);
+      if (!(tW <= 1.0001 && tW > tM && tM > tH)) {
+        f.push('Reifen-Reihenfolge/Deckel falsch: W=' + tW.toFixed(3) + ' M=' + tM.toFixed(3) + ' H=' + tH.toFixed(3));
+      }
+
+      // 3) pitBoxengasseMeiden zwingt in einer Rechtskurve direkt vor der Boxengasse NICHT nach links!
+      trackMode = 'on'; VF.aktiv = false;
+      const tKurveVorBox = [
+        { type: TILE_TYPE.START },
+        { type: TILE_TYPE.CURVE_RIGHT }, // Index 1: Rechtskurve direkt vor Boxengasse!
+        { type: TILE_TYPE.PIT },         // Index 2: Boxengasse
+        { type: TILE_TYPE.STRAIGHT },
+      ];
+      currentTrackTiles = tKurveVorBox;
+      const npcK = stNpcVbAuto('K1');
+      npcK.ghost.tileIndex = 1; // Rechtskurve vor Box
+      if (pitBoxengasseMeiden(npcK)) f.push('pitBoxengasseMeiden lenkt in Rechtskurve vor Box nach links!');
+      npcK.ghost.tileIndex = 2; // Auf der Boxengasse selbst -> ja
+      if (!pitBoxengasseMeiden(npcK)) f.push('pitBoxengasseMeiden auf Boxengasse selbst aus');
+      mass.push('v1.9.91 BLE sauber, W/M/H=' + [tW, tM, tH].map((x) => x.toFixed(2)).join('/') + ' <=1.00, Kurve vor Box frei');
+    } finally {
+      performance.now = merk.pnow;
+      currentTrackTiles = merk.tiles;
+      garage.length = 0; merk.garage.forEach((c) => garage.push(c));
+      trackMode = merk.tm; VF.aktiv = merk.vf; weather = merk.wx;
+      ghostCfg.pitAn = merk.pitAn; ghostCfg.pitBoxengasse = merk.pitBox;
+      if ($('npc-strategie') && merk.strat !== null) $('npc-strategie').value = merk.strat;
+      stNpcVbZurueck(m);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  // v2.0.58 (2): Carrera Hybrid Boxengasse Komplett-Check (NPC 0ms-Halt auf 0x0F + Bahnmitte-Schutz + Ausfahrt <= 0,34;
+  // Spieler strikt 0x0F + stale-Code-Schutz + Selbstfahren ohne Lenken 'voll' inkl. RC)
+  stAdd('v2.0.58: Boxengasse (NPC 0-ms-Halt 0x0F, kein Bahnmitte-Stand, Ausfahrt <=0,34; Spieler 0x0F & Selbstfahren ohne Lenken)', () => {
+    const f = [], mass = [];
+    const merk = {
+      tiles: currentTrackTiles, garage: garage.slice(), player: playerCar,
+      trig: pitTrigger, an: pitLaneEnabled, modus: pitModus, tm: trackMode, vf: VF.aktiv,
+      fh: fahrhilfeModus, physAn: physicsEnabled, kmh: physEngine.state.speedKmh,
+      thr: throttleY, sx: steerX, rearm: pitRearmBlockedUntil,
+      pitAn: ghostCfg.pitAn, pitBox: ghostCfg.pitBoxengasse,
+      ort: $('ghost-pit-ort') ? $('ghost-pit-ort').value : null,
+      now: Date.now,
+    };
+    try {
+      let uhr = merk.now.call(Date);
+      Date.now = () => uhr;
+      const mitBox = codeToTrack('SGR2G2R2').tiles;
+      mitBox.splice(3, 0, { type: TILE_TYPE.PIT }); // Index 3 = PIT
+      currentTrackTiles = mitBox;
+      trackMode = 'on'; VF.aktiv = false; pitTrigger = 'boxengasse'; pitLaneEnabled = true; pitModus = 'standard';
+      ghostCfg.pitAn = true; ghostCfg.pitBoxengasse = true;
+      if ($('ghost-pit-ort')) $('ghost-pit-ort').value = 'boxengasse';
+
+      // 1) NPC: 0 ms Halt auf 0x0F + Bahnmitte-Schutz (verlaesst echtes Auto 0x0F waehrend stand auf 0x02 -> Abbruch!)
+      if (PIT_BOX_BAY_SETTLE_MS !== 0) f.push('PIT_BOX_BAY_SETTLE_MS=' + PIT_BOX_BAY_SETTLE_MS + ' != 0');
+      const npc = stNpcVbAuto('N58');
+      npc.sim = false; npc.tileCode = CODE_BOX_EIN; npc.tileCount = 10; npc.ghost.tileIndex = 3;
+      npc.ghost.pit = { phase: 'box_einfahrt', ort: 'boxengasse', platz: 0, laenge: 5000, at: uhr, boxGesehen: true, grund: 'sprit' };
+      garage.length = 0; garage.push(npc);
+      pitPlatzBelegen(npc, 0);
+      npc.tileCode = CODE_BOX_BUCHT; npc.tileCount = 11;
+      if (pitZiel(npc) !== 0) f.push('NPC pitZiel auf 0x0F != 0');
+      pitTick(npc);
+      if (npc.ghost.pit.phase !== 'stand') f.push('NPC auf 0x0F nicht sofort im stand (' + npc.ghost.pit.phase + ')');
+      // Falls echtes Auto waehrend stand auf Hauptspur 0x02 rutscht -> nach >= 250 ms sofort abbrechen (kein Bahnmitte-Stopp!)
+      npc.tileCode = 0x02; npc.tileCount = 12;
+      uhr += 100; pitTick(npc);
+      if (!npc.ghost.pit || npc.ghost.pit.phase !== 'stand') f.push('100ms-Entprellung auf 0x02 zu kurz');
+      uhr += PIT_BOX_STAND_VERLASSEN_MS + 20; pitTick(npc);
+      if (npc.ghost.pit && npc.ghost.pit.phase === 'stand') f.push('NPC hielt auf Hauptspur 0x02 mitten auf der Bahn an!');
+      if (!(npc.ghost.boxExitBis > uhr)) f.push('Gedampfte Ausfahrrampe nach Bahnmitte-Abbruch fehlt');
+      pitPlatzRaeumen(npc);
+
+      // 2) Spieler: Wechselnde Nicht-Box-Codes (0x02 -> 0x04) loeschen dashInBox sofort (kein Pitten anderswo!)
+      dashBoxZuruecksetzen(); setPitState('off'); pitRearmBlockedUntil = 0;
+      dashBoxCodePruefen(0x0f, 20); dashBoxCodePruefen(0x0f, 20);
+      if (!dashInBox || !dashInBoxBucht()) f.push('0x0F nicht als Boxenbucht erkannt');
+      dashBoxCodePruefen(0x02, 21); // Gerade
+      dashBoxCodePruefen(0x04, 22); // direkt danach Rechtskurve (wechselnder Code!)
+      if (dashInBox) f.push('stale dashInBox nach 0x02->0x04 nicht geloescht!');
+
+      // 3) Spieler: Stationaeres 0x00 (Sensor dunkel im Stand) bricht laufenden Service auf 0x0F NICHT ab
+      dashBoxZuruecksetzen(); setPitState('off');
+      fahrhilfeModus = 'aus'; physEngine.state.speedKmh = 0; throttleY = 0;
+      requestPitStop();
+      dashBoxCodePruefen(0x0f, 30); dashBoxCodePruefen(0x0f, 30);
+      pitLaneTick();
+      if (pitState !== 'servicing') f.push('Service auf 0x0F nicht gestartet');
+      dashBoxCodePruefen(0x00, 30); dashBoxCodePruefen(0x00, 30);
+      if (pitState !== 'servicing' || !dashInBox) f.push('0x00-Rauschen im Stand brach laufenden Boxenstopp ab!');
+
+      // 4) Spieler: Selbstfahren ohne Lenken ('voll'): bei pitState='off' Box meiden (-0,20), bei 'limited' voll rechts (+1,0)
+      //    und Anfahr-Limit >= 0,48; auf 0x0F sofort servicing + Lenkung 0!
+      dashBoxZuruecksetzen(); setPitState('off');
+      fahrhilfeModus = 'voll'; physicsEnabled = true;
+      playerCar = { device: { id: 'p58' }, role: 'player', ghost: { tileIndex: 3 } };
+      if (pitBoxMitlenkLenk(0) >= 0) f.push('voll pitState=off meidet Boxengasse nicht (' + pitBoxMitlenkLenk(0) + ')');
+      requestPitStop();
+      if (limitPit < 0.47) f.push('voll Anfahr-Limit zu tief fuer Einfahrt: ' + limitPit);
+      playerCar.ghost.tileIndex = 1; // 2 Teile vor PIT (Index 3)
+      if (pitBoxMitlenkLenk(0) < 0.99) f.push('voll pitState=limited zieht 2 Teile vor PIT nicht +1,0 rechts');
+      dashBoxCodePruefen(0x0f, 40); dashBoxCodePruefen(0x0f, 40);
+      pitLaneTick();
+      if (pitState !== 'servicing' || !pitThrottleLock) f.push('voll startete auf 0x0F keinen sofortigen Service+Lock (' + pitState + ')');
+      if (pitBoxMitlenkLenk(0.5) !== 0) f.push('voll lenkt in servicing nicht gerade (0)');
+
+      // 5) RC-Modus (physicsEnabled = false): Stillstand auf 0x0F loest Auto-Service aus
+      dashBoxZuruecksetzen(); setPitState('off');
+      fahrhilfeModus = 'aus'; physicsEnabled = false; throttleY = 0; physEngine.state.speedKmh = 0;
+      dashBoxCodePruefen(0x0f, 50); dashBoxCodePruefen(0x0f, 50);
+      pitLaneTick();
+      uhr += PIT_BOX_STAND_MS + 40;
+      pitLaneTick();
+      if (pitState !== 'servicing') f.push('RC-Modus Stillstand auf 0x0F loeste keinen Service aus (' + pitState + ')');
+
+      mass.push('NPC 0ms-Halt+Bahnmitte-Schutz, stale-0x0F weg, 0x00-stabil, voll (+1.0/-0.20/0.48) & RC ok');
+    } finally {
+      Date.now = merk.now;
+      dashBoxZuruecksetzen(); setPitState('off');
+      pitPlaetze.fill(null);
+      currentTrackTiles = merk.tiles;
+      garage.length = 0; merk.garage.forEach((c) => garage.push(c));
+      playerCar = merk.player;
+      pitTrigger = merk.trig; pitLaneEnabled = merk.an; pitModus = merk.modus;
+      trackMode = merk.tm; VF.aktiv = merk.vf; fahrhilfeModus = merk.fh; physicsEnabled = merk.physAn;
+      physEngine.state.speedKmh = merk.kmh; throttleY = merk.thr; steerX = merk.sx; pitRearmBlockedUntil = merk.rearm;
+      ghostCfg.pitAn = merk.pitAn; ghostCfg.pitBoxengasse = merk.pitBox;
+      if ($('ghost-pit-ort') && merk.ort !== null) $('ghost-pit-ort').value = merk.ort;
+      applySpeedLimit(); refreshPitThrottleLock();
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });

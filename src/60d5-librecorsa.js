@@ -1210,7 +1210,7 @@
     //    weiterhin realistisch geschwindigkeitsabhaengig untersteuern.
     const trim = (cfg.steerResponse || 3.0) / 3.0;
     const zug = (st.tyrePull || 0) * Math.min(1, Math.abs(st.speedKmh) / (cfg.topSpeedKmh * 0.15));
-    const istEchtQuer = typeof fahrhilfeModus === 'string' && fahrhilfeModus === 'quer'
+    const istEchtQuer = typeof fahrhilfeModus === 'string' && (fahrhilfeModus === 'quer' || fahrhilfeModus === 'voll')
       && !(typeof vfAktiv === 'function' && vfAktiv());
     let servoOut;
     if (istEchtQuer) {

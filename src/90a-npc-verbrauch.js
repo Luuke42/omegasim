@@ -33,15 +33,18 @@
   };
 
   // Vier Rennstrategien fuer echte NPCs.
-  // Slot 0 in 'gemischt' ist immer 'ausgewogen' (Start auf 'mittel', 1.0x Griff & 1.0x Verschleiss), damit
+  // Slot 0 in 'gemischt' ist immer 'ausgewogen' (Start auf 'mittel', 1.0x Verschleiss), damit
   // Einzelauto-Messungen und bestehende Paritaetstests exakt ihre Grundlinie behalten.
+  // v2.0.58: KEINE Strategie darf tempoFaktor > 1.000 tragen! Echte 1:50-Reifen haben ein festes
+  // physikalisches Kurvenlimit (1,00); jeder Aufschlag darueber schiesst MAX- und schnelle NPCs
+  // aus normalen Kurven. Aggressiv gewinnt ueber weiche Reifen (1,00 statt 0,96/0,90) und kuerzere Stopps.
   const NPC_STRATEGIEN = {
     ausgewogen:  { name: 'Ausgewogen',  mischungen: ['mittel', 'mittel', 'weich'], reifenMax: 0.70, reserve: 0.35,
                    tankReserve: 1.14, tankBasis: 85, maxStintTank: 88, minStintTank: 60, verbrauchsFaktor: 1.00, tempoFaktor: 1.000 },
     aggressiv:   { name: 'Aggressiv',   mischungen: ['weich', 'weich', 'mittel'],  reifenMax: 0.62, reserve: 0.45,
-                   tankReserve: 1.10, tankBasis: 62, maxStintTank: 70, minStintTank: 48, verbrauchsFaktor: 1.04, tempoFaktor: 1.015 },
+                   tankReserve: 1.10, tankBasis: 62, maxStintTank: 70, minStintTank: 48, verbrauchsFaktor: 1.04, tempoFaktor: 1.000 },
     ausdauer:    { name: 'Ausdauer',    mischungen: ['hart', 'hart', 'mittel'],    reifenMax: 0.78, reserve: 0.25,
-                   tankReserve: 1.18, tankBasis: 100, maxStintTank: 100, minStintTank: 85, verbrauchsFaktor: 0.97, tempoFaktor: 0.995 },
+                   tankReserve: 1.18, tankBasis: 100, maxStintTank: 100, minStintTank: 85, verbrauchsFaktor: 0.97, tempoFaktor: 0.990 },
     spritsparer: { name: 'Spritsparer', mischungen: ['mittel', 'hart', 'mittel'],  reifenMax: 0.75, reserve: 0.22,
                    tankReserve: 1.08, tankBasis: 74, maxStintTank: 80, minStintTank: 52, verbrauchsFaktor: 0.90, tempoFaktor: 0.985 },
   };
@@ -147,12 +150,27 @@
     }
     return 1;
   }
+  // v2.0.58: Echte 1:50-NPC-Reifen duerfen das kalibrierte physikalische Limit (dry <= 1.00) NIEMALS ueberschreiten!
+  // Bis v2.0.57 nahm 'weich' TYRE_MIX.weich.griff = 1.20 -> +9,54 % Kurventempo + 1,5 % tempoFaktor = +11,2 % ueber
+  // dem Kurvenlimit und gripScale = 1,20 (zu spaetes Bremsen). Jetzt liegt 'weich' exakt auf 1,00 (kalibrierte v1.9.91-
+  // Grenze), 'mittel' im Strategie-Rennen auf 0,96 (-2 % Tempo, laengere Haltbarkeit), 'hart' auf 0,90 (-5 % Tempo,
+  // sehr lange Haltbarkeit). Ohne Strategie / im freien Fahren bleibt 'mittel' exakt 1,00 (bitgleich zu v1.9.91).
+  const NPC_REIFEN_GRIFF = {
+    weich:  { dry: 1.00, rain: 0.45 },
+    mittel: { dry: 0.96, rain: 0.45 },
+    hart:   { dry: 0.90, rain: 0.45 },
+    regen:  { dry: 0.88, rain: 0.80 },
+  };
   function npcReifenGriffZeile(car) {
     const gef = typeof reifenGefahren === 'function' ? reifenGefahren(car) : 'trocken';
-    if (gef === 'regen') return { dry: 0.88, rain: 0.80 };
+    if (gef === 'regen') return NPC_REIFEN_GRIFF.regen;
     const mix = npcMischungVon(car);
-    if (typeof TYRE_MIX !== 'undefined' && TYRE_MIX[mix] && mix !== 'mittel') {
-      return { dry: TYRE_MIX[mix].griff, rain: TYRE_MIX[mix].nass };
+    if (mix === 'weich') return NPC_REIFEN_GRIFF.weich;
+    if (mix === 'hart') return NPC_REIFEN_GRIFF.hart;
+    const g = car && car.ghost;
+    const imRennen = raceState === 'racing' || raceState === 'finishing';
+    if (imRennen && npcStrategieAktiv() && g && g.npcMischung === 'mittel') {
+      return NPC_REIFEN_GRIFF.mittel;
     }
     return { dry: 1.00, rain: 0.45 };
   }

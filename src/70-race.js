@@ -5303,14 +5303,17 @@
       return typeof fahrhilfeModus === 'string' && fahrhilfeModus !== 'aus';
     } catch (e) { return false; }
   }
-  // Zustand der physischen Carrera Hybrid Boxengasse (Codes 0x0e / 0x0f, gemessen mit Code-Sonde).
+  // Zustand der physischen Carrera Hybrid Boxengasse (Codes 0x0e Einfahrt/Hauptspur, 0x0f Boxenbucht).
   let dashInBox = false;
   let dashBoxCode = 0;            // 0 | 0x0e | 0x0f | 0x07
   let dashBoxSeit = 0;            // Eintritt in die Boxengasse
   let dashBoxCodeSeit = 0;        // Zeitpunkt seit letztem Kachelzaehler-Wechsel in der Box
+  let dashBoxBuchtSeit = 0;       // v2.0.58: Eintritt in die physische Boxenbucht (0x0f / 0x07), immun gegen Zaehler-Zittern
+  let dashBoxStandSeit = 0;       // v2.0.58: Beginn des Stillstands in 0x0f (auch fuer RC-Auto-Start)
   let dashBoxZaehler = null;      // letzter Kachelzaehler in der Box
   let dashBoxPending = -1;        // Entprellung: letzter Code (ohne 0xff)
   let dashBoxSeen = 0;            // Entprellung: Wiederholungen in Folge
+  let dashBoxFremdSeen = 0;       // v2.0.58: aufeinanderfolgende Nicht-Box-Bahnkacheln (auch wechselnde Codes 0x02->0x04!)
   let dashBoxRechtsGelenkt = false; // v2.0.51: ab Bahnteilbeginn der Boxengasse nach rechts gelenkt?
   let dashBoxErstRechts = false;    // Rechtslenkung bereits beim ersten Rohpaket des Boxen-Codes
   let dashBoxStoppErledigt = false; // v2.0.55: Stopp in diesem Boxenbesuch abgeschlossen -> verhindert Endlos-Pit-Loop!
@@ -5318,15 +5321,20 @@
   let pitBoxAutoAusgeloest = false;
   let pitBoxExitStart = 0;
   let pitBoxExitBis = 0;
-  const PIT_BOX_STAND_MS = 380;          // 0x0f (Haltebereich): nach 380 ms Stillstand in Mitlenken -> Service
-  const PIT_BOX_EIN_STAND_MS = 1400;     // 0x0e (Einfahrt): Durchfahrt ~700-800 ms, Halt >= 1,4 s (nur mit Rechtslenkung!) -> Service
-  const PIT_BOX_RECHTS_SCHWELLE = 0.20;  // v2.0.51: Rechtslenk-Schwelle ab Bahnteilbeginn (steerX > 0 = rechts)
-  const PIT_BOX_EINFAHRT_FENSTER_MS = 650; // v2.0.51: Zeitfenster ab Bahnteilbeginn fuer Stillstand-Abgrenzung
+  const PIT_BOX_STAND_MS = 220;          // v2.0.58: 0x0f (Boxenbucht): nach 220 ms auf 0x0f (Mitlenken) bzw. Stillstand (RC) -> Service
+  const PIT_BOX_EIN_STAND_MS = 1400;     // Alt-Konstante (0x0e loest ab v2.0.58 keinen Pitstop mehr aus!)
+  const PIT_BOX_RECHTS_SCHWELLE = 0.20;  // Rechtslenk-Schwelle fuer Einparkhilfe in 'quer'
+  const PIT_BOX_EINFAHRT_FENSTER_MS = 650; // Zeitfenster ab Bahnteilbeginn fuer Stillstand-Abgrenzung
   const PIT_BOX_EINFAHRT_ROLL_MS = 250;  // Erste 250 ms ab Eintritt gelten auch beim Ausrollen im RC-Modus
-  const PIT_BOX_EXIT_RAMPE_MS = 2200;    // Nach Boxenausfahrt in Mitlenken 2,2 s sanft hochregeln gegen Firmware-Schub
-  const PIT_BOX_EXIT_MIN_THR = 0.34;     // Start-Gasdeckel beim Herausfahren aus der Boxengasse
-  const PIT_BOX_REARM_MS = 4500;         // v2.0.55: Sperrfrist nach Boxenstopp gegen sofortigen Re-Trigger auf 0x0F
+  const PIT_BOX_ANFAHRT_LIMIT = 0.48;    // v2.0.58: Mindest-Anfahrtslimit in Boxengasse+Mitlenken/Voll (> GHOST_READ_MIN 0,35)
+  const PIT_BOX_EXIT_RAMPE_MS = 2600;    // Nach Boxenausfahrt in Mitlenken 2,6 s sanft hochregeln gegen Firmware-Schub
+  const PIT_BOX_EXIT_MIN_THR = 0.32;     // Start-Gasdeckel beim Herausfahren aus der Boxengasse
+  const PIT_BOX_REARM_MS = 4500;         // Sperrfrist nach Boxenstopp gegen sofortigen Re-Trigger auf 0x0F
 
+  // v2.0.58: Physische Boxenbucht (0x0F / Alt-Code 0x07) — streng getrennt von der Einfahrt/Hauptspur 0x0E!
+  function dashInBoxBucht() {
+    return dashInBox && (dashBoxCode === CODE_BOX_BUCHT || dashBoxCode === CODE_PIT);
+  }
   function boxLenktRechtsJetzt() {
     return typeof steerX === 'number' && steerX >= PIT_BOX_RECHTS_SCHWELLE;
   }
@@ -5337,9 +5345,6 @@
     const inFahrt = (typeof physicsEnabled !== 'undefined' && physicsEnabled)
       ? Math.abs(physEngine.state.speedKmh) >= PIT_STANDSTILL_KMH
       : throttleY > 0.05;
-    // v2.0.55: Waehrend das Auto noch in Fahrt durch die Einfahrt (0x0E) rollt (auch mit aktivem
-    // Pit-Limiter, der laenger als 650 ms ueber 0x0E braucht!), darf Rechtslenken das Einparken
-    // freigeben. Im Stand links nach Ablauf des Einfahrtfensters bleibt spaetes Wackeln gesperrt!
     if (seit > PIT_BOX_EINFAHRT_FENSTER_MS && !inFahrt) return false;
     const inFahrtOderEintritt = seit <= PIT_BOX_EINFAHRT_ROLL_MS || inFahrt;
     if (inFahrtOderEintritt && boxLenktRechtsJetzt()) {
@@ -5347,12 +5352,17 @@
     }
     return dashBoxRechtsGelenkt;
   }
-  // v2.0.55: Lenk-Assist fuer 'quer' (Querlage) & 'voll' (komplett selbst lenken) in der Carrera Hybrid Boxengasse:
-  //  1) Nach abgeschlossenem Stopp (dashBoxStoppErledigt) auf 0x0E/0x0F NICHT rechts lenken (<= 0), damit
-  //     die Firmware nicht erneut ins Einparkmakro faellt (Endlos-Pit-Loop).
-  //  2) Bei aktivem Boxenwunsch (pitState === 'limited') vor dem Stopp gezielt volle Rechts-Querlage (+1.0)
-  //     setzen, um das Auto zuverlaessig ins Einparkmakro der Boxenbucht zu druecken (in 'quer' sobald der
-  //     Fahrer rechts lenkt, in 'voll' automatisch auf der Boxengassen-Kachel).
+  // v2.0.55 / v2.0.58: Direkter Byte-7-Lenk-Assist fuer 'quer' (Querlage) & 'voll' (Selbstfahren ohne Lenken)
+  // in der Carrera Hybrid Boxengasse (wird in 20-protocol.js direkt aufs Lenkbyte angewandt — am Servoweg/
+  // LibreCorsa-Ackermann vorbei, und auch im RC-Modus!):
+  //  1) Waehrend Service oder nach abgeschlossenem Stopp: gerade ausfahren (<= 0), kein Endlos-Pit-Loop.
+  //  2) Bei Boxenwunsch (pitState === 'limited'):
+  //     - In 'voll' (ohne Lenken): 2 Kacheln vor der Boxengasse (ausser Haarnadel), 1 Kachel davor, auf
+  //       der Boxenkachel und auf 0x0E voll rechts (+1.0) — und falls Layout kein B / noch keine Ortung hat,
+  //       durchgehend rechts (+1.0) auf der rechten Spur bis 0x0F erreicht ist; in 0x0F gerade (0).
+  //     - In 'quer': auf 0x0E bei Rechtslenken voll rechts (+1.0), in 0x0F gerade (0).
+  //  3) In 'voll' OHNE Boxenwunsch (pitState === 'off'): an der Boxengasse sanft links (-0.20) bleiben
+  //     (wie pitBoxengasseMeiden bei NPCs), ausser der Fahrer drueckt bewusst hart rechts (>= 0.45) auf 0x0E.
   function pitBoxMitlenkLenk(steerIn) {
     try {
       if (typeof VF !== 'undefined' && VF && VF.aktiv) return steerIn;
@@ -5360,23 +5370,48 @@
       const fh = typeof fahrhilfeModusVon === 'function'
         ? fahrhilfeModusVon(typeof playerCar !== 'undefined' ? playerCar : null)
         : (typeof fahrhilfeModus === 'string' ? fahrhilfeModus : 'aus');
-      if (dashBoxStoppErledigt && dashInBox) {
+      if (pitState === 'servicing' || (dashBoxStoppErledigt && dashInBox)) {
         return fh === 'voll' ? 0 : Math.min(steerIn, 0);
       }
       if (pitState === 'limited' && !dashBoxStoppErledigt) {
+        if (dashInBoxBucht()) return 0;
         if (fh === 'voll') {
           const pIdx = (typeof playerCar !== 'undefined' && playerCar && playerCar.ghost) ? playerCar.ghost.tileIndex : null;
           const bIdx = (typeof pitBoxIndizes === 'function') ? pitBoxIndizes() : [];
           const nT = (typeof currentTrackTiles !== 'undefined' && currentTrackTiles) ? currentTrackTiles.length : 0;
-          const nahBox = dashInBox || (pIdx !== null && nT >= 3 && bIdx.some((bi) => pIdx === bi || ((pIdx + 1) % nT) === bi));
-          if (nahBox) {
+          if (dashInBox || !bIdx.length || pIdx === null || pIdx === undefined || nT < 3) {
             if (dashInBox) dashBoxRechtsGelenkt = true;
             return 1.0;
           }
+          const nahBox = bIdx.some((bi) => {
+            const vor1 = (bi - 1 + nT) % nT;
+            const vor2 = (bi - 2 + nT) % nT;
+            const vor2Ok = nT >= 4 && typeof tileTightness === 'function'
+              && currentTrackTiles[vor2] && tileTightness(currentTrackTiles[vor2].type) < 2;
+            return pIdx === bi || pIdx === vor1 || (vor2Ok && pIdx === vor2);
+          });
+          if (nahBox) return 1.0;
         } else if (fh === 'quer' && dashInBox && boxLenktRechtsJetzt()) {
           dashBoxRechtsGelenkt = true;
           return 1.0;
         }
+      }
+      if (fh === 'voll' && pitState === 'off' && !dashBoxStoppErledigt) {
+        if (dashInBox && typeof steerX === 'number' && steerX >= 0.45) {
+          dashBoxRechtsGelenkt = true;
+          return 1.0;
+        }
+        const pIdx = (typeof playerCar !== 'undefined' && playerCar && playerCar.ghost) ? playerCar.ghost.tileIndex : null;
+        const bIdx = (typeof pitBoxIndizes === 'function') ? pitBoxIndizes() : [];
+        const nT = (typeof currentTrackTiles !== 'undefined' && currentTrackTiles) ? currentTrackTiles.length : 0;
+        const anBox = dashInBox || (pIdx !== null && pIdx !== undefined && nT >= 3
+          && bIdx.some((bi) => {
+            if (pIdx === bi) return true;
+            const vor = (bi - 1 + nT) % nT;
+            return pIdx === vor && currentTrackTiles[vor] && typeof tileTightness === 'function'
+              && tileTightness(currentTrackTiles[vor].type) === 0;
+          }));
+        if (anBox) return -0.20;
       }
     } catch (e) { /* sicherer Rueckfall */ }
     return steerIn;
@@ -5384,7 +5419,8 @@
 
   function dashBoxZuruecksetzen() {
     dashInBox = false; dashBoxCode = 0; dashBoxSeit = 0; dashBoxCodeSeit = 0;
-    dashBoxZaehler = null; dashBoxPending = -1; dashBoxSeen = 0;
+    dashBoxBuchtSeit = 0; dashBoxStandSeit = 0;
+    dashBoxZaehler = null; dashBoxPending = -1; dashBoxSeen = 0; dashBoxFremdSeen = 0;
     dashBoxRechtsGelenkt = false; dashBoxErstRechts = false;
     dashBoxStoppErledigt = false; dashLetzteKachelCode = -1;
     pitBoxAutoAusgeloest = false;
@@ -5429,18 +5465,44 @@
     limitBoxExit = PIT_SPEED_FACTOR + (1 - PIT_SPEED_FACTOR) * p;
     applySpeedLimit();
   }
+  function dashBoxVerlassen(now) {
+    if (!dashInBox) return;
+    const warMitlenken = mitlenkenAktiv();
+    const warServicing = pitState === 'servicing' && pitTriggerWirksam() === 'boxengasse';
+    dashInBox = false;
+    dashBoxCode = 0;
+    dashBoxSeit = 0;
+    dashBoxCodeSeit = 0;
+    dashBoxBuchtSeit = 0;
+    dashBoxStandSeit = 0;
+    dashBoxZaehler = null;
+    dashBoxRechtsGelenkt = false;
+    dashBoxStoppErledigt = false;
+    pitBoxAutoAusgeloest = false;
+    if (warMitlenken && warServicing) {
+      // Firmware beschleunigt nach einem Boxenstopp z.T. zu stark: sanfte Ausfahrrampe nur nach echtem Service.
+      pitBoxExitStarten(now);
+      log('Carrera Hybrid Boxengasse verlassen (Mitlenken): Ausfahrrampe '
+          + (PIT_BOX_EXIT_RAMPE_MS / 1000).toFixed(1) + ' s gegen Firmware-Schub aktiv.', 'info');
+    }
+    if (warServicing) {
+      setPitState('off');
+      showHudToast('Boxengasse verlassen');
+    }
+  }
   function dashBoxCodePruefen(code, counter) {
     if (code === 0xff || code === undefined || code === null) return;
-    if (code !== dashBoxPending) {
-      dashBoxErstRechts = !dashInBox && typeof isBoxCode === 'function' && isBoxCode(code) && boxLenktRechtsJetzt();
-      dashBoxPending = code;
-      dashBoxSeen = 1;
-      return;
-    }
-    if (++dashBoxSeen < 2) return;
     const now = rennZeitJetzt();
     const boxJetzt = typeof isBoxCode === 'function' && isBoxCode(code);
     if (boxJetzt) {
+      dashBoxFremdSeen = 0;
+      if (code !== dashBoxPending) {
+        dashBoxErstRechts = !dashInBox && boxLenktRechtsJetzt();
+        dashBoxPending = code;
+        dashBoxSeen = 1;
+        return;
+      }
+      if (++dashBoxSeen < 2) return;
       // v2.0.55: Physische Carrera Hybrid Boxengasse auf der Strecke live vormerken (auch wenn Layout G2 statt B hat).
       if (typeof trackBoxLiveMelden === 'function' && typeof isCarreraBoxCode === 'function' && isCarreraBoxCode(code)) {
         const idxLive = (typeof playerCar !== 'undefined' && playerCar && playerCar.ghost && playerCar.ghost.tileIndex !== null && playerCar.ghost.tileIndex !== undefined)
@@ -5451,50 +5513,45 @@
       if (neu || dashBoxCode !== code || (counter !== undefined && counter !== dashBoxZaehler)) {
         dashBoxCodeSeit = now;
       }
+      if (code === CODE_BOX_BUCHT || code === CODE_PIT) {
+        if (!dashBoxBuchtSeit) dashBoxBuchtSeit = now;
+      } else {
+        dashBoxBuchtSeit = 0;
+        dashBoxStandSeit = 0;
+      }
       if (neu) {
         dashInBox = true;
         dashBoxSeit = now;
         dashBoxStoppErledigt = false;
         dashBoxRechtsGelenkt = dashBoxErstRechts || boxLenktRechtsJetzt();
         dashBoxErstRechts = false;
-        log('Carrera Hybrid Boxengasse erkannt (0x' + code.toString(16).padStart(2, '0')
-            + (dashBoxRechtsGelenkt ? ', rechts eingelenkt' : ', ohne Rechtslenkung') + ').', 'info');
+        log('Carrera Hybrid Boxengasse erkannt (0x' + code.toString(16).padStart(2, '0') + ').', 'info');
       } else {
         dashBoxRechtsPruefen(now);
       }
       dashBoxCode = code;
       dashBoxZaehler = counter;
-      // v2.0.47: Kein automatischer Pit Limiter mehr beim Befahren der Boxengasse (0x0e / 0x0f).
-      // Tempolimit wird nur noch manuell per Boxenstopp-Knopf aktiviert; im Mitlenken-Modus startet
-      // pitLaneTick() den Service erst beim echten Firmware-Halt in der Boxengasse (nur mit Rechtslenkung).
       return;
     }
     dashBoxErstRechts = false;
-    // Nicht-Box-Code bestaetigt (z. B. 0x02 Gerade nach Verlassen der Boxengasse).
-    // Kurzes 0x00-Rauschen im Stand in der Boxengasse loescht dashInBox erst nach Entprellung ueber offtrackAktiv.
-    if (code === TILE_OFFTRACK && dashInBox && !istAbseits()) return;
-    if (dashInBox) {
-      const warMitlenken = mitlenkenAktiv();
-      const warServicing = pitState === 'servicing' && pitTriggerWirksam() === 'boxengasse';
-      dashInBox = false;
-      dashBoxCode = 0;
-      dashBoxSeit = 0;
-      dashBoxCodeSeit = 0;
-      dashBoxZaehler = null;
-      dashBoxRechtsGelenkt = false;
-      dashBoxStoppErledigt = false;
-      pitBoxAutoAusgeloest = false;
-      if (warMitlenken && warServicing) {
-        // Firmware beschleunigt nach einem Boxenstopp z.T. zu stark: sanfte Ausfahrrampe nur nach echtem Service.
-        pitBoxExitStarten(now);
-        log('Carrera Hybrid Boxengasse verlassen (Mitlenken): Ausfahrrampe '
-            + (PIT_BOX_EXIT_RAMPE_MS / 1000).toFixed(1) + ' s gegen Firmware-Schub aktiv.', 'info');
-      }
-      if (warServicing) {
-        setPitState('off');
-        showHudToast('Boxengasse verlassen');
-      }
+    // 0x00 (Offtrack/Sensor dunkel): im Stand oder waehrend laufendem Service in der Boxenbucht
+    // niemals dashInBox loeschen (sonst bricht ein sauberer Boxenstopp bei Sensorrauschen ab!).
+    if (code === TILE_OFFTRACK) {
+      dashBoxPending = code;
+      dashBoxSeen = 1;
+      dashBoxFremdSeen = 0;
+      if (!dashInBox) return;
+      const stehtJetzt = Math.abs(physEngine.state.speedKmh) < PIT_STANDSTILL_KMH && throttleY < 0.1;
+      if (stehtJetzt || pitState === 'servicing' || !istAbseits()) return;
+      dashBoxVerlassen(now);
+      return;
     }
+    // v2.0.58: Jede echte Nicht-Box-Bahnkachel (auch wechselnde Codes wie 0x02 -> 0x04!) zaehlt fuer
+    // dashBoxFremdSeen. Nach 2 Paketen wird dashInBox sicher geloescht -> kein Pitten anderswo auf der Strecke!
+    dashBoxPending = code;
+    dashBoxSeen = 1;
+    if (++dashBoxFremdSeen < 2) return;
+    dashBoxVerlassen(now);
   }
   // Wieviele Runden ein Paar (Boxeneinfahrt) zaehlt. 1 (Vorgabe): der erste Kontakt ist die
   // Runde, der zweite loest nur die Box aus. 0: auch der erste wird zurueckgenommen - fuer
@@ -5604,10 +5661,13 @@
     if (pitState === next) return;
     pitState = next;
     // Die Variante 'double' nennt ausdruecklich 60 km/h, die anderen fahren mit den
-    // 80 km/h der Boxengasse. Beide Faktoren werden HIER gewaehlt, damit es weiter genau
-    // eine Stelle gibt, an der das Boxenlimit gesetzt wird.
+    // 80 km/h der Boxengasse. Ausnahme v2.0.58: in der Carrera Hybrid Boxengasse mit
+    // Fahrhilfe ('quer'/'voll') braucht das Auto auf 0x0E mindestens PIT_BOX_ANFAHRT_LIMIT (0,48 > Leseschwelle 0,35),
+    // damit es sicher in die 0x0F-Boxenbucht einbiegen kann statt vor der Einfahrt zu verhungern.
+    const boxMitlenkLimit = (pitTriggerWirksam() === 'boxengasse' && mitlenkenAktiv())
+      ? Math.max(PIT_SPEED_FACTOR, PIT_BOX_ANFAHRT_LIMIT) : PIT_SPEED_FACTOR;
     limitPit = (next === 'off') ? 1
-             : (pitTriggerWirksam() === 'double' ? PIT_DOUBLE_SPEED_FACTOR : PIT_SPEED_FACTOR);
+             : (pitTriggerWirksam() === 'double' ? PIT_DOUBLE_SPEED_FACTOR : boxMitlenkLimit);
     applySpeedLimit();
     // ---- DER NACHLAUF-WECKER IST WEG, UND ZWAR WEIL ER DEN FALSCHEN FALL TRAF ------
     //
@@ -5789,23 +5849,37 @@
       return;
     }
 
-    // v2.0.51: Rechtslenkung ab Bahnteilbeginn der Boxengasse auch im 45-ms-Herzschlag pruefen.
+    // v2.0.58: Strenge Bindung an die physische Boxenbucht (0x0F / Alt-Code 0x07)!
+    // 0x0E (Einfahrt / Hauptspur links) loest NIEMALS einen Boxenstopp aus; sobald das Auto
+    // physisch auf 0x0F steht, klappt der Boxenstopp zuverlaessig in allen Modi (aus / quer / voll),
+    // ohne fragile Rechtslenk-Zeitfenster-Falle!
     dashBoxRechtsPruefen(now);
-    const boxBerechtigt = dashInBox && dashBoxRechtsGelenkt && !dashBoxStoppErledigt;
+    const inBucht = dashInBoxBucht();
+    const boxBerechtigt = inBucht && !dashBoxStoppErledigt;
+    const stopped = Math.abs(physEngine.state.speedKmh) < PIT_STANDSTILL_KMH && throttleY < 0.1;
 
-    // Im Mitlenken-Modus haelt die Carrera-Hybrid-Firmware das Auto selbst in der Boxengasse (0x0f, bzw. laenger auf 0x0e)
-    // an, auch wenn der Fahrer noch leicht am Gas steht: stabiler Code ohne Kachelzaehler-Wechsel zaehlt dann als Halt.
-    // v2.0.51: Nur zulassen, wenn ab Bahnteilbeginn nach rechts gelenkt wurde (kein Stopp links auf der Hauptspur!).
-    // v2.0.55: Nach abgeschlossenem Stopp in diesem Besuch (dashBoxStoppErledigt) blockiert -> kein Endlos-Pit-Loop!
-    const boxStehtMs = dashInBox && dashBoxCodeSeit ? (now - dashBoxCodeSeit) : 0;
+    if (boxBerechtigt && stopped) {
+      if (!dashBoxStandSeit) dashBoxStandSeit = now;
+    } else {
+      dashBoxStandSeit = 0;
+    }
+
+    const buchtMs = inBucht && dashBoxBuchtSeit ? (now - dashBoxBuchtSeit) : 0;
+    const standBuchtMs = boxBerechtigt && dashBoxStandSeit ? (now - dashBoxStandSeit) : 0;
+
+    // Im Mitlenken-/Selbstfahr-Modus ('quer' / 'voll'):
+    //  - Mit Boxenwunsch (pitState === 'limited'): auf 0x0F sofort starten & Gas sperren, damit die Firmware
+    //    das Auto nicht durch weiter anliegendes Gas aus der Bucht herausschiesst.
+    //  - Ohne Knopf (pitState === 'off'): nach PIT_BOX_STAND_MS (220 ms) auf 0x0F oder bei Stillstand starten.
+    // Im normalen Lenkmodus ('aus'):
+    //  - Mit Knopf: sofort bei Stillstand auf 0x0F; ohne Knopf: nach 220 ms echtem Stillstand auf 0x0F.
     const boxFirmwareHalt = trig === 'boxengasse' && boxBerechtigt && mitlenkenAktiv()
-      && ((dashBoxCode === CODE_BOX_BUCHT && boxStehtMs >= PIT_BOX_STAND_MS)
-          || (typeof isBoxCode === 'function' && isBoxCode(dashBoxCode) && boxStehtMs >= PIT_BOX_EIN_STAND_MS));
+      && (pitState === 'limited' || stopped || buchtMs >= PIT_BOX_STAND_MS);
+    const boxRcStand = trig === 'boxengasse' && boxBerechtigt && !mitlenkenAktiv()
+      && stopped && standBuchtMs >= PIT_BOX_STAND_MS;
 
-    // v2.0.47: Kein automatischer Pit Limiter beim Befahren der Boxengasse. Im Mitlenken-Modus wird der
-    // Service erst dann automatisch gestartet, wenn die Firmware das Auto in der Boxengasse angehalten hat.
-    if (pitState === 'off' && pitLaneEnabled && trig === 'boxengasse' && boxFirmwareHalt
-        && now >= pitRearmBlockedUntil) {
+    if (pitState === 'off' && pitLaneEnabled && trig === 'boxengasse'
+        && (boxFirmwareHalt || boxRcStand) && now >= pitRearmBlockedUntil) {
       pitBoxAutoAusgeloest = true;
       physEngine.state.speedKmh = 0;
       if (typeof physEngine.state.virtualSpeed === 'number') physEngine.state.virtualSpeed = 0;
@@ -5815,18 +5889,7 @@
 
     if (pitState === 'off') return;
 
-    // Absolute value: any NEGATIVE speed would otherwise satisfy this and start a pit
-    // service while the car is reversing away.
-    // Bremse halten gilt als Stehen (aus PR 4 von gnen54): throttleY ist Gas minus Bremse, also negativ.
-    // Mit |throttleY| < 0.1 bekam nie den Service, wer in der Box auf der Bremse stand ("Tanken startet nicht").
-    const stopped = Math.abs(physEngine.state.speedKmh) < PIT_STANDSTILL_KMH && throttleY < 0.1;
     const effektivSteht = stopped || boxFirmwareHalt;
-    // Im Modus "Neben der Strecke" gehoert zum Anfangen mehr als Stillstand: das Auto muss
-    // auch neben der Bahn stehen. Im Modus "Carrera Hybrid Boxengasse" (oder sobald eine Boxengasse
-    // im Layout eingebaut ist) klappt der Stopp ausschliesslich innerhalb 0x0e/0x0f UND nach
-    // Rechtslenkung ab Bahnteilbeginn (boxBerechtigt, v2.0.51 - verhindert Halt links auf der Hauptspur).
-    // Virtuelle Fahrt (aus PR 4 von gnen54): hat die Strecke eine Boxengasse, gibt es Service nur dort
-    // (vfBoxOrtOk, 60d-virtuell.js), nicht mitten auf der Strecke.
     const vfOrtOk = typeof vfBoxOrtOk !== 'function' || vfBoxOrtOk();
     const amOrt = (trig === 'offtrack' ? istAbseits()
                  : trig === 'boxengasse' ? boxBerechtigt
@@ -5841,13 +5904,13 @@
     }
     if (pitState === 'limited' && stopped && !amOrt && !pitOrtGemeldet) {
       pitOrtGemeldet = true;
-      const linksInBox = trig === 'boxengasse' && dashInBox && !dashBoxRechtsGelenkt;
-      showHudToast(linksInBox ? t('Am Boxengassen-Beginn rechts einlenken')
+      const aufEinfahrt = trig === 'boxengasse' && dashInBox && !inBucht;
+      showHudToast(aufEinfahrt ? t('In die Boxenbucht rechts fahren')
         : (trig === 'boxengasse' || !vfOrtOk) ? t('In die Boxengasse fahren') : 'NEBEN DIE STRECKE FAHREN');
-      log(linksInBox
-          ? 'Boxenstopp abgelehnt: nicht ab Bahnteilbeginn nach rechts in die Boxengasse gelenkt.'
+      log(aufEinfahrt
+          ? 'Boxenstopp abgelehnt: Auto steht auf 0x0E (Hauptspur/Einfahrt) statt in der 0x0F-Boxenbucht.'
           : trig === 'boxengasse'
-            ? 'Boxenstopp angefordert, aber das Auto steht nicht in der Carrera Hybrid Boxengasse (0x0E / 0x0F).'
+            ? 'Boxenstopp angefordert, aber das Auto steht nicht in der Carrera Hybrid Boxenbucht (0x0F).'
             : 'Boxenstopp angefordert, aber das Auto steht auf der Bahn: der Service beginnt erst neben der Strecke.', 'info');
     }
     if (!stopped) pitOrtGemeldet = false;

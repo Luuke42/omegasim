@@ -1542,37 +1542,10 @@
     }
     // WACHHUND: haengt ein Schreibvorgang laenger als FUNK_HAENGT_MS, gilt er als verloren -
     // sonst stuende dieses Auto (Spieler 2, Ghost) fuer immer still.
+    // v2.0.58: Exakt auf den bewaehrten v1.9.91-BLE-Stand zurueckgesetzt (keine heuristischen NPC-Prioritaets-
+    // Ausnahmen an writeInFlight / npcSendeAbstand vorbei - diese ueberlasteten bei 2 menschlichen Spielern +
+    // MAX/schnellen NPCs den BLE-Adapter und verzoegerten Kurven-/Haarnadelpakete).
     const jetzt = performance.now();
-    // v2.0.48: Bremsen, Bremspunkt-Flanke und Haarnadel-/Engstellen-Vorausblick fuer NPCs priorisieren.
-    // Bis v2.0.47 ging nur throttle===0 (Halt) an writeInFlight und npcSendeAbstand() vorbei. Bei 5-7 NPCs
-    // am PC (npcSendeAbstand 160-230 ms + WinRT Web-Bluetooth writeInFlight ohne CONNECTION_PRIORITY_HIGH)
-    // wurden Bremsbefehle (z.B. 1,0 -> 0,65 -> 0,35) und der Haarnadel-Vorausblick (modeBytes 16..18)
-    // 200-300 ms verschluckt - MAX-NPCs bremsten eine knappe Schiene zu spaet und flogen aus der Haarnadel.
-    const g = car.ghost;
-    const lb = car.letzterBefehl;
-    const m16 = modeBytes ? (modeBytes[16] | 0) : -1;
-    const m17 = modeBytes ? (modeBytes[17] | 0) : -1;
-    const m18 = modeBytes ? (modeBytes[18] | 0) : -1;
-    const lm = car.letzteModeBytes;
-    const modusGleich = lm ? (lm[0] === m16 && lm[1] === m17 && lm[2] === m18) : (m16 < 0 && m17 < 0 && m18 < 0);
-    const halt = throttle === 0 && lb && lb[1] !== 0;
-    const scharfRunter = !!(lb && lb[1] > 0 && (lb[1] - throttle) >= 0.10);
-    const bremsEin = !!(lightBits & LIGHT_BRAKE) && (!lb || !(lb[2] & LIGHT_BRAKE));
-    const istEngCode = (c) => c === TILE_TYPE.HAIRPIN || c === TILE_TYPE.HAIRPIN_LEFT || c === CODE_ENGE;
-    const haarnadelBlick = !modusGleich && !!modeBytes && (istEngCode(m16) || istEngCode(m17) || istEngCode(m18));
-    // v2.0.51: Bei Boxengassen-Einfahrt Lenksprung nach rechts (+1.0) & Vortrieb auf 0x0E sofort senden.
-    const boxEinfahrtDringend = !!(g && g.pit && g.pit.ort === 'boxengasse' && g.pit.phase === 'box_einfahrt'
-      && (!lb || Math.abs(lb[0] - steer) >= 0.2
-          || (car.tileCode === CODE_BOX_EIN && Math.abs(lb[1] - throttle) >= 0.05)));
-    const dringend = !!(halt || scharfRunter || bremsEin || haarnadelBlick || boxEinfahrtDringend);
-    // v2.0.55 BLE-PRIORITAET: Bei mehreren menschlichen Spielern (z.B. Spieler 2 + NPC) oder auf nativer
-    // Android-APK (CONNECTION_PRIORITY_HIGH) duerfen NPCs NIEMALS writeInFlight umgehen (Ruecken-an-Ruecken-
-    // Warteschlange aus v1.2.66). Auf Single-Player-PC-Web-BLE nur echte Kanten (halt/bremsEin/haarnadelBlick/
-    // boxEinfahrtDringend), NICHT jede sanfte 0,06-Rampe von scharfRunter!
-    const mehrSpielerAktiv = typeof zweiSpieler !== 'undefined' && zweiSpieler
-      && typeof zusatzAktiv === 'function' && zusatzAktiv().length > 0;
-    const istNativApp = typeof window !== 'undefined' && !!(window.OMEGA_APP && window.OMEGA_APP.nativ);
-    const dringendFlanke = !!(halt || bremsEin || haarnadelBlick || boxEinfahrtDringend);
     if (car.writeInFlight && jetzt - (car.writeSeit || 0) < FUNK_HAENGT_MS) {
       // BESTELLT: Latenz (Stabilitaet und geringe Latenz auf 100-EUR-Handys, 2 Spieler + 2 NPCs).
       // Korrektur nach 1.2.66: 1.2.50 liess Einpark-/Haltefolgen (randHalt) und den Zieleinlauf
@@ -1586,20 +1559,16 @@
       // wird wie immer verworfen. Durchgereicht wird OHNE writeInFlight/writeGen anzufassen:
       // funkSchreiben() legt das Paket in den einen Warteplatz (ersetzt dort ein aelteres), und
       // der laufende Aufruf sendet es im selben Durchgang - erst danach faellt writeInFlight.
-      // v2.0.48 / v2.0.55: Nur im Single-Player-PC-Web-BLE duerfen harte Brems-/Haarnadel-Flanken
-      // laufender NPCs in den Warteplatz durchgereicht werden.
+      const g = car.ghost;
       const folge = g && (g.randHalt || g.finish);
-      const dringendNpc = !folge && !mehrSpielerAktiv && !istNativApp && dringendFlanke && g && g.running && car.role !== 'player';
-      if ((!folge && !dringendNpc) || car.testSenke) return;
-      const phase = folge ? (g.randHalt ? 'r:' : 'f:') + folge.phase : null;
+      if (!folge || car.testSenke) return;
+      const phase = (g.randHalt ? 'r:' : 'f:') + folge.phase;
       const pktNeu = buildCommandPacket(steer, throttle, lightBits, modeBytes,
                                         typeof lichtSchadenVon === 'function' ? lichtSchadenVon(car) : undefined);
-      if (folge ? (phase === car.letztePhase && funkPaketGleich(pktNeu, car.letztesPaket))
-                : funkPaketGleich(pktNeu, car.letztesPaket)) return;
-      if (folge) car.letztePhase = phase;
+      if (phase === car.letztePhase && funkPaketGleich(pktNeu, car.letztesPaket)) return;
+      car.letztePhase = phase;
       car.letztesPaket = pktNeu;
       car.letzterBefehl = [steer, throttle, lightBits];
-      car.letzteModeBytes = modeBytes ? [m16, m17, m18] : null;
       car.letzterBefehlAt = jetzt;
       car.funkDurchgereicht = (car.funkDurchgereicht || 0) + 1;
       recWrite(pktNeu, garageLabel(car));
@@ -1611,19 +1580,18 @@
     // NPCs und dem Fahrer ~110 Pakete/s ueber einen Bluetooth-Adapter; er war belegt, wiederholte und
     // verwarf (1.1.16: 4K geschrieben, 2,4K wiederholt, 1,2K verworfen) - auch die Pakete des Fahrers.
     // Jetzt teilen sich die NPCs ein festes Budget (npcSendeAbstand): ab dem zweiten NPC schreibt jeder
-    // seltener, ein unveraenderter Befehl noch seltener. Ein Wechsel auf Gas 0 (Halt) sowie v2.0.48 scharfes
-    // Abbremsen, Bremslicht-Anfang und neuer Haarnadel-Vorausblick gehen immer sofort.
+    // seltener, ein unveraenderter Befehl noch seltener. Ein Wechsel auf Gas 0 (Halt) geht immer sofort.
     // Einpark- und Haltefolgen (randHalt) und der Zieleinlauf (finish) bleiben im vollen Takt: ihre
     // Lenkimpulse und Bremsphasen dauern nur ~100 ms.
-    if (g && g.running && car.role !== 'player' && !g.randHalt && !g.finish) {
+    if (car.ghost && car.ghost.running && car.role !== 'player' && !car.ghost.randHalt && !car.ghost.finish) {
       const abstand = npcSendeAbstand();
-      const gleich = lb && lb[0] === steer && lb[1] === throttle
-                     && lb[2] === lightBits && modusGleich;
+      const gleich = car.letzterBefehl && car.letzterBefehl[0] === steer && car.letzterBefehl[1] === throttle
+                     && car.letzterBefehl[2] === lightBits;
+      const halt = throttle === 0 && car.letzterBefehl && car.letzterBefehl[1] !== 0;
       const seit = jetzt - (car.letzterBefehlAt || 0);
-      if (!dringend && seit < (gleich ? Math.max(abstand, NPC_GLEICH_MS) : abstand)) return;
+      if (!halt && seit < (gleich ? Math.max(abstand, NPC_GLEICH_MS) : abstand)) return;
     }
     car.letzterBefehl = [steer, throttle, lightBits];
-    car.letzteModeBytes = modeBytes ? [m16, m17, m18] : null;
     car.letzterBefehlAt = jetzt;
     const gen = (car.writeGen || 0) + 1;
     car.writeGen = gen;
@@ -5658,15 +5626,17 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   // das Ziehen an den Rand beginnt ein Teil vor dem Boxenplatz (Phase 'rand' mit p.vorlauf, gehalten wird erst am Platz).
   const PIT_RAND_ORT = 1.0;
   function pitRandQuer(p) { return p && (p.ort === 'rand' || p.ort === 'boxengasse') ? PIT_RAND_ORT : PIT_RAND; }
-  // v2.0.43 / v2.0.51: Carrera Hybrid Boxengasse (0x0e Einfahrt -> 0x0f Bucht):
-  // Einschwingzeit in 0x0f (genug Weg, um vollstaendig in die verbreiterte Bucht einzufahren),
-  // Timeout auf 0x0e (auf 0x0e wird NIEMALS gehalten - sonst steht der NPC am rechten Rand der Hauptspur),
-  // Entprellung beim Verlassen von 0x0e ohne 0x0f und Sim-Fallback.
-  const PIT_BOX_BAY_SETTLE_MS = 650;
+  // v2.0.43 / v2.0.51 / v2.0.58: Carrera Hybrid Boxengasse (0x0e Einfahrt -> 0x0f Bucht):
+  // v2.0.58: Sobald das Auto die physische Boxenbucht (0x0f) erreicht, SOFORT Gas auf 0 (PIT_BOX_BAY_SETTLE_MS = 0),
+  // damit die Firmware bei ihrem kurzen Eigen-Halt kein Gas mehr sieht und das Auto nicht vorzeitig mit
+  // Uebertempo auf die Hauptbahn herausschiesst.
+  const PIT_BOX_BAY_SETTLE_MS = 0;
   const PIT_BOX_EIN_TIMEOUT_MS = 4500;
   const PIT_BOX_VERLASSEN_MS = 180;
+  const PIT_BOX_STAND_VERLASSEN_MS = 250;
   const PIT_BOX_FALLBACK_MS = 1400;
-  const PIT_BOX_EXIT_NPC_MS = 2200;
+  const PIT_BOX_EXIT_NPC_MS = 2800;
+  const PIT_BOX_EXIT_NPC_MIN = 0.32;
   // v1.7.124 BESTELLT: "am rand pitstop bei npcs im echten fahren: abrupter bremsen, vorher langsamer, am anfang des
   // geradenteils maximale rechts querlage und moeglichst auf demselben teil halten. Die rechtslage soll dabei nicht von
   // max querlage begrenzt werden". Beim Tankort 'rand':
@@ -6057,11 +6027,11 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     }
     const p = car.ghost && car.ghost.pit;
     if (!p) return null;
-    // v2.0.51: Carrera Hybrid Boxengasse: vor der Einfahrt ruhig auf Formationstempo (0,42) abbremsen,
-    // auf 0x0E (Einfahrt) mit stetigem Vortrieb (0,48, ohne Abbremsen!) und vollem Rechtseinschlag
-    // sicher ueber die gestrichelte Linie in die Bucht (0x0F) ziehen; erst auf 0x0F sanft hineinrollen.
+    // v2.0.51 / v2.0.58: Carrera Hybrid Boxengasse: vor der Einfahrt ruhig auf Formationstempo (0,42) abbremsen,
+    // auf 0x0E (Einfahrt) mit stetigem Vortrieb (0,48) und vollem Rechtseinschlag sicher in die Bucht (0x0F) ziehen;
+    // sobald 0x0F erreicht ist, SOFORT Ziel 0 (kein Gas mehr waehrend des Firmware-Halts!).
     if (p.phase === 'box_einfahrt') {
-      if (car.tileCode === CODE_BOX_BUCHT) return Math.max(GHOST_READ_MIN, formationPace() * 0.85);
+      if (car.tileCode === CODE_BOX_BUCHT || car.tileCode === CODE_PIT) return 0;
       if (p.boxGesehen || car.tileCode === CODE_BOX_EIN) return Math.max(formationPace() * 1.15, 0.48);
       return formationPace();
     }
@@ -6675,7 +6645,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         p.boxGesehen = true;
         p.boxVerlassenSeit = 0;
         if (code === CODE_BOX_BUCHT || code === CODE_PIT) {
-          // Erst in der echten Boxenbucht (0x0F) sauber hineinrollen und dann exakt die Standzeit halten.
+          // v2.0.58: In der echten Boxenbucht (0x0F) sofort auf stand (Gas 0 / 0xDF, Lenkung 0) schalten,
+          // damit die Firmware das Auto in der Bucht haelt statt es durch Nachgasen herauszuschiessen.
           if (!p.boxBayAt) p.boxBayAt = now;
           if (now - p.boxBayAt >= PIT_BOX_BAY_SETTLE_MS) {
             npcBoxStehen(car);
@@ -6778,6 +6749,45 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       return true;
     }
     if (p.phase === 'stand') {
+      // v2.0.58: Kein Stehenbleiben mitten auf der Hauptbahn! Verlaesst ein echtes Auto die
+      // Carrera-Hybrid-Boxenbucht vorzeitig auf eine normale Bahnkachel (z. B. 0x02), nicht mitten
+      // auf der Strecke weiter parken, sondern geordnet und gedaempft weiterfahren.
+      if (p.ort === 'boxengasse' && !car.sim) {
+        const codeS = car.tileCode;
+        const aufHauptbahn = codeS !== undefined && codeS !== null && codeS !== 0xff
+          && codeS !== TILE_OFFTRACK && !(typeof isBoxCode === 'function' && isBoxCode(codeS));
+        if (aufHauptbahn) {
+          if (!p.standVerlassenSeit) p.standVerlassenSeit = now;
+          if (now - p.standVerlassenSeit >= PIT_BOX_STAND_VERLASSEN_MS) {
+            const gestandenMs = now - (p.at || now);
+            npcBoxKlang(car, false);
+            g.unparkAt = now;
+            g.boxExitBis = now + PIT_BOX_EXIT_NPC_MS;
+            g.iTerm = 0;
+            if (gestandenMs >= 1500) {
+              p.phase = 'raus'; p.at = now;
+              npcBoxDienst(car, p.plan);
+              const willE = reifenPassend();
+              const neuMixE = (p.plan && p.plan.zielMischung) ? p.plan.zielMischung : (willE === 'regen' ? 'regen' : 'mittel');
+              if (g.reifen !== willE || g.npcMischung !== neuMixE) {
+                g.reifen = willE;
+                if (willE === 'regen') g.npcMischung = 'regen';
+                ghostOberflaecheSetzen(car);
+              }
+              log(garageLabel(car) + ': hat Boxenbucht nach ' + (gestandenMs / 1000).toFixed(1)
+                  + ' s verlassen – faehrt gedaempft weiter (kein Halt auf der Bahn).', 'info');
+              return true;
+            }
+            log(garageLabel(car) + ': aus Boxenbucht gerollt (0x' + codeS.toString(16).padStart(2, '0')
+                + ') – kein Halt auf der Hauptbahn, naechster Versuch in der naechsten Runde.', 'info');
+            g.pit = null;
+            pitPlatzRaeumen(car);
+            return false;
+          }
+        } else {
+          p.standVerlassenSeit = 0;
+        }
+      }
       if (now - p.at >= p.laenge) {
         p.phase = 'raus'; p.at = now;
         if (p.ort === 'rand' && pitLinksKurveVoraus(g, p)) p.lrAt = now;   // v1.8.13: Linkskurve nach dem Boxenteil: Links-Rechts-Impuls
@@ -6849,6 +6859,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     return s && s.value === 'rand' ? 'rand' : 'folge';
   }
   // Nicht-pittende NPCs auf der Boxengassen-Kachel links halten, damit sie nicht versehentlich rechts abbiegen.
+  // v2.0.58: Die Vorgaenger-Kachel (bi - 1) nur dann links halten, wenn sie eine Gerade ist (tileTightness === 0) -
+  // niemals in einer Rechtskurve oder Haarnadel direkt vor der Boxengasse nach links zwingen!
   function pitBoxengasseMeiden(car) {
     if (!npcBoxengasseAktiv() || !car || !car.ghost || car.ghost.pit) return false;
     const tiles = currentTrackTiles;
@@ -6856,7 +6868,11 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     const boxen = pitBoxIndizes();
     if (!boxen.length) return typeof isCarreraBoxCode === 'function' && isCarreraBoxCode(car.tileCode);
     const n = tiles.length;
-    return boxen.some((bi) => car.ghost.tileIndex === bi || car.ghost.tileIndex === ((bi - 1 + n) % n));
+    return boxen.some((bi) => {
+      if (car.ghost.tileIndex === bi) return true;
+      const vor = (bi - 1 + n) % n;
+      return car.ghost.tileIndex === vor && tiles[vor] && tileTightness(tiles[vor].type) === 0;
+    });
   }
   // v1.3.123: maximale NPC-Querlage (Optionen -> NPCs). BESTELLT: "Bei allen NPC-Linien ca. 5 %
   // der Aussenseite begrenzen ... das Firmware-Update erlaubt den NPCs weit aussen zu fahren,
@@ -11956,7 +11972,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
           offTrack ? 'err' : 'info');
     }
 
-    let steer = 0, throttle = 0, brake = 0, weave = 0;
+    let steer = 0, throttle = 0, brake = 0, weave = 0, boxExitDeckel = 1;
     if (armed && !offTrack) {
       // ---- speed ----
       // Eigenes Tempo je Auto, sonst das globale. So laesst sich ein Feld mit
@@ -12261,16 +12277,6 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
           target = Math.max(target * rampe, Math.min(target, GHOST_LESE_TEMPO));
         }
       }
-      // v2.0.43: Nach Ausfahrt aus der Carrera Hybrid Boxengasse zusaetzliche Deckel-Rampe gegen Firmware-Schub.
-      if (g.boxExitBis) {
-        if (now >= g.boxExitBis) {
-          g.boxExitBis = 0;
-        } else {
-          const pBx = 1 - (g.boxExitBis - now) / PIT_BOX_EXIT_NPC_MS;
-          const bxDeckel = formationPace() + (1 - formationPace()) * Math.max(0, Math.min(1, pBx));
-          target = Math.min(target, bxDeckel);
-        }
-      }
 
       // ---- DER BOXENSTOPP UEBERSCHREIBT DAS ZIEL ------------------------------------
       //
@@ -12282,6 +12288,20 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       // v1.0.28: jeder NPC mit Challenger-Auftrag (Time Attack), nicht mehr eine eigene Rolle.
       if (g.challenger && typeof challengerZiel === 'function') target = challengerZiel(car, target, spice);
       target = ghostFahrBoden(car, target, now);
+      // v2.0.58: Ausfahrrampe aus der Carrera Hybrid Boxengasse NACH ghostFahrBoden (sonst hebt der Fahrboden
+      // den Deckel wieder an!) — startet sanft bei 0,32 (in 0x0F <= 0,34) gegen Firmware-Ausschuss.
+      if (g.boxExitBis) {
+        if (now >= g.boxExitBis) {
+          g.boxExitBis = 0;
+        } else {
+          const pBx = Math.max(0, Math.min(1, 1 - (g.boxExitBis - now) / PIT_BOX_EXIT_NPC_MS));
+          boxExitDeckel = PIT_BOX_EXIT_NPC_MIN + (1 - PIT_BOX_EXIT_NPC_MIN) * pBx;
+          if (car.tileCode === CODE_BOX_BUCHT || car.tileCode === CODE_PIT) {
+            boxExitDeckel = Math.min(boxExitDeckel, 0.34);
+          }
+          target = Math.min(target, boxExitDeckel);
+        }
+      }
       // v1.0.37: das Safety Car bleibt unter Gelb nie stehen (SC_MIN_TEMPO).
       const scAufstellung = car.role === 'safetycar' && g.aufstellZiel !== undefined && g.aufstellZiel !== null;
       // v1.1.41: unter Gelb dieselben Grenzen wie das Feld - Mindesttempo 0,37 und Haarnadel-Obergrenze 0,35
@@ -12744,10 +12764,11 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     // v2.0.43: Waehrend der Standphase in der Box (insb. Carrera Hybrid Boxengasse) hart 0 senden,
     // damit die Firmware das Auto nicht vor Ablauf der exakten Standzeit weiterfahren laesst.
     const boxStehtHart = !!(g.pit && g.pit.phase === 'stand');
-    const drive = boxStehtHart ? 0
+    let drive = boxStehtHart ? 0
       : (car.role === 'online'
         ? Math.max(0, (armed && !offTrack && !g.onlineWartet) ? out.motorPWM : 0)
         : scGegenschubDrive(car, (armed && !offTrack) ? out.motorPWM : 0));
+    if (!boxStehtHart && boxExitDeckel < 1 && drive > boxExitDeckel) drive = boxExitDeckel;
     npcVerbrauchTakt(car, drive, dt);   // v1.8.105: Tank und Reifen mit dem Byte, das hinausgeht
     if (boxStehtHart || !armed || offTrack || (car.role === 'online' && g.onlineWartet && drive === 0)) { e.state.speedKmh = 0; e.state.virtualSpeed = 0; }
     let lights = car.railLight !== null && car.railLight !== undefined
@@ -13013,9 +13034,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     // Die abgenommene Grundlinie: nass kostet 0,85, trocken nichts. Ueber dieselbe Rampe,
     // damit auch dieser Teil nicht springt.
     const basis = 1 + (GHOST_REGEN_TEMPO - 1) * nass;
-    // Und darauf das Verhaeltnis der Griffe. Bei passenden Reifen (Mittel im Trockenen, Regen im Regen)
-    // ist es genau 1; Weich faehrt schneller, Hart etwas ruhiger aber haltbarer.
-    return basis * Math.sqrt(Math.max(0.05, griff) / Math.max(1e-6, griffSoll));
+    // Und darauf das Verhaeltnis der Griffe. v2.0.58: strikt auf <= 1,00 (basis) gedeckelt, damit kein NPC-Reifen
+    // ueber das kalibrierte physikalische Kurvenlimit (v1.9.91) hinaus beschleunigt.
+    return basis * Math.min(1, Math.sqrt(Math.max(0.05, griff) / Math.max(1e-6, griffSoll)));
   }
 
   function ghostOberflaecheSetzen(car) {
@@ -13026,7 +13047,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       ? npcReifenGriffZeile(car)
       : (REIFEN_GRIFF[reifen] || REIFEN_GRIFF.trocken);
     const nass = ghostNassAnteil(car);
-    g.engine.config.gripScale = z.dry + (z.rain - z.dry) * nass;
+    // v2.0.58: gripScale niemals > 1,00 fuer NPCs (sonst unterschaetzt der Motor den Bremsweg).
+    g.engine.config.gripScale = Math.min(1, z.dry + (z.rain - z.dry) * nass);
     // Oel (Zufallsevents): weniger Griff als nass, wie beim Spieler.
     if (zevAktiv !== null && zevAktiv.art === 'oel' && nass > 0 && zevImBereich(car)) g.engine.config.gripScale *= ZEV_OEL_GRIP;
     // Nur Slicks schwimmen auf; Regenreifen sind geschnitten, um Wasser wegzufuehren -

@@ -51588,8 +51588,8 @@
         if (!rt.ok || !rv.ok) f.push('mc12gt1 Dateien fehlen fuer ' + lid);
       }
 
-      // 8. Lackierungsauswahl-Audit v2.0.22 / v2.0.32: nur echte Lackierungen, keine Einfärbungen, echte Vorschaubilder
-      const multi = ['p992gt3r', 'mustanggt3', 'audirs5', 'mc12gt1', 'lolat70', 'capri_gr5', 'corvettec6r', 'formel26', 'archerr9', 'cavallo360', 'nsx', 'spirit300', 'kongei', 'morley900', 'fmccentre04'];
+      // 8. Lackierungsauswahl-Audit v2.0.22 / v2.0.32 / v2.0.60: nur echte Lackierungen, keine Einfärbungen, echte Vorschaubilder
+      const multi = ['p992gt3r', 'mustanggt3', 'audirs5', 'mc12gt1', 'lolat70', 'capri_gr5', 'corvettec6r', 'corvettec8r', 'formel26', 'archerr9', 'cavallo360', 'nsx', 'spirit300', 'kongei', 'morley900', 'fmccentre04'];
       for (const id of multi) {
         if (vfOhneFarbe(id)) f.push(id + ': sollte Lackierungen anbieten');
         if (vfLackFarbenFuer(id).length !== 0) f.push(id + ': bietet Einfärbungen an');
@@ -55354,4 +55354,81 @@
       evoStoppen(true);
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  stAdd('Corvette Z06 GT3.R (corvettec8r) Lackierungen v2.0.60: Gelb/Schwarz #81, Schwarz/Gelb #82 & Weiss/Rot #24', async () => {
+    const f = [], mass = [];
+    try {
+      const soll = [
+        ['gelbschwarz', 'c8r_livree_gelbschwarz.webp', 'vorschau.webp'],
+        ['schwarzgelb', 'c8r_livree_schwarzgelb.webp', 'vorschau_schwarzgelb.webp'],
+        ['weissrot',    'c8r_livree_weissrot.webp',    'vorschau_weissrot.webp'],
+      ];
+      const reg = VF_LIVREES.corvettec8r || [];
+      if (reg.length !== 3) f.push('VF_LIVREES.corvettec8r Laenge != 3: ' + reg.length);
+      if (VF_LIVREE_VORGABE.corvettec8r !== 'gelbschwarz') f.push('VF_LIVREE_VORGABE.corvettec8r != gelbschwarz');
+      const opts = vfLackOptionen('corvettec8r');
+      if (opts.length !== 4) f.push('vfLackOptionen(corvettec8r) != 4: ' + opts.length);
+      for (const [id, tex, vorschau] of soll) {
+        if (!reg.some(([rid]) => rid === id)) f.push('VF_LIVREES fehlt ' + id);
+        if (vfLivreeVorschauUrl('corvettec8r', id) !== 'img/autos/corvettec8r/' + vorschau) {
+          f.push('vfLivreeVorschauUrl falsch fuer ' + id + ': ' + vfLivreeVorschauUrl('corvettec8r', id));
+        }
+      }
+      if (vfLivreeVorschauUrl('corvettec8r', '') !== 'img/autos/corvettec8r/vorschau_original.webp') {
+        f.push('Original-Vorschau-URL falsch: ' + vfLivreeVorschauUrl('corvettec8r', ''));
+      }
+      // Beide JSONs (auto.json + auto_perf.json) pruefen
+      for (const jf of ['auto.json', 'auto_perf.json']) {
+        const j = await (await fetch('img/autos/corvettec8r/' + jf, { cache: 'no-store' })).json();
+        const liv = j && j.livree;
+        if (!liv || liv.paint !== 'tx_body.webp' || !Array.isArray(liv.list) || liv.list.length !== 3) {
+          f.push(jf + ': livree-Block unvollstaendig');
+        } else {
+          for (const [id, tex, vorschau] of soll) {
+            const e = liv.list.find((x) => x.id === id);
+            if (!e || e.tex !== tex || e.vorschau !== vorschau) f.push(jf + ': Eintrag fehlerhaft fuer ' + id);
+          }
+        }
+      }
+      // Alle 3 Texturen (2048x2048) + 4 Vorschaubilder laden und Farbsignaturen pruefen
+      const ladeBild = (url) => new Promise((res, rej) => {
+        const im = new Image();
+        im.onload = () => res(im);
+        im.onerror = () => rej(new Error('Ladefehler: ' + url));
+        im.src = url + '?v=2060';
+      });
+      for (const vu of ['vorschau.webp', 'vorschau_schwarzgelb.webp', 'vorschau_weissrot.webp', 'vorschau_original.webp']) {
+        const im = await ladeBild('img/autos/corvettec8r/' + vu);
+        if (!(im.naturalWidth >= 320 && im.naturalHeight >= 180)) f.push(vu + ' zu klein: ' + im.naturalWidth + 'x' + im.naturalHeight);
+      }
+      const cv = document.createElement('canvas'); cv.width = 256; cv.height = 256;
+      const ctx = cv.getContext('2d', { willReadFrequently: true });
+      for (const [id, tex] of soll) {
+        const im = await ladeBild('img/autos/corvettec8r/' + tex);
+        if (im.naturalWidth !== 2048 || im.naturalHeight !== 2048) {
+          f.push(tex + ' nicht 2048x2048: ' + im.naturalWidth + 'x' + im.naturalHeight);
+        }
+        ctx.clearRect(0, 0, 256, 256);
+        ctx.drawImage(im, 0, 0, 256, 256);
+        const d = ctx.getImageData(0, 0, 256, 256).data;
+        let gelb = 0, dunkel = 0, weiss = 0, rot = 0;
+        const n = 256 * 256;
+        for (let i = 0; i < d.length; i += 4) {
+          const r = d[i], g = d[i + 1], b = d[i + 2];
+          if (r > 180 && g > 130 && b < 70) gelb++;
+          if (r < 45 && g < 45 && b < 50) dunkel++;
+          if (r > 215 && g > 215 && b > 215) weiss++;
+          if (r > 165 && g < 75 && b < 55) rot++;
+        }
+        const pG = gelb / n, pD = dunkel / n, pW = weiss / n, pR = rot / n;
+        if (id === 'gelbschwarz' && !(pG > 0.20 && pD > 0.10)) f.push('gelbschwarz Farbanteil unplausibel: G=' + (pG * 100).toFixed(1) + '% D=' + (pD * 100).toFixed(1) + '%');
+        if (id === 'schwarzgelb' && !(pD > 0.22 && pG > 0.10)) f.push('schwarzgelb Farbanteil unplausibel: D=' + (pD * 100).toFixed(1) + '% G=' + (pG * 100).toFixed(1) + '%');
+        if (id === 'weissrot' && !(pW > 0.16 && pR > 0.08)) f.push('weissrot Farbanteil unplausibel: W=' + (pW * 100).toFixed(1) + '% R=' + (pR * 100).toFixed(1) + '%');
+        mass.push(id + '(G' + (pG * 100).toFixed(0) + '/D' + (pD * 100).toFixed(0) + '/W' + (pW * 100).toFixed(0) + '/R' + (pR * 100).toFixed(0) + '%)');
+      }
+    } catch (e) {
+      f.push('Ausnahme: ' + (e && e.message || e));
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : '3x 2048x2048 + 4 Vorschaubilder ok: ' + mass.join(', ') };
   });

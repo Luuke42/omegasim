@@ -1212,5 +1212,28 @@
   "Object_95",
   "Object_97",
   "Object_99"
- ]
+ ],
+ "livree": {
+  "paint": "tx_body.webp",
+  "list": [
+   {
+    "id": "gelbschwarz",
+    "name": "Gelb / Schwarz #81",
+    "tex": "c8r_livree_gelbschwarz.webp",
+    "vorschau": "vorschau.webp"
+   },
+   {
+    "id": "schwarzgelb",
+    "name": "Schwarz / Gelb #82",
+    "tex": "c8r_livree_schwarzgelb.webp",
+    "vorschau": "vorschau_schwarzgelb.webp"
+   },
+   {
+    "id": "weissrot",
+    "name": "Weiß / Rot #24",
+    "tex": "c8r_livree_weissrot.webp",
+    "vorschau": "vorschau_weissrot.webp"
+   }
+  ]
+ }
 }

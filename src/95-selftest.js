@@ -54441,31 +54441,33 @@
       setPitState('off'); dashBoxZuruecksetzen();
       mass.push('Spieler 0x0F-Bindung ok');
 
-      // --- 4. NPC: Auf 0x0E (normale Breite) NIEMALS anhalten, stetiger Vortrieb -> auf 0x0F SOFORT (0 ms) in stand ---
+      // --- 4. NPC: Unter 100 km/h (< 0,367) auf 0x0E einfahren (0,31 -> 0,32) -> 260 ms Einzug auf 0x0F (0,28) -> stand ---
       const npc = { device: { id: 'b51-1' }, role: 'ghost', sim: false, tileCode: 0x02, tileCount: 20, testSenke: [],
-                    ghost: { running: true, tileIndex: 1, pit: { phase: 'anfahrt', platz: 0, laenge: 4500, at: uhr, grund: 'sprit' } } };
+                    ghost: { running: true, tileIndex: 1, pit: { phase: 'anfahrt', ort: 'boxengasse', platz: 0, laenge: 4500, at: uhr, grund: 'sprit' } } };
       garage.length = 0; garage.push(npc);
       pitPlatzBelegen(npc, 0);
       pitTick(npc);
       if (npc.ghost.pit.phase !== 'box_einfahrt') f.push('NPC 2 Teile vorher nicht in box_einfahrt');
       const vVor = pitZiel(npc);
-      if (!(vVor >= 0.40 && vVor <= 0.44)) f.push('Anfahrtempo vor 0x0E falsch: ' + vVor);
-      // Auf 0x0E: Zieltempo steigt leicht fuer stetigen Vortrieb (kein Bremsen!) und nach 2 s noch KEIN stand!
+      if (!(vVor >= 0.29 && vVor <= 0.35)) f.push('Anfahrtempo vor 0x0E nicht < 100 km/h: ' + vVor);
+      // Auf 0x0E: Zieltempo bleibt unter 100 km/h (0,32 = ~87 km/h) und nach 2 s noch KEIN stand!
       npc.tileCode = CODE_BOX_EIN; npc.tileCount = 21; npc.ghost.tileIndex = 3;
       uhr += 300; pitTick(npc);
       const vEin = pitZiel(npc);
-      if (!(vEin >= 0.48 && vEin > vVor)) f.push('0x0E-Vortrieb zu niedrig: ' + vEin + ' vs ' + vVor);
+      if (!(vEin >= 0.30 && vEin <= 0.36)) f.push('0x0E-Vortrieb nicht unter 100 km/h (<0,367): ' + vEin);
       pitBlinkSetzen(npc.ghost, uhr);
       if (npc.ghost.pitBlink) f.push('pitBlink blinkte schon waehrend box_einfahrt');
       uhr += 2000; pitTick(npc);
       if (!npc.ghost.pit || npc.ghost.pit.phase !== 'box_einfahrt') {
         f.push('Echter NPC hielt nach 2 s auf 0x0E (normale Breite) an: ' + (npc.ghost.pit && npc.ghost.pit.phase));
       }
-      // Auf 0x0F (Bucht, v2.0.58): sofort 0-ms-Stopp (pitZiel=0, phase='stand'), kein 650-ms-Weiterfahren gegen Firmware-Halt!
+      // Auf 0x0F (Bucht, v2.0.59): erst 260 ms sanfter Einzug (0,28), danach sofort stand!
       npc.tileCode = CODE_BOX_BUCHT; npc.tileCount = 22;
-      if (pitZiel(npc) !== 0) f.push('pitZiel auf 0x0F nicht sofort 0 (' + pitZiel(npc) + ')');
       uhr += 45; pitTick(npc);
-      if (npc.ghost.pit.phase !== 'stand') f.push('NPC ging auf 0x0F nicht sofort in stand (' + npc.ghost.pit.phase + ')');
+      if (npc.ghost.pit.phase !== 'box_einfahrt') f.push('NPC schaltete auf 0x0F bei 0 ms zu frueh auf stand');
+      if (pitZiel(npc) !== PIT_BOX_BAY_ROLL) f.push('pitZiel beim 0x0F-Einzug falsch: ' + pitZiel(npc));
+      uhr += PIT_BOX_BAY_SETTLE_MS + 20; pitTick(npc);
+      if (npc.ghost.pit.phase !== 'stand') f.push('NPC ging nach 0x0F-Einzug nicht in stand (' + npc.ghost.pit.phase + ')');
       const standStart = npc.ghost.pit.at;
       uhr = standStart + 4500; pitTick(npc);
       if (npc.ghost.pit.phase !== 'raus' || pitQuer(npc) !== 0) {
@@ -54504,7 +54506,7 @@
       if (ges.length !== 2 || ges[1].b[6] !== 0xdf) {
         f.push('0x0F-Halt (throttle=0) bei 6 NPCs verzoegert/geschluckt (n=' + ges.length + ')');
       }
-      mass.push('NPC 0x0E-Vortrieb 0,48 -> 0x0F-Soforthalt, Abbruch ohne 0x0F, v1.9.91-Halt ok');
+      mass.push('NPC <100kmh-Einfahrt (0,31->0,32) + 260ms-0x0F-Einzug, Abbruch ohne 0x0F, v1.9.91-Halt ok');
     } finally {
       Date.now = merk.now;
       performance.now = merk.pnow;
@@ -55188,17 +55190,28 @@
       ghostCfg.pitAn = true; ghostCfg.pitBoxengasse = true;
       if ($('ghost-pit-ort')) $('ghost-pit-ort').value = 'boxengasse';
 
-      // 1) NPC: 0 ms Halt auf 0x0F + Bahnmitte-Schutz (verlaesst echtes Auto 0x0F waehrend stand auf 0x02 -> Abbruch!)
-      if (PIT_BOX_BAY_SETTLE_MS !== 0) f.push('PIT_BOX_BAY_SETTLE_MS=' + PIT_BOX_BAY_SETTLE_MS + ' != 0');
+      // 1) NPC: Einfahrt < 100 km/h (0,31/0,32, Deckel <= 0,34), Kachel -3 ohne Rechtszug (pitQuer === null),
+      //    260 ms Einzug auf 0x0F -> stand + Bahnmitte-Schutz (verlaesst echtes Auto 0x0F waehrend stand -> Abbruch!)
+      if (!(PIT_BOX_ANFAHRT_TEMPO < 0.367 && PIT_BOX_EIN_TEMPO < 0.367 && PIT_BOX_EIN_MAX_DRIVE < 0.367)) {
+        f.push('NPC Boxeneinfahrt nicht unter 100 km/h (< 0,367)');
+      }
       const npc = stNpcVbAuto('N58');
-      npc.sim = false; npc.tileCode = CODE_BOX_EIN; npc.tileCount = 10; npc.ghost.tileIndex = 3;
-      npc.ghost.pit = { phase: 'box_einfahrt', ort: 'boxengasse', platz: 0, laenge: 5000, at: uhr, boxGesehen: true, grund: 'sprit' };
+      npc.sim = false; npc.tileCode = 0x02; npc.tileCount = 9; npc.ghost.tileIndex = 0; // Kachel -3 vor PIT (Index 3)
+      npc.ghost.pit = { phase: 'anfahrt', ort: 'boxengasse', platz: 0, laenge: 5000, at: uhr, grund: 'sprit' };
       garage.length = 0; garage.push(npc);
       pitPlatzBelegen(npc, 0);
+      if (pitQuer(npc) !== null) f.push('NPC zog auf Kachel -3 schon rechts statt Ideallinie (' + pitQuer(npc) + ')');
+      if (pitZiel(npc) !== PIT_BOX_ANFAHRT_TEMPO) f.push('NPC drosselte auf Kachel -3 nicht auf ' + PIT_BOX_ANFAHRT_TEMPO);
+      npc.tileCode = CODE_BOX_EIN; npc.tileCount = 10; npc.ghost.tileIndex = 3;
+      npc.ghost.pit = { phase: 'box_einfahrt', ort: 'boxengasse', platz: 0, laenge: 5000, at: uhr, boxGesehen: true, grund: 'sprit' };
       npc.tileCode = CODE_BOX_BUCHT; npc.tileCount = 11;
-      if (pitZiel(npc) !== 0) f.push('NPC pitZiel auf 0x0F != 0');
       pitTick(npc);
-      if (npc.ghost.pit.phase !== 'stand') f.push('NPC auf 0x0F nicht sofort im stand (' + npc.ghost.pit.phase + ')');
+      if (npc.ghost.pit.phase !== 'box_einfahrt' || pitZiel(npc) !== PIT_BOX_BAY_ROLL) {
+        f.push('NPC rollte auf 0x0F nicht kurz sanft ein (' + npc.ghost.pit.phase + ', ' + pitZiel(npc) + ')');
+      }
+      uhr += PIT_BOX_BAY_SETTLE_MS + 20;
+      pitTick(npc);
+      if (npc.ghost.pit.phase !== 'stand') f.push('NPC auf 0x0F nach 260 ms nicht im stand (' + npc.ghost.pit.phase + ')');
       // Falls echtes Auto waehrend stand auf Hauptspur 0x02 rutscht -> nach >= 250 ms sofort abbrechen (kein Bahnmitte-Stopp!)
       npc.tileCode = 0x02; npc.tileCount = 12;
       uhr += 100; pitTick(npc);
@@ -55227,18 +55240,19 @@
       if (pitState !== 'servicing' || !dashInBox) f.push('0x00-Rauschen im Stand brach laufenden Boxenstopp ab!');
 
       // 4) Spieler: Selbstfahren ohne Lenken ('voll'): bei pitState='off' Box meiden (-0,20), bei 'limited' voll rechts (+1,0)
-      //    und Anfahr-Limit >= 0,48; auf 0x0F sofort servicing + Lenkung 0!
+      //    und Anfahr-Limit unter 100 km/h (0,33 = ~90 km/h); auf 0x0F nach 220 ms Einzug -> servicing + Lenkung 0!
       dashBoxZuruecksetzen(); setPitState('off');
       fahrhilfeModus = 'voll'; physicsEnabled = true;
       playerCar = { device: { id: 'p58' }, role: 'player', ghost: { tileIndex: 3 } };
       if (pitBoxMitlenkLenk(0) >= 0) f.push('voll pitState=off meidet Boxengasse nicht (' + pitBoxMitlenkLenk(0) + ')');
       requestPitStop();
-      if (limitPit < 0.47) f.push('voll Anfahr-Limit zu tief fuer Einfahrt: ' + limitPit);
+      if (!(limitPit >= 0.31 && limitPit < 0.367)) f.push('voll Anfahr-Limit nicht unter 100 km/h (~90 km/h): ' + limitPit);
       playerCar.ghost.tileIndex = 1; // 2 Teile vor PIT (Index 3)
       if (pitBoxMitlenkLenk(0) < 0.99) f.push('voll pitState=limited zieht 2 Teile vor PIT nicht +1,0 rechts');
       dashBoxCodePruefen(0x0f, 40); dashBoxCodePruefen(0x0f, 40);
+      uhr += PIT_BOX_STAND_MS + 20;
       pitLaneTick();
-      if (pitState !== 'servicing' || !pitThrottleLock) f.push('voll startete auf 0x0F keinen sofortigen Service+Lock (' + pitState + ')');
+      if (pitState !== 'servicing' || !pitThrottleLock) f.push('voll startete auf 0x0F keinen Service+Lock (' + pitState + ')');
       if (pitBoxMitlenkLenk(0.5) !== 0) f.push('voll lenkt in servicing nicht gerade (0)');
 
       // 5) RC-Modus (physicsEnabled = false): Stillstand auf 0x0F loest Auto-Service aus
@@ -55250,7 +55264,7 @@
       pitLaneTick();
       if (pitState !== 'servicing') f.push('RC-Modus Stillstand auf 0x0F loeste keinen Service aus (' + pitState + ')');
 
-      mass.push('NPC 0ms-Halt+Bahnmitte-Schutz, stale-0x0F weg, 0x00-stabil, voll (+1.0/-0.20/0.48) & RC ok');
+      mass.push('NPC <100kmh-Einfahrt+260ms-Einzug+Bahnmitte-Schutz, stale-0x0F weg, 0x00-stabil, voll (<100kmh) & RC ok');
     } finally {
       Date.now = merk.now;
       dashBoxZuruecksetzen(); setPitState('off');
@@ -55264,6 +55278,80 @@
       ghostCfg.pitAn = merk.pitAn; ghostCfg.pitBoxengasse = merk.pitBox;
       if ($('ghost-pit-ort') && merk.ort !== null) $('ghost-pit-ort').value = merk.ort;
       applySpeedLimit(); refreshPitThrottleLock();
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  stAdd('Evolutionary Learning v2.0.59: Genom, Credit Assignment, 1/5-Regel, Sim-Verbesserung & Zurueckstellen', async () => {
+    const f = [], mass = [];
+    try {
+      // 1) UI-Elemente in Entwicklertools vorhanden
+      for (const id of ['tab-evo', 'evo-car', 'evo-preset', 'evo-track-sample', 'evo-start', 'evo-resume-btn', 'evo-chart', 'evo-heatmap', 'evo-narration']) {
+        if (!$(id)) f.push('Element fehlt: #' + id);
+      }
+      if (!document.querySelector('#tab-misc [data-tab="evo"]')) f.push('Kachel in Entwicklertools fehlt');
+      if (evoOwnsCar({ device: { id: 'idle' } })) f.push('evoOwnsCar im Leerlauf true');
+
+      // 2) Fitness, Mutation & Credit Assignment auf Crash-Kachel
+      const tr = codeToTrack('SRG2R2GHLG2R2G').tiles;
+      const base = evoBasisGenom(tr);
+      if (base.v.length !== tr.length || base.q.length !== tr.length) f.push('Genomlaenge != Streckenlaenge');
+      if (!(evoFitness(7500, false, 1) > evoFitness(8500, false, 1) && evoFitness(8500, false, 1) > evoFitness(null, true, 0.9))) {
+        f.push('Fitness-Reihenfolge falsch');
+      }
+      const crashK = 6; // Haarnadel
+      const mut = evoMutate(base, 0.12, tr, [crashK], true);
+      if (!(mut.genome.v[crashK] < base.v[crashK])) f.push('Credit Assignment drosselte Crash-Kachel nicht');
+      if (!(mut.genome.b[(crashK - 1 + tr.length) % tr.length] > base.b[(crashK - 1 + tr.length) % tr.length])) {
+        f.push('Credit Assignment erhoehte Brems-Vorwegnahme vor Crash-Kachel nicht');
+      }
+
+      // 3) Trockenlauf-Evolution ueber mehrere Generationen verbessert Rundenzeit
+      $('evo-car').value = EVO_SIM_CAR_ID;
+      $('evo-track-sample').value = 'SRG2R2GHLG2R2G';
+      if ($('evo-preset').options.length) $('evo-preset').selectedIndex = 0;
+      $('evo-lambda').value = '4';
+      $('evo-sigma').value = '12';
+      $('evo-adapt').checked = true;
+      $('evo-credit').checked = true;
+      evoReset();
+      evoStarten('train');
+      evoSimLoopStop(); // deterministisch synchron schrittweise pruefen
+      let firstCleanMs = null;
+      for (let i = 0; i < 4200 && evo.gen < 6; i++) {
+        evoSimStep(0.05);
+        if (firstCleanMs === null && evo.best) firstCleanMs = evo.best.lapMs;
+      }
+      const bestAfter = evo.best ? evo.best.lapMs : null;
+      if (!firstCleanMs || !bestAfter) f.push('Trockenlauf erzeugte keine saubere Runde');
+      else if (!(bestAfter <= firstCleanMs)) f.push('Bestzeit verschlechtert: ' + firstCleanMs + ' -> ' + bestAfter);
+      mass.push('Sim Gen ' + evo.gen + ': ' + (firstCleanMs ? (firstCleanMs / 1000).toFixed(2) : '?')
+        + 's -> ' + (bestAfter ? (bestAfter / 1000).toFixed(2) : '?') + 's (' + evo.cleanLaps + ' sauber, ' + evo.crashes + ' Abfluege)');
+      evoStoppen(true);
+
+      // 4) Mensch-Zurueckstellen-Zyklus mit simuliertem Echt-Auto (Abflug -> waiting_human -> Zurueckstellen -> outlap)
+      const dummyCar = { device: { id: 'evo-real-test' }, alias: 'Evo-GT3', role: 'player', tileCode: 0x02, tileCount: 1,
+                         rx: { properties: { writeWithoutResponse: true }, writeValueWithoutResponse: () => Promise.resolve() } };
+      evo.sim = false; evo.car = dummyCar; evo.carId = dummyCar.device.id;
+      evo.aktiv = true; evo.pausiert = false; evo.modus = 'train';
+      evo.tiles = tr; evo.trackCode = 'SRG2R2GHLG2R2G';
+      evo.parent = evoBasisGenom(tr); evo.crashHeat = new Array(tr.length).fill(0);
+      evoBuildGeneration(null);
+      evoRundeNeuAnsetzen(rennZeitJetzt());
+      if (!evoOwnsCar(dummyCar)) f.push('evoOwnsCar fuer aktives Auto false');
+      evo.tileIndex = crashK; evo.tilesPassed = 4;
+      evoAbflugAusloesen('Test-Abflug');
+      if (evo.phase !== 'waiting_human') f.push('Nach Abflug nicht in waiting_human: ' + evo.phase);
+      if (evo.crashHeat[crashK] < 1) f.push('Abflug-Heatmap nicht gezaehlt');
+      evoAutoZurueckgestellt('Knopf');
+      if (evo.phase !== 'outlap') f.push('Nach Zurueckstellen nicht in outlap: ' + evo.phase);
+      evoStoppen(true);
+      evoReset();
+      mass.push('Credit Assignment, Fitness & Zurueckstellen-Fluss ok');
+    } catch (e) {
+      f.push('Ausnahme: ' + (e && e.message || e));
+    } finally {
+      evoStoppen(true);
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });

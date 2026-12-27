@@ -5658,6 +5658,35 @@
      dunkle Tinte - der wip-tag bringt seine eigene mit, und die ist hell. */
   .gar-roles button.on.zwei .wip-tag { background: rgba(6,18,31,.22); color: #06121f; }
   .gar-roles button.on.ghost { background: #7a6bd0; color: #f2eeff; }
+  /* ---- Evolutionary Learning (v2.0.59, Entwicklertools -> tab-evo) ---- */
+  .evo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+  .evo-vis-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; margin-top: 10px; }
+  .evo-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap: 8px; margin-top: 10px; }
+  .evo-kpi { background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
+  .evo-kpi small { display: block; color: var(--muted); font-size: 10.5px; text-transform: uppercase; letter-spacing: .04em; }
+  .evo-kpi b { display: block; font-size: 16px; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .evo-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 12px 14px; border-radius: 10px; margin-top: 10px;
+    border: 2px solid var(--info); background: rgba(56, 189, 248, .10); }
+  .evo-banner.crash { border-color: var(--bad); background: rgba(239, 68, 68, .14); }
+  .evo-banner.good { border-color: var(--good); background: rgba(34, 197, 94, .12); }
+  .evo-banner-txt b { display: block; font-size: 14px; }
+  .evo-banner-txt span { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .evo-narr { border-left: 3px solid var(--info); padding: 8px 12px; background: var(--panel-2);
+    border-radius: 0 8px 8px 0; font-size: 12.5px; line-height: 1.45; margin-top: 10px; }
+  .evo-svgbox { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px; }
+  .evo-svgbox h3 { margin: 0 0 6px 0; font-size: 13px; }
+  .evo-svgbox svg { width: 100%; height: auto; display: block; }
+  .evo-table { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+  .evo-table th, .evo-table td { text-align: left; padding: 5px 7px; border-bottom: 1px solid var(--border); }
+  .evo-table th { color: var(--muted); font-weight: 600; font-size: 11px; }
+  .evo-tag { display: inline-block; padding: 1px 6px; border-radius: 6px; font-size: 10.5px; font-weight: 600; }
+  .evo-tag.best { background: rgba(34,197,94,.2); color: var(--good); }
+  .evo-tag.crash { background: rgba(239,68,68,.2); color: var(--bad); }
+  .evo-tag.ok { background: rgba(56,189,248,.16); color: var(--info); }
+  .evo-lessons details { background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 11px; margin-top: 6px; }
+  .evo-lessons summary { cursor: pointer; font-weight: 600; font-size: 12.5px; }
+  .evo-lessons p { margin: 6px 0 0 0; font-size: 12px; color: var(--muted); line-height: 1.45; }
   .gar-roles button.on.off { background: var(--panel-3); color: var(--text); }
   /* Tempo je Ghost, direkt in der Zeile. Eine eigene Rasterzeile, damit der Regler die
      Breite hat, die er braucht - neben den Rollenknoepfen waere er 40 px schmal. */
@@ -6567,6 +6596,7 @@
   <button class="tab-btn" data-tab="probe" data-parent="misc" hidden style="display:none">Code-Sonde</button>
   <button class="tab-btn" data-tab="numtrain" data-parent="misc" hidden style="display:none">Zahlensysteme</button>
   <button class="tab-btn" data-tab="record" data-parent="misc" hidden style="display:none">Aufnahme-Modus</button>
+  <button class="tab-btn" data-tab="evo" data-parent="misc" hidden style="display:none">Evolutionary Learning</button>
   </nav>
   </div>
   <!-- Die INNEREN Reiter (Optionen-Kategorien, Mehrspieler-Modi, BLE-Werkbank, ...) in einer
@@ -6670,7 +6700,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">2.0.58</span></span>
+        <span class="foot-ver">v<span id="app-version">2.0.59</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -8812,6 +8842,19 @@
           <span>Eine echte Fahrt aufzeichnen, exakt nachfahren, und daraus eine
             Streckenzeichnung ableiten.</span>
         </button>
+        <button class="misc-tile goto-tab" data-tab="evo">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 39h36M8 35c5-1 8-12 13-14s8 4 12-5 6-8 9-9" stroke="var(--info)" stroke-width="2.8"/>
+            <circle cx="14" cy="28" r="2.6" fill="currentColor" stroke="none"/>
+            <circle cx="24" cy="21" r="2.6" fill="currentColor" stroke="none"/>
+            <circle cx="34" cy="15" r="2.6" fill="var(--good)" stroke="none"/>
+            <path d="M18 11l4 4m0-4l-4 4" stroke="var(--bad)" stroke-width="2.2"/>
+          </svg>
+          <b>Evolutionary Learning <span class="wip-tag">WIP</span></b>
+          <span>Maschinelles Lernen zum Anfassen: ein Auto trainiert sich selbst auf Bestzeit
+            &ndash; du stellst es nach Abfl&uuml;gen zur&uuml;ck.</span>
+        </button>
       </div>
     </div>
   </section>
@@ -8937,6 +8980,162 @@
       </div>
       <div id="macro-pfad-karte" style="margin-top:10px"></div>
       <p class="muted" id="macro-pfad-runden" style="font-size:12px; margin-top:8px"></p>
+    </div>
+  </section>
+
+  <section class="tabpage" id="tab-evo">
+    <button class="misc-back goto-tab" data-tab="misc">&larr; Entwicklertools</button>
+    <div class="card">
+      <h2>Evolutionary Learning <span class="wip-tag">WIP</span></h2>
+      <p class="muted">
+        Ein Einstieg ins <b>maschinelle Lernen</b> auf der echten Rennbahn (oder im schnellen
+        Trockenlauf): Das Auto startet mit einer vorsichtigen Grundabstimmung und probiert in
+        jeder Generation leicht <b>mutierte Fahrprofile</b> je Streckenteil aus &ndash; Zieltempo,
+        Bremspunkt und Ideallinie. Schnellere Runden &uuml;berleben (<b>Selektion</b>); fliegt
+        das Auto ab, stoppt es, merkt sich die Unfall-Kachel (<b>Credit Assignment</b>) und du
+        stellst es einfach wieder auf die Strecke.
+      </p>
+
+      <div class="evo-grid" style="margin-top:10px">
+        <div class="opt-row" style="flex-direction:column; align-items:stretch; gap:4px">
+          <div class="opt-label">Auto / Modus</div>
+          <div class="row" style="gap:6px">
+            <select id="evo-car" data-preset-skip style="flex:1"></select>
+            <button type="button" id="evo-car-refresh" title="Garage neu einlesen">&#8635;</button>
+          </div>
+        </div>
+        <div class="opt-row" style="flex-direction:column; align-items:stretch; gap:4px">
+          <div class="opt-label">Fahrgef&uuml;hl (Physik-Preset)</div>
+          <select id="evo-preset" data-preset-skip></select>
+        </div>
+        <div class="opt-row" style="flex-direction:column; align-items:stretch; gap:4px">
+          <div class="opt-label">Strecke <small id="evo-track-info" data-i18n-skip></small></div>
+          <select id="evo-track-sample" data-preset-skip>
+            <option value="current">Aktuelle Strecke (Editor / Scan)</option>
+            <option value="SG3R3G3R3">Lernkurs 1: Oval (12 Teile)</option>
+            <option value="SG2R2GLGR2G2L2">Lernkurs 2: S-Kurven (13 Teile)</option>
+            <option value="SRG2R2GHLG2R2G">Lernkurs 3: Haarnadel-Ring (14 Teile)</option>
+            <option value="SG2R3GL2GHR2GR2">Lernkurs 4: Technik-Kurs (16 Teile)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="evo-grid" style="margin-top:10px">
+        <div class="opt-row"><div class="opt-label">Population &lambda;<small>Kandidaten je Generation</small></div>
+          <div class="row" style="gap:6px; align-items:center">
+            <input type="range" id="evo-lambda" data-preset-skip min="2" max="8" step="1" value="4" style="width:95px">
+            <span class="opt-val" id="evo-lambda-val" data-i18n-skip>4</span>
+          </div></div>
+        <div class="opt-row"><div class="opt-label">Mutation &sigma;<small>Wie stark Gene variieren</small></div>
+          <div class="row" style="gap:6px; align-items:center">
+            <input type="range" id="evo-sigma" data-preset-skip min="2" max="25" step="1" value="10" style="width:95px">
+            <span class="opt-val" id="evo-sigma-val" data-i18n-skip>10 %</span>
+          </div></div>
+        <div class="opt-row"><div class="opt-label">Trockenlauf-Tempo<small>Nur ohne echtes Auto</small></div>
+          <select id="evo-simspeed" data-preset-skip>
+            <option value="1">1&times; (Echtzeit)</option>
+            <option value="5" selected>5&times; (flott)</option>
+            <option value="20">20&times; (Zeitraffer)</option>
+          </select></div>
+      </div>
+
+      <div class="evo-grid" style="margin-top:6px">
+        <div class="opt-row"><div class="opt-label">1/5-Erfolgsregel<small>Passt &sigma; automatisch an</small></div>
+          <label class="tgl"><input type="checkbox" id="evo-adapt" data-preset-skip checked><span></span></label></div>
+        <div class="opt-row"><div class="opt-label">Crash-Kreditvergabe<small>Drosselt gezielt Unfall-Kachel</small></div>
+          <label class="tgl"><input type="checkbox" id="evo-credit" data-preset-skip checked><span></span></label></div>
+        <div class="opt-row"><div class="opt-label">Crossover<small>Kombiniert Top-2-Genome</small></div>
+          <label class="tgl"><input type="checkbox" id="evo-cross" data-preset-skip checked><span></span></label></div>
+        <div class="opt-row"><div class="opt-label">Auto-Weiter nach R&uuml;tteln<small>Startet nach Zur&uuml;ckstellen</small></div>
+          <label class="tgl"><input type="checkbox" id="evo-autoshake" data-preset-skip checked><span></span></label></div>
+      </div>
+
+      <div class="row" style="gap:8px; flex-wrap:wrap; margin-top:12px">
+        <button type="button" class="primary" id="evo-start">Training starten</button>
+        <button type="button" id="evo-pause" disabled>Pause</button>
+        <button type="button" id="evo-stop" disabled>Stoppen</button>
+        <button type="button" id="evo-best-run" disabled>Bestzeit fahren</button>
+        <button type="button" id="evo-crash-btn" disabled>Abflug melden</button>
+        <button type="button" id="evo-reset">Lernstand zur&uuml;cksetzen</button>
+      </div>
+
+      <div class="evo-banner" id="evo-banner">
+        <div class="evo-banner-txt">
+          <b id="evo-banner-title" data-i18n-skip>Bereit f&uuml;r Generation 1</b>
+          <span id="evo-banner-sub" data-i18n-skip>W&auml;hle Auto (oder Trockenlauf), Strecke und Fahrgef&uuml;hl und starte das Training.</span>
+        </div>
+        <button type="button" class="primary" id="evo-resume-btn" hidden>Auto steht wieder &rarr; Weiter</button>
+      </div>
+
+      <div class="evo-kpis">
+        <div class="evo-kpi"><small>Generation</small><b id="evo-stat-gen" data-i18n-skip>0</b></div>
+        <div class="evo-kpi"><small>Kandidat</small><b id="evo-stat-cand" data-i18n-skip>&ndash;</b></div>
+        <div class="evo-kpi"><small>Bestzeit</small><b id="evo-stat-best" data-i18n-skip>&ndash;</b></div>
+        <div class="evo-kpi"><small>Mutation &sigma;</small><b id="evo-stat-sigma" data-i18n-skip>10 %</b></div>
+        <div class="evo-kpi"><small>Saubere Runden</small><b id="evo-stat-laps" data-i18n-skip>0</b></div>
+        <div class="evo-kpi"><small>Abfl&uuml;ge</small><b id="evo-stat-crash" data-i18n-skip>0</b></div>
+      </div>
+
+      <div class="evo-narr" id="evo-narration" data-i18n-skip>
+        <b>ML-Erz&auml;hler:</b> Noch kein Lauf gestartet. Jeder Streckenteil hat drei Gene: Zieltempo, Bremspunkt und Querlage.
+      </div>
+
+      <div class="evo-vis-grid">
+        <div class="evo-svgbox">
+          <h3>Lernkurve (Rundenzeit &uuml;ber Versuche)</h3>
+          <div id="evo-chart" data-i18n-skip></div>
+        </div>
+        <div class="evo-svgbox">
+          <h3>Strecken-Heatmap (gelerntes Tempo je Kachel)</h3>
+          <div id="evo-heatmap" data-i18n-skip></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Versuchsprotokoll &amp; Genom-Speicher</h3>
+      <p class="muted" style="font-size:11.5px">
+        Der Lernstand wird automatisch f&uuml;r jede Kombination aus <b>Auto + Strecke + Fahrgef&uuml;hl</b>
+        gespeichert. Die Fitness-Formel lautet: <code>Fitness = 1000 / Rundenzeit(s)</code> bei sauberer
+        Runde, sonst Teilpunkte nach Fortschritt minus Abflugstrafe.
+      </p>
+      <div style="max-height:220px; overflow:auto; margin-top:6px">
+        <table class="evo-table">
+          <thead><tr><th>Gen</th><th>Kand.</th><th>Zeit / Ort</th><th>Fitness</th><th>&Delta; Best</th><th>Status</th></tr></thead>
+          <tbody id="evo-log" data-i18n-skip></tbody>
+        </table>
+      </div>
+      <div class="row" style="gap:8px; flex-wrap:wrap; margin-top:10px">
+        <button type="button" id="evo-export">Best-Genom kopieren (JSON)</button>
+        <button type="button" id="evo-import-btn">Genom &uuml;bernehmen</button>
+      </div>
+      <textarea id="evo-json" spellcheck="false" data-i18n-skip data-preset-skip
+                placeholder="JSON eines gelernten Genoms zum Teilen oder Laden"
+                style="width:100%; min-height:64px; margin-top:6px; box-sizing:border-box; font-family:monospace; font-size:11px"></textarea>
+    </div>
+
+    <div class="card evo-lessons">
+      <h3>Mini-Kurs: Was lernst du hier &uuml;ber Maschinelles Lernen?</h3>
+      <details open>
+        <summary>1. Genom &amp; Parameterraum &ndash; was sind die &bdquo;Gene&ldquo; des Autos?</summary>
+        <p>Statt ein riesiges neuronales Netz mit zehntausenden Gewichten zu trainieren (das tausende Unf&auml;lle br&auml;uchte), nutzt unser Auto ein kompaktes <b>Kachel-Genom</b>: F&uuml;r jedes Streckenteil merkt es sich <b>Zieltempo</b>, <b>Brems-Vorwegnahme</b> und <b>Querlage (Ideallinie)</b>. So siehst du auf der Heatmap direkt, was die KI verstanden hat.</p>
+      </details>
+      <details>
+        <summary>2. Fitness-Funktion &ndash; warum Rundenzeit allein nicht reicht</summary>
+        <p>Im maschinellen Lernen optimiert ein Algorithmus gnadenlos genau das, was du ihm vorgibst. Belohnst du nur hohes Tempo, rast er in der ersten Haarnadel von der Bahn. Erst durch <code>Fitness = 1000 / Zeit</code> f&uuml;r saubere Runden und eine klare <b>Abflugstrafe</b> lernt er den echten Grenzbereich zwischen Geschwindigkeit und Haftung.</p>
+      </details>
+      <details>
+        <summary>3. Exploration vs. Exploitation &amp; die 1/5-Erfolgsregel</summary>
+        <p>Ist die Mutationsst&auml;rke <b>&sigma;</b> zu klein, bleibt die KI in einem langsamen lokalen Optimum stecken (zu viel <i>Exploitation</i>). Ist &sigma; zu gro&szlig;, zerst&ouml;rt jeder Versuch die gute Runde (zu viel <i>Exploration</i>). Die klassische <b>1/5-Erfolgsregel</b> nach Rechenberg erh&ouml;ht &sigma;, wenn mehr als 20&nbsp;% der Kinder besser waren, und senkt &sigma; sonst automatisch.</p>
+      </details>
+      <details>
+        <summary>4. Credit Assignment &ndash; gezielt aus dem richtigen Fehler lernen</summary>
+        <p>Fliegt das Auto auf Kachel&nbsp;7 ab, waren die Geraden davor nicht schuld. Schalte <b>Crash-Kreditvergabe</b> testweise aus und vergleiche: Mit Kreditvergabe drosselt die KI gezielt Kachel&nbsp;6 &amp; 7 und findet viel schneller die Bestzeit &ndash; eines der zentralen Probleme im Reinforcement Learning.</p>
+      </details>
+      <details>
+        <summary>5. Sim-to-Real &ndash; warum echte Autos schwerer zu trainieren sind als Simulationen</summary>
+        <p>Im Trockenlauf ist jede Runde perfekt reproduzierbar. Auf der echten Bahn &auml;ndern sich Akkuspannung, Staub auf den Reifen, Teppichkanten und Funk-Timing von Runde zu Runde (<b>Rauschen</b>). Deshalb braucht echtes Lernen einen Elitismus-Schutz und den Menschen, der das Auto zur&uuml;cksetzt (<i>Human-in-the-Loop</i>).</p>
+      </details>
     </div>
   </section>
 
@@ -19475,6 +19674,16 @@
     "Gebaute Bahn": "Built track",
     "In die Boxengasse fahren": "Drive into the pit lane",
     "In die Boxenbucht rechts fahren": "Pull right into the pit bay",
+    "Evolutionary Learning": "Evolutionary Learning",
+    "Training starten": "Start training",
+    "Bestzeit fahren": "Run best lap",
+    "Abflug melden": "Report crash",
+    "Lernstand zurücksetzen": "Reset learning state",
+    "Auto steht wieder → Weiter": "Car back on track → Continue",
+    "Lernkurve (Rundenzeit über Versuche)": "Learning curve (lap time across trials)",
+    "Strecken-Heatmap (gelerntes Tempo je Kachel)": "Track heatmap (learned speed per tile)",
+    "Versuchsprotokoll & Genom-Speicher": "Trial log & genome storage",
+    "Mini-Kurs: Was lernst du hier über Maschinelles Lernen?": "Mini-course: What you learn here about Machine Learning",
     "Am Boxengassen-Beginn rechts einlenken": "Steer right at the start of the pit lane",
     "Boxendurchfahrt": "Pit drive-through",
     "Pflicht-Boxendurchfahrt": "Mandatory pit drive-through",
@@ -24228,6 +24437,16 @@
     "Gebaute Bahn": "Pista construida",
     "In die Boxengasse fahren": "Entra en la calle de boxes",
     "In die Boxenbucht rechts fahren": "Entra a la derecha en el box",
+    "Evolutionary Learning": "Aprendizaje evolutivo",
+    "Training starten": "Iniciar entrenamiento",
+    "Bestzeit fahren": "Correr mejor vuelta",
+    "Abflug melden": "Registrar salida de pista",
+    "Lernstand zurücksetzen": "Reiniciar aprendizaje",
+    "Auto steht wieder → Weiter": "Coche en pista → Continuar",
+    "Lernkurve (Rundenzeit über Versuche)": "Curva de aprendizaje (tiempo por intento)",
+    "Strecken-Heatmap (gelerntes Tempo je Kachel)": "Mapa de calor (velocidad aprendida por tramo)",
+    "Versuchsprotokoll & Genom-Speicher": "Registro de intentos y genomas",
+    "Mini-Kurs: Was lernst du hier über Maschinelles Lernen?": "Minicurso: Qué aprendes aquí sobre Machine Learning",
     "Am Boxengassen-Beginn rechts einlenken": "Gira a la derecha al inicio de boxes",
     "Boxendurchfahrt": "Paso por boxes",
     "Pflicht-Boxendurchfahrt": "Paso obligatorio por boxes",
@@ -27613,15 +27832,19 @@
         && typeof raceState !== 'undefined' && raceState !== 'racing' && raceState !== 'countdown' && raceState !== 'finishing'
         && (typeof garage === 'undefined' || !garage.some((c) => c && c.ghost && c.ghost.running));
       const jetztFunk = performance.now();
-      if (!imLeerlauf || jetztFunk - (controlHeartbeatInnen.leerAt || 0) >= 250) {
+      const evoUebernimmt = typeof evoOwnsCar === 'function' && typeof playerCar !== 'undefined' && evoOwnsCar(playerCar);
+      if (!evoUebernimmt && (!imLeerlauf || jetztFunk - (controlHeartbeatInnen.leerAt || 0) >= 250)) {
         if (imLeerlauf) controlHeartbeatInnen.leerAt = jetztFunk;
         // v1.7.116: abgelehnte Zusagen nicht verschlucken.
         sendControlValue(steer, throttle).catch(e => log('Senden fehlgeschlagen: ' + (e && e.message || e), 'err'));
+        spielerZweiSenden();
+      } else if (evoUebernimmt) {
         spielerZweiSenden();
       }
     } finally {
       // v0.9.57: die Ghost-Takte aus demselben Herzschlag, NACH dem Spielerpaket.
       if (typeof ghostHerzschlag === 'function') ghostHerzschlag();
+      if (typeof evoHerzschlag === 'function') evoHerzschlag();
     }
     // ERST SENDEN, DANN MALEN (v0.8.41): das Cockpit wird nach dem Absetzen gezeichnet und
     // gedrosselt - in der App zeichnet die WebView auf dem UI-Thread, und jede Malarbeit vor
@@ -92288,7 +92511,7 @@
   const PIT_BOX_RECHTS_SCHWELLE = 0.20;  // Rechtslenk-Schwelle fuer Einparkhilfe in 'quer'
   const PIT_BOX_EINFAHRT_FENSTER_MS = 650; // Zeitfenster ab Bahnteilbeginn fuer Stillstand-Abgrenzung
   const PIT_BOX_EINFAHRT_ROLL_MS = 250;  // Erste 250 ms ab Eintritt gelten auch beim Ausrollen im RC-Modus
-  const PIT_BOX_ANFAHRT_LIMIT = 0.48;    // v2.0.58: Mindest-Anfahrtslimit in Boxengasse+Mitlenken/Voll (> GHOST_READ_MIN 0,35)
+  const PIT_BOX_ANFAHRT_LIMIT = 0.33;    // v2.0.59: ~90 km/h (sicher unter 100 km/h fuer Firmware-Boxeneinfahrt!)
   const PIT_BOX_EXIT_RAMPE_MS = 2600;    // Nach Boxenausfahrt in Mitlenken 2,6 s sanft hochregeln gegen Firmware-Schub
   const PIT_BOX_EXIT_MIN_THR = 0.32;     // Start-Gasdeckel beim Herausfahren aus der Boxengasse
   const PIT_BOX_REARM_MS = 4500;         // Sperrfrist nach Boxenstopp gegen sofortigen Re-Trigger auf 0x0F
@@ -92336,7 +92559,7 @@
         return fh === 'voll' ? 0 : Math.min(steerIn, 0);
       }
       if (pitState === 'limited' && !dashBoxStoppErledigt) {
-        if (dashInBoxBucht()) return 0;
+        if (dashInBoxBucht() && dashBoxBuchtSeit && (rennZeitJetzt() - dashBoxBuchtSeit) >= PIT_BOX_STAND_MS) return 0;
         if (fh === 'voll') {
           const pIdx = (typeof playerCar !== 'undefined' && playerCar && playerCar.ghost) ? playerCar.ghost.tileIndex : null;
           const bIdx = (typeof pitBoxIndizes === 'function') ? pitBoxIndizes() : [];
@@ -92623,9 +92846,9 @@
     if (pitState === next) return;
     pitState = next;
     // Die Variante 'double' nennt ausdruecklich 60 km/h, die anderen fahren mit den
-    // 80 km/h der Boxengasse. Ausnahme v2.0.58: in der Carrera Hybrid Boxengasse mit
-    // Fahrhilfe ('quer'/'voll') braucht das Auto auf 0x0E mindestens PIT_BOX_ANFAHRT_LIMIT (0,48 > Leseschwelle 0,35),
-    // damit es sicher in die 0x0F-Boxenbucht einbiegen kann statt vor der Einfahrt zu verhungern.
+    // 80 km/h der Boxengasse. Ausnahme v2.0.59: in der Carrera Hybrid Boxengasse mit
+    // Fahrhilfe ('quer'/'voll') gilt PIT_BOX_ANFAHRT_LIMIT (0,33 = ~90 km/h) — sicher unter
+    // der 100-km/h-Firmware-Schwelle fuers Einbiegen, aber ueber 80 km/h gegen Verhungern.
     const boxMitlenkLimit = (pitTriggerWirksam() === 'boxengasse' && mitlenkenAktiv())
       ? Math.max(PIT_SPEED_FACTOR, PIT_BOX_ANFAHRT_LIMIT) : PIT_SPEED_FACTOR;
     limitPit = (next === 'off') ? 1
@@ -92830,13 +93053,12 @@
     const standBuchtMs = boxBerechtigt && dashBoxStandSeit ? (now - dashBoxStandSeit) : 0;
 
     // Im Mitlenken-/Selbstfahr-Modus ('quer' / 'voll'):
-    //  - Mit Boxenwunsch (pitState === 'limited'): auf 0x0F sofort starten & Gas sperren, damit die Firmware
-    //    das Auto nicht durch weiter anliegendes Gas aus der Bucht herausschiesst.
-    //  - Ohne Knopf (pitState === 'off'): nach PIT_BOX_STAND_MS (220 ms) auf 0x0F oder bei Stillstand starten.
+    //  - Nach PIT_BOX_STAND_MS (220 ms) auf 0x0F oder bei Stillstand starten & Gas sperren, damit das Auto
+    //    sauber in die Bucht einziehen kann und die Firmware es danach nicht wieder herausschiesst.
     // Im normalen Lenkmodus ('aus'):
     //  - Mit Knopf: sofort bei Stillstand auf 0x0F; ohne Knopf: nach 220 ms echtem Stillstand auf 0x0F.
     const boxFirmwareHalt = trig === 'boxengasse' && boxBerechtigt && mitlenkenAktiv()
-      && (pitState === 'limited' || stopped || buchtMs >= PIT_BOX_STAND_MS);
+      && (stopped || buchtMs >= PIT_BOX_STAND_MS);
     const boxRcStand = trig === 'boxengasse' && boxBerechtigt && !mitlenkenAktiv()
       && stopped && standBuchtMs >= PIT_BOX_STAND_MS;
 
@@ -116033,6 +116255,7 @@
     cmTick(code, b, car);
     latNotify(car, b);
     shakeNotify(car, b);
+    if (typeof evoNotify === 'function') evoNotify(car, b);
     // 0x00 is a valid REPORT but not a valid READING, so it must not refresh the
     // last-seen-code timestamp — otherwise a car sitting beside the track looks alive.
     if (code !== 0xff && code !== TILE_OFFTRACK) {
@@ -118311,11 +118534,16 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   // das Ziehen an den Rand beginnt ein Teil vor dem Boxenplatz (Phase 'rand' mit p.vorlauf, gehalten wird erst am Platz).
   const PIT_RAND_ORT = 1.0;
   function pitRandQuer(p) { return p && (p.ort === 'rand' || p.ort === 'boxengasse') ? PIT_RAND_ORT : PIT_RAND; }
-  // v2.0.43 / v2.0.51 / v2.0.58: Carrera Hybrid Boxengasse (0x0e Einfahrt -> 0x0f Bucht):
-  // v2.0.58: Sobald das Auto die physische Boxenbucht (0x0f) erreicht, SOFORT Gas auf 0 (PIT_BOX_BAY_SETTLE_MS = 0),
-  // damit die Firmware bei ihrem kurzen Eigen-Halt kein Gas mehr sieht und das Auto nicht vorzeitig mit
-  // Uebertempo auf die Hauptbahn herausschiesst.
-  const PIT_BOX_BAY_SETTLE_MS = 0;
+  // v2.0.43 / v2.0.51 / v2.0.58 / v2.0.59: Carrera Hybrid Boxengasse (0x0e Einfahrt -> 0x0f Bucht):
+  // v2.0.59: Die Firmware triggert das Einbiegen in die Boxengasse nur unter 100 km/h (< 0,367 auf dem Tacho!).
+  // Darum ab 3 Teilen vor der Box Tempo unter 100 km/h drosseln (Anfahrt 0,31 = ~84 km/h, auf 0x0E 0,32 = ~87 km/h,
+  // harter Gas-Deckel 0,34 = ~93 km/h gegen PI-Ueberschwinger) und auf 0x0F 260 ms sanft (0,28 = ~76 km/h) in die
+  // Bucht einziehen lassen, statt bei 0 ms auf der Fuge von Teil 2 abzubremsen.
+  const PIT_BOX_ANFAHRT_TEMPO = 0.31;
+  const PIT_BOX_EIN_TEMPO = 0.32;
+  const PIT_BOX_EIN_MAX_DRIVE = 0.34;
+  const PIT_BOX_BAY_ROLL = 0.28;
+  const PIT_BOX_BAY_SETTLE_MS = 260;
   const PIT_BOX_EIN_TIMEOUT_MS = 4500;
   const PIT_BOX_VERLASSEN_MS = 180;
   const PIT_BOX_STAND_VERLASSEN_MS = 250;
@@ -118695,6 +118923,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       return pitRandQuer(p) * f;
     }
     if (p.phase === 'stand' && p.ort === 'boxengasse') return 0;
+    // v2.0.59: Auf Kachel -3 (fruehe Tempo-Drosselung < 100 km/h vor der Boxengasse) normale Ideallinie halten,
+    // noch nicht in Kurven rechts an den Rand druecken; volles Rechtslenken beginnt erst mit box_einfahrt.
+    if (p.phase === 'anfahrt' && p.ort === 'boxengasse') return null;
     return pitRandQuer(p);
   }
 
@@ -118712,13 +118943,17 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     }
     const p = car.ghost && car.ghost.pit;
     if (!p) return null;
-    // v2.0.51 / v2.0.58: Carrera Hybrid Boxengasse: vor der Einfahrt ruhig auf Formationstempo (0,42) abbremsen,
-    // auf 0x0E (Einfahrt) mit stetigem Vortrieb (0,48) und vollem Rechtseinschlag sicher in die Bucht (0x0F) ziehen;
-    // sobald 0x0F erreicht ist, SOFORT Ziel 0 (kein Gas mehr waehrend des Firmware-Halts!).
+    // v2.0.59: Carrera Hybrid Boxengasse: Firmware triggert Einbiegen nur unter 100 km/h (< 0,367).
+    // Ab 3 Teilen vorher auf ~84 km/h (0,31) herunterbremsen, auf 0x0E stetig mit ~87 km/h (0,32) einbiegen,
+    // und auf 0x0F kurz (260 ms) sanft mit ~76 km/h (0,28) ganz in die Bucht ziehen, dann 0.
+    if (p.phase === 'anfahrt' && p.ort === 'boxengasse') return PIT_BOX_ANFAHRT_TEMPO;
     if (p.phase === 'box_einfahrt') {
-      if (car.tileCode === CODE_BOX_BUCHT || car.tileCode === CODE_PIT) return 0;
-      if (p.boxGesehen || car.tileCode === CODE_BOX_EIN) return Math.max(formationPace() * 1.15, 0.48);
-      return formationPace();
+      if (car.tileCode === CODE_BOX_BUCHT || car.tileCode === CODE_PIT) {
+        const seitBay = p.boxBayAt ? (rennZeitJetzt() - p.boxBayAt) : 0;
+        return seitBay >= PIT_BOX_BAY_SETTLE_MS ? 0 : PIT_BOX_BAY_ROLL;
+      }
+      if (p.boxGesehen || car.tileCode === CODE_BOX_EIN) return PIT_BOX_EIN_TEMPO;
+      return PIT_BOX_ANFAHRT_TEMPO;
     }
     // 'rand' faehrt weiter - das ist der Sinn der Phase: eine Sekunde am Rand ROLLEN,
     // damit die Querbewegung ueberhaupt stattfinden kann.
@@ -119290,6 +119525,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       // damit ein NPC von der linken Spur sicher rechtzeitig die rechte Boxeneinfahrt (0x0E) trifft.
       const vorPk2 = (pk >= 0 && nT >= 4 && tileTightness(currentTrackTiles[(pk - 2 + nT) % nT] && currentTrackTiles[(pk - 2 + nT) % nT].type) < 2)
         ? (pk - 2 + nT) % nT : vorPk;
+      const vorPk3 = (pk >= 0 && nT >= 5) ? (pk - 3 + nT) % nT : -1;
       const ort = npcTankort();
       if (ort === 'boxengasse' && ((pk >= 0 && (g.tileIndex === pk || g.tileIndex === vorPk || g.tileIndex === vorPk2)) || (typeof isBoxCode === 'function' && isBoxCode(car.tileCode)))) {
         p.ort = 'boxengasse'; p.phase = 'box_einfahrt'; p.at = now;
@@ -119300,8 +119536,14 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         p.boxCodeSeit = now;
         p.boxZaehler = car.tileCount;
         p.pkSeit = g.tileIndex === pk ? now : 0;
-        log(garageLabel(car) + ': zieht rechts in die Carrera Hybrid Boxengasse.', 'info');
+        log(garageLabel(car) + ': zieht rechts in die Carrera Hybrid Boxengasse (<100 km/h).', 'info');
         return true;
+      }
+      if (ort === 'boxengasse' && p.ort === 'boxengasse' && pk >= 0 && g.tileIndex !== vorPk3 && now - p.at > 400) {
+        log(garageLabel(car) + ': Boxenanfahrt verpasst - naechster Versuch in der naechsten Runde.', 'info');
+        g.pit = null;
+        pitPlatzRaeumen(car);
+        return false;
       }
       if ((g.tileIndex === pk || g.tileIndex === vorPk) && ort === 'rand') {
         p.ort = 'rand'; p.phase = 'rand'; p.at = now; p.vorlauf = g.tileIndex !== pk;   // v1.7.76: ein Teil Vorlauf
@@ -119330,8 +119572,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         p.boxGesehen = true;
         p.boxVerlassenSeit = 0;
         if (code === CODE_BOX_BUCHT || code === CODE_PIT) {
-          // v2.0.58: In der echten Boxenbucht (0x0F) sofort auf stand (Gas 0 / 0xDF, Lenkung 0) schalten,
-          // damit die Firmware das Auto in der Bucht haelt statt es durch Nachgasen herauszuschiessen.
+          // v2.0.59: Bei Einfahrt < 100 km/h kurz (260 ms) sanft (0,28) mit +1,0 rechts in die Bucht einziehen,
+          // danach sofort stand (Gas 0 / 0xDF, Lenkung 0) fuer die exakte Standzeit.
           if (!p.boxBayAt) p.boxBayAt = now;
           if (now - p.boxBayAt >= PIT_BOX_BAY_SETTLE_MS) {
             npcBoxStehen(car);
@@ -119851,6 +120093,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   }
 
   function unparkCar(car, why) {
+    if (typeof evoAutoZurueckgestellt === 'function' && typeof evoOwnsCar === 'function' && evoOwnsCar(car)) {
+      evoAutoZurueckgestellt(why);
+    }
     if (!car.parked) return;
     car.parked = null;
     if (car.ghost) {
@@ -124162,6 +124407,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
 
   function ghostTick(car) {
     if (rennPauseAktiv()) return;
+    if (typeof evoOwnsCar === 'function' && evoOwnsCar(car)) return;
     const g = car.ghost;
     if (!g) return;
     const now = rennZeitJetzt();
@@ -124335,14 +124581,17 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       const reifenNot = !reifenPassen(car);
       // v1.8.105: Tank und Reifen (90a-npc-verbrauch.js). Mit Verbrauch gilt das Rundenband nur, wenn es selbst
       // verstellt ist (npcBandGilt); der Verbrauchsgrund ('sprit', 'verschleiss') wird wie der Reifengrund mitgefuehrt.
-      // v2.0.51: Bei physischer Carrera Hybrid Boxengasse schon 2 Teile vorher ansetzen (ausser vor/in einer Haarnadel),
-      // damit der NPC bereits ruhig auf der rechten Seite ankommt, statt erst direkt vor 0x0E voll abzubremsen.
+      // v2.0.51 / v2.0.59: Bei physischer Carrera Hybrid Boxengasse ab 3 Teilen vorher Tempo < 100 km/h
+      // drosseln (anfahrt auf Ideallinie, noch ohne Rechtslenken) und ab 2 Teilen vorher rechts ansetzen.
       const nTr = currentTrackTiles.length;
+      const boxDreiVor = npcBoxengasseAktiv() && nTr >= 5 && pk0 >= 0;
       const boxZweiVor = npcBoxengasseAktiv() && nTr >= 4 && pk0 >= 0
         && tileTightness(currentTrackTiles[(pk0 - 2 + nTr) % nTr] && currentTrackTiles[(pk0 - 2 + nTr) % nTr].type) < 2;
       const vorBoxDirekt = pk0 >= 0 && g.tileIndex !== null && (g.tileIndex + 1) % nTr === pk0;
       const direktAufLiveBox = npcBoxengasseAktiv() && pk0 < 0 && typeof isCarreraBoxCode === 'function' && isCarreraBoxCode(car.tileCode);
-      const vorBox = vorBoxDirekt || direktAufLiveBox || (boxZweiVor && g.tileIndex !== null && (g.tileIndex + 2) % nTr === pk0);
+      const vorBox = vorBoxDirekt || direktAufLiveBox
+        || (boxZweiVor && g.tileIndex !== null && (g.tileIndex + 2) % nTr === pk0)
+        || (boxDreiVor && g.tileIndex !== null && (g.tileIndex + 3) % nTr === pk0);
       const verbrauchGrund = vorBox ? npcBoxGrund(car) : '';
       const planFaellig = (g.laps || 0) >= (g.pitFaellig || 0) && npcBandGilt(car);
       const boxFrei = vorBox && (planFaellig || reifenNot || verbrauchGrund) && pitErlaubt(car);
@@ -124362,6 +124611,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         const dauerMs = plan ? plan.dauerMs : Math.max(1, ghostCfg.pitSek) * 1000;
         const inBoxengasse = npcTankort() === 'boxengasse';
         g.pit = { phase: 'anfahrt', at: now, laenge: dauerMs,
+                  ort: inBoxengasse ? 'boxengasse' : undefined,
                   // Der Platz, und damit die Kachel, auf der dieses Auto haelt.
                   platz: platz,
                   // Strategie- & Tankplan fuer Standzeit und Service-Uebernahme.
@@ -125453,6 +125703,23 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       : (car.role === 'online'
         ? Math.max(0, (armed && !offTrack && !g.onlineWartet) ? out.motorPWM : 0)
         : scGegenschubDrive(car, (armed && !offTrack) ? out.motorPWM : 0));
+    // v2.0.59: Harter Gas-Deckel < 100 km/h waehrend Anfahrt/Einfahrt in die Carrera Hybrid Boxengasse
+    // (0,34 = ~93 km/h vor/auf 0x0E; 0,28 = ~76 km/h beim 260-ms-Einzug in 0x0F), Bremse bleibt unbegrenzt.
+    const boxEinAktiv = !!(g.pit && g.pit.ort === 'boxengasse'
+      && (g.pit.phase === 'anfahrt' || g.pit.phase === 'box_einfahrt'));
+    if (!boxStehtHart && boxEinAktiv) {
+      const boxEinMax = (g.pit.phase === 'box_einfahrt'
+        && (car.tileCode === CODE_BOX_BUCHT || car.tileCode === CODE_PIT))
+        ? PIT_BOX_BAY_ROLL : PIT_BOX_EIN_MAX_DRIVE;
+      const boxEinKmh = boxEinMax * cfg.topSpeedKmh;
+      if (e.state.speedKmh > boxEinKmh) {
+        // Realistische Boxen-Anbremsrate (~1,4 * topSpeed/s -> ~0,45 s von 100 % auf < 95 km/h),
+        // damit auch MAX-NPCs vor 0x0E sauber unter 100 km/h (und ohne Dauer-Bremslicht) ankommen.
+        e.state.speedKmh = Math.max(boxEinKmh, e.state.speedKmh - cfg.topSpeedKmh * 1.4 * dt);
+        e.state.virtualSpeed = Math.abs(e.state.speedKmh) / cfg.topSpeedKmh;
+      }
+      if (drive > boxEinMax) drive = boxEinMax;
+    }
     if (!boxStehtHart && boxExitDeckel < 1 && drive > boxExitDeckel) drive = boxExitDeckel;
     npcVerbrauchTakt(car, drive, dt);   // v1.8.105: Tank und Reifen mit dem Byte, das hinausgeht
     if (boxStehtHart || !armed || offTrack || (car.role === 'online' && g.onlineWartet && drive === 0)) { e.state.speedKmh = 0; e.state.virtualSpeed = 0; }
@@ -193683,31 +193950,33 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       setPitState('off'); dashBoxZuruecksetzen();
       mass.push('Spieler 0x0F-Bindung ok');
 
-      // --- 4. NPC: Auf 0x0E (normale Breite) NIEMALS anhalten, stetiger Vortrieb -> auf 0x0F SOFORT (0 ms) in stand ---
+      // --- 4. NPC: Unter 100 km/h (< 0,367) auf 0x0E einfahren (0,31 -> 0,32) -> 260 ms Einzug auf 0x0F (0,28) -> stand ---
       const npc = { device: { id: 'b51-1' }, role: 'ghost', sim: false, tileCode: 0x02, tileCount: 20, testSenke: [],
-                    ghost: { running: true, tileIndex: 1, pit: { phase: 'anfahrt', platz: 0, laenge: 4500, at: uhr, grund: 'sprit' } } };
+                    ghost: { running: true, tileIndex: 1, pit: { phase: 'anfahrt', ort: 'boxengasse', platz: 0, laenge: 4500, at: uhr, grund: 'sprit' } } };
       garage.length = 0; garage.push(npc);
       pitPlatzBelegen(npc, 0);
       pitTick(npc);
       if (npc.ghost.pit.phase !== 'box_einfahrt') f.push('NPC 2 Teile vorher nicht in box_einfahrt');
       const vVor = pitZiel(npc);
-      if (!(vVor >= 0.40 && vVor <= 0.44)) f.push('Anfahrtempo vor 0x0E falsch: ' + vVor);
-      // Auf 0x0E: Zieltempo steigt leicht fuer stetigen Vortrieb (kein Bremsen!) und nach 2 s noch KEIN stand!
+      if (!(vVor >= 0.29 && vVor <= 0.35)) f.push('Anfahrtempo vor 0x0E nicht < 100 km/h: ' + vVor);
+      // Auf 0x0E: Zieltempo bleibt unter 100 km/h (0,32 = ~87 km/h) und nach 2 s noch KEIN stand!
       npc.tileCode = CODE_BOX_EIN; npc.tileCount = 21; npc.ghost.tileIndex = 3;
       uhr += 300; pitTick(npc);
       const vEin = pitZiel(npc);
-      if (!(vEin >= 0.48 && vEin > vVor)) f.push('0x0E-Vortrieb zu niedrig: ' + vEin + ' vs ' + vVor);
+      if (!(vEin >= 0.30 && vEin <= 0.36)) f.push('0x0E-Vortrieb nicht unter 100 km/h (<0,367): ' + vEin);
       pitBlinkSetzen(npc.ghost, uhr);
       if (npc.ghost.pitBlink) f.push('pitBlink blinkte schon waehrend box_einfahrt');
       uhr += 2000; pitTick(npc);
       if (!npc.ghost.pit || npc.ghost.pit.phase !== 'box_einfahrt') {
         f.push('Echter NPC hielt nach 2 s auf 0x0E (normale Breite) an: ' + (npc.ghost.pit && npc.ghost.pit.phase));
       }
-      // Auf 0x0F (Bucht, v2.0.58): sofort 0-ms-Stopp (pitZiel=0, phase='stand'), kein 650-ms-Weiterfahren gegen Firmware-Halt!
+      // Auf 0x0F (Bucht, v2.0.59): erst 260 ms sanfter Einzug (0,28), danach sofort stand!
       npc.tileCode = CODE_BOX_BUCHT; npc.tileCount = 22;
-      if (pitZiel(npc) !== 0) f.push('pitZiel auf 0x0F nicht sofort 0 (' + pitZiel(npc) + ')');
       uhr += 45; pitTick(npc);
-      if (npc.ghost.pit.phase !== 'stand') f.push('NPC ging auf 0x0F nicht sofort in stand (' + npc.ghost.pit.phase + ')');
+      if (npc.ghost.pit.phase !== 'box_einfahrt') f.push('NPC schaltete auf 0x0F bei 0 ms zu frueh auf stand');
+      if (pitZiel(npc) !== PIT_BOX_BAY_ROLL) f.push('pitZiel beim 0x0F-Einzug falsch: ' + pitZiel(npc));
+      uhr += PIT_BOX_BAY_SETTLE_MS + 20; pitTick(npc);
+      if (npc.ghost.pit.phase !== 'stand') f.push('NPC ging nach 0x0F-Einzug nicht in stand (' + npc.ghost.pit.phase + ')');
       const standStart = npc.ghost.pit.at;
       uhr = standStart + 4500; pitTick(npc);
       if (npc.ghost.pit.phase !== 'raus' || pitQuer(npc) !== 0) {
@@ -193746,7 +194015,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (ges.length !== 2 || ges[1].b[6] !== 0xdf) {
         f.push('0x0F-Halt (throttle=0) bei 6 NPCs verzoegert/geschluckt (n=' + ges.length + ')');
       }
-      mass.push('NPC 0x0E-Vortrieb 0,48 -> 0x0F-Soforthalt, Abbruch ohne 0x0F, v1.9.91-Halt ok');
+      mass.push('NPC <100kmh-Einfahrt (0,31->0,32) + 260ms-0x0F-Einzug, Abbruch ohne 0x0F, v1.9.91-Halt ok');
     } finally {
       Date.now = merk.now;
       performance.now = merk.pnow;
@@ -194430,17 +194699,28 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       ghostCfg.pitAn = true; ghostCfg.pitBoxengasse = true;
       if ($('ghost-pit-ort')) $('ghost-pit-ort').value = 'boxengasse';
 
-      // 1) NPC: 0 ms Halt auf 0x0F + Bahnmitte-Schutz (verlaesst echtes Auto 0x0F waehrend stand auf 0x02 -> Abbruch!)
-      if (PIT_BOX_BAY_SETTLE_MS !== 0) f.push('PIT_BOX_BAY_SETTLE_MS=' + PIT_BOX_BAY_SETTLE_MS + ' != 0');
+      // 1) NPC: Einfahrt < 100 km/h (0,31/0,32, Deckel <= 0,34), Kachel -3 ohne Rechtszug (pitQuer === null),
+      //    260 ms Einzug auf 0x0F -> stand + Bahnmitte-Schutz (verlaesst echtes Auto 0x0F waehrend stand -> Abbruch!)
+      if (!(PIT_BOX_ANFAHRT_TEMPO < 0.367 && PIT_BOX_EIN_TEMPO < 0.367 && PIT_BOX_EIN_MAX_DRIVE < 0.367)) {
+        f.push('NPC Boxeneinfahrt nicht unter 100 km/h (< 0,367)');
+      }
       const npc = stNpcVbAuto('N58');
-      npc.sim = false; npc.tileCode = CODE_BOX_EIN; npc.tileCount = 10; npc.ghost.tileIndex = 3;
-      npc.ghost.pit = { phase: 'box_einfahrt', ort: 'boxengasse', platz: 0, laenge: 5000, at: uhr, boxGesehen: true, grund: 'sprit' };
+      npc.sim = false; npc.tileCode = 0x02; npc.tileCount = 9; npc.ghost.tileIndex = 0; // Kachel -3 vor PIT (Index 3)
+      npc.ghost.pit = { phase: 'anfahrt', ort: 'boxengasse', platz: 0, laenge: 5000, at: uhr, grund: 'sprit' };
       garage.length = 0; garage.push(npc);
       pitPlatzBelegen(npc, 0);
+      if (pitQuer(npc) !== null) f.push('NPC zog auf Kachel -3 schon rechts statt Ideallinie (' + pitQuer(npc) + ')');
+      if (pitZiel(npc) !== PIT_BOX_ANFAHRT_TEMPO) f.push('NPC drosselte auf Kachel -3 nicht auf ' + PIT_BOX_ANFAHRT_TEMPO);
+      npc.tileCode = CODE_BOX_EIN; npc.tileCount = 10; npc.ghost.tileIndex = 3;
+      npc.ghost.pit = { phase: 'box_einfahrt', ort: 'boxengasse', platz: 0, laenge: 5000, at: uhr, boxGesehen: true, grund: 'sprit' };
       npc.tileCode = CODE_BOX_BUCHT; npc.tileCount = 11;
-      if (pitZiel(npc) !== 0) f.push('NPC pitZiel auf 0x0F != 0');
       pitTick(npc);
-      if (npc.ghost.pit.phase !== 'stand') f.push('NPC auf 0x0F nicht sofort im stand (' + npc.ghost.pit.phase + ')');
+      if (npc.ghost.pit.phase !== 'box_einfahrt' || pitZiel(npc) !== PIT_BOX_BAY_ROLL) {
+        f.push('NPC rollte auf 0x0F nicht kurz sanft ein (' + npc.ghost.pit.phase + ', ' + pitZiel(npc) + ')');
+      }
+      uhr += PIT_BOX_BAY_SETTLE_MS + 20;
+      pitTick(npc);
+      if (npc.ghost.pit.phase !== 'stand') f.push('NPC auf 0x0F nach 260 ms nicht im stand (' + npc.ghost.pit.phase + ')');
       // Falls echtes Auto waehrend stand auf Hauptspur 0x02 rutscht -> nach >= 250 ms sofort abbrechen (kein Bahnmitte-Stopp!)
       npc.tileCode = 0x02; npc.tileCount = 12;
       uhr += 100; pitTick(npc);
@@ -194469,18 +194749,19 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (pitState !== 'servicing' || !dashInBox) f.push('0x00-Rauschen im Stand brach laufenden Boxenstopp ab!');
 
       // 4) Spieler: Selbstfahren ohne Lenken ('voll'): bei pitState='off' Box meiden (-0,20), bei 'limited' voll rechts (+1,0)
-      //    und Anfahr-Limit >= 0,48; auf 0x0F sofort servicing + Lenkung 0!
+      //    und Anfahr-Limit unter 100 km/h (0,33 = ~90 km/h); auf 0x0F nach 220 ms Einzug -> servicing + Lenkung 0!
       dashBoxZuruecksetzen(); setPitState('off');
       fahrhilfeModus = 'voll'; physicsEnabled = true;
       playerCar = { device: { id: 'p58' }, role: 'player', ghost: { tileIndex: 3 } };
       if (pitBoxMitlenkLenk(0) >= 0) f.push('voll pitState=off meidet Boxengasse nicht (' + pitBoxMitlenkLenk(0) + ')');
       requestPitStop();
-      if (limitPit < 0.47) f.push('voll Anfahr-Limit zu tief fuer Einfahrt: ' + limitPit);
+      if (!(limitPit >= 0.31 && limitPit < 0.367)) f.push('voll Anfahr-Limit nicht unter 100 km/h (~90 km/h): ' + limitPit);
       playerCar.ghost.tileIndex = 1; // 2 Teile vor PIT (Index 3)
       if (pitBoxMitlenkLenk(0) < 0.99) f.push('voll pitState=limited zieht 2 Teile vor PIT nicht +1,0 rechts');
       dashBoxCodePruefen(0x0f, 40); dashBoxCodePruefen(0x0f, 40);
+      uhr += PIT_BOX_STAND_MS + 20;
       pitLaneTick();
-      if (pitState !== 'servicing' || !pitThrottleLock) f.push('voll startete auf 0x0F keinen sofortigen Service+Lock (' + pitState + ')');
+      if (pitState !== 'servicing' || !pitThrottleLock) f.push('voll startete auf 0x0F keinen Service+Lock (' + pitState + ')');
       if (pitBoxMitlenkLenk(0.5) !== 0) f.push('voll lenkt in servicing nicht gerade (0)');
 
       // 5) RC-Modus (physicsEnabled = false): Stillstand auf 0x0F loest Auto-Service aus
@@ -194492,7 +194773,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       pitLaneTick();
       if (pitState !== 'servicing') f.push('RC-Modus Stillstand auf 0x0F loeste keinen Service aus (' + pitState + ')');
 
-      mass.push('NPC 0ms-Halt+Bahnmitte-Schutz, stale-0x0F weg, 0x00-stabil, voll (+1.0/-0.20/0.48) & RC ok');
+      mass.push('NPC <100kmh-Einfahrt+260ms-Einzug+Bahnmitte-Schutz, stale-0x0F weg, 0x00-stabil, voll (<100kmh) & RC ok');
     } finally {
       Date.now = merk.now;
       dashBoxZuruecksetzen(); setPitState('off');
@@ -194506,6 +194787,80 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       ghostCfg.pitAn = merk.pitAn; ghostCfg.pitBoxengasse = merk.pitBox;
       if ($('ghost-pit-ort') && merk.ort !== null) $('ghost-pit-ort').value = merk.ort;
       applySpeedLimit(); refreshPitThrottleLock();
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  stAdd('Evolutionary Learning v2.0.59: Genom, Credit Assignment, 1/5-Regel, Sim-Verbesserung & Zurueckstellen', async () => {
+    const f = [], mass = [];
+    try {
+      // 1) UI-Elemente in Entwicklertools vorhanden
+      for (const id of ['tab-evo', 'evo-car', 'evo-preset', 'evo-track-sample', 'evo-start', 'evo-resume-btn', 'evo-chart', 'evo-heatmap', 'evo-narration']) {
+        if (!$(id)) f.push('Element fehlt: #' + id);
+      }
+      if (!document.querySelector('#tab-misc [data-tab="evo"]')) f.push('Kachel in Entwicklertools fehlt');
+      if (evoOwnsCar({ device: { id: 'idle' } })) f.push('evoOwnsCar im Leerlauf true');
+
+      // 2) Fitness, Mutation & Credit Assignment auf Crash-Kachel
+      const tr = codeToTrack('SRG2R2GHLG2R2G').tiles;
+      const base = evoBasisGenom(tr);
+      if (base.v.length !== tr.length || base.q.length !== tr.length) f.push('Genomlaenge != Streckenlaenge');
+      if (!(evoFitness(7500, false, 1) > evoFitness(8500, false, 1) && evoFitness(8500, false, 1) > evoFitness(null, true, 0.9))) {
+        f.push('Fitness-Reihenfolge falsch');
+      }
+      const crashK = 6; // Haarnadel
+      const mut = evoMutate(base, 0.12, tr, [crashK], true);
+      if (!(mut.genome.v[crashK] < base.v[crashK])) f.push('Credit Assignment drosselte Crash-Kachel nicht');
+      if (!(mut.genome.b[(crashK - 1 + tr.length) % tr.length] > base.b[(crashK - 1 + tr.length) % tr.length])) {
+        f.push('Credit Assignment erhoehte Brems-Vorwegnahme vor Crash-Kachel nicht');
+      }
+
+      // 3) Trockenlauf-Evolution ueber mehrere Generationen verbessert Rundenzeit
+      $('evo-car').value = EVO_SIM_CAR_ID;
+      $('evo-track-sample').value = 'SRG2R2GHLG2R2G';
+      if ($('evo-preset').options.length) $('evo-preset').selectedIndex = 0;
+      $('evo-lambda').value = '4';
+      $('evo-sigma').value = '12';
+      $('evo-adapt').checked = true;
+      $('evo-credit').checked = true;
+      evoReset();
+      evoStarten('train');
+      evoSimLoopStop(); // deterministisch synchron schrittweise pruefen
+      let firstCleanMs = null;
+      for (let i = 0; i < 4200 && evo.gen < 6; i++) {
+        evoSimStep(0.05);
+        if (firstCleanMs === null && evo.best) firstCleanMs = evo.best.lapMs;
+      }
+      const bestAfter = evo.best ? evo.best.lapMs : null;
+      if (!firstCleanMs || !bestAfter) f.push('Trockenlauf erzeugte keine saubere Runde');
+      else if (!(bestAfter <= firstCleanMs)) f.push('Bestzeit verschlechtert: ' + firstCleanMs + ' -> ' + bestAfter);
+      mass.push('Sim Gen ' + evo.gen + ': ' + (firstCleanMs ? (firstCleanMs / 1000).toFixed(2) : '?')
+        + 's -> ' + (bestAfter ? (bestAfter / 1000).toFixed(2) : '?') + 's (' + evo.cleanLaps + ' sauber, ' + evo.crashes + ' Abfluege)');
+      evoStoppen(true);
+
+      // 4) Mensch-Zurueckstellen-Zyklus mit simuliertem Echt-Auto (Abflug -> waiting_human -> Zurueckstellen -> outlap)
+      const dummyCar = { device: { id: 'evo-real-test' }, alias: 'Evo-GT3', role: 'player', tileCode: 0x02, tileCount: 1,
+                         rx: { properties: { writeWithoutResponse: true }, writeValueWithoutResponse: () => Promise.resolve() } };
+      evo.sim = false; evo.car = dummyCar; evo.carId = dummyCar.device.id;
+      evo.aktiv = true; evo.pausiert = false; evo.modus = 'train';
+      evo.tiles = tr; evo.trackCode = 'SRG2R2GHLG2R2G';
+      evo.parent = evoBasisGenom(tr); evo.crashHeat = new Array(tr.length).fill(0);
+      evoBuildGeneration(null);
+      evoRundeNeuAnsetzen(rennZeitJetzt());
+      if (!evoOwnsCar(dummyCar)) f.push('evoOwnsCar fuer aktives Auto false');
+      evo.tileIndex = crashK; evo.tilesPassed = 4;
+      evoAbflugAusloesen('Test-Abflug');
+      if (evo.phase !== 'waiting_human') f.push('Nach Abflug nicht in waiting_human: ' + evo.phase);
+      if (evo.crashHeat[crashK] < 1) f.push('Abflug-Heatmap nicht gezaehlt');
+      evoAutoZurueckgestellt('Knopf');
+      if (evo.phase !== 'outlap') f.push('Nach Zurueckstellen nicht in outlap: ' + evo.phase);
+      evoStoppen(true);
+      evoReset();
+      mass.push('Credit Assignment, Fitness & Zurueckstellen-Fluss ok');
+    } catch (e) {
+      f.push('Ausnahme: ' + (e && e.message || e));
+    } finally {
+      evoStoppen(true);
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });
@@ -215165,6 +215520,1445 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     } catch (e) { f.push('Klang: ' + String(e && e.message || e).slice(0, 120)); }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join(', ') + '; ' + nTex + ' Texturen da, WebP 1024 px, Schleifen genau lang' };
   });
+  // =========================================================================
+  // EVOLUTIONARY LEARNING (v2.0.59, Entwicklertools -> #tab-evo)
+  // =========================================================================
+  // BESTELLT (27.12.2026): "Und baue in entwickleroptionen ein feature
+  // 'Evolutionary Learning' und baue ein Programm, dass die bestmoeglichen
+  // Rundenzeiten mit einem Auto auf einer Strecke und einem Fahrgefuehl faehrt.
+  // Der Mensch stellt es dabei zurueck. Es soll Spieler an das maschinelle
+  // lernen heranfuehren."
+  //
+  // Bauprinzip:
+  //  - Kompaktes, lesbares Kachel-Genom (Zieltempo v[i], Brems-Vorwegnahme b[i],
+  //    Querlage q[i] je Kachel + globale Stil-Gene brakeGain, lineGain) statt
+  //    eines Black-Box-Netzes: so konvergiert es in 10-25 echten Runden auf
+  //    einer physischen Bahn und der Spieler sieht auf der Strecken-Heatmap
+  //    sofort, WAS die KI an welcher Kurve gelernt hat.
+  //  - (1 + lambda) / (mu + lambda) Evolutionsstrategie mit Elitismus,
+  //    optionalem Top-2-Crossover, Rechenbergs 1/5-Erfolgsregel fuer sigma und
+  //    gezielter Crash-Kreditvergabe (Credit Assignment auf Kachel k und k-1).
+  //  - Bindet das gewaehlte Fahrgefuehl (PRESETS) direkt an die CarreraPhysicsEngine
+  //    und speichert Lernstaende je Kombination (Auto + Strecke + Fahrgefuehl).
+  //  - Funktioniert sowohl mit einem echten BLE-Auto (Mensch stellt nach Abflug
+  //    zurueck -> Ruttelerkennung oder Knopf/Leertaste -> naechster Kandidat)
+  //    als auch im eingebauten Trockenlauf (Physik-Simulation zum schnellen
+  //    Ausprobieren ohne Hardware).
+
+  const EVO_STORE = 'omegasim-evo-learn-v1';
+  const EVO_V_MIN = 0.36;
+  const EVO_V_MAX = 1.00;
+  const EVO_OFFTRACK_MS = 850;       // anhaltendes 0x00 -> Abflug erkannt
+  const EVO_STALL_MS = 2400;         // kein Kachelwechsel trotz Gas -> haengt/Abflug
+  const EVO_GRACE_MS = 3200;         // Anfahr-Gnadenfrist nach Start / Zurueckstellen
+  const EVO_RAMP_MS = 1600;          // sanfte Anfahrrampe nach Zurueckstellen
+  const EVO_RESUME_WAIT_MS = 1500;   // kurzer Countdown nach automatischer Ruettelerkennung
+  const EVO_SIM_CAR_ID = '__sim__';
+
+  const evo = {
+    aktiv: false,
+    pausiert: false,
+    modus: 'train',            // 'train' | 'best'
+    sim: true,
+    car: null,
+    carId: EVO_SIM_CAR_ID,
+    carLabel: 'Trockenlauf (Simulation)',
+    presetKey: 'propacejka',
+    tiles: [],
+    trackCode: '',
+    // ML-Konfiguration
+    lambda: 4,
+    sigma: 0.10,
+    adaptSigma: true,
+    creditAssign: true,
+    useCrossover: true,
+    autoShake: true,
+    simSpeed: 5,
+    // Evolutionszustand
+    gen: 0,
+    candIdx: 0,
+    pop: [],                   // [{ genome, origin, mutatedTiles }]
+    genResults: [],            // Ergebnisse der laufenden Generation
+    best: null,                // { genome, lapMs, fitness, gen, cand }
+    parent: null,              // Basis-Genom fuer naechste Generation
+    crashHeat: [],             // Abflugzaehler je Kachel
+    history: [],               // [{ gen, cand, lapMs, fitness, crashTile, progress, status, sigma, origin }]
+    cleanLaps: 0,
+    crashes: 0,
+    // Laufender Versuch (Echt-Auto oder Simulation)
+    phase: 'idle',             // 'idle' | 'outlap' | 'timed' | 'waiting_human' | 'countdown' | 'paused'
+    engine: null,
+    physCfgScale: 1,
+    tileIndex: 0,
+    tilePhase: 0,
+    tilesPassed: 0,
+    lapStartMs: 0,
+    lastTickMs: 0,
+    graceUntil: 0,
+    rampStartMs: 0,
+    countdownUntil: 0,
+    offSince: 0,
+    lastTileChangeMs: 0,
+    lastTileCount: null,
+    lastSperre: false,
+    sperreGesehen: false,
+    lastStartCrossMs: 0,
+    iTerm: 0,
+    lastThrottle: 0,
+    lastBrake: 0,
+    querIst: 0,
+    // Ruettelerkennung fuers Zurueckstellen (eigener Zustand, unabhaengig von car.parked)
+    shakeBase: null,
+    shakeQuiet: [],
+    shakeArmedAt: 0,
+    // Simulations-Zustand
+    simS: 0,
+    simTimer: null,
+    simGripMul: 1,
+    simDragMul: 1,
+    simBrakeMul: 1,
+    simSpeedMul: 1,
+    simCrashCooldown: 0,
+    uiLastPaint: 0,
+  };
+
+  function evoClamp(x, lo, hi) { return Math.max(lo, Math.min(hi, x)); }
+  function evoGauss() {
+    // Box-Muller / dreifache Dreiecksnaeherung: kompakt, deterministisch-freundlich, keine Infinity
+    return (Math.random() + Math.random() + Math.random() - 1.5) * 1.15;
+  }
+
+  function evoAktiveTiles() {
+    const sel = $('evo-track-sample');
+    const val = sel ? sel.value : 'current';
+    if (val && val !== 'current' && typeof codeToTrack === 'function') {
+      const tr = codeToTrack(val);
+      if (tr && tr.tiles && tr.tiles.length >= 3) return { tiles: tr.tiles, code: val };
+    }
+    if (typeof currentTrackTiles !== 'undefined' && currentTrackTiles && currentTrackTiles.length >= 3) {
+      const code = typeof trackToCode === 'function' ? trackToCode(currentTrackTiles) : ('T' + currentTrackTiles.length);
+      return { tiles: currentTrackTiles, code };
+    }
+    if (typeof codeToTrack === 'function') {
+      const def = 'SRG2R2GHLG2R2G';
+      const tr = codeToTrack(def);
+      if (tr && tr.tiles && tr.tiles.length >= 3) return { tiles: tr.tiles, code: def };
+    }
+    return {
+      tiles: [
+        { type: TILE_TYPE.START }, { type: TILE_TYPE.STRAIGHT }, { type: TILE_TYPE.CURVE_RIGHT },
+        { type: TILE_TYPE.CURVE_RIGHT }, { type: TILE_TYPE.STRAIGHT }, { type: TILE_TYPE.HAIRPIN },
+        { type: TILE_TYPE.STRAIGHT }, { type: TILE_TYPE.CURVE_RIGHT },
+      ],
+      code: 'DEFAULT8',
+    };
+  }
+
+  function evoPresetProfil(presetKey) {
+    const p = (typeof PRESETS !== 'undefined' && PRESETS && PRESETS[presetKey]) ? PRESETS[presetKey] : null;
+    const v = p ? p.v : {};
+    const grip = Number(v['setting-grip'] !== undefined ? v['setting-grip'] : 1.0);
+    const brake = Number(v['setting-brakepower'] !== undefined ? v['setting-brakepower'] : 1.4);
+    const top = Number(v['setting-topspeed'] !== undefined ? v['setting-topspeed'] : 1.2);
+    const mode = v['phys-mode'] || 'physik';
+    const pacejka = mode === 'pacejka' || mode === 'librecorsa';
+    return {
+      label: p ? p.label : 'Aktuelle Optionen',
+      v,
+      grip,
+      brake,
+      top,
+      mode,
+      pacejka,
+    };
+  }
+
+  function evoEngineBauen(presetKey) {
+    const e = new CarreraPhysicsEngine();
+    if (typeof physEngine !== 'undefined' && physEngine && physEngine.config) {
+      Object.assign(e.config, physEngine.config);
+      e.config.gears = physEngine.config.gears;
+    }
+    const prof = evoPresetProfil(presetKey);
+    const v = prof.v || {};
+    if (v['setting-grip'] !== undefined) e.config.gripScale = Number(v['setting-grip']);
+    if (v['setting-brakepower'] !== undefined) {
+      e.config.brakeDecelBase = 1.6 * Number(v['setting-brakepower']);
+    }
+    if (v['setting-steer-calib'] !== undefined) e.config.steerCalib = Number(v['setting-steer-calib']);
+    if (v['phys-steerresp'] !== undefined) e.config.steerResponse = Number(v['phys-steerresp']);
+    if (v['phys-accel'] !== undefined) e.config.accelFactor = Number(v['phys-accel']);
+    if (v['setting-coast-drag'] !== undefined) e.config.coastDrag = Number(v['setting-coast-drag']);
+    e.config.pacejka = prof.pacejka;
+    e.config.autoShift = true;
+    e.config.tyreWearRate = 0;
+    e.config.fuelDrainRate = 0;
+    e.config.brakeFadeRate = 0;
+    e.config.speedLimitFactor = 1;
+    e.state.tyreTemp = 75;
+    e.state.tyreWear = 0;
+    e.state.speedKmh = 0;
+    e.state.virtualSpeed = 0;
+    return { engine: e, prof };
+  }
+
+  function evoTileTight(tile) {
+    if (!tile) return 0;
+    return typeof tileTightness === 'function' ? tileTightness(tile.type) : 0;
+  }
+
+  function evoTileTurn(tile) {
+    if (!tile) return 0;
+    return typeof ghostTurnOf === 'function' ? ghostTurnOf(tile.type) : 0;
+  }
+
+  function evoTileName(tile) {
+    if (!tile) return '?';
+    if (typeof TILE_LABEL !== 'undefined' && TILE_LABEL[tile.type]) return TILE_LABEL[tile.type];
+    return 'Teil ' + tile.type;
+  }
+
+  // ---- Genom: Erstellen, Klonen, Mutieren, Crossover, Fitness ----
+  function evoBasisGenom(tiles) {
+    const n = tiles.length;
+    const v = [], b = [], q = [];
+    for (let i = 0; i < n; i++) {
+      const tight = evoTileTight(tiles[i]);
+      const nextTight = evoTileTight(tiles[(i + 1) % n]);
+      const turn = evoTileTurn(tiles[i]);
+      const nextTurn = evoTileTurn(tiles[(i + 1) % n]);
+      // Sicherer Startpunkt (Generation 0): kommt auf echten Bahnen i.d.R. ohne Abflug herum
+      const vBase = tight >= 2 ? 0.38 : tight >= 1.2 ? 0.46 : tight >= 1 ? 0.50 : tight > 0 ? 0.58 : 0.68;
+      const bBase = nextTight >= 2 ? 0.65 : nextTight >= 1 ? 0.35 : nextTight > 0 ? 0.15 : 0.05;
+      // Einfache Aussen-Innen-Ideallinie als Startgen: in Kurven nach innen (+turn), vor Kurven leicht aussen (-nextTurn)
+      const qBase = turn !== 0 ? turn * 0.55 : (nextTurn !== 0 ? -nextTurn * 0.35 : 0);
+      v.push(Number(vBase.toFixed(3)));
+      b.push(Number(bBase.toFixed(3)));
+      q.push(Number(qBase.toFixed(3)));
+    }
+    return { v, b, q, brakeGain: 1.0, lineGain: 0.9 };
+  }
+
+  function evoCloneGenom(g) {
+    return {
+      v: g.v.slice(),
+      b: g.b.slice(),
+      q: g.q.slice(),
+      brakeGain: g.brakeGain,
+      lineGain: g.lineGain,
+    };
+  }
+
+  function evoCrossover(gA, gB) {
+    const n = gA.v.length;
+    const cut = 1 + Math.floor(Math.random() * Math.max(1, n - 1));
+    const out = evoCloneGenom(gA);
+    for (let i = 0; i < n; i++) {
+      // Segment-Crossover + leichte Mittelung an der Schnittstelle
+      if (i >= cut) {
+        out.v[i] = gB.v[i];
+        out.b[i] = gB.b[i];
+        out.q[i] = gB.q[i];
+      }
+    }
+    out.brakeGain = Number(((gA.brakeGain + gB.brakeGain) * 0.5).toFixed(3));
+    out.lineGain = Number(((gA.lineGain + gB.lineGain) * 0.5).toFixed(3));
+    return out;
+  }
+
+  function evoMutate(parent, sigma, tiles, crashTiles, creditAssign) {
+    const n = parent.v.length;
+    const g = evoCloneGenom(parent);
+    const mutatedTiles = [];
+    const crashSet = new Set(creditAssign && Array.isArray(crashTiles) ? crashTiles : []);
+
+    // Gezielte Kreditvergabe (Credit Assignment): Unfallkachel k und Vorgaenger k-1 bremsen/drosseln!
+    if (creditAssign && crashSet.size > 0) {
+      for (const k of crashSet) {
+        const idx = ((k % n) + n) % n;
+        const prev = (idx - 1 + n) % n;
+        const drop = Math.max(0.035, sigma * 0.85);
+        g.v[idx] = Number(evoClamp(g.v[idx] - drop * (0.7 + Math.random() * 0.6), EVO_V_MIN, EVO_V_MAX).toFixed(3));
+        g.v[prev] = Number(evoClamp(g.v[prev] - drop * 0.65, EVO_V_MIN, EVO_V_MAX).toFixed(3));
+        g.b[prev] = Number(evoClamp(g.b[prev] + drop * 1.4, 0, 1).toFixed(3));
+        mutatedTiles.push(idx, prev);
+      }
+    }
+
+    // Mutationen auf 2 bis max. ceil(n/3) Kacheln: lokal genug, damit man sieht, was wirkt
+    const kCount = Math.max(2, Math.min(n, Math.ceil(n * 0.35)));
+    for (let m = 0; m < kCount; m++) {
+      const i = Math.floor(Math.random() * n);
+      if (crashSet.has(i)) continue;
+      // Leicht positiver Druck nach oben (+0.22 * sigma), damit die KI aktiv Bestzeiten sucht
+      const dv = (evoGauss() + 0.22) * sigma;
+      const db = evoGauss() * sigma * 0.9;
+      const dq = evoGauss() * sigma * 1.4;
+      g.v[i] = Number(evoClamp(g.v[i] + dv, EVO_V_MIN, EVO_V_MAX).toFixed(3));
+      g.b[i] = Number(evoClamp(g.b[i] + db, 0, 1).toFixed(3));
+      g.q[i] = Number(evoClamp(g.q[i] + dq, -0.92, 0.92).toFixed(3));
+      if (mutatedTiles.indexOf(i) < 0) mutatedTiles.push(i);
+    }
+    g.brakeGain = Number(evoClamp(g.brakeGain + evoGauss() * sigma * 0.5, 0.6, 1.6).toFixed(3));
+    g.lineGain = Number(evoClamp(g.lineGain + evoGauss() * sigma * 0.5, 0.4, 1.3).toFixed(3));
+    return { genome: g, mutatedTiles };
+  }
+
+  function evoFitness(lapMs, crashed, progress) {
+    if (!crashed && lapMs > 500) {
+      return Number((1000 / (lapMs / 1000)).toFixed(2));
+    }
+    const p = evoClamp(progress || 0, 0, 1);
+    return Number(Math.max(0.5, p * 25 - 8).toFixed(2));
+  }
+
+  function evoStoreKey(carId, trackCode, presetKey) {
+    return [carId || EVO_SIM_CAR_ID, trackCode || 'T', presetKey || 'pro'].join('|');
+  }
+
+  function evoStoreRead() {
+    try {
+      const o = JSON.parse(localStorage.getItem(EVO_STORE) || '{}');
+      return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {};
+    } catch (e) { return {}; }
+  }
+
+  function evoStoreSave() {
+    if (!evo.best || !evo.tiles.length) return;
+    try {
+      const all = evoStoreRead();
+      const key = evoStoreKey(evo.carId, evo.trackCode, evo.presetKey);
+      all[key] = {
+        savedAt: Date.now(),
+        carId: evo.carId,
+        carLabel: evo.carLabel,
+        trackCode: evo.trackCode,
+        presetKey: evo.presetKey,
+        gen: evo.gen,
+        sigma: evo.sigma,
+        cleanLaps: evo.cleanLaps,
+        crashes: evo.crashes,
+        best: evo.best,
+        crashHeat: evo.crashHeat,
+        history: evo.history.slice(-60),
+      };
+      localStorage.setItem(EVO_STORE, JSON.stringify(all));
+    } catch (e) { /* Speicher voll/privat */ }
+  }
+
+  function evoStoreLoad() {
+    const all = evoStoreRead();
+    const key = evoStoreKey(evo.carId, evo.trackCode, evo.presetKey);
+    const saved = all[key];
+    if (!saved || !saved.best || !saved.best.genome || !Array.isArray(saved.best.genome.v)
+        || saved.best.genome.v.length !== evo.tiles.length) {
+      return false;
+    }
+    evo.gen = saved.gen || 0;
+    evo.sigma = evoClamp(saved.sigma || 0.10, 0.02, 0.28);
+    evo.cleanLaps = saved.cleanLaps || 0;
+    evo.crashes = saved.crashes || 0;
+    evo.best = {
+      genome: evoCloneGenom(saved.best.genome),
+      lapMs: saved.best.lapMs,
+      fitness: saved.best.fitness,
+      gen: saved.best.gen || 0,
+      cand: saved.best.cand || 1,
+    };
+    evo.parent = evoCloneGenom(saved.best.genome);
+    evo.crashHeat = Array.isArray(saved.crashHeat) && saved.crashHeat.length === evo.tiles.length
+      ? saved.crashHeat.slice() : new Array(evo.tiles.length).fill(0);
+    evo.history = Array.isArray(saved.history) ? saved.history.slice(-60) : [];
+    return true;
+  }
+
+  // ---- Population einer Generation bauen ----
+  function evoBuildGeneration(prevResults) {
+    const n = evo.tiles.length;
+    if (!evo.parent) evo.parent = evoBasisGenom(evo.tiles);
+    const crashTiles = [];
+    if (Array.isArray(prevResults)) {
+      for (const r of prevResults) {
+        if (r.crashed && r.crashTile !== null && r.crashTile !== undefined) crashTiles.push(r.crashTile);
+      }
+    }
+    evo.gen++;
+    evo.candIdx = 0;
+    evo.genResults = [];
+    evo.pop = [];
+
+    // Generation 1 startet mit dem sicheren Basis-Genom (oder geladenem Best-Genom) als Referenz
+    if (evo.gen === 1 && !evo.best) {
+      evo.pop.push({ genome: evoCloneGenom(evo.parent), origin: 'Basis', mutatedTiles: [] });
+    } else if (evo.best) {
+      // Elitismus: Referenz-Kind mit kleiner Fein-Exploration rund um den Champion
+      const fine = evoMutate(evo.best.genome, evo.sigma * 0.55, evo.tiles, crashTiles, evo.creditAssign);
+      evo.pop.push({ genome: fine.genome, origin: 'Fein-Mut.', mutatedTiles: fine.mutatedTiles });
+    }
+
+    // Optional Crossover der 2 besten sauberen Kandidaten aus der vorigen Generation
+    const cleanPrev = (prevResults || []).filter((r) => !r.crashed).sort((a, b) => b.fitness - a.fitness);
+    if (evo.useCrossover && cleanPrev.length >= 2 && evo.pop.length < evo.lambda) {
+      const childX = evoCrossover(cleanPrev[0].genome, cleanPrev[1].genome);
+      const mutX = evoMutate(childX, evo.sigma * 0.7, evo.tiles, crashTiles, evo.creditAssign);
+      evo.pop.push({ genome: mutX.genome, origin: 'Crossover', mutatedTiles: mutX.mutatedTiles });
+    }
+
+    while (evo.pop.length < evo.lambda) {
+      const base = evo.best ? evo.best.genome : evo.parent;
+      const mut = evoMutate(base, evo.sigma, evo.tiles, crashTiles, evo.creditAssign);
+      evo.pop.push({ genome: mut.genome, origin: crashTiles.length && evo.creditAssign ? 'Crash-Mut.' : 'Mutation', mutatedTiles: mut.mutatedTiles });
+    }
+  }
+
+  function evoAktuellesGenom() {
+    if (evo.modus === 'best' && evo.best) return evo.best.genome;
+    const item = evo.pop[evo.candIdx];
+    return item ? item.genome : (evo.best ? evo.best.genome : evo.parent);
+  }
+
+  function evoSollTempoUndQuer(genome, tileIdx, phase) {
+    const n = evo.tiles.length;
+    const i = ((tileIdx % n) + n) % n;
+    const next = (i + 1) % n;
+    const next2 = (i + 2) % n;
+    let target = genome.v[i];
+    // Brems-Vorwegnahme zum Ende der Kachel vor engerer Folge-Kachel
+    const vNext = genome.v[next];
+    const bAnt = genome.b[i] || 0;
+    const bStart = evoClamp(1 - bAnt * 0.85, 0.15, 0.95);
+    if (vNext < target && phase >= bStart) {
+      const f = evoClamp((phase - bStart) / Math.max(0.08, 1 - bStart), 0, 1);
+      target = target + (vNext - target) * f * evoClamp(genome.brakeGain, 0.6, 1.6);
+      target = Math.max(vNext, target);
+    }
+    // Haarnadel 2 Kacheln voraus sanft mit einbeziehen
+    if (evoTileTight(evo.tiles[next2]) >= 2 && genome.v[next2] < target && phase > 0.5) {
+      target = Math.min(target, (target + genome.v[next2]) * 0.55);
+    }
+    target = evoClamp(target, EVO_V_MIN, EVO_V_MAX);
+    const quer = evoClamp((genome.q[i] || 0) * (genome.lineGain || 1), -0.95, 0.95);
+    return { target, quer };
+  }
+
+  // ---- Auswertung nach Runde oder Abflug ----
+  function evoNarrate(html) {
+    const el = $('evo-narration');
+    if (el) el.innerHTML = '<b>ML-Erz\u00e4hler:</b> ' + html;
+  }
+
+  function evoBanner(cls, title, sub, showResume) {
+    const b = $('evo-banner');
+    if (b) b.className = 'evo-banner' + (cls ? ' ' + cls : '');
+    if ($('evo-banner-title')) $('evo-banner-title').textContent = title;
+    if ($('evo-banner-sub')) $('evo-banner-sub').textContent = sub;
+    if ($('evo-resume-btn')) $('evo-resume-btn').hidden = !showResume;
+  }
+
+  function evoKandidatBewerten(lapMs, crashed, crashTile, progress) {
+    const item = evo.pop[evo.candIdx];
+    const genome = item ? item.genome : evoAktuellesGenom();
+    const fit = evoFitness(lapMs, crashed, progress);
+    const prevBestMs = evo.best ? evo.best.lapMs : null;
+    const istNeuBest = !crashed && (evo.best === null || lapMs < evo.best.lapMs);
+
+    if (crashed) {
+      evo.crashes++;
+      const k = ((crashTile || 0) % evo.tiles.length + evo.tiles.length) % evo.tiles.length;
+      evo.crashHeat[k] = (evo.crashHeat[k] || 0) + 1;
+    } else {
+      evo.cleanLaps++;
+    }
+
+    let status = crashed ? 'Abflug' : (istNeuBest ? 'Neue Bestzeit' : 'Sauber');
+    if (istNeuBest) {
+      evo.best = {
+        genome: evoCloneGenom(genome),
+        lapMs,
+        fitness: fit,
+        gen: evo.gen,
+        cand: evo.candIdx + 1,
+      };
+      evo.parent = evoCloneGenom(genome);
+      if (!evo.sim && typeof playTone === 'function') {
+        playTone(660, 0.11, 'sine', 0.16);
+        setTimeout(() => playTone(880, 0.18, 'sine', 0.16), 110);
+      }
+    }
+
+    const res = {
+      gen: evo.gen,
+      cand: evo.candIdx + 1,
+      lapMs: crashed ? null : lapMs,
+      fitness: fit,
+      crashed: !!crashed,
+      crashTile: crashed ? crashTile : null,
+      progress: progress || 0,
+      status,
+      sigma: evo.sigma,
+      origin: item ? item.origin : 'Best',
+      deltaMs: (!crashed && prevBestMs !== null) ? (lapMs - prevBestMs) : null,
+      genome: evoCloneGenom(genome),
+    };
+    evo.genResults.push(res);
+    evo.history.push({
+      gen: res.gen, cand: res.cand, lapMs: res.lapMs, fitness: res.fitness,
+      crashTile: res.crashTile, progress: res.progress, status: res.status,
+      sigma: res.sigma, origin: res.origin, deltaMs: res.deltaMs,
+    });
+    if (evo.history.length > 120) evo.history.shift();
+
+    // ML-Erzaehler aktualisieren
+    if (crashed) {
+      const tName = evoTileName(evo.tiles[res.crashTile]);
+      evoNarrate(
+        '<b>Abflug auf Kachel #' + (res.crashTile + 1) + ' (' + tName + ')</b> nach '
+        + Math.round(res.progress * 100) + '&nbsp;% der Runde (Fitness ' + fit.toFixed(1) + '). '
+        + (evo.creditAssign
+          ? '<b>Credit Assignment:</b> Die n\u00e4chste Generation drosselt gezielt Kachel #'
+            + (((res.crashTile - 1 + evo.tiles.length) % evo.tiles.length) + 1)
+            + ' &amp; #' + (res.crashTile + 1) + ' und bremst fr\u00fcher an.'
+          : 'Kreditvergabe ist aus \u2013 die Mutation sucht blind weiter (deutlich langsamer!).')
+      );
+    } else if (istNeuBest) {
+      const diffTxt = prevBestMs !== null ? ' (\u2212' + ((prevBestMs - lapMs) / 1000).toFixed(2) + ' s schneller!)' : ' (erste Referenzrunde)';
+      evoNarrate(
+        '<b>Neue Bestzeit: ' + (lapMs / 1000).toFixed(2) + ' s</b>' + diffTxt
+        + ' \u2013 <b>Selektion &amp; Elitismus:</b> Dieses Genom (' + res.origin + ') wird neuer Champion f\u00fcr Generation '
+        + (evo.gen + 1) + '.'
+      );
+    } else {
+      evoNarrate(
+        'Gen ' + evo.gen + ', Kandidat ' + res.cand + '/' + evo.lambda + ': saubere Runde in <b>'
+        + (lapMs / 1000).toFixed(2) + ' s</b> (Fitness ' + fit.toFixed(1) + '). '
+        + 'Das war etwas langsamer als der Champion \u2013 das Genom wird verworfen (<b>Selektion</b>).'
+      );
+    }
+
+    // Naechster Kandidat oder Generationswechsel
+    evo.candIdx++;
+    if (evo.candIdx >= evo.pop.length) {
+      // 1/5-Erfolgsregel nach Rechenberg
+      if (evo.adaptSigma && evo.gen > 1) {
+        const prevRefFit = evo.best ? evo.best.fitness : 0;
+        const verbessert = evo.genResults.filter((r) => !r.crashed && (r.status === 'Neue Bestzeit' || r.fitness >= prevRefFit * 0.995)).length;
+        const quote = verbessert / Math.max(1, evo.genResults.length);
+        const altS = evo.sigma;
+        if (quote > 0.22) evo.sigma = evoClamp(evo.sigma * 1.22, 0.025, 0.26);
+        else if (quote < 0.18) evo.sigma = evoClamp(evo.sigma * 0.82, 0.025, 0.26);
+        if (Math.abs(evo.sigma - altS) > 0.002) {
+          evoNarrate(
+            '<b>Generation ' + evo.gen + ' abgeschlossen</b> (' + verbessert + '/' + evo.genResults.length
+            + ' erfolgreich). <b>1/5-Erfolgsregel:</b> Mutationsst\u00e4rke \u03c3 '
+            + (evo.sigma > altS ? 'steigt' : 'sinkt') + ' von ' + Math.round(altS * 100)
+            + '&nbsp;% auf <b>' + Math.round(evo.sigma * 100) + '&nbsp;%</b> ('
+            + (evo.sigma > altS ? 'mehr Exploration' : 'feinere Exploitation') + ').'
+          );
+        }
+      }
+      evoBuildGeneration(evo.genResults);
+    }
+    evoStoreSave();
+    evoPaintUi(true);
+  }
+
+  // ---- ECHT-AUTO: BLE-Sensoren, Abflug & Zurueckstellen durch den Menschen ----
+  function evoOwnsCar(car) {
+    return !!(evo.aktiv && !evo.sim && evo.car && car && evo.car === car);
+  }
+
+  function evoStopCarHard() {
+    if (!evo.car || evo.sim) return;
+    try {
+      const bit = typeof trackModeBit === 'function' ? trackModeBit() : 0x20;
+      if (typeof writeToCar === 'function') {
+        writeToCar(evo.car, 0, 0, bit | LIGHT_BRAKE, null);
+      }
+    } catch (e) { /* egal */ }
+  }
+
+  function evoAbflugAusloesen(grund) {
+    if (!evo.aktiv || evo.phase === 'waiting_human' || evo.phase === 'countdown') return;
+    const progress = evo.tiles.length ? evoClamp(evo.tilesPassed / evo.tiles.length, 0, 0.99) : 0;
+    const crashTile = evo.tileIndex || 0;
+    evo.phase = 'waiting_human';
+    evo.offSince = 0;
+    evo.shakeBase = null;
+    evo.shakeQuiet = [];
+    evo.shakeArmedAt = rennZeitJetzt();
+    evo.iTerm = 0;
+    evo.lastThrottle = 0;
+    evo.lastBrake = 0;
+    if (evo.engine) { evo.engine.state.speedKmh = 0; evo.engine.state.virtualSpeed = 0; }
+    evoStopCarHard();
+    if (typeof playTone === 'function') {
+      playTone(300, 0.16, 'sawtooth', 0.16);
+      setTimeout(() => playTone(220, 0.24, 'sawtooth', 0.16), 170);
+    }
+    if (evo.modus === 'train') {
+      evoKandidatBewerten(null, true, crashTile, progress);
+    }
+    const tName = evoTileName(evo.tiles[crashTile]);
+    evoBanner(
+      'crash',
+      'ABFLUG auf Kachel #' + (crashTile + 1) + ' (' + tName + ') \u2013 ' + grund,
+      'Bitte Auto wieder auf die Strecke stellen' + (evo.autoShake ? ' (kurz r\u00fctteln oder Knopf / Leertaste dr\u00fccken).' : ' und auf „Weiter“ dr\u00fccken.'),
+      true
+    );
+    evoPaintUi(true);
+  }
+
+  function evoAutoZurueckgestellt(quelle) {
+    if (!evo.aktiv || evo.sim) return false;
+    if (evo.phase !== 'waiting_human' && evo.phase !== 'countdown') return false;
+    const now = rennZeitJetzt();
+    if (quelle === 'gerüttelt' || quelle === 'geruettelt') {
+      if (!evo.autoShake || evo.phase === 'countdown') return false;
+      evo.phase = 'countdown';
+      evo.countdownUntil = now + EVO_RESUME_WAIT_MS;
+      evoBanner('good', 'Auto erkannt (' + quelle + ') \u2013 startet in 1,5 s \u2026',
+        'Naechster Versuch: Generation ' + evo.gen + ', Kandidat ' + (evo.candIdx + 1) + '/' + evo.lambda, true);
+      if (typeof playTone === 'function') playTone(520, 0.10, 'sine', 0.14);
+      evoPaintUi(true);
+      return true;
+    }
+    // Sofort losfahren (Knopf / Leertaste)
+    evoRundeNeuAnsetzen(now);
+    return true;
+  }
+
+  function evoRundeNeuAnsetzen(now) {
+    evo.phase = 'outlap';
+    evo.tilesPassed = 0;
+    evo.lapStartMs = 0;
+    evo.offSince = 0;
+    evo.lastTileChangeMs = now;
+    evo.graceUntil = now + EVO_GRACE_MS;
+    evo.rampStartMs = now;
+    evo.iTerm = 0;
+    evo.lastThrottle = 0;
+    evo.lastBrake = 0;
+    if (evo.engine) { evo.engine.state.speedKmh = 0; evo.engine.state.virtualSpeed = 0; }
+    evoBanner(
+      '',
+      evo.modus === 'best'
+        ? 'Bestzeit-Showlauf aktiv (' + (evo.best ? (evo.best.lapMs / 1000).toFixed(2) + ' s' : '–') + ')'
+        : 'Gen ' + evo.gen + ' \u00b7 Kandidat ' + (evo.candIdx + 1) + '/' + evo.lambda + ' \u2013 Anfahrt bis Start/Ziel',
+      'Das Auto rollt an und startet bei Start/Ziel die gezeitete Messrunde.',
+      false
+    );
+    evoPaintUi(true);
+  }
+
+  function evoNotify(car, b) {
+    if (!evoOwnsCar(car) || !b || b.length < 16) return;
+    const now = rennZeitJetzt();
+    const code = b[12];
+    const count = b[11];
+
+    // 1) Im Warten auf Zurueckstellen: Ruettel-/Hochheb-Erkennung ueber Beschleunigungsbytes b[2..7]
+    if (evo.phase === 'waiting_human' && evo.autoShake) {
+      if (now - evo.shakeArmedAt >= 1200) {
+        const ax = (b[2] << 8 | b[3]) << 16 >> 16;
+        const ay = (b[4] << 8 | b[5]) << 16 >> 16;
+        const az = (b[6] << 8 | b[7]) << 16 >> 16;
+        const mag = Math.hypot(ax, ay, az);
+        if (evo.shakeBase === null) {
+          evo.shakeQuiet.push(mag);
+          if (evo.shakeQuiet.length >= 6) {
+            evo.shakeBase = evo.shakeQuiet.reduce((s, x) => s + x, 0) / evo.shakeQuiet.length;
+          }
+        } else if (Math.abs(mag - evo.shakeBase) > Math.max(900, evo.shakeBase * 0.14)) {
+          evoAutoZurueckgestellt('gerüttelt');
+        }
+      }
+      return;
+    }
+
+    if (evo.phase !== 'outlap' && evo.phase !== 'timed') return;
+
+    // 2) Kachelwechsel & Ortung auf evo.tiles
+    if (evo.lastTileCount === null) {
+      evo.lastTileCount = count;
+      evo.lastTileChangeMs = now;
+    } else if (count !== evo.lastTileCount) {
+      const step = (count - evo.lastTileCount + 256) % 256;
+      evo.lastTileCount = count;
+      evo.lastTileChangeMs = now;
+      evo.tilePhase = 0;
+      if (step <= 4 && evo.tiles.length >= 3) {
+        evo.tileIndex = (evo.tileIndex + step) % evo.tiles.length;
+        evo.tilesPassed += step;
+      }
+      // Abgleich mit Start/Ziel-Code
+      if (typeof isStartCode === 'function' && isStartCode(code)) {
+        const sIdx = evo.tiles.findIndex((t) => t.type === TILE_TYPE.START);
+        if (sIdx >= 0) evo.tileIndex = sIdx;
+      }
+    }
+
+    // 3) Offtrack-Beobachtung (0x00 nach Gnadenfrist)
+    if (code === TILE_OFFTRACK) {
+      if (!evo.offSince) evo.offSince = now;
+    } else if (code !== 0xff) {
+      evo.offSince = 0;
+    }
+
+    // 4) Exakte Start/Ziel-Ueberfahrt (Byte 15 Bit 3 Sperre bevorzugt, Fallback isStartCode)
+    const sperreJetzt = typeof ZIEL_SPERRE_BIT !== 'undefined' && (b[15] & ZIEL_SPERRE_BIT) !== 0;
+    let startCross = false;
+    if (sperreJetzt && !evo.lastSperre) {
+      evo.sperreGesehen = true;
+      if (now - evo.lastStartCrossMs >= 2500) { evo.lastStartCrossMs = now; startCross = true; }
+    }
+    evo.lastSperre = sperreJetzt;
+    if (!startCross && !evo.sperreGesehen && typeof isStartCode === 'function' && isStartCode(code)) {
+      if (now - evo.lastStartCrossMs >= 2500 && evo.tilesPassed >= Math.max(2, Math.floor(evo.tiles.length * 0.5))) {
+        evo.lastStartCrossMs = now;
+        startCross = true;
+      }
+    }
+
+    if (startCross) {
+      const sIdx = evo.tiles.findIndex((t) => t.type === TILE_TYPE.START);
+      if (sIdx >= 0) evo.tileIndex = sIdx;
+      if (evo.phase === 'outlap') {
+        evo.phase = 'timed';
+        evo.lapStartMs = now;
+        evo.tilesPassed = 0;
+        evoBanner(
+          '',
+          evo.modus === 'best'
+            ? 'Bestzeit-Showlauf \u2013 Messrunde l\u00e4uft'
+            : 'Gen ' + evo.gen + ' \u00b7 Kandidat ' + (evo.candIdx + 1) + '/' + evo.lambda + ' \u2013 Messrunde l\u00e4uft!',
+          'Fliegender Start an Start/Ziel erfasst. Das Genom f\u00e4hrt jetzt auf Zeit.',
+          false
+        );
+        evoPaintUi(true);
+      } else if (evo.phase === 'timed' && evo.lapStartMs > 0) {
+        const lapMs = now - evo.lapStartMs;
+        if (lapMs >= 2500) {
+          evo.lapStartMs = now;
+          evo.tilesPassed = 0;
+          if (evo.modus === 'train') {
+            evoKandidatBewerten(lapMs, false, null, 1);
+            evoBanner(
+              'good',
+              'Gen ' + evo.gen + ' \u00b7 Kandidat ' + (evo.candIdx + 1) + '/' + evo.lambda + ' gestartet (fliegender Wechsel)',
+              'Letzte Runde: ' + (lapMs / 1000).toFixed(2) + ' s'
+                + (evo.best ? ' \u00b7 Bestzeit: ' + (evo.best.lapMs / 1000).toFixed(2) + ' s' : ''),
+              false
+            );
+          } else {
+            evoBanner('good', 'Bestzeit-Showlauf: ' + (lapMs / 1000).toFixed(2) + ' s',
+              'F\u00e4hrt das beste gelernte Genom ohne weitere Mutationen.', false);
+          }
+          evoPaintUi(true);
+        }
+      }
+    }
+  }
+
+  function evoLookaheadBytes() {
+    if (!evo.tiles.length) return {};
+    const n = evo.tiles.length;
+    const codeOf = (t) => {
+      if (t === TILE_TYPE.START) return (typeof trackMode === 'string' && trackMode === 'on') ? START_CODE_RAIL : START_CODE_PRINT;
+      if (t === TILE_TYPE.STRAIGHT || t === TILE_TYPE.CURVE_LEFT || t === TILE_TYPE.CURVE_RIGHT
+          || t === TILE_TYPE.HAIRPIN_LEFT || t === TILE_TYPE.HAIRPIN
+          || t === TILE_TYPE.WEIT_LEFT || t === TILE_TYPE.WEIT_RIGHT
+          || t === TILE_TYPE.KLEIN_LEFT || t === TILE_TYPE.KLEIN_RIGHT) return t;
+      if (t === TILE_TYPE.ENGE) return (typeof trackMode === 'string' && trackMode === 'on') ? CODE_ENGE : 0x02;
+      return 0x02;
+    };
+    const at = (k) => codeOf(evo.tiles[(evo.tileIndex + k) % n].type);
+    return { 16: at(0), 17: at(1), 18: at(2) };
+  }
+
+  // 45-ms-Herzschlag fuer das echte BLE-Auto (gerufen aus controlHeartbeat in 20-protocol.js)
+  function evoHerzschlag() {
+    if (!evo.aktiv || evo.sim || !evo.car) return;
+    if (rennPauseAktiv()) return;
+    const now = rennZeitJetzt();
+
+    if (evo.pausiert) {
+      evoStopCarHard();
+      return;
+    }
+
+    if (evo.phase === 'waiting_human') {
+      // Warnblinken im Stand, damit der Mensch das geparkte Auto sofort sieht
+      const on = Math.floor(now / 260) % 2 === 0;
+      const bit = typeof trackModeBit === 'function' ? trackModeBit() : 0x20;
+      writeToCar(evo.car, 0, 0, bit | (on ? LIGHT_HEAD : LIGHT_BRAKE), null);
+      return;
+    }
+
+    if (evo.phase === 'countdown') {
+      const rest = evo.countdownUntil - now;
+      if (rest <= 0) {
+        evoRundeNeuAnsetzen(now);
+      } else {
+        const bit = typeof trackModeBit === 'function' ? trackModeBit() : 0x20;
+        writeToCar(evo.car, 0, 0, bit | LIGHT_HEAD | LIGHT_BRAKE, null);
+        return;
+      }
+    }
+
+    if (evo.phase !== 'outlap' && evo.phase !== 'timed') return;
+
+    // Abflug-Ueberwachung (nach Gnadenfrist)
+    if (now >= evo.graceUntil) {
+      if (evo.offSince && now - evo.offSince >= EVO_OFFTRACK_MS) {
+        evoAbflugAusloesen('Bahn verlassen (0x00)');
+        return;
+      }
+      if (evo.lastTileChangeMs && now - evo.lastTileChangeMs >= EVO_STALL_MS) {
+        evoAbflugAusloesen('Kein Kachelwechsel (haengt / abseits)');
+        return;
+      }
+    }
+
+    const dt = evo.lastTickMs ? evoClamp((now - evo.lastTickMs) / 1000, 0.01, 0.2) : 0.045;
+    evo.lastTickMs = now;
+    const genome = evoAktuellesGenom();
+    if (!genome || !evo.engine) return;
+
+    // Geschaetzte Phase auf der aktuellen Kachel (0..1)
+    const e = evo.engine, cfg = e.config;
+    const vNorm = Math.abs(e.state.speedKmh) / cfg.topSpeedKmh;
+    evo.tilePhase = evoClamp(evo.tilePhase + dt * Math.max(0.4, vNorm * 1.6), 0, 1);
+
+    let { target, quer } = evoSollTempoUndQuer(genome, evo.tileIndex, evo.tilePhase);
+    // Anfahrrampe nach Start / Zurueckstellen
+    if (evo.rampStartMs && now - evo.rampStartMs < EVO_RAMP_MS) {
+      const rf = (now - evo.rampStartMs) / EVO_RAMP_MS;
+      target = Math.max(EVO_V_MIN, target * rf);
+    }
+
+    // PI-Temporegler (identische Struktur wie ghostSpeedControl)
+    const err = target - vNorm;
+    let iNeu = evoClamp(evo.iTerm + err * 0.45 * dt, 0, 1);
+    const rohT = Math.abs(err) < 0.015 ? iNeu : evoClamp(iNeu + err * 2.2, 0, 1);
+    const rohB = Math.abs(err) < 0.015 ? 0 : evoClamp(-err * 3.0, 0, 1);
+    if (rohB > 0.02) iNeu = Math.max(0, evo.iTerm * (1 - Math.min(1, 2.5 * dt)));
+    else if (rohT >= 1 && err > 0) iNeu = evo.iTerm;
+    evo.iTerm = iNeu;
+    const slew = (cur, dst, r) => dst > cur ? Math.min(dst, cur + r * dt) : Math.max(dst, cur - r * dt);
+    const throttle = slew(evo.lastThrottle, rohT, 1.8);
+    const brake = slew(evo.lastBrake, rohB, 4.0);
+    evo.lastThrottle = throttle;
+    evo.lastBrake = brake;
+
+    // Sanfte Quertraegheit
+    const qStep = 2.6 * dt;
+    evo.querIst += evoClamp(quer - evo.querIst, -qStep, qStep);
+
+    const out = e.update({ steering: evo.querIst, throttle, brake, headlights: true }, dt);
+    const modeBytes = Object.assign({ 10: AUTO_MODE.b10, 15: AUTO_MODE.b15 }, evoLookaheadBytes());
+    const lights = LIGHT_HEAD | RAIL_MODE.b14bit | (brake > 0.05 ? LIGHT_BRAKE : 0);
+    writeToCar(evo.car, evo.querIst, Math.max(0, out.motorPWM), lights, modeBytes);
+
+    if (now - evo.uiLastPaint >= 180) {
+      evo.uiLastPaint = now;
+      evoPaintHeatmap();
+    }
+  }
+
+  // ---- TROCKENLAUF (PHYSIK-SIMULATION OHNE ECHTES AUTO) ----
+  // Realistisches Kachel-Physikmodell mit Haftgrenze je Kurventyp, Fahrgefuehl-Einfluss
+  // (Grip, Bremskraft, Tempo) und Ideallinien-Bonus, damit Spieler Evolution in Sekunden erleben!
+  function evoSimTileLenM(tile) {
+    if (!tile) return 0.43;
+    const tight = evoTileTight(tile);
+    if (tight >= 2) return 0.72;
+    if (tight >= 1) return 0.46;
+    if (tight > 0) return 0.56;
+    return 0.43;
+  }
+
+  function evoSimKurvenLimit(tile, prevTile, genome, idx) {
+    const tight = evoTileTight(tile);
+    const turn = evoTileTurn(tile);
+    // Physisches Haftlimit abhaengig von Kurventyp + Fahrgefuehl (Grip & Pacejka) + gewaehlter Ideallinie!
+    const prof = evoPresetProfil(evo.presetKey);
+    const gripBonus = 0.85 + 0.15 * evoClamp(prof.grip, 0.5, 1.3);
+    const pacejkaPenalty = prof.pacejka ? 0.94 : 1.0;
+    let baseLim = tight >= 2 ? 0.45 : tight >= 1.2 ? 0.56 : tight >= 1 ? 0.64 : tight > 0 ? 0.82 : 1.15;
+    // Gute Ideallinie (innen in der Kurve, leicht aussen davor) bringt bis zu +10 % mehr Kurvenspeed!
+    const qCur = (genome.q[idx] || 0) * (genome.lineGain || 1);
+    const n = evo.tiles.length;
+    const qPrev = (genome.q[(idx - 1 + n) % n] || 0) * (genome.lineGain || 1);
+    let lineBonus = 1.0;
+    if (turn !== 0) {
+      const innenTreffer = evoClamp(qCur * turn, -1, 1);        // +1 = innen am Scheitel
+      const anfahrtAussen = evoClamp(-qPrev * turn, -1, 1);     // +1 = aussen angefahren
+      lineBonus = 0.93 + 0.08 * innenTreffer + 0.04 * anfahrtAussen;
+    }
+    return baseLim * gripBonus * pacejkaPenalty * lineBonus;
+  }
+
+  function evoSimStep(simDt) {
+    if (!evo.aktiv || !evo.sim || evo.pausiert) return;
+    if (evo.phase === 'waiting_human') {
+      // Im Trockenlauf stellt der simulierte "Mensch" nach kurzer Pause selbst zurueck (oder sofort per Klick!)
+      evo.simCrashCooldown -= simDt;
+      if (evo.simCrashCooldown <= 0) {
+        evoSimStartKandidat();
+      }
+      return;
+    }
+    const genome = evoAktuellesGenom();
+    if (!genome || !evo.engine || !evo.tiles.length) return;
+    const e = evo.engine, cfg = e.config;
+    const n = evo.tiles.length;
+    const curTile = evo.tiles[evo.tileIndex];
+    const lenM = evoSimTileLenM(curTile);
+    const vNorm = Math.abs(e.state.speedKmh) / cfg.topSpeedKmh;
+
+    const { target, quer } = evoSollTempoUndQuer(genome, evo.tileIndex, evo.tilePhase);
+    const err = target - vNorm;
+    const throttle = err > 0.01 ? evoClamp(0.35 + err * 2.4, 0, 1) : 0;
+    const brake = err < -0.01 ? evoClamp(-err * 3.2, 0, 1) : 0;
+    e.update({ steering: quer, throttle, brake, headlights: true }, simDt);
+
+    const vNow = Math.abs(e.state.speedKmh) / cfg.topSpeedKmh;
+    const realMs = Math.max(0.18, vNow * 2.55 * evo.simSpeedMul); // ~2.55 m/s bei Vollgas
+    const ds = realMs * simDt;
+    evo.tilePhase += ds / lenM;
+    evo.simS += simDt * 1000;
+
+    // Haftungspruefung in Kurven (mit kleinem realistischem Rauschen)
+    const tight = evoTileTight(curTile);
+    if (tight > 0 && evo.tilePhase > 0.25 && evo.tilePhase < 0.85) {
+      const lim = evoSimKurvenLimit(curTile, evo.tiles[(evo.tileIndex - 1 + n) % n], genome, evo.tileIndex);
+      if (vNow > lim * (0.985 + Math.random() * 0.03)) {
+        const progress = evoClamp((evo.tilesPassed + Math.min(1, evo.tilePhase)) / n, 0, 0.99);
+        const crashTile = evo.tileIndex;
+        if (evo.modus === 'train') evoKandidatBewerten(null, true, crashTile, progress);
+        evo.phase = 'waiting_human';
+        evo.simCrashCooldown = evo.simSpeed >= 15 ? 0.15 : 0.7;
+        evoBanner('crash', 'Sim-Abflug auf Kachel #' + (crashTile + 1) + ' (' + evoTileName(curTile) + ')',
+          'Zu schnell f\u00fcr die Haftgrenze (' + Math.round(vNow * 100) + '% > ' + Math.round(lim * 100)
+          + '%). Im Trockenlauf wird automatisch zur\u00fcckgestellt \u2026', true);
+        evoPaintUi(true);
+        return;
+      }
+    }
+
+    while (evo.tilePhase >= 1) {
+      evo.tilePhase -= 1;
+      evo.tileIndex = (evo.tileIndex + 1) % n;
+      evo.tilesPassed++;
+      if (evo.tilesPassed >= n) {
+        const lapMs = Math.max(2000, Math.round(evo.simS));
+        if (evo.modus === 'train') {
+          evoKandidatBewerten(lapMs, false, null, 1);
+          evoBanner('good',
+            'Gen ' + evo.gen + ' \u00b7 Kandidat ' + (evo.candIdx + 1) + '/' + evo.lambda + ' l\u00e4uft (Trockenlauf)',
+            'Letzte Runde: ' + (lapMs / 1000).toFixed(2) + ' s'
+              + (evo.best ? ' \u00b7 Bestzeit: ' + (evo.best.lapMs / 1000).toFixed(2) + ' s' : ''),
+            false);
+        } else {
+          evoBanner('good', 'Bestzeit-Showlauf (Simulation): ' + (lapMs / 1000).toFixed(2) + ' s',
+            'Gelerntes Best-Genom ohne weitere Mutationen.', false);
+        }
+        evoSimStartKandidat();
+        break;
+      }
+    }
+  }
+
+  function evoSimStartKandidat() {
+    const startIdx = Math.max(0, evo.tiles.findIndex((t) => t.type === TILE_TYPE.START));
+    evo.phase = 'timed';
+    evo.tileIndex = startIdx;
+    evo.tilePhase = 0;
+    evo.tilesPassed = 0;
+    evo.simS = 0;
+    if (evo.engine) {
+      // Fliegender Start mit typischem Start/Ziel-Tempo
+      const g = evoAktuellesGenom();
+      const v0 = g ? evoClamp(g.v[startIdx] * 0.88, 0.36, 0.92) : 0.55;
+      evo.engine.state.speedKmh = evo.engine.config.topSpeedKmh * v0;
+      evo.engine.state.virtualSpeed = v0;
+    }
+  }
+
+  function evoSimLoopStart() {
+    if (evo.simTimer) clearInterval(evo.simTimer);
+    evo.simTimer = setInterval(() => {
+      if (!evo.aktiv || !evo.sim || evo.pausiert) return;
+      const mult = evo.simSpeed || 5;
+      const steps = Math.max(1, Math.min(25, mult));
+      for (let s = 0; s < steps; s++) evoSimStep(0.04);
+      evoPaintHeatmap();
+    }, 40);
+  }
+
+  function evoSimLoopStop() {
+    if (evo.simTimer) { clearInterval(evo.simTimer); evo.simTimer = null; }
+  }
+
+  // ---- Start / Pause / Stop / Reset ----
+  function evoConfigLesen() {
+    evo.lambda = evoClamp(+$('evo-lambda').value || 4, 2, 8);
+    evo.sigma = evoClamp((+$('evo-sigma').value || 10) / 100, 0.02, 0.28);
+    evo.adaptSigma = !!$('evo-adapt').checked;
+    evo.creditAssign = !!$('evo-credit').checked;
+    evo.useCrossover = !!$('evo-cross').checked;
+    evo.autoShake = !!$('evo-autoshake').checked;
+    evo.simSpeed = evoClamp(+$('evo-simspeed').value || 5, 1, 20);
+    evo.presetKey = $('evo-preset') ? ($('evo-preset').value || 'propacejka') : 'propacejka';
+
+    const selId = $('evo-car') ? $('evo-car').value : EVO_SIM_CAR_ID;
+    const found = (selId && selId !== EVO_SIM_CAR_ID && typeof garage !== 'undefined')
+      ? garage.find((c) => c && c.device && c.device.id === selId) : null;
+    if (found) {
+      evo.sim = false;
+      evo.car = found;
+      evo.carId = found.device.id;
+      evo.carLabel = typeof garageLabel === 'function' ? garageLabel(found) : (found.alias || found.device.id);
+    } else {
+      evo.sim = true;
+      evo.car = null;
+      evo.carId = EVO_SIM_CAR_ID;
+      evo.carLabel = 'Trockenlauf (Simulation)';
+    }
+
+    const tr = evoAktiveTiles();
+    evo.tiles = tr.tiles;
+    evo.trackCode = tr.code;
+  }
+
+  function evoStarten(modus) {
+    evoStoppen(true);
+    evoConfigLesen();
+    if (!evo.tiles || evo.tiles.length < 3) {
+      evoBanner('crash', 'Keine gueltige Strecke', 'Bitte zuerst eine Strecke laden oder einen Lernkurs auswaehlen.', false);
+      return false;
+    }
+    if (modus === 'best' && !evo.best && !evoStoreLoad()) {
+      evoBanner('crash', 'Noch kein Best-Genom gelernt', 'Starte zuerst mindestens eine Generation Training.', false);
+      return false;
+    }
+
+    // Gewaehltes Fahrgefuehl anwenden (echtes Auto bekommt genau das gewaehlte Preset)
+    if (!evo.sim && typeof applyPreset === 'function' && typeof PRESETS !== 'undefined' && PRESETS[evo.presetKey]) {
+      applyPreset(evo.presetKey);
+    }
+    const built = evoEngineBauen(evo.presetKey);
+    evo.engine = built.engine;
+    evo.simSpeedMul = evoClamp(0.85 + 0.15 * (built.prof.top || 1.1), 0.85, 1.25);
+
+    const loaded = evoStoreLoad();
+    if (!loaded) {
+      evo.gen = 0;
+      evo.cleanLaps = 0;
+      evo.crashes = 0;
+      evo.best = null;
+      evo.parent = evoBasisGenom(evo.tiles);
+      evo.crashHeat = new Array(evo.tiles.length).fill(0);
+      evo.history = [];
+    }
+
+    evo.modus = modus === 'best' ? 'best' : 'train';
+    evo.aktiv = true;
+    evo.pausiert = false;
+    evo.lastTickMs = rennZeitJetzt();
+    evo.lastTileCount = null;
+    evo.lastSperre = false;
+    evo.sperreGesehen = false;
+    evo.lastStartCrossMs = 0;
+
+    if (evo.modus === 'train') {
+      evoBuildGeneration(null);
+      evoNarrate(
+        (loaded ? 'Gespeicherten Lernstand geladen (Bestzeit ' + (evo.best.lapMs / 1000).toFixed(2) + ' s). ' : '')
+        + '<b>Generation ' + evo.gen + '</b> gestartet mit \u03bb=' + evo.lambda + ' Kandidaten, \u03c3='
+        + Math.round(evo.sigma * 100) + '&nbsp;% im Fahrgef\u00fchl <b>' + built.prof.label + '</b>.'
+      );
+    } else {
+      evoNarrate('<b>Bestzeit-Showlauf:</b> Das Auto f\u00e4hrt das bisher schnellste gefundene Genom ('
+        + (evo.best.lapMs / 1000).toFixed(2) + ' s) ohne weitere Mutationen.');
+    }
+
+    if (evo.sim) {
+      evoSimStartKandidat();
+      evoSimLoopStart();
+      evoBanner('good',
+        (evo.modus === 'best' ? 'Bestzeit-Showlauf' : 'Trockenlauf l\u00e4uft') + ' (' + evo.simSpeed + '\u00d7)',
+        'Beobachte in Lernkurve & Strecken-Heatmap, wie die KI Kurve f\u00fcr Kurve schneller wird.',
+        false);
+    } else {
+      evoRundeNeuAnsetzen(rennZeitJetzt());
+    }
+    evoButtonsSetzen();
+    evoPaintUi(true);
+    return true;
+  }
+
+  function evoStoppen(leise) {
+    evoSimLoopStop();
+    if (evo.aktiv && !evo.sim) evoStopCarHard();
+    evo.aktiv = false;
+    evo.pausiert = false;
+    evo.phase = 'idle';
+    if (!leise) {
+      evoBanner('', 'Training gestoppt',
+        evo.best ? ('Bisherige Bestzeit: ' + (evo.best.lapMs / 1000).toFixed(2) + ' s (gespeichert).')
+          : 'Bereit fuer einen neuen Start.', false);
+    }
+    evoButtonsSetzen();
+    evoPaintUi(true);
+  }
+
+  function evoReset() {
+    evoStoppen(true);
+    evoConfigLesen();
+    try {
+      const all = evoStoreRead();
+      delete all[evoStoreKey(evo.carId, evo.trackCode, evo.presetKey)];
+      localStorage.setItem(EVO_STORE, JSON.stringify(all));
+    } catch (e) { /* egal */ }
+    evo.gen = 0; evo.candIdx = 0; evo.pop = []; evo.genResults = [];
+    evo.best = null; evo.parent = evoBasisGenom(evo.tiles);
+    evo.crashHeat = new Array(evo.tiles.length).fill(0);
+    evo.history = []; evo.cleanLaps = 0; evo.crashes = 0;
+    evoNarrate('Lernstand f\u00fcr <b>' + evo.carLabel + '</b> + <b>' + evo.trackCode + '</b> + <b>'
+      + evoPresetProfil(evo.presetKey).label + '</b> zur\u00fcckgesetzt. Generation 1 startet wieder frisch.');
+    evoBanner('', 'Bereit f\u00fcr Generation 1', 'Alle gespeicherten Gene f\u00fcr diese Kombination wurden gel\u00f6scht.', false);
+    evoPaintUi(true);
+  }
+
+  // ---- UI: Listen, Knoepfe, Lernkurve SVG, Strecken-Heatmap SVG ----
+  function evoListenFuellen() {
+    const cSel = $('evo-car');
+    if (cSel) {
+      const prev = cSel.value;
+      cSel.textContent = '';
+      const simOpt = document.createElement('option');
+      simOpt.value = EVO_SIM_CAR_ID;
+      simOpt.textContent = 'Trockenlauf (Physik-Simulation ohne echtes Auto)';
+      cSel.appendChild(simOpt);
+      if (typeof garage !== 'undefined' && Array.isArray(garage)) {
+        for (const c of garage) {
+          if (!c || !c.device) continue;
+          const o = document.createElement('option');
+          o.value = c.device.id;
+          const lbl = typeof garageLabel === 'function' ? garageLabel(c) : (c.alias || c.device.id);
+          o.textContent = 'Echtes Auto (BLE): ' + lbl;
+          cSel.appendChild(o);
+        }
+      }
+      if ([...cSel.options].some((o) => o.value === prev)) cSel.value = prev;
+    }
+
+    const pSel = $('evo-preset');
+    if (pSel && !pSel.options.length && typeof PRESETS !== 'undefined' && PRESETS) {
+      const keys = (typeof PRESETS_REIHENFOLGE !== 'undefined' && Array.isArray(PRESETS_REIHENFOLGE))
+        ? PRESETS_REIHENFOLGE.filter((k) => PRESETS[k]) : Object.keys(PRESETS);
+      for (const k of keys) {
+        const o = document.createElement('option');
+        o.value = k;
+        o.textContent = PRESETS[k].label + (PRESETS[k].kurz ? ' \u2013 ' + PRESETS[k].kurz : '');
+        pSel.appendChild(o);
+      }
+      if (typeof presetZuletzt === 'string' && PRESETS[presetZuletzt]) pSel.value = presetZuletzt;
+      else if (PRESETS.propacejka) pSel.value = 'propacejka';
+    }
+
+    const tr = evoAktiveTiles();
+    if ($('evo-track-info')) {
+      const curves = tr.tiles.filter((t) => evoTileTight(t) > 0).length;
+      const hair = tr.tiles.filter((t) => evoTileTight(t) >= 2).length;
+      $('evo-track-info').textContent = tr.tiles.length + ' Teile (' + curves + ' Kurven' + (hair ? ', ' + hair + ' Haarn.' : '') + ')';
+    }
+  }
+
+  function evoButtonsSetzen() {
+    if ($('evo-start')) $('evo-start').disabled = evo.aktiv && evo.modus === 'train';
+    if ($('evo-pause')) {
+      $('evo-pause').disabled = !evo.aktiv;
+      $('evo-pause').textContent = evo.pausiert ? 'Fortsetzen' : 'Pause';
+    }
+    if ($('evo-stop')) $('evo-stop').disabled = !evo.aktiv;
+    if ($('evo-best-run')) $('evo-best-run').disabled = !evo.best || (evo.aktiv && evo.modus === 'best');
+    if ($('evo-crash-btn')) $('evo-crash-btn').disabled = !evo.aktiv || evo.phase === 'waiting_human';
+  }
+
+  function evoPaintChart() {
+    const host = $('evo-chart');
+    if (!host) return;
+    const W = 420, H = 175, pl = 42, pr = 12, pt = 14, pb = 24;
+    const hist = evo.history;
+    if (!hist.length) {
+      host.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '"><text x="' + (W / 2) + '" y="' + (H / 2)
+        + '" text-anchor="middle" fill="var(--muted)" font-size="12">Noch keine Versuche \u2013 starte Training f\u00fcr die Lernkurve.</text></svg>';
+      return;
+    }
+    const cleanTimes = hist.filter((h) => h.lapMs !== null).map((h) => h.lapMs / 1000);
+    const minT = cleanTimes.length ? Math.max(1, Math.min(...cleanTimes) * 0.92) : 4;
+    const maxT = cleanTimes.length ? Math.max(minT + 1.5, Math.max(...cleanTimes) * 1.08) : 14;
+    const xOf = (i) => pl + (hist.length <= 1 ? (W - pl - pr) * 0.5 : (i / (hist.length - 1)) * (W - pl - pr));
+    const yOf = (s) => pt + ((maxT - evoClamp(s, minT, maxT)) / (maxT - minT)) * (H - pt - pb);
+
+    let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '">';
+    // Rasterlinien
+    for (let k = 0; k <= 3; k++) {
+      const s = minT + (maxT - minT) * (k / 3);
+      const y = yOf(s);
+      svg += '<line x1="' + pl + '" y1="' + y.toFixed(1) + '" x2="' + (W - pr) + '" y2="' + y.toFixed(1) + '" stroke="var(--border)" stroke-dasharray="3,3"/>';
+      svg += '<text x="' + (pl - 5) + '" y="' + (y + 3.5).toFixed(1) + '" text-anchor="end" fill="var(--muted)" font-size="9.5">' + s.toFixed(1) + 's</text>';
+    }
+    // Bestzeit-Verlaufslinie
+    let runBest = Infinity;
+    const pts = [];
+    for (let i = 0; i < hist.length; i++) {
+      if (hist[i].lapMs !== null) {
+        const s = hist[i].lapMs / 1000;
+        if (s < runBest) runBest = s;
+      }
+      if (runBest < Infinity) pts.push(xOf(i).toFixed(1) + ',' + yOf(runBest).toFixed(1));
+    }
+    if (pts.length >= 2) {
+      svg += '<polyline fill="none" stroke="var(--info)" stroke-width="2.4" points="' + pts.join(' ') + '"/>';
+    }
+    // Punkte & Abflug-Kreuze
+    for (let i = 0; i < hist.length; i++) {
+      const h = hist[i], x = xOf(i);
+      if (h.lapMs !== null) {
+        const y = yOf(h.lapMs / 1000);
+        const col = h.status === 'Neue Bestzeit' ? 'var(--good)' : '#60a5fa';
+        svg += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (h.status === 'Neue Bestzeit' ? 4 : 2.8) + '" fill="' + col + '"/>';
+      } else {
+        const y = pt + 7;
+        svg += '<path d="M' + (x - 3.5).toFixed(1) + ' ' + (y - 3.5).toFixed(1) + 'L' + (x + 3.5).toFixed(1) + ' ' + (y + 3.5).toFixed(1)
+          + 'M' + (x + 3.5).toFixed(1) + ' ' + (y - 3.5).toFixed(1) + 'L' + (x - 3.5).toFixed(1) + ' ' + (y + 3.5).toFixed(1)
+          + '" stroke="var(--bad)" stroke-width="1.8"/>';
+      }
+    }
+    svg += '<text x="' + (W / 2) + '" y="' + (H - 4) + '" text-anchor="middle" fill="var(--muted)" font-size="9.5">Versuche (gr\u00fcn = Bestzeit, blau = sauber, rotes \u00d7 = Abflug)</text>';
+    svg += '</svg>';
+    host.innerHTML = svg;
+  }
+
+  function evoSpeedColor(v) {
+    // 0.36 (blau/langsam) -> 0.65 (gruen/gelb) -> 1.00 (rot/Vollgas)
+    const f = evoClamp((v - EVO_V_MIN) / (EVO_V_MAX - EVO_V_MIN), 0, 1);
+    const hue = Math.round(210 - f * 205); // 210 (blau) -> 110 (gruen) -> 45 (gelb) -> 5 (rot)
+    return 'hsl(' + hue + ', 82%, 54%)';
+  }
+
+  function evoPaintHeatmap() {
+    const host = $('evo-heatmap');
+    if (!host) return;
+    const tiles = evo.tiles && evo.tiles.length >= 3 ? evo.tiles : evoAktiveTiles().tiles;
+    const genome = evo.best ? evo.best.genome : (evoAktuellesGenom() || evoBasisGenom(tiles));
+    const W = 420, H = 175;
+    if (typeof trackCenterline !== 'function') {
+      host.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '"></svg>';
+      return;
+    }
+    const pts = trackCenterline(tiles);
+    if (!pts || pts.length < 4) return;
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    for (const p of pts) {
+      if (p.x < minX) minX = p.x; if (p.x > maxX) maxX = p.x;
+      if (p.y < minY) minY = p.y; if (p.y > maxY) maxY = p.y;
+    }
+    const pad = 18;
+    const sc = Math.min((W - 2 * pad) / Math.max(1, maxX - minX), (H - 2 * pad - 14) / Math.max(1, maxY - minY));
+    const ox = (W - (maxX - minX) * sc) * 0.5 - minX * sc;
+    const oy = (H - 14 - (maxY - minY) * sc) * 0.5 - minY * sc;
+    const sx = (p) => (p.x * sc + ox).toFixed(1);
+    const sy = (p) => (p.y * sc + oy).toFixed(1);
+
+    const n = tiles.length;
+    const perTile = pts.length / n;
+    let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '">';
+    for (let i = 0; i < n; i++) {
+      const a = Math.floor(i * perTile);
+      const b = Math.min(pts.length - 1, Math.ceil((i + 1) * perTile));
+      const seg = [];
+      for (let j = a; j <= b; j++) seg.push(sx(pts[j]) + ',' + sy(pts[j]));
+      if (i === n - 1) seg.push(sx(pts[0]) + ',' + sy(pts[0]));
+      const col = evoSpeedColor(genome.v[i] !== undefined ? genome.v[i] : 0.55);
+      svg += '<polyline fill="none" stroke="' + col + '" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" points="' + seg.join(' ') + '"/>';
+      // Crash-Markierung auf Kachelmitte
+      const mid = pts[Math.min(pts.length - 1, Math.floor((a + b) * 0.5))];
+      if (evo.crashHeat[i] > 0) {
+        svg += '<circle cx="' + sx(mid) + '" cy="' + sy(mid) + '" r="6" fill="var(--bad)" stroke="#fff" stroke-width="1.2"/>';
+        svg += '<text x="' + sx(mid) + '" y="' + (Number(sy(mid)) + 3).toFixed(1) + '" text-anchor="middle" fill="#fff" font-size="8.5" font-weight="700">' + evo.crashHeat[i] + '</text>';
+      }
+    }
+    // Live-Autopunkt
+    if (evo.aktiv && pts.length) {
+      const pIdx = Math.min(pts.length - 1, Math.floor(((evo.tileIndex + evoClamp(evo.tilePhase, 0, 0.99)) / n) * pts.length));
+      const cp = pts[pIdx];
+      svg += '<circle cx="' + sx(cp) + '" cy="' + sy(cp) + '" r="5.5" fill="#ffffff" stroke="#0b1220" stroke-width="2"/>';
+    }
+    svg += '<text x="' + (W / 2) + '" y="' + (H - 3) + '" text-anchor="middle" fill="var(--muted)" font-size="9.5">Blau = langsam/bremst \u00b7 Gr\u00fcn/Gelb = mittel \u00b7 Rot = Vollgas \u00b7 roter Kreis = Abfl\u00fcge</text>';
+    svg += '</svg>';
+    host.innerHTML = svg;
+  }
+
+  function evoPaintUi(withTable) {
+    if ($('evo-stat-gen')) $('evo-stat-gen').textContent = String(evo.gen);
+    if ($('evo-stat-cand')) $('evo-stat-cand').textContent = evo.aktiv && evo.modus === 'train'
+      ? (evo.candIdx + 1) + ' / ' + evo.lambda : (evo.modus === 'best' && evo.aktiv ? 'Best' : '\u2013');
+    if ($('evo-stat-best')) $('evo-stat-best').textContent = evo.best ? (evo.best.lapMs / 1000).toFixed(2) + ' s' : '\u2013';
+    if ($('evo-stat-sigma')) $('evo-stat-sigma').textContent = Math.round(evo.sigma * 100) + ' %';
+    if ($('evo-stat-laps')) $('evo-stat-laps').textContent = String(evo.cleanLaps);
+    if ($('evo-stat-crash')) $('evo-stat-crash').textContent = String(evo.crashes);
+    evoButtonsSetzen();
+    evoPaintChart();
+    evoPaintHeatmap();
+
+    if (withTable && $('evo-log')) {
+      const rows = evo.history.slice(-24).reverse();
+      let html = '';
+      for (const r of rows) {
+        const zeit = r.lapMs !== null ? (r.lapMs / 1000).toFixed(2) + ' s'
+          : ('Abflug #' + ((r.crashTile || 0) + 1) + ' (' + Math.round((r.progress || 0) * 100) + '%)');
+        const delta = r.deltaMs === null ? '\u2013' : ((r.deltaMs >= 0 ? '+' : '') + (r.deltaMs / 1000).toFixed(2) + ' s');
+        const cls = r.status === 'Neue Bestzeit' ? 'best' : (r.status === 'Abflug' ? 'crash' : 'ok');
+        html += '<tr><td>G' + r.gen + '</td><td>' + r.cand + '</td><td>' + zeit + '</td><td>'
+          + r.fitness.toFixed(1) + '</td><td>' + delta + '</td><td><span class="evo-tag ' + cls + '">'
+          + r.status + '</span></td></tr>';
+      }
+      $('evo-log').innerHTML = html || '<tr><td colspan="6" class="muted">Noch keine Versuche aufgezeichnet.</td></tr>';
+    }
+  }
+
+  // ---- Events & Verdrahtung ----
+  if ($('tab-evo')) {
+    evoListenFuellen();
+    evoConfigLesen();
+    evoStoreLoad();
+    evoPaintUi(true);
+
+    if ($('evo-car-refresh')) $('evo-car-refresh').addEventListener('click', () => { evoListenFuellen(); evoConfigLesen(); evoStoreLoad(); evoPaintUi(true); });
+    ['evo-car', 'evo-preset', 'evo-track-sample'].forEach((id) => {
+      if ($(id)) $(id).addEventListener('change', () => {
+        if (evo.aktiv) return;
+        evoListenFuellen();
+        evoConfigLesen();
+        if (!evoStoreLoad()) {
+          evo.gen = 0; evo.best = null; evo.parent = evoBasisGenom(evo.tiles);
+          evo.crashHeat = new Array(evo.tiles.length).fill(0); evo.history = []; evo.cleanLaps = 0; evo.crashes = 0;
+        }
+        evoPaintUi(true);
+      });
+    });
+    if ($('evo-lambda')) $('evo-lambda').addEventListener('input', () => {
+      evo.lambda = +$('evo-lambda').value;
+      if ($('evo-lambda-val')) $('evo-lambda-val').textContent = String(evo.lambda);
+    });
+    if ($('evo-sigma')) $('evo-sigma').addEventListener('input', () => {
+      evo.sigma = (+$('evo-sigma').value) / 100;
+      if ($('evo-sigma-val')) $('evo-sigma-val').textContent = Math.round(evo.sigma * 100) + ' %';
+      if ($('evo-stat-sigma')) $('evo-stat-sigma').textContent = Math.round(evo.sigma * 100) + ' %';
+    });
+    if ($('evo-simspeed')) $('evo-simspeed').addEventListener('change', () => { evo.simSpeed = +$('evo-simspeed').value || 5; });
+    if ($('evo-adapt')) $('evo-adapt').addEventListener('change', () => { evo.adaptSigma = $('evo-adapt').checked; });
+    if ($('evo-credit')) $('evo-credit').addEventListener('change', () => { evo.creditAssign = $('evo-credit').checked; });
+    if ($('evo-cross')) $('evo-cross').addEventListener('change', () => { evo.useCrossover = $('evo-cross').checked; });
+    if ($('evo-autoshake')) $('evo-autoshake').addEventListener('change', () => { evo.autoShake = $('evo-autoshake').checked; });
+
+    if ($('evo-start')) $('evo-start').addEventListener('click', () => evoStarten('train'));
+    if ($('evo-best-run')) $('evo-best-run').addEventListener('click', () => evoStarten('best'));
+    if ($('evo-stop')) $('evo-stop').addEventListener('click', () => evoStoppen(false));
+    if ($('evo-reset')) $('evo-reset').addEventListener('click', evoReset);
+    if ($('evo-pause')) $('evo-pause').addEventListener('click', () => {
+      if (!evo.aktiv) return;
+      evo.pausiert = !evo.pausiert;
+      if (evo.pausiert) evoStopCarHard();
+      evoButtonsSetzen();
+    });
+    if ($('evo-crash-btn')) $('evo-crash-btn').addEventListener('click', () => {
+      if (!evo.aktiv) return;
+      if (evo.sim) {
+        const progress = evoClamp((evo.tilesPassed + evo.tilePhase) / Math.max(1, evo.tiles.length), 0, 0.99);
+        evoKandidatBewerten(null, true, evo.tileIndex, progress);
+        evo.phase = 'waiting_human';
+        evo.simCrashCooldown = 0.7;
+        evoBanner('crash', 'Manueller Abflug gemeldet (Kachel #' + (evo.tileIndex + 1) + ')', 'Kreditvergabe aktiv.', true);
+        evoPaintUi(true);
+      } else {
+        evoAbflugAusloesen('vom Menschen gemeldet');
+      }
+    });
+    if ($('evo-resume-btn')) $('evo-resume-btn').addEventListener('click', () => {
+      if (evo.sim && evo.aktiv && evo.phase === 'waiting_human') {
+        evoSimStartKandidat();
+        evoBanner('good', 'Trockenlauf fortgesetzt', 'Naechster Kandidat faehrt.', false);
+        evoPaintUi(true);
+      } else {
+        evoAutoZurueckgestellt('Knopf');
+      }
+    });
+    if ($('evo-export')) $('evo-export').addEventListener('click', () => {
+      const payload = {
+        version: 'evo-1',
+        trackCode: evo.trackCode,
+        presetKey: evo.presetKey,
+        carLabel: evo.carLabel,
+        best: evo.best,
+        gen: evo.gen,
+        sigma: evo.sigma,
+      };
+      const txt = JSON.stringify(payload);
+      if ($('evo-json')) $('evo-json').value = txt;
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).catch(() => {});
+      evoNarrate('Best-Genom als JSON exportiert (' + evo.tiles.length + ' Kacheln).');
+    });
+    if ($('evo-import-btn')) $('evo-import-btn').addEventListener('click', () => {
+      try {
+        const o = JSON.parse(($('evo-json').value || '').trim());
+        const g = o && o.best && o.best.genome ? o.best.genome : o;
+        if (!g || !Array.isArray(g.v) || g.v.length !== evo.tiles.length) {
+          evoNarrate('Genom passt nicht zur Kachelzahl der aktuellen Strecke (' + evo.tiles.length + ' Teile).');
+          return;
+        }
+        evo.best = {
+          genome: evoCloneGenom(g),
+          lapMs: (o.best && o.best.lapMs) || 10000,
+          fitness: (o.best && o.best.fitness) || 100,
+          gen: o.gen || evo.gen,
+          cand: 1,
+        };
+        evo.parent = evoCloneGenom(g);
+        evoStoreSave();
+        evoPaintUi(true);
+        evoNarrate('Genom erfolgreich uebernommen! Du kannst es direkt ueber „Bestzeit fahren“ oder als Startpunkt weitertrainieren.');
+      } catch (e) {
+        evoNarrate('JSON konnte nicht gelesen werden: ' + (e && e.message || e));
+      }
+    });
+
+    // Leertaste setzt nach Abflug sofort fort, solange Tab #tab-evo offen ist
+    document.addEventListener('keydown', (ev) => {
+      if (ev.code !== 'Space') return;
+      const tab = $('tab-evo');
+      if (!tab || !tab.classList.contains('active')) return;
+      if (document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
+      if (evo.aktiv && evo.phase === 'waiting_human') {
+        ev.preventDefault();
+        if (evo.sim) { evoSimStartKandidat(); evoPaintUi(true); }
+        else evoAutoZurueckgestellt('Leertaste');
+      }
+    });
+
+    // Beim Oeffnen des Tabs Garage & aktuelle Strecke frisch anzeigen
+    document.addEventListener('click', (ev) => {
+      const btn = ev.target && ev.target.closest && ev.target.closest('[data-tab="evo"]');
+      if (btn) {
+        evoListenFuellen();
+        if (!evo.aktiv) { evoConfigLesen(); evoStoreLoad(); evoPaintUi(true); }
+      }
+    });
+  }
 
   // ---- ENDE DES GEMEINSAMEN GUELTIGKEITSBEREICHS --------------------------------
   //

@@ -5326,7 +5326,7 @@
   const PIT_BOX_RECHTS_SCHWELLE = 0.20;  // Rechtslenk-Schwelle fuer Einparkhilfe in 'quer'
   const PIT_BOX_EINFAHRT_FENSTER_MS = 650; // Zeitfenster ab Bahnteilbeginn fuer Stillstand-Abgrenzung
   const PIT_BOX_EINFAHRT_ROLL_MS = 250;  // Erste 250 ms ab Eintritt gelten auch beim Ausrollen im RC-Modus
-  const PIT_BOX_ANFAHRT_LIMIT = 0.48;    // v2.0.58: Mindest-Anfahrtslimit in Boxengasse+Mitlenken/Voll (> GHOST_READ_MIN 0,35)
+  const PIT_BOX_ANFAHRT_LIMIT = 0.33;    // v2.0.59: ~90 km/h (sicher unter 100 km/h fuer Firmware-Boxeneinfahrt!)
   const PIT_BOX_EXIT_RAMPE_MS = 2600;    // Nach Boxenausfahrt in Mitlenken 2,6 s sanft hochregeln gegen Firmware-Schub
   const PIT_BOX_EXIT_MIN_THR = 0.32;     // Start-Gasdeckel beim Herausfahren aus der Boxengasse
   const PIT_BOX_REARM_MS = 4500;         // Sperrfrist nach Boxenstopp gegen sofortigen Re-Trigger auf 0x0F
@@ -5374,7 +5374,7 @@
         return fh === 'voll' ? 0 : Math.min(steerIn, 0);
       }
       if (pitState === 'limited' && !dashBoxStoppErledigt) {
-        if (dashInBoxBucht()) return 0;
+        if (dashInBoxBucht() && dashBoxBuchtSeit && (rennZeitJetzt() - dashBoxBuchtSeit) >= PIT_BOX_STAND_MS) return 0;
         if (fh === 'voll') {
           const pIdx = (typeof playerCar !== 'undefined' && playerCar && playerCar.ghost) ? playerCar.ghost.tileIndex : null;
           const bIdx = (typeof pitBoxIndizes === 'function') ? pitBoxIndizes() : [];
@@ -5661,9 +5661,9 @@
     if (pitState === next) return;
     pitState = next;
     // Die Variante 'double' nennt ausdruecklich 60 km/h, die anderen fahren mit den
-    // 80 km/h der Boxengasse. Ausnahme v2.0.58: in der Carrera Hybrid Boxengasse mit
-    // Fahrhilfe ('quer'/'voll') braucht das Auto auf 0x0E mindestens PIT_BOX_ANFAHRT_LIMIT (0,48 > Leseschwelle 0,35),
-    // damit es sicher in die 0x0F-Boxenbucht einbiegen kann statt vor der Einfahrt zu verhungern.
+    // 80 km/h der Boxengasse. Ausnahme v2.0.59: in der Carrera Hybrid Boxengasse mit
+    // Fahrhilfe ('quer'/'voll') gilt PIT_BOX_ANFAHRT_LIMIT (0,33 = ~90 km/h) — sicher unter
+    // der 100-km/h-Firmware-Schwelle fuers Einbiegen, aber ueber 80 km/h gegen Verhungern.
     const boxMitlenkLimit = (pitTriggerWirksam() === 'boxengasse' && mitlenkenAktiv())
       ? Math.max(PIT_SPEED_FACTOR, PIT_BOX_ANFAHRT_LIMIT) : PIT_SPEED_FACTOR;
     limitPit = (next === 'off') ? 1
@@ -5868,13 +5868,12 @@
     const standBuchtMs = boxBerechtigt && dashBoxStandSeit ? (now - dashBoxStandSeit) : 0;
 
     // Im Mitlenken-/Selbstfahr-Modus ('quer' / 'voll'):
-    //  - Mit Boxenwunsch (pitState === 'limited'): auf 0x0F sofort starten & Gas sperren, damit die Firmware
-    //    das Auto nicht durch weiter anliegendes Gas aus der Bucht herausschiesst.
-    //  - Ohne Knopf (pitState === 'off'): nach PIT_BOX_STAND_MS (220 ms) auf 0x0F oder bei Stillstand starten.
+    //  - Nach PIT_BOX_STAND_MS (220 ms) auf 0x0F oder bei Stillstand starten & Gas sperren, damit das Auto
+    //    sauber in die Bucht einziehen kann und die Firmware es danach nicht wieder herausschiesst.
     // Im normalen Lenkmodus ('aus'):
     //  - Mit Knopf: sofort bei Stillstand auf 0x0F; ohne Knopf: nach 220 ms echtem Stillstand auf 0x0F.
     const boxFirmwareHalt = trig === 'boxengasse' && boxBerechtigt && mitlenkenAktiv()
-      && (pitState === 'limited' || stopped || buchtMs >= PIT_BOX_STAND_MS);
+      && (stopped || buchtMs >= PIT_BOX_STAND_MS);
     const boxRcStand = trig === 'boxengasse' && boxBerechtigt && !mitlenkenAktiv()
       && stopped && standBuchtMs >= PIT_BOX_STAND_MS;
 

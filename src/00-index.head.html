@@ -5658,6 +5658,35 @@
      dunkle Tinte - der wip-tag bringt seine eigene mit, und die ist hell. */
   .gar-roles button.on.zwei .wip-tag { background: rgba(6,18,31,.22); color: #06121f; }
   .gar-roles button.on.ghost { background: #7a6bd0; color: #f2eeff; }
+  /* ---- Evolutionary Learning (v2.0.59, Entwicklertools -> tab-evo) ---- */
+  .evo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+  .evo-vis-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; margin-top: 10px; }
+  .evo-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap: 8px; margin-top: 10px; }
+  .evo-kpi { background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
+  .evo-kpi small { display: block; color: var(--muted); font-size: 10.5px; text-transform: uppercase; letter-spacing: .04em; }
+  .evo-kpi b { display: block; font-size: 16px; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .evo-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 12px 14px; border-radius: 10px; margin-top: 10px;
+    border: 2px solid var(--info); background: rgba(56, 189, 248, .10); }
+  .evo-banner.crash { border-color: var(--bad); background: rgba(239, 68, 68, .14); }
+  .evo-banner.good { border-color: var(--good); background: rgba(34, 197, 94, .12); }
+  .evo-banner-txt b { display: block; font-size: 14px; }
+  .evo-banner-txt span { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .evo-narr { border-left: 3px solid var(--info); padding: 8px 12px; background: var(--panel-2);
+    border-radius: 0 8px 8px 0; font-size: 12.5px; line-height: 1.45; margin-top: 10px; }
+  .evo-svgbox { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px; }
+  .evo-svgbox h3 { margin: 0 0 6px 0; font-size: 13px; }
+  .evo-svgbox svg { width: 100%; height: auto; display: block; }
+  .evo-table { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+  .evo-table th, .evo-table td { text-align: left; padding: 5px 7px; border-bottom: 1px solid var(--border); }
+  .evo-table th { color: var(--muted); font-weight: 600; font-size: 11px; }
+  .evo-tag { display: inline-block; padding: 1px 6px; border-radius: 6px; font-size: 10.5px; font-weight: 600; }
+  .evo-tag.best { background: rgba(34,197,94,.2); color: var(--good); }
+  .evo-tag.crash { background: rgba(239,68,68,.2); color: var(--bad); }
+  .evo-tag.ok { background: rgba(56,189,248,.16); color: var(--info); }
+  .evo-lessons details { background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 11px; margin-top: 6px; }
+  .evo-lessons summary { cursor: pointer; font-weight: 600; font-size: 12.5px; }
+  .evo-lessons p { margin: 6px 0 0 0; font-size: 12px; color: var(--muted); line-height: 1.45; }
   .gar-roles button.on.off { background: var(--panel-3); color: var(--text); }
   /* Tempo je Ghost, direkt in der Zeile. Eine eigene Rasterzeile, damit der Regler die
      Breite hat, die er braucht - neben den Rollenknoepfen waere er 40 px schmal. */
@@ -6567,6 +6596,7 @@
   <button class="tab-btn" data-tab="probe" data-parent="misc" hidden style="display:none">Code-Sonde</button>
   <button class="tab-btn" data-tab="numtrain" data-parent="misc" hidden style="display:none">Zahlensysteme</button>
   <button class="tab-btn" data-tab="record" data-parent="misc" hidden style="display:none">Aufnahme-Modus</button>
+  <button class="tab-btn" data-tab="evo" data-parent="misc" hidden style="display:none">Evolutionary Learning</button>
   </nav>
   </div>
   <!-- Die INNEREN Reiter (Optionen-Kategorien, Mehrspieler-Modi, BLE-Werkbank, ...) in einer
@@ -6670,7 +6700,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">2.0.58</span></span>
+        <span class="foot-ver">v<span id="app-version">2.0.59</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -8812,6 +8842,19 @@
           <span>Eine echte Fahrt aufzeichnen, exakt nachfahren, und daraus eine
             Streckenzeichnung ableiten.</span>
         </button>
+        <button class="misc-tile goto-tab" data-tab="evo">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 39h36M8 35c5-1 8-12 13-14s8 4 12-5 6-8 9-9" stroke="var(--info)" stroke-width="2.8"/>
+            <circle cx="14" cy="28" r="2.6" fill="currentColor" stroke="none"/>
+            <circle cx="24" cy="21" r="2.6" fill="currentColor" stroke="none"/>
+            <circle cx="34" cy="15" r="2.6" fill="var(--good)" stroke="none"/>
+            <path d="M18 11l4 4m0-4l-4 4" stroke="var(--bad)" stroke-width="2.2"/>
+          </svg>
+          <b>Evolutionary Learning <span class="wip-tag">WIP</span></b>
+          <span>Maschinelles Lernen zum Anfassen: ein Auto trainiert sich selbst auf Bestzeit
+            &ndash; du stellst es nach Abfl&uuml;gen zur&uuml;ck.</span>
+        </button>
       </div>
     </div>
   </section>
@@ -8937,6 +8980,162 @@
       </div>
       <div id="macro-pfad-karte" style="margin-top:10px"></div>
       <p class="muted" id="macro-pfad-runden" style="font-size:12px; margin-top:8px"></p>
+    </div>
+  </section>
+
+  <section class="tabpage" id="tab-evo">
+    <button class="misc-back goto-tab" data-tab="misc">&larr; Entwicklertools</button>
+    <div class="card">
+      <h2>Evolutionary Learning <span class="wip-tag">WIP</span></h2>
+      <p class="muted">
+        Ein Einstieg ins <b>maschinelle Lernen</b> auf der echten Rennbahn (oder im schnellen
+        Trockenlauf): Das Auto startet mit einer vorsichtigen Grundabstimmung und probiert in
+        jeder Generation leicht <b>mutierte Fahrprofile</b> je Streckenteil aus &ndash; Zieltempo,
+        Bremspunkt und Ideallinie. Schnellere Runden &uuml;berleben (<b>Selektion</b>); fliegt
+        das Auto ab, stoppt es, merkt sich die Unfall-Kachel (<b>Credit Assignment</b>) und du
+        stellst es einfach wieder auf die Strecke.
+      </p>
+
+      <div class="evo-grid" style="margin-top:10px">
+        <div class="opt-row" style="flex-direction:column; align-items:stretch; gap:4px">
+          <div class="opt-label">Auto / Modus</div>
+          <div class="row" style="gap:6px">
+            <select id="evo-car" data-preset-skip style="flex:1"></select>
+            <button type="button" id="evo-car-refresh" title="Garage neu einlesen">&#8635;</button>
+          </div>
+        </div>
+        <div class="opt-row" style="flex-direction:column; align-items:stretch; gap:4px">
+          <div class="opt-label">Fahrgef&uuml;hl (Physik-Preset)</div>
+          <select id="evo-preset" data-preset-skip></select>
+        </div>
+        <div class="opt-row" style="flex-direction:column; align-items:stretch; gap:4px">
+          <div class="opt-label">Strecke <small id="evo-track-info" data-i18n-skip></small></div>
+          <select id="evo-track-sample" data-preset-skip>
+            <option value="current">Aktuelle Strecke (Editor / Scan)</option>
+            <option value="SG3R3G3R3">Lernkurs 1: Oval (12 Teile)</option>
+            <option value="SG2R2GLGR2G2L2">Lernkurs 2: S-Kurven (13 Teile)</option>
+            <option value="SRG2R2GHLG2R2G">Lernkurs 3: Haarnadel-Ring (14 Teile)</option>
+            <option value="SG2R3GL2GHR2GR2">Lernkurs 4: Technik-Kurs (16 Teile)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="evo-grid" style="margin-top:10px">
+        <div class="opt-row"><div class="opt-label">Population &lambda;<small>Kandidaten je Generation</small></div>
+          <div class="row" style="gap:6px; align-items:center">
+            <input type="range" id="evo-lambda" data-preset-skip min="2" max="8" step="1" value="4" style="width:95px">
+            <span class="opt-val" id="evo-lambda-val" data-i18n-skip>4</span>
+          </div></div>
+        <div class="opt-row"><div class="opt-label">Mutation &sigma;<small>Wie stark Gene variieren</small></div>
+          <div class="row" style="gap:6px; align-items:center">
+            <input type="range" id="evo-sigma" data-preset-skip min="2" max="25" step="1" value="10" style="width:95px">
+            <span class="opt-val" id="evo-sigma-val" data-i18n-skip>10 %</span>
+          </div></div>
+        <div class="opt-row"><div class="opt-label">Trockenlauf-Tempo<small>Nur ohne echtes Auto</small></div>
+          <select id="evo-simspeed" data-preset-skip>
+            <option value="1">1&times; (Echtzeit)</option>
+            <option value="5" selected>5&times; (flott)</option>
+            <option value="20">20&times; (Zeitraffer)</option>
+          </select></div>
+      </div>
+
+      <div class="evo-grid" style="margin-top:6px">
+        <div class="opt-row"><div class="opt-label">1/5-Erfolgsregel<small>Passt &sigma; automatisch an</small></div>
+          <label class="tgl"><input type="checkbox" id="evo-adapt" data-preset-skip checked><span></span></label></div>
+        <div class="opt-row"><div class="opt-label">Crash-Kreditvergabe<small>Drosselt gezielt Unfall-Kachel</small></div>
+          <label class="tgl"><input type="checkbox" id="evo-credit" data-preset-skip checked><span></span></label></div>
+        <div class="opt-row"><div class="opt-label">Crossover<small>Kombiniert Top-2-Genome</small></div>
+          <label class="tgl"><input type="checkbox" id="evo-cross" data-preset-skip checked><span></span></label></div>
+        <div class="opt-row"><div class="opt-label">Auto-Weiter nach R&uuml;tteln<small>Startet nach Zur&uuml;ckstellen</small></div>
+          <label class="tgl"><input type="checkbox" id="evo-autoshake" data-preset-skip checked><span></span></label></div>
+      </div>
+
+      <div class="row" style="gap:8px; flex-wrap:wrap; margin-top:12px">
+        <button type="button" class="primary" id="evo-start">Training starten</button>
+        <button type="button" id="evo-pause" disabled>Pause</button>
+        <button type="button" id="evo-stop" disabled>Stoppen</button>
+        <button type="button" id="evo-best-run" disabled>Bestzeit fahren</button>
+        <button type="button" id="evo-crash-btn" disabled>Abflug melden</button>
+        <button type="button" id="evo-reset">Lernstand zur&uuml;cksetzen</button>
+      </div>
+
+      <div class="evo-banner" id="evo-banner">
+        <div class="evo-banner-txt">
+          <b id="evo-banner-title" data-i18n-skip>Bereit f&uuml;r Generation 1</b>
+          <span id="evo-banner-sub" data-i18n-skip>W&auml;hle Auto (oder Trockenlauf), Strecke und Fahrgef&uuml;hl und starte das Training.</span>
+        </div>
+        <button type="button" class="primary" id="evo-resume-btn" hidden>Auto steht wieder &rarr; Weiter</button>
+      </div>
+
+      <div class="evo-kpis">
+        <div class="evo-kpi"><small>Generation</small><b id="evo-stat-gen" data-i18n-skip>0</b></div>
+        <div class="evo-kpi"><small>Kandidat</small><b id="evo-stat-cand" data-i18n-skip>&ndash;</b></div>
+        <div class="evo-kpi"><small>Bestzeit</small><b id="evo-stat-best" data-i18n-skip>&ndash;</b></div>
+        <div class="evo-kpi"><small>Mutation &sigma;</small><b id="evo-stat-sigma" data-i18n-skip>10 %</b></div>
+        <div class="evo-kpi"><small>Saubere Runden</small><b id="evo-stat-laps" data-i18n-skip>0</b></div>
+        <div class="evo-kpi"><small>Abfl&uuml;ge</small><b id="evo-stat-crash" data-i18n-skip>0</b></div>
+      </div>
+
+      <div class="evo-narr" id="evo-narration" data-i18n-skip>
+        <b>ML-Erz&auml;hler:</b> Noch kein Lauf gestartet. Jeder Streckenteil hat drei Gene: Zieltempo, Bremspunkt und Querlage.
+      </div>
+
+      <div class="evo-vis-grid">
+        <div class="evo-svgbox">
+          <h3>Lernkurve (Rundenzeit &uuml;ber Versuche)</h3>
+          <div id="evo-chart" data-i18n-skip></div>
+        </div>
+        <div class="evo-svgbox">
+          <h3>Strecken-Heatmap (gelerntes Tempo je Kachel)</h3>
+          <div id="evo-heatmap" data-i18n-skip></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Versuchsprotokoll &amp; Genom-Speicher</h3>
+      <p class="muted" style="font-size:11.5px">
+        Der Lernstand wird automatisch f&uuml;r jede Kombination aus <b>Auto + Strecke + Fahrgef&uuml;hl</b>
+        gespeichert. Die Fitness-Formel lautet: <code>Fitness = 1000 / Rundenzeit(s)</code> bei sauberer
+        Runde, sonst Teilpunkte nach Fortschritt minus Abflugstrafe.
+      </p>
+      <div style="max-height:220px; overflow:auto; margin-top:6px">
+        <table class="evo-table">
+          <thead><tr><th>Gen</th><th>Kand.</th><th>Zeit / Ort</th><th>Fitness</th><th>&Delta; Best</th><th>Status</th></tr></thead>
+          <tbody id="evo-log" data-i18n-skip></tbody>
+        </table>
+      </div>
+      <div class="row" style="gap:8px; flex-wrap:wrap; margin-top:10px">
+        <button type="button" id="evo-export">Best-Genom kopieren (JSON)</button>
+        <button type="button" id="evo-import-btn">Genom &uuml;bernehmen</button>
+      </div>
+      <textarea id="evo-json" spellcheck="false" data-i18n-skip data-preset-skip
+                placeholder="JSON eines gelernten Genoms zum Teilen oder Laden"
+                style="width:100%; min-height:64px; margin-top:6px; box-sizing:border-box; font-family:monospace; font-size:11px"></textarea>
+    </div>
+
+    <div class="card evo-lessons">
+      <h3>Mini-Kurs: Was lernst du hier &uuml;ber Maschinelles Lernen?</h3>
+      <details open>
+        <summary>1. Genom &amp; Parameterraum &ndash; was sind die &bdquo;Gene&ldquo; des Autos?</summary>
+        <p>Statt ein riesiges neuronales Netz mit zehntausenden Gewichten zu trainieren (das tausende Unf&auml;lle br&auml;uchte), nutzt unser Auto ein kompaktes <b>Kachel-Genom</b>: F&uuml;r jedes Streckenteil merkt es sich <b>Zieltempo</b>, <b>Brems-Vorwegnahme</b> und <b>Querlage (Ideallinie)</b>. So siehst du auf der Heatmap direkt, was die KI verstanden hat.</p>
+      </details>
+      <details>
+        <summary>2. Fitness-Funktion &ndash; warum Rundenzeit allein nicht reicht</summary>
+        <p>Im maschinellen Lernen optimiert ein Algorithmus gnadenlos genau das, was du ihm vorgibst. Belohnst du nur hohes Tempo, rast er in der ersten Haarnadel von der Bahn. Erst durch <code>Fitness = 1000 / Zeit</code> f&uuml;r saubere Runden und eine klare <b>Abflugstrafe</b> lernt er den echten Grenzbereich zwischen Geschwindigkeit und Haftung.</p>
+      </details>
+      <details>
+        <summary>3. Exploration vs. Exploitation &amp; die 1/5-Erfolgsregel</summary>
+        <p>Ist die Mutationsst&auml;rke <b>&sigma;</b> zu klein, bleibt die KI in einem langsamen lokalen Optimum stecken (zu viel <i>Exploitation</i>). Ist &sigma; zu gro&szlig;, zerst&ouml;rt jeder Versuch die gute Runde (zu viel <i>Exploration</i>). Die klassische <b>1/5-Erfolgsregel</b> nach Rechenberg erh&ouml;ht &sigma;, wenn mehr als 20&nbsp;% der Kinder besser waren, und senkt &sigma; sonst automatisch.</p>
+      </details>
+      <details>
+        <summary>4. Credit Assignment &ndash; gezielt aus dem richtigen Fehler lernen</summary>
+        <p>Fliegt das Auto auf Kachel&nbsp;7 ab, waren die Geraden davor nicht schuld. Schalte <b>Crash-Kreditvergabe</b> testweise aus und vergleiche: Mit Kreditvergabe drosselt die KI gezielt Kachel&nbsp;6 &amp; 7 und findet viel schneller die Bestzeit &ndash; eines der zentralen Probleme im Reinforcement Learning.</p>
+      </details>
+      <details>
+        <summary>5. Sim-to-Real &ndash; warum echte Autos schwerer zu trainieren sind als Simulationen</summary>
+        <p>Im Trockenlauf ist jede Runde perfekt reproduzierbar. Auf der echten Bahn &auml;ndern sich Akkuspannung, Staub auf den Reifen, Teppichkanten und Funk-Timing von Runde zu Runde (<b>Rauschen</b>). Deshalb braucht echtes Lernen einen Elitismus-Schutz und den Menschen, der das Auto zur&uuml;cksetzt (<i>Human-in-the-Loop</i>).</p>
+      </details>
     </div>
   </section>
 

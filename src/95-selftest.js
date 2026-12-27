@@ -32956,7 +32956,7 @@
       const k = { auge: [1, 2, 3], ziel: [4, 5, 6], fov: 54, nah: 0.5 };
       let e = k;
       for (let i = 0; i < 200; i++) e = vfKameraEffekt(k, 0.05);
-      if (!(e.fov > 60 && e.fov <= 54 + VF_SICHT.plus + 1e-6)) f.push('Sichtfeld bei Tempo ' + e.fov.toFixed(1));
+      if (!(e.fov > 54 + VF_SICHT.plus * 0.7 && e.fov <= 54 + VF_SICHT.plus + 1e-6)) f.push('Sichtfeld bei Tempo ' + e.fov.toFixed(1));
       if (k.fov !== 54 || k.auge[1] !== 2) f.push('Kamera selbst veraendert');
       VF.kerbJetzt = true;
       let wack = 0;
@@ -54997,4 +54997,54 @@
     if (String(vfHubTonSchritt).indexOf('vfHubTon2') < 0) f.push('vfHubTonSchritt bedient Spieler 2 nicht');
     if (String(vfFlugTonSchritt).indexOf('vfFlugTon2') < 0) f.push('vfFlugTonSchritt bedient Spieler 2 nicht');
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Auto-AudioWorklet+Sample P2, RC-Drift P2, Heli2 & Flug2 Stereo-Stimmen aktiv' };
+  });
+
+  // v2.0.56: Subtilere Geschwindigkeitsreaktion der Verfolgerkamera (kein v*tau-Weglaufen, dezenter Abstand & FOV)
+  stAdd('v2.0.56: Verfolgerkamera reagiert subtil auf Geschwindigkeit (kein v*tau-Weglaufen, dezentes FOV)', () => {
+    const f = [];
+    const merk = {
+      x: VF.x, y: VF.y, h: VF.h, z: VF.z, kam: VF.kam, kamRel: VF.kamRel, kamera: VF.kamera,
+      sichtAn: VF.sichtAn, fovPlus: VF.fovPlus, hub: VF.hubschrauber, fl: VF.flieger,
+      dp: VF.dp, rp: VF.rp, lp: VF.lp, frei: VF.frei, spd: physEngine.state.speedKmh, kerb: VF.kerbJetzt,
+    };
+    try {
+      VF.hubschrauber = false; VF.flieger = false; VF.dp = null; VF.rp = null; VF.lp = null; VF.frei = null;
+      VF.kamera = 'verfolger'; VF.sichtAn = true; VF.fovPlus = 0; VF.kerbJetzt = false;
+      VF.x = 0; VF.y = 0; VF.h = 0; VF.z = 0; VF.kam = null; VF.kamRel = null;
+      // 1. Fahrt mit 260 km/h (~135 Einheiten/s): frueher fiel die Kamera per v*tau um +20 Einheiten auf 35 zurueck!
+      // Jetzt bleibt der Abstand subtil begrenzt (~16,5 statt 35).
+      physEngine.state.speedKmh = 260 / TACHO_SCALE;
+      let k = null;
+      for (let i = 0; i < 120; i++) {
+        VF.y -= 135 * (1 / 60); // faehrt entlang fz = -1
+        k = vfKameraBasis('verfolger', 0, -1, 1 / 60, 'fest', { g: 0, n: 0 });
+      }
+      const dist260 = Math.hypot(k.auge[0] - VF.x, k.auge[2] - VF.y);
+      if (!(dist260 >= 15.8 && dist260 <= 17.2)) {
+        f.push('Verfolger-Abstand bei 260 km/h ausser Bereich: ' + dist260.toFixed(2) + ' (erwartet 15.8..17.2)');
+      }
+      // 2. FOV-Weitung subtil (max +4.5 Grad statt +9 Grad)
+      let e = k;
+      for (let i = 0; i < 200; i++) e = vfKameraEffekt(k, 0.05);
+      const dFov = e.fov - 54;
+      if (!(dFov >= 3.8 && dFov <= 4.6)) {
+        f.push('Tempo-FOV zu stark/schwach: +' + dFov.toFixed(2) + ' deg');
+      }
+      // 3. Ohne Sichtfeld-mit-Tempo bleibt Abstand exakt bei 15,0 (auch bei 260 km/h)
+      VF.sichtAn = false; VF.kam = null; VF.kamRel = null;
+      for (let i = 0; i < 60; i++) {
+        VF.y -= 135 * (1 / 60);
+        k = vfKameraBasis('verfolger', 0, -1, 1 / 60, 'fest', { g: 0, n: 0 });
+      }
+      const distAus = Math.hypot(k.auge[0] - VF.x, k.auge[2] - VF.y);
+      if (Math.abs(distAus - 15.0) > 0.05) {
+        f.push('Ohne Tempo-Effekt weicht Abstand ab: ' + distAus.toFixed(2));
+      }
+      return { ok: !f.length, mass: f.length ? f.join(' | ') : ('260 km/h: Abstand 15.0->' + dist260.toFixed(2) + ', FOV +' + dFov.toFixed(1) + '°, aus=' + distAus.toFixed(2)) };
+    } finally {
+      VF.x = merk.x; VF.y = merk.y; VF.h = merk.h; VF.z = merk.z; VF.kam = merk.kam; VF.kamRel = merk.kamRel;
+      VF.kamera = merk.kamera; VF.sichtAn = merk.sichtAn; VF.fovPlus = merk.fovPlus;
+      VF.hubschrauber = merk.hub; VF.flieger = merk.fl; VF.dp = merk.dp; VF.rp = merk.rp; VF.lp = merk.lp;
+      VF.frei = merk.frei; physEngine.state.speedKmh = merk.spd; VF.kerbJetzt = merk.kerb;
+    }
   });

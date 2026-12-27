@@ -605,15 +605,19 @@
         && typeof raceState !== 'undefined' && raceState !== 'racing' && raceState !== 'countdown' && raceState !== 'finishing'
         && (typeof garage === 'undefined' || !garage.some((c) => c && c.ghost && c.ghost.running));
       const jetztFunk = performance.now();
-      if (!imLeerlauf || jetztFunk - (controlHeartbeatInnen.leerAt || 0) >= 250) {
+      const evoUebernimmt = typeof evoOwnsCar === 'function' && typeof playerCar !== 'undefined' && evoOwnsCar(playerCar);
+      if (!evoUebernimmt && (!imLeerlauf || jetztFunk - (controlHeartbeatInnen.leerAt || 0) >= 250)) {
         if (imLeerlauf) controlHeartbeatInnen.leerAt = jetztFunk;
         // v1.7.116: abgelehnte Zusagen nicht verschlucken.
         sendControlValue(steer, throttle).catch(e => log('Senden fehlgeschlagen: ' + (e && e.message || e), 'err'));
+        spielerZweiSenden();
+      } else if (evoUebernimmt) {
         spielerZweiSenden();
       }
     } finally {
       // v0.9.57: die Ghost-Takte aus demselben Herzschlag, NACH dem Spielerpaket.
       if (typeof ghostHerzschlag === 'function') ghostHerzschlag();
+      if (typeof evoHerzschlag === 'function') evoHerzschlag();
     }
     // ERST SENDEN, DANN MALEN (v0.8.41): das Cockpit wird nach dem Absetzen gezeichnet und
     // gedrosselt - in der App zeichnet die WebView auf dem UI-Thread, und jede Malarbeit vor

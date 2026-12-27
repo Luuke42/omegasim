@@ -3348,6 +3348,7 @@
     cmTick(code, b, car);
     latNotify(car, b);
     shakeNotify(car, b);
+    if (typeof evoNotify === 'function') evoNotify(car, b);
     // 0x00 is a valid REPORT but not a valid READING, so it must not refresh the
     // last-seen-code timestamp — otherwise a car sitting beside the track looks alive.
     if (code !== 0xff && code !== TILE_OFFTRACK) {
@@ -5626,11 +5627,16 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   // das Ziehen an den Rand beginnt ein Teil vor dem Boxenplatz (Phase 'rand' mit p.vorlauf, gehalten wird erst am Platz).
   const PIT_RAND_ORT = 1.0;
   function pitRandQuer(p) { return p && (p.ort === 'rand' || p.ort === 'boxengasse') ? PIT_RAND_ORT : PIT_RAND; }
-  // v2.0.43 / v2.0.51 / v2.0.58: Carrera Hybrid Boxengasse (0x0e Einfahrt -> 0x0f Bucht):
-  // v2.0.58: Sobald das Auto die physische Boxenbucht (0x0f) erreicht, SOFORT Gas auf 0 (PIT_BOX_BAY_SETTLE_MS = 0),
-  // damit die Firmware bei ihrem kurzen Eigen-Halt kein Gas mehr sieht und das Auto nicht vorzeitig mit
-  // Uebertempo auf die Hauptbahn herausschiesst.
-  const PIT_BOX_BAY_SETTLE_MS = 0;
+  // v2.0.43 / v2.0.51 / v2.0.58 / v2.0.59: Carrera Hybrid Boxengasse (0x0e Einfahrt -> 0x0f Bucht):
+  // v2.0.59: Die Firmware triggert das Einbiegen in die Boxengasse nur unter 100 km/h (< 0,367 auf dem Tacho!).
+  // Darum ab 3 Teilen vor der Box Tempo unter 100 km/h drosseln (Anfahrt 0,31 = ~84 km/h, auf 0x0E 0,32 = ~87 km/h,
+  // harter Gas-Deckel 0,34 = ~93 km/h gegen PI-Ueberschwinger) und auf 0x0F 260 ms sanft (0,28 = ~76 km/h) in die
+  // Bucht einziehen lassen, statt bei 0 ms auf der Fuge von Teil 2 abzubremsen.
+  const PIT_BOX_ANFAHRT_TEMPO = 0.31;
+  const PIT_BOX_EIN_TEMPO = 0.32;
+  const PIT_BOX_EIN_MAX_DRIVE = 0.34;
+  const PIT_BOX_BAY_ROLL = 0.28;
+  const PIT_BOX_BAY_SETTLE_MS = 260;
   const PIT_BOX_EIN_TIMEOUT_MS = 4500;
   const PIT_BOX_VERLASSEN_MS = 180;
   const PIT_BOX_STAND_VERLASSEN_MS = 250;
@@ -6010,6 +6016,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       return pitRandQuer(p) * f;
     }
     if (p.phase === 'stand' && p.ort === 'boxengasse') return 0;
+    // v2.0.59: Auf Kachel -3 (fruehe Tempo-Drosselung < 100 km/h vor der Boxengasse) normale Ideallinie halten,
+    // noch nicht in Kurven rechts an den Rand druecken; volles Rechtslenken beginnt erst mit box_einfahrt.
+    if (p.phase === 'anfahrt' && p.ort === 'boxengasse') return null;
     return pitRandQuer(p);
   }
 
@@ -6027,13 +6036,17 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     }
     const p = car.ghost && car.ghost.pit;
     if (!p) return null;
-    // v2.0.51 / v2.0.58: Carrera Hybrid Boxengasse: vor der Einfahrt ruhig auf Formationstempo (0,42) abbremsen,
-    // auf 0x0E (Einfahrt) mit stetigem Vortrieb (0,48) und vollem Rechtseinschlag sicher in die Bucht (0x0F) ziehen;
-    // sobald 0x0F erreicht ist, SOFORT Ziel 0 (kein Gas mehr waehrend des Firmware-Halts!).
+    // v2.0.59: Carrera Hybrid Boxengasse: Firmware triggert Einbiegen nur unter 100 km/h (< 0,367).
+    // Ab 3 Teilen vorher auf ~84 km/h (0,31) herunterbremsen, auf 0x0E stetig mit ~87 km/h (0,32) einbiegen,
+    // und auf 0x0F kurz (260 ms) sanft mit ~76 km/h (0,28) ganz in die Bucht ziehen, dann 0.
+    if (p.phase === 'anfahrt' && p.ort === 'boxengasse') return PIT_BOX_ANFAHRT_TEMPO;
     if (p.phase === 'box_einfahrt') {
-      if (car.tileCode === CODE_BOX_BUCHT || car.tileCode === CODE_PIT) return 0;
-      if (p.boxGesehen || car.tileCode === CODE_BOX_EIN) return Math.max(formationPace() * 1.15, 0.48);
-      return formationPace();
+      if (car.tileCode === CODE_BOX_BUCHT || car.tileCode === CODE_PIT) {
+        const seitBay = p.boxBayAt ? (rennZeitJetzt() - p.boxBayAt) : 0;
+        return seitBay >= PIT_BOX_BAY_SETTLE_MS ? 0 : PIT_BOX_BAY_ROLL;
+      }
+      if (p.boxGesehen || car.tileCode === CODE_BOX_EIN) return PIT_BOX_EIN_TEMPO;
+      return PIT_BOX_ANFAHRT_TEMPO;
     }
     // 'rand' faehrt weiter - das ist der Sinn der Phase: eine Sekunde am Rand ROLLEN,
     // damit die Querbewegung ueberhaupt stattfinden kann.
@@ -6605,6 +6618,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       // damit ein NPC von der linken Spur sicher rechtzeitig die rechte Boxeneinfahrt (0x0E) trifft.
       const vorPk2 = (pk >= 0 && nT >= 4 && tileTightness(currentTrackTiles[(pk - 2 + nT) % nT] && currentTrackTiles[(pk - 2 + nT) % nT].type) < 2)
         ? (pk - 2 + nT) % nT : vorPk;
+      const vorPk3 = (pk >= 0 && nT >= 5) ? (pk - 3 + nT) % nT : -1;
       const ort = npcTankort();
       if (ort === 'boxengasse' && ((pk >= 0 && (g.tileIndex === pk || g.tileIndex === vorPk || g.tileIndex === vorPk2)) || (typeof isBoxCode === 'function' && isBoxCode(car.tileCode)))) {
         p.ort = 'boxengasse'; p.phase = 'box_einfahrt'; p.at = now;
@@ -6615,8 +6629,14 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         p.boxCodeSeit = now;
         p.boxZaehler = car.tileCount;
         p.pkSeit = g.tileIndex === pk ? now : 0;
-        log(garageLabel(car) + ': zieht rechts in die Carrera Hybrid Boxengasse.', 'info');
+        log(garageLabel(car) + ': zieht rechts in die Carrera Hybrid Boxengasse (<100 km/h).', 'info');
         return true;
+      }
+      if (ort === 'boxengasse' && p.ort === 'boxengasse' && pk >= 0 && g.tileIndex !== vorPk3 && now - p.at > 400) {
+        log(garageLabel(car) + ': Boxenanfahrt verpasst - naechster Versuch in der naechsten Runde.', 'info');
+        g.pit = null;
+        pitPlatzRaeumen(car);
+        return false;
       }
       if ((g.tileIndex === pk || g.tileIndex === vorPk) && ort === 'rand') {
         p.ort = 'rand'; p.phase = 'rand'; p.at = now; p.vorlauf = g.tileIndex !== pk;   // v1.7.76: ein Teil Vorlauf
@@ -6645,8 +6665,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         p.boxGesehen = true;
         p.boxVerlassenSeit = 0;
         if (code === CODE_BOX_BUCHT || code === CODE_PIT) {
-          // v2.0.58: In der echten Boxenbucht (0x0F) sofort auf stand (Gas 0 / 0xDF, Lenkung 0) schalten,
-          // damit die Firmware das Auto in der Bucht haelt statt es durch Nachgasen herauszuschiessen.
+          // v2.0.59: Bei Einfahrt < 100 km/h kurz (260 ms) sanft (0,28) mit +1,0 rechts in die Bucht einziehen,
+          // danach sofort stand (Gas 0 / 0xDF, Lenkung 0) fuer die exakte Standzeit.
           if (!p.boxBayAt) p.boxBayAt = now;
           if (now - p.boxBayAt >= PIT_BOX_BAY_SETTLE_MS) {
             npcBoxStehen(car);
@@ -7166,6 +7186,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   }
 
   function unparkCar(car, why) {
+    if (typeof evoAutoZurueckgestellt === 'function' && typeof evoOwnsCar === 'function' && evoOwnsCar(car)) {
+      evoAutoZurueckgestellt(why);
+    }
     if (!car.parked) return;
     car.parked = null;
     if (car.ghost) {
@@ -11477,6 +11500,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
 
   function ghostTick(car) {
     if (rennPauseAktiv()) return;
+    if (typeof evoOwnsCar === 'function' && evoOwnsCar(car)) return;
     const g = car.ghost;
     if (!g) return;
     const now = rennZeitJetzt();
@@ -11650,14 +11674,17 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       const reifenNot = !reifenPassen(car);
       // v1.8.105: Tank und Reifen (90a-npc-verbrauch.js). Mit Verbrauch gilt das Rundenband nur, wenn es selbst
       // verstellt ist (npcBandGilt); der Verbrauchsgrund ('sprit', 'verschleiss') wird wie der Reifengrund mitgefuehrt.
-      // v2.0.51: Bei physischer Carrera Hybrid Boxengasse schon 2 Teile vorher ansetzen (ausser vor/in einer Haarnadel),
-      // damit der NPC bereits ruhig auf der rechten Seite ankommt, statt erst direkt vor 0x0E voll abzubremsen.
+      // v2.0.51 / v2.0.59: Bei physischer Carrera Hybrid Boxengasse ab 3 Teilen vorher Tempo < 100 km/h
+      // drosseln (anfahrt auf Ideallinie, noch ohne Rechtslenken) und ab 2 Teilen vorher rechts ansetzen.
       const nTr = currentTrackTiles.length;
+      const boxDreiVor = npcBoxengasseAktiv() && nTr >= 5 && pk0 >= 0;
       const boxZweiVor = npcBoxengasseAktiv() && nTr >= 4 && pk0 >= 0
         && tileTightness(currentTrackTiles[(pk0 - 2 + nTr) % nTr] && currentTrackTiles[(pk0 - 2 + nTr) % nTr].type) < 2;
       const vorBoxDirekt = pk0 >= 0 && g.tileIndex !== null && (g.tileIndex + 1) % nTr === pk0;
       const direktAufLiveBox = npcBoxengasseAktiv() && pk0 < 0 && typeof isCarreraBoxCode === 'function' && isCarreraBoxCode(car.tileCode);
-      const vorBox = vorBoxDirekt || direktAufLiveBox || (boxZweiVor && g.tileIndex !== null && (g.tileIndex + 2) % nTr === pk0);
+      const vorBox = vorBoxDirekt || direktAufLiveBox
+        || (boxZweiVor && g.tileIndex !== null && (g.tileIndex + 2) % nTr === pk0)
+        || (boxDreiVor && g.tileIndex !== null && (g.tileIndex + 3) % nTr === pk0);
       const verbrauchGrund = vorBox ? npcBoxGrund(car) : '';
       const planFaellig = (g.laps || 0) >= (g.pitFaellig || 0) && npcBandGilt(car);
       const boxFrei = vorBox && (planFaellig || reifenNot || verbrauchGrund) && pitErlaubt(car);
@@ -11677,6 +11704,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         const dauerMs = plan ? plan.dauerMs : Math.max(1, ghostCfg.pitSek) * 1000;
         const inBoxengasse = npcTankort() === 'boxengasse';
         g.pit = { phase: 'anfahrt', at: now, laenge: dauerMs,
+                  ort: inBoxengasse ? 'boxengasse' : undefined,
                   // Der Platz, und damit die Kachel, auf der dieses Auto haelt.
                   platz: platz,
                   // Strategie- & Tankplan fuer Standzeit und Service-Uebernahme.
@@ -12768,6 +12796,23 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       : (car.role === 'online'
         ? Math.max(0, (armed && !offTrack && !g.onlineWartet) ? out.motorPWM : 0)
         : scGegenschubDrive(car, (armed && !offTrack) ? out.motorPWM : 0));
+    // v2.0.59: Harter Gas-Deckel < 100 km/h waehrend Anfahrt/Einfahrt in die Carrera Hybrid Boxengasse
+    // (0,34 = ~93 km/h vor/auf 0x0E; 0,28 = ~76 km/h beim 260-ms-Einzug in 0x0F), Bremse bleibt unbegrenzt.
+    const boxEinAktiv = !!(g.pit && g.pit.ort === 'boxengasse'
+      && (g.pit.phase === 'anfahrt' || g.pit.phase === 'box_einfahrt'));
+    if (!boxStehtHart && boxEinAktiv) {
+      const boxEinMax = (g.pit.phase === 'box_einfahrt'
+        && (car.tileCode === CODE_BOX_BUCHT || car.tileCode === CODE_PIT))
+        ? PIT_BOX_BAY_ROLL : PIT_BOX_EIN_MAX_DRIVE;
+      const boxEinKmh = boxEinMax * cfg.topSpeedKmh;
+      if (e.state.speedKmh > boxEinKmh) {
+        // Realistische Boxen-Anbremsrate (~1,4 * topSpeed/s -> ~0,45 s von 100 % auf < 95 km/h),
+        // damit auch MAX-NPCs vor 0x0E sauber unter 100 km/h (und ohne Dauer-Bremslicht) ankommen.
+        e.state.speedKmh = Math.max(boxEinKmh, e.state.speedKmh - cfg.topSpeedKmh * 1.4 * dt);
+        e.state.virtualSpeed = Math.abs(e.state.speedKmh) / cfg.topSpeedKmh;
+      }
+      if (drive > boxEinMax) drive = boxEinMax;
+    }
     if (!boxStehtHart && boxExitDeckel < 1 && drive > boxExitDeckel) drive = boxExitDeckel;
     npcVerbrauchTakt(car, drive, dt);   // v1.8.105: Tank und Reifen mit dem Byte, das hinausgeht
     if (boxStehtHart || !armed || offTrack || (car.role === 'online' && g.onlineWartet && drive === 0)) { e.state.speedKmh = 0; e.state.virtualSpeed = 0; }

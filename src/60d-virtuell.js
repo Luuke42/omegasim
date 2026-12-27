@@ -4465,6 +4465,8 @@
     capri_gr5: [['mampe', 'Mampe'], ['dw', 'D&W']],
     // v2.0.32 BESTELLT: Corvette C6.R #3 Compuware Lackierung (tools/corvettec6r_livree.py) zusaetzlich zur Basis-Lackierung.
     corvettec6r: [['compuware', 'Compuware #3']],
+    // v2.0.60 BESTELLT: Corvette Z06 GT3.R (corvettec8r) 3 markenbereinigte Rennlackierungen (tools/corvettec8r_livree.py).
+    corvettec8r: [['gelbschwarz', 'Gelb / Schwarz #81'], ['schwarzgelb', 'Schwarz / Gelb #82'], ['weissrot', 'Weiß / Rot #24']],
     spirit300: [['GTR', 'GTR'], ['sport', 'Sport']],
     // v1.6.96: die elf Lackierungen des Archer R-9 (Namen aus Speed Dreams, die Texturen liegen
     // in auto.json unter "livree"; sie ersetzen die Karosserietextur).
@@ -4480,7 +4482,7 @@
   // fuer NPCs); vorschau.webp dieser Autos zeigt die Vorgabe, vorschau_<id>.webp die anderen Lackierungen und
   // vorschau_original.webp die Grundlackierung (tools/vorschau_bilder.py).
   // v1.8.105: beim Audi RS5 ist Weiss / Rot die Vorgabe (vorschau.webp).
-  const VF_LIVREE_VORGABE = { mustanggt3: 'indigo', p992gt3r: 'loewe', audirs5: 'weiss', mc12gt1: 'weissblau', lolat70: 'rot', capri_gr5: 'mampe' };
+  const VF_LIVREE_VORGABE = { mustanggt3: 'indigo', p992gt3r: 'loewe', audirs5: 'weiss', mc12gt1: 'weissblau', lolat70: 'rot', capri_gr5: 'mampe', corvettec8r: 'gelbschwarz' };
   // v1.8.95 BESTELLT: "for each livery, you can replace a solid color." Bei diesen Autos ersetzt jede Lackierung im
   // Farbraster eine einfarbige Lackfarbe aehnlichen Tons (Lackierung -> Farbe-id in VF_LACK_FARBEN).
   const VF_LIVREE_STATT_FARBE = {

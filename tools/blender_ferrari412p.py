@@ -685,7 +685,7 @@ def export_omegasim(objs, headlamps):
             "yaw": -14.0,
         },
         "M": {
-            "pos": [0.0, round(max(0.95, spec.MIRROR_M_POS[1]), 4), round(spec.Z_TAIL + 0.032, 4)],
+            "pos": [0.0, round(max(0.88, spec.MIRROR_M_POS[1]), 4), round(spec.Z_TAIL + 0.032, 4)],
             "yaw": 0.0,
         },
     }
@@ -705,7 +705,7 @@ def export_omegasim(objs, headlamps):
         "schritt": 32,
         "schatten": "shadow.png",
         "lichter": lichter_block,
-        "haube": {"vor": 1.15, "hoch": 0.82},
+        "haube": {"vor": 1.15, "hoch": 0.74},
         "glas": {"alpha": 0.22, "tint": [0.72, 0.82, 0.88], "glanz": 0.95},
         "physik": physik_block,
         "teile": teile_full,

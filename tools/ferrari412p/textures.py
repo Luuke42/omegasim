@@ -726,83 +726,70 @@ def _paint_body_panel_details(img, dr, seam_col, recess_col, rivet_hi, rivet_sh,
             dr.ellipse([px - 7, py - 7, px + 7, py + 7], fill=(196, 200, 206), outline=seam_col, width=2)
             dr.line([(px - 4, py), (px + 4, py)], fill=(60, 64, 70), width=2)
 
-    # ---- 2. LEFT & RIGHT Side Flanks: V3 Photo-Calibrated Clamshells, Doors & Rivets (photo7_exact_grid!) ----
+    # ---- 2. LEFT & RIGHT Side Flanks: V4 Real-Car Calibrated Clamshells, Doors & Rivets (bonhams_01_grid.png!) ----
     for side_fn in (_left, _right):
         # Front clamshell vertical seam behind front wheel (z = +0.76 m!)
-        dr.line([side_fn(0.76, 0.70), side_fn(0.76, 0.135)], fill=seam_col, width=w_seam)
+        dr.line([side_fn(0.76, 0.64), side_fn(0.76, 0.115)], fill=seam_col, width=w_seam)
 
-        # Curved 412P door perimeter shutline (tall lush V3 door y = 0.175..0.655 m!)
+        # Curved 412P door perimeter shutline (sleek V4 door y = 0.155..0.595 m!)
         door_front = [
-            side_fn(0.56, 0.655),
-            side_fn(0.58, 0.50),
-            side_fn(0.55, 0.30),
-            side_fn(0.49, 0.175),
+            side_fn(0.56, 0.595),
+            side_fn(0.58, 0.45),
+            side_fn(0.55, 0.27),
+            side_fn(0.49, 0.155),
         ]
         dr.line(door_front, fill=seam_col, width=w_seam)
-        dr.line([side_fn(0.49, 0.175), side_fn(-0.26, 0.175)], fill=seam_col, width=w_seam)
+        dr.line([side_fn(0.49, 0.155), side_fn(-0.26, 0.155)], fill=seam_col, width=w_seam)
         door_rear = [
-            side_fn(-0.26, 0.175),
-            side_fn(-0.29, 0.42),
-            side_fn(-0.27, 0.58),
-            side_fn(-0.26, 0.655),
+            side_fn(-0.26, 0.155),
+            side_fn(-0.29, 0.38),
+            side_fn(-0.27, 0.53),
+            side_fn(-0.26, 0.595),
         ]
         dr.line(door_rear, fill=seam_col, width=w_seam)
-        # Crisp door upper shoulder shutline (y = 0.655 m)
-        dr.line([side_fn(0.56, 0.655), side_fn(-0.26, 0.655)], fill=seam_col, width=3)
+        dr.line([side_fn(0.56, 0.595), side_fn(-0.26, 0.595)], fill=seam_col, width=3)
 
-        # Rear clamshell vertical seam right behind door/B-pillar front edge (z = -0.36 m, photo7_exact_grid!)
-        dr.line([side_fn(-0.36, 1.02), side_fn(-0.36, 0.175)], fill=seam_col, width=w_seam)
+        # Rear clamshell vertical seam right behind door/B-pillar front edge (z = -0.36 m)
+        dr.line([side_fn(-0.36, 0.96), side_fn(-0.36, 0.155)], fill=seam_col, width=w_seam)
 
-        # Flush aluminum door latch release button (photo7_exact_grid!)
-        lx, ly = side_fn(-0.28, 0.635)
+        # Flush aluminum door latch release button
+        lx, ly = side_fn(-0.28, 0.578)
         dr.rounded_rectangle([lx - 14, ly - 8, lx + 14, ly + 8], radius=4, fill=(186, 190, 196), outline=seam_col, width=2)
         dr.ellipse([lx - 5, ly - 5, lx + 5, ly + 5], fill=(56, 60, 66))
 
-        # --- Delicate Embossed Micro-Rivet Rows (calibrated to photo7_exact_grid.png!) ---
+        # --- Delicate Embossed Micro-Rivet Rows (V4 real-car heights!) ---
         r_rad = 3.2 if draw_strong_rivets else 2.5
-        # Lower rocker sill rivet line along bottom of door & rocker (y = 0.19 m)
-        _draw_rivet_line(dr, side_fn(0.72, 0.192), side_fn(-0.78, 0.192), 34, r_rad, rivet_hi, rivet_sh, rivet_mid)
-        # Mid-body horizontal aluminum skin rivet row behind door (y = 0.375 m, photo7_exact_grid!)
-        _draw_rivet_line(dr, side_fn(-0.28, 0.375), side_fn(-0.78, 0.375), 14, r_rad, rivet_hi, rivet_sh, rivet_mid)
-        # Vertical rivet column along rear clamshell seam (z = -0.38 m, y = 0.19..1.00, photo7_exact_grid!)
-        _draw_rivet_line(dr, side_fn(-0.385, 0.195), side_fn(-0.385, 1.00), 22, r_rad, rivet_hi, rivet_sh, rivet_mid)
-        # Secondary vertical rivet column framing rear fender joint (z = -0.76 m, y = 0.38..0.77)
-        _draw_rivet_line(dr, side_fn(-0.76, 0.38), side_fn(-0.76, 0.77), 11, r_rad, rivet_hi, rivet_sh, rivet_mid)
-        # Sweeping rivet arc along voluptuous upper rear haunch contour (y = 0.76..0.82, photo7_exact_grid!)
+        _draw_rivet_line(dr, side_fn(0.72, 0.168), side_fn(-0.78, 0.168), 34, r_rad, rivet_hi, rivet_sh, rivet_mid)
+        _draw_rivet_line(dr, side_fn(-0.28, 0.340), side_fn(-0.78, 0.340), 14, r_rad, rivet_hi, rivet_sh, rivet_mid)
+        _draw_rivet_line(dr, side_fn(-0.385, 0.172), side_fn(-0.385, 0.94), 22, r_rad, rivet_hi, rivet_sh, rivet_mid)
+        _draw_rivet_line(dr, side_fn(-0.76, 0.34), side_fn(-0.76, 0.70), 11, r_rad, rivet_hi, rivet_sh, rivet_mid)
         for k in range(12):
             t = k / 11.0
             rz = -0.78 - t * 0.76
-            ry = 0.755 + 0.052 * math.sin(t * math.pi)
+            ry = 0.688 + 0.048 * math.sin(t * math.pi)
             rx_px, ry_px = side_fn(rz, ry)
             _draw_rivet(dr, rx_px, ry_px, r_rad, rivet_hi, rivet_sh, rivet_mid)
-        # Subtle lower underbody shadow strictly below V3 rocker edge (y_bot >= 0.128 m)
-        s0 = side_fn(2.14, 0.105)
+        s0 = side_fn(2.14, 0.090)
         s1 = side_fn(-2.14, 0.040)
         dr.rectangle([min(s0[0], s1[0]), min(s0[1], s1[1]), max(s0[0], s1[0]), max(s0[1], s1[1])], fill=seam_col)
 
-    # ---- 3. REAR Tail Fascia: V3 Kamm-Tail Boxed-Pan Seams & Rivets (photo4_rear_grid.png!) ----
-    # Central lower exhaust valance panel shutline box (|x| = 0.37 m, y = 0.135..0.345 m)
-    r_tl = _rear(0.37, 0.345)
-    r_br = _rear(-0.37, 0.135)
+    # ---- 3. REAR Tail Fascia: V4 Kamm-Tail Boxed-Pan Seams & Rivets (bonhams_05 & photo4!) ----
+    r_tl = _rear(0.37, 0.320)
+    r_br = _rear(-0.37, 0.118)
     dr.rectangle([r_tl[0], r_tl[1], r_br[0], r_br[1]], outline=seam_col, width=w_seam)
-    # Recessed dark pill vent slot between the leather straps (y = 0.245..0.288 m, photo4_rear_grid!)
-    sl_l = _rear(0.20, 0.288)
-    sl_r = _rear(-0.20, 0.245)
+    sl_l = _rear(0.195, 0.264)
+    sl_r = _rear(-0.195, 0.224)
     dr.rounded_rectangle([sl_l[0], sl_l[1], sl_r[0], sl_r[1]], radius=12, fill=recess_col, outline=seam_col, width=2)
 
-    r_rad_rear = 3.6 if draw_strong_rivets else 2.8
-    # Horizontal double rivet rows right below spare-wheel bay & upper Carello lamps (y = 0.345 & 0.375 m)
-    for y_row in (0.345, 0.375):
+    r_rad_rear = 3.4 if draw_strong_rivets else 2.6
+    for y_row in (0.320, 0.348):
         _draw_rivet_line(dr, _rear(0.76, y_row), _rear(0.37, y_row), 9, r_rad_rear, rivet_hi, rivet_sh, rivet_mid)
         _draw_rivet_line(dr, _rear(-0.37, y_row), _rear(-0.76, y_row), 9, r_rad_rear, rivet_hi, rivet_sh, rivet_mid)
-    # Subtle rivets across the lower bridge right below spare-wheel bay (y = 0.345 m, photo4_rear_grid!)
     if draw_strong_rivets:
-        _draw_rivet_line(dr, _rear(0.28, 0.345), _rear(-0.28, 0.345), 9, r_rad_rear * 0.9, rivet_hi, rivet_sh, rivet_mid)
-    # Vertical boxed-pan rivet seams at |x| = 0.61 m and |x| = 0.37 m (exact match to photo4_rear_grid!)
+        _draw_rivet_line(dr, _rear(0.28, 0.320), _rear(-0.28, 0.320), 9, r_rad_rear * 0.9, rivet_hi, rivet_sh, rivet_mid)
     for x_col in (0.61, 0.37, -0.37, -0.61):
-        _draw_rivet_line(dr, _rear(x_col, 0.635), _rear(x_col, 0.145), 12, r_rad_rear, rivet_hi, rivet_sh, rivet_mid)
-    # Upper Kamm-spoiler lip rivet line above rear mesh grilles (y = 0.745 m)
-    _draw_rivet_line(dr, _rear(0.80, 0.745), _rear(-0.80, 0.745), 24, r_rad_rear * 0.9, rivet_hi, rivet_sh, rivet_mid)
+        _draw_rivet_line(dr, _rear(x_col, 0.585), _rear(x_col, 0.128), 12, r_rad_rear, rivet_hi, rivet_sh, rivet_mid)
+    _draw_rivet_line(dr, _rear(0.78, 0.680), _rear(-0.78, 0.680), 24, r_rad_rear * 0.9, rivet_hi, rivet_sh, rivet_mid)
 
     # ---- 4. FRONT Island Subtle Lower Underbody Shadow ----
     f0 = _front(-0.88, 0.075)
@@ -894,38 +881,38 @@ def _paint_body_weissblau():
     dx, dy = _top(-0.56, -1.76)
     _paste_metric(img, num25_plain, dx, dy, 0.39, 0.30, PPM_TOP_Z, PPM_TOP_X, rot_deg=-90.0)
 
-    # Both doors & flanks: calibrated directly to photo7_exact_grid.png!
+    # Both doors & flanks: calibrated directly to V4 bonhams_01_grid.png (beltline 0.606 m, roof 0.985 m)!
     for side_fn, cat_stamp in ((_left, cat_left), (_right, cat_right)):
-        # Door '25' centered at z=+0.02, y=0.43 m (height ~0.31 m, upright & NON-MIRRORED on both sides!)
-        px, py = side_fn(0.02, 0.43)
-        _paste_metric(img, num25_plain, px, py, 0.41, 0.31, PPM_SIDE_Z, PPM_SIDE_Y, rot_deg=0.0)
+        # Door '25' centered at z=+0.02, y=0.385 m
+        px, py = side_fn(0.02, 0.385)
+        _paste_metric(img, num25_plain, px, py, 0.40, 0.29, PPM_SIDE_Z, PPM_SIDE_Y, rot_deg=0.0)
 
-        # Bright yellow oval side marker on upper front door shoulder (z=+0.42, y=0.615 m, photo7_exact_grid!)
-        ox, oy = side_fn(0.42, 0.615)
-        rx_ov = 0.054 * PPM_SIDE_Z
-        ry_ov = 0.026 * PPM_SIDE_Y
+        # Bright yellow oval side marker on upper front door shoulder (z=+0.42, y=0.560 m)
+        ox, oy = side_fn(0.42, 0.560)
+        rx_ov = 0.052 * PPM_SIDE_Z
+        ry_ov = 0.024 * PPM_SIDE_Y
         dr.ellipse(
             [ox - rx_ov, oy - ry_ov, ox + rx_ov, oy + ry_ov],
             fill=yellow_ov, outline=(178, 146, 18), width=3,
         )
 
-        # Tiny circular technical scrutineering disc forward of yellow oval (z=+0.70, y=0.61 m, photo7_exact_grid!)
-        tx, ty = side_fn(0.70, 0.61)
-        _paste_metric(img, scrut, tx, ty, 0.048, 0.048, PPM_SIDE_Z, PPM_SIDE_Y, rot_deg=0.0)
+        # Tiny circular technical scrutineering disc forward of yellow oval (z=+0.70, y=0.555 m)
+        tx, ty = side_fn(0.70, 0.555)
+        _paste_metric(img, scrut, tx, ty, 0.046, 0.046, PPM_SIDE_Z, PPM_SIDE_Y, rot_deg=0.0)
 
-        # Upright tall V3 B-pillar yellow N.A.R.C. shield (z=-0.52, y=0.87 m) & tiny SOL scallop above (z=-0.52, y=0.99 m)!
-        sx_b, sy_b = side_fn(-0.52, 0.87)
-        _paste_metric(img, narc_shield, sx_b, sy_b, 0.110, 0.136, PPM_SIDE_Z, PPM_SIDE_Y, rot_deg=0.0)
-        bx, by = side_fn(-0.52, 0.99)
-        _paste_metric(img, sol_badge, bx, by, 0.088, 0.054, PPM_SIDE_Z, PPM_SIDE_Y, rot_deg=0.0)
+        # Upright V4 B-pillar yellow N.A.R.C. shield (z=-0.52, y=0.80 m) & tiny SOL scallop above (z=-0.52, y=0.91 m)!
+        sx_b, sy_b = side_fn(-0.52, 0.80)
+        _paste_metric(img, narc_shield, sx_b, sy_b, 0.104, 0.128, PPM_SIDE_Z, PPM_SIDE_Y, rot_deg=0.0)
+        bx, by = side_fn(-0.52, 0.91)
+        _paste_metric(img, sol_badge, bx, by, 0.084, 0.050, PPM_SIDE_Z, PPM_SIDE_Y, rot_deg=0.0)
 
-        # Tiny checkered racing-cat flag badge behind door (z=-0.58, y=0.56 m, photo7_exact_grid!)
-        cx, cy = side_fn(-0.58, 0.56)
-        _paste_metric(img, cat_stamp, cx, cy, 0.122, 0.064, PPM_SIDE_Z, PPM_SIDE_Y, rot_deg=0.0)
+        # Tiny checkered racing-cat flag badge behind door (z=-0.58, y=0.51 m)
+        cx, cy = side_fn(-0.58, 0.51)
+        _paste_metric(img, cat_stamp, cx, cy, 0.118, 0.062, PPM_SIDE_Z, PPM_SIDE_Y, rot_deg=0.0)
 
-    # Rear left tail fascia: yellow rectangular N.A.R.C. shield (REAR, x=+0.468, y=0.485 m — exact photo4_rear_grid!)
-    rsx, rsy = _rear(0.468, 0.485)
-    _paste_metric(img, narc_shield, rsx, rsy, 0.122, 0.154, PPM_END_X, PPM_END_Y, rot_deg=0.0)
+    # Rear left tail fascia: yellow rectangular N.A.R.C. shield (REAR, x=+0.468, y=0.448 m)
+    rsx, rsy = _rear(0.468, 0.448)
+    _paste_metric(img, narc_shield, rsx, rsy, 0.116, 0.146, PPM_END_X, PPM_END_Y, rot_deg=0.0)
 
     return img.resize((BODY_OUT_SIZE, BODY_OUT_SIZE), Image.LANCZOS)
 
@@ -948,36 +935,34 @@ def _paint_body_rotblau():
     # 1. Panel shutlines & subtle micro-rivets (NO 2D painted louver bars — real 3D louvers in body.py!)
     _paint_body_panel_details(img, dr, seam_col, recess_col, rivet_hi, rivet_sh, rivet_mid, draw_strong_rivets=False)
 
-    # 2. Vivid Electric Sky-Blue (#35A4E0) lower front chin-lip valence (FRONT y=0.08..0.22 + side wrap z=1.65..2.12!)
-    f0 = _front(-0.92, 0.222)
-    f1 = _front(0.92, 0.080)
+    # 2. Vivid Electric Sky-Blue (#35A4E0) lower front chin-lip valence (FRONT y=0.06..0.195 + side wrap!)
+    f0 = _front(-0.92, 0.195)
+    f1 = _front(0.92, 0.060)
     dr.rectangle([min(f0[0], f1[0]), min(f0[1], f1[1]), max(f0[0], f1[0]), max(f0[1], f1[1])], fill=sky_blue)
-    # Crisp side wrap along lower front nose valence (z=1.65..2.12, y=0.08..0.22, matching bonhams_01.png!)
     for side_fn in (_left, _right):
         chin_poly = [
-            side_fn(2.12, 0.222),
-            side_fn(1.94, 0.218),
-            side_fn(1.78, 0.200),
-            side_fn(1.65, 0.165),
-            side_fn(1.65, 0.080),
-            side_fn(2.12, 0.080),
+            side_fn(2.12, 0.195),
+            side_fn(1.94, 0.190),
+            side_fn(1.78, 0.175),
+            side_fn(1.65, 0.142),
+            side_fn(1.65, 0.060),
+            side_fn(2.12, 0.060),
         ]
         dr.polygon(chin_poly, fill=sky_blue)
 
-    # 3. Crisp White-Bordered Sky-Blue Winged Aero Dart on upright painted V3 B-pillar (bonhams_01.png!)
-    #    Placed cleanly at z=-0.54, y=0.86 m on LEFT/RIGHT + aligned TOP backup at x=+-0.56, z=-0.54!
+    # 3. Crisp White-Bordered Sky-Blue Winged Aero Dart on upright painted V4 B-pillar (y = 0.795 m, bonhams_01.png!)
     for side_fn in (_left, _right):
         dart_outer = [
-            side_fn(-0.36, 0.860),  # Razor-sharp aerodynamic tip pointing forward (+Z)
-            side_fn(-0.76, 0.906),  # Swept upper tail wing
-            side_fn(-0.62, 0.860),  # Clean V-notch trailing indent
-            side_fn(-0.76, 0.814),  # Swept lower tail wing
+            side_fn(-0.36, 0.795),
+            side_fn(-0.76, 0.840),
+            side_fn(-0.62, 0.795),
+            side_fn(-0.76, 0.750),
         ]
         dart_inner = [
-            side_fn(-0.42, 0.860),
-            side_fn(-0.70, 0.892),
-            side_fn(-0.59, 0.860),
-            side_fn(-0.70, 0.828),
+            side_fn(-0.42, 0.795),
+            side_fn(-0.70, 0.826),
+            side_fn(-0.59, 0.795),
+            side_fn(-0.70, 0.764),
         ]
         dr.polygon(dart_outer, fill=crisp_white)
         dr.polygon(dart_inner, fill=sky_blue)
@@ -1012,25 +997,24 @@ def _paint_body_rotblau():
     dx, dy = _top(-0.56, -1.76)
     _paste_metric(img, roundel26, dx, dy, 0.42, 0.42, PPM_TOP_Z, PPM_TOP_X, rot_deg=-90.0)
 
-    # Both doors & side flanks (V3 photo-calibrated heights!)
+    # Both doors & side flanks (V4 real-car calibrated heights!)
     for side_fn in (_left, _right):
-        # Large crisp white door roundel (R=0.255 m -> dia=0.51 m, z=+0.02, y=0.42 m, upright & NON-MIRRORED!)
-        px, py = side_fn(0.02, 0.42)
-        _paste_metric(img, roundel26, px, py, 0.51, 0.51, PPM_SIDE_Z, PPM_SIDE_Y, rot_deg=0.0)
-        # Subtle hairline door bottom sill shutline across very bottom edge of white roundel
-        dr.line([side_fn(0.28, 0.175), side_fn(-0.24, 0.175)], fill=(120, 116, 114), width=2)
+        # Large crisp white door roundel (dia=0.47 m, z=+0.02, y=0.38 m)
+        px, py = side_fn(0.02, 0.38)
+        _paste_metric(img, roundel26, px, py, 0.47, 0.47, PPM_SIDE_Z, PPM_SIDE_Y, rot_deg=0.0)
+        dr.line([side_fn(0.28, 0.155), side_fn(-0.24, 0.155)], fill=(120, 116, 114), width=2)
 
-        # Crisp white diamond GOOD RACE decal cleanly between door intake & rear wheel arch (z=-0.68, y=0.54 m!)
-        gx, gy = side_fn(-0.68, 0.54)
-        _paste_metric(img, good_race, gx, gy, 0.19, 0.095, PPM_SIDE_Z, PPM_SIDE_Y, rot_deg=0.0)
+        # Crisp white diamond GOOD RACE decal cleanly between door intake & rear wheel arch (z=-0.68, y=0.49 m!)
+        gx, gy = side_fn(-0.68, 0.49)
+        _paste_metric(img, good_race, gx, gy, 0.18, 0.090, PPM_SIDE_Z, PPM_SIDE_Y, rot_deg=0.0)
 
-        # Yellow SCUDERIA stallion shield on front fenders ahead of door (z=+0.48, y=0.58 m)
-        sx, sy = side_fn(0.48, 0.58)
-        _paste_metric(img, scud_shield, sx, sy, 0.100, 0.128, PPM_SIDE_Z, PPM_SIDE_Y, rot_deg=0.0)
+        # Yellow SCUDERIA stallion shield on front fenders ahead of door (z=+0.48, y=0.525 m)
+        sx, sy = side_fn(0.48, 0.525)
+        _paste_metric(img, scud_shield, sx, sy, 0.094, 0.120, PPM_SIDE_Z, PPM_SIDE_Y, rot_deg=0.0)
 
-    # Left rear panel yellow SCUDERIA shield (REAR, x=+0.468, y=0.485 m — exact photo4_rear_grid!)
-    rsx, rsy = _rear(0.468, 0.485)
-    _paste_metric(img, scud_shield, rsx, rsy, 0.118, 0.148, PPM_END_X, PPM_END_Y, rot_deg=0.0)
+    # Left rear panel yellow SCUDERIA shield (REAR, x=+0.468, y=0.448 m)
+    rsx, rsy = _rear(0.468, 0.448)
+    _paste_metric(img, scud_shield, rsx, rsy, 0.112, 0.140, PPM_END_X, PPM_END_Y, rot_deg=0.0)
 
     return img.resize((BODY_OUT_SIZE, BODY_OUT_SIZE), Image.LANCZOS)
 

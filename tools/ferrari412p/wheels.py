@@ -53,8 +53,8 @@ except ImportError:
 #                   + Cast-Alloy Girling Caliper (u>0.54, v in [0.50..0.68])
 #                   + Turned Cast-Iron Ventilated Brake Rotor (v in [0.72..1.00])
 WHEEL_MARGIN = 0.025
-RIM_R = 0.186          # 15" Campagnolo rim bead seat radius (14.65" seat, outer rolled lip = 0.192 m)
-R_ROTOR = 0.152        # 304 mm (12") ventilated cast-iron Girling brake rotor radius
+RIM_R = 0.188          # 15" Campagnolo rim bead seat radius (authentic 15" deep-dish filling V4 tires!)
+R_ROTOR = 0.154        # 308 mm (12") ventilated cast-iron Girling brake rotor radius
 N_WHEEL_SEG = 48       # Smooth 48-segment circumferential lathe for tires & rims
 
 
@@ -262,22 +262,22 @@ def _paint_wheel_atlas(variant):
     gfx = Image.new("RGBA", (Q, Q), (0, 0, 0, 0))
     gdr = ImageDraw.Draw(gfx)
 
-    # Electric/sky-blue sidewall pinstripe ring on weissblau (#25) & rotblau (#26)
+    # Electric/sky-blue sidewall pinstripe ring on weissblau (#25) & rotblau (#26) — subtler vintage realism!
     if variant in ("wheel_weissblau", "wheel_rotblau"):
-        r_stripe_px = 0.438 * inner_span  # Cleanly positioned near outer sidewall shoulder (Photos 5, 7, 11!)
+        r_stripe_px = 0.438 * inner_span
         if variant == "wheel_weissblau":
-            stripe_col = (74, 174, 232, 248)     # Crisp saturated NART sky-blue pinstripe (Photos 5 & 7!)
-            stripe_w = 11
+            stripe_col = (72, 158, 212, 220)     # Authentic satin vintage NART sky-blue pinstripe
+            stripe_w = 8
         else:
-            stripe_col = (44, 166, 234, 246)     # Vivid electric sky-blue pinstripe (Photo 11!)
-            stripe_w = 10
+            stripe_col = (44, 152, 218, 218)     # Authentic vintage electric sky-blue pinstripe
+            stripe_w = 8
         # Subtle dark molded groove framing the inlaid blue rubber stripe
-        for off_r in (-stripe_w * 0.62, stripe_w * 0.62):
+        for off_r in (-stripe_w * 0.65, stripe_w * 0.65):
             rr_g = r_stripe_px + off_r
             gdr.ellipse(
                 [cx_q - rr_g, cy_q - rr_g, cx_q + rr_g, cy_q + rr_g],
-                outline=(5, 6, 8, 190),
-                width=3,
+                outline=(5, 6, 8, 175),
+                width=2,
             )
         gdr.ellipse(
             [cx_q - r_stripe_px, cy_q - r_stripe_px, cx_q + r_stripe_px, cy_q + r_stripe_px],
@@ -285,25 +285,24 @@ def _paint_wheel_atlas(variant):
             width=stripe_w,
         )
 
-    # Curved vintage "GOOD RACE" sidewall typography (100% DE-BRANDED — NEVER GOODYEAR/FIRESTONE!)
-    r_text_px = 0.350 * inner_span  # Balanced dead-center between sky-blue rim lip & pinstripe!
-    font_brand = _load_font(60, bold=True, condensed=False)
-    font_chalk = _load_font(46, bold=False, condensed=True)
+    # Curved vintage "GOOD RACE" sidewall typography (subtler warm-cream vintage rubber stencil — GT7 look!)
+    r_text_px = 0.354 * inner_span
+    font_brand = _load_font(52, bold=True, condensed=False)
+    font_chalk = _load_font(40, bold=False, condensed=True)
 
     if variant == "wheel_weissblau":
-        # Crisp bright vintage racing white "GOOD * RACE" + axle-neutral 1967 Le Mans mark "412P · 15" opposite!
+        # Authentic vintage warm-cream racing stencil "GOOD * RACE" + "412P · 15"
         _draw_curved_text(
             gfx, cx_q, cy_q, r_text_px,
             "GOOD*RACE",
             center_deg=18.0,
             font=font_brand,
-            fill_rgba=(244, 246, 250, 246),
-            tracking_px=13.0,
+            fill_rgba=(224, 222, 214, 224),
+            tracking_px=12.0,
             italic_shear=0.18,
-            divider_size=23.0,
+            divider_size=20.0,
             stroke_px=1,
         )
-        # Axle-neutral 1967 Le Mans vintage chalk/stencil sidewall marking ("412P · 15") — accurate on both front & rear!
         _draw_curved_text(
             gfx, cx_q, cy_q, r_text_px * 1.01,
             "412P \u00b7 15",

@@ -1,370 +1,370 @@
 {
-  "name": "Ferrari 412P",
-  "kennung": "ferrari412p",
-  "quelle": "Eigenbau in Blender 5.3 (tools/blender_ferrari412p.py) nach 1967er Ferrari-412P-Referenzfotos",
-  "lizenz": "AGPL-3.0 (eigenes OmegaSim-Modell, siehe LIZENZ.txt)",
-  "koordinaten": "m; +x links, +y oben, +z vorn",
-  "ecken": 134276,
-  "indizes": 516498,
-  "indexAb": 4296832,
-  "schritt": 32,
-  "schatten": "shadow.png",
-  "lichter": {
-    "front": [
-      [
-        0.656,
-        0.492,
-        1.734,
-        0.08
-      ],
-      [
-        -0.656,
-        0.492,
-        1.734,
-        0.08
-      ],
-      [
-        0.609,
-        0.315,
-        1.939,
-        0.068
-      ],
-      [
-        -0.609,
-        0.315,
-        1.939,
-        0.068
-      ]
-    ],
-    "rueck": [
-      [
-        0.652,
-        0.45,
-        -2.057,
-        0.09
-      ],
-      [
-        -0.652,
-        0.45,
-        -2.057,
-        0.09
-      ]
-    ],
-    "brems": [
-      [
-        0.652,
-        0.45,
-        -2.057,
-        0.12
-      ],
-      [
-        -0.652,
-        0.45,
-        -2.057,
-        0.12
-      ]
-    ]
-  },
-  "haube": {
-    "vor": 1.15,
-    "hoch": 0.82
-  },
-  "physik": {
-    "masse": 850.0,
-    "schwerpunktHoehe": 0.24,
-    "radstand": 2.4,
-    "a": 1.28,
-    "b": 1.12,
-    "vorderachse": 1.18,
-    "hinterachse": -1.22,
-    "laenge": 4.185,
-    "breite": 1.812,
-    "hoehe": 1.055,
-    "massenVerteilung": 0.67,
-    "lenkGrad": 39.0,
-    "bremsVorn": 0.56,
-    "cx": 0.41,
-    "stirnflaeche": 1.4,
-    "auftriebVorn": 0.22,
-    "auftriebHinten": 0.36,
-    "fluegelVorn": 0.12,
-    "fluegelHinten": 0.26,
-    "leerlauf": 1400.0,
-    "begrenzer": 8200.0,
-    "reifen": {
-      "vorn": {
-        "radius": 0.288,
-        "breite": 0.252,
-        "spur": 1.484,
-        "bodenfreiheit": 0.045,
-        "mu": 1.24
-      },
-      "hinten": {
-        "radius": 0.32,
-        "breite": 0.344,
-        "spur": 1.468,
-        "bodenfreiheit": 0.045,
-        "mu": 1.24
-      }
-    },
-    "gefedert": 775.0,
-    "feder": {
-      "vorn": {
-        "k": 198000.0,
-        "druck": 13200.0,
-        "zug": 19800.0,
-        "weg": 0.06,
-        "stab": 79000.0
-      },
-      "hinten": {
-        "k": 216000.0,
-        "druck": 14200.0,
-        "zug": 21200.0,
-        "weg": 0.06,
-        "stab": 65000.0
-      }
-    }
-  },
-  "teile": [
-    {
-      "name": "Karosserie",
-      "rolle": "karosserie",
-      "gruppe": "auto",
-      "tex": "ferrari412p_body_weissblau.webp",
-      "ecke0": 0,
-      "ecken": 28880,
-      "index0": 0,
-      "indizes": 123726
-    },
-    {
-      "name": "Body_Liners",
-      "rolle": "anbau",
-      "gruppe": "auto",
-      "tex": "ferrari412p_details.webp",
-      "ecke0": 28880,
-      "ecken": 6833,
-      "index0": 123726,
-      "indizes": 21786
-    },
-    {
-      "name": "Body_Trim_Chrome",
-      "rolle": "anbau",
-      "gruppe": "auto",
-      "tex": "ferrari412p_details.webp",
-      "ecke0": 35713,
-      "ecken": 3784,
-      "index0": 145512,
-      "indizes": 11460
-    },
-    {
-      "name": "Verglasung",
-      "rolle": "glas",
-      "gruppe": "auto",
-      "tex": "ferrari412p_glass.webp",
-      "ecke0": 39497,
-      "ecken": 1528,
-      "index0": 156972,
-      "indizes": 8220
-    },
-    {
-      "name": "HEADLIGHT_Glas",
-      "rolle": "scheinwerferglas",
-      "gruppe": "auto",
-      "tex": "ferrari412p_glass.webp",
-      "ecke0": 41025,
-      "ecken": 696,
-      "index0": 165192,
-      "indizes": 3732
-    },
-    {
-      "name": "INT_Shell",
-      "rolle": "anbau",
-      "gruppe": "auto",
-      "tex": "ferrari412p_details.webp",
-      "ecke0": 41721,
-      "ecken": 4632,
-      "index0": 168924,
-      "indizes": 12282
-    },
-    {
-      "name": "Details_Technik",
-      "rolle": "anbau",
-      "gruppe": "auto",
-      "tex": "ferrari412p_details.webp",
-      "ecke0": 46353,
-      "ecken": 25962,
-      "index0": 181206,
-      "indizes": 106428
-    },
-    {
-      "name": "CHROME_Teile",
-      "rolle": "anbau",
-      "gruppe": "auto",
-      "tex": "ferrari412p_details.webp",
-      "ecke0": 72315,
-      "ecken": 43597,
-      "index0": 287634,
-      "indizes": 154428
-    },
-    {
-      "name": "Scheinwerfer",
-      "rolle": "scheinwerfer",
-      "gruppe": "auto",
-      "tex": "ferrari412p_details.webp",
-      "ecke0": 115912,
-      "ecken": 768,
-      "index0": 442062,
-      "indizes": 3792
-    },
-    {
-      "name": "Ruecklichter",
-      "rolle": "ruecklicht",
-      "gruppe": "auto",
-      "tex": "ferrari412p_details.webp",
-      "ecke0": 116680,
-      "ecken": 1024,
-      "index0": 445854,
-      "indizes": 4176
-    },
-    {
-      "name": "Reifen_VL",
-      "rolle": "rad",
-      "gruppe": "rad",
-      "tex": "ferrari412p_wheel_weissblau.webp",
-      "ecke0": 117704,
-      "ecken": 1436,
-      "index0": 450030,
-      "indizes": 7488,
-      "achse": "vorn"
-    },
-    {
-      "name": "Felge_VL",
-      "rolle": "rad",
-      "gruppe": "rad",
-      "tex": "ferrari412p_wheel_weissblau.webp",
-      "ecke0": 119140,
-      "ecken": 6102,
-      "index0": 457518,
-      "indizes": 23538,
-      "achse": "vorn"
-    },
-    {
-      "name": "Reifen_HL",
-      "rolle": "rad",
-      "gruppe": "rad",
-      "tex": "ferrari412p_wheel_weissblau.webp",
-      "ecke0": 125242,
-      "ecken": 1436,
-      "index0": 481056,
-      "indizes": 7488,
-      "achse": "hinten"
-    },
-    {
-      "name": "Felge_HL",
-      "rolle": "rad",
-      "gruppe": "rad",
-      "tex": "ferrari412p_wheel_weissblau.webp",
-      "ecke0": 126678,
-      "ecken": 6102,
-      "index0": 488544,
-      "indizes": 23538,
-      "achse": "hinten"
-    },
-    {
-      "name": "Bremssaettel",
-      "rolle": "anbau",
-      "gruppe": "auto",
-      "tex": "ferrari412p_wheel_weissblau.webp",
-      "ecke0": 132780,
-      "ecken": 1496,
-      "index0": 512082,
-      "indizes": 4416
-    }
+ "name": "Ferrari 412P",
+ "kennung": "ferrari412p",
+ "quelle": "Eigenbau in Blender 5.3 (tools/blender_ferrari412p.py) nach 1967er Ferrari-412P-Referenzfotos",
+ "lizenz": "AGPL-3.0 (eigenes OmegaSim-Modell, siehe LIZENZ.txt)",
+ "koordinaten": "m; +x links, +y oben, +z vorn",
+ "ecken": 134473,
+ "indizes": 516672,
+ "indexAb": 4303136,
+ "schritt": 32,
+ "schatten": "shadow.png",
+ "lichter": {
+  "front": [
+   [
+    0.662,
+    0.42,
+    1.741,
+    0.084
+   ],
+   [
+    -0.662,
+    0.42,
+    1.741,
+    0.084
+   ],
+   [
+    0.614,
+    0.282,
+    1.934,
+    0.065
+   ],
+   [
+    -0.614,
+    0.282,
+    1.934,
+    0.065
+   ]
   ],
-  "perf": "auto_perf",
-  "livree": {
-    "paint": "ferrari412p_body_weissblau.webp",
-    "list": [
-      {
-        "id": "weissblau",
-        "name": "Weiß / Blau #25",
-        "tex": "ferrari412p_body_weissblau.webp",
-        "vorschau": "vorschau.webp"
-      },
-      {
-        "id": "rotblau",
-        "name": "Rot / Blau #26",
-        "tex": "ferrari412p_body_rotblau.webp",
-        "vorschau": "vorschau_rotblau.webp",
-        "radTex": {
-          "ferrari412p_wheel_weissblau.webp": "ferrari412p_wheel_rotblau.webp"
-        }
-      },
-      {
-        "id": "rot",
-        "name": "Rosso Corsa",
-        "tex": "ferrari412p_body_rot.webp",
-        "vorschau": "vorschau_rot.webp",
-        "radTex": {
-          "ferrari412p_wheel_weissblau.webp": "ferrari412p_wheel_rot.webp"
-        }
-      }
-    ]
-  },
-  "steckbrief": {
-    "charakter": {
-      "de": "Legendärer 1967er Langstrecken-Prototyp mit skulpturaler Pininfarina-Karosserie, tief geschnittener Front, gläserner Heckhaube über 12 offenen V12-Ansaugtrichtern, Entenbürzel-Heck mit vier weißen Keramik-Endrohren und 5-Speichen-Campagnolo-Magnesiumfelgen.",
-      "en": "Iconic 1967 endurance sports prototype with voluptuous Pininfarina coachwork, sculpted pontoon fenders, clear Plexiglas canopy over 12 brass V12 velocity stacks, ducktail Kamm rear with quad white-ceramic exhausts, and 5-spoke Campagnolo magnesium wheels.",
-      "es": "Legendario prototipo de resistencia de 1967 con carrocería escultórica Pininfarina, aletas delanteras redondeadas, cubierta transparente sobre 12 trompetas V12 de latón, cola ducktail con cuatro escapes cerámicos blancos y llantas Campagnolo de magnesio de 5 radios."
-    },
-    "motor": {
-      "de": "4,0 l Colombo V12 Sauger (ca. 420 PS)",
-      "en": "4.0 L Colombo V12 NA (~420 hp)",
-      "es": "4,0 L Colombo V12 atmosférico (~420 CV)"
-    }
-  },
-  "vr_eye": [
-    0.268,
-    0.75,
-    -0.175
+  "rueck": [
+   [
+    0.652,
+    0.41,
+    -2.057,
+    0.09
+   ],
+   [
+    -0.652,
+    0.41,
+    -2.057,
+    0.09
+   ]
   ],
-  "spiegel3d": {
-    "L": {
-      "pos": [
-        0.708,
-        0.768,
-        0.84
-      ],
-      "yaw": 14.0
-    },
-    "R": {
-      "pos": [
-        -0.708,
-        0.768,
-        0.84
-      ],
-      "yaw": -14.0
-    },
-    "M": {
-      "pos": [
-        0.0,
-        0.968,
-        -2.06
-      ],
-      "yaw": 0.0
-    }
-  },
-  "cockpitFov": 66,
-  "cockpitAusblenden": [
-    "INT_Shell"
+  "brems": [
+   [
+    0.652,
+    0.41,
+    -2.057,
+    0.12
+   ],
+   [
+    -0.652,
+    0.41,
+    -2.057,
+    0.12
+   ]
+  ]
+ },
+ "haube": {
+  "vor": 1.15,
+  "hoch": 0.74
+ },
+ "glas": {
+  "alpha": 0.22,
+  "tint": [
+   0.72,
+   0.82,
+   0.88
   ],
-  "glas": {
-    "alpha": 0.22,
-    "tint": [
-      0.72,
-      0.82,
-      0.88
-    ],
-    "glanz": 0.95
+  "glanz": 0.95
+ },
+ "physik": {
+  "masse": 850.0,
+  "schwerpunktHoehe": 0.24,
+  "radstand": 2.4,
+  "a": 1.28,
+  "b": 1.12,
+  "vorderachse": 1.18,
+  "hinterachse": -1.22,
+  "laenge": 4.185,
+  "breite": 1.81,
+  "hoehe": 0.985,
+  "massenVerteilung": 0.67,
+  "lenkGrad": 39.0,
+  "bremsVorn": 0.56,
+  "cx": 0.41,
+  "stirnflaeche": 1.4,
+  "auftriebVorn": 0.22,
+  "auftriebHinten": 0.36,
+  "fluegelVorn": 0.12,
+  "fluegelHinten": 0.26,
+  "leerlauf": 1400.0,
+  "begrenzer": 8200.0,
+  "reifen": {
+   "vorn": {
+    "radius": 0.3,
+    "breite": 0.254,
+    "spur": 1.484,
+    "bodenfreiheit": 0.045,
+    "mu": 1.24
+   },
+   "hinten": {
+    "radius": 0.321,
+    "breite": 0.344,
+    "spur": 1.468,
+    "bodenfreiheit": 0.045,
+    "mu": 1.24
+   }
+  },
+  "gefedert": 775.0,
+  "feder": {
+   "vorn": {
+    "k": 198000.0,
+    "druck": 13200.0,
+    "zug": 19800.0,
+    "weg": 0.06,
+    "stab": 79000.0
+   },
+   "hinten": {
+    "k": 216000.0,
+    "druck": 14200.0,
+    "zug": 21200.0,
+    "weg": 0.06,
+    "stab": 65000.0
+   }
   }
+ },
+ "teile": [
+  {
+   "name": "Karosserie",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ferrari412p_body_weissblau.webp",
+   "ecke0": 0,
+   "ecken": 28687,
+   "index0": 0,
+   "indizes": 121686
+  },
+  {
+   "name": "Body_Liners",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "ferrari412p_details.webp",
+   "ecke0": 28687,
+   "ecken": 7145,
+   "index0": 121686,
+   "indizes": 23304
+  },
+  {
+   "name": "Body_Trim_Chrome",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "ferrari412p_details.webp",
+   "ecke0": 35832,
+   "ecken": 3786,
+   "index0": 144990,
+   "indizes": 11460
+  },
+  {
+   "name": "Verglasung",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "ferrari412p_glass.webp",
+   "ecke0": 39618,
+   "ecken": 1528,
+   "index0": 156450,
+   "indizes": 8220
+  },
+  {
+   "name": "HEADLIGHT_Glas",
+   "rolle": "scheinwerferglas",
+   "gruppe": "auto",
+   "tex": "ferrari412p_glass.webp",
+   "ecke0": 41146,
+   "ecken": 692,
+   "index0": 164670,
+   "indizes": 3732
+  },
+  {
+   "name": "INT_Shell",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "ferrari412p_details.webp",
+   "ecke0": 41838,
+   "ecken": 4638,
+   "index0": 168402,
+   "indizes": 12330
+  },
+  {
+   "name": "Details_Technik",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "ferrari412p_details.webp",
+   "ecke0": 46476,
+   "ecken": 25954,
+   "index0": 180732,
+   "indizes": 106428
+  },
+  {
+   "name": "CHROME_Teile",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "ferrari412p_details.webp",
+   "ecke0": 72430,
+   "ecken": 43679,
+   "index0": 287160,
+   "indizes": 155076
+  },
+  {
+   "name": "Scheinwerfer",
+   "rolle": "scheinwerfer",
+   "gruppe": "auto",
+   "tex": "ferrari412p_details.webp",
+   "ecke0": 116109,
+   "ecken": 768,
+   "index0": 442236,
+   "indizes": 3792
+  },
+  {
+   "name": "Ruecklichter",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "ferrari412p_details.webp",
+   "ecke0": 116877,
+   "ecken": 1024,
+   "index0": 446028,
+   "indizes": 4176
+  },
+  {
+   "name": "Reifen_VL",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "ferrari412p_wheel_weissblau.webp",
+   "ecke0": 117901,
+   "ecken": 1436,
+   "index0": 450204,
+   "indizes": 7488,
+   "achse": "vorn"
+  },
+  {
+   "name": "Felge_VL",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "ferrari412p_wheel_weissblau.webp",
+   "ecke0": 119337,
+   "ecken": 6102,
+   "index0": 457692,
+   "indizes": 23538,
+   "achse": "vorn"
+  },
+  {
+   "name": "Reifen_HL",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "ferrari412p_wheel_weissblau.webp",
+   "ecke0": 125439,
+   "ecken": 1436,
+   "index0": 481230,
+   "indizes": 7488,
+   "achse": "hinten"
+  },
+  {
+   "name": "Felge_HL",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "ferrari412p_wheel_weissblau.webp",
+   "ecke0": 126875,
+   "ecken": 6102,
+   "index0": 488718,
+   "indizes": 23538,
+   "achse": "hinten"
+  },
+  {
+   "name": "Bremssaettel",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "ferrari412p_wheel_weissblau.webp",
+   "ecke0": 132977,
+   "ecken": 1496,
+   "index0": 512256,
+   "indizes": 4416
+  }
+ ],
+ "perf": "auto_perf",
+ "livree": {
+  "paint": "ferrari412p_body_weissblau.webp",
+  "list": [
+   {
+    "id": "weissblau",
+    "name": "Weiß / Blau #25",
+    "tex": "ferrari412p_body_weissblau.webp",
+    "vorschau": "vorschau.webp"
+   },
+   {
+    "id": "rotblau",
+    "name": "Rot / Blau #26",
+    "tex": "ferrari412p_body_rotblau.webp",
+    "vorschau": "vorschau_rotblau.webp",
+    "radTex": {
+     "ferrari412p_wheel_weissblau.webp": "ferrari412p_wheel_rotblau.webp"
+    }
+   },
+   {
+    "id": "rot",
+    "name": "Rosso Corsa",
+    "tex": "ferrari412p_body_rot.webp",
+    "vorschau": "vorschau_rot.webp",
+    "radTex": {
+     "ferrari412p_wheel_weissblau.webp": "ferrari412p_wheel_rot.webp"
+    }
+   }
+  ]
+ },
+ "steckbrief": {
+  "charakter": {
+   "de": "Legendärer 1967er Langstrecken-Prototyp mit skulpturaler Pininfarina-Karosserie, tief geschnittener Front, gläserner Heckhaube über 12 offenen V12-Ansaugtrichtern, Entenbürzel-Heck mit vier weißen Keramik-Endrohren und 5-Speichen-Campagnolo-Magnesiumfelgen.",
+   "en": "Iconic 1967 endurance sports prototype with voluptuous Pininfarina coachwork, sculpted pontoon fenders, clear Plexiglas canopy over 12 brass V12 velocity stacks, ducktail Kamm rear with quad white-ceramic exhausts, and 5-spoke Campagnolo magnesium wheels.",
+   "es": "Legendario prototipo de resistencia de 1967 con carrocería escultórica Pininfarina, aletas delanteras redondeadas, cubierta transparente sobre 12 trompetas V12 de latón, cola ducktail con cuatro escapes cerámicos blancos y llantas Campagnolo de magnesio de 5 radios."
+  },
+  "motor": {
+   "de": "4,0 l Colombo V12 Sauger (ca. 420 PS)",
+   "en": "4.0 L Colombo V12 NA (~420 hp)",
+   "es": "4,0 L Colombo V12 atmosférico (~420 CV)"
+  }
+ },
+ "vr_eye": [
+  0.268,
+  0.7,
+  -0.175
+ ],
+ "spiegel3d": {
+  "L": {
+   "pos": [
+    0.708,
+    0.695,
+    0.84
+   ],
+   "yaw": 14.0
+  },
+  "R": {
+   "pos": [
+    -0.708,
+    0.695,
+    0.84
+   ],
+   "yaw": -14.0
+  },
+  "M": {
+   "pos": [
+    0.0,
+    0.905,
+    -2.06
+   ],
+   "yaw": 0.0
+  }
+ },
+ "cockpitFov": 66,
+ "cockpitAusblenden": [
+  "INT_Shell"
+ ]
 }

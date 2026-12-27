@@ -55048,3 +55048,50 @@
       VF.frei = merk.frei; physEngine.state.speedKmh = merk.spd; VF.kerbJetzt = merk.kerb;
     }
   });
+
+  // v2.0.57: Nissan Skyline GT-R R34 (Pooya_dh, CC BY 4.0) + AAA RHD VR-Cockpit + RB26DETT-Biturbo-Sound
+  stAdd('v2.0.57: Nissan Skyline GT-R R34 (k16 Perf, AAA RHD VR-Cockpit, 4-Ring-Ruecklicht, LibreCorsa & RB26DETT-Sound)', async () => {
+    const f = [], mass = [];
+    const id = 'gtr_r34', mot = 'rb26dett';
+    if (!VF_MODELL_PFADE[id]) f.push('fehlt in VF_MODELL_PFADE');
+    if (!vfAutoListe().some((x) => x.v === id)) f.push('fehlt in vfAutoListe');
+    if (vfAutoKlasse(id) !== 'supercar') f.push('Klasse=' + vfAutoKlasse(id));
+    if (VF_MOTOR_FEST[id] !== mot) f.push('VF_MOTOR_FEST=' + VF_MOTOR_FEST[id]);
+    if (MOTOR_SYNTH_AUTO[id] !== mot) f.push('MOTOR_SYNTH_AUTO=' + MOTOR_SYNTH_AUTO[id]);
+    if (typeof MOTOR_SYNTH === 'undefined' || !MOTOR_SYNTH[mot]) f.push('MOTOR_SYNTH.rb26dett fehlt');
+    else {
+      const e = motorBlattFehler(MOTOR_SYNTH[mot]);
+      if (e.length) f.push('rb26dett Datenblatt: ' + e[0]);
+      const P = motorSynthSatz(mot);
+      if (!P || !P.turbo || P.max !== 8500) f.push('rb26dett Satz ungueltig');
+      if (!motorPegelkarte(mot, 48000)) f.push('rb26dett Pegelkarte fehlt');
+    }
+    if (typeof VF_LP_AUTOS === 'undefined' || !VF_LP_AUTOS[id]) f.push('fehlt in VF_LP_AUTOS');
+    try {
+      const aj = await fetch('img/autos/' + id + '/auto.json', { cache: 'no-store' }).then((r) => r.ok ? r.json() : null);
+      const pj = await fetch('img/autos/' + id + '/auto_perf.json', { cache: 'no-store' }).then((r) => r.ok ? r.json() : null);
+      const cj = await fetch('img/autos/' + id + '/cockpit.json', { cache: 'no-store' }).then((r) => r.ok ? r.json() : null);
+      const pv = await fetch('img/autos/' + id + '/vorschau.webp', { cache: 'no-store' }).then((r) => r.ok ? r.blob() : null);
+      if (!aj || !aj.teile || !aj.teile.length) f.push('auto.json ungueltig');
+      else {
+        if (!aj.lichter || !Array.isArray(aj.lichter.rueck) || aj.lichter.rueck.length !== 4) f.push('4 runde R34-Ruecklichter fehlen');
+        if (!aj.lichter || !Array.isArray(aj.lichter.front) || aj.lichter.front.length < 2) f.push('Frontlichter fehlen');
+      }
+      if (!pj || pj.format !== 'k16') f.push('auto_perf.json nicht k16');
+      if (!cj || cj.format !== 'k16' || !cj.vr_eye || !(cj.vr_eye[0] < -0.2) || !cj.lenkrad || !cj.spiegel || !cj.spiegel.L || !cj.spiegel.R || !cj.spiegel.M) {
+        f.push('cockpit.json unvollstaendig oder nicht RHD');
+      } else {
+        const tris = Math.round((cj.indizes || 0) / 3);
+        const hatDash = (cj.teile || []).some((t) => t.name === 'INT_LiveDash' && t.rolle === 'cockpit_emissive');
+        const hatShift = (cj.teile || []).some((t) => t.rolle === 'cockpit_shift');
+        const hatRad = (cj.teile || []).some((t) => t.gruppe === 'lenkrad');
+        if (tris < 18000) f.push('cockpit zu grob: ' + tris + ' tris');
+        if (!hatDash) f.push('INT_LiveDash fehlt');
+        if (!hatShift) f.push('cockpit_shift fehlt');
+        if (!hatRad) f.push('lenkrad fehlt');
+        mass.push('RHD ck=' + tris + 't, prev=' + (pv ? Math.round(pv.size / 1024) : 0) + 'KB, RB26DETT 8500/min Turbo');
+      }
+      if (!pv || pv.size < 4000 || pv.size > 40960) f.push('vorschau.webp Groesse ' + (pv ? pv.size : 0));
+    } catch (e) { f.push(String(e && e.message || e)); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join(', ') };
+  });

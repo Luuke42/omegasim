@@ -1,0 +1,7 @@
+Nissan Skyline GT-R R34 (gtr_r34)
+Original-3D-Modell: "Nissan GTR R34 Skyline | GT-R Skyline"
+Autor: Pooya_dh (https://sketchfab.com/Pooya_dh)
+Quelle: https://sketchfab.com/3d-models/nissan-gtr-r34-skyline-gt-r-skyline-5eed440cfd094c5a8fdc9929eb43ab02
+Lizenz: CC Attribution 4.0 International (CC BY 4.0) — https://creativecommons.org/licenses/by/4.0/
+Anpassungen fuer OmegaSim: Bayside-Blue-Lackierung, markenfreie Embleme (R·34 / Ω), Ladeluftkuehler,
+Hinterachs-Symmetrie, AAA-Rechtslenker-VR-Cockpit (Blender 5.3) & k16-Performance-LOD.

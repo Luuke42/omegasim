@@ -154,6 +154,14 @@
     },
     amggt3evo:     { art: 'front', l: 2.687, vorn: 0.495, kW: 408 },
     corvettec8r:   { art: 'mitte', l: 2.618, vorn: 0.435, kW: 412 },
+    // v2.0.57: Nissan Skyline GT-R R34 V-Spec II (RB26DETT 2,6 l R6 Biturbo, ATTESA-E-TS-Allradbalance, 6-Gang Getrag)
+    gtr_r34: {
+      art: 'supercar', m: 1540, iz: 2420, ix: 540, iy: 2360, l: 2.676, vorn: 0.535, h: 0.44, spurV: 1.546, spurH: 1.544, rV: 0.351, rH: 0.351,
+      fzV: 4250, fzH: 3750, ca: 0.92, caH0: 0.038, cwA: 0.72, kW: 335, motor: 'turbo', tauAuf: 0.082,
+      gaenge: [74, 114, 158, 206, 252, 294], kV: 148e3, kH: 156e3, dV: 7800, dH: 8300, sV: 52e3, sH: 36e3,
+      muV: 1.66, muH: 1.92, muLV: 1.58, muLH: 1.62, sperrZug: 0.54, sperrSchub: 0.28, vorspann: 95,
+      bremsG: 1.98, bremsV: 0.645, lenk: 22, lenkTempo: 1.06, gQuer: 1.54, gQuerV: 8.0e-5,
+    },
     // v2.0.36: Eigene authentische LibreCorsa-Profile fuer die 11 bisher auf GT3-Grundauto laufenden Rundstrecken-Autos + 2 Rallye-Rundstrecken-Autos
     spirit300: {
       art: 'supercar', m: 1440, iz: 2380, ix: 540, iy: 2280, l: 2.735, vorn: 0.515, h: 0.46, spurV: 1.56, spurH: 1.60, rV: 0.318, rH: 0.327,

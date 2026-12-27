@@ -4110,7 +4110,9 @@
     porsche917k: 'img/autos/porsche917k/', ferrari512bb: 'img/autos/ferrari512bb/',
     ferrarisf26: 'img/autos/ferrarisf26/', lolat70: 'img/autos/lolat70/',
     bmwm4gt3: 'img/autos/bmwm4gt3/', ferrari296gt3: 'img/autos/ferrari296gt3/', corvettec6r: 'img/autos/corvettec6r/',
-    ferrari499p: 'img/autos/ferrari499p/', amggt3evo: 'img/autos/amggt3evo/', corvettec8r: 'img/autos/corvettec8r/' };
+    ferrari499p: 'img/autos/ferrari499p/', amggt3evo: 'img/autos/amggt3evo/', corvettec8r: 'img/autos/corvettec8r/',
+    // v2.0.57: "Nissan GTR R34 Skyline | GT-R Skyline" von Pooya_dh (Sketchfab, CC BY 4.0), siehe img/autos/gtr_r34/LIZENZ.txt.
+    gtr_r34: 'img/autos/gtr_r34/' };
   // v1.6.27 (Issue #15): der RC Stunt Copter in der Garage. Er ist KEIN Auto: er hat kein
   // auto.json/auto.bin (VF_MODELL_PFADE), sondern wird als eigener Hubschrauber gebaut und
   // mit zwei Sticks geflogen. Ueberall, wo ein Auto-Modell oder ein Fahrprofil gebraucht wird,
@@ -4631,6 +4633,7 @@
             { v: 'ferrari499p', name: t('Ferrari 499P LMH (vecarz, WIP)') },
             { v: 'amggt3evo', name: t('Mercedes-AMG GT3 Evo 2020 (vecarz, WIP)') },
             { v: 'corvettec8r', name: t('Chevrolet Corvette C8.R GT3 TF Sport (vecarz, WIP)') },
+            { v: 'gtr_r34', name: t('Nissan Skyline GT-R R34 (Pooya_dh, CC BY 4.0)') },
             { v: 'capri_gr5', name: 'Ford Capri Zakspeed Gr. 5 (Tiaan.Pretorius, WIP)' },
             // v1.7.115 BESTELLT: "Add the F1 car" - "NEW F1 CAR 2026 NEW CAR" von Abu Saif (Sketchfab, CC BY 4.0), mit
             // tools/f1_auto.py vereinfacht (1,6 Mio. -> 167 000 Dreiecke), eigene UVs und Lackierungen, siehe
@@ -4785,7 +4788,7 @@
     porsche917k: 'porsche917k', ferrari512bb: 'ferrari512bb',
     ferrarisf26: 'f1_2026', lolat70: 'lolat70',
     bmwm4gt3: 'm4gt3', ferrari296gt3: 'f296gt3', corvettec6r: 'c6r',
-    ferrari499p: 'f499p', amggt3evo: 'amggt3', corvettec8r: 'z06gt3r' };
+    ferrari499p: 'f499p', amggt3evo: 'amggt3', corvettec8r: 'z06gt3r', gtr_r34: 'rb26dett' };
   // v2.0.9: live gerechnet haben auch die Rallyeautos und einige andere ihren eigenen Motor (MOTOR_SYNTH_AUTO, 80f2). v2.0.12: ein
   // neues Auto braucht hier nichts mehr, sein Motor steht mit `autos: ['<id>']` im Motorenkatalog 80f2-motorenkatalog.js.
   function vfMotorVon(id) {
@@ -4829,7 +4832,7 @@
     },
     supercar: {
       id: 'supercar', name: 'Supercars & Sportwagen', rang: 3,
-      autos: ['kongei', 'lynx220', 'cavallo360', 'nsx', 'spirit300', 'vortexgt', 'morley900', 'spider'],
+      autos: ['gtr_r34', 'kongei', 'lynx220', 'cavallo360', 'nsx', 'spirit300', 'vortexgt', 'morley900', 'spider'],
     },
     classic_race: {
       id: 'classic_race', name: 'Historische Rennwagen', rang: 4,

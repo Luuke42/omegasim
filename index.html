@@ -6670,7 +6670,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">2.0.56</span></span>
+        <span class="foot-ver">v<span id="app-version">2.0.57</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -19407,6 +19407,7 @@
     "Ferrari 499P LMH (vecarz, WIP)": "Ferrari 499P LMH (vecarz, WIP)",
     "Mercedes-AMG GT3 Evo 2020 (vecarz, WIP)": "Mercedes-AMG GT3 Evo 2020 (vecarz, WIP)",
     "Chevrolet Corvette C8.R GT3 TF Sport (vecarz, WIP)": "Chevrolet Corvette C8.R GT3 TF Sport (vecarz, WIP)",
+    "Nissan Skyline GT-R R34 (Pooya_dh, CC BY 4.0)": "Nissan Skyline GT-R R34 (Pooya_dh, CC BY 4.0)",
     "RC Sport-Jet (EDF)": "RC Sport Jet (EDF)",
     "RC 3D-Kunstflugzeug": "RC 3D Aerobatic Plane",
     "Pacenotes": "Pacenotes",
@@ -24270,6 +24271,7 @@
     "Ferrari 499P LMH (vecarz, WIP)": "Ferrari 499P LMH (vecarz, WIP)",
     "Mercedes-AMG GT3 Evo 2020 (vecarz, WIP)": "Mercedes-AMG GT3 Evo 2020 (vecarz, WIP)",
     "Chevrolet Corvette C8.R GT3 TF Sport (vecarz, WIP)": "Chevrolet Corvette C8.R GT3 TF Sport (vecarz, WIP)",
+    "Nissan Skyline GT-R R34 (Pooya_dh, CC BY 4.0)": "Nissan Skyline GT-R R34 (Pooya_dh, CC BY 4.0)",
     "RC Sport-Jet (EDF)": "Jet deportivo RC (EDF)",
     "RC 3D-Kunstflugzeug": "Avión acrobático 3D RC",
     "Pacenotes": "Notas de ruta",
@@ -53390,7 +53392,9 @@
     porsche917k: 'img/autos/porsche917k/', ferrari512bb: 'img/autos/ferrari512bb/',
     ferrarisf26: 'img/autos/ferrarisf26/', lolat70: 'img/autos/lolat70/',
     bmwm4gt3: 'img/autos/bmwm4gt3/', ferrari296gt3: 'img/autos/ferrari296gt3/', corvettec6r: 'img/autos/corvettec6r/',
-    ferrari499p: 'img/autos/ferrari499p/', amggt3evo: 'img/autos/amggt3evo/', corvettec8r: 'img/autos/corvettec8r/' };
+    ferrari499p: 'img/autos/ferrari499p/', amggt3evo: 'img/autos/amggt3evo/', corvettec8r: 'img/autos/corvettec8r/',
+    // v2.0.57: "Nissan GTR R34 Skyline | GT-R Skyline" von Pooya_dh (Sketchfab, CC BY 4.0), siehe img/autos/gtr_r34/LIZENZ.txt.
+    gtr_r34: 'img/autos/gtr_r34/' };
   // v1.6.27 (Issue #15): der RC Stunt Copter in der Garage. Er ist KEIN Auto: er hat kein
   // auto.json/auto.bin (VF_MODELL_PFADE), sondern wird als eigener Hubschrauber gebaut und
   // mit zwei Sticks geflogen. Ueberall, wo ein Auto-Modell oder ein Fahrprofil gebraucht wird,
@@ -53911,6 +53915,7 @@
             { v: 'ferrari499p', name: t('Ferrari 499P LMH (vecarz, WIP)') },
             { v: 'amggt3evo', name: t('Mercedes-AMG GT3 Evo 2020 (vecarz, WIP)') },
             { v: 'corvettec8r', name: t('Chevrolet Corvette C8.R GT3 TF Sport (vecarz, WIP)') },
+            { v: 'gtr_r34', name: t('Nissan Skyline GT-R R34 (Pooya_dh, CC BY 4.0)') },
             { v: 'capri_gr5', name: 'Ford Capri Zakspeed Gr. 5 (Tiaan.Pretorius, WIP)' },
             // v1.7.115 BESTELLT: "Add the F1 car" - "NEW F1 CAR 2026 NEW CAR" von Abu Saif (Sketchfab, CC BY 4.0), mit
             // tools/f1_auto.py vereinfacht (1,6 Mio. -> 167 000 Dreiecke), eigene UVs und Lackierungen, siehe
@@ -54065,7 +54070,7 @@
     porsche917k: 'porsche917k', ferrari512bb: 'ferrari512bb',
     ferrarisf26: 'f1_2026', lolat70: 'lolat70',
     bmwm4gt3: 'm4gt3', ferrari296gt3: 'f296gt3', corvettec6r: 'c6r',
-    ferrari499p: 'f499p', amggt3evo: 'amggt3', corvettec8r: 'z06gt3r' };
+    ferrari499p: 'f499p', amggt3evo: 'amggt3', corvettec8r: 'z06gt3r', gtr_r34: 'rb26dett' };
   // v2.0.9: live gerechnet haben auch die Rallyeautos und einige andere ihren eigenen Motor (MOTOR_SYNTH_AUTO, 80f2). v2.0.12: ein
   // neues Auto braucht hier nichts mehr, sein Motor steht mit `autos: ['<id>']` im Motorenkatalog 80f2-motorenkatalog.js.
   function vfMotorVon(id) {
@@ -54109,7 +54114,7 @@
     },
     supercar: {
       id: 'supercar', name: 'Supercars & Sportwagen', rang: 3,
-      autos: ['kongei', 'lynx220', 'cavallo360', 'nsx', 'spirit300', 'vortexgt', 'morley900', 'spider'],
+      autos: ['gtr_r34', 'kongei', 'lynx220', 'cavallo360', 'nsx', 'spirit300', 'vortexgt', 'morley900', 'spider'],
     },
     classic_race: {
       id: 'classic_race', name: 'Historische Rennwagen', rang: 4,
@@ -73486,6 +73491,14 @@
     },
     amggt3evo:     { art: 'front', l: 2.687, vorn: 0.495, kW: 408 },
     corvettec8r:   { art: 'mitte', l: 2.618, vorn: 0.435, kW: 412 },
+    // v2.0.57: Nissan Skyline GT-R R34 V-Spec II (RB26DETT 2,6 l R6 Biturbo, ATTESA-E-TS-Allradbalance, 6-Gang Getrag)
+    gtr_r34: {
+      art: 'supercar', m: 1540, iz: 2420, ix: 540, iy: 2360, l: 2.676, vorn: 0.535, h: 0.44, spurV: 1.546, spurH: 1.544, rV: 0.351, rH: 0.351,
+      fzV: 4250, fzH: 3750, ca: 0.92, caH0: 0.038, cwA: 0.72, kW: 335, motor: 'turbo', tauAuf: 0.082,
+      gaenge: [74, 114, 158, 206, 252, 294], kV: 148e3, kH: 156e3, dV: 7800, dH: 8300, sV: 52e3, sH: 36e3,
+      muV: 1.66, muH: 1.92, muLV: 1.58, muLH: 1.62, sperrZug: 0.54, sperrSchub: 0.28, vorspann: 95,
+      bremsG: 1.98, bremsV: 0.645, lenk: 22, lenkTempo: 1.06, gQuer: 1.54, gQuerV: 8.0e-5,
+    },
     // v2.0.36: Eigene authentische LibreCorsa-Profile fuer die 11 bisher auf GT3-Grundauto laufenden Rundstrecken-Autos + 2 Rallye-Rundstrecken-Autos
     spirit300: {
       art: 'supercar', m: 1440, iz: 2380, ix: 540, iy: 2280, l: 2.735, vorn: 0.515, h: 0.46, spurV: 1.56, spurH: 1.60, rV: 0.318, rH: 0.327,
@@ -111363,6 +111376,7 @@
     kaefer1300: { bau: 'B4-gleich', liter: 1.3, bohrung: 77, hub: 69, verdichtung: 7.3, leerlauf: 850, begrenzer: 4200, auspuff: 'topf', knallen: 0.25, rohr: 0.6, unrund: 0.8, mechanik: 1.0, ungleich: 0.14, farbe: 'blechern' },
     fusca1500: { bau: 'B4-gleich', liter: 1.5, bohrung: 83, hub: 69, leerlauf: 850, begrenzer: 7500, auspuff: 'topf', knallen: 0.12, rohr: 0.9, unrund: 0.7, mechanik: 0.5, ansaugen: 0.4, groesse: 1.15, ungleich: 0.033, rau: 3.6, schub: 7, leer: 12, anstieg: 5, farbe: [-6, -6, -6, -6, -7, 4, 4, -4, 1.5, 4, -9.5, -10.5] },
     boxster986: { bau: 'B6', liter: 2.5, bohrung: 85.5, hub: 72, leerlauf: 850, begrenzer: 6900, auspuff: 'serie', knallen: 0.34, rohr: 1.4, groesse: 0.92, ansaugen: 0.2, enden: 1, vereint: true, rau: 0.3, schub: 12, anstieg: 9, leer: 19, laut: -2, farbe: [8.5, 9, 9, 8.5, -6.5, -7.5, -10.5, -14, -18, -18, -18, -18], ungleich: 0.004 },
+    rb26dett:  { name: 'Nissan Skyline GT-R R34 (2,6 l R6 Biturbo)', bau: 'R6', liter: 2.6, bohrung: 86, hub: 73.7, leerlauf: 950, begrenzer: 8500, lader: 1.5, auspuff: 'offen', knallen: 0.74, ansaugen: 0.72, mechanik: 0.28, kruemmer: 0.36, saugrohr: 0.24, rohr: 1.8, groesse: 0.94, ungleich: 0.04, sammel: [0.34, 0.56], rau: 4.8, schub: 10, anstieg: 8, leer: 16, fern: 0.82, farbe: [4.5, 6.0, 2.0, -2.0, 2.0, 6.5, 8.5, 6.0, 1.0, -4.5, -10.5, -15], autos: ['gtr_r34'] },
     // Die Autos aus Speed Dreams (nur die Namen; auch ihr Klang ist gerechnet)
     sd_v8gt:    { bau: 'V8-flach', liter: 3.4, bohrung: 93, hub: 62.6, leerlauf: 1300, begrenzer: 9000, auspuff: 'offen', knallen: 0.45, rohr: 1.5, groesse: 0.9, ansaugen: 0.2, farbe: 'scharf' },
     sd_v10:     { bau: 'V10', liter: 5.2, bohrung: 84.5, hub: 92.8, leerlauf: 1200, begrenzer: 8500, auspuff: 'sport', knallen: 0.35, ansaugen: 0.3, rohr: 1.3, farbe: 'nasal' },
@@ -111428,11 +111442,12 @@
     mustang2v: 'x5imvj 292 285 277 261 244 229 221 225 228 230 206 186 174 179 188 312 274 233 212 224 350 284 226 188 192',
     c6r: 'hl7l81 280 266 248 223 205 203 206 204 194 180 170 183 194 205 198 289 249 215 196 189 325 287 238 202 184',
     c5r: '18cyp9z 323 291 292 275 261 246 236 226 214 201 194 199 209 217 215 365 304 249 225 220 409 355 301 264 244',
-    z06gt3r: '27ujad 397 364 335 307 286 269 244 218 195 186 202 233 220 235 235 435 289 243 234 241 392 228 236 176 162',
-    amggt3: '1b2j3yk 342 337 293 323 280 262 239 226 211 196 179 186 190 191 190 350 317 224 188 195 366 288 201 179 188',
+    z06gt3r: 'ckyaq2 397 364 335 307 286 269 244 218 195 186 202 233 220 235 235 435 289 243 234 241 392 228 236 176 162',
+    amggt3: '1k5xk23 342 337 293 323 280 262 239 226 211 196 179 186 190 191 190 350 317 224 188 195 366 288 201 179 188',
     amg_gt3: 'uz9kun 312 304 296 287 278 269 256 240 223 212 212 227 242 252 249 327 305 278 264 260 384 347 283 239 226',
     amg_gt3_dunkel: '1nf78x2 267 245 225 169 194 184 171 147 137 172 201 191 178 166 157 249 176 192 212 196 292 243 236 227 208',
     f296gt3: '17c01i4 445 429 426 426 415 394 362 334 312 294 273 260 250 260 243 497 418 329 271 242 443 345 270 211 171',
+    f499p: '1rd79qp 409 401 396 391 383 368 326 281 255 231 203 202 199 198 192 469 374 286 240 218 423 307 221 182 165',
     huracan: '1itz0wo 390 369 352 329 295 256 165 229 255 253 239 203 203 197 198 442 336 250 222 219 351 258 211 175 155',
     huracan_gt3_evo: '18e4xcq 364 343 319 305 313 265 238 218 226 244 237 230 226 228 232 390 310 220 194 234 364 246 183 161 161',
     vantagegt3: '1r3hrxr 402 409 419 426 417 416 331 375 330 320 304 303 301 301 300 452 430 397 378 376 460 382 307 304 303',
@@ -111457,6 +111472,7 @@
     kaefer1300: '14c4kqx 320 314 300 274 246 226 218 216 208 192 174 166 168 172 176 314 284 231 188 200 238 233 232 225 225',
     fusca1500: 'elrk9x 319 302 280 277 277 253 233 219 216 221 226 232 231 233 230 360 298 251 248 257 398 309 247 226 219',
     boxster986: '3os5fl 317 319 300 274 269 208 249 291 247 231 251 274 291 298 300 363 276 219 254 284 315 226 136 194 228',
+    rb26dett: '1gcfdwj 356 329 314 302 295 279 255 222 192 162 134 110 89 78 73 349 310 260 243 255 318 276 211 153 119',
     sd_v8gt: '1no0s6l 394 323 332 321 306 284 255 236 205 195 195 216 231 239 242 436 343 241 242 267 397 284 202 168 149',
     sd_v10: '1e5lk2p 386 379 363 341 304 295 226 266 272 278 269 262 257 263 247 431 328 234 201 209 418 259 214 205 191',
     sd_v8muscle: 'dvd1nd 385 368 337 321 299 280 264 253 244 233 225 220 217 214 214 390 340 271 237 245 406 335 274 239 220',
@@ -194163,6 +194179,53 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       VF.hubschrauber = merk.hub; VF.flieger = merk.fl; VF.dp = merk.dp; VF.rp = merk.rp; VF.lp = merk.lp;
       VF.frei = merk.frei; physEngine.state.speedKmh = merk.spd; VF.kerbJetzt = merk.kerb;
     }
+  });
+
+  // v2.0.57: Nissan Skyline GT-R R34 (Pooya_dh, CC BY 4.0) + AAA RHD VR-Cockpit + RB26DETT-Biturbo-Sound
+  stAdd('v2.0.57: Nissan Skyline GT-R R34 (k16 Perf, AAA RHD VR-Cockpit, 4-Ring-Ruecklicht, LibreCorsa & RB26DETT-Sound)', async () => {
+    const f = [], mass = [];
+    const id = 'gtr_r34', mot = 'rb26dett';
+    if (!VF_MODELL_PFADE[id]) f.push('fehlt in VF_MODELL_PFADE');
+    if (!vfAutoListe().some((x) => x.v === id)) f.push('fehlt in vfAutoListe');
+    if (vfAutoKlasse(id) !== 'supercar') f.push('Klasse=' + vfAutoKlasse(id));
+    if (VF_MOTOR_FEST[id] !== mot) f.push('VF_MOTOR_FEST=' + VF_MOTOR_FEST[id]);
+    if (MOTOR_SYNTH_AUTO[id] !== mot) f.push('MOTOR_SYNTH_AUTO=' + MOTOR_SYNTH_AUTO[id]);
+    if (typeof MOTOR_SYNTH === 'undefined' || !MOTOR_SYNTH[mot]) f.push('MOTOR_SYNTH.rb26dett fehlt');
+    else {
+      const e = motorBlattFehler(MOTOR_SYNTH[mot]);
+      if (e.length) f.push('rb26dett Datenblatt: ' + e[0]);
+      const P = motorSynthSatz(mot);
+      if (!P || !P.turbo || P.max !== 8500) f.push('rb26dett Satz ungueltig');
+      if (!motorPegelkarte(mot, 48000)) f.push('rb26dett Pegelkarte fehlt');
+    }
+    if (typeof VF_LP_AUTOS === 'undefined' || !VF_LP_AUTOS[id]) f.push('fehlt in VF_LP_AUTOS');
+    try {
+      const aj = await fetch('img/autos/' + id + '/auto.json', { cache: 'no-store' }).then((r) => r.ok ? r.json() : null);
+      const pj = await fetch('img/autos/' + id + '/auto_perf.json', { cache: 'no-store' }).then((r) => r.ok ? r.json() : null);
+      const cj = await fetch('img/autos/' + id + '/cockpit.json', { cache: 'no-store' }).then((r) => r.ok ? r.json() : null);
+      const pv = await fetch('img/autos/' + id + '/vorschau.webp', { cache: 'no-store' }).then((r) => r.ok ? r.blob() : null);
+      if (!aj || !aj.teile || !aj.teile.length) f.push('auto.json ungueltig');
+      else {
+        if (!aj.lichter || !Array.isArray(aj.lichter.rueck) || aj.lichter.rueck.length !== 4) f.push('4 runde R34-Ruecklichter fehlen');
+        if (!aj.lichter || !Array.isArray(aj.lichter.front) || aj.lichter.front.length < 2) f.push('Frontlichter fehlen');
+      }
+      if (!pj || pj.format !== 'k16') f.push('auto_perf.json nicht k16');
+      if (!cj || cj.format !== 'k16' || !cj.vr_eye || !(cj.vr_eye[0] < -0.2) || !cj.lenkrad || !cj.spiegel || !cj.spiegel.L || !cj.spiegel.R || !cj.spiegel.M) {
+        f.push('cockpit.json unvollstaendig oder nicht RHD');
+      } else {
+        const tris = Math.round((cj.indizes || 0) / 3);
+        const hatDash = (cj.teile || []).some((t) => t.name === 'INT_LiveDash' && t.rolle === 'cockpit_emissive');
+        const hatShift = (cj.teile || []).some((t) => t.rolle === 'cockpit_shift');
+        const hatRad = (cj.teile || []).some((t) => t.gruppe === 'lenkrad');
+        if (tris < 18000) f.push('cockpit zu grob: ' + tris + ' tris');
+        if (!hatDash) f.push('INT_LiveDash fehlt');
+        if (!hatShift) f.push('cockpit_shift fehlt');
+        if (!hatRad) f.push('lenkrad fehlt');
+        mass.push('RHD ck=' + tris + 't, prev=' + (pv ? Math.round(pv.size / 1024) : 0) + 'KB, RB26DETT 8500/min Turbo');
+      }
+      if (!pv || pv.size < 4000 || pv.size > 40960) f.push('vorschau.webp Groesse ' + (pv ? pv.size : 0));
+    } catch (e) { f.push(String(e && e.message || e)); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join(', ') };
   });
   // ============================== HOME ==============================
   // Der Schirm beim Laden, erreichbar ueber das Logo. Die Zahl der Einstellungen wird

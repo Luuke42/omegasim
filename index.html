@@ -6700,7 +6700,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">2.0.60</span></span>
+        <span class="foot-ver">v<span id="app-version">2.0.61</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -20107,6 +20107,10 @@
     "Rot / Weiß": "Red / White",
     "Silber / Türkis": "Silver / Turquoise",
     "Piper Grün": "Piper Green",
+    "Weiß / Blau #25": "White / Blue #25",
+    "Rot / Blau #26": "Red / Blue #26",
+    "Rosso Corsa": "Rosso Corsa",
+    "Ferrari 412P (1967)": "Ferrari 412P (1967)",
     "British Racing Green": "British Racing Green",
     "Dunkelblau (AF Corse)": "Dark Blue (AF Corse)",
     "Vitaphone (Schwarz / Türkis)": "Vitaphone (Black / Turquoise)",
@@ -24069,6 +24073,10 @@
     "Rot / Weiß": "Rojo / Blanco",
     "Silber / Türkis": "Plata / Turquesa",
     "Piper Grün": "Verde Piper",
+    "Weiß / Blau #25": "Blanco / Azul #25",
+    "Rot / Blau #26": "Rojo / Azul #26",
+    "Rosso Corsa": "Rosso Corsa",
+    "Ferrari 412P (1967)": "Ferrari 412P (1967)",
     "British Racing Green": "Verde Racing Británico",
     "Dunkelblau (AF Corse)": "Azul oscuro (AF Corse)",
     "Vitaphone (Schwarz / Türkis)": "Vitaphone (Negro / Turquesa)",
@@ -53624,7 +53632,9 @@
     bmwm4gt3: 'img/autos/bmwm4gt3/', ferrari296gt3: 'img/autos/ferrari296gt3/', corvettec6r: 'img/autos/corvettec6r/',
     ferrari499p: 'img/autos/ferrari499p/', amggt3evo: 'img/autos/amggt3evo/', corvettec8r: 'img/autos/corvettec8r/',
     // v2.0.57: "Nissan GTR R34 Skyline | GT-R Skyline" von Pooya_dh (Sketchfab, CC BY 4.0), siehe img/autos/gtr_r34/LIZENZ.txt.
-    gtr_r34: 'img/autos/gtr_r34/' };
+    gtr_r34: 'img/autos/gtr_r34/',
+    // v2.0.61: Eigenbau Ferrari 412P (1967) mit 3 Lackierungen, V12 & VR-Cockpit (tools/blender_ferrari412p.py).
+    ferrari412p: 'img/autos/ferrari412p/' };
   // v1.6.27 (Issue #15): der RC Stunt Copter in der Garage. Er ist KEIN Auto: er hat kein
   // auto.json/auto.bin (VF_MODELL_PFADE), sondern wird als eigener Hubschrauber gebaut und
   // mit zwei Sticks geflogen. Ueberall, wo ein Auto-Modell oder ein Fahrprofil gebraucht wird,
@@ -53979,6 +53989,8 @@
     corvettec6r: [['compuware', 'Compuware #3']],
     // v2.0.60 BESTELLT: Corvette Z06 GT3.R (corvettec8r) 3 markenbereinigte Rennlackierungen (tools/corvettec8r_livree.py).
     corvettec8r: [['gelbschwarz', 'Gelb / Schwarz #81'], ['schwarzgelb', 'Schwarz / Gelb #82'], ['weissrot', 'Weiß / Rot #24']],
+    // v2.0.61 BESTELLT: Ferrari 412P (1967) 3 markenbereinigte Lackierungen (Weiss/Blau #25, Rot/Blau #26, Rosso Corsa).
+    ferrari412p: [['weissblau', 'Weiß / Blau #25'], ['rotblau', 'Rot / Blau #26'], ['rot', 'Rosso Corsa']],
     spirit300: [['GTR', 'GTR'], ['sport', 'Sport']],
     // v1.6.96: die elf Lackierungen des Archer R-9 (Namen aus Speed Dreams, die Texturen liegen
     // in auto.json unter "livree"; sie ersetzen die Karosserietextur).
@@ -53994,7 +54006,7 @@
   // fuer NPCs); vorschau.webp dieser Autos zeigt die Vorgabe, vorschau_<id>.webp die anderen Lackierungen und
   // vorschau_original.webp die Grundlackierung (tools/vorschau_bilder.py).
   // v1.8.105: beim Audi RS5 ist Weiss / Rot die Vorgabe (vorschau.webp).
-  const VF_LIVREE_VORGABE = { mustanggt3: 'indigo', p992gt3r: 'loewe', audirs5: 'weiss', mc12gt1: 'weissblau', lolat70: 'rot', capri_gr5: 'mampe', corvettec8r: 'gelbschwarz' };
+  const VF_LIVREE_VORGABE = { mustanggt3: 'indigo', p992gt3r: 'loewe', audirs5: 'weiss', mc12gt1: 'weissblau', lolat70: 'rot', capri_gr5: 'mampe', corvettec8r: 'gelbschwarz', ferrari412p: 'weissblau' };
   // v1.8.95 BESTELLT: "for each livery, you can replace a solid color." Bei diesen Autos ersetzt jede Lackierung im
   // Farbraster eine einfarbige Lackfarbe aehnlichen Tons (Lackierung -> Farbe-id in VF_LACK_FARBEN).
   const VF_LIVREE_STATT_FARBE = {
@@ -54009,7 +54021,7 @@
   // eintragen, dazu seine Lackierungen in VF_LIVREES und die Vorgabe in VF_LIVREE_VORGABE.
   // v1.8.105 BESTELLT: "Und füge für den Audi RS5 noch die Lackierungen aus den Bildern hinzu (alle anderen ausblenden)" -
   // der Audi zeigt nur seine vier Lackierungen (keine Lackfarben, kein Original mit der alten Grundtextur).
-  const VF_NUR_LIVREES = ['mustanggt3', 'p992gt3r', 'audirs5', 'mc12gt1', 'lolat70', 'capri_gr5'];
+  const VF_NUR_LIVREES = ['mustanggt3', 'p992gt3r', 'audirs5', 'mc12gt1', 'lolat70', 'capri_gr5', 'ferrari412p'];
   function vfNurLivrees(auto) { return VF_NUR_LIVREES.indexOf(auto) >= 0 && !!(VF_LIVREES[auto] && VF_LIVREES[auto].length) && !!VF_LIVREE_VORGABE[auto]; }
   function vfOhneFarbe(auto) {
     if (typeof vfIstRallyeModus === 'function' && vfIstRallyeModus()) return true;
@@ -54154,6 +54166,7 @@
             // img/autos/formel26/LIZENZ.txt. WIP: Fahrdaten geschaetzt (800 kg, viel Abtrieb).
             { v: 'formel26', name: t('Formel 2026 (Abu Saif, WIP)') },
             { v: 'porsche917k', name: t('Porsche 917K (WIP)') },
+            { v: 'ferrari412p', name: t('Ferrari 412P (1967)') },
             { v: 'ferrari512bb', name: t('Ferrari 512 BB LM (WIP)') },
             { v: 'ferrarisf26', name: t('Ferrari SF-26 (WIP)') },
             { v: 'lolat70', name: t('Lola T70 MkIII GT (WIP)') },
@@ -54299,7 +54312,7 @@
     // PR von gnen54 (07.12.2026): GT3 = Boxer 96 tiefer gestimmt, AMG GT = AMG-GT3-Aufnahme tiefer gestimmt.
     gt3: 'sd_boxer_dunkel', amggt: 'amg_gt3_dunkel',
     capri_gr5: 'capri_zakspeed',
-    porsche917k: 'porsche917k', ferrari512bb: 'ferrari512bb',
+    porsche917k: 'porsche917k', ferrari412p: 'f330p4', ferrari512bb: 'ferrari512bb',
     ferrarisf26: 'f1_2026', lolat70: 'lolat70',
     bmwm4gt3: 'm4gt3', ferrari296gt3: 'f296gt3', corvettec6r: 'c6r',
     ferrari499p: 'f499p', amggt3evo: 'amggt3', corvettec8r: 'z06gt3r', gtr_r34: 'rb26dett' };
@@ -54350,7 +54363,7 @@
     },
     classic_race: {
       id: 'classic_race', name: 'Historische Rennwagen', rang: 4,
-      autos: ['porsche917k', 'ferrari512bb', 'lolat70', 'capri_gr5', 'fmcgt4'],
+      autos: ['ferrari412p', 'porsche917k', 'ferrari512bb', 'lolat70', 'capri_gr5', 'fmcgt4'],
     },
     classic_fun: {
       id: 'classic_fun', name: 'Klassiker & Straßenwagen', rang: 5,
@@ -73762,6 +73775,12 @@
       gaenge: [128, 186, 244, 300, 355], kV: 124e3, kH: 142e3, dV: 6000, dH: 6900, sV: 40e3, sH: 26e3,
       muV: 1.52, muH: 1.82, bremsG: 1.82, lenkTempo: 1.08, gQuer: 1.48, gQuerV: 8.5e-5,
     },
+    ferrari412p: {
+      art: 'klassik_renn', m: 850, iz: 1120, ix: 300, iy: 1100, l: 2.400, vorn: 0.440, h: 0.34, spurV: 1.48, spurH: 1.49, rV: 0.288, rH: 0.320,
+      mRad: 28, kR: 245e3, jV: 0.98, jH: 1.28, fzV: 1980, fzH: 2520, ca: 0.88, caH0: 0.056, cwA: 0.84, kW: 309, motor: 'flat12', tauAuf: 0.060,
+      gaenge: [116, 168, 220, 272, 326], kV: 128e3, kH: 142e3, dV: 6200, dH: 6900, sV: 42e3, sH: 26e3,
+      muV: 1.50, muH: 1.78, bremsG: 1.80, lenkTempo: 1.10, gQuer: 1.46, gQuerV: 8.2e-5,
+    },
     ferrari512bb: {
       art: 'klassik_renn', m: 1050, iz: 1480, ix: 380, iy: 1480, l: 2.452, vorn: 0.430, h: 0.38, spurV: 1.58, spurH: 1.66, rV: 0.290, rH: 0.300,
       fzV: 2420, fzH: 3180, ca: 1.25, caH0: 0.055, cwA: 0.96, kW: 360, motor: 'flat12', tauAuf: 0.066,
@@ -74770,13 +74789,19 @@
       if (gasIn <= 0.02 && Math.abs(st.speedKmh) < cfg.crawlCutoffKmh && v < 2.0) output = 0;
     }
 
-    // 1:1 Kurvenkruemmung -> BLE servoAngle fuer das echte 1:50 Carrera-Hybrid-Auto
-    // v2.0.55:
-    //  - Im Mitlenken-Modus ('quer') bedeutet Byte 7 die gewuenschte QUERLAGE (-1..+1), keinen Radwinkel:
-    //    dort darf die Kruemmung die Querlage nicht beschneiden (sonst sind Scheitel & Boxengasse +1 unerreichbar).
-    //  - In Selbststeuern ('aus'): niedrige/mittlere Haarnadel-Tempi (<= 85 km/h) behalten kraeftigen Einschlag
-    //    fuer echte 1:50-Haarnadeln (insb. Porsche mit Heckmotor/neuer Firmware), waehrend schnelle Kurven (200 km/h)
-    //    weiterhin realistisch geschwindigkeitsabhaengig untersteuern.
+    // 1:1 Kurvenfuehrung -> BLE servoAngle fuer das echte 1:50 Carrera-Hybrid-Auto
+    // v2.0.55 / v2.0.61:
+    //  - Im Mitlenken-Modus ('quer'/'voll') bedeutet Byte 7 die gewuenschte QUERLAGE (-1..+1), keinen Radwinkel:
+    //    dort darf die Physik die Querlage nicht beschneiden (sonst sind Scheitel & Boxengasse +1 unerreichbar).
+    //  - In Selbststeuern ('aus'): Die bisherige rein geometrische 1/v^2-Ackermann-Umrechnung
+    //    (atan(0.054 * REAL_SCALE * kappa) / 26 Grad) lieferte ab 100 km/h nur noch 0,19..0,05 (Byte 7 = 24..7)
+    //    und verschwand vollstaendig im mechanischen Lenkspiel / der Firmware-Daempfung realer Autos.
+    //    Jetzt bildet der normierte LibreCorsa-Vorderradeinschlag (z.delta / vollNorm aus vfLpLenkung)
+    //    zusammen mit realer Untersteuer-Wirkung (st.pacUnter), Fahrzeug-Querhaftung/Abtrieb (W.gQuer + W.gQuerV*v^2),
+    //    Reifengrip (E.grip), Bremsblockieren (maxBlock) und einer sauber dosierbaren Geschwindigkeitskurve
+    //    das Fahrverhalten direkt aufs echte Lenkservo ab:
+    //      45 km/h ~ 0,94 (Byte 120) | 75 km/h ~ 0,83 (105) | 100 km/h ~ 0,68 (86) |
+    //      150 km/h ~ 0,51 (65)      | 200 km/h ~ 0,36 (46)
     const trim = (cfg.steerResponse || 3.0) / 3.0;
     const zug = (st.tyrePull || 0) * Math.min(1, Math.abs(st.speedKmh) / (cfg.topSpeedKmh * 0.15));
     const istEchtQuer = typeof fahrhilfeModus === 'string' && (fahrhilfeModus === 'quer' || fahrhilfeModus === 'voll')
@@ -74786,23 +74811,39 @@
       servoOut = u + zug * 0.4;
     } else {
       const vxAbs = Math.abs(z.vx);
-      const kappaKin = Math.tan(z.delta) / W.l;
-      const kappaDyn = vxAbs > 1.5 ? (z.r / vxAbs) : kappaKin;
-      // Bei langsamer Haarnadelfahrt (bis ~85 km/h = 23,6 m/s) staerker am kinematischen Einschlag bleiben,
-      // damit hecklastige Wagen (Porsche 992 GT3 R, vorn 40%) auf neuer Firmware nicht vor dem Scheitel verhungern.
-      const wDyn = Math.max(0, Math.min(1, (vxAbs - 14.0) / 14.0));
-      let kappa = kappaKin * (1 - wDyn) + kappaDyn * wDyn;
+      const v2 = Math.max(16, vxAbs * vxAbs);
+      const G = Math.PI / 180;
+      const spV = W.alV * G;
+      const ueberF = ohneHilfe ? 1.55 : 1;
+      const vollRef = Math.min(
+        lock,
+        W.l * (W.gQuer + W.gQuerV * v2) * 9.81 * Math.min(1, E.grip) / v2
+          + (isKey ? VF_LP_LENK.taste : (VF_LP_LENK.ueber + (VF_LP_LENK.ueberTempo - VF_LP_LENK.ueber) * Math.min(1, vxAbs / 62)) * ueberF) * spV
+          - 0.8 * W.alH * G + 0.02
+      );
+      let lenkAnteil = Math.max(-1, Math.min(1, z.delta / Math.max(0.035, vollRef)));
       if (!ueberAn) {
-        if (Math.abs(u) < 0.03) kappa = 0;
-        else if (kappa * u < 0) kappa = 0;
-        else if (Math.abs(kappa) > Math.abs(kappaKin)) kappa = Math.sign(kappa) * Math.abs(kappaKin);
+        if (Math.abs(u) < 0.03) lenkAnteil = 0;
+        else if (lenkAnteil * u < 0) lenkAnteil = 0;
       }
-      if (maxBlock > 0.05) kappa *= Math.max(0.28, 1 - 0.65 * maxBlock);
-      const deltaCh = Math.atan(LC_CH_RADSTAND_M * REAL_SCALE * kappa);
-      // Haarnadel-Verstaerkung fuer 1:50-Servogeometrie bei <= 90 km/h (klingt bis 150 km/h auf 1,0 ab)
+      // Reale Geschwindigkeits-Lenkkurve fuer 1:50-Servos (volle Autoritaet in Haarnadeln,
+      // satt steuerbar bei 100..200 km/h, trotzdem streng monoton progressiv):
+      // 45 km/h ~ 0,97 (Byte 123) | 75 km/h ~ 0,86 (109) | 100 km/h ~ 0,72 (91) |
+      // 150 km/h ~ 0,53 (67)      | 200 km/h ~ 0,38 (48)
       const kmhReal = vxAbs * 3.6;
-      const haarBoost = 1 + 0.35 * Math.max(0, Math.min(1, (140 - kmhReal) / 65));
-      servoOut = (deltaCh / LC_CH_LOCK_RAD) * trim * haarBoost + zug;
+      const tempoF = 1 / (1 + 0.78 * Math.pow(Math.max(0, kmhReal - 40) / 100, 1.65));
+      // Fahrzeugspezifischer Grip-/Abtriebsunterschied (z. B. F1 > GT3 > Kaefer bei Tempo) & Nass-/Kaltgrip
+      const gAuto = (W.gQuer || 1.6) + (W.gQuerV || 1e-4) * v2;
+      const gRef = 1.68 + 1.2e-4 * v2;
+      const autoGripF = Math.max(0.76, Math.min(1.16, Math.pow(gAuto / gRef, 0.55)));
+      const bodenGripF = Math.pow(Math.max(0.35, Math.min(1, E.grip)), 0.45);
+      // Echtes LibreCorsa-Untersteuern blendet ueber Haarnadel-Tempo (>75 km/h) sanft ein,
+      // damit enge 45..75 km/h Haarnadeln vollen Anschlag behalten und 100..200 km/h streng monoton bleiben.
+      const uBlend = Math.max(0, Math.min(1, (kmhReal - 75) / 55));
+      const unterF = 1 - 0.24 * uBlend * (1 - Math.max(0.30, Math.min(1, st.pacUnter)));
+      const blockF = maxBlock > 0.05 ? Math.max(0.28, 1 - 0.65 * maxBlock) : 1;
+      const ueberZuschlag = ueberAn && st.pacUeber > 0.02 ? (st.pacRichtung * st.pacUeber) : 0;
+      servoOut = (lenkAnteil * tempoF * autoGripF * bodenGripF * unterF * blockF + ueberZuschlag) * trim + zug;
     }
     engine.outputs.servoAngle = Math.max(-1, Math.min(1, servoOut));
     engine.outputs.motorPWM = Math.max(-1, Math.min(1, output));
@@ -111655,7 +111696,7 @@
     lolat70:   { bau: 'V8', folge: 'ABBABAAB', liter: 5.0, bohrung: 101.6, hub: 76.2, leerlauf: 1000, begrenzer: 7000, auspuff: 'offen', knallen: 0.59, ansaugen: 0.55, mechanik: 0.4, kruemmer: 0.78, rohr: 0.75, groesse: 1.12, ungleich: 0.22, unrund: 0.7, bankweg: 2.0, rau: 5.8, schub: 7, anstieg: 6, leer: 14, farbe: [7, 4.5, 9, 2, -6.5, 3, -4.5, -10.5, -14.5, -17, -18, -18], autos: ['lolat70'] },
     porsche917k: { name: 'Porsche 917K (4,5 l B12)', bau: 'V12', liter: 4.5, bohrung: 85, hub: 66, leerlauf: 1800, begrenzer: 8600, auspuff: 'offen', knallen: 0.65, ansaugen: 0.55, mechanik: 0.65, kruemmer: 0.48, rohr: 0.65, groesse: 0.94, ungleich: 0.09, unrund: 0.55, bankweg: 0.8, rau: 5.5, schub: 8, anstieg: 8, leer: 15, fern: 0.7, farbe: [-4, 1, 6.5, 3.5, -8.5, 6, 1.5, -6.5, -12, -15, -17, -18], autos: ['porsche917k'] },
     ferrari512bb: { name: 'Ferrari 512 BB LM (4,9 l B12)', bau: 'V12', liter: 4.94, bohrung: 82, hub: 78, leerlauf: 1400, begrenzer: 7400, auspuff: 'renn', knallen: 0.58, ansaugen: 0.5, mechanik: 0.3, rohr: 1.45, groesse: 1.08, ungleich: 0.03, unrund: 0.4, bankweg: 0.5, rau: 3.4, schub: 9, anstieg: 8, leer: 16, fern: 0.82, farbe: [3, 6, 7.5, 1, -7, -1, 5.5, -4, -10.5, -14.5, -17, -18], autos: ['ferrari512bb'] },
-    f330p4:    { bau: 'V12', liter: 4.0, bohrung: 77, hub: 71, leerlauf: 1400, begrenzer: 8200, auspuff: 'offen', knallen: 0.6, ansaugen: 0.6, mechanik: 0.3, rohr: 0.9, groesse: 0.88, farbe: 'scharf' },
+    f330p4:    { name: 'Ferrari 412P / 330 P4 (4,0 l V12)', bau: 'V12', liter: 4.0, bohrung: 77, hub: 71, leerlauf: 1400, begrenzer: 8200, auspuff: 'offen', knallen: 0.6, ansaugen: 0.6, mechanik: 0.3, rohr: 0.9, groesse: 0.88, farbe: 'scharf', autos: ['ferrari412p'] },
     mc12:      { bau: 'V12', liter: 6.0, bohrung: 92, hub: 75.2, leerlauf: 1300, begrenzer: 7800, auspuff: 'renn', knallen: 0.56, ansaugen: 0.3, rohr: 1.2, groesse: 1.02, farbe: 'nasal' },
     listerstorm: { bau: 'V12', liter: 7.0, bohrung: 94, hub: 84, leerlauf: 1100, begrenzer: 8000, auspuff: 'kurz', knallen: 0.6, rohr: 1.3, groesse: 1.2, ungleich: 0.054, bankweg: 1.2, rau: 0.7, schub: 9, anstieg: 6, farbe: [9, 9, 9, 0.5, -7.5, -10.5, -10.5, -10.5, -10.5, -10.5, -10.5, -10.5] },
     p935k4:    { bau: 'B6', liter: 3.2, bohrung: 95, hub: 74.4, leerlauf: 1200, begrenzer: 8500, lader: 1.6, auspuff: 'kurz', knallen: 0.51, enden: 1, vereint: true, rohr: 0.7, groesse: 1.1, mechanik: 0.3, rau: 1.4, farbe: 'heiser' },
@@ -191099,8 +191140,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         if (!rt.ok || !rv.ok) f.push('mc12gt1 Dateien fehlen fuer ' + lid);
       }
 
-      // 8. Lackierungsauswahl-Audit v2.0.22 / v2.0.32 / v2.0.60: nur echte Lackierungen, keine Einfärbungen, echte Vorschaubilder
-      const multi = ['p992gt3r', 'mustanggt3', 'audirs5', 'mc12gt1', 'lolat70', 'capri_gr5', 'corvettec6r', 'corvettec8r', 'formel26', 'archerr9', 'cavallo360', 'nsx', 'spirit300', 'kongei', 'morley900', 'fmccentre04'];
+      // 8. Lackierungsauswahl-Audit v2.0.22 / v2.0.32 / v2.0.60 / v2.0.61: nur echte Lackierungen, keine Einfärbungen, echte Vorschaubilder
+      const multi = ['p992gt3r', 'mustanggt3', 'audirs5', 'mc12gt1', 'lolat70', 'capri_gr5', 'corvettec6r', 'corvettec8r', 'ferrari412p', 'formel26', 'archerr9', 'cavallo360', 'nsx', 'spirit300', 'kongei', 'morley900', 'fmccentre04'];
       for (const id of multi) {
         if (vfOhneFarbe(id)) f.push(id + ': sollte Lackierungen anbieten');
         if (vfLackFarbenFuer(id).length !== 0) f.push(id + ': bietet Einfärbungen an');
@@ -194942,6 +194983,120 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       f.push('Ausnahme: ' + (e && e.message || e));
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : '3x 2048x2048 + 4 Vorschaubilder ok: ' + mass.join(', ') };
+  });
+
+  // ---- v2.0.61: Ferrari 412P (1967) mit 3 Lackierungen, k16 Perf, AAA VR-Cockpit, V12 & Echt-LibreCorsa >=100 km/h Lenkung ----
+  stAdd('v2.0.61: Ferrari 412P (1967) 3 Lackierungen, Campagnolo radTex, k16 Perf, VR-Cockpit, f330p4 V12 & Echt-LibreCorsa Lenkung >=100 km/h', async () => {
+    const f = [], mass = [];
+    const merkFh = typeof fahrhilfeModus !== 'undefined' ? fahrhilfeModus : 'aus';
+    const merkVf = VF.aktiv;
+    try {
+      // 1. Fahrzeugregistrierung, Lackierungen (nur 3 Lackierungen), Kategorie, Motor & LibreCorsa-Profil
+      if (VF_MODELL_PFADE.ferrari412p !== 'img/autos/ferrari412p/') f.push('VF_MODELL_PFADE.ferrari412p fehlt');
+      if (!vfNurLivrees('ferrari412p')) f.push('ferrari412p nicht in VF_NUR_LIVREES');
+      if (VF_LIVREE_VORGABE.ferrari412p !== 'weissblau') f.push('VF_LIVREE_VORGABE.ferrari412p != weissblau');
+      const reg = VF_LIVREES.ferrari412p || [];
+      if (reg.map(([id]) => id).join(',') !== 'weissblau,rotblau,rot') f.push('VF_LIVREES.ferrari412p falsch: ' + reg.map(([id]) => id).join(','));
+      if (vfLackOptionen('ferrari412p').length !== 3) f.push('vfLackOptionen(ferrari412p) != 3');
+      if (vfMotorVon('ferrari412p') !== 'f330p4') f.push('vfMotorVon(ferrari412p) != f330p4: ' + vfMotorVon('ferrari412p'));
+      if (!(VF_AUTO_KLASSEN.classic_race && VF_AUTO_KLASSEN.classic_race.autos.includes('ferrari412p'))) {
+        f.push('ferrari412p nicht in classic_race');
+      }
+      if (!(typeof vfLpWagen === 'function' && vfLpWagen('ferrari412p', 0).id === 'ferrari412p')) {
+        f.push('LibreCorsa-Profil ferrari412p fehlt');
+      }
+
+      // 2. auto.json, auto_perf.json (k16, ohne haube) & cockpit.json (k16, 3 Spiegel >=72 Indizes, cockpit_emissive, lenkrad)
+      const [aj, pj, cj] = await Promise.all([
+        fetch('img/autos/ferrari412p/auto.json', { cache: 'no-store' }).then((r) => r.json()),
+        fetch('img/autos/ferrari412p/auto_perf.json', { cache: 'no-store' }).then((r) => r.json()),
+        fetch('img/autos/ferrari412p/cockpit.json', { cache: 'no-store' }).then((r) => r.json()),
+      ]);
+      if (pj.format !== 'k16') f.push('auto_perf.json nicht k16: ' + pj.format);
+      if (pj.haube) f.push('auto_perf.json darf keine haube enthalten');
+      if (!aj.haube) f.push('auto.json haube fehlt');
+      for (const [tag, j] of [['auto.json', aj], ['auto_perf.json', pj]]) {
+        const liv = j && j.livree;
+        if (!liv || liv.paint !== 'ferrari412p_body_weissblau.webp' || !Array.isArray(liv.list) || liv.list.length !== 3) {
+          f.push(tag + ': livree-Block unvollstaendig');
+        } else {
+          const rb = liv.list.find((x) => x.id === 'rotblau');
+          const rt = liv.list.find((x) => x.id === 'rot');
+          if (!(rb && rb.radTex && rb.radTex['ferrari412p_wheel_weissblau.webp'] === 'ferrari412p_wheel_rotblau.webp')) {
+            f.push(tag + ': rotblau radTex fehlt');
+          }
+          if (!(rt && rt.radTex && rt.radTex['ferrari412p_wheel_weissblau.webp'] === 'ferrari412p_wheel_rot.webp')) {
+            f.push(tag + ': rot radTex fehlt');
+          }
+        }
+      }
+      if (cj.format !== 'k16') f.push('cockpit.json nicht k16: ' + cj.format);
+      if (!cj.hide_old_interior || !cj.lenkrad || !Array.isArray(cj.vr_eye)) f.push('cockpit.json Grundfelder fehlen');
+      const ckTeile = cj.teile || [];
+      if (!ckTeile.some((x) => x.rolle === 'cockpit_emissive')) f.push('cockpit.json cockpit_emissive fehlt');
+      if (!ckTeile.some((x) => x.gruppe === 'lenkrad')) f.push('cockpit.json lenkrad-Gruppe fehlt');
+      for (const sp of ['spiegel_l', 'spiegel_r', 'spiegel_m']) {
+        const tSp = ckTeile.find((x) => x.rolle === sp);
+        if (!tSp || !(tSp.indizes >= 72)) f.push('cockpit.json ' + sp + ' zu grob/fehlt: ' + (tSp && tSp.indizes));
+      }
+
+      // 3. Alle 3 Lackierungs-Texturen (2048x2048), 3 Campagnolo-Radtexturen (1024x1024) & 3 Vorschauen laden
+      const ladeBild = (url) => new Promise((res, rej) => {
+        const im = new Image();
+        im.onload = () => res(im);
+        im.onerror = () => rej(new Error('Ladefehler: ' + url));
+        im.src = url + '?v=2061';
+      });
+      for (const vu of ['vorschau.webp', 'vorschau_rotblau.webp', 'vorschau_rot.webp']) {
+        const im = await ladeBild('img/autos/ferrari412p/' + vu);
+        if (!(im.naturalWidth >= 320 && im.naturalHeight >= 180)) f.push(vu + ' zu klein');
+      }
+      for (const bt of ['ferrari412p_body_weissblau.webp', 'ferrari412p_body_rotblau.webp', 'ferrari412p_body_rot.webp']) {
+        const im = await ladeBild('img/autos/ferrari412p/' + bt);
+        if (im.naturalWidth !== 2048 || im.naturalHeight !== 2048) f.push(bt + ' nicht 2048x2048');
+      }
+      for (const wt of ['ferrari412p_wheel_weissblau.webp', 'ferrari412p_wheel_rotblau.webp', 'ferrari412p_wheel_rot.webp']) {
+        const im = await ladeBild('img/autos/ferrari412p/' + wt);
+        if (im.naturalWidth !== 1024 || im.naturalHeight !== 1024) f.push(wt + ' nicht 1024x1024');
+      }
+      mass.push('412P Assets+Cockpit(' + ckTeile.length + ' Teile,k16)+3xLack+3xRad ok');
+
+      // 4. Echt-Auto LibreCorsa Lenkskalierung >= 100 km/h (Selbststeuern): spuerbare Lenkung bis 200 km/h + progressiv
+      VF.aktiv = false;
+      fahrhilfeModus = 'aus';
+      const bauLc = (m) => {
+        const e = new CarreraPhysicsEngine();
+        Object.assign(e.config, { gran: true, pacejka: true, tyreBlankets: true, tyreEffect: 1, brakeFadeEffect: 0,
+                                  fuelWeightEffect: 0, accelerationFactor: 1, brakeDecelBase: 0.72, steerResponse: 3.0 },
+                      GRAN_WERTE.librecorsa);
+        e.setLcAuto(m);
+        e.state.driveMode = 'forward';
+        return e;
+      };
+      const miss = (e, kmh) => {
+        e.state.speedKmh = kmh / REAL_SCALE;
+        let s = 0;
+        for (let i = 0; i < 12; i++) s = e.update({ throttle: 0.45, brake: 0, steering: 1, headlights: false }, 0.045).servoAngle;
+        return s;
+      };
+      const eGt = bauLc('porsche911');
+      const s45 = miss(eGt, 45), s100 = miss(eGt, 100), s150 = miss(eGt, 150), s200 = miss(eGt, 200);
+      if (!(s100 >= 0.55)) f.push('Echt-LC 100 km/h zu wenig Lenkung: ' + s100.toFixed(3));
+      if (!(s150 >= 0.42)) f.push('Echt-LC 150 km/h zu wenig Lenkung: ' + s150.toFixed(3));
+      if (!(s200 >= 0.28 && s200 < s45 * 0.45)) f.push('Echt-LC 200 km/h unplausibel: ' + s200.toFixed(3) + ' (s45=' + s45.toFixed(3) + ')');
+      if (!(s45 > s100 && s100 > s150 && s150 > s200)) {
+        f.push('Echt-LC Lenkung nicht monoton progressiv: ' + [s45, s100, s150, s200].map((v) => v.toFixed(2)).join('>'));
+      }
+      // F1 hat bei 160 km/h mehr Highspeed-Lenkautoritaet als VW Kaefer
+      const sF1 = miss(bauLc('redbull'), 160), sKaefer = miss(bauLc('vwkaefer'), 160);
+      if (!(sF1 > sKaefer + 0.05)) f.push('Echt-LC F1 vs Kaefer 160 km/h zu aehnlich: ' + sF1.toFixed(3) + ' vs ' + sKaefer.toFixed(3));
+      mass.push('Echt-LC 45/100/150/200=' + [s45, s100, s150, s200].map((v) => v.toFixed(2)).join('/') + ' (F1=' + sF1.toFixed(2) + '>Kaefer=' + sKaefer.toFixed(2) + ')');
+    } catch (e) {
+      f.push('Ausnahme: ' + (e && e.message || e));
+    } finally {
+      fahrhilfeModus = merkFh; VF.aktiv = merkVf;
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });
   // ============================== HOME ==============================
   // Der Schirm beim Laden, erreichbar ueber das Logo. Die Zahl der Einstellungen wird

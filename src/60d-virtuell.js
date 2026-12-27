@@ -4112,7 +4112,9 @@
     bmwm4gt3: 'img/autos/bmwm4gt3/', ferrari296gt3: 'img/autos/ferrari296gt3/', corvettec6r: 'img/autos/corvettec6r/',
     ferrari499p: 'img/autos/ferrari499p/', amggt3evo: 'img/autos/amggt3evo/', corvettec8r: 'img/autos/corvettec8r/',
     // v2.0.57: "Nissan GTR R34 Skyline | GT-R Skyline" von Pooya_dh (Sketchfab, CC BY 4.0), siehe img/autos/gtr_r34/LIZENZ.txt.
-    gtr_r34: 'img/autos/gtr_r34/' };
+    gtr_r34: 'img/autos/gtr_r34/',
+    // v2.0.61: Eigenbau Ferrari 412P (1967) mit 3 Lackierungen, V12 & VR-Cockpit (tools/blender_ferrari412p.py).
+    ferrari412p: 'img/autos/ferrari412p/' };
   // v1.6.27 (Issue #15): der RC Stunt Copter in der Garage. Er ist KEIN Auto: er hat kein
   // auto.json/auto.bin (VF_MODELL_PFADE), sondern wird als eigener Hubschrauber gebaut und
   // mit zwei Sticks geflogen. Ueberall, wo ein Auto-Modell oder ein Fahrprofil gebraucht wird,
@@ -4467,6 +4469,8 @@
     corvettec6r: [['compuware', 'Compuware #3']],
     // v2.0.60 BESTELLT: Corvette Z06 GT3.R (corvettec8r) 3 markenbereinigte Rennlackierungen (tools/corvettec8r_livree.py).
     corvettec8r: [['gelbschwarz', 'Gelb / Schwarz #81'], ['schwarzgelb', 'Schwarz / Gelb #82'], ['weissrot', 'Weiß / Rot #24']],
+    // v2.0.61 BESTELLT: Ferrari 412P (1967) 3 markenbereinigte Lackierungen (Weiss/Blau #25, Rot/Blau #26, Rosso Corsa).
+    ferrari412p: [['weissblau', 'Weiß / Blau #25'], ['rotblau', 'Rot / Blau #26'], ['rot', 'Rosso Corsa']],
     spirit300: [['GTR', 'GTR'], ['sport', 'Sport']],
     // v1.6.96: die elf Lackierungen des Archer R-9 (Namen aus Speed Dreams, die Texturen liegen
     // in auto.json unter "livree"; sie ersetzen die Karosserietextur).
@@ -4482,7 +4486,7 @@
   // fuer NPCs); vorschau.webp dieser Autos zeigt die Vorgabe, vorschau_<id>.webp die anderen Lackierungen und
   // vorschau_original.webp die Grundlackierung (tools/vorschau_bilder.py).
   // v1.8.105: beim Audi RS5 ist Weiss / Rot die Vorgabe (vorschau.webp).
-  const VF_LIVREE_VORGABE = { mustanggt3: 'indigo', p992gt3r: 'loewe', audirs5: 'weiss', mc12gt1: 'weissblau', lolat70: 'rot', capri_gr5: 'mampe', corvettec8r: 'gelbschwarz' };
+  const VF_LIVREE_VORGABE = { mustanggt3: 'indigo', p992gt3r: 'loewe', audirs5: 'weiss', mc12gt1: 'weissblau', lolat70: 'rot', capri_gr5: 'mampe', corvettec8r: 'gelbschwarz', ferrari412p: 'weissblau' };
   // v1.8.95 BESTELLT: "for each livery, you can replace a solid color." Bei diesen Autos ersetzt jede Lackierung im
   // Farbraster eine einfarbige Lackfarbe aehnlichen Tons (Lackierung -> Farbe-id in VF_LACK_FARBEN).
   const VF_LIVREE_STATT_FARBE = {
@@ -4497,7 +4501,7 @@
   // eintragen, dazu seine Lackierungen in VF_LIVREES und die Vorgabe in VF_LIVREE_VORGABE.
   // v1.8.105 BESTELLT: "Und füge für den Audi RS5 noch die Lackierungen aus den Bildern hinzu (alle anderen ausblenden)" -
   // der Audi zeigt nur seine vier Lackierungen (keine Lackfarben, kein Original mit der alten Grundtextur).
-  const VF_NUR_LIVREES = ['mustanggt3', 'p992gt3r', 'audirs5', 'mc12gt1', 'lolat70', 'capri_gr5'];
+  const VF_NUR_LIVREES = ['mustanggt3', 'p992gt3r', 'audirs5', 'mc12gt1', 'lolat70', 'capri_gr5', 'ferrari412p'];
   function vfNurLivrees(auto) { return VF_NUR_LIVREES.indexOf(auto) >= 0 && !!(VF_LIVREES[auto] && VF_LIVREES[auto].length) && !!VF_LIVREE_VORGABE[auto]; }
   function vfOhneFarbe(auto) {
     if (typeof vfIstRallyeModus === 'function' && vfIstRallyeModus()) return true;
@@ -4642,6 +4646,7 @@
             // img/autos/formel26/LIZENZ.txt. WIP: Fahrdaten geschaetzt (800 kg, viel Abtrieb).
             { v: 'formel26', name: t('Formel 2026 (Abu Saif, WIP)') },
             { v: 'porsche917k', name: t('Porsche 917K (WIP)') },
+            { v: 'ferrari412p', name: t('Ferrari 412P (1967)') },
             { v: 'ferrari512bb', name: t('Ferrari 512 BB LM (WIP)') },
             { v: 'ferrarisf26', name: t('Ferrari SF-26 (WIP)') },
             { v: 'lolat70', name: t('Lola T70 MkIII GT (WIP)') },
@@ -4787,7 +4792,7 @@
     // PR von gnen54 (07.12.2026): GT3 = Boxer 96 tiefer gestimmt, AMG GT = AMG-GT3-Aufnahme tiefer gestimmt.
     gt3: 'sd_boxer_dunkel', amggt: 'amg_gt3_dunkel',
     capri_gr5: 'capri_zakspeed',
-    porsche917k: 'porsche917k', ferrari512bb: 'ferrari512bb',
+    porsche917k: 'porsche917k', ferrari412p: 'f330p4', ferrari512bb: 'ferrari512bb',
     ferrarisf26: 'f1_2026', lolat70: 'lolat70',
     bmwm4gt3: 'm4gt3', ferrari296gt3: 'f296gt3', corvettec6r: 'c6r',
     ferrari499p: 'f499p', amggt3evo: 'amggt3', corvettec8r: 'z06gt3r', gtr_r34: 'rb26dett' };
@@ -4838,7 +4843,7 @@
     },
     classic_race: {
       id: 'classic_race', name: 'Historische Rennwagen', rang: 4,
-      autos: ['porsche917k', 'ferrari512bb', 'lolat70', 'capri_gr5', 'fmcgt4'],
+      autos: ['ferrari412p', 'porsche917k', 'ferrari512bb', 'lolat70', 'capri_gr5', 'fmcgt4'],
     },
     classic_fun: {
       id: 'classic_fun', name: 'Klassiker & Straßenwagen', rang: 5,

@@ -193,6 +193,12 @@
       gaenge: [128, 186, 244, 300, 355], kV: 124e3, kH: 142e3, dV: 6000, dH: 6900, sV: 40e3, sH: 26e3,
       muV: 1.52, muH: 1.82, bremsG: 1.82, lenkTempo: 1.08, gQuer: 1.48, gQuerV: 8.5e-5,
     },
+    ferrari412p: {
+      art: 'klassik_renn', m: 850, iz: 1120, ix: 300, iy: 1100, l: 2.400, vorn: 0.440, h: 0.34, spurV: 1.48, spurH: 1.49, rV: 0.288, rH: 0.320,
+      mRad: 28, kR: 245e3, jV: 0.98, jH: 1.28, fzV: 1980, fzH: 2520, ca: 0.88, caH0: 0.056, cwA: 0.84, kW: 309, motor: 'flat12', tauAuf: 0.060,
+      gaenge: [116, 168, 220, 272, 326], kV: 128e3, kH: 142e3, dV: 6200, dH: 6900, sV: 42e3, sH: 26e3,
+      muV: 1.50, muH: 1.78, bremsG: 1.80, lenkTempo: 1.10, gQuer: 1.46, gQuerV: 8.2e-5,
+    },
     ferrari512bb: {
       art: 'klassik_renn', m: 1050, iz: 1480, ix: 380, iy: 1480, l: 2.452, vorn: 0.430, h: 0.38, spurV: 1.58, spurH: 1.66, rV: 0.290, rH: 0.300,
       fzV: 2420, fzH: 3180, ca: 1.25, caH0: 0.055, cwA: 0.96, kW: 360, motor: 'flat12', tauAuf: 0.066,
@@ -1201,13 +1207,19 @@
       if (gasIn <= 0.02 && Math.abs(st.speedKmh) < cfg.crawlCutoffKmh && v < 2.0) output = 0;
     }
 
-    // 1:1 Kurvenkruemmung -> BLE servoAngle fuer das echte 1:50 Carrera-Hybrid-Auto
-    // v2.0.55:
-    //  - Im Mitlenken-Modus ('quer') bedeutet Byte 7 die gewuenschte QUERLAGE (-1..+1), keinen Radwinkel:
-    //    dort darf die Kruemmung die Querlage nicht beschneiden (sonst sind Scheitel & Boxengasse +1 unerreichbar).
-    //  - In Selbststeuern ('aus'): niedrige/mittlere Haarnadel-Tempi (<= 85 km/h) behalten kraeftigen Einschlag
-    //    fuer echte 1:50-Haarnadeln (insb. Porsche mit Heckmotor/neuer Firmware), waehrend schnelle Kurven (200 km/h)
-    //    weiterhin realistisch geschwindigkeitsabhaengig untersteuern.
+    // 1:1 Kurvenfuehrung -> BLE servoAngle fuer das echte 1:50 Carrera-Hybrid-Auto
+    // v2.0.55 / v2.0.61:
+    //  - Im Mitlenken-Modus ('quer'/'voll') bedeutet Byte 7 die gewuenschte QUERLAGE (-1..+1), keinen Radwinkel:
+    //    dort darf die Physik die Querlage nicht beschneiden (sonst sind Scheitel & Boxengasse +1 unerreichbar).
+    //  - In Selbststeuern ('aus'): Die bisherige rein geometrische 1/v^2-Ackermann-Umrechnung
+    //    (atan(0.054 * REAL_SCALE * kappa) / 26 Grad) lieferte ab 100 km/h nur noch 0,19..0,05 (Byte 7 = 24..7)
+    //    und verschwand vollstaendig im mechanischen Lenkspiel / der Firmware-Daempfung realer Autos.
+    //    Jetzt bildet der normierte LibreCorsa-Vorderradeinschlag (z.delta / vollNorm aus vfLpLenkung)
+    //    zusammen mit realer Untersteuer-Wirkung (st.pacUnter), Fahrzeug-Querhaftung/Abtrieb (W.gQuer + W.gQuerV*v^2),
+    //    Reifengrip (E.grip), Bremsblockieren (maxBlock) und einer sauber dosierbaren Geschwindigkeitskurve
+    //    das Fahrverhalten direkt aufs echte Lenkservo ab:
+    //      45 km/h ~ 0,94 (Byte 120) | 75 km/h ~ 0,83 (105) | 100 km/h ~ 0,68 (86) |
+    //      150 km/h ~ 0,51 (65)      | 200 km/h ~ 0,36 (46)
     const trim = (cfg.steerResponse || 3.0) / 3.0;
     const zug = (st.tyrePull || 0) * Math.min(1, Math.abs(st.speedKmh) / (cfg.topSpeedKmh * 0.15));
     const istEchtQuer = typeof fahrhilfeModus === 'string' && (fahrhilfeModus === 'quer' || fahrhilfeModus === 'voll')
@@ -1217,23 +1229,39 @@
       servoOut = u + zug * 0.4;
     } else {
       const vxAbs = Math.abs(z.vx);
-      const kappaKin = Math.tan(z.delta) / W.l;
-      const kappaDyn = vxAbs > 1.5 ? (z.r / vxAbs) : kappaKin;
-      // Bei langsamer Haarnadelfahrt (bis ~85 km/h = 23,6 m/s) staerker am kinematischen Einschlag bleiben,
-      // damit hecklastige Wagen (Porsche 992 GT3 R, vorn 40%) auf neuer Firmware nicht vor dem Scheitel verhungern.
-      const wDyn = Math.max(0, Math.min(1, (vxAbs - 14.0) / 14.0));
-      let kappa = kappaKin * (1 - wDyn) + kappaDyn * wDyn;
+      const v2 = Math.max(16, vxAbs * vxAbs);
+      const G = Math.PI / 180;
+      const spV = W.alV * G;
+      const ueberF = ohneHilfe ? 1.55 : 1;
+      const vollRef = Math.min(
+        lock,
+        W.l * (W.gQuer + W.gQuerV * v2) * 9.81 * Math.min(1, E.grip) / v2
+          + (isKey ? VF_LP_LENK.taste : (VF_LP_LENK.ueber + (VF_LP_LENK.ueberTempo - VF_LP_LENK.ueber) * Math.min(1, vxAbs / 62)) * ueberF) * spV
+          - 0.8 * W.alH * G + 0.02
+      );
+      let lenkAnteil = Math.max(-1, Math.min(1, z.delta / Math.max(0.035, vollRef)));
       if (!ueberAn) {
-        if (Math.abs(u) < 0.03) kappa = 0;
-        else if (kappa * u < 0) kappa = 0;
-        else if (Math.abs(kappa) > Math.abs(kappaKin)) kappa = Math.sign(kappa) * Math.abs(kappaKin);
+        if (Math.abs(u) < 0.03) lenkAnteil = 0;
+        else if (lenkAnteil * u < 0) lenkAnteil = 0;
       }
-      if (maxBlock > 0.05) kappa *= Math.max(0.28, 1 - 0.65 * maxBlock);
-      const deltaCh = Math.atan(LC_CH_RADSTAND_M * REAL_SCALE * kappa);
-      // Haarnadel-Verstaerkung fuer 1:50-Servogeometrie bei <= 90 km/h (klingt bis 150 km/h auf 1,0 ab)
+      // Reale Geschwindigkeits-Lenkkurve fuer 1:50-Servos (volle Autoritaet in Haarnadeln,
+      // satt steuerbar bei 100..200 km/h, trotzdem streng monoton progressiv):
+      // 45 km/h ~ 0,97 (Byte 123) | 75 km/h ~ 0,86 (109) | 100 km/h ~ 0,72 (91) |
+      // 150 km/h ~ 0,53 (67)      | 200 km/h ~ 0,38 (48)
       const kmhReal = vxAbs * 3.6;
-      const haarBoost = 1 + 0.35 * Math.max(0, Math.min(1, (140 - kmhReal) / 65));
-      servoOut = (deltaCh / LC_CH_LOCK_RAD) * trim * haarBoost + zug;
+      const tempoF = 1 / (1 + 0.78 * Math.pow(Math.max(0, kmhReal - 40) / 100, 1.65));
+      // Fahrzeugspezifischer Grip-/Abtriebsunterschied (z. B. F1 > GT3 > Kaefer bei Tempo) & Nass-/Kaltgrip
+      const gAuto = (W.gQuer || 1.6) + (W.gQuerV || 1e-4) * v2;
+      const gRef = 1.68 + 1.2e-4 * v2;
+      const autoGripF = Math.max(0.76, Math.min(1.16, Math.pow(gAuto / gRef, 0.55)));
+      const bodenGripF = Math.pow(Math.max(0.35, Math.min(1, E.grip)), 0.45);
+      // Echtes LibreCorsa-Untersteuern blendet ueber Haarnadel-Tempo (>75 km/h) sanft ein,
+      // damit enge 45..75 km/h Haarnadeln vollen Anschlag behalten und 100..200 km/h streng monoton bleiben.
+      const uBlend = Math.max(0, Math.min(1, (kmhReal - 75) / 55));
+      const unterF = 1 - 0.24 * uBlend * (1 - Math.max(0.30, Math.min(1, st.pacUnter)));
+      const blockF = maxBlock > 0.05 ? Math.max(0.28, 1 - 0.65 * maxBlock) : 1;
+      const ueberZuschlag = ueberAn && st.pacUeber > 0.02 ? (st.pacRichtung * st.pacUeber) : 0;
+      servoOut = (lenkAnteil * tempoF * autoGripF * bodenGripF * unterF * blockF + ueberZuschlag) * trim + zug;
     }
     engine.outputs.servoAngle = Math.max(-1, Math.min(1, servoOut));
     engine.outputs.motorPWM = Math.max(-1, Math.min(1, output));

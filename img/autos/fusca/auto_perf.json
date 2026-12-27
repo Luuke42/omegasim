@@ -1,8 +1,8 @@
 {
- "lod": "Performance-Fassung: 191861 statt 339702 Dreiecke (Karosserie per Vertex-Clustering 0,3 mm; Quadrik zerreisst die duenne Schale)",
- "ecken": 94773,
- "indizes": 575583,
- "indexAb": 1326822,
+ "lod": "Performance-Fassung: 220865 statt 497230 Dreiecke (Quadrik-Vereinfachung, 27.12.2026)",
+ "ecken": 171834,
+ "indizes": 662595,
+ "indexAb": 2405676,
  "teile": [
   {
    "name": "Karosserie",
@@ -10,184 +10,384 @@
    "gruppe": "auto",
    "tex": "fusca_blau.png",
    "ecke0": 0,
-   "ecken": 61316,
+   "ecken": 29855,
    "index0": 0,
-   "indizes": 379305
+   "indizes": 161343
   },
   {
    "name": "Rallyestreifen",
    "rolle": "dekor",
    "gruppe": "auto",
    "tex": "fusca_weiss.png",
-   "ecke0": 61316,
-   "ecken": 11223,
-   "index0": 379305,
-   "indizes": 63246
+   "ecke0": 29855,
+   "ecken": 4818,
+   "index0": 161343,
+   "indizes": 18141
   },
   {
-   "name": "Kennzeichen",
+   "name": "Blinker hinten",
    "rolle": "dekor",
    "gruppe": "auto",
-   "tex": "fusca_kennzeichen.webp",
-   "ecke0": 72539,
-   "ecken": 4,
-   "index0": 442551,
-   "indizes": 6
+   "tex": "fusca_blinker.png",
+   "ecke0": 34673,
+   "ecken": 657,
+   "index0": 179484,
+   "indizes": 2643
   },
   {
-   "name": "Chassis",
-   "rolle": "dekor",
+   "name": "Karosserie Rahmen 1",
+   "rolle": "karosserie",
    "gruppe": "auto",
-   "tex": "fusca_unterboden.png",
-   "ecke0": 72543,
-   "ecken": 5011,
-   "index0": 442557,
-   "indizes": 30270
+   "tex": "fusca_blau.png",
+   "ecke0": 35330,
+   "ecken": 43115,
+   "index0": 182127,
+   "indizes": 104844
   },
   {
-   "name": "Auspuff",
-   "rolle": "dekor",
+   "name": "Karosserie Rahmen 2",
+   "rolle": "karosserie",
    "gruppe": "auto",
-   "tex": "fusca_schwarz.png",
-   "ecke0": 77554,
-   "ecken": 900,
-   "index0": 472827,
-   "indizes": 5400
+   "tex": "fusca_blau.png",
+   "ecke0": 78445,
+   "ecken": 30419,
+   "index0": 286971,
+   "indizes": 104841
   },
   {
-   "name": "Innenraum",
+   "name": "INT_Innenhaut",
    "rolle": "dekor",
    "gruppe": "auto",
-   "tex": "fusca_innen.png",
-   "ecke0": 78454,
-   "ecken": 871,
-   "index0": 478227,
-   "indizes": 5382
+   "tex": "fusca_himmel.png",
+   "ecke0": 108864,
+   "ecken": 3874,
+   "index0": 391812,
+   "indizes": 16944
   },
   {
-   "name": "Lenkrad",
+   "name": "Zierteile",
    "rolle": "dekor",
    "gruppe": "auto",
-   "tex": "fusca_lenkrad.png",
-   "ecke0": 79325,
-   "ecken": 1268,
-   "index0": 483609,
-   "indizes": 9540
-  },
-  {
-   "name": "Fahrer",
-   "rolle": "dekor",
-   "gruppe": "auto",
-   "tex": "fusca_fahrer.png",
-   "ecke0": 80593,
-   "ecken": 2255,
-   "index0": 493149,
-   "indizes": 13494
+   "tex": "fusca_chrom.png",
+   "ecke0": 112738,
+   "ecken": 2335,
+   "index0": 408756,
+   "indizes": 11940
   },
   {
    "name": "Außenspiegel",
    "rolle": "dekor",
    "gruppe": "auto",
    "tex": "fusca_chrom.png",
-   "ecke0": 82848,
-   "ecken": 1182,
-   "index0": 506643,
-   "indizes": 7200
+   "ecke0": 115073,
+   "ecken": 2239,
+   "index0": 420696,
+   "indizes": 7368
   },
   {
    "name": "Rücklichter",
    "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "fusca_ruecklicht.png",
-   "ecke0": 84030,
-   "ecken": 178,
-   "index0": 513843,
-   "indizes": 1044
+   "ecke0": 117312,
+   "ecken": 658,
+   "index0": 428064,
+   "indizes": 2742
+  },
+  {
+   "name": "Karosserie Dach",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "fusca_blau.png",
+   "ecke0": 117970,
+   "ecken": 3977,
+   "index0": 430806,
+   "indizes": 19482
+  },
+  {
+   "name": "Rallyestreifen Dach",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "fusca_weiss.png",
+   "ecke0": 121947,
+   "ecken": 1437,
+   "index0": 450288,
+   "indizes": 5304
+  },
+  {
+   "name": "INT_Dachhimmel",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "fusca_himmel.png",
+   "ecke0": 123384,
+   "ecken": 3308,
+   "index0": 455592,
+   "indizes": 18666
   },
   {
    "name": "Scheinwerferglas",
    "rolle": "scheinwerferglas",
    "gruppe": "auto",
    "tex": "fusca_scheinwerfer.png",
-   "ecke0": 84208,
-   "ecken": 1868,
-   "index0": 514887,
-   "indizes": 11160
+   "ecke0": 126692,
+   "ecken": 2828,
+   "index0": 474258,
+   "indizes": 11070
   },
   {
-   "name": "Kasten Kofferraum",
+   "name": "Reflektor",
    "rolle": "dekor",
    "gruppe": "auto",
-   "tex": "fusca_schwarz.png",
-   "ecke0": 86076,
-   "ecken": 8,
-   "index0": 526047,
-   "indizes": 36
+   "tex": "fusca_chrom.png",
+   "ecke0": 129520,
+   "ecken": 400,
+   "index0": 485328,
+   "indizes": 1920
   },
   {
    "name": "Scheiben",
    "rolle": "glas",
    "gruppe": "auto",
    "tex": "fusca_glas.png",
-   "ecke0": 86084,
-   "ecken": 2575,
-   "index0": 526083,
-   "indizes": 12600
+   "ecke0": 129920,
+   "ecken": 2380,
+   "index0": 487248,
+   "indizes": 12117
+  },
+  {
+   "name": "INT_Armaturenbrett",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "fusca_brett.png",
+   "ecke0": 132300,
+   "ecken": 2732,
+   "index0": 499365,
+   "indizes": 11748
+  },
+  {
+   "name": "INT_Instrumente",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "fusca_uhren.webp",
+   "ecke0": 135032,
+   "ecken": 260,
+   "index0": 511113,
+   "indizes": 768
+  },
+  {
+   "name": "INT_Instrumentenringe",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "fusca_chrom.png",
+   "ecke0": 135292,
+   "ecken": 700,
+   "index0": 511881,
+   "indizes": 2760
+  },
+  {
+   "name": "Innenraum",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "fusca_innen.png",
+   "ecke0": 135992,
+   "ecken": 2495,
+   "index0": 514641,
+   "indizes": 9264
+  },
+  {
+   "name": "INT_Recaro",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "fusca_recaro.webp",
+   "ecke0": 138487,
+   "ecken": 3904,
+   "index0": 523905,
+   "indizes": 14580
+  },
+  {
+   "name": "Lenkrad",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "fusca_lenkrad.png",
+   "ecke0": 142391,
+   "ecken": 1354,
+   "index0": 538485,
+   "indizes": 4380
+  },
+  {
+   "name": "Fahrer",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "fusca_anzug.png",
+   "ecke0": 143745,
+   "ecken": 4581,
+   "index0": 542865,
+   "indizes": 15426
+  },
+  {
+   "name": "Fahrer Handschuhe",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "fusca_schwarz.png",
+   "ecke0": 148326,
+   "ecken": 839,
+   "index0": 558291,
+   "indizes": 4986
+  },
+  {
+   "name": "Fahrer Helm",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "fusca_helm.png",
+   "ecke0": 149165,
+   "ecken": 729,
+   "index0": 563277,
+   "indizes": 4362
+  },
+  {
+   "name": "Fahrer Visier",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "fusca_schwarz.png",
+   "ecke0": 149894,
+   "ecken": 385,
+   "index0": 567639,
+   "indizes": 2028
+  },
+  {
+   "name": "Fahrer Gurt",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "fusca_gurt.png",
+   "ecke0": 150279,
+   "ecken": 629,
+   "index0": 569667,
+   "indizes": 3684
+  },
+  {
+   "name": "Chassis",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "fusca_unterboden.png",
+   "ecke0": 150908,
+   "ecken": 6331,
+   "index0": 573351,
+   "indizes": 24330
+  },
+  {
+   "name": "Auspuff",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "fusca_schwarz.png",
+   "ecke0": 157239,
+   "ecken": 1499,
+   "index0": 597681,
+   "indizes": 7200
+  },
+  {
+   "name": "Kasten Kofferraum",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "fusca_schwarz.png",
+   "ecke0": 158738,
+   "ecken": 8,
+   "index0": 604881,
+   "indizes": 36
+  },
+  {
+   "name": "Kennzeichen",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "fusca_kennzeichen.png",
+   "ecke0": 158746,
+   "ecken": 4,
+   "index0": 604917,
+   "indizes": 6
   },
   {
    "name": "Reifen vorn",
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "fusca_reifen.png",
-   "ecke0": 88659,
-   "ecken": 1800,
-   "index0": 538683,
-   "indizes": 10800,
-   "achse": "vorn"
+   "achse": "vorn",
+   "ecke0": 158750,
+   "ecken": 1200,
+   "index0": 604923,
+   "indizes": 5874
   },
   {
    "name": "Felge vorn",
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "fusca_felge.png",
-   "ecke0": 90459,
-   "ecken": 1782,
-   "index0": 549483,
-   "indizes": 10800,
-   "achse": "vorn"
+   "achse": "vorn",
+   "ecke0": 159950,
+   "ecken": 5264,
+   "index0": 610797,
+   "indizes": 22050
   },
   {
    "name": "Reifen hinten",
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "fusca_reifen.png",
-   "ecke0": 92241,
-   "ecken": 750,
-   "index0": 560283,
-   "indizes": 4500,
-   "achse": "hinten"
+   "achse": "hinten",
+   "ecke0": 165214,
+   "ecken": 1216,
+   "index0": 632847,
+   "indizes": 5892
   },
   {
    "name": "Felge hinten",
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "fusca_felge.png",
-   "ecke0": 92991,
-   "ecken": 1782,
-   "index0": 564783,
-   "indizes": 10800,
-   "achse": "hinten"
+   "achse": "hinten",
+   "ecke0": 166430,
+   "ecken": 4473,
+   "index0": 638739,
+   "indizes": 20112
+  },
+  {
+   "name": "Oelkuehler Netz",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "fusca_kuehler.webp",
+   "ecke0": 170903,
+   "ecken": 8,
+   "index0": 658851,
+   "indizes": 12
+  },
+  {
+   "name": "Oelkuehler",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "fusca_alu.png",
+   "ecke0": 170911,
+   "ecken": 552,
+   "index0": 658863,
+   "indizes": 1998
+  },
+  {
+   "name": "Oelkuehler Leitungen",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "fusca_schwarz.png",
+   "ecke0": 171463,
+   "ecken": 371,
+   "index0": 660861,
+   "indizes": 1734
   }
  ],
  "format": "k16",
  "quant": {
   "pos": [
-   0.0023809075355529785,
-   0.49180813133716583,
-   -0.0423663854598999,
-   2.8961283332512006e-05,
-   3.0266729557223506e-05,
-   6.127320738202845e-05
+   0.0,
+   0.516626700758934,
+   -0.04701972007751465,
+   2.847047954744083e-05,
+   3.102415712234735e-05,
+   6.113103446945315e-05
   ],
   "uv": [
    0.5,
@@ -198,9 +398,14 @@
  },
  "cockpitAusblenden": [
   "Fahrer",
+  "Fahrer Handschuhe",
+  "Fahrer Helm",
+  "Fahrer Visier",
+  "Fahrer Gurt",
+  "INT_Instrumente",
+  "INT_Instrumentenringe",
   "Lenkrad",
-  "Innenraum",
   "Kasten Kofferraum",
-  "Außenspiegel"
+  "INT_Recaro"
  ]
 }

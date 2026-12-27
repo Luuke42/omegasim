@@ -61,7 +61,7 @@
   function vfSpbWeich(a, b, x) { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
   // Die Autos dieses Bildes mit Ebene, Staerke und Bildausschnitt (uv 0..1, schon mit Rand fuer die Unschaerfe), nahe zuerst.
   function vfSpbAutos(L, K) {
-    const auge = K.auge, aus = [], ueber = (VF.frei && VF.frei.matteUeber > 0) ? VF.frei.matteUeber : 0, ty = Math.tan(K.fov * Math.PI / 360);
+    const auge = K.auge, aus = [], ueber = VF.hoehe ? 0 : vfMatteHoch(), ty = Math.tan(K.fov * Math.PI / 360);
     for (const a of L) {
       const D = Math.hypot(a.x - auge[0], a.y - auge[2]);
       if (D > VF_SPB.weit) continue;

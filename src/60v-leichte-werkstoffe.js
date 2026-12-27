@@ -284,9 +284,13 @@
       + ' float nv = max(dot(N, V), 0.02), nl = max(dot(N, SONNE), 0.0), h = max(vw.y - bodenY, 0.0); vec3 k = karte(vw, h); float so = k.r;' + (q ? ' if (nl > 0.0 && schatt > 0.5) so *= 1.0 - autoSchatten(vsp);' : '')
       + ' float ob = 0.5 + 0.5 * N.y, ho = smoothstep(0.0, 1.6, h), ra2 = mix(1.0, 1.0 - 0.62 * smoothstep(0.75, 1.45, h), max(gum, step(0.505, klar) * step(klar, 0.535)));'
       + ' vec3 himmel = himF * (ob * (0.62 + 0.38 * ob) * mix(0.70, 1.0, max(ho, ob)) * k.g) + mix(horF, himF, 0.5) * (0.26 * (1.0 - N.y * N.y) * k.g * mix(0.55, 1.0, ho)), un = bodF * (sonF * (0.85 * mix(0.30, 1.0, k.r)) + himF);'
+      // PR Gnen54 (27.12.2026: 356 "silber metallic", nicht hellgrau): klar ab 1,4 (auto.json lack.glanz ab 2,8) = Metallic-Lack.
+      // Die Aluplaettchen unter dem Klarlack streuen kaum, sie spiegeln breit und in Lackfarbe: hell zum Licht, dunkel davon weg.
+      + ' float me = lk * smoothstep(1.4, 1.8, klar) * (1.0 - opak); vec3 alM = min(al * 1.9, vec3(0.62)); al *= 1.0 - 0.72 * me;'
       + ' vec3 di = al * (sonF * (nl * so) + (himmel + un * ((1.0 - ob) * mix(mix(0.10, 0.75, ho), 1.0, clamp(1.0 + N.y, 0.0, 1.0) * 0.5))) * ra2' + (vfU3Dunkel() ? ' + strahl(vw, N, 0.06)' + vfStrLichtGlsl('ob') : '') + ');'
       + ' vec3 R = reflect(-V, N); float F = fres(f0, nv, ra), oc = mix(mix(0.25, 0.85, ho), 1.0, smoothstep(-0.35, 0.12, R.y)) * mix(0.62, 1.0, k.g) * ra2; vec3 sp = umgeb(R, ra, un) * (F * oc * (1.0 + 0.8 * nass * (1.0 - gum)));'
       + ' if (nl * so > 0.0) { vec3 H = normalize(V + SONNE); float nh = max(dot(N, H), 0.0), fh = fres(f0, max(dot(H, V), 0.0), 0.0), rk = max(ra * 0.5, 0.075); sp += sonF * (3.14159 * nl * so * fh * (0.70 * min(ggx(nh, ra) * sicht(nl, nv, ra), spbPass > 0.5 ? 10.0 : 40.0) + 0.30 * lk * min(ggx(nh, rk) * sicht(nl, nv, rk), spbPass > 0.5 ? 10.0 : 160.0))); }'
+      + ' if (me > 0.0) { vec3 mS = umgeb(R, 0.40, un) * oc; if (nl * so > 0.0) { vec3 Hm = normalize(V + SONNE); mS += sonF * (3.14159 * nl * so * min(ggx(max(dot(N, Hm), 0.0), 0.42) * sicht(nl, nv, 0.42), 6.0)); } sp += alM * mS * (me * (1.0 - F)); }'
       + ' vec3 c = di * (1.0 - F) + sp;'
       + ' if (emis > 0.0) { float hell = 0.30 + 0.95 * max(tb.r, max(tb.g, tb.b)); c += (tint.r > 0.7 && tint.g < 0.3 ? mix(' + n3(VF_U3_AUTO.rueck) + ', ' + n3(VF_U3_AUTO.brems) + ', smoothstep(2.45, 3.1, emis)) * min(emis * 0.45, 1.0) : ' + n3(VF_U3_AUTO.front) + ' * min(emis * 0.40, 1.1)) * hell; }'
       + ' if (glas > 0.0 && opak < 0.5) { a = mix(a, 1.0, clamp(F * 1.1, 0.0, 1.0)); if (glas > 0.5) c = al * 0.35 * himmel + sp; }'

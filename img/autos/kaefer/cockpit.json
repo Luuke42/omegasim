@@ -1,18 +1,18 @@
 {
  "version": 2,
- "style": "waveB_classic_kaefer",
+ "style": "fusca_eigen",
  "atlas": "img/autos/vr_cockpit_atlas.webp",
  "atlas_n": "img/autos/vr_cockpit_atlas_n.webp",
  "vr_eye": [
-  0.375,
+  0.305,
   1.128,
-  -0.022
+  0.11
  ],
  "hide_old_interior": false,
  "lenkrad": {
   "pivot": [
-   0.375,
-   0.87,
+   0.332,
+   0.845,
    0.415
   ],
   "tilt_deg": 25.0,
@@ -29,153 +29,144 @@
   },
   "L": {
    "pos": [
-    0.815,
-    1.038,
-    0.475
+    0.83,
+    1.07,
+    0.661
    ],
    "yaw": 14.0
   },
   "R": {
    "pos": [
-    -0.815,
-    1.038,
-    0.475
+    -0.83,
+    1.07,
+    0.661
    ],
    "yaw": -14.0
   }
  },
- "ecken": 24669,
- "indizes": 77178,
+ "ecken": 27709,
+ "indizes": 115968,
  "teile": [
   {
-   "name": "INT_KAEFER_Cabin",
+   "name": "INT_FUSCA_Cabin",
    "gruppe": "cockpit",
    "rolle": "cockpit",
-   "ecke0": 0,
-   "ecken": 4118,
-   "index0": 0,
-   "indizes": 14148,
    "rough": 0.82,
-   "metal": 0.05
-  },
-  {
-   "name": "INT_KAEFER_Dash",
-   "gruppe": "cockpit",
-   "rolle": "cockpit",
-   "ecke0": 4118,
-   "ecken": 2237,
-   "index0": 14148,
-   "indizes": 8778,
-   "rough": 0.78,
-   "metal": 0.08
+   "metal": 0.05,
+   "ecke0": 0,
+   "ecken": 274,
+   "index0": 0,
+   "indizes": 840
   },
   {
    "name": "INT_LiveDash",
    "gruppe": "cockpit",
    "rolle": "cockpit_emissive",
-   "ecke0": 6355,
-   "ecken": 175,
-   "index0": 22926,
-   "indizes": 480,
    "rough": 0.14,
-   "metal": 0.05
+   "metal": 0.05,
+   "ecke0": 274,
+   "ecken": 142,
+   "index0": 840,
+   "indizes": 384
   },
   {
-   "name": "INT_KAEFER_Controls",
+   "name": "INT_FUSCA_Controls",
    "gruppe": "cockpit",
    "rolle": "cockpit",
-   "ecke0": 6530,
-   "ecken": 9002,
-   "index0": 23406,
-   "indizes": 30696,
    "rough": 0.28,
-   "metal": 0.82
+   "metal": 0.82,
+   "ecke0": 416,
+   "ecken": 5720,
+   "index0": 1224,
+   "indizes": 26568
   },
   {
-   "name": "INT_KAEFER_Seats",
+   "name": "INT_Recaro",
    "gruppe": "cockpit",
    "rolle": "cockpit",
-   "ecke0": 15532,
-   "ecken": 3656,
-   "index0": 54102,
-   "indizes": 12048,
-   "rough": 0.76,
-   "metal": 0.04
+   "rough": 0.88,
+   "metal": 0.04,
+   "tex": "img/autos/recaro_pepita.webp",
+   "ecke0": 6136,
+   "ecken": 16092,
+   "index0": 27792,
+   "indizes": 77148
   },
   {
    "name": "INT_Spiegel_M",
    "gruppe": "fest",
    "rolle": "spiegel_m",
-   "ecke0": 19188,
-   "ecken": 25,
-   "index0": 66150,
-   "indizes": 72,
    "rough": 0.04,
-   "metal": 0.92
+   "metal": 0.92,
+   "ecke0": 22228,
+   "ecken": 25,
+   "index0": 104940,
+   "indizes": 72
   },
   {
    "name": "INT_Spiegel_L",
    "gruppe": "fest",
    "rolle": "spiegel_l",
-   "ecke0": 19213,
-   "ecken": 25,
-   "index0": 66222,
-   "indizes": 72,
    "rough": 0.04,
-   "metal": 0.92
+   "metal": 0.92,
+   "ecke0": 22253,
+   "ecken": 25,
+   "index0": 105012,
+   "indizes": 72
   },
   {
    "name": "INT_Spiegel_R",
    "gruppe": "fest",
    "rolle": "spiegel_r",
-   "ecke0": 19238,
-   "ecken": 25,
-   "index0": 66294,
-   "indizes": 72,
    "rough": 0.04,
-   "metal": 0.92
+   "metal": 0.92,
+   "ecke0": 22278,
+   "ecken": 25,
+   "index0": 105084,
+   "indizes": 72
   },
   {
    "name": "INT_Wheel_V31_Matte",
    "gruppe": "lenkrad",
    "rolle": "cockpit",
-   "ecke0": 19263,
-   "ecken": 3156,
-   "index0": 66366,
-   "indizes": 4896,
    "rough": 0.88,
    "metal": 0.15,
-   "tex": "img/autos/vr_wheels_atlas.webp"
+   "tex": "img/autos/vr_wheels_atlas.webp",
+   "ecke0": 22303,
+   "ecken": 3156,
+   "index0": 105156,
+   "indizes": 4896
   },
   {
    "name": "INT_Wheel_V31_Trim",
    "gruppe": "lenkrad",
    "rolle": "cockpit",
-   "ecke0": 22419,
-   "ecken": 2250,
-   "index0": 71262,
-   "indizes": 5916,
    "rough": 0.16,
    "metal": 0.15,
-   "tex": "img/autos/vr_wheels_atlas.webp"
+   "tex": "img/autos/vr_wheels_atlas.webp",
+   "ecke0": 25459,
+   "ecken": 2250,
+   "index0": 110052,
+   "indizes": 5916
   }
  ],
  "format": "k16",
- "indexAb": 345366,
+ "indexAb": 387926,
  "quant": {
   "pos": [
-   0.0,
-   0.8097869753837585,
-   -0.17522338032722473,
-   2.5397121304176652e-05,
-   1.848771566510379e-05,
-   2.9151994730113833e-05
+   2.9802322387695312e-08,
+   0.7855023667216301,
+   0.1505652815103531,
+   2.726308211752896e-05,
+   1.7105696517256184e-05,
+   1.5771746540846677e-05
   ],
   "uv": [
-   0.5008069360628724,
-   0.49875000468455255,
-   1.5005739649332712e-05,
-   1.4992217928165246e-05
+   0.5012501562014222,
+   0.5010470449924469,
+   1.4992213231334426e-05,
+   1.5105226200180713e-05
   ]
- }
+ },
+ "oelInstrumente": true
 }

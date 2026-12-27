@@ -38238,7 +38238,7 @@
     const rm = $('race-mode'), merkRm = rm ? rm.value : null;
     const merkA = localStorage.getItem(VF_AUTO_STORE);
     try {
-      const gt3 = ['p992gt3r', 'mustanggt3', 'audirs5', 'mc12gt1', 'capri_gr5'], formel = ['formel26'], gnen = ['gt3', 'amggt', 'kaefer', 'spider', 'caravelle', 'fusca'];
+      const gt3 = ['p992gt3r', 'mustanggt3', 'audirs5', 'mc12gt1', 'capri_gr5'], formel = ['formel26'], gnen = ['gt3', 'amggt', 'kaefer', 'spider', 'caravelle', 'fusca', 'p356'];
       const kopf = gt3.concat(formel, gnen);
       rm.value = 'race';
       const L = vfAutoListe().map((a) => a.v);
@@ -38991,6 +38991,109 @@
     } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
     finally { [VF.leistungF, VF.vmaxF, VF.momentU] = merk; }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass };
+  });
+  // PR Gnen54 (27.12.2026): Kaefer 1303 und Fusca auf Karosserien von Vehicle World (Dach geschlossen), neu: Porsche 356 A.
+  stAdd('Virtuell PR Gnen54 (27.12.2026): Käfer 1303 (Mooneyes), Fusca und Porsche 356 A mit Modell, leichter Fassung, Lizenztext, geschlossenem Dach und richtig sitzenden Rädern', async () => {
+    if (location.protocol === 'file:') return { skip: true, mass: 'file://, der Browser verbietet das Laden' };
+    const f = [], mass = [], hol = async (u) => { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) throw new Error(u + ' ' + r.status); return r; };
+    const MUSS = { kaefer: ['PLATE Dekor', 'Felge innen', 'INT_Armaturenbrett', 'Blinker hinten'], fusca: ['Oelkuehler', 'Oelkuehler Netz', 'INT_Armaturenbrett', 'Blinker hinten'],
+      p356: ['Felgenbett vorn', 'Felgenbett hinten', 'Instrumente', 'Rennstreifen'] };
+    try {
+      if (!vfAutoListe().some((a) => a.v === 'p356') || VF_MOTOR_FEST.p356 !== 'fusca1500') f.push('356 nicht in der Liste oder ohne Klang');
+      for (const id of Object.keys(MUSS)) {
+        const O = vfModellPfad(id), A = await (await hol(O + 'auto.json')).json(), P = await (await hol(O + 'auto_perf.json')).json(), txt = await (await hol(O + 'LIZENZ.txt')).text();
+        if (!/Vehicle World/.test(txt) || !/Vehicle World/.test(A.lizenz)) f.push(id + ': Lizenztext');
+        if (P.format !== 'k16') f.push(id + ': leicht nicht kompakt');
+        for (const [M, d] of [[A, 'auto'], [P, 'auto_perf']]) {
+          const B = await (await hol(O + d + '.bin')).arrayBuffer(), G = vfBinEntpacken(M, B), E = G.ecken, I = G.indizes, wo = id + ' ' + d;
+          if (B.byteLength !== M.indexAb + M.indizes * 2) f.push(wo + ': Dateilaenge');
+          for (const n of MUSS[id].concat(['Karosserie', 'Scheiben', 'INT_Recaro', 'Fahrer Helm', 'Lenkrad', 'Rücklichter'])) if (!M.teile.some((t) => t.indizes && (t.name === n || t.name.indexOf(n + ' ') === 0))) f.push(wo + ' ohne ' + n);
+          // Dach zu: ueber der Dachmitte (x 0, z 0) liegt ein Dreieck der Karosserie, bei keinem der drei ein Faltdach
+          if (M.teile.some((t) => /Faltdach/.test(t.name))) f.push(wo + ': Faltdach');
+          let zu = false;
+          for (const t of M.teile) if (/^(Karosserie|Rennstreifen|Rallyestreifen)/.test(t.name)) for (let i = t.index0; i < t.index0 + t.indizes && !zu; i += 3) {
+            const D = [0, 1, 2].map((k) => { const e = (t.ecke0 + I[i + k]) * 8; return [E[e], E[e + 1], E[e + 2]]; });
+            if (D[0][1] < 1.2) continue;
+            const s = [0, 1, 2].map((k) => { const u = D[k], v = D[(k + 1) % 3]; return (u[0] - 0.01) * v[2] - (v[0] - 0.01) * u[2]; });
+            zu = s.every((x) => x >= 0) || s.every((x) => x <= 0);
+          }
+          if (!zu) f.push(wo + ': Dach offen');
+          // Rad-Modell: +x zeigt nach aussen, die lange Nabe nach innen
+          const h = M.teile.find((t) => t.name === 'Felge hinten');
+          if (h) { let lo = 9, hi = -9; for (let i = h.ecke0; i < h.ecke0 + h.ecken; i++) { lo = Math.min(lo, E[i * 8]); hi = Math.max(hi, E[i * 8]); } if (hi > -lo) f.push(wo + ': Hinterraeder verkehrt herum'); }
+        }
+        for (const t of new Set([...A.teile, ...P.teile].map((x) => x.tex).filter((x) => x))) await hol(t.indexOf('/') < 0 ? O + t : t);
+        mass.push(id + ' ' + A.indizes / 3 + ' / ' + P.indizes / 3 + ' Dreiecke');
+      }
+      for (const id of ['kaefer', 'fusca']) {
+        const c = await (await hol(vfModellPfad(id) + 'cockpit.json')).json();
+        if (!c.oelInstrumente || !c.teile.some((t) => t.name === 'INT_LiveDash' && t.indizes >= 4 * 3 * 24)) f.push(id + ': nicht vier bewegte Instrumente');
+        for (const t of new Set(c.teile.map((x) => x.tex).filter((x) => x))) await hol(t.indexOf('/') < 0 ? vfModellPfad(id) + t : t);
+      }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+  stAdd('Virtuell PR Gnen54 (27.12.2026): Öldruck und Öltemperatur folgen Drehzahl und Last', () => {
+    const f = [], alt = vfOelStandZ;
+    let o = null;
+    try {
+      vfOelStandZ = { c: 60, t: 0 };
+      const kalt = vfOelStand(0.8, 1, 1000);
+      for (let i = 1; i <= 600; i++) o = vfOelStand(0.8, 1, 1000 + i * 500);
+      if (!(o.c > 105 && o.c < 122)) f.push('Oel unter Last ' + o.c.toFixed(0) + ' °C');
+      if (!(o.bar < kalt.bar)) f.push('Oeldruck faellt nicht mit heissem Oel');
+      const leer = vfOelStand(0.1, 0, 301500);
+      if (!(leer.bar < o.bar && leer.bar >= 0.6)) f.push('Oeldruck im Leerlauf ' + leer.bar.toFixed(1));
+    } finally { vfOelStandZ = alt; }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : o.c.toFixed(0) + ' °C, ' + o.bar.toFixed(1) + ' bar unter Last' };
+  });
+  stAdd('Virtuell PR Gnen54 (27.12.2026): Metallic-Lack ab lack.glanz 2,8, nur auf der Karosserie des Porsche 356 A', async () => {
+    if (location.protocol === 'file:') return { skip: true, mass: 'file://, der Browser verbietet das Laden' };
+    const f = [];
+    try {
+      const m = await (await fetch(vfModellPfad('p356') + 'auto.json', { cache: 'no-store' })).json(), l = m.lack || {};
+      if (!(l.glanz * 0.5 >= 1.8)) f.push('356 nicht metallic: ' + l.glanz);
+      if (![vfU3AutoProg, vfU3AutoProgL].every((q) => /smoothstep\(1\.4, 1\.8, klar\)/.test(q.toString()))) f.push('Autoshader ohne Metallic-Lack');
+      const T = m.teile.filter((t) => t.tex === l.tex);
+      if (!T.length || T.some((t) => !/^Karosserie/.test(t.name))) f.push('lack.tex trifft nicht genau die Karosserie');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'nur Karosserie' };
+  });
+  stAdd('Virtuell PR Gnen54 (27.12.2026): Autos stehen auf der Druckbild-Matte (0,08) und ohne Matte auf der Bahn', () => {
+    const f = [], merk = { frei: VF.frei, hoehe: VF.hoehe, gel: VF.gel, rallye: VF.rallye, pts: VF.pts, idx: VF.idx, x: VF.x, y: VF.y };
+    try {
+      VF.gel = null; VF.rallye = null; VF.pts = [{ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 20, y: 0 }]; VF.idx = 0; VF.x = 5; VF.y = 0;
+      const stand = () => [vfLage(5, 0, 90)[13], vfLage(12, 3, 90)[13], vfHzSpieler().z];
+      for (const k of ['indeq', 'toerner3', 'toerner3steil']) {
+        VF.frei = { matteUeber: VF_FREIE[k].matteUeber || 0, autoUeber: VF_FREIE[k].autoUeber || 0 };
+        vfHoeheVorbereiten();
+        if (stand().some((z) => Math.abs(z - 0.08) > 1e-6)) f.push(k + ': Auto auf ' + stand().map((z) => z.toFixed(3)).join('/'));
+      }
+      VF.frei = null; vfHoeheVorbereiten();
+      if (stand().some((z) => z !== 0) || VF.hoehe) f.push('ohne Matte nicht auf der Bahn');
+      if (VF_FREIE.gravelpark.autoUeber !== 0.08) f.push('Gravel Park ohne Mattenhoehe');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); } finally { Object.assign(VF, merk); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Aufstand 0,08 auf Matten, 0 sonst' };
+  });
+  stAdd('Virtuell PR Gnen54 (27.12.2026): Porsche 356 A, Fusca und Käfer 1303 in einer Klasse, LibreCorsa-Werte des 356 nahe am Fusca', () => {
+    const f = [], drei = ['p356', 'fusca', 'kaefer'];
+    if (drei.some((id) => vfAutoKlasse(id) !== 'classic_fun')) f.push('Klassen: ' + drei.map((id) => vfAutoKlasse(id)).join());
+    const fahr = (id) => {
+      const W = vfLpWagen(id, 0), lauf = (v, gas, lenk, n) => {
+        const z = vfLpNeu(W); z.T.fill(83); z.Tk.fill(83); z.vx = v;
+        for (let i = 0; i < 4; i++) z.w[i] = v / W.R[i];
+        z.gang = vfLpGangFuer(z); z.gangAus = z.gang; z.n = vfLpDrehzahl(z, z.gang); z.kup = 1;
+        const E = vfLpEingabeNeu(); E.halten = !!lenk; E.warm = false; E.gas = gas; E.tc = 5;
+        for (let i = 0; i < n; i++) { vfLpLenkung(z, lenk, E, false, 0.002); vfLpSchritt(z, E, 0.002); }
+        return z;
+      };
+      const a = lauf(18, 1, 0, 500), c = lauf(80 / 3.6, 0.25, 0.85, 1200);
+      return { m: W.m, v: a.vx * 3.6, g: Math.abs(c.vx * c.r) / 9.81 };
+    };
+    const A = fahr('p356'), B = fahr('fusca');
+    if (!(A.m === 820 && Math.abs(A.v / B.v - 1) < 0.05 && Math.abs(A.g / B.g - 1) < 0.05)) f.push('LibreCorsa 356 weicht ab');
+    const z = (n, x) => n + ' ' + x.v.toFixed(1) + ' km/h nach 1 s ab 65, ' + x.g.toFixed(2) + ' g';
+    return { ok: !f.length, mass: f.concat([z('356', A), z('Fusca', B)]).join(' | ') };
   });
   // v1.8.105 BESTELLT: "der rote Porsche mit Drachen sollte etwas dunkelroter sein, goldene Felgen haben, und sehr glänzend sein
   // (glänzender Lack)"

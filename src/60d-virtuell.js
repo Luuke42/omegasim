@@ -3890,15 +3890,27 @@
     }
     // v1.8.70: echte Strecke - keine Bruecke, aber VF.hoehe gesetzt (leer), damit alle Stellen mit "VF.hoehe ? vfHz(...)" die
     // Gelaendehoehe nehmen (vfHz und vfHzSpieler fragen dann das Raster).
-    VF.hoehe = seg.length ? seg : ((VF.gel || (VF.frei && VF.frei.relief)) ? [] : null);   // 23.12.2026: Gravel-Park-Relief
+    VF.hoehe = seg.length ? seg : ((VF.gel || (VF.frei && VF.frei.relief) || vfMatteHoch()) ? [] : null);   // 23.12.2026: Gravel-Park-Relief; 27.12.2026: Matten
   }
   const VF_HZ_NULL = { z: 0, p: 0 };
+  // PR Gnen54 (27.12.2026: "reifen stecken in der fahrbahn"): die Druckbild-Matten liegen 0,08 Einheiten (4,3 cm am Auto) ueber
+  // der Fahrbahnebene y = 0, auf der die Autos bisher standen. Die Hoehe der Autos (vfHz, vfHzSpieler) enthaelt daher die Matte;
+  // Schatten, Spuren, Spiegelbild und Kameras lesen dieselbe Hoehe. vfHoeheVorbereiten haelt VF.hoehe dafuer auch auf
+  // ebenen Matten gesetzt. Gravel Park: nur, wo Matte liegt (vfGpHz).
+  function vfMatteHoch() { const F = VF.frei; return !F ? 0 : F.matteUeber > 0 ? F.matteUeber : F.autoUeber > 0 ? F.autoUeber : 0; }
+  function vfHzMatte(H) {
+    const m = vfMatteHoch();
+    return m ? { z: H.z + m, p: H.p, r: H.r } : H;
+  }
   function vfHzSeg(sg, x, y, vor) {
     const t = Math.max(0, Math.min(1, ((x - sg.ax) * sg.ex + (y - sg.ay) * sg.ey) / sg.l));
     const p = Math.atan2(sg.z1 - sg.z0, sg.l);
     return { z: sg.z0 + (sg.z1 - sg.z0) * t, p: vor ? p : -p };
   }
   function vfHz(x, y, h) {
+    return VF.hoehe && !VF.rallye && !(VF.frei && VF.frei.relief) ? vfHzMatte(vfHzOhneMatte(x, y, h)) : vfHzOhneMatte(x, y, h);
+  }
+  function vfHzOhneMatte(x, y, h) {
     if (VF.rallye && typeof vfRallyeHz === 'function') return vfRallyeHz(x, y, h);
     if (VF.frei && VF.frei.relief && typeof vfGpHz === 'function') return vfGpHz(x, y, h);   // 23.12.2026 Gravel Park
     if (VF.gel) return vfGelHz(x, y, h);   // v1.8.70: echte Strecke
@@ -3916,6 +3928,9 @@
   }
   // Eigenes Auto: ueber den Bahnpunkt (auch quer stehend auf der Bruecke eindeutig).
   function vfHzSpieler() {
+    return VF.hoehe && !VF.rallye && !(VF.frei && VF.frei.relief) ? vfHzMatte(vfHzSpielerOhneMatte()) : vfHzSpielerOhneMatte();
+  }
+  function vfHzSpielerOhneMatte() {
     if (VF.rallye && typeof vfRallyeHz === 'function') return vfRallyeHz(VF.x, VF.y, VF.h);
     if (VF.frei && VF.frei.relief && typeof vfGpHz === 'function') return vfGpFedern(vfGpHz(VF.x, VF.y, VF.h));
     if (VF.gel) return vfGelHz(VF.x, VF.y, VF.h);   // v1.8.70: echte Strecke
@@ -4104,7 +4119,8 @@
     porsche917k: 'img/autos/porsche917k/', ferrari512bb: 'img/autos/ferrari512bb/',
     ferrarisf26: 'img/autos/ferrarisf26/', lolat70: 'img/autos/lolat70/',
     bmwm4gt3: 'img/autos/bmwm4gt3/', ferrari296gt3: 'img/autos/ferrari296gt3/', corvettec6r: 'img/autos/corvettec6r/',
-    ferrari499p: 'img/autos/ferrari499p/', amggt3evo: 'img/autos/amggt3evo/', corvettec8r: 'img/autos/corvettec8r/' };
+    ferrari499p: 'img/autos/ferrari499p/', amggt3evo: 'img/autos/amggt3evo/', corvettec8r: 'img/autos/corvettec8r/',
+    p356: 'img/autos/p356/' };   // PR Gnen54 (27.12.2026)
   // v1.6.27 (Issue #15): der RC Stunt Copter in der Garage. Er ist KEIN Auto: er hat kein
   // auto.json/auto.bin (VF_MODELL_PFADE), sondern wird als eigener Hubschrauber gebaut und
   // mit zwei Sticks geflogen. Ueberall, wo ein Auto-Modell oder ein Fahrprofil gebraucht wird,
@@ -4235,7 +4251,7 @@
     // breit: Raster statt fester Bahnbreite), Start an den Pollern mit Startampel auf dem mittleren Poller (60k4-gravelpark.js).
     // Eigene Matte aus OmegaSim-Texturen, Bau: tools/strecken/gravelpark_bau.py.
     gravelpark: { name: 'InDeQ Gravel Park', pfad: 'img/strecken/gravelpark.json', szene: 'gravelparkmatte', baeume: 'osm', baumMax: 260, keineBoxMauer: true, ohneLinien: true,
-      stegCurb: true, npcDruck: { druck: [0, 0], tiefer: 0 }, npcFelder: [1, 0] },   // 23.12.: Fahrer in der Box vor der Nissenhalle
+      stegCurb: true, npcDruck: { druck: [0, 0], tiefer: 0 }, npcFelder: [1, 0], autoUeber: 0.08 },   // 23.12.: Fahrer in der Box vor der Nissenhalle
     // Modellflugplatz: Blender-Szenerie mit Asphaltbahn 09/27, Helipad, Windsack, Vereinshaus, Hangar; nur Flugzeuge & Helis, nur Training.
     flugplatz: { name: 'Modellflugplatz', pfad: 'img/strecken/flugplatz.json', szene: 'flugszene', baeume: 'osm', baumMax: 3600, himmel: 'baeume', fern: 32000, nebel: 4.0, keineBoxMauer: true, ohneLinien: true, flugplatz: true } };
   // v2.0.44: Aktuelle Carrera-Hybrid-Multiplayer-Strecke ermitteln (aktiver Raum oder taegliche MP-Strecke aus
@@ -4346,7 +4362,7 @@
       const gitter = d.gitter && Array.isArray(d.gitter.plaetze) && d.gitter.plaetze.length ? d.gitter : null;
       vfFreiCache[k] = { name: d.name, tiles, pts, seite: d.boxSeite || -1, halb: d.halb > 0 ? d.halb : 0, gitter,
         szene: VF_FREIE[k].szene || '', himmel: VF_FREIE[k].himmel || '', fern: VF_FREIE[k].fern || 0, nebel: VF_FREIE[k].nebel || 1,
-        baeume: VF_FREIE[k].baeume || '', baumMax: VF_FREIE[k].baumMax || 0, baeumeOrte: Array.isArray(d.baeume) ? d.baeume : null, bahnAmpel: d.bahnAmpel || null, keineBoxMauer: !!VF_FREIE[k].keineBoxMauer, kiesImmer: !!VF_FREIE[k].kiesImmer, ohneLinien: !!VF_FREIE[k].ohneLinien, matteUeber: VF_FREIE[k].matteUeber > 0 ? VF_FREIE[k].matteUeber : 0, fuehrung: Array.isArray(d.fuehrung) ? d.fuehrung : null, npcDruck: VF_FREIE[k].npcDruck || null, npcFelder: Array.isArray(VF_FREIE[k].npcFelder) ? VF_FREIE[k].npcFelder : null, kerbPunkte: Array.isArray(d.kerbPunkte) ? d.kerbPunkte : (VF_FREIE[k].stegCurb && d.steg && Array.isArray(d.steg.pts) ? d.steg.pts.map((q) => [q[0], q[1]]) : null), stegCurb: !!VF_FREIE[k].stegCurb, stegEnden: Array.isArray(d.stegEnden) ? d.stegEnden : null, stegCurbSeite: d.stegCurbSeite || 0,   // v1.8.63: Baumorte aus OSM
+        baeume: VF_FREIE[k].baeume || '', baumMax: VF_FREIE[k].baumMax || 0, baeumeOrte: Array.isArray(d.baeume) ? d.baeume : null, bahnAmpel: d.bahnAmpel || null, keineBoxMauer: !!VF_FREIE[k].keineBoxMauer, kiesImmer: !!VF_FREIE[k].kiesImmer, ohneLinien: !!VF_FREIE[k].ohneLinien, matteUeber: VF_FREIE[k].matteUeber > 0 ? VF_FREIE[k].matteUeber : 0, autoUeber: VF_FREIE[k].autoUeber > 0 ? VF_FREIE[k].autoUeber : 0, fuehrung: Array.isArray(d.fuehrung) ? d.fuehrung : null, npcDruck: VF_FREIE[k].npcDruck || null, npcFelder: Array.isArray(VF_FREIE[k].npcFelder) ? VF_FREIE[k].npcFelder : null, kerbPunkte: Array.isArray(d.kerbPunkte) ? d.kerbPunkte : (VF_FREIE[k].stegCurb && d.steg && Array.isArray(d.steg.pts) ? d.steg.pts.map((q) => [q[0], q[1]]) : null), stegCurb: !!VF_FREIE[k].stegCurb, stegEnden: Array.isArray(d.stegEnden) ? d.stegEnden : null, stegCurbSeite: d.stegCurbSeite || 0,   // v1.8.63: Baumorte aus OSM
         massstab: VF_FREIE[k].massstab > 0 ? VF_FREIE[k].massstab : 0,   // v1.8.80: Einheiten je echtem Meter (vfMassstabFaktor)
         flugplatz: !!VF_FREIE[k].flugplatz,
         raster: typeof vfRasterDekodieren === 'function' ? vfRasterDekodieren(d.raster) : null,   // 22.12.2026 Gravel Park
@@ -4649,6 +4665,8 @@
             // PR von Gnen54 (08.12.2026): Eigenbau (CC BY 4.0) auf derselben Basis wie der Kaefer 1303 RS, tiefergelegt,
             // dunkelblau mit Laengsstreifen. WIP: Fahrdaten geschaetzt, siehe img/autos/fusca/LIZENZ.txt
             { v: 'fusca', name: t('VW Fusca 1500 Oettinger (Gnen54, WIP)') },
+            // PR Gnen54 (27.12.2026): Karosserie Vehicle World (Freigabe), WIP: Fahrdaten geschaetzt, siehe img/autos/p356/LIZENZ.txt
+            { v: 'p356', name: t('Porsche 356 A Rennversion (Gnen54, WIP)') },
             { v: 'v5r', name: 'Vulture V5.R (Speed Dreams)' }, { v: 'lynx220', name: 'Lynx 220 (Jaguar XJ220, Speed Dreams)' },
             { v: 'fmcgt4', name: 'FMC GT4 (Ford GT40 Mk1, Speed Dreams)' }, { v: 'boxer96', name: 'Boxer 96 (Porsche 911 GT3, Speed Dreams)' },
             // v1.6.85 (Issue #17): die drei weiteren Speed-Dreams-Autos (Modell und Texturen Free Art
@@ -4779,7 +4797,8 @@
     porsche917k: 'porsche917k', ferrari512bb: 'ferrari512bb',
     ferrarisf26: 'f1_2026', lolat70: 'lolat70',
     bmwm4gt3: 'm4gt3', ferrari296gt3: 'f296gt3', corvettec6r: 'c6r',
-    ferrari499p: 'f499p', amggt3evo: 'amggt3', corvettec8r: 'z06gt3r' };
+    ferrari499p: 'f499p', amggt3evo: 'amggt3', corvettec8r: 'z06gt3r',
+    p356: 'fusca1500' };
   // v2.0.9: live gerechnet haben auch die Rallyeautos und einige andere ihren eigenen Motor (MOTOR_SYNTH_AUTO, 80f2). v2.0.12: ein
   // neues Auto braucht hier nichts mehr, sein Motor steht mit `autos: ['<id>']` im Motorenkatalog 80f2-motorenkatalog.js.
   function vfMotorVon(id) {
@@ -4831,7 +4850,7 @@
     },
     classic_fun: {
       id: 'classic_fun', name: 'Klassiker & Straßenwagen', rang: 5,
-      autos: ['kaefer', 'fusca', 'caravelle'],
+      autos: ['kaefer', 'fusca', 'p356', 'caravelle'],
     },
     rally: {
       id: 'rally', name: 'Rallye', rang: 6,

@@ -328,15 +328,17 @@
     return A[k] * (1 - ux) * (1 - uy) + A[k + 1] * ux * (1 - uy) + A[k + R.nx] * (1 - ux) * uy + A[k + R.nx + 1] * ux * uy;
   }
   const vfGpHzMerk = { x: NaN, y: NaN, h: NaN, r: null };
+  // PR Gnen54 (27.12.2026): Standhoehe eines Rads = Gelaende plus Matte, wo Matte liegt (Raster 0 = Wiese daneben).
+  function vfGpStandH(x, y) { return vfGpReliefH(x, y) + (vfRasterBelag(x, y) > 0 ? vfMatteHoch() : 0); }
   function vfGpHz(x, y, hGrad) {
     const M = vfGpHzMerk;
     if (M.x === x && M.y === y && M.h === hGrad && M.r) return M.r;
     const w = hGrad * Math.PI / 180, fx = Math.sin(w), fy = -Math.cos(w), rx = -fy, ry = fx;
     const L2 = VF_AUTO.L * 0.36, B2 = VF_AUTO.B * 0.42;
-    const zFL = vfGpReliefH(x + fx * L2 - rx * B2, y + fy * L2 - ry * B2);
-    const zFR = vfGpReliefH(x + fx * L2 + rx * B2, y + fy * L2 + ry * B2);
-    const zRL = vfGpReliefH(x - fx * L2 - rx * B2, y - fy * L2 - ry * B2);
-    const zRR = vfGpReliefH(x - fx * L2 + rx * B2, y - fy * L2 + ry * B2);
+    const zFL = vfGpStandH(x + fx * L2 - rx * B2, y + fy * L2 - ry * B2);
+    const zFR = vfGpStandH(x + fx * L2 + rx * B2, y + fy * L2 + ry * B2);
+    const zRL = vfGpStandH(x - fx * L2 - rx * B2, y - fy * L2 - ry * B2);
+    const zRR = vfGpStandH(x - fx * L2 + rx * B2, y - fy * L2 + ry * B2);
     const p = Math.max(-0.2, Math.min(0.2, Math.atan2(((zFL + zFR) - (zRL + zRR)) * 0.5, 2 * L2)));
     const r = Math.max(-0.2, Math.min(0.2, Math.atan2(((zFR + zRR) - (zFL + zRL)) * 0.5, 2 * B2)));
     const o = { z: (zFL + zFR + zRL + zRR) * 0.25, p, r };

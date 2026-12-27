@@ -215,6 +215,14 @@
       gaenge: [58, 92, 126, 158, 188], kV: 62e3, kH: 70e3, dV: 4200, dH: 4800, sV: 29e3, sH: 12e3,
       muV: 1.18, muH: 1.46, alV: 9.8, alH: 6.9, bremsG: 1.35, bremsV: 0.605, lenkTempo: 0.92, gQuer: 1.18, gQuerV: 1.5e-5,
     },
+    // PR Gnen54 (27.12.2026): Porsche 356 A Rennversion, Werte nach dem Fusca (gleiches Gewicht, gleicher Radstand), Leistung im
+    // Verhaeltnis 115 zu 110 PS. Vorher fuhr er mit den GT3-Grundwerten.
+    p356: {
+      art: 'klassik_strasse', m: 820, iz: 1080, ix: 340, iy: 1140, l: 2.515, vorn: 0.380, h: 0.45, spurV: 1.44, spurH: 1.44, rV: 0.350, rH: 0.350,
+      mRad: 26, kR: 205e3, fzV: 1650, fzH: 2690, ca: 0.22, cwA: 0.86, kW: 115, motor: 'classic', tauAuf: 0.085,
+      gaenge: [58, 92, 126, 158, 188], kV: 62e3, kH: 70e3, dV: 4200, dH: 4800, sV: 29e3, sH: 12e3,
+      muV: 1.18, muH: 1.46, alV: 9.8, alH: 6.9, bremsG: 1.35, bremsV: 0.605, lenkTempo: 0.92, gQuer: 1.18, gQuerV: 1.5e-5,
+    },
     caravelle: {
       art: 'bus', m: 1750, iz: 2850, ix: 880, iy: 2900, l: 2.515, vorn: 0.490, h: 0.58, spurV: 1.62, spurH: 1.58, rV: 0.325, rH: 0.350,
       fzV: 4550, fzH: 4750, kW: 132, motor: 'classic',

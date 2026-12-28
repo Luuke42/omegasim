@@ -37194,18 +37194,31 @@
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Mitte geeicht, Totzone 5 Grad, links und rechts, Eichen, virtuell ignoriert, Aus laesst los' };
   });
 
-  // v1.8.13 / v1.8.203: Scheibentoenung waehlbar, Vorgabe Original/undurchsichtig (1), vier durchsichtige Stufen (0.18..0.86).
-  stAdd('Virtuell v1.8.13: Scheibentoenung (Vorgabe Original 1, durchsichtige Stufen, in der Gruppe Kamera und Auto)', () => {
+  // v1.8.13 / v1.8.203 / v2.0.63: Scheibentoenung waehlbar, Vorgabe Normaldurchsichtig (0.35), Option Original/undurchsichtig (1), Scheinwerfer immer ausgenommen.
+  stAdd('Virtuell v1.8.13: Scheibentoenung (Vorgabe Normaldurchsichtig 0.35, Option Undurchsichtig 1, Scheinwerfer klar)', () => {
     const f = [], merk = localStorage.getItem(VF_SCHEIBE_STORE);
     try {
       localStorage.removeItem(VF_SCHEIBE_STORE);
-      if (vfScheibenToenung() !== 1) f.push('Vorgabe nicht Original (1): ' + vfScheibenToenung());
+      if (vfScheibenToenung() !== 0.35) f.push('Vorgabe nicht Normaldurchsichtig (0.35): ' + vfScheibenToenung());
+      localStorage.setItem(VF_SCHEIBE_STORE, '1'); if (vfScheibenToenung() !== 1) f.push('Wahl Undurchsichtig (1) nicht gelesen');
       localStorage.setItem(VF_SCHEIBE_STORE, '0.6'); if (vfScheibenToenung() !== 0.6) f.push('Wahl 60 % nicht gelesen');
       localStorage.setItem(VF_SCHEIBE_STORE, '0.18'); if (vfScheibenToenung() !== 0.18) f.push('Wahl 18 % nicht gelesen');
-      localStorage.setItem(VF_SCHEIBE_STORE, '0.5'); if (vfScheibenToenung() !== 1) f.push('ungueltiger Wert faellt nicht auf Vorgabe 1 zurueck');
+      localStorage.setItem(VF_SCHEIBE_STORE, '0.5'); if (vfScheibenToenung() !== 0.35) f.push('ungueltiger Wert faellt nicht auf Vorgabe 0.35 zurueck');
       if (!VF_OPT_DARSTELLUNG.includes('Scheibentönung')) f.push('nicht in Optionen > Darstellung');
+      // v2.0.63: Scheinwerfer- & Ruecklicht-Glaeser werden nach Name erkannt und nie als Scheibe (0) eingestuft
+      for (const probe of [
+        { name: 'GLASS_FrontLens', rolle: 'glas', erw: 2 },
+        { name: 'Glass-FogLightGlass_n3d', rolle: 'glas', erw: 2 },
+        { name: 'WIHEADLI_s_5', rolle: 'glas', erw: 2 },
+        { name: 'GLASS_RearLens', rolle: 'glas', erw: 1 },
+        { name: 'HEADLIGHT_Glas', rolle: 'scheinwerferglas', erw: 2 },
+        { name: 'Verglasung', rolle: 'glas', erw: 0 },
+      ]) {
+        const res = vfTeilMeta({ name: probe.name, rolle: probe.rolle });
+        if (res._glasArt !== probe.erw) f.push(probe.name + ': _glasArt=' + res._glasArt + '!=' + probe.erw);
+      }
     } finally { try { if (merk === null) localStorage.removeItem(VF_SCHEIBE_STORE); else localStorage.setItem(VF_SCHEIBE_STORE, merk); } catch (e) { /* egal */ } }
-    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Vorgabe Original (1), durchsichtige Stufen gelesen, ungueltig -> 1, in Darstellung' };
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Vorgabe Normaldurchsichtig (0.35), Option Undurchsichtig (1), Scheinwerfer/Ruecklicht-Glas immer getrennt' };
   });
 
   // v1.8.13 (Issue #1): beim Verlassen der virtuellen Fahrt steht das echte Auto nicht mit dem letzten Befehl da.
@@ -43278,14 +43291,14 @@
         f.push('Randstein-Sound bei flachem Randstreifen abgeschaltet');
       }
 
-      // 3. Scheiben ab Werk Original/undurchsichtig (1), durchsichtige Stufen ohne 0.91-Klammer.
+      // 3. Scheiben ab Werk normaldurchsichtig (0.35), Option undurchsichtig (1), ohne 0.91-Klammer.
       localStorage.removeItem(VF_SCHEIBE_STORE);
-      if (vfScheibenToenung() !== 1) f.push('Scheiben-Vorgabe nicht 1');
+      if (vfScheibenToenung() !== 0.35) f.push('Scheiben-Vorgabe nicht 0.35');
       if (vfModellZeichnen.toString().indexOf('Math.max(gt, 0.91)') >= 0) f.push('0.91-Klammer blockiert noch durchsichtige Scheiben');
 
       // 4. FXAA im Foto-Ausgabeshader + Uebersetzungen (EN/ES).
       if (vfFotoBauen.toString().indexOf('fxaa(') < 0) f.push('FXAA fehlt im Ultra-Ausgabeshader');
-      for (const k of ['Randstreifen', 'Flach (Original)', 'Erhaben (3D)', 'Original (undurchsichtig)', 'Durchsichtig']) {
+      for (const k of ['Randstreifen', 'Flach (Original)', 'Erhaben (3D)', 'Original (undurchsichtig)', 'Normaldurchsichtig', 'Durchsichtig']) {
         if (!I18N_EN[k] || !I18N_ES[k]) f.push('Uebersetzung fehlt: ' + k);
       }
     } finally {

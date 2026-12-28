@@ -3955,11 +3955,11 @@
   // v1.8.13 BESTELLT (Luuke42/omegasim #22, gnen54): "die Scheiben der Fahrzeuge sind zu dunkel. So kann man nicht gescheit
   // fahren. Ein guter Wert sind 18% Toenung." Deckkraft der getoenten Scheiben von aussen gesehen (Alpha der Glasteile);
   // bisher fest 86 %. Vorgabe bleibt 86 %, Optionen > Darstellung > Scheibentoenung.
-  // v1.8.203 BESTELLT: Scheiben der Autos standardmaessig undurchsichtig seidenmatt hellgrau-blaeulich wie auf den Fotos der echten
-  // Carrera-Hybrid-1:50-Autos (Wert 1 = Original/undurchsichtig); als Optionen in Optionen > Grafik durchsichtige Scheiben (18..86 %).
+  // v2.0.63 BESTELLT: Alle Scheiben standardmaessig normaldurchsichtig (35 %) mit Option auf undurchsichtig (1);
+  // Scheinwerfer- und Ruecklichtglaeser bleiben davon immer ausgenommen und glasklar.
   const VF_SCHEIBE_STORE = 'omegasim-vf-scheibentoenung';
-  const VF_SCHEIBE_WERTE = [1, 0.18, 0.35, 0.6, 0.86];
-  const VF_SCHEIBE_VORGABE = 1;
+  const VF_SCHEIBE_WERTE = [0.35, 0.18, 0.6, 0.86, 1];
+  const VF_SCHEIBE_VORGABE = 0.35;
   function vfScheibenToenung() {
     try { const v = parseFloat(localStorage.getItem(VF_SCHEIBE_STORE)); return VF_SCHEIBE_WERTE.indexOf(v) >= 0 ? v : VF_SCHEIBE_VORGABE; } catch (e) { return VF_SCHEIBE_VORGABE; }
   }
@@ -8990,7 +8990,7 @@
           schattenPuffer: vfSchattenPufferBauen(gl, ent.ecken, ent.indizes, schT),
           aufbauGruppen: vfTeileGruppieren(gl, ent.indizes, auf, false),
           radGruppen: vfTeileGruppieren(gl, ent.indizes, radT, true),
-          glasTeile: teile.filter((t) => t.rolle === 'glas' || t.rolle === 'scheinwerferglas'), dreiecke: g.indizes / 3 };
+          glasTeile: vfGlasTeileAufbereiten(gl, ent.ecken, ent.indizes, teile.filter((t) => t.rolle === 'glas' || t.rolle === 'scheinwerferglas'), M.meta), dreiecke: g.indizes / 3 };
       });
     }).catch(() => { /* ohne leichte Fassung: voll wie bisher */ });
   }
@@ -9025,7 +9025,7 @@
           vbo, ibo, aufbauTeile: auf, radTeile: radT,
           aufbauGruppen: vfTeileGruppieren(gl, ent.indizes, auf, false),
           radGruppen: vfTeileGruppieren(gl, ent.indizes, radT, true),
-          glasTeile: teile.filter((t) => t.rolle === 'glas' || t.rolle === 'scheinwerferglas'),
+          glasTeile: vfGlasTeileAufbereiten(gl, ent.ecken, ent.indizes, teile.filter((t) => t.rolle === 'glas' || t.rolle === 'scheinwerferglas'), M.meta),
           dreiecke: g.indizes / 3,
         };
       });
@@ -9047,10 +9047,73 @@
     t._klarKat = /SCHWARZ|CARBON|GRID|GRILLE|RADIATOR|MECHANIC|BANNER|UNDER|WIPER|STEER|^INT_|INTERIOR|SEAT/i.test(n) ? 1
       : /MIRROR|EXALT|EXHAUST|CALIPER|CHROME/i.test(n) ? 2 : t.rolle === 'anbau' ? 3 : 0;
     t._felge = /RIM|FELGE|WHEEL/i.test(n) ? 0.52 : 0.04;
-    t._glasArt = /EMISSIVE.*REAR|TAILLIGHT/i.test(n) ? 1 : (t.rolle !== 'glas' || /EMISSIVE.*FRONT|HEADLIGHT/i.test(n)) ? 2 : 0;
+    t._glasArt = /EMISSIVE.*REAR|TAILLIGHT|REAR.?LENS|RL_?GLAS|RUECKLICHTGLAS|RÜCKLICHTGLAS|WIRLGT|^r_glass|^o_glass/i.test(n) ? 1
+      : (t.rolle !== 'glas' || /EMISSIVE.*FRONT|HEADLIGHT|FOGLIGHT|FRONT.?LENS|LIGHTS?GLASS|WIHEADL|WIFLGT|WILIGHTS|WIHL|FRONTBUMPER.*WINDOW/i.test(n)) ? 2
+      : 0;
     t._figur = /^(INT_)?Fahrer/.test(n);   // Fahrerfigur der Autos von Gnen54 (ohne Lenkrad)
     t._meta = true;
     return t;
+  }
+  // v2.0.63 BESTELLT: Scheinwerfer- und Ruecklichtglaeser auch bei kombinierten/anonymen Glas-Meshes
+  // (z. B. MUS_Glass_Glass, Object_176, Object_6, Object_82, porsche917k/glass) sauber von Kabinenscheiben trennen,
+  // damit Lichter nie wie getoente/undurchsichtige Scheiben gerendert werden.
+  function vfGlasTeileAufbereiten(gl, ecken, indizes, glasTeile, meta) {
+    if (!glasTeile || !glasTeile.length) return glasTeile || [];
+    if (!gl || !ecken || !indizes || (meta && (meta.flugzeug || meta.helikopter))) return glasTeile;
+    let brauchtGeo = false;
+    for (let i = 0; i < glasTeile.length; i++) {
+      const t = vfTeilMeta(glasTeile[i], meta);
+      if (t._glasArt === 0) { brauchtGeo = true; break; }
+    }
+    if (!brauchtGeo) return glasTeile;
+    let zMin = Infinity, zMax = -Infinity, yMax = -Infinity;
+    for (let i = 0; i < ecken.length; i += 8) {
+      const y = ecken[i + 1], z = ecken[i + 2];
+      if (z < zMin) zMin = z;
+      if (z > zMax) zMax = z;
+      if (y > yMax) yMax = y;
+    }
+    if (!isFinite(zMin) || zMax - zMin < 0.8 || yMax < 0.3) return glasTeile;
+    const zFrontCut = zMax * 0.68, zRearCut = zMin * 0.82, yLampMax = yMax * 0.72;
+    const out = [];
+    for (let ti = 0; ti < glasTeile.length; ti++) {
+      const t = glasTeile[ti];
+      if (t._glasArt !== 0 || !t.indizes) { out.push(t); continue; }
+      const e0 = t.ecke0 || 0, i0 = t.index0 || 0, ni = t.indizes;
+      const b0 = [], b1 = [], b2 = [];
+      for (let k = 0; k + 2 < ni; k += 3) {
+        const a = indizes[i0 + k], b = indizes[i0 + k + 1], c = indizes[i0 + k + 2];
+        const va = (e0 + a) * 8, vb = (e0 + b) * 8, vc = (e0 + c) * 8;
+        const ym = (ecken[va + 1] + ecken[vb + 1] + ecken[vc + 1]) / 3;
+        const zm = (ecken[va + 2] + ecken[vb + 2] + ecken[vc + 2]) / 3;
+        if (zm > zFrontCut && ym < yLampMax) b2.push(a, b, c);
+        else if (zm < zRearCut && ym < yLampMax) b1.push(a, b, c);
+        else b0.push(a, b, c);
+      }
+      const nonEmpty = (b0.length > 0 ? 1 : 0) + (b1.length > 0 ? 1 : 0) + (b2.length > 0 ? 1 : 0);
+      if (nonEmpty <= 1) {
+        if (b2.length) out.push(Object.assign({}, t, { _glasArt: 2 }));
+        else if (b1.length) out.push(Object.assign({}, t, { _glasArt: 1 }));
+        else out.push(t);
+        continue;
+      }
+      const u32 = !!(t._u32 || indizes instanceof Uint32Array);
+      const gesamt = b0.length + b1.length + b2.length;
+      const bufArr = u32 ? new Uint32Array(gesamt) : new Uint16Array(gesamt);
+      const ibo = gl.createBuffer();
+      let off = 0;
+      const gruppen = [[0, b0], [1, b1], [2, b2]];
+      for (let gi = 0; gi < gruppen.length; gi++) {
+        const art = gruppen[gi][0], arr = gruppen[gi][1];
+        if (!arr.length) continue;
+        bufArr.set(arr, off);
+        out.push(Object.assign({}, t, { index0: off, indizes: arr.length, _glasArt: art, _ibo: ibo, _u32: u32 }));
+        off += arr.length;
+      }
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, bufArr, gl.STATIC_DRAW);
+    }
+    return out;
   }
   function vfSchattenPufferBauen(gl, ecken, indizes, teile) {
     if (!gl || !ecken || !indizes || !teile || !teile.length) return null;
@@ -9303,7 +9366,7 @@
              radGruppen: vfTeileGruppieren(gl, daten.indizes, radTeile, true),
              radTeile,
              diskTeile,
-             glasTeile: teile.filter((t) => t.rolle === 'glas' || t.rolle === 'scheinwerferglas') };
+             glasTeile: vfGlasTeileAufbereiten(gl, daten.ecken, daten.indizes, teile.filter((t) => t.rolle === 'glas' || t.rolle === 'scheinwerferglas'), daten.meta) };
   }
   // Naechster Mittellinienpunkt in einem Fenster um den letzten (die Strecke kann sich kreuzen).
   function vfOrt(pts, nrm, x, y, idx) {
@@ -14980,7 +15043,7 @@
         }
       }
     }
-    // 4. Scheiben und Scheinwerferglas (Original = undurchsichtig seidenmatt hellgrau-blaeulich; optional durchscheinend)
+    // 4. Scheiben und Scheinwerferglas (v2.0.63: Scheiben ab Werk normaldurchsichtig, optional undurchsichtig; Scheinwerfer immer klar!)
     gl.enable(gl.BLEND); if (T.u3) gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE); else gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
     // v1.7.32: Glas leicht nach vorn geschoben - es liegt bei manchen Modellen deckungsgleich auf der Karosserie.
     gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -2);
@@ -14988,19 +15051,20 @@
       if (!t._meta) vfTeilMeta(t);
       if (spiegel && t._glasArt) continue;   // Lampenglas: die Lampe darunter genuegt dem Spiegelbild
       const gW = (M.wrackW && M.wrackW.get(t)) || (M.animW && M.animW.get(t)) || aufbau;
+      const gIbo = t._ibo || Q.ibo;
       if (t._glasArt === 1) {
         const re = (bremst ? 1.85 : (lk > 0 ? 0.95 * lk : 0.03)) * (arL ? arL.emis : 1);
-        setze(gW, VF_TINT_GLAS_RL, re, 0.68, 0, 1, 0, 0.18); teil(t);
+        setze(gW, VF_TINT_GLAS_RL, re, 0.52, 0, 1, 0, 0.45); teil(t, gIbo);
       } else if (t._glasArt === 2) {
-        setze(gW, lk > 0 ? VF_TINT_GLAS_SW : VF_WEISS, lk > 0 ? 2.4 * lk * (arL ? arL.emis : 1) : 0, lk > 0 ? 0.68 : 0.55, 0, 1, 0, 0.32); teil(t);
+        setze(gW, lk > 0 ? VF_TINT_GLAS_SW : VF_WEISS, lk > 0 ? 2.4 * lk * (arL ? arL.emis : 1) : 0, lk > 0 ? 0.62 : 0.22, 0, 1, 0, 0.72); teil(t, gIbo);
       } else if (glasOpak) {
         gl.disable(gl.BLEND);
         if (!vfGeistA) gl.depthMask(true);
-        setze(gW, VF_WEISS, 0, 1, 2, 1, 0, 1); teil(t);
+        setze(gW, VF_WEISS, 0, 1, 2, 1, 0, 1); teil(t, gIbo);
         gl.depthMask(false);
         gl.enable(gl.BLEND);
       } else {
-        setze(gW, (glasEig && glasEig.tint) || VF_GLAS_TINT, 0, innen ? Math.min(0.12, glasToenung) : glasToenung, 0, 1, 0, innen ? 0.2 : ((glasEig && glasEig.glanz) || 1)); teil(t);
+        setze(gW, (glasEig && glasEig.tint) || VF_GLAS_TINT, 0, innen ? Math.min(0.12, glasToenung) : glasToenung, 0, 1, 0, innen ? 0.2 : ((glasEig && glasEig.glanz) || 1)); teil(t, gIbo);
       }
     }
     gl.disable(gl.POLYGON_OFFSET_FILL);
@@ -17511,7 +17575,7 @@
       z.dataset.vfNeigenTot = '1';
       rechts.appendChild(z);
     }
-    // v1.8.203 BESTELLT: Scheiben standardmaessig undurchsichtig wie auf den Carrera-Hybrid-Fotos; durchsichtige Scheiben waehlbar.
+    // v2.0.63 BESTELLT: Scheiben standardmaessig normaldurchsichtig (35 %), optional undurchsichtig; Scheinwerfer immer ausgenommen.
     {
       const tn = vfScheibenToenung(), i = Math.max(0, VF_SCHEIBE_WERTE.indexOf(tn));
       const w = (dd) => {
@@ -17520,10 +17584,11 @@
         try { localStorage.setItem(VF_SCHEIBE_STORE, String(n)); } catch (e) { /* egal */ }
         vfGarageNeu();
       };
-      const wert = tn >= 1 ? t('Original (undurchsichtig)') : t('Durchsichtig') + ' (' + Math.round(tn * 100) + ' %)';
+      const wert = tn >= 1 ? t('Original (undurchsichtig)')
+        : (tn === VF_SCHEIBE_VORGABE ? t('Normaldurchsichtig') + ' (' + Math.round(tn * 100) + ' %)' : t('Durchsichtig') + ' (' + Math.round(tn * 100) + ' %)');
       const z = garWertZeile(t('Scheibentönung'), wert, () => w(-1), () => w(1));
       const l = z.querySelector('.gk-l'); l.classList.add('opt-label');
-      l.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('Original (undurchsichtig): seidenmatte hellgrau-bläuliche Scheiben wie bei den echten Carrera-Hybrid-Autos. Durchsichtig (18 % bis 86 %): freie Sicht durch die Scheiben in den Innenraum.') + '</small>');
+      l.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('Normaldurchsichtig (Standard): freie Sicht durch die Scheiben in den Innenraum. Original (undurchsichtig): seidenmatte Scheiben wie bei den echten Carrera-Hybrid-Autos. Scheinwerfer bleiben immer klar.') + '</small>');
       z.dataset.vfScheibe = '1';
       rechts.appendChild(z);
     }

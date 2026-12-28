@@ -55,6 +55,7 @@ from .spec import (
     finish_obj,
     half_width,
     smoothstep,
+    teardrop_headlight_center,
     teardrop_headlight_contour,
     tile_uv,
     to_bl,
@@ -86,31 +87,31 @@ def _plexiglas_half_w(z):
 
 
 def _canopy_belt_y(z):
-    """V4 real-car beltline base height where the Pininfarina bubble glasshouse meets lower coachwork."""
+    """V5 real-car beltline base height where the Pininfarina bubble glasshouse meets lower coachwork."""
     return spec.hermite([
-        (-1.760, 0.692),
-        (-1.350, 0.698),
-        (-0.850, 0.672),
-        (-0.460, 0.630),
-        (-0.050, 0.606),
-        ( 0.380, 0.610),
-        ( 0.940, 0.592),
+        (-1.660, 0.774),
+        (-1.260, 0.762),
+        (-0.800, 0.724),
+        (-0.420, 0.684),
+        (-0.040, 0.664),
+        ( 0.400, 0.668),
+        ( 0.910, 0.642),
     ], z)
 
 
 def _canopy_raw_pt(sz, sa):
-    """V4 real-car photo-calibrated Pininfarina bubble canopy surface point (OmegaSim coords).
+    """V5 real-car photo-calibrated Pininfarina bubble canopy surface point (OmegaSim coords).
 
-    Aligned to V4 spec.py (CAR_HEIGHT=0.985, windshield header z=0.200, cowl base z=0.940).
+    Aligned 1:1 to V5 spec.py & body.py (CAR_HEIGHT=0.955, windshield header z=0.180, cowl base z=0.910).
     """
     zc_curve = [
-        (0.00, -0.320),
-        (0.14, -0.140),
+        (0.00, -0.340),
+        (0.15, -0.140),
         (0.32,  0.040),
-        (0.46,  0.200),
-        (0.66,  0.480),
-        (0.84,  0.740),
-        (1.00,  0.940),
+        (0.45,  0.180),
+        (0.66,  0.460),
+        (0.84,  0.710),
+        (1.00,  0.910),
     ]
     zc = spec.hermite(zc_curve, sz)
     yc = y_center_deck(zc)
@@ -118,19 +119,19 @@ def _canopy_raw_pt(sz, sa):
     ang = abs(sa)
     sx = 1.0 if sa >= 0.0 else -1.0
 
-    wrap_front = smoothstep(0.45, 1.00, sz) * (0.405 * (ang ** 1.60))
-    wrap_hdr = smoothstep(0.28, 0.54, sz) * (1.0 - smoothstep(0.54, 0.90, sz)) * (0.032 * (ang ** 1.5))
-    rear_rake = (1.0 - smoothstep(0.0, 0.30, sz)) * (0.012 * (ang ** 1.4))
+    wrap_front = smoothstep(0.42, 1.00, sz) * (0.455 * (ang ** 1.45))
+    wrap_hdr = smoothstep(0.28, 0.52, sz) * (1.0 - smoothstep(0.52, 0.88, sz)) * (0.022 * (ang ** 1.4))
+    rear_rake = (1.0 - smoothstep(0.0, 0.28, sz)) * (-0.015 * (ang ** 1.2))
     z = zc - wrap_front - wrap_hdr - rear_rake
 
-    cw = cabin_half_w(clamp(z, -0.44, 0.94))
-    if sz > 0.46:
-        cw = max(cw, 0.626 - 0.034 * smoothstep(0.48, 1.00, sz))
+    cw = cabin_half_w(clamp(z, -0.44, 0.91))
+    if sz > 0.45:
+        cw = max(cw, 0.654 - 0.032 * smoothstep(0.46, 1.00, sz))
 
-    yb = _canopy_belt_y(clamp(z, -0.44, 0.94))
-    x_abs = cw * (math.sin(ang * math.pi * 0.5) ** 0.84)
+    yb = _canopy_belt_y(clamp(z, -0.44, 0.91))
+    x_abs = cw * (math.sin(ang * math.pi * 0.5) ** 0.80)
     u = clamp(x_abs / max(0.12, cw), 0.0, 1.0)
-    dome = max(0.0, 1.0 - (u ** 2.48)) ** 0.50
+    dome = max(0.0, 1.0 - (u ** 3.15)) ** 0.44
     y = yb + max(0.0, yc - yb) * dome
     return (sx * x_abs, y, z)
 
@@ -199,15 +200,15 @@ def _eval_canopy_y(ax, z, bvh_ref=None):
     return y_an
 
 
-def _eval_tail_z(x, y, bvh_ref=None, default_z=-2.070):
+def _eval_tail_z(x, y, bvh_ref=None, default_z=-1.985):
     """Exact Kamm-tail rear vertical fascia z coordinate at (x, y) via BVH or fallback."""
     if bvh_ref is not None:
-        orig = to_bl((x, y, -2.35))
+        orig = to_bl((x, y, -2.28))
         # +Z in OmegaSim is +Y in Blender
         loc, _nrm, _idx, _dist = bvh_ref.ray_cast(orig, Vector((0.0, 1.0, 0.0)), 0.45)
         if loc is not None:
             z_hit = float(loc.y)
-            if -2.095 <= z_hit <= -2.045:
+            if -2.012 <= z_hit <= -1.945:
                 return z_hit
     return default_z
 
@@ -622,7 +623,7 @@ def _build_v12_engine_bay(bm_det, uv_det, bm_chr, uv_chr):
     braided fuel rails, and machined cam-cover cooling fins against a deep dark satin-charcoal
     engine bay & dark gunmetal manifold valley — ZERO flat pale-white Lego blocks!
     """
-    v3_dy = 0.002  # V4 real-car canopy height matching CAR_HEIGHT=0.985 / y_deck=0.692..0.914 m!
+    v3_dy = 0.025  # V5 high taut fastback canopy height (0.876 m over rear axle!)
 
     # --- 1a. Dark Satin-Charcoal Engine Bay Tub, Floor Pan, Side Walls & Ribbed Firewall ---
     _add_uv_bevel_box(bm_det, uv_det, (0.0, 0.340 + v3_dy, -1.04), (0.82, 0.022, 1.14), uv_tile=(0, 3), bevel_w=0.003)
@@ -1014,28 +1015,24 @@ def _build_v12_engine_bay(bm_det, uv_det, bm_chr, uv_chr):
 # =============================================================================
 
 def _rear_grille_polygon(sx):
-    """V4 photo-calibrated swept-trapezoid contour for twin rear wire-mesh grilles (bonhams_05 & photo4!).
-
-    Sits cleanly right beneath the smooth V4 Kamm spoiler lip (0.696..0.718):
-    |x| in [0.405 .. 0.802], y in [0.598 .. 0.678] with graceful outer shoulder curve down to ~0.562.
-    """
+    """V5 photo-calibrated swept-trapezoid contour for twin rear wire-mesh grilles (high 0.782..0.802 m Kamm lip!)."""
     pts_abs = []
     top_xs = np.linspace(0.795, 0.405, 10)
     for ax in top_xs:
         t = (ax - 0.405) / (0.795 - 0.405)
-        y = 0.678 - 0.008 * (t ** 2.2)
+        y = 0.750 - 0.008 * (t ** 2.2)
         pts_abs.append((ax, y))
-    for y in np.linspace(0.665, 0.602, 4):
+    for y in np.linspace(0.736, 0.668, 4):
         pts_abs.append((0.405, y))
     bot_xs = np.linspace(0.418, 0.792, 10)
     for ax in bot_xs:
         t_drop = smoothstep(0.62, 0.798, ax)
-        y = 0.598 - 0.036 * (t_drop ** 1.35)
+        y = 0.664 - 0.036 * (t_drop ** 1.35)
         pts_abs.append((ax, y))
     for k in range(5):
         ang = -0.35 * math.pi + (0.85 * math.pi) * (k / 4.0)
         ax = 0.790 + 0.014 * math.cos(ang)
-        y = 0.618 + 0.056 * math.sin(ang)
+        y = 0.686 + 0.058 * math.sin(ang)
         pts_abs.append((ax, y))
 
     pts = [(sx * ax, y) for (ax, y) in pts_abs]
@@ -1045,17 +1042,17 @@ def _rear_grille_polygon(sx):
 
 
 def _build_kamm_tail_and_spare_bay(bm_det, uv_det, bm_chr, uv_chr, bm_rl, uv_rl, bvh_ref):
-    """Build complete V3 GT7-detail Kamm-tail rear assembly calibrated to photo4_rear_grid & bonhams_04."""
+    """Build complete V5 GT7-detail Kamm-tail rear assembly synced to Z_TAIL=-2.005 & high 0.782 m lip."""
 
-    z_tail_ctr = _eval_tail_z(0.0, 0.30, bvh_ref=bvh_ref, default_z=-2.070)
+    z_tail_ctr = _eval_tail_z(0.0, 0.30, bvh_ref=bvh_ref, default_z=-1.985)
 
     # --- 2a. Open Central Spare-Wheel Bay Housing & Ultra-Slim Inner Rubber Rim ---
-    bw = REAR_BAY_HALF_W       # 0.365
+    bw = REAR_BAY_HALF_W       # 0.360
     yb = REAR_BAY_Y_BOT        # 0.365
-    yt = REAR_BAY_Y_TOP        # 0.615
-    ym = 0.5 * (yb + yt)       # 0.490
-    bh = yt - yb               # 0.250
-    bay_z_back = -1.390
+    yt = REAR_BAY_Y_TOP        # 0.618
+    ym = 0.5 * (yb + yt)       # 0.491
+    bh = yt - yb               # 0.253
+    bay_z_back = -1.360
     bay_z_front = z_tail_ctr + 0.014  # recessed cleanly behind painted opening edge!
     bay_depth = abs(bay_z_front - bay_z_back)
     bay_zc = 0.5 * (bay_z_back + bay_z_front)
@@ -1086,8 +1083,8 @@ def _build_kamm_tail_and_spare_bay(bm_det, uv_det, bm_chr, uv_chr, bm_rl, uv_rl,
         uv_fn=lambda ir, j, nr, ns: tile_uv(0, 1, j / max(1, ns), ir / max(1, nr - 1)),
     )
 
-    # --- 2b. HORIZONTAL MOUNTED RACING SPARE TIRE & WHEEL (V4 center=(0, ym=0.455, -1.700)) ---
-    sp_ctr = (0.0, ym, -1.700)
+    # --- 2b. HORIZONTAL MOUNTED RACING SPARE TIRE & WHEEL (V5 center=(0, ym=0.491, -1.620)) ---
+    sp_ctr = (0.0, ym, -1.620)
     sp_r = 0.282
     sp_hw = 0.100   # 0.200 m wide vintage racing tire cleanly inside [0.338..0.572]!
     sp_rim_r = 0.182
@@ -1145,7 +1142,7 @@ def _build_kamm_tail_and_spare_bay(bm_det, uv_det, bm_chr, uv_chr, bm_rl, uv_rl,
 
     # --- 2c. TWIN TRAPEZOIDAL STAINLESS WIRE-MESH REAR DECK GRILLES + RIVETED ALUMINUM FRAMES ---
     for sx in (1.0, -1.0):
-        z_gr = _eval_tail_z(sx * 0.59, 0.635, bvh_ref=bvh_ref, default_z=-2.070)
+        z_gr = _eval_tail_z(sx * 0.59, 0.700, bvh_ref=bvh_ref, default_z=-1.985)
         poly = _rear_grille_polygon(sx)
 
         # Deep recessed charcoal vent cavity box behind the stainless wire mesh
@@ -1153,8 +1150,8 @@ def _build_kamm_tail_and_spare_bay(bm_det, uv_det, bm_chr, uv_chr, bm_rl, uv_rl,
             bm_det, uv_det, poly, z_front=z_gr + 0.028, z_back=z_gr + 0.060,
             uv_tile=(0, 3), uv_scale=(1.0, 1.0), smooth=False,
         )
-        # Subtle internal dark horizontal baffle vanes inside the V4 vent cavity for parallax depth
-        for yv in (0.616, 0.638, 0.660):
+        # Subtle internal dark horizontal baffle vanes inside the V5 vent cavity for parallax depth
+        for yv in (0.684, 0.708, 0.732):
             _add_uv_bevel_box(
                 bm_det, uv_det, (sx * 0.600, yv, z_gr + 0.018), (0.355, 0.005, 0.022),
                 rot_euler=(math.radians(18.0), 0.0, 0.0), uv_tile=(0, 1), bevel_w=0.001,
@@ -1185,8 +1182,8 @@ def _build_kamm_tail_and_spare_bay(bm_det, uv_det, bm_chr, uv_chr, bm_rl, uv_rl,
             )
 
     # --- 2d. TWIN TAN STITCHED LEATHER STRAPS + BUCKLES + BLACK RUBBER T-LATCHES + CENTER SLOT ---
-    y_slot = 0.252
-    z_slot = _eval_tail_z(0.0, y_slot, bvh_ref=bvh_ref, default_z=-2.070)
+    y_slot = 0.268
+    z_slot = _eval_tail_z(0.0, y_slot, bvh_ref=bvh_ref, default_z=-1.985)
     _add_uv_bevel_box(bm_det, uv_det, (0.0, y_slot, z_slot + 0.004), (0.312, 0.020, 0.028), uv_tile=(0, 3), bevel_w=0.003)
     slot_pts = []
     r_sl = 0.0110
@@ -1204,12 +1201,12 @@ def _build_kamm_tail_and_spare_bay(bm_det, uv_det, bm_chr, uv_chr, bm_rl, uv_rl,
 
     for sx in (1.0, -1.0):
         lx = sx * 0.238
-        z_str = _eval_tail_z(lx, 0.285, bvh_ref=bvh_ref, default_z=-2.072)
-        strap_ys = np.linspace(0.222, 0.348, 11)
+        z_str = _eval_tail_z(lx, 0.305, bvh_ref=bvh_ref, default_z=-1.987)
+        strap_ys = np.linspace(0.240, 0.372, 11)
         strap_pts = []
         strap_nrms = []
         for yv in strap_ys:
-            t_mid = math.sin(math.pi * clamp((yv - 0.222) / 0.126, 0.0, 1.0))
+            t_mid = math.sin(math.pi * clamp((yv - 0.240) / 0.132, 0.0, 1.0))
             zv = z_str - 0.006 - 0.0042 * t_mid
             strap_pts.append((lx, yv, zv))
             strap_nrms.append((0.0, 0.0, -1.0))
@@ -1218,10 +1215,10 @@ def _build_kamm_tail_and_spare_bay(bm_det, uv_det, bm_chr, uv_chr, bm_rl, uv_rl,
             normal_hints=strap_nrms, uv_tile=(0, 2), closed_loop=False, smooth=True,
         )
         _add_uv_bevel_box(
-            bm_det, uv_det, (lx, 0.236, z_str - 0.011), (0.020, 0.030, 0.0062),
+            bm_det, uv_det, (lx, 0.256, z_str - 0.011), (0.020, 0.030, 0.0062),
             uv_tile=(0, 2), bevel_w=0.0022,
         )
-        by_b = 0.270
+        by_b = 0.290
         bz_b = z_str - 0.0125
         _add_uv_bevel_box(bm_chr, uv_chr, (lx, by_b + 0.012, bz_b), (0.030, 0.0052, 0.0062), uv_tile=(0, 0), bevel_w=0.0015)
         _add_uv_bevel_box(bm_chr, uv_chr, (lx, by_b - 0.012, bz_b), (0.030, 0.0052, 0.0062), uv_tile=(0, 0), bevel_w=0.0015)
@@ -1231,20 +1228,20 @@ def _build_kamm_tail_and_spare_bay(bm_det, uv_det, bm_chr, uv_chr, bm_rl, uv_rl,
             bm_chr, uv_chr, [(lx, by_b + 0.011, bz_b - 0.001), (lx, by_b - 0.010, bz_b - 0.002)],
             0.0020, n_seg=24, uv_fn=lambda ir, j, nr, ns: tile_uv(1, 0, j / max(1, ns), ir),
         )
-        for (ay, az_off) in ((0.340, -0.007), (0.226, -0.007)):
+        for (ay, az_off) in ((0.364, -0.007), (0.244, -0.007)):
             _add_uv_bevel_box(bm_chr, uv_chr, (lx, ay, z_str + az_off), (0.026, 0.013, 0.006), uv_tile=(0, 0), bevel_w=0.0018)
             _add_rivet(bm_chr, uv_chr, (lx, ay, z_str + az_off - 0.003), (0.0, 0.0, -1.0), radius=0.0028, height=0.0018, n_seg=24, uv_tile=(1, 0))
 
         tx = sx * 0.285
-        z_tl = _eval_tail_z(tx, 0.300, bvh_ref=bvh_ref, default_z=-2.072)
-        _add_uv_bevel_box(bm_det, uv_det, (tx, 0.260, z_tl - 0.007), (0.024, 0.015, 0.014), uv_tile=(0, 1), bevel_w=0.003)
+        z_tl = _eval_tail_z(tx, 0.320, bvh_ref=bvh_ref, default_z=-1.987)
+        _add_uv_bevel_box(bm_det, uv_det, (tx, 0.280, z_tl - 0.007), (0.024, 0.015, 0.014), uv_tile=(0, 1), bevel_w=0.003)
         add_tube(
             bm_det, uv_det,
             [
-                (tx, 0.264, z_tl - 0.011),
-                (tx, 0.292, z_tl - 0.013),
-                (tx, 0.320, z_tl - 0.013),
-                (tx, 0.338, z_tl - 0.011),
+                (tx, 0.284, z_tl - 0.011),
+                (tx, 0.312, z_tl - 0.013),
+                (tx, 0.340, z_tl - 0.013),
+                (tx, 0.358, z_tl - 0.011),
             ],
             [0.0086, 0.0072, 0.0065, 0.0078], n_seg=24,
             cap_start=True, cap_end=True,
@@ -1252,32 +1249,32 @@ def _build_kamm_tail_and_spare_bay(bm_det, uv_det, bm_chr, uv_chr, bm_rl, uv_rl,
         )
         add_tube(
             bm_det, uv_det,
-            [(tx - 0.016, 0.340, z_tl - 0.012), (tx + 0.016, 0.340, z_tl - 0.012)],
+            [(tx - 0.016, 0.360, z_tl - 0.012), (tx + 0.016, 0.360, z_tl - 0.012)],
             0.0055, n_seg=24, cap_start=True, cap_end=True,
             uv_fn=lambda ir, j, nr, ns: tile_uv(0, 1, j / max(1, ns), ir),
         )
-        _add_uv_bevel_box(bm_chr, uv_chr, (tx, 0.348, z_tl - 0.006), (0.017, 0.011, 0.010), uv_tile=(0, 0), bevel_w=0.002)
+        _add_uv_bevel_box(bm_chr, uv_chr, (tx, 0.368, z_tl - 0.006), (0.017, 0.011, 0.010), uv_tile=(0, 0), bevel_w=0.002)
 
-    # --- 2e. QUAD STACKED WHITE-CERAMIC EXHAUST PIPES (V3 EXHAUST_Y = 0.160 / 0.222, R = 0.027!) ---
+    # --- 2e. QUAD STACKED WHITE-CERAMIC EXHAUST PIPES (V5 Z_TAIL=-2.005 -> tips z=-2.035!) ---
     y_ex_mid = 0.5 * (EXHAUST_Y_LOW + EXHAUST_Y_HIGH)
     for sx in (1.0, -1.0):
         _add_uv_bevel_box(
-            bm_chr, uv_chr, (sx * EXHAUST_X, y_ex_mid, -1.760), (0.072, 0.118, 0.042),
+            bm_chr, uv_chr, (sx * EXHAUST_X, y_ex_mid, -1.700), (0.072, 0.118, 0.042),
             uv_tile=(0, 0), bevel_w=0.006,
         )
         _add_uv_bevel_box(
-            bm_chr, uv_chr, (sx * EXHAUST_X, EXHAUST_Y_HIGH + 0.040, -1.940), (0.016, 0.088, 0.018),
+            bm_chr, uv_chr, (sx * EXHAUST_X, EXHAUST_Y_HIGH + 0.040, -1.860), (0.016, 0.088, 0.018),
             uv_tile=(0, 0), bevel_w=0.002,
         )
         for (x_off, y_base, z_tip) in (
-            (EXHAUST_X - 0.006, EXHAUST_Y_HIGH, -2.112),
-            (EXHAUST_X + 0.006, EXHAUST_Y_LOW,  -2.118),
+            (EXHAUST_X - 0.006, EXHAUST_Y_HIGH, -2.032),
+            (EXHAUST_X + 0.006, EXHAUST_Y_LOW,  -2.038),
         ):
             ex_x = sx * x_off
             r_out = EXHAUST_R         # 0.027m
             r_in = EXHAUST_R - 0.0032 # crisp 3.2mm thin beveled white-ceramic wall!
             kick = 0.007
-            p_org = (ex_x, y_base, -1.750)
+            p_org = (ex_x, y_base, -1.690)
             p_end = (ex_x, y_base + kick, z_tip)
             ax_v = Vector(p_end) - Vector(p_org)
             L_pipe = ax_v.length
@@ -1309,7 +1306,7 @@ def _build_kamm_tail_and_spare_bay(bm_det, uv_det, bm_chr, uv_chr, bm_rl, uv_rl,
         ux = sx * TAILLIGHT_UPPER_X
         uy = TAILLIGHT_UPPER_Y
         ur = TAILLIGHT_UPPER_R
-        uz = _eval_tail_z(ux, uy, bvh_ref=bvh_ref, default_z=-2.070)
+        uz = _eval_tail_z(ux, uy, bvh_ref=bvh_ref, default_z=-1.985)
 
         # Black rubber mounting plinth seated solidly into Kamm tail
         _add_lathe(
@@ -1355,7 +1352,7 @@ def _build_kamm_tail_and_spare_bay(bm_det, uv_det, bm_chr, uv_chr, bm_rl, uv_rl,
         lx_r = sx * TAILLIGHT_LOWER_X
         ly_r = TAILLIGHT_LOWER_Y
         lr = TAILLIGHT_LOWER_R
-        lz = _eval_tail_z(lx_r, ly_r, bvh_ref=bvh_ref, default_z=-2.070)
+        lz = _eval_tail_z(lx_r, ly_r, bvh_ref=bvh_ref, default_z=-1.985)
 
         # Black rubber mounting plinth
         _add_lathe(
@@ -1395,7 +1392,7 @@ def _build_kamm_tail_and_spare_bay(bm_det, uv_det, bm_chr, uv_chr, bm_rl, uv_rl,
     # --- 2g. Rear Deck Quick-Release Clam Latches & Aluminum Dzus Fasteners (Photo 4!) ---
     for sx in (1.0, -1.0):
         # Twin upper rear deck clam pin catches right ahead of ducktail lip
-        for ax_l, z_l in ((0.315, -1.945), (0.665, -1.955)):
+        for ax_l, z_l in ((0.315, -1.860), (0.665, -1.870)):
             yl = _eval_fender_y(ax_l, z_l, bvh_ref=bvh_ref)
             # Brushed aluminum mounting escutcheon plate + chrome hood-pin boss
             _add_lathe(
@@ -1415,9 +1412,9 @@ def _build_kamm_tail_and_spare_bay(bm_det, uv_det, bm_chr, uv_chr, bm_rl, uv_rl,
                 [(sx * ax_l - 0.014, yl + 0.012, z_l), (sx * ax_l + 0.014, yl + 0.012, z_l)],
                 0.0026, n_seg=24, uv_fn=lambda ir, j, nr, ns: tile_uv(1, 0, j / max(1, ns), ir),
             )
-        # Flush machined aluminum Dzus fasteners along vertical rear valance seam (V4 heights!)
-        for y_dz in (0.215, 0.295, 0.375, 0.455, 0.535):
-            z_dz = _eval_tail_z(sx * 0.450, y_dz, bvh_ref=bvh_ref, default_z=-2.070)
+        # Flush machined aluminum Dzus fasteners along vertical rear valance seam (V5 heights!)
+        for y_dz in (0.235, 0.320, 0.405, 0.495, 0.585):
+            z_dz = _eval_tail_z(sx * 0.450, y_dz, bvh_ref=bvh_ref, default_z=-1.985)
             _add_rivet(
                 bm_chr, uv_chr, (sx * 0.450, y_dz, z_dz - 0.002), (0.0, 0.0, -1.0),
                 radius=0.0046, height=0.0024, n_seg=24, uv_tile=(0, 0),
@@ -1436,88 +1433,89 @@ def _build_front_nose_and_headlamps(bm_det, uv_det, bm_chr, uv_chr, bm_sw, uv_sw
     """
     bvh_ref = anchors.get("bvh_ref", None)
 
-    # --- 3a. V4 WIDE Smiling Radiator Mouth (y=0.142..0.258, |x|<=0.485), Diamond Mesh & Chrome Corner Scoops ---
-    _add_uv_bevel_box(bm_det, uv_det, (0.0, 0.138, 1.885), (0.96, 0.014, 0.28), uv_tile=(0, 3), bevel_w=0.002)
-    _add_uv_bevel_box(bm_det, uv_det, (0.0, 0.262, 1.885), (0.96, 0.014, 0.28), uv_tile=(0, 3), bevel_w=0.002)
+    # --- 3a. V5 WIDE Smiling Radiator Mouth (y=0.175..0.302, |x|<=0.545), Diamond Mesh & Chrome Corner Scoops ---
+    # Tuck rectangular shroud walls cleanly behind the curving oval nose chin (z <= 1.87) so zero corners poke out!
+    _add_uv_bevel_box(bm_det, uv_det, (0.0, 0.176, 1.775), (0.84, 0.014, 0.19), uv_tile=(0, 3), bevel_w=0.002)
+    _add_uv_bevel_box(bm_det, uv_det, (0.0, 0.300, 1.775), (0.84, 0.014, 0.19), uv_tile=(0, 3), bevel_w=0.002)
     for sx in (1.0, -1.0):
-        _add_uv_bevel_box(bm_det, uv_det, (sx * 0.490, 0.200, 1.885), (0.018, 0.125, 0.27), uv_tile=(0, 3), bevel_w=0.002)
-        # Signature chrome-framed upper-outer brake-duct/turn-signal corner scoops inside wide mouth (photo14_front_grid!)
+        _add_uv_bevel_box(bm_det, uv_det, (sx * 0.520, 0.238, 1.775), (0.018, 0.090, 0.17), uv_tile=(0, 3), bevel_w=0.002)
+        # Signature chrome-framed upper-outer brake-duct/turn-signal corner scoops INSIDE wide mouth (p14_front_car_grid!)
         _add_uv_bevel_box(
-            bm_det, uv_det, (sx * 0.405, 0.228, 1.985), (0.148, 0.010, 0.082),
+            bm_det, uv_det, (sx * 0.435, 0.268, 1.895), (0.160, 0.010, 0.070),
             uv_tile=(0, 1), bevel_w=0.0025,
         )
         _add_uv_bevel_box(
-            bm_chr, uv_chr, (sx * 0.405, 0.228, 2.024), (0.144, 0.0085, 0.0085),
+            bm_chr, uv_chr, (sx * 0.435, 0.268, 1.930), (0.156, 0.009, 0.009),
             uv_tile=(1, 0), bevel_w=0.0018,
         )
         _add_uv_bevel_box(
-            bm_chr, uv_chr, (sx * 0.335, 0.242, 2.022), (0.0085, 0.028, 0.0085),
+            bm_chr, uv_chr, (sx * 0.358, 0.284, 1.928), (0.009, 0.032, 0.009),
             uv_tile=(1, 0), bevel_w=0.0016,
         )
         _add_uv_bevel_box(
-            bm_det, uv_det, (sx * 0.455, 0.230, 1.860), (0.120, 0.040, 0.024),
+            bm_det, uv_det, (sx * 0.475, 0.270, 1.785), (0.120, 0.040, 0.024),
             uv_tile=(0, 3), bevel_w=0.002,
         )
 
-    # Iconic Center Vertical Nose Mouth Divider Strut (photo14_front_grid!)
+    # Iconic Center Vertical Nose Mouth Divider Strut (p14_front_car_grid!)
     _add_uv_bevel_box(
-        bm_det, uv_det, (0.0, 0.200, 2.012), (0.018, 0.118, 0.055),
+        bm_det, uv_det, (0.0, 0.238, 1.925), (0.018, 0.120, 0.048),
         uv_tile=(0, 1), bevel_w=0.003,
     )
 
-    # Angled High-Detail Finned Aluminum Radiator Core (tilted 24 deg rearward inside V4 nose!)
+    # Angled High-Detail Finned Aluminum Radiator Core (tilted 24 deg rearward inside V5 nose!)
     rad_tilt = math.radians(-24.0)
     _add_uv_bevel_box(
-        bm_det, uv_det, (0.0, 0.226, 1.775), (0.90, 0.205, 0.048),
+        bm_det, uv_det, (0.0, 0.262, 1.710), (0.94, 0.205, 0.048),
         rot_euler=(rad_tilt, 0.0, 0.0), uv_tile=(3, 3), bevel_w=0.004,
     )
     _add_uv_bevel_box(
-        bm_chr, uv_chr, (0.0, 0.324, 1.730), (0.92, 0.034, 0.056),
+        bm_chr, uv_chr, (0.0, 0.358, 1.665), (0.96, 0.032, 0.052),
         rot_euler=(rad_tilt, 0.0, 0.0), uv_tile=(3, 0), bevel_w=0.006,
     )
     _add_uv_bevel_box(
-        bm_chr, uv_chr, (0.0, 0.132, 1.816), (0.92, 0.030, 0.054),
+        bm_chr, uv_chr, (0.0, 0.172, 1.750), (0.96, 0.028, 0.050),
         rot_euler=(rad_tilt, 0.0, 0.0), uv_tile=(3, 0), bevel_w=0.006,
     )
     for sx in (1.0, -1.0):
         _add_uv_bevel_box(
-            bm_chr, uv_chr, (sx * 0.458, 0.226, 1.775), (0.022, 0.215, 0.054),
+            bm_chr, uv_chr, (sx * 0.480, 0.262, 1.710), (0.022, 0.205, 0.050),
             rot_euler=(rad_tilt, 0.0, 0.0), uv_tile=(0, 0), bevel_w=0.003,
         )
 
-    # Recessed Dark Diamond Wire-Mesh Stone Guard aligned cleanly to V4 wide smiling mouth
+    # Recessed Dark Diamond Wire-Mesh Stone Guard curved cleanly inside V5 oval smiling mouth
     mouth_poly = [
-        (-0.468, 0.144), (0.468, 0.144), (0.482, 0.200),
-        (0.465, 0.256), (-0.465, 0.256), (-0.482, 0.200),
+        (0.525 * math.cos(a), 0.238 + 0.060 * math.sin(a))
+        for a in np.linspace(0.0, 2.0 * math.pi, 20, endpoint=False)
     ]
     _add_extruded_poly_panel(
-        bm_det, uv_det, mouth_poly, z_front=1.946, z_back=1.940,
+        bm_det, uv_det, mouth_poly, z_front=1.860, z_back=1.854,
         uv_tile=(3, 1), uv_scale=(1.0, 1.0), smooth=False,
     )
 
-    # --- 3b. Front Hood Central Radiator Extractor Duct (V3 z in [1.14 .. 1.46], |x| <= 0.26) ---
-    y_hood_ext = eval_body_deck_y(0.0, 1.30)
+    # --- 3b. Front Hood Central Radiator Extractor Duct (V5 z in [1.10 .. 1.42], |x| <= 0.25) ---
+    y_hood_ext = eval_body_deck_y(0.0, 1.26)
     _add_uv_bevel_box(
-        bm_det, uv_det, (0.0, y_hood_ext - 0.072, 1.30), (0.50, 0.018, 0.36),
+        bm_det, uv_det, (0.0, y_hood_ext - 0.072, 1.26), (0.49, 0.018, 0.36),
         uv_tile=(0, 3), bevel_w=0.003,
     )
     _add_uv_bevel_box(
-        bm_det, uv_det, (0.0, y_hood_ext - 0.056, 1.36), (0.46, 0.020, 0.20),
+        bm_det, uv_det, (0.0, y_hood_ext - 0.056, 1.32), (0.45, 0.020, 0.20),
         rot_euler=(math.radians(-16.0), 0.0, 0.0), uv_tile=(3, 3), bevel_w=0.002,
     )
-    for zv in np.linspace(1.16, 1.43, 5):
+    for zv in np.linspace(1.12, 1.39, 5):
         yv = eval_body_deck_y(0.0, zv) - 0.030
         _add_uv_bevel_box(
-            bm_det, uv_det, (0.0, yv, zv), (0.47, 0.008, 0.034),
+            bm_det, uv_det, (0.0, yv, zv), (0.46, 0.008, 0.034),
             rot_euler=(math.radians(-26.0), 0.0, 0.0), uv_tile=(0, 1), bevel_w=0.002,
         )
     _add_uv_bevel_box(
-        bm_det, uv_det, (0.0, y_hood_ext - 0.034, 1.30), (0.014, 0.048, 0.34),
+        bm_det, uv_det, (0.0, y_hood_ext - 0.034, 1.26), (0.014, 0.048, 0.34),
         uv_tile=(0, 1), bevel_w=0.002,
     )
     for sx in (1.0, -1.0):
         _add_uv_bevel_box(
-            bm_det, uv_det, (sx * 0.252, y_hood_ext - 0.030, 1.30), (0.014, 0.068, 0.36),
+            bm_det, uv_det, (sx * 0.246, y_hood_ext - 0.030, 1.26), (0.014, 0.068, 0.36),
             uv_tile=(0, 1), bevel_w=0.002,
         )
 
@@ -1557,16 +1555,16 @@ def _build_front_nose_and_headlamps(bm_det, uv_det, bm_chr, uv_chr, bm_sw, uv_sw
             zz -= max_excess * 0.15
         return (ax, yy, zz, rr)
 
-    # Calibrated to V4 teardrop bay (z in [1.600..2.032]) — clean fit with ZERO lower-tip poke!
-    hl_upper = _resolve_hl("headlamp_upper", 0.674, 1.710, 0.084, 0.088, -5.0, nudge_x=-0.010, nudge_y=0.016, nudge_z=0.006)
-    hl_lower = _resolve_hl("headlamp_lower", 0.630, 1.912, 0.065, 0.084, -3.5, nudge_x=-0.014, nudge_y=0.014, nudge_z=-0.008)
+    # Calibrated to V5 outboard slim teardrop bay (z in [1.545..1.945], |x| in [0.62..0.85]!)
+    hl_upper = _resolve_hl("headlamp_upper", 0.732, 1.655, 0.072, 0.082, -5.0, nudge_x=-0.004, nudge_y=0.014, nudge_z=0.004)
+    hl_lower = _resolve_hl("headlamp_lower", 0.695, 1.845, 0.058, 0.078, -3.5, nudge_x=-0.006, nudge_y=0.012, nudge_z=-0.008)
     headlamps_cfg = [
         (hl_upper[0], hl_upper[1], hl_upper[2], hl_upper[3], -5.0),
         (hl_lower[0], hl_lower[1], hl_lower[2], hl_lower[3], -3.5),
     ]
 
     for sx in (1.0, -1.0):
-        # 1) Bright Brushed-Aluminum Contoured Inner Teardrop Reflector Pan (gleams like photo14 & bonhams_00!)
+        # 1) Bright Brushed-Aluminum Contoured Inner Teardrop Reflector Pan (gleams like p14 & bonhams_00!)
         n_td = 36
         c_td = [teardrop_headlight_contour(sx, 2.0 * math.pi * k / n_td) for k in range(n_td)]
         plate_bot, plate_top = [], []
@@ -1574,13 +1572,11 @@ def _build_front_nose_and_headlamps(bm_det, uv_det, bm_chr, uv_chr, bm_sw, uv_sw
         rim_pts = []
         for (px, pz) in c_td:
             yf = _eval_fender_y(abs(px), pz, bvh_ref=bvh_ref)
-            t_fwd = clamp((pz - 1.600) / 0.432, 0.0, 1.0)
-            cx_t = sx * (0.694 - 0.094 * (t_fwd ** 1.30))
-            cz_t = 1.816
+            cx_t, cz_t, t_fwd = teardrop_headlight_center(sx, pz)
             px_in = cx_t + (px - cx_t) * 0.86
             pz_in = cz_t + (pz - cz_t) * 0.88
-            depth_td = 0.136 - 0.028 * t_fwd
-            y_fl = max(y_bot(pz) + 0.048, yf - depth_td)
+            depth_td = 0.128 - 0.026 * t_fwd
+            y_fl = max(y_bot(pz) + 0.078, yf - depth_td)
             plate_bot.append((px_in, y_fl - 0.010, pz_in))
             plate_top.append((px_in, y_fl + 0.003, pz_in))
             px_sh = cx_t + (px - cx_t) * 0.82

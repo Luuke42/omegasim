@@ -1332,40 +1332,40 @@ def _build_monocoque_and_canopy(pb_alu, pb_trim, pb_ctrl):
     # Horizontal shoulder-harness mounting bar
     pb_ctrl.add_tube((-0.440, 0.565 + dy, -0.402), (0.440, 0.565 + dy, -0.402), 0.014, T_PEDAL_ALLOY, segs=24)
 
-    # 6. Precision-lofted interior roof headliner, V4 windshield header & slim A-pillar fairings
+    # 6. Precision-lofted interior roof headliner, V5 windshield header & slim steep A-pillar fairings
     #    Directly locked to `fbody.canopy_pt(sz, sa)` so exterior Karosserie & VR cockpit A-pillars align to 0.1 mm!
-    szs_roof = np.linspace(-0.03, 0.456, 12)
-    sas_roof = np.linspace(-0.366, 0.366, 18)
+    szs_roof = np.linspace(-0.03, 0.452, 12)
+    sas_roof = np.linspace(-0.272, 0.272, 18)
     g_ro = [[fbody.canopy_pt(float(sz), float(sa), offset=-0.011) for sa in sas_roof] for sz in szs_roof]
     g_ri = [[fbody.canopy_pt(float(sz), float(sa), offset=-0.022) for sa in sas_roof] for sz in szs_roof]
     pb_trim.add_curved_shell(g_ro, g_ri, T_HEADLINER, u_scale=2.0, v_scale=2.0, sub=UV_ALCANTARA)
 
-    # Curved wrap-around windshield top header lip (sz in [0.422 .. 0.464]) — mounts rearview mirror cleanly!
-    szs_hd = np.linspace(0.422, 0.464, 4)
-    sas_hd = np.linspace(-0.370, 0.370, 18)
+    # Curved wrap-around windshield top header lip (sz in [0.420 .. 0.458]) — mounts rearview mirror cleanly!
+    szs_hd = np.linspace(0.420, 0.458, 4)
+    sas_hd = np.linspace(-0.278, 0.278, 18)
     g_ho = [[fbody.canopy_pt(float(sz), float(sa), offset=-0.011) for sa in sas_hd] for sz in szs_hd]
     g_hi = [[fbody.canopy_pt(float(sz), float(sa), offset=-0.025) for sa in sas_hd] for sz in szs_hd]
     pb_trim.add_curved_shell(g_ho, g_hi, T_DASH_DETAIL, u_scale=2.2, v_scale=2.2, sub=UV_DARK_RUBBER)
 
-    # Slim sculpted A-pillar interior fairings LOCKED 1:1 to `body.py` painted A-pillars (ZERO double A-pillar!)
+    # Slim sculpted A-pillar interior fairings LOCKED 1:1 to V5 `body.py` steep painted A-pillars (ZERO double A-pillar!)
     for sg in (-1.0, 1.0):
         a_ts = np.linspace(0.0, 1.0, 14)
         w_ts = np.linspace(-1.0, 1.0, 5)
         g_ao, g_ai = [], []
         for tt in a_ts:
-            sz_c = 0.432 + 0.410 * float(tt)
-            sa_c = 0.360 + 0.625 * float(tt)
+            sz_c = 0.432 + 0.220 * float(tt)
+            sa_c = 0.268 + 0.705 * float(tt)
             row_o, row_i = [], []
             for wt in w_ts:
-                sz_p = spec.clamp(sz_c + 0.029 * float(wt), 0.0, 1.0)
-                sa_p = spec.clamp(sa_c - 0.019 * float(wt), 0.0, 1.0)
+                sz_p = spec.clamp(sz_c + 0.023 * float(wt), 0.0, 1.0)
+                sa_p = spec.clamp(sa_c - 0.016 * float(wt), 0.0, 1.0)
                 row_o.append(fbody.canopy_pt(sz_p, sg * sa_p, offset=-0.010))
                 row_i.append(fbody.canopy_pt(sz_p, sg * sa_p, offset=-0.023))
             g_ao.append(row_o)
             g_ai.append(row_i)
         pb_trim.add_curved_shell(g_ao, g_ai, T_DASH_DETAIL, u_scale=2.0, v_scale=2.0, sub=UV_DARK_RUBBER)
         # Rounded interior rubber weatherstrip tube strictly along the side-window roof cant rail
-        pts_cant = [fbody.canopy_pt(float(sz), sg * 0.365, offset=-0.018) for sz in np.linspace(-0.02, 0.44, 14)]
+        pts_cant = [fbody.canopy_pt(float(sz), sg * 0.272, offset=-0.018) for sz in np.linspace(-0.02, 0.435, 14)]
         pb_trim.add_curved_tube(pts_cant, 0.0085, T_DASH_DETAIL, segs=18, sub=UV_DARK_RUBBER)
 
 

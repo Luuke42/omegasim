@@ -3748,7 +3748,8 @@
     src.stop(t + dur);
   }
 
-  let hudToastTimer = null;
+  // var statt let: renntypenFiltern (70-race.js) meldet schon beim Laden, vor dieser Datei.
+  var hudToastTimer = null;
   function showHudToast(msg) {
     const el = $('hud-toast');
     if (!el) return;

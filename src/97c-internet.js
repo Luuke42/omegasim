@@ -101,7 +101,8 @@
   const IM_BROWSER_MS = 7000;          // Server-Browser: alle 7 s auffrischen, solange offen; 0 wenn zu
   var IM_REJOIN_STORE = 'omegasim-im-rejoin';
   var IM_REJOIN_TTL_MS = 90 * 60000;
-  const im = { an: false, code: '', pid: '', tok: '', name: '', raum: null, timer: null, laeuft: false, fehler: 0,
+  // var statt const: vfHeliErlaubt/vfIstFlugplatzModus fragen schon beim Laden "typeof im" ab, und typeof schuetzt bei const nicht (TDZ).
+  var im = { an: false, code: '', pid: '', tok: '', name: '', raum: null, timer: null, laeuft: false, fehler: 0,
                proben: [], offset: 0, rennenNr: 0, rennen: null, endeNr: -1, host: '', posPuffer: [], posTimer: null,
                geister: {}, frageUmgehen: false, zuletztOk: 0, planTimer: null, gelbToast: '', status: '',
                uebernehmen: null, startLaeuft: false, startUhr: null, infoGesendet: '', stGesendet: '', planGesendet: '',

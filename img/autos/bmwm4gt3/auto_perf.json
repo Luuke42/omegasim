@@ -1238,5 +1238,16 @@
    1.5262417643426476e-05,
    1.5251957639316492e-05
   ]
+ },
+ "livree": {
+  "paint": "tx_body.webp",
+  "list": [
+   {
+    "id": "omega15",
+    "name": "Omega #15 (Türkis / Gelb)",
+    "tex": "bmwm4gt3_livree_omega15.webp",
+    "vorschau": "vorschau.webp"
+   }
+  ]
  }
 }

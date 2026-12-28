@@ -52021,8 +52021,10 @@
       if (pMark.some((x) => x.auto !== 'p992gt3r' || x.livree === 'loewe') || new Set(pMark.map((x) => x.livree)).size !== 3) {
         f.push('Markenpokal p992gt3r falsch: ' + JSON.stringify(pMark));
       }
-      const pMark1 = vfNpcGegnerPlan('bmwm4gt3', '', 3, 'marken', vfZufall(607));
-      if (pMark1.some((x) => x.auto !== 'bmwm4gt3' || x.livree !== '')) f.push('Markenpokal Einzel-Lackierung falsch');
+      const pMark1 = vfNpcGegnerPlan('bmwm4gt3', 'omega15', 3, 'marken', vfZufall(607));
+      if (pMark1.some((x) => x.auto !== 'bmwm4gt3' || x.livree !== 'omega15')) f.push('Markenpokal Einzel-Lackierung bmwm4gt3 falsch');
+      const pMark2 = vfNpcGegnerPlan('ferrari296gt3', '', 3, 'marken', vfZufall(608));
+      if (pMark2.some((x) => x.auto !== 'ferrari296gt3' || x.livree !== '')) f.push('Markenpokal Einzel-Lackierung ferrari296gt3 falsch');
 
       const pMix = vfNpcGegnerPlan('formel26', 'papaya', 14, 'gemischt', vfZufall(707));
       if (pMix.length !== 14 || pMix.some((x) => vfAutoKlasse(x.auto) === 'flug')) f.push('Gemischt enthaelt Flugzeuge');
@@ -55937,20 +55939,32 @@
           if (!r.ok) f.push('p992gt3r/' + fn + ' HTTP ' + r.status);
         }
       }
-      // v2.1.14: Mercedes-AMG GT3 Evo & Mercedes-AMG GT Green Hell Magno Lackierungen
-      for (const cid of ['amggt3evo', 'amggt']) {
+      // v2.1.14 / v2.1.15: Mercedes-AMG GT3 Evo (Green Hell Magno, Mamba #22, Eifel 24h #4, Omega #77), Mercedes-AMG GT (Green Hell Magno) & BMW M4 GT3 (Omega #15) - nur eigene Lackierungen
+      const neuLivErwartet = { amggt3evo: ['greenhell', 'mamba', 'eifel', 'nacht'], amggt: ['greenhell'], bmwm4gt3: ['omega15'] };
+      const neuVorgabe = { amggt3evo: 'greenhell', amggt: 'greenhell', bmwm4gt3: 'omega15' };
+      for (const cid of ['amggt3evo', 'amggt', 'bmwm4gt3']) {
+        if (!vfNurLivrees(cid)) f.push(cid + ': nicht in VF_NUR_LIVREES');
+        if (VF_LIVREE_VORGABE[cid] !== neuVorgabe[cid]) f.push(cid + ': VF_LIVREE_VORGABE != ' + neuVorgabe[cid]);
+        const opts = vfLackOptionen(cid);
+        if ((cid === 'amggt' || cid === 'bmwm4gt3') && !vfOhneFarbe(cid)) f.push(cid + ': vfOhneFarbe erwartet');
+        if (cid === 'amggt3evo' && (opts.length !== 4 || opts.some((o) => !o.livree))) {
+          f.push('amggt3evo: 4 Lackierungen ohne Original erwartet, hat ' + opts.length);
+        }
         const aj = await (await fetch('img/autos/' + cid + '/auto.json', { cache: 'no-store' })).json();
-        const gh = ((aj.livree || {}).list || []).find((x) => x.id === 'greenhell');
-        if (!gh) f.push(cid + ': greenhell fehlt in auto.json');
-        else {
-          for (const fn of [gh.tex, 'vorschau.webp', 'vorschau_original.webp'].concat(Object.values(gh.radTex || {}), Object.values(gh.anbauTex || {}))) {
+        const liste = (aj.livree || {}).list || [];
+        for (const lid of neuLivErwartet[cid]) {
+          const eintrag = liste.find((x) => x.id === lid);
+          if (!eintrag) { f.push(cid + ': ' + lid + ' fehlt in auto.json'); continue; }
+          const vFn = eintrag.vorschau || (lid === neuVorgabe[cid] ? 'vorschau.webp' : ('vorschau_' + lid + '.webp'));
+          for (const fn of [eintrag.tex, vFn].concat(Object.values(eintrag.radTex || {}), Object.values(eintrag.anbauTex || {}))) {
             const r = await fetch('img/autos/' + cid + '/' + fn, { method: 'HEAD', cache: 'no-store' });
             if (!r.ok) f.push(cid + '/' + fn + ' HTTP ' + r.status);
           }
+          const vb = (await (await fetch('img/autos/' + cid + '/' + vFn, { cache: 'no-store' })).arrayBuffer()).byteLength;
+          if (vb < 4000 || vb > 40960) f.push(cid + '/' + vFn + ' ' + vb + 'B ausserhalb 4..40KB');
         }
-        if (VF_LIVREE_VORGABE[cid] !== 'greenhell') f.push(cid + ': VF_LIVREE_VORGABE != greenhell');
       }
-      mass.push(geprueft + ' Modelle (640x360, ' + Math.round(minB / 1024) + '..' + Math.round(maxB / 1024) + 'KB, dunkler Studio-Look) + RC-Heli + Macau #25 QINGLONG Drache + AMG GT Green Hell Magno');
+      mass.push(geprueft + ' Modelle (640x360, ' + Math.round(minB / 1024) + '..' + Math.round(maxB / 1024) + 'KB, dunkler Studio-Look) + RC-Heli + Macau #25 QINGLONG + AMG GT3 Evo (4) + BMW M4 GT3 #15');
     } catch (e) {
       f.push('Ausnahme: ' + (e && e.message || e));
     }

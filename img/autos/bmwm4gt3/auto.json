@@ -1433,5 +1433,16 @@
   "tex": "tx_body.webp",
   "orm": "pbr_orm.webp",
   "nrm": "pbr_nrm.webp"
+ },
+ "livree": {
+  "paint": "tx_body.webp",
+  "list": [
+   {
+    "id": "omega15",
+    "name": "Omega #15 (Türkis / Gelb)",
+    "tex": "bmwm4gt3_livree_omega15.webp",
+    "vorschau": "vorschau.webp"
+   }
+  ]
  }
 }

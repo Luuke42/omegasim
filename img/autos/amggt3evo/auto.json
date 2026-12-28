@@ -755,6 +755,42 @@
     "anbauTex": {
      "tx_mi_mercedes_amg_gt3_evo_caliper_inst.webp": "amggt3evo_caliper_gelb.webp"
     }
+   },
+   {
+    "id": "mamba",
+    "name": "Mamba #22 (Gelb / Grün)",
+    "tex": "amggt3evo_livree_mamba.webp",
+    "vorschau": "vorschau_mamba.webp",
+    "radTex": {
+     "tx_mi_mercedes_amg_gt3_evo_rim_inst.webp": "amggt3evo_rim_mamba.webp"
+    },
+    "anbauTex": {
+     "tx_mi_mercedes_amg_gt3_evo_caliper_inst.webp": "amggt3evo_caliper_gelb.webp"
+    }
+   },
+   {
+    "id": "eifel",
+    "name": "Eifel 24h #4 (Blau / Gelb)",
+    "tex": "amggt3evo_livree_eifel.webp",
+    "vorschau": "vorschau_eifel.webp",
+    "radTex": {
+     "tx_mi_mercedes_amg_gt3_evo_rim_inst.webp": "amggt3evo_rim_eifel.webp"
+    },
+    "anbauTex": {
+     "tx_mi_mercedes_amg_gt3_evo_caliper_inst.webp": "amggt3evo_caliper_gelb.webp"
+    }
+   },
+   {
+    "id": "nacht",
+    "name": "Omega #77 (Nachtblau / Gelb)",
+    "tex": "amggt3evo_livree_nacht.webp",
+    "vorschau": "vorschau_nacht.webp",
+    "radTex": {
+     "tx_mi_mercedes_amg_gt3_evo_rim_inst.webp": "amggt3evo_rim_nacht.webp"
+    },
+    "anbauTex": {
+     "tx_mi_mercedes_amg_gt3_evo_caliper_inst.webp": "amggt3evo_caliper_gelb.webp"
+    }
    }
   ]
  }

@@ -6692,7 +6692,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">2.1.14</span></span>
+        <span class="foot-ver">v<span id="app-version">2.1.15</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -20129,6 +20129,10 @@
     "Rot / Gelb #24": "Red / Yellow #24",
     "Rosso Corsa": "Rosso Corsa",
     "Green Hell Magno": "Green Hell Magno",
+    "Mamba #22 (Gelb / Grün)": "Mamba #22 (Yellow / Green)",
+    "Eifel 24h #4 (Blau / Gelb)": "Eifel 24h #4 (Blue / Yellow)",
+    "Omega #77 (Nachtblau / Gelb)": "Omega #77 (Midnight Blue / Yellow)",
+    "Omega #15 (Türkis / Gelb)": "Omega #15 (Turquoise / Yellow)",
     "Ferrari 412P (1967)": "Ferrari 412P (1967)",
     "British Racing Green": "British Racing Green",
     "Dunkelblau (AF Corse)": "Dark Blue (AF Corse)",
@@ -24138,6 +24142,10 @@
     "Rot / Gelb #24": "Rojo / Amarillo #24",
     "Rosso Corsa": "Rosso Corsa",
     "Green Hell Magno": "Green Hell Magno",
+    "Mamba #22 (Gelb / Grün)": "Mamba #22 (Amarillo / Verde)",
+    "Eifel 24h #4 (Blau / Gelb)": "Eifel 24h #4 (Azul / Amarillo)",
+    "Omega #77 (Nachtblau / Gelb)": "Omega #77 (Azul Noche / Amarillo)",
+    "Omega #15 (Türkis / Gelb)": "Omega #15 (Turquesa / Amarillo)",
     "Ferrari 412P (1967)": "Ferrari 412P (1967)",
     "British Racing Green": "Verde Racing Británico",
     "Dunkelblau (AF Corse)": "Azul oscuro (AF Corse)",
@@ -54086,9 +54094,10 @@
     corvettec8r: [['gelbschwarz', 'Gelb / Schwarz #81'], ['schwarzgelb', 'Schwarz / Gelb #82'], ['weissrot', 'Weiß / Rot #24']],
     // v2.0.65 BESTELLT: Ferrari 412P (1967) 5 markenbereinigte Lackierungen (Weiss/Blau #25, Rot/Blau #26, Rot/Weiss #22, Rot/Gelb #24, Rosso Corsa).
     ferrari412p: [['weissblau', 'Weiß / Blau #25'], ['rotblau', 'Rot / Blau #26'], ['rotweiss', 'Rot / Weiß #22'], ['rotgelb', 'Rot / Gelb #24'], ['rot', 'Rosso Corsa']],
-    // v2.1.14 BESTELLT: Green Hell Magno Lackierung fuer Mercedes-AMG GT3 Evo & Mercedes-AMG GT (tools/amggt3evo_livree.py).
-    amggt3evo: [['greenhell', 'Green Hell Magno']],
+    // v2.1.14 / v2.1.15 BESTELLT: Green Hell Magno, Mamba #22, Eifel 24h #4 & Omega #77 Lackierungen fuer Mercedes-AMG GT3 Evo, Green Hell Magno fuer Mercedes-AMG GT sowie Omega #15 (Tuerkis / Gelb) fuer BMW M4 GT3 (nur eigene Lackierungen, ohne alte Standardlackierung).
+    amggt3evo: [['greenhell', 'Green Hell Magno'], ['mamba', 'Mamba #22 (Gelb / Grün)'], ['eifel', 'Eifel 24h #4 (Blau / Gelb)'], ['nacht', 'Omega #77 (Nachtblau / Gelb)']],
     amggt: [['greenhell', 'Green Hell Magno']],
+    bmwm4gt3: [['omega15', 'Omega #15 (Türkis / Gelb)']],
     spirit300: [['GTR', 'GTR'], ['sport', 'Sport']],
     // v1.6.96: die elf Lackierungen des Archer R-9 (Namen aus Speed Dreams, die Texturen liegen
     // in auto.json unter "livree"; sie ersetzen die Karosserietextur).
@@ -54104,7 +54113,7 @@
   // fuer NPCs); vorschau.webp dieser Autos zeigt die Vorgabe, vorschau_<id>.webp die anderen Lackierungen und
   // vorschau_original.webp die Grundlackierung (tools/vorschau_bilder.py).
   // v1.8.105: beim Audi RS5 ist Weiss / Rot die Vorgabe (vorschau.webp).
-  const VF_LIVREE_VORGABE = { mustanggt3: 'indigo', p992gt3r: 'loewe', audirs5: 'weiss', mc12gt1: 'weissblau', lolat70: 'rot', capri_gr5: 'mampe', corvettec8r: 'gelbschwarz', ferrari412p: 'weissblau', amggt3evo: 'greenhell', amggt: 'greenhell' };
+  const VF_LIVREE_VORGABE = { mustanggt3: 'indigo', p992gt3r: 'loewe', audirs5: 'weiss', mc12gt1: 'weissblau', lolat70: 'rot', capri_gr5: 'mampe', corvettec8r: 'gelbschwarz', ferrari412p: 'weissblau', amggt3evo: 'greenhell', amggt: 'greenhell', bmwm4gt3: 'omega15' };
   // v1.8.95 BESTELLT: "for each livery, you can replace a solid color." Bei diesen Autos ersetzt jede Lackierung im
   // Farbraster eine einfarbige Lackfarbe aehnlichen Tons (Lackierung -> Farbe-id in VF_LACK_FARBEN).
   const VF_LIVREE_STATT_FARBE = {
@@ -54119,7 +54128,7 @@
   // eintragen, dazu seine Lackierungen in VF_LIVREES und die Vorgabe in VF_LIVREE_VORGABE.
   // v1.8.105 BESTELLT: "Und füge für den Audi RS5 noch die Lackierungen aus den Bildern hinzu (alle anderen ausblenden)" -
   // der Audi zeigt nur seine vier Lackierungen (keine Lackfarben, kein Original mit der alten Grundtextur).
-  const VF_NUR_LIVREES = ['mustanggt3', 'p992gt3r', 'audirs5', 'mc12gt1', 'lolat70', 'capri_gr5', 'ferrari412p'];
+  const VF_NUR_LIVREES = ['mustanggt3', 'p992gt3r', 'audirs5', 'mc12gt1', 'lolat70', 'capri_gr5', 'ferrari412p', 'amggt3evo', 'amggt', 'bmwm4gt3'];
   function vfNurLivrees(auto) { return VF_NUR_LIVREES.indexOf(auto) >= 0 && !!(VF_LIVREES[auto] && VF_LIVREES[auto].length) && !!VF_LIVREE_VORGABE[auto]; }
   function vfOhneFarbe(auto) {
     if (typeof vfIstRallyeModus === 'function' && vfIstRallyeModus()) return true;
@@ -193600,8 +193609,10 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (pMark.some((x) => x.auto !== 'p992gt3r' || x.livree === 'loewe') || new Set(pMark.map((x) => x.livree)).size !== 3) {
         f.push('Markenpokal p992gt3r falsch: ' + JSON.stringify(pMark));
       }
-      const pMark1 = vfNpcGegnerPlan('bmwm4gt3', '', 3, 'marken', vfZufall(607));
-      if (pMark1.some((x) => x.auto !== 'bmwm4gt3' || x.livree !== '')) f.push('Markenpokal Einzel-Lackierung falsch');
+      const pMark1 = vfNpcGegnerPlan('bmwm4gt3', 'omega15', 3, 'marken', vfZufall(607));
+      if (pMark1.some((x) => x.auto !== 'bmwm4gt3' || x.livree !== 'omega15')) f.push('Markenpokal Einzel-Lackierung bmwm4gt3 falsch');
+      const pMark2 = vfNpcGegnerPlan('ferrari296gt3', '', 3, 'marken', vfZufall(608));
+      if (pMark2.some((x) => x.auto !== 'ferrari296gt3' || x.livree !== '')) f.push('Markenpokal Einzel-Lackierung ferrari296gt3 falsch');
 
       const pMix = vfNpcGegnerPlan('formel26', 'papaya', 14, 'gemischt', vfZufall(707));
       if (pMix.length !== 14 || pMix.some((x) => vfAutoKlasse(x.auto) === 'flug')) f.push('Gemischt enthaelt Flugzeuge');
@@ -197516,20 +197527,32 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
           if (!r.ok) f.push('p992gt3r/' + fn + ' HTTP ' + r.status);
         }
       }
-      // v2.1.14: Mercedes-AMG GT3 Evo & Mercedes-AMG GT Green Hell Magno Lackierungen
-      for (const cid of ['amggt3evo', 'amggt']) {
+      // v2.1.14 / v2.1.15: Mercedes-AMG GT3 Evo (Green Hell Magno, Mamba #22, Eifel 24h #4, Omega #77), Mercedes-AMG GT (Green Hell Magno) & BMW M4 GT3 (Omega #15) - nur eigene Lackierungen
+      const neuLivErwartet = { amggt3evo: ['greenhell', 'mamba', 'eifel', 'nacht'], amggt: ['greenhell'], bmwm4gt3: ['omega15'] };
+      const neuVorgabe = { amggt3evo: 'greenhell', amggt: 'greenhell', bmwm4gt3: 'omega15' };
+      for (const cid of ['amggt3evo', 'amggt', 'bmwm4gt3']) {
+        if (!vfNurLivrees(cid)) f.push(cid + ': nicht in VF_NUR_LIVREES');
+        if (VF_LIVREE_VORGABE[cid] !== neuVorgabe[cid]) f.push(cid + ': VF_LIVREE_VORGABE != ' + neuVorgabe[cid]);
+        const opts = vfLackOptionen(cid);
+        if ((cid === 'amggt' || cid === 'bmwm4gt3') && !vfOhneFarbe(cid)) f.push(cid + ': vfOhneFarbe erwartet');
+        if (cid === 'amggt3evo' && (opts.length !== 4 || opts.some((o) => !o.livree))) {
+          f.push('amggt3evo: 4 Lackierungen ohne Original erwartet, hat ' + opts.length);
+        }
         const aj = await (await fetch('img/autos/' + cid + '/auto.json', { cache: 'no-store' })).json();
-        const gh = ((aj.livree || {}).list || []).find((x) => x.id === 'greenhell');
-        if (!gh) f.push(cid + ': greenhell fehlt in auto.json');
-        else {
-          for (const fn of [gh.tex, 'vorschau.webp', 'vorschau_original.webp'].concat(Object.values(gh.radTex || {}), Object.values(gh.anbauTex || {}))) {
+        const liste = (aj.livree || {}).list || [];
+        for (const lid of neuLivErwartet[cid]) {
+          const eintrag = liste.find((x) => x.id === lid);
+          if (!eintrag) { f.push(cid + ': ' + lid + ' fehlt in auto.json'); continue; }
+          const vFn = eintrag.vorschau || (lid === neuVorgabe[cid] ? 'vorschau.webp' : ('vorschau_' + lid + '.webp'));
+          for (const fn of [eintrag.tex, vFn].concat(Object.values(eintrag.radTex || {}), Object.values(eintrag.anbauTex || {}))) {
             const r = await fetch('img/autos/' + cid + '/' + fn, { method: 'HEAD', cache: 'no-store' });
             if (!r.ok) f.push(cid + '/' + fn + ' HTTP ' + r.status);
           }
+          const vb = (await (await fetch('img/autos/' + cid + '/' + vFn, { cache: 'no-store' })).arrayBuffer()).byteLength;
+          if (vb < 4000 || vb > 40960) f.push(cid + '/' + vFn + ' ' + vb + 'B ausserhalb 4..40KB');
         }
-        if (VF_LIVREE_VORGABE[cid] !== 'greenhell') f.push(cid + ': VF_LIVREE_VORGABE != greenhell');
       }
-      mass.push(geprueft + ' Modelle (640x360, ' + Math.round(minB / 1024) + '..' + Math.round(maxB / 1024) + 'KB, dunkler Studio-Look) + RC-Heli + Macau #25 QINGLONG Drache + AMG GT Green Hell Magno');
+      mass.push(geprueft + ' Modelle (640x360, ' + Math.round(minB / 1024) + '..' + Math.round(maxB / 1024) + 'KB, dunkler Studio-Look) + RC-Heli + Macau #25 QINGLONG + AMG GT3 Evo (4) + BMW M4 GT3 #15');
     } catch (e) {
       f.push('Ausnahme: ' + (e && e.message || e));
     }

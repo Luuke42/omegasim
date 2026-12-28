@@ -587,7 +587,7 @@
       });
       const gain = audioCtx.createGain();
       gain.gain.value = 1.0;
-      const dest = (typeof motorAusgang === 'function') ? motorAusgang() : audioCtx.destination;
+      const dest = motorAusgang();
       const panner = (typeof audioCtx.createStereoPanner === 'function') ? audioCtx.createStereoPanner() : null;
       if (panner) {
         panner.pan.value = Math.max(-1, Math.min(1, Number(pan) || 0));

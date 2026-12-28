@@ -1621,7 +1621,7 @@
         g.gain.setValueAtTime(0.11, now);
         g.gain.exponentialRampToValueAtTime(0.001, now + 0.115);
       }
-      osc.connect(g); g.connect(audioCtx.destination);
+      osc.connect(g); g.connect(tonZiel('chassis'));
       osc.start(now); osc.stop(now + 0.17);
     } catch (e) { /* ohne */ }
   }
@@ -3441,12 +3441,14 @@
       }
     }
 
+    const hR = (VF.h || 0) * Math.PI / 180, seite = (hitX - VF.x) * Math.cos(hR) + (hitY - VF.y) * Math.sin(hR) > 0 ? 1 : -1;
+    if (maxVn > 0) schleifKlang(Math.hypot(z.vx, z.vy), seite * 0.6);   // v2.1.6 (80j): Blech schleift an der Planke entlang
     if (maxVn > 0.8) {
       const now = typeof rennZeitJetzt === 'function' ? rennZeitJetzt() : performance.now();
       if (VF.plankeStossAt === undefined || now - VF.plankeStossAt > 220) {
         VF.plankeStossAt = now;
         if (typeof vfUltraFunken === 'function') vfUltraFunken(hitX, hitY, Math.min(28, 5 + maxVn * 2.2), Math.min(1, maxVn / 12));
-        if (typeof playCrashFxStaerke === 'function') playCrashFxStaerke(maxVn);
+        if (typeof playCrashFxStaerke === 'function') playCrashFxStaerke(maxVn, { woran: 'schiene', richtung: seite > 0 ? 'rechts' : 'links' });
         if (typeof padRumble === 'function') padRumble(Math.min(1, 0.30 + maxVn * 0.045), Math.min(1, 0.25 + maxVn * 0.04), Math.min(180, 75 + maxVn * 6), 'crash');
         if (typeof rmStoss === 'function') { try { rmStoss(Math.min(1, 0.25 + maxVn * 0.06)); } catch (e) { /* egal */ } }
       }
@@ -3837,7 +3839,7 @@
     let t0 = audioCtx.currentTime + 0.04;
     const gain = audioCtx.createGain();
     gain.gain.value = 0.9;
-    gain.connect(audioCtx.destination);
+    gain.connect(tonZiel('ui'));
     for (let i = 0; i < bufs.length; i++) {
       if (!bufs[i]) continue;
       const src = audioCtx.createBufferSource();
@@ -3892,7 +3894,7 @@
       osc.frequency.exponentialRampToValueAtTime(620, now + 0.035);
       g.gain.setValueAtTime(0.055, now);
       g.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
-      osc.connect(g); g.connect(audioCtx.destination);
+      osc.connect(g); g.connect(tonZiel('ui'));
       osc.start(now); osc.stop(now + 0.042);
     } catch (e) { /* ohne */ }
   }
@@ -4343,7 +4345,7 @@
     try {
       if ((typeof soundEnabled !== 'undefined' && !soundEnabled) || typeof audioCtx === 'undefined' || !audioCtx || audioCtx.state !== 'running') return false;
       const C = audioCtx, t = C.currentTime + 0.005, ende = t + 0.20 + 0.12 * k;
-      const huelle = (laut) => { const g = C.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(laut, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, ende); g.connect(C.destination); return g; };
+      const huelle = (laut) => { const g = C.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(laut, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, ende); g.connect(tonZiel('chassis')); return g; };
       const o = C.createOscillator();
       o.type = 'triangle'; o.frequency.setValueAtTime(125, t); o.frequency.exponentialRampToValueAtTime(48, t + 0.16);
       o.connect(huelle(0.08 + 0.20 * k)); o.start(t); o.stop(ende + 0.02);

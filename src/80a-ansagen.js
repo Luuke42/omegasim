@@ -161,7 +161,7 @@
       };
       ansagenAktuellStop = stop;
       try {
-        const ziel = stadion ? rennstandGain() : audioCtx.destination;
+        const ziel = stadion ? rennstandGain() : tonZiel('ui');
         let zeit = audioCtx.currentTime + 0.03;
         for (const buffer of puffer) {
           const q = audioCtx.createBufferSource(); q.buffer = buffer;

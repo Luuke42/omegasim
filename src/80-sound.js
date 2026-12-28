@@ -27,7 +27,7 @@
     engineOsc.frequency.value = soundProfile.baseFreq;
     engineGain = audioCtx.createGain();
     engineGain.gain.value = 0;
-    engineOsc.connect(engineGain).connect(audioCtx.destination);
+    engineOsc.connect(engineGain).connect(tonZiel('chassis'));   // v2.1.6: alle Toene durch den Klangraum (80i)
     engineOsc.start();
   }
 
@@ -78,7 +78,7 @@
     }
     // v1.7.116: Brems-, Reifen- und Offroad-Schleifen laufen sonst nach "Ton aus" weiter.
     if (!soundEnabled) {
-      schleifenStoppen();
+      schleifenStoppen(); boxStille();
       if (typeof ghostStartHeulenStoppen === 'function') ghostStartHeulenStoppen();
     }
   });
@@ -469,6 +469,7 @@
       if (fx.start && vorrangAuto && fx.start[vorrangAuto]) {
         fxBuffers.start[vorrangAuto] = await grab(fx.start[vorrangAuto].file);
       }
+      streckenKlangLaden();   // v2.1.6: Crash, Box, Glocke, Fanfare (80j) nebenher, der Rest hier wartet nicht darauf
       fxBuffers.crash = await Promise.all(fx.crash.map(c => grab(c.file)));
       // v1.0.21 (WIP), BESTELLT: "Weitere Speed-Dreams-Sounds? Auspuffblubbern vielleicht?
       // Crash?" Echte Aufprall-Aufnahmen (CC0) statt der gerechneten, wenn vorhanden; und ein
@@ -623,7 +624,7 @@
       src.buffer = satz[k];
       const g = audioCtx.createGain();
       g.gain.value = 1.0;
-      src.connect(g).connect(audioCtx.destination);
+      src.connect(g).connect(tonZiel('ui'));
       src.onended = () => {
         const warAktiv = zahlenQuellen.includes(src);
         zahlenQuellen = zahlenQuellen.filter((q) => q !== src);
@@ -646,12 +647,12 @@
     // Spanisch hat keine eigene Aufnahme: die englische als Platzhalter.
     const puffer = satz && (satz[lang] || satz.en);
     if (!puffer) return false;
-    return playFx(puffer, 1.0);
+    return playFx(puffer, 1.0, 0, 0, 'ui');
   }
 
   // `seite` ist -1..1 und optional. Sie dient EINEM Zweck: einen Einmalklang dem Auto
   // zuzuordnen, das ihn erzeugt hat. Ohne Angabe bleibt er mittig, also genau wie bisher.
-  function playFx(buffer, gainVal, seite, ab) {
+  function playFx(buffer, gainVal, seite, ab, art) {
     if (!buffer || !audioCtx || !soundEnabled) return false;
     const src = audioCtx.createBufferSource();
     src.buffer = buffer;
@@ -664,9 +665,9 @@
     if (seite && audioCtx.createStereoPanner) {
       const pan = audioCtx.createStereoPanner();
       pan.pan.value = Math.max(-1, Math.min(1, seite));
-      src.connect(g).connect(pan).connect(audioCtx.destination);
+      src.connect(g).connect(pan).connect(tonZiel(art || 'fx'));
     } else {
-      src.connect(g).connect(audioCtx.destination);
+      src.connect(g).connect(tonZiel(art || 'fx'));   // v2.1.6: `art` = Weg durch den Klangraum (80i)
     }
     // `ab` (Sekunden, optional): erst ab dieser Stelle im Puffer spielen.
     src.start(0, ab > 0 && ab < buffer.duration ? ab : 0);
@@ -711,7 +712,7 @@
     g.gain.linearRampToValueAtTime(pegel, t0 + 0.06);
     g.gain.setValueAtTime(pegel, t0 + 0.72);
     g.gain.linearRampToValueAtTime(0.0001, t0 + dauer);
-    src.connect(g).connect(audioCtx.destination);
+    src.connect(g).connect(tonZiel('fx'));
     src.start(t0);
     src.stop(t0 + dauer + 0.05);
     return true;
@@ -760,7 +761,7 @@
     g.gain.exponentialRampToValueAtTime(0.0001, when + FUEL_PULSE_S);
     o1.connect(g);
     o2.connect(g2).connect(g);
-    g.connect(audioCtx.destination);
+    g.connect(tonZiel('ui'));
     o1.start(when); o2.start(when);
     o1.stop(when + FUEL_PULSE_S + 0.02);
     o2.stop(when + FUEL_PULSE_S + 0.02);
@@ -808,7 +809,7 @@
       g.gain.exponentialRampToValueAtTime(laut, t + 0.008);
       g.gain.setValueAtTime(laut, t + dauer - 0.012);
       g.gain.exponentialRampToValueAtTime(0.0001, t + dauer);
-      o.connect(g).connect(audioCtx.destination);
+      o.connect(g).connect(tonZiel('ui'));
       o.start(t);
       o.stop(t + dauer + 0.02);
     });
@@ -1322,7 +1323,7 @@
     // v1.1.3: am Regler "Knaller & Schalten" (knallVolume) und mit dem Schaltschlag darunter.
     const kv = typeof knallVolume === 'number' ? knallVolume : 1;
     if (typeof xSchaltSchlag === 'function') xSchaltSchlag(direction, seite, kv);
-    if (playFx(buf, 0.35 * kv, seite)) return;   // quieter: the shift should be felt, not announced
+    if (playFx(buf, 0.35 * kv, seite, 0, 'chassis')) return;   // quieter: the shift should be felt, not announced
     if (kv <= 0) return;
     const f = direction >= 0 ? 900 : 620;
     playTone(f, 0.05, 'square', 0.06);
@@ -1337,7 +1338,7 @@
       brakeNode.loop = true;
       brakeGain = audioCtx.createGain();
       brakeGain.gain.value = 0;
-      brakeNode.connect(brakeGain).connect(audioCtx.destination);
+      brakeNode.connect(brakeGain).connect(tonZiel('reifen'));
       brakeNode.start();
     }
     if (!brakeGain) return;
@@ -1435,7 +1436,7 @@
       tyreNode.loop = true;
       tyreGain = audioCtx.createGain();
       tyreGain.gain.value = 0;
-      tyreNode.connect(tyreGain).connect(audioCtx.destination);
+      tyreNode.connect(tyreGain).connect(tonZiel('reifen'));
       tyreNode.start();
     }
     if (!tyreGain) return;
@@ -1490,7 +1491,7 @@
     src.connect(bp1); src.connect(bp2); bp2.connect(g2); bp1.connect(gain); g2.connect(gain);
     let ausgang = gain;
     if (audioCtx.createStereoPanner) { const pan = audioCtx.createStereoPanner(); pan.pan.value = LC_QUIETSCH_PAN[i]; gain.connect(pan); ausgang = pan; }
-    ausgang.connect(audioCtx.destination);
+    ausgang.connect(tonZiel('reifen'));
     src.start(0, Math.random() * 1.5);
     return { src, bp1, bp2, gain, ausgang };
   }
@@ -1541,7 +1542,7 @@
       offroadNode.loop = true;
       offroadGain = audioCtx.createGain();
       offroadGain.gain.value = 0;
-      offroadNode.connect(offroadGain).connect(audioCtx.destination);
+      offroadNode.connect(offroadGain).connect(tonZiel('reifen'));
       offroadNode.start();
     }
     if (!offroadGain) return;
@@ -1657,7 +1658,7 @@
       return;
     }
     if (Math.abs(menge - g.ziel) < 0.03 && Math.abs(takt - g.takt) < g.takt * 0.04 && jetzt - g.gesetzt < 0.1) return;
-    if (!g.verbunden) { g.aus.connect(g.ctx.destination); g.verbunden = true; }
+    if (!g.verbunden) { g.aus.connect(g.ctx === audioCtx ? tonZiel('chassis') : g.ctx.destination); g.verbunden = true; }
     const vol = typeof tyreVolume === 'number' ? tyreVolume / 0.35 : 1;
     const p = g.aus.gain;
     p.cancelScheduledValues(jetzt);
@@ -1735,7 +1736,7 @@
     src.loop = true;
     const g = audioCtx.createGain();
     g.gain.value = gainVal;
-    src.connect(g).connect(audioCtx.destination);
+    src.connect(g).connect(tonZiel('umgebung'));
     src.start();
     return { src, g };
   }
@@ -1860,9 +1861,9 @@
       ? audioCtx.createStereoPanner() : null;
     if (pan) {
       pan.pan.value = Math.random() * 1.6 - 0.8;
-      src.connect(g).connect(pan).connect(audioCtx.destination);
+      src.connect(g).connect(pan).connect(tonZiel('umgebung'));
     } else {
-      src.connect(g).connect(audioCtx.destination);
+      src.connect(g).connect(tonZiel('umgebung'));
     }
     src.onended = () => { ambience.busy = false; };
     src.start();
@@ -2094,7 +2095,7 @@
                   && Math.abs(st.speedKmh || 0) < 0.05;
     updateSampleEngineIn(z.stimme, motorDrehzahl(st, z.stimme.car), load, leise, z.motor, 1);
     if (!z.knallMerk) z.knallMerk = {};
-    if (physicsEnabled && !z.stimme.kern) fremdKnallTick(z.knallMerk, st, load, z.stimme.pan || audioCtx.destination, 0.8);   // der live gerechnete Motor knallt selbst
+    if (physicsEnabled && !z.stimme.kern) fremdKnallTick(z.knallMerk, st, load, z.stimme.pan || tonZiel('fx'), 0.8);   // der live gerechnete Motor knallt selbst
   }
 
   // ---- GHOST-MOTORSOUND (v0.9.61, D8) ---------------------------------------------
@@ -2208,14 +2209,14 @@
     if (st.kern) return;   // v2.0.9: Schaltknall, Blubbern und Knaller gehoeren zum live gerechneten Motor
     if (!st.knallMerk) st.knallMerk = {};
     const faktor = (neu ? 0.8 : 0.45) * GHOST_LEISE;
-    fremdKnallTick(st.knallMerk, eng.state, load, st.pan || audioCtx.destination, faktor);
+    fremdKnallTick(st.knallMerk, eng.state, load, st.pan || tonZiel('fx'), faktor);
     if (neu) {
       // Bremsflanke: der NPC geht vom Gas in die Bremse - ein Schub kurzer Knaller wie beim Lupfen.
       const bremse = car.ghost.lastBrake || 0;
       const vorher = st.bremsMerk || 0;
       st.bremsMerk = bremse;
       if (extrasOn && bremse > 0.25 && vorher <= 0.05 && (eng.state.rpmFrac || 0) > 0.35) {
-        const ziel = st.pan || audioCtx.destination;
+        const ziel = st.pan || tonZiel('fx');
         const n = 1 + Math.floor(Math.random() * 3);
         for (let i = 0; i < n; i++) xKnallAn(ziel, 0.12 * knallVolume * faktor, Math.random() * 0.2);
       }
@@ -2245,7 +2246,8 @@
     for (let i = 0; i < wunsch.length; i++) h = ((h * 31) + wunsch.charCodeAt(i)) | 0;
     return 0.84 + ((Math.abs(h) % 37) / 36) * 0.36;
   }
-  function vfNpcStimmeTick(npc, wunsch, nah, pan, dop) {
+  // v2.1.6: `vorn` = Anteil nach vorn (1 = genau voraus, -1 = dahinter); im Innenraum und in VR kommt der Gegner damit aus seiner Richtung (80i).
+  function vfNpcStimmeTick(npc, wunsch, nah, pan, dop, vorn) {
     if (!soundEnabled || !audioCtx || !npc || !npc.motor || !npc.motor.state) return;
     const st = npc.stimme || (npc.stimme = { master: null, pan: null, nodes: null, over: null, car: null, vol: null, synth: null });
     if (!st.vol) {
@@ -2254,13 +2256,14 @@
       if (st.pan) st.pan.connect(st.vol);
     }
     if (wunsch && !motorKlangDa(wunsch)) vfNpcStimmeVorladen([wunsch]);
+    const imRaum = klangraumGegner(st, pan || 0, vorn || 0);
     const t = audioCtx.currentTime;
     const nahG = Math.max(0, Math.min(1, nah || 0));
-    const dopF = Math.max(0.84, Math.min(1.18, Number.isFinite(dop) ? dop : 1));
+    const dopF = Math.max(0.74, Math.min(1.36, Number.isFinite(dop) ? dop : 1));
     const eng = npc.motor, load = Math.max(0, Math.min(1, eng.state.engineLoad || 0));
     const leerlauf = load <= 0.04 && Math.abs(eng.state.speedKmh || 0) < 1.0;
     const modell = vfNpcStimmeModell(wunsch);
-    if (st.pan) st.pan.pan.setTargetAtTime(Math.max(-0.92, Math.min(0.92, pan || 0)), t, 0.06);
+    if (st.pan) st.pan.pan.setTargetAtTime(imRaum ? 0 : Math.max(-0.92, Math.min(0.92, pan || 0)), t, 0.06);
     // v2.0.9: kein Platz fuer noch eine live gerechnete Stimme (langsames Geraet) -> der leichte Ersatzmotor darunter.
     if (modell && ((st.nodes && st.car === modell) || startSampleEngineIn(st, modell, () => st.pan || st.vol, true))) {
       if (st.synth) vfNpcSynthStopp(st);
@@ -2305,12 +2308,16 @@
       stopSampleEngineIn(st);
       if (st.pan) { try { st.pan.disconnect(); } catch (e) { /* egal */ } }
       if (st.vol) { try { st.vol.disconnect(); } catch (e) { /* egal */ } }
+      if (st.ort) { try { st.ort.disconnect(); } catch (e) { /* egal */ } }
     }
     npc.stimme = null;
   }
   // v1.7.10 BESTELLT: "bei Beruehrungen bitte noch Crash-Sounds einbauen". Lautstaerke nach Aufprallstaerke (m/s).
-  function playCrashFxStaerke(ms) {
-    if (!soundEnabled || !audioCtx || !fxBuffers.crash.length) return false;
+  // v2.1.6: `o` sagt, was wo getroffen hat (crashKlang, 80j).
+  function playCrashFxStaerke(ms, o) {
+    if (!soundEnabled || !audioCtx) return false;
+    if (crashKlang(ms, o)) return true;
+    if (!fxBuffers.crash.length) return false;
     const i = Math.floor(Math.random() * fxBuffers.crash.length);
     return playFx(fxBuffers.crash[i], Math.max(0.2, Math.min(0.95, 0.25 + (ms || 0) * 0.07)));
   }
@@ -2512,7 +2519,7 @@
         updateSampleEngineIn(st, motorDrehzahl(e.engine.state, st.car), load, false, e.engine, 1);
         if (!st.kern) {
           const faktor = (!npcKlangAlt ? 0.8 : 0.45) * GHOST_LEISE;
-          fremdKnallTick(st.knallMerk, e.engine.state, load, st.pan || audioCtx.destination, faktor);
+          fremdKnallTick(st.knallMerk, e.engine.state, load, st.pan || tonZiel('fx'), faktor);
         }
       }
     };
@@ -2583,6 +2590,7 @@
     dopplerStart = audioCtx.currentTime;
   }
   function dopplerFactor() {
+    const amRand = klangraumDoppler(); if (amRand) return amRand;   // v2.1.6: TV-Kamera und Fahrer am Rand hoeren die echte Vorbeifahrt (80i)
     if (!dopplerStart || !audioCtx) return 1;
     const u = (audioCtx.currentTime - dopplerStart) / DOPPLER_S;
     if (u < 0 || u > 1) { dopplerStart = 0; return 1; }
@@ -2665,7 +2673,7 @@
     if (store.laut) vol *= store.laut;
     if (motor.state.onLimiter) vol *= 0.8 + 0.2 * Math.sign(Math.sin(Date.now() / 18));
     // v1.8.273 (ACC): GT3-Traktionskontrolle stottert ueber Zuendunterbrechung (~23 Hz), wenn LibreCorsa-TC eingreift.
-    const lcTc = motor === physEngine && typeof VF !== 'undefined' && VF.aktiv && typeof vfHandling === 'function' && vfHandling() === 'librecorsa' && VF.dyn ? (VF.dyn.tcAktiv || 0) : 0;
+    const lcTc = motor === physEngine && typeof VF !== 'undefined' && VF.aktiv && typeof vfHandling === 'function' && vfHandling() === 'librecorsa' && VF.dyn ? (VF.dyn.tcAktiv || 0) : motor === physEngine ? 0.9 * boxBegrenzer() : 0;
     if (lcTc > 0.14 && !schaltet) vol *= 1 - 0.30 * lcTc * (0.5 + 0.5 * Math.sin(Date.now() * 0.145));
     // v1.2.5: die Zuendunterbrechung - kurz und hart hinein, weich wieder heraus.
     if (schaltet) vol *= SCHALT_EINBRUCH;
@@ -3163,7 +3171,7 @@
     xs.ton.frequency.value = 20000;
     xs.cut = audioCtx.createGain();
     xs.cut.gain.value = 1;
-    xs.ton.connect(xs.cut).connect(motorAusgang());   // v2.0.9: gemeinsamer Begrenzer aller Motoren (80g)
+    xs.ton.connect(xs.cut).connect(tonEigen());   // v2.1.6: der eigene Motor, aussen oder innen gehoert (80i), danach der gemeinsame Begrenzer (80g)
     // Die getaktete Verstaerkung des Begrenzers. Ein Rechteck bei 28 Hz ist die
     // Zuendunterbrechung - der wiedererkennbarste Motorklang ueberhaupt, und er kostet einen
     // Oszillator. Die Tiefe steht auf 0, solange der Begrenzer nicht anliegt.
@@ -3178,7 +3186,7 @@
     // Schalter sie alle stumm stellt.
     xs.add = audioCtx.createGain();
     xs.add.gain.value = 1;
-    xs.add.connect(audioCtx.destination);
+    xs.add.connect(tonZiel('reifen'));
     // Getriebeheulen: ein Saegezahn durch einen schmalen Bandpass. Ein geradverzahntes
     // Renngetriebe heult mit der RADdrehzahl mal der Zahnzahl, nicht mit der Motordrehzahl -
     // deshalb Tempo mal Uebersetzung und nicht rpm. Die Zahnzahl kennt dieses Modell nicht,
@@ -3305,7 +3313,7 @@
   function xSchaltSchlag(richtung, pan, kv) {
     if (!audioCtx || !extrasOn || !soundEnabled || !(kv > 0)) return null;
     const S = SCHALT_SCHLAG, t = audioCtx.currentTime + 0.005;
-    let ziel = audioCtx.destination;
+    let ziel = tonZiel('chassis');
     if (pan && audioCtx.createStereoPanner) { const p = audioCtx.createStereoPanner(); p.pan.value = pan; p.connect(ziel); ziel = p; }
     const runter = richtung < 0;
     // Metall
@@ -3643,6 +3651,8 @@
   }
   function updateEngineSound(throttleMagnitude) {
     if (!soundEnabled || !engineOsc) return;
+    klangraumTakt(physicsEnabled ? Math.min(1, Math.abs(physEngine.state.speedKmh || 0) / Math.max(0.01, physEngine.config.topSpeedKmh)) : Math.abs(throttleMagnitude || 0));   // v2.1.6 (80i)
+    boxKlangTakt();   // v2.1.6 (80j): Radwechsel nach dem Fortschritt, Stopps der Gegner nach der Uhr
     // v1.6.27 (Issue #15): Der RC Stunt Copter hat keinen Motor, nur den Rotor-Ton (vfHubTon). Der
     // Motor-Ton darf dann weder laufen noch weiterspielen, auch wenn dieser Takt ihn treibt (W drueckt
     // im Helikopter das Gas, und ohne den Ausstieg hoerte man den Motor-Ton mitlaufen).
@@ -3717,7 +3727,8 @@
 
     // DIE DREHZAHL DES MOTORS, nicht die der Physik - siehe motorDrehzahl().
     if (sampleEngine.nodes && physicsEnabled) {
-      updateSampleEngine(motorDrehzahl(st), load, silent);
+      const M = boxMotor(motorDrehzahl(st), load, silent);   // v2.1.6: beim Tanken steht der Motor (80j)
+      updateSampleEngine(M.rpm, M.load, M.silent);
       return;
     }
 
@@ -3756,7 +3767,7 @@
     const lp = audioCtx.createBiquadFilter();
     lp.type = 'lowpass';
     lp.frequency.setValueAtTime(1200, t);
-    src.connect(lp).connect(g).connect(audioCtx.destination);
+    src.connect(lp).connect(g).connect(tonZiel('chassis'));
     src.start();
     src.stop(t + dur);
   }

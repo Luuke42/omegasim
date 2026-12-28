@@ -6700,7 +6700,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">2.0.67</span></span>
+        <span class="foot-ver">v<span id="app-version">2.1.8</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -8132,6 +8132,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>2.0</span></b></p>
       <ul class="muted" id="patchnotes-20" style="padding-left:20px; line-height:1.7">
+        <li>Sound &#252;berarbeitet (WIP): satterer Klang mit mehr Tiefe, etwas Nachhall der Strecke und ohne &#220;bersteuern. Im Cockpit (vor allem mit Kopfh&#246;rern und in VR) h&#246;rt man jetzt r&#228;umlich: Motor, Getriebe, Reifen, Fahrtwind und Gegner kommen aus ihrer Richtung, der Auspuff klingt durch die Karosserie ged&#228;mpft. F&#252;r echte Autos unter Optionen, Ton w&#228;hlbar: Au&#223;en, satter, Cockpit 3D oder Wie bisher. Die TV-Kamera h&#246;rt die echte Vorbeifahrt mit Doppler. Boxenstopp (Pressluftheber, Schlagschrauber, Tankkupplung, Ablassen als Startzeichen), Crash, Fanfaren, Glocke der letzten Runde, Flugzeuge und Hubschrauber klingen nach echten Aufnahmen. Beim Tanken steht der Motor (abschaltbar), in der Pause ist es still.</li>
         <li>Virtuelles Fahren: Neues Auto von Gnen54 (WIP). Baja-K&#228;fer f&#252;r die Infinite Rallye und den InDeQ Gravel Park: 2,3-l-Boxer im Heck, langer Federweg, grobe Reifen, Fensternetze statt Seitenscheiben, eigener bollernder Motorklang, kurz abgestufte G&#228;nge.</li>
         <li>Virtuell: Neue Strecke &#8222;InDeQ Gravel Park&#8220; von Gnen54 (WIP), eine Mischung aus Asphalt und festgefahrenem Sand mit unterschiedlich breiter Fahrbahn nach der DXF. Start an drei Pollern in einer Senke mit Startampel auf dem mittleren Poller, Servicebereich mit Steg-Curb, drei Boxen und Boxenampel, Flatterband und Leitpfosten an den Sandabschnitten, Nissenh&#252;tten aus Wellblech, Beachflag und Picknickbank. Abends und nachts leuchten vier Holzmasten mit Strahlern an der Strecke und ein kleiner Strahler an der Nissenh&#252;tte &#252;ber der Fahrerbox. Auf dieser Strecke fahren Spieler und NPCs nur Rallye-Autos.</li>
         <li>InDeQ Gravel Park (Panzerstrecke, von Gnen54, WIP): Neue Panzerstrecke au&#223;en herum, als zweiter Weg neben der bisherigen Runde: Sie zweigt in der Sandkehre ab, kommt vor dem Start zur&#252;ck, und die Runde z&#228;hlt auf beiden Wegen. Sie liegt tiefer als die Umgebung, mit Panzerspuren, Bodenwellen und Kuppen. Auf ihr und direkt daneben wird das Auto nicht abgebremst. NPCs bleiben auf der bisherigen Runde. Die Beachflag zeigt das Logo jetzt komplett rund, und die Nissenh&#252;tten haben eine R&#252;ckwand.</li>
@@ -13685,11 +13686,7 @@
           die drei aufgeladenen Motoren bekommen ein Laderpfeifen samt Abblasen, und beim
           Rollen rauschen Reifen und Fahrtwind, lauter und heller mit dem Tempo.
           Wie stark ein Motor knallt, steht je Motor in den Tondaten &ndash; der Formel 1
-          mit Turbo knallt kaum, der Flat-Plane-V8 ohne Lader am meisten. Was hier
-          absichtlich NICHT drin ist: eine H&ouml;rposition. Cockpit gegen
-          Verfolgerkamera &auml;ndert nicht den Klang, sondern das Mischungsverh&auml;ltnis
-          von Auspuff, Ansaugung und Mechanik, und die stecken heute alle drei in einer
-          Schleife.</small></div>
+          mit Turbo knallt kaum, der Flat-Plane-V8 ohne Lader am meisten.</small></div>
         <label class="tgl"><input type="checkbox" id="setting-engine-extras" checked><span></span></label></div>
       <div class="opt-row"><div class="opt-label">Knaller &amp; Schalten
           <small>Lautst&auml;rke der Auspuffknaller (Schubknaller beim Gaswegnehmen, Knall beim Hoch- und Runterschalten) und des Schaltger&auml;uschs mit Schaltschlag und Zwischengas, f&uuml;r alle Autos: Spieler 1, Spieler 2 und 3 und NPCs (leiser, auf ihrer Seite). 0 schaltet beides aus, ohne die &uuml;brigen Zus&auml;tze anzufassen. Bis 150&nbsp;%.</small></div>
@@ -13701,6 +13698,12 @@
         </div></div>
       <div class="opt-row"><div class="opt-label">Regen<small>Schaltet Regen sofort an oder aus (im Entwicklermodus auch Shift+W). Reifen kommen beim Boxenstopp passend.</small></div>
         <label class="tgl"><input type="checkbox" id="setting-rain"><span></span></label></div>
+      <!-- v2.1.6 BESTELLT (28.12.2026): "sound könnte noch etwas satter sein", "Cockpitsound sollte 3d audio sein (v.a. in VR)" und
+           "Lass mich für echte autos in den optionen wählen zwischen der aktuellen Variante und den neuen" (80i-klangraum.js) -->
+      <div class="opt-row"><div class="opt-label">Klang beim echten Fahren<span class="wip-tag">WIP</span><small>Außen, satter: Der Klang wie bisher, aber mit mehr Tiefe, klareren Höhen und dem Nachhall der Strecke. Cockpit 3D: Du sitzt im Auto. Der Auspuff liegt hinter dir und klingt durch die Karosserie gedämpft, Motor und Ansaugung kommen von dort, wo der Motor sitzt, Fahrtwind von beiden Seiten, andere Autos von draußen. Mit Kopfhörern am besten. Wie bisher: der alte Klang.</small></div>
+        <select id="setting-klang-echt"><option value="aussen" selected>Außen, satter (neu)</option><option value="cockpit">Cockpit 3D (neu)</option><option value="alt">Wie bisher</option></select></div>
+      <div class="opt-row"><div class="opt-label">Klang beim virtuellen Fahren<span class="wip-tag">WIP</span><small>Nach Kamera: Im Innenraum und auf der Motorhaube hörst du den Motor in 3D um dich herum, mit Kopfhörern oder in VR bleibt er an seinem Platz, wenn du den Kopf drehst, und Gegner kommen aus ihrer Richtung. Von der TV-Kamera und vom Streckenrand hörst du die Vorbeifahrt mit Entfernung und Doppler. Sonst der satte Außenklang mit dem Nachhall der Strecke. Wie bisher: der alte Klang für alle Kameras.</small></div>
+        <select id="setting-klang-virtuell"><option value="auto" selected>Nach Kamera (neu)</option><option value="aussen">Immer außen, satter (neu)</option><option value="alt">Wie bisher</option></select></div>
       <!-- v2.0.9 BESTELLT (22.12.2026): "Danach die Motortöne verbessern." -->
       <div class="opt-row"><div class="opt-label">Motorklang: alte Schleifen<span class="wip-tag">WIP</span><small>Aus (Standard,
           neu): Der Motor wird während der Fahrt Zündung für Zündung gerechnet, mit Auspuff, Ansaugung und Strömungsrauschen.
@@ -13722,10 +13725,12 @@
           knallen auch beim Anbremsen aus dem Auspuff, und ihre Knaller sind etwas lauter. An: die früheren Knaller (nur
           beim Gaswegnehmen, leiser). Dass man die Gänge der NPCs hört, gilt immer (sie schalten seit v1.2.5 früher zurück).</small></div>
         <label class="tgl"><input type="checkbox" id="setting-npc-klang-alt"><span></span></label></div>
-      <div class="opt-row"><div class="opt-label">Alte Boxen-Signaltöne<small>Aus (Standard): In der Boxengasse klingen
-          fertig getankt, Reifen gewechselt, repariert und &bdquo;los&ldquo; mechanisch &ndash; kurze Ausschnitte aus Ratsche
-          und Schlagschrauber. An: die früheren Signaltöne (Bling, Blip, Düüt).</small></div>
+      <!-- v2.1.6 BESTELLT (28.12.2026): "Pitstop sollte gut hörbar sein wenn er beginnt und aufhört aber nur realistische Sounds, die man
+           auf einer echten Rennstrecke erwarten würde." (80j-strecken-klang.js) -->
+      <div class="opt-row"><div class="opt-label">Alte Boxen-Signaltöne<span class="wip-tag">WIP</span><small>Aus (Standard): Der Boxenstopp klingt wie an der Rennstrecke: Pressluft hebt das Auto an, Schlagschrauber, Räder, Tankkupplung, und zum Losfahren fällt das Auto wieder auf die Räder. An: die früheren Schleifen und Signaltöne (Bling, Blip, Düüt).</small></div>
         <label class="tgl"><input type="checkbox" id="setting-pit-alt-toene"><span></span></label></div>
+      <div class="opt-row"><div class="opt-label">Motor aus beim Tanken<span class="wip-tag">WIP</span><small>An (Standard): Solange getankt wird, steht der Motor, wie es die Regeln auf der Langstrecke verlangen, und springt zum Losfahren wieder an. Aus: Er läuft im Leerlauf weiter.</small></div>
+        <label class="tgl"><input type="checkbox" id="setting-pit-motor-aus" checked><span></span></label></div>
       <div class="opt-row"><div class="opt-label">Blitz bei Gewitter<small>Bei Regen blitzt das Cockpit alle 20 bis 30&nbsp;s kurz auf. Aus: nur der Donner.</small></div>
         <label class="tgl"><input type="checkbox" id="setting-blitz" checked><span></span></label></div>
       <div class="opt-row"><div class="opt-label">Strecken-Ambience<small>Vorbeifahrten, Regen, Donner.</small></div>

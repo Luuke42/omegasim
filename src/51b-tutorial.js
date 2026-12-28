@@ -611,7 +611,7 @@
       if (!tutVoiceGain || tutVoiceGain.context !== audioCtx) {
         tutVoiceGain = audioCtx.createGain();
         tutVoiceGain.gain.value = 1.0;
-        tutVoiceGain.connect(audioCtx.destination);
+        tutVoiceGain.connect(tonZiel('ui'));
       }
       const q = audioCtx.createBufferSource();
       q.buffer = buf;

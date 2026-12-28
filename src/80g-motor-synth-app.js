@@ -24,12 +24,12 @@
       constructor(o) {
         super(); const p = o.processorOptions, K = this.K = p.tafel ? motorSynthSpieler(sampleRate) : motorSynthKern(sampleRate); this.ms = this.n = 0; this.an = this.wach = true;
         K.samen(p.samen); K.setze(p.P, p.tafel); K.start(p.rpm, 0, 1);   // ein Takt Vorlauf: mehr hielte den Tonfaden auf
-        this.port.onmessage = (e) => { const d = e.data; if (d.ende) this.an = false; else if (d.wach !== undefined) this.wach = d.wach; else K.ereignis(d); };
+        this.port.onmessage = (e) => { const d = e.data; if (d.ende) this.an = false; else if (d.wach !== undefined) this.wach = d.wach; else { if (d.innen !== undefined) this.innen = d.innen; K.ereignis(d); } };
       }
       process(ein, aus, p) {
         if (!this.an) return false;
         const a = aus[0]; if (!this.wach || !a || a.length < 2) return true;
-        const t = Date.now(), K = this.K, n = a[0].length; K.rpmZ = p.rpm[0]; K.lastZ = p.last[0]; K.fuellen(a[0], a[1], n);
+        const t = Date.now(), K = this.K, n = a[0].length, b = this.innen && aus[1] && aus[1].length > 1 ? aus[1] : null; K.rpmZ = p.rpm[0]; K.lastZ = p.last[0]; if (b) K.fuellen(a[0], a[1], n, b[0], b[1]); else K.fuellen(a[0], a[1], n);
         this.ms += Date.now() - t; this.n += n;
         if (this.n > 2 * sampleRate) { this.port.postMessage(this.ms / 1000 / (this.n / sampleRate)); this.ms = this.n = 0; }
         return true;
@@ -218,7 +218,7 @@
     if (!MS.bus || MS.bus.context !== audioCtx) {
       // 0,25: die Kennlinie der Klemme reicht bis 4. 1,35: Abgleich mit Ansagen und Effekten.
       const klemme = audioCtx.createWaveShaper(); MS.bus = audioCtx.createGain(); MS.bus.gain.value = 0.25 * 1.35; klemme.curve = motorSynthKurveKlemme();
-      MS.bus.connect(klemme).connect(audioCtx.destination);
+      MS.bus.connect(klemme).connect(tonZiel('motor'));   // v2.1.6: der gemeinsame Klangraum (80i)
     }
     return MS.bus;
   }
@@ -227,10 +227,12 @@
     const P = motorSynthSatz(k), A = MS.antwort[k];
     const leicht = fern || MS.leicht, tafel = leicht ? motorSynthTafelDa(k) : null;
     if (!P || !A || (leicht && !tafel)) return null;
-    const node = new AudioWorkletNode(audioCtx, 'omegasim-motor', { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [2], processorOptions: { P: tafel ? { max: P.max, knall: P.knall, wandern: P.wandern, zyl: P.zyl } : P, tafel, samen: Math.floor(Math.random() * 2e9), rpm: rpm || P.min } });
+    const node = new AudioWorkletNode(audioCtx, 'omegasim-motor', { numberOfInputs: 0, numberOfOutputs: tafel ? 1 : 2, outputChannelCount: tafel ? [2] : [2, 2], processorOptions: { P: tafel ? { max: P.max, knall: P.knall, wandern: P.wandern, zyl: P.zyl } : P, tafel, samen: Math.floor(Math.random() * 2e9), rpm: rpm || P.min } });
     const conv = audioCtx.createConvolver(), aus = audioCtx.createGain();
     conv.normalize = false; conv.buffer = fern ? A.klein : A.voll;
     const K = { node, conv, aus, ziel, P, leicht: !!tafel, fern: null, knoten: [node, conv, aus], rpm: node.parameters.get('rpm'), last: node.parameters.get('last'), r: [P.min, 0, P.min, 0], l: [0, 0, 0, 0], ab: performance.now(), takt: 0.045, lastVor: 0, rpmVor: 0, schleif: 0, gang: undefined, begrAb: 0, begr: false, tc: 0, knallLaut: 1, stillAb: 0, wach: true, cpu: 0 };
+    // v2.1.6: zweiter Ausgang = Ansaugung und Mechanik einzeln, fuer den Platz im Auto (80i). Erst dort wird er angeschlossen.
+    if (!tafel) { K.stamm = audioCtx.createGain(); K.stamm.gain.value = 0; node.connect(K.stamm, 1); K.knoten.push(K.stamm); }
     node.port.onmessage = (e) => { K.cpu = +e.data || 0; motorSynthWaechter(); };
     node.onprocessorerror = () => motorSynthAusfall('Fehler im Tonfaden');
     if (fern) {
@@ -249,6 +251,7 @@
       const t = audioCtx.currentTime, v = K.ziel && K.ziel.gain ? K.ziel.gain.value * (faktor === undefined ? 1 : faktor) : 0;
       K.node.onprocessorerror = null; K.node.port.onmessage = null;
       K.aus.disconnect(); K.aus.gain.setValueAtTime(v, t); K.aus.gain.linearRampToValueAtTime(0, t + 0.05); K.aus.connect(motorAusgang());
+      if (K.stamm) K.stamm.gain.setTargetAtTime(0, t, 0.015);
     } catch (e) { /* schon weg */ }
     setTimeout(() => motorSynthLoesen(K), 120);
   }
@@ -267,6 +270,7 @@
     if (!K) return false;
     store.kern = K; store.nodes = []; store.over = null; store.car = k;
     MS.stimmen.add(store);
+    if (store === sampleEngine) klangraumStamm(K);
     return true;
   }
   function motorSynthStoppen(store) {
@@ -291,6 +295,8 @@
     const wach = !(K.stillAb && jetzt - K.stillAb > 1200);
     if (wach !== K.wach) { K.wach = wach; sag({ wach }); }
     let l = Number.isFinite(load) ? Math.max(0, Math.min(1, load)) : 0;
+    const boxLimit = motor === physEngine ? boxBegrenzer() : 0;   // v2.1.6 (80j): am Limit der Boxengasse steht der Fahrer auf dem Gas und die Elektronik hält dagegen
+    if (boxLimit) l = Math.max(l, 0.55);
     // GANGWECHSEL. Hoch unter Last: die Zuendung setzt gut 50 ms aus, dann knallt es; die Last bleibt fuer den Klang stehen
     // (die Physik meldet waehrend der Schaltpause 0). Runter: Zwischengas. Lange Schaltpausen (H-Schaltung) sind keine
     // Zuendunterbrechung, da geht der Fahrer vom Gas.
@@ -307,7 +313,7 @@
     const begr = !!K.begrAb && jetzt - K.begrAb > 80 && l > 0.1;
     if (begr !== K.begr) { K.begr = begr; sag({ begr }); }
     // Traktionskontrolle (LibreCorsa, nur Spieler 1): einzelne Zuendungen fallen aus.
-    const tc = motor === physEngine && typeof VF !== 'undefined' && VF.aktiv && typeof vfHandling === 'function' && vfHandling() === 'librecorsa' && VF.dyn ? Math.round((VF.dyn.tcAktiv || 0) * 5) / 5 : 0;
+    const tc = motor === physEngine && typeof VF !== 'undefined' && VF.aktiv && typeof vfHandling === 'function' && vfHandling() === 'librecorsa' && VF.dyn ? Math.round((VF.dyn.tcAktiv || 0) * 5) / 5 : boxLimit;
     if (tc !== K.tc) { K.tc = tc; sag({ tc }); }
     const laut = extrasOn ? knallVolume * (K.fern ? 0.8 : 1) : 0;
     if (laut !== K.knallLaut) { K.knallLaut = laut; sag({ knallLaut: laut }); }
@@ -321,6 +327,7 @@
       motorSynthRampe(K.rpm, K.r, r, t, K.takt * 1.1); motorSynthRampe(K.last, K.l, l, t, K.takt * 0.6);
     }
     store.master.gain.setTargetAtTime(silent ? 0 : engineVolume * (store.laut || 1), t, silent ? 0.09 : 0.05);
+    if (K.stamm) K.stamm.gain.setTargetAtTime(silent ? 0 : engineVolume * (store.laut || 1), t, silent ? 0.09 : 0.05);
   }
   // Was die Stimme gerade tut, in der Form von stimmeLage(): eine "Schleife", deren Rate die Drehzahl in Tausend ist.
   function motorSynthLage(store, pan) {

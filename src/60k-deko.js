@@ -384,7 +384,7 @@
         } else if (!K.unsichtbar) kasten6(ecke, y0, y1, s);
         if (K.kol) {
           const cx = o.x + R[0] * K.x + F[0] * K.z, cy = o.y + R[1] * K.x + F[1] * K.z;
-          kasten.push({ x: cx, y: cy, h: o.h, L: K.sz, B: K.sx, r: Math.hypot(K.sx, K.sz) / 2 });
+          kasten.push({ x: cx, y: cy, h: o.h, L: K.sz, B: K.sx, r: Math.hypot(K.sx, K.sz) / 2, art: d.art });
         }
         rad = Math.max(rad, Math.hypot(K.x, K.z) + Math.hypot(K.sx, K.sz) / 2);
       }
@@ -435,6 +435,8 @@
       const kmh = st.speedKmh || 0, r = VF.h * Math.PI / 180, f = [Math.sin(r), -Math.cos(r)];
       const fahrt = kmh >= 0 ? 1 : -1;
       const auf = Math.max(0, -(f[0] * c.nx + f[1] * c.ny) * fahrt);   // 1 = frontal, 0 = streifend/weg
+      const rechts = -(c.nx * Math.cos(r) + c.ny * Math.sin(r));       // auf welcher Seite des Autos es anliegt
+      if (nr === 1 && auf < 0.5 && (k.art === 'mauer' || k.art === 'leitplanke')) schleifKlang(Math.abs(kmh) * REAL_SCALE / 3.6 * (1 - auf), rechts);   // v2.1.6 (80j)
       if (auf <= 0.02) continue;
       const kmhNeu = kmh * (1 - 0.92 * auf);
       st.speedKmh = kmhNeu;
@@ -444,7 +446,7 @@
       if (VF.dekoStossAt === undefined || rennZeitJetzt() - VF.dekoStossAt > 350) {
         VF.dekoStossAt = rennZeitJetzt();
         padRumble(Math.min(1, 0.25 + vnMs * 0.04), Math.min(1, 0.25 + vnMs * 0.04), 60, 'crash', nr);
-        if (vnMs > 0.8 && typeof playCrashFxStaerke === 'function') playCrashFxStaerke(vnMs);
+        if (vnMs > 0.8 && typeof playCrashFxStaerke === 'function') playCrashFxStaerke(vnMs, { woran: { reifen: 'reifen', baum: 'baum', leitplanke: 'schiene' }[k.art], richtung: Math.abs(rechts) > 0.7 ? (rechts > 0 ? 'rechts' : 'links') : fahrt > 0 ? 'vorn' : 'hinten' });
         if (typeof vfUltraFunken === 'function') vfUltraFunken(VF.x - c.nx * VF_AUTO.B * 0.5, VF.y - c.ny * VF_AUTO.B * 0.5, 6 + vnMs * 2, Math.min(1, vnMs / 10));
         if (vnMs > 3 && typeof damage === 'number' && vfSchadenAn()) damage = Math.min(100, damage + Math.min(30, 3 + vnMs * 0.9));
       }
@@ -677,7 +679,7 @@
           const v0 = ort(t0, 0), v1 = ort(t1, 0), h0 = ort(t0, tief), h1 = ort(t1, tief);
           const cx = (v0[0] + v1[0] + h0[0] + h1[0]) / 4, cy = (v0[1] + v1[1] + h0[1] + h1[1]) / 4;
           const dx = (v1[0] + h1[0] - v0[0] - h0[0]) / 2, dy = (v1[1] + h1[1] - v0[1] - h0[1]) / 2, l = Math.hypot(dx, dy);
-          if (l > 1e-4) kasten.push({ x: cx, y: cy, h: Math.atan2(dx, -dy) * 180 / Math.PI, L: l + 0.1, B: tief, r: l / 2 + tief });
+          if (l > 1e-4) kasten.push({ x: cx, y: cy, h: Math.atan2(dx, -dy) * 180 / Math.PI, L: l + 0.1, B: tief, r: l / 2 + tief, art: art === 'leitplanke' ? art : 'mauer' });
           lauf += (t1 - t0) * lV; t0 = t1;
         }
       }
@@ -710,7 +712,7 @@
       vier([[L0[0], H, L0[1]], [L1[0], H, L1[1]], [R1[0], H, R1[1]], [R0[0], H, R0[1]]], 1.0);
       if (i === 0) vier([[L0[0], 0, L0[1]], [R0[0], 0, R0[1]], [R0[0], H, R0[1]], [L0[0], H, L0[1]]], 0.9);
       if (i + 2 === P.length) vier([[L1[0], 0, L1[1]], [R1[0], 0, R1[1]], [R1[0], H, R1[1]], [L1[0], H, L1[1]]], 0.9);
-      kasten.push({ x: (p0[0] + p1[0]) / 2, y: (p0[1] + p1[1]) / 2, h: Math.atan2(dx, -dy) * 180 / Math.PI, L: l + 0.05, B: dick, r: l / 2 + dick });
+      kasten.push({ x: (p0[0] + p1[0]) / 2, y: (p0[1] + p1[1]) / 2, h: Math.atan2(dx, -dy) * 180 / Math.PI, L: l + 0.05, B: dick, r: l / 2 + dick, art: 'mauer' });
     }
     return a.length ? { daten: a, kasten } : null;
   }

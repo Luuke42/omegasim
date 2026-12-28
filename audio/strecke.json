@@ -1,0 +1,239 @@
+{
+ "box": {
+  "box_haube_auf": {
+   "file": "box_haube_auf.ogg",
+   "seconds": 0.9
+  },
+  "box_haube_zu": {
+   "file": "box_haube_zu.ogg",
+   "seconds": 1.0
+  },
+  "box_hoch": {
+   "file": "box_hoch.ogg",
+   "seconds": 1.45
+  },
+  "box_klaps": {
+   "file": "box_klaps.ogg",
+   "seconds": 0.75
+  },
+  "box_rad_ab": {
+   "file": "box_rad_ab.ogg",
+   "seconds": 0.8
+  },
+  "box_rad_an": {
+   "file": "box_rad_an.ogg",
+   "seconds": 0.6
+  },
+  "box_reparatur": {
+   "file": "box_reparatur.ogg",
+   "loop": true,
+   "seconds": 5.2
+  },
+  "box_runter": {
+   "file": "box_runter.ogg",
+   "seconds": 1.45
+  },
+  "box_schrauber_auf_0": {
+   "file": "box_schrauber_auf_0.ogg",
+   "seconds": 0.7
+  },
+  "box_schrauber_auf_1": {
+   "file": "box_schrauber_auf_1.ogg",
+   "seconds": 0.78
+  },
+  "box_schrauber_zu_0": {
+   "file": "box_schrauber_zu_0.ogg",
+   "seconds": 0.9
+  },
+  "box_schrauber_zu_1": {
+   "file": "box_schrauber_zu_1.ogg",
+   "seconds": 0.98
+  },
+  "box_spiel_fehler": {
+   "file": "box_spiel_fehler.ogg",
+   "seconds": 0.55
+  },
+  "box_spiel_gut": {
+   "file": "box_spiel_gut.ogg",
+   "seconds": 0.24
+  },
+  "box_tank": {
+   "file": "box_tank.ogg",
+   "loop": true,
+   "seconds": 3.6
+  },
+  "box_tank_ab": {
+   "file": "box_tank_ab.ogg",
+   "seconds": 1.0
+  },
+  "box_tank_an": {
+   "file": "box_tank_an.ogg",
+   "seconds": 1.5
+  }
+ },
+ "crash": {
+  "crash_glas_0": {
+   "file": "crash_glas_0.ogg",
+   "seconds": 1.35
+  },
+  "crash_glas_1": {
+   "file": "crash_glas_1.ogg",
+   "seconds": 1.35
+  },
+  "crash_leicht_0": {
+   "file": "crash_leicht_0.ogg",
+   "seconds": 0.75
+  },
+  "crash_leicht_1": {
+   "file": "crash_leicht_1.ogg",
+   "seconds": 0.8
+  },
+  "crash_leicht_2": {
+   "file": "crash_leicht_2.ogg",
+   "seconds": 0.8
+  },
+  "crash_mittel_0": {
+   "file": "crash_mittel_0.ogg",
+   "seconds": 1.5
+  },
+  "crash_mittel_1": {
+   "file": "crash_mittel_1.ogg",
+   "seconds": 1.5
+  },
+  "crash_mittel_2": {
+   "file": "crash_mittel_2.ogg",
+   "seconds": 1.5
+  },
+  "crash_reifen": {
+   "file": "crash_reifen.ogg",
+   "seconds": 0.9
+  },
+  "crash_schleifen": {
+   "file": "crash_schleifen.ogg",
+   "loop": true,
+   "seconds": 2.4
+  },
+  "crash_schwer_0": {
+   "file": "crash_schwer_0.ogg",
+   "seconds": 2.6
+  },
+  "crash_schwer_1": {
+   "file": "crash_schwer_1.ogg",
+   "seconds": 2.6
+  },
+  "crash_schwer_2": {
+   "file": "crash_schwer_2.ogg",
+   "seconds": 2.6
+  },
+  "crash_truemmer_0": {
+   "file": "crash_truemmer_0.ogg",
+   "seconds": 2.236
+  },
+  "crash_truemmer_1": {
+   "file": "crash_truemmer_1.ogg",
+   "seconds": 1.982
+  }
+ },
+ "fanfare": {
+  "fanfare_sieg": {
+   "file": "fanfare_sieg.ogg",
+   "musik": 3.86,
+   "seconds": 5.3
+  },
+  "fanfare_ziel": {
+   "file": "fanfare_ziel.ogg",
+   "musik": 2.4,
+   "seconds": 3.6
+  },
+  "jubel": {
+   "file": "jubel.ogg",
+   "seconds": 6.6
+  }
+ },
+ "flug": {
+  "drohne": {
+   "file": "drohne.ogg",
+   "hz": 630.0,
+   "loop": true,
+   "seconds": 3.0
+  },
+  "flug_jet_leer": {
+   "file": "flug_jet_leer.ogg",
+   "hz": 100,
+   "loop": true,
+   "seconds": 3.607
+  },
+  "flug_jet_voll": {
+   "file": "flug_jet_voll.ogg",
+   "hz": 100,
+   "loop": true,
+   "seconds": 3.568
+  },
+  "flug_p51_leer": {
+   "file": "flug_p51_leer.ogg",
+   "hz": 52.12,
+   "loop": true,
+   "seconds": 3.043
+  },
+  "flug_p51_voll": {
+   "file": "flug_p51_voll.ogg",
+   "hz": 95.55,
+   "loop": true,
+   "seconds": 2.983
+  },
+  "flug_stunt_leer": {
+   "file": "flug_stunt_leer.ogg",
+   "hz": 47.54,
+   "loop": true,
+   "seconds": 3.322
+  },
+  "flug_stunt_voll": {
+   "file": "flug_stunt_voll.ogg",
+   "hz": 126.95,
+   "loop": true,
+   "seconds": 3.356
+  },
+  "flug_trainer_leer": {
+   "file": "flug_trainer_leer.ogg",
+   "hz": 69.99,
+   "loop": true,
+   "seconds": 2.716
+  },
+  "flug_trainer_voll": {
+   "file": "flug_trainer_voll.ogg",
+   "hz": 118.84,
+   "loop": true,
+   "seconds": 2.927
+  },
+  "heli_h135_leer": {
+   "file": "heli_h135_leer.ogg",
+   "hz": 16.6,
+   "loop": true,
+   "seconds": 3.408
+  },
+  "heli_h135_voll": {
+   "file": "heli_h135_voll.ogg",
+   "hz": 25.86,
+   "loop": true,
+   "seconds": 3.244
+  },
+  "heli_rc_leer": {
+   "file": "heli_rc_leer.ogg",
+   "hz": 36.68,
+   "loop": true,
+   "seconds": 2.153
+  },
+  "heli_rc_voll": {
+   "file": "heli_rc_voll.ogg",
+   "hz": 57.31,
+   "loop": true,
+   "seconds": 2.455
+  }
+ },
+ "glocke": {
+  "glocke_letzte": {
+   "file": "glocke_letzte.ogg",
+   "seconds": 3.6
+  }
+ }
+}

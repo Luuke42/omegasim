@@ -258,7 +258,7 @@
     const vs = 'attribute vec3 p; attribute vec3 n; attribute vec2 uv; uniform mat4 m; uniform mat4 w; uniform mat3 nm;' + (q ? ' uniform mat4 schM; varying vec3 vsp;' : '') + ' varying vec2 vuv; varying vec3 vn; varying vec3 vw; varying vec3 vlp; varying float vy;'
       + 'void main(){ vec4 q = w * vec4(p, 1.0); gl_Position = m * q; vuv = uv; vn = nm * n; vw = q.xyz; vlp = p; vy = p.y;' + (q ? ' vec3 g = vn * inversesqrt(dot(vn, vn) + 1e-12); vsp = (schM * vec4(q.xyz + g * 0.09, 1.0)).xyz * 0.5 + 0.5;' : '') + ' }';
     const fs = 'varying vec2 vuv; varying vec3 vn; varying vec3 vw; varying vec3 vlp; varying float vy; uniform vec3 auge;' + vfU3Glsl(gl) + vfU3StrahlGlsl() + vfU3KarteGlsl() + VF_U3_GLANZ_GLSL
-      + 'uniform sampler2D tx; uniform vec3 tint; uniform float emis; uniform float alpha; uniform float am; uniform float licht; uniform float klar; uniform float glas; uniform float lack; uniform float dreck; uniform float nass; uniform float haubeNah; uniform float bodenY; uniform vec3 bodF; uniform vec4 uVrCut; uniform float spbPass;'
+      + 'uniform sampler2D tx; uniform vec3 tint; uniform float emis; uniform float alpha; uniform float am; uniform float licht; uniform float klar; uniform float glas; uniform float lack; uniform float dreck; uniform float nass; uniform float haubeNah; uniform float bodenY; uniform vec3 bodF; uniform vec4 uVrCut; uniform float spbPass; uniform float ckPass;'
       + (q ? (vfGl2HwSchatten(gl)
         ? 'varying vec3 vsp; uniform highp sampler2DShadow sch; uniform float schatt; uniform vec2 schG; uniform samplerCube umw; uniform float umwAn;'
           + 'float autoSchatten(vec3 s){ if (s.x < 0.002 || s.x > 0.998 || s.y < 0.002 || s.y > 0.998 || s.z > 1.0) return 0.0; float t = 0.5 / schG.x, z = s.z - schG.y;'
@@ -282,14 +282,15 @@
       + ' al = mix(al, min(al, vec3(0.030)) + vec3(0.0052, 0.0050, 0.0045), gum); ra = mix(ra, 0.72, gum); f0 = mix(f0, 0.030, gum);'
       + ' float dz = dreck * (1.0 - smoothstep(0.12, 0.75, vy)); al = mix(al, vec3(0.180, 0.143, 0.100), dz * 0.8); ra = mix(ra, 0.80, dz * 0.8); al *= 1.0 - 0.18 * nass; ra = mix(ra, min(ra, 0.13), nass * (1.0 - 0.6 * gum)); if (spbPass > 0.5) ra = max(ra, 0.30);'
       + ' float nv = max(dot(N, V), 0.02), nl = max(dot(N, SONNE), 0.0), h = max(vw.y - bodenY, 0.0); vec3 k = karte(vw, h); float so = k.r;' + (q ? ' if (nl > 0.0 && schatt > 0.5) so *= 1.0 - autoSchatten(vsp);' : '')
+      + ' float ckDeck = ckPass > 0.5 ? smoothstep(-0.20, -0.68, N.y) : 0.0; so *= 1.0 - 0.65 * ckDeck;'
       + ' float ob = 0.5 + 0.5 * N.y, ho = smoothstep(0.0, 1.6, h), ra2 = mix(1.0, 1.0 - 0.62 * smoothstep(0.75, 1.45, h), max(gum, step(0.505, klar) * step(klar, 0.535)));'
       + ' vec3 himmel = himF * (ob * (0.62 + 0.38 * ob) * mix(0.70, 1.0, max(ho, ob)) * k.g) + mix(horF, himF, 0.5) * (0.26 * (1.0 - N.y * N.y) * k.g * mix(0.55, 1.0, ho)), un = bodF * (sonF * (0.85 * mix(0.30, 1.0, k.r)) + himF);'
       + ' vec3 di = al * (sonF * (nl * so) + (himmel + un * ((1.0 - ob) * mix(mix(0.10, 0.75, ho), 1.0, clamp(1.0 + N.y, 0.0, 1.0) * 0.5))) * ra2' + (vfU3Dunkel() ? ' + strahl(vw, N, 0.06)' + vfStrLichtGlsl('ob') : '') + ');'
-      + ' vec3 R = reflect(-V, N); float F = fres(f0, nv, ra), oc = mix(mix(0.25, 0.85, ho), 1.0, smoothstep(-0.35, 0.12, R.y)) * mix(0.62, 1.0, k.g) * ra2; vec3 sp = umgeb(R, ra, un) * (F * oc * (1.0 + 0.8 * nass * (1.0 - gum)));'
+      + ' vec3 R = reflect(-V, N); float F = fres(f0, nv, ra), oc = mix(mix(0.25, 0.85, ho), 1.0, smoothstep(-0.35, 0.12, R.y)) * mix(0.62, 1.0, k.g) * ra2 * (1.0 - 0.88 * ckDeck); vec3 sp = umgeb(R, ra, un) * (F * oc * (1.0 + 0.8 * nass * (1.0 - gum)));'
       + ' if (nl * so > 0.0) { vec3 H = normalize(V + SONNE); float nh = max(dot(N, H), 0.0), fh = fres(f0, max(dot(H, V), 0.0), 0.0), rk = max(ra * 0.5, 0.075); sp += sonF * (3.14159 * nl * so * fh * (0.70 * min(ggx(nh, ra) * sicht(nl, nv, ra), spbPass > 0.5 ? 10.0 : 40.0) + 0.30 * lk * min(ggx(nh, rk) * sicht(nl, nv, rk), spbPass > 0.5 ? 10.0 : 160.0))); }'
       + ' vec3 c = di * (1.0 - F) + sp;'
-      + ' if (emis > 0.0) { float hell = 0.30 + 0.95 * max(tb.r, max(tb.g, tb.b)); c += (tint.r > 0.7 && tint.g < 0.3 ? mix(' + n3(VF_U3_AUTO.rueck) + ', ' + n3(VF_U3_AUTO.brems) + ', smoothstep(2.45, 3.1, emis)) * min(emis * 0.45, 1.0) : ' + n3(VF_U3_AUTO.front) + ' * min(emis * 0.40, 1.1)) * hell; }'
       + ' if (glas > 0.0 && opak < 0.5) { a = mix(a, 1.0, clamp(F * 1.1, 0.0, 1.0)); if (glas > 0.5) c = al * 0.35 * himmel + sp; }'
+      + ' if (emis > 0.0) { float hell = 0.30 + 0.95 * max(tb.r, max(tb.g, tb.b)); c += (tint.r > 0.7 && tint.g < 0.3 ? mix(' + n3(VF_U3_AUTO.rueck) + ', ' + n3(VF_U3_AUTO.brems) + ', smoothstep(2.45, 3.1, emis)) * min(emis * 0.45, 1.0) : ' + n3(VF_U3_AUTO.front) + ' * tint * min(emis * 0.42, 1.15)) * hell; }'
       + ' gl_FragColor = vec4(raus(dunst(c, -V, w)), a); }';
     return vfU3Prog(gl, vs, fs, '#extension GL_OES_standard_derivatives : enable' + NL + (lod ? '#extension GL_EXT_shader_texture_lod : enable' + NL : ''));
   }

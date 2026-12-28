@@ -310,9 +310,9 @@
     autos.forEach(({ c, d }, i) => {
       const w = c.h * Math.PI / 180, fx = Math.sin(w), fz = -Math.cos(w), rx = -fz, rz = fx, y = VF.hoehe ? vfHz(c.x, c.y, c.h).z : VF.gel ? vfGelH(c.x, c.y) : 0;
       A.au.set([c.x, c.y, fx, -fz], i * 4); A.auY[i] = y; A.m = i + 1;
-      const an = c.licht === true ? 1 : (c.licht || 0), zwei = i < 2 && d < 45 * 45, sig = zwei ? [-1, 1] : [0];
-      if (an > 0) for (const s of sig) lampe(c.x + fx * L * 0.5 + rx * B * 0.34 * s, y, c.y + fz * L * 0.5 + rz * B * 0.34 * s, 9, [0.80 * kV * an / sig.length, 0.93 * kV * an / sig.length, 1.05 * kV * an / sig.length], zwei ? 0.12 : 0.35, fx, -0.25, fz, 1.05);
-      if (an > 0 && strahl > 0.02 && A.s < VF_U3_STRAHL) { const o = A.s++ * 4, k = strahl * an; A.sp.set([c.x + fx * L * 0.35, y + 2.0, c.y + fz * L * 0.35, 105], o); A.sf.set([0.95 * k, 1.0 * k, 1.05 * k, 0], o); A.sr.set([fx * 0.9925, -0.122, fz * 0.9925, 2.0], o); }
+      const an = c.licht === true ? 1 : (c.licht || 0), anVorn = c.keinFront ? 0 : an, zwei = i < 2 && d < 45 * 45, sig = zwei ? [-1, 1] : [0];
+      if (anVorn > 0) for (const s of sig) lampe(c.x + fx * L * 0.5 + rx * B * 0.34 * s, y, c.y + fz * L * 0.5 + rz * B * 0.34 * s, 9, [0.80 * kV * anVorn / sig.length, 0.93 * kV * anVorn / sig.length, 1.05 * kV * anVorn / sig.length], zwei ? 0.12 : 0.35, fx, -0.25, fz, 1.05);
+      if (anVorn > 0 && strahl > 0.02 && A.s < VF_U3_STRAHL) { const o = A.s++ * 4, k = strahl * anVorn; A.sp.set([c.x + fx * L * 0.35, y + 2.0, c.y + fz * L * 0.35, 105], o); A.sf.set([0.95 * k, 1.0 * k, 1.05 * k, 0], o); A.sr.set([fx * 0.9925, -0.122, fz * 0.9925, 2.0], o); }
       const rot = (c.bremst ? 2.6 : 1) * (an > 0 ? 1 : c.bremst ? 0.9 : 0) * kR;
       if (rot > 0) for (const s of sig) lampe(c.x - fx * L * 0.49 + rx * B * 0.30 * s, y, c.y - fz * L * 0.49 + rz * B * 0.30 * s, 9, [1.05 * rot / sig.length, 0.055 * rot / sig.length, 0.022 * rot / sig.length], zwei ? 0.30 : 0.5, -fx, -0.2, -fz, 1.5);
     });

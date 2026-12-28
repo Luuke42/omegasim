@@ -1,6 +1,6 @@
 {
  "version": 2,
- "style": "native_upgrade",
+ "style": "v219_f512bb_classic",
  "atlas": "img/autos/vr_cockpit_atlas.webp",
  "atlas_n": "img/autos/vr_cockpit_atlas_n.webp",
  "vr_eye": [
@@ -8,83 +8,132 @@
   0.86,
   -0.048
  ],
+ "cockpitFov": 66,
+ "cockpitAusblenden": [
+  "EXT_WINDOWS.001",
+  "INT_WINDOWS.001",
+  "MIRRORS.001",
+  "Object118.001",
+  "z_gaugecluster_a.001",
+  "RPM_SUB0",
+  "RPM_SUB1",
+  "RPM_SUB2",
+  "OILTEMP.001",
+  "WATERTEMP.001",
+  "Object124.001",
+  "Object131.001",
+  "Object130.001",
+  "Object140.001"
+ ],
  "hide_old_interior": false,
- "ecken": 1421,
- "indizes": 5178,
- "indexAb": 19894,
+ "ecken": 5488,
+ "indizes": 17808,
  "teile": [
   {
    "name": "INT_Spiegel_L",
-   "rolle": "spiegel_l",
    "gruppe": "fest",
+   "rolle": "spiegel_l",
    "ecke0": 0,
+   "ecken": 25,
    "index0": 0,
    "indizes": 72,
-   "rough": 0.04
+   "rough": 0.04,
+   "metal": 0.92
   },
   {
    "name": "INT_Spiegel_R",
-   "rolle": "spiegel_r",
    "gruppe": "fest",
+   "rolle": "spiegel_r",
    "ecke0": 25,
+   "ecken": 25,
    "index0": 72,
    "indizes": 72,
-   "rough": 0.04
+   "rough": 0.04,
+   "metal": 0.92
   },
   {
    "name": "INT_Spiegel_M",
-   "rolle": "spiegel_m",
    "gruppe": "fest",
+   "rolle": "spiegel_m",
    "ecke0": 50,
+   "ecken": 25,
    "index0": 144,
    "indizes": 72,
-   "rough": 0.04
+   "rough": 0.04,
+   "metal": 0.92
   },
   {
    "name": "INT_MirHousing_M",
-   "rolle": "cockpit",
    "gruppe": "fest",
+   "rolle": "cockpit",
    "ecke0": 75,
+   "ecken": 992,
    "index0": 216,
-   "indizes": 612,
-   "rough": 0.62
+   "indizes": 3360,
+   "rough": 0.52,
+   "metal": 0.18
   },
   {
-   "name": "INT_LiveDash_Bezel",
-   "rolle": "cockpit",
+   "name": "INT_512BB_Header",
    "gruppe": "cockpit",
-   "ecke0": 436,
-   "index0": 828,
-   "indizes": 3870,
-   "rough": 0.32,
-   "metal": 0.65
+   "rolle": "cockpit",
+   "ecke0": 1067,
+   "ecken": 1374,
+   "index0": 3576,
+   "indizes": 5088,
+   "rough": 0.86,
+   "metal": 0.04
+  },
+  {
+   "name": "INT_512BB_SillSeal",
+   "gruppe": "cockpit",
+   "rolle": "cockpit",
+   "ecke0": 2441,
+   "ecken": 576,
+   "index0": 8664,
+   "indizes": 1944,
+   "rough": 0.84,
+   "metal": 0.04
+  },
+  {
+   "name": "INT_512BB_Bezels",
+   "gruppe": "cockpit",
+   "rolle": "cockpit",
+   "ecke0": 3017,
+   "ecken": 2195,
+   "index0": 10608,
+   "indizes": 6720,
+   "rough": 0.3,
+   "metal": 0.72
   },
   {
    "name": "INT_LiveDash",
-   "rolle": "cockpit_emissive",
    "gruppe": "cockpit",
-   "ecke0": 1256,
-   "index0": 4698,
+   "rolle": "cockpit_emissive",
+   "ecke0": 5212,
+   "ecken": 276,
+   "index0": 17328,
    "indizes": 480,
-   "rough": 0.05
+   "rough": 0.1,
+   "metal": 0.04
   }
  ],
  "spiegel": {
   "L": {
    "pos": [
-    0.892,
-    0.785,
-    0.432
+    0.915,
+    0.786,
+    0.43
    ],
-   "yaw": 2.0
+   "yaw": 14.0
   },
   "R": {
    "pos": [
-    -0.892,
-    0.785,
-    0.432
+    -0.915,
+    0.786,
+    0.43
    ],
-   "yaw": -2.0
+   "yaw": -14.0
   },
   "M": {
    "pos": [
@@ -96,20 +145,21 @@
   }
  },
  "format": "k16",
+ "indexAb": 76832,
  "quant": {
   "pos": [
    0.0,
-   0.8888735473155975,
-   0.4217891991138458,
-   2.8075950533614575e-05,
-   6.380701143646217e-06,
-   2.587639598256774e-06
+   0.646000012755394,
+   0.45624998211860657,
+   2.8405175834942384e-05,
+   1.2695700658718529e-05,
+   9.956663316354203e-06
   ],
   "uv": [
-   0.5000000046566129,
-   0.5000030868686736,
-   1.4954069792172927e-05,
-   1.4851032337746534e-05
+   0.4996141945011914,
+   0.5051607666537166,
+   1.4965844143057094e-05,
+   1.4824889919519329e-05
   ]
  }
 }

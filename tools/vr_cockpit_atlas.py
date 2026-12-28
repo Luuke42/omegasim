@@ -84,9 +84,9 @@ def _tile_alcantara(seed=101):
 
 
 def _tile_carbon(seed=102):
-    """Crisp 2x2 twill carbon fiber weave with realistic fiber-bundle shading."""
+    """Crisp high-density 2x2 twill carbon fiber weave (realistic ~2.5mm tow pitch, zero oversized bricks)."""
     yy, xx = np.mgrid[0:TILE, 0:TILE]
-    cell = 16
+    cell = 8
     half = cell // 2
     u = xx // half
     v = yy // half
@@ -97,13 +97,12 @@ def _tile_carbon(seed=102):
     strand_v = np.sin(lv * np.pi)
     ridge = np.where(
         over,
-        strand_u * (0.72 + 0.28 * np.sin(lv * np.pi * 0.5)),
-        strand_v * (0.72 + 0.28 * np.sin(lu * np.pi * 0.5)),
+        strand_u * (0.76 + 0.24 * np.sin(lv * np.pi * 0.5)),
+        strand_v * (0.76 + 0.24 * np.sin(lu * np.pi * 0.5)),
     )
-    # Fine micro-filament lines inside each tow
-    fib = np.where(over, np.sin(lv * np.pi * 6.0), np.sin(lu * np.pi * 6.0)) * 2.5
-    lum = np.where(over, 20.0 + 36.0 * ridge + fib, 13.0 + 24.0 * ridge + fib)
-    return np.stack([lum * 0.97, lum * 1.00, lum * 1.07], axis=-1), 0.24 + 0.66 * ridge
+    fib = np.where(over, np.sin(lv * np.pi * 4.0), np.sin(lu * np.pi * 4.0)) * 2.2
+    lum = np.where(over, 22.0 + 34.0 * ridge + fib, 14.0 + 22.0 * ridge + fib)
+    return np.stack([lum * 0.97, lum * 1.00, lum * 1.06], axis=-1), 0.22 + 0.72 * ridge
 
 
 def _tile_leather(seed=103):

@@ -91,7 +91,19 @@ def _rot_mat(rot_euler):
     )
 
 
+def _tile_uv_scale(tile, u_scale, v_scale):
+    """Raise UV density on fine woven materials (carbon twill, Alcantara, treadplate)."""
+    if tile == T_CARBON:
+        return max(float(u_scale), 7.0), max(float(v_scale), 7.0)
+    if tile == T_ALCANTARA:
+        return max(float(u_scale), 4.0), max(float(v_scale), 4.0)
+    if tile == T_FLOOR:
+        return max(float(u_scale), 5.0), max(float(v_scale), 5.0)
+    return float(u_scale), float(v_scale)
+
+
 def _uv_project(bm, uv_layer, tile, u_scale=3.2, v_scale=3.2, face_filter=None, sub=(0.0, 0.0, 1.0, 1.0)):
+    u_scale, v_scale = _tile_uv_scale(tile, u_scale, v_scale)
     u0, v0, du, dv = _tile_uv_bounds(tile, sub=sub, pad=0.010)
     faces = bm.faces if face_filter is None else face_filter
     for f in faces:
@@ -110,6 +122,100 @@ def _uv_project(bm, uv_layer, tile, u_scale=3.2, v_scale=3.2, face_filter=None, 
             lp[uv_layer].uv = (u0 + fu * du, v0 + fv * dv)
 
 
+def _build_grid_box_bmesh(size, nx, ny, nz, bevel, segs):
+    """Build a surface-subdivided local box [-sx/2,+sx/2]x[-sy/2,+sy/2]x[-sz/2,+sz/2]
+    with beveled outer 90-degree edges so every planar grid cell aligns to exact integer UV folds."""
+    sx, sy, sz = float(size[0]), float(size[1]), float(size[2])
+    tbm = bmesh.new()
+    vcache = {}
+
+    def gv(ix, iy, iz):
+        key = (ix, iy, iz)
+        v = vcache.get(key)
+        if v is None:
+            v = tbm.verts.new(Vector((
+                (-0.5 + ix / float(nx)) * sx,
+                (-0.5 + iy / float(ny)) * sy,
+                (-0.5 + iz / float(nz)) * sz,
+            )))
+            vcache[key] = v
+        return v
+
+    # +X (ix=nx) and -X (ix=0)
+    for iy in range(ny):
+        for iz in range(nz):
+            tbm.faces.new((gv(nx, iy, iz), gv(nx, iy + 1, iz), gv(nx, iy + 1, iz + 1), gv(nx, iy, iz + 1)))
+            tbm.faces.new((gv(0, iy, iz), gv(0, iy, iz + 1), gv(0, iy + 1, iz + 1), gv(0, iy + 1, iz)))
+    # +Y (iy=ny) and -Y (iy=0)
+    for ix in range(nx):
+        for iz in range(nz):
+            tbm.faces.new((gv(ix, ny, iz), gv(ix, ny, iz + 1), gv(ix + 1, ny, iz + 1), gv(ix + 1, ny, iz)))
+            tbm.faces.new((gv(ix, 0, iz), gv(ix + 1, 0, iz), gv(ix + 1, 0, iz + 1), gv(ix, 0, iz + 1)))
+    # +Z (iz=nz) and -Z (iz=0)
+    for ix in range(nx):
+        for iy in range(ny):
+            tbm.faces.new((gv(ix, iy, nz), gv(ix + 1, iy, nz), gv(ix + 1, iy + 1, nz), gv(ix, iy + 1, nz)))
+            tbm.faces.new((gv(ix, iy, 0), gv(ix, iy + 1, 0), gv(ix + 1, iy + 1, 0), gv(ix + 1, iy, 0)))
+
+    tbm.normal_update()
+    if bevel > 0.0:
+        b_edges = [
+            e for e in tbm.edges
+            if len(e.link_faces) == 2 and e.link_faces[0].normal.dot(e.link_faces[1].normal) < 0.5
+        ]
+        if b_edges:
+            max_b = min(bevel, sx / (2.2 * nx), sy / (2.2 * ny), sz / (2.2 * nz))
+            if max_b > 1e-4:
+                bmesh.ops.bevel(
+                    tbm, geom=b_edges, offset=max_b, offset_type="OFFSET",
+                    segments=max(1, int(segs)), profile=0.55, affect="EDGES", clamp_overlap=True,
+                )
+    tbm.normal_update()
+    return tbm
+
+
+def _append_box_xform(dst_bm, dst_uv, xform_mat, size, tile, bevel=0.004, segs=2, u_scale=3.4, v_scale=3.4, sub=(0.0, 0.0, 1.0, 1.0)):
+    sx, sy, sz = float(size[0]), float(size[1]), float(size[2])
+    us, vs = _tile_uv_scale(tile, u_scale, v_scale)
+    nx = max(1, min(18, int(round(sx * us)))) if sx > 0.24 else 1
+    ny = max(1, min(18, int(round(sy * vs)))) if sy > 0.24 else 1
+    nz = max(1, min(18, int(round(sz * us)))) if sz > 0.24 else 1
+    # Effective integer repeat counts matching grid subdivisions so zero mid-quad UV folds occur!
+    ru_x = float(nx) if nx > 1 else min(0.96, sx * us)
+    ru_y = float(ny) if ny > 1 else min(0.96, sy * vs)
+    ru_z = float(nz) if nz > 1 else min(0.96, sz * us)
+
+    tbm = _build_grid_box_bmesh((sx, sy, sz), nx, ny, nz, bevel, segs)
+    u0, v0, du, dv = _tile_uv_bounds(tile, sub=sub, pad=0.010)
+    hx, hy, hz = max(1e-6, sx), max(1e-6, sy), max(1e-6, sz)
+
+    vmap = {}
+    for v in tbm.verts:
+        vmap[v] = dst_bm.verts.new(xform_mat @ v.co)
+    for f in tbm.faces:
+        n = f.normal
+        ax, ay, az = abs(n.x), abs(n.y), abs(n.z)
+        try:
+            nf = dst_bm.faces.new([vmap[v] for v in f.verts])
+        except ValueError:
+            continue
+        for src_v, lp in zip(f.verts, nf.loops):
+            lx, ly, lz = src_v.co.x, src_v.co.y, src_v.co.z
+            tx = (lx / hx + 0.5) * ru_x
+            ty = (ly / hy + 0.5) * ru_y
+            tz = (lz / hz + 0.5) * ru_z
+            if ay >= ax and ay >= az:
+                su, sv = tx, tz
+            elif ax >= az:
+                su, sv = tz, ty
+            else:
+                su, sv = tx, ty
+            fu = abs(((su % 2.0) + 2.0) % 2.0 - 1.0)
+            fv = abs(((sv % 2.0) + 2.0) % 2.0 - 1.0)
+            lp[dst_uv].uv = (u0 + fu * du, v0 + fv * dv)
+    tbm.free()
+
+
 class AAApart:
     """High-craft Blender 5.3 bmesh builder for film-reference motorsport cockpits."""
 
@@ -124,38 +230,11 @@ class AAApart:
         self.uv_layer = self.bm.loops.layers.uv.new("UVMap")
 
     def add_box(self, center, size, tile, rot_euler=(0.0, 0.0, 0.0), bevel=0.004, segs=2, u_scale=3.4, v_scale=3.4, sub=(0.0, 0.0, 1.0, 1.0)):
-        mat = Matrix.Translation(Vector(center)) @ _rot_mat(rot_euler) @ Matrix.Diagonal((size[0], size[1], size[2], 1.0))
-        faces_before = set(self.bm.faces)
-        res = bmesh.ops.create_cube(self.bm, size=1.0, matrix=mat)
-        vset = set(res["verts"])
-        edges = [e for e in self.bm.edges if e.verts[0] in vset and e.verts[1] in vset]
-        if bevel > 0.0 and edges:
-            bres = bmesh.ops.bevel(
-                self.bm, geom=edges, offset=bevel, offset_type="OFFSET",
-                segments=max(1, int(segs)), profile=0.55, affect="EDGES", clamp_overlap=True,
-            )
-            for v in bres.get("verts", []):
-                vset.add(v)
-        new_faces = [f for f in self.bm.faces if f not in faces_before or all(v in vset for v in f.verts)]
-        self.bm.normal_update()
-        _uv_project(self.bm, self.uv_layer, tile, u_scale=u_scale, v_scale=v_scale, face_filter=new_faces, sub=sub)
+        xform = Matrix.Translation(Vector(center)) @ _rot_mat(rot_euler)
+        _append_box_xform(self.bm, self.uv_layer, xform, size, tile, bevel=bevel, segs=segs, u_scale=u_scale, v_scale=v_scale, sub=sub)
 
     def add_box_mat(self, mat, size, tile, bevel=0.003, segs=1, u_scale=3.4, v_scale=3.4):
-        full_m = mat @ Matrix.Diagonal((size[0], size[1], size[2], 1.0))
-        faces_before = set(self.bm.faces)
-        res = bmesh.ops.create_cube(self.bm, size=1.0, matrix=full_m)
-        vset = set(res["verts"])
-        edges = [e for e in self.bm.edges if e.verts[0] in vset and e.verts[1] in vset]
-        if bevel > 0.0 and edges:
-            bres = bmesh.ops.bevel(
-                self.bm, geom=edges, offset=bevel, offset_type="OFFSET",
-                segments=max(1, int(segs)), profile=0.55, affect="EDGES", clamp_overlap=True,
-            )
-            for v in bres.get("verts", []):
-                vset.add(v)
-        new_faces = [f for f in self.bm.faces if f not in faces_before or all(v in vset for v in f.verts)]
-        self.bm.normal_update()
-        _uv_project(self.bm, self.uv_layer, tile, u_scale=u_scale, v_scale=v_scale, face_filter=new_faces)
+        _append_box_xform(self.bm, self.uv_layer, mat, size, tile, bevel=bevel, segs=segs, u_scale=u_scale, v_scale=v_scale)
 
     def add_tube(self, p0, p1, radius, tile, segs=24, r1=None, cap_ends=True, label_along_axis=False):
         segs = max(24, int(segs))
@@ -262,26 +341,63 @@ class AAApart:
     def add_loft(self, rings_pts, tile, closed_ring=True, cap_ends=True, u_scale=3.6, v_scale=3.6):
         if len(rings_pts) < 2:
             return
+        us, vs = _tile_uv_scale(tile, u_scale, v_scale)
+        n_rings = len(rings_pts)
         n_pts = len(rings_pts[0])
-        v_rings = [[self.bm.verts.new(Vector(p)) for p in ring] for ring in rings_pts]
-        new_faces = []
+        # Compute arc-length parameterization along loft (U) and around profile (V)
+        ring_ctrs = [sum((Vector(p) for p in r), Vector((0.0, 0.0, 0.0))) / float(n_pts) for r in rings_pts]
+        u_arc = [0.0]
+        for k in range(1, n_rings):
+            u_arc.append(u_arc[-1] + (ring_ctrs[k] - ring_ctrs[k - 1]).length)
+        total_u = max(1e-4, u_arc[-1])
+        # Snap repeat count cleanly to integer grid so ping-pong folds never skip peaks (zero stripes!)
+        max_ru = max(1, n_rings - 1)
+        ru = max(1, min(max_ru, int(round(total_u * us))))
+        # Pick closest divisor of (n_rings - 1) when possible so folds hit exact ring stations!
+        divs = [d for d in range(1, max_ru + 1) if (n_rings - 1) % d == 0]
+        if divs:
+            ru = min(divs, key=lambda d: abs(d - total_u * us))
+
+        mid_r = rings_pts[n_rings // 2]
         seg_count = n_pts if closed_ring else (n_pts - 1)
-        for k in range(len(v_rings) - 1):
+        v_arc = [0.0]
+        for j in range(seg_count):
+            jn = (j + 1) % n_pts
+            v_arc.append(v_arc[-1] + (Vector(mid_r[jn]) - Vector(mid_r[j])).length)
+        total_v = max(1e-4, v_arc[-1])
+
+        v_rings = [[self.bm.verts.new(Vector(p)) for p in ring] for ring in rings_pts]
+        u0, v0_uv, du, dv = _tile_uv_bounds(tile, pad=0.010)
+        cap_faces = []
+        for k in range(n_rings - 1):
             ra, rb = v_rings[k], v_rings[k + 1]
+            ua = (k / float(n_rings - 1)) * ru
+            ub = ((k + 1) / float(n_rings - 1)) * ru
+            fua = abs(((ua % 2.0) + 2.0) % 2.0 - 1.0)
+            fub = abs(((ub % 2.0) + 2.0) % 2.0 - 1.0)
             for j in range(seg_count):
                 jn = (j + 1) % n_pts
+                seg_len = max(1e-4, v_arc[j + 1] - v_arc[j])
+                # Map each profile segment cleanly within [0,1] without mid-quad fold aliasing
+                fva = 0.0 if (j % 2 == 0) else min(1.0, seg_len * vs)
+                fvb = min(1.0, seg_len * vs) if (j % 2 == 0) else 0.0
                 try:
-                    new_faces.append(self.bm.faces.new((ra[j], ra[jn], rb[jn], rb[j])))
+                    f = self.bm.faces.new((ra[j], ra[jn], rb[jn], rb[j]))
+                    f.loops[0][self.uv_layer].uv = (u0 + fua * du, v0_uv + fva * dv)
+                    f.loops[1][self.uv_layer].uv = (u0 + fua * du, v0_uv + fvb * dv)
+                    f.loops[2][self.uv_layer].uv = (u0 + fub * du, v0_uv + fvb * dv)
+                    f.loops[3][self.uv_layer].uv = (u0 + fub * du, v0_uv + fva * dv)
                 except ValueError:
                     pass
         if cap_ends and closed_ring and n_pts >= 3:
             for ring, rev in ((v_rings[0], True), (v_rings[-1], False)):
                 try:
-                    new_faces.append(self.bm.faces.new(list(reversed(ring)) if rev else ring))
+                    cap_faces.append(self.bm.faces.new(list(reversed(ring)) if rev else ring))
                 except ValueError:
                     pass
         self.bm.normal_update()
-        _uv_project(self.bm, self.uv_layer, tile, u_scale=u_scale, v_scale=v_scale, face_filter=new_faces)
+        if cap_faces:
+            _uv_project(self.bm, self.uv_layer, tile, u_scale=us, v_scale=vs, face_filter=cap_faces)
 
     def add_ring_bezel(self, center, outer_r, inner_r, depth, tile, rot_euler=(0.0, 0.0, 0.0), segs=24):
         segs = max(24, int(segs))
@@ -680,9 +796,10 @@ def _add_curved_gt3_dashboard(pb_dash, pb_trim, pb_gauge, pb_shift, cfg):
     dash_tile = cfg.get("dash_tile", T_CARBON)
     top_tile = cfg.get("top_tile", T_ALCANTARA)
 
-    # 1. FULL-WIDTH CURVED SEALED UPPER DASHBOARD + DEEP FORWARD COWL DECK
-    nx = 16
-    half_x = cw + 0.025
+    # 1. FULL-WIDTH SMOOTH CURVED SEALED UPPER DASHBOARD + DEEP FORWARD COWL DECK
+    # (Bug B fixed: smooth nx=24 curve with ZERO jagged V-notch; DDU seats cleanly proud of z_dash_front!)
+    nx = 24
+    half_x = cw + 0.036
     deck_rings = []
     for i in range(nx + 1):
         u = -1.0 + 2.0 * (i / float(nx))
@@ -694,34 +811,32 @@ def _add_curved_gt3_dashboard(pb_dash, pb_trim, pb_gauge, pb_shift, cfg):
         y_brow = y_dash_top - 0.008 * u2
         y_cowl = min(y_ws - 0.006, y_dash_top + 0.018)
         y_cowl = max(y_brow, y_cowl)
-        dist_ddu = abs(x - ddu_c[0])
-        if dist_ddu < (ddu_w * 0.5 + 0.016):
-            y_brow_eff = min(y_brow, ddu_c[1] - ddu_h * 0.5 - 0.012)
-        else:
-            y_brow_eff = y_brow
 
         z_mid = z_fr + (z_fwd - z_fr) * 0.52
-        y_mid = y_brow_eff + (y_cowl - y_brow_eff) * 0.65
+        y_mid = y_brow + (y_cowl - y_brow) * 0.65
         ring = [
-            (x, y_brow_eff - 0.008, z_fr),
-            (x, y_brow_eff, z_fr + 0.014),
+            (x, y_brow - 0.008, z_fr),
+            (x, y_brow, z_fr + 0.014),
             (x, y_mid, z_mid),
             (x, y_cowl, z_ws_x - 0.010),
             (x, y_cowl - 0.006, z_fwd),
             (x, y_cowl - 0.078, z_fwd),
-            (x, y_brow_eff - 0.068, z_mid),
-            (x, y_brow_eff - 0.042, z_fr + 0.006),
+            (x, y_brow - 0.068, z_mid),
+            (x, y_brow - 0.042, z_fr + 0.006),
         ]
         deck_rings.append(ring)
-    pb_dash.add_loft(deck_rings, top_tile, closed_ring=True, cap_ends=True, u_scale=3.2, v_scale=3.2)
+    pb_dash.add_loft(deck_rings, top_tile, closed_ring=True, cap_ends=True, u_scale=4.0, v_scale=4.0)
 
-    # 2. SCULPTED 2x2 CARBON MAIN DASHBOARD FASCIA (fine weave scale 4.4!)
-    fascia_top = min(y_dash_top - 0.036, ddu_c[1] - ddu_h * 0.5 - 0.014)
+    # 2. SCULPTED 2x2 CARBON MAIN DASHBOARD FASCIA (fine weave scale 7.0, zero vertical stripes!)
+    fascia_top = y_dash_top - 0.036
+    if not cfg.get("skip_dash_ddu", False):
+        fascia_top = min(fascia_top, ddu_c[1] - ddu_h * 0.5 - 0.012)
     fascia_bot = fascia_top - 0.148
+    fascia_mid = 0.5 * (fascia_top + fascia_bot)
     fascia_rings = []
     for i in range(nx + 1):
         u = -1.0 + 2.0 * (i / float(nx))
-        x = u * (cw + 0.015)
+        x = u * (cw + 0.030)
         u2 = u * u
         z_ws_x = z_ws_c - (z_ws_c - z_ws_o) * (u2 ** 0.92)
         z_fr = z_dash_front + 0.010 + 0.025 * u2
@@ -729,19 +844,20 @@ def _add_curved_gt3_dashboard(pb_dash, pb_trim, pb_gauge, pb_shift, cfg):
         ring = [
             (x, fascia_top, z_fr + 0.008),
             (x, fascia_top - 0.012, z_fr),
+            (x, fascia_mid, z_fr + 0.009),
             (x, fascia_bot + 0.018, z_fr + 0.018),
             (x, fascia_bot, z_fr + 0.048),
             (x, fascia_bot + 0.006, z_bk),
             (x, fascia_top + 0.010, z_bk),
         ]
         fascia_rings.append(ring)
-    pb_dash.add_loft(fascia_rings, dash_tile, closed_ring=True, cap_ends=True, u_scale=4.4, v_scale=4.4)
+    pb_dash.add_loft(fascia_rings, dash_tile, closed_ring=True, cap_ends=True, u_scale=7.0, v_scale=7.0)
 
     # Horizontal brushed-aluminum fascia accent spear trim
     trim_pts = []
-    for i in range(11):
-        u = -1.0 + 2.0 * (i / 10.0)
-        x = u * (cw - 0.02)
+    for i in range(13):
+        u = -1.0 + 2.0 * (i / 12.0)
+        x = u * (cw - 0.012)
         z_fr = z_dash_front + 0.004 + 0.025 * (u * u)
         trim_pts.append((x, fascia_top - 0.018, z_fr))
     pb_trim.add_curved_tube(trim_pts, 0.0052, T_ALU, segs=24, cap_ends=True)
@@ -750,26 +866,26 @@ def _add_curved_gt3_dashboard(pb_dash, pb_trim, pb_gauge, pb_shift, cfg):
     fw_rings = []
     for i in range(12 + 1):
         u = -1.0 + 2.0 * (i / 12.0)
-        x = u * (cw + 0.038)
+        x = u * (cw + 0.042)
         u2 = u * u
         z_ws_x = z_ws_c - (z_ws_c - z_ws_o) * (u2 ** 0.92)
         z_fw_x = z_ws_x + 0.042
         ring = [
-            (x, y_ws - 0.008, z_fw_x - 0.032),
-            (x, y_ws - 0.008, z_fw_x + 0.016),
+            (x, y_ws - 0.012, z_fw_x - 0.032),
+            (x, y_ws - 0.012, z_fw_x + 0.016),
             (x, y_floor - 0.035, z_fw_x + 0.016),
             (x, y_floor - 0.035, z_fw_x - 0.032),
         ]
         fw_rings.append(ring)
     pb_dash.add_loft(fw_rings, T_TRIM, closed_ring=True, cap_ends=True, u_scale=2.8, v_scale=2.8)
 
-    # Lower under-dash sculpted knee bolster & valance
-    kn_h = max(0.11, (fascia_bot - y_floor) * 0.42)
-    kn_y = fascia_bot - kn_h * 0.45
+    # Lower under-dash sculpted knee bolster & valance (cleanly BEHIND center switchboard so TRIP is never clipped!)
+    kn_h = max(0.16, (fascia_bot - y_floor) * 0.62)
+    kn_y = fascia_bot - kn_h * 0.46
     pb_dash.add_box(
-        (0.0, kn_y, z_dash_front + 0.088),
-        (cw * 1.98, kn_h, 0.105), T_TRIM,
-        rot_euler=(math.radians(-16.0), 0.0, 0.0), bevel=0.014, segs=2,
+        (0.0, kn_y, z_dash_front + 0.132),
+        (cw * 2.02, kn_h, 0.095), T_TRIM,
+        rot_euler=(math.radians(-10.0), 0.0, 0.0), bevel=0.012, segs=2,
     )
 
     # 4. RECESSED DEFROSTER LOUVER VENTS ALONG TOP WINDSHIELD COWL
@@ -784,39 +900,55 @@ def _add_curved_gt3_dashboard(pb_dash, pb_trim, pb_gauge, pb_shift, cfg):
             pb_trim.add_box((vx, vy + 0.004, vz + s_off), (0.132, 0.003, 0.004), T_ALU, bevel=0.0, segs=1)
 
     # 5. SCULPTED CIRCULAR GT3 AIR VENTS (24-seg chamfered bezels + louvered slats!)
+    # (Bug A fixed: removed colliding 3rd vent over passenger badge; seated bezels cleanly proud of curved fascia!)
     vent_y = fascia_top - 0.062
-    for vx, v_rot_y in ((cw - 0.105, -0.16), (-cw + 0.105, 0.16), (-dx * 0.85, 0.06)):
-        if abs(vx - dx) < 0.22:
+    x_con = cfg.get("x_con", -0.045)
+    vent_list = ((cw - 0.105, -0.14), (-cw + 0.105, 0.14))
+    if cfg.get("lmh_narrow", False):
+        vent_list = ((cw - 0.085, -0.10), (-cw + 0.085, 0.10))
+    for vx, v_rot_y in vent_list:
+        if abs(vx - dx) < 0.19:
             continue
-        u = vx / half_x
-        vz = z_dash_front + 0.012 + 0.025 * (u * u)
-        pb_trim.add_ring_bezel((vx, vent_y, vz), 0.030, 0.023, 0.015, T_ALU, rot_euler=(0.0, v_rot_y, 0.0), segs=24)
-        pb_trim.add_tube((vx, vent_y, vz + 0.003), (vx, vent_y, vz + 0.018), 0.0225, T_TRIM, segs=24)
+        if cfg.get("lmh_narrow", False) and abs(vx - x_con) < 0.14:
+            continue
+        u = vx / (cw + 0.030)
+        vz = z_dash_front + 0.004 + 0.025 * (u * u)
+        pb_trim.add_ring_bezel((vx, vent_y, vz), 0.030, 0.023, 0.016, T_ALU, rot_euler=(0.0, v_rot_y, 0.0), segs=24)
+        pb_trim.add_tube((vx, vent_y, vz + 0.004), (vx, vent_y, vz + 0.020), 0.0225, T_TRIM, segs=24)
         for lv in (-0.010, 0.0, 0.010):
-            pb_trim.add_box((vx, vent_y + lv, vz + 0.003), (0.042, 0.0024, 0.008), T_TRIM, rot_euler=(0.0, v_rot_y, 0.0), bevel=0.0, segs=1)
+            pb_trim.add_box((vx, vent_y + lv, vz + 0.002), (0.042, 0.0024, 0.008), T_TRIM, rot_euler=(0.0, v_rot_y, 0.0), bevel=0.0, segs=1)
 
-    # Passenger-side motorsport telemetry badge panel
-    px_pod = -dx * 0.90
-    pb_dash.add_box((px_pod, fascia_top - 0.058, z_dash_front + 0.026), (0.24, 0.072, 0.024), T_CARBON, bevel=0.006, segs=2, u_scale=4.4, v_scale=4.4)
-    pb_trim.add_box((px_pod, fascia_top - 0.058, z_dash_front + 0.012), (0.21, 0.044, 0.006), T_TRIM, bevel=0.002, segs=1)
+    # Passenger-side motorsport telemetry badge panel (skipped on narrow LMH where endurance console sits!)
+    if not cfg.get("lmh_narrow", False):
+        px_pod = -dx * 0.90
+        u_p = px_pod / (cw + 0.030)
+        pz_pod = z_dash_front + 0.012 + 0.025 * (u_p * u_p)
+        pb_dash.add_box((px_pod, fascia_top - 0.062, pz_pod + 0.006), (0.24, 0.072, 0.022), T_CARBON, bevel=0.006, segs=2, u_scale=7.0, v_scale=7.0)
+        pb_trim.add_box((px_pod, fascia_top - 0.062, pz_pod - 0.006), (0.21, 0.044, 0.006), T_TRIM, bevel=0.002, segs=1)
 
     # 6. HOLLOW U-SHAPED SCULPTED CARBON VISOR + 100% UNOBSTRUCTED BOSCH DDU10 LIVEDASH!
-    dcx, dcy, dcz = ddu_c
-    pb_dash.add_hollow_ddu_visor(
-        (dcx, dcy, dcz), ddu_w + 0.018, ddu_h + 0.016,
-        depth=0.066, wall=0.013, tile_shell=T_CARBON, tile_back=T_TRIM,
-        tilt_deg=ddu_tilt, segs=24, brow_overhang=0.038,
-    )
-    pb_trim.add_box((dcx, dcy - ddu_h * 0.5 - 0.024, dcz + 0.028), (0.072, 0.036, 0.048), T_TRIM, bevel=0.004, segs=1)
+    if not cfg.get("skip_dash_ddu", False):
+        dcx, dcy, dcz = ddu_c
+        # Guarantee DDU sits cleanly proud of curved dash lip so ZERO brow triangles ever clip INT_LiveDash!
+        u_d = dcx / half_x
+        z_lip_ddu = z_dash_front + 0.020 * (u_d * u_d)
+        if dcz > z_lip_ddu - 0.004:
+            dcz = z_lip_ddu - 0.004
+        pb_dash.add_hollow_ddu_visor(
+            (dcx, dcy, dcz), ddu_w + 0.018, ddu_h + 0.016,
+            depth=0.066, wall=0.013, tile_shell=T_CARBON, tile_back=T_TRIM,
+            tilt_deg=ddu_tilt, segs=24, brow_overhang=0.038,
+        )
+        pb_trim.add_box((dcx, dcy - ddu_h * 0.5 - 0.024, dcz + 0.028), (0.072, 0.036, 0.048), T_TRIM, bevel=0.004, segs=1)
 
-    d_mat = Matrix.Translation(Vector((dcx, dcy, dcz))) @ Matrix.Rotation(math.radians(ddu_tilt), 4, "X")
-    p_screen = d_mat @ Vector((0.0, 0.0, -0.001))
-    pb_gauge.add_panel_quad(p_screen, ddu_w, ddu_h, T_GT3_DASH, sub=UV_GT3_FULL, rot_euler=(math.radians(ddu_tilt), 0.0, 0.0))
+        d_mat = Matrix.Translation(Vector((dcx, dcy, dcz))) @ Matrix.Rotation(math.radians(ddu_tilt), 4, "X")
+        p_screen = d_mat @ Vector((0.0, 0.0, -0.001))
+        pb_gauge.add_panel_quad(p_screen, ddu_w, ddu_h, T_GT3_DASH, sub=UV_GT3_FULL, rot_euler=(math.radians(ddu_tilt), 0.0, 0.0))
 
-    p_sh_box = d_mat @ Vector((0.0, ddu_h * 0.5 + 0.004, -0.012))
-    p_sh_led = d_mat @ Vector((0.0, ddu_h * 0.5 + 0.004, -0.019))
-    pb_trim.add_box(p_sh_box, (ddu_w * 0.78, 0.010, 0.012), T_TRIM, rot_euler=(math.radians(ddu_tilt), 0.0, 0.0), bevel=0.002, segs=1)
-    pb_shift.add_panel_quad(p_sh_led, ddu_w * 0.72, 0.0075, T_GT3_DASH, sub=UV_SHIFT_ROW, rot_euler=(math.radians(ddu_tilt), 0.0, 0.0))
+        p_sh_box = d_mat @ Vector((0.0, ddu_h * 0.5 + 0.004, -0.012))
+        p_sh_led = d_mat @ Vector((0.0, ddu_h * 0.5 + 0.004, -0.019))
+        pb_trim.add_box(p_sh_box, (ddu_w * 0.78, 0.010, 0.012), T_TRIM, rot_euler=(math.radians(ddu_tilt), 0.0, 0.0), bevel=0.002, segs=1)
+        pb_shift.add_panel_quad(p_sh_led, ddu_w * 0.72, 0.0075, T_GT3_DASH, sub=UV_SHIFT_ROW, rot_euler=(math.radians(ddu_tilt), 0.0, 0.0))
 
 
 def _add_gt3_center_console(pb_con, pb_ctrl, pb_gauge, cfg):
@@ -943,67 +1075,114 @@ def _add_gt3_cabin_shell_doors_and_cage(pb_cab, pb_cage, pb_har, pb_trim, cfg):
         pb_har.add_box((sg * (cw - 0.030), y_floor + door_h * 0.45, z_seat + 0.32), (0.012, 0.130, 0.032), T_HARNESS, bevel=0.002, segs=1)
         pb_cab.add_box((sg * (cw - 0.005), y_door_top + 0.045, z_ws_o - 0.04), (0.048, 0.095, 0.145), T_TRIM, bevel=0.008, segs=1)
 
-    # 3. Sculpted Interior A-Pillars, Roof Cant Rails, B-Pillars, Roof Headliner & Slim Sunstrip
+    # 3. Sculpted Arched Roof Headliner, Interior A-Pillars, Roof Cant Rails, B-Pillars & Slim Sunstrip
+    # Arched loft follows real curved GT3/DTM roof cross-section (higher at centerline, curving cleanly down
+    # at outer cant rails so exterior painted roof flanges NEVER bleed into top cabin corners!)
     w_top = roof_hw
-    z_roof_mid = 0.5 * (z_rear + z_hdr)
-    roof_len = max(0.40, z_hdr - z_rear + 0.08)
-    pb_cab.add_box((0.0, y_hdr + 0.018, z_roof_mid), (w_top * 2.18, 0.034, roof_len), T_ALCANTARA, bevel=0.008, segs=1, u_scale=2.6, v_scale=2.6)
-    pb_cab.add_box((0.0, y_hdr + 0.006, z_hdr + 0.010), (w_top * 2.02, 0.030, 0.062), T_TRIM, bevel=0.008, segs=1)
+    roof_arch = float(cfg.get("roof_arch_y", 0.045))
+    roof_rise = float(cfg.get("roof_rise_rear", 0.035))
+    z_roof_front = z_hdr + 0.020
+    z_roof_back = z_rear - 0.04
+    y_cant = y_hdr - roof_arch
+
+    hl_rings = []
+    n_hl = 16
+    for i in range(n_hl + 1):
+        u = -1.0 + 2.0 * (i / float(n_hl))
+        x = u * (w_top + 0.035)
+        drop = roof_arch * (abs(u) ** 2.15)
+        y_f = y_hdr - drop
+        y_m = y_hdr + roof_rise * 0.78 - drop
+        y_b = y_hdr + roof_rise - drop
+        z_m = 0.5 * (z_roof_front + z_roof_back)
+        ring = [
+            (x, y_f, z_roof_front),
+            (x, y_m, z_m),
+            (x, y_b, z_roof_back),
+            (x, y_b + 0.032, z_roof_back),
+            (x, y_m + 0.032, z_m),
+            (x, y_f + 0.032, z_roof_front),
+        ]
+        hl_rings.append(ring)
+    pb_cab.add_loft(hl_rings, T_ALCANTARA, closed_ring=True, cap_ends=True, u_scale=4.0, v_scale=4.0)
+
+    # Sculpted curved windshield header trim following roof arch
+    hdr_pts = []
+    for i in range(13):
+        u = -1.0 + 2.0 * (i / 12.0)
+        x = u * (w_top + 0.010)
+        drop = roof_arch * (abs(u) ** 2.15)
+        hdr_pts.append((x, y_hdr - drop + 0.002, z_hdr + 0.012))
+    pb_cab.add_curved_tube(hdr_pts, 0.020, T_TRIM, segs=24, cap_ends=True)
 
     if cfg.get("add_sunstrip", True) and cfg.get("sunstrip_t", 0.09) > 0.02:
         t_sun = cfg.get("sunstrip_t", 0.09)
         z_sb = z_hdr + (z_ws_c - z_hdr) * t_sun
         y_sb = y_hdr + (y_ws - y_hdr) * t_sun
-        s_dz = z_sb - z_hdr
-        s_dy = y_hdr - y_sb
-        s_len = math.hypot(s_dz, s_dy)
-        s_ang = math.atan2(s_dy, max(1e-4, s_dz))
         w_sun = w_top + (cw - w_top) * t_sun
-        pb_cab.add_box(
-            (0.0, 0.5 * (y_hdr + y_sb) + 0.005, 0.5 * (z_hdr + z_sb)),
-            (w_sun * 2.04, 0.016, s_len + 0.020),
-            T_TRIM, rot_euler=(s_ang, 0.0, 0.0), bevel=0.004, segs=1,
-        )
+        sun_rings = []
+        for i in range(12 + 1):
+            u = -1.0 + 2.0 * (i / 12.0)
+            drop = roof_arch * (abs(u) ** 2.15)
+            x0 = u * (w_top + 0.015)
+            x1 = u * (w_sun + 0.020)
+            ring = [
+                (x0, y_hdr - drop + 0.008, z_hdr),
+                (x1, y_sb - drop * 0.72 + 0.008, z_sb),
+                (x1, y_sb - drop * 0.72 - 0.008, z_sb),
+                (x0, y_hdr - drop - 0.008, z_hdr),
+            ]
+            sun_rings.append(ring)
+        pb_cab.add_loft(sun_rings, T_TRIM, closed_ring=True, cap_ends=True, u_scale=3.2, v_scale=3.2)
 
+    ap_mid = cfg.get("a_pillar_mid")
     for sg in (-1.0, 1.0):
-        p_a0 = (sg * (cw - 0.006), y_door_top - 0.012, z_ws_o + 0.015)
-        p_a1 = (sg * (cw + (w_top - cw) * 0.50), y_door_top + (y_hdr - y_door_top) * 0.50, z_ws_o + (z_hdr - z_ws_o) * 0.50)
-        p_a2 = (sg * (w_top - 0.006), y_hdr - 0.004, z_hdr)
-        p_b2 = (sg * (w_top - 0.006), y_hdr - 0.004, z_rear + 0.08)
+        p_a0 = (sg * (cw - 0.006), y_door_top - 0.012, z_ws_o + 0.012)
+        if ap_mid is not None:
+            p_a1 = (sg * float(ap_mid[0]), float(ap_mid[1]), float(ap_mid[2]))
+        else:
+            p_a1 = (sg * (cw + (w_top - cw) * 0.50), y_door_top + (y_cant - y_door_top) * 0.50, z_ws_o + (z_hdr - z_ws_o) * 0.50)
+        p_a2 = (sg * (w_top - 0.006), y_cant - 0.004, z_hdr)
+        p_b2 = (sg * (w_top - 0.006), y_cant + roof_rise * 0.85 - 0.004, z_rear + 0.08)
         p_b0 = (sg * (cw - 0.008), y_door_top, z_rear + 0.04)
         pb_cab.add_curved_tube([p_a0, p_a1, p_a2, p_b2], 0.026, T_TRIM, segs=24)
         pb_cab.add_tube(p_b0, p_b2, 0.030, T_TRIM, segs=24)
 
     # 4. TUCKED FIA MULTI-POINT WELDED ROLL CAGE
-    # Hugs the REAL A-pillar slope (p_fb anchored to z_ws_outer - 0.015, NEVER cutting across side windows!)
-    # and roof header sits tucked cleanly up into y_hdr - 0.006 for wide, commanding forward visibility!
-    rc_r = 0.0175
-    cage_top_y = y_hdr - 0.006
+    # Hugs the REAL exterior A-pillar & arched cant-rail slope cleanly with zero double-pillar sky slits!
+    rc_r = 0.0170
+    cage_top_y = y_cant - 0.006
     cage_top_z = z_hdr - 0.014
-    cage_w_top = w_top - 0.016
-    cage_w_bot = cw - 0.026
-    z_a_base = z_ws_o - 0.015
+    cage_w_top = w_top - 0.014
+    cage_w_bot = cw - 0.022
+    z_a_base = z_ws_o - 0.010
 
     for sg in (-1.0, 1.0):
         p_rb = (sg * cage_w_bot, y_floor + 0.035, z_rear + 0.10)
-        p_rt = (sg * cage_w_top, cage_top_y, z_rear + 0.12)
+        p_rt = (sg * cage_w_top, cage_top_y + roof_rise * 0.82, z_rear + 0.12)
         p_ft = (sg * cage_w_top, cage_top_y, cage_top_z)
-        p_fm = (sg * (cage_w_top + (cage_w_bot - cage_w_top) * 0.52), y_door_top + (cage_top_y - y_door_top) * 0.48, z_a_base + (cage_top_z - z_a_base) * 0.48)
+        if ap_mid is not None:
+            p_fm = (sg * (float(ap_mid[0]) - 0.012), float(ap_mid[1]) - 0.004, float(ap_mid[2]) - 0.010)
+        else:
+            p_fm = (sg * (cage_w_top + (cage_w_bot - cage_w_top) * 0.52), y_door_top + (cage_top_y - y_door_top) * 0.48, z_a_base + (cage_top_z - z_a_base) * 0.48)
         p_fb = (sg * cage_w_bot, y_door_top - 0.035, z_a_base)
         p_f_floor = (sg * cage_w_bot, y_floor + 0.035, z_a_base)
         pb_cage.add_curved_tube([p_rb, p_rt, p_ft, p_fm, p_fb, p_f_floor], rc_r, T_CAGE, segs=24)
         # FIA safety foam padding along upper cant rail & A-pillar
-        pb_cab.add_curved_tube([p_rt, p_ft, p_fm], rc_r + 0.0050, T_TRIM, segs=24, cap_ends=True)
+        pb_cab.add_curved_tube([p_rt, p_ft, p_fm], rc_r + 0.0045, T_TRIM, segs=24, cap_ends=True)
         # Twin GT3 side-impact door bars strictly BELOW window sill (z_rear -> z_a_base)
         z_bar_fwd = min(z_a_base, cfg["z_dash_front"] + 0.14)
         pb_cage.add_tube((sg * cage_w_bot, y_floor + 0.11, z_rear + 0.12), (sg * cage_w_bot, y_door_top - 0.15, z_bar_fwd), 0.0155, T_CAGE, segs=24)
         pb_cage.add_tube((sg * cage_w_bot, y_door_top - 0.20, z_rear + 0.12), (sg * cage_w_bot, y_floor + 0.12, z_bar_fwd), 0.0145, T_CAGE, segs=24)
 
-    pb_cage.add_tube((-cage_w_top, cage_top_y, z_rear + 0.12), (cage_w_top, cage_top_y, z_rear + 0.12), rc_r, T_CAGE, segs=24)
-    pb_cab.add_tube((-cage_w_top, cage_top_y + 0.004, cage_top_z), (cage_w_top, cage_top_y + 0.004, cage_top_z), 0.0185, T_TRIM, segs=24)
+    # Curved upper cage header bars following arched roof headliner!
+    rear_bar = [(-cage_w_top + 2.0 * cage_w_top * (k / 8.0), y_hdr + roof_rise * 0.85 - roof_arch * (abs(-1.0 + 2.0 * k / 8.0) ** 2.15) - 0.008, z_rear + 0.12) for k in range(9)]
+    front_bar = [(-cage_w_top + 2.0 * cage_w_top * (k / 8.0), y_hdr - roof_arch * (abs(-1.0 + 2.0 * k / 8.0) ** 2.15) - 0.004, cage_top_z) for k in range(9)]
+    pb_cage.add_curved_tube(rear_bar, rc_r, T_CAGE, segs=24, cap_ends=True)
+    pb_cab.add_curved_tube(front_bar, 0.018, T_TRIM, segs=24, cap_ends=True)
     pb_cage.add_tube((-cage_w_bot, y_floor + 0.44, z_rear + 0.11), (cage_w_bot, y_floor + 0.44, z_rear + 0.11), 0.0165, T_CAGE, segs=24)
-    pb_cage.add_tube((-cage_w_top * 0.90, cage_top_y - 0.02, z_rear + 0.12), (cage_w_bot - 0.02, y_floor + 0.09, z_rear + 0.10), 0.0155, T_CAGE, segs=24)
-    pb_cage.add_tube((cage_w_top * 0.90, cage_top_y - 0.02, z_rear + 0.12), (-cage_w_bot + 0.02, y_floor + 0.09, z_rear + 0.10), 0.0155, T_CAGE, segs=24)
+    pb_cage.add_tube((-cage_w_top * 0.90, cage_top_y + roof_rise * 0.80 - 0.02, z_rear + 0.12), (cage_w_bot - 0.02, y_floor + 0.09, z_rear + 0.10), 0.0155, T_CAGE, segs=24)
+    pb_cage.add_tube((cage_w_top * 0.90, cage_top_y + roof_rise * 0.80 - 0.02, z_rear + 0.12), (-cage_w_bot + 0.02, y_floor + 0.09, z_rear + 0.10), 0.0155, T_CAGE, segs=24)
 
 
 def _add_gt3_footwell_pedals_and_equipment(pb_ctrl, pb_har, pb_con, cfg):
@@ -1109,10 +1288,10 @@ def _add_center_mirror_and_housing(pb_cab, pb_mir_m_out, cfg):
 
     pb_cab.add_sculpted_mirror_housing((mcx, mcy, mcz), rx, ry, m_d, m_yaw, tile_shell=T_CARBON, tile_bezel=T_TRIM, p_exp=3.4, segs=24)
     p_ball = (mcx, mcy + 0.008, mcz + m_d * 0.5 + 0.005)
-    p_top = (mcx, max(mcy + 0.048, y_hdr - 0.002), min(mcz + 0.060, max(z_hdr + 0.015, mcz + 0.022)))
+    p_top = (mcx, max(mcy + 0.055, y_hdr + 0.004), min(mcz + 0.065, max(z_hdr + 0.008, mcz - 0.010)))
     pb_cab.add_sphere(p_ball, 0.010, T_TRIM, segs=24, rings=8)
-    pb_cab.add_tube(p_ball, p_top, 0.0068, T_TRIM, segs=24, r1=0.0078)
-    pb_cab.add_tube(p_top, (p_top[0], p_top[1] + 0.014, p_top[2] + 0.006), 0.018, T_TRIM, segs=24, r1=0.022)
+    pb_cab.add_tube(p_ball, p_top, 0.0072, T_TRIM, segs=24, r1=0.0084)
+    pb_cab.add_tube(p_top, (p_top[0], p_top[1] + 0.014, p_top[2] + 0.004), 0.018, T_TRIM, segs=24, r1=0.022)
 
     off_z = -m_d * 0.5 + 0.0025
     ang = math.radians(m_yaw)
@@ -1127,21 +1306,21 @@ def _add_center_mirror_and_housing(pb_cab, pb_mir_m_out, cfg):
 # ==============================================================================
 GT3_CONFIGS = {
     "p992gt3r": dict(
-        cw=0.718, roof_hw=0.562, dx=0.299,
+        cw=0.724, roof_hw=0.555, roof_arch_y=0.082, roof_rise_rear=0.025, dx=0.299,
         y_floor=0.165, y_door_top=0.812, y_ws_base=0.828,
-        z_ws_base=0.915, z_ws_outer=0.738,
-        y_hdr=1.138, z_hdr=0.285, z_rear=-0.82,
+        z_ws_base=0.915, z_ws_outer=0.715,
+        y_hdr=1.126, z_hdr=0.255, z_rear=-0.82,
+        a_pillar_mid=(0.620, 0.960, 0.435),
         vr_eye=[0.299, 0.940, -0.185], cockpit_fov=66, cockpit_neig=3.5,
         sw_pivot=[0.2989, 0.7138, 0.212], sw_tilt=15.7, sw_fak=2.6,
         y_dash_top=0.806, z_dash_front=0.388, z_seat=-0.26,
-        ddu_center=(0.299, 0.790, 0.412), ddu_size=(0.166, 0.078), ddu_tilt=12.0,
+        ddu_center=(0.299, 0.798, 0.382), ddu_size=(0.166, 0.078), ddu_tilt=12.0,
         dash_tile=T_CARBON, top_tile=T_ALCANTARA, console_style="porsche", x_con=-0.048,
         add_sunstrip=True, sunstrip_t=0.09,
-        mir_m_center=(-0.035, 1.062, 0.305), mir_m_r=(0.088, 0.022), mir_m_yaw=-7.0,
+        mir_m_center=(-0.035, 1.045, 0.290), mir_m_r=(0.088, 0.022), mir_m_yaw=-7.0,
         mir_m_cam=[0.0, 1.12, -2.15],
         side_mirrors="preserve",
         hide_old_interior=True,
-        # Hide choking EXT_Banner AND floating yellow sunstrip decal AUX_LIGHT_Porsche992 (cockpit view only!)
         hide_auto_parts=[
             "MIRROR", "INT_Steer", "INT_Steer_Carbon",
             "INT_Carbon_1", "INT_Carbon_0", "INT_Carbon",
@@ -1149,61 +1328,64 @@ GT3_CONFIGS = {
         ],
     ),
     "gt3": dict(
-        cw=0.768, roof_hw=0.548, dx=0.330,
-        y_floor=0.160, y_door_top=0.914, y_ws_base=0.924,
-        z_ws_base=0.738, z_ws_outer=0.538,
-        y_hdr=1.152, z_hdr=0.258, z_rear=-0.95,
-        vr_eye=[0.330, 1.000, -0.185], cockpit_fov=66, cockpit_neig=4.2,
-        sw_pivot=[0.330, 0.778, 0.275], sw_tilt=16.0, sw_fak=2.6,
-        y_dash_top=0.896, z_dash_front=0.415, z_seat=-0.28,
-        # DDU10 centered cleanly INSIDE the open upper window of the round Porsche flat-bottom wheel!
-        ddu_center=(0.330, 0.822, 0.452), ddu_size=(0.160, 0.074), ddu_tilt=12.0,
+        cw=0.678, roof_hw=0.505, roof_arch_y=0.085, roof_rise_rear=0.065, dx=0.290,
+        y_floor=0.160, y_door_top=0.905, y_ws_base=0.922,
+        z_ws_base=0.738, z_ws_outer=0.535,
+        y_hdr=1.145, z_hdr=0.205, z_rear=-1.05,
+        a_pillar_mid=(0.592, 1.030, 0.285),
+        vr_eye=[0.290, 0.990, -0.515], cockpit_fov=70, cockpit_neig=5.0,
+        sw_pivot=[0.290, 0.716, -0.025], sw_tilt=16.0, sw_fak=2.6,
+        y_dash_top=0.858, z_dash_front=0.250, z_seat=-0.61,
+        # DDU10 raised cleanly ABOVE the round Porsche wheel rim for 100% unobstructed visibility!
+        ddu_center=(0.290, 0.874, 0.244), ddu_size=(0.158, 0.072), ddu_tilt=12.0,
         dash_tile=T_CARBON, top_tile=T_ALCANTARA, console_style="porsche", x_con=-0.045,
-        add_sunstrip=True, sunstrip_t=0.08,
-        mir_m_center=(0.0, 1.095, 0.270), mir_m_r=(0.088, 0.022), mir_m_yaw=-6.0,
+        add_sunstrip=True, sunstrip_t=0.09,
+        mir_m_center=(0.0, 1.078, 0.220), mir_m_r=(0.088, 0.022), mir_m_yaw=-6.0,
         mir_m_cam=[0.0, 1.24, -2.35],
-        # Tucked cleanly INSIDE the white exterior Porsche 911 GT3 wing mirror cavity!
+        # Seated cleanly PROUD on rear face of exterior Porsche 911 GT3 wing mirror pod (within <46 deg HFOV)!
         side_mirrors={
-            "L": (0.918, 0.966, 0.092, 0.046, 0.036, 15.0, 2.4, 0.0, [0.975, 0.966, 0.065]),
-            "R": (-0.918, 0.966, 0.092, 0.046, 0.036, -15.0, 2.4, 0.0, [-0.975, 0.966, 0.065]),
+            "L": (0.915, 0.964, 0.080, 0.056, 0.040, 17.2, 2.5, 0.0, [0.975, 0.964, 0.056]),
+            "R": (-0.915, 0.964, 0.080, 0.056, 0.040, -17.2, 2.5, 0.0, [-0.975, 0.964, 0.056]),
         },
         hide_old_interior=False,
         hide_auto_parts=[],
     ),
     "amggt": dict(
-        cw=0.772, roof_hw=0.558, dx=0.350,
+        cw=0.690, roof_hw=0.510, roof_arch_y=0.078, roof_rise_rear=0.035, dx=0.305,
         y_floor=0.155, y_door_top=0.785, y_ws_base=0.788,
-        z_ws_base=0.295, z_ws_outer=0.078,
-        y_hdr=1.140, z_hdr=-0.305, z_rear=-1.26,
-        vr_eye=[0.350, 0.952, -0.740], cockpit_fov=66, cockpit_neig=3.5,
-        sw_pivot=[0.350, 0.732, -0.275], sw_tilt=16.0, sw_fak=2.6,
-        y_dash_top=0.774, z_dash_front=-0.105, z_seat=-0.84,
-        ddu_center=(0.350, 0.800, -0.072), ddu_size=(0.168, 0.078), ddu_tilt=12.0,
+        z_ws_base=0.295, z_ws_outer=0.045,
+        y_hdr=1.124, z_hdr=-0.340, z_rear=-1.38,
+        a_pillar_mid=(0.602, 0.975, -0.220),
+        vr_eye=[0.305, 0.955, -0.975], cockpit_fov=70, cockpit_neig=4.2,
+        sw_pivot=[0.305, 0.732, -0.475], sw_tilt=16.0, sw_fak=2.6,
+        y_dash_top=0.774, z_dash_front=-0.265, z_seat=-1.07,
+        ddu_center=(0.305, 0.806, -0.270), ddu_size=(0.166, 0.076), ddu_tilt=12.0,
         dash_tile=T_CARBON, top_tile=T_ALCANTARA, console_style="amg", x_con=-0.040,
-        add_sunstrip=True, sunstrip_t=0.08,
-        mir_m_center=(0.0, 1.072, -0.245), mir_m_r=(0.088, 0.022), mir_m_yaw=-6.0,
+        add_sunstrip=True, sunstrip_t=0.09,
+        mir_m_center=(0.0, 1.058, -0.310), mir_m_r=(0.088, 0.022), mir_m_yaw=-6.0,
         mir_m_cam=[0.0, 1.16, -2.25],
-        # Tucked cleanly INSIDE the red exterior AMG GT3 wing mirror pod!
+        # Seated cleanly PROUD on rear face of red exterior AMG GT3 wing mirror pod (fixes empty red plastic!)
         side_mirrors={
-            "L": (0.918, 0.916, -0.368, 0.048, 0.036, 15.0, 2.4, 0.0, [0.975, 0.916, -0.405]),
-            "R": (-0.918, 0.916, -0.368, 0.048, 0.036, -15.0, 2.4, 0.0, [-0.975, 0.916, -0.405]),
+            "L": (0.918, 0.918, -0.384, 0.058, 0.040, 24.0, 2.5, 0.0, [0.975, 0.918, -0.415]),
+            "R": (-0.918, 0.918, -0.384, 0.058, 0.040, -24.0, 2.5, 0.0, [-0.975, 0.918, -0.415]),
         },
         hide_old_interior=False,
         hide_auto_parts=[],
     ),
     "bmwm4gt3": dict(
-        cw=0.808, roof_hw=0.562, dx=0.392,
+        cw=0.822, roof_hw=0.585, roof_arch_y=0.058, roof_rise_rear=0.030, dx=0.392,
         y_floor=0.175, y_door_top=0.874, y_ws_base=0.878,
-        z_ws_base=1.100, z_ws_outer=1.015,
-        y_hdr=1.274, z_hdr=0.305, z_rear=-0.86,
-        vr_eye=[0.392, 0.930, -0.175], cockpit_fov=66, cockpit_neig=5.0,
+        z_ws_base=1.100, z_ws_outer=0.920,
+        y_hdr=1.275, z_hdr=0.285, z_rear=-0.86,
+        a_pillar_mid=(0.715, 1.060, 0.585),
+        vr_eye=[0.392, 1.045, -0.175], cockpit_fov=68, cockpit_neig=7.0,
         sw_pivot=[0.3917, 0.7212, 0.3618], sw_tilt=4.0, sw_fak=2.6,
         tier_a_native_wheel=True, keep_native_column=True,
         y_dash_top=0.862, z_dash_front=0.515, z_seat=-0.26,
-        ddu_center=(0.392, 0.832, 0.542), ddu_size=(0.170, 0.076), ddu_tilt=10.0,
+        ddu_center=(0.392, 0.858, 0.508), ddu_size=(0.172, 0.078), ddu_tilt=11.0,
         dash_tile=T_CARBON, top_tile=T_ALCANTARA, console_style="bmw", x_con=-0.035,
         add_sunstrip=True, sunstrip_t=0.08,
-        mir_m_center=(0.0, 1.168, 0.405), mir_m_r=(0.088, 0.023), mir_m_yaw=-6.0,
+        mir_m_center=(0.0, 1.195, 0.375), mir_m_r=(0.088, 0.023), mir_m_yaw=-6.0,
         mir_m_cam=[0.0, 1.24, -2.25],
         side_mirrors="preserve",
         hide_old_interior=True,
@@ -1219,33 +1401,35 @@ GT3_CONFIGS = {
         ],
     ),
     "audirs5": dict(
-        cw=0.752, roof_hw=0.585, dx=0.253,
+        cw=0.812, roof_hw=0.612, roof_arch_y=0.052, roof_rise_rear=0.055, dx=0.253,
         y_floor=0.140, y_door_top=0.822, y_ws_base=0.824,
-        z_ws_base=0.925, z_ws_outer=0.775,
-        y_hdr=1.080, z_hdr=0.495, z_rear=-1.08,
+        z_ws_base=0.925, z_ws_outer=0.720,
+        y_hdr=1.135, z_hdr=0.315, z_rear=-1.08,
+        a_pillar_mid=(0.742, 0.965, 0.560),
         vr_eye=[0.253, 0.928, -0.495], cockpit_fov=66, cockpit_neig=3.2,
         sw_pivot=[0.2527, 0.7205, -0.0667], sw_tilt=9.4, sw_fak=2.5,
         y_dash_top=0.806, z_dash_front=0.145, z_seat=-0.59,
-        ddu_center=(0.253, 0.794, 0.178), ddu_size=(0.165, 0.078), ddu_tilt=10.5,
+        ddu_center=(0.253, 0.796, 0.140), ddu_size=(0.165, 0.078), ddu_tilt=10.5,
         dash_tile=T_CARBON, top_tile=T_ALCANTARA, console_style="audi", x_con=-0.068,
         add_sunstrip=False, sunstrip_t=0.0,
-        mir_m_center=(-0.030, 1.032, 0.430), mir_m_r=(0.086, 0.021), mir_m_yaw=-6.0,
+        mir_m_center=(-0.030, 1.038, 0.365), mir_m_r=(0.086, 0.021), mir_m_yaw=-6.0,
         mir_m_cam=[0.0, 1.15, -2.30],
         side_mirrors="preserve",
         hide_old_interior=True,
         hide_auto_parts=["MIRROR", "INT_Steer_Carbon", "INT_Carbon", "INT_Cage", "INT_Dash"],
     ),
     "mustanggt3": dict(
-        cw=0.828, roof_hw=0.610, dx=0.321,
+        cw=0.810, roof_hw=0.655, roof_arch_y=0.055, roof_rise_rear=0.055, dx=0.321,
         y_floor=0.160, y_door_top=0.838, y_ws_base=0.844,
-        z_ws_base=0.960, z_ws_outer=0.835,
-        y_hdr=1.148, z_hdr=0.440, z_rear=-0.94,
+        z_ws_base=0.960, z_ws_outer=0.775,
+        y_hdr=1.168, z_hdr=0.375, z_rear=-0.94,
+        a_pillar_mid=(0.735, 0.995, 0.545),
         vr_eye=[0.321, 0.985, -0.385], cockpit_fov=66, cockpit_neig=4.0,
         sw_pivot=[0.3205, 0.7851, 0.0521], sw_tilt=10.9, sw_fak=2.6,
         y_dash_top=0.832, z_dash_front=0.228, z_seat=-0.48,
-        ddu_center=(0.321, 0.858, 0.262), ddu_size=(0.168, 0.078), ddu_tilt=11.0,
+        ddu_center=(0.321, 0.858, 0.224), ddu_size=(0.168, 0.078), ddu_tilt=11.0,
         dash_tile=T_CARBON, top_tile=T_ALCANTARA, console_style="mustang", x_con=-0.055,
-        add_sunstrip=True, sunstrip_t=0.06,
+        add_sunstrip=False, sunstrip_t=0.0,
         mir_m_center=(0.0, 1.095, 0.415), mir_m_r=(0.088, 0.022), mir_m_yaw=-6.0,
         mir_m_cam=[0.0, 1.18, -2.25],
         side_mirrors="preserve",
@@ -1366,18 +1550,30 @@ def build_gt3_car(cid, cfg):
     I_final = np.concatenate(all_I).astype(np.uint16)
     assert np.all(np.isfinite(E_final)), f"{cid}: non-finite vertices"
 
+    avail = {t["name"] for t in aj.get("teile", [])}
+    ca = list(aj.get("cockpitAusblenden") or [])
+    for nm in cfg.get("hide_auto_parts", []):
+        if nm in avail and nm not in ca:
+            ca.append(nm)
+
     cj_out = {
         "version": 3,
         "style": "vr_waveA_gt3",
         "atlas": CK_ATLAS,
         "atlas_n": CK_ATLAS_N,
         "vr_eye": [round(float(x), 4) for x in cfg["vr_eye"]],
+        "cockpitFov": int(cfg.get("cockpit_fov", 66)),
+        "cockpitNeig": round(float(cfg.get("cockpit_neig", 3.5)), 2),
         "hide_old_interior": bool(cfg.get("hide_old_interior", False)),
         "ecken": int(len(E_final)),
         "indizes": int(len(I_final)),
         "teile": teile_out,
         "spiegel": sp_meta,
     }
+    if ca:
+        cj_out["cockpitAusblenden"] = ca
+    if cfg.get("vr_cut") is not None:
+        cj_out["vr_cut"] = list(cfg["vr_cut"])
     if not cfg.get("tier_a_native_wheel", False):
         cj_out["lenkrad"] = {
             "pivot": [round(float(x), 4) for x in cfg["sw_pivot"]],
@@ -1394,21 +1590,8 @@ def build_gt3_car(cid, cfg):
 
     with open(cb, "wb") as f:
         f.write(b_out)
-    with open(cp, "w", encoding="utf-8") as f:
+    with open(cp, "w", encoding="utf-8", newline="\n") as f:
         json.dump(meta_out, f, ensure_ascii=False, indent=1)
-
-    aj["vr_eye"] = [round(float(x), 4) for x in cfg["vr_eye"]]
-    aj["cockpitFov"] = int(cfg.get("cockpit_fov", 66))
-    aj["cockpitNeig"] = round(float(cfg.get("cockpit_neig", 3.5)), 2)
-    avail = {t["name"] for t in aj.get("teile", [])}
-    ca = list(aj.get("cockpitAusblenden") or [])
-    for nm in cfg.get("hide_auto_parts", []):
-        if nm in avail and nm not in ca:
-            ca.append(nm)
-    if ca:
-        aj["cockpitAusblenden"] = ca
-    with open(ap, "w", encoding="utf-8") as f:
-        json.dump(aj, f, ensure_ascii=False, indent=1)
 
     return cabin_tris, wheel_tris, len(b_out) / 1024.0
 
@@ -1535,10 +1718,16 @@ def build_formel26():
         y = 0.666 - 0.008 * (u * u)
         coam_pts.append((x, y, z))
     pb_tub.add_curved_tube(coam_pts, 0.015, T_CARBON, segs=32, cap_ends=True)
-    # Recessed cockpit ventilation NACA lip & carbon sensor bar right under front coaming
-    pb_trim.add_box((0.0, 0.642, 0.468), (0.22, 0.014, 0.032), T_TRIM, bevel=0.003, segs=2)
-    for lx in (-0.08, -0.04, 0.0, 0.04, 0.08):
-        pb_trim.add_ring_bezel((lx, 0.642, 0.451), 0.009, 0.005, 0.008, T_ALU, segs=24)
+    # Clean beveled carbon coaming lip & slim dark anti-glare cowl brow (removed 5 primitive silver rings!)
+    lip_pts = []
+    for k in range(19):
+        u = -1.0 + 2.0 * (k / 18.0)
+        x = u * 0.168
+        z = 0.464 - 0.036 * (u * u)
+        y = 0.652 - 0.006 * (u * u)
+        lip_pts.append((x, y, z))
+    pb_tub.add_curved_tube(lip_pts, 0.0095, T_CARBON, segs=24, cap_ends=True)
+    pb_trim.add_box((0.0, 0.642, 0.466), (0.24, 0.012, 0.028), T_TRIM, bevel=0.003, segs=2)
     for sg in (-1.0, 1.0):
         for tz in (0.02, 0.18, 0.34, 0.44):
             w_f = 0.202 - 0.036 * ((tz + 0.18) / 0.62)
@@ -1619,17 +1808,17 @@ def build_formel26():
     pb_trim.add_tube((0.0, 0.285, 0.04), (0.0, 0.304, 0.04), 0.032, T_ALU, segs=24)
     pb_trim.add_tube((0.0, 0.302, 0.04), (0.0, 0.310, 0.04), 0.020, T_TRIM, segs=24)
 
-    # 7. 24-SEGMENT SUPERELLIPSE F1 SIDE MIRRORS SEATED DEAD-CENTER INSIDE REAL F1_LACK PODS!
+    # 7. 24-SEGMENT SUPERELLIPSE F1 SIDE MIRRORS SEATED TIGHTLY INSIDE REAL F1_LACK BLUE PODS!
     f1_mir_parts = []
     sp_meta = {}
     for sk, sg in (("L", 1.0), ("R", -1.0)):
-        mx, my, mz = sg * 0.560, 0.714, 0.410
-        rx, ry = 0.072, 0.030
-        yaw_d = sg * 14.0
-        pb_tub.add_superellipse_bezel_collar((mx, my, mz), rx, ry, yaw_d, 0.0, p_exp=2.6, rim_w=0.0055, depth=0.012, tile=T_TRIM, segs=24)
-        mE, mI = build_superellipse_mirror(mx, my, mz, rx, ry, yaw_d, sk, p_exp=2.6, segs=24)
+        mx, my, mz = sg * 0.575, 0.722, 0.413
+        rx, ry = 0.068, 0.026
+        yaw_d = sg * 21.8
+        pb_tub.add_superellipse_bezel_collar((mx, my, mz), rx, ry, yaw_d, 0.0, p_exp=2.8, rim_w=0.0042, depth=0.010, tile=T_TRIM, segs=24)
+        mE, mI = build_superellipse_mirror(mx, my, mz, rx, ry, yaw_d, sk, p_exp=2.8, segs=24)
         f1_mir_parts.append((f"INT_Spiegel_{sk}", f"spiegel_{sk.lower()}", "fest", mE, mI, 0.04))
-        sp_meta[sk] = {"pos": [round(sg * 0.610, 3), round(my, 3), round(mz - 0.02, 3)], "yaw": round(yaw_d, 1)}
+        sp_meta[sk] = {"pos": [round(sg * 0.620, 3), round(my, 3), round(mz - 0.02, 3)], "yaw": round(yaw_d, 1)}
 
     teile_out, all_E, all_I = [], [], []
     cabin_tris = 0
@@ -1676,6 +1865,8 @@ def build_formel26():
         "atlas": CK_ATLAS,
         "atlas_n": CK_ATLAS_N,
         "vr_eye": [round(float(x), 4) for x in vr_eye],
+        "cockpitFov": 70,
+        "cockpitNeig": 3.2,
         "vr_cut": [0, 0, 0, 0],
         "hide_old_interior": False,
         "ecken": int(len(E_final)),
@@ -1698,14 +1889,8 @@ def build_formel26():
 
     with open(cb, "wb") as f:
         f.write(b_out)
-    with open(cp, "w", encoding="utf-8") as f:
+    with open(cp, "w", encoding="utf-8", newline="\n") as f:
         json.dump(meta_out, f, ensure_ascii=False, indent=1)
-
-    aj["vr_eye"] = [round(float(x), 4) for x in vr_eye]
-    aj["cockpitFov"] = 70
-    aj["cockpitNeig"] = 3.2
-    with open(ap, "w", encoding="utf-8") as f:
-        json.dump(aj, f, ensure_ascii=False, indent=1)
 
     return cabin_tris, wheel_tris, len(b_out) / 1024.0
 

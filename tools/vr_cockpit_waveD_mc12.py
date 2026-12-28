@@ -82,9 +82,9 @@ UV_YELLOW_ACCENT = (0.465, 0.08, 0.535, 0.92) # vivid motorsport yellow strip
 UV_RED_SOLID = (0.06, 0.06, 0.94, 0.24)       # solid FIA fire-red band from T_EXTING
 UV_EXTING_LABEL = (0.02, 0.06, 0.98, 0.94)    # red bottle with white FIRE EXT. label
 
-# Calibrated MC12 GT1 LHD driver eye point & preserved v2.0.31 steering wheel pivot
+# Calibrated MC12 GT1 LHD driver eye point & preserved v2.0.31 steering wheel pivot (-1.5 cm Y to clear ShiftLED!)
 VR_EYE = [0.346, 0.832, 0.105]
-SW_PIVOT = [0.346, 0.665, 0.610]
+SW_PIVOT = [0.346, 0.650, 0.610]
 SW_TILT_DEG = 16.0
 SW_FAKTOR = 2.6
 
@@ -721,15 +721,15 @@ def build_mc12_cockpit():
             (fx_low, y_floor - 0.015, fz_low - 0.012),
             (fx_low, y_floor - 0.015, fz_low + 0.030),
         ])
-    pb_mono.add_lofted_shell(fw_profiles, T_CARBON, close_u=True, cap_ends=True, u_scale=2.8, v_scale=2.8)
+    pb_mono.add_lofted_shell(fw_profiles, T_CARBON, close_u=True, cap_ends=True, u_scale=6.5, v_scale=6.5)
 
     # Under-dash dark forward cowl sealing plate bridging footwell to lower dash (ZERO gap looking down!)
     pb_mono.add_box((0.0, 0.37, 0.96), (1.16, 0.48, 0.04), T_TRIM, rot_euler=(math.radians(-16.0), 0.0, 0.0), u_scale=2.4, v_scale=2.4)
 
-    # Iconic Maserati MC12 structural wide carbon center spine tunnel
-    pb_mono.add_box((0.0, y_floor + 0.115, 0.14), (0.235, 0.225, 1.38), T_CARBON, bevel=0.024, segs=3, u_scale=2.8, v_scale=2.8)
+    # Iconic Maserati MC12 structural wide carbon center spine tunnel (fine 6.5 carbon weave!)
+    pb_mono.add_box((0.0, y_floor + 0.115, 0.14), (0.235, 0.225, 1.38), T_CARBON, bevel=0.024, segs=3, u_scale=6.5, v_scale=6.5)
     # Raised carbon tunnel top rail + brushed alu side trim strips
-    pb_mono.add_box((0.0, y_floor + 0.232, 0.12), (0.185, 0.018, 1.18), T_CARBON, bevel=0.006, segs=2, u_scale=3.2, v_scale=3.2)
+    pb_mono.add_box((0.0, y_floor + 0.232, 0.12), (0.185, 0.018, 1.18), T_CARBON, bevel=0.006, segs=2, u_scale=6.5, v_scale=6.5)
     for sg in (-1.0, 1.0):
         pb_hw.add_box((sg * 0.102, y_floor + 0.228, 0.12), (0.006, 0.010, 1.12), T_ALU, bevel=0.0015, segs=1)
 
@@ -737,18 +737,18 @@ def build_mc12_cockpit():
     # Door zone spans Z in [-0.52, +0.56], beltline Y = 0.745 at |X| = 0.690..0.715
     for sg in (-1.0, 1.0):
         # Wide structural lower carbon sill tub (seals floor to exterior lower rocker X~0.83)
-        pb_mono.add_box((sg * 0.725, y_floor + 0.145, 0.02), (0.155, 0.29, 1.18), T_CARBON, bevel=0.020, segs=2, u_scale=2.6, v_scale=2.6)
+        pb_mono.add_box((sg * 0.725, y_floor + 0.145, 0.02), (0.155, 0.29, 1.18), T_CARBON, bevel=0.020, segs=2, u_scale=6.5, v_scale=6.5)
         # Sloped upper sill shoulder pad transitioning inward toward door beltline
-        pb_mono.add_box((sg * 0.748, 0.515, 0.02), (0.095, 0.44, 1.16), T_CARBON, rot_euler=(0.0, 0.0, sg * math.radians(10.0)), bevel=0.014, segs=2, u_scale=2.6, v_scale=2.6)
+        pb_mono.add_box((sg * 0.748, 0.515, 0.02), (0.095, 0.44, 1.16), T_CARBON, rot_euler=(0.0, 0.0, sg * math.radians(10.0)), bevel=0.014, segs=2, u_scale=6.5, v_scale=6.5)
         # Sculpted upper door beltline sill & rubber window weatherstrip cap (seals flush up to side glass Y=0.751!)
         pb_mono.add_box((sg * 0.706, 0.742, 0.00), (0.088, 0.044, 1.14), T_TRIM, bevel=0.012, segs=2, u_scale=2.4, v_scale=2.4)
         # Outer door-card closeout wing behind beltline sealing completely to exterior body skin (ZERO sky/ground gaps!)
         pb_mono.add_box((sg * 0.775, 0.620, 0.02), (0.060, 0.28, 1.14), T_TRIM, bevel=0.006, segs=1)
         # Forward footwell / A-pillar corner cowl gusset sealing dash ends to sill & firewall!
-        pb_mono.add_box((sg * 0.675, 0.445, 0.62), (0.135, 0.62, 0.34), T_CARBON, rot_euler=(0.0, sg * math.radians(-14.0), 0.0), bevel=0.012, segs=2, u_scale=2.6, v_scale=2.6)
+        pb_mono.add_box((sg * 0.675, 0.445, 0.62), (0.135, 0.62, 0.34), T_CARBON, rot_euler=(0.0, sg * math.radians(-14.0), 0.0), bevel=0.012, segs=2, u_scale=6.5, v_scale=6.5)
 
         # Sculpted motorsport door card detail: carbon rib bolster, recessed pocket frame, leather elbow pad
-        pb_mono.add_box((sg * 0.684, 0.545, 0.08), (0.036, 0.052, 0.66), T_CARBON, bevel=0.012, segs=2, u_scale=3.0, v_scale=3.0)
+        pb_mono.add_box((sg * 0.684, 0.545, 0.08), (0.036, 0.052, 0.66), T_CARBON, bevel=0.012, segs=2, u_scale=6.5, v_scale=6.5)
         pb_mono.add_box((sg * 0.668, 0.548, 0.06), (0.032, 0.038, 0.38), T_LEATHER, bevel=0.011, segs=2, u_scale=3.2, v_scale=3.2)
         pb_mono.add_box((sg * 0.690, 0.395, 0.14), (0.028, 0.022, 0.58), T_TRIM, bevel=0.005, segs=1)
         # Machined billet door-release latch bezel + lever + red FIA fabric door pull loop!
@@ -761,13 +761,13 @@ def build_mc12_cockpit():
             pb_hw.add_tube((sg * 0.692, 0.710, bz), (sg * 0.664, 0.710, bz), 0.0042, T_ALU, segs=24)
 
     # Rear Carbon Engine Bulkhead (Z = -0.52) with sculpted stiffening ribs & rear window surround
-    pb_mono.add_box((0.0, 0.58, z_rear), (1.46, 0.88, 0.048), T_CARBON, bevel=0.010, segs=2, u_scale=2.4, v_scale=2.4)
+    pb_mono.add_box((0.0, 0.58, z_rear), (1.46, 0.88, 0.048), T_CARBON, bevel=0.010, segs=2, u_scale=6.5, v_scale=6.5)
     # Recessed dark V12 engine-bay inspection window frame in upper center bulkhead
     pb_mono.add_box((0.0, 0.80, z_rear + 0.028), (0.58, 0.24, 0.020), T_TRIM, bevel=0.006, segs=2)
     pb_mono.add_box((0.0, 0.80, z_rear + 0.034), (0.52, 0.18, 0.010), T_FLOOR, bevel=0.002, segs=1)
     # Vertical structural carbon bulkhead ribs & aluminum rivets
     for rx in (-0.54, -0.34, 0.34, 0.54):
-        pb_mono.add_box((rx, 0.56, z_rear + 0.030), (0.036, 0.76, 0.028), T_CARBON, bevel=0.006, segs=2)
+        pb_mono.add_box((rx, 0.56, z_rear + 0.030), (0.036, 0.76, 0.028), T_CARBON, bevel=0.006, segs=2, u_scale=6.5, v_scale=6.5)
     # Rear quarter interior side closeouts bridging bulkhead to B-pillars (seals behind side windows!)
     for sg in (-1.0, 1.0):
         pb_mono.add_box((sg * 0.62, 0.76, -0.45), (0.14, 0.52, 0.22), T_ALCANTARA, rot_euler=(0.0, 0.0, sg * math.radians(22.0)), bevel=0.010, segs=2)
@@ -843,14 +843,13 @@ def build_mc12_cockpit():
     pb_ctrim.add_box((sh_c[0], sh_c[1], sh_c[2] + 0.007), (0.128, 0.014, 0.012), T_TRIM, rot_euler=ddu_rot, bevel=0.0025, segs=1)
     pb_shift.add_panel_quad((sh_c[0], sh_c[1], sh_c[2] - 0.001), 0.118, 0.0095, T_GT3_DASH, sub=UV_SHIFT_ROW, rot_euler=ddu_rot)
 
-    # Sculpted Interior Curved Alcantara Roof Headliner + Slim Front Windshield Header!
-    # Measured roof inner surface: Z in [-0.52, +0.26], |X| = 0.485..0.52, Y = 1.01..1.055.
-    # Slim header extends ONLY to Z=0.315, Y=0.985 -> pitch from VR_EYE = +36 deg (cleanly at top ~3% of frame!)
+    # Sculpted Interior Curved Alcantara Roof Headliner + Extended Windshield Header past Z=0.43!
+    # Anchors the center rearview mirror puck solidly into the curved Alcantara header (ZERO floating puck!)
     n_rf = 16
     roof_profiles = []
-    z_rf_vals = [-0.52, -0.34, -0.14, 0.06, 0.22, 0.305]
-    y_rf_ctr = [1.028, 1.045, 1.052, 1.048, 1.028, 0.992]
-    hw_rf_vals = [0.510, 0.505, 0.495, 0.495, 0.515, 0.535]
+    z_rf_vals = [-0.52, -0.34, -0.14, 0.06, 0.22, 0.315, 0.390, 0.448]
+    y_rf_ctr = [1.028, 1.045, 1.052, 1.048, 1.032, 1.004, 0.980, 0.962]
+    hw_rf_vals = [0.510, 0.505, 0.495, 0.495, 0.514, 0.535, 0.556, 0.576]
     for zr, yc, hwr in zip(z_rf_vals, y_rf_ctr, hw_rf_vals):
         ring = []
         # Domed underside + outer backing cap so headliner is a closed 1.8 cm thick sculpted shell
@@ -914,7 +913,7 @@ def build_mc12_cockpit():
             (fx, 0.495, fz + 0.145),
             (fx, fy - 0.024, fz + 0.165),
         ])
-    pb_ctrim.add_lofted_shell(lo_profiles, T_CARBON, close_u=True, cap_ends=True, u_scale=2.8, v_scale=2.8)
+    pb_ctrim.add_lofted_shell(lo_profiles, T_CARBON, close_u=True, cap_ends=True, u_scale=6.5, v_scale=6.5)
 
     # Padded lower driver/passenger knee bolster under-dash beam
     pb_dash.add_box((0.0, 0.498, 0.785), (1.18, 0.068, 0.115), T_TRIM, rot_euler=(math.radians(-16.0), 0.0, 0.0), bevel=0.018, segs=2)
@@ -1108,46 +1107,44 @@ def build_mc12_cockpit():
 
     # --------------------------------------------------------------------------
     # 5. FIA TUBULAR CHROMOLY ROLL CAGE (>=24-seg smooth tubes + FIA foam pads!)
-    #    Strictly tucked tightly inside A-pillars, cant rails & roof header!
+    #    Moved outward to hug the white exterior A-pillar cleanly (opening left sightline & mirror!)
     # --------------------------------------------------------------------------
-    rc_r = 0.0195
+    rc_r = 0.0185
     for sg in (-1.0, 1.0):
-        # Continuous FIA side-arch: rear floor -> main hoop top -> cant rail -> A-pillar bend -> dash footplate
+        # Continuous FIA side-arch: rear floor -> main hoop top -> cant rail -> A-pillar hugged flush -> dash footplate
         arch_pts = [
-            (sg * 0.625, y_floor + 0.030, -0.455),
-            (sg * 0.610, 0.560, -0.450),
-            (sg * 0.485, 0.945, -0.440),
-            (sg * 0.468, 0.975, -0.140),
-            (sg * 0.470, 0.968, 0.120),
-            (sg * 0.485, 0.942, 0.248),
-            (sg * 0.558, 0.855, 0.365),
-            (sg * 0.618, 0.752, 0.472),
-            (sg * 0.635, 0.620, 0.525),
-            (sg * 0.635, y_floor + 0.035, 0.545),
+            (sg * 0.630, y_floor + 0.030, -0.455),
+            (sg * 0.618, 0.560, -0.450),
+            (sg * 0.495, 0.952, -0.440),
+            (sg * 0.482, 0.980, -0.140),
+            (sg * 0.480, 0.974, 0.120),
+            (sg * 0.492, 0.952, 0.262),
+            (sg * 0.568, 0.855, 0.390),
+            (sg * 0.635, 0.745, 0.506),
+            (sg * 0.654, 0.620, 0.538),
+            (sg * 0.652, y_floor + 0.035, 0.545),
         ]
         pb_cage.add_curved_tube(arch_pts, rc_r, T_CAGE, segs=24)
-        # Black FIA high-density energy-absorbing roll-cage foam padding sleeve on cant rail & upper A-pillar!
-        pad_pts = arch_pts[2:7]
-        pb_dash.add_curved_tube(pad_pts, rc_r + 0.0065, T_TRIM, segs=24, cap_ends=True)
+        # Black FIA high-density energy-absorbing roll-cage foam padding sleeve on cant rail ONLY (keeps A-pillar razor-slim & zero body z-fight!)
+        pad_pts = arch_pts[2:6]
+        pb_dash.add_curved_tube(pad_pts, rc_r + 0.0040, T_TRIM, segs=24, cap_ends=True)
         # Welded steel floor mounting plates + 4 hex bolts at front & rear cage feet
-        pb_cage.add_box((sg * 0.635, y_floor + 0.018, 0.545), (0.075, 0.016, 0.085), T_CAGE, bevel=0.002, segs=1)
-        pb_cage.add_box((sg * 0.625, y_floor + 0.018, -0.455), (0.075, 0.016, 0.085), T_CAGE, bevel=0.002, segs=1)
+        pb_cage.add_box((sg * 0.658, y_floor + 0.018, 0.545), (0.075, 0.016, 0.085), T_CAGE, bevel=0.002, segs=1)
+        pb_cage.add_box((sg * 0.630, y_floor + 0.018, -0.455), (0.075, 0.016, 0.085), T_CAGE, bevel=0.002, segs=1)
         # Twin FIA door-intrusion side-impact bars (low X-brace tucked strictly along carbon sills, below beltline!)
-        pb_cage.add_tube((sg * 0.632, 0.245, -0.445), (sg * 0.638, 0.475, 0.520), 0.0165, T_CAGE, segs=24)
-        pb_cage.add_tube((sg * 0.632, 0.495, -0.445), (sg * 0.638, 0.255, 0.520), 0.0165, T_CAGE, segs=24)
+        pb_cage.add_tube((sg * 0.638, 0.245, -0.445), (sg * 0.652, 0.475, 0.520), 0.0160, T_CAGE, segs=24)
+        pb_cage.add_tube((sg * 0.638, 0.495, -0.445), (sg * 0.652, 0.255, 0.520), 0.0160, T_CAGE, segs=24)
         # Welded center junction gusset collar on door X-bars
-        pb_cage.add_sphere((sg * 0.635, 0.368, 0.038), 0.022, T_CAGE, segs=24, rings=10)
-        # Welded perforated-look corner gusset plate at A-pillar upper knee
-        pb_cage.add_box((sg * 0.492, 0.930, 0.220), (0.008, 0.042, 0.068), T_CAGE, rot_euler=(0.35, 0.0, 0.0), bevel=0.002, segs=1)
+        pb_cage.add_sphere((sg * 0.645, 0.368, 0.038), 0.022, T_CAGE, segs=24, rings=10)
 
     # Main rear hoop top crossbar, harness bar & full FIA rear X-diagonal brace
-    pb_cage.add_tube((-0.485, 0.945, -0.440), (+0.485, 0.945, -0.440), rc_r, T_CAGE, segs=24)
-    pb_cage.add_tube((-0.600, 0.615, -0.445), (+0.600, 0.615, -0.445), 0.0175, T_CAGE, segs=24)
-    pb_cage.add_tube((-0.470, 0.935, -0.440), (+0.610, 0.210, -0.452), 0.0165, T_CAGE, segs=24)
-    pb_cage.add_tube((+0.470, 0.935, -0.440), (-0.610, 0.210, -0.452), 0.0165, T_CAGE, segs=24)
+    pb_cage.add_tube((-0.495, 0.952, -0.440), (+0.495, 0.952, -0.440), rc_r, T_CAGE, segs=24)
+    pb_cage.add_tube((-0.605, 0.615, -0.445), (+0.605, 0.615, -0.445), 0.0175, T_CAGE, segs=24)
+    pb_cage.add_tube((-0.480, 0.942, -0.440), (+0.615, 0.210, -0.452), 0.0165, T_CAGE, segs=24)
+    pb_cage.add_tube((+0.480, 0.942, -0.440), (-0.615, 0.210, -0.452), 0.0165, T_CAGE, segs=24)
     pb_cage.add_sphere((0.0, 0.572, -0.446), 0.024, T_CAGE, segs=24, rings=10)
-    # Tucked padded front roof header crossbar (Y = 0.985, Z = 0.255 -> pitch = +45 deg, 100% ABOVE viewport!)
-    pb_dash.add_tube((-0.480, 0.985, 0.255), (+0.480, 0.985, 0.255), 0.021, T_TRIM, segs=24)
+    # Tucked padded front roof header crossbar (Y = 0.985, Z = 0.265 -> cleanly inside extended roof headliner!)
+    pb_dash.add_tube((-0.502, 0.985, 0.265), (+0.502, 0.985, 0.265), 0.020, T_TRIM, segs=24)
 
     # --------------------------------------------------------------------------
     # 6. SCULPTED FIA CARBON BUCKET SEAT + 6-POINT RED RACING HARNESS
@@ -1214,21 +1211,20 @@ def build_mc12_cockpit():
     mir_l_E, mir_l_I = _build_superellipse_mirror_disc(0.822, 0.806, 0.344, 0.056, 0.031, 14.0, "L", p_exp=2.4, segs=24)
     mir_r_E, mir_r_I = _build_superellipse_mirror_disc(-0.822, 0.806, 0.344, 0.056, 0.031, -14.0, "R", p_exp=2.4, segs=24)
 
-    # Center interior rearview mirror M: mounted cleanly on windshield below top header!
-    # At (X=+0.055, Y=0.928, Z=0.445): 3.8 cm inside glass (Y=0.966), pitch=+15.8 deg, az=-40.5 deg!
-    mx_c, my_c, mz_c = 0.055, 0.928, 0.445
+    # Center interior rearview mirror M: anchored solidly UP into the extended curved Alcantara roof header!
+    mx_c, my_c, mz_c = 0.055, 0.922, 0.440
     m_yaw = -8.0
     m_w, m_h, m_d = 0.168, 0.044, 0.022
     pb_mir_m_h.add_sculpted_mirror_housing((mx_c, my_c, mz_c), m_w, m_h, m_d, m_yaw, T_TRIM, T_TRIM, segs=28)
-    # Ball-joint swivel + sculpted stalk bonding cleanly up into windshield header button!
+    # Ball-joint swivel + sculpted stalk bonding cleanly up into extended Alcantara roof header!
     pb_mir_m_h.add_sphere((mx_c, my_c + 0.008, mz_c + 0.014), 0.009, T_TRIM, segs=24, rings=10)
     pb_mir_m_h.add_curved_tube([
         (mx_c, my_c + 0.010, mz_c + 0.014),
-        (mx_c, my_c + 0.034, mz_c + 0.010),
-        (mx_c, my_c + 0.052, mz_c - 0.028),
+        (mx_c, my_c + 0.032, mz_c + 0.006),
+        (mx_c, 0.974, 0.415),
     ], 0.0062, T_TRIM, segs=24)
-    # Windshield adhesive mount puck
-    pb_mir_m_h.add_tube((mx_c, my_c + 0.048, mz_c - 0.025), (mx_c, my_c + 0.058, mz_c - 0.035), 0.018, T_TRIM, segs=24)
+    # Header mount flange seated solidly INTO extended curved Alcantara roof header (Z=0.415, Y=0.974)!
+    pb_mir_m_h.add_box((mx_c, 0.974, 0.415), (0.040, 0.016, 0.042), T_TRIM, bevel=0.004, segs=1)
 
     # 24-segment shaped capsule mirror disc inset 3 mm inside beveled housing lip
     m_off_z = -m_d * 0.5 + 0.003
@@ -1261,10 +1257,17 @@ def build_mc12_cockpit():
 # ==============================================================================
 
 def _extract_v31_wheel_parts():
-    """Reads preserved INT_Wheel_V31_* steering wheel meshes from existing cockpit.bin."""
+    """Reads preserved INT_Wheel_V31_* steering wheel meshes from existing cockpit.bin
+    and aligns them idempotently onto SW_PIVOT!"""
     cp = os.path.join(CAR_DIR, "cockpit.json")
     cb = os.path.join(CAR_DIR, "cockpit.bin")
     cj, cE, cI = bin_kompakt.lesen(cp, cb)
+    lr = dict(cj.get("lenkrad") or {"pivot": list(SW_PIVOT), "tilt_deg": SW_TILT_DEG, "faktor": SW_FAKTOR})
+    old_piv = [float(x) for x in lr.get("pivot", SW_PIVOT)]
+    delta = [float(SW_PIVOT[k]) - old_piv[k] for k in range(3)]
+    lr["pivot"] = [round(float(x), 4) for x in SW_PIVOT]
+    lr["tilt_deg"] = round(float(SW_TILT_DEG), 2)
+    lr["faktor"] = float(SW_FAKTOR)
     wheel_parts = []
     for t in cj.get("teile", []):
         if t.get("gruppe") == "lenkrad" and str(t.get("name", "")).startswith("INT_Wheel_V31_"):
@@ -1274,6 +1277,10 @@ def _extract_v31_wheel_parts():
             loc_I = cI[i0:i0 + ni].copy()
             uniq, inv = np.unique(loc_I, return_inverse=True)
             sub_E = cE[e0 + uniq.astype(np.int64)].copy()
+            if any(abs(d) > 1e-6 for d in delta):
+                sub_E[:, 0] += delta[0]
+                sub_E[:, 1] += delta[1]
+                sub_E[:, 2] += delta[2]
             sub_I = inv.astype(np.uint16)
             wheel_parts.append((
                 t["name"],
@@ -1285,7 +1292,6 @@ def _extract_v31_wheel_parts():
                 sub_I,
             ))
     assert len(wheel_parts) >= 2, f"Expected INT_Wheel_V31_Matte & INT_Wheel_V31_Trim in {cp}, found {[w[0] for w in wheel_parts]}"
-    lr = cj.get("lenkrad") or {"pivot": SW_PIVOT, "tilt_deg": SW_TILT_DEG, "faktor": SW_FAKTOR}
     return wheel_parts, lr
 
 
@@ -1375,6 +1381,7 @@ def main():
         "atlas": ATLAS_URL,
         "atlas_n": ATLAS_N_URL,
         "vr_eye": list(VR_EYE),
+        "cockpitAusblenden": list(COCKPIT_HIDE_PARTS),
         "hide_old_interior": False,
         "lenkrad": lenkrad,
         "ecken": int(len(E_final)),
@@ -1397,8 +1404,6 @@ def main():
         f.write(bin_k16)
     with io.open(cj_path, "w", encoding="utf-8", newline="\n") as f:
         json.dump(meta_k16, f, ensure_ascii=False, indent=1)
-
-    _update_auto_metadata()
 
     print(
         f"\nDONE mc12gt1 AAA VR Cockpit: cabin_tris={cabin_tris:,} | wheel_tris={wheel_tris:,} | "

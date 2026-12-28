@@ -8,44 +8,80 @@
  "lichter": {
   "front": [
    [
-    0.72,
-    0.56,
-    2.02,
-    0.14
+    0.54,
+    0.34,
+    2.33,
+    0.11
    ],
    [
-    -0.72,
-    0.56,
-    2.02,
-    0.14
+    -0.54,
+    0.34,
+    2.33,
+    0.11
+   ],
+   [
+    0.08,
+    0.385,
+    2.35,
+    0.08
+   ],
+   [
+    -0.08,
+    0.385,
+    2.35,
+    0.08
    ]
   ],
   "rueck": [
    [
-    0.68,
-    0.64,
+    0.752,
+    0.577,
     -2.28,
-    0.12
+    0.09
    ],
    [
-    -0.68,
-    0.64,
+    -0.752,
+    0.577,
     -2.28,
-    0.12
+    0.09
+   ],
+   [
+    0.597,
+    0.573,
+    -2.28,
+    0.09
+   ],
+   [
+    -0.597,
+    0.573,
+    -2.28,
+    0.09
    ]
   ],
   "brems": [
    [
-    0.68,
-    0.64,
+    0.752,
+    0.577,
     -2.28,
-    0.15
+    0.11
    ],
    [
-    -0.68,
-    0.64,
+    -0.752,
+    0.577,
     -2.28,
-    0.15
+    0.11
+   ],
+   [
+    0.597,
+    0.573,
+    -2.28,
+    0.11
+   ],
+   [
+    -0.597,
+    0.573,
+    -2.28,
+    0.11
    ]
   ]
  },
@@ -158,7 +194,7 @@
   },
   {
    "name": "bodysidemarkers_a.001",
-   "rolle": "licht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_ext_plastic.webp",
    "ecke0": 23188,
@@ -468,7 +504,7 @@
   },
   {
    "name": "foglightrbulbs_a.001",
-   "rolle": "licht",
+   "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "tx_bulb.webp",
    "ecke0": 45452,
@@ -478,7 +514,7 @@
   },
   {
    "name": "glassbodysidemarkers_a.001",
-   "rolle": "licht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_tailglass.webp",
    "ecke0": 45736,
@@ -488,7 +524,7 @@
   },
   {
    "name": "glassltl_a.001",
-   "rolle": "licht",
+   "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "tx_tailglass.webp",
    "ecke0": 46024,
@@ -498,7 +534,7 @@
   },
   {
    "name": "HEAD.001",
-   "rolle": "licht",
+   "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "tx_ext_light1.webp",
    "ecke0": 47006,
@@ -798,7 +834,7 @@
   },
   {
    "name": "Object045.001",
-   "rolle": "licht",
+   "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "tx_ext_light2.webp",
    "ecke0": 66876,
@@ -1418,7 +1454,7 @@
   },
   {
    "name": "Object209.001",
-   "rolle": "licht",
+   "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "tx_tailglass.webp",
    "ecke0": 226046,
@@ -1658,7 +1694,7 @@
   },
   {
    "name": "TAIL.001",
-   "rolle": "licht",
+   "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "tx_tailglass.webp",
    "ecke0": 243012,
@@ -1668,7 +1704,7 @@
   },
   {
    "name": "taillightl_a.001",
-   "rolle": "licht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_ext_plastic.webp",
    "ecke0": 243254,
@@ -1678,7 +1714,7 @@
   },
   {
    "name": "taillightlbulbs_a.001",
-   "rolle": "licht",
+   "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "tx_bulb.webp",
    "ecke0": 244974,
@@ -1688,7 +1724,7 @@
   },
   {
    "name": "taillightr_a.001",
-   "rolle": "licht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_ext_plastic.webp",
    "ecke0": 245258,

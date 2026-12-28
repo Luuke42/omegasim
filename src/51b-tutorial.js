@@ -510,7 +510,7 @@
   const TUT_MAX_S = 240;
   const TUT_SCHWELLE = 0.5;      // Gas, Bremse, Lenkausschlag
   // Ziel des Motorklang-Schritts. Die Ansage sagt "Ford Mustang"; steht schon der Mustang v2
-  // drin, wird es der gerechnete Mustang.
+  // drin, wird es der andere Mustang.
   const TUT_MOTOR = 'mustang2v';
   const TUT_MOTOR_ERSATZ = 'mustang';
 

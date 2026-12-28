@@ -8,16 +8,28 @@
  "lichter": {
   "front": [
    [
-    0.55,
-    0.449,
-    1.937,
-    0.14
+    0.65,
+    0.6,
+    1.9,
+    0.1
    ],
    [
-    -0.55,
-    0.449,
-    1.937,
-    0.14
+    -0.65,
+    0.6,
+    1.9,
+    0.1
+   ],
+   [
+    0.72,
+    0.3,
+    2.06,
+    0.08
+   ],
+   [
+    -0.72,
+    0.3,
+    2.06,
+    0.08
    ]
   ],
   "rueck": [
@@ -158,7 +170,7 @@
   },
   {
    "name": "LOD_A_BODY_mm_lights",
-   "rolle": "licht",
+   "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "tx_vehicle_exterior_mm_lights.webp",
    "ecke0": 5906,
@@ -218,7 +230,7 @@
   },
   {
    "name": "LOD_A_BRAKES_LEFT_mm_lights",
-   "rolle": "licht",
+   "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "tx_vehicle_exterior_mm_lights.webp",
    "ecke0": 11918,
@@ -228,7 +240,7 @@
   },
   {
    "name": "LOD_A_BRAKES_mm_lights",
-   "rolle": "licht",
+   "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "tx_vehicle_exterior_mm_lights.webp",
    "ecke0": 11968,
@@ -238,7 +250,7 @@
   },
   {
    "name": "LOD_A_BRAKES_RIGHT_mm_lights",
-   "rolle": "licht",
+   "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "tx_vehicle_exterior_mm_lights.webp",
    "ecke0": 12000,
@@ -257,14 +269,24 @@
    "indizes": 2574
   },
   {
-   "name": "LOD_A_CHASSIS_mm_lights",
-   "rolle": "licht",
+   "name": "LOD_A_CHASSIS_mm_lights_front",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_vehicle_exterior_mm_lights.webp",
    "ecke0": 13001,
    "ecken": 80,
    "index0": 39237,
-   "indizes": 216
+   "indizes": 96
+  },
+  {
+   "name": "LOD_A_CHASSIS_mm_lights_rear",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_vehicle_exterior_mm_lights.webp",
+   "ecke0": 13001,
+   "ecken": 80,
+   "index0": 39333,
+   "indizes": 120
   },
   {
    "name": "LOD_A_CHASSIS_mm_misc",
@@ -308,7 +330,7 @@
   },
   {
    "name": "LOD_A_DOOR_LEFT_mm_lights",
-   "rolle": "licht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_vehicle_exterior_mm_lights.webp",
    "ecke0": 14686,
@@ -368,7 +390,7 @@
   },
   {
    "name": "LOD_A_DOOR_RIGHT_mm_lights",
-   "rolle": "licht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_vehicle_exterior_mm_lights.webp",
    "ecke0": 16229,
@@ -428,7 +450,7 @@
   },
   {
    "name": "LOD_A_FRONTBUMPER_mm_lights",
-   "rolle": "licht",
+   "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "tx_vehicle_exterior_mm_lights.webp",
    "ecke0": 19055,
@@ -648,7 +670,7 @@
   },
   {
    "name": "LOD_A_REARBUMPER_mm_lights",
-   "rolle": "licht",
+   "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "tx_vehicle_exterior_mm_lights.webp",
    "ecke0": 32327,
@@ -678,7 +700,7 @@
   },
   {
    "name": "LOD_A_TAILLIGHT_LENS_LEFT_mm_lights",
-   "rolle": "licht",
+   "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "tx_vehicle_exterior_mm_lights.webp",
    "ecke0": 32971,
@@ -688,7 +710,7 @@
   },
   {
    "name": "LOD_A_TAILLIGHT_LENS_RIGHT_mm_lights",
-   "rolle": "licht",
+   "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "tx_vehicle_exterior_mm_lights.webp",
    "ecke0": 33117,

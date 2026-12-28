@@ -69,13 +69,13 @@ CFG = dict(
     y_ws_base=0.922,
     z_ws_base=0.960,     # Windshield center base (+Z forward)
     z_ws_outer=0.812,    # Windshield outer corner base
-    y_hdr=1.292,         # Windshield top header
-    z_hdr=0.245,
+    y_hdr=1.312,         # Windshield top header (seals cleanly over BODY_Object_100 lip -> ZERO slit!)
+    z_hdr=0.258,
     z_rear=-1.045,       # Rear C-pillar / shelf bulkhead
-    vr_eye=[-0.355, 1.078, -0.245],
+    vr_eye=[-0.355, 1.103, -0.245],
     cockpit_fov=68,
     cockpit_neig=3.2,
-    sw_pivot=[-0.355, 0.796, 0.235],
+    sw_pivot=[-0.355, 0.774, 0.235],
     sw_tilt=17.5,
     sw_fak=2.6,
     y_dash_top=0.882,
@@ -451,27 +451,33 @@ def _add_r34_cabin_shell_doors_and_seats(pb_cab, pb_trim, pb_ctrl, pb_seat, pb_h
 
     # 3. Alcantara Headliner, Sleek A/B/C-Pillars, Compact Tucked Sun Visors & Dome Light Console
     z_roof_mid = 0.5 * (z_rear - 0.12 + z_hdr)
-    roof_len = z_hdr - (z_rear - 0.16)
-    pb_cab.add_box((0.0, y_hdr + 0.022, z_roof_mid), (roof_hw * 2.26, 0.036, roof_len), waveA.T_ALCANTARA, bevel=0.010, segs=1, u_scale=2.6, v_scale=2.6)
-    pb_cab.add_box((0.0, y_hdr + 0.008, z_hdr + 0.008), (roof_hw * 2.12, 0.028, 0.068), waveA.T_TRIM, bevel=0.008, segs=1)
+    roof_len = (z_hdr + 0.03) - (z_rear - 0.16)
+    pb_cab.add_box((0.0, y_hdr + 0.016, z_roof_mid + 0.015), (roof_hw * 2.40, 0.042, roof_len), waveA.T_ALCANTARA, bevel=0.010, segs=1, u_scale=2.6, v_scale=2.6)
+    # Full-width beveled windshield header bolster overlapping BODY_Object_100 top roof lip (Y=1.245..1.370, Z=0.085..0.278 -> ZERO header slit!)
+    pb_cab.add_box((0.0, y_hdr + 0.006, z_hdr - 0.015), (roof_hw * 2.30, 0.048, 0.150), waveA.T_ALCANTARA, rot_euler=(math.radians(14.0), 0.0, 0.0), bevel=0.010, segs=2)
+    pb_cab.add_box((0.0, y_hdr - 0.008, z_hdr + 0.012), (roof_hw * 2.22, 0.030, 0.072), waveA.T_TRIM, bevel=0.008, segs=1)
     # Compact folded sun visors tucked flush against the headliner (zero downward windshield obstruction!)
     for sg in (-1.0, 1.0):
-        pb_cab.add_box((sg * 0.28, y_hdr + 0.005, z_hdr - 0.055), (0.30, 0.010, 0.105), waveA.T_ALCANTARA, rot_euler=(math.radians(2.0), 0, 0), bevel=0.004, segs=1)
-    pb_trim.add_box((0.0, y_hdr + 0.002, z_hdr - 0.095), (0.115, 0.016, 0.105), waveA.T_TRIM, bevel=0.005, segs=2)
+        pb_cab.add_box((sg * 0.28, y_hdr + 0.002, z_hdr - 0.060), (0.30, 0.010, 0.105), waveA.T_ALCANTARA, rot_euler=(math.radians(2.0), 0, 0), bevel=0.004, segs=1)
+    pb_trim.add_box((0.0, y_hdr - 0.002, z_hdr - 0.098), (0.115, 0.016, 0.105), waveA.T_TRIM, bevel=0.005, segs=2)
 
     for sg in (-1.0, 1.0):
-        # Clean OEM Alcantara A-pillar garnish hugging exact inner metal edge of BODY_Object_100 (zero blue leak!)
-        p_a0 = (sg * 0.708, y_door - 0.015, 0.745)
-        p_a1 = (sg * 0.635, 1.090, 0.440)
-        p_a2 = (sg * 0.542, 1.258, 0.195)
-        p_a3 = (sg * 0.512, y_hdr + 0.004, 0.105)
-        p_b2 = (sg * (roof_hw - 0.012), y_hdr + 0.002, -0.50)
+        # Clean OEM Alcantara A-pillar garnish shifted outward/upward to overlap BODY_Object_100 cleanly (ZERO vertical sky slit!)
+        p_a0 = (sg * 0.742, y_door - 0.010, 0.740)
+        p_a1 = (sg * 0.692, 1.035, 0.535)
+        p_a2 = (sg * 0.638, 1.145, 0.375)
+        p_a3 = (sg * 0.578, 1.252, 0.235)
+        p_a4 = (sg * 0.538, y_hdr + 0.004, 0.125)
+        p_b2 = (sg * (roof_hw + 0.006), y_hdr + 0.002, -0.50)
         p_b0 = (sg * (cw - 0.004), y_door - 0.010, -0.54)
-        p_c2 = (sg * (roof_hw - 0.012), y_hdr - 0.004, z_rear + 0.06)
+        p_c2 = (sg * (roof_hw + 0.006), y_hdr - 0.004, z_rear + 0.06)
         p_c0 = (sg * (cw - 0.012), y_door + 0.02, z_rear - 0.10)
-        pb_cab.add_curved_tube([p_a0, p_a1, p_a2, p_a3, p_b2, p_c2], 0.036, waveA.T_ALCANTARA, segs=24)
+        pb_cab.add_curved_tube([p_a0, p_a1, p_a2, p_a3, p_a4, p_b2, p_c2], 0.044, waveA.T_ALCANTARA, segs=24)
+        # Smooth continuous outer-seal backing tube tucked cleanly behind A-pillar garnish (ZERO sky slit, ZERO stair-step boxes!)
+        ap_back = [(p[0] + sg * 0.022, p[1] + 0.008, p[2] + 0.020) for p in (p_a0, p_a1, p_a2, p_a3, p_a4)]
+        pb_cab.add_curved_tube(ap_back, 0.048, waveA.T_ALCANTARA, segs=24)
         # Upper windshield corner garnish plate sealing the A-pillar-to-headliner junction cleanly
-        pb_cab.add_box((sg * 0.545, y_hdr - 0.004, 0.215), (0.095, 0.036, 0.145), waveA.T_ALCANTARA, rot_euler=(0.0, sg * math.radians(18.0), 0.0), bevel=0.008, segs=1)
+        pb_cab.add_box((sg * 0.562, y_hdr - 0.002, 0.215), (0.095, 0.040, 0.155), waveA.T_ALCANTARA, rot_euler=(0.0, sg * math.radians(18.0), 0.0), bevel=0.008, segs=1)
         pb_cab.add_tube(p_b0, p_b2, 0.034, waveA.T_TRIM, segs=24)
         pb_cab.add_tube(p_c0, p_c2, 0.042, waveA.T_ALCANTARA, segs=24)
 
@@ -731,12 +737,18 @@ def main():
     I_final = np.concatenate(all_I).astype(np.uint16)
     assert np.all(np.isfinite(E_final)), "Non-finite vertices in R34 cockpit!"
 
+    # Hide static exterior mirror glass (MIRROR_Glass), preview interior (INT_*) AND underbody floor slab (BODY_Object_105) directly in cockpit.json!
+    hide_names = [t["name"] for t in aj.get("teile", []) if t["name"] in ("MIRROR_Glass", "BODY_Object_105") or t["name"].startswith("INT_")]
+
     cj_out = {
         "version": 3,
         "style": "vr_v2057_jdm_rhd",
         "atlas": CK_ATLAS,
         "atlas_n": CK_ATLAS_N,
         "vr_eye": [round(float(x), 4) for x in CFG["vr_eye"]],
+        "cockpitFov": int(CFG["cockpit_fov"]),
+        "cockpitNeig": float(CFG["cockpit_neig"]),
+        "cockpitAusblenden": hide_names,
         "vr_cut": [0, 0, 0, 0],
         "hide_old_interior": True,
         "ecken": int(len(E_final)),
@@ -760,15 +772,6 @@ def main():
         f.write(b_out)
     with open(cp, "w", encoding="utf-8", newline="\n") as f:
         json.dump(meta_out, f, ensure_ascii=False, indent=1)
-
-    # Hide static exterior mirror glass (MIRROR_Glass), preview interior (INT_*) AND underbody floor slab (BODY_Object_105) in VR cockpit!
-    hide_names = [t["name"] for t in aj.get("teile", []) if t["name"] in ("MIRROR_Glass", "BODY_Object_105") or t["name"].startswith("INT_")]
-    aj["vr_eye"] = [round(float(x), 4) for x in CFG["vr_eye"]]
-    aj["cockpitFov"] = int(CFG["cockpit_fov"])
-    aj["cockpitNeig"] = float(CFG["cockpit_neig"])
-    aj["cockpitAusblenden"] = hide_names
-    with open(ap, "w", encoding="utf-8", newline="\n") as f:
-        json.dump(aj, f, ensure_ascii=False, indent=1)
 
     print(f"GTR_R34_COCKPIT_DONE: cabin_tris={cabin_tris} | wheel_tris={wheel_tris} | total={cabin_tris+wheel_tris} | cockpit.bin={len(b_out)/1024:.1f} KB | hide={len(hide_names)}")
 

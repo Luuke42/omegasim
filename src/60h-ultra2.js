@@ -90,17 +90,20 @@
     const spLicht = typeof vfAutoLicht === 'function' ? vfAutoLicht(!!headlightsOn) : (headlightsOn ? 1 : 0);
     if (!VF.hubschrauber) {
       const st = physEngine.state || {};
+      const mKf = !!(VF.modell && VF.modell.meta && VF.modell.meta.lichter && Array.isArray(VF.modell.meta.lichter.front) && VF.modell.meta.lichter.front.length === 0);
       a.push({ x: VF.x, y: VF.y, h: VF.h, kmh: Math.abs(st.speedKmh || 0) * TACHO_SCALE, bremst: !!(physEngine.outputs && physEngine.outputs.lights && physEngine.outputs.lights.brake),
-        licht: spLicht, spieler: true });
+        licht: spLicht, keinFront: mKf, spieler: true });
     }
     if (VF.p2) {
       const s2 = physEngine2.state || {}, o = VF.p2.s;
-      a.push({ x: o.x, y: o.y, h: o.h, kmh: Math.abs(s2.speedKmh || 0) * TACHO_SCALE, bremst: !!(physEngine2.outputs && physEngine2.outputs.lights && physEngine2.outputs.lights.brake), licht: spLicht, spieler: true });
+      const m2 = VF.p2.modell, m2Kf = !!(m2 && m2.meta && m2.meta.lichter && Array.isArray(m2.meta.lichter.front) && m2.meta.lichter.front.length === 0);
+      a.push({ x: o.x, y: o.y, h: o.h, kmh: Math.abs(s2.speedKmh || 0) * TACHO_SCALE, bremst: !!(physEngine2.outputs && physEngine2.outputs.lights && physEngine2.outputs.lights.brake), licht: spLicht, keinFront: m2Kf, spieler: true });
     }
     for (const n of VF.npcs || []) {
       if (n.koAus || n.derbyAus) continue;
+      const nKf = !!(n.modell && n.modell.meta && n.modell.meta.lichter && Array.isArray(n.modell.meta.lichter.front) && n.modell.meta.lichter.front.length === 0);
       a.push({ x: n.x, y: n.y, h: n.h, kmh: Math.abs(n.kmh || 0) * TACHO_SCALE, npc: n,
-        bremst: !!(n.motor && n.motor.outputs && n.motor.outputs.lights && n.motor.outputs.lights.brake), licht: true });
+        bremst: !!(n.motor && n.motor.outputs && n.motor.outputs.lights && n.motor.outputs.lights.brake), licht: true, keinFront: nKf });
     }
     return a;
   }

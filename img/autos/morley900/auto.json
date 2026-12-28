@@ -41,7 +41,7 @@
   },
   {
    "name": "POLY1_s_11",
-   "rolle": "karosserie",
+   "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "ls2-morley-r900.webp",
    "ecke0": 220,
@@ -531,7 +531,7 @@
   },
   {
    "name": "OBJECT26_s_0",
-   "rolle": "karosserie",
+   "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "ls2-morley-r900.webp",
    "ecke0": 2601,
@@ -541,7 +541,7 @@
   },
   {
    "name": "OBJECT271_s_0",
-   "rolle": "karosserie",
+   "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "ls2-morley-r900.webp",
    "ecke0": 2629,
@@ -551,7 +551,7 @@
   },
   {
    "name": "OBJECT281_s_0",
-   "rolle": "karosserie",
+   "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "ls2-morley-r900.webp",
    "ecke0": 2657,
@@ -561,7 +561,7 @@
   },
   {
    "name": "OBJECT291_s_0",
-   "rolle": "karosserie",
+   "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "ls2-morley-r900.webp",
    "ecke0": 2685,
@@ -931,7 +931,7 @@
   },
   {
    "name": "WIH_s_1",
-   "rolle": "scheibe",
+   "rolle": "scheinwerferglas",
    "gruppe": "auto",
    "tex": "ls2-morley-r900.webp",
    "ecke0": 4536,

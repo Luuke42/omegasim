@@ -121,9 +121,9 @@
   },
   {
    "name": "Scheinwerferglas",
-   "rolle": "scheinwerferglas",
+   "rolle": "scheinwerfer",
    "gruppe": "auto",
-   "tex": "fusca_scheinwerfer.png",
+   "tex": "fusca_reflektor.png",
    "ecke0": 139378,
    "ecken": 6158,
    "index0": 842673,

@@ -87,30 +87,31 @@ CAR_SPECS = {
         rhd=True,
         dx=-0.344,
         cw=0.725,
-        roof_hw=0.585,
+        roof_hw=0.615,
         y_floor=0.145,
         y_door_top=0.695,
         y_roof=1.060,
         y_ws_base=0.720,
         z_ws_base=0.835,
-        y_hdr=1.032,
-        z_hdr=0.165,
+        y_hdr=1.004,
+        z_hdr=0.185,
         z_rear=-0.92,
         z_fw=0.795,
-        # Exact exterior A-pillar path (+X side; mirrored for -X)
-        a_pillar=[(0.735, 0.695, 0.670), (0.670, 0.875, 0.365), (0.590, 1.028, 0.155)],
+        # Exact exterior A-pillar path (+X side; mirrored for -X) — seals BODY620000_s_0 upper roof corner!
+        a_pillar=[(0.735, 0.695, 0.670), (0.670, 0.865, 0.365), (0.592, 1.004, 0.145)],
         vr_eye=[-0.344, 0.868, -0.455],
         sw_pivot=[-0.344, 0.656, 0.065],
         dash_top=0.690,
         live_dash=dict(cx=-0.344, cy=0.728, cz=0.220, w=0.180, h=0.080, tilt=12.0),
         mirror_l=dict(pos=(0.882, 0.732, 0.432), rx=0.072, ry=0.031, yaw=18.0, p=2.5, cam=(0.910, 0.732, 0.415)),
         mirror_r=dict(pos=(-0.882, 0.732, 0.432), rx=0.072, ry=0.031, yaw=-18.0, p=2.5, cam=(-0.910, 0.732, 0.415)),
-        mirror_m=dict(pos=(0.015, 0.976, 0.205), rx=0.082, ry=0.022, yaw=8.0, stalk_top=(0.015, 1.036, 0.225), cam=(0.0, 1.060, -2.06)),
+        mirror_m=dict(pos=(0.015, 0.962, 0.205), rx=0.082, ry=0.022, yaw=8.0, stalk_top=(0.015, 1.018, 0.210), cam=(0.0, 1.060, -2.06)),
         sunstrip_t=0.075,
         rollcage=True,
+        hide_cockpit=["WIPER_s_1"],
         hide_auto=[
             "STEERINGWH_s_4", "HEAD_s_1", "DRIVER_s_10", "DRIVERHAND_s_1",
-            "CAGE_s_5", "OBJECT1_s_9", "ROOF_s_2",
+            "CAGE_s_5", "OBJECT1_s_9", "ROOF_s_2", "WIPER_s_1",
         ],
     ),
     "vortexgt": dict(
@@ -118,29 +119,32 @@ CAR_SPECS = {
         rhd=False,
         dx=0.350,
         cw=0.735,
-        roof_hw=0.575,
+        roof_hw=0.625,
         y_floor=0.140,
         y_door_top=0.700,
         y_roof=1.030,
         y_ws_base=0.695,
         z_ws_base=0.775,
-        y_hdr=0.992,
-        z_hdr=0.210,
+        y_hdr=0.958,
+        z_hdr=0.195,
         z_rear=-0.76,
         z_fw=0.755,
-        # Hugs exterior red A-pillar BODY41_s_2 / ACOL_s_3 with ZERO double-pillar sky gap!
-        a_pillar=[(0.755, 0.698, 0.560), (0.648, 0.865, 0.320), (0.575, 0.985, 0.195)],
+        # Exact exterior A-pillar path hugging BODY41_s_2 / WI_s_6 (ACOL_s_3 hidden in cockpitAusblenden!)
+        a_pillar=[(0.776, 0.698, 0.545), (0.704, 0.805, 0.405), (0.638, 0.902, 0.268), (0.598, 0.960, 0.185)],
+        pillar_r=0.032,
         vr_eye=[0.350, 0.840, -0.380],
         sw_pivot=[0.350, 0.642, 0.145],
         dash_top=0.674,
         live_dash=dict(cx=0.350, cy=0.712, cz=0.295, w=0.178, h=0.078, tilt=12.0),
-        mirror_l=dict(pos=(0.920, 0.740, 0.340), rx=0.068, ry=0.034, yaw=16.0, p=2.4, cam=(0.945, 0.740, 0.320)),
-        mirror_r=dict(pos=(-0.920, 0.740, 0.340), rx=0.068, ry=0.034, yaw=-16.0, p=2.4, cam=(-0.945, 0.740, 0.320)),
-        mirror_m=dict(pos=(-0.015, 0.936, 0.245), rx=0.082, ry=0.022, yaw=-8.0, stalk_top=(-0.015, 0.994, 0.265), cam=(0.0, 1.020, -2.06)),
-        sunstrip_t=0.075,
+        # Seated neatly dead-center inside exterior white BODY1_s_3 mirror pod (rear center 0.924, 0.763, 0.348)
+        mirror_l=dict(pos=(0.922, 0.762, 0.346), rx=0.068, ry=0.036, yaw=16.0, p=2.4, cam=(0.945, 0.762, 0.326)),
+        mirror_r=dict(pos=(-0.922, 0.762, 0.346), rx=0.068, ry=0.036, yaw=-16.0, p=2.4, cam=(-0.945, 0.762, 0.326)),
+        mirror_m=dict(pos=(-0.015, 0.922, 0.245), rx=0.082, ry=0.022, yaw=-8.0, stalk_top=(-0.015, 0.980, 0.250), cam=(0.0, 1.020, -2.06)),
+        sunstrip_t=0.082,
         rollcage=True,
+        hide_cockpit=["ACOL_s_3"],
         hide_auto=[
-            "CAGE_s_5", "DULLDASH_s_3", "DULLDASH2_s_4", "DULLINT_s_8", "DULLROOF_s_2",
+            "CAGE_s_5", "DULLDASH_s_3", "DULLDASH2_s_4", "DULLINT_s_8", "DULLROOF_s_2", "ACOL_s_3",
         ],
     ),
     "kongei": dict(
@@ -148,7 +152,7 @@ CAR_SPECS = {
         rhd=False,
         dx=0.360,
         cw=0.750,
-        roof_hw=0.585,
+        roof_hw=0.592,
         y_floor=0.085,
         y_door_top=0.595,
         y_roof=0.958,
@@ -158,17 +162,19 @@ CAR_SPECS = {
         z_hdr=0.690,
         z_rear=-0.46,
         z_fw=1.180,
-        # Koenigsegg fighter-canopy wraparound seam sits aft at dihedral door edge (z~0.42), NOT across glass!
-        a_pillar=[(0.765, 0.595, 0.430), (0.730, 0.765, 0.425), (0.590, 0.932, 0.575)],
-        vr_eye=[0.360, 0.750, -0.025],
+        # Smoothly straightened Koenigsegg canopy frame hugging WINDOWBORDER_s_0 (ZERO 45 deg kink!)
+        a_pillar=[(0.790, 0.615, 0.432), (0.722, 0.720, 0.428), (0.654, 0.825, 0.425), (0.586, 0.930, 0.422)],
+        vr_eye=[0.360, 0.768, -0.025],
         sw_pivot=[0.360, 0.555, 0.515],
         dash_top=0.600,
-        live_dash=dict(cx=0.360, cy=0.628, cz=0.665, w=0.180, h=0.080, tilt=13.0),
+        live_dash=dict(cx=0.360, cy=0.610, cz=0.665, w=0.180, h=0.078, tilt=13.0),
         mirror_l=dict(pos=(0.956, 0.790, 0.250), rx=0.070, ry=0.042, yaw=16.0, p=2.4, cam=(0.980, 0.790, 0.230)),
         mirror_r=dict(pos=(-0.956, 0.790, 0.250), rx=0.070, ry=0.042, yaw=-16.0, p=2.4, cam=(-0.980, 0.790, 0.230)),
-        mirror_m=dict(pos=(-0.015, 0.880, 0.675), rx=0.082, ry=0.022, yaw=-8.0, stalk_top=(-0.015, 0.942, 0.695), cam=(0.0, 0.945, -2.06)),
+        mirror_m=dict(pos=(-0.015, 0.880, 0.675), rx=0.082, ry=0.022, yaw=-8.0, stalk_top=(-0.015, 0.952, 0.680), cam=(0.0, 0.945, -2.06)),
         sunstrip_t=0.075,
+        cockpit_fov=70,
         rollcage=False,
+        hide_cockpit=[],
         hide_auto=[
             "INNERBODY_s_0", "BACKMIRROR_s_3", "TURNSIGNAL_s_0", "GUAGES_s_4",
             "PEDALBASE_s_0", "BEZZLES_s_3", "SEATS01_s_6", "PEDALS_s_3",
@@ -182,28 +188,30 @@ CAR_SPECS = {
         rhd=True,
         dx=-0.377,
         cw=0.740,
-        roof_hw=0.548,
+        roof_hw=0.562,
         y_floor=0.085,
         y_door_top=0.605,
         y_roof=0.955,
         y_ws_base=0.605,
         z_ws_base=1.345,
-        y_hdr=0.930,
+        y_hdr=0.928,
         z_hdr=0.435,
         z_rear=-0.39,
         z_fw=1.280,
-        # Exact exterior XJ220 A-pillar trajectory (CARBODYPART_s_1 / WIGLASS2S1_s_1) — zero double pillar!
-        a_pillar=[(0.760, 0.612, 0.755), (0.648, 0.778, 0.635), (0.552, 0.926, 0.405)],
+        # Exact exterior white XJ220 A-pillar trajectory (CARBODYPART_s_1 / WIGLASS2S1_s_1) — smooth flush seal!
+        a_pillar=[(0.755, 0.618, 0.765), (0.680, 0.722, 0.605), (0.606, 0.825, 0.435), (0.540, 0.922, 0.235)],
+        pillar_r=0.028,
         vr_eye=[-0.377, 0.748, -0.075],
         sw_pivot=[-0.377, 0.556, 0.475],
         dash_top=0.598,
-        live_dash=dict(cx=-0.377, cy=0.628, cz=0.630, w=0.178, h=0.078, tilt=12.0),
+        live_dash=dict(cx=-0.377, cy=0.628, cz=0.630, w=0.146, h=0.070, tilt=12.0),
         # Authentic Jaguar XJ220 staggered exterior mirrors (R driver mirror sits forward of L!)
         mirror_l=dict(pos=(0.960, 0.712, 0.546), rx=0.074, ry=0.036, yaw=8.0, p=2.5, cam=(0.985, 0.712, 0.528)),
         mirror_r=dict(pos=(-0.954, 0.712, 0.796), rx=0.074, ry=0.036, yaw=-8.0, p=2.5, cam=(-0.985, 0.712, 0.778)),
-        mirror_m=dict(pos=(0.015, 0.876, 0.475), rx=0.082, ry=0.022, yaw=8.0, stalk_top=(0.015, 0.936, 0.495), cam=(0.0, 0.945, -2.06)),
+        mirror_m=dict(pos=(0.015, 0.876, 0.475), rx=0.082, ry=0.022, yaw=8.0, stalk_top=(0.015, 0.942, 0.480), cam=(0.0, 0.945, -2.06)),
         sunstrip_t=0.070,
         rollcage=False,
+        hide_cockpit=[],
         hide_auto=[
             "HEADS1_s_0", "DRIVERS9_s_9", "DRIVERHANDS_s_1", "STEERINGWHE_s_1",
             "CTWALL_s_1", "WIINTERIORG_s_0", "SEATS12_s_21", "MIRRORSS300_s_1",
@@ -214,7 +222,7 @@ CAR_SPECS = {
         rhd=False,
         dx=0.286,
         cw=0.650,
-        roof_hw=0.472,
+        roof_hw=0.478,
         y_floor=0.135,
         y_door_top=0.665,
         y_roof=1.038,
@@ -232,9 +240,12 @@ CAR_SPECS = {
         live_dash=dict(cx=0.286, cy=0.692, cz=0.845, w=0.178, h=0.078, tilt=12.0),
         mirror_l=dict(pos=(0.902, 0.792, 0.412), rx=0.072, ry=0.040, yaw=15.0, p=2.4, cam=(0.930, 0.792, 0.390)),
         mirror_r=dict(pos=(-0.902, 0.792, 0.412), rx=0.072, ry=0.040, yaw=-15.0, p=2.4, cam=(-0.930, 0.792, 0.390)),
-        mirror_m=dict(pos=(-0.015, 0.928, 0.575), rx=0.080, ry=0.022, yaw=-8.0, stalk_top=(-0.015, 0.988, 0.595), cam=(0.0, 0.985, -2.06)),
+        mirror_m=dict(pos=(-0.015, 0.928, 0.575), rx=0.080, ry=0.022, yaw=-8.0, stalk_top=(-0.015, 0.996, 0.580), cam=(0.0, 0.985, -2.06)),
         sunstrip_t=0.070,
+        cockpit_fov=70,
         rollcage=True,
+        # Note: WI_s_2 is full windshield+side glass (32 tris, Z=-0.18..+1.45), so leave visible! OBJECT28_s_0 is the banner.
+        hide_cockpit=["OBJECT28_s_0"],
         hide_auto=[
             "STEERINGWH_s_3", "DRIVER_s_9", "DRIVERHAND_s_1", "HEAD_s_1",
             "OBJECT1_s_0", "CYLINDER2_s_2", "OBJECT11_s_5",
@@ -249,7 +260,7 @@ CAR_SPECS = {
         rhd=False,
         dx=0.430,
         cw=0.745,
-        roof_hw=0.592,
+        roof_hw=0.610,
         y_floor=0.145,
         y_door_top=0.692,
         y_roof=1.055,
@@ -259,17 +270,19 @@ CAR_SPECS = {
         z_hdr=0.005,
         z_rear=-0.96,
         z_fw=0.610,
-        # Hugs exterior blue V5.R A-pillars (WIOUTSIDEWINDOWS_s_2) — zero sky slit!
-        a_pillar=[(0.752, 0.692, 0.515), (0.698, 0.858, 0.255), (0.592, 1.018, 0.015)],
+        # Tightly hugs exterior BDYCARBODY_s_47 & WIOUTSIDEWINDOWS_s_2 A-pillar -> seals stray white skylight wire!
+        a_pillar=[(0.764, 0.692, 0.340), (0.722, 0.798, 0.175), (0.672, 0.878, 0.045), (0.622, 0.952, -0.090), (0.598, 1.016, -0.180)],
         vr_eye=[0.430, 0.832, -0.695],
         sw_pivot=[0.430, 0.630, -0.165],
         dash_top=0.670,
         live_dash=dict(cx=0.430, cy=0.702, cz=-0.015, w=0.180, h=0.080, tilt=12.0),
         mirror_l=dict(pos=(0.949, 0.755, -0.124), rx=0.068, ry=0.032, yaw=20.0, p=2.4, cam=(0.975, 0.755, -0.145)),
         mirror_r=dict(pos=(-0.949, 0.755, -0.124), rx=0.068, ry=0.032, yaw=-20.0, p=2.4, cam=(-0.975, 0.755, -0.145)),
-        mirror_m=dict(pos=(-0.020, 0.964, 0.040), rx=0.082, ry=0.022, yaw=-8.0, stalk_top=(-0.020, 1.026, 0.060), cam=(0.0, 1.040, -2.06)),
-        sunstrip_t=0.075,
+        mirror_m=dict(pos=(-0.020, 0.964, 0.030), rx=0.082, ry=0.022, yaw=-8.0, stalk_top=(-0.020, 1.036, 0.035), cam=(0.0, 1.040, -2.06)),
+        sunstrip_t=0.085,
+        pillar_r=0.026,
         rollcage=True,
+        hide_cockpit=["BDYOUTERBANNER_s_0"],
         hide_auto=[
             "BDYOUTERBANNER_s_0",  # Backwards mirrored "ERUTLUV" windshield banner!
         ],
@@ -292,6 +305,10 @@ def _tile_uv_bounds(tile, sub=(0.0, 0.0, 1.0, 1.0), pad=0.006, grid=4):
 
 
 def _uv_tile(bm, uv_layer, tile, u_scale=1.8, v_scale=1.8, full_fit=False, face_filter=None, sub=(0.0, 0.0, 1.0, 1.0), grid=4):
+    # Fine realistic motorsport carbon weave (raise T_CARBON UV scale by >=2.2x to >=6.4!)
+    if not full_fit and grid == 4 and tile == T_CARBON:
+        u_scale = max(u_scale * 2.4, 6.4)
+        v_scale = max(v_scale * 2.4, 6.4)
     u0, v0, du, dv = _tile_uv_bounds(tile, sub=sub, pad=0.008 if grid == 4 else 0.006, grid=grid)
     faces = bm.faces if face_filter is None else face_filter
     if not faces:
@@ -1115,62 +1132,62 @@ def build_car_cabin(cid, spec):
     w_top = roof_hw * 0.98
     w_sun = roof_hw + (cw - roof_hw) * t_sun
 
-    # Curved Alcantara roof headliner tucked cleanly HIGH against exterior roof top!
+    # Curved Alcantara roof headliner tucked cleanly HIGH against exterior roof top (widened for full seal!)
     z_roof_mid = 0.5 * (z_rear + z_hdr)
-    roof_len = max(0.32, z_hdr - z_rear + 0.06)
+    roof_len = max(0.32, z_hdr - z_rear + 0.08)
     n_arch = 12
     roof_rings = []
-    for rz in (z_rear - 0.02, z_roof_mid, z_hdr + 0.005):
+    for rz in (z_rear - 0.02, z_roof_mid, z_hdr + 0.014):
         ring = []
         for k in range(n_arch + 1):
             u = -1.0 + 2.0 * k / float(n_arch)
-            px = u * (w_top + 0.010)
+            px = u * (w_top + 0.036)
             py = y_hdr + 0.008 + 0.018 * (1.0 - u * u)
             ring.append((px, py, rz))
         roof_rings.append(ring)
     pb_cabin.add_lofted_strip(roof_rings, T_ALCANTARA, u_scale=1.8, v_scale=1.8)
-    pb_cabin.add_box((0.0, y_hdr + 0.028, z_roof_mid), (w_top * 2.02, 0.018, roof_len), T_TRIM)
+    pb_cabin.add_box((0.0, y_hdr + 0.028, z_roof_mid), (w_top * 2.12, 0.020, roof_len), T_TRIM)
 
-    # Slim opaque dark anti-glare interior sunstrip right at top windshield border (zero tank-slit, zero backwards banner!)
+    # Slim opaque dark anti-glare interior sunstrip right at top windshield border (widened to seal A-pillar corners!)
     sun_dz = z_sun_bot - z_hdr
     sun_dy = y_hdr - y_sun_bot
     sun_len = math.hypot(sun_dz, sun_dy)
     sun_ang = math.atan2(sun_dy, max(1e-4, sun_dz))
     pb_cabin.add_box(
         (0.0, 0.5 * (y_hdr + y_sun_bot) + 0.006, 0.5 * (z_hdr + z_sun_bot)),
-        (w_sun * 2.02, 0.014, sun_len + 0.025),
+        (w_sun * 2.14, 0.016, sun_len + 0.030),
         T_TRIM, rot_euler=(sun_ang, 0.0, 0.0), bevel=0.003, segs=1, u_scale=1.6, v_scale=1.6,
     )
 
     # Exact exterior-hugging >=24-seg smooth interior A-pillars, cant rails & B-pillars (ZERO double pillars!)
+    ap_rad = float(spec.get("pillar_r", 0.022))
     for sg in (-1.0, 1.0):
-        p_a_bot = (sg * ap_pts[0][0], ap_pts[0][1], ap_pts[0][2])
-        p_a_mid = (sg * ap_pts[1][0], ap_pts[1][1], ap_pts[1][2])
-        p_a_top = (sg * ap_pts[2][0], ap_pts[2][1], ap_pts[2][2])
-        p_b_top = (sg * (w_top - 0.006), y_hdr + 0.002, z_rear + 0.12)
+        ap_chain = [(sg * p[0], p[1], p[2]) for p in ap_pts]
+        p_b_top = (sg * (w_top - 0.004), y_hdr + 0.002, z_rear + 0.12)
         p_b_bot = (sg * (cw - 0.014), y_door_top - 0.02, z_rear + 0.06)
         pillar_tile = T_ALCANTARA if not is_race else T_TRIM
-        pb_cabin.add_curved_tube([p_a_bot, p_a_mid, p_a_top, p_b_top], 0.021, pillar_tile, segs=24)
+        pb_cabin.add_curved_tube(ap_chain + [p_b_top], ap_rad, pillar_tile, segs=24)
         pb_cabin.add_tube(p_b_bot, p_b_top, 0.024, pillar_tile, segs=24)
 
     # FIA Tubular Steel Roll Cage (GT1/GT2 race cars — hugs A-pillars & tucks ABOVE sunstrip!)
     if spec["rollcage"]:
-        rc_r = 0.0165
+        rc_r = 0.0160
         cg_top_y = y_hdr + 0.002
-        cg_top_z = ap_pts[2][2] - 0.032
-        cg_w_top = ap_pts[2][0] - 0.018
+        ap_top = ap_pts[-1]
+        ap_mid = ap_pts[len(ap_pts) // 2]
+        ap_bot = ap_pts[0]
+        cg_top_z = ap_top[2] - 0.026
+        cg_w_top = ap_top[0] - 0.016
         cg_w_bot = cw - 0.042
         for sg in (-1.0, 1.0):
             p_rb = (sg * cg_w_bot, yf + 0.04, z_rear + 0.14)
             p_rt = (sg * cg_w_top, cg_top_y, z_rear + 0.16)
             p_ft = (sg * cg_w_top, cg_top_y, cg_top_z)
-            # Hug directly behind measured A-pillar midpoint — zero double-pillar sky gap!
-            p_fm = (sg * (ap_pts[1][0] - 0.014), ap_pts[1][1] - 0.006, ap_pts[1][2] - 0.024)
-            p_fb = (sg * (ap_pts[0][0] - 0.016), dash_top - 0.08, ap_pts[0][2] - 0.045)
+            # Hug directly behind measured A-pillar path — zero double-pillar sky gap!
+            p_fm = (sg * (ap_mid[0] - 0.012), ap_mid[1] - 0.006, ap_mid[2] - 0.022)
+            p_fb = (sg * (ap_bot[0] - 0.014), dash_top - 0.08, ap_bot[2] - 0.038)
             pb_cage.add_curved_tube([p_rb, p_rt, p_ft, p_fm, p_fb], rc_r, T_CAGE, segs=24)
-            pb_cabin.add_curved_tube([p_rt, p_ft, p_fm], rc_r + 0.0045, T_TRIM, segs=24, cap_ends=True)
-            pb_cage.add_box((sg * (cg_w_top - 0.004), cg_top_y - 0.016, cg_top_z + 0.018),
-                            (0.008, 0.028, 0.048), T_CAGE, rot_euler=(0.35, 0.0, 0.0))
+            pb_cabin.add_curved_tube([p_rt, p_ft, p_fm], rc_r + 0.0042, T_TRIM, segs=24, cap_ends=True)
             # Low NASCAR dual door intrusion bars (well below beltline!)
             pb_cage.add_tube((sg * cg_w_bot, yf + 0.09, z_rear + 0.16),
                              (sg * cg_w_bot, y_door_top - 0.15, z_ws - 0.24), 0.015, T_CAGE, segs=24)
@@ -1183,7 +1200,7 @@ def build_car_cabin(cid, spec):
         pb_cage.add_tube((-cg_w_top * 0.92, cg_top_y - 0.02, z_rear + 0.16), (cg_w_bot - 0.02, yf + 0.10, z_rear + 0.14), 0.0145, T_CAGE, segs=24)
         pb_cage.add_tube((cg_w_top * 0.92, cg_top_y - 0.02, z_rear + 0.16), (-cg_w_bot + 0.02, yf + 0.10, z_rear + 0.14), 0.0145, T_CAGE, segs=24)
 
-    # ---- 4. Center Mirror Sculpted Housing + Windshield Stalk & Side Mirror Inner Bezel Rings ----
+    # ---- 4. Center Mirror Sculpted Housing + Visible Top-Anchored Windshield Stalk & Side Mirror Bezel Rings ----
     mm = spec["mirror_m"]
     mcx, mcy, mcz = mm["pos"]
     m_depth = 0.024
@@ -1193,12 +1210,15 @@ def build_car_cabin(cid, spec):
     hcx = mcx + h_off * math.sin(ang_m)
     hcz = mcz + h_off * math.cos(ang_m)
     pb_mir_h.add_sculpted_mirror_housing((hcx, mcy, hcz), mm["rx"] + 0.002, mm["ry"] + 0.002, m_depth, m_yaw, T_CARBON if is_race else T_TRIM, T_TRIM, segs=28)
-    p_ball = (hcx, mcy + 0.008, hcz + 0.013)
-    p_top = mm["stalk_top"]
-    p_mid = (0.5 * (p_ball[0] + p_top[0]), 0.5 * (p_ball[1] + p_top[1]) + 0.008, 0.5 * (p_ball[2] + p_top[2]) + 0.006)
-    pb_mir_h.add_sphere(p_ball, 0.009, T_TRIM, segs=24, rings=6)
-    pb_mir_h.add_curved_tube([p_ball, p_mid, p_top], 0.0060, T_TRIM, segs=24)
-    pb_mir_h.add_box((p_top[0], p_top[1] + 0.004, p_top[2]), (0.042, 0.014, 0.052), T_TRIM, bevel=0.003, segs=1)
+    # Anchor p_ball on TOP edge of mirror housing (mcy + ry) & route stalk visibly UP into roof header/sunstrip at z ~ mcz + 0.005!
+    stalk_z = mcz + 0.005
+    y_top_roof = max(y_hdr + 0.012, mm["stalk_top"][1])
+    p_ball = (hcx, mcy + mm["ry"] + 0.002, stalk_z)
+    p_top = (hcx, y_top_roof, stalk_z)
+    p_mid = (hcx, 0.5 * (p_ball[1] + p_top[1]), stalk_z + 0.002)
+    pb_mir_h.add_sphere(p_ball, 0.0085, T_TRIM, segs=24, rings=6)
+    pb_mir_h.add_curved_tube([p_ball, p_mid, p_top], 0.0062, T_TRIM, segs=24)
+    pb_mir_h.add_box((p_top[0], p_top[1] - 0.003, p_top[2]), (0.040, 0.014, 0.048), T_TRIM, bevel=0.003, segs=1)
 
     for mk in ("mirror_l", "mirror_r"):
         sm = spec[mk]
@@ -1224,8 +1244,8 @@ def build_car_cabin(cid, spec):
     dash_d = max(0.24, z_cowl_fwd - z_dash_front)
     dash_zc = z_dash_front + dash_d * 0.5
 
-    # Wider panoramic binnacle on Jaguar XJ220 to house flanking classic analog dials beside Bosch DDU10!
-    bin_in_w = (w_ld + 0.155) if is_lynx else (w_ld + 0.056)
+    # Wider panoramic binnacle on Jaguar XJ220 so flanking classic analog dials sit cleanly CLEAR of Bosch DDU10!
+    bin_in_w = (w_ld + 0.198) if is_lynx else (w_ld + 0.056)
     bin_in_h = h_ld + 0.036
     bin_cy = y_ld + 0.004
     bin_depth = 0.105
@@ -1288,8 +1308,9 @@ def build_car_cabin(cid, spec):
                             (neg_w, up_h + 0.012, dash_d - 0.015), fascia_tile, bevel=0.008, segs=1)
 
     pass_sign = 1.0 if is_rhd else -1.0
-    pb_console.add_box((pass_sign * cw * 0.44, fascia_y + 0.028, z_dash_front + 0.008),
-                       (cw * 0.72, 0.015, 0.016), T_ALU if (is_kongei or is_lynx) else T_CARBON, bevel=0.003, segs=1)
+    # Place passenger trim strip cleanly BELOW the turbine air vent and ABOVE the ECU box (zero clipping!)
+    pb_console.add_box((pass_sign * cw * 0.44, fascia_y - 0.006, z_dash_front + 0.008),
+                       (cw * 0.72, 0.013, 0.015), T_ALU if (is_kongei or is_lynx) else T_CARBON, bevel=0.003, segs=1)
 
     # Deep under-dash knee bolster & lower footwell valance (100% seals underside of dash!)
     bolster_h = max(0.15, (fascia_y - fascia_h * 0.5) - (yf + 0.22))
@@ -1326,25 +1347,25 @@ def build_car_cabin(cid, spec):
                            (0.026, tun_h * 0.72, cab_len * 0.75), WT_TAN_LEATHER, bevel=0.008, segs=1)
 
     y_tun_top = yf + tun_h
-    vent_y = fascia_y + 0.030
+    vent_y = fascia_y + 0.038
     vent_z = z_dash_front + 0.010
 
     if is_race:
         # === GT1 / GT2 RACE CAR ===
         for vx in (cw - 0.095, -cw + 0.095, pass_sign * 0.34):
             if abs(vx - x_ld) > 0.185:
-                pb_dash.add_turbine_vent((vx, vent_y, vent_z), 0.028, tile_ring=T_CARBON, tile_accent=T_ALU, tile_core=T_TRIM, blades=6)
+                pb_dash.add_turbine_vent((vx, vent_y, vent_z), 0.026, tile_ring=T_CARBON, tile_accent=T_ALU, tile_core=T_TRIM, blades=6)
 
-        # Angled GT1/GT2 carbon switch & telemetry console (raised slightly so 100% clear of HUD!)
+        # Angled GT1/GT2 carbon switch & telemetry console: lowered -28mm, pulled rearward -18mm, tilt 12 deg -> 100% clear of upper dash lip!
         x_con = 0.032 if is_rhd else -0.028
         yaw_to_drv = math.radians(14.0 if is_rhd else -14.0)
-        con_rot = (math.radians(18.0), yaw_to_drv, 0.0)
-        con_w, con_h = 0.184, 0.174
-        con_y = fascia_y + 0.010
-        con_z = z_dash_front - 0.022
+        con_rot = (math.radians(12.0), yaw_to_drv, 0.0)
+        con_w, con_h = 0.184, 0.170
+        con_y = fascia_y - 0.018
+        con_z = z_dash_front - 0.040
         c_mat = Matrix.Translation(Vector((x_con, con_y, con_z))) @ _rot_mat(con_rot)
         pb_console.add_box(c_mat @ Vector((0.0, 0.0, 0.048)), (con_w + 0.028, con_h + 0.024, 0.090),
-                           T_CARBON, rot_euler=con_rot, bevel=0.011, segs=2, u_scale=2.8, v_scale=2.8)
+                           T_CARBON, rot_euler=con_rot, bevel=0.011, segs=2, u_scale=6.4, v_scale=6.4)
         pb_aux.add_panel_quad(c_mat @ Vector((0.0, 0.0, -0.001)), con_w, con_h, T_SWITCHES, sub=UV_SWITCH_FULL, rot_euler=con_rot)
         for i in range(4):
             sw_pos = c_mat @ Vector((con_w * (0.30 - i * 0.20), -con_h * 0.03, -0.002))
@@ -1356,8 +1377,8 @@ def build_car_cabin(cid, spec):
         for dx_s in (-0.024, 0.024):
             pb_controls.add_box(c_mat @ Vector((dx_s, -con_h * 0.33, -0.004)), (0.003, 0.028, 0.006), T_ALU, rot_euler=con_rot)
 
-        # Passenger ECU telemetry module + braided race loom along tunnel
-        pb_console.add_box((pass_sign * 0.36, fascia_y - 0.032, z_dash_front + 0.015), (0.18, 0.082, 0.040), T_CARBON, bevel=0.007, segs=1)
+        # Passenger ECU telemetry module lowered cleanly clear of turbine air vent & aluminum trim strip!
+        pb_console.add_box((pass_sign * 0.38, fascia_y - 0.056, z_dash_front + 0.010), (0.175, 0.064, 0.036), T_CARBON, bevel=0.007, segs=1, u_scale=6.4, v_scale=6.4)
         pb_controls.add_curved_tube([
             (pass_sign * 0.11, y_tun_top + 0.012, z_rear + 0.10),
             (pass_sign * 0.11, y_tun_top + 0.012, z_dash_front + 0.05),
@@ -1383,30 +1404,30 @@ def build_car_cabin(cid, spec):
         # Dark-titanium/carbon turbine air nozzles with crisp metallic inner accent lip (zero pink octagons!)
         for vx in (cw - 0.115, 0.125, -0.125, -cw + 0.115):
             if abs(vx - x_ld) > 0.185:
-                pb_dash.add_turbine_vent((vx, vent_y + 0.012, vent_z - 0.005), 0.031, tile_ring=T_CARBON, tile_accent=T_ALU, tile_core=T_TRIM, blades=6)
+                pb_dash.add_turbine_vent((vx, vent_y + 0.004, vent_z - 0.005), 0.029, tile_ring=T_CARBON, tile_accent=T_ALU, tile_core=T_TRIM, blades=6)
 
-        # Signature Koenigsegg curved brushed-aluminum billet waterfall center console ("telephone dial" cluster!)
-        con_rot = (math.radians(24.0), 0.0, 0.0)
-        con_w, con_h = 0.172, 0.245
-        con_y = fascia_y - 0.018
-        con_z = z_dash_front - 0.018
+        # Signature Koenigsegg curved brushed-aluminum billet waterfall center console (clear of upper dash lip!)
+        con_rot = (math.radians(15.0), 0.0, 0.0)
+        con_w, con_h = 0.170, 0.215
+        con_y = fascia_y - 0.044
+        con_z = z_dash_front - 0.036
         c_mat = Matrix.Translation(Vector((0.0, con_y, con_z))) @ _rot_mat(con_rot)
         pb_console.add_box(c_mat @ Vector((0.0, 0.0, 0.042)), (con_w + 0.034, con_h + 0.030, 0.086),
-                           T_CARBON, rot_euler=con_rot, bevel=0.014, segs=2)
+                           T_CARBON, rot_euler=con_rot, bevel=0.014, segs=2, u_scale=6.4, v_scale=6.4)
         pb_controls.add_box(c_mat @ Vector((0.0, 0.005, -0.002)), (con_w, con_h, 0.014),
                             T_ALU, rot_euler=con_rot, bevel=0.005, segs=1)
-        dial_c = c_mat @ Vector((0.0, 0.036, -0.010))
-        pb_controls.add_ring_bezel(dial_c, 0.064, 0.052, 0.010, T_TRIM, rot_euler=con_rot, segs=28)
-        pb_controls.add_ring_bezel(dial_c, 0.030, 0.025, 0.009, T_ALU, rot_euler=con_rot, segs=28)
-        pb_aux.add_disc(c_mat @ Vector((0.0, 0.036, -0.0115)), 0.025, T_RALLY_GAUGE, sub=UV_RL_TURBO, rot_euler=con_rot, segs=28)
+        dial_c = c_mat @ Vector((0.0, 0.032, -0.010))
+        pb_controls.add_ring_bezel(dial_c, 0.058, 0.047, 0.010, T_TRIM, rot_euler=con_rot, segs=28)
+        pb_controls.add_ring_bezel(dial_c, 0.028, 0.023, 0.009, T_ALU, rot_euler=con_rot, segs=28)
+        pb_aux.add_disc(c_mat @ Vector((0.0, 0.032, -0.0115)), 0.023, T_RALLY_GAUGE, sub=UV_RL_TURBO, rot_euler=con_rot, segs=28)
         for k in range(8):
             ang = k * math.tau / 8.0
-            bp = c_mat @ Vector((math.cos(ang) * 0.042, 0.036 + math.sin(ang) * 0.042, -0.008))
-            pb_controls.add_tube(bp, bp + (_rot_mat(con_rot) @ Vector((0.0, 0.0, -0.007))), 0.0068, T_TRIM if k % 2 else T_ALU, segs=24)
+            bp = c_mat @ Vector((math.cos(ang) * 0.038, 0.032 + math.sin(ang) * 0.038, -0.008))
+            pb_controls.add_tube(bp, bp + (_rot_mat(con_rot) @ Vector((0.0, 0.0, -0.007))), 0.0062, T_TRIM if k % 2 else T_ALU, segs=24)
         for i, tx in enumerate((-0.048, -0.016, 0.016, 0.048)):
-            pb_controls.add_toggle_switch(c_mat @ Vector((tx, -0.056, -0.009)), rot_euler=con_rot, flipped_up=(i in (0, 3)), guarded=(i == 0))
+            pb_controls.add_toggle_switch(c_mat @ Vector((tx, -0.048, -0.009)), rot_euler=con_rot, flipped_up=(i in (0, 3)), guarded=(i == 0))
         for rx in (-0.046, 0.0, 0.046):
-            pb_controls.add_rotary_knob(c_mat @ Vector((rx, -0.094, -0.009)), rot_euler=con_rot, radius=0.011, depth=0.012, tile=T_TRIM, cap_tile=T_ALU)
+            pb_controls.add_rotary_knob(c_mat @ Vector((rx, -0.084, -0.009)), rot_euler=con_rot, radius=0.011, depth=0.012, tile=T_TRIM, cap_tile=T_ALU)
 
         # Exposed CNC aluminum gated 6-speed shifter with iconic machined sphere knob
         sh_z = sw_pivot[2] - 0.145
@@ -1418,63 +1439,38 @@ def build_car_cabin(cid, spec):
 
     elif is_lynx:
         # === JAGUAR XJ220 LUXURY-GT ===
-        # Flanking chrome-bezeled classic analog dials cleanly INSIDE the panoramic XJ220 binnacle!
-        for gx_off, uv_sub in ((0.132, UV_CL_TACH), (-0.132, UV_CL_SPEEDO)):
+        # Flanking chrome-bezeled classic analog dials spaced cleanly CLEAR of Bosch DDU10 bezel & visor walls!
+        for gx_off, uv_sub in ((0.124, UV_CL_TACH), (-0.124, UV_CL_SPEEDO)):
             gx = x_ld + gx_off
-            pb_controls.add_ring_bezel((gx, y_ld - 0.002, z_ld + 0.002), 0.032, 0.0265, 0.011, T_ALU, rot_euler=(math.radians(tilt_ld), 0.0, 0.0), segs=28)
-            pb_aux.add_disc((gx, y_ld - 0.002, z_ld + 0.001), 0.0265, T_CLASSIC_GAUGE, sub=uv_sub, rot_euler=(math.radians(tilt_ld), 0.0, 0.0), segs=28)
+            pb_controls.add_ring_bezel((gx, y_ld - 0.003, z_ld + 0.002), 0.0265, 0.0220, 0.010, T_ALU, rot_euler=(math.radians(tilt_ld), 0.0, 0.0), segs=28)
+            pb_aux.add_disc((gx, y_ld - 0.003, z_ld + 0.001), 0.0220, T_CLASSIC_GAUGE, sub=uv_sub, rot_euler=(math.radians(tilt_ld), 0.0, 0.0), segs=28)
 
-        # ICONIC JAGUAR XJ220 SIGNATURE: Sculpted 4-Dial Auxiliary Door-Card Gauge Pod curving onto right (-X) door!
-        pod_x = -cw + 0.044
-        pod_y = y_door_top - 0.028
-        pod_z0 = sw_pivot[2] + 0.04
-        pod_z1 = sw_pivot[2] + 0.34
-        pb_doors.add_box((pod_x, pod_y - 0.010, 0.5 * (pod_z0 + pod_z1)), (0.064, 0.074, 0.33),
-                         T_ALCANTARA, rot_euler=(0.0, math.radians(-12.0), 0.0), bevel=0.016, segs=2)
-        if pb_tan is not None:
-            pb_tan.add_box((pod_x + 0.008, pod_y - 0.046, 0.5 * (pod_z0 + pod_z1)), (0.052, 0.022, 0.31),
-                           WT_TAN_LEATHER, rot_euler=(0.0, math.radians(-12.0), 0.0), bevel=0.006, segs=1)
-        # 4 glowing chrome-bezeled XJ220 auxiliary gauges PROUD on the inboard angled pod face facing the RHD driver!
-        aux_dials = [
-            (pod_z0 + 0.042, T_CLASSIC_GAUGE, UV_CL_OIL),
-            (pod_z0 + 0.112, T_CLASSIC_GAUGE, UV_CL_WATER),
-            (pod_z0 + 0.182, T_CLASSIC_GAUGE, UV_CL_FUEL),
-            (pod_z0 + 0.252, T_RALLY_GAUGE, UV_RL_TURBO),
-        ]
-        # Rotated +48 deg around Y so local -Z normal points (+0.74, +0.17, -0.66) directly toward RHD driver eye!
-        pod_rot = (math.radians(10.0), math.radians(48.0), 0.0)
-        for idx_g, (dz_g, d_tile, d_uv) in enumerate(aux_dials):
-            # Follow the gentle -12 deg inward sweep of the pod housing
-            px_g = pod_x + 0.036 + (idx_g - 1.5) * 0.014
-            gc = Vector((px_g, pod_y - 0.004, dz_g))
-            pb_controls.add_ring_bezel(gc, 0.025, 0.0205, 0.011, T_ALU, rot_euler=pod_rot, segs=24)
-            n_in = _rot_mat(pod_rot) @ Vector((0.0, 0.0, -0.0025))
-            pb_aux.add_disc(gc + n_in, 0.0205, d_tile, sub=d_uv, rot_euler=pod_rot, segs=24)
+        # Clean flush right-door card continuation (removed detached floating tan/black block at right door card end!)
 
         # Passenger luxury slatted vents + stitched saddle-tan Connolly leather glovebox panel
         for vx in (0.34, cw - 0.14):
-            pb_dash.add_box((vx, vent_y + 0.008, vent_z), (0.095, 0.042, 0.018), T_TRIM, bevel=0.004, segs=1)
+            pb_dash.add_box((vx, vent_y, vent_z), (0.095, 0.042, 0.018), T_TRIM, bevel=0.004, segs=1)
             for lv in (-0.010, 0.0, 0.010):
-                pb_controls.add_box((vx, vent_y + 0.008 + lv, vent_z - 0.008), (0.082, 0.003, 0.008), T_ALU)
+                pb_controls.add_box((vx, vent_y + lv, vent_z - 0.008), (0.082, 0.003, 0.008), T_ALU)
         if pb_tan is not None:
             pb_tan.add_box((0.38, fascia_y - 0.024, z_dash_front + 0.006), (0.42, 0.102, 0.024), WT_TAN_LEATHER, bevel=0.010, segs=2)
             pb_controls.add_box((0.38, fascia_y + 0.016, z_dash_front - 0.006), (0.068, 0.012, 0.008), T_ALU, bevel=0.002, segs=1)
 
-        # Sweeping XJ220 center console + 3 billet HVAC dials + tripmeter + low aluminum sphere shifter
-        con_rot = (math.radians(22.0), math.radians(8.0), 0.0)
-        con_w, con_h = 0.186, 0.190
-        con_y = fascia_y - 0.014
-        con_z = z_dash_front - 0.018
+        # Sweeping XJ220 center console + 3 billet HVAC dials + tripmeter (lowered & pulled aft clear of upper dash lip!)
+        con_rot = (math.radians(14.0), math.radians(8.0), 0.0)
+        con_w, con_h = 0.184, 0.178
+        con_y = fascia_y - 0.036
+        con_z = z_dash_front - 0.036
         c_mat = Matrix.Translation(Vector((0.02, con_y, con_z))) @ _rot_mat(con_rot)
         pb_console.add_box(c_mat @ Vector((0.0, 0.0, 0.045)), (con_w + 0.032, con_h + 0.024, 0.088),
                            T_ALCANTARA, rot_euler=con_rot, bevel=0.012, segs=2)
         pb_console.add_box(c_mat @ Vector((0.0, 0.0, -0.002)), (con_w, con_h, 0.012),
                            T_TRIM, rot_euler=con_rot, bevel=0.004, segs=1)
-        pb_aux.add_panel_quad(c_mat @ Vector((0.0, 0.048, -0.009)), 0.145, 0.046, T_SWITCHES, sub=(0.06, 0.06, 0.94, 0.34), rot_euler=con_rot)
+        pb_aux.add_panel_quad(c_mat @ Vector((0.0, 0.046, -0.009)), 0.145, 0.044, T_SWITCHES, sub=(0.06, 0.06, 0.94, 0.34), rot_euler=con_rot)
         for rx in (-0.052, 0.0, 0.052):
-            pb_controls.add_rotary_knob(c_mat @ Vector((rx, -0.022, -0.008)), rot_euler=con_rot, radius=0.015, depth=0.014, tile=T_TRIM, cap_tile=T_ALU)
+            pb_controls.add_rotary_knob(c_mat @ Vector((rx, -0.020, -0.008)), rot_euler=con_rot, radius=0.015, depth=0.014, tile=T_TRIM, cap_tile=T_ALU)
         for i, sx_sw in enumerate((-0.054, -0.018, 0.018, 0.054)):
-            pb_controls.add_box(c_mat @ Vector((sx_sw, -0.068, -0.009)), (0.022, 0.014, 0.008), T_TRIM if i != 0 else T_HARNESS, rot_euler=con_rot, bevel=0.002, segs=1)
+            pb_controls.add_box(c_mat @ Vector((sx_sw, -0.064, -0.009)), (0.022, 0.014, 0.008), T_TRIM if i != 0 else T_HARNESS, rot_euler=con_rot, bevel=0.002, segs=1)
 
         sh_x, sh_z = -0.045, sw_pivot[2] - 0.135
         pb_controls.add_ring_bezel((sh_x, y_tun_top + 0.008, sh_z), 0.046, 0.036, 0.012, T_ALU, rot_euler=(math.radians(90.0), 0.0, 0.0), segs=24)
@@ -1602,6 +1598,9 @@ def rebuild_car(cid, spec):
     I_final = np.concatenate(all_I).astype(np.uint16)
     assert np.all(np.isfinite(E_final)), f"{cid}: NaN/Inf in vertices!"
 
+    avail_names = {t["name"] for t in aj.get("teile", [])}
+    ck_aus = [nm for nm in spec.get("hide_cockpit", []) if nm in avail_names]
+
     cj_out = {
         "version": 2,
         "style": spec["theme"],
@@ -1620,6 +1619,12 @@ def rebuild_car(cid, spec):
         "indizes": int(len(I_final)),
         "teile": parts_out,
     }
+    if ck_aus:
+        cj_out["cockpitAusblenden"] = ck_aus
+    if spec.get("cockpit_fov") is not None:
+        cj_out["cockpitFov"] = float(spec["cockpit_fov"])
+    if spec.get("cockpit_neig") is not None:
+        cj_out["cockpitNeig"] = float(spec["cockpit_neig"])
 
     meta_out, b_out = bin_kompakt.packen(cj_out, E_final, I_final)
     assert len(b_out) == meta_out["indexAb"] + meta_out["indizes"] * 2, f"{cid}: byte length mismatch!"
@@ -1632,24 +1637,7 @@ def rebuild_car(cid, spec):
     with io.open(cp, "w", encoding="utf-8", newline="\n") as f:
         json.dump(meta_out, f, ensure_ascii=False, indent=1)
 
-    # 6. Update auto.json cockpitAusblenden & vr_eye cleanly
-    avail_names = {t["name"] for t in aj.get("teile", [])}
-    aus = list(aj.get("cockpitAusblenden") or [])
-    for nm in spec["hide_auto"]:
-        if nm in avail_names and nm not in aus:
-            aus.append(nm)
-    aj["cockpitAusblenden"] = aus
-    aj["vr_eye"] = [round(float(x), 4) for x in spec["vr_eye"]]
-    with io.open(ap, "w", encoding="utf-8", newline="\n") as f:
-        json.dump(aj, f, ensure_ascii=False, indent=1)
-
-    perf_p = os.path.join(cdir, "auto_perf.json")
-    if os.path.isfile(perf_p):
-        pj = json.load(open(perf_p, encoding="utf-8"))
-        pj["cockpitAusblenden"] = aus
-        pj["vr_eye"] = aj["vr_eye"]
-        with io.open(perf_p, "w", encoding="utf-8", newline="\n") as f:
-            json.dump(pj, f, ensure_ascii=False, indent=1)
+    # Note: Do NOT touch auto.json or auto_perf.json (cockpit.json natively supports cockpitAusblenden, cockpitFov, cockpitNeig).
 
     return cabin_tris, wheel_tris, len(E_final), len(b_out)
 

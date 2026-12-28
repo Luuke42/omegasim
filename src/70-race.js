@@ -5118,14 +5118,10 @@
       wxRegenAbbestellen();
     }
     applySurface();
-    // Audible confirmation: the switch lives on a controller button, where there is nothing
-    // to look at. Rain announces itself with a thunder clap, dry with a short two-tone.
-    if (weather === 'rain' && ambience.thunder && ambience.thunder.length) {
-      playAmbienceOneShot(ambience.thunder[0], 0.7, true);
-    } else if (weather === 'dry') {
-      playTone(520, 0.10, 'sine', 0.14);
-      rennZeitTimeout(() => playTone(780, 0.16, 'sine', 0.14), 110);
-    }
+    // Audible confirmation: the switch lives on a controller button, where there is nothing to look at. Rain announces
+    // itself with a stroke of lightning nearby and its thunder (v2.1.9, 80k), dry with the rain fading out: the toast and
+    // the rumble say it at once. The two beeps that stood here belonged to no race track.
+    if (weather === 'rain' && !vfSchneeAktiv()) blitzDonner(true);
 
     const need = (weather === 'rain' && tyres === 'slick') || (weather === 'dry' && tyres === 'wet');
     showHudToast(weather === 'rain' ? 'Regen' : 'Trocken');

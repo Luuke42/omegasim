@@ -5,14 +5,18 @@
  "atlas_n": "img/autos/ferrari412p/cockpit_atlas_n.webp",
  "vr_eye": [
   0.228,
-  0.707,
+  0.731,
   -0.18
+ ],
+ "cockpitFov": 66,
+ "cockpitAusblenden": [
+  "INT_Shell"
  ],
  "hide_old_interior": true,
  "lenkrad": {
   "pivot": [
    0.228,
-   0.5,
+   0.485,
    0.245
   ],
   "tilt_deg": 17.5,
@@ -23,7 +27,7 @@
    "pos": [
     0.737,
     0.728,
-    0.85
+    0.818
    ],
    "yaw": 14.0
   },
@@ -31,7 +35,7 @@
    "pos": [
     -0.737,
     0.728,
-    0.85
+    0.818
    ],
    "yaw": -14.0
   },
@@ -44,8 +48,8 @@
    "yaw": 0.0
   }
  },
- "ecken": 39812,
- "indizes": 126876,
+ "ecken": 38503,
+ "indizes": 122238,
  "teile": [
   {
    "name": "INT_F412P_Monocoque",
@@ -74,7 +78,7 @@
    "gruppe": "cockpit",
    "rolle": "cockpit",
    "ecke0": 13084,
-   "ecken": 1833,
+   "ecken": 1835,
    "index0": 41478,
    "indizes": 5904,
    "rough": 0.86,
@@ -84,22 +88,21 @@
    "name": "INT_LiveDash",
    "gruppe": "cockpit",
    "rolle": "cockpit_emissive",
-   "ecke0": 14917,
-   "ecken": 187,
+   "ecke0": 14919,
+   "ecken": 215,
    "index0": 47382,
-   "indizes": 504,
+   "indizes": 576,
    "rough": 0.14,
-   "metal": 0.02,
-   "tex": "img/autos/ferrari412p/cockpit_atlas.webp"
+   "metal": 0.02
   },
   {
    "name": "INT_F412P_Controls",
    "gruppe": "cockpit",
    "rolle": "cockpit",
-   "ecke0": 15104,
-   "ecken": 13666,
-   "index0": 47886,
-   "indizes": 45576,
+   "ecke0": 15134,
+   "ecken": 12484,
+   "index0": 47958,
+   "indizes": 41166,
    "rough": 0.16,
    "metal": 0.92
   },
@@ -107,10 +110,10 @@
    "name": "INT_F412P_Accents",
    "gruppe": "cockpit",
    "rolle": "cockpit",
-   "ecke0": 28770,
-   "ecken": 1927,
-   "index0": 93462,
-   "indizes": 7704,
+   "ecke0": 27618,
+   "ecken": 1770,
+   "index0": 89124,
+   "indizes": 7404,
    "rough": 0.28,
    "metal": 0.12
   },
@@ -118,9 +121,9 @@
    "name": "INT_F412P_Seats",
    "gruppe": "cockpit",
    "rolle": "cockpit",
-   "ecke0": 30697,
+   "ecke0": 29388,
    "ecken": 3584,
-   "index0": 101166,
+   "index0": 96528,
    "indizes": 11664,
    "rough": 0.88,
    "metal": 0.02
@@ -129,9 +132,9 @@
    "name": "INT_F412P_Harness",
    "gruppe": "cockpit",
    "rolle": "cockpit",
-   "ecke0": 34281,
+   "ecke0": 32972,
    "ecken": 531,
-   "index0": 112830,
+   "index0": 108192,
    "indizes": 1320,
    "rough": 0.78,
    "metal": 0.12
@@ -140,9 +143,9 @@
    "name": "INT_Spiegel_L",
    "gruppe": "fest",
    "rolle": "spiegel_l",
-   "ecke0": 34812,
+   "ecke0": 33503,
    "ecken": 29,
-   "index0": 114150,
+   "index0": 109512,
    "indizes": 84,
    "rough": 0.04,
    "metal": 0.92
@@ -151,9 +154,9 @@
    "name": "INT_Spiegel_R",
    "gruppe": "fest",
    "rolle": "spiegel_r",
-   "ecke0": 34841,
+   "ecke0": 33532,
    "ecken": 29,
-   "index0": 114234,
+   "index0": 109596,
    "indizes": 84,
    "rough": 0.04,
    "metal": 0.92
@@ -162,9 +165,9 @@
    "name": "INT_Spiegel_M",
    "gruppe": "fest",
    "rolle": "spiegel_m",
-   "ecke0": 34870,
+   "ecke0": 33561,
    "ecken": 29,
-   "index0": 114318,
+   "index0": 109680,
    "indizes": 84,
    "rough": 0.04,
    "metal": 0.92
@@ -173,9 +176,9 @@
    "name": "INT_F412P_WheelRim",
    "gruppe": "lenkrad",
    "rolle": "cockpit",
-   "ecke0": 34899,
+   "ecke0": 33590,
    "ecken": 994,
-   "index0": 114402,
+   "index0": 109764,
    "indizes": 4320,
    "rough": 0.58,
    "metal": 0.04
@@ -184,9 +187,9 @@
    "name": "INT_F412P_WheelSpokes",
    "gruppe": "lenkrad",
    "rolle": "cockpit",
-   "ecke0": 35893,
+   "ecke0": 34584,
    "ecken": 3036,
-   "index0": 118722,
+   "index0": 114084,
    "indizes": 5406,
    "rough": 0.62,
    "metal": 0.18
@@ -195,9 +198,9 @@
    "name": "INT_F412P_WheelHub",
    "gruppe": "lenkrad",
    "rolle": "cockpit",
-   "ecke0": 38929,
+   "ecke0": 37620,
    "ecken": 544,
-   "index0": 124128,
+   "index0": 119490,
    "indizes": 1536,
    "rough": 0.2,
    "metal": 0.88
@@ -206,22 +209,22 @@
    "name": "INT_F412P_WheelCrest",
    "gruppe": "lenkrad",
    "rolle": "cockpit",
-   "ecke0": 39473,
+   "ecke0": 38164,
    "ecken": 339,
-   "index0": 125664,
+   "index0": 121026,
    "indizes": 1212,
    "rough": 0.32,
    "metal": 0.0
   }
  ],
  "format": "k16",
- "indexAb": 557368,
+ "indexAb": 539042,
  "quant": {
   "pos": [
    0.0,
    0.5134433135390282,
    0.19374221563339233,
-   2.2775952160498495e-05,
+   2.28353694436475e-05,
    1.301441438161636e-05,
    2.185912077982883e-05
   ],

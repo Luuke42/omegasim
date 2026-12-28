@@ -475,7 +475,7 @@
         vfSpbSetzen(gl, u, K, w, h, false);
         gl.uniform1f(u.hofK, VF_KAMERA.hof); gl.uniform2f(u.px, 1 / w, 1 / h); gl.uniform1f(u.gestaucht, taa ? 1 : 0); gl.uniform1f(u.scharf, taa ? VF_KAMERA.scharf : 0);
         gl.uniform1f(u.asp, w / Math.max(1, h)); gl.uniform1f(u.zeit, (performance.now() / 1000) % 100); gl.uniform1f(u.korn, VF_KAMERA.korn);
-        gl.uniform1f(u.vign, VF_KAMERA.vignette); gl.uniform1f(u.bel, VF.belKam || 1);
+        gl.uniform1f(u.vign, VF_KAMERA.vignette); gl.uniform1f(u.bel, (VF.belKam || 1) * vfBlitzLicht());   // v2.1.9: Blitz (80k)
       });
       zurueck();
       return;

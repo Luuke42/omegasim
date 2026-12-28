@@ -21,10 +21,16 @@ import sys
 import bpy
 import bmesh
 from mathutils import Matrix, Vector
+import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+import bin_kompakt
+
 AUTOS_DIR = os.path.join(REPO, "img", "autos")
+WHEEL_ATLAS = "img/autos/vr_wheels_atlas.webp"
 
 NATIVE_OK = {
     "audirs5", "bmwm4gt3", "capri_gr5", "caravelle", "corvettec6r",
@@ -49,6 +55,7 @@ LOWPOLY_OLD_INT = {"saxxon", "morley900", "fmccentre04"}
 WOOD_ACCENT_RALLY = {"rally_mini", "rally_fulvia"}
 CLASSIC_BLACK_RALLY = {"rally_alpine", "rally_escort1800", "rally_fiat131", "rally_porsche911", "rally_e30", "rally_stratos"}
 BULLET_MIRROR_RALLY = {"rally_mini", "rally_fulvia", "rally_alpine", "rally_escort1800", "rally_fiat131", "rally_stratos"}
+CLASSIC_STALK_MIRROR_RALLY = {"rally_mini", "rally_fulvia", "rally_alpine", "rally_escort1800", "rally_fiat131", "rally_porsche911", "rally_stratos"}
 CHROME_MIRROR_RALLY = {"rally_mini", "rally_fulvia"}
 SILVER_SPOKE_RALLY = {"rally_mini", "rally_fulvia", "rally_alpine", "rally_escort1800", "rally_fiat131"}
 LOW_HANDBRAKE_CLASSIC = {"rally_e30", "rally_stratos"}
@@ -57,19 +64,23 @@ NATIVE_MIRROR_CARS = {
         "cw": 0.75, "dx": 0.345,
         "y_eye": 0.900, "z_eye": -0.055, "sw_z": 0.460,
         "y_door_top": 0.775,
+        "y_hdr": 1.175, "z_hdr": 0.250,
         "m_l_center": (0.782, 0.845, 0.483), "m_size": (0.096, 0.084), "m_yaw": 10.0, "m_round": 0.82,
         "sp_l_pos": [0.780, 0.845, 0.480],
         "sp_m_pos": [0.0, 1.060, -1.990],
-        "m_center": (0.020, 0.988, 0.428),
+        "m_center": (0.075, 1.055, 0.355),
+        "hide_cockpit": ["WISUNSHADE_s_0", "WIINSUNSHAD_s_0"],
     },
     "fmccentre04": {
         "cw": 0.76, "dx": 0.335,
         "y_eye": 0.985, "z_eye": -0.175, "sw_z": 0.340,
         "y_door_top": 0.770,
+        "y_hdr": 1.228, "z_hdr": 0.235,
         "m_l_center": (0.858, 0.822, 0.446), "m_size": (0.136, 0.084), "m_yaw": 11.5, "m_round": 0.65,
         "sp_l_pos": [0.858, 0.822, 0.448],
         "sp_m_pos": [0.0, 1.260, -2.200],
-        "m_center": (0.020, 1.102, 0.365),
+        "m_center": (0.065, 1.115, 0.380),
+        "hide_cockpit": ["WISUNSHADE_s_0", "WIINSUNSHAD_s_0"],
     },
 }
 
@@ -235,6 +246,15 @@ def measure_car_hull(car_dir, car_id=""):
     roof_hw = _percentile(hdr_x, 0.95) if hdr_x else half_w * 0.64
     roof_hw = max(0.46, min(door_hw - 0.06, roof_hw))
 
+    # Measure exact exterior roof underside inside the overhead cabin zone so interior headliner ALWAYS seals below exterior paint!
+    roof_under_y = [
+        p[1] for p in body_pts
+        if abs(p[0]) <= roof_hw * 0.68
+        and (z_hdr - 0.32) <= p[2] <= (z_hdr + 0.04)
+        and p[1] >= y_ws_base + 0.14
+    ]
+    y_roof_under = min(roof_under_y) if roof_under_y else y_hdr
+
     # Interior cabin half-width sealed cleanly inside exterior door shell
     cw = max(0.60, min(half_w - 0.045, door_hw - 0.025))
     z_front = z_ws_base
@@ -245,7 +265,7 @@ def measure_car_hull(car_dir, car_id=""):
         "by_min": by_min, "by_max": by_max,
         "bz_min": bz_min, "bz_max": bz_max,
         "L": L, "half_w": half_w, "door_hw": door_hw, "roof_hw": roof_hw, "cw": cw,
-        "y_floor": y_floor, "y_cowl": y_cowl, "y_roof": y_roof,
+        "y_floor": y_floor, "y_cowl": y_cowl, "y_roof": y_roof, "y_roof_under": y_roof_under,
         "z_hdr": z_hdr, "y_hdr": y_hdr,
         "z_ws_base": z_ws_base, "y_ws_base": y_ws_base,
         "z_front": z_front, "z_rear": z_rear, "z_mid": z_mid,
@@ -266,6 +286,10 @@ def _tile_uv_bounds(tile, sub=(0.0, 0.0, 1.0, 1.0), pad=0.006):
 
 
 def _uv_tile(bm, uv_layer, tile, u_scale=1.6, v_scale=1.6, full_fit=False, face_filter=None, sub=(0.0, 0.0, 1.0, 1.0)):
+    # Fine realistic motorsport carbon weave (never coarse 2 cm carbon bricks!)
+    if not full_fit and tile == T_CARBON:
+        u_scale = max(u_scale * 3.2, 7.5)
+        v_scale = max(v_scale * 3.2, 7.5)
     u0, v0, du, dv = _tile_uv_bounds(tile, sub=sub, pad=0.008)
     faces = bm.faces if face_filter is None else face_filter
     if not faces:
@@ -647,6 +671,69 @@ class PartBuilder:
         _uv_tile(self.bm, self.uv_layer, tile_bezel, u_scale=2.5, v_scale=2.5, face_filter=bezel_faces)
         _uv_tile(self.bm, self.uv_layer, tile_shell, u_scale=2.0, v_scale=2.0, face_filter=shell_faces)
 
+    def add_mirror_backing_cup(self, center, rx, ry, yaw_deg, depth=0.022, rim_t=0.006, round_power=0.72, tile=T_TRIM, segs=24):
+        """Opaque sculpted dark backing cup & slim bezel behind a native mirror pane (stops track/sky bleed-through!)."""
+        segs = max(24, int(segs))
+        mat = Matrix.Translation(Vector(center)) @ Matrix.Rotation(math.radians(yaw_deg), 4, "Y")
+
+        def _cpt(a, ax, ay):
+            ca, sa = math.cos(a), math.sin(a)
+            return math.copysign(abs(ca) ** round_power, ca) * ax, math.copysign(abs(sa) ** round_power, sa) * ay
+
+        r_in_f, r_out_f, r_out_b = [], [], []
+        for i in range(segs):
+            a = i * math.tau / segs
+            ix, iy = _cpt(a, rx * 0.99, ry * 0.99)
+            ox, oy = _cpt(a, rx + rim_t, ry + rim_t)
+            r_in_f.append(self.bm.verts.new(mat @ Vector((ix, iy, 0.0025))))
+            r_out_f.append(self.bm.verts.new(mat @ Vector((ox, oy, 0.000))))
+            r_out_b.append(self.bm.verts.new(mat @ Vector((ox * 0.90, oy * 0.90, depth))))
+        vc_b = self.bm.verts.new(mat @ Vector((0.0, 0.0, depth + 0.003)))
+        vc_f = self.bm.verts.new(mat @ Vector((0.0, 0.0, 0.004)))
+        faces = []
+        for i in range(segs):
+            inext = (i + 1) % segs
+            faces.append(self.bm.faces.new((r_out_f[i], r_in_f[i], r_in_f[inext], r_out_f[inext])))
+            faces.append(self.bm.faces.new((r_in_f[i], vc_f, r_in_f[inext])))
+            faces.append(self.bm.faces.new((r_out_b[i], r_out_f[i], r_out_f[inext], r_out_b[inext])))
+            faces.append(self.bm.faces.new((r_out_b[i], r_out_b[inext], vc_b)))
+        self.bm.normal_update()
+        _uv_tile(self.bm, self.uv_layer, tile, u_scale=2.5, v_scale=2.5, face_filter=faces)
+
+    def add_mirror_sail_wedge(self, sg, x_inner, y_base, z_front, z_back, h_top, thick=0.016, tile=T_TRIM):
+        """Slim beveled triangular door-corner mirror sail wedge (replaces boxy freestanding brick!)."""
+        # 3 triangle corners in YZ plane extruded cleanly in X by `thick`
+        x0 = sg * x_inner
+        x1 = sg * (x_inner + thick)
+        p_in = [
+            Vector((x0, y_base, z_back)),
+            Vector((x0, y_base, z_front)),
+            Vector((x0, y_base + h_top, z_front - 0.018)),
+        ]
+        p_out = [
+            Vector((x1, y_base + 0.004, z_back + 0.006)),
+            Vector((x1, y_base + 0.004, z_front - 0.006)),
+            Vector((x1, y_base + h_top - 0.006, z_front - 0.022)),
+        ]
+        vi = [self.bm.verts.new(p) for p in p_in]
+        vo = [self.bm.verts.new(p) for p in p_out]
+        faces_before = set(self.bm.faces)
+        if sg > 0:
+            self.bm.faces.new((vi[0], vi[1], vi[2]))
+            self.bm.faces.new((vo[2], vo[1], vo[0]))
+            for k in range(3):
+                kn = (k + 1) % 3
+                self.bm.faces.new((vi[k], vo[k], vo[kn], vi[kn]))
+        else:
+            self.bm.faces.new((vi[2], vi[1], vi[0]))
+            self.bm.faces.new((vo[0], vo[1], vo[2]))
+            for k in range(3):
+                kn = (k + 1) % 3
+                self.bm.faces.new((vi[kn], vo[kn], vo[k], vi[k]))
+        new_faces = [f for f in self.bm.faces if f not in faces_before]
+        self.bm.normal_update()
+        _uv_tile(self.bm, self.uv_layer, tile, u_scale=2.5, v_scale=2.5, face_filter=new_faces)
+
     def add_pleated_boot(self, base_center, top_center, r_base, r_top, tile, folds=5, segs=24):
         """Multi-fold rubber/leather pleated gearshift gaiter boot (>=24 segs)."""
         segs = max(24, int(segs))
@@ -1009,8 +1096,9 @@ def _build_steering_wheel_part(pivot, style, radius=0.156, tilt_deg=20.0, rim_ti
     return pb
 
 
-def _build_rally_interior(car_id, hull, style):
-    """Builds film-reference AAA cockpit for all 20 Rally cars (`VR_RALLY_20`)."""
+def _build_rally_interior(car_id, hull, style, pres_cfg=None):
+    """Builds film-reference AAA cockpit for all 20 Rally cars (`VR_RALLY_20`), anchored to ACTUAL final vr_eye."""
+    pres_cfg = pres_cfg or {}
     native_cfg = NATIVE_MIRROR_CARS.get(car_id)
     is_native_shell = native_cfg is not None
     is_wood = car_id in WOOD_ACCENT_RALLY
@@ -1021,6 +1109,7 @@ def _build_rally_interior(car_id, hull, style):
     is_porsche = (car_id == "rally_porsche911")
     is_stratos = (car_id == "rally_stratos")
     has_bullet_mirror = car_id in BULLET_MIRROR_RALLY
+    has_classic_stalk = car_id in CLASSIC_STALK_MIRROR_RALLY
     has_chrome_mirror = car_id in CHROME_MIRROR_RALLY
     has_silver_spokes = car_id in SILVER_SPOKE_RALLY
 
@@ -1028,37 +1117,79 @@ def _build_rally_interior(car_id, hull, style):
     dx = native_cfg["dx"] if is_native_shell else min(cw * 0.45, max(0.265, cw * 0.435))
     yf = hull["y_floor"]
     yr = hull["y_roof"]
-    y_hdr = hull["y_hdr"]
-    z_hdr = hull["z_hdr"]
+    y_hdr = native_cfg["y_hdr"] if (is_native_shell and "y_hdr" in native_cfg) else hull["y_hdr"]
+    z_hdr = native_cfg["z_hdr"] if (is_native_shell and "z_hdr" in native_cfg) else hull["z_hdr"]
+    y_roof_under = hull.get("y_roof_under", y_hdr)
     y_ws_base = hull["y_ws_base"]
     z_ws_base = hull["z_ws_base"]
     roof_hw = hull["roof_hw"]
     half_w = hull["half_w"]
     zr = hull["z_rear"]
 
-    # ---- 1. Ergonomic Cockpit Layout Anchored to Measured Windshield Plane ----
+    # Anchor y_hdr_eff cleanly inside/below exterior roof underside so painted roof skin NEVER hangs below interior headliner!
+    if is_stratos:
+        y_hdr_eff = min(y_hdr + 0.012, y_roof_under - 0.006)
+    elif not is_native_shell:
+        y_hdr_eff = min(y_hdr, y_roof_under - 0.004)
+    else:
+        y_hdr_eff = y_hdr
+    yr_eff = max(yr, y_hdr_eff + 0.018)
+
+    # ---- 1. Ergonomic Cockpit Layout Anchored to ACTUAL Preserved Final vr_eye & sw_pivot ----
     sw_r = 0.152
-    tilt_deg = 20.0
-    if is_native_shell:
+    tilt_deg = float(pres_cfg.get("tilt_deg", 20.0))
+    if pres_cfg.get("vr_eye") is not None:
+        x_eye, y_eye, z_eye = [float(v) for v in pres_cfg["vr_eye"]]
+        dx = x_eye
+    elif is_native_shell:
+        x_eye = dx
         y_eye = native_cfg["y_eye"]
         z_eye = native_cfg["z_eye"]
-        sw_z = native_cfg["sw_z"]
     else:
-        # Anchor eye height cleanly to windshield base with guaranteed headroom below windshield header
-        y_eye = min(y_hdr - 0.155, max(yf + 0.56, y_ws_base + 0.115))
+        x_eye = dx
+        y_eye = min(y_hdr_eff - 0.155, max(yf + 0.56, y_ws_base + 0.115))
         if y_ws_base < 0.72:
-            y_eye = min(y_hdr - 0.145, y_ws_base + 0.120)
+            y_eye = min(y_hdr_eff - 0.145, y_ws_base + 0.120)
         z_gauge_target = z_ws_base - 0.135
-        sw_z = z_gauge_target - 0.205
-        z_eye = sw_z - 0.515
+        z_eye = (z_gauge_target - 0.205) - 0.515
 
-    sw_y = y_eye - 0.156
-    dash_top = sw_y + 0.044  # 11.2 cm below y_eye -> crisp road view & unoccluded recessed binnacle!
+    # On rally_stratos, nudge vr_eye[1] down -0.018 m (0.8516 -> 0.8336, idempotent!)
+    if is_stratos and y_eye > 0.840:
+        y_eye = round(y_eye - 0.018, 4)
+
+    if pres_cfg.get("sw_pivot") is not None:
+        sw_x, sw_y, sw_z = [float(v) for v in pres_cfg["sw_pivot"]]
+    elif is_native_shell:
+        sw_x, sw_z = dx, native_cfg["sw_z"]
+        sw_y = y_eye - 0.156
+    else:
+        sw_x = dx
+        sw_z = (z_ws_base - 0.135) - 0.205
+        sw_y = y_eye - 0.156
+
+    cam_fov = float(pres_cfg.get("cockpitFov") or 66.0)
+    cam_neig = float(pres_cfg.get("cockpitNeig") if pres_cfg.get("cockpitNeig") is not None else 2.58)
+
+    dash_top = sw_y + 0.044
     z_gauge = sw_z + 0.205
     z_dash_front = z_gauge - 0.032
     z_seat = z_eye - 0.060
-    sw_pivot = (dx, sw_y, sw_z)
+    sw_pivot = (sw_x, sw_y, sw_z)
     vr_eye = (dx, y_eye, z_eye)
+
+    def _ndc_xy(px, py, pz):
+        dx_ = px - vr_eye[0]
+        dy_ = py - vr_eye[1]
+        dz_ = pz - vr_eye[2]
+        pr = math.radians(cam_neig)
+        zc_ = -dy_ * math.sin(pr) + dz_ * math.cos(pr)
+        yc_ = dy_ * math.cos(pr) + dz_ * math.sin(pr)
+        xc_ = -dx_
+        ty_ = math.tan(math.radians(cam_fov) * 0.5)
+        tx_ = ty_ * (16.0 / 9.0)
+        if zc_ <= 0.02:
+            return (99.0, 99.0)
+        return (xc_ / (zc_ * tx_), yc_ / (zc_ * ty_))
 
     # ---- 2. Part Builders ----
     pb_dash = PartBuilder("INT_VR_Dash", rough=0.88 if not is_wood else 0.48, metal=0.05 if not is_wood else 0.12)
@@ -1095,6 +1226,8 @@ def _build_rally_interior(car_id, hull, style):
         y_door_top = native_cfg["y_door_top"]
     else:
         y_door_top = max(dash_top + 0.015, y_ws_base + 0.015, y_uvrcut + 0.035)
+        if is_stratos:
+            y_door_top += 0.016
     door_h = max(0.36, y_door_top - yf)
     door_z_max = z_cowl_fwd if not is_native_shell else (z_ws_base - 0.04)
     door_len = door_z_max - cabin_z_min
@@ -1112,103 +1245,124 @@ def _build_rally_interior(car_id, hull, style):
         pb_cabin.add_box((sg * (cw - 0.032), yf + door_h * 0.56, z_seat + 0.24), (0.044, 0.050, 0.34), T_LEATHER, bevel=0.012, segs=2)
         pb_harness.add_box((sg * (cw - 0.026), yf + door_h * 0.42, z_seat + 0.30), (0.012, 0.125, 0.032), T_HARNESS, bevel=0.002, segs=1)
 
-    # ---- 4. Windshield Frame, Roof Headliner, Rally Sunstrip & FIA Roll Cage (>=24-seg smooth tubes!) ----
-    # Interpolate along measured windshield plane from top header (z_hdr, y_hdr) to base (z_ws_base, y_ws_base)
+    # ---- 4. Windshield Frame, Widened Roof Headliner, Sleek Rally Sunstrip & Flush FIA Roll Cage ----
+    # Interpolate along measured windshield plane from top header (z_hdr, y_hdr_eff) to base (z_ws_base, y_ws_base)
     def _ws_pt(t):
-        return (z_hdr + (z_ws_base - z_hdr) * t, y_hdr + (y_ws_base - y_hdr) * t)
+        return (z_hdr + (z_ws_base - z_hdr) * t, y_hdr_eff + (y_ws_base - y_hdr_eff) * t)
 
-    # Solve where sloped windshield reaches pitch = +23.5° from vr_eye (top ~11% of 16:9 screen -> clean rally sunstrip!)
-    tan_sun = math.tan(math.radians(23.5))
-    t_sun = 0.22
-    for cand in range(4, 48):
+    # Recompute sunstrip depth from ACTUAL final vr_eye, cockpitFov & cockpitNeig -> sleek ~8-10% header (NDC Y ~ +0.83)!
+    t_sun = 0.04
+    max_t_sun = 0.05 if is_stratos else 0.17
+    for cand in range(4, int(max_t_sun * 100) + 1):
         tc = cand / 100.0
         zc, yc = _ws_pt(tc)
-        if zc > z_eye + 0.12 and (yc - y_eye) / (zc - z_eye) <= tan_sun:
+        if zc > z_eye + 0.12:
+            _, ny_s = _ndc_xy(0.0, yc, zc)
             t_sun = tc
-            break
+            if ny_s <= 0.84:
+                break
     z_sun_bot, y_sun_bot = _ws_pt(t_sun)
-    # Clamp sunstrip width along roof taper
-    w_top = roof_hw * 0.96
-    w_sun = roof_hw + (cw - roof_hw) * t_sun
+    # Widen headliner & sunstrip to max(w_top, cw) * 2.14 sealing completely past cant rails & A-pillars (fixes rally_mini sky hole!)
+    w_top = roof_hw * 0.98
+    w_seal = max(w_top, cw) * 2.14
 
     if not is_native_shell:
-        # Interior dark charcoal roof headliner sealing the cut exterior roof completely!
-        z_roof_mid = 0.5 * (cabin_z_min + z_hdr)
-        pb_cabin.add_box((0.0, y_hdr + 0.012, z_roof_mid), (w_top * 2.04, 0.032, max(0.30, z_hdr - cabin_z_min + 0.06)), T_ALCANTARA, bevel=0.008, segs=1, u_scale=1.8, v_scale=1.8)
-        # Forward windshield header bolster + angled matte-black rally sunstrip visor bridging A-pillars!
-        sun_dz = z_sun_bot - z_hdr
-        sun_dy = y_hdr - y_sun_bot
-        sun_len = math.hypot(sun_dz, sun_dy)
-        sun_ang = math.atan2(sun_dy, max(1e-4, sun_dz))  # positive pitch downward along windshield slope
+        # Widened interior dark charcoal roof headliner seated strictly BELOW exterior roof underside (zero white/livery bleed-through!)
+        z_roof_mid = 0.5 * ((cabin_z_min - 0.04) + (z_hdr + 0.06))
+        y_hl_bot = min(y_hdr_eff - 0.002, y_roof_under - (0.016 if car_id == "rally_mini" else 0.007))
         pb_cabin.add_box(
-            (0.0, 0.5 * (y_hdr + y_sun_bot) + 0.004, 0.5 * (z_hdr + z_sun_bot)),
-            (w_sun * 2.04, 0.022, sun_len + 0.04),
-            T_TRIM, rot_euler=(sun_ang, 0.0, 0.0), bevel=0.006, segs=1, u_scale=1.5, v_scale=1.5,
+            (0.0, y_hl_bot + 0.015, z_roof_mid),
+            (w_seal, 0.030, max(0.36, (z_hdr + 0.06) - (cabin_z_min - 0.04))),
+            T_ALCANTARA, bevel=0.006, segs=1, u_scale=1.8, v_scale=1.8,
+        )
+        # Sleek angled matte-black rally sunstrip visor bridging past both A-pillars!
+        sun_dz = z_sun_bot - z_hdr
+        sun_dy = y_hdr_eff - y_sun_bot
+        sun_len = math.hypot(sun_dz, sun_dy)
+        sun_ang = math.atan2(sun_dy, max(1e-4, sun_dz))
+        pb_cabin.add_box(
+            (0.0, 0.5 * (y_hdr_eff + y_sun_bot) + 0.003, 0.5 * (z_hdr + z_sun_bot)),
+            (w_seal, 0.018, sun_len + 0.032),
+            T_TRIM, rot_euler=(sun_ang, 0.0, 0.0), bevel=0.005, segs=1, u_scale=1.5, v_scale=1.5,
         )
         # Sculpted >=24-seg smooth A-pillars, roof cant rails & B-pillars following measured windshield slope
         for sg in (-1.0, 1.0):
-            p_a_bot = (sg * (cw - 0.012), y_door_top - 0.01, z_ws_base - 0.02)
-            p_a_mid = (sg * (cw + (w_top - cw) * 0.52), y_door_top + (y_hdr - y_door_top) * 0.52, z_ws_base + (z_hdr - z_ws_base) * 0.52)
-            p_a_top = (sg * (w_top - 0.01), y_hdr - 0.015, z_hdr)
-            p_b_top = (sg * (w_top - 0.01), y_hdr - 0.015, cabin_z_min + 0.14)
+            p_a_bot = (sg * (cw - 0.012), y_door_top - 0.010, z_ws_base - 0.020)
+            p_a_mid = (sg * (cw + (w_top - cw) * 0.52), y_door_top + (y_hdr_eff - y_door_top) * 0.52, z_ws_base + (z_hdr - z_ws_base) * 0.52)
+            p_a_top = (sg * (w_top - 0.008), y_hdr_eff - 0.006, z_hdr)
+            p_b_top = (sg * (w_top - 0.008), y_hdr_eff - 0.006, cabin_z_min + 0.14)
             p_b_bot = (sg * (cw - 0.015), y_door_top, cabin_z_min + 0.04)
             pb_cabin.add_curved_tube([p_a_bot, p_a_mid, p_a_top, p_b_top], 0.026, T_TRIM, segs=24)
             pb_cabin.add_tube(p_b_bot, p_b_top, 0.028, T_TRIM, segs=24)
 
-    # Full FIA Tubular Steel Roll Cage (>=24 smooth segments, tucked header bar & clean black FIA foam padding!)
-    rc_r = 0.0190
-    cage_top_y = (y_hdr - 0.018) if not is_native_shell else (y_hdr - 0.026)
-    cage_top_z = z_hdr - 0.035
-    cage_w_top = (w_top - 0.040) if not is_native_shell else (cw - 0.12)
-    cage_w_bot = cw - 0.052
+    # Full FIA Tubular Steel Roll Cage (>=24 smooth segments, A-pillar leg tucked DIRECTLY FLUSH behind inner A-pillar -> ZERO twin pillars / knee kink!)
+    rc_r = 0.0165
+    cage_top_y = (y_hdr_eff + 0.004) if is_stratos else ((y_hdr_eff - 0.008) if not is_native_shell else (y_hdr_eff - 0.004))
+    cage_top_z = z_hdr - 0.018
+    cage_w_top = (w_top - 0.014) if not is_native_shell else (roof_hw - 0.025)
+    cage_w_bot = cw - 0.048
     for sg in (-1.0, 1.0):
-        # Main rear hoop vertical leg -> cant rail -> A-pillar front leg tucked neatly behind pillar!
         p_rear_bot = (sg * cage_w_bot, yf + 0.03, cabin_z_min + 0.14)
         p_rear_top = (sg * cage_w_top, cage_top_y, cabin_z_min + 0.16)
         p_front_top = (sg * cage_w_top, cage_top_y, cage_top_z)
-        p_front_mid = (sg * (cage_w_top + (cage_w_bot - cage_w_top) * 0.65), y_door_top + (cage_top_y - y_door_top) * 0.35, z_ws_base - 0.16)
-        p_front_bot = (sg * cage_w_bot, dash_top - 0.04, z_dash_front + 0.06)
-        pb_cage.add_curved_tube([p_rear_bot, p_rear_top, p_front_top, p_front_mid, p_front_bot], rc_r, T_CAGE, segs=24)
-        # Continuous FIA black foam roll-cage padding sleeve along cant rail & full A-pillar leg
-        pb_cabin.add_curved_tube([p_rear_top, p_front_top, p_front_mid, p_front_bot], rc_r + 0.0052, T_TRIM, segs=24, cap_ends=True)
-        # Door intrusion diagonal bar (smooth >=24-seg!)
-        pb_cage.add_tube((sg * cage_w_bot, yf + 0.09, cabin_z_min + 0.16), (sg * cage_w_bot, y_door_top - 0.13, z_dash_front - 0.04), 0.0165, T_CAGE, segs=24)
-        # Tucked dark welded gusset collar behind A-pillar bend
-        pb_cabin.add_box(
-            (sg * (cage_w_top + 0.004), cage_top_y - 0.018, cage_top_z + 0.025),
-            (0.008, 0.036, 0.055), T_TRIM, rot_euler=(0.35, 0.0, 0.0), bevel=0.002, segs=1,
+        # Straight along windshield slope directly flush behind inner A-pillar (ZERO sky slit, ZERO knee kink!)
+        p_front_mid = (
+            sg * ((cw - 0.018) + (cage_w_top - (cw - 0.018)) * 0.52),
+            y_door_top + (cage_top_y - y_door_top) * 0.52 - 0.004,
+            z_ws_base + (z_hdr - z_ws_base) * 0.52 - 0.020,
         )
-    # Main hoop crossbar, front header bar (wrapped in dark FIA padding tucked inside header), harness bar & X-brace
-    seat_h = max(0.54, min(0.70, (yr - yf) * 0.64))
+        p_front_sill = (sg * (cw - 0.020), y_door_top - 0.016, z_ws_base - 0.038)
+        p_front_bot = (sg * cage_w_bot, dash_top - 0.055, z_dash_front + 0.05)
+        pb_cage.add_curved_tube([p_rear_bot, p_rear_top, p_front_top, p_front_mid, p_front_sill, p_front_bot], rc_r, T_CAGE, segs=24)
+        pb_cabin.add_curved_tube([p_rear_top, p_front_top, p_front_mid], rc_r + 0.0042, T_TRIM, segs=24, cap_ends=True)
+        # Door intrusion diagonal bar (smooth >=24-seg!)
+        pb_cage.add_tube((sg * cage_w_bot, yf + 0.09, cabin_z_min + 0.16), (sg * cage_w_bot, y_door_top - 0.13, z_dash_front - 0.04), 0.0155, T_CAGE, segs=24)
+        # (Removed dangling tilted A-pillar gusset box!)
+    # Main hoop crossbar, high tucked front header bar, harness bar & X-brace
+    seat_h = max(0.54, min(0.70, (yr_eff - yf) * 0.64))
     pb_cage.add_tube((-cage_w_top, cage_top_y, cabin_z_min + 0.16), (cage_w_top, cage_top_y, cabin_z_min + 0.16), rc_r, T_CAGE, segs=24)
-    pb_cabin.add_tube((-cage_w_top, cage_top_y, cage_top_z), (cage_w_top, cage_top_y, cage_top_z), 0.020, T_TRIM, segs=24)
-    pb_cage.add_tube((-cage_w_bot, yf + seat_h * 0.64, cabin_z_min + 0.15), (cage_w_bot, yf + seat_h * 0.64, cabin_z_min + 0.15), 0.017, T_CAGE, segs=24)
-    pb_cage.add_tube((-cage_w_top * 0.92, cage_top_y - 0.02, cabin_z_min + 0.16), (cage_w_bot - 0.02, yf + 0.10, cabin_z_min + 0.14), 0.016, T_CAGE, segs=24)
-    pb_cage.add_tube((cage_w_top * 0.92, cage_top_y - 0.02, cabin_z_min + 0.16), (-cage_w_bot + 0.02, yf + 0.10, cabin_z_min + 0.14), 0.016, T_CAGE, segs=24)
+    pb_cabin.add_tube((-cage_w_top, cage_top_y + 0.006, cage_top_z), (cage_w_top, cage_top_y + 0.006, cage_top_z), 0.017, T_TRIM, segs=24)
+    pb_cage.add_tube((-cage_w_bot, yf + seat_h * 0.64, cabin_z_min + 0.15), (cage_w_bot, yf + seat_h * 0.64, cabin_z_min + 0.15), 0.016, T_CAGE, segs=24)
+    pb_cage.add_tube((-cage_w_top * 0.92, cage_top_y - 0.02, cabin_z_min + 0.16), (cage_w_bot - 0.02, yf + 0.10, cabin_z_min + 0.14), 0.015, T_CAGE, segs=24)
+    pb_cage.add_tube((cage_w_top * 0.92, cage_top_y - 0.02, cabin_z_min + 0.16), (-cage_w_bot + 0.02, yf + 0.10, cabin_z_min + 0.14), 0.015, T_CAGE, segs=24)
 
     # ---- 5. ALL 3 Live 3D Mirrors (`L`, `R`, `M`) with Sculpted Hollowed Housings & Valid -Z Normals ----
-    # 5A. Center Interior Rearview Mirror `M` mounted cleanly below upper windshield header / sunstrip!
+    # 5A. Center Interior Rearview Mirror `M` framed cleanly inside 16:9 viewport (NDC X <= +0.62) + dynamic roof stalk!
+    m_yaw = -8.0  # angled gently toward LHD driver!
+    m_w, m_h, m_d = 0.166, 0.044, 0.022
     if is_native_shell:
         mx_c, my_c, mz_c = native_cfg["m_center"]
         sp_m_pos = native_cfg["sp_m_pos"]
     else:
-        # Place center mirror right under the sloped windshield sunstrip at pitch ~ +17.0° from vr_eye
-        t_m = min(0.55, t_sun + 0.10)
+        # Place center mirror forward (+0.05 m) & shifted leftward (+0.075) cleanly below sunstrip!
+        t_m = min(0.46, t_sun + 0.11)
         zm_ws, ym_ws = _ws_pt(t_m)
-        mz_c = max(z_eye + 0.44, min(z_ws_base - 0.14, zm_ws - 0.035))
-        # Target vertical pitch +16.5° above eye (cleanly in upper ~18% of screen, well below +23.5° sunstrip)
-        my_target = y_eye + (mz_c - z_eye) * math.tan(math.radians(16.8))
-        my_c = min(ym_ws - 0.035, max(y_eye + 0.105, my_target))
-        mx_c = 0.025  # slightly left of centerline so azimuth is cleanly ~ -26°..-33° from LHD eye
-        sp_m_pos = [0.0, round(min(yr - 0.05, max(1.00, y_hdr - 0.10)), 3), round(min(hull["bz_min"], hull["spoiler_zmin"]) - 0.06, 3)]
+        mz_c = max(z_eye + 0.49, min(z_ws_base - 0.08, zm_ws + 0.020))
+        # Target vertical NDC Y around +0.50..+0.62 (cleanly below sunstrip, well above horizon!)
+        my_target = y_eye + (mz_c - z_eye) * math.tan(math.radians(max(10.0, cam_fov * 0.5 * 0.56 - cam_neig)))
+        my_c = min(y_sun_bot - 0.036, ym_ws - 0.026, max(y_eye + 0.085, my_target))
+        mx_c = 0.075
+        sp_m_pos = [0.0, round(min(yr_eff - 0.05, max(1.00, y_hdr_eff - 0.10)), 3), round(min(hull["bz_min"], hull["spoiler_zmin"]) - 0.06, 3)]
 
-    m_yaw = -8.5  # angled gently toward LHD driver!
-    m_w, m_h, m_d = 0.172, 0.046, 0.022
-    # Sculpted hollowed housing + >=24-seg ball-joint stalk anchored up into windshield header/sunstrip
+    # Dynamically enforce right edge of INT_VR_Spiegel_M strictly <= NDC X +0.60 (ZERO right-edge clipping!)
+    nx_r, _ = _ndc_xy(mx_c - m_w * 0.5, my_c, mz_c)
+    if nx_r > 0.60:
+        pr = math.radians(cam_neig)
+        dz_m = -(my_c - y_eye) * math.sin(pr) + (mz_c - z_eye) * math.cos(pr)
+        tx_ = math.tan(math.radians(cam_fov) * 0.5) * (16.0 / 9.0)
+        max_dx_right = 0.58 * dz_m * tx_
+        mx_c = min(dx - 0.06, max(mx_c, (dx - max_dx_right) + m_w * 0.5))
+
+    # Sculpted hollowed housing + TOP-anchored ball joint + dynamic stalk seated solidly into roof header/sunstrip!
     pb_cabin.add_sculpted_mirror_housing((mx_c, my_c, mz_c), m_w, m_h, m_d, m_yaw, T_TRIM, T_TRIM, bullet=False, segs=28)
-    pb_cabin.add_sphere((mx_c, my_c + 0.010, mz_c + 0.015), 0.009, T_TRIM, segs=24, rings=12)
-    pb_cabin.add_tube((mx_c, my_c + 0.012, mz_c + 0.016), (mx_c, my_c + 0.062, mz_c + 0.036), 0.0065, T_TRIM, segs=24)
-    pb_cabin.add_tube((mx_c, my_c + 0.058, mz_c + 0.034), (mx_c, my_c + 0.072, mz_c + 0.042), 0.016, T_TRIM, segs=24)
+    stalk_top_y = max(y_hdr_eff, cage_top_y) + 0.015
+    stalk_top_z = min(mz_c + 0.012, z_hdr + 0.020)
+    p_m_ball = (mx_c, my_c + m_h * 0.5 + 0.002, mz_c + 0.005)
+    p_m_mid = (mx_c, 0.5 * (p_m_ball[1] + stalk_top_y), 0.5 * (p_m_ball[2] + stalk_top_z) + 0.004)
+    p_m_top = (mx_c, stalk_top_y, stalk_top_z)
+    pb_cabin.add_sphere(p_m_ball, 0.0085, T_TRIM, segs=24, rings=10)
+    pb_cabin.add_curved_tube([p_m_ball, p_m_mid, p_m_top], 0.0062, T_TRIM, segs=24)
+    pb_cabin.add_box((mx_c, stalk_top_y - 0.004, stalk_top_z), (0.036, 0.014, 0.044), T_TRIM, bevel=0.003, segs=1)
     # Inset contoured mirror pane 3 mm inside housing front lip (local z = -m_d*0.5 + 0.003)
     m_off_z = -m_d * 0.5 + 0.003
     ang_m = math.radians(m_yaw)
@@ -1217,45 +1371,63 @@ def _build_rally_interior(car_id, hull, style):
 
     # 5B. Left & Right Exterior Wing Mirrors (`L`, `R`)
     if is_native_shell:
-        # Fit contoured live mirror panes DIRECTLY inside native RVMIRROR_s_3 shells — ZERO duplicate outboard boxes!
+        # Fit contoured live mirror panes + OPAQUE sculpted dark backing cups inside native RVMIRROR_s_3 shells (zero track/sky bleed-through!)
         ml_x, ml_y, ml_z = native_cfg["m_l_center"]
         mw_n, mh_n = native_cfg["m_size"]
         myaw_n = native_cfg["m_yaw"]
         m_rnd = native_cfg.get("m_round", 0.72)
         sp_lx, sp_ly, sp_lz = native_cfg["sp_l_pos"]
         for sg, pb_m, sk in ((1.0, pb_mirror_l, "L"), (-1.0, pb_mirror_r, "R")):
-            _add_live_mirror(pb_m, sg * ml_x, ml_y, ml_z, mw_n, mh_n, sg * myaw_n, round_power=m_rnd, segs=24)
+            ang_s = math.radians(sg * myaw_n)
+            pb_cabin.add_mirror_backing_cup(
+                (sg * ml_x, ml_y, ml_z), mw_n * 0.5, mh_n * 0.5, sg * myaw_n,
+                depth=0.022, rim_t=0.006, round_power=m_rnd, tile=T_TRIM, segs=24,
+            )
+            off_z = -0.0022
+            _add_live_mirror(
+                pb_m, sg * ml_x + off_z * math.sin(ang_s), ml_y, ml_z + off_z * math.cos(ang_s),
+                mw_n, mh_n, sg * myaw_n, round_power=m_rnd, segs=24,
+            )
             sp_meta[sk] = {"pos": [round(sg * sp_lx, 3), round(sp_ly, 3), round(sp_lz, 3)], "yaw": round(sg * 14.0, 1)}
     else:
-        # Sculpted door-corner sail gusset + tapered aero pedestal + hollowed >=28-seg mirror housing yawed ±15°
+        # Era-authentic side mirrors: classic slender door-skin stalk (1960s/70s) OR slim beveled triangular corner sail wedge (1980s/90s)!
         sm_w = 0.118 if has_bullet_mirror else 0.132
         sm_h = 0.074 if has_bullet_mirror else 0.078
         sm_d = 0.068 if has_bullet_mirror else 0.056
-        # Keep total outer mirror housing strictly within realistic car width (|X| <= half_w + 0.032)
         mx_outer_limit = half_w + 0.025 - (sm_w * 0.5 + 0.008)
         mx_pos = min(mx_outer_limit, max(cw + 0.085, hull["door_hw"] + 0.055))
-        # Sit cleanly ABOVE upper door sill so 100% of mirror bezel & reflection clear the beltline!
         my_pos = y_door_top + 0.066
         mz_pos = z_ws_base - 0.155
         sm_yaw = 15.0
         shell_tile = T_ALU if has_chrome_mirror else (T_CARBON if is_wrc else T_TRIM)
 
         for sg, pb_m, sk in ((1.0, pb_mirror_l, "L"), (-1.0, pb_mirror_r, "R")):
-            # Solid triangular door-corner sail gusset anchored flush into A-pillar & upper door sill (NO floating pole!)
-            pb_cabin.add_box(
-                (sg * (cw + 0.015), y_door_top + 0.040, mz_pos + 0.042),
-                (0.056, 0.094, 0.135), T_TRIM, rot_euler=(0.0, sg * 0.12, 0.0), bevel=0.008, segs=2,
-            )
-            # Short sculpted tapered pedestal neck bridging sail gusset smoothly into mirror shell
-            neck_in = (sg * (cw + 0.024), my_pos - 0.018, mz_pos + 0.015)
-            neck_out = (sg * (mx_pos - sm_w * 0.34), my_pos - 0.005, mz_pos + 0.008)
-            pb_cabin.add_tube(neck_in, neck_out, 0.016, T_TRIM, segs=24, r1=0.012)
+            if has_classic_stalk:
+                # 1960s/70s Classic Rally: slender chrome/painted curved door-skin stalk + flush oval plinth (NO door-sill brick!)
+                stalk_tile = T_ALU if has_chrome_mirror else T_TRIM
+                pb_cabin.add_box(
+                    (sg * (cw + 0.032), y_door_top - 0.004, mz_pos + 0.020),
+                    (0.022, 0.010, 0.052), stalk_tile, bevel=0.003, segs=1,
+                )
+                pb_cabin.add_curved_tube([
+                    (sg * (cw + 0.034), y_door_top, mz_pos + 0.018),
+                    (sg * (cw + 0.056), y_door_top + 0.044, mz_pos + 0.014),
+                    (sg * (mx_pos - sm_w * 0.25), my_pos - 0.010, mz_pos + 0.008),
+                ], 0.0075, stalk_tile, segs=24)
+            else:
+                # 1980s/90s Group B & WRC: slim 16 mm beveled triangular corner sail wedge + tapered aero pedestal!
+                pb_cabin.add_mirror_sail_wedge(
+                    sg, cw + 0.018, y_door_top - 0.006, mz_pos + 0.085, mz_pos - 0.022,
+                    h_top=0.082, thick=0.016, tile=T_TRIM,
+                )
+                neck_in = (sg * (cw + 0.030), my_pos - 0.020, mz_pos + 0.015)
+                neck_out = (sg * (mx_pos - sm_w * 0.34), my_pos - 0.005, mz_pos + 0.008)
+                pb_cabin.add_tube(neck_in, neck_out, 0.013, T_TRIM, segs=24, r1=0.010)
             # Hollowed 3D mirror housing rotated by EXACT same ±15° yaw as live mirror pane!
             pb_cabin.add_sculpted_mirror_housing(
                 (sg * mx_pos, my_pos, mz_pos), sm_w, sm_h, sm_d, sg * sm_yaw,
                 shell_tile, T_TRIM, bullet=has_bullet_mirror, segs=28,
             )
-            # Contoured live mirror pane 3 mm inset inside recessed bezel lip (matches bullet/aero contour!)
             q_loc_z = -sm_d * 0.5 + 0.003
             ang_s = math.radians(sg * sm_yaw)
             qx = sg * mx_pos + q_loc_z * math.sin(ang_s)
@@ -1319,9 +1491,9 @@ def _build_rally_interior(car_id, hull, style):
             for lv in (-0.008, 0.0, 0.008):
                 pb_dash.add_box((vx, vent_y + lv, vent_z + 0.002), (0.036, 0.0025, 0.007), T_TRIM)
 
-    # Co-driver rally equipment: sculpted Halda/Coralba pod housing + padded tubular grab bar on passenger side!
+    # Co-driver rally equipment: sculpted matte-trim Halda/Coralba pod (zero coarse carbon bricks!) + padded grab bar
     co_x = -dx * 0.92
-    pb_dash.add_box((co_x, dash_top + 0.026, z_dash_front + 0.075), (0.172, 0.052, 0.108), T_CARBON if is_wrc else T_TRIM, bevel=0.010, segs=2)
+    pb_dash.add_box((co_x, dash_top + 0.026, z_dash_front + 0.075), (0.172, 0.052, 0.108), T_TRIM, bevel=0.010, segs=2)
     pb_dash.add_curved_tube([
         (co_x + 0.11, fascia_y_top - 0.042, z_dash_front + 0.02),
         (co_x + 0.10, fascia_y_top - 0.042, z_dash_front - 0.032),
@@ -1372,29 +1544,39 @@ def _build_rally_interior(car_id, hull, style):
         _add_round_gauge(dx + 0.106, sw_y + 0.056, 0.0195, T_CLASSIC_GAUGE, UV_CL_OIL, b_tile=bezel_tile)
         _add_round_gauge(dx - 0.106, sw_y + 0.056, 0.0195, T_CLASSIC_GAUGE, UV_CL_WATER, b_tile=bezel_tile)
 
-    # Clearly visible `INT_VR_ShiftLED` bar proud of gauge backplate inside top arch of open binnacle!
+    # Raise INT_VR_ShiftLED cleanly onto TOP of binnacle visor brow — 100% VISIBLE above steering wheel rim top arc!
     if is_wrc or is_group_b or is_stratos:
-        sh_y = sw_y + 0.107
-        sh_z = z_dial - 0.008
-        pb_dash.add_box((dx, sh_y, sh_z + 0.006), (0.132, 0.016, 0.012), T_TRIM, rot_euler=dial_rot, bevel=0.0025, segs=1)
-        pb_shift.add_panel_quad((dx, sh_y, sh_z - 0.001), 0.122, 0.011, T_GT3_DASH, sub=UV_SHIFT_ROW, rot_euler=dial_rot)
+        sh_z = bin_cz - bin_depth * 0.5 - 0.012
+        # Compute ray grazing actual steering wheel rim top (either measured from preserved V31 wheel or analytic)
+        wt_y = pres_cfg.get("wheel_top_y", sw_y + 0.165)
+        wt_z = pres_cfg.get("wheel_top_z", sw_z + 0.056)
+        y_ray_rim = y_eye + (wt_y - y_eye) * (sh_z - z_eye) / max(0.05, wt_z - z_eye)
+        sh_y = max(sw_y + 0.132, bin_cy + bin_in_h * 0.5 + 0.020, y_ray_rim + 0.014)
+        # Sleek matte visor-top shift-light pod seated seamlessly onto binnacle crown
+        pb_dash.add_box((dx, sh_y - 0.004, sh_z + 0.010), (0.140, 0.022, 0.026), T_TRIM, rot_euler=dial_rot, bevel=0.004, segs=2)
+        pb_shift.add_panel_quad((dx, sh_y, sh_z - 0.004), 0.126, 0.012, T_GT3_DASH, sub=UV_SHIFT_ROW, rot_euler=dial_rot)
 
-    # ---- 8. Center Transmission Tunnel, Angled Switch Stack & Physical 3D Switchgear ----
-    con_tile = T_CARBON if (is_wrc or (is_group_b and car_id != "rally_r5turbo")) else T_TRIM
+    # ---- 8. Center Transmission Tunnel, Raised Compact Switch Stack & Physical 3D Switchgear ----
+    con_tile = T_TRIM  # Matte trim avoids coarse stretched carbon bricks on rotated console housing!
+    tun_tile = T_CARBON if (is_wrc or (is_group_b and car_id != "rally_r5turbo")) else T_TRIM
     tun_len = (z_fw - z_seat) + 0.08
-    pb_console.add_box((0.0, yf + 0.12, 0.5 * (z_seat + z_fw)), (0.24, 0.21, tun_len), con_tile, bevel=0.020, segs=2, u_scale=2.6, v_scale=2.6)
+    pb_console.add_box((0.0, yf + 0.12, 0.5 * (z_seat + z_fw)), (0.24, 0.21, tun_len), tun_tile, bevel=0.020, segs=2, u_scale=7.5, v_scale=7.5)
 
-    # Angled center rally switch & tripmeter stack built in ONE unified local frame `c_mat` so faceplate is 4mm PROUD!
+    # Raised & compacted center rally switch stack -> TRIP clears upper dash lip by >20 mm AND START/BIAS/MAP 100% above bottom edge!
     x_con = -0.055
-    con_rot = (math.radians(20.0), math.radians(-8.0), 0.0)
-    con_h = 0.172
-    con_w = 0.184
-    con_y = dash_top - 0.032 - con_h * 0.5
-    con_z = z_dash_front - 0.016
+    con_rot = (math.radians(13.0), math.radians(-8.0), 0.0)
+    con_h = 0.146
+    con_w = 0.180
+    con_y = (dash_top - 0.032 - 0.172 * 0.5) + 0.022
+    con_z = z_dash_front - 0.034
+    # Guarantee bottom rotaries & START stay strictly visible above bottom viewport edge (NDC Y >= -0.88) while clearing upper dash lip!
+    _, ny_bot = _ndc_xy(x_con, con_y - con_h * 0.48, con_z)
+    if ny_bot < -0.88:
+        con_y = min(dash_top - con_h * 0.5 - 0.016, con_y + 0.022)
     c_mat = Matrix.Translation(Vector((x_con, con_y, con_z))) @ _rot_mat(con_rot)
-    # Console housing box placed strictly BEHIND local z = +0.003 (front face at z_local = +0.003)!
+    # Console housing box placed strictly BEHIND local z = +0.003 (matte T_TRIM -> crisp, zero carbon streaks!)
     box_c = c_mat @ Vector((0.0, 0.0, 0.048))
-    pb_console.add_box(box_c, (con_w + 0.026, con_h + 0.022, 0.090), con_tile, rot_euler=con_rot, bevel=0.011, segs=2, u_scale=2.8, v_scale=2.8)
+    pb_console.add_box(box_c, (con_w + 0.024, con_h + 0.020, 0.088), con_tile, rot_euler=con_rot, bevel=0.010, segs=2, u_scale=2.8, v_scale=2.8)
     # Emissive faceplate quad (`TRIP 04.82 km`, `IGN FAN FOG FUEL`, `START`) proudly IN FRONT at z_local = -0.001!
     face_c = c_mat @ Vector((0.0, 0.0, -0.001))
     pb_gauge.add_panel_quad(face_c, con_w, con_h, T_SWITCHES, sub=UV_SWITCH_FULL, rot_euler=con_rot)
@@ -1480,41 +1662,51 @@ def _build_rally_interior(car_id, hull, style):
     pb_harness.add_tube((-dx * 0.86, yf + 0.072, z_dash_front - 0.02), (-dx * 0.40, yf + 0.072, z_dash_front - 0.02), 0.052, T_EXTING, segs=24)
     pb_controls.add_tube((-dx * 0.40, yf + 0.072, z_dash_front - 0.02), (-dx * 0.34, yf + 0.072, z_dash_front - 0.02), 0.022, T_ALU, segs=24)
 
-    # ---- 11. AAA Pre-Tilted 3-Spoke Dished Rally Steering Wheel (`gruppe: "lenkrad"`) ----
-    if car_id == "rally_mini":
-        wheel_style, wheel_rim, wheel_yellow = "classic_wood", T_WOOD, False
-    elif car_id == "rally_fulvia":
-        wheel_style, wheel_rim, wheel_yellow = "classic_silver", T_LEATHER, False
-    elif has_silver_spokes:
-        wheel_style, wheel_rim, wheel_yellow = "classic_silver", T_LEATHER, False
-    else:
-        wheel_style, wheel_rim, wheel_yellow = "rally", T_WHEEL_SUEDE, True
+    # ---- 11. AAA Steering Wheel (`gruppe: "lenkrad"`): preserve v2.0.31 wheel when present, else build fallback ----
+    pb_sw = None
+    if not pres_cfg.get("has_v31_wheel"):
+        if car_id == "rally_mini":
+            wheel_style, wheel_rim, wheel_yellow = "classic_wood", T_WOOD, False
+        elif car_id == "rally_fulvia":
+            wheel_style, wheel_rim, wheel_yellow = "classic_silver", T_LEATHER, False
+        elif has_silver_spokes:
+            wheel_style, wheel_rim, wheel_yellow = "classic_silver", T_LEATHER, False
+        else:
+            wheel_style, wheel_rim, wheel_yellow = "rally", T_WHEEL_SUEDE, True
 
-    pb_sw = _build_steering_wheel_part(
-        sw_pivot, wheel_style, radius=sw_r, tilt_deg=tilt_deg,
-        rim_tile=wheel_rim, spoke_tile=T_ALU if has_silver_spokes else T_TRIM,
-        has_yellow_band=wheel_yellow,
-    )
+        pb_sw = _build_steering_wheel_part(
+            sw_pivot, wheel_style, radius=sw_r, tilt_deg=tilt_deg,
+            rim_tile=wheel_rim, spoke_tile=T_ALU if has_silver_spokes else T_TRIM,
+            has_yellow_band=wheel_yellow,
+        )
 
-    # Tight, accurate `cutout_win` matching measured windshield bounds (never eats hood or roof header!)
-    cutout_win = None
-    if car_id.startswith("rally_"):
+    # Preserve existing tuned `cutout_win` verbatim (fallback only if missing!)
+    cutout_win = pres_cfg.get("cutout_win")
+    if cutout_win is None and car_id.startswith("rally_"):
         cutout_win = {
             "min": [round(-cw * 1.02, 3), round(y_ws_base + 0.015, 3), round(z_seat - 0.04, 3)],
             "max": [round(cw * 1.02, 3), round(y_hdr - 0.035, 3), round(z_ws_base + 0.03, 3)],
         }
 
     parts = []
-    for pb in [pb_dash, pb_console, pb_gauge, pb_shift, pb_controls, pb_seats, pb_harness, pb_cage, pb_cabin, pb_sw, pb_mirror_l, pb_mirror_r, pb_mirror_m]:
+    cand_parts = [pb_dash, pb_console, pb_gauge, pb_shift, pb_controls, pb_seats, pb_harness, pb_cage, pb_cabin, pb_mirror_l, pb_mirror_r, pb_mirror_m]
+    if pb_sw is not None:
+        cand_parts.append(pb_sw)
+    for pb in cand_parts:
         if len(pb.bm.verts) > 0:
             parts.append(pb)
 
-    return parts, [round(v, 4) for v in vr_eye], {"pivot": [round(v, 4) for v in sw_pivot], "tilt_deg": tilt_deg, "faktor": 2.6}, cutout_win, sp_meta
+    lr_out = {
+        "pivot": [round(v, 4) for v in sw_pivot],
+        "tilt_deg": round(tilt_deg, 2),
+        "faktor": float(pres_cfg.get("faktor", 2.6)),
+    }
+    return parts, [round(v, 4) for v in vr_eye], lr_out, cutout_win, sp_meta
 
 
-def build_interior(car_id, hull, style):
+def build_interior(car_id, hull, style, pres_cfg=None):
     if style.startswith("rally"):
-        return _build_rally_interior(car_id, hull, style)
+        return _build_rally_interior(car_id, hull, style, pres_cfg=pres_cfg)
 
     # Non-rally paths (f1, gt) preserved cleanly for Waves 1-6 compatibility
     cw = hull["cw"]
@@ -1607,40 +1799,101 @@ def build_interior(car_id, hull, style):
     return parts, [round(v, 4) for v in vr_eye], {"pivot": [round(v, 4) for v in sw_pivot], "tilt_deg": 20.0, "faktor": 2.6}, None, sp_meta
 
 
+def _extract_existing_part(E, I, t):
+    e0 = int(t.get("ecke0", 0))
+    i0 = int(t["index0"])
+    ni = int(t["indizes"])
+    idx_abs = I[i0:i0 + ni].astype(np.int64) + e0
+    used, inv = np.unique(idx_abs, return_inverse=True)
+    return E[used].astype(np.float32), inv.astype(np.uint16)
+
+
 def export_cockpit(car_id, hull, style):
-    parts, vr_eye, lenkrad, cutout_win, sp_meta = build_interior(car_id, hull, style)
-    ecken = []
-    indizes = []
+    out_dir = os.path.join(AUTOS_DIR, car_id)
+    bin_path = os.path.join(out_dir, "cockpit.bin")
+    json_path = os.path.join(out_dir, "cockpit.json")
+
+    # CRITICAL: Read & preserve existing vr_eye, cutout_win, cockpitFov, cockpitNeig, lenkrad & v2.0.31 wheel BEFORE rebuilding!
+    pres_cfg = {}
+    preserved_wheels = []
+    if os.path.isfile(json_path) and os.path.isfile(bin_path):
+        old_cj, old_E, old_I = bin_kompakt.lesen(json_path, bin_path)
+        if old_cj.get("vr_eye") is not None:
+            pres_cfg["vr_eye"] = [float(x) for x in old_cj["vr_eye"]]
+        if old_cj.get("cutout_win") is not None:
+            pres_cfg["cutout_win"] = old_cj["cutout_win"]
+        if old_cj.get("cockpitFov") is not None:
+            pres_cfg["cockpitFov"] = float(old_cj["cockpitFov"])
+        if old_cj.get("cockpitNeig") is not None:
+            pres_cfg["cockpitNeig"] = float(old_cj["cockpitNeig"])
+        old_lr = old_cj.get("lenkrad") or {}
+        if old_lr.get("pivot") is not None:
+            pres_cfg["sw_pivot"] = [float(x) for x in old_lr["pivot"]]
+            pres_cfg["tilt_deg"] = float(old_lr.get("tilt_deg", 20.0))
+            pres_cfg["faktor"] = float(old_lr.get("faktor", 2.6))
+        for t in old_cj.get("teile", []):
+            if t.get("gruppe") == "lenkrad" and t.get("name", "").startswith("INT_Wheel_V31_"):
+                wE, wI = _extract_existing_part(old_E, old_I, t)
+                preserved_wheels.append((
+                    t["name"], t.get("gruppe", "lenkrad"), t.get("rolle", "cockpit"),
+                    wE, wI, float(t.get("rough", 0.5)), t.get("metal"), t.get("tex", WHEEL_ATLAS),
+                ))
+                if t["name"] == "INT_Wheel_V31_Matte" and len(wE) > 0:
+                    ti = int(np.argmax(wE[:, 1]))
+                    pres_cfg["wheel_top_y"] = float(wE[ti, 1])
+                    pres_cfg["wheel_top_z"] = float(wE[ti, 2])
+        if preserved_wheels:
+            pres_cfg["has_v31_wheel"] = True
+
+    parts, vr_eye, lenkrad, cutout_win, sp_meta = build_interior(car_id, hull, style, pres_cfg=pres_cfg)
+    all_E = []
+    all_I = []
     teile = []
+
+    def _push_part(name, gruppe, rolle, E_p, I_p, rough, metal=None, tex=None):
+        if len(E_p) == 0 or len(I_p) == 0:
+            return
+        assert len(E_p) < 65536, f"{car_id}/{name}: >65535 verts ({len(E_p)})"
+        ecke0 = int(sum(len(x) for x in all_E))
+        index0 = int(sum(len(x) for x in all_I))
+        entry = {
+            "name": name,
+            "gruppe": gruppe,
+            "rolle": rolle,
+            "ecke0": ecke0,
+            "ecken": int(len(E_p)),
+            "index0": index0,
+            "indizes": int(len(I_p)),
+            "rough": round(float(rough), 3),
+        }
+        if metal is not None:
+            entry["metal"] = round(float(metal), 3)
+        if tex:
+            entry["tex"] = tex
+        teile.append(entry)
+        all_E.append(E_p.astype(np.float32))
+        all_I.append(I_p.astype(np.uint16))
+
     for pb in parts:
         vs, idxs = pb.finalize_to_arrays()
         if not vs or not idxs:
             continue
-        ecke0 = len(ecken)
-        index0 = len(indizes)
-        assert len(vs) < 65536, f"{car_id}/{pb.name}: >65535 verts ({len(vs)})"
-        ecken.extend(vs)
-        indizes.extend(idxs)
-        teile.append({
-            "name": pb.name,
-            "gruppe": pb.gruppe,
-            "rolle": pb.rolle,
-            "ecke0": ecke0,
-            "ecken": len(vs),
-            "index0": index0,
-            "indizes": len(idxs),
-            "rough": pb.rough,
-            "metal": pb.metal,
-        })
+        _push_part(
+            pb.name, pb.gruppe, pb.rolle,
+            np.asarray(vs, dtype=np.float32), np.asarray(idxs, dtype=np.uint16),
+            pb.rough, metal=pb.metal,
+        )
 
-    out_dir = os.path.join(AUTOS_DIR, car_id)
-    bin_path = os.path.join(out_dir, "cockpit.bin")
-    json_path = os.path.join(out_dir, "cockpit.json")
-    index_ab = len(ecken) * 32
-    with open(bin_path, "wb") as f:
-        for e in ecken:
-            f.write(struct.pack("<8f", *e))
-        f.write(struct.pack("<%dH" % len(indizes), *indizes))
+    for nm, grp, rol, wE, wI, rgh, met, tex in preserved_wheels:
+        _push_part(nm, grp, rol, wE, wI, rgh, metal=met, tex=tex)
+
+    E_final = np.vstack(all_E).astype(np.float32)
+    I_final = np.concatenate(all_I).astype(np.uint16)
+    assert np.all(np.isfinite(E_final)), f"{car_id}: NaN/Inf in cockpit vertex"
+
+    avail_auto = {t["name"] for t in hull["meta"].get("teile", [])}
+    native_cfg = NATIVE_MIRROR_CARS.get(car_id) or {}
+    ck_aus = [nm for nm in native_cfg.get("hide_cockpit", []) if nm in avail_auto]
 
     meta = {
         "version": 1,
@@ -1650,35 +1903,43 @@ def export_cockpit(car_id, hull, style):
         "vr_eye": vr_eye,
         "hide_old_interior": car_id in LOWPOLY_OLD_INT,
         "lenkrad": lenkrad,
-        "ecken": len(ecken),
-        "indizes": len(indizes),
-        "indexAb": index_ab,
-        "schritt": 32,
+        "ecken": int(len(E_final)),
+        "indizes": int(len(I_final)),
         "teile": teile,
     }
     if cutout_win is not None:
         meta["cutout_win"] = cutout_win
     if sp_meta:
         meta["spiegel"] = sp_meta
+    if pres_cfg.get("cockpitFov") is not None:
+        meta["cockpitFov"] = pres_cfg["cockpitFov"]
+    if pres_cfg.get("cockpitNeig") is not None:
+        meta["cockpitNeig"] = pres_cfg["cockpitNeig"]
+    if ck_aus:
+        meta["cockpitAusblenden"] = ck_aus
 
+    # Pack directly into k16 format via bin_kompakt.packen with round-trip verification!
+    meta_out, b_out = bin_kompakt.packen(meta, E_final, I_final)
+    assert len(b_out) == meta_out["indexAb"] + meta_out["indizes"] * 2, f"{car_id}: k16 size mismatch"
+    _, E_chk, I_chk = bin_kompakt.lesen_aus(meta_out, b_out)
+    assert np.array_equal(I_chk, I_final), f"{car_id}: k16 index round-trip mismatch"
+    assert np.max(np.abs(E_chk[:, :3] - E_final[:, :3])) <= max(meta_out["quant"]["pos"][3:]) * 0.51 + 1e-5, f"{car_id}: k16 pos error"
+
+    with open(bin_path, "wb") as f:
+        f.write(b_out)
     with io.open(json_path, "w", encoding="utf-8", newline="\n") as f:
-        json.dump(meta, f, ensure_ascii=False, indent=1)
+        json.dump(meta_out, f, ensure_ascii=False, indent=1)
 
     # Validation
     actual_sz = os.path.getsize(bin_path)
-    expected_sz = index_ab + len(indizes) * 2
-    assert actual_sz == expected_sz, f"{car_id}: size mismatch {actual_sz} != {expected_sz}"
-    assert len(ecken) >= 1200, f"{car_id}: too few vertices ({len(ecken)})"
-    assert len(indizes) >= 3000, f"{car_id}: too few indices ({len(indizes)})"
+    assert len(E_final) >= 1200, f"{car_id}: too few vertices ({len(E_final)})"
+    assert len(I_final) >= 3000, f"{car_id}: too few indices ({len(I_final)})"
     assert any(t["gruppe"] == "lenkrad" for t in teile), f"{car_id}: missing steering wheel"
-    for e in ecken:
-        if not all(math.isfinite(c) for c in e):
-            raise AssertionError(f"{car_id}: NaN/Inf in cockpit vertex")
     assert hull["bx_min"] < vr_eye[0] < hull["bx_max"], f"{car_id}: vr_eye X out of bounds {vr_eye}"
     assert hull["bz_min"] < vr_eye[2] < hull["bz_max"], f"{car_id}: vr_eye Z out of bounds {vr_eye}"
     assert vr_eye[1] < hull["y_roof"] + 0.15, f"{car_id}: vr_eye Y above roof {vr_eye} vs {hull['y_roof']}"
 
-    return len(ecken), len(indizes), actual_sz
+    return int(len(E_final)), int(len(I_final)), actual_sz
 
 
 def _parse_only_filter():

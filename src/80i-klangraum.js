@@ -266,7 +266,7 @@
       if (R.lage && R.lage.id !== klangAutoLage().id) klangraumLageAnwenden(R);
       klangraumStamm(sampleEngine.kern);
       const I = R.innen, W = I.W || KLANG_INNEN.renn, t = R.ctx.currentTime, a = Math.max(0, Math.min(1, anteil || 0)), laut = extrasOn ? Math.min(1, (typeof engineVolume === 'number' ? engineVolume : 1) * 1.2) : 0, w = 0.13 * W.wind * Math.pow(a, 1.8) * laut;
-      I.windL.gain.setTargetAtTime(w, t, 0.12); I.windR.gain.setTargetAtTime(w * 0.72, t, 0.12); for (const f of I.windF) f.frequency.setTargetAtTime(320 + 2300 * a * Math.min(1.3, W.wind), t, 0.15);
+      const B = klangBoe(); I.windL.gain.setTargetAtTime(w * B.l, t, 0.12); I.windR.gain.setTargetAtTime(w * 0.72 * B.r, t, 0.12); for (const f of I.windF) f.frequency.setTargetAtTime(320 + 2300 * a * Math.min(1.3, W.wind), t, 0.15);
       I.roll.gain.setTargetAtTime(a > 0.02 ? 0.2 * Math.pow(a, 0.9) * laut : 0, t, 0.12); I.rollF.frequency.setTargetAtTime(110 + 130 * a, t, 0.15);
     } catch (e) { klangraumRueckfall(e); }
   }

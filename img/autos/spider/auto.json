@@ -21,7 +21,7 @@
   },
   {
    "name": "Heck",
-   "rolle": "karosserie",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "spider_schwarz.png",
    "ecke0": 27913,
@@ -31,7 +31,7 @@
   },
   {
    "name": "Chassis",
-   "rolle": "karosserie",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "spider_schwarz.png",
    "ecke0": 48864,
@@ -41,7 +41,7 @@
   },
   {
    "name": "Frontspoiler",
-   "rolle": "karosserie",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "spider_schwarz.png",
    "ecke0": 53498,
@@ -51,7 +51,7 @@
   },
   {
    "name": "Anbauteile",
-   "rolle": "karosserie",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "spider_schwarz.png",
    "ecke0": 57866,
@@ -101,7 +101,7 @@
   },
   {
    "name": "Rücklichtglas",
-   "rolle": "scheinwerferglas",
+   "rolle": "glas",
    "gruppe": "auto",
    "tex": "spider_ruecklichtglas.png",
    "ecke0": 91907,

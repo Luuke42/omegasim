@@ -78,7 +78,7 @@
     }
     // v1.7.116: Brems-, Reifen- und Offroad-Schleifen laufen sonst nach "Ton aus" weiter.
     if (!soundEnabled) {
-      schleifenStoppen(); boxStille();
+      schleifenStoppen(); boxStille(); bodenStille();
       if (typeof ghostStartHeulenStoppen === 'function') ghostStartHeulenStoppen();
     }
   });
@@ -174,9 +174,9 @@
     // v1.6.99 BESTELLT: drei weitere Speed-Dreams-Motoren (virtuelle Fahrt) mit ihrem eigenen
     // Klang: Vortex GT (V6), Kongei KK8S (V8) und Boxer 96 Carson Tuners Edition (Boxer-6).
     'sd_vortex', 'sd_kongei', 'sd_carson',
-    // ---- ZWEI AUFNAHMEN DES NUTZERS, aus photos/newaudio --------------------------
-    // BESTELLT: eigene Aufnahmen; Drehzahlen aus der Video-Anzeige (siehe loops.json).
-    // DIESELBE REIHENFOLGE wie im Menue (am Ende der Liste).
+    // ---- MOTOREN OHNE EIGENE SCHLEIFEN --------------------------------------------
+    // Wie 'mustang2v' oben nur live gerechnet (Datenblatt in 80f2). Mit den alten Schleifen leihen sie sich die eines
+    // aehnlichen Motors (motorErsatzFuer, 80g). DIESELBE REIHENFOLGE wie im Menue (am Ende der Liste).
     'amg_gt3', 'huracan_gt3_evo',
     // PR von gnen54: AMG GT3 tiefer, mehr Grummeln, fuer den Mercedes-AMG GT (Gnen54).
     'amg_gt3_dunkel',
@@ -343,7 +343,7 @@
       let idx = 0;
       const arbeiter = async () => {
         while (idx < liste.length) {
-          const car = liste[idx++];
+          const car = motorSchleifenQuelle(liste[idx++], manifest);   // ohne eigene Schleifen: die des aehnlichen Motors
           if (!manifest[car]) continue;
           try {
             await sampleAutoLaden(car, manifest);
@@ -402,7 +402,9 @@
       // fertig war. Jetzt zuerst das GEWAEHLTE Auto laden, und sampleEngine.ready faellt
       // schon nach IHM, nicht erst nach allen 27 - der Rest laedt im selben Durchlauf
       // weiter, nur eben im Hintergrund, waehrend das gewaehlte Auto schon spielt.
-      const prio = [ziel, virt, wahl, 'sd_v5r', 'sd_lynx', 'sd_fmc', 'sd_boxer', 'p992gt3r'].filter((c, i, a) => c && manifest[c] && a.indexOf(c) === i);
+      // Ein Motor ohne eigene Schleifen leiht sich die eines aehnlichen (80g): dann dessen Dateien zuerst.
+      const quelle = (k) => motorSchleifenQuelle(k, manifest);
+      const prio = [quelle(ziel), quelle(virt), quelle(wahl), 'sd_v5r', 'sd_lynx', 'sd_fmc', 'sd_boxer', 'p992gt3r'].filter((c, i, a) => c && manifest[c] && a.indexOf(c) === i);
       const reihenfolge = prio.length
         ? [...prio, ...Object.keys(manifest).filter((c) => !prio.includes(c))]
         : Object.keys(manifest);
@@ -414,11 +416,8 @@
         // muss mehr auf sie warten, um ueberhaupt Sample-Ton zu hoeren.
         if (!sampleEngine.ready) sampleEngine.ready = true;
         const aktVirt = typeof VF !== 'undefined' && VF.aktiv && !VF.hubschrauber && !VF.zuschauer;
-        if (aktVirt) {
-          if (typeof vfMotorZiel === 'function' && vfMotorZiel() === car && sampleEngine.car !== car) startSampleEngine(car);
-        } else if ($('sound-profile') && $('sound-profile').value === car && sampleEngine.car !== car) {
-          startSampleEngine(car);
-        }
+        const soll = aktVirt ? (typeof vfMotorZiel === 'function' ? vfMotorZiel() : '') : ($('sound-profile') ? $('sound-profile').value : '');
+        if (soll && quelle(soll) === car && sampleEngine.car !== soll) startSampleEngine(soll);
       }
       log('Motorsamples geladen: ' + Object.keys(manifest).join(', '), 'info');
     } catch (err) {
@@ -1535,7 +1534,7 @@
   let offroadNode = null, offroadGain = null;
   function setOffroad(menge) {
     if (!fxBuffers.offroad || !audioCtx || !soundEnabled) return;
-    menge = Math.max(0, Math.min(1, menge || 0));
+    menge = bodenDa() ? 0 : Math.max(0, Math.min(1, menge || 0));   // v2.1.9: Gras und Kies kommen aus 80k, sobald sie geladen sind
     if (menge > 0.02 && !offroadNode) {
       offroadNode = audioCtx.createBufferSource();
       offroadNode.buffer = fxBuffers.offroad;
@@ -1672,7 +1671,7 @@
   }
   let rsKette = null;
   function randsteinKlang(menge, takt) {
-    if (!audioCtx) return;
+    if (!audioCtx || kerbKlang(menge, takt)) return;   // v2.1.9: Schläge aus Aufnahmen (80k); die Kette hier ist der Ersatz, solange sie fehlen
     if (!soundEnabled) menge = 0;
     if (!rsKette || rsKette.ctx !== audioCtx) {
       if (!(menge > 0)) return;
@@ -1682,12 +1681,10 @@
   }
 
   // ---- Ambience: a quiet bed plus scattered one-off events ----
-  // Two beds (trackside, rain) loop continuously behind their own gains, and a single timer
-  // sprinkles pass-bys and thunder at random intervals. A lone loop, however long, becomes
-  // recognisable within minutes; scattered distinct events do not.
-  const ambience = { bed: null, rainBed: null, passby: [], thunder: [],
-                     bedNode: null, bedGain: null, rainNode: null, rainGain: null,
-                     ready: false, rainOn: false, rainLevel: 0, busy: false };
+  // One bed (trackside) loops continuously behind its own gain, and a single timer sprinkles pass-bys at random
+  // intervals. A lone loop, however long, becomes recognisable within minutes; scattered distinct events do not.
+  // Rain, thunder and wind live in 80k-boden-wetter.js since v2.1.9; only their LEVEL still passes through here.
+  const ambience = { bed: null, passby: [], bedNode: null, bedGain: null, ready: false, rainOn: false, rainLevel: 0, busy: false };
   let ambienceVolume = 0.10;   // track bed and pass-bys: quiet, the engine leads
   let rainVolume = 0.25;
   // Eigene Lautstaerke fuer das Bremsenquietschen. Sie hing vorher an engineVolume.
@@ -1714,15 +1711,10 @@
       };
       ambience.bed = await grab(m.bed.file);
       ambience.passby = await Promise.all((m.passby || []).map(p => grab(p.file)));
-      if (m.rain && m.rain.bed) {
-        ambience.rainBed = await grab(m.rain.bed.file);
-        ambience.thunder = await Promise.all((m.rain.thunder || []).map(t => grab(t.file)));
-      }
       ambience.ready = true;
       startAmbienceBeds();
       scheduleAmbienceEvent();
-      log('Ambience geladen (' + ambience.passby.length + ' Vorbeifahrten, '
-          + ambience.thunder.length + ' Donner).', 'info');
+      log('Ambience geladen (' + ambience.passby.length + ' Vorbeifahrten).', 'info');
     } catch (err) {
       // Expected wherever audio/ is not deployed — stay silent, exactly like the engines.
       ambience.ready = false;
@@ -1745,14 +1737,12 @@
     // Muting is not enough — a looping source keeps running for as long as the page lives,
     // and a page can easily outlive the user's attention in a background tab. So tear the
     // nodes down; startAmbienceBeds() rebuilds them when the switch goes back on.
-    for (const key of ['bedNode', 'rainNode']) {
-      if (ambience[key]) {
-        try { ambience[key].stop(); } catch (e) { /* already stopped */ }
-        try { ambience[key].disconnect(); } catch (e) { /* not connected */ }
-        ambience[key] = null;
-      }
+    if (ambience.bedNode) {
+      try { ambience.bedNode.stop(); } catch (e) { /* already stopped */ }
+      try { ambience.bedNode.disconnect(); } catch (e) { /* not connected */ }
+      ambience.bedNode = null;
     }
-    ambience.bedGain = ambience.rainGain = null;
+    ambience.bedGain = null;
   }
 
   // v1.6.46: waehrend einer virtuellen Fahrt gilt deren eigener Schalter (vfAmbienceAn, Optionen > Virtuell).
@@ -1764,10 +1754,6 @@
     if (!ambience.ready || !ambienceAktiv() || ambience.bedNode) return;
     const a = loopBed(ambience.bed, 0);
     ambience.bedNode = a.src; ambience.bedGain = a.g;
-    if (ambience.rainBed) {
-      const b = loopBed(ambience.rainBed, 0);
-      ambience.rainNode = b.src; ambience.rainGain = b.g;
-    }
     refreshAmbienceGains();
   }
 
@@ -1776,16 +1762,7 @@
     const t = audioCtx.currentTime;
     const live = soundEnabled && ambienceAktiv();
     const on = live ? ambienceVolume : 0;
-    const wet = live ? rainVolume : 0;
     if (ambience.bedGain) ambience.bedGain.gain.setTargetAtTime(on * 0.7, t, 0.4);
-    if (ambience.rainGain) {
-      // Die Staerke der Wetterfront mal die eingestellte Lautstaerke. Die 0,6 s Glaettung
-      // bleiben: sie fangen die Sprunge des Reglers, waehrend die Front die langsame
-      // Bewegung macht.
-      const lvl = ambience.rainLevel === undefined
-        ? (ambience.rainOn ? 1 : 0) : ambience.rainLevel;
-      ambience.rainGain.gain.setTargetAtTime(wet * lvl, t, 0.6);
-    }
   }
 
   document.addEventListener('visibilitychange', () => {
@@ -1850,13 +1827,13 @@
   // Eine Behauptung ueber den Code, die man nicht nachgesehen hat, ist schlechter als
   // keine: sie haelt genau die Sache am Leben, die sie rechtfertigt.
 
-  function playAmbienceOneShot(buffer, gain, wet) {
-    if (!buffer || !audioCtx || !soundEnabled || !ambienceEnabled || ambience.busy) return;
+  function playAmbienceOneShot(buffer, gain) {
+    if (!buffer || !audioCtx || !soundEnabled || !ambienceAktiv() || ambience.busy) return;   // v2.1.9: in der virtuellen Fahrt gilt deren Schalter
     ambience.busy = true;                      // never let an event overlap itself
     const src = audioCtx.createBufferSource();
     src.buffer = buffer;
     const g = audioCtx.createGain();
-    g.gain.value = gain * (wet ? rainVolume : ambienceVolume);
+    g.gain.value = gain * ambienceVolume;
     const pan = audioCtx.createStereoPanner
       ? audioCtx.createStereoPanner() : null;
     if (pan) {
@@ -1877,17 +1854,12 @@
     const wait = storm ? 20000 + Math.random() * 10000 : 8000 + Math.random() * 17000;
     setTimeout(() => {
       if (storm) {
-        // Light before sound, the way it actually arrives: the flash fires now, the clap
-        // about 200 ms later. The FLASH is outside the audio gate on purpose — muting the
-        // ambience must not turn the lightning off as well, or a silent storm becomes an
+        // Light before sound, the way it actually arrives: the flash fires now, the clap comes with the speed of
+        // sound, after one to six seconds (v2.1.9, blitzDonner in 80k). The FLASH is outside the audio gate on
+        // purpose: muting the ambience must not turn the lightning off as well, or a silent storm becomes an
         // invisible one.
-        triggerLightning();
-        if (ambience.ready && ambienceEnabled && ambience.thunder.length) {
-          const clap = ambience.thunder[Math.floor(Math.random() * ambience.thunder.length)];
-          const gain = 0.55 + Math.random() * 0.45;
-          setTimeout(() => playAmbienceOneShot(clap, gain, true), 200);
-        }
-      } else if (ambience.ready && ambienceEnabled && ambience.passby.length) {
+        blitzDonner(false);
+      } else if (ambience.ready && ambienceAktiv() && ambience.passby.length) {
         playAmbienceOneShot(ambience.passby[Math.floor(Math.random() * ambience.passby.length)],
                             0.35 + Math.random() * 0.45);
       }
@@ -2726,7 +2698,7 @@
         // v2.0.9: live gerechnet ist der neue Motor in einem Augenblick da; bis dahin laeuft der alte weiter.
         if (MS.an && motorSynthSatz(v)) { (MS.leicht ? motorKlangHolenFern(v) : motorKlangHolen(v)).then((da) => { if (da && $('sound-profile').value === v) startSampleEngine(v); }); return; }
         if (!MS.an) {
-          sampleManifestLaden().then((m) => m && m[v] ? sampleAutoLaden(v, m) : false).then((da) => { if (da && $('sound-profile').value === v) startSampleEngine(v); }).catch(() => {});
+          sampleManifestLaden().then((m) => { const q = motorSchleifenQuelle(v, m || {}); return m && m[q] ? sampleAutoLaden(q, m) : false; }).then((da) => { if (da && $('sound-profile').value === v) startSampleEngine(v); }).catch(() => {});
         }
         // Schleifen noch nicht geladen: das ist normal und kein Fehler, sie kommen
         // asynchron. Der Rueckfall ist hier voruebergehend.
@@ -3581,7 +3553,7 @@
     xs.pfeif.frequency.setTargetAtTime(w.pfeifHz, t, 0.06);
     xs.pfeifGain.gain.setTargetAtTime(w.pfeifGain, t, 0.08);
     xs.roll.frequency.setTargetAtTime(w.rollHz, t, 0.15);
-    xs.rollGain.gain.setTargetAtTime(w.rollGain, t, 0.15);
+    xs.rollGain.gain.setTargetAtTime(bodenDa() ? 0 : w.rollGain, t, 0.15);   // v2.1.9: das Abrollen kommt aus Aufnahmen (80k)
     if (w.aus) return;
     if (!live) for (let i = 0; i < w.knaller; i++) xKnall(w.knallStaerke, Math.random() * 0.22);
     if (w.schaltKnall && !live) xKnall(w.schaltKnall, 0.012);
@@ -3653,6 +3625,7 @@
     if (!soundEnabled || !engineOsc) return;
     klangraumTakt(physicsEnabled ? Math.min(1, Math.abs(physEngine.state.speedKmh || 0) / Math.max(0.01, physEngine.config.topSpeedKmh)) : Math.abs(throttleMagnitude || 0));   // v2.1.6 (80i)
     boxKlangTakt();   // v2.1.6 (80j): Radwechsel nach dem Fortschritt, Stopps der Gegner nach der Uhr
+    bodenWetterTakt();   // v2.1.9 (80k): Boden, Regen, Wind
     // v1.6.27 (Issue #15): Der RC Stunt Copter hat keinen Motor, nur den Rotor-Ton (vfHubTon). Der
     // Motor-Ton darf dann weder laufen noch weiterspielen, auch wenn dieser Takt ihn treibt (W drueckt
     // im Helikopter das Gas, und ohne den Ausstieg hoerte man den Motor-Ton mitlaufen).
@@ -3686,7 +3659,7 @@
     const vfFuerBremse = typeof vfAktiv === 'function' && vfAktiv();
     const brakeAmt = (physicsEnabled && !vfFuerBremse && st.speedKmh > physEngine.config.topSpeedKmh * 0.12)
       ? Math.max(0, Math.min(1, (Math.max(0, -throttleY) - 0.25) / 0.55)) : 0;
-    setBrakeSqueal(brakeAmt);
+    setBrakeSqueal(reifenDa() ? 0 : brakeAmt);   // v2.1.9: Beläge, ABS und das Quietschen beim Anhalten macht 80l, sobald die Aufnahmen da sind
     // Der Reibkreis-Querbedarf treibt es. Er steht im Zustand, weil er hier gebraucht wird.
     // Im Pacejka-Modus zusaetzlich aus der Ausnutzung der staerker belasteten Achse: 1 ist
     // dort der Scheitel, und 0,8 bildet ihn auf eine halbe Lautstaerke ab (Schwelle 0,6,
@@ -3708,12 +3681,15 @@
     // v1.6.114 BESTELLT: "im virtuellen Fahren komplett das Reifenquietschen ausschalten" - in jedem Fahrgefuehl,
     // auch kein Quietsch-Rumpeln. (vfDriftJetzt bleibt fuer die Lesbarkeit der Geschichte stehen.)
     if (vfAktivJetzt || vfDriftJetzt) { tyreVfGlatt = 0; tyreVfAt = 0; setTyreSqueal(0); }
-    else { tyreVfGlatt = 0; tyreVfAt = 0; setTyreSqueal(Math.max(pst.latUse || 0, pacQuietsch)); }
+    else {
+      tyreVfGlatt = 0; tyreVfAt = 0; const q = Math.max(pst.latUse || 0, pacQuietsch);
+      if (reifenDa()) { quietschRuetteln(q); setTyreSqueal(0); } else setTyreSqueal(q);   // v2.1.9: das Rütteln bleibt, den Ton macht 80l
+    }
     // v1.8.13: Quietschen je Reifen nur im virtuellen LibreCorsa (dort liefert das Zweispurmodell den Schlupf je Rad).
     {
       const lcAn = vfAktivJetzt && typeof vfHandling === 'function' && vfHandling() === 'librecorsa' && VF.dyn && VF.dyn.rad
         && !(typeof rennPauseAktiv === 'function' && rennPauseAktiv());
-      if (lcAn) lcQuietschTick(VF.dyn.rad, VF.abseits ? 'gras' : (VF.kerbJetzt ? 'kerb' : 'bahn'));
+      if (lcAn && !reifenDa() && reifenVirtuell() !== 'aus') lcQuietschTick(VF.dyn.rad, VF.abseits ? 'gras' : (VF.kerbJetzt ? 'kerb' : 'bahn'));
       else lcQuietschStopp();
     }
     // Neben der Bahn: nur auf der Bahn messbar (Schiene meldet 0xff), lauter mit dem Tempo.

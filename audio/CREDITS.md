@@ -161,10 +161,11 @@ neuen Faellen: gehoeren sollte - siehe der WIP-Abschnitt weiter unten):
 * **Amerikanische Strassenmotoren:** Dodge Challenger SRT Demon 2018,
   Ford Mustang 390 GT 1968, Chevrolet Blazer 1990
 
-Sie und alle
-Effekte (Bremsenquietschen, Reifenquietschen, Crash-Varianten, Schlagschrauber,
-Tankgeraeusch, Karosseriereparatur, Motorstart) sind von Grund auf gerechnet. Es wird nichts aus einer
-Aufnahme abgespielt.
+Sie und der Motorstart sind von Grund auf gerechnet, es wird nichts aus einer
+Aufnahme abgespielt. Gerechnet sind auch die aelteren Effekte (`brake_squeal`, `tyre_squeal`,
+`crash_0` bis `crash_3`, `pit_wrench`, `pit_fuel`, `pit_repair`). Sie spielen nur noch, solange die
+Aufnahmen fehlen: Boxenstopp und Crash kommen seit v2.1.6, Boden, Randstein, Wetter, Reifen und
+Bremsen seit v2.1.9 aus gemeinfreien Aufnahmen, siehe die beiden Abschnitte "Rennstrecke" unten.
 
 Jeder der urspruenglichen 25 Motoren klingt seit v0.6.35 ungleichmaessiger und mechanischer als in
 seiner ersten Fassung: staerker gestreute Zuendungleichheit von Takt zu Takt
@@ -339,6 +340,9 @@ Damit waren es 70 statt 106 `.ogg`-Dateien. Mit den vier historischen Motoren ob
 
 ### Die zwei Quietschtoene, und warum es zwei sind
 
+Seit v2.1.9 nur noch der Ersatz, solange die Aufnahmen `reifen_*.ogg` und `bremse_*.ogg` nicht geladen
+sind (siehe "Rennstrecke: Boden, Randstein, Wetter, Natur, Reifen und Bremsen").
+
 Bremse und Reifen quietschen nicht gleich, und ein Ton fuer beides waere fuer eines von
 beiden falsch. Gemessen an ihrem eigenen Material:
 
@@ -494,8 +498,6 @@ liefert.
   Schnittfehler: die Rohdatei hat 0,24 s Vorlaufstille, und die gesamte Energie liegt
   gemessen zwischen 0,244 und 0,41 s. Der Schnitt enthaelt also 100 Prozent davon - der Ton
   IST so kurz.
-- **Regen und Donner** (`rain_bed.ogg`, `thunder_0..2.ogg`) — aus
-  `pwlpl-heavy-thunderstorm-sound-effect-473418.mp3`, nach demselben Verfahren.
 - **Boxenstopp-Schlagschrauber je Radpaar** (`pit_wrench_paar.ogg`, seit v1.1.42) — aus
   `soundeffectsparty-pneumatic-impact-wrench-loosening-bolts-502995.mp3`:
   Sound Effect by [Jun Su](https://pixabay.com/de/users/soundeffectsparty-54949351/?utm_source=link-attribution&utm_medium=referral&utm_campaign=music&utm_content=502995)
@@ -586,6 +588,53 @@ CC0 1.0 / gemeinfrei gekennzeichnet:
 stellt die App das Tempo der Schleife (`src/80j-strecken-klang.js`). Der gemeinsame Ausgang mit Raum, Kompressor und dem Platz im
 Cockpit (`src/80i-klangraum.js`) ist gerechnet, ohne fremde Dateien.
 
+## Rennstrecke: Boden, Randstein, Wetter, Natur, Reifen und Bremsen (v2.1.9)
+
+Geschnitten und gemischt von `tools/strecken_boden.py`; dort stehen die Zeiten der Ausschnitte und jeder Filter. Die Rohdateien
+liegen nicht im Repo. Alle Aufnahmen sind auf archive.org als CC0 1.0 (gemeinfrei) gekennzeichnet:
+
+* **SSE**: Sunset Editorial Sound Effects Library, USC School of Cinematic Arts,
+  `https://archive.org/details/SSE_Library_<GRUPPE>` (Gruppen METAL, RAIN, VEHICLES, WEATHER)
+* **GOLD**: USC Optical Sound Effects Library, "Gold Tape", `https://archive.org/details/GOLD_TAPE_13_13.1_Cars`,
+  `GOLD_TAPE_16_17_18_Ambience`, `GOLD_TAPE_46_Thunderstorm_Rain`, `GOLD_TAPE_55_56_Weather-Wind`
+* **RED**: USC Optical Sound Effects Library, "Red Library", `https://archive.org/details/Red_Library_<GRUPPE>` (Gruppen Animals_Birds,
+  Cars_1, Foley_Props_2, Foley_Props_3, Foley_Props_5, Footsteps_1 bis Footsteps_4, Nature_Rain, Water_1)
+
+Die Bodenschleifen sind aus vielen kurzen Koernern dieser Aufnahmen neu gestreut (Schritte auf Kies werden so zu einem Reifen auf Kies),
+darunter liegt gerechnetes Rollen. Die App mischt sie nach Boden, Tempo, Naesse und Rutschen (`src/80k-boden-wetter.js`,
+`src/80l-reifen-bremsen.js`).
+
+| Klang | Quelle |
+|---|---|
+| `boden_asphalt.ogg`, `wind_fahrt.ogg` (Abrollen, Fahrtwind) | gerechnet, keine Aufnahme |
+| `boden_nass.ogg` | RED Nature_Rain "Rain on Hard Surface" (R22-16), "Steady Heavy Rain" (R30-25a) |
+| `boden_kies_l.ogg`, `boden_kies_s.ogg`, `rally_steine.ogg` | RED Footsteps_3 "Footsteps on Gravel" (R11-01), Footsteps_1 "Running On Gravel" (R10-17) |
+| `boden_erde.ogg` | RED Footsteps_4 "Slow Footsteps Deep Dirt" (R19-19), Foley_Props_2 "Much Movement in Dirt" (R19-20); dazu etwas Kies wie oben |
+| `boden_matsch.ogg` | RED Footsteps_4 "Muddy Footsteps with Bridle Rattles" (R25-21), "Slow Footsteps Deep Dirt" (R19-19); Nature_Rain "Rain on Hard Surface" (R22-16) |
+| `boden_schnee.ogg`, `boden_eis.ogg` | RED Footsteps_2 "Footsteps in Deep Snow" (R10-35); Eis dazu "Footsteps on Gravel" (R11-01), hoch gefiltert |
+| `boden_gras.ogg` | RED Footsteps_2 "Footsteps in Leaves" (R10-44), Foley_Props_2 "Straw or Brush Rattles and Crackles" (R18-06) |
+| `boden_steine.ogg` (Steine am Unterboden) | SSE METAL "Metal hits against metal, foley" |
+| `boden_platsch_*.ogg` (Pfuetze) | RED Water_1 "Water Splashes" (R23-09) |
+| `kerb_10.ogg`, `kerb_20.ogg`, `kerb_40.ogg`, `kerb_stoss.ogg` (Randstein) | gerechnete dumpfe Schlaege; das Klappern des Autos aus SSE VEHICLES "Car door movement" und METAL "Metal hits against metal, foley" |
+| `rally_landung.ogg` | wie der Randstein |
+| `rally_pfosten.ogg`, `rally_schild.ogg` | RED Foley_Props_5 "Break Sticks and Twigs" (R27-14); SSE METAL "Metal hits against metal, foley" |
+| `rally_band.ogg` (Flatterband) | RED Foley_Props_5 "Heavy Cloth Fluttering or Torch" (R27-32), "Break Sticks and Twigs" (R27-14); Foley_Props_3 "Tent or Tarp Whoosh" (R24-18) |
+| `regen_leicht.ogg` | RED Nature_Rain "Rain on Hard Surface" (R22-16) |
+| `regen_stark.ogg` | RED Nature_Rain "Steady Heavy Rain" (R30-25a), "Rain Downpour" (R23-32) |
+| `regen_dach.ogg` | SSE RAIN "Rain on a flat roof" |
+| `donner_nah_*.ogg` | GOLD 46 "Treble-Heavy Thunder Crack" (G46-06), "Thunderclap and Roll" (G46-10); SSE WEATHER "Thunderclap; strong but dull", "Thunderclap; strong; distant" |
+| `donner_fern_*.ogg` | SSE WEATHER "Thunderclap; strong; distant"; GOLD 46 "Rolling Thunder" (G46-11), "Thunder Roll with Wind" (G46-05) |
+| `wind_baeume.ogg` | GOLD 55 "Wind in Trees" (G55-03) |
+| `laub.ogg` | RED Footsteps_2 "Footsteps in Leaves" (R10-44), Foley_Props_3 "Crush Leaves and Twigs" (R22-38) |
+| `laub_durch_*.ogg` (durch die Krone) | wie `laub.ogg`, dazu RED Foley_Props_2 "Straw or Brush Rattles and Crackles" (R18-06), Foley_Props_5 "Break Sticks and Twigs" (R27-14) |
+| `voegel.ogg` | RED Animals_Birds "Bird Songs" (R04-34), "Small Bird Singing" (R30-35), "Small Bird Calling" (R30-38) |
+| `grillen.ogg` | GOLD 16 "Noisy Crickets" (G16-06) |
+| `reifen_schub.ogg` (Gummi schabt) | SSE VEHICLES "Choice heavy car skids, medium distance", "Big optical car skids", "Car skids around corner, multiple takes", "Ford fast in & skid in parking garage"; davon nur das Reibgeraeusch ohne den Ton |
+| `reifen_quietsch_*.ogg` | SSE VEHICLES "Big optical car skids", "Car skids around corner, multiple takes", "Ford fast in & skid in parking garage", "Dull car skids, might work as sweeteners", "Several skids in parking structure, small"; auf eine gemeinsame, tiefere Tonhoehe gezogen |
+| `reifen_abs.ogg` | wie `reifen_schub.ogg`; das Klopfen der Ventile gerechnet und aus SSE METAL "Metal hits against metal, foley" |
+| `bremse_reib.ogg` (Belaege an der Scheibe) | SSE METAL "Sliding metal scrapes" |
+| `bremse_quietsch_*.ogg` (kurz vor dem Stehen) | GOLD 13 "Old Car In and Squeak" (G13.1-20), "Squeaky Brakes" (G13-37); RED Cars_1 "Large Old Car Starts and Stops with Brake Squeaks and Gears" (R03-34) |
+
 ## Nachpruefbarkeit der synthetischen Motoren
 
 `tools/engine_synth.py` gibt fuer jede erzeugte Schleife vier Messwerte aus — ohne Zahl im
@@ -657,11 +706,6 @@ Schaltschlag `paddle_shift()` aus `tools/engine_fx.py` (eigene Rechnung, AGPL wi
 12 ms später der Auspuffknall `sd_backfire_0.ogg` (Speed Dreams, **Free Art License 1.3**, siehe
 oben). Die bisherigen `shift_up.ogg` / `shift_down.ogg` bleiben für den Schalter „Schaltklang: alt“.
 
-## Mustang v2 (`mustang2v_*.ogg`)
-
-Aus einer eigenen Aufnahme des Autors (Video eines Ford Mustang GT3, nicht Teil des Repos,
-`photos/` ist ausgeschlossen) geschnitten. Lizenz wie OmegaSim (AGPL-3.0-or-later).
-
 ## Tutorial-Stimme (v1.3.15, erweitert v1.3.31)
 
 32 Sprachclips je Sprache (`tutorial_*_de.ogg`; seit 1.3.94 auch `tutorial_*_en.ogg`, siehe unten; seit v1.3.31 auch Rolle, Bahn/Boden, Licht, Regen und Regenreifen; seit v1.3.66 ein Boxenstopp statt zwei, dazu Rueckwaertsgang und Handschaltung), Manifest mit Datei, Dauer und Wortlaut:
@@ -730,7 +774,3 @@ Autonamen setzt die App aus den vorhandenen Zahlen- und Rennstand-Clips zusammen
 `sc-boxer-96.wav`, Speed-Dreams-Team, gleiche Lizenz wie die Quelle, siehe `audio/loops.json` „sd_boxer“): um den
 Faktor 0,84 tiefer gestimmt, Hoehen ab 2,6 kHz gedaempft, Bass +3 dB (ffmpeg, Schleifen nahtlos aus der dreifach
 wiederholten Schleife geschnitten).
-
-`audio/amg_gt3_dunkel_*.ogg` (Mercedes-AMG GT von Gnen54) sind aus `amg_gt3_*.ogg` gerechnet (Aufnahme des Nutzers,
-siehe `audio/loops.json` „amg_gt3“): um den Faktor 0,9 tiefer gestimmt, Hoehen ab 3 kHz gedaempft, Bass +6 dB, leicht
-verdichtet (ffmpeg, Schleifen wie oben).

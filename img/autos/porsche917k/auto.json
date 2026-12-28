@@ -8,44 +8,56 @@
  "lichter": {
   "front": [
    [
-    0.62,
-    0.5,
+    0.76,
+    0.48,
     1.72,
-    0.14
+    0.1
    ],
    [
-    -0.62,
-    0.5,
+    -0.76,
+    0.48,
     1.72,
-    0.14
+    0.1
+   ],
+   [
+    0.65,
+    0.37,
+    1.91,
+    0.09
+   ],
+   [
+    -0.65,
+    0.37,
+    1.91,
+    0.09
    ]
   ],
   "rueck": [
    [
-    0.58,
-    0.56,
-    -1.96,
-    0.11
+    0.53,
+    0.634,
+    -2.015,
+    0.09
    ],
    [
-    -0.58,
-    0.56,
-    -1.96,
-    0.11
+    -0.53,
+    0.634,
+    -2.015,
+    0.09
    ]
   ],
   "brems": [
    [
-    0.58,
-    0.56,
-    -1.96,
-    0.14
+    0.53,
+    0.634,
+    -2.015,
+    0.11
    ],
    [
-    -0.58,
-    0.56,
-    -1.96,
-    0.14
+    -0.53,
+    0.634,
+    -2.015,
+    0.11
    ]
   ]
  },
@@ -658,7 +670,7 @@
   },
   {
    "name": "light_fl_v1",
-   "rolle": "licht",
+   "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "tx_lamp.webp",
    "ecke0": 79617,
@@ -668,7 +680,7 @@
   },
   {
    "name": "light_fl_v2",
-   "rolle": "licht",
+   "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "tx_lamp.webp",
    "ecke0": 79762,
@@ -698,7 +710,7 @@
   },
   {
    "name": "light_fr_v1",
-   "rolle": "licht",
+   "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "tx_lamp.webp",
    "ecke0": 80197,
@@ -708,7 +720,7 @@
   },
   {
    "name": "light_fr_v2",
-   "rolle": "licht",
+   "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "tx_lamp.webp",
    "ecke0": 80342,
@@ -738,7 +750,7 @@
   },
   {
    "name": "o_glass",
-   "rolle": "glas",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_o_glass.webp",
    "ecke0": 81152,
@@ -948,7 +960,7 @@
   },
   {
    "name": "Object1017",
-   "rolle": "glas",
+   "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "tx_r_glass.webp",
    "ecke0": 105594,
@@ -958,7 +970,7 @@
   },
   {
    "name": "Object1018",
-   "rolle": "glas",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_o_glass.webp",
    "ecke0": 105995,
@@ -2448,7 +2460,7 @@
   },
   {
    "name": "r_glass",
-   "rolle": "glas",
+   "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "tx_r_glass.webp",
    "ecke0": 129706,

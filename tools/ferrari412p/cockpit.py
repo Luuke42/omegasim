@@ -913,7 +913,8 @@ class CockpitPart:
         return self.add_loft(rings, tile, closed_ring=True, cap_ends=cap_ends, sub=sub)
 
     def add_loft(self, rings, tile, closed_ring=True, cap_ends=False,
-                 sub=(0.0, 0.0, 1.0, 1.0), uv_direct=False, pad=0.005):
+                 sub=(0.0, 0.0, 1.0, 1.0), uv_direct=False, pad=0.005,
+                 cap_start=None, cap_end=None):
         if len(rings) < 2:
             return []
         nr = len(rings)
@@ -943,8 +944,15 @@ class CockpitPart:
                 f.loops[2][self.uv_layer].uv = (u0 + uf1 * du, v0_uv + vf1 * dv)
                 f.loops[3][self.uv_layer].uv = (u0 + uf0 * du, v0_uv + vf1 * dv)
                 faces.append(f)
-        if cap_ends and closed_ring and ns >= 3:
-            for ring_cap, rev in ((v_rings[0], True), (v_rings[-1], False)):
+        do_start = cap_ends if cap_start is None else bool(cap_start)
+        do_end = cap_ends if cap_end is None else bool(cap_end)
+        if closed_ring and ns >= 3:
+            caps = []
+            if do_start:
+                caps.append((v_rings[0], True))
+            if do_end:
+                caps.append((v_rings[-1], False))
+            for ring_cap, rev in caps:
                 try:
                     fc = self.bm.faces.new(list(reversed(ring_cap)) if rev else ring_cap)
                     for k, lp in enumerate(fc.loops):
@@ -1193,6 +1201,19 @@ def build_superellipse_mirror_disc(cx, cy_world, cz, rx, ry, yaw_deg, slot,
 # ==============================================================================
 # Specialized 1967 Ferrari 412P Sub-Assemblies (World Coords — Derived from spec.py!)
 # ==============================================================================
+# Sightline ergonomics calibration (keeps spec.py untouched while opening upper wheel arch onto VELIA Tach & Speedo!)
+VR_EYE_Y_BOOST = 0.024   # Raise driver eye +2.4 cm -> unobstructed gaze over Prototipo top rim
+WHEEL_Y_DROP   = -0.015  # Lower steering wheel & pivot -1.5 cm -> clears Tach & Speedo 100%!
+
+# Live classic gauge sub-UV rects inside tile (1, 3) overwritten dynamically by src/60e2-vr.js vfCockpitInstrTex!
+T_LIVE_CLASSIC = (1, 3)
+UV_LIVE_TACH   = (0.025, 0.025, 0.475, 0.475)
+UV_LIVE_SPEEDO = (0.525, 0.025, 0.975, 0.475)
+UV_LIVE_OIL    = (0.030, 0.604, 0.322, 0.896)
+UV_LIVE_WATER  = (0.354, 0.604, 0.646, 0.896)
+UV_LIVE_FUEL   = (0.678, 0.604, 0.970, 0.896)
+
+
 def _cockpit_offsets():
     """Derive exact vertical & longitudinal cockpit calibration directly from spec.py."""
     dy = float(spec.WHEEL_PIVOT[1]) - 0.545      # +0.045 m in V3 (WHEEL_PIVOT.y = 0.590)
@@ -1406,8 +1427,8 @@ def _build_dashboard_gauges_and_switches(pb_dash, pb_live, pb_ctrl, pb_acc, pb_a
     # Iconic lower angled center console switch/vent apron dropping onto the center tunnel (Photo 3!)
     pb_dash.add_box((0.020, 0.405 + dy, 0.476 + dz), (0.175, 0.130, 0.020), T_CRINKLE,
                     rot_euler=(math.radians(11.0), 0.0, 0.0), bevel=0.004, segs=2, u_scale=2.6, v_scale=2.6)
-    # Recessed crinkle-black steering-column bolster shroud block projecting slightly on driver fascia (Photo 2!)
-    pb_dash.add_box((dx, 0.514 + dy, 0.460 + dz), (0.185, 0.118, 0.056), T_CRINKLE,
+    # Recessed crinkle-black steering-column bolster shroud block tucked cleanly BELOW Tach/Speedo!
+    pb_dash.add_box((dx, 0.456 + dy, 0.466 + dz), (0.140, 0.056, 0.046), T_CRINKLE,
                     rot_euler=(fascia_tilt, 0.0, 0.0), bevel=0.007, segs=2, u_scale=2.8, v_scale=2.8)
 
     # SIGNATURE FULL-WIDTH HORIZONTAL ROW OF BRIGHT 3D RIVETS ALONG TOP OF CRINKLE-BLACK DASH! (Photos 1-4!)
@@ -1422,21 +1443,21 @@ def _build_dashboard_gauges_and_switches(pb_dash, pb_live, pb_ctrl, pb_acc, pb_a
         t = ix / float(n_bx)
         x = 0.095 + t * 0.350
         # Three smooth flowing Gaussian domes blending cleanly to zero at both left/right ends
-        h_tach = 0.092 * math.exp(-((x - dx) / 0.066) ** 2)
-        h_spd  = 0.066 * math.exp(-((x - (dx + 0.098)) / 0.048) ** 2)
-        h_oil  = 0.056 * math.exp(-((x - (dx - 0.092)) / 0.044) ** 2)
+        h_tach = 0.068 * math.exp(-((x - dx) / 0.062) ** 2)
+        h_spd  = 0.052 * math.exp(-((x - (dx + 0.094)) / 0.046) ** 2)
+        h_oil  = 0.044 * math.exp(-((x - (dx - 0.088)) / 0.042) ** 2)
         edge_taper = math.sin(t * math.pi) ** 0.65
         h_arch = max(h_tach, h_spd, h_oil) * edge_taper
-        y_arch = 0.576 + dy + h_arch
-        z_lip = 0.474 + dz - 0.018 * (h_arch / 0.092)
-        z_back = 0.630 + dz
+        y_arch = 0.562 + dy + h_arch
+        z_lip = 0.468 + dz - 0.016 * (h_arch / 0.068)
+        z_back = 0.625 + dz
         prof = [
             (x, y_arch + 0.008, z_lip + 0.010),
             (x, y_arch + 0.004, z_lip),
             (x, y_arch - 0.006, z_lip + 0.008),
             (x, y_arch - 0.006, z_back - 0.032),
-            (x, 0.572 + dy, z_back - 0.016),
-            (x, 0.572 + dy, z_back),
+            (x, 0.560 + dy, z_back - 0.016),
+            (x, 0.560 + dy, z_back),
             (x, y_arch + 0.005, z_back - 0.068),
         ]
         bin_rings.append(prof)
@@ -1447,15 +1468,15 @@ def _build_dashboard_gauges_and_switches(pb_dash, pb_live, pb_ctrl, pb_acc, pb_a
         t = ix / 24.0
         x = 0.115 + t * 0.310
         h_a = max(
-            0.084 * math.exp(-((x - dx) / 0.062) ** 2),
-            0.058 * math.exp(-((x - (dx + 0.098)) / 0.045) ** 2),
-            0.048 * math.exp(-((x - (dx - 0.092)) / 0.040) ** 2),
+            0.062 * math.exp(-((x - dx) / 0.058) ** 2),
+            0.046 * math.exp(-((x - (dx + 0.094)) / 0.044) ** 2),
+            0.038 * math.exp(-((x - (dx - 0.088)) / 0.040) ** 2),
         ) * (math.sin(t * math.pi) ** 0.55)
         back_pts.append([
-            (x, 0.572 + dy, 0.514 + dz),
-            (x, 0.572 + dy + h_a, 0.514 + dz),
-            (x, 0.572 + dy + h_a, 0.528 + dz),
-            (x, 0.572 + dy, 0.528 + dz),
+            (x, 0.560 + dy, 0.484 + dz),
+            (x, 0.560 + dy + h_a, 0.484 + dz),
+            (x, 0.560 + dy + h_a, 0.498 + dz),
+            (x, 0.560 + dy, 0.498 + dz),
         ])
     pb_dash.add_loft(back_pts, T_CRINKLE, closed_ring=True, cap_ends=True)
 
@@ -1478,31 +1499,31 @@ def _build_dashboard_gauges_and_switches(pb_dash, pb_live, pb_ctrl, pb_acc, pb_a
     # Dark backing cap behind AMPS dial
     pb_dash.add_box((amp_cx, amp_cy, amp_cz + 0.014), (0.062, 0.058, 0.014), T_CRINKLE, bevel=0.003, segs=1)
 
-    # 5. ALL 6 RECESSED CHROME-BEZEL VELIA ANALOG DIALS + 3D RED POINTER NEEDLES!
-    # Tuple: (cx, cy, cz, radius, rot_euler_deg, tile, sub_uv, needle_deg_from_12oclock_cw)
-    # Note: In driver view looking +Z: +X is left, -X is right, +Y is up.
-    # Needle angle `a_pil`: standard PIL dial angle (135 deg = bottom-left, 270 deg = 12 o'clock, 405 deg = bottom-right)
+    # 5. ALL 6 RECESSED CHROME-BEZEL ANALOG DIALS (5 LIVE animated T_CLASSIC_GAUGE (1,3) + AMPS!)
+    # Tuple: (cx, cy, cz, radius, rot_euler_deg, tile, sub_uv, static_needle_deg_or_None)
+    # The 5 primary dials map cleanly to live tile (1,3) drawn by vfCockpitInstrTex (sweeping needles -> no static 3D needle overlap!);
+    # the 6th AMPS cowl pod preserves its bespoke cockpit_atlas.webp (2,3) face + 3D red pointer needle!
     dials = [
-        # 1. Center-driver 10,000 RPM Tachometer (1,800 RPM idle = 135 + 0.18*270 = 183.6 deg!)
-        (dx,          0.610 + dy, 0.508 + dz, 0.047, (8.0,  0.0, 0.0), T_GAUGES_A, UV_G_TACH,   184.0),
-        # 2. Driver-left 320 KM/H Speedometer (0 km/h resting = 135 deg!)
-        (dx + 0.098,  0.600 + dy, 0.502 + dz, 0.038, (8.0, -9.0, 0.0), T_GAUGES_A, UV_G_SPEEDO, 138.0),
-        # 3. Driver-right OLIO Oil Pressure (4.8 kg/cm2 = 140 + 0.48*260 = 265 deg!)
-        (dx - 0.092,  0.598 + dy, 0.502 + dz, 0.030, (8.0,  8.0, 0.0), T_GAUGES_A, UV_G_OIL,    265.0),
-        # 4. Center-dash ACQUA Water Temp (82 C = 140 + 0.47*260 = 262 deg — Photo 3!)
-        (-0.205,      0.514 + dy, 0.474 + dz, 0.028, (6.0, 10.0, 0.0), T_GAUGES_B, UV_G_ACQUA,  262.0),
-        # 5. Center-dash BENZINA Fuel (3/4 full = 145 + 0.72*250 = 325 deg — Photo 3!)
-        (-0.285,      0.514 + dy, 0.474 + dz, 0.028, (6.0, 12.0, 0.0), T_GAUGES_B, UV_G_BENZINA,325.0),
-        # 6. Center-top hooded cowl pod AMPS (+14A = 150 + 0.64*240 = 304 deg — Photos 1-3!)
-        (amp_cx,      amp_cy, amp_cz - 0.002, 0.024, (10.0, 6.0, 0.0), T_GAUGES_B, UV_G_AMPS, 304.0),
+        # 1. Center-driver LIVE 8k/10k RPM Tachometer (proud of flat fascia at 0.473+dz, 100% framed in upper wheel arch!)
+        (dx,          0.562 + dy, 0.473 + dz, 0.043, (6.0,  0.0, 0.0), T_LIVE_CLASSIC, UV_LIVE_TACH,   None),
+        # 2. Driver-left LIVE KM/H Speedometer + Odometer
+        (dx + 0.092,  0.558 + dy, 0.473 + dz, 0.035, (6.0, -7.0, 0.0), T_LIVE_CLASSIC, UV_LIVE_SPEEDO, None),
+        # 3. Driver-right LIVE OLIO Oil Pressure
+        (dx - 0.086,  0.557 + dy, 0.473 + dz, 0.028, (6.0,  7.0, 0.0), T_LIVE_CLASSIC, UV_LIVE_OIL,    None),
+        # 4. Center-dash LIVE ACQUA Water Temp
+        (-0.205,      0.514 + dy, 0.474 + dz, 0.028, (6.0, 10.0, 0.0), T_LIVE_CLASSIC, UV_LIVE_WATER,  None),
+        # 5. Center-dash LIVE BENZINA Fuel
+        (-0.285,      0.514 + dy, 0.474 + dz, 0.028, (6.0, 12.0, 0.0), T_LIVE_CLASSIC, UV_LIVE_FUEL,   None),
+        # 6. Center-top hooded cowl pod AMPS (+14A = 304 deg — preserved from cockpit_atlas tile (2,3)!)
+        (amp_cx,      amp_cy, amp_cz - 0.002, 0.024, (10.0, 6.0, 0.0), T_GAUGES_B,     UV_G_AMPS,      304.0),
     ]
 
     for (gx, gy, gz, gr, r_deg, g_tile, g_sub, needle_pil_deg) in dials:
         re = (math.radians(r_deg[0]), math.radians(r_deg[1]), math.radians(r_deg[2]))
         mat_g = Matrix.Translation(Vector((gx, gy, gz))) @ _rot_mat(re)
 
-        # Emissive crisp VELIA dial face (slightly recessed inside bezel)
-        pb_live.add_dial_disc((gx, gy, gz), gr * 0.94, re, g_tile, g_sub, segs=28)
+        # Emissive crisp dial face (slightly recessed inside turned-chrome bezel)
+        pb_live.add_dial_disc((gx, gy, gz), gr * 0.94, re, g_tile, g_sub, segs=32)
 
         # Multi-stepped turned-chrome bezel ring (32 segments, authentic 1967 VELIA lip!)
         bezel_prof = [
@@ -1515,47 +1536,45 @@ def _build_dashboard_gauges_and_switches(pb_dash, pb_live, pb_ctrl, pb_acc, pb_a
         ]
         pb_ctrl.add_lathe_ring((gx, gy, gz), re, bezel_prof, T_CHROME, segs=32)
 
-        # Sculpted 3D Racing Red-Orange Pointer Needle hovering 2.2 mm in front of dial face!
-        # Convert PIL angle (0=+right/-X, 90=down/-Y, 270=up/+Y) -> local (lx, ly)
-        # Driver view: screen-right is -X, screen-up is +Y!
-        ar = math.radians(needle_pil_deg)
-        dir_x = -math.cos(ar)
-        dir_y = -math.sin(ar)
-        perp_x = -dir_y
-        perp_y = dir_x
-        z_ndl = -0.0026
-        tip = Vector((dir_x * gr * 0.78, dir_y * gr * 0.78, z_ndl))
-        tail = Vector((-dir_x * gr * 0.22, -dir_y * gr * 0.22, z_ndl))
-        w_base = gr * 0.048
-        w_tip = gr * 0.014
-        # 3D beveled needle wedge (front + back ridge!)
-        n_rings = [
-            [
-                mat_g @ (tail + Vector((perp_x * w_base * 0.75, perp_y * w_base * 0.75, 0.0005))),
-                mat_g @ (tail + Vector((0.0, 0.0, -0.0012))),
-                mat_g @ (tail - Vector((perp_x * w_base * 0.75, perp_y * w_base * 0.75, 0.0005))),
-                mat_g @ (tail + Vector((0.0, 0.0, 0.0010))),
-            ],
-            [
-                mat_g @ Vector((perp_x * w_base, perp_y * w_base, z_ndl + 0.0004)),
-                mat_g @ Vector((0.0, 0.0, z_ndl - 0.0014)),
-                mat_g @ Vector((-perp_x * w_base, -perp_y * w_base, z_ndl + 0.0004)),
-                mat_g @ Vector((0.0, 0.0, z_ndl + 0.0010)),
-            ],
-            [
-                mat_g @ (tip + Vector((perp_x * w_tip, perp_y * w_tip, 0.0003))),
-                mat_g @ (tip + Vector((0.0, 0.0, -0.0007))),
-                mat_g @ (tip - Vector((perp_x * w_tip, perp_y * w_tip, 0.0003))),
-                mat_g @ (tip + Vector((0.0, 0.0, 0.0006))),
-            ],
-        ]
-        pb_acc.add_loft(n_rings, T_HORN_CREST, closed_ring=True, cap_ends=True, sub=UV_PURE_CRIMSON)
+        if needle_pil_deg is not None:
+            # Sculpted 3D Racing Red-Orange Pointer Needle ONLY on static AMPS dial (live dials animate via vfCockpitInstrTex!)
+            ar = math.radians(needle_pil_deg)
+            dir_x = -math.cos(ar)
+            dir_y = -math.sin(ar)
+            perp_x = -dir_y
+            perp_y = dir_x
+            z_ndl = -0.0026
+            tip = Vector((dir_x * gr * 0.78, dir_y * gr * 0.78, z_ndl))
+            tail = Vector((-dir_x * gr * 0.22, -dir_y * gr * 0.22, z_ndl))
+            w_base = gr * 0.048
+            w_tip = gr * 0.014
+            n_rings = [
+                [
+                    mat_g @ (tail + Vector((perp_x * w_base * 0.75, perp_y * w_base * 0.75, 0.0005))),
+                    mat_g @ (tail + Vector((0.0, 0.0, -0.0012))),
+                    mat_g @ (tail - Vector((perp_x * w_base * 0.75, perp_y * w_base * 0.75, 0.0005))),
+                    mat_g @ (tail + Vector((0.0, 0.0, 0.0010))),
+                ],
+                [
+                    mat_g @ Vector((perp_x * w_base, perp_y * w_base, z_ndl + 0.0004)),
+                    mat_g @ Vector((0.0, 0.0, z_ndl - 0.0014)),
+                    mat_g @ Vector((-perp_x * w_base, -perp_y * w_base, z_ndl + 0.0004)),
+                    mat_g @ Vector((0.0, 0.0, z_ndl + 0.0010)),
+                ],
+                [
+                    mat_g @ (tip + Vector((perp_x * w_tip, perp_y * w_tip, 0.0003))),
+                    mat_g @ (tip + Vector((0.0, 0.0, -0.0007))),
+                    mat_g @ (tip - Vector((perp_x * w_tip, perp_y * w_tip, 0.0003))),
+                    mat_g @ (tip + Vector((0.0, 0.0, 0.0006))),
+                ],
+            ]
+            pb_acc.add_loft(n_rings, T_HORN_CREST, closed_ring=True, cap_ends=True, sub=UV_PURE_CRIMSON)
 
-        # 3D machined black/chrome central needle boss cap
-        hub_p0 = mat_g @ Vector((0.0, 0.0, -0.0005))
-        hub_p1 = mat_g @ Vector((0.0, 0.0, -0.0046))
-        pb_ctrl.add_tube(hub_p0, hub_p1, gr * 0.115, T_DASH_DETAIL, segs=20, r1=gr * 0.090, sub=UV_ANODIZED_BLK)
-        pb_ctrl.add_sphere(hub_p1, gr * 0.050, T_CHROME, segs=16, rings=8)
+            # 3D machined black/chrome central needle boss cap
+            hub_p0 = mat_g @ Vector((0.0, 0.0, -0.0005))
+            hub_p1 = mat_g @ Vector((0.0, 0.0, -0.0046))
+            pb_ctrl.add_tube(hub_p0, hub_p1, gr * 0.115, T_DASH_DETAIL, segs=20, r1=gr * 0.090, sub=UV_ANODIZED_BLK)
+            pb_ctrl.add_sphere(hub_p1, gr * 0.050, T_CHROME, segs=16, rings=8)
 
     # 6. ROW OF 6 CHROME BAT-HANDLE TOGGLE SWITCHES + RIVETED LABEL PLATES (Photo 3!)
     # Positioned cleanly unobstructed to the right of steering wheel rim!
@@ -1787,8 +1806,8 @@ def _build_shifter_pedals_column_and_extinguisher(pb_ctrl, pb_acc, pb_alu, pb_tr
     for mx_c in (dx + 0.088, dx + 0.002):
         pb_alu.add_tube((mx_c, 0.485 + dy, 0.720 + dz), (mx_c, 0.485 + dy, 0.785 + dz), 0.018, T_PEDAL_ALLOY, segs=20)
 
-    # 3. Brushed-Aluminum Steering Column Shaft, Clamp Bracket & Wiring Bundle
-    wp = Vector(spec.WHEEL_PIVOT)
+    # 3. Brushed-Aluminum Steering Column Shaft, Clamp Bracket & Wiring Bundle (synced to lowered WHEEL_Y_DROP!)
+    wp = Vector((spec.WHEEL_PIVOT[0], spec.WHEEL_PIVOT[1] + WHEEL_Y_DROP, spec.WHEEL_PIVOT[2]))
     tilt_r = math.radians(spec.WHEEL_TILT_DEG)
     col_dir = Vector((0.0, -math.sin(tilt_r), math.cos(tilt_r)))
     # Outer anodized aluminum column housing tube from rear of wheel hub into dash fascia
@@ -2048,8 +2067,8 @@ def _build_prototipo_steering_wheel(pb_rim, pb_spokes, pb_hub, pb_crest):
     with white contrast stitching, 3 real pierced circular-hole satin-black anodized spokes,
     yellow prancing-stallion center horn crest, 6 chrome hub bolts, brushed aluminum boss &
     red starter button (Photos 1 & 2!).
-    All parts belong to `gruppe='lenkrad'` centered cleanly around `WHEEL_PIVOT` tilted `WHEEL_TILT_DEG`."""
-    wp = Vector(spec.WHEEL_PIVOT)
+    All parts belong to `gruppe='lenkrad'` centered cleanly around `WHEEL_PIVOT` (+WHEEL_Y_DROP) tilted `WHEEL_TILT_DEG`."""
+    wp = Vector((spec.WHEEL_PIVOT[0], spec.WHEEL_PIVOT[1] + WHEEL_Y_DROP, spec.WHEEL_PIVOT[2]))
     tilt_rad = math.radians(spec.WHEEL_TILT_DEG)
     # Exact OmegaSim wheel frame matching `vfRx(+tilt)` in `src/60e2-vr.js:1116`!
     W = Matrix.Translation(wp) @ Matrix.Rotation(tilt_rad, 4, "X")
@@ -2177,13 +2196,15 @@ def _build_interior_mirror_and_side_bezels(pb_ctrl, pb_trim):
     m_yaw = math.radians(m_yaw_deg)
     M_rot = Matrix.Translation(Vector((mx, my, mz))) @ Matrix.Rotation(m_yaw, 4, "Y")
 
-    # Sculpted 28-segment superellipse chrome mirror bezel & tapered silver housing shell (Photos 1, 2, 4!)
+    # Sculpted 28-segment superellipse OPEN-FRONT chrome mirror bezel & tapered silver housing shell!
+    # cap_start=False leaves the front opening 100% open so INT_Spiegel_M is NEVER occluded by an end-cap!
     segs_m = 28
     p_exp = 3.2
     rx, ry = mw * 0.5, mh * 0.5
     shell_rings = []
     for (z_l, scale_xy) in (
-        (-md * 0.48, 0.94),  # Front inner glass lip
+        (-md * 0.22, 0.92),  # Recessed inner bezel ledge strictly BEHIND mirror glass!
+        (-md * 0.50, 0.94),  # Front inner chrome lip
         (-md * 0.52, 1.00),  # Front bright chrome rim crown
         (-md * 0.25, 1.02),  # Widest chrome body waist
         (+md * 0.20, 0.96),  # Tapered rear housing
@@ -2198,7 +2219,7 @@ def _build_interior_mirror_and_side_bezels(pb_ctrl, pb_trim):
             ey = math.copysign(abs(sa) ** (2.0 / p_exp), sa)
             ring.append(M_rot @ Vector((ex * rx * scale_xy, ey * ry * scale_xy, z_l)))
         shell_rings.append(ring)
-    pb_ctrl.add_loft(shell_rings, T_CHROME, closed_ring=True, cap_ends=True)
+    pb_ctrl.add_loft(shell_rings, T_CHROME, closed_ring=True, cap_start=False, cap_end=True)
 
     # Ball-joint swivel + curved chrome header suspension stalk + riveted header mounting foot!
     p_ball = M_rot @ Vector((0.0, 0.010, +md * 0.55))
@@ -2209,29 +2230,49 @@ def _build_interior_mirror_and_side_bezels(pb_ctrl, pb_trim):
     pb_trim.add_box(p_foot, (0.046, 0.012, 0.032), T_DASH_DETAIL, bevel=0.003, segs=1, sub=UV_ANODIZED_BLK)
 
     # Live interior rearview mirror glass (`INT_Spiegel_M`, 28 segs = 84 indices >= 72!)
-    gl_c = M_rot @ Vector((0.0, 0.0, -md * 0.44))
+    # Seated cleanly proud at -md * 0.48 inside the OPEN front chrome bezel rim (ZERO end-cap occlusion!)
+    gl_c = M_rot @ Vector((0.0, 0.0, -md * 0.48))
     mM_E, mM_I = build_superellipse_mirror_disc(
         gl_c.x, gl_c.y, gl_c.z,
-        rx * 0.93, ry * 0.91, m_yaw_deg, "M", p_exp=p_exp, segs=28, pitch_deg=-5.5,
+        rx * 0.93, ry * 0.91, m_yaw_deg, "M", p_exp=p_exp, segs=28, pitch_deg=-3.5,
     )
 
     # 2. Left & Right Exterior Front-Fender Bullet Mirrors (`INT_Spiegel_L`, `INT_Spiegel_R`, 84 indices each!)
+    # Exact body.py bullet pod rear opening: pod_c = mpos, pod yaw = -sx * 0.13 rad (-sx * 7.45 deg),
+    # static chrome disc at dz_p = -0.049 (rx=0.034, ry=0.026), red rear rim at dz_p = -0.054!
+    # Shift live mirror discs rearward to dz_p = -0.0522 (z = sz_m - 0.0518, x = sx_m + sx*0.0068) aligned
+    # to the exact bullet pod plane so 100% of BOTH discs sit 3+ mm PROUD of static chrome disc & pod body!
     mirror_discs = [("M", mM_E, mM_I)]
-    for slot, mpos, yaw_d in (
-        ("L", spec.MIRROR_L_POS, +14.0),
-        ("R", spec.MIRROR_R_POS, -14.0),
+    for slot, sx_sign, mpos in (
+        ("L", +1.0, spec.MIRROR_L_POS),
+        ("R", -1.0, spec.MIRROR_R_POS),
     ):
         sx_m, sy_m, sz_m = mpos
-        # Slim chrome bezel rim tucked flush on rear opening of fender bullet pod
-        r_m = 0.036
-        z_gl = sz_m - 0.018
-        pb_ctrl.add_lathe_ring(
-            (sx_m, sy_m, z_gl), (0.0, math.radians(yaw_d), 0.0),
-            [(r_m * 1.12, 0.009), (r_m * 1.12, -0.002), (r_m * 1.00, -0.004), (r_m * 0.96, 0.004)],
-            T_CHROME, segs=28,
-        )
+        pod_yaw_rad = -sx_sign * 0.13
+        pod_yaw_deg = math.degrees(pod_yaw_rad)  # -7.45 deg for L, +7.45 deg for R -> matches exact body.py bullet rim!
+        cyw, syw = math.cos(pod_yaw_rad), math.sin(pod_yaw_rad)
+        dz_gl = -0.0522
+        gx_m = sx_m + dz_gl * syw
+        gy_m = sy_m
+        gz_m = sz_m + dz_gl * cyw
+        # Slim oval chrome inner gasket bezel flush around the live bullet glass
+        r_x, r_y = 0.0342, 0.0262
+        b_rings = []
+        for (zl_b, sc_b) in ((+0.003, 1.07), (-0.0015, 1.07), (-0.003, 1.00), (+0.001, 0.96)):
+            ring_b = []
+            for k in range(28):
+                ang = math.tau * k / 28
+                lx = r_x * sc_b * math.cos(ang)
+                ly = r_y * sc_b * math.sin(ang)
+                ring_b.append((
+                    gx_m + lx * cyw + zl_b * syw,
+                    gy_m + ly,
+                    gz_m - lx * syw + zl_b * cyw,
+                ))
+            b_rings.append(ring_b)
+        pb_ctrl.add_loft(b_rings, T_CHROME, closed_ring=True, cap_start=False, cap_end=False)
         mE, mI = build_superellipse_mirror_disc(
-            sx_m, sy_m, z_gl - 0.001, r_m * 0.95, r_m * 0.95, yaw_d, slot,
+            gx_m, gy_m, gz_m - 0.0006, r_x * 0.97, r_y * 0.97, pod_yaw_deg, slot,
             p_exp=2.0, segs=28, pitch_deg=0.0,
         )
         mirror_discs.append((slot, mE, mI))
@@ -2491,9 +2532,9 @@ def _render_cockpit_proof(proof_path, E_final, I_final, teile, albedo_path, norm
 # ==============================================================================
 # Public Entrypoint
 # ==============================================================================
-def build_and_export_cockpit(out_dir=None, render_proof_path=None) -> dict:
+def build_and_export_cockpit(out_dir=None, render_proof_path=None, skip_atlas=False) -> dict:
     """Builds the dedicated GT7-grade 1967 Ferrari 412P AAA VR 3D Cockpit:
-    1. Generates dedicated 2048x2048 PBR albedo (cockpit_atlas.webp) & normal map (cockpit_atlas_n.webp)
+    1. Generates dedicated 2048x2048 PBR albedo (cockpit_atlas.webp) & normal map (cockpit_atlas_n.webp) unless skip_atlas=True
     2. Models every 3D cockpit component in Blender 5.3 in exact OmegaSim aufbau-local coordinates
     3. Exports k16 quantized cockpit.bin & cockpit.json
     4. Optionally renders a crisp Cycles 1024x640 driver-POV proof image
@@ -2502,8 +2543,11 @@ def build_and_export_cockpit(out_dir=None, render_proof_path=None) -> dict:
         out_dir = spec.OUT_DIR
     os.makedirs(out_dir, exist_ok=True)
 
-    # 1. Generate bespoke 2048x2048 PBR Albedo & Normal Atlases
-    albedo_path, normal_path = generate_cockpit_atlases(out_dir)
+    # 1. Generate or reuse bespoke 2048x2048 PBR Albedo & Normal Atlases
+    albedo_path = os.path.join(out_dir, spec.TEX_FILES["cockpit_atlas"])
+    normal_path = os.path.join(out_dir, spec.TEX_FILES["cockpit_atlas_n"])
+    if not (skip_atlas and os.path.isfile(albedo_path) and os.path.isfile(normal_path)):
+        albedo_path, normal_path = generate_cockpit_atlases(out_dir)
 
     atlas_rel = "img/autos/ferrari412p/" + spec.TEX_FILES["cockpit_atlas"]
     atlas_n_rel = "img/autos/ferrari412p/" + spec.TEX_FILES["cockpit_atlas_n"]
@@ -2512,8 +2556,9 @@ def build_and_export_cockpit(out_dir=None, render_proof_path=None) -> dict:
     pb_alu    = CockpitPart("INT_F412P_Monocoque", rough=0.42, metal=0.76, sharp_deg=48.0)
     pb_trim   = CockpitPart("INT_F412P_Sills_Trim", rough=0.60, metal=0.05, sharp_deg=54.0)
     pb_dash   = CockpitPart("INT_F412P_Dash", rough=0.86, metal=0.06, sharp_deg=46.0)
+    # NO static `tex` override on INT_LiveDash -> enables vfCockpitInstrTex live animated analog gauges!
     pb_live   = CockpitPart("INT_LiveDash", rolle="cockpit_emissive", rough=0.14, metal=0.02,
-                            tex=atlas_rel, open_driver_facing=True)
+                            tex=None, open_driver_facing=True)
     pb_ctrl   = CockpitPart("INT_F412P_Controls", rough=0.16, metal=0.92, sharp_deg=48.0)
     pb_acc    = CockpitPart("INT_F412P_Accents", rough=0.28, metal=0.12, sharp_deg=50.0)
     pb_seat   = CockpitPart("INT_F412P_Seats", rough=0.88, metal=0.02, sharp_deg=56.0)
@@ -2576,16 +2621,16 @@ def build_and_export_cockpit(out_dir=None, render_proof_path=None) -> dict:
     I_final = np.concatenate(all_I).astype(np.uint16)
     assert np.all(np.isfinite(E_final)), "Non-finite vertex detected in Ferrari 412P cockpit!"
 
-    # Aufbau-local VR eye & steering wheel pivot (y_aufbau = y_world - BODEN)
+    # Aufbau-local VR eye (+2.4 cm Y boost) & steering wheel pivot (-1.5 cm Y drop) for 100% clear dial sightline!
     vr_eye_local = [
         round(float(spec.VR_EYE[0]), 4),
-        round(float(spec.VR_EYE[1] - spec.BODEN), 4),
+        round(float(spec.VR_EYE[1] + VR_EYE_Y_BOOST - spec.BODEN), 4),
         round(float(spec.VR_EYE[2]), 4),
     ]
     lenkrad_meta = {
         "pivot": [
             round(float(spec.WHEEL_PIVOT[0]), 4),
-            round(float(spec.WHEEL_PIVOT[1] - spec.BODEN), 4),
+            round(float(spec.WHEEL_PIVOT[1] + WHEEL_Y_DROP - spec.BODEN), 4),
             round(float(spec.WHEEL_PIVOT[2]), 4),
         ],
         "tilt_deg": round(float(spec.WHEEL_TILT_DEG), 2),
@@ -2594,11 +2639,11 @@ def build_and_export_cockpit(out_dir=None, render_proof_path=None) -> dict:
     # Virtual mirror camera positions in OmegaSim road-ground world height
     spiegel_meta = {
         "L": {
-            "pos": [round(spec.MIRROR_L_POS[0] + 0.032, 3), round(spec.MIRROR_L_POS[1], 3), round(spec.MIRROR_L_POS[2] - 0.020, 3)],
+            "pos": [round(spec.MIRROR_L_POS[0] + 0.032, 3), round(spec.MIRROR_L_POS[1], 3), round(spec.MIRROR_L_POS[2] - 0.052, 3)],
             "yaw": 14.0,
         },
         "R": {
-            "pos": [round(spec.MIRROR_R_POS[0] - 0.032, 3), round(spec.MIRROR_R_POS[1], 3), round(spec.MIRROR_R_POS[2] - 0.020, 3)],
+            "pos": [round(spec.MIRROR_R_POS[0] - 0.032, 3), round(spec.MIRROR_R_POS[1], 3), round(spec.MIRROR_R_POS[2] - 0.052, 3)],
             "yaw": -14.0,
         },
         "M": {
@@ -2613,6 +2658,8 @@ def build_and_export_cockpit(out_dir=None, render_proof_path=None) -> dict:
         "atlas": atlas_rel,
         "atlas_n": atlas_n_rel,
         "vr_eye": vr_eye_local,
+        "cockpitFov": 66,
+        "cockpitAusblenden": ["INT_Shell"],
         "hide_old_interior": True,
         "lenkrad": lenkrad_meta,
         "spiegel": spiegel_meta,
@@ -2662,13 +2709,14 @@ if __name__ == "__main__":
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     proof = None
     four_view_path = None
+    skip_atlas = "--skip-atlas" in argv
     for i, a in enumerate(argv):
         if a == "--proof" and i + 1 < len(argv):
             proof = argv[i + 1]
         elif a == "--four-view" and i + 1 < len(argv):
             four_view_path = argv[i + 1]
 
-    res = build_and_export_cockpit(render_proof_path=proof)
+    res = build_and_export_cockpit(render_proof_path=proof, skip_atlas=skip_atlas)
     if four_view_path:
         # Render 4-view audit sheet directly from exported k16 buffers
         out_d = spec.OUT_DIR

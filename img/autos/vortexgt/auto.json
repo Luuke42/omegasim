@@ -241,7 +241,7 @@
   },
   {
    "name": "BODY53_s_1",
-   "rolle": "karosserie",
+   "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "ls2-vortex-gt.webp",
    "ecke0": 919,
@@ -251,7 +251,7 @@
   },
   {
    "name": "BODY52_s_1",
-   "rolle": "karosserie",
+   "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "ls2-vortex-gt.webp",
    "ecke0": 935,
@@ -771,7 +771,7 @@
   },
   {
    "name": "DULLHDL3_s_3",
-   "rolle": "karosserie",
+   "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "ls2-vortex-gt.webp",
    "ecke0": 2709,
@@ -781,7 +781,7 @@
   },
   {
    "name": "DULLHDL1_s_6",
-   "rolle": "karosserie",
+   "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "ls2-vortex-gt.webp",
    "ecke0": 2783,
@@ -791,7 +791,7 @@
   },
   {
    "name": "DULLHDL2_s_2",
-   "rolle": "karosserie",
+   "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "ls2-vortex-gt.webp",
    "ecke0": 2837,

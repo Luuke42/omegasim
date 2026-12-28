@@ -35,17 +35,28 @@ REPO = os.path.dirname(HERE)
 
 # Namensanfang -> Rolle. Erste passende gewinnt.
 ROLLEN = [
-    ('WIOUTSIDE', 'glas'), ('WIHEADLIGHTS', 'scheinwerferglas'), ('HL', 'scheinwerfer'), ('RL', 'ruecklicht'),
+    ('WIOUTSIDE', 'glas'), ('WIHEADLIGHTS', 'scheinwerferglas'),
+    # v2.19: Auspuff, Logos, Kuehlergrill, Innenraum & Rahmen nicht als 'scheibe' einfangen
+    ('WIO2', 'karosserie'), ('WILOGO', 'karosserie'), ('WIGRILLE', 'karosserie'),
+    ('WIINTERIOR', 'karosserie'), ('WINDOWBORDER', 'karosserie'),
+    ('WIPER', 'karosserie'), ('WFRAME', 'karosserie'),
+    # v2.19: Scheinwerferglaeser & echte Scheiben vor dem generischen 'WI'-Fang
+    ('WIHEADL', 'scheinwerferglas'), ('WIFLGT', 'scheinwerferglas'), ('WILIGHTS', 'scheinwerferglas'),
+    ('WIHL', 'scheinwerferglas'), ('WIH_', 'scheinwerferglas'),
+    ('WIGLASS', 'glas'), ('WIFRONT', 'glas'),
+    ('HL', 'scheinwerfer'), ('RL', 'ruecklicht'),
     ('BLINK', 'blinker'), ('MIR', 'karosserie'), ('MET', 'karosserie'), ('CFOUTSIDE', 'karosserie'),
     ('BDYCARBODY', 'karosserie'), ('BDYREARWING', 'karosserie'), ('BDYOUTERBANNER', 'karosserie'), ('BDYWIPER', 'karosserie'),
     # v1.6.85 (Issue #17): the newer SD cars name their glass/light objects differently. They share the
     # body texture, but a role that is not 'karosserie'/'lack' keeps them out of the paint tint, so the
     # lights and windows stay their own colour. 'scheibe' = window, opaque but not tinted (the windows are
     # part of the body texture, not separate transparent glass).
-    ('WIPER', 'karosserie'), ('WFRAME', 'karosserie'),
     ('WI', 'scheibe'), ('WIS', 'scheibe'), ('OUTSIDE', 'scheibe'),
     ('HEADLIGHT', 'scheinwerfer'), ('FRONTLIGHT', 'scheinwerfer'), ('LIGHTS', 'scheinwerfer'),
-    ('TAILLIGHT', 'ruecklicht'), ('REARLIGHT', 'ruecklicht'), ('TL', 'ruecklicht'),
+    ('FLCASEP', 'scheinwerfer'), ('FLGT', 'scheinwerfer'), ('FLIGHT', 'scheinwerfer'),
+    ('BODYMFLGT', 'scheinwerfer'), ('DULLHDL', 'scheinwerfer'),
+    ('TAILLIGHT', 'ruecklicht'), ('REARLIGHT', 'ruecklicht'), ('BRAKELIGHT', 'ruecklicht'),
+    ('BLIGHT', 'ruecklicht'), ('TL', 'ruecklicht'),
 ]
 WEG = ('INT', 'DASH', 'DIS', 'FLOOR', 'TRANSTUNNEL', 'CFINTERIOR', 'WIINSIDE', 'BDYINNERBANNER', 'BDYCOLCHASSIS', 'GRILL')
 # Texturgroesse in der App (lange Seite). Die Lackierung traegt Schrift und braucht am meisten.
@@ -274,7 +285,10 @@ def main(quelle, kennung):
             continue
         typ = w[p + 'type']
         # Speed Dreams: x vorn, y links, z oben -> App: x links, y oben, z vorn (dasselbe Vorzeichen).
-        ort = [float(w[p + 'ypos']), float(w[p + 'zpos']), float(w[p + 'xpos']), float(w.get(p + 'size', 0.2))]
+        size = float(w.get(p + 'size', 0.2))
+        if typ.startswith('head'):
+            size = min(size, 0.13)
+        ort = [float(w[p + 'ypos']), float(w[p + 'zpos']), float(w[p + 'xpos']), size]
         (lichter['brems'] if typ == 'brake' else lichter['rueck'] if typ == 'rear' else lichter['front'] if typ.startswith('head') else []).append(ort)
     physik = {
         'masse': zahl(w, 'Car/mass'), 'schwerpunktHoehe': zahl(w, 'Car/GC height'), 'radstand': round(L, 4),

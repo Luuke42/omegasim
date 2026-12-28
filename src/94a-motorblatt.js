@@ -57,7 +57,7 @@
     const kurz = String(D.name || 'meinmotor').normalize('NFD').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 24) || 'motor';
     return (/^\d/.test(kurz) ? 'm' + kurz : kurz) + ': { ' + alle.filter((k) => D[k] !== undefined).map((k) => k + ': ' + w(D[k])).join(', ') + ' },';
   }
-  const MB_FELDER = ['name', 'bau', 'liter', 'leerlauf', 'begrenzer', 'lader', 'kompressor', 'auspuff', 'rohr', 'groesse', 'nocken', 'kruemmer', 'ungleich', 'bohrung', 'hub', 'verdichtung', 'knallen', 'ansaugen', 'mechanik', 'unrund', 'rau', 'farbe', 'hoehen', 'bass', 'laut', 'anstieg', 'schub', 'leer', 'enden', 'vereint', 'bankweg', 'bank2', 'fern', 'sammel', 'saugrohr', 'folge', 'autos'];
+  const MB_FELDER = ['name', 'bau', 'liter', 'leerlauf', 'begrenzer', 'lader', 'kompressor', 'auspuff', 'rohr', 'groesse', 'nocken', 'kruemmer', 'ungleich', 'bohrung', 'hub', 'verdichtung', 'knallen', 'ansaugen', 'mechanik', 'unrund', 'rau', 'farbe', 'hoehen', 'bass', 'laut', 'anstieg', 'schub', 'leer', 'enden', 'vereint', 'bankweg', 'bank2', 'fern', 'sammel', 'saugrohr', 'folge', 'schleifen', 'autos'];
   // Liest eine Katalogzeile oder JSON, ohne sie auszufuehren. Gibt { D } oder { fehler: [...] } zurueck.
   function mbZeileLesen(text) {
     let s = String(text || '').replace(/\/\/[^\n]*$/gm, '').trim().replace(/,\s*$/, ''); const a = s.indexOf('{'); if (a < 0) return { fehler: ['{ … }'] };

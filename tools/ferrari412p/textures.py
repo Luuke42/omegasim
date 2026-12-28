@@ -947,7 +947,7 @@ def _paint_body_weissblau():
     img = _make_base_paint_canvas((242.0, 241.0, 236.0), seed=4121, micro_amp=3.5)
     dr = ImageDraw.Draw(img)
 
-    royal_blue = (18, 72, 184)  # Iconic vivid N.A.R.C. Royal Racing Blue center stripe (exact top_down.png!)
+    royal_blue = (8, 38, 128)   # Deep rich authentic N.A.R.C. Royal Racing Blue (#082680 — exact photo.jpg & 33850.jpg!)
     yellow_ov = (246, 206, 20)  # Yellow round side marker
     seam_col = (122, 120, 114)
     recess_col = (20, 22, 26)

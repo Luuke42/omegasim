@@ -813,29 +813,46 @@ def _build_all_cutters(bvh_ref):
             spec.add_loft(bm_wh, uv_wh, rings, lambda ir, j, nr, ns: (0.5, 0.5), cap_start=True, cap_end=True)
     cutters.append(_make_cutter_obj("_Cut_WheelArches", bm_wh))
 
-    # 2. V12 Authentic Wide Continuous Low Horizontal Front Radiator + Inline Brake-Duct Band (ZERO isolated mouse-holes!)
-    #    ONE sleek continuous opening (|x| <= 0.568, y = 0.178..0.280 -> outer 0.205..0.274) divided cleanly inside by
-    #    a razor-slim recessed center septum (14 mm) + twin slender recessed inline dividers (18 mm at |x|=0.375)!
+    # 2. V12c Exact 33850.jpg Central Radiator Mouth + Sculpted L-Shaped Side Brake-Duct Bridges!
+    #    Main center radiator mouth (|x| <= 0.354, y = 0.178..0.280) + crisp slim 26 mm L-stem +
+    #    continuous horizontal painted L-foot (y = 0.178..0.232) cradling sleek horizontal rectangular
+    #    upper brake ducts (|x| = 0.380..0.562, y = 0.232..0.278 — flush with main mouth upper brow!)
     bm_fm = bmesh.new()
     uv_fm = bm_fm.loops.layers.uv.new("UVMap")
-    n_m = 64
+    n_m = 60
     mouth_2d = []
     for k in range(n_m):
         ang = 2.0 * math.pi * k / n_m
         ca, sa = math.cos(ang), math.sin(ang)
-        x_p = 0.568 * math.copysign(abs(ca) ** 0.78, ca)
-        u_x = spec.clamp(abs(x_p) / 0.568, 0.0, 1.0)
-        y_top_m = 0.280 - 0.008 * (u_x ** 2.6)
-        y_bot_m = 0.178 + 0.026 * (u_x ** 2.4)
+        x_p = 0.354 * math.copysign(abs(ca) ** 0.52, ca)
+        u_x = spec.clamp(abs(x_p) / 0.354, 0.0, 1.0)
+        y_top_m = 0.280 - 0.004 * (u_x ** 2.2)
+        y_bot_m = 0.178 + 0.006 * (u_x ** 2.2)
         y_ctr = 0.5 * (y_top_m + y_bot_m)
         h_half = 0.5 * (y_top_m - y_bot_m)
-        y_p = y_ctr + h_half * math.copysign(abs(sa) ** 0.54, sa)
+        y_p = y_ctr + h_half * math.copysign(abs(sa) ** 0.52, sa)
         mouth_2d.append((x_p, y_p))
     r_back = [(px * 0.94, py, 1.82) for (px, py) in mouth_2d]
     r_mid = [(px, py, 2.09) for (px, py) in mouth_2d]
     r_fwd = [(px * 1.01, py, 2.38) for (px, py) in mouth_2d]
     spec.add_loft(bm_fm, uv_fm, [r_back, r_mid, r_fwd], lambda ir, j, nr, ns: (0.5, 0.5),
                   cap_start=True, cap_end=True)
+
+    # Twin crisp horizontal rectangular outer brake ducts sitting cleanly ON TOP of the L-shaped lower sill (33850.jpg!)
+    n_bd = 44
+    for sx in (1.0, -1.0):
+        duct_2d = []
+        for k in range(n_bd):
+            ang = 2.0 * math.pi * k / n_bd
+            ca, sa = math.cos(ang), math.sin(ang)
+            x_d = sx * (0.471 + 0.091 * math.copysign(abs(ca) ** 0.46, ca))
+            y_d = 0.255 + 0.023 * math.copysign(abs(sa) ** 0.48, sa)
+            duct_2d.append((x_d, y_d))
+        d_back = [(px * 0.96, py, 1.84) for (px, py) in duct_2d]
+        d_mid = [(px, py, 2.07) for (px, py) in duct_2d]
+        d_fwd = [(px * 1.005, py, 2.34) for (px, py) in duct_2d]
+        spec.add_loft(bm_fm, uv_fm, [d_back, d_mid, d_fwd], lambda ir, j, nr, ns: (0.5, 0.5),
+                      cap_start=True, cap_end=True)
     cutters.append(_make_cutter_obj("_Cut_FrontMouth", bm_fm))
 
     # 3. Sleek Wide Transverse Front Hood Hot-Air Radiator Extractor Slot (z in [1.075 .. 1.240], ONLY 15.5 cm from windshield!)
@@ -1157,19 +1174,13 @@ def _add_body_sculpted_additions(bm_body, uv_body, bvh_ref):
     # 2b. Twin Rectangular White Lower Rear Valance Aprons flanking quad exhausts!
     _add_boxed_lower_rear_apron(bm_body, uv_body)
 
-    # 2c. Razor-Slim Recessed Center Radiator Septum (14 mm) + Twin Slender Recessed Brake-Duct Dividers (18 mm at |x|=0.375)!
+    # 2c. Crisp Vertical Central Radiator Septum (16 mm wide — outer L-shaped dividers are solid sculpted Karosserie!)
     faces_before_sep = set(bm_body.faces)
     _add_bevel_box(
         bm_body, uv_body,
-        (0.0, 0.229, 2.068), (0.014, 0.098, 0.068),
-        rot_euler=(-0.10, 0.0, 0.0), uv_tile=(0, 0), bevel_w=0.0018,
+        (0.0, 0.229, 2.072), (0.016, 0.100, 0.068),
+        rot_euler=(-0.10, 0.0, 0.0), uv_tile=(0, 0), bevel_w=0.0020,
     )
-    for sx in (1.0, -1.0):
-        _add_bevel_box(
-            bm_body, uv_body,
-            (sx * 0.375, 0.236, 2.048), (0.018, 0.088, 0.064),
-            rot_euler=(-0.10, 0.0, 0.0), uv_tile=(0, 0), bevel_w=0.0020,
-        )
     for f in bm_body.faces:
         if f not in faces_before_sep:
             swatch_faces.add(f)

@@ -231,7 +231,7 @@ Y_ROOF_SPINE_PTS = [
 
 # 4. Outer fender / shoulder crest height y_fender(z) — FULL muscular Pininfarina wave (exact p13 & p14!)
 Y_FENDER_CREST_PTS = [
-    (-2.005, 0.802),  # Smoothly arched ducktail outer sweep (ONLY 15.3 cm below roof!)
+    (-2.005, 0.794),  # Smoothly arched ducktail outer sweep (ONLY 16.1 cm below roof — ZERO bat-ear spike!)
     (-1.820, 0.786),
     (-1.550, 0.802),
     (-1.220, 0.814),  # Muscular full rear haunch peak (ONLY 14.1 cm below 0.955 m roof — p13 & p14!)
@@ -330,10 +330,10 @@ def teardrop_headlight_contour(sx, theta):
     """Exact 3D-projected (x, z) outboard slim teardrop headlight perimeter (locked to p14_front_car_grid!)."""
     ct = math.cos(theta)  # +1 = front, -1 = rear
     st = math.sin(theta)  # +1 = outer, -1 = inner
-    # Compact outboard span: z in [1.545 .. 1.945], |x| in [0.62 .. 0.85] -> wide clean hood between lamps!
-    z = 1.745 + 0.200 * ct
+    # V6 slightly fuller outboard teardrop: z in [1.540 .. 1.948], |x| in [0.61 .. 0.86] (exact p14_front_car_grid!)
+    z = 1.744 + 0.204 * ct
     cx, _cz, t_fwd = teardrop_headlight_center(sx, z)
-    hw_td = 0.104 * (0.72 + 0.32 * math.sin(math.pi * (0.16 + 0.76 * t_fwd)))
+    hw_td = 0.112 * (0.74 + 0.30 * math.sin(math.pi * (0.16 + 0.76 * t_fwd)))
     x_abs = abs(cx) + hw_td * st
     return (sx * x_abs, z)
 

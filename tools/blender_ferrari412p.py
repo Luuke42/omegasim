@@ -308,12 +308,12 @@ def build_materials(tmp_pngs):
         "glass": make_pbr_mat(
             "F412P_Glass", tmp_pngs["glass"],
             is_glass=True, glass_rough=0.02, glass_ior=1.49,
-            glass_tint=(0.91, 0.95, 0.98, 1.0), glass_fresnel_scale=0.84,
+            glass_tint=(0.91, 0.95, 0.98, 1.0), glass_fresnel_scale=0.48,
         ),
         "headlight_glass": make_pbr_mat(
             "F412P_HeadlightGlass", tmp_pngs["glass"],
-            is_glass=True, glass_rough=0.03, glass_ior=1.49,
-            glass_tint=(0.985, 0.992, 1.0, 1.0), glass_fresnel_scale=0.70,
+            is_glass=True, glass_rough=0.025, glass_ior=1.49,
+            glass_tint=(0.985, 0.992, 1.0, 1.0), glass_fresnel_scale=0.44,
         ),
     }
 

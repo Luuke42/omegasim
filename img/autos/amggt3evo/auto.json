@@ -791,6 +791,18 @@
     "anbauTex": {
      "tx_mi_mercedes_amg_gt3_evo_caliper_inst.webp": "amggt3evo_caliper_gelb.webp"
     }
+   },
+   {
+    "id": "pink",
+    "name": "Omega #1 (Pink / Blau)",
+    "tex": "amggt3evo_livree_pink.webp",
+    "vorschau": "vorschau_pink.webp",
+    "radTex": {
+     "tx_mi_mercedes_amg_gt3_evo_rim_inst.webp": "amggt3evo_rim_pink.webp"
+    },
+    "anbauTex": {
+     "tx_mi_mercedes_amg_gt3_evo_caliper_inst.webp": "amggt3evo_caliper_gelb.webp"
+    }
    }
   ]
  }

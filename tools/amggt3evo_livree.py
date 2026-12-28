@@ -94,6 +94,15 @@ NAVY_DK = np.array([14.0, 20.0, 56.0], dtype=np.float32)
 NAVY_YEL = np.array([252.0, 208.0, 18.0], dtype=np.float32)
 NAVY_YEL_HI = np.array([255.0, 232.0, 76.0], dtype=np.float32)
 
+# 5) Omega #1 Pink / Blue palette (exact DTM #1 bubblegum pink + crisp white + royal cobalt blue + crimson endplates!)
+PINK_BASE = np.array([248.0, 134.0, 192.0], dtype=np.float32)
+PINK_HI = np.array([255.0, 174.0, 218.0], dtype=np.float32)
+PINK_DK = np.array([212.0, 92.0, 154.0], dtype=np.float32)
+PINK_BLU = np.array([18.0, 86.0, 198.0], dtype=np.float32)
+PINK_BLU_HI = np.array([42.0, 128.0, 236.0], dtype=np.float32)
+PINK_BLU_DK = np.array([10.0, 52.0, 136.0], dtype=np.float32)
+PINK_RED_EP = np.array([178.0, 26.0, 34.0], dtype=np.float32)
+
 
 def _font(size):
     for p in (
@@ -734,6 +743,85 @@ def _build_nacht_brush_flank(w_px=1600, h_px=640):
     return np.asarray(im)
 
 
+# --- Omega #1 Pink / Blue plates (exact DTM #1 Pink / White / Royal-Blue reference photos 33950-33954!) ---
+
+def _build_pink_plate_1(w_mm=430, h_mm=200):
+    """Exact DTM #1 angled white/green/charcoal door numberplate ('OMEGA / GT3  |  1')."""
+    SS = 2
+    W, H = w_mm * SS, h_mm * SS
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    P = lambda pts: [(int(x * SS), int(y * SS)) for x, y in pts]
+    # Angled parallelogram outer white plate with crisp charcoal border
+    d.polygon(P([(36, 10), (420, 10), (390, 190), (8, 190)]), fill=(248, 250, 252, 255), outline=(20, 26, 36, 255))
+    # Left green 'OMEGA' upper block + dark charcoal 'GT3' lower block
+    d.polygon(P([(44, 20), (274, 20), (260, 102), (30, 102)]), fill=(14, 128, 54, 255))
+    d.polygon(P([(30, 102), (260, 102), (246, 180), (16, 180)]), fill=(20, 24, 32, 255))
+    f1 = _font(int(56 * SS))
+    f2 = _font(int(54 * SS))
+    f_num = _font_narrow(int(138 * SS))
+    bb1 = f1.getbbox("OMEGA")
+    d.text((int(152 * SS) - (bb1[2] - bb1[0]) // 2 - bb1[0], int(60 * SS) - (bb1[3] - bb1[1]) // 2 - bb1[1]), "OMEGA", font=f1, fill=(248, 250, 252, 255))
+    bb2 = f2.getbbox("GT3")
+    d.text((int(138 * SS) - (bb2[2] - bb2[0]) // 2 - bb2[0], int(141 * SS) - (bb2[3] - bb2[1]) // 2 - bb2[1]), "GT3", font=f2, fill=(250, 224, 22, 255))
+    bbn = f_num.getbbox("1")
+    d.text((int(336 * SS) - (bbn[2] - bbn[0]) // 2 - bbn[0], int(100 * SS) - (bbn[3] - bbn[1]) // 2 - bbn[1]), "1", font=f_num, fill=(18, 22, 28, 255))
+    return np.asarray(im.resize((w_mm, h_mm), Image.LANCZOS))
+
+
+def _build_pink_omega_logo(w_mm=780, h_mm=240, with_sub=True):
+    """Bold cobalt-blue 'OMEGA' with crisp blue water-wave emblem & subtitle (replaces BWT on doors, nose & rear!)."""
+    SS = 2
+    W, H = w_mm * SS, h_mm * SS
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    # Stylized geometric blue ring/wave drop emblem on left (mirrors BWT 'D' emblem weight)
+    cx, cy = int(112 * SS), int(104 * SS)
+    d.ellipse([cx - int(74 * SS), cy - int(74 * SS), cx + int(74 * SS), cy + int(74 * SS)], outline=(16, 86, 198, 255), width=int(20 * SS))
+    d.arc([cx - int(44 * SS), cy - int(44 * SS), cx + int(44 * SS), cy + int(44 * SS)], 20, 250, fill=(48, 152, 240, 255), width=int(14 * SS))
+    f = _font(int(128 * SS))
+    d.text((int(204 * SS), int(30 * SS)), "OMEGA", font=f, fill=(16, 86, 198, 255))
+    if with_sub:
+        f2 = _font(int(28 * SS))
+        d.text((int(210 * SS), int(176 * SS)), "PURE RACING TECHNOLOGY", font=f2, fill=(28, 96, 192, 255))
+    return np.asarray(im.resize((w_mm, h_mm), Image.LANCZOS))
+
+
+def _build_pink_roof_slogan(w_px=720, h_px=420):
+    """Cobalt-blue 'RACE / THE WORLD' + subtle white globe emblem on pink roof (replaces CHANGE THE WORLD!)."""
+    SS = 2
+    W, H = w_px * SS, h_px * SS
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    f1 = _font(int(86 * SS))
+    f2 = _font(int(78 * SS))
+    bb1 = f1.getbbox("RACE")
+    d.text(((W - (bb1[2] - bb1[0])) // 2 - bb1[0], int(26 * SS) - bb1[1]), "RACE", font=f1, fill=(18, 86, 198, 255))
+    bb2 = f2.getbbox("THE WORLD")
+    d.text(((W - (bb2[2] - bb2[0])) // 2 - bb2[0], int(118 * SS) - bb2[1]), "THE WORLD", font=f2, fill=(18, 86, 198, 255))
+    # Subtle stylized white globe below text (exact Photo 1 & 2 roof detail!)
+    cx, cy, r = W // 2, int(305 * SS), int(86 * SS)
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=(248, 250, 252, 235), width=int(8 * SS))
+    d.ellipse([cx - int(44 * SS), cy - r, cx + int(44 * SS), cy + r], outline=(248, 250, 252, 210), width=int(6 * SS))
+    d.line([(cx - r, cy), (cx + r, cy)], fill=(248, 250, 252, 210), width=int(6 * SS))
+    d.line([(cx - int(74 * SS), cy - int(42 * SS)), (cx + int(74 * SS), cy - int(42 * SS))], fill=(248, 250, 252, 190), width=int(5 * SS))
+    d.line([(cx - int(74 * SS), cy + int(42 * SS)), (cx + int(74 * SS), cy + int(42 * SS))], fill=(248, 250, 252, 190), width=int(5 * SS))
+    return np.asarray(im.resize((w_px, h_px), Image.LANCZOS))
+
+
+def _build_pink_endplate_omg(w_px=360, h_px=220):
+    """Crisp white oval 'OMG' on crimson-red rear wing endplate (exact Photo 3 & 4!)."""
+    SS = 2
+    W, H = w_px * SS, h_px * SS
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.ellipse([int(36 * SS), int(34 * SS), W - int(36 * SS), H - int(34 * SS)], outline=(248, 250, 252, 255), width=int(10 * SS))
+    f = _font(int(88 * SS))
+    bb = f.getbbox("OMG")
+    d.text(((W - (bb[2] - bb[0])) // 2 - bb[0], (H - (bb[3] - bb[1])) // 2 - bb[1] - int(4 * SS)), "OMG", font=f, fill=(248, 250, 252, 255))
+    return np.asarray(im.resize((w_px, h_px), Image.LANCZOS))
+
+
 # ---------------------------------------------------------------------------
 # LIVERY 1: GREEN HELL MAGNO (amggt3evo)
 # ---------------------------------------------------------------------------
@@ -1355,6 +1443,147 @@ def build_amggt3evo_nacht(pos_map, nrm_map, valid):
 
 
 # ---------------------------------------------------------------------------
+# LIVERY 5: OMEGA #1 PINK / BLAU — Exact DTM #1 Pink/White/Royal-Blue photos!
+# ---------------------------------------------------------------------------
+
+def build_amggt3evo_pink(pos_map, nrm_map, valid):
+    size = pos_map.shape[0]
+    canvas = np.zeros((size, size, 3), dtype=np.float32)
+    canvas[:] = PINK_BASE
+
+    if np.any(valid):
+        pos = pos_map[valid]
+        nrm = nrm_map[valid]
+        x, y, z = pos[:, 0], pos[:, 1], pos[:, 2]
+        ax = np.abs(x)
+        nx, ny, nz = nrm[:, 0], nrm[:, 1], nrm[:, 2]
+
+        rng = np.random.default_rng(1001)
+        flake = rng.normal(0.0, 1.2, (len(x), 1)).astype(np.float32)
+        crown = np.clip(ny, -0.35, 1.0)[:, None]
+        t_hi = np.clip(crown, 0.0, 1.0)
+        t_lo = np.clip(-crown * 1.35, 0.0, 1.0)
+
+        c = np.broadcast_to(PINK_BASE, (len(x), 3)).copy() + flake
+        c = c * (1.0 - t_hi * 0.22) + PINK_HI * (t_hi * 0.22)
+        c = c * (1.0 - t_lo * 0.24) + PINK_DK * (t_lo * 0.24)
+
+        c_blu = np.broadcast_to(PINK_BLU, (len(x), 3)).copy() + flake
+        # Subtle glossy water-bubble wave shimmer inside royal-blue lower zone (exact Photo 1 & 3!)
+        bubbles = (np.sin(z * 38.0 + y * 24.0) * np.cos(z * 22.0 - ax * 32.0) * 0.5 + 0.5)[:, None]
+        c_blu = c_blu * (1.0 - bubbles * 0.26) + PINK_BLU_HI * (bubbles * 0.26)
+        c_blu = c_blu * (1.0 - t_lo * 0.25) + PINK_BLU_DK * (t_lo * 0.25)
+
+        seite = (ax > 0.64) & (np.abs(nx) > 0.22) & (y < 1.04)
+
+        # 1) Iconic Sweeping Crisp-White Door Panel, Upper Hood Wings, Nose Sponsor Bay & Rear Bumper Strip!
+        #    Door white wedge rises dynamically toward the rear wheel arch (exact Photo 3 & 4!)
+        y_wh_top = 0.62 + np.clip((-0.20 - z) / 0.90, -0.15, 1.0) * 0.16
+        y_wh_bot = 0.27 + np.clip((-0.30 - z) / 0.85, -0.15, 1.0) * 0.14
+        door_white = seite & (z > -1.06) & (z < 0.62) & (y > y_wh_bot) & (y < y_wh_top)
+        #    Front nose white bay above Panamericana grille (exact Photo 2 & 4!)
+        nose_white = (ny > 0.35) & (z > 1.66) & (z < 2.16) & (ax < 0.56)
+        #    Upper hood white cowl wings flanking pink hood scoop (exact Photo 2!)
+        cowl_white = (ny > 0.42) & (z > 0.56) & (z < 1.24) & (ax < 0.68) & (~((z > 0.94) & (ax < 0.30)))
+        #    Rear bumper white center band (exact Photo 1!)
+        rear_white = (nz < -0.40) & (z < -2.04) & (y > 0.33) & (y < 0.56) & (ax < 0.72)
+        #    Roof side-rail crisp white trim
+        roof_rail_wh = (y > 0.94) & (z > -1.25) & (z < 0.22) & (ax > 0.46) & (ax < 0.66) & (ny > 0.25)
+        c[door_white | nose_white | cowl_white | rear_white | roof_rail_wh] = WHITE_CRISP
+
+        # 2) Electric Royal-Blue Lower Skirt / Rocker, Front Splitter Cheeks, Rear Bumper Lower Half & Front Fender Vents!
+        y_blu_side = 0.28 + np.clip((-0.30 - z) / 0.95, 0.0, 1.0) * 0.12
+        blue_rocker = seite & (z > -1.02) & (z < 0.76) & (y < y_blu_side)
+        blue_rear_corner = (z < -1.62) & (y < 0.44) & ((ax > 0.58) | (nz < -0.35))
+        blue_rear_low = (nz < -0.40) & (z < -2.04) & (y < 0.34)
+        blue_front_low = (z > 1.72) & (y < 0.24) & (ax > 0.45)
+        #    Signature royal-blue louver vent accent stripe above front wheels (exact Photo 2, 3, 4!)
+        blue_fender_vent = (ny > 0.32) & (z > 1.22) & (z < 1.70) & (ax > 0.58) & (ax < 0.88)
+        m_blu = blue_rocker | blue_rear_corner | blue_rear_low | blue_front_low | blue_fender_vent
+        c[m_blu] = c_blu[m_blu]
+        # Crisp white diagonal louver slits inside the royal-blue front fender vent!
+        if np.any(blue_fender_vent):
+            zbv = z[blue_fender_vent]
+            slit_wh = np.mod((zbv - 1.22) / 0.072, 1.0) < 0.26
+            c[np.flatnonzero(blue_fender_vent)[slit_wh]] = WHITE_CRISP
+
+        # 3) Door Block: ALWAYS Angled '#1' Plate FORWARD (z=+0.16) + Giant Cobalt-Blue 'OMEGA' REARWARD (z=-0.52) on BOTH sides!
+        plate1 = _build_pink_plate_1(430, 200)
+        H_p1, W_p1 = plate1.shape[:2]
+        door_1 = seite & (z > -0.06) & (z < 0.40) & (y > 0.34) & (y < 0.62)
+        _blend_plate(
+            c, door_1, plate1,
+            lambda: np.where(x[door_1] > 0.0, 0.16 - z[door_1], z[door_1] - 0.16) * (W_p1 / 0.41) + W_p1 * 0.5,
+            lambda: (0.48 - y[door_1]) * (H_p1 / 0.215) + H_p1 * 0.5,
+        )
+
+        omega_bwt = _build_pink_omega_logo(780, 240, with_sub=True)
+        H_ob, W_ob = omega_bwt.shape[:2]
+        door_om = seite & (z > -0.94) & (z < -0.08) & (y > 0.34) & (y < 0.72)
+        _blend_plate(
+            c, door_om, omega_bwt,
+            lambda: np.where(x[door_om] > 0.0, -0.52 - z[door_om], z[door_om] + 0.52) * (W_ob / 0.78) + W_ob * 0.5,
+            lambda: (0.53 - y[door_om]) * (H_ob / 0.255) + H_ob * 0.5,
+        )
+
+        # 4) Front White Nose Cobalt-Blue 'OMEGA', Hood '#1' Plate & White 'APEX' Scoop Text (upright from FRONT: u=+x, v=z-z_c!)
+        omega_nose = _build_wordmark("OMEGA", w_px=680, h_px=180, fill=(10, 66, 178, 255), font_size=132)
+        H_on, W_on = omega_nose.shape[:2]
+        nose_om = (ny > 0.35) & (z > 1.74) & (z < 2.12) & (ax < 0.50)
+        _blend_plate(c, nose_om, omega_nose, lambda: x[nose_om] * (W_on / 0.86) + W_on * 0.5, lambda: (z[nose_om] - 1.93) * (H_on / 0.24) + H_on * 0.5)
+
+        hood_1 = (ny > 0.45) & (z > 0.64) & (z < 0.98) & (ax < 0.24)
+        _blend_plate(c, hood_1, plate1, lambda: x[hood_1] * (W_p1 / 0.42) + W_p1 * 0.5, lambda: (z[hood_1] - 0.81) * (H_p1 / 0.22) + H_p1 * 0.5)
+
+        apex_wh = _build_wordmark("APEX", w_px=420, h_px=130, fill=(248, 250, 252, 255), italic=True, font_size=92)
+        H_aw, W_aw = apex_wh.shape[:2]
+        hood_ap = (ny > 0.42) & (z > 1.04) & (z < 1.38) & (ax < 0.30)
+        _blend_plate(c, hood_ap, apex_wh, lambda: x[hood_ap] * (W_aw / 0.46) + W_aw * 0.5, lambda: (z[hood_ap] - 1.21) * (H_aw / 0.16) + H_aw * 0.5)
+
+        # 5) Pink Roof: Cobalt-Blue 'RACE THE WORLD' + Stylized White Globe (upright from FRONT: u=+x, v=z-z_c!)
+        roof_sl = _build_pink_roof_slogan(720, 420)
+        H_rs, W_rs = roof_sl.shape[:2]
+        roof_m = (ny > 0.55) & (y > 1.14) & (z > -1.08) & (z < -0.14) & (ax < 0.48)
+        _blend_plate(c, roof_m, roof_sl, lambda: x[roof_m] * (W_rs / 0.80) + W_rs * 0.5, lambda: (z[roof_m] + 0.61) * (H_rs / 0.54) + H_rs * 0.5)
+
+        # 6) Rear White Bumper Cobalt-Blue 'OMEGA' (exact Photo 1!)
+        rb_om = (nz < -0.45) & (z < -2.10) & (y > 0.34) & (y < 0.54) & (ax < 0.40)
+        _blend_plate(c, rb_om, omega_nose, lambda: (-x[rb_om]) * (W_on / 0.66) + W_on * 0.5, lambda: (0.44 - y[rb_om]) * (H_on / 0.16) + H_on * 0.5)
+
+        # 7) Crisp White Side Mirror Caps (exact Photos 1-4!)
+        mirrors = (ax > 0.84) & (y > 0.81) & (y < 0.99) & (z > -0.14) & (z < 0.36)
+        c[mirrors] = WHITE_CRISP
+
+        # 8) Signature HOT-PINK Rear Wing Mainplane with White '///// OMG' + CRIMSON-RED Endplates with White Oval 'OMG' (exact Photos 1-4!)
+        wing_all = (y > 1.00) & (z < -1.88)
+        wing_blade = wing_all & (ax < 0.935)
+        wing_ep = wing_all & (ax >= 0.935)
+        c[wing_blade] = PINK_BASE
+        c[wing_ep] = PINK_RED_EP
+
+        omg_wh = _build_omg_banner(1024, 220, text_col=(248, 250, 252, 255), bar_col=(248, 250, 252, 255), sub_label="OMG")
+        H_ow, W_ow = omg_wh.shape[:2]
+        wing_top = wing_blade & (ny > 0.35) & (y > 1.14) & (z > -2.35) & (z < -1.96) & (ax < 0.88)
+        _blend_plate(c, wing_top, omg_wh, lambda: x[wing_top] * (W_ow / 1.56) + W_ow * 0.5, lambda: (z[wing_top] + 2.16) * (H_ow / 0.31) + H_ow * 0.5)
+
+        ep_omg = _build_pink_endplate_omg(360, 220)
+        H_ep, W_ep = ep_omg.shape[:2]
+        wing_ep_out = wing_ep & (np.abs(nx) > 0.35) & (y > 1.04) & (y < 1.25) & (z > -2.34) & (z < -1.94)
+        _blend_plate(
+            c, wing_ep_out, ep_omg,
+            lambda: np.where(x[wing_ep_out] > 0.0, -2.14 - z[wing_ep_out], z[wing_ep_out] + 2.14) * (W_ep / 0.36) + W_ep * 0.5,
+            lambda: (1.145 - y[wing_ep_out]) * (H_ep / 0.20) + H_ep * 0.5,
+        )
+
+        canvas[valid] = c
+
+    canvas = _dilate_uv_gutters(canvas, valid, iters=10)
+    out_path = os.path.join(EVO_DIR, "amggt3evo_livree_pink.webp")
+    Image.fromarray(np.clip(np.round(canvas), 0, 255).astype(np.uint8), "RGB").save(out_path, "WEBP", quality=90, method=6)
+    print(f"[amggt3evo] pink -> {out_path} ({os.path.getsize(out_path) // 1024} KB)")
+
+
+# ---------------------------------------------------------------------------
 # CALIPERS & FORGED RIMS (trademark-free, removes red BBS)
 # ---------------------------------------------------------------------------
 
@@ -1391,6 +1620,7 @@ def build_amggt3evo_hardware():
         ("amggt3evo_rim_mamba.webp", 0.56, np.array([232.0, 236.0, 240.0], dtype=np.float32)),
         ("amggt3evo_rim_eifel.webp", 0.64, np.array([40.0, 170.0, 246.0], dtype=np.float32)),   # Stealth black + sky-blue center-lock (exact #4!)
         ("amggt3evo_rim_nacht.webp", 0.58, np.array([248.0, 208.0, 20.0], dtype=np.float32)),   # Stealth black + electric yellow center-lock accent
+        ("amggt3evo_rim_pink.webp", 0.56, np.array([248.0, 128.0, 192.0], dtype=np.float32)),   # Stealth black + hot-pink center-lock ring
     ]
     for fn, dark_k, ring_col in rim_specs:
         rim_out = rim_orig.copy()
@@ -1420,6 +1650,7 @@ def build_amggt3evo_all():
     build_amggt3evo_mamba(pos_map, nrm_map, valid)
     build_amggt3evo_eifel(pos_map, nrm_map, valid)
     build_amggt3evo_nacht(pos_map, nrm_map, valid)
+    build_amggt3evo_pink(pos_map, nrm_map, valid)
     build_amggt3evo_hardware()
 
     livree_evo = {
@@ -1468,6 +1699,18 @@ def build_amggt3evo_all():
                 "vorschau": "vorschau_nacht.webp",
                 "radTex": {
                     "tx_mi_mercedes_amg_gt3_evo_rim_inst.webp": "amggt3evo_rim_nacht.webp",
+                },
+                "anbauTex": {
+                    "tx_mi_mercedes_amg_gt3_evo_caliper_inst.webp": "amggt3evo_caliper_gelb.webp",
+                },
+            },
+            {
+                "id": "pink",
+                "name": "Omega #1 (Pink / Blau)",
+                "tex": "amggt3evo_livree_pink.webp",
+                "vorschau": "vorschau_pink.webp",
+                "radTex": {
+                    "tx_mi_mercedes_amg_gt3_evo_rim_inst.webp": "amggt3evo_rim_pink.webp",
                 },
                 "anbauTex": {
                     "tx_mi_mercedes_amg_gt3_evo_caliper_inst.webp": "amggt3evo_caliper_gelb.webp",

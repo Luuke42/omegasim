@@ -2653,7 +2653,7 @@
    "name": "rim005",
    "rolle": "rad",
    "gruppe": "rad",
-   "tex": "tx_1.webp",
+   "tex": "porsche917k_felge.webp",
    "achse": "vorn",
    "ecke0": 174242,
    "ecken": 9062,
@@ -2675,7 +2675,7 @@
    "name": "rim006",
    "rolle": "rad",
    "gruppe": "rad",
-   "tex": "tx_1.webp",
+   "tex": "porsche917k_felge.webp",
    "achse": "hinten",
    "ecke0": 184411,
    "ecken": 9703,
@@ -2742,5 +2742,19 @@
   "tex": "tx_body.webp",
   "orm": "pbr_orm.webp",
   "nrm": "pbr_nrm.webp"
+ },
+ "livree": {
+  "paint": "tx_body.webp",
+  "list": [
+   {
+    "id": "fuji05",
+    "name": "Fuji #05 (Grün / Silber)",
+    "tex": "porsche917k_livree_fuji05.webp",
+    "vorschau": "vorschau.webp",
+    "radTex": {
+     "porsche917k_felge.webp": "porsche917k_felge_gold.webp"
+    }
+   }
+  ]
  }
 }

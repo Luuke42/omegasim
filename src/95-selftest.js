@@ -51603,7 +51603,7 @@
       }
 
       // 8. Lackierungsauswahl-Audit v2.0.22 / v2.0.32 / v2.0.60 / v2.0.61: nur echte Lackierungen, keine Einfärbungen, echte Vorschaubilder
-      const multi = ['p992gt3r', 'mustanggt3', 'audirs5', 'mc12gt1', 'lolat70', 'capri_gr5', 'corvettec6r', 'corvettec8r', 'ferrari412p', 'formel26', 'archerr9', 'cavallo360', 'nsx', 'spirit300', 'kongei', 'morley900', 'fmccentre04'];
+      const multi = ['p992gt3r', 'mustanggt3', 'audirs5', 'mc12gt1', 'lolat70', 'capri_gr5', 'corvettec6r', 'corvettec8r', 'ferrari412p', 'amggt3evo', 'bmwm4gt3', 'formel26', 'archerr9', 'cavallo360', 'nsx', 'spirit300', 'kongei', 'morley900', 'fmccentre04'];
       for (const id of multi) {
         if (vfOhneFarbe(id)) f.push(id + ': sollte Lackierungen anbieten');
         if (vfLackFarbenFuer(id).length !== 0) f.push(id + ': bietet Einfärbungen an');
@@ -51615,7 +51615,7 @@
           if (!rv.ok) f.push(id + '/' + (o.livree || 'orig') + ': Vorschau fehlt ' + vu);
         }
       }
-      for (const id of ['v5r', 'lynx220', 'fmcgt4', 'boxer96', 'carson96', 'vortexgt', 'saxxon', 'gt3', 'amggt', 'kaefer', 'spider', 'caravelle', 'fusca', 'porsche917k', 'ferrari512bb', 'ferrarisf26', 'bmwm4gt3', 'ferrari296gt3', 'hubschrauber', 'flugzeug', 'rcflug_p51', 'rcflug_jet', 'rcflug_stunt', 'rcheli_ec135', 'rcdrohne_sigma']) {
+      for (const id of ['v5r', 'lynx220', 'fmcgt4', 'boxer96', 'carson96', 'vortexgt', 'saxxon', 'gt3', 'amggt', 'kaefer', 'spider', 'caravelle', 'fusca', 'porsche917k', 'ferrari512bb', 'ferrarisf26', 'ferrari296gt3', 'hubschrauber', 'flugzeug', 'rcflug_p51', 'rcflug_jet', 'rcflug_stunt', 'rcheli_ec135', 'rcdrohne_sigma']) {
         if (!vfOhneFarbe(id)) f.push(id + ': Einzel-Lackierung sollte ausgeblendet sein');
         if (vfLackOptionen(id).length !== 1) f.push(id + ': Optionen != 1');
       }
@@ -52022,7 +52022,7 @@
         f.push('Markenpokal p992gt3r falsch: ' + JSON.stringify(pMark));
       }
       const pMark1 = vfNpcGegnerPlan('bmwm4gt3', 'omega15', 3, 'marken', vfZufall(607));
-      if (pMark1.some((x) => x.auto !== 'bmwm4gt3' || x.livree !== 'omega15')) f.push('Markenpokal Einzel-Lackierung bmwm4gt3 falsch');
+      if (pMark1.some((x) => x.auto !== 'bmwm4gt3' || !['omega15', 'rowe99'].includes(x.livree))) f.push('Markenpokal bmwm4gt3 falsch');
       const pMark2 = vfNpcGegnerPlan('ferrari296gt3', '', 3, 'marken', vfZufall(608));
       if (pMark2.some((x) => x.auto !== 'ferrari296gt3' || x.livree !== '')) f.push('Markenpokal Einzel-Lackierung ferrari296gt3 falsch');
 
@@ -55939,16 +55939,19 @@
           if (!r.ok) f.push('p992gt3r/' + fn + ' HTTP ' + r.status);
         }
       }
-      // v2.1.14 / v2.1.15: Mercedes-AMG GT3 Evo (Green Hell Magno, Mamba #22, Eifel 24h #4, Omega #77), Mercedes-AMG GT (Green Hell Magno) & BMW M4 GT3 (Omega #15) - nur eigene Lackierungen
-      const neuLivErwartet = { amggt3evo: ['greenhell', 'mamba', 'eifel', 'nacht'], amggt: ['greenhell'], bmwm4gt3: ['omega15'] };
-      const neuVorgabe = { amggt3evo: 'greenhell', amggt: 'greenhell', bmwm4gt3: 'omega15' };
-      for (const cid of ['amggt3evo', 'amggt', 'bmwm4gt3']) {
+      // v2.1.14 - v2.1.16: Mercedes-AMG GT3 Evo (5), Mercedes-AMG GT, BMW M4 GT3 (#15 & #99) & Porsche 917K (Fuji #05) - nur eigene Lackierungen
+      const neuLivErwartet = { amggt3evo: ['greenhell', 'mamba', 'eifel', 'nacht', 'pink'], amggt: ['greenhell'], bmwm4gt3: ['omega15', 'rowe99'], porsche917k: ['fuji05'] };
+      const neuVorgabe = { amggt3evo: 'greenhell', amggt: 'greenhell', bmwm4gt3: 'omega15', porsche917k: 'fuji05' };
+      for (const cid of ['amggt3evo', 'amggt', 'bmwm4gt3', 'porsche917k']) {
         if (!vfNurLivrees(cid)) f.push(cid + ': nicht in VF_NUR_LIVREES');
         if (VF_LIVREE_VORGABE[cid] !== neuVorgabe[cid]) f.push(cid + ': VF_LIVREE_VORGABE != ' + neuVorgabe[cid]);
         const opts = vfLackOptionen(cid);
-        if ((cid === 'amggt' || cid === 'bmwm4gt3') && !vfOhneFarbe(cid)) f.push(cid + ': vfOhneFarbe erwartet');
-        if (cid === 'amggt3evo' && (opts.length !== 4 || opts.some((o) => !o.livree))) {
-          f.push('amggt3evo: 4 Lackierungen ohne Original erwartet, hat ' + opts.length);
+        if ((cid === 'amggt' || cid === 'porsche917k') && !vfOhneFarbe(cid)) f.push(cid + ': vfOhneFarbe erwartet');
+        if (cid === 'amggt3evo' && (opts.length !== 5 || opts.some((o) => !o.livree))) {
+          f.push('amggt3evo: 5 Lackierungen ohne Original erwartet, hat ' + opts.length);
+        }
+        if (cid === 'bmwm4gt3' && (opts.length !== 2 || opts.some((o) => !o.livree))) {
+          f.push('bmwm4gt3: 2 Lackierungen ohne Original erwartet, hat ' + opts.length);
         }
         const aj = await (await fetch('img/autos/' + cid + '/auto.json', { cache: 'no-store' })).json();
         const liste = (aj.livree || {}).list || [];
@@ -55964,7 +55967,7 @@
           if (vb < 4000 || vb > 40960) f.push(cid + '/' + vFn + ' ' + vb + 'B ausserhalb 4..40KB');
         }
       }
-      mass.push(geprueft + ' Modelle (640x360, ' + Math.round(minB / 1024) + '..' + Math.round(maxB / 1024) + 'KB, dunkler Studio-Look) + RC-Heli + Macau #25 QINGLONG + AMG GT3 Evo (4) + BMW M4 GT3 #15');
+      mass.push(geprueft + ' Modelle (640x360, ' + Math.round(minB / 1024) + '..' + Math.round(maxB / 1024) + 'KB, dunkler Studio-Look) + RC-Heli + Macau #25 + AMG GT3 Evo (5) + BMW M4 (2) + 917K Fuji #05');
     } catch (e) {
       f.push('Ausnahme: ' + (e && e.message || e));
     }

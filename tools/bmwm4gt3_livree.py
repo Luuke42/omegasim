@@ -40,6 +40,15 @@ M4_TEAL_DK = np.array([18.0, 128.0, 164.0], dtype=np.float32)
 M4_CARBON = np.array([18.0, 20.0, 24.0], dtype=np.float32)
 M4_NAVY = np.array([18.0, 26.0, 42.0], dtype=np.float32)
 
+# Exact #99 N24h Yellow / Gunmetal-Silver / Pure-White / Crimson palette (ROWE #99 reference photos 33955-33962!)
+R99_YEL = np.array([248.0, 204.0, 16.0], dtype=np.float32)
+R99_YEL_HI = np.array([255.0, 228.0, 68.0], dtype=np.float32)
+R99_YEL_SH = np.array([208.0, 162.0, 6.0], dtype=np.float32)
+R99_GUN = np.array([86.0, 92.0, 102.0], dtype=np.float32)
+R99_GUN_HI = np.array([124.0, 132.0, 144.0], dtype=np.float32)
+R99_GUN_DK = np.array([50.0, 54.0, 62.0], dtype=np.float32)
+R99_RED = np.array([224.0, 32.0, 38.0], dtype=np.float32)
+
 # Body parts on tx_body.webp that should be painted (leaving grilles, clamps, exhaust, latches, glass mirror untouched!)
 PAINT_PARTS = {
     "Body-Body_n3d",
@@ -429,16 +438,132 @@ def _build_small_label(txt, w_mm=240, h_mm=72, col=(20, 24, 32, 255)):
     return np.asarray(im.resize((w_mm, h_mm), Image.LANCZOS))
 
 
+# --- ROWE-inspired Omega #99 N24h Plates (100% trademark-free, exact visual rhythm of Photos 33955-33962!) ---
+
+def _build_r99_plate_99(w_mm=470, h_mm=310):
+    """Exact N24h slanted crimson-framed '#99' plate: red top 'OMEGA OIL', red right diagonal 'EIFEL 24H', crisp white center '99'."""
+    SS = 2
+    W, H = w_mm * SS, h_mm * SS
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    P = lambda pts: [(int(x * SS), int(y * SS)) for x, y in pts]
+    # Slanted parallelogram white base + crimson top & right stripe (exact Photo 33956 & 33962!)
+    d.polygon(P([(54, 12), (456, 12), (402, 298), (12, 298)]), fill=(248, 250, 252, 255), outline=(24, 28, 34, 255))
+    # Top crimson header bar
+    d.polygon(P([(54, 12), (456, 12), (442, 82), (42, 82)]), fill=(216, 26, 36, 255))
+    # Right diagonal crimson side strip
+    d.polygon(P([(396, 12), (456, 12), (402, 298), (344, 298)]), fill=(216, 26, 36, 255))
+    # Subtle bottom-left red '24h' corner tab
+    d.polygon(P([(12, 240), (96, 240), (84, 298), (12, 298)]), fill=(216, 26, 36, 255))
+
+    f_hdr = _font(int(40 * SS))
+    bb = f_hdr.getbbox("OMEGA OIL")
+    d.text((int(224 * SS) - (bb[2] - bb[0]) // 2 - bb[0], int(46 * SS) - (bb[3] - bb[1]) // 2 - bb[1]), "OMEGA OIL", font=f_hdr, fill=(248, 250, 252, 255))
+
+    f_num = _font_narrow(int(172 * SS))
+    bb = f_num.getbbox("99")
+    d.text((int(214 * SS) - (bb[2] - bb[0]) // 2 - bb[0], int(186 * SS) - (bb[3] - bb[1]) // 2 - bb[1]), "99", font=f_num, fill=(18, 22, 28, 255))
+
+    f_24 = _font(int(34 * SS))
+    bb = f_24.getbbox("24H")
+    d.text((int(52 * SS) - (bb[2] - bb[0]) // 2 - bb[0], int(268 * SS) - (bb[3] - bb[1]) // 2 - bb[1]), "24H", font=f_24, fill=(248, 250, 252, 255))
+    return np.asarray(im.resize((w_mm, h_mm), Image.LANCZOS))
+
+
+def _build_r99_wordmark(txt="OMEGA", w_px=820, h_px=210, fill=(248, 250, 252, 255), italic=True, font_size=142):
+    SS = 2
+    W, H = w_px * SS, h_px * SS
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    f = None
+    for p in (("C:/Windows/Fonts/arialbi.ttf", "C:/Windows/Fonts/ariblk.ttf") if italic else ("C:/Windows/Fonts/ariblk.ttf", "C:/Windows/Fonts/arialbd.ttf")):
+        try:
+            f = ImageFont.truetype(p, int(font_size * SS))
+            break
+        except OSError:
+            continue
+    if f is None:
+        f = _font(int(font_size * SS))
+    bb = f.getbbox(txt)
+    d.text(((W - (bb[2] - bb[0])) // 2 - bb[0], (H - (bb[3] - bb[1])) // 2 - bb[1]), txt, font=f, fill=fill)
+    return np.asarray(im.resize((w_px, h_px), Image.LANCZOS))
+
+
+def _build_r99_roof_99(w_px=560, h_px=560):
+    """Massive iconic bold white '99' across dark roof panel (exact Photos 33957 & 33959!)."""
+    SS = 2
+    W, H = w_px * SS, h_px * SS
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    f = _font_narrow(int(430 * SS))
+    bb = f.getbbox("99")
+    d.text(((W - (bb[2] - bb[0])) // 2 - bb[0], (H - (bb[3] - bb[1])) // 2 - bb[1]), "99", font=f, fill=(248, 250, 252, 255), stroke_width=int(12 * SS), stroke_fill=(20, 24, 30, 255))
+    return np.asarray(im.resize((w_px, h_px), Image.LANCZOS))
+
+
+def _build_r99_rocker_bar(w_mm=840, h_mm=100):
+    """Crisp white 'APEX    ///  50  ///    OMEGA MOTORSPORT' with blue/navy/red tri-bars along black side skirt!"""
+    SS = 2
+    W, H = w_mm * SS, h_mm * SS
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    f1 = _font(int(44 * SS))
+    f2 = _font(int(56 * SS))
+    d.text((int(30 * SS), int(24 * SS)), "APEX GT", font=f1, fill=(246, 248, 252, 255))
+    # Classic motorsport sky-blue / cobalt / crimson tri-stripe flanking '50'
+    for k, col in enumerate([(42, 166, 238, 255), (26, 68, 168, 255), (218, 28, 36, 255)]):
+        bx = int((278 + k * 24) * SS)
+        d.polygon([(bx + int(18 * SS), int(22 * SS)), (bx + int(34 * SS), int(22 * SS)), (bx + int(16 * SS), int(78 * SS)), (bx, int(78 * SS))], fill=col)
+    d.text((int(366 * SS), int(16 * SS)), "50", font=f2, fill=(248, 250, 252, 255))
+    d.text((int(468 * SS), int(24 * SS)), "OMEGA SPORT", font=f1, fill=(246, 248, 252, 255))
+    return np.asarray(im.resize((w_mm, h_mm), Image.LANCZOS))
+
+
+def _build_r99_apex_box(w_mm=280, h_mm=100):
+    """Crisp white rectangular black-framed 'APEX///' badge (replaces H&R on front bumper & rear trunk!)."""
+    SS = 2
+    W, H = w_mm * SS, h_mm * SS
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.rectangle([int(6 * SS), int(6 * SS), W - int(6 * SS), H - int(6 * SS)], fill=(248, 250, 252, 255), outline=(20, 24, 30, 255), width=int(6 * SS))
+    f = _font(int(58 * SS))
+    bb = f.getbbox("APEX///")
+    d.text(((W - (bb[2] - bb[0])) // 2 - bb[0], (H - (bb[3] - bb[1])) // 2 - bb[1]), "APEX///", font=f, fill=(20, 24, 30, 255))
+    return np.asarray(im.resize((w_mm, h_mm), Image.LANCZOS))
+
+
+def _build_r99_wing_top(w_px=1024, h_px=200):
+    """Crisp white '/// 50  OMEGA OIL ///' with classic tri-color accent stripes on black carbon rear wing!"""
+    SS = 2
+    W, H = w_px * SS, h_px * SS
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    for k, col in enumerate([(42, 166, 238, 255), (26, 68, 168, 255), (218, 28, 36, 255)]):
+        bx = int((86 + k * 34) * SS)
+        d.polygon([(bx + int(32 * SS), int(34 * SS)), (bx + int(56 * SS), int(34 * SS)), (bx + int(24 * SS), int(166 * SS)), (bx, int(166 * SS))], fill=col)
+    f = _font(int(108 * SS))
+    d.text((int(228 * SS), int(36 * SS)), "50  OMEGA", font=f, fill=(248, 250, 252, 255))
+    return np.asarray(im.resize((w_px, h_px), Image.LANCZOS))
+
+
+def _build_franelli_blue_tab(w_mm=220, h_mm=72):
+    SS = 2
+    W, H = w_mm * SS, h_mm * SS
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.rectangle([int(4 * SS), int(4 * SS), W - int(4 * SS), H - int(4 * SS)], fill=(20, 66, 178, 255), outline=(246, 248, 252, 255), width=int(4 * SS))
+    d.rectangle([int(10 * SS), int(10 * SS), int(34 * SS), H - int(10 * SS)], fill=(252, 214, 18, 255))
+    f = _font(int(34 * SS))
+    bb = f.getbbox("FRANELLI")
+    d.text((int(44 * SS) - bb[0], (H - (bb[3] - bb[1])) // 2 - bb[1]), "FRANELLI", font=f, fill=(248, 250, 252, 255))
+    return np.asarray(im.resize((w_mm, h_mm), Image.LANCZOS))
+
+
 # ---------------------------------------------------------------------------
 # BUILD BMW M4 GT3 #15 LIVERY
 # ---------------------------------------------------------------------------
 
-def build_bmwm4gt3_omega15():
-    size = 2048
-    orig_im = Image.open(os.path.join(M4_DIR, "tx_body.webp")).convert("RGB")
-    orig_hi = np.asarray(orig_im.resize((size, size), Image.LANCZOS), dtype=np.float32)
-
-    pos_map, nrm_map, part_map, name_to_id = _raster_bake_m4(size=size)
+def build_bmwm4gt3_omega15(orig_hi, orig_lum, pos_map, nrm_map, part_map, name_to_id):
     canvas = orig_hi.copy()
 
     pid_body = name_to_id["Body-Body_n3d"]
@@ -452,8 +577,6 @@ def build_bmwm4gt3_omega15():
     pid_handle = name_to_id["Body-DoorHandle_n3d"]
 
     valid = part_map > 0
-    # Identify hardware regions inside Body-Body_n3d to preserve (twin kidney grilles & deep black hood vents!)
-    orig_lum = 0.299 * orig_hi[:, :, 0] + 0.587 * orig_hi[:, :, 1] + 0.114 * orig_hi[:, :, 2]
 
     if np.any(valid):
         pos = pos_map[valid]
@@ -742,6 +865,230 @@ def build_bmwm4gt3_omega15():
     Image.fromarray(np.clip(np.round(canvas), 0, 255).astype(np.uint8), "RGB").save(out_path, "WEBP", quality=90, method=6)
     print(f"[bmwm4gt3] omega15 -> {out_path} ({os.path.getsize(out_path) // 1024} KB)")
 
+
+# ---------------------------------------------------------------------------
+# BUILD BMW M4 GT3 #99 'OMEGA #99 (GELB / SILBER)' (exact ROWE #99 photos!)
+# ---------------------------------------------------------------------------
+
+def build_bmwm4gt3_rowe99(orig_hi, orig_lum, pos_map, nrm_map, part_map, name_to_id):
+    canvas = orig_hi.copy()
+
+    pid_body = name_to_id["Body-Body_n3d"]
+    pid_roof = name_to_id["Body-Roof_n3d"]
+    pid_roof_edge = name_to_id["Body-RoofEdge_n3d"]
+    pid_wing = name_to_id["Body-Wing_n3d"]
+    pid_ep = name_to_id["Body-Endplate_n3d"]
+    pid_goose = name_to_id["Body-WingGooseNeck_n3d"]
+    pid_mount = name_to_id["Body-WingMount_n3d"]
+    pid_mirror = name_to_id["Body-WingMirror_n3d"]
+    pid_handle = name_to_id["Body-DoorHandle_n3d"]
+
+    valid = part_map > 0
+    if np.any(valid):
+        pos = pos_map[valid]
+        nrm = nrm_map[valid]
+        pm = part_map[valid]
+        ol = orig_lum[valid]
+        c_orig = orig_hi[valid]
+
+        x, y, z = pos[:, 0], pos[:, 1], pos[:, 2]
+        ax = np.abs(x)
+        nx, ny, nz = nrm[:, 0], nrm[:, 1], nrm[:, 2]
+
+        rng = np.random.default_rng(9999)
+        flake = rng.normal(0.0, 1.8, (len(x), 1)).astype(np.float32)  # Rich metallic silver flake!
+        crown = np.clip(ny, -0.35, 1.0)[:, None]
+        t_hi = np.clip(crown, 0.0, 1.0)
+        t_lo = np.clip(-crown * 1.35, 0.0, 1.0)
+
+        c_wh = np.broadcast_to(M4_WHITE, (len(x), 3)).copy() + flake * 0.4
+        c_wh = c_wh * (1.0 - t_lo * 0.16) + M4_WHITE_SH * (t_lo * 0.16)
+
+        c_yel = np.broadcast_to(R99_YEL, (len(x), 3)).copy() + flake * 0.7
+        c_yel = c_yel * (1.0 - t_hi * 0.18) + R99_YEL_HI * (t_hi * 0.18)
+        c_yel = c_yel * (1.0 - t_lo * 0.24) + R99_YEL_SH * (t_lo * 0.24)
+
+        c_gun = np.broadcast_to(R99_GUN, (len(x), 3)).copy() + flake * 1.4
+        c_gun = c_gun * (1.0 - t_hi * 0.30) + R99_GUN_HI * (t_hi * 0.30)
+        c_gun = c_gun * (1.0 - t_lo * 0.34) + R99_GUN_DK * (t_lo * 0.34)
+
+        # Start with crisp pure white everywhere
+        c = c_wh.copy()
+        is_body = pm == pid_body
+        seite = is_body & (ax > 0.68) & (np.abs(nx) > 0.24)
+
+        # ------------------------------------------------------------------
+        # 1) EXACT #99 COLOR ARCHITECTURE (Photos 33955, 33956, 33957, 33959, 33960-62!)
+        # ------------------------------------------------------------------
+
+        # A) Metallic Gunmetal-Silver Lower Flanks, Doors, Rear Wheel Arch & Rear Trunk Band!
+        #    Sharp angular rising line from front-fender gill (z=+0.96, y=0.56) cleanly back across door (y=0.68 @ z=-0.35)
+        #    jogging up cleanly along rear quarter shoulder (y=0.76 @ z=-1.35) to taillights (y=0.72 @ z=-2.05)!
+        y_gun_line = np.where(
+            z > -0.25,
+            0.66 - (z + 0.25) * 0.11,
+            np.where(z > -1.05, 0.71 + (-0.25 - z) * 0.06, 0.75 - (-1.05 - z) * 0.03),
+        )
+        gun_flank = is_body & (ax > 0.62) & (z > -2.18) & (z < 1.02) & (y < y_gun_line)
+        #    Center metallic gunmetal-silver diamond spear on hood between the twin black vents (exact Photo 33959!)
+        hood_gun_spear = is_body & (ny > 0.35) & (z > 1.24) & (z < 1.92) & (ax < np.clip(0.24 - np.maximum(0.0, z - 1.62) * 0.78, 0.0, 0.24))
+        #    Rear metallic gunmetal-silver trunk bridge between taillights + center recess for APEX/// (exact Photo 33960!)
+        rear_gun_band = is_body & (nz < -0.40) & (z < -2.12) & (((y > 0.60) & (y < 0.86)) | ((y > 0.50) & (y <= 0.62) & (ax < 0.32)))
+        c[gun_flank | hood_gun_spear | rear_gun_band] = c_gun[gun_flank | hood_gun_spear | rear_gun_band]
+
+        # B) Vibrant Racing Yellow Upper Door Shoulder, A/C-Pillars, Rear Upper Wedge, Front Fender Brow & Lower Rear Band!
+        y_yel_bot = y_gun_line + 0.065  # Leaves a razor-sharp 65 mm PURE WHITE angular lightning ribbon right between Yellow & Gunmetal!
+        yel_upper = is_body & (ax > 0.54) & (z > -2.18) & (z < 1.04) & (y >= y_yel_bot) & (y < 1.28)
+        #    Front yellow arch strip curving over the black front fender louver vent (exact Photo 33956 & 33957!)
+        yel_fend_arch = is_body & (z > 0.92) & (z < 2.02) & (ax > 0.60) & (y > 0.62) & (y < 0.82)
+        #    Rear trunk top lip + rear lower bumper yellow racing stripe cleanly ABOVE black diffuser (exact Photo 33960!)
+        yel_trunk_top = is_body & (z < -1.48) & (y > 0.84) & (y < 1.12)
+        yel_rear_low = is_body & (nz < -0.40) & (z < -2.12) & (y > 0.34) & (y < 0.46) & (ax > 0.30)
+        c[yel_upper | yel_fend_arch | yel_trunk_top | yel_rear_low] = c_yel[yel_upper | yel_fend_arch | yel_trunk_top | yel_rear_low]
+
+        # C) Razor-Sharp Pure White Angular Lightning Stripe separating Yellow Shoulder from Gunmetal Flank!
+        wh_ribbon = is_body & (ax > 0.60) & (z > -2.18) & (z < 1.04) & (y >= y_gun_line) & (y < y_yel_bot)
+        #    Crisp diagonal white slash cutting up ahead of rear wheel into yellow C-pillar wedge (exact Photo 33956!)
+        wh_c_slash = is_body & (ax > 0.62) & (z > -1.32) & (z < -0.90) & (y > 0.68) & (y < 0.98) & (np.abs((z + 1.12) * 0.72 + (y - 0.82) * 0.68) < 0.042)
+        #    Keep pure white front bumper & front nose + pure white center rear bumper bay for crimson-red OMEGA!
+        wh_rear_mid = is_body & (nz < -0.40) & (z < -2.12) & (y > 0.46) & (y < 0.62) & (ax < 0.76) & (~((y > 0.50) & (ax < 0.32)))
+        wh_rear_low_ctr = is_body & (nz < -0.40) & (z < -2.12) & (y > 0.34) & (y < 0.48) & (ax <= 0.32)
+        c[wh_ribbon | wh_c_slash | wh_rear_mid | wh_rear_low_ctr] = c_wh[wh_ribbon | wh_c_slash | wh_rear_mid | wh_rear_low_ctr]
+
+        # D) Satin Carbon-Black Accents: Front Fender Top Vent Louvers, Lower Side Skirt, Rear Corner Aero Fins, Kidney Grilles & Hood Vents!
+        fend_top_blk = is_body & (ny > 0.32) & (z > 1.08) & (z < 1.92) & (ax > 0.58) & (ax < 0.92) & (y > 0.72)
+        rocker_blk = is_body & (ax > 0.68) & (z > -1.08) & (z < 1.28) & (y < 0.245)
+        rear_aero_blk = is_body & (ax > 0.72) & (z > -2.28) & (z < -1.68) & (y < 0.44)
+        m_blk = fend_top_blk | rocker_blk | rear_aero_blk
+        if np.any(m_blk):
+            c[m_blk] = _carbon_weave(x[m_blk], z[m_blk], amp=2.2)
+
+        # Preserve authentic dark M4 kidney grilles, black hood heat vents & front lower intakes from original tx_body!
+        kidney_hw = is_body & (z > 2.26) & (ax < 0.44) & (y > 0.10) & (y < 0.66) & (ol < 140.0)
+        c[kidney_hw] = np.clip(c_orig[kidney_hw] * 0.55, 10.0, 48.0)
+        hood_vents = is_body & (z > 1.12) & (z < 1.92) & (ax > 0.14) & (ax < 0.62) & (ol < 52.0)
+        c[hood_vents] = M4_CARBON
+        front_intakes = is_body & (z > 2.14) & (y < 0.32) & (ol < 68.0)
+        c[front_intakes] = M4_CARBON
+
+        # ------------------------------------------------------------------
+        # 2) DEDICATED PAINTED PARTS: ROOF, MIRRORS, HANDLES, WING, ENDPLATES
+        # ------------------------------------------------------------------
+        # Roof: Dark charcoal center with pure white border & vibrant yellow outer roof rails (exact Photos 33957 & 33959!)
+        m_roof = (pm == pid_roof) | (pm == pid_roof_edge)
+        c[m_roof] = _carbon_weave(x[m_roof], z[m_roof], amp=2.4)
+        c[m_roof & (ax > 0.38) & (ax <= 0.46)] = c_wh[m_roof & (ax > 0.38) & (ax <= 0.46)]
+        c[m_roof & (ax > 0.46)] = c_yel[m_roof & (ax > 0.46)]
+
+        # Mirrors -> Vibrant Racing Yellow (exact Photos 33956, 33957, 33961!)
+        m_mir = pm == pid_mirror
+        c[m_mir] = c_yel[m_mir]
+        c[m_mir & (y < 0.91)] = M4_CARBON
+
+        # Door Handles -> Pure White (exact Photo 33956!)
+        c[pm == pid_handle] = c_wh[pm == pid_handle]
+
+        # Rear Wing Blade & Swan-Neck Uprights -> Satin Carbon-Black
+        m_wing = (pm == pid_wing) | (pm == pid_goose) | (pm == pid_mount)
+        if np.any(m_wing):
+            c[m_wing] = _carbon_weave(x[m_wing], z[m_wing], amp=2.6)
+
+        # Rear Wing Endplates -> Pure Crisp White with thin black outer frame (exact Photos 33955, 33956, 33957, 33962!)
+        m_ep = pm == pid_ep
+        c[m_ep] = c_wh[m_ep]
+        c[m_ep & ((y < 1.155) | (y > 1.368))] = M4_CARBON
+
+        # ------------------------------------------------------------------
+        # 3) CRISP MOTORSPORT DECALS (100% TRADEMARK-FREE, EXACT #99 LAYOUT!)
+        # ------------------------------------------------------------------
+
+        # 3A) Door Block: Slanted Crimson-Framed '#99' Plate ALWAYS FORWARD (z=+0.37) + Giant Bold White Italic 'OMEGA' ALWAYS REARWARD (z=-0.37, 100% clear of rear duct!)
+        plate99 = _build_r99_plate_99(470, 310)
+        H_p99, W_p99 = plate99.shape[:2]
+        door_99 = seite & (z > 0.06) & (z < 0.68) & (y > 0.28) & (y < 0.64)
+        _blend_plate(
+            c, door_99, plate99,
+            lambda: np.where(x[door_99] > 0.0, 0.37 - z[door_99], z[door_99] - 0.37) * (W_p99 / 0.54) + W_p99 * 0.5,
+            lambda: (0.46 - y[door_99]) * (H_p99 / 0.32) + H_p99 * 0.5,
+        )
+
+        omega_wh = _build_r99_wordmark("OMEGA", 820, 210, fill=(248, 250, 252, 255), italic=True, font_size=148)
+        H_ow, W_ow = omega_wh.shape[:2]
+        door_om = seite & (z > -0.76) & (z < 0.02) & (y > 0.32) & (y < 0.64)
+        _blend_plate(
+            c, door_om, omega_wh,
+            lambda: np.where(x[door_om] > 0.0, -0.37 - z[door_om], z[door_om] + 0.37) * (W_ow / 0.72) + W_ow * 0.5,
+            lambda: (0.48 - y[door_om]) * (H_ow / 0.23) + H_ow * 0.5,
+        )
+
+        # 3B) Giant Bold Crimson-Red 'OMEGA' on Pure White Front Nose & Lower Rear Bumper (exact Photos 33959, 33960, 33961!)
+        omega_red = _build_r99_wordmark("OMEGA", 820, 210, fill=(224, 30, 36, 255), italic=True, font_size=152)
+        H_or, W_or = omega_red.shape[:2]
+        nose_red_m = is_body & (ny > 0.28) & (z > 1.80) & (z < 2.30) & (ax < 0.56)
+        _blend_plate(c, nose_red_m, omega_red, lambda: x[nose_red_m] * (W_or / 0.96) + W_or * 0.5, lambda: (z[nose_red_m] - 2.06) * (H_or / 0.28) + H_or * 0.5)
+
+        rb_red_m = is_body & (nz < -0.45) & (z < -2.14) & (y > 0.34) & (y < 0.47) & (ax < 0.32)
+        _blend_plate(c, rb_red_m, omega_red, lambda: (-x[rb_red_m]) * (W_or / 0.54) + W_or * 0.5, lambda: (0.405 - y[rb_red_m]) * (H_or / 0.12) + H_or * 0.5)
+
+        # 3C) Hood '#99' Plate on passenger-side upper hood (upright from FRONT: u=+x, v=z-z_c, exact Photo 33957 & 33959!)
+        hood_99 = is_body & (ny > 0.42) & (z > 0.96) & (z < 1.44) & (x > -0.68) & (x < -0.14)
+        _blend_plate(c, hood_99, plate99, lambda: (x[hood_99] + 0.41) * (W_p99 / 0.46) + W_p99 * 0.5, lambda: (z[hood_99] - 1.20) * (H_p99 / 0.34) + H_p99 * 0.5)
+
+        # 3D) MASSIVE Bold White '99' across Roof Center (upright from FRONT: u=+x, v=z-z_c, exact Photos 33957 & 33959!)
+        roof_99 = _build_r99_roof_99(560, 560)
+        H_r99, W_r99 = roof_99.shape[:2]
+        roof_m = (pm == pid_roof) & (ny > 0.50) & (z > -0.82) & (z < 0.16) & (ax < 0.40)
+        _blend_plate(c, roof_m, roof_99, lambda: x[roof_m] * (W_r99 / 0.72) + W_r99 * 0.5, lambda: (z[roof_m] + 0.33) * (H_r99 / 0.76) + H_r99 * 0.5)
+
+        # 3E) Black Lower Side Rocker Bar: 'APEX GT  /// 50  OMEGA SPORT' (exact Photo 33956!)
+        rk99 = _build_r99_rocker_bar(840, 100)
+        H_rk, W_rk = rk99.shape[:2]
+        rk_m = seite & (z > -0.66) & (z < 0.62) & (y > 0.12) & (y < 0.24)
+        _blend_plate(
+            c, rk_m, rk99,
+            lambda: np.where(x[rk_m] > 0.0, -0.02 - z[rk_m], z[rk_m] + 0.02) * (W_rk / 0.96) + W_rk * 0.5,
+            lambda: (0.178 - y[rk_m]) * (H_rk / 0.092) + H_rk * 0.5,
+        )
+
+        # 3F) Crisp White/Black 'APEX///' Boxes on Rear Bumper Center (replaces H&R!) & Blue/Yellow FRANELLI Tabs on Corners!
+        apex_box = _build_r99_apex_box(280, 100)
+        H_ab, W_ab = apex_box.shape[:2]
+        rb_ab = is_body & (nz < -0.45) & (z < -2.14) & (y > 0.48) & (y < 0.64) & (ax < 0.26)
+        _blend_plate(c, rb_ab, apex_box, lambda: (-x[rb_ab]) * (W_ab / 0.44) + W_ab * 0.5, lambda: (0.56 - y[rb_ab]) * (H_ab / 0.13) + H_ab * 0.5)
+
+        fr_blu = _build_franelli_blue_tab(220, 72)
+        H_fb, W_fb = fr_blu.shape[:2]
+        fr_rear = seite & (z > -2.22) & (z < -1.78) & (y > 0.24) & (y < 0.40)
+        _blend_plate(c, fr_rear, fr_blu, lambda: np.where(x[fr_rear] > 0.0, -2.00 - z[fr_rear], z[fr_rear] + 2.00) * (W_fb / 0.30) + W_fb * 0.5, lambda: (0.32 - y[fr_rear]) * (H_fb / 0.095) + H_fb * 0.5)
+        fr_front = seite & (z > 2.04) & (z < 2.34) & (y > 0.16) & (y < 0.32)
+        _blend_plate(c, fr_front, fr_blu, lambda: np.where(x[fr_front] > 0.0, 2.19 - z[fr_front], z[fr_front] - 2.19) * (W_fb / 0.24) + W_fb * 0.5, lambda: (0.24 - y[fr_front]) * (H_fb / 0.085) + H_fb * 0.5)
+
+        # 3G) Carbon Rear Wing Top Blade: '/// 50  OMEGA' (exact Photo 33957!)
+        wt99 = _build_r99_wing_top(1024, 200)
+        H_wt, W_wt = wt99.shape[:2]
+        wt_m = (pm == pid_wing) & (ny > 0.35) & (ax < 0.92) & (z > -2.48) & (z < -2.12)
+        _blend_plate(c, wt_m, wt99, lambda: x[wt_m] * (W_wt / 1.66) + W_wt * 0.5, lambda: (z[wt_m] + 2.30) * (H_wt / 0.30) + H_wt * 0.5)
+
+        canvas[valid] = c
+
+    keep_hw = (~valid) & (orig_lum < 175.0)
+    canvas = _dilate_painted_edges(canvas, valid, keep_hw, iters=6)
+
+    out_path = os.path.join(M4_DIR, "bmwm4gt3_livree_rowe99.webp")
+    Image.fromarray(np.clip(np.round(canvas), 0, 255).astype(np.uint8), "RGB").save(out_path, "WEBP", quality=90, method=6)
+    print(f"[bmwm4gt3] rowe99 -> {out_path} ({os.path.getsize(out_path) // 1024} KB)")
+
+
+def build_bmwm4gt3_all():
+    size = 2048
+    orig_im = Image.open(os.path.join(M4_DIR, "tx_body.webp")).convert("RGB")
+    orig_hi = np.asarray(orig_im.resize((size, size), Image.LANCZOS), dtype=np.float32)
+    orig_lum = 0.299 * orig_hi[:, :, 0] + 0.587 * orig_hi[:, :, 1] + 0.114 * orig_hi[:, :, 2]
+    pos_map, nrm_map, part_map, name_to_id = _raster_bake_m4(size=size)
+
+    build_bmwm4gt3_omega15(orig_hi, orig_lum, pos_map, nrm_map, part_map, name_to_id)
+    build_bmwm4gt3_rowe99(orig_hi, orig_lum, pos_map, nrm_map, part_map, name_to_id)
+
     livree_m4 = {
         "paint": "tx_body.webp",
         "list": [
@@ -750,7 +1097,13 @@ def build_bmwm4gt3_omega15():
                 "name": "Omega #15 (Türkis / Gelb)",
                 "tex": "bmwm4gt3_livree_omega15.webp",
                 "vorschau": "vorschau.webp",
-            }
+            },
+            {
+                "id": "rowe99",
+                "name": "Omega #99 (Gelb / Silber)",
+                "tex": "bmwm4gt3_livree_rowe99.webp",
+                "vorschau": "vorschau_rowe99.webp",
+            },
         ],
     }
     for jname in ("auto.json", "auto_perf.json"):
@@ -765,7 +1118,7 @@ def build_bmwm4gt3_omega15():
 
 
 def main():
-    build_bmwm4gt3_omega15()
+    build_bmwm4gt3_all()
 
 
 if __name__ == "__main__":

@@ -556,12 +556,14 @@
     const frist = (p) => Promise.race([p, new Promise((_, nein) => setTimeout(() => nein(new Error('Zeit')), 5000))]);
     _rcSnd.laden = (async () => {
       let ok = false;
-      for (const mkUrl of [
-        () => URL.createObjectURL(new Blob([text], { type: 'text/javascript' })),
-        () => 'data:text/javascript;charset=utf-8,' + encodeURIComponent(text),
+      for (const mk of [
+        () => ({ u: URL.createObjectURL(new Blob([text], { type: 'text/javascript' })), blob: true }),
+        () => ({ u: 'data:text/javascript;charset=utf-8,' + encodeURIComponent(text), blob: false }),
       ]) {
         if (!ok) {
-          try { await frist(ctx.audioWorklet.addModule(mkUrl())); ok = true; } catch (e) { /* naechster Weg */ }
+          const { u, blob } = mk();
+          try { await frist(ctx.audioWorklet.addModule(u)); ok = true; } catch (e) { /* naechster Weg */ }
+          finally { if (blob) try { URL.revokeObjectURL(u); } catch (e) { /* egal */ } }
         }
       }
       if (!ok) { _rcSnd.gesperrt = true; _rcSnd.laden = null; return false; }

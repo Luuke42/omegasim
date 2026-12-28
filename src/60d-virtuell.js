@@ -17123,7 +17123,8 @@
     try {
       if (!soundEnabled) return;
       initEngineSound();
-      if (audioCtx && audioCtx.state !== 'running') audioCtx.resume();
+      if (typeof tonWecken === 'function') tonWecken(true);
+      else if (audioCtx && audioCtx.state !== 'running') audioCtx.resume();
       if (!sampleEngine.ready && !sampleEngine.loading) loadEngineSamples();
       const k = typeof vfMotorZiel === 'function' ? vfMotorZiel() : '';
       if (k && typeof motorKlangVorbereiten === 'function') {

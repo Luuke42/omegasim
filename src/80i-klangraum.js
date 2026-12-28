@@ -28,6 +28,8 @@
   };
 
   // ---- Bausteine ----------------------------------------------------------------------------------------------------
+  function klangIstOffline(c) { return typeof OfflineAudioContext !== 'undefined' && c instanceof OfflineAudioContext; }
+  function klangHz(c, f) { const nyq = ((c && c.sampleRate) || 48000) * 0.47; return Math.max(20, Math.min(Number(f) || 20, nyq)); }
   function klangKurve(f, n) { n = n || 2049; return Float32Array.from({ length: n }, (_, i) => f(i / (n - 1) * 2 - 1)); }
   function klangZufall(s) { return () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return (s >>> 0) / 4294967296; }; }
   // Zwei Spuren Rauschen, links und rechts verschieden, ohne hoerbare Naht.
@@ -38,8 +40,10 @@
   }
   // DER RAUM als Antwort zum Falten. strecke: einzelne Rueckwuerfe von Boden, Mauer und Tribuene (11 bis 95 ms), dahinter ein duenner
   // Ausklang, dessen Hoehen zuerst verschwinden. kabine: ein harter, sehr kurzer Raum aus Blech und Glas.
+  // v2.1.17: Auf Handy/Tablet kuerzere Streckenantwort (0,45 s statt 1,05 s) gegen Knacken/Last auf schwaecheren Tablet-CPUs.
   function klangRaumAntwort(c, art) {
-    const sr = c.sampleRate, kabine = art === 'kabine', n = Math.round(sr * (kabine ? 0.14 : 1.05)), b = c.createBuffer(2, n, sr), zu = klangZufall(kabine ? 77 : 4711), rausch = () => (zu() + zu() + zu() - 1.5) * 1.15;
+    const sr = c.sampleRate, kabine = art === 'kabine', mobil = !klangIstOffline(c) && typeof tonIstMobil === 'function' && tonIstMobil();
+    const n = Math.round(sr * (kabine ? 0.14 : mobil ? 0.45 : 1.05)), b = c.createBuffer(2, n, sr), zu = klangZufall(kabine ? 77 : 4711), rausch = () => (zu() + zu() + zu() - 1.5) * 1.15;
     for (let k = 0; k < 2; k++) {
       const d = b.getChannelData(k), N = kabine ? 11 : 15;
       for (let i = 0; i < N; i++) {
@@ -80,7 +84,7 @@
   function klangraumKette(R) {
     if (R.kette) return R.kette;
     const c = R.ctx, gain = (v) => { const g = c.createGain(); g.gain.value = v; return g; };
-    const filter = (type, f, q, g) => { const b = c.createBiquadFilter(); b.type = type; b.frequency.value = f; if (q !== undefined) b.Q.value = q; if (g !== undefined) b.gain.value = g; return b; };
+    const filter = (type, f, q, g) => { const b = c.createBiquadFilter(); b.type = type; b.frequency.value = klangHz(c, f); if (q !== undefined) b.Q.value = q; if (g !== undefined) b.gain.value = g; return b; };
     const form = (kurve) => { const w = c.createWaveShaper(); w.curve = kurve; return w; }, mono = () => { const g = gain(1); g.channelCount = 1; g.channelCountMode = 'explicit'; return g; };
     const K = R.kette = { knoten: [] };
     // Ausgang: sanfter Kompressor, dann ein weicher Deckel. Bis 0,8 aendert der Deckel nichts.
@@ -114,8 +118,20 @@
     return K;
   }
   // ---- Der Platz im Auto ------------------------------------------------------------------------------------------------
+  // v2.1.17: Auf Handy/Tablet ohne VR kein HRTF (spart bis zu 20 gleichzeitige Faltungspanner und klingt auf Tablet-Lautsprechern sauberer).
+  function klangPlatzModell(c) {
+    if (typeof MS !== 'undefined' && MS.leicht) return 'equalpower';
+    if (!klangIstOffline(c) && typeof tonIstMobil === 'function' && tonIstMobil() && !(KR && KR.vr)) return 'equalpower';
+    return 'HRTF';
+  }
   function klangPlatz(c, x, y, z) {   // eine Quelle mit festem Ort um den Kopf; nur die Richtung zaehlt, die Lautstaerke mischt die App
-    const p = c.createPanner(); p.panningModel = (typeof MS !== 'undefined' && MS.leicht) ? 'equalpower' : 'HRTF'; p.distanceModel = 'linear'; p.rolloffFactor = 0; klangOrt(p, x, y, z); return p;
+    const p = c.createPanner(); p.panningModel = klangPlatzModell(c); p.distanceModel = 'linear'; p.rolloffFactor = 0; klangOrt(p, x, y, z); return p;
+  }
+  function klangraumLeicht() {
+    const R = KR; if (!R || !R.innen) return;
+    for (const p of [R.innen.auspuff, R.innen.motorraum, ...(R.innen.fenster || [])]) {
+      if (p) try { p.panningModel = 'equalpower'; } catch (e) { /* egal */ }
+    }
   }
   function klangOrt(p, x, y, z, t) {
     if (p.positionX) { const a = t === undefined ? 0 : 0.03; for (const [q, v] of [[p.positionX, x], [p.positionY, y], [p.positionZ, z]]) if (a) q.setTargetAtTime(v, t, a); else q.value = v; } else if (p.setPosition) p.setPosition(x, y, z);
@@ -123,7 +139,7 @@
   function klangraumInnen(R) {
     if (R.innen) return R.innen;
     const c = R.ctx, K = klangraumKette(R), gain = (v) => { const g = c.createGain(); g.gain.value = v; return g; };
-    const filter = (type, f, q, g) => { const b = c.createBiquadFilter(); b.type = type; b.frequency.value = f; if (q !== undefined) b.Q.value = q; if (g !== undefined) b.gain.value = g; return b; };
+    const filter = (type, f, q, g) => { const b = c.createBiquadFilter(); b.type = type; b.frequency.value = klangHz(c, f); if (q !== undefined) b.Q.value = q; if (g !== undefined) b.gain.value = g; return b; };
     const mono = (v) => { const g = gain(v); g.channelCount = 1; g.channelCountMode = 'explicit'; return g; };
     const I = R.innen = {}, klemme = c.createWaveShaper(); klemme.curve = motorSynthKurveKlemme();
     I.ein = gain(0.25 * 1.35); I.ein.connect(klemme); I.mix = gain(1); I.aus = gain(0);
@@ -178,8 +194,9 @@
     const c = R.ctx, t = c.currentTime, neu = S.art !== 'alt', warNeu = R.art !== '' && R.art !== 'alt', erst = R.art === '';
     if (R.art === S.art && R.haube === S.haube && R.vr === !!S.vr) return R;
     const umstecken = () => {
-      for (const a of KLANG_ARTEN) R.g[a].disconnect(); R.eigen.disconnect();
-      if (R.kette) { R.kette.aus.disconnect(); R.kette.eSeite.disconnect(); }
+      for (const a of KLANG_ARTEN) try { R.g[a].disconnect(); } catch (e) { /* egal */ }
+      try { R.eigen.disconnect(); } catch (e) { /* egal */ }
+      if (R.kette) { try { R.kette.aus.disconnect(); } catch (e) {} try { R.kette.eSeite.disconnect(); } catch (e) {} }
       if (neu) {
         const K = klangraumKette(R); K.aus.connect(c.destination); R.g.motor.connect(K.motorEin); R.g.chassis.connect(K.chassis); R.g.ui.connect(K.decke); for (const a of ['reifen', 'fx', 'umgebung']) R.g[a].connect(K.aussen[a].e);
         R.eigen.connect(K.eLuft); K.eSeite.connect(klangMotorBus(R)); R.innenAn = false;
@@ -206,14 +223,14 @@
       const I = klangraumInnen(R), z = L.sitz === 'vorn' ? -1.5 : L.sitz === 'mitte' ? 0.85 : 1.9, hz = R.haube && L.sitz === 'vorn' ? -0.6 : z;
       if (!R.innenAn) { R.eigen.connect(I.ein); I.aus.connect(K.summe); R.innenAn = true; }
       klangOrt(I.motorraum, 0.3, R.haube ? -0.7 : -0.3, R.haube ? hz : z, t); klangOrt(I.auspuff, 0.3, -0.5, R.haube ? 3.2 : 2.2, t);
-      zieh(I.daemm.frequency, W.hz); zieh(I.koerper.gain, R.haube ? 0.3 : L.wand === 'offen' ? 0.5 : 0.62); zieh(I.nass.gain, offen ? 0.06 : 0.34); I.W = W;
+      zieh(I.daemm.frequency, klangHz(c, W.hz)); zieh(I.koerper.gain, R.haube ? 0.3 : L.wand === 'offen' ? 0.5 : 0.62); zieh(I.nass.gain, offen ? 0.06 : 0.34); I.W = W;
     }
     if (R.innen) zieh(R.innen.aus.gain, drin && !R.pause ? 0.76 : 0, 0.05);
-    zieh(K.eLaut.gain, drin ? 0 : 1, 0.05); if (!drin) { zieh(K.eLuft.frequency, 20000); zieh(K.eSeite.pan, 0); }
+    zieh(K.eLaut.gain, drin ? 0 : 1, 0.05); if (!drin) { zieh(K.eLuft.frequency, klangHz(c, 20000)); zieh(K.eSeite.pan, 0); }
     // Von drinnen klingt alles, was draussen ist, dumpfer und leiser.
     const hz = !drin ? 20000 : offen ? 12000 : W.hz * 1.15, g = !drin ? 1 : offen ? 0.9 : 0.62;
-    zieh(K.wand.frequency, hz); zieh(K.wandG.gain, g); zieh(K.nassMotor.gain, drin ? (offen ? 0.14 : 0.08) : R.art === 'fern' ? 0.3 : 0.2);
-    for (const [a, f, v] of [['reifen', offen ? 12000 : W.hz * 1.4, offen ? 0.9 : 0.75], ['fx', offen ? 12000 : W.hz * 1.6, offen ? 0.95 : 0.8], ['umgebung', offen ? 12000 : W.hz, offen ? 0.9 : 0.6]]) { zieh(K.aussen[a].f.frequency, drin ? f : 20000); zieh(K.aussen[a].g.gain, drin ? v : 1); }
+    zieh(K.wand.frequency, klangHz(c, hz)); zieh(K.wandG.gain, g); zieh(K.nassMotor.gain, drin ? (offen ? 0.14 : 0.08) : R.art === 'fern' ? 0.3 : 0.2);
+    for (const [a, f, v] of [['reifen', offen ? 12000 : W.hz * 1.4, offen ? 0.9 : 0.75], ['fx', offen ? 12000 : W.hz * 1.6, offen ? 0.95 : 0.8], ['umgebung', offen ? 12000 : W.hz, offen ? 0.9 : 0.6]]) { zieh(K.aussen[a].f.frequency, klangHz(c, drin ? f : 20000)); zieh(K.aussen[a].g.gain, drin ? v : 1); }
     zieh(K.chassis.gain, drin ? 1.2 : 1);
     if (!drin && R.innenAn) setTimeout(() => { if (R.art === 'innen' || !R.innenAn) return; R.innenAn = false; try { R.eigen.disconnect(R.innen.ein); R.innen.aus.disconnect(); } catch (e) { /* schon weg */ } }, 500);
     klangraumStamm(sampleEngine.kern);
@@ -313,8 +330,8 @@
   function klangraumFern(R) {
     const auge = VF.augeJetzt, ziel = VF.zielJetzt; if (!auge || !ziel) return;
     const K = R.kette, t = R.ctx.currentTime, W = klangFernWerte(auge, ziel, VF.x, VF.y, VF.z || 0, klangZoom()), M = R.fern || (R.fern = {}); klangDoppler(M, W.d, performance.now());
-    K.eLaut.gain.setTargetAtTime(W.laut, t, 0.05); K.eLuft.frequency.setTargetAtTime(W.hz, t, 0.06); K.eSeite.pan.setTargetAtTime(W.seite * 0.85, t, 0.05);
-    for (const a of ['reifen']) { K.aussen[a].g.gain.setTargetAtTime(W.laut, t, 0.05); K.aussen[a].f.frequency.setTargetAtTime(W.hz, t, 0.06); } K.chassis.gain.setTargetAtTime(W.laut * 0.5, t, 0.05);
+    K.eLaut.gain.setTargetAtTime(W.laut, t, 0.05); K.eLuft.frequency.setTargetAtTime(klangHz(R.ctx, W.hz), t, 0.06); K.eSeite.pan.setTargetAtTime(W.seite * 0.85, t, 0.05);
+    for (const a of ['reifen']) { K.aussen[a].g.gain.setTargetAtTime(W.laut, t, 0.05); K.aussen[a].f.frequency.setTargetAtTime(klangHz(R.ctx, W.hz), t, 0.06); } K.chassis.gain.setTargetAtTime(W.laut * 0.5, t, 0.05);
   }
   // Der Doppler des eigenen Autos fuer die Kamera am Rand; null, wenn keine zusieht (dann gilt der kleine Schwung an der Linie, 80-sound.js).
   function klangraumDoppler() { const R = KR; return R && R.art === 'fern' && R.fern && R.fern.f ? R.fern.f : null; }

@@ -598,7 +598,7 @@
       if (typeof initEngineSound === 'function') initEngineSound();
       if (!audioCtx) throw new Error('AudioContext nicht verfuegbar');
       const ctx = audioCtx;
-      const resume = ctx.state === 'suspended' ? ctx.resume() : Promise.resolve();
+      const resume = ctx.state !== 'running' ? ctx.resume() : Promise.resolve();
       const satzPromise = rennstandClipsLaden(spr, true);
       await Promise.all([resume, satzPromise]);
       const satz = await satzPromise;

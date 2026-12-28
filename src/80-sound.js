@@ -11,17 +11,91 @@
   // question of reusing the real game's actual audio assets) ----
   let audioCtx = null, engineOsc = null, engineGain = null;
   let soundEnabled = true; // checkbox is checked by default now
+  let tonErstGeladen = false, tonGesteWeckP = null;
+
+  // v2.1.17: Handy- und Tablet-Erkennung fuer Ton (inkl. iPadOS im Desktop-Modus "Macintosh" mit Touch).
+  function tonIstMobil() {
+    if (typeof vfHandy === 'function') return vfHandy();
+    const ua = String((typeof navigator !== 'undefined' && navigator.userAgent) || '');
+    const plat = String((typeof navigator !== 'undefined' && navigator.platform) || '');
+    const tp = (typeof navigator !== 'undefined' && navigator.maxTouchPoints) || 0;
+    return /Android|iPhone|iPad|iPod|Mobile|Quest|Oculus/i.test(ua) || (plat === 'MacIntel' && tp > 1);
+  }
+  function tonIstWebKit() {
+    const ua = String((typeof navigator !== 'undefined' && navigator.userAgent) || '');
+    const plat = String((typeof navigator !== 'undefined' && navigator.platform) || '');
+    const tp = (typeof navigator !== 'undefined' && navigator.maxTouchPoints) || 0;
+    return /(iPad|iPhone|iPod)/i.test(ua) || (plat === 'MacIntel' && tp > 1)
+      || (/Safari/i.test(ua) && !/Chrome|Chromium|Edg|Android|Firefox/i.test(ua));
+  }
+  let _tonOggOk = null;
+  function tonKannOgg() {
+    if (_tonOggOk !== null) return _tonOggOk;
+    try {
+      const a = document.createElement('audio');
+      const r = a && typeof a.canPlayType === 'function' ? a.canPlayType('audio/ogg; codecs="vorbis"') : '';
+      if (r && r !== 'no') { _tonOggOk = true; return true; }
+      _tonOggOk = !tonIstWebKit();
+    } catch (e) { _tonOggOk = true; }
+    return _tonOggOk;
+  }
+  function tonHz(c, f) {
+    const nyq = ((c && c.sampleRate) || 48000) * 0.47;
+    return Math.max(20, Math.min(Number(f) || 20, nyq));
+  }
+  function tonWecken(ausGeste) {
+    if (!soundEnabled) return Promise.resolve(false);
+    if (ausGeste && !audioCtx) initEngineSound();
+    const c = audioCtx;
+    if (!c) return Promise.resolve(false);
+    if (c.state === 'running') {
+      if (!tonErstGeladen) { tonErstGeladen = true; klangDateienLaden(); }
+      return Promise.resolve(true);
+    }
+    if (ausGeste && tonIstMobil()) {
+      // iOS/iPadOS WebKit weckt die Audio-Hardware oft erst nach einem stummen 1-Sample-Puffer in derselben Geste.
+      try {
+        const b = c.createBuffer(1, 1, c.sampleRate || 44100);
+        const s = c.createBufferSource();
+        s.buffer = b; s.connect(c.destination); s.start(0);
+      } catch (e) { /* egal */ }
+    }
+    if (tonGesteWeckP) return tonGesteWeckP;
+    let p;
+    try { p = typeof c.resume === 'function' ? Promise.resolve(c.resume()) : Promise.resolve(); } catch (e) { p = Promise.resolve(); }
+    tonGesteWeckP = p.then(() => {
+      tonGesteWeckP = null;
+      const ok = audioCtx === c && c.state === 'running';
+      if (ok) {
+        if (!tonErstGeladen) { tonErstGeladen = true; klangDateienLaden(); }
+        else if (!sampleEngine.ready && !sampleEngine.loading) loadEngineSamples();
+        refreshAmbienceGains();
+      }
+      return ok;
+    }).catch(() => { tonGesteWeckP = null; return false; });
+    return tonGesteWeckP;
+  }
 
   function initEngineSound() {
     if (audioCtx) return;
-    // v0.10.4: 'interactive' ausdruecklich. Ohne Angabe waehlt eine Android-WebView gern
-    // einen grossen Puffer - der Motorton kommt dann 100 ms und mehr nach dem Gas, und das
-    // fuehlt sich an wie Eingabeverzoegerung, obwohl das Auto laengst reagiert hat.
+    // v0.10.4 / v2.0.12 / v2.1.17: Am PC 45 ms Puffer gegen Ultra-Knacken; auf Handy/Tablet 85 ms
+    // (Rueckfall 'balanced'), damit schwaechere Tablet-CPUs & Bluetooth-Lautsprecher nicht knacken/aussetzen.
     const AC = window.AudioContext || window.webkitAudioContext;
-    // v2.0.12 BESTELLT (23.12.2026): "Außerdem ist da so ein knacken dauernd." 'interactive' sind am PC 10 ms Puffer; in der
-    // Ultra-Grafik kam der Tonfaden gemessen bis zu 19 ms zu spaet, und jedes Loch ist ein Knacken. 45 ms als Zahl sind
-    // genau das (kein grosser Android-Puffer wie bei 'balanced' oder 'playback') und beim Gasgeben nicht zu spueren.
-    try { audioCtx = new AC({ latencyHint: 0.045 }); } catch (e) { audioCtx = new AC(); }
+    const mobil = tonIstMobil();
+    try { audioCtx = new AC({ latencyHint: mobil ? 0.085 : 0.045 }); }
+    catch (e) {
+      try { audioCtx = new AC({ latencyHint: mobil ? 'balanced' : 'interactive' }); }
+      catch (e2) { audioCtx = new AC(); }
+    }
+    if (audioCtx && typeof audioCtx.addEventListener === 'function') {
+      audioCtx.addEventListener('statechange', () => {
+        if (!audioCtx || !soundEnabled) return;
+        if (audioCtx.state === 'running') {
+          if (!sampleEngine.ready && !sampleEngine.loading && tonErstGeladen) loadEngineSamples();
+          refreshAmbienceGains();
+        }
+      });
+    }
     engineOsc = audioCtx.createOscillator();
     engineOsc.type = soundProfile.wave;
     engineOsc.frequency.value = soundProfile.baseFreq;
@@ -33,7 +107,7 @@
 
   // Browsers refuse to start audio without a user gesture, so even though sound is on by
   // default we can only actually create the AudioContext once the user interacts. This
-  // one-shot listener does it on the very first click/keypress anywhere in the app.
+  // listener also recovers 'suspended' and iPadOS 'interrupted' states on touch/click/key.
   // Alle Klangdateien laden (Motor, Effekte, Stimmen, Ansagen, Umgebung). v1.3.5: als EIN
   // Vorgang fuer die Ladeanimation auf dem Startschirm (ladeAnzeigeMit, 59-lade.js) - sie
   // laeuft, bis alles da oder gescheitert ist. Reihenfolge wie bisher.
@@ -51,22 +125,28 @@
     mit('klang', Promise.allSettled(laeufe));
   }
   function unlockAudioOnFirstGesture() {
-    if (soundEnabled) {
-      initEngineSound();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
+    if (!soundEnabled) return;
+    if (audioCtx && audioCtx.state === 'running' && tonErstGeladen) return;
+    initEngineSound();
+    if (!tonErstGeladen) {
+      tonErstGeladen = true;
       klangDateienLaden(); // needs the AudioContext, so it can only start from here
     }
-    document.removeEventListener('pointerdown', unlockAudioOnFirstGesture);
-    document.removeEventListener('keydown', unlockAudioOnFirstGesture);
+    if (audioCtx && audioCtx.state !== 'running') tonWecken(true);
   }
-  document.addEventListener('pointerdown', unlockAudioOnFirstGesture);
-  document.addEventListener('keydown', unlockAudioOnFirstGesture);
+  // v2.1.17: Capture-Phase + touchend/click zusaetzlich zu pointerdown/keydown: auf iPads (WebKit)
+  // entsperrt pointerdown allein oft nicht, stopPropagation() auf Touch-Elementen blockiert sonst das
+  // Entsperren, und nach 'interrupted'/Tab-Wechsel weckt die naechste Geste den Ton sofort wieder auf.
+  for (const ev of ['pointerdown', 'touchstart', 'touchend', 'click', 'keydown']) {
+    document.addEventListener(ev, unlockAudioOnFirstGesture, { capture: true, passive: true });
+  }
 
   $('sound-enable').addEventListener('change', (e) => {
     soundEnabled = e.target.checked;
     if (soundEnabled) {
       initEngineSound(); // lazy-start on this user gesture, per browser autoplay policy
-      if (audioCtx.state === 'suspended') audioCtx.resume();
+      tonWecken(true);
+      tonErstGeladen = true;
       klangDateienLaden();
       refreshAmbienceGains();
     } else if (engineGain) {
@@ -450,6 +530,7 @@
   }
   async function fxSamplesLaden() {
     if (!audioCtx) return;
+    if (!tonKannOgg()) return;
     try {
       const res = await fetch('audio/fx.json', { cache: 'reload' });
       if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -541,6 +622,7 @@
   }
   async function voiceSamplesLaden() {
     if (!audioCtx) return;
+    if (!tonKannOgg()) return;
     try {
       const res = await fetch('audio/voice.json', { cache: 'reload' });
       if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -571,7 +653,7 @@
   const zahlenBuffers = { de: null, en: null };
   let zahlenManifest = null, zahlenLaden = {}, zahlenQuellen = [];
   async function zahlenClipsLaden(spr) {
-    if (!audioCtx || zahlenBuffers[spr] || zahlenLaden[spr]) return;
+    if (!audioCtx || zahlenBuffers[spr] || zahlenLaden[spr] || !tonKannOgg()) return;
     zahlenLaden[spr] = true;
     try {
       if (!zahlenManifest) {
@@ -719,8 +801,8 @@
   function playStartFx(carOrMotor) {
     if (!soundEnabled) return false;
     if (!audioCtx) initEngineSound();
-    if (audioCtx && audioCtx.state === 'suspended') {
-      try { audioCtx.resume(); } catch (e) { /* Autoplay-Sperre */ }
+    if (audioCtx && audioCtx.state !== 'running') {
+      try { tonWecken(true); } catch (e) { /* Autoplay-Sperre */ }
     }
     const motor = verbindeMotorFuer(carOrMotor);
     const fxFallback = () => playFx(fxBuffers.start[motor] || fxBuffers.start.p992gt3r, 0.85, 0, START_FX_AB);
@@ -1699,7 +1781,7 @@
   let ambienceEnabled = true;   // on, but quiet enough to sit under the engine
 
   async function loadAmbience() {
-    if (ambience.ready || !audioCtx) return;
+    if (ambience.ready || !audioCtx || !tonKannOgg()) return;
     try {
       const res = await fetch('audio/ambience.json');
       if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -1767,7 +1849,10 @@
 
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) stopAmbienceBeds();
-    else if (ambienceAktiv()) startAmbienceBeds();
+    else {
+      if (soundEnabled && audioCtx && audioCtx.state !== 'running') tonWecken(false);
+      if (ambienceAktiv()) startAmbienceBeds();
+    }
     refreshAmbienceGains();
   });
 
@@ -2285,11 +2370,14 @@
     npc.stimme = null;
   }
   // v1.7.10 BESTELLT: "bei Beruehrungen bitte noch Crash-Sounds einbauen". Lautstaerke nach Aufprallstaerke (m/s).
-  // v2.1.6: `o` sagt, was wo getroffen hat (crashKlang, 80j).
+  // v2.1.6: `o` sagt, was wo getroffen hat (crashKlang, 80j). v2.1.17: Rueckfall auf playCrashSound(), wenn keine Ogg-Puffer da sind (z. B. iPad/Safari).
   function playCrashFxStaerke(ms, o) {
     if (!soundEnabled || !audioCtx) return false;
     if (crashKlang(ms, o)) return true;
-    if (!fxBuffers.crash.length) return false;
+    if (!fxBuffers.crash.length) {
+      playCrashSound(Math.max(0.2, Math.min(0.95, 0.25 + (ms || 0) * 0.07)));
+      return true;
+    }
     const i = Math.floor(Math.random() * fxBuffers.crash.length);
     return playFx(fxBuffers.crash[i], Math.max(0.2, Math.min(0.95, 0.25 + (ms || 0) * 0.07)));
   }
@@ -3140,7 +3228,7 @@
     if (xs.gebaut) return xs.ein;
     xs.ton = audioCtx.createBiquadFilter();
     xs.ton.type = 'lowpass';
-    xs.ton.frequency.value = 20000;
+    xs.ton.frequency.value = tonHz(audioCtx, 20000);
     xs.cut = audioCtx.createGain();
     xs.cut.gain.value = 1;
     xs.ton.connect(xs.cut).connect(tonEigen());   // v2.1.6: der eigene Motor, aussen oder innen gehoert (80i), danach der gemeinsame Begrenzer (80g)
@@ -3544,15 +3632,15 @@
     // v2.0.9: beim live gerechneten Motor gehoeren Helligkeit nach Last, Begrenzer und Knaller zum Motor selbst. Lader,
     // Abblasen und Abrollen kommen weiter von hier.
     const live = !!sampleEngine.kern;
-    xs.ton.frequency.setTargetAtTime(live ? 20000 : w.tonHz, t, 0.08);
+    xs.ton.frequency.setTargetAtTime(tonHz(audioCtx, live ? 20000 : w.tonHz), t, 0.08);
     xs.lfoTiefe.gain.setTargetAtTime(live ? 0 : w.cutTiefe, t, 0.02);
     xs.add.gain.setTargetAtTime(w.addGain, t, 0.05);
-    xs.whine.frequency.setTargetAtTime(w.whineHz, t, 0.05);
-    xs.whineFilter.frequency.setTargetAtTime(w.whineHz, t, 0.05);
+    xs.whine.frequency.setTargetAtTime(tonHz(audioCtx, w.whineHz), t, 0.05);
+    xs.whineFilter.frequency.setTargetAtTime(tonHz(audioCtx, w.whineHz), t, 0.05);
     xs.whineGain.gain.setTargetAtTime(w.whineGain, t, 0.08);
-    xs.pfeif.frequency.setTargetAtTime(w.pfeifHz, t, 0.06);
+    xs.pfeif.frequency.setTargetAtTime(tonHz(audioCtx, w.pfeifHz), t, 0.06);
     xs.pfeifGain.gain.setTargetAtTime(w.pfeifGain, t, 0.08);
-    xs.roll.frequency.setTargetAtTime(w.rollHz, t, 0.15);
+    xs.roll.frequency.setTargetAtTime(tonHz(audioCtx, w.rollHz), t, 0.15);
     xs.rollGain.gain.setTargetAtTime(bodenDa() ? 0 : w.rollGain, t, 0.15);   // v2.1.9: das Abrollen kommt aus Aufnahmen (80k)
     if (w.aus) return;
     if (!live) for (let i = 0; i < w.knaller; i++) xKnall(w.knallStaerke, Math.random() * 0.22);
@@ -3721,7 +3809,7 @@
 
   // Short synthesized impact: a burst of white noise through a fast decay envelope.
   const crashPufferCache = {};
-  function playCrashSound() {
+  function playCrashSound(pegel) {
     if (!soundEnabled || !audioCtx) return;
     const dur = 0.45;
     // v1.7.116: den Rauschpuffer je Abtastrate einmal anlegen statt bei jedem Crash neu zu fuellen.
@@ -3738,11 +3826,11 @@
     src.buffer = buffer;
     const g = audioCtx.createGain();
     const t = audioCtx.currentTime;
-    g.gain.setValueAtTime(0.5, t);
+    g.gain.setValueAtTime(Math.max(0.08, Math.min(0.95, pegel === undefined ? 0.5 : pegel)), t);
     g.gain.exponentialRampToValueAtTime(0.001, t + dur);
     const lp = audioCtx.createBiquadFilter();
     lp.type = 'lowpass';
-    lp.frequency.setValueAtTime(1200, t);
+    lp.frequency.setValueAtTime(tonHz(audioCtx, 1200), t);
     src.connect(lp).connect(g).connect(tonZiel('chassis'));
     src.start();
     src.stop(t + dur);

@@ -24,7 +24,7 @@
   }
   // was: Gruppe ('box', 'crash', 'fanfare', 'glocke', 'flug') oder Liste von Namen. Höchstens drei Dateien gleichzeitig.
   async function skLaden(was) {
-    if (!audioCtx || typeof fetch !== 'function') return false;
+    if (!audioCtx || typeof fetch !== 'function' || (typeof tonKannOgg === 'function' && !tonKannOgg())) return false;
     skFrisch();
     const c = audioCtx, kat = await skKatalog();
     if (!kat || SK.ctx !== c) return false;
@@ -55,15 +55,15 @@
   function skWeg(o) {
     const c = audioCtx, ziel = tonZiel(o.art || 'fx'), g = c.createGain(), R = KR, W = { g, teile: [g] };
     let z = g;
-    if (o.welt) { W.f = c.createBiquadFilter(); W.f.type = 'lowpass'; W.f.frequency.value = 20000; W.l = c.createGain(); z = z.connect(W.f).connect(W.l); W.teile.push(W.f, W.l); }
+    if (o.welt) { W.f = c.createBiquadFilter(); W.f.type = 'lowpass'; W.f.frequency.value = klangHz(c, 20000); W.l = c.createGain(); z = z.connect(W.f).connect(W.l); W.teile.push(W.f, W.l); }
     if ((o.am || o.welt) && R && R.ctx === c && R.kann && (R.art === 'innen' || R.vr)) { const p = klangPlatz(c, ...(o.am || [0, 0, -3])); z = z.connect(p); W.teile.push(p); if (o.welt) W.ort = p; }
     else if (c.createStereoPanner) { W.p = c.createStereoPanner(); W.p.pan.value = Math.max(-1, Math.min(1, (o.seite || 0) + (o.am ? (o.am[0] - 0.3) * 0.55 : 0))); z = z.connect(W.p); W.teile.push(W.p); }
     z.connect(ziel);
     W.stellen = () => {
       if (!o.welt) return; let H = null; try { const q = o.welt(); H = q && skHoeren(q.x, q.y); } catch (e) { H = null; } if (!H) return;
       const t = c.currentTime, k = W.ab ? 0.05 : 0; W.ab = true; if (W.ort) klangOrt(W.ort, H.rechts / Math.max(1, H.d) * 3, -0.2, -H.vorn / Math.max(1, H.d) * 3, k ? t : undefined);
-      if (k) { W.l.gain.setTargetAtTime(H.laut, t, k); W.f.frequency.setTargetAtTime(H.hz, t, k); if (W.p) W.p.pan.setTargetAtTime(Math.max(-0.9, Math.min(0.9, H.rechts / Math.max(1.5, H.d))), t, k); }
-      else { W.l.gain.value = H.laut; W.f.frequency.value = H.hz; if (W.p) W.p.pan.value = Math.max(-0.9, Math.min(0.9, H.rechts / Math.max(1.5, H.d))); }
+      if (k) { W.l.gain.setTargetAtTime(H.laut, t, k); W.f.frequency.setTargetAtTime(klangHz(c, H.hz), t, k); if (W.p) W.p.pan.setTargetAtTime(Math.max(-0.9, Math.min(0.9, H.rechts / Math.max(1.5, H.d))), t, k); }
+      else { W.l.gain.value = H.laut; W.f.frequency.value = klangHz(c, H.hz); if (W.p) W.p.pan.value = Math.max(-0.9, Math.min(0.9, H.rechts / Math.max(1.5, H.d))); }
     };
     W.stellen(); W.weg = () => { for (const n of W.teile) { try { n.disconnect(); } catch (e) { /* schon weg */ } } };
     return W;
@@ -76,7 +76,7 @@
     const c = audioCtx, t = c.currentTime + Math.max(0, o.in || 0), q = c.createBufferSource(), g = c.createGain(), laut = o.laut === undefined ? 1 : o.laut, W = o.weg || skWeg(o);
     q.buffer = b; if (o.tempo) q.playbackRate.value = o.tempo; q.loop = !!o.schleife;
     if (o.an) { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(laut, t + o.an); } else g.gain.value = laut;
-    let f = null; if (o.hz) { f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = o.hz; q.connect(f).connect(g); } else q.connect(g);
+    let f = null; if (o.hz) { f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = klangHz(c, o.hz); q.connect(f).connect(g); } else q.connect(g);
     g.connect(W.g);
     q.onended = () => { try { g.disconnect(); if (f) f.disconnect(); } catch (e) { /* egal */ } if (!o.weg) W.weg(); };
     const ab = o.ab === undefined && o.schleife ? skZufall(0, b.duration * 0.9) : o.ab || 0; if (o.dauer) q.start(t, ab, o.dauer); else q.start(t, ab);
@@ -300,7 +300,7 @@
   };
   function luftBauen(key, art) {
     const c = audioCtx, D = LUFT[art], L = { art, ctx: c, q: [] }, gain = (v) => { const g = c.createGain(); g.gain.value = v; return g; };
-    L.g = gain(0); L.f = c.createBiquadFilter(); L.f.type = 'lowpass'; L.f.frequency.value = 16000; L.brust = c.createBiquadFilter(); L.brust.type = 'peaking'; L.brust.frequency.value = 130; L.brust.Q.value = 0.7; L.brust.gain.value = 0;
+    L.g = gain(0); L.f = c.createBiquadFilter(); L.f.type = 'lowpass'; L.f.frequency.value = klangHz(c, 16000); L.brust = c.createBiquadFilter(); L.brust.type = 'peaking'; L.brust.frequency.value = 130; L.brust.Q.value = 0.7; L.brust.gain.value = 0;
     L.p = c.createStereoPanner ? c.createStereoPanner() : null; const e = L.brust.connect(L.f).connect(L.g); (L.p ? e.connect(L.p) : e).connect(tonZiel('fx'));
     for (const k of ['leer', 'voll']) {
       const n = D[k]; if (!n) continue; const q = c.createBufferSource(), g = gain(0); q.buffer = SK.puffer[n]; q.loop = true; q.connect(g).connect(L.brust); q.start(0, skZufall(0, 1));
@@ -316,6 +316,7 @@
     const D = LUFT[art]; if (!D || !audioCtx || !soundEnabled || audioCtx.createPanner === undefined) return false;
     const namen = [D.leer, D.voll].filter(Boolean);
     if (!namen.every(skDa)) {   // zwei Dateien, meist in einem Augenblick da: so lange lieber still als erst der alte Ton
+      if (typeof tonKannOgg === 'function' && !tonKannOgg()) return false;
       let L = SK.luftLaedt; if (!L || L.art !== art || L.ctx !== audioCtx) { L = SK.luftLaedt = { art, ctx: audioCtx, ab: performance.now(), fertig: false }; const M = L; skLaden(namen).then(() => { M.fertig = true; }); }
       return !L.fertig && performance.now() - L.ab < 2500;
     }
@@ -327,7 +328,7 @@
     if (L.leer) { L.leer.g.gain.setTargetAtTime(Math.cos(m * Math.PI / 2), t, 0.09); L.voll.g.gain.setTargetAtTime(Math.sin(m * Math.PI / 2), t, 0.09); } else L.voll.g.gain.setTargetAtTime(1, t, 0.09);
     L.brust.gain.setTargetAtTime(D.rotor ? 5 * D.rotor * Math.min(1, last) : 2 * gas, t, 0.1);
     const d = z(o.dist / VF_EINHEITEN_JE_M, 0, 400), hochlauf = D.rotor === 1 ? Math.min(1, r / 0.3) : 1;
-    L.f.frequency.setTargetAtTime(z(16000 * Math.pow(18 / Math.max(18, d), 0.9), 900, 16000), t, 0.08);
+    L.f.frequency.setTargetAtTime(klangHz(audioCtx, z(16000 * Math.pow(18 / Math.max(18, d), 0.9), 900, 16000)), t, 0.08);
     L.g.gain.setTargetAtTime(an ? z(o.vol, 0, 1.3) * hochlauf * (0.62 + 0.38 * m) * Math.pow(9 / Math.max(9, d), 0.85) : 0, t, an ? 0.05 : 0.12);
     L.wf.frequency.setTargetAtTime(330 + 1100 * tempo, t, 0.1); L.wind.gain.setTargetAtTime(0.2 * tempo * tempo + (D.rotor ? 0.05 * last : 0), t, 0.1);
     if (L.p) L.p.pan.setTargetAtTime(z(o.pan, -1, 1), t, 0.03);

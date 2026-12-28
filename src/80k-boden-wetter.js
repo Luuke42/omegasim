@@ -18,6 +18,7 @@
   // ---- Laden: 'boden' mit den Fahrgeräuschen (80j), 'wetter' beim ersten Regen, 'natur' draußen in der virtuellen Fahrt -----------------
   function bodenHolen(g) {
     const c = audioCtx; if (!c || BK.geholt[g] === c) return;
+    if (typeof tonKannOgg === 'function' && !tonKannOgg()) return;
     BK.geholt[g] = c;
     skLaden(g).then((ok) => { if (!ok) setTimeout(() => { if (BK.geholt[g] === c) BK.geholt[g] = null; }, 30000); });
   }

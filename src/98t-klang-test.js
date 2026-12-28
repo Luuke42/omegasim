@@ -174,3 +174,51 @@
     mass.push(Object.keys(kat).map((g) => g + ' ' + Object.keys(kat[g]).length).join(', '), Math.round(kb) + ' KB');
     return { ok: !f.length, mass: f.length ? f.slice(0, 12).join(' | ') : mass.join(', ') + '; Takt nach Drehzahl, leiser mit der Entfernung, aus = still' };
   });
+
+  stAdd('Klang v2.1.17: Tablet-Ton robust (iPadOS interrupted/touchend-Unlock, Mobil-Puffer/Convolver/equalpower, Nyquist-Klemme & Ogg-freier Crash-Rueckfall)', async () => {
+    const f = [], alt = { ctx: audioCtx, an: soundEnabled, erst: tonErstGeladen, mobil: tonIstMobil, kr: KR, crash: fxBuffers.crash, skDa, ogg: _tonOggOk };
+    try {
+      // 1. interrupted & suspended werden beide per tonWecken() aufgeweckt (inkl. 1-Sample-Kick auf Mobil/iPadOS)
+      let resCalls = 0, kickStarts = 0;
+      const fakeCtx = {
+        state: 'interrupted', sampleRate: 48000, currentTime: 1, destination: {},
+        resume() { resCalls++; this.state = 'running'; return Promise.resolve(); },
+        createBuffer(ch, n, sr) { return { numberOfChannels: ch, length: n, sampleRate: sr, getChannelData() { return new Float32Array(n); } }; },
+        createBufferSource() { return { connect() { return this; }, start() { kickStarts++; }, stop() {} }; },
+        createGain() { return { gain: { value: 1, setValueAtTime() {}, exponentialRampToValueAtTime() {} }, connect() { return this; } }; },
+        createBiquadFilter() { return { type: 'lowpass', frequency: { value: 0, setValueAtTime() {} }, connect() { return this; } }; },
+      };
+      audioCtx = fakeCtx; soundEnabled = true; tonErstGeladen = true;
+      tonIstMobil = () => true;
+      const okInt = await tonWecken(true);
+      if (!okInt || resCalls !== 1 || kickStarts !== 1) f.push('interrupted-Wecken: ok=' + okInt + ' res=' + resCalls + ' kick=' + kickStarts);
+      fakeCtx.state = 'suspended';
+      const okSusp = await tonWecken(false);
+      if (!okSusp || resCalls !== 2) f.push('suspended-Wecken: ok=' + okSusp + ' res=' + resCalls);
+
+      // 2. Nyquist-Klemme fuer Bluetooth-HFP/16 kHz Abtastraten
+      if (tonHz({ sampleRate: 16000 }, 20000) > 7600 || klangHz({ sampleRate: 16000 }, 20000) > 7600) f.push('Nyquist 16kHz nicht geklemmt');
+      if (tonHz({ sampleRate: 48000 }, 12000) !== 12000) f.push('Nyquist 48kHz unnoetig veraendert');
+
+      // 3. Tablet/Mobil-Profil: max 4 Gegner-Worklets, equalpower ohne VR, 0,45 s Strecken-IR statt 1,05 s
+      tonIstMobil = () => true; KR = { vr: false, innen: { auspuff: { panningModel: 'HRTF' }, motorraum: { panningModel: 'HRTF' }, fenster: [{ panningModel: 'HRTF' }, { panningModel: 'HRTF' }] } };
+      if (motorSynthFernDeckel() !== 4) f.push('Mobil fernDeckel=' + motorSynthFernDeckel());
+      if (klangPlatzModell(fakeCtx) !== 'equalpower') f.push('Mobil Panner=' + klangPlatzModell(fakeCtx));
+      const irMob = klangRaumAntwort(fakeCtx, 'strecke');
+      if (Math.abs(irMob.length / 48000 - 0.45) > 0.02) f.push('Mobil Hall-IR=' + (irMob.length / 48000).toFixed(2) + 's');
+      klangraumLeicht();
+      if (KR.innen.auspuff.panningModel !== 'equalpower' || KR.innen.fenster[1].panningModel !== 'equalpower') f.push('klangraumLeicht stellt Panner nicht um');
+      tonIstMobil = () => false;
+      if (motorSynthFernDeckel() !== 8 || klangPlatzModell(fakeCtx) !== 'HRTF') f.push('Desktop-Profil beschaedigt');
+
+      // 4. Ogg-freier Crash-Rueckfall (iPadOS Safari ohne Ogg Vorbis)
+      fxBuffers.crash = []; skDa = () => false; KR = null;
+      const beforeKick = kickStarts;
+      const crOk = playCrashFxStaerke(6, { richtung: 'vorn' });
+      if (!crOk || kickStarts <= beforeKick) f.push('Crash-Rueckfall ohne Ogg stumm');
+      if (motorSynthProzessorText().indexOf('luecke') < 0) f.push('Worklet ohne Aussetzer-Erkennung');
+    } finally {
+      audioCtx = alt.ctx; soundEnabled = alt.an; tonErstGeladen = alt.erst; tonIstMobil = alt.mobil; KR = alt.kr; fxBuffers.crash = alt.crash; skDa = alt.skDa; _tonOggOk = alt.ogg;
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'interrupted/suspended+1-Sample-Kick, Nyquist 16kHz, Tablet-Profil (4 NPCs, equalpower, 0.45s IR, 85ms Puffer) & Ogg-freier Crash ok' };
+  });

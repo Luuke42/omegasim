@@ -18,19 +18,23 @@
   // ---- Laden -------------------------------------------------------------------------------------------------------
   // Der Text fuer den Tonfaden: der Kern und die Huelle, die ihn an die Knoten haengt. `rpm` und `last` kommen als
   // AudioParam (rampbar, ohne Muell), Ereignisse als Nachricht.
+  function motorSynthFernDeckel() { return (typeof tonIstMobil === 'function' && tonIstMobil()) ? 4 : 8; }
   function motorSynthProzessorText() {
     return motorSynthKern.toString() + '\n' + motorSynthSpieler.toString() + '\n' + `registerProcessor('omegasim-motor', class extends AudioWorkletProcessor {
       static get parameterDescriptors() { return [['rpm', 1000, 30000], ['last', 0, 1]].map(([name, defaultValue, maxValue]) => ({ name, defaultValue, minValue: 0, maxValue, automationRate: 'k-rate' })); }
       constructor(o) {
-        super(); const p = o.processorOptions, K = this.K = p.tafel ? motorSynthSpieler(sampleRate) : motorSynthKern(sampleRate); this.ms = this.n = 0; this.an = this.wach = true;
+        super(); const p = o.processorOptions, K = this.K = p.tafel ? motorSynthSpieler(sampleRate) : motorSynthKern(sampleRate); this.ms = this.n = this.vor = 0; this.an = this.wach = true;
         K.samen(p.samen); K.setze(p.P, p.tafel); K.start(p.rpm, 0, 1);   // ein Takt Vorlauf: mehr hielte den Tonfaden auf
-        this.port.onmessage = (e) => { const d = e.data; if (d.ende) this.an = false; else if (d.wach !== undefined) this.wach = d.wach; else { if (d.innen !== undefined) this.innen = d.innen; K.ereignis(d); } };
+        this.port.onmessage = (e) => { const d = e.data; if (d.ende) this.an = false; else if (d.wach !== undefined) { this.wach = d.wach; this.vor = 0; } else { if (d.innen !== undefined) this.innen = d.innen; K.ereignis(d); } };
       }
       process(ein, aus, p) {
         if (!this.an) return false;
-        const a = aus[0]; if (!this.wach || !a || a.length < 2) return true;
-        const t = Date.now(), K = this.K, n = a[0].length, b = this.innen && aus[1] && aus[1].length > 1 ? aus[1] : null; K.rpmZ = p.rpm[0]; K.lastZ = p.last[0]; if (b) K.fuellen(a[0], a[1], n, b[0], b[1]); else K.fuellen(a[0], a[1], n);
-        this.ms += Date.now() - t; this.n += n;
+        const a = aus[0]; if (!this.wach || !a || a.length < 2) { this.vor = 0; return true; }
+        const jetzt = typeof performance !== 'undefined' && performance.now ? () => performance.now() : () => Date.now();
+        const t = jetzt(), K = this.K, n = a[0].length, b = this.innen && aus[1] && aus[1].length > 1 ? aus[1] : null; K.rpmZ = p.rpm[0]; K.lastZ = p.last[0]; if (b) K.fuellen(a[0], a[1], n, b[0], b[1]); else K.fuellen(a[0], a[1], n);
+        const dtW = this.vor ? t - this.vor : 0, sollMs = n / sampleRate * 1000; this.vor = t;
+        const luecke = dtW > Math.max(28, sollMs * 4) && dtW < 250 ? Math.min(8, dtW - sollMs) * 0.35 : 0;
+        this.ms += Math.max(0, jetzt() - t) + luecke; this.n += n;
         if (this.n > 2 * sampleRate) { this.port.postMessage(this.ms / 1000 / (this.n / sampleRate)); this.ms = this.n = 0; }
         return true;
       }
@@ -42,8 +46,15 @@
     if (MS.modulCtx !== audioCtx) {
       const text = motorSynthProzessorText(), frist = (p) => Promise.race([p, new Promise((_, nein) => setTimeout(() => nein(new Error('Zeit')), 5000))]);
       let da = false;
-      for (const adresse of [() => URL.createObjectURL(new Blob([text], { type: 'text/javascript' })), () => 'data:text/javascript;charset=utf-8,' + encodeURIComponent(text)]) {
-        if (!da) try { await frist(audioCtx.audioWorklet.addModule(adresse())); da = true; } catch (e) { /* naechster Weg */ }
+      for (const mk of [
+        () => ({ u: URL.createObjectURL(new Blob([text], { type: 'text/javascript' })), blob: true }),
+        () => ({ u: 'data:text/javascript;charset=utf-8,' + encodeURIComponent(text), blob: false }),
+      ]) {
+        if (!da) {
+          const { u, blob } = mk();
+          try { await frist(audioCtx.audioWorklet.addModule(u)); da = true; } catch (e) { /* naechster Weg */ }
+          finally { if (blob) try { URL.revokeObjectURL(u); } catch (e) { /* egal */ } }
+        }
       }
       if (!da) return false;
       MS.modulCtx = audioCtx;
@@ -51,6 +62,7 @@
     if (motorKlangAlt) return false;
     if (!MS.an) {
       Object.keys(MOTOR_SYNTH).forEach(motorSynthBand);
+      MS.fernMax = Math.min(MS.fernMax, motorSynthFernDeckel());
       MS.an = true;
     }
     return true;
@@ -96,13 +108,16 @@
   }
   function motorSynthArbeiter() {
     if (MS.arbeiter !== null) return MS.arbeiter;
+    let url = null;
     try {
-      const w = new Worker(URL.createObjectURL(new Blob([[motorSynthKern, motorSynthFFT, motorSynthAntwort, motorSynthTafel].map(String).join('\n')
-        + '\nonmessage = (e) => { const { k, P, sr, roh, rate, tafel, gemerkt } = e.data; let erg = null; try { erg = tafel ? motorSynthTafel(P, motorSynthKern) : motorSynthAntwort(P, sr, roh, rate, motorSynthKern, motorSynthFFT, gemerkt); } catch (f) { /* der Hauptfaden rechnet */ } postMessage({ k, tafel, erg }); };'], { type: 'text/javascript' })));
+      url = URL.createObjectURL(new Blob([[motorSynthKern, motorSynthFFT, motorSynthAntwort, motorSynthTafel].map(String).join('\n')
+        + '\nonmessage = (e) => { const { k, P, sr, roh, rate, tafel, gemerkt } = e.data; let erg = null; try { erg = tafel ? motorSynthTafel(P, motorSynthKern) : motorSynthAntwort(P, sr, roh, rate, motorSynthKern, motorSynthFFT, gemerkt); } catch (f) { /* der Hauptfaden rechnet */ } postMessage({ k, tafel, erg }); };'], { type: 'text/javascript' }));
+      const w = new Worker(url);
       w.onmessage = (e) => { const auf = (e.data.tafel ? MS.tafelOffen : MS.offen)[e.data.k]; if (auf) auf.da(e.data.erg); };
       w.onerror = () => { MS.arbeiter = false; for (const m of [MS.offen, MS.tafelOffen]) for (const k of Object.keys(m)) m[k].da(null); };
       MS.arbeiter = w;
     } catch (e) { MS.arbeiter = false; }
+    finally { if (url) try { URL.revokeObjectURL(url); } catch (e) { /* egal */ } }
     return MS.arbeiter;
   }
   // Einen Motor spielbereit machen (rund 20 ms im Web Worker, ohne Pegelkarte beim ersten Mal 300; auf dem Handy das Fuenffache). Mehrfach rufen schadet nicht.
@@ -112,15 +127,19 @@
     if (MS.antwort[k]) return Promise.resolve(true);
     if (MS.offen[k]) return MS.offen[k].p;
     const auf = {}, w = motorSynthArbeiter(), sr = audioCtx.sampleRate, roh = motorAuspuffRoh(P.irName), gemerkt = motorAusgleichLesen(k);
+    let frist = 0;
     auf.p = new Promise((fertig) => {
       auf.da = (erg) => {
         if (MS.offen[k] !== auf) return;
-        delete MS.offen[k];
+        clearTimeout(frist); delete MS.offen[k];
         try { motorSynthAblegen(k, erg || motorSynthAntwort(P, sr, roh, AUSPUFF_IR_RATE, motorSynthKern, motorSynthFFT, gemerkt)); fertig(true); } catch (e) { motorSynthAusfall('Antwort: ' + e.message); fertig(false); }
       };
     });
     MS.offen[k] = auf;
-    if (w) w.postMessage({ k, P, sr, roh, rate: AUSPUFF_IR_RATE, gemerkt }); else setTimeout(() => auf.da(null), 0);
+    if (w) {
+      frist = setTimeout(() => { if (MS.offen[k] === auf) { MS.arbeiter = false; auf.da(null); } }, 4000);
+      w.postMessage({ k, P, sr, roh, rate: AUSPUFF_IR_RATE, gemerkt });
+    } else setTimeout(() => auf.da(null), 0);
     return auf.p;
   }
   // Die Tafel eines Motors (Gegner, langsame Geraete): gibt sie zurueck oder null und laesst sie dann rechnen.
@@ -129,8 +148,12 @@
     if (!A) return null;
     if (!A.tafel && !MS.tafelOffen[k]) {
       const P = motorSynthSatz(k), w = motorSynthArbeiter(), auf = MS.tafelOffen[k] = {};
-      auf.p = new Promise((fertig) => { auf.da = (T) => { if (MS.tafelOffen[k] !== auf) return; delete MS.tafelOffen[k]; try { A.tafel = T || motorSynthTafel(P, motorSynthKern); } catch (e) { motorSynthAusfall('Tafel: ' + e.message); } fertig(!!A.tafel); }; });
-      if (w) w.postMessage({ k, P, tafel: true }); else setTimeout(() => auf.da(null), 0);
+      let frist = 0;
+      auf.p = new Promise((fertig) => { auf.da = (T) => { if (MS.tafelOffen[k] !== auf) return; clearTimeout(frist); delete MS.tafelOffen[k]; try { A.tafel = T || motorSynthTafel(P, motorSynthKern); } catch (e) { motorSynthAusfall('Tafel: ' + e.message); } fertig(!!A.tafel); }; });
+      if (w) {
+        frist = setTimeout(() => { if (MS.tafelOffen[k] === auf) { MS.arbeiter = false; auf.da(null); } }, 4000);
+        w.postMessage({ k, P, tafel: true });
+      } else setTimeout(() => auf.da(null), 0);
     }
     return A.tafel || null;
   }
@@ -245,7 +268,7 @@
     if (!P || !A || (leicht && !tafel)) return null;
     const node = new AudioWorkletNode(audioCtx, 'omegasim-motor', { numberOfInputs: 0, numberOfOutputs: tafel ? 1 : 2, outputChannelCount: tafel ? [2] : [2, 2], processorOptions: { P: tafel ? { max: P.max, knall: P.knall, wandern: P.wandern, zyl: P.zyl } : P, tafel, samen: Math.floor(Math.random() * 2e9), rpm: rpm || P.min } });
     const conv = audioCtx.createConvolver(), aus = audioCtx.createGain();
-    conv.normalize = false; conv.buffer = fern ? A.klein : A.voll;
+    conv.normalize = false; conv.buffer = (fern || (typeof tonIstMobil === 'function' && tonIstMobil())) ? A.klein : A.voll;
     const K = { node, conv, aus, ziel, P, leicht: !!tafel, fern: null, knoten: [node, conv, aus], rpm: node.parameters.get('rpm'), last: node.parameters.get('last'), r: [P.min, 0, P.min, 0], l: [0, 0, 0, 0], ab: performance.now(), takt: 0.045, lastVor: 0, rpmVor: 0, schleif: 0, gang: undefined, begrAb: 0, begr: false, tc: 0, knallLaut: 1, stillAb: 0, wach: true, cpu: 0 };
     // v2.1.6: zweiter Ausgang = Ansaugung und Mechanik einzeln, fuer den Platz im Auto (80i). Erst dort wird er angeschlossen.
     if (!tafel) { K.stamm = audioCtx.createGain(); K.stamm.gain.value = 0; node.connect(K.stamm, 1); K.knoten.push(K.stamm); }
@@ -366,7 +389,7 @@
       let letzte = null; for (const s of MS.stimmen) if (s.kern && s.kern.fern) letzte = s;
       if (letzte) stopSampleEngineIn(letzte);
       MS.ruhig = 0;
-    } else if (MS.fernMax < 8 && summe < 0.12 && ++MS.ruhig > 20) { MS.fernMax++; MS.ruhig = 0; }   // es war nur ein Engpass
+    } else if (MS.fernMax < motorSynthFernDeckel() && summe < 0.12 && ++MS.ruhig > 20) { MS.fernMax++; MS.ruhig = 0; }   // es war nur ein Engpass
     MS.langsam = eigen > 0.35 ? MS.langsam + 1 : 0;
     if (MS.langsam < 3) return;
     // Zu langsam zum Rechnen: erst die Tafel desselben Motors, und nur wenn selbst die zu teuer ist, die Schleifen.
@@ -374,6 +397,7 @@
   }
   function motorSynthLeicht(anteil) {
     MS.leicht = true; MS.langsam = 0;
+    if (typeof klangraumLeicht === 'function') klangraumLeicht();
     log('Motorklang: Tafelbetrieb, das Gerät ist zum Rechnen zu langsam (' + Math.round(anteil * 100) + ' %).', 'info');
     for (const s of [...MS.stimmen]) if (s.kern && !s.kern.leicht) {
       const k = s.car;
@@ -399,7 +423,7 @@
     stopSampleEngine();
     if (typeof garage !== 'undefined') for (const c of garage) if (c.ghost && c.ghost.stimme) ghostStimmeStoppen(c);
     if (typeof vfNpcStimmenAus === 'function') vfNpcStimmenAus();
-    MS.an = false; MS.langsam = 0; MS.fernMax = 8; MS.lauf++;   // ein noch laufendes Laden hoert damit auf
+    MS.an = false; MS.langsam = 0; MS.fernMax = motorSynthFernDeckel(); MS.lauf++;   // ein noch laufendes Laden hoert damit auf
     sampleEngine.ready = sampleEngine.loading = false;
     if (!audioCtx || !soundEnabled) return Promise.resolve(false);
     return loadEngineSamples().then(() => { const k = war && typeof VF !== 'undefined' && VF.aktiv ? vfMotorZiel() : war; return k && sampleEngine.car !== k ? motorKlangStarten(k) : true; });

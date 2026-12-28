@@ -94,7 +94,7 @@
   async function mbStart(art) {
     if (mbProbe) { mbProbe.art = art; mbProbe.t = 0; return; }
     if (!soundEnabled) { mbSagen(t('Ton ist aus, erst oben einschalten.')); return; }
-    initEngineSound(); if (audioCtx.state === 'suspended') audioCtx.resume();
+    initEngineSound(); if (audioCtx.state !== 'running') tonWecken(true);
     const P = mbProbe = { art, t: 0, rpm: +mbEl('leerlauf').value, last: 0, gas: false, gang: 0, lauf: 0, K: null, iv: 0, aus: audioCtx.createGain() };
     P.aus.gain.value = engineVolume; P.aus.connect(motorAusgang()); mbSagen(t('rechnet …'));
     if (!MS.an && !(await motorSynthLaden())) { mbStopp(); mbSagen(t('Dieses Gerät kann Motoren nicht live rechnen.')); return; }

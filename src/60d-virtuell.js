@@ -3951,7 +3951,7 @@
     return rEff ? vfMal(mp, vfRz(-rEff)) : mp;
   }
   const VF_EINS = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
-  const VF_OBEN = [0, 1, 0], VF_WEISS = [1, 1, 1], VF_GLAS_TINT = [0.14, 0.18, 0.23];   // v1.8.197: dunkel-schieferblaues Polycarbonat wie Fotos 18056/22588
+  const VF_OBEN = [0, 1, 0], VF_WEISS = [1, 1, 1], VF_GLAS_TINT = [0.14, 0.18, 0.23], VF_GLAS_SCHWARZ_TINT = [0.024, 0.028, 0.036];   // v1.8.197 / v2.1.11: dunkel-schieferblaues Polycarbonat & tiefschwarzes Glas fuer Autos ohne Aussen-Innenraum
   // v1.8.13 BESTELLT (Luuke42/omegasim #22, gnen54): "die Scheiben der Fahrzeuge sind zu dunkel. So kann man nicht gescheit
   // fahren. Ein guter Wert sind 18% Toenung." Deckkraft der getoenten Scheiben von aussen gesehen (Alpha der Glasteile);
   // bisher fest 86 %. Vorgabe bleibt 86 %, Optionen > Darstellung > Scheibentoenung.
@@ -5455,12 +5455,7 @@
   function vfHubInvertPitch() { try { return localStorage.getItem(VF_HUB_INVERT_PITCH_STORE) === 'an'; } catch (e) { return false; } }
   function vfHubGyro() { try { return localStorage.getItem(VF_HUB_GYRO_STORE) !== 'aus'; } catch (e) { return true; } }
   function vfHubSetzen(key, an) { try { localStorage.setItem(key, an ? 'an' : 'aus'); } catch (e) { /* egal */ } }
-  function vfFlugSpeedFaktor() {
-    try {
-      const v = parseFloat(localStorage.getItem(VF_FLUG_SPEED_STORE));
-      return VF_FLUG_SPEED_STUFEN.indexOf(v) >= 0 ? v : 1;
-    } catch (e) { return 1; }
-  }
+  function vfFlugSpeedFaktor() { return 1; }
   function vfFlugSpeedText(f) {
     const v = (f !== undefined ? f : vfFlugSpeedFaktor());
     const s = String(v).replace('.', (typeof lang !== 'undefined' && lang === 'en') ? '.' : ',');
@@ -9059,7 +9054,7 @@
       : /MIRROR|EXALT|EXHAUST|CALIPER|CHROME/i.test(n) ? 2 : t.rolle === 'anbau' ? 3 : 0;
     t._felge = /RIM|FELGE|WHEEL/i.test(n) ? 0.52 : 0.04;
     t._glasArt = /EMISSIVE.*REAR|TAILLIGHT|REAR.?LENS|RL_?GLAS|RUECKLICHTGLAS|RÜCKLICHTGLAS|WIRLGT|^r_glass/i.test(n) ? 1
-      : (t.rolle !== 'glas' || /EMISSIVE.*FRONT|HEADLIGHT|FOGLIGHT|FRONT.?LENS|LIGHTS?GLASS|WIHEADL|WIFLGT|WILIGHTS|WIHL|FRONTBUMPER.*WINDOW/i.test(n)) ? 2
+      : ((t.rolle !== 'glas' && t.rolle !== 'scheibe') || /EMISSIVE.*FRONT|HEADLIGHT|FOGLIGHT|FRONT.?LENS|LIGHTS?GLASS|WIHEADL|WIFLGT|WILIGHTS|WIHL|FRONTBUMPER.*WINDOW/i.test(n)) ? 2
       : 0;
     t._figur = /^(INT_)?Fahrer/.test(n);   // Fahrerfigur der Autos von Gnen54 (ohne Lenkrad)
     t._meta = true;
@@ -9898,7 +9893,6 @@
   function vfHubTaste(e, an) {
     if (!VF.aktiv || !VF.hubschrauber || e.ctrlKey || e.altKey || e.metaKey) return;
     const k = (e.key || '').toLowerCase();
-    if (k === 'b' && an && !e.repeat) { vfFlugSpeedWechseln(); e.preventDefault(); return; }
     const t = VF_HUB_TASTEN[k];
     if (!t) return;
     if (!VF.hubTasten) VF.hubTasten = {};
@@ -14987,10 +14981,13 @@
     // verschieben, also bis in die Fahrerfigur: dann die Figur weglassen (nicht im Spiegel, nicht bei Gegnern).
     const kopfWeg = !spiegel && !vfGeistA && !VF.umwPass && M === VF.modell && vfKameraId() === 'haube';
     const innen = vrCockpit || (auge && Math.hypot(auge[0] - x, auge[2] - y) < d.laenge * s * 0.45 && auge[1] < (d.hoehe || 1.4) * s);
-    // auto.json "glas": { tint: [r, g, b], alpha, glanz }: eigene Toenung, Deckkraft und Spiegelung; alpha gilt, solange die
-    // Option Scheibentoenung auf der Vorgabe steht.
+    // auto.json "glas": { tint: [r, g, b], alpha, glanz, schwarz }: eigene Toenung, Deckkraft und Spiegelung;
+    // schwarz = true rendert Kabinenscheiben von aussen als tiefschwarzes, glaenzendes Glas (Autos ohne Aussen-Innenraum);
+    // Scheinwerfer/Ruecklichter und die Cockpit-Innenansicht bleiben davon ausgenommen.
     const glasEig = (M.meta && M.meta.glas) || null, glasWahl = vfScheibenToenung();
-    const glasToenung = (glasEig && glasEig.alpha && glasWahl === VF_SCHEIBE_VORGABE) ? glasEig.alpha : glasWahl, glasOpak = !innen && glasToenung >= 1;
+    const glasToenung = (glasEig && glasEig.alpha && glasWahl === VF_SCHEIBE_VORGABE) ? glasEig.alpha : glasWahl;
+    const glasSchwarz = !innen && !!(glasEig && glasEig.schwarz);
+    const glasOpak = !innen && !glasSchwarz && glasToenung >= 1;
     const autoDreck = vfUltraDreckFuer(x, y);
     const nutzAuf = (!M.wrackW && !M.stellW && !M.animW && !(vrCockpit && ckAusbl && ckAusbl.length) && Q.aufbauGruppen) ? Q.aufbauGruppen : null;
     const aufListe = nutzAuf ? nutzAuf.teile : Q.aufbauTeile, aufIbo = nutzAuf ? nutzAuf.ibo : Q.ibo;
@@ -15008,7 +15005,7 @@
     const blattFade = [];
     for (const t of aufListe) {
       if (!t._meta) vfTeilMeta(t, M.meta);
-      if ((fern || glasOpak) && vfIstInnen(t)) continue;
+      if ((fern || glasOpak || glasSchwarz) && vfIstInnen(t)) continue;
       if (spiegel && vfSpbWinzig(t, aufListe)) continue;
       if (vrCockpit && (t._fahrer || (ckAusbl && ckAusbl.indexOf(t.name) >= 0))) continue;
       if (kopfWeg && t._figur) continue;
@@ -15110,6 +15107,12 @@
         const swE = lk > 0 ? (M._hatSwMesh ? 0.36 : 2.25) * lk * (arL ? arL.emis : 1) : 0;
         const swA = lk > 0 ? (M._hatSwMesh ? 0.24 : 0.56) : 0.18;
         setze(gW, lk > 0 ? swTint : VF_WEISS, swE, swA, 0, 1, 0, 0.72); teil(t, gIbo);
+      } else if (glasSchwarz) {
+        gl.disable(gl.BLEND);
+        if (!vfGeistA) gl.depthMask(true);
+        setze(gW, VF_GLAS_SCHWARZ_TINT, 0, 1, 0, 1, 0.72, 1); teil(t, gIbo);
+        gl.depthMask(false);
+        gl.enable(gl.BLEND);
       } else if (glasOpak) {
         gl.disable(gl.BLEND);
         if (!vfGeistA) gl.depthMask(true);
@@ -15295,7 +15298,7 @@
               rpm: q('.vf-rpm'), reifen: Array.from(schicht.querySelectorAll('.vf-reifen > i')), tank: q('.vf-tank'), tankBar: q('.vf-tank-bar > i'),
               dreh: q('.vf-dreh-stab'), kamFrei: q('.vf-kamfrei'),
               lc: { box: q('.vf-acc-elek'), tc: q('.vf-lc-tc'), abs: q('.vf-lc-abs') },
-              hub: { box: q('.vf-hub'), z: q('.vf-hub-z'), v: q('.vf-hub-v'), spBtn: q('.vf-hub-speed'), sp: q('.vf-hub-sp'), gyBtn: q('.vf-hub-gyro'), gy: q('.vf-hub-gy') },
+              hub: { box: q('.vf-hub'), z: q('.vf-hub-z'), v: q('.vf-hub-v') },
               ck: {
                 box: q('.vf-ck-rest'),
                 autoBox: q('.vf-ck-auto'),
@@ -15308,10 +15311,6 @@
                 luftBox: q('.vf-ck-luft'),
                 luftZ: q('.vf-ck-luft-z'),
                 luftV: q('.vf-ck-luft-v'),
-                luftSpBtn: q('.vf-ck-luft-speed'),
-                luftSp: q('.vf-ck-luft-sp'),
-                luftGyBtn: q('.vf-ck-luft-gyro'),
-                luftGy: q('.vf-ck-luft-gy'),
               },
               alt: {} };
     if (VF.ui.lc.tc) VF.ui.lc.tc.addEventListener('click', (e) => { e.stopPropagation(); vfLcStufeSetzen('tc', (vfLcStufen().tc + 1) % 11); vfHud(); });
@@ -15382,25 +15381,11 @@
     if (u.abseits.hidden === VF.abseits) u.abseits.hidden = !VF.abseits;
     const frei = vfKameraGedreht();
     if (u.kamFrei.hidden === frei) u.kamFrei.hidden = !frei;
-    // v1.6.27 (Issue #15): Helikopter - statt Tacho-Block die Anzeige von Hoehe, Tempo, Speed-Knopf und Gyro-Status.
+    // v1.6.27 (Issue #15) / v2.1.11: Helikopter - statt Tacho-Block die klare Anzeige von Hoehe und Tempo (ohne Speed-/Gyro-Knoepfe).
     if (u.hub && u.hub.box) {
       const an = !!VF.hubschrauber;
       if (A.hub !== an) { A.hub = an; u.hub.box.hidden = !an; u.acc.hidden = an; }
       if (an) {
-        const sf = vfFlugSpeedFaktor(), spTxt = vfFlugSpeedText(sf);
-        const gyroAn = vfIstSigmaDrohne() ? true : vfHubGyro(), gyTxt = gyroAn ? t('An') : t('Aus');
-        if (u.hub.sp) txt(u.hub.sp, 'hsp', spTxt);
-        if (u.hub.spBtn) u.hub.spBtn.classList.toggle('vf-an', sf > 1);
-        if (u.hub.gy) txt(u.hub.gy, 'hgy', gyTxt);
-        if (u.hub.gyBtn) { u.hub.gyBtn.classList.toggle('vf-an', gyroAn); u.hub.gyBtn.classList.toggle('vf-aus', !gyroAn); }
-        const spBar = VF.schicht ? VF.schicht.querySelector('[data-vf="speed"]') : null;
-        if (spBar) { spBar.classList.toggle('vf-an', sf > 1); spBar.title = t('Fluggeschwindigkeit') + ': ' + spTxt; }
-        if (u.ck) {
-          if (u.ck.luftSp) txt(u.ck.luftSp, 'cksp', spTxt);
-          if (u.ck.luftSpBtn) u.ck.luftSpBtn.classList.toggle('vf-an', sf > 1);
-          if (u.ck.luftGy) txt(u.ck.luftGy, 'ckgy', gyTxt);
-          if (u.ck.luftGyBtn) { u.ck.luftGyBtn.classList.toggle('vf-an', gyroAn); u.ck.luftGyBtn.classList.toggle('vf-aus', !gyroAn); }
-        }
         const F = VF.flug || { vx: 0, vy: 0 };
         if (VF.zuschauer) {
       if (VF.grafik) { try { VF.tprog = vfProgrammTex(gl, true); } catch (e) { VF.tprog = null; } }
@@ -15836,7 +15821,7 @@
       + (extra || '') + '>' + vfIkon(id) + '</button>';
     const zu = vfLeisteZu();
     return '<div class="vf-knoepfe' + (zu ? ' vf-knoepfe-zu' : '') + '" role="toolbar" aria-label="' + a(t('Knöpfe der virtuellen Fahrt')) + '">'
-      + k('box', t('Box')) + k('flag', t('Gelbe Flagge')) + k('licht', t('Licht')) + k('wetter', t('Wetter')) + k('noten', t('Pacenotes'), ' aria-pressed="' + ((typeof vfRallyeNotenAn === 'function' ? vfRallyeNotenAn() : true) ? 'true' : 'false') + '"') + k('speed', t('Fluggeschwindigkeit')) + k('kam', t('Kamera')) + k('sitz', t('Sitzposition')) + k('paddiag', t('Pad-Diagnose'))
+      + k('box', t('Box')) + k('flag', t('Gelbe Flagge')) + k('licht', t('Licht')) + k('wetter', t('Wetter')) + k('noten', t('Pacenotes'), ' aria-pressed="' + ((typeof vfRallyeNotenAn === 'function' ? vfRallyeNotenAn() : true) ? 'true' : 'false') + '"') + k('kam', t('Kamera')) + k('sitz', t('Sitzposition')) + k('paddiag', t('Pad-Diagnose'))
       + k('reset', t('Zurücksetzen')) + k('autoreset', vfAutoResetTitel(), ' aria-pressed="' + (vfZuruecksetzenAn() ? 'true' : 'false') + '"')
       + k('touch', t('Steuerung'), ' hidden') + k('zu', t('Beenden'))
       + k('leiste', t(zu ? 'Knöpfe einblenden' : 'Knöpfe ausblenden'), ' aria-pressed="' + (zu ? 'true' : 'false') + '"')
@@ -16251,12 +16236,10 @@
       + '<div class="vf-acc-elek" hidden><button type="button" class="vf-lc-btn vf-lc-tc" title="TC (0–10)">TC 5</button>'
       + '<button type="button" class="vf-lc-btn vf-lc-abs" title="ABS (0–10)">ABS 5</button></div></div>'
       + '<div class="vf-kachel vf-acc-tank">' + lbl(t('Tank')) + '<b class="vf-tank"></b><i class="vf-tank-bar"><i></i></i></div></div>'
-      // v1.6.27 / v2.0.55: Helikopter-/Flugzeug-Anzeige (Hoehe, Tempo, Speed-Knopf & Gyro-Status) statt des Tacho-Blocks.
+      // v1.6.27 / v2.1.11: Helikopter-/Flugzeug-Anzeige (nur Hoehe & Tempo, wie vorher ohne Speed-/Gyro-Knoepfe).
       + '<div class="vf-acc vf-hub" hidden data-i18n-skip>'
       + '<div class="vf-kachel vf-hub-k"><div class="vf-hub-lbl">' + lbl(t('Höhe')) + '</div><b class="vf-hub-z"></b></div>'
-      + '<div class="vf-kachel vf-hub-k"><div class="vf-hub-lbl">' + lbl(t('Tempo')) + '</div><b class="vf-hub-v"></b></div>'
-      + '<button type="button" class="vf-kachel vf-hub-k vf-hub-btn vf-hub-speed" data-vf="speed" title="' + t('Fluggeschwindigkeit') + ' (B / R1)"><div class="vf-hub-lbl">Speed</div><b class="vf-hub-sp">1×</b></button>'
-      + '<button type="button" class="vf-kachel vf-hub-k vf-hub-btn vf-hub-gyro" data-vf="gyro" title="' + t('Gyro') + '"><div class="vf-hub-lbl">' + lbl(t('Gyro')) + '</div><b class="vf-hub-gy"></b></button></div>'
+      + '<div class="vf-kachel vf-hub-k"><div class="vf-hub-lbl">' + lbl(t('Tempo')) + '</div><b class="vf-hub-v"></b></div></div>'
       // v2.0.30: Kompakter Rest unten rechts in der Cockpit-Ansicht (nur was nicht ins 3D-Armaturenbrett passt).
       + '<div class="vf-ck-rest" data-i18n-skip>'
       + '<div class="vf-ck-auto">'
@@ -16266,9 +16249,7 @@
       + '<button type="button" class="vf-lc-btn vf-ck-abs" title="ABS (0–10)">ABS 5</button></div></div>'
       + '<div class="vf-ck-luft" hidden>'
       + '<div class="vf-kachel vf-ck-luft-k"><div class="vf-hub-lbl">' + lbl(t('Höhe')) + '</div><b class="vf-ck-luft-z"></b></div>'
-      + '<div class="vf-kachel vf-ck-luft-k"><div class="vf-hub-lbl">' + lbl(t('Tempo')) + '</div><b class="vf-ck-luft-v"></b></div>'
-      + '<button type="button" class="vf-kachel vf-ck-luft-k vf-hub-btn vf-ck-luft-speed" data-vf="speed" title="' + t('Fluggeschwindigkeit') + ' (B / R1)"><div class="vf-hub-lbl">Speed</div><b class="vf-ck-luft-sp">1×</b></button>'
-      + '<button type="button" class="vf-kachel vf-ck-luft-k vf-hub-btn vf-ck-luft-gyro" data-vf="gyro" title="' + t('Gyro') + '"><div class="vf-hub-lbl">' + lbl(t('Gyro')) + '</div><b class="vf-ck-luft-gy"></b></button></div></div>'
+      + '<div class="vf-kachel vf-ck-luft-k"><div class="vf-hub-lbl">' + lbl(t('Tempo')) + '</div><b class="vf-ck-luft-v"></b></div></div></div>'
       + vfKnopfLeisteHtml()
       + '<div class="vf-zuschauer-bar" ' + (VF.zuschauer ? '' : 'hidden ') + 'data-i18n-skip>'
       + '<button type="button" data-vf="z-prev" title="' + t('Vorheriges Auto') + '" aria-label="' + t('Vorheriges Auto') + '">&larr;</button>'
@@ -16750,8 +16731,6 @@
       else if (b.dataset.vf === 'reset') vfZuruecksetzen();
       else if (b.dataset.vf === 'autoreset') vfAutoResetUmschalten(b);
       else if (b.dataset.vf === 'kam') vfKameraWechseln();
-      else if (b.dataset.vf === 'speed') vfFlugSpeedWechseln();
-      else if (b.dataset.vf === 'gyro') vfHubGyroWechseln();
       else if (b.dataset.vf === 'sitz') vfSitzPanelUmschalten();
       else if (b.dataset.vf === 'noten') {
         if (typeof vfRallyeNotenUmschalten === 'function') {

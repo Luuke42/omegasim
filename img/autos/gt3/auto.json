@@ -337,5 +337,8 @@
   -0.185
  ],
  "cockpitFov": 66,
- "cockpitNeig": 4.2
+ "cockpitNeig": 4.2,
+ "glas": {
+  "schwarz": true
+ }
 }

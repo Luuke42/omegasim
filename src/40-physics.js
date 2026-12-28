@@ -1964,7 +1964,7 @@
     }
 
     gearRatio(gearIdx) {
-      return gearIdx < 0 ? this.config.reverseRatio : this.config.gears[gearIdx].ratio;
+      return gearIdx < 0 ? this.config.reverseRatio : this.config.gears[Math.min(gearIdx, this.config.gears.length - 1)].ratio;
     }
 
     rpmRawAt(v, gearIdx) { // gearIdx -1 == reverse
@@ -3120,8 +3120,10 @@
         return;
       }
 
+      const maxGears = (cfg.gran && cfg.granArt === 'librecorsa' && this.lcEcht && this.lcEcht.W && this.lcEcht.W.i)
+        ? this.lcEcht.W.i.length : cfg.gears.length;
       const next = st.currentGear + direction;
-      if (next < 0 || next >= cfg.gears.length) return;
+      if (next < 0 || next >= maxGears) return;
       st.isShifting = true;
       // DER LETZTE SCHALTVORGANG GEWINNT. Genau das konnte die alte Fassung nicht: ihr
       // Zeitgeber lief weiter und beendete die naechste Unterbrechung vorzeitig - beim

@@ -14220,7 +14220,6 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (fuelNow && !prevFuelSelect) {
         if (trackEditorPad('next')) { /* Editor */ }
         else if (konsoleMenue()) konsoleReiterSchritt(1);
-        else if (imVf && typeof VF !== 'undefined' && VF.hubschrauber && !VF.zuschauer && typeof vfFlugSpeedWechseln === 'function') vfFlugSpeedWechseln();
         else pitVorwahlSchalten('refuel');
       }
       prevFuelSelect = fuelNow;

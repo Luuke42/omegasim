@@ -356,14 +356,14 @@ def _make_cutter_obj(name, bm):
 # ---------------- Unified V7 Pininfarina 412P Analytical Coachwork & Canopy Math ----------------
 
 def _teardrop_rear_plex_pt(theta, scale=1.0):
-    """Exact V7d rounded-trapezoid rear Plexiglas V12 engine window seated 100% flat on rear deck!
-    Front edge z = -0.985 m (cleanly aft of B-pillar concave drop, half-w = 0.440 m) -> rear edge z = -1.805 m (half-w = 0.278 m)!"""
-    ct = math.cos(theta)  # +1 = front (-0.985), -1 = rear (-1.805)
+    """Exact V12 continuous-fastback rear Plexiglas V12 engine window (photo.jpg Dachwoelbung!).
+    Starts immediately aft of narrow B-pillar hoop at z = -0.825 m (half-w = 0.435 m) -> rear edge z = -1.805 m (half-w = 0.285 m)!"""
+    ct = math.cos(theta)  # +1 = front (-0.825), -1 = rear (-1.805)
     st = math.sin(theta)
-    z_mid = -1.395
-    z_raw = z_mid + 0.410 * math.copysign(abs(ct) ** 0.46, ct)
-    t_fwd = spec.clamp((z_raw - (-1.805)) / (0.820), 0.0, 1.0)
-    hw_env = 0.278 + 0.162 * (t_fwd ** 0.88)
+    z_mid = -1.315
+    z_raw = z_mid + 0.490 * math.copysign(abs(ct) ** 0.46, ct)
+    t_fwd = spec.clamp((z_raw - (-1.805)) / (0.980), 0.0, 1.0)
+    hw_env = 0.285 + 0.150 * (t_fwd ** 0.86)
     x_raw = hw_env * math.copysign(abs(st) ** 0.46, st)
     x = x_raw * scale
     z = z_mid + (z_raw - z_mid) * scale
@@ -371,25 +371,25 @@ def _teardrop_rear_plex_pt(theta, scale=1.0):
 
 
 def _canopy_belt_y(z):
-    """V10 sleek low beltline base height synced to studio side profile (#24/#21)."""
+    """V12 full muscular door beltline base height matching #7 & #24 studio side profiles!"""
     return spec.hermite([
-        (-1.820, 0.755),
-        (-1.200, 0.778),
-        (-0.860, 0.726),
-        (-0.480, 0.652),
-        ( 0.020, 0.638),
-        ( 0.480, 0.628),
-        ( 0.895, 0.635),
+        (-1.820, 0.758),
+        (-1.200, 0.782),
+        (-0.860, 0.738),
+        (-0.485, 0.688),
+        ( 0.020, 0.676),
+        ( 0.480, 0.664),
+        ( 0.920, 0.652),
     ], z)
 
 
 def _canopy_dome_y(ax, z):
-    """V7b sleek narrow semicircular aircraft-canopy bubble dome height y(abs_x, z) (H = 0.992 m!)."""
+    """V11b sleek wide aircraft-canopy bubble dome height y(abs_x, z) synced 1:1 to _canopy_raw_pt!"""
     yc = spec.y_center_deck(z)
     yb = _canopy_belt_y(z)
     cw = max(0.12, spec.cabin_half_w(z))
     u = spec.clamp(ax / cw, 0.0, 1.0)
-    dome = max(0.0, 1.0 - (u ** 1.88)) ** 0.60
+    dome = max(0.0, 1.0 - (u ** 2.22)) ** 0.52
     return yb + max(0.0, yc - yb) * dome
 
 
@@ -400,13 +400,14 @@ def _canopy_raw_pt(sz, sa):
     sa in [-1.0 (right beltline y = 0.674) .. 0.0 (roof apex y = 0.992) .. +1.0 (left beltline y = 0.674)]
     """
     zc_curve = [
-        (0.00, -0.375),  # B-pillar front edge behind side window
-        (0.16, -0.150),  # Roof apex (y = 0.992 m!)
-        (0.30,  0.020),
-        (0.42,  0.165),  # Windshield top header (z = +0.165 m, y = 0.970 m!)
-        (0.62,  0.425),  # Sleek low-raked spherical bubble windshield
-        (0.82,  0.680),
-        (1.00,  0.895),  # Exact semicircular windshield cowl apex (z = +0.895 m!)
+        (-0.22, -0.730),  # Smooth B-pillar continuation (eliminates roof/B-pillar step!)
+        ( 0.00, -0.485),  # B-pillar front edge 11 cm further BACK behind longer sleek side window!
+        ( 0.18, -0.200),  # Roof apex (y = 0.992 m!)
+        ( 0.30,  0.000),
+        ( 0.42,  0.170),  # Windshield top header (z = +0.170 m, y = 0.968 m!)
+        ( 0.62,  0.440),  # Sleek low-raked spherical bubble windshield
+        ( 0.82,  0.700),
+        ( 1.00,  0.920),  # Exact semicircular windshield cowl apex (only 15.5 cm from hood extractor!)
     ]
     zc = spec.hermite(zc_curve, sz)
     yc = spec.y_center_deck(zc)
@@ -414,36 +415,30 @@ def _canopy_raw_pt(sz, sa):
     ang = abs(sa)
     sx = 1.0 if sa >= 0.0 else -1.0
 
-    # Exact semicircular wrap-around windshield planform (z = +0.895 center -> z = +0.305 at A-pillar base!)
-    wrap_front = spec.smoothstep(0.42, 1.00, sz) * (0.590 * (1.0 - math.cos(ang * math.pi * 0.5)))
+    # Exact semicircular wrap-around windshield planform (ZERO rear_rake step at B-pillar sz<=0!)
+    wrap_front = spec.smoothstep(0.42, 1.00, sz) * (0.595 * (1.0 - math.cos(ang * math.pi * 0.5)))
     wrap_hdr = spec.smoothstep(0.28, 0.48, sz) * (1.0 - spec.smoothstep(0.48, 0.85, sz)) * (0.018 * (ang ** 1.3))
-    rear_rake = (1.0 - spec.smoothstep(0.0, 0.25, sz)) * (-0.048 * (ang ** 1.15))
-    z = zc - wrap_front - wrap_hdr - rear_rake
+    z = zc - wrap_front - wrap_hdr
 
-    # Narrow sleek greenhouse width matching dead-on front, rear & top-down photos!
-    cw_side = spec.hermite([
-        (-0.42, 0.532),
-        (-0.15, 0.548),
-        ( 0.18, 0.548),
-        ( 0.35, 0.540),
-    ], spec.clamp(z, -0.42, 0.35))
+    # Use exact spec.cabin_half_w(z) so roof & B-pillar match to 0.0 mm across z = -0.485!
+    cw_side = spec.cabin_half_w(spec.clamp(z, -0.75, 0.36))
     x_abs = cw_side * math.sin(ang * math.pi * 0.5)
 
-    yb = _canopy_belt_y(spec.clamp(z, -0.44, 0.895))
+    yb = _canopy_belt_y(spec.clamp(z, -0.75, 0.920))
     u = spec.clamp(x_abs / max(0.12, cw_side), 0.0, 1.0)
-    dome = max(0.0, 1.0 - (u ** 1.88)) ** 0.60
+    dome = max(0.0, 1.0 - (u ** 2.22)) ** 0.52
     y = yb + max(0.0, yc - yb) * dome
     return (sx * x_abs, y, z)
 
 
 def canopy_pt(sz, sa, offset=0.0):
-    """Evaluate exact bubble canopy surface point with orthogonal outward normal offset."""
+    """Evaluate exact bubble canopy surface point with orthogonal outward normal offset (valid for sz in [-0.22..1.0]!)."""
     p = Vector(_canopy_raw_pt(sz, sa))
     if abs(offset) < 1e-7:
         return (p.x, p.y, p.z)
     eps = 0.003
     pz1 = Vector(_canopy_raw_pt(min(1.0, sz + eps), sa))
-    pz0 = Vector(_canopy_raw_pt(max(0.0, sz - eps), sa))
+    pz0 = Vector(_canopy_raw_pt(max(-0.22, sz - eps), sa))
     pa1 = Vector(_canopy_raw_pt(sz, min(1.0, sa + eps)))
     pa0 = Vector(_canopy_raw_pt(sz, max(-1.0, sa - eps)))
     n = (pz1 - pz0).cross(pa1 - pa0)
@@ -456,10 +451,10 @@ def canopy_pt(sz, sa, offset=0.0):
 
 
 def canopy_normal(sz, sa):
-    """Outward unit normal on the canopy surface in OmegaSim coords."""
+    """Outward unit normal on the canopy surface in OmegaSim coords (valid for sz in [-0.22..1.0]!)."""
     eps = 0.003
     pz1 = Vector(_canopy_raw_pt(min(1.0, sz + eps), sa))
-    pz0 = Vector(_canopy_raw_pt(max(0.0, sz - eps), sa))
+    pz0 = Vector(_canopy_raw_pt(max(-0.22, sz - eps), sa))
     pa1 = Vector(_canopy_raw_pt(sz, min(1.0, sa + eps)))
     pa0 = Vector(_canopy_raw_pt(sz, max(-1.0, sa - eps)))
     n = (pz1 - pz0).cross(pa1 - pa0)
@@ -470,18 +465,17 @@ def canopy_normal(sz, sa):
 
 
 def _body_upper_y(x_abs, z_nom, hw_eff):
-    """Sculpted V8 Pininfarina upper deck, voluptuous fenders, smooth CONVEX fastback rear glass dome & Kamm spoiler!"""
+    """Sculpted V11b Pininfarina upper deck, voluptuous fenders, smooth CONVEX fastback rear glass dome & Kamm spoiler!"""
     u = spec.clamp(x_abs / max(0.08, hw_eff), 0.0, 1.0)
     y_base = spec.eval_body_deck_y(x_abs, z_nom)
 
-    # 1. Integral painted B-pillar roof dome flowing smoothly & CONVEXLY over the rear V12 Plexiglas canopy (z in [-1.84 .. -0.25])!
-    #    Eliminates any step/dent/depressed cavity at the rear window!
-    if -1.84 < z_nom < -0.25:
-        w_fb = spec.smoothstep(-1.84, -1.66, z_nom) * (1.0 - spec.smoothstep(-0.35, -0.25, z_nom))
-        cw = spec.cabin_half_w(spec.clamp(z_nom, -1.82, -0.35))
-        if x_abs < cw + 0.135:
-            y_can = _canopy_dome_y(min(x_abs, cw), spec.clamp(z_nom, -1.82, -0.35))
-            fillet = 1.0 - spec.smoothstep(cw - 0.035, cw + 0.135, x_abs)
+    # 1. Integral painted B-pillar roof dome flowing 100% SEAMLESSLY from roof (z=-0.485) down straight fastback slope!
+    if -1.84 < z_nom < -0.28:
+        w_fb = spec.smoothstep(-1.84, -1.66, z_nom) * (1.0 - spec.smoothstep(-0.43, -0.28, z_nom))
+        cw = spec.cabin_half_w(spec.clamp(z_nom, -1.82, -0.43))
+        if x_abs < cw + 0.125:
+            y_can = _canopy_dome_y(min(x_abs, cw), spec.clamp(z_nom, -1.82, -0.43))
+            fillet = 1.0 - spec.smoothstep(cw - 0.025, cw + 0.125, x_abs)
             y_blend = max(y_base, y_base * (1.0 - fillet) + y_can * fillet)
             y_base = y_base * (1.0 - w_fb) + y_blend * w_fb
 
@@ -593,7 +587,7 @@ def _build_master_shell_catmull_clark():
         [
             -2.052, -2.035, -2.005, -1.960, -1.900, -1.855, -1.780, -1.660,
             -1.540, -1.420, -1.320, -1.204, -1.080, -0.980, -0.900, -0.820,
-            -0.740, -0.580, -0.440, -0.375, -0.300, -0.150,  0.050,  0.310,
+            -0.740, -0.620, -0.540, -0.485, -0.420, -0.300, -0.150,  0.050,  0.310,
              0.500,  0.740,  0.880,  0.960,  1.080,  1.196,  1.320,  1.460,
              1.600,  1.740,  1.880,  1.980,  2.055,  2.105,  2.138,
         ]
@@ -751,7 +745,7 @@ def _louver_pocket_spec():
         # (name, z_rear, z_front, y_bot, y_top, n_slots, curve_front_arch, curve_rear_arch)
         ("front_sill",  0.665,  0.775, 0.168, 0.305, 5, False, False),
         ("mid_sill",   -0.775, -0.585, 0.162, 0.312, 5, False, True),
-        ("rear_fender",-1.965, -1.665, 0.305, 0.630, 9, True,  False),
+        ("rear_fender",-1.938, -1.665, 0.305, 0.595, 8, True,  False),
     ]
 
 
@@ -783,60 +777,59 @@ def _build_all_cutters(bvh_ref):
     """Build ordered list of 100% watertight manifold Boolean difference cutters."""
     cutters = []
 
-    # 1. Four Ultra-Smooth 64-Seg Tight Concentric Wheel-Arch Cutouts (V8: ZERO top arch cutout/notch above wheels!)
-    #    Every upper arch vertex is strictly capped below the curved fender roof across ALL x_stations so the
-    #    painted fender arch cleanly wraps over the top of both front & rear tires without ever cutting into the top!
+    # 1. Four 100% MATHEMATICALLY CIRCULAR Concentric Wheel-Arch Cutouts (V11: ZERO flattening & ZERO top arch notch!)
+    #    Inboard tub stations (xr <= 0.74) stay safely below sloping inner hood; ALL outer arch stations (xr >= 0.80)
+    #    carve an exact pure circle concentric to the front & rear tires!
     bm_wh = bmesh.new()
     uv_wh = bm_wh.loops.layers.uv.new("UVMap")
     for sx in (1.0, -1.0):
         for az, ya, ar, x_in, x_cap_end in (
-            (spec.Z_FRONT_AXLE, spec.FRONT_R, FRONT_ARCH_R, 0.52, 0.78),
-            (spec.Z_REAR_AXLE,  spec.REAR_R,  REAR_ARCH_R,  0.40, 0.76),
+            (spec.Z_FRONT_AXLE, spec.FRONT_R, FRONT_ARCH_R, 0.52, 0.74),
+            (spec.Z_REAR_AXLE,  spec.REAR_R,  REAR_ARCH_R,  0.40, 0.72),
         ):
-            n_arc = 64
+            n_arc = 72
             prof = []
+            # Extend circular arc slightly below axle height (-16 deg .. +196 deg) so wheel arch enters sill cleanly round!
+            a0 = -math.radians(18.0)
+            a1 = math.pi + math.radians(18.0)
             for k in range(n_arc + 1):
-                ang = math.pi * k / n_arc
+                ang = a0 + (a1 - a0) * (k / float(n_arc))
                 prof.append((ya + ar * math.sin(ang), az + ar * math.cos(ang)))
-            prof.append((-0.06, az - ar * 0.96))
-            prof.append((-0.06, az + ar * 0.96))
+            prof.append((-0.06, az - ar * 0.94))
+            prof.append((-0.06, az + ar * 0.94))
 
-            x_stations = [x_in, x_in + 0.08, (x_in + x_cap_end) * 0.5, x_cap_end, 0.85, 0.96, 1.15]
+            x_stations = [x_in, x_in + 0.08, (x_in + x_cap_end) * 0.5, x_cap_end, 0.80, 0.88, 0.96, 1.15]
             rings = []
             for xr in x_stations:
                 ring = []
                 for (py, pz) in prof:
                     py_eff = py
-                    if py > ya:
-                        # Clamp roof of wheelwell strictly below outer painted fender skin at EVERY x_station!
-                        hw_loc = spec.half_width(pz)
-                        x_probe = min(xr, hw_loc - 0.032)
-                        y_cap = _query_top_y(x_probe, pz, bvh_ref) - 0.032
+                    if py > ya and xr <= x_cap_end:
+                        # Clamp ONLY inner wheelwell tub roof safely below sloping inner hood valley!
+                        y_cap = _query_top_y(xr, pz, bvh_ref) - 0.026
                         py_eff = max(ya + 0.02, min(py, y_cap))
                     ring.append((sx * xr, py_eff, pz))
                 rings.append(ring)
             spec.add_loft(bm_wh, uv_wh, rings, lambda ir, j, nr, ns: (0.5, 0.5), cap_start=True, cap_end=True)
     cutters.append(_make_cutter_obj("_Cut_WheelArches", bm_wh))
 
-    # 2. V10 Authentic Razor-Low Horizontal Split Front Radiator + Inline Brake-Duct Intake Band!
-    #    ONE single continuous sleek low horizontal opening (y = 0.184 .. 0.274, |x| <= 0.578) split cleanly by
-    #    center septum (x=0) + twin slender inline dividers (|x|=0.388) — ZERO floating gaps above grille!
+    # 2. V12 Authentic Wide Continuous Low Horizontal Front Radiator + Inline Brake-Duct Band (ZERO isolated mouse-holes!)
+    #    ONE sleek continuous opening (|x| <= 0.568, y = 0.178..0.280 -> outer 0.205..0.274) divided cleanly inside by
+    #    a razor-slim recessed center septum (14 mm) + twin slender recessed inline dividers (18 mm at |x|=0.375)!
     bm_fm = bmesh.new()
     uv_fm = bm_fm.loops.layers.uv.new("UVMap")
-    n_m = 60
+    n_m = 64
     mouth_2d = []
     for k in range(n_m):
         ang = 2.0 * math.pi * k / n_m
         ca, sa = math.cos(ang), math.sin(ang)
-        x_p = 0.576 * math.copysign(abs(ca) ** 0.80, ca)
-        u_x = spec.clamp(abs(x_p) / 0.576, 0.0, 1.0)
-        # Sleek flat horizontal upper lip (y=0.272) + slim lower chin lip (y=0.184 -> 0.204 at outer tips!)
-        y_top_m = 0.272 - 0.009 * (u_x ** 2.6)
-        y_bot_m = 0.184 + 0.020 * (u_x ** 2.2)
+        x_p = 0.568 * math.copysign(abs(ca) ** 0.78, ca)
+        u_x = spec.clamp(abs(x_p) / 0.568, 0.0, 1.0)
+        y_top_m = 0.280 - 0.008 * (u_x ** 2.6)
+        y_bot_m = 0.178 + 0.026 * (u_x ** 2.4)
         y_ctr = 0.5 * (y_top_m + y_bot_m)
         h_half = 0.5 * (y_top_m - y_bot_m)
-        s_sh = math.copysign(abs(sa) ** 0.52, sa)
-        y_p = y_ctr + h_half * s_sh
+        y_p = y_ctr + h_half * math.copysign(abs(sa) ** 0.54, sa)
         mouth_2d.append((x_p, y_p))
     r_back = [(px * 0.94, py, 1.82) for (px, py) in mouth_2d]
     r_mid = [(px, py, 2.09) for (px, py) in mouth_2d]
@@ -845,17 +838,17 @@ def _build_all_cutters(bvh_ref):
                   cap_start=True, cap_end=True)
     cutters.append(_make_cutter_obj("_Cut_FrontMouth", bm_fm))
 
-    # 3. Sleek Wide Transverse Front Hood Hot-Air Radiator Extractor Slot (z in [1.28 .. 1.435], |x| <= 0.335 — exact top_down!)
+    # 3. Sleek Wide Transverse Front Hood Hot-Air Radiator Extractor Slot (z in [1.075 .. 1.240], ONLY 15.5 cm from windshield!)
     bm_he = bmesh.new()
     uv_he = bm_he.loops.layers.uv.new("UVMap")
     he_poly = _round_poly_2d([
-        (-0.335, 1.280), (0.335, 1.280),
-        ( 0.335, 1.435), (-0.335, 1.435),
+        (-0.340, 1.075), (0.340, 1.075),
+        ( 0.340, 1.240), (-0.340, 1.240),
     ], r_corner=0.018, n_sub=4)
     he_bot, he_mid, he_top = [], [], []
     for (px, pz) in he_poly:
-        t_z = spec.clamp((pz - 1.280) / (1.435 - 1.280), 0.0, 1.0)
-        y_fl = 0.490 - 0.080 * t_z
+        t_z = spec.clamp((pz - 1.075) / (1.240 - 1.075), 0.0, 1.0)
+        y_fl = 0.535 - 0.065 * t_z
         he_bot.append((px * 0.96, y_fl, pz))
         he_mid.append((px, y_fl + 0.14, pz))
         he_top.append((px * 1.02, 0.95, pz))
@@ -875,8 +868,8 @@ def _build_all_cutters(bvh_ref):
             cx_t, cz_t, _tf = spec.teardrop_headlight_center(sx, pz)
             px_in = cx_t + (px - cx_t) * 0.86
             pz_in = cz_t + (pz - cz_t) * 0.88
-            y_bot_lim = spec.y_bot(pz) + 0.095
-            y_floor = max(y_bot_lim, yf - 0.118)
+            y_bot_lim = spec.y_bot(pz) + 0.075
+            y_floor = max(y_bot_lim, yf - 0.148)
             r_bot.append((px_in, y_floor, pz_in))
             r_mid.append((px, yf + 0.008, pz))
             r_top.append((px * 1.01, yf + 0.26, pz))
@@ -930,9 +923,9 @@ def _build_all_cutters(bvh_ref):
         n_d = 24
         d_rings = []
         for z_pos, x_in, x_out, y_lo, y_hi in (
-            (-0.308, 0.725, 0.905, 0.455, 0.585),
-            (-0.345, 0.700, 0.875, 0.462, 0.578),
-            (-0.390, 0.685, 0.820, 0.474, 0.566),
+            (-0.308, 0.770, 0.945, 0.455, 0.585),
+            (-0.345, 0.745, 0.915, 0.462, 0.578),
+            (-0.390, 0.725, 0.865, 0.474, 0.566),
         ):
             ym = 0.5 * (y_lo + y_hi)
             yh = 0.5 * (y_hi - y_lo)
@@ -1032,10 +1025,10 @@ def _side_window_outline(sx, n_per_edge=12):
     with steep painted A-pillar (z = +0.18..+0.30) and near-vertical B-pillar (z = -0.37..-0.32)!
     """
     corners = [
-        (0.035, 0.435),  # Rear top under sleek roof cant-rail (z=-0.34, y=0.955)
-        (0.415, 0.435),  # Front top behind steep A-pillar (z=+0.17, y=0.945)
-        (0.620, 0.960),  # Front bottom behind A-pillar (z=+0.30, y=0.695)
-        (0.035, 0.960),  # Rear bottom ahead of B-pillar (z=-0.31, y=0.695)
+        (0.032, 0.435),  # Rear top under sleek roof cant-rail
+        (0.402, 0.435),  # Front top cleanly behind continuous arched A-pillar (photo.jpg!)
+        (0.402, 0.960),  # Front bottom cleanly behind continuous arched A-pillar (ZERO diagonal kink!)
+        (0.032, 0.960),  # Rear bottom ahead of B-pillar
     ]
     poly = _round_poly_2d(corners, r_corner=0.016, n_sub=max(4, n_per_edge // 2))
     return [(sz, sx * sa) for (sz, sa) in poly]
@@ -1100,42 +1093,63 @@ def _add_body_sculpted_additions(bm_body, uv_body, bvh_ref):
     lower rear aprons, central nose septum, outer cheek winglets, bullet mirrors & 5/5/9 louver slats."""
     swatch_faces = set()
 
-    # 1. V7d Narrow Semicircular Bubble Roof Crown extending seamlessly into B-pillar (-0.075 -> 0.440, ZERO roof seam gap!)
-    roof_sz = np.linspace(-0.075, 0.440, 20)
-    roof_sa = np.linspace(-0.440, 0.440, 26)
-    roof_out = [[canopy_pt(float(sz), float(sa), offset=0.000) for sa in roof_sa] for sz in roof_sz]
-    roof_in = [[canopy_pt(float(sz), float(sa), offset=-0.007) for sa in roof_sa] for sz in roof_sz]
+    # 1. V11b 100% Seamless Bubble Roof Crown kissing Catmull-Clark B-pillar to 0.0 mm (ZERO step, ZERO flipped normals!)
+    roof_sz = np.linspace(-0.08, 0.440, 26)
+    roof_sa_base = np.linspace(-1.0, 1.0, 26)
+    roof_out, roof_in = [], []
+    for sz_v in roof_sz:
+        sz_f = float(sz_v)
+        # Gracefully flare cant-rail slightly into B-pillar behind side window so top-down silhouette has ZERO sharp step!
+        sa_lim = 0.440 + 0.085 * spec.smoothstep(0.05, -0.08, sz_f)
+        k_bvh = spec.smoothstep(0.06, -0.02, sz_f)
+        tuck_rear = 0.0020 * spec.smoothstep(0.00, -0.08, sz_f)
+        row_o, row_i = [], []
+        for s_norm in roof_sa_base:
+            sa_f = float(s_norm) * sa_lim
+            po = list(canopy_pt(sz_f, sa_f, offset=0.0))
+            pi = list(canopy_pt(sz_f, sa_f, offset=-0.0075))
+            if k_bvh > 0.0:
+                y_bvh = _query_top_y(abs(po[0]), po[2], bvh_ref, fallback=po[1])
+                y_target = y_bvh - tuck_rear
+                dy = (y_target - po[1]) * k_bvh
+                po[1] += dy
+                pi[1] += dy
+            row_o.append(tuple(po))
+            row_i.append(tuple(pi))
+        roof_out.append(row_o)
+        roof_in.append(row_i)
     _ro, ri, _rr = _add_thick_patch(bm_body, uv_body, roof_out, roof_in, smooth_outer=True, smooth_rim=False)
     swatch_faces.update(ri)
 
-    # 2. Crisp Steep Painted A-Pillars (~3.6 cm wide — matching side_right & top_down!)
+    # 2. V12b Continuous Arched Painted A-Pillars seamlessly continuing the exact roof front header line (photo.jpg!)
+    #    Runs along constant transverse canopy arch sz_c = 0.420 (sz in [0.400..0.440], flush with roof_sz[-1] = 0.440!)
+    #    from roof edge (sa=0.415) cleanly down to door beltline (sa=0.990) — ZERO forward diagonal kink, ZERO seam!
     for sx in (1.0, -1.0):
-        a_t = np.linspace(0.0, 1.0, 16)
+        a_t = np.linspace(0.0, 1.0, 18)
         w_t = np.linspace(-1.0, 1.0, 5)
         a_out, a_in = [], []
         for tt in a_t:
-            sz_c = 0.422 + 0.205 * tt
-            sa_c = 0.435 + 0.535 * tt
+            sz_c = 0.420
+            sa_c = 0.415 + 0.575 * float(tt)
             row_o, row_i = [], []
             for wt in w_t:
-                sz_p = spec.clamp(sz_c + 0.022 * wt, 0.0, 1.0)
-                sa_p = spec.clamp(sa_c - 0.015 * wt, 0.0, 1.0)
-                row_o.append(canopy_pt(sz_p, sx * sa_p, offset=0.0010))
-                row_i.append(canopy_pt(sz_p, sx * sa_p, offset=-0.008))
+                sz_p = spec.clamp(sz_c + 0.020 * float(wt), 0.0, 1.0)
+                row_o.append(canopy_pt(sz_p, sx * sa_c, offset=0.0))
+                row_i.append(canopy_pt(sz_p, sx * sa_c, offset=-0.0075))
             a_out.append(row_o)
             a_in.append(row_i)
         _ao, ai, ar = _add_thick_patch(bm_body, uv_body, a_out, a_in, smooth_outer=True, smooth_rim=False)
         swatch_faces.update(ai)
         swatch_faces.update(ar)
 
-        # Clean small corner gussets bridging roof cant-rail -> A-pillar & B-pillar
-        for sz_g0, sz_g1 in ((0.00, 0.050), (0.385, 0.438)):
+        # Clean subtle corner fillets bridging roof cant-rail -> arched A-pillar & B-pillar
+        for sz_g0, sz_g1 in ((0.00, 0.048), (0.375, 0.420)):
             g_out, g_in = [], []
             for u_g in np.linspace(0.0, 1.0, 5):
                 sz_v = sz_g0 + (sz_g1 - sz_g0) * float(u_g)
-                sa_hi = 0.468 if (sz_g0 < 0.1 and u_g < 0.4) or (sz_g0 > 0.2 and u_g > 0.6) else 0.445
-                g_out.append([canopy_pt(sz_v, sx * float(sa), offset=0.0002) for sa in np.linspace(0.425, sa_hi, 4)])
-                g_in.append([canopy_pt(sz_v, sx * float(sa), offset=-0.007) for sa in np.linspace(0.425, sa_hi, 4)])
+                sa_hi = 0.462 if (sz_g0 < 0.1 and u_g < 0.4) or (sz_g0 > 0.2 and u_g > 0.6) else 0.442
+                g_out.append([canopy_pt(sz_v, sx * float(sa), offset=0.0) for sa in np.linspace(0.425, sa_hi, 4)])
+                g_in.append([canopy_pt(sz_v, sx * float(sa), offset=-0.0075) for sa in np.linspace(0.425, sa_hi, 4)])
             _go, gi, gr = _add_thick_patch(bm_body, uv_body, g_out, g_in, smooth_outer=True, smooth_rim=False)
             swatch_faces.update(gi)
             swatch_faces.update(gr)
@@ -1143,18 +1157,18 @@ def _add_body_sculpted_additions(bm_body, uv_body, bvh_ref):
     # 2b. Twin Rectangular White Lower Rear Valance Aprons flanking quad exhausts!
     _add_boxed_lower_rear_apron(bm_body, uv_body)
 
-    # 2c. Crisp Vertical Central Radiator Septum + Twin Slender Inline Brake-Duct Uprights (100% flush inside V10 mouth!)
+    # 2c. Razor-Slim Recessed Center Radiator Septum (14 mm) + Twin Slender Recessed Brake-Duct Dividers (18 mm at |x|=0.375)!
     faces_before_sep = set(bm_body.faces)
     _add_bevel_box(
         bm_body, uv_body,
-        (0.0, 0.232, 2.092), (0.036, 0.084, 0.072),
-        rot_euler=(-0.10, 0.0, 0.0), uv_tile=(0, 0), bevel_w=0.0025,
+        (0.0, 0.229, 2.068), (0.014, 0.098, 0.068),
+        rot_euler=(-0.10, 0.0, 0.0), uv_tile=(0, 0), bevel_w=0.0018,
     )
     for sx in (1.0, -1.0):
         _add_bevel_box(
             bm_body, uv_body,
-            (sx * 0.390, 0.235, 2.075), (0.026, 0.078, 0.068),
-            rot_euler=(-0.10, 0.0, 0.0), uv_tile=(0, 0), bevel_w=0.0022,
+            (sx * 0.375, 0.236, 2.048), (0.018, 0.088, 0.064),
+            rot_euler=(-0.10, 0.0, 0.0), uv_tile=(0, 0), bevel_w=0.0020,
         )
     for f in bm_body.faces:
         if f not in faces_before_sep:
@@ -1316,7 +1330,7 @@ def _build_body_liners(mats, tex_files, bvh_ref):
                     py_eff = py
                     if py > ya:
                         hw_loc = spec.half_width(pz)
-                        y_cap = _query_top_y(min(xr, hw_loc - 0.036), pz, bvh_ref) - 0.034
+                        y_cap = _query_top_y(min(xr, hw_loc - 0.025), pz, bvh_ref) - 0.024
                         py_eff = max(ya - 0.01, min(py, y_cap))
                     row.append((sx * xr, py_eff, pz))
                 grid.append(row)
@@ -1352,7 +1366,7 @@ def _build_body_liners(mats, tex_files, bvh_ref):
             pz_m = cz_t + (pz - cz_t) * 0.900
             px_b = cx_t + (px - cx_t) * 0.835
             pz_b = cz_t + (pz - cz_t) * 0.855
-            y_fl = max(spec.y_bot(pz) + 0.096, yf - 0.116)
+            y_fl = max(spec.y_bot(pz) + 0.075, yf - 0.146)
             r_top.append((px_t, yf - 0.005, pz_t))
             r_mid.append((px_m, 0.5 * (yf + y_fl), pz_m))
             r_bot.append((px_b, y_fl, pz_b))
@@ -1388,7 +1402,7 @@ def _build_body_liners(mats, tex_files, bvh_ref):
 
     # 4. Dark Recessed Backing Baffle Strictly Inside Slim Pininfarina D-Intake Slot
     for sx in (1.0, -1.0):
-        _add_bevel_box(bm, uv, (sx * 0.745, 0.520, -0.378), (0.095, 0.120, 0.016), uv_tile=(0, 3), bevel_w=0.002)
+        _add_bevel_box(bm, uv, (sx * 0.785, 0.520, -0.378), (0.095, 0.120, 0.016), uv_tile=(0, 3), bevel_w=0.002)
 
     # 4a. Dark Flocked Satin-Charcoal Inner Roof Headliner & Inner A-Pillar Liners (synced to V7 sa=0.440!)
     hl_sz = np.linspace(-0.04, 0.440, 12)
@@ -1401,12 +1415,12 @@ def _build_body_liners(mats, tex_files, bvh_ref):
     )
     for sx in (1.0, -1.0):
         ap_in_grid = []
-        for tt in np.linspace(0.0, 1.0, 12):
-            sz_c = 0.422 + 0.205 * float(tt)
-            sa_c = 0.435 + 0.535 * float(tt)
+        for tt in np.linspace(0.0, 1.0, 14):
+            sz_c = 0.420
+            sa_c = 0.415 + 0.575 * float(tt)
             ap_in_grid.append([
-                canopy_pt(spec.clamp(sz_c + 0.021 * float(wt), 0.0, 1.0),
-                          sx * spec.clamp(sa_c - 0.014 * float(wt), 0.0, 1.0),
+                canopy_pt(spec.clamp(sz_c + 0.019 * float(wt), 0.0, 1.0),
+                          sx * sa_c,
                           offset=-0.011)
                 for wt in np.linspace(-1.0, 1.0, 4)
             ])
@@ -1434,23 +1448,23 @@ def _build_body_liners(mats, tex_files, bvh_ref):
     for sx in (1.0, -1.0):
         _add_bevel_box(bm, uv, (sx * 0.245, 0.720, -1.905), (0.056, 0.018, 0.110), uv_tile=(0, 3), bevel_w=0.002)
 
-    # 5. Full 5-Sided Dark Matte Recessed Wide Transverse Hood Radiator Extractor Slot (z in [1.28..1.435], |x|<=0.335!)
-    _add_bevel_box(bm, uv, (0.0, 0.480, 1.358), (0.67, 0.020, 0.16), rot_euler=(-0.22, 0.0, 0.0),
+    # 5. Full 5-Sided Dark Matte Recessed Wide Transverse Hood Radiator Extractor Slot (z in [1.075..1.240], |x|<=0.340!)
+    _add_bevel_box(bm, uv, (0.0, 0.525, 1.158), (0.68, 0.020, 0.165), rot_euler=(-0.22, 0.0, 0.0),
                    uv_tile=(0, 3), bevel_w=0.003)
     for sx in (1.0, -1.0):
-        _add_bevel_box(bm, uv, (sx * 0.332, 0.540, 1.358), (0.016, 0.14, 0.16), uv_tile=(0, 1), bevel_w=0.002)
-    he_xs = np.linspace(-0.330, 0.330, 15)
-    he_rear_top = [(float(x), _query_top_y(abs(float(x)), 1.284, bvh_ref) - 0.003, 1.284) for x in he_xs]
-    he_rear_bot = [(float(x) * 0.96, 0.480, 1.284) for x in he_xs]
+        _add_bevel_box(bm, uv, (sx * 0.337, 0.585, 1.158), (0.016, 0.14, 0.165), uv_tile=(0, 1), bevel_w=0.002)
+    he_xs = np.linspace(-0.335, 0.335, 15)
+    he_rear_top = [(float(x), _query_top_y(abs(float(x)), 1.079, bvh_ref) - 0.003, 1.079) for x in he_xs]
+    he_rear_bot = [(float(x) * 0.96, 0.525, 1.079) for x in he_xs]
     _add_grid_patch(
         bm, uv, [he_rear_bot, he_rear_top],
         uv_fn=lambda r, c, nr, nc: spec.tile_uv(0, 1, c / max(1, nc - 1), r / max(1, nr - 1)),
         smooth=True, flip=False,
     )
-    _add_bevel_box(bm, uv, (0.0, 0.525, 1.430), (0.660, 0.140, 0.018), uv_tile=(0, 1), bevel_w=0.002)
+    _add_bevel_box(bm, uv, (0.0, 0.570, 1.236), (0.670, 0.140, 0.018), uv_tile=(0, 1), bevel_w=0.002)
 
-    # 6. Deep Dark Front Radiator Mouth Backing Tunnel (V10 low horizontal intake — ZERO chin poke-through!)
-    _add_bevel_box(bm, uv, (0.0, 0.230, 1.85), (1.02, 0.095, 0.03), uv_tile=(0, 3), bevel_w=0.003)
+    # 6. Deep Dark Front Radiator Mouth + Twin Outer Brake-Duct Backing Tunnel (ZERO chin poke-through!)
+    _add_bevel_box(bm, uv, (0.0, 0.232, 1.85), (1.16, 0.105, 0.03), uv_tile=(0, 3), bevel_w=0.003)
 
     # 7. Flush Recessed Inner Spare-Wheel Bay Liner + Lower Vent Slot Backing (ZERO upper rear grilles!)
     ym_rb = 0.5 * (spec.REAR_BAY_Y_BOT + spec.REAR_BAY_Y_TOP)
@@ -1463,9 +1477,9 @@ def _build_body_liners(mats, tex_files, bvh_ref):
                        uv_tile=(0, 3), bevel_w=0.002)
     _add_bevel_box(bm, uv, (0.0, 0.295, -1.925), (0.450, 0.036, 0.020), uv_tile=(0, 3), bevel_w=0.002)
 
-    # 8. Slim Satin-Black Rubber Gaskets Flush Around Wrap-Around Windshield & Trapezoidal Rear Plexiglas Canopy
+    # 8. Slim Satin-Black Rubber Gaskets Flush Around Full Wrap-Around Windshield Arch & Rear Plexiglas Canopy
     ws_bot = [canopy_pt(0.992, float(sa), offset=0.0018) for sa in np.linspace(-0.98, 0.98, 34)]
-    ws_top = [canopy_pt(0.435, float(sa), offset=0.0004) for sa in np.linspace(-0.440, 0.440, 20)]
+    ws_top = [canopy_pt(0.440, float(sa), offset=0.0005) for sa in np.linspace(-0.98, 0.98, 34)]
     spec.add_tube(bm, uv, ws_bot, 0.0065, n_seg=12, uv_fn=lambda ir, j, nr, ns: spec.tile_uv(0, 1, 0.5, 0.5))
     spec.add_tube(bm, uv, ws_top, 0.0045, n_seg=12, uv_fn=lambda ir, j, nr, ns: spec.tile_uv(0, 1, 0.5, 0.5))
 
@@ -1540,12 +1554,12 @@ def _build_body_trim_chrome(mats, tex_files, bvh_ref, mirror_glass_specs):
             half_w=0.0062, thick_out=0.0016, thick_in=0.0022, closed=True, uv_tile=(0, 0),
         )
 
-        # Authentic 1967 412P flush-framed sliding Perspex vent rectangle (synced to V7 sa in [0.435..0.960]!)
+        # Authentic 1967 412P flush-framed sliding Perspex vent rectangle (synced to V12b rectangular side window!)
         vent_corners = [
-            (0.115, 0.650),
-            (0.395, 0.650),
-            (0.475, 0.935),
-            (0.115, 0.935),
+            (0.110, 0.650),
+            (0.378, 0.650),
+            (0.378, 0.935),
+            (0.110, 0.935),
         ]
         vent_poly = _round_poly_2d(vent_corners, r_corner=0.014, n_sub=4)
         pts_vt = [canopy_pt(sz_p, sx * sa_p, offset=-0.0005) for (sz_p, sa_p) in vent_poly]
@@ -1631,14 +1645,12 @@ def _build_verglasung(mats, tex_files, bvh_ref):
     bm = bmesh.new()
     uv = bm.loops.layers.uv.new("UVMap")
 
-    # 1. Semicircular Wrap-Around Compound-Curved Bubble Windshield (z_cowl = +0.965 -> z_hdr = +0.180!)
-    ws_sz = np.linspace(0.432, 0.995, 22)
-    ws_sa = np.linspace(-1.0, 1.0, 42)
+    # 1. Semicircular Wrap-Around Compound-Curved Bubble Windshield cleanly meeting continuous transverse A-pillar arch!
+    ws_sz = np.linspace(0.436, 0.995, 24)
+    ws_sa = np.linspace(-1.0, 1.0, 44)
     ws_grid = []
     for sz in ws_sz:
-        t_ap = spec.clamp((float(sz) - 0.422) / 0.205, 0.0, 1.0)
-        sa_lim = 0.435 + 0.535 * t_ap
-        row = [canopy_pt(float(sz), float(u_sa) * sa_lim, offset=-0.0015) for u_sa in ws_sa]
+        row = [canopy_pt(float(sz), float(u_sa) * 0.975, offset=-0.0015) for u_sa in ws_sa]
         ws_grid.append(row)
     _add_grid_patch(
         bm, uv, ws_grid,
@@ -1646,16 +1658,14 @@ def _build_verglasung(mats, tex_files, bvh_ref):
         smooth=True,
     )
 
-    # 2. Full Seamless Flush Compound-Curved Side Windows (V7 sleek trapezoidal glazing — ZERO black hole!)
+    # 2. Full Seamless Flush Compound-Curved Side Windows (V12b clean rectangular aperture matching photo.jpg!)
     for sx in (1.0, -1.0):
         full_grid = []
         for u_sa in np.linspace(0.0, 1.0, 14):
             sa_abs = 0.435 + (0.958 - 0.435) * float(u_sa)
-            t_side = (sa_abs - 0.435) / (0.960 - 0.435)
-            sz_front = 0.415 + (0.620 - 0.415) * t_side
             row = [
                 canopy_pt(float(sz), sx * sa_abs, offset=-0.0020)
-                for sz in np.linspace(0.035, sz_front, 16)
+                for sz in np.linspace(0.032, 0.402, 16)
             ]
             full_grid.append(row)
         _add_grid_patch(
@@ -1664,7 +1674,7 @@ def _build_verglasung(mats, tex_files, bvh_ref):
             smooth=True, flip=(sx < 0),
         )
 
-    # 3. Flush Smoothly CONVEX Domed Rear Plexiglas V12 Engine Canopy (ZERO depressed/sunken appearance!)
+    # 3. Flush Smoothly CONVEX Domed Rear Plexiglas V12 Engine Canopy naturally continuing the roof arch (photo.jpg!)
     n_px = 48
     n_rad = 10
     plex_rings = []
@@ -1673,8 +1683,8 @@ def _build_verglasung(mats, tex_files, bvh_ref):
         ring = []
         for k in range(n_px):
             px, pz = _teardrop_rear_plex_pt(2.0 * math.pi * k / n_px, scale=sc)
-            # Smooth convex bubble dome bulging gently UPWARD (+16 mm at center -> +1.5 mm flush at riveted rim!)
-            crown_lift = 0.0015 + 0.0155 * (1.0 - (sc / 1.004) ** 2)
+            # Subtle +8 mm flush dome lift over the already-arched continuous bvh_ref fastback spine!
+            crown_lift = 0.0015 + 0.0085 * (1.0 - (sc / 1.004) ** 2)
             py = _query_top_y(abs(px), pz, bvh_ref) + crown_lift
             ring.append((px, py, pz))
         plex_rings.append(ring)
@@ -1741,7 +1751,7 @@ def _build_int_shell(mats, tex_files):
     # 1. Dark Charcoal Floor Tub, Inner Sills & Solid Canopy-Conformal Dark Rear Bulkhead!
     #    Positioned at sz=0.056 (z=-0.250), cleanly +23 mm IN FRONT of Karosserie's rear Boolean cut wall (z=-0.273)
     #    so ZERO white/body-colored wall ever appears behind the seats through the windshield!
-    _add_bevel_box(bm, uv, (0.0, 0.165, 0.16), (1.08, 0.044, 1.04), uv_tile=(0, 3), bevel_w=0.008)
+    _add_bevel_box(bm, uv, (0.0, 0.165, 0.10), (1.08, 0.044, 1.16), uv_tile=(0, 3), bevel_w=0.008)
     bk_sa = np.linspace(-0.98, 0.98, 24)
     bk_f_top = [canopy_pt(0.056, float(sa), offset=-0.008) for sa in bk_sa]
     bk_f_bot = [(p[0] * 0.96, 0.165, p[2]) for p in bk_f_top]
@@ -1752,10 +1762,10 @@ def _build_int_shell(mats, tex_files):
         uv_fn=lambda u, v: spec.tile_uv(0, 3, u, v), smooth_outer=True, smooth_rim=False,
     )
     # Dark satin-black central monocoque spine tunnel & rear center backbone
-    _add_bevel_box(bm, uv, (0.0, 0.275, 0.14), (0.165, 0.185, 0.92), uv_tile=(0, 1), bevel_w=0.014)
-    _add_bevel_box(bm, uv, (0.0, 0.500, -0.246), (0.140, 0.540, 0.024), uv_tile=(0, 1), bevel_w=0.008)
+    _add_bevel_box(bm, uv, (0.0, 0.275, 0.08), (0.165, 0.185, 1.04), uv_tile=(0, 1), bevel_w=0.014)
+    _add_bevel_box(bm, uv, (0.0, 0.500, -0.355), (0.140, 0.540, 0.024), uv_tile=(0, 1), bevel_w=0.008)
     for sx in (1.0, -1.0):
-        _add_bevel_box(bm, uv, (sx * 0.545, 0.365, 0.08), (0.052, 0.350, 0.88), uv_tile=(0, 3), bevel_w=0.010)
+        _add_bevel_box(bm, uv, (sx * 0.545, 0.365, 0.02), (0.052, 0.350, 1.00), uv_tile=(0, 3), bevel_w=0.010)
 
     # 2. Curved Matte-Black Ferrari 412P Dashboard Cowl (tucked cleanly inside V4 z=+0.94 low horseshoe cowl!)
     dash_rings = []
@@ -1965,11 +1975,11 @@ def build_body(mats, tex_files):
 
     objs = [obj_karo, obj_liners, obj_trim, obj_glass, obj_hl_glass, obj_int]
 
-    # 6. Compute Exact 3D OmegaSim Headlamp Anchors Inside the V8 Stretched Nose Teardrop Buckets (ZERO winglet overlap!)
-    hl_up_x, hl_up_z = 0.735, 1.730
-    hl_up_y = _query_top_y(hl_up_x, hl_up_z, bvh_ref) - 0.072
-    hl_lo_x, hl_lo_z = 0.706, 1.885
-    hl_lo_y = max(0.398, _query_top_y(hl_lo_x, hl_lo_z, bvh_ref) - 0.064)
+    # 6. Compute Exact 3D OmegaSim Headlamp Anchors Inside V11b #21-Locked Wide Ovoid Buckets (164mm + 124mm Carello!)
+    hl_up_x, hl_up_z = 0.728, 1.748
+    hl_up_y = _query_top_y(hl_up_x, hl_up_z, bvh_ref) - 0.092
+    hl_lo_x, hl_lo_z = 0.694, 1.942
+    hl_lo_y = max(0.280, _query_top_y(hl_lo_x, hl_lo_z, bvh_ref) - 0.074)
 
     anchors_dict = {
         "bvh_ref": bvh_ref,

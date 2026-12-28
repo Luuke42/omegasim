@@ -4683,15 +4683,15 @@
             // img/autos/gt3/LIZENZ.txt und img/autos/amggt/LIZENZ.txt. WIP: Fahrdaten geschaetzt.
             { v: 'gt3', name: t('Porsche 911 GT3 (Gnen54, WIP)') },
             { v: 'amggt', name: t('Mercedes-AMG GT (Gnen54, WIP)') },
-            // Eigenbau von Gnen54 (CC BY 4.0), WIP: Fahrdaten geschaetzt, siehe img/autos/kaefer/LIZENZ.txt
-            { v: 'kaefer', name: t('VW Käfer 1303 RS mit Boxster-Motor (Gnen54, WIP)') },
+            // Eigenbau von Gnen54 auf der Vehicle-World-Karosserie (Freigabe), WIP: Fahrdaten geschaetzt, siehe img/autos/kaefer/LIZENZ.txt
+            { v: 'kaefer', name: t('VW Käfer 1303 RS Boxer (Gnen54, WIP)') },
             // v1.5.104: Eigenbau von Gnen54 auf der Modiplay-MP1-Karosserie (Freigabe Sturmkind, nicht kommerziell),
             // PR 3 auf Luuke42/omegasim. WIP: Fahrdaten geschaetzt (Lister Storm LMP), siehe img/autos/spider/LIZENZ.txt
             { v: 'spider', name: t('Spider NG1 (Gnen54, WIP)') },
             // v1.5.150: Eigenbau von Gnen54 auf der Vehicle-World-Karosserie (schriftliche Freigabe),
             // siehe img/autos/caravelle/LIZENZ.txt. WIP: Fahrdaten geschaetzt.
             { v: 'caravelle', name: t('VW Caravelle Oettinger (Gnen54, WIP)') },
-            // PR von Gnen54 (08.12.2026): Eigenbau (CC BY 4.0) auf derselben Basis wie der Kaefer 1303 RS, tiefergelegt,
+            // PR von Gnen54 (08.12.2026, neue Karosserie 28.12.2026): Eigenbau auf derselben Basis wie der Kaefer 1303 RS, tiefergelegt,
             // dunkelblau mit Laengsstreifen. WIP: Fahrdaten geschaetzt, siehe img/autos/fusca/LIZENZ.txt
             { v: 'fusca', name: t('VW Fusca 1500 Oettinger (Gnen54, WIP)') },
             { v: 'v5r', name: 'Vulture V5.R (Speed Dreams)' }, { v: 'lynx220', name: 'Lynx 220 (Jaguar XJ220, Speed Dreams)' },

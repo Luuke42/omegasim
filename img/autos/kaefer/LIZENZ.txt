@@ -1,7 +1,24 @@
-VW Käfer – eigene Konstruktion von Gnen54 (OmegaSim CAD).
-Modell, Farben und Fahrzeugdaten: Creative Commons Namensnennung 4.0 (CC BY 4.0),
-Namensnennung „Gnen54 (OmegaSim CAD)“, https://github.com/gnen54/omegasim-cad
-https://creativecommons.org/licenses/by/4.0/deed.de
-Umgewandelt für die virtuelle Fahrt: ×50 auf Originalgröße, Karosserie neu vernetzt (0,1 mm) und reduziert.
-Vollständiges Modell vom 13.11.2026: Scheiben, Scheinwerfer, Rückleuchten, Außenspiegel, Auspuff, eigene Felgen und Reifen.
-Fahrzeugdaten (Masse, Federn usw.) sind Schätzwerte.
+VW Käfer 1303 RS „Boxer“ mit Boxster-Motor – Aufbau Gnen54 (OmegaSim CAD), am 27.12.2026 auf eine Karosserie mit geklärter Herkunft umgebaut.
+
+1. Karosserie mit geschlossenem Dach (Außenhaut, Zierleisten, Griffe, Außenspiegelschalen, Rückleuchten, Innenhaut):
+   3D-Modell VW Käfer von Vehicle World, Designerin Revantika. Freigabe von Vehicle World vom 07.12.2026 (Cults-Nachricht), gilt für ihre Karosserien.
+   Diese Teile stehen NICHT unter CC BY; für jede Nutzung außerhalb von OmegaSim ist Vehicle World zu fragen.
+   Geändert: Schriftzug auf dem Motordeckel entfernt, Lackierung, reduzierte Fassung.
+
+2. Teile von Gnen54 (OmegaSim CAD): Armaturenbrett, Fahrwerk/Unterboden, Auspuff, Felgen und Reifen, Kasten im Kofferraum,
+   Scheinwerfergläser, Lackierung und Fahrzeugdaten (Schätzwerte).
+   Creative Commons Namensnennung 4.0 (CC BY 4.0), Namensnennung „Gnen54 (OmegaSim CAD)“,
+   https://github.com/gnen54/omegasim-cad  https://creativecommons.org/licenses/by/4.0/deed.de
+
+3. Für OmegaSim rechnerisch erzeugt, ohne fremde Modelle oder Bilder: Fahrer mit Helm und Gurt, Sitze im Recaro-Stil
+   (keine Logos, kein Produkt der Firma Recaro), Scheiben, Boden, Rückbank, Verkleidungen, Reflektoren, ruhende Instrumente.
+   CC BY 4.0 wie unter 2.
+
+4. Aus OmegaSim (Lukas Röseler), GNU AGPL-3.0-or-later: Lenkrad, Pedale, Schalthebel, Innenspiegel, bewegte Instrumente.
+
+5. Motive „Boxer“ (kaefer_dekor.png: Schriftzüge, Boxhandschuh, rundes Emblem; Kennzeichen BOXER): eigene Zeichnungen für
+   Gnen54, CC BY 4.0 wie unter 2. Schrift: Bangers (SIL Open Font License 1.1).
+   Logo InDeQ Racing Team auf der Haube: Gnen54 (tools/strecken/toerner3_decals/).
+   Keine Firmenlogos am Modell.
+
+Nicht mehr enthalten: die frühere Karosserie und die frühere Fahrerfigur.

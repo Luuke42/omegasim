@@ -1,7 +1,20 @@
-VW Fusca 1500 Oettinger – eigene Konstruktion von Gnen54 (OmegaSim CAD), gleiche Basis wie der VW Käfer 1303 RS.
-Modell, Farben und Fahrzeugdaten: Creative Commons Namensnennung 4.0 (CC BY 4.0),
-Namensnennung „Gnen54 (OmegaSim CAD)“, https://github.com/gnen54/omegasim-cad
-https://creativecommons.org/licenses/by/4.0/deed.de
-Umgewandelt für die virtuelle Fahrt: ×50 auf Originalgröße, Karosserie neu vernetzt (Vertex-Clustering) und reduziert.
-Karosserie in sieben Längsteilen (blau/weiß, Rallyestreifen), Innenraum, Fahrer, Lenkrad, Scheiben, Leuchten, Außenspiegel,
-Auspuff, eigene Felgen und Reifen, Kasten im vorderen Kofferraum. Fahrzeugdaten (Masse, Federn usw.) sind Schätzwerte.
+VW Fusca 1500 Oettinger – Aufbau Gnen54 (OmegaSim CAD), neu aufgebaut am 27.12.2026 aus Teilen mit geklärter Herkunft.
+
+1. Karosserie (Außenhaut, Zierleisten, Griffe, Außenspiegelschalen, Rückleuchten, Innenhaut, Dach):
+   3D-Modell VW Käfer von Vehicle World, Designerin Revantika. Freigabe von Vehicle World vom 07.12.2026 (Cults-Nachricht), gilt für ihre Karosserien.
+   Diese Teile stehen NICHT unter CC BY; für jede Nutzung außerhalb von OmegaSim ist Vehicle World zu fragen.
+   Geändert: Schriftzug auf dem Motordeckel entfernt, Farben und Streifen, reduzierte Fassung.
+
+2. Teile von Gnen54 (OmegaSim CAD): Armaturenbrett, Fahrwerk/Unterboden, Auspuff, Felgen und Reifen,
+   Kasten im Kofferraum, Scheinwerfergläser, Kennzeichen, Gestaltung und Fahrzeugdaten (Schätzwerte).
+   Creative Commons Namensnennung 4.0 (CC BY 4.0), Namensnennung „Gnen54 (OmegaSim CAD)“,
+   https://github.com/gnen54/omegasim-cad  https://creativecommons.org/licenses/by/4.0/deed.de
+
+3. Für OmegaSim rechnerisch erzeugt, ohne fremde Modelle oder Bilder: Fahrer mit Helm und Gurt, Sitze im Recaro-Stil
+   (keine Logos, kein Produkt der Firma Recaro), Scheiben, Boden, Rückbank, Verkleidungen, Reflektoren, ruhende Instrumente, Ölkühler mit Leitungen.
+   CC BY 4.0 wie unter 2.
+
+4. Aus OmegaSim (Lukas Röseler), GNU AGPL-3.0-or-later: Lenkrad, Pedale, Schalthebel, Innenspiegel, bewegte Instrumente.
+
+Nicht mehr enthalten: die frühere Karosserie und die frühere Fahrerfigur. Die Namen VW, Fusca und Oettinger bezeichnen nur das
+Vorbild; kein Produkt dieser Firmen, keine Firmenzeichen am Modell.

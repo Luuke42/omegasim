@@ -54982,14 +54982,13 @@
         const hit = vfFlugplatzKollision(x, y, z, 2.0);
         if (hit) f.push('Fehl-Kollision an ' + nm + ': ' + hit);
       }
-      // 6c. Speed-Knopf Zyklus (1 -> 1.5 -> 2 -> 0.6 -> 1)
-      localStorage.removeItem(VF_FLUG_SPEED_STORE);
-      const seq = [vfFlugSpeedFaktor(), vfFlugSpeedWechseln(), vfFlugSpeedWechseln(), vfFlugSpeedWechseln(), vfFlugSpeedWechseln()];
-      if (seq.join(',') !== '1,1.5,2,0.6,1') f.push('Speed-Zyklus falsch: ' + seq.join(','));
+      // 6c. Flugplatz-HUD sauber ohne Speed-/Gyro-Knoepfe (v2.1.11: Speed immer 1x, Garage-Gyro-Badge bleibt)
+      if (vfFlugSpeedFaktor() !== 1) f.push('Flugspeed nicht 1x: ' + vfFlugSpeedFaktor());
+      if (vfKnopfLeisteHtml().indexOf('data-vf="speed"') >= 0) f.push('Speed-Knopf noch in Knopfleiste');
       // 6d. Gyro-Toast & Garage-Badge im Code vorhanden
       if (String(vfAutoPopupUebernehmen).indexOf('vfIstLuftId') < 0) f.push('Gyro-Toast nach Heli-Auswahl fehlt');
       if (String(vfGarageSeite).indexOf('vg-gyro-badge') < 0) f.push('Gyro-Badge in virtueller Garage fehlt');
-      return { ok: !f.length, mass: f.length ? f.join(' | ') : 'RC-Heli sofort bereit, 11 Kollisionstypen + 5 freie Zonen ok, Speed 1->1.5->2->0.6->1, Gyro-Badge aktiv' };
+      return { ok: !f.length, mass: f.length ? f.join(' | ') : 'RC-Heli sofort bereit, 11 Kollisionstypen + 5 freie Zonen ok, Flug-HUD sauber ohne Speed/Gyro-Knoepfe, Gyro-Badge aktiv' };
     } finally {
       VF.hubschrauber = merk.hub; VF.flieger = merk.fl; VF.heliModell = merk.hm; VF.tprog = merk.tp;
       VF.modell = merk.mod; VF.modellFehl = merk.modF; VF.radModell = merk.rad; VF.radFehl = merk.radF;
@@ -55625,6 +55624,90 @@
         }
       }
       mass.push('2048px-Instr, 0x rolle:licht, F1/Baja/Stratos/Fusca-Lichter & Baja/Spider/512BB/499P-Cockpits ok');
+    } catch (e) {
+      f.push('Ausnahme: ' + (e && e.message || e));
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  // ---- v2.1.11: LibreCorsa 57-Auto-Physik & echte Getriebe, schwarze Scheiben ohne Innenraum, sauberes Flugplatz-HUD & Hockenheim-Tribuenen ----
+  stAdd('v2.1.11: LibreCorsa 57-Auto-Profile & Getriebe, schwarze Scheiben ohne Innenraum, Flugplatz-HUD & Hockenheim-Tribuenen', async () => {
+    const f = [], mass = [];
+    try {
+      // 1. Alle 57 Autos (inkl. alle 21 Rallye/Baja-Autos) haben eigene LibreCorsa-Profile (kein Rueckfall auf 'grund')
+      const alle57 = []
+        .concat(VF_AUTO_KLASSEN.gt3.autos, VF_AUTO_KLASSEN.f1.autos, VF_AUTO_KLASSEN.supercar.autos,
+          VF_AUTO_KLASSEN.classic_race.autos, VF_AUTO_KLASSEN.classic_fun.autos, VF_AUTO_KLASSEN.rally.autos);
+      for (const id of alle57) {
+        if (!VF_LP_AUTOS[id] || vfLpArt(id) === 'grund') f.push('LC-Profil fehlt: ' + id);
+      }
+      // Authentische Gangzahlen & Bauarten (412P = 5, F1 = 8, 499P = 7 AWD, Fusca/Mini = 4, GT3 = 6, Lynx/NSX = 5)
+      const sollGaenge = { ferrari412p: 5, formel26: 8, ferrarisf26: 8, ferrari499p: 7, p992gt3r: 6, fusca: 4, rally_mini: 4, lynx220: 5, nsx: 5, baja: 5, rally_quattro: 5, rally_impreza: 6 };
+      for (const [id, nG] of Object.entries(sollGaenge)) {
+        const W = vfLpWagen(id, 0);
+        if (W.i.length !== nG) f.push(id + ' Gaenge=' + W.i.length + ' (erwartet ' + nG + ')');
+      }
+      if (vfLpWagen('ferrari499p', 0).antrieb !== 'awd') f.push('499P nicht AWD');
+      if (vfLpWagen('rally_mini', 0).antrieb !== 'fwd') f.push('rally_mini nicht FWD');
+      if (!(vfLpWagen('ferrari412p', 0).sUp > vfLpWagen('formel26', 0).sUp * 4)) f.push('412P Schaltzeit nicht deutlich langsamer als F1');
+
+      // Vollgas-Pruefstand: 412P erreicht sauber Gang 5 (index 4), F1 erreicht Gang 8 (index 7), Mini/Fusca bleiben bei Gang 4 (index 3)
+      const bauEcht = (modell) => {
+        const e = new CarreraPhysicsEngine();
+        Object.assign(e.config, { gran: true, pacejka: true, tyreBlankets: true, tyreEffect: 1, brakeFadeEffect: 0,
+          fuelWeightEffect: 0, accelerationFactor: 1, brakeDecelBase: 0.72, steerResponse: 3.0 }, GRAN_WERTE.librecorsa);
+        e.setLcAuto(modell);
+        e.state.driveMode = 'forward';
+        return e;
+      };
+      const vollgasTest = (id, sek) => {
+        const e = bauEcht(id);
+        let maxG = 0, maxV = 0;
+        const steps = Math.round(sek / 0.045);
+        for (let i = 0; i < steps; i++) {
+          e.update({ throttle: 1, brake: 0, steering: 0, headlights: false }, 0.045);
+          if (e.state.currentGear > maxG) maxG = e.state.currentGear;
+          const v = e.state.speedKmh * REAL_SCALE;
+          if (v > maxV) maxV = v;
+        }
+        return { maxG: maxG + 1, maxV, ok: Number.isFinite(e.state.speedKmh) };
+      };
+      const t412 = vollgasTest('ferrari412p', 18);
+      const tF1  = vollgasTest('formel26', 14);
+      const tMin = vollgasTest('rally_mini', 18);
+      const tQtr = vollgasTest('rally_quattro', 12);
+      if (!t412.ok || t412.maxG !== 5) f.push('412P erreichte Gang ' + t412.maxG + ' (erwartet 5, v=' + t412.maxV.toFixed(0) + ')');
+      if (!tF1.ok || tF1.maxG !== 8 || !(tF1.maxV > 315)) f.push('F1 Gang=' + tF1.maxG + ' v=' + tF1.maxV.toFixed(0));
+      if (!tMin.ok || tMin.maxG !== 4) f.push('Mini FWD Gang=' + tMin.maxG + ' (erwartet 4)');
+      if (!tQtr.ok || tQtr.maxG !== 5) f.push('Quattro AWD Gang=' + tQtr.maxG + ' (erwartet 5)');
+      if (!(tF1.maxV > t412.maxV + 20 && t412.maxV > tMin.maxV + 60)) f.push('Vmax-Rangfolge unplausibel: F1=' + tF1.maxV.toFixed(0) + ' 412P=' + t412.maxV.toFixed(0) + ' Mini=' + tMin.maxV.toFixed(0));
+      mass.push('LC 57 Autos (412P ' + t412.maxG + 'G/' + Math.round(t412.maxV) + 'km/h, F1 ' + tF1.maxG + 'G/' + Math.round(tF1.maxV) + 'km/h, Mini ' + tMin.maxG + 'G FWD, Quattro ' + tQtr.maxG + 'G AWD)');
+
+      // 2. Schwarze undurchsichtige Scheiben bei den 5 Autos ohne Aussen-Innenraum (Scheinwerfer/Ruecklichter bleiben ausgenommen)
+      const hohl5 = ['fmccentre04', 'saxxon', 'gt3', 'amggt', 'v5r'];
+      const ajs = await Promise.all(hohl5.map((id) => fetch('img/autos/' + id + '/auto.json', { cache: 'no-store' }).then((r) => r.json())));
+      for (let i = 0; i < hohl5.length; i++) {
+        if (!(ajs[i].glas && ajs[i].glas.schwarz === true)) f.push(hohl5[i] + ' ohne glas.schwarz');
+      }
+      const tSw = vfTeilMeta({ name: 'WIFLGT_s_1', rolle: 'scheibe' }), tRl = vfTeilMeta({ name: 'WIRLGT_s_5', rolle: 'scheibe' }), tCab = vfTeilMeta({ name: 'WIFRONT_s_0', rolle: 'scheibe' });
+      if (tSw._glasArt !== 2 || tRl._glasArt !== 1 || tCab._glasArt !== 0) f.push('vfTeilMeta scheibe falsch: ' + [tSw._glasArt, tRl._glasArt, tCab._glasArt].join('/'));
+      mass.push('5 Hohlraum-Autos schwarz-verglast (Lichter klar)');
+
+      // 3. Flugplatz-HUD sauber ohne Gyro- & Speed-Knoepfe
+      if (vfFlugSpeedFaktor() !== 1) f.push('vfFlugSpeedFaktor != 1');
+      if (vfKnopfLeisteHtml().indexOf('data-vf="speed"') >= 0) f.push('Knopfleiste hat noch speed');
+      if (String(virtuellStarten).indexOf('vf-hub-speed') >= 0 || String(virtuellStarten).indexOf('vf-hub-gyro') >= 0) f.push('Flug-HUD hat noch speed/gyro-Knoepfe');
+      mass.push('Flugplatz-HUD sauber');
+
+      // 4. Hockenheim-Tribuenen AAA-Upgrade in szene.json
+      const hs = await fetch('img/strecken/hockenheim/szene.json', { cache: 'no-store' }).then((r) => r.json());
+      const hatTex = (hs.texturen || []).some((x) => x.datei === 'hockenheim_tribunes.webp');
+      const hatQ = (hs.teile || []).some((x) => String(x.name || '').indexOf('trib_hero_q') === 0 && x.stufe === 'q');
+      const hatP = (hs.teile || []).some((x) => String(x.name || '').indexOf('trib_hero_p') === 0 && x.stufe === 'p');
+      if (!hatTex) f.push('hockenheim_tribunes.webp fehlt in szene.json');
+      if (!hatQ || !hatP) f.push('trib_hero_q/p fehlt in szene.json');
+      if (!(hs.marken && Array.isArray(hs.marken.geprueft) && hs.marken.geprueft.indexOf('hockenheim_tribunes.webp') >= 0)) f.push('hockenheim_tribunes.webp nicht in marken.geprueft');
+      mass.push('Hockenheim-Tribuenen Q=' + (hs.dreiecke && hs.dreiecke.q) + '/P=' + (hs.dreiecke && hs.dreiecke.p));
     } catch (e) {
       f.push('Ausnahme: ' + (e && e.message || e));
     }

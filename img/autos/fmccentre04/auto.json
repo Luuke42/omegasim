@@ -586,5 +586,8 @@
   "vor": 0.93,
   "hoch": 1.19
  },
- "haubeLod": "haube"
+ "haubeLod": "haube",
+ "glas": {
+  "schwarz": true
+ }
 }

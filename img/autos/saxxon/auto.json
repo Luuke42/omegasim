@@ -799,5 +799,8 @@
   "SEATSP1_s_2",
   "SEATSP2_s_3",
   "TABLEAUSIDE_s_8"
- ]
+ ],
+ "glas": {
+  "schwarz": true
+ }
 }

@@ -4469,8 +4469,8 @@
     corvettec6r: [['compuware', 'Compuware #3']],
     // v2.0.60 BESTELLT: Corvette Z06 GT3.R (corvettec8r) 3 markenbereinigte Rennlackierungen (tools/corvettec8r_livree.py).
     corvettec8r: [['gelbschwarz', 'Gelb / Schwarz #81'], ['schwarzgelb', 'Schwarz / Gelb #82'], ['weissrot', 'Weiß / Rot #24']],
-    // v2.0.61 BESTELLT: Ferrari 412P (1967) 3 markenbereinigte Lackierungen (Weiss/Blau #25, Rot/Blau #26, Rosso Corsa).
-    ferrari412p: [['weissblau', 'Weiß / Blau #25'], ['rotblau', 'Rot / Blau #26'], ['rot', 'Rosso Corsa']],
+    // v2.0.65 BESTELLT: Ferrari 412P (1967) 5 markenbereinigte Lackierungen (Weiss/Blau #25, Rot/Blau #26, Rot/Weiss #22, Rot/Gelb #24, Rosso Corsa).
+    ferrari412p: [['weissblau', 'Weiß / Blau #25'], ['rotblau', 'Rot / Blau #26'], ['rotweiss', 'Rot / Weiß #22'], ['rotgelb', 'Rot / Gelb #24'], ['rot', 'Rosso Corsa']],
     spirit300: [['GTR', 'GTR'], ['sport', 'Sport']],
     // v1.6.96: die elf Lackierungen des Archer R-9 (Namen aus Speed Dreams, die Texturen liegen
     // in auto.json unter "livree"; sie ersetzen die Karosserietextur).

@@ -60,6 +60,8 @@ from ferrari412p import body, cockpit, mechanics, spec, textures, wheels
 EXTERIOR_TEX_KEYS = (
     "body_weissblau",
     "body_rotblau",
+    "body_rotweiss",
+    "body_rotgelb",
     "body_rot",
     "details",
     "glass",
@@ -319,13 +321,13 @@ def build_materials(tmp_pngs):
 
 
 def set_livery_and_wheels(mats, tmp_pngs, lid):
-    """Switch body paint and Campagnolo wheel PBR finishes across all 3 authentic 412P liveries."""
+    """Switch body paint and Campagnolo wheel PBR finishes across all 5 authentic 412P liveries."""
     if lid == "weissblau":
         b_png = tmp_pngs["body_weissblau"]
         w_png = tmp_pngs["wheel_weissblau"]
         swap_mat_tex(mats["body"], b_png)
         swap_mat_tex(mats["tire"], w_png)
-        # Gold/bronze magnesium star + sky-blue painted barrel + mirror chrome 3-ear spinner
+        # Gold/bronze magnesium star + royal-blue painted barrel + mirror chrome 3-ear spinner
         swap_mat_tex(mats["rim_star"], w_png, metal=0.78, rough=0.28, coat=0.08, coat_rough=0.06)
         swap_mat_tex(mats["rim_lip"], w_png, metal=0.15, rough=0.14, coat=0.85, coat_rough=0.025)
         swap_mat_tex(mats["rim_chrome"], w_png, metal=0.97, rough=0.08, coat=0.18, coat_rough=0.015)
@@ -338,14 +340,23 @@ def set_livery_and_wheels(mats, tmp_pngs, lid):
         swap_mat_tex(mats["rim_star"], w_png, metal=0.18, rough=0.16, coat=0.85, coat_rough=0.025)
         swap_mat_tex(mats["rim_lip"], w_png, metal=0.18, rough=0.16, coat=0.85, coat_rough=0.025)
         swap_mat_tex(mats["rim_chrome"], w_png, metal=0.97, rough=0.08, coat=0.18, coat_rough=0.015)
-    elif lid == "rot":
-        b_png = tmp_pngs["body_rot"]
+    elif lid == "rotweiss":
+        b_png = tmp_pngs["body_rotweiss"]
+        w_png = tmp_pngs["wheel_weissblau"]
+        swap_mat_tex(mats["body"], b_png)
+        swap_mat_tex(mats["tire"], w_png)
+        # #22 White Roof: Gold/bronze magnesium star + royal-blue barrel + mirror chrome 3-ear spinner
+        swap_mat_tex(mats["rim_star"], w_png, metal=0.78, rough=0.28, coat=0.08, coat_rough=0.06)
+        swap_mat_tex(mats["rim_lip"], w_png, metal=0.15, rough=0.14, coat=0.85, coat_rough=0.025)
+        swap_mat_tex(mats["rim_chrome"], w_png, metal=0.97, rough=0.08, coat=0.18, coat_rough=0.015)
+    elif lid in ("rotgelb", "rot"):
+        b_png = tmp_pngs["body_rotgelb" if lid == "rotgelb" else "body_rot"]
         w_png = tmp_pngs["wheel_rot"]
         swap_mat_tex(mats["body"], b_png)
         swap_mat_tex(mats["tire"], w_png)
-        # Gold/bronze magnesium star + polished aluminum barrel + mirror chrome 3-ear spinner
+        # Full satin Campagnolo magnesium-gold star AND deep-dish barrel + mirror chrome 3-ear spinner (#24/#21!)
         swap_mat_tex(mats["rim_star"], w_png, metal=0.78, rough=0.28, coat=0.08, coat_rough=0.06)
-        swap_mat_tex(mats["rim_lip"], w_png, metal=0.96, rough=0.10, coat=0.15, coat_rough=0.020)
+        swap_mat_tex(mats["rim_lip"], w_png, metal=0.78, rough=0.26, coat=0.10, coat_rough=0.04)
         swap_mat_tex(mats["rim_chrome"], w_png, metal=0.97, rough=0.08, coat=0.18, coat_rough=0.015)
     else:
         raise ValueError(f"Unknown Ferrari 412P livery id: {lid!r}")
@@ -573,6 +584,21 @@ def export_omegasim(objs, headlamps):
                 },
             },
             {
+                "id": "rotweiss",
+                "name": "Rot / Weiß #22",
+                "tex": "ferrari412p_body_rotweiss.webp",
+                "vorschau": "vorschau_rotweiss.webp",
+            },
+            {
+                "id": "rotgelb",
+                "name": "Rot / Gelb #24",
+                "tex": "ferrari412p_body_rotgelb.webp",
+                "vorschau": "vorschau_rotgelb.webp",
+                "radTex": {
+                    "ferrari412p_wheel_weissblau.webp": "ferrari412p_wheel_rot.webp",
+                },
+            },
+            {
                 "id": "rot",
                 "name": "Rosso Corsa",
                 "tex": "ferrari412p_body_rot.webp",
@@ -760,7 +786,7 @@ def export_omegasim(objs, headlamps):
             "Ferrari 412P (1967, ferrari412p)\n"
             "Eigenbau fuer OmegaSim in Blender 5.3 (tools/blender_ferrari412p.py & tools/ferrari412p/*)\n"
             "nach historischen 1967er Ferrari-412P-Referenzfotos.\n"
-            "Lackierungen: Weiss / Blau #25 (Standard), Rot / Blau #26 und Rosso Corsa.\n"
+            "Lackierungen: Weiss / Blau #25 (Standard), Rot / Blau #26, Rot / Weiss #22 (weisses Dach), Rot / Gelb #24 (gelber Streifen) und Rosso Corsa.\n"
             "Lizenz: AGPL-3.0 (wie OmegaSim).\n"
         )
 
@@ -928,10 +954,12 @@ def render_previews_and_exterior_proofs(mats, tmp_pngs, proof_dir, samples=48, s
         except OSError:
             pass
 
-    # 1. Unified Studio Garage Previews for all 3 liveries
+    # 1. Unified Studio Garage Previews for all 5 liveries
     for lid, out_fn in (
         ("weissblau", "vorschau.webp"),
         ("rotblau",   "vorschau_rotblau.webp"),
+        ("rotweiss",  "vorschau_rotweiss.webp"),
+        ("rotgelb",   "vorschau_rotgelb.webp"),
         ("rot",       "vorschau_rot.webp"),
     ):
         set_livery_and_wheels(mats, tmp_pngs, lid)
@@ -995,6 +1023,20 @@ def render_previews_and_exterior_proofs(mats, tmp_pngs, proof_dir, samples=48, s
         # 09: Close-up looking straight into the clear rear canopy at 12 brass V12 stacks & red cam covers
         _shoot(scene, cam, cd, os.path.join(proof_dir, "09_closeup_v12_engine.png"),
                (1.15, -2.45, 1.72), (0.0, -1.12, 0.54), 58.0, W, H, samples=samples)
+
+        # 11: Rot / Weiss #22 (White Roof) front 3/4 high hero
+        set_livery_and_wheels(mats, tmp_pngs, "rotweiss")
+        _shoot(scene, cam, cd, os.path.join(proof_dir, "11_rotweiss_front34.png"),
+               (-4.60, 4.15, 1.55), (0.0, 0.05, 0.44), 48.0, W, H, samples=samples)
+
+        # 12: Rot / Gelb #24 (Yellow Center Stripe) front 3/4 + rear 3/4 + dead-on side!
+        set_livery_and_wheels(mats, tmp_pngs, "rotgelb")
+        _shoot(scene, cam, cd, os.path.join(proof_dir, "12_rotgelb_front34.png"),
+               (-4.70, 4.35, 1.05), (0.0, 0.05, 0.44), 48.0, W, H, samples=samples)
+        _shoot(scene, cam, cd, os.path.join(proof_dir, "13_rotgelb_rear34.png"),
+               (-4.55, -4.35, 1.08), (0.0, -0.10, 0.45), 48.0, W, H, samples=samples)
+        _shoot(scene, cam, cd, os.path.join(proof_dir, "14_rotgelb_side.png"),
+               (-10.20, 0.0, 0.46), (0.0, 0.0, 0.46), 72.0, W, H, samples=samples)
 
         # 10 fallback ONLY when --skip-cockpit is set (otherwise cockpit pass renders the full VR cockpit!)
         if skip_cockpit:

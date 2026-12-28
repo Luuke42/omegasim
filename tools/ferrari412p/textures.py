@@ -30,10 +30,10 @@ BODY_OUT_SIZE = 2048
 SS = 2
 BODY_SS_SIZE = BODY_OUT_SIZE * SS  # 4096x4096 supersampled master canvas
 
-# Pixels-per-meter on the 4096x4096 supersampled canvas (derived directly from V3 spec.py!)
-PPM_TOP_Z = (1600.0 / 4.28) * SS    # 747.66 px/m along +Z (+px)
+# Pixels-per-meter on the 4096x4096 supersampled canvas (derived directly from V8 spec.py!)
+PPM_TOP_Z = (1600.0 / 4.48) * SS    # 714.29 px/m along +Z (+px)
 PPM_TOP_X = (720.0 / 1.92) * SS     # 750.00 px/m along -X (+py)
-PPM_SIDE_Z = (1600.0 / 4.28) * SS   # 747.66 px/m along Z (+-px)
+PPM_SIDE_Z = (1600.0 / 4.48) * SS   # 714.29 px/m along Z (+-px)
 PPM_SIDE_Y = (380.0 / 1.06) * SS    # 716.98 px/m along -Y (+py, V3 y: 1.10..0.04)
 PPM_END_X = (740.0 / 1.92) * SS     # 770.83 px/m along X (REAR/FRONT)
 PPM_END_Y = (376.0 / 0.92) * SS     # 817.39 px/m along Y (REAR/FRONT, V3 y: 0.96..0.04)
@@ -367,6 +367,132 @@ def _render_number_26_roundel():
     return Image.fromarray(rgba, "RGBA")
 
 
+def _digit_2_sdf(u, v, u_off=0.0):
+    """Reusable crisp vintage 1967 Le Mans '2' SDF in normalized [0..1] square."""
+    ul = u - u_off
+    pts_top = _sample_chain([
+        ((0.175, 0.365), (0.190, 0.220), (0.330, 0.195), (0.410, 0.255)),
+        ((0.410, 0.255), (0.475, 0.305), (0.470, 0.435), (0.385, 0.530)),
+        ((0.385, 0.530), (0.305, 0.620), (0.215, 0.695), (0.168, 0.762)),
+    ], steps=20)
+    pts_bot = np.array([[0.168, 0.762], [0.460, 0.762]], dtype=np.float32)
+    s_a = _polyline_sdf(
+        ul, v, pts_top, 0.0,
+        cap_start=((0.175, 0.365), (-0.18, 0.98)),
+        cap_end=((0.168, 0.762), (-0.70, 0.71)),
+    )
+    s_b = _polyline_sdf(
+        ul, v, pts_bot, 0.0,
+        cap_start=((0.148, 0.762), (-1.0, 0.0)),
+        cap_end=((0.465, 0.762), (1.0, 0.0)),
+    )
+    return np.minimum(s_a, s_b)
+
+
+def _render_number_22_roundel():
+    """Render authentic 1967 Le Mans #22 crisp white circular roundel with bold charcoal '22'."""
+    S = 768
+    yy, xx = np.mgrid[0:S, 0:S].astype(np.float32)
+    u0 = xx / S
+    v0 = yy / S
+    u = u0 + (v0 - 0.50) * 0.042
+    v = v0
+
+    r_disc = np.hypot(u0 - 0.50, v0 - 0.50)
+    aa = 1.6 / S
+    disc_alpha = _smoothstep_arr(0.478 + aa, 0.478 - aa, r_disc)
+
+    d_left = _digit_2_sdf(u, v, u_off=-0.015)
+    d_right = _digit_2_sdf(u, v, u_off=0.355)
+    d_num = np.minimum(d_left, d_right)
+
+    white = np.array([247.0, 246.0, 240.0], dtype=np.float32)
+    edge_tint = np.array([228.0, 226.0, 220.0], dtype=np.float32)
+    black = np.array([18.0, 19.0, 23.0], dtype=np.float32)
+    edge_blend = _smoothstep_arr(0.455, 0.478, r_disc)
+    rgb = np.zeros((S, S, 3), dtype=np.float32)
+    for c in range(3):
+        rgb[..., c] = white[c] * (1.0 - 0.35 * edge_blend) + edge_tint[c] * (0.35 * edge_blend)
+    a_blk = _smoothstep_arr(0.050 + aa, 0.050 - aa, d_num)
+    for c in range(3):
+        rgb[..., c] = black[c] * a_blk + rgb[..., c] * (1.0 - a_blk)
+
+    rgba = np.zeros((S, S, 4), dtype=np.uint8)
+    rgba[..., :3] = np.clip(np.round(rgb), 0, 255).astype(np.uint8)
+    rgba[..., 3] = np.clip(np.round(disc_alpha * 255.0), 0, 255).astype(np.uint8)
+    return Image.fromarray(rgba, "RGBA")
+
+
+def _render_number_24_roundel():
+    """Render authentic 1967 Le Mans #24 crisp white circular roundel with bold charcoal '24'."""
+    S = 768
+    yy, xx = np.mgrid[0:S, 0:S].astype(np.float32)
+    u0 = xx / S
+    v0 = yy / S
+    u = u0 + (v0 - 0.50) * 0.038
+    v = v0
+
+    r_disc = np.hypot(u0 - 0.50, v0 - 0.50)
+    aa = 1.6 / S
+    disc_alpha = _smoothstep_arr(0.478 + aa, 0.478 - aa, r_disc)
+
+    d2 = _digit_2_sdf(u, v, u_off=-0.015)
+
+    # Crisp angular racing '4' (right half: u in [0.51..0.85], v in [0.22..0.77])
+    pts_4_diag = np.array([[0.740, 0.220], [0.515, 0.595]], dtype=np.float32)
+    pts_4_bar = np.array([[0.515, 0.595], [0.855, 0.595]], dtype=np.float32)
+    pts_4_stem = np.array([[0.740, 0.220], [0.740, 0.770]], dtype=np.float32)
+    s4a = _polyline_sdf(u, v, pts_4_diag, 0.0, cap_start=((0.740, 0.220), (0.0, -1.0)))
+    s4b = _polyline_sdf(u, v, pts_4_bar, 0.0, cap_start=((0.510, 0.595), (-1.0, 0.0)), cap_end=((0.858, 0.595), (1.0, 0.0)))
+    s4c = _polyline_sdf(u, v, pts_4_stem, 0.0, cap_start=((0.740, 0.215), (0.0, -1.0)), cap_end=((0.740, 0.774), (0.0, 1.0)))
+    d4 = np.minimum(np.minimum(s4a, s4b), s4c)
+    d_num = np.minimum(d2, d4)
+
+    white = np.array([247.0, 246.0, 240.0], dtype=np.float32)
+    edge_tint = np.array([228.0, 226.0, 220.0], dtype=np.float32)
+    black = np.array([18.0, 19.0, 23.0], dtype=np.float32)
+    edge_blend = _smoothstep_arr(0.455, 0.478, r_disc)
+    rgb = np.zeros((S, S, 3), dtype=np.float32)
+    for c in range(3):
+        rgb[..., c] = white[c] * (1.0 - 0.35 * edge_blend) + edge_tint[c] * (0.35 * edge_blend)
+    a_blk = _smoothstep_arr(0.050 + aa, 0.050 - aa, d_num)
+    for c in range(3):
+        rgb[..., c] = black[c] * a_blk + rgb[..., c] * (1.0 - a_blk)
+
+    rgba = np.zeros((S, S, 4), dtype=np.uint8)
+    rgba[..., :3] = np.clip(np.round(rgb), 0, 255).astype(np.uint8)
+    rgba[..., 3] = np.clip(np.round(disc_alpha * 255.0), 0, 255).astype(np.uint8)
+    return Image.fromarray(rgba, "RGBA")
+
+
+def _render_scuderia_corsa_script():
+    """Render bold italic white de-branded 'SCUDERIA CORSA' rear-fender script for #22 White Roof."""
+    W, H = 960, 160
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    dr = ImageDraw.Draw(img)
+    font = _load_font(["ariblk.ttf", "arialbd.ttf", "impact.ttf"], 88)
+    txt = "SCUDERIA CORSA"
+    bb = dr.textbbox((0, 0), txt, font=font)
+    tw, th = bb[2] - bb[0], bb[3] - bb[1]
+    dr.text(((W - tw) * 0.5 - bb[0], (H - th) * 0.5 - bb[1]), txt, fill=(248, 248, 244, 255), font=font)
+    # Vintage forward racing slant
+    img = img.transform(img.size, Image.AFFINE, (1.0, 0.22, -H * 0.11, 0.0, 1.0, 0.0), resample=Image.BICUBIC)
+    return img
+
+
+def _render_prova_plate():
+    """Render authentic 1967 white stencil 'PROVA / MO-159' rear-fascia plate for #24."""
+    W, H = 360, 220
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    dr = ImageDraw.Draw(img)
+    font = _load_font(["georgia.ttf", "timesbd.ttf", "arialbd.ttf"], 72)
+    for txt, cy in (("PROVA", 62), ("MO-159", 150)):
+        bb = dr.textbbox((0, 0), txt, font=font)
+        tw, th = bb[2] - bb[0], bb[3] - bb[1]
+        dr.text(((W - tw) * 0.5 - bb[0], cy - th * 0.5 - bb[1]), txt, fill=(246, 246, 242, 248), font=font)
+    return img
+
+
 # ---------------- High-Res De-Branded Emblems & Vintage Racing Decals ----------------
 
 def _draw_prancing_stallion(draw, x0, y0, w, h, color=(20, 21, 24)):
@@ -523,28 +649,34 @@ def _render_stallion_shield(variant="narc"):
 
 
 def _render_roof_narc():
-    """Bold red-with-blue-outline 'N.A.R.C.' roof crown graphic (Photo 7!)."""
+    """Bold vintage racing black 'N.A.R.C.' lengthwise roof-side lettering (matches Carrera #25 roof!)."""
     W, H = 960, 260
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     dr = ImageDraw.Draw(img)
 
-    font = _load_font(["ariblk.ttf", "impact.ttf", "arialbd.ttf"], 172)
+    font = _load_font(["ariblk.ttf", "arialbd.ttf", "impact.ttf"], 188)
     txt = "N.A.R.C."
     bb = dr.textbbox((0, 0), txt, font=font)
     tw, th = bb[2] - bb[0], bb[3] - bb[1]
     tx = (W - tw) * 0.5 - bb[0]
     ty = (H - th) * 0.5 - bb[1]
+    dr.text((tx, ty), txt, fill=(18, 20, 24, 255), font=font)
+    return img
 
-    ivory = (239, 236, 226, 255)
-    navy = (24, 42, 104, 255)
-    crimson = (204, 26, 32, 255)
 
-    # Outer ivory keyline so letters pop cleanly over the navy roof stripe
-    dr.text((tx, ty), txt, fill=ivory, font=font, stroke_width=18, stroke_fill=ivory)
-    # Crisp navy racing outline
-    dr.text((tx, ty), txt, fill=navy, font=font, stroke_width=9, stroke_fill=navy)
-    # Rich crimson-red main letter fill
-    dr.text((tx, ty), txt, fill=crimson, font=font)
+def _render_tail_banner():
+    """Crisp vintage black 'NORTH AMERICAN RACING CLUB' banner across rear Kamm spoiler lip!"""
+    W, H = 1800, 140
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    dr = ImageDraw.Draw(img)
+
+    font = _load_font(["arialbd.ttf", "ariblk.ttf", "impact.ttf"], 84)
+    txt = "NORTH AMERICAN RACING CLUB"
+    bb = dr.textbbox((0, 0), txt, font=font)
+    tw, th = bb[2] - bb[0], bb[3] - bb[1]
+    tx = (W - tw) * 0.5 - bb[0]
+    ty = (H - th) * 0.5 - bb[1]
+    dr.text((tx, ty), txt, fill=(20, 22, 26, 255), font=font)
     return img
 
 
@@ -773,23 +905,14 @@ def _paint_body_panel_details(img, dr, seam_col, recess_col, rivet_hi, rivet_sh,
         s1 = side_fn(-2.14, 0.040)
         dr.rectangle([min(s0[0], s1[0]), min(s0[1], s1[1]), max(s0[0], s1[0]), max(s0[1], s1[1])], fill=seam_col)
 
-    # ---- 3. REAR Tail Fascia: V5 Kamm-Tail Boxed-Pan Seams & Rivets (higher 0.782 m tail!) ----
-    r_tl = _rear(0.37, 0.345)
-    r_br = _rear(-0.37, 0.132)
-    dr.rectangle([r_tl[0], r_tl[1], r_br[0], r_br[1]], outline=seam_col, width=w_seam)
-    sl_l = _rear(0.195, 0.285)
-    sl_r = _rear(-0.195, 0.245)
-    dr.rounded_rectangle([sl_l[0], sl_l[1], sl_r[0], sl_r[1]], radius=12, fill=recess_col, outline=seam_col, width=2)
-
+    # ---- 3. REAR Tail Fascia: V7c Kamm-Tail Seams & Rivets (synced to REAR_BAY_Y_BOT=0.445, TOP=0.672, spoiler=0.790!) ----
     r_rad_rear = 3.4 if draw_strong_rivets else 2.6
-    for y_row in (0.345, 0.375):
-        _draw_rivet_line(dr, _rear(0.76, y_row), _rear(0.37, y_row), 9, r_rad_rear, rivet_hi, rivet_sh, rivet_mid)
-        _draw_rivet_line(dr, _rear(-0.37, y_row), _rear(-0.76, y_row), 9, r_rad_rear, rivet_hi, rivet_sh, rivet_mid)
-    if draw_strong_rivets:
-        _draw_rivet_line(dr, _rear(0.28, 0.345), _rear(-0.28, 0.345), 9, r_rad_rear * 0.9, rivet_hi, rivet_sh, rivet_mid)
-    for x_col in (0.61, 0.37, -0.37, -0.61):
-        _draw_rivet_line(dr, _rear(x_col, 0.630), _rear(x_col, 0.140), 12, r_rad_rear, rivet_hi, rivet_sh, rivet_mid)
-    _draw_rivet_line(dr, _rear(0.78, 0.752), _rear(-0.78, 0.752), 24, r_rad_rear * 0.9, rivet_hi, rivet_sh, rivet_mid)
+    for y_row in (0.370, 0.415):
+        _draw_rivet_line(dr, _rear(0.78, y_row), _rear(0.41, y_row), 9, r_rad_rear, rivet_hi, rivet_sh, rivet_mid)
+        _draw_rivet_line(dr, _rear(-0.41, y_row), _rear(-0.78, y_row), 9, r_rad_rear, rivet_hi, rivet_sh, rivet_mid)
+    for x_col in (0.64, 0.41, -0.41, -0.64):
+        _draw_rivet_line(dr, _rear(x_col, 0.670), _rear(x_col, 0.340), 10, r_rad_rear, rivet_hi, rivet_sh, rivet_mid)
+    _draw_rivet_line(dr, _rear(0.82, 0.700), _rear(-0.82, 0.700), 28, r_rad_rear * 0.85, rivet_hi, rivet_sh, rivet_mid)
 
     # ---- 4. FRONT Island Subtle Lower Underbody Shadow ----
     f0 = _front(-0.88, 0.075)
@@ -820,98 +943,87 @@ def _make_base_paint_canvas(base_rgb, seed, micro_amp=4.5):
 # ---------------- Livery 1: body_weissblau (#25 N.A.R.C. Le Mans — Photos 5, 6, 7, 8) ----------------
 
 def _paint_body_weissblau():
-    # Base: Warm Vintage Cream / Ivory White (#EFECE2)
-    img = _make_base_paint_canvas((239.0, 236.0, 226.0), seed=4121, micro_amp=4.0)
+    # Base: Crisp Classic Racing White (#F2F1EC) matching Carrera Exclusiv N.A.R.C. #25!
+    img = _make_base_paint_canvas((242.0, 241.0, 236.0), seed=4121, micro_amp=3.5)
     dr = ImageDraw.Draw(img)
 
-    navy = (24, 42, 104)        # Deep Navy Racing Blue (#182A68)
-    yellow_ov = (246, 206, 24)  # Yellow oval side marker
-    seam_col = (118, 114, 104)
+    royal_blue = (18, 72, 184)  # Iconic vivid N.A.R.C. Royal Racing Blue center stripe (exact top_down.png!)
+    yellow_ov = (246, 206, 20)  # Yellow round side marker
+    seam_col = (122, 120, 114)
     recess_col = (20, 22, 26)
-    rivet_hi = (254, 253, 249)
-    rivet_sh = (138, 134, 124)
-    rivet_mid = (214, 212, 204)
+    rivet_hi = (254, 253, 250)
+    rivet_sh = (140, 138, 132)
+    rivet_mid = (218, 216, 210)
 
-    # 1. Authentic Deep Navy Racing Blue center stripe (|x| < 0.082 m!)
-    #    STOPS cleanly at the V3 rear lip of the hood radiator extractor (z <= 1.12, Photo 5!):
-    #    front nose valley (z > 1.12) & front mouth septum remain PURE CREAM WHITE!
-    w_half = 0.082
-    # TOP: radiator extractor rear lip (z=+1.12) -> cowl -> roof -> rear deck -> ducktail (z=-2.14)
+    # 1. Iconic Royal Racing Blue center stripe (|x| <= 0.106 m!) on TOP ONLY:
+    #    Runs cleanly from rear edge of hood radiator slot (z = +1.28) across roof & rear deck to Kamm tail (z = -2.06);
+    #    rear vertical fascia stays pure racing white (exact rear_deadon.png!)
+    w_half = 0.106
     t0 = _top(w_half, -2.14)
-    t1 = _top(-w_half, 1.12)
-    dr.rectangle([min(t0[0], t1[0]), min(t0[1], t1[1]), max(t0[0], t1[0]), max(t0[1], t1[1])], fill=navy)
-    # REAR: seamless over ducktail & rear tail panel above & below spare-wheel bay (photo4_rear_grid!)
-    r0 = _rear(w_half, 0.96)
-    r1 = _rear(-w_half, 0.04)
-    dr.rectangle([min(r0[0], r1[0]), min(r0[1], r1[1]), max(r0[0], r1[0]), max(r0[1], r1[1])], fill=navy)
+    t1 = _top(-w_half, 1.28)
+    dr.rectangle([min(t0[0], t1[0]), min(t0[1], t1[1]), max(t0[0], t1[0]), max(t0[1], t1[1])], fill=royal_blue)
 
-    # 2. Panel shutlines & embossed micro-rivet rows (NO painted 2D louver bars — real 3D louvers in body.py!)
+    # 2. Panel shutlines & embossed micro-rivet rows
     _paint_body_panel_details(img, dr, seam_col, recess_col, rivet_hi, rivet_sh, rivet_mid, draw_strong_rivets=True)
 
-    # 3. High-res Vector Graphics & Decals (V3 Photo-Calibrated to photo7_exact_grid & photo4_rear_grid!)
+    # 3. High-res Vector Graphics & Decals (V7c 1:1 locked to side_right, top_down & rear_deadon!)
     num25_plain = _render_number_25(ivory_halo=False)
     roof_narc = _render_roof_narc()
+    tail_banner = _render_tail_banner()
     narc_shield = _render_stallion_shield(variant="narc")
-    sol_badge = _render_sol_scallop()
     cat_left = _render_cat_flag_badge(facing_left=True)
     cat_right = _render_cat_flag_badge(facing_left=False)
-    scrut = _render_scrutineering_badge()
 
-    # Center front hood '25' on pure cream-white nose valley (TOP, x=0, z=+1.66, upright from FRONT -> rot=+90)
-    hx, hy = _top(0.0, 1.66)
-    _paste_metric(img, num25_plain, hx, hy, 0.46, 0.36, PPM_TOP_Z, PPM_TOP_X, rot_deg=90.0)
+    # Center front hood '25' on pure white stretched nose valley (TOP, x=0, z=+1.78, upright from FRONT -> rot=+90)
+    hx, hy = _top(0.0, 1.78)
+    _paste_metric(img, num25_plain, hx, hy, 0.50, 0.39, PPM_TOP_Z, PPM_TOP_X, rot_deg=90.0)
 
-    # Small yellow stallion nose crest near front tip ahead of hood '25' (TOP, x=0, z=+1.89)
-    nx, ny = _top(0.0, 1.89)
-    _paste_metric(img, narc_shield, nx, ny, 0.056, 0.070, PPM_TOP_Z, PPM_TOP_X, rot_deg=90.0)
+    # Tiny yellow stallion nose crest centered between '2' and '5' on front hood (TOP, x=0, z=+1.80)
+    nx, ny = _top(0.0, 1.80)
+    _paste_metric(img, narc_shield, nx, ny, 0.044, 0.056, PPM_TOP_Z, PPM_TOP_X, rot_deg=90.0)
 
-    # Bold red-with-blue-outline 'N.A.R.C.' across roof crown (TOP, z=-0.12, upright from FRONT -> rot=+90!)
-    rx, ry = _top(0.0, -0.12)
-    _paste_metric(img, roof_narc, rx, ry, 0.76, 0.21, PPM_TOP_Z, PPM_TOP_X, rot_deg=90.0)
+    # Twin bold black lengthwise 'N.A.R.C.' graphics flanking the royal-blue roof stripe (exact top_down.png!)
+    for sx, rot_r in ((1.0, 180.0), (-1.0, 0.0)):
+        rx, ry = _top(sx * 0.235, -0.10)
+        _paste_metric(img, roof_narc, rx, ry, 0.56, 0.145, PPM_TOP_Z, PPM_TOP_X, rot_deg=rot_r)
+        # Yellow stallion shield cleanly on B-pillar shoulder top
+        shx, shy = _top(sx * 0.43, -0.64)
+        _paste_metric(img, narc_shield, shx, shy, 0.092, 0.108, PPM_TOP_Z, PPM_TOP_X, rot_deg=rot_r)
 
-    # B-pillar curved sail panel yellow N.A.R.C. stallion shield & tiny SOL scallop aligned on TOP UV island!
-    for sx, rot_side in ((1.0, 180.0), (-1.0, 0.0)):
-        shx, shy = _top(sx * 0.56, -0.52)
-        _paste_metric(img, narc_shield, shx, shy, 0.110, 0.112, PPM_TOP_Z, PPM_TOP_X, rot_deg=rot_side)
-        slx, sly = _top(sx * 0.45, -0.50)
-        _paste_metric(img, sol_badge, slx, sly, 0.084, 0.052, PPM_TOP_Z, PPM_TOP_X, rot_deg=rot_side)
+    # Asymmetric tilted rear fender deck '25' on left-rear haunch (TOP, x=+0.58, z=-1.68, matching top_down.png!)
+    dx, dy = _top(0.58, -1.68)
+    _paste_metric(img, num25_plain, dx, dy, 0.42, 0.32, PPM_TOP_Z, PPM_TOP_X, rot_deg=-58.0)
 
-    # Asymmetric right rear fender deck '25' (TOP, x=-0.56, z=-1.68, upright from REAR -> rot=-90! photo4_rear_grid!)
-    dx, dy = _top(-0.56, -1.68)
-    _paste_metric(img, num25_plain, dx, dy, 0.38, 0.29, PPM_TOP_Z, PPM_TOP_X, rot_deg=-90.0)
-
-    # Both doors & flanks: calibrated directly to V5 p13_side_pxgrid (beltline 0.664 m, roof 0.955 m)!
+    # Both doors & flanks: locked 1:1 to V10 sleek beltline (ZERO UV cut on curved upper door shoulder!)
     for side_fn, cat_stamp in ((_left, cat_left), (_right, cat_right)):
-        # Door '25' centered at z=+0.02, y=0.415 m
-        px, py = side_fn(0.02, 0.415)
-        _paste_metric(img, num25_plain, px, py, 0.42, 0.31, PPM_SIDE_Z, PPM_SIDE_Y, rot_deg=0.0)
+        # Large bold door '25' centered cleanly below rounded door shoulder (z=+0.02, y=0.382 m)
+        px, py = side_fn(0.02, 0.382)
+        _paste_metric(img, num25_plain, px, py, 0.45, 0.33, PPM_SIDE_Z, PPM_SIDE_Y, rot_deg=0.0)
 
-        # Bright yellow oval side marker on upper front door shoulder (z=+0.42, y=0.610 m)
-        ox, oy = side_fn(0.42, 0.610)
-        rx_ov = 0.052 * PPM_SIDE_Z
-        ry_ov = 0.024 * PPM_SIDE_Y
+        # Bright yellow round side marker ahead of door '25' (z=+0.50, y=0.515 m)
+        ox, oy = side_fn(0.50, 0.515)
+        rx_ov = 0.040 * PPM_SIDE_Z
+        ry_ov = 0.034 * PPM_SIDE_Y
         dr.ellipse(
             [ox - rx_ov, oy - ry_ov, ox + rx_ov, oy + ry_ov],
-            fill=yellow_ov, outline=(178, 146, 18), width=3,
+            fill=yellow_ov, outline=(190, 158, 16), width=3,
         )
 
-        # Tiny circular technical scrutineering disc forward of yellow oval (z=+0.70, y=0.605 m)
-        tx, ty = side_fn(0.70, 0.605)
-        _paste_metric(img, scrut, tx, ty, 0.046, 0.046, PPM_SIDE_Z, PPM_SIDE_Y, rot_deg=0.0)
+        # Yellow stallion shield ahead of yellow dot behind front wheel (z=+0.72, y=0.458 m)
+        sx_f, sy_f = side_fn(0.72, 0.458)
+        _paste_metric(img, narc_shield, sx_f, sy_f, 0.070, 0.092, PPM_SIDE_Z, PPM_SIDE_Y, rot_deg=0.0)
 
-        # Upright V5 B-pillar yellow N.A.R.C. shield (z=-0.52, y=0.815 m) & tiny SOL scallop above (z=-0.52, y=0.905 m)!
-        sx_b, sy_b = side_fn(-0.52, 0.815)
-        _paste_metric(img, narc_shield, sx_b, sy_b, 0.100, 0.122, PPM_SIDE_Z, PPM_SIDE_Y, rot_deg=0.0)
-        bx, by = side_fn(-0.52, 0.905)
-        _paste_metric(img, sol_badge, bx, by, 0.080, 0.046, PPM_SIDE_Z, PPM_SIDE_Y, rot_deg=0.0)
+        # Upright B-pillar yellow N.A.R.C. shield (z=-0.64, y=0.858 m!)
+        sx_b, sy_b = side_fn(-0.64, 0.858)
+        _paste_metric(img, narc_shield, sx_b, sy_b, 0.086, 0.104, PPM_SIDE_Z, PPM_SIDE_Y, rot_deg=0.0)
 
-        # Tiny checkered racing-cat flag badge behind door (z=-0.58, y=0.555 m)
-        cx, cy = side_fn(-0.58, 0.555)
-        _paste_metric(img, cat_stamp, cx, cy, 0.118, 0.062, PPM_SIDE_Z, PPM_SIDE_Y, rot_deg=0.0)
+        # Checkered racing-cat flag badge behind door (z=-0.66, y=0.468 m)
+        cx, cy = side_fn(-0.66, 0.468)
+        _paste_metric(img, cat_stamp, cx, cy, 0.122, 0.066, PPM_SIDE_Z, PPM_SIDE_Y, rot_deg=0.0)
 
-    # Rear left tail fascia: yellow rectangular N.A.R.C. shield (REAR, x=+0.468, y=0.490 m)
-    rsx, rsy = _rear(0.468, 0.490)
-    _paste_metric(img, narc_shield, rsx, rsy, 0.116, 0.146, PPM_END_X, PPM_END_Y, rot_deg=0.0)
+    # Iconic crisp black 'NORTH AMERICAN RACING CLUB' banner across upper rear Kamm spoiler lip!
+    bx_r, by_r = _rear(0.0, 0.742)
+    _paste_metric(img, tail_banner, bx_r, by_r, 1.32, 0.092, PPM_END_X, PPM_END_Y, rot_deg=0.0)
 
     return img.resize((BODY_OUT_SIZE, BODY_OUT_SIZE), Image.LANCZOS)
 
@@ -919,8 +1031,8 @@ def _paint_body_weissblau():
 # ---------------- Livery 2: body_rotblau (#26 Rot / Blau — Photos 10, 12, 14) ----------------
 
 def _paint_body_rotblau():
-    # Base: Deep Rich Glossy Rosso Corsa (#C41016)
-    img = _make_base_paint_canvas((196.0, 16.0, 22.0), seed=4122, micro_amp=4.2)
+    # Base: Deep Rich Glossy Rosso Corsa (#AC0A0E — deep museum Ferrari crimson under AgX!)
+    img = _make_base_paint_canvas((172.0, 10.0, 14.0), seed=4122, micro_amp=3.8)
     dr = ImageDraw.Draw(img)
 
     sky_blue = (53, 164, 224)    # Vivid Electric Sky-Blue (#35A4E0) matching Campagnolo wheels!
@@ -988,28 +1100,28 @@ def _paint_body_rotblau():
     good_race = _render_good_race_diamond()
     scud_shield = _render_stallion_shield(variant="scuderia")
 
-    # Front hood roundel (TOP, R=0.285 m -> dia=0.57 m, x=0, z=+1.63, upright from FRONT -> rot=+90)
-    hx, hy = _top(0.0, 1.63)
+    # Front hood roundel on stretched nose (TOP, R=0.285 m -> dia=0.57 m, x=0, z=+1.76, upright from FRONT -> rot=+90)
+    hx, hy = _top(0.0, 1.76)
     _paste_metric(img, roundel26, hx, hy, 0.56, 0.56, PPM_TOP_Z, PPM_TOP_X, rot_deg=90.0)
 
     # Right rear fender top roundel (TOP, x=-0.56, z=-1.68, upright from REAR -> rot=-90)
     dx, dy = _top(-0.56, -1.68)
     _paste_metric(img, roundel26, dx, dy, 0.40, 0.40, PPM_TOP_Z, PPM_TOP_X, rot_deg=-90.0)
 
-    # Both doors & side flanks (V5 real-car calibrated heights!)
+    # Both doors & side flanks (V10 sleek beltline heights!)
     for side_fn in (_left, _right):
-        # Large crisp white door roundel (dia=0.48 m, z=+0.02, y=0.41 m — matches p13!)
-        px, py = side_fn(0.02, 0.41)
-        _paste_metric(img, roundel26, px, py, 0.48, 0.48, PPM_SIDE_Z, PPM_SIDE_Y, rot_deg=0.0)
-        dr.line([side_fn(0.28, 0.158), side_fn(-0.24, 0.158)], fill=(120, 116, 114), width=2)
+        # Large crisp white door roundel (dia=0.445 m, z=+0.02, y=0.374 m — 100% razor-round below beltline!)
+        px, py = side_fn(0.02, 0.374)
+        _paste_metric(img, roundel26, px, py, 0.445, 0.445, PPM_SIDE_Z, PPM_SIDE_Y, rot_deg=0.0)
+        dr.line([side_fn(0.28, 0.152), side_fn(-0.24, 0.152)], fill=(120, 116, 114), width=2)
 
-        # Crisp white diamond GOOD RACE decal cleanly between door intake & rear wheel arch (z=-0.68, y=0.52 m!)
-        gx, gy = side_fn(-0.68, 0.52)
-        _paste_metric(img, good_race, gx, gy, 0.18, 0.090, PPM_SIDE_Z, PPM_SIDE_Y, rot_deg=0.0)
+        # Crisp white diamond GOOD RACE decal cleanly between door intake & rear wheel arch (z=-0.68, y=0.495 m!)
+        gx, gy = side_fn(-0.68, 0.495)
+        _paste_metric(img, good_race, gx, gy, 0.175, 0.088, PPM_SIDE_Z, PPM_SIDE_Y, rot_deg=0.0)
 
-        # Yellow SCUDERIA stallion shield on front fenders ahead of door (z=+0.48, y=0.565 m)
-        sx, sy = side_fn(0.48, 0.565)
-        _paste_metric(img, scud_shield, sx, sy, 0.094, 0.120, PPM_SIDE_Z, PPM_SIDE_Y, rot_deg=0.0)
+        # Yellow SCUDERIA stallion shield on front fenders ahead of door (z=+0.48, y=0.542 m)
+        sx, sy = side_fn(0.48, 0.542)
+        _paste_metric(img, scud_shield, sx, sy, 0.090, 0.116, PPM_SIDE_Z, PPM_SIDE_Y, rot_deg=0.0)
 
     # Left rear panel yellow SCUDERIA shield (REAR, x=+0.468, y=0.490 m)
     rsx, rsy = _rear(0.468, 0.490)
@@ -1021,8 +1133,8 @@ def _paint_body_rotblau():
 # ---------------- Livery 3: body_rot (Pure Museum Rosso Corsa — Ganz Rot) ----------------
 
 def _paint_body_rot():
-    # Base: Pure Museum-Grade Deep Glossy Rosso Corsa (#C60E14) — ZERO numbers, roundels, or stripes!
-    img = _make_base_paint_canvas((198.0, 14.0, 20.0), seed=4123, micro_amp=4.0)
+    # Base: Pure Museum-Grade Deep Glossy Rosso Corsa (#AC0A0E) — ZERO numbers, roundels, or stripes!
+    img = _make_base_paint_canvas((172.0, 10.0, 14.0), seed=4123, micro_amp=3.8)
     dr = ImageDraw.Draw(img)
 
     seam_col = (94, 7, 11)
@@ -1034,10 +1146,175 @@ def _paint_body_rot():
     # Crisp panel shutlines, recessed cooling louvers/gills & delicate micro-rivets
     _paint_body_panel_details(img, dr, seam_col, recess_col, rivet_hi, rivet_sh, rivet_mid, draw_strong_rivets=False)
 
-    # Tiny authentic yellow stallion nose crest at front hood tip (TOP, z=+1.89, x=0, upright from FRONT)
+    # Tiny authentic yellow stallion nose crest at front hood tip (TOP, z=+2.00, x=0, upright from FRONT)
     scud_shield = _render_stallion_shield(variant="scuderia")
-    nx, ny = _top(0.0, 1.89)
+    nx, ny = _top(0.0, 2.00)
     _paste_metric(img, scud_shield, nx, ny, 0.064, 0.082, PPM_TOP_Z, PPM_TOP_X, rot_deg=90.0)
+
+    return img.resize((BODY_OUT_SIZE, BODY_OUT_SIZE), Image.LANCZOS)
+
+
+# ---------------- Livery 4: body_rotweiss (#22 Rot / Weiß — White Roof, 1967 Le Mans!) ----------------
+
+def _paint_body_rotweiss():
+    # Base: Deep Rich Glossy Rosso Corsa (#AC0A0E) + Iconic Crisp Racing White Roof & Hood/Tail Center Stripe!
+    img = _make_base_paint_canvas((172.0, 10.0, 14.0), seed=4124, micro_amp=3.8)
+    dr = ImageDraw.Draw(img)
+
+    white = (245, 244, 240)
+    yellow_ov = (246, 206, 20)
+    seam_col = (94, 8, 12)
+    recess_col = (18, 8, 10)
+    rivet_hi = (232, 154, 156)
+    rivet_sh = (82, 6, 10)
+    rivet_mid = (186, 46, 52)
+
+    # 1. Iconic FULL WHITE ROOF & B-PILLAR TOP on TOP island (z in [-0.94 .. +0.44], |x| <= 0.56 m!)
+    r0 = _top(0.56, -0.94)
+    r1 = _top(-0.56, 0.44)
+    dr.rectangle([min(r0[0], r1[0]), min(r0[1], r1[1]), max(r0[0], r1[0]), max(r0[1], r1[1])], fill=white)
+
+    # White hood center stripe from cowl through extractor into #22 roundel + rear deck tail stripe!
+    s_hw = 0.112
+    f0 = _top(s_hw, 0.86)
+    f1 = _top(-s_hw, 1.72)
+    dr.rectangle([min(f0[0], f1[0]), min(f0[1], f1[1]), max(f0[0], f1[0]), max(f0[1], f1[1])], fill=white)
+    b0 = _top(s_hw, -2.14)
+    b1 = _top(-s_hw, -1.74)
+    dr.rectangle([min(b0[0], b1[0]), min(b0[1], b1[1]), max(b0[0], b1[0]), max(b0[1], b1[1])], fill=white)
+
+    # White roof cant-rail & B-pillar upper side wrap on LEFT & RIGHT islands (exact #22 side transition!)
+    for side_fn in (_left, _right):
+        roof_side_poly = [
+            side_fn( 0.42, 1.05),
+            side_fn(-0.96, 1.05),
+            side_fn(-0.96, 0.775),
+            side_fn(-0.74, 0.720),
+            side_fn(-0.42, 0.652),
+            side_fn( 0.42, 0.652),
+        ]
+        dr.polygon(roof_side_poly, fill=white)
+
+    # 2. Panel shutlines & subtle micro-rivets
+    _paint_body_panel_details(img, dr, seam_col, recess_col, rivet_hi, rivet_sh, rivet_mid, draw_strong_rivets=False)
+
+    # 3. High-res Vector Roundels (#22), De-Branded 'SCUDERIA CORSA' Script, Shields & Checkered Flag
+    roundel22 = _render_number_22_roundel()
+    scud_script = _render_scuderia_corsa_script()
+    scud_shield = _render_stallion_shield(variant="scuderia")
+    cat_left = _render_cat_flag_badge(facing_left=True)
+    cat_right = _render_cat_flag_badge(facing_left=False)
+
+    # Front hood white #22 roundel + tiny classic yellow crest at bottom of roundel
+    hx, hy = _top(0.0, 1.78)
+    _paste_metric(img, roundel22, hx, hy, 0.56, 0.56, PPM_TOP_Z, PPM_TOP_X, rot_deg=90.0)
+    nx, ny = _top(0.0, 1.98)
+    _paste_metric(img, scud_shield, nx, ny, 0.044, 0.056, PPM_TOP_Z, PPM_TOP_X, rot_deg=90.0)
+
+    # Rear right fender top white #22 roundel (TOP, x=-0.56, z=-1.68)
+    dx, dy = _top(-0.56, -1.68)
+    _paste_metric(img, roundel22, dx, dy, 0.42, 0.42, PPM_TOP_Z, PPM_TOP_X, rot_deg=-90.0)
+
+    # Both doors & rear haunch flanks
+    for side_fn, cat_stamp in ((_left, cat_left), (_right, cat_right)):
+        px, py = side_fn(0.02, 0.374)
+        _paste_metric(img, roundel22, px, py, 0.445, 0.445, PPM_SIDE_Z, PPM_SIDE_Y, rot_deg=0.0)
+
+        # Bright yellow round side marker & yellow shield ahead of door
+        ox, oy = side_fn(0.50, 0.510)
+        rx_ov = 0.038 * PPM_SIDE_Z
+        ry_ov = 0.032 * PPM_SIDE_Y
+        dr.ellipse([ox - rx_ov, oy - ry_ov, ox + rx_ov, oy + ry_ov], fill=yellow_ov, outline=(190, 158, 16), width=3)
+        sx, sy = side_fn(0.71, 0.452)
+        _paste_metric(img, scud_shield, sx, sy, 0.072, 0.094, PPM_SIDE_Z, PPM_SIDE_Y, rot_deg=0.0)
+
+        # Checkered flag badge behind door
+        cx, cy = side_fn(-0.62, 0.458)
+        _paste_metric(img, cat_stamp, cx, cy, 0.118, 0.064, PPM_SIDE_Z, PPM_SIDE_Y, rot_deg=0.0)
+
+        # Bold italic white 'SCUDERIA CORSA' script along upper rear fender flank (100% visible below top shoulder!)
+        tx, ty = side_fn(-1.38, 0.610)
+        _paste_metric(img, scud_script, tx, ty, 0.62, 0.088, PPM_SIDE_Z, PPM_SIDE_Y, rot_deg=0.0)
+
+    # Also paint white 'SCUDERIA CORSA' along outer rear fender top shoulder so high 3/4 views read it cleanly too!
+    for sx, rot_s in ((1.0, 180.0), (-1.0, 0.0)):
+        tsx, tsy = _top(sx * 0.785, -1.36)
+        _paste_metric(img, scud_script, tsx, tsy, 0.62, 0.086, PPM_TOP_Z, PPM_TOP_X, rot_deg=rot_s)
+
+    return img.resize((BODY_OUT_SIZE, BODY_OUT_SIZE), Image.LANCZOS)
+
+
+# ---------------- Livery 5: body_rotgelb (#24 Rot / Gelb — Bold Yellow Center Stripe, 1967 Le Mans!) ----------------
+
+def _paint_body_rotgelb():
+    # Base: Deep Rich Glossy Rosso Corsa (#AC0A0E) + Iconic Full-Length Le Mans Racing Yellow Center Stripe!
+    img = _make_base_paint_canvas((172.0, 10.0, 14.0), seed=4125, micro_amp=3.8)
+    dr = ImageDraw.Draw(img)
+
+    race_yellow = (236, 188, 12)  # Iconic vivid deep Le Mans gold-yellow (#ECBC0C — matches #24 studio refs!)
+    yellow_ov = (246, 206, 20)
+    seam_col = (94, 8, 12)
+    recess_col = (18, 8, 10)
+    rivet_hi = (232, 154, 156)
+    rivet_sh = (82, 6, 10)
+    rivet_mid = (186, 46, 52)
+
+    # 1. Full-length bold racing yellow center stripe (|x| <= 0.122 m) across TOP, FRONT nose lip & REAR fascia!
+    y_hw = 0.122
+    t0 = _top(y_hw, -2.14)
+    t1 = _top(-y_hw, 2.18)
+    dr.rectangle([min(t0[0], t1[0]), min(t0[1], t1[1]), max(t0[0], t1[0]), max(t0[1], t1[1])], fill=race_yellow)
+
+    # Front nose vertical brow wrap above radiator mouth (FRONT island)
+    ff0 = _front(-y_hw, 0.44)
+    ff1 = _front(y_hw, 0.14)
+    dr.rectangle([min(ff0[0], ff1[0]), min(ff0[1], ff1[1]), max(ff0[0], ff1[0]), max(ff0[1], ff1[1])], fill=race_yellow)
+
+    # Rear Kamm fascia vertical stripe above & below open spare-wheel bay (REAR island — exact #24 rear!)
+    rr0 = _rear(y_hw, 0.80)
+    rr1 = _rear(-y_hw, 0.12)
+    dr.rectangle([min(rr0[0], rr1[0]), min(rr0[1], rr1[1]), max(rr0[0], rr1[0]), max(rr0[1], rr1[1])], fill=race_yellow)
+
+    # 2. Panel shutlines & embossed micro-rivet rows
+    _paint_body_panel_details(img, dr, seam_col, recess_col, rivet_hi, rivet_sh, rivet_mid, draw_strong_rivets=True)
+
+    # 3. High-res Vector Roundels (#24), Scuderia Shield, Checkered Flag & 'PROVA MO-159' Rear Plate
+    roundel24 = _render_number_24_roundel()
+    scud_shield = _render_stallion_shield(variant="scuderia")
+    cat_left = _render_cat_flag_badge(facing_left=True)
+    cat_right = _render_cat_flag_badge(facing_left=False)
+    prova_plate = _render_prova_plate()
+
+    # Front hood white #24 roundel cleanly centered over yellow stripe + tiny shield inside '24' base!
+    hx, hy = _top(0.0, 1.78)
+    _paste_metric(img, roundel24, hx, hy, 0.56, 0.56, PPM_TOP_Z, PPM_TOP_X, rot_deg=90.0)
+    nx, ny = _top(0.0, 1.92)
+    _paste_metric(img, scud_shield, nx, ny, 0.044, 0.056, PPM_TOP_Z, PPM_TOP_X, rot_deg=90.0)
+
+    # Rear right fender top white #24 roundel (TOP, x=-0.56, z=-1.68 — exact #24 rear 3/4!)
+    dx, dy = _top(-0.56, -1.68)
+    _paste_metric(img, roundel24, dx, dy, 0.42, 0.42, PPM_TOP_Z, PPM_TOP_X, rot_deg=-90.0)
+
+    # Both doors & flanks
+    for side_fn, cat_stamp in ((_left, cat_left), (_right, cat_right)):
+        px, py = side_fn(0.02, 0.374)
+        _paste_metric(img, roundel24, px, py, 0.445, 0.445, PPM_SIDE_Z, PPM_SIDE_Y, rot_deg=0.0)
+
+        # Bright yellow round side marker & Scuderia shield ahead of door
+        ox, oy = side_fn(0.50, 0.515)
+        rx_ov = 0.038 * PPM_SIDE_Z
+        ry_ov = 0.032 * PPM_SIDE_Y
+        dr.ellipse([ox - rx_ov, oy - ry_ov, ox + rx_ov, oy + ry_ov], fill=yellow_ov, outline=(190, 158, 16), width=3)
+        sx, sy = side_fn(0.71, 0.455)
+        _paste_metric(img, scud_shield, sx, sy, 0.074, 0.096, PPM_SIDE_Z, PPM_SIDE_Y, rot_deg=0.0)
+
+        # Checkered flag badge behind door
+        cx, cy = side_fn(-0.62, 0.415)
+        _paste_metric(img, cat_stamp, cx, cy, 0.118, 0.064, PPM_SIDE_Z, PPM_SIDE_Y, rot_deg=0.0)
+
+    # Authentic white stenciled 'PROVA / MO-159' on right rear panel beside spare bay (REAR, x=-0.525, y=0.610!)
+    prx, pry = _rear(-0.525, 0.610)
+    _paste_metric(img, prova_plate, prx, pry, 0.195, 0.118, PPM_END_X, PPM_END_Y, rot_deg=0.0)
 
     return img.resize((BODY_OUT_SIZE, BODY_OUT_SIZE), Image.LANCZOS)
 
@@ -1410,6 +1687,8 @@ def generate_all_textures(out_dir, tmp_dir):
     builders = [
         ("body_weissblau", _paint_body_weissblau, 92, False),
         ("body_rotblau",   _paint_body_rotblau,   92, False),
+        ("body_rotweiss",  _paint_body_rotweiss,  92, False),
+        ("body_rotgelb",   _paint_body_rotgelb,   92, False),
         ("body_rot",       _paint_body_rot,       92, False),
         ("details",        _paint_details_atlas,  90, False),
         ("glass",          _paint_glass_texture,  90, True),

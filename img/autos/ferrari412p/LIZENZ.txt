@@ -1,5 +1,5 @@
 Ferrari 412P (1967, ferrari412p)
 Eigenbau fuer OmegaSim in Blender 5.3 (tools/blender_ferrari412p.py & tools/ferrari412p/*)
 nach historischen 1967er Ferrari-412P-Referenzfotos.
-Lackierungen: Weiss / Blau #25 (Standard), Rot / Blau #26 und Rosso Corsa.
+Lackierungen: Weiss / Blau #25 (Standard), Rot / Blau #26, Rot / Weiss #22 (weisses Dach), Rot / Gelb #24 (gelber Streifen) und Rosso Corsa.
 Lizenz: AGPL-3.0 (wie OmegaSim).

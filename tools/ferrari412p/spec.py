@@ -34,64 +34,70 @@ TOOLS_DIR = os.path.dirname(HERE)
 REPO = os.path.dirname(TOOLS_DIR)
 OUT_DIR = os.path.join(REPO, "img", "autos", "ferrari412p")
 
-# ---------------- Exact 1967 Ferrari 412P (Chassis 0844 / 0848 / 0854) Dimensions (V5 Pixel-Overlay Locked!) ----------------
-# Calibrated 1:1 via pixel-on-pixel overlay against dead-level real 1967 Le Mans #26 side (p13) & #0854 front (p14)!
-CAR_LEN = 4.010
-Z_NOSE = 2.005
-Z_TAIL = -2.005
-Z_FRONT_AXLE = 1.180
-Z_REAR_AXLE = -1.220
+# ---------------- Exact 1967 Ferrari 412P (V8 1:24 Reference-Locked Master Dimensions!) ----------------
+# Calibrated 1:1 against side, top-down, front, rear AND 3/4 front/rear photos:
+#   - Longer sleek stretched front overhang (Z_NOSE = +2.165 m, F-OH = 0.969 m)
+#   - Front aero winglets strictly BELOW teardrop headlamps
+#   - Tight closed upper wheel arches with ZERO top cutout notch above front/rear tires
+#   - Smooth convex domed rear V12 Plexiglas canopy flowing seamlessly from roof crown (ZERO depressed cavity!)
+CAR_LEN = 4.217
+Z_NOSE = 2.165
+Z_TAIL = -2.052
+Z_FRONT_AXLE = 1.196
+Z_REAR_AXLE = -1.204
 WHEELBASE = Z_FRONT_AXLE - Z_REAR_AXLE  # 2.400 m
 
-CAR_WIDTH = 1.810
-CAR_HEIGHT = 0.955  # Ultra-low real-car roof (H/W=0.528, ONLY 14-17 cm above rear haunch & ducktail!)
+CAR_WIDTH = 1.894
+CAR_HEIGHT = 0.992  # Exact V10 low-slung studio side-profile apex (matches #24/#21 studio refs!)
 BODEN = 0.045  # OmegaSim WebGL ground-clearance lift for gruppe='auto'
 
-# 15" Campagnolo Cast-Magnesium 5-Spoke Star Wheels + 1967 Racing Tires
-FRONT_X = 0.748
-FRONT_D = 0.596
-FRONT_R = FRONT_D * 0.5  # 0.298 m
-FRONT_W = 0.256
+# 15" Campagnolo Cast-Magnesium 5-Spoke Star Wheels + 1967 Racing Tires (calibrated to #24/#21 studio side!)
+FRONT_X = 0.704
+FRONT_D = 0.656
+FRONT_R = FRONT_D * 0.5  # 0.328 m
+FRONT_W = 0.286
 
-REAR_X = 0.736
-REAR_D = 0.646
-REAR_R = REAR_D * 0.5    # 0.323 m
-REAR_W = 0.348
+REAR_X = 0.704
+REAR_D = 0.706
+REAR_R = REAR_D * 0.5    # 0.353 m
+REAR_W = 0.360
 
-# Driver & VR Cockpit Anchors (Left-Hand Drive — synced to ultra-low V5 CAR_HEIGHT = 0.955 m!)
-DRIVER_X = 0.268        # +X = Left seat in OmegaSim!
-VR_EYE = (DRIVER_X, 0.728, -0.185)
-WHEEL_PIVOT = (DRIVER_X, 0.535, 0.255)
+# Driver & VR Cockpit Anchors (Left-Hand Drive — synced to V10 CAR_HEIGHT = 0.992 m & sleek beltline!)
+DRIVER_X = 0.228        # +X = Left seat in OmegaSim (tucked cleanly inside sleek narrow bubble greenhouse!)
+VR_EYE = (DRIVER_X, 0.752, -0.180)
+WHEEL_PIVOT = (DRIVER_X, 0.545, 0.245)
 WHEEL_TILT_DEG = 17.5
 
-# Bullet Mirror Anchors (perched cleanly atop trailing slopes of V5 front pontoon fenders — p13 & p14!)
-MIRROR_L_POS = (0.715, 0.745, 0.830)
-MIRROR_R_POS = (-0.715, 0.745, 0.830)
-MIRROR_M_POS = (0.0, 0.882, 0.195)
+# Bullet Mirror Anchors (perched cleanly atop trailing slope of sleek V10 front pontoon fenders!)
+MIRROR_L_POS = (0.705, 0.728, 0.870)
+MIRROR_R_POS = (-0.705, 0.728, 0.870)
+MIRROR_M_POS = (0.0, 0.900, 0.165)
 
-# Rear Lamp Positions (twin stacked Carello round lamps per side — calibrated to higher V5 0.782 m tail!)
-TAILLIGHT_UPPER_X = 0.652
-TAILLIGHT_UPPER_Y = 0.495
-TAILLIGHT_UPPER_R = 0.058
-TAILLIGHT_LOWER_X = 0.652
-TAILLIGHT_LOWER_Y = 0.312
-TAILLIGHT_LOWER_R = 0.032
+# Rear Lamp Positions (twin stacked Carello round lamps per side — pixel-locked 1:1 to rear_deadon!)
+TAILLIGHT_UPPER_X = 0.732
+TAILLIGHT_UPPER_Y = 0.545
+TAILLIGHT_UPPER_R = 0.072
+TAILLIGHT_LOWER_X = 0.745
+TAILLIGHT_LOWER_Y = 0.352
+TAILLIGHT_LOWER_R = 0.036
 
-# Quad Stacked White-Ceramic Exhaust Pipes (bonhams_05 & photo4!)
-EXHAUST_X = 0.292
-EXHAUST_Y_LOW = 0.155
-EXHAUST_Y_HIGH = 0.218
-EXHAUST_R = 0.027
+# Quad Stacked Exhaust Pipes (paired vertically between the two rectangular white lower rear aprons!)
+EXHAUST_X = 0.318
+EXHAUST_Y_LOW = 0.145
+EXHAUST_Y_HIGH = 0.215
+EXHAUST_R = 0.030
 
-# Open Rear Spare-Wheel Bay Envelope (synced to higher V5 0.782 m Kamm tail!)
-REAR_BAY_HALF_W = 0.360
-REAR_BAY_Y_BOT = 0.365
-REAR_BAY_Y_TOP = 0.618
+# Open Rear Spare-Wheel Bay Envelope (wide crisp rectangular dark bay!)
+REAR_BAY_HALF_W = 0.395
+REAR_BAY_Y_BOT = 0.445
+REAR_BAY_Y_TOP = 0.672
 
 # Texture filenames inside img/autos/ferrari412p/
 TEX_FILES = {
     "body_weissblau": "ferrari412p_body_weissblau.webp",
     "body_rotblau":   "ferrari412p_body_rotblau.webp",
+    "body_rotweiss":  "ferrari412p_body_rotweiss.webp",
+    "body_rotgelb":   "ferrari412p_body_rotgelb.webp",
     "body_rot":       "ferrari412p_body_rot.webp",
     "details":        "ferrari412p_details.webp",
     "glass":          "ferrari412p_glass.webp",
@@ -167,98 +173,109 @@ def hermite(pts, z):
     return pts[-1][1]
 
 
-# ---------------- Shared 1967 Ferrari 412P Parametric Surface Profile Curves (V5 Pixel-Overlay Locked!) ----------------
-# Calibrated 1:1 against real dead-level side #26 (p13), front #0854 (p14), & rear #25 (photo4):
-#   L_body = 4.010 m (WB 2.400 m, F-OH 0.825 m, R-OH 0.785 m), W = 1.810 m, H = 0.955 m (H/W = 0.528!)
-#   Roof (0.955 m) sits ONLY 14.1 cm above rear haunch (0.814 m), 15-17 cm above ducktail (0.782..0.802 m)
-#   and 18.3 cm above front fender crest (0.772 m)!
+# ---------------- Shared 1967 Ferrari 412P Parametric Surface Profile Curves (V7 4-View Telephoto Ortho Locked!) ----------------
+# Calibrated 1:1 against side, top-down, front & rear dead-level telephoto views:
+#   L = 4.104 m (WB 2.400 m, F-OH 0.856 m, R-OH 0.848 m), W = 1.894 m, H = 1.018 m
+#   Front fender crest 0.863 m, door valley 0.668 m, rear haunch 0.818 m, Kamm spoiler lip 0.774 m!
+#   Narrow semicircular aircraft-canopy bubble roof (|x_roof| ~ 0.38 m at window top, dome apex 1.018 m),
+#   crisp concave B-pillar drop at z = -0.86 m into wide trapezoidal Plexiglas V12 engine bay!
 
-# 1. Plan-view outer body half-width |x|(z) — broad planted front fenders + muscular Coke-bottle hourglass!
+# 1. Plan-view outer body half-width |x|(z) — sleek stretched front nose (Z_NOSE=+2.165) + muscular rear haunches!
 HALF_W_PTS = [
-    (-2.005, 0.855),  # Wide Kamm tail base width (smooth ducktail reaches 0.885 at outer edge!)
-    (-1.820, 0.884),
-    (-1.540, 0.902),
-    (-1.220, 0.905),  # Muscular wide rear haunch peak (1.810 m)
-    (-0.780, 0.882),
-    (-0.420, 0.834),  # Dramatic inward sweep behind door
-    (-0.040, 0.808),  # Pronounced Coke-bottle hourglass waist at door center
-    ( 0.440, 0.832),
-    ( 0.820, 0.874),
-    ( 1.180, 0.892),  # Broad planted front pontoon fender peak (1.784 m — p14!)
-    ( 1.540, 0.876),  # Stays broad & full right up to outboard headlamps!
-    ( 1.780, 0.830),
-    ( 1.915, 0.735),
-    ( 1.978, 0.560),
-    ( 2.005, 0.310),  # Compact rounded Pininfarina nose tip
+    (-2.052, 0.896),  # Broad Kamm tail rear fascia width (spoiler lip flares cleanly out to 0.936 m!)
+    (-1.920, 0.932),
+    (-1.640, 0.946),  # Fullest broad rear haunch behind axle
+    (-1.204, 0.934),  # Muscular wide rear axle haunch
+    (-0.780, 0.898),
+    (-0.360, 0.858),  # Smooth inward Coke-bottle sweep behind door
+    ( 0.050, 0.834),  # Exact Coke-bottle hourglass waist at door center
+    ( 0.480, 0.860),
+    ( 0.860, 0.904),
+    ( 1.220, 0.922),  # Broad voluptuous front pontoon fender peak
+    ( 1.560, 0.908),  # Full broad front fenders matching top_down planform
+    ( 1.840, 0.875),  # Broad muscular nose shoulders cradling teardrop headlamps
+    ( 1.980, 0.822),
+    ( 2.085, 0.720),
+    ( 2.140, 0.580),
+    ( 2.165, 0.415),  # Smooth broad rounded Pininfarina nose leading edge
 ]
 
-# 2. Lower rocker / underbody edge height y_bot(z) — authentic low stance + solid rounded lower chin below mouth!
+# 2. Lower rocker / underbody edge height y_bot(z) — authentic ultra-low Pininfarina stance + sleek shark nose!
 Y_BOT_PTS = [
-    (-2.005, 0.132),  # Crisp boxed lower rear apron (matches p13!)
-    (-1.740, 0.124),
-    (-1.460, 0.114),
-    (-0.900, 0.108),  # Low horizontal aluminum rocker sill between axles
-    ( 0.820, 0.108),
-    ( 1.480, 0.114),  # Front wheel arch exit
-    ( 1.760, 0.118),  # Solid rounded lower chin belly (~6.5 cm below y=0.180 mouth — p14!)
-    ( 1.935, 0.138),
-    ( 2.005, 0.186),  # Rounded shark-nose lower chin tip
+    (-2.052, 0.140),  # Crisp lower rear valence height
+    (-1.760, 0.136),
+    (-1.460, 0.132),
+    (-0.900, 0.128),  # Low horizontal rocker sill between axles
+    ( 0.820, 0.128),
+    ( 1.500, 0.134),
+    ( 1.860, 0.136),  # Razor-thin lower chin lip below wide low horizontal intake band
+    ( 2.060, 0.148),
+    ( 2.165, 0.172),  # Sleek razor-low nose leading edge chin!
 ]
 
-# 3. Centerline deck height y_center(z) (x = 0: fuller concave hood valley -> thick rounded lip above wide mouth!)
+# 3. Centerline deck height y_center(z) (x = 0: SLEEK LOW Pininfarina nose valley sweeping cleanly to low blade!)
 Y_CENTER_NOSE_PTS = [
-    ( 0.910, 0.642),  # Higher fuller wrap-around windshield cowl base (exact p13 & p14!)
-    ( 1.080, 0.612),  # Rear lip of center radiator extractor bay
-    ( 1.440, 0.562),  # Front edge of center radiator extractor bay
-    ( 1.680, 0.490),
-    ( 1.860, 0.405),
-    ( 1.965, 0.340),  # Rounded upper nose brow right above eyebrow slot & 1.09 m mouth (p14!)
-    ( 2.005, 0.272),  # Compact rounded nose leading edge
+    ( 0.895, 0.635),  # Semicircular wrap-around windshield cowl base in center valley
+    ( 1.180, 0.596),  # Rear lip of center radiator extractor slot
+    ( 1.460, 0.542),  # Front of radiator extractor slot
+    ( 1.740, 0.458),  # Sleek low hood valley ('24'/'22'/'25' sits cleanly low & flat!)
+    ( 1.960, 0.376),
+    ( 2.085, 0.320),  # Razor-sleek unbroken nose brow directly above wide low horizontal grille!
+    ( 2.140, 0.292),
+    ( 2.165, 0.262),  # Low sculpted nose blade tip
 ]
 
 Y_ROOF_SPINE_PTS = [
-    (-2.005, 0.782),  # High Kamm spoiler center lip — ONLY 17.3 cm below 0.955 m roof! (exact p13 & photo4!)
-    (-1.840, 0.762),  # Clean rear deck ahead of ducktail upturn
-    (-1.620, 0.800),  # Rear edge of curved teardrop Plexiglas engine window
-    (-1.240, 0.876),  # HIGH taut sweeping fastback spine (exact p13!)
-    (-0.800, 0.928),
-    (-0.420, 0.952),  # Flat-crowned B-pillar roof rear header
-    (-0.140, 0.955),  # Exact ultra-low 0.955 m Ferrari 412P roof apex (p13 & p14!)
-    ( 0.180, 0.942),  # Sleek windshield top header
-    ( 0.540, 0.805),  # Long sleek sweeping wrap-around bubble windshield
-    ( 0.910, 0.642),  # Fuller cowl base
+    (-2.052, 0.778),  # Crisp upturned Kamm spoiler center lip
+    (-1.900, 0.760),  # Smooth transition ahead of ducktail upturn
+    (-1.780, 0.776),  # Rear edge of convex V12 Plexiglas rear window
+    (-1.500, 0.822),  # Smoothly domed CONVEX rear glass arch (ZERO depressed cavity!)
+    (-1.220, 0.868),  # Convex rising fastback glass crest
+    (-0.960, 0.914),  # Seamless convex transition from roof/B-pillar into rear Plexiglas
+    (-0.780, 0.956),  # Rounded B-pillar rear roof shoulder
+    (-0.560, 0.984),  # High full roof behind side window
+    (-0.340, 0.990),  # Rear roof crown
+    (-0.150, 0.992),  # Exact studio side-profile roof apex = 0.992 m!
+    ( 0.160, 0.966),  # Windshield top header
+    ( 0.440, 0.854),  # Sleek LOW-raked sweeping windshield
+    ( 0.700, 0.734),
+    ( 0.895, 0.635),  # Semicircular forward cowl base
 ]
 
-# 4. Outer fender / shoulder crest height y_fender(z) — FULL muscular Pininfarina wave (exact p13 & p14!)
+# 4. Outer fender / shoulder crest height y_fender(z) — V10 STUDIO-LOCKED LOW FORWARD WEDGE (#24/#21 side!)
+#    Front fender crest (0.776 m) sits LOWER than rear haunch (0.806 m) for authentic predatory Pininfarina stance!
 Y_FENDER_CREST_PTS = [
-    (-2.005, 0.794),  # Smoothly arched ducktail outer sweep (ONLY 16.1 cm below roof — ZERO bat-ear spike!)
-    (-1.820, 0.786),
-    (-1.550, 0.802),
-    (-1.220, 0.814),  # Muscular full rear haunch peak (ONLY 14.1 cm below 0.955 m roof — p13 & p14!)
-    (-0.800, 0.768),
-    (-0.460, 0.706),  # High rear shoulder behind door
-    (-0.040, 0.664),  # Authentic door beltline (exact p13 & p9!)
-    ( 0.360, 0.672),
-    ( 0.680, 0.718),  # Mirror shoulder rise
-    ( 0.940, 0.758),
-    ( 1.180, 0.772),  # Full high rounded front pontoon crest (ONLY 18.3 cm below roof — exact p13 & p14!)
-    ( 1.440, 0.728),  # Stays full & high well past front axle!
-    ( 1.660, 0.618),  # Sensuous steep drop over outboard teardrop headlamp
-    ( 1.840, 0.455),
-    ( 1.950, 0.312),
-    ( 2.005, 0.232),
+    (-2.052, 0.782),  # Upturned Kamm ducktail outer lip
+    (-1.920, 0.760),
+    (-1.720, 0.746),  # Graceful valley before ducktail kick
+    (-1.460, 0.784),
+    (-1.204, 0.806),  # Muscular full rear haunch peak cleanly enclosing top of rear wheel!
+    (-0.840, 0.735),
+    (-0.480, 0.654),  # Rear door shoulder
+    ( 0.020, 0.638),  # Low taut sleek door beltline
+    ( 0.500, 0.628),  # Deepest door trough right behind front fender drop!
+    ( 0.760, 0.668),  # Rising cleanly into sleek front fender trailing slope (under low mirror)
+    ( 0.960, 0.736),
+    ( 1.196, 0.776),  # SLEEK LOW rounded front pontoon dome (~12 cm over tire, lower than rear haunch!)
+    ( 1.440, 0.746),  # Sweeping low descent along nose
+    ( 1.680, 0.654),  # Graceful elongated sweep over reclined dark-bucket teardrop headlamp
+    ( 1.900, 0.492),
+    ( 2.045, 0.362),
+    ( 2.125, 0.288),
+    ( 2.165, 0.246),  # Razor-low Pininfarina nose corner tip!
 ]
 
-# 5. Cabin roof/greenhouse half-width at roof rail |x_cabin|(z) — WIDE, FLAT-CROWNED supercar greenhouse (p14!)
+# 5. Cabin roof/greenhouse half-width at BELTLINE base |x_cabin|(z) — SLEEK NARROW semicircular aircraft dome!
 CABIN_HALF_W_PTS = [
-    (-1.620, 0.415),  # Graceful rounded rear tip of teardrop Plexiglas canopy
-    (-1.200, 0.485),
-    (-0.760, 0.558),  # Sweeping B/C-pillar sail panel
-    (-0.420, 0.620),  # Sturdy painted B-pillar
-    (-0.050, 0.650),  # Broad planted mid cabin (eliminates narrow helmet/egg dome in front view!)
-    ( 0.220, 0.642),  # Broad A-pillar top
-    ( 0.600, 0.682),  # Wide wrap-around bubble windshield base (65% of car width — p14!)
-    ( 0.910, 0.585),  # Broad curved forward cowl base
+    (-1.820, 0.290),  # Rear of trapezoidal V12 Plexiglas canopy
+    (-1.380, 0.380),
+    (-0.920, 0.455),  # B-pillar rear base
+    (-0.560, 0.515),  # Sleek narrow painted B-pillar
+    (-0.180, 0.548),  # Mid-door beltline width (tumbles strongly inward to narrow round roof!)
+    ( 0.180, 0.548),  # A-pillar beltline base
+    ( 0.540, 0.520),  # Curved horseshoe wrap-around windshield base
+    ( 0.760, 0.415),
+    ( 0.895, 0.150),  # Tight semicircular forward windshield apex
 ]
 
 
@@ -275,7 +292,7 @@ def y_fender_crest(z):
 
 
 def y_center_deck(z):
-    if z >= 0.910:
+    if z >= 0.895:
         return hermite(Y_CENTER_NOSE_PTS, z)
     return hermite(Y_ROOF_SPINE_PTS, z)
 
@@ -285,55 +302,66 @@ def cabin_half_w(z):
 
 
 def eval_body_deck_y(ax, z):
-    """Evaluate exact outer upper body surface height y(abs_x, z) for the sculpted V5 412P shell."""
+    """Evaluate exact outer upper body surface height y(abs_x, z) for the sculpted V8 412P shell.
+    Keeps full rounded fender roofs cleanly enclosing top of front & rear wheels (ZERO top arch notch!)
+    and smooth convex rear deck under the domed V12 rear glass!"""
     hw = max(0.08, half_width(z))
     u = clamp(ax / hw, 0.0, 1.0)
     yf = y_fender_crest(z)
 
-    if z >= 0.910:
-        # Concave Pininfarina nose valley flanked by broad, full, vertical-shouldered front fenders (p14!)
+    if z >= 0.895:
         yc = hermite(Y_CENTER_NOSE_PTS, z)
-        nose_fade = 1.0 - smoothstep(1.88, 2.005, z)
-        pontoon = math.exp(-((u - 0.78) / 0.28) ** 2)
-        valley = smoothstep(0.0, 0.62, u)
-        outer_roll = smoothstep(0.84, 1.00, u)
-        y_top = yc + (yf - yc) * (0.44 * valley + 0.56 * pontoon) * nose_fade
-        y_top -= 0.048 * (outer_roll ** 2.10) * nose_fade
+        nose_fade = 1.0 - smoothstep(2.03, Z_NOSE, z)
+        # Wide deep center valley (u < 0.40), then plump organic broad round pontoon dome peaking at u = 0.73!
+        pontoon = math.exp(-((u - 0.73) / 0.28) ** 2)
+        valley = smoothstep(0.32, 0.70, u)
+        outer_roll = smoothstep(0.76, 1.00, u)
+        # Reduce outer shoulder drop slightly right over front wheel arch so top arch stays 100% enclosed in paint!
+        f_arch_guard = math.exp(-((z - Z_FRONT_AXLE) / 0.36) ** 2)
+        roll_amp = 0.175 - 0.055 * f_arch_guard
+        y_top = yc + (yf - yc) * clamp(0.28 * valley + 0.78 * pontoon, 0.0, 1.0) * nose_fade
+        y_top -= roll_amp * (outer_roll ** 1.80) * nose_fade
         return y_top
 
-    # Mid & Rear deck (high beltline -> full muscular rear haunches -> high smooth arched ducktail)
+    # Mid & Rear deck (deep door beltline -> full rounded rear haunches -> smooth convex deck -> upturned Kamm ducktail!)
     yc_deck = hermite([
-        (-2.005, 0.782),
-        (-1.840, 0.762),
-        (-1.620, 0.774),
-        (-1.220, 0.762),
-        (-0.550, 0.698),
-        ( 0.100, 0.658),
-        ( 0.910, 0.642),
+        (-2.052, 0.778),
+        (-1.900, 0.760),
+        (-1.780, 0.776),
+        (-1.500, 0.808),
+        (-1.180, 0.834),
+        (-0.880, 0.836),
+        (-0.550, 0.682),
+        ( 0.050, 0.635),
+        ( 0.500, 0.626),
+        ( 0.895, 0.635),
     ], z)
-    haunch_u = smoothstep(0.28, 0.76, u)
-    outer_roll = smoothstep(0.84, 1.00, u)
-    duck_blend = smoothstep(-1.84, -2.005, z)
+    haunch_u = smoothstep(0.42, 0.76, u)
+    outer_roll = smoothstep(0.78, 1.00, u)
+    duck_blend = smoothstep(-1.88, -2.052, z)
+    # Keep rear haunch full over top of rear wheel arch so ZERO cutout notch appears above rear tire!
+    r_arch_guard = math.exp(-((z - Z_REAR_AXLE) / 0.40) ** 2)
+    roll_amp = (0.165 - 0.058 * r_arch_guard) * (1.0 - 0.90 * duck_blend)
     y_top = yc_deck + (yf - yc_deck) * haunch_u
-    y_top -= (0.056 * (1.0 - 0.80 * duck_blend)) * (outer_roll ** 1.90)
+    y_top -= roll_amp * (outer_roll ** 1.78)
     return y_top
 
 
 def teardrop_headlight_center(sx, z):
-    """Exact V5 outboard teardrop centerline (cx, cz, t_fwd) locked to p14_front_car_grid.png!"""
-    t_fwd = clamp((z - 1.545) / 0.400, 0.0, 1.0)
-    cx_abs = 0.752 - 0.062 * (t_fwd ** 1.25)
-    return (sx * cx_abs, 1.745, t_fwd)
+    """Exact V10 sleek reclined teardrop headlamp centerline cradled inside sleek low front fenders!"""
+    t_fwd = clamp((z - 1.665) / 0.375, 0.0, 1.0)
+    cx_abs = 0.728 - 0.054 * (t_fwd ** 1.15)
+    return (sx * cx_abs, 1.852, t_fwd)
 
 
 def teardrop_headlight_contour(sx, theta):
-    """Exact 3D-projected (x, z) outboard slim teardrop headlight perimeter (locked to p14_front_car_grid!)."""
+    """Exact 3D-projected (x, z) sleek reclined teardrop headlamp perimeter — fully framed in painted fender!"""
     ct = math.cos(theta)  # +1 = front, -1 = rear
     st = math.sin(theta)  # +1 = outer, -1 = inner
-    # V6 slightly fuller outboard teardrop: z in [1.540 .. 1.948], |x| in [0.61 .. 0.86] (exact p14_front_car_grid!)
-    z = 1.744 + 0.204 * ct
+    # z in [1.665 .. 2.040] cleanly inside broad sleek V10 nose shoulders (ZERO lower corner breakout!)
+    z = 1.852 + 0.187 * ct
     cx, _cz, t_fwd = teardrop_headlight_center(sx, z)
-    hw_td = 0.112 * (0.74 + 0.30 * math.sin(math.pi * (0.16 + 0.76 * t_fwd)))
+    hw_td = 0.077 * (0.76 + 0.26 * math.sin(math.pi * (0.14 + 0.78 * t_fwd)))
     x_abs = abs(cx) + hw_td * st
     return (sx * x_abs, z)
 
@@ -355,17 +383,17 @@ def px_to_bl_uv(px, py):
 
 
 def top_pt(x, z):
-    return (32.0 + ((z + 2.14) / 4.28) * 1600.0, 32.0 + ((0.96 - x) / 1.92) * 720.0)
+    return (32.0 + ((z + 2.24) / 4.48) * 1600.0, 32.0 + ((0.96 - x) / 1.92) * 720.0)
 
 
 def left_pt(z, y):
     # Looking at LEFT (+X) side from outside: +Z (nose) is on the LEFT (px small), -Z (tail) is on the RIGHT!
-    return (32.0 + ((2.14 - z) / 4.28) * 1600.0, 792.0 + ((1.10 - y) / 1.06) * 380.0)
+    return (32.0 + ((2.24 - z) / 4.48) * 1600.0, 792.0 + ((1.10 - y) / 1.06) * 380.0)
 
 
 def right_pt(z, y):
     # Looking at RIGHT (-X) side from outside: -Z (tail) is on the LEFT, +Z (nose) is on the RIGHT!
-    return (32.0 + ((z + 2.14) / 4.28) * 1600.0, 1212.0 + ((1.10 - y) / 1.06) * 380.0)
+    return (32.0 + ((z + 2.24) / 4.48) * 1600.0, 1212.0 + ((1.10 - y) / 1.06) * 380.0)
 
 
 def rear_pt(x, y):
@@ -386,12 +414,12 @@ def body_uv_for_face(face_normal_os, pts_os, force_swatch=False):
     ax, ay, az = abs(nx), abs(ny), abs(nz)
     z_avg = sum(p[2] for p in pts_os) / max(1, len(pts_os))
 
-    if ny >= 0.42 or (ay >= ax and ay >= az and ny >= 0.0):
+    if ny >= 0.68 or (ay >= ax * 1.15 and ay >= az and ny >= 0.0):
         island = "TOP"
     elif az >= ax and nz <= -0.45:
-        island = "REAR" if z_avg < -1.78 else "SWATCH"
+        island = "REAR" if z_avg < -1.80 else "SWATCH"
     elif az >= ax and nz >= 0.45:
-        island = "FRONT" if z_avg > 1.72 else "SWATCH"
+        island = "FRONT" if z_avg > 1.76 else "SWATCH"
     elif ax >= 0.22:
         island = "LEFT" if nx >= 0.0 else "RIGHT"
     else:

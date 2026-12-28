@@ -53,8 +53,8 @@ except ImportError:
 #                   + Cast-Alloy Girling Caliper (u>0.54, v in [0.50..0.68])
 #                   + Turned Cast-Iron Ventilated Brake Rotor (v in [0.72..1.00])
 WHEEL_MARGIN = 0.025
-RIM_R = 0.188          # 15" Campagnolo rim bead seat radius (authentic 15" deep-dish filling V4 tires!)
-R_ROTOR = 0.154        # 308 mm (12") ventilated cast-iron Girling brake rotor radius
+RIM_R = 0.212          # Exact V10 15" Campagnolo deep-dish rim bead seat radius (matches #24/#21 studio side!)
+R_ROTOR = 0.172        # Ventilated cast-iron Girling brake rotor radius
 N_WHEEL_SEG = 48       # Smooth 48-segment circumferential lathe for tires & rims
 
 
@@ -262,11 +262,11 @@ def _paint_wheel_atlas(variant):
     gfx = Image.new("RGBA", (Q, Q), (0, 0, 0, 0))
     gdr = ImageDraw.Draw(gfx)
 
-    # Authentic vintage sky-blue sidewall pinstripe ONLY on weissblau (#25); #26 & Rosso Corsa use pure 1967 Le Mans black sidewall!
-    if variant == "wheel_weissblau":
-        r_stripe_px = 0.438 * inner_span
-        stripe_col = (72, 158, 212, 215)     # Authentic satin vintage NART sky-blue pinstripe
-        stripe_w = 7
+    # Authentic crisp thin vintage sidewall pinstripe: white on #25/#22 (weissblau), warm vintage gold on #24/Rosso Corsa (wheel_rot)!
+    if variant in ("wheel_weissblau", "wheel_rot"):
+        r_stripe_px = 0.442 * inner_span
+        stripe_col = (232, 236, 242, 228) if variant == "wheel_weissblau" else (216, 178, 86, 218)
+        stripe_w = 6 if variant == "wheel_weissblau" else 5
         # Subtle dark molded groove framing the inlaid blue rubber stripe
         for off_r in (-stripe_w * 0.65, stripe_w * 0.65):
             rr_g = r_stripe_px + off_r
@@ -323,29 +323,27 @@ def _paint_wheel_atlas(variant):
                 divider_size=24.0,
                 stroke_px=1,
             )
-    else:  # wheel_rot
-        # Classic clean 1967 Ferrari Rosso Corsa vintage racing rubber (NO blue pinstripe; crisp understated GOOD RACE!)
+    else:  # wheel_rot (Authentic 1967 #24 / #21 / Rosso Corsa warm gold sidewall typography!)
         _draw_curved_text(
             gfx, cx_q, cy_q, r_text_px,
             "GOOD*RACE",
             center_deg=15.0,
             font=font_brand,
-            fill_rgba=(226, 224, 214, 218),
+            fill_rgba=(218, 182, 92, 222),
             tracking_px=12.0,
             italic_shear=0.16,
             divider_size=22.0,
             stroke_px=1,
         )
-        # Subtle vintage molded size code opposite ("5.50 - 15") in dark embossed slate-grey
         font_size_code = _load_font(34, bold=True, condensed=True)
         _draw_curved_text(
             gfx, cx_q, cy_q, r_text_px * 0.98,
-            "5.50 - 15",
+            "412P \u00b7 15",
             center_deg=195.0,
             font=font_size_code,
-            fill_rgba=(68, 70, 76, 175),
+            fill_rgba=(210, 176, 88, 195),
             tracking_px=8.0,
-            italic_shear=0.0,
+            italic_shear=0.05,
         )
 
     # Subtle authentic rubber-paint micro-texture modulation so lettering looks painted onto rubber!
@@ -475,8 +473,8 @@ def _paint_wheel_atlas(variant):
     dish_shade = (1.0 - 0.20 * np.clip((v_q11 - 0.22) / 0.22, 0.0, 1.0)) * lip_hi
 
     if variant == "wheel_weissblau":
-        # Authentic NART sky-blue outer rim barrel (#6CB4DF — Photos 5 & 7!)
-        base_lip = np.array([104.0, 178.0, 222.0], dtype=np.float32)
+        # Rich deep NART cobalt/royal racing-blue outer rim barrel (matches Carrera #25 blue dish!)
+        base_lip = np.array([26.0, 96.0, 194.0], dtype=np.float32)
         lip_arr = np.zeros((Q, Q, 3), dtype=np.float32)
         for c in range(3):
             lip_arr[..., c] = (
@@ -494,14 +492,15 @@ def _paint_wheel_atlas(variant):
                 + 8.0 * (lip_micro - 0.5)
                 + 5.0 * (lathe_2d - 0.5)
             )
-    else:  # wheel_rot
-        # Spun polished bare aluminum outer rim barrel & lip!
-        al_lum = 216.0 * dish_shade + 16.0 * (lathe_2d - 0.5) + 8.0 * (lip_micro - 0.5)
-        lip_arr = np.stack([
-            np.clip(al_lum, 130, 250),
-            np.clip(al_lum + 3.0, 134, 252),
-            np.clip(al_lum + 8.0, 140, 255),
-        ], axis=-1)
+    else:  # wheel_rot — Authentic FULL satin Campagnolo magnesium-gold outer rim barrel (#24/#21 studio refs!)
+        base_lip = np.array([176.0, 142.0, 72.0], dtype=np.float32)
+        lip_arr = np.zeros((Q, Q, 3), dtype=np.float32)
+        for c in range(3):
+            lip_arr[..., c] = (
+                base_lip[c] * dish_shade
+                + 11.0 * (lathe_2d - 0.5)
+                + 8.0 * (lip_micro - 0.5)
+            )
 
     # Middle Band (v in [0.48..0.70]): Dark inner barrel (left) + Girling cast-alloy caliper (right)
     # Identical across all 3 liveries so static brake calipers always look authentic!

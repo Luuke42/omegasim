@@ -6700,7 +6700,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">2.0.64</span></span>
+        <span class="foot-ver">v<span id="app-version">2.0.65</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -20109,6 +20109,8 @@
     "Piper Grün": "Piper Green",
     "Weiß / Blau #25": "White / Blue #25",
     "Rot / Blau #26": "Red / Blue #26",
+    "Rot / Weiß #22": "Red / White #22",
+    "Rot / Gelb #24": "Red / Yellow #24",
     "Rosso Corsa": "Rosso Corsa",
     "Ferrari 412P (1967)": "Ferrari 412P (1967)",
     "British Racing Green": "British Racing Green",
@@ -24077,6 +24079,8 @@
     "Piper Grün": "Verde Piper",
     "Weiß / Blau #25": "Blanco / Azul #25",
     "Rot / Blau #26": "Rojo / Azul #26",
+    "Rot / Weiß #22": "Rojo / Blanco #22",
+    "Rot / Gelb #24": "Rojo / Amarillo #24",
     "Rosso Corsa": "Rosso Corsa",
     "Ferrari 412P (1967)": "Ferrari 412P (1967)",
     "British Racing Green": "Verde Racing Británico",
@@ -53991,8 +53995,8 @@
     corvettec6r: [['compuware', 'Compuware #3']],
     // v2.0.60 BESTELLT: Corvette Z06 GT3.R (corvettec8r) 3 markenbereinigte Rennlackierungen (tools/corvettec8r_livree.py).
     corvettec8r: [['gelbschwarz', 'Gelb / Schwarz #81'], ['schwarzgelb', 'Schwarz / Gelb #82'], ['weissrot', 'Weiß / Rot #24']],
-    // v2.0.61 BESTELLT: Ferrari 412P (1967) 3 markenbereinigte Lackierungen (Weiss/Blau #25, Rot/Blau #26, Rosso Corsa).
-    ferrari412p: [['weissblau', 'Weiß / Blau #25'], ['rotblau', 'Rot / Blau #26'], ['rot', 'Rosso Corsa']],
+    // v2.0.65 BESTELLT: Ferrari 412P (1967) 5 markenbereinigte Lackierungen (Weiss/Blau #25, Rot/Blau #26, Rot/Weiss #22, Rot/Gelb #24, Rosso Corsa).
+    ferrari412p: [['weissblau', 'Weiß / Blau #25'], ['rotblau', 'Rot / Blau #26'], ['rotweiss', 'Rot / Weiß #22'], ['rotgelb', 'Rot / Gelb #24'], ['rot', 'Rosso Corsa']],
     spirit300: [['GTR', 'GTR'], ['sport', 'Sport']],
     // v1.6.96: die elf Lackierungen des Archer R-9 (Namen aus Speed Dreams, die Texturen liegen
     // in auto.json unter "livree"; sie ersetzen die Karosserietextur).
@@ -73843,7 +73847,7 @@
       muV: 1.52, muH: 1.82, bremsG: 1.82, lenkTempo: 1.08, gQuer: 1.48, gQuerV: 8.5e-5,
     },
     ferrari412p: {
-      art: 'klassik_renn', m: 850, iz: 1120, ix: 300, iy: 1100, l: 2.400, vorn: 0.440, h: 0.34, spurV: 1.50, spurH: 1.47, rV: 0.298, rH: 0.323,
+      art: 'klassik_renn', m: 850, iz: 1120, ix: 300, iy: 1100, l: 2.400, vorn: 0.440, h: 0.34, spurV: 1.41, spurH: 1.41, rV: 0.328, rH: 0.353,
       mRad: 28, kR: 245e3, jV: 0.98, jH: 1.28, fzV: 1980, fzH: 2520, ca: 0.88, caH0: 0.056, cwA: 0.84, kW: 309, motor: 'flat12', tauAuf: 0.060,
       gaenge: [116, 168, 220, 272, 326], kV: 128e3, kH: 142e3, dV: 6200, dH: 6900, sV: 42e3, sH: 26e3,
       muV: 1.50, muH: 1.78, bremsG: 1.80, lenkTempo: 1.10, gQuer: 1.46, gQuerV: 8.2e-5,
@@ -195071,13 +195075,13 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     const merkFh = typeof fahrhilfeModus !== 'undefined' ? fahrhilfeModus : 'aus';
     const merkVf = VF.aktiv;
     try {
-      // 1. Fahrzeugregistrierung, Lackierungen (nur 3 Lackierungen), Kategorie, Motor & LibreCorsa-Profil
+      // 1. Fahrzeugregistrierung, Lackierungen (5 Lackierungen inkl. #22 Weissdach & #24 Gelbstreifen), Kategorie, Motor & LibreCorsa-Profil
       if (VF_MODELL_PFADE.ferrari412p !== 'img/autos/ferrari412p/') f.push('VF_MODELL_PFADE.ferrari412p fehlt');
       if (!vfNurLivrees('ferrari412p')) f.push('ferrari412p nicht in VF_NUR_LIVREES');
       if (VF_LIVREE_VORGABE.ferrari412p !== 'weissblau') f.push('VF_LIVREE_VORGABE.ferrari412p != weissblau');
       const reg = VF_LIVREES.ferrari412p || [];
-      if (reg.map(([id]) => id).join(',') !== 'weissblau,rotblau,rot') f.push('VF_LIVREES.ferrari412p falsch: ' + reg.map(([id]) => id).join(','));
-      if (vfLackOptionen('ferrari412p').length !== 3) f.push('vfLackOptionen(ferrari412p) != 3');
+      if (reg.map(([id]) => id).join(',') !== 'weissblau,rotblau,rotweiss,rotgelb,rot') f.push('VF_LIVREES.ferrari412p falsch: ' + reg.map(([id]) => id).join(','));
+      if (vfLackOptionen('ferrari412p').length !== 5) f.push('vfLackOptionen(ferrari412p) != 5');
       if (vfMotorVon('ferrari412p') !== 'f330p4') f.push('vfMotorVon(ferrari412p) != f330p4: ' + vfMotorVon('ferrari412p'));
       if (!(VF_AUTO_KLASSEN.classic_race && VF_AUTO_KLASSEN.classic_race.autos.includes('ferrari412p'))) {
         f.push('ferrari412p nicht in classic_race');
@@ -195097,13 +195101,21 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (!aj.haube) f.push('auto.json haube fehlt');
       for (const [tag, j] of [['auto.json', aj], ['auto_perf.json', pj]]) {
         const liv = j && j.livree;
-        if (!liv || liv.paint !== 'ferrari412p_body_weissblau.webp' || !Array.isArray(liv.list) || liv.list.length !== 3) {
+        if (!liv || liv.paint !== 'ferrari412p_body_weissblau.webp' || !Array.isArray(liv.list) || liv.list.length !== 5) {
           f.push(tag + ': livree-Block unvollstaendig');
         } else {
           const rb = liv.list.find((x) => x.id === 'rotblau');
+          const rw = liv.list.find((x) => x.id === 'rotweiss');
+          const rg = liv.list.find((x) => x.id === 'rotgelb');
           const rt = liv.list.find((x) => x.id === 'rot');
           if (!(rb && rb.radTex && rb.radTex['ferrari412p_wheel_weissblau.webp'] === 'ferrari412p_wheel_rotblau.webp')) {
             f.push(tag + ': rotblau radTex fehlt');
+          }
+          if (!(rw && rw.tex === 'ferrari412p_body_rotweiss.webp')) {
+            f.push(tag + ': rotweiss tex fehlt');
+          }
+          if (!(rg && rg.radTex && rg.radTex['ferrari412p_wheel_weissblau.webp'] === 'ferrari412p_wheel_rot.webp')) {
+            f.push(tag + ': rotgelb radTex fehlt');
           }
           if (!(rt && rt.radTex && rt.radTex['ferrari412p_wheel_weissblau.webp'] === 'ferrari412p_wheel_rot.webp')) {
             f.push(tag + ': rot radTex fehlt');
@@ -195120,18 +195132,18 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         if (!tSp || !(tSp.indizes >= 72)) f.push('cockpit.json ' + sp + ' zu grob/fehlt: ' + (tSp && tSp.indizes));
       }
 
-      // 3. Alle 3 Lackierungs-Texturen (2048x2048), 3 Campagnolo-Radtexturen (1024x1024) & 3 Vorschauen laden
+      // 3. Alle 5 Lackierungs-Texturen (2048x2048), 3 Campagnolo-Radtexturen (1024x1024) & 5 Vorschauen laden
       const ladeBild = (url) => new Promise((res, rej) => {
         const im = new Image();
         im.onload = () => res(im);
         im.onerror = () => rej(new Error('Ladefehler: ' + url));
-        im.src = url + '?v=2061';
+        im.src = url + '?v=2065';
       });
-      for (const vu of ['vorschau.webp', 'vorschau_rotblau.webp', 'vorschau_rot.webp']) {
+      for (const vu of ['vorschau.webp', 'vorschau_rotblau.webp', 'vorschau_rotweiss.webp', 'vorschau_rotgelb.webp', 'vorschau_rot.webp']) {
         const im = await ladeBild('img/autos/ferrari412p/' + vu);
         if (!(im.naturalWidth >= 320 && im.naturalHeight >= 180)) f.push(vu + ' zu klein');
       }
-      for (const bt of ['ferrari412p_body_weissblau.webp', 'ferrari412p_body_rotblau.webp', 'ferrari412p_body_rot.webp']) {
+      for (const bt of ['ferrari412p_body_weissblau.webp', 'ferrari412p_body_rotblau.webp', 'ferrari412p_body_rotweiss.webp', 'ferrari412p_body_rotgelb.webp', 'ferrari412p_body_rot.webp']) {
         const im = await ladeBild('img/autos/ferrari412p/' + bt);
         if (im.naturalWidth !== 2048 || im.naturalHeight !== 2048) f.push(bt + ' nicht 2048x2048');
       }
@@ -195139,7 +195151,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         const im = await ladeBild('img/autos/ferrari412p/' + wt);
         if (im.naturalWidth !== 1024 || im.naturalHeight !== 1024) f.push(wt + ' nicht 1024x1024');
       }
-      mass.push('412P Assets+Cockpit(' + ckTeile.length + ' Teile,k16)+3xLack+3xRad ok');
+      mass.push('412P Assets+Cockpit(' + ckTeile.length + ' Teile,k16)+5xLack+3xRad ok');
 
       // 4. Echt-Auto LibreCorsa Lenkskalierung >= 100 km/h (Selbststeuern): spuerbare Lenkung bis 200 km/h + progressiv
       VF.aktiv = false;

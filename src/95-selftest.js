@@ -55630,3 +55630,13 @@
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });
+
+  stAdd('Start PR Gnen54 (28.12.2026): Neuladen mit gemerktem Rennmodus (Firefox) bricht das Laden nicht ab', () => {
+    // Firefox stellt beim Neuladen Auswahlfelder schon waehrend des Ladens wieder her. Stand dort nicht "Training", las
+    // vfHeliErlaubt() "im" vor dessen const-Zeile, und renntypenFiltern() rief showHudToast() vor hudToastTimer auf.
+    const f = [], js = [...document.scripts].map((s) => s.textContent).find((x) => x.includes('function vfHeliErlaubt')) || '';
+    const zeile = (name) => (js.match(new RegExp('^  (var|let|const) ' + name + ' = ', 'm')) || [])[1];
+    for (const n of ['im', 'hudToastTimer']) if (zeile(n) !== 'var') f.push(n + ' ist ' + zeile(n) + ' statt var');
+    if ($('race-mode').getAttribute('autocomplete') !== 'off') f.push('Rennmodus wird vom Browser wiederhergestellt');
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'im und hudToastTimer frueh lesbar, Rennmodus startet mit Training' };
+  });

@@ -55452,13 +55452,13 @@
     const merkFh = typeof fahrhilfeModus !== 'undefined' ? fahrhilfeModus : 'aus';
     const merkVf = VF.aktiv;
     try {
-      // 1. Fahrzeugregistrierung, Lackierungen (nur 3 Lackierungen), Kategorie, Motor & LibreCorsa-Profil
+      // 1. Fahrzeugregistrierung, Lackierungen (5 Lackierungen inkl. #22 Weissdach & #24 Gelbstreifen), Kategorie, Motor & LibreCorsa-Profil
       if (VF_MODELL_PFADE.ferrari412p !== 'img/autos/ferrari412p/') f.push('VF_MODELL_PFADE.ferrari412p fehlt');
       if (!vfNurLivrees('ferrari412p')) f.push('ferrari412p nicht in VF_NUR_LIVREES');
       if (VF_LIVREE_VORGABE.ferrari412p !== 'weissblau') f.push('VF_LIVREE_VORGABE.ferrari412p != weissblau');
       const reg = VF_LIVREES.ferrari412p || [];
-      if (reg.map(([id]) => id).join(',') !== 'weissblau,rotblau,rot') f.push('VF_LIVREES.ferrari412p falsch: ' + reg.map(([id]) => id).join(','));
-      if (vfLackOptionen('ferrari412p').length !== 3) f.push('vfLackOptionen(ferrari412p) != 3');
+      if (reg.map(([id]) => id).join(',') !== 'weissblau,rotblau,rotweiss,rotgelb,rot') f.push('VF_LIVREES.ferrari412p falsch: ' + reg.map(([id]) => id).join(','));
+      if (vfLackOptionen('ferrari412p').length !== 5) f.push('vfLackOptionen(ferrari412p) != 5');
       if (vfMotorVon('ferrari412p') !== 'f330p4') f.push('vfMotorVon(ferrari412p) != f330p4: ' + vfMotorVon('ferrari412p'));
       if (!(VF_AUTO_KLASSEN.classic_race && VF_AUTO_KLASSEN.classic_race.autos.includes('ferrari412p'))) {
         f.push('ferrari412p nicht in classic_race');
@@ -55478,13 +55478,21 @@
       if (!aj.haube) f.push('auto.json haube fehlt');
       for (const [tag, j] of [['auto.json', aj], ['auto_perf.json', pj]]) {
         const liv = j && j.livree;
-        if (!liv || liv.paint !== 'ferrari412p_body_weissblau.webp' || !Array.isArray(liv.list) || liv.list.length !== 3) {
+        if (!liv || liv.paint !== 'ferrari412p_body_weissblau.webp' || !Array.isArray(liv.list) || liv.list.length !== 5) {
           f.push(tag + ': livree-Block unvollstaendig');
         } else {
           const rb = liv.list.find((x) => x.id === 'rotblau');
+          const rw = liv.list.find((x) => x.id === 'rotweiss');
+          const rg = liv.list.find((x) => x.id === 'rotgelb');
           const rt = liv.list.find((x) => x.id === 'rot');
           if (!(rb && rb.radTex && rb.radTex['ferrari412p_wheel_weissblau.webp'] === 'ferrari412p_wheel_rotblau.webp')) {
             f.push(tag + ': rotblau radTex fehlt');
+          }
+          if (!(rw && rw.tex === 'ferrari412p_body_rotweiss.webp')) {
+            f.push(tag + ': rotweiss tex fehlt');
+          }
+          if (!(rg && rg.radTex && rg.radTex['ferrari412p_wheel_weissblau.webp'] === 'ferrari412p_wheel_rot.webp')) {
+            f.push(tag + ': rotgelb radTex fehlt');
           }
           if (!(rt && rt.radTex && rt.radTex['ferrari412p_wheel_weissblau.webp'] === 'ferrari412p_wheel_rot.webp')) {
             f.push(tag + ': rot radTex fehlt');
@@ -55501,18 +55509,18 @@
         if (!tSp || !(tSp.indizes >= 72)) f.push('cockpit.json ' + sp + ' zu grob/fehlt: ' + (tSp && tSp.indizes));
       }
 
-      // 3. Alle 3 Lackierungs-Texturen (2048x2048), 3 Campagnolo-Radtexturen (1024x1024) & 3 Vorschauen laden
+      // 3. Alle 5 Lackierungs-Texturen (2048x2048), 3 Campagnolo-Radtexturen (1024x1024) & 5 Vorschauen laden
       const ladeBild = (url) => new Promise((res, rej) => {
         const im = new Image();
         im.onload = () => res(im);
         im.onerror = () => rej(new Error('Ladefehler: ' + url));
-        im.src = url + '?v=2061';
+        im.src = url + '?v=2065';
       });
-      for (const vu of ['vorschau.webp', 'vorschau_rotblau.webp', 'vorschau_rot.webp']) {
+      for (const vu of ['vorschau.webp', 'vorschau_rotblau.webp', 'vorschau_rotweiss.webp', 'vorschau_rotgelb.webp', 'vorschau_rot.webp']) {
         const im = await ladeBild('img/autos/ferrari412p/' + vu);
         if (!(im.naturalWidth >= 320 && im.naturalHeight >= 180)) f.push(vu + ' zu klein');
       }
-      for (const bt of ['ferrari412p_body_weissblau.webp', 'ferrari412p_body_rotblau.webp', 'ferrari412p_body_rot.webp']) {
+      for (const bt of ['ferrari412p_body_weissblau.webp', 'ferrari412p_body_rotblau.webp', 'ferrari412p_body_rotweiss.webp', 'ferrari412p_body_rotgelb.webp', 'ferrari412p_body_rot.webp']) {
         const im = await ladeBild('img/autos/ferrari412p/' + bt);
         if (im.naturalWidth !== 2048 || im.naturalHeight !== 2048) f.push(bt + ' nicht 2048x2048');
       }
@@ -55520,7 +55528,7 @@
         const im = await ladeBild('img/autos/ferrari412p/' + wt);
         if (im.naturalWidth !== 1024 || im.naturalHeight !== 1024) f.push(wt + ' nicht 1024x1024');
       }
-      mass.push('412P Assets+Cockpit(' + ckTeile.length + ' Teile,k16)+3xLack+3xRad ok');
+      mass.push('412P Assets+Cockpit(' + ckTeile.length + ' Teile,k16)+5xLack+3xRad ok');
 
       // 4. Echt-Auto LibreCorsa Lenkskalierung >= 100 km/h (Selbststeuern): spuerbare Lenkung bis 200 km/h + progressiv
       VF.aktiv = false;

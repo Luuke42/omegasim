@@ -55926,7 +55926,7 @@
         if (hBmp.width !== 640 || hBmp.height !== 360) f.push('vf heli Mass ' + hBmp.width + 'x' + hBmp.height);
         hBmp.close();
       }
-      // Macau #25 Porsche 992 GT3 R Drachen-Lackierung (2048px + roter Fluegel/Endplatten + Macau-Scheibenbanner)
+      // Macau #25 Porsche 992 GT3 R Drachen-Lackierung (2048px, markenfrei + roter Fluegel/Endplatten + Macau-Scheibenbanner)
       const pJ = await (await fetch('img/autos/p992gt3r/auto.json', { cache: 'no-store' })).json();
       const dr = ((pJ.livree || {}).list || []).find((x) => x.id === 'drache');
       if (!dr || !dr.anbauTex || !dr.anbauTex['p992gt3r_ext_schwarz.jpg'] || !dr.anbauTex['p992gt3r_ext_banner.jpg']) {
@@ -55937,7 +55937,20 @@
           if (!r.ok) f.push('p992gt3r/' + fn + ' HTTP ' + r.status);
         }
       }
-      mass.push(geprueft + ' Modelle (640x360, ' + Math.round(minB / 1024) + '..' + Math.round(maxB / 1024) + 'KB, dunkler Studio-Look) + RC-Heli + Macau #25 Drache (2048px + Fluegel/Banner)');
+      // v2.1.14: Mercedes-AMG GT3 Evo & Mercedes-AMG GT Green Hell Magno Lackierungen
+      for (const cid of ['amggt3evo', 'amggt']) {
+        const aj = await (await fetch('img/autos/' + cid + '/auto.json', { cache: 'no-store' })).json();
+        const gh = ((aj.livree || {}).list || []).find((x) => x.id === 'greenhell');
+        if (!gh) f.push(cid + ': greenhell fehlt in auto.json');
+        else {
+          for (const fn of [gh.tex, 'vorschau.webp', 'vorschau_original.webp'].concat(Object.values(gh.radTex || {}), Object.values(gh.anbauTex || {}))) {
+            const r = await fetch('img/autos/' + cid + '/' + fn, { method: 'HEAD', cache: 'no-store' });
+            if (!r.ok) f.push(cid + '/' + fn + ' HTTP ' + r.status);
+          }
+        }
+        if (VF_LIVREE_VORGABE[cid] !== 'greenhell') f.push(cid + ': VF_LIVREE_VORGABE != greenhell');
+      }
+      mass.push(geprueft + ' Modelle (640x360, ' + Math.round(minB / 1024) + '..' + Math.round(maxB / 1024) + 'KB, dunkler Studio-Look) + RC-Heli + Macau #25 QINGLONG Drache + AMG GT Green Hell Magno');
     } catch (e) {
       f.push('Ausnahme: ' + (e && e.message || e));
     }

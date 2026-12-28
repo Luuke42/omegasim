@@ -138,5 +138,19 @@
  },
  "glas": {
   "schwarz": true
+ },
+ "livree": {
+  "paint": "amggt_rot.png",
+  "list": [
+   {
+    "id": "greenhell",
+    "name": "Green Hell Magno",
+    "tex": "amggt_livree_greenhell.png",
+    "vorschau": "vorschau.webp",
+    "radTex": {
+     "amggt_felge.png": "amggt_felge_schwarz.png"
+    }
+   }
+  ]
  }
 }

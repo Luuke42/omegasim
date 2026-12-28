@@ -1123,11 +1123,11 @@ def farbe_loewe(pos, nrm, part_id=None, is_shroud=None):
 # Namen und Sponsoren; der Drache ist eine eigene, abstrakte Zeichnung (drache_seite).
 from mustang_livree import rauschen, schraffur, _glatt   # noqa: E402
 
-# v1.8.105 / v2.1.13: Absolute Racing #25 Macau FIA GT World Cup "Tsingtao" Golden Dragon livery.
+# v1.8.105 / v2.1.14: Markenfreie Macau #25 "QINGLONG" Golden Dragon Porsche 992 GT3 R Lackierung.
 # Deep metallic candy crimson red (average R < 165 for v1.8.105 selftest), shimmering 3-tone imperial gold Chinese
 # dragons (side flanks, roof circular medallion, symmetrical hood pair, front corner filigree), gold side mirrors,
-# crimson red rear wing with bold white PORSCHE + red/gold TSINGTAO endplates, Macau yellow-checkered windshield banner,
-# gold splitter/diffuser pinstripes, golden multi-spoke rims & glanz 1.8.
+# crimson red rear wing with bold white bORSCH3 + red/gold QINGLONG endplates, Macau yellow-checkered windshield banner,
+# FRANELLI & APEX RACING parody badges (100% trademark-free), gold splitter/diffuser pinstripes, golden rims & glanz 1.8.
 ROT25 = np.array([148, 12, 20], dtype=np.float32)
 GOLD25 = np.array([232, 184, 74], dtype=np.float32)
 GOLD25_HI = np.array([255, 232, 148], dtype=np.float32)
@@ -1175,13 +1175,13 @@ def _load_gold_decal(filename):
 
 
 def _build_tsingtao(w_mm=560, h_mm=124, text_col=(250, 250, 252), shadow_col=(48, 6, 10)):
-    """Bold iconic racing 'TSINGTAO' wordmark RGBA (1 px = 1 mm, 2x SS)."""
+    """Bold trademark-free racing 'QINGLONG' (Imperial Dragon) wordmark RGBA (1 px = 1 mm, 2x SS)."""
     SS = 2
     W, H = w_mm * SS, h_mm * SS
     im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     f = _font(['C:/Windows/Fonts/ariblk.ttf', 'C:/Windows/Fonts/arialbd.ttf', 'C:/Windows/Fonts/impact.ttf'], int(h_mm * 0.72 * SS))
-    txt = 'TSINGTAO'
+    txt = 'QINGLONG'
     bb = f.getbbox(txt)
     tw, th = bb[2] - bb[0], bb[3] - bb[1]
     # Scale horizontally if wider than canvas
@@ -1197,7 +1197,7 @@ def _build_tsingtao(w_mm=560, h_mm=124, text_col=(250, 250, 252), shadow_col=(48
 
 
 def _build_macau_door_plate(w_mm=290, h_mm=168):
-    """Authentic Macau 71st GP FIA GT World Cup '#25 | 71' door badge + yellow PIRELLI strip (1 px = 1 mm, 2x SS)."""
+    """Trademark-free Macau 71st GP '#25 | 71' door badge + yellow FRANELLI strip (1 px = 1 mm, 2x SS)."""
     SS = 2
     W, H = w_mm * SS, h_mm * SS
     im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
@@ -1215,18 +1215,18 @@ def _build_macau_door_plate(w_mm=290, h_mm=168):
 
     f71 = _font(['C:/Windows/Fonts/arialbi.ttf', 'C:/Windows/Fonts/arialbd.ttf'], int(52 * SS))
     d.text((mid_x + int(14 * SS), int(14 * SS)), '71', font=f71, fill=(18, 20, 24, 255))
-    fgt = _font(['C:/Windows/Fonts/arialbd.ttf'], int(24 * SS))
-    d.text((mid_x + int(92 * SS), int(22 * SS)), 'FIA', font=fgt, fill=(20, 22, 26, 255))
+    fgt = _font(['C:/Windows/Fonts/arialbd.ttf'], int(22 * SS))
+    d.text((mid_x + int(88 * SS), int(22 * SS)), 'OMG', font=fgt, fill=(20, 22, 26, 255))
     d.text((mid_x + int(92 * SS), int(48 * SS)), 'GT', font=fgt, fill=(195, 22, 28, 255))
     fsub = _font(['C:/Windows/Fonts/arialbd.ttf'], int(16 * SS))
     d.text((mid_x + int(14 * SS), int(76 * SS)), 'MACAU WORLD CUP', font=fsub, fill=(24, 24, 28, 255))
 
-    # Lower crisp yellow PIRELLI bar (matches 33926.jpg)
+    # Lower crisp yellow FRANELLI bar (matches tires & tools/p992_marken.py!)
     py0, py1 = int(116 * SS), int(162 * SS)
-    d.rounded_rectangle([int(58 * SS), py0, W - int(4 * SS), py1], radius=4 * SS, fill=(*MACAU_GELB, 255), outline=(22, 22, 26, 255), width=2 * SS)
-    fpir = _font(['C:/Windows/Fonts/ariblk.ttf', 'C:/Windows/Fonts/arialbd.ttf'], int(28 * SS))
-    bbp = fpir.getbbox('PIRELLI')
-    d.text((int(58 * SS) + ((W - int(62 * SS)) - (bbp[2] - bbp[0])) // 2 - bbp[0], (py0 + py1) // 2 - (bbp[3] + bbp[1]) // 2), 'PIRELLI', font=fpir, fill=(196, 18, 24, 255))
+    d.rounded_rectangle([int(42 * SS), py0, W - int(4 * SS), py1], radius=4 * SS, fill=(*MACAU_GELB, 255), outline=(22, 22, 26, 255), width=2 * SS)
+    fpir = _font(['C:/Windows/Fonts/ariblk.ttf', 'C:/Windows/Fonts/arialbd.ttf'], int(26 * SS))
+    bbp = fpir.getbbox('FRANELLI')
+    d.text((int(42 * SS) + ((W - int(46 * SS)) - (bbp[2] - bbp[0])) // 2 - bbp[0], (py0 + py1) // 2 - (bbp[3] + bbp[1]) // 2), 'FRANELLI', font=fpir, fill=(196, 18, 24, 255))
     return np.asarray(im.resize((w_mm, h_mm), Image.LANCZOS))
 
 
@@ -1257,7 +1257,7 @@ def _build_macau_hood_heart(w_mm=280, h_mm=195):
 
 
 def _build_porsche_asia_nose(w_mm=340, h_mm=96):
-    """Crisp white 'PORSCHE / MOTORSPORT / ASIA PACIFIC' front bumper script (33928.jpg)."""
+    """Crisp white trademark-free 'bORSCH3 / MOTORSPORT / ASIA PACIFIC' front bumper script (matches p992_marken.py)."""
     SS = 2
     W, H = w_mm * SS, h_mm * SS
     im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
@@ -1266,7 +1266,7 @@ def _build_porsche_asia_nose(w_mm=340, h_mm=96):
     f1 = _font(['C:/Windows/Fonts/ariblk.ttf', 'C:/Windows/Fonts/arialbd.ttf'], int(28 * SS))
     f2 = _font(['C:/Windows/Fonts/arialbd.ttf'], int(19 * SS))
     f3 = _font(['C:/Windows/Fonts/arialbd.ttf'], int(16 * SS))
-    d.text((int(14 * SS), int(8 * SS)), 'P O R S C H E', font=f1, fill=wh)
+    d.text((int(14 * SS), int(8 * SS)), 'b O R S C H 3', font=f1, fill=wh)
     d.rectangle([int(14 * SS), int(41 * SS), W - int(18 * SS), int(45 * SS)], fill=wh)
     d.text((int(14 * SS), int(50 * SS)), 'MOTORSPORT', font=f2, fill=wh)
     d.text((int(14 * SS), int(72 * SS)), 'ASIA PACIFIC', font=f3, fill=wh)
@@ -1325,7 +1325,7 @@ def _build_roof_71_25(w_mm=290, h_mm=210):
     f71 = _font(['C:/Windows/Fonts/arialbi.ttf', 'C:/Windows/Fonts/arialbd.ttf'], int(44 * SS))
     d.text((int(18 * SS), int(10 * SS)), '71', font=f71, fill=(16, 18, 22, 255))
     fgt = _font(['C:/Windows/Fonts/arialbd.ttf'], int(24 * SS))
-    d.text((int(96 * SS), int(20 * SS)), 'FIA GT MACAU', font=fgt, fill=(24, 24, 28, 255))
+    d.text((int(92 * SS), int(20 * SS)), 'GT CUP MACAU', font=fgt, fill=(24, 24, 28, 255))
     # Lower white #25 box
     d.rounded_rectangle([4 * SS, yh + 4 * SS, W - 4 * SS, H - 4 * SS], radius=5 * SS, fill=(248, 249, 252, 255), outline=(18, 18, 22, 255), width=2 * SS)
     f25 = _font(['C:/Windows/Fonts/impact.ttf', 'C:/Windows/Fonts/arialbd.ttf'], int(116 * SS))
@@ -1340,9 +1340,9 @@ def _build_pirelli_yellow(w_mm=160, h_mm=46):
     im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     d.rounded_rectangle([2 * SS, 2 * SS, W - 2 * SS, H - 2 * SS], radius=4 * SS, fill=(*MACAU_GELB, 255), outline=(22, 22, 26, 255), width=2 * SS)
-    f = _font(['C:/Windows/Fonts/ariblk.ttf', 'C:/Windows/Fonts/arialbd.ttf'], int(28 * SS))
-    bb = f.getbbox('PIRELLI')
-    d.text(((W - (bb[2] - bb[0])) // 2 - bb[0], H // 2 - (bb[3] + bb[1]) // 2), 'PIRELLI', font=f, fill=(198, 16, 22, 255))
+    f = _font(['C:/Windows/Fonts/ariblk.ttf', 'C:/Windows/Fonts/arialbd.ttf'], int(25 * SS))
+    bb = f.getbbox('FRANELLI')
+    d.text(((W - (bb[2] - bb[0])) // 2 - bb[0], H // 2 - (bb[3] + bb[1]) // 2), 'FRANELLI', font=f, fill=(198, 16, 22, 255))
     return np.asarray(im.resize((w_mm, h_mm), Image.LANCZOS))
 
 
@@ -1357,19 +1357,19 @@ def _build_absolute_racing_tag(w_mm=240, h_mm=60):
     d.text((16 * SS, 10 * SS), 'A', font=fa, fill=(175, 16, 24, 255))
     f1 = _font(['C:/Windows/Fonts/arialbd.ttf'], int(22 * SS))
     f2 = _font(['C:/Windows/Fonts/arialbd.ttf'], int(19 * SS))
-    d.text((60 * SS, 8 * SS), 'ABSOLUTE', font=f1, fill=wh)
+    d.text((60 * SS, 8 * SS), 'APEX', font=f1, fill=wh)
     d.text((60 * SS, 32 * SS), 'RACING', font=f2, fill=(242, 206, 108, 255))
     return np.asarray(im.resize((w_mm, h_mm), Image.LANCZOS))
 
 
 def _build_porsche_wing(w_mm=1420, h_mm=220):
-    """Crisp bold wide-tracked white 'P O R S C H E' across the metallic red rear wing blade (33928 & 33925)."""
+    """Crisp bold wide-tracked white trademark-free 'b O R S C H 3' across the metallic red rear wing blade."""
     SS = 2
     W, H = w_mm * SS, h_mm * SS
     im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     f = _font(['C:/Windows/Fonts/ariblk.ttf', 'C:/Windows/Fonts/arialbd.ttf'], int(148 * SS))
-    letters = list('PORSCHE')
+    letters = list('bORSCH3')
     step = (W - 140 * SS) / len(letters)
     for i, ch in enumerate(letters):
         bb = f.getbbox(ch)
@@ -1381,8 +1381,8 @@ def _build_porsche_wing(w_mm=1420, h_mm=220):
 
 
 def _build_endplate_decal(w_mm=440, h_mm=250):
-    """Crimson red rear wing endplate with white 'TSINGTAO' on upper half & ornate golden Chinese wave-scale pattern
-    along lower half (matching 33926.jpg, 33924.jpg, 33923.jpg)."""
+    """Crimson red rear wing endplate with trademark-free white 'QINGLONG' on upper half & ornate golden Chinese
+    wave-scale pattern along lower half."""
     SS = 2
     W, H = w_mm * SS, h_mm * SS
     im = Image.new('RGBA', (W, H), (148, 12, 20, 255))
@@ -1402,9 +1402,9 @@ def _build_endplate_decal(w_mm=440, h_mm=250):
             d.ellipse([xc - r2, yc - r2, xc + r2, yc + r2], outline=(156, 18, 22, 255), width=int(3.5 * SS))
     # Crisp golden dividing ribbon wave
     d.rectangle([0, y_split - int(5 * SS), W, y_split + int(6 * SS)], fill=(252, 224, 128, 255))
-    # Bold crisp white 'TSINGTAO' across upper crimson band with generous margin so it never clips curved endplate!
+    # Bold crisp white 'QINGLONG' across upper crimson band with generous margin so it never clips curved endplate!
     f = _font(['C:/Windows/Fonts/ariblk.ttf', 'C:/Windows/Fonts/arialbd.ttf'], int(56 * SS))
-    txt = 'TSINGTAO'
+    txt = 'QINGLONG'
     bb = f.getbbox(txt)
     tw = bb[2] - bb[0]
     max_tw = int(W * 0.72)
@@ -1748,9 +1748,9 @@ def _bau_drache_banner():
             for gx, x0 in enumerate(range(side_x0, side_x1, cell)):
                 if (gx + gy) % 2 == 0:
                     sd.rectangle([x0, y0, min(side_x1, x0 + cell), min(bh, y0 + cell)], fill=MACAU_GELB)
-    # Crisp Macau FIA GT World Cup micro-text along lower center of white banner
+    # Crisp trademark-free Omega GT World Cup Macau micro-text along lower center of white banner
     f_b = _font(['C:/Windows/Fonts/arialbd.ttf'], int(bh * 0.16))
-    txt = '71   •   FIA GT WORLD CUP MACAU   •   71'
+    txt = '71   •   OMEGA GT WORLD CUP MACAU   •   71'
     bb = f_b.getbbox(txt)
     sd.text(((W - (bb[2] - bb[0])) // 2 - bb[0], int(bh * 0.74) - (bb[3] + bb[1]) // 2), txt, font=f_b, fill=(24, 28, 36))
     # Subtle yellow accent bottom rule

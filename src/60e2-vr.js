@@ -735,6 +735,18 @@
     return { kmh, gear, rpmFrac, rpm, tyrC, tyrCol, tank, fuelL, lc, tc: stf.tc, abs: stf.abs, tcA: (dyn.tcAktiv || 0) > 0.08, absA: (dyn.absAktiv || 0) > 0.08 || (dyn.blockV || 0) > 0.15, boost, distKm, zTxt, deltaTxt };
   }
 
+  // PR Gnen54 (28.12.2026): Oeldruck und Oeltemperatur statt Wasser bei luftgekuehlten Autos (cockpit.json: oelInstrumente).
+  // Oeltemperatur traege nach Last und Drehzahl, etwa 80 Grad beim Rollen bis 120 Grad unter Volllast; Oeldruck steigt mit der
+  // Drehzahl und faellt mit heissem Oel. Reine Anzeige, ohne Einfluss auf das Fahrverhalten.
+  var vfOelStandZ = { c: 60, t: 0 };
+  function vfOelStand(rpmFrac, last, jetzt) {
+    const Z = vfOelStandZ, dt = Z.t ? Math.max(0, Math.min(1, (jetzt - Z.t) / 1000)) : 0;
+    Z.t = jetzt;
+    const ziel = 80 + 40 * Math.max(0, Math.min(1, 0.55 * rpmFrac + 0.45 * last * rpmFrac));
+    Z.c += (ziel - Z.c) * (1 - Math.exp(-dt / 45));
+    return { c: Z.c, bar: Math.max(0.6, Math.min(8, 1 + 4.6 * rpmFrac - 0.018 * (Z.c - 80))) };
+  }
+
   function vfInstrDrawTile(E, col, row, aircraft, D) {
     const g = E.tileCtx, T_PX = VF_INSTR_TILE, S = 256;
     const bx = col * T_PX, by = row * T_PX;
@@ -856,10 +868,10 @@
         g.fillText(String(D.kmh).padStart(3, '0'), 192, 84);
         vfInstrDialNeedle(g, 192, 64, 54, Math.min(1, D.kmh / 240), 135, 405, '#f44418', 2.2);
         // 3 bottom aux dials
-        vfInstrDrawDialFace(g, 45, 192, 35, 'OIL', 'BAR', ['0', '2', '4', '6', '8'], 150, 390, null, false);
-        vfInstrDialNeedle(g, 45, 192, 35, 0.35 + 0.4 * D.rpmFrac, 150, 390, '#f44418', 1.6);
-        vfInstrDrawDialFace(g, 128, 192, 35, 'WATER', '°C', ['40', '', '80', '', '120'], 150, 390, 0.80, false);
-        vfInstrDialNeedle(g, 128, 192, 35, Math.min(1, Math.max(0.2, (D.tyrC - 20) / 100)), 150, 390, '#f44418', 1.6);
+        vfInstrDrawDialFace(g, 45, 192, 35, D.oel ? 'ÖL BAR' : 'OIL', 'BAR', ['0', '2', '4', '6', '8'], 150, 390, null, false);
+        vfInstrDialNeedle(g, 45, 192, 35, D.oel ? D.oel.bar / 8 : 0.35 + 0.4 * D.rpmFrac, 150, 390, '#f44418', 1.6);
+        vfInstrDrawDialFace(g, 128, 192, 35, D.oel ? 'ÖL °C' : 'WATER', D.oel ? '' : '°C', D.oel ? ['50', '', '100', '', '150'] : ['40', '', '80', '', '120'], 150, 390, 0.80, false);
+        vfInstrDialNeedle(g, 128, 192, 35, D.oel ? Math.max(0, Math.min(1, (D.oel.c - 50) / 100)) : Math.min(1, Math.max(0.2, (D.tyrC - 20) / 100)), 150, 390, '#f44418', 1.6);
         vfInstrDrawDialFace(g, 211, 192, 35, 'FUEL', '', ['E', '', '½', '', 'F'], 150, 390, null, false);
         vfInstrDialNeedle(g, 211, 192, 35, D.tank / 100, 150, 390, '#f44418', 1.6);
       } else if (col === 2 && row === 2) {
@@ -999,12 +1011,13 @@
     if (E.lastAt && now - E.lastAt < 66) return E.tex;
     E.lastAt = now;
     const D = aircraft ? null : vfInstrCarData();
+    if (D) D.oel = C.meta.oelInstrumente ? vfOelStand(D.rpmFrac, D.rpmFrac > 0.01 ? D.boost / D.rpmFrac : 0, now) : null;
     const tiles = aircraft
       ? [[0, 2], [2, 2], [3, 2], [0, 3], [1, 3], [2, 3]]
       : [[1, 2], [0, 2], [3, 2], [1, 3], [2, 2]];
     const key = aircraft
       ? [Math.round(VF.z || 0), Math.round(VF.flugTempo || 0), Math.round((VF.pitch || 0) * 20), Math.round((VF.roll || 0) * 20), Math.round(VF.h || 0), Math.round(((VF.flug && VF.flug.collective) || 0) * 100)].join('|')
-      : [D.kmh, D.gear, Math.round(D.rpmFrac * 40), D.tyrC, D.fuelL, D.tc, D.abs, Math.round(D.distKm * 100), D.zTxt, D.deltaTxt].join('|');
+      : [D.kmh, D.gear, Math.round(D.rpmFrac * 40), D.tyrC, D.fuelL, D.tc, D.abs, Math.round(D.distKm * 100), D.zTxt, D.deltaTxt, D.oel ? Math.round(D.oel.c * 2) + '/' + Math.round(D.oel.bar * 20) : ''].join('|');
     gl.bindTexture(gl.TEXTURE_2D, E.tex);
     const startIdx = (E.cursor || 0) % tiles.length;
     let uploads = 0;

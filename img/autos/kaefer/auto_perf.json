@@ -1,209 +1,391 @@
 {
- "lod": "Performance-Fassung: 93335 statt 212550 Dreiecke (tools/modell_perf.py, Quadrik)",
- "ecken": 64475,
- "indizes": 280005,
- "indexAb": 902650,
+ "lod": "Performance-Fassung: 178222 Dreiecke (Quadrik-Vereinfachung, 27.12.2026)",
+ "ecken": 173143,
+ "indizes": 624828,
+ "indexAb": 2424002,
  "teile": [
   {
-   "name": "Front",
+   "name": "Karosserie Front 1",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "kaefer_schwarz.png",
    "ecke0": 0,
-   "ecken": 3773,
+   "ecken": 18134,
    "index0": 0,
-   "indizes": 18660
+   "indizes": 45351
   },
   {
-   "name": "Heck",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "kaefer_gelb.png",
-   "ecke0": 3773,
-   "ecken": 3870,
-   "index0": 18660,
-   "indizes": 19251
-  },
-  {
-   "name": "Streifen vorn",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "kaefer_gelb.png",
-   "ecke0": 7643,
-   "ecken": 1134,
-   "index0": 37911,
-   "indizes": 3825
-  },
-  {
-   "name": "Streifen hinten",
+   "name": "Karosserie Front 2",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "kaefer_schwarz.png",
-   "ecke0": 8777,
-   "ecken": 1130,
-   "index0": 41736,
-   "indizes": 3666
+   "ecke0": 18134,
+   "ecken": 12196,
+   "index0": 45351,
+   "indizes": 45351
   },
   {
-   "name": "Unterboden",
+   "name": "Karosserie Front 3",
    "rolle": "karosserie",
    "gruppe": "auto",
-   "tex": "kaefer_unterboden.png",
-   "ecke0": 9907,
-   "ecken": 3282,
-   "index0": 45402,
-   "indizes": 10701
+   "tex": "kaefer_schwarz.png",
+   "ecke0": 30330,
+   "ecken": 11469,
+   "index0": 90702,
+   "indizes": 45351
+  },
+  {
+   "name": "Karosserie Front 4",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "kaefer_schwarz.png",
+   "ecke0": 41799,
+   "ecken": 11595,
+   "index0": 136053,
+   "indizes": 45351
+  },
+  {
+   "name": "Karosserie Heck 1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "kaefer_gelb.png",
+   "ecke0": 53394,
+   "ecken": 11571,
+   "index0": 181404,
+   "indizes": 35460
+  },
+  {
+   "name": "Karosserie Heck 2",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "kaefer_gelb.png",
+   "ecke0": 64965,
+   "ecken": 16351,
+   "index0": 216864,
+   "indizes": 35460
+  },
+  {
+   "name": "Karosserie Heck 3",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "kaefer_gelb.png",
+   "ecke0": 81316,
+   "ecken": 10475,
+   "index0": 252324,
+   "indizes": 35457
   },
   {
    "name": "Spiegel",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "kaefer_gelb.png",
-   "ecke0": 13189,
-   "ecken": 692,
-   "index0": 56103,
-   "indizes": 1746
+   "ecke0": 91791,
+   "ecken": 2229,
+   "index0": 287781,
+   "indizes": 7350
   },
   {
-   "name": "Auspuff",
-   "rolle": "karosserie",
+   "name": "INT_Dachhimmel",
+   "rolle": "dekor",
    "gruppe": "auto",
-   "tex": "kaefer_schwarz.png",
-   "ecke0": 13881,
-   "ecken": 1333,
-   "index0": 57849,
-   "indizes": 4500
+   "tex": "kaefer_himmel.png",
+   "ecke0": 94020,
+   "ecken": 1075,
+   "index0": 295131,
+   "indizes": 5646
+  },
+  {
+   "name": "Blinker hinten",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "kaefer_blinker.png",
+   "ecke0": 95095,
+   "ecken": 657,
+   "index0": 300777,
+   "indizes": 2643
+  },
+  {
+   "name": "INT_Innenhaut",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "kaefer_himmel.png",
+   "ecke0": 95752,
+   "ecken": 3874,
+   "index0": 303420,
+   "indizes": 16944
   },
   {
    "name": "Rücklichter",
    "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "kaefer_ruecklicht.png",
-   "ecke0": 15214,
-   "ecken": 874,
-   "index0": 62349,
-   "indizes": 1044
-  },
-  {
-   "name": "Scheiben",
-   "rolle": "glas",
-   "gruppe": "auto",
-   "tex": "kaefer_glas.png",
-   "ecke0": 16088,
-   "ecken": 4313,
-   "index0": 63393,
-   "indizes": 9000
+   "ecke0": 99626,
+   "ecken": 658,
+   "index0": 320364,
+   "indizes": 2742
   },
   {
    "name": "Scheinwerferglas",
    "rolle": "scheinwerferglas",
    "gruppe": "auto",
    "tex": "kaefer_scheinwerfer.png",
-   "ecke0": 20401,
-   "ecken": 2021,
-   "index0": 72393,
-   "indizes": 7200
+   "ecke0": 100284,
+   "ecken": 2828,
+   "index0": 323106,
+   "indizes": 11070
   },
   {
-   "name": "Reifen",
-   "rolle": "rad",
-   "gruppe": "rad",
-   "tex": "kaefer_rad.png",
-   "ecke0": 22422,
-   "ecken": 983,
-   "index0": 79593,
-   "indizes": 4758
-  },
-  {
-   "name": "Felge",
-   "rolle": "rad",
-   "gruppe": "rad",
-   "tex": "kaefer_felge.png",
-   "ecke0": 23405,
-   "ecken": 9509,
-   "index0": 84351,
-   "indizes": 32487
-  },
-  {
-   "name": "Fuchs-Einsatz",
-   "rolle": "rad",
-   "gruppe": "rad",
-   "tex": "kaefer_schwarz.png",
-   "ecke0": 32914,
-   "ecken": 12659,
-   "index0": 116838,
-   "indizes": 48579
-  },
-  {
-   "name": "Scheinwerfer",
-   "rolle": "scheinwerfer",
+   "name": "Reflektor",
+   "rolle": "dekor",
    "gruppe": "auto",
-   "tex": "kaefer_reflektor.png",
-   "ecke0": 45573,
-   "ecken": 6158,
-   "index0": 165417,
-   "indizes": 36900
+   "tex": "kaefer_chrom.png",
+   "ecke0": 103112,
+   "ecken": 400,
+   "index0": 334176,
+   "indizes": 1920
   },
   {
-   "name": "Kennzeichen",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "kaefer_kennzeichen.webp",
-   "ecke0": 51731,
-   "ecken": 8,
-   "index0": 202317,
-   "indizes": 12
-  },
-  {
-   "name": "Kasten Kofferraum",
+   "name": "Reflektor Rückseite",
    "rolle": "dekor",
    "gruppe": "auto",
    "tex": "kaefer_schwarz.png",
-   "ecke0": 51739,
-   "ecken": 36,
-   "index0": 202329,
-   "indizes": 36
+   "ecke0": 103512,
+   "ecken": 400,
+   "index0": 336096,
+   "indizes": 1920
+  },
+  {
+   "name": "Scheiben",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "kaefer_glas.png",
+   "ecke0": 103912,
+   "ecken": 2380,
+   "index0": 338016,
+   "indizes": 12117
+  },
+  {
+   "name": "INT_Armaturenbrett",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "kaefer_brett.png",
+   "ecke0": 106292,
+   "ecken": 2732,
+   "index0": 350133,
+   "indizes": 11748
+  },
+  {
+   "name": "INT_Instrumente",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "kaefer_uhren.webp",
+   "ecke0": 109024,
+   "ecken": 260,
+   "index0": 361881,
+   "indizes": 768
+  },
+  {
+   "name": "INT_Instrumentenringe",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "kaefer_chrom.png",
+   "ecke0": 109284,
+   "ecken": 700,
+   "index0": 362649,
+   "indizes": 2760
   },
   {
    "name": "Innenraum",
    "rolle": "dekor",
    "gruppe": "auto",
    "tex": "kaefer_innen.png",
-   "ecke0": 51775,
-   "ecken": 902,
-   "index0": 202365,
-   "indizes": 5577
+   "ecke0": 109984,
+   "ecken": 2495,
+   "index0": 365409,
+   "indizes": 9264
+  },
+  {
+   "name": "INT_Recaro",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "kaefer_recaro.webp",
+   "ecke0": 112479,
+   "ecken": 3904,
+   "index0": 374673,
+   "indizes": 14580
   },
   {
    "name": "Lenkrad",
    "rolle": "dekor",
    "gruppe": "auto",
    "tex": "kaefer_lenkrad.png",
-   "ecke0": 52677,
-   "ecken": 9012,
-   "index0": 207942,
-   "indizes": 55386
+   "ecke0": 116383,
+   "ecken": 1354,
+   "index0": 389253,
+   "indizes": 4380
   },
   {
    "name": "Fahrer",
    "rolle": "dekor",
    "gruppe": "auto",
    "tex": "kaefer_fahrer.png",
-   "ecke0": 61689,
-   "ecken": 2786,
-   "index0": 263328,
-   "indizes": 16677
+   "ecke0": 117737,
+   "ecken": 4581,
+   "index0": 393633,
+   "indizes": 15426
+  },
+  {
+   "name": "Fahrer Handschuhe",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "kaefer_schwarz.png",
+   "ecke0": 122318,
+   "ecken": 839,
+   "index0": 409059,
+   "indizes": 4986
+  },
+  {
+   "name": "Fahrer Helm",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "kaefer_helm.png",
+   "ecke0": 123157,
+   "ecken": 729,
+   "index0": 414045,
+   "indizes": 4362
+  },
+  {
+   "name": "Fahrer Visier",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "kaefer_schwarz.png",
+   "ecke0": 123886,
+   "ecken": 385,
+   "index0": 418407,
+   "indizes": 2028
+  },
+  {
+   "name": "Fahrer Gurt",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "kaefer_gurt.png",
+   "ecke0": 124271,
+   "ecken": 629,
+   "index0": 420435,
+   "indizes": 3684
+  },
+  {
+   "name": "Chassis",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "kaefer_unterboden.png",
+   "ecke0": 124900,
+   "ecken": 6331,
+   "index0": 424119,
+   "indizes": 22965
+  },
+  {
+   "name": "Kasten Kofferraum",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "kaefer_schwarz.png",
+   "ecke0": 131231,
+   "ecken": 8,
+   "index0": 447084,
+   "indizes": 36
+  },
+  {
+   "name": "Kennzeichen",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "kaefer_kennzeichen.png",
+   "ecke0": 131239,
+   "ecken": 4,
+   "index0": 447120,
+   "indizes": 6
+  },
+  {
+   "name": "Auspuff",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "kaefer_schwarz.png",
+   "ecke0": 131243,
+   "ecken": 1333,
+   "index0": 447126,
+   "indizes": 4500
+  },
+  {
+   "name": "Reifen",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "kaefer_rad.png",
+   "ecke0": 132576,
+   "ecken": 940,
+   "index0": 451626,
+   "indizes": 4560
+  },
+  {
+   "name": "Felge",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "kaefer_felge.png",
+   "ecke0": 133516,
+   "ecken": 5114,
+   "index0": 456186,
+   "indizes": 20958
+  },
+  {
+   "name": "Felge innen",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "kaefer_schwarz.png",
+   "ecke0": 138630,
+   "ecken": 3502,
+   "index0": 477144,
+   "indizes": 10908
+  },
+  {
+   "name": "Fuchs-Einsatz",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "kaefer_schwarz.png",
+   "ecke0": 142132,
+   "ecken": 11282,
+   "index0": 488052,
+   "indizes": 46614
+  },
+  {
+   "name": "PLATE Dekor 1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "kaefer_dekor.png",
+   "ecke0": 153414,
+   "ecken": 19729,
+   "index0": 534666,
+   "indizes": 90162
   }
+ ],
+ "cockpitAusblenden": [
+  "Fahrer",
+  "Fahrer Handschuhe",
+  "Fahrer Helm",
+  "Fahrer Visier",
+  "Fahrer Gurt",
+  "INT_Instrumente",
+  "INT_Instrumentenringe",
+  "Lenkrad",
+  "Kasten Kofferraum",
+  "INT_Recaro"
  ],
  "format": "k16",
  "quant": {
   "pos": [
-   0.0031549930572509766,
-   0.4911515563726425,
-   -0.04336506128311157,
-   2.8970000195751353e-05,
-   3.0246693686991917e-05,
-   6.124271473209498e-05
+   0.00012558698654174805,
+   0.5165095776319504,
+   -0.047022104263305664,
+   2.8494490940337193e-05,
+   3.102058269908664e-05,
+   6.113110723124981e-05
   ],
   "uv": [
    0.5,
@@ -211,12 +393,5 @@
    1.5259254737998596e-05,
    1.5259254737998596e-05
   ]
- },
- "cockpitAusblenden": [
-  "Fahrer",
-  "Lenkrad",
-  "Innenraum",
-  "Kasten Kofferraum",
-  "Spiegel"
- ]
+ }
 }

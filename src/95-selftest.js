@@ -39035,6 +39035,31 @@
     } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });
+  // PR Gnen54 (28.12.2026): Kaefer 1303 RS "Boxer" und Fusca auf neuer Karosserie.
+  stAdd('Virtuell PR Gnen54 (28.12.2026): Käfer 1303 RS Boxer und Fusca neu aufgebaut (Teile, Texturen, Indizes, Lizenz, Ölinstrumente)', async () => {
+    if (location.protocol === 'file:') return { skip: true, mass: 'file://, der Browser verbietet das Laden' };
+    const f = [], hol = async (u) => { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) throw new Error(u + ' ' + r.status); return r; };
+    try {
+      for (const id of ['kaefer', 'fusca']) {
+        const p = VF_MODELL_PFADE[id], a = await (await hol(p + 'auto.json')).json(), l = await (await hol(p + 'auto_perf.json')).json(), c = await (await hol(p + 'cockpit.json')).json();
+        if (a.kennung !== id) f.push(id + ': Kennung ' + a.kennung);
+        if (!/Vehicle World/.test(await (await hol(p + 'LIZENZ.txt')).text())) f.push(id + ': Lizenztext');
+        if (!c.oelInstrumente) f.push(id + ': ohne Ölinstrumente');
+        for (const t of new Set(c.teile.map((x) => x.tex).filter((x) => x && x.indexOf('/') >= 0))) await hol(t);
+        for (const [m, b] of [[a, 'auto.bin'], [l, 'auto_perf.bin']]) {
+          const G = vfBinEntpacken(m, await (await hol(p + b)).arrayBuffer());
+          for (const n of ['Fahrer Helm', 'INT_Armaturenbrett', 'INT_Recaro', 'Kennzeichen', 'Reflektor']) if (!m.teile.some((t) => t.name === n && t.indizes)) f.push(id + ' ' + b + ' ohne ' + n);
+          for (const t of m.teile) { let g = 0; for (let i = t.index0; i < t.index0 + t.indizes; i++) g = Math.max(g, G.indizes[i]); if (g >= t.ecken) f.push(id + ' ' + b + ' ' + t.name + ': Index außerhalb'); }
+        }
+        for (const t of new Set([...a.teile, ...l.teile].map((x) => x.tex).filter((x) => x && x.indexOf('/') < 0))) await hol(p + t);
+      }
+      vfOelStandZ.c = 60; vfOelStandZ.t = 0; vfOelStand(1, 1, 1000);
+      let o; for (let i = 1; i < 400; i++) o = vfOelStand(1, 1, 1000 + i * 1000);
+      if (Math.abs(o.c - 120) > 1 || !(o.bar > 3 && o.bar < 8)) f.push('Öl unter Volllast ' + o.c.toFixed(0) + ' Grad, ' + o.bar.toFixed(1) + ' bar');
+      vfOelStandZ.c = 60; vfOelStandZ.t = 0;
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'beide Autos' };
+  });
   stAdd('Virtuell v1.8.105: Porsche Rot / Gold dunkelrot, goldene Felgen (volle und Performance-Fassung), Glanzlack in Quality und Ultra', async () => {
     if (typeof vfModellBauen !== 'function' || typeof VF === 'undefined') return { skip: true, mass: 'kein virtuelles Fahren' };
     const f = [], m = [];
@@ -55604,8 +55629,9 @@
       if ((sf26.lichter && sf26.lichter.front || []).length !== 0) f.push('ferrarisf26 hat Frontlichter');
       if ((bjA.lichter && bjA.lichter.front || []).length !== 6) f.push('baja front != 6');
       if ((stA.lichter && stA.lichter.front || []).length !== 6) f.push('rally_stratos front != 6');
-      if (!(fuA.teile || []).some((t) => t.rolle === 'scheinwerfer' && t.tex === 'fusca_reflektor.png')) {
-        f.push('fusca scheinwerfer/fusca_reflektor.png fehlt');
+      // seit 28.12.2026 (Gnen54) eigenes Scheinwerferglas mit Reflektor dahinter
+      if (!(fuA.teile || []).some((t) => t.rolle === 'scheinwerferglas') || !(fuA.teile || []).some((t) => t.name === 'Reflektor')) {
+        f.push('fusca Scheinwerferglas/Reflektor fehlt');
       }
       // Neue/komplett ueberarbeitete Cockpits: baja, spider, ferrari512bb, ferrari499p
       const [bjC, spC, bbC, f499C] = await Promise.all([

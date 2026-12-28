@@ -131,7 +131,7 @@
   },
   {
    "name": "SUNSHADE154_s_4",
-   "rolle": "karosserie",
+   "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "sc-fmc-gt4.webp",
    "ecke0": 1107,
@@ -211,7 +211,7 @@
   },
   {
    "name": "SUNSHADE136_s_1",
-   "rolle": "karosserie",
+   "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "sc-fmc-gt4.webp",
    "ecke0": 2617,
@@ -221,7 +221,7 @@
   },
   {
    "name": "SUNSHADE026_s_2",
-   "rolle": "karosserie",
+   "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "sc-fmc-gt4.webp",
    "ecke0": 2697,
@@ -341,7 +341,7 @@
   },
   {
    "name": "WIGLASS_s_10",
-   "rolle": "karosserie",
+   "rolle": "glas",
    "gruppe": "auto",
    "tex": "sc-fmc-gt4.webp",
    "ecke0": 3815,
@@ -435,25 +435,25 @@
     0.6,
     0.49,
     1.96,
-    0.4
+    0.13
    ],
    [
     -0.6,
     0.49,
     1.96,
-    0.4
+    0.13
    ],
    [
     0.6,
     0.23,
     2.18,
-    0.15
+    0.13
    ],
    [
-    -0.59,
+    -0.6,
     0.23,
     2.18,
-    0.15
+    0.13
    ]
   ]
  },

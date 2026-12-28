@@ -425,7 +425,7 @@
   },
   {
    "name": "Object_76",
-   "rolle": "licht",
+   "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "tx_mi_mercedes_amg_gt3_evo_lights.webp",
    "ecke0": 23927,
@@ -435,7 +435,7 @@
   },
   {
    "name": "Object_78",
-   "rolle": "licht",
+   "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "tx_mi_mercedes_amg_gt3_evo_lights.webp",
    "ecke0": 24970,
@@ -455,7 +455,7 @@
   },
   {
    "name": "Object_80",
-   "rolle": "licht",
+   "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "tx_mi_mercedes_amg_gt3_evo_lights.webp",
    "ecke0": 30288,

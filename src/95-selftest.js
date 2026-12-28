@@ -3557,7 +3557,8 @@
     } catch (e) { return { skip: true, mass: 'Manifest nicht ladbar: ' + e.message }; }
     const imManifest = Object.keys(man);
     const schlecht = [];
-    for (const k of menue) if (imManifest.indexOf(k) < 0) schlecht.push(k + ' fehlt im Manifest');
+    // Seit v2.0.12 darf ein Motor ohne Schleifen auskommen (live gerechnet, 80f2) - dann braucht er ein Datenblatt.
+    for (const k of menue) if (imManifest.indexOf(k) < 0 && !motorSynthSatz(k)) schlecht.push(k + ' fehlt im Manifest');
     for (const k of imManifest) if (menue.indexOf(k) < 0) schlecht.push(k + ' fehlt im Menue');
     if (typeof SAMPLE_CARS !== 'undefined') {
       for (const k of menue) if (SAMPLE_CARS.indexOf(k) < 0) schlecht.push(k + ' fehlt in SAMPLE_CARS');
@@ -55564,6 +55565,68 @@
       f.push('Ausnahme: ' + (e && e.message || e));
     } finally {
       fahrhilfeModus = merkFh; VF.aktiv = merkVf;
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  // ---- v2.1.10: 57-Auto-Audit (Lichter, Scheiben, 2048px-Instrumente, Cockpit-Normalmap & Baja/Spider/512BB/412P/GT3/SD/Rallye-Cockpits) ----
+  stAdd('v2.1.10: 57-Auto-Audit Lichter, Scheiben, 2048px-Instrumente & Baja/412P/512BB/Spider-Cockpits', async () => {
+    const f = [], mass = [];
+    try {
+      if (typeof VF_INSTR_SIZE === 'undefined' || VF_INSTR_SIZE !== 2048 || VF_INSTR_TILE !== 512) {
+        f.push('VF_INSTR_SIZE/TILE != 2048/512: ' + VF_INSTR_SIZE + '/' + VF_INSTR_TILE);
+      }
+      if (typeof vfSwTintFuer !== 'function') {
+        f.push('vfSwTintFuer fehlt');
+      } else {
+        const tWarm = vfSwTintFuer('ferrari412p');
+        const tXen = vfSwTintFuer('gtr_r34');
+        const tLed = vfSwTintFuer('p992gt3r');
+        if (!(tWarm[0] > tWarm[2] + 0.3)) f.push('ferrari412p nicht warm-halogen: ' + tWarm);
+        if (!(tLed[2] > tLed[0] + 0.1)) f.push('p992gt3r nicht kalt-LED: ' + tLed);
+        if (!(tXen[2] >= tXen[0])) f.push('gtr_r34 nicht xenon: ' + tXen);
+      }
+      // Keine verwaisten rolle:"licht"-Teile mehr bei den 9 ehemals betroffenen Fahrzeugen
+      const lichtPruef = ['amggt3evo', 'bmwm4gt3', 'corvettec6r', 'corvettec8r', 'ferrari296gt3', 'ferrari499p', 'ferrari512bb', 'ferrarisf26', 'porsche917k'];
+      const ajs = await Promise.all(lichtPruef.map((id) => fetch('img/autos/' + id + '/auto.json', { cache: 'no-store' }).then((r) => r.json())));
+      for (let i = 0; i < lichtPruef.length; i++) {
+        const bad = (ajs[i].teile || []).filter((t) => t.rolle === 'licht');
+        if (bad.length) f.push(lichtPruef[i] + ': noch ' + bad.length + ' rolle:licht');
+      }
+      // F1 ohne Scheinwerfer, Baja & Stratos mit 6 Frontlampen, Fusca mit Reflektor
+      const [f26, sf26, bjA, stA, fuA] = await Promise.all([
+        fetch('img/autos/formel26/auto.json', { cache: 'no-store' }).then((r) => r.json()),
+        fetch('img/autos/ferrarisf26/auto.json', { cache: 'no-store' }).then((r) => r.json()),
+        fetch('img/autos/baja/auto.json', { cache: 'no-store' }).then((r) => r.json()),
+        fetch('img/autos/rally_stratos/auto.json', { cache: 'no-store' }).then((r) => r.json()),
+        fetch('img/autos/fusca/auto.json', { cache: 'no-store' }).then((r) => r.json()),
+      ]);
+      if ((f26.lichter && f26.lichter.front || []).length !== 0) f.push('formel26 hat Frontlichter');
+      if ((sf26.lichter && sf26.lichter.front || []).length !== 0) f.push('ferrarisf26 hat Frontlichter');
+      if ((bjA.lichter && bjA.lichter.front || []).length !== 6) f.push('baja front != 6');
+      if ((stA.lichter && stA.lichter.front || []).length !== 6) f.push('rally_stratos front != 6');
+      if (!(fuA.teile || []).some((t) => t.rolle === 'scheinwerfer' && t.tex === 'fusca_reflektor.png')) {
+        f.push('fusca scheinwerfer/fusca_reflektor.png fehlt');
+      }
+      // Neue/komplett ueberarbeitete Cockpits: baja, spider, ferrari512bb, ferrari499p
+      const [bjC, spC, bbC, f499C] = await Promise.all([
+        fetch('img/autos/baja/cockpit.json', { cache: 'no-store' }).then((r) => r.json()),
+        fetch('img/autos/spider/cockpit.json', { cache: 'no-store' }).then((r) => r.json()),
+        fetch('img/autos/ferrari512bb/cockpit.json', { cache: 'no-store' }).then((r) => r.json()),
+        fetch('img/autos/ferrari499p/cockpit.json', { cache: 'no-store' }).then((r) => r.json()),
+      ]);
+      for (const [id, cj] of [['baja', bjC], ['spider', spC], ['ferrari512bb', bbC], ['ferrari499p', f499C]]) {
+        if (cj.format !== 'k16') f.push(id + ' cockpit nicht k16');
+        const ts = cj.teile || [];
+        if (!ts.some((x) => x.rolle === 'cockpit_emissive')) f.push(id + ' cockpit_emissive fehlt');
+        for (const sp of ['spiegel_l', 'spiegel_r', 'spiegel_m']) {
+          const s = ts.find((x) => x.rolle === sp);
+          if (!s || !(s.indizes >= 72)) f.push(id + ' ' + sp + ' zu grob/fehlt');
+        }
+      }
+      mass.push('2048px-Instr, 0x rolle:licht, F1/Baja/Stratos/Fusca-Lichter & Baja/Spider/512BB/499P-Cockpits ok');
+    } catch (e) {
+      f.push('Ausnahme: ' + (e && e.message || e));
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });

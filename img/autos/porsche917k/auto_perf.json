@@ -535,7 +535,7 @@
   },
   {
    "name": "light_fl_v1",
-   "rolle": "licht",
+   "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "tx_lamp.webp",
    "ecke0": 19191,
@@ -545,7 +545,7 @@
   },
   {
    "name": "light_fl_v2",
-   "rolle": "licht",
+   "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "tx_lamp.webp",
    "ecke0": 19336,
@@ -575,7 +575,7 @@
   },
   {
    "name": "light_fr_v1",
-   "rolle": "licht",
+   "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "tx_lamp.webp",
    "ecke0": 19771,
@@ -585,7 +585,7 @@
   },
   {
    "name": "light_fr_v2",
-   "rolle": "licht",
+   "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "tx_lamp.webp",
    "ecke0": 19916,
@@ -615,7 +615,7 @@
   },
   {
    "name": "o_glass",
-   "rolle": "glas",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_o_glass.webp",
    "ecke0": 20726,
@@ -825,7 +825,7 @@
   },
   {
    "name": "Object1017",
-   "rolle": "glas",
+   "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "tx_r_glass.webp",
    "ecke0": 26912,
@@ -835,7 +835,7 @@
   },
   {
    "name": "Object1018",
-   "rolle": "glas",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_o_glass.webp",
    "ecke0": 27313,
@@ -2325,7 +2325,7 @@
   },
   {
    "name": "r_glass",
-   "rolle": "glas",
+   "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "tx_r_glass.webp",
    "ecke0": 35701,

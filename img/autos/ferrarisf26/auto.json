@@ -10,17 +10,41 @@
   "rueck": [
    [
     0.0,
-    0.58,
-    -2.62,
-    0.1
+    0.426,
+    -2.71,
+    0.08
+   ],
+   [
+    0.595,
+    0.9,
+    -2.675,
+    0.05
+   ],
+   [
+    -0.595,
+    0.9,
+    -2.675,
+    0.05
    ]
   ],
   "brems": [
    [
     0.0,
-    0.58,
-    -2.62,
-    0.13
+    0.426,
+    -2.71,
+    0.1
+   ],
+   [
+    0.595,
+    0.9,
+    -2.675,
+    0.06
+   ],
+   [
+    -0.595,
+    0.9,
+    -2.675,
+    0.06
    ]
   ]
  },
@@ -293,7 +317,7 @@
   },
   {
    "name": "Circle.003",
-   "rolle": "licht",
+   "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "tx_rear_light_001.webp",
    "ecke0": 17905,
@@ -683,7 +707,7 @@
   },
   {
    "name": "g_Rain_Lights2.001",
-   "rolle": "licht",
+   "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "tx_rear_light_001.webp",
    "ecke0": 52220,
@@ -823,7 +847,7 @@
   },
   {
    "name": "LED_Blue.002",
-   "rolle": "licht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_clearled.webp",
    "ecke0": 72053,
@@ -833,7 +857,7 @@
   },
   {
    "name": "LED_CHARGE_1.001",
-   "rolle": "licht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_kers_red_002.webp",
    "ecke0": 72607,
@@ -843,7 +867,7 @@
   },
   {
    "name": "LED_CHARGE_10.001",
-   "rolle": "licht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_kers_red_002.webp",
    "ecke0": 72611,
@@ -853,7 +877,7 @@
   },
   {
    "name": "LED_CHARGE_11.001",
-   "rolle": "licht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_kers_blue.webp",
    "ecke0": 72615,
@@ -863,7 +887,7 @@
   },
   {
    "name": "LED_CHARGE_12.001",
-   "rolle": "licht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_kers_blue.webp",
    "ecke0": 72619,
@@ -873,7 +897,7 @@
   },
   {
    "name": "LED_CHARGE_13.001",
-   "rolle": "licht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_kers_blue.webp",
    "ecke0": 72623,
@@ -883,7 +907,7 @@
   },
   {
    "name": "LED_CHARGE_14.001",
-   "rolle": "licht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_kers_blue.webp",
    "ecke0": 72627,
@@ -893,7 +917,7 @@
   },
   {
    "name": "LED_CHARGE_15.001",
-   "rolle": "licht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_kers_blue.webp",
    "ecke0": 72631,
@@ -903,7 +927,7 @@
   },
   {
    "name": "LED_CHARGE_16.001",
-   "rolle": "licht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_kers_blue.webp",
    "ecke0": 72635,
@@ -913,7 +937,7 @@
   },
   {
    "name": "LED_CHARGE_17.001",
-   "rolle": "licht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_kers_blue.webp",
    "ecke0": 72639,
@@ -923,7 +947,7 @@
   },
   {
    "name": "LED_CHARGE_18.001",
-   "rolle": "licht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_kers_blue.webp",
    "ecke0": 72643,
@@ -933,7 +957,7 @@
   },
   {
    "name": "LED_CHARGE_19.001",
-   "rolle": "licht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_kers_blue.webp",
    "ecke0": 72647,
@@ -943,7 +967,7 @@
   },
   {
    "name": "LED_CHARGE_2.001",
-   "rolle": "licht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_kers_red_002.webp",
    "ecke0": 72651,
@@ -953,7 +977,7 @@
   },
   {
    "name": "LED_CHARGE_20.001",
-   "rolle": "licht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_kers_blue.webp",
    "ecke0": 72655,
@@ -963,7 +987,7 @@
   },
   {
    "name": "LED_CHARGE_21.001",
-   "rolle": "licht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_kers_blue.webp",
    "ecke0": 72659,
@@ -973,7 +997,7 @@
   },
   {
    "name": "LED_CHARGE_3.001",
-   "rolle": "licht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_kers_red_002.webp",
    "ecke0": 72663,
@@ -983,7 +1007,7 @@
   },
   {
    "name": "LED_CHARGE_4.001",
-   "rolle": "licht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_kers_red_002.webp",
    "ecke0": 72667,
@@ -993,7 +1017,7 @@
   },
   {
    "name": "LED_CHARGE_5.001",
-   "rolle": "licht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_kers_red_002.webp",
    "ecke0": 72671,
@@ -1003,7 +1027,7 @@
   },
   {
    "name": "LED_CHARGE_6.001",
-   "rolle": "licht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_kers_red_002.webp",
    "ecke0": 72675,
@@ -1013,7 +1037,7 @@
   },
   {
    "name": "LED_CHARGE_7.001",
-   "rolle": "licht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_kers_red_002.webp",
    "ecke0": 72679,
@@ -1023,7 +1047,7 @@
   },
   {
    "name": "LED_CHARGE_8.001",
-   "rolle": "licht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_kers_red_002.webp",
    "ecke0": 72683,
@@ -1033,7 +1057,7 @@
   },
   {
    "name": "LED_CHARGE_9.001",
-   "rolle": "licht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_kers_red_002.webp",
    "ecke0": 72687,
@@ -1043,7 +1067,7 @@
   },
   {
    "name": "LED_KERS_1.001",
-   "rolle": "licht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_kers_green_002.webp",
    "ecke0": 72691,
@@ -1053,7 +1077,7 @@
   },
   {
    "name": "LED_KERS_10.001",
-   "rolle": "licht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_kers_green_002.webp",
    "ecke0": 72695,
@@ -1063,7 +1087,7 @@
   },
   {
    "name": "LED_KERS_11.001",
-   "rolle": "licht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_kers_green_002.webp",
    "ecke0": 72699,
@@ -1073,7 +1097,7 @@
   },
   {
    "name": "LED_KERS_12.001",
-   "rolle": "licht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_kers_green_002.webp",
    "ecke0": 72703,
@@ -1083,7 +1107,7 @@
   },
   {
    "name": "LED_KERS_13.001",
-   "rolle": "licht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_kers_green_002.webp",
    "ecke0": 72707,
@@ -1093,7 +1117,7 @@
   },
   {
    "name": "LED_KERS_14.001",
-   "rolle": "licht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_kers_green_002.webp",
    "ecke0": 72711,
@@ -1103,7 +1127,7 @@
   },
   {
    "name": "LED_KERS_15.001",
-   "rolle": "licht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_kers_green_002.webp",
    "ecke0": 72715,
@@ -1113,7 +1137,7 @@
   },
   {
    "name": "LED_KERS_16.001",
-   "rolle": "licht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_kers_green_002.webp",
    "ecke0": 72719,
@@ -1123,7 +1147,7 @@
   },
   {
    "name": "LED_KERS_17.001",
-   "rolle": "licht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_kers_green_002.webp",
    "ecke0": 72723,
@@ -1133,7 +1157,7 @@
   },
   {
    "name": "LED_KERS_18.001",
-   "rolle": "licht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_kers_green_002.webp",
    "ecke0": 72727,
@@ -1143,7 +1167,7 @@
   },
   {
    "name": "LED_KERS_19.001",
-   "rolle": "licht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_kers_green_002.webp",
    "ecke0": 72731,
@@ -1153,7 +1177,7 @@
   },
   {
    "name": "LED_KERS_2.001",
-   "rolle": "licht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_kers_green_002.webp",
    "ecke0": 72735,
@@ -1163,7 +1187,7 @@
   },
   {
    "name": "LED_KERS_20.001",
-   "rolle": "licht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_kers_green_002.webp",
    "ecke0": 72739,
@@ -1173,7 +1197,7 @@
   },
   {
    "name": "LED_KERS_21.001",
-   "rolle": "licht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_kers_green_002.webp",
    "ecke0": 72743,
@@ -1183,7 +1207,7 @@
   },
   {
    "name": "LED_KERS_3.001",
-   "rolle": "licht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_kers_green_002.webp",
    "ecke0": 72747,
@@ -1193,7 +1217,7 @@
   },
   {
    "name": "LED_KERS_4.001",
-   "rolle": "licht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_kers_green_002.webp",
    "ecke0": 72751,
@@ -1203,7 +1227,7 @@
   },
   {
    "name": "LED_KERS_5.001",
-   "rolle": "licht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_kers_green_002.webp",
    "ecke0": 72755,
@@ -1213,7 +1237,7 @@
   },
   {
    "name": "LED_KERS_6.001",
-   "rolle": "licht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_kers_green_002.webp",
    "ecke0": 72759,
@@ -1223,7 +1247,7 @@
   },
   {
    "name": "LED_KERS_7.001",
-   "rolle": "licht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_kers_green_002.webp",
    "ecke0": 72763,
@@ -1233,7 +1257,7 @@
   },
   {
    "name": "LED_KERS_8.001",
-   "rolle": "licht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_kers_green_002.webp",
    "ecke0": 72767,
@@ -1243,7 +1267,7 @@
   },
   {
    "name": "LED_KERS_9.001",
-   "rolle": "licht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_kers_green_002.webp",
    "ecke0": 72771,
@@ -1253,7 +1277,7 @@
   },
   {
    "name": "LED_Red.002",
-   "rolle": "licht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_clearled.webp",
    "ecke0": 72775,
@@ -1263,7 +1287,7 @@
   },
   {
    "name": "LED_RPM_0.001",
-   "rolle": "licht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_clearled.webp",
    "ecke0": 73317,
@@ -1273,7 +1297,7 @@
   },
   {
    "name": "LED_RPM_0.003",
-   "rolle": "licht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_clared.webp",
    "ecke0": 73321,
@@ -1283,7 +1307,7 @@
   },
   {
    "name": "LED_RPM_1.001",
-   "rolle": "licht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_clearled.webp",
    "ecke0": 77390,
@@ -1293,7 +1317,7 @@
   },
   {
    "name": "LED_RPM_10.001",
-   "rolle": "licht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_clearled.webp",
    "ecke0": 77394,
@@ -1303,7 +1327,7 @@
   },
   {
    "name": "LED_RPM_11.001",
-   "rolle": "licht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_clearled.webp",
    "ecke0": 77398,
@@ -1313,7 +1337,7 @@
   },
   {
    "name": "LED_RPM_12.001",
-   "rolle": "licht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_clearled.webp",
    "ecke0": 77402,
@@ -1323,7 +1347,7 @@
   },
   {
    "name": "LED_RPM_13.001",
-   "rolle": "licht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_clearled.webp",
    "ecke0": 77406,
@@ -1333,7 +1357,7 @@
   },
   {
    "name": "LED_RPM_14.001",
-   "rolle": "licht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_clearled.webp",
    "ecke0": 77410,
@@ -1343,7 +1367,7 @@
   },
   {
    "name": "LED_RPM_2.001",
-   "rolle": "licht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_clearled.webp",
    "ecke0": 77414,
@@ -1353,7 +1377,7 @@
   },
   {
    "name": "LED_RPM_3.001",
-   "rolle": "licht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_clearled.webp",
    "ecke0": 77418,
@@ -1363,7 +1387,7 @@
   },
   {
    "name": "LED_RPM_4.001",
-   "rolle": "licht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_clearled.webp",
    "ecke0": 77422,
@@ -1373,7 +1397,7 @@
   },
   {
    "name": "LED_RPM_5.001",
-   "rolle": "licht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_clearled.webp",
    "ecke0": 77426,
@@ -1383,7 +1407,7 @@
   },
   {
    "name": "LED_RPM_6.001",
-   "rolle": "licht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_clearled.webp",
    "ecke0": 77430,
@@ -1393,7 +1417,7 @@
   },
   {
    "name": "LED_RPM_7.001",
-   "rolle": "licht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_clearled.webp",
    "ecke0": 77434,
@@ -1403,7 +1427,7 @@
   },
   {
    "name": "LED_RPM_8.001",
-   "rolle": "licht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_clearled.webp",
    "ecke0": 77438,
@@ -1413,7 +1437,7 @@
   },
   {
    "name": "LED_RPM_9.001",
-   "rolle": "licht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_clearled.webp",
    "ecke0": 77442,
@@ -1423,7 +1447,7 @@
   },
   {
    "name": "LED_Yellow.002",
-   "rolle": "licht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_clearled.webp",
    "ecke0": 77446,
@@ -1433,7 +1457,7 @@
   },
   {
    "name": "LEDs.002",
-   "rolle": "licht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_clared.webp",
    "ecke0": 77970,
@@ -1443,7 +1467,7 @@
   },
   {
    "name": "LEDs.004",
-   "rolle": "licht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_clared.webp",
    "ecke0": 77995,
@@ -1453,7 +1477,7 @@
   },
   {
    "name": "LEDs.006",
-   "rolle": "licht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_clared.webp",
    "ecke0": 78020,
@@ -1463,7 +1487,7 @@
   },
   {
    "name": "LEDs.008",
-   "rolle": "licht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_clared.webp",
    "ecke0": 78045,
@@ -1803,7 +1827,7 @@
   },
   {
    "name": "rearwing_top_SUB3.001",
-   "rolle": "licht",
+   "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "tx_rear_light_001.webp",
    "ecke0": 109191,
@@ -2423,7 +2447,7 @@
   },
   {
    "name": "steering_wheel_SUB2.002",
-   "rolle": "licht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_clared.webp",
    "ecke0": 159992,

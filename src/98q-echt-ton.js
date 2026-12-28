@@ -32,7 +32,7 @@
   const ECHT_TON_MODELLE = {
     // Porsche 911 (Carrera: 911 GT3 R / RSR): Boxer-6 des 911 GT3 R. Alternative: sd_boxer_dunkel (wie der virtuelle GT3).
     porsche911:  { motor: 'p992gt3r',     getriebe: 'gt3' },
-    // Ford Mustang GT3: V8 Cross-Plane, eigene Aufnahme des Nutzers (mustang2v). Vom Nutzer bestaetigt (v1.8.105).
+    // Ford Mustang GT3: V8 Cross-Plane, live gerechnet (mustang2v). Vom Nutzer bestaetigt (v1.8.105).
     fordmustang: { motor: 'mustang2v',    getriebe: 'gt3' },
     // Ferrari: 296 GT3 (V6 120 Grad). Vom Nutzer bestaetigt (v1.8.105).
     ferrari:     { motor: 'f296gt3',      getriebe: 'gt3' },
@@ -45,7 +45,7 @@
     vwkaefer:    { motor: 'boxster986',   getriebe: 'p412' },
     // BMW: M4 GT3 (Reihen-6). Vom Nutzer bestaetigt (v1.8.105).
     bmw:         { motor: 'm4gt3',        getriebe: 'gt3' },
-    // Mercedes: Mercedes-AMG GT3, V8, eigene Aufnahme des Nutzers. Alternativen: amg_gt3_dunkel (wie das virtuelle
+    // Mercedes: Mercedes-AMG GT3, V8, live gerechnet. Alternativen: amg_gt3_dunkel (wie das virtuelle
     // AMG GT), amggt3 (gerechnet).
     mercedes:    { motor: 'amg_gt3',      getriebe: 'gt3' },
     // McLaren: kein eigener Klang; der Nutzer hat die Cavallo-Aufnahme (Ferrari-360-V8, Speed Dreams) bestaetigt (v1.8.105).

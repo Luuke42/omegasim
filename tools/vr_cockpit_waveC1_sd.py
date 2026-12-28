@@ -108,22 +108,25 @@ CAR_SPECS = {
     "boxer96": {
         "archetype": "porsche_993",
         "rhd": False,
-        "vr_eye": [0.340, 0.945, -0.085],
+        "vr_eye": [0.340, 0.975, -0.085],
+        "cockpit_fov": 70,
+        "hide_cockpit": ["WIPER_s_1"],
         "cw": 0.675,            # interior cabin half-width (inside exterior door ~0.72..0.77)
-        "roof_hw": 0.525,       # interior roof half-width at header (inside exterior ~0.58)
+        "roof_hw": 0.608,       # interior roof half-width at header aligned to exterior A-pillar top
         "y_floor": 0.145,       # above undertray 0.025
         "y_door_top": 0.725,    # snugly below side window glass (0.73..0.76)
         "y_roof": 1.118,        # just inside roof skin (1.136..1.160)
-        "ws_top": (0.145, 1.095, 0.515),    # (z_hdr, y_hdr, x_hdr)
-        "ws_mid": (0.420, 0.940, 0.625),    # A-pillar midpoint
-        "ws_bot": (0.785, 0.742, 0.680),    # windshield base center & edge
+        "ws_top": (0.115, 1.092, 0.608),    # (z_hdr, y_hdr, x_hdr)
+        "ws_mid": (0.390, 0.940, 0.640),    # A-pillar midpoint
+        "ws_bot": (0.745, 0.735, 0.735),    # windshield base center & edge
+        "a_pillar": [(0.735, 0.725, 0.655), (0.688, 0.840, 0.440), (0.642, 0.960, 0.255), (0.605, 1.072, 0.095)],
         "z_cowl_fwd": 0.765,
         "z_fw": 0.790,
         "z_rear": -0.560,
         "z_seat": -0.145,
-        "dash_top": 0.752,
+        "dash_top": 0.740,
         "z_gauge": 0.535,
-        "bin_cy": 0.750,
+        "bin_cy": 0.728,
         "mir_m": (0.020, 1.015, 0.355, 0.084, 0.023, -8.0, 1.100, 0.215),
         "mir_lr": {"native": True, "x": 0.855, "y": 0.798, "z": 0.206, "rx": 0.068, "ry": 0.038, "yaw": 16.0, "p_exp": 2.4},
         "cage": "half",
@@ -137,22 +140,25 @@ CAR_SPECS = {
     "carson96": {
         "archetype": "porsche_996gt",
         "rhd": False,
-        "vr_eye": [0.340, 0.915, -0.075],
+        "vr_eye": [0.340, 0.945, -0.075],
+        "cockpit_fov": 70,
+        "hide_cockpit": ["WIPER_s_1"],
         "cw": 0.675,
-        "roof_hw": 0.495,
+        "roof_hw": 0.578,
         "y_floor": 0.135,
         "y_door_top": 0.715,
         "y_roof": 1.125,
-        "ws_top": (0.165, 1.095, 0.485),
-        "ws_mid": (0.405, 0.935, 0.615),
-        "ws_bot": (0.765, 0.732, 0.680),
+        "ws_top": (0.130, 1.095, 0.578),
+        "ws_mid": (0.375, 0.935, 0.640),
+        "ws_bot": (0.735, 0.725, 0.735),
+        "a_pillar": [(0.735, 0.718, 0.640), (0.680, 0.845, 0.420), (0.630, 0.960, 0.245), (0.585, 1.070, 0.115)],
         "z_cowl_fwd": 0.745,
         "z_fw": 0.775,
         "z_rear": -0.560,
         "z_seat": -0.135,
-        "dash_top": 0.735,
+        "dash_top": 0.723,
         "z_gauge": 0.535,
-        "bin_cy": 0.728,
+        "bin_cy": 0.706,
         "mir_m": (0.020, 1.010, 0.345, 0.084, 0.023, -8.0, 1.100, 0.210),
         "mir_lr": {"native": True, "x": 0.858, "y": 0.796, "z": 0.206, "rx": 0.068, "ry": 0.038, "yaw": 16.0, "p_exp": 2.4},
         "cage": "full",
@@ -168,13 +174,14 @@ CAR_SPECS = {
         "rhd": False,
         "vr_eye": [0.370, 0.865, -0.045],
         "cw": 0.715,
-        "roof_hw": 0.515,
+        "roof_hw": 0.612,
         "y_floor": 0.125,
         "y_door_top": 0.665,
-        "y_roof": 1.000,
-        "ws_top": (0.280, 0.965, 0.505),
-        "ws_mid": (0.580, 0.835, 0.630),
-        "ws_bot": (0.945, 0.652, 0.720),
+        "y_roof": 0.988,
+        "ws_top": (0.275, 0.938, 0.612),
+        "ws_mid": (0.415, 0.838, 0.652),
+        "ws_bot": (0.735, 0.665, 0.770),
+        "a_pillar": [(0.770, 0.665, 0.735), (0.722, 0.745, 0.595), (0.658, 0.838, 0.415), (0.605, 0.936, 0.265)],
         "z_cowl_fwd": 0.865,
         "z_fw": 0.895,
         "z_rear": -0.560,
@@ -195,15 +202,18 @@ CAR_SPECS = {
     "fmcgt4": {
         "archetype": "ford_gt40",
         "rhd": False,
-        "vr_eye": [0.410, 0.858, -0.040],
+        "vr_eye": [0.410, 0.878, -0.040],
+        "cockpit_fov": 70,
+        "cockpit_neig": 5.5,
         "cw": 0.765,
-        "roof_hw": 0.555,
+        "roof_hw": 0.635,
         "y_floor": 0.130,
         "y_door_top": 0.678,
         "y_roof": 0.985,
-        "ws_top": (0.252, 0.950, 0.542),
-        "ws_mid": (0.245, 0.835, 0.700),
-        "ws_bot": (0.445, 0.682, 0.790),
+        "ws_top": (0.252, 0.955, 0.635),
+        "ws_mid": (0.235, 0.844, 0.712),
+        "ws_bot": (0.445, 0.696, 0.832),
+        "a_pillar": [(0.832, 0.696, 0.445), (0.785, 0.770, 0.340), (0.712, 0.844, 0.235), (0.645, 0.935, 0.045)],
         "z_cowl_fwd": 0.805,
         "z_fw": 0.835,
         "z_rear": -0.540,
@@ -211,7 +221,7 @@ CAR_SPECS = {
         "dash_top": 0.708,
         "z_gauge": 0.545,
         "bin_cy": 0.715,
-        "mir_m": (0.020, 0.909, 0.363, 0.082, 0.022, -9.0, 0.955, 0.254),
+        "mir_m": (0.115, 0.916, 0.385, 0.078, 0.021, -7.0, 0.974, 0.240),
         "mir_lr": {"native": True, "x": 0.956, "y": 0.775, "z": 0.273, "rx": 0.062, "ry": 0.035, "yaw": 32.0, "p_exp": 2.4, "no_cup": True},
         "cage": "full",
         "dash_tile": T_ALCANTARA,
@@ -225,14 +235,16 @@ CAR_SPECS = {
         "archetype": "honda_nsxr",
         "rhd": False,
         "vr_eye": [0.352, 0.905, -0.055],
+        "hide_cockpit": ["WIPER_s_1"],
         "cw": 0.710,
-        "roof_hw": 0.490,
+        "roof_hw": 0.535,
         "y_floor": 0.135,
         "y_door_top": 0.692,
         "y_roof": 1.078,
-        "ws_top": (0.310, 1.048, 0.485),
-        "ws_mid": (0.610, 0.890, 0.610),
-        "ws_bot": (0.975, 0.712, 0.715),
+        "ws_top": (0.235, 1.050, 0.535),
+        "ws_mid": (0.500, 0.880, 0.645),
+        "ws_bot": (0.765, 0.708, 0.742),
+        "a_pillar": [(0.742, 0.708, 0.765), (0.678, 0.830, 0.560), (0.618, 0.918, 0.440), (0.532, 1.045, 0.220)],
         "z_cowl_fwd": 0.920,
         "z_fw": 0.950,
         "z_rear": -0.580,
@@ -240,7 +252,7 @@ CAR_SPECS = {
         "dash_top": 0.728,
         "z_gauge": 0.545,
         "bin_cy": 0.725,
-        "mir_m": (0.018, 0.978, 0.465, 0.084, 0.023, -8.5, 1.055, 0.345),
+        "mir_m": (0.018, 0.978, 0.465, 0.084, 0.023, -8.5, 1.058, 0.345),
         "mir_lr": {"native": True, "x": 0.865, "y": 0.768, "z": 0.506, "rx": 0.074, "ry": 0.048, "yaw": 14.0, "p_exp": 2.8, "cup_depth": 0.024},
         "cage": "rear_bar",
         "dash_tile": T_ALCANTARA,
@@ -254,14 +266,16 @@ CAR_SPECS = {
         "archetype": "lotus_esprit",
         "rhd": True,             # RHD: driver on -X side!
         "vr_eye": [-0.360, 0.895, -0.065],
+        "hide_cockpit": ["OUTSIDE_s_3"],
         "cw": 0.705,
-        "roof_hw": 0.445,
+        "roof_hw": 0.530,
         "y_floor": 0.135,
         "y_door_top": 0.695,
         "y_roof": 1.028,
-        "ws_top": (0.305, 1.005, 0.445),
-        "ws_mid": (0.560, 0.875, 0.585),
-        "ws_bot": (0.875, 0.714, 0.715),
+        "ws_top": (0.295, 0.992, 0.528),
+        "ws_mid": (0.525, 0.875, 0.568),
+        "ws_bot": (0.805, 0.712, 0.718),
+        "a_pillar": [(0.718, 0.712, 0.805), (0.648, 0.805, 0.630), (0.578, 0.898, 0.455), (0.522, 0.985, 0.295)],
         "z_cowl_fwd": 0.855,
         "z_fw": 0.890,
         "z_rear": -0.540,
@@ -269,8 +283,8 @@ CAR_SPECS = {
         "dash_top": 0.735,
         "z_gauge": 0.575,
         "bin_cy": 0.742,
-        "mir_m": (-0.018, 0.942, 0.440, 0.082, 0.022, +8.5, 1.012, 0.325),
-        "mir_lr": {"native": False, "x": 0.855, "y": 0.796, "z": 0.488, "rx": 0.065, "ry": 0.037, "yaw": 14.5, "p_exp": 2.4},
+        "mir_m": (-0.018, 0.938, 0.440, 0.082, 0.022, +8.5, 1.008, 0.335),
+        "mir_lr": {"native": False, "x": 0.878, "y": 0.796, "z": 0.488, "rx": 0.065, "ry": 0.037, "yaw": 14.5, "p_exp": 2.4},
         "cage": "rear_bar",
         "dash_tile": T_LEATHER,
         "upper_tile": T_ALCANTARA,
@@ -296,6 +310,9 @@ def _tile_uv_bounds(tile, sub=(0.0, 0.0, 1.0, 1.0), pad=0.008):
 
 
 def _uv_tile(bm, uv_layer, tile, u_scale=1.8, v_scale=1.8, full_fit=False, face_filter=None, sub=(0.0, 0.0, 1.0, 1.0)):
+    if not full_fit and tile == T_CARBON:
+        u_scale = max(u_scale * 2.4, 6.4)
+        v_scale = max(v_scale * 2.4, 6.4)
     u0, v0, du, dv = _tile_uv_bounds(tile, sub=sub, pad=0.009)
     faces = bm.faces if face_filter is None else face_filter
     if not faces:
@@ -1063,21 +1080,21 @@ def build_roof_pillars_and_cage(pb_cabin, pb_cage, pb_metal, spec):
     z_bot, y_bot, x_bot = spec["ws_bot"]
 
     if spec.get("archetype") == "ford_gt40":
-        # Bespoke ultra-low Ford GT40 wraparound roof, curved windshield arch & slim FIA cage
-        # 1. Curved-front Alcantara ceiling headliner hugging actual exterior roof skin strictly inside
+        # Bespoke ultra-low Ford GT40 wraparound roof, curved windshield arch & TIGHTLY tucked slim FIA cage
+        # 1. Curved-front Alcantara ceiling headliner widened to seal flush into wraparound A-pillars!
         segs_x, segs_z = 16, 8
         thick = 0.008
         z_back = z_rear + 0.02
-        hw_rear, hw_front = 0.585, 0.550
+        hw_rear, hw_front = 0.630, 0.642
         grid_in, grid_out = [], []
         for iz in range(segs_z + 1):
             tz = iz / float(segs_z)
             hw = hw_rear + (hw_front - hw_rear) * tz
-            y_edge = 0.928 + (0.950 - 0.928) * tz
+            y_edge = 0.935 + (0.958 - 0.935) * tz
             row_in, row_out = [], []
             for ix in range(segs_x + 1):
                 tx = (ix / float(segs_x)) * 2.0 - 1.0
-                z_front_tx = 0.256 - 0.186 * (tx * tx)
+                z_front_tx = 0.256 - 0.205 * (tx * tx)
                 z = z_back + (z_front_tx - z_back) * tz
                 x = tx * hw
                 arch = (0.032 * (1.0 - 0.68 * tz) + 0.022 * math.sin(tz * math.pi)) * (1.0 - tx * tx)
@@ -1100,16 +1117,14 @@ def build_roof_pillars_and_cage(pb_cabin, pb_cage, pb_metal, spec):
         pb_cabin.bm.normal_update()
         _uv_tile(pb_cabin.bm, pb_cabin.uv_layer, T_ALCANTARA, u_scale=1.8, v_scale=1.8, face_filter=hl_faces)
 
-        # 2. Slim Alcantara A-pillars & cant rails tucked flush behind actual wraparound GT40 A-pillar!
-        # (Real exterior A-pillar: base (0.835,0.698,0.440) -> mid (0.710,0.844,0.245) -> top (0.580,0.974,0.055))
+        # 2. Slim Alcantara A-pillars & cant rails tucked flush along measured exterior wraparound GT40 A-pillar!
+        ap_pts = spec["a_pillar"]
         for sg in (-1.0, 1.0):
-            p_a0 = (sg * 0.770, y_dt - 0.008, 0.440)
-            p_a1 = (sg * 0.684, 0.830, 0.245)
-            p_a2 = (sg * 0.556, 0.950, 0.068)
-            p_b1 = (sg * 0.568, 0.950, -0.165)
-            p_b2 = (sg * 0.585, 0.928, -0.385)
+            ap_chain = [(sg * p[0], p[1], p[2]) for p in ap_pts]
+            p_b1 = (sg * 0.628, 0.955, -0.185)
+            p_b2 = (sg * 0.620, 0.935, -0.385)
             p_b0 = (sg * (cw - 0.014), y_dt - 0.010, z_rear + 0.04)
-            pb_cabin.add_curved_tube([p_a0, p_a1, p_a2, p_b1, p_b2], 0.016, T_ALCANTARA, segs=24)
+            pb_cabin.add_curved_tube(ap_chain + [p_b1, p_b2], 0.018, T_ALCANTARA, segs=28)
             pb_cabin.add_tube(p_b0, p_b2, 0.026, T_ALCANTARA, segs=24)
             pb_cabin.add_box((sg * (cw - 0.008), 0.5 * (yf + y_dt), z_rear + 0.05), (0.048, y_dt - yf + 0.02, 0.11), T_TRIM, bevel=0.010, segs=2)
 
@@ -1118,78 +1133,81 @@ def build_roof_pillars_and_cage(pb_cabin, pb_cage, pb_metal, spec):
         pb_cabin.add_box((0.0, yf + bh_h * 0.50, z_rear), (cw * 1.98, bh_h, 0.045), T_FLOOR, bevel=0.010, segs=1, u_scale=2.2, v_scale=2.2)
         pb_cabin.add_box((0.0, yr - 0.15, z_rear + 0.025), (spec["roof_hw"] * 1.75, 0.18, 0.028), T_ALCANTARA, bevel=0.008, segs=2)
 
-        # 4. Slim FIA Full Roll Cage (r=0.0175 m, NO bulky foam sausage, NO double header bar, NO hanging sun visor!)
-        rc_r = 0.0175
-        c_w_top = 0.545
+        # 4. Ultra-slim, high-tucked FIA Full Roll Cage (r=0.0140 m, tucked tightly into roof header & A-pillars — ZERO drooping bar!)
+        rc_r = 0.0140
+        c_w_top = 0.605
         c_w_bot = cw - 0.055
-        c_y_top = 0.916
+        c_y_top = 0.938
         c_z_rear = z_rear + 0.115
         for sg in (-1.0, 1.0):
             p_rb = (sg * c_w_bot, yf + 0.03, c_z_rear)
             p_rt = (sg * c_w_top, c_y_top, c_z_rear + 0.02)
-            pb_cage.add_tube(p_rb, p_rt, rc_r, T_CAGE, segs=24)
+            pb_cage.add_tube(p_rb, p_rt, rc_r, T_CAGE, segs=28)
             pb_metal.add_box((sg * c_w_bot, yf + 0.024, c_z_rear), (0.085, 0.012, 0.085), T_CAGE, bevel=0.003, segs=1)
             for bx in (-0.026, 0.026):
                 for bz in (-0.026, 0.026):
                     pb_metal.add_tube((sg * c_w_bot + bx, yf + 0.028, c_z_rear + bz), (sg * c_w_bot + bx, yf + 0.038, c_z_rear + bz), 0.0045, T_ALU, segs=24)
         # Main hoop top bar, harness bar & diagonal X-brace
-        pb_cage.add_tube((-c_w_top, c_y_top, c_z_rear + 0.02), (c_w_top, c_y_top, c_z_rear + 0.02), rc_r, T_CAGE, segs=24)
+        pb_cage.add_tube((-c_w_top, c_y_top, c_z_rear + 0.02), (c_w_top, c_y_top, c_z_rear + 0.02), rc_r, T_CAGE, segs=28)
         hb_y = yf + (yr - yf) * 0.56
-        pb_cage.add_tube((-c_w_bot + 0.01, hb_y, c_z_rear + 0.01), (c_w_bot - 0.01, hb_y, c_z_rear + 0.01), 0.0165, T_CAGE, segs=24)
-        pb_cage.add_tube((-c_w_top * 0.90, c_y_top - 0.02, c_z_rear + 0.02), (c_w_bot - 0.03, yf + 0.12, c_z_rear), 0.0155, T_CAGE, segs=24)
-        pb_cage.add_tube((c_w_top * 0.90, c_y_top - 0.02, c_z_rear + 0.02), (-c_w_bot + 0.03, yf + 0.12, c_z_rear), 0.0155, T_CAGE, segs=24)
+        pb_cage.add_tube((-c_w_bot + 0.01, hb_y, c_z_rear + 0.01), (c_w_bot - 0.01, hb_y, c_z_rear + 0.01), 0.0155, T_CAGE, segs=24)
+        pb_cage.add_tube((-c_w_top * 0.90, c_y_top - 0.02, c_z_rear + 0.02), (c_w_bot - 0.03, yf + 0.12, c_z_rear), 0.0145, T_CAGE, segs=24)
+        pb_cage.add_tube((c_w_top * 0.90, c_y_top - 0.02, c_z_rear + 0.02), (-c_w_bot + 0.03, yf + 0.12, c_z_rear), 0.0145, T_CAGE, segs=24)
 
-        # Front cant rails & A-pillar legs with smooth mandrel bends tucked tightly along actual GT40 roof rail & A-pillar!
+        # Front cant rails & A-pillar legs tucked tightly DIRECTLY behind wraparound GT40 A-pillar!
         for sg in (-1.0, 1.0):
             leg_pts = [
                 (sg * c_w_top, c_y_top, c_z_rear + 0.02),
-                (sg * 0.548, 0.941, -0.155),
-                (sg * 0.542, 0.942, +0.025),
-                (sg * 0.540, 0.941, +0.072),
-                (sg * 0.578, 0.905, +0.128),
-                (sg * 0.664, 0.818, +0.252),
-                (sg * 0.728, 0.718, +0.390),
-                (sg * 0.742, 0.665, +0.440),
-                (sg * 0.738, 0.595, +0.452),
+                (sg * 0.620, 0.954, -0.180),
+                (sg * 0.630, 0.946, +0.032),
+                (sg * 0.700, 0.842, +0.218),
+                (sg * 0.772, 0.766, +0.322),
+                (sg * 0.812, 0.692, +0.422),
+                (sg * 0.742, 0.640, +0.448),
                 (sg * 0.728, yf + 0.04, +0.460),
             ]
-            pb_cage.add_curved_tube(leg_pts, rc_r, T_CAGE, segs=24)
-            # Low angled door sill intrusion bar
-            pb_cage.add_tube((sg * c_w_bot, yf + 0.10, c_z_rear + 0.02), (sg * c_w_bot, y_dt - 0.18, 0.445), 0.0155, T_CAGE, segs=24)
+            pb_cage.add_curved_tube(leg_pts, rc_r, T_CAGE, segs=28)
+            pb_cage.add_tube((sg * c_w_bot, yf + 0.10, c_z_rear + 0.02), (sg * c_w_bot, y_dt - 0.18, 0.445), 0.0145, T_CAGE, segs=24)
 
-        # Single smooth 17-point mandrel-bent FIA windshield header arch hugging top windshield contour cleanly!
+        # Single smooth 17-point mandrel-bent FIA header arch tucked HIGH & flush into curved roof header!
         hdr_pts = []
         for k in range(17):
-            t = 1.0 - 2.0 * (k / 16.0)  # +1.0 (left) -> -1.0 (right)
-            hx = 0.540 * t
-            hy = 0.955 - 0.014 * (t * t)
-            hz = 0.254 - 0.182 * (t * t)
+            t = 1.0 - 2.0 * (k / 16.0)
+            hx = 0.630 * t
+            hy = 0.974 - 0.022 * (t * t)
+            hz = 0.246 - 0.212 * (t * t)
             hdr_pts.append((hx, hy, hz))
-        pb_cage.add_curved_tube(hdr_pts, rc_r, T_CAGE, segs=24, cap_ends=False)
+        pb_cage.add_curved_tube(hdr_pts, rc_r, T_CAGE, segs=28, cap_ends=False)
         return
 
-    # 1. Curved interior roof headliner (Alcantara) sealing overhead cleanly
+    # 1. Curved interior roof headliner (Alcantara) widened to seal overhead & A-pillar corners cleanly
     pb_cabin.add_curved_headliner(
-        z_rear + 0.02, z_hdr + 0.015, yr - 0.008, y_hdr - 0.006,
-        spec["roof_hw"] * 0.98, x_hdr * 0.98, T_ALCANTARA, arch_rise=0.020, segs_x=16, segs_z=8,
+        z_rear + 0.02, z_hdr + 0.020, yr - 0.008, y_hdr - 0.004,
+        spec["roof_hw"] * 1.04, x_hdr * 1.04, T_ALCANTARA, arch_rise=0.020, segs_x=16, segs_z=8,
     )
     # Beveled windshield header bolster bridging left & right A-pillars cleanly
-    pb_cabin.add_box((0.0, y_hdr - 0.010, z_hdr + 0.015), (x_hdr * 1.98, 0.036, 0.068), T_ALCANTARA, rot_euler=(math.radians(26.0), 0.0, 0.0), bevel=0.010, segs=2)
+    pb_cabin.add_box((0.0, y_hdr - 0.004, z_hdr + 0.014), (x_hdr * 2.08, 0.032, 0.068), T_ALCANTARA, rot_euler=(math.radians(26.0), 0.0, 0.0), bevel=0.009, segs=2)
 
-    # Twin folded Alcantara sun visors tucked neatly against windshield header (never blocking road!)
+    # Slim folded Alcantara sun visors raised +3.5 cm snugly against roof headliner (cleanly ABOVE center mirror stalk!)
     for sg in (-1.0, 1.0):
-        vx = sg * (x_hdr * 0.52)
-        pb_cabin.add_box((vx, y_hdr - 0.020, z_hdr - 0.035), (x_hdr * 0.72, 0.015, 0.095), T_ALCANTARA, rot_euler=(math.radians(10.0), 0.0, 0.0), bevel=0.005, segs=2)
-        pb_metal.add_tube((sg * (x_hdr * 0.86), y_hdr - 0.008, z_hdr - 0.025), (sg * (x_hdr * 0.86), y_hdr - 0.024, z_hdr - 0.035), 0.005, T_TRIM, segs=24)
+        vx = sg * (x_hdr * 0.56)
+        pb_cabin.add_box((vx, y_hdr + 0.014, z_hdr - 0.032), (x_hdr * 0.62, 0.009, 0.060), T_ALCANTARA, rot_euler=(math.radians(8.0), 0.0, 0.0), bevel=0.003, segs=2)
+        pb_metal.add_tube((sg * (x_hdr * 0.86), y_hdr + 0.018, z_hdr - 0.024), (sg * (x_hdr * 0.86), y_hdr + 0.008, z_hdr - 0.032), 0.0045, T_TRIM, segs=24)
 
-    # 2. Exact-measured 24-segment curved A-pillars, roof cant rails & B-pillars
+    # 2. Exact exterior-hugging 24-segment curved A-pillars, roof cant rails & B-pillars (ZERO double A-pillars / sky gaps!)
+    ap_pts = spec.get("a_pillar")
     for sg in (-1.0, 1.0):
-        p_a0 = (sg * (x_bot - 0.020), y_dt - 0.010, z_bot - 0.045)
-        p_a1 = (sg * (x_mid - 0.018), y_mid - 0.008, z_mid - 0.015)
-        p_a2 = (sg * (x_hdr - 0.015), y_hdr - 0.012, z_hdr + 0.005)
-        p_b2 = (sg * (spec["roof_hw"] - 0.015), yr - 0.014, z_rear + 0.08)
+        if ap_pts:
+            ap_chain = [(sg * p[0], p[1], p[2]) for p in ap_pts]
+            p_b2 = (sg * (spec["roof_hw"] - 0.008), yr - 0.010, z_rear + 0.08)
+            pb_cabin.add_curved_tube(ap_chain + [p_b2], 0.024, T_ALCANTARA, segs=24)
+        else:
+            p_a0 = (sg * (x_bot - 0.020), y_dt - 0.010, z_bot - 0.045)
+            p_a1 = (sg * (x_mid - 0.018), y_mid - 0.008, z_mid - 0.015)
+            p_a2 = (sg * (x_hdr - 0.015), y_hdr - 0.012, z_hdr + 0.005)
+            p_b2 = (sg * (spec["roof_hw"] - 0.015), yr - 0.014, z_rear + 0.08)
+            pb_cabin.add_curved_tube([p_a0, p_a1, p_a2, p_b2], 0.024, T_ALCANTARA, segs=24)
         p_b0 = (sg * (cw - 0.012), y_dt - 0.010, z_rear + 0.04)
-        pb_cabin.add_curved_tube([p_a0, p_a1, p_a2, p_b2], 0.024, T_ALCANTARA, segs=24)
         pb_cabin.add_tube(p_b0, p_b2, 0.030, T_ALCANTARA, segs=24)
         # B-pillar lower trim garnish down to floor
         pb_cabin.add_box((sg * (cw - 0.008), 0.5 * (yf + y_dt), z_rear + 0.05), (0.048, y_dt - yf + 0.02, 0.11), T_TRIM, bevel=0.010, segs=2)
@@ -1202,10 +1220,10 @@ def build_roof_pillars_and_cage(pb_cabin, pb_cage, pb_metal, spec):
 
     # 4. FIA Tubular Steel Roll Cage / Half-Cage / Harness Bar (>=24 segs!)
     cage_mode = spec.get("cage", "rear_bar")
-    rc_r = 0.0185
-    c_w_top = spec["roof_hw"] - 0.045
-    c_w_bot = cw - 0.055
-    c_y_top = yr - 0.042
+    rc_r = 0.0155
+    c_w_top = spec["roof_hw"] - 0.024
+    c_w_bot = cw - 0.052
+    c_y_top = yr - 0.036
     c_z_rear = z_rear + 0.115
 
     if cage_mode in ("full", "half"):
@@ -1221,24 +1239,32 @@ def build_roof_pillars_and_cage(pb_cabin, pb_cage, pb_metal, spec):
         # Main hoop top bar, harness bar & diagonal X-brace
         pb_cage.add_tube((-c_w_top, c_y_top, c_z_rear + 0.02), (c_w_top, c_y_top, c_z_rear + 0.02), rc_r, T_CAGE, segs=24)
         hb_y = yf + (yr - yf) * 0.56
-        pb_cage.add_tube((-c_w_bot + 0.01, hb_y, c_z_rear + 0.01), (c_w_bot - 0.01, hb_y, c_z_rear + 0.01), 0.0165, T_CAGE, segs=24)
-        pb_cage.add_tube((-c_w_top * 0.90, c_y_top - 0.02, c_z_rear + 0.02), (c_w_bot - 0.03, yf + 0.12, c_z_rear), 0.0155, T_CAGE, segs=24)
-        pb_cage.add_tube((c_w_top * 0.90, c_y_top - 0.02, c_z_rear + 0.02), (-c_w_bot + 0.03, yf + 0.12, c_z_rear), 0.0155, T_CAGE, segs=24)
+        pb_cage.add_tube((-c_w_bot + 0.01, hb_y, c_z_rear + 0.01), (c_w_bot - 0.01, hb_y, c_z_rear + 0.01), 0.0155, T_CAGE, segs=24)
+        pb_cage.add_tube((-c_w_top * 0.90, c_y_top - 0.02, c_z_rear + 0.02), (c_w_bot - 0.03, yf + 0.12, c_z_rear), 0.0145, T_CAGE, segs=24)
+        pb_cage.add_tube((c_w_top * 0.90, c_y_top - 0.02, c_z_rear + 0.02), (-c_w_bot + 0.03, yf + 0.12, c_z_rear), 0.0145, T_CAGE, segs=24)
 
     if cage_mode == "full":
-        # Front A-pillar legs tucked cleanly behind A-pillars + FIA black foam padding + door intrusion bars!
+        # Front A-pillar legs tucked DIRECTLY FLUSH behind measured exterior A-pillar (ZERO double-pillar / sky gap!)
         for sg in (-1.0, 1.0):
             p_rt = (sg * c_w_top, c_y_top, c_z_rear + 0.02)
-            p_ft = (sg * (x_hdr - 0.048), y_hdr - 0.038, z_hdr - 0.015)
-            p_fm = (sg * (x_mid - 0.052), y_mid - 0.035, z_mid - 0.045)
-            p_fb = (sg * c_w_bot, spec["dash_top"] - 0.055, spec["z_gauge"] - 0.02)
-            pb_cage.add_curved_tube([p_rt, p_ft, p_fm, p_fb], rc_r, T_CAGE, segs=24)
-            # FIA foam padding along head/cant rail
-            pb_cabin.add_curved_tube([p_rt, p_ft, p_fm], rc_r + 0.0055, T_TRIM, segs=24, cap_ends=True)
+            if ap_pts:
+                cage_ap = [(sg * (p[0] - 0.012), p[1] - 0.006, p[2] - 0.018) for p in reversed(ap_pts)]
+                p_fb = (sg * c_w_bot, spec["dash_top"] - 0.06, spec["z_gauge"] + 0.02)
+                pb_cage.add_curved_tube([p_rt] + cage_ap + [p_fb], rc_r, T_CAGE, segs=24)
+                pb_cabin.add_curved_tube([p_rt] + cage_ap[:3], rc_r + 0.0040, T_TRIM, segs=24, cap_ends=True)
+            else:
+                p_ft = (sg * (x_hdr - 0.018), y_hdr - 0.012, z_hdr - 0.018)
+                p_fm = (sg * (x_mid - 0.018), y_mid - 0.012, z_mid - 0.022)
+                p_fb = (sg * c_w_bot, spec["dash_top"] - 0.055, spec["z_gauge"] - 0.02)
+                pb_cage.add_curved_tube([p_rt, p_ft, p_fm, p_fb], rc_r, T_CAGE, segs=24)
+                pb_cabin.add_curved_tube([p_rt, p_ft, p_fm], rc_r + 0.0040, T_TRIM, segs=24, cap_ends=True)
             # Low angled door sill intrusion bar
-            pb_cage.add_tube((sg * c_w_bot, yf + 0.10, c_z_rear + 0.02), (sg * c_w_bot, y_dt - 0.18, spec["z_gauge"] - 0.04), 0.0155, T_CAGE, segs=24)
-        # Front padded header tie-bar
-        pb_cabin.add_tube((-(x_hdr - 0.048), y_hdr - 0.038, z_hdr - 0.015), (x_hdr - 0.048, y_hdr - 0.038, z_hdr - 0.015), 0.019, T_TRIM, segs=24)
+            pb_cage.add_tube((sg * c_w_bot, yf + 0.10, c_z_rear + 0.02), (sg * c_w_bot, y_dt - 0.18, spec["z_gauge"] - 0.04), 0.0145, T_CAGE, segs=24)
+        # Front padded header tie-bar tucked HIGH into windshield header!
+        hx_top = (ap_pts[-1][0] - 0.012) if ap_pts else (x_hdr - 0.018)
+        hy_top = (ap_pts[-1][1] - 0.004) if ap_pts else (y_hdr - 0.010)
+        hz_top = (ap_pts[-1][2] - 0.018) if ap_pts else (z_hdr - 0.018)
+        pb_cabin.add_tube((-hx_top, hy_top, hz_top), (hx_top, hy_top, hz_top), 0.0165, T_TRIM, segs=24)
     elif cage_mode == "rear_bar":
         # Sleek brushed-steel/titanium motorsport rear harness strut bar + end clevises
         hb_y = yf + (yr - yf) * 0.56
@@ -1309,17 +1335,13 @@ def build_mirrors(pb_cabin, spec):
                 srx, sry, sg * syaw, slot, p_exp=sp_exp, segs=24,
             )
         else:
-            # Build complete opaque sculpted aerodynamic wing mirror housing + door sail mount (e.g., Lotus Esprit!)
+            # Build clean opaque sculpted aerodynamic wing mirror housing + slim door-skin stalk outside window glass (zero ghosting!)
             sm_d = 0.056
-            pb_cabin.add_box(
-                (sg * (cw + 0.025), y_dt + 0.036, sz + 0.045),
-                (0.052, 0.088, 0.125), T_TRIM, rot_euler=(0.0, sg * 0.14, 0.0), bevel=0.008, segs=2,
-            )
-            pb_cabin.add_tube(
-                (sg * (cw + 0.035), sy - 0.020, sz + 0.020),
-                (sg * (sx - srx * 0.72), sy - 0.006, sz + 0.012),
-                0.016, T_TRIM, segs=24, r1=0.012,
-            )
+            pb_cabin.add_curved_tube([
+                (sg * (cw + 0.045), y_dt + 0.006, sz + 0.024),
+                (sg * (cw + 0.095), sy - 0.016, sz + 0.018),
+                (sg * (sx - srx * 0.65), sy - 0.006, sz + 0.012),
+            ], 0.012, T_TRIM, segs=24)
             pb_cabin.add_sculpted_mirror_housing(
                 (sg * sx, sy, sz), srx * 2.04, sry * 2.04, sm_d, sg * syaw,
                 T_TRIM, T_TRIM, p_exp=sp_exp, segs=28,
@@ -1386,33 +1408,50 @@ def build_dashboard_and_console(pb_dash, pb_console, pb_live, pb_controls, pb_me
     # 1. HOLLOW U-SHAPED INSTRUMENT BINNACLE + 3D-BEZELED LIVE GAUGES
     # ------------------------------------------------------------------
     if arch in ("porsche_993", "porsche_996gt"):
-        bin_in_w, bin_in_h = 0.295, 0.098
+        bin_in_w, bin_in_h = 0.258, 0.106
         arch_style = "dome"
+        bin_depth = 0.068
+        bin_cz = z_gauge - 0.014
+        visor_overhang = 0.012
+        z_dial = z_gauge - 0.008
     elif arch == "ferrari_360":
         bin_in_w, bin_in_h = 0.270, 0.096
         arch_style = "dome"
+        bin_depth = 0.100
+        bin_cz = z_gauge - 0.030
+        visor_overhang = 0.028
+        z_dial = z_gauge + 0.007
     elif arch == "ford_gt40":
         bin_in_w, bin_in_h = 0.300, 0.098
         arch_style = "wide"
+        bin_depth = 0.100
+        bin_cz = z_gauge - 0.030
+        visor_overhang = 0.028
+        z_dial = z_gauge + 0.007
     elif arch == "honda_nsxr":
         bin_in_w, bin_in_h = 0.290, 0.096
         arch_style = "wide"
+        bin_depth = 0.100
+        bin_cz = z_gauge - 0.030
+        visor_overhang = 0.028
+        z_dial = z_gauge + 0.007
     else:  # lotus_esprit (RHD)
         bin_in_w, bin_in_h = 0.285, 0.098
         arch_style = "wide"
+        bin_depth = 0.100
+        bin_cz = z_gauge - 0.030
+        visor_overhang = 0.028
+        z_dial = z_gauge + 0.007
 
-    bin_depth = 0.105
-    bin_cz = z_gauge - 0.032  # cavity backplate at z_gauge + 0.0205!
     wall = 0.015
     pb_dash.add_hollow_binnacle(
         (dx, bin_cy, bin_cz), bin_in_w, bin_in_h, bin_depth, wall=wall,
-        tile=upper_tile, back_tile=T_TRIM, segs=32, visor_overhang=0.044, arch_style=arch_style,
+        tile=upper_tile, back_tile=T_TRIM, segs=32, visor_overhang=visor_overhang, arch_style=arch_style,
     )
     # Subtle contrast stitched eyebrow bead along outer lip of binnacle
-    pb_dash.add_box((dx, bin_cy + bin_in_h * 0.5 + wall + 0.002, bin_cz - bin_depth * 0.5 - 0.028), (bin_in_w * 0.65, 0.006, 0.008), T_LEATHER, bevel=0.002, segs=1)
+    pb_dash.add_box((dx, bin_cy + bin_in_h * 0.5 + wall + 0.002, bin_cz - bin_depth * 0.5 - visor_overhang * 0.65), (bin_in_w * 0.65, 0.006, 0.008), T_LEATHER, bevel=0.002, segs=1)
 
     # Recessed 3D-bezeled LiveDash gauges (ALL inside INT_LiveDash -> live animated needles & gear/kmh!)
-    z_dial = z_gauge + 0.007
     dial_rot = (math.radians(8.5), 0.0, 0.0)
     bezel_t = T_ALU if arch in ("porsche_993", "porsche_996gt", "ferrari_360", "ford_gt40") else T_TRIM
 
@@ -1422,12 +1461,12 @@ def build_dashboard_and_console(pb_dash, pb_console, pb_live, pb_controls, pb_me
         pb_live.add_disc((gx, gy, z_dial + z_off - 0.0012), gr, T_CLASSIC_GAUGE, sub=uv_box, rot_euler=dial_rot, segs=32)
 
     if arch in ("porsche_993", "porsche_996gt"):
-        # Iconic Porsche 5-Dial VDO Binnacle: Large central Tachometer + flanking Speedo, Oil, Water, Fuel!
-        _add_live_gauge(dx, bin_cy + 0.004, 0.036, UV_CL_TACH, b_tile=T_ALU, z_off=-0.002)
-        _add_live_gauge(dx - 0.064, bin_cy + 0.001, 0.028, UV_CL_SPEEDO, b_tile=T_ALU)
-        _add_live_gauge(dx + 0.064, bin_cy + 0.001, 0.026, UV_CL_OIL, b_tile=T_ALU)
-        _add_live_gauge(dx + 0.114, bin_cy - 0.004, 0.020, UV_CL_WATER, b_tile=T_ALU)
-        _add_live_gauge(dx - 0.116, bin_cy - 0.004, 0.020, UV_CL_FUEL, b_tile=T_ALU)
+        # Authentic tightly-nested Porsche 5-Dial VDO Binnacle: ALL 5 dials 100% unobstructed top-to-bottom!
+        _add_live_gauge(dx, bin_cy - 0.005, 0.032, UV_CL_TACH, b_tile=T_ALU, z_off=-0.002)
+        _add_live_gauge(dx - 0.051, bin_cy - 0.007, 0.0255, UV_CL_SPEEDO, b_tile=T_ALU)
+        _add_live_gauge(dx + 0.051, bin_cy - 0.007, 0.0245, UV_CL_OIL, b_tile=T_ALU)
+        _add_live_gauge(dx + 0.094, bin_cy - 0.011, 0.0185, UV_CL_WATER, b_tile=T_ALU)
+        _add_live_gauge(dx - 0.094, bin_cy - 0.011, 0.0185, UV_CL_FUEL, b_tile=T_ALU)
     elif arch == "ferrari_360":
         # Ferrari 360 Modena/Challenge: Iconic giant Tach + Speedo + 3 recessed lower/flanking Veglia dials!
         _add_live_gauge(dx + 0.044, bin_cy + 0.004, 0.036, UV_CL_TACH, b_tile=T_ALU, z_off=-0.001)
@@ -1466,7 +1505,7 @@ def build_dashboard_and_console(pb_dash, pb_console, pb_live, pb_controls, pb_me
     dash_zc = z_dash_front + dash_d * 0.5
 
     # Continuous forward cowl deck strictly behind binnacle backplate sealing up to windshield base!
-    cowl_z0 = z_gauge + 0.024
+    cowl_z0 = bin_cz + bin_depth * 0.5 + 0.004
     cowl_d = max(0.08, z_cowl - cowl_z0)
     pb_dash.add_box((0.0, dash_top - 0.012, cowl_z0 + cowl_d * 0.5), (dash_w, 0.046, cowl_d + 0.02), upper_tile, bevel=0.012, segs=2, u_scale=2.0, v_scale=2.0)
 
@@ -1521,10 +1560,10 @@ def build_dashboard_and_console(pb_dash, pb_console, pb_live, pb_controls, pb_me
     vent_y = fascia_y_top - 0.045
     vent_z = z_dash_front + 0.004
     if arch == "ferrari_360":
-        # Iconic Ferrari 360 3 center-dash + 2 outboard round metallic eyeball vents!
+        # Iconic Ferrari 360 3 center-dash + 2 outboard round metallic eyeball vents (center vents shifted +1.5 cm clear of TRIP bezel!)
         for vx in (cw - 0.085, 0.078, 0.0, -0.078, -cw + 0.085):
             if abs(vx - dx) > 0.185:
-                pb_metal.add_round_vent((vx, dash_top - 0.045 if abs(vx) < 0.15 else vent_y, vent_z - 0.004), 0.026, ring_tile=T_ALU, core_tile=T_TRIM)
+                pb_metal.add_round_vent((vx, dash_top - 0.029 if abs(vx) < 0.15 else vent_y, vent_z - 0.004), 0.024, ring_tile=T_ALU, core_tile=T_TRIM)
     elif arch in ("porsche_993", "porsche_996gt"):
         # Porsche 993/996 outboard vents + twin center slatted vents + classic Porsche dash clock/chrono pod!
         for vx in (cw - 0.085, -cw + 0.085):
@@ -1604,9 +1643,9 @@ def build_dashboard_and_console(pb_dash, pb_console, pb_live, pb_controls, pb_me
         con_z = z_dash_front - 0.034
     else:
         con_w = 0.195 if arch == "honda_nsxr" else 0.175
-        con_h = 0.175
+        con_h = 0.168 if arch == "ferrari_360" else 0.175
         con_x = -0.025 * sgn_d
-        con_y = fascia_y_top - 0.105
+        con_y = fascia_y_top - (0.116 if arch == "ferrari_360" else 0.105)
         con_z = z_dash_front - 0.024
     c_mat = Matrix.Translation(Vector((con_x, con_y, con_z))) @ _rot_mat(con_rot)
 
@@ -1773,8 +1812,8 @@ def build_car_cockpit(cid):
     floor_len = (z_fw - z_rear) + 0.14
     floor_zc = 0.5 * (z_rear + z_fw)
     pb_cabin.add_box((0.0, yf, floor_zc), (cw * 2.04, 0.036, floor_len), T_FLOOR, u_scale=2.4, v_scale=2.4)
-    # Sealed front vertical + sloped toe-board firewall bulkhead (100% blocks road/wheelwell leaks!)
-    fw_h = (spec["dash_top"] - yf) + 0.06
+    # Sealed front vertical + sloped toe-board firewall bulkhead (100% blocks road/wheelwell leaks, strictly BELOW dash_top!)
+    fw_h = (spec["dash_top"] - yf) - 0.025
     pb_cabin.add_box((0.0, yf + fw_h * 0.5, z_fw + 0.02), (cw * 2.04, fw_h, 0.048), T_TRIM, u_scale=2.0, v_scale=2.0)
     pb_cabin.add_box((0.0, yf + 0.12, z_fw - 0.04), (cw * 1.98, 0.24, 0.040), T_FLOOR, rot_euler=(math.radians(-38.0), 0.0, 0.0), u_scale=2.2, v_scale=2.2)
     # Contoured driver & passenger floor mats + aluminum heel grip plate
@@ -1835,6 +1874,10 @@ def build_car_cockpit(cid):
     I_final = np.concatenate(all_I).astype(np.uint16)
     assert np.all(np.isfinite(E_final)), f"{cid}: NaN/Inf in cockpit vertices!"
 
+    aj_ro = json.load(open(ap, encoding="utf-8"))
+    avail_names = {t["name"] for t in aj_ro.get("teile", [])}
+    ck_aus = [nm for nm in spec.get("hide_cockpit", []) if nm in avail_names]
+
     cj_out = {
         "version": 2,
         "stil": f"vr_waveC1_{spec['archetype']}",
@@ -1852,6 +1895,12 @@ def build_car_cockpit(cid):
         "indizes": int(len(I_final)),
         "teile": parts_out,
     }
+    if ck_aus:
+        cj_out["cockpitAusblenden"] = ck_aus
+    if spec.get("cockpit_fov") is not None:
+        cj_out["cockpitFov"] = float(spec["cockpit_fov"])
+    if spec.get("cockpit_neig") is not None:
+        cj_out["cockpitNeig"] = float(spec["cockpit_neig"])
 
     meta_out, b_out = bin_kompakt.packen(cj_out, E_final, I_final)
     assert len(b_out) == meta_out["indexAb"] + meta_out["indizes"] * 2, f"{cid}: k16 size mismatch"
@@ -1864,22 +1913,7 @@ def build_car_cockpit(cid):
     with io.open(cp, "w", encoding="utf-8", newline="\n") as f:
         json.dump(meta_out, f, ensure_ascii=False, indent=1)
 
-    # 4. Update auto.json (and auto_perf.json if present) cockpitAusblenden to hide ALL legacy SD interior meshes
-    for jpath in (ap, app):
-        if not os.path.isfile(jpath):
-            continue
-        aj = json.load(open(jpath, encoding="utf-8"))
-        avail = {t["name"] for t in aj.get("teile", [])}
-        ca = list(aj.get("cockpitAusblenden") or [])
-        changed = False
-        for nm in HIDE_AUTO_PARTS.get(cid, []):
-            if nm in avail and nm not in ca:
-                ca.append(nm)
-                changed = True
-        if changed:
-            aj["cockpitAusblenden"] = ca
-            with io.open(jpath, "w", encoding="utf-8", newline="\n") as f:
-                json.dump(aj, f, ensure_ascii=False, indent=1)
+    # Note: Do NOT touch auto.json or auto_perf.json (cockpit.json natively supports cockpitAusblenden, cockpitFov, cockpitNeig).
 
     return {
         "cid": cid,

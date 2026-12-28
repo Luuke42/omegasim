@@ -12,6 +12,7 @@ in audio/CREDITS.md. Geschnitten, gemischt und gefiltert wird hier, damit jeder 
 werden kann.
 
 Aufruf:  python strecken_klang.py <rohordner> [box|crash|flug|fanfare|glocke ...] [--wav <ordner>]
+Mehrere Rohordner durch Komma getrennt. Boden, Randstein, Wetter und Natur baut tools/strecken_boden.py mit denselben Bausteinen.
 """
 import glob
 import json
@@ -36,7 +37,7 @@ _lager = {}
 
 def datei(muster):
     if muster not in _lager:
-        p = sorted(glob.glob(os.path.join(ROH, '*' + muster + '*')))
+        p = [q for o in ROH.split(',') for q in sorted(glob.glob(os.path.join(o, '*' + muster + '*')))]
         if not p:
             raise SystemExit('Rohdatei fehlt: ' + muster)
         r = subprocess.run(['ffmpeg', '-v', 'error', '-i', p[0], '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'],
@@ -477,7 +478,7 @@ _probe = {}
 
 def vsco(name):
     if name not in _probe:
-        r = subprocess.run(['ffmpeg', '-v', 'error', '-i', os.path.join(ROH, '..', 'vsco', name), '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'], stdout=subprocess.PIPE, check=True).stdout
+        r = subprocess.run(['ffmpeg', '-v', 'error', '-i', os.path.join(ROH.split(',')[0], '..', 'vsco', name), '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'], stdout=subprocess.PIPE, check=True).stdout
         x = np.frombuffer(r, np.float32).astype(float); _probe[name] = x[einsatz(x, 0.06):]
     return _probe[name]
 
@@ -489,7 +490,7 @@ def stimmton(instr, art):
     """alle Proben eines Instruments mit gemessener Tonhoehe (Hz)"""
     if (instr, art) not in _ton:
         L = []
-        for p in sorted(glob.glob(os.path.join(ROH, '..', 'vsco', instr + '__' + art + '__*.wav'))):
+        for p in sorted(glob.glob(os.path.join(ROH.split(',')[0], '..', 'vsco', instr + '__' + art + '__*.wav'))):
             n = os.path.basename(p); note = [t for t in n.replace('.wav', '').split('_') if t[:1] in 'ABCDEFG' and t[-1:].isdigit() and len(t) <= 3][0]
             st = {'C': 0, 'Cs': 1, 'D': 2, 'Ds': 3, 'E': 4, 'F': 5, 'Fs': 6, 'G': 7, 'Gs': 8, 'A': 9, 'As': 10, 'B': 11}[note[:-1]]; x = vsco(n); m = x[int(0.06 * SR):int((0.30 if art == 'stac' else 0.9) * SR)]
             f = 440 * 2 ** ((st + 12 * (int(note[-1]) + 2) - 69) / 12); f0, r = takt(m, f * 0.94, f * 1.06)  # die Sammlung zaehlt C3 als eingestrichenes C
@@ -579,21 +580,21 @@ def glocke():
 TEILE = {'box': box, 'crash': crash, 'flug': flug, 'fanfare': fanfare, 'glocke': glocke}
 
 
-def main():
+def bauen(teile, hilfe):
     global ROH, WAV
     a = sys.argv[1:]
     if '--wav' in a:
         i = a.index('--wav'); WAV = a[i + 1]; os.makedirs(WAV, exist_ok=True); del a[i:i + 2]
     if not a:
-        raise SystemExit(__doc__)
+        raise SystemExit(hilfe)
     ROH = a[0]
     p = os.path.join(ZIEL, 'strecke.json')
     alles = json.load(open(p, encoding='utf-8')) if os.path.exists(p) else {}
-    for t in (a[1:] or list(TEILE)):
-        alles[t] = {k: dict(v, file=k + '.ogg') for k, v in TEILE[t]().items()}
+    for t in (a[1:] or list(teile)):
+        alles[t] = {k: dict(v, file=k + '.ogg') for k, v in teile[t]().items()}
     with open(p, 'w', encoding='utf-8', newline='\n') as f:
         json.dump(alles, f, indent=1, sort_keys=True); f.write('\n')
 
 
 if __name__ == '__main__':
-    main()
+    bauen(TEILE, __doc__)

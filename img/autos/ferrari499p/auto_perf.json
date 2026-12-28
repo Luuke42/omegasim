@@ -4,14 +4,24 @@
  "indexAb": 760466,
  "teile": [
   {
-   "name": "day_rear_Body_emisive_0",
-   "rolle": "licht",
+   "name": "day_rear_Body_emisive_0_front",
+   "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "tx_body_emisive.webp",
    "ecke0": 0,
    "ecken": 2705,
    "index0": 0,
-   "indizes": 13410
+   "indizes": 2496
+  },
+  {
+   "name": "day_rear_Body_emisive_0_rear",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_body_emisive.webp",
+   "ecke0": 0,
+   "ecken": 2705,
+   "index0": 2496,
+   "indizes": 10914
   },
   {
    "name": "DISPLAY2_DISPLAY2_0",
@@ -65,7 +75,7 @@
   },
   {
    "name": "glow01_GLOW_0",
-   "rolle": "licht",
+   "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "tx_glow.webp",
    "ecke0": 3361,
@@ -75,7 +85,7 @@
   },
   {
    "name": "glow_GLOW.001_0",
-   "rolle": "licht",
+   "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "tx_glow_001.webp",
    "ecke0": 4113,
@@ -445,7 +455,7 @@
   },
   {
    "name": "Object-02_SM_Light_Front_0",
-   "rolle": "licht",
+   "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "tx_sm_light_front.webp",
    "ecke0": 9095,
@@ -465,7 +475,7 @@
   },
   {
    "name": "Object-03_SM_Light_Front_pulse_0",
-   "rolle": "licht",
+   "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "tx_sm_light_front_pulse.webp",
    "ecke0": 11861,
@@ -485,7 +495,7 @@
   },
   {
    "name": "Object-04_SM_Light_Front_0",
-   "rolle": "licht",
+   "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "tx_sm_light_front.webp",
    "ecke0": 14892,
@@ -505,7 +515,7 @@
   },
   {
    "name": "Object-05_SM_Light_Front_pulse_0",
-   "rolle": "licht",
+   "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "tx_sm_light_front_pulse.webp",
    "ecke0": 18182,

@@ -8,16 +8,16 @@
  "lichter": {
   "front": [
    [
-    0.76,
-    0.62,
-    2.08,
-    0.14
+    0.68,
+    0.6,
+    2.28,
+    0.1
    ],
    [
-    -0.76,
-    0.62,
-    2.08,
-    0.14
+    -0.68,
+    0.6,
+    2.28,
+    0.1
    ]
   ],
   "rueck": [
@@ -398,7 +398,7 @@
   },
   {
    "name": "Glass-FogLight_n3d",
-   "rolle": "glas",
+   "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "tx_glass.webp",
    "ecke0": 67146,
@@ -438,7 +438,7 @@
   },
   {
    "name": "Glass-HeadLights_n3d",
-   "rolle": "glas",
+   "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "tx_glass.webp",
    "ecke0": 71401,
@@ -478,7 +478,7 @@
   },
   {
    "name": "Glass-ReverseLight_n3d",
-   "rolle": "licht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_glass.webp",
    "ecke0": 78641,
@@ -528,7 +528,7 @@
   },
   {
    "name": "Glass-TailLight_n3d",
-   "rolle": "licht",
+   "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "tx_glass.webp",
    "ecke0": 85315,
@@ -538,7 +538,7 @@
   },
   {
    "name": "Glass-TailLightCenter_n3d",
-   "rolle": "licht",
+   "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "tx_glass.webp",
    "ecke0": 85998,

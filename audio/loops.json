@@ -1,60 +1,4 @@
 {
- "amg_gt3": {
-  "label": "AMG GT3 (Aufnahme)",
-  "cylinders": 8,
-  "source": "Aufnahme des Nutzers (photos/newaudio/amg_gt3.mp4), stetige Segmente; Drehzahlen aus der Video-Anzeige",
-  "crackle": 0.55,
-  "turbo": false,
-  "loops": {
-   "idle": {
-    "file": "amg_gt3_idle.ogg",
-    "baseRpm": 2000,
-    "firingHz": 133.3,
-    "seconds": 1.7,
-    "load": 1.0,
-    "samples": 37485,
-    "rate": 22050
-   },
-   "low": {
-    "file": "amg_gt3_low.ogg",
-    "baseRpm": 3700,
-    "firingHz": 246.7,
-    "seconds": 1.7,
-    "load": 1.0,
-    "samples": 37485,
-    "rate": 22050
-   },
-   "mid": {
-    "file": "amg_gt3_mid.ogg",
-    "baseRpm": 5700,
-    "firingHz": 380.0,
-    "seconds": 1.7,
-    "load": 1.0,
-    "samples": 37485,
-    "rate": 22050
-   },
-   "high": {
-    "file": "amg_gt3_high.ogg",
-    "baseRpm": 7600,
-    "firingHz": 506.7,
-    "seconds": 1.7,
-    "load": 1.0,
-    "samples": 37485,
-    "rate": 22050
-   },
-   "over": {
-    "file": "amg_gt3_over.ogg",
-    "baseRpm": 5700,
-    "firingHz": 380.0,
-    "seconds": 1.7,
-    "load": 0.0,
-    "samples": 37485,
-    "rate": 22050
-   }
-  },
-  "idleRpm": 2000,
-  "limiterRpm": 7600
- },
  "amggt3": {
   "label": "Mercedes-AMG GT3 (M159 6.2 V8, Cross-Plane)",
   "cylinders": 8,
@@ -810,71 +754,6 @@
   "idleRpm": 1400,
   "limiterRpm": 8700
  },
- "huracan_gt3_evo": {
-  "label": "Huracán GT3 Evo (Aufnahme)",
-  "cylinders": 10,
-  "source": "Aufnahme des Nutzers (photos/newaudio/huracan_gt3_evo.mp4), stetige Segmente; Drehzahlen aus der Video-Anzeige",
-  "crackle": 0.45,
-  "turbo": false,
-  "loops": {
-   "idle": {
-    "file": "huracan_gt3_evo_idle.ogg",
-    "baseRpm": 1730,
-    "firingHz": 144.2,
-    "seconds": 1.7,
-    "load": 1.0,
-    "samples": 37485,
-    "rate": 22050
-   },
-   "low2": {
-    "file": "huracan_gt3_evo_low2.ogg",
-    "baseRpm": 3200,
-    "firingHz": 266.7,
-    "seconds": 1.7,
-    "load": 1.0,
-    "samples": 37485,
-    "rate": 22050
-   },
-   "low": {
-    "file": "huracan_gt3_evo_low.ogg",
-    "baseRpm": 4200,
-    "firingHz": 350.0,
-    "seconds": 1.7,
-    "load": 1.0,
-    "samples": 37485,
-    "rate": 22050
-   },
-   "mid": {
-    "file": "huracan_gt3_evo_mid.ogg",
-    "baseRpm": 6000,
-    "firingHz": 500.0,
-    "seconds": 1.7,
-    "load": 1.0,
-    "samples": 37485,
-    "rate": 22050
-   },
-   "high": {
-    "file": "huracan_gt3_evo_high.ogg",
-    "baseRpm": 8600,
-    "firingHz": 716.7,
-    "seconds": 1.7,
-    "load": 1.0,
-    "samples": 37485,
-    "rate": 22050
-   },
-   "over": {
-    "file": "huracan_gt3_evo_over.ogg",
-    "baseRpm": 6000,
-    "firingHz": 500.0,
-    "seconds": 1.7,
-    "load": 0.0,
-    "samples": 37485,
-    "rate": 22050
-   }
-  },
-  "idleRpm": 1730,
-  "limiterRpm": 8600
- },
  "impalanascar": {
   "label": "Chevrolet Impala SS NASCAR 2010 (R07 5.8 V8, Cross-Plane)",
   "cylinders": 8,
@@ -1358,62 +1237,6 @@
   },
   "idleRpm": 1200,
   "limiterRpm": 7000
- },
- "mustang2v": {
-  "label": "Ford Mustang GT3 v2 (Aufnahme, Motorhaube)",
-  "cylinders": 8,
-  "source": "Aufnahme des Nutzers (photos/25648.mp4), stetige Segmente; Drehzahlen aus der Video-Anzeige",
-  "crackle": 0.55,
-  "turbo": false,
-  "loops": {
-   "idle": {
-    "file": "mustang2v_idle.ogg",
-    "baseRpm": 1600,
-    "firingHz": 106.7,
-    "seconds": 1.8499999999999999,
-    "load": 1.0,
-    "samples": 40793,
-    "rate": 22050
-   },
-   "low": {
-    "file": "mustang2v_low.ogg",
-    "baseRpm": 3000,
-    "firingHz": 200.0,
-    "seconds": 3.4903854875283447,
-    "load": 1.0,
-    "samples": 76963,
-    "rate": 22050
-   },
-   "mid": {
-    "file": "mustang2v_mid.ogg",
-    "baseRpm": 5660,
-    "firingHz": 377.3,
-    "seconds": 1.8499999999999999,
-    "load": 1.0,
-    "samples": 40793,
-    "rate": 22050
-   },
-   "high": {
-    "file": "mustang2v_high.ogg",
-    "baseRpm": 8340,
-    "firingHz": 556.0,
-    "seconds": 1.8499999999999999,
-    "load": 1.0,
-    "samples": 40793,
-    "rate": 22050
-   },
-   "over": {
-    "file": "mustang2v_over.ogg",
-    "baseRpm": 5660,
-    "firingHz": 377.3,
-    "seconds": 1.8500226757369616,
-    "load": 0.0,
-    "samples": 40793,
-    "rate": 22050
-   }
-  },
-  "idleRpm": 1600,
-  "limiterRpm": 8340
  },
  "mustang68": {
   "label": "Ford Mustang 390 GT 1968 (6.4 FE V8, Cross-Plane)",
@@ -2978,62 +2801,6 @@
   },
   "idleRpm": 2000,
   "limiterRpm": 8500
- },
- "amg_gt3_dunkel": {
-  "label": "AMG GT3 dunkel (Mercedes-AMG GT von Gnen54)",
-  "cylinders": 8,
-  "source": "Aufnahme des Nutzers (photos/newaudio/amg_gt3.mp4), stetige Segmente; Drehzahlen aus der Video-Anzeige; fuer Gnen54s AMG GT um den Faktor 0,9 tiefer gestimmt, Hoehen ab 3 kHz gedaempft, Bass +6 dB, leicht verdichtet, mehr Knallen im Schub (ffmpeg, 29.11.2026)",
-  "crackle": 0.75,
-  "turbo": false,
-  "loops": {
-   "idle": {
-    "file": "amg_gt3_dunkel_idle.ogg",
-    "baseRpm": 2000,
-    "firingHz": 120.0,
-    "seconds": 1.8889,
-    "load": 1.0,
-    "samples": 41650,
-    "rate": 22050
-   },
-   "low": {
-    "file": "amg_gt3_dunkel_low.ogg",
-    "baseRpm": 3700,
-    "firingHz": 222.0,
-    "seconds": 1.8889,
-    "load": 1.0,
-    "samples": 41650,
-    "rate": 22050
-   },
-   "mid": {
-    "file": "amg_gt3_dunkel_mid.ogg",
-    "baseRpm": 5700,
-    "firingHz": 342.0,
-    "seconds": 1.8889,
-    "load": 1.0,
-    "samples": 41650,
-    "rate": 22050
-   },
-   "high": {
-    "file": "amg_gt3_dunkel_high.ogg",
-    "baseRpm": 7600,
-    "firingHz": 456.0,
-    "seconds": 1.8889,
-    "load": 1.0,
-    "samples": 41650,
-    "rate": 22050
-   },
-   "over": {
-    "file": "amg_gt3_dunkel_over.ogg",
-    "baseRpm": 5700,
-    "firingHz": 342.0,
-    "seconds": 1.8889,
-    "load": 0.0,
-    "samples": 41650,
-    "rate": 22050
-   }
-  },
-  "idleRpm": 2000,
-  "limiterRpm": 7600
  },
  "fusca1500": {
   "label": "VW Fusca 1500 Oettinger (Boxer-4, Saugmotor, Gnen54)",

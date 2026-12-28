@@ -39,7 +39,7 @@
   }
   // Nach den Grundgeräuschen (80-sound.js): was beim Fahren jederzeit vorkommen kann.
   async function streckenKlangLaden() {
-    for (const g of ['crash', 'box', 'glocke', 'fanfare']) await skLaden(g);
+    for (const g of ['crash', 'boden', 'reifen', 'box', 'glocke', 'fanfare']) await skLaden(g);
   }
   function skDa(n) { return !!SK && SK.ctx === audioCtx && !!SK.puffer[n]; }
 
@@ -68,17 +68,18 @@
     W.stellen(); W.weg = () => { for (const n of W.teile) { try { n.disconnect(); } catch (e) { /* schon weg */ } } };
     return W;
   }
-  // Ein Klang. o: laut, tempo, in (Sekunden bis zum Beginn), an (Einblenden), schleife, ab, dazu der Weg (art, am, welt, seite) oder ein
-  // fertiger Weg (weg). Zurück kommt { ende(s) } oder null, wenn es ihn nicht gibt - dann ist der alte Ton dran.
+  // Ein Klang. o: laut, tempo, in (Sekunden bis zum Beginn), an (Einblenden), schleife, ab, dauer (nur dieses Stück der Datei), hz (dumpfer:
+  // Tiefpass), dazu der Weg (art, am, welt, seite) oder ein fertiger Weg (weg). Zurück kommt { ende(s) } oder null, wenn es ihn nicht gibt - dann ist der alte Ton dran.
   function skSpiel(name, o) {
     o = o || {}; const b = SK.puffer[name];
     if (!b || !audioCtx || !soundEnabled || SK.ctx !== audioCtx) return null;
     const c = audioCtx, t = c.currentTime + Math.max(0, o.in || 0), q = c.createBufferSource(), g = c.createGain(), laut = o.laut === undefined ? 1 : o.laut, W = o.weg || skWeg(o);
     q.buffer = b; if (o.tempo) q.playbackRate.value = o.tempo; q.loop = !!o.schleife;
     if (o.an) { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(laut, t + o.an); } else g.gain.value = laut;
-    q.connect(g).connect(W.g);
-    q.onended = () => { try { g.disconnect(); } catch (e) { /* egal */ } if (!o.weg) W.weg(); };
-    q.start(t, o.schleife ? skZufall(0, b.duration * 0.9) : o.ab || 0);
+    let f = null; if (o.hz) { f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = o.hz; q.connect(f).connect(g); } else q.connect(g);
+    g.connect(W.g);
+    q.onended = () => { try { g.disconnect(); if (f) f.disconnect(); } catch (e) { /* egal */ } if (!o.weg) W.weg(); };
+    const ab = o.ab === undefined && o.schleife ? skZufall(0, b.duration * 0.9) : o.ab || 0; if (o.dauer) q.start(t, ab, o.dauer); else q.start(t, ab);
     return { q, g, W, laut, ende(s) { try { if (c.currentTime < t) { g.gain.cancelScheduledValues(0); g.gain.value = 0; q.stop(); return; }   // noch nicht begonnen: bleibt still
       const j = c.currentTime; g.gain.cancelScheduledValues(j); g.gain.setTargetAtTime(0, j, (s || 0.1) / 4); q.stop(j + (s || 0.1) + 0.05); } catch (e) { /* schon aus */ } } };
   }
@@ -239,6 +240,7 @@
     const r = o.richtung, wo = o.eigen === false ? null : [r === 'links' ? -0.9 : r === 'rechts' ? 1.5 : 0.3, -0.4, r === 'hinten' ? 2.2 : r === 'links' || r === 'rechts' || r === 'seite' ? 0 : -2.2];
     const W = { art: wo ? 'chassis' : 'fx', am: wo, welt: o.welt, seite: o.seite };
     const weich = o.woran === 'reifen' ? 0.45 : o.woran === 'baum' ? 0.7 : 1;
+    if (o.woran === 'baum') skSpiel('laub_durch_' + Math.floor(Math.random() * 3), Object.assign({ laut: Math.min(1.1, 0.4 + 0.1 * v), tempo: skZufall(0.85, 1.1) }, W));   // v2.1.9: die Zweige (80k), sobald sie geladen sind
     if (weich < 1) skSpiel('crash_reifen', Object.assign({ laut: Math.min(1, laut * 1.05), tempo: tempo * (o.woran === 'baum' ? 1.12 : 1) }, W));
     skSpiel('crash_' + art + '_' + nr, Object.assign({ laut: laut * weich, tempo: tempo * (o.woran === 'schild' ? 1.15 : 1) }, W));
     if (v > 4) skSpiel('crash_truemmer_' + (Math.random() < 0.5 ? 0 : 1), Object.assign({ in: skZufall(0.15, 0.4), laut: Math.min(0.9, 0.25 + 0.05 * v) * weich, tempo: skZufall(0.92, 1.1) }, W));
@@ -340,4 +342,18 @@
     const L = SK.luft[key]; if (!L || L.uhr) return;
     try { L.g.gain.setTargetAtTime(0, L.ctx.currentTime, 0.07); } catch (e) { /* egal */ } L.uhr = setTimeout(() => { L.uhr = 0; if (SK.luft[key] === L) luftWeg(key); }, 2500);
   }
+  // ---- "Töne": jede Aufnahme zum Anhören, erst beim Aufklappen gebaut. Der Dateiname steht dabei, damit man sagen kann, welche stört. ------------
+  const SK_GRUPPEN = { boden: 'Boden, Randstein, Rallye', reifen: 'Reifen und Bremsen', wetter: 'Regen und Donner', natur: 'Wind, Laub, Vögel', box: 'Boxenstopp', crash: 'Crash', flug: 'Flugzeuge und Hubschrauber', fanfare: 'Fanfare und Jubel', glocke: 'Glocke der letzten Runde' };
+  function skListe(ziel) {
+    return skKatalog().then((kat) => {
+      ziel.textContent = kat ? '' : t('Liste nicht erreichbar.'); if (!kat) return 0; let zahl = 0;
+      for (const g of [...Object.keys(SK_GRUPPEN).filter((x) => kat[x]), ...Object.keys(kat).filter((x) => !SK_GRUPPEN[x])]) {
+        const h = document.createElement('h4'), z = document.createElement('div'); h.textContent = SK_GRUPPEN[g] ? t(SK_GRUPPEN[g]) : g; h.style.cssText = 'font-size:12.5px; margin:12px 0 6px 0'; z.className = 'snd-grid';
+        for (const n of Object.keys(kat[g])) { const r = document.createElement('div'), a = document.createElement('audio'), d = document.createElement('div'), b = document.createElement('b'); r.className = 'snd-row'; a.controls = true; a.preload = 'none'; a.src = 'audio/' + kat[g][n].file; b.textContent = n; b.dataset.i18nSkip = ''; d.appendChild(b); r.append(a, d); z.appendChild(r); zahl++; }
+        ziel.append(h, z);
+      }
+      return zahl;
+    });
+  }
+  { const d = $('strecken-klaenge'); if (d) d.addEventListener('toggle', () => { if (d.open && !d.lastElementChild.childElementCount) skListe(d.lastElementChild); }); }
   function streckenKlangZustand() { return { da: Object.keys(SK.puffer), staende: Object.keys(SK.staende).map((k) => ({ id: k, hoch: SK.staende[k].hoch, k: SK.staende[k].k, an: Object.keys(SK.staende[k].an).filter((w) => SK.staende[k].an[w]), motorAus: SK.staende[k].motorAus })), luft: Object.keys(SK.luft).map((k) => k + ':' + SK.luft[k].art) }; }

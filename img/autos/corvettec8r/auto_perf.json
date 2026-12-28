@@ -415,7 +415,7 @@
   },
   {
    "name": "Object_184",
-   "rolle": "licht",
+   "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "tx_glass.webp",
    "ecke0": 16614,
@@ -425,7 +425,7 @@
   },
   {
    "name": "Object_186",
-   "rolle": "licht",
+   "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "tx_glass.webp",
    "ecke0": 21238,
@@ -465,7 +465,7 @@
   },
   {
    "name": "Object_192",
-   "rolle": "licht",
+   "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "tx_glass.webp",
    "ecke0": 26921,
@@ -485,7 +485,7 @@
   },
   {
    "name": "Object_196",
-   "rolle": "licht",
+   "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "tx_glass.webp",
    "ecke0": 27520,
@@ -495,7 +495,7 @@
   },
   {
    "name": "Object_198",
-   "rolle": "licht",
+   "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "tx_glass.webp",
    "ecke0": 27690,

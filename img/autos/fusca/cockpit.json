@@ -31,7 +31,7 @@
    "pos": [
     0.815,
     1.038,
-    0.475
+    0.535
    ],
    "yaw": 14.0
   },
@@ -39,129 +39,127 @@
    "pos": [
     -0.815,
     1.038,
-    0.475
+    0.535
    ],
    "yaw": -14.0
   }
  },
- "ecken": 24752,
- "indizes": 75822,
+ "ecken": 24848,
+ "indizes": 76086,
  "teile": [
   {
    "name": "INT_FUSCA_Cabin",
-   "gruppe": "cockpit",
    "rolle": "cockpit",
+   "gruppe": "cockpit",
    "ecke0": 0,
-   "ecken": 4118,
+   "ecken": 4214,
    "index0": 0,
-   "indizes": 14148,
-   "rough": 0.82,
-   "metal": 0.05
+   "indizes": 14412,
+   "rough": 0.82
   },
   {
    "name": "INT_FUSCA_Dash",
-   "gruppe": "cockpit",
    "rolle": "cockpit",
-   "ecke0": 4118,
+   "gruppe": "cockpit",
+   "ecke0": 4214,
    "ecken": 2237,
-   "index0": 14148,
+   "index0": 14412,
    "indizes": 8778,
-   "rough": 0.52,
-   "metal": 0.14
+   "rough": 0.52
   },
   {
    "name": "INT_LiveDash",
-   "gruppe": "cockpit",
    "rolle": "cockpit_emissive",
-   "ecke0": 6355,
+   "gruppe": "cockpit",
+   "ecke0": 6451,
    "ecken": 175,
-   "index0": 22926,
+   "index0": 23190,
    "indizes": 480,
-   "rough": 0.14,
-   "metal": 0.05
+   "rough": 0.14
   },
   {
    "name": "INT_FUSCA_Controls",
-   "gruppe": "cockpit",
    "rolle": "cockpit",
-   "ecke0": 6530,
+   "gruppe": "cockpit",
+   "ecke0": 6626,
    "ecken": 9002,
-   "index0": 23406,
+   "index0": 23670,
    "indizes": 30696,
-   "rough": 0.28,
-   "metal": 0.82
+   "rough": 0.28
   },
   {
    "name": "INT_FUSCA_Seats",
-   "gruppe": "cockpit",
    "rolle": "cockpit",
-   "ecke0": 15532,
+   "gruppe": "cockpit",
+   "ecke0": 15628,
    "ecken": 3656,
-   "index0": 54102,
+   "index0": 54366,
    "indizes": 12048,
-   "rough": 0.76,
-   "metal": 0.04
+   "rough": 0.76
   },
   {
    "name": "INT_Spiegel_M",
-   "gruppe": "fest",
    "rolle": "spiegel_m",
-   "ecke0": 19188,
+   "gruppe": "fest",
+   "ecke0": 19284,
    "ecken": 25,
-   "index0": 66150,
+   "index0": 66414,
    "indizes": 72,
-   "rough": 0.04,
-   "metal": 0.92
+   "rough": 0.04
   },
   {
    "name": "INT_Spiegel_L",
-   "gruppe": "fest",
    "rolle": "spiegel_l",
-   "ecke0": 19213,
+   "gruppe": "fest",
+   "ecke0": 19309,
    "ecken": 25,
-   "index0": 66222,
+   "index0": 66486,
    "indizes": 72,
-   "rough": 0.04,
-   "metal": 0.92
+   "rough": 0.04
   },
   {
    "name": "INT_Spiegel_R",
-   "gruppe": "fest",
    "rolle": "spiegel_r",
-   "ecke0": 19238,
+   "gruppe": "fest",
+   "ecke0": 19334,
    "ecken": 25,
-   "index0": 66294,
+   "index0": 66558,
    "indizes": 72,
-   "rough": 0.04,
-   "metal": 0.92
+   "rough": 0.04
   },
   {
    "name": "INT_Wheel_V31_Matte",
-   "gruppe": "lenkrad",
    "rolle": "cockpit",
-   "ecke0": 19263,
+   "gruppe": "lenkrad",
+   "ecke0": 19359,
    "ecken": 3268,
-   "index0": 66366,
+   "index0": 66630,
    "indizes": 5136,
    "rough": 0.88,
-   "metal": 0.15,
    "tex": "img/autos/vr_wheels_atlas.webp"
   },
   {
    "name": "INT_Wheel_V31_Trim",
-   "gruppe": "lenkrad",
    "rolle": "cockpit",
-   "ecke0": 22531,
+   "gruppe": "lenkrad",
+   "ecke0": 22627,
    "ecken": 2221,
-   "index0": 71502,
+   "index0": 71766,
    "indizes": 4320,
    "rough": 0.16,
-   "metal": 0.15,
    "tex": "img/autos/vr_wheels_atlas.webp"
   }
  ],
+ "cockpitFov": 68,
+ "cockpitAusblenden": [
+  "Fahrer",
+  "Lenkrad",
+  "Innenraum",
+  "Kasten Kofferraum",
+  "Außenspiegel"
+ ],
  "format": "k16",
- "indexAb": 346528,
+ "indexAb": 347872,
  "quant": {
   "pos": [
    0.0,

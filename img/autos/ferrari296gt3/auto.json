@@ -8,16 +8,28 @@
  "lichter": {
   "front": [
    [
-    0.55,
-    0.49,
-    1.862,
-    0.14
+    0.68,
+    0.52,
+    1.91,
+    0.1
    ],
    [
-    -0.55,
-    0.49,
-    1.862,
-    0.14
+    -0.68,
+    0.52,
+    1.91,
+    0.1
+   ],
+   [
+    0.48,
+    0.33,
+    2.15,
+    0.09
+   ],
+   [
+    -0.48,
+    0.33,
+    2.15,
+    0.09
    ]
   ],
   "rueck": [
@@ -308,17 +320,27 @@
   },
   {
    "name": "Object_144",
-   "rolle": "licht",
+   "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "tx_ar3dmat_pbr_light_cool_white.webp",
    "ecke0": 24912,
    "ecken": 2722,
    "index0": 70812,
-   "indizes": 14706
+   "indizes": 14634
+  },
+  {
+   "name": "Object_144_innen",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_ar3dmat_pbr_light_cool_white.webp",
+   "ecke0": 24912,
+   "ecken": 2722,
+   "index0": 85446,
+   "indizes": 72
   },
   {
    "name": "Object_146",
-   "rolle": "licht",
+   "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "tx_ar3dmat_pbr_light_cool_white.webp",
    "ecke0": 27634,

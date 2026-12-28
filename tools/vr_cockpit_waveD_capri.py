@@ -97,8 +97,8 @@ UV_EXTING_LBL = (0.05, 0.33, 0.95, 0.67)       # Tile (3,3) FIRE EXT. label wrap
 # Coordinates: +X = left (LHD driver), +Y = up, +Z = forward
 SPEC = {
     "dx": 0.340,
-    "vr_eye": [0.340, 0.858, -0.215],
-    "cockpit_fov": 68,
+    "vr_eye": [0.340, 0.858, -0.245],
+    "cockpit_fov": 69,
     "cockpit_neig": 3.8,
     "sw_pivot": [0.340, 0.640, 0.220],
     "sw_tilt": 18.0,
@@ -108,7 +108,7 @@ SPEC = {
     "y_door_top": 0.648,    # flush with side window glass base (0.643..0.654)
     "z_rear": -0.780,       # rear bulkhead (behind B-pillar -0.575, sealing 100%)
     "z_b_pillar": -0.575,   # measured B-pillar between door glass (-0.558) & rear quarter (-0.592)
-    "z_seat": -0.245,       # driver bucket seat base center (backrest safely aft of vr_eye!)
+    "z_seat": -0.275,       # driver bucket seat base center (backrest safely aft of pulled-back vr_eye!)
     "z_dash_front": 0.388,  # main dash brow Z
     "y_dash_top": 0.684,    # sleek Group 5 low dash cowl (sealing smoothly to WS base 0.701..0.716)
     "bin_cy": 0.674,        # hollow binnacle center Y (100% framed through upper wheel opening!)
@@ -118,11 +118,11 @@ SPEC = {
         "x": 0.834, "y": 0.790, "z": 0.178,
         "rx": 0.040, "ry": 0.040, "yaw": 12.0, "p_exp": 2.05,
     },
-    # Center rearview mirror cleanly below exterior windshield sunstrip, stalk anchored into solid header!
+    # Center rearview mirror nudged clear of exterior wiper tip (Object_98_MISC_SKIN at X[-0.048,-0.016]) & anchored into dark Alcantara sunstrip header!
     "mir_m": {
-        "center": (-0.010, 0.922, 0.268),
-        "rx": 0.082, "ry": 0.022, "yaw": -7.5, "p_exp": 3.4,
-        "stalk_top": (-0.010, 0.976, 0.286),
+        "center": (+0.036, 0.894, 0.248),
+        "rx": 0.078, "ry": 0.021, "yaw": -8.5, "p_exp": 3.4,
+        "stalk_top": (+0.036, 0.952, 0.272),
         "cam_pos": [0.0, 1.18, -2.15],
     },
     # Hide ONLY the overlapping low-poly native interior tub/cage/crossbar in cockpit view;
@@ -859,16 +859,19 @@ def build_sealed_cabin_shell(pb_cab, pb_metal, pb_har):
         y_b = 0.665 + (0.955 - 0.665) * ny_f
         pb_cab.add_box((x_b, y_b, -0.35), (0.006, 0.014, 0.32), T_TRIM, bevel=0.001, segs=1)
 
-    # 4. MULTI-STATION CURVED ALCANTARA ROOF HEADLINER (EXACT CAPRI ROOFLINE -> ZERO SKY GAP!)
+    # 4. MULTI-STATION CURVED ALCANTARA ROOF HEADLINER + EXTENDED OPAQUE INTERIOR SUNSTRIP
+    #    Completely backs & blocks the mirrored backwards exterior "ZAKSPEED TURBO / CAPRI" banner
+    #    on Object_17_PAINT (Y[0.925,1.059] Z[0.148,0.300]) from inside the cabin!
     roof_stations = [
-        (-0.800, 1.104, 0.992, 0.615),
-        (-0.560, 1.118, 0.996, 0.618),
-        (-0.280, 1.120, 1.000, 0.612),
-        (-0.020, 1.108, 0.986, 0.610),
-        ( 0.110, 1.084, 0.962, 0.608),
-        ( 0.200, 1.048, 0.938, 0.592),
-        ( 0.268, 0.998, 0.924, 0.566),
-        ( 0.298, 0.968, 0.920, 0.545),
+        (-0.800, 1.100, 0.990, 0.620),
+        (-0.560, 1.114, 0.994, 0.622),
+        (-0.280, 1.116, 0.996, 0.620),
+        (-0.020, 1.102, 0.982, 0.620),
+        ( 0.110, 1.072, 0.958, 0.622),
+        ( 0.195, 1.028, 0.934, 0.624),
+        ( 0.258, 0.978, 0.916, 0.625),
+        ( 0.308, 0.946, 0.902, 0.618),
+        ( 0.335, 0.928, 0.892, 0.605),
     ]
     nx_r = 12
     thick_r = 0.012
@@ -879,7 +882,7 @@ def build_sealed_cabin_shell(pb_cab, pb_metal, pb_har):
             u = -1.0 + 2.0 * (ix / float(nx_r))
             x = u * hw
             y_in = ye + (yc - ye) * ((1.0 - u * u) ** 0.72)
-            z_curv = z_s + (0.026 * (1.0 - u * u) if z_s > 0.18 else 0.0)
+            z_curv = z_s + (0.020 * (1.0 - u * u) if z_s > 0.18 else 0.0)
             row_in.append(pb_cab.bm.verts.new(Vector((x, y_in, z_curv))))
             row_out.append(pb_cab.bm.verts.new(Vector((x, y_in + thick_r, z_curv))))
         grid_in.append(row_in)
@@ -900,15 +903,15 @@ def build_sealed_cabin_shell(pb_cab, pb_metal, pb_har):
     pb_cab.bm.normal_update()
     _uv_project(pb_cab.bm, pb_cab.uv_layer, T_ALCANTARA, u_scale=2.0, v_scale=2.0, face_filter=roof_faces)
 
-    # Molded matte-black windshield header trim bolster sealing front lip cleanly behind sunstrip!
+    # Molded matte-black windshield header trim bolster sealing front sunstrip edge cleanly!
     hdr_pts = []
     for ix in range(15):
         u = -1.0 + 2.0 * (ix / 14.0)
-        x = u * 0.560
-        y = 0.922 + (0.974 - 0.922) * ((1.0 - u * u) ** 0.72)
-        z = 0.258 + 0.044 * (1.0 - u * u)
+        x = u * 0.605
+        y = 0.896 + (0.934 - 0.896) * ((1.0 - u * u) ** 0.72)
+        z = 0.300 + 0.044 * (1.0 - u * u)
         hdr_pts.append((x, y, z))
-    pb_cab.add_curved_tube(hdr_pts, 0.018, T_TRIM, segs=24, cap_ends=True)
+    pb_cab.add_curved_tube(hdr_pts, 0.015, T_TRIM, segs=24, cap_ends=True)
 
     # 5. SCULPTED 24-SEGMENT INTERIOR A-PILLARS, CANT RAILS, B-PILLARS & REAR QUARTER PANELS
     for sg in (-1.0, 1.0):
@@ -948,32 +951,31 @@ def build_zakspeed_roll_cage(pb_cage, pb_cab, pb_metal):
     c_z_main = z_bp + 0.025  # -0.550
 
     for sg in (-1.0, 1.0):
-        # Main hoop leg -> roof cant rail -> A-pillar leg hugged tightly against inner A-pillar!
+        # Main hoop leg -> roof cant rail -> A-pillar leg tucked FLUSH inside pillar cladding (ZERO sightline clutter!)
         p_m_fl = (sg * c_w_bot, yf + 0.032, c_z_main)
         p_m_mid = (sg * (c_w_bot - 0.015), y_dt - 0.02, c_z_main + 0.005)
         p_m_top = (sg * c_w_top, c_y_top, c_z_main + 0.015)
-        p_r_mid = (sg * 0.562, 1.028, -0.050)
-        p_f_top = (sg * 0.556, 0.946, 0.222)   # hugged snugly inside A-pillar top (0.608, 0.922, 0.236)
-        p_f_mid = (sg * 0.616, 0.798, 0.352)   # hugged snugly inside A-pillar mid (0.652, 0.798, 0.375)
-        p_f_dash = (sg * c_w_bot, 0.610, 0.448)
-        p_f_fl = (sg * c_w_bot, yf + 0.032, 0.448)
+        p_r_mid = (sg * 0.585, 1.015, -0.050)
+        p_f_top = (sg * 0.592, 0.928, 0.232)   # tucked flush inside A-pillar top cladding (0.608, 0.922, 0.236)
+        p_f_mid = (sg * 0.642, 0.798, 0.370)   # tucked flush inside A-pillar mid cladding (0.652, 0.798, 0.375)
+        p_f_dash = (sg * 0.668, 0.618, 0.460)
+        p_f_fl = (sg * 0.662, yf + 0.032, 0.455)
 
         pb_cage.add_curved_tube([p_m_fl, p_m_mid, p_m_top, p_r_mid, p_f_top, p_f_mid, p_f_dash, p_f_fl], rc_r, T_CAGE, segs=24)
 
-        # FIA black safety foam padding sleeve along upper cant rail & upper A-pillar!
-        pb_cab.add_curved_tube([p_m_top, p_r_mid, p_f_top, p_f_mid], rc_r + 0.0052, T_TRIM, segs=24, cap_ends=True)
+        # FIA black safety foam padding sleeve along upper cant rail (ends before A-pillar so front pillar stays slim!)
+        pb_cab.add_curved_tube([p_m_top, p_r_mid, p_f_top], rc_r + 0.0045, T_TRIM, segs=24, cap_ends=True)
 
         # Bolted steel floor mounting footplates (front & rear)
-        for z_fp in (c_z_main, 0.448):
-            pb_metal.add_box((sg * c_w_bot, yf + 0.020, z_fp), (0.088, 0.012, 0.092), T_CAGE, bevel=0.003, segs=1)
+        for z_fp, x_fp in ((c_z_main, c_w_bot), (0.455, 0.662)):
+            pb_metal.add_box((sg * x_fp, yf + 0.020, z_fp), (0.088, 0.012, 0.092), T_CAGE, bevel=0.003, segs=1)
 
         # Twin angled Group 5 side-impact X door intrusion bars strictly below window sill!
         pb_cage.add_tube((sg * c_w_bot, yf + 0.095, c_z_main + 0.01), (sg * c_w_bot, y_dt - 0.140, 0.442), 0.0160, T_CAGE, segs=24)
         pb_cage.add_tube((sg * c_w_bot, y_dt - 0.185, c_z_main + 0.01), (sg * c_w_bot, yf + 0.105, 0.442), 0.0150, T_CAGE, segs=24)
         pb_cage.add_sphere((sg * c_w_bot, 0.5 * (yf + 0.10 + y_dt - 0.16), 0.5 * (c_z_main + 0.442)), 0.021, T_CAGE, segs=24, rings=10)
 
-        # Welded triangulated dimple-die corner gusset plates at A-pillar / roof header & main hoop!
-        pb_cage.add_box((sg * 0.548, 0.918, 0.244), (0.007, 0.040, 0.062), T_CAGE, rot_euler=(0.48, 0.0, 0.0), bevel=0.002, segs=1)
+        # Main hoop rear corner gusset ONLY (protruding front A-pillar gusset at (0.548, 0.918, 0.244) removed!)
         pb_cage.add_box((sg * 0.535, c_y_top - 0.030, c_z_main + 0.020), (0.048, 0.048, 0.008), T_CAGE, bevel=0.002, segs=1)
 
         # Rearward diagonal shock-tower support stays into rear bulkhead
@@ -988,14 +990,14 @@ def build_zakspeed_roll_cage(pb_cage, pb_cab, pb_metal):
         (c_w_top, c_y_top, c_z_main + 0.015),
     ], rc_r, T_CAGE, segs=24)
 
-    # Curved padded front windshield header tie-bar tucked HIGH behind sunstrip (Y=0.985 center, 0.946 edges -> ZERO sightline/mirror block!)
+    # Curved padded front windshield header tie-bar tucked HIGH behind Alcantara sunstrip (ZERO sightline/mirror block!)
     pb_cab.add_curved_tube([
-        (-0.556, 0.946, 0.222),
-        (-0.280, 0.974, 0.252),
-        (0.0, 0.984, 0.264),
-        (0.280, 0.974, 0.252),
-        (0.556, 0.946, 0.222),
-    ], 0.0175, T_TRIM, segs=24)
+        (-0.592, 0.928, 0.232),
+        (-0.295, 0.962, 0.258),
+        (0.0, 0.974, 0.270),
+        (0.295, 0.962, 0.258),
+        (0.592, 0.928, 0.232),
+    ], 0.0160, T_TRIM, segs=24)
 
     # Harness crossbar + rear main-hoop diagonal X-braces
     hb_y = yf + 0.48
@@ -1557,6 +1559,9 @@ def build_capri_cockpit():
         "atlas": CK_ATLAS,
         "atlas_n": CK_ATLAS_N,
         "vr_eye": [round(float(x), 4) for x in SPEC["vr_eye"]],
+        "cockpitFov": int(SPEC["cockpit_fov"]),
+        "cockpitNeig": round(float(SPEC["cockpit_neig"]), 2),
+        "cockpitAusblenden": list(SPEC["hide_auto_parts"]),
         "hide_old_interior": False,
         "ecken": int(len(E_final)),
         "indizes": int(len(I_final)),
@@ -1576,23 +1581,6 @@ def build_capri_cockpit():
         f.write(b_out)
     with io.open(cp, "w", encoding="utf-8", newline="\n") as f:
         json.dump(meta_out, f, ensure_ascii=False, indent=1)
-
-    # 4. Update auto.json AND auto_perf.json cleanly
-    for jpath, indent in ((ap, 2), (app, 1)):
-        if not os.path.isfile(jpath):
-            continue
-        aj = json.load(open(jpath, encoding="utf-8"))
-        avail = {t["name"] for t in aj.get("teile", [])}
-        aj["vr_eye"] = [round(float(x), 4) for x in SPEC["vr_eye"]]
-        aj["cockpitFov"] = int(SPEC["cockpit_fov"])
-        aj["cockpitNeig"] = round(float(SPEC["cockpit_neig"]), 2)
-        aj["lenkrad"] = dict(lr_meta)
-        aj["spiegel3d"] = sp_meta
-        ca = [nm for nm in SPEC["hide_auto_parts"] if nm in avail]
-        if ca:
-            aj["cockpitAusblenden"] = ca
-        with io.open(jpath, "w", encoding="utf-8", newline="\n") as f:
-            json.dump(aj, f, ensure_ascii=False, indent=indent)
 
     print(f"Blender {bpy.app.version_string}: Wave D-Capri 1981 Zakspeed Gr.5 6-DOF VR Cockpit Built!")
     for nm, vc, tc in part_stats:

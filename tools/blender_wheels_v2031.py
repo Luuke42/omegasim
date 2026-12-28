@@ -348,9 +348,9 @@ SPECS = {
         eye_dz=-0.12,
     ),
     "morley900": dict(
-        arch="HISTORIC_DRILLED", pivot=[0.286, 0.615, 0.690], tilt=16.0, fak=2.6,
-        d=0.322, dish=0.036, rim_tile="LEATHER_TAN", spoke_tile="ALU",
-        band_tile=None, emblem="MOTORSPORT", shaft_len=0.11,
+        arch="GT_FLAT_BOTTOM", pivot=[0.286, 0.618, 0.690], tilt=16.0, fak=2.6,
+        w=0.304, h=0.284, dish=0.022, rim_tile="ALCANTARA", spoke_tile="CARBON",
+        band_tile="BAND_YELLOW", emblem="MOTORSPORT", paddles=True, buttons=6, shaft_len=0.11,
     ),
     "rally_stratos": dict(
         arch="HISTORIC_DRILLED", pivot=None, tilt=20.0, fak=2.6,
@@ -372,11 +372,11 @@ SPECS = {
         d=0.328, dish=0.044, rim_tile="ALCANTARA", spoke_tile="ALU_DARK",
         band_tile="BAND_BLUE", emblem="FORD_OVAL", shaft_len=0.10,
     ),
-    # --- Vintage Wood Rim with Brass/Silver Rivets ---
+    # --- Modern Barchetta / LMP Flat-Bottom Motorsport Wheel ---
     "spider": dict(
-        arch="VINTAGE_WOOD", pivot=[0.340, 0.675, 0.295], tilt=20.0, fak=2.6,
-        d=0.328, dish=0.030, rim_tile="WOOD", spoke_tile="CHROME",
-        emblem="ALFA_SPIDER", rivet_tile="BRASS", shaft_len=0.10,
+        arch="GT_FLAT_BOTTOM", pivot=[0.310, 0.678, 0.505], tilt=18.0, fak=2.6,
+        w=0.300, h=0.280, dish=0.022, rim_tile="ALCANTARA", spoke_tile="CARBON",
+        band_tile="BAND_YELLOW", emblem="MOTORSPORT", paddles=True, buttons=4, shaft_len=0.09,
     ),
     "rally_mini": dict(
         arch="VINTAGE_WOOD", pivot=None, tilt=20.0, fak=2.6,
@@ -556,7 +556,7 @@ class WheelBuilder:
             return tile_uv(tile_key, 0.5 + (x * uv_scale) % 0.4 - 0.2, 0.5 + (y * uv_scale) % 0.4 - 0.2)
 
         def uv_plan(v):
-            return tile_uv(tile_key, max(0.0, min(1.0, 0.5 + v.x * uv_scale)), max(0.0, min(1.0, 0.5 - v.y * uv_scale)))
+            return tile_uv(tile_key, max(0.0, min(1.0, 0.5 + (v.x - ctr.x) * uv_scale)), max(0.0, min(1.0, 0.5 - (v.y - ctr.y) * uv_scale)))
 
         n = len(pts)
         # Front cap (normal -Z toward driver)
@@ -1027,7 +1027,7 @@ def build_gt_flat_bottom(spec):
     wb = WheelBuilder()
     hw, hh = spec["w"] * 0.5, spec["h"] * 0.5
     dish = spec.get("dish", 0.024)
-    n_ring = 60
+    n_ring = 64
     pts, rads = [], []
     for i in range(n_ring):
         a = 2.0 * math.pi * i / n_ring
@@ -1043,7 +1043,7 @@ def build_gt_flat_bottom(spec):
         rz = 0.0190 + 0.0040 * sw
         pts.append((px, py, 0.0))
         rads.append((rx, rz))
-    wb.add_loop_tube(pts, rads, spec["rim_tile"], segs_tube=18, gloss=False, closed=True,
+    wb.add_loop_tube(pts, rads, spec["rim_tile"], segs_tube=24, gloss=False, closed=True,
                      band_arc=(78.0, 102.0), band_tile=spec.get("band_tile"), v_repeat=4.0)
 
     # 3 beveled spokes tapering gracefully from hub to rim
@@ -1080,7 +1080,7 @@ def build_round_3spoke(spec, dish=0.068, tube_r=0.0165, spoke_holes=None, spoke_
                        rivets=False, rivet_tile="BRASS", paddles=False):
     wb = WheelBuilder()
     rad = spec["d"] * 0.5
-    n_ring = 48
+    n_ring = 56
     pts, rads = [], []
     for i in range(n_ring):
         a = 2.0 * math.pi * i / n_ring
@@ -1089,7 +1089,7 @@ def build_round_3spoke(spec, dish=0.068, tube_r=0.0165, spoke_holes=None, spoke_
         sw = 0.0 if rivets else math.exp(-((abs(abs(math.degrees(a)) - 90) - 62) / 15.0) ** 2) * (1.0 if sa > 0 else 0.0)
         pts.append((ca * rad, sa * rad, 0.0))
         rads.append((tube_r + 0.0028 * sw, tube_r * 1.06 + 0.0028 * sw))
-    wb.add_loop_tube(pts, rads, spec["rim_tile"], segs_tube=16, gloss=rim_gloss, closed=True,
+    wb.add_loop_tube(pts, rads, spec["rim_tile"], segs_tube=24, gloss=rim_gloss, closed=True,
                      band_arc=(78.0, 102.0) if spec.get("band_tile") else None,
                      band_tile=spec.get("band_tile"), v_repeat=4.0)
 
@@ -1124,7 +1124,7 @@ def build_round_3spoke(spec, dish=0.068, tube_r=0.0165, spoke_holes=None, spoke_
         wb.add_beveled_plate([(-0.050, -0.008), (-0.112, -0.012), (-0.112, 0.012), (-0.050, 0.008)],
                              dish + 0.014, dish + 0.022, "ALU_DARK", gloss=True, bevel=0.001)
         wb.add_beveled_plate([(-0.098, -0.042), (-0.132, -0.032), (-0.138, 0.022), (-0.126, 0.068), (-0.098, 0.052)],
-                             dish + 0.018, dish + 0.024, "PADDLE", gloss=True, bevel=0.0015, uv_scale=8.0)
+                             dish + 0.018, dish + 0.024, "CARBON", gloss=True, bevel=0.0015, uv_scale=8.0)
     if paddles:
         wb.add_paddles(rad * 0.72, 0.004, dish + 0.012, h=0.104, w=0.032, tile="ALU")
     wb.add_column_and_hub(dish + 0.008, dish + 0.048, r_hub=0.042, shaft_len=spec["shaft_len"], boss_tile="ALU_DARK", gaiter=True)
@@ -1473,18 +1473,7 @@ def rebuild_car(cid, spec):
     with open(cp, "w", encoding="utf-8") as f:
         json.dump(meta_out, f, ensure_ascii=False, indent=1)
 
-    # Hide replaced native wheel in auto.json cockpitAusblenden so ZERO double wheels exist!
-    hide_list = HIDE_REPLACED_AUTO_WHEELS.get(cid)
-    if hide_list:
-        ca = list(aj.get("cockpitAusblenden", []) or [])
-        changed = False
-        for nm in hide_list:
-            if nm not in ca:
-                ca.append(nm)
-                changed = True
-        if changed:
-            aj["cockpitAusblenden"] = ca
-            json.dump(aj, open(ap, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    # Note: Do NOT mutate auto.json (engine supports cockpitAusblenden natively in cockpit.json).
 
     tris = (len(mI) + len(gI)) // 3
     extra = (" | " + ", ".join(stripped_info)) if stripped_info else ""

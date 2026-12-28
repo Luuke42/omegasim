@@ -314,7 +314,7 @@
     if (a === b || t <= 0.001) return a;
     if (t >= 0.999) return b;
     return {
-      id: t < 0.5 ? a.id : b.id, name: t < 0.5 ? a.name : b.name,
+      id: t < 0.5 ? a.id : b.id, name: t < 0.5 ? a.name : b.name, von: a.id, nach: b.id, misch: t,   // von, nach: beide Böden klingen im Übergang (80k)
       mu: vfRallyeMixNum(a.mu, b.mu, t), wetMu: vfRallyeMixNum(a.wetMu, b.wetMu, t),
       drag: vfRallyeMixNum(a.drag, b.drag, t), B: vfRallyeMixNum(a.B, b.B, t), C: vfRallyeMixNum(a.C, b.C, t),
       E: vfRallyeMixNum(a.E !== undefined ? a.E : -0.20, b.E !== undefined ? b.E : -0.20, t),
@@ -1601,6 +1601,7 @@
       const now = audioCtx.currentTime;
       if (R.pollerTonAt && now - R.pollerTonAt < 0.065) return;
       R.pollerTonAt = now;
+      if (rallyTon(typ)) return;   // v2.1.9 (80k): Holz, Band und Blech aus Aufnahmen
       const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
       if (typ === 'band') {
         osc.type = 'sawtooth';
@@ -4344,6 +4345,7 @@
   function vfRallyeLandeTon(k, lose) {
     try {
       if ((typeof soundEnabled !== 'undefined' && !soundEnabled) || typeof audioCtx === 'undefined' || !audioCtx || audioCtx.state !== 'running') return false;
+      if (landeKlang(k, lose)) return true;   // v2.1.9 (80k)
       const C = audioCtx, t = C.currentTime + 0.005, ende = t + 0.20 + 0.12 * k;
       const huelle = (laut) => { const g = C.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(laut, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, ende); g.connect(tonZiel('chassis')); return g; };
       const o = C.createOscillator();

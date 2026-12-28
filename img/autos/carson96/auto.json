@@ -181,7 +181,7 @@
   },
   {
    "name": "WIO2EXHAUSTEND_s_11",
-   "rolle": "scheibe",
+   "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "sc-carson-96.webp",
    "ecke0": 2570,
@@ -261,7 +261,7 @@
   },
   {
    "name": "WI001_s_1",
-   "rolle": "scheibe",
+   "rolle": "scheinwerferglas",
    "gruppe": "auto",
    "tex": "sc-carson-96.webp",
    "ecke0": 3853,
@@ -271,7 +271,7 @@
   },
   {
    "name": "FLCASEP1_s_5",
-   "rolle": "karosserie",
+   "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "sc-carson-96.webp",
    "ecke0": 3917,
@@ -281,7 +281,7 @@
   },
   {
    "name": "FLCASEP2_s_7",
-   "rolle": "karosserie",
+   "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "sc-carson-96.webp",
    "ecke0": 4117,
@@ -391,7 +391,7 @@
   },
   {
    "name": "BRAKELIGHTS_s_3",
-   "rolle": "karosserie",
+   "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "sc-carson-96.webp",
    "ecke0": 5174,
@@ -693,25 +693,25 @@
     0.63,
     0.58,
     1.75,
-    0.25
+    0.13
    ],
    [
     -0.63,
     0.58,
     1.75,
-    0.25
+    0.13
    ],
    [
     0.48,
     0.5,
     1.9,
-    0.15
+    0.13
    ],
    [
     -0.48,
     0.5,
     1.9,
-    0.15
+    0.13
    ]
   ]
  },

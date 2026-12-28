@@ -580,10 +580,10 @@
     return { xrToWorld, worldToXr, scale, modus, ax, ay, az, yaw };
   }
 
-  // ---- Live-Onboard-Instrumente (2D-Canvas -> WebGL dynamische Textur, v2.0.30) -------------------
+  // ---- Live-Onboard-Instrumente (2D-Canvas -> WebGL dynamische Textur, v2.0.30 / v2.1.9 2048px 4x scharf) ----
   const vfVrInstrCache = new WeakMap();
-  const VF_INSTR_SIZE = 1024;
-  const VF_INSTR_TILE = 256;
+  const VF_INSTR_SIZE = 2048;
+  const VF_INSTR_TILE = 512;
 
   function vfCockpitInstrWeg(gl) {
     if (!gl) return;
@@ -736,10 +736,12 @@
   }
 
   function vfInstrDrawTile(E, col, row, aircraft, D) {
-    const g = E.tileCtx, S = VF_INSTR_TILE;
-    const bx = col * S, by = row * S;
-    g.clearRect(0, 0, S, S);
-    g.drawImage(E.baseCv, bx, by, S, S, 0, 0, S, S);
+    const g = E.tileCtx, T_PX = VF_INSTR_TILE, S = 256;
+    const bx = col * T_PX, by = row * T_PX;
+    g.clearRect(0, 0, T_PX, T_PX);
+    g.drawImage(E.baseCv, bx, by, T_PX, T_PX, 0, 0, T_PX, T_PX);
+    g.save();
+    g.scale(T_PX / S, T_PX / S);
     if (!aircraft) {
       if (col === 1 && row === 2) {
         // GT3 Bosch DDU10 — v2.0.32: aspect pre-compensated (2.15:1 widescreen) so every digit & LED renders 1.00:1 unstretched
@@ -975,6 +977,7 @@
         vfInstrDialNeedle(g, 192, 192, 52, (altCm % 1000) / 1000, -90, 270, '#d02218', 2.0);
       }
     }
+    g.restore();
   }
 
   function vfCockpitInstrTex(gl, C) {
@@ -1064,6 +1067,7 @@
         gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indizes, gl.STATIC_DRAW);
         const atlasUrl = meta.atlas || 'img/autos/vr_cockpit_atlas.webp';
         const tex = vfVrAtlasTextur(gl, atlasUrl);
+        const texN = meta.atlas_n ? vfVrAtlasTextur(gl, meta.atlas_n) : null;
         // v2.0.53: Instrumenten-Basisbild gleich vorab laden, damit der erste Cockpit-Frame ohne Nachlade-Ruckler erscheint.
         if (typeof vfInstrEntry === 'function') vfInstrEntry(gl, atlasUrl);
         const texMap = Object.create(null);
@@ -1075,7 +1079,7 @@
             texMap[tn] = vfVrAtlasTextur(gl, url);
           }
         }
-        M.vrCockpit = { meta, vbo, ibo, tex, texMap, teile };
+        M.vrCockpit = { meta, vbo, ibo, tex, texN, texMap, teile };
       });
     }).catch(() => { M.vrCockpit = false; });
   }
@@ -1086,6 +1090,9 @@
     if (!M || (M.glasTeile && M.glasTeile.length > 0)) return null;
     const hb = M.meta && M.meta.haube;
     const eyeY = (ck && ck.vr_eye && ck.vr_eye[1]) || ((hb && hb.hoch) || 0.96);
+    if (ck && ck.cutout_win && Array.isArray(ck.cutout_win.min) && Array.isArray(ck.cutout_win.max)) {
+      return [Math.min(-1.6, ck.cutout_win.min[2]), Math.min(ck.cutout_win.min[1], eyeY - 0.14), ck.cutout_win.max[2], 1];
+    }
     const zMax = ((hb && hb.vor) || 0.85) + 0.14;
     const yMin = Math.max(0.55, eyeY - 0.30);
     return [-1.6, yMin, zMax, 1];
@@ -1145,6 +1152,15 @@
     const cs = (typeof VF !== 'undefined' && VF.ckSpiegel && VF.ckSpiegel.slots) || null;
     const u3 = typeof VF !== 'undefined' && !!VF.u3;
     const dynTex = vfCockpitInstrTex(gl, C);
+    const uLoc = T && T.u;
+    if (uLoc && uLoc.ckPass) gl.uniform1f(uLoc.ckPass, 1);
+    const hasCkNm = !!(uLoc && uLoc.ckNm && uLoc.ckNmAn && C.texN);
+    if (hasCkNm) {
+      gl.activeTexture(gl.TEXTURE5);
+      gl.bindTexture(gl.TEXTURE_2D, C.texN);
+      gl.uniform1i(uLoc.ckNm, 5);
+    }
+    let lastNmAn = -1;
     gl.activeTexture(gl.TEXTURE0);
     const gl2 = vfGlIst2(gl);
     const attrKey = gl2 ? (((T.ap & 63) << 12) | ((T.an & 63) << 6) | (T.auv & 63)) : 0;
@@ -1182,6 +1198,10 @@
         am = 1; hell = 0; klar = 0.0; tint = u3 ? VF_CK_TINT_HUD_U3 : VF_WEISS;
       }
       if (lastTex !== tx) { gl.bindTexture(gl.TEXTURE_2D, tx); lastTex = tx; }
+      if (hasCkNm) {
+        const nmOn = (!t.tex && t.rolle === 'cockpit') ? 1 : 0;
+        if (nmOn !== lastNmAn) { gl.uniform1f(uLoc.ckNmAn, nmOn); lastNmAn = nmOn; }
+      }
       if (gl2) {
         const vKey = e0 * 262144 + attrKey;
         let vao = C.__vaos && C.__vaosGl === gl ? C.__vaos.get(vKey) : null;
@@ -1220,6 +1240,11 @@
         gl.drawElements(gl.TRIANGLES, t.indizes, gl.UNSIGNED_SHORT, t.index0 * 2);
       }
     }
+    if (hasCkNm) {
+      gl.uniform1f(uLoc.ckNmAn, 0);
+      gl.uniform1i(uLoc.ckNm, 4);
+    }
+    if (uLoc && uLoc.ckPass) gl.uniform1f(uLoc.ckPass, 0);
     if (cVao) vfGl2VaoEnde(gl);
     if (cull) gl.enable(gl.CULL_FACE);
     if (resetCache) resetCache();

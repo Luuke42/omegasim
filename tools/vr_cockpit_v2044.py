@@ -42,28 +42,52 @@ CK_ATLAS_N = waveA.CK_ATLAS_N
 def parse_args():
     argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
     ap = argparse.ArgumentParser()
-    ap.add_argument("--wheel-cache", required=True)
+    ap.add_argument("--wheel-cache", default=None)
     ap.add_argument("--only", default="ferrari499p,amggt3evo,corvettec8r")
     return ap.parse_args(argv)
 
 
-def _load_native_wheel(cid, cache_dir, delta_pivot=(0.0, 0.0, 0.0), skip_srcs=()):
-    """Loads high-detail native steering wheel meshes cached by import_downloads_v2044.py,
-    merging sub-meshes that share the same texture to keep WebGL draw calls crisp and lean."""
-    jp = os.path.join(cache_dir, f"wheel_{cid}.json")
-    zp = os.path.join(cache_dir, f"wheel_{cid}.npz")
-    if not (os.path.isfile(jp) and os.path.isfile(zp)):
-        raise FileNotFoundError(f"Missing native wheel cache for {cid}: {jp}")
+def _extract_native_wheel_from_cockpit(cid, cp, cb, skip_tex_suffixes=()):
+    """Fallback when --wheel-cache is absent: preserves existing INT_Wheel_<cid>_* meshes
+    directly from the car's current cockpit.{json,bin} (excluding rebuilt *_Detail)."""
+    old_cj, old_E, old_I = bin_kompakt.lesen(cp, cb)
+    pivot = (old_cj.get("lenkrad") or {}).get("pivot")
+    skip_suf = tuple(skip_tex_suffixes or ())
+    out = []
+    prefix = f"INT_Wheel_{cid}_"
+    for t in old_cj.get("teile", []):
+        nm = t.get("name", "")
+        if not nm.startswith(prefix) or nm.endswith("_Detail"):
+            continue
+        tx = t.get("tex") or ""
+        if skip_suf and any(tx.endswith(s) for s in skip_suf):
+            continue
+        sub_E, sub_I = waveA._extract_part(old_E, old_I, t)
+        out.append((nm, t.get("rolle", "cockpit"), "lenkrad", sub_E, sub_I, float(t.get("rough", 0.42)), tx or None))
+    if not out or not pivot:
+        raise RuntimeError(f"Could not extract preserved native wheel from {cp}")
+    return [float(x) for x in pivot], out
+
+
+def _load_native_wheel(cid, cache_dir, cp, cb, delta_pivot=(0.0, 0.0, 0.0), skip_srcs=(), skip_tex_suffixes=()):
+    """Loads high-detail native steering wheel meshes from --wheel-cache if present,
+    otherwise preserves the exact existing native wheel meshes from current cockpit.{json,bin}."""
+    jp = os.path.join(cache_dir, f"wheel_{cid}.json") if cache_dir else ""
+    zp = os.path.join(cache_dir, f"wheel_{cid}.npz") if cache_dir else ""
+    if not (cache_dir and os.path.isfile(jp) and os.path.isfile(zp)):
+        return _extract_native_wheel_from_cockpit(cid, cp, cb, skip_tex_suffixes=skip_tex_suffixes)
     meta = json.load(open(jp, encoding="utf-8"))
     npz = np.load(zp)
     skip_set = set(skip_srcs or ())
+    skip_suf = tuple(skip_tex_suffixes or ())
 
-    # Group by texture so 35 tiny LEDs merge into clean per-texture draw calls
     by_tex = {}
     for p in meta["parts"]:
         if p.get("src") in skip_set:
             continue
         tx = p["tex"]
+        if skip_suf and any(tx.endswith(s) for s in skip_suf):
+            continue
         E = npz[p["e"]].astype(np.float32)
         I = npz[p["i"]].astype(np.uint16)
         if len(I) == 0:
@@ -76,7 +100,6 @@ def _load_native_wheel(cid, cache_dir, delta_pivot=(0.0, 0.0, 0.0), skip_srcs=()
         e_list, i_list = [], []
         v_off = 0
         for E, I in chunks:
-            # Stay well within uint16 per chunk
             if v_off + len(E) > 60000 and e_list:
                 E_m = np.vstack(e_list).astype(np.float32)
                 I_m = np.concatenate(i_list).astype(np.uint16)
@@ -112,58 +135,75 @@ def _add_lmh_monocoque_shell_and_cage(pb_cab, pb_cage, pb_har, pb_trim, cfg):
     z_rear = cfg["z_rear"]
     z_fw = z_ws_c + 0.08
 
-    # 1. Sealed carbon floor pan, forward firewall bulkhead & rear monocoque bulkhead
+    # 1. Sealed carbon floor pan, forward firewall bulkhead (cleanly below windshield base!) & rear bulkhead
     z_mid = 0.5 * (z_rear + z_fw)
     len_cab = z_fw - z_rear
-    pb_cab.add_box((0.0, y_floor - 0.015, z_mid), (cw * 2.18, 0.036, len_cab + 0.14), waveA.T_CARBON, bevel=0.008, segs=1, u_scale=4.2, v_scale=4.2)
-    pb_cab.add_box((0.0, 0.5 * (y_floor + y_ws), z_fw + 0.015), (cw * 2.18, (y_ws - y_floor) + 0.14, 0.044), waveA.T_CARBON, bevel=0.008, segs=1, u_scale=4.2, v_scale=4.2)
-    pb_cab.add_box((0.0, 0.5 * (y_floor + y_hdr), z_rear - 0.020), (cw * 2.16, (y_hdr - y_floor) + 0.08, 0.048), waveA.T_CARBON, bevel=0.010, segs=1, u_scale=4.2, v_scale=4.2)
+    fw_h = max(0.35, (y_ws - 0.020) - y_floor)
+    pb_cab.add_box((0.0, y_floor - 0.015, z_mid), (cw * 2.18, 0.036, len_cab + 0.14), waveA.T_CARBON, bevel=0.008, segs=1, u_scale=7.0, v_scale=7.0)
+    pb_cab.add_box((0.0, y_floor + fw_h * 0.5, z_fw + 0.015), (cw * 2.18, fw_h, 0.044), waveA.T_CARBON, bevel=0.008, segs=1, u_scale=7.0, v_scale=7.0)
+    pb_cab.add_box((0.0, 0.5 * (y_floor + y_hdr), z_rear - 0.020), (cw * 2.16, (y_hdr - y_floor) + 0.08, 0.048), waveA.T_CARBON, bevel=0.010, segs=1, u_scale=7.0, v_scale=7.0)
     # Recessed Lexan/carbon rear bulkhead window surround
     pb_trim.add_box((0.0, y_floor + (y_hdr - y_floor) * 0.64, z_rear + 0.006), (roof_hw * 1.45, (y_hdr - y_floor) * 0.30, 0.014), waveA.T_TRIM, bevel=0.004, segs=1)
 
-    # 2. Clean contoured carbon monocoque side tubs & low slim door sill caps (NO tall vertical corner blocks!)
+    # 2. Clean contoured carbon monocoque side tubs & low slim door sill caps (fine 7.0 twill weave!)
     door_h = y_door_top - y_floor
     for sg in (-1.0, 1.0):
-        pb_cab.add_box((sg * (cw + 0.020), y_floor + door_h * 0.50, z_mid), (0.044, door_h + 0.02, len_cab + 0.08), waveA.T_CARBON, bevel=0.012, segs=2, u_scale=4.2, v_scale=4.2)
-        pb_cab.add_box((sg * (cw - 0.006), y_door_top - 0.016, z_mid), (0.046, 0.034, len_cab + 0.04), waveA.T_ALCANTARA, bevel=0.012, segs=2)
+        pb_cab.add_box((sg * (cw + 0.020), y_floor + door_h * 0.50, z_mid), (0.044, door_h + 0.02, len_cab + 0.08), waveA.T_CARBON, bevel=0.012, segs=2, u_scale=7.0, v_scale=7.0)
+        pb_cab.add_box((sg * (cw - 0.006), y_door_top - 0.016, z_mid), (0.046, 0.034, len_cab + 0.04), waveA.T_ALCANTARA, bevel=0.012, segs=2, u_scale=4.0, v_scale=4.0)
         # Sleek aluminum door pull strap & recessed grab rail flush on door card
         pb_trim.add_box((sg * (cw - 0.014), y_floor + door_h * 0.62, cfg["z_seat"] + 0.36), (0.014, 0.034, 0.085), waveA.T_ALU, bevel=0.003, segs=1)
         pb_har.add_box((sg * (cw - 0.018), y_floor + door_h * 0.42, cfg["z_seat"] + 0.36), (0.010, 0.110, 0.028), waveA.T_HARNESS, bevel=0.002, segs=1)
 
-    # 3. Sleek LMH Alcantara roof headliner, swept A-pillars & integrated safety structure
+    # 3. Sleek LMH Arched Alcantara roof headliner, swept A-pillars & sealed upper canopy corners
     w_top = roof_hw
-    z_roof_mid = 0.5 * (z_rear + z_hdr)
-    roof_len = max(0.38, z_hdr - z_rear + 0.08)
-    pb_cab.add_box((0.0, y_hdr + 0.018, z_roof_mid), (w_top * 2.16, 0.032, roof_len), waveA.T_ALCANTARA, bevel=0.008, segs=1, u_scale=2.6, v_scale=2.6)
-    pb_cab.add_box((0.0, y_hdr + 0.006, z_hdr + 0.008), (w_top * 2.00, 0.028, 0.056), waveA.T_TRIM, bevel=0.008, segs=1)
+    roof_arch = float(cfg.get("roof_arch_y", 0.042))
+    y_cant = y_hdr - roof_arch
+    hl_rings = []
+    for i in range(16 + 1):
+        u = -1.0 + 2.0 * (i / 16.0)
+        x = u * (w_top + 0.045)
+        drop = roof_arch * (abs(u) ** 2.0)
+        y_f = y_hdr - drop
+        y_b = y_hdr + 0.025 - drop
+        z_m = 0.5 * (z_hdr + z_rear)
+        ring = [
+            (x, y_f, z_hdr + 0.025),
+            (x, 0.5 * (y_f + y_b), z_m),
+            (x, y_b, z_rear - 0.04),
+            (x, y_b + 0.032, z_rear - 0.04),
+            (x, 0.5 * (y_f + y_b) + 0.032, z_m),
+            (x, y_f + 0.032, z_hdr + 0.025),
+        ]
+        hl_rings.append(ring)
+    pb_cab.add_loft(hl_rings, waveA.T_ALCANTARA, closed_ring=True, cap_ends=True, u_scale=4.0, v_scale=4.0)
+    hdr_pts = [(-w_top - 0.02 + 2.0 * (w_top + 0.02) * (k / 12.0), y_hdr - roof_arch * (abs(-1.0 + 2.0 * k / 12.0) ** 2.0), z_hdr + 0.012) for k in range(13)]
+    pb_cab.add_curved_tube(hdr_pts, 0.020, waveA.T_TRIM, segs=24, cap_ends=True)
 
     rc_r = 0.0155
-    cage_top_y = y_hdr - 0.006
+    cage_top_y = y_cant - 0.004
     cage_top_z = z_hdr - 0.012
-    cage_w_top = w_top - 0.014
-    cage_w_bot = cw - 0.018
+    cage_w_top = w_top - 0.010
+    cage_w_bot = cw - 0.016
     for sg in (-1.0, 1.0):
-        # Forward-swept LMH A-pillar following teardrop windshield edge (z_ws_o -> z_hdr)
+        # Forward-swept LMH A-pillar & sealed upper canopy corner collar
         p_a0 = (sg * (cw - 0.004), y_door_top - 0.008, z_ws_o + 0.020)
-        p_a1 = (sg * (cw + (w_top - cw) * 0.52), y_door_top + (y_hdr - y_door_top) * 0.52, z_ws_o + (z_hdr - z_ws_o) * 0.52)
-        p_a2 = (sg * (w_top - 0.004), y_hdr - 0.004, z_hdr)
-        p_b2 = (sg * (w_top - 0.004), y_hdr - 0.004, z_rear + 0.06)
+        p_a1 = (sg * (cw + (w_top - cw) * 0.52), y_door_top + (y_cant - y_door_top) * 0.52, z_ws_o + (z_hdr - z_ws_o) * 0.52)
+        p_a2 = (sg * (w_top - 0.002), y_cant - 0.002, z_hdr + 0.008)
+        p_b2 = (sg * (w_top - 0.002), y_cant + 0.020, z_rear + 0.06)
         p_b0 = (sg * (cw - 0.006), y_door_top, z_rear + 0.04)
-        pb_cab.add_curved_tube([p_a0, p_a1, p_a2, p_b2], 0.022, waveA.T_TRIM, segs=24)
-        pb_cab.add_tube(p_b0, p_b2, 0.026, waveA.T_TRIM, segs=24)
+        pb_cab.add_curved_tube([p_a0, p_a1, p_a2, p_b2], 0.028, waveA.T_TRIM, segs=24)
+        pb_cab.add_tube(p_b0, p_b2, 0.028, waveA.T_TRIM, segs=24)
 
-        # Integrated carbon/steel LMH safety hoop & slim door sills (no view obstruction!)
         p_rb = (sg * cage_w_bot, y_floor + 0.032, z_rear + 0.08)
-        p_rt = (sg * cage_w_top, cage_top_y, z_rear + 0.10)
+        p_rt = (sg * cage_w_top, cage_top_y + 0.020, z_rear + 0.10)
         p_ft = (sg * cage_w_top, cage_top_y, cage_top_z)
         p_fm = (sg * (cage_w_top + (cage_w_bot - cage_w_top) * 0.52), y_door_top + (cage_top_y - y_door_top) * 0.48, z_ws_o + (cage_top_z - z_ws_o) * 0.48)
         p_fb = (sg * cage_w_bot, y_door_top - 0.030, z_ws_o)
         pb_cage.add_curved_tube([p_rb, p_rt, p_ft, p_fm, p_fb], rc_r, waveA.T_CAGE, segs=24)
-        # Side-impact monocoque rail strictly BELOW door sill
         pb_cage.add_tube((sg * cage_w_bot, y_floor + 0.11, z_rear + 0.10), (sg * cage_w_bot, y_door_top - 0.16, z_ws_o - 0.04), 0.0135, waveA.T_CAGE, segs=24)
 
-    pb_cage.add_tube((-cage_w_top, cage_top_y, z_rear + 0.10), (cage_w_top, cage_top_y, z_rear + 0.10), rc_r, waveA.T_CAGE, segs=24)
-    pb_cab.add_tube((-cage_w_top, cage_top_y + 0.004, cage_top_z), (cage_w_top, cage_top_y + 0.004, cage_top_z), 0.0165, waveA.T_TRIM, segs=24)
+    pb_cage.add_tube((-cage_w_top, cage_top_y + 0.020, z_rear + 0.10), (cage_w_top, cage_top_y + 0.020, z_rear + 0.10), rc_r, waveA.T_CAGE, segs=24)
+    pb_cab.add_curved_tube([(-cage_w_top + 2.0 * cage_w_top * (k / 8.0), y_hdr - roof_arch * (abs(-1.0 + 2.0 * k / 8.0) ** 2.0) - 0.004, cage_top_z) for k in range(9)], 0.0165, waveA.T_TRIM, segs=24, cap_ends=True)
     pb_cage.add_tube((-cage_w_bot, y_floor + 0.40, z_rear + 0.09), (cage_w_bot, y_floor + 0.40, z_rear + 0.09), 0.015, waveA.T_CAGE, segs=24)
 
 
@@ -299,24 +339,34 @@ def _add_corvette_wheel_switchgear(pb_whl, sw_pivot, tilt_deg=14.0):
 
 
 def _auto_part_names_matching(aj, pred):
-    return [t["name"] for t in aj.get("teile", []) if t.get("gruppe") == "auto" and pred(t)]
+    return [t["name"] for t in aj.get("teile", []) if t.get("gruppe") != "rad" and pred(t)]
 
 
 CONFIGS = {
     "ferrari499p": dict(
         lmh_narrow=True,
-        cw=0.452, roof_hw=0.365, dx=0.146,
+        skip_dash_ddu=True,
+        wheel_live_dash=dict(
+            # Mounted flush inside the native 499P steering wheel screen cavity
+            # (measured tx_display.webp: X[0.0952..0.1960], Y[0.6023..0.6680], Z=0.6742;
+            # keeps vertical KERS green/yellow/red LED bar X[0.0956..0.0998] cleanly visible on right!)
+            center=(0.1476, 0.6352, 0.6725),
+            size=(0.0942, 0.0630),
+            tilt_deg=0.6,
+            shift_center=(0.1456, 0.6805, 0.6695),
+            shift_size=(0.086, 0.0052),
+        ),
+        cw=0.452, roof_hw=0.382, roof_arch_y=0.044, dx=0.146,
         y_floor=0.125, y_door_top=0.635, y_ws_base=0.638,
         z_ws_base=1.245, z_ws_outer=0.845,
-        y_hdr=0.928, z_hdr=0.685, z_rear=-0.200,
+        y_hdr=0.924, z_hdr=0.685, z_rear=-0.200,
         vr_eye=[0.146, 0.784, 0.265], cockpit_fov=68, cockpit_neig=2.6,
         sw_pivot=[0.146, 0.610, 0.685], sw_tilt=12.0, sw_fak=2.2,
         y_dash_top=0.632, z_dash_front=0.835, z_seat=-0.025,
-        # DDU10 raised slightly above the flat-top LMH steering wheel for zero overlap
         ddu_center=(0.146, 0.678, 0.888), ddu_size=(0.156, 0.068), ddu_tilt=13.0,
         dash_tile=waveA.T_CARBON, top_tile=waveA.T_ALCANTARA, console_style="lmh", x_con=-0.185,
         add_sunstrip=False, sunstrip_t=0.0,
-        mir_m_center=(-0.015, 0.854, 0.710), mir_m_r=(0.082, 0.021), mir_m_yaw=-8.0,
+        mir_m_center=(-0.015, 0.848, 0.705), mir_m_r=(0.082, 0.021), mir_m_yaw=-8.0,
         mir_m_cam=[0.0, 0.96, -2.50],
         # Exterior fender-mounted wing mirror pods measured at X=±0.915, Y=0.760, Z=0.915
         side_mirrors={
@@ -324,6 +374,7 @@ CONFIGS = {
             "R": (-0.915, 0.760, 0.910, 0.056, 0.032, -16.0, 2.6, 0.0, [-0.975, 0.760, 0.880]),
         },
         skip_wheel_srcs=(),
+        skip_wheel_tex_suffixes=("tx_display.webp",),
         hide_pred=lambda t: (
             t["name"].startswith(("int_cag_", "STEER_HR_", "sw_metal", "display_", "DISPLAY2_",
                                   "LED_", "TAG_", "frontcos_", "uppercos_", "MIRROR_C_",
@@ -333,18 +384,19 @@ CONFIGS = {
     ),
     "amggt3evo": dict(
         lmh_narrow=False,
-        cw=0.775, roof_hw=0.560, dx=0.407,
+        cw=0.798, roof_hw=0.595, roof_arch_y=0.055, roof_rise_rear=0.045, dx=0.407,
         y_floor=0.145, y_door_top=0.835, y_ws_base=0.850,
-        z_ws_base=0.545, z_ws_outer=0.335,
-        y_hdr=1.182, z_hdr=-0.105, z_rear=-1.04,
-        vr_eye=[0.407, 0.974, -0.585], cockpit_fov=66, cockpit_neig=3.8,
+        z_ws_base=0.545, z_ws_outer=0.255,
+        y_hdr=1.178, z_hdr=-0.180, z_rear=-1.04,
+        a_pillar_mid=(0.748, 1.035, -0.058),
+        vr_eye=[0.407, 0.955, -0.618], cockpit_fov=68, cockpit_neig=5.4,
         sw_pivot=[0.407, 0.727, -0.146], sw_tilt=14.0, sw_fak=2.6,
-        y_dash_top=0.835, z_dash_front=0.075, z_seat=-0.68,
-        # Bosch DDU10 raised cleanly above steering column shroud for unobstructed view
-        ddu_center=(0.407, 0.806, 0.118), ddu_size=(0.168, 0.078), ddu_tilt=12.0,
+        y_dash_top=0.835, z_dash_front=0.075, z_seat=-0.70,
+        # Bosch DDU10 cleanly proud of z_dash_front for 100% unobstructed view
+        ddu_center=(0.407, 0.822, 0.068), ddu_size=(0.168, 0.078), ddu_tilt=12.0,
         dash_tile=waveA.T_CARBON, top_tile=waveA.T_ALCANTARA, console_style="amg", x_con=-0.030,
-        add_sunstrip=True, sunstrip_t=0.07,
-        mir_m_center=(0.0, 1.095, -0.040), mir_m_r=(0.088, 0.022), mir_m_yaw=-6.0,
+        add_sunstrip=True, sunstrip_t=0.10,
+        mir_m_center=(0.0, 1.088, -0.095), mir_m_r=(0.088, 0.022), mir_m_yaw=-6.0,
         mir_m_cam=[0.0, 1.18, -2.35],
         # Snapped dead-center onto measured exterior AMG mirror glass (Object_118: X=±0.956, Y=0.928, Z=-0.031, yaw=±25°)
         side_mirrors={
@@ -365,18 +417,19 @@ CONFIGS = {
     ),
     "corvettec8r": dict(
         lmh_narrow=False,
-        cw=0.735, roof_hw=0.535, dx=0.316,
+        cw=0.742, roof_hw=0.555, roof_arch_y=0.042, roof_rise_rear=0.025, dx=0.316,
         y_floor=0.130, y_door_top=0.745, y_ws_base=0.768,
-        z_ws_base=1.045, z_ws_outer=0.715,
-        y_hdr=1.032, z_hdr=0.085, z_rear=-0.78,
+        z_ws_base=1.045, z_ws_outer=0.680,
+        y_hdr=1.055, z_hdr=0.185, z_rear=-0.78,
+        a_pillar_mid=(0.684, 0.905, 0.436),
         vr_eye=[0.316, 0.878, -0.275], cockpit_fov=66, cockpit_neig=3.5,
         sw_pivot=[0.316, 0.655, 0.145], sw_tilt=14.0, sw_fak=2.6,
         y_dash_top=0.742, z_dash_front=0.325, z_seat=-0.39,
-        # Dead-on native Corvette C8.R dash display (Object_116/118/124: X=0.316, Y=0.715, Z=0.357)
-        ddu_center=(0.316, 0.722, 0.362), ddu_size=(0.166, 0.076), ddu_tilt=12.0,
+        # Dead-on Corvette C8.R dash display seated cleanly proud of z_dash_front
+        ddu_center=(0.316, 0.735, 0.318), ddu_size=(0.166, 0.076), ddu_tilt=12.0,
         dash_tile=waveA.T_CARBON, top_tile=waveA.T_ALCANTARA, console_style="gt3", x_con=-0.040,
-        add_sunstrip=True, sunstrip_t=0.055,
-        mir_m_center=(0.0, 0.966, 0.165), mir_m_r=(0.086, 0.021), mir_m_yaw=-6.0,
+        add_sunstrip=True, sunstrip_t=0.09,
+        mir_m_center=(0.0, 0.975, 0.215), mir_m_r=(0.086, 0.021), mir_m_yaw=-6.0,
         mir_m_cam=[0.0, 1.08, -2.30],
         # Tucked cleanly inside real exterior Corvette wing mirror pods (Object_188 measured at X=±0.975, Y=0.784, Z=0.378)
         side_mirrors={
@@ -387,7 +440,7 @@ CONFIGS = {
         hide_pred=lambda t: (
             t.get("tex", "") in ("tx_cockpit.webp", "tx_interior.webp")
             # Hide interior cockpit meshes, static mirror glass, reversed windshield banner (Object_174)
-            # and floating polycarbonate side slider pane (Object_176, Object_180, Object_194, Object_200) in cockpit view
+            # and horizontal windshield/polycarbonate glass slice (Object_176, Object_180, Object_194, Object_200)
             or t["name"] in {"Object_174", "Object_176", "Object_180", "Object_188", "Object_194", "Object_200"}
         ),
     ),
@@ -402,7 +455,10 @@ def build_car_cockpit(cid, cfg, wheel_cache_dir):
 
     aj = json.load(open(ap, encoding="utf-8"))
     native_piv, wheel_parts = _load_native_wheel(
-        cid, wheel_cache_dir, delta_pivot=(0.0, 0.0, 0.0), skip_srcs=cfg.get("skip_wheel_srcs", ())
+        cid, wheel_cache_dir, cp, cb,
+        delta_pivot=(0.0, 0.0, 0.0),
+        skip_srcs=cfg.get("skip_wheel_srcs", ()),
+        skip_tex_suffixes=cfg.get("skip_wheel_tex_suffixes", ()),
     )
     cfg = dict(cfg)
     cfg["sw_pivot"] = [round(float(x), 4) for x in native_piv]
@@ -410,8 +466,27 @@ def build_car_cockpit(cid, cfg, wheel_cache_dir):
     pb_dash = waveA.AAApart("INT_VR_Dash", rough=0.80, metal=0.08)
     pb_trim = waveA.AAApart("INT_VR_Trim", rough=0.34, metal=0.58)
     pb_con = waveA.AAApart("INT_VR_Console", rough=0.40, metal=0.22)
-    pb_gauge = waveA.AAApart("INT_LiveDash", rolle="cockpit_emissive", rough=0.06, metal=0.02, open_driver_facing=True)
-    pb_shift = waveA.AAApart("INT_VR_ShiftLED", rolle="cockpit_shift", rough=0.10, metal=0.0, open_driver_facing=True)
+    wld = cfg.get("wheel_live_dash")
+    if wld:
+        pb_gauge = waveA.AAApart("INT_LiveDash", gruppe="lenkrad", rolle="cockpit_emissive", rough=0.06, metal=0.02, open_driver_facing=True)
+        pb_con_face = waveA.AAApart("INT_VR_ConsoleFace", gruppe="cockpit", rolle="cockpit_emissive", rough=0.08, metal=0.02, open_driver_facing=True)
+        pb_shift = waveA.AAApart("INT_VR_ShiftLED", gruppe="lenkrad", rolle="cockpit_shift", rough=0.10, metal=0.0, open_driver_facing=True)
+        # Mount INT_LiveDash & INT_VR_ShiftLED directly inside the native 499P LMH steering wheel cavity!
+        pb_gauge.add_panel_quad(
+            wld["center"], wld["size"][0], wld["size"][1],
+            waveA.T_GT3_DASH, sub=waveA.UV_GT3_FULL,
+            rot_euler=(math.radians(wld["tilt_deg"]), 0.0, 0.0),
+        )
+        pb_shift.add_panel_quad(
+            wld["shift_center"], wld["shift_size"][0], wld["shift_size"][1],
+            waveA.T_GT3_DASH, sub=waveA.UV_SHIFT_ROW,
+            rot_euler=(math.radians(wld["tilt_deg"]), 0.0, 0.0),
+        )
+    else:
+        pb_gauge = waveA.AAApart("INT_LiveDash", rolle="cockpit_emissive", rough=0.06, metal=0.02, open_driver_facing=True)
+        pb_con_face = pb_gauge
+        pb_shift = waveA.AAApart("INT_VR_ShiftLED", rolle="cockpit_shift", rough=0.10, metal=0.0, open_driver_facing=True)
+
     pb_ctrl = waveA.AAApart("INT_VR_Controls", rough=0.30, metal=0.72)
     pb_seat = waveA.AAApart("INT_VR_Seats", rough=0.78, metal=0.05)
     pb_har = waveA.AAApart("INT_VR_Harness", rough=0.82, metal=0.10)
@@ -427,10 +502,10 @@ def build_car_cockpit(cid, cfg, wheel_cache_dir):
     waveA._add_curved_gt3_dashboard(pb_dash, pb_trim, pb_gauge, pb_shift, cfg)
     if cfg.get("lmh_narrow", False):
         _add_lmh_monocoque_shell_and_cage(pb_cab, pb_cage, pb_har, pb_trim, cfg)
-        _add_lmh_narrow_console_and_footwell(pb_con, pb_ctrl, pb_gauge, pb_har, cfg)
+        _add_lmh_narrow_console_and_footwell(pb_con, pb_ctrl, pb_con_face, pb_har, cfg)
     else:
         waveA._add_gt3_cabin_shell_doors_and_cage(pb_cab, pb_cage, pb_har, pb_trim, cfg)
-        waveA._add_gt3_center_console(pb_con, pb_ctrl, pb_gauge, cfg)
+        waveA._add_gt3_center_console(pb_con, pb_ctrl, pb_con_face, cfg)
         waveA._add_gt3_footwell_pedals_and_equipment(pb_ctrl, pb_har, pb_con, cfg)
     waveA._add_gt3_bucket_seat_and_harness(pb_seat, pb_har, pb_trim, cfg)
 
@@ -471,7 +546,10 @@ def build_car_cockpit(cid, cfg, wheel_cache_dir):
         else:
             cabin_tris += len(I_p) // 3
 
-    for pb in (pb_cab, pb_dash, pb_trim, pb_con, pb_ctrl, pb_seat, pb_har, pb_cage, pb_gauge, pb_shift):
+    pb_list = [pb_cab, pb_dash, pb_trim, pb_con, pb_ctrl, pb_seat, pb_har, pb_cage, pb_gauge, pb_shift]
+    if pb_con_face is not pb_gauge:
+        pb_list.append(pb_con_face)
+    for pb in pb_list:
         E_p, I_p = pb.finalize_to_arrays()
         push(pb.name, pb.rolle, pb.gruppe, E_p, I_p, pb.rough)
 
@@ -492,12 +570,17 @@ def build_car_cockpit(cid, cfg, wheel_cache_dir):
     I_final = np.concatenate(all_I).astype(np.uint16)
     assert np.all(np.isfinite(E_final)), f"{cid}: non-finite vertices"
 
+    hide_names = sorted(set(_auto_part_names_matching(aj, cfg["hide_pred"])))
+
     cj_out = {
         "version": 3,
         "style": "vr_v2044_lmh" if cfg.get("lmh_narrow") else "vr_v2044_gt3",
         "atlas": CK_ATLAS,
         "atlas_n": CK_ATLAS_N,
         "vr_eye": [round(float(x), 4) for x in cfg["vr_eye"]],
+        "cockpitFov": int(cfg["cockpit_fov"]),
+        "cockpitNeig": round(float(cfg["cockpit_neig"]), 2),
+        "cockpitAusblenden": hide_names,
         "vr_cut": [0, 0, 0, 0],
         "hide_old_interior": True,
         "ecken": int(len(E_final)),
@@ -522,14 +605,6 @@ def build_car_cockpit(cid, cfg, wheel_cache_dir):
         f.write(b_out)
     with open(cp, "w", encoding="utf-8", newline="\n") as f:
         json.dump(meta_out, f, ensure_ascii=False, indent=1)
-
-    hide_names = _auto_part_names_matching(aj, cfg["hide_pred"])
-    aj["vr_eye"] = [round(float(x), 4) for x in cfg["vr_eye"]]
-    aj["cockpitFov"] = int(cfg["cockpit_fov"])
-    aj["cockpitNeig"] = float(cfg["cockpit_neig"])
-    aj["cockpitAusblenden"] = hide_names
-    with open(ap, "w", encoding="utf-8", newline="\n") as f:
-        json.dump(aj, f, ensure_ascii=False, indent=1)
 
     return cabin_tris, wheel_tris, len(b_out) / 1024.0, len(hide_names)
 

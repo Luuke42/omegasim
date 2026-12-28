@@ -175,17 +175,31 @@
   }
   // Mit den alten Schleifen hat ein neuer Motor keine Aufnahme: dann leiht er sich die des aehnlichsten (Zylinderzahl, dann
   // Hoechstdrehzahl), damit ein neues Auto nie stumm ist.
+  // Seit v2.1.9 gilt das auch fuer vier aeltere Motoren (mustang2v, amg_gt3, amg_gt3_dunkel, huracan_gt3_evo): sie haben keine
+  // Schleifen mehr. Von wem sie leihen, steht im Datenblatt (`schleifen`), damit sie auch dort verschieden klingen.
   const motorErsatzVon = Object.create(null);
-  function motorErsatzWeg(k) { if (motorErsatzVon[k]) { delete motorErsatzVon[k]; delete sampleEngine.buffers[k]; } }
-  function motorErsatzSchleifen(k) {
-    if (motorErsatzVon[k] || sampleEngine.buffers[k] || sampleEngine.loading) return;
-    if (typeof sampleManifestCache !== 'undefined' && sampleManifestCache && sampleManifestCache[k]) return;
-    const P = motorSynthSatz(k); if (!P) return;
+  function motorErsatzFuer(k, von) {
+    const P = motorSynthSatz(k), fest = MOTOR_SYNTH[k] && MOTOR_SYNTH[k].schleifen;
+    if (!P) return null;
+    if (fest && von.includes(fest)) return fest;
     let best = null, gut = 1e9;
-    for (const x of Object.keys(sampleEngine.buffers)) {
-      const Q = x !== k && !motorErsatzVon[x] && motorSynthSatz(x); if (!Q || !powerBands(x).length) continue;
+    for (const x of von) {
+      const Q = x !== k && motorSynthSatz(x); if (!Q) continue;
       const w = Math.abs(Q.zyl.length - P.zyl.length) * 3 + Math.abs(Math.log(Q.max / P.max)) * 10; if (w < gut) { gut = w; best = x; }
     }
+    return best;
+  }
+  // Wessen Dateien braucht dieser Motor? Seine eigenen, sonst die des Motors, von dem er leiht.
+  function motorSchleifenQuelle(k, manifest) { return !k || manifest[k] ? k : motorErsatzFuer(k, Object.keys(manifest)) || k; }
+  function motorErsatzWeg(k) { if (motorErsatzVon[k]) { delete motorErsatzVon[k]; delete sampleEngine.buffers[k]; } }
+  function motorErsatzSchleifen(k) {
+    if (motorErsatzVon[k] || sampleEngine.buffers[k]) return;
+    const man = typeof sampleManifestCache !== 'undefined' ? sampleManifestCache : null;
+    if (man && man[k]) return;   // hat eigene Schleifen, sie sind nur noch nicht geladen
+    const da = Object.keys(sampleEngine.buffers).filter((x) => x !== k && !motorErsatzVon[x] && powerBands(x).length);
+    // Solange noch geladen wird, nur der richtige; danach zur Not der aehnlichste, der da ist.
+    let best = man ? motorErsatzFuer(k, Object.keys(man)) : null;
+    if (!best || !da.includes(best)) { if (sampleEngine.loading) return; best = motorErsatzFuer(k, da); }
     if (!best) return;
     motorErsatzVon[k] = best;
     for (const m of ['buffers', 'band', 'rpmScale', 'crackle', 'turbo']) sampleEngine[m][k] = sampleEngine[m][best];
@@ -201,8 +215,10 @@
   }
   function motorKlangEchtDa(k) {
     if (!k) return false;
-    if (MS.an && motorSynthSatz(k)) return !!MS.antwort[k] && (!MS.leicht || !!motorSynthTafelDa(k));
-    return !!(sampleEngine.buffers[k] && powerBands(k).length && !motorErsatzVon[k]);
+    if (!motorKlangDa(k)) return false;
+    // Geliehene Schleifen sind nur dann der endgueltige Klang, wenn dieser Motor keine eigenen hat.
+    const q = !(MS.an && motorSynthSatz(k)) && motorErsatzVon[k], man = q ? sampleManifestCache : null;
+    return !q || !!(man && !man[k] && motorErsatzFuer(k, Object.keys(man)) === q);
   }
   // Laeuft der Ton gerade live gerechnet? Auch waehrend des Starts fragbar (die Dateien davor bauen schon ihre Seiten).
   function motorKlangLive() { try { return MS.an; } catch (e) { return false; } }
@@ -400,7 +416,7 @@
     }
     if (motorKlangEchtDa(k)) return Promise.resolve(true);
     if (location.protocol === 'file:') return Promise.resolve(motorKlangDa(k));
-    return sampleManifestLaden().then((m) => (m && m[k]) ? sampleAutoLaden(k, m) : motorKlangDa(k)).catch(() => motorKlangDa(k));
+    return sampleManifestLaden().then((m) => { const q = motorSchleifenQuelle(k, m || {}); return m && m[q] ? sampleAutoLaden(q, m).then(() => motorKlangDa(k)) : motorKlangDa(k); }).catch(() => motorKlangDa(k));
   }
   if ($('setting-motorklang-alt')) {
     const el = $('setting-motorklang-alt');

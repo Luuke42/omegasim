@@ -101,7 +101,7 @@
   },
   {
    "name": "FLIGHTS_s_5",
-   "rolle": "karosserie",
+   "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "sc-kongei-kk8s.webp",
    "ecke0": 1277,
@@ -141,7 +141,7 @@
   },
   {
    "name": "BLIGHTS_s_5",
-   "rolle": "karosserie",
+   "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "sc-kongei-kk8s.webp",
    "ecke0": 3865,
@@ -378,13 +378,13 @@
     0.15
    ],
    [
-    -0.78,
+    -0.74,
     0.67,
     -1.92,
     0.15
    ],
    [
-    0.78,
+    0.74,
     0.67,
     -1.92,
     0.15

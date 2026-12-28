@@ -1,4 +1,106 @@
 {
+ "boden": {
+  "boden_asphalt": {
+   "file": "boden_asphalt.ogg",
+   "loop": true,
+   "seconds": 3.0
+  },
+  "boden_eis": {
+   "file": "boden_eis.ogg",
+   "loop": true,
+   "seconds": 3.0
+  },
+  "boden_erde": {
+   "file": "boden_erde.ogg",
+   "loop": true,
+   "seconds": 3.2
+  },
+  "boden_gras": {
+   "file": "boden_gras.ogg",
+   "loop": true,
+   "seconds": 3.2
+  },
+  "boden_kies_l": {
+   "file": "boden_kies_l.ogg",
+   "loop": true,
+   "seconds": 3.4
+  },
+  "boden_kies_s": {
+   "file": "boden_kies_s.ogg",
+   "loop": true,
+   "seconds": 3.0
+  },
+  "boden_matsch": {
+   "file": "boden_matsch.ogg",
+   "loop": true,
+   "seconds": 3.4
+  },
+  "boden_nass": {
+   "file": "boden_nass.ogg",
+   "loop": true,
+   "seconds": 3.2
+  },
+  "boden_platsch_0": {
+   "file": "boden_platsch_0.ogg",
+   "seconds": 0.8
+  },
+  "boden_platsch_1": {
+   "file": "boden_platsch_1.ogg",
+   "seconds": 0.8
+  },
+  "boden_schnee": {
+   "file": "boden_schnee.ogg",
+   "loop": true,
+   "seconds": 3.4
+  },
+  "boden_steine": {
+   "file": "boden_steine.ogg",
+   "seconds": 2.5,
+   "stueck": 0.25
+  },
+  "kerb_10": {
+   "file": "kerb_10.ogg",
+   "loop": true,
+   "seconds": 2.0,
+   "takt": 10
+  },
+  "kerb_20": {
+   "file": "kerb_20.ogg",
+   "loop": true,
+   "seconds": 1.6,
+   "takt": 20
+  },
+  "kerb_40": {
+   "file": "kerb_40.ogg",
+   "loop": true,
+   "seconds": 1.2,
+   "takt": 40
+  },
+  "kerb_stoss": {
+   "file": "kerb_stoss.ogg",
+   "seconds": 0.55
+  },
+  "rally_band": {
+   "file": "rally_band.ogg",
+   "seconds": 1.0
+  },
+  "rally_landung": {
+   "file": "rally_landung.ogg",
+   "seconds": 1.5
+  },
+  "rally_pfosten": {
+   "file": "rally_pfosten.ogg",
+   "seconds": 0.5
+  },
+  "rally_schild": {
+   "file": "rally_schild.ogg",
+   "seconds": 0.9
+  },
+  "rally_steine": {
+   "file": "rally_steine.ogg",
+   "seconds": 1.2
+  }
+ },
  "box": {
   "box_haube_auf": {
    "file": "box_haube_auf.ogg",
@@ -234,6 +336,124 @@
   "glocke_letzte": {
    "file": "glocke_letzte.ogg",
    "seconds": 3.6
+  }
+ },
+ "natur": {
+  "grillen": {
+   "file": "grillen.ogg",
+   "loop": true,
+   "seconds": 5.2
+  },
+  "laub": {
+   "file": "laub.ogg",
+   "loop": true,
+   "seconds": 3.6
+  },
+  "laub_durch_0": {
+   "file": "laub_durch_0.ogg",
+   "seconds": 0.85
+  },
+  "laub_durch_1": {
+   "file": "laub_durch_1.ogg",
+   "seconds": 1.167
+  },
+  "laub_durch_2": {
+   "file": "laub_durch_2.ogg",
+   "seconds": 0.625
+  },
+  "voegel": {
+   "file": "voegel.ogg",
+   "seconds": 13.2,
+   "stueck": 2.2
+  },
+  "wind_baeume": {
+   "file": "wind_baeume.ogg",
+   "loop": true,
+   "seconds": 9.8
+  },
+  "wind_fahrt": {
+   "file": "wind_fahrt.ogg",
+   "loop": true,
+   "seconds": 5.0
+  }
+ },
+ "reifen": {
+  "bremse_quietsch_0": {
+   "file": "bremse_quietsch_0.ogg",
+   "seconds": 1.179
+  },
+  "bremse_quietsch_1": {
+   "file": "bremse_quietsch_1.ogg",
+   "seconds": 1.111
+  },
+  "bremse_quietsch_2": {
+   "file": "bremse_quietsch_2.ogg",
+   "seconds": 1.278
+  },
+  "bremse_reib": {
+   "file": "bremse_reib.ogg",
+   "loop": true,
+   "seconds": 3.0
+  },
+  "reifen_abs": {
+   "file": "reifen_abs.ogg",
+   "loop": true,
+   "seconds": 1.0,
+   "takt": 14
+  },
+  "reifen_quietsch_0": {
+   "file": "reifen_quietsch_0.ogg",
+   "loop": true,
+   "seconds": 3.4,
+   "ton": 640
+  },
+  "reifen_quietsch_1": {
+   "file": "reifen_quietsch_1.ogg",
+   "loop": true,
+   "seconds": 3.4,
+   "ton": 760
+  },
+  "reifen_schub": {
+   "file": "reifen_schub.ogg",
+   "loop": true,
+   "seconds": 3.2
+  }
+ },
+ "wetter": {
+  "donner_fern_0": {
+   "file": "donner_fern_0.ogg",
+   "seconds": 7.6
+  },
+  "donner_fern_1": {
+   "file": "donner_fern_1.ogg",
+   "seconds": 8.0
+  },
+  "donner_fern_2": {
+   "file": "donner_fern_2.ogg",
+   "seconds": 8.0
+  },
+  "donner_nah_0": {
+   "file": "donner_nah_0.ogg",
+   "seconds": 7.8
+  },
+  "donner_nah_1": {
+   "file": "donner_nah_1.ogg",
+   "seconds": 7.4
+  },
+  "regen_dach": {
+   "file": "regen_dach.ogg",
+   "loop": true,
+   "seconds": 6.6
+  },
+  "regen_leicht": {
+   "file": "regen_leicht.ogg",
+   "loop": true,
+   "seconds": 7.0
+  },
+  "regen_stark": {
+   "file": "regen_stark.ogg",
+   "loop": true,
+   "seconds": 7.4
   }
  }
 }

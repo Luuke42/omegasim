@@ -185,17 +185,27 @@
   },
   {
    "name": "Object_144",
-   "rolle": "licht",
+   "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "tx_ar3dmat_pbr_light_cool_white.webp",
    "ecke0": 6142,
    "ecken": 2722,
    "index0": 12951,
-   "indizes": 14706
+   "indizes": 14634
+  },
+  {
+   "name": "Object_144_innen",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_ar3dmat_pbr_light_cool_white.webp",
+   "ecke0": 6142,
+   "ecken": 2722,
+   "index0": 27585,
+   "indizes": 72
   },
   {
    "name": "Object_146",
-   "rolle": "licht",
+   "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "tx_ar3dmat_pbr_light_cool_white.webp",
    "ecke0": 8864,

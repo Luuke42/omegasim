@@ -6700,7 +6700,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">2.1.8</span></span>
+        <span class="foot-ver">v<span id="app-version">2.1.10</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -8045,13 +8045,13 @@
 
       <h3 style="font-size:14px; margin:18px 0 6px 0">Woher die Kl&auml;nge kommen</h3>
       <p class="muted">Der Motorklang beim Fahren wird live berechnet, Z&uuml;ndung f&uuml;r Z&uuml;ndung und ohne Tondatei. Die Schleifen, von denen hier die Rede ist, sind der Ersatz f&uuml;r langsame Ger&auml;te und der Klang der Motorwerkstatt.</p>
-      <p class="muted">Der allergr&ouml;&szlig;te Teil der Kl&auml;nge ist gerechnet und nicht aufgenommen: alle f&uuml;nfundzwanzig Motoren mit ihren 132 Schleifen, dazu Bremsen- und Reifenquietschen, die Crash-Varianten, Tankger&auml;usch, Karosseriereparatur und der Motorstart. Dort wird nichts abgespielt, sondern aus Zylinderzahl, Z&uuml;ndfolge und Kr&uuml;mmerl&auml;nge erzeugt.</p>
-      <p class="muted">Die folgenden Kl&auml;nge sind die Ausnahme: sie stammen aus echten Aufnahmen. Alle von Pixabay und unter der Pixabay-Lizenz. Die unbearbeiteten Quelldateien sind nicht Teil dieses Projekts.</p>
+      <p class="muted">Die Motoren sind gerechnet und nicht aufgenommen, auch ihre Schleifen und der Motorstart. Dort wird nichts abgespielt, sondern aus Zylinderzahl, Z&uuml;ndfolge und Kr&uuml;mmerl&auml;nge erzeugt.</p>
+      <p class="muted">Die folgenden Kl&auml;nge stammen aus echten Aufnahmen, die meisten gemeinfrei, einige unter der Pixabay-Lizenz. Die unbearbeiteten Quelldateien sind nicht Teil dieses Projekts.</p>
       <ul class="dank-liste">
         <li><span class="muted">Hupen f&uuml;r die Lichthupe &ndash; sechs Aufnahmen, in dieser Reihenfolge Autohupe, Schiffshupe, Esel, Ziege und zwei Furzt&ouml;ne. Der letzte stammt von freesound&nbsp;community &uuml;ber Pixabay.</span>
           <span class="dank-quelle" data-i18n-skip>universfield-car-horn-02-153260 &middot; universfield-cargo-ship-horn-352063 &middot; stu9-donkey-1-352697 &middot; playdown-suara-goat-berteriak-367222 &middot; apebble-fart-4-228244 &middot; freesound_community-fart-83471</span></li>
-        <li><span class="muted">Regen und Donner.</span>
-          <span class="dank-quelle" data-i18n-skip>pwlpl-heavy-thunderstorm-sound-effect-473418</span></li>
+        <li><span class="muted">Boxenstopp, Crash, Flugzeuge und Hubschrauber, Reifen und Bremsen, Gras, Kies und Rallyeb&ouml;den, Randstein, Regen, Donner, Wind, Laub und V&ouml;gel: gemeinfreie Aufnahmen der Ger&auml;uscharchive der USC School of Cinematic Arts. Die Fanfaren spielt das freie Orchester VSCO 2 Community Edition.</span>
+          <span class="dank-quelle" data-i18n-skip>archive.org: SSE_Library, GOLD_TAPE, Red_Library &middot; github.com/sgossner/VSCO-2-CE</span></li>
         <li><span class="muted">Strecken-Ambience, also der Teppich und die Vorbeifahrten.</span>
           <span class="dank-quelle" data-i18n-skip>fjc_media-sounds-of-nuerburgring-engines-of-classic-race-cars-234929</span></li>
         <li><span class="muted">Der Schlagschrauber beim Boxenstopp (je Radpaar, geschnitten und gemischt).</span>
@@ -8130,9 +8130,13 @@
     <div class="card subpage" id="sub-patchnotes">
       <button class="misc-back goto-tab" data-tab="options">&larr; Optionen</button>
       <h2>Patchnotes</h2>
+      <p class="muted"><b><span data-i18n-skip>2.1</span></b></p>
+      <ul class="muted" id="patchnotes-21" style="padding-left:20px; line-height:1.7">
+        <li>Streckenklang neu (WIP), aus gemeinfreien Aufnahmen: Jeder Untergrund klingt anders (Asphalt, Kies, Erde, Gras, Matsch, Schnee, Eis, N&#228;sse), Steine schlagen gegen den Unterboden, Randsteine rattern dumpf im Takt ihrer Rippen. Regen prasselt je nach St&#228;rke, im Cockpit auch aufs Dach. Donner kommt mit der Entfernung verz&#246;gert, Blitze erhellen jetzt auch die virtuelle Welt. Dazu Wind und B&#246;en, V&#246;gel am Tag, Grillen in der Nacht, und beim Fliegen durch Baumkronen peitschen die Zweige. Reifen und Bremsen: dumpfes Schaben beim Rutschen, Zischen auf N&#228;sse, blockierende und durchdrehende R&#228;der, ABS, Bremsbel&#228;ge und ein kurzes Quietschen kurz vor dem Stillstand. Beim virtuellen Fahren bleibt das hohe Quietschen aus (Ausnahme LibreCorsa), einstellbar unter &#8222;Reifen beim virtuellen Fahren&#8220;. Alle Aufnahmen lassen sich in der Doku unter &#8222;T&#246;ne&#8220; einzeln anh&#246;ren. Vier Motoren nutzen als alte Schleifen jetzt die eines &#228;hnlichen Motors, der neue Motorklang &#228;ndert sich nicht.</li>
+        <li>Sound &#252;berarbeitet (WIP): satterer Klang mit mehr Tiefe, etwas Nachhall der Strecke und ohne &#220;bersteuern. Im Cockpit (vor allem mit Kopfh&#246;rern und in VR) h&#246;rt man jetzt r&#228;umlich: Motor, Getriebe, Reifen, Fahrtwind und Gegner kommen aus ihrer Richtung, der Auspuff klingt durch die Karosserie ged&#228;mpft. F&#252;r echte Autos unter Optionen, Ton w&#228;hlbar: Au&#223;en, satter, Cockpit 3D oder Wie bisher. Die TV-Kamera h&#246;rt die echte Vorbeifahrt mit Doppler. Boxenstopp (Pressluftheber, Schlagschrauber, Tankkupplung, Ablassen als Startzeichen), Crash, Fanfaren, Glocke der letzten Runde, Flugzeuge und Hubschrauber klingen nach echten Aufnahmen. Beim Tanken steht der Motor (abschaltbar), in der Pause ist es still.</li>
+      </ul>
       <p class="muted"><b><span data-i18n-skip>2.0</span></b></p>
       <ul class="muted" id="patchnotes-20" style="padding-left:20px; line-height:1.7">
-        <li>Sound &#252;berarbeitet (WIP): satterer Klang mit mehr Tiefe, etwas Nachhall der Strecke und ohne &#220;bersteuern. Im Cockpit (vor allem mit Kopfh&#246;rern und in VR) h&#246;rt man jetzt r&#228;umlich: Motor, Getriebe, Reifen, Fahrtwind und Gegner kommen aus ihrer Richtung, der Auspuff klingt durch die Karosserie ged&#228;mpft. F&#252;r echte Autos unter Optionen, Ton w&#228;hlbar: Au&#223;en, satter, Cockpit 3D oder Wie bisher. Die TV-Kamera h&#246;rt die echte Vorbeifahrt mit Doppler. Boxenstopp (Pressluftheber, Schlagschrauber, Tankkupplung, Ablassen als Startzeichen), Crash, Fanfaren, Glocke der letzten Runde, Flugzeuge und Hubschrauber klingen nach echten Aufnahmen. Beim Tanken steht der Motor (abschaltbar), in der Pause ist es still.</li>
         <li>Virtuelles Fahren: Neues Auto von Gnen54 (WIP). Baja-K&#228;fer f&#252;r die Infinite Rallye und den InDeQ Gravel Park: 2,3-l-Boxer im Heck, langer Federweg, grobe Reifen, Fensternetze statt Seitenscheiben, eigener bollernder Motorklang, kurz abgestufte G&#228;nge.</li>
         <li>Virtuell: Neue Strecke &#8222;InDeQ Gravel Park&#8220; von Gnen54 (WIP), eine Mischung aus Asphalt und festgefahrenem Sand mit unterschiedlich breiter Fahrbahn nach der DXF. Start an drei Pollern in einer Senke mit Startampel auf dem mittleren Poller, Servicebereich mit Steg-Curb, drei Boxen und Boxenampel, Flatterband und Leitpfosten an den Sandabschnitten, Nissenh&#252;tten aus Wellblech, Beachflag und Picknickbank. Abends und nachts leuchten vier Holzmasten mit Strahlern an der Strecke und ein kleiner Strahler an der Nissenh&#252;tte &#252;ber der Fahrerbox. Auf dieser Strecke fahren Spieler und NPCs nur Rallye-Autos.</li>
         <li>InDeQ Gravel Park (Panzerstrecke, von Gnen54, WIP): Neue Panzerstrecke au&#223;en herum, als zweiter Weg neben der bisherigen Runde: Sie zweigt in der Sandkehre ab, kommt vor dem Start zur&#252;ck, und die Runde z&#228;hlt auf beiden Wegen. Sie liegt tiefer als die Umgebung, mit Panzerspuren, Bodenwellen und Kuppen. Auf ihr und direkt daneben wird das Auto nicht abgebremst. NPCs bleiben auf der bisherigen Runde. Die Beachflag zeigt das Logo jetzt komplett rund, und die Nissenh&#252;tten haben eine R&#252;ckwand.</li>
@@ -10577,6 +10581,12 @@
         <div class="snd-row"><audio controls preload="none" src="audio/mustang_start.ogg"></audio><div><b>Motorstart: Mustang</b><br><span class="muted" style="font-size:11px">vollst&auml;ndig synthetisiert</span></div></div>
       </div>
 
+      <h3 style="font-size:14px; margin:18px 0 6px 0"><span>Rennstrecke</span> <span class="wip-tag">WIP</span></h3>
+      <p class="muted" style="font-size:11.5px">
+        Gemeinfreie Aufnahmen, Herkunft in audio/CREDITS.md. Die App mischt sie je nach Tempo, Boden und Wetter. Die gerechneten Klänge darüber für Bremse, Reifen, Crash und Box sind nur noch der Ersatz. Stört dich einer, nenne seinen Dateinamen.
+      </p>
+      <details id="strecken-klaenge"><summary>Aufnahmen anhören</summary><div></div></details>
+
       <h3 style="font-size:14px; margin:18px 0 6px 0">Hupen f&uuml;r die Lichthupe</h3>
       <p class="muted" style="font-size:11.5px">
         W&auml;hlbar in den Optionen, Standard aus. Alle f&uuml;nf sind auf dieselbe
@@ -10680,11 +10690,6 @@
         <div class="snd-row"><audio controls preload="none" src="audio/mustang_mid.ogg"></audio><div><b>Ford Mustang GT3 (V8, Cross-Plane), Mittelband (3900/min)</b><br><span class="muted" style="font-size:11px">vollst&auml;ndig synthetisiert</span></div></div>
         <div class="snd-row"><audio controls preload="none" src="audio/mustang_high.ogg"></audio><div><b>Ford Mustang GT3 (V8, Cross-Plane), oberes Band (7000/min)</b><br><span class="muted" style="font-size:11px">vollst&auml;ndig synthetisiert</span></div></div>
         <div class="snd-row"><audio controls preload="none" src="audio/mustang_over.ogg"></audio><div><b>Ford Mustang GT3 (V8, Cross-Plane), Schub (3900/min)</b><br><span class="muted" style="font-size:11px">vollst&auml;ndig synthetisiert</span></div></div>
-        <div class="snd-row"><audio controls preload="none" src="audio/mustang2v_idle.ogg"></audio><div><b>Ford Mustang GT3 v2 (V8, Cross-Plane), Leerlauf (1600/min)</b><br><span class="muted" style="font-size:11px">Aufnahme des Nutzers (photos/25648.mp4), Drehzahl aus der Video-Anzeige</span></div></div>
-        <div class="snd-row"><audio controls preload="none" src="audio/mustang2v_low.ogg"></audio><div><b>Ford Mustang GT3 v2 (V8, Cross-Plane), Zwischenband (3000/min)</b><br><span class="muted" style="font-size:11px">Aufnahme des Nutzers (photos/25648.mp4), aus dem Mittelband abwaerts gerechnet</span></div></div>
-        <div class="snd-row"><audio controls preload="none" src="audio/mustang2v_mid.ogg"></audio><div><b>Ford Mustang GT3 v2 (V8, Cross-Plane), Mittelband (5660/min)</b><br><span class="muted" style="font-size:11px">Aufnahme des Nutzers (photos/25648.mp4), Drehzahl aus der Video-Anzeige</span></div></div>
-        <div class="snd-row"><audio controls preload="none" src="audio/mustang2v_high.ogg"></audio><div><b>Ford Mustang GT3 v2 (V8, Cross-Plane), oberes Band (8340/min)</b><br><span class="muted" style="font-size:11px">Aufnahme des Nutzers (photos/25648.mp4), Drehzahl aus der Video-Anzeige</span></div></div>
-        <div class="snd-row"><audio controls preload="none" src="audio/mustang2v_over.ogg"></audio><div><b>Ford Mustang GT3 v2 (V8, Cross-Plane), Schub (5660/min)</b><br><span class="muted" style="font-size:11px">Aufnahme des Nutzers (photos/25648.mp4), aus dem Mittelband abgedunkelt</span></div></div>
         <div class="snd-row"><audio controls preload="none" src="audio/f1_2026_idle.ogg"></audio><div><b>Formel 1 2026 (1.6 V6 Turbo-Hybrid, 90 Grad), Leerlauf (4200/min)</b><br><span class="muted" style="font-size:11px">vollst&auml;ndig synthetisiert</span></div></div>
         <div class="snd-row"><audio controls preload="none" src="audio/f1_2026_low.ogg"></audio><div><b>Formel 1 2026 (1.6 V6 Turbo-Hybrid, 90 Grad), Zwischenband (2510/min)</b><br><span class="muted" style="font-size:11px">vollst&auml;ndig synthetisiert</span></div></div>
         <div class="snd-row"><audio controls preload="none" src="audio/f1_2026_low2.ogg"></audio><div><b>Formel 1 2026 (1.6 V6 Turbo-Hybrid, 90 Grad), Zwischenband (4200/min)</b><br><span class="muted" style="font-size:11px">vollst&auml;ndig synthetisiert</span></div></div>
@@ -10884,27 +10889,11 @@
         <div class="snd-row"><audio controls preload="none" src="audio/sd_carson_mid.ogg"></audio><div><b>Speed Dreams: Boxer 96 Carson Tuners Edition (Porsche 911 GT3, 3,6 l Boxer-6), Mittelband (4849/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/cars/models/sc-carson-96/996.wav): Speed-Dreams-Team, Free Art License 1.3 (artlibre.org/licence/lal/en), nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
         <div class="snd-row"><audio controls preload="none" src="audio/sd_carson_high.ogg"></audio><div><b>Speed Dreams: Boxer 96 Carson Tuners Edition (Porsche 911 GT3, 3,6 l Boxer-6), oberes Band (8500/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/cars/models/sc-carson-96/996.wav): Speed-Dreams-Team, Free Art License 1.3 (artlibre.org/licence/lal/en), nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
         <div class="snd-row"><audio controls preload="none" src="audio/sd_carson_over.ogg"></audio><div><b>Speed Dreams: Boxer 96 Carson Tuners Edition (Porsche 911 GT3, 3,6 l Boxer-6), Schub (2766/min)</b><br><span class="muted" style="font-size:11px">Aufnahme aus Speed Dreams 2.4 (data/cars/models/sc-carson-96/996.wav): Speed-Dreams-Team, Free Art License 1.3 (artlibre.org/licence/lal/en), nicht nach Geh&ouml;r gepr&uuml;ft</span></div></div>
-        <div class="snd-row"><audio controls preload="none" src="audio/amg_gt3_idle.ogg"></audio><div><b>AMG GT3 (V8, Cross-Plane), Leerlauf (2000/min)</b><br><span class="muted" style="font-size:11px">Aufnahme des Nutzers (photos/newaudio/amg_gt3.mp4), Drehzahl aus der Video-Anzeige</span></div></div>
-        <div class="snd-row"><audio controls preload="none" src="audio/amg_gt3_low.ogg"></audio><div><b>AMG GT3 (V8, Cross-Plane), Zwischenband (3700/min)</b><br><span class="muted" style="font-size:11px">Aufnahme des Nutzers (photos/newaudio/amg_gt3.mp4), Drehzahl aus der Video-Anzeige</span></div></div>
-        <div class="snd-row"><audio controls preload="none" src="audio/amg_gt3_mid.ogg"></audio><div><b>AMG GT3 (V8, Cross-Plane), Mittelband (5700/min)</b><br><span class="muted" style="font-size:11px">Aufnahme des Nutzers (photos/newaudio/amg_gt3.mp4), Drehzahl aus der Video-Anzeige</span></div></div>
-        <div class="snd-row"><audio controls preload="none" src="audio/amg_gt3_high.ogg"></audio><div><b>AMG GT3 (V8, Cross-Plane), oberes Band (7600/min)</b><br><span class="muted" style="font-size:11px">Aufnahme des Nutzers (photos/newaudio/amg_gt3.mp4), Drehzahl aus der Video-Anzeige</span></div></div>
-        <div class="snd-row"><audio controls preload="none" src="audio/amg_gt3_over.ogg"></audio><div><b>AMG GT3 (V8, Cross-Plane), Schub (5700/min)</b><br><span class="muted" style="font-size:11px">Aufnahme des Nutzers (photos/newaudio/amg_gt3.mp4), aus dem Mittelband abgedunkelt</span></div></div>
-        <div class="snd-row"><audio controls preload="none" src="audio/huracan_gt3_evo_idle.ogg"></audio><div><b>Hurac&aacute;n GT3 Evo (V10, Split-Pin), Leerlauf (1730/min)</b><br><span class="muted" style="font-size:11px">Aufnahme des Nutzers (photos/newaudio/huracan_gt3_evo.mp4), Drehzahl aus der Video-Anzeige</span></div></div>
-        <div class="snd-row"><audio controls preload="none" src="audio/huracan_gt3_evo_low2.ogg"></audio><div><b>Hurac&aacute;n GT3 Evo (V10, Split-Pin), Zwischenband (3200/min)</b><br><span class="muted" style="font-size:11px">Aufnahme des Nutzers (photos/newaudio/huracan_gt3_evo.mp4), Drehzahl aus der Video-Anzeige</span></div></div>
-        <div class="snd-row"><audio controls preload="none" src="audio/huracan_gt3_evo_low.ogg"></audio><div><b>Hurac&aacute;n GT3 Evo (V10, Split-Pin), Zwischenband (4200/min)</b><br><span class="muted" style="font-size:11px">Aufnahme des Nutzers (photos/newaudio/huracan_gt3_evo.mp4), Drehzahl aus der Video-Anzeige</span></div></div>
-        <div class="snd-row"><audio controls preload="none" src="audio/huracan_gt3_evo_mid.ogg"></audio><div><b>Hurac&aacute;n GT3 Evo (V10, Split-Pin), Mittelband (6000/min)</b><br><span class="muted" style="font-size:11px">Aufnahme des Nutzers (photos/newaudio/huracan_gt3_evo.mp4), Drehzahl aus der Video-Anzeige</span></div></div>
-        <div class="snd-row"><audio controls preload="none" src="audio/huracan_gt3_evo_high.ogg"></audio><div><b>Hurac&aacute;n GT3 Evo (V10, Split-Pin), oberes Band (8600/min)</b><br><span class="muted" style="font-size:11px">Aufnahme des Nutzers (photos/newaudio/huracan_gt3_evo.mp4), Drehzahl aus der Video-Anzeige</span></div></div>
-        <div class="snd-row"><audio controls preload="none" src="audio/huracan_gt3_evo_over.ogg"></audio><div><b>Hurac&aacute;n GT3 Evo (V10, Split-Pin), Schub (6000/min)</b><br><span class="muted" style="font-size:11px">Aufnahme des Nutzers (photos/newaudio/huracan_gt3_evo.mp4), aus dem Mittelband abgedunkelt</span></div></div>
         <div class="snd-row"><audio controls preload="none" src="audio/sd_boxer_dunkel_idle.ogg"></audio><div><b>Porsche 911 GT3 von Gnen54 (Boxer-6, dunkel), Leerlauf</b><br><span class="muted" style="font-size:11px">aus Speed Dreams Boxer 96 tiefer gestimmt (Gnen54), Free Art License 1.3</span></div></div>
         <div class="snd-row"><audio controls preload="none" src="audio/sd_boxer_dunkel_low.ogg"></audio><div><b>Porsche 911 GT3 von Gnen54 (Boxer-6, dunkel), Zwischenband</b><br><span class="muted" style="font-size:11px">aus Speed Dreams Boxer 96 tiefer gestimmt (Gnen54), Free Art License 1.3</span></div></div>
         <div class="snd-row"><audio controls preload="none" src="audio/sd_boxer_dunkel_mid.ogg"></audio><div><b>Porsche 911 GT3 von Gnen54 (Boxer-6, dunkel), Mittelband</b><br><span class="muted" style="font-size:11px">aus Speed Dreams Boxer 96 tiefer gestimmt (Gnen54), Free Art License 1.3</span></div></div>
         <div class="snd-row"><audio controls preload="none" src="audio/sd_boxer_dunkel_high.ogg"></audio><div><b>Porsche 911 GT3 von Gnen54 (Boxer-6, dunkel), oberes Band</b><br><span class="muted" style="font-size:11px">aus Speed Dreams Boxer 96 tiefer gestimmt (Gnen54), Free Art License 1.3</span></div></div>
         <div class="snd-row"><audio controls preload="none" src="audio/sd_boxer_dunkel_over.ogg"></audio><div><b>Porsche 911 GT3 von Gnen54 (Boxer-6, dunkel), Schub</b><br><span class="muted" style="font-size:11px">aus Speed Dreams Boxer 96 tiefer gestimmt (Gnen54), Free Art License 1.3</span></div></div>
-        <div class="snd-row"><audio controls preload="none" src="audio/amg_gt3_dunkel_idle.ogg"></audio><div><b>Mercedes-AMG GT von Gnen54 (V8, dunkel), Leerlauf</b><br><span class="muted" style="font-size:11px">aus der AMG-GT3-Aufnahme des Nutzers tiefer gestimmt (Gnen54)</span></div></div>
-        <div class="snd-row"><audio controls preload="none" src="audio/amg_gt3_dunkel_low.ogg"></audio><div><b>Mercedes-AMG GT von Gnen54 (V8, dunkel), Zwischenband</b><br><span class="muted" style="font-size:11px">aus der AMG-GT3-Aufnahme des Nutzers tiefer gestimmt (Gnen54)</span></div></div>
-        <div class="snd-row"><audio controls preload="none" src="audio/amg_gt3_dunkel_mid.ogg"></audio><div><b>Mercedes-AMG GT von Gnen54 (V8, dunkel), Mittelband</b><br><span class="muted" style="font-size:11px">aus der AMG-GT3-Aufnahme des Nutzers tiefer gestimmt (Gnen54)</span></div></div>
-        <div class="snd-row"><audio controls preload="none" src="audio/amg_gt3_dunkel_high.ogg"></audio><div><b>Mercedes-AMG GT von Gnen54 (V8, dunkel), oberes Band</b><br><span class="muted" style="font-size:11px">aus der AMG-GT3-Aufnahme des Nutzers tiefer gestimmt (Gnen54)</span></div></div>
-        <div class="snd-row"><audio controls preload="none" src="audio/amg_gt3_dunkel_over.ogg"></audio><div><b>Mercedes-AMG GT von Gnen54 (V8, dunkel), Schub</b><br><span class="muted" style="font-size:11px">aus der AMG-GT3-Aufnahme des Nutzers tiefer gestimmt (Gnen54)</span></div></div>
       </div>
       <p class="muted" style="font-size:11.5px">
         Vollst&auml;ndige Herkunftsangaben in <code>audio/CREDITS.md</code>.
@@ -10939,8 +10928,8 @@
         damit die Lautst&auml;rke beim &Uuml;berblenden nicht atmet.
       </p>
       <p class="muted">
-        Corvette C6, Strecken-Ambience, Regen und Donner sind dagegen aus lizenzfreien Pixabay-Aufnahmen
-        geschnitten. Welche Datei woher stammt, steht in <code>audio/CREDITS.md</code>.
+        Corvette C6 und Strecken-Ambience sind dagegen aus lizenzfreien Pixabay-Aufnahmen geschnitten, Boxenstopp, Crash,
+        Boden, Randstein, Regen und Donner aus gemeinfreien. Welche Datei woher stammt, steht in <code>audio/CREDITS.md</code>.
       </p>
     </div>
 
@@ -13731,9 +13720,9 @@
         <label class="tgl"><input type="checkbox" id="setting-pit-alt-toene"><span></span></label></div>
       <div class="opt-row"><div class="opt-label">Motor aus beim Tanken<span class="wip-tag">WIP</span><small>An (Standard): Solange getankt wird, steht der Motor, wie es die Regeln auf der Langstrecke verlangen, und springt zum Losfahren wieder an. Aus: Er läuft im Leerlauf weiter.</small></div>
         <label class="tgl"><input type="checkbox" id="setting-pit-motor-aus" checked><span></span></label></div>
-      <div class="opt-row"><div class="opt-label">Blitz bei Gewitter<small>Bei Regen blitzt das Cockpit alle 20 bis 30&nbsp;s kurz auf. Aus: nur der Donner.</small></div>
+      <div class="opt-row"><div class="opt-label">Blitz bei Gewitter<small>Bei Regen blitzt es alle 20 bis 30&nbsp;s, im Cockpit und in der virtuellen Welt. Der Donner folgt mit dem Schall: je ferner der Blitz, desto später. Aus: nur der Donner.</small></div>
         <label class="tgl"><input type="checkbox" id="setting-blitz" checked><span></span></label></div>
-      <div class="opt-row"><div class="opt-label">Strecken-Ambience<small>Vorbeifahrten, Regen, Donner.</small></div>
+      <div class="opt-row"><div class="opt-label">Strecken-Ambience<small>Beim echten Fahren: die Kulisse der Strecke, Vorbeifahrten, Regen und Donner. Das virtuelle Fahren hat für die Kulisse einen eigenen Schalter (Optionen > Virtuell); Regen, Gewitter und Wind hörst du dort immer.</small></div>
         <label class="tgl"><input type="checkbox" id="amb-enable" checked><span></span></label></div>
       <div class="opt-row"><div class="opt-label">Streckenlautstärke<small>Absichtlich leise, damit der Motor vorne bleibt.</small></div>
         <div class="opt-slider">
@@ -13742,23 +13731,25 @@
           <button type="button" data-step="1" aria-label="mehr">+</button>
           <span class="opt-val" id="amb-volume-val">10%</span>
         </div></div>
-      <div class="opt-row"><div class="opt-label">Regenlautstärke<small>Regen und Donner, eigener Regler.</small></div>
+      <div class="opt-row"><div class="opt-label">Regenlautstärke<span class="wip-tag">WIP</span><small>Regen, Donner und der Wind in den Bäumen, eigener Regler. Leichter Regen klingt anders als starker, und im Cockpit trommelt er aufs Dach.</small></div>
         <div class="opt-slider">
           <button type="button" data-step="-1" aria-label="weniger">&minus;</button>
           <input type="range" id="rain-volume" min="0" max="1" step="0.05" value="0.25">
           <button type="button" data-step="1" aria-label="mehr">+</button>
           <span class="opt-val" id="rain-volume-val">25%</span>
         </div></div>
-      <div class="opt-row"><div class="opt-label">Reifenquietschen<small>Am Grenzbereich, im Stil von Gran Turismo: Lautst&auml;rke und Tonh&ouml;he laufen stetig mit der Querausnutzung des Reibkreises, Einsatz ab 60 Prozent &ndash; also ab etwa 98 km/h bei vollem Lenkausschlag, ab 197 km/h bei halbem, und bei einem Viertel Ausschlag nie. Eine Haarnadel quietscht, eine lange schnelle Kurve nicht. Bis v0.4.55 stand die Schwelle bei 85 Prozent und war damit unerreichbar: gemessen kommt die Querausnutzung erst bei 265 km/h dorthin, weil der Lenkausschlag mit dem Tempo beschnitten wird. Es hat deshalb nie gequietscht.</small></div>
+      <div class="opt-row"><div class="opt-label">Reifen und Boden<span class="wip-tag">WIP</span><small>Abrollen, Nässe, Gras, Kies und Rallyeböden, Steine am Unterboden, Randstein, Fahrtwind und rutschende Reifen. Beim echten Fahren schaben die Reifen am Grenzbereich, ab 60 Prozent Querausnutzung: ab etwa 98&nbsp;km/h bei vollem Lenkausschlag, ab 197&nbsp;km/h bei halbem, bei einem Viertel nie. Kurz darüber quietschen sie.</small></div>
         <div class="opt-slider">
           <button type="button" data-step="-1" aria-label="weniger">&minus;</button>
           <input type="range" id="tyre-volume" min="0" max="1" step="0.05" value="0.35">
           <button type="button" data-step="1" aria-label="mehr">+</button>
           <span class="opt-val" id="tyre-volume-val">35%</span>
         </div></div>
-      <div class="opt-row"><div class="opt-label">Bremsenquietschen
-          <small>Eigener Regler. Es hing vorher am Motorregler und war deshalb nicht
-          getrennt leiser zu bekommen.</small></div>
+      <!-- v2.1.9 (80l-reifen-bremsen.js). Was im virtuellen Fahren quietschen darf, hat der Nutzer mit v1.6.83, v1.6.91, v1.6.114 und v1.8.13
+           festgelegt; "dumpf" ist genau das. -->
+      <div class="opt-row"><div class="opt-label">Reifen beim virtuellen Fahren<span class="wip-tag">WIP</span><small>Dumpfes Rutschen: Geht ein Reifen über die Haftgrenze, schabt er über den Asphalt, auf Nässe zischt er. Quietschen dürfen die Reifen nur im Fahrgefühl LibreCorsa, jeder für sich und höher, je schneller er gleitet. Mit Quietschen: in jedem Fahrgefühl außer Drift. Aus: Rutschende Reifen sind still.</small></div>
+        <select id="setting-reifen-virtuell"><option value="dumpf" selected>Dumpfes Rutschen (neu)</option><option value="voll">Mit Quietschen</option><option value="aus">Aus</option></select></div>
+      <div class="opt-row"><div class="opt-label">Bremsgeräusche<span class="wip-tag">WIP</span><small>Die Beläge an der Scheibe, das Rattern des ABS und manchmal ein kurzes Quietschen, bevor das Auto steht. Im virtuellen Fahren quietscht es nur beim Boxenstopp.</small></div>
         <div class="opt-slider">
           <button type="button" data-step="-1" aria-label="weniger">&minus;</button>
           <input type="range" id="brake-volume" min="0" max="1" step="0.05" value="0.2">
@@ -13786,7 +13777,7 @@
           <option value="p992gt3r" selected>Porsche 911 GT3 R: Boxer-6, Einzeldrosseln</option>
           <option value="m4gt3">BMW M4 GT3: Reihen-6</option>
           <option value="mustang">Ford Mustang GT3: V8, Cross-Plane</option>
-          <option value="mustang2v">Ford Mustang GT3 v2: V8, Cross-Plane (Aufnahme)</option>
+          <option value="mustang2v">Ford Mustang GT3 v2: V8, Cross-Plane, 8340/min</option>
           <option value="f296gt3">Ferrari 296 GT3: V6, 120 Grad</option>
           <option value="amggt3">Mercedes-AMG GT3: V8, Cross-Plane</option>
           <option value="c6r">Corvette C6.R: V8, Cross-Plane, OHV</option>
@@ -13861,13 +13852,13 @@
           <option value="sd_kongei">Kongei KK8S / Koenigsegg CC8S (Speed Dreams): 4,7 l V8</option>
           <option value="sd_carson">Boxer 96 Carson Tuners Edition / Porsche 911 GT3 (Speed Dreams): 3,6 l Boxer-6</option>
           </optgroup>
-          <!-- BESTELLT: eigene Aufnahmen des Nutzers aus photos/newaudio; Drehzahlen aus der
-               Video-Anzeige. tools/sd_engines.py-Verfahren, audio/loops.json. -->
-          <optgroup label="Aufnahmen des Nutzers (WIP)">
-          <option value="amg_gt3">AMG GT3: V8, Cross-Plane (Aufnahme)</option>
+          <!-- Live gerechnete Motoren (80f2), die keine eigenen Schleifen haben: mit den alten Schleifen
+               leihen sie sich die eines aehnlichen Motors (motorErsatzFuer, 80g). -->
+          <optgroup label="Weitere Motoren (WIP)">
+          <option value="amg_gt3">AMG GT3 v2: V8, Cross-Plane</option>
           <option value="amg_gt3_dunkel">AMG GT3: V8, dunkel (Mercedes-AMG GT)</option>
           <option value="fusca1500">Fusca 1500 Oettinger: Boxer-4 (Gnen54)</option>
-          <option value="huracan_gt3_evo">Hurac&aacute;n GT3 Evo: V10, Split-Pin (Aufnahme)</option>
+          <option value="huracan_gt3_evo">Hurac&aacute;n GT3 Evo: V10, Split-Pin</option>
           </optgroup>
         </select></div>
       <!-- BESTELLT: "Spieler 1 und Spieler 2 sollen verschiedene Motorsounds haben

@@ -74,6 +74,10 @@ UV_CL_OIL = (0.030, 0.604, 0.322, 0.896)
 UV_CL_WATER = (0.354, 0.604, 0.646, 0.896)
 UV_CL_FUEL = (0.678, 0.604, 0.970, 0.896)
 UV_SWITCH_FULL = (0.022, 0.022, 0.978, 0.978)
+UV_DDU10 = (0.020, 0.020, 0.980, 0.980)
+UV_SHIFT_ROW = (0.052, 0.056, 0.948, 0.156)
+UV_YELLOW_STRIPE = (0.465, 0.08, 0.535, 0.92)
+UV_HARNESS_RED = (0.06, 0.06, 0.94, 0.34)
 
 
 # ==============================================================================
@@ -1013,8 +1017,10 @@ def append_raw_part(teile, all_E, all_I, name, rolle, gruppe, E, I, rough=0.5, m
 
 
 def export_k16_cockpit(car_dir, style, vr_eye, lenkrad, spiegel, builders, mirror_discs, wheel_parts,
-                       hide_old_interior=False, vr_cut=None, cutout_win=None):
-    """Packs Blender PartBuilders + 24-seg superellipse mirrors + preserved V31 wheel into k16 cockpit.{bin,json}."""
+                       hide_old_interior=False, vr_cut=None, cutout_win=None,
+                       cockpit_fov=None, cockpit_neig=None, cockpit_ausblenden=None):
+    """Packs Blender PartBuilders + 24-seg superellipse mirrors + wheel into k16 cockpit.{bin,json}.
+    Writes cockpitFov, cockpitNeig, and cockpitAusblenden directly into cockpit.json (never edits auto.json!)."""
     teile, all_E, all_I = [], [], []
     cabin_tris = 0
     wheel_tris = 0
@@ -1024,7 +1030,10 @@ def export_k16_cockpit(car_dir, style, vr_eye, lenkrad, spiegel, builders, mirro
         if len(I) == 0:
             continue
         append_raw_part(teile, all_E, all_I, pb.name, pb.rolle, pb.gruppe, E, I, pb.rough, pb.metal, pb.tex)
-        cabin_tris += len(I) // 3
+        if pb.gruppe == "lenkrad":
+            wheel_tris += len(I) // 3
+        else:
+            cabin_tris += len(I) // 3
 
     for slot, mE, mI in mirror_discs:
         append_raw_part(teile, all_E, all_I, f"INT_Spiegel_{slot}", f"spiegel_{slot.lower()}", "fest", mE, mI, rough=0.04, metal=0.92)
@@ -1051,12 +1060,19 @@ def export_k16_cockpit(car_dir, style, vr_eye, lenkrad, spiegel, builders, mirro
         "indizes": int(len(I_final)),
         "teile": teile,
     }
+    if cockpit_fov is not None:
+        cj_out["cockpitFov"] = int(cockpit_fov)
+    if cockpit_neig is not None:
+        cj_out["cockpitNeig"] = round(float(cockpit_neig), 2)
+    if cockpit_ausblenden is not None:
+        cj_out["cockpitAusblenden"] = list(cockpit_ausblenden)
     if vr_cut is not None:
         cj_out["vr_cut"] = [round(float(x), 4) for x in vr_cut]
     if cutout_win is not None:
         cj_out["cutout_win"] = cutout_win
 
     meta_out, b_out = bin_kompakt.packen(cj_out, E_final, I_final)
+    meta_out.pop("schritt", None)
     assert len(b_out) == meta_out["indexAb"] + meta_out["indizes"] * 2
     _, E_chk, I_chk = bin_kompakt.lesen_aus(meta_out, b_out)
     assert np.array_equal(I_chk, I_final)
@@ -1247,44 +1263,47 @@ def build_porsche917k():
     pb_harn.add_tube((0.12, yf + 0.065, 0.56), (0.42, yf + 0.065, 0.56), 0.044, T_EXTING, segs=24)
     pb_ctrl.add_tube((0.12, yf + 0.065, 0.56), (0.07, yf + 0.065, 0.56), 0.018, T_ALU, segs=24)
 
-    # 6. Sealed Canopy Roof Headliner & Slender A-Pillar Interior Trim (ZERO eye-crossing roll-cage hoop!)
-    # Smooth curved dark Alcantara roof liner hugging strictly ABOVE Y=0.885 (clears eye at Y=0.785 by 10+ cm!)
-    n_z, n_x = 10, 12
-    z_roof_vals = np.linspace(-0.28, 0.24, n_z)
+    # 6. Sealed Canopy Roof Headliner & Tucked A-Pillar Interior Trim (ZERO triangular sky hole & ZERO detached A-pillar!)
+    # Widened hw_r (0.430 -> 0.390) & extended forward to Z=+0.395 to seal cleanly past red Object013 roof/A-pillar lip!
+    n_z, n_x = 12, 16
+    z_roof_vals = np.linspace(-0.28, 0.395, n_z)
     u_ang = np.linspace(-1.0, 1.0, n_x)
     g_out, g_in = [], []
     for zv in z_roof_vals:
-        t_fwd = _smoothstep(-0.25, 0.24, zv)
-        y_ctr = 0.908 - 0.028 * (t_fwd ** 1.6)
-        hw_r = 0.36 - 0.04 * t_fwd
+        t_fwd = _smoothstep(-0.25, 0.395, zv)
+        y_ctr = 0.908 - 0.020 * (t_fwd ** 1.45)
+        hw_r = 0.432 - 0.042 * t_fwd
         row_o, row_i = [], []
         for u in u_ang:
             xv = u * hw_r
-            yv = y_ctr - 0.055 * (u * u)
+            yv = y_ctr - 0.056 * (u * u)
             row_o.append((xv, yv + 0.012, zv))
             row_i.append((xv, yv, zv))
         g_out.append(row_o)
         g_in.append(row_i)
-    pb_tub.add_curved_shell(g_out, g_in, T_ALCANTARA, u_scale=2.0, v_scale=2.0)
+    pb_tub.add_curved_shell(g_out, g_in, T_ALCANTARA, u_scale=2.2, v_scale=2.2)
 
-    # Slender dark interior A-pillar trim hugging outer windshield edge cleanly (|X| = 0.34..0.47)
+    # Slender dark interior A-pillar trim tucked STRICTLY INSIDE measured red Object013 exterior body pillar!
+    # Measured Object013 R A-pillar: (-0.442, 0.728, 0.432) -> (-0.404, 0.780, 0.409) -> (-0.346, 0.831, 0.428) -> (-0.254, 0.875, 0.433)
     for sg in (-1.0, 1.0):
         pb_tub.add_curved_tube([
-            (sg * 0.475, 0.59, 0.88),
-            (sg * 0.455, 0.72, 0.56),
-            (sg * 0.395, 0.83, 0.26),
-            (sg * 0.355, 0.855, -0.22),
-        ], 0.018, T_TRIM, segs=24)
+            (sg * 0.452, 0.670, 0.460),
+            (sg * 0.435, 0.730, 0.430),
+            (sg * 0.398, 0.785, 0.408),
+            (sg * 0.342, 0.840, 0.415),
+            (sg * 0.365, 0.862, 0.140),
+            (sg * 0.375, 0.858, -0.220),
+        ], 0.015, T_TRIM, segs=24)
 
     # 7. Mirrors: Snugly Seated Right Fender Mirror + Matching Sculpted Left Aero Mirror + Framed Header Center Mirror
-    # Center interior mirror mounted cleanly to upper canopy header (Y=0.862, Z=0.34 -> stalk anchored to header at Y=0.895, Z=0.26!)
+    # Center interior mirror mounted cleanly to upper canopy header (Y=0.862, Z=0.355 -> stalk anchored into extended header at Y=0.896, Z=0.32!)
     mx_c, my_c, mz_c = -0.020, 0.855, 0.355
     mw_c, mh_c, md_c = 0.150, 0.040, 0.020
     m_yaw = 10.0  # angled slightly toward RHD driver (-X)!
     pb_tub.add_sculpted_mirror_housing((mx_c, my_c, mz_c), mw_c, mh_c, md_c, m_yaw, T_TRIM, T_TRIM, bullet=False, segs=28)
     pb_ctrl.add_sphere((mx_c, my_c + 0.010, mz_c + 0.012), 0.008, T_ALU, segs=24, rings=10)
-    pb_ctrl.add_tube((mx_c, my_c + 0.012, mz_c + 0.012), (mx_c, my_c + 0.050, mz_c - 0.025), 0.0055, T_ALU, segs=24)
-    pb_tub.add_box((mx_c, my_c + 0.052, mz_c - 0.028), (0.036, 0.012, 0.036), T_TRIM, bevel=0.003, segs=1)
+    pb_ctrl.add_tube((mx_c, my_c + 0.012, mz_c + 0.012), (mx_c, my_c + 0.044, mz_c - 0.020), 0.0055, T_ALU, segs=24)
+    pb_tub.add_box((mx_c, my_c + 0.046, mz_c - 0.022), (0.036, 0.012, 0.036), T_TRIM, bevel=0.003, segs=1)
     # Inset mirror disc M (3mm inside housing lip)
     ang_m = math.radians(m_yaw)
     mz_off = -md_c * 0.5 + 0.003
@@ -1293,9 +1312,13 @@ def build_porsche917k():
         (mw_c - 0.004) * 0.5, (mh_c - 0.004) * 0.5, m_yaw, "M", p_exp=3.4, segs=24,
     )
 
-    # Right native red fender mirror pod (`por_17_962c_87_cockpit_mirrorR_misc_`): X=[-0.601,-0.444], Y=[0.698,0.797], Z=[0.294,0.437]
-    # Fit sleek superellipse glass SNUGLY inside the red opening (never overflows bottom lip!)
-    mR_E, mR_I = build_superellipse_mirror_disc(-0.538, 0.748, 0.312, 0.044, 0.032, -14.0, "R", p_exp=2.6, segs=24)
+    # Right native red fender mirror pod (`por_17_962c_87_cockpit_mirrorR_misc_`):
+    # Exact plane fit to native `por_17_962c_87_cockpit_mirrorR_mirrorRight_`:
+    #   ctr=(-0.541, 0.747, 0.344), yaw=-38.0 deg, pitch=-7.0 deg, rx=0.068, ry=0.037!
+    # Fills 100% of the red exterior mirror pod opening cleanly!
+    mR_E, mR_I = build_superellipse_mirror_disc(
+        -0.541, 0.747, 0.342, 0.068, 0.037, -38.0, "R", p_exp=2.6, segs=24, pitch_deg=-7.0,
+    )
     # Matching sculpted 3D matte-black/carbon aero fender mirror pod + mounting stalk on LEFT!
     ml_x, ml_y, ml_z = +0.542, 0.748, 0.355
     pb_tub.add_sculpted_mirror_housing((ml_x, ml_y, ml_z), 0.094, 0.068, 0.088, +14.0, T_CARBON, T_TRIM, bullet=False, segs=28)
@@ -1332,8 +1355,8 @@ def build_porsche917k():
         [pb_tub, pb_dash, pb_gauge, pb_frame, pb_ctrl, pb_seat, pb_harn],
         [("L", mL_E, mL_I), ("R", mR_E, mR_I), ("M", mM_E, mM_I)],
         wheel_parts, hide_old_interior=False,
+        cockpit_fov=66, cockpit_ausblenden=hide_917,
     )
-    update_auto_meta(car_dir, vr_eye=vr_eye, spiegel3d=spiegel, hide_add=hide_917, cockpit_fov=66)
     return cabin_tris, wheel_tris, bsz
 
 
@@ -1341,19 +1364,21 @@ def build_porsche917k():
 # CAR 2: 1969 LOLA T70 Mk3B (RHD)
 # ==============================================================================
 def _lola_canopy_pt(s_z, s_ang, offset=0.0):
-    """Exact analytic Lola T70 Mk3B teardrop greenhouse surface matching tools/blender_lolat70.py."""
+    """Exact analytic Lola T70 Mk3B teardrop greenhouse surface matched 1:1 to lolat70/auto.bin
+    aufbau-local Karosserie (y_aufbau = y_world - 0.040m BODEN -> ZERO red roof/pillar bleed!)."""
     z_top_curve = [
         (0.00, -0.34), (0.24, -0.14), (0.48, 0.07), (0.60, 0.19),
         (0.78, 0.40),  (0.91, 0.56),  (1.00, 0.69),
     ]
+    # Exact aufbau-local Y measured directly from lolat70/auto.bin Karosserie (shifted -0.040m from world!)
     y_top_curve = [
-        (0.00, 0.964), (0.24, 0.970), (0.48, 0.958), (0.60, 0.922),
-        (0.78, 0.784), (0.91, 0.668), (1.00, 0.576),
+        (0.00, 0.924), (0.24, 0.930), (0.48, 0.918), (0.60, 0.882),
+        (0.78, 0.744), (0.91, 0.628), (1.00, 0.536),
     ]
     zc = _interp_curve(z_top_curve, s_z)
     yc = _interp_curve(y_top_curve, s_z)
     hw_base = 0.590 - 0.038 * _smoothstep(0.55, 1.0, s_z)
-    y_base = 0.608 - 0.025 * _smoothstep(0.60, 1.0, s_z)
+    y_base = 0.568 - 0.025 * _smoothstep(0.60, 1.0, s_z)
     ang = abs(s_ang)
     sx = 1.0 if s_ang >= 0.0 else -1.0
     x_abs = hw_base * (math.sin(ang * math.pi * 0.5) ** 0.78)
@@ -1391,13 +1416,13 @@ def build_lolat70():
     pb_seat = PartBuilder("INT_LOLA_Seats", rough=0.78, metal=0.04)
     pb_harn = PartBuilder("INT_LOLA_Harness", rough=0.82, metal=0.10)
 
-    # 1. Authentic 1969 Lola T70 Mk3B Riveted Brushed-Aluminum Monocoque Tub!
+    # 1. Authentic 1969 Lola T70 Mk3B Riveted Brushed-Aluminum Monocoque Tub (fine u_scale=6.5 -> ZERO horizontal stripes!)
     # Floor pan + stiffener ribs + heel tray
-    pb_tub.add_box((0.0, yf, 0.12), (1.04, 0.036, 1.06), T_ALU, bevel=0.008, segs=1, u_scale=2.2, v_scale=2.2)
+    pb_tub.add_box((0.0, yf, 0.12), (1.04, 0.036, 1.06), T_ALU, bevel=0.008, segs=1, u_scale=6.5, v_scale=6.5)
     for rx in (-0.34, -0.14, 0.14, 0.34):
         pb_tub.add_box((rx, yf + 0.022, 0.12), (0.018, 0.012, 0.96), T_TRIM, bevel=0.003, segs=1)
     # Central riveted aluminum spine/backbone tunnel + braided coolant tubes
-    pb_tub.add_box((0.0, yf + 0.088, 0.12), (0.145, 0.140, 1.02), T_ALU, bevel=0.018, segs=2)
+    pb_tub.add_box((0.0, yf + 0.088, 0.12), (0.145, 0.140, 1.02), T_ALU, bevel=0.018, segs=2, u_scale=6.5, v_scale=6.5)
     pb_tub.add_rivet_row((+0.055, yf + 0.158, -0.32), (+0.055, yf + 0.158, 0.56), 12, radius=0.0040)
     pb_tub.add_rivet_row((-0.055, yf + 0.158, -0.32), (-0.055, yf + 0.158, 0.56), 12, radius=0.0040)
     pb_ctrl.add_tube((+0.082, yf + 0.055, -0.34), (+0.082, yf + 0.055, 0.58), 0.012, T_CAGE, segs=24)
@@ -1405,58 +1430,55 @@ def build_lolat70():
 
     # Wide structural riveted aluminum fuel-tank pontoon sills (|X| in [0.432, 0.585] -> 2.6cm clear of wheel rim at -0.406!)
     for sg in (-1.0, 1.0):
-        pb_tub.add_box((sg * 0.508, yf + 0.195, 0.12), (0.152, 0.365, 1.06), T_ALU, bevel=0.018, segs=2, u_scale=2.2, v_scale=2.2)
+        pb_tub.add_box((sg * 0.508, yf + 0.195, 0.12), (0.152, 0.365, 1.06), T_ALU, bevel=0.018, segs=2, u_scale=6.5, v_scale=6.5)
         # Beveled dark rubber inner door-sill seal cap hugging below side window
         pb_canopy.add_box((sg * 0.520, yf + 0.392, 0.10), (0.155, 0.044, 1.02), T_TRIM, bevel=0.012, segs=2)
         # Rows of domed monocoque aluminum rivets along top inner edge & vertical flange!
         pb_tub.add_rivet_row((sg * 0.442, yf + 0.378, -0.34), (sg * 0.442, yf + 0.378, 0.56), 14, radius=0.0042)
         pb_tub.add_rivet_row((sg * 0.432, yf + 0.280, -0.34), (sg * 0.432, yf + 0.280, 0.56), 14, radius=0.0042, normal_dir=(-sg, 0.0, 0.0))
         # Forward footwell aluminum wheel-arch kick box sealing out exterior body completely
-        pb_tub.add_box((sg * 0.465, yf + 0.22, 0.54), (0.14, 0.42, 0.26), T_ALU, bevel=0.010, segs=1)
+        pb_tub.add_box((sg * 0.465, yf + 0.22, 0.54), (0.14, 0.42, 0.26), T_ALU, bevel=0.010, segs=1, u_scale=6.5, v_scale=6.5)
 
     # SEALED riveted aluminum front footwell bulkhead & sloped pedal firewall (strictly behind binnacle backplate Z>=0.455!)
-    pb_tub.add_box((0.0, yf + 0.23, 0.495), (0.96, 0.45, 0.045), T_ALU, bevel=0.010, segs=1, u_scale=2.2, v_scale=2.2)
+    pb_tub.add_box((0.0, yf + 0.23, 0.495), (0.96, 0.45, 0.045), T_ALU, bevel=0.010, segs=1, u_scale=6.5, v_scale=6.5)
     pb_tub.add_box((0.0, yf + 0.34, 0.472), (0.92, 0.14, 0.030), T_TRIM, bevel=0.008, segs=1)
     pb_tub.add_rivet_row((-0.40, yf + 0.39, 0.456), (+0.40, yf + 0.39, 0.456), 14, radius=0.0040, normal_dir=(0.0, 0.0, -1.0))
     # Rear riveted aluminum engine firewall bulkhead (Z=-0.37) + rear roll bar
-    pb_tub.add_box((0.0, yf + 0.37, -0.37), (1.06, 0.72, 0.045), T_ALU, bevel=0.012, segs=1, u_scale=2.2, v_scale=2.2)
+    pb_tub.add_box((0.0, yf + 0.37, -0.37), (1.06, 0.72, 0.045), T_ALU, bevel=0.012, segs=1, u_scale=6.5, v_scale=6.5)
     pb_tub.add_rivet_row((-0.44, yf + 0.64, -0.346), (+0.44, yf + 0.64, -0.346), 14, radius=0.0042, normal_dir=(0.0, 0.0, 1.0))
     pb_ctrl.add_curved_tube([(-0.42, yf + 0.36, -0.34), (-0.38, 0.78, -0.31), (0.0, 0.88, -0.30), (0.38, 0.78, -0.31), (0.42, yf + 0.36, -0.34)], 0.017, T_CAGE, segs=24)
 
-    # 2. Precision-Lofted Interior Canopy Headliner, Sealed A-Pillars & Roof Header (ELIMINATES red A-pillar/roof clip & sky gap!)
-    # Follow exact analytic _lola_canopy_pt surface cleanly offset inward (-0.030m) so interior wraps & seals the red exterior gullwing shell!
-    # a) Continuous curved dark Alcantara roof headliner (s_z in [0.00..0.63], s_ang in [-0.58..+0.58])
-    sz_roof = np.linspace(0.00, 0.63, 12)
-    sa_roof = np.linspace(-0.58, 0.58, 16)
-    g_ro = [[_lola_canopy_pt(sz, sa, offset=-0.014) for sa in sa_roof] for sz in sz_roof]
-    g_ri = [[_lola_canopy_pt(sz, sa, offset=-0.034) for sa in sa_roof] for sz in sz_roof]
-    pb_canopy.add_curved_shell(g_ro, g_ri, T_ALCANTARA, u_scale=2.0, v_scale=2.0)
+    # 2. Precision-Lofted Interior Canopy Headliner & Seamless A-Pillars locked 1:1 to lolat70/auto.bin Karosserie!
+    # Clean uniform inward offset (-0.015m outer / -0.028m inner) inside actual Karosserie inner roof/pillars
+    # -> ZERO red exterior roof/A-pillar bleed-through AND ZERO upper-right black step-notch!
+    sz_roof = np.linspace(0.00, 0.60, 14)
+    sa_roof = np.linspace(-0.61, 0.61, 18)
+    g_ro = [[_lola_canopy_pt(sz, sa, offset=-0.015) for sa in sa_roof] for sz in sz_roof]
+    g_ri = [[_lola_canopy_pt(sz, sa, offset=-0.028) for sa in sa_roof] for sz in sz_roof]
+    pb_canopy.add_curved_shell(g_ro, g_ri, T_ALCANTARA, u_scale=2.2, v_scale=2.2)
 
-    # b) Smooth continuous swept dark trim A-pillar interior fairings bridging roof header smoothly down to cowl (ZERO jagged step!)
+    # Smooth continuous swept dark trim A-pillar fairings starting seamlessly at s_z=0.56 with matching offset (-0.015..-0.028)
     for sg in (-1.0, 1.0):
-        sz_ap = np.linspace(0.54, 1.00, 12)
-        sa_ap = np.linspace(sg * 0.49, sg * 0.66, 6) if sg > 0 else np.linspace(sg * 0.66, sg * 0.49, 6)
-        g_ao = [[_lola_canopy_pt(sz, sa, offset=-0.012) for sa in sa_ap] for sz in sz_ap]
-        g_ai = [[_lola_canopy_pt(sz, sa, offset=-0.036) for sa in sa_ap] for sz in sz_ap]
+        sz_ap = np.linspace(0.54, 0.99, 14)
+        sa_ap = np.linspace(sg * 0.49, sg * 0.68, 6) if sg > 0 else np.linspace(sg * 0.68, sg * 0.49, 6)
+        g_ao = [[_lola_canopy_pt(sz, sa, offset=-0.015) for sa in sa_ap] for sz in sz_ap]
+        g_ai = [[_lola_canopy_pt(sz, sa, offset=-0.028) for sa in sa_ap] for sz in sz_ap]
         pb_canopy.add_curved_shell(g_ao, g_ai, T_TRIM, u_scale=2.2, v_scale=2.2)
 
         # Slanted B-pillar interior trim fairing
         sz_bp = np.linspace(-0.02, 0.08, 5)
         sa_bp = np.linspace(sg * 0.52, sg * 1.00, 8) if sg > 0 else np.linspace(sg * 1.00, sg * 0.52, 8)
-        g_bo = [[_lola_canopy_pt(sz, sa, offset=-0.014) for sa in sa_bp] for sz in sz_bp]
-        g_bi = [[_lola_canopy_pt(sz, sa, offset=-0.036) for sa in sa_bp] for sz in sz_bp]
+        g_bo = [[_lola_canopy_pt(sz, sa, offset=-0.015) for sa in sa_bp] for sz in sz_bp]
+        g_bi = [[_lola_canopy_pt(sz, sa, offset=-0.028) for sa in sa_bp] for sz in sz_bp]
         pb_canopy.add_curved_shell(g_bo, g_bi, T_TRIM, u_scale=2.2, v_scale=2.2)
 
-        # Rounded interior door-frame weatherstrip tube sealing the top of the gullwing window cleanly
-        pts_cant = [_lola_canopy_pt(sz, sg * 0.56, offset=-0.032) for sz in np.linspace(0.02, 0.98, 12)]
-        pb_canopy.add_curved_tube(pts_cant, 0.015, T_TRIM, segs=24)
+        # Continuous slim interior cant-rail weatherstrip tube along gullwing window top (ZERO step-notch!)
+        pts_cant = [_lola_canopy_pt(sz, sg * 0.555, offset=-0.024) for sz in np.linspace(0.02, 0.97, 16)]
+        pb_canopy.add_curved_tube(pts_cant, 0.012, T_TRIM, segs=24)
 
-    # c) Windshield top sunstrip header lip (seals front roof-to-windshield transition cleanly!)
-    sz_hd = np.linspace(0.58, 0.66, 4)
-    sa_hd = np.linspace(-0.56, 0.56, 14)
-    g_ho = [[_lola_canopy_pt(sz, sa, offset=-0.014) for sa in sa_hd] for sz in sz_hd]
-    g_hi = [[_lola_canopy_pt(sz, sa, offset=-0.036) for sa in sa_hd] for sz in sz_hd]
-    pb_canopy.add_curved_shell(g_ho, g_hi, T_TRIM, u_scale=2.0, v_scale=2.0)
+    # Smooth curved windshield header finish lip matching exact roof front edge (s_z=0.60)
+    hdr_pts = [_lola_canopy_pt(0.60, sa, offset=-0.025) for sa in np.linspace(-0.555, 0.555, 16)]
+    pb_canopy.add_curved_tube(hdr_pts, 0.011, T_TRIM, segs=24)
 
     # 3. Curved Anti-Glare Crinkle-Black Lola Dashboard + HOLLOW Smiths 5-Dial Binnacle + Aluminum Switch Plate
     dash_top = 0.602
@@ -1529,9 +1551,12 @@ def build_lolat70():
         (mw_c - 0.004) * 0.5, (mh_c - 0.004) * 0.5, m_yaw, "M", p_exp=3.4, segs=24,
     )
 
-    # Exterior front-fender bullet wing mirrors (`spiegel.L.pos[2] = 0.78 > 0.5` preserved for selftest!)
-    mL_E, mL_I = build_superellipse_mirror_disc(+0.698, 0.679, 0.796, 0.031, 0.031, +14.0, "L", p_exp=2.0, segs=24)
-    mR_E, mR_I = build_superellipse_mirror_disc(-0.698, 0.679, 0.796, 0.031, 0.031, -14.0, "R", p_exp=2.0, segs=24)
+    # Exterior front-fender bullet wing mirrors shifted rearward proud of Karosserie bullet rim (Z=0.7988)
+    # & Details_Technik static disc (Z=0.8035) -> BOTH L & R show crisp live reflections!
+    for sg in (+1.0, -1.0):
+        pb_canopy.add_ring_bezel((sg * 0.701, 0.679, 0.792), 0.036, 0.032, 0.008, T_TRIM, rot_euler=(0.0, math.radians(sg * 8.0), 0.0), segs=28)
+    mL_E, mL_I = build_superellipse_mirror_disc(+0.701, 0.679, 0.789, 0.033, 0.028, +8.0, "L", p_exp=2.0, segs=24)
+    mR_E, mR_I = build_superellipse_mirror_disc(-0.701, 0.679, 0.789, 0.033, 0.028, -8.0, "R", p_exp=2.0, segs=24)
 
     spiegel = {
         "L": {"pos": [0.732, 0.679, 0.780], "yaw": 14.0},
@@ -1543,162 +1568,261 @@ def build_lolat70():
         [pb_tub, pb_canopy, pb_dash, pb_gauge, pb_ctrl, pb_seat, pb_harn],
         [("L", mL_E, mL_I), ("R", mR_E, mR_I), ("M", mM_E, mM_I)],
         wheel_parts, hide_old_interior=True,
+        cockpit_fov=66, cockpit_ausblenden=["INT_Cockpit"],
     )
-    update_auto_meta(car_dir, vr_eye=vr_eye, spiegel3d=spiegel, hide_add=["INT_Cockpit"], cockpit_fov=66)
     return cabin_tris, wheel_tris, bsz
 
 
 # ==============================================================================
-# CAR 3: VINTAGE OPEN-TOP ITALIAN SPORTS RACER (`spider`, LHD)
+# CAR 3: MODERN YELLOW LMP / TRACKDAY BARCHETTA (`spider`, LHD — Spider NG1!)
 # ==============================================================================
+def _add_spider_lmp_steering_wheel(pb_rim, pb_spokes, pb_accent, pivot, tilt_deg):
+    """Unbranded modern flat-bottom suede motorsport steering wheel (36x14 rim + yellow 12-o'clock band,
+    3 sculpted carbon/alu spokes, billet QR hub, 4 thumb pushbuttons — ZERO wood, ZERO Alfa badge!)."""
+    W = Matrix.Translation(Vector(pivot)) @ Matrix.Rotation(math.radians(tilt_deg), 4, "X")
+    R = 0.155
+    segs_maj = 36
+    segs_min = 14
+
+    rings = []
+    for i in range(segs_maj):
+        a = i * math.tau / segs_maj
+        ca, sa = math.cos(a), math.sin(a)
+        # Modern flat-bottom D-shaped motorsport rim (clamps lower Y at -0.132!)
+        rx_c = R * ca
+        ry_c = max(-0.132, R * sa)
+        # Smooth normal direction in wheel XY plane
+        rad_len = max(1e-5, math.hypot(rx_c, ry_c))
+        nx, ny = rx_c / rad_len, ry_c / rad_len
+        # Ergonomic 10-and-2 thumb swellings
+        deg = math.degrees(a)
+        g10 = math.exp(-((deg - 154.0) / 18.0) ** 2)
+        g2 = math.exp(-((deg - 26.0) / 18.0) ** 2)
+        r_tube = 0.0168 + 0.0036 * (g10 + g2)
+        ring = []
+        for j in range(segs_min):
+            b = j * math.tau / segs_min
+            cb, sb = math.cos(b), math.sin(b)
+            px = rx_c + nx * (r_tube * cb)
+            py = ry_c + ny * (r_tube * cb)
+            pz = r_tube * 0.92 * sb
+            ring.append(pb_rim.bm.verts.new(W @ Vector((px, py, pz))))
+        rings.append(ring)
+
+    u0_s, v0_s, du_s, dv_s = _tile_uv_bounds(T_ALCANTARA, pad=0.012)
+    u0_y, v0_y, du_y, dv_y = _tile_uv_bounds(T_WHEEL_SUEDE, sub=UV_YELLOW_STRIPE, pad=0.005)
+    for i in range(segs_maj):
+        inext = (i + 1) % segs_maj
+        a_mid = (i + 0.5) * 360.0 / segs_maj
+        is_top_mark = abs(a_mid - 90.0) < 6.8
+        u0, v0, du, dv = (u0_y, v0_y, du_y, dv_y) if is_top_mark else (u0_s, v0_s, du_s, dv_s)
+        for j in range(segs_min):
+            jnext = (j + 1) % segs_min
+            f = pb_rim.bm.faces.new((rings[i][j], rings[inext][j], rings[inext][jnext], rings[i][jnext]))
+            va = abs(((j / float(segs_min)) * 2.0) - 1.0)
+            vb = abs((((j + 1) / float(segs_min)) * 2.0) - 1.0)
+            ua = 0.5 if is_top_mark else ((i % 4) / 4.0)
+            ub = 0.5 if is_top_mark else (((i % 4) + 1) / 4.0)
+            f.loops[0][pb_rim.uv_layer].uv = (u0 + ua * du, v0 + va * dv)
+            f.loops[1][pb_rim.uv_layer].uv = (u0 + ub * du, v0 + va * dv)
+            f.loops[2][pb_rim.uv_layer].uv = (u0 + ub * du, v0 + vb * dv)
+            f.loops[3][pb_rim.uv_layer].uv = (u0 + ua * du, v0 + vb * dv)
+
+    # Sculpted matte-carbon 3-spoke center spider & chamfered 6-bolt billet hub (ZERO brand badge!)
+    rot_w = (math.radians(tilt_deg), 0.0, 0.0)
+    # Central carbon mounting hub plate
+    pb_spokes.add_box(W @ Vector((0.0, -0.004, 0.012)), (0.115, 0.088, 0.011), T_CARBON, rot_euler=rot_w, bevel=0.004, segs=2, u_scale=6.0, v_scale=6.0)
+    # Left & right horizontal motorsport spokes (slight ergonomic dip)
+    for sg in (-1.0, 1.0):
+        s_rot = (math.radians(tilt_deg), 0.0, math.radians(sg * 6.0))
+        pb_spokes.add_box(W @ Vector((sg * 0.095, -0.008, 0.010)), (0.102, 0.030, 0.010), T_CARBON, rot_euler=s_rot, bevel=0.0035, segs=2, u_scale=6.0, v_scale=6.0)
+        # Thumb pushbutton switches (radio / pit-limiter) on spoke wings
+        pb_accent.add_tube(W @ Vector((sg * 0.078, +0.014, 0.006)), W @ Vector((sg * 0.078, +0.014, -0.004)), 0.0065, T_HARNESS if sg > 0 else T_WHEEL_SUEDE, segs=24)
+    # Lower 6-o'clock twin-rail split motorsport spoke meeting flat bottom rim
+    for sg in (-1.0, 1.0):
+        pb_spokes.add_box(W @ Vector((sg * 0.018, -0.078, 0.010)), (0.014, 0.108, 0.010), T_CARBON, rot_euler=rot_w, bevel=0.003, segs=2, u_scale=6.0, v_scale=6.0)
+    pb_spokes.add_box(W @ Vector((0.0, -0.125, 0.008)), (0.058, 0.020, 0.011), T_CARBON, rot_euler=rot_w, bevel=0.003, segs=1, u_scale=6.0, v_scale=6.0)
+
+    # Billet quick-release hub boss + 6 socket bolts + clean matte-black motorsport center cap!
+    pb_spokes.add_tube(W @ Vector((0.0, 0.0, 0.016)), W @ Vector((0.0, 0.0, 0.078)), 0.036, T_TRIM, segs=28, r1=0.042)
+    pb_spokes.add_tube(W @ Vector((0.0, 0.0, 0.036)), W @ Vector((0.0, 0.0, 0.052)), 0.041, T_ALU, segs=28)
+    pb_rim.add_tube(W @ Vector((0.0, 0.0, 0.009)), W @ Vector((0.0, 0.0, -0.004)), 0.029, T_TRIM, segs=28, r1=0.026)
+    pb_spokes.add_ring_bezel(W @ Vector((0.0, 0.0, -0.003)), 0.032, 0.026, 0.007, T_ALU, rot_euler=rot_w, segs=28)
+    for k in range(6):
+        ab = math.radians(30.0 + k * 60.0)
+        p0 = W @ Vector((0.037 * math.cos(ab), 0.037 * math.sin(ab), 0.009))
+        p1 = W @ Vector((0.037 * math.cos(ab), 0.037 * math.sin(ab), 0.002))
+        pb_spokes.add_tube(p0, p1, 0.0028, T_ALU, segs=24)
+
+
 def build_spider():
     cid = "spider"
     car_dir = os.path.join(AUTOS_DIR, cid)
-    # Spider NG1 yellow Karosserie has solid engine bulkhead at Z<=-0.045 and genuine open cockpit well at Z=[0.00, +0.96].
-    # Place vr_eye & entire open-top roadster cockpit cleanly INSIDE the real open cockpit well (zero yellow wall occlusion!).
-    dx, sw_y, sw_z = 0.310, 0.685, 0.505  # LHD
-    wheel_parts, lenkrad = extract_v31_wheel(car_dir, target_pivot=(dx, sw_y, sw_z))
-
-    vr_eye = [0.310, 0.925, 0.135]  # 18 cm clear ahead of Z=-0.045 yellow bulkhead, clear sightline over yellow hood (Y<=0.785)!
+    # Modern yellow Spider NG1 LMP/trackday barchetta (open cockpit well Z=[0.00,+0.96], |X|<=0.60).
+    # ZERO 1960s Alfa windshield frame, ZERO wood wheel, ZERO Alfa badge!
+    dx, sw_y, sw_z = 0.310, 0.678, 0.505  # LHD (open upper arch maps to Y=[0.628..0.774] at Z=0.688!)
+    sw_tilt = 18.0
+    vr_eye = [0.310, 0.920, 0.135]
     yf = 0.215
 
-    pb_tub = PartBuilder("INT_SPIDER_Tub", rough=0.80, metal=0.06)
-    pb_dash = PartBuilder("INT_SPIDER_Dash", rough=0.76, metal=0.10)
-    pb_gauge = PartBuilder("INT_LiveDash", rolle="cockpit_emissive", rough=0.14, metal=0.05, open_driver_facing=True)
-    pb_chrome = PartBuilder("INT_SPIDER_Chrome", rough=0.22, metal=0.88)
-    pb_ctrl = PartBuilder("INT_SPIDER_Controls", rough=0.34, metal=0.72)
-    pb_seat = PartBuilder("INT_SPIDER_Seats", rough=0.74, metal=0.04)
+    pb_tub = PartBuilder("INT_SPIDER_Tub", rough=0.42, metal=0.18)
+    pb_dash = PartBuilder("INT_SPIDER_Dash", rough=0.84, metal=0.06)
+    pb_aero = PartBuilder("INT_SPIDER_Aero", rough=0.22, metal=0.28)
+    pb_gauge = PartBuilder("INT_LiveDash", rolle="cockpit_emissive", rough=0.06, metal=0.02, open_driver_facing=True)
+    pb_shift = PartBuilder("INT_SPIDER_ShiftLED", rolle="cockpit_shift", rough=0.10, metal=0.0, open_driver_facing=True)
+    pb_ctrl = PartBuilder("INT_SPIDER_Controls", rough=0.28, metal=0.78)
+    pb_seat = PartBuilder("INT_SPIDER_Seats", rough=0.76, metal=0.05)
     pb_harn = PartBuilder("INT_SPIDER_Harness", rough=0.82, metal=0.10)
+    pb_sw_rim = PartBuilder("INT_Wheel_SPIDER_Rim", gruppe="lenkrad", rolle="cockpit", rough=0.84, metal=0.04)
+    pb_sw_spk = PartBuilder("INT_Wheel_SPIDER_Spokes", gruppe="lenkrad", rolle="cockpit", rough=0.34, metal=0.58)
+    pb_sw_acc = PartBuilder("INT_Wheel_SPIDER_Accent", gruppe="lenkrad", rolle="cockpit", rough=0.32, metal=0.15)
 
-    # 1. 100% Sealed Vintage Roadster Cockpit Tub snugly fitted inside Karosserie well (Z in [-0.02, +0.92])
-    pb_tub.add_box((0.0, yf, 0.45), (1.18, 0.040, 0.96), T_FLOOR, bevel=0.010, segs=1, u_scale=2.4, v_scale=2.4)
-    # Brushed aluminum central transmission tunnel with stitched leather knee pads & rivet lines!
-    pb_chrome.add_box((0.0, yf + 0.13, 0.44), (0.20, 0.24, 0.92), T_ALU, bevel=0.026, segs=2, u_scale=2.4, v_scale=2.4)
-    pb_tub.add_box((+0.108, yf + 0.19, 0.54), (0.024, 0.13, 0.48), T_LEATHER, bevel=0.010, segs=2)
-    pb_tub.add_box((-0.108, yf + 0.19, 0.54), (0.024, 0.13, 0.48), T_LEATHER, bevel=0.010, segs=2)
-    pb_chrome.add_rivet_row((+0.084, yf + 0.252, 0.04), (+0.084, yf + 0.252, 0.84), 12, radius=0.0038)
-    pb_chrome.add_rivet_row((-0.084, yf + 0.252, 0.04), (-0.084, yf + 0.252, 0.84), 12, radius=0.0038)
+    _add_spider_lmp_steering_wheel(pb_sw_rim, pb_sw_spk, pb_sw_acc, (dx, sw_y, sw_z), sw_tilt)
+    lenkrad = {
+        "pivot": [round(dx, 4), round(sw_y, 4), round(sw_z, 4)],
+        "tilt_deg": round(sw_tilt, 2),
+        "faktor": 2.6,
+    }
 
-    # Deep sealed front firewall bulkhead + sloped toe-board + wheel-arch kick seals (Z=0.92 -> zero tire peek!)
-    pb_tub.add_box((0.0, yf + 0.25, 0.92), (1.02, 0.50, 0.060), T_TRIM, bevel=0.012, segs=1)
+    # 1. 100% Sealed Modern Carbon LMP Monocoque Tub inside yellow Karosserie well (Z in [-0.02, +0.92])
+    pb_tub.add_box((0.0, yf, 0.45), (1.18, 0.040, 0.96), T_FLOOR, bevel=0.010, segs=1, u_scale=3.0, v_scale=3.0)
+    # Anti-slip machined billet driver heel plate
+    pb_ctrl.add_box((dx, yf + 0.023, 0.68), (0.30, 0.008, 0.28), T_ALU, bevel=0.002, segs=1, u_scale=4.0, v_scale=4.0)
+    # Sculpted matte-carbon LMP central spine tunnel with Alcantara knee bolsters!
+    pb_tub.add_box((0.0, yf + 0.135, 0.44), (0.215, 0.250, 0.92), T_CARBON, bevel=0.024, segs=3, u_scale=6.0, v_scale=6.0)
+    for sg in (-1.0, 1.0):
+        pb_dash.add_box((sg * 0.114, yf + 0.195, 0.54), (0.022, 0.125, 0.46), T_ALCANTARA, bevel=0.010, segs=2)
+    # Deep sealed carbon front firewall bulkhead + sloped toe-board (Z=0.92 -> ZERO tire peek!)
+    pb_tub.add_box((0.0, yf + 0.25, 0.92), (1.04, 0.50, 0.060), T_CARBON, bevel=0.012, segs=1, u_scale=6.0, v_scale=6.0)
     pb_tub.add_box((0.0, yf + 0.13, 0.84), (0.98, 0.24, 0.052), T_FLOOR, rot_euler=(math.radians(-30.0), 0.0, 0.0), bevel=0.010, segs=1)
-    # Tapered under-hood cowl tray tucked cleanly beneath yellow Karosserie coaming (Y<=0.71, never pokes through hood!)
-    pb_tub.add_box((0.0, 0.655, 0.78), (0.92, 0.075, 0.22), T_ALCANTARA, bevel=0.014, segs=2)
-    pb_tub.add_box((0.0, 0.665, 0.90), (0.72, 0.065, 0.14), T_ALCANTARA, bevel=0.012, segs=2)
-    # Rear quilted leather cockpit firewall right in front of yellow rear engine bulkhead (Z=-0.02)
-    pb_tub.add_box((0.0, yf + 0.34, -0.02), (1.16, 0.66, 0.048), T_LEATHER, bevel=0.014, segs=2)
+    # Tapered dark under-hood cowl tray cleanly beneath yellow Karosserie nose coaming
+    pb_dash.add_box((0.0, 0.655, 0.78), (0.92, 0.072, 0.22), T_ALCANTARA, bevel=0.014, segs=2)
+    pb_dash.add_box((0.0, 0.665, 0.90), (0.72, 0.062, 0.14), T_ALCANTARA, bevel=0.012, segs=2)
+    # Carbon rear engine firewall bulkhead right ahead of yellow rear engine deck (Z=-0.02)
+    pb_tub.add_box((0.0, yf + 0.34, -0.02), (1.16, 0.66, 0.048), T_CARBON, bevel=0.014, segs=2, u_scale=6.0, v_scale=6.0)
 
-    # Quilted leather inner door cards + padded upper cockpit coaming rolls hugging inside yellow exterior sills (|X| ~ 0.57)
+    # High structural carbon monocoque side sills & modern Alcantara cockpit coaming rolls (|X| ~ 0.57)
     for sg in (-1.0, 1.0):
-        add_vintage_door_card(pb_tub, pb_ctrl, sg, x_card=0.568, y_bot=yf + 0.01, y_top=0.655,
-                              z_min=0.00, z_max=0.64, card_tile=T_LEATHER, sill_tile=T_ALCANTARA,
-                              chrome_strip=True, window_crank=False)
-        # Forward footwell side wheel-arch splash box sealing corners cleanly
-        pb_tub.add_box((sg * 0.525, yf + 0.22, 0.76), (0.12, 0.44, 0.36), T_TRIM, bevel=0.010, segs=1)
-        # Sculpted leather headrest fairing bolster on rear firewall behind each seat
-        pb_seat.add_sphere((sg * 0.31, 0.80, 0.01), 0.105, T_LEATHER, segs=24, rings=14, scale=(1.0, 0.85, 0.52))
+        pb_tub.add_box((sg * 0.568, yf + 0.225, 0.32), (0.052, 0.440, 0.66), T_CARBON, bevel=0.014, segs=2, u_scale=6.0, v_scale=6.0)
+        pb_dash.add_box((sg * 0.560, 0.662, 0.34), (0.068, 0.042, 0.68), T_ALCANTARA, bevel=0.014, segs=2)
+        pb_tub.add_box((sg * 0.525, yf + 0.22, 0.76), (0.12, 0.44, 0.36), T_CARBON, bevel=0.010, segs=1, u_scale=6.0, v_scale=6.0)
+        # Modern twin LMP tubular rollover hoops & sculpted Alcantara headrest pads behind driver & passenger
+        pb_ctrl.add_curved_tube([
+            (sg * 0.16, 0.65, 0.01),
+            (sg * 0.19, 0.86, 0.00),
+            (sg * 0.31, 0.94, 0.00),
+            (sg * 0.43, 0.86, 0.00),
+            (sg * 0.46, 0.65, 0.01),
+        ], 0.017, T_CAGE, segs=24)
+        pb_seat.add_box((sg * 0.31, 0.815, 0.022), (0.20, 0.145, 0.065), T_ALCANTARA, bevel=0.022, segs=2)
 
-    # 2. Sculpted Stitched-Leather Italian Roadster Dashboard + Brushed Alu Center Stack + HOLLOW Veglia Binnacle
+    # 2. SLEEK MODERN LOW CURVED DARK AERO WINDSCREEN COAMING (MATCHES EXTERIOR SPIDER NG1 BARCHETTA!)
+    # Smoothly sweeps over the yellow cowl front edge (Z=0.76..0.98) up to a low aero wind-deflector lip
+    # at Y=0.815 center, dropping gracefully to Y=0.705 at |X|=0.54 — ZERO tall 1960s chrome windshield frame!
+    n_u_as = 20
+    n_s_as = 6
+    as_out, as_in = [], []
+    for k_s in range(n_s_as):
+        t_s = k_s / float(n_s_as - 1)  # 0 = front cowl base, 1 = rear aero deflector lip
+        ro, ri = [], []
+        for k_u in range(n_u_as + 1):
+            u = -1.0 + 2.0 * (k_u / float(n_u_as))
+            u2 = u * u
+            x = u * (0.545 - 0.045 * t_s)
+            z_base = 0.985 - 0.320 * u2
+            z_lip = 0.785 - 0.240 * u2
+            z = z_base + (z_lip - z_base) * t_s
+            y_base = 0.728 - 0.050 * u2
+            # Sleek curved LMP barchetta aeroscreen crest (rises +8.8 cm at center, blends cleanly into sills!)
+            arch = max(0.0, 1.0 - 1.12 * u2) ** 0.75
+            y_lip = y_base + 0.092 * arch
+            y = y_base + (y_lip - y_base) * (t_s ** 0.82)
+            ro.append((x, y + 0.010, z + 0.005))
+            ri.append((x, y, z))
+        as_out.append(ro)
+        as_in.append(ri)
+    pb_aero.add_curved_shell(as_out, as_in, T_CARBON, u_scale=6.0, v_scale=6.0)
+    # Matte rubberized top aero deflector edge molding along trailing lip
+    lip_as = [as_in[-1][k] for k in range(n_u_as + 1)]
+    pb_dash.add_curved_tube(lip_as, 0.0075, T_TRIM, segs=24, cap_ends=True)
+
+    # 3. SCULPTED MATTE-CARBON & ALCANTARA LMP MOTORSPORT DASHBOARD + DIGITAL CLUSTER + SWITCH CONSOLE!
     dash_top = 0.715
-    z_dash_front = 0.625
-    # Continuous rear cowl deck strictly behind binnacle backplate (fits cleanly inside Karosserie inner|X|=0.48..0.52)
-    pb_dash.add_box((0.0, dash_top - 0.016, 0.755), (0.96, 0.044, 0.14), T_ALCANTARA, bevel=0.014, segs=2)
-    # Upper dash wings left & right of binnacle (binnacle at dx=+0.31, outer X in [+0.18, +0.44])
-    pb_dash.add_box((+0.478, dash_top - 0.016, 0.665), (0.080, 0.044, 0.115), T_ALCANTARA, bevel=0.010, segs=2)
-    pb_dash.add_box((-0.170, dash_top - 0.016, 0.665), (0.70, 0.044, 0.115), T_ALCANTARA, bevel=0.014, segs=2)
-    # Main leather dashboard fascia split cleanly under binnacle so NOTHING clips twin Veglia gauges!
-    pb_dash.add_box((-0.165, 0.620, 0.680), (0.69, 0.145, 0.125), T_LEATHER, bevel=0.018, segs=2)
-    pb_dash.add_box((+0.478, 0.620, 0.680), (0.080, 0.145, 0.125), T_LEATHER, bevel=0.014, segs=2)
-    pb_dash.add_box((dx, 0.592, 0.685), (0.275, 0.092, 0.120), T_LEATHER, bevel=0.014, segs=2)  # Y_max = 0.638 < binnacle bottom!
-    pb_dash.add_box((0.0, 0.535, 0.695), (1.02, 0.056, 0.115), T_TRIM, bevel=0.016, segs=2)
-    # Horizontal brushed-aluminum Italian sports-racer dash accent strip (passenger side only — clear of center aux dials!)
-    pb_chrome.add_box((-0.295, 0.648, z_dash_front - 0.008), (0.36, 0.014, 0.012), T_ALU, bevel=0.003, segs=1)
-    # Classic leather-wrapped passenger grab bar (right side)
-    pb_ctrl.add_curved_tube([(-0.19, 0.640, 0.620), (-0.20, 0.640, 0.572), (-0.43, 0.640, 0.572), (-0.44, 0.640, 0.620)], 0.011, T_LEATHER, segs=24)
-    pb_chrome.add_box((-0.19, 0.640, 0.616), (0.022, 0.032, 0.012), T_ALU, bevel=0.002, segs=1)
-    pb_chrome.add_box((-0.44, 0.640, 0.616), (0.022, 0.032, 0.012), T_ALU, bevel=0.002, segs=1)
+    # Continuous matte-Alcantara anti-glare upper cowl deck
+    pb_dash.add_box((0.0, dash_top - 0.016, 0.760), (0.98, 0.044, 0.16), T_ALCANTARA, bevel=0.014, segs=2)
+    # Sculpted curved carbon fascia wings & lower knee bolster
+    pb_tub.add_box((-0.170, 0.625, 0.696), (0.69, 0.145, 0.115), T_CARBON, bevel=0.016, segs=2, u_scale=6.0, v_scale=6.0)
+    pb_tub.add_box((+0.478, 0.625, 0.678), (0.085, 0.145, 0.125), T_CARBON, bevel=0.014, segs=2, u_scale=6.0, v_scale=6.0)
+    pb_tub.add_box((dx, 0.592, 0.685), (0.275, 0.092, 0.120), T_CARBON, bevel=0.014, segs=2, u_scale=6.0, v_scale=6.0)
+    pb_dash.add_box((0.0, 0.535, 0.708), (1.02, 0.056, 0.105), T_TRIM, bevel=0.016, segs=2)
 
-    # HOLLOW sculpted leather-wrapped double-brow visor binnacle behind 3-spoke wood/alloy wheel (`dx=0.31`)!
-    bin_cy = sw_y + 0.062  # 0.747 -> cavity Y in [0.697, 0.797], full circular Veglia dials clear above hub!
-    bin_cz = 0.652         # backplate at Z = 0.700
-    pb_dash.add_hollow_binnacle((dx, bin_cy, bin_cz), inner_w=0.224, inner_h=0.100, depth=0.096,
-                                wall=0.015, tile=T_LEATHER, back_tile=T_TRIM, segs=28, visor_overhang=0.034)
-    # Twin large 32-seg chrome-bezeled Veglia Tachometer + Speedometer inside driver binnacle!
-    add_classic_5dial_cluster(pb_dash, pb_gauge, dx, bin_cy - 0.004, z_dial=0.690,
-                              layout="spider_main", scale=0.96, bezel_tile=T_ALU, dial_tilt_deg=8.0)
+    # HOLLOW sculpted carbon/Alcantara binnacle visor housing a crisp LIVE Bosch DDU10 Digital Motorsport Cluster!
+    # 100% centered inside open upper steering wheel arch (Y=[0.628..0.774]) AND cleanly proud of dash deck (Z<0.680)!
+    bin_cy = 0.710  # DDU10 Y=[0.661..0.743], Shift-LED Y=0.748 -> 100% unobstructed through wheel arch & binnacle brow!
+    bin_cz = 0.632
+    pb_dash.add_hollow_binnacle((dx, bin_cy + 0.004, bin_cz), inner_w=0.214, inner_h=0.110, depth=0.076,
+                                wall=0.012, tile=T_ALCANTARA, back_tile=T_TRIM, segs=28, visor_overhang=0.012, boxy=True)
+    ddu_rot = (math.radians(8.0), 0.0, 0.0)
+    ddu_mat = Matrix.Translation(Vector((dx, bin_cy - 0.008, 0.652))) @ _rot_mat(ddu_rot)
+    # Recessed carbon bezel frame around DDU10
+    pb_tub.add_box(ddu_mat @ Vector((0.0, 0.0, 0.008)), (0.184, 0.092, 0.010), T_CARBON, rot_euler=ddu_rot, bevel=0.003, segs=2, u_scale=6.0, v_scale=6.0)
+    pb_gauge.add_panel_quad(ddu_mat @ Vector((0.0, 0.0, -0.0018)), 0.172, 0.082, T_GT3_DASH, sub=UV_DDU10, rot_euler=ddu_rot)
+    # Dedicated FIA live Shift-LED strip tucked cleanly above DDU10 inside binnacle!
+    pb_dash.add_box((dx, bin_cy + 0.042, 0.648), (0.128, 0.011, 0.010), T_TRIM, rot_euler=ddu_rot, bevel=0.002, segs=1)
+    pb_shift.add_panel_quad((dx, bin_cy + 0.042, 0.642), 0.118, 0.008, T_GT3_DASH, sub=UV_SHIFT_ROW, rot_euler=ddu_rot)
 
-    # Brushed-aluminum angled Center Gauge & Toggle Stack (3 chrome-ringed Veglia aux dials OIL/WATER/FUEL + 4 chrome toggles!)
-    cs_rot = (math.radians(14.0), math.radians(-6.0), 0.0)
-    cs_mat = Matrix.Translation(Vector((0.0, 0.622, 0.614))) @ _rot_mat(cs_rot)
-    pb_dash.add_box(cs_mat @ Vector((0.0, 0.0, 0.014)), (0.212, 0.142, 0.028), T_TRIM, rot_euler=cs_rot, bevel=0.006, segs=2)
-    pb_chrome.add_box(cs_mat @ Vector((0.0, 0.0, 0.002)), (0.195, 0.126, 0.005), T_ALU, rot_euler=cs_rot, bevel=0.002, segs=1)
-    for ox, uv_box in ((+0.060, UV_CL_OIL), (0.0, UV_CL_WATER), (-0.060, UV_CL_FUEL)):
-        p_g = cs_mat @ Vector((ox, +0.028, -0.002))
-        pb_chrome.add_ring_bezel(p_g, 0.0250, 0.0210, 0.010, T_ALU, rot_euler=cs_rot, segs=32)
-        pb_gauge.add_disc(cs_mat @ Vector((ox, +0.028, -0.0035)), 0.0214, T_CLASSIC_GAUGE, sub=uv_box, rot_euler=cs_rot, segs=32)
+    # Driver-cant Carbon Motorsport Center Switch Console (cleanly proud of fascia, ZERO clipped dials or dash overlap!)
+    cs_rot = (math.radians(18.0), math.radians(-10.0), 0.0)
+    cs_mat = Matrix.Translation(Vector((-0.015, 0.610, 0.584))) @ _rot_mat(cs_rot)
+    pb_tub.add_box(cs_mat @ Vector((0.0, 0.0, 0.018)), (0.202, 0.164, 0.036), T_CARBON, rot_euler=cs_rot, bevel=0.008, segs=2, u_scale=6.0, v_scale=6.0)
+    pb_ctrl.add_box(cs_mat @ Vector((0.0, 0.0, 0.002)), (0.186, 0.148, 0.005), T_ALU, rot_euler=cs_rot, bevel=0.002, segs=1)
+    pb_gauge.add_panel_quad(cs_mat @ Vector((0.0, 0.0, -0.0015)), 0.178, 0.140, T_SWITCHES, sub=UV_SWITCH_FULL, rot_euler=cs_rot)
     for i in range(4):
-        tx = 0.056 - i * 0.038
-        pb_ctrl.add_toggle_switch(cs_mat @ Vector((tx, -0.034, -0.002)), rot_euler=cs_rot,
-                                  flipped_up=(i in (0, 2)), guarded=(i == 0))
-        pb_ctrl.add_warning_jewel(cs_mat @ Vector((tx, -0.012, -0.002)), rot_euler=cs_rot,
-                                  radius=0.0040, jewel_tile=T_HARNESS if i == 0 else T_ALU)
+        sx_l = 0.052 - i * 0.035
+        pb_ctrl.add_toggle_switch(cs_mat @ Vector((sx_l, -0.005, -0.0025)), rot_euler=cs_rot, flipped_up=(i in (0, 2, 3)), guarded=(i == 0))
+    for rx_l in (+0.056, -0.056):
+        pb_ctrl.add_rotary_knob(cs_mat @ Vector((rx_l, -0.044, -0.0022)), rot_euler=cs_rot, radius=0.0095, depth=0.012, tile=T_TRIM, cap_tile=T_ALU)
 
-    # 3. Authentic Vintage Italian Roadster Chrome Windshield Frame (Wrap-Around Open-Top Aero Screen seated cleanly on yellow coaming!)
-    base_pts = []
-    top_pts = []
-    for k in range(17):
-        u = -1.0 + 2.0 * (k / 16.0)  # -1 (right) to +1 (left)
-        xb = u * 0.520
-        zb = 0.895 - 0.295 * (u * u)
-        yb = 0.748 - 0.044 * (u * u)
-        base_pts.append((xb, yb, zb))
-        xt = u * 0.485
-        zt = 0.635 - 0.220 * (u * u)
-        yt = 1.072 - 0.042 * (u * u)
-        top_pts.append((xt, yt, zt))
-    pb_chrome.add_curved_tube(base_pts, 0.011, T_ALU, segs=24)
-    pb_chrome.add_curved_tube(top_pts, 0.012, T_ALU, segs=24)
-    for idx_end in (0, -1):
-        p0, p1 = Vector(base_pts[idx_end]), Vector(top_pts[idx_end])
-        p_mid = p0.lerp(p1, 0.5) + Vector((0.015 if idx_end == -1 else -0.015, 0.012, 0.015))
-        pb_chrome.add_curved_tube([p0, p_mid, p1], 0.013, T_ALU, segs=24)
-        # Seamless machined chrome elbow corner cap joining top rail & raked A-pillar!
-        pb_chrome.add_sphere(p1, 0.0145, T_ALU, segs=24, rings=12)
-        pb_chrome.add_box(p0 + Vector((0.0, 0.022, -0.014)), (0.022, 0.052, 0.060), T_ALU, bevel=0.005, segs=1)
-    # Iconic central vertical vintage chrome tension rod from cowl up to top windscreen rail!
-    pb_chrome.add_tube((0.0, 0.750, 0.880), (0.0, 1.068, 0.635), 0.0055, T_ALU, segs=24)
+    # Passenger-side carbon telemetry/ECU module & grab rail
+    pb_tub.add_box((-0.34, 0.628, 0.625), (0.22, 0.082, 0.028), T_CARBON, bevel=0.006, segs=2, u_scale=6.0, v_scale=6.0)
+    pb_ctrl.add_box((-0.34, 0.628, 0.608), (0.19, 0.056, 0.008), T_ALU, bevel=0.002, segs=1)
 
-    # 4. Steering Column, Iconic Gated Chrome H-Pattern Shifter, Handbrake & Drilled Pedals
-    col_dir = Vector((0.0, -math.sin(math.radians(20.0)), math.cos(math.radians(20.0))))
-    pb_ctrl.add_tube(Vector((dx, sw_y, sw_z)) + col_dir * 0.085, Vector((dx, sw_y, sw_z)) + col_dir * 0.26, 0.026, T_ALU, segs=24, r1=0.032)
-    for sg in (-1.0, 1.0):
-        ps0 = Vector((dx, sw_y, sw_z)) + col_dir * 0.11 + Vector((sg * 0.024, 0.006, 0.0))
-        ps1 = ps0 + Vector((sg * 0.088, 0.018, -0.005))
-        pb_ctrl.add_tube(ps0, ps1, 0.0045, T_ALU, segs=24)
-        pb_ctrl.add_sphere(ps1, 0.0075, T_TRIM, segs=24, rings=10)
-    # Iconic Alfa/Ferrari gated H-pattern chrome shifter on aluminum tunnel!
-    add_gated_shifter(pb_ctrl, 0.0, yf + 0.252, 0.465, height=0.180, knob_tile=T_WOOD, knob_r=0.020,
-                      gate_w=0.076, gate_l=0.096, lean_z=-0.015)
-    # Classic chrome/leather handbrake lever behind shifter
-    pb_ctrl.add_box((0.0, yf + 0.255, 0.22), (0.036, 0.028, 0.085), T_TRIM, bevel=0.005, segs=1)
-    pb_ctrl.add_tube((0.0, yf + 0.265, 0.20), (0.0, yf + 0.345, 0.33), 0.0085, T_ALU, segs=24)
-    pb_ctrl.add_tube((0.0, yf + 0.315, 0.27), (0.0, yf + 0.355, 0.35), 0.013, T_LEATHER, segs=24)
-    pb_ctrl.add_sphere((0.0, yf + 0.358, 0.356), 0.0075, T_ALU, segs=24, rings=10)
-    # Drilled aluminum racing pedals
+    # 4. Steering Column Shroud, Sequential Carbon Shifter, Drilled Billet Pedals & FIA Fire Extinguisher
+    col_dir = Vector((0.0, -math.sin(math.radians(sw_tilt)), math.cos(math.radians(sw_tilt))))
+    pb_tub.add_tube(Vector((dx, sw_y, sw_z)) + col_dir * 0.075, Vector((dx, sw_y, sw_z)) + col_dir * 0.26, 0.036, T_CARBON, segs=24, r1=0.044)
+    # Modern billet LMP sequential shifter on carbon tunnel!
+    sh_x, sh_z = 0.032, 0.475
+    y_tun = yf + 0.262
+    pb_ctrl.add_box((sh_x, y_tun + 0.012, sh_z), (0.078, 0.024, 0.098), T_ALU, bevel=0.004, segs=2)
+    pb_dash.add_pleated_boot((sh_x, y_tun + 0.024, sh_z), (sh_x, y_tun + 0.088, sh_z), 0.028, 0.013, T_TRIM, folds=5, segs=24)
+    pb_ctrl.add_tube((sh_x, y_tun + 0.086, sh_z), (sh_x, y_tun + 0.185, sh_z - 0.014), 0.0075, T_ALU, segs=24)
+    pb_tub.add_tube((sh_x, y_tun + 0.165, sh_z - 0.012), (sh_x, y_tun + 0.225, sh_z - 0.018), 0.0155, T_CARBON, segs=24, r1=0.0170)
+    pb_ctrl.add_sphere((sh_x, y_tun + 0.226, sh_z - 0.018), 0.0170, T_ALU, segs=24, rings=12, scale=(1.0, 0.85, 1.0))
+    # Drilled aluminum 3-pedal race box
     add_drilled_pedals(pb_ctrl, dx, yf + 0.015, z_fw=0.88, floor_hinged=False, alu_pads=True)
+    # Passenger footwell FIA red fire extinguisher
+    pb_harn.add_tube((-0.20, yf + 0.072, 0.64), (-0.46, yf + 0.072, 0.64), 0.048, T_EXTING, segs=24)
+    pb_ctrl.add_tube((-0.16, yf + 0.072, 0.64), (-0.20, yf + 0.072, 0.64), 0.018, T_ALU, segs=24)
 
-    # 5. Quilted Vintage Leather Bucket Seats + 4-Point Harness (cleanly seated inside Z=[0.00, +0.40])
-    add_vintage_bucket_seat(pb_seat, pb_harn, dx, yf + 0.015, 0.21, w_seat=0.39, h_back=0.50, tilt_deg=-16.0, with_harness=True, chrome_frame=True)
-    add_vintage_bucket_seat(pb_seat, pb_harn, -dx, yf + 0.015, 0.21, w_seat=0.39, h_back=0.50, tilt_deg=-16.0, with_harness=True, chrome_frame=True)
+    # 5. Modern Carbon-Shell FIA Bucket Seats + 6-Pt Red Harnesses (cleanly inside Z=[0.00,+0.42])
+    add_vintage_bucket_seat(pb_seat, pb_harn, dx, yf + 0.015, 0.21, w_seat=0.39, h_back=0.50, tilt_deg=-16.0,
+                            with_harness=True, shell_tile=T_CARBON, cushion_tile=T_ALCANTARA, chrome_frame=False)
+    add_vintage_bucket_seat(pb_seat, pb_harn, -dx, yf + 0.015, 0.21, w_seat=0.39, h_back=0.50, tilt_deg=-16.0,
+                            with_harness=True, shell_tile=T_CARBON, cushion_tile=T_ALCANTARA, chrome_frame=False)
 
-    # 6. Dash-Mounted Stalked Framed Center Mirror + Sleek Chrome Bullet Fender Mirrors
-    mx_c, my_c, mz_c = 0.0, 0.858, 0.700
-    mw_c, mh_c, md_c = 0.148, 0.042, 0.022
-    m_yaw = -10.0  # angled toward LHD driver
-    pb_chrome.add_sculpted_mirror_housing((mx_c, my_c, mz_c), mw_c, mh_c, md_c, m_yaw, T_ALU, T_TRIM, bullet=False, segs=28)
-    pb_chrome.add_sphere((mx_c, my_c - 0.015, mz_c + 0.010), 0.009, T_ALU, segs=24, rings=10)
-    pb_chrome.add_tube((mx_c, my_c - 0.015, mz_c + 0.010), (mx_c, dash_top + 0.002, mz_c + 0.055), 0.0068, T_ALU, segs=24, r1=0.009)
-    pb_chrome.add_box((mx_c, dash_top + 0.004, mz_c + 0.055), (0.048, 0.012, 0.048), T_ALU, bevel=0.004, segs=1)
+    # 6. Clean Modern Matte-Carbon Aero Mirrors (L, M, R — ZERO tension rod impaling M!)
+    # Center aero mirror on sculpted low carbon pedestal anchored directly onto center cowl!
+    mx_c, my_c, mz_c = 0.0, 0.852, 0.725
+    mw_c, mh_c, md_c = 0.148, 0.040, 0.022
+    m_yaw = -10.0
+    pb_aero.add_sculpted_mirror_housing((mx_c, my_c, mz_c), mw_c, mh_c, md_c, m_yaw, T_CARBON, T_TRIM, bullet=False, segs=28)
+    pb_aero.add_sphere((mx_c, my_c - 0.014, mz_c + 0.010), 0.0085, T_TRIM, segs=24, rings=10)
+    pb_aero.add_curved_tube([
+        (mx_c, my_c - 0.014, mz_c + 0.010),
+        (mx_c, my_c - 0.055, mz_c + 0.032),
+        (mx_c, dash_top + 0.002, mz_c + 0.045),
+    ], 0.0075, T_CARBON, segs=24)
+    pb_aero.add_box((mx_c, dash_top + 0.004, mz_c + 0.045), (0.044, 0.012, 0.050), T_TRIM, bevel=0.004, segs=1)
     ang_m = math.radians(m_yaw)
     mz_off = -md_c * 0.5 + 0.003
     mM_E, mM_I = build_superellipse_mirror_disc(
@@ -1706,31 +1830,35 @@ def build_spider():
         (mw_c - 0.004) * 0.5, (mh_c - 0.004) * 0.5, m_yaw, "M", p_exp=3.4, segs=24,
     )
 
-    # Classic Chrome Bullet Wing Mirrors mounted solidly on sleek chrome pedestals onto the yellow front fender crests!
+    # Modern Matte-Carbon LMP Aero Wing Mirrors mounted cleanly on swept carbon stalks on front fenders!
     mir_discs = [("M", mM_E, mM_I)]
     spiegel = {"M": {"pos": [0.0, 1.080, -2.250], "yaw": 0.0}}
     for sg, sk in ((+1.0, "L"), (-1.0, "R")):
-        sm_x, sm_y, sm_z = sg * 0.715, 0.805, 0.760
-        sm_yaw = sg * 15.0
-        # Sculpted aerodynamic chrome pedestal foot anchored solidly to yellow fender crest (Y=0.722)
-        pb_chrome.add_box((sg * 0.705, 0.722, sm_z + 0.015), (0.042, 0.014, 0.095), T_ALU, bevel=0.004, segs=1)
-        pb_chrome.add_tube((sg * 0.705, 0.726, sm_z + 0.025), (sm_x, sm_y - 0.032, sm_z + 0.008), 0.010, T_ALU, segs=24, r1=0.008)
-        pb_chrome.add_sculpted_mirror_housing((sm_x, sm_y, sm_z), 0.098, 0.074, 0.088, sm_yaw, T_ALU, T_TRIM, bullet=True, segs=28)
+        sm_x, sm_y, sm_z = sg * 0.720, 0.805, 0.755
+        sm_yaw = sg * 14.0
+        # Swept aerodynamic twin-post carbon wing-mirror stalk anchored cleanly to fender crest (Y=0.722)
+        pb_aero.add_box((sg * 0.700, 0.722, sm_z + 0.015), (0.040, 0.012, 0.095), T_TRIM, bevel=0.004, segs=1)
+        pb_aero.add_curved_tube([
+            (sg * 0.695, 0.726, sm_z + 0.025),
+            (sg * 0.715, 0.766, sm_z + 0.015),
+            (sm_x, sm_y - 0.024, sm_z + 0.010),
+        ], 0.0095, T_CARBON, segs=24)
+        pb_aero.add_sculpted_mirror_housing((sm_x, sm_y, sm_z), 0.106, 0.056, 0.072, sm_yaw, T_CARBON, T_TRIM, bullet=False, segs=28, pwr_override=0.65)
         ang_s = math.radians(sm_yaw)
-        qz_off = -0.088 * 0.5 + 0.003
+        qz_off = -0.072 * 0.5 + 0.003
         mE, mI = build_superellipse_mirror_disc(
             sm_x + qz_off * math.sin(ang_s), sm_y, sm_z + qz_off * math.cos(ang_s),
-            0.046, 0.034, sm_yaw, sk, p_exp=2.0, segs=24,
+            0.050, 0.025, sm_yaw, sk, p_exp=2.8, segs=24,
         )
         mir_discs.append((sk, mE, mI))
         spiegel[sk] = {"pos": [round(sm_x + sg * 0.03, 3), round(sm_y, 3), round(sm_z - 0.02, 3)], "yaw": round(sg * 14.0, 1)}
 
     cabin_tris, wheel_tris, bsz = export_k16_cockpit(
-        car_dir, "waveB_classic_spider", vr_eye, lenkrad, spiegel,
-        [pb_tub, pb_dash, pb_gauge, pb_chrome, pb_ctrl, pb_seat, pb_harn],
-        mir_discs, wheel_parts, hide_old_interior=False, vr_cut=None,
+        car_dir, "waveB_lmp_spider", vr_eye, lenkrad, spiegel,
+        [pb_tub, pb_dash, pb_aero, pb_gauge, pb_shift, pb_ctrl, pb_seat, pb_harn, pb_sw_rim, pb_sw_spk, pb_sw_acc],
+        mir_discs, [], hide_old_interior=False, vr_cut=None,
+        cockpit_fov=68, cockpit_ausblenden=["Cockpit"],
     )
-    update_auto_meta(car_dir, vr_eye=vr_eye, spiegel3d=spiegel, hide_add=["Cockpit"], cockpit_fov=66)
     return cabin_tris, wheel_tris, bsz
 
 
@@ -1742,7 +1870,7 @@ def build_caravelle():
     car_dir = os.path.join(AUTOS_DIR, cid)
     wheel_parts, lenkrad = extract_v31_wheel(car_dir)
 
-    vr_eye = [0.440, 1.320, 0.365]
+    vr_eye = [0.440, 1.310, 0.165]
     dx, sw_y, sw_z = 0.440, 1.020, 0.805  # LHD
     yf = 0.485
 
@@ -1766,37 +1894,37 @@ def build_caravelle():
     # Rear cab partition / luggage bulkheads behind front captain seats
     pb_cab.add_box((0.0, yf + 0.46, -0.45), (1.66, 0.90, 0.045), T_ALCANTARA, bevel=0.012, segs=1)
 
-    # 2. Sculpted Textured Dark-Vinyl 1980s VW T3 Dashboard + Boxy HOLLOW VDO Binnacle + HVAC Sliders + Blaupunkt Radio
-    dash_top = 1.158
+    # 2. Sculpted Textured Dark-Vinyl 1980s VW T3 Dashboard + Slim Matte VDO Binnacle + HVAC Sliders + Blaupunkt Radio
+    # Raised dash_top +1.8 cm (1.158 -> 1.176) to seal the white exterior cowl stripe cleanly!
+    dash_top = 1.176
     z_dash_front = 0.895
-    z_cowl_fwd = 1.265
-    # Continuous rear cowl deck strictly behind binnacle backplate (seals base of windshield cleanly!)
-    pb_dash.add_box((0.0, dash_top - 0.018, 0.5 * (1.035 + z_cowl_fwd)), (1.64, 0.048, z_cowl_fwd - 1.035), T_ALCANTARA, bevel=0.014, segs=2)
+    z_cowl_fwd = 1.275
+    # Continuous rear cowl deck strictly behind binnacle backplate (seals white exterior cowl stripe 100%!)
+    pb_dash.add_box((0.0, dash_top - 0.014, 0.5 * (0.985 + z_cowl_fwd)), (1.66, 0.052, z_cowl_fwd - 0.985), T_ALCANTARA, bevel=0.014, segs=2)
     # Iconic VW T3 recessed upper parcel tray lip on passenger side & center
     pb_dash.add_box((-0.26, dash_top + 0.014, 1.07), (0.86, 0.024, 0.022), T_TRIM, bevel=0.006, segs=1)
-    # Upper dash wings left & right of binnacle (binnacle at dx=+0.44, inner_w=0.30 -> [+0.275, +0.605])
-    pb_dash.add_box((+0.715, dash_top - 0.018, 0.968), (0.21, 0.048, 0.155), T_ALCANTARA, bevel=0.012, segs=2)
-    pb_dash.add_box((-0.275, dash_top - 0.018, 0.968), (1.09, 0.048, 0.155), T_ALCANTARA, bevel=0.014, segs=2)
+    # Upper dash wings left & right of binnacle (binnacle at dx=+0.44, inner_w=0.292 -> [+0.276, +0.604])
+    pb_dash.add_box((+0.718, dash_top - 0.014, 0.945), (0.22, 0.052, 0.135), T_ALCANTARA, bevel=0.012, segs=2)
+    pb_dash.add_box((-0.275, dash_top - 0.014, 0.945), (1.09, 0.052, 0.135), T_ALCANTARA, bevel=0.014, segs=2)
     # Main sculpted VW T3 dashboard fascia split cleanly around binnacle recess so NOTHING blocks VDO dials!
-    # Center & passenger fascia (X in [-0.820, +0.280]), left end cap (X in [+0.600, +0.820]), lowered under-binnacle shelf (Y_max=1.010!)
-    pb_dash.add_box((-0.270, 1.010, 1.050), (1.100, 0.210, 0.300), T_TRIM, bevel=0.022, segs=2, u_scale=1.8, v_scale=1.8)
-    pb_dash.add_box((+0.710, 1.010, 1.050), (0.220, 0.210, 0.300), T_TRIM, bevel=0.018, segs=2, u_scale=1.8, v_scale=1.8)
-    pb_dash.add_box((dx, 0.958, 1.055), (0.330, 0.104, 0.290), T_TRIM, bevel=0.014, segs=2, u_scale=1.8, v_scale=1.8)
+    pb_dash.add_box((-0.270, 1.020, 1.050), (1.100, 0.225, 0.300), T_TRIM, bevel=0.022, segs=2, u_scale=1.8, v_scale=1.8)
+    pb_dash.add_box((+0.712, 1.020, 1.050), (0.225, 0.225, 0.300), T_TRIM, bevel=0.018, segs=2, u_scale=1.8, v_scale=1.8)
+    pb_dash.add_box((dx, 0.960, 1.045), (0.330, 0.106, 0.285), T_TRIM, bevel=0.014, segs=2, u_scale=1.8, v_scale=1.8)
     pb_dash.add_box((0.0, 0.875, 1.095), (1.60, 0.095, 0.215), T_ALCANTARA, bevel=0.016, segs=2)
     # Defroster slots along cowl top
     for vx in (-0.42, -0.14, 0.14, 0.42):
-        pb_dash.add_box((vx, dash_top + 0.008, 1.15), (0.18, 0.010, 0.032), T_TRIM, bevel=0.002, segs=1)
+        pb_dash.add_box((vx, dash_top + 0.012, 1.16), (0.18, 0.010, 0.032), T_TRIM, bevel=0.002, segs=1)
 
-    # Iconic boxy-beveled HOLLOW VW T3 Instrument Binnacle (`dx=0.44`) — 100% readable through upper VW wheel opening [0.980, 1.138]!
-    bin_cy = sw_y + 0.075  # 1.095 -> cavity Y in [1.025, 1.165], boxy hood rises cleanly above dash_top=1.158!
-    bin_cz = 0.945         # backplate at Z = 1.005
-    pb_dash.add_hollow_binnacle((dx, bin_cy, bin_cz), inner_w=0.292, inner_h=0.140, depth=0.120,
-                                wall=0.018, tile=T_ALCANTARA, back_tile=T_TRIM, segs=28, visor_overhang=0.040, boxy=True)
-    # 5 crisp 3D-bezeled VDO dials centered squarely inside wheel window [0.980, 1.138] + vertical LED warning column!
-    add_classic_5dial_cluster(pb_dash, pb_gauge, dx, 1.076, z_dial=0.992,
+    # Slim matte-dark boxy-beveled HOLLOW VW T3 Instrument Binnacle (`depth`: 0.120 -> 0.075, `z_dial` -> 0.948, matte T_TRIM!)
+    bin_cy = sw_y + 0.078  # 1.098 -> cavity Y in [1.028, 1.168], crisp unobstructed VDO dials!
+    bin_cz = 0.922         # depth=0.075 -> front at 0.885, backplate at 0.960 strictly behind z_dial=0.948!
+    pb_dash.add_hollow_binnacle((dx, bin_cy, bin_cz), inner_w=0.292, inner_h=0.140, depth=0.075,
+                                wall=0.016, tile=T_TRIM, back_tile=T_TRIM, segs=28, visor_overhang=0.026, boxy=True)
+    # 5 crisp 32-seg VDO dials brought forward cleanly to z_dial=0.948 + vertical LED warning column!
+    add_classic_5dial_cluster(pb_dash, pb_gauge, dx, 1.080, z_dial=0.948,
                               layout="twin_plus_3", scale=1.02, bezel_tile=T_ALU, dial_tilt_deg=8.0)
     for k in range(4):
-        pb_ctrl.add_warning_jewel((dx, 1.110 - k * 0.014, 0.989), rot_euler=(math.radians(8.0), 0.0, 0.0),
+        pb_ctrl.add_warning_jewel((dx, 1.114 - k * 0.014, 0.945), rot_euler=(math.radians(8.0), 0.0, 0.0),
                                   radius=0.0036, jewel_tile=T_HARNESS if k == 0 else T_ALU)
 
     # Authentic Center VW T3 Dash Pod: 4-Lever HVAC Sliders + Blaupunkt Cassette Radio + Rocker Switches + Ashtray!
@@ -1842,42 +1970,61 @@ def build_caravelle():
     # Suspended rubber-pad VW T3 van pedals
     add_drilled_pedals(pb_ctrl, dx, yf + 0.05, z_fw=1.20, floor_hinged=False, alu_pads=False)
 
-    # 4. Sculpted Pleated VW T3 Door Cards (with armrests, window cranks & speakers) + Captain Seats
+    # 4. Sculpted Pleated VW T3 Door Cards (with armrests, window cranks & speakers) + Captain Seats (pulled back behind vr_eye[2]=0.165!)
     for sg in (-1.0, 1.0):
         add_vintage_door_card(pb_cab, pb_ctrl, sg, x_card=0.818, y_bot=yf + 0.01, y_top=1.135,
                               z_min=-0.22, z_max=1.18, card_tile=T_ALCANTARA, sill_tile=T_TRIM,
                               chrome_strip=False, window_crank=True, speaker=True)
-    add_captain_seat(pb_seat, pb_ctrl, dx, yf + 0.01, 0.30, w_seat=0.46, h_back=0.58)
-    add_captain_seat(pb_seat, pb_ctrl, -dx, yf + 0.01, 0.30, w_seat=0.46, h_back=0.58)
+    add_captain_seat(pb_seat, pb_ctrl, dx, yf + 0.01, 0.14, w_seat=0.46, h_back=0.58)
+    add_captain_seat(pb_seat, pb_ctrl, -dx, yf + 0.01, 0.14, w_seat=0.46, h_back=0.58)
 
-    # 5. Interior Dark A-Pillar Trim Covers, Windshield Header, Twin Sun Visors & Textured Headliner (SEALS white clipping A-pillar!)
-    # Full cab ceiling headliner (`Y=1.575`)
-    pb_cab.add_box((0.0, 1.582, 0.05), (1.46, 0.036, 1.08), T_ALCANTARA, bevel=0.012, segs=1, u_scale=1.8, v_scale=1.8)
-    # Upper windshield header bolster (`Y=1.555, Z=0.55..0.64`) + twin padded VW sun visors!
-    pb_cab.add_box((0.0, 1.555, 0.575), (1.44, 0.055, 0.145), T_TRIM, bevel=0.014, segs=2)
+    # 5. Contoured Matte-Dark Interior A-Pillar & Upper-Door-Frame Cladding (X=[0.640..0.810] -> SEALS giant flat-white exterior wall!)
+    # Full cab ceiling headliner (`Y=1.580`)
+    pb_cab.add_box((0.0, 1.582, 0.08), (1.52, 0.036, 1.14), T_ALCANTARA, bevel=0.012, segs=1, u_scale=1.8, v_scale=1.8)
+    # Upper windshield header bolster (`Y=1.558, Z=0.55..0.68`) + sun visors FOLDED FLUSH UP (Y=1.552, Z=0.580, tilt 6 deg!)
+    pb_cab.add_box((0.0, 1.558, 0.605), (1.48, 0.052, 0.165), T_TRIM, bevel=0.014, segs=2)
     for sg in (-1.0, 1.0):
-        pb_cab.add_box((sg * 0.38, 1.515, 0.625), (0.44, 0.020, 0.115), T_ALCANTARA, rot_euler=(math.radians(32.0), 0.0, 0.0), bevel=0.008, segs=2)
-        # Sculpted dark A-pillar interior cover wrapping cleanly over the clipping white Karosserie 2 A-pillar!
-        # Measured Caravelle A-pillar: y=1.15 (X=0.78, Z=1.12) -> y=1.35 (X=0.75, Z=0.76) -> y=1.55 (X=0.70, Z=0.52)
-        pb_cab.add_curved_tube([
-            (sg * 0.795, 1.135, 1.14),
-            (sg * 0.765, 1.260, 0.92),
-            (sg * 0.728, 1.400, 0.72),
-            (sg * 0.695, 1.545, 0.54),
-            (sg * 0.705, 1.555, -0.38),
-        ], 0.044, T_TRIM, segs=24)
+        pb_cab.add_box((sg * 0.36, 1.552, 0.580), (0.44, 0.018, 0.115), T_ALCANTARA, rot_euler=(math.radians(6.0), 0.0, 0.0), bevel=0.008, segs=2)
+        # Wide contoured matte-dark interior A-pillar & upper-door-frame cladding spanning X=[0.640..0.810]
+        # Seals the entire flat-white Karosserie 2 A-pillar wall cleanly while keeping side window & left mirror open!
+        ap_pts = [
+            (sg * 0.785, 1.145, 1.155),
+            (sg * 0.760, 1.255, 0.960),
+            (sg * 0.728, 1.385, 0.755),
+            (sg * 0.695, 1.535, 0.560),
+        ]
+        for k in range(len(ap_pts) - 1):
+            p0, p1 = Vector(ap_pts[k]), Vector(ap_pts[k + 1])
+            mid = (p0 + p1) * 0.5
+            d = p1 - p0
+            ln = d.length
+            pit = math.atan2(d.y, max(1e-4, -d.z))
+            yw = math.atan2(d.x, max(1e-4, -d.z))
+            # Contoured cladding bar covering full X=[0.640..0.810] pillar width!
+            pb_cab.add_box(
+                (sg * (0.725 + 0.035 * (1.0 - k / 2.0)), mid.y, mid.z - 0.018),
+                (0.145, 0.072, ln + 0.055), T_TRIM,
+                rot_euler=(pit, yw * 0.35, 0.0), bevel=0.014, segs=2,
+            )
+        # Upper side-window door-frame cant rail cladding spanning X=[0.640..0.810] from A-pillar back to B-pillar!
+        pb_cab.add_box((sg * 0.725, 1.548, 0.18), (0.165, 0.068, 0.82), T_TRIM, bevel=0.014, segs=2)
+        # Lower A-pillar-to-dash corner closeout sealing white sill corner
+        pb_cab.add_box((sg * 0.775, 1.175, 1.125), (0.125, 0.088, 0.165), T_TRIM, bevel=0.010, segs=1)
         # B-pillar vertical dark trim behind doors
-        pb_cab.add_tube((sg * 0.80, 1.135, -0.18), (sg * 0.71, 1.555, -0.18), 0.038, T_TRIM, segs=24)
+        pb_cab.add_tube((sg * 0.79, 1.135, -0.18), (sg * 0.72, 1.555, -0.18), 0.044, T_TRIM, segs=24)
 
-    # 6. Stalk-Mounted Framed Header Rear-View Mirror + Live T3 Wing Mirrors Seated INSIDE Exterior White Housings!
-    # Center mirror anchored solidly to windshield header bolster (ZERO floating frameless sky mirror!)
-    mx_c, my_c, mz_c = 0.0, 1.462, 0.655
+    # 6. Stalk-Mounted Framed Header Rear-View Mirror moved forward to (0.02, 1.470, 0.780) + Live T3 Wing Mirrors!
+    mx_c, my_c, mz_c = 0.020, 1.470, 0.780
     mw_c, mh_c, md_c = 0.172, 0.048, 0.022
-    m_yaw = -10.0  # angled toward LHD driver
+    m_yaw = -12.0  # angled cleanly toward LHD driver (X=+0.44)
     pb_cab.add_sculpted_mirror_housing((mx_c, my_c, mz_c), mw_c, mh_c, md_c, m_yaw, T_TRIM, T_TRIM, bullet=False, segs=28)
-    pb_ctrl.add_sphere((mx_c, my_c + 0.012, mz_c + 0.014), 0.009, T_TRIM, segs=24, rings=10)
-    pb_ctrl.add_tube((mx_c, my_c + 0.012, mz_c + 0.014), (mx_c, 1.552, 0.595), 0.007, T_TRIM, segs=24)
-    pb_cab.add_box((mx_c, 1.548, 0.595), (0.044, 0.016, 0.044), T_TRIM, bevel=0.004, segs=1)
+    pb_ctrl.add_sphere((mx_c, my_c + 0.012, mz_c + 0.012), 0.009, T_TRIM, segs=24, rings=10)
+    pb_ctrl.add_curved_tube([
+        (mx_c, my_c + 0.012, mz_c + 0.012),
+        (mx_c, 1.515, 0.725),
+        (mx_c, 1.552, 0.645),
+    ], 0.007, T_TRIM, segs=24)
+    pb_cab.add_box((mx_c, 1.550, 0.645), (0.046, 0.016, 0.046), T_TRIM, bevel=0.004, segs=1)
     ang_m = math.radians(m_yaw)
     mz_off = -md_c * 0.5 + 0.003
     mM_E, mM_I = build_superellipse_mirror_disc(
@@ -1886,8 +2033,6 @@ def build_caravelle():
     )
 
     # Left & Right VW T3 exterior wing mirrors exact face fit in Karosserie 2:
-    # Rear-facing opening centered at |X|=1.050 (X=[0.940..1.164]), Y=1.204 (Y=[1.122..1.295]), meanZ=0.602, normal yaw=±12.2 deg!
-    # Seat dark inner trim bezel + 24-seg rounded-rect live glass DEAD-CENTER inside BOTH white T3 pods!
     mir_discs = [("M", mM_E, mM_I)]
     spiegel = {"M": {"pos": [0.0, 1.540, -2.350], "yaw": 0.0}}
     for sg, sk in ((+1.0, "L"), (-1.0, "R")):
@@ -1907,9 +2052,8 @@ def build_caravelle():
         car_dir, "waveB_classic_caravelle", vr_eye, lenkrad, spiegel,
         [pb_cab, pb_dash, pb_gauge, pb_ctrl, pb_seat],
         mir_discs, wheel_parts, hide_old_interior=False,
+        cockpit_fov=70, cockpit_ausblenden=["Fahrer", "Armaturenbrett", "Innenraum"],
     )
-    update_auto_meta(car_dir, vr_eye=vr_eye, spiegel3d=spiegel,
-                     hide_add=["Fahrer", "Armaturenbrett", "Innenraum"], cockpit_fov=68)
     return cabin_tris, wheel_tris, bsz
 
 
@@ -2097,17 +2241,20 @@ def build_beetle_family(cid):
     )
 
     # Crisp vintage 28-segment chrome round VW Beetle door mirrors + curved chrome stalks
-    # Positioned symmetrically on classic front door-hinge mounts (yaw=+38.5 deg LEFT, -65.5 deg RIGHT -> BOTH 100% visible in LEFT/RIGHT -40/+40!)
+    # Shifted forward to mc_z=0.555 (stalk plinth at mc_z+0.015 + matte-black rubber plinth gasket) so
+    # round chrome INT_Spiegel_L/R clears the exterior vent-window post 100%!
     mir_discs = [("M", mM_E, mM_I)]
     spiegel = {"M": {"pos": [0.0, 1.340, -2.064], "yaw": 0.0}}
     for sk, sg in (("L", +1.0), ("R", -1.0)):
-        mc_x, mc_y, mc_z = sg * 0.785, 1.038, 0.495
+        mc_x, mc_y, mc_z = sg * 0.785, 1.038, 0.555
         m_yaw_s = sg * 16.0
-        # Beveled chrome door-top mounting plinth + high-arch 24-segment chrome mirror stalk visibly connecting sill to housing!
-        pb_ctrl.add_box((sg * 0.692, 0.930, mc_z + 0.018), (0.038, 0.014, 0.056), T_ALU, bevel=0.003, segs=1)
+        # Thin matte-black rubber plinth gasket (T_TRIM) cleanly under chrome door-top mounting plinth!
+        pb_cab.add_box((sg * 0.692, 0.922, mc_z + 0.015), (0.044, 0.006, 0.062), T_TRIM, bevel=0.002, segs=1)
+        # Beveled chrome door-top mounting plinth + high-arch 24-segment chrome mirror stalk!
+        pb_ctrl.add_box((sg * 0.692, 0.931, mc_z + 0.015), (0.038, 0.014, 0.056), T_ALU, bevel=0.003, segs=1)
         pb_ctrl.add_curved_tube([
-            (sg * 0.698, 0.936, mc_z + 0.016),
-            (sg * 0.742, 0.988, mc_z + 0.014),
+            (sg * 0.698, 0.936, mc_z + 0.015),
+            (sg * 0.742, 0.988, mc_z + 0.015),
             (mc_x, mc_y - 0.042, mc_z + 0.018),
         ], 0.009, T_ALU, segs=24)
         pb_ctrl.add_sphere((mc_x, mc_y - 0.040, mc_z + 0.018), 0.0115, T_ALU, segs=24, rings=10)
@@ -2122,14 +2269,13 @@ def build_beetle_family(cid):
         mir_discs.append((sk, mE, mI))
         spiegel[sk] = {"pos": [round(mc_x + sg * 0.03, 3), round(mc_y, 3), round(mc_z - 0.02, 3)], "yaw": round(sg * 14.0, 1)}
 
+    hide_list = ["Fahrer", "Lenkrad", "Innenraum", "Kasten Kofferraum", "Außenspiegel" if is_fusca else "Spiegel"]
     cabin_tris, wheel_tris, bsz = export_k16_cockpit(
         car_dir, f"waveB_classic_{cid}", vr_eye, lenkrad, spiegel,
         [pb_cab, pb_dash, pb_gauge, pb_ctrl, pb_seat],
         mir_discs, wheel_parts, hide_old_interior=False,
+        cockpit_fov=68, cockpit_ausblenden=hide_list,
     )
-    hide_list = ["Fahrer", "Lenkrad", "Innenraum", "Kasten Kofferraum", "Außenspiegel" if is_fusca else "Spiegel"]
-    update_auto_meta(car_dir, vr_eye=vr_eye, spiegel3d=spiegel,
-                     hide_add=hide_list, cockpit_fov=68)
     return cabin_tris, wheel_tris, bsz
 
 

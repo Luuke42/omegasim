@@ -33,8 +33,8 @@
    ],
    [
     -0.681,
-    0.461,
-    -2.67,
+    0.53,
+    -2.689,
     0.14
    ]
   ],
@@ -47,8 +47,8 @@
    ],
    [
     -0.681,
-    0.461,
-    -2.67,
+    0.53,
+    -2.689,
     0.16
    ]
   ]
@@ -212,7 +212,7 @@
   },
   {
    "name": "reverse_light_lod0_hinten",
-   "rolle": "ruecklicht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "mc12gt1_licht.webp",
    "ecke0": 3752,
@@ -372,7 +372,7 @@
   },
   {
    "name": "detail_glass_amber_vorn",
-   "rolle": "scheinwerfer",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "mc12gt1_licht.webp",
    "ecke0": 19721,

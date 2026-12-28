@@ -5,8 +5,17 @@
  "atlas_n": "img/autos/vr_cockpit_atlas_n.webp",
  "vr_eye": [
   -0.355,
-  1.078,
+  1.103,
   -0.245
+ ],
+ "cockpitFov": 68,
+ "cockpitNeig": 3.2,
+ "cockpitAusblenden": [
+  "BODY_Object_105",
+  "MIRROR_Glass",
+  "INT_CabinPreview_Shell",
+  "INT_CabinPreview_Seats",
+  "INT_CabinPreview_MFD"
  ],
  "vr_cut": [
   0,
@@ -15,8 +24,8 @@
   0
  ],
  "hide_old_interior": true,
- "ecken": 19813,
- "indizes": 64098,
+ "ecken": 22198,
+ "indizes": 76494,
  "teile": [
   {
    "name": "INT_R34_Cabin",
@@ -24,60 +33,60 @@
    "gruppe": "cockpit",
    "ecke0": 0,
    "index0": 0,
-   "indizes": 9876,
+   "indizes": 18948,
    "rough": 0.84
   },
   {
    "name": "INT_R34_Dash",
    "rolle": "cockpit",
    "gruppe": "cockpit",
-   "ecke0": 3048,
-   "index0": 9876,
-   "indizes": 10086,
+   "ecke0": 5006,
+   "index0": 18948,
+   "indizes": 10878,
    "rough": 0.8
   },
   {
    "name": "INT_R34_Trim",
    "rolle": "cockpit",
    "gruppe": "cockpit",
-   "ecke0": 5996,
-   "index0": 19962,
-   "indizes": 18972,
+   "ecke0": 8045,
+   "index0": 29826,
+   "indizes": 19164,
    "rough": 0.34
   },
   {
    "name": "INT_R34_Console",
    "rolle": "cockpit",
    "gruppe": "cockpit",
-   "ecke0": 11786,
-   "index0": 38934,
-   "indizes": 264,
+   "ecke0": 13791,
+   "index0": 48990,
+   "indizes": 504,
    "rough": 0.36
   },
   {
    "name": "INT_R34_Controls",
    "rolle": "cockpit",
    "gruppe": "cockpit",
-   "ecke0": 11884,
-   "index0": 39198,
-   "indizes": 8100,
+   "ecke0": 13947,
+   "index0": 49494,
+   "indizes": 8340,
    "rough": 0.26
   },
   {
    "name": "INT_R34_Seats",
    "rolle": "cockpit",
    "gruppe": "cockpit",
-   "ecke0": 14850,
-   "index0": 47298,
-   "indizes": 6960,
+   "ecke0": 16901,
+   "index0": 57834,
+   "indizes": 8820,
    "rough": 0.78
   },
   {
    "name": "INT_R34_Harness",
    "rolle": "cockpit",
    "gruppe": "cockpit",
-   "ecke0": 16882,
-   "index0": 54258,
+   "ecke0": 19323,
+   "index0": 66654,
    "indizes": 1056,
    "rough": 0.82
   },
@@ -85,8 +94,8 @@
    "name": "INT_R34_HalfCage",
    "rolle": "cockpit",
    "gruppe": "cockpit",
-   "ecke0": 17298,
-   "index0": 55314,
+   "ecke0": 19715,
+   "index0": 67710,
    "indizes": 1716,
    "rough": 0.32
   },
@@ -94,8 +103,8 @@
    "name": "INT_LiveDash",
    "rolle": "cockpit_emissive",
    "gruppe": "cockpit",
-   "ecke0": 17854,
-   "index0": 57030,
+   "ecke0": 20271,
+   "index0": 69426,
    "indizes": 54,
    "rough": 0.06
   },
@@ -103,8 +112,8 @@
    "name": "INT_VR_ShiftLED",
    "rolle": "cockpit_shift",
    "gruppe": "cockpit",
-   "ecke0": 17890,
-   "index0": 57084,
+   "ecke0": 20307,
+   "index0": 69480,
    "indizes": 6,
    "rough": 0.1
   },
@@ -112,8 +121,8 @@
    "name": "INT_Spiegel_M",
    "rolle": "spiegel_m",
    "gruppe": "fest",
-   "ecke0": 17894,
-   "index0": 57090,
+   "ecke0": 20311,
+   "index0": 69486,
    "indizes": 72,
    "rough": 0.04
   },
@@ -121,8 +130,8 @@
    "name": "INT_Spiegel_L",
    "rolle": "spiegel_l",
    "gruppe": "fest",
-   "ecke0": 17919,
-   "index0": 57162,
+   "ecke0": 20336,
+   "index0": 69558,
    "indizes": 72,
    "rough": 0.04
   },
@@ -130,8 +139,8 @@
    "name": "INT_Spiegel_R",
    "rolle": "spiegel_r",
    "gruppe": "fest",
-   "ecke0": 17944,
-   "index0": 57234,
+   "ecke0": 20361,
+   "index0": 69630,
    "indizes": 72,
    "rough": 0.04
   },
@@ -139,8 +148,8 @@
    "name": "INT_R34_WheelRim",
    "rolle": "cockpit",
    "gruppe": "lenkrad",
-   "ecke0": 17969,
-   "index0": 57306,
+   "ecke0": 20386,
+   "index0": 69702,
    "indizes": 4704,
    "rough": 0.76
   },
@@ -148,8 +157,8 @@
    "name": "INT_R34_WheelSpokes",
    "rolle": "cockpit",
    "gruppe": "lenkrad",
-   "ecke0": 19125,
-   "index0": 62010,
+   "ecke0": 21578,
+   "index0": 74406,
    "indizes": 1956,
    "rough": 0.26
   },
@@ -157,8 +166,8 @@
    "name": "INT_R34_WheelBadge",
    "rolle": "cockpit",
    "gruppe": "lenkrad",
-   "ecke0": 19789,
-   "index0": 63966,
+   "ecke0": 22174,
+   "index0": 76362,
    "indizes": 132,
    "rough": 0.24
   }
@@ -166,7 +175,7 @@
  "lenkrad": {
   "pivot": [
    -0.355,
-   0.796,
+   0.774,
    0.235
   ],
   "tilt_deg": 17.5,
@@ -199,14 +208,14 @@
   }
  },
  "format": "k16",
- "indexAb": 277382,
+ "indexAb": 310772,
  "quant": {
   "pos": [
    0.0,
-   0.7435000091791153,
+   0.7605164796113968,
    -0.23750001192092896,
    2.840743145063871e-05,
-   1.7960143070376368e-05,
+   1.8479460384511974e-05,
    3.990294946634501e-05
   ],
   "uv": [

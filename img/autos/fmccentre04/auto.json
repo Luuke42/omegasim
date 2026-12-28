@@ -91,7 +91,7 @@
   },
   {
    "name": "WILOGOFRONT_s_0",
-   "rolle": "scheibe",
+   "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "rs1-fmc-centre04.webp",
    "ecke0": 1310,
@@ -101,7 +101,7 @@
   },
   {
    "name": "WIGRILLEHATCH_s_2",
-   "rolle": "scheibe",
+   "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "rs1-fmc-centre04.webp",
    "ecke0": 1314,
@@ -281,7 +281,7 @@
   },
   {
    "name": "FLGT2_s_7",
-   "rolle": "karosserie",
+   "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "rs1-fmc-centre04.webp",
    "ecke0": 3197,
@@ -291,7 +291,7 @@
   },
   {
    "name": "FLGT1A_s_1",
-   "rolle": "karosserie",
+   "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "rs1-fmc-centre04.webp",
    "ecke0": 3313,
@@ -301,7 +301,7 @@
   },
   {
    "name": "FLGT1_s_1",
-   "rolle": "karosserie",
+   "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "rs1-fmc-centre04.webp",
    "ecke0": 3347,
@@ -472,7 +472,20 @@
  ],
  "schatten": "shadow.png",
  "lichter": {
-  "brems": [],
+  "brems": [
+   [
+    0.55,
+    1.14,
+    -1.75,
+    0.13
+   ],
+   [
+    -0.55,
+    1.14,
+    -1.75,
+    0.13
+   ]
+  ],
   "rueck": [
    [
     0.55,
@@ -490,15 +503,15 @@
   "front": [
    [
     -0.57,
-    0.65,
+    0.635,
     1.74,
-    0.3
+    0.13
    ],
    [
     0.57,
-    0.62,
+    0.635,
     1.74,
-    0.3
+    0.13
    ]
   ]
  },

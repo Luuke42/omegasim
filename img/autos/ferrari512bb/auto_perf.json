@@ -35,7 +35,7 @@
   },
   {
    "name": "bodysidemarkers_a.001",
-   "rolle": "licht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_ext_plastic.webp",
    "ecke0": 5523,
@@ -345,7 +345,7 @@
   },
   {
    "name": "foglightrbulbs_a.001",
-   "rolle": "licht",
+   "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "tx_bulb.webp",
    "ecke0": 12267,
@@ -355,7 +355,7 @@
   },
   {
    "name": "glassbodysidemarkers_a.001",
-   "rolle": "licht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_tailglass.webp",
    "ecke0": 12551,
@@ -365,7 +365,7 @@
   },
   {
    "name": "glassltl_a.001",
-   "rolle": "licht",
+   "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "tx_tailglass.webp",
    "ecke0": 12839,
@@ -375,7 +375,7 @@
   },
   {
    "name": "HEAD.001",
-   "rolle": "licht",
+   "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "tx_ext_light1.webp",
    "ecke0": 13821,
@@ -675,7 +675,7 @@
   },
   {
    "name": "Object045.001",
-   "rolle": "licht",
+   "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "tx_ext_light2.webp",
    "ecke0": 20491,
@@ -1295,7 +1295,7 @@
   },
   {
    "name": "Object209.001",
-   "rolle": "licht",
+   "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "tx_tailglass.webp",
    "ecke0": 58597,
@@ -1535,7 +1535,7 @@
   },
   {
    "name": "TAIL.001",
-   "rolle": "licht",
+   "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "tx_tailglass.webp",
    "ecke0": 64269,
@@ -1545,7 +1545,7 @@
   },
   {
    "name": "taillightl_a.001",
-   "rolle": "licht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_ext_plastic.webp",
    "ecke0": 64511,
@@ -1555,7 +1555,7 @@
   },
   {
    "name": "taillightlbulbs_a.001",
-   "rolle": "licht",
+   "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "tx_bulb.webp",
    "ecke0": 66231,
@@ -1565,7 +1565,7 @@
   },
   {
    "name": "taillightr_a.001",
-   "rolle": "licht",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_ext_plastic.webp",
    "ecke0": 66515,

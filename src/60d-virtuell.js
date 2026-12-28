@@ -4001,7 +4001,7 @@
   // muVorn (v1.5.101, H5): zusaetzlicher Faktor nur fuer den Griff der Vorderachse (dreckige Luft hinter einem Auto).
   function vfDynamik(z, vx, ax, antrieb, lenk, dt, mu, P, muVorn) {
     P = P || VF_GT3;
-    // LibreCorsa (v1.8.13 Zweispur, v2.0.x eigenes Fahrzeugmodell): vier Raeder, siehe 60d5-librecorsa.js.
+    // LibreCorsa (v1.8.13 Zweispur, v2.1.6 eigenes Fahrzeugmodell): vier Raeder, siehe 60d5-librecorsa.js.
     if (P.zweispur) return vfLpPruefstand(z, vx, ax, antrieb, lenk, dt, mu, P, muVorn);
     const g = 9.81, L = P.a + P.b;
     const delta = Math.max(-1, Math.min(1, lenk)) * P.lenkGrad * Math.PI / 180;
@@ -4066,7 +4066,7 @@
     return z;
   }
   // ---- LIBRECORSA GT3: STUFEN VON TC UND ABS, REIFENFENSTER ----------------------------------------------
-  // Das Fahrzeugmodell selbst steht seit v2.0.x in 60d5-librecorsa.js (vorher hier: Zweispurmodell v1.8.13 / v1.8.273, dem
+  // Das Fahrzeugmodell selbst steht seit v2.1.6 in 60d5-librecorsa.js (vorher hier: Zweispurmodell v1.8.13 / v1.8.273, dem
   // das Tempo nicht gehoerte). Hier bleiben die Einstellungen und die Reifentemperatur, die auch HUD und Garage lesen.
   const VF_LC_TC_STORE = 'omegasim-vf-lc-tc', VF_LC_ABS_STORE = 'omegasim-vf-lc-abs';
   const VF_LC_STUFE_VORGABE = 5;   // v1.8.45: 5 statt 4 (BESTELLT: besser kontrollierbar)
@@ -4085,7 +4085,7 @@
     return n;
   }
   // Reifenfenster eines GT3-Slicks: unter 74 Grad glasig (kalte Reifen in der ersten Runde kosten spuerbar Griff), 74 bis
-  // 92 Grad Fenster mit der Spitze um 83, darueber schmierig. v2.0.x: kalt etwas steiler als bisher.
+  // 92 Grad Fenster mit der Spitze um 83, darueber schmierig. v2.1.6: kalt etwas steiler als bisher.
   function vfLcTempGriff(T) {
     if (T < 74) return Math.max(0.78, 1 - 0.0056 * (74 - T));
     if (T <= 92) { const d = (T - 83) / 9; return 1.0 + 0.035 * Math.exp(-d * d); }
@@ -6405,7 +6405,7 @@
         if (X.wechsel) npc.reifen = 0;
         npc.stopps++;
         npc.messTank = npc.tank; npc.messReifen = npc.reifen; npc.messZeit = npc.zeit; npc.messWeg = npc.weg || 0;
-        X.phase = 'raus'; X.rest = 0;
+        X.phase = 'raus'; X.rest = 0; boxNpc(X.klang, false);
       }
       return 0;
     }
@@ -6418,7 +6418,11 @@
       const zu = vfNpcBoxVor(s0, G.stop, G.R);
       if (d < zu) return d;
       npc.boxDurch++;
-      if (X.dauer > 0) { X.phase = 'stand'; X.rest = X.dauer; e.state.speedKmh = 0; return zu; }
+      if (X.dauer > 0) {
+        X.phase = 'stand'; X.rest = X.dauer; e.state.speedKmh = 0;
+        vfNpcBoxHoeren(npc, X);
+        return zu;
+      }
       X.phase = 'raus';
       return d;
     }
@@ -6431,6 +6435,11 @@
       if (d >= vfNpcBoxVor(s0, G.aus, G.R)) X.phase = 'zurueck';
     }
     return d;
+  }
+  // v2.1.6: man hört den Stopp von dort, wo der Gegner steht (80j). Einmal je Stopp, darum darf hier etwas angelegt werden.
+  function vfNpcBoxHoeren(npc, X) {
+    X.klang = 'vf:' + (npc.nr !== undefined ? npc.nr : (VF.npcs || []).indexOf(npc));
+    boxNpc(X.klang, true, { ort: () => npc, laut: 1, dauer: X.dauer, reifenS: X.wechsel ? X.reifenS : 0, tankS: Math.max(0, X.tankZiel - npc.tank) / PIT_FUEL_PER_SEC * VF_NPC_BOX.spiel });
   }
   // Quer: an den Rand der Boxenseite, in der Bucht ihrer Form nach, nach der Ausfahrt zurueck auf die Spur (wenn frei).
   function vfNpcBoxQuer(npc, X, j, dt) {
@@ -6488,7 +6497,7 @@
       if (u <= 1) {
         for (let k = 0; k < paar.length; k++) {
           const i = paar[k];
-          A.raus[i] = u < 0.35 ? u / 0.35 : u > 0.65 ? Math.max(0, (1 - u) / 0.35) : 1;
+          A.raus[i] = pitRadRaus(u);
           A.weg[i] = u >= 0.45 && u <= 0.55;
           if (A.raus[i] > 0) sicht = true;
         }
@@ -7169,14 +7178,16 @@
   // v1.7.10 / v1.9.52: Motorstimmen der NPCs (lokal + synchronisierte Host-NPCs auf Gaesten, 3 naechste, eigener Klang + Doppler + Stereo).
   function vfNpcStimmen() {
     if (typeof vfNpcStimmeTick !== 'function') return;
-    const h = VF.h * Math.PI / 180, fwdX = Math.sin(h), fwdY = -Math.cos(h), latX = Math.cos(h), latY = Math.sin(h);
-    const L = VF_AUTO.L, reich = 18 * L, reich2 = reich * reich;
-    const pMs = (typeof physEngine !== 'undefined' && physEngine && physEngine.state ? Math.abs(physEngine.state.speedKmh || 0) : 0) / 3.6;
+    // v2.1.6: das Ohr faehrt im eigenen Auto mit, bei der TV-Kamera und beim Fahrer am Rand steht es dort (80i-klangraum.js).
+    const ohr = klangraumOhr(), hoerX = ohr ? ohr.x : VF.x, hoerY = ohr ? ohr.y : VF.y;
+    const h = (ohr ? ohr.h : VF.h) * Math.PI / 180, fwdX = Math.sin(h), fwdY = -Math.cos(h), latX = Math.cos(h), latY = Math.sin(h);
+    const L = VF_AUTO.L, zoom = ohr ? klangZoom() : 1, reich = (ohr ? 30 / zoom : 18) * L, reich2 = reich * reich;
+    const pMs = ohr ? 0 : (typeof physEngine !== 'undefined' && physEngine && physEngine.state ? Math.abs(physEngine.state.speedKmh || 0) : 0) / 3.6;
     const pVx = fwdX * pMs, pVy = fwdY * pMs;
     const aktiv = [];
     for (const n of (VF.npcs || [])) {
       if (n.koAus || n.derbyAus) { if (n.stimme) vfNpcStimmeStopp(n); continue; }
-      const dx = n.x - VF.x, dy = n.y - VF.y, d2 = dx * dx + dy * dy;
+      const dx = n.x - hoerX, dy = n.y - hoerY, d2 = dx * dx + dy * dy;
       if (d2 > reich2) { if (n.stimme) vfNpcStimmeStopp(n); continue; }
       aktiv.push({ n, x: n.x, y: n.y, h: n.h || 0, kmh: n.kmh || 0, auto: n.auto, dx, dy, d: Math.sqrt(d2) });
     }
@@ -7188,7 +7199,7 @@
       let hostIdx = 0;
       for (const fn of eoNpcWeltListe()) {
         const e = fn.e;
-        const dx = fn.x - VF.x, dy = fn.y - VF.y, d2 = dx * dx + dy * dy;
+        const dx = fn.x - hoerX, dy = fn.y - hoerY, d2 = dx * dx + dy * dy;
         if (d2 > reich2) { if (e.stimme) vfNpcStimmeStopp(e); hostIdx++; continue; }
         if (!e.motor) e.motor = { state: { rpm: 1400, engineLoad: 0, speedKmh: 0, onLimiter: false, isShifting: false }, config: { shiftMs: 120 } };
         const kmh = fn.kmh || 0;
@@ -7206,7 +7217,7 @@
     }
     const menschen = new Set();
     for (const m of vfMitspielerAutos()) {
-      const g = m.g, dx = m.x - VF.x, dy = m.y - VF.y, d2 = dx * dx + dy * dy;
+      const g = m.g, dx = m.x - hoerX, dy = m.y - hoerY, d2 = dx * dx + dy * dy;
       if (d2 > reich2) continue;
       if (!g.motor) g.motor = { state: { rpm: 1400, engineLoad: 0, speedKmh: 0, onLimiter: false, isShifting: false }, config: { shiftMs: 120 } };
       vfNpcMotorAusTempo(g, m.kmh);
@@ -7224,14 +7235,14 @@
     }
     for (let i = 0; i < aktiv.length; i++) {
       const a = aktiv[i], { n, dx, dy, d } = a;
-      const norm = Math.max(0, Math.min(1, 1 - (d - 1.5 * L) / (16.5 * L)));
+      const norm = Math.max(0, Math.min(1, 1 - (d * zoom - 1.5 * L) / (reich * zoom - 1.5 * L)));
       const nah = Math.pow(norm, 1.25);
       const ux = d > 0.01 ? dx / d : 0, uy = d > 0.01 ? dy / d : 0;
       const pan = ux * latX + uy * latY;
       const nh = a.h * Math.PI / 180, nMs = Math.max(0, a.kmh) / 3.6;
       const vAnn = (pVx - Math.sin(nh) * nMs) * ux + (pVy + Math.cos(nh) * nMs) * uy;
-      const dop = Math.max(0.86, Math.min(1.16, 1 + vAnn / 140));
-      vfNpcStimmeTick(n, vfMotorVon(a.auto), nah, pan, dop);
+      const dop = ohr ? Math.max(0.74, Math.min(1.36, 343 / (343 - vAnn))) : Math.max(0.86, Math.min(1.16, 1 + vAnn / 140));
+      vfNpcStimmeTick(n, vfMotorVon(a.auto), nah, pan, dop, ux * fwdX + uy * fwdY);
     }
   }
   // ---- GETEILTER BILDSCHIRM (v1.7.24, WIP) ---------------------------------------------------------------------------
@@ -7253,7 +7264,7 @@
     'pitch', 'ax', 'ay', 'tyreTemp', 'handbremse', 'rueckGas', 'rueckLief', 'rueckHalt', 'abseits', 'abseitsSeit', 'kerbJetzt', 'kerbSeit', 'wandSeit',
     'spurLetzt', 'driftHitze', 'rauchSoll', 'splits', 'kam', 'kamRel', 'dreh', 'drehLos', 'stick', 'stickL', 'tasten', 'fahrer', 'fahrerZoom', 'tv', 'kEff', 'fovPlus',
     'rp', 'rallyeBlick',   // v2.0.15: Rallye-Handling zu zweit: jeder hat seinen eigenen Fahrzustand (bisher teilten sich beide Autos einen)
-    'lp', 'lcKamAx', 'lcKamAy', 'lcBlick'];   // v2.0.x: LibreCorsa GT3 genauso (60d5)
+    'lp', 'lcKamAx', 'lcKamAy', 'lcBlick'];   // v2.1.6: LibreCorsa GT3 genauso (60d5)
   // v1.7.140 GEMELDET: "Mit 2 USB-Gamepads geht es nicht, einmal war nur 1 Auto da". Zwei billige USB-Pads melden oft EIN
   // Pad mit mapping 'standard' und eines ohne (oder umgekehrt): die alte Zaehlung nahm dann nur die gemappten (= 1) und
   // startete keinen geteilten Bildschirm. Jetzt zaehlt ein ungemapptes Pad mit, wenn kein gemapptes dieselbe Hersteller-/
@@ -7457,7 +7468,7 @@
     const jetzt = rennZeitJetzt();
     if (jetzt - P.kontaktAt > 400) {
       P.kontaktAt = jetzt;
-      if (typeof playCrashFxStaerke === 'function') playCrashFxStaerke(3);
+      if (typeof playCrashFxStaerke === 'function') playCrashFxStaerke(3, { richtung: 'seite', eigen: false });
       vfUltraFunken((VF.x + o.x) / 2, (VF.y + o.y) / 2, 14, 0.6);   // v1.7.26
       padRumble(0.5, 0.5, 60, 'crash', 1); padRumble(0.5, 0.5, 60, 'crash', 2);
     }
@@ -7736,7 +7747,7 @@
     npc.vorder = null; npc.versatz = 0; npc.versatzZiel = 0;
     npc.vy = 0; npc.r = 0; npc.delta = 0; npc.physInit = false;
     if (npc.motor && npc.motor.state) npc.motor.state.speedKmh = 0;
-    if (npc.box) { npc.box.phase = ''; npc.box.grund = ''; npc.box.hub = 0; }   // v1.7.115: Stopp abgebrochen
+    if (npc.box) { npc.box.phase = ''; npc.box.grund = ''; npc.box.hub = 0; boxNpc(npc.box.klang, false); }   // v1.7.115: Stopp abgebrochen
   }
   function vfNpcRausSchritt(npc, dt) {
     const r = npc.raus;
@@ -8004,7 +8015,7 @@
   // Schraeglaufsteifigkeit vorn und Abtrieb je Achse. Ergebnis 1,66 | 1,72 | 1,77 | 1,87 | 1,93 g und 1,39 Grad/g, also
   // jeweils innerhalb von 3 % (LibreCorsa selbst liegt bis 10 % neben dem echten Auto). Laengs (Antritt, Bremsen) kommt
   // wie bei allen Modi aus dem Fahrgefuehl des echten Autos; der Modus fuer echte Autos folgt (Paket 5).
-  // v2.0.x: die Werte stehen im Fahrzeugmodell (60d5-librecorsa.js, vfLpProfil): Grundauto GT3, dazu Bauart des Autos (Motor
+  // v2.1.6: die Werte stehen im Fahrzeugmodell (60d5-librecorsa.js, vfLpProfil): Grundauto GT3, dazu Bauart des Autos (Motor
   // vorn, in der Mitte, hinten). Die Messwerte oben gelten weiter und werden im Selbsttest geprueft.
   // ---- DRIFT (v1.6.25, Issue #10, WIP) --------------------------------------------------------------------------------
   // BESTELLT: "Fuehlt sich an wie ein 1/18-RC-Driftauto mit Gyro und rutschigen Reifen: niedriges mu hinten, flache
@@ -8387,7 +8398,7 @@
   function vfHandlingProfil(P, autoId) {
     if (!P) return P;
     const h = vfHandling();
-    if (h === 'librecorsa') return vfLpProfil(P, autoId);   // v2.0.x: 60d5-librecorsa.js (Bauart nach dem Auto)
+    if (h === 'librecorsa') return vfLpProfil(P, autoId);   // v2.1.6: 60d5-librecorsa.js (Bauart nach dem Auto)
     if (h === 'drift') return Object.assign({}, P, VF_DRIFT_PROFIL(P));
     if (h === 'rcdrift') return Object.assign({}, P, VF_DRIFT_PROFIL(P, VF_RCDRIFT_AUTO));
     if (h === 'schnell') {
@@ -9696,7 +9707,7 @@
       VF.physRest -= VF_TEIL.dt; n++;
     }
     if (n >= VF_TEIL.max) VF.physRest = 0;
-    if (VF.lp) vfLpBild(dt);   // v2.0.x LibreCorsa: Aufbau und Raeder im Bild (60d5)
+    if (VF.lp) vfLpBild(dt);   // v2.1.6 LibreCorsa: Aufbau und Raeder im Bild (60d5)
     VF.teilschritte = n;
     return n;
   }
@@ -9747,7 +9758,7 @@
     return { s, w };
   }
   function vfFahrTeilschritt(sdt, kmh, st, hand, reifenModus) {
-    // v2.0.x LibreCorsa GT3: ein Fahrzeugmodell fuer Lenkung, Tempo und Weg (60d5-librecorsa.js), auch rueckwaerts.
+    // v2.1.6 LibreCorsa GT3: ein Fahrzeugmodell fuer Lenkung, Tempo und Weg (60d5-librecorsa.js), auch rueckwaerts.
     if (hand === 'librecorsa') { VF.dp = null; VF.rp = null; vfLpTeil(sdt, st, vfLenkEingang(steerX)); return; }
     if (VF.lp) vfLpEnde();
     // v1.1.11 GEMELDET: "Virtuelles Fahren ruckelt und ist sehr traege." Bisher lenkte das Auto mit
@@ -10380,6 +10391,12 @@
         if (extra && typeof extra.pan === 'number') this.setPan(extra.pan);
         this.init();
         const vol = (typeof engineVolume === 'number' ? Math.max(0.05, engineVolume) : 0.5);
+        // v2.1.6 BESTELLT (28.12.2026): "Flugzeuge und Hubschrauber ... Bitte verbessern": echte Aufnahmen (80j). Was darunter steht, spielt nur ohne sie.
+        if (luftTakt(this.wkKey, typ === 'jet' || typ === 'stunt' || typ === 'p51' ? typ : 'trainer', { rpm: anteil, gas, vol: vol * 1.3, pan: this.panWert, speed: extra && extra.speed, load: extra && extra.load, dist: extra && extra.dist !== undefined ? extra.dist : 8, dop: extra && extra.dop, active: anteil > 0.01 || gas > 0.02 })) {
+          if (this.wk && typeof rcSoundAus === 'function') rcSoundAus(this.wk);
+          if (this.g && this.ctx) this.g.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.04);
+          return;
+        }
         // v2.0.26: 48 kHz AudioWorklet-Stimme (Trainer, P-51D Merlin, Extra 330SC 70ccm, ViperJet 12-Blatt-EDF)
         const mode = typ === 'jet' ? 3 : typ === 'stunt' ? 2 : typ === 'p51' ? 1 : 0;
         if (typeof rcSoundStimme === 'function' && typeof rcSoundTakt === 'function') {
@@ -10405,6 +10422,7 @@
         this.g.gain.setTargetAtTime(P.vol * vol, t, 0.06);
       },
       aus() {
+        luftAus(this.wkKey);
         if (this.wk && typeof rcSoundAus === 'function') rcSoundAus(this.wk);
         if (!this.ctx) return;
         this.g.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.06);
@@ -10515,6 +10533,12 @@
           dop = this.dopSm;
         }
         this.lastDist = dNow;
+        // v2.1.6: echte Aufnahmen (80j)
+        if (luftTakt(this.wkKey, istH135 === 'drohne' || istH135 === 6 ? 'drohne' : istH135 ? 'h135' : 'rc', { rpm, gas: Math.min(1, last), load: last, speed, dist: dNow, dop, pan: this.panWert, vol: (typeof engineVolume === 'number' ? Math.max(0.05, engineVolume) : 0.6) * 1.3, active: !aus && rpm > 0.025 })) {
+          if (this.wk && typeof rcSoundAus === 'function') rcSoundAus(this.wk);
+          for (const q of [this.bviGain, this.tailGain, this.gearGain, this.airGain]) q.gain.setTargetAtTime(0.0001, now, 0.04);
+          return;
+        }
         // v2.0.26: 48 kHz AudioWorklet-Stimme (H135 Fenestron, FPV Renndrohne bzw. klassischer 2-Blatt-RC-Heli)
         if (typeof rcSoundStimme === 'function' && typeof rcSoundTakt === 'function') {
           const mode = (istH135 === 'drohne' || istH135 === 6) ? 6 : (istH135 ? 4 : 5);
@@ -10575,7 +10599,7 @@
           if (endFreq) osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + dur);
           g.gain.setValueAtTime(gain, now);
           g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-          osc.connect(g).connect(this.ctx.destination);
+          osc.connect(g).connect(tonZiel('fx'));
           osc.start(); osc.stop(now + dur + 0.02);
         } catch (e) { /* egal */ }
       },
@@ -10585,12 +10609,13 @@
         try {
           const now = this.ctx.currentTime;
           const amp = Math.min(1.4, Math.max(0.4, intensitaet || 1));
+          if (this.ctx === audioCtx && crashKlang(5 + 6 * amp, { eigen: false, laut: 0.75 + 0.18 * amp })) return;   // v2.1.6: echte Aufnahmen (80j)
           const buf = this.rausch(0.5, true);
           const src = this.ctx.createBufferSource(); src.buffer = buf;
           const g = this.ctx.createGain();
           g.gain.setValueAtTime(0.55 * amp, now);
           g.gain.exponentialRampToValueAtTime(0.0001, now + 0.5);
-          src.connect(g).connect(this.ctx.destination); src.start();
+          src.connect(g).connect(tonZiel('fx')); src.start();
           this.ton(125, 30, 0.30, 'sine', 0.52 * amp);
           setTimeout(() => this.ton(420, 180, 0.12, 'triangle', 0.22 * amp), 65);
           setTimeout(() => this.ton(310, 140, 0.10, 'triangle', 0.15 * amp), 140);
@@ -10608,6 +10633,7 @@
         this.aufprallAt = now;
         try {
           const st = Math.min(1.4, Math.max(0.15, staerke || 0.5)), dur = 0.12 + 0.38 * Math.min(1, st);
+          if (this.ctx === audioCtx && crashStueck(st, art)) return true;   // v2.1.6 (80j)
           if (!this.crashBuf) this.crashBuf = this.rausch(0.6, true);
           const src = this.ctx.createBufferSource(); src.buffer = this.crashBuf;
           const lp = this.ctx.createBiquadFilter(); lp.type = 'lowpass';
@@ -10616,7 +10642,7 @@
           const g = this.ctx.createGain();
           g.gain.setValueAtTime(0.6 * st, now);
           g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-          src.connect(lp).connect(g).connect(this.ctx.destination); src.start(now, Math.random() * 0.1);
+          src.connect(lp).connect(g).connect(tonZiel('fx')); src.start(now, Math.random() * 0.1);
           src.stop(now + dur + 0.02);
           this.ton(95 + 40 / (0.5 + st), 30, 0.14 + 0.2 * Math.min(1, st), 'sine', 0.46 * st);
           if (art === 'metall') this.ton(380 + Math.random() * 120, 170, 0.09 + 0.05 * st, 'triangle', 0.13 * st);
@@ -10624,6 +10650,7 @@
         } catch (e) { return false; }
       },
       ausblenden() {
+        luftAus(this.wkKey);
         if (this.wk && typeof rcSoundAus === 'function') rcSoundAus(this.wk);
         this.lastDist = null;
         if (!this.ctx || this.ctx.state !== 'running') return;
@@ -10828,7 +10855,7 @@
           }
         } else if (vn < -10 && W.t - T.tonAt > 0.18 && soundEnabled && typeof playTone === 'function' && T.art !== 'splitter') {
           T.tonAt = W.t;
-          playTone(140 + Math.random() * 260, 0.05, 'square', Math.min(0.12, 0.02 + -vn * 0.002));
+          if (!crashStueck(Math.min(1.2, -vn / 26), T.art === 'rumpf' ? 'dumpf' : 'metall')) playTone(140 + Math.random() * 260, 0.05, 'square', Math.min(0.12, 0.02 + -vn * 0.002));
           if (T.art === 'rumpf' || T.art === 'heck') vfHubWrackWolke(T.p[0], T.p[2], 5, true);
         }
       }
@@ -11164,6 +11191,7 @@
     // VF.zielVor wird hier NICHT gesetzt: vfPaket (Takt) vergleicht es mit VF.idx, um die Start/Ziel-Linie zu zaehlen.
     vfMalen();
     vfHud();
+    klangraumBild();
     // Rotor-Ton nach dem Malen (dann ist VF.augeJetzt frisch fuer die Entfernungsdaempfung).
     if (VF.flieger) vfFlugTonSchritt(); else vfHubTonSchritt(dt);
   }
@@ -11475,7 +11503,7 @@
         if (sinkt > C.landVz || quer > C.landLage || S.U[1] < 0.3) { vfFlugCrash(t('Fahrwerk abgerissen')); return; }
         VF.z -= tief;
         // v1.8.78: Bodenstoss hoerbar wie der Heli-Aufprall, nach Sinkgeschwindigkeit skaliert (Huepfer deutlich, weiche Landung leise).
-        if (sinkt > 2) vfFlugAufprallTon(Math.min(1, 0.2 + sinkt / C.landVz * 0.9), 'dumpf');
+        if (sinkt > 2) vfFlugAufprallTon(Math.min(1, 0.2 + sinkt / C.landVz * 0.9), 'reifen');
         if (sinkt > C.huepf) { S.v[1] = sinkt * 0.35; S.p *= 0.5; }   // springt (federndes Fahrwerk)
         else {
           S.boden = true; S.v[1] = 0;
@@ -11876,6 +11904,7 @@
     // DIAGNOSE (temporaer, Latenz): wie lange das Malen dauert.
     const tMal0 = performance.now();
     if (!(typeof pcBridgeWebGlSparen === 'function' && pcBridgeWebGlSparen())) vfMalen();
+    klangraumBild();   // v2.1.6: Kopfrichtung und Kamera am Rand (80i)
     if (typeof pcBridgeSchritt === 'function') pcBridgeSchritt(dt, st);
     const malMs = performance.now() - tMal0;
     // v1.8.126 (ManyLaps Big Five): je Bild nach Physik und Malen. In OmegaSim nie gesetzt.
@@ -11988,7 +12017,7 @@
     } else { VF.rueckLief = false; VF.rueckHalt = false; VF.rueckGas = false; }
     // v1.8.214: echte GT3-Laengsdynamik auf 1:1-Rennstrecken (Hockenheim, Zolder): gleicht den 30-%-Tankballast des
     // Modellautos im oberen Gangbereich aus (Parabolika 6. Gang ~264 km/h) und liefert echte GT3-Slick/Abtrieb-Verzoegerung (~1,7 g am 150-m-Schild).
-    const lcM = vfHandling() === 'librecorsa';   // v2.0.x: Motor, Hang, Kies und Rasen stecken dort im Fahrzeugmodell (60d5)
+    const lcM = vfHandling() === 'librecorsa';   // v2.1.6: Motor, Hang, Kies und Rasen stecken dort im Fahrzeugmodell (60d5)
     if (!lcM && VF.frei && VF.frei.massstab > 0 && !VF.rallye && st.driveMode === 'forward' && st.speedKmh > 0.02 && !vfHatHandbremse()) {
       const tyM = p1 ? (typeof throttleY === 'number' ? throttleY : 0) : 0;
       const topM = (physEngine && physEngine.config && physEngine.config.topSpeedKmh) || 4;
@@ -12065,7 +12094,7 @@
     }
     // v1.6.54: im Drift zeigen die Vorderraeder den gerechneten Einschlag (Stick plus Gegenlenk-Hilfe).
     if (VF.dp && kmh > 0) VF.lenkWinkel = VF.dp.d || 0;
-    if (VF.lp) VF.lenkWinkel = VF.lp.delta;   // v2.0.x LibreCorsa: der echte Einschlag, auch beim Gegenlenken
+    if (VF.lp) VF.lenkWinkel = VF.lp.delta;   // v2.1.6 LibreCorsa: der echte Einschlag, auch beim Gegenlenken
     // v1.5.155: Reifenausnutzung fuer das Quietschen (siehe vfDynamik). In der virtuellen Fahrt
     // treibt der echte Schraeglauf das Quietschen ueber physEngine.state.vfNutzung; der
     // Eingabe-basierte latUse des Einspurmodells faengt Unter-/Uebersteuern nicht.
@@ -12178,7 +12207,7 @@
     if (kerb && Math.abs(kmh) > 0.05) {
       if (VF.kerbSeit === undefined || rennZeitJetzt() - VF.kerbSeit > 70) {
         VF.kerbSeit = rennZeitJetzt();
-        if (kerbStoss && !(VF.lp && p1)) padRumble(0.3, 0.25, 55, 'kerb', nr);   // v2.0.x LibreCorsa: der Mischer nimmt das Rattern der Raeder (41)
+        if (kerbStoss && !(VF.lp && p1)) padRumble(0.3, 0.25, 55, 'kerb', nr);   // v2.1.6 LibreCorsa: der Mischer nimmt das Rattern der Raeder (41)
         if (p1 && randsteinKlangAlt) vfRattern(0.10 + Math.min(0.10, Math.abs(kmh) / 40));
       }
     }
@@ -12190,7 +12219,7 @@
       // v1.8.95 BESTELLT: "Standardmäßig sollen virtuelle Autos neben der Strecke nicht ausgebremst werden." Auch die Kiesbremse
       // der echten Strecken gehoert dazu: ohne den Schalter kein Tempoverlust, weder auf Rasen noch im Kies.
       const abBremse = vfAbseitsBremseAn();
-      if (lcM) { /* v2.0.x LibreCorsa: Griff und Widerstand des Bodens rechnet das Modell je Rad (vfLpGrund) */ }
+      if (lcM) { /* v2.1.6 LibreCorsa: Griff und Widerstand des Bodens rechnet das Modell je Rad (vfLpGrund) */ }
       else if (bel === 1) { if (abBremse || (VF.frei && VF.frei.kiesImmer)) st.speedKmh *= Math.exp(-VF_KIES_BREMSE * dt); }
       else if (!hart && abBremse) st.speedKmh *= Math.exp(-VF_ABSEITS_BREMSE * dt);
       // v1.8.274: Weicher Boden (Rasen/Kies) bremst seitliches Wegschmieren sanft ab (realistischeres Ausrollen im Gruenen).
@@ -12426,7 +12455,7 @@
           npc.r = (npc.r || 0) + (-hebelN) * Math.sign(lat || qImp || 1) * Math.min(1.15, st.vnMs * 0.11);
           padRumble(Math.min(1, 0.16 + st.vnMs * 0.03), Math.min(1, 0.16 + st.vnMs * 0.03), 40, 'crash', 1);
           npc.stossMs = st.vnMs;
-          if (typeof playCrashFxStaerke === 'function') playCrashFxStaerke(st.vnMs);   // v1.7.10: Crash-Ton bei Beruehrung
+          if (typeof playCrashFxStaerke === 'function') playCrashFxStaerke(st.vnMs, { richtung: seitlich ? (lat > 0 ? 'rechts' : 'links') : long > 0 ? 'vorn' : 'hinten' });   // v1.7.10: Crash-Ton bei Beruehrung
           vfUltraFunken((VF.x + npc.x) / 2, (VF.y + npc.y) / 2, 8 + st.vnMs * 3, Math.min(1, st.vnMs / 10));   // v1.7.26
           if (st.vnMs >= 1.6) vfNpcRauch((VF.x + npc.x) / 2, (VF.y + npc.y) / 2, npc.h, Math.min(0.9, st.vnMs / 5));
           // v1.7.4 / v2.0.54: erst bei echtem harten Heck-/Eckenstoss wegdrehen (realistisches Ausdrehen, kein Cartoon-Kreisel).
@@ -12465,7 +12494,7 @@
           const dv = Math.abs(vAbs - (fn.kmh || 0)) / 3.6;
           if (dv > 2.0) {
             physEngine.state.speedKmh = Math.max(0, (physEngine.state.speedKmh || 0) * 0.86);
-            if (typeof playCrashFxStaerke === 'function') playCrashFxStaerke(dv);
+            if (typeof playCrashFxStaerke === 'function') playCrashFxStaerke(dv, { richtung: long > 0 ? 'vorn' : 'hinten' });
           }
         }
       }
@@ -12526,6 +12555,8 @@
         const dKam2 = (mx - VF.x) * (mx - VF.x) + (my - VF.y) * (my - VF.y);
         if (dKam2 < 180 * 180) {
           vfUltraFunken(mx, my, 5 + vnMs * 2.5, Math.min(0.9, vnMs / 8));
+          // v2.1.6: man hört, wenn sich zwei Gegner berühren - von dort, wo es passiert (80j).
+          if (vnMs >= 1 && jetzt - Math.max(a.klangAt || 0, b.klangAt || 0) > 450) { a.klangAt = b.klangAt = jetzt; crashKlang(vnMs, { eigen: false, laut: 0.8, welt: () => ({ x: mx, y: my }) }); }
           if (vnMs >= 1.2) vfNpcRauch(mx, my, a.h, Math.min(0.85, vnMs / 4));
         }
         // Realistischer Rennunfall zwischen zwei NPCs nur bei wirklich hartem Aufprall (nicht bei leichtem Tuer-Kontakt).
@@ -12623,6 +12654,8 @@
     const fehlt = vfPflichtGilt() ? Math.max(0, vfPflichtBox() - (VF.boxDurch || 0)) : 0;
     const strafe = fehlt ? ' · ' + t('Pflicht-Boxendurchfahrt fehlt') + ': +' + fehlt * (typeof racePitPenaltyS === 'number' ? racePitPenaltyS : 10) + ' s' : '';
     showHudToast((ergebnis || (t('Rennen beendet') + ': ' + was)) + strafe);
+    // v2.1.6: auch das virtuelle Rennen endet hörbar (80j)
+    { const F = vfErgebnisFeld(); playRaceEndFanfare(VF.modus === 'derby' ? VF.derbyHealth > 0 : VF.modus === 'knockout' ? VF.koLeben > 0 : !!(F && F.length > 1 && F[0].ich)); }
     // v1.6.114 BESTELLT: "Rennen-Ende-Screen mit Ergebnissen wie beim echten Fahren". Die Daten jetzt sichern:
     // virtuellBeenden raeumt die Fahrt ab.
     const daten = { titel: ergebnis || (t('Rennen beendet') + ': ' + was), strafe,
@@ -13039,7 +13072,7 @@
     // v1.3.124 Studienmodus: festes Sichtfeld aus Bildschirmgroesse und Sitzabstand.
     if (VF_STUDIE) { const sf = vfStudieFov(); if (sf) k.fov = sf; }
     else k = vfKameraEffekt(k, VF.dtBild || 0.016);
-    if (VF.p2 && VF.p2.getauscht) VF.p2.augeJetzt = k.auge; else VF.augeJetzt = k.auge;
+    if (VF.p2 && VF.p2.getauscht) VF.p2.augeJetzt = k.auge; else { VF.augeJetzt = k.auge; VF.zielJetzt = k.ziel; }
     VF.fovJetzt = k.fov;
     if (erste) VF.u3Bild = ((VF.u3Bild || 0) + 1) % 1e6;
     // v1.5.94 (G2): Umgebungskarte fuer den Lack (nur Quality-Autoshader), alle 2 s neu (Wolken, Regen).
@@ -14559,7 +14592,7 @@
       const rK = VF.h * Math.PI / 180 + VF.rallyeBlick;
       fxK = Math.sin(rK); fzK = -Math.cos(rK);
     } else VF.rallyeBlick = 0;
-    // v2.0.x LibreCorsa: der Verfolger schaut zur Haelfte dorthin, wohin das Auto faehrt.
+    // v2.1.6 LibreCorsa: der Verfolger schaut zur Haelfte dorthin, wohin das Auto faehrt.
     if (VF.lp && !VF.hubschrauber) {
       const vxL = VF.lp.vx || 0, soll = Math.max(-0.6, Math.min(0.6, Math.atan2(VF.lp.vy || 0, Math.max(3, vxL)))) * 0.55 * Math.max(0, Math.min(1, (vxL - 2) / 6));
       VF.lcBlick = (VF.lcBlick || 0) + (soll - (VF.lcBlick || 0)) * (1 - Math.exp(-Math.max(0, dt) / 0.12));
@@ -14692,8 +14725,14 @@
     const dt = VF.boxAnimAt ? Math.min(0.1, (jetzt - VF.boxAnimAt) / 1000) : 0;
     VF.boxAnimAt = jetzt;
     let reifen = false;
-    try { reifen = pitState === 'servicing' && !!pitPlan && !!pitPlan.tyres && !!pitDone && !pitDone.tyres; } catch (e) { reifen = false; }
-    const ziel = reifen ? 1 : 0;
+    let hoch = false;
+    try {
+      reifen = pitState === 'servicing' && !!pitPlan && !!pitPlan.tyres && !!pitDone && !pitDone.tyres;
+      // v2.1.6: im Minigame bleibt es oben, bis die Freigabe kommt - das Ablassen ist das Zeichen zum Losfahren (80j). Ebenso, wenn es
+      // nichts zu tun gibt und die Crew nur nachsieht.
+      hoch = pitState === 'servicing' && !pitReady && !!pitPlan && ((!!pitSpiel && pitPlan.tyres) || (pitPlanEmpty(pitPlan) && !pitNurStrafe && !!pitDone && !pitDone.tyres));
+    } catch (e) { reifen = false; }
+    const ziel = reifen || hoch ? 1 : 0;
     VF.boxHub = (VF.boxHub || 0) + Math.sign(ziel - (VF.boxHub || 0)) * Math.min(Math.abs(ziel - (VF.boxHub || 0)), dt / 0.4);
     const raus = [0, 0, 0, 0], weg = [false, false, false, false];
     if (reifen && typeof pitWheelsOff === 'function' && pitTyreTarget > 0) {
@@ -14701,7 +14740,7 @@
       const anteil = Math.max(0, Math.min(0.999, pitTyreElapsed / pitTyreTarget)) * PIT_RAD_PAARE.length;
       const u = (anteil - Math.floor(anteil)) / PIT_RAD_AB_ANTEIL;   // 0..1 im abgebauten Teil des Fensters
       for (const i of ab) {
-        raus[i] = u < 0.35 ? u / 0.35 : u > 0.65 ? Math.max(0, (1 - u) / 0.35) : 1;
+        raus[i] = pitRadRaus(u);
         weg[i] = u >= 0.45 && u <= 0.55;
       }
     }
@@ -16535,7 +16574,7 @@
     VF.tyreTemp = 0;   // v1.3.5: jede Fahrt beginnt mit kalten Reifen (vorher blieb die alte Temperatur stehen)
     VF.rauch = []; VF.rauchPuffer = null; VF.driftHitze = 0; VF.rauchSoll = 0;   // v1.6.27 Drift-Rauch
     VF.dp = null; VF.dpKmh = 0; VF.handbremse = false;   // v1.6.54 Drift mit Physik
-    vfLpEnde();   // v2.0.x LibreCorsa: neues Fahrzeug, kalte Reifen
+    vfLpEnde();   // v2.1.6 LibreCorsa: neues Fahrzeug, kalte Reifen
     VF.tempoFaktor = vfTempoFaktor();
     VF.z = 0; VF.roll = 0; VF.pitch = 0; VF.rotor = 0; VF.flug = null; VF.hubTasten = {}; VF.flugAnim = vfFlugAnimNeu();   // Flugzustand
     VF.hubLuft = false; VF.hubLast = 0; VF.hubSpeed = 0;   // Copter: Bodenflag + Werte fuer den Rotor-Ton
@@ -17860,7 +17899,7 @@
       src.buffer = vfRatternPuffer;
       const g = audioCtx.createGain();
       g.gain.value = staerke;
-      src.connect(g); g.connect(audioCtx.destination);
+      src.connect(g); g.connect(tonZiel('chassis'));
       src.start();
     } catch (e) { /* ohne Ton */ }
   }
@@ -17990,13 +18029,14 @@
     VF.hoehe = null;
     VF.gel = null; VF.gelP = undefined; VF.gelR = undefined; VF.kamPitch = undefined; VF.kamZ = undefined; VF.kompG = 1; VF.hangPitchAlt = undefined;   // v1.8.70 / v1.8.274
     VF.echtKerb = null;   // v1.8.261
-    vfLpEnde();   // v2.0.x LibreCorsa: physEngine rechnet wieder allein
+    vfLpEnde();   // v2.1.6 LibreCorsa: physEngine rechnet wieder allein
     VF.tempoFaktor = 1;   // v1.8.261: nach echten 1:1-Strecken sauber auf Standard-Wegfaktor zuruecksetzen
     rennPauseBeenden();
     if (VF.hubschrauber) { vfHubTon.ausblenden(); vfHubTon2.ausblenden(); }
     VF.hubschrauber = false; VF.flieger = false; VF.heliModell = false;
     vfRcTon.aus(); vfRcTon2.aus(); vfFlugTon.aus(); vfFlugTon2.aus();   // v1.7.6 / v2.0.55
     vfNpcStimmenAus();   // v1.7.10
+    boxStille('vf:');
     vfSplitEnde();   // v1.7.24
     vfNpcFest = null;   // v1.7.8
     if (!VF.aktiv) return;

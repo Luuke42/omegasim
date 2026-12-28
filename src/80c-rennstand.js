@@ -1112,7 +1112,7 @@
       hall.buffer = impulse;
       rennstandBus.connect(rennstandHallDry).connect(rennstandKompressor);
       rennstandBus.connect(hall).connect(rennstandHallWet).connect(rennstandKompressor);
-      rennstandKompressor.connect(audioCtx.destination);
+      rennstandKompressor.connect(tonZiel('ui'));
       rennstandHallNodes = [hall, rennstandHallDry, rennstandHallWet];
       rennstandHallAnwenden();
     }

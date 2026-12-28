@@ -369,10 +369,10 @@
     knockoutSieger = sieger;
     knockoutLaeuft = false;
     if (sieger === 'menschen') {
-      if (typeof playRaceEndFanfare === 'function') playRaceEndFanfare();
+      if (typeof playRaceEndFanfare === 'function') playRaceEndFanfare(true);
       showHudToast(t('Knockout: Menschen gewinnen!'));
     } else {
-      playGameOver();
+      if (!fanfareKlang(false)) playGameOver();
       showHudToast(t('Knockout: Geister gewinnen.'));
     }
     if (typeof finishRace === 'function') finishRace(false);
@@ -479,9 +479,9 @@
   function derbyEnde(sieger) {
     if (!derbyLaeuft || derbySieger) return;
     derbySieger = sieger; derbyLaeuft = false;
-    if (sieger === 'p1') { if (typeof playRaceEndFanfare === 'function') playRaceEndFanfare(); showHudToast(t('Derby: Spieler 1 gewinnt!')); }
-    else if (/^p[2-9]$/.test(sieger)) { if (typeof playRaceEndFanfare === 'function') playRaceEndFanfare(); showHudToast(t('Derby: Spieler {n} gewinnt!').replace('{n}', sieger.slice(1))); }
-    else { if (typeof playTone === 'function') { playTone(200, 0.12, 'square', 0.16); rennZeitTimeout(() => playTone(140, 0.16, 'square', 0.14), 70); rennZeitTimeout(() => playTone(110, 0.2, 'square', 0.12), 160); } showHudToast(t('Derby: Geist gewinnt.')); }
+    if (sieger === 'p1') { if (typeof playRaceEndFanfare === 'function') playRaceEndFanfare(true); showHudToast(t('Derby: Spieler 1 gewinnt!')); }
+    else if (/^p[2-9]$/.test(sieger)) { if (typeof playRaceEndFanfare === 'function') playRaceEndFanfare(true); showHudToast(t('Derby: Spieler {n} gewinnt!').replace('{n}', sieger.slice(1))); }
+    else { if (!fanfareKlang(false) && typeof playTone === 'function') { playTone(200, 0.12, 'square', 0.16); rennZeitTimeout(() => playTone(140, 0.16, 'square', 0.14), 70); rennZeitTimeout(() => playTone(110, 0.2, 'square', 0.12), 160); } showHudToast(t('Derby: Geist gewinnt.')); }
     if (typeof finishRace === 'function') finishRace(false);
   }
   // ---- DERBY-COCKPIT (v0.8.126) ----
@@ -1182,7 +1182,7 @@
     g.gain.setValueAtTime(0, t);
     g.gain.linearRampToValueAtTime(gainPeak || 0.2, t + 0.01);
     g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-    osc.connect(g).connect(audioCtx.destination);
+    osc.connect(g).connect(tonZiel('ui'));
     osc.start(t);
     osc.stop(t + dur + 0.02);
   }
@@ -1245,8 +1245,9 @@
     return n;
   }
   let fanfareWelle = null;
-  function playRaceEndFanfare() {
+  function playRaceEndFanfare(sieg) {
     if (!soundEnabled || !audioCtx) return null;
+    const echt = fanfareKlang(sieg === undefined ? fanfareSieg() : !!sieg); if (echt) return echt;   // v2.1.6: Blechbläser (80j), sonst der Jingle
     const t0 = audioCtx.currentTime + 0.05;
     const noten = fanfarePartitur();
     // Fourierreihe einer Pulswelle mit Tastverhaeltnis 25 %: Cosinus-Glieder 2/(k*pi) * sin(k*pi*d).
@@ -1263,7 +1264,7 @@
     bus.attack.value = 0.003; bus.release.value = 0.15;
     const busGain = audioCtx.createGain();
     busGain.gain.value = 0.9;
-    bus.connect(busGain).connect(audioCtx.destination);
+    bus.connect(busGain).connect(tonZiel('ui'));
     for (const [t0n, f, d, v] of noten) {
       const t = t0 + t0n;
       const osc = audioCtx.createOscillator();
@@ -1290,6 +1291,7 @@
     schlaege: [0, 0.32, 0.64], dauer: 0.9, laut: 0.32 };
   function playLetzteRundeGlocke() {
     if (!soundEnabled || !audioCtx) return null;
+    if (glockeKlang()) return { schlaege: 3 };   // v2.1.6: eine echte Glocke (80j)
     const G = LETZTE_RUNDE_GLOCKE, t0 = audioCtx.currentTime + 0.02;
     G.schlaege.forEach((dt) => {
       G.obertoene.forEach((k, i) => {
@@ -1301,7 +1303,7 @@
         g.gain.setValueAtTime(0, t);
         g.gain.linearRampToValueAtTime(v, t + 0.003);
         g.gain.exponentialRampToValueAtTime(0.0008, t + d);
-        osc.connect(g).connect(audioCtx.destination);
+        osc.connect(g).connect(tonZiel('ui'));
         osc.start(t);
         osc.stop(t + d + 0.02);
       });
@@ -1336,7 +1338,7 @@
     summe.gain.linearRampToValueAtTime(pegel, t + 0.03);
     summe.gain.setValueAtTime(pegel, t + 0.20);
     summe.gain.exponentialRampToValueAtTime(0.001, t + 0.34);
-    summe.connect(lp).connect(audioCtx.destination);
+    summe.connect(lp).connect(tonZiel('ui'));
 
     const stimme = (hz, pegel) => {
       const o = audioCtx.createOscillator();
@@ -1371,7 +1373,7 @@
     tp.type = 'lowpass';
     tp.frequency.value = 1800;
     tp.Q.value = 0.7;
-    tp.connect(audioCtx.destination);
+    tp.connect(tonZiel('ui'));
     for (const s of UNGUELTIG_STOESSE) {
       const t = t0 + s.ab;
       const o = audioCtx.createOscillator();
@@ -5720,8 +5722,9 @@
         resetTyres();          // new tyres come out of the blankets cold and unworn
         setPitLoop('wrench', true);
       }
-      if (pitPlan.refuel) setPitLoop('fuel', true);
+      if (pitPlan.refuel && tankZielNorm(pitPlan.refuel) > fuel + 0.05) setPitLoop('fuel', true);   // steht der Tank schon über dem Ziel, läuft keine Pumpe
       if (pitPlan.repair) setPitLoop('repair', true);
+      if (pitPlanEmpty(pitPlan) && !pitNurStrafe) boxKlang('p1', 'leer', true);   // v2.1.6 (80j): nichts zu tun, die Crew hebt an und sieht nach
       padRumble(0.25, 0.15, 120, 'box');
       log(`Boxenstopp: ${describePitPlan(pitPlan)}.`, 'info');
     } else if (next === 'limited') {
@@ -5738,7 +5741,7 @@
       const stoodLongEnough = pitStandElapsed >= PIT_MANDATORY_STAND_S;
       pitPlan = null; pitDone = null; pitReady = false;
       if (pitServiceStart !== null) {
-        if (!pitSignalMechanisch('raus')) {
+        if (!boxRaus('p1') && !pitSignalMechanisch('raus')) {
           playTone(440, 0.12, 'sine', 0.18);
           rennZeitTimeout(() => playTone(660, 0.22, 'sine', 0.18), 120); // rising: throttle released
         }
@@ -6002,7 +6005,7 @@
     // Beim FERTIGWERDEN und nicht beim Einfahren: wer abbricht, hatte keinen Stopp.
     lapEventAkku.pit += 1;
     stopAllPitLoops();
-    pitChimeReady();
+    if (!boxFertig('p1')) pitChimeReady();   // v2.1.6: das Auto fällt von den Hebern (80j)
     padRumble(0.35, 0.2, 200, 'box');
     showHudToast('Fertig, losfahren!');
     log('Boxenstopp fertig.', 'info');
@@ -6099,6 +6102,7 @@
   // mit einem dritten Ton. Falsch ein tiefer, abfallender Dreieckston - ohne die scharfen
   // Obertoene des frueheren Rechtecks. playTone() schweigt, wenn der Ton aus ist.
   function pitSpielTon(gut, i) {
+    if (boxSpielTon(gut, i)) return;   // v2.1.6: Werkzeug statt Sinustönen (80j)
     if (gut) {
       const f = 392 * Math.pow(2, (2 * i) / 12);
       playTone(f, 0.07, 'sine', 0.18);
@@ -6130,7 +6134,10 @@
       if (pl.refuel) fuel = Math.max(fuel, tankZielNorm(pl.refuel));
       // v1.0.45 BESTELLT: nach dem letzten Knopf mindestens 1 s Erholung, laenger je Fehler
       // (Strafzeit). Erst danach ist der Stopp vorbei und das Auto darf losfahren.
-      if (!sp.erholBis) sp.erholBis = pitStandElapsed + PIT_ERHOL_BASE + sp.fehler * PIT_ERHOL_PRO_FEHLER;
+      if (!sp.erholBis) {
+        sp.erholBis = pitStandElapsed + PIT_ERHOL_BASE + sp.fehler * PIT_ERHOL_PRO_FEHLER;
+        setPitLoop('fuel', false); setPitLoop('repair', false);   // v2.1.6: getankt und repariert ist, nur die Freigabe fehlt noch
+      }
       // Die Arbeit ist fertig: das Spiel endet, auch wenn nicht alle Knoepfe gedrueckt sind
       // (Deckel gegen Warten). Die Anzeige bleibt bis zum Losfahren stehen.
       sp.vorbei = true;
@@ -6491,7 +6498,7 @@
     z.box.lage = 'aus';
     z.box.fertig = false;
     z.box.letzterTick = null;
-    stopPitLoopsFuer(z.nr);
+    stopPitLoopsFuer(z.nr); boxRaus(z.nr);
     if (warum === 'abgebrochen') {
       showHudToast('P' + z.nr + ': BOXENSTOPP ABGEBROCHEN');
       log('P' + z.nr + ': Boxenstopp abgebrochen.', 'info');
@@ -6613,7 +6620,7 @@
       stopPitLoopsFuer(z.nr);
       rammStrafeAbsitzen(z.car);
       showHudToast('P' + z.nr + ': FERTIG, LOSFAHREN!');
-      pitChimeReady();
+      if (!boxFertig(z.nr)) pitChimeReady();
       padRumble(0.35, 0.2, 200, 'box', z.nr);
       log('P' + z.nr + ': Boxenstopp fertig nach ' + z.box.standS.toFixed(1) + ' s.', 'info');
     } else if (!fertig) {
@@ -6875,9 +6882,10 @@
       // ein undefined traf keinen davon. Ausserhalb des Derbys fiel das nie auf, weil dort
       // jedes "nicht 2/3" als Auto 1 gilt.
       if (typeof derbyAufprall === 'function') derbyAufprall(wer >= 2 ? wer : 1, richtung);
+      const wuchtD = Math.max(0, Math.min(1, Math.abs(motor.state.speedKmh) / Math.max(0.01, motor.config.topSpeedKmh)));
       if (bremsen) motor.state.speedKmh *= 0.3;
       if (!zwei) updateDamageFuelUI();
-      if (!playCrashFx()) playCrashSound();
+      if (!crashKlang(2.2 + 8 * wuchtD, { richtung, eigen: !zwei, seite: zwei ? spielerPan(wer) : 0 }) && !playCrashFx()) playCrashSound();
       padRumble(0.65 + 0.35 * Math.max(0, Math.min(1, Math.abs(motor.state.speedKmh) / Math.max(0.01, motor.config.topSpeedKmh))), 0.5, 260);
       return;
     }
@@ -6910,7 +6918,8 @@
     // NOT roll out gently. Everything else decays via the coast drag in the engine.
     if (bremsen) motor.state.speedKmh *= 0.3;
     if (!zwei) updateDamageFuelUI();
-    if (!playCrashFx()) playCrashSound(); // sample variants first, synth burst as fallback
+    // v2.1.6: drei Stufen nach dem Tempo, mit Trümmern und Glas (80j); fehlen die Aufnahmen, wie bisher eine von dreien, sonst Rauschen.
+    if (!crashKlang(1 + 9 * wucht, { richtung, eigen: !zwei, seite: zwei ? spielerPan(wer) : 0 }) && !playCrashFx()) playCrashSound();
     // Der untere Wert liegt ueber dem alten festen (0,6 / 0,4 / 220 ms): auch ein
     // langsamer Aufprall soll deutlicher sein als bisher. Oben laeuft es auf den vollen
     // Ausschlag hinaus.
@@ -7682,11 +7691,11 @@
     if (!buf || !audioCtx || !soundEnabled) return null;
     const g = audioCtx.createGain();
     g.gain.value = PIT_LOOP_SPEC.wrench.gain;
-    let ziel = audioCtx.destination;
+    let ziel = tonZiel('fx');
     if (pan && audioCtx.createStereoPanner) {
       const p = audioCtx.createStereoPanner();
       p.pan.value = pan;
-      p.connect(audioCtx.destination);
+      p.connect(tonZiel('fx'));
       ziel = p;
     }
     g.connect(ziel);
@@ -7703,6 +7712,8 @@
   function setPitLoop(which, on) {
     const spec = PIT_LOOP_SPEC[which];
     if (!spec) return;
+    // v2.1.6: die neuen Boxenklänge (80j). Die alten Schleifen darunter spielen nur, solange jene nicht geladen sind.
+    if (boxKlang('p1', which, on, () => pitTyreElapsed / pitTyreTarget) && on) return;
     if (on && which === 'wrench' && fxBuffers.pitPaar) {
       if (pitLoops.wrench) return;
       pitLoops.wrench = schrauberPaare(pitTyreTarget || PIT_TYRE_CHANGE_S, 0);
@@ -7717,7 +7728,7 @@
       src.loop = true;
       const g = audioCtx.createGain();
       g.gain.value = spec.gain;
-      src.connect(g).connect(audioCtx.destination);
+      src.connect(g).connect(tonZiel('fx'));
       src.start();
       pitLoops[which] = src;
     } else if (pitLoops[which]) {
@@ -7735,6 +7746,7 @@
   function setPitLoopFuer(nr, which, on, pan) {
     const spec = PIT_LOOP_SPEC[which];
     if (!spec) return;
+    if (boxKlang(nr, which, on, () => { const z = zusatzPlatz(nr); return z ? z.box.standS / PIT_TYRE_CHANGE_S : 0; }) && on) return;   // v2.1.6 (80j)
     const l = pitLoopsZ[nr] || (pitLoopsZ[nr] = {});
     if (on && which === 'wrench' && fxBuffers.pitPaar) {
       if (l.wrench) return;
@@ -7749,11 +7761,11 @@
       src.buffer = buf; src.loop = true;
       const g = audioCtx.createGain();
       g.gain.value = spec.gain;
-      let ziel = audioCtx.destination;
+      let ziel = tonZiel('fx');
       if (audioCtx.createStereoPanner && (pan !== undefined || typeof spielerPan === 'function')) {
         const p = audioCtx.createStereoPanner();
         p.pan.value = pan !== undefined ? pan : spielerPan(nr);
-        p.connect(audioCtx.destination);
+        p.connect(tonZiel('fx'));
         ziel = p;
       }
       src.connect(g).connect(ziel);
@@ -7794,6 +7806,9 @@
   // Wie lange ein Paar innerhalb seines Fensters ABGEBAUT ist. Zwei Drittel: dann sieht man zwei deutliche
   // Ausfaelle, und das letzte Drittel ist das Anziehen der neuen Raeder.
   const PIT_RAD_AB_ANTEIL = 0.66;
+  // v2.1.6: wie weit das Rad gerade draussen ist (0..1), u = 0..1 im abgebauten Teil des Fensters. Erst loest der Schrauber, dann geht das
+  // alte Rad ab und das neue kommt; dieselben Zeiten wie die Geraeusche (BOX_FOLGE, 80j). Eigenes Auto und virtuelle Gegner.
+  function pitRadRaus(u) { return u < 0.24 || u > 0.88 ? 0 : u < 0.44 ? (u - 0.24) / 0.2 : u > 0.6 ? (0.88 - u) / 0.28 : 1; }
 
   // Die Indizes der Raeder, die GERADE abgebaut sind (leer, wenn keines). Gelesen vom Cockpit-Takt
   // (50-drive.js) und vom Boxenschirm; als Funktionsdeklaration ueber den ganzen Bereich hochgezogen.
@@ -8992,13 +9007,14 @@
     src.buffer = buf;
     const g = audioCtx.createGain();
     g.gain.value = gain;
-    src.connect(g).connect(audioCtx.destination);
+    src.connect(g).connect(tonZiel('fx'));
     src.start(0, Math.min(ab, Math.max(0, buf.duration - 0.05)), dauer);
     return true;
   }
   // true = mechanisch gespielt (dann kein alter Ton). Faellt eine Aufnahme aus, kommt der alte Ton.
   function pitSignalMechanisch(art) {
     if (pitAlteSignale()) return false;
+    if (boxNeu()) return true;   // v2.1.6: jede Arbeit klingt schon selbst zu Ende (80j), dazu braucht es kein Zeichen
     const ratsche = fxBuffers.pitRepair, schrauber = fxBuffers.pitPaar;
     if (art === 'tank') return pitEinzelklang(ratsche, 0, 0.16, 0.5);
     if (art === 'reifen') return pitEinzelklang(schrauber, 1.30, 0.32, 0.5);

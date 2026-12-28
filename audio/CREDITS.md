@@ -544,6 +544,48 @@ Schaetzer, der groeber aufloest als der Effekt, den er messen soll, lieferte 4,1
 Halbtoene Streuung fuer Schlaege, die alle auf derselben Frequenz erzeugt wurden.
 
 
+## Rennstrecke: Boxenstopp, Crash, Fanfare, Flugzeuge und Hubschrauber (v2.1.6)
+
+Aus echten, gemeinfreien Aufnahmen (CC0) geschnitten und gemischt von `tools/strecken_klang.py`; dort stehen die Zeiten der
+Ausschnitte und jeder Filter. Die Rohdateien liegen nicht im Repo. Drei Sammlungen, alle auf archive.org bzw. GitHub als
+CC0 1.0 / gemeinfrei gekennzeichnet:
+
+* **SSE**: Sunset Editorial Sound Effects Library, USC School of Cinematic Arts,
+  `https://archive.org/details/SSE_Library_<GRUPPE>` (Gruppen AIR, AIRCRAFT, CROWDS, DESTRUCTION, GLASS, MECHANICAL, METAL, TOOLS,
+  VEHICLES)
+* **GOLD**: USC Optical Sound Effects Library, "Gold Tape",
+  `https://archive.org/details/GOLD_TAPE_03_Aircraft-Light_Planes`, `GOLD_TAPE_04_Aircraft-WWII_Fighters`,
+  `GOLD_TAPE_08_09_10_11_Aircraft-Jets`, `GOLD_TAPE_28_29_30_Crowds`, `GOLD_TAPE_36_Helicopters`
+* **VSCO**: VSCO 2 Community Edition, Versilian Studios (Sam Gossner), `https://github.com/sgossner/VSCO-2-CE`
+
+| Klang | Quelle |
+|---|---|
+| `box_hoch.ogg`, `box_runter.ogg` (Druckluftheber) | SSE AIR "Carbon dioxide fire extinguisher, long blast", "Steam or fire extinguisher blasts"; MECHANICAL "Lock opens, could be door, gun or other small"; METAL "Metal hits against metal, foley"; VEHICLES "Car door movement" |
+| `box_schrauber_auf_*.ogg`, `box_schrauber_zu_*.ogg` (Schlagschrauber) | SSE AIR "Carbon dioxide fire extinguisher, long blast"; METAL "Metal hits against metal, foley"; darunter leise `pit_wrench_paar.ogg` (Pixabay, siehe oben: nur als Teil von OmegaSim, nicht einzeln weitergeben) |
+| `box_rad_ab.ogg`, `box_rad_an.ogg` (Raeder) | SSE METAL "Sliding metal scrapes", "Metal hits against metal, foley"; MECHANICAL "Lock opens ..." |
+| `box_tank_an.ogg`, `box_tank.ogg`, `box_tank_ab.ogg` (Tankkupplung und Schlauch) | SSE AIR "Air nozzle spraying this way and that", "Steam or fire extinguisher blasts"; MECHANICAL "Lock opens ..."; METAL "Metal hits against metal, foley" |
+| `box_haube_auf.ogg`, `box_haube_zu.ogg`, `box_klaps.ogg` | SSE VEHICLES "Car door movement"; MECHANICAL "Lock opens ..." |
+| `box_reparatur.ogg` | SSE TOOLS "Riveting gun"; METAL "Metal hits against metal, foley"; MECHANICAL "Lock opens ..." |
+| `box_spiel_gut.ogg`, `box_spiel_fehler.ogg` (Boxen-Minigame) | wie die Schlagschrauber (`pit_wrench_paar.ogg` auch hier) |
+| `crash_leicht_*.ogg` | SSE DESTRUCTION "Huge skid and good crash bits"; METAL "Two cars crash foley, good metallic bump", "Car crash sweetener, sideswiping fender" |
+| `crash_mittel_*.ogg` | SSE DESTRUCTION "Various side swipes and metallic crashes", "Huge skid and good crash bits", "Car hits two phone booths, metal & glass"; METAL "Two cars crash foley ...", "Car crash metal sweetener", "Car Crashes, four versions" |
+| `crash_schwer_*.ogg` | SSE VEHICLES "Heavy short car crash", "Heavy automobile crash"; DESTRUCTION "Big heavy car crash", "Big auto car crash with glass", "Various side swipes ..."; METAL "Car Crashes, four versions", "Small metal and glass objects fall onto hard" |
+| `crash_glas_*.ogg`, `crash_truemmer_*.ogg` | SSE GLASS "Large pane of glass breaks, dull, sweetener", "Small & medium glass breaking, many takes"; METAL "Small metal and glass objects fall onto hard", "Metal objects hitting and fall" |
+| `crash_reifen.ogg` (Reifenstapel) | SSE DESTRUCTION "Car drives fast, crash into a pile of tires" |
+| `crash_schleifen.ogg` (Leitplanke) | SSE METAL "Sliding metal scrapes" |
+| `flug_trainer_*.ogg` | GOLD 03 "Ryan Light Plane Engine Idles"; SSE AIRCRAFT "Gas powered model airplane flies until motor" |
+| `flug_p51_*.ogg` | GOLD 04 "P-51 Mustang By Multiple Times", "TBF Avenger Engine Drone", "WWII Fighters Engine Idle", "WWII Fighter Revs Engine" |
+| `flug_stunt_*.ogg` | GOLD 03 "Light Plane Takeoff and Fly", "Light Plane Cessna Idles" |
+| `flug_jet_*.ogg` | GOLD 08-11 "Constant Jet Noise", "F-105 Jet Constant Whine", "Jet Idles", "Jet Idle or Taxi" |
+| `heli_h135_*.ogg`, `heli_rc_*.ogg` | GOLD 36 "Helicopter In Hovering", "Helicopter Idles-2 Speeds", "Small Helicopter Idle and Away"; SSE AIRCRAFT "Helicopter fly by" |
+| `fanfare_sieg.ogg`, `fanfare_ziel.ogg` | VSCO: Trompeten, Posaunen, Hoerner, Tuba, Pauken, kleine Trommel, grosse Trommel, Becken. Die Melodie ist fuer OmegaSim gesetzt |
+| `jubel.ogg` | GOLD 28-30 "Giant Crowd Cheering"; SSE CROWDS "Outdoor crowd reactions, cheering, very happy" |
+| `glocke_letzte.ogg`, `drohne.ogg` | gerechnet (Glocke der letzten Runde aus ihren Teiltoenen; vier Rotoren mit Motorsummen), keine Aufnahme. Ebenso die Tiefen im Aufprall |
+
+`audio/strecke.json` nennt je Klang Laenge und, bei Schleifen, den gemessenen Takt (Zuendungen oder Blattschlaege je Sekunde). Danach
+stellt die App das Tempo der Schleife (`src/80j-strecken-klang.js`). Der gemeinsame Ausgang mit Raum, Kompressor und dem Platz im
+Cockpit (`src/80i-klangraum.js`) ist gerechnet, ohne fremde Dateien.
+
 ## Nachpruefbarkeit der synthetischen Motoren
 
 `tools/engine_synth.py` gibt fuer jede erzeugte Schleife vier Messwerte aus — ohne Zahl im

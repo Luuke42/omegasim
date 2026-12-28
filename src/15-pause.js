@@ -279,6 +279,7 @@
     rennPause.verzug += Date.now() - rennPause.wandStart;
     rennPause.phase = 'aus';
     rennPauseEingabenSperren();
+    klangPause(false);   // v2.1.6 (80i)
     if (typeof window.OMEGA_BRUECKE.rennPause === 'function') {
       window.OMEGA_BRUECKE.rennPause(false);
     }
@@ -306,6 +307,7 @@
       rennPause.flagRestart = flagState === 'restart';
       rennPause.statusVorher = $('race-status') ? $('race-status').textContent : '';
       rennPause.phase = 'pause';
+      klangPause(true);   // v2.1.6 (80i): Motor, Box und Strecke verstummen
       if (typeof window.OMEGA_BRUECKE.rennPause === 'function') {
         window.OMEGA_BRUECKE.rennPause(true);
       }

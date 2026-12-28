@@ -988,7 +988,7 @@
     if (meisterAnsageLog.length > 20) meisterAnsageLog.shift();
     const spielen = async (gueltig) => {
       if (optionen && optionen.fanfare && typeof playRaceEndFanfare === 'function') {
-        const fan = playRaceEndFanfare();
+        const fan = playRaceEndFanfare(true);
         await meisterPauseMs(((fan && fan.dauer) || 2) * 1000 + 250);
         if (!gueltig()) return;
       }
@@ -1060,7 +1060,7 @@
     meisterVorbeiBauten++;
     const summe = ctx.createGain();
     summe.gain.value = 0;
-    summe.connect(ctx.destination);
+    summe.connect(ctx === audioCtx ? tonZiel('fx') : ctx.destination);
     const spuren = MEISTER_VORBEI.map(() => {
       const g = ctx.createGain();
       g.gain.value = 0;

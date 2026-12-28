@@ -6998,8 +6998,12 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   // (pit_repair.ogg) als Schleife, solange der NPC steht, auf seiner Stereoseite.
   function npcBoxKlang(car, an) {
     if (typeof setPitLoopFuer !== 'function' || !car || !car.device) return;
-    const pan = typeof ghostStimmePan === 'function' ? ghostStimmePan(car) : 0;
-    setPitLoopFuer('npc:' + car.device.id, 'repair', !!an, pan);
+    const pan = typeof ghostStimmePan === 'function' ? ghostStimmePan(car) : 0, id = 'npc:' + car.device.id;
+    // v2.1.6 BESTELLT (28.12.2026): "nur realistische Sounds, die man auf einer echten Rennstrecke erwarten würde". Der ganze Stopp nach
+    // seinem Plan: anheben, Räder, tanken, ablassen beim Losfahren (80j). Ohne die Aufnahmen bleibt die Ratsche.
+    const p = car.ghost && car.ghost.pit, plan = p && p.plan, s = Math.max(1, (p && p.laenge || 5000) / 1000);
+    if (boxNpc(id, !!an, { seite: pan, laut: 0.55, dauer: s, bisEnde: true, reifenS: !plan || plan.reifenWechsel !== false ? Math.min(PIT_TYRE_CHANGE_S, s * 0.9) : 0, tankS: plan ? Math.min(s * 0.95, (plan.nachfuellPct || 0) / PIT_FUEL_PER_SEC) : 0 }) && an) return;
+    setPitLoopFuer(id, 'repair', !!an, pan);
   }
 
   let finishSeiteZaehler = 0;

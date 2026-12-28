@@ -666,7 +666,7 @@
       src.loop = true;
       const g = audioCtx.createGain();
       g.gain.value = 0;
-      src.connect(g).connect(audioCtx.destination);
+      src.connect(g).connect(tonZiel('fx'));
       src.start();
       g.gain.setTargetAtTime(engineVolume, audioCtx.currentTime, 0.05);
       mwNodes = { src, gain: g };

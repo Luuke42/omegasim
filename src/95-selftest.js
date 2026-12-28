@@ -50373,7 +50373,7 @@
   });
 
   // GEMELDET (23.12.2026): "Im tv kamera und nebensteher kameramodus sehen die böume nicht gutbaus, weil man bemerkt, wiensich die texturen mit der perspektive mitdrehen. Bitte verbessern"
-  stAdd('Virtuell v2.0.x: Baeume von oben stehen als feste Karten im Raum (Bild und Karten passen, Auswahl nach Blickwinkel, flache Blicke unveraendert, Rueckfall auf Tafeln)', async () => {
+  stAdd('Virtuell v2.1.6: Baeume von oben stehen als feste Karten im Raum (Bild und Karten passen, Auswahl nach Blickwinkel, flache Blicke unveraendert, Rueckfall auf Tafeln)', async () => {
     const f = [], mass = [], alt = { umwPass: VF.umwPass, u3N: VF.u3N, gl: VF.gl }; let gl = null;
     try {
       // 1. Karten: je Art genug, jede im Bild, keine ueber einer anderen, Baum etwa eine Einheit hoch.

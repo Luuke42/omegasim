@@ -36,10 +36,11 @@
     })()), PSI = T.PSI, WIEBE = T.WIEBE;
     let s = 22222;
     const zu = () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return (s >>> 0) / 4294967296; };
-    const K = { P: null, rpm: 1000, rpmZ: 1000, last: 0, lastZ: 0, tc: 0, knallLaut: 1, zuendungen: 0, aussetzer: 0, knaller: 0 };
+    // innen: zusaetzlich zwei Spuren fuer den Platz im Auto (80i), Ansaugung und Mechanik
+    const K = { P: null, rpm: 1000, rpmZ: 1000, last: 0, lastZ: 0, tc: 0, knallLaut: 1, innen: false, zuendungen: 0, aussetzer: 0, knaller: 0 };
     let n = 0, nG = 1, nT = 1, N, E, F, V, W, ver, laut, gr, zue, zd, zf, zg, rA, rB, dA, fA, rC, rD, dC, fC, dG, fG, sG, tG, rE, rF, dE, fE, mR, U0, VOL, KE, KI, aG, bG, aT, fN;
     let p = 0, phi = 0, r1 = 1000, dr = 0, schnitt = 0, gasN = 0, gasL = 0, frisch = 0, warLast = 0, salve = 0, salvSt = 0, gD = null, t0 = 0, t1 = 0, bT = 0, bAus = false, bD = 0, begr = false, pause = 0, pos = RASTER * TEIL, v0 = 0, v1 = 0, nK = 0, tick = 0, tA = 0, an0 = 0, an1 = 0, n0 = 0, n1 = 0, n2 = 0, h0 = 0, h1 = 0, h2 = 0, pSaug = ATM;
-    const kn = new Float64Array(KM), kt = new Float64Array(KM), kd = new Float64Array(KM), ks = new Int8Array(KM), O0 = new Float32Array(RASTER), O1 = new Float32Array(RASTER), TK = new Float32Array(RASTER); let gAlt = 0, duck = 1;
+    const kn = new Float64Array(KM), kt = new Float64Array(KM), kd = new Float64Array(KM), ks = new Int8Array(KM), O0 = new Float32Array(RASTER), O1 = new Float32Array(RASTER), TK = new Float32Array(RASTER), SA = new Float32Array(RASTER), SM = new Float32Array(RASTER); let gAlt = 0, duck = 1, pk0 = -1, tI = 0, kb0 = 0, kb1 = 0, kb2 = 0, kb3 = 0, v2 = 0, v3 = 0, mA = 0, mM = 0;
     const lese = (T, w) => { const i = w * 720, j = i | 0; return T[j] + (T[j + 1] - T[j]) * (i - j); };
     // Laufzeit in Samples aus Meter und Schallgeschwindigkeit
     const weg = (m, c) => Math.max(1.01, Math.min(RING - 40, m / c * sr - 1));
@@ -63,6 +64,7 @@
       if (e.knall > 0 && !(e.schnitt > 0)) knall(e.knall, -1, (e.nach || 0) / 1000);
       if (e.begr !== undefined) { if (!!e.begr !== begr) { bT = 0; bAus = false; } begr = !!e.begr; }
       if (e.tc !== undefined) K.tc = e.tc;
+      if (e.innen !== undefined) { K.innen = !!e.innen; pk0 = -1; tI = mA = mM = 0; if (!K.innen) { SA.fill(0); SM.fill(0); } }
       if (e.knallLaut !== undefined) K.knallLaut = e.knallLaut;
     };
     const block = () => {
@@ -83,13 +85,15 @@
       const pZiel = ATM * (P.pLeer + (1 - P.pLeer) * Math.pow(l, 0.75)) * (1 + P.lade * Math.pow(l, 1.5) * Math.min(1, 1.6 * x * x + 0.15)), dpS = (pZiel - pSaug) / RASTER * 0.5;
       const vz = (P.vorZ + 14 * Math.min(1, x * 1.6)) / 720, dauer = (P.brenn + 26 * (1 - l) * (1 - 0.5 * x)) / 720, wirbel = Math.min(1, 0.22 + 1.5 * x) * (1 - 0.35 * (1 - l));
       const ZA = P.cRohr * MOL / P.qRohr, ZI = 345 * MOL / P.qSaug, eS = CV * P.tSaug * 1.4, kW = 100 * dt * P.flaeche, wS = 1 / Math.sqrt(R * P.tSaug), nu = P.rau * (0.35 + 0.65 * l), offen = P.klappe + (1 - P.klappe) * l, dA_ = P.dRohr, rV = P.steil / ATM, kF = P.fRohr, kFG = P.fAus, kM = P.fEnde, gE = P.gEnde, nR = P.zisch * l * (0.3 + 0.7 * x);
-      const kN = 1 - Math.exp(-6.2832 * P.rauHz * (0.55 + 0.45 * Math.min(1, x)) / sr), ktk = Math.exp(-1 / (sr * 0.001)), kD1 = 1 - Math.exp(-6.2832 * 220 / sr), kH = 1 - Math.exp(-6.2832 * 300 / sr);
+      const kN = 1 - Math.exp(-6.2832 * P.rauHz * (0.55 + 0.45 * Math.min(1, x)) / sr), ktk = Math.exp(-1 / (sr * 0.001)), innen = K.innen, kB0 = 1 - Math.exp(-6.2832 * 4500 / sr), kB1 = 1 - Math.exp(-6.2832 * 520 / sr), kD1 = 1 - Math.exp(-6.2832 * 220 / sr), kH = 1 - Math.exp(-6.2832 * 300 / sr);
+      // Die beiden Spuren fuer den Platz im Auto folgen der Lautheit des Datenblatts; ihr eigener Pegel wird langsam ausgeglichen (0,5 s).
+      const xS = Math.max(0, Math.min(1, (K.rpm - P.min) / (P.max - P.min))), vS = P.laut - P.anstieg * (1 - xS), sS = Math.pow(1 - xS, 4), zS = innen ? Math.exp((vS + ((vS - P.schub) * (1 - sS) + (P.laut - P.leer) * sS - vS) * Math.pow(1 - l, 0.8)) * 0.1151293) : 0, gSa = zS * (P.lade > 0.05 ? 0.45 : 0.9) * Math.pow(offen, 0.7) / Math.sqrt(mA + 1e-9), gSm = zS * 0.5 / Math.sqrt(mM + 1e-9); let eA = 0, eM = 0;
       const yC = P.qSammel / P.qRohr, yT = P.qEnde / P.qSammel, tL = P.turboT, tR = P.turboR, vereint = P.vereint;
       for (let i = 0; i < RASTER; i++) {
         phi += dphi; if (phi >= 1) phi -= 1; pSaug += dpS; p = (p + 1) & RM;
         for (let g = 0; g < nG; g++) aG[g] = 0;
         n0 += (zu() * 2 - 1 - n0) * kN; h0 += (n0 - h0) * kH; const w0r = n0 - h0;
-        let saug = 0;
+        let saug = 0, pk = 0;
         for (let c = 0; c < n; c++) {
           let w = phi - ver[c]; if (w < 0) w += 1; const w0 = W[c]; W[c] = w;
           const vn = lese(VOL, w); let e = E[c], m = N[c], pc = e / (2.5 * V[c]); e -= pc * (vn - V[c]); V[c] = vn; e += kW * (400 - e / (CV * m));
@@ -102,7 +106,7 @@
             zd[c] = gut * F[c] * HEIZ * (spaet ? 1 + SPAET * salvSt : 1); zf[c] = 0; zue[c] = spaet ? -0.05 - 0.05 * zu() : 0; zg[c] = gut; if (P.mech) tick = Math.max(tick, P.mech * (0.6 + 0.4 * zu()));
           }
           if (zue[c] > -1) { zue[c] += dphi; const q = zue[c] / dauer, z = q >= 1 ? 1 : q > 0 ? WIEBE[(q * 256) | 0] : 0; e += zd[c] * (z - zf[c]); zf[c] = z; if (q >= 1) { zue[c] = -1; F[c] *= 1 - zg[c]; } }
-          pc = e / (2.5 * vn);
+          pc = e / (2.5 * vn); pk += pc;
           // EINLASS: Ventil gegen das Saugrohr. ei = Welle, die vom offenen Ende kommt; geloest wird mit dem Druck, der sich dabei einstellt.
           { const D = rD[c], q = p - dC[c], j = Math.floor(q), t = q - j, ei = D[j & RM] * (1 - t) + D[(j + 1) & RM] * t; let mi = 0; const k = lese(KI, w);
             if (k > 0) { const pp = Math.max(2e4, pSaug + 2 * ei), d = pp - pc, vor = d > 0, ph = vor ? pp : pc, r = (vor ? pc : pp) / ph, a = r * 512, b = a | 0, kk = k * (PSI[b] + (PSI[b + 1] - PSI[b]) * (a - b)) * Math.sqrt(ph) * (vor ? wS : 1 / Math.sqrt(e / (2.5 * m))), z = kk * kk * (ZI + 1.4 * pc / m * dt), mm = 0.5 * (Math.sqrt(z * z + 4 * kk * kk * Math.abs(d)) - z);
@@ -141,9 +145,11 @@
           const U = (am - zr) / ATM, y = (U - U0[k]) * P.abstr + U * U * (k ? n2 - h2 : n1 - h1) * nR * 2 ; U0[k] = U; const yy = y * P.enden[k].laut; if (P.enden[k].seite) o1 += yy; else o0 += yy;
         }
         // Ansauggeraeusch: was an den offenen Saugrohren ankommt, durch die Drosselklappe
-        const sa = saug / ATM; an0 += (sa - an0) * P.fSaug; const an = (an0 - an1) * P.ansaug * offen * 0.5; an1 = an0;
+        const sa = saug / ATM; an0 += (sa - an0) * P.fSaug; const dSa = an0 - an1, an = dSa * P.ansaug * offen * 0.5; an1 = an0;
         tick *= ktk; tA += (zu() * 2 - 1 - tA) * 0.3; const mT = tick * tA * 1.4;
         O0[i] = o0 + an; O1[i] = o1 + an; TK[i] = mT;
+        // Was der Fahrer aus dem Motorraum hoert: das offene Ansaugrohr und den Block, den jeder Druckstoss anschlaegt (ab 0,5 kHz)
+        if (innen) { SA[i] = dSa * gSa; eA += dSa * dSa; const q = pk / ATM, d = pk0 < 0 ? 0 : q - pk0; pk0 = q; kb0 += (d - kb0) * kB0; kb1 += (kb0 - kb1) * kB1; const h = kb0 - kb1; kb2 += (h - kb2) * kB1; const h2 = h - kb2; kb3 += (h2 - kb3) * kB1; const m = h2 - kb3; SM[i] = m * gSm + mT * 0.8; eM += m * m; }
       }
       // PEGEL aus einer festen Karte ueber Drehzahl und Last (motorSynthAntwort misst sie einmal je Motor). Bis v2.0.14 regelte hier eine
       // Aussteuerung nach: sie zog den Motor nach jedem Schalten 0,3 s herunter und machte alle Motoren gleich laut.
@@ -151,9 +157,9 @@
       let dB = 0; if (G) { const m = hol(15, 5, xg); dB = l > 0.4 ? m + (hol(0, 15, (xg - 0.04) / 0.96) - m) * (l - 0.4) / 0.6 : m + (hol(20, 5, xg) - m) * (1 - l / 0.4); }
       gD = gD === null ? dB : zieh(gD, dB, dB > gD ? 0.07 : 0.015); const gNeu = Math.exp(gD * 0.1151293) * duck; if (!(gAlt > 0)) gAlt = gNeu; let g = gAlt; const gs = (gNeu - g) / RASTER;
       for (let i = 0; i < RASTER; i++) { g += gs; O0[i] = O0[i] * g + TK[i]; O1[i] = O1[i] * g + TK[i]; }
-      gAlt = gNeu;
+      gAlt = gNeu; if (innen) { tI += bt; const k = 1 - Math.exp(-bt / Math.min(0.5, 0.02 + tI)); mA = mA > 0 ? mA + (eA / RASTER - mA) * k : eA / RASTER; mM = mM > 0 ? mM + (eM / RASTER - mM) * k : eM / RASTER; }
     };
-    K.fuellen = (L, Re, m) => { for (let i = 0; i < m; i++) { if (pos >= RASTER * TEIL) { block(); pos = 0; } const j = (pos / TEIL) | 0, t = (pos - j * TEIL + 1) / TEIL, a = O0[j], b = O1[j]; L[i] = v0 + (a - v0) * t; Re[i] = v1 + (b - v1) * t; if (t === 1) { v0 = a; v1 = b; } pos++; } };
+    K.fuellen = (L, Re, m, A, B) => { for (let i = 0; i < m; i++) { if (pos >= RASTER * TEIL) { block(); pos = 0; } const j = (pos / TEIL) | 0, t = (pos - j * TEIL + 1) / TEIL, a = O0[j], b = O1[j]; L[i] = v0 + (a - v0) * t; Re[i] = v1 + (b - v1) * t; if (A) { A[i] = v2 + (SA[j] - v2) * t; B[i] = v3 + (SM[j] - v3) * t; if (t === 1) { v2 = SA[j]; v3 = SM[j]; } } if (t === 1) { v0 = a; v1 = b; } pos++; } };
     K.phase = () => phi;
     K.lage = () => ({ druck: Array.from(E, (e, i) => e / 2.5 / V[i] / ATM), frisch: Array.from(F, (f, i) => f / N[i]), saug: pSaug / ATM, menge: Array.from(N) });
     return K;

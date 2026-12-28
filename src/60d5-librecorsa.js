@@ -1,4 +1,4 @@
-  // ===== LIBRECORSA GT3: EIN FAHRZEUGMODELL, DEM TEMPO UND ORT GEHOEREN (v2.0.x) =====================================
+  // ===== LIBRECORSA GT3: EIN FAHRZEUGMODELL, DEM TEMPO UND ORT GEHOEREN (v2.1.6) =====================================
   //
   // BESTELLT: "Librecorsa handling dann ebenfalls mit fable verbessern. Soll sich snfühlen wie Assetto Corsa Competizione
   // mit gt3 autos". Bis v2.0.15 kam das Tempo aus der Physik des Modellautos (40-physics.js, alle 45 ms), und das

@@ -4,9 +4,9 @@
  "quelle": "Eigenbau in Blender 5.3 (tools/blender_ferrari412p.py) nach 1967er Ferrari-412P-Referenzfotos",
  "lizenz": "AGPL-3.0 (eigenes OmegaSim-Modell, siehe LIZENZ.txt)",
  "koordinaten": "m; +x links, +y oben, +z vorn",
- "ecken": 77065,
- "indizes": 268221,
- "indexAb": 1078910,
+ "ecken": 77248,
+ "indizes": 269034,
+ "indexAb": 1081472,
  "schritt": 32,
  "schatten": "shadow.png",
  "lichter": {
@@ -137,18 +137,18 @@
    "gruppe": "auto",
    "tex": "ferrari412p_body_weissblau.webp",
    "ecke0": 0,
-   "ecken": 18031,
+   "ecken": 18214,
    "index0": 0,
-   "indizes": 69606
+   "indizes": 70419
   },
   {
    "name": "Body_Liners",
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "ferrari412p_details.webp",
-   "ecke0": 18031,
+   "ecke0": 18214,
    "ecken": 3603,
-   "index0": 69606,
+   "index0": 70419,
    "indizes": 11841
   },
   {
@@ -156,9 +156,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "ferrari412p_details.webp",
-   "ecke0": 21634,
+   "ecke0": 21817,
    "ecken": 2970,
-   "index0": 81447,
+   "index0": 82260,
    "indizes": 8430
   },
   {
@@ -166,9 +166,9 @@
    "rolle": "glas",
    "gruppe": "auto",
    "tex": "ferrari412p_glass.webp",
-   "ecke0": 24604,
+   "ecke0": 24787,
    "ecken": 1986,
-   "index0": 89877,
+   "index0": 90690,
    "indizes": 11004
   },
   {
@@ -176,9 +176,9 @@
    "rolle": "scheinwerferglas",
    "gruppe": "auto",
    "tex": "ferrari412p_glass.webp",
-   "ecke0": 26590,
+   "ecke0": 26773,
    "ecken": 672,
-   "index0": 100881,
+   "index0": 101694,
    "indizes": 3732
   },
   {
@@ -186,9 +186,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "ferrari412p_details.webp",
-   "ecke0": 27262,
+   "ecke0": 27445,
    "ecken": 2751,
-   "index0": 104613,
+   "index0": 105426,
    "indizes": 6411
   },
   {
@@ -196,9 +196,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "ferrari412p_details.webp",
-   "ecke0": 30013,
+   "ecke0": 30196,
    "ecken": 13094,
-   "index0": 111024,
+   "index0": 111837,
    "indizes": 45597
   },
   {
@@ -206,9 +206,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "ferrari412p_details.webp",
-   "ecke0": 43107,
+   "ecke0": 43290,
    "ecken": 22020,
-   "index0": 156621,
+   "index0": 157434,
    "indizes": 69093
   },
   {
@@ -216,9 +216,9 @@
    "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "ferrari412p_details.webp",
-   "ecke0": 65127,
+   "ecke0": 65310,
    "ecken": 768,
-   "index0": 225714,
+   "index0": 226527,
    "indizes": 3792
   },
   {
@@ -226,9 +226,9 @@
    "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "ferrari412p_details.webp",
-   "ecke0": 65895,
+   "ecke0": 66078,
    "ecken": 1088,
-   "index0": 229506,
+   "index0": 230319,
    "indizes": 4176
   },
   {
@@ -236,9 +236,9 @@
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "ferrari412p_wheel_weissblau.webp",
-   "ecke0": 66983,
+   "ecke0": 67166,
    "ecken": 804,
-   "index0": 233682,
+   "index0": 234495,
    "indizes": 3888,
    "achse": "vorn"
   },
@@ -247,9 +247,9 @@
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "ferrari412p_wheel_weissblau.webp",
-   "ecke0": 67787,
+   "ecke0": 67970,
    "ecken": 3793,
-   "index0": 237570,
+   "index0": 238383,
    "indizes": 12234,
    "achse": "vorn"
   },
@@ -258,9 +258,9 @@
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "ferrari412p_wheel_weissblau.webp",
-   "ecke0": 71580,
+   "ecke0": 71763,
    "ecken": 803,
-   "index0": 249804,
+   "index0": 250617,
    "indizes": 3888,
    "achse": "hinten"
   },
@@ -269,9 +269,9 @@
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "ferrari412p_wheel_weissblau.webp",
-   "ecke0": 72383,
+   "ecke0": 72566,
    "ecken": 3747,
-   "index0": 253692,
+   "index0": 254505,
    "indizes": 12234,
    "achse": "hinten"
   },
@@ -280,9 +280,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "ferrari412p_wheel_weissblau.webp",
-   "ecke0": 76130,
+   "ecke0": 76313,
    "ecken": 935,
-   "index0": 265926,
+   "index0": 266739,
    "indizes": 2295
   }
  ],
@@ -382,10 +382,10 @@
   "pos": [
    2.0563602447509766e-06,
    0.22534605860710144,
-   0.037975192070007324,
+   0.03798258304595947,
    2.914852399241336e-05,
    2.2127912861421836e-05,
-   6.446950213787709e-05
+   6.446972769944673e-05
   ],
   "uv": [
    0.5,

@@ -473,8 +473,8 @@ def _paint_wheel_atlas(variant):
     dish_shade = (1.0 - 0.20 * np.clip((v_q11 - 0.22) / 0.22, 0.0, 1.0)) * lip_hi
 
     if variant == "wheel_weissblau":
-        # Rich deep NART cobalt/royal racing-blue outer rim barrel (matches Carrera #25 blue dish!)
-        base_lip = np.array([26.0, 96.0, 194.0], dtype=np.float32)
+        # Deep rich NART royal racing-blue outer rim barrel (matches real #25 photo.jpg blue dish!)
+        base_lip = np.array([12.0, 56.0, 154.0], dtype=np.float32)
         lip_arr = np.zeros((Q, Q, 3), dtype=np.float32)
         for c in range(3):
             lip_arr[..., c] = (

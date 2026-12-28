@@ -4,9 +4,9 @@
  "quelle": "Eigenbau in Blender 5.3 (tools/blender_ferrari412p.py) nach 1967er Ferrari-412P-Referenzfotos",
  "lizenz": "AGPL-3.0 (eigenes OmegaSim-Modell, siehe LIZENZ.txt)",
  "koordinaten": "m; +x links, +y oben, +z vorn",
- "ecken": 127052,
- "indizes": 494928,
- "indexAb": 4065664,
+ "ecken": 127459,
+ "indizes": 496488,
+ "indexAb": 4078688,
  "schritt": 32,
  "schatten": "shadow.png",
  "lichter": {
@@ -141,18 +141,18 @@
    "gruppe": "auto",
    "tex": "ferrari412p_body_weissblau.webp",
    "ecke0": 0,
-   "ecken": 31056,
+   "ecken": 31463,
    "index0": 0,
-   "indizes": 133866
+   "indizes": 135426
   },
   {
    "name": "Body_Liners",
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "ferrari412p_details.webp",
-   "ecke0": 31056,
+   "ecke0": 31463,
    "ecken": 6453,
-   "index0": 133866,
+   "index0": 135426,
    "indizes": 22776
   },
   {
@@ -160,9 +160,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "ferrari412p_details.webp",
-   "ecke0": 37509,
+   "ecke0": 37916,
    "ecken": 5094,
-   "index0": 156642,
+   "index0": 158202,
    "indizes": 16212
   },
   {
@@ -170,9 +170,9 @@
    "rolle": "glas",
    "gruppe": "auto",
    "tex": "ferrari412p_glass.webp",
-   "ecke0": 42603,
+   "ecke0": 43010,
    "ecken": 1986,
-   "index0": 172854,
+   "index0": 174414,
    "indizes": 11004
   },
   {
@@ -180,9 +180,9 @@
    "rolle": "scheinwerferglas",
    "gruppe": "auto",
    "tex": "ferrari412p_glass.webp",
-   "ecke0": 44589,
+   "ecke0": 44996,
    "ecken": 672,
-   "index0": 183858,
+   "index0": 185418,
    "indizes": 3732
   },
   {
@@ -190,9 +190,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "ferrari412p_details.webp",
-   "ecke0": 45261,
+   "ecke0": 45668,
    "ecken": 4654,
-   "index0": 187590,
+   "index0": 189150,
    "indizes": 12330
   },
   {
@@ -200,9 +200,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "ferrari412p_details.webp",
-   "ecke0": 49915,
+   "ecke0": 50322,
    "ecken": 21333,
-   "index0": 199920,
+   "index0": 201480,
    "indizes": 87696
   },
   {
@@ -210,9 +210,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "ferrari412p_details.webp",
-   "ecke0": 71248,
+   "ecke0": 71655,
    "ecken": 37308,
-   "index0": 287616,
+   "index0": 289176,
    "indizes": 132876
   },
   {
@@ -220,9 +220,9 @@
    "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "ferrari412p_details.webp",
-   "ecke0": 108556,
+   "ecke0": 108963,
    "ecken": 768,
-   "index0": 420492,
+   "index0": 422052,
    "indizes": 3792
   },
   {
@@ -230,9 +230,9 @@
    "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "ferrari412p_details.webp",
-   "ecke0": 109324,
+   "ecke0": 109731,
    "ecken": 1088,
-   "index0": 424284,
+   "index0": 425844,
    "indizes": 4176
   },
   {
@@ -240,9 +240,9 @@
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "ferrari412p_wheel_weissblau.webp",
-   "ecke0": 110412,
+   "ecke0": 110819,
    "ecken": 1436,
-   "index0": 428460,
+   "index0": 430020,
    "indizes": 7488,
    "achse": "vorn"
   },
@@ -251,9 +251,9 @@
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "ferrari412p_wheel_weissblau.webp",
-   "ecke0": 111848,
+   "ecke0": 112255,
    "ecken": 6160,
-   "index0": 435948,
+   "index0": 437508,
    "indizes": 23538,
    "achse": "vorn"
   },
@@ -262,9 +262,9 @@
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "ferrari412p_wheel_weissblau.webp",
-   "ecke0": 118008,
+   "ecke0": 118415,
    "ecken": 1436,
-   "index0": 459486,
+   "index0": 461046,
    "indizes": 7488,
    "achse": "hinten"
   },
@@ -273,9 +273,9 @@
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "ferrari412p_wheel_weissblau.webp",
-   "ecke0": 119444,
+   "ecke0": 119851,
    "ecken": 6112,
-   "index0": 466974,
+   "index0": 468534,
    "indizes": 23538,
    "achse": "hinten"
   },
@@ -284,9 +284,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "ferrari412p_wheel_weissblau.webp",
-   "ecke0": 125556,
+   "ecke0": 125963,
    "ecken": 1496,
-   "index0": 490512,
+   "index0": 492072,
    "indizes": 4416
   }
  ],

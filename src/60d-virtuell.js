@@ -4114,7 +4114,8 @@
     // v2.0.57: "Nissan GTR R34 Skyline | GT-R Skyline" von Pooya_dh (Sketchfab, CC BY 4.0), siehe img/autos/gtr_r34/LIZENZ.txt.
     gtr_r34: 'img/autos/gtr_r34/',
     // v2.0.61: Eigenbau Ferrari 412P (1967) mit 3 Lackierungen, V12 & VR-Cockpit (tools/blender_ferrari412p.py).
-    ferrari412p: 'img/autos/ferrari412p/' };
+    ferrari412p: 'img/autos/ferrari412p/',
+    karmannghia: 'img/autos/karmannghia/' };   // PR Gnen54 (28.12.2026)
   // v1.6.27 (Issue #15): der RC Stunt Copter in der Garage. Er ist KEIN Auto: er hat kein
   // auto.json/auto.bin (VF_MODELL_PFADE), sondern wird als eigener Hubschrauber gebaut und
   // mit zwei Sticks geflogen. Ueberall, wo ein Auto-Modell oder ein Fahrprofil gebraucht wird,
@@ -4665,6 +4666,8 @@
             // PR von Gnen54 (08.12.2026): Eigenbau (CC BY 4.0) auf derselben Basis wie der Kaefer 1303 RS, tiefergelegt,
             // dunkelblau mit Laengsstreifen. WIP: Fahrdaten geschaetzt, siehe img/autos/fusca/LIZENZ.txt
             { v: 'fusca', name: t('VW Fusca 1500 Oettinger (Gnen54, WIP)') },
+            // PR Gnen54 (28.12.2026): Karosserie Vehicle World (Freigabe), WIP: Fahrdaten geschaetzt, siehe img/autos/karmannghia/LIZENZ.txt
+            { v: 'karmannghia', name: t('Karmann Ghia Porsche 2000 Nr. 20 (Gnen54, WIP)') },
             { v: 'v5r', name: 'Vulture V5.R (Speed Dreams)' }, { v: 'lynx220', name: 'Lynx 220 (Jaguar XJ220, Speed Dreams)' },
             { v: 'fmcgt4', name: 'FMC GT4 (Ford GT40 Mk1, Speed Dreams)' }, { v: 'boxer96', name: 'Boxer 96 (Porsche 911 GT3, Speed Dreams)' },
             // v1.6.85 (Issue #17): die drei weiteren Speed-Dreams-Autos (Modell und Texturen Free Art
@@ -4795,7 +4798,8 @@
     porsche917k: 'porsche917k', ferrari412p: 'f330p4', ferrari512bb: 'ferrari512bb',
     ferrarisf26: 'f1_2026', lolat70: 'lolat70',
     bmwm4gt3: 'm4gt3', ferrari296gt3: 'f296gt3', corvettec6r: 'c6r',
-    ferrari499p: 'f499p', amggt3evo: 'amggt3', corvettec8r: 'z06gt3r', gtr_r34: 'rb26dett' };
+    ferrari499p: 'f499p', amggt3evo: 'amggt3', corvettec8r: 'z06gt3r', gtr_r34: 'rb26dett',
+    karmannghia: 'fusca1500' };
   // v2.0.9: live gerechnet haben auch die Rallyeautos und einige andere ihren eigenen Motor (MOTOR_SYNTH_AUTO, 80f2). v2.0.12: ein
   // neues Auto braucht hier nichts mehr, sein Motor steht mit `autos: ['<id>']` im Motorenkatalog 80f2-motorenkatalog.js.
   function vfMotorVon(id) {
@@ -4847,7 +4851,7 @@
     },
     classic_fun: {
       id: 'classic_fun', name: 'Klassiker & Straßenwagen', rang: 5,
-      autos: ['kaefer', 'fusca', 'caravelle'],
+      autos: ['kaefer', 'fusca', 'karmannghia', 'caravelle'],
     },
     rally: {
       id: 'rally', name: 'Rallye', rang: 6,
@@ -15253,7 +15257,7 @@
     if (T.qual) { gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, null); gl.activeTexture(gl.TEXTURE0); }
   }
   const VF_TINT_SW = [0.80, 0.91, 1.0], VF_TINT_SW_XENON = [0.92, 0.96, 1.0], VF_TINT_SW_WARM = [1.0, 0.85, 0.58];
-  const VF_SW_WARM_RE = /^(ferrari412p|porsche917k|ferrari512bb|lolat70|capri_gr5|kaefer|fusca|baja|caravelle|fmcgt4|lynx220|nsx|rally_(quattro|s4|rs200|205t16|stratos|escort1800|fiat131|e30|porsche911|r5turbo|alpine|fulvia|mini))$/;
+  const VF_SW_WARM_RE = /^(ferrari412p|porsche917k|ferrari512bb|lolat70|capri_gr5|kaefer|fusca|karmannghia|baja|caravelle|fmcgt4|lynx220|nsx|rally_(quattro|s4|rs200|205t16|stratos|escort1800|fiat131|e30|porsche911|r5turbo|alpine|fulvia|mini))$/;
   const VF_SW_XENON_RE = /^(gtr_r34|mc12gt1|corvettec6r|cavallo360|v5r|boxer96|carson96|spirit300|archerr9|morley900|vortexgt|kongei|fmccentre04|saxxon|rally_(delta|impreza|evo6|celica|cosworth))$/;
   function vfSwTintFuer(M) {
     const id = typeof M === 'string' ? M : String((M && M.meta && M.meta.kennung) || (M && M.pfad && M.pfad.replace(/\/$/, '').split('/').pop()) || '');
@@ -17233,9 +17237,10 @@
           + t(sk.links) + '</span><span class="vg-sb-punkte">' + punkte + '</span><span class="vg-sb-r">' + t(sk.rechts) + '</span></div>';
       }
       const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-      const ch = vfSteckbriefText(sb.charakter), mo = vfSteckbriefText(sb.motor);
+      const ch = vfSteckbriefText(sb.charakter), mo = vfSteckbriefText(sb.motor), vb = vfSteckbriefText(sb.vorbild);
       if (ch) html += '<div class="vg-sb-text"><b>' + t('Charakter') + ':</b> ' + esc(ch) + '</div>';
       if (mo) html += '<div class="vg-sb-text"><b>' + t('Motor') + ':</b> ' + esc(mo) + '</div>';
+      if (vb) html += '<div class="vg-sb-text"><b>' + t('Vorbild') + ':</b> ' + esc(vb) + '</div>';   // PR Gnen54 (28.12.2026): Herkunft des echten Fahrzeugs
       kasten.innerHTML = html;
     };
     if (vfSteckbriefDaten[auto]) { fuellen(vfSteckbriefDaten[auto]); return; }

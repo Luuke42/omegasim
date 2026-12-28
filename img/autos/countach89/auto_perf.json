@@ -1,0 +1,301 @@
+{
+ "ecken": 32369,
+ "indizes": 78663,
+ "indexAb": 453166,
+ "teile": [
+  {
+   "name": "Object_10_scheinwerfer",
+   "rolle": "scheinwerfer",
+   "gruppe": "auto",
+   "tex": "tx_signallights.webp",
+   "ecke0": 0,
+   "ecken": 191,
+   "index0": 0,
+   "indizes": 468
+  },
+  {
+   "name": "Object_10_ruecklicht",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_signallights.webp",
+   "ecke0": 191,
+   "ecken": 200,
+   "index0": 468,
+   "indizes": 468
+  },
+  {
+   "name": "Object_11_glas",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_glas_tinted.webp",
+   "ecke0": 391,
+   "ecken": 151,
+   "index0": 936,
+   "indizes": 444
+  },
+  {
+   "name": "Object_11_scheinwerferglas",
+   "rolle": "scheinwerferglas",
+   "gruppe": "auto",
+   "tex": "tx_scheinwerferglas.webp",
+   "ecke0": 542,
+   "ecken": 98,
+   "index0": 1380,
+   "indizes": 276
+  },
+  {
+   "name": "Object_11_ruecklicht",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_windows.webp",
+   "ecke0": 640,
+   "ecken": 200,
+   "index0": 1656,
+   "indizes": 468
+  },
+  {
+   "name": "Object_12",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_undermetal.webp",
+   "ecke0": 840,
+   "ecken": 2489,
+   "index0": 2124,
+   "indizes": 4467
+  },
+  {
+   "name": "Object_13",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_headlightmetal.webp",
+   "ecke0": 3329,
+   "ecken": 568,
+   "index0": 6591,
+   "indizes": 939
+  },
+  {
+   "name": "Object_14",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_metal.webp",
+   "ecke0": 3897,
+   "ecken": 397,
+   "index0": 7530,
+   "indizes": 696
+  },
+  {
+   "name": "Object_15",
+   "rolle": "scheinwerferglas",
+   "gruppe": "auto",
+   "tex": "tx_scheinwerferglas.webp",
+   "ecke0": 4294,
+   "ecken": 64,
+   "index0": 8226,
+   "indizes": 216
+  },
+  {
+   "name": "Object_18",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_seating.webp",
+   "ecke0": 4358,
+   "ecken": 2499,
+   "index0": 8442,
+   "indizes": 6534
+  },
+  {
+   "name": "Object_19",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_interior.webp",
+   "ecke0": 6857,
+   "ecken": 4004,
+   "index0": 14976,
+   "indizes": 8088
+  },
+  {
+   "name": "Object_20",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_dashcontrols.webp",
+   "ecke0": 10861,
+   "ecken": 5,
+   "index0": 23064,
+   "indizes": 9
+  },
+  {
+   "name": "Object_21_ruecklicht",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_lights.webp",
+   "ecke0": 10866,
+   "ecken": 663,
+   "index0": 23073,
+   "indizes": 1596
+  },
+  {
+   "name": "Object_21_scheinwerfer",
+   "rolle": "scheinwerfer",
+   "gruppe": "auto",
+   "tex": "tx_lights.webp",
+   "ecke0": 11529,
+   "ecken": 230,
+   "index0": 24669,
+   "indizes": 696
+  },
+  {
+   "name": "Object_22",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mirrors.webp",
+   "ecke0": 11759,
+   "ecken": 8,
+   "index0": 25365,
+   "indizes": 12
+  },
+  {
+   "name": "Object_23",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_handles.webp",
+   "ecke0": 11767,
+   "ecken": 1078,
+   "index0": 25377,
+   "indizes": 1746
+  },
+  {
+   "name": "Object_5",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_steeringwheel.webp",
+   "ecke0": 12845,
+   "ecken": 822,
+   "index0": 27123,
+   "indizes": 1803
+  },
+  {
+   "name": "Object_6",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_bodymetal.webp",
+   "ecke0": 13667,
+   "ecken": 5152,
+   "index0": 28926,
+   "indizes": 12876
+  },
+  {
+   "name": "Object_7",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_logo.webp",
+   "ecke0": 18819,
+   "ecken": 60,
+   "index0": 41802,
+   "indizes": 138
+  },
+  {
+   "name": "Object_8",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_hoodinterior.webp",
+   "ecke0": 18879,
+   "ecken": 88,
+   "index0": 41940,
+   "indizes": 228
+  },
+  {
+   "name": "Object_9",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_black.webp",
+   "ecke0": 18967,
+   "ecken": 6188,
+   "index0": 42168,
+   "indizes": 11628
+  },
+  {
+   "name": "Object_16_fl",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_tires.webp",
+   "achse": "vorn",
+   "ecke0": 25155,
+   "ecken": 1442,
+   "index0": 53796,
+   "indizes": 6000
+  },
+  {
+   "name": "Object_17_fl",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_wheelmetal.webp",
+   "achse": "vorn",
+   "ecke0": 26597,
+   "ecken": 2153,
+   "index0": 59796,
+   "indizes": 6363
+  },
+  {
+   "name": "Object_16_rl",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_tires.webp",
+   "achse": "hinten",
+   "ecke0": 28750,
+   "ecken": 1435,
+   "index0": 66159,
+   "indizes": 6165
+  },
+  {
+   "name": "Object_17_rl",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_wheelmetal.webp",
+   "achse": "hinten",
+   "ecke0": 30185,
+   "ecken": 2184,
+   "index0": 72324,
+   "indizes": 6339
+  }
+ ],
+ "format": "k16",
+ "quant": {
+  "pos": [
+   0.004794001579284668,
+   0.508846640586853,
+   -0.0027904510498046875,
+   3.223359961350647e-05,
+   3.078799006609105e-05,
+   6.409868983167074e-05
+  ],
+  "uv": [
+   0.5002685750368983,
+   0.5005297064781189,
+   1.5202793509423392e-05,
+   1.5146104687064314e-05
+  ]
+ },
+ "livree": {
+  "paint": "tx_bodymetal.webp",
+  "list": [
+   {
+    "id": "rosso",
+    "name": "Rosso Siviglia (Rot)",
+    "tex": "countach89_livree_rosso.webp",
+    "vorschau": "vorschau.webp"
+   },
+   {
+    "id": "bianco",
+    "name": "Bianco Polo (Weiß)",
+    "tex": "countach89_livree_bianco.webp",
+    "vorschau": "vorschau_bianco.webp"
+   },
+   {
+    "id": "giallo",
+    "name": "Giallo Fly (Gelb)",
+    "tex": "countach89_livree_giallo.webp",
+    "vorschau": "vorschau_giallo.webp"
+   }
+  ]
+ }
+}

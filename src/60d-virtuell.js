@@ -4143,7 +4143,10 @@
     // v2.0.57: "Nissan GTR R34 Skyline | GT-R Skyline" von Pooya_dh (Sketchfab, CC BY 4.0), siehe img/autos/gtr_r34/LIZENZ.txt.
     gtr_r34: 'img/autos/gtr_r34/',
     // v2.0.61: Eigenbau Ferrari 412P (1967) mit 3 Lackierungen, V12 & VR-Cockpit (tools/blender_ferrari412p.py).
-    ferrari412p: 'img/autos/ferrari412p/' };
+    ferrari412p: 'img/autos/ferrari412p/',
+    // v2.1.18: 5 neue Sketchfab-Fahrzeuge (CC BY / CC BY-NC-SA) mit markenfreien Rennlackierungen, PBR & 6-DOF VR-Cockpits.
+    vantagegte: 'img/autos/vantagegte/', corvettec7: 'img/autos/corvettec7/', audir8lms: 'img/autos/audir8lms/',
+    countach89: 'img/autos/countach89/', huracangt3: 'img/autos/huracangt3/' };
   // v1.6.27 (Issue #15): der RC Stunt Copter in der Garage. Er ist KEIN Auto: er hat kein
   // auto.json/auto.bin (VF_MODELL_PFADE), sondern wird als eigener Hubschrauber gebaut und
   // mit zwei Sticks geflogen. Ueberall, wo ein Auto-Modell oder ein Fahrprofil gebraucht wird,
@@ -4505,6 +4508,12 @@
     amggt: [['greenhell', 'Green Hell Magno']],
     bmwm4gt3: [['omega15', 'Omega #15 (Türkis / Gelb)'], ['rowe99', 'Omega #99 (Gelb / Silber)']],
     porsche917k: [['fuji05', 'Fuji #05 (Grün / Silber)']],
+    // v2.1.18 BESTELLT: Markenfreie Rennlackierungen & Werkslacke fuer die 5 neuen Sketchfab-Fahrzeuge.
+    vantagegte: [['omega28', 'Omega #28 (Mint / Weiß)']],
+    corvettec7: [['omega13', 'Omega #13 (Blau / Türkis)'], ['flammen9', 'Omega #9 (Flammen)']],
+    audir8lms: [['omega6', 'Omega #6 (Blau / Weiß)']],
+    countach89: [['rosso', 'Rosso Siviglia (Rot)'], ['bianco', 'Bianco Polo (Weiß)'], ['giallo', 'Giallo Fly (Gelb)']],
+    huracangt3: [['omega786', 'Omega #786 (Neongelb / Carbon)']],
     spirit300: [['GTR', 'GTR'], ['sport', 'Sport']],
     // v1.6.96: die elf Lackierungen des Archer R-9 (Namen aus Speed Dreams, die Texturen liegen
     // in auto.json unter "livree"; sie ersetzen die Karosserietextur).
@@ -4520,7 +4529,7 @@
   // fuer NPCs); vorschau.webp dieser Autos zeigt die Vorgabe, vorschau_<id>.webp die anderen Lackierungen und
   // vorschau_original.webp die Grundlackierung (tools/vorschau_bilder.py).
   // v1.8.105: beim Audi RS5 ist Weiss / Rot die Vorgabe (vorschau.webp).
-  const VF_LIVREE_VORGABE = { mustanggt3: 'indigo', p992gt3r: 'loewe', audirs5: 'weiss', mc12gt1: 'weissblau', lolat70: 'rot', capri_gr5: 'mampe', corvettec8r: 'gelbschwarz', ferrari412p: 'weissblau', amggt3evo: 'greenhell', amggt: 'greenhell', bmwm4gt3: 'omega15', porsche917k: 'fuji05' };
+  const VF_LIVREE_VORGABE = { mustanggt3: 'indigo', p992gt3r: 'loewe', audirs5: 'weiss', mc12gt1: 'weissblau', lolat70: 'rot', capri_gr5: 'mampe', corvettec8r: 'gelbschwarz', ferrari412p: 'weissblau', amggt3evo: 'greenhell', amggt: 'greenhell', bmwm4gt3: 'omega15', porsche917k: 'fuji05', vantagegte: 'omega28', corvettec7: 'omega13', audir8lms: 'omega6', countach89: 'rosso', huracangt3: 'omega786' };
   // v1.8.95 BESTELLT: "for each livery, you can replace a solid color." Bei diesen Autos ersetzt jede Lackierung im
   // Farbraster eine einfarbige Lackfarbe aehnlichen Tons (Lackierung -> Farbe-id in VF_LACK_FARBEN).
   const VF_LIVREE_STATT_FARBE = {
@@ -4535,7 +4544,7 @@
   // eintragen, dazu seine Lackierungen in VF_LIVREES und die Vorgabe in VF_LIVREE_VORGABE.
   // v1.8.105 BESTELLT: "Und füge für den Audi RS5 noch die Lackierungen aus den Bildern hinzu (alle anderen ausblenden)" -
   // der Audi zeigt nur seine vier Lackierungen (keine Lackfarben, kein Original mit der alten Grundtextur).
-  const VF_NUR_LIVREES = ['mustanggt3', 'p992gt3r', 'audirs5', 'mc12gt1', 'lolat70', 'capri_gr5', 'ferrari412p', 'amggt3evo', 'amggt', 'bmwm4gt3', 'porsche917k'];
+  const VF_NUR_LIVREES = ['mustanggt3', 'p992gt3r', 'audirs5', 'mc12gt1', 'lolat70', 'capri_gr5', 'ferrari412p', 'amggt3evo', 'amggt', 'bmwm4gt3', 'porsche917k', 'vantagegte', 'corvettec7', 'audir8lms', 'countach89', 'huracangt3'];
   function vfNurLivrees(auto) { return VF_NUR_LIVREES.indexOf(auto) >= 0 && !!(VF_LIVREES[auto] && VF_LIVREES[auto].length) && !!VF_LIVREE_VORGABE[auto]; }
   function vfOhneFarbe(auto) {
     if (typeof vfIstRallyeModus === 'function' && vfIstRallyeModus()) return true;
@@ -4673,7 +4682,12 @@
             { v: 'ferrari499p', name: t('Ferrari 499P LMH (vecarz, WIP)') },
             { v: 'amggt3evo', name: t('Mercedes-AMG GT3 Evo 2020 (vecarz, WIP)') },
             { v: 'corvettec8r', name: t('Chevrolet Corvette C8.R GT3 TF Sport (vecarz, WIP)') },
+            { v: 'vantagegte', name: t('Aston Martin Vantage GTE (2020)') },
+            { v: 'corvettec7', name: t('Chevrolet Corvette C7 GT3-R') },
+            { v: 'audir8lms', name: t('Audi R8 LMS GT3 (2015)') },
+            { v: 'huracangt3', name: t('Lamborghini Huracán GT3') },
             { v: 'gtr_r34', name: t('Nissan Skyline GT-R R34 (Pooya_dh, CC BY 4.0)') },
+            { v: 'countach89', name: t('Lamborghini Countach (1989)') },
             { v: 'capri_gr5', name: 'Ford Capri Zakspeed Gr. 5 (Tiaan.Pretorius, WIP)' },
             // v1.7.115 BESTELLT: "Add the F1 car" - "NEW F1 CAR 2026 NEW CAR" von Abu Saif (Sketchfab, CC BY 4.0), mit
             // tools/f1_auto.py vereinfacht (1,6 Mio. -> 167 000 Dreiecke), eigene UVs und Lackierungen, siehe
@@ -4829,7 +4843,8 @@
     porsche917k: 'porsche917k', ferrari412p: 'f330p4', ferrari512bb: 'ferrari512bb',
     ferrarisf26: 'f1_2026', lolat70: 'lolat70',
     bmwm4gt3: 'm4gt3', ferrari296gt3: 'f296gt3', corvettec6r: 'c6r',
-    ferrari499p: 'f499p', amggt3evo: 'amggt3', corvettec8r: 'z06gt3r', gtr_r34: 'rb26dett' };
+    ferrari499p: 'f499p', amggt3evo: 'amggt3', corvettec8r: 'z06gt3r', gtr_r34: 'rb26dett',
+    vantagegte: 'vantagegt3', corvettec7: 'c6r', audir8lms: 'huracan', countach89: 'countach', huracangt3: 'huracan_gt3_evo' };
   // v2.0.9: live gerechnet haben auch die Rallyeautos und einige andere ihren eigenen Motor (MOTOR_SYNTH_AUTO, 80f2). v2.0.12: ein
   // neues Auto braucht hier nichts mehr, sein Motor steht mit `autos: ['<id>']` im Motorenkatalog 80f2-motorenkatalog.js.
   function vfMotorVon(id) {
@@ -4865,7 +4880,7 @@
   const VF_AUTO_KLASSEN = {
     gt3: {
       id: 'gt3', name: 'GT3 / GT / DTM', rang: 1,
-      autos: ['p992gt3r', 'mustanggt3', 'bmwm4gt3', 'ferrari296gt3', 'corvettec6r', 'ferrari499p', 'amggt3evo', 'corvettec8r', 'audirs5', 'mc12gt1', 'amggt', 'gt3', 'v5r', 'archerr9', 'boxer96', 'carson96'],
+      autos: ['p992gt3r', 'mustanggt3', 'bmwm4gt3', 'ferrari296gt3', 'corvettec6r', 'corvettec7', 'ferrari499p', 'amggt3evo', 'corvettec8r', 'vantagegte', 'audir8lms', 'huracangt3', 'audirs5', 'mc12gt1', 'amggt', 'gt3', 'v5r', 'archerr9', 'boxer96', 'carson96'],
     },
     f1: {
       id: 'f1', name: 'Formel 1', rang: 2,
@@ -4873,7 +4888,7 @@
     },
     supercar: {
       id: 'supercar', name: 'Supercars & Sportwagen', rang: 3,
-      autos: ['gtr_r34', 'kongei', 'lynx220', 'cavallo360', 'nsx', 'spirit300', 'vortexgt', 'morley900', 'spider'],
+      autos: ['gtr_r34', 'countach89', 'kongei', 'lynx220', 'cavallo360', 'nsx', 'spirit300', 'vortexgt', 'morley900', 'spider'],
     },
     classic_race: {
       id: 'classic_race', name: 'Historische Rennwagen', rang: 4,
@@ -15468,7 +15483,7 @@
     }
   }
   const VF_TINT_SW = [0.80, 0.91, 1.0], VF_TINT_SW_XENON = [0.92, 0.96, 1.0], VF_TINT_SW_WARM = [1.0, 0.85, 0.58];
-  const VF_SW_WARM_RE = /^(ferrari412p|porsche917k|ferrari512bb|lolat70|capri_gr5|kaefer|fusca|baja|caravelle|fmcgt4|lynx220|nsx|rally_(quattro|s4|rs200|205t16|stratos|escort1800|fiat131|e30|porsche911|r5turbo|alpine|fulvia|mini))$/;
+  const VF_SW_WARM_RE = /^(ferrari412p|porsche917k|ferrari512bb|lolat70|capri_gr5|countach89|kaefer|fusca|baja|caravelle|fmcgt4|lynx220|nsx|rally_(quattro|s4|rs200|205t16|stratos|escort1800|fiat131|e30|porsche911|r5turbo|alpine|fulvia|mini))$/;
   const VF_SW_XENON_RE = /^(gtr_r34|mc12gt1|corvettec6r|cavallo360|v5r|boxer96|carson96|spirit300|archerr9|morley900|vortexgt|kongei|fmccentre04|saxxon|rally_(delta|impreza|evo6|celica|cosworth))$/;
   function vfSwTintFuer(M) {
     const id = typeof M === 'string' ? M : String((M && M.meta && M.meta.kennung) || (M && M.pfad && M.pfad.replace(/\/$/, '').split('/').pop()) || '');

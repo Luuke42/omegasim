@@ -1,0 +1,4 @@
+Chevrolet Corvette C7 GT3-R (corvettec7)
+Quelle: Sketchfab: 2013 Chevrolet Corvette C7 Gr.3 (c0039978bbfc47f89cbff8dd4aca570d)
+Lizenz: CC BY 4.0 (siehe LIZENZ.txt)
+Konvertiert mit tools/import_sketchfab_v2118.py

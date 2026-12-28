@@ -167,7 +167,11 @@
     bmwm4gt3:      { art: 'front', m: 1325, l: 2.917, vorn: 0.495, kW: 412, motor: 'grund', gaenge: [104, 142, 179, 215, 251, 288], sUp: 0.030, sDown: 0.048 },
     archerr9:      { art: 'front', m: 1315, l: 2.760, vorn: 0.500, kW: 410, motor: 'v8', gaenge: [106, 144, 182, 218, 255, 292], sUp: 0.034, sDown: 0.052 },
     corvettec6r:   { art: 'front', m: 1245, iz: 2040, l: 2.685, vorn: 0.495, kW: 442, motor: 'v8', ca: 2.38, cwA: 1.22, gaenge: [112, 150, 188, 226, 264, 304], sUp: 0.038, sDown: 0.056 },
+    corvettec7:    { art: 'front', m: 1290, l: 2.710, vorn: 0.492, kW: 412, motor: 'v8', gaenge: [108, 146, 184, 220, 256, 292], sUp: 0.032, sDown: 0.050 },
+    vantagegte:    { art: 'front', m: 1295, l: 2.754, vorn: 0.490, kW: 404, motor: 'v8', gaenge: [106, 144, 182, 218, 254, 290], sUp: 0.030, sDown: 0.048 },
     corvettec8r:   { art: 'mitte', m: 1295, l: 2.618, vorn: 0.435, kW: 412, motor: 'v10', gaenge: [106, 144, 181, 218, 254, 289], sUp: 0.028, sDown: 0.045 },
+    audir8lms:     { art: 'mitte', m: 1275, l: 2.698, vorn: 0.435, kW: 416, motor: 'v10', gaenge: [106, 144, 181, 218, 254, 290], sUp: 0.028, sDown: 0.045 },
+    huracangt3:    { art: 'mitte', m: 1280, l: 2.588, vorn: 0.432, kW: 416, motor: 'v10', gaenge: [106, 143, 180, 217, 253, 289], sUp: 0.028, sDown: 0.045 },
     ferrari296gt3: { art: 'mitte', m: 1285, l: 2.660, vorn: 0.435, kW: 415, motor: 'v10', gaenge: [106, 143, 180, 216, 253, 288], sUp: 0.026, sDown: 0.042 },
     p992gt3r:      { art: 'heck',  m: 1300, l: 2.507, vorn: 0.400, kW: 416, motor: 'boxer', gaenge: [106, 144, 180, 216, 252, 286], sUp: 0.030, sDown: 0.048 },
     gt3:           { art: 'heck',  m: 1310, l: 2.457, vorn: 0.402, kW: 408, motor: 'boxer', gaenge: [104, 142, 179, 215, 251, 286], sUp: 0.030, sDown: 0.048 },
@@ -224,6 +228,14 @@
       kV: 148e3, kH: 156e3, dV: 7800, dH: 8300, sV: 52e3, sH: 36e3,
       muV: 1.66, muH: 1.92, muLV: 1.58, muLH: 1.62, sperrZug: 0.54, sperrSchub: 0.28, vorspann: 95,
       bremsG: 1.98, bremsV: 0.645, lenk: 22, lenkTempo: 1.06, gQuer: 1.54, gQuerV: 8.0e-5,
+    },
+    // 1989 Lamborghini Countach 25th Anniversary (5,2 l V12 Sauger, offenes 5-Gang-Schaltgetriebe, breite Hinterreifen)
+    countach89: {
+      art: 'supercar', m: 1490, iz: 2240, ix: 510, iy: 2180, l: 2.500, vorn: 0.420, h: 0.40, spurV: 1.54, spurH: 1.61,
+      fzV: 3200, fzH: 4450, ca: 0.48, caH0: 0.040, cwA: 0.86, kW: 335, motor: 'flat12', tauAuf: 0.062,
+      gaenge: [88, 138, 190, 242, 295], sUp: 0.145, sDown: 0.165,
+      kV: 132e3, kH: 148e3, dV: 6900, dH: 7700, sV: 44e3, sH: 30e3,
+      muV: 1.52, muH: 1.82, bremsG: 1.84, bremsV: 0.635, lenk: 23, lenkTempo: 0.98, gQuer: 1.44, gQuerV: 5.5e-5,
     },
     kongei: {
       art: 'supercar', m: 1280, iz: 1860, ix: 420, iy: 1820, l: 2.660, vorn: 0.440, h: 0.39, spurV: 1.65, spurH: 1.68,

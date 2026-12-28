@@ -1,0 +1,1603 @@
+{
+ "name": "Audi R8 LMS GT3 (2015)",
+ "kennung": "audir8lms",
+ "quelle": "Sketchfab: 2015 Audi R8 LMS (e36735f57d014dc7b3cddba772f187ea)",
+ "lizenz": "CC BY-NC-SA 4.0 (siehe LIZENZ.txt)",
+ "koordinaten": "m; +x links, +y oben, +z vorn",
+ "schatten": "shadow.png",
+ "lichter": {
+  "front": [
+   [
+    0.694,
+    0.42,
+    2.08,
+    0.13
+   ],
+   [
+    -0.694,
+    0.42,
+    2.08,
+    0.13
+   ]
+  ],
+  "rueck": [
+   [
+    0.708,
+    0.68,
+    -2.069,
+    0.12
+   ],
+   [
+    -0.708,
+    0.68,
+    -2.069,
+    0.12
+   ]
+  ],
+  "brems": [
+   [
+    0.708,
+    0.68,
+    -2.069,
+    0.14
+   ],
+   [
+    -0.708,
+    0.68,
+    -2.069,
+    0.14
+   ]
+  ]
+ },
+ "haube": {
+  "vor": 0.8,
+  "hoch": 0.98
+ },
+ "physik": {
+  "masse": 1225.0,
+  "gefedert": 1130.0,
+  "schwerpunktHoehe": 0.25,
+  "a": 1.48,
+  "b": 1.22,
+  "massenVerteilung": 0.7,
+  "lenkGrad": 42.0,
+  "bremsVorn": 0.54,
+  "cx": 0.45,
+  "stirnflaeche": 1.9,
+  "auftriebVorn": 0.46,
+  "auftriebHinten": 0.55,
+  "fluegelVorn": 0.3,
+  "fluegelHinten": 0.56,
+  "leerlauf": 1400.0,
+  "begrenzer": 8600.0,
+  "feder": {
+   "vorn": {
+    "k": 275000,
+    "druck": 17500,
+    "zug": 26500,
+    "weg": 0.06,
+    "stab": 115000
+   },
+   "hinten": {
+    "k": 295000,
+    "druck": 18500,
+    "zug": 28000,
+    "weg": 0.06,
+    "stab": 88000
+   }
+  },
+  "radstand": 2.6985,
+  "vorderachse": 1.2629,
+  "hinterachse": -1.4355,
+  "laenge": 4.58,
+  "breite": 1.9962,
+  "hoehe": 1.1991,
+  "reifen": {
+   "vorn": {
+    "radius": 0.3375,
+    "breite": 0.3351,
+    "spur": 1.6517,
+    "bodenfreiheit": 0.05,
+    "mu": 1.33
+   },
+   "hinten": {
+    "radius": 0.352,
+    "breite": 0.3487,
+    "spur": 1.6324,
+    "bodenfreiheit": 0.05,
+    "mu": 1.33
+   }
+  }
+ },
+ "steckbrief": {
+  "charakter": {
+   "de": "Hochdrehender Mittelmotor-GT3 aus Ingolstadt mit messerscharfer Vorderachse und heiser schreiendem 5,2-Liter-V10-Saugmotor.",
+   "en": "High-revving Ingolstadt mid-engine GT3 with razor-sharp front grip and a screaming 5.2-litre naturally aspirated V10.",
+   "es": "GT3 de motor central de Ingolstadt con tren delantero incisivo y un V10 atmosférico de 5,2 litros de alto régimen."
+  },
+  "motor": {
+   "de": "5,2 l V10 Sauger (ca. 585 PS)",
+   "en": "5.2 L V10 NA (~585 hp)",
+   "es": "5,2 L V10 atmosférico (~585 CV)"
+  }
+ },
+ "ecken": 118596,
+ "indizes": 370329,
+ "indexAb": 3795072,
+ "schritt": 32,
+ "teile": [
+  {
+   "name": "CINTURE_OFF_SUB0_INT_CINTURA_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_int_cintura.webp",
+   "ecke0": 0,
+   "ecken": 734,
+   "index0": 0,
+   "indizes": 1608
+  },
+  {
+   "name": "CINTURE_OFF_SUB1_INT_DETAILS_TEXT_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_int_details_text.webp",
+   "ecke0": 734,
+   "ecken": 815,
+   "index0": 1608,
+   "indizes": 1320
+  },
+  {
+   "name": "GEO_calipper_LF_SUB0_EXT_Caliper_base_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_ext_caliper_base.webp",
+   "ecke0": 1549,
+   "ecken": 766,
+   "index0": 2928,
+   "indizes": 2310
+  },
+  {
+   "name": "GEO_calipper_LR_SUB0_EXT_Caliper_base_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_ext_caliper_base.webp",
+   "ecke0": 2315,
+   "ecken": 1160,
+   "index0": 5238,
+   "indizes": 3321
+  },
+  {
+   "name": "GEO_calipper_RF_SUB0_EXT_Caliper_base_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_ext_caliper_base.webp",
+   "ecke0": 3475,
+   "ecken": 766,
+   "index0": 8559,
+   "indizes": 2310
+  },
+  {
+   "name": "GEO_calipper_RR_SUB0_EXT_Caliper_base_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_ext_caliper_base.webp",
+   "ecke0": 4241,
+   "ecken": 1158,
+   "index0": 10869,
+   "indizes": 3321
+  },
+  {
+   "name": "GEO_Chassis_bottom_SUB0_EXT_Wipers_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_ext_wipers.webp",
+   "ecke0": 5399,
+   "ecken": 6917,
+   "index0": 14190,
+   "indizes": 18291
+  },
+  {
+   "name": "GEO_Chassis_bottom_SUB1_CARBON_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_carbon.webp",
+   "ecke0": 12316,
+   "ecken": 253,
+   "index0": 32481,
+   "indizes": 1242
+  },
+  {
+   "name": "GEO_Chassis_bottom_SUB2_EXT_Wipers_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_ext_wipers.webp",
+   "ecke0": 12569,
+   "ecken": 2985,
+   "index0": 33723,
+   "indizes": 9210
+  },
+  {
+   "name": "GEO_Chassis_bottom_SUB3_EXT_Wipers_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_ext_wipers.webp",
+   "ecke0": 15554,
+   "ecken": 793,
+   "index0": 42933,
+   "indizes": 2496
+  },
+  {
+   "name": "GEO_Chassis_bottom_SUB4_EXT_detail2_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_ext_detail2.webp",
+   "ecke0": 16347,
+   "ecken": 130,
+   "index0": 45429,
+   "indizes": 186
+  },
+  {
+   "name": "GEO_Chassis_bottom_SUB5_EXT_Details1_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_ext_details1.webp",
+   "ecke0": 16477,
+   "ecken": 28,
+   "index0": 45615,
+   "indizes": 36
+  },
+  {
+   "name": "GEO_chassis_SUB0_EXT_Car_Paint_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_ext_car_paint_0.webp",
+   "ecke0": 16505,
+   "ecken": 593,
+   "index0": 45651,
+   "indizes": 2631
+  },
+  {
+   "name": "GEO_chassis_SUB0_EXT_Car_Paint_0.001",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_ext_car_paint_0.webp",
+   "ecke0": 17098,
+   "ecken": 10081,
+   "index0": 48282,
+   "indizes": 38523
+  },
+  {
+   "name": "GEO_chassis_SUB1_CARBON_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_carbon.webp",
+   "ecke0": 27179,
+   "ecken": 3668,
+   "index0": 86805,
+   "indizes": 11997
+  },
+  {
+   "name": "GEO_chassis_SUB2_EXT_Plastic_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_ext_plastic.webp",
+   "ecke0": 30847,
+   "ecken": 1680,
+   "index0": 98802,
+   "indizes": 5370
+  },
+  {
+   "name": "GEO_chassis_SUB4_EXT_Details1_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_ext_details1.webp",
+   "ecke0": 32527,
+   "ecken": 8,
+   "index0": 104172,
+   "indizes": 12
+  },
+  {
+   "name": "GEO_chassis_SUB5_EXT_detail2_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_ext_detail2.webp",
+   "ecke0": 32535,
+   "ecken": 296,
+   "index0": 104184,
+   "indizes": 378
+  },
+  {
+   "name": "GEO_chassis_SUB6_EXT_Grid_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_ext_grid.webp",
+   "ecke0": 32831,
+   "ecken": 52,
+   "index0": 104562,
+   "indizes": 144
+  },
+  {
+   "name": "GEO_chassis_SUB7_EXT_Lights_0_ruecklicht",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_ext_lights.webp",
+   "ecke0": 32883,
+   "ecken": 1854,
+   "index0": 104706,
+   "indizes": 3852
+  },
+  {
+   "name": "GEO_chassis_SUB7_EXT_Lights_0_scheinwerfer",
+   "rolle": "scheinwerfer",
+   "gruppe": "auto",
+   "tex": "tx_ext_lights.webp",
+   "ecke0": 34737,
+   "ecken": 1667,
+   "index0": 108558,
+   "indizes": 4758
+  },
+  {
+   "name": "GEO_chassis_SUB8_EXT_Lights_0_scheinwerfer",
+   "rolle": "scheinwerfer",
+   "gruppe": "auto",
+   "tex": "tx_ext_lights.webp",
+   "ecke0": 36404,
+   "ecken": 1456,
+   "index0": 113316,
+   "indizes": 3684
+  },
+  {
+   "name": "GEO_COCKPIT_HR_SUB0_INT_METAL_WHITE_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_int_metal_white.webp",
+   "ecke0": 37860,
+   "ecken": 2107,
+   "index0": 117000,
+   "indizes": 4494
+  },
+  {
+   "name": "GEO_COCKPIT_HR_SUB10_INT_DETAILS_TEXT_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_int_details_text.webp",
+   "ecke0": 39967,
+   "ecken": 6034,
+   "index0": 121494,
+   "indizes": 9849
+  },
+  {
+   "name": "GEO_COCKPIT_HR_SUB11_INT_DETAILS_TEXT_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_int_details_text.webp",
+   "ecke0": 46001,
+   "ecken": 1725,
+   "index0": 131343,
+   "indizes": 3582
+  },
+  {
+   "name": "GEO_COCKPIT_HR_SUB12_INT_DETAILS_TEXT_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_int_details_text.webp",
+   "ecke0": 47726,
+   "ecken": 3199,
+   "index0": 134925,
+   "indizes": 6687
+  },
+  {
+   "name": "GEO_COCKPIT_HR_SUB13_INT_DETAILS_TEXT_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_int_details_text.webp",
+   "ecke0": 50925,
+   "ecken": 171,
+   "index0": 141612,
+   "indizes": 249
+  },
+  {
+   "name": "GEO_COCKPIT_HR_SUB14_INT_Cable_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_int_cable.webp",
+   "ecke0": 51096,
+   "ecken": 49,
+   "index0": 141861,
+   "indizes": 210
+  },
+  {
+   "name": "GEO_COCKPIT_HR_SUB1_INT_PLASTIC_DARK_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_int_plastic_dark.webp",
+   "ecke0": 51145,
+   "ecken": 2044,
+   "index0": 142071,
+   "indizes": 5760
+  },
+  {
+   "name": "GEO_COCKPIT_HR_SUB2_CARBON_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_carbon.webp",
+   "ecke0": 53189,
+   "ecken": 1589,
+   "index0": 147831,
+   "indizes": 3927
+  },
+  {
+   "name": "GEO_COCKPIT_HR_SUB3_INT_METAL_DARK_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_int_metal_dark.webp",
+   "ecke0": 54778,
+   "ecken": 669,
+   "index0": 151758,
+   "indizes": 2532
+  },
+  {
+   "name": "GEO_COCKPIT_HR_SUB4_INT_METAL_WHITE_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_int_metal_white.webp",
+   "ecke0": 55447,
+   "ecken": 1634,
+   "index0": 154290,
+   "indizes": 4506
+  },
+  {
+   "name": "GEO_COCKPIT_HR_SUB5_INT_RUBBER_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_int_rubber.webp",
+   "ecke0": 57081,
+   "ecken": 1164,
+   "index0": 158796,
+   "indizes": 3081
+  },
+  {
+   "name": "GEO_COCKPIT_HR_SUB6_INT_PLASTIC_WHITE_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_int_plastic_white.webp",
+   "ecke0": 58245,
+   "ecken": 584,
+   "index0": 161877,
+   "indizes": 2862
+  },
+  {
+   "name": "GEO_COCKPIT_HR_SUB7_CARBON_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_carbon.webp",
+   "ecke0": 58829,
+   "ecken": 244,
+   "index0": 164739,
+   "indizes": 666
+  },
+  {
+   "name": "GEO_COCKPIT_HR_SUB8_CARBON_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_carbon.webp",
+   "ecke0": 59073,
+   "ecken": 1308,
+   "index0": 165405,
+   "indizes": 4533
+  },
+  {
+   "name": "GEO_COCKPIT_HR_SUB9_CARBON_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_carbon.webp",
+   "ecke0": 60381,
+   "ecken": 284,
+   "index0": 169938,
+   "indizes": 1224
+  },
+  {
+   "name": "GEO_engine_bay_SUB0_EXT_Wipers_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_ext_wipers.webp",
+   "ecke0": 60665,
+   "ecken": 1444,
+   "index0": 171162,
+   "indizes": 3759
+  },
+  {
+   "name": "GEO_engine_bay_SUB1_CARBON_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_carbon.webp",
+   "ecke0": 62109,
+   "ecken": 240,
+   "index0": 174921,
+   "indizes": 924
+  },
+  {
+   "name": "GEO_engine_bay_SUB2_EXT_grid3_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_ext_grid3.webp",
+   "ecke0": 62349,
+   "ecken": 56,
+   "index0": 175845,
+   "indizes": 156
+  },
+  {
+   "name": "GEO_EXT_Bumper_Glass_2_EXT_Car_Paint_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_ext_car_paint_1.webp",
+   "ecke0": 62405,
+   "ecken": 312,
+   "index0": 176001,
+   "indizes": 1272
+  },
+  {
+   "name": "GEO_EXT_Glass_Lights_2_EXT_Glass_0_ruecklicht",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_ext_glass.webp",
+   "ecke0": 62717,
+   "ecken": 582,
+   "index0": 177273,
+   "indizes": 2004
+  },
+  {
+   "name": "GEO_EXT_Glass_Lights_2_EXT_Glass_0_scheinwerferg",
+   "rolle": "scheinwerferglas",
+   "gruppe": "auto",
+   "tex": "tx_scheinwerferglas.webp",
+   "ecke0": 63299,
+   "ecken": 688,
+   "index0": 179277,
+   "indizes": 2658
+  },
+  {
+   "name": "GEO_EXT_MASK_2_EXT_Wipers_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_ext_wipers.webp",
+   "ecke0": 63987,
+   "ecken": 312,
+   "index0": 181935,
+   "indizes": 942
+  },
+  {
+   "name": "GEO_F_bumper_SUB0_EXT_Car_Paint_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_ext_car_paint_0.webp",
+   "ecke0": 64299,
+   "ecken": 1331,
+   "index0": 182877,
+   "indizes": 5970
+  },
+  {
+   "name": "GEO_F_bumper_SUB1_CARBON_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_carbon.webp",
+   "ecke0": 65630,
+   "ecken": 1998,
+   "index0": 188847,
+   "indizes": 6660
+  },
+  {
+   "name": "GEO_F_bumper_SUB2_EXT_Grid_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_ext_grid.webp",
+   "ecke0": 67628,
+   "ecken": 199,
+   "index0": 195507,
+   "indizes": 858
+  },
+  {
+   "name": "GEO_F_bumper_SUB3_EXT_Plastic_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_ext_plastic.webp",
+   "ecke0": 67827,
+   "ecken": 691,
+   "index0": 196365,
+   "indizes": 2580
+  },
+  {
+   "name": "GEO_F_bumper_SUB3_phong1_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_phong1.webp",
+   "ecke0": 68518,
+   "ecken": 321,
+   "index0": 198945,
+   "indizes": 1392
+  },
+  {
+   "name": "GEO_F_bumper_SUB4_EXT_Details1_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_ext_details1.webp",
+   "ecke0": 68839,
+   "ecken": 106,
+   "index0": 200337,
+   "indizes": 126
+  },
+  {
+   "name": "GEO_F_bumper_SUB5_EXT_Grid2_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_ext_grid2.webp",
+   "ecke0": 68945,
+   "ecken": 105,
+   "index0": 200463,
+   "indizes": 474
+  },
+  {
+   "name": "GEO_F_glass_SUB0_EXT_Glass_0",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_glas_tinted.webp",
+   "ecke0": 69050,
+   "ecken": 114,
+   "index0": 200937,
+   "indizes": 516
+  },
+  {
+   "name": "GEO_F_glass_SUB1_EXT_Car_Paint_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_ext_car_paint_0.webp",
+   "ecke0": 69164,
+   "ecken": 178,
+   "index0": 201453,
+   "indizes": 678
+  },
+  {
+   "name": "GEO_F_glass_SUB1_EXT_GLASS_black_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_ext_glass_black.webp",
+   "ecke0": 69342,
+   "ecken": 191,
+   "index0": 202131,
+   "indizes": 648
+  },
+  {
+   "name": "GEO_F_glass_SUB2_EXT_Details1_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_ext_details1.webp",
+   "ecke0": 69533,
+   "ecken": 64,
+   "index0": 202779,
+   "indizes": 90
+  },
+  {
+   "name": "GEO_hood_SUB0_EXT_Car_Paint_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_ext_car_paint_0.webp",
+   "ecke0": 69597,
+   "ecken": 5198,
+   "index0": 202869,
+   "indizes": 20388
+  },
+  {
+   "name": "GEO_hood_SUB2_EXT_Details1_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_ext_details1.webp",
+   "ecke0": 74795,
+   "ecken": 160,
+   "index0": 223257,
+   "indizes": 516
+  },
+  {
+   "name": "GEO_hood_SUB3_EXT_Wipers_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_ext_wipers.webp",
+   "ecke0": 74955,
+   "ecken": 494,
+   "index0": 223773,
+   "indizes": 1389
+  },
+  {
+   "name": "GEO_INT_BANNER_2_INT_BANNER_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_int_banner.webp",
+   "ecke0": 75449,
+   "ecken": 79,
+   "index0": 225162,
+   "indizes": 288
+  },
+  {
+   "name": "GEO_INT_DOOR_GLASS_L_HR_2_EXT_Glass_0",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_glas_tinted.webp",
+   "ecke0": 75528,
+   "ecken": 187,
+   "index0": 225450,
+   "indizes": 906
+  },
+  {
+   "name": "GEO_INT_DOOR_GLASS_R_HR_2_EXT_Glass_0",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_glas_tinted.webp",
+   "ecke0": 75715,
+   "ecken": 164,
+   "index0": 226356,
+   "indizes": 822
+  },
+  {
+   "name": "GEO_INT_DOOR_L_HR_SUB0_CARBON_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_carbon.webp",
+   "ecke0": 75879,
+   "ecken": 2525,
+   "index0": 227178,
+   "indizes": 10740
+  },
+  {
+   "name": "GEO_INT_DOOR_L_HR_SUB1_INT_METAL_WHITE_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_int_metal_white.webp",
+   "ecke0": 78404,
+   "ecken": 26,
+   "index0": 237918,
+   "indizes": 42
+  },
+  {
+   "name": "GEO_INT_DOOR_L_HR_SUB2_INT_PLASTIC_DARK_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_int_plastic_dark.webp",
+   "ecke0": 78430,
+   "ecken": 488,
+   "index0": 237960,
+   "indizes": 1800
+  },
+  {
+   "name": "GEO_INT_DOOR_L_HR_SUB3_INT_DETAILS_TEXT_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_int_details_text.webp",
+   "ecke0": 78918,
+   "ecken": 333,
+   "index0": 239760,
+   "indizes": 792
+  },
+  {
+   "name": "GEO_INT_DOOR_L_HR_SUB4_INT_DETAILS_TEXT_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_int_details_text.webp",
+   "ecke0": 79251,
+   "ecken": 858,
+   "index0": 240552,
+   "indizes": 2400
+  },
+  {
+   "name": "GEO_INT_DOOR_L_HR_SUB5_INT_DETAILS_TEXT_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_int_details_text.webp",
+   "ecke0": 80109,
+   "ecken": 152,
+   "index0": 242952,
+   "indizes": 234
+  },
+  {
+   "name": "GEO_INT_DOOR_R_HR_SUB0_CARBON_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_carbon.webp",
+   "ecke0": 80261,
+   "ecken": 2538,
+   "index0": 243186,
+   "indizes": 10740
+  },
+  {
+   "name": "GEO_INT_DOOR_R_HR_SUB1_INT_METAL_WHITE_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_int_metal_white.webp",
+   "ecke0": 82799,
+   "ecken": 26,
+   "index0": 253926,
+   "indizes": 42
+  },
+  {
+   "name": "GEO_INT_DOOR_R_HR_SUB2_INT_PLASTIC_DARK_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_int_plastic_dark.webp",
+   "ecke0": 82825,
+   "ecken": 488,
+   "index0": 253968,
+   "indizes": 1800
+  },
+  {
+   "name": "GEO_INT_DOOR_R_HR_SUB3_INT_DETAILS_TEXT_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_int_details_text.webp",
+   "ecke0": 83313,
+   "ecken": 219,
+   "index0": 255768,
+   "indizes": 492
+  },
+  {
+   "name": "GEO_INT_DOOR_R_HR_SUB4_INT_DETAILS_TEXT_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_int_details_text.webp",
+   "ecke0": 83532,
+   "ecken": 260,
+   "index0": 256260,
+   "indizes": 534
+  },
+  {
+   "name": "GEO_INT_DOOR_R_HR_SUB5_INT_DETAILS_TEXT_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_int_details_text.webp",
+   "ecke0": 83792,
+   "ecken": 868,
+   "index0": 256794,
+   "indizes": 2400
+  },
+  {
+   "name": "GEO_INT_GLASS_SUB1_INT_DETAILS_TEXT_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_int_details_text.webp",
+   "ecke0": 84660,
+   "ecken": 117,
+   "index0": 259194,
+   "indizes": 420
+  },
+  {
+   "name": "GEO_L_door_glass_SUB0_EXT_GLASS_black_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_ext_glass_black.webp",
+   "ecke0": 84777,
+   "ecken": 246,
+   "index0": 259614,
+   "indizes": 831
+  },
+  {
+   "name": "GEO_L_door_glass_SUB1_EXT_Glass_0",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_glas_tinted.webp",
+   "ecke0": 85023,
+   "ecken": 563,
+   "index0": 260445,
+   "indizes": 1503
+  },
+  {
+   "name": "GEO_L_door_glass_SUB2_EXT_Details1_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_ext_details1.webp",
+   "ecke0": 85586,
+   "ecken": 543,
+   "index0": 261948,
+   "indizes": 864
+  },
+  {
+   "name": "GEO_L_door_SUB0_EXT_Car_Paint_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_ext_car_paint_0.webp",
+   "ecke0": 86129,
+   "ecken": 1098,
+   "index0": 262812,
+   "indizes": 4590
+  },
+  {
+   "name": "GEO_L_door_SUB0_EXT_Car_Paint_0.001",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_ext_car_paint_0.webp",
+   "ecke0": 87227,
+   "ecken": 61,
+   "index0": 267402,
+   "indizes": 174
+  },
+  {
+   "name": "GEO_L_door_SUB1_CARBON_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_carbon.webp",
+   "ecke0": 87288,
+   "ecken": 715,
+   "index0": 267576,
+   "indizes": 2283
+  },
+  {
+   "name": "GEO_L_door_SUB2_EXT_Wipers_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_ext_wipers.webp",
+   "ecke0": 88003,
+   "ecken": 42,
+   "index0": 269859,
+   "indizes": 120
+  },
+  {
+   "name": "GEO_LCD_2_INT_LCD_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_int_lcd.webp",
+   "ecke0": 88045,
+   "ecken": 6,
+   "index0": 269979,
+   "indizes": 12
+  },
+  {
+   "name": "GEO_PAD_L_HR_SUB0_INT_DETAILS_TEXT_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_int_details_text.webp",
+   "ecke0": 88051,
+   "ecken": 252,
+   "index0": 269991,
+   "indizes": 885
+  },
+  {
+   "name": "GEO_PAD_L_HR_SUB1_INT_DETAILS_TEXT_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_int_details_text.webp",
+   "ecke0": 88303,
+   "ecken": 4,
+   "index0": 270876,
+   "indizes": 6
+  },
+  {
+   "name": "GEO_PAD_R_HR_SUB0_INT_DETAILS_TEXT_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_int_details_text.webp",
+   "ecke0": 88307,
+   "ecken": 252,
+   "index0": 270882,
+   "indizes": 885
+  },
+  {
+   "name": "GEO_PAD_R_HR_SUB1_INT_DETAILS_TEXT_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_int_details_text.webp",
+   "ecke0": 88559,
+   "ecken": 4,
+   "index0": 271767,
+   "indizes": 6
+  },
+  {
+   "name": "GEO_R_bumper_SUB0_CARBON_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_carbon.webp",
+   "ecke0": 88563,
+   "ecken": 2030,
+   "index0": 271773,
+   "indizes": 5826
+  },
+  {
+   "name": "GEO_R_bumper_SUB1_EXT_Car_Paint_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_ext_car_paint_0.webp",
+   "ecke0": 90593,
+   "ecken": 1604,
+   "index0": 277599,
+   "indizes": 6273
+  },
+  {
+   "name": "GEO_R_bumper_SUB2_CARBON_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_carbon.webp",
+   "ecke0": 92197,
+   "ecken": 2375,
+   "index0": 283872,
+   "indizes": 9015
+  },
+  {
+   "name": "GEO_R_bumper_SUB2_EXT_Car_Paint_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_ext_car_paint_0.webp",
+   "ecke0": 94572,
+   "ecken": 16,
+   "index0": 292887,
+   "indizes": 24
+  },
+  {
+   "name": "GEO_R_bumper_SUB2_EXT_Car_Paint_0.001",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_ext_car_paint_0.webp",
+   "ecke0": 94588,
+   "ecken": 34,
+   "index0": 292911,
+   "indizes": 96
+  },
+  {
+   "name": "GEO_R_bumper_SUB3_EXT_detail2_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_ext_detail2.webp",
+   "ecke0": 94622,
+   "ecken": 84,
+   "index0": 293007,
+   "indizes": 126
+  },
+  {
+   "name": "GEO_R_bumper_SUB4_EXT_Wipers_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_ext_wipers.webp",
+   "ecke0": 94706,
+   "ecken": 190,
+   "index0": 293133,
+   "indizes": 444
+  },
+  {
+   "name": "GEO_R_door_glass_SUB0_EXT_GLASS_black_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_ext_glass_black.webp",
+   "ecke0": 94896,
+   "ecken": 247,
+   "index0": 293577,
+   "indizes": 831
+  },
+  {
+   "name": "GEO_R_door_glass_SUB1_EXT_Glass_0",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_glas_tinted.webp",
+   "ecke0": 95143,
+   "ecken": 70,
+   "index0": 294408,
+   "indizes": 279
+  },
+  {
+   "name": "GEO_R_door_SUB0_EXT_Car_Paint_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_ext_car_paint_0.webp",
+   "ecke0": 95213,
+   "ecken": 1098,
+   "index0": 294687,
+   "indizes": 4590
+  },
+  {
+   "name": "GEO_R_door_SUB0_EXT_Car_Paint_0.001",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_ext_car_paint_0.webp",
+   "ecke0": 96311,
+   "ecken": 60,
+   "index0": 299277,
+   "indizes": 174
+  },
+  {
+   "name": "GEO_R_door_SUB1_CARBON_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_carbon.webp",
+   "ecke0": 96371,
+   "ecken": 716,
+   "index0": 299451,
+   "indizes": 2283
+  },
+  {
+   "name": "GEO_R_door_SUB2_EXT_Wipers_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_ext_wipers.webp",
+   "ecke0": 97087,
+   "ecken": 42,
+   "index0": 301734,
+   "indizes": 120
+  },
+  {
+   "name": "GEO_R_glass_SUB0_EXT_Glass_0",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_glas_tinted.webp",
+   "ecke0": 97129,
+   "ecken": 129,
+   "index0": 301854,
+   "indizes": 564
+  },
+  {
+   "name": "GEO_R_glass_SUB1_EXT_GLASS_black_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_ext_glass_black.webp",
+   "ecke0": 97258,
+   "ecken": 381,
+   "index0": 302418,
+   "indizes": 1071
+  },
+  {
+   "name": "GEO_SEAT_HR_SUB0_INT_CARPET_DARK_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_int_carpet_dark.webp",
+   "ecke0": 97639,
+   "ecken": 352,
+   "index0": 303489,
+   "indizes": 1602
+  },
+  {
+   "name": "GEO_SEAT_HR_SUB1_INT_NET_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_int_net.webp",
+   "ecke0": 97991,
+   "ecken": 692,
+   "index0": 305091,
+   "indizes": 3138
+  },
+  {
+   "name": "GEO_SEAT_HR_SUB2_CARBON_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_carbon.webp",
+   "ecke0": 98683,
+   "ecken": 599,
+   "index0": 308229,
+   "indizes": 2298
+  },
+  {
+   "name": "GEO_SEAT_HR_SUB3_INT_PLASTIC_DARK_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_int_plastic_dark.webp",
+   "ecke0": 99282,
+   "ecken": 320,
+   "index0": 310527,
+   "indizes": 1152
+  },
+  {
+   "name": "GEO_SEAT_HR_SUB4_INT_DETAILS_TEXT_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_int_details_text.webp",
+   "ecke0": 99602,
+   "ecken": 45,
+   "index0": 311679,
+   "indizes": 120
+  },
+  {
+   "name": "GEO_STEERING_WHEEL_HR_SUB0_INT_PLASTIC_DARK_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_int_plastic_dark.webp",
+   "ecke0": 99647,
+   "ecken": 831,
+   "index0": 311799,
+   "indizes": 2076
+  },
+  {
+   "name": "GEO_STEERING_WHEEL_HR_SUB1_INT_DETAILS_TEXT_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_int_details_text.webp",
+   "ecke0": 100478,
+   "ecken": 1793,
+   "index0": 313875,
+   "indizes": 3171
+  },
+  {
+   "name": "GEO_STEERING_WHEEL_HR_SUB2_INT_DETAILS_TEXT_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_int_details_text.webp",
+   "ecke0": 102271,
+   "ecken": 672,
+   "index0": 317046,
+   "indizes": 1920
+  },
+  {
+   "name": "GEO_STEERING_WHEEL_HR_SUB3_INT_DETAILS_TEXT_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_int_details_text.webp",
+   "ecke0": 102943,
+   "ecken": 199,
+   "index0": 318966,
+   "indizes": 279
+  },
+  {
+   "name": "GEO_STEERING_WHEEL_HR_SUB4_INT_DETAILS_TEXT_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_int_details_text.webp",
+   "ecke0": 103142,
+   "ecken": 3203,
+   "index0": 319245,
+   "indizes": 5841
+  },
+  {
+   "name": "GEO_STEERING_WHEEL_HR_SUB5_CARBON_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_carbon.webp",
+   "ecke0": 106345,
+   "ecken": 714,
+   "index0": 325086,
+   "indizes": 2910
+  },
+  {
+   "name": "GEO_STEERING_WHEEL_HR_SUB6_INT_CARPET_DARK_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_int_carpet_dark.webp",
+   "ecke0": 107059,
+   "ecken": 813,
+   "index0": 327996,
+   "indizes": 3780
+  },
+  {
+   "name": "GEO_Wing_SUB0_CARBON_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_carbon.webp",
+   "ecke0": 107872,
+   "ecken": 804,
+   "index0": 331776,
+   "indizes": 2682
+  },
+  {
+   "name": "GEO_Wing_SUB1_EXT_detail2_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_ext_detail2.webp",
+   "ecke0": 108676,
+   "ecken": 24,
+   "index0": 334458,
+   "indizes": 36
+  },
+  {
+   "name": "GEO_wiper_2_EXT_Wipers_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_ext_wipers.webp",
+   "ecke0": 108700,
+   "ecken": 606,
+   "index0": 334494,
+   "indizes": 1602
+  },
+  {
+   "name": "GEO_wiper_brush_2_EXT_Wipers_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_ext_wipers.webp",
+   "ecke0": 109306,
+   "ecken": 538,
+   "index0": 336096,
+   "indizes": 1332
+  },
+  {
+   "name": "IND_LED_2_INT_DETAILS_TEXT_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_int_details_text.webp",
+   "ecke0": 109844,
+   "ecken": 4,
+   "index0": 337428,
+   "indizes": 6
+  },
+  {
+   "name": "LIGHT_F_AUX_2_EXT_Lights_0",
+   "rolle": "scheinwerfer",
+   "gruppe": "auto",
+   "tex": "tx_ext_lights.webp",
+   "ecke0": 109848,
+   "ecken": 110,
+   "index0": 337434,
+   "indizes": 540
+  },
+  {
+   "name": "LIGHT_F_DRL_2_EXT_Lights_0",
+   "rolle": "scheinwerfer",
+   "gruppe": "auto",
+   "tex": "tx_ext_lights.webp",
+   "ecke0": 109958,
+   "ecken": 98,
+   "index0": 337974,
+   "indizes": 282
+  },
+  {
+   "name": "LIGHT_F_HIGH_2_EXT_Lights_0",
+   "rolle": "scheinwerfer",
+   "gruppe": "auto",
+   "tex": "tx_ext_lights.webp",
+   "ecke0": 110056,
+   "ecken": 134,
+   "index0": 338256,
+   "indizes": 648
+  },
+  {
+   "name": "LIGHT_F_LOW_2_EXT_Lights_0",
+   "rolle": "scheinwerfer",
+   "gruppe": "auto",
+   "tex": "tx_ext_lights.webp",
+   "ecke0": 110190,
+   "ecken": 130,
+   "index0": 338904,
+   "indizes": 468
+  },
+  {
+   "name": "LIGHT_m_brake_2_EXT_Lights_0",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_ext_lights.webp",
+   "ecke0": 110320,
+   "ecken": 56,
+   "index0": 339372,
+   "indizes": 138
+  },
+  {
+   "name": "LIGHT_R_brake_2_EXT_Lights_0",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_ext_lights.webp",
+   "ecke0": 110376,
+   "ecken": 50,
+   "index0": 339510,
+   "indizes": 102
+  },
+  {
+   "name": "LIGHT_R_light_2_EXT_Lights_0",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_ext_lights.webp",
+   "ecke0": 110426,
+   "ecken": 350,
+   "index0": 339612,
+   "indizes": 978
+  },
+  {
+   "name": "LIGHT_REAR_1_2_EXT_Lights_0",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_ext_lights.webp",
+   "ecke0": 110776,
+   "ecken": 44,
+   "index0": 340590,
+   "indizes": 108
+  },
+  {
+   "name": "MIRROR_CENTER_2_EXT_mirror_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_ext_mirror.webp",
+   "ecke0": 110820,
+   "ecken": 205,
+   "index0": 340698,
+   "indizes": 312
+  },
+  {
+   "name": "MIRROR_LEFT_2_EXT_mirror_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_ext_mirror.webp",
+   "ecke0": 111025,
+   "ecken": 26,
+   "index0": 341010,
+   "indizes": 54
+  },
+  {
+   "name": "MIRROR_RIGHT_2_EXT_mirror_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_ext_mirror.webp",
+   "ecke0": 111051,
+   "ecken": 28,
+   "index0": 341064,
+   "indizes": 54
+  },
+  {
+   "name": "RPM_LED_0_2_INT_LEDS_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_int_leds.webp",
+   "ecke0": 111079,
+   "ecken": 6,
+   "index0": 341118,
+   "indizes": 6
+  },
+  {
+   "name": "RPM_LED_1_2_INT_LEDS_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_int_leds.webp",
+   "ecke0": 111085,
+   "ecken": 6,
+   "index0": 341124,
+   "indizes": 6
+  },
+  {
+   "name": "RPM_LED_2_2_INT_LEDS_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_int_leds.webp",
+   "ecke0": 111091,
+   "ecken": 6,
+   "index0": 341130,
+   "indizes": 6
+  },
+  {
+   "name": "RPM_LED_3_2_INT_LEDS_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_int_leds.webp",
+   "ecke0": 111097,
+   "ecken": 6,
+   "index0": 341136,
+   "indizes": 6
+  },
+  {
+   "name": "RPM_LED_4_2_INT_LEDS_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_int_leds.webp",
+   "ecke0": 111103,
+   "ecken": 6,
+   "index0": 341142,
+   "indizes": 6
+  },
+  {
+   "name": "RPM_LED_5_2_INT_LEDS_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_int_leds.webp",
+   "ecke0": 111109,
+   "ecken": 6,
+   "index0": 341148,
+   "indizes": 6
+  },
+  {
+   "name": "RPM_LED_6_2_INT_LEDS_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_int_leds.webp",
+   "ecke0": 111115,
+   "ecken": 6,
+   "index0": 341154,
+   "indizes": 6
+  },
+  {
+   "name": "RPM_LED_7_2_INT_LEDS_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_int_leds.webp",
+   "ecke0": 111121,
+   "ecken": 6,
+   "index0": 341160,
+   "indizes": 6
+  },
+  {
+   "name": "RPM_LED_8_2_INT_LEDS_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_int_leds.webp",
+   "ecke0": 111127,
+   "ecken": 6,
+   "index0": 341166,
+   "indizes": 6
+  },
+  {
+   "name": "RPM_LED_9_2_INT_LEDS_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_int_leds.webp",
+   "ecke0": 111133,
+   "ecken": 6,
+   "index0": 341172,
+   "indizes": 6
+  },
+  {
+   "name": "WHEEL_LF_EXT_Brakedisc_0",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_ext_brakedisc.webp",
+   "achse": "vorn",
+   "ecke0": 111139,
+   "ecken": 422,
+   "index0": 341178,
+   "indizes": 1080
+  },
+  {
+   "name": "WHEEL_LF_EXT_Rim_0",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_ext_rim.webp",
+   "achse": "vorn",
+   "ecke0": 111561,
+   "ecken": 2152,
+   "index0": 342258,
+   "indizes": 7977
+  },
+  {
+   "name": "WHEEL_LF_EXT_Tyre_0",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_ext_tyre.webp",
+   "achse": "vorn",
+   "ecke0": 113713,
+   "ecken": 1152,
+   "index0": 350235,
+   "indizes": 5520
+  },
+  {
+   "name": "WHEEL_LR_EXT_Brakedisc_0",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_ext_brakedisc.webp",
+   "achse": "hinten",
+   "ecke0": 114865,
+   "ecken": 422,
+   "index0": 355755,
+   "indizes": 1080
+  },
+  {
+   "name": "WHEEL_LR_EXT_Rim_0",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_ext_rim.webp",
+   "achse": "hinten",
+   "ecke0": 115287,
+   "ecken": 2157,
+   "index0": 356835,
+   "indizes": 7974
+  },
+  {
+   "name": "WHEEL_LR_EXT_Tyre_0",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_ext_tyre.webp",
+   "achse": "hinten",
+   "ecke0": 117444,
+   "ecken": 1152,
+   "index0": 364809,
+   "indizes": 5520
+  }
+ ],
+ "perf": "auto_perf",
+ "pbr": {
+  "tex": "tx_ext_car_paint_0.webp",
+  "orm": "pbr_orm.webp",
+  "nrm": "pbr_nrm.webp"
+ },
+ "livree": {
+  "paint": "tx_ext_car_paint_0.webp",
+  "list": [
+   {
+    "id": "omega6",
+    "name": "Omega #6 (Blau / Weiß)",
+    "tex": "audir8lms_livree_omega6.webp",
+    "vorschau": "vorschau.webp"
+   }
+  ]
+ }
+}

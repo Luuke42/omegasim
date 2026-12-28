@@ -1,0 +1,4 @@
+Lamborghini Countach (1989) (countach89)
+Quelle: Sketchfab: 1989 Lamborghini Countach (525b7214f99247758f6532e4e8f79605)
+Lizenz: CC BY 4.0 (siehe LIZENZ.txt)
+Konvertiert mit tools/import_sketchfab_v2118.py

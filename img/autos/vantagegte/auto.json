@@ -1,0 +1,399 @@
+{
+ "name": "Aston Martin Vantage GTE (2020)",
+ "kennung": "vantagegte",
+ "quelle": "Sketchfab: 2020 Aston Martin Vantage GTE (76701626966347b5ac768fafe7d2602b)",
+ "lizenz": "CC BY-NC-SA 4.0 (siehe LIZENZ.txt)",
+ "koordinaten": "m; +x links, +y oben, +z vorn",
+ "schatten": "shadow.png",
+ "lichter": {
+  "front": [
+   [
+    0.786,
+    0.361,
+    2.083,
+    0.13
+   ],
+   [
+    -0.786,
+    0.361,
+    2.083,
+    0.13
+   ]
+  ],
+  "rueck": [
+   [
+    0.861,
+    0.529,
+    -2.215,
+    0.12
+   ],
+   [
+    -0.861,
+    0.529,
+    -2.215,
+    0.12
+   ]
+  ],
+  "brems": [
+   [
+    0.861,
+    0.529,
+    -2.215,
+    0.14
+   ],
+   [
+    -0.861,
+    0.529,
+    -2.215,
+    0.14
+   ]
+  ]
+ },
+ "haube": {
+  "vor": 0.88,
+  "hoch": 1.02
+ },
+ "physik": {
+  "masse": 1245.0,
+  "gefedert": 1150.0,
+  "schwerpunktHoehe": 0.27,
+  "a": 1.37,
+  "b": 1.34,
+  "massenVerteilung": 0.7,
+  "lenkGrad": 42.0,
+  "bremsVorn": 0.56,
+  "cx": 0.46,
+  "stirnflaeche": 1.94,
+  "auftriebVorn": 0.46,
+  "auftriebHinten": 0.55,
+  "fluegelVorn": 0.28,
+  "fluegelHinten": 0.56,
+  "leerlauf": 1200.0,
+  "begrenzer": 7200.0,
+  "feder": {
+   "vorn": {
+    "k": 275000,
+    "druck": 17500,
+    "zug": 26500,
+    "weg": 0.06,
+    "stab": 115000
+   },
+   "hinten": {
+    "k": 295000,
+    "druck": 18500,
+    "zug": 28000,
+    "weg": 0.06,
+    "stab": 88000
+   }
+  },
+  "radstand": 2.7538,
+  "vorderachse": 1.3563,
+  "hinterachse": -1.3976,
+  "laenge": 4.7114,
+  "breite": 2.2197,
+  "hoehe": 1.2121,
+  "reifen": {
+   "vorn": {
+    "radius": 0.3426,
+    "breite": 0.3472,
+    "spur": 1.6725,
+    "bodenfreiheit": 0.05,
+    "mu": 1.33
+   },
+   "hinten": {
+    "radius": 0.3558,
+    "breite": 0.3526,
+    "spur": 1.7091,
+    "bodenfreiheit": 0.05,
+    "mu": 1.33
+   }
+  }
+ },
+ "steckbrief": {
+  "charakter": {
+   "de": "Britischer Langstrecken-GT mit Front-Mittelmotor, drehmomentstarkem 4,0-Liter-V8-Biturbo und präzisem Einlenkverhalten.",
+   "en": "British endurance GT racer with front-mid engine layout, torquey 4.0-litre twin-turbo V8 and sharp turn-in.",
+   "es": "GT británico de resistencia con motor delantero-central, V8 biturbo de 4,0 litros con gran par y entrada precisa en curva."
+  },
+  "motor": {
+   "de": "4,0 l V8 Biturbo (ca. 540 PS)",
+   "en": "4.0 L Twin-Turbo V8 (~540 hp)",
+   "es": "4,0 L V8 Biturbo (~540 CV)"
+  }
+ },
+ "ecken": 105067,
+ "indizes": 286281,
+ "indexAb": 3362144,
+ "schritt": 32,
+ "teile": [
+  {
+   "name": "GTE:Base_Geo_lodA_Base_Geo_lodA_AstonMartin_Vant",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_gteastonmartin_vantagegte_2020base_mater.webp",
+   "ecke0": 0,
+   "ecken": 1883,
+   "index0": 0,
+   "indizes": 5355
+  },
+  {
+   "name": "GTE:Carbon1_Geo_lodA_Carbon1_Geo_lodA_AstonMarti",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_gteastonmartin_vantagegte_2020carbon1det.webp",
+   "ecke0": 1883,
+   "ecken": 9898,
+   "index0": 5355,
+   "indizes": 32505
+  },
+  {
+   "name": "GTE:Carbon1Details_Geo_lodA_Carbon1Details_Geo_l",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_gteastonmartin_vantagegte_2020carbon1det.webp",
+   "ecke0": 11781,
+   "ecken": 1452,
+   "index0": 37860,
+   "indizes": 6168
+  },
+  {
+   "name": "GTE:Coloured_Geo_lodA_Coloured_Geo_lodA_AstonMar",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_gteastonmartin_vantagegte_2020coloured_m.webp",
+   "ecke0": 13233,
+   "ecken": 22889,
+   "index0": 44028,
+   "indizes": 58512
+  },
+  {
+   "name": "GTE:Grille1_Geo_lodA_Grille1_Geo_lodA_AstonMarti",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_gteastonmartin_vantagegte_2020grille1a_m.webp",
+   "ecke0": 36122,
+   "ecken": 310,
+   "index0": 102540,
+   "indizes": 450
+  },
+  {
+   "name": "GTE:Grille2_Geo_lodA_Grille2_Geo_lodA_AstonMarti",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_gteastonmartin_vantagegte_2020grille2a_m.webp",
+   "ecke0": 36432,
+   "ecken": 2024,
+   "index0": 102990,
+   "indizes": 6252
+  },
+  {
+   "name": "GTE:Grille3_Geo_lodA_Grille3_Geo_lodA_AstonMarti",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_gteastonmartin_vantagegte_2020grille3a_m.webp",
+   "ecke0": 38456,
+   "ecken": 1627,
+   "index0": 109242,
+   "indizes": 7968
+  },
+  {
+   "name": "GTE:Grille4_Geo_lodA_Grille4_Geo_lodA_AstonMarti",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_gteastonmartin_vantagegte_2020grille4a_m.webp",
+   "ecke0": 40083,
+   "ecken": 20,
+   "index0": 117210,
+   "indizes": 36
+  },
+  {
+   "name": "GTE:Interior_Geo_lodA_Interior_Geo_lodA_AstonMar",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_gteastonmartin_vantagegte_2020interiora_.webp",
+   "ecke0": 40103,
+   "ecken": 12285,
+   "index0": 117246,
+   "indizes": 25056
+  },
+  {
+   "name": "GTE:Light_Geo_lodA_Light_Geo_lodA__ruecklicht",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_gteastonmartin_vantagegte_2020lighta_mat.webp",
+   "ecke0": 52388,
+   "ecken": 2873,
+   "index0": 142302,
+   "indizes": 7224
+  },
+  {
+   "name": "GTE:Light_Geo_lodA_Light_Geo_lodA__scheinwerfer",
+   "rolle": "scheinwerfer",
+   "gruppe": "auto",
+   "tex": "tx_gteastonmartin_vantagegte_2020lighta_mat.webp",
+   "ecke0": 55261,
+   "ecken": 2464,
+   "index0": 149526,
+   "indizes": 7098
+  },
+  {
+   "name": "GTE:Paint_Geo_lodA_Paint_Geo_lodA_AstonMartin_Va",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_gteastonmartin_vantagegte_2020painta_mat.webp",
+   "ecke0": 57725,
+   "ecken": 27069,
+   "index0": 156624,
+   "indizes": 73110
+  },
+  {
+   "name": "GTE:SeatBelt_Geo_lodA_SeatBelt_Geo_lodA_AstonMar",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_gteastonmartin_vantagegte_2020coloured_m.webp",
+   "ecke0": 84794,
+   "ecken": 1254,
+   "index0": 229734,
+   "indizes": 3453
+  },
+  {
+   "name": "GTE:Window_Geo_lodA_Window_Geo_lodA_AstonMartin_",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_glas_tinted.webp",
+   "ecke0": 86048,
+   "ecken": 327,
+   "index0": 233187,
+   "indizes": 1410
+  },
+  {
+   "name": "GTE:Window_Geo_lodA_Window_Geo_lod_scheinwerferg",
+   "rolle": "scheinwerferglas",
+   "gruppe": "auto",
+   "tex": "tx_scheinwerferglas.webp",
+   "ecke0": 86375,
+   "ecken": 247,
+   "index0": 234597,
+   "indizes": 978
+  },
+  {
+   "name": "GTE:Window_Geo_lodA_Window_Geo_lod_ruecklicht",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_light_glass.webp",
+   "ecke0": 86622,
+   "ecken": 286,
+   "index0": 235575,
+   "indizes": 1320
+  },
+  {
+   "name": "GTE:Window_Geo_lodA_Window_Geo_lodA_AstonMartin_",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_red_glass.webp",
+   "ecke0": 86908,
+   "ecken": 748,
+   "index0": 236895,
+   "indizes": 3828
+  },
+  {
+   "name": "GTE:Window_Geo_lodA_Window_Geo_lodA_AstonMartin_",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_yellow_glass.webp",
+   "ecke0": 87656,
+   "ecken": 180,
+   "index0": 240723,
+   "indizes": 504
+  },
+  {
+   "name": "GTE:WindowInside_Geo_lodA_WindowInside_Geo_lodA_",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_glas_tinted.webp",
+   "ecke0": 87836,
+   "ecken": 234,
+   "index0": 241227,
+   "indizes": 804
+  },
+  {
+   "name": "polySurface1268_GTE:AstonMartin_VantageGTE_2020_",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_gteastonmartin_vantagegte_2020_callipers.webp",
+   "ecke0": 88070,
+   "ecken": 2547,
+   "index0": 242031,
+   "indizes": 6189
+  },
+  {
+   "name": "polySurface1555_GTE:AstonMartin_VantageGTE_2020_",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_gteastonmartin_vantagegte_2020_callipers.webp",
+   "ecke0": 90617,
+   "ecken": 2527,
+   "index0": 248220,
+   "indizes": 6189
+  },
+  {
+   "name": "polySurface1842_GTE:AstonMartin_VantageGTE_2020_",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_gteastonmartin_vantagegte_2020_callipers.webp",
+   "ecke0": 93144,
+   "ecken": 2162,
+   "index0": 254409,
+   "indizes": 5937
+  },
+  {
+   "name": "polySurface1996_GTE:AstonMartin_VantageGTE_2020_",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_gteastonmartin_vantagegte_2020_callipers.webp",
+   "ecke0": 95306,
+   "ecken": 2132,
+   "index0": 260346,
+   "indizes": 5937
+  },
+  {
+   "name": "polySurface1_GTE:AstonMartin_VantageGTE_2020_Whe",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_gteastonmartin_vantagegte_2020_wheel1a_3.webp",
+   "achse": "vorn",
+   "ecke0": 97438,
+   "ecken": 3843,
+   "index0": 266283,
+   "indizes": 9999
+  },
+  {
+   "name": "polySurface849_GTE:AstonMartin_VantageGTE_2020_W",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_gteastonmartin_vantagegte_2020_wheel1a_3.webp",
+   "achse": "hinten",
+   "ecke0": 101281,
+   "ecken": 3786,
+   "index0": 276282,
+   "indizes": 9999
+  }
+ ],
+ "perf": "auto_perf",
+ "pbr": {
+  "tex": "tx_gteastonmartin_vantagegte_2020painta_mat.webp",
+  "orm": "pbr_orm.webp",
+  "nrm": "pbr_nrm.webp"
+ },
+ "livree": {
+  "paint": "tx_gteastonmartin_vantagegte_2020painta_mat.webp",
+  "list": [
+   {
+    "id": "omega28",
+    "name": "Omega #28 (Mint / Weiß)",
+    "tex": "vantagegte_livree_omega28.webp",
+    "vorschau": "vorschau.webp"
+   }
+  ]
+ }
+}

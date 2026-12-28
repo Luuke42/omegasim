@@ -1,0 +1,4 @@
+Aston Martin Vantage GTE (2020) (vantagegte)
+Quelle: Sketchfab: 2020 Aston Martin Vantage GTE (76701626966347b5ac768fafe7d2602b)
+Lizenz: CC BY-NC-SA 4.0 (siehe LIZENZ.txt)
+Konvertiert mit tools/import_sketchfab_v2118.py

@@ -1,0 +1,413 @@
+{
+ "name": "Lamborghini Countach (1989)",
+ "kennung": "countach89",
+ "quelle": "Sketchfab: 1989 Lamborghini Countach (525b7214f99247758f6532e4e8f79605)",
+ "lizenz": "CC BY 4.0 (siehe LIZENZ.txt)",
+ "koordinaten": "m; +x links, +y oben, +z vorn",
+ "schatten": "shadow.png",
+ "lichter": {
+  "front": [
+   [
+    0.738,
+    0.249,
+    2.058,
+    0.13
+   ],
+   [
+    -0.738,
+    0.249,
+    2.058,
+    0.13
+   ]
+  ],
+  "rueck": [
+   [
+    0.657,
+    0.671,
+    -2.073,
+    0.12
+   ],
+   [
+    -0.657,
+    0.671,
+    -2.073,
+    0.12
+   ]
+  ],
+  "brems": [
+   [
+    0.657,
+    0.671,
+    -2.073,
+    0.14
+   ],
+   [
+    -0.657,
+    0.671,
+    -2.073,
+    0.14
+   ]
+  ]
+ },
+ "haube": {
+  "vor": 0.66,
+  "hoch": 0.94
+ },
+ "physik": {
+  "masse": 1490.0,
+  "gefedert": 1390.0,
+  "schwerpunktHoehe": 0.34,
+  "a": 1.44,
+  "b": 1.06,
+  "massenVerteilung": 0.72,
+  "lenkGrad": 40.0,
+  "bremsVorn": 0.56,
+  "cx": 0.42,
+  "stirnflaeche": 1.82,
+  "auftriebVorn": 0.1,
+  "auftriebHinten": 0.16,
+  "fluegelVorn": 0.05,
+  "fluegelHinten": 0.14,
+  "leerlauf": 900.0,
+  "begrenzer": 7500.0,
+  "feder": {
+   "vorn": {
+    "k": 155000,
+    "druck": 11500,
+    "zug": 18000,
+    "weg": 0.08,
+    "stab": 58000
+   },
+   "hinten": {
+    "k": 175000,
+    "druck": 12500,
+    "zug": 19500,
+    "weg": 0.08,
+    "stab": 48000
+   }
+  },
+  "radstand": 2.5194,
+  "vorderachse": 1.1619,
+  "hinterachse": -1.3575,
+  "laenge": 4.2039,
+  "breite": 2.1125,
+  "hoehe": 0.5486,
+  "reifen": {
+   "vorn": {
+    "radius": 0.2877,
+    "breite": 0.2493,
+    "spur": 1.6062,
+    "bodenfreiheit": 0.025,
+    "mu": 1.12
+   },
+   "hinten": {
+    "radius": 0.2877,
+    "breite": 0.3366,
+    "spur": 1.612,
+    "bodenfreiheit": 0.025,
+    "mu": 1.12
+   }
+  }
+ },
+ "steckbrief": {
+  "charakter": {
+   "de": "Keilförmige 80er-Supersport-Ikone aus Sant'Agata mit offenem 5-Gang-Schaltgetriebe, breiten Hinterreifen und bissigem 5,2-Liter-V12.",
+   "en": "Wedge-shaped 1980s supercar icon from Sant'Agata with gated 5-speed manual, massive rear rubber and a howling 5.2-litre V12.",
+   "es": "Icono superdeportivo en cuña de los años 80 con cambio manual de 5 marchas, enormes neumáticos traseros y un V12 de 5,2 litros."
+  },
+  "motor": {
+   "de": "5,2 l V12 Sauger (455 PS)",
+   "en": "5.2 L V12 NA (455 hp)",
+   "es": "5,2 L V12 atmosférico (455 CV)"
+  }
+ },
+ "ecken": 36376,
+ "indizes": 94386,
+ "indexAb": 1164032,
+ "schritt": 32,
+ "teile": [
+  {
+   "name": "Object_10_scheinwerfer",
+   "rolle": "scheinwerfer",
+   "gruppe": "auto",
+   "tex": "tx_signallights.webp",
+   "ecke0": 0,
+   "ecken": 191,
+   "index0": 0,
+   "indizes": 468
+  },
+  {
+   "name": "Object_10_ruecklicht",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_signallights.webp",
+   "ecke0": 191,
+   "ecken": 200,
+   "index0": 468,
+   "indizes": 468
+  },
+  {
+   "name": "Object_11_glas",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_glas_tinted.webp",
+   "ecke0": 391,
+   "ecken": 151,
+   "index0": 936,
+   "indizes": 444
+  },
+  {
+   "name": "Object_11_scheinwerferglas",
+   "rolle": "scheinwerferglas",
+   "gruppe": "auto",
+   "tex": "tx_scheinwerferglas.webp",
+   "ecke0": 542,
+   "ecken": 98,
+   "index0": 1380,
+   "indizes": 276
+  },
+  {
+   "name": "Object_11_ruecklicht",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_windows.webp",
+   "ecke0": 640,
+   "ecken": 200,
+   "index0": 1656,
+   "indizes": 468
+  },
+  {
+   "name": "Object_12",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_undermetal.webp",
+   "ecke0": 840,
+   "ecken": 2893,
+   "index0": 2124,
+   "indizes": 5958
+  },
+  {
+   "name": "Object_13",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_headlightmetal.webp",
+   "ecke0": 3733,
+   "ecken": 568,
+   "index0": 8082,
+   "indizes": 939
+  },
+  {
+   "name": "Object_14",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_metal.webp",
+   "ecke0": 4301,
+   "ecken": 397,
+   "index0": 9021,
+   "indizes": 696
+  },
+  {
+   "name": "Object_15",
+   "rolle": "scheinwerferglas",
+   "gruppe": "auto",
+   "tex": "tx_scheinwerferglas.webp",
+   "ecke0": 4698,
+   "ecken": 64,
+   "index0": 9717,
+   "indizes": 216
+  },
+  {
+   "name": "Object_18",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_seating.webp",
+   "ecke0": 4762,
+   "ecken": 2845,
+   "index0": 9933,
+   "indizes": 8712
+  },
+  {
+   "name": "Object_19",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_interior.webp",
+   "ecke0": 7607,
+   "ecken": 4719,
+   "index0": 18645,
+   "indizes": 10785
+  },
+  {
+   "name": "Object_20",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_dashcontrols.webp",
+   "ecke0": 12326,
+   "ecken": 5,
+   "index0": 29430,
+   "indizes": 9
+  },
+  {
+   "name": "Object_21_ruecklicht",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_lights.webp",
+   "ecke0": 12331,
+   "ecken": 663,
+   "index0": 29439,
+   "indizes": 1596
+  },
+  {
+   "name": "Object_21_scheinwerfer",
+   "rolle": "scheinwerfer",
+   "gruppe": "auto",
+   "tex": "tx_lights.webp",
+   "ecke0": 12994,
+   "ecken": 230,
+   "index0": 31035,
+   "indizes": 696
+  },
+  {
+   "name": "Object_22",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mirrors.webp",
+   "ecke0": 13224,
+   "ecken": 8,
+   "index0": 31731,
+   "indizes": 12
+  },
+  {
+   "name": "Object_23",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_handles.webp",
+   "ecke0": 13232,
+   "ecken": 1256,
+   "index0": 31743,
+   "indizes": 2328
+  },
+  {
+   "name": "Object_5",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_steeringwheel.webp",
+   "ecke0": 14488,
+   "ecken": 1030,
+   "index0": 34071,
+   "indizes": 2406
+  },
+  {
+   "name": "Object_6",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_bodymetal.webp",
+   "ecke0": 15518,
+   "ecken": 6112,
+   "index0": 36477,
+   "indizes": 17172
+  },
+  {
+   "name": "Object_7",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_logo.webp",
+   "ecke0": 21630,
+   "ecken": 60,
+   "index0": 53649,
+   "indizes": 138
+  },
+  {
+   "name": "Object_8",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_hoodinterior.webp",
+   "ecke0": 21690,
+   "ecken": 88,
+   "index0": 53787,
+   "indizes": 228
+  },
+  {
+   "name": "Object_9",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_black.webp",
+   "ecke0": 21778,
+   "ecken": 7384,
+   "index0": 54015,
+   "indizes": 15504
+  },
+  {
+   "name": "Object_16_fl",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_tires.webp",
+   "achse": "vorn",
+   "ecke0": 29162,
+   "ecken": 1442,
+   "index0": 69519,
+   "indizes": 6000
+  },
+  {
+   "name": "Object_17_fl",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_wheelmetal.webp",
+   "achse": "vorn",
+   "ecke0": 30604,
+   "ecken": 2153,
+   "index0": 75519,
+   "indizes": 6363
+  },
+  {
+   "name": "Object_16_rl",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_tires.webp",
+   "achse": "hinten",
+   "ecke0": 32757,
+   "ecken": 1435,
+   "index0": 81882,
+   "indizes": 6165
+  },
+  {
+   "name": "Object_17_rl",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_wheelmetal.webp",
+   "achse": "hinten",
+   "ecke0": 34192,
+   "ecken": 2184,
+   "index0": 88047,
+   "indizes": 6339
+  }
+ ],
+ "perf": "auto_perf",
+ "pbr": {
+  "tex": "tx_bodymetal.webp",
+  "orm": "pbr_orm.webp",
+  "nrm": "pbr_nrm.webp"
+ },
+ "livree": {
+  "paint": "tx_bodymetal.webp",
+  "list": [
+   {
+    "id": "rosso",
+    "name": "Rosso Siviglia (Rot)",
+    "tex": "countach89_livree_rosso.webp",
+    "vorschau": "vorschau.webp"
+   },
+   {
+    "id": "bianco",
+    "name": "Bianco Polo (Weiß)",
+    "tex": "countach89_livree_bianco.webp",
+    "vorschau": "vorschau_bianco.webp"
+   },
+   {
+    "id": "giallo",
+    "name": "Giallo Fly (Gelb)",
+    "tex": "countach89_livree_giallo.webp",
+    "vorschau": "vorschau_giallo.webp"
+   }
+  ]
+ }
+}

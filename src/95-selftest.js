@@ -55973,3 +55973,55 @@
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });
+
+  // ---- v2.1.18: 5 neue Sketchfab-Fahrzeuge (Vantage GTE, Corvette C7 GT3-R, Audi R8 LMS, Countach 1989, Huracan GT3) ----
+  stAdd('v2.1.18: 5 neue Sketchfab-Autos + 8 markenfreie Lackierungen, PBR, 6-DOF VR-Cockpits & LibreCorsa', async () => {
+    const f = [], mass = [];
+    try {
+      const neu = {
+        vantagegte: { klasse: 'gt3', vorgabe: 'omega28', livs: ['omega28'], motor: 'vantagegt3', gaenge: 6 },
+        corvettec7: { klasse: 'gt3', vorgabe: 'omega13', livs: ['omega13', 'flammen9'], motor: 'c6r', gaenge: 6 },
+        audir8lms:  { klasse: 'gt3', vorgabe: 'omega6', livs: ['omega6'], motor: 'huracan', gaenge: 6 },
+        countach89: { klasse: 'supercar', vorgabe: 'rosso', livs: ['rosso', 'bianco', 'giallo'], motor: 'countach', gaenge: 5 },
+        huracangt3: { klasse: 'gt3', vorgabe: 'omega786', livs: ['omega786'], motor: 'huracan_gt3_evo', gaenge: 6 },
+      };
+      for (const [cid, spec] of Object.entries(neu)) {
+        const pfad = VF_MODELL_PFADE[cid];
+        if (pfad !== 'img/autos/' + cid + '/') f.push(cid + ': VF_MODELL_PFADE falsch');
+        if (!VF_AUTO_KLASSEN[spec.klasse] || VF_AUTO_KLASSEN[spec.klasse].autos.indexOf(cid) < 0) f.push(cid + ': Klasse != ' + spec.klasse);
+        if (!vfNurLivrees(cid) || VF_LIVREE_VORGABE[cid] !== spec.vorgabe) f.push(cid + ': VF_NUR_LIVREES / Vorgabe falsch');
+        if (vfMotorVon(cid) !== spec.motor) f.push(cid + ': Motor ' + vfMotorVon(cid) + ' != ' + spec.motor);
+        const lp = VF_LP_AUTOS[cid];
+        if (!lp || !Array.isArray(lp.gaenge) || lp.gaenge.length !== spec.gaenge) f.push(cid + ': LibreCorsa Gaenge != ' + spec.gaenge);
+        const [aj, pj, cj] = await Promise.all([
+          fetch(pfad + 'auto.json', { cache: 'no-store' }).then((r) => r.json()),
+          fetch(pfad + 'auto_perf.json', { cache: 'no-store' }).then((r) => r.json()),
+          fetch(pfad + 'cockpit.json', { cache: 'no-store' }).then((r) => r.json()),
+        ]);
+        if (!aj || !aj.pbr || !aj.pbr.orm || !aj.pbr.nrm) f.push(cid + ': PBR-Metadaten fehlen');
+        if ((aj.teile || []).some((t) => t.rolle === 'licht')) f.push(cid + ': veraltete rolle:licht gefunden');
+        if (pj.format !== 'k16') f.push(cid + ': auto_perf nicht k16');
+        if (cj.format !== 'k16') f.push(cid + ': cockpit nicht k16');
+        if (!cj.vr_eye || cj.vr_eye.length !== 3) f.push(cid + ': vr_eye fehlt');
+        const cTeile = cj.teile || [];
+        for (const r of ['cockpit_emissive', 'spiegel_l', 'spiegel_r', 'spiegel_m']) {
+          if (!cTeile.some((t) => t.rolle === r && (t.indizes || 0) >= 6)) f.push(cid + ': Cockpit-Rolle fehlt: ' + r);
+        }
+        const livList = (aj.livree || {}).list || [];
+        for (const lid of spec.livs) {
+          const e = livList.find((x) => x.id === lid);
+          if (!e) { f.push(cid + ': Lackierung ' + lid + ' fehlt in auto.json'); continue; }
+          const vFn = e.vorschau || 'vorschau.webp';
+          const tr = await fetch(pfad + e.tex, { method: 'HEAD', cache: 'no-store' });
+          if (!tr.ok) f.push(cid + '/' + e.tex + ' HTTP ' + tr.status);
+          const vb = (await (await fetch(pfad + vFn, { cache: 'no-store' })).arrayBuffer()).byteLength;
+          if (vb < 4000 || vb > 40960) f.push(cid + '/' + vFn + ' ' + vb + 'B ausserhalb 4..40KB');
+        }
+      }
+      if (!VF_SW_WARM_RE.test('countach89')) f.push('countach89 nicht in VF_SW_WARM_RE');
+      mass.push('5 Autos (4 GT3 + Countach 5-Gang), 8 Lackierungen, k16 Perf & VR-Cockpits (3 Spiegel+Emissive), PBR ORM+NRM, 0x rolle:licht');
+    } catch (e) {
+      f.push('Ausnahme: ' + (e && e.message || e));
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });

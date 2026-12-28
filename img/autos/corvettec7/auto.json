@@ -1,0 +1,895 @@
+{
+ "name": "Chevrolet Corvette C7 GT3-R",
+ "kennung": "corvettec7",
+ "quelle": "Sketchfab: 2013 Chevrolet Corvette C7 Gr.3 (c0039978bbfc47f89cbff8dd4aca570d)",
+ "lizenz": "CC BY 4.0 (siehe LIZENZ.txt)",
+ "koordinaten": "m; +x links, +y oben, +z vorn",
+ "schatten": "shadow.png",
+ "lichter": {
+  "front": [
+   [
+    0.678,
+    0.532,
+    2.009,
+    0.13
+   ],
+   [
+    -0.678,
+    0.532,
+    2.009,
+    0.13
+   ]
+  ],
+  "rueck": [
+   [
+    0.586,
+    0.847,
+    -2.067,
+    0.12
+   ],
+   [
+    -0.586,
+    0.847,
+    -2.067,
+    0.12
+   ]
+  ],
+  "brems": [
+   [
+    0.586,
+    0.847,
+    -2.067,
+    0.14
+   ],
+   [
+    -0.586,
+    0.847,
+    -2.067,
+    0.14
+   ]
+  ]
+ },
+ "haube": {
+  "vor": 0.86,
+  "hoch": 1.0
+ },
+ "physik": {
+  "masse": 1240.0,
+  "gefedert": 1145.0,
+  "schwerpunktHoehe": 0.27,
+  "a": 1.37,
+  "b": 1.34,
+  "massenVerteilung": 0.7,
+  "lenkGrad": 42.0,
+  "bremsVorn": 0.56,
+  "cx": 0.45,
+  "stirnflaeche": 1.92,
+  "auftriebVorn": 0.45,
+  "auftriebHinten": 0.54,
+  "fluegelVorn": 0.28,
+  "fluegelHinten": 0.55,
+  "leerlauf": 1100.0,
+  "begrenzer": 7200.0,
+  "feder": {
+   "vorn": {
+    "k": 275000,
+    "druck": 17500,
+    "zug": 26500,
+    "weg": 0.06,
+    "stab": 115000
+   },
+   "hinten": {
+    "k": 295000,
+    "druck": 18500,
+    "zug": 28000,
+    "weg": 0.06,
+    "stab": 88000
+   }
+  },
+  "radstand": 2.618,
+  "vorderachse": 1.3165,
+  "hinterachse": -1.3014,
+  "laenge": 4.6399,
+  "breite": 2.0713,
+  "hoehe": 1.1657,
+  "reifen": {
+   "vorn": {
+    "radius": 0.3451,
+    "breite": 0.3209,
+    "spur": 1.6698,
+    "bodenfreiheit": 0.05,
+    "mu": 1.32
+   },
+   "hinten": {
+    "radius": 0.3451,
+    "breite": 0.34,
+    "spur": 1.6434,
+    "bodenfreiheit": 0.05,
+    "mu": 1.32
+   }
+  }
+ },
+ "steckbrief": {
+  "charakter": {
+   "de": "Klassische Frontmotor-GT3-Corvette mit breitem 6,2-Liter-V8-Saugmotor, sattem Drehmoment aus jeder Ecke und hoher Kurvenstabilität.",
+   "en": "Front-engine GT3 Corvette powered by a thunderous 6.2-litre naturally aspirated V8 with relentless torque and planted aero.",
+   "es": "Corvette GT3 de motor delantero con V8 atmosférico de 6,2 litros, empuje brutal a la salida de curvas y gran estabilidad."
+  },
+  "motor": {
+   "de": "6,2 l V8 Sauger (ca. 560 PS)",
+   "en": "6.2 L V8 NA (~560 hp)",
+   "es": "6,2 L V8 atmosférico (~560 CV)"
+  }
+ },
+ "ecken": 117425,
+ "indizes": 347379,
+ "indexAb": 3757600,
+ "schritt": 32,
+ "teile": [
+  {
+   "name": "chawaii_c7rct3_ext_black_ext_black_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_ext_black.webp",
+   "ecke0": 0,
+   "ecken": 2732,
+   "index0": 0,
+   "indizes": 6144
+  },
+  {
+   "name": "chawaii_c7rct3_ext_body_ext_body_0",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_ext_body.webp",
+   "ecke0": 2732,
+   "ecken": 13735,
+   "index0": 6144,
+   "indizes": 66087
+  },
+  {
+   "name": "chawaii_c7rct3_ext_bolt_default_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_default.webp",
+   "ecke0": 16467,
+   "ecken": 958,
+   "index0": 72231,
+   "indizes": 1356
+  },
+  {
+   "name": "chawaii_c7rct3_ext_carbon_SUB0_ext_carbon_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_ext_carbon.webp",
+   "ecke0": 17425,
+   "ecken": 15186,
+   "index0": 73587,
+   "indizes": 40083
+  },
+  {
+   "name": "chawaii_c7rct3_ext_carbon_SUB1_ext_carbon_chrome",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_ext_carbon_chrome.webp",
+   "ecke0": 32611,
+   "ecken": 2281,
+   "index0": 113670,
+   "indizes": 7176
+  },
+  {
+   "name": "chawaii_c7rct3_ext_carbon_SUB2_ext_carbon_bronze",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_ext_carbon_bronze.webp",
+   "ecke0": 34892,
+   "ecken": 169,
+   "index0": 120846,
+   "indizes": 540
+  },
+  {
+   "name": "chawaii_c7rct3_ext_chrome_SUB0_ext_chrome_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_ext_chrome.webp",
+   "ecke0": 35061,
+   "ecken": 6856,
+   "index0": 121386,
+   "indizes": 17733
+  },
+  {
+   "name": "chawaii_c7rct3_ext_chrome_SUB1_default_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_default.webp",
+   "ecke0": 41917,
+   "ecken": 3423,
+   "index0": 139119,
+   "indizes": 11616
+  },
+  {
+   "name": "chawaii_c7rct3_ext_glass_SUB0_ext__glas",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_glas_tinted.webp",
+   "ecke0": 45340,
+   "ecken": 761,
+   "index0": 150735,
+   "indizes": 2757
+  },
+  {
+   "name": "chawaii_c7rct3_ext_glass_SUB0_ext__ruecklicht",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_ext_glass.webp",
+   "ecke0": 46101,
+   "ecken": 1822,
+   "index0": 153492,
+   "indizes": 6780
+  },
+  {
+   "name": "chawaii_c7rct3_ext_glass_SUB0_ext__scheinwerferg",
+   "rolle": "scheinwerferglas",
+   "gruppe": "auto",
+   "tex": "tx_scheinwerferglas.webp",
+   "ecke0": 47923,
+   "ecken": 7927,
+   "index0": 160272,
+   "indizes": 13347
+  },
+  {
+   "name": "chawaii_c7rct3_ext_glass_SUB1_ext_glass_banner_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_banner_dark.webp",
+   "ecke0": 55850,
+   "ecken": 127,
+   "index0": 173619,
+   "indizes": 420
+  },
+  {
+   "name": "chawaii_c7rct3_ext_grill_ext_grill_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_ext_grill.webp",
+   "ecke0": 55977,
+   "ecken": 254,
+   "index0": 174039,
+   "indizes": 864
+  },
+  {
+   "name": "chawaii_c7rct3_ext_plastic_SUB0_ext_plastic_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_ext_plastic.webp",
+   "ecke0": 56231,
+   "ecken": 10838,
+   "index0": 174903,
+   "indizes": 24840
+  },
+  {
+   "name": "chawaii_c7rct3_ext_plastic_SUB1_ext_plastic_chro",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_ext_plastic_chrome.webp",
+   "ecke0": 67069,
+   "ecken": 2262,
+   "index0": 199743,
+   "indizes": 7302
+  },
+  {
+   "name": "chawaii_c7rct3_ext_plastic_SUB2_ext_plastic_hook",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_ext_plastic_hook.webp",
+   "ecke0": 69331,
+   "ecken": 793,
+   "index0": 207045,
+   "indizes": 2880
+  },
+  {
+   "name": "chawaii_c7rct3_ext_plastic_SUB3_ext_plastic_arro",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_ext_plastic_arrows.webp",
+   "ecke0": 70124,
+   "ecken": 38,
+   "index0": 209925,
+   "indizes": 96
+  },
+  {
+   "name": "FL_lights_fl_0",
+   "rolle": "scheinwerfer",
+   "gruppe": "auto",
+   "tex": "tx_lights_fl.webp",
+   "ecke0": 70162,
+   "ecken": 504,
+   "index0": 210021,
+   "indizes": 2340
+  },
+  {
+   "name": "HL2_ext_chrome_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_ext_chrome.webp",
+   "ecke0": 70666,
+   "ecken": 356,
+   "index0": 212361,
+   "indizes": 978
+  },
+  {
+   "name": "HL_lights_hl_0",
+   "rolle": "scheinwerfer",
+   "gruppe": "auto",
+   "tex": "tx_lights_hl.webp",
+   "ecke0": 71022,
+   "ecken": 2634,
+   "index0": 213339,
+   "indizes": 7095
+  },
+  {
+   "name": "int_black_int_black_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_int_black.webp",
+   "ecke0": 73656,
+   "ecken": 238,
+   "index0": 220434,
+   "indizes": 756
+  },
+  {
+   "name": "int_blackglass_int_blackglass_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_int_blackglass.webp",
+   "ecke0": 73894,
+   "ecken": 1021,
+   "index0": 221190,
+   "indizes": 2622
+  },
+  {
+   "name": "int_bolt_int_bolts_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_int_bolts.webp",
+   "ecke0": 74915,
+   "ecken": 867,
+   "index0": 223812,
+   "indizes": 2232
+  },
+  {
+   "name": "int_carbon_SUB0_int_carbon_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_int_carbon.webp",
+   "ecke0": 75782,
+   "ecken": 1196,
+   "index0": 226044,
+   "indizes": 5415
+  },
+  {
+   "name": "int_carbon_SUB1_int_carbon_glass_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_int_carbon_glass.webp",
+   "ecke0": 76978,
+   "ecken": 77,
+   "index0": 231459,
+   "indizes": 318
+  },
+  {
+   "name": "int_chrome_SUB0_int_chrome_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_int_chrome.webp",
+   "ecke0": 77055,
+   "ecken": 3127,
+   "index0": 231777,
+   "indizes": 5595
+  },
+  {
+   "name": "int_chrome_SUB1_int_chrome_red_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_int_chrome_red.webp",
+   "ecke0": 80182,
+   "ecken": 191,
+   "index0": 237372,
+   "indizes": 1026
+  },
+  {
+   "name": "int_dome_int_dome_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_int_dome.webp",
+   "ecke0": 80373,
+   "ecken": 3128,
+   "index0": 238398,
+   "indizes": 7131
+  },
+  {
+   "name": "int_glass_int_glass_0",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_glas_tinted.webp",
+   "ecke0": 83501,
+   "ecken": 417,
+   "index0": 245529,
+   "indizes": 1248
+  },
+  {
+   "name": "int_glassbolt_int_glassbolt_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_int_glassbolt.webp",
+   "ecke0": 83918,
+   "ecken": 416,
+   "index0": 246777,
+   "indizes": 1440
+  },
+  {
+   "name": "int_insulator_int_insulator_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_int_insulator.webp",
+   "ecke0": 84334,
+   "ecken": 204,
+   "index0": 248217,
+   "indizes": 1056
+  },
+  {
+   "name": "int_label_SUB0_int_label_button_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_int_label_button.webp",
+   "ecke0": 84538,
+   "ecken": 745,
+   "index0": 249273,
+   "indizes": 2253
+  },
+  {
+   "name": "int_label_SUB1_int_label_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_int_label.webp",
+   "ecke0": 85283,
+   "ecken": 292,
+   "index0": 251526,
+   "indizes": 699
+  },
+  {
+   "name": "int_mirror_mirror_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mirror.webp",
+   "ecke0": 85575,
+   "ecken": 34,
+   "index0": 252225,
+   "indizes": 96
+  },
+  {
+   "name": "int_mottled_SUB0_int_mottled_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_int_mottled.webp",
+   "ecke0": 85609,
+   "ecken": 2086,
+   "index0": 252321,
+   "indizes": 7266
+  },
+  {
+   "name": "int_mottled_SUB1_int_mottled_carbon_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_int_mottled_carbon.webp",
+   "ecke0": 87695,
+   "ecken": 1029,
+   "index0": 259587,
+   "indizes": 4470
+  },
+  {
+   "name": "int_numberplate_cpit_numberplate_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_cpit_numberplate.webp",
+   "ecke0": 88724,
+   "ecken": 167,
+   "index0": 264057,
+   "indizes": 570
+  },
+  {
+   "name": "int_nuts_int_nuts_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_int_nuts.webp",
+   "ecke0": 88891,
+   "ecken": 166,
+   "index0": 264627,
+   "indizes": 240
+  },
+  {
+   "name": "int_plastic_SUB0_int_plastic_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_int_plastic.webp",
+   "ecke0": 89057,
+   "ecken": 4714,
+   "index0": 264867,
+   "indizes": 9939
+  },
+  {
+   "name": "int_plastic_SUB1_int_plastic_blue_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_int_plastic_blue.webp",
+   "ecke0": 93771,
+   "ecken": 280,
+   "index0": 274806,
+   "indizes": 1020
+  },
+  {
+   "name": "int_plastic_SUB2_int_plastic_red_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_int_plastic_red.webp",
+   "ecke0": 94051,
+   "ecken": 733,
+   "index0": 275826,
+   "indizes": 2310
+  },
+  {
+   "name": "int_plastic_SUB3_int_plastic_green_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_int_plastic_green.webp",
+   "ecke0": 94784,
+   "ecken": 273,
+   "index0": 278136,
+   "indizes": 1008
+  },
+  {
+   "name": "int_rollcage_int_rollcage_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_int_rollcage.webp",
+   "ecke0": 95057,
+   "ecken": 1576,
+   "index0": 279144,
+   "indizes": 5199
+  },
+  {
+   "name": "int_rubber_int_rubber_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_int_rubber.webp",
+   "ecke0": 96633,
+   "ecken": 2255,
+   "index0": 284343,
+   "indizes": 4410
+  },
+  {
+   "name": "int_windshield_banner_int_windshield_banner_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_banner_dark.webp",
+   "ecke0": 98888,
+   "ecken": 80,
+   "index0": 288753,
+   "indizes": 276
+  },
+  {
+   "name": "int_windshield_int_windshield_0",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_glas_tinted.webp",
+   "ecke0": 98968,
+   "ecken": 476,
+   "index0": 289029,
+   "indizes": 1488
+  },
+  {
+   "name": "mirror_mirror_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mirror.webp",
+   "ecke0": 99444,
+   "ecken": 95,
+   "index0": 290517,
+   "indizes": 402
+  },
+  {
+   "name": "SCREEN_SCREEN_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_screen.webp",
+   "ecke0": 99539,
+   "ecken": 9,
+   "index0": 290919,
+   "indizes": 12
+  },
+  {
+   "name": "steer_hr_sub0_steer_carbon_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_steer_carbon.webp",
+   "ecke0": 99548,
+   "ecken": 468,
+   "index0": 290931,
+   "indizes": 2280
+  },
+  {
+   "name": "steer_hr_sub1_steer_metal_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_steer_metal.webp",
+   "ecke0": 100016,
+   "ecken": 560,
+   "index0": 293211,
+   "indizes": 1482
+  },
+  {
+   "name": "steer_hr_sub2_steer_mottled_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_steer_mottled.webp",
+   "ecke0": 100576,
+   "ecken": 562,
+   "index0": 294693,
+   "indizes": 2922
+  },
+  {
+   "name": "steer_hr_sub3_steer_bolts_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_steer_bolts.webp",
+   "ecke0": 101138,
+   "ecken": 30,
+   "index0": 297615,
+   "indizes": 36
+  },
+  {
+   "name": "steer_hr_sub5_steer_rubber_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_steer_rubber.webp",
+   "ecke0": 101168,
+   "ecken": 2358,
+   "index0": 297651,
+   "indizes": 4776
+  },
+  {
+   "name": "steer_hr_sub6_steer_label_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_steer_label.webp",
+   "ecke0": 103526,
+   "ecken": 710,
+   "index0": 302427,
+   "indizes": 2532
+  },
+  {
+   "name": "SUSP_LF_CHIVAS_HONNSX08GT500_WHEELS_CALIPER_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_chivas_honnsx08gt500_wheels_caliper.webp",
+   "ecke0": 104236,
+   "ecken": 152,
+   "index0": 304959,
+   "indizes": 420
+  },
+  {
+   "name": "SUSP_LR_CHIVAS_HONNSX08GT500_WHEELS_CALIPER_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_chivas_honnsx08gt500_wheels_caliper.webp",
+   "ecke0": 104388,
+   "ecken": 152,
+   "index0": 305379,
+   "indizes": 420
+  },
+  {
+   "name": "SUSP_RF_CHIVAS_HONNSX08GT500_WHEELS_CALIPER_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_chivas_honnsx08gt500_wheels_caliper.webp",
+   "ecke0": 104540,
+   "ecken": 152,
+   "index0": 305799,
+   "indizes": 420
+  },
+  {
+   "name": "SUSP_RR_CHIVAS_HONNSX08GT500_WHEELS_CALIPER_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_chivas_honnsx08gt500_wheels_caliper.webp",
+   "ecke0": 104692,
+   "ecken": 152,
+   "index0": 306219,
+   "indizes": 420
+  },
+  {
+   "name": "TL_lights_tl_0",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_lights_tl.webp",
+   "ecke0": 104844,
+   "ecken": 2041,
+   "index0": 306639,
+   "indizes": 6729
+  },
+  {
+   "name": "wiper_sub0_ext_wiper_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_ext_wiper.webp",
+   "ecke0": 106885,
+   "ecken": 1773,
+   "index0": 313368,
+   "indizes": 5706
+  },
+  {
+   "name": "wiper_sub1_ext_wiper_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_ext_wiper.webp",
+   "ecke0": 108658,
+   "ecken": 78,
+   "index0": 319074,
+   "indizes": 192
+  },
+  {
+   "name": "DISC_LF_SUB0_CHIVAS_HONNSX08GT500_WHEELS_DISC_0",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_chivas_honnsx08gt500_wheels_disc.webp",
+   "achse": "vorn",
+   "ecke0": 108736,
+   "ecken": 248,
+   "index0": 319266,
+   "indizes": 720
+  },
+  {
+   "name": "DISC_LF_SUB1_CHIVAS_HONNSX08GT500_WHEELS_DISC_0",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_chivas_honnsx08gt500_wheels_disc.webp",
+   "achse": "vorn",
+   "ecke0": 108984,
+   "ecken": 395,
+   "index0": 319986,
+   "indizes": 540
+  },
+  {
+   "name": "RIM_LF_st1_0",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_rim_dark.webp",
+   "achse": "vorn",
+   "ecke0": 109379,
+   "ecken": 2536,
+   "index0": 320526,
+   "indizes": 6759
+  },
+  {
+   "name": "TYRE_LF_SUB0_CHIVAS_HONNSX08GT500_WHEELS_TYRES_B",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_tyre_rubber.webp",
+   "achse": "vorn",
+   "ecke0": 111915,
+   "ecken": 610,
+   "index0": 327285,
+   "indizes": 3240
+  },
+  {
+   "name": "TYRE_LF_SUB1_CHIVAS_HONNSX08GT500_WHEELS_TYRES_A",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_tyre_rubber.webp",
+   "achse": "vorn",
+   "ecke0": 112525,
+   "ecken": 360,
+   "index0": 330525,
+   "indizes": 1800
+  },
+  {
+   "name": "TYRE_LF_SUB2_CHIVAS_HONNSX08GT500_WHEELS_TYRES_C",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_tyre_rubber.webp",
+   "achse": "vorn",
+   "ecke0": 112885,
+   "ecken": 240,
+   "index0": 332325,
+   "indizes": 1080
+  },
+  {
+   "name": "DISC_LR_SUB0_CHIVAS_HONNSX08GT500_WHEELS_DISC_0",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_chivas_honnsx08gt500_wheels_disc.webp",
+   "achse": "hinten",
+   "ecke0": 113125,
+   "ecken": 248,
+   "index0": 333405,
+   "indizes": 720
+  },
+  {
+   "name": "DISC_LR_SUB1_CHIVAS_HONNSX08GT500_WHEELS_DISC_0",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_chivas_honnsx08gt500_wheels_disc.webp",
+   "achse": "hinten",
+   "ecke0": 113373,
+   "ecken": 391,
+   "index0": 334125,
+   "indizes": 540
+  },
+  {
+   "name": "RIM_LR_st1_0",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_rim_dark.webp",
+   "achse": "hinten",
+   "ecke0": 113764,
+   "ecken": 2451,
+   "index0": 334665,
+   "indizes": 6594
+  },
+  {
+   "name": "TYRE_LR_SUB0_CHIVAS_HONNSX08GT500_WHEELS_TYRES_B",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_tyre_rubber.webp",
+   "achse": "hinten",
+   "ecke0": 116215,
+   "ecken": 610,
+   "index0": 341259,
+   "indizes": 3240
+  },
+  {
+   "name": "TYRE_LR_SUB1_CHIVAS_HONNSX08GT500_WHEELS_TYRES_A",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_tyre_rubber.webp",
+   "achse": "hinten",
+   "ecke0": 116825,
+   "ecken": 360,
+   "index0": 344499,
+   "indizes": 1800
+  },
+  {
+   "name": "TYRE_LR_SUB2_CHIVAS_HONNSX08GT500_WHEELS_TYRES_C",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_tyre_rubber.webp",
+   "achse": "hinten",
+   "ecke0": 117185,
+   "ecken": 240,
+   "index0": 346299,
+   "indizes": 1080
+  }
+ ],
+ "perf": "auto_perf",
+ "pbr": {
+  "tex": "tx_ext_body.webp",
+  "orm": "pbr_orm.webp",
+  "nrm": "pbr_nrm.webp"
+ },
+ "livree": {
+  "paint": "tx_ext_body.webp",
+  "list": [
+   {
+    "id": "omega13",
+    "name": "Omega #13 (Blau / Türkis)",
+    "tex": "corvettec7_livree_omega13.webp",
+    "vorschau": "vorschau.webp"
+   },
+   {
+    "id": "flammen9",
+    "name": "Omega #9 (Flammen)",
+    "tex": "corvettec7_livree_flammen9.webp",
+    "vorschau": "vorschau_flammen9.webp"
+   }
+  ]
+ }
+}

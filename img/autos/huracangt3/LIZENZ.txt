@@ -1,0 +1,4 @@
+Lamborghini Huracán GT3 (huracangt3)
+Quelle: Sketchfab: Lamborghini Huracan GT3 (96b91c8d81ba4152bb4c7e3c0e59a110)
+Lizenz: CC BY 4.0 (siehe LIZENZ.txt)
+Konvertiert mit tools/import_sketchfab_v2118.py

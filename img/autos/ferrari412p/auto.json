@@ -4,36 +4,36 @@
  "quelle": "Eigenbau in Blender 5.3 (tools/blender_ferrari412p.py) nach 1967er Ferrari-412P-Referenzfotos",
  "lizenz": "AGPL-3.0 (eigenes OmegaSim-Modell, siehe LIZENZ.txt)",
  "koordinaten": "m; +x links, +y oben, +z vorn",
- "ecken": 133857,
- "indizes": 515580,
- "indexAb": 4283424,
+ "ecken": 132703,
+ "indizes": 508338,
+ "indexAb": 4246496,
  "schritt": 32,
  "schatten": "shadow.png",
  "lichter": {
   "front": [
    [
     0.728,
-    0.479,
-    1.68,
-    0.072
+    0.473,
+    1.679,
+    0.078
    ],
    [
     -0.728,
-    0.479,
-    1.68,
-    0.072
+    0.473,
+    1.679,
+    0.078
    ],
    [
-    0.689,
-    0.313,
-    1.86,
-    0.058
+    0.69,
+    0.306,
+    1.858,
+    0.064
    ],
    [
-    -0.689,
-    0.313,
-    1.86,
-    0.058
+    -0.69,
+    0.306,
+    1.858,
+    0.064
    ]
   ],
   "rueck": [
@@ -141,48 +141,48 @@
    "gruppe": "auto",
    "tex": "ferrari412p_body_weissblau.webp",
    "ecke0": 0,
-   "ecken": 28403,
+   "ecken": 28317,
    "index0": 0,
-   "indizes": 121074
+   "indizes": 120708
   },
   {
    "name": "Body_Liners",
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "ferrari412p_details.webp",
-   "ecke0": 28403,
-   "ecken": 6793,
-   "index0": 121074,
-   "indizes": 22656
+   "ecke0": 28317,
+   "ecken": 6443,
+   "index0": 120708,
+   "indizes": 22008
   },
   {
    "name": "Body_Trim_Chrome",
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "ferrari412p_details.webp",
-   "ecke0": 35196,
-   "ecken": 3804,
-   "index0": 143730,
-   "indizes": 11460
+   "ecke0": 34760,
+   "ecken": 5136,
+   "index0": 142716,
+   "indizes": 16212
   },
   {
    "name": "Verglasung",
    "rolle": "glas",
    "gruppe": "auto",
    "tex": "ferrari412p_glass.webp",
-   "ecke0": 39000,
-   "ecken": 1528,
-   "index0": 155190,
-   "indizes": 8220
+   "ecke0": 39896,
+   "ecken": 1592,
+   "index0": 158928,
+   "indizes": 8712
   },
   {
    "name": "HEADLIGHT_Glas",
    "rolle": "scheinwerferglas",
    "gruppe": "auto",
    "tex": "ferrari412p_glass.webp",
-   "ecke0": 40528,
+   "ecke0": 41488,
    "ecken": 672,
-   "index0": 163410,
+   "index0": 167640,
    "indizes": 3732
   },
   {
@@ -190,9 +190,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "ferrari412p_details.webp",
-   "ecke0": 41200,
+   "ecke0": 42160,
    "ecken": 4638,
-   "index0": 167142,
+   "index0": 171372,
    "indizes": 12330
   },
   {
@@ -200,19 +200,19 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "ferrari412p_details.webp",
-   "ecke0": 45838,
-   "ecken": 25976,
-   "index0": 179472,
-   "indizes": 106596
+   "ecke0": 46798,
+   "ecken": 23798,
+   "index0": 183702,
+   "indizes": 95124
   },
   {
    "name": "CHROME_Teile",
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "ferrari412p_details.webp",
-   "ecke0": 71814,
+   "ecke0": 70596,
    "ecken": 43679,
-   "index0": 286068,
+   "index0": 278826,
    "indizes": 155076
   },
   {
@@ -220,9 +220,9 @@
    "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "ferrari412p_details.webp",
-   "ecke0": 115493,
+   "ecke0": 114275,
    "ecken": 768,
-   "index0": 441144,
+   "index0": 433902,
    "indizes": 3792
   },
   {
@@ -230,9 +230,9 @@
    "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "ferrari412p_details.webp",
-   "ecke0": 116261,
-   "ecken": 1024,
-   "index0": 444936,
+   "ecke0": 115043,
+   "ecken": 1088,
+   "index0": 437694,
    "indizes": 4176
   },
   {
@@ -240,9 +240,9 @@
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "ferrari412p_wheel_weissblau.webp",
-   "ecke0": 117285,
+   "ecke0": 116131,
    "ecken": 1436,
-   "index0": 449112,
+   "index0": 441870,
    "indizes": 7488,
    "achse": "vorn"
   },
@@ -251,9 +251,9 @@
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "ferrari412p_wheel_weissblau.webp",
-   "ecke0": 118721,
+   "ecke0": 117567,
    "ecken": 6102,
-   "index0": 456600,
+   "index0": 449358,
    "indizes": 23538,
    "achse": "vorn"
   },
@@ -262,9 +262,9 @@
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "ferrari412p_wheel_weissblau.webp",
-   "ecke0": 124823,
+   "ecke0": 123669,
    "ecken": 1436,
-   "index0": 480138,
+   "index0": 472896,
    "indizes": 7488,
    "achse": "hinten"
   },
@@ -273,9 +273,9 @@
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "ferrari412p_wheel_weissblau.webp",
-   "ecke0": 126259,
+   "ecke0": 125105,
    "ecken": 6102,
-   "index0": 487626,
+   "index0": 480384,
    "indizes": 23538,
    "achse": "hinten"
   },
@@ -284,9 +284,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "ferrari412p_wheel_weissblau.webp",
-   "ecke0": 132361,
+   "ecke0": 131207,
    "ecken": 1496,
-   "index0": 511164,
+   "index0": 503922,
    "indizes": 4416
   }
  ],

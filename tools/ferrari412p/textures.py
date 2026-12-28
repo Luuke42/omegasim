@@ -1250,27 +1250,27 @@ def _paint_details_atlas():
     t12 = np.stack([np.clip(hl_r, 40, 255), np.clip(hl_g, 42, 255), np.clip(hl_b, 46, 255)], axis=-1).astype(np.uint8)
     paste_tile(1, 2, Image.fromarray(t12, "RGB"))
 
-    # --- (2,2) Deep Ruby-Red Concentric-Grooved Carello Taillight Lens! (Photo 5!) ---
+    # --- (2,2) Deep Ferrari Ruby-Red Concentric-Grooved Carello Taillight Lens! (Photo 5 & #0854!) ---
     grooves = np.sin(rad * math.pi * 26.0)
     prism = np.sin(dx * math.pi * 38.0) * np.sin(dy * math.pi * 38.0)
     cat_eye = (rad > 0.26) & (rad < 0.66)
     center_glow = np.exp(-((rad) / 0.34) ** 2)
-    glint_tl = np.exp(-(((dx + 0.26) ** 2 + (dy + 0.28) ** 2) / 0.032))
-    rim_dark = np.clip((rad - 0.78) * 3.5, 0.0, 1.0)
-    tl_r = 178.0 + 68.0 * center_glow + 26.0 * grooves + 16.0 * prism * cat_eye - 78.0 * rim_dark + 65.0 * glint_tl
-    tl_g = 12.0 + 46.0 * (center_glow ** 1.6) + 12.0 * np.maximum(grooves, 0.0) + 10.0 * np.maximum(prism, 0.0) * cat_eye + 88.0 * glint_tl
-    tl_b = 14.0 + 24.0 * (center_glow ** 1.8) + 6.0 * np.maximum(grooves, 0.0) + 80.0 * glint_tl
+    glint_tl = np.exp(-(((dx + 0.26) ** 2 + (dy + 0.28) ** 2) / 0.024))
+    rim_dark = np.clip((rad - 0.72) * 3.8, 0.0, 1.0)
+    tl_r = 162.0 + 72.0 * center_glow + 24.0 * grooves + 16.0 * prism * cat_eye - 92.0 * rim_dark + 58.0 * glint_tl
+    tl_g = 6.0 + 22.0 * (center_glow ** 1.8) + 8.0 * np.maximum(grooves, 0.0) + 6.0 * np.maximum(prism, 0.0) * cat_eye + 72.0 * glint_tl
+    tl_b = 8.0 + 12.0 * (center_glow ** 2.0) + 4.0 * np.maximum(grooves, 0.0) + 65.0 * glint_tl
     # Thin bright chrome outer bezel rim
     tl_r = np.where(bezel, 206.0 + 34.0 * np.cos(ang + 0.7), tl_r)
     tl_g = np.where(bezel, 210.0 + 34.0 * np.cos(ang + 0.7), tl_g)
     tl_b = np.where(bezel, 216.0 + 34.0 * np.cos(ang + 0.7), tl_b)
-    t22 = np.stack([np.clip(tl_r, 24, 255), np.clip(tl_g, 4, 245), np.clip(tl_b, 4, 245)], axis=-1).astype(np.uint8)
+    t22 = np.stack([np.clip(tl_r, 18, 255), np.clip(tl_g, 2, 240), np.clip(tl_b, 2, 240)], axis=-1).astype(np.uint8)
     paste_tile(2, 2, Image.fromarray(t22, "RGB"))
 
-    # --- (3,2) Rich Amber-Orange Concentric-Grooved Carello Lens! ---
-    am_r = 216.0 + 38.0 * center_glow + 24.0 * grooves + 14.0 * prism * cat_eye - 68.0 * rim_dark + 55.0 * glint_tl
-    am_g = 112.0 + 84.0 * center_glow + 26.0 * grooves + 14.0 * prism * cat_eye - 52.0 * rim_dark + 80.0 * glint_tl
-    am_b = 10.0 + 48.0 * (center_glow ** 1.8) + 8.0 * np.maximum(grooves, 0.0) + 76.0 * glint_tl
+    # --- (3,2) Deep Amber-Ruby Concentric-Grooved Carello Turn Indicator Lens! ---
+    am_r = 205.0 + 42.0 * center_glow + 22.0 * grooves + 14.0 * prism * cat_eye - 78.0 * rim_dark + 50.0 * glint_tl
+    am_g = 78.0 + 62.0 * center_glow + 20.0 * grooves + 12.0 * prism * cat_eye - 48.0 * rim_dark + 68.0 * glint_tl
+    am_b = 6.0 + 22.0 * (center_glow ** 2.0) + 6.0 * np.maximum(grooves, 0.0) + 60.0 * glint_tl
     am_r = np.where(bezel, 206.0 + 34.0 * np.cos(ang + 0.7), am_r)
     am_g = np.where(bezel, 210.0 + 34.0 * np.cos(ang + 0.7), am_g)
     am_b = np.where(bezel, 216.0 + 34.0 * np.cos(ang + 0.7), am_b)

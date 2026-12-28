@@ -1015,24 +1015,24 @@ def _build_v12_engine_bay(bm_det, uv_det, bm_chr, uv_chr):
 # =============================================================================
 
 def _rear_grille_polygon(sx):
-    """V5 photo-calibrated swept-trapezoid contour for twin rear wire-mesh grilles (high 0.782..0.802 m Kamm lip!)."""
+    """V6 photo-calibrated swept-trapezoid contour cleanly framed inside painted bodywork on all 4 sides!"""
     pts_abs = []
-    top_xs = np.linspace(0.795, 0.405, 10)
+    top_xs = np.linspace(0.758, 0.405, 10)
     for ax in top_xs:
-        t = (ax - 0.405) / (0.795 - 0.405)
-        y = 0.750 - 0.008 * (t ** 2.2)
+        t = (ax - 0.405) / (0.758 - 0.405)
+        y = 0.740 - 0.007 * (t ** 2.2)
         pts_abs.append((ax, y))
-    for y in np.linspace(0.736, 0.668, 4):
+    for y in np.linspace(0.728, 0.664, 4):
         pts_abs.append((0.405, y))
-    bot_xs = np.linspace(0.418, 0.792, 10)
+    bot_xs = np.linspace(0.418, 0.755, 10)
     for ax in bot_xs:
-        t_drop = smoothstep(0.62, 0.798, ax)
-        y = 0.664 - 0.036 * (t_drop ** 1.35)
+        t_drop = smoothstep(0.60, 0.760, ax)
+        y = 0.660 - 0.032 * (t_drop ** 1.35)
         pts_abs.append((ax, y))
     for k in range(5):
         ang = -0.35 * math.pi + (0.85 * math.pi) * (k / 4.0)
-        ax = 0.790 + 0.014 * math.cos(ang)
-        y = 0.686 + 0.058 * math.sin(ang)
+        ax = 0.752 + 0.014 * math.cos(ang)
+        y = 0.682 + 0.052 * math.sin(ang)
         pts_abs.append((ax, y))
 
     pts = [(sx * ax, y) for (ax, y) in pts_abs]
@@ -1267,8 +1267,8 @@ def _build_kamm_tail_and_spare_bay(bm_det, uv_det, bm_chr, uv_chr, bm_rl, uv_rl,
             uv_tile=(0, 0), bevel_w=0.002,
         )
         for (x_off, y_base, z_tip) in (
-            (EXHAUST_X - 0.006, EXHAUST_Y_HIGH, -2.032),
-            (EXHAUST_X + 0.006, EXHAUST_Y_LOW,  -2.038),
+            (EXHAUST_X - 0.006, EXHAUST_Y_HIGH, -2.052),
+            (EXHAUST_X + 0.006, EXHAUST_Y_LOW,  -2.060),
         ):
             ex_x = sx * x_off
             r_out = EXHAUST_R         # 0.027m
@@ -1331,18 +1331,16 @@ def _build_kamm_tail_and_spare_bay(bm_det, uv_det, bm_chr, uv_chr, bm_rl, uv_rl,
             ],
             n_seg=32, cap_start=True, cap_end=True, smooth=True,
         )
-        # Authentic two-tone Carello Grooved Domed Lens (Ruecklichter!):
-        #   - Outer concentric grooved band -> Carello Amber Lens (3,2)
-        #   - Raised inner bullseye ruby dome -> Carello Red Lens (2,2) (matching Photo 4!)
+        # Authentic 1967 Ferrari Carello Deep Ruby-Red Grooved Domed Lens (Ruecklichter!) — matching #25 & #0854!
         _add_lathe(
             bm_rl, uv_rl, (ux, uy, uz - 0.006), (0.0, 0.0, -1.0),
             [
-                (0.000, ur * 0.89, (3, 2)),
-                (0.011, ur * 0.87, (3, 2)),
-                (0.017, ur * 0.72, (3, 2)),
-                (0.020, ur * 0.52, (3, 2)),
-                (0.021, ur * 0.49, (2, 2)),  # crisp Carello inner ruby bullseye step!
-                (0.025, ur * 0.34, (2, 2)),
+                (0.000, ur * 0.89, (2, 2)),
+                (0.011, ur * 0.87, (2, 2)),
+                (0.017, ur * 0.72, (2, 2)),
+                (0.020, ur * 0.52, (2, 2)),
+                (0.022, ur * 0.46, (3, 2)),  # subtle recessed Carello amber-ruby inner turn-indicator bullseye!
+                (0.025, ur * 0.30, (2, 2)),
                 (0.027, ur * 0.14, (2, 2)),
             ],
             n_seg=32, cap_start=True, cap_end=True, smooth=True, radial_uv=True,
@@ -1555,9 +1553,9 @@ def _build_front_nose_and_headlamps(bm_det, uv_det, bm_chr, uv_chr, bm_sw, uv_sw
             zz -= max_excess * 0.15
         return (ax, yy, zz, rr)
 
-    # Calibrated to V5 outboard slim teardrop bay (z in [1.545..1.945], |x| in [0.62..0.85]!)
-    hl_upper = _resolve_hl("headlamp_upper", 0.732, 1.655, 0.072, 0.082, -5.0, nudge_x=-0.004, nudge_y=0.014, nudge_z=0.004)
-    hl_lower = _resolve_hl("headlamp_lower", 0.695, 1.845, 0.058, 0.078, -3.5, nudge_x=-0.006, nudge_y=0.012, nudge_z=-0.008)
+    # Calibrated to V6 fuller outboard teardrop bay (z in [1.540..1.948], |x| in [0.61..0.86]!)
+    hl_upper = _resolve_hl("headlamp_upper", 0.734, 1.652, 0.078, 0.082, -5.0, nudge_x=-0.004, nudge_y=0.015, nudge_z=0.004)
+    hl_lower = _resolve_hl("headlamp_lower", 0.696, 1.842, 0.064, 0.078, -3.5, nudge_x=-0.005, nudge_y=0.013, nudge_z=-0.008)
     headlamps_cfg = [
         (hl_upper[0], hl_upper[1], hl_upper[2], hl_upper[3], -5.0),
         (hl_lower[0], hl_lower[1], hl_lower[2], hl_lower[3], -3.5),
@@ -1699,32 +1697,12 @@ def _build_greenhouse_hardware(bm_det, uv_det, bm_chr, uv_chr, bvh_ref):
     """Build V3 conforming windshield/teardrop-canopy rubber seals, low-profile pantograph
     windshield wiper hugging Verglasung, Monza flip-top fuel caps, door triggers & louver backing."""
 
-    # --- 4a. Wrap-Around Windshield Perimeter Black Rubber Gasket (synced to V4 z_cowl=0.940!) ---
-    ws_bot = [_ws_canopy_pt_and_normal(0.992, float(sa), offset=0.0032, bvh_ref=bvh_ref, snap_bvh=False)[0] for sa in np.linspace(-0.98, 0.98, 32)]
-    add_tube(
-        bm_det, uv_det, ws_bot, 0.0068, n_seg=24, cap_start=True, cap_end=True,
-        uv_fn=lambda ir, j, nr, ns: tile_uv(0, 1, j / max(1, ns), ir / max(1, nr - 1)),
-    )
-    ws_top = [_ws_canopy_pt_and_normal(0.464, float(sa), offset=0.0028, bvh_ref=bvh_ref, snap_bvh=False)[0] for sa in np.linspace(-0.365, 0.365, 20)]
-    add_tube(
-        bm_det, uv_det, ws_top, 0.0060, n_seg=24, cap_start=True, cap_end=True,
-        uv_fn=lambda ir, j, nr, ns: tile_uv(0, 1, j / max(1, ns), ir / max(1, nr - 1)),
-    )
-    for sx in (1.0, -1.0):
-        ap_pts = []
-        for sz in np.linspace(0.464, 0.855, 14):
-            t_ap = clamp((float(sz) - 0.432) / 0.410, 0.0, 1.0)
-            sa_lim = sx * (0.360 + 0.625 * t_ap)
-            ap_pts.append(_ws_canopy_pt_and_normal(float(sz), sa_lim, offset=0.0026, bvh_ref=bvh_ref, snap_bvh=False)[0])
-        add_tube(
-            bm_det, uv_det, ap_pts, 0.0052, n_seg=24, cap_start=True, cap_end=True,
-            uv_fn=lambda ir, j, nr, ns: tile_uv(0, 1, j / max(1, ns), ir / max(1, nr - 1)),
-        )
+    # --- 4a. Windshield & A-pillar rubber gaskets are owned cleanly by body.py (Body_Liners) — ZERO stale V4 tubes! ---
 
     # --- 4b. Rear Teardrop Plexiglas Seal is owned exclusively by body.py (Body_Liners) to match the oval cutout cleanly. ---
 
-    # --- 4c. Low-Profile Conforming V3 Pantograph Windshield Wiper (snapped to bvh_ref + 6mm!) ---
-    p_piv, n_piv = _ws_canopy_pt_and_normal(0.978, -0.055, offset=0.002, bvh_ref=bvh_ref, snap_bvh=True)
+    # --- 4c. Low-Profile Conforming V6 Pantograph Windshield Wiper parked low along cowl (clear VR sightline!) ---
+    p_piv, n_piv = _ws_canopy_pt_and_normal(0.982, -0.065, offset=0.002, bvh_ref=bvh_ref, snap_bvh=True)
     _add_lathe(
         bm_chr, uv_chr,
         (p_piv[0] - n_piv[0] * 0.008, p_piv[1] - n_piv[1] * 0.008, p_piv[2] - n_piv[2] * 0.008),
@@ -1740,24 +1718,24 @@ def _build_greenhouse_hardware(bm_det, uv_det, bm_chr, uv_chr, bvh_ref):
     main_arm_pts = []
     tie_arm_pts = []
     for t in np.linspace(0.0, 1.0, 14):
-        sz_m = 0.978 - 0.145 * t
-        sa_m = -0.055 + 0.490 * t
-        main_arm_pts.append(_ws_canopy_pt_and_normal(sz_m, sa_m, offset=0.0080 - 0.0014 * t, bvh_ref=bvh_ref, snap_bvh=True)[0])
-        sz_t = min(0.990, sz_m + 0.015)
-        sa_t = sa_m + 0.014 * (1.0 - t)
-        tie_arm_pts.append(_ws_canopy_pt_and_normal(sz_t, sa_t, offset=0.0068 - 0.0012 * t, bvh_ref=bvh_ref, snap_bvh=True)[0])
+        sz_m = 0.982 - 0.078 * t
+        sa_m = -0.065 + 0.455 * t
+        main_arm_pts.append(_ws_canopy_pt_and_normal(sz_m, sa_m, offset=0.0075 - 0.0012 * t, bvh_ref=bvh_ref, snap_bvh=True)[0])
+        sz_t = min(0.992, sz_m + 0.012)
+        sa_t = sa_m + 0.012 * (1.0 - t)
+        tie_arm_pts.append(_ws_canopy_pt_and_normal(sz_t, sa_t, offset=0.0064 - 0.0010 * t, bvh_ref=bvh_ref, snap_bvh=True)[0])
     add_tube(
-        bm_det, uv_det, main_arm_pts, 0.0034, n_seg=24, cap_start=True, cap_end=True,
+        bm_det, uv_det, main_arm_pts, 0.0032, n_seg=24, cap_start=True, cap_end=True,
         uv_fn=lambda ir, j, nr, ns: tile_uv(0, 1, j / max(1, ns), ir / max(1, nr - 1)),
     )
     add_tube(
-        bm_chr, uv_chr, tie_arm_pts, 0.0022, n_seg=24, cap_start=True, cap_end=True,
+        bm_chr, uv_chr, tie_arm_pts, 0.0020, n_seg=24, cap_start=True, cap_end=True,
         uv_fn=lambda ir, j, nr, ns: tile_uv(0, 0, j / max(1, ns), ir / max(1, nr - 1)),
     )
     bridge_pts, blade_pts = [], []
     for t in np.linspace(0.0, 1.0, 12):
-        sz_b = 0.914 - 0.125 * t
-        sa_b = 0.160 + 0.415 * t
+        sz_b = 0.952 - 0.068 * t
+        sa_b = 0.145 + 0.395 * t
         bridge_pts.append(_ws_canopy_pt_and_normal(sz_b, sa_b, offset=0.0068, bvh_ref=bvh_ref, snap_bvh=True)[0])
         blade_pts.append(_ws_canopy_pt_and_normal(sz_b, sa_b, offset=0.0030, bvh_ref=bvh_ref, snap_bvh=True)[0])
     add_tube(

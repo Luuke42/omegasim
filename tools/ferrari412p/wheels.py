@@ -262,15 +262,11 @@ def _paint_wheel_atlas(variant):
     gfx = Image.new("RGBA", (Q, Q), (0, 0, 0, 0))
     gdr = ImageDraw.Draw(gfx)
 
-    # Electric/sky-blue sidewall pinstripe ring on weissblau (#25) & rotblau (#26) — subtler vintage realism!
-    if variant in ("wheel_weissblau", "wheel_rotblau"):
+    # Authentic vintage sky-blue sidewall pinstripe ONLY on weissblau (#25); #26 & Rosso Corsa use pure 1967 Le Mans black sidewall!
+    if variant == "wheel_weissblau":
         r_stripe_px = 0.438 * inner_span
-        if variant == "wheel_weissblau":
-            stripe_col = (72, 158, 212, 220)     # Authentic satin vintage NART sky-blue pinstripe
-            stripe_w = 8
-        else:
-            stripe_col = (44, 152, 218, 218)     # Authentic vintage electric sky-blue pinstripe
-            stripe_w = 8
+        stripe_col = (72, 158, 212, 215)     # Authentic satin vintage NART sky-blue pinstripe
+        stripe_w = 7
         # Subtle dark molded groove framing the inlaid blue rubber stripe
         for off_r in (-stripe_w * 0.65, stripe_w * 0.65):
             rr_g = r_stripe_px + off_r
@@ -713,8 +709,8 @@ def _build_tire_mesh(cx, cy, cz, sx_out, rad, wid):
         (-hw * 0.968, RIM_R + h_sw * 0.30),           # 3
         (-hw * 0.995, RIM_R + h_sw * 0.52),           # 4: max inboard bulge
         (-hw * 0.975, RIM_R + h_sw * 0.76),           # 5
-        (-hw * 0.915, rad * 0.954),                   # 6: vintage rounded shoulder
-        (-hw * 0.820, rad * 0.985),                   # 7: tread inner edge (u_tread = 0.0)
+        (-hw * 0.905, rad * 0.946),                   # 6: fuller 1967 vintage rounded bias-ply shoulder
+        (-hw * 0.795, rad * 0.982),                   # 7: tread inner edge (u_tread = 0.0)
         # Vintage gently-crowned tread (j = 8..17)
         (-hw * 0.690, rad * 0.9940),                  # 8
         (-hw * 0.520, rad * 0.9978),                  # 9
@@ -725,9 +721,9 @@ def _build_tire_mesh(cx, cy, cz, sx_out, rad, wid):
         ( hw * 0.340, rad * 0.9994),                  # 14
         ( hw * 0.520, rad * 0.9978),                  # 15
         ( hw * 0.690, rad * 0.9940),                  # 16
-        ( hw * 0.820, rad * 0.985),                   # 17: tread outer edge (u_tread = 1.0)
+        ( hw * 0.795, rad * 0.982),                   # 17: tread outer edge (u_tread = 1.0)
         # Outboard sidewall (j = 18..24) — mapped radially to Quadrant (0,0) outer ring!
-        ( hw * 0.915, rad * 0.954),                   # 18: outer rounded shoulder
+        ( hw * 0.905, rad * 0.946),                   # 18: fuller 1967 vintage outer rounded shoulder
         ( hw * 0.975, RIM_R + h_sw * 0.76),           # 19
         ( hw * 0.995, RIM_R + h_sw * 0.52),           # 20: max outboard sidewall bulge
         ( hw * 0.968, RIM_R + h_sw * 0.30),           # 21

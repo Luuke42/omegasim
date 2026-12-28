@@ -357,7 +357,7 @@ def generate_cockpit_atlases(out_dir):
     streak = rng.normal(0.0, 1.0, (S, 1)).astype(np.float32)
     streak_2d = np.repeat(streak, S, axis=1) * 0.50 + spec.fbm_2d(S, S, freqs=(6, 18, 48), seed=4123) * 0.85
     mottle = spec.fbm_2d(S, S, freqs=(4, 10), seed=4124)
-    val_a = np.clip(148.0 + streak_2d * 10.5 + (mottle - 0.5) * 14.0, 114.0, 184.0)
+    val_a = np.clip(122.0 + streak_2d * 10.5 + (mottle - 0.5) * 14.0, 92.0, 156.0)
     rgb_al = np.stack([val_a - 3.0, val_a + 1.0, val_a + 6.0], axis=-1)
     h_al = np.clip(0.50 + streak_2d * 0.08, 0.0, 1.0)
     # Subtle riveted lap-seam line near upper/lower borders
@@ -1270,8 +1270,8 @@ def _build_monocoque_and_canopy(pb_alu, pb_trim, pb_ctrl):
         pb_alu.add_rivet_row((sg * 0.517, 0.432 + dy, 0.494 + dz), (sg * 0.517, 0.564 + dy, 0.494 + dz), 6,
                              radius=0.0034, normal_dir=(-sg, 0.0, 0.0))
 
-        # Forward footwell aluminum wheel-arch kick box sealing front corners
-        pb_alu.add_box((sg * 0.508, yf + 0.24, 0.70), (0.15, 0.46, 0.26), T_ALU_BRUSH, bevel=0.010, segs=1)
+        # Forward footwell aluminum wheel-arch kick box tucked strictly UNDER the crinkle-black dash (top y=0.47 < dash 0.58!)
+        pb_alu.add_box((sg * 0.508, yf + 0.16, 0.70), (0.14, 0.30, 0.24), T_ALU_BRUSH, bevel=0.010, segs=1)
 
     # 3. Center transmission tunnel wrapped in stitched black leather (Photos 1, 2, 3!)
     # Lofted multi-station rounded leather tunnel spine
@@ -1357,8 +1357,8 @@ def _build_monocoque_and_canopy(pb_alu, pb_trim, pb_ctrl):
             sa_c = 0.268 + 0.705 * float(tt)
             row_o, row_i = [], []
             for wt in w_ts:
-                sz_p = spec.clamp(sz_c + 0.023 * float(wt), 0.0, 1.0)
-                sa_p = spec.clamp(sa_c - 0.016 * float(wt), 0.0, 1.0)
+                sz_p = spec.clamp(sz_c + 0.029 * float(wt), 0.0, 1.0)
+                sa_p = spec.clamp(sa_c - 0.020 * float(wt), 0.0, 1.0)
                 row_o.append(fbody.canopy_pt(sz_p, sg * sa_p, offset=-0.010))
                 row_i.append(fbody.canopy_pt(sz_p, sg * sa_p, offset=-0.023))
             g_ao.append(row_o)

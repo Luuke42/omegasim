@@ -180,20 +180,20 @@ def hermite(pts, z):
 #   Narrow semicircular aircraft-canopy bubble roof (|x_roof| ~ 0.38 m at window top, dome apex 1.018 m),
 #   crisp concave B-pillar drop at z = -0.86 m into wide trapezoidal Plexiglas V12 engine bay!
 
-# 1. Plan-view outer body half-width |x|(z) — sleek stretched front nose (Z_NOSE=+2.165) + muscular rear haunches!
+# 1. Plan-view outer body half-width |x|(z) — V12 authentic fuller muscular Pininfarina waist (ZERO skinny wasp-waist!)
 HALF_W_PTS = [
     (-2.052, 0.896),  # Broad Kamm tail rear fascia width (spoiler lip flares cleanly out to 0.936 m!)
     (-1.920, 0.932),
     (-1.640, 0.946),  # Fullest broad rear haunch behind axle
-    (-1.204, 0.934),  # Muscular wide rear axle haunch
-    (-0.780, 0.898),
-    (-0.360, 0.858),  # Smooth inward Coke-bottle sweep behind door
-    ( 0.050, 0.834),  # Exact Coke-bottle hourglass waist at door center
-    ( 0.480, 0.860),
-    ( 0.860, 0.904),
-    ( 1.220, 0.922),  # Broad voluptuous front pontoon fender peak
-    ( 1.560, 0.908),  # Full broad front fenders matching top_down planform
-    ( 1.840, 0.875),  # Broad muscular nose shoulders cradling teardrop headlamps
+    (-1.204, 0.938),  # Muscular wide rear axle haunch
+    (-0.780, 0.916),
+    (-0.360, 0.896),  # Gentle sensuous Pininfarina waist sweep behind door
+    ( 0.050, 0.890),  # Authentic fuller waist at door center (5.6 cm gentle pinch, NOT over-narrowed!)
+    ( 0.480, 0.898),
+    ( 0.860, 0.914),
+    ( 1.220, 0.924),  # Broad voluptuous front pontoon fender peak
+    ( 1.560, 0.910),  # Full broad front fenders matching top_down planform
+    ( 1.840, 0.876),  # Broad muscular nose shoulders cradling wide ovoid headlamps
     ( 1.980, 0.822),
     ( 2.085, 0.720),
     ( 2.140, 0.580),
@@ -213,69 +213,70 @@ Y_BOT_PTS = [
     ( 2.165, 0.172),  # Sleek razor-low nose leading edge chin!
 ]
 
-# 3. Centerline deck height y_center(z) (x = 0: SLEEK LOW Pininfarina nose valley sweeping cleanly to low blade!)
+# 3. Centerline deck height y_center(z) (x = 0: SHORT 15.5 cm cowl-to-extractor gap + sleek low nose!)
 Y_CENTER_NOSE_PTS = [
-    ( 0.895, 0.635),  # Semicircular wrap-around windshield cowl base in center valley
-    ( 1.180, 0.596),  # Rear lip of center radiator extractor slot
-    ( 1.460, 0.542),  # Front of radiator extractor slot
-    ( 1.740, 0.458),  # Sleek low hood valley ('24'/'22'/'25' sits cleanly low & flat!)
-    ( 1.960, 0.376),
-    ( 2.085, 0.320),  # Razor-sleek unbroken nose brow directly above wide low horizontal grille!
-    ( 2.140, 0.292),
+    ( 0.920, 0.652),  # Semicircular wrap-around windshield cowl base in center valley
+    ( 1.075, 0.618),  # Rear lip of center radiator extractor slot (ONLY 15.5 cm ahead of windshield!)
+    ( 1.240, 0.580),  # Front of radiator extractor slot
+    ( 1.560, 0.498),  # Long clean flat front hood nose ahead of extractor (#21/#22/#24/#25 roundel!)
+    ( 1.820, 0.415),
+    ( 2.000, 0.352),
+    ( 2.095, 0.312),  # Razor-sleek unbroken nose brow directly above wide continuous grille band!
+    ( 2.140, 0.290),
     ( 2.165, 0.262),  # Low sculpted nose blade tip
 ]
 
 Y_ROOF_SPINE_PTS = [
-    (-2.052, 0.778),  # Crisp upturned Kamm spoiler center lip
-    (-1.900, 0.760),  # Smooth transition ahead of ducktail upturn
-    (-1.780, 0.776),  # Rear edge of convex V12 Plexiglas rear window
-    (-1.500, 0.822),  # Smoothly domed CONVEX rear glass arch (ZERO depressed cavity!)
-    (-1.220, 0.868),  # Convex rising fastback glass crest
-    (-0.960, 0.914),  # Seamless convex transition from roof/B-pillar into rear Plexiglas
-    (-0.780, 0.956),  # Rounded B-pillar rear roof shoulder
-    (-0.560, 0.984),  # High full roof behind side window
-    (-0.340, 0.990),  # Rear roof crown
-    (-0.150, 0.992),  # Exact studio side-profile roof apex = 0.992 m!
-    ( 0.160, 0.966),  # Windshield top header
-    ( 0.440, 0.854),  # Sleek LOW-raked sweeping windshield
-    ( 0.700, 0.734),
-    ( 0.895, 0.635),  # Semicircular forward cowl base
+    (-2.052, 0.785),  # Crisp upturned Kamm spoiler center lip
+    (-1.920, 0.788),  # Smooth seamless entry from fastback rear glass into ducktail
+    (-1.780, 0.822),  # Rear edge of convex V12 Plexiglas continuing the roof arch naturally!
+    (-1.460, 0.892),  # Smooth continuous convex fastback arch (photo.jpg Dachwoelbung!)
+    (-1.120, 0.946),  # Proud convex Plexiglas dome arching cleanly above rear fender crest!
+    (-0.825, 0.978),  # Front edge of rear Plexiglas seamlessly continuing B-pillar crown!
+    (-0.660, 0.990),  # Smooth B-pillar crown right above yellow stallion shield
+    (-0.485, 0.996),  # Seamless B-pillar front edge 11 cm further BACK (exact #7 side window proportion!)
+    (-0.200, 0.992),  # Exact studio side-profile roof apex = 0.992 m!
+    ( 0.170, 0.968),  # Windshield top header
+    ( 0.460, 0.858),  # Sleek LOW-raked sweeping windshield
+    ( 0.720, 0.742),
+    ( 0.920, 0.652),  # Semicircular forward cowl base
 ]
 
-# 4. Outer fender / shoulder crest height y_fender(z) — V10 STUDIO-LOCKED LOW FORWARD WEDGE (#24/#21 side!)
-#    Front fender crest (0.776 m) sits LOWER than rear haunch (0.806 m) for authentic predatory Pininfarina stance!
+# 4. Outer fender / shoulder crest height y_fender(z) — V11 STUDIO-LOCKED (#7 & #24 side profile!)
+#    Full proud door panel below sleeker low side window + full fender roof above 100% circular front wheel arch!
 Y_FENDER_CREST_PTS = [
     (-2.052, 0.782),  # Upturned Kamm ducktail outer lip
     (-1.920, 0.760),
     (-1.720, 0.746),  # Graceful valley before ducktail kick
-    (-1.460, 0.784),
-    (-1.204, 0.806),  # Muscular full rear haunch peak cleanly enclosing top of rear wheel!
-    (-0.840, 0.735),
-    (-0.480, 0.654),  # Rear door shoulder
-    ( 0.020, 0.638),  # Low taut sleek door beltline
-    ( 0.500, 0.628),  # Deepest door trough right behind front fender drop!
-    ( 0.760, 0.668),  # Rising cleanly into sleek front fender trailing slope (under low mirror)
-    ( 0.960, 0.736),
-    ( 1.196, 0.776),  # SLEEK LOW rounded front pontoon dome (~12 cm over tire, lower than rear haunch!)
-    ( 1.440, 0.746),  # Sweeping low descent along nose
-    ( 1.680, 0.654),  # Graceful elongated sweep over reclined dark-bucket teardrop headlamp
-    ( 1.900, 0.492),
-    ( 2.045, 0.362),
-    ( 2.125, 0.288),
-    ( 2.165, 0.246),  # Razor-low Pininfarina nose corner tip!
+    (-1.460, 0.788),
+    (-1.204, 0.812),  # Muscular full rear haunch peak cleanly enclosing 100% circular rear arch!
+    (-0.840, 0.752),
+    (-0.480, 0.692),  # Fuller muscular rear door shoulder matching #7!
+    ( 0.020, 0.678),  # Proud taut door beltline (higher fuller door panel below sleeker side window!)
+    ( 0.500, 0.665),  # Sleek door trough behind front fender drop
+    ( 0.760, 0.696),  # Rising cleanly into sleek front fender trailing slope
+    ( 0.960, 0.752),
+    ( 1.196, 0.788),  # SLEEK rounded front pontoon dome enclosing 100% circular front wheel arch (lower than rear 0.812!)
+    ( 1.440, 0.756),  # Sweeping low descent along nose
+    ( 1.680, 0.662),  # Graceful elongated sweep over broad-bottomed dark-bucket headlamp
+    ( 1.900, 0.498),
+    ( 2.045, 0.366),
+    ( 2.125, 0.290),
+    ( 2.165, 0.248),  # Razor-low Pininfarina nose corner tip!
 ]
 
-# 5. Cabin roof/greenhouse half-width at BELTLINE base |x_cabin|(z) — SLEEK NARROW semicircular aircraft dome!
+# 5. Cabin roof/greenhouse half-width at BELTLINE base |x_cabin|(z) — V12 B-pillar + continuous fastback glass dome!
 CABIN_HALF_W_PTS = [
-    (-1.820, 0.290),  # Rear of trapezoidal V12 Plexiglas canopy
-    (-1.380, 0.380),
-    (-0.920, 0.455),  # B-pillar rear base
-    (-0.560, 0.515),  # Sleek narrow painted B-pillar
-    (-0.180, 0.548),  # Mid-door beltline width (tumbles strongly inward to narrow round roof!)
-    ( 0.180, 0.548),  # A-pillar beltline base
-    ( 0.540, 0.520),  # Curved horseshoe wrap-around windshield base
-    ( 0.760, 0.415),
-    ( 0.895, 0.150),  # Tight semicircular forward windshield apex
+    (-1.820, 0.310),  # Rear of trapezoidal V12 Plexiglas canopy continuing full roof arch
+    (-1.380, 0.392),
+    (-0.980, 0.452),  # Full convex fastback Plexiglas width matching photo.jpg Dachwoelbung!
+    (-0.740, 0.494),  # Sleek B-pillar sail panel behind yellow shield
+    (-0.485, 0.542),  # Matches cw_side at B-pillar front edge to 0.0 mm!
+    (-0.180, 0.562),  # Mid-door beltline width (exact #21 wide fighter-jet bubble!)
+    ( 0.180, 0.562),  # A-pillar beltline base
+    ( 0.560, 0.530),  # Curved horseshoe wrap-around windshield base
+    ( 0.780, 0.422),
+    ( 0.920, 0.155),  # Tight semicircular forward windshield apex
 ]
 
 
@@ -292,7 +293,7 @@ def y_fender_crest(z):
 
 
 def y_center_deck(z):
-    if z >= 0.895:
+    if z >= 0.920:
         return hermite(Y_CENTER_NOSE_PTS, z)
     return hermite(Y_ROOF_SPINE_PTS, z)
 
@@ -302,67 +303,68 @@ def cabin_half_w(z):
 
 
 def eval_body_deck_y(ax, z):
-    """Evaluate exact outer upper body surface height y(abs_x, z) for the sculpted V8 412P shell.
+    """Evaluate exact outer upper body surface height y(abs_x, z) for the sculpted V12 412P shell.
     Keeps full rounded fender roofs cleanly enclosing top of front & rear wheels (ZERO top arch notch!)
     and smooth convex rear deck under the domed V12 rear glass!"""
     hw = max(0.08, half_width(z))
     u = clamp(ax / hw, 0.0, 1.0)
     yf = y_fender_crest(z)
 
-    if z >= 0.895:
+    if z >= 0.920:
         yc = hermite(Y_CENTER_NOSE_PTS, z)
-        nose_fade = 1.0 - smoothstep(2.03, Z_NOSE, z)
-        # Wide deep center valley (u < 0.40), then plump organic broad round pontoon dome peaking at u = 0.73!
-        pontoon = math.exp(-((u - 0.73) / 0.28) ** 2)
-        valley = smoothstep(0.32, 0.70, u)
-        outer_roll = smoothstep(0.76, 1.00, u)
-        # Reduce outer shoulder drop slightly right over front wheel arch so top arch stays 100% enclosed in paint!
-        f_arch_guard = math.exp(-((z - Z_FRONT_AXLE) / 0.36) ** 2)
-        roll_amp = 0.175 - 0.055 * f_arch_guard
-        y_top = yc + (yf - yc) * clamp(0.28 * valley + 0.78 * pontoon, 0.0, 1.0) * nose_fade
-        y_top -= roll_amp * (outer_roll ** 1.80) * nose_fade
+        nose_fade = 1.0 - smoothstep(2.04, Z_NOSE, z)
+        # Broad voluptuous Pininfarina front pontoon domes (#21 studio front: wide round shoulders, gentle valley!)
+        pontoon = math.exp(-((u - 0.74) / 0.34) ** 2)
+        valley = smoothstep(0.30, 0.68, u)
+        outer_roll = smoothstep(0.78, 1.00, u)
+        # Keep outer shoulder plush & full over front wheel arch AND headlamp bays (ZERO pinched ridge, ZERO arch flat!)
+        f_arch_guard = math.exp(-((z - Z_FRONT_AXLE) / 0.42) ** 2)
+        hl_guard = math.exp(-((z - 1.84) / 0.28) ** 2)
+        roll_amp = 0.140 - 0.082 * f_arch_guard - 0.036 * hl_guard
+        y_top = yc + (yf - yc) * clamp(0.24 * valley + 0.80 * pontoon, 0.0, 1.0) * nose_fade
+        y_top -= max(0.025, roll_amp) * (outer_roll ** 1.82) * nose_fade
         return y_top
 
-    # Mid & Rear deck (deep door beltline -> full rounded rear haunches -> smooth convex deck -> upturned Kamm ducktail!)
+    # Mid & Rear deck (full muscular door beltline -> rear haunches -> smooth continuous fastback deck -> Kamm ducktail!)
     yc_deck = hermite([
-        (-2.052, 0.778),
-        (-1.900, 0.760),
-        (-1.780, 0.776),
-        (-1.500, 0.808),
-        (-1.180, 0.834),
-        (-0.880, 0.836),
-        (-0.550, 0.682),
-        ( 0.050, 0.635),
-        ( 0.500, 0.626),
-        ( 0.895, 0.635),
+        (-2.052, 0.785),
+        (-1.920, 0.782),
+        (-1.780, 0.816),
+        (-1.460, 0.875),
+        (-1.120, 0.915),
+        (-0.840, 0.885),
+        (-0.550, 0.708),
+        ( 0.050, 0.674),
+        ( 0.500, 0.662),
+        ( 0.920, 0.652),
     ], z)
     haunch_u = smoothstep(0.42, 0.76, u)
     outer_roll = smoothstep(0.78, 1.00, u)
     duck_blend = smoothstep(-1.88, -2.052, z)
-    # Keep rear haunch full over top of rear wheel arch so ZERO cutout notch appears above rear tire!
+    # Keep rear haunch full over top of 100% circular rear wheel arch so ZERO cutout notch or flattening occurs!
     r_arch_guard = math.exp(-((z - Z_REAR_AXLE) / 0.40) ** 2)
-    roll_amp = (0.165 - 0.058 * r_arch_guard) * (1.0 - 0.90 * duck_blend)
+    roll_amp = (0.165 - 0.098 * r_arch_guard) * (1.0 - 0.90 * duck_blend)
     y_top = yc_deck + (yf - yc_deck) * haunch_u
     y_top -= roll_amp * (outer_roll ** 1.78)
     return y_top
 
 
 def teardrop_headlight_center(sx, z):
-    """Exact V10 sleek reclined teardrop headlamp centerline cradled inside sleek low front fenders!"""
-    t_fwd = clamp((z - 1.665) / 0.375, 0.0, 1.0)
-    cx_abs = 0.728 - 0.054 * (t_fwd ** 1.15)
-    return (sx * cx_abs, 1.852, t_fwd)
+    """Exact V11b #21-locked wide ovoid headlamp centerline cradling 164mm + 124mm Carello lamps!"""
+    t_fwd = clamp((z - 1.675) / 0.370, 0.0, 1.0)
+    cx_abs = 0.730 - 0.052 * (t_fwd ** 1.12)
+    return (sx * cx_abs, 1.860, t_fwd)
 
 
 def teardrop_headlight_contour(sx, theta):
-    """Exact 3D-projected (x, z) sleek reclined teardrop headlamp perimeter — fully framed in painted fender!"""
-    ct = math.cos(theta)  # +1 = front, -1 = rear
+    """Exact 3D-projected (x, z) wide plush ovoid Ferrari 330 P4 / 412P headlamp perimeter (#21 dead-on front!)."""
+    ct = math.cos(theta)  # +1 = front/bottom (z=2.045), -1 = rear/top (z=1.675)
     st = math.sin(theta)  # +1 = outer, -1 = inner
-    # z in [1.665 .. 2.040] cleanly inside broad sleek V10 nose shoulders (ZERO lower corner breakout!)
-    z = 1.852 + 0.187 * ct
+    # Broad plush U-bottomed ovoid (NO bottom pinch/point: superellipse p=0.74 longitudinally, full 22 cm width!)
+    z = 1.860 + 0.185 * math.copysign(abs(ct) ** 0.74, ct)
     cx, _cz, t_fwd = teardrop_headlight_center(sx, z)
-    hw_td = 0.077 * (0.76 + 0.26 * math.sin(math.pi * (0.14 + 0.78 * t_fwd)))
-    x_abs = abs(cx) + hw_td * st
+    hw_td = 0.112 - 0.005 * (t_fwd ** 1.2)
+    x_abs = abs(cx) + hw_td * math.copysign(abs(st) ** 0.84, st)
     return (sx * x_abs, z)
 
 

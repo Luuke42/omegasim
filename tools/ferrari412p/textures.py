@@ -843,17 +843,17 @@ def _paint_body_panel_details(img, dr, seam_col, recess_col, rivet_hi, rivet_sh,
     w_seam = 4  # 2 px after 2x LANCZOS downsample -> razor crisp!
 
     # ---- 1. TOP Island Clamshell Shutlines & Fasteners (V3 Photo-Calibrated!) ----
-    # Front clamshell shutline across cowl ahead of windshield (z = +0.92 / +0.76 fender sweep)
-    dr.line([_top(-0.86, 0.76), _top(-0.56, 0.92), _top(0.56, 0.92), _top(0.86, 0.76)], fill=seam_col, width=w_seam)
-    # Rear clamshell shutline behind B-pillar sail panel (aligned cleanly with side seam z = -0.36 / -0.74!)
+    # Front clamshell shutline across cowl ahead of windshield (z = +0.96 / +0.78 fender sweep)
+    dr.line([_top(-0.88, 0.78), _top(-0.56, 0.96), _top(0.56, 0.96), _top(0.88, 0.78)], fill=seam_col, width=w_seam)
+    # Rear clamshell shutline behind B-pillar sail panel (aligned cleanly with V12 B-pillar z = -0.48 / -0.82!)
     for sx in (1.0, -1.0):
-        dr.line([_top(sx * 0.40, -0.72), _top(sx * 0.87, -0.78)], fill=seam_col, width=w_seam)
-        # Subtle roof door header split line (extended forward to match V3 A-pillar z=+0.30)
-        dr.line([_top(sx * 0.58, 0.30), _top(sx * 0.58, -0.42)], fill=seam_col, width=3)
-        # Subtle front hood radiator-scoop recess border (z = +1.12..+1.48)
-        dr.line([_top(sx * 0.28, 1.12), _top(sx * 0.28, 1.48)], fill=seam_col, width=3)
+        dr.line([_top(sx * 0.42, -0.78), _top(sx * 0.89, -0.84)], fill=seam_col, width=w_seam)
+        # Subtle roof door header split line (extended cleanly back to V12 B-pillar z=-0.49!)
+        dr.line([_top(sx * 0.58, 0.30), _top(sx * 0.58, -0.49)], fill=seam_col, width=3)
+        # Subtle front hood radiator-scoop recess border (z = +1.05..+1.26 — right ahead of windshield!)
+        dr.line([_top(sx * 0.34, 1.05), _top(sx * 0.34, 1.26)], fill=seam_col, width=3)
         # Tiny Monza/Dzus fasteners on front cowl & rear deck
-        for fx, fz in ((0.66, 0.82), (0.40, 0.90), (0.68, -0.82), (0.36, -1.94)):
+        for fx, fz in ((0.66, 0.84), (0.40, 0.95), (0.68, -0.86), (0.36, -1.94)):
             px, py = _top(sx * fx, fz)
             dr.ellipse([px - 7, py - 7, px + 7, py + 7], fill=(196, 200, 206), outline=seam_col, width=2)
             dr.line([(px - 4, py), (px + 4, py)], fill=(60, 64, 70), width=2)
@@ -881,19 +881,19 @@ def _paint_body_panel_details(img, dr, seam_col, recess_col, rivet_hi, rivet_sh,
         dr.line(door_rear, fill=seam_col, width=w_seam)
         dr.line([side_fn(0.56, 0.655), side_fn(-0.26, 0.655)], fill=seam_col, width=3)
 
-        # Rear clamshell vertical seam right behind door/B-pillar front edge (z = -0.36 m)
-        dr.line([side_fn(-0.36, 0.94), side_fn(-0.36, 0.158)], fill=seam_col, width=w_seam)
+        # Rear clamshell vertical seam right behind door/V12 B-pillar front edge (z = -0.47 m)
+        dr.line([side_fn(-0.47, 0.94), side_fn(-0.47, 0.158)], fill=seam_col, width=w_seam)
 
         # Flush aluminum door latch release button
-        lx, ly = side_fn(-0.28, 0.635)
+        lx, ly = side_fn(-0.34, 0.655)
         dr.rounded_rectangle([lx - 14, ly - 8, lx + 14, ly + 8], radius=4, fill=(186, 190, 196), outline=seam_col, width=2)
         dr.ellipse([lx - 5, ly - 5, lx + 5, ly + 5], fill=(56, 60, 66))
 
-        # --- Delicate Embossed Micro-Rivet Rows (V5 real-car heights!) ---
+        # --- Delicate Embossed Micro-Rivet Rows (V12 real-car heights!) ---
         r_rad = 3.2 if draw_strong_rivets else 2.5
         _draw_rivet_line(dr, side_fn(0.72, 0.168), side_fn(-0.78, 0.168), 34, r_rad, rivet_hi, rivet_sh, rivet_mid)
-        _draw_rivet_line(dr, side_fn(-0.28, 0.355), side_fn(-0.78, 0.355), 14, r_rad, rivet_hi, rivet_sh, rivet_mid)
-        _draw_rivet_line(dr, side_fn(-0.385, 0.172), side_fn(-0.385, 0.92), 22, r_rad, rivet_hi, rivet_sh, rivet_mid)
+        _draw_rivet_line(dr, side_fn(-0.36, 0.355), side_fn(-0.78, 0.355), 14, r_rad, rivet_hi, rivet_sh, rivet_mid)
+        _draw_rivet_line(dr, side_fn(-0.495, 0.172), side_fn(-0.495, 0.92), 22, r_rad, rivet_hi, rivet_sh, rivet_mid)
         _draw_rivet_line(dr, side_fn(-0.76, 0.35), side_fn(-0.76, 0.74), 11, r_rad, rivet_hi, rivet_sh, rivet_mid)
         for k in range(12):
             t = k / 11.0
@@ -956,11 +956,11 @@ def _paint_body_weissblau():
     rivet_mid = (218, 216, 210)
 
     # 1. Iconic Royal Racing Blue center stripe (|x| <= 0.106 m!) on TOP ONLY:
-    #    Runs cleanly from rear edge of hood radiator slot (z = +1.28) across roof & rear deck to Kamm tail (z = -2.06);
+    #    Runs cleanly from rear edge of hood radiator slot (z = +1.08) across roof & rear deck to Kamm tail (z = -2.06);
     #    rear vertical fascia stays pure racing white (exact rear_deadon.png!)
     w_half = 0.106
     t0 = _top(w_half, -2.14)
-    t1 = _top(-w_half, 1.28)
+    t1 = _top(-w_half, 1.08)
     dr.rectangle([min(t0[0], t1[0]), min(t0[1], t1[1]), max(t0[0], t1[0]), max(t0[1], t1[1])], fill=royal_blue)
 
     # 2. Panel shutlines & embossed micro-rivet rows
@@ -974,34 +974,34 @@ def _paint_body_weissblau():
     cat_left = _render_cat_flag_badge(facing_left=True)
     cat_right = _render_cat_flag_badge(facing_left=False)
 
-    # Center front hood '25' on pure white stretched nose valley (TOP, x=0, z=+1.78, upright from FRONT -> rot=+90)
-    hx, hy = _top(0.0, 1.78)
+    # Center front hood '25' centered cleanly between extractor (1.24) and nose tip (2.165)
+    hx, hy = _top(0.0, 1.68)
     _paste_metric(img, num25_plain, hx, hy, 0.50, 0.39, PPM_TOP_Z, PPM_TOP_X, rot_deg=90.0)
 
-    # Tiny yellow stallion nose crest centered between '2' and '5' on front hood (TOP, x=0, z=+1.80)
-    nx, ny = _top(0.0, 1.80)
+    # Tiny yellow stallion nose crest centered between '2' and '5' on front hood (TOP, x=0, z=+1.70)
+    nx, ny = _top(0.0, 1.70)
     _paste_metric(img, narc_shield, nx, ny, 0.044, 0.056, PPM_TOP_Z, PPM_TOP_X, rot_deg=90.0)
 
-    # Twin bold black lengthwise 'N.A.R.C.' graphics flanking the royal-blue roof stripe (exact top_down.png!)
+    # Twin bold black lengthwise 'N.A.R.C.' graphics flanking the royal-blue roof stripe (exact photo.jpg!)
     for sx, rot_r in ((1.0, 180.0), (-1.0, 0.0)):
-        rx, ry = _top(sx * 0.235, -0.10)
-        _paste_metric(img, roof_narc, rx, ry, 0.56, 0.145, PPM_TOP_Z, PPM_TOP_X, rot_deg=rot_r)
-        # Yellow stallion shield cleanly on B-pillar shoulder top
-        shx, shy = _top(sx * 0.43, -0.64)
-        _paste_metric(img, narc_shield, shx, shy, 0.092, 0.108, PPM_TOP_Z, PPM_TOP_X, rot_deg=rot_r)
+        rx, ry = _top(sx * 0.212, -0.15)
+        _paste_metric(img, roof_narc, rx, ry, 0.58, 0.160, PPM_TOP_Z, PPM_TOP_X, rot_deg=rot_r)
+        # Yellow stallion shield dead-center on V12 B-pillar between side window (-0.485) & rear glass (-0.825)!
+        shx, shy = _top(sx * 0.44, -0.655)
+        _paste_metric(img, narc_shield, shx, shy, 0.088, 0.104, PPM_TOP_Z, PPM_TOP_X, rot_deg=rot_r)
 
     # Asymmetric tilted rear fender deck '25' on left-rear haunch (TOP, x=+0.58, z=-1.68, matching top_down.png!)
     dx, dy = _top(0.58, -1.68)
     _paste_metric(img, num25_plain, dx, dy, 0.42, 0.32, PPM_TOP_Z, PPM_TOP_X, rot_deg=-58.0)
 
-    # Both doors & flanks: locked 1:1 to V10 sleek beltline (ZERO UV cut on curved upper door shoulder!)
+    # Both doors & flanks: locked 1:1 to V11 fuller door beltline (0.676 m)!
     for side_fn, cat_stamp in ((_left, cat_left), (_right, cat_right)):
-        # Large bold door '25' centered cleanly below rounded door shoulder (z=+0.02, y=0.382 m)
-        px, py = side_fn(0.02, 0.382)
-        _paste_metric(img, num25_plain, px, py, 0.45, 0.33, PPM_SIDE_Z, PPM_SIDE_Y, rot_deg=0.0)
+        # Large bold door '25' centered cleanly on fuller door panel (z=+0.02, y=0.402 m)
+        px, py = side_fn(0.02, 0.402)
+        _paste_metric(img, num25_plain, px, py, 0.45, 0.34, PPM_SIDE_Z, PPM_SIDE_Y, rot_deg=0.0)
 
-        # Bright yellow round side marker ahead of door '25' (z=+0.50, y=0.515 m)
-        ox, oy = side_fn(0.50, 0.515)
+        # Bright yellow round side marker ahead of door '25' (z=+0.50, y=0.535 m)
+        ox, oy = side_fn(0.50, 0.535)
         rx_ov = 0.040 * PPM_SIDE_Z
         ry_ov = 0.034 * PPM_SIDE_Y
         dr.ellipse(
@@ -1009,16 +1009,16 @@ def _paint_body_weissblau():
             fill=yellow_ov, outline=(190, 158, 16), width=3,
         )
 
-        # Yellow stallion shield ahead of yellow dot behind front wheel (z=+0.72, y=0.458 m)
-        sx_f, sy_f = side_fn(0.72, 0.458)
+        # Yellow stallion shield ahead of yellow dot behind front wheel (z=+0.72, y=0.478 m)
+        sx_f, sy_f = side_fn(0.72, 0.478)
         _paste_metric(img, narc_shield, sx_f, sy_f, 0.070, 0.092, PPM_SIDE_Z, PPM_SIDE_Y, rot_deg=0.0)
 
-        # Upright B-pillar yellow N.A.R.C. shield (z=-0.64, y=0.858 m!)
-        sx_b, sy_b = side_fn(-0.64, 0.858)
+        # Upright B-pillar yellow N.A.R.C. shield dead-center on B-pillar (photo.jpg: z=-0.655, y=0.878 m!)
+        sx_b, sy_b = side_fn(-0.655, 0.878)
         _paste_metric(img, narc_shield, sx_b, sy_b, 0.086, 0.104, PPM_SIDE_Z, PPM_SIDE_Y, rot_deg=0.0)
 
-        # Checkered racing-cat flag badge behind door (z=-0.66, y=0.468 m)
-        cx, cy = side_fn(-0.66, 0.468)
+        # Checkered racing-cat flag badge behind door (z=-0.66, y=0.482 m)
+        cx, cy = side_fn(-0.66, 0.482)
         _paste_metric(img, cat_stamp, cx, cy, 0.122, 0.066, PPM_SIDE_Z, PPM_SIDE_Y, rot_deg=0.0)
 
     # Iconic crisp black 'NORTH AMERICAN RACING CLUB' banner across upper rear Kamm spoiler lip!
@@ -1061,36 +1061,36 @@ def _paint_body_rotblau():
         ]
         dr.polygon(chin_poly, fill=sky_blue)
 
-    # 3. Crisp White-Bordered Sky-Blue Winged Aero Dart on upright painted V4 B-pillar (y = 0.795 m, bonhams_01.png!)
+    # 3. Crisp White-Bordered Sky-Blue Winged Aero Dart on V12 pushed-back B-pillar (z=-0.48..-0.88!)
     for side_fn in (_left, _right):
         dart_outer = [
-            side_fn(-0.36, 0.795),
-            side_fn(-0.76, 0.840),
-            side_fn(-0.62, 0.795),
-            side_fn(-0.76, 0.750),
+            side_fn(-0.48, 0.800),
+            side_fn(-0.88, 0.842),
+            side_fn(-0.74, 0.800),
+            side_fn(-0.88, 0.758),
         ]
         dart_inner = [
-            side_fn(-0.42, 0.795),
-            side_fn(-0.70, 0.826),
-            side_fn(-0.59, 0.795),
-            side_fn(-0.70, 0.764),
+            side_fn(-0.54, 0.800),
+            side_fn(-0.82, 0.828),
+            side_fn(-0.71, 0.800),
+            side_fn(-0.82, 0.772),
         ]
         dr.polygon(dart_outer, fill=crisp_white)
         dr.polygon(dart_inner, fill=sky_blue)
 
     for sx in (1.0, -1.0):
-        # Aligned winged aero dart backup on TOP B-pillar sail panel (x = +-0.56, z = -0.54, pointing +Z forward!)
+        # Aligned winged aero dart backup on TOP B-pillar sail panel (V12 pushed back to z=-0.48..-0.88!)
         tdart_outer = [
-            _top(sx * 0.560, -0.36),
-            _top(sx * 0.512, -0.76),
-            _top(sx * 0.560, -0.62),
-            _top(sx * 0.608, -0.76),
+            _top(sx * 0.560, -0.48),
+            _top(sx * 0.512, -0.88),
+            _top(sx * 0.560, -0.74),
+            _top(sx * 0.608, -0.88),
         ]
         tdart_inner = [
-            _top(sx * 0.560, -0.42),
-            _top(sx * 0.528, -0.70),
-            _top(sx * 0.560, -0.59),
-            _top(sx * 0.592, -0.70),
+            _top(sx * 0.560, -0.54),
+            _top(sx * 0.528, -0.82),
+            _top(sx * 0.560, -0.71),
+            _top(sx * 0.592, -0.82),
         ]
         dr.polygon(tdart_outer, fill=crisp_white)
         dr.polygon(tdart_inner, fill=sky_blue)
@@ -1100,8 +1100,8 @@ def _paint_body_rotblau():
     good_race = _render_good_race_diamond()
     scud_shield = _render_stallion_shield(variant="scuderia")
 
-    # Front hood roundel on stretched nose (TOP, R=0.285 m -> dia=0.57 m, x=0, z=+1.76, upright from FRONT -> rot=+90)
-    hx, hy = _top(0.0, 1.76)
+    # Front hood roundel cleanly centered between extractor (1.24) and nose tip (2.165)
+    hx, hy = _top(0.0, 1.68)
     _paste_metric(img, roundel26, hx, hy, 0.56, 0.56, PPM_TOP_Z, PPM_TOP_X, rot_deg=90.0)
 
     # Right rear fender top roundel (TOP, x=-0.56, z=-1.68, upright from REAR -> rot=-90)
@@ -1110,9 +1110,9 @@ def _paint_body_rotblau():
 
     # Both doors & side flanks (V10 sleek beltline heights!)
     for side_fn in (_left, _right):
-        # Large crisp white door roundel (dia=0.445 m, z=+0.02, y=0.374 m — 100% razor-round below beltline!)
-        px, py = side_fn(0.02, 0.374)
-        _paste_metric(img, roundel26, px, py, 0.445, 0.445, PPM_SIDE_Z, PPM_SIDE_Y, rot_deg=0.0)
+        # Large crisp white door roundel (dia=0.455 m, z=+0.02, y=0.402 m — centered on fuller V11 door!)
+        px, py = side_fn(0.02, 0.402)
+        _paste_metric(img, roundel26, px, py, 0.455, 0.455, PPM_SIDE_Z, PPM_SIDE_Y, rot_deg=0.0)
         dr.line([side_fn(0.28, 0.152), side_fn(-0.24, 0.152)], fill=(120, 116, 114), width=2)
 
         # Crisp white diamond GOOD RACE decal cleanly between door intake & rear wheel arch (z=-0.68, y=0.495 m!)
@@ -1169,29 +1169,29 @@ def _paint_body_rotweiss():
     rivet_sh = (82, 6, 10)
     rivet_mid = (186, 46, 52)
 
-    # 1. Iconic FULL WHITE ROOF & B-PILLAR TOP on TOP island (z in [-0.94 .. +0.44], |x| <= 0.56 m!)
-    r0 = _top(0.56, -0.94)
+    # 1. Iconic FULL WHITE ROOF & B-PILLAR TOP on TOP island stopping cleanly at rear Plexiglas rim (z = -0.835!)
+    r0 = _top(0.56, -0.835)
     r1 = _top(-0.56, 0.44)
     dr.rectangle([min(r0[0], r1[0]), min(r0[1], r1[1]), max(r0[0], r1[0]), max(r0[1], r1[1])], fill=white)
 
     # White hood center stripe from cowl through extractor into #22 roundel + rear deck tail stripe!
     s_hw = 0.112
-    f0 = _top(s_hw, 0.86)
-    f1 = _top(-s_hw, 1.72)
+    f0 = _top(s_hw, 0.88)
+    f1 = _top(-s_hw, 1.66)
     dr.rectangle([min(f0[0], f1[0]), min(f0[1], f1[1]), max(f0[0], f1[0]), max(f0[1], f1[1])], fill=white)
     b0 = _top(s_hw, -2.14)
     b1 = _top(-s_hw, -1.74)
     dr.rectangle([min(b0[0], b1[0]), min(b0[1], b1[1]), max(b0[0], b1[0]), max(b0[1], b1[1])], fill=white)
 
-    # White roof cant-rail & B-pillar upper side wrap on LEFT & RIGHT islands (exact #22 side transition!)
+    # White roof cant-rail & B-pillar upper side wrap on LEFT & RIGHT islands (exact #22 V12 side transition!)
     for side_fn in (_left, _right):
         roof_side_poly = [
             side_fn( 0.42, 1.05),
-            side_fn(-0.96, 1.05),
-            side_fn(-0.96, 0.775),
-            side_fn(-0.74, 0.720),
-            side_fn(-0.42, 0.652),
-            side_fn( 0.42, 0.652),
+            side_fn(-0.84, 1.05),
+            side_fn(-0.84, 0.790),
+            side_fn(-0.68, 0.725),
+            side_fn(-0.50, 0.672),
+            side_fn( 0.42, 0.672),
         ]
         dr.polygon(roof_side_poly, fill=white)
 
@@ -1205,10 +1205,10 @@ def _paint_body_rotweiss():
     cat_left = _render_cat_flag_badge(facing_left=True)
     cat_right = _render_cat_flag_badge(facing_left=False)
 
-    # Front hood white #22 roundel + tiny classic yellow crest at bottom of roundel
-    hx, hy = _top(0.0, 1.78)
+    # Front hood white #22 roundel cleanly centered between extractor (1.24) and nose tip (2.165)!
+    hx, hy = _top(0.0, 1.68)
     _paste_metric(img, roundel22, hx, hy, 0.56, 0.56, PPM_TOP_Z, PPM_TOP_X, rot_deg=90.0)
-    nx, ny = _top(0.0, 1.98)
+    nx, ny = _top(0.0, 1.88)
     _paste_metric(img, scud_shield, nx, ny, 0.044, 0.056, PPM_TOP_Z, PPM_TOP_X, rot_deg=90.0)
 
     # Rear right fender top white #22 roundel (TOP, x=-0.56, z=-1.68)
@@ -1217,29 +1217,29 @@ def _paint_body_rotweiss():
 
     # Both doors & rear haunch flanks
     for side_fn, cat_stamp in ((_left, cat_left), (_right, cat_right)):
-        px, py = side_fn(0.02, 0.374)
-        _paste_metric(img, roundel22, px, py, 0.445, 0.445, PPM_SIDE_Z, PPM_SIDE_Y, rot_deg=0.0)
+        px, py = side_fn(0.02, 0.402)
+        _paste_metric(img, roundel22, px, py, 0.455, 0.455, PPM_SIDE_Z, PPM_SIDE_Y, rot_deg=0.0)
 
         # Bright yellow round side marker & yellow shield ahead of door
-        ox, oy = side_fn(0.50, 0.510)
+        ox, oy = side_fn(0.50, 0.535)
         rx_ov = 0.038 * PPM_SIDE_Z
         ry_ov = 0.032 * PPM_SIDE_Y
         dr.ellipse([ox - rx_ov, oy - ry_ov, ox + rx_ov, oy + ry_ov], fill=yellow_ov, outline=(190, 158, 16), width=3)
-        sx, sy = side_fn(0.71, 0.452)
+        sx, sy = side_fn(0.71, 0.475)
         _paste_metric(img, scud_shield, sx, sy, 0.072, 0.094, PPM_SIDE_Z, PPM_SIDE_Y, rot_deg=0.0)
 
         # Checkered flag badge behind door
-        cx, cy = side_fn(-0.62, 0.458)
+        cx, cy = side_fn(-0.62, 0.480)
         _paste_metric(img, cat_stamp, cx, cy, 0.118, 0.064, PPM_SIDE_Z, PPM_SIDE_Y, rot_deg=0.0)
 
-        # Bold italic white 'SCUDERIA CORSA' script along upper rear fender flank (100% visible below top shoulder!)
-        tx, ty = side_fn(-1.38, 0.610)
-        _paste_metric(img, scud_script, tx, ty, 0.62, 0.088, PPM_SIDE_Z, PPM_SIDE_Y, rot_deg=0.0)
+        # Bold italic white 'SCUDERIA CORSA' script cleanly ABOVE rear wheel arch on haunch flank (exact #22 ref!)
+        tx, ty = side_fn(-1.32, 0.742)
+        _paste_metric(img, scud_script, tx, ty, 0.56, 0.078, PPM_SIDE_Z, PPM_SIDE_Y, rot_deg=0.0)
 
     # Also paint white 'SCUDERIA CORSA' along outer rear fender top shoulder so high 3/4 views read it cleanly too!
     for sx, rot_s in ((1.0, 180.0), (-1.0, 0.0)):
-        tsx, tsy = _top(sx * 0.785, -1.36)
-        _paste_metric(img, scud_script, tsx, tsy, 0.62, 0.086, PPM_TOP_Z, PPM_TOP_X, rot_deg=rot_s)
+        tsx, tsy = _top(sx * 0.805, -1.32)
+        _paste_metric(img, scud_script, tsx, tsy, 0.58, 0.082, PPM_TOP_Z, PPM_TOP_X, rot_deg=rot_s)
 
     return img.resize((BODY_OUT_SIZE, BODY_OUT_SIZE), Image.LANCZOS)
 
@@ -1285,10 +1285,10 @@ def _paint_body_rotgelb():
     cat_right = _render_cat_flag_badge(facing_left=False)
     prova_plate = _render_prova_plate()
 
-    # Front hood white #24 roundel cleanly centered over yellow stripe + tiny shield inside '24' base!
-    hx, hy = _top(0.0, 1.78)
+    # Front hood white #24 roundel cleanly centered between extractor (1.24) and nose tip (2.165)!
+    hx, hy = _top(0.0, 1.68)
     _paste_metric(img, roundel24, hx, hy, 0.56, 0.56, PPM_TOP_Z, PPM_TOP_X, rot_deg=90.0)
-    nx, ny = _top(0.0, 1.92)
+    nx, ny = _top(0.0, 1.82)
     _paste_metric(img, scud_shield, nx, ny, 0.044, 0.056, PPM_TOP_Z, PPM_TOP_X, rot_deg=90.0)
 
     # Rear right fender top white #24 roundel (TOP, x=-0.56, z=-1.68 — exact #24 rear 3/4!)
@@ -1297,19 +1297,19 @@ def _paint_body_rotgelb():
 
     # Both doors & flanks
     for side_fn, cat_stamp in ((_left, cat_left), (_right, cat_right)):
-        px, py = side_fn(0.02, 0.374)
-        _paste_metric(img, roundel24, px, py, 0.445, 0.445, PPM_SIDE_Z, PPM_SIDE_Y, rot_deg=0.0)
+        px, py = side_fn(0.02, 0.402)
+        _paste_metric(img, roundel24, px, py, 0.455, 0.455, PPM_SIDE_Z, PPM_SIDE_Y, rot_deg=0.0)
 
         # Bright yellow round side marker & Scuderia shield ahead of door
-        ox, oy = side_fn(0.50, 0.515)
+        ox, oy = side_fn(0.50, 0.535)
         rx_ov = 0.038 * PPM_SIDE_Z
         ry_ov = 0.032 * PPM_SIDE_Y
         dr.ellipse([ox - rx_ov, oy - ry_ov, ox + rx_ov, oy + ry_ov], fill=yellow_ov, outline=(190, 158, 16), width=3)
-        sx, sy = side_fn(0.71, 0.455)
+        sx, sy = side_fn(0.71, 0.475)
         _paste_metric(img, scud_shield, sx, sy, 0.074, 0.096, PPM_SIDE_Z, PPM_SIDE_Y, rot_deg=0.0)
 
         # Checkered flag badge behind door
-        cx, cy = side_fn(-0.62, 0.415)
+        cx, cy = side_fn(-0.62, 0.440)
         _paste_metric(img, cat_stamp, cx, cy, 0.118, 0.064, PPM_SIDE_Z, PPM_SIDE_Y, rot_deg=0.0)
 
     # Authentic white stenciled 'PROVA / MO-159' on right rear panel beside spare bay (REAR, x=-0.525, y=0.610!)

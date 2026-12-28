@@ -87,30 +87,29 @@ def _plexiglas_half_w(z):
 
 
 def _canopy_belt_y(z):
-    """V10 sleek low beltline base height synced to studio side profile (#24/#21)."""
+    """V12 full muscular door beltline base height matching #7 & #24 studio side profiles!"""
     return spec.hermite([
-        (-1.820, 0.755),
-        (-1.200, 0.778),
-        (-0.860, 0.726),
-        (-0.480, 0.652),
-        ( 0.020, 0.638),
-        ( 0.480, 0.628),
-        ( 0.895, 0.635),
+        (-1.820, 0.758),
+        (-1.200, 0.782),
+        (-0.860, 0.738),
+        (-0.485, 0.688),
+        ( 0.020, 0.676),
+        ( 0.480, 0.664),
+        ( 0.920, 0.652),
     ], z)
 
 
 def _canopy_raw_pt(sz, sa):
-    """V7b photo-calibrated Pininfarina semicircular bubble canopy point (OmegaSim coords).
-    Aligned 1:1 to V7b spec.py & body.py (CAR_HEIGHT=0.992, header z=0.165, semicircular cowl z=0.895).
-    """
+    """V12 Pininfarina semicircular bubble canopy point synced 1:1 to body.py & spec.py."""
     zc_curve = [
-        (0.00, -0.375),
-        (0.16, -0.150),
-        (0.30,  0.020),
-        (0.42,  0.165),
-        (0.62,  0.425),
-        (0.82,  0.680),
-        (1.00,  0.895),
+        (-0.22, -0.730),
+        ( 0.00, -0.485),
+        ( 0.18, -0.200),
+        ( 0.30,  0.000),
+        ( 0.42,  0.170),
+        ( 0.62,  0.440),
+        ( 0.82,  0.700),
+        ( 1.00,  0.920),
     ]
     zc = spec.hermite(zc_curve, sz)
     yc = y_center_deck(zc)
@@ -118,22 +117,16 @@ def _canopy_raw_pt(sz, sa):
     ang = abs(sa)
     sx = 1.0 if sa >= 0.0 else -1.0
 
-    wrap_front = smoothstep(0.42, 1.00, sz) * (0.590 * (1.0 - math.cos(ang * math.pi * 0.5)))
+    wrap_front = smoothstep(0.42, 1.00, sz) * (0.595 * (1.0 - math.cos(ang * math.pi * 0.5)))
     wrap_hdr = smoothstep(0.28, 0.48, sz) * (1.0 - smoothstep(0.48, 0.85, sz)) * (0.018 * (ang ** 1.3))
-    rear_rake = (1.0 - smoothstep(0.0, 0.25, sz)) * (-0.048 * (ang ** 1.15))
-    z = zc - wrap_front - wrap_hdr - rear_rake
+    z = zc - wrap_front - wrap_hdr
 
-    cw_side = spec.hermite([
-        (-0.42, 0.532),
-        (-0.15, 0.548),
-        ( 0.18, 0.548),
-        ( 0.35, 0.540),
-    ], clamp(z, -0.42, 0.35))
+    cw_side = cabin_half_w(clamp(z, -0.75, 0.36))
     x_abs = cw_side * math.sin(ang * math.pi * 0.5)
 
-    yb = _canopy_belt_y(clamp(z, -0.44, 0.895))
+    yb = _canopy_belt_y(clamp(z, -0.75, 0.920))
     u = clamp(x_abs / max(0.12, cw_side), 0.0, 1.0)
-    dome = max(0.0, 1.0 - (u ** 1.88)) ** 0.60
+    dome = max(0.0, 1.0 - (u ** 2.22)) ** 0.52
     y = yb + max(0.0, yc - yb) * dome
     return (sx * x_abs, y, z)
 
@@ -147,7 +140,7 @@ def _ws_canopy_pt_and_normal(sz, sa, offset=0.0, bvh_ref=None, snap_bvh=False):
     p = Vector(_canopy_raw_pt(sz, sa))
     eps = 0.003
     pz1 = Vector(_canopy_raw_pt(min(1.0, sz + eps), sa))
-    pz0 = Vector(_canopy_raw_pt(max(0.0, sz - eps), sa))
+    pz0 = Vector(_canopy_raw_pt(max(-0.22, sz - eps), sa))
     pa1 = Vector(_canopy_raw_pt(sz, min(1.0, sa + eps)))
     pa0 = Vector(_canopy_raw_pt(sz, max(-1.0, sa - eps)))
     n = (pz1 - pz0).cross(pa1 - pa0)
@@ -185,7 +178,7 @@ def _canopy_dome_y(ax, z):
     if y_spine <= y_belt + 0.002:
         return y_belt
     s = clamp(abs(ax) / chw, 0.0, 1.0)
-    dome = (max(0.0, 1.0 - (s ** 2.18))) ** 0.56
+    dome = (max(0.0, 1.0 - (s ** 2.22))) ** 0.52
     return y_belt + (y_spine - y_belt) * dome
 
 
@@ -1400,16 +1393,16 @@ def _build_front_nose_and_headlamps(bm_det, uv_det, bm_chr, uv_chr, bm_sw, uv_sw
         uv_tile=(3, 3), uv_scale=(1.2, 1.2), smooth=False,
     )
 
-    # --- 3b. Wide Transverse Front Hood Radiator Extractor Slot (z in [1.28..1.435], |x| <= 0.335 — exact top_down!) ---
-    y_hood_ext = eval_body_deck_y(0.0, 1.355)
+    # --- 3b. Wide Transverse Front Hood Radiator Extractor Slot (z in [1.075..1.240], ONLY 15.5 cm from windshield!) ---
+    y_hood_ext = eval_body_deck_y(0.0, 1.158)
     _add_uv_bevel_box(
-        bm_det, uv_det, (0.0, y_hood_ext - 0.072, 1.355), (0.65, 0.018, 0.155),
+        bm_det, uv_det, (0.0, y_hood_ext - 0.072, 1.158), (0.66, 0.018, 0.160),
         uv_tile=(0, 3), bevel_w=0.003,
     )
-    for zv in np.linspace(1.305, 1.405, 3):
+    for zv in np.linspace(1.105, 1.210, 3):
         yv = eval_body_deck_y(0.0, zv) - 0.028
         _add_uv_bevel_box(
-            bm_det, uv_det, (0.0, yv, zv), (0.64, 0.008, 0.026),
+            bm_det, uv_det, (0.0, yv, zv), (0.65, 0.008, 0.026),
             rot_euler=(math.radians(-26.0), 0.0, 0.0), uv_tile=(0, 1), bevel_w=0.002,
         )
 
@@ -1445,17 +1438,17 @@ def _build_front_nose_and_headlamps(bm_det, uv_det, bm_chr, uv_chr, bm_sw, uv_sw
             zz -= max_excess * 0.15
         return (ax, yy, zz, rr)
 
-    # Calibrated to V10 sleek low-nose teardrop bay (z in [1.665..2.040] — dark satin bucket, crisp chrome lamps!)
-    hl_upper = _resolve_hl("headlamp_upper", 0.714, 1.760, 0.057, 0.068, -5.0, nudge_x=-0.002, nudge_y=0.008, nudge_z=0.002)
-    hl_lower = _resolve_hl("headlamp_lower", 0.686, 1.918, 0.048, 0.060, -3.5, nudge_x=-0.002, nudge_y=0.006, nudge_z=-0.004)
-    hl_lower = (hl_lower[0], max(0.322, hl_lower[1]), hl_lower[2], hl_lower[3])
+    # Calibrated to V11b #21-locked wide ovoid headlamp bay (164 mm Carello main + 124 mm Carello driving lamp!)
+    hl_upper = _resolve_hl("headlamp_upper", 0.728, 1.748, 0.082, 0.092, -5.0, nudge_x=0.000, nudge_y=0.004, nudge_z=0.002)
+    hl_lower = _resolve_hl("headlamp_lower", 0.694, 1.942, 0.062, 0.074, -3.5, nudge_x=0.000, nudge_y=0.004, nudge_z=-0.002)
+    hl_lower = (hl_lower[0], max(0.280, hl_lower[1]), hl_lower[2], hl_lower[3])
     headlamps_cfg = [
         (hl_upper[0], hl_upper[1], hl_upper[2], hl_upper[3], -5.0),
         (hl_lower[0], hl_lower[1], hl_lower[2], hl_lower[3], -3.5),
     ]
 
     for sx in (1.0, -1.0):
-        # 1) Bright Brushed-Aluminum Contoured Inner Teardrop Reflector Pan (gleams like p14 & bonhams_00!)
+        # 1) Satin-Dark Contoured Inner Ovoid Headlamp Reflector Bucket housing the giant Carello chrome dishes!
         n_td = 36
         c_td = [teardrop_headlight_contour(sx, 2.0 * math.pi * k / n_td) for k in range(n_td)]
         plate_bot, plate_top = [], []
@@ -1466,8 +1459,8 @@ def _build_front_nose_and_headlamps(bm_det, uv_det, bm_chr, uv_chr, bm_sw, uv_sw
             cx_t, cz_t, t_fwd = teardrop_headlight_center(sx, pz)
             px_in = cx_t + (px - cx_t) * 0.86
             pz_in = cz_t + (pz - cz_t) * 0.88
-            depth_td = 0.128 - 0.026 * t_fwd
-            y_fl = max(y_bot(pz) + 0.094, yf - depth_td)
+            depth_td = 0.148 - 0.028 * t_fwd
+            y_fl = max(y_bot(pz) + 0.076, yf - depth_td)
             plate_bot.append((px_in, y_fl - 0.010, pz_in))
             plate_top.append((px_in, y_fl + 0.003, pz_in))
             px_sh = cx_t + (px - cx_t) * 0.82
@@ -1641,9 +1634,9 @@ def _build_greenhouse_hardware(bm_det, uv_det, bm_chr, uv_chr, bvh_ref):
     )
 
     for sx in (1.0, -1.0):
-        # --- 4d. Twin Monza Flip-Top Aluminum Fuel Filler Caps (V3 Rear Fender Shoulders!) ---
-        fx_cap = sx * 0.635
-        fz_cap = -0.525
+        # --- 4d. Twin Monza Flip-Top Aluminum Fuel Filler Caps (V12 Rear Fender Shoulders beside pushed-back B-pillar!) ---
+        fx_cap = sx * 0.650
+        fz_cap = -0.610
         fy_cap = _eval_fender_y(abs(fx_cap), fz_cap, bvh_ref=bvh_ref)
         _add_lathe(
             bm_chr, uv_chr, (fx_cap, fy_cap - 0.008, fz_cap), (0.0, 1.0, 0.0),

@@ -1038,6 +1038,22 @@ def render_previews_and_exterior_proofs(mats, tmp_pngs, proof_dir, samples=48, s
         _shoot(scene, cam, cd, os.path.join(proof_dir, "14_rotgelb_side.png"),
                (-10.20, 0.0, 0.46), (0.0, 0.0, 0.46), 72.0, W, H, samples=samples)
 
+        # 15 & 16: Full-Color Dead-On Top-Down Ortho Studio Views (#25 Weiss/Blau & #24 Rot/Gelb!)
+        cd.type = "ORTHO"
+        cd.ortho_scale = 5.00
+        cam.location = (0.0, 0.05, 12.0)
+        cam.rotation_euler = (0.0, 0.0, -math.pi * 0.5)
+        scene.render.resolution_x = 1280
+        scene.render.resolution_y = 720
+        scene.cycles.samples = samples
+        set_livery_and_wheels(mats, tmp_pngs, "weissblau")
+        scene.render.filepath = os.path.join(proof_dir, "15_topdown_weissblau.png")
+        bpy.ops.render.render(write_still=True)
+        set_livery_and_wheels(mats, tmp_pngs, "rotgelb")
+        scene.render.filepath = os.path.join(proof_dir, "16_topdown_rotgelb.png")
+        bpy.ops.render.render(write_still=True)
+        cd.type = "PERSP"
+
         # 10 fallback ONLY when --skip-cockpit is set (otherwise cockpit pass renders the full VR cockpit!)
         if skip_cockpit:
             eye_bl = spec.to_bl((spec.DRIVER_X, spec.VR_EYE[1] + 0.04, spec.VR_EYE[2] - 0.12))

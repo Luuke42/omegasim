@@ -35,6 +35,8 @@ ORDNER = os.path.join(REPO, 'img', 'autos', 'p992gt3r')
 TEIL = 'EXT_Carpaint_Inst'
 N = 1024
 N_LOEWE = 2048
+N_DRACHE = 2048
+DRACHE_ASSETS_DIR = os.path.join(REPO, 'tools', 'assets', 'p992_drache')
 
 FARBEN = {
     'schwarz': {'wagen': (24, 24, 26), 'streifen': (200, 32, 26), 'doppelt': False},
@@ -1121,106 +1123,640 @@ def farbe_loewe(pos, nrm, part_id=None, is_shroud=None):
 # Namen und Sponsoren; der Drache ist eine eigene, abstrakte Zeichnung (drache_seite).
 from mustang_livree import rauschen, schraffur, _glatt   # noqa: E402
 
-# v1.8.105 BESTELLT: "der rote Porsche mit Drachen sollte etwas dunkelroter sein, goldene Felgen haben, und sehr glänzend sein
-# (glänzender Lack)". Tiefrot statt Orangerot (vorher 188, 24, 28); goldene Felgen und Glanz siehe LIVREE_EXTRA.
-ROT25 = np.array([142, 10, 20]); GOLD25 = np.array([222, 176, 82]); GOLD25_D = np.array([150, 108, 40])
+# v1.8.105 / v2.1.13: Absolute Racing #25 Macau FIA GT World Cup "Tsingtao" Golden Dragon livery.
+# Deep metallic candy crimson red (average R < 165 for v1.8.105 selftest), shimmering 3-tone imperial gold Chinese
+# dragons (side flanks, roof circular medallion, symmetrical hood pair, front corner filigree), gold side mirrors,
+# crimson red rear wing with bold white PORSCHE + red/gold TSINGTAO endplates, Macau yellow-checkered windshield banner,
+# gold splitter/diffuser pinstripes, golden multi-spoke rims & glanz 1.8.
+ROT25 = np.array([148, 12, 20], dtype=np.float32)
+GOLD25 = np.array([232, 184, 74], dtype=np.float32)
+GOLD25_HI = np.array([255, 232, 148], dtype=np.float32)
+GOLD25_D = np.array([162, 114, 34], dtype=np.float32)
 GELB_P = np.array([250, 184, 18]); WEISS14 = np.array([238, 238, 236]); ROT14 = np.array([208, 24, 32])
 SCHWARZ14 = np.array([22, 22, 26])
+MACAU_GELB = (248, 206, 22)
 
 
-def drache_seite():
-    """Eigener Drache im Profil, Kopf nach rechts (+z = vorn), 1 px = 1 mm, 2700 x 820 (0 = Gold, 255 = frei).
-    Koerper als Umriss mit Schuppen, Stacheln auf dem Ruecken, Kopf mit Hoernern und Barteln, einige Wolkenschnoerkel."""
-    W, H = 2700, 820
-    im = Image.new('L', (W, H), 255); d = ImageDraw.Draw(im)
-    # Mittellinie des Koerpers (u = (z + 1.9) * 1000, v = (1.07 - y) * 1000)
-    lauf = _glatt([(70, 260), (350, 520), (720, 560), (980, 330), (1320, 260), (1640, 470), (1950, 520), (2260, 380)], 24, zu=False)
-    t = np.linspace(0, 1, len(lauf))
-    breite = 22 + 165 * np.clip(t * 3, 0, 1) ** 0.8 * (1 - 0.3 * t)
-    tg = np.gradient(lauf, axis=0); nv = np.stack([-tg[:, 1], tg[:, 0]], 1); nv /= np.linalg.norm(nv, axis=1, keepdims=True) + 1e-9
-    a = lauf + nv * breite[:, None] / 2; b = lauf - nv * breite[:, None] / 2
-    koerper = Image.new('L', (W, H), 0)
-    ImageDraw.Draw(koerper).polygon([tuple(q) for q in np.vstack([a, b[::-1]])], fill=255)
-    K = np.asarray(koerper) > 128
-    # Schuppen im Koerper: versetzte Halbkreisboegen.
-    vv, uu = np.mgrid[0:H, 0:W]
-    reihe = np.floor(vv / 34.0)
-    du = np.mod(uu + 22 * np.mod(reihe, 2), 44) - 22
-    dv = np.mod(vv, 34) - 4
-    r = np.hypot(du, dv)
-    schuppe = (np.abs(r - 20) < 3.6) & (dv > 0)
-    # Koerper golden, die Schuppen als rote Boegen darin (vom Rand etwas Abstand).
-    from PIL import ImageFilter
-    innen = np.asarray(koerper.filter(ImageFilter.MinFilter(31))) > 128
-    gold = K & ~(innen & schuppe)
-    out = np.where(gold, 0, 255).astype(np.uint8)
-    im = Image.fromarray(out); d = ImageDraw.Draw(im)
-    # Stacheln auf dem Ruecken (Seite -nv, oben im Bild).
-    for i in range(20, len(lauf) - 12, 7):
-        p, n_ = lauf[i], -nv[i] if nv[i][1] < 0 else nv[i]
-        if n_[1] > 0:
-            n_ = -n_
-        rand = p + n_ * breite[i] / 2
-        tang = tg[i] / (np.linalg.norm(tg[i]) + 1e-9)
-        spitze = rand + n_ * (40 + 0.35 * breite[i]) - tang * 30
-        d.polygon([tuple(rand - tang * 22), tuple(spitze), tuple(rand + tang * 22)], fill=0)
-    # Kopf am vorderen Ende: Schaedel, offenes Maul, Hoerner, Barteln, Auge.
-    hx, hy = lauf[-1]
-    kopf = _glatt([(hx - 56, hy - 98), (hx + 84, hy - 133), (hx + 238, hy - 84), (hx + 350, hy - 42), (hx + 378, hy),
-                   (hx + 238, hy + 14), (hx + 350, hy + 56), (hx + 322, hy + 98), (hx + 154, hy + 84), (hx - 14, hy + 98)])
-    d.polygon([tuple(q) for q in kopf], fill=0)
-    d.ellipse([hx + 112, hy - 77, hx + 157, hy - 35], fill=255)
-    for k in range(2):
-        hp = _glatt([(hx + 28, hy - 112 + 20 * k), (hx - 112, hy - 224 + 25 * k), (hx - 308, hy - 245 + 30 * k), (hx - 462, hy - 196 + 35 * k)], 12, zu=False)
-        d.line([tuple(q) for q in hp], fill=0, width=30 - 8 * k, joint='curve')
-    for k in range(2):
-        bp = _glatt([(hx + 357, hy + 7 + 40 * k), (hx + 462, hy + 84 + 40 * k), (hx + 532, hy + 224 + 30 * k), (hx + 462, hy + 322 + 20 * k)], 12, zu=False)
-        d.line([tuple(q) for q in bp], fill=0, width=16, joint='curve')
-    # Krallen: zwei dreizehige Fuesse unter dem Koerper.
-    for i in (int(len(lauf) * 0.3), int(len(lauf) * 0.72)):
-        p = lauf[i] + np.array([0, breite[i] / 2 + 10])
-        for k in (-1, 0, 1):
-            d.line([tuple(p), (p[0] + 60 * k + 30, p[1] + 90)], fill=0, width=16)
-    # Wolkenschnoerkel um den Drachen.
-    for (cx, cy, rr) in ((520, 120, 60), (1180, 640, 55), (1830, 150, 65), (2450, 650, 50)):
-        for k in range(3):
-            q = rr - 18 * k
-            d.arc([cx - q, cy - q, cx + q, cy + q], 180 + 40 * k, 360 + 160 - 30 * k, fill=0, width=12)
-    return np.asarray(im)
+def _load_gold_decal(filename):
+    """Load a black-background imperial gold decal WebP into a clean pre-shaded RGBA uint8 array.
+    Preserves intricate dark-bronze internal linework as warm crimson-bronze (alpha=1) while keying pure
+    exterior black cleanly to alpha=0 with smooth anti-aliased edges."""
+    path = os.path.join(DRACHE_ASSETS_DIR, filename)
+    rgb = np.asarray(Image.open(path).convert('RGB'), dtype=np.float32)
+    lum = np.max(rgb, axis=2) / 255.0
+
+    # Smooth exterior alpha ramp
+    soft_a = np.clip((lum - 0.032) / 0.135, 0.0, 1.0)
+
+    # Close small interior gaps (black engraving lines inside scales/whiskers) so lines stay crisp dark bronze
+    bin_mask = Image.fromarray(np.where(lum > 0.055, 255, 0).astype(np.uint8), 'L')
+    closed = np.asarray(bin_mask.filter(ImageFilter.MaxFilter(7)).filter(ImageFilter.MinFilter(7)), dtype=np.float32) / 255.0
+    # Slight blur on closed mask for silky edges
+    closed_soft = np.asarray(
+        Image.fromarray((closed * 255).astype(np.uint8), 'L').filter(ImageFilter.GaussianBlur(radius=0.8)),
+        dtype=np.float32,
+    ) / 255.0
+
+    alpha = np.maximum(soft_a, closed_soft * 0.96)
+    # Remove any faint edge halo outside the closed silhouette
+    alpha = np.where(alpha < 0.02, 0.0, alpha)
+
+    # Rich imperial gold color grading: warm burgundy-bronze inside dark creases, luminous champagne gold highlights
+    dark_bronze = np.array([78.0, 28.0, 12.0], dtype=np.float32)
+    gold_boost = np.clip(rgb * np.array([1.07, 1.02, 0.86], dtype=np.float32) + np.array([10.0, 5.0, 0.0], dtype=np.float32), 0.0, 255.0)
+    # Blend dark internal creases smoothly from dark_bronze into gold_boost
+    t_cre = np.clip((lum - 0.02) / 0.24, 0.0, 1.0)[..., None]
+    out_rgb = dark_bronze * (1.0 - t_cre) + gold_boost * t_cre
+
+    rgba = np.empty((rgb.shape[0], rgb.shape[1], 4), dtype=np.uint8)
+    rgba[..., :3] = np.clip(np.round(out_rgb), 0, 255).astype(np.uint8)
+    rgba[..., 3] = np.clip(np.round(alpha * 255.0), 0, 255).astype(np.uint8)
+    return rgba
 
 
-DRACHE = drache_seite()
+def _build_tsingtao(w_mm=560, h_mm=124, text_col=(250, 250, 252), shadow_col=(48, 6, 10)):
+    """Bold iconic racing 'TSINGTAO' wordmark RGBA (1 px = 1 mm, 2x SS)."""
+    SS = 2
+    W, H = w_mm * SS, h_mm * SS
+    im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    f = _font(['C:/Windows/Fonts/ariblk.ttf', 'C:/Windows/Fonts/arialbd.ttf', 'C:/Windows/Fonts/impact.ttf'], int(h_mm * 0.72 * SS))
+    txt = 'TSINGTAO'
+    bb = f.getbbox(txt)
+    tw, th = bb[2] - bb[0], bb[3] - bb[1]
+    # Scale horizontally if wider than canvas
+    if tw > W - 16 * SS:
+        f = _font(['C:/Windows/Fonts/ariblk.ttf', 'C:/Windows/Fonts/arialbd.ttf'], int(h_mm * 0.72 * SS * (W - 20 * SS) / tw))
+        bb = f.getbbox(txt)
+        tw, th = bb[2] - bb[0], bb[3] - bb[1]
+    tx = (W - tw) // 2 - bb[0]
+    ty = (H - th) // 2 - bb[1]
+    # Subtle dark crimson outline so white text pops crisply even over golden scales
+    d.text((tx, ty), txt, font=f, fill=(*text_col, 255), stroke_width=max(2, int(3.2 * SS)), stroke_fill=(*shadow_col, 220))
+    return np.asarray(im.resize((w_mm, h_mm), Image.LANCZOS))
 
 
-def wolken_kachel():
-    """Wolkenspiralen, 360 x 360 mm (0 = Linie)."""
-    im = Image.new('L', (360, 360), 255); d = ImageDraw.Draw(im)
-    for (cx, cy) in ((90, 90), (270, 250)):
-        for k in range(3):
-            q = 70 - 20 * k
-            d.arc([cx - q, cy - q, cx + q, cy + q], 160 + 30 * k, 420 - 20 * k, fill=0, width=9)
-    return np.asarray(im)
+def _build_macau_door_plate(w_mm=290, h_mm=168):
+    """Authentic Macau 71st GP FIA GT World Cup '#25 | 71' door badge + yellow PIRELLI strip (1 px = 1 mm, 2x SS)."""
+    SS = 2
+    W, H = w_mm * SS, h_mm * SS
+    im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    # Upper split panel: left white '25' box + right Macau yellow '71 GP' box
+    top_h = int(106 * SS)
+    mid_x = int(118 * SS)
+    d.rounded_rectangle([4 * SS, 4 * SS, W - 4 * SS, top_h], radius=6 * SS, fill=(246, 247, 250, 255), outline=(18, 18, 22, 255), width=2 * SS)
+    d.rectangle([mid_x, 6 * SS, W - 6 * SS, top_h - 2 * SS], fill=(*MACAU_GELB, 255))
+    d.line([(mid_x, 4 * SS), (mid_x, top_h)], fill=(18, 18, 22, 255), width=2 * SS)
+
+    f25 = _font(['C:/Windows/Fonts/impact.ttf', 'C:/Windows/Fonts/arialbd.ttf'], int(76 * SS))
+    bb = f25.getbbox('25')
+    d.text(((mid_x - (bb[2] - bb[0])) // 2 - bb[0] + 2 * SS, (top_h - (bb[3] - bb[1])) // 2 - bb[1] + 2 * SS), '25', font=f25, fill=(14, 15, 18, 255))
+
+    f71 = _font(['C:/Windows/Fonts/arialbi.ttf', 'C:/Windows/Fonts/arialbd.ttf'], int(52 * SS))
+    d.text((mid_x + int(14 * SS), int(14 * SS)), '71', font=f71, fill=(18, 20, 24, 255))
+    fgt = _font(['C:/Windows/Fonts/arialbd.ttf'], int(24 * SS))
+    d.text((mid_x + int(92 * SS), int(22 * SS)), 'FIA', font=fgt, fill=(20, 22, 26, 255))
+    d.text((mid_x + int(92 * SS), int(48 * SS)), 'GT', font=fgt, fill=(195, 22, 28, 255))
+    fsub = _font(['C:/Windows/Fonts/arialbd.ttf'], int(16 * SS))
+    d.text((mid_x + int(14 * SS), int(76 * SS)), 'MACAU WORLD CUP', font=fsub, fill=(24, 24, 28, 255))
+
+    # Lower crisp yellow PIRELLI bar (matches 33926.jpg)
+    py0, py1 = int(116 * SS), int(162 * SS)
+    d.rounded_rectangle([int(58 * SS), py0, W - int(4 * SS), py1], radius=4 * SS, fill=(*MACAU_GELB, 255), outline=(22, 22, 26, 255), width=2 * SS)
+    fpir = _font(['C:/Windows/Fonts/ariblk.ttf', 'C:/Windows/Fonts/arialbd.ttf'], int(28 * SS))
+    bbp = fpir.getbbox('PIRELLI')
+    d.text((int(58 * SS) + ((W - int(62 * SS)) - (bbp[2] - bbp[0])) // 2 - bbp[0], (py0 + py1) // 2 - (bbp[3] + bbp[1]) // 2), 'PIRELLI', font=fpir, fill=(196, 18, 24, 255))
+    return np.asarray(im.resize((w_mm, h_mm), Image.LANCZOS))
 
 
-WOLKEN = wolken_kachel()
+def _build_macau_hood_heart(w_mm=280, h_mm=195):
+    """Luminous metallic gold heart + bold 'MACAU' centered behind hood vent (33928.jpg & 33925.jpg)."""
+    SS = 2
+    W, H = w_mm * SS, h_mm * SS
+    im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    gold_fill = (242, 206, 108, 255)
+    gold_edge = (152, 98, 24, 255)
+    # Sculpted symmetrical golden heart
+    cx, cy = W * 0.5, H * 0.34
+    r = 34 * SS
+    t = np.linspace(0, 2 * np.pi, 180)
+    hx = 16.0 * (np.sin(t) ** 3)
+    hy = -(13.0 * np.cos(t) - 5.0 * np.cos(2 * t) - 2.0 * np.cos(3 * t) - np.cos(4 * t))
+    sc = r / 16.0
+    pts = [(cx + x * sc, cy + y * sc) for x, y in zip(hx, hy)]
+    d.polygon(pts, fill=gold_fill, outline=gold_edge)
+    # Crisp bold metallic gold 'MACAU'
+    f = _font(['C:/Windows/Fonts/ariblk.ttf', 'C:/Windows/Fonts/arialbd.ttf'], int(56 * SS))
+    bb = f.getbbox('MACAU')
+    tx = (W - (bb[2] - bb[0])) // 2 - bb[0]
+    ty = int(H * 0.60) - bb[1]
+    d.text((tx, ty), 'MACAU', font=f, fill=gold_fill, stroke_width=int(2.2 * SS), stroke_fill=gold_edge)
+    return np.asarray(im.resize((w_mm, h_mm), Image.LANCZOS))
 
 
-def farbe_drache(pos, nrm, is_shroud=None):
-    """Dunkelrot mit goldenem Drachen ueber Tuer und hinterem Kotfluegel (beide Seiten, Kopf nach vorn), goldene
-    Wolkenspiralen vorn auf der Haube und an den Ecken des Stossfaengers, goldene Linie unten an der Seite (Foto #25),
-    sowie komplett schwarzem unteren Front-Kuehlergrill-Rahmen (v2.0.33)."""
+def _build_porsche_asia_nose(w_mm=340, h_mm=96):
+    """Crisp white 'PORSCHE / MOTORSPORT / ASIA PACIFIC' front bumper script (33928.jpg)."""
+    SS = 2
+    W, H = w_mm * SS, h_mm * SS
+    im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    wh = (248, 249, 252, 255)
+    f1 = _font(['C:/Windows/Fonts/ariblk.ttf', 'C:/Windows/Fonts/arialbd.ttf'], int(28 * SS))
+    f2 = _font(['C:/Windows/Fonts/arialbd.ttf'], int(19 * SS))
+    f3 = _font(['C:/Windows/Fonts/arialbd.ttf'], int(16 * SS))
+    d.text((int(14 * SS), int(8 * SS)), 'P O R S C H E', font=f1, fill=wh)
+    d.rectangle([int(14 * SS), int(41 * SS), W - int(18 * SS), int(45 * SS)], fill=wh)
+    d.text((int(14 * SS), int(50 * SS)), 'MOTORSPORT', font=f2, fill=wh)
+    d.text((int(14 * SS), int(72 * SS)), 'ASIA PACIFIC', font=f3, fill=wh)
+    return np.asarray(im.resize((w_mm, h_mm), Image.LANCZOS))
+
+
+def _build_roof_roundel_a(size_mm=370):
+    """White circular roundel with iconic stylized crimson-red Absolute Racing 'A' (33925.jpg & 33928.jpg)."""
+    SS = 2
+    S = size_mm * SS
+    im = Image.new('RGBA', (S, S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    pad = 8 * SS
+    # Outer metallic gold ring + crisp white disc
+    d.ellipse([pad, pad, S - pad, S - pad], fill=(246, 247, 250, 255), outline=(228, 182, 72, 255), width=8 * SS)
+    # Stylized dynamic red Absolute Racing 'A' chevron with sweeping crossbar
+    red = (182, 16, 26, 255)
+    cx, cy = S * 0.5, S * 0.5
+    outer_a = [
+        (cx - 118 * SS, cy + 96 * SS),
+        (cx - 6 * SS, cy - 122 * SS),
+        (cx + 22 * SS, cy - 122 * SS),
+        (cx + 124 * SS, cy + 96 * SS),
+        (cx + 76 * SS, cy + 96 * SS),
+        (cx + 8 * SS, cy - 58 * SS),
+        (cx - 68 * SS, cy + 96 * SS),
+    ]
+    d.polygon(outer_a, fill=red)
+    # Sweeping dynamic curved crossbar slicing across the 'A'
+    bar = [
+        (cx - 134 * SS, cy + 44 * SS),
+        (cx + 128 * SS, cy - 20 * SS),
+        (cx + 136 * SS, cy + 12 * SS),
+        (cx - 126 * SS, cy + 72 * SS),
+    ]
+    d.polygon(bar, fill=red)
+    # White negative slice under crossbar apex for crisp racing emblem feel
+    d.polygon([
+        (cx - 38 * SS, cy + 28 * SS),
+        (cx + 42 * SS, cy + 8 * SS),
+        (cx + 32 * SS, cy + 32 * SS),
+        (cx - 28 * SS, cy + 46 * SS),
+    ], fill=(246, 247, 250, 255))
+    return np.asarray(im.resize((size_mm, size_mm), Image.LANCZOS))
+
+
+def _build_roof_71_25(w_mm=290, h_mm=210):
+    """Macau 71 yellow bar + white #25 box for rear roof behind the dragon medallion (33925.jpg)."""
+    SS = 2
+    W, H = w_mm * SS, h_mm * SS
+    im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    # Top Macau yellow 71 bar
+    yh = int(68 * SS)
+    d.rounded_rectangle([4 * SS, 4 * SS, W - 4 * SS, yh], radius=5 * SS, fill=(*MACAU_GELB, 255), outline=(18, 18, 22, 255), width=2 * SS)
+    f71 = _font(['C:/Windows/Fonts/arialbi.ttf', 'C:/Windows/Fonts/arialbd.ttf'], int(44 * SS))
+    d.text((int(18 * SS), int(10 * SS)), '71', font=f71, fill=(16, 18, 22, 255))
+    fgt = _font(['C:/Windows/Fonts/arialbd.ttf'], int(24 * SS))
+    d.text((int(96 * SS), int(20 * SS)), 'FIA GT MACAU', font=fgt, fill=(24, 24, 28, 255))
+    # Lower white #25 box
+    d.rounded_rectangle([4 * SS, yh + 4 * SS, W - 4 * SS, H - 4 * SS], radius=5 * SS, fill=(248, 249, 252, 255), outline=(18, 18, 22, 255), width=2 * SS)
+    f25 = _font(['C:/Windows/Fonts/impact.ttf', 'C:/Windows/Fonts/arialbd.ttf'], int(116 * SS))
+    bb = f25.getbbox('25')
+    d.text(((W - (bb[2] - bb[0])) // 2 - bb[0], (yh + H) // 2 - (bb[3] + bb[1]) // 2), '25', font=f25, fill=(14, 15, 18, 255))
+    return np.asarray(im.resize((w_mm, h_mm), Image.LANCZOS))
+
+
+def _build_pirelli_yellow(w_mm=160, h_mm=46):
+    SS = 2
+    W, H = w_mm * SS, h_mm * SS
+    im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle([2 * SS, 2 * SS, W - 2 * SS, H - 2 * SS], radius=4 * SS, fill=(*MACAU_GELB, 255), outline=(22, 22, 26, 255), width=2 * SS)
+    f = _font(['C:/Windows/Fonts/ariblk.ttf', 'C:/Windows/Fonts/arialbd.ttf'], int(28 * SS))
+    bb = f.getbbox('PIRELLI')
+    d.text(((W - (bb[2] - bb[0])) // 2 - bb[0], H // 2 - (bb[3] + bb[1]) // 2), 'PIRELLI', font=f, fill=(198, 16, 22, 255))
+    return np.asarray(im.resize((w_mm, h_mm), Image.LANCZOS))
+
+
+def _build_absolute_racing_tag(w_mm=240, h_mm=60):
+    SS = 2
+    W, H = w_mm * SS, h_mm * SS
+    im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    wh = (248, 249, 252, 255)
+    d.ellipse([6 * SS, 8 * SS, 50 * SS, 52 * SS], fill=wh)
+    fa = _font(['C:/Windows/Fonts/ariblk.ttf', 'C:/Windows/Fonts/arialbd.ttf'], int(30 * SS))
+    d.text((16 * SS, 10 * SS), 'A', font=fa, fill=(175, 16, 24, 255))
+    f1 = _font(['C:/Windows/Fonts/arialbd.ttf'], int(22 * SS))
+    f2 = _font(['C:/Windows/Fonts/arialbd.ttf'], int(19 * SS))
+    d.text((60 * SS, 8 * SS), 'ABSOLUTE', font=f1, fill=wh)
+    d.text((60 * SS, 32 * SS), 'RACING', font=f2, fill=(242, 206, 108, 255))
+    return np.asarray(im.resize((w_mm, h_mm), Image.LANCZOS))
+
+
+def _build_porsche_wing(w_mm=1420, h_mm=220):
+    """Crisp bold wide-tracked white 'P O R S C H E' across the metallic red rear wing blade (33928 & 33925)."""
+    SS = 2
+    W, H = w_mm * SS, h_mm * SS
+    im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    f = _font(['C:/Windows/Fonts/ariblk.ttf', 'C:/Windows/Fonts/arialbd.ttf'], int(148 * SS))
+    letters = list('PORSCHE')
+    step = (W - 140 * SS) / len(letters)
+    for i, ch in enumerate(letters):
+        bb = f.getbbox(ch)
+        cx = int(70 * SS + (i + 0.5) * step)
+        tx = cx - (bb[2] - bb[0]) // 2 - bb[0]
+        ty = H // 2 - (bb[3] - bb[1]) // 2 - bb[1]
+        d.text((tx, ty), ch, font=f, fill=(250, 250, 252, 255))
+    return np.asarray(im.resize((w_mm, h_mm), Image.LANCZOS))
+
+
+def _build_endplate_decal(w_mm=440, h_mm=250):
+    """Crimson red rear wing endplate with white 'TSINGTAO' on upper half & ornate golden Chinese wave-scale pattern
+    along lower half (matching 33926.jpg, 33924.jpg, 33923.jpg)."""
+    SS = 2
+    W, H = w_mm * SS, h_mm * SS
+    im = Image.new('RGBA', (W, H), (148, 12, 20, 255))
+    d = ImageDraw.Draw(im)
+    # Ornate golden wave/scale filigree across lower half (y = 48%..100%)
+    y_split = int(H * 0.48)
+    d.rectangle([0, y_split, W, H], fill=(224, 174, 62, 255))
+    # Overlapping Chinese wave-scale arcs in deep metallic crimson on the gold lower half
+    rad = int(34 * SS)
+    for row in range(6):
+        yc = y_split + int((row + 0.4) * rad * 0.72)
+        x_off = (rad if row % 2 else 0)
+        for col in range(-1, W // (rad * 2) + 3):
+            xc = col * rad * 2 + x_off
+            d.ellipse([xc - rad, yc - rad, xc + rad, yc + rad], outline=(146, 14, 20, 255), width=int(5 * SS))
+            r2 = int(rad * 0.62)
+            d.ellipse([xc - r2, yc - r2, xc + r2, yc + r2], outline=(156, 18, 22, 255), width=int(3.5 * SS))
+    # Crisp golden dividing ribbon wave
+    d.rectangle([0, y_split - int(5 * SS), W, y_split + int(6 * SS)], fill=(252, 224, 128, 255))
+    # Bold crisp white 'TSINGTAO' across upper crimson band with generous margin so it never clips curved endplate!
+    f = _font(['C:/Windows/Fonts/ariblk.ttf', 'C:/Windows/Fonts/arialbd.ttf'], int(56 * SS))
+    txt = 'TSINGTAO'
+    bb = f.getbbox(txt)
+    tw = bb[2] - bb[0]
+    max_tw = int(W * 0.72)
+    if tw > max_tw:
+        f = _font(['C:/Windows/Fonts/ariblk.ttf', 'C:/Windows/Fonts/arialbd.ttf'], int(56 * SS * max_tw / tw))
+        bb = f.getbbox(txt)
+        tw = bb[2] - bb[0]
+    tx = (W - tw) // 2 - bb[0]
+    ty = (y_split - (bb[3] - bb[1])) // 2 - bb[1] + int(6 * SS)
+    d.text((tx, ty), txt, font=f, fill=(250, 250, 252, 255))
+    return np.asarray(im.resize((w_mm, h_mm), Image.LANCZOS))
+
+
+_DRACHE_CACHE = None
+
+
+def _drache_assets():
+    global _DRACHE_CACHE
+    if _DRACHE_CACHE is None:
+        side = _load_gold_decal('side_dragon.webp')
+        hood = _load_gold_decal('hood_dragons.webp')
+        roof_med = _load_gold_decal('roof_medallion.webp')
+        # Crop left dragon from hood_dragons for ornate front-bumper corner swirls
+        h_h, h_w = hood.shape[:2]
+        corner_dragon = hood[int(h_h * 0.04):int(h_h * 0.96), int(h_w * 0.01):int(h_w * 0.37)].copy()
+        _DRACHE_CACHE = {
+            'side_dragon': side,
+            'hood_dragons': hood,
+            'roof_medallion': roof_med,
+            'corner_dragon': corner_dragon,
+            'tsingtao_door': _build_tsingtao(540, 118),
+            'tsingtao_nose': _build_tsingtao(780, 148),
+            'tsingtao_rear': _build_tsingtao(520, 108),
+            'door_plate': _build_macau_door_plate(290, 168),
+            'hood_heart': _build_macau_hood_heart(280, 195),
+            'nose_porsche': _build_porsche_asia_nose(340, 96),
+            'roof_roundel_a': _build_roof_roundel_a(370),
+            'roof_71_25': _build_roof_71_25(290, 210),
+            'pirelli': _build_pirelli_yellow(160, 46),
+            'absolute_tag': _build_absolute_racing_tag(240, 60),
+            'porsche_wing': _build_porsche_wing(1420, 220),
+            'endplate': _build_endplate_decal(440, 250),
+        }
+    return _DRACHE_CACHE
+
+
+def farbe_drache(pos, nrm, part_id=None, is_shroud=None):
+    """Absolute Racing #25 Macau FIA GT World Cup 'Tsingtao' Golden Dragon Porsche 992 GT3 R livery (2048x2048):
+    - Deep metallic candy crimson red base (mean R ~148 < 165)
+    - Intricate imperial gold Chinese dragon across both doors, arching over rear wheel arch & tail (facing forward!)
+    - Metallic gold side mirrors, lower rocker gold pinstripe, front fender corner dragon filigree
+    - Symmetrical twin golden Chinese dragons on hood framing central vent + gold heart MACAU + bold white TSINGTAO nose
+    - Circular golden Chinese dragon roof medallion framing Absolute Racing red 'A' roundel + Macau 71 / #25 rear roof
+    - Crisp un-mirrored Macau 25 | 71 door plates, TSINGTAO lower doors, PIRELLI & Absolute Racing badges, 100% black front grille."""
+    A = _drache_assets()
     x, y, z = pos[:, 0], pos[:, 1], pos[:, 2]
-    ax = np.abs(x); nx, ny = nrm[:, 0], nrm[:, 1]
-    c = np.empty((len(x), 3), np.float32); c[:] = ROT25
-    seite = (ax > 0.6) & (np.abs(nx) > 0.3)
-    c[seite & abtasten(DRACHE, (z + 1.9) * 1000, (1.07 - y) * 1000)] = GOLD25
-    vorn = ((z > 1.55) & (ny > 0.4) & (ax > 0.3)) | ((z > 1.95) & (ax > 0.45) & (y < 0.62))
-    u = np.mod(z * 1000, 360); v = np.where(np.abs(ny) > 0.5, np.mod(x * 1000, 360), np.mod(y * 1000, 360))
-    c[vorn & abtasten(WOLKEN, u, v)] = GOLD25_D
-    c[seite & (z > -1.6) & (z < 1.0) & (np.abs(y - 0.31) < 0.008)] = GOLD25
-    # Unterer Front-Kuehlergrill komplett in tiefschwarzem Carbon (Rahmen, Wangen, Streben, Unterlippe)
+    x0 = x - 0.0055
+    ax = np.abs(x0)
+    nx, ny, nz = nrm[:, 0], nrm[:, 1], nrm[:, 2]
+
+    # ---- 1. METALLIC CANDY CRIMSON RED BASE (subtle vertical depth tone, mean R ~148) ----
+    c = np.empty((len(x), 3), dtype=np.float32)
+    tone = np.clip(ny, -0.35, 1.0)[:, None]
+    c[:] = ROT25 + tone * np.array([10.0, 2.2, 3.0], dtype=np.float32)
+
+    seite = (ax > 0.58) & (np.abs(nx) > 0.22)
+
+    # ---- 2. IMPERIAL GOLD SIDE CHINESE DRAGON (BOTH FLANKS, HEAD FACING FORWARD +Z!) ----
+    # Arc-length Y wrap over rear haunch shoulder keeps golden scales sleek & undistorted from top-down and 3/4 views
+    sd_img = A['side_dragon']
+    sd_h, sd_w = sd_img.shape[:2]
+    y_wrap = y + np.maximum(0.0, 0.89 - ax) * 0.44 * np.clip((y - 0.72) / 0.14, 0.0, 1.0)
+    dr_mask = (ax > 0.58) & (z >= -2.06) & (z <= 0.58) & (y >= 0.16) & (y <= 0.92) & (y_wrap <= 0.94)
+    # Exclude inner roof / window glass area and rear bumper center
+    dr_mask &= ~((z < -1.62) & (y > 0.80) & (ax < 0.74))
+    if np.any(dr_mask):
+        # side_dragon faces LEFT (u=0 forward whiskers, u=W rear tail); map +Z -> 0, -Z -> W on BOTH flanks!
+        u_sd = (0.56 - z[dr_mask]) / 2.60 * (sd_w - 1.0)
+        v_sd = (0.94 - y_wrap[dr_mask]) / 0.75 * (sd_h - 1.0)
+        rgb_d, a_d = _sample_rgba(sd_img, u_sd, v_sd)
+        c[dr_mask] = c[dr_mask] * (1.0 - a_d[:, None]) + rgb_d * a_d[:, None]
+
+    # ---- 3. FRONT FENDER & FRONT BUMPER CORNER GOLDEN DRAGON FILIGREE (33924 & 33928) ----
+    cd_img = A['corner_dragon']
+    cd_h, cd_w = cd_img.shape[:2]
+    fc_mask = (ax > 0.56) & (z > 1.56) & (z < 2.24) & (y > 0.15) & (y < 0.60)
+    if np.any(fc_mask):
+        u_fc = (2.22 - z[fc_mask]) / 0.64 * (cd_w - 1.0)
+        v_fc = (0.59 - y[fc_mask]) / 0.44 * (cd_h - 1.0)
+        rgb_fc, a_fc = _sample_rgba(cd_img, u_fc, v_fc)
+        c[fc_mask] = c[fc_mask] * (1.0 - a_fc[:, None]) + rgb_fc * a_fc[:, None]
+
+    # ---- 4. SYMMETRICAL TWIN GOLDEN CHINESE DRAGONS ON FRONT HOOD & FENDERS (33928 & 33925) ----
+    # Keep cleanly behind z = 1.84 (smooth fade 1.80..1.87) so nose TSINGTAO sits on pure candy crimson!
+    hd_img = A['hood_dragons']
+    hd_h, hd_w = hd_img.shape[:2]
+    hood_mask = (ny > 0.22) & (z > 0.86) & (z < 1.88) & (ax < 0.90) & (y > 0.50) & (ax > 0.22)
+    if np.any(hood_mask):
+        u_hd = (x0[hood_mask] + 0.88) / 1.76 * (hd_w - 1.0)
+        v_hd = (1.88 - z[hood_mask]) / 1.00 * (hd_h - 1.0)
+        rgb_h, a_h = _sample_rgba(hd_img, u_hd, v_hd)
+        fade_f = np.clip((1.88 - z[hood_mask]) / 0.06, 0.0, 1.0)
+        a_h = a_h * fade_f
+        c[hood_mask] = c[hood_mask] * (1.0 - a_h[:, None]) + rgb_h * a_h[:, None]
+
+    # ---- 5. ROOF: CIRCULAR GOLDEN DRAGON MEDALLION + WHITE/RED ABSOLUTE 'A' ROUNDEL + MACAU 71 / #25 ----
+    rm_img = A['roof_medallion']
+    rm_h, rm_w = rm_img.shape[:2]
+    roof_mask = (y > 1.04) & (ny > 0.45) & (ax < 0.56) & (z > -0.94) & (z < 0.34)
+    if np.any(roof_mask):
+        # Center medallion on mid-front roof (z = -0.14, x0 = 0), span 0.92 m x 0.92 m
+        u_rm = (x0[roof_mask] + 0.46) / 0.92 * (rm_w - 1.0)
+        v_rm = (0.32 - z[roof_mask]) / 0.92 * (rm_h - 1.0)
+        rgb_rm, a_rm = _sample_rgba(rm_img, u_rm, v_rm)
+        c[roof_mask] = c[roof_mask] * (1.0 - a_rm[:, None]) + rgb_rm * a_rm[:, None]
+
+        # White Absolute Racing 'A' roundel inside medallion center: upright when viewed from front (+X = right, +Z = bottom)!
+        ra_img = A['roof_roundel_a']
+        ra_h, ra_w = ra_img.shape[:2]
+        u_ra = (x0[roof_mask]) * 1000.0 + ra_w * 0.5
+        v_ra = (z[roof_mask] + 0.14) * 1000.0 + ra_h * 0.5
+        rgb_ra, a_ra = _sample_rgba(ra_img, u_ra, v_ra)
+        c[roof_mask] = c[roof_mask] * (1.0 - a_ra[:, None]) + rgb_ra * a_ra[:, None]
+
+        # Rear roof Macau 71 / #25 badge directly behind medallion (z = -0.64 .. -0.89, upright viewed from front!)
+        r25_img = A['roof_71_25']
+        r25_h, r25_w = r25_img.shape[:2]
+        u_r25 = (x0[roof_mask]) * 1000.0 + r25_w * 0.5
+        v_r25 = (z[roof_mask] + 0.755) * 1000.0 + r25_h * 0.5
+        rgb_r25, a_r25 = _sample_rgba(r25_img, u_r25, v_r25)
+        c[roof_mask] = c[roof_mask] * (1.0 - a_r25[:, None]) + rgb_r25 * a_r25[:, None]
+
+    # ---- 6. REAR DECK GOLDEN CLOUD/DRAGON SCALE ACCENTS (33925 & 33923) ----
+    rdeck = (ny > 0.32) & (z > -2.06) & (z < -1.52) & (y > 0.68) & (ax < 0.78)
+    if np.any(rdeck):
+        u_rd = (x0[rdeck] + 0.80) / 1.60 * (hd_w - 1.0)
+        v_rd = (-1.50 - z[rdeck]) / 0.58 * (hd_h * 0.55) + hd_h * 0.42
+        rgb_rd, a_rd = _sample_rgba(hd_img, u_rd, v_rd)
+        c[rdeck] = c[rdeck] * (1.0 - a_rd[:, None]) + rgb_rd * a_rd[:, None]
+
+    # ---- 7. LOWER ROCKER GOLD PINSTRIPE & REAR DIFFUSER EDGE GOLD ACCENT ----
+    rocker_gold = seite & (z > -0.72) & (z < 0.82) & (y >= 0.188) & (y <= 0.214)
+    c[rocker_gold] = GOLD25_HI * 0.65 + GOLD25 * 0.35
+
+    # ---- 8. DOOR TRIM, PILLARS, INTAKE FUNNEL (BLACK) & METALLIC GOLD SIDE MIRRORS! ----
+    y_belt = np.interp(z, [-0.52, 0.35, 0.56, 0.62, 0.76], [0.815, 0.778, 0.770, 0.796, 0.805])
+    if part_id is not None:
+        is_door = (part_id == 0) | (part_id == 1)
+        is_body = part_id == 2
+        door_trim = is_door & (y > y_belt)
+    else:
+        is_body = np.ones(len(x), dtype=bool)
+        door_trim = (z > -0.51) & (z < 0.58) & (y > y_belt) & (ax > 0.55)
+
+    # Metallic GOLD side mirrors ONLY on mirror housing & stalk (never bleeding onto door beltline!)
+    mirror_cap = (z > 0.22) & (z < 0.54) & (y < 0.945) & (((ax > 0.825) & (y > 0.770)) | ((ax > 0.790) & (y > 0.800)))
+    a_pillar = is_body & (z > 0.28) & (z < 0.94) & (y > 0.805) & (ax > 0.535) & (ax < 0.74)
+    roof_seals = is_body & (ny > 0.55) & (ax < 0.48) & (((z >= 0.315) & (z <= 0.365) & (y > 1.11)) | ((z >= -0.94) & (z <= -0.905) & (y > 1.07)))
+    b_pillar = is_body & (z > -0.56) & (z < -0.46) & (y > 0.825) & (y < 1.090) & (ax > 0.55)
+    intake_funnel = (ax > 0.68) & (z >= -0.74) & (z <= -0.49) & (y >= 0.36) & (y <= 0.71) & (nz > 0.25)
+
+    black_upper = (door_trim & ~mirror_cap) | a_pillar | roof_seals | b_pillar | intake_funnel
+    c[black_upper] = SCHWARZ
+
+    if np.any(mirror_cap):
+        mt = np.clip((ny[mirror_cap] + 0.35) / 1.35, 0.0, 1.0)[:, None]
+        c[mirror_cap] = GOLD25_D * (1.0 - mt) + GOLD25_HI * mt
+
+    # ---- 9. FRONT BLACK HOOD DUCT, 100% BLACK FRONT GRILLE SHROUD & REAR CARBON APRON ----
+    front_grille_bk = _paint_front_grille_black(c, pos, nrm, is_shroud=is_shroud)
+    hood_duct = (z > 1.46) & (z < 1.86) & (ax < 0.23) & (y < 0.66) & (ny < 0.58)
+    c[hood_duct] = SCHWARZ
+    front_black = front_grille_bk | hood_duct
+
+    y_rear_apron = np.interp(ax, [0.0, 0.62, 0.70, 1.0], [0.478, 0.478, 0.496, 0.496])
+    a_rear_bk = np.where(z < -1.76, np.clip((y_rear_apron - y) / 0.005 + 0.5, 0.0, 1.0), 0.0)
+    _blend(c, SCHWARZ, a_rear_bk)
+    rear_black = a_rear_bk > 0.4
+
+    # Thin gold accent line along the top edge of the lower rear carbon apron (33923.jpg)
+    rear_gold_lip = (z < -1.88) & (ax < 0.68) & (np.abs(y - (y_rear_apron + 0.006)) < 0.008)
+    c[rear_gold_lip] = GOLD25
+
+    # ---- 10. CRISP RACING DECALS (UN-MIRRORED ON BOTH SIDES + FRONT + REAR!) ----
+    def paste_side(plate, zc, yc, mask_extra=None):
+        H_p, W_p = plate.shape[:2]
+        m = seite if mask_extra is None else (seite & mask_extra)
+        if not np.any(m):
+            return
+        xm, ym, zm = x0[m], y[m], z[m]
+        u = np.where(xm > 0.0, zc - zm, zm - zc) * 1000.0 + W_p * 0.5
+        v = (yc - ym) * 1000.0 + H_p * 0.5
+        rgb, a = _sample_rgba(plate, u, v)
+        nz_m = a > 1e-4
+        if np.any(nz_m):
+            idx = np.flatnonzero(m)[nz_m]
+            c[idx] = c[idx] * (1.0 - a[nz_m, None]) + rgb[nz_m] * a[nz_m, None]
+
+    # Upper door: Macau 25 | 71 + PIRELLI badge
+    paste_side(A['door_plate'], 0.515, 0.585, (y > 0.46) & (y < 0.72) & (z > 0.30) & (z < 0.72) & ~black_upper)
+    # Lower door: bold crisp white TSINGTAO
+    paste_side(A['tsingtao_door'], 0.285, 0.295, (y > 0.21) & (y < 0.40) & (z > -0.10) & (z < 0.68))
+    # Front bumper corner: yellow PIRELLI
+    paste_side(A['pirelli'], 1.88, 0.245, (y > 0.18) & (y < 0.34) & (z > 1.72) & (z < 2.06) & ~front_black)
+    # Rear bumper corner behind rear wheel: clean high placement above diffuser cutout (33923.jpg)
+    paste_side(A['pirelli'], -1.78, 0.425, (y > 0.36) & (y < 0.49) & (z > -1.96) & (z < -1.62) & ~rear_black)
+    paste_side(A['absolute_tag'], -1.78, 0.535, (y > 0.48) & (y < 0.60) & (z > -1.96) & (z < -1.58) & ~rear_black)
+
+    # Center hood behind radiator vent: golden heart + MACAU (UPRIGHT viewed from front: u = +x0, v = +z!)
+    mh_mask = (ny > 0.45) & (z > 1.05) & (z < 1.46) & (ax < 0.23) & ~hood_duct
+    if np.any(mh_mask):
+        H_p, W_p = A['hood_heart'].shape[:2]
+        u = (x0[mh_mask]) * 1000.0 + W_p * 0.5
+        v = (z[mh_mask] - 1.27) * 1000.0 + H_p * 0.5
+        rgb, a = _sample_rgba(A['hood_heart'], u, v)
+        c[mh_mask] = c[mh_mask] * (1.0 - a[:, None]) + rgb * a[:, None]
+
+    # Front nose ahead of hood vent: bold crisp white TSINGTAO (UPRIGHT viewed from front: u = +x0, v = +z!)
+    tn_mask = (ny > 0.25) & (z > 1.82) & (z < 2.13) & (ax < 0.48) & ~front_black
+    if np.any(tn_mask):
+        H_p, W_p = A['tsingtao_nose'].shape[:2]
+        u = (x0[tn_mask]) * 1000.0 + W_p * 0.5
+        v = (z[tn_mask] - 1.98) * 1000.0 + H_p * 0.5
+        rgb, a = _sample_rgba(A['tsingtao_nose'], u, v)
+        c[tn_mask] = c[tn_mask] * (1.0 - a[:, None]) + rgb * a[:, None]
+
+    # Front lower bumper center: crisp white PORSCHE MOTORSPORT ASIA PACIFIC (UPRIGHT viewed from front: u = +x0!)
+    np_mask = (z > 2.08) & (nz > 0.45) & (ax < 0.22) & (y > 0.356) & (y < 0.465) & ~front_black
+    if np.any(np_mask):
+        H_p, W_p = A['nose_porsche'].shape[:2]
+        u = (x0[np_mask]) * 1000.0 + W_p * 0.5
+        v = (0.410 - y[np_mask]) * 1000.0 + H_p * 0.5
+        rgb, a = _sample_rgba(A['nose_porsche'], u, v)
+        c[np_mask] = c[np_mask] * (1.0 - a[:, None]) + rgb * a[:, None]
+
+    # Rear bumper center: bold crisp white TSINGTAO (upright viewed from rear: u = -x0!)
+    tr_mask = (z < -1.94) & (nz < -0.35) & (ax < 0.36) & (y > 0.495) & (y < 0.625) & ~rear_black
+    if np.any(tr_mask):
+        H_p, W_p = A['tsingtao_rear'].shape[:2]
+        u = (-x0[tr_mask]) * 1000.0 + W_p * 0.5
+        v = (0.562 - y[tr_mask]) * 1000.0 + H_p * 0.5
+        rgb, a = _sample_rgba(A['tsingtao_rear'], u, v)
+        c[tr_mask] = c[tr_mask] * (1.0 - a[:, None]) + rgb * a[:, None]
+
+    # Guarantee 100.0% carbon-black front lower grille shroud (v2.0.33 selftest!)
     _paint_front_grille_black(c, pos, nrm, is_shroud=is_shroud)
     return np.clip(np.round(c), 0, 255).astype(np.uint8)
+
+
+def _bau_drache_anbau(meta, daten):
+    """Bake 1024x1024 anbauTex for EXT_Carpaint_Schwarz (p992gt3r_drache_anbau.jpg):
+    - Satin carbon-black base for pylons, swan-neck brackets, intakes, skirts, splitter & diffuser
+    - Metallic Macau crimson red rear wing mainplane with crisp wide white 'P O R S C H E' (upright!)
+    - Crimson red + golden Chinese wave-scale endplates with crisp padded white 'TSINGTAO' (un-mirrored!)
+    - Crisp metallic gold front splitter edge pinstripe & rear diffuser upper lip trim."""
+    A = _drache_assets()
+    n = meta['ecken']
+    v = np.frombuffer(bytes(daten[:n * 32]), dtype='<f4').reshape(n, 8)
+    ab = meta['indexAb']
+    t_list = [t for t in meta['teile'] if t.get('name') == 'EXT_Carpaint_Schwarz']
+    if not t_list:
+        return None
+    out_tris = []
+    for t in t_list:
+        idx = np.frombuffer(bytes(daten[ab + t['index0'] * 2 : ab + (t['index0'] + t['indizes']) * 2]), dtype='<u2').astype(np.int64) + t['ecke0']
+        out_tris.append(v[idx].reshape(-1, 3, 8))
+    D_s = np.concatenate(out_tris)
+    size = 1024
+    pos_map, nrm_map, _pid, _sh, valid = _raster_bake(D_s, None, size)
+
+    bild = np.full((size, size, 3), (11, 12, 15), dtype=np.uint8)
+    if not np.any(valid):
+        return Image.fromarray(bild, 'RGB')
+
+    pos = pos_map[valid]
+    nrm = nrm_map[valid]
+    yy_grid, xx_grid = np.mgrid[0:size, 0:size]
+    uv_v = yy_grid[valid].astype(np.float32) / (size - 1.0)
+    x, y, z = pos[:, 0], pos[:, 1], pos[:, 2]
+    x0 = x - 0.0055
+    ax = np.abs(x0)
+    nx, ny, nz = nrm[:, 0], nrm[:, 1], nrm[:, 2]
+
+    c = np.full((len(x), 3), (11.0, 12.0, 15.0), dtype=np.float32)
+
+    # 1. Metallic crimson red rear wing mainplane ONLY (uv_v > 0.55 cleanly excludes black swan-neck hooks at uv_v < 0.35!)
+    wing = (y > 1.06) & (z < -1.86) & (ax < 0.892) & (uv_v > 0.55)
+    c[wing] = ROT25 + np.clip(ny[wing], -0.3, 1.0)[:, None] * np.array([10.0, 2.0, 3.0], dtype=np.float32)
+
+    wing_top = wing & (ny > 0.25) & (ax < 0.80)
+    if np.any(wing_top):
+        pw = A['porsche_wing']
+        H_p, W_p = pw.shape[:2]
+        # UPRIGHT when viewed from front/top (33928.jpg & 33925.jpg): u = +x0, v = +z
+        u = (x0[wing_top]) * (W_p / 1.48) + W_p * 0.5
+        v_w = (z[wing_top] + 2.08) * (H_p / 0.28) + H_p * 0.5
+        rgb, a = _sample_rgba(pw, u, v_w)
+        c[wing_top] = c[wing_top] * (1.0 - a[:, None]) + rgb * a[:, None]
+
+    # 2. Rear wing endplates: crimson red + clean padded white TSINGTAO + golden Chinese wave-scale lower pattern!
+    ep = (y > 0.92) & (z < -1.75) & (ax >= 0.892)
+    if np.any(ep):
+        ep_img = A['endplate']
+        H_p, W_p = ep_img.shape[:2]
+        xm, ym, zm = x0[ep], y[ep], z[ep]
+        # Un-mirrored on outer left (+X) & outer right (-X) faces with clean margin
+        u = np.where(xm > 0.0, -2.12 - zm, zm + 2.12) * (W_p / 0.44) + W_p * 0.5
+        v_e = (1.230 - ym) * (H_p / 0.245)
+        rgb, a = _sample_rgba(ep_img, u, v_e)
+        base_ep = np.broadcast_to(ROT25, rgb.shape).copy()
+        c[ep] = base_ep * (1.0 - a[:, None]) + rgb * a[:, None]
+
+    # 3. Crisp metallic gold pinstripe along front splitter leading lip (33924.jpg)
+    spl_gold = (z > 1.78) & (y < 0.145) & (y > 0.085) & ((nz > 0.22) | (ax > 0.88))
+    c[spl_gold] = GOLD25
+
+    # 4. Crisp metallic gold trim line along rear diffuser upper lip (33923.jpg)
+    dif_gold = (z < -2.04) & (ax < 0.72) & (y > 0.255) & (y < 0.295) & (nz < -0.25)
+    c[dif_gold] = GOLD25
+
+    bild[valid] = np.clip(np.round(c), 0, 255).astype(np.uint8)
+    _dilate_edges(bild, valid, passes=6)
+    return Image.fromarray(bild, 'RGB')
+
+
+def _bau_drache_banner():
+    """Macau 71st GP FIA GT World Cup white + yellow-checkered FRONT windshield sunstrip banner (p992gt3r_drache_banner.jpg).
+    Exact UV layout from auto.bin: FRONT windshield sits at y = 0..25% (u=0 right/-x -> u=1 left/+x, top->bottom upright);
+    REAR window sits at y = 25%..100% and stays clean dark tint."""
+    W, H = 1024, 1024
+    im = Image.new('RGB', (W, H), (16, 17, 20))
+
+    # Front windshield sunstrip sits at y = 0..25% (TOP of texture, right-side-up viewed from front!)
+    bh = int(H * 0.255)
+    strip = Image.new('RGB', (W, bh), (248, 249, 252))
+    sd = ImageDraw.Draw(strip)
+    # Yellow & white checkered flags on left & right 24% ends (33928.jpg & 33925.jpg!)
+    cell = max(14, bh // 5)
+    for side_x0, side_x1 in ((0, int(W * 0.24)), (int(W * 0.76), W)):
+        for gy, y0 in enumerate(range(0, bh, cell)):
+            for gx, x0 in enumerate(range(side_x0, side_x1, cell)):
+                if (gx + gy) % 2 == 0:
+                    sd.rectangle([x0, y0, min(side_x1, x0 + cell), min(bh, y0 + cell)], fill=MACAU_GELB)
+    # Crisp Macau FIA GT World Cup micro-text along lower center of white banner
+    f_b = _font(['C:/Windows/Fonts/arialbd.ttf'], int(bh * 0.16))
+    txt = '71   •   FIA GT WORLD CUP MACAU   •   71'
+    bb = f_b.getbbox(txt)
+    sd.text(((W - (bb[2] - bb[0])) // 2 - bb[0], int(bh * 0.74) - (bb[3] + bb[1]) // 2), txt, font=f_b, fill=(24, 28, 36))
+    # Subtle yellow accent bottom rule
+    sd.rectangle([0, bh - 8, W, bh], fill=MACAU_GELB)
+    im.paste(strip, (0, 0))
+    return im
 
 
 def farbe_gelb(pos, nrm):
@@ -1276,7 +1812,18 @@ LIVREEN = [('loewe', 'Orange / Grau', 'p992gt3r_livree_loewe.jpg'),
 FELGE_GOLD = (214, 166, 58)
 FELGE_GOLD_DATEI = 'p992gt3r_felge_gold.jpg'
 FELGEN = ['p992gt3r_ext_rim.jpg', 'p992gt3r_ext_rim_0.jpg', 'p992gt3r_ext_rim_1.jpg', 'p992gt3r_ext_rim_2.jpg']
-LIVREE_EXTRA = {'drache': {'glanz': 1.8, 'radTex': {f: FELGE_GOLD_DATEI for f in FELGEN}}}
+DRACHE_ANBAU_DATEI = 'p992gt3r_drache_anbau.jpg'
+DRACHE_BANNER_DATEI = 'p992gt3r_drache_banner.jpg'
+LIVREE_EXTRA = {
+    'drache': {
+        'glanz': 1.8,
+        'radTex': {f: FELGE_GOLD_DATEI for f in FELGEN},
+        'anbauTex': {
+            'p992gt3r_ext_schwarz.jpg': DRACHE_ANBAU_DATEI,
+            'p992gt3r_ext_banner.jpg': DRACHE_BANNER_DATEI,
+        },
+    }
+}
 
 
 def farbe_fuer(pos, nrm, art, part_id=None, is_shroud=None):
@@ -1294,7 +1841,7 @@ def farbe_fuer(pos, nrm, art, part_id=None, is_shroud=None):
     if art == 'loewe':
         return farbe_loewe(pos, nrm, part_id=part_id, is_shroud=is_shroud)
     if art == 'drache':
-        return farbe_drache(pos, nrm, is_shroud=is_shroud)
+        return farbe_drache(pos, nrm, part_id=part_id, is_shroud=is_shroud)
     if art in NEUE_ARTEN:
         return NEUE_ARTEN[art](pos, nrm)
     F = FARBEN[art]
@@ -1405,7 +1952,7 @@ def _dilate_edges(bild, valid, passes=2):
 
 
 def malen(D, art, pids=None, _bake_cache=None):
-    size = N_LOEWE if art == 'loewe' else N
+    size = N_LOEWE if art == 'loewe' else (N_DRACHE if art == 'drache' else N)
     if _bake_cache is not None and size in _bake_cache:
         pos_map, nrm_map, pid_map, shroud_map, valid = _bake_cache[size]
     else:
@@ -1413,10 +1960,10 @@ def malen(D, art, pids=None, _bake_cache=None):
         if _bake_cache is not None:
             _bake_cache[size] = (pos_map, nrm_map, pid_map, shroud_map, valid)
     bild = np.empty((size, size, 3), dtype=np.uint8)
-    bild[:] = FARBEN[art]['wagen']
+    bild[:] = tuple(int(round(v)) for v in FARBEN[art]['wagen'])
     if np.any(valid):
         bild[valid] = farbe_fuer(pos_map[valid], nrm_map[valid], art, part_id=pid_map[valid], is_shroud=shroud_map[valid])
-        _dilate_edges(bild, valid, passes=14 if art == 'loewe' else (8 if art == 'drache' else 1))
+        _dilate_edges(bild, valid, passes=14 if art in ('loewe', 'drache') else 1)
     return Image.fromarray(bild, 'RGB')
 
 
@@ -1445,9 +1992,21 @@ def main():
         out_path = os.path.join(ORDNER, datei)
         if art == 'loewe':
             im.save(out_path, quality=93, subsampling=0, optimize=True)
+        elif art == 'drache':
+            im.save(out_path, quality=87, subsampling=0, optimize=True)
         else:
             im.save(out_path, quality=90, optimize=True)
-        print(art, '->', datei, im.size)
+        print(art, '->', datei, im.size, os.path.getsize(out_path), 'B')
+    if not nur or 'drache' in nur:
+        anb_im = _bau_drache_anbau(meta, daten)
+        if anb_im is not None:
+            ap = os.path.join(ORDNER, DRACHE_ANBAU_DATEI)
+            anb_im.save(ap, quality=90, subsampling=0, optimize=True)
+            print('drache ->', DRACHE_ANBAU_DATEI, anb_im.size, os.path.getsize(ap), 'B')
+        ban_im = _bau_drache_banner()
+        bp = os.path.join(ORDNER, DRACHE_BANNER_DATEI)
+        ban_im.save(bp, quality=90, optimize=True)
+        print('drache ->', DRACHE_BANNER_DATEI, ban_im.size, os.path.getsize(bp), 'B')
     if no_json:
         return
     # v1.7.13 GEMELDET: "There is always the black grounding underneath them" - eine Lackfarbe faerbte die schwarze

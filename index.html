@@ -6692,7 +6692,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">2.1.12</span></span>
+        <span class="foot-ver">v<span id="app-version">2.1.13</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -157089,8 +157089,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         if (liste.map((x) => x.id).join(',') !== S.ids) f.push(auto + ' auto.json ' + liste.map((x) => x.id).join(','));
         const dateien = [];
         for (const x of liste) {
-          // v2.0.32: Lionspeed (loewe) ist seit der Ueberarbeitung eine 2048x2048-Lackierung; alle uebrigen bleiben <= 136 KB.
-          dateien.push([x.tex, (auto === 'p992gt3r' && x.id === 'loewe') ? 640 * 1024 : 136 * 1024]);
+          // v2.0.32 / v2.1.13: Lionspeed (loewe) & Macau-Drache (drache) sind 2048x2048-Lackierungen; uebrige bleiben <= 136 KB.
+          dateien.push([x.tex, (auto === 'p992gt3r' && (x.id === 'loewe' || x.id === 'drache')) ? 640 * 1024 : 136 * 1024]);
           dateien.push([vfLivreeVorschauUrl(auto, x.id).slice(O.length), 40 * 1024]);
           if (x.vorschau !== vfLivreeVorschauUrl(auto, x.id).slice(O.length)) f.push(auto + ' ' + x.id + ' vorschau ' + x.vorschau);
         }
@@ -180641,9 +180641,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       for (let i = 0; i < tex.d.length; i += 4 * 13) { const R = tex.d[i], G = tex.d[i + 1]; if (R > 60 && R > 3 * G) { sr += R; sg += G; sb += tex.d[i + 2]; n++; } }
       const rot = n ? sr / n : 0;
       if (!(n > 1000 && rot < 165)) f.push('Rot ' + rot.toFixed(0) + ' (vorher 188) aus ' + n + ' Texeln');
-      if (tex.w !== 1024 || tex.h !== 1024) f.push('Textur ' + tex.w + 'x' + tex.h);
+      if (tex.w < 1024 || tex.h < 1024 || tex.w !== tex.h) f.push('Textur ' + tex.w + 'x' + tex.h);
       const groesse = (await (await fetch(O + dr.tex, { cache: 'no-store' })).arrayBuffer()).byteLength;
-      if (groesse > 136 * 1024) f.push('Textur ' + Math.round(groesse / 1024) + ' KB');
+      if (groesse > 640 * 1024) f.push('Textur ' + Math.round(groesse / 1024) + ' KB');
       m.push('Rot ' + [sr, sg, sb].map((x) => Math.round(x / Math.max(1, n))).join(',') + ', Felge ' + r + ',' + g + ',' + b + ', glanz ' + dr.glanz);
     } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
     // App: goldene Felgen und Glanz je Lackierung in beiden Fassungen (Modell aus einem winzigen Puffer gebaut)
@@ -197459,6 +197459,59 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         VF.flieger = kAlt.flieger; VF.hubschrauber = kAlt.hub; VF.kamera = kAlt.kam; VF.modell = kAlt.mod;
         VF.kam = kAlt.kPos; VF.kamRel = kAlt.kRel; VF.x = kAlt.x; VF.y = kAlt.y; VF.h = kAlt.h;
       }
+    } catch (e) {
+      f.push('Ausnahme: ' + (e && e.message || e));
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  // ---- v2.1.13: Einheitliche dunkle Seitenprofil-Studio-Vorschaubilder (alle 64 Fahrzeuge + Lackierungen + RC-Heli) ----
+  stAdd('v2.1.13: Dunkle Seitenprofil-Studio-Vorschaubilder (640x360, <40KB, dunkler Studio-Hintergrund, inkl. RC-Heli)', async () => {
+    const f = [], mass = [];
+    try {
+      const ids = Object.keys(VF_MODELL_PFADE);
+      let minB = Infinity, maxB = 0, geprueft = 0;
+      const sampleIds = ['p992gt3r', 'corvettec8r', 'ferrari412p', 'fmccentre04', 'caravelle', 'rcflug_p51', 'rcheli_ec135', 'rcdrohne'];
+      for (const id of ids) {
+        const res = await fetch(VF_MODELL_PFADE[id] + 'vorschau.webp', { cache: 'no-store' });
+        if (!res.ok) { f.push(id + ': vorschau.webp HTTP ' + res.status); continue; }
+        const blob = await res.blob();
+        geprueft++;
+        minB = Math.min(minB, blob.size);
+        maxB = Math.max(maxB, blob.size);
+        if (blob.size < 4000 || blob.size > 40960) f.push(id + ': Groesse ' + blob.size + ' B');
+        if (sampleIds.indexOf(id) >= 0) {
+          const bmp = await createImageBitmap(blob);
+          if (bmp.width !== 640 || bmp.height !== 360) f.push(id + ': Mass ' + bmp.width + 'x' + bmp.height);
+          const cv = document.createElement('canvas'); cv.width = 640; cv.height = 360;
+          const ctx = cv.getContext('2d'); ctx.drawImage(bmp, 0, 0);
+          const d = ctx.getImageData(8, 8, 16, 16).data;
+          let lum = 0;
+          for (let i = 0; i < d.length; i += 4) lum += 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2];
+          lum /= (d.length / 4);
+          bmp.close();
+          if (lum > 95) f.push(id + ': Hintergrund zu hell (lum=' + Math.round(lum) + ')');
+        }
+      }
+      const hRes = await fetch('img/vf/vorschau.png', { cache: 'no-store' });
+      if (!hRes.ok) f.push('img/vf/vorschau.png fehlt');
+      else {
+        const hBmp = await createImageBitmap(await hRes.blob());
+        if (hBmp.width !== 640 || hBmp.height !== 360) f.push('vf heli Mass ' + hBmp.width + 'x' + hBmp.height);
+        hBmp.close();
+      }
+      // Macau #25 Porsche 992 GT3 R Drachen-Lackierung (2048px + roter Fluegel/Endplatten + Macau-Scheibenbanner)
+      const pJ = await (await fetch('img/autos/p992gt3r/auto.json', { cache: 'no-store' })).json();
+      const dr = ((pJ.livree || {}).list || []).find((x) => x.id === 'drache');
+      if (!dr || !dr.anbauTex || !dr.anbauTex['p992gt3r_ext_schwarz.jpg'] || !dr.anbauTex['p992gt3r_ext_banner.jpg']) {
+        f.push('p992gt3r drache anbauTex (Fluegel/Banner) fehlt');
+      } else {
+        for (const fn of [dr.tex, dr.anbauTex['p992gt3r_ext_schwarz.jpg'], dr.anbauTex['p992gt3r_ext_banner.jpg'], dr.vorschau]) {
+          const r = await fetch('img/autos/p992gt3r/' + fn, { method: 'HEAD', cache: 'no-store' });
+          if (!r.ok) f.push('p992gt3r/' + fn + ' HTTP ' + r.status);
+        }
+      }
+      mass.push(geprueft + ' Modelle (640x360, ' + Math.round(minB / 1024) + '..' + Math.round(maxB / 1024) + 'KB, dunkler Studio-Look) + RC-Heli + Macau #25 Drache (2048px + Fluegel/Banner)');
     } catch (e) {
       f.push('Ausnahme: ' + (e && e.message || e));
     }

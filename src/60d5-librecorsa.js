@@ -229,6 +229,14 @@
       gaenge: [58, 92, 126, 158, 188], kV: 62e3, kH: 70e3, dV: 4200, dH: 4800, sV: 29e3, sH: 12e3,
       muV: 1.18, muH: 1.46, alV: 9.8, alH: 6.9, bremsG: 1.35, bremsV: 0.605, lenkTempo: 0.92, gQuer: 1.18, gQuerV: 1.5e-5,
     },
+    // PR Gnen54 (28.12.2026): Karmann Ghia Porsche 2000 Nr. 20 auf demselben Chassis; 780 kg und 155 PS geschaetzt, Leistung im
+    // selben Verhaeltnis wie beim Fusca (kW-Wert = PS), Spur und Raeder nach seinen Ansichten.
+    karmannghia: {
+      art: 'klassik_strasse', m: 780, iz: 1050, ix: 320, iy: 1110, l: 2.515, vorn: 0.380, h: 0.43, spurV: 1.574, spurH: 1.535, rV: 0.326, rH: 0.350,
+      mRad: 26, kR: 205e3, fzV: 1570, fzH: 2560, ca: 0.22, cwA: 0.72, kW: 155, motor: 'classic', tauAuf: 0.080,
+      gaenge: [62, 98, 134, 168, 202], kV: 64e3, kH: 72e3, dV: 4300, dH: 4900, sV: 30e3, sH: 13e3,
+      muV: 1.20, muH: 1.48, alV: 9.8, alH: 6.9, bremsG: 1.38, bremsV: 0.605, lenkTempo: 0.94, gQuer: 1.20, gQuerV: 1.5e-5,
+    },
     caravelle: {
       art: 'bus', m: 1750, iz: 2850, ix: 880, iy: 2900, l: 2.515, vorn: 0.490, h: 0.58, spurV: 1.62, spurH: 1.58, rV: 0.325, rH: 0.350,
       fzV: 4550, fzH: 4750, kW: 132, motor: 'classic',

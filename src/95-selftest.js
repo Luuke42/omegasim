@@ -38250,12 +38250,44 @@
       return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
     });
   });
+  // 28.12.2026 (Gnen54): Karmann Ghia Porsche 2000 Nr. 20.
+  stAdd('Virtuell PR Gnen54 (28.12.2026): Karmann Ghia Nr. 20 (Teile, leichte Fassung, bewegte Instrumente, Klasse, Steckbrief)', async () => {
+    const f = [], id = 'karmannghia', p = VF_MODELL_PFADE[id];
+    try {
+      const js = async (u) => (await fetch(u + '.json', { cache: 'no-store' })).json();
+      const a = await js(p + 'auto'), l = await js(p + 'auto_perf'), c = await js(p + 'cockpit');
+      if (Math.abs(a.physik.vorderachse - a.physik.hinterachse - a.physik.radstand) > 1e-6) f.push('Radstand');
+      for (const m of [a, l]) {
+        const namen = m.teile.map((t) => t.name);
+        for (const n of ['Streifen rot', 'Streifen blau', 'PLATE Dekor', 'Rücklichter', 'Blinker hinten', 'Scheinwerferglas', 'Scheiben', 'Auspuff', 'Kennzeichen', 'Chassis', 'Blickschutz schwarz', 'Felge vorn', 'Reifen hinten', 'INT_Armaturenbrett', 'INT_Recaro']) if (!namen.includes(n)) f.push('fehlt: ' + n);
+        if (!namen.some((n) => /^Karosserie/.test(n))) f.push('Karosserie fehlt');
+      }
+      const t = c.teile.find((x) => x.name === 'INT_LiveDash');
+      if (!/Dacon/.test(vfSteckbriefText(a.steckbrief.vorbild))) f.push('Hinweis auf Dacon fehlt');
+      if (!c.oelInstrumente || !t || t.indizes < 4 * 3 * 24) f.push('nicht vier bewegte Instrumente');
+      for (const n of ['INT_Instrumente', 'Lenkrad', 'INT_Recaro', 'Fahrer']) if (!(a.cockpitAusblenden || []).includes(n)) f.push('im Innenraum doppelt: ' + n);
+      if (vfAutoKlasse(id) !== vfAutoKlasse('fusca')) f.push('Klasse ' + vfAutoKlasse(id));
+      if (VF_MOTOR_FEST[id] !== 'fusca1500' || !VF_LP_AUTOS[id]) f.push('Klang oder LibreCorsa-Werte fehlen');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'vollständig' };
+  });
+  stAdd('Virtuell PR Gnen54 (28.12.2026): Zusatzinstrumente Öldruck und Öltemperatur, Anzeige träge und plausibel', () => {
+    const f = [], alt = vfOelStandZ;
+    try {
+      vfOelStandZ = { c: 60, t: 0 };
+      const kalt = vfOelStand(0.8, 1, 1000); let o = kalt;
+      for (let i = 1; i <= 600; i++) o = vfOelStand(0.8, 1, 1000 + i * 500);
+      if (Math.abs(kalt.c - 60) > 0.5 || o.c < 105 || o.c > 122) f.push('Temperatur ' + kalt.c.toFixed(0) + ' -> ' + o.c.toFixed(0));
+      if (!(o.bar < kalt.bar) || vfOelStand(0.1, 0, 301500).bar >= o.bar) f.push('Druck');
+    } finally { vfOelStandZ = alt; }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'warm nach Last, Druck fällt mit heißem Öl' };
+  });
   stAdd('Virtuell v1.8.78: Autoliste - GT3, dann Formel, dann Gnen54, dann Speed Dreams, Flugzeug und Heli am Ende, gespeicherte Wahl bleibt gueltig', () => {
     const f = [];
     const rm = $('race-mode'), merkRm = rm ? rm.value : null;
     const merkA = localStorage.getItem(VF_AUTO_STORE);
     try {
-      const gt3 = ['p992gt3r', 'mustanggt3', 'audirs5', 'mc12gt1', 'capri_gr5'], formel = ['formel26'], gnen = ['gt3', 'amggt', 'kaefer', 'spider', 'caravelle', 'fusca'];
+      const gt3 = ['p992gt3r', 'mustanggt3', 'audirs5', 'mc12gt1', 'capri_gr5'], formel = ['formel26'], gnen = ['gt3', 'amggt', 'kaefer', 'spider', 'caravelle', 'fusca', 'karmannghia'];
       const kopf = gt3.concat(formel, gnen);
       rm.value = 'race';
       const L = vfAutoListe().map((a) => a.v);

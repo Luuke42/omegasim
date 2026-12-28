@@ -1,0 +1,23 @@
+Karmann Ghia Porsche 2000 Nr. 20 – Aufbau Gnen54 (OmegaSim CAD), Dezember 2026.
+
+1. Karosserie: 3D-Modell Karmann Ghia von Vehicle World, Designerin Revantika. Freigabe von Vehicle World vom 07.12.2026
+   (Cults-Nachricht), gilt für ihre Karosserien. Dieser Teil steht NICHT unter CC BY; für jede Nutzung außerhalb von OmegaSim
+   ist Vehicle World zu fragen.
+   Geändert: Stoßstangen, Außenspiegel, Markenzeichen, Griff und Schriftzug entfernt, größerer hinterer Radausschnitt,
+   Lufthutzen auf Motordeckel und Dach, Lufteinlässe hinter den Türen, Farben und Dekor, reduzierte Fassung.
+
+2. Teile von Gnen54 (OmegaSim CAD): Sportauspuff, Scheinwerfergläser (selbst konstruiert nach einem vorhandenen Design), Fahrwerk/Unterboden, Gestaltung und Fahrzeugdaten (Schätzwerte).
+   Creative Commons Namensnennung 4.0 (CC BY 4.0), Namensnennung „Gnen54 (OmegaSim CAD)“,
+   https://github.com/gnen54/omegasim-cad  https://creativecommons.org/licenses/by/4.0/deed.de
+
+3. Für OmegaSim rechnerisch erzeugt, ohne fremde Modelle oder Bilder: Armaturenbrett, Stahlfelgen und Reifen, Lenkrad, Fahrer mit
+   Helm und Gurt, Rennschalen im Recaro-Stil (keine Logos, kein Produkt der Firma Recaro), Scheiben, Boden, Reflektoren, ruhende
+   Instrumente. CC BY 4.0 wie unter 2.
+
+4. Aus OmegaSim (Lukas Röseler), GNU AGPL-3.0-or-later: Pedale, Schalthebel, Innenspiegel, bewegte Instrumente.
+
+5. Dekor: als Vektorgrafik selbst gezeichnet, in Farben und Aufteilung angelehnt an den Rennwagen Nr. 20 (Brasilien 1968).
+   Ohne Sponsoren-, Team- und Fahrernamen, keine Firmenlogos. Kennzeichen im Stil brasilianischer Privatwagen der 1960er-Jahre,
+   Nummer erfunden. Schriften Michroma und Archivo Narrow (SIL Open Font License).
+
+Die Namen Karmann Ghia, VW und Porsche bezeichnen nur das Vorbild; kein Produkt dieser Firmen.

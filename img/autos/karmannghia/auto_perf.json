@@ -1,0 +1,518 @@
+{
+ "cockpitAusblenden": [
+  "Fahrer",
+  "Fahrer Handschuhe",
+  "Fahrer Helm",
+  "Fahrer Visier",
+  "Fahrer Gurt",
+  "INT_Instrumente",
+  "INT_Instrumentenringe",
+  "Lenkrad",
+  "INT_Recaro"
+ ],
+ "teile": [
+  {
+   "name": "Karosserie",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ghia_weiss.png",
+   "ecke0": 0,
+   "ecken": 32412,
+   "index0": 0,
+   "indizes": 138015
+  },
+  {
+   "name": "Streifen blau",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "ghia_blau.png",
+   "ecke0": 32412,
+   "ecken": 2208,
+   "index0": 138015,
+   "indizes": 6708
+  },
+  {
+   "name": "Streifen rot",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "ghia_rot.png",
+   "ecke0": 34620,
+   "ecken": 3226,
+   "index0": 144723,
+   "indizes": 11781
+  },
+  {
+   "name": "Dichtungen schwarz",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "ghia_schwarz.png",
+   "ecke0": 37846,
+   "ecken": 6528,
+   "index0": 156504,
+   "indizes": 19755
+  },
+  {
+   "name": "Blinker hinten",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "ghia_blinker.png",
+   "ecke0": 44374,
+   "ecken": 195,
+   "index0": 176259,
+   "indizes": 750
+  },
+  {
+   "name": "Rücklichter",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "ghia_ruecklicht.png",
+   "ecke0": 44569,
+   "ecken": 413,
+   "index0": 177009,
+   "indizes": 1920
+  },
+  {
+   "name": "Scheinwerfertopf",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "ghia_chrom.png",
+   "ecke0": 44982,
+   "ecken": 1514,
+   "index0": 178929,
+   "indizes": 4062
+  },
+  {
+   "name": "INT_Innenhaut",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "ghia_innen.png",
+   "ecke0": 46496,
+   "ecken": 13532,
+   "index0": 182991,
+   "indizes": 36000
+  },
+  {
+   "name": "PLATE Dekor",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ghia_dekor.webp",
+   "ecke0": 60028,
+   "ecken": 3062,
+   "index0": 218991,
+   "indizes": 13647
+  },
+  {
+   "name": "Scheiben",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "ghia_glas.png",
+   "ecke0": 63090,
+   "ecken": 6659,
+   "index0": 232638,
+   "indizes": 36492
+  },
+  {
+   "name": "INT_Armaturenbrett",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "ghia_brett.png",
+   "ecke0": 69749,
+   "ecken": 14347,
+   "index0": 269130,
+   "indizes": 50397
+  },
+  {
+   "name": "INT_Handschuhfach",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "ghia_deckel.png",
+   "ecke0": 84096,
+   "ecken": 200,
+   "index0": 319527,
+   "indizes": 564
+  },
+  {
+   "name": "INT_Blenden",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "ghia_schwarz.png",
+   "ecke0": 84296,
+   "ecken": 400,
+   "index0": 320091,
+   "indizes": 1128
+  },
+  {
+   "name": "INT_Knoepfe",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "ghia_chrom.png",
+   "ecke0": 84696,
+   "ecken": 810,
+   "index0": 321219,
+   "indizes": 2400
+  },
+  {
+   "name": "INT_Instrumentenringe",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "ghia_chrom.png",
+   "ecke0": 85506,
+   "ecken": 832,
+   "index0": 323619,
+   "indizes": 4608
+  },
+  {
+   "name": "Lenkrad",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "ghia_lenkrad.png",
+   "ecke0": 86338,
+   "ecken": 2835,
+   "index0": 328227,
+   "indizes": 11268
+  },
+  {
+   "name": "Fahrer",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "ghia_anzug.png",
+   "ecke0": 89173,
+   "ecken": 3942,
+   "index0": 339495,
+   "indizes": 12696
+  },
+  {
+   "name": "Fahrer Handschuhe",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "ghia_schwarz.png",
+   "ecke0": 93115,
+   "ecken": 839,
+   "index0": 352191,
+   "indizes": 4986
+  },
+  {
+   "name": "Fahrer Helm",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "ghia_helm.png",
+   "ecke0": 93954,
+   "ecken": 220,
+   "index0": 357177,
+   "indizes": 1308
+  },
+  {
+   "name": "Fahrer Visier",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "ghia_schwarz.png",
+   "ecke0": 94174,
+   "ecken": 385,
+   "index0": 358485,
+   "indizes": 2028
+  },
+  {
+   "name": "Fahrer Gurt",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "ghia_gurt.png",
+   "ecke0": 94559,
+   "ecken": 626,
+   "index0": 360513,
+   "indizes": 3684
+  },
+  {
+   "name": "Blinkergehäuse",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "ghia_weiss.png",
+   "ecke0": 95185,
+   "ecken": 388,
+   "index0": 364197,
+   "indizes": 2304
+  },
+  {
+   "name": "Blinkergläser",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "ghia_blinker.png",
+   "ecke0": 95573,
+   "ecken": 388,
+   "index0": 366501,
+   "indizes": 2304
+  },
+  {
+   "name": "INT_Instrumente",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "ghia_uhren.webp",
+   "ecke0": 95961,
+   "ecken": 260,
+   "index0": 368805,
+   "indizes": 768
+  },
+  {
+   "name": "INT_Recaro",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "ghia_recaro.webp",
+   "ecke0": 96221,
+   "ecken": 11608,
+   "index0": 369573,
+   "indizes": 35646
+  },
+  {
+   "name": "Reflektor",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "ghia_chrom.png",
+   "ecke0": 107829,
+   "ecken": 864,
+   "index0": 405219,
+   "indizes": 3456
+  },
+  {
+   "name": "Scheinwerferglas",
+   "rolle": "scheinwerferglas",
+   "gruppe": "auto",
+   "tex": "ghia_scheinwerfer.png",
+   "ecke0": 108693,
+   "ecken": 2873,
+   "index0": 408675,
+   "indizes": 11070
+  },
+  {
+   "name": "INT_Scheibenfuss",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "ghia_brett.png",
+   "ecke0": 111566,
+   "ecken": 164,
+   "index0": 419745,
+   "indizes": 480
+  },
+  {
+   "name": "INT_Boden",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "ghia_innen.png",
+   "ecke0": 111730,
+   "ecken": 400,
+   "index0": 420225,
+   "indizes": 2100
+  },
+  {
+   "name": "Blickschutz schwarz",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "ghia_innen.png",
+   "ecke0": 112130,
+   "ecken": 708,
+   "index0": 422325,
+   "indizes": 2766
+  },
+  {
+   "name": "Lufteinlass Lippe",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "ghia_weiss.png",
+   "ecke0": 112838,
+   "ecken": 819,
+   "index0": 425091,
+   "indizes": 4608
+  },
+  {
+   "name": "Lufteinlass schwarz",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "ghia_innen.png",
+   "ecke0": 113657,
+   "ecken": 256,
+   "index0": 429699,
+   "indizes": 756
+  },
+  {
+   "name": "Chassis",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "ghia_unterboden.png",
+   "ecke0": 113913,
+   "ecken": 4675,
+   "index0": 430455,
+   "indizes": 16668
+  },
+  {
+   "name": "Auspuff",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "ghia_auspuff.png",
+   "ecke0": 118588,
+   "ecken": 3581,
+   "index0": 447123,
+   "indizes": 17598
+  },
+  {
+   "name": "Felge vorn",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "ghia_felge.png",
+   "achse": "vorn",
+   "ecke0": 122169,
+   "ecken": 7960,
+   "index0": 464721,
+   "indizes": 20040
+  },
+  {
+   "name": "Schrauben vorn",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "ghia_schraube.png",
+   "achse": "vorn",
+   "ecke0": 130129,
+   "ecken": 840,
+   "index0": 484761,
+   "indizes": 2280
+  },
+  {
+   "name": "Nabenkappe vorn",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "ghia_kappe.png",
+   "achse": "vorn",
+   "ecke0": 130969,
+   "ecken": 2562,
+   "index0": 487041,
+   "indizes": 15360
+  },
+  {
+   "name": "Ventil vorn",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "ghia_kappe.png",
+   "achse": "vorn",
+   "ecke0": 133531,
+   "ecken": 66,
+   "index0": 502401,
+   "indizes": 192
+  },
+  {
+   "name": "Trommel vorn",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "ghia_kappe.png",
+   "achse": "vorn",
+   "ecke0": 133597,
+   "ecken": 452,
+   "index0": 502593,
+   "indizes": 1344
+  },
+  {
+   "name": "Reifen vorn",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "ghia_reifen.png",
+   "achse": "vorn",
+   "ecke0": 134049,
+   "ecken": 6000,
+   "index0": 503937,
+   "indizes": 22320
+  },
+  {
+   "name": "Felge hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "ghia_felge.png",
+   "achse": "hinten",
+   "ecke0": 140049,
+   "ecken": 7960,
+   "index0": 526257,
+   "indizes": 20040
+  },
+  {
+   "name": "Schrauben hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "ghia_schraube.png",
+   "achse": "hinten",
+   "ecke0": 148009,
+   "ecken": 840,
+   "index0": 546297,
+   "indizes": 2280
+  },
+  {
+   "name": "Nabenkappe hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "ghia_kappe.png",
+   "achse": "hinten",
+   "ecke0": 148849,
+   "ecken": 2562,
+   "index0": 548577,
+   "indizes": 15360
+  },
+  {
+   "name": "Ventil hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "ghia_kappe.png",
+   "achse": "hinten",
+   "ecke0": 151411,
+   "ecken": 66,
+   "index0": 563937,
+   "indizes": 192
+  },
+  {
+   "name": "Trommel hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "ghia_kappe.png",
+   "achse": "hinten",
+   "ecke0": 151477,
+   "ecken": 452,
+   "index0": 564129,
+   "indizes": 1344
+  },
+  {
+   "name": "Reifen hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "ghia_reifen.png",
+   "achse": "hinten",
+   "ecke0": 151929,
+   "ecken": 6000,
+   "index0": 565473,
+   "indizes": 22320
+  },
+  {
+   "name": "Kennzeichen",
+   "rolle": "dekor",
+   "gruppe": "auto",
+   "tex": "ghia_kennzeichen.webp",
+   "ecke0": 157929,
+   "ecken": 60,
+   "index0": 587793,
+   "indizes": 174
+  }
+ ],
+ "ecken": 157989,
+ "indizes": 587967,
+ "indexAb": 2211846,
+ "lod": "Performance-Fassung: 220865 statt 497230 Dreiecke (Quadrik-Vereinfachung, 27.12.2026)",
+ "format": "k16",
+ "quant": {
+  "pos": [
+   -0.0005258619785308838,
+   0.44913625717163086,
+   -0.011064529418945312,
+   3.035230243246407e-05,
+   2.8966223858504924e-05,
+   6.497386144566522e-05
+  ],
+  "uv": [
+   0.5,
+   0.5,
+   1.5259254737998596e-05,
+   1.5259254737998596e-05
+  ]
+ }
+}

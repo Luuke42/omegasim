@@ -1,0 +1,122 @@
+{
+ "version": 2,
+ "style": "ghia_eigen",
+ "atlas": "img/autos/vr_cockpit_atlas.webp",
+ "atlas_n": "img/autos/vr_cockpit_atlas_n.webp",
+ "vr_eye": [
+  0.345,
+  1.135,
+  0.03
+ ],
+ "hide_old_interior": false,
+ "lenkrad": {
+  "pivot": [
+   0.3862,
+   0.875,
+   0.335
+  ],
+  "tilt_deg": 22.0,
+  "faktor": 2.8
+ },
+ "spiegel": {
+  "M": {
+   "pos": [
+    0.0,
+    1.27,
+    -1.95
+   ],
+   "yaw": 0.0
+  }
+ },
+ "ecken": 27255,
+ "indizes": 152172,
+ "teile": [
+  {
+   "name": "INT_GHIA_Cabin",
+   "gruppe": "cockpit",
+   "rolle": "cockpit",
+   "rough": 0.82,
+   "metal": 0.05,
+   "ecke0": 0,
+   "ecken": 274,
+   "index0": 0,
+   "indizes": 840
+  },
+  {
+   "name": "INT_LiveDash",
+   "gruppe": "cockpit",
+   "rolle": "cockpit_emissive",
+   "rough": 0.14,
+   "metal": 0.05,
+   "ecke0": 274,
+   "ecken": 142,
+   "index0": 840,
+   "indizes": 384
+  },
+  {
+   "name": "INT_GHIA_Controls",
+   "gruppe": "cockpit",
+   "rolle": "cockpit",
+   "rough": 0.28,
+   "metal": 0.82,
+   "ecke0": 416,
+   "ecken": 5720,
+   "index0": 1224,
+   "indizes": 26568
+  },
+  {
+   "name": "INT_Recaro",
+   "gruppe": "cockpit",
+   "rolle": "cockpit",
+   "rough": 0.88,
+   "metal": 0.04,
+   "tex": "img/autos/recaro_rot.webp",
+   "ecke0": 6136,
+   "ecken": 13370,
+   "index0": 27792,
+   "indizes": 79224
+  },
+  {
+   "name": "INT_Spiegel_M",
+   "gruppe": "fest",
+   "rolle": "spiegel_m",
+   "rough": 0.04,
+   "metal": 0.92,
+   "ecke0": 19506,
+   "ecken": 25,
+   "index0": 107016,
+   "indizes": 72
+  },
+  {
+   "name": "INT_Wheel_Ghia",
+   "gruppe": "lenkrad",
+   "rolle": "cockpit",
+   "rough": 0.8,
+   "metal": 0.05,
+   "tex": "img/autos/karmannghia/ghia_lenkrad.png",
+   "ecke0": 19531,
+   "ecken": 7724,
+   "index0": 107088,
+   "indizes": 45084
+  }
+ ],
+ "indexAb": 381570,
+ "oelInstrumente": true,
+ "format": "k16",
+ "quant": {
+  "pos": [
+   0.011140912771224976,
+   0.7880023866891861,
+   0.0958244800567627,
+   2.0594583511003282e-05,
+   1.565606801747861e-05,
+   1.7309090978156937e-05
+  ],
+  "uv": [
+   0.5030001485720277,
+   0.502995619084686,
+   1.5045620390079672e-05,
+   1.504575862328203e-05
+  ]
+ }
+}

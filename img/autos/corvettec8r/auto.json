@@ -1247,5 +1247,10 @@
     "vorschau": "vorschau_weissrot.webp"
    }
   ]
+ },
+ "pbr": {
+  "tex": "tx_body.webp",
+  "orm": "pbr_orm.webp",
+  "nrm": "pbr_nrm.webp"
  }
 }

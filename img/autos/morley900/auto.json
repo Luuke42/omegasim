@@ -1148,5 +1148,10 @@
   0.286,
   0.822,
   0.115
- ]
+ ],
+ "pbr": {
+  "tex": "ls2-morley-r900.webp",
+  "orm": "pbr_orm.webp",
+  "nrm": "pbr_nrm.webp"
+ }
 }

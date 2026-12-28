@@ -1210,5 +1210,10 @@
   "TAG_3_963_CLEARLED_0",
   "TAG_4_963_CLEARLED_0",
   "uppercos_logo_cos_0"
- ]
+ ],
+ "pbr": {
+  "tex": "tx_body.webp",
+  "orm": "pbr_orm.webp",
+  "nrm": "pbr_nrm.webp"
+ }
 }

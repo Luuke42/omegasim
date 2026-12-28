@@ -520,5 +520,10 @@
   0.36,
   0.75,
   -0.025
- ]
+ ],
+ "pbr": {
+  "tex": "sc-kongei-kk8s.webp",
+  "orm": "pbr_orm.webp",
+  "nrm": "pbr_nrm.webp"
+ }
 }

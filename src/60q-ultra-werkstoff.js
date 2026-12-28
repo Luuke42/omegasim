@@ -201,6 +201,33 @@
     if (war[0]) gl.enable(gl.DEPTH_TEST); if (war[1]) gl.enable(gl.CULL_FACE); if (war[2]) gl.enable(gl.BLEND);
     return vfU3Fertig(gl, t, aniso || 1);
   }
+  // v2.1.12 (Split-Sum IBL): 128x128 GGX DFG BRDF-Integrationstabelle (einmal beim Start auf der GPU gebacken, ~2 ms).
+  // R = F0-Skala, G = Fresnel-Offset fuer Basis- und Klarlack-Spiegelung (ohne Bit-Operatoren fuer WebGL 1 + 2).
+  function vfU3BrdfLutBacken(gl) {
+    const P = vfU3Prog(gl,
+      'attribute vec2 a; varying vec2 uv; void main(){ uv = a * 0.5 + 0.5; gl_Position = vec4(a, 0.0, 1.0); }',
+      'varying vec2 uv;'
+      + 'float vdc(float n){ float r = 0.0, f = 0.5; for (int k = 0; k < 7; k++) { float h = floor(n * 0.5); r += (n - 2.0 * h) * f; n = h; f *= 0.5; } return r; }'
+      + 'void main(){ float nv = clamp(uv.x, 0.004, 1.0), ra = clamp(uv.y, 0.025, 1.0), a = ra * ra, a2 = a * a, k = a * 0.5;'
+      + ' vec3 V = vec3(sqrt(max(1.0 - nv * nv, 0.0)), 0.0, nv); float A = 0.0, B = 0.0;'
+      + ' for (int i = 0; i < 64; i++) { float fi = float(i); vec2 Xi = vec2((fi + 0.5) * 0.015625, vdc(fi));'
+      + '  float phi = 6.2831853 * Xi.x, cosT = sqrt((1.0 - Xi.y) / (1.0 + (a2 - 1.0) * Xi.y)), sinT = sqrt(max(1.0 - cosT * cosT, 0.0));'
+      + '  vec3 H = vec3(cos(phi) * sinT, sin(phi) * sinT, cosT), L = normalize(2.0 * dot(V, H) * H - V);'
+      + '  if (L.z > 0.0) { float nl = max(L.z, 0.0), nh = max(H.z, 1e-4), vh = max(dot(V, H), 0.0);'
+      + '   float g = (nl / (nl * (1.0 - k) + k)) * (nv / (nv * (1.0 - k) + k)), gv = (g * vh) / max(nh * nv, 1e-4), x = 1.0 - vh, x2 = x * x, fc = x2 * x2 * x;'
+      + '   A += (1.0 - fc) * gv; B += fc * gv; } }'
+      + ' gl_FragColor = vec4(clamp(A * 0.015625, 0.0, 1.0), clamp(B * 0.015625, 0.0, 1.0), 0.0, 1.0); }');
+    if (!P.p) return null;
+    const t = vfU3Kachel(gl, 128, 128, false), fb = gl.createFramebuffer(), war = [gl.isEnabled(gl.DEPTH_TEST), gl.isEnabled(gl.CULL_FACE), gl.isEnabled(gl.BLEND)];
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+    gl.viewport(0, 0, 128, 128); gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND);
+    gl.useProgram(P.p);
+    const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(P.a.a); gl.vertexAttribPointer(P.a.a, 2, gl.FLOAT, false, 8, 0); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disableVertexAttribArray(P.a.a);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(fb); gl.deleteBuffer(b); gl.deleteProgram(P.p);
+    if (war[0]) gl.enable(gl.DEPTH_TEST); if (war[1]) gl.enable(gl.CULL_FACE); if (war[2]) gl.enable(gl.BLEND);
+    return t;
+  }
   // Steine einer Schicht: r Entfernung zur Zellgrenze, g Zufall je Stein, b Abstand zur Mitte.
   const VF_U3_STEIN_GLSL = 'vec3 stein(vec2 u, vec2 n){ vec2 p = u * n, i = floor(p), f = fract(p); float d1 = 9.0, d2 = 9.0; vec2 id = vec2(0.0);'
     + ' for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 o = vec2(float(x), float(y)), z = mod(i + o, n); vec2 r = o + 0.12 + 0.76 * h2(z + 3.7) - f; float d = dot(r, r);'
@@ -234,6 +261,7 @@
     if (!X.gras) throw new Error('keine Instanzen');
     X.mittel = vfU3Mittel(gl, X.gras);
     if (!X.mittel) return null;   // Vorlauf
+    X.brdfLut = vfU3BrdfLutBacken(gl);
     X.ms = Math.round(performance.now() - t0);
     VF.u3T = X;
     log('Virtuell: Ultra-Kacheln gebacken (' + X.ms + ' ms).', 'info');
@@ -287,8 +315,11 @@
   function vfU3AutosGlsl() {
     const n = VF_U3_AUTOS.lampen, m = VF_U3_AUTOS.autos;
     return 'uniform vec4 lp[' + n + ']; uniform vec4 lf[' + n + ']; uniform vec4 lr[' + n + ']; uniform float lN; uniform vec4 au[' + m + ']; uniform float auY[' + m + ']; uniform float auN; uniform vec2 auM;'
-      + 'float unterAuto(vec3 p){ float o = 1.0; for (int i = 0; i < ' + m + '; i++) { if (float(i) < auN) { vec2 d = p.xz - au[i].xy, q = abs(vec2(d.x * au[i].w + d.y * au[i].z, d.x * au[i].z - d.y * au[i].w)) - auM;'
-      + '  float e = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0), k = e < 0.0 ? 0.72 + 0.26 * (1.0 - smoothstep(-0.9, 0.0, e)) : 0.72 * exp(-e * 1.5); o *= 1.0 - k * (1.0 - smoothstep(1.0, 2.5, abs(p.y - auY[i]))); } } return o; }'
+      // v2.1.12: engerer Schweller-/Unterboden-Kontaktschatten + 4 praezise Reifen-Aufstandsflaechen (verankert jedes Rad satt auf dem Asphalt).
+      + 'float unterAuto(vec3 p){ float o = 1.0; for (int i = 0; i < ' + m + '; i++) { if (float(i) < auN) { vec2 d = p.xz - au[i].xy, l = vec2(d.x * au[i].w + d.y * au[i].z, d.x * au[i].z - d.y * au[i].w), a = abs(l), q = a - auM;'
+      + '  float e = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0), k = e < 0.0 ? 0.82 + 0.16 * (1.0 - smoothstep(-0.72, 0.0, e)) : 0.76 * exp(-e * 2.15) + 0.14 * exp(-e * 0.72);'
+      + '  vec2 tp = (a - vec2(auM.x * 0.86, auM.y * 0.62)) / vec2(max(auM.x * 0.28, 0.15), max(auM.y * 0.22, 0.20));'
+      + '  k = max(k, 0.88 * exp(-dot(tp, tp) * 1.65)); o *= 1.0 - k * (1.0 - smoothstep(0.65, 1.9, abs(p.y - auY[i]))); } } return o; }'
       + 'uniform float lGl; vec3 lDif; vec3 lSpe; void lampen(vec3 p, vec3 N, vec3 V, float nv, float ra, float f0){ lDif = vec3(0.0); lSpe = vec3(0.0); for (int i = 0; i < ' + n + '; i++) { if (float(i) < lN) { vec3 L = lp[i].xyz - p; float d2 = dot(L, L), a = 1.0 - d2 / (lp[i].w * lp[i].w); if (a > 0.0) {'
       + '  float id = inversesqrt(d2 + 0.03); L *= id; float nl = max(dot(N, L), 0.0), r = -dot(L, lr[i].xyz), k = smoothstep(-0.35, 0.75, r); vec3 E = lf[i].rgb * (k * a * a * id * id * nl); lDif += E;'
       // lGl: Glanz der Lampen nur ohne echtes Spiegelbild (60p-spiegelbild.js), dort stecken sie schon drin.
@@ -389,9 +420,11 @@
     if (vfU3Leicht()) return vfU3HartProgL(gl, werk);
     const K = vfU3FlaechenKopf(gl), eigen = werk === 'holz' || werk === 'platten', zi = !!vfU3Raum();
     return vfU3Prog(gl, VF_U3_FLAECHE_VS, K.gem + VF_U3_RAUSCH_GLSL + (zi ? vfU3ZimmerGlsl() : '') + (werk === 'bahn' ? 'uniform sampler2D staubTx; uniform vec4 staubBox; uniform float staubZeit;' : '')
-      + 'uniform sampler2D tx; uniform sampler2D korn; uniform samplerCube umwU; uniform float umwAn; uniform float maske; uniform float nass; uniform float gel; uniform float geo; uniform vec3 mass; uniform vec3 tonA; uniform vec3 tonB; uniform vec3 tonC;'
-      // Spiegelbild des Himmels, je rauer desto weicher; etwas entsaettigt (die Karte haelt fertige Bildfarben).
-      + 'vec3 himmelIn(vec3 r, float ra, float es){ if (umwAn < 0.5) return mix(horF, himF, clamp(r.y * 1.4, 0.0, 1.0)); float st = clamp(log2(ra * ra * 330.0), 0.0, 6.0); vec3 q = normalize(r + vec3(0.0, ra * 0.42, 0.0)), h = ' + (K.lod ? '0.55 * vonBild(textureCubeLodEXT(umwU, r, st).rgb) + 0.45 * vonBild(textureCubeLodEXT(umwU, q, st).rgb)' : 'vonBild(textureCube(umwU, q, st).rgb)') + '; return mix(vec3(dot(h, vec3(0.2126, 0.7152, 0.0722))) * vec3(1.03, 1.0, 0.96), h, es); }'
+      + 'uniform sampler2D tx; uniform sampler2D korn; uniform samplerCube umwU; uniform float umwAn; uniform float umwHdr; uniform float maske; uniform float nass; uniform float gel; uniform float geo; uniform vec3 mass; uniform vec3 tonA; uniform vec3 tonB; uniform vec3 tonC;'
+      // Spiegelbild des Himmels, je rauer desto weicher; v2.1.12: bei 256-px HDR-IBL direkt lineares Licht (ohne vonBild-Umkehr).
+      + 'vec3 himmelIn(vec3 r, float ra, float es){ if (umwAn < 0.5) return mix(horF, himF, clamp(r.y * 1.4, 0.0, 1.0)); float st = umwHdr > 0.5 ? clamp(ra * 5.0, 0.0, 5.0) : clamp(log2(ra * ra * 330.0), 0.0, 6.0); vec3 q = normalize(r + vec3(0.0, ra * 0.42, 0.0));'
+      + (K.lod ? ' vec3 a = textureCubeLodEXT(umwU, r, st).rgb, b = textureCubeLodEXT(umwU, q, st).rgb; vec3 h = umwHdr > 0.5 ? (0.55 * a + 0.45 * b) : (0.55 * vonBild(a) + 0.45 * vonBild(b));' : ' vec3 a = textureCube(umwU, q, st).rgb; vec3 h = umwHdr > 0.5 ? a : vonBild(a);')
+      + ' return mix(vec3(dot(h, vec3(0.2126, 0.7152, 0.0722))) * vec3(1.03, 1.0, 0.96), h, es); }'
       + 'void main(){ vec3 V = auge - vw; float w = length(V); V /= w; vec2 P = vw.xz; bool rein = vuv.y < -0.5;'
       + (eigen ? ' vec4 t = vec4(0.5); vec3 al = vec3(0.3);' : ' vec4 t = rein ? vec4(0.90, 0.90, 0.90, 0.3) : texture2D(tx, vuv); vec3 al = pow(t.rgb, vec3(2.2)) * vc;')
       + ' vec3 N = vec3(0.0, 1.0, 0.0); vec4 r1 = texture2D(rausch, P * 0.0123), r2 = texture2D(rausch, P * 0.171 + 0.31), r3 = texture2D(rausch, P * 0.0031 + 0.17); float ra = 0.5, f0 = 0.04, mk = 0.0, es = 0.70; vec2 nd = vec2(0.0);'
@@ -592,8 +625,9 @@
     bind(6, T.wies, 'wies');
     vfU3LampenKBinden(gl, u, 7);   // 60v3-lampenkarte.js
     vfU3KarteBinden(gl, u, 3);
-    const umw = VF.umw && VF.umw.fertig && !VF.umwPass ? VF.umw.tex : null;
+    const umw = VF.umw && VF.umw.fertig && !VF.umwPass ? ((VF.umw.prefFertig && VF.umw.prefTex) || VF.umw.tex) : null;
     if (u.umwAn) gl.uniform1f(u.umwAn, umw ? 1 : 0);
+    if (u.umwHdr) gl.uniform1f(u.umwHdr, (umw && VF.umw.hdr) ? 1 : 0);
     bind(5, umw, 'umwU', gl.TEXTURE_CUBE_MAP);
     if (u.nass) gl.uniform1f(u.nass, vfSchneeAktiv() ? 0 : vfRegenStaerke());
     if (u.gel) gl.uniform1f(u.gel, F.echt ? 1 : 0);

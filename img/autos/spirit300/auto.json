@@ -490,5 +490,10 @@
   "DRIVER_s_7",
   "DRIVERHAND_s_1",
   "OUTSIDE_s_3"
- ]
+ ],
+ "pbr": {
+  "tex": "sc-spirit-300.webp",
+  "orm": "pbr_orm.webp",
+  "nrm": "pbr_nrm.webp"
+ }
 }

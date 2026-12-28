@@ -372,5 +372,10 @@
    ],
    "yaw": -14.0
   }
+ },
+ "pbr": {
+  "tex": "fusca_blau.png",
+  "orm": "pbr_orm.webp",
+  "nrm": "pbr_nrm.webp"
  }
 }

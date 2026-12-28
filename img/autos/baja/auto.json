@@ -717,5 +717,10 @@
    "INT_Lenkrad"
   ]
  },
- "perf": "auto_perf"
+ "perf": "auto_perf",
+ "pbr": {
+  "tex": "baja_blau.png",
+  "orm": "pbr_orm.webp",
+  "nrm": "pbr_nrm.webp"
+ }
 }

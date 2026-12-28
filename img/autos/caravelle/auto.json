@@ -391,5 +391,10 @@
   "Fahrer",
   "Armaturenbrett",
   "Innenraum"
- ]
+ ],
+ "pbr": {
+  "tex": "caravelle_weiss.png",
+  "orm": "pbr_orm.webp",
+  "nrm": "pbr_nrm.webp"
+ }
 }

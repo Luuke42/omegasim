@@ -5,17 +5,18 @@
  "atlas_n": "img/autos/vr_cockpit_atlas_n.webp",
  "vr_eye": [
   0.312,
-  0.868,
-  -0.14
+  0.895,
+  0.14
  ],
  "cockpitFov": 70,
- "cockpitNeig": 3.0,
+ "cockpitNeig": 3.5,
  "cockpitAusblenden": [
   "Object_44",
   "Object_46",
   "Object_68",
   "Object_70",
-  "Object_104"
+  "Object_104",
+  "Object_82"
  ],
  "hide_old_interior": false,
  "spiegel": {

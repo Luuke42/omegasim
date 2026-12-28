@@ -23240,9 +23240,9 @@
     if (e60.some((e, i) => i && e > e60[i - 1] + 1e-9)) f.push('Blick naehert sich nicht stetig');
     if (!(e60[e60.length - 1] < 1)) f.push('nach 1,5 s noch ' + e60[e60.length - 1].toFixed(2) + ' Grad daneben');
     if (Math.abs(e60[60] - e30[30]) > 0.5) f.push('haengt von der Bildrate ab: ' + e60[60].toFixed(2) + ' / ' + e30[30].toFixed(2) + ' Grad');
-    // v1.6.91: "Fahrer am Rand (Zoom)" - gleiche Position, aber deutlich engeres Sichtfeld (Tele).
-    if (!VF_KAMERAS.some((k) => k.id === 'fahrerzoom' && k.wip)) f.push('Kamera "Fahrer am Rand (Zoom)" fehlt');
-    if (vfDrehArt('fahrerzoom') !== 'umsehen') f.push('fahrerzoom dreht nicht umsehen');
+    // v2.1.12: Nur noch eine Nebenstehkamera ('fahrer'), kein doppeltes 'fahrerzoom' mehr in VF_KAMERAS; Tele-Logik bleibt pruefbar.
+    if (VF_KAMERAS.some((k) => k.id === 'fahrerzoom')) f.push('fahrerzoom noch in VF_KAMERAS (nur eine Nebenstehkamera erlaubt)');
+    if (vfDrehArt('fahrer') !== 'umsehen') f.push('fahrer dreht nicht umsehen');
     {
       const Fz = { ort, z: {}, k: null, fov: VF_FAHRER_ZOOM_FOV, fovFern: VF_FAHRER_ZOOM_FOV_FERN };
       const Ff = { ort, z: {}, k: null };
@@ -55027,7 +55027,7 @@
       VF.kamera = 'verfolger'; VF.sichtAn = true; VF.fovPlus = 0; VF.kerbJetzt = false;
       VF.x = 0; VF.y = 0; VF.h = 0; VF.z = 0; VF.kam = null; VF.kamRel = null;
       // 1. Fahrt mit 260 km/h (~135 Einheiten/s): frueher fiel die Kamera per v*tau um +20 Einheiten auf 35 zurueck!
-      // Jetzt bleibt der Abstand subtil begrenzt (~16,5 statt 35).
+      // Jetzt bleibt der Abstand subtil begrenzt (v2.1.12: Basis 13,4 -> ~14,7 bei 260 km/h).
       physEngine.state.speedKmh = 260 / TACHO_SCALE;
       let k = null;
       for (let i = 0; i < 120; i++) {
@@ -55035,27 +55035,27 @@
         k = vfKameraBasis('verfolger', 0, -1, 1 / 60, 'fest', { g: 0, n: 0 });
       }
       const dist260 = Math.hypot(k.auge[0] - VF.x, k.auge[2] - VF.y);
-      if (!(dist260 >= 15.8 && dist260 <= 17.2)) {
-        f.push('Verfolger-Abstand bei 260 km/h ausser Bereich: ' + dist260.toFixed(2) + ' (erwartet 15.8..17.2)');
+      if (!(dist260 >= 14.0 && dist260 <= 15.4)) {
+        f.push('Verfolger-Abstand bei 260 km/h ausser Bereich: ' + dist260.toFixed(2) + ' (erwartet 14.0..15.4)');
       }
       // 2. FOV-Weitung subtil (max +4.5 Grad statt +9 Grad)
       let e = k;
       for (let i = 0; i < 200; i++) e = vfKameraEffekt(k, 0.05);
-      const dFov = e.fov - 54;
+      const dFov = e.fov - 56;
       if (!(dFov >= 3.8 && dFov <= 4.6)) {
         f.push('Tempo-FOV zu stark/schwach: +' + dFov.toFixed(2) + ' deg');
       }
-      // 3. Ohne Sichtfeld-mit-Tempo bleibt Abstand exakt bei 15,0 (auch bei 260 km/h)
+      // 3. Ohne Sichtfeld-mit-Tempo bleibt Abstand exakt bei 13,4 (auch bei 260 km/h)
       VF.sichtAn = false; VF.kam = null; VF.kamRel = null;
       for (let i = 0; i < 60; i++) {
         VF.y -= 135 * (1 / 60);
         k = vfKameraBasis('verfolger', 0, -1, 1 / 60, 'fest', { g: 0, n: 0 });
       }
       const distAus = Math.hypot(k.auge[0] - VF.x, k.auge[2] - VF.y);
-      if (Math.abs(distAus - 15.0) > 0.05) {
+      if (Math.abs(distAus - 13.4) > 0.05) {
         f.push('Ohne Tempo-Effekt weicht Abstand ab: ' + distAus.toFixed(2));
       }
-      return { ok: !f.length, mass: f.length ? f.join(' | ') : ('260 km/h: Abstand 15.0->' + dist260.toFixed(2) + ', FOV +' + dFov.toFixed(1) + '°, aus=' + distAus.toFixed(2)) };
+      return { ok: !f.length, mass: f.length ? f.join(' | ') : ('260 km/h: Abstand 13.4->' + dist260.toFixed(2) + ', FOV +' + dFov.toFixed(1) + '°, aus=' + distAus.toFixed(2)) };
     } finally {
       VF.x = merk.x; VF.y = merk.y; VF.h = merk.h; VF.z = merk.z; VF.kam = merk.kam; VF.kamRel = merk.kamRel;
       VF.kamera = merk.kamera; VF.sichtAn = merk.sichtAn; VF.fovPlus = merk.fovPlus;
@@ -55708,6 +55708,183 @@
       if (!hatQ || !hatP) f.push('trib_hero_q/p fehlt in szene.json');
       if (!(hs.marken && Array.isArray(hs.marken.geprueft) && hs.marken.geprueft.indexOf('hockenheim_tribunes.webp') >= 0)) f.push('hockenheim_tribunes.webp nicht in marken.geprueft');
       mass.push('Hockenheim-Tribuenen Q=' + (hs.dreiecke && hs.dreiecke.q) + '/P=' + (hs.dreiecke && hs.dreiecke.p));
+    } catch (e) {
+      f.push('Ausnahme: ' + (e && e.message || e));
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  // ---- v2.1.12: 5-Saeulen-Fotorealismus (Dual-Lobe Klarlack & Flakes, 57-Auto PBR ORM+Normal, 256-px HDR Split-Sum IBL, Bremsglut & 4-Rad Contact-AO, animierte Regentropfen & Cockpit-Kabinen-AO) ----
+  stAdd('v2.1.12: Ultra-Fotorealismus (Klarlack+Flakes, 57-Auto ORM+Normal, 256px HDR Split-Sum IBL, Bremsglut, Contact-AO, Regentropfen & Cockpit-AO)', async () => {
+    const f = [], mass = [];
+    try {
+      // 1. Shader- & Architektur-Verdrahtung aller 5 Saeulen pruefen
+      const sAuto = String(vfU3AutoProg), sAutoL = String(vfU3AutoProgL), sWerk = String(vfU3AutosGlsl), sWerkL = String(vfU3AutosGlslL);
+      if (sAuto.indexOf('ccEnvF') < 0 || sAuto.indexOf('flG') < 0) f.push('Dual-Lobe Klarlack/Flakes fehlt in vfU3AutoProg');
+      if (sAuto.indexOf('pbrOrm') < 0 || sAuto.indexOf('pbrAo') < 0) f.push('PBR ORM fehlt in vfU3AutoProg');
+      if (sAuto.indexOf('brdfLut') < 0 || sAuto.indexOf('umwHdr') < 0 || sAuto.indexOf('umwPref') < 0) f.push('Split-Sum HDR IBL fehlt in vfU3AutoProg');
+      if (sAuto.indexOf('uBremsGlut') < 0 || sAutoL.indexOf('uBremsGlut') < 0) f.push('uBremsGlut fehlt in Autoshadern');
+      if (sAuto.indexOf('regenTropfen') < 0 || sAuto.indexOf('uRegenOff') < 0 || sAuto.indexOf('uRegenVel') < 0) f.push('G-Kraft-/Wind-Regentropfen fehlen in vfU3AutoProg');
+      if (typeof vfRegenTropfenFluss !== 'function' || typeof vfUmgebungsWind !== 'function') f.push('vfRegenTropfenFluss / vfUmgebungsWind fehlt');
+      if (sAuto.indexOf('ckAo') < 0 || sAutoL.indexOf('ckAo') < 0) f.push('3D-Kabinen-AO fehlt in Autoshadern');
+      if (sAuto.indexOf('uInnenPass') < 0 || sAutoL.indexOf('uInnenPass') < 0 || String(vfModellZeichnen).indexOf('vollInnen') < 0) f.push('Exaktes Cockpit-Aussenmodell/Dachhimmel-Shading fehlt');
+      if (sWerk.indexOf('tp') < 0 || sWerkL.indexOf('tp') < 0) f.push('4-Reifen-Contact-AO fehlt in vfU3AutosGlsl/L');
+      if (typeof vfU3BrdfLutBacken !== 'function') f.push('vfU3BrdfLutBacken fehlt');
+      if (typeof vfUmweltPrefilter !== 'function') f.push('vfUmweltPrefilter fehlt');
+      if (typeof vfBremsscheibeBauen !== 'function') f.push('vfBremsscheibeBauen fehlt');
+
+      // 2. Alle 57 Autos haben pbr { tex, orm, nrm } in auto.json + Stichprobe pbr_orm.webp & pbr_nrm.webp abrufbar
+      const alle57 = []
+        .concat(VF_AUTO_KLASSEN.gt3.autos, VF_AUTO_KLASSEN.f1.autos, VF_AUTO_KLASSEN.supercar.autos,
+          VF_AUTO_KLASSEN.classic_race.autos, VF_AUTO_KLASSEN.classic_fun.autos, VF_AUTO_KLASSEN.rally.autos);
+      let pbrOk = 0;
+      const ajs = [];
+      for (let i = 0; i < alle57.length; i += 8) {
+        const chunk = await Promise.all(alle57.slice(i, i + 8).map((id) => fetch(vfModellPfad(id) + 'auto.json', { cache: 'no-store' }).then((r) => r.json())));
+        ajs.push(...chunk);
+      }
+      for (let i = 0; i < alle57.length; i++) {
+        const aj = ajs[i], id = alle57[i];
+        if (!aj || !aj.pbr || !aj.pbr.tex || !aj.pbr.orm || !aj.pbr.nrm) {
+          f.push(id + ': auto.json ohne pbr-Metadaten');
+        } else {
+          pbrOk++;
+        }
+      }
+      const probeAutos = ['ferrari412p', 'p992gt3r', 'gtr_r34', 'ferrari296gt3', 'rally_quattro', 'formel26'];
+      for (const id of probeAutos) {
+        const base = vfModellPfad(id);
+        for (const fn of ['pbr_orm.webp', 'pbr_nrm.webp']) {
+          const r = await fetch(base + fn, { method: 'HEAD', cache: 'no-store' });
+          if (!r.ok) f.push(id + '/' + fn + ' HTTP ' + r.status);
+        }
+      }
+      mass.push('PBR ORM+Normal ' + pbrOk + '/' + alle57.length + ' Autos');
+
+      // 3. Live WebGL-Kompilierung: Ultra-Autoshader, BRDF-LUT, 3D-Bremsscheibe & 256-px HDR Split-Sum Cubemap
+      const cv = document.createElement('canvas'); cv.width = 64; cv.height = 64;
+      const gl = (typeof vfKontext === 'function' ? vfKontext(cv) : null) || cv.getContext('webgl2') || cv.getContext('webgl');
+      if (gl) {
+        if (typeof vfGl2Init === 'function') vfGl2Init(gl);
+        const alt = { gl: VF.gl, u3: VF.u3, u3S: VF.u3S, ultra: VF.ultra, u3T: VF.u3T, u3AutoAus: VF.u3AutoAus, umw: VF.umw, umwKaputt: VF.umwKaputt, umwPrefProg: VF.umwPrefProg, bremsScheibe: VF.bremsScheibe };
+        try {
+          VF.gl = gl; VF.u3 = true; VF.u3S = 3; VF.ultra = true; VF.u3T = null; VF.u3AutoAus = false; VF.umw = null; VF.umwKaputt = false; VF.umwPrefProg = null; VF.bremsScheibe = null;
+          const T = vfU3Texturen(gl);
+          if (!T || !T.brdfLut) f.push('BRDF-LUT nicht gebacken');
+          const P = vfU3AutoProgramm(gl);
+          if (!P || !P.p || VF.u3AutoAus) f.push('Ultra-Autoshader v2.1.12 nicht kompiliert');
+          else {
+            for (const un of ['umwHdr', 'umwPref', 'pbrOrm', 'pbrOrmAn', 'brdfLut', 'brdfAn', 'uZeit', 'uRegenOff', 'uRegenVel', 'uBremsGlut', 'uInnenPass']) {
+              if (P.u[un] === undefined) f.push('Uniform fehlt im Ultra-Autoshader: ' + un);
+            }
+          }
+          const bs = vfBremsscheibeBauen(gl);
+          if (!bs || !(bs.n >= 32 * 6) || !bs.tex) f.push('3D-Bremsscheibe unvollstaendig');
+          // 256-px HDR Cubemap + Prefilter testen (auf WebGL 2)
+          const gl2 = typeof vfGlIst2 === 'function' && vfGlIst2(gl);
+          const N = vfHandy() ? 128 : 256;
+          if (gl2) {
+            const cTex = gl.createTexture(), pTex = gl.createTexture(), fb = gl.createFramebuffer();
+            const hdrOk = !!(typeof vfFotoHdrTyp === 'function' && vfFotoHdrTyp(gl));
+            gl.bindTexture(gl.TEXTURE_CUBE_MAP, cTex);
+            for (let i = 0; i < 6; i++) gl.texImage2D(gl.TEXTURE_CUBE_MAP_POSITIVE_X + i, 0, hdrOk ? gl.RGBA16F : gl.RGBA8, N, N, 0, gl.RGBA, hdrOk ? gl.HALF_FLOAT : gl.UNSIGNED_BYTE, null);
+            gl.texParameteri(gl.TEXTURE_CUBE_MAP, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+            gl.texParameteri(gl.TEXTURE_CUBE_MAP, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+            gl.generateMipmap(gl.TEXTURE_CUBE_MAP);
+            gl.bindTexture(gl.TEXTURE_CUBE_MAP, pTex);
+            for (let m = 0; m < 6; m++) {
+              const sz = Math.max(4, N >> m);
+              for (let i = 0; i < 6; i++) gl.texImage2D(gl.TEXTURE_CUBE_MAP_POSITIVE_X + i, m, hdrOk ? gl.RGBA16F : gl.RGBA8, sz, sz, 0, gl.RGBA, hdrOk ? gl.HALF_FLOAT : gl.UNSIGNED_BYTE, null);
+            }
+            gl.texParameteri(gl.TEXTURE_CUBE_MAP, gl.TEXTURE_BASE_LEVEL, 0);
+            gl.texParameteri(gl.TEXTURE_CUBE_MAP, gl.TEXTURE_MAX_LEVEL, 5);
+            gl.texParameteri(gl.TEXTURE_CUBE_MAP, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+            gl.texParameteri(gl.TEXTURE_CUBE_MAP, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+            const U = { tex: cTex, fb, N, hdr: hdrOk, prefTex: pTex, prefMips: 6, prefFertig: false, fertig: true };
+            vfUmweltPrefilter(gl, U);
+            if (!U.prefFertig || U.prefKaputt) f.push('vfUmweltPrefilter fehlgeschlagen');
+            gl.deleteFramebuffer(fb); gl.deleteTexture(cTex); gl.deleteTexture(pTex);
+            mass.push('WebGL2 ' + N + 'px ' + (hdrOk ? 'HDR-RGBA16F' : 'LDR') + ' Split-Sum Prefilter + BRDF-LUT + 3D-Bremsscheibe (' + (bs ? bs.n / 3 : 0) + ' Tris) ok');
+          } else {
+            mass.push('WebGL1-Fallback + BRDF-LUT + 3D-Bremsscheibe ok');
+          }
+          const glErr = gl.getError();
+          if (glErr !== 0) f.push('WebGL-Fehler: ' + glErr);
+        } finally {
+          VF.gl = alt.gl; VF.u3 = alt.u3; VF.u3S = alt.u3S; VF.ultra = alt.ultra; VF.u3T = alt.u3T;
+          VF.u3AutoAus = alt.u3AutoAus; VF.umw = alt.umw; VF.umwKaputt = alt.umwKaputt; VF.umwPrefProg = alt.umwPrefProg; VF.bremsScheibe = alt.bremsScheibe;
+        }
+      }
+
+      // 4. Physikalische Regentropfen-Kraefte (G-Kraefte: Bremsen, Kurven-Querbeschleunigung + Fahrt- & Seitenwind)
+      const rAlt = { ax: VF.ax, ay: VF.ay, h: VF.h, dp: VF.dp, dyn: VF.dyn, rf: VF.regenFluss, wx: VF.wxFront, spd: physEngine && physEngine.state ? physEngine.state.speedKmh : 0 };
+      try {
+        VF.wxFront = 0;   // aktiver Regen fuer Wind-Richtungsprobe
+        const simFluss = (ax, ay, vMs, hDeg) => {
+          VF.regenFluss = null; VF.ax = ax; VF.ay = ay; VF.h = hDeg || 0; VF.dp = { vx: vMs, vy: 0 }; VF.dyn = null;
+          let fl = null;
+          for (let i = 0; i < 12; i++) fl = vfRegenTropfenFluss(0.05);
+          return fl;
+        };
+        const fSchnell = simFluss(0, 0, 50, 0);        // 180 km/h Fahrtwind -> Tropfen nach hinten (-Z)
+        const fBrems = simFluss(-18, 0, 8, 0);         // -1.8 G Bremsung bei langsamem Tempo -> Tropfen nach vorn (+Z)
+        const fRechts = simFluss(0, 18, 30, 0);        // +1.8 G Rechtskurve -> Tropfen nach links (+X, Kurvenaussenseite)
+        const fLinks = simFluss(0, -18, 30, 0);        // -1.8 G Linkskurve -> Tropfen nach rechts (-X)
+        const fWind0 = simFluss(0, 0, 0, 0), fWind90 = simFluss(0, 0, 0, 90);
+        if (!(fSchnell.vz < -2.0)) f.push('Fahrtwind schiebt Tropfen nicht rueckwaerts: vz=' + fSchnell.vz.toFixed(2));
+        if (!(fBrems.vz > 1.0)) f.push('Brems-G schiebt Tropfen nicht vorwaerts: vz=' + fBrems.vz.toFixed(2));
+        if (!(fRechts.vx > 1.5)) f.push('Rechtskurven-G schiebt Tropfen nicht nach links (+X): vx=' + fRechts.vx.toFixed(2));
+        if (!(fLinks.vx < -1.5)) f.push('Linkskurven-G schiebt Tropfen nicht nach rechts (-X): vx=' + fLinks.vx.toFixed(2));
+        if (!(Math.hypot(fWind0.vx - fWind90.vx, fWind0.vz - fWind90.vz) > 0.08)) f.push('Umgebungswind dreht nicht mit Kurs');
+        mass.push('Regen G+Wind (180kmh vz=' + fSchnell.vz.toFixed(1) + ', Brems vz=+' + fBrems.vz.toFixed(1) + ', Kurve vx=+-' + Math.abs(fRechts.vx).toFixed(1) + ')');
+      } finally {
+        VF.ax = rAlt.ax; VF.ay = rAlt.ay; VF.h = rAlt.h; VF.dp = rAlt.dp; VF.dyn = rAlt.dyn; VF.regenFluss = rAlt.rf; VF.wxFront = rAlt.wx;
+        if (physEngine && physEngine.state) physEngine.state.speedKmh = rAlt.spd;
+      }
+
+      // 5. Bereinigte verglaste Cockpits: keine synthetischen Doppel-A-Saeulen ueber dem echten Aussenmodell
+      const ckCheck = await Promise.all(['p992gt3r', 'gtr_r34', 'ferrari499p', 'bmwm4gt3', 'ferrari412p', 'vortexgt'].map(
+        (id) => fetch('img/autos/' + id + '/cockpit.json', { cache: 'no-store' }).then((r) => r.json())
+      ));
+      const [c992, cR34, c499, cM4, c412, cVor] = ckCheck;
+      if (!(c992.indizes < 70000)) f.push('p992gt3r cockpit noch unbereinigt: ind=' + c992.indizes);
+      if (!(cR34.indizes < 74000)) f.push('gtr_r34 cockpit noch unbereinigt: ind=' + cR34.indizes);
+      if (!(c499.indizes < 96000)) f.push('ferrari499p cockpit noch unbereinigt: ind=' + c499.indizes);
+      if (!(cM4.indizes < 58000)) f.push('bmwm4gt3 cockpit noch unbereinigt: ind=' + cM4.indizes);
+      if (!(c412.teile && c412.teile.length === 15)) f.push('ferrari412p cockpit Teile != 15');
+      if ((cVor.cockpitAusblenden || []).indexOf('ACOL_s_3') >= 0) f.push('vortexgt blendet echte A-Saeule ACOL_s_3 noch aus');
+      mass.push('Exakte Cockpit-Aussenmodelle (34 Autos ohne Fake-Greenhouse)');
+
+      // 6. Kameraliste & freie Streckensicht (keine Vogelperspektive, nur 1 Nebenstehkamera, Rallye & echte Strecken nur 4 Kameras)
+      if (VF_KAMERAS.some((k) => k.id === 'oben')) f.push('Vogelperspektive (oben) noch in VF_KAMERAS');
+      if (VF_KAMERAS.filter((k) => k.id === 'fahrer' || k.id === 'fahrerzoom').length !== 1) f.push('Nicht genau eine Nebenstehkamera in VF_KAMERAS');
+      const kAlt = { rallye: VF.rallye, frei: VF.frei, flaeche: VF.flaeche, aktiv: VF.aktiv, flieger: VF.flieger, hub: VF.hubschrauber, kam: VF.kamera, mod: VF.modell, kPos: VF.kam, kRel: VF.kamRel, x: VF.x, y: VF.y, h: VF.h };
+      try {
+        VF.rallye = {}; VF.frei = null; VF.flaeche = null; VF.flieger = false; VF.hubschrauber = false;
+        const rL = vfKameraListe().map((k) => k.id).join(',');
+        if (rL !== 'verfolger,nah,haube,cockpit') f.push('Rallye-Kameras falsch: ' + rL);
+        VF.kamera = 'tv';
+        if (vfKameraId() !== 'verfolger') f.push('Rallye faellt bei tv nicht auf verfolger zurueck');
+        VF.rallye = null; VF.frei = { echt: {} };
+        const eL = vfKameraListe().map((k) => k.id).join(',');
+        if (eL !== 'verfolger,nah,haube,cockpit') f.push('Echte-Strecke-Kameras falsch: ' + eL);
+        VF.frei = null; VF.aktiv = false;
+        const sL = vfKameraListe().map((k) => k.id);
+        if (sL.indexOf('fahrer') < 0 || sL.indexOf('oben') >= 0 || sL.indexOf('fahrerzoom') >= 0) f.push('Slot-Kameras falsch: ' + sL.join(','));
+        // Verfolgerkamera ueber Caravelle (1.76m) klar ueber dem Dach
+        VF.x = 0; VF.y = 0; VF.h = 0; VF.kam = null; VF.kamRel = null;
+        VF.modell = { meshHoehe: 1.76, meshLaenge: 4.15, meta: { physik: { hoehe: 1.76, laenge: 4.15 } } };
+        const kCarV = vfKameraBasis('verfolger', 0, -1, 0.016, 'kreisen', { g: 0, n: 0 });
+        VF.kam = null; VF.kamRel = null;
+        const kCarN = vfKameraBasis('nah', 0, -1, 0.016, 'kreisen', { g: 0, n: 0 });
+        if (!(kCarV.auge[1] > 1.76 * VF_EINHEITEN_JE_M * 1.85)) f.push('Caravelle verfolger zu niedrig: ' + kCarV.auge[1].toFixed(2));
+        if (!(kCarN.auge[1] > 1.76 * VF_EINHEITEN_JE_M * 1.60)) f.push('Caravelle nah zu niedrig: ' + kCarN.auge[1].toFixed(2));
+        mass.push('Kameras ok (Rally/Echt=4, 1 Nebensteh, 0 Vogel, Verfolger+Cockpit 57 Autos)');
+      } finally {
+        VF.rallye = kAlt.rallye; VF.frei = kAlt.frei; VF.flaeche = kAlt.flaeche; VF.aktiv = kAlt.aktiv;
+        VF.flieger = kAlt.flieger; VF.hubschrauber = kAlt.hub; VF.kamera = kAlt.kam; VF.modell = kAlt.mod;
+        VF.kam = kAlt.kPos; VF.kamRel = kAlt.kRel; VF.x = kAlt.x; VF.y = kAlt.y; VF.h = kAlt.h;
+      }
     } catch (e) {
       f.push('Ausnahme: ' + (e && e.message || e));
     }

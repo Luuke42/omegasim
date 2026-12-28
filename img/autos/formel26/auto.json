@@ -228,5 +228,10 @@
   -0.085
  ],
  "cockpitFov": 70,
- "cockpitNeig": 3.2
+ "cockpitNeig": 3.2,
+ "pbr": {
+  "tex": "formel26_lack.jpg",
+  "orm": "pbr_orm.webp",
+  "nrm": "pbr_nrm.webp"
+ }
 }

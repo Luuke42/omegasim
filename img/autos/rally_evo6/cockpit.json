@@ -5,8 +5,8 @@
  "atlas_n": "img/autos/vr_cockpit_atlas_n.webp",
  "vr_eye": [
   0.3205,
-  1.0413,
-  0.2978
+  1.0063,
+  0.4247
  ],
  "hide_old_interior": false,
  "lenkrad": {
@@ -203,7 +203,7 @@
   }
  },
  "cockpitFov": 64.0,
- "cockpitNeig": 5.1,
+ "cockpitNeig": 4.4,
  "format": "k16",
  "indexAb": 341166,
  "quant": {

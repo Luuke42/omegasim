@@ -589,5 +589,10 @@
  "haubeLod": "haube",
  "glas": {
   "schwarz": true
+ },
+ "pbr": {
+  "tex": "rs1-fmc-centre04.webp",
+  "orm": "pbr_orm.webp",
+  "nrm": "pbr_nrm.webp"
  }
 }

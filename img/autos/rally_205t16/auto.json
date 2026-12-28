@@ -186,5 +186,10 @@
   0.1304
  ],
  "cockpitFov": 64.0,
- "cockpitNeig": 4.9
+ "cockpitNeig": 4.9,
+ "pbr": {
+  "tex": "tex.webp",
+  "orm": "pbr_orm.webp",
+  "nrm": "pbr_nrm.webp"
+ }
 }

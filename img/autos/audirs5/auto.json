@@ -444,5 +444,10 @@
   "INT_Cage",
   "INT_Dash"
  ],
- "cockpitNeig": 3.2
+ "cockpitNeig": 3.2,
+ "pbr": {
+  "tex": "audirs5_ext_carpaint.webp",
+  "orm": "pbr_orm.webp",
+  "nrm": "pbr_nrm.webp"
+ }
 }

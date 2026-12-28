@@ -5,11 +5,11 @@
  "atlas_n": "img/autos/vr_cockpit_atlas_n.webp",
  "vr_eye": [
   0.146,
-  0.784,
-  0.265
+  0.79,
+  0.42
  ],
  "cockpitFov": 68,
- "cockpitNeig": 2.6,
+ "cockpitNeig": 3.2,
  "cockpitAusblenden": [
   "DISPLAY2_DISPLAY2_0",
   "LED_06_shift_lights_0",
@@ -71,8 +71,8 @@
   0
  ],
  "hide_old_interior": true,
- "ecken": 35037,
- "indizes": 100794,
+ "ecken": 33579,
+ "indizes": 94506,
  "teile": [
   {
    "name": "INT_VR_Cabin",
@@ -80,15 +80,15 @@
    "gruppe": "cockpit",
    "ecke0": 0,
    "index0": 0,
-   "indizes": 16644,
+   "indizes": 11772,
    "rough": 0.84
   },
   {
    "name": "INT_VR_Dash",
    "rolle": "cockpit",
    "gruppe": "cockpit",
-   "ecke0": 4166,
-   "index0": 16644,
+   "ecke0": 3068,
+   "index0": 11772,
    "indizes": 2994,
    "rough": 0.8
   },
@@ -96,8 +96,8 @@
    "name": "INT_VR_Trim",
    "rolle": "cockpit",
    "gruppe": "cockpit",
-   "ecke0": 5092,
-   "index0": 19638,
+   "ecke0": 3994,
+   "index0": 14766,
    "indizes": 6888,
    "rough": 0.34
   },
@@ -105,8 +105,8 @@
    "name": "INT_VR_Console",
    "rolle": "cockpit",
    "gruppe": "cockpit",
-   "ecke0": 7298,
-   "index0": 26526,
+   "ecke0": 6200,
+   "index0": 21654,
    "indizes": 1524,
    "rough": 0.4
   },
@@ -114,8 +114,8 @@
    "name": "INT_VR_Controls",
    "rolle": "cockpit",
    "gruppe": "cockpit",
-   "ecke0": 7702,
-   "index0": 28050,
+   "ecke0": 6604,
+   "index0": 23178,
    "indizes": 6492,
    "rough": 0.3
   },
@@ -123,8 +123,8 @@
    "name": "INT_VR_Seats",
    "rolle": "cockpit",
    "gruppe": "cockpit",
-   "ecke0": 9950,
-   "index0": 34542,
+   "ecke0": 8852,
+   "index0": 29670,
    "indizes": 4488,
    "rough": 0.78
   },
@@ -132,8 +132,8 @@
    "name": "INT_VR_Harness",
    "rolle": "cockpit",
    "gruppe": "cockpit",
-   "ecke0": 11195,
-   "index0": 39030,
+   "ecke0": 10097,
+   "index0": 34158,
    "indizes": 3096,
    "rough": 0.82
   },
@@ -141,17 +141,17 @@
    "name": "INT_VR_RollCage",
    "rolle": "cockpit",
    "gruppe": "cockpit",
-   "ecke0": 12069,
-   "index0": 42126,
-   "indizes": 2568,
+   "ecke0": 10971,
+   "index0": 37254,
+   "indizes": 1152,
    "rough": 0.34
   },
   {
    "name": "INT_LiveDash",
    "rolle": "cockpit_emissive",
    "gruppe": "lenkrad",
-   "ecke0": 12821,
-   "index0": 44694,
+   "ecke0": 11363,
+   "index0": 38406,
    "indizes": 6,
    "rough": 0.06
   },
@@ -159,8 +159,8 @@
    "name": "INT_VR_ShiftLED",
    "rolle": "cockpit_shift",
    "gruppe": "lenkrad",
-   "ecke0": 12825,
-   "index0": 44700,
+   "ecke0": 11367,
+   "index0": 38412,
    "indizes": 6,
    "rough": 0.1
   },
@@ -168,8 +168,8 @@
    "name": "INT_VR_ConsoleFace",
    "rolle": "cockpit_emissive",
    "gruppe": "cockpit",
-   "ecke0": 12829,
-   "index0": 44706,
+   "ecke0": 11371,
+   "index0": 38418,
    "indizes": 6,
    "rough": 0.08
   },
@@ -177,8 +177,8 @@
    "name": "INT_Spiegel_M",
    "rolle": "spiegel_m",
    "gruppe": "fest",
-   "ecke0": 12833,
-   "index0": 44712,
+   "ecke0": 11375,
+   "index0": 38424,
    "indizes": 72,
    "rough": 0.04
   },
@@ -186,8 +186,8 @@
    "name": "INT_Spiegel_L",
    "rolle": "spiegel_l",
    "gruppe": "fest",
-   "ecke0": 12858,
-   "index0": 44784,
+   "ecke0": 11400,
+   "index0": 38496,
    "indizes": 72,
    "rough": 0.04
   },
@@ -195,8 +195,8 @@
    "name": "INT_Spiegel_R",
    "rolle": "spiegel_r",
    "gruppe": "fest",
-   "ecke0": 12883,
-   "index0": 44856,
+   "ecke0": 11425,
+   "index0": 38568,
    "indizes": 72,
    "rough": 0.04
   },
@@ -204,8 +204,8 @@
    "name": "INT_Wheel_ferrari499p_0",
    "rolle": "cockpit",
    "gruppe": "lenkrad",
-   "ecke0": 12908,
-   "index0": 44928,
+   "ecke0": 11450,
+   "index0": 38640,
    "indizes": 4161,
    "rough": 0.42,
    "tex": "img/autos/ferrari499p/tx_963_clearled.webp"
@@ -214,8 +214,8 @@
    "name": "INT_Wheel_ferrari499p_1",
    "rolle": "cockpit",
    "gruppe": "lenkrad",
-   "ecke0": 14758,
-   "index0": 49089,
+   "ecke0": 13300,
+   "index0": 42801,
    "indizes": 2694,
    "rough": 0.42,
    "tex": "img/autos/ferrari499p/tx_963_sw_carbon.webp"
@@ -224,8 +224,8 @@
    "name": "INT_Wheel_ferrari499p_3",
    "rolle": "cockpit",
    "gruppe": "lenkrad",
-   "ecke0": 15668,
-   "index0": 51783,
+   "ecke0": 14210,
+   "index0": 45495,
    "indizes": 66,
    "rough": 0.42,
    "tex": "img/autos/ferrari499p/tx_kers_green.webp"
@@ -234,8 +234,8 @@
    "name": "INT_Wheel_ferrari499p_4",
    "rolle": "cockpit",
    "gruppe": "lenkrad",
-   "ecke0": 15712,
-   "index0": 51849,
+   "ecke0": 14254,
+   "index0": 45561,
    "indizes": 30,
    "rough": 0.42,
    "tex": "img/autos/ferrari499p/tx_kers_red.webp"
@@ -244,8 +244,8 @@
    "name": "INT_Wheel_ferrari499p_5",
    "rolle": "cockpit",
    "gruppe": "lenkrad",
-   "ecke0": 15732,
-   "index0": 51879,
+   "ecke0": 14274,
+   "index0": 45591,
    "indizes": 12,
    "rough": 0.42,
    "tex": "img/autos/ferrari499p/tx_kers_yellow.webp"
@@ -254,8 +254,8 @@
    "name": "INT_Wheel_ferrari499p_6",
    "rolle": "cockpit",
    "gruppe": "lenkrad",
-   "ecke0": 15740,
-   "index0": 51891,
+   "ecke0": 14282,
+   "index0": 45603,
    "indizes": 36,
    "rough": 0.42,
    "tex": "img/autos/ferrari499p/tx_logo_cos.webp"
@@ -264,8 +264,8 @@
    "name": "INT_Wheel_ferrari499p_7",
    "rolle": "cockpit",
    "gruppe": "lenkrad",
-   "ecke0": 15760,
-   "index0": 51927,
+   "ecke0": 14302,
+   "index0": 45639,
    "indizes": 1980,
    "rough": 0.42,
    "tex": "img/autos/ferrari499p/tx_sw_buttons_names.webp"
@@ -274,8 +274,8 @@
    "name": "INT_Wheel_ferrari499p_8",
    "rolle": "cockpit",
    "gruppe": "lenkrad",
-   "ecke0": 16633,
-   "index0": 53907,
+   "ecke0": 15175,
+   "index0": 47619,
    "indizes": 5628,
    "rough": 0.42,
    "tex": "img/autos/ferrari499p/tx_sw_handles.webp"
@@ -284,8 +284,8 @@
    "name": "INT_Wheel_ferrari499p_9",
    "rolle": "cockpit",
    "gruppe": "lenkrad",
-   "ecke0": 18179,
-   "index0": 59535,
+   "ecke0": 16721,
+   "index0": 53247,
    "indizes": 6912,
    "rough": 0.42,
    "tex": "img/autos/ferrari499p/tx_sw_handles_grey.webp"
@@ -294,8 +294,8 @@
    "name": "INT_Wheel_ferrari499p_10",
    "rolle": "cockpit",
    "gruppe": "lenkrad",
-   "ecke0": 19621,
-   "index0": 66447,
+   "ecke0": 18163,
+   "index0": 60159,
    "indizes": 13308,
    "rough": 0.42,
    "tex": "img/autos/ferrari499p/tx_sw_metal.webp"
@@ -304,8 +304,8 @@
    "name": "INT_Wheel_ferrari499p_11",
    "rolle": "cockpit",
    "gruppe": "lenkrad",
-   "ecke0": 27043,
-   "index0": 79755,
+   "ecke0": 25585,
+   "index0": 73467,
    "indizes": 8364,
    "rough": 0.42,
    "tex": "img/autos/ferrari499p/tx_sw_plastic_grey.webp"
@@ -314,8 +314,8 @@
    "name": "INT_Wheel_ferrari499p_12",
    "rolle": "cockpit",
    "gruppe": "lenkrad",
-   "ecke0": 29787,
-   "index0": 88119,
+   "ecke0": 28329,
+   "index0": 81831,
    "indizes": 12675,
    "rough": 0.42,
    "tex": "img/autos/ferrari499p/tx_sw_switches.webp"
@@ -357,14 +357,14 @@
   }
  },
  "format": "k16",
- "indexAb": 490518,
+ "indexAb": 470106,
  "quant": {
   "pos": [
    0.0,
-   0.5330000072717667,
+   0.5245026797056198,
    0.5288117974996567,
    2.9829562585318272e-05,
-   1.3672292212503933e-05,
+   1.3412966440655828e-05,
    2.643477228390933e-05
   ],
   "uv": [

@@ -307,5 +307,10 @@
  "cockpitFov": 66,
  "cockpitAusblenden": [
   "Cockpit"
- ]
+ ],
+ "pbr": {
+  "tex": "spider_gelb.png",
+  "orm": "pbr_orm.webp",
+  "nrm": "pbr_nrm.webp"
+ }
 }

@@ -534,5 +534,10 @@
   0.41,
   0.92,
   0.06
- ]
+ ],
+ "pbr": {
+  "tex": "sc-fmc-gt4.webp",
+  "orm": "pbr_orm.webp",
+  "nrm": "pbr_nrm.webp"
+ }
 }

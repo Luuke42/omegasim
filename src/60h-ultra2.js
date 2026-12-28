@@ -465,6 +465,77 @@
     gl.useProgram(VF.prog);
   }
 
+  // ---- v2.1.12: GPU Split-Sum GGX-Vorfilterung fuer 256-px HDR-Umgebungskarte (WebGL 2, Mips 0..5) ----
+  // Laeuft nur nach einem vollstaendigen 6-Seiten-Zyklus (~0,8..3,5 s), nie je Bild (< 0,5 ms amortisiert).
+  function vfUmweltPrefilter(gl, U) {
+    if (!U || !U.prefTex || !vfGlIst2(gl) || U.prefKaputt) return;
+    try {
+      if (!VF.umwPrefProg || VF.umwPrefProg.gl !== gl) {
+        const NL = String.fromCharCode(10), lod = gl.getExtension('EXT_shader_texture_lod');
+        const P = vfU3Prog(gl,
+          'attribute vec2 a; uniform vec3 fwd; uniform vec3 right; uniform vec3 up; varying vec3 vdir;'
+          + 'void main(){ gl_Position = vec4(a, 0.0, 1.0); vdir = fwd + right * a.x + up * a.y; }',
+          'varying vec3 vdir; uniform samplerCube src; uniform float ra; uniform float res;'
+          + 'float vdc(float n){ float r = 0.0, f = 0.5; for (int k = 0; k < 5; k++) { float h = floor(n * 0.5); r += (n - 2.0 * h) * f; n = h; f *= 0.5; } return r; }'
+          + 'void main(){ vec3 N = normalize(vdir);'
+          + ' if (ra < 0.02) { gl_FragColor = vec4(min(' + (lod ? 'textureCubeLodEXT(src, N, 0.0)' : 'textureCube(src, N)') + '.rgb, vec3(48.0)), 1.0); return; }'
+          + ' vec3 upA = abs(N.z) < 0.999 ? vec3(0.0, 0.0, 1.0) : vec3(1.0, 0.0, 0.0), T = normalize(cross(upA, N)), B = cross(N, T);'
+          + ' float a = ra * ra, a2 = a * a, saTex = 2.0943951 / max(res * res, 1.0), wt = 0.0; vec3 col = vec3(0.0);'
+          + ' for (int i = 0; i < 16; i++) { float fi = float(i); vec2 Xi = vec2((fi + 0.5) * 0.0625, vdc(fi));'
+          + '  float phi = 6.2831853 * Xi.x, cosT = sqrt((1.0 - Xi.y) / (1.0 + (a2 - 1.0) * Xi.y)), sinT = sqrt(max(1.0 - cosT * cosT, 0.0));'
+          + '  vec3 H = normalize(T * (cos(phi) * sinT) + B * (sin(phi) * sinT) + N * cosT), L = normalize(2.0 * dot(N, H) * H - N);'
+          + '  float nl = max(dot(N, L), 0.0); if (nl > 0.0) { float nh = max(dot(N, H), 1e-4), dn = nh * nh * (a2 - 1.0) + 1.0;'
+          + '   float pdf = max(a2 / (12.5663706 * dn * dn), 1e-4), ml = clamp(0.5 * log2(1.0 / (16.0 * pdf * saTex)) + 0.75, 0.0, 6.0);'
+          + '   col += min(' + (lod ? 'textureCubeLodEXT(src, L, ml)' : 'textureCube(src, L)') + '.rgb, vec3(48.0)) * nl; wt += nl; } }'
+          + ' gl_FragColor = vec4(col / max(wt, 1e-4), 1.0); }', lod ? '#extension GL_EXT_shader_texture_lod : enable' + NL : '');
+        if (!P.p) return;
+        const b = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, b);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+        VF.umwPrefProg = { gl, P, b, fb: gl.createFramebuffer() };
+      }
+      const W = VF.umwPrefProg, P = W.P;
+      vfU3OhneSchere(gl, () => {
+        const warD = gl.isEnabled(gl.DEPTH_TEST), warC = gl.isEnabled(gl.CULL_FACE), warB = gl.isEnabled(gl.BLEND);
+        vfGl2VaoEnde(gl);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, W.fb);
+        gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND);
+        gl.useProgram(P.p);
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_CUBE_MAP, U.tex);
+        gl.uniform1i(P.u.src, 0);
+        gl.uniform1f(P.u.res, U.N);
+        gl.bindBuffer(gl.ARRAY_BUFFER, W.b);
+        gl.enableVertexAttribArray(P.a.a);
+        gl.vertexAttribPointer(P.a.a, 2, gl.FLOAT, false, 8, 0);
+        const mips = U.prefMips || 6;
+        for (let m = 0; m < mips; m++) {
+          const sz = Math.max(4, U.N >> m);
+          gl.viewport(0, 0, sz, sz);
+          gl.uniform1f(P.u.ra, m / Math.max(1, mips - 1));
+          for (let f = 0; f < 6; f++) {
+            gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_CUBE_MAP_POSITIVE_X + f, U.prefTex, m);
+            if (m === 0 && f === 0 && !U.prefGeprueft) {
+              U.prefGeprueft = true;
+              if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) { U.prefKaputt = true; break; }
+            }
+            const [fw, rt, up] = VF_UMW_SEITEN[f];
+            gl.uniform3f(P.u.fwd, fw[0], fw[1], fw[2]);
+            gl.uniform3f(P.u.right, rt[0], rt[1], rt[2]);
+            gl.uniform3f(P.u.up, up[0], up[1], up[2]);
+            gl.drawArrays(gl.TRIANGLES, 0, 3);
+          }
+          if (U.prefKaputt) break;
+        }
+        gl.disableVertexAttribArray(P.a.a);
+        gl.bindTexture(gl.TEXTURE_CUBE_MAP, null);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, VF.zielFb || null);
+        if (warD) gl.enable(gl.DEPTH_TEST); if (warC) gl.enable(gl.CULL_FACE); if (warB) gl.enable(gl.BLEND);
+      });
+      if (!U.prefKaputt) U.prefFertig = true;
+    } catch (e) { U.prefKaputt = true; gl.bindFramebuffer(gl.FRAMEBUFFER, VF.zielFb || null); }
+  }
+
   // ---- Spiegelungen: Umgebung (Boden, Strecke, Baeume) in der Wuerfelkarte, eine Seite je Bild ----
   function vfUltraUmwelt(gl, U) {
     // v1.7.32 / v1.8.220 (Leistung): erster Aufbau schnell (jedes 2. Bild eine Seite, fertig in ~0,2 s); danach nur jedes
@@ -488,10 +559,15 @@
     const i = U.seite % 6;
     U.seite++;
     const H = VF.himmelProg, z = vfTz(), d = VF.dunstF || z.horizont, un = vfUmweltUnten();
+    const warHdr = !!VF.hdrZiel;
+    if (U.hdr && typeof vfHdrZiel === 'function') vfHdrZiel(gl, true);
     gl.bindFramebuffer(gl.FRAMEBUFFER, U.fb);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_CUBE_MAP_POSITIVE_X + i, U.tex, 0);
     gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, U.tiefe);
-    if (!U.fbGeprueft && gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) { U.ultraKaputt = true; gl.bindFramebuffer(gl.FRAMEBUFFER, VF.zielFb || null); return false; }
+    if (!U.fbGeprueft && gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) {
+      if (U.hdr && typeof vfHdrZiel === 'function') vfHdrZiel(gl, warHdr);
+      U.ultraKaputt = true; gl.bindFramebuffer(gl.FRAMEBUFFER, VF.zielFb || null); return false;
+    }
     U.fbGeprueft = true;   // v1.7.116: Status nur einmal pruefen (synchrone Abfrage)
     gl.viewport(0, 0, U.N, U.N);
     gl.clear(gl.DEPTH_BUFFER_BIT);
@@ -554,7 +630,10 @@
         if (cull) gl.enable(gl.CULL_FACE);
         gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
       }
-    } finally { VF.umwPass = false; }
+    } finally {
+      VF.umwPass = false;
+      if (U.hdr && typeof vfHdrZiel === 'function') vfHdrZiel(gl, warHdr);
+    }
     gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, null);
     gl.bindFramebuffer(gl.FRAMEBUFFER, VF.zielFb || null);
     if (U.seite >= 6) U.fertig = true;
@@ -562,6 +641,7 @@
       gl.bindTexture(gl.TEXTURE_CUBE_MAP, U.tex);
       gl.generateMipmap(gl.TEXTURE_CUBE_MAP);
       gl.texParameteri(gl.TEXTURE_CUBE_MAP, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      if (U.prefTex && U.fertig) vfUmweltPrefilter(gl, U);
       if (U.fertig) U.mipFertig = true;
     }
     return true;

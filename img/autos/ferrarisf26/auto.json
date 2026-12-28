@@ -2989,5 +2989,10 @@
  "cockpitAusblenden": [
   "MIRRORL.001",
   "MIRRORR.001"
- ]
+ ],
+ "pbr": {
+  "tex": "tx_sf25_paints.webp",
+  "orm": "pbr_orm.webp",
+  "nrm": "pbr_nrm.webp"
+ }
 }

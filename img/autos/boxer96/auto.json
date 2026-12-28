@@ -633,5 +633,10 @@
   0.34,
   0.96,
   0.08
- ]
+ ],
+ "pbr": {
+  "tex": "sc-boxer-96.webp",
+  "orm": "pbr_orm.webp",
+  "nrm": "pbr_nrm.webp"
+ }
 }

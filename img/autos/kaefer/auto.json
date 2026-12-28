@@ -377,5 +377,10 @@
    ],
    "yaw": -14.0
   }
+ },
+ "pbr": {
+  "tex": "kaefer_gelb.png",
+  "orm": "pbr_orm.webp",
+  "nrm": "pbr_nrm.webp"
  }
 }

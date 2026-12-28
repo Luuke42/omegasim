@@ -740,5 +740,10 @@
   "MUS_Cockpit_SteeringWheel",
   "MUS_Cockpit_Seat"
  ],
- "cockpitNeig": 4.0
+ "cockpitNeig": 4.0,
+ "pbr": {
+  "tex": "mustanggt3_lack.jpg",
+  "orm": "pbr_orm.webp",
+  "nrm": "pbr_nrm.webp"
+ }
 }

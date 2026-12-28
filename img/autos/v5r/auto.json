@@ -320,5 +320,10 @@
  ],
  "glas": {
   "schwarz": true
+ },
+ "pbr": {
+  "tex": "ls1-vulture-v5r.jpg",
+  "orm": "pbr_orm.webp",
+  "nrm": "pbr_nrm.webp"
  }
 }

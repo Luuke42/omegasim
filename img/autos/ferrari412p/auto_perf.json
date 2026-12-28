@@ -4,63 +4,63 @@
  "quelle": "Eigenbau in Blender 5.3 (tools/blender_ferrari412p.py) nach 1967er Ferrari-412P-Referenzfotos",
  "lizenz": "AGPL-3.0 (eigenes OmegaSim-Modell, siehe LIZENZ.txt)",
  "koordinaten": "m; +x links, +y oben, +z vorn",
- "ecken": 81124,
- "indizes": 278199,
- "indexAb": 1135736,
+ "ecken": 80953,
+ "indizes": 277629,
+ "indexAb": 1133342,
  "schritt": 32,
  "schatten": "shadow.png",
  "lichter": {
   "front": [
    [
-    0.662,
-    0.42,
-    1.741,
-    0.084
+    0.728,
+    0.479,
+    1.68,
+    0.072
    ],
    [
-    -0.662,
-    0.42,
-    1.741,
-    0.084
+    -0.728,
+    0.479,
+    1.68,
+    0.072
    ],
    [
-    0.614,
-    0.282,
-    1.934,
-    0.065
+    0.689,
+    0.313,
+    1.86,
+    0.058
    ],
    [
-    -0.614,
-    0.282,
-    1.934,
-    0.065
+    -0.689,
+    0.313,
+    1.86,
+    0.058
    ]
   ],
   "rueck": [
    [
     0.652,
-    0.41,
-    -2.057,
+    0.45,
+    -1.97,
     0.09
    ],
    [
     -0.652,
-    0.41,
-    -2.057,
+    0.45,
+    -1.97,
     0.09
    ]
   ],
   "brems": [
    [
     0.652,
-    0.41,
-    -2.057,
+    0.45,
+    -1.97,
     0.12
    ],
    [
     -0.652,
-    0.41,
-    -2.057,
+    0.45,
+    -1.97,
     0.12
    ]
   ]
@@ -82,9 +82,9 @@
   "b": 1.12,
   "vorderachse": 1.18,
   "hinterachse": -1.22,
-  "laenge": 4.185,
+  "laenge": 4.01,
   "breite": 1.81,
-  "hoehe": 0.985,
+  "hoehe": 0.955,
   "massenVerteilung": 0.67,
   "lenkGrad": 39.0,
   "bremsVorn": 0.56,
@@ -98,16 +98,16 @@
   "begrenzer": 8200.0,
   "reifen": {
    "vorn": {
-    "radius": 0.3,
-    "breite": 0.254,
-    "spur": 1.484,
+    "radius": 0.298,
+    "breite": 0.256,
+    "spur": 1.496,
     "bodenfreiheit": 0.045,
     "mu": 1.24
    },
    "hinten": {
-    "radius": 0.321,
-    "breite": 0.344,
-    "spur": 1.468,
+    "radius": 0.323,
+    "breite": 0.348,
+    "spur": 1.472,
     "bodenfreiheit": 0.045,
     "mu": 1.24
    }
@@ -137,28 +137,28 @@
    "gruppe": "auto",
    "tex": "ferrari412p_body_weissblau.webp",
    "ecke0": 0,
-   "ecken": 16696,
+   "ecken": 16509,
    "index0": 0,
-   "indizes": 63276
+   "indizes": 62958
   },
   {
    "name": "Body_Liners",
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "ferrari412p_details.webp",
-   "ecke0": 16696,
-   "ecken": 3956,
-   "index0": 63276,
-   "indizes": 12117
+   "ecke0": 16509,
+   "ecken": 3925,
+   "index0": 62958,
+   "indizes": 11781
   },
   {
    "name": "Body_Trim_Chrome",
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "ferrari412p_details.webp",
-   "ecke0": 20652,
-   "ecken": 2172,
-   "index0": 75393,
+   "ecke0": 20434,
+   "ecken": 2182,
+   "index0": 74739,
    "indizes": 5958
   },
   {
@@ -166,9 +166,9 @@
    "rolle": "glas",
    "gruppe": "auto",
    "tex": "ferrari412p_glass.webp",
-   "ecke0": 22824,
+   "ecke0": 22616,
    "ecken": 1528,
-   "index0": 81351,
+   "index0": 80697,
    "indizes": 8220
   },
   {
@@ -176,9 +176,9 @@
    "rolle": "scheinwerferglas",
    "gruppe": "auto",
    "tex": "ferrari412p_glass.webp",
-   "ecke0": 24352,
-   "ecken": 692,
-   "index0": 89571,
+   "ecke0": 24144,
+   "ecken": 672,
+   "index0": 88917,
    "indizes": 3732
   },
   {
@@ -186,39 +186,39 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "ferrari412p_details.webp",
-   "ecke0": 25044,
-   "ecken": 2762,
-   "index0": 93303,
-   "indizes": 6411
+   "ecke0": 24816,
+   "ecken": 2753,
+   "index0": 92649,
+   "indizes": 6408
   },
   {
    "name": "Details_Technik",
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "ferrari412p_details.webp",
-   "ecke0": 27806,
-   "ecken": 15884,
-   "index0": 99714,
-   "indizes": 55338
+   "ecke0": 27569,
+   "ecken": 15912,
+   "index0": 99057,
+   "indizes": 55425
   },
   {
    "name": "CHROME_Teile",
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "ferrari412p_details.webp",
-   "ecke0": 43690,
-   "ecken": 25603,
-   "index0": 155052,
-   "indizes": 80637
+   "ecke0": 43481,
+   "ecken": 25626,
+   "index0": 154482,
+   "indizes": 80634
   },
   {
    "name": "Scheinwerfer",
    "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "ferrari412p_details.webp",
-   "ecke0": 69293,
+   "ecke0": 69107,
    "ecken": 768,
-   "index0": 235689,
+   "index0": 235116,
    "indizes": 3792
   },
   {
@@ -226,9 +226,9 @@
    "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "ferrari412p_details.webp",
-   "ecke0": 70061,
+   "ecke0": 69875,
    "ecken": 1024,
-   "index0": 239481,
+   "index0": 238908,
    "indizes": 4176
   },
   {
@@ -236,9 +236,9 @@
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "ferrari412p_wheel_weissblau.webp",
-   "ecke0": 71085,
-   "ecken": 805,
-   "index0": 243657,
+   "ecke0": 70899,
+   "ecken": 807,
+   "index0": 243084,
    "indizes": 3888,
    "achse": "vorn"
   },
@@ -247,10 +247,10 @@
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "ferrari412p_wheel_weissblau.webp",
-   "ecke0": 71890,
-   "ecken": 3750,
-   "index0": 247545,
-   "indizes": 12234,
+   "ecke0": 71706,
+   "ecken": 3760,
+   "index0": 246972,
+   "indizes": 12237,
    "achse": "vorn"
   },
   {
@@ -258,9 +258,9 @@
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "ferrari412p_wheel_weissblau.webp",
-   "ecke0": 75640,
+   "ecke0": 75466,
    "ecken": 807,
-   "index0": 259779,
+   "index0": 259209,
    "indizes": 3888,
    "achse": "hinten"
   },
@@ -269,9 +269,9 @@
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "ferrari412p_wheel_weissblau.webp",
-   "ecke0": 76447,
-   "ecken": 3750,
-   "index0": 263667,
+   "ecke0": 76273,
+   "ecken": 3755,
+   "index0": 263097,
    "indizes": 12237,
    "achse": "hinten"
   },
@@ -280,9 +280,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "ferrari412p_wheel_weissblau.webp",
-   "ecke0": 80197,
-   "ecken": 927,
-   "index0": 275904,
+   "ecke0": 80028,
+   "ecken": 925,
+   "index0": 275334,
    "indizes": 2295
   }
  ],
@@ -329,31 +329,31 @@
  },
  "vr_eye": [
   0.268,
-  0.7,
-  -0.175
+  0.683,
+  -0.185
  ],
  "spiegel3d": {
   "L": {
    "pos": [
-    0.708,
-    0.695,
-    0.84
+    0.715,
+    0.745,
+    0.83
    ],
    "yaw": 14.0
   },
   "R": {
    "pos": [
-    -0.708,
-    0.695,
-    0.84
+    -0.715,
+    0.745,
+    0.83
    ],
    "yaw": -14.0
   },
   "M": {
    "pos": [
     0.0,
-    0.905,
-    -2.06
+    0.882,
+    -1.973
    ],
    "yaw": 0.0
   }
@@ -365,12 +365,12 @@
  "format": "k16",
  "quant": {
   "pos": [
-   2.9802322387695312e-08,
-   0.2201095074415207,
-   -0.018472671508789062,
-   2.8015457285397525e-05,
-   2.1967518121157813e-05,
-   6.408924535046484e-05
+   -2.8014183044433594e-05,
+   0.20511746406555176,
+   -0.02256828546524048,
+   2.824471970191243e-05,
+   2.1510870087720486e-05,
+   6.152362620044344e-05
   ],
   "uv": [
    0.5,

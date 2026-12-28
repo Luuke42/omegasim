@@ -5,15 +5,15 @@
  "atlas_n": "img/autos/ferrari412p/cockpit_atlas_n.webp",
  "vr_eye": [
   0.268,
-  0.7,
-  -0.175
+  0.683,
+  -0.185
  ],
  "hide_old_interior": true,
  "lenkrad": {
   "pivot": [
    0.268,
-   0.5,
-   0.265
+   0.49,
+   0.255
   ],
   "tilt_deg": 17.5,
   "faktor": 2.6
@@ -21,30 +21,30 @@
  "spiegel": {
   "L": {
    "pos": [
-    0.74,
-    0.695,
-    0.82
+    0.747,
+    0.745,
+    0.81
    ],
    "yaw": 14.0
   },
   "R": {
    "pos": [
-    -0.74,
-    0.695,
-    0.82
+    -0.747,
+    0.745,
+    0.81
    ],
    "yaw": -14.0
   },
   "M": {
    "pos": [
     0.0,
-    0.935,
-    -2.072
+    0.905,
+    -1.985
    ],
    "yaw": 0.0
   }
  },
- "ecken": 39675,
+ "ecken": 39665,
  "indizes": 126252,
  "teile": [
   {
@@ -63,7 +63,7 @@
    "gruppe": "cockpit",
    "rolle": "cockpit",
    "ecke0": 8875,
-   "ecken": 4085,
+   "ecken": 4073,
    "index0": 25266,
    "indizes": 15588,
    "rough": 0.6,
@@ -73,7 +73,7 @@
    "name": "INT_F412P_Dash",
    "gruppe": "cockpit",
    "rolle": "cockpit",
-   "ecke0": 12960,
+   "ecke0": 12948,
    "ecken": 1833,
    "index0": 40854,
    "indizes": 5904,
@@ -84,7 +84,7 @@
    "name": "INT_LiveDash",
    "gruppe": "cockpit",
    "rolle": "cockpit_emissive",
-   "ecke0": 14793,
+   "ecke0": 14781,
    "ecken": 187,
    "index0": 46758,
    "indizes": 504,
@@ -96,8 +96,8 @@
    "name": "INT_F412P_Controls",
    "gruppe": "cockpit",
    "rolle": "cockpit",
-   "ecke0": 14980,
-   "ecken": 13668,
+   "ecke0": 14968,
+   "ecken": 13666,
    "index0": 47262,
    "indizes": 45576,
    "rough": 0.16,
@@ -107,8 +107,8 @@
    "name": "INT_F412P_Accents",
    "gruppe": "cockpit",
    "rolle": "cockpit",
-   "ecke0": 28648,
-   "ecken": 1911,
+   "ecke0": 28634,
+   "ecken": 1915,
    "index0": 92838,
    "indizes": 7704,
    "rough": 0.28,
@@ -118,7 +118,7 @@
    "name": "INT_F412P_Seats",
    "gruppe": "cockpit",
    "rolle": "cockpit",
-   "ecke0": 30559,
+   "ecke0": 30549,
    "ecken": 3584,
    "index0": 100542,
    "indizes": 11664,
@@ -129,7 +129,7 @@
    "name": "INT_F412P_Harness",
    "gruppe": "cockpit",
    "rolle": "cockpit",
-   "ecke0": 34143,
+   "ecke0": 34133,
    "ecken": 532,
    "index0": 112206,
    "indizes": 1320,
@@ -140,7 +140,7 @@
    "name": "INT_Spiegel_L",
    "gruppe": "fest",
    "rolle": "spiegel_l",
-   "ecke0": 34675,
+   "ecke0": 34665,
    "ecken": 29,
    "index0": 113526,
    "indizes": 84,
@@ -151,7 +151,7 @@
    "name": "INT_Spiegel_R",
    "gruppe": "fest",
    "rolle": "spiegel_r",
-   "ecke0": 34704,
+   "ecke0": 34694,
    "ecken": 29,
    "index0": 113610,
    "indizes": 84,
@@ -162,7 +162,7 @@
    "name": "INT_Spiegel_M",
    "gruppe": "fest",
    "rolle": "spiegel_m",
-   "ecke0": 34733,
+   "ecke0": 34723,
    "ecken": 29,
    "index0": 113694,
    "indizes": 84,
@@ -173,7 +173,7 @@
    "name": "INT_F412P_WheelRim",
    "gruppe": "lenkrad",
    "rolle": "cockpit",
-   "ecke0": 34762,
+   "ecke0": 34752,
    "ecken": 994,
    "index0": 113778,
    "indizes": 4320,
@@ -184,7 +184,7 @@
    "name": "INT_F412P_WheelSpokes",
    "gruppe": "lenkrad",
    "rolle": "cockpit",
-   "ecke0": 35756,
+   "ecke0": 35746,
    "ecken": 3036,
    "index0": 118098,
    "indizes": 5406,
@@ -195,7 +195,7 @@
    "name": "INT_F412P_WheelHub",
    "gruppe": "lenkrad",
    "rolle": "cockpit",
-   "ecke0": 38792,
+   "ecke0": 38782,
    "ecken": 544,
    "index0": 123504,
    "indizes": 1536,
@@ -206,7 +206,7 @@
    "name": "INT_F412P_WheelCrest",
    "gruppe": "lenkrad",
    "rolle": "cockpit",
-   "ecke0": 39336,
+   "ecke0": 39326,
    "ecken": 339,
    "index0": 125040,
    "indizes": 1212,
@@ -215,14 +215,14 @@
   }
  ],
  "format": "k16",
- "indexAb": 555450,
+ "indexAb": 555310,
  "quant": {
   "pos": [
    0.0,
-   0.5079113766551018,
+   0.4909999892115593,
    0.21950000524520874,
-   2.2867508329230298e-05,
-   1.2845587913403634e-05,
+   2.3081136964211282e-05,
+   1.2634662379168407e-05,
    2.1073031433479873e-05
   ],
   "uv": [

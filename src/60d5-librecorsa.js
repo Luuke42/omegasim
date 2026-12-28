@@ -194,7 +194,7 @@
       muV: 1.52, muH: 1.82, bremsG: 1.82, lenkTempo: 1.08, gQuer: 1.48, gQuerV: 8.5e-5,
     },
     ferrari412p: {
-      art: 'klassik_renn', m: 850, iz: 1120, ix: 300, iy: 1100, l: 2.400, vorn: 0.440, h: 0.34, spurV: 1.48, spurH: 1.49, rV: 0.300, rH: 0.321,
+      art: 'klassik_renn', m: 850, iz: 1120, ix: 300, iy: 1100, l: 2.400, vorn: 0.440, h: 0.34, spurV: 1.50, spurH: 1.47, rV: 0.298, rH: 0.323,
       mRad: 28, kR: 245e3, jV: 0.98, jH: 1.28, fzV: 1980, fzH: 2520, ca: 0.88, caH0: 0.056, cwA: 0.84, kW: 309, motor: 'flat12', tauAuf: 0.060,
       gaenge: [116, 168, 220, 272, 326], kV: 128e3, kH: 142e3, dV: 6200, dH: 6900, sV: 42e3, sH: 26e3,
       muV: 1.50, muH: 1.78, bremsG: 1.80, lenkTempo: 1.10, gQuer: 1.46, gQuerV: 8.2e-5,

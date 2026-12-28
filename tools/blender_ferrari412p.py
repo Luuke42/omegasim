@@ -517,8 +517,8 @@ def _build_lichter_block(headlamps):
             front.append([round(px, 3), py, pz, round(rad, 3)])
             front.append([round(-px, 3), py, pz, round(rad, 3)])
     else:
-        # Analytic fallback inside the teardrop headlight recesses
-        for px, py_w, pz, rad in ((0.662, 0.490, 1.735, 0.10), (0.618, 0.375, 1.925, 0.085)):
+        # Analytic fallback inside the V5 teardrop headlight recesses
+        for px, py_w, pz, rad in ((0.732, 0.505, 1.655, 0.088), (0.695, 0.375, 1.845, 0.072)):
             py = round(py_w - spec.BODEN, 3)
             front.append([round(px, 3), py, round(pz, 3), rad])
             front.append([round(-px, 3), py, round(pz, 3), rad])
@@ -705,7 +705,7 @@ def export_omegasim(objs, headlamps):
         "schritt": 32,
         "schatten": "shadow.png",
         "lichter": lichter_block,
-        "haube": {"vor": 1.15, "hoch": 0.74},
+        "haube": {"vor": 1.08, "hoch": 0.78},
         "glas": {"alpha": 0.22, "tint": [0.72, 0.82, 0.88], "glanz": 0.95},
         "physik": physik_block,
         "teile": teile_full,
@@ -965,17 +965,17 @@ def render_previews_and_exterior_proofs(mats, tmp_pngs, proof_dir, samples=48, s
         _shoot(scene, cam, cd, os.path.join(proof_dir, "02_weissblau_rear34.png"),
                (-4.60, -4.40, 1.04), (0.0, -0.10, 0.45), 48.0, W, H, samples=samples)
 
-        # 03: Dead-on side profile (matches Photo 8 — nose RIGHT, tail LEFT)
+        # 03: Dead-on level side profile (matches real Le Mans #26 p13 — nose RIGHT, tail LEFT)
         _shoot(scene, cam, cd, os.path.join(proof_dir, "03_weissblau_side.png"),
-               (9.60, 0.0, 0.54), (0.0, 0.0, 0.46), 68.0, W, H, samples=samples)
+               (10.20, 0.0, 0.48), (0.0, 0.0, 0.48), 72.0, W, H, samples=samples)
 
         # 04: Dead-on rear tail, spare tire, straps, wire mesh, Carello lamps, quad exhausts (Photo 5)
         _shoot(scene, cam, cd, os.path.join(proof_dir, "04_weissblau_rear_deadon.png"),
-               (0.0, -6.20, 0.82), (0.0, -1.80, 0.44), 58.0, W, H, samples=samples)
+               (0.0, -6.20, 0.62), (0.0, -1.70, 0.46), 60.0, W, H, samples=samples)
 
-        # 05: Dead-on front nose valley, pontoon fenders, teardrop headlamps, mirrors (Photo 15)
+        # 05: Dead-on level front nose valley, pontoon fenders, outboard headlamps, mirrors (p14)
         _shoot(scene, cam, cd, os.path.join(proof_dir, "05_weissblau_front_deadon.png"),
-               (0.0, 6.20, 0.72), (0.0, 1.70, 0.40), 58.0, W, H, samples=samples)
+               (0.0, 6.50, 0.52), (0.0, 1.60, 0.46), 64.0, W, H, samples=samples)
 
         # 06: Rot / Blau #26 front 3/4 with electric sky-blue Campagnolo wheels (Photo 12)
         set_livery_and_wheels(mats, tmp_pngs, "rotblau")

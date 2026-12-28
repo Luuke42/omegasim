@@ -3422,13 +3422,42 @@
     if (VF.umwKaputt) return;
     if (!VF.umw) {
       const N = VF.ultra ? (vfHandy() ? 128 : 256) : VF.u3 ? (vfHandy() ? 64 : 128) : VF_UMW.groesse, tex = gl.createTexture();   // v1.7.26: Ultra feiner; v1.7.116: Rechner 256 (Fenster im Lack)
+      const fb = gl.createFramebuffer();
+      // v2.1.12: 256-px HDR (RGBA16F) Umgebungskarte + 6-Mip GGX Split-Sum Prefilter in WebGL 2 Ultra (mit automatischem LDR-Rueckfall).
+      const willHdr = !!(VF.ultra && VF.u3 && !vfHandy() && vfGlIst2(gl) && typeof vfFotoHdrTyp === 'function' && vfFotoHdrTyp(gl));
+      let hdr = false;
       gl.bindTexture(gl.TEXTURE_CUBE_MAP, tex);
-      for (let i = 0; i < 6; i++) gl.texImage2D(gl.TEXTURE_CUBE_MAP_POSITIVE_X + i, 0, gl.RGBA, N, N, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      if (willHdr) {
+        for (let i = 0; i < 6; i++) gl.texImage2D(gl.TEXTURE_CUBE_MAP_POSITIVE_X + i, 0, gl.RGBA16F, N, N, 0, gl.RGBA, gl.HALF_FLOAT, null);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_CUBE_MAP_POSITIVE_X, tex, 0);
+        hdr = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+        gl.bindFramebuffer(gl.FRAMEBUFFER, VF.zielFb || null);
+      }
+      if (!hdr) {
+        for (let i = 0; i < 6; i++) gl.texImage2D(gl.TEXTURE_CUBE_MAP_POSITIVE_X + i, 0, gl.RGBA, N, N, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      }
       gl.texParameteri(gl.TEXTURE_CUBE_MAP, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_CUBE_MAP, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_CUBE_MAP, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-      const fb = gl.createFramebuffer();
-      VF.umw = { tex, fb, N, uhr: 1e9, fertig: false };
+      let prefTex = null;
+      const prefMips = 6;
+      if (VF.ultra && VF.u3 && vfGlIst2(gl) && N >= 128) {
+        prefTex = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_CUBE_MAP, prefTex);
+        const iFmt = hdr ? gl.RGBA16F : gl.RGBA8, pTyp = hdr ? gl.HALF_FLOAT : gl.UNSIGNED_BYTE;
+        for (let m = 0; m < prefMips; m++) {
+          const sz = Math.max(4, N >> m);
+          for (let f = 0; f < 6; f++) gl.texImage2D(gl.TEXTURE_CUBE_MAP_POSITIVE_X + f, m, iFmt, sz, sz, 0, gl.RGBA, pTyp, null);
+        }
+        gl.texParameteri(gl.TEXTURE_CUBE_MAP, gl.TEXTURE_BASE_LEVEL, 0);
+        gl.texParameteri(gl.TEXTURE_CUBE_MAP, gl.TEXTURE_MAX_LEVEL, prefMips - 1);
+        gl.texParameteri(gl.TEXTURE_CUBE_MAP, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+        gl.texParameteri(gl.TEXTURE_CUBE_MAP, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_CUBE_MAP, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_CUBE_MAP, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      }
+      VF.umw = { tex, fb, N, hdr, prefTex, prefMips, prefFertig: false, uhr: 1e9, fertig: false };
     }
     const U = VF.umw;
     // v1.7.26 (Ultra): Spiegelungen mit Boden, Strecke und Baeumen - eine Seite je Bild (vfUltraUmwelt).
@@ -9363,8 +9392,25 @@
     const radTeile = teile.filter((t) => t.gruppe === 'rad');
     const diskTeile = teile.filter((t) => t.rolle === 'rotordisk');
     const istLuftModell = !!(daten.meta.flugzeug || daten.meta.helikopter);
+    // v2.1.12 (Ultra): Pro-Auto PBR ORM- (R=Cavity/Radhaus-AO, G=Roughness, B=Metallic) & Fugen-Normalmap laden.
+    const pbrMeta = (!istLuftModell && VF.ultra && daten.meta.pbr && daten.meta.pbr.tex) ? daten.meta.pbr : null;
+    const pbrTex = pbrMeta ? pbrMeta.tex : null;
+    const pbrOrm = (pbrMeta && pbrMeta.orm) ? vfTextur(gl, pfad + pbrMeta.orm, [255, 36, 20, 255]) : null;
+    const pbrNm = (pbrMeta && pbrMeta.nrm) ? vfTextur(gl, pfad + pbrMeta.nrm, [128, 128, 255, 255]) : null;
+    // v2.1.12: Reale 3D-Dach-/Fluegelhoehe & Gesamtlaenge aus den Ecken fuer freie Streckensicht in allen Verfolgerkameras.
+    let meshHoehe = 0, meshMinZ = Infinity, meshMaxZ = -Infinity;
+    if (!istLuftModell && daten.ecken && daten.ecken.length >= 24) {
+      const ee = daten.ecken;
+      for (let i = 0; i < ee.length; i += 8) {
+        const yv = ee[i + 1], zv = ee[i + 2];
+        if (yv > meshHoehe) meshHoehe = yv;
+        if (zv < meshMinZ) meshMinZ = zv;
+        if (zv > meshMaxZ) meshMaxZ = zv;
+      }
+    }
+    const meshLaenge = (meshMaxZ > meshMinZ) ? (meshMaxZ - meshMinZ) : 0;
     return { pfad, meta: daten.meta, d: daten.meta.physik, vbo, ibo, tex, schatten, glanz: vfGlanzTextur(gl), quad,
-             livree, livreeTex, livreeGlanz,
+             livree, livreeTex, livreeGlanz, pbrTex, pbrOrm, pbrNm, meshHoehe, meshLaenge,
              ecken: istLuftModell ? daten.ecken : null,   // v1.8.13: fuer Flugzeug-/Heli-Wrack
              aufbauTeile,
              // v1.7.32 (Leistung): der Innenraum (INT_...) wirft keinen sichtbaren Schatten - nicht in die Schattenkarte.
@@ -12946,8 +12992,11 @@
         if (dx * fx + dz * fz < -VF_AUTO.L * 2.5) continue;
         // Neigung 1x: "Neigung sichtbar" gilt nur fuer das eigene Auto (v1.2.32 GEMELDET: "sollte auf
         // Stufe 1 sein"). Bremslicht, wenn das Fahrzeugmodell des NPC bremst.
+        const npcBr = !!(npc.motor && npc.motor.outputs && npc.motor.outputs.lights && npc.motor.outputs.lights.brake);
+        const npcB4 = (npc.motor && npc.motor.state && npc.motor.state.brakeTemp4) || null;
+        if (!npcB4) npc._bTemp = Math.max(25, Math.min(820, (npc._bTemp || 60) + (npcBr ? 190 : -50) * (VF.dtBild || 0.016)));
         vfModellZeichnen(gl, pv, blick, npc.modell, VF.tprog, npc.x, npc.y, npc.h, npc.feder, npc.lenkWinkel, npc.raddreh, VF.radModell, true,
-          !!(npc.motor && npc.motor.outputs && npc.motor.outputs.lights && npc.motor.outputs.lights.brake), VF_NPC_NEIGUNG, 0, auge, undefined, vfNpcBoxAnim(npc));
+          npcBr, VF_NPC_NEIGUNG, 0, auge, undefined, vfNpcBoxAnim(npc), npcB4 || (npc._bTemp > 220 ? [npc._bTemp, npc._bTemp, npc._bTemp * 0.7, npc._bTemp * 0.7] : null));
       }
     }
     // v2.0.38: Echte Speed-Dreams-Strassenautos auf dem Modellflugplatz-Parkplatz (1:1-Massstab S_M = 8.5 u/m, Licht aus).
@@ -13808,6 +13857,13 @@
     gl.depthMask(true); gl.disable(gl.BLEND);
     gl.disableVertexAttribArray(R.a);
   }
+  // v2.1.12: Einheitlicher Umgebungswind (m/s in Welt-XZ) mit natuerlichen Boeen fuer fallenden Regen & Scheibentropfen.
+  function vfUmgebungsWind(t, regen) {
+    const r = Math.max(0, Math.min(1, regen === undefined ? vfRegenStaerke() : regen));
+    const st = (1.6 + 6.4 * r) * (0.78 + 0.22 * Math.sin(t * 0.27) + 0.14 * Math.sin(t * 0.71 + 1.3));
+    const ang = 0.62 + 0.24 * Math.sin(t * 0.09);
+    return [Math.cos(ang) * st, Math.sin(ang) * st];
+  }
   function vfRegenMalen(gl, pv, auge, dt) {
     const st = vfRegenStaerke();
     if (st < 0.02) { vfBlitzMalen(gl); return; }   // v2.1.9: der erste Blitz kommt vor dem Regen (80k)
@@ -13820,12 +13876,13 @@
     if (!VF.regen) VF.regen = vfRegenBauen(gl, VF.grafik && vfWacheStufe() < 2 ? VF_REGEN_N.qual : VF_REGEN_N.perf);
     const R = VF.regen;
     R.t = (R.t + Math.min(0.1, dt || 0.016)) % 1000;
-    // Fahrtwind: die Tropfen bewegen sich relativ zum Auto rueckwaerts; der Strich zeigt die Bewegung im Bild.
+    // Fahrtwind + Umgebungswind: die Tropfen bewegen sich relativ zum Auto rueckwaerts und schraeg mit den Boeen.
     const kmh = Math.max(0, (physEngine && physEngine.state && physEngine.state.speedKmh) || 0);
     const vE = kmh / 3.6 * 100 * TRACK_UNITS_PER_CM;
     const hr = (VF.h || 0) * Math.PI / 180;
     const vx = Math.sin(hr) * vE, vz = -Math.cos(hr) * vE;
-    const fall = [0, -VF_REGEN_FALL, 0];
+    const wnd = vfUmgebungsWind((performance.now() * 0.001) % 3600, st);
+    const fall = [wnd[0] * 1.15, -VF_REGEN_FALL, wnd[1] * 1.15];
     // Strich: Weg in 0,05 s relativ zur Kamera (Fall minus eigene Bewegung), mindestens 0,8 Einheiten lang.
     let sx = (fall[0] - vx) * 0.05, sy = fall[1] * 0.05, sz = (fall[2] - vz) * 0.05;
     const sl = Math.hypot(sx, sy, sz) || 1, ml = Math.max(0.8, sl);
@@ -13882,21 +13939,32 @@
   // Verfolger -> nah -> Motorhaube -> Verfolger. Nachgefuehrt nach der ZEIT (nicht je Bild): auf einem
   // langsamen Handy lief die Kamera vorher bei weniger Bildern spuerbar hinterher.
   // v1.6.44 aus gnen54s PR 4 (b9d8853, 42ab1c6): "Seitennahe Kamera" zwischen naher Verfolgerkamera und Motorhaube.
+  // v2.1.12 BESTELLT: Keine Vogelperspektive ('oben'), nur eine Nebenstehkamera ('fahrer'), und auf Rallye
+  // sowie echten Strecken (Hockenheim, Zolder, Sachsenring, Meppen, Nordschleife) genau 4 Fahrkameras.
   const VF_KAMERAS = [{ id: 'verfolger', name: 'Verfolgerkamera' }, { id: 'nah', name: 'Nahe Verfolgerkamera' },
                       { id: 'naeher', name: 'Seitennahe Kamera' }, { id: 'haube', name: 'Motorhaube' },
                       { id: 'cockpit', name: 'Innenraum' },
-                      { id: 'oben', name: 'Von oben (Start/Ziel)' },
                       { id: 'fahrer', name: 'Fahrer am Rand', wip: true },
-                      { id: 'fahrerzoom', name: 'Fahrer am Rand (Zoom)', wip: true },
                       { id: 'tv', name: 'TV-Kamera', wip: true }];
+  const VF_KAMERAS_VIER = ['verfolger', 'nah', 'haube', 'cockpit'];
   const VF_KAMERA_STORE = 'omegasim-vf-kamera';
+  function vfKameraNurVier() {
+    return !!(VF.rallye || (VF.frei && VF.frei.echt) || (VF.flaeche && VF.flaeche.echt));
+  }
+  function vfKameraListe() {
+    if (vfKameraNurVier()) return VF_KAMERAS.filter((k) => VF_KAMERAS_VIER.indexOf(k.id) >= 0);
+    if (VF.aktiv && (VF.flieger || VF.hubschrauber)) return VF_KAMERAS.filter((k) => k.id !== 'tv');
+    return VF_KAMERAS;
+  }
   function vfKameraId() {
     if (!VF.kamera) { try { VF.kamera = localStorage.getItem(VF_KAMERA_STORE) || 'verfolger'; } catch (e) { VF.kamera = 'verfolger'; } }
-    return VF_KAMERAS.some((k) => k.id === VF.kamera) ? VF.kamera : 'verfolger';
+    const liste = vfKameraListe();
+    return liste.some((k) => k.id === VF.kamera) ? VF.kamera : 'verfolger';
   }
   function vfKameraWechseln() {
-    const i = VF_KAMERAS.findIndex((k) => k.id === vfKameraId());
-    const neu = VF_KAMERAS[(i + 1) % VF_KAMERAS.length];
+    const liste = vfKameraListe();
+    const i = liste.findIndex((k) => k.id === vfKameraId());
+    const neu = liste[(i + 1) % liste.length];
     VF.kamera = neu.id; VF.kam = null;
     vfDrehNull();   // jede Kamera beginnt in ihrer Standardansicht
     try { localStorage.setItem(VF_KAMERA_STORE, neu.id); } catch (e) { /* egal */ }
@@ -14266,8 +14334,7 @@
   }
   function vfKamera(dt) {
     const r = VF.h * Math.PI / 180, fx = Math.sin(r), fz = -Math.cos(r);
-    const idRoh = vfKameraId();
-    const id = (VF.rallye && (idRoh === 'fahrer' || idRoh === 'fahrerzoom' || idRoh === 'tv')) ? 'verfolger' : idRoh;
+    const id = vfKameraId();
     // Rechter Stick / T-F-G-H: die Drehung laeuft nach der Zeit (in der Pause ist dt 0).
     const art = vfDrehArt(id), D = vfDreh(), ein = vfDrehEingabe();
     vfDrehSchritt(D, ein[0], ein[1], dt, vfDrehGrenzen(art));
@@ -14474,16 +14541,17 @@
       else if (VF.haubeAx === undefined) VF.haubeAx = axZ;
       const dive = Math.max(-0.55, Math.min(1.35, -(VF.haubeAx || 0) / 15));
       const divePitch = dive * 0.020;
-      let vorM = baseVorM + dive * 0.025, hochM = baseHochM - Math.max(0, dive) * 0.012, thRot = 0, phRot = 0;
+      const dCk = M && M.d;
+      const bodenCk = (dCk && dCk.reifen) ? ((dCk.reifen.vorn.bodenfreiheit || 0) + (dCk.reifen.hinten.bodenfreiheit || 0)) / 2 : 0;
+      let vorM = baseVorM + dive * 0.025, hochM = baseHochM + bodenCk - Math.max(0, dive) * 0.012, thRot = 0, phRot = 0;
       if (!VF.rallye) {
-        const d = M && M.d, fe = VF.feder, g = vfFederSicht();
+        const d = dCk, fe = VF.feder, g = vfFederSicht();
         thRot = fe ? (fe.th + (VF.pitch || 0)) * g * 0.55 : (VF.pitch || 0) * 0.55;
         phRot = fe ? fe.ph * g : 0;
         const zRot = fe ? fe.z * g : 0;
         const cgH = (d && d.schwerpunktHoehe) || 0.35, zSp = d ? (d.vorderachse - d.a) : 0;
-        const boden = (d && d.reifen) ? (d.reifen.vorn.bodenfreiheit + d.reifen.hinten.bodenfreiheit) / 2 : 0;
         vorM = baseVorM + (baseHochM - cgH) * Math.sin(thRot) + dive * 0.025;
-        hochM = baseHochM + boden - zRot - (baseVorM - zSp) * Math.sin(thRot) - baseSeiteM * Math.sin(phRot) - Math.max(0, dive) * 0.012;
+        hochM = baseHochM + bodenCk - zRot - (baseVorM - zSp) * Math.sin(thRot) - baseSeiteM * Math.sin(phRot) - Math.max(0, dive) * 0.012;
       }
       const auge = [VF.x + lx * baseSeiteM * s + fx * vorM * s, hochM * s, VF.y + lz * baseSeiteM * s + fz * vorM * s];
       const baseNeig = (ckMeta && typeof ckMeta.cockpitNeig === 'number') ? ckMeta.cockpitNeig * Math.PI / 180
@@ -14562,12 +14630,26 @@
     const nah = id === 'nah', naeher = id === 'naeher';
     // v1.7.132: das RC Flugzeug ist gut doppelt so lang wie ein Auto - die Verfolger-Kameras stehen weiter weg.
     const fk = VF.flieger ? 2.2 : 1;
-    // v1.9.84: Hoehere Autos (z. B. Caravelle 1.74m, Kaefer 1.58m) heben die Verfolgerkamera leicht an.
-    const hAutoM = (VF.modell && VF.modell.meta && VF.modell.meta.physik && typeof VF.modell.meta.physik.hoehe === 'number') ? VF.modell.meta.physik.hoehe : 0;
-    const hExtra = (!VF.flieger && !VF.hubschrauber && hAutoM > 1.45) ? Math.min(0.65, (hAutoM - 1.45) * 1.4) : 0;
-    const hinten = (naeher ? 6.5 : (nah ? 9 : 15)) * fk, hoehe = (naeher ? 2.8 : (nah ? 3.8 : 8)) * fk + hExtra, tau = naeher ? 0.06 : (nah ? 0.08 : 0.15);
+    // v2.1.12 BESTELLT: Verfolgerkameras fuer alle 57 Autos nach echter Dach-/Fluegelhoehe & Fahrzeuglaenge
+    // ausgerichtet, damit Dach und Heckfluegel die Strecke voraus bei keinem Auto mehr verdecken.
+    const istLuft = !!(VF.flieger || VF.hubschrauber);
+    const sM = VF_EINHEITEN_JE_M;
+    const physH = (VF.modell && VF.modell.meta && VF.modell.meta.physik && typeof VF.modell.meta.physik.hoehe === 'number') ? VF.modell.meta.physik.hoehe : 0;
+    const bodenM = (VF.modell && VF.modell.d && VF.modell.d.reifen) ? ((VF.modell.d.reifen.vorn.bodenfreiheit || 0) + (VF.modell.d.reifen.hinten.bodenfreiheit || 0)) * 0.5 : 0;
+    const hAutoM = Math.max(physH, (VF.modell && VF.modell.meshHoehe) ? VF.modell.meshHoehe : 0) + bodenM;
+    const hRefM = hAutoM > 0.4 ? hAutoM : 1.25;
+    const lRefM = (VF.modell && VF.modell.meshLaenge > 2.0) ? VF.modell.meshLaenge
+      : ((VF.modell && VF.modell.meta && VF.modell.meta.physik && VF.modell.meta.physik.laenge) || 4.4);
+    const lOff = Math.max(-0.5, Math.min(1.0, lRefM - 4.4));
+    const hinten = istLuft ? ((naeher ? 6.5 : (nah ? 9 : 15)) * fk)
+      : (naeher ? (8.2 + lOff * 0.65) : (nah ? (10.2 + lOff * 0.80) : (13.4 + lOff * 0.95)));
+    const hoehe = istLuft ? ((naeher ? 2.8 : (nah ? 3.8 : 8)) * fk)
+      : (naeher ? ((hRefM * 1.15 + 0.68) * sM) : (nah ? ((hRefM * 1.18 + 0.88) * sM) : ((hRefM * 1.25 + 1.25) * sM)));
+    const tau = naeher ? 0.06 : (nah ? 0.08 : 0.15);
     // Gedreht kreist der SOLL-Ort um das Auto; die Nachfuehrung (tau) bleibt dieselbe.
-    const zh = (naeher ? 1.6 : (nah ? 2.0 : 1.4)) * fk + hExtra * 0.5, vor = (naeher ? 7 : (nah ? 8 : 12)) * fk;
+    const zh = istLuft ? ((naeher ? 1.6 : (nah ? 2.0 : 1.4)) * fk)
+      : (naeher ? ((hRefM * 0.78 + 0.06) * sM) : (nah ? ((hRefM * 0.78 + 0.08) * sM) : ((hRefM * 0.72 + 0.12) * sM)));
+    const vor = istLuft ? ((naeher ? 7 : (nah ? 8 : 12)) * fk) : (naeher ? 11.5 : (nah ? 13.0 : 14.0));
     // Der Hubschrauber fliegt in der Hoehe (VF.z): Kamera und Ziel folgen mit, der Kreis dreht um den Flugort.
     const hubH = VF.hubschrauber ? (VF.z || 0) : 0;
     // v1.8.210: Im Drift folgt die Verfolgerkamera weich zu 72 % dem Bewegungsvektor statt starr der Fahrzeugnase ->
@@ -14630,7 +14712,7 @@
     const a = 1 - Math.exp(-Math.max(0, dt) / tau);
     VF.kamRel = (VF.kam && VF.kamRel) ? VF.kamRel.map((q, i) => q + (sollRel[i] - q) * a) : sollRel;
     VF.kam = [VF.x + VF.kamRel[0], hubH + VF.kamRel[1], VF.y + VF.kamRel[2]];
-    return { auge: VF.kam, ziel: k.ziel, fov: naeher ? 62 : (nah ? 58 : 54), nah: naeher ? 0.3 : 0.5 };
+    return { auge: VF.kam, ziel: k.ziel, fov: naeher ? 62 : (nah ? 58 : 56), nah: naeher ? 0.3 : 0.5 };
   }
   // v1.5.84 BESTELLT: "Ghostcar sollte wie das ausgewählte Auto aussehen". Dasselbe Modell mit derselben Lackfarbe,
   // durchscheinend (VF_GEIST_ALPHA), ohne Licht, Bodenschatten und Federung. Zwei Durchgaenge: erst nur die Tiefe, dann
@@ -14710,7 +14792,8 @@
   function vfModellMalen(gl, pv, blick, auge) {
     vfModellZeichnen(gl, pv, blick, VF.modell, VF.tprog, VF.x, VF.y, VF.h, VF.feder, VF.lenkWinkel, VF.raddreh, VF.radModell,
       vfAutoLicht(typeof headlightsOn === 'undefined' ? true : !!headlightsOn),
-      !!(physEngine.outputs && physEngine.outputs.lights && physEngine.outputs.lights.brake), vfFederSicht(), VF.pitch || 0, auge, vfLack(), vfBoxAnim());
+      !!(physEngine.outputs && physEngine.outputs.lights && physEngine.outputs.lights.brake), vfFederSicht(), VF.pitch || 0, auge, vfLack(), vfBoxAnim(),
+      physEngine && physEngine.state ? physEngine.state.brakeTemp4 : null);
   }
   // v1.7.6 BESTELLT: "beim Boxenstopp soll das Auto aufgebockt werden (wie ueblich bei einem GT3-Auto), erstelle dann
   // eine Animation, wie die Raeder abgehen nach aussen und neue drankommen". Waehrend des Reifenwechsels (pitState
@@ -14773,7 +14856,71 @@
     const k = t ? t._klarKat : 0;
     return k === 1 ? 0.08 : k === 2 ? 0.58 : k === 3 ? 0.20 : basis;
   }
-  function vfModellZeichnen(gl, pv, blick, M, T, x, y, h, fe, lenkWinkel, raddreh, radModell, licht, bremst, fs, nick, auge, lackHex, boxAnim) {
+  // v2.1.12: Gemeinsame 3D-Bremsscheibe (32 Segmente, gefaste belueftete Reibscheibe + Topf + geschlitzte Stahloberflaeche)
+  // im normierten Radraum (sitzt hinter den Speichen bei x = -0.120..-0.025, Radius 0.278 < Felgeninnenbett).
+  function vfBremsscheibeBauen(gl) {
+    if (VF.bremsScheibe && VF.bremsScheibe.gl === gl) return VF.bremsScheibe;
+    if (typeof vfGl2VaoEnde === 'function') vfGl2VaoEnde(gl);   // KRITISCH WebGL 2: nie das gebundene VAO ueberschreiben!
+    const S = 32, verts = [], idx = [];
+    const addV = (x, y, z, nx, ny, nz, u, v) => { const k = verts.length / 8; verts.push(x, y, z, nx, ny, nz, u, v); return k; };
+    const ring = (xA, rA, xB, rB, nx, nr) => {
+      const b0 = verts.length / 8;
+      for (let i = 0; i <= S; i++) {
+        const a = (i / S) * Math.PI * 2, cy = Math.cos(a), sz = Math.sin(a);
+        const l = Math.hypot(nx, nr) || 1, ux = nx / l, ur = nr / l;
+        addV(xA, cy * rA, sz * rA, ux, cy * ur, sz * ur, 0.5 + cy * rA * 1.72, 0.5 + sz * rA * 1.72);
+        addV(xB, cy * rB, sz * rB, ux, cy * ur, sz * ur, 0.5 + cy * rB * 1.72, 0.5 + sz * rB * 1.72);
+      }
+      for (let i = 0; i < S; i++) {
+        const k = b0 + i * 2;
+        idx.push(k, k + 1, k + 3, k, k + 3, k + 2);
+      }
+    };
+    // Belueftete Reibscheibe aussen (x = -0.025), gefaster Aussenrand (r = 0.268..0.278), Innenbelueftung, Rueckseite (-0.120) + Alu-Topf (+0.03)
+    ring(0.03, 0.050, 0.03, 0.135, 1, 0);          // Topf-Stirnflaeche aussen
+    ring(0.03, 0.135, -0.025, 0.156, 0.45, 0.89);  // gefaste Topf-Flanke
+    ring(-0.025, 0.156, -0.025, 0.268, 1, 0);      // Haupt-Reibflaeche aussen (sichtbar durch Speichen)
+    ring(-0.025, 0.268, -0.038, 0.278, 0.70, 0.71);// Aussenfase vorn
+    ring(-0.038, 0.278, -0.108, 0.278, 0, 1);      // beluefteter Umfang
+    ring(-0.108, 0.278, -0.120, 0.268, -0.70, 0.71);// Aussenfase hinten
+    ring(-0.120, 0.268, -0.120, 0.156, -1, 0);     // Haupt-Reibflaeche innen
+    // Prozedurale 128x128 Bremsscheiben-Textur (gedrehte Rillen, 12 geschwungene J-Schlitze, eloxierter Topf + 10 Floater-Bobbins)
+    const N = 128, c = document.createElement('canvas'); c.width = c.height = N;
+    const g = c.getContext('2d'), img = g.createImageData(N, N), d = img.data;
+    for (let py = 0; py < N; py++) {
+      for (let px = 0; px < N; px++) {
+        const dx = (px / N - 0.5) / 1.72, dy = (py / N - 0.5) / 1.72, r = Math.hypot(dx, dy), ang = Math.atan2(dy, dx);
+        let R = 95, G = 98, B = 104;
+        if (r < 0.152) {
+          // Dunkel eloxierter Alu-Bremstopf + 10 silberne Floater-Bolzen bei r ~ 0.140
+          const bAng = ((ang + Math.PI) / (Math.PI * 2) * 10) % 1, bd = Math.hypot((bAng - 0.5) * 0.085, r - 0.138);
+          const bolt = bd < 0.013 ? 1 : 0;
+          const b = bolt ? 185 : (42 + Math.sin(r * 165) * 6);
+          R = b * 0.96; G = b * 0.98; B = b * 1.04;
+        } else if (r <= 0.282) {
+          // Geschliffene Grauguss-/Carbon-Keramik-Reibflaeche mit 12 geschwungenen Kuehlschlitzen
+          const groove = Math.sin(r * 420) * 14 + Math.sin(r * 165) * 9;
+          const slotP = ((ang + r * 3.8 + Math.PI * 4) / (Math.PI * 2) * 12) % 1;
+          const inSlot = slotP < 0.068 && r > 0.175 && r < 0.264;
+          const base = inSlot ? 24 : (128 + groove);
+          R = base * 0.98; G = base * 0.99; B = base * 1.03;
+        }
+        const o = (py * N + px) * 4;
+        d[o] = Math.max(0, Math.min(255, R)); d[o + 1] = Math.max(0, Math.min(255, G)); d[o + 2] = Math.max(0, Math.min(255, B)); d[o + 3] = 255;
+      }
+    }
+    g.putImageData(img, 0, 0);
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    const vbo = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), gl.STATIC_DRAW);
+    const ibo = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
+    return (VF.bremsScheibe = { gl, vbo, ibo, n: idx.length, tex });
+  }
+  function vfModellZeichnen(gl, pv, blick, M, T, x, y, h, fe, lenkWinkel, raddreh, radModell, licht, bremst, fs, nick, auge, lackHex, boxAnim, brems4) {
     if (VF.spbListe) vfSpbMerken(M, T, x, y, h, fe, lenkWinkel, raddreh, radModell, licht, bremst, fs, nick, lackHex, boxAnim);   // v2.0.14: Spiegelbild in der Fahrbahn (60p-spiegelbild.js)
     const spiegel = !!VF.spiegelPass;   // Durchgang fuer das Spiegelbild: leichte Fassung, nichts am Boden
     if (lackHex && M && M.meta && vfNurLivrees(M.meta.kennung)) lackHex = '';   // v1.8.105: nur Lackierungen, keine Lackfarbe
@@ -14797,8 +14944,9 @@
     if (haubeAnsicht && M.haubeLod === undefined && M.meta && (M.meta.haubeLod || M.meta.perfFassung)) {
       vfModellHaubeLaden(gl, M);
     }
-    const Q = (istCockpit ? M : ((haubeAnsicht && M.haubeLod && typeof M.haubeLod === 'object') ? M.haubeLod
-      : ((fern && M.lod) ? M.lod : M)));
+    const vollInnen = istCockpit && M.meta && M.meta.perfFassung && !M.meta.haubeLod && M.haubeLod && typeof M.haubeLod === 'object';
+    const Q = (vollInnen ? M.haubeLod : (istCockpit ? M : ((haubeAnsicht && M.haubeLod && typeof M.haubeLod === 'object') ? M.haubeLod
+      : ((fern && M.lod) ? M.lod : M))));
     const s = (M && M.parkSk > 0) ? M.parkSk : VF_EINHEITEN_JE_M;   // aus PR 24 von gnen54: echte 1:50-Groesse (oder 1:1 Parkplatz-Massstab)
     // v1.7.132 / v2.0.38: das RC Flugzeug bringt seine Weltmatrix mit (M.flugW); geparkte Speed-Dreams-Autos nutzen M.parkSk/M.parkY.
     const lage = M.flugW || vfMal(vfLage(x, y, h), M.parkY ? vfKette(vfT(0, M.parkY, 0), vfS(s, s, s)) : vfS(s, s, s));
@@ -14829,9 +14977,12 @@
       gl.uniform1i(u.sch, 1);
       gl.activeTexture(gl.TEXTURE1);
       gl.bindTexture(gl.TEXTURE_2D, VF.schatte ? VF.schatte.tex : vfGl2LeerSchatten(gl));
-      // v1.5.94 (G2): Umgebungskarte auf Einheit 2.
-      const umw = VF.umw && VF.umw.fertig ? VF.umw.tex : null;
+      // v1.5.94 (G2) / v2.1.12 (HDR Split-Sum IBL): Umgebungskarte (bevorzugt GGX-vorgefilterte 256-px HDR-Karte) auf Einheit 2.
+      const umwObj = VF.umw && VF.umw.fertig ? VF.umw : null;
+      const umw = umwObj ? ((umwObj.prefFertig && umwObj.prefTex) || umwObj.tex) : null;
       gl.uniform1i(u.umw, 2); gl.uniform1f(u.umwAn, umw ? 1 : 0);
+      if (u.umwHdr) gl.uniform1f(u.umwHdr, (umwObj && umwObj.hdr) ? 1 : 0);
+      if (u.umwPref) gl.uniform1f(u.umwPref, (umwObj && umwObj.prefFertig && umwObj.prefTex) ? 1 : 0);
       gl.activeTexture(gl.TEXTURE2);
       gl.bindTexture(gl.TEXTURE_CUBE_MAP, umw);
       gl.activeTexture(gl.TEXTURE0);
@@ -14995,6 +15146,7 @@
     const vrCut = ckMetaCut || ((vrCockpit && !M.flugW && typeof vfVrCutoutFuer === 'function') ? vfVrCutoutFuer(M) : null);
     const vrCutTeileRe = /^(Rumpf|Triebwerk_Cockpit|Motor_Cockpit|Triebwerkdeck|Karosserie)$/;
     if (u.uVrCut && !ckMetaCut) gl.uniform4f(u.uVrCut, vrCut ? vrCut[0] : 0, vrCut ? vrCut[1] : 0, vrCut ? vrCut[2] : 0, vrCut ? vrCut[3] : 0);
+    if (u.uInnenPass) gl.uniform1f(u.uInnenPass, vrCockpit ? 1 : 0);
     // v2.0.24: Natives Lenkrad um echte Lenksaeulen-Achse drehen (Vorzeichen: +lenkWinkel = Rechts = vfRz(+a)).
     let nativeLenkW = null;
     if (M.meta && M.meta.lenkrad && Array.isArray(M.meta.lenkrad.pivot)) {
@@ -15002,6 +15154,14 @@
       nativeLenkW = vfKette(aufbau, vfT(p[0], p[1], p[2]), vfRx(tilt), vfRz((lenkWinkel || 0) * (lr.faktor || 2.6)), vfRx(-tilt), vfT(-p[0], -p[1], -p[2]));
     }
     // v1.7.32 / v1.8.203 / v1.8.220 (Leistung): vorberechnete Teilmerkmale + gebuendelte Teilgruppen ohne RegExp je Bild.
+    // v2.1.12 (Ultra): Pro-Auto PBR ORM- & Fugen-Normalmap an Einheiten 6 & 5 fuer Haupt-Karosserieteile.
+    const hatPbr = !!(T.u3 && u.pbrOrm && M.pbrTex && M.pbrOrm);
+    if (hatPbr) {
+      gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, M.pbrOrm); gl.uniform1i(u.pbrOrm, 6);
+      if (M.pbrNm && u.ckNm) { gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, M.pbrNm); gl.uniform1i(u.ckNm, 5); }
+      gl.activeTexture(gl.TEXTURE0);
+    }
+    let cPbr = -1;
     const blattFade = [];
     for (const t of aufListe) {
       if (!t._meta) vfTeilMeta(t, M.meta);
@@ -15023,16 +15183,34 @@
         const hit = vrCutTeileRe.test(String(t.name || ''));
         gl.uniform4f(u.uVrCut, hit ? ckMetaCut[0] : 0, hit ? ckMetaCut[1] : 0, hit ? ckMetaCut[2] : 0, hit ? ckMetaCut[3] : 0);
       }
+      if (hatPbr) {
+        const pAn = (t.tex === M.pbrTex && !t._innen) ? 1 : 0;
+        if (pAn !== cPbr) {
+          gl.uniform1f(u.pbrOrmAn, pAn);
+          if (M.pbrNm && u.ckNmAn) gl.uniform1f(u.ckNmAn, pAn);
+          cPbr = pAn;
+        }
+      }
       setze(teilW, teilTint, emis, 1, 0, 1, teilKlar, 0, lackTeil && lackHex ? 1 : 0);
       teil(t, aufIbo);
     }
+    if (hatPbr && cPbr !== 0) {
+      gl.uniform1f(u.pbrOrmAn, 0);
+      if (M.pbrNm && u.ckNmAn) gl.uniform1f(u.ckNmAn, 0);
+      cPbr = 0;
+    }
     if (u.uVrCut && vrCut) gl.uniform4f(u.uVrCut, 0, 0, 0, 0);
+    if (u.uInnenPass && vrCockpit) gl.uniform1f(u.uInnenPass, 0);
     if (vrCockpit && typeof vfVrCockpitMalen === 'function') { vaoAus(); vfVrCockpitMalen(gl, T, M, aufbau, lenkWinkel, setze, () => { cVbo = null; cIbo = null; cEcke = -1; cTex = null; }); }
     dreckJetzt = 0;
     // 3. Raeder: Mitte auf Reifenradius, vorn eingeschlagen, alle drehen; rechts gespiegelt (Muttern aussen)
     const nutzRad = Q.radGruppen, radTeile = nutzRad ? nutzRad.teile : Q.radTeile, radIbo = nutzRad ? nutzRad.ibo : Q.ibo;
     const halbW = d.breite / 2;
     const eigen = fez.rad4 ? fez : null;   // v2.0.15: jedes Rad mit eigener Hoehe, eigenem Sturz, eigener Drehzahl (Rallye)
+    // v2.1.12: Belueftete 3D-Bremsscheiben mit echter Schwarzkoerper-Temperaturglut aus brakeTemp4[0..3] hinter den Felgenspeichen.
+    const zeigBremse = !!(T.u3 && u.uBremsGlut && !spiegel && !fern && !M.flugW && !M.parkSk && !(M.meta && (M.meta.flugzeug || M.meta.helikopter)));
+    if (zeigBremse && (!VF.bremsScheibe || VF.bremsScheibe.gl !== gl)) vaoAus();
+    const bremsMesh = zeigBremse ? vfBremsscheibeBauen(gl) : null;
     for (let radNr = 0; radNr < 4; radNr++) {
       const seite = (radNr & 1) ? -1 : 1, ax = radNr < 2 ? 'vorn' : 'hinten', z = radNr < 2 ? d.vorderachse : d.hinterachse;
       const r = d.reifen[ax];
@@ -15050,6 +15228,31 @@
         if (t.achse && t.achse !== ax || spiegel && vfSpbWinzig(t, radTeile)) continue;
         setze(w, VF_WEISS, 0, 1, 0, 1, t._felge, 0);
         teil(t, radIbo);
+      }
+      if (bremsMesh && ab < 0.05) {
+        const tempC = (brems4 && brems4[radNr] !== undefined) ? brems4[radNr] : (bremst ? (radNr < 2 ? 410 : 285) : 25);
+        const glut = Math.max(0, Math.min(1.35, (tempC - 240) / 520));
+        // Bei > 240 C glimmt die Scheibe sichtbar durch offene Speichen; auch kalt zeigt sie metallische Struktur hinter der Felge.
+        if (glut > 0.01 || T.ultra) {
+          const bx = radTeile.length ? (seite * r.spur / 2) : (seite * vfRadX(r, halbW));
+          const wB = vfKette(lage, vfRadOrt(bx, r.radius * (1 - q) + radY, z, eigen, radNr), dreh, vfRx(rollt),
+            vfS(seite * r.breite, 2 * r.radius, 2 * r.radius));
+          vaoAus();
+          setze(wB, VF_WEISS, 0, 1, 0, 1, 0.52, 0, 0);
+          gl.uniform1f(u.uBremsGlut, glut);
+          if (cVbo !== bremsMesh.vbo) { gl.bindBuffer(gl.ARRAY_BUFFER, bremsMesh.vbo); cVbo = bremsMesh.vbo; cEcke = -1; }
+          if (cEcke !== -2) {
+            gl.vertexAttribPointer(T.ap, 3, gl.FLOAT, false, 32, 0);
+            gl.vertexAttribPointer(T.an, 3, gl.FLOAT, false, 32, 12);
+            gl.vertexAttribPointer(T.auv, 2, gl.FLOAT, false, 32, 24);
+            cEcke = -2;
+          }
+          if (cIbo !== bremsMesh.ibo) { gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bremsMesh.ibo); cIbo = bremsMesh.ibo; }
+          if (cTex !== bremsMesh.tex) { gl.bindTexture(gl.TEXTURE_2D, bremsMesh.tex); cTex = bremsMesh.tex; }
+          gl.drawElements(gl.TRIANGLES, bremsMesh.n, gl.UNSIGNED_SHORT, 0);
+          gl.uniform1f(u.uBremsGlut, 0);
+          cEcke = -1;
+        }
       }
       // v1.7.26 (Ultra): Bewegungsunschaerfe - das Rad noch zweimal leicht verdreht und durchscheinend.
       const unsch = radTeile.length && !spiegel ? vfUltraRadUnschaerfe(x, y) * (eigen ? eigen.lauf4[radNr] : 1) : 0;
@@ -15253,7 +15456,11 @@
     VF.objId = 0;   // v2.0.8: ab hier wieder feste Welt (60o-kamera.js)
     gl.depthMask(true); gl.disable(gl.BLEND);
     gl.disableVertexAttribArray(T.ap); gl.disableVertexAttribArray(T.an); gl.disableVertexAttribArray(T.auv);
-    if (T.qual) { gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, null); gl.activeTexture(gl.TEXTURE0); }
+    if (T.u3 && u.uBremsGlut) gl.uniform1f(u.uBremsGlut, 0);
+    if (T.qual) {
+      for (const e of [7, 6, 5, 1]) { gl.activeTexture(gl.TEXTURE0 + e); gl.bindTexture(gl.TEXTURE_2D, null); }
+      gl.activeTexture(gl.TEXTURE0);
+    }
   }
   const VF_TINT_SW = [0.80, 0.91, 1.0], VF_TINT_SW_XENON = [0.92, 0.96, 1.0], VF_TINT_SW_WARM = [1.0, 0.85, 0.58];
   const VF_SW_WARM_RE = /^(ferrari412p|porsche917k|ferrari512bb|lolat70|capri_gr5|kaefer|fusca|baja|caravelle|fmcgt4|lynx220|nsx|rally_(quattro|s4|rs200|205t16|stratos|escort1800|fiat131|e30|porsche911|r5turbo|alpine|fulvia|mini))$/;
@@ -16368,7 +16575,7 @@
     VF.tz = istRallye ? VF_TAGESZEITEN[0] : vfTzMitHimmel(vfTageszeit(), vfHimmelArt());   // v1.5: Tageszeit je Fahrt einmal; v1.7.70 mit Bewoelkung; v1.9.77 Rallye fest Mittag/Klar
     VF.dunstF = vfDunstFarbe(vfTz());   // v1.5.94 (G3)
     VF.sichtAn = vfSichtTempoAn();      // v1.5.94 (G7)
-    VF.fovPlus = 0; VF.kerbJetzt = false; VF.umw = null; VF.umwKaputt = false;
+    VF.fovPlus = 0; VF.kerbJetzt = false; VF.umw = null; VF.umwKaputt = false; VF.umwPrefProg = null; VF.bremsScheibe = null; VF.regenFluss = null;
     VF.physRest = 0;                     // v1.5.96 (V1)
     VF.bloom = null; VF.bloomKaputt = false; VF.foto = undefined; VF.fotoKaputt = false; VF.bahnStaub = null;   // v1.7.116: Fotolook je Fahrt neu versuchen
     // v1.3.113 Quality: echte Schattenkarte (Depth-Textur) aus Richtung der Sonne. Ohne die
@@ -18152,7 +18359,7 @@
     clearTimeout(vfFreigabeTimer);
     vfFreigabeTimer = setTimeout(vfSpeicherFreigeben, VF_FREIGABE_MS);
     vfSpiegelRahmen(null);
-    VF.hubWrack = null; VF.deko = null; VF.autoMauer = null; VF.autoMauerGitter = null; VF.dekoKasten = []; VF.dekoOrte = null; VF.schicht = null; VF.gl = null; VF.flaeche = null; VF.baeume = null; VF.weh = null; VF.kbaum = null; VF.kbaumGpu = null; VF.umw = null; VF.boxStriche = null; VF.boxAmpel = null; VF.npcMarke = null; VF.bahnAmpel = null; VF.boxBucht = null; VF.fahrer = null; VF.fahrerZoom = null; VF.tv = null; VF.ui = null; VF.wetterKnopf = null; VF.stick = null; VF.tasten = {};
+    VF.hubWrack = null; VF.deko = null; VF.autoMauer = null; VF.autoMauerGitter = null; VF.dekoKasten = []; VF.dekoOrte = null; VF.schicht = null; VF.gl = null; VF.flaeche = null; VF.baeume = null; VF.weh = null; VF.kbaum = null; VF.kbaumGpu = null; VF.umw = null; VF.umwPrefProg = null; VF.bremsScheibe = null; VF.regenFluss = null; VF.boxStriche = null; VF.boxAmpel = null; VF.npcMarke = null; VF.bahnAmpel = null; VF.boxBucht = null; VF.fahrer = null; VF.fahrerZoom = null; VF.tv = null; VF.ui = null; VF.wetterKnopf = null; VF.stick = null; VF.tasten = {};
     VF.echtKerb = null; VF.echtKerbPts = null; VF.echtKerbFrei = null; VF.echtKerbTiefe = 0;
     VF.gpBand = null; VF.gpAmpel = null; VF.gpRand = null; VF.gpFeder = null; VF.npcKorr = null; VF.strLicht = null;
     renderGarage();

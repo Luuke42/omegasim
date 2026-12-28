@@ -806,5 +806,10 @@
   "EXT_Banner",
   "AUX_LIGHT_Porsche992"
  ],
- "cockpitNeig": 3.5
+ "cockpitNeig": 3.5,
+ "pbr": {
+  "tex": "p992gt3r_ext_carpaint_inst.jpg",
+  "orm": "pbr_orm.webp",
+  "nrm": "pbr_nrm.webp"
+ }
 }

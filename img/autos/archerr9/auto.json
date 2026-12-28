@@ -986,5 +986,10 @@
   -0.344,
   0.868,
   -0.455
- ]
+ ],
+ "pbr": {
+  "tex": "ls1-archer-r9.webp",
+  "orm": "pbr_orm.webp",
+  "nrm": "pbr_nrm.webp"
+ }
 }

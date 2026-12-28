@@ -440,5 +440,10 @@
   -0.377,
   0.748,
   -0.075
- ]
+ ],
+ "pbr": {
+  "tex": "sc-lynx-220.webp",
+  "orm": "pbr_orm.webp",
+  "nrm": "pbr_nrm.webp"
+ }
 }

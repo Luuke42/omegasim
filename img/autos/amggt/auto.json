@@ -301,5 +301,10 @@
  "cockpitNeig": 3.5,
  "glas": {
   "schwarz": true
+ },
+ "pbr": {
+  "tex": "amggt_rot.png",
+  "orm": "pbr_orm.webp",
+  "nrm": "pbr_nrm.webp"
  }
 }

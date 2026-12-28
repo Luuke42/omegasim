@@ -796,5 +796,10 @@
   "SPSEATCS_s_17",
   "COLUM_s_0",
   "WISUNSHADEINT_s_1"
- ]
+ ],
+ "pbr": {
+  "tex": "sc-carson-96.webp",
+  "orm": "pbr_orm.webp",
+  "nrm": "pbr_nrm.webp"
+ }
 }

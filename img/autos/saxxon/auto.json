@@ -802,5 +802,10 @@
  ],
  "glas": {
   "schwarz": true
+ },
+ "pbr": {
+  "tex": "rs2-saxxon-hatcho.webp",
+  "orm": "pbr_orm.webp",
+  "nrm": "pbr_nrm.webp"
  }
 }

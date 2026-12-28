@@ -1110,5 +1110,10 @@
   "INT_CabinPreview_Shell",
   "INT_CabinPreview_Seats",
   "INT_CabinPreview_MFD"
- ]
+ ],
+ "pbr": {
+  "tex": "tx_bayside_blue.webp",
+  "orm": "pbr_orm.webp",
+  "nrm": "pbr_nrm.webp"
+ }
 }

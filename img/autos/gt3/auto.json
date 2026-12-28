@@ -340,5 +340,10 @@
  "cockpitNeig": 4.2,
  "glas": {
   "schwarz": true
+ },
+ "pbr": {
+  "tex": "gt3_weiss.png",
+  "orm": "pbr_orm.webp",
+  "nrm": "pbr_nrm.webp"
  }
 }

@@ -2038,5 +2038,10 @@
    ],
    "yaw": 0.0
   }
+ },
+ "pbr": {
+  "tex": "tx_ext_body.webp",
+  "orm": "pbr_orm.webp",
+  "nrm": "pbr_nrm.webp"
  }
 }

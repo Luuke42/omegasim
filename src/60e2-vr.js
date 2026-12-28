@@ -1154,6 +1154,8 @@
     const dynTex = vfCockpitInstrTex(gl, C);
     const uLoc = T && T.u;
     if (uLoc && uLoc.ckPass) gl.uniform1f(uLoc.ckPass, 1);
+    if (uLoc && uLoc.pbrOrmAn) gl.uniform1f(uLoc.pbrOrmAn, 0);
+    if (uLoc && uLoc.uBremsGlut) gl.uniform1f(uLoc.uBremsGlut, 0);
     const hasCkNm = !!(uLoc && uLoc.ckNm && uLoc.ckNmAn && C.texN);
     if (hasCkNm) {
       gl.activeTexture(gl.TEXTURE5);

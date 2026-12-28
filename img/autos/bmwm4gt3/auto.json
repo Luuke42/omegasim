@@ -1428,5 +1428,10 @@
   "Inside-Rubber_n3d",
   "Inside-Steel_n3d"
  ],
- "cockpitNeig": 5.0
+ "cockpitNeig": 5.0,
+ "pbr": {
+  "tex": "tx_body.webp",
+  "orm": "pbr_orm.webp",
+  "nrm": "pbr_nrm.webp"
+ }
 }

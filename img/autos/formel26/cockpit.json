@@ -5,8 +5,8 @@
  "atlas_n": "img/autos/vr_cockpit_atlas_n.webp",
  "vr_eye": [
   0.0,
-  0.766,
-  -0.085
+  0.7935,
+  -0.065
  ],
  "cockpitFov": 70,
  "cockpitNeig": 3.2,

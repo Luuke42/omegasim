@@ -5,8 +5,8 @@
  "atlas_n": "img/autos/vr_cockpit_atlas_n.webp",
  "vr_eye": [
   0.252,
-  0.86,
-  -0.048
+  0.9076,
+  0.0893
  ],
  "cockpitFov": 66,
  "cockpitAusblenden": [
@@ -26,8 +26,8 @@
   "Object140.001"
  ],
  "hide_old_interior": false,
- "ecken": 5488,
- "indizes": 17808,
+ "ecken": 4762,
+ "indizes": 14652,
  "teile": [
   {
    "name": "INT_Spiegel_L",
@@ -80,7 +80,7 @@
    "ecke0": 1067,
    "ecken": 1374,
    "index0": 3576,
-   "indizes": 5088,
+   "indizes": 1932,
    "rough": 0.86,
    "metal": 0.04
   },
@@ -88,9 +88,9 @@
    "name": "INT_512BB_SillSeal",
    "gruppe": "cockpit",
    "rolle": "cockpit",
-   "ecke0": 2441,
+   "ecke0": 1715,
    "ecken": 576,
-   "index0": 8664,
+   "index0": 5508,
    "indizes": 1944,
    "rough": 0.84,
    "metal": 0.04
@@ -99,9 +99,9 @@
    "name": "INT_512BB_Bezels",
    "gruppe": "cockpit",
    "rolle": "cockpit",
-   "ecke0": 3017,
+   "ecke0": 2291,
    "ecken": 2195,
-   "index0": 10608,
+   "index0": 7452,
    "indizes": 6720,
    "rough": 0.3,
    "metal": 0.72
@@ -110,9 +110,9 @@
    "name": "INT_LiveDash",
    "gruppe": "cockpit",
    "rolle": "cockpit_emissive",
-   "ecke0": 5212,
+   "ecke0": 4486,
    "ecken": 276,
-   "index0": 17328,
+   "index0": 14172,
    "indizes": 480,
    "rough": 0.1,
    "metal": 0.04
@@ -145,21 +145,22 @@
   }
  },
  "format": "k16",
- "indexAb": 76832,
+ "indexAb": 66668,
  "quant": {
   "pos": [
    0.0,
-   0.646000012755394,
-   0.45624998211860657,
+   0.6374177187681198,
+   0.5104640126228333,
    2.8405175834942384e-05,
-   1.2695700658718529e-05,
-   9.956663316354203e-06
+   1.2433781838342109e-05,
+   8.302131912678959e-06
   ],
   "uv": [
    0.4996141945011914,
-   0.5051607666537166,
+   0.5090597122907639,
    1.4965844143057094e-05,
-   1.4824889919519329e-05
+   1.4705899910148704e-05
   ]
- }
+ },
+ "cockpitNeig": 3.6
 }

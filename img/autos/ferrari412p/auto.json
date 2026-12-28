@@ -381,5 +381,10 @@
  "cockpitFov": 66,
  "cockpitAusblenden": [
   "INT_Shell"
- ]
+ ],
+ "pbr": {
+  "tex": "ferrari412p_body_weissblau.webp",
+  "orm": "pbr_orm.webp",
+  "nrm": "pbr_nrm.webp"
+ }
 }

@@ -19,8 +19,8 @@
  "cockpitFov": 70,
  "vr_eye": [
   0.3,
-  1.16,
-  0.025
+  1.125,
+  0.0794
  ],
  "spiegel": {
   "M": {
@@ -57,8 +57,8 @@
   "tilt_deg": 23.8,
   "faktor": 2.8
  },
- "ecken": 26914,
- "indizes": 87702,
+ "ecken": 25330,
+ "indizes": 82314,
  "teile": [
   {
    "name": "INT_Spiegel_L",
@@ -146,7 +146,7 @@
    "ecke0": 7200,
    "ecken": 2724,
    "index0": 22974,
-   "indizes": 9120
+   "indizes": 5268
   },
   {
    "name": "INT_BAJA_Cabin",
@@ -154,10 +154,10 @@
    "gruppe": "cockpit",
    "rough": 0.66,
    "metal": 0.24,
-   "ecke0": 9924,
+   "ecke0": 8892,
    "ecken": 3122,
-   "index0": 32094,
-   "indizes": 9240
+   "index0": 28242,
+   "indizes": 7704
   },
   {
    "name": "INT_BAJA_Controls",
@@ -165,9 +165,9 @@
    "gruppe": "cockpit",
    "rough": 0.38,
    "metal": 0.54,
-   "ecke0": 13046,
+   "ecke0": 11462,
    "ecken": 8125,
-   "index0": 41334,
+   "index0": 35946,
    "indizes": 27420
   },
   {
@@ -176,9 +176,9 @@
    "gruppe": "lenkrad",
    "rough": 0.88,
    "metal": 0.04,
-   "ecke0": 21171,
+   "ecke0": 19587,
    "ecken": 1088,
-   "index0": 68754,
+   "index0": 63366,
    "indizes": 4320
   },
   {
@@ -187,9 +187,9 @@
    "gruppe": "lenkrad",
    "rough": 0.26,
    "metal": 0.82,
-   "ecke0": 22259,
+   "ecke0": 20675,
    "ecken": 4489,
-   "index0": 73074,
+   "index0": 67686,
    "indizes": 14148
   },
   {
@@ -198,14 +198,14 @@
    "gruppe": "lenkrad",
    "rough": 0.62,
    "metal": 0.06,
-   "ecke0": 26748,
+   "ecke0": 25164,
    "ecken": 166,
-   "index0": 87222,
+   "index0": 81834,
    "indizes": 480
   }
  ],
  "format": "k16",
- "indexAb": 376796,
+ "indexAb": 354620,
  "quant": {
   "pos": [
    0.0,
@@ -221,5 +221,6 @@
    1.5007476986446394e-05,
    1.4978582346155045e-05
   ]
- }
+ },
+ "cockpitNeig": 3.6
 }

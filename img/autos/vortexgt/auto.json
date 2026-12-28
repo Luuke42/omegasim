@@ -930,5 +930,10 @@
   0.35,
   0.84,
   -0.38
- ]
+ ],
+ "pbr": {
+  "tex": "ls2-vortex-gt.webp",
+  "orm": "pbr_orm.webp",
+  "nrm": "pbr_nrm.webp"
+ }
 }

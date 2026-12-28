@@ -6,8 +6,8 @@
  "atlas_n": "img/autos/vr_cockpit_atlas_n.webp",
  "vr_eye": [
   0.34,
-  0.975,
-  -0.085
+  0.9497,
+  0.0719
  ],
  "lenkrad": {
   "pivot": [
@@ -44,8 +44,8 @@
    "yaw": 0.0
   }
  },
- "ecken": 33422,
- "indizes": 101172,
+ "ecken": 32380,
+ "indizes": 96960,
  "teile": [
   {
    "name": "INT_VR_Cabin",
@@ -54,7 +54,7 @@
    "ecke0": 0,
    "ecken": 5014,
    "index0": 0,
-   "indizes": 17568,
+   "indizes": 13356,
    "rough": 0.84,
    "metal": 0.05
   },
@@ -62,9 +62,9 @@
    "name": "INT_VR_Dash",
    "rolle": "cockpit",
    "gruppe": "cockpit",
-   "ecke0": 5014,
+   "ecke0": 3972,
    "ecken": 1523,
-   "index0": 17568,
+   "index0": 13356,
    "indizes": 4770,
    "rough": 0.8,
    "metal": 0.06
@@ -73,9 +73,9 @@
    "name": "INT_VR_Console",
    "rolle": "cockpit",
    "gruppe": "cockpit",
-   "ecke0": 6537,
+   "ecke0": 5495,
    "ecken": 384,
-   "index0": 22338,
+   "index0": 18126,
    "indizes": 1296,
    "rough": 0.52,
    "metal": 0.14
@@ -84,9 +84,9 @@
    "name": "INT_LiveDash",
    "rolle": "cockpit_emissive",
    "gruppe": "cockpit",
-   "ecke0": 6921,
+   "ecke0": 5879,
    "ecken": 203,
-   "index0": 23634,
+   "index0": 19422,
    "indizes": 558,
    "rough": 0.1,
    "metal": 0.04
@@ -95,9 +95,9 @@
    "name": "INT_VR_Controls",
    "rolle": "cockpit",
    "gruppe": "cockpit",
-   "ecke0": 7124,
+   "ecke0": 6082,
    "ecken": 5640,
-   "index0": 24192,
+   "index0": 19980,
    "indizes": 20292,
    "rough": 0.58,
    "metal": 0.22
@@ -106,9 +106,9 @@
    "name": "INT_VR_Metal",
    "rolle": "cockpit",
    "gruppe": "cockpit",
-   "ecke0": 12764,
+   "ecke0": 11722,
    "ecken": 9508,
-   "index0": 44484,
+   "index0": 40272,
    "indizes": 30660,
    "rough": 0.26,
    "metal": 0.78
@@ -117,9 +117,9 @@
    "name": "INT_VR_Seats",
    "rolle": "cockpit",
    "gruppe": "cockpit",
-   "ecke0": 22272,
+   "ecke0": 21230,
    "ecken": 2880,
-   "index0": 75144,
+   "index0": 70932,
    "indizes": 9720,
    "rough": 0.76,
    "metal": 0.05
@@ -128,9 +128,9 @@
    "name": "INT_VR_Harness",
    "rolle": "cockpit",
    "gruppe": "cockpit",
-   "ecke0": 25152,
+   "ecke0": 24110,
    "ecken": 708,
-   "index0": 84864,
+   "index0": 80652,
    "indizes": 1896,
    "rough": 0.84,
    "metal": 0.08
@@ -139,9 +139,9 @@
    "name": "INT_VR_RollCage",
    "rolle": "cockpit",
    "gruppe": "cockpit",
-   "ecke0": 25860,
+   "ecke0": 24818,
    "ecken": 588,
-   "index0": 86760,
+   "index0": 82548,
    "indizes": 1728,
    "rough": 0.32,
    "metal": 0.72
@@ -150,9 +150,9 @@
    "name": "INT_Spiegel_L",
    "rolle": "spiegel_l",
    "gruppe": "fest",
-   "ecke0": 26448,
+   "ecke0": 25406,
    "ecken": 25,
-   "index0": 88488,
+   "index0": 84276,
    "indizes": 72,
    "rough": 0.04,
    "metal": 0.9
@@ -161,9 +161,9 @@
    "name": "INT_Spiegel_R",
    "rolle": "spiegel_r",
    "gruppe": "fest",
-   "ecke0": 26473,
+   "ecke0": 25431,
    "ecken": 25,
-   "index0": 88560,
+   "index0": 84348,
    "indizes": 72,
    "rough": 0.04,
    "metal": 0.9
@@ -172,9 +172,9 @@
    "name": "INT_Spiegel_M",
    "rolle": "spiegel_m",
    "gruppe": "fest",
-   "ecke0": 26498,
+   "ecke0": 25456,
    "ecken": 25,
-   "index0": 88632,
+   "index0": 84420,
    "indizes": 72,
    "rough": 0.04,
    "metal": 0.9
@@ -183,9 +183,9 @@
    "name": "INT_Wheel_V31_Matte",
    "rolle": "cockpit",
    "gruppe": "lenkrad",
-   "ecke0": 26523,
+   "ecke0": 25481,
    "ecken": 5394,
-   "index0": 88704,
+   "index0": 84492,
    "indizes": 8352,
    "rough": 0.88,
    "tex": "img/autos/vr_wheels_atlas.webp"
@@ -194,9 +194,9 @@
    "name": "INT_Wheel_V31_Trim",
    "rolle": "cockpit",
    "gruppe": "lenkrad",
-   "ecke0": 31917,
+   "ecke0": 30875,
    "ecken": 1505,
-   "index0": 97056,
+   "index0": 92844,
    "indizes": 4116,
    "rough": 0.16,
    "tex": "img/autos/vr_wheels_atlas.webp"
@@ -207,14 +207,14 @@
  ],
  "cockpitFov": 70.0,
  "format": "k16",
- "indexAb": 467908,
+ "indexAb": 453320,
  "quant": {
   "pos": [
    0.0,
-   0.6297000199556351,
+   0.6134942322969437,
    0.11500000953674316,
    2.830355489068819e-05,
-   1.5756706677477955e-05,
+   1.526213019325018e-05,
    2.2736289705141503e-05
   ],
   "uv": [
@@ -223,5 +223,6 @@
    1.505172900581775e-05,
    1.5001104872104276e-05
   ]
- }
+ },
+ "cockpitNeig": 3.6
 }

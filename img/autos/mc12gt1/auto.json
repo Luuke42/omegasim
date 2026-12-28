@@ -562,5 +562,10 @@
   "chrome",
   "headliner",
   "carbon_fiber_no_env"
- ]
+ ],
+ "pbr": {
+  "tex": "mc12gt1_body.webp",
+  "orm": "pbr_orm.webp",
+  "nrm": "pbr_nrm.webp"
+ }
 }

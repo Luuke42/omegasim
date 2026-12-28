@@ -2737,5 +2737,10 @@
   "por_17_962c_87_cockpit_interior_solid_",
   "por_17_962c_87_cockpit_interior_leather_",
   "por_17_962c_87_cockpit_seatR_metal_"
- ]
+ ],
+ "pbr": {
+  "tex": "tx_body.webp",
+  "orm": "pbr_orm.webp",
+  "nrm": "pbr_nrm.webp"
+ }
 }

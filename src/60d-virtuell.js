@@ -4421,7 +4421,7 @@
     // v2.1.24: boxMass = Querlagen in der Boxengasse fuer die NPCs, an der Szenerie nachgemessen (Einheiten ab Bahnmitte): spur = Mitte der
     // Durchfahrtsspur (Hockenheim: neben dem Podest der 3D-Boxenmauer), platz = hoechstens so weit aussen halten (Zolder: der Turm steht in der Gasse),
     // davor = Laenge des Anpralldaempfers vor der Mauer (Nordschleife).
-    hockenheim: { name: 'Hockenheimring (WIP)', pfad: 'img/strecken/hockenheim.json', szene: 'hockszene', baeume: 'osm', baumMax: 3200, himmel: 'baeume', fern: 7500, nebel: 2.5, massstab: 1.845, boxMass: { spur: 22.3 } },
+    hockenheim: { name: 'Hardtwaldring (WIP)', pfad: 'img/strecken/hockenheim.json', szene: 'hockszene', baeume: 'osm', baumMax: 3200, himmel: 'baeume', fern: 7500, nebel: 2.5, massstab: 1.845, boxMass: { spur: 22.3 } },
     // v1.8.45 BESTELLT: "Rebuild Zolder from openstreetmap." Mittellinie aus den OSM-Wegen highway=raceway
     // (c) OpenStreetMap contributors, ODbL (img/strecken/LIZENZ.txt; tools/strecken/zolder_build_json.py), nur Streckenverlauf.
     // Himmel mit Baumring, Sichtweite und Nebel wie Hockenheim (grosse Strecke).
@@ -4431,17 +4431,17 @@
     // v1.8.70 BESTELLT: "Hockenheim und Zolder über openmaps so machen, dass die Strecke wie die echte aussieht (Belag, Steigung,
     // Schräglage, Randstreifen, Mauern)." Beide JSON tragen seitdem echt-Daten (Hoehe, Querneigung, Belag, Mauern;
     // tools/strecken/echt_bau.py), gezeichnet und gefahren ueber 60d3-echt-strecke.js.
-    zolder: { name: 'Circuit Zolder (WIP)', pfad: 'img/strecken/zolder.json', szene: 'zoldszene', baeume: 'osm', baumMax: 3000, himmel: 'baeume', fern: 7500, nebel: 2.5, massstab: 1.845, boxMass: { platz: 23.2 } },
+    zolder: { name: 'Limburg Circuit (WIP)', pfad: 'img/strecken/zolder.json', szene: 'zoldszene', baeume: 'osm', baumMax: 3000, himmel: 'baeume', fern: 7500, nebel: 2.5, massstab: 1.845, boxMass: { platz: 23.2 } },
     // v1.8.261 BESTELLT: "Add the sachsenring via openmaps satellite pictures. It should look and drive as good as possible"
     // Mittellinie, Kiesbetten, Barrieren, Gebaeude und Waldorte aus OpenStreetMap (ODbL), Hoehenprofil aus EU-DEM 25 m
     // (Copernicus / Open Topo Data), Asphalt-Auslaufzonen aus Luftbildern (Esri World Imagery, nur waehrend der Erzeugung ausgewertet).
-    sachsenring: { name: 'Sachsenring (WIP)', pfad: 'img/strecken/sachsenring.json', szene: 'sachsszene', baeume: 'osm', himmel: 'baeume', fern: 7500, nebel: 2.5, massstab: 1.845 },
+    sachsenring: { name: 'Erzgebirgsring (WIP)', pfad: 'img/strecken/sachsenring.json', szene: 'sachsszene', baeume: 'osm', himmel: 'baeume', fern: 7500, nebel: 2.5, massstab: 1.845 },
     // v1.8.263 BESTELLT: "Afterwards, do the track near Muenster (Meppen or so?)"
     // Circuit Meppen / Racepark Meppen aus OpenStreetMap (ODbL, way 206291135), EU-DEM 25 m und Luftbild-Auslaufzonen, inkl. 131-m-Kuehlturm.
-    meppen: { name: 'Racepark Meppen (WIP)', pfad: 'img/strecken/meppen.json', szene: 'meppszene', baeume: 'osm', himmel: 'baeume', fern: 7500, nebel: 2.5, massstab: 1.845 },
+    meppen: { name: 'Emslandring (WIP)', pfad: 'img/strecken/meppen.json', szene: 'meppszene', baeume: 'osm', himmel: 'baeume', fern: 7500, nebel: 2.5, massstab: 1.845 },
     // v1.8.270 BESTELLT: "Dafuer jetzt nordschleife einbauen"
     // Nuerburgring Nordschleife (20,7 km, ~283 m Hoehenunterschied, Karussell & Mini-Karussell Steilkurven) aus OSM Relation 38566 & EU-DEM 25 m.
-    nordschleife: { name: 'Nürburgring Nordschleife (WIP)', pfad: 'img/strecken/nordschleife.json', szene: 'nordszene', baeume: 'osm', baumMax: 24000, himmel: 'baeume', fern: 9500, nebel: 3.0, massstab: 1.845, boxMass: { davor: 5.5 } },
+    nordschleife: { name: 'Eifelschleife (WIP)', pfad: 'img/strecken/nordschleife.json', szene: 'nordszene', baeume: 'osm', baumMax: 24000, himmel: 'baeume', fern: 9500, nebel: 3.0, massstab: 1.845, boxMass: { davor: 5.5 } },
     // 22.12.2026 BESTELLT (Gnen54): InDeQ Gravel Park - Mischung aus Asphalt und festem Sand, Layout aus der DXF (unterschiedlich
     // breit: Raster statt fester Bahnbreite), Start an den Pollern mit Startampel auf dem mittleren Poller (60k4-gravelpark.js).
     // Eigene Matte aus OmegaSim-Texturen, Bau: tools/strecken/gravelpark_bau.py.
@@ -18097,7 +18097,7 @@
       const w = () => { try { localStorage.setItem(VF_ZIMMER_STORE, an ? 'aus' : 'an'); } catch (e) { /* egal */ } vfGarageNeu(); };
       const z = garWertZeile(t('Zimmerwände'), an ? t('An') : t('Aus'), w, w);
       const l = z.querySelector('.gk-l'); l.classList.add('opt-label');
-      l.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('Aus (Vorgabe): keine Wände, Fenster und Waldposter, die Bahn steht unter dem gemalten Himmel mit Baumring am Horizont, der Boden verläuft im Dunst. An: das alte Zimmer mit Wänden, Fenstern, Postern und Fensterlicht. Gilt ab der nächsten Fahrt. Echte Strecken (Hockenheim, Zolder) haben immer den Himmel.') + '</small>');
+      l.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('Aus (Vorgabe): keine Wände, Fenster und Waldposter, die Bahn steht unter dem gemalten Himmel mit Baumring am Horizont, der Boden verläuft im Dunst. An: das alte Zimmer mit Wänden, Fenstern, Postern und Fensterlicht. Gilt ab der nächsten Fahrt. Echte Strecken (Hardtwaldring, Limburg Circuit) haben immer den Himmel.') + '</small>');
       z.dataset.vfZimmer = '1';
       rechts.appendChild(z);
     }
@@ -18108,7 +18108,7 @@
       const wahl = (d) => { try { localStorage.setItem(VF_MAUERN_STORE, A[(j + d + A.length) % A.length].id); } catch (e) { /* egal */ } vfAutoMauernUmschalten(); vfGarageNeu(); };
       const z = garWertZeile(t('Mauern an der Strecke'), t(A[j].name), () => wahl(-1), () => wahl(1));
       const l = z.querySelector('.gk-l'); l.classList.add('opt-label');
-      l.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('Begrenzung gut 1,6 m hinter dem Randstein auf beiden Seiten der gebauten Bahn, mit Anstoßen: Betonmauer mit Fangzaun oder doppelte Leitplanke mit Fangzaun dahinter (wie an der Nordschleife). Wo sie auf die Bahn käme (enge Kurven, nahe Abschnitte) oder Deko steht, bleibt eine Lücke; Bäume rücken dahinter. Gilt sofort, auch während der Fahrt.') + '</small>');
+      l.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('Begrenzung gut 1,6 m hinter dem Randstein auf beiden Seiten der gebauten Bahn, mit Anstoßen: Betonmauer mit Fangzaun oder doppelte Leitplanke mit Fangzaun dahinter (wie an der Eifelschleife). Wo sie auf die Bahn käme (enge Kurven, nahe Abschnitte) oder Deko steht, bleibt eine Lücke; Bäume rücken dahinter. Gilt sofort, auch während der Fahrt.') + '</small>');
       z.dataset.vfMauern = '1';
       rechts.appendChild(z);
     }
@@ -18459,7 +18459,7 @@
       const w = (d) => { const sI = Math.max(0, VF_SPRIT_STUFEN.findIndex((x) => x.id === vfSpritStufe().id)); try { localStorage.setItem(VF_SPRIT_STORE, VF_SPRIT_STUFEN[(sI + d + VF_SPRIT_STUFEN.length) % VF_SPRIT_STUFEN.length].id); } catch (e) { /* egal */ } vfGarageNeu(); };
       const z = garWertZeile(t('Tankverbrauch'), vfSpritStufe().f === 0 ? t('Aus') : vfSpritStufe().name, () => w(-1), () => w(1));
       const l = z.querySelector('.gk-l'); l.classList.add('opt-label');
-      l.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('Wie schnell der Tank in der virtuellen Fahrt leerläuft (Aus, 0,5x, 1x, 2x). Auf langen Strecken wie Zolder oder Hockenheim wird der Verbrauch automatisch an die Rundenlänge angepasst, so dass ein Tank bei 1x für mehrere Runden reicht. Gilt auch für die NPCs. Das echte Fahren bleibt unverändert.') + '</small>');
+      l.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('Wie schnell der Tank in der virtuellen Fahrt leerläuft (Aus, 0,5x, 1x, 2x). Auf langen Strecken wie Limburg Circuit oder Hardtwaldring wird der Verbrauch automatisch an die Rundenlänge angepasst, so dass ein Tank bei 1x für mehrere Runden reicht. Gilt auch für die NPCs. Das echte Fahren bleibt unverändert.') + '</small>');
       z.dataset.feld = 'sprit';
       rechts.appendChild(z);
     }
@@ -18468,7 +18468,7 @@
       const w = (d) => { const sI = Math.max(0, VF_REIFEN_STUFEN.findIndex((x) => x.id === vfReifenStufe().id)); try { localStorage.setItem(VF_REIFEN_STORE, VF_REIFEN_STUFEN[(sI + d + VF_REIFEN_STUFEN.length) % VF_REIFEN_STUFEN.length].id); } catch (e) { /* egal */ } vfGarageNeu(); };
       const z = garWertZeile(t('Reifenverschleiß'), vfReifenStufe().f === 0 ? t('Aus') : vfReifenStufe().name, () => w(-1), () => w(1));
       const l = z.querySelector('.gk-l'); l.classList.add('opt-label');
-      l.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('Wie schnell sich die Reifen in der virtuellen Fahrt abnutzen (Aus, 0,5x, 1x, 2x). Auf langen Strecken wie Zolder oder Hockenheim wird der Verschleiß automatisch an die Rundenlänge angepasst, so dass ein Reifensatz bei 1x für mehrere Runden hält. Gilt auch für die NPCs. Das echte Fahren bleibt unverändert.') + '</small>');
+      l.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('Wie schnell sich die Reifen in der virtuellen Fahrt abnutzen (Aus, 0,5x, 1x, 2x). Auf langen Strecken wie Limburg Circuit oder Hardtwaldring wird der Verschleiß automatisch an die Rundenlänge angepasst, so dass ein Reifensatz bei 1x für mehrere Runden hält. Gilt auch für die NPCs. Das echte Fahren bleibt unverändert.') + '</small>');
       z.dataset.feld = 'reifen-verschleiss';
       rechts.appendChild(z);
     }

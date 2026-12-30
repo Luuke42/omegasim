@@ -204,8 +204,8 @@ def build_atlas():
 
     # Gantry banners (T13 Start/Finish & Antoniusbuche/Doettinger Hoehe Bridge — strictly ZERO real-world sponsors!)
     for key, bg_c, acc_c, txt in (
-        ('gantry_t13',    (24, 28, 36),   (198, 28, 26), 'NORDSCHLEIFE'),
-        ('gantry_bridge', (188, 28, 26),  (240, 240, 236), 'NORDSCHLEIFE'),
+        ('gantry_t13',    (24, 28, 36),   (198, 28, 26), 'EIFELSCHLEIFE'),
+        ('gantry_bridge', (188, 28, 26),  (240, 240, 236), 'EIFELSCHLEIFE'),
     ):
         x0, y0, x1, y1 = rect_px(key)
         w, h = x1 - x0, y1 - y0
@@ -218,7 +218,7 @@ def build_atlas():
                 for c in range(2):
                     col = (242, 242, 238) if (r + c) % 2 == 0 else (24, 26, 30)
                     dr.rectangle([side_x + c * sq, y0 + int(h * 0.18) + r * sq, side_x + (c + 1) * sq, y0 + int(h * 0.18) + (r + 1) * sq], fill=col)
-        fg = load_font(int(h * 0.36))
+        fg = load_font(int(h * 0.31))
         bb = dr.textbbox((0, 0), txt, font=fg)
         dr.text((x0 + (w - (bb[2] - bb[0])) // 2 - bb[0], y0 + (h - (bb[3] - bb[1])) // 2 - bb[1]), txt, fill=(244, 245, 242), font=fg)
 

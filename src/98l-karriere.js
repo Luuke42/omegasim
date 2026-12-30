@@ -33,7 +33,7 @@
     zwischen: [12, 9, 7, 6, 5, 4, 3, 2, 1],
   };
   const KAR_PREISGELD = [12000, 9000, 7500, 6000, 5000, 4200, 3500, 3000, 2500, 2000];
-  const KAR_ORTE = ['Paul Ricard', 'Brands Hatch', 'Monza', 'Misano', 'Spa-Francorchamps', 'Hockenheim', 'Nürburgring', 'Magny-Cours', 'Valencia', 'Barcelona'];
+  const KAR_ORTE = ['Provence Circuit', 'Kent Downs', 'Lombardia Ring', 'Adriatico Circuit', 'Ardennen Circuit', 'Hardtwaldring', 'Eifelring', 'Bourgogne Circuit', 'Levante Circuit', 'Iberia Circuit'];
   const KAR_SAISON_VOLL = [['endurance', 3], ['sprint', 1], ['endurance', 3], ['sprint', 1], ['endurance', 24], ['sprint', 1], ['endurance', 3], ['sprint', 1], ['sprint', 1], ['endurance', 6]];
   const KAR_SAISON_KURZ = [['sprint', 1], ['endurance', 3], ['sprint', 1], ['endurance', 3]];
   const KAR_ZIELE = {
@@ -432,7 +432,7 @@
       + '</p></section>';
     let h = '<h2>' + karEsc(t('Karriere')) + (d ? ' · ' + karEsc(t('Saison')) + ' ' + d.saison : '') + ' <span class="wip-tag">WIP</span></h2>';
     if (!d) {
-      h += '<p class="kar-p muted">' + karEsc(t('Eine Saison im Format der GT World Challenge auf deinen eigenen Strecken. Du beginnst mit Bronze und fährst dich zur Pro-Lizenz.')) + '</p>'
+      h += '<p class="kar-p muted">' + karEsc(t('Eine Saison im Format der GT Series auf deinen eigenen Strecken. Du beginnst mit Bronze und fährst dich zur Pro-Lizenz.')) + '</p>'
         + '<div class="kar-raster"><section class="kar-karte"><h3>' + karEsc(t('Neue Karriere')) + '</h3>'
         + karRow('<label>' + karEsc(t('Name')) + ' <input type="text" id="kar-name" maxlength="24" autocomplete="off" data-preset-skip></label>')
         + '<p class="kar-p kar-klein">' + karEsc(t('Saison')) + '</p><div class="kar-knopfreihe" id="kar-lang">'

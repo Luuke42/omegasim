@@ -653,12 +653,12 @@ def generate_hockenheim_sign_atlas(out_path):
         dr.text((cx0 + 11, 86), 'LAP', font=_font(18), fill=(195, 205, 220))
         dr.text((cx0 + 8, 116), '01:14', font=_font(26), fill=(255, 76, 48))
         dr.text((cx0 + 16, 152), 'DRY', font=_font(16), fill=(80, 230, 120))
-    f_big = _font(64)
-    txt = 'MOTODROM'
+    f_big = _font(62)
+    txt = 'OMEGADROM'
     bb = dr.textbbox((0, 0), txt, font=f_big)
     dr.text(((1024 - (bb[2] - bb[0])) / 2 - bb[0], 54), txt, font=f_big, fill=(244, 246, 250))
     f_sub = _font(32)
-    sub = 'HOCKENHEIMRING  •  OMEGASIM'
+    sub = 'HARDTWALDRING  •  OMEGASIM'
     bb2 = dr.textbbox((0, 0), sub, font=f_sub)
     dr.text(((1024 - (bb2[2] - bb2[0])) / 2 - bb2[0], 144), sub, font=f_sub, fill=(175, 205, 248))
 
@@ -745,8 +745,8 @@ def generate_hockenheim_sign_atlas(out_path):
     dr.rectangle([0, 640, 384, 1024], fill=(10, 12, 16))
     dr.rectangle([8, 648, 376, 1016], outline=(46, 84, 152), width=4)
     dr.rectangle([12, 652, 372, 696], fill=(18, 48, 108))
-    dr.text((28, 660), 'POS   HOCKENHEIM   LAP 18', font=_font(22), fill=(242, 246, 252))
-    codes = ['OMG', 'MOT', 'SIM', 'GTR', 'APX', 'VEC', 'PRO', 'REV', 'KRT', 'RCR', 'ZLD', 'HCK']
+    dr.text((28, 660), 'POS   HARDTWALD    LAP 18', font=_font(22), fill=(242, 246, 252))
+    codes = ['OMG', 'OMD', 'SIM', 'GTR', 'APX', 'VEC', 'PRO', 'REV', 'KRT', 'RCR', 'LMB', 'HTW']
     cols_team = [(28, 86, 196), (236, 118, 24), (206, 26, 28), (236, 118, 24), (30, 178, 162), (206, 26, 28),
                  (38, 116, 212), (24, 122, 86), (222, 84, 156), (48, 92, 180), (38, 116, 212), (38, 182, 72)]
     gaps = ['1:13.84', '+0.42', '+1.18', '+2.05', '+3.41', '+4.12', '+5.89', '+6.34', '+7.90', '+8.45', '+9.12', '+10.6']
@@ -809,7 +809,7 @@ def generate_hockenheim_sign_atlas(out_path):
     b1 = dr.textbbox((0, 0), t1, font=f_br1)
     dr.text((bx0 + (bx1 - bx0 - (b1[2] - b1[0])) / 2 - b1[0], by0 + 34), t1, font=f_br1, fill=(248, 250, 254))
     f_br2 = _font(21)
-    t2 = 'HOCKENHEIMRING'
+    t2 = 'HARDTWALDRING'
     b2 = dr.textbbox((0, 0), t2, font=f_br2)
     dr.text((bx0 + (bx1 - bx0 - (b2[2] - b2[0])) / 2 - b2[0], by0 + 82), t2, font=f_br2, fill=(182, 214, 252))
 
@@ -831,15 +831,15 @@ def generate_hockenheim_sign_atlas(out_path):
                     col_c = (242, 244, 248) if (rr + cc) % 2 == 0 else (18, 22, 28)
                     dr.rectangle([x0 + 122 + cc * 22, y0 + 38 + rr * 32, x0 + 144 + cc * 22, y0 + 70 + rr * 32], fill=col_c)
                     dr.rectangle([x1 - 166 + cc * 22, y0 + 38 + rr * 32, x1 - 144 + cc * 22, y0 + 70 + rr * 32], fill=col_c)
-        f_w = _font(94 if len(txt_main) <= 8 else 78)
+        f_w = _font(94 if len(txt_main) <= 8 else (68 if len(txt_main) >= 12 else 78))
         bb = dr.textbbox((0, 0), txt_main, font=f_w)
         tw, th = bb[2] - bb[0], bb[3] - bb[1]
         dr.text((x0 + (1024 - tw) / 2 - bb[0], y0 + (y1 - y0 - th) / 2 - bb[1]), txt_main, font=f_w, fill=fg)
         dr.rectangle([x0 + 2, y0 + 2, x1 - 2, y1 - 2], outline=(215, 220, 228), width=4)
 
-    draw_wall_board(0,   204, (14, 32, 74),  (242, 244, 248), (192, 24, 28),  (246, 248, 252), 'HOCKENHEIM', (24, 82, 168), chk=True)
-    draw_wall_board(204, 408, (168, 22, 26), (242, 244, 248), (242, 244, 248),(248, 250, 252), 'MOTODROM',   (220, 52, 54), chk=False)
-    draw_wall_board(408, 612, (242, 244, 248),(20, 88, 182),  (192, 24, 28),  (16, 32, 68),    'GT WORLD',   (20, 88, 182), chk=False)
+    draw_wall_board(0,   204, (14, 32, 74),  (242, 244, 248), (192, 24, 28),  (246, 248, 252), 'HARDTWALDRING', (24, 82, 168), chk=True)
+    draw_wall_board(204, 408, (168, 22, 26), (242, 244, 248), (242, 244, 248),(248, 250, 252), 'OMEGADROM',     (220, 52, 54), chk=False)
+    draw_wall_board(408, 612, (242, 244, 248),(20, 88, 182),  (192, 24, 28),  (16, 32, 68),    'GT SERIES',     (20, 88, 182), chk=False)
     draw_wall_board(612, 816, (22, 26, 34),  (24, 108, 206),  (24, 108, 206), (244, 248, 254), 'OMEGASIM',   (36, 134, 228), chk=True)
     draw_wall_board(816, 1024,(16, 36, 78),  (238, 242, 248), (192, 24, 28),  (246, 248, 252), 'GRAND PRIX', (28, 96, 190), chk=True)
 

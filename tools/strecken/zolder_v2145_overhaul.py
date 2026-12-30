@@ -932,13 +932,13 @@ def generate_zolder_sign_atlas(out_path):
         dr.text((cx0 + 16, 52), 'TIME', font=_font(15), fill=(190, 204, 224))
         dr.text((cx0 + 6, 80), '1:28.4', font=_font(23), fill=(255, 72, 42))
         dr.text((cx0 + 16, 114), 'RACE', font=_font(14), fill=(76, 232, 125))
-    # Bold dark-charcoal & Belgian crimson CIRCUIT ZOLDER title (100% trademark-free!)
-    f_big = _font(54)
-    t1 = 'CIRCUIT ZOLDER'
+    # Bold dark-charcoal & Belgian crimson LIMBURG CIRCUIT title (100% trademark-free!)
+    f_big = _font(50)
+    t1 = 'LIMBURG CIRCUIT'
     bb1 = dr.textbbox((0, 0), t1, font=f_big)
-    dr.text(((1024 - (bb1[2] - bb1[0])) / 2 - bb1[0], 40), t1, font=f_big, fill=(16, 20, 26))
+    dr.text(((1024 - (bb1[2] - bb1[0])) / 2 - bb1[0], 42), t1, font=f_big, fill=(16, 20, 26))
     f_sub = _font(21)
-    t2 = 'BELGIUM  •  GT WORLD  •  OMEGASIM'
+    t2 = 'BELGIUM  •  GT SERIES  •  OMEGASIM'
     bb2 = dr.textbbox((0, 0), t2, font=f_sub)
     dr.text(((1024 - (bb2[2] - bb2[0])) / 2 - bb2[0], 112), t2, font=f_sub, fill=(176, 24, 22))
 
@@ -967,7 +967,9 @@ def generate_zolder_sign_atlas(out_path):
         dr.polygon([(gx, 298), (gx + 12, 298), (gx - 10, 414), (gx - 22, 414)], fill=(40, 56, 76))
         dr.rectangle([gx, 298, gx + 4, 414], fill=(142, 148, 156))
     dr.rectangle([136, 320, 376, 392], fill=(236, 238, 242), outline=(34, 38, 44), width=3)
-    dr.text((168, 336), 'ZOLDER', font=_font(40), fill=(22, 25, 30))
+    f_pbr = _font(36)
+    bb_pbr = dr.textbbox((0, 0), 'LIMBURG', font=f_pbr)
+    dr.text((256 - (bb_pbr[2] - bb_pbr[0]) / 2 - bb_pbr[0], 338), 'LIMBURG', font=f_pbr, fill=(22, 25, 30))
 
     # --- 3. Ultra-Legible Braking Distance Boards: 150, 100, 50 (white bg + red/black diagonal top stripe + giant bold black numerals!) ---
     def draw_board(x0, y0, num_str, bars):
@@ -1040,8 +1042,8 @@ def generate_zolder_sign_atlas(out_path):
     dr.rectangle([0, 640, 384, 1024], fill=(10, 12, 16))
     dr.rectangle([8, 648, 376, 1016], outline=(176, 28, 26), width=4)
     dr.rectangle([12, 652, 372, 696], fill=(168, 24, 22))
-    dr.text((24, 660), 'POS    ZOLDER 24H    L24', font=_font(22), fill=(246, 248, 252))
-    codes = ['ZLD', 'OMG', 'BEL', 'GTR', 'SIM', 'APX', 'PRO', 'VEC', 'REV', 'KRT', 'MOT', 'RCR']
+    dr.text((24, 660), 'POS   LIMBURG 24H   L24', font=_font(22), fill=(246, 248, 252))
+    codes = ['LMB', 'OMG', 'BEL', 'GTR', 'SIM', 'APX', 'PRO', 'VEC', 'REV', 'KRT', 'OMD', 'RCR']
     cols_t = [(222, 32, 32), (242, 192, 24), (26, 98, 208), (44, 186, 96), (236, 120, 26), (190, 28, 36),
               (34, 152, 212), (235, 196, 42), (168, 44, 196), (48, 178, 156), (218, 42, 42), (42, 108, 204)]
     gaps = ['1:28.12', '+0.34', '+0.98', '+1.76', '+2.64', '+3.55', '+4.82', '+5.40', '+6.77', '+7.91', '+9.15', '+11.2']
@@ -1128,14 +1130,14 @@ def generate_zolder_sign_atlas(out_path):
                        fill=(238, 238, 240))
             dr.polygon([(sx0 + 34, y1 - 16), (sx0 + 44, y1 - 16), (sx0 + 60, y0 + 24), (sx0 + 50, y0 + 24)],
                        fill=(236, 190, 32))
-            f_w = _font(44)
+            f_w = _font(38 if len(txt) >= 14 else 44)
             bb = dr.textbbox((0, 0), txt, font=f_w)
             tw, th = bb[2] - bb[0], bb[3] - bb[1]
             dr.text((sx0 + 60 + (seg_w - 72 - tw) * 0.5 - bb[0], y0 + 20 + (y1 - y0 - 34 - th) * 0.5 - bb[1]),
                     txt, font=f_w, fill=(246, 247, 249))
 
     # --- 8. Bold Crimson-Red Pit Wall Signage (1024..2048, 0..160) ---
-    draw_crimson_wall_banner(0, 160, ['CIRCUIT ZOLDER', 'GT WORLD'])
+    draw_crimson_wall_banner(0, 160, ['LIMBURG CIRCUIT', 'GT SERIES'])
     # --- 9. Bold Crimson-Red Left Trackside Wall Signage (1024..2048, 160..320) ---
     draw_crimson_wall_banner(160, 320, ['BELGIUM', 'OMEGASIM'])
 
@@ -1147,8 +1149,8 @@ def generate_zolder_sign_atlas(out_path):
         dr.line([(sx, 334), (sx + 32, 468)], fill=(48, 54, 64), width=3)
         dr.line([(sx + 32, 334), (sx, 468)], fill=(48, 54, 64), width=3)
     dr.rectangle([1216, 344, 1856, 456], fill=(22, 25, 30), outline=(196, 202, 212), width=3)
-    t_pk = 'CIRCUIT ZOLDER  •  LIMBURG'
-    f_pk = _font(42)
+    t_pk = 'LIMBURG CIRCUIT  •  BELGIUM'
+    f_pk = _font(40)
     bb_pk = dr.textbbox((0, 0), t_pk, font=f_pk)
     dr.text((1536 - (bb_pk[2] - bb_pk[0]) / 2 - bb_pk[0], 376), t_pk, font=f_pk, fill=(244, 246, 250))
 
@@ -1158,8 +1160,8 @@ def generate_zolder_sign_atlas(out_path):
     dr.rectangle([1024, 624, 2048, 640], fill=(240, 242, 245))
     dr.polygon([(1040, 620), (1120, 620), (1165, 500), (1085, 500)], fill=(238, 240, 244))
     dr.polygon([(1928, 620), (2008, 620), (1963, 500), (1883, 500)], fill=(238, 240, 244))
-    t_rb = 'CIRCUIT ZOLDER  •  GT WORLD'
-    f_rb = _font(44)
+    t_rb = 'LIMBURG CIRCUIT  •  GT SERIES'
+    f_rb = _font(42)
     bb_rb = dr.textbbox((0, 0), t_rb, font=f_rb)
     dr.text((1536 - (bb_rb[2] - bb_rb[0]) / 2 - bb_rb[0], 534), t_rb, font=f_rb, fill=(248, 249, 252))
 
@@ -1187,19 +1189,19 @@ def generate_zolder_sign_atlas(out_path):
             for c_j in range(2):
                 col_j = (18, 20, 24) if ((r_j + c_j) % 2 == 0) else (244, 245, 247)
                 dr.rectangle([jx + c_j * 8, 812 + r_j * 16, jx + (c_j + 1) * 8, 812 + (r_j + 1) * 16], fill=col_j)
-    dr.text((1036, 830), 'CIRCUIT', font=_font(32), fill=(176, 24, 22))
-    dr.text((1038, 872), 'ZOLDER', font=_font(34), fill=(18, 22, 28))
-    dr.text((1214, 830), 'GT WORLD', font=_font(28), fill=(248, 249, 252))
+    dr.text((1034, 830), 'LIMBURG', font=_font(31), fill=(176, 24, 22))
+    dr.text((1036, 872), 'CIRCUIT', font=_font(32), fill=(18, 22, 28))
+    dr.text((1210, 830), 'GT SERIES', font=_font(27), fill=(248, 249, 252))
     dr.text((1224, 874), 'BELGIUM', font=_font(26), fill=(242, 198, 44))
     dr.text((1388, 832), 'ENDURANCE', font=_font(21), fill=(18, 22, 28))
     dr.text((1390, 874), 'OMEGASIM', font=_font(23), fill=(176, 24, 22))
 
-    # --- 14. Race Control / Skylimit Tower Architectural Sign (1536..2048, 800..940) ---
+    # --- 14. Race Control Tower Architectural Sign (1536..2048, 800..940) ---
     dr.rectangle([1536, 800, 2048, 940], fill=(24, 28, 34))
     dr.rectangle([1536, 800, 2048, 814], fill=(176, 26, 24))
     dr.rectangle([1536, 926, 2048, 940], fill=(182, 188, 196))
     dr.text((1578, 824), 'RACE CONTROL', font=_font(44), fill=(244, 246, 250))
-    dr.text((1618, 880), 'CIRCUIT ZOLDER', font=_font(28), fill=(214, 218, 224))
+    dr.text((1608, 880), 'LIMBURG CIRCUIT', font=_font(28), fill=(214, 218, 224))
 
     # --- 15. Wind Turbine Rotor Albedo Swatches (1024..2048, 940..1024) ---
     # Satin fiberglass turbine white + subtle composite seam | Bold aviation crimson tip | Machined root collar gray

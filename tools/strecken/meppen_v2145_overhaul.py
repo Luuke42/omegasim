@@ -251,8 +251,8 @@ def build_atlas():
             for c in range(2):
                 col = (242, 242, 238) if (r + c) % 2 == 0 else (24, 26, 30)
                 dr.rectangle([side_x + c * sq, y0 + int(h * 0.18) + r * sq, side_x + (c + 1) * sq, y0 + int(h * 0.18) + (r + 1) * sq], fill=col)
-    f_gan = load_font(int(h * 0.215))
-    txt = 'RACEPARK MEPPEN'
+    f_gan = load_font(int(h * 0.29))
+    txt = 'EMSLANDRING'
     bb = dr.textbbox((0, 0), txt, font=f_gan)
     dr.text((x0 + (w - (bb[2] - bb[0])) // 2 - bb[0], y0 + (h - (bb[3] - bb[1])) // 2 - bb[1]), txt, fill=(244, 245, 242), font=f_gan)
 

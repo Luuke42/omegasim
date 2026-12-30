@@ -19,13 +19,13 @@
 
 ### Real & Virtual Racing
 
-| Real Bluetooth Racing (from the OmegaSim Trailer) | Virtual 3D Racing (WebGL 2 Ultra · Circuit Zolder) |
+| Real Bluetooth Racing (from the OmegaSim Trailer) | Virtual 3D Racing (WebGL 2 Ultra · Limburg Circuit) |
 | :---: | :---: |
-| ![Real Carrera Hybrid racing with OmegaSim start lights](docs/screenshot-real.jpg) | ![Virtual 3D Ultra racing on Circuit Zolder in OmegaSim](docs/screenshot-virtual.jpg) |
+| ![Real Carrera Hybrid racing with OmegaSim start lights](docs/screenshot-real.jpg) | ![Virtual 3D Ultra racing on Limburg Circuit in OmegaSim](docs/screenshot-virtual.jpg) |
 
 **Highlights**
 - **Real Bluetooth Cars:** Control real Carrera Hybrid vehicles with scientific vehicle physics, tire temperatures & wear, fuel/pit-stop strategies, live telemetry, AI NPC opponents, cross-track Drivatars, and gamepad / touch / keyboard controls.
-- **Virtual 3D & VR Racing:** WebGL 2 PBR & AgX HDR rendering with real-time reflections, dynamic weather & rain, 60+ cars, motorcycles, motocross & RC aircraft, authentic circuits (Circuit Zolder, Hockenheimring, Nürburgring Nordschleife, Sachsenring, Racepark Meppen, InDeQ-Ring, Infinite Rally & MX Compound), local split-screen, and online multiplayer.
+- **Virtual 3D & VR Racing:** WebGL 2 PBR & AgX HDR rendering with real-time reflections, dynamic weather & rain, 60+ cars, motorcycles, motocross & RC aircraft, authentic circuits (Limburg Circuit, Hardtwaldring, Eifelschleife, Erzgebirgsring, Emslandring, InDeQ-Ring, Infinite Rally & MX Compound), local split-screen, and online multiplayer.
 - **Live Physics Engine Audio:** Real-time AudioWorklet cylinder gas-dynamics synthesizer inspired by `engine-sim`, paired with spatial track, weather, gravel, tire & pit-stop soundscapes.
 
 ---
@@ -50,9 +50,9 @@ The source code of OmegaSim is licensed under **GNU AGPL-3.0-or-later** (see [`L
 - **Pixabay** (Pixabay Content License) — impact wrench (*Jun Su / soundeffectsparty*), track ambience (*fjc_media*), horn effects (*freesound_community*), Corvette sample (*astonmartinvantagev12*)
 
 #### Circuits & Geodata
-- **[OpenStreetMap contributors](https://www.openstreetmap.org/copyright)** (ODbL 1.0) — Circuit Zolder, Sachsenring, Racepark Meppen & Nürburgring Nordschleife track geometry & scenery footprints
+- **[OpenStreetMap contributors](https://www.openstreetmap.org/copyright)** (ODbL 1.0) — Limburg Circuit, Erzgebirgsring, Emslandring & Eifelschleife track geometry & scenery footprints
 - **EU-DEM v1.1 (Copernicus)** via [Open Topo Data](https://www.opentopodata.org) — real-world circuit elevation data
-- **Hockenheimring** — based on [*Hockenheimring*](https://sketchfab.com/3d-models/hockenheimring-baaf504a7b8b4a2aa04e0fde5d6f9866) by [SidewalkNZ](https://sketchfab.com/SidewalkNZ) (Sketchfab, CC BY 4.0)
+- **Hardtwaldring** — base 3D geometry from [*SidewalkNZ track model*](https://sketchfab.com/3d-models/hockenheimring-baaf504a7b8b4a2aa04e0fde5d6f9866) by [SidewalkNZ](https://sketchfab.com/SidewalkNZ) (Sketchfab, CC BY 4.0)
 - **Törnerschleife 2.0 / V3 & InDeQ-Ring** — track layout & print mat by [Driftstrecken.de](https://driftstrecken.de) / Ingo Törner (used with written permission); DXF conversion, banking, 3D structures & **InDeQ Gravel Park** by [Gnen54](https://github.com/gnen54/omegasim-cad)
 
 #### Vehicles & 3D Assets

@@ -56948,3 +56948,31 @@
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });
+
+  // ===== v2.1.48: Markenfreie Strecken- & Seriennamen (Hardtwaldring, Limburg Circuit, Erzgebirgsring, Emslandring, Eifelschleife, GT Series) =====
+  stAdd('v2.1.48: Markenfreie Strecken- und Seriennamen in Menue, Strecken-JSONs und Karriere (ohne geschuetzte Streckenmarken)', async () => {
+    const f = [], mass = [];
+    try {
+      const soll = {
+        hockenheim: 'Hardtwaldring (WIP)',
+        zolder: 'Limburg Circuit (WIP)',
+        sachsenring: 'Erzgebirgsring (WIP)',
+        meppen: 'Emslandring (WIP)',
+        nordschleife: 'Eifelschleife (WIP)',
+      };
+      const verboten = /Hockenheim|Motodrom|Zolder|Sachsenring|Meppen|Nürburgring|Nuerburgring|Nordschleife|GT World|Brands Hatch|Spa-Francorchamps|Paul Ricard|Monza|Misano|Magny-Cours/i;
+      for (const [k, erwartet] of Object.entries(soll)) {
+        const ist = VF_FREIE[k] && VF_FREIE[k].name;
+        if (ist !== erwartet) f.push(k + ': erwartet "' + erwartet + '", ist "' + ist + '"');
+        if (verboten.test(ist || '')) f.push(k + ': geschuetzter Name im Menue: ' + ist);
+        const raw = await fetch('img/strecken/' + k + '.json', { cache: 'no-store' }).then((r) => r.json());
+        if (verboten.test(raw.name || '')) f.push(k + '.json: geschuetzter Name: ' + raw.name);
+      }
+      const karBtn = document.querySelector('#ch-karriere .ch-k-woche');
+      if (karBtn && verboten.test(karBtn.textContent || '')) f.push('Karriere-Button enthaelt geschuetzten Seriennamen: ' + karBtn.textContent);
+      mass.push('5 Strecken (' + Object.values(soll).map((s) => s.replace(' (WIP)', '')).join(', ') + ') + JSONs + Karriere markenfrei');
+    } catch (e) {
+      f.push('Ausnahme: ' + (e && e.message || e));
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });

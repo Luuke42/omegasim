@@ -63,10 +63,29 @@
       const stapelArr = new Float32Array(96 * 6 * 11);
       gl.bindBuffer(gl.ARRAY_BUFFER, stapelBuf);
       gl.bufferData(gl.ARRAY_BUFFER, stapelArr.byteLength, gl.DYNAMIC_DRAW);
+      // v2.1.49: Volumetrische 3D-Scheinwerfer-Lichtkegel (Regen, Nebel, Daemmerung, Nacht) & HDR-Auspuffflammen in 1 Draw-Call!
+      const kegel = mk(
+        'attribute vec3 p; attribute vec3 n; attribute vec4 fa; attribute vec4 dir; uniform mat4 pv; varying vec3 vw; varying vec3 vn; varying vec4 vfa; varying vec4 vdir;'
+        + 'void main(){ vw = p; vn = n; vfa = fa; vdir = dir; gl_Position = pv * vec4(p, 1.0); }',
+        'precision highp float; varying vec3 vw; varying vec3 vn; varying vec4 vfa; varying vec4 vdir; uniform vec3 auge; uniform float uZeit;'
+        + 'void main(){ vec3 V = auge - vw; float wd = length(V); V /= max(wd, 0.001);'
+        + ' float fres = pow(abs(dot(normalize(vn), V)), 2.85);'
+        + ' float t = vdir.w, lon = smoothstep(0.0, 0.24, t) * pow(max(1.0 - t, 0.0), 2.75);'
+        + ' float mie = 1.0 + 0.95 * pow(max(dot(V, vdir.xyz), 0.0), 4.0);'
+        + ' float nearF = smoothstep(2.0, 5.5, wd);'
+        + ' float dust = 0.88 + 0.12 * sin(vw.x * 1.9 + vw.z * 1.3 - uZeit * 3.2) * cos(vw.y * 2.4 + uZeit * 1.7);'
+        + ' float a = vfa.a * fres * lon * mie * nearF * dust; if (a < 0.0015) discard; gl_FragColor = vec4(vfa.rgb, a); }',
+        ['pv', 'auge', 'uZeit']);
+      kegel.ap = gl.getAttribLocation(kegel.p, 'p'); kegel.an = gl.getAttribLocation(kegel.p, 'n');
+      kegel.afa = gl.getAttribLocation(kegel.p, 'fa'); kegel.adir = gl.getAttribLocation(kegel.p, 'dir');
+      const kegelBuf = gl.createBuffer();
+      const kegelArr = new Float32Array(20 * 14 * 6 * 14);
+      gl.bindBuffer(gl.ARRAY_BUFFER, kegelBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, kegelArr.byteLength, gl.DYNAMIC_DRAW);
       const quad = gl.createBuffer();
       gl.bindBuffer(gl.ARRAY_BUFFER, quad);
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1]), gl.STATIC_DRAW);
-      VF.ultra2 = { fleck, stapel, stapelBuf, stapelArr, kies, dof, quad, glut: vfUltraGlutTextur(gl), f16: new Float32Array(16) };
+      VF.ultra2 = { fleck, stapel, stapelBuf, stapelArr, kegel, kegelBuf, kegelArr, kies, dof, quad, glut: vfUltraGlutTextur(gl), f16: new Float32Array(16) };
     } catch (e) { VF.ultra2 = null; log('Virtuell: Ultra-Zusaetze: ' + e.message, 'warn'); }
     return VF.ultra2;
   }
@@ -249,8 +268,8 @@
     vfBodenFleckenMalen(gl, pv, false);
   }
 
-  // ---- Teilchen: Funken, Gischt, Bremsglut, Bremslicht-Schein ----
-  const VF_FX_MAX = 260;
+  // ---- Teilchen: Funken, Gischt, Bremsglut, Auspuffflammen, Hitzeflimmern & Volumetrische Lichtkegel ----
+  const VF_FX_MAX = 340;
   function vfUltraFunken(x, z, n, staerke) {
     if (!vfUltraAn()) return 0;
     const R = VF.fx || (VF.fx = []);
@@ -263,7 +282,7 @@
     }
     return k;
   }
-  // Je Bild: Teilchen bewegen, Gischt im Regen ausstossen, Dreck und Bremsglut nachfuehren.
+  // Je Bild: Teilchen bewegen, dichte Gischt im Regen ausstossen, Auspuff-Backfire & Hitzeflimmern, Dreck und Bremsglut nachfuehren.
   function vfUltraFxSchritt(dt) {
     const R = VF.fx || (VF.fx = []);
     for (let i = R.length - 1; i >= 0; i--) {
@@ -272,59 +291,202 @@
       if (p.t >= p.leben) { R.splice(i, 1); continue; }
       p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
       if (p.art === 'funke') { p.vy -= 30 * dt; if (p.y < 0.1) { p.y = 0.1; p.vy *= -0.35; p.vx *= 0.7; p.vz *= 0.7; } }
-      else { p.vx *= 1 - dt * 1.5; p.vz *= 1 - dt * 1.5; p.vy += dt * 0.6; }
+      else if (p.art === 'hitze') { p.vx *= 1 - dt * 2.5; p.vz *= 1 - dt * 2.5; p.vy += dt * 1.4; }
+      else { p.vx *= 1 - dt * 1.65; p.vz *= 1 - dt * 1.65; p.vy += dt * 0.55; }
     }
     if (!vfUltraAn()) return;
-    const nass = vfRegenStaerke();
+    const nass = vfSchneeAktiv() ? 0 : vfRegenStaerke();
     // Dreck: langsam beim Fahren, schnell neben der Bahn; der Regen waescht ein wenig ab.
     const st = physEngine.state || {}, kmh = Math.abs(st.speedKmh || 0) * TACHO_SCALE;
     VF.dreck = Math.max(0, Math.min(1, (VF.dreck || 0) + dt * (kmh > 5 ? (VF.abseits ? 0.05 : 0.0015) : 0) - dt * 0.004 * nass));
     // Bremsglut: heizt mit Bremse bei Tempo, kuehlt in ~4 s.
     const bremst = !!(physEngine.outputs && physEngine.outputs.lights && physEngine.outputs.lights.brake);
     VF.bremsGlut = Math.max(0, Math.min(1, (VF.bremsGlut || 0) + (bremst && kmh > 60 ? dt * 0.55 * Math.min(1, kmh / 200) : -dt * 0.25)));
-    if (nass < 0.25) return;
+    // v2.1.49: Auspuff-Backfire-Flammen (Runterschalten & Schubabschaltung bei hoher Drehzahl) + Standgas-Hitzeflimmern!
+    if (!VF.hubschrauber && !VF.zuschauer) {
+      const gang = st.gear || 0, rpm = st.rpm || 0, gas = (physEngine.inputs && physEngine.inputs.throttle) || 0;
+      const runterschalt = (VF._prevGang > 1 && gang >= 1 && gang < VF._prevGang && rpm > 3800);
+      const schubKnall = ((VF._prevGas || 0) > 0.62 && gas < 0.14 && rpm > 5200 && Math.random() < 0.65);
+      VF._prevGang = gang; VF._prevGas = gas;
+      if (VF._flammeT > 0) VF._flammeT = Math.max(0, VF._flammeT - dt);
+      if (runterschalt || schubKnall || VF.auspuffTest) {
+        VF._flammeT = VF.auspuffTest ? 0.22 : (runterschalt ? 0.18 + Math.random() * 0.09 : 0.11 + Math.random() * 0.08);
+        VF._flammeInt = VF.auspuffTest ? 1.15 : (runterschalt ? 1.05 : 0.82);
+        const h0 = (VF.h || 0) * Math.PI / 180, fx0 = Math.sin(h0), fz0 = -Math.cos(h0), rx0 = Math.cos(h0), rz0 = Math.sin(h0);
+        const hz0 = VF.hoehe ? vfHz(VF.x, VF.y, VF.h).z : (VF.gel ? vfGelH(VF.x, VF.y) : 0);
+        for (let k = 0; k < 4; k++) {
+          if (R.length >= VF_FX_MAX) R.shift();
+          const s = (k & 1) ? -1 : 1;
+          R.push({ art: 'funke', x: VF.x - fx0 * VF_AUTO.L * 0.51 + rx0 * VF_AUTO.B * 0.18 * s, y: hz0 + 0.45, z: VF.y - fz0 * VF_AUTO.L * 0.51 + rz0 * VF_AUTO.B * 0.18 * s,
+            vx: -fx0 * (10 + Math.random() * 8) + (Math.random() - 0.5) * 2.5, vy: 0.6 + Math.random() * 1.8, vz: -fz0 * (10 + Math.random() * 8) + (Math.random() - 0.5) * 2.5,
+            t: 0, leben: 0.16 + Math.random() * 0.16, gr: 0.14 + Math.random() * 0.12 });
+        }
+      }
+      // Dezentes Auspuff-Hitzeflimmern im Stand / langsamen Rollen
+      if (kmh < 28 && rpm > 650 && Math.random() < dt * 11) {
+        if (R.length >= VF_FX_MAX) R.shift();
+        const h0 = (VF.h || 0) * Math.PI / 180, fx0 = Math.sin(h0), fz0 = -Math.cos(h0), rx0 = Math.cos(h0), rz0 = Math.sin(h0);
+        const hz0 = VF.hoehe ? vfHz(VF.x, VF.y, VF.h).z : (VF.gel ? vfGelH(VF.x, VF.y) : 0);
+        const s = Math.random() < 0.5 ? -1 : 1;
+        R.push({ art: 'hitze', x: VF.x - fx0 * VF_AUTO.L * 0.52 + rx0 * VF_AUTO.B * 0.18 * s, y: hz0 + 0.44, z: VF.y - fz0 * VF_AUTO.L * 0.52 + rz0 * VF_AUTO.B * 0.18 * s,
+          vx: -fx0 * 1.8 + (Math.random() - 0.5) * 0.6, vy: 1.4 + Math.random() * 0.9, vz: -fz0 * 1.8 + (Math.random() - 0.5) * 0.6,
+          t: 0, leben: 0.30 + Math.random() * 0.20, gr: 0.24 + Math.random() * 0.16 });
+      }
+    }
+    if (nass < 0.20) return;
     VF.gischtSoll = (VF.gischtSoll || 0);
     for (const c of vfUltraAutos()) {
-      if (c.kmh < 40) continue;
+      if (c.kmh < 32) continue;
       const w = c.h * Math.PI / 180, fx = Math.sin(w), fz = -Math.cos(w), rx = Math.cos(w), rz = Math.sin(w);
-      let soll = dt * (8 + c.kmh / 12) * nass * (c.spieler ? 1 : 0.5);
+      const hz = VF.hoehe ? vfHz(c.x, c.y, c.h).z : (VF.gel ? vfGelH(c.x, c.y) : 0);
+      const vFac = Math.min(1.4, c.kmh / 150);
+      let soll = dt * (14 + c.kmh / 7.5) * nass * (c.spieler ? 1.05 : 0.72);
       while (soll > 0 && Math.random() < soll) {
         soll -= 1;
         if (R.length >= VF_FX_MAX) R.shift();
-        const s = Math.random() < 0.5 ? -1 : 1, hinten = VF_AUTO.L * 0.5, quer = VF_AUTO.B * 0.38 * s;
-        R.push({ art: 'gischt', x: c.x - fx * hinten + rx * quer, y: 0.5, z: c.y - fz * hinten + rz * quer, vx: -fx * c.kmh * 0.03 + (Math.random() - 0.5) * 2,
-          vy: 0.8 + Math.random(), vz: -fz * c.kmh * 0.03 + (Math.random() - 0.5) * 2, t: 0, leben: 0.6 + Math.random() * 0.4, gr: 1.6 + Math.random() * 1.4 });
+        const mitte = Math.random() < 0.34;
+        const s = mitte ? (Math.random() - 0.5) * 0.55 : (Math.random() < 0.5 ? -1 : 1);
+        const hinten = VF_AUTO.L * (mitte ? 0.54 : 0.49), quer = VF_AUTO.B * (mitte ? 0.24 : 0.40) * s;
+        R.push({ art: 'gischt', x: c.x - fx * hinten + rx * quer, y: hz + (mitte ? 0.72 : 0.42), z: c.y - fz * hinten + rz * quer, boden: hz,
+          vx: -fx * c.kmh * (mitte ? 0.042 : 0.032) + rx * s * (0.6 + 1.4 * vFac) + (Math.random() - 0.5) * 2.2,
+          vy: (mitte ? 1.45 : 0.95) + vFac * 1.15 + Math.random() * 0.9,
+          vz: -fz * c.kmh * (mitte ? 0.042 : 0.032) + rz * s * (0.6 + 1.4 * vFac) + (Math.random() - 0.5) * 2.2,
+          t: 0, leben: (mitte ? 0.85 : 0.62) + Math.random() * 0.42,
+          gr: (mitte ? 2.1 : 1.55) * (0.65 + 0.55 * nass) * (0.65 + 0.50 * vFac) + Math.random() * 1.1,
+          a0: (mitte ? 0.36 : 0.42) * (0.55 + 0.45 * nass), dreh: Math.random() * 6.283, spin: (Math.random() - 0.5) * 1.4 });
       }
     }
+  }
+  // v2.1.49: Volumetrische 3D-Scheinwerfer-Lichtkegel (Regen, Nebel, Daemmerung, Nacht) & HDR-Auspuff-Flammenkegel in 1 Draw-Call.
+  function vfVolLichtKegelMalen(gl, pv, auge, U, autos, daemmer, nass) {
+    if (!U || !U.kegel) return;
+    const flamme = (VF._flammeT || 0) > 0.005 || !!VF.auspuffTest;
+    const kegelAktiv = (daemmer > 0.56 || (nass > 0.45 && daemmer > 0.25));
+    if (!kegelAktiv && !flamme) return;
+    const K = U.kegel, A = U.kegelArr, maxK = 20, segs = 14;
+    let nK = 0, o = 0;
+    const addKegel = (ox, oy, oz, dx, dy, dz, len, r0, r1, cr, cg, cb, alf) => {
+      if (nK >= maxK || alf <= 0.002) return;
+      // Orthonormale Basis senkrecht zu d
+      const dl = Math.hypot(dx, dy, dz) || 1;
+      const fx = dx / dl, fy = dy / dl, fz = dz / dl;
+      let rx = -fz, ry = 0, rz = fx;
+      const rl = Math.hypot(rx, rz) || 1;
+      rx /= rl; rz /= rl;
+      const ux = fy * rz - fz * ry, uy = fz * rx - fx * rz, uz = fx * ry - fy * rx;
+      const e1x = ox + fx * len, e1y = oy + fy * len, e1z = oz + fz * len;
+      const slope = (r1 - r0) / Math.max(0.1, len);
+      for (let s = 0; s < segs; s++) {
+        const a0 = (s / segs) * 6.2831853, a1 = ((s + 1) / segs) * 6.2831853;
+        const c0 = Math.cos(a0), s0 = Math.sin(a0), c1 = Math.cos(a1), s1 = Math.sin(a1);
+        const d0x = rx * c0 + ux * s0, d0y = ry * c0 + uy * s0, d0z = rz * c0 + uz * s0;
+        const d1x = rx * c1 + ux * s1, d1y = ry * c1 + uy * s1, d1z = rz * c1 + uz * s1;
+        const n0x = d0x - fx * slope, n0y = d0y - fy * slope, n0z = d0z - fz * slope;
+        const n1x = d1x - fx * slope, n1y = d1y - fy * slope, n1z = d1z - fz * slope;
+        const p00 = [ox + d0x * r0, oy + d0y * r0, oz + d0z * r0, n0x, n0y, n0z, 0];
+        const p10 = [ox + d1x * r0, oy + d1y * r0, oz + d1z * r0, n1x, n1y, n1z, 0];
+        const p01 = [e1x + d0x * r1, e1y + d0y * r1, e1z + d0z * r1, n0x, n0y, n0z, 1];
+        const p11 = [e1x + d1x * r1, e1y + d1y * r1, e1z + d1z * r1, n1x, n1y, n1z, 1];
+        const verts = [p00, p10, p11, p00, p11, p01];
+        for (let vi = 0; vi < 6; vi++) {
+          const v = verts[vi];
+          A[o] = v[0]; A[o + 1] = v[1]; A[o + 2] = v[2];
+          A[o + 3] = v[3]; A[o + 4] = v[4]; A[o + 5] = v[5];
+          A[o + 6] = cr; A[o + 7] = cg; A[o + 8] = cb; A[o + 9] = alf;
+          A[o + 10] = fx; A[o + 11] = fy; A[o + 12] = fz; A[o + 13] = v[6];
+          o += 14;
+        }
+      }
+      nK++;
+    };
+    const L = VF_AUTO.L, B = VF_AUTO.B, hdr = VF.hdrZiel ? 1.5 : 1.0;
+    const istInnen = typeof vfKameraId === 'function' && (vfKameraId() === 'cockpit' || vfKameraId() === 'haube');
+    if (kegelAktiv) {
+      const dStr = Math.max(0, (daemmer - 0.52) / 0.48);
+      const kBase = Math.min(1.0, dStr * (0.45 + 0.42 * nass) + nass * Math.max(0, daemmer - 0.22) * 0.18) * (VF.hdrZiel ? 0.044 : 0.036);
+      const lenBase = 15 + 14 * Math.min(1, dStr * 0.72 + nass * 0.35);
+      const cand = autos.map((c) => ({ c, d2: (c.x - auge[0]) * (c.x - auge[0]) + (c.y - auge[2]) * (c.y - auge[2]) }))
+        .filter((x) => x.d2 < 160 * 160 && !x.c.keinFront && (x.c.licht === true || x.c.licht > 0.2))
+        .sort((a, b) => a.d2 - b.d2);
+      for (let i = 0; i < cand.length && i < 6; i++) {
+        const c = cand[i].c, w = c.h * Math.PI / 180, fx = Math.sin(w), fz = -Math.cos(w), rx = Math.cos(w), rz = Math.sin(w);
+        const hz = VF.hoehe ? vfHz(c.x, c.y, c.h).z : (VF.gel ? vfGelH(c.x, c.y) : 0);
+        const lk = c.licht === true ? 1 : c.licht;
+        const alf = kBase * lk * (c.spieler && istInnen ? 0.32 : 1.0);
+        for (const s of [-1, 1]) {
+          addKegel(c.x + fx * L * 0.49 + rx * B * 0.35 * s, hz + 0.96, c.y + fz * L * 0.49 + rz * B * 0.35 * s,
+            fx * 0.992, -0.105, fz * 0.992, lenBase, 0.16, 2.3 + 0.75 * nass, 0.95 * hdr, 0.97 * hdr, 1.04 * hdr, alf);
+        }
+      }
+    }
+    if (flamme && autos.length && !VF.hubschrauber && !VF.zuschauer) {
+      const c = autos[0], w = c.h * Math.PI / 180, fx = Math.sin(w), fz = -Math.cos(w), rx = Math.cos(w), rz = Math.sin(w);
+      const hz = VF.hoehe ? vfHz(c.x, c.y, c.h).z : (VF.gel ? vfGelH(c.x, c.y) : 0);
+      const flSt = VF.auspuffTest ? 1.0 : Math.min(1, (VF._flammeT / 0.16)) * (VF._flammeInt || 1);
+      const flLen = (1.65 + 0.75 * Math.sin(performance.now() * 0.09)) * flSt;
+      for (const s of [-1, 1]) {
+        const px = c.x - fx * L * 0.51 + rx * B * 0.18 * s, py = hz + 0.45, pz = c.y - fz * L * 0.51 + rz * B * 0.18 * s;
+        // Aeusserer gluehend oranger HDR-Flammenkegel + heisser blauweisser Plasmakern
+        addKegel(px, py, pz, -fx, 0.04, -fz, flLen * 1.15, 0.16, 0.34, 3.2 * hdr, 1.05 * hdr, 0.12 * hdr, 0.95 * flSt);
+        addKegel(px, py, pz, -fx, 0.03, -fz, flLen * 0.58, 0.10, 0.16, 0.65 * hdr, 1.15 * hdr, 3.4 * hdr, 0.98 * flSt);
+      }
+    }
+    if (!nK) return;
+    gl.useProgram(K.p);
+    for (let i = 0; i < 16; i++) U.f16[i] = pv[i];
+    gl.uniformMatrix4fv(K.u.pv, false, U.f16);
+    gl.uniform3f(K.u.auge, auge[0], auge[1], auge[2]);
+    gl.uniform1f(K.u.uZeit, (performance.now() * 0.001) % 3600);
+    gl.bindBuffer(gl.ARRAY_BUFFER, U.kegelBuf);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, A.subarray(0, o));
+    gl.enableVertexAttribArray(K.ap); gl.enableVertexAttribArray(K.an);
+    gl.enableVertexAttribArray(K.afa); gl.enableVertexAttribArray(K.adir);
+    gl.vertexAttribPointer(K.ap, 3, gl.FLOAT, false, 56, 0);
+    gl.vertexAttribPointer(K.an, 3, gl.FLOAT, false, 56, 12);
+    gl.vertexAttribPointer(K.afa, 4, gl.FLOAT, false, 56, 24);
+    gl.vertexAttribPointer(K.adir, 4, gl.FLOAT, false, 56, 40);
+    const cull = gl.isEnabled(gl.CULL_FACE); if (cull) gl.disable(gl.CULL_FACE);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE); gl.depthMask(false);
+    gl.drawArrays(gl.TRIANGLES, 0, nK * segs * 6);
+    gl.depthMask(true); gl.disable(gl.BLEND);
+    if (cull) gl.enable(gl.CULL_FACE);
+    gl.disableVertexAttribArray(K.ap); gl.disableVertexAttribArray(K.an);
+    gl.disableVertexAttribArray(K.afa); gl.disableVertexAttribArray(K.adir);
   }
   function vfUltraFxMalen(gl, pv, blick, auge) {
     if (!vfUltraAn()) return;
     const R = VF.fx || [];
     const U = vfUltra2Prog(gl);
     if (!U) return;
-    // Zusaetzliche Glut-Lichter: Bremsscheiben (eigenes Auto) und Bremslicht-Schein (alle Autos, wenn es dunkel ist).
+    // Zusaetzliche Glut-Lichter: Bremsscheiben (eigenes Auto), Auspuff-Blitz & Bremslicht-Schein.
     const glut = [];
-    const daemmer = vfUltraDaemmer(), autos = vfUltraAutos();
+    const daemmer = vfUltraDaemmer(), nass = vfSchneeAktiv() ? 0 : vfRegenStaerke(), autos = vfUltraAutos();
     for (const c of autos) {
       const w = c.h * Math.PI / 180, fx = Math.sin(w), fz = -Math.cos(w), rx = Math.cos(w), rz = Math.sin(w), hz = VF.hoehe ? vfHz(c.x, c.y, c.h).z : 0;
       if (c.bremst && !VF.u3) for (const s of [-1, 1]) glut.push({ x: c.x - fx * VF_AUTO.L * 0.49 + rx * VF_AUTO.B * 0.31 * s, y: hz + 1.3, z: c.y - fz * VF_AUTO.L * 0.49 + rz * VF_AUTO.B * 0.31 * s,
         gr: 0.45 + 0.35 * daemmer, f: [1, 0.15, 0.08], a: 0.12 + 0.2 * daemmer });   // v1.7.32: dezenter
       if (c === autos[0] && !VF.hubschrauber && (VF.bremsGlut || 0) > 0.15) for (const s of [-1, 1]) glut.push({ x: c.x + fx * VF_AUTO.L * 0.27 + rx * VF_AUTO.B * 0.4 * s, y: hz + 0.75,
         z: c.y + fz * VF_AUTO.L * 0.27 + rz * VF_AUTO.B * 0.4 * s, gr: 0.55, f: [1, 0.38, 0.06], a: 0.55 * VF.bremsGlut });
+      if (c === autos[0] && !VF.hubschrauber && ((VF._flammeT || 0) > 0.005 || VF.auspuffTest)) {
+        const flSt = VF.auspuffTest ? 1.0 : Math.min(1, (VF._flammeT / 0.16)) * (VF._flammeInt || 1);
+        glut.push({ x: c.x - fx * VF_AUTO.L * 0.55, y: hz + 0.50, z: c.y - fz * VF_AUTO.L * 0.55, gr: 2.2 * flSt, f: [2.8, 0.85, 0.18], a: 0.65 * flSt });
+      }
     }
-    if (!R.length && !glut.length) return;
-    let hatGischt = false, hatFunke = false;
+    vfVolLichtKegelMalen(gl, pv, auge, U, autos, daemmer, nass);
+    if (!R.length && !glut.length) { gl.useProgram(VF.prog); return; }
+    let hatGischt = false, hatFunke = false, hatHitze = false;
     for (let i = 0; i < R.length; i++) {
       if (R[i].art === 'gischt') hatGischt = true;
       else if (R[i].art === 'funke') hatFunke = true;
+      else if (R[i].art === 'hitze') hatHitze = true;
     }
-    // Gischt: gebuendelt ueber den volumetrischen 4x2-Wolkenatlas (Zellen 4..5, 1 Draw-Call).
+    // Gischt: gebuendelt ueber den volumetrischen 4x2-Wolkenatlas (Zellen 4..5, 1 Draw-Call, inkl. rubinrotem Hecklicht-Schein).
     let gGezeichnet = false;
     if (hatGischt && typeof vfVolRauchListeMalen === 'function') {
       gGezeichnet = vfVolRauchListeMalen(gl, pv, blick, auge, R, 'gischt');
     }
-    // Funken, Glut (additiv mit runder Lichttextur) und eventueller Gischt-Rueckfall.
-    if (hatFunke || glut.length || (hatGischt && !gGezeichnet)) {
+    // Funken, Glut, Hitzeflimmern (additiv / weich) und eventueller Gischt-Rueckfall.
+    if (hatFunke || hatHitze || glut.length || (hatGischt && !gGezeichnet)) {
       if (VF.ultraRauch === undefined || (VF.ultraRauch && VF.ultraRauch.gl && VF.ultraRauch.gl !== gl)) VF.ultraRauch = vfUltraRauchProg(gl);
       const P = VF.ultraRauch;
       if (P) {
@@ -339,18 +501,25 @@
         gl.vertexAttribPointer(P.e, 2, gl.FLOAT, false, 8, 0);
         gl.enable(gl.BLEND); gl.depthMask(false);
         gl.activeTexture(gl.TEXTURE0);
-        if (hatGischt && !gGezeichnet) {
+        if ((hatGischt && !gGezeichnet) || hatHitze) {
           gl.bindTexture(gl.TEXTURE_2D, P.textur);
           gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
           for (const p of R) {
-            if (p.art !== 'gischt') continue;
-            const u = p.t / p.leben, gGr = p.gr * (1 + u * 1.5);
-            const ckVis = typeof vfRauchCockpitSicht === 'function' ? vfRauchCockpitSicht(p, gGr, auge) : 1;
-            const alf = 0.22 * (1 - u) * ckVis;
-            if (alf <= 0.002) continue;
-            gl.uniform3f(P.mitte, p.x, p.y, p.z); gl.uniform1f(P.gr, gGr); gl.uniform1f(P.dreh, u * 2);
-            gl.uniform1f(P.alf, alf); gl.uniform3f(P.farbe, 0.86, 0.89, 0.93);
-            gl.drawArrays(gl.TRIANGLES, 0, 6);
+            if (p.art === 'gischt' && !gGezeichnet) {
+              const u = p.t / p.leben, gGr = p.gr * (1 + u * 1.5);
+              const ckVis = typeof vfRauchCockpitSicht === 'function' ? vfRauchCockpitSicht(p, gGr, auge) : 1;
+              const alf = 0.22 * (1 - u) * ckVis;
+              if (alf <= 0.002) continue;
+              gl.uniform3f(P.mitte, p.x, p.y, p.z); gl.uniform1f(P.gr, gGr); gl.uniform1f(P.dreh, u * 2);
+              gl.uniform1f(P.alf, alf); gl.uniform3f(P.farbe, 0.86, 0.89, 0.93);
+              gl.drawArrays(gl.TRIANGLES, 0, 6);
+            } else if (p.art === 'hitze') {
+              const u = p.t / p.leben, alf = 0.015 * Math.sin(u * Math.PI);
+              if (alf <= 0.002) continue;
+              gl.uniform3f(P.mitte, p.x, p.y, p.z); gl.uniform1f(P.gr, p.gr * (1 + u * 0.9)); gl.uniform1f(P.dreh, u * 3.5);
+              gl.uniform1f(P.alf, alf); gl.uniform3f(P.farbe, 0.88, 0.90, 0.94);
+              gl.drawArrays(gl.TRIANGLES, 0, 6);
+            }
           }
         }
         if (hatFunke || glut.length) {

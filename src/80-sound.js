@@ -1970,10 +1970,14 @@
     st.pan.pan.value = ghostStimmePan(car);
     return st.pan;
   }
-  // v1.0.22: der NPC-Motor - je Auto (Garage), sonst die Vorgabe in Optionen -> Ton, sonst
-  // wie Spieler 1. Ein noch nicht geladenes Modell faellt bis zum Laden auf den Rueckfall.
+  // v1.0.22 / v2.1.49: der NPC-Motor - zuerst eigene Wahl je NPC (Garage), dann das zugeordnete
+  // Fahrzeugmodell (car.modellId -> echtTonMotorFuerAuto, inkl. Optionen > Ton > Motorton),
+  // sonst die Vorgabe in Optionen -> Ton (#ghost-motor), erst zuletzt wie Spieler 1.
   function ghostMotorWunsch(car) {
     if (car && car.ghostMotor) return car.ghostMotor;
+    if (car && car.modellId && typeof carModellWert === 'function' && carModellWert(car.modellId) && typeof echtTonMotorFuerAuto === 'function') {
+      return echtTonMotorFuerAuto(car);
+    }
     const el = $('ghost-motor');
     return el && el.value ? el.value : '';
   }
@@ -1996,8 +2000,15 @@
   function ghostStimmeModell(car) {
     const geladen = motorKlangDa;
     const wunsch = ghostMotorWunsch(car);
-    if (geladen(wunsch)) return wunsch;
-    if (wunsch) motorKlangHolen(wunsch);
+    if (wunsch) {
+      if (MS.an && motorSynthSatz(wunsch)) {
+        if (MS.antwort[wunsch] && motorSynthTafelDa(wunsch)) return wunsch;
+        motorKlangHolenFern(wunsch);
+        return null;   // v2.1.49: kurz auf den eigenen Motor warten statt Spieler 1 abzuspielen
+      }
+      if (geladen(wunsch)) return wunsch;
+      if (typeof motorKlangVorbereiten === 'function') motorKlangVorbereiten(wunsch, true); else motorKlangHolen(wunsch);
+    }
     if (geladen(sampleEngine.car)) return sampleEngine.car;
     const sel = $('sound-profile');
     if (sel && geladen(sel.value)) return sel.value;
@@ -2191,10 +2202,10 @@
     el.value = merk;
   }
   ghostMotorListeFuellen();
-  // Die NPC-Motoren, die die Garage durchblaettert: "" (wie Spieler 1) und jeder Motor der Liste.
+  // Die NPC-Motoren, die die Garage durchblaettert: "" (Passend zum Auto) und jeder Motor der Liste.
   function ghostMotorWerte() {
     const el = $('ghost-motor');
-    return el ? [...el.options].map((o) => ({ v: o.value, name: o.value ? motorNamen(o) : t('Wie Spieler 1') })) : [{ v: '', name: '' }];
+    return el ? [...el.options].map((o) => ({ v: o.value, name: o.value ? motorNamen(o) : t('Passend zum Auto') })) : [{ v: '', name: '' }];
   }
   if ($('ghost-motor')) $('ghost-motor').addEventListener('change', () => {
     if (typeof garage === 'undefined') return;
@@ -2968,6 +2979,9 @@
   // und die stecken beim Generator alle drei in einer Schleife. Dafuer braucht es zwei Stems
   // je Band, also 71 weitere Dateien. Das ist die naechste Entscheidung, nicht diese.
   let extrasOn = true;
+  // v2.1.49: Getriebeheulen (Saegezahn-Bandpass) beim echten Fahren ab Werk aus (schrabbte metallisch, v. a. beim M4 GT3),
+  // in Optionen > Ton bei Bedarf zuschaltbar (#setting-gearbox-whine).
+  let gearboxWhineOn = false;
   // v1.0.44: Lautstaerke der Auspuffknaller (Schubknaller + Schaltknall), Regler in den
   // Tonoptionen. 0 schaltet sie aus, ohne die uebrigen Zusatzquellen anzufassen.
   let knallVolume = 1;
@@ -3068,7 +3082,7 @@
     xs.pfeifQuelle.loop = true;
     xs.pfeif = audioCtx.createBiquadFilter();
     xs.pfeif.type = 'bandpass';
-    xs.pfeif.Q.value = 14;
+    xs.pfeif.Q.value = 7.5;
     xs.pfeif.frequency.value = 2000;
     xs.pfeifGain = audioCtx.createGain();
     xs.pfeifGain.gain.value = 0;
@@ -3377,10 +3391,10 @@
     const gang = Math.max(0, Math.min(cfg.gears.length - 1, st.currentGear || 0));
     const uebs = cfg.gears[gang] ? cfg.gears[gang].ratio / Math.max(0.01, cfg.ratioRef) : 1;
     const whineHz = 140 + 1850 * vAnteil * Math.min(2.2, uebs);
-    // Leise: es soll UNTER dem Motor liegen und nicht neben ihm.
-    // v1.6.114 GEMELDET: "beim Motorsound ist ein nerviges Pfeifen, bitte entfernen". Das Getriebesingen (Saegezahn bis
-    // ~4 kHz, mit dem Tempo) ist in der virtuellen Fahrt aus; beim echten Fahren bleibt es (Optionen > Ton > Extras).
-    const whineGain = (vAnteil > 0.03 && !(typeof vfAktiv === 'function' && vfAktiv())) ? 0.028 * (0.4 + 0.6 * load) : 0;
+    // v1.6.114 GEMELDET: "beim Motorsound ist ein nerviges Pfeifen, bitte entfernen".
+    // v2.1.49 GEMELDET: beim echten Fahren (v. a. BMW M4 GT3) surrte der Saegezahn wie eine Saege auf Metall.
+    // Standardmaessig ueberall aus; nur wenn der Nutzer "Getriebeheulen" beim echten Fahren ausdruecklich einschaltet.
+    const whineGain = (gearboxWhineOn && vAnteil > 0.03 && !(typeof vfAktiv === 'function' && vfAktiv())) ? 0.028 * (0.4 + 0.6 * load) : 0;
 
     // 6. Der Lader. Ein Ladedruck baut sich AUF und faellt nicht mit dem Gas zusammen -
     //    genau diese Verzoegerung ist das Turboloch, und ohne sie klingt es nach Sirene.
@@ -3394,13 +3408,9 @@
       const ziel = Math.max(0, Math.min(1, load * (0.35 + 0.65 * rpmFrac)));
       xs.ladedruck += (ziel - xs.ladedruck) * (1 - Math.exp(-Math.max(0, dt) / 0.45));
       const b = xs.ladedruck;
-      // v0.9.46: bis 5,8 kHz statt 7. Die Referenz (ein M4-GT3-Lader, nur lokal vermessen)
-      // pfeift unter vollem Druck bei 5,7 kHz; darueber wurde es duenn und spitz.
+      // v0.9.46 / v2.1.49: weicheres Turbopfeifen (Q=7,5, dezenter Pegel), nie schrill ueber dem M4 GT3.
       pfeifHz = 2000 + 3800 * b;
-      // Leiser als der frueher hier stehende Sinus: Bandpass-Rauschen traegt Energie
-      // ueber eine Bandbreite und nicht auf einer Linie, klingt bei gleicher Verstaerkung
-      // also lauter.
-      pfeifGain = 0.032 * b * b;
+      pfeifGain = 0.011 * b * b;
       // Und auch das Abblasen nicht beim Schalten: derselbe falsche Ausloeser wie beim
       // Knaller, dazu mit 34 Hz Rechteck moduliert - das war der zweite Teil des Klickens.
       if (dLast < -0.2 && bVor > 0.25 && !st.isShifting) abblasen = 0.05 + 0.09 * bVor;
@@ -3458,6 +3468,10 @@
   if ($('setting-engine-extras')) {
     extrasOn = $('setting-engine-extras').checked;
     $('setting-engine-extras').addEventListener('change', (e) => { extrasOn = e.target.checked; });
+  }
+  if ($('setting-gearbox-whine')) {
+    gearboxWhineOn = $('setting-gearbox-whine').checked;
+    $('setting-gearbox-whine').addEventListener('change', (e) => { gearboxWhineOn = e.target.checked; });
   }
   if ($('setting-knall-volume')) {
     knallVolume = +$('setting-knall-volume').value;

@@ -12,7 +12,63 @@
   //    Verlauf der letzten Bilder (mit der Tiefe an die neue Stelle gerechnet, auch auf fahrenden Autos) ergibt daraus das volle Bild.
   //    Das glaettet Kanten, Zweige und Halme besser als FXAA und spart rund die Haelfte der Pixelarbeit. vfAufloesung passt die
   //    Pixelzahl an, bevor die Bildraten-Wache (VF_WACHE) Effekte abschalten muss.
-  const VF_KAMERA = { ev: 2.18, kraft: 1.58, satt: 1.22, vignette: 0.12, korn: 0.0045, scharf: 0.78, hof: 0.09 };
+  const VF_KAMERA = { ev: 2.18, kraft: 1.58, satt: 1.22, vignette: 0.12, korn: 0.0045, scharf: 0.78, hof: 0.14 };
+  // v2.1.49: Waehlbare Foto-Look-Presets (Foto ACC / Cineastisch / TV-Onboard) & Motion-Blur-Stufen.
+  const VF_LOOK_STORE = 'omegasim-vf-look';
+  const VF_MBLUR_STORE = 'omegasim-vf-mblur';
+  const VF_LOOK_PROFILE = {
+    foto: { idx: 0, hof: 0.14, god: 0.30, vign: 0.12, korn: 0.0045, scharf: 0.78, saum: 0.0000, kontrast: 1.00, satt: 1.00, warm: 0.00 },
+    kino: { idx: 1, hof: 0.22, god: 0.48, vign: 0.21, korn: 0.0068, scharf: 0.62, saum: 0.0014, kontrast: 1.08, satt: 1.07, warm: 0.06 },
+    tv:   { idx: 2, hof: 0.11, god: 0.22, vign: 0.05, korn: 0.0028, scharf: 0.96, saum: 0.0020, kontrast: 1.04, satt: 0.97, warm: -0.02 },
+  };
+  function vfLookId() {
+    try { const v = localStorage.getItem(VF_LOOK_STORE); if (v && VF_LOOK_PROFILE[v]) return v; } catch (e) { /* egal */ }
+    return 'foto';
+  }
+  function vfLookSetzen(id) {
+    const v = VF_LOOK_PROFILE[id] ? id : 'foto';
+    try { localStorage.setItem(VF_LOOK_STORE, v); } catch (e) { /* egal */ }
+    return v;
+  }
+  function vfLookProfil() { return VF_LOOK_PROFILE[vfLookId()] || VF_LOOK_PROFILE.foto; }
+  function vfLookIndex() { return vfLookProfil().idx; }
+  function vfMotionBlurId() {
+    try { const v = localStorage.getItem(VF_MBLUR_STORE); if (v === 'aus' || v === 'dezent' || v === 'stark') return v; } catch (e) { /* egal */ }
+    return 'dezent';
+  }
+  function vfMotionBlurSetzen(id) {
+    const v = (id === 'aus' || id === 'stark') ? id : 'dezent';
+    try { localStorage.setItem(VF_MBLUR_STORE, v); } catch (e) { /* egal */ }
+    return v;
+  }
+  function vfMotionBlurStufe() {
+    const id = vfMotionBlurId();
+    return id === 'aus' ? 0 : id === 'stark' ? 0.68 : 0.28;
+  }
+  // v2.1.49: Stall-freie analytische Augen-Adaptation (reagiert weich auf Sonnen-Gegenlicht, Cockpit-Schatten & Regen).
+  function vfAutoBelichtung(K, dt) {
+    if (!K || !K.k) return 1;
+    const f = [K.k.ziel[0] - K.k.auge[0], K.k.ziel[1] - K.k.auge[1], K.k.ziel[2] - K.k.auge[2]];
+    const fl = Math.hypot(f[0], f[1], f[2]) || 1;
+    const sd = typeof vfSonne === 'function' ? vfSonne() : [0.35088, 0.90226, 0.25063];
+    const sunDot = Math.max(0, (f[0] * sd[0] + f[1] * sd[1] + f[2] * sd[2]) / fl);
+    const L = typeof vfU3Licht === 'function' ? vfU3Licht() : null;
+    const klar = L ? (1 - L.k * 0.85) : 1;
+    const id = (typeof vfTz === 'function' && vfTz() && vfTz().id) || 'mittag';
+    const istCockpit = typeof vfKameraId === 'function' && vfKameraId() === 'cockpit';
+    const zi = typeof vfU3Raum === 'function' && vfU3Raum();
+    let ziel = 1.0;
+    if (!zi && id !== 'nacht') {
+      // Gegen die Sonne schliesst die Blende leicht (-11 %); abgewandt oder im Cockpit oeffnet sie sanft.
+      ziel *= 1.0 - 0.11 * Math.pow(sunDot, 3.0) * klar;
+      if (id === 'abend' || id === 'morgen') ziel *= 1.05;
+    }
+    if (istCockpit) ziel *= 1.08;
+    const cur = (typeof VF.belAuto === 'number' && isFinite(VF.belAuto)) ? VF.belAuto : ziel;
+    const alpha = Math.min(1, Math.max(0.02, (dt || 0.016) * 1.65));
+    VF.belAuto = cur + (ziel - cur) * alpha;
+    return (VF.belKam || 1) * VF.belAuto;
+  }
   const VF_KAMERA_KURVE = [15.5, -40.14, 31.96, -6.868, 0.4298, 0.1191, -0.00232];
   // Tonwertkurve AgX (Troy Sobotka, Naeherung Benjamin Wrensch, MIT): helle Farben laufen wie auf Film ins Weisse aus.
   function vfKameraGlsl() {
@@ -177,7 +233,7 @@
       + ' if (z1 < zb) { zb = z1; ub = vuv + o1; } if (z2 < zb) { zb = z2; ub = vuv - o1; } if (z3 < zb) { zb = z3; ub = vuv + o2; } if (z4 < zb) { zb = z4; ub = vuv - o2; }'
       + ' float id = texture2D(szene, ub).a; vec2 uu = ub - jit * e; float z = lin(zb); vec4 h = vec4((uu * 2.0 - 1.0) * tanH * z, -z, zb > 0.999999 ? 0.0 : 1.0);'
       + ' vec4 q = rp * h; if (id > 1.5) { for (int i = 0; i < ' + VF_TAA_OBJ + '; i++) { if (abs(id - 2.0 - float(i)) < 0.5) q = rpO[i] * h; } }'
-      + ' gl_FragColor = vec4((q.xy / max(q.w, 1e-5) * 0.5 + 0.5 - uu) * 64.0, q.w <= 0.0 ? 1.0 : 0.0, 1.0); }');
+      + ' gl_FragColor = vec4((q.xy / max(q.w, 1e-5) * 0.5 + 0.5 - uu) * 64.0, q.w <= 0.0 ? 1.0 : 0.0, id > 1.5 ? 1.0 : 0.0); }');
   }
   function vfTaaProg(gl) {
     return vfFotoProg(gl, 'uniform sampler2D jetzt; uniform sampler2D alt; uniform sampler2D weg; uniform vec2 einG; uniform vec2 ausG; uniform vec2 jit; uniform float neu; uniform float schaerfe;'

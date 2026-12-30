@@ -5355,13 +5355,14 @@
 
     sndExtras(folge, o) {
       const opt = o || {};
-      const merk = { crackle: xs.crackle, turbo: xs.turbo, ein: extrasOn,
+      const merk = { crackle: xs.crackle, turbo: xs.turbo, ein: extrasOn, whine: gearboxWhineOn,
                      last: xs.letzteLast, schalt: xs.schaltAn, druck: xs.ladedruck,
                      ausroll: xs.ausrollCd };
       try {
         if (opt.crackle !== undefined) xs.crackle = opt.crackle;
         if (opt.turbo !== undefined) xs.turbo = !!opt.turbo;
         if (opt.ein !== undefined) extrasOn = !!opt.ein;
+        if (opt.whine !== undefined) gearboxWhineOn = !!opt.whine;
         xs.letzteLast = opt.startLast === undefined ? 0 : opt.startLast;
         xs.schaltAn = false;
         xs.ladedruck = 0;
@@ -5381,7 +5382,7 @@
                    druck: +(w.ladedruck || 0).toFixed(3), aus: !!w.aus };
         });
       } finally {
-        xs.crackle = merk.crackle; xs.turbo = merk.turbo; extrasOn = merk.ein;
+        xs.crackle = merk.crackle; xs.turbo = merk.turbo; extrasOn = merk.ein; gearboxWhineOn = merk.whine;
         xs.letzteLast = merk.last; xs.schaltAn = merk.schalt; xs.ladedruck = merk.druck;
         xs.ausrollCd = merk.ausroll;
       }

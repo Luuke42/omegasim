@@ -11335,6 +11335,11 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     pitFaelligZiehen(car.ghost);
     npcVerbrauchInit(car.ghost, undefined, car);   // v1.8.105 / v2.0.43: Tank, Reifen, Strategie & Mischung
     npcVerbrauchUebernehmen(altG, car.ghost);   // v1.8.105: Neustart mitten im Rennen tankt nicht auf
+    // v2.1.49: Den zum NPC-Auto gehoerenden Motorklang sofort vorladen, damit er ab dem ersten Takt stimmt.
+    if (typeof ghostSound !== 'undefined' && ghostSound && typeof ghostMotorWunsch === 'function' && typeof motorKlangVorbereiten === 'function') {
+      const gm = ghostMotorWunsch(car);
+      if (gm) motorKlangVorbereiten(gm, true);
+    }
     // Den ersten Versuch ziehen, wenn gelernt werden soll. Ohne ihn steht tryPace auf null,
     // und learnSettle() kehrt in genau diesem Fall frueh zurueck, OHNE einen zu ziehen - das
     // Lernen kaeme also auch mit der neuen Rundenbilanz nie in Gang. Der Schalter selbst ruft

@@ -14,7 +14,7 @@
     const vs = 'attribute vec3 p; attribute vec3 n; attribute vec2 uv; uniform mat4 m; uniform mat4 w; uniform mat3 nm; uniform mat4 schM; varying vec2 vuv; varying vec3 vn; varying vec3 vw; varying vec3 vsp; varying vec3 vlp; varying vec3 vln;'
       + 'void main(){ vec4 q = w * vec4(p, 1.0); gl_Position = m * q; vuv = uv; vn = nm * n; vw = q.xyz; vlp = p; vln = n; vec3 g = vn * inversesqrt(dot(vn, vn) + 1e-12); vsp = (schM * vec4(q.xyz + g * 0.055, 1.0)).xyz * 0.5 + 0.5; }';
     const fs = 'varying vec2 vuv; varying vec3 vn; varying vec3 vw; varying vec3 vsp; varying vec3 vlp; varying vec3 vln; uniform vec3 auge; uniform float objId_;'
-      + vfU3Glsl(gl) + vfU3StrahlGlsl() + vfU3SchattenGlsl(!!lod, gl) + vfU3KarteGlsl() + VF_U3_GLANZ_GLSL
+      + vfU3Glsl(gl) + vfU3StrahlGlsl() + vfU3SchattenGlsl(!!lod, gl) + vfU3FernSchattenGlsl(gl) + vfU3KarteGlsl() + VF_U3_GLANZ_GLSL
       + 'uniform sampler2D tx; uniform sampler2D rausch; uniform samplerCube umw; uniform float umwAn; uniform float umwHdr; uniform float umwPref;'
       + 'uniform vec3 tint; uniform float emis; uniform float alpha; uniform float am; uniform float licht; uniform float klar; uniform float glas; uniform float lack; uniform float dreck; uniform float nass; uniform float haubeNah; uniform float bodenY; uniform vec3 bodF; uniform vec4 uVrCut; uniform float spbPass;'
       + 'uniform sampler2D ckNm; uniform float ckNmAn; uniform float ckPass; uniform float uInnenPass; uniform sampler2D pbrOrm; uniform float pbrOrmAn; uniform sampler2D brdfLut; uniform float brdfAn; uniform float uZeit; uniform float uTempo; uniform vec2 uRegenOff; uniform vec2 uRegenVel; uniform float uBremsGlut; uniform vec4 uWischer; uniform vec4 uWischerGeo; uniform vec4 uWischerGeo2; uniform vec4 uWischerB; uniform vec4 uWischerGeo2B;'
@@ -25,8 +25,8 @@
       // v2.1.27: Fotorealistische 3D-Scheiben-Regentropfen (regenTropfen), Wischbogen-Maske & Lack-Tropfen (60w-wischer.js).
       + (typeof vfRegenGlasGlsl === 'function' ? vfRegenGlasGlsl(true) : 'vec4 wischMaske(vec3 lp, vec3 ln, vec4 uW, vec4 g1, vec4 g2, vec4 uWB, vec4 g2B, float ns){ return vec4(1.0, 0.0, 0.0, 0.0); } vec4 regenGlasOptik(vec3 lp, vec3 ln, float t, vec2 rO, vec2 rV, float ww, float bw, float ar, float ns, vec4 g1){ return vec4(0.0); }')
       + 'void main(){ if (uVrCut.w > 0.5 && vlp.y > uVrCut.y && vlp.z > uVrCut.x && vlp.z < uVrCut.z) discard; vec4 t = texture2D(tx, vuv, haubeNah > 0.5 ? -0.55 : 0.0); vec3 V = auge - vw; float w = length(V); V /= w; float opak = step(1.5, am), amK = clamp(am * (1.0 - opak), 0.0, 1.0), a = mix(alpha, alpha * t.a, amK);'
-      // Lichtpunkte, Flecken und Ausgeblendetes (licht 0): eigenes Licht, ohne Beleuchtung.
-      + ' if (licht < 0.5) { gl_FragColor = vec4(raus(pow(t.rgb, vec3(2.2)) * tint * 1.6), a); return; }'
+      // Lichtpunkte, Flecken, Cockpit-Instrumente und Spiegel (licht 0): eigenes Licht, ohne Beleuchtung; opake Autoteile behalten objId_ gegen TAA-/Motion-Blur-Schlieren.
+      + ' if (licht < 0.5) { gl_FragColor = vec4(raus(pow(t.rgb, vec3(2.2)) * tint * 1.6), hdrAus_ > 0.5 && objId_ > 0.5 ? 1.0 + objId_ : a); return; }'
       // Normale zur sichtbaren Seite (einschalige Teile wie Fluegel und Splitter von unten); Kotangentenraum-Normalmap (VR-Cockpit + Aussen-Panel-Fugen).
       + ' vec3 N = normalize(vn), gn = cross(dFdx(vw), dFdy(vw)); bool innenRueck = uInnenPass > 0.5 && ckPass < 0.5 && glas < 0.05 && opak < 0.5 && dot(N, V) < -0.05 && vlp.y > 0.45 && vlp.z > -1.45 && vlp.z < 1.15; gn *= dot(gn, V) < 0.0 ? -1.0 : 1.0; if (dot(N, gn) < 0.0) N = -N;'
       + ' if (ckNmAn > 0.5) { float nmSt = ckPass > 0.5 ? 0.78 : (0.52 * (1.0 - smoothstep(22.0, 56.0, w))); if (nmSt > 0.01) { vec3 dp1 = dFdx(vw), dp2 = dFdy(vw); vec2 du1 = dFdx(vuv), du2 = dFdy(vuv); vec3 q2 = cross(dp2, N), q1 = cross(N, dp1); vec3 T_ = q2 * du1.x + q1 * du2.x, B_ = q2 * du1.y + q1 * du2.y; float invM = inversesqrt(max(max(dot(T_, T_), dot(B_, B_)), 1e-12)); vec3 m = texture2D(ckNm, vuv).xyz * 2.0 - 1.0; N = normalize(N + (T_ * invM * m.x + B_ * invM * m.y) * nmSt); } }'
@@ -57,7 +57,7 @@
       + '   float dSt = (istGl > 0.5 ? 0.44 : 0.14) * nass * flW * dFade; N = normalize(N + (dropTr * dr.x + dropBr * dr.y) * dSt);'
       + '   dropN = dr.xy * nass * flW * dFade; dropMask = dr.z * nass * flW * dFade; dropRim = dr.w * nass * flW * dFade;'
       + '   dropWet = clamp(wm.x * nass + wm.y * 0.7 + wm.z * 0.45, 0.0, 1.0) * istGl * (1.0 - klebeFolie) * dFade; ra = mix(ra, 0.015, dropMask * 0.90); } }'
-      + ' float nv = max(dot(N, V), 0.02), nl = max(dot(N, SONNE), 0.0), h = max(vw.y - bodenY, 0.0); vec3 k = karte(vw, h); float so = nl > 0.0 ? k.r * (1.0 - autoSchatten(vsp)) : 0.0;'
+      + ' float nv = max(dot(N, V), 0.02), nl = max(dot(N, SONNE), 0.0), h = max(vw.y - bodenY, 0.0); vec3 k = karte(vw, h); float so = nl > 0.0 ? k.r * wolkenSchatten(vw.xz) * (1.0 - autoSchatten(vsp)) * (1.0 - fernSchatten(vw, N) * 0.88) : 0.0;'
       // v2.1.12: Analytische 3D-Kabinen-AO im VR-Cockpit (Fussraum, Unter-Armaturenbrett, Schweller, Dachhimmel).
       + ' float ckDeck = ckPass > 0.5 ? smoothstep(-0.20, -0.68, N.y) : 0.0; float ckAo = 1.0;'
       + ' if (ckPass > 0.5) { float ckF = smoothstep(0.18, 0.68, vlp.y), ckU = 1.0 - 0.55 * (1.0 - smoothstep(0.42, 0.85, vlp.y)) * smoothstep(0.20, 0.92, vlp.z) * smoothstep(0.30, -0.40, N.y);'
@@ -74,7 +74,7 @@
       + ' vec2 brdf = brdfAn > 0.5 ? texture2D(brdfLut, vec2(nv, clamp(ra, 0.03, 0.98))).rg : vec2(0.0);'
       + ' vec3 envF = brdfAn > 0.5 ? (F0 * brdf.x + vec3(brdf.y)) : (F0 + (max(vec3(1.0 - ra), F0) - F0) * pow(1.0 - nv, 5.0));'
       + ' float oc = mix(mix(0.20, 0.84, ho), 1.0, smoothstep(-0.35, 0.12, R.y)) * mix(0.60, 1.0, k.g) * ra2 * (1.0 - 0.88 * ckDeck);'
-      + ' vec3 di = al * ((vec3(1.0) - envF) * (1.0 - met)) * (sonF * (nl * so) + (himmel + unten) * ra2 + (slN > 0.5 ? strahl(vw, N, 0.06) : vec3(0.0))' + vfStrLichtGlsl('ob') + ');'
+      + ' vec3 di = al * ((vec3(1.0) - envF) * (1.0 - met)) * (sonF * (nl * so) + (himmel + unten) * ra2 + vec3(0.45, 0.54, 0.72) * (uBlitz * 0.40 * k.g * ob) + (slN > 0.5 ? strahl(vw, N, 0.06) : vec3(0.0))' + vfStrLichtGlsl('ob') + ');'
       + ' vec3 baseSp = umgeb(R, ra) * (envF * oc * (1.0 + 0.55 * nass * (1.0 - gum)));'
       + ' float paintMask = lk * (1.0 - opak) * (1.0 - gum) * (1.0 - step(0.05, glas)) * (1.0 - ckPass);'
       + ' float cc = paintMask * mix(mix(0.80, 1.0, gl2), 1.0, haubeNah) * (1.0 - dz * 0.88) * (1.0 - smoothstep(0.42, 0.70, ra));'
@@ -171,6 +171,7 @@
     const u = T.u, L = vfU3LichtSetzen(gl, u), S = VF.schatte, F = VF.flaeche, B = VF_U3_AUTO.boden, X = vfU3Texturen(gl);
     if (u.slN && vfU3Leicht()) vfU3StrahlFuer(gl, u, lage[12], lage[14]);
     vfU3KarteBinden(gl, u, 3);
+    vfU3FernSchattenBinden(gl, u, 8);
     if (u.rausch) { gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, X.rausch); gl.uniform1i(u.rausch, 4); }
     if (u.ckNm) gl.uniform1i(u.ckNm, 4);
     if (u.ckNmAn) gl.uniform1f(u.ckNmAn, 0);

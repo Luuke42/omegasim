@@ -222,7 +222,7 @@
       + 'float cFbm(vec2 p){ float v = 0.0, a = 0.52; mat2 m = mat2(0.80, -0.60, 0.60, 0.80); for (int i = 0; i < 4; i++) { v += a * cNoise(p); p = m * p * 2.06 + vec2(13.7, 7.3); a *= 0.48; } return v; }'
       // Wolkenbild (bedeckt/Regen): Sonnenanteil, Durchsicht, Himmelsanteil; zum Horizont im Dunst.
       + 'vec3 wolken(vec3 c, vec4 k, float hz, float hb){ return c * k.g + mix(k.r * k.r * 2.8125 * sonF + k.b * hb * himF, horF * 0.98 * (1.0 - k.g), hz); }'
-      + 'void main(){ vec3 d = ' + (backen ? 'vec3(sin(vq.x) * cos(vq.y), sin(vq.y), cos(vq.x) * cos(vq.y))' : 'normalize(vdir)') + '; float dipR = ringE.w * 0.0174533, yH = max(d.y + dipR * smoothstep(0.45, 0.0, max(d.y, 0.0)), 0.0), y = yH, g = max(dot(d, SONNE), 0.0); vec2 hd = d.xz * inversesqrt(dot(d.xz, d.xz) + 1e-5); float s = max(dot(hd, vec2(0.8137, 0.5812)), 0.0);'
+      + 'void main(){ vec3 d = ' + (backen ? 'vec3(sin(vq.x) * cos(vq.y), sin(vq.y), cos(vq.x) * cos(vq.y))' : 'normalize(vdir)') + '; float dipR = ringE.w * 0.0174533, yH = max(d.y + dipR * smoothstep(0.45, 0.0, max(d.y, 0.0)), 0.0), y = yH, g = max(dot(d, SONNE), 0.0); vec2 hd = d.xz * inversesqrt(dot(d.xz, d.xz) + 1e-5), sAz = normalize(SONNE.xz + vec2(1e-5)); float s = max(dot(hd, sAz), 0.0);'
       + ' float f = 0.78 * exp(-4.4 * y) + 0.22 * exp(-20.0 * y); vec3 c = mix(zenF, horF, f) * mix(1.0, 0.88 + 0.28 * g * g, smoothstep(0.0, 0.35, y)); c = mix(c, dunF, s * s * 0.62 * exp(-7.5 * y));'
       + ' c += dunF * (0.24 * pow(g, 24.0) + 0.55 * pow(g, 96.0) + 1.6 * pow(g, 360.0)) * (1.0 - an.y); if (umwelt < 0.5) c += sonF * 30.0 * smoothstep(0.999984, 0.999992, g) * (1.0 - an.y);' + (vfU3Leicht() ? '' : ' else if (hdrAus_ > 0.5) c += sonF * (18.0 * smoothstep(0.9965, 0.9994, g) + 4.5 * pow(g, 96.0)) * (1.0 - an.y);')
       // Sterne: ein runder Punkt in wenigen Zellen eines Gitters am Himmel.
@@ -230,13 +230,14 @@
       + ' float u = atan(d.x, d.z) * 0.15915494; if (y > 0.002) { vec2 q = vec2(u, 1.0 - sqrt(asin(min(y, 1.0)) * 0.63661977)); float hz = (1.0 - exp(-0.070 / max(y, 0.004))) * 0.85; vec3 b = c;'
       + '  if (an.x > 0.5) {'
       + '   float wk = ' + hol('wolk', 'q', 'lodK.x') + '.g;'
-      + '   vec2 cw = d.xz / (y + 0.24), cRot = vec2(cw.x * 0.82 - cw.y * 0.57, cw.x * 0.57 + cw.y * 0.82);'
+      + '   vec2 drift = vec2(uZeitG * 0.0022, uZeitG * 0.0012);'
+      + '   vec2 cw = d.xz / (y + 0.24) + drift, cRot = vec2(cw.x * 0.82 - cw.y * 0.57, cw.x * 0.57 + cw.y * 0.82);'
       + '   float cWarp = cFbm(cRot * 0.42 + vec2(1.7, 3.1));'
       + '   float cir1 = cFbm(vec2(cRot.x * 0.55, cRot.y * 1.85) + cWarp * 1.15), cir2 = cNoise(vec2(cRot.x * 1.35, cRot.y * 4.2) + cWarp * 1.8);'
       + '   float cirrus = smoothstep(0.45, 0.84, cir1 * 0.76 + cir2 * 0.24) * smoothstep(0.02, 0.17, y) * (1.0 - an.y * 0.85);'
       + '   vec3 cirCol = mix(sonF * (0.94 + 0.34 * pow(g, 6.0)) + mix(himF, horF, 0.55) * 0.92, horF * 0.98, hz * 0.78);'
       + '   c = mix(c, cirCol, cirrus * 0.56);'
-      + '   vec2 mp = d.xz / (y + 0.17); float mBase = cFbm(mp * 0.70 + vec2(4.2, -2.6)) + (1.0 - wk) * 0.06 * smoothstep(0.18, 0.42, y);'
+      + '   vec2 mp = d.xz / (y + 0.17) + drift * 1.4; float mBase = cFbm(mp * 0.70 + vec2(4.2, -2.6)) + (1.0 - wk) * 0.06 * smoothstep(0.18, 0.42, y);'
       + '   float mDet = cFbm(mp * 1.90 + vec2(-3.1, 5.4));'
       + '   float mDen = smoothstep(0.57, 0.84, mBase * 0.74 + mDet * 0.26) * smoothstep(0.08, 0.28, y) * (1.0 - an.y);'
       + '   if (mDen > 0.002) { float mSun = cFbm((mp + SONNE.xz * 0.18) * 0.70 + vec2(4.2, -2.6));'
@@ -244,7 +245,8 @@
       + '    vec3 cTop = sonF * (1.26 + hg) + himF * 0.80, cBot = sonF * 0.12 + himF * 1.15 + horF * 0.18;'
       + '    vec3 cumCol = mix(mix(cBot, cTop, lit), horF * 0.96, hz * 0.72); c = mix(c, cumCol, mDen * 0.84); }'
       + '  }'
-      + '  if (an.y > 0.0) c = mix(c, wolken(b, ' + hol('wolkB', 'q', 'max(lodK.x - 1.0, 0.0)') + ', hz, 3.6), an.y); }'
+      + '  if (an.y > 0.0) c = mix(c, wolken(b, ' + hol('wolkB', 'q', 'max(lodK.x - 1.0, 0.0)') + ', hz, 3.6), an.y);'
+      + '  if (uBlitz > 0.01) { float bf = smoothstep(0.02, 0.42, y) * (0.45 + 0.55 * cNoise(d.xz / (y + 0.22) * 1.8)); c += vec3(0.65, 0.78, 1.05) * (uBlitz * 1.85 * bf * (0.35 + 0.65 * an.y)); } }'
       // v2.0.41: Waldrand-Ring ohne vertikales Verschmieren unterhalb E0 (nahtloser Uebergang in fernen Erddunst erdHz) und mit Hoehenflug-Horizontabsenkung (ringE.w).
       + ' float deg = asin(clamp(d.y, -1.0, 1.0)) * 57.29578, e = (deg + ringE.w - ringE.x) * ringE.y;'
       + ' bool istFlug = ringE.z > 15000.0;'
@@ -438,9 +440,10 @@
     // Feste Stufe der Mipmap: nur so ueberspringt die Karte die zweite Ansicht und das Nahrauschen dort, wo sie nichts beitragen (v2.0.14).
     const hol = (t, u, l) => lod ? 'texture2DLodEXT(' + t + ', ' + u + ', ' + l + ')' : 'texture2D(' + t + ', ' + u + ')';
     return vfU3Prog(gl, (raum ? 'attribute vec4 e0; attribute vec4 e1; ' : 'attribute vec2 e; ') + VF_U3_RAUM_GLSL + 'attribute vec4 i0; attribute vec4 i1; attribute vec4 i2; uniform mat4 m; uniform vec3 auge; uniform vec2 orte[56]; uniform vec3 masse[7]; uniform vec3 toene[7]; uniform vec4 hue[7]; uniform float zeit; uniform float fern;'
-      + 'varying vec4 vt; varying vec4 vl; varying vec3 vw; varying vec3 vton; varying float vsn;' + (leicht ? (vfGl2UboAktiv(gl) ? vfGl2LichtUboGlsl(gl) : ' uniform vec3 horF; uniform vec3 dunF; uniform float dunstK;') + ' varying vec4 vdu;' + (vfU3Dunkel() ? ' varying vec3 vstr;' + vfU3StrahlGlsl() : '') : '')
+      + (vfGl2UboAktiv(gl) ? vfGl2LichtUboGlsl(gl) : (leicht ? ' uniform vec3 horF; uniform vec3 dunF; uniform float dunstK; uniform vec3 uSonD_; uniform float uWind; #define SONNE uSonD_\n' : ' uniform float uWind;'))
+      + 'varying vec4 vt; varying vec4 vl; varying vec3 vw; varying vec3 vton; varying float vsn;' + (leicht ? ' varying vec4 vdu;' + (vfU3Dunkel() ? ' varying vec3 vstr;' + vfU3StrahlGlsl() : '') : '')
       + (raum ? 'void main(){ float h = i0.w, kr = raumK(auge - vec3(i0.x, i0.y + 0.5 * h, i0.z), h), hy = clamp(e0.y, 0.0, 1.0); if (kr < 0.004) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; } int n = int(i1.x + 0.5);'
-      + ' vec3 p = i0.xyz + e0.xyz * h; p.xz += vec2(sin(zeit * 0.8 + i1.w * 40.0), cos(zeit * 0.63 + i1.w * 23.0)) * (hy * hy * h * 0.0035); float nl = length(e1.yzw), kn = dot(e1.yzw, normalize(auge - p)) / nl;'
+      + ' vec3 p = i0.xyz + e0.xyz * h; float wSp = max(uWind, 0.5); p.xz += vec2(sin(zeit * (0.85 + 0.35 * wSp) + i1.w * 40.0 + i0.x * 0.04), cos(zeit * (0.65 + 0.25 * wSp) + i1.w * 23.0 + i0.z * 0.04)) * (hy * hy * h * 0.0042 * wSp); float nl = length(e1.yzw), kn = dot(e1.yzw, normalize(auge - p)) / nl;'
       // Eine Karte, die man fast von der Kante sieht, wird durchsichtig (sonst ein langer Strich); der Stamm hat vier Karten, sichtbar nur von vorn.
       + ' vt = vec4(e0.w, e1.x, 0.0, 0.0); vl = vec4(mix(i2.x, i2.y, hy), mix(i2.z, i2.w, hy), 0.0, min(1.0, 2.0 * kr) * (nl > 1.5 ? smoothstep(0.02, 0.22, kn) : smoothstep(' + (leicht ? '0.12, 0.40' : '0.16, 0.52') + ', abs(kn))));'
       : 'void main(){ vec3 q = auge - i0.xyz; float d = max(length(q.xz), 0.001); vec2 c = q.xz / d; float h = i0.w, kr = raumK(q - vec3(0.0, 0.5 * h, 0.0), h), hy = e.y; if (d > fern || d < h * 0.22 || kr > 0.996) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }'
@@ -448,10 +451,10 @@
       + ' int s = int(i1.x * 8.0 + k0 + 0.5), t = int(i1.x * 8.0 + k1 + 0.5), n = int(i1.x + 0.5); vec3 M = masse[n]; float ex = e.x * dot(hue[n], step(abs(vec4(0.0, 1.0, 2.0, 3.0) - e.y * 3.0), vec4(0.5))); vec2 g = vec2(ex * 0.5 + 0.5, 1.0 - e.y) * M.xy; vt = vec4(orte[s] + g, orte[t] + g);'
       // Von oben gesehen kippt die Tafel etwas nach hinten, sonst wuerde sie zum Strich (zu sehen nur noch beim Wechsel und ohne Raumbaeume).
       + ' float b = clamp(atan(q.y - 0.5 * h, d) * 0.42, 0.0, 0.62); vec3 r = vec3(c.y, 0.0, -c.x), o = vec3(-c.x * sin(b), cos(b), -c.y * sin(b));'
-      + ' vec3 p = i0.xyz + r * (ex * M.z * h) + o * ((e.y * 1.02 - 0.01) * h); p.xz += vec2(sin(zeit * 0.8 + i1.w * 40.0), cos(zeit * 0.63 + i1.w * 23.0)) * (e.y * e.y * h * 0.0035);'
+      + ' vec3 p = i0.xyz + r * (ex * M.z * h) + o * ((e.y * 1.02 - 0.01) * h); float wSp = max(uWind, 0.5); p.xz += vec2(sin(zeit * (0.85 + 0.35 * wSp) + i1.w * 40.0 + i0.x * 0.04), cos(zeit * (0.65 + 0.25 * wSp) + i1.w * 23.0 + i0.z * 0.04)) * (e.y * e.y * h * 0.0042 * wSp);'
       + ' vl = vec4(mix(i2.x, i2.y, e.y), mix(i2.z, i2.w, e.y), smoothstep(' + (vfU3Stufe() > 1 ? '0.25, 0.75' : '0.38, 0.62') + ', f), smoothstep(0.22, 0.42, d / h) * min(1.0, 2.0 - 2.0 * kr));') + ' gl_Position = m * vec4(p, 1.0); vw = p;'
       + ' float gb = i1.z > 5.0 ? -0.3 : i1.z; vsn = i1.z > 5.0 ? clamp(i1.z - 10.0, 0.0, 1.0) * (i1.x > 5.5 ? 1.0 + 0.7 * hy : 1.0) : 0.0; vton = toene[n] * i1.y * vec3(1.0 + 0.13 * gb, 1.0 + 0.02 * gb, 1.0 - 0.22 * gb);'
-      + (leicht ? ' vec3 bl = p - auge; float w = length(bl), x = w * dunstK, s2 = max(dot(bl.xz, vec2(0.8137, 0.5812)) / w, 0.0); vdu = vec4(mix(horF, dunF, s2 * s2 * 0.8), ' + VF_U3_DUNST_L + ');' + (vfU3Dunkel() ? ' vstr = strahl(p, vec3(0.0, 1.0, 0.0), 1.0);' : '') : '') + ' }',
+      + (leicht ? ' vec3 bl = p - auge; float w = length(bl), x = w * dunstK, s2 = max(dot(bl.xz, normalize(SONNE.xz + vec2(1e-5))) / w, 0.0); vdu = vec4(mix(horF, dunF, s2 * s2 * 0.8), ' + VF_U3_DUNST_L + ');' + (vfU3Dunkel() ? ' vstr = strahl(p, vec3(0.0, 1.0, 0.0), 1.0);' : '') : '') + ' }',
       'varying vec4 vt; varying vec4 vl; varying vec3 vw; varying vec3 vton; varying float vsn; uniform vec3 auge; uniform sampler2D atlas; uniform sampler2D rausch; uniform vec2 atlasPx; uniform float zitter; uniform float bildNr;' + (leicht ? ' varying vec4 vdu;' + (vfU3Dunkel() ? ' varying vec3 vstr;' : '') : '') + vfU3Glsl(gl) + (leicht ? '' : vfU3StrahlGlsl())
       + 'void main(){ vec2 px = vt.xy * atlasPx; float fw = max(fwidth(px.x), fwidth(px.y)), lo = log2(max(fw, 0.01));' + (raum ? ' vec4 a = texture2D(atlas, vt.xy); float al = a.a; vec3 k = a.rgb;'
       : ' vec4 a = vec4(0.0), b = vec4(0.0); if (vl.z < 1.0) a = ' + hol('atlas', 'vt.xy', 'lo') + '; if (vl.z > 0.0) b = ' + hol('atlas', 'vt.zw', 'lo') + '; float al = mix(a.a, b.a, vl.z); vec3 k = mix(a.rgb * a.a, b.rgb * b.a, vl.z) / max(al, 0.004);')
@@ -462,8 +465,10 @@
       + ' float ri = clamp(1.0 - k.b * 3.3333, 0.0, 1.0), du = clamp((k.b - 0.3) * 1.42857, 0.0, 1.0); vec3 lb = ' + n3(V.laub) + ' * vton, ri3 = ' + n3(V.rinde) + ';'
       // Schnee liegt dort, wo der Himmel hinkommt (Oberseite der Aeste).
       + ' if (vsn > 0.0) { float sf = smoothstep(0.50, 0.78, k.g + max(vsn - 1.0, 0.0) * 0.8 + (' + hol('rausch', 'px * 0.011', 'lo + 2.5') + '.b - 0.5) * 0.5) * min(vsn, 1.0) * 0.85; lb = mix(lb, vec3(0.80, 0.83, 0.87), sf); ri3 = mix(ri3, vec3(0.80, 0.83, 0.87), sf); du *= 1.0 - sf; }'
-      + ' float krRim = smoothstep(0.45, 0.95, k.r) * (1.0 - ri); vec3 c = mix(mix(lb, ' + n3(V.durch) + ' * vton, du), ri3, ri) * sonF * (k.r * k.r * (1.42 + 0.22 * krRim) * vl.x) + mix(lb * 1.12, ri3, ri) * (himF * ((0.045 + 1.38 * k.g * k.g * (0.35 + 0.65 * k.g)) * vl.y)' + (leicht ? (vfU3Dunkel() ? ' + vstr * (0.15 + 0.95 * k.g)' : '') : ' + (slN > 0.5 ? strahl(vw, vec3(0.0, 1.0, 0.0), 1.0) * (0.15 + 0.95 * k.g) : vec3(0.0))') + ');'
-      + (leicht ? ' gl_FragColor = vec4(raus(mix(c, vdu.rgb, vdu.a)), mix(1.0, al, zitter)); }' : ' vec3 r = vw - auge; float w = length(r); gl_FragColor = vec4(raus(dunst(c, r / w, w)), 1.0); }'), '#extension GL_OES_standard_derivatives : enable' + String.fromCharCode(10) + (lod ? '#extension GL_EXT_shader_texture_lod : enable' + String.fromCharCode(10) : ''));
+      + ' float krRim = smoothstep(0.45, 0.95, k.r) * (1.0 - ri);'
+      + (leicht ? ' float wSch = 1.0; vec3 sss = vec3(0.0);' : ' vec3 rDir = vw - auge; float wDist = length(rDir); rDir /= max(wDist, 1e-4); float wSch = wolkenSchatten(vw.xz); float back = pow(max(dot(rDir, SONNE), 0.0), 4.0); vec3 sss = ' + n3(V.durch) + ' * vton * sonF * (back * (1.0 - ri) * (0.28 + 0.72 * k.g) * vl.x * wSch * 0.95);')
+      + ' vec3 c = mix(mix(lb, ' + n3(V.durch) + ' * vton, du), ri3, ri) * sonF * (k.r * k.r * (1.42 + 0.22 * krRim) * vl.x * wSch) + sss + mix(lb * 1.12, ri3, ri) * (himF * ((0.045 + 1.38 * k.g * k.g * (0.35 + 0.65 * k.g)) * vl.y) + vec3(0.35, 0.42, 0.56) * (uBlitz * 0.30 * k.g)' + (leicht ? (vfU3Dunkel() ? ' + vstr * (0.15 + 0.95 * k.g)' : '') : ' + (slN > 0.5 ? strahl(vw, vec3(0.0, 1.0, 0.0), 1.0) * (0.15 + 0.95 * k.g) : vec3(0.0))') + ');'
+      + (leicht ? ' gl_FragColor = vec4(raus(mix(c, vdu.rgb, vdu.a)), mix(1.0, al, zitter)); }' : ' gl_FragColor = vec4(raus(dunst(c, rDir, wDist)), 1.0); }'), '#extension GL_OES_standard_derivatives : enable' + String.fromCharCode(10) + (lod ? '#extension GL_EXT_shader_texture_lod : enable' + String.fromCharCode(10) : ''));
   }
   // Liste und Puffer der Fahrt (nach dem Umschalten der Baeume neu).
   function vfU3BaeumeBereit(gl, N) {
@@ -664,11 +669,11 @@
   function vfU3HalmeProg(gl) {
     if (gl.getParameter(gl.MAX_VERTEX_TEXTURE_IMAGE_UNITS) < 2) throw new Error('keine Texturen im Eckenshader');
     const leicht = vfU3Leicht();
-    return vfU3Prog(gl, 'attribute vec2 e; attribute vec4 i0; attribute vec4 i1; uniform mat4 m; uniform vec3 auge; uniform float zeit; uniform float sicht; uniform float nass; uniform sampler2D rausch;' + (vfGl2UboAktiv(gl) ? vfGl2LichtUboGlsl(gl) : ' uniform vec3 sonF; uniform vec3 himF;') + ' varying vec2 vt; varying vec3 vw; varying vec3 vf; varying vec3 vd; varying vec4 vk; varying vec3 vs;'
-      + 'const vec3 SONNE = ' + VF_U3_SONNE + ';' + vfU3KarteGlsl() + vfU3StrahlGlsl() + (leicht ? VF_U3_WIESE_GLSL_L : VF_U3_WIESE_GLSL)
+    return vfU3Prog(gl, 'attribute vec2 e; attribute vec4 i0; attribute vec4 i1; uniform mat4 m; uniform vec3 auge; uniform float zeit; uniform float sicht; uniform float nass; uniform sampler2D rausch;' + (vfGl2UboAktiv(gl) ? vfGl2LichtUboGlsl(gl) : ' uniform vec3 sonF; uniform vec3 himF; uniform vec3 uSonD_; uniform float uWind; #define SONNE uSonD_\n') + ' varying vec2 vt; varying vec3 vw; varying vec3 vf; varying vec3 vd; varying vec4 vk; varying vec3 vs;'
+      + vfU3KarteGlsl() + vfU3StrahlGlsl() + (leicht ? VF_U3_WIESE_GLSL_L : VF_U3_WIESE_GLSL)
       + 'void main(){ vec2 c = auge.xz - i0.xz; float d = max(length(c), 0.001); c /= d; float h = i0.w * (1.0 - smoothstep(0.55, 1.0, d / sicht)); if (h < 0.01) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }'
       + ' vec2 r = normalize(vec2(c.y, -c.x) + c * (i1.z - 0.5) * 1.1); vec3 p = i0.xyz + vec3(r.x, 0.0, r.y) * (e.x * i1.y) + vec3(0.0, e.y * h, 0.0);'
-      + ' p.xz += vec2(sin(zeit * 1.3 + i0.x * 0.11 + i0.z * 0.07), cos(zeit * 0.9 + i0.x * 0.05)) * (e.y * e.y * h * 0.06); gl_Position = m * vec4(p, 1.0); vw = p;'
+      + ' float wSp = max(uWind, 0.6); p.xz += vec2(sin(zeit * (1.2 + 0.5 * wSp) + i0.x * 0.11 + i0.z * 0.07), cos(zeit * (0.85 + 0.35 * wSp) + i0.x * 0.05)) * (e.y * e.y * h * 0.065 * wSp); gl_Position = m * vec4(p, 1.0); vw = p;'
       + ' vt = vec2(mod(i1.x, 2.0) + 0.5 + e.x * 0.497, floor(i1.x * 0.5) + e.y * 0.985 + 0.004) * 0.5;'
       + ' float er; vec3 k = karte(vec3(i0.x, 0.0, i0.z), 0.0), to = wiese(i0.xz, k.b, er); to = mix(to, vec3(to.g) * vec3(1.16, 1.06, 0.56), clamp(0.46 * er + 0.20 * i1.w, 0.0, 1.0)); to *= mix(1.0, 0.62, nass) * (0.88 + 0.24 * fract(i1.w * 7.0));'
       + ' vec3 bl = normalize(p - auge); float gegen = pow(max(dot(bl, SONNE), 0.0), 2.0), fl = pow(1.0 - max(-bl.y, 0.0), 4.0); to = mix(to, vec3(to.g) * vec3(0.92, 0.98, 0.60), 0.20 * fl);'

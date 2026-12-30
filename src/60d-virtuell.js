@@ -3382,7 +3382,14 @@
     for (let i = 0; i < 16; i++) P.pv[i] = pv[i];
     gl.uniformMatrix4fv(u.m, false, P.pv);
     vfTzSetzen(gl, u);
-    if (P.u3) { vfU3LichtSetzen(gl, u); vfU3KarteBinden(gl, u, 3); }   // v2.0.8 (Ultra)
+    if (P.u3) {
+      vfU3LichtSetzen(gl, u); vfU3KarteBinden(gl, u, 3); vfU3FernSchattenBinden(gl, u);
+      const umw = VF.umw && VF.umw.fertig && !VF.umwPass ? ((VF.umw.prefFertig && VF.umw.prefTex) || VF.umw.tex) : null;
+      if (u.umwAn) gl.uniform1f(u.umwAn, umw ? 1 : 0);
+      if (u.umwHdr) gl.uniform1f(u.umwHdr, (umw && VF.umw.hdr) ? 1 : 0);
+      if (u.umwU) { gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_CUBE_MAP, umw); gl.uniform1i(u.umwU, 5); }
+      if (u.nass) gl.uniform1f(u.nass, vfSchneeAktiv() ? 0 : vfRegenStaerke());
+    }   // v2.0.8 / v2.1.49 (Ultra PBR + CSM)
     const zeitS = (performance.now() / 1000) % 3600;
     gl.uniform1f(u.zeit, zeitS);
     let rotAktiv = false;
@@ -3531,7 +3538,7 @@
       gl.uniform1f(u.schatten, 0); teile();
       // v1.8.13: Bodenschatten (Modelle mit schatten: true, alle Grafikstufen): dieselben Dreiecke auf den Boden geklappt, nur
       // die der Sonne zugewandten (sonst zaehlt jede Flaeche doppelt), halbdurchsichtig, ohne Tiefe zu schreiben.
-      if (L.schatten) {
+      if (L.schatten && !(P.u3 && VF.schatte2 && VF.schatte2.fertig && !VF.umwPass)) {
         gl.uniform1f(u.schatten, 1);
         gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
         gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -6);
@@ -3542,6 +3549,12 @@
       }
     });
     if (rotAktiv && u.rotW) gl.uniform1f(u.rotW, 0);
+    if (P.u3) {
+      gl.activeTexture(gl.TEXTURE8); gl.bindTexture(gl.TEXTURE_2D, null);
+      gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_CUBE_MAP, null);
+      gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, null);
+      gl.activeTexture(gl.TEXTURE0);
+    }
     if (!useVao) { gl.disableVertexAttribArray(P.ap); gl.disableVertexAttribArray(P.an); gl.disableVertexAttribArray(P.auv); }
     if (cull) gl.enable(gl.CULL_FACE);
     gl.useProgram(VF.prog);
@@ -8999,21 +9012,25 @@
     return [2 / (r - l), 0, 0, 0, 0, 2 / (t - b), 0, 0, 0, 0, -2 / (f - n), 0,
             -(r + l) / (r - l), -(t + b) / (t - b), -(f + n) / (f - n), 1];
   }
-  // Sonnenrichtung (vom Licht weg, wie im Autoshader beleuchtet): normalize(0.35, 0.9, 0.25).
+  // v2.1.49: Dynamische Sonnenrichtung je Tageszeit (Mittag unveraendert 64.5 Grad; Morgen/Abend echte tiefe Golden-Hour-Sonne ~12..14.5 Grad).
+  const VF_SONNE_RICHT = {
+    mittag: [0.35, 0.90, 0.25],
+    morgen: [-0.80, 0.25, 0.54],
+    abend: [0.84, 0.21, -0.50],
+    nacht: [-0.42, 0.64, 0.64],
+  };
+  const VF_SONNE_CACHE = Object.create(null);
   function vfSonne() {
-    const v = [0.35, 0.9, 0.25], l = Math.hypot(v[0], v[1], v[2]);
-    return [v[0] / l, v[1] / l, v[2] / l];
+    const id = (typeof vfTz === 'function' && vfTz() && vfTz().id) || 'mittag';
+    if (VF_SONNE_CACHE[id]) return VF_SONNE_CACHE[id];
+    const v = VF_SONNE_RICHT[id] || VF_SONNE_RICHT.mittag, l = Math.hypot(v[0], v[1], v[2]) || 1;
+    return (VF_SONNE_CACHE[id] = [v[0] / l, v[1] / l, v[2] / l]);
   }
   // Schattenmatrix fuer ein Zentrum: Blick von der Sonne auf das Zentrum, orthografisch um das Zentrum.
-  // Abdeckung 80 x 80 Einheiten (v1.3.124: auch die NPCs werfen Schatten). Die Lichtkamera steht
-  // VF_SCHATTEN_AB vor dem Zentrum; der Tiefenbereich liegt deshalb bei AB +- 40 (vorher -40..40 um die
-  // Kamera: das Zentrum lag 200 dahinter, alles fiel aus der Karte und es gab gar keinen Schatten).
-  // Einrasten: das Zentrum springt in der Lichtebene nur um ganze Texel (2 * 40 / Kartengroesse
-  // Welteinheiten), sonst wabern die Kanten beim Fahren. Die Achsen der Lichtkamera sind fest (die Sonne
-  // steht still), also reicht es, das Zentrum entlang ihrer rechts/oben-Achse zu runden.
-  const VF_SCHATTEN_HALB = 40, VF_SCHATTEN_AB = 200;
+  // Abdeckung 80 x 80 Einheiten; Tiefenbereich +-72 Einheiten, damit auch flache 12-Grad-Abendschatten auf Huegelstrecken nie abschneiden.
+  const VF_SCHATTEN_HALB = 40, VF_SCHATTEN_AB = 220, VF_SCHATTEN_TIEFE = 72;
   function vfSchattenMatrix(z) {
-    const sd = vfSonne(), lg = VF_SCHATTEN_HALB, ab = VF_SCHATTEN_AB;
+    const sd = vfSonne(), lg = VF_SCHATTEN_HALB, ab = VF_SCHATTEN_AB, dt = VF_SCHATTEN_TIEFE;
     const size = (VF.schatte && VF.schatte.size) || 1024;
     const tw = 2 * lg / size;
     const roh = vfBlick([sd[0] * ab, sd[1] * ab, sd[2] * ab], [0, 0, 0], [0, 1, 0]);
@@ -9022,7 +9039,125 @@
     const dr = Math.round(pr / tw) * tw - pr, dO = Math.round(po / tw) * tw - po;
     const zz = [z[0] + r[0] * dr + o[0] * dO, z[1] + r[1] * dr + o[1] * dO, z[2] + r[2] * dr + o[2] * dO];
     const blick = vfBlick([zz[0] + sd[0] * ab, zz[1] + sd[1] * ab, zz[2] + sd[2] * ab], zz, [0, 1, 0]);
-    return vfMal(vfOrtho(-lg, lg, -lg, lg, ab - lg, ab + lg), blick);
+    return vfMal(vfOrtho(-lg, lg, -lg, lg, ab - dt, ab + dt), blick);
+  }
+  // v2.1.49 (2-Cascade CSM): Amortisierte Architektur-Fernschattenkarte (Startbruecken, Tribuenen, Boxengebaeude, Mauern; 1024x1024 HW-PCF).
+  const VF_SCHATTEN2_HALB = 185, VF_SCHATTEN2_AB = 420;
+  function vfProgrammSchatten2(gl) {
+    if (!vfGl2HwSchatten(gl)) return null;
+    const p = gl.createProgram();
+    gl.attachShader(p, vfShader(gl, gl.VERTEX_SHADER,
+      'attribute vec3 p; attribute vec4 inst; attribute float ih; uniform mat4 m; uniform vec4 einzeln; uniform float einzelnH; uniform float instAn;'
+      + 'void main(){ vec4 I = instAn > 0.5 ? inst : einzeln; float H0 = instAn > 0.5 ? ih : einzelnH, c = cos(I.z), s = sin(I.z);'
+      + ' vec3 q = vec3(c * p.x + s * p.z, p.y, -s * p.x + c * p.z) * I.w + vec3(I.x, H0, I.y); gl_Position = m * vec4(q, 1.0); }'));
+    gl.attachShader(p, vfShader(gl, gl.FRAGMENT_SHADER, '/*ROH*/precision highp float; void main(){}'));
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    return {
+      p, m: gl.getUniformLocation(p, 'm'), einzeln: gl.getUniformLocation(p, 'einzeln'),
+      einzelnH: gl.getUniformLocation(p, 'einzelnH'), instAn: gl.getUniformLocation(p, 'instAn'),
+      ap: gl.getAttribLocation(p, 'p'), ai: gl.getAttribLocation(p, 'inst'), aih: gl.getAttribLocation(p, 'ih'),
+      f16: new Float32Array(16),
+    };
+  }
+  function vfSchatten2Matrix(z, size) {
+    const sd = vfSonne(), lg = VF_SCHATTEN2_HALB, ab = VF_SCHATTEN2_AB;
+    const tw = 2 * lg / (size || 1024);
+    const roh = vfBlick([sd[0] * ab, sd[1] * ab, sd[2] * ab], [0, 0, 0], [0, 1, 0]);
+    const r = [roh[0], roh[4], roh[8]], o = [roh[1], roh[5], roh[9]];
+    const pr = r[0] * z[0] + r[1] * z[1] + r[2] * z[2], po = o[0] * z[0] + o[1] * z[1] + o[2] * z[2];
+    const dr = Math.round(pr / tw) * tw - pr, dO = Math.round(po / tw) * tw - po;
+    const zz = [z[0] + r[0] * dr + o[0] * dO, z[1] + r[1] * dr + o[1] * dO, z[2] + r[2] * dr + o[2] * dO];
+    const blick = vfBlick([zz[0] + sd[0] * ab, zz[1] + sd[1] * ab, zz[2] + sd[2] * ab], zz, [0, 1, 0]);
+    return vfMal(vfOrtho(-lg, lg, -lg, lg, 60, ab + 340), blick);
+  }
+  function vfSchatten2Pass(gl) {
+    const S2 = VF.schatte2, P2 = VF.schatte2Prog, SP = VF.schatteProg;
+    if (!S2 || !P2 || !SP || VF.rallye || VF.ar || VF.vr || VF.marker || (typeof vfU3Raum === 'function' && vfU3Raum())) return;
+    if (!VF.kbaum && !VF.deko && !VF.autoMauer) { S2.fertig = false; return; }
+    const cx = VF.x || 0, cz = VF.y || 0, cy = (VF.gel ? vfHzSpieler().z : 0);
+    const sd = vfSonne(), sdKey = sd[0].toFixed(3) + ',' + sd[1].toFixed(3) + ',' + sd[2].toFixed(3);
+    const dx = cx - (S2.cx || 1e9), dz = cz - (S2.cz || 1e9);
+    if (S2.fertig && (dx * dx + dz * dz) < 28 * 28 && S2.sdKey === sdKey && S2.kbRef === VF.kbaum && S2.dkRef === VF.deko && S2.amRef === VF.autoMauer) return;
+    const mat = vfSchatten2Matrix([cx, cy, cz], S2.size);
+    if (!VF.schM2) VF.schM2 = new Float32Array(16);
+    for (let i = 0; i < 16; i++) VF.schM2[i] = mat[i];
+    S2.cx = cx; S2.cz = cz; S2.sdKey = sdKey; S2.kbRef = VF.kbaum; S2.dkRef = VF.deko; S2.amRef = VF.autoMauer;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, S2.fbo);
+    gl.viewport(0, 0, S2.size, S2.size);
+    gl.colorMask(false, false, false, false);
+    gl.clearDepth(1);
+    gl.clear(gl.DEPTH_BUFFER_BIT);
+    const cull = gl.isEnabled(gl.CULL_FACE); if (cull) gl.disable(gl.CULL_FACE);
+    const ext = gl.getExtension('ANGLE_instanced_arrays');
+    try {
+      // 1. Architektur-Modelle (VF.kbaum: Startbruecken, Tribuenen, Boxengebaeude, Schilder, Reifenstapel; ohne Bodenmatten).
+      if (VF.kbaum && VF.kbaum.liste && VF.kbaum.liste.length) {
+        gl.useProgram(P2.p);
+        gl.uniformMatrix4fv(P2.m, false, VF.schM2);
+        gl.enableVertexAttribArray(P2.ap);
+        const rMax2 = (VF_SCHATTEN2_HALB + 95) * (VF_SCHATTEN2_HALB + 95);
+        for (const L of VF.kbaum.liste) {
+          gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, L.ibo);
+          gl.bindBuffer(gl.ARRAY_BUFFER, L.vbo);
+          let cOff = -1;
+          for (const T of L.teile) {
+            if (!T || T.name === 'matte' || T.name === 'flug_bahn' || (typeof vfU3DruckTeil === 'function' && vfU3DruckTeil(T))) continue;
+            const I = L.inst[T.variante];
+            if (!I || !I.n) continue;
+            // Schnelltest: wenn einzelne Instanz weit ausserhalb der Kaskade liegt, ueberspringen.
+            if (I.n === 1) {
+              const ix = I.a[0] - cx, iz = I.a[1] - cz;
+              if (ix * ix + iz * iz > rMax2 * 2.2) continue;
+            }
+            const o = T.ecke0 * 32;
+            if (cOff !== o) { gl.bindBuffer(gl.ARRAY_BUFFER, L.vbo); gl.vertexAttribPointer(P2.ap, 3, gl.FLOAT, false, 32, o); cOff = o; }
+            if (ext && P2.ai >= 0 && I.b) {
+              gl.uniform1f(P2.instAn, 1);
+              gl.bindBuffer(gl.ARRAY_BUFFER, I.b);
+              gl.enableVertexAttribArray(P2.ai); gl.vertexAttribPointer(P2.ai, 4, gl.FLOAT, false, 20, 0); ext.vertexAttribDivisorANGLE(P2.ai, 1);
+              if (P2.aih >= 0) { gl.enableVertexAttribArray(P2.aih); gl.vertexAttribPointer(P2.aih, 1, gl.FLOAT, false, 20, 16); ext.vertexAttribDivisorANGLE(P2.aih, 1); }
+              ext.drawElementsInstancedANGLE(gl.TRIANGLES, T.indizes, gl.UNSIGNED_SHORT, T.index0 * 2, I.n);
+              ext.vertexAttribDivisorANGLE(P2.ai, 0); gl.disableVertexAttribArray(P2.ai);
+              if (P2.aih >= 0) { ext.vertexAttribDivisorANGLE(P2.aih, 0); gl.disableVertexAttribArray(P2.aih); }
+              cOff = -1;
+            } else {
+              gl.uniform1f(P2.instAn, 0);
+              if (P2.ai >= 0) gl.vertexAttrib4f(P2.ai, 0, 0, 0, 1);
+              if (P2.aih >= 0) gl.vertexAttrib1f(P2.aih, 0);
+              const A = I.a;
+              for (let k = 0; k < I.n; k++) {
+                const ix = A[k * 5] - cx, iz = A[k * 5 + 1] - cz;
+                if (ix * ix + iz * iz > rMax2) continue;
+                gl.uniform4f(P2.einzeln, A[k * 5], A[k * 5 + 1], A[k * 5 + 2], A[k * 5 + 3]);
+                gl.uniform1f(P2.einzelnH, A[k * 5 + 4]);
+                gl.drawElements(gl.TRIANGLES, T.indizes, gl.UNSIGNED_SHORT, T.index0 * 2);
+              }
+            }
+          }
+        }
+        gl.disableVertexAttribArray(P2.ap);
+      }
+      // 2. Deko-Bauten & Leitplanken/Mauern (VF.deko, VF.autoMauer: 24-Byte-Strides p(3)+c(3)).
+      if ((VF.deko && VF.deko.n) || (VF.autoMauer && VF.autoMauer.n)) {
+        gl.useProgram(SP.p);
+        gl.uniformMatrix4fv(SP.m, false, VF.schM2);
+        gl.enableVertexAttribArray(SP.ap);
+        const eb2 = vfFrustumEbenen(VF.schM2);
+        for (const pu of [VF.deko, VF.autoMauer]) {
+          if (!pu || !pu.n || !pu.b) continue;
+          gl.bindBuffer(gl.ARRAY_BUFFER, pu.b);
+          gl.vertexAttribPointer(SP.ap, 3, gl.FLOAT, false, 24, 0);
+          vfZeichneTeile(gl, pu, eb2, 0, null);
+        }
+        gl.disableVertexAttribArray(SP.ap);
+      }
+      S2.fertig = true;
+    } finally {
+      if (cull) gl.enable(gl.CULL_FACE);
+      gl.colorMask(true, true, true, true);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, VF.zielFb || null);
+    }
   }
   // v2.0.14 (Leistung): Die Karte wird nur noch dort geleert, wo im letzten Bild Autos standen. Ganz leeren kostete in Ultra (2048 x 2048 mit Tiefe)
   // gut 0,5 ms je Bild, zehnmal so viel wie die Autos selbst. belegt: Rechtecke (x, y, breite, hoehe) in Texeln; voll: naechstes Mal alles leeren.
@@ -13471,7 +13606,7 @@
       vfPassZeit('sch', () => {
         VF.schM = vfSchattenMatrix([VF.x, (VF.gel || VF.rallye) ? vfHzSpieler().z : 0, VF.y]);   // v1.8.70: Mitte auf der Hoehe des Autos
         const hz = VF.hdrZiel; VF.hdrZiel = false;   // v2.0.8: gepackte Tiefe, kein Licht
-        try { vfSchattenPass(gl); vfU3SchattenWeich(gl); } finally { VF.hdrZiel = hz; }
+        try { vfSchattenPass(gl); if (erste && VF.schatte2) vfSchatten2Pass(gl); vfU3SchattenWeich(gl); } finally { VF.hdrZiel = hz; }
         gl.bindFramebuffer(gl.FRAMEBUFFER, VF.zielFb || null);
         gl.viewport(x0, 0, w, h);
       });
@@ -14051,20 +14186,21 @@
   // der anderen Seite wieder herein (mod im Vertex-Shader). Die CPU rechnet je Bild nichts ausser drei Zahlen; die
   // Zahl der gezeichneten Tropfen folgt der Regenstaerke (Performance 700, Quality 2000). Dazu ein grauer Schleier
   // ueber dem Bild (Vollbild-Viereck), der mit der Staerke dichter wird.
-  const VF_REGEN_N = { perf: 700, qual: 2000 };
+  const VF_REGEN_N = { perf: 700, qual: 2000, ultra: 2800 };
   const VF_REGEN_KASTEN = [70, 34, 70];       // Streckeneinheiten (1 Einheit ~ 0,48 m eines GT3)
   const VF_REGEN_FALL = 26;                   // Einheiten je s (~12 m/s, Regentropfen)
   function vfRegenBauen(gl, n) {
     const p = gl.createProgram();
     gl.attachShader(p, vfShader(gl, gl.VERTEX_SHADER,
       'attribute vec4 a; uniform mat4 m; uniform vec3 auge; uniform vec3 kasten; uniform vec3 fall; uniform vec3 strich; uniform float t;'
-      + 'varying float va;'
-      + 'void main(){ vec3 lo = auge - kasten * 0.5; vec3 q = a.xyz * kasten + fall * t;'
-      + ' q = mod(q - lo, kasten) + lo; q -= strich * a.w;'
-      + ' gl_Position = m * vec4(q, 1.0); va = 1.0 - a.w * 0.85; }'));
+      + 'varying float va; varying float vLag;'
+      + 'void main(){ float sch = step(0.55, fract(a.x * 37.3 + a.z * 71.9)); vec3 lo = auge - kasten * 0.5;'
+      + ' vec3 q = a.xyz * kasten + fall * (t * (0.86 + 0.28 * sch));'
+      + ' q = mod(q - lo, kasten) + lo; q -= strich * (a.w * (0.82 + 0.42 * sch));'
+      + ' gl_Position = m * vec4(q, 1.0); float d = length(q - auge); va = (1.0 - a.w * 0.85) * smoothstep(3.5, 9.5, d) * (0.50 + 0.50 * (1.0 - smoothstep(12.0, 44.0, d))); vLag = 0.66 + 0.36 * sch; }'));
     gl.attachShader(p, vfShader(gl, gl.FRAGMENT_SHADER,
-      'precision mediump float; varying float va; uniform float staerke;'
-      + 'void main(){ gl_FragColor = vec4(' + (VF.u3 ? '0.80, 0.83, 0.86, 0.36' : '0.82, 0.87, 0.94, 0.62') + ' * va * staerke); }'));   // v2.0.8: Ultra feiner und ohne Blaustich
+      'precision mediump float; varying float va; varying float vLag; uniform float staerke; uniform float blitz;'
+      + 'void main(){ vec3 fc = vec3(' + (VF.u3 ? '0.82, 0.85, 0.90' : '0.84, 0.88, 0.95') + ') * (1.0 + blitz * 1.45); gl_FragColor = vec4(fc, (' + (VF.u3 ? '0.22' : '0.52') + ') * va * vLag * staerke * (1.0 + blitz * 0.55)); }'));
     gl.linkProgram(p);
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
     const d = new Float32Array(n * 8);
@@ -14076,7 +14212,7 @@
     gl.bindBuffer(gl.ARRAY_BUFFER, b);
     gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW);
     const u = {};
-    ['m', 'auge', 'kasten', 'fall', 'strich', 't', 'staerke'].forEach((k) => { u[k] = gl.getUniformLocation(p, k); });
+    ['m', 'auge', 'kasten', 'fall', 'strich', 't', 'staerke', 'blitz'].forEach((k) => { u[k] = gl.getUniformLocation(p, k); });
     return { p, b, n, u, a: gl.getAttribLocation(p, 'a'), m16: new Float32Array(16), t: 0 };
   }
   function vfRegenRoh() {
@@ -14155,7 +14291,7 @@
       return;
     }
     if (!VF.u3) vfRegenSchleier(gl, st);        // erst der Schleier, dann die Tropfen darueber (sonst verschwinden sie im Grau); v2.0.8: in Ultra rechnet der Dunst (vfU3Licht)
-    if (!VF.regen) VF.regen = vfRegenBauen(gl, VF.grafik && vfWacheStufe() < 2 ? VF_REGEN_N.qual : VF_REGEN_N.perf);
+    if (!VF.regen) VF.regen = vfRegenBauen(gl, (vfUltraAn() && !vfHandy()) ? VF_REGEN_N.ultra : (VF.grafik && vfWacheStufe() < 2 ? VF_REGEN_N.qual : VF_REGEN_N.perf));
     const R = VF.regen;
     R.t = (R.t + Math.min(0.1, dt || 0.016)) % 1000;
     // Fahrtwind + Umgebungswind: die Tropfen bewegen sich relativ zum Auto rueckwaerts und schraeg mit den Boeen.
@@ -14178,6 +14314,7 @@
     gl.uniform3f(R.u.strich, sx, sy, sz);
     gl.uniform1f(R.u.t, R.t);
     gl.uniform1f(R.u.staerke, 0.4 + 0.6 * st);
+    if (R.u.blitz) gl.uniform1f(R.u.blitz, typeof blitzHell === 'function' ? blitzHell() : 0);
     gl.bindBuffer(gl.ARRAY_BUFFER, R.b);
     gl.enableVertexAttribArray(R.a);
     gl.vertexAttribPointer(R.a, 4, gl.FLOAT, false, 16, 0);
@@ -17038,7 +17175,7 @@
     VF.bloom = null; VF.bloomKaputt = false; VF.foto = undefined; VF.fotoKaputt = false; VF.bahnStaub = null;   // v1.7.116: Fotolook je Fahrt neu versuchen
     // v1.3.113 Quality: echte Schattenkarte (Depth-Textur) aus Richtung der Sonne. Ohne die
     // Erweiterung bleibt der weiche Blob-Schatten (M.schatten).
-    VF.schatte = null; VF.schatteProg = null;
+    VF.schatte = null; VF.schatteProg = null; VF.schatte2 = null; VF.schatte2Prog = null; VF.schM2 = null;
     if (VF.grafik) {
       // v1.3.124: 1024er Karte auf Desktop, 512er auf Touch (das Handy-GPU kann die 2048er Fill-Last nicht;
       // v1.5.141: nochmal halbiert, damit auch der Desktop ohne Ruckeln mitkommt - Performance-Modus hat
@@ -17046,7 +17183,16 @@
       // dem Auto); kleine Touch-Geraete bleiben bei 512. Faellt auf die jeweils kleinere Karte zurueck, wenn der
       // Framebuffer sonst unvollstaendig bleibt.
       // v1.8.175 (Leistung): Quality auf Desktop 1024 (4x weniger Schatten-Pixel, mit weichem PCF optisch gleich), Ultra bleibt 2048; Mobil 512.
-      try { const mobil = navigator.maxTouchPoints > 0 && Math.min(screen.width || 1024, screen.height || 768) < 700; const sz = (mobil || VF.vr) ? 512 : (VF.ultra ? 2048 : 1024); VF.schatte = vfSchattenBauen(gl, sz) || vfSchattenBauen(gl, sz / 2) || vfSchattenBauen(gl, sz / 4); VF.schatteProg = VF.schatte ? vfProgrammSchatten(gl) : null; } catch (e) { VF.schatte = null; VF.schatteProg = null; }
+      try {
+        const mobil = navigator.maxTouchPoints > 0 && Math.min(screen.width || 1024, screen.height || 768) < 700;
+        const sz = (mobil || VF.vr) ? 512 : (VF.ultra ? 2048 : 1024);
+        VF.schatte = vfSchattenBauen(gl, sz) || vfSchattenBauen(gl, sz / 2) || vfSchattenBauen(gl, sz / 4);
+        VF.schatteProg = VF.schatte ? vfProgrammSchatten(gl) : null;
+        if (VF.ultra && !mobil && !VF.vr && vfGl2HwSchatten(gl)) {
+          VF.schatte2 = vfSchattenBauen(gl, 1024);
+          VF.schatte2Prog = VF.schatte2 ? vfProgrammSchatten2(gl) : null;
+        }
+      } catch (e) { VF.schatte = null; VF.schatteProg = null; VF.schatte2 = null; VF.schatte2Prog = null; }
     }
     vfHudBauen(schicht);
     vfCockpitHudKlasse();
@@ -17806,6 +17952,8 @@
     'Tageszeit',
     'Himmel',
     'Wetter',
+    'Foto-Look',
+    'Motion Blur',
     'NPCs',
     'Gegnerfeld',
   ];
@@ -18194,6 +18342,27 @@
     const grafikZeile = garWertZeile(t('Grafik'), t(VF_GRAFIK_MODI[gI].name), () => gWahl(-1), () => gWahl(1));
     grafikZeile.querySelector('.gk-l').insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span>');
     rechts.appendChild(grafikZeile);
+    // v2.1.49: Foto-Look-Preset (Foto ACC / Cineastisch / TV-Onboard) & Per-Pixel Motion Blur (Aus / Dezent / Stark) fuer Ultra.
+    if (typeof vfLookId === 'function' && typeof vfLookSetzen === 'function') {
+      const lookModi = [['foto', 'Foto (ACC)'], ['kino', 'Cineastisch'], ['tv', 'TV-Onboard']];
+      const lId = vfLookId(), lI = Math.max(0, lookModi.findIndex((m) => m[0] === lId));
+      const lWahl = (dd) => { vfLookSetzen(lookModi[(lI + dd + lookModi.length) % lookModi.length][0]); vfGarageNeu(); };
+      const lZeile = garWertZeile(t('Foto-Look'), t(lookModi[lI][1]), () => lWahl(-1), () => lWahl(1));
+      const lL = lZeile.querySelector('.gk-l'); lL.classList.add('opt-label');
+      lL.insertAdjacentHTML('beforeend', '<small>' + t('Farb- und Linsenstil in Ultra: Foto (ACC) neutral und realitätsnah, Cineastisch mit sattem Kontrast, warmen Lichtern und stärkerem Bloom/God-Rays, TV-Onboard gestochen scharf wie eine Rennübertragung.') + '</small>');
+      lZeile.dataset.feld = 'foto-look';
+      rechts.appendChild(lZeile);
+    }
+    if (typeof vfMotionBlurId === 'function' && typeof vfMotionBlurSetzen === 'function') {
+      const mbModi = [['aus', 'Aus'], ['dezent', 'Dezent'], ['stark', 'Stark']];
+      const mId = vfMotionBlurId(), mI = Math.max(0, mbModi.findIndex((m) => m[0] === mId));
+      const mWahl = (dd) => { vfMotionBlurSetzen(mbModi[(mI + dd + mbModi.length) % mbModi.length][0]); vfGarageNeu(); };
+      const mZeile = garWertZeile(t('Motion Blur'), t(mbModi[mI][1]), () => mWahl(-1), () => mWahl(1));
+      const mL = mZeile.querySelector('.gk-l'); mL.classList.add('opt-label');
+      mL.insertAdjacentHTML('beforeend', '<small>' + t('Kameraverschluss-Bewegungsunschärfe in Ultra aus den TAA-Bewegungsvektoren: das eigene Auto bleibt gestochen scharf, während Asphalt und Umgebung bei Tempo weich vorbeiziehen.') + '</small>');
+      mZeile.dataset.feld = 'motion-blur';
+      rechts.appendChild(mZeile);
+    }
     // v1.6.52 BESTELLT: "Reifenwahl einbauen, damit ich bei Regen fahren kann". Dieselbe Mischung wie beim echten Fahren (tyres,
     // TYRE_MIX in 70-race.js): applySurface() rechnet daraus mit dem Wetter den Griff (gripScale), den die virtuelle Fahrt nutzt -
     // Slicks im Nassen langsam und rutschig, Regenreifen im Trockenen etwas langsamer.
@@ -18840,7 +19009,7 @@
     try { vfCockpitSpiegelWeg(VF.gl); } catch (e) { /* egal */ }
     try { if (typeof vfCockpitInstrWeg === 'function') vfCockpitInstrWeg(VF.gl); } catch (e) { /* egal */ }
     VF.ckSpiegelKaputt = false;
-    VF.schatte = null; VF.schatteProg = null; VF.grafik = false; VF.regen = null; VF.schnee = null; VF.schleier = null;
+    VF.schatte = null; VF.schatteProg = null; VF.schatte2 = null; VF.schatte2Prog = null; VF.schM2 = null; VF.grafik = false; VF.regen = null; VF.schnee = null; VF.schleier = null;
     // Was die virtuelle Fahrt am echten Fahren veraendert hat, zuruecknehmen: Schaden wie beim Start,
     // eine hier gesetzte gelbe Flagge (Knopf "Gelbe Flagge") aufheben, gehaltene Touch-Eingaben loslassen
     // (die Schicht verschwindet, ein pointerup kaeme nie mehr) und keine dreckige Luft mitnehmen.

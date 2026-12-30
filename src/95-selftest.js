@@ -7748,17 +7748,18 @@
     if (gehalten !== 0) schlecht.push('Schaltknall dauert an statt an der Flanke');
     if (ohneLast !== 0) schlecht.push('Schaltknall ohne Last');
 
-    // 5. Getriebeheulen: mit dem TEMPO, und im kurzen Gang hoeher als im langen. Das ist
-    //    der Punkt - es haengt an der Raddrehzahl mal Uebersetzung, nicht an der Drehzahl.
+    // 5. Getriebeheulen: ab Werk aus (v2.1.49); wenn zugeschaltet (whine: true), mit dem TEMPO, und im kurzen Gang hoeher als im langen.
     const top = physEngine.config.topSpeedKmh;
-    const steht = eins([{ speedKmh: 0, load: 1 }]).whineGain;
-    const rollt = eins([{ speedKmh: top * 0.6, load: 1 }]).whineGain;
-    const kurz = eins([{ speedKmh: top * 0.3, load: 1, gear: 0 }]).whineHz;
+    const steht = eins([{ speedKmh: 0, load: 1 }], { whine: true }).whineGain;
+    const rolltAus = eins([{ speedKmh: top * 0.6, load: 1 }]).whineGain;
+    const rollt = eins([{ speedKmh: top * 0.6, load: 1 }], { whine: true }).whineGain;
+    const kurz = eins([{ speedKmh: top * 0.3, load: 1, gear: 0 }], { whine: true }).whineHz;
     const lang = eins([{ speedKmh: top * 0.3, load: 1,
-                         gear: physEngine.config.gears.length - 1 }]).whineHz;
-    teile.push('Heulen ' + kurz + '/' + lang + ' Hz');
+                         gear: physEngine.config.gears.length - 1 }], { whine: true }).whineHz;
+    teile.push('Heulen ' + kurz + '/' + lang + ' Hz (Werk=' + rolltAus + ')');
     if (steht !== 0) schlecht.push('Heulen im Stand');
-    if (!(rollt > 0)) schlecht.push('kein Heulen beim Rollen');
+    if (rolltAus !== 0) schlecht.push('Heulen ab Werk nicht aus');
+    if (!(rollt > 0)) schlecht.push('kein Heulen beim Rollen (wenn aktiv)');
     if (!(kurz > lang * 1.5)) schlecht.push('Heulen haengt nicht am Gang');
 
     // 5b. ABROLLGERAEUSCH (v0.9.46): im Stand still, mit dem Tempo lauter UND heller, und
@@ -56973,6 +56974,124 @@
       mass.push('5 Strecken (' + Object.values(soll).map((s) => s.replace(' (WIP)', '')).join(', ') + ') + JSONs + Karriere markenfrei');
     } catch (e) {
       f.push('Ausnahme: ' + (e && e.message || e));
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  // ===== v2.1.49: Cineastische Ultra-Grafik, dynamisches Licht & Regenwetter (Alle 4 Pakete) =====
+  stAdd('v2.1.49: Dynamische Sonne, 2-Kaskaden-Architekturschatten, Regen-Ripples/Gischt/Lichtkegel, Multi-Mip-Bloom/God-Rays/Motion-Blur/SSCS & Auspuff-Backfire', async () => {
+    const f = [], mass = [];
+    const altTz = VF.tz, altU3 = VF.u3, altUltra = VF.ultra, altU3S = VF.u3S;
+    const altLook = localStorage.getItem(VF_LOOK_STORE), altMb = localStorage.getItem(VF_MBLUR_STORE);
+    let cv = null;
+    try {
+      // 1. Dynamische Sonne je Tageszeit (Mittag unveraendert, Morgen/Abend echte tiefe Golden Hour)
+      VF.tz = { id: 'mittag' };
+      const sMid = vfSonne();
+      VF.tz = { id: 'morgen' };
+      const sMorg = vfSonne();
+      VF.tz = { id: 'abend' };
+      const sAbd = vfSonne();
+      VF.tz = { id: 'nacht' };
+      const sNac = vfSonne();
+      if (Math.abs(sMid[1] - 0.90226) > 0.01) f.push('Mittag-Sonne veraendert: ' + sMid.join(','));
+      if (!(sMorg[1] > 0.16 && sMorg[1] < 0.32 && sMorg[0] < -0.5)) f.push('Morgen-Sonne nicht flach genug: ' + sMorg.join(','));
+      if (!(sAbd[1] > 0.15 && sAbd[1] < 0.28 && sAbd[0] > 0.5)) f.push('Abend-Sonne nicht flach genug: ' + sAbd.join(','));
+      if (Math.abs(sNac[0] - sMid[0]) < 0.3) f.push('Nacht-Mondrichtung identisch zu Mittag');
+      mass.push('Sonne(mid=' + sMid[1].toFixed(2) + ',abd=' + sAbd[1].toFixed(2) + ')');
+
+      // 2. Foto-Look, Motion-Blur-Presets, Auto-Exposure & i18n
+      for (const lk of ['foto', 'kino', 'tv']) {
+        vfLookSetzen(lk);
+        if (vfLookId() !== lk) f.push('Foto-Look Persistenz: ' + lk);
+      }
+      for (const mb of ['aus', 'dezent', 'stark']) {
+        vfMotionBlurSetzen(mb);
+        if (vfMotionBlurId() !== mb) f.push('Motion Blur Persistenz: ' + mb);
+      }
+      if (vfMotionBlurStufe() < 0.6) f.push('Motion Blur stark < 0.6');
+      vfMotionBlurSetzen('aus');
+      if (vfMotionBlurStufe() !== 0) f.push('Motion Blur aus != 0');
+      for (const key of ['Foto-Look', 'Foto (ACC)', 'Cineastisch', 'TV-Onboard', 'Motion Blur', 'Getriebeheulen (Renngetriebe)']) {
+        if (!I18N_EN[key] || !I18N_ES[key]) f.push('i18n fehlt: ' + key);
+      }
+      // 2b. Echtes Fahren Tonfeinschliff: Getriebeheulen ab Werk aus + NPC-Motor folgt dem zugeordneten Fahrzeugmodell!
+      if ($('setting-gearbox-whine') && $('setting-gearbox-whine').checked) f.push('Getriebeheulen-Schalter ab Werk an');
+      if (OMEGA_TEST.sndExtras) {
+        const topSpd = (physEngine && physEngine.config && physEngine.config.topSpeedKmh) || 10;
+        const wWerk = OMEGA_TEST.sndExtras([{ speedKmh: topSpd * 0.6, load: 1 }])[0];
+        if (wWerk.whineGain !== 0) f.push('Getriebeheulen ab Werk != 0: ' + wWerk.whineGain);
+        const wAn = OMEGA_TEST.sndExtras([{ speedKmh: topSpd * 0.6, load: 1 }], { whine: true })[0];
+        if (!(wAn.whineGain > 0)) f.push('Getriebeheulen schaltet bei Opt-In nicht ein');
+      }
+      if (typeof ghostMotorWunsch === 'function') {
+        const gmBmw = ghostMotorWunsch({ modellId: 'bmw' });
+        const gmFer = ghostMotorWunsch({ modellId: 'ferrari' });
+        const gmPor = ghostMotorWunsch({ modellId: 'porsche911' });
+        if (gmBmw !== 'm4gt3' || gmFer !== 'f296gt3' || gmPor !== 'p992gt3r') {
+          f.push('NPC-Motor folgt nicht zugeordnetem Auto: bmw=' + gmBmw + ', fer=' + gmFer + ', por=' + gmPor);
+        }
+        mass.push('NPC(' + gmBmw + '/' + gmFer + ')');
+      }
+      VF.tz = { id: 'abend' };
+      const wExt = vfU3WetterDaten(vfU3Licht());
+      if (wExt.blitz !== 0) f.push('Ruhe-Blitzlicht != 0: ' + wExt.blitz);
+      if (!(wExt.nebelH > 0.2)) f.push('Abend-Hoehennebel zu niedrig: ' + wExt.nebelH);
+
+      // 3. Echte WebGL2-Shader-Kompilierung aller neuen/erweiterten Programme (UBO 7xvec4, CSM, Scenery PBR, Bloom-Pyramide, God Rays, Motion Blur, SSCS, Lichtkegel, Gischt)
+      cv = document.createElement('canvas'); cv.width = 64; cv.height = 64;
+      const gl = vfGlHolen(cv, { antialias: false, alpha: false, depth: true });
+      if (!gl) {
+        f.push('Kein WebGL-Kontext fuer Shader-Test');
+      } else {
+        VF.u3 = true; VF.ultra = true; VF.u3S = 3;
+        const uboOk = !vfGlIst2(gl) || (gl.__lichtUbo && gl.__lichtUbo.d.length === 28);
+        if (!uboOk) f.push('VfLichtUbo nicht auf 28 Floats (7xvec4) erweitert');
+        const progs = [
+          ['hart-asphalt', () => vfU3HartProg(gl, 'asphalt')],
+          ['gras', () => vfU3GrasProg(gl)],
+          ['auto', () => vfU3AutoProg(gl)],
+          ['kbaum-pbr', () => vfU3KbaumProg(gl)],
+          ['himmel', () => vfU3HimmelProg(gl)],
+          ['baum', () => vfU3BaumProg(gl)],
+          ['halme', () => vfU3HalmeProg(gl)],
+          ['vol-rauch', () => vfVolRauchLink(gl)],
+          ['schatte2', () => vfGl2HwSchatten(gl) ? vfProgrammSchatten2(gl) : { p: true }],
+        ];
+        let compOk = 0;
+        for (const [name, fn] of progs) {
+          try {
+            const pr = fn();
+            if (!pr || !pr.p) f.push('Shader fehlt: ' + name);
+            else compOk++;
+          } catch (e) { f.push('Shader-Fehler ' + name + ': ' + (e && e.message || e)); }
+        }
+        // Foto-Pipeline inkl. SSCS, Multi-Mip Bloom, God Rays, Motion Blur
+        try {
+          const F = vfFotoBauen(gl);
+          if (!F || !F.ao || !F.ao.p) f.push('Foto AO/SSCS fehlt');
+          if (F.hdr && (!F.bDown || !F.bDown.p || !F.bUp || !F.bUp.p || !F.god || !F.god.p || !F.ausL || !F.ausL.p)) {
+            f.push('HDR Multi-Mip Bloom / God Rays / Motion Blur Shader unvollstaendig');
+          }
+          compOk++;
+        } catch (e) { f.push('Foto-Pipeline Fehler: ' + (e && e.message || e)); }
+        // Volumetrische 3D-Scheinwerfer-Lichtkegel & Auspuffflammen
+        const altU2 = VF.ultra2; VF.ultra2 = undefined;
+        try {
+          const U2 = vfUltra2Prog(gl);
+          if (!U2 || !U2.kegel || !U2.kegel.p) f.push('Volumetrische Lichtkegel-Shader fehlt');
+          else compOk++;
+        } finally { VF.ultra2 = altU2; }
+        const extL = gl.getExtension('WEBGL_lose_context');
+        if (extL) extL.loseContext();
+        mass.push('UBO=' + (vfGlIst2(gl) ? gl.__lichtUbo.d.length + 'f' : 'gl1') + ', ' + compOk + ' Shader-Gruppen gruen');
+      }
+    } catch (e) {
+      f.push('Ausnahme: ' + (e && e.message || e));
+    } finally {
+      VF.tz = altTz; VF.u3 = altU3; VF.ultra = altUltra; VF.u3S = altU3S;
+      if (altLook === null) localStorage.removeItem(VF_LOOK_STORE); else localStorage.setItem(VF_LOOK_STORE, altLook);
+      if (altMb === null) localStorage.removeItem(VF_MBLUR_STORE); else localStorage.setItem(VF_MBLUR_STORE, altMb);
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });

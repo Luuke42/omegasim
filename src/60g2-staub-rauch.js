@@ -377,6 +377,8 @@
     + 'uniform vec3 himmelCol;'
     + 'uniform vec3 camPos;'
     + 'uniform float nass;'
+    + 'uniform vec4 uHeckL[2];'
+    + 'uniform float uHdrOut;'
     + 'varying vec2 vUv; varying vec3 vCol; varying vec2 vMeta; varying vec3 vWorld;'
     + 'void main(){'
     + ' vec4 t = texture2D(tx, vUv);'
@@ -414,9 +416,11 @@
     + ' vec3 warmSun = sonneCol * vec3(1.12, 0.97, 0.76);'
     + ' lit += (vCol * 0.48 + vec3(0.52)) * warmSun * rimThin * (mieLobe * 0.96 + sunWrap * 0.16) * sunVis;'
     + ' lit += vCol * warmSun * (pow(sunCos, 2.0) * (0.14 + 0.20 * t.g)) * sunVis;'
+    // v2.1.49: Rubinrotes FIA-Regenlicht-/Bremslicht-Durchleuchten in dichter Regengischt & Rauchfahnen hinter Autos!
+    + ' for (int hi = 0; hi < 2; hi++) { float hw = uHeckL[hi].w; if (hw > 0.01) { vec3 hd = vWorld - uHeckL[hi].xyz; float hd2 = dot(hd, hd); float hAtt = hw / (1.0 + hd2 * 0.052) * smoothstep(220.0, 10.0, hd2); lit += vec3(1.48, 0.085, 0.022) * hAtt * (0.38 + 0.68 * t.g); } }'
     + ' float fogF = clamp((dist2 * invD) * 0.00072, 0.0, 0.28);'
     + ' lit = mix(lit, himmelCol * 0.95, fogF);'
-    + ' gl_FragColor = vec4(clamp(lit, 0.0, 1.18), alpha);'
+    + ' gl_FragColor = vec4(clamp(lit, 0.0, uHdrOut > 0.5 ? 2.4 : 1.18), alpha);'
     + '}';
 
   function vfVolRauchLink(gl) {
@@ -445,6 +449,8 @@
         himmelCol: u('himmelCol'),
         camPos: u('camPos'),
         nass: u('nass'),
+        uHeckL: u('uHeckL'),
+        uHdrOut: u('uHdrOut'),
       };
     } catch (e) {
       return null;
@@ -745,7 +751,7 @@
       const tailFade = u > 0.80 ? (1.0 - u) * 5.0 : 1.0;
       let alf;
       if (isGischt) {
-        alf = 0.30 * (1.0 - u * 0.82) * fadeIn * tailFade * ckVis;
+        alf = Math.min(0.48, (p.a0 || 0.38)) * (1.0 - u * 0.80) * fadeIn * tailFade * ckVis;
       } else if (isKies) {
         alf = Math.min(0.88, p.a0 || 0.72) * (1.0 - u * u) * fadeIn * rVis * ckVis;
       } else if (isMist) {
@@ -858,7 +864,7 @@
     } else {
       hCol = [0.46, 0.60, 0.80];
     }
-    const sDirRaw = (tz && tz.sonneDir) ? tz.sonneDir : VF_VOL_SONNE_DEF;
+    const sDirRaw = (typeof vfSonne === 'function' ? vfSonne() : null) || (tz && tz.sonneDir) || VF_VOL_SONNE_DEF;
     const sLen = Math.hypot(sDirRaw[0], sDirRaw[1], sDirRaw[2]) || 1;
     const regenBase = typeof vfRegenStaerke === 'function' ? vfRegenStaerke() : 0;
     const regenRallye = (typeof VF !== 'undefined' && VF && VF.rallye && VF.rallye.regen) ? VF.rallye.regen : 0;
@@ -872,6 +878,33 @@
     if (prog.himmelCol) gl.uniform3f(prog.himmelCol, hCol[0], hCol[1], hCol[2]);
     if (prog.camPos) gl.uniform3f(prog.camPos, ax, ay, az);
     if (prog.nass) gl.uniform1f(prog.nass, nassVal);
+    if (prog.uHdrOut) gl.uniform1f(prog.uHdrOut, (typeof VF !== 'undefined' && VF && VF.hdrZiel) ? 1 : 0);
+    if (prog.uHeckL) {
+      const hArr = P.heckArr || (P.heckArr = new Float32Array(8));
+      hArr.fill(0);
+      if (typeof vfUltraAutos === 'function' && (nassVal > 0.15 || filterArt === 'gischt')) {
+        const autos = vfUltraAutos();
+        const L = (typeof VF_AUTO !== 'undefined' && VF_AUTO) ? VF_AUTO.L : 8.5;
+        const cand = [];
+        for (let ci = 0; ci < autos.length; ci++) {
+          const c = autos[ci];
+          const dx = c.x - ax, dz = c.y - az, d2 = dx * dx + dz * dz;
+          if (d2 > 180 * 180) continue;
+          cand.push({ c, d2 });
+        }
+        cand.sort((x, y) => x.d2 - y.d2);
+        for (let hi = 0; hi < 2 && hi < cand.length; hi++) {
+          const c = cand[hi].c, w = c.h * Math.PI / 180, fx = Math.sin(w), fz = -Math.cos(w);
+          const hz = (VF.hoehe && typeof vfHz === 'function') ? vfHz(c.x, c.y, c.h).z : (VF.gel && typeof vfGelH === 'function' ? vfGelH(c.x, c.y) : 0);
+          const intW = (c.bremst ? 1.85 : 0.95) * (0.45 + 0.85 * nassVal);
+          hArr[hi * 4] = c.x - fx * L * 0.56;
+          hArr[hi * 4 + 1] = hz + 1.15;
+          hArr[hi * 4 + 2] = c.y - fz * L * 0.56;
+          hArr[hi * 4 + 3] = intW;
+        }
+      }
+      gl.uniform4fv(prog.uHeckL, hArr);
+    }
 
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, P.tex);

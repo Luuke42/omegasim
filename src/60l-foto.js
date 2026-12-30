@@ -61,8 +61,9 @@
     const F = { ext, quad: gl.createBuffer(), W: 0, H: 0, w: 0, h: 0, hdr: vfFotoHdrTyp(gl) };
     gl.bindBuffer(gl.ARRAY_BUFFER, F.quad);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1]), gl.STATIC_DRAW);
-    // Umgebungsverdeckung (halbe Aufloesung): 12 Proben auf einer Scheibe um den Punkt, Hoehe ueber der Tangentialebene.
-    F.ao = vfFotoProg(gl, VF_FOTO_GLSL + 'uniform vec2 px; uniform float rad; uniform float fpx; uniform float bildNr;'
+    // Umgebungsverdeckung + Screen-Space Contact Shadows (SSCS, halbe Aufloesung): R = HBAO, G = Sonnen-Kontaktschatten (4-Schritt-Raymarch).
+    F.ao = vfFotoProg(gl, VF_FOTO_GLSL + 'uniform vec2 px; uniform float rad; uniform float fpx; uniform float bildNr; uniform vec3 sonV; uniform float sscsAn;'
+      + 'vec2 projV(vec3 q){ return (q.xy / (-q.z) / tanH) * 0.5 + 0.5; }'
       + 'void main(){ float d0 = texture2D(tiefe, vuv).r; if (d0 > 0.99999) { gl_FragColor = vec4(1.0); return; }'
       // Weit weg ist der Umkreis kleiner als ein Pixel, und die Tiefe reicht fuer die Neigung nicht mehr (Streifen auf Waenden): dort aus.
       + ' vec3 P = ort(vuv); float fe = 1.0 - smoothstep(220.0, 520.0, -P.z); if (fe <= 0.0) { gl_FragColor = vec4(1.0); return; }'
@@ -74,7 +75,15 @@
       + ' for (int i = 0; i < 7; i++) { float fi = float(i); float r = (fi + j) * 0.142857; float an = w + fi * 2.39996;'
       + '  vec3 v = ort(vuv + vec2(cos(an), sin(an)) * r * rpx * px) - P; float vv = dot(v, v);'
       + '  s += max(dot(v, N) * inversesqrt(vv + 1e-6) - 0.085, 0.0) * max(1.0 - vv / (rad * rad * 1.75), 0.0); }'
-      + ' gl_FragColor = vec4(vec3(clamp(1.0 - s * 0.365 * fe, 0.0, 1.0)), 1.0); }');
+      + ' float ao = clamp(1.0 - s * 0.365 * fe, 0.0, 1.0), cs = 1.0;'
+      // v2.1.49 (Paket 4 SSCS): 4-Schritt-Tiefenraymarch zur Sonne fuer gestochen scharfe Mikro-Kontaktschatten (Leitplankenpfosten, Kerbs, Splitter).
+      + ' if (sscsAn > 0.02 && -P.z < 92.0 && dot(N, sonV) > 0.04) {'
+      + '  float distF = 1.0 - smoothstep(42.0, 92.0, -P.z), stepL = mix(0.28, 0.95, clamp(-P.z / 70.0, 0.0, 1.0)), hit = 0.0;'
+      + '  for (int k = 0; k < 4; k++) { float fk = (float(k) + 0.35 + 0.65 * j) * 0.25; vec3 Q = P + sonV * (fk * stepL * 2.2);'
+      + '   if (-Q.z <= nf.x) break; vec2 qu = projV(Q); if (qu.x <= 0.002 || qu.x >= 0.998 || qu.y <= 0.002 || qu.y >= 0.998) break;'
+      + '   float dz = (-Q.z) - tz(qu); if (dz > 0.032 && dz < 0.68) hit = max(hit, (1.0 - smoothstep(0.32, 0.68, dz)) * (1.0 - fk * 0.45)); }'
+      + '  cs = 1.0 - hit * distF * sscsAn; }'
+      + ' gl_FragColor = vec4(ao, cs, 1.0, 1.0); }');
     // Spiegelungen (Viertelaufloesung): Strahl im Blickraum an der Senkrechten (alle spiegelnden Flaechen sind waagerecht).
     // v2.0.14: autos = 1: gespiegelte Autos kommen aus 60p-spiegelbild.js; Treffer auf Autos (Nummer im Alphakanal bzw. Kugel um das Auto) zaehlen nicht.
     F.ssr = vfFotoProg(gl, VF_FOTO_GLSL + 'uniform sampler2D szene; uniform vec3 oben; uniform float bildNr; uniform vec2 weit; uniform vec2 jit; uniform float autos; uniform vec4 kugel[' + VF_SPB.autos + '];'
@@ -111,9 +120,9 @@
       + ' float w2a = 0.11 / (1.0 + abs(tz(vuv + o2) - z0) * iz), w2b = 0.11 / (1.0 + abs(tz(vuv - o2) - z0) * iz);'
       + ' s += TX(tx, vuv + o1) * w1a + TX(tx, vuv - o1) * w1b + TX(tx, vuv + o2) * w2a + TX(tx, vuv - o2) * w2b;'
       + ' g += w1a + w1b + w2a + w2b; gl_FragColor = s / g; }');
-    // Zusammensetzen (volle Pufferaufloesung): Verdeckung + physikalisch addierte Satin-Spiegelung (erhaelt LED-Lichtflecken darunter).
+    // Zusammensetzen (volle Pufferaufloesung): Verdeckung + SSCS + physikalisch addierte Satin-Spiegelung (erhaelt LED-Lichtflecken darunter).
     F.misch = vfFotoProg(gl, 'uniform sampler2D szene; uniform sampler2D ao; uniform sampler2D refl; uniform float aoK; uniform float reflAn;' + vfSpbGlsl('0.55')
-      + 'void main(){ vec4 q = texture2D(szene, vuv); vec3 c = q.rgb; float o = texture2D(ao, vuv).r; c *= mix(1.0, o, aoK);'
+      + 'void main(){ vec4 q = texture2D(szene, vuv); vec3 c = q.rgb; vec2 aoS = texture2D(ao, vuv).rg; float o = aoS.r * mix(1.0, aoS.g, 0.36); c *= mix(1.0, o, aoK);'
       + ' if (reflAn > 0.5) { vec4 r = texture2D(refl, vuv); float ra = clamp(r.a, 0.0, 0.56);'
       + ' c = c * (1.0 - ra * 0.42) + r.rgb * mix(1.0, o, aoK * 0.35) * ra; } if (spAn > 0.5 && q.a < 0.995) c = spiegelbild(c, 1.0 - q.a, vuv - 0.5); gl_FragColor = vec4(c, 1.0); }');
     // v1.7.116: Lichthof. hell: Licht ueber Weiss auf Viertelaufloesung (4 Proben), streu: breite Gauss-Unschaerfe.
@@ -152,33 +161,72 @@
       + ' float v = length(d * vec2(asp, 1.0)) / length(vec2(asp, 1.0) * 0.5); c *= 1.0 - 0.10 * pow(v, 2.4);'
       + ' float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); float g = h12(gl_FragCoord.xy + vec2(zeit * 37.0, zeit * 91.0)) - 0.5;'
       + ' c += g * korn * (1.0 - 0.6 * l); gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0); }');
-    // v2.0.8: Durchgaenge fuer lineares Licht (Halbfloat, 60o-kamera.js). Verdeckung nimmt nur Umgebungslicht weg (aoK klein,
-    // dafuer quadratisch: Fugen und Reifen werden satt), Spiegelung ersetzt den Himmel, den der Werkstoff schon spiegelt.
+    // v2.0.8 / v2.1.49: Lineare HDR-Pipeline mit SSCS, 4-Stufen-Multi-Mip-Bloom (+ Anamorphic Streak), Radial-God-Rays, Motion Blur & Foto-Look!
     if (F.hdr) {
       F.mischL = vfFotoProg(gl, 'uniform sampler2D szene; uniform sampler2D ao; uniform sampler2D refl; uniform float aoK; uniform float reflAn;'
-        + 'void main(){ vec4 s = texture2D(szene, vuv); float o = texture2D(ao, vuv).r; float lumM = max(max(s.r, s.g), s.b);'
-        + ' vec3 c = s.rgb * mix(1.0, o * o, aoK * (1.0 - smoothstep(1.6, 4.5, lumM)));'
+        + 'void main(){ vec4 s = texture2D(szene, vuv); vec2 aoS = texture2D(ao, vuv).rg; float o = aoS.r; float lumM = max(max(s.r, s.g), s.b);'
+        + ' vec3 c = s.rgb * mix(1.0, o * o, aoK * (1.0 - smoothstep(1.6, 4.5, lumM))) * mix(1.0, aoS.g, 0.38 * (1.0 - smoothstep(1.4, 3.8, lumM)));'
         + ' if (reflAn > 0.5) { vec4 r = texture2D(refl, vuv); float ra = clamp(r.a, 0.0, 0.6); c = c * (1.0 - ra * 0.55) + r.rgb * ra * mix(1.0, o, 0.4); }'
         // Alpha: Spiegelstaerke der Flaeche (Autos und alles Matte 0) fuer das Spiegelbild in der Ausgabe.
         + ' gl_FragColor = vec4(min(c, vec3(60.0)), s.a > 1.0 ? 0.0 : (1.0 - s.a) * mix(1.0, o, 0.4)); }');
+      // Karis-gewichtete HDR-Helligkeitsextraktion (kein Firefly-Flimmern; weisse Fahrbahnlinien bleiben sauber, Scheinwerfer/Bremslichter/Sonne/Flammen leuchten satt).
       F.hellL = vfFotoProg(gl, 'uniform sampler2D bild; uniform vec2 px;'
-        + 'vec3 ueber(vec2 uv){ vec3 c = min(texture2D(bild, uv).rgb, vec3(24.0)); float m = max(max(c.r, c.g), c.b); return c * smoothstep(2.05, 6.2, m); }'
-        + 'void main(){ vec3 c = ueber(vuv + px * vec2(-0.5, -0.5)) + ueber(vuv + px * vec2(0.5, -0.5)) + ueber(vuv + px * vec2(-0.5, 0.5)) + ueber(vuv + px * vec2(0.5, 0.5));'
-        + ' gl_FragColor = vec4(c * 0.25, 1.0); }');
-      // Ausgabe: gestauchtes Licht der Kantenglaettung (gestaucht = 1) oder das Licht selbst, leicht geschaerft, Lichthof,
-      // Tonwertkurve, natuerlicher Randabfall eines Objektivs, feines Korn (nimmt auch die Stufen im Himmel).
-      F.ausL = vfFotoProg(gl, 'uniform sampler2D bild; uniform sampler2D hof; uniform float hofK; uniform vec2 px; uniform float gestaucht; uniform float scharf;'
-        + 'uniform float asp; uniform float zeit; uniform float korn; uniform float vign; uniform float bel;' + vfKameraGlsl() + vfSpbGlsl('0.72')
+        + 'vec4 karis(vec2 uv){ vec3 c = min(texture2D(bild, uv).rgb, vec3(28.0)); float m = max(max(c.r, c.g), c.b); vec3 b = c * smoothstep(1.72, 4.7, m); float w = 1.0 / (1.0 + dot(b, vec3(0.2126, 0.7152, 0.0722))); return vec4(b * w, w); }'
+        + 'void main(){ vec4 s = karis(vuv + px * vec2(-0.5, -0.5)) + karis(vuv + px * vec2(0.5, -0.5)) + karis(vuv + px * vec2(-0.5, 0.5)) + karis(vuv + px * vec2(0.5, 0.5));'
+        + ' gl_FragColor = vec4(s.rgb / max(s.w, 1e-4), 1.0); }');
+      // 9-Tap-Pyramiden-Downsample (1/4 -> 1/8 -> 1/16 -> 1/32) & 9-Tap-Zelt-Upsample (additiv).
+      F.bDown = vfFotoProg(gl, 'uniform sampler2D tx; uniform vec2 px;'
+        + 'void main(){ vec3 c = texture2D(tx, vuv).rgb * 0.25;'
+        + ' c += (texture2D(tx, vuv + vec2(-px.x, -px.y)).rgb + texture2D(tx, vuv + vec2(px.x, -px.y)).rgb + texture2D(tx, vuv + vec2(-px.x, px.y)).rgb + texture2D(tx, vuv + vec2(px.x, px.y)).rgb) * 0.125;'
+        + ' c += (texture2D(tx, vuv + vec2(-px.x * 2.0, 0.0)).rgb + texture2D(tx, vuv + vec2(px.x * 2.0, 0.0)).rgb + texture2D(tx, vuv + vec2(0.0, -px.y * 2.0)).rgb + texture2D(tx, vuv + vec2(0.0, px.y * 2.0)).rgb) * 0.0625;'
+        + ' gl_FragColor = vec4(c, 1.0); }');
+      F.bUp = vfFotoProg(gl, 'uniform sampler2D tx; uniform vec2 px; uniform float wgt;'
+        + 'void main(){ vec3 c = texture2D(tx, vuv).rgb * 0.25;'
+        + ' c += (texture2D(tx, vuv + vec2(-px.x, 0.0)).rgb + texture2D(tx, vuv + vec2(px.x, 0.0)).rgb + texture2D(tx, vuv + vec2(0.0, -px.y)).rgb + texture2D(tx, vuv + vec2(0.0, px.y)).rgb) * 0.125;'
+        + ' c += (texture2D(tx, vuv + vec2(-px.x, -px.y)).rgb + texture2D(tx, vuv + vec2(px.x, -px.y)).rgb + texture2D(tx, vuv + vec2(-px.x, px.y)).rgb + texture2D(tx, vuv + vec2(px.x, px.y)).rgb) * 0.0625;'
+        + ' gl_FragColor = vec4(c * wgt, 1.0); }');
+      // v2.1.49 (Paket 3): Screen-Space Radial God Rays (1/4-Aufloesung, tiefenverdeckte Sonnenstrahlen durch Baeume, Startbruecken & Tribuenen).
+      F.god = vfFotoProg(gl, VF_FOTO_GLSL + 'uniform sampler2D bild; uniform vec2 sunUv; uniform vec3 sunCol; uniform float bildNr;'
+        + 'void main(){ vec2 delta = (sunUv - vuv) * (0.86 / 14.0); float jit = ign(gl_FragCoord.xy + 5.588238 * bildNr);'
+        + ' vec2 uv = vuv + delta * jit; float decay = 1.0; vec3 acc = vec3(0.0);'
+        + ' for (int i = 0; i < 14; i++) { uv += delta; if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) break;'
+        + '  float d = TX(tiefe, uv).r; float sky = step(0.9992, d);'
+        + '  if (sky > 0.5) { vec3 bc = min(TX(bild, uv).rgb, vec3(6.0)); float rS = length((uv - sunUv) * vec2(tanH.x / max(tanH.y, 0.1), 1.0));'
+        + '   float halo = exp(-rS * 3.1) + 0.35 * exp(-rS * 1.1); acc += (bc * 0.35 + sunCol * 0.75) * halo * decay; } decay *= 0.895; }'
+        + ' gl_FragColor = vec4(acc * 0.088, 1.0); }');
+      // Ausgabe: TAA-Decompress, Per-Pixel Shutter Motion Blur (aus TAA-Wegpuffer F.V!), adaptives Schaerfen, Multi-Mip HDR Bloom + Wet-Lens Glare,
+      // God Rays, Auto-Exposure, AgX-Tonwertkurve, Foto-Look Grading (Foto ACC / Cineastisch / TV-Onboard), Vignette & Korn.
+      F.ausL = vfFotoProg(gl, 'uniform sampler2D bild; uniform sampler2D hof; uniform sampler2D weg; uniform sampler2D god; uniform float hofK; uniform float godK; uniform float mblurK; uniform float nassG; uniform vec2 px; uniform float gestaucht; uniform float scharf;'
+        + 'uniform float asp; uniform float zeit; uniform float korn; uniform float vign; uniform float bel; uniform float saum; uniform vec3 grade;' + vfKameraGlsl() + vfSpbGlsl('0.72')
         + 'float h12(vec2 q){ vec3 p = fract(vec3(q.xyx) * 0.1031); p += dot(p, p.yzx + 33.33); return fract((p.x + p.y) * p.z); }'
         + 'vec3 L(vec2 uv){ vec3 c = texture2D(bild, uv).rgb; return gestaucht > 0.5 ? c : c / (1.0 + max(max(c.r, c.g), c.b)); }'
         + 'void main(){ vec2 d = vuv - 0.5; vec3 c = L(vuv);'
+        // Per-Pixel Shutter Motion Blur aus dem TAA-Geschwindigkeitspuffer (W.w > 0.5 = Auto/Cockpit/Screen/Spiegel -> strikt ausgenommen, gestochen scharf!).
+        + ' if (mblurK > 0.01) { vec4 W = texture2D(weg, vuv); if (W.z < 0.5 && W.w < 0.5) { vec2 vel = W.xy * (0.015625 * mblurK); float vPx = length(vel / max(px, vec2(1e-5)));'
+        + '  if (vPx > 0.65) { vec2 mv = vel * (min(vPx, 14.0) / vPx); float wSum = 1.0; vec3 acc = c;'
+        + '   for (int k = -2; k <= 2; k++) { if (k == 0) continue; vec2 su = clamp(vuv + mv * (float(k) * 0.34), vec2(0.002), vec2(0.998));'
+        + '    vec4 Ws = texture2D(weg, su); float sv = length(Ws.xy * 0.015625 / max(px, vec2(1e-5))); float wt = (Ws.z < 0.5 && Ws.w < 0.5 ? smoothstep(0.30, 1.4, sv) : 0.0) * (abs(k) == 1 ? 0.72 : 0.42);'
+        + '    acc += L(su) * wt; wSum += wt; } c = acc / wSum; } } }'
         + ' if (scharf > 0.0) { vec3 a = L(vuv + vec2(px.x, 0.0)), b = L(vuv - vec2(px.x, 0.0)), e = L(vuv + vec2(0.0, px.y)), f = L(vuv - vec2(0.0, px.y));'
         + '  vec3 lo = min(c, min(min(a, b), min(e, f))), hi = max(c, max(max(a, b), max(e, f)));'
         + '  c = clamp(c + (c - 0.25 * (a + b + e + f)) * scharf, lo, hi); }'
-        + ' c = c / max(1.0 - max(max(c.r, c.g), c.b), 0.012); if (spAn > 0.5) { float m = texture2D(bild, vuv).a; if (m > 0.004) c = spiegelbild(c, m, d); } c += texture2D(hof, vuv).rgb * hofK;'
+        + ' c = c / max(1.0 - max(max(c.r, c.g), c.b), 0.012);'
+        + ' if (saum > 1e-5) { vec2 ca = d * saum; vec3 cR = L(clamp(vuv + ca, vec2(0.002), vec2(0.998))), cB = L(clamp(vuv - ca, vec2(0.002), vec2(0.998)));'
+        + '  c.r = mix(c.r, cR.r / max(1.0 - max(max(cR.r, cR.g), cR.b), 0.012), 0.65); c.b = mix(c.b, cB.b / max(1.0 - max(max(cB.r, cB.g), cB.b), 0.012), 0.65); }'
+        + ' if (spAn > 0.5) { float m = texture2D(bild, vuv).a; if (m > 0.004) c = spiegelbild(c, m, d); }'
+        + ' vec3 bloom = texture2D(hof, vuv).rgb; c += bloom * (hofK * (1.0 + 0.55 * nassG));'
+        + ' if (godK > 0.005) c += texture2D(god, vuv).rgb * godK;'
         + ' float v = dot(d * vec2(asp, 1.0), d * vec2(asp, 1.0)) / dot(vec2(asp, 1.0) * 0.5, vec2(asp, 1.0) * 0.5); c *= bel * (1.0 - vign * v * (1.0 + v));'
-        + ' c = kamera(c); float g = h12(gl_FragCoord.xy + vec2(zeit * 37.0, zeit * 91.0)) * 1.6 - 0.8;'
-        + ' float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); gl_FragColor = vec4(c + g * korn * (0.35 + 2.4 * l * (1.0 - l)), 1.0); }');
+        + ' c = kamera(c);'
+        // Foto-Look Feinschliff (grade.x = Kontrast, grade.y = Saettigung, grade.z = Film-Split-Tone warm/kuehl)
+        + ' if (abs(grade.x - 1.0) > 0.005 || abs(grade.y - 1.0) > 0.005 || abs(grade.z) > 0.005) {'
+        + '  float lum = dot(c, vec3(0.2126, 0.7152, 0.0722));'
+        + '  c = clamp((c - 0.5) * grade.x + 0.5, 0.0, 1.0);'
+        + '  c = mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, grade.y);'
+        + '  vec3 split = grade.z >= 0.0 ? mix(vec3(0.95, 0.98, 1.05), vec3(1.06, 1.01, 0.93), smoothstep(0.18, 0.78, lum)) : vec3(0.98, 1.00, 1.03);'
+        + '  c = clamp(mix(c, c * split, clamp(abs(grade.z) * 14.0, 0.0, 1.0)), 0.0, 1.0); }'
+        + ' float g = h12(gl_FragCoord.xy + vec2(zeit * 37.0, zeit * 91.0)) * 1.6 - 0.8;'
+        + ' float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); gl_FragColor = vec4(clamp(c + g * korn * (0.35 + 2.4 * l * (1.0 - l)), 0.0, 1.0), 1.0); }');
       try { F.wegP = vfTaaWegProg(gl); F.taaP = vfTaaProg(gl); } catch (e) { F.taaP = null; log('Virtuell: Kantenglaettung aus (' + String(e && e.message || e).slice(0, 160) + ').', 'warn'); }
     }
     // Pruefansicht (VF.fotoDebug): eine Zwischenstufe direkt zeigen ('a' = Alpha, 't' = Tiefe).
@@ -323,9 +371,9 @@
       const qw = Math.max(1, W >> 2), qh = Math.max(1, H >> 2);
       const weg = () => {
         vfFotoMsaaWeg(gl, F);
-        [F.tz, F.S && F.S.tex, F.C && F.C.tex, F.A1 && F.A1.tex, F.A2 && F.A2.tex, F.R1 && F.R1.tex, F.R2 && F.R2.tex, F.H1 && F.H1.tex, F.H2 && F.H2.tex, F.V && F.V.tex].concat(F.T ? F.T.map((x) => x.tex) : []).forEach((x) => { if (x) gl.deleteTexture(x); });
-        [F.S, F.C, F.A1, F.A2, F.R1, F.R2, F.H1, F.H2, F.V].concat(F.T || []).forEach((x) => { if (x) gl.deleteFramebuffer(x.fb); });
-        F.tz = F.S = F.C = F.A1 = F.A2 = F.R1 = F.R2 = F.H1 = F.H2 = F.V = F.T = null;
+        [F.tz, F.S && F.S.tex, F.C && F.C.tex, F.A1 && F.A1.tex, F.A2 && F.A2.tex, F.R1 && F.R1.tex, F.R2 && F.R2.tex, F.H1 && F.H1.tex, F.H2 && F.H2.tex, F.B1 && F.B1.tex, F.B2 && F.B2.tex, F.B3 && F.B3.tex, F.G1 && F.G1.tex, F.V && F.V.tex].concat(F.T ? F.T.map((x) => x.tex) : []).forEach((x) => { if (x) gl.deleteTexture(x); });
+        [F.S, F.C, F.A1, F.A2, F.R1, F.R2, F.H1, F.H2, F.B1, F.B2, F.B3, F.G1, F.V].concat(F.T || []).forEach((x) => { if (x) gl.deleteFramebuffer(x.fb); });
+        F.tz = F.S = F.C = F.A1 = F.A2 = F.R1 = F.R2 = F.H1 = F.H2 = F.B1 = F.B2 = F.B3 = F.G1 = F.V = F.T = null;
       };
       const baue = (typ) => {
         F.tz = vfFotoTex(gl, W, H, true);
@@ -335,6 +383,15 @@
         F.A1 = vfFotoFb(gl, vfFotoTex(gl, hw, hh)); F.A2 = vfFotoFb(gl, vfFotoTex(gl, hw, hh));
         F.R1 = vfFotoFb(gl, vfFotoTex(gl, qw, qh, false, typ)); F.R2 = vfFotoFb(gl, vfFotoTex(gl, qw, qh, false, typ));   // v1.8.12: Viertelaufloesung
         F.H1 = vfFotoFb(gl, vfFotoTex(gl, qw, qh, false, typ)); F.H2 = vfFotoFb(gl, vfFotoTex(gl, qw, qh, false, typ));
+        if (typ) {
+          const bw1 = Math.max(1, qw >> 1), bh1 = Math.max(1, qh >> 1);
+          const bw2 = Math.max(1, bw1 >> 1), bh2 = Math.max(1, bh1 >> 1);
+          const bw3 = Math.max(1, bw2 >> 1), bh3 = Math.max(1, bh2 >> 1);
+          F.B1 = vfFotoFb(gl, vfFotoTex(gl, bw1, bh1, false, typ)); F.B1.w = bw1; F.B1.h = bh1;
+          F.B2 = vfFotoFb(gl, vfFotoTex(gl, bw2, bh2, false, typ)); F.B2.w = bw2; F.B2.h = bh2;
+          F.B3 = vfFotoFb(gl, vfFotoTex(gl, bw3, bh3, false, typ)); F.B3.w = bw3; F.B3.h = bh3;
+          F.G1 = vfFotoFb(gl, vfFotoTex(gl, qw, qh, false, typ));
+        }
         if (taa && typ) { F.V = vfFotoFb(gl, vfFotoTex(gl, W, H, false, typ)); F.T = [vfFotoFb(gl, vfFotoTex(gl, w, h, false, typ)), vfFotoFb(gl, vfFotoTex(gl, w, h, false, typ))]; F.ti = 0; F.taaNeu = true; }
       };
       weg();
@@ -431,7 +488,7 @@
     // Zustand der Szene merken und am Ende genau so zurueck (die Szene laeuft ohne Rueckseiten-Weglassen).
     const war = { tiefe: gl.isEnabled(gl.DEPTH_TEST), cull: gl.isEnabled(gl.CULL_FACE), blend: gl.isEnabled(gl.BLEND) };
     const zurueck = () => {
-      for (let i = 3; i >= 0; i--) { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, null); }
+      for (let i = 4; i >= 0; i--) { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, null); }
       if (war.tiefe) gl.enable(gl.DEPTH_TEST); if (war.cull) gl.enable(gl.CULL_FACE); if (war.blend) gl.enable(gl.BLEND);
       gl.viewport(0, 0, w, h);
     };
@@ -440,12 +497,22 @@
     const fpx = F.H / 2 / ty;
     const allg = (u) => { gl.uniform2f(u.nf, n, f); gl.uniform2f(u.tanH, tx, ty); };
     const T = ['tiefe', F.tz], hdr = !!(F.hdr && F.ausL), bildNr = hdr && VF.taa && VF.taa.an ? VF.taa.n : 0;
-    // 1. Verdeckung, 2. Spiegelung (halbe Aufloesung), je zweimal weich.
+    const b = K.blick, sd = typeof vfSonne === 'function' ? vfSonne() : [0.35088, 0.90226, 0.25063];
+    const svx = b[0] * sd[0] + b[4] * sd[1] + b[8] * sd[2], svy = b[1] * sd[0] + b[5] * sd[1] + b[9] * sd[2], svz = b[2] * sd[0] + b[6] * sd[1] + b[10] * sd[2];
+    const svl = Math.hypot(svx, svy, svz) || 1;
+    const L3 = typeof vfU3Licht === 'function' ? vfU3Licht() : null;
+    const tzId = (typeof vfTz === 'function' && vfTz() && vfTz().id) || 'mittag';
+    const sscsSt = (tzId === 'nacht' || (typeof vfU3Raum === 'function' && vfU3Raum())) ? 0 : Math.max(0, 1 - (L3 ? L3.k : 0) * 0.90);
+    // 1. Verdeckung + SSCS (halbe Aufloesung), 2. Spiegelung (Viertelaufloesung), je bilateral weichgezeichnet.
     const aoRad = (VF.gel || VF.frei || (VF.flaeche && VF.flaeche.echt) ? 2.15 : 1.75) * TRACK_UNITS_PER_CM;
-    vfFotoZug(gl, F, F.ao, F.A1, F.hw, F.hh, [T], (u) => { allg(u); gl.uniform2f(u.px, 1 / F.W, 1 / F.H); gl.uniform1f(u.rad, aoRad); gl.uniform1f(u.fpx, fpx); gl.uniform1f(u.bildNr, bildNr); });
+    vfFotoZug(gl, F, F.ao, F.A1, F.hw, F.hh, [T], (u) => {
+      allg(u); gl.uniform2f(u.px, 1 / F.W, 1 / F.H); gl.uniform1f(u.rad, aoRad); gl.uniform1f(u.fpx, fpx); gl.uniform1f(u.bildNr, bildNr);
+      if (u.sonV) gl.uniform3f(u.sonV, svx / svl, svy / svl, svz / svl);
+      if (u.sscsAn) gl.uniform1f(u.sscsAn, sscsSt);
+    });
     // v2.0.14: Autos spiegeln sich als eigenes Bild (60p-spiegelbild.js). Die Suche im Bild laeuft nur noch, wenn die Fahrbahn nass ist (Baeume, Banden, Lichter
     // im Wasser) oder das Spiegelbild aus ist, und mit festem Muster: ein je Bild neues Muster liess die Flecken zucken.
-    const b = K.blick, nassJ = vfRegenStaerke(), spb = !VF.spbKaputt && !VF.spbAus, suche = !spb || nassJ > 0.03, taaAn = !!(hdr && F.T && VF.taa && VF.taa.an);
+    const nassJ = vfRegenStaerke(), spb = !VF.spbKaputt && !VF.spbAus, suche = !spb || nassJ > 0.03, taaAn = !!(hdr && F.T && VF.taa && VF.taa.an);
     if (suche) vfFotoZug(gl, F, F.ssr, F.R1, F.qw, F.qh, [T, ['szene', F.S.tex]], (u) => { allg(u); gl.uniform3f(u.oben, b[4], b[5], b[6]); gl.uniform1f(u.bildNr, 0); gl.uniform2f(u.jit, taaAn ? VF.taa.jit[0] / F.W : 0, taaAn ? VF.taa.jit[1] / F.H : 0); const n = hdr ? nassJ : 1; gl.uniform2f(u.weit, hdr ? 5 + 90 * n : 1e5, hdr ? 17 + 500 * n : 2e5); vfSpbKugeln(gl, u, b, true); });
     // v1.7.116: die Spiegelung zweimal (ohne die Tiefenunschaerfe fiel ihr Treffer/Fehltreffer-Rauschen auf).
     // v1.7.124: die Spiegelung dreimal und breiter (matter, "reflections should be a bit blurred").
@@ -459,25 +526,77 @@
     // 3b. Zeitliche Kantenglaettung (60o-kamera.js): aus der kleineren, versetzten Szene wird das volle Bild.
     const taa = !!(hdr && F.T && VF.taa && VF.taa.an);
     if (taa) vfTaaMalen(gl, F, K);
-    // 4. Lichthof (Viertelaufloesung): Licht ueber Weiss, zweimal breit verwischt (H1 <-> H2).
+    // 4. Multi-Mip HDR-Bloom-Pyramide (1/4 -> 1/8 -> 1/16 -> 1/32 -> progressives Tent-Upsample + sanfter Anamorphic-Streak) bzw. 8-Bit-Hof.
+    const look = typeof vfLookProfil === 'function' ? vfLookProfil() : { hof: VF_KAMERA.hof, god: 0.30, vign: VF_KAMERA.vignette, korn: VF_KAMERA.korn, scharf: VF_KAMERA.scharf, saum: 0, kontrast: 1, satt: 1, warm: 0 };
     vfFotoZug(gl, F, hdr ? F.hellL : F.hell, F.H1, F.qw, F.qh, [['bild', F.C.tex]], (u) => { gl.uniform2f(u.px, 1 / F.qw, 1 / F.qh); });
-    for (const s2 of [1, 2.5]) {
-      vfFotoZug(gl, F, F.streu, F.H2, F.qw, F.qh, [['tx', F.H1.tex]], (u) => { gl.uniform2f(u.dir, s2 / F.qw, 0); });
-      vfFotoZug(gl, F, F.streu, F.H1, F.qw, F.qh, [['tx', F.H2.tex]], (u) => { gl.uniform2f(u.dir, 0, s2 / F.qh); });
+    if (hdr && F.bDown && F.bUp && F.B1 && F.B2 && F.B3) {
+      vfFotoZug(gl, F, F.bDown, F.B1, F.B1.w, F.B1.h, [['tx', F.H1.tex]], (u) => { gl.uniform2f(u.px, 1 / F.qw, 1 / F.qh); });
+      vfFotoZug(gl, F, F.bDown, F.B2, F.B2.w, F.B2.h, [['tx', F.B1.tex]], (u) => { gl.uniform2f(u.px, 1 / F.B1.w, 1 / F.B1.h); });
+      vfFotoZug(gl, F, F.bDown, F.B3, F.B3.w, F.B3.h, [['tx', F.B2.tex]], (u) => { gl.uniform2f(u.px, 1 / F.B2.w, 1 / F.B2.h); });
+      // Progressives additives Tent-Upsample B3 -> B2 -> B1 -> H1 (erhaelt knackigen Kern + breiten kinoreifen Halo)
+      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
+      vfFotoZug(gl, F, F.bUp, F.B2, F.B2.w, F.B2.h, [['tx', F.B3.tex]], (u) => { gl.uniform2f(u.px, 1.15 / F.B3.w, 1.15 / F.B3.h); gl.uniform1f(u.wgt, 0.72); });
+      vfFotoZug(gl, F, F.bUp, F.B1, F.B1.w, F.B1.h, [['tx', F.B2.tex]], (u) => { gl.uniform2f(u.px, 1.15 / F.B2.w, 1.15 / F.B2.h); gl.uniform1f(u.wgt, 0.65); });
+      vfFotoZug(gl, F, F.bUp, F.H1, F.qw, F.qh, [['tx', F.B1.tex]], (u) => { gl.uniform2f(u.px, 1.15 / F.B1.w, 1.15 / F.B1.h); gl.uniform1f(u.wgt, 0.56); });
+      gl.disable(gl.BLEND);
+      // Subtiler waagerechter Anamorphic-Linsenstreifen nur fuer extrem helle HDR-Quellen (Scheinwerfer, Bremslichter, Sonne) aus B2 (1/16).
+      vfFotoZug(gl, F, F.streu, F.H2, F.qw, F.qh, [['tx', F.B2.tex]], (u) => { gl.uniform2f(u.dir, 2.6 / F.qw, 0); });
+      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
+      vfFotoZug(gl, F, F.bUp, F.H1, F.qw, F.qh, [['tx', F.H2.tex]], (u) => { gl.uniform2f(u.px, 1.5 / F.qw, 0.25 / F.qh); gl.uniform1f(u.wgt, look.idx === 1 ? 0.10 : 0.045); });
+      gl.disable(gl.BLEND);
+    } else {
+      for (const s2 of [1, 2.5]) {
+        vfFotoZug(gl, F, F.streu, F.H2, F.qw, F.qh, [['tx', F.H1.tex]], (u) => { gl.uniform2f(u.dir, s2 / F.qw, 0); });
+        vfFotoZug(gl, F, F.streu, F.H1, F.qw, F.qh, [['tx', F.H2.tex]], (u) => { gl.uniform2f(u.dir, 0, s2 / F.qh); });
+      }
+    }
+    // 4b. Screen-Space Radial God Rays (nur HDR, wenn Sonne vor der Kamera & nicht bedeckt/Nacht/Zimmer).
+    let godVis = 0;
+    if (hdr && F.god && F.G1 && tzId !== 'nacht' && !(typeof vfU3Raum === 'function' && vfU3Raum())) {
+      const klarG = Math.max(0, 1 - (L3 ? L3.k : 0) * 0.92);
+      const pvO = K.pvOhne;
+      if (klarG > 0.04 && pvO) {
+        const sx = K.auge[0] + sd[0] * 4000, sy = K.auge[1] + sd[1] * 4000, sz = K.auge[2] + sd[2] * 4000;
+        const cw = pvO[3] * sx + pvO[7] * sy + pvO[11] * sz + pvO[15];
+        if (cw > 1.0) {
+          const cx = (pvO[0] * sx + pvO[4] * sy + pvO[8] * sz + pvO[12]) / cw;
+          const cy = (pvO[1] * sx + pvO[5] * sy + pvO[9] * sz + pvO[13]) / cw;
+          const su = cx * 0.5 + 0.5, sv = cy * 0.5 + 0.5;
+          const edgeD = Math.hypot((su - 0.5) * 1.15, (sv - 0.5) * 1.15);
+          const inView = Math.max(0, Math.min(1, (1.42 - edgeD) / 0.85));
+          const golden = (tzId === 'abend' || tzId === 'morgen') ? 1.55 : 0.72;
+          godVis = klarG * inView * inView * golden * look.god;
+          if (godVis > 0.008) {
+            const sCol = (L3 && L3.d) ? L3.d : [1.0, 0.85, 0.65];
+            vfFotoZug(gl, F, F.god, F.G1, F.qw, F.qh, [T, ['bild', F.C.tex]], (u) => {
+              allg(u); gl.uniform2f(u.sunUv, su, sv); gl.uniform3f(u.sunCol, sCol[0], sCol[1], sCol[2]); gl.uniform1f(u.bildNr, bildNr);
+            });
+            vfFotoZug(gl, F, F.streu, F.H2, F.qw, F.qh, [['tx', F.G1.tex]], (u) => { gl.uniform2f(u.dir, 1.35 / F.qw, 0); });
+            vfFotoZug(gl, F, F.streu, F.G1, F.qw, F.qh, [['tx', F.H2.tex]], (u) => { gl.uniform2f(u.dir, 0, 1.35 / F.qh); });
+          }
+        }
+      }
     }
     if (VF.fotoDebug) {
-      const dbg = VF.fotoDebug, t = { s: F.S.tex, a: F.S.tex, t: F.S.tex, o: F.A1.tex, r: F.R1.tex, c: F.C.tex, h: F.H1.tex, v: F.T ? F.T[F.ti].tex : null }[dbg] || F.C.tex;
+      const dbg = VF.fotoDebug, t = { s: F.S.tex, a: F.S.tex, t: F.S.tex, o: F.A1.tex, r: F.R1.tex, c: F.C.tex, h: F.H1.tex, g: F.G1 ? F.G1.tex : F.H1.tex, v: F.T ? F.T[F.ti].tex : null }[dbg] || F.C.tex;
       vfFotoZug(gl, F, F.zeig, null, w, h, [T, ['tx', t]], (u) => { allg(u); gl.uniform1f(u.art, dbg === 'a' ? 1 : dbg === 't' ? 2 : hdr && dbg !== 'o' ? -1 : 0); });
       zurueck();
       return;
     }
     // 5. Ausgabe.
     if (hdr) {
-      vfFotoZug(gl, F, F.ausL, null, w, h, [['bild', taa ? F.T[F.ti].tex : F.C.tex], ['hof', F.H1.tex], ['spiegel', VF.spb && VF.spb.an ? VF.spb.C.tex : null]], (u) => {
+      const belAuto = typeof vfAutoBelichtung === 'function' ? vfAutoBelichtung(K, VF.dtBild || 0.016) : (VF.belKam || 1);
+      const mbStufe = (taa && F.V && !(typeof rennPauseAktiv === 'function' && rennPauseAktiv()) && typeof vfMotionBlurStufe === 'function') ? vfMotionBlurStufe() : 0;
+      const nassLens = vfSchneeAktiv() ? 0 : nassJ;
+      vfFotoZug(gl, F, F.ausL, null, w, h, [['bild', taa ? F.T[F.ti].tex : F.C.tex], ['hof', F.H1.tex], ['spiegel', VF.spb && VF.spb.an ? VF.spb.C.tex : null], ['weg', F.V ? F.V.tex : F.H1.tex], ['god', F.G1 ? F.G1.tex : F.H1.tex]], (u) => {
         vfSpbSetzen(gl, u, K, w, h, false);
-        gl.uniform1f(u.hofK, VF_KAMERA.hof); gl.uniform2f(u.px, 1 / w, 1 / h); gl.uniform1f(u.gestaucht, taa ? 1 : 0); gl.uniform1f(u.scharf, taa ? VF_KAMERA.scharf : VF_KAMERA.scharf * 0.45);
-        gl.uniform1f(u.asp, w / Math.max(1, h)); gl.uniform1f(u.zeit, (performance.now() / 1000) % 100); gl.uniform1f(u.korn, VF_KAMERA.korn);
-        gl.uniform1f(u.vign, VF_KAMERA.vignette); gl.uniform1f(u.bel, (VF.belKam || 1) * vfBlitzLicht());   // v2.1.9: Blitz (80k)
+        gl.uniform1f(u.hofK, look.hof); if (u.godK) gl.uniform1f(u.godK, godVis);
+        if (u.mblurK) gl.uniform1f(u.mblurK, mbStufe); if (u.nassG) gl.uniform1f(u.nassG, nassLens);
+        gl.uniform2f(u.px, 1 / w, 1 / h); gl.uniform1f(u.gestaucht, taa ? 1 : 0); gl.uniform1f(u.scharf, taa ? look.scharf : look.scharf * 0.45);
+        gl.uniform1f(u.asp, w / Math.max(1, h)); gl.uniform1f(u.zeit, (performance.now() / 1000) % 100); gl.uniform1f(u.korn, look.korn);
+        gl.uniform1f(u.vign, look.vign); gl.uniform1f(u.bel, belAuto * vfBlitzLicht());   // v2.1.9 / v2.1.49: Auto-Exposure + Blitz
+        if (u.saum) gl.uniform1f(u.saum, look.saum);
+        if (u.grade) gl.uniform3f(u.grade, look.kontrast, look.satt, look.warm);
       });
       zurueck();
       return;
@@ -486,7 +605,7 @@
       gl.uniform1f(u.hofK, VF_FOTO_HOF);
       if (u.px) gl.uniform2f(u.px, 1 / Math.max(1, F.W), 1 / Math.max(1, F.H));
       gl.uniform1f(u.asp, w / Math.max(1, h)); gl.uniform1f(u.zeit, (performance.now() / 1000) % 100);
-      gl.uniform1f(u.korn, 0.002); gl.uniform1f(u.saum, 0.0);
+      gl.uniform1f(u.korn, look.korn * 0.65); gl.uniform1f(u.saum, look.saum);
       if (u.msaaAn) gl.uniform1f(u.msaaAn, F.Sm ? 1 : 0);
     });
     zurueck();

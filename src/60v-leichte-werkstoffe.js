@@ -27,13 +27,15 @@
   // Grundtexte. Tonwertkurve: Naeherung von kamera() (60o-kamera.js) samt Belichtung und Saettigung, die Umkehrung ist genau (quadratische Gleichung).
   function vfU3GlslL(gl) {
     const g = gl || (typeof VF !== 'undefined' && VF ? VF.gl : null);
-    const lUbo = vfGl2UboAktiv(g) ? vfGl2LichtUboGlsl(g) : 'uniform vec3 sonF; uniform vec3 himF; uniform vec3 horF; uniform vec3 dunF; uniform float dunstK; ';
-    return lUbo + 'const vec3 SONNE = ' + VF_U3_SONNE + ';'
+    const lUbo = vfGl2UboAktiv(g)
+      ? vfGl2LichtUboGlsl(g)
+      : 'uniform vec3 sonF; uniform vec3 himF; uniform vec3 horF; uniform vec3 dunF; uniform float dunstK; uniform vec3 uSonD_; uniform float uZeitG; uniform float uNassG; uniform float uWolkeG; uniform float uNebelH; uniform float uBlitz; uniform float uWind; uniform float uBodenH; uniform float uCine; #define SONNE uSonD_\n';
+    return lUbo
       + 'vec3 kamera(vec3 c){ c = mat3(1.836604, 0.092275, 0.092380, 0.170986, 1.915062, 0.170986, 0.172708, 0.172582, 1.916532) * max(c, vec3(0.0)); c = c * (5.02351 * c + 3.18155) / (c * (4.88748 * c + 6.00079) + 1.0);'
       + ' return clamp(mat3(1.413428, -0.111308, -0.111401, -0.276903, 1.247971, -0.276966, -0.136698, -0.136617, 1.388425) * c, 0.0, 1.0); }'
       + 'vec3 raus(vec3 c){ return kamera(c); }'
       + 'vec3 lin(vec3 c){ return c * (c * (c * 0.305306 + 0.682171) + 0.012523); }'
-      + (vfU3Raum() ? 'vec3 dunst(vec3 c, vec3 r, float w){ return c; }' : 'vec3 dunst(vec3 c, vec3 r, float w){ float x = w * dunstK, s = max(dot(r.xz, vec2(0.8137, 0.5812)), 0.0); return mix(c, mix(horF, dunF, s * s * 0.8), ' + VF_U3_DUNST_L + '); }')
+      + (vfU3Raum() ? 'vec3 dunst(vec3 c, vec3 r, float w){ return c; }' : 'vec3 dunst(vec3 c, vec3 r, float w){ float x = w * dunstK, s = max(dot(r.xz, normalize(SONNE.xz + vec2(1e-5))), 0.0); return mix(c, mix(horF, dunF, s * s * 0.8), ' + VF_U3_DUNST_L + '); }')
       + 'vec3 vonBild(vec3 d){ d = min(d, vec3(0.97)); vec3 a = 5.02351 - 4.88748 * d, b = 3.18155 - 6.00079 * d; return (sqrt(b * b + 4.0 * a * d) - b) / (4.36 * a); }';
   }
   // Dieselbe Naeherung fuer einen Grauwert (Selbsttest).
@@ -179,7 +181,7 @@
         : zi ? '' : '' + vfU3RundumGlsl(gl) + 'vec3 himmelIn(vec3 r, float ra, float es){ vec3 h = rundum(r.y + ra * 0.07, 1.28); return mix(vec3(dot(h, vec3(0.2126, 0.7152, 0.0722))) * vec3(1.03, 1.0, 0.96), h, es); }')
       + 'void main(){ vec3 V = auge - vw; float w = length(V); V /= w; vec2 P = vw.xz; bool rein = vuv.y < -0.5;'
       + (eigen ? ' vec4 t = vec4(0.5); vec3 al = vec3(0.3);' : ' vec4 t = rein ? vec4(0.90, 0.90, 0.90, 0.3) : texture2D(tx, vuv); vec3 al = lin(t.rgb) * vc;')
-      + ' vec3 N = vec3(0.0, 1.0, 0.0); vec4 r1 = texture2D(rausch, P * 0.0123)' + (eig ? '' : ', r2 = texture2D(rausch, P * 0.171 + 0.31), r3 = r1.gbra') + '; float ra = 0.5, f0 = 0.04, mk = 0.0, es = 0.70; vec2 nd = vec2(0.0);'
+      + ' vec3 N = vec3(0.0, 1.0, 0.0); vec4 r1 = texture2D(rausch, P * 0.0123)' + (eig ? '' : ', r2 = texture2D(rausch, P * 0.171 + 0.31), r3 = r1.gbra') + '; float ra = 0.5, f0 = 0.04, mk = 0.0, es = 0.70, gummi = 0.0; vec2 nd = vec2(0.0);'
       + (eigen ? '' : ' if (geo > 0.5) { vec3 g = cross(dFdy(vw), dFdx(vw)); N = normalize(g * (dot(g, V) < 0.0 ? -1.0 : 1.0) + vec3(0.0, 1e-7, 0.0)); }')
       + ' { ' + (eig ? eig(S) : VF_U3_WERK[werk]) + ' }'
       + ' if (nass > 0.0) { float pf = smoothstep(0.52, 0.70, texture2D(rausch, P * 0.021 + 0.13).r + 0.10 * r1.b) * nass; al *= mix(1.0, ' + (werk === 'asphalt' ? '0.48' : '0.72') + ', nass); ra = mix(mix(ra, ra * 0.55, nass), 0.05, pf); nd *= 1.0 - 0.6 * nass - 0.4 * pf; f0 = mix(f0, 0.025, nass); }'

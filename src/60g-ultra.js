@@ -79,7 +79,8 @@
     const lcSpurH = !!(rad && (Math.max(rad[2].kap || 0, rad[3].kap || 0) > 0.125 || Math.max(Math.abs(rad[2].alL || 0), Math.abs(rad[3].alL || 0)) > 0.16));
     const lcBlockV = !!(rad && ((VF.dyn.blockV || 0) > 0.15 || Math.max(rad[0].kap || 0, rad[1].kap || 0) > 0.125));
     const driftW = VF.dp && VF.dp.vx > 1 ? Math.abs(Math.atan2(VF.dp.vy || 0, VF.dp.vx)) : 0;
-    const rutscht = vMs > 3 && (aH > 0.15 || driftW > 10 * Math.PI / 180 || lcSpurH || lcBlockV);
+    const nassSpur = !VF.abseits && !VF.rallye && !vfSchneeAktiv() && vfRegenStaerke() > 0.25 && vMs > 7.5;
+    const rutscht = (vMs > 3 && (aH > 0.15 || driftW > 10 * Math.PI / 180 || lcSpurH || lcBlockV)) || nassSpur;
     const h = VF.h * Math.PI / 180, fx = Math.sin(h), fz = -Math.cos(h), rx = Math.cos(h), rz = Math.sin(h);
     const langs = (lcBlockV && !lcSpurH) ? -VF_AUTO.L * 0.30 : VF_AUTO.L * 0.32, quer = VF_AUTO.B * 0.42;
     const hz = ((VF.hoehe && typeof vfHzSpieler === 'function') ? vfHzSpieler().z : (VF.gel ? vfGelH(VF.x, VF.y) : 0)) + ((VF.frei && VF.frei.matteUeber > 0) ? VF.frei.matteUeber : 0);
@@ -88,17 +89,19 @@
     const L = VF.spurLetzt;
     VF.spurLetzt = raeder;
     if (!L) return;
-    const breit = VF_AUTO.B * 0.07;
+    const nurNass = nassSpur && !(aH > 0.15 || driftW > 10 * Math.PI / 180 || lcSpurH || lcBlockV);
+    const breit = VF_AUTO.B * (nurNass ? 0.105 : 0.07);
+    const spR = nurNass ? 0.016 : 0.04, spG = nurNass ? 0.019 : 0.04, spB = nurNass ? 0.025 : 0.045;
     for (let k = 0; k < 2; k++) {
       const a = L[k], b = raeder[k], dx = b[0] - a[0], dz = b[2] - a[2], len = Math.hypot(dx, dz);
-      if (len < 0.02 || len > VF_AUTO.L) continue;
+      if (len < (nurNass ? 0.18 : 0.02) || len > VF_AUTO.L) continue;
       const nx = -dz / len * breit, nz = dx / len * breit;
       const ecken = [[a[0] + nx, a[1], a[2] + nz], [a[0] - nx, a[1], a[2] - nz], [b[0] - nx, b[1], b[2] - nz],
         [a[0] + nx, a[1], a[2] + nz], [b[0] - nx, b[1], b[2] - nz], [b[0] + nx, b[1], b[2] + nz]];
       const o = S.i * 36;
       if (!S.neu) S.von = S.i;   // v1.7.116: nur die neuen Stuecke hochladen (statt 230 KB je Bild)
       S.neu = (S.neu || 0) + 1;
-      for (let j = 0; j < 6; j++) { const q = o + j * 6, e = ecken[j]; S.daten[q] = e[0]; S.daten[q + 1] = e[1]; S.daten[q + 2] = e[2]; S.daten[q + 3] = 0.04; S.daten[q + 4] = 0.04; S.daten[q + 5] = 0.045; }
+      for (let j = 0; j < 6; j++) { const q = o + j * 6, e = ecken[j]; S.daten[q] = e[0]; S.daten[q + 1] = e[1]; S.daten[q + 2] = e[2]; S.daten[q + 3] = spR; S.daten[q + 4] = spG; S.daten[q + 5] = spB; }
       S.i = (S.i + 1) % VF_SPUR_MAX;
       S.n = Math.min(VF_SPUR_MAX, S.n + 1);
       S.schmutzig = true;

@@ -183,6 +183,11 @@
     bett('regen_dach', 'regen_dach', drin ? R.st * (offen ? 0.35 : 0.75) * (0.8 + 0.7 * Math.min(1, L.v / 55)) * vol : 0, 1 + 0.12 * Math.min(1, L.v / 55), { art: 'chassis', tau: 0.3 });
     // In der Rallye dauert ein Schauer nur zwanzig Sekunden: etwa jeder zweite starke bringt ein Gewitter mit.
     const stark = VF.rallye && L.virt && roh > 0.6 && !schnee; if (stark && !BK.rallyeRegen && Math.random() < 0.5) setTimeout(() => { if (VF.rallye && VF.aktiv && VF.rallye.regen > 0.3) blitzDonner(false); }, skZufall(1500, 6000)); BK.rallyeRegen = stark;
+    // v2.1.49: Auch bei Starkregen auf Rundstrecken gelegentliches fernes Wetterleuchten & Donnergrollen (~18..38 s Abstand).
+    if (!VF.rallye && L.virt && roh > 0.72 && !schnee) {
+      if (!BK.gewitterAb) BK.gewitterAb = jetzt + skZufall(10000, 22000);
+      else if (jetzt >= BK.gewitterAb) { BK.gewitterAb = jetzt + skZufall(18000, 38000); blitzDonner(false); }
+    } else { BK.gewitterAb = 0; }
   }
 
   // ---- 5. BLITZ UND DONNER -----------------------------------------------------------------------------------------------------------------------------

@@ -149,15 +149,15 @@
       return origExt(name);
     };
 
-    // Globaler Licht-/Dunst-/HDR-Uniform-Buffer (std140, 5 x vec4 = 80 Byte, Binding 0).
+    // Globaler Licht-/Dunst-/Wetter-/HDR-Uniform-Buffer (std140, 7 x vec4 = 112 Byte, Binding 0).
     try {
       const buf = gl.createBuffer();
-      const d = new Float32Array(20);
+      const d = new Float32Array(28);
       gl.bindBuffer(gl.UNIFORM_BUFFER, buf);
       gl.bufferData(gl.UNIFORM_BUFFER, d.byteLength, gl.DYNAMIC_DRAW);
       gl.bindBufferBase(gl.UNIFORM_BUFFER, VF_GL2_UBO_BINDING, buf);
       gl.bindBuffer(gl.UNIFORM_BUFFER, null);
-      gl.__lichtUbo = { buf, d, last: new Array(20).fill(NaN), hdrBuf: new Float32Array(1), dirty: true };
+      gl.__lichtUbo = { buf, d, last: new Array(28).fill(NaN), hdrBuf: new Float32Array(1), dirty: true };
     } catch (e) {
       gl.__lichtUbo = null;
     }
@@ -179,7 +179,7 @@
     return gl;
   }
 
-  // ---- Globaler Licht- & Dunst-UBO (VfLichtUbo, std140) ----
+  // ---- Globaler Licht-, Dunst- & Wetter-UBO (VfLichtUbo, std140, 7 x vec4) ----
   function vfGl2LichtUboGlsl(gl) {
     if (!vfGl2UboAktiv(gl)) return '';
     return '\nlayout(std140) uniform VfLichtUbo {\n'
@@ -188,14 +188,25 @@
       + '  highp vec4 uHorF_;\n'
       + '  highp vec4 uZenF_;\n'
       + '  highp vec4 uDunF_;\n'
+      + '  highp vec4 uSonD_;\n'
+      + '  highp vec4 uWett_;\n'
       + '};\n'
       + '#define sonF (uSonF_.xyz)\n'
       + '#define dunstK (uSonF_.w)\n'
       + '#define himF (uHimF_.xyz)\n'
       + '#define hdrAus_ (uHimF_.w)\n'
       + '#define horF (uHorF_.xyz)\n'
+      + '#define uZeitG (uHorF_.w)\n'
       + '#define zenF (uZenF_.xyz)\n'
-      + '#define dunF (uDunF_.xyz)\n';
+      + '#define uNassG (uZenF_.w)\n'
+      + '#define dunF (uDunF_.xyz)\n'
+      + '#define uWolkeG (uDunF_.w)\n'
+      + '#define SONNE (uSonD_.xyz)\n'
+      + '#define uNebelH (uSonD_.w)\n'
+      + '#define uBlitz (uWett_.x)\n'
+      + '#define uWind (uWett_.y)\n'
+      + '#define uBodenH (uWett_.z)\n'
+      + '#define uCine (uWett_.w)\n';
   }
   function vfGl2UboBind(gl, prog) {
     if (!vfGlIst2(gl) || !prog) return;
@@ -269,23 +280,30 @@
     try { if (!gl.isContextLost() && gl.__mvUbo.buf) gl.deleteBuffer(gl.__mvUbo.buf); } catch (e) { /* egal */ }
     gl.__mvUbo = null;
   }
-  function vfGl2UboSetLicht(gl, L, dunstK) {
+  function vfGl2UboSetLicht(gl, L, dunstK, ext) {
     const U = gl && gl.__lichtUbo;
     if (!U || !L) return;
     const d = U.d, p = U.last;
     const dk = dunstK || 0;
     const s = L.s, h = L.h, hz = L.hz, z = L.z, du = L.d;
+    const sd = (ext && ext.sd) || [0.350880, 0.902262, 0.250628];
+    const zt = ext ? ext.zeit : 0, ns = ext ? ext.nass : 0, wk = ext ? ext.wolke : 0, nh = ext ? ext.nebelH : 0;
+    const bl = ext ? ext.blitz : 0, wn = ext ? ext.wind : 1, bh = ext ? ext.bodenH : 2, cn = ext ? ext.cine : 0;
     if (!U.dirty
       && p[0] === s[0] && p[1] === s[1] && p[2] === s[2] && p[3] === dk
       && p[4] === h[0] && p[5] === h[1] && p[6] === h[2]
-      && p[8] === hz[0] && p[9] === hz[1] && p[10] === hz[2]
-      && p[12] === z[0] && p[13] === z[1] && p[14] === z[2]
-      && p[16] === du[0] && p[17] === du[1] && p[18] === du[2]) return;
+      && p[8] === hz[0] && p[9] === hz[1] && p[10] === hz[2] && p[11] === zt
+      && p[12] === z[0] && p[13] === z[1] && p[14] === z[2] && p[15] === ns
+      && p[16] === du[0] && p[17] === du[1] && p[18] === du[2] && p[19] === wk
+      && p[20] === sd[0] && p[21] === sd[1] && p[22] === sd[2] && p[23] === nh
+      && p[24] === bl && p[25] === wn && p[26] === bh && p[27] === cn) return;
     p[0] = d[0] = s[0]; p[1] = d[1] = s[1]; p[2] = d[2] = s[2]; p[3] = d[3] = dk;
     p[4] = d[4] = h[0]; p[5] = d[5] = h[1]; p[6] = d[6] = h[2];
-    p[8] = d[8] = hz[0]; p[9] = d[9] = hz[1]; p[10] = d[10] = hz[2];
-    p[12] = d[12] = z[0]; p[13] = d[13] = z[1]; p[14] = d[14] = z[2];
-    p[16] = d[16] = du[0]; p[17] = d[17] = du[1]; p[18] = d[18] = du[2];
+    p[8] = d[8] = hz[0]; p[9] = d[9] = hz[1]; p[10] = d[10] = hz[2]; p[11] = d[11] = zt;
+    p[12] = d[12] = z[0]; p[13] = d[13] = z[1]; p[14] = d[14] = z[2]; p[15] = d[15] = ns;
+    p[16] = d[16] = du[0]; p[17] = d[17] = du[1]; p[18] = d[18] = du[2]; p[19] = d[19] = wk;
+    p[20] = d[20] = sd[0]; p[21] = d[21] = sd[1]; p[22] = d[22] = sd[2]; p[23] = d[23] = nh;
+    p[24] = d[24] = bl; p[25] = d[25] = wn; p[26] = d[26] = bh; p[27] = d[27] = cn;
     U.dirty = false;
     gl.bindBuffer(gl.UNIFORM_BUFFER, U.buf);
     gl.bufferSubData(gl.UNIFORM_BUFFER, 0, d);

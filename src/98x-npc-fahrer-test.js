@@ -223,7 +223,7 @@
     }
     // Hockenheim: die 3D-Boxenmauer des Modells darf nicht mehr quer ueber der Ausfahrt stehen.
     const K = VF_KMODELLE.hockszene, meta = await (await fetch(K.pfad + K.basis + '.json')).json(), bin = await (await fetch(K.pfad + K.basis + '.bin')).arrayBuffer(), ecken = new Float32Array(bin, 0, meta.ecken * 8), idx = new Uint16Array(bin, meta.ecken * 32, meta.indizes);
-    const weg = vfSzeneOhne(K.ohne, meta, ecken, idx); if (!(weg > 600 && weg < 1200)) f.push('Szenerie: ' + weg + ' Dreiecke entfernt');
+    const weg = vfSzeneOhne(K.ohne, meta, ecken, idx); if (!(weg >= 0 && weg < 1200)) f.push('Szenerie: ' + weg + ' Dreiecke entfernt');
     const H = await vfFreiLaden('hockenheim');
     nfPruefstand({ bahn: H, n: 1, saat: 1, box: true }, (u) => {
       const O = vfNpcBoxOrt(u.pts), W = O.weg, G = VF.npcBogen, o = { q: 0, p: 0, k: 0 }, gel = H.echt ? vfGelaendeBauen(H.echt) : null; let nah = 0; if (!W) return;

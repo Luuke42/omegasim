@@ -1,5 +1,5 @@
   // =========================================================================
-  // RENNMOTORRAD- & MOTOCROSS-PHYSIK, 300-MM-FAHRWERK, MOTOWHIPS & 9-TEILE-IK (v2.1.35)
+  // RENNMOTORRAD- & MOTOCROSS-PHYSIK, 300-MM-FAHRWERK, MOTOWHIPS & 9-TEILE-IK (v2.1.45)
   // =========================================================================
   // Wiederverwendbare Architektur fuer Strassen-/Rennmotorraeder UND Motocross/FMX-Bikes:
   //   - cb400_84:     Murasama CB400 (1984)     - 395 cm3 R2 360°, 45 PS, 6-Gang, 175 kg
@@ -242,9 +242,9 @@
   function vfMotoMoment(rpmFrac, P) {
     const u = Math.max(0, Math.min(1.08, rpmFrac));
     const k = (P && P.twoStroke)
-      ? [0.28, 0.34, 0.44, 0.58, 0.78, 0.96, 1.04, 1.02, 0.92, 0.66]
+      ? [0.26, 0.33, 0.43, 0.56, 0.79, 0.99, 1.08, 1.05, 0.94, 0.66]
       : (P && P.offroad)
-        ? [0.62, 0.76, 0.88, 0.96, 1.00, 0.99, 0.95, 0.89, 0.80, 0.66]
+        ? [0.64, 0.78, 0.90, 0.97, 1.01, 1.00, 0.95, 0.89, 0.80, 0.66]
         : [0.46, 0.58, 0.72, 0.85, 0.94, 0.99, 1.00, 0.97, 0.88, 0.72];
     const x = u * (k.length - 1), i = Math.min(k.length - 2, Math.floor(x)), f = x - i;
     return k[i] + (k[i + 1] - k[i]) * f;
@@ -296,6 +296,8 @@
       airZ: 0,              // m Hoehe ueber lokalem Boden (0 = Bodenkontakt)
       worldZ: 0,            // m absolute Welt-Hoehe (Boden + airZ)
       groundZ: 0,           // m letzte Bodenhöhe unter Motorrad
+      groundFrontZ: 0,      // m letzte Bodenhöhe unter Vorderrad (Whoops-Wellenlauf!)
+      groundRearZ: 0,       // m letzte Bodenhöhe unter Hinterrad
       groundZInit: false,
       vz: 0,                // m/s vertikale Geschwindigkeit
       airborne: false,
@@ -305,10 +307,11 @@
       slopeR: 0,            // rad aktuelle Querneigung / Berm-Winkel (+ = rechts hoeher)
       rampSlope: 0,         // rad gemerkte Absprung-Lippen-Steigung der letzten ~90 ms
       launchSlope: 0,       // rad Steigung beim Absprung
+      lipCarve: 0,          // -1..+1 gemerkter Lippen-Carve-Impuls fuer muhelose 1-Stick/Tastatur-Whips!
       preloadPeak: 0,       // 0..1 maximale Vorspannung vor der Lippe
       preloadWindow: 0,     // s Zeitfenster nach dem Einfedern
       preloadCharge: 0,     // 0..1 gespeicherter Pre-Load-Pop
-      preloadTimer: 0,      // s 0.35 s gueltig nach dem Hochschnellen
+      preloadTimer: 0,      // s gueltig nach dem Hochschnellen
       scrubActive: 0,       // 0..1 aktiver Scrub am Absprung
       whipYaw: 0,           // rad Heck-Gierwinkel in der Luft (bis +-82 Grad!)
       whipYawVel: 0,
@@ -321,12 +324,28 @@
       snapPulse: 0,         // 0..1 aktiver Rev-Tap-Gyro-Rueckschnapper
       landZone: 0,          // 1 = Butter-Plush (<18°), 2 = Whip-Slide-Catch (18-42°), 3 = Bottom-Out (>45°)
       landTwitch: 0,        // rad kurzer Lenker-Zuck bei Zone 2/3 Landung
+      landFlowBoost: 0,     // s Downslope-Flow-Schub nach sauberer Zone-1-Landung
       bottomOut: 0,         // 0..1 Durchschlags-Daempfung
-      roostBurst: 0,        // s Dreck-/Staub-Fontaene nach Landung/Slide
+      roostBurst: 0,        // s Dreck-/Staub-Fontaene nach Landung/Slide/Berm-Exit
       rearBrake: 0,         // 0..1 Hinterradbremse / Clutch-Kick
       clutchKick: 0,
+      bermLock: 0,          // 0..1 aktiver Berm-Rail-Zentrifugalschluss in Anliegern
+      bermExitBoost: 0,     // s Powerband-Exit-Snap nach Anliegerkurve
+      whoopSkim: 0,         // 0..1 sauberes Whoops-Skimming ueber Wellenkuppen
       surfMat: -1,          // aktueller Belag (0..5 MX Compound, -1 sonst)
-      bumpRough: 0,         // 0..1 aktuelle Bodenunruhe (triggert Attack-Pose!)
+      bumpRough: 0,         // 0..1 aktuelle Bodenunruhe (triggert Attack-Pose & Whoops-Logik!)
+      camHeaveDip: 0,       // m gedampfter Landungs-Tauchimpuls fuer satte MX-Verfolgerkamera
+      camHeaveVel: 0,
+      camDyn: {
+        distAdd: 0,
+        hochAdd: 0,
+        fovAdd: 0,
+        latOff: 0,
+        pitchLag: 0,
+        heaveLag: 0,
+        groundSmoothZ: 0,
+        groundSmoothInit: false,
+      },
       merk: {},
     };
   }
@@ -442,7 +461,7 @@
     const rx = Math.cos(r), rz = Math.sin(r);   // rechts in Weltkoordinaten (x, y)
     const wbHalf = ((P && P.radstand) || 1.48) * 0.5 * s;
 
-    // 1. Open MX Freestyle Compound (512x512 Hoehenfeld + 6-Belag-Karte)
+    // 1. Open MX Freestyle Compound (512x512 Hoehenfeld + 6-Belag-Karte + Ruts!)
     if (typeof vfMxAktiv === 'function' && vfMxAktiv() && typeof vfMxBoden === 'function') {
       const bC = vfMxBoden(x, y);
       const bF = vfMxBoden(x + fx * wbHalf, y + fz * wbHalf);
@@ -451,7 +470,13 @@
       const bLeft = vfMxBoden(x - rx * 0.55 * s, y - rz * 0.55 * s);
       const slopeF = Math.atan2(bF.zM - bR.zM, Math.max(0.4, (P && P.radstand) || 1.48));
       const slopeR = Math.atan2(bRight.zM - bLeft.zM, 1.10);
-      return { zM: bC.zM, slopeF, slopeR, mat: bC.mat, hasRelief: true, source: 'mx' };
+      return {
+        zM: bC.zM, zFrontM: bF.zM, zRearM: bR.zM, slopeF, slopeR, mat: bC.mat,
+        rut: typeof bC.rut === 'number' ? bC.rut : 0,
+        rutDirX: typeof bC.rutDirX === 'number' ? bC.rutDirX : 0,
+        rutDirZ: typeof bC.rutDirZ === 'number' ? bC.rutDirZ : 0,
+        hasRelief: true, source: 'mx',
+      };
     }
 
     // 2. Infinite Rallye (vfRallyeBodenH inkl. R.kuppen & 6 Untergruende!)
@@ -465,7 +490,7 @@
       const slopeF = Math.atan2(zF - zR, Math.max(0.4, (P && P.radstand) || 1.48));
       const slopeR = Math.atan2(zRt - zLt, 1.10);
       const rMix = R.lastMix || null;
-      return { zM: zC, slopeF, slopeR, mat: -1, rallyeMix: rMix, hasRelief: true, source: 'rallye' };
+      return { zM: zC, zFrontM: zF, zRearM: zR, slopeF, slopeR, mat: -1, rut: 0, rutDirX: 0, rutDirZ: 0, rallyeMix: rMix, hasRelief: true, source: 'rallye' };
     }
 
     // 3. InDeQ Gravel Park (vfGpReliefH)
@@ -477,32 +502,46 @@
       const zLt = vfGpReliefH(x - rx * 0.55 * s, y - rz * 0.55 * s) / s;
       const slopeF = Math.atan2(zF - zR, Math.max(0.4, (P && P.radstand) || 1.48));
       const slopeR = Math.atan2(zRt - zLt, 1.10);
-      return { zM: zC, slopeF, slopeR, mat: -1, hasRelief: true, source: 'gravelpark' };
+      return { zM: zC, zFrontM: zF, zRearM: zR, slopeF, slopeR, mat: -1, rut: 0, rutDirX: 0, rutDirZ: 0, hasRelief: true, source: 'gravelpark' };
     }
 
     // 4. Echte Strecken mit Hoehenraster (VF.gel)
     if (typeof VF !== 'undefined' && VF && VF.gel && typeof vfGelHz === 'function') {
       const H = vfGelHz(x, y, hDeg);
-      return { zM: (H.z || 0) / s, slopeF: H.p || 0, slopeR: H.r || 0, mat: -1, hasRelief: true, source: 'gel' };
+      const zM = (H.z || 0) / s;
+      return { zM, zFrontM: zM, zRearM: zM, slopeF: H.p || 0, slopeR: H.r || 0, mat: -1, rut: 0, rutDirX: 0, rutDirZ: 0, hasRelief: true, source: 'gel' };
     }
 
-    return { zM: 0, slopeF: 0, slopeR: 0, mat: -1, hasRelief: false, source: 'flat' };
+    return { zM: 0, zFrontM: 0, zRearM: 0, slopeF: 0, slopeR: 0, mat: -1, rut: 0, rutDirX: 0, rutDirZ: 0, hasRelief: false, source: 'flat' };
   }
 
-  // Offroad-Stollenreifen-Griffkurve vs. Strassenreifen (fuer MX Compound, Rallye & Gravel Park)
-  function vfMotoBelagGriff(info, P, regen, e) {
+  // Offroad-Stollenreifen-Griffkurve vs. Strassenreifen (inkl. echtem Sand-Surfen & Loam-Carve!)
+  function vfMotoBelagGriff(info, P, regen, e, gasIn, leanBack, leanFwd) {
     const isMx = !!(P && P.offroad);
     let muBoden = (e && e.config && e.config.gripScale) || 1.0;
     let extraDrag = 0;
+    let sandSurf = 0;
+    let sandBog = 0;
 
     if (info.source === 'mx' && info.mat >= 0) {
       // 0 Gras, 1 Lehm/Hardpack MX, 2 tiefer Duenensand, 3 lockerer Waldboden/Loam, 4 FMX-Stahlrampe, 5 Schotter-Paddock
-      const mxMu = [0.94, 1.16, 0.88, 1.05, 1.18, 1.02];
+      const mxMu = [0.95, 1.18, 0.90, 1.10, 1.18, 1.02];
       const stMu = [0.58, 0.70, 0.46, 0.54, 0.96, 0.66];
-      const mxDr = [0.018, 0.008, 0.044, 0.022, 0.004, 0.014];
+      const mxDr = [0.017, 0.008, 0.048, 0.020, 0.004, 0.014];
       const mIdx = Math.max(0, Math.min(5, info.mat | 0));
       muBoden *= isMx ? mxMu[mIdx] : stMu[mIdx];
       extraDrag = mxDr[mIdx] * (isMx ? 1.0 : 1.75);
+      // Tiefer Duenensand (mat === 2): Gas + Gewicht zurueck = leichtes Aufschwimmen ("Sand-Surfen");
+      // Gas wegnehmen oder Vorlehnen = schweres Eintauchen des Vorderrads!
+      if (isMx && mIdx === 2) {
+        const gIn = typeof gasIn === 'number' ? gasIn : 0;
+        const lBk = typeof leanBack === 'number' ? leanBack : 0;
+        const lFw = typeof leanFwd === 'number' ? leanFwd : 0;
+        sandSurf = Math.min(1, Math.max(0, (gIn - 0.35) / 0.55) * (0.45 + 0.55 * Math.min(1, lBk / 0.65)));
+        sandBog = Math.min(1, Math.max(0, (0.35 - gIn) / 0.35) * 0.65 + Math.max(0, lFw - 0.12) * 0.75);
+        extraDrag = extraDrag * (1 - 0.48 * sandSurf) + 0.036 * sandBog;
+        muBoden *= (1 + 0.10 * sandSurf - 0.08 * sandBog);
+      }
     } else if (info.source === 'rallye' && info.rallyeMix) {
       const id = info.rallyeMix.id || 'schotter';
       if (isMx) {
@@ -524,7 +563,7 @@
     }
     if (regen > 0.02) muBoden *= (1 - (isMx ? 0.14 : 0.24) * regen);
     if (VF.echtKerbTiefe > 0) muBoden *= (1 - (isMx ? 0.03 : 0.06) * VF.echtKerbTiefe);
-    return { muEff: Math.max(0.42, muBoden), extraDrag };
+    return { muEff: Math.max(0.42, muBoden), extraDrag, sandSurf, sandBog };
   }
 
   // Haupt-Teilschritt (500 Hz) fuer Strassenmotorraeder & Motocross/FMX-Bikes:
@@ -606,19 +645,28 @@
 
     // 2. Boden & Gelaende abfragen (MX Compound / Infinite Rallye / Gravel Park / Echte Strecke / Flach)
     const bInfo = vfMotoBodenInfo(VF.x, VF.y, VF.h, P, mxOpt);
+    const zFrontNow = typeof bInfo.zFrontM === 'number' ? bInfo.zFrontM : bInfo.zM;
+    const zRearNow = typeof bInfo.zRearM === 'number' ? bInfo.zRearM : bInfo.zM;
     const prevGroundZ = M.groundZInit ? M.groundZ : bInfo.zM;
+    const prevFrontZ = M.groundZInit ? M.groundFrontZ : zFrontNow;
+    const prevRearZ = M.groundZInit ? M.groundRearZ : zRearNow;
     M.groundZ = bInfo.zM;
+    M.groundFrontZ = zFrontNow;
+    M.groundRearZ = zRearNow;
     M.surfMat = bInfo.mat;
     if (!M.groundZInit) {
       M.worldZ = bInfo.zM;
       M.groundZInit = true;
     }
-    const groundVz = (bInfo.zM - prevGroundZ) / Math.max(1e-4, sdt);
+    const dtSafe = Math.max(1e-4, sdt);
+    const groundVz = (bInfo.zM - prevGroundZ) / dtSafe;
+    const frontGroundVz = (zFrontNow - prevFrontZ) / dtSafe;
+    const rearGroundVz = (zRearNow - prevRearZ) / dtSafe;
     const prevSlopeF = M.slopeF;
     M.slopeF = bInfo.slopeF;
     M.slopeR = bInfo.slopeR;
-    // Unruhe des Bodens (Whoops/Wellen) glaetten -> steuert automatisch die stehende Attack-Position!
-    const bumpRate = Math.min(1, Math.abs(bInfo.slopeF - prevSlopeF) / Math.max(0.002, sdt * 6.5));
+    // Unruhe des Bodens (Whoops/Wellen) glaetten -> steuert Attack-Position & Whoops-Skimming!
+    const bumpRate = Math.min(1, Math.abs(bInfo.slopeF - prevSlopeF) / Math.max(0.001, sdt * 4.5));
     M.bumpRough += (bumpRate - M.bumpRough) * Math.min(1, sdt * 8.0);
 
     // Cooldowns & Abkling-Timer
@@ -626,20 +674,23 @@
     if (M.snapPulse > 0) M.snapPulse = Math.max(0, M.snapPulse - sdt * 1.65);
     if (M.bottomOut > 0) M.bottomOut = Math.max(0, M.bottomOut - sdt * 3.5);
     if (M.roostBurst > 0) M.roostBurst = Math.max(0, M.roostBurst - sdt);
+    if (M.landFlowBoost > 0) M.landFlowBoost = Math.max(0, M.landFlowBoost - sdt);
+    if (M.bermExitBoost > 0 && M.bermLock < 0.25) M.bermExitBoost = Math.max(0, M.bermExitBoost - sdt * 1.35);
     M.landTwitch *= Math.exp(-sdt * 11.0);
 
     // 3. Pre-Load / Seat-Bounce Zustandsautomat (am Boden vor der Sprunglippe!)
     if (!M.airborne && bInfo.hasRelief) {
       if (M.preloadWindow > 0) M.preloadWindow = Math.max(0, M.preloadWindow - sdt);
       if (M.preloadTimer > 0) M.preloadTimer = Math.max(0, M.preloadTimer - sdt);
-      const crouchIn = Math.max(0, (-M.leanYCmd - 0.30) / 0.70, (rightGrip > 0.45 && Math.abs(M.lean) < 0.38) ? 0.85 : 0);
+      const seatComp = (isMx && bInfo.slopeF > 0.14 && M.rearComp > 0.135) ? Math.min(0.65, (M.rearComp - 0.12) / 0.14) : 0;
+      const crouchIn = Math.max(0, (-M.leanYCmd - 0.28) / 0.72, (rightGrip > 0.45 && Math.abs(M.lean) < 0.38) ? 0.85 : 0, seatComp * (M.leanYCmd < -0.10 ? 1 : 0));
       if (crouchIn > 0.08) {
         M.preloadPeak = Math.max(M.preloadPeak, Math.min(1, crouchIn));
-        M.preloadWindow = 0.42;
-      } else if (M.preloadWindow > 0 && M.preloadPeak > 0.15 && (M.leanYCmd > 0.25 || (rightGrip < 0.2 && M.preloadPeak >= 0.7))) {
-        // Hochschnellen aus der Hocke innerhalb von 0,35 s speichert den Pre-Load-Pop!
+        M.preloadWindow = 0.50;
+      } else if (M.preloadWindow > 0 && M.preloadPeak > 0.15 && (M.leanYCmd > 0.20 || (rightGrip < 0.2 && M.preloadPeak >= 0.65))) {
+        // Hochschnellen aus der Hocke innerhalb des 0,42-s-Fensters speichert den Pre-Load-Pop!
         M.preloadCharge = Math.max(M.preloadCharge, M.preloadPeak);
-        M.preloadTimer = 0.35;
+        M.preloadTimer = 0.42;
         M.preloadPeak = 0;
         M.preloadWindow = 0;
       }
@@ -647,11 +698,13 @@
     }
 
     // =========================================================================
-    // 4. LUFTPHASE: BALLISTIK, DUAL-STICK MOTOWHIPS (+-82°), CROSS-UP,
+    // 4. LUFTPHASE: BALLISTIK, DUAL-STICK & 1-STICK MOTOWHIPS (+-82°), CROSS-UP,
     //    REV-TAP SNAP-BACK, BRAKE-TAP NOSE-DOWN & 3 LANDEZONEN!
     // =========================================================================
     if (M.airborne) {
       M.airTime += sdt;
+      M.bermLock *= Math.exp(-sdt * 10.0);
+      M.whoopSkim *= Math.exp(-sdt * (M.airTime < 0.25 ? 1.8 : 8.0));
       // Ballistische Flugbahn (Kurs VF.h bleibt ballistisch stabil!)
       M.vz -= (g + 0.024 * M.vz) * sdt;
       M.worldZ += M.vz * sdt;
@@ -679,53 +732,58 @@
       M.rpm += (airRpmZiel - M.rpm) * Math.min(1, sdt * (brAir > 0.2 ? 32 : 24));
       M.rpmFrac = Math.max(0, Math.min(1, (M.rpm - P.leerlauf) / Math.max(500, P.begrenzer - P.leerlauf)));
 
-      // Rev-Tap Whip Snap-Back erkennen: ploetzlicher Gasstoss in der Luft + Gegenlenken zieht selbst 82°-Whips knackig gerade!
+      // Rev-Tap Whip Snap-Back erkennen: ploetzlicher Gasstoss / Sinkflug-Gas-Blip + Gegenlenken zieht selbst 82°-Whips knackig gerade!
       const gasRise = gasIn - (M.gasPrevAir || 0);
-      const counterInput = steerRoh * M.whipYaw < -0.08 || (Math.abs(steerRoh) < 0.25 && Math.abs(M.whipYaw) > 0.20);
-      const revTapTrigger = ((gasRise > 0.22 && gasIn > 0.45) || (gasIn > 0.68 && counterInput && M.revTapCool <= 0))
+      const counterInput = steerRoh * M.whipYaw < -0.08 || (Math.abs(steerRoh) < 0.25 && Math.abs(M.whipYaw) > 0.18);
+      const descentRevTap = isMx && M.vz < -0.9 && gasRise > 0.15 && gasIn > 0.35;
+      const revTapTrigger = ((gasRise > 0.20 && gasIn > 0.42) || descentRevTap || (gasIn > 0.65 && counterInput && M.revTapCool <= 0))
         && Math.abs(M.whipYaw) > 0.10;
       if (revTapTrigger) {
         M.snapPulse = 1.0;
-        M.revTapCool = 0.18;
-        // Hinterrad-Gyro hebt Nase leicht an!
-        M.airPitchVel += (1.10 + 0.60 * gasIn) * (isMx ? 1.0 : 0.65);
-      } else if (M.snapPulse > 0.15 && gasIn > 0.60 && counterInput && Math.abs(M.whipYaw) > 0.08) {
+        M.revTapCool = 0.16;
+        // Hinterrad-Gyro hebt Nase leicht an & gibt spuerbaren Whip-Crack!
+        M.airPitchVel += (1.10 + 0.58 * gasIn) * (isMx ? 1.0 : 0.65);
+      } else if (M.snapPulse > 0.15 && gasIn > 0.58 && counterInput && Math.abs(M.whipYaw) > 0.08) {
         // Halten des Gasstosses beim Gegenlenken haelt den Gyro-Rueckschnapper aktiv bis gerade!
-        M.snapPulse = Math.max(M.snapPulse, 0.85);
+        M.snapPulse = Math.max(M.snapPulse, 0.88);
       }
       M.gasPrevAir = gasIn;
 
-      // Dual-Stick MotoWhip-Dynamik:
+      // Dual-Stick & 1-Stick/Tastatur MotoWhip-Dynamik:
       //   Linker Stick X = Bike auswerfen, Rechter Stick X = Fahrer-Gegengewicht!
-      //   Gegenlaeufige Sticks erzeugen ein riesiges, muheloses flaches Whip bis +-82° Yaw & +-72° Roll!
+      //   Auch mit nur 1 Stick/Tastatur (riderX ~ 0) seidige ~74°-Whips, Dual-Stick entriegelt volle +-82° & +-72°!
       const agil = (P.whipAgil || 0.72) * (isMx ? 1.0 : 0.58);
       const whipMaxYaw = (isMx ? 82 : 44) * Math.PI / 180;
       const whipMaxRoll = (isMx ? 72 : 38) * Math.PI / 180;
       const bikeX = Math.max(-1, Math.min(1, steerRoh));
-      const whipCouple = Math.max(-1.65, Math.min(1.65, bikeX * 1.08 - M.riderX * 0.92));
+      const singleStickBoost = (isMx && Math.abs(M.riderX) < 0.08) ? 1.32 : 1.08;
+      const whipCouple = Math.max(-1.65, Math.min(1.65, bikeX * singleStickBoost - M.riderX * 0.92));
 
-      // Touch-Unterstuetzung: beim Loslassen im Sinkflug sanftes automatisches Geradeziehen
+      // Smart Auto-Whip-Return im Sinkflug (Touch ODER losgelassene Lenkung im Sinkflug -> Butter-Plush-Landung!)
       const touchAssist = (typeof VF !== 'undefined' && VF && VF.touchMotoActive && Math.abs(bikeX) < 0.12 && M.vz < -0.4) ? 1 : 0;
-      const snapBoost = M.snapPulse * (counterInput ? 3.2 : 2.1);
-      const snapTarget = (snapBoost > 0.35 || touchAssist) ? 0 : Math.max(-whipMaxYaw, Math.min(whipMaxYaw, whipCouple * (56 * Math.PI / 180)));
-      const yawOmega = (5.6 + 6.2 * snapBoost + (touchAssist ? 3.6 : 0)) * Math.sqrt(agil);
-      const yawZeta = snapBoost > 0.35 ? 0.82 : 0.62;
+      const neutralDescend = (isMx && Math.abs(bikeX) < 0.12 && Math.abs(M.riderX) < 0.12 && M.vz < -1.1 && M.airTime > 0.20 && Math.abs(M.whipYaw) > 0.08)
+        ? (M.airZ < 2.4 ? 1.0 : 0.58) : 0;
+      const snapBoost = M.snapPulse * (counterInput ? 3.4 : 2.2);
+      const autoRet = Math.max(touchAssist, neutralDescend);
+      const snapTarget = (snapBoost > 0.35 || autoRet > 0.5) ? 0 : Math.max(-whipMaxYaw, Math.min(whipMaxYaw, whipCouple * (56 * Math.PI / 180)));
+      const yawOmega = (5.8 + 6.4 * snapBoost + autoRet * 3.8) * Math.sqrt(agil);
+      const yawZeta = (snapBoost > 0.35 || autoRet > 0.5) ? 0.84 : 0.60;
       const yawAcc = yawOmega * yawOmega * (snapTarget - M.whipYaw) - 2 * yawZeta * yawOmega * M.whipYawVel;
       M.whipYawVel += yawAcc * sdt;
       M.whipYaw = Math.max(-whipMaxYaw, Math.min(whipMaxYaw, M.whipYaw + M.whipYawVel * sdt));
 
       // Flachlegen (Whip-Roll): koppelt an Whip-Winkel + Lenkimpuls + Scrub-Startlage
-      const rollTarget = (snapBoost > 0.35 || touchAssist)
+      const rollTarget = (snapBoost > 0.35 || autoRet > 0.5)
         ? 0
-        : Math.max(-whipMaxRoll, Math.min(whipMaxRoll, (M.whipYaw * 0.84 + bikeX * 0.24 - M.riderX * 0.16) * (0.95 + 0.15 * M.scrubActive)));
-      const rollOmega = (6.2 + 5.4 * snapBoost + (touchAssist ? 3.6 : 0)) * Math.sqrt(agil);
+        : Math.max(-whipMaxRoll, Math.min(whipMaxRoll, (M.whipYaw * 0.86 + bikeX * 0.24 - M.riderX * 0.16) * (0.95 + 0.18 * M.scrubActive)));
+      const rollOmega = (6.4 + 5.6 * snapBoost + autoRet * 3.8) * Math.sqrt(agil);
       const rollAcc = rollOmega * rollOmega * (rollTarget - M.whipRoll) - 2 * 0.78 * rollOmega * M.whipRollVel;
       M.whipRollVel += rollAcc * sdt;
       M.whipRoll = Math.max(-whipMaxRoll, Math.min(whipMaxRoll, M.whipRoll + M.whipRollVel * sdt));
       M.lean *= Math.exp(-sdt * 6.5);
 
       // Cross-Up Vorderrad: Lenker dreht gegen whipYaw voll in Flugrichtung fuer die ikonische MX-Silhouette!
-      const crossTarget = Math.max(-0.68, Math.min(0.68, -M.whipYaw * 0.66 - bikeX * 0.16));
+      const crossTarget = Math.max(-0.68, Math.min(0.68, -M.whipYaw * 0.68 - bikeX * 0.16));
       M.crossUp += (crossTarget - M.crossUp) * Math.min(1, sdt * 16.0);
       M.steerHead = M.crossUp;
 
@@ -756,15 +814,16 @@
         M.airPitch += Math.PI * 2;
       }
 
-      // 300 mm Fahrwerk federt in der Luft voll aus (Droop!)
-      M.forkComp += (0 - M.forkComp) * Math.min(1, sdt * 10.0);
-      M.rearComp += (0 - M.rearComp) * Math.min(1, sdt * 10.0);
+      // 300 mm Fahrwerk federt in der Luft voll aus (sichtbares Ausfedern / Droop!)
+      M.forkComp += (0 - M.forkComp) * Math.min(1, sdt * 11.0);
+      M.rearComp += (0 - M.rearComp) * Math.min(1, sdt * 11.0);
       M.forkVel = 0; M.rearVel = 0;
       M.forkDive = M.forkComp; M.rearSquat = M.rearComp;
 
-      // Fahrer-Haltung in der Luft: stehend, Beine am Bike, leichter Gegengewichts-Shift
+      // Fahrer-Haltung in der Luft: dynamisches Gegengewicht auf MotoWhips & Scrubs!
       M.standPose += (1.0 - M.standPose) * Math.min(1, sdt * 10.0);
-      M.hangOff += (Math.max(-1, Math.min(1, M.riderX * 0.75 - M.whipRoll * 0.35)) - M.hangOff) * Math.min(1, sdt * 10.0);
+      const airCounter = Math.max(-1, Math.min(1, M.riderX * 0.78 - M.whipRoll * 0.58 - M.whipYaw * 0.25));
+      M.hangOff += (airCounter - M.hangOff) * Math.min(1, sdt * 12.0);
       M.kneeL *= Math.exp(-sdt * 10); M.kneeR *= Math.exp(-sdt * 10);
       M.legOutL *= Math.exp(-sdt * 10); M.legOutR *= Math.exp(-sdt * 10);
       M.wheelie *= Math.exp(-sdt * 8);
@@ -789,26 +848,32 @@
         const fTrav = P.forkTravel || 0.30, rTrav = P.rearTravel || 0.30;
 
         if (whipErrDeg < 18 && pitchErrDeg < 28 && impactVel < 13.5) {
-          // ZONE 1: BUTTER-PLUSH 300mm SOAK + VOLLES TEMPO!
+          // ZONE 1: BUTTER-PLUSH 300mm SOAK + DOWNSLOPE-FLOW-PUMP + ROOST-BURST!
           M.landZone = 1;
-          M.forkVel += impactVel * (isMx ? 0.56 : 0.72);
-          M.rearVel += impactVel * (isMx ? 0.62 : 0.78);
-          if (bInfo.slopeF < -0.10 && M.airTime > 0.35) {
-            M.vx *= 1.03; // Downslope-Flow-Pump!
+          M.forkVel += impactVel * (isMx ? 0.60 : 0.72);
+          M.rearVel += impactVel * (isMx ? 0.66 : 0.78);
+          M.camHeaveVel += Math.min(2.2, impactVel * 0.16);
+          if (bInfo.slopeF < -0.08 && M.airTime > 0.30) {
+            M.vx *= 1.035; // Downslope-Flow-Pump!
+            M.landFlowBoost = 0.68;
+          } else if (M.airTime > 0.35) {
+            M.landFlowBoost = 0.35;
           }
+          if (isMx && M.airTime > 0.28) M.roostBurst = Math.max(M.roostBurst, 0.38);
           if (typeof padRumble === 'function') padRumble(0.18, 0.25, 75, 'land');
         } else if (whipErrDeg <= 45 && pitchErrDeg < 44 && impactVel < 16.5) {
           // ZONE 2: KONTROLLIERBARER WHIP-SLIDE-CATCH (mit Dreck-Fontaene & Lenker-Zuck!)
           const hardMix = whipErrDeg > 42 ? (whipErrDeg - 42) / 3.0 : 0;
           M.landZone = hardMix > 0.5 ? 3 : 2;
-          M.forkVel += impactVel * (0.72 + 0.25 * hardMix);
-          M.rearVel += impactVel * (0.78 + 0.25 * hardMix);
+          M.forkVel += impactVel * (0.74 + 0.24 * hardMix);
+          M.rearVel += impactVel * (0.80 + 0.24 * hardMix);
+          M.camHeaveVel += Math.min(2.8, impactVel * (0.20 + 0.06 * hardMix));
           const slideImpulse = Math.sin(M.whipYaw) * Math.min(9.5, M.vx * 0.36);
           M.vy += slideImpulse;
           M.landTwitch = Math.sign(M.whipYaw || 1) * (0.26 + 0.14 * hardMix);
           M.vx *= (0.93 - 0.18 * hardMix);
           M.rearSlip = Math.max(M.rearSlip, 0.76);
-          M.roostBurst = 0.55;
+          M.roostBurst = Math.max(M.roostBurst, 0.60);
           if (typeof padRumble === 'function') padRumble(0.45, 0.42, 130, 'land');
         } else {
           // ZONE 3: HARTER BOTTOM-OUT + TEMPOMALUS (KEIN frustrierender Sofort-Reset!)
@@ -817,11 +882,12 @@
           M.rearComp = rTrav * 0.96;
           M.forkVel = 0; M.rearVel = 0;
           M.bottomOut = 1.0;
+          M.camHeaveVel += 3.2;
           M.vx *= 0.58;
           M.vy += Math.sin(M.whipYaw) * Math.min(7.5, M.vx * 0.45);
           M.landTwitch = Math.sign(M.whipYaw || 1) * 0.44;
           M.rearSlip = 0.90;
-          M.roostBurst = 0.85;
+          M.roostBurst = Math.max(M.roostBurst, 0.90);
           if (typeof padRumble === 'function') padRumble(0.85, 0.78, 210, 'land');
         }
 
@@ -835,37 +901,64 @@
         M.scrubActive = 0;
       }
 
+      vfMxKameraUpdate(M, sdt, bInfo, isMx);
       M.gasAlt = gasIn; M.bremseAlt = brIn;
       vfMotoSyncApp(M, st, gasIn, brIn, skala);
       return;
     }
 
     // =========================================================================
-    // 5. BODENPHASE: GRIFF, SCHRAEGLAGE, GEGENLENKEN, 300-MM-FAHRWERK & ABSPRUNG
+    // 5. BODENPHASE: BERM-RAIL, RUT-STABILISIERUNG, WHOOPS-SKIMMING,
+    //    PROGRESSIVES 300-MM-FAHRWERK & ABSPRUNG-CARVE
     // =========================================================================
     // Rest-Whip nach Zone-2/3-Landung schnell und sauber geradeziehen
     if (Math.abs(M.whipYaw) > 1e-4) M.whipYaw *= Math.exp(-sdt * 14.0);
     if (Math.abs(M.whipRoll) > 1e-4) M.whipRoll *= Math.exp(-sdt * 14.0);
     if (Math.abs(M.crossUp) > 1e-4) M.crossUp *= Math.exp(-sdt * 16.0);
+    M.lipCarve += (Math.max(-1, Math.min(1, steerRoh)) - M.lipCarve) * Math.min(1, sdt * 14.0);
 
     const regen = typeof vfRegenStaerke === 'function' ? vfRegenStaerke() : 0;
-    const gripRes = vfMotoBelagGriff(bInfo, P, regen, e);
+    const gripRes = vfMotoBelagGriff(bInfo, P, regen, e, gasIn, leanBack, leanFwd);
     const muEff = gripRes.muEff;
 
     const v = Math.max(0, M.vx);
     const kmhEcht = v * 3.6;
-    const maxLeanRad = (P.maxLeanDeg * Math.PI / 180) * Math.min(1.0, Math.sqrt(muEff * 1.04));
     const speedBlend = Math.max(0, Math.min(1, (kmhEcht - 6) / 28));
     const airSteer = Math.max(0.32, 1 - Math.max(0, M.wheelie - 0.08) * 2.2);
     const steerCmd = Math.max(-1, Math.min(1, steerRoh)) * airSteer;
+
+    // Berm-Rail Zentrifugalschluss auf steilen Anliegern (bis 39° Banking!):
+    const bermAssist = isMx ? Math.max(-0.68, Math.min(0.68, bInfo.slopeR)) : 0;
+    const bermBank = Math.abs(bermAssist);
+    let bermTarget = 0;
+    if (isMx && bermBank > 0.12 && v > 3.5) {
+      const bankMatch = Math.max(0, Math.min(1, (-Math.sign(bermAssist) * (M.lean * 1.6 + steerCmd * 0.55) - 0.04) / 0.35));
+      bermTarget = Math.min(1, ((bermBank - 0.12) / 0.42) * (0.35 + 0.65 * bankMatch));
+    }
+    M.bermLock += (bermTarget - M.bermLock) * Math.min(1, sdt * 10.0);
+    if (isMx && M.bermLock > 0.35 && v > 5.0) {
+      M.bermExitBoost = Math.min(0.62, M.bermExitBoost + sdt * 1.85);
+    }
+
+    // Whoops-Skimming (M.bumpRough > 0.20): Gewicht leicht zurueck + gleichmaessig Gas = ueber Wellenkuppen surfen!
+    let whoopBad = 0;
+    if (isMx && M.bumpRough > 0.20 && v > 4.5) {
+      const wf = Math.min(1, (M.bumpRough - 0.20) / 0.30);
+      const goodTech = Math.min(1, Math.max(0, (leanBack - 0.12) / 0.38)) * Math.min(1, Math.max(0, (gasIn - 0.48) / 0.35));
+      whoopBad = wf * Math.min(1, Math.max(0, (leanFwd - 0.08) / 0.42) + Math.max(0, (0.45 - gasIn) / 0.45) * 0.70);
+      M.whoopSkim += (wf * goodTech - M.whoopSkim) * Math.min(1, sdt * 14.0);
+    } else {
+      M.whoopSkim *= Math.exp(-sdt * 6.0);
+    }
+
+    const maxLeanRad = (P.maxLeanDeg * Math.PI / 180) * Math.min(1.0, Math.sqrt(muEff * 1.04))
+      * (1 + (isMx ? 0.16 * M.bermLock * bermBank : 0));
     const standUp = -Math.sign(M.lean) * Math.min(1, Math.abs(M.lean) / 0.65) * brIn * (0.22 + 0.06 * leanFwd - 0.05 * leanBack) * speedBlend;
-    // Berm-Banking: geneigte Anliegerkurven stuetzen das Bike und erlauben hoehere Kurvengeschwindigkeit!
-    const bermAssist = isMx ? Math.max(-0.45, Math.min(0.45, bInfo.slopeR)) : 0;
     const leanZiel = steerCmd * maxLeanRad * speedBlend + standUp * 0.45;
 
     const gyro = 1 + v * P.gyroFaktor;
     const agilF = 1 + 0.07 * leanFwd - 0.05 * leanBack;
-    const omegaN = ((isMx ? 7.6 : 6.6) / Math.sqrt(gyro)) * agilF;
+    const omegaN = ((isMx ? 7.8 : 6.6) / Math.sqrt(gyro)) * agilF;
     const zeta = 0.84;
     const leanErr = leanZiel - M.lean;
     const leanAcc = omegaN * omegaN * leanErr - 2 * zeta * omegaN * M.leanRate;
@@ -912,7 +1005,11 @@
     }
     const gNowV = (P.gaenge[M.gang - 1] || 180) / 3.6;
     const kupplRpm = (v < 8.0 && gasIn > 0.05 && !leer) ? (P.leerlauf + (P.begrenzer - P.leerlauf) * (isMx ? 0.34 : 0.26) * gasIn * (1 - v / 8.0)) : 0;
-    const clutchBoostRpm = M.clutchKick ? (P.begrenzer - P.leerlauf) * 0.22 : 0;
+    const bermExitActive = (isMx && M.bermExitBoost > 0.06 && M.bermLock < 0.28 && gasIn > 0.62)
+      ? Math.min(1, M.bermExitBoost * 2.2) : 0;
+    const clutchBoostRpm = M.clutchKick
+      ? (P.begrenzer - P.leerlauf) * (P.twoStroke ? 0.28 : 0.22)
+      : (bermExitActive * (P.begrenzer - P.leerlauf) * (P.twoStroke ? 0.14 : 0.08));
     const rpmZiel = leer
       ? (P.leerlauf + (P.begrenzer - P.leerlauf) * gasIn * 0.95)
       : Math.max(P.leerlauf, kupplRpm, Math.min(P.begrenzer * 1.02,
@@ -920,24 +1017,36 @@
     M.rpm += (rpmZiel - M.rpm) * Math.min(1, sdt * 26);
     M.rpmFrac = Math.max(0, Math.min(1, (M.rpm - P.leerlauf) / Math.max(500, P.begrenzer - P.leerlauf)));
 
-    // 7. Kombinierter Reibkreis, Antriebskraft, Hangabtrieb, Bremskraft & Powerslide
+    // 7. Kombinierter Reibkreis, Zentrifugal-Berm-Traktion, Powerband-Exit-Snap, Bremsen & Powerslide
     const absLean = Math.abs(M.lean);
     const cosL = Math.cos(absLean);
-    const ayCamber = g * Math.tan(Math.max(-1.08, Math.min(1.08, M.lean - bermAssist * 0.65)));
-    const bermGripBonus = 1 + Math.abs(bermAssist) * (isMx ? 0.55 : 0.15);
+    const ayCamber = g * Math.tan(Math.max(-1.12, Math.min(1.12, M.lean - bermAssist * (isMx ? (0.68 + 0.16 * M.bermLock) : 0.65))));
+    const centrifugalLoad = (isMx && bermBank > 0.12)
+      ? (1 + Math.min(0.92, (Math.abs(M.ay) / g) * Math.sin(bermBank) * 0.85 * (0.45 + 0.55 * M.bermLock)))
+      : 1.0;
+    const bermGripBonus = (1 + bermBank * (isMx ? (0.58 + 0.34 * M.bermLock) : 0.15)) * centrifugalLoad;
     const muMaxQuer = P.muH * muEff * bermGripBonus * g;
     const ayEff = Math.max(-muMaxQuer, Math.min(muMaxQuer, ayCamber));
     const querAuslast = Math.min(0.96, Math.abs(ayEff) / Math.max(1, muMaxQuer));
-    const laengsReserve = Math.sqrt(Math.max(0.14, 1 - querAuslast * querAuslast * 0.78));
+    const laengsReserve = Math.sqrt(Math.max(0.14, 1 - querAuslast * querAuslast * (isMx ? (0.78 - 0.18 * M.bermLock) : 0.78)));
 
     const cut = (M.schaltT > 0 || leer) ? (leer ? 0 : 0.12) : 1.0;
     const moment = vfMotoMoment(M.rpmFrac, P);
-    const clutchSnap = M.clutchKick ? 1.18 : 1.0;
+    // Explosiver Clutch-Kick & Powerband Berm-Exit Snap (besonders knackig auf 125 2T & 450F/SX!)
+    const twoStrokePipe = (isMx && P.twoStroke && M.rpmFrac > 0.56 && M.rpmFrac < 0.94 && gasIn > 0.70)
+      ? (1 + 0.08 * Math.sin(((M.rpmFrac - 0.56) / 0.38) * Math.PI)) : 1.0;
+    const clutchSnap = (M.clutchKick ? (P.twoStroke ? 1.24 : 1.18) : 1.0)
+      * (1 + bermExitActive * (P.twoStroke ? 0.18 : 0.14))
+      * twoStrokePipe;
+    if ((M.clutchKick || bermExitActive > 0.45) && v > 5.0) {
+      M.roostBurst = Math.max(M.roostBurst, 0.22);
+    }
     const pWatt = P.kW * 1000 * moment * clutchSnap * (0.42 + 0.58 * Math.min(1, M.rpmFrac * 1.45 + 0.22));
     const wheelieDriveF = 1 - Math.max(0, M.wheelie - 0.14) * 0.85;
-    const fAntriebRoh = gasIn * cut * Math.max(0.45, wheelieDriveF) * Math.min(P.m * g * (isMx ? 1.32 : 1.18), pWatt / Math.max(3.6, v));
+    const fAntriebRoh = gasIn * cut * Math.max(0.45, wheelieDriveF) * Math.min(P.m * g * (isMx ? 1.40 : 1.18), pWatt / Math.max(3.6, v));
     const traktLean = 1 + 0.14 * leanBack - 0.08 * leanFwd;
-    const fTraktMax = P.m * g * P.muH * muEff * traktLean * (0.60 + 0.16 * (1 - cosL)) * laengsReserve;
+    const bermTraktBonus = isMx ? (1 + (centrifugalLoad - 1) * 0.75 + M.bermLock * 0.14) : 1.0;
+    const fTraktMax = P.m * g * P.muH * muEff * traktLean * bermTraktBonus * (0.60 + 0.16 * (1 - cosL)) * laengsReserve;
     const hilfen = (typeof vfLcEffektivStufen === 'function') ? vfLcEffektivStufen(id) : { tc: P.hatTc ? 4 : 0, abs: P.hatAbs ? 4 : 0 };
     const tcAktiv = (!isMx && hilfen.tc > 0) ? (0.45 + 0.08 * hilfen.tc) : 0;
     let fAntrieb = fAntriebRoh;
@@ -955,6 +1064,7 @@
     // Hinterradbremse (Left Grip / Space) bei Kurvenfahrt loest MX-Slide-In aus!
     const rearBrOnly = (isMx && leftGrip > 0.2 && gasIn < 0.35) ? leftGrip : 0;
     if (rearBrOnly > 0.2 && v > 4) slipZiel = Math.max(slipZiel, rearBrOnly * 0.65);
+    if (gripRes.sandSurf > 0.25 && gasIn > 0.55) slipZiel = Math.max(slipZiel, gripRes.sandSurf * 0.24);
     M.rearSlip += (slipZiel - M.rearSlip) * Math.min(1, sdt * 14);
 
     // Bremsen je nach Lehnung (Street + MX)
@@ -964,31 +1074,59 @@
     const bremsLean = Math.max(0.72, 1 + 0.12 * leanBack - 0.12 * leanFwd - stoppieBremsAbzug);
     const fBremsMax = P.m * g * P.bremsG * bremsLean * muEff * Math.max(0.42, laengsReserve * 1.08);
     const fBrems = Math.min(fBremsMax, brProg * P.m * g * P.bremsG * bremsLean * 1.05) * (v > 0.12 ? 1 : 0);
-    const frontSlipF = Math.max(0.55, 1 + 0.35 * leanFwd - 0.35 * leanBack);
+    const frontSlipF = Math.max(0.55, 1 + 0.35 * leanFwd - 0.35 * leanBack) * (1 - (isMx ? 0.65 * M.bermLock : 0));
     M.frontSlip = (brIn > 0.74 && absLean > 0.50 && (isMx || hilfen.abs <= 0)) ? Math.min(0.6, (brIn - 0.74) * absLean * 1.4 * frontSlipF) : 0;
 
-    // Aero, Rollwiderstand, Motorbremse & Hangabtriebskraft (auf Steigungen / 32°-Hillclimb!)
+    // Aero, Rollwiderstand, Motorbremse, Whoops-Skim & Hangabtriebskraft (inkl. 32°-Hillclimb!)
     const cwEff = P.cwA * (1 - P.tuckBonus * M.tuck + 0.65 * leanBack);
     const fLuft = 0.5 * 1.225 * cwEff * v * v;
     const abseitsPen = (VF.abseits && !(VF.frei && VF.frei.offen) && !isMx) ? 0.045 : 0;
-    const fRoll = P.m * g * (0.015 + abseitsPen + gripRes.extraDrag) * (v > 0.04 ? 1 : 0);
+    const whoopDrag = isMx ? (0.045 * whoopBad - 0.010 * M.whoopSkim) : 0;
+    const fRoll = P.m * g * Math.max(0.005, 0.015 + abseitsPen + gripRes.extraDrag + whoopDrag) * (v > 0.04 ? 1 : 0);
     const fSchlepp = (1 - gasIn) * (v > 1.2 ? (45 + 115 * M.rpmFrac) : 0);
-    const fHang = bInfo.hasRelief ? (P.m * g * Math.sin(Math.max(-0.85, Math.min(0.85, bInfo.slopeF))) * 0.78) : 0;
+    const slopeClamped = Math.max(-0.85, Math.min(0.85, bInfo.slopeF));
+    const whoopHangScale = (isMx && slopeClamped > 0 && M.whoopSkim > 0.05) ? (1 - 0.48 * M.whoopSkim) : 1.0;
+    const fHang = bInfo.hasRelief ? (P.m * g * Math.sin(slopeClamped) * 0.78 * whoopHangScale) : 0;
 
     const ax = (fAntrieb - fBrems - fLuft - fRoll - fSchlepp - fHang) / P.m;
     M.ax = ax;
     M.vx = Math.max(0, v + ax * sdt);
     if (M.vx < 0.08 && gasIn < 0.02 && brEffIn > 0.1) M.vx = 0;
 
-    // 8. Kurvenfahrt (echte Motorrad-Kinematik + Dirt-/Powerslide)
+    // 8. Kurvenfahrt (echte Motorrad-Kinematik + Carved-Rut-Tracking + Dirt-/Powerslide)
     let yawZiel = 0;
     if (M.vx > 0.4) {
       const yawLow = (M.vx / P.radstand) * Math.tan(M.steerHead) * (1 - speedBlend);
       const yawHigh = (ayEff / Math.max(3.5, M.vx)) * speedBlend;
       yawZiel = yawLow + yawHigh;
     }
+
+    // Subtile Spurrillen-Stabilisierung (Carved-Rut Tracking) bei bInfo.rut > 0.35 ohne gegen den Spieler zu kaempfen!
+    const rutVal = (isMx && typeof bInfo.rut === 'number') ? bInfo.rut : 0;
+    if (isMx && rutVal > 0.35 && M.vx > 3.5) {
+      const rutStr = Math.min(1, (rutVal - 0.35) / 0.50);
+      if (rearBrOnly < 0.25) M.vy *= Math.exp(-sdt * rutStr * 2.2);
+      M.landTwitch *= Math.exp(-sdt * rutStr * 3.8);
+      const rdx = bInfo.rutDirX || 0, rdz = bInfo.rutDirZ || 0;
+      const rLen = Math.hypot(rdx, rdz);
+      if (rLen > 0.5) {
+        const rHNow = VF.h * Math.PI / 180;
+        const fxN = Math.sin(rHNow), fzN = -Math.cos(rHNow);
+        let rtx = rdx / rLen, rtz = rdz / rLen;
+        let dotR = fxN * rtx + fzN * rtz;
+        if (dotR < 0) { rtx = -rtx; rtz = -rtz; dotR = -dotR; }
+        if (dotR > 0.78) {
+          const rutErr = Math.atan2(fxN * rtz - fzN * rtx, dotR);
+          const playerFade = Math.max(0.22, 1 - Math.abs(steerRoh) * 0.78);
+          yawZiel += Math.max(-0.55, Math.min(0.55, rutErr * 1.45)) * rutStr * playerFade * speedBlend;
+        }
+      }
+    }
+
     const slideSign = Math.sign(M.lean || steerCmd || 1);
-    const slideZiel = slideSign * M.rearSlip * Math.min(1, absLean / 0.50) * Math.min(isMx ? 5.2 : 3.8, M.vx * (isMx ? 0.22 : 0.16));
+    const sandFloatMul = gripRes.sandSurf > 0.1 ? (1 + 0.35 * gripRes.sandSurf) : 1.0;
+    const bermSlideDamp = isMx ? (1 - 0.42 * M.bermLock) : 1.0;
+    const slideZiel = slideSign * M.rearSlip * Math.min(1, absLean / 0.50) * Math.min(isMx ? 5.2 : 3.8, M.vx * (isMx ? 0.22 : 0.16)) * sandFloatMul * bermSlideDamp;
     M.vy += (slideZiel - M.vy) * Math.min(1, sdt * 8.5);
     M.yawRate += (yawZiel - M.yawRate) * Math.min(1, sdt * 16);
     M.ay = M.vx * M.yawRate;
@@ -998,28 +1136,53 @@
     VF.x += (sH * M.vx + cH * M.vy) * jeM * sdt;
     VF.y += (sH * M.vy - cH * M.vx) * jeM * sdt;
 
-    // 9. 300-mm-MX-Fahrwerk vs. Strassen-Gabeltauchen, Wheelie & Stoppie!
+    // 9. Progressives 3-Zonen 300-mm-MX-Fahrwerk (USD-Gabel + Umlenkung) vs. Strassen-Gabeltauchen!
     const axG = ax / g;
     if (isMx) {
-      // Dynamisches 300-mm-Feder-Daempfer-System (reagiert real auf Whoops, Pre-Load, Landungen & Bremsen!)
       const stiff = P.sxStiff || 1.0;
       const fTrav = P.forkTravel || 0.305, rTrav = P.rearTravel || 0.300;
-      const preloadSag = M.preloadPeak * 0.068;
-      const fStatic = Math.max(0.02, Math.min(fTrav * 0.85, 0.068 + preloadSag + Math.max(0, -axG) * 0.095 * (1 + 0.20 * leanFwd)));
-      const rStatic = Math.max(0.02, Math.min(rTrav * 0.85, 0.072 + preloadSag * 1.15 + Math.max(0, axG) * 0.092 * (1 + 0.20 * leanBack)));
-      const bumpIn = bInfo.hasRelief ? Math.max(-5.0, Math.min(6.5, groundVz * 0.35)) : 0;
-      const kF = 105 * stiff, cF = 15.5 * Math.sqrt(stiff);
-      const kR = 98 * stiff, cR = 14.8 * Math.sqrt(stiff);
-      const fAcc = kF * (fStatic - M.forkComp) - cF * M.forkVel + bumpIn * 8.5;
-      const rAcc = kR * (rStatic - M.rearComp) - cR * M.rearVel + bumpIn * 7.8;
+      const preloadSag = M.preloadPeak * 0.072;
+      // Sprungflanken-Stuetze (Mid-Stroke Hold-Up auf steilen Absprung-Rampen -> sauberer Pop!)
+      const faceLoad = (bInfo.hasRelief && bInfo.slopeF > 0.12 && v > 5.0)
+        ? Math.min(0.052, bInfo.slopeF * v * 0.0072) : 0;
+      const sandNoseDive = gripRes.sandBog * 0.042 - gripRes.sandSurf * 0.022;
+      const whoopFrontLight = -M.whoopSkim * 0.024 + whoopBad * 0.036;
+      const fStatic = Math.max(0.015, Math.min(fTrav * 0.85, 0.068 + preloadSag + faceLoad * 0.90 + sandNoseDive + whoopFrontLight + Math.max(0, -axG) * 0.095 * (1 + 0.20 * leanFwd)));
+      const rStatic = Math.max(0.015, Math.min(rTrav * 0.85, 0.072 + preloadSag * 1.18 + faceLoad * 1.05 + Math.max(0, axG) * 0.095 * (1 + 0.22 * leanBack)));
+
+      // Getrennte Vorder-/Hinterrad-Bodenanregung fuer echtes Wellenlaufen ueber Whoops!
+      const bumpF = bInfo.hasRelief ? Math.max(-5.5, Math.min(7.0, (frontGroundVz * 0.72 + groundVz * 0.28) * 0.36)) : 0;
+      const bumpR = bInfo.hasRelief ? Math.max(-5.5, Math.min(7.0, (rearGroundVz * 0.72 + groundVz * 0.28) * 0.36)) : 0;
+
+      // 3-Zonen-Federkennlinie: 0..65 % plueschig, 65..80 % straffer Mid-Stroke, 80..100 % hydraulischer Durchschlags-Konus!
+      const progSpring = (u) => {
+        if (u < 0.65) return 0.82 + 0.28 * (u / 0.65);
+        if (u < 0.80) return 1.10 + 0.38 * ((u - 0.65) / 0.15);
+        const ub = Math.min(1, (u - 0.80) / 0.20);
+        return 1.48 + 2.60 * ub * ub;
+      };
+      const progDamp = (u, vel) => {
+        const rebMul = vel < 0 ? 1.24 : 1.0;
+        const botMul = (vel > 0 && u > 0.78) ? (1 + 1.80 * Math.min(1, (u - 0.78) / 0.22)) : 1.0;
+        return rebMul * botMul;
+      };
+
+      const uF = Math.max(0, Math.min(1, M.forkComp / fTrav));
+      const uR = Math.max(0, Math.min(1, M.rearComp / rTrav));
+      const kF = 104 * stiff * progSpring(uF);
+      const cF = 14.5 * Math.sqrt(stiff) * progDamp(uF, M.forkVel);
+      const kR = 96 * stiff * progSpring(uR);
+      const cR = 13.8 * Math.sqrt(stiff) * progDamp(uR, M.rearVel);
+      const fAcc = kF * (fStatic - M.forkComp) - cF * M.forkVel + bumpF * 9.2 + whoopBad * 2.2;
+      const rAcc = kR * (rStatic - M.rearComp) - cR * M.rearVel + bumpR * 8.6;
       M.forkVel += fAcc * sdt;
       M.rearVel += rAcc * sdt;
       M.forkComp += M.forkVel * sdt;
       M.rearComp += M.rearVel * sdt;
       if (M.forkComp < 0) { M.forkComp = 0; if (M.forkVel < 0) M.forkVel = 0; }
-      else if (M.forkComp > fTrav) { M.forkComp = fTrav; if (M.forkVel > 0) M.forkVel *= -0.15; }
+      else if (M.forkComp > fTrav) { M.forkComp = fTrav; if (M.forkVel > 0) M.forkVel *= -0.10; }
       if (M.rearComp < 0) { M.rearComp = 0; if (M.rearVel < 0) M.rearVel = 0; }
-      else if (M.rearComp > rTrav) { M.rearComp = rTrav; if (M.rearVel > 0) M.rearVel *= -0.15; }
+      else if (M.rearComp > rTrav) { M.rearComp = rTrav; if (M.rearVel > 0) M.rearVel *= -0.10; }
       M.forkDive = M.forkComp;
       M.rearSquat = M.rearComp;
     } else {
@@ -1043,33 +1206,47 @@
       const stoppieF = Math.min(1, (leanFwd - 0.22) / 0.78);
       pitchZiel = -Math.min(0.24, (-axG - stoppieSchwelle) * 0.32 * stoppieF);
     }
+    // Whoops-Skimming & Sand-Surfen halten das Vorderrad federleicht ueber den Kuppen (nie Stoppie!)
+    if (isMx && brIn < 0.15 && M.vx > 5.0 && pitchZiel >= 0) {
+      const lightFront = Math.max(M.whoopSkim * 0.13, gripRes.sandSurf * 0.085);
+      if (lightFront > pitchZiel) pitchZiel = lightFront;
+    }
     const pAcc = 44 * (pitchZiel - M.wheelie) - 11 * M.wheelieRate;
     M.wheelieRate += pAcc * sdt;
     M.wheelie = Math.max(-0.26, Math.min(0.45, M.wheelie + M.wheelieRate * sdt));
-    if (pitchZiel >= 0 && M.wheelie < 0 && leanFwd <= 0.22 && Math.abs(M.wheelie) < 0.004) {
+    if (pitchZiel >= 0 && M.wheelie < 0 && leanFwd <= 0.22) {
       M.wheelie = 0;
       if (M.wheelieRate < 0) M.wheelieRate = 0;
     }
 
-    // 10. 3D-Sprung-Erkennung am Absprung (Slope Launch + Pre-Load Pop + Scrub!)
+    // 10. 3D-Sprung-Erkennung am Absprung (echte ballistische Kuppenabloesung + Pre-Load Pop + Scrub + Lip-Carve Whip!)
     if (bInfo.hasRelief) {
       const bNext = vfMotoBodenInfo(VF.x, VF.y, VF.h, P, mxOpt);
       const slopeNow = bNext.slopeF;
       const slopeTanNow = Math.tan(Math.max(-0.85, Math.min(0.95, slopeNow)));
-      // Spitzensteigung der Lippe ueber ~85 ms merken (sauberer Absprung an scharfen FMX/MX-Lippen!)
+      // Spitzensteigung der Lippe ueber ~150 ms merken (sauberer Absprung an runden Tabletops & scharfen FMX-Lippen!)
       if (slopeNow > M.rampSlope) M.rampSlope = slopeNow;
-      else M.rampSlope *= Math.exp(-sdt / 0.085);
+      else M.rampSlope *= Math.exp(-sdt / 0.15);
 
       const vzGround = M.vx * slopeTanNow;
-      const predZ = M.worldZ + M.vz * sdt - 0.5 * g * sdt * sdt;
-      const crestBreak = M.vx > 5.0 && M.rampSlope > 0.11 && (slopeNow < M.rampSlope - 0.065);
-      const dropOff = M.vx > 4.8 && (predZ > bNext.zM + (isMx ? 0.042 : 0.085));
-      const seatPop = isMx && M.preloadTimer > 0 && M.vx > 6.0 && M.rampSlope > 0.065 && slopeNow < M.rampSlope - 0.03;
+      // Echte Newton-Abloesung: sobald die Kuppe schneller abfaellt als g, verliert das Rad Bodenkontakt (kein Kleben am Tabletop!)
+      // Beim sauberen Whoops-Skimming (hohe bumpRough + whoopSkim, kleine Wellen < 0.40 rad) bleibt das Hinterrad kraftschluessig ueber den Kuppen!
+      const whoopHold = (isMx && M.bumpRough > 0.25 && M.whoopSkim > 0.15 && M.rampSlope < 0.40)
+        ? Math.min(1, M.whoopSkim * 1.25) : 0;
+      const vzBallistic = M.vz - g * sdt;
+      const unloading = M.vx > 4.8 && (vzBallistic > vzGround + 0.02);
+      const predVz = unloading ? vzBallistic : vzGround;
+      const predZ = unloading ? (M.worldZ + M.vz * sdt - 0.5 * g * sdt * sdt) : bNext.zM;
+      const droopGap = predZ - bNext.zM;
+      const droopThresh = isMx ? (0.055 + whoopHold * 0.13) : 0.095;
+      const crestBreak = M.vx > 5.0 && M.rampSlope > (0.11 + whoopHold * 0.28) && (slopeNow < M.rampSlope - 0.065);
+      const dropOff = M.vx > 4.8 && (droopGap > droopThresh);
+      const seatPop = isMx && M.preloadTimer > 0 && M.vx > 6.0 && M.rampSlope > 0.065 && slopeNow < M.rampSlope - 0.025;
 
       if (crestBreak || dropOff || seatPop) {
-        const launchSlope = Math.max(slopeNow, M.rampSlope * 0.96);
-        let baseVz = Math.max(M.vz, M.vx * Math.tan(Math.max(0, Math.min(0.96, launchSlope))));
-        if (baseVz > (isMx ? 1.30 : 2.10) || (predZ - bNext.zM) > 0.12) {
+        const launchSlope = Math.max(slopeNow, M.rampSlope * 0.94);
+        let baseVz = Math.max(predVz, M.vx * Math.tan(Math.max(0, Math.min(0.96, launchSlope))) * (dropOff ? 0.88 : 1.0));
+        if (baseVz > (isMx ? 1.45 : 2.15) || droopGap > 0.12) {
           // SCRUB: starke Schraeglage (|lean| > 0.45) + Gewicht nach vorn (leanY > 0.30) -> -25 bis -35 % Hoehe!
           const isScrub = isMx && Math.abs(M.lean) > 0.45 && (M.leanY > 0.30 || rightGrip > 0.45);
           if (isScrub) {
@@ -1081,15 +1258,27 @@
             const sg = Math.sign(M.lean || 1);
             M.whipRoll = sg * (0.58 + 0.28 * scrubStr);
             M.whipYaw = sg * (0.36 + 0.24 * scrubStr);
+            M.whipYawVel = sg * (1.8 + 1.2 * scrubStr);
+            M.whipRollVel = sg * (1.6 + 1.0 * scrubStr);
             M.preloadTimer = 0; M.preloadCharge = 0;
-          } else if (M.preloadTimer > 0 && M.preloadCharge > 0.10) {
-            // PRE-LOAD / SEAT-BOUNCE: +18 bis +28 % zusaetzlicher Absprung-Pop!
-            const popFrac = (0.18 + 0.10 * Math.min(1, M.preloadCharge)) * (P.preloadPop || 1.0);
-            baseVz = baseVz * (1 + popFrac) + 0.45 * M.preloadCharge;
-            M.preloadTimer = 0; M.preloadCharge = 0;
-            M.scrubActive = 0;
           } else {
+            if (M.preloadTimer > 0 && M.preloadCharge > 0.10) {
+              // PRE-LOAD / SEAT-BOUNCE: +18 bis +28 % zusaetzlicher Absprung-Pop!
+              const popFrac = (0.18 + 0.10 * Math.min(1, M.preloadCharge)) * (P.preloadPop || 1.0);
+              baseVz = baseVz * (1 + popFrac) + 0.45 * M.preloadCharge;
+              M.preloadTimer = 0; M.preloadCharge = 0;
+            }
             M.scrubActive = 0;
+            // Lip-Carve-Impuls fuer muhelose 1-Stick- & Tastatur-MotoWhips direkt aus dem Absprung heraus!
+            const carveSig = Math.abs(steerRoh) > 0.25 ? steerRoh : M.lipCarve;
+            if (isMx && (Math.abs(carveSig) > 0.25 || Math.abs(M.lean) > 0.22)) {
+              const agil0 = P.whipAgil || 1.0;
+              const dir = Math.sign(Math.abs(carveSig) > 0.25 ? carveSig : M.lean);
+              const mag = Math.min(1, Math.max(Math.abs(carveSig), Math.abs(M.lean) * 0.85));
+              M.whipRoll = Math.max(-0.55, Math.min(0.55, M.lean * 0.55));
+              M.whipYawVel = dir * (2.4 + 2.2 * mag) * agil0;
+              M.whipRollVel = dir * (2.0 + 1.8 * mag) * agil0;
+            }
           }
           M.airborne = true;
           M.airTime = 0;
@@ -1106,6 +1295,11 @@
           M.vz = vzGround;
           M.airZ = 0;
         }
+      } else if (unloading && droopGap > 0) {
+        // Rad federt waehrend der Kuppen-Entlastung kurz durch den statischen Sag aus (noch kein voller Sprung!)
+        M.worldZ = predZ;
+        M.vz = predVz;
+        M.airZ = droopGap;
       } else {
         M.worldZ = bNext.zM;
         M.vz = vzGround;
@@ -1117,18 +1311,19 @@
       M.airZ = 0;
     }
 
-    // 11. Fahrer-Haltung: Strasse (Hanging-Off + Knee-Down) vs. MX (Attack-Pose + Inside Leg-Out!)
+    // 11. Fahrer-Haltung: Strasse (Hanging-Off + Knee-Down) vs. MX (Attack-Pose + Berm-Sitz + Inside Leg-Out!)
     const hangZiel = Math.max(-1, Math.min(1, (M.lean / Math.max(0.25, maxLeanRad * 0.85)) * 0.82 + steerCmd * 0.28 * speedBlend));
     M.hangOff += (hangZiel - M.hangOff) * Math.min(1, sdt * 7.5);
     if (isMx) {
-      // MX: Stehende Attack-Position ueber Whoops/Wellen/Geraden, kurzes Hinsetzen in engen Anliegerkurven!
-      const inTurn = Math.max(0, Math.min(1, (absLean - 0.16) / 0.42));
-      const standZiel = Math.max(0, Math.min(1, 0.72 + M.bumpRough * 0.45 - inTurn * 0.65 * (1 - M.bumpRough * 0.6) - M.preloadPeak * 0.45));
-      M.standPose += (standZiel - M.standPose) * Math.min(1, sdt * 7.0);
-      const legL = Math.max(0, Math.min(1, (-M.lean - 0.14) / 0.44)) * (1 - M.standPose * 0.55);
-      const legR = Math.max(0, Math.min(1, ( M.lean - 0.14) / 0.44)) * (1 - M.standPose * 0.55);
-      M.legOutL += (legL - M.legOutL) * Math.min(1, sdt * 10.5);
-      M.legOutR += (legR - M.legOutR) * Math.min(1, sdt * 10.5);
+      // MX: Stehende Attack-Position ueber Whoops/Wellen/Geraden, weiches Vor-auf-den-Tank-Setzen in Anliegerkurven!
+      const inTurn = Math.max(0, Math.min(1, (absLean - 0.14) / 0.38 + M.bermLock * 0.42));
+      const standZiel = Math.max(0.05, Math.min(1, 0.78 + M.bumpRough * 0.42 + M.whoopSkim * 0.20 - inTurn * 0.74 * (1 - M.bumpRough * 0.55) - M.preloadPeak * 0.48));
+      M.standPose += (standZiel - M.standPose) * Math.min(1, sdt * 7.5);
+      const legSitF = Math.max(0.15, 1 - M.standPose * 0.72);
+      const legL = Math.max(0, Math.min(1, (-M.lean - 0.12) / 0.38)) * legSitF;
+      const legR = Math.max(0, Math.min(1, ( M.lean - 0.12) / 0.38)) * legSitF;
+      M.legOutL += (legL - M.legOutL) * Math.min(1, sdt * 11.0);
+      M.legOutR += (legR - M.legOutR) * Math.min(1, sdt * 11.0);
       M.kneeL = 0; M.kneeR = 0;
     } else {
       M.standPose = 0;
@@ -1143,13 +1338,93 @@
     M.wheelRotF = (M.wheelRotF + M.vx * sdt / P.rV) % (Math.PI * 2);
     M.wheelRotR = (M.wheelRotR + M.vx * (1 + M.rearSlip * 0.55) * sdt / P.rH) % (Math.PI * 2);
 
-    if ((M.rearSlip > 0.22 || M.roostBurst > 0 || (isMx && bInfo.source === 'mx' && M.vx > 8 && (bInfo.mat === 2 || M.rearSlip > 0.12)))
+    if ((M.rearSlip > 0.22 || M.roostBurst > 0 || (isMx && bInfo.source === 'mx' && M.vx > 8 && (bInfo.mat === 2 || M.bermLock > 0.35 || M.rearSlip > 0.12)))
       && typeof vfRauchSchritt === 'function') {
       vfRauchSchritt(sdt, Math.max(M.vx, M.roostBurst > 0 ? 14 : 0), true);
     }
 
+    vfMxKameraUpdate(M, sdt, bInfo, isMx);
     M.gasAlt = gasIn; M.bremseAlt = brIn;
     vfMotoSyncApp(M, st, gasIn, brIn, skala);
+  }
+
+  // ---- Geglaettete MX-vs-ATV-Legends Verfolgerkamera-Dynamik (500 Hz) & Read-Only-Export vfMxKameraDaten() ----
+  function vfMxKameraUpdate(M, sdt, bInfo, isMx) {
+    const D = M.camDyn || (M.camDyn = { distAdd: 0, hochAdd: 0, fovAdd: 0, latOff: 0, pitchLag: 0, heaveLag: 0, groundSmoothZ: 0, groundSmoothInit: false });
+    if (!isMx) {
+      D.distAdd = 0; D.hochAdd = 0; D.fovAdd = 0; D.latOff = 0; D.pitchLag = 0; D.heaveLag = 0;
+      return;
+    }
+    const s = (typeof VF_EINHEITEN_JE_M === 'number' && VF_EINHEITEN_JE_M > 0) ? VF_EINHEITEN_JE_M : 1.86046;
+    const zNow = (bInfo && typeof bInfo.zM === 'number') ? bInfo.zM : (M.groundZ || 0);
+    if (!D.groundSmoothInit) { D.groundSmoothZ = zNow; D.groundSmoothInit = true; }
+    const gTau = M.bumpRough > 0.25 ? 0.19 : 0.11;
+    D.groundSmoothZ += (zNow - D.groundSmoothZ) * (1 - Math.exp(-sdt / gTau));
+
+    // Gedampfte Feder-Masse fuer spuerbares Landungs-Eintauchen (heaveLag)
+    const sagExcess = M.airborne ? 0 : Math.max(0, ((M.forkComp || 0) - 0.068 + (M.rearComp || 0) - 0.072) * 0.5);
+    const dipTarget = Math.min(0.28, sagExcess * 0.72);
+    const dipAcc = 34.0 * (dipTarget - M.camHeaveDip) - 10.5 * M.camHeaveVel;
+    M.camHeaveVel += dipAcc * sdt;
+    M.camHeaveDip = Math.max(-0.18, Math.min(0.36, M.camHeaveDip + M.camHeaveVel * sdt));
+
+    const speedFrac = Math.max(0, Math.min(1, (M.vx || 0) / 34.0));
+    const whipMag = Math.abs(M.whipYaw || 0);
+    const rollMag = Math.abs(M.whipRoll || 0);
+
+    // 1. distAdd (+0..+1.8 Welteinheiten): Speed + Airtime + MotoWhip Pullback
+    const distT = Math.min(1.80,
+      Math.pow(speedFrac, 1.30) * 0.65
+      + (M.airborne ? Math.min(0.85, 0.24 + (M.airZ || 0) * 0.14 + (M.airTime || 0) * 0.22) : 0)
+      + Math.min(0.45, whipMag * 0.34 + rollMag * 0.14));
+    D.distAdd += (distT - D.distAdd) * (1 - Math.exp(-sdt / 0.22));
+
+    // 2. hochAdd: leichtes Anheben im Sprung-Sinkflug, damit der Landehang immer im Bild bleibt!
+    const descentLift = (M.airborne && (M.vz || 0) < -0.4)
+      ? Math.min(1.15, (-(M.vz || 0) / 9.0) * 0.65 + Math.min(0.50, (M.airZ || 0) * 0.11))
+      : 0;
+    const hochT = Math.max(-0.15, Math.min(1.20, descentLift - speedFrac * 0.08));
+    D.hochAdd += (hochT - D.hochAdd) * (1 - Math.exp(-sdt / 0.20));
+
+    // 3. fovAdd (+0..+7°): dynamischer Tempo-, Downslope-Flow- & Berm-Exit-FOV-Boost!
+    const flowKick = Math.min(1, (M.landFlowBoost || 0) * 1.6) * 1.7
+      + Math.min(1, (M.bermExitBoost || 0) * 1.5) * (M.bermLock < 0.28 ? 0.9 : 0)
+      + Math.min(1.4, whipMag * 1.15 + (M.airborne ? 0.45 : 0));
+    const fovT = Math.max(0, Math.min(7.0, Math.pow(speedFrac, 1.32) * 4.2 + flowKick));
+    D.fovAdd += (fovT - D.fovAdd) * (1 - Math.exp(-sdt / 0.25));
+
+    // 4. latOff: weiche Berm- & Whip-Seitenfuehrung, damit das Bike dynamisch durch den Bildrahmen fliegt!
+    const latM = M.airborne
+      ? (-Math.sin(M.whipYaw || 0) * 0.48 - (M.whipRoll || 0) * 0.18)
+      : (-M.hangOff * (0.28 + 0.16 * (M.bermLock || 0)) - M.lean * 0.16);
+    const latT = Math.max(-1.25, Math.min(1.25, latM * s));
+    D.latOff += (latT - D.latOff) * (1 - Math.exp(-sdt / 0.18));
+
+    // 5. pitchLag & heaveLag: gedampftes vertikales Landungsgewicht & seidiges Whoops-Gleiten
+    const heaveT = Math.max(-0.95, Math.min(0.95, ((D.groundSmoothZ - zNow) * 0.65 - M.camHeaveDip) * s));
+    D.heaveLag += (heaveT - D.heaveLag) * (1 - Math.exp(-sdt / 0.08));
+
+    const pitchT = M.airborne
+      ? Math.max(-0.22, Math.min(0.22, Math.atan2(M.vz || 0, Math.max(8, M.vx || 0)) * 0.24))
+      : Math.max(-0.18, Math.min(0.18, -M.camHeaveDip * 0.22 + (M.slopeF || 0) * 0.12));
+    D.pitchLag += (pitchT - D.pitchLag) * (1 - Math.exp(-sdt / 0.18));
+  }
+
+  // Read-only Kamerazustand fuer MX-Bikes (verwendet von vfMotoKamera & optional 60d-virtuell.js / 60o-kamera.js)
+  function vfMxKameraDaten() {
+    const M = (typeof VF !== 'undefined' && VF) ? VF.moto : null;
+    const active = !!(M && M.P && M.P.offroad);
+    const D = (active && M.camDyn) ? M.camDyn : null;
+    return {
+      active,
+      appliedInMotoKam: true,
+      distAdd: D ? D.distAdd : 0,
+      hochAdd: D ? D.hochAdd : 0,
+      fovAdd: D ? D.fovAdd : 0,
+      latOff: D ? D.latOff : 0,
+      pitchLag: D ? D.pitchLag : 0,
+      heaveLag: D ? D.heaveLag : 0,
+    };
   }
 
   function vfMotoSyncApp(M, st, gasIn, brIn, skala) {
@@ -1251,9 +1526,14 @@
     const dHat = dRaw > 1e-5 ? [dVec[0] / dRaw, dVec[1] / dRaw, dVec[2] / dRaw] : d0Hat;
     const d = Math.max(Math.abs(l1 - l2) + 0.012, Math.min((l1 + l2) * 0.996, dRaw));
 
-    const poleBase = (elbowUp && pole0[1] < 0.22)
-      ? vfMotoNorm([pole0[0] + (S0[0] >= 0 ? 0.35 : -0.35) * elbowUp, pole0[1] + 0.38 * elbowUp, pole0[2]], pole0)
-      : pole0;
+    let poleBase = pole0;
+    if (elbowUp && elbowUp > 0) {
+      // Athletische Pro-MX-Attack-Position (kein Chicken-Wing!):
+      // Ellbogen kompakt hinter & leicht ueber den Griffen, Oberarme sauber nach unten-aussen (~-30°)!
+      const sgn = S0[0] >= 0 ? 1 : -1;
+      const atk = Math.max(0, Math.min(1, elbowUp));
+      poleBase = vfMotoNorm([sgn * (0.18 + 0.08 * atk), -0.68 + 0.14 * atk, -0.66], pole0);
+    }
     const poleRot = vfMotoDir(torsoLoc, poleBase);
     const prDot = poleRot[0] * dHat[0] + poleRot[1] * dHat[1] + poleRot[2] * dHat[2];
     const pPerp = vfMotoNorm([poleRot[0] - dHat[0] * prDot, poleRot[1] - dHat[1] * prDot, poleRot[2] - dHat[2] * prDot], pole0);
@@ -1315,9 +1595,9 @@
       const sagRefR = isMx ? 0.072 : 0.0;
       const dF = (M.forkDive || 0) - sagRefF;
       const dR = (M.rearSquat || 0) - sagRefR;
-      const pitchRad = (dF * 0.42 - dR * 0.35) - M.wheelie;
+      const pitchRad = isMx ? ((dF - dR) * 0.56 - M.wheelie) : ((dF * 0.42 - dR * 0.35) - M.wheelie);
       const zPivot = M.wheelie > 0.01 ? rig.rearAxle[2] : (M.wheelie < -0.01 ? rig.frontAxle[2] : 0.0);
-      const bodyDrop = isMx ? (dF * 0.42 + dR * 0.42) : (M.forkDive * 0.25 + M.rearSquat * 0.25);
+      const bodyDrop = isMx ? (dF * 0.46 + dR * 0.48) : (M.forkDive * 0.25 + M.rearSquat * 0.25);
       bikeW = vfKette(
         lage,
         vfT(contactShiftX, 0, zPivot),
@@ -1383,12 +1663,21 @@
       );
     }
 
-    // 4. Artikulierter 9-Teile-3D-Fahrer: Strasse (Hanging-Off, Tuck, Knee-Down) vs. MX (zentriertes Counter-Lean, Attack-Pose, Leg-Out!)
-    const hShiftX = isMx ? (M.hangOff * 0.048) : (-M.hangOff * P.riderHangMax);
-    const hShiftY = isMx ? (-Math.abs(M.hangOff) * 0.014) : (-Math.abs(M.hangOff) * 0.035);
-    const standRel = isMx ? ((M.standPose || 0) - 0.45) : 0;
-    const standY = isMx ? (standRel * 0.068) : 0;
-    const standZ = isMx ? (-standRel * 0.028) : 0;
+    // 4. Artikulierter 9-Teile-3D-Fahrer: Strasse (Hanging-Off, Tuck, Knee-Down) vs. MX (Attack-Pose, Berm-Sitz, Leg-Out & Whip-Counter-Lean!)
+    const susAbsorb = (isMx && !M.airborne)
+      ? Math.max(-0.022, Math.min(0.055, (((M.forkComp || 0) - sagRefF) + ((M.rearComp || 0) - sagRefR)) * 0.14))
+      : 0;
+    const airWhipShift = (isMx && M.airborne)
+      ? Math.max(-0.095, Math.min(0.095, M.hangOff * 0.088))
+      : (M.hangOff * 0.044);
+    const hShiftX = isMx ? airWhipShift : (-M.hangOff * P.riderHangMax);
+    const hShiftY = isMx ? (-Math.abs(M.hangOff) * 0.013 - susAbsorb) : (-Math.abs(M.hangOff) * 0.035);
+    const standPoseMx = isMx ? Math.max(0, Math.min(1, M.standPose || 0)) : 0;
+    const standRel = isMx ? (standPoseMx - 0.45) : 0;
+    const sitBerm = isMx && !M.airborne ? Math.max(0, Math.min(1, (0.55 - standPoseMx) / 0.50)) : 0;
+    const standY = isMx ? (standRel * 0.058) : 0;
+    // Im Attack-Stand Huefte leicht zurueck ueber den Rasten, im Anlieger geschmeidig nach vorn auf den Tank!
+    const standZ = isMx ? (-0.042 - standRel * 0.052 + sitBerm * 0.048) : 0;
     const pelvP = rig.pelvisPivot, torP = rig.torsoPivot, neckP = rig.neckPivot;
     const hipL = rig.hipL, hipR = rig.hipR;
 
@@ -1396,27 +1685,37 @@
     const pelvisW = vfKette(
       bikeW,
       vfT(pelvP[0] + hShiftX, pelvP[1] + hShiftY + standY, pelvP[2] + pelvShiftZ),
-      vfRz(isMx ? (-M.hangOff * 0.08) : (M.hangOff * 0.16)),
+      vfRz(isMx ? (-M.hangOff * (M.airborne ? 0.16 : 0.09)) : (M.hangOff * 0.16)),
       vfT(-pelvP[0], -pelvP[1], -pelvP[2])
     );
 
     const leanBackVis = Math.max(0, -(M.leanY || 0));
-    const tuckPitch = M.tuck * (isMx ? 0.18 : 0.40) + (isMx ? (standRel * 0.14) : 0)
-      - leanBackVis * 0.22 - Math.max(0, -M.ax / 9.81) * 0.06 * (1 - Math.max(0, M.leanY || 0));
-    const torsoShiftY = hShiftY + standY * 0.92 - M.tuck * (isMx ? 0.024 : 0.052) + leanBackVis * 0.032;
-    const torsoShiftZ = M.tuck * (isMx ? 0.024 : 0.042) - leanBackVis * 0.045 + standZ * 0.85;
-    const torsoRoll = isMx ? (-M.hangOff * 0.16) : (M.hangOff * 0.30);
+    const leanFwdVis = Math.max(0, M.leanY || 0);
+    const tuckPitch = isMx
+      ? (0.04 + M.tuck * 0.12 + standRel * 0.10 + leanFwdVis * 0.12 - leanBackVis * 0.20 + susAbsorb * 0.85)
+      : (M.tuck * 0.40 - leanBackVis * 0.22 - Math.max(0, -M.ax / 9.81) * 0.06 * (1 - leanFwdVis));
+    const torsoShiftY = isMx
+      ? (hShiftY + standY * 0.92 - leanFwdVis * 0.020 + leanBackVis * 0.022 - M.tuck * 0.014)
+      : (hShiftY - M.tuck * 0.052 + leanBackVis * 0.032);
+    const torsoShiftZ = isMx
+      ? (standZ + leanFwdVis * 0.034 - leanBackVis * 0.052 + M.tuck * 0.016)
+      : (M.tuck * 0.042 - leanBackVis * 0.045);
+    const torsoRoll = isMx
+      ? (-M.hangOff * (M.airborne ? 0.30 : 0.18) - (M.airborne ? (M.whipRoll || 0) * 0.16 : 0))
+      : (M.hangOff * 0.30);
+    const torsoYaw = (isMx && M.airborne) ? Math.max(-0.24, Math.min(0.24, (M.whipYaw || 0) * 0.22)) : 0;
     const torsoLoc = vfKette(
-      vfT(torP[0] + hShiftX * 1.12, torP[1] + torsoShiftY, torP[2] + torsoShiftZ),
+      vfT(torP[0] + hShiftX * 1.08, torP[1] + torsoShiftY, torP[2] + torsoShiftZ),
+      vfRy(torsoYaw),
       vfRz(torsoRoll),
       vfRx(tuckPitch),
       vfT(-torP[0], -torP[1], -torP[2])
     );
     const torsoW = vfMal(bikeW, torsoLoc);
 
-    const totalTorsoRoll = M.lean + M.whipRoll * 0.6 + torsoRoll;
-    const headCounterRoll = -totalTorsoRoll * 0.56;
-    const apexYaw = -M.hangOff * 0.24 + M.whipYaw * 0.55;
+    const totalTorsoRoll = M.lean + M.whipRoll * 0.65 + torsoRoll;
+    const headCounterRoll = -totalTorsoRoll * 0.58;
+    const apexYaw = -M.hangOff * 0.24 + M.whipYaw * 0.58 - torsoYaw * 0.5;
     const headPitchUp = -tuckPitch * 0.72;
     const headW = vfKette(
       torsoW,
@@ -1429,22 +1728,25 @@
 
     let legLW, legRW;
     if (isMx) {
-      // MX: Innenbein gestreckt nach vorn-aussen in Anlieger-/Schotterkurven (Leg-Out!), im Stand gestreckte Knie!
+      // MX: Innenbein natuerlich nach vorn-aussen Richtung Vorderachse (Leg-Out!), bei MotoWhips drueckt Aussenstiefel auf die Raste!
       const lOutL = M.legOutL || 0, lOutR = M.legOutR || 0;
+      const whipLegBias = M.airborne ? Math.max(-1, Math.min(1, (M.whipRoll || 0) * 0.95 + (M.whipYaw || 0) * 0.45)) : 0;
+      const pushL = Math.max(0, whipLegBias) * 0.10;   // Bike kippt rechts -> linker (Aussen-)Stiefel drueckt Raste!
+      const pushR = Math.max(0, -whipLegBias) * 0.10;  // Bike kippt links -> rechter (Aussen-)Stiefel drueckt Raste!
       legLW = vfKette(
         bikeW,
-        vfT(hipL[0] + hShiftX * 0.75 + lOutL * 0.05, hipL[1] + hShiftY + standY * 0.78, hipL[2] + standZ * 0.7 + lOutL * 0.06),
-        vfRx(-lOutL * 0.72),
-        vfRy(lOutL * 0.24),
-        vfRz(-lOutL * 0.28),
+        vfT(hipL[0] + hShiftX * 0.88 + lOutL * 0.032, hipL[1] + hShiftY + standY * 0.82 - pushL * 0.22, hipL[2] + pelvShiftZ * 0.85 + lOutL * 0.072),
+        vfRy(lOutL * 0.16),
+        vfRz(lOutL * 0.13 + pushL * 0.45),
+        vfRx(-lOutL * 0.62 + pushL * 0.55),
         vfT(-hipL[0], -hipL[1], -hipL[2])
       );
       legRW = vfKette(
         bikeW,
-        vfT(hipR[0] + hShiftX * 0.75 - lOutR * 0.05, hipR[1] + hShiftY + standY * 0.78, hipR[2] + standZ * 0.7 + lOutR * 0.06),
-        vfRx(-lOutR * 0.72),
-        vfRy(-lOutR * 0.24),
-        vfRz(lOutR * 0.28),
+        vfT(hipR[0] + hShiftX * 0.88 - lOutR * 0.032, hipR[1] + hShiftY + standY * 0.82 - pushR * 0.22, hipR[2] + pelvShiftZ * 0.85 + lOutR * 0.072),
+        vfRy(-lOutR * 0.16),
+        vfRz(-lOutR * 0.13 - pushR * 0.45),
+        vfRx(-lOutR * 0.62 + pushR * 0.55),
         vfT(-hipR[0], -hipR[1], -hipR[2])
       );
     } else {
@@ -1465,8 +1767,8 @@
       );
     }
 
-    // 5. Exakte 2-Knochen-Arm-IK fuer linke & rechte Ober-/Unterarme + Haende (MX mit Ellbogen-hoch Attack-Pole!)
-    const elbowUp = isMx ? (0.45 + 0.55 * (M.standPose || 0)) : 0;
+    // 5. Exakte 2-Knochen-Arm-IK fuer linke & rechte Ober-/Unterarme + Haende (MX mit kompaktem Pro-Attack-Pole!)
+    const elbowUp = isMx ? (0.25 + 0.75 * standPoseMx) : 0;
     const armL = (rig.shoulderL && rig.elbowL && rig.wristL)
       ? vfMotoArmIK(bikeW, torsoLoc, forkLoc, rig.shoulderL, rig.elbowL, rig.wristL, elbowUp) : null;
     const armR = (rig.shoulderR && rig.elbowR && rig.wristR)
@@ -1556,29 +1858,42 @@
       return kc;
     }
 
-    // 2. Verfolger-Kameras ('verfolger' / 'nah' / 'naeher') - bleibt auf Flugbahn VF.h, damit 82°-Whips brutal gut aussehen!
+    // 2. Verfolger-Kameras ('verfolger' / 'nah' / 'naeher') - MX nutzt dynamische MX-vs-ATV-Legends-Kameradaten!
     if (id === 'verfolger' || id === 'nah' || id === 'naeher') {
       const nah = id === 'nah', naeher = id === 'naeher';
-      const whipZoom = Math.min(0.95, Math.abs(M.whipYaw || 0) * 0.55 + (M.airborne ? 0.35 : 0));
-      const hinten = ((naeher ? 2.55 : nah ? 3.25 : 4.05) + whipZoom * 0.65) * s;
-      const hoehe  = (naeher ? 1.38 : nah ? 1.56 : 1.76) * s + airS * 0.88;
-      const zielH  = (naeher ? 1.00 : nah ? 1.06 : 1.12) * s + airS * 0.96;
-      const vor    = (naeher ? 5.0 : nah ? 6.5 : 8.0) * s;
-      const apexBlick = M.hangOff * 0.14;
+      const isMxCam = !!(M.P && M.P.offroad);
+      const vor = (naeher ? 5.0 : nah ? 6.5 : 8.0) * s;
+      const apexBlick = M.hangOff * (isMxCam ? 0.12 : 0.14);
       const rK = VF.h * Math.PI / 180 + apexBlick;
       const fxK = Math.sin(rK), fzK = -Math.cos(rK);
-      const seitOff = -M.hangOff * 0.24 * s;
+      let hinten, hoehe, zielH, seitOff, fovVal, chaseRoll;
+      if (isMxCam) {
+        const mxCam = vfMxKameraDaten();
+        hinten  = (naeher ? 2.55 : nah ? 3.25 : 3.95) * s + mxCam.distAdd;
+        hoehe   = (naeher ? 1.36 : nah ? 1.54 : 1.72) * s + airS * 0.90 + mxCam.hochAdd + mxCam.heaveLag;
+        zielH   = (naeher ? 1.00 : nah ? 1.06 : 1.12) * s + airS * 0.96 + mxCam.heaveLag * 0.35 + mxCam.pitchLag * vor * 0.35;
+        seitOff = mxCam.latOff;
+        fovVal  = (naeher ? 62 : nah ? 58 : 56) + mxCam.fovAdd;
+        chaseRoll = M.lean * 0.14 + (M.bermLock || 0) * (-Math.sign(M.slopeR || 0) * Math.min(0.10, Math.abs(M.slopeR || 0) * 0.18));
+      } else {
+        const whipZoom = Math.min(0.95, Math.abs(M.whipYaw || 0) * 0.55 + (M.airborne ? 0.35 : 0));
+        hinten  = ((naeher ? 2.55 : nah ? 3.25 : 4.05) + whipZoom * 0.65) * s;
+        hoehe   = (naeher ? 1.38 : nah ? 1.56 : 1.76) * s + airS * 0.88;
+        zielH   = (naeher ? 1.00 : nah ? 1.06 : 1.12) * s + airS * 0.96;
+        seitOff = -M.hangOff * 0.24 * s;
+        fovVal  = (naeher ? 62 : nah ? 58 : 56) + Math.min(6, whipZoom * 4);
+        chaseRoll = M.lean * 0.18;
+      }
       const sollRel = [-fxK * hinten + lx * seitOff, hoehe, -fzK * hinten + lz * seitOff];
       const tau = naeher ? 0.06 : nah ? 0.08 : 0.12;
       const a = 1 - Math.exp(-Math.max(0, dt || 0.016) / tau);
       VF.kamRel = (VF.kam && VF.kamRel) ? VF.kamRel.map((q, i) => q + (sollRel[i] - q) * a) : sollRel;
       VF.kam = [VF.x + VF.kamRel[0], VF.kamRel[1], VF.y + VF.kamRel[2]];
-      const chaseRoll = M.lean * 0.18;
       return {
         auge: VF.kam,
         ziel: [VF.x + fxK * vor, zielH, VF.y + fzK * vor],
         oben: [rx * Math.sin(chaseRoll), Math.cos(chaseRoll), rz * Math.sin(chaseRoll)],
-        fov: (naeher ? 62 : nah ? 58 : 56) + Math.min(6, whipZoom * 4),
+        fov: fovVal,
         nah: 0.2,
       };
     }

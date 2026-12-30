@@ -455,6 +455,42 @@
     };
   }
 
+  // Einheitliches, weiches Querschnitts-Hoehenprofil fuer Strassenbankett und Welt-Terrain (nahtlos bei out = 5.0..6.2).
+  function vfRallyeRandProfil(out, sideH, snow, hs, wx, wy) {
+    if (out <= 1.0) return -0.08 * (out / 1.0);
+    const n1 = vfRallyeNoise2(wx, wy);
+    const n2 = vfRallyeNoise2(wx * 2.4 + 97, wy * 2.4 - 41);
+    const nSlow = vfRallyeNoise2(wx * 0.25, wy * 0.25);
+    const vMix = vfRallyeSmooth((-sideH + 0.15) / 0.30);
+    let zHill = 0;
+    if (vMix < 0.999) {
+      const bankMul = 0.18 + 0.36 * Math.min(1.6, Math.max(0.0, sideH));
+      const bankTop = (0.34 * bankMul + 0.30 * snow) * (0.92 + 0.16 * nSlow);
+      if (out <= 2.4) {
+        const t = vfRallyeSmooth((out - 1.0) / 1.4);
+        zHill = -0.08 - (0.10 - 0.18 * snow) * t;
+      } else if (out <= 6.2) {
+        const t = vfRallyeSmooth((out - 2.4) / 3.8);
+        zHill = (-0.18 + 0.18 * snow) * (1 - t) + bankTop * t;
+      } else {
+        const t = Math.min(1, (out - 6.2) / 58.0);
+        const dFade = vfRallyeSmooth((out - 6.2) / 14.0);
+        const sMul = 0.35 + 0.65 * Math.min(2.2, Math.max(0.15, sideH));
+        const hill = (3.6 + 14.5 * n1 + 3.4 * (n2 - 0.5) * dFade) * hs * sMul * Math.pow(t, 1.35);
+        zHill = bankTop * (1 - 0.30 * t) + hill;
+      }
+    }
+    let zVal = 0;
+    if (vMix > 0.001) {
+      const drop = Math.max(0.0, -sideH);
+      const td = vfRallyeSmooth((out - 1.0) / 5.2);
+      const tD = out > 6.2 ? Math.min(1, (out - 6.2) / 48.0) : 0;
+      const dFade = out > 6.2 ? vfRallyeSmooth((out - 6.2) / 14.0) : 0;
+      zVal = -0.08 - (0.35 + 2.35 * drop) * td - (3.5 + 11.0 * drop) * Math.pow(tD, 1.05) + (2.0 * (n1 - 0.5) + 1.1 * (n2 - 0.5)) * dFade;
+    }
+    return zHill + (zVal - zHill) * vMix;
+  }
+
   // Exakt gleiches Querschnitts-Hoehenprofil fuer Mesh-Bau, Baeume, Kollisionen und Kamera.
   function vfRallyeProfilZ(p, q, wx, wy, surfMix) {
     const d = Math.abs(q), halb = p.halb, sg = q >= 0 ? 1 : -1;
@@ -481,29 +517,7 @@
       return edgeZ - 0.04 - 6.8 * ravine * rv;
     }
     const sideH = sg < 0 ? (p.sideHL !== undefined ? p.sideHL : 1.0) : (p.sideHR !== undefined ? p.sideHR : 1.0);
-    const n1 = vfRallyeNoise2(wx, wy), n2 = vfRallyeNoise2(wx * 2.4 + 97, wy * 2.4 - 41);
-    if (out <= 1.0) return edgeZ - 0.08 * (out / 1.0);
-    if (sideH < -0.05) {
-      const drop = -sideH;
-      const td = vfRallyeSmooth((out - 1.0) / 5.2);
-      const far = out > 6.2 ? Math.min(1, (out - 6.2) / 48.0) : 0;
-      return edgeZ - 0.08 - (0.35 + 2.35 * drop) * td - (3.5 + 11.0 * drop) * far + 0.14 * (n2 - 0.5);
-    }
-    const bankMul = 0.32 + 0.68 * Math.min(2.2, Math.max(0.0, sideH));
-    if (out <= 2.4) {
-      const t = vfRallyeSmooth((out - 1.0) / 1.4);
-      return edgeZ - 0.08 - (0.26 - 0.44 * snow) * t + 0.04 * n2;
-    }
-    if (out <= 6.2) {
-      const t = vfRallyeSmooth((out - 2.4) / 3.8);
-      const bankH = (1.15 * bankMul + 0.90 * snow) * t * (0.75 + 0.5 * n1);
-      return edgeZ - (0.34 - 0.44 * snow) * (1 - t) + bankH;
-    }
-    const hs = (surfMix ? surfMix.hillScale : 1.0) * (0.35 + 0.65 * Math.min(2.2, Math.max(0.15, sideH)));
-    const t = Math.min(1, (out - 6.2) / 58.0);
-    const baseBank = (1.15 * bankMul + 0.90 * snow) * (0.75 + 0.5 * n1);
-    const hill = (3.6 + 14.5 * n1 + 3.4 * (n2 - 0.5)) * hs * Math.pow(t, 1.05);
-    return edgeZ + baseBank * (1 - 0.30 * t) + hill;
+    return edgeZ + vfRallyeRandProfil(out, sideH, snow, surfMix ? surfMix.hillScale : 1.0, wx, wy);
   }
 
   // ---- Strecken- & Biom-Generator (driftfrei, streng vorwaerts, nie selbstschneidend) ----
@@ -1429,10 +1443,7 @@
       const m = (o && o.mix) || VF_RALLYE_SURFACES[1];
       const base = o ? o.pz : 0;
       const e = o ? Math.max(0, Math.abs(o.quer) - o.halb) : 40;
-      const n1 = vfRallyeNoise2(wx, wy), n2 = vfRallyeNoise2(wx * 2.4 + 97, wy * 2.4 - 41);
-      const tH = Math.min(1, Math.max(0, (e - 6.2) / 58.0));
-      const bTop = (1.15 + 0.90 * m.snowBank) * (0.75 + 0.5 * n1);
-      const wz = base + bTop * (1 - 0.30 * tH) + (3.6 + 14.5 * n1 + 3.4 * (n2 - 0.5)) * m.hillScale * Math.pow(tH, 1.05);
+      const wz = base + vfRallyeRandProfil(e, 1.0, m.snowBank, m.hillScale, wx, wy);
       return { x: wx, y: wz, z: wy, eMin: e, u: wx * 0.085, v: wy * 0.085, r: m.hillCol[0], g: m.hillCol[1], b: m.hillCol[2], sx: 0, sy: 0.42 };
     }
     // Pass 1: exaktes eMin und minNearRoadZ (mit exaktem Math.tan(camber) gegen Berg-Durchdringung bei starkem Banking).
@@ -1529,38 +1540,28 @@
     const zBase = zSum * iw, snow = snowSum * iw, hs = hsSum * iw, sideH = sideSum * iw, rav = ravSum * iw;
     const verge = [vr * iw, vg * iw, vb * iw];
     const hillC = [hr * iw, hg * iw, hb * iw];
-    const n1 = vfRallyeNoise2(wx, wy), n2 = vfRallyeNoise2(wx * 2.4 + 97, wy * 2.4 - 41);
     const nC = vfRallyeNoise2(wx * 1.9, wy * 1.9) - 0.5;
-    const bankMul = sideH < 0 ? 0.0 : (0.32 + 0.68 * Math.min(2.2, sideH));
-    const bankTop = (1.15 * bankMul + 0.90 * snow) * (0.75 + 0.5 * n1);
     let wz;
     if (eMin <= 3.2) {
       wz = Math.min(zBase, minNearRoadZ < Infinity ? minNearRoadZ : zBase) - 1.25 - 5.2 * rav;
     } else if (eMin <= 6.2) {
-      const u = vfRallyeSmooth((eMin - 3.2) / 3.0);
       if (rav > 0.15) {
         wz = (zBase - 1.25 - 5.8 * rav);
-      } else if (sideH < -0.05) {
-        wz = (zBase - 1.25) - (1.8 * (-sideH)) * u;
       } else {
-        wz = (zBase - 1.25) + (1.25 + bankTop) * u;
+        const u = vfRallyeSmooth((eMin - 3.2) / 2.0);
+        const profZ = zBase + vfRallyeRandProfil(eMin, sideH, snow, hs, wx, wy);
+        wz = (zBase - 1.25) + (profZ - (zBase - 1.25)) * u;
       }
       if (eMin < 4.6 && minNearRoadZ < Infinity && wz > minNearRoadZ - 0.35) {
         wz = minNearRoadZ - 0.35;
       }
     } else {
-      const tH = Math.min(1, (eMin - 6.2) / 58.0);
       if (rav > 0.15 && eMin < 24.0) {
         const rvF = rav * (1 - vfRallyeSmooth((eMin - 10.0) / 14.0));
-        const hill = (3.6 + 14.5 * n1 + 3.4 * (n2 - 0.5)) * hs * Math.pow(tH, 1.05);
-        wz = zBase - 6.8 * rvF + hill * (1 - rvF);
-      } else if (sideH < -0.05) {
-        const drop = -sideH;
-        wz = zBase - (1.8 + 13.5 * drop * Math.pow(tH, 0.95)) + (2.5 * (n1 - 0.5) + 1.4 * (n2 - 0.5)) * (0.4 + 0.6 * tH);
+        const profOut = vfRallyeRandProfil(eMin, Math.max(0.2, sideH), snow, hs, wx, wy);
+        wz = zBase - 6.8 * rvF + profOut * (1 - rvF);
       } else {
-        const sMul = 0.35 + 0.65 * Math.min(2.2, Math.max(0.15, sideH));
-        const hill = (3.6 + 14.5 * n1 + 3.4 * (n2 - 0.5)) * hs * sMul * Math.pow(tH, 1.05);
-        wz = zBase + bankTop * (1 - 0.30 * tH) + hill;
+        wz = zBase + vfRallyeRandProfil(eMin, sideH, snow, hs, wx, wy);
       }
     }
     const tCol = vfRallyeSmooth((eMin - 6.5) / 7.5);
@@ -1588,7 +1589,7 @@
     const o = vfRallyeProj(R, x, y);
     if (!o) return 0;
     const aq = Math.abs(o.quer);
-    const qA = o.halb + 2.8, qB = o.halb + 5.6;
+    const qA = o.halb + 4.8, qB = o.halb + 6.0;
     if (aq <= qA) {
       const pVirt = { z: o.pz, camber: o.camber, berm: o.berm, rutAmp: R.glatt ? 0 : o.rutAmp, halb: o.halb, sideHL: o.sideHL, sideHR: o.sideHR, ravine: o.ravine, isBridge: o.isBridge };
       return vfRallyeProfilZ(pVirt, o.quer, x, y, o.mix);
@@ -2335,10 +2336,7 @@
       const q = qs[j];
       const wx = p.x + p.nx * q, wy = p.y + p.ny * q;
       const isSkirt = (j === 0 || j === 14);
-      const sg = q >= 0 ? 1 : -1;
-      const wz = isSkirt
-        ? (p.z + sg * h * tanC - (mixGeom.snowBank > 0.5 ? 0.25 : 0.55) - (p.ravine || 0) * 6.8)
-        : vfRallyeProfilZ(p, q, wx, wy, mixGeom);
+      const wz = vfRallyeProfilZ(p, q, wx, wy, mixGeom) - (isSkirt ? 0.75 : 0.0);
       let vb = baseBlend;
       let mix = mixGeom;
       if (inTrans) {
@@ -2546,23 +2544,6 @@
       osc.start(now); osc.stop(now + 0.17);
     } catch (e) { /* ohne */ }
   }
-  function vfRallyeRock6(arr, cx, cy, cz, rad, c) {
-    const pts = [
-      [cx, cy + rad * 0.9, cz],
-      [cx - rad, cy - rad * 0.1, cz - rad * 0.4],
-      [cx + rad * 0.8, cy - rad * 0.1, cz - rad * 0.7],
-      [cx + rad * 0.9, cy - rad * 0.1, cz + rad * 0.6],
-      [cx - rad * 0.7, cy - rad * 0.1, cz + rad * 0.8],
-    ];
-    const tris = [[0, 1, 2], [0, 2, 3], [0, 3, 4], [0, 4, 1]];
-    for (let i = 0; i < tris.length; i++) {
-      const k = 0.82 + 0.08 * i;
-      for (let j = 0; j < 3; j++) {
-        const pt = pts[tris[i][j]];
-        arr.push(pt[0], pt[1], pt[2], c[0] * k, c[1] * k, c[2] * k);
-      }
-    }
-  }
   function vfRallyeBaumAdd(arr, cx, cy, cz, w, h, fichte, c) {
     const u0 = fichte ? 0.004 : 0.504, u1 = fichte ? 0.496 : 0.996;
     const angles = [0, 1.0472, 2.0944];
@@ -2625,22 +2606,6 @@
       p2[0], p2[1], p2[2], u1, v1, c0, c1, c2, a1,
       p3[0], p3[1], p3[2], u0, v1, c0, c1, c2, a1
     );
-  }
-  function vfRallyeZuschauerAdd(propVerts, flashes, x, y, z, fx, fz, rx, rz, s, rng) {
-    const jacken = [
-      [0.86, 0.16, 0.14], [0.14, 0.44, 0.84], [0.94, 0.72, 0.12],
-      [0.16, 0.64, 0.34], [0.92, 0.42, 0.12], [0.88, 0.88, 0.90], [0.22, 0.24, 0.30],
-    ];
-    const jc = jacken[Math.floor(rng() * jacken.length)];
-    const hose = [0.14 + rng() * 0.08, 0.16 + rng() * 0.10, 0.22 + rng() * 0.14];
-    const haut = [0.84, 0.66, 0.54];
-    const hS = 0.88 + rng() * 0.22;
-    vfRallyeBox6(propVerts, x, y, z, fx, fz, rx, rz, 0.24, 0.26, 0.72 * hS, hose, hose);
-    vfRallyeBox6(propVerts, x, y + 1.44 * hS, z, fx, fz, rx, rz, 0.28, 0.36, 0.62 * hS, jc, [jc[0] * 0.86, jc[1] * 0.86, jc[2] * 0.86]);
-    vfRallyeBox6(propVerts, x, y + 2.68 * hS, z, fx, fz, rx, rz, 0.20, 0.20, 0.24 * hS, haut, [haut[0] * 0.9, haut[1] * 0.9, haut[2] * 0.9]);
-    if (rng() < 0.38) {
-      flashes.push({ x, y: y + 2.48 * hS, z, s, phase: rng() * 6.28, period: 1.05 + rng() * 1.45 });
-    }
   }
   function vfRallyeTunnelPortalAdd(propVerts, p, style, isExit) {
     const h = p.halb + 1.55, H = 7.6, t = 1.65;
@@ -2712,7 +2677,8 @@
       const rM = rows[Math.max(0, r - 1)].verts, rP = rows[Math.min(rows.length - 1, r + 1)].verts;
       const rv = rows[r].verts;
       for (let c = 0; c < cols; c++) {
-        const cL = rv[Math.max(0, c - 1)], cR = rv[Math.min(cols - 1, c + 1)];
+        const cL = rv[c === 1 ? 1 : Math.max(0, c - 1)];
+        const cR = rv[c === cols - 2 ? cols - 2 : Math.min(cols - 1, c + 1)];
         const cB = rM[c], cF = rP[c];
         const ux = cR.x - cL.x, uy = cR.y - cL.y, uz = cR.z - cL.z;
         const vx = cF.x - cB.x, vy = cF.y - cB.y, vz = cF.z - cB.z;
@@ -2721,6 +2687,8 @@
         const nl = Math.hypot(nx, ny, nz) || 1;
         rv[c].nx = nx / nl; rv[c].ny = ny / nl; rv[c].nz = nz / nl;
       }
+      rv[0].nx = rv[1].nx; rv[0].ny = rv[1].ny; rv[0].nz = rv[1].nz;
+      rv[cols - 1].nx = rv[cols - 2].nx; rv[cols - 1].ny = rv[cols - 2].ny; rv[cols - 1].nz = rv[cols - 2].nz;
       if ((r & 7) === 7) yield;
     }
 
@@ -2800,7 +2768,7 @@
       return false;
     };
 
-    // 1. Sektor- / Zeitkontrolle-Tor + Service-Zelt + Zuschauer
+    // 1. Sektor- / Zeitkontrolle-Tor + Service-Zelt
     if (R.sektoren) {
       for (let si = 0; si < R.sektoren.length; si++) {
         const sec = R.sektoren[si];
@@ -2825,16 +2793,6 @@
             glbs.push({ id: 'zelt_service', x: zxW, y: lsZ.y - 0.12, z: zzW, xx: xxB, xz: xzB, zx: zxB, zz: zzB, sx: VF_RALLYE_MASSSTAB, sy: VF_RALLYE_MASSSTAB, sz: VF_RALLYE_MASSSTAB, rad: 12 });
             kollBoxen.push({ x: zxW, y: zzW, fx: p.fx, fy: p.fy, rx: p.nx, ry: p.ny, hl: 4.1, hw: 4.1, s: p.s, art: 'haus' });
             bildFootprints.push({ x: zxW, z: zzW, r: 8.5 });
-          }
-        }
-        for (const sg of [-1, 1]) {
-          for (let zk = 0; zk < 4; zk++) {
-            const qS = sg * (p.halb + 3.6 + rng() * 1.8), fOff = -10 + zk * 4.5 + (rng() - 0.5) * 1.5;
-            const sxW = p.x + p.nx * qS + p.fx * fOff, szW = p.y + p.ny * qS + p.fy * fOff;
-            const ls = vfRallyeLandSample(R, sxW, szW, chunkSegs);
-            if (ls.eMin >= 2.8 && Math.abs(ls.y - p.z) < 3.4 && !inBildFootprint(sxW, szW, 0.8)) {
-              vfRallyeZuschauerAdd(propVerts, flashes, sxW, ls.y, szW, p.fx, p.fy, p.nx, p.ny, p.s, rng);
-            }
           }
         }
       }
@@ -3078,15 +3036,6 @@
         }
       }
 
-      if (p0.dontCut && !isBr && !isTun && !inFord && Math.abs(dh) > 0.022 && r % 5 === 2) {
-        const sgIn = Math.sign(dh), qDc = sgIn * (p0.halb + 1.55);
-        const dx = p0.x + p0.nx * qDc, dz = p0.y + p0.ny * qDc;
-        if (vfRallyeMinClearance(chunkSegs, dx, dz, gIdx) >= 1.2) {
-          const dy = vfRallyeProfilZ(p0, qDc, dx, dz, m);
-          vfRallyeBox6(propVerts, dx, dy - 0.1, dz, p0.fx, p0.fy, p0.nx, p0.ny, 0.45, 0.42, 0.46, [0.52, 0.50, 0.46], [0.44, 0.42, 0.38]);
-        }
-      }
-
       const isSnow = m.hasSnowPoles > 0.35;
       if (!isBr && !isTun && !inFord && ((isSnow && r % 4 === 0) || (!isSnow && r % 5 === 2))) {
         for (const sg of [-1, 1]) {
@@ -3114,26 +3063,11 @@
           });
         }
       }
-      if (!isBr && !isTun && ((Math.abs(dh) > 0.044 && r % 6 === 3) || (inFord && r % 5 === 2))) {
-        const sg = Math.abs(dh) > 0.044 ? -Math.sign(dh) : (r % 2 === 0 ? 1 : -1);
-        const sideCheck = sg < 0 ? (p0.sideHL !== undefined ? p0.sideHL : 1) : (p0.sideHR !== undefined ? p0.sideHR : 1);
-        if (sideCheck > -0.15) {
-          const cntZ = Math.max(2, Math.round(4 * qualMul));
-          for (let zk = 0; zk < cntZ; zk++) {
-            const qS = sg * (p0.halb + 3.6 + rng() * 1.9), fOff = (zk - cntZ * 0.5) * 1.8 + (rng() - 0.5) * 0.8;
-            const sxW = p0.x + p0.nx * qS + p0.fx * fOff, szW = p0.y + p0.ny * qS + p0.fy * fOff;
-            const ls = vfRallyeLandSample(R, sxW, szW, chunkSegs);
-            if (ls.eMin >= 3.0 && Math.abs(ls.y - p0.z) < 3.4 && !inBildFootprint(sxW, szW, 0.8)) {
-              vfRallyeZuschauerAdd(propVerts, flashes, sxW, ls.y, szW, p0.fx, p0.fy, p0.nx, p0.ny, p0.s, rng);
-            }
-          }
-        }
-      }
       for (const sg of [-1, 1]) {
         const sgKey = String(sg);
         const curveSide = Math.abs(dh) > 0.018 && sg === -Math.sign(dh);
-        const zuschauer = (cid % 2 === 0 && sg === (cid % 4 === 0 ? 1 : -1) && r >= 5 && r <= 19);
-        const willBand = !hatPlanke && !isBr && !isTun && !inFord && !inDorf && (curveSide || zuschauer);
+        const randBand = (cid % 2 === 0 && sg === (cid % 4 === 0 ? 1 : -1) && r >= 5 && r <= 19);
+        const willBand = !hatPlanke && !isBr && !isTun && !inFord && !inDorf && (curveSide || randBand);
         if (willBand && r < rows.length - 2) {
           const qOff = sg * (p0.halb + 1.18);
           const bx = p0.x + p0.nx * qOff, bz = p0.y + p0.ny * qOff;
@@ -3151,20 +3085,6 @@
           }
         } else if (bandBau[sgKey]) {
           bandFlush(sgKey);
-        }
-      }
-      if (!isBr && !isTun && rng() < m.rockDens * 0.32 * qualMul) {
-        const sg = rng() < 0.5 ? -1 : 1;
-        const qOff = sg * (p0.halb + 3.8 + rng() * 14);
-        const rx = p0.x + p0.nx * qOff, rz = p0.y + p0.ny * qOff;
-        const rSz = 0.8 + rng() * 2.1;
-        if (!inBildFootprint(rx, rz, rSz + 1.0)) {
-          const ls = vfRallyeLandSample(R, rx, rz, chunkSegs);
-          if (ls.eMin >= 3.8 + rSz) {
-            const rCol = m.snowBank > 0.5 ? [0.46, 0.50, 0.56] : [0.44 * chBiome.rock[0], 0.43 * chBiome.rock[1], 0.40 * chBiome.rock[2]];
-            if (R.res && R.res.prog && R.res.prog.u3) vfU3FelsAdd(felsVerts, rx, ls.y, rz, rSz, m.snowBank, rng);
-            else vfRallyeRock6(propVerts, rx, ls.y, rz, rSz, rCol);
-          }
         }
       }
       const tMix = chBiome.treeMix || { nadel: 0.65, birke: 0.1, med: 0.0, warm: 0, busch: 0.35, dens: 1.0 };
@@ -3191,7 +3111,7 @@
               const bx = tx + (rng() - 0.5) * 9, bz = tz + (rng() - 0.5) * 9;
               if (!inBildFootprint(bx, bz, 1.5)) {
                 const lb = vfRallyeLandSample(R, bx, bz, chunkSegs);
-                if (lb.eMin >= 4.5) vfU3RallyeBusch(baeume, bx, lb.y, bz, m.snowBank, rng);
+                if (lb.eMin >= 9.5) vfU3RallyeBusch(baeume, bx, lb.y, bz, m.snowBank, rng);
               }
             }
           } else vfRallyeBaumAdd(baumVerts, tx, ls.y, tz, breite, hoehe, fichte, tc);

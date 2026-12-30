@@ -50813,6 +50813,7 @@
     try {
       stRallyeProbe((P) => {
         for (const id of VF_RALLYE_AUTOS) {
+          if (typeof vfIstMotorrad === 'function' && vfIstMotorrad(id)) continue;
           // 1. Im Stand traegt jede Achse ihren Anteil, der Aufbau wandert nicht.
           const s = P.auf(id, stRallyeStrecke(1, { n: 60 }), 0); for (let i = 0; i < 40; i++) P.bild(60, 0, 0, 0);
           let z = VF.rp; const g = s.m * 9.81, sum = z.fz4.reduce((a, b) => a + b, 0), vorn = (z.fz4[0] + z.fz4[1]) / sum, hub = z.fw.h - z.bo.z.reduce((a, b) => a + b, 0) / 4;
@@ -56712,4 +56713,113 @@
       if (merkTab && typeof showTab === 'function') showTab(merkTab.replace(/^tab-/, ''));
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Virtuell-Tasten (4 SVG-Buttons, Gas rechts aussen, Multi-Touch) & Spieler-1-Cockpit (Gating, mittiges HUD, Tasten + Regler) ok' };
+  });
+
+  // ===== v2.1.45: Infinite Rallye ohne Hückel/Randpersonen, Fotorealistische Fertigstrecken & MX vs ATV Legends =====
+  stAdd('v2.1.45: Infinite Rallye bereinigt, Fertigstrecken-Kanten/Markierungen & MX Compound PBR + Legends-Physik/IK', () => {
+    const f = [];
+    // 1. Infinite Rallye: keine Randpersonen/Kamera-Blitze, keine Fels-Hueckel, glattes Bankettprofil
+    if (typeof vfRallyeZuschauerAdd === 'function') f.push('vfRallyeZuschauerAdd existiert noch');
+    if (typeof vfRallyeRock6 === 'function') f.push('vfRallyeRock6 existiert noch');
+    if (typeof vfRallyeRandProfil !== 'function') f.push('vfRallyeRandProfil fehlt');
+    else {
+      const r0 = vfRallyeRandProfil(0.2, 0.5, 0.0, 1.0, 10, 20);
+      const r1 = vfRallyeRandProfil(5.2, 0.5, 0.0, 1.0, 10, 20);
+      const r2 = vfRallyeRandProfil(6.2, 0.5, 0.0, 1.0, 10, 20);
+      if (!Number.isFinite(r0) || !Number.isFinite(r1) || !Number.isFinite(r2)) f.push('vfRallyeRandProfil NaN');
+    }
+    if (typeof vfRallyeNeu === 'function' && typeof vfRallyeChunkBauen === 'function') {
+      const R = vfRallyeNeu(778899);
+      const ch = vfRallyeChunkBauen(null, R, 0);
+      if (!ch) f.push('Rallye-Chunk 0 fehlgeschlagen');
+      else {
+        if ((ch.flashes && ch.flashes.length) || 0) f.push('Rallye-Chunk hat noch Kamera-Blitze: ' + ch.flashes.length);
+        if ((ch.felsN || 0) > 0 || ch.felsBuf) f.push('Rallye-Chunk hat noch Fels-Hueckel: ' + ch.felsN);
+      }
+    }
+
+    // 2. Fertigstrecken: Grid-Ziffern, 3D-Saegezahn-Kerbs, Auslaufzonen-Hoehenschutz & alle 5 Strecken registriert
+    if (typeof vfFahrbahnSchrift !== 'function') f.push('vfFahrbahnSchrift fehlt');
+    for (const k of ['hockenheim', 'zolder', 'sachsenring', 'meppen', 'nordschleife', 'mx_compound']) {
+      if (!VF_FREIE[k]) f.push('VF_FREIE.' + k + ' fehlt');
+    }
+    if (VF_FREIE.mx_compound && !(VF_FREIE.mx_compound.baumMax >= 450)) {
+      f.push('mx_compound baumMax zu klein: ' + VF_FREIE.mx_compound.baumMax);
+    }
+      // Pruefe vfBelagKanteBereinigen direkt mit synthetischem Gelaende: im Kerb-Korridor strikt unter hY - 0.25, ausserhalb ueber Rasen
+      const merkGel = VF.gel;
+      try {
+        const N = 16 * 16;
+        const hArr = new Float32Array(N).fill(10.0);
+        const gArr = new Float32Array(N).fill(9.70);
+        const rArr = new Float32Array(N);
+        for (let iy = 0; iy < 16; iy++) for (let ix = 0; ix < 16; ix++) rArr[iy * 16 + ix] = (ix - 4) * 2.0;
+        VF.gel = { x0: 0, y0: 0, d: 2.0, nx: 16, ny: 16, h: hArr, g: gArr, rand: rArr, dem: { x0: 0, y0: 0, d: 32, nx: 2, ny: 2, h: new Float32Array(4).fill(10) } };
+        // Ein grosses Dreieck quer ueber die Kerbkante (r = -2 bis r = +8)
+        const tri = [6, 0, 10, 0, 0, 1, 1, 1,  16, 0, 10, 1, 0, 1, 1, 1,  11, 0, 18, 0.5, 1, 1, 1, 1];
+        const res = vfBelagKanteBereinigen(tri);
+        if (!res || res.length < 24) f.push('vfBelagKanteBereinigen leer');
+        else {
+          let unterGras = 0, ueberBahn = 0;
+          for (let i = 0; i + 7 < res.length; i += 8) {
+            const rx = vfGelRandAbstand(res[i], res[i + 2]), yv = res[i + 1];
+            if (rx > 0.16 && yv < 9.70 + 0.03) unterGras++;
+            if (rx <= 0.15 && yv > 10.0 - 0.25) ueberBahn++;
+          }
+          if (unterGras > 0) f.push('Auslauf-Ecken unter Rasen: ' + unterGras);
+          if (ueberBahn > 0) f.push('Auslauf-Ecken ueber Bahn: ' + ueberBahn);
+        }
+      } finally {
+        VF.gel = merkGel;
+      }
+
+    // 3. MX Compound: PBR-Texturen, Multi-Rut-Telemetry, Legends-Physik, Arm-IK & Kamera-Hook (ohne Trick-Overlays!)
+    if (typeof vfMxBoden !== 'function' || typeof vfMxKameraDaten !== 'function') {
+      f.push('vfMxBoden oder vfMxKameraDaten fehlt');
+    } else {
+      const b0 = vfMxBoden(0, 0);
+      for (const prop of ['z', 'zM', 'nx', 'ny', 'nz', 'mat', 'rut', 'rutDirX', 'rutDirZ', 'rutStrength', 'onTrack', 'isWhoop', 'isLip']) {
+        if (b0[prop] === undefined) f.push('vfMxBoden.' + prop + ' fehlt');
+      }
+      // Stichproben ueber die MX-Bahn: mindestens 1 Spurrillen-Punkt, 1 Whoop-Punkt und 1 Absprung-Lip
+      const mxDaten = vfMxStreckenDaten();
+      let hatRut = false, hatWhoop = false, hatLip = false;
+      if (mxDaten && Array.isArray(mxDaten.pts)) {
+        for (let i = 0; i < mxDaten.pts.length; i += 2) {
+          const p = mxDaten.pts[i], bb = vfMxBoden(p.x, p.y);
+          if (bb.rutStrength > 0.30 || bb.rut > 0.30) hatRut = true;
+          if (bb.isWhoop) hatWhoop = true;
+          if (bb.isLip) hatLip = true;
+        }
+      }
+      if (!hatRut) f.push('MX-Bahn hat keine Spurrillen (rutStrength)');
+      if (!hatWhoop) f.push('MX-Bahn hat keine Whoops (isWhoop)');
+      if (!hatLip) f.push('MX-Bahn hat keine Absprung-Lippen (isLip)');
+      // MX Arm-IK gegen Chicken-Wing pruefen (Oberarm nach unten geneigt, nicht horizontal/aufwaerts)
+      const I4 = typeof vfI === 'function' ? vfI() : [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+      const E0 = [0.415, 1.436, 0.01];
+      const ik = typeof vfMotoArmIK === 'function'
+        ? vfMotoArmIK(I4, I4, I4, [0.19, 1.398, -0.32], E0, [0.39, 1.13, 0.34], 0.35)
+        : null;
+      if (!ik || !ik.upperW || !ik.foreW) f.push('vfMotoArmIK fehlgeschlagen');
+      else {
+        const E1 = [
+          ik.upperW[0] * E0[0] + ik.upperW[4] * E0[1] + ik.upperW[8] * E0[2] + ik.upperW[12],
+          ik.upperW[1] * E0[0] + ik.upperW[5] * E0[1] + ik.upperW[9] * E0[2] + ik.upperW[13],
+          ik.upperW[2] * E0[0] + ik.upperW[6] * E0[1] + ik.upperW[10] * E0[2] + ik.upperW[14],
+        ];
+        const dy = E1[1] - 1.398;
+        if (!(dy < -0.05 && Math.abs(E1[0]) < 0.395)) f.push('MX Arm-IK noch Chicken-Wing: E1=' + E1.map((v) => v.toFixed(3)).join(','));
+      }
+      // MX Kamera-Daten: auf Strassen-Bike inaktiv (alles 0)
+      const merkM = VF.moto;
+      try {
+        VF.moto = null;
+        const kdAus = vfMxKameraDaten();
+        if (!kdAus || kdAus.active) f.push('vfMxKameraDaten aktiv ohne Moto');
+      } finally {
+        VF.moto = merkM;
+      }
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Rallye sauber (0 Blitze/Hueckel), 5 Fertigstrecken + Kanten/Grid ok, MX PBR/Spurrillen/Arm-IK/Kamera ok' };
   });

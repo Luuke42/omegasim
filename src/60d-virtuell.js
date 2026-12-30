@@ -1593,12 +1593,38 @@
     }
     return seite;
   }
-  // Striche der Buchstaben P, I, T in einem Feld 0..1 (u quer nach rechts, v in Fahrtrichtung, v = 0 zum Fahrer).
+  // Striche der Buchstaben P, I, T sowie Ziffern 0..9 fuer FIA-Startplatznummern (u quer nach rechts, v in Fahrtrichtung).
   const VF_PIT_GLYPHEN = {
     P: [[0, 0, 0, 1], [0, 1, 1, 1], [1, 1, 1, 0.5], [1, 0.5, 0, 0.5]],
     I: [[0.5, 0, 0.5, 1]],
     T: [[0, 1, 1, 1], [0.5, 1, 0.5, 0]],
+    '0': [[0.1, 0, 0.9, 0], [0.9, 0, 0.9, 1], [0.9, 1, 0.1, 1], [0.1, 1, 0.1, 0]],
+    '1': [[0.55, 0, 0.55, 1], [0.22, 0.80, 0.55, 1], [0.22, 0, 0.85, 0]],
+    '2': [[0.1, 1, 0.9, 1], [0.9, 1, 0.9, 0.5], [0.9, 0.5, 0.1, 0.5], [0.1, 0.5, 0.1, 0], [0.1, 0, 0.9, 0]],
+    '3': [[0.1, 1, 0.9, 1], [0.9, 1, 0.9, 0], [0.1, 0.5, 0.9, 0.5], [0.1, 0, 0.9, 0]],
+    '4': [[0.1, 1, 0.1, 0.48], [0.1, 0.48, 0.9, 0.48], [0.82, 1, 0.82, 0]],
+    '5': [[0.9, 1, 0.1, 1], [0.1, 1, 0.1, 0.52], [0.1, 0.52, 0.9, 0.52], [0.9, 0.52, 0.9, 0], [0.9, 0, 0.1, 0]],
+    '6': [[0.9, 1, 0.1, 1], [0.1, 1, 0.1, 0], [0.1, 0, 0.9, 0], [0.9, 0, 0.9, 0.5], [0.9, 0.5, 0.1, 0.5]],
+    '7': [[0.1, 1, 0.9, 1], [0.9, 1, 0.35, 0]],
+    '8': [[0.1, 0, 0.9, 0], [0.9, 0, 0.9, 1], [0.9, 1, 0.1, 1], [0.1, 1, 0.1, 0], [0.1, 0.5, 0.9, 0.5]],
+    '9': [[0.1, 0, 0.9, 0], [0.9, 0, 0.9, 1], [0.9, 1, 0.1, 1], [0.1, 1, 0.1, 0.52], [0.1, 0.52, 0.9, 0.52]],
   };
+  function vfFahrbahnSchrift(rand, cx, cy, tx, ty, text, W, H, strich, y, um, farbe) {
+    const rx = -ty, ry = tx, luecke = W * 0.42;
+    const breit = text.length * W + (text.length - 1) * luecke;
+    const h = strich * 0.5;
+    for (let k = 0; k < text.length; k++) {
+      const gl = VF_PIT_GLYPHEN[text[k]];
+      if (!gl) continue;
+      const u0 = -breit * 0.5 + k * (W + luecke);
+      for (const s of gl) {
+        const pt = (u, v) => [cx + rx * (u0 + u * W) + tx * (v - 0.5) * H, cy + ry * (u0 + u * W) + ty * (v - 0.5) * H];
+        const a = pt(s[0], s[1]), b = pt(s[2], s[3]);
+        let dx = b[0] - a[0], dy = b[1] - a[1]; const l = Math.hypot(dx, dy) || 1; dx /= l; dy /= l;
+        vfBand(rand, [[a[0] - dx * h, a[1] - dy * h], [b[0] + dx * h, b[1] + dy * h]], h, y, um, farbe);
+      }
+    }
+  }
   function vfPitSchrift(rand, pts, nrm, bucht, seite0, half, um) {
     const n = pts.length; if (n < 10) return;
     // Einfahrt: erster Punkt mit Bucht nach einem ohne
@@ -1917,29 +1943,54 @@
     // kommt darum auch auf Strecken mit eigener Aufstellung (gitter); die FIA-Startboxen nur ohne.
     const eigeneAufst = !!(VF.frei && VF.frei.gitter && Array.isArray(VF.frei.gitter.linien));
     if (echt && n > 30) {
-      // v1.8.214: echte Rennstrecken (Hockenheim, Zolder): Start-/Ziellinie mit Karokante + versetzte FIA-Startboxen vor Start/Ziel.
+      // v1.8.214 / v2.1.45: FIA-Start-/Ziellinie (3-reihiges Schachbrett + Zeitnahme-Kontraststreifen) + versetzte
+      // FIA-Startboxen 1..16 mit aufgemalten Startplatznummern, Pole-Doppelbalken und Start-Gummiabrieb.
       const p0 = pts[0], p1 = pts[1], dl = Math.hypot(p1.x - p0.x, p1.y - p0.y) || 1;
       const tx = (p1.x - p0.x) / dl, ty = (p1.y - p0.y) / dl, nx = nrm[0].x, ny = nrm[0].y;
-      const szP = (vor, quer) => [p0.x + tx * vor + nx * quer, 0.018, p0.y + ty * vor + ny * quer, um, -1];
-      vfViereck(rand, szP(-0.42, -half), szP(0.42, -half), szP(0.42, half), szP(-0.42, half), [0.95, 0.95, 0.93]);
-      const karoN = 16;
+      const szP = (vor, quer, yOff) => [p0.x + tx * vor + nx * quer, yOff || 0.019, p0.y + ty * vor + ny * quer, um, -1];
+      // Zeitnahme-Linie (duenner roter Induktionsstreifen hinter weisser Startlinie)
+      vfViereck(rand, szP(-0.56, -half, 0.019), szP(-0.42, -half, 0.019), szP(-0.42, half, 0.019), szP(-0.56, half, 0.019), [0.80, 0.14, 0.14]);
+      vfViereck(rand, szP(-0.42, -half, 0.020), szP(0.42, -half, 0.020), szP(0.42, half, 0.020), szP(-0.42, half, 0.020), [0.96, 0.96, 0.94]);
+      const karoN = 18;
       for (let k = 0; k < karoN; k++) {
         const q0 = -half + (2 * half) * k / karoN, q1 = -half + (2 * half) * (k + 1) / karoN;
-        for (const r of [0, 1]) {
-          const vA = 0.42 + r * 0.42, vB = vA + 0.42, dunkel = (k + r) % 2 === 1;
-          vfViereck(rand, szP(vA, q0), szP(vB, q0), szP(vB, q1), szP(vA, q1), dunkel ? [0.14, 0.14, 0.15] : [0.95, 0.95, 0.93]);
+        for (const r of [0, 1, 2]) {
+          const vA = 0.42 + r * 0.40, vB = vA + 0.40, dunkel = (k + r) % 2 === 1;
+          vfViereck(rand, szP(vA, q0, 0.020), szP(vB, q0, 0.020), szP(vB, q1, 0.020), szP(vA, q1, 0.020), dunkel ? [0.11, 0.11, 0.12] : [0.96, 0.96, 0.94]);
         }
       }
+      // Abschliessender feiner weisser Rand hinter dem Schachbrett
+      vfViereck(rand, szP(1.62, -half, 0.019), szP(1.78, -half, 0.019), szP(1.78, half, 0.019), szP(1.62, half, 0.019), [0.92, 0.92, 0.90]);
       const mTotal = n - 1;
       for (let g = 0; g < (eigeneAufst ? 0 : 16); g++) {
-        const backE = 11 + g * 14.8;   // 6 m vor der Linie, alle 8 m versetzt links/rechts
+        const backE = 11.5 + g * 14.8;   // 6 m vor der Linie, alle 8 m versetzt links/rechts
         let gi = mTotal, accG = 0;
         while (gi > 1 && accG < backE) { accG += Math.hypot(pts[gi].x - pts[gi - 1].x, pts[gi].y - pts[gi - 1].y); gi--; }
         const pg = pts[gi], pg1 = pts[(gi + 1) % mTotal], gl2 = Math.hypot(pg1.x - pg.x, pg1.y - pg.y) || 1;
         const gx = (pg1.x - pg.x) / gl2, gy = (pg1.y - pg.y) / gl2, gnx = nrm[gi].x, gny = nrm[gi].y;
-        const spurQ = (g % 2 === 0 ? -1 : 1) * half * 0.42, bw = 2.45, bl = 2.2, lwG = 0.14;
+        const spurQ = (g % 2 === 0 ? -1 : 1) * half * 0.42, bw = 2.48, bl = 2.4, lwG = 0.16;
         const gp = (v, q) => [pg.x + gx * v + gnx * (spurQ + q), pg.y + gy * v + gny * (spurQ + q)];
-        vfBand(rand, [gp(-bl, -bw), gp(0, -bw), gp(0, bw), gp(-bl, bw)], lwG, 0.016, um, [0.92, 0.92, 0.90]);
+        // FIA-Startklammer (vordere Bremslinie + seitliche Begrenzung + Pole-Akzent auf P1)
+        vfBand(rand, [gp(-bl, -bw), gp(0, -bw), gp(0, bw), gp(-bl, bw)], lwG, 0.017, um, [0.94, 0.94, 0.92]);
+        if (g === 0) vfBand(rand, [gp(-0.55, -bw * 0.92), gp(-0.55, bw * 0.92)], lwG * 0.9, 0.018, um, [0.90, 0.72, 0.14]);
+        // Gelbe Sichtlinie rechts/links neben der Box (FIA-Positionshilfe fuers Cockpit)
+        const sSg = g % 2 === 0 ? -1 : 1;
+        vfBand(rand, [gp(-0.15, sSg * (bw + 0.4)), gp(-0.15, sSg * (bw + 1.45))], 0.13, 0.017, um, [0.92, 0.76, 0.16]);
+        // Aufgemalte Startplatznummer (1..16) im vorderen Boxenfeld
+        const nrM = gp(-1.55, 0);
+        vfFahrbahnSchrift(rand, nrM[0], nrM[1], gx, gy, String(g + 1), 0.78, 1.55, 0.19, 0.018, um, [0.90, 0.90, 0.88]);
+        // Realistische dunkle Start-Gummistreifen (Burnout-Abrieb) in den vordersten 8 Boxen
+        if (g < 8) {
+          const gFade = 1 - g / 9;
+          const gc = [0.09 + 0.03 * (1 - gFade), 0.09 + 0.03 * (1 - gFade), 0.10 + 0.03 * (1 - gFade)];
+          for (const radQ of [-1.25, 1.25]) {
+            const pA = gp(-6.4, radQ), pB = gp(-0.6, radQ);
+            vfViereck(rand, [pA[0] - gnx * 0.42, 0.013, pA[1] - gny * 0.42, um, -1],
+              [pB[0] - gnx * 0.34, 0.013, pB[1] - gny * 0.34, um, -1],
+              [pB[0] + gnx * 0.34, 0.013, pB[1] + gny * 0.34, um, -1],
+              [pA[0] + gnx * 0.42, 0.013, pA[1] + gny * 0.42, um, -1], gc);
+          }
+        }
       }
     }
     // 28.11. (BESTELLT Gnen54, Toernerschleife V3): weitere Markierungen aus der DXF - Linienzuege mit Farbe,
@@ -2072,25 +2123,41 @@
       return [-(b[1] - a[1]) / l * hb * aussenVorz, (b[0] - a[0]) / l * hb * aussenVorz];
     });
     const stueck = (a, qa, b, qb, cBase, zahn0, zahn1, blockNr) => {
-      const k0 = 1.03 - 0.13 * zahn0, k1 = 1.03 - 0.13 * zahn1;
-      const pr = [[-1.0, 0.011, 0.85], [-0.72, 0.024, 1.0], [0.84, 0.020, 0.97], [1.0, 0.011, 0.86]];
+      // v2.1.45: Echter 3D-FIA-Saegezahn-Randstein mit buendiger Asphalt-Anlaufkante, angefaster Saegezahn-Krone,
+      // dezentem Reifen-Gummiabrieb an der Innenkante, dunkler Drainage-Fuge und FIA-Kunstrasen-/Betonbankett dahinter.
+      const k0 = 1.05 - 0.17 * zahn0, k1 = 1.05 - 0.17 * zahn1;
+      const hZ0 = 0.036 + 0.022 * (1 - zahn0), hZ1 = 0.036 + 0.022 * (1 - zahn1);
+      const abrieb = (blockNr % 3 === 0) ? 0.93 : 0.985;
+      const pr = [
+        [-1.08, 0.005, 0.005, 0.66],
+        [-0.94, 0.018, 0.018, 0.86 * abrieb],
+        [-0.56, hZ0, hZ1, 1.02 * abrieb],
+        [0.74, hZ0 * 0.86, hZ1 * 0.86, 0.96],
+        [0.94, 0.018, 0.018, 0.82],
+        [1.04, 0.004, 0.004, 0.64],
+      ];
       for (let r = 0; r + 1 < pr.length; r++) {
-        const s0 = pr[r][0], y0 = pr[r][1], f0 = pr[r][2], s1 = pr[r + 1][0], y1 = pr[r + 1][1], f1 = pr[r + 1][2];
-        const e0 = [a[0] + qa[0] * s0, y0, a[1] + qa[1] * s0, u, -1, cBase[0] * f0 * k0, cBase[1] * f0 * k0, cBase[2] * f0 * k0];
-        const e1 = [b[0] + qb[0] * s0, y0, b[1] + qb[1] * s0, u, -1, cBase[0] * f0 * k1, cBase[1] * f0 * k1, cBase[2] * f0 * k1];
-        const e2 = [b[0] + qb[0] * s1, y1, b[1] + qb[1] * s1, u, -1, cBase[0] * f1 * k1, cBase[1] * f1 * k1, cBase[2] * f1 * k1];
-        const e3 = [a[0] + qa[0] * s1, y1, a[1] + qa[1] * s1, u, -1, cBase[0] * f1 * k0, cBase[1] * f1 * k0, cBase[2] * f1 * k0];
+        const s0 = pr[r][0], y0a = pr[r][1], y0b = pr[r][2], f0 = pr[r][3];
+        const s1 = pr[r + 1][0], y1a = pr[r + 1][1], y1b = pr[r + 1][2], f1 = pr[r + 1][3];
+        const e0 = [a[0] + qa[0] * s0, y0a, a[1] + qa[1] * s0, u, -1, cBase[0] * f0 * k0, cBase[1] * f0 * k0, cBase[2] * f0 * k0];
+        const e1 = [b[0] + qb[0] * s0, y0b, b[1] + qb[1] * s0, u, -1, cBase[0] * f0 * k1, cBase[1] * f0 * k1, cBase[2] * f0 * k1];
+        const e2 = [b[0] + qb[0] * s1, y1b, b[1] + qb[1] * s1, u, -1, cBase[0] * f1 * k1, cBase[1] * f1 * k1, cBase[2] * f1 * k1];
+        const e3 = [a[0] + qa[0] * s1, y1a, a[1] + qa[1] * s1, u, -1, cBase[0] * f1 * k0, cBase[1] * f1 * k0, cBase[2] * f1 * k0];
         for (const e of [e0, e1, e2, e0, e2, e3]) ziel.push(e[0], e[1], e[2], e[3], e[4], e[5], e[6], e[7]);
       }
-      // Kleine dunkle Fugenrille am Steinstoss; auf der Nordschleife schmale verwitterte Beton-/Erdrinne statt GP-Kunstrasen.
+      // Drainage-Fuge + gruener FIA-Kunstrasen (GP-Strecken) bzw. verwitterte Eifel-Betonrinne (Nordschleife).
       if (mitRasen) {
         const istNordK = !!(typeof VF !== 'undefined' && VF.frei && VF.frei.echt && VF.frei.echt.info && VF.frei.echt.info.belagStil === 'nordschleife');
-        const rB = (istNordK ? 0.52 : 1.35) / Math.max(0.2, hb);
+        const rB = (istNordK ? 0.56 : 1.55) / Math.max(0.2, hb);
+        const fugeS = 1.04, fugeE = 1.04 + 0.14 / Math.max(0.2, hb);
+        const cFuge = istNordK ? [0.16, 0.16, 0.15] : [0.14, 0.15, 0.15];
+        vfViereck(ziel, [a[0] + qa[0] * fugeS, 0.008, a[1] + qa[1] * fugeS, u, -1], [b[0] + qb[0] * fugeS, 0.008, b[1] + qb[1] * fugeS, u, -1],
+          [b[0] + qb[0] * fugeE, 0.011, b[1] + qb[1] * fugeE, u, -1], [a[0] + qa[0] * fugeE, 0.011, a[1] + qa[1] * fugeE, u, -1], cFuge);
         const cg = istNordK
-          ? (blockNr % 2 ? [0.23, 0.24, 0.20] : [0.20, 0.22, 0.18])
-          : (blockNr % 2 ? [0.14, 0.33, 0.16] : [0.125, 0.30, 0.145]);
-        vfViereck(ziel, [a[0] + qa[0], 0.010, a[1] + qa[1], u, -1], [b[0] + qb[0], 0.010, b[1] + qb[1], u, -1],
-          [b[0] + qb[0] * (1 + rB), 0.009, b[1] + qb[1] * (1 + rB), u, -1], [a[0] + qa[0] * (1 + rB), 0.009, a[1] + qa[1] * (1 + rB), u, -1], cg);
+          ? (blockNr % 2 ? [0.24, 0.25, 0.21] : [0.21, 0.23, 0.19])
+          : (blockNr % 2 ? [0.11, 0.35, 0.15] : [0.095, 0.31, 0.135]);
+        vfViereck(ziel, [a[0] + qa[0] * fugeE, 0.011, a[1] + qa[1] * fugeE, u, -1], [b[0] + qb[0] * fugeE, 0.011, b[1] + qb[1] * fugeE, u, -1],
+          [b[0] + qb[0] * (fugeE + rB), 0.009, b[1] + qb[1] * (fugeE + rB), u, -1], [a[0] + qa[0] * (fugeE + rB), 0.009, a[1] + qa[1] * (fugeE + rB), u, -1], cg);
       }
     };
     let rest = sl, k2 = 0, blockNr = 0;
@@ -3543,7 +3610,9 @@
     // v1.8.12 GEMELDET: "Autos fuehlen sich auf dem Handy viel schneller an". In Pacejka (Tempofaktor 3,4) lag der Tacho
     // schon bei normaler Fahrt (~230) an der Sichtfeld-Grenze von 260, das Bild war ab dem Start voll geweitet.
     // v1.8.80: der Tacho zeigt in Pacejka das Modelltempo wie GT3, also gilt dieselbe Grenze (VF_SICHT.kmh).
-    const ziel = VF_SICHT.plus * Math.pow(Math.min(1, kmh / VF_SICHT.kmh), 1.45);
+    const mxK = (typeof vfMxKameraDaten === 'function') ? vfMxKameraDaten() : null;
+    const ziel = (mxK && mxK.active && mxK.appliedInMotoKam) ? 0
+      : VF_SICHT.plus * Math.pow(Math.min(1, kmh / VF_SICHT.kmh), 1.45);
     VF.fovPlus = (VF.fovPlus || 0) + (ziel - (VF.fovPlus || 0)) * Math.min(1, dt * 2.5);
     const E = VF.kEff || (VF.kEff = { auge: [0, 0, 0], ziel: [0, 0, 0] });
     let ruck = 0;
@@ -4335,7 +4404,7 @@
     gravelpark: { name: 'InDeQ Gravel Park', pfad: 'img/strecken/gravelpark.json', szene: 'gravelparkmatte', baeume: 'osm', baumMax: 260, keineBoxMauer: true, ohneLinien: true,
       stegCurb: true, npcDruck: { druck: [0, 0], tiefer: 0 }, npcFelder: [1, 0] },   // 23.12.: Fahrer in der Box vor der Nissenhalle
     // v2.1.42: Offenes 650x650 m Motocross- & FMX-Freestyle-Gelaende (60d7-mx-compound.js) mit Outdoor-MX, SX-Infield, FMX-Rampen, Duenen & Hillclimb.
-    mx_compound: { name: 'MX Freestyle Compound', pfad: '', himmel: 'baeume', fern: 7800, nebel: 2.8, baeume: 'osm', baumMax: 360, keineBoxMauer: true, ohneLinien: true, massstab: 1.845, offen: true, mxCompound: true },
+    mx_compound: { name: 'MX Freestyle Compound', pfad: '', himmel: 'baeume', fern: 7800, nebel: 2.8, baeume: 'osm', baumMax: 480, keineBoxMauer: true, ohneLinien: true, massstab: 1.845, offen: true, mxCompound: true },
     // Modellflugplatz: Blender-Szenerie mit Asphaltbahn 09/27, Helipad, Windsack, Vereinshaus, Hangar; nur Flugzeuge & Helis, nur Training.
     flugplatz: { name: 'Modellflugplatz', pfad: 'img/strecken/flugplatz.json', szene: 'flugszene', baeume: 'osm', baumMax: 3600, himmel: 'baeume', fern: 32000, nebel: 4.0, keineBoxMauer: true, ohneLinien: true, flugplatz: true } };
   // v2.0.44: Aktuelle Carrera-Hybrid-Multiplayer-Strecke ermitteln (aktiver Raum oder taegliche MP-Strecke aus
@@ -14523,7 +14592,8 @@
     const pZiel = ((VF.gel || VF.rallye || hatMx) && VF.gelP !== undefined) ? VF.gelP : (H0.p || 0);
     if (dt > 0) VF.kamPitch = (VF.kamPitch === undefined ? pZiel : VF.kamPitch + (pZiel - VF.kamPitch) * (1 - Math.exp(-dt / 0.14)));
     else if (VF.kamPitch === undefined) VF.kamPitch = pZiel;
-    const pK = VF.kamPitch || 0, tanP = Math.tan(pK);
+    const mxKp = (typeof vfMxKameraDaten === 'function') ? vfMxKameraDaten() : null;
+    const pK = (VF.kamPitch || 0) + (mxKp && mxKp.active ? mxKp.pitchLag * 0.45 : 0), tanP = Math.tan(pK);
     if (VF.gel || VF.rallye || hatMx) {
       // v1.8.70 / v1.8.274 (echte Strecke, Infinite Rallye & MX Compound): Verfolger neigen sich bergauf/bergab weich mit, Motorhaube folgt Steigung und Querneigung.
       if (id === 'fahrer' || id === 'fahrerzoom' || id === 'tv') return k;
@@ -15694,14 +15764,16 @@
     const q = (sel) => schicht.querySelector(sel);
     VF.ui = { runde: q('.vf-runde'), letzte: q('.vf-letzte'), beste: q('.vf-beste'), delta: q('.vf-delta'), deltaBar: q('.vf-delta-bar > i'),
               modus: q('.vf-modus'), abseits: q('.vf-abseits'), acc: q('.vf-acc'), tempo: q('.vf-acc .vf-tempo'), gang: q('.vf-gang'),
-              rpm: q('.vf-rpm'), reifen: Array.from(schicht.querySelectorAll('.vf-reifen > i')), tank: q('.vf-tank'), tankBar: q('.vf-tank-bar > i'),
+              rpm: q('.vf-rpm'), reifenBox: q('.vf-acc-reifen'), reifen: Array.from(schicht.querySelectorAll('.vf-reifen > i')), tankBox: q('.vf-acc-tank'), tank: q('.vf-tank'), tankBar: q('.vf-tank-bar > i'),
               dreh: q('.vf-dreh-stab'), kamFrei: q('.vf-kamfrei'),
               lc: { box: q('.vf-acc-elek'), tc: q('.vf-lc-tc'), abs: q('.vf-lc-abs') },
               hub: { box: q('.vf-hub'), z: q('.vf-hub-z'), v: q('.vf-hub-v') },
               ck: {
                 box: q('.vf-ck-rest'),
                 autoBox: q('.vf-ck-auto'),
+                reifenBox: q('.vf-ck-auto > .vf-ck-tile:first-child'),
                 reifen: Array.from(schicht.querySelectorAll('.vf-ck-reifen > i')),
+                tankBox: q('.vf-ck-tank'),
                 tank: q('.vf-ck-tank-w'),
                 tankBar: q('.vf-ck-tank-bar > i'),
                 elek: q('.vf-ck-elek'),
@@ -15841,13 +15913,31 @@
       }
     }
     // Tacho-Block: Tempo, Gang, Drehzahl, Reifen, Tank - dieselben Werte wie das Cockpit.
+    // v2.1.45: Im MX Compound (Offroad-Motocross) keine 4-Auto-Reifen- und 110-L-Tank-Kacheln einblenden;
+    // auf Strassen-Motorraedern nur 2 Reifen (vorn/hinten) statt 4 Auto-Raedern anzeigen.
+    const istMxModus = typeof vfMxAktiv === 'function' && vfMxAktiv();
+    const istMotoFahr = !!VF.moto;
+    if (A.mxHud !== istMxModus) {
+      A.mxHud = istMxModus;
+      if (u.reifenBox) u.reifenBox.hidden = istMxModus;
+      if (u.tankBox) u.tankBox.hidden = istMxModus;
+      if (u.ck && u.ck.reifenBox) u.ck.reifenBox.hidden = istMxModus;
+      if (u.ck && u.ck.tankBox) u.ck.tankBox.hidden = istMxModus;
+    }
+    if (A.motoHud !== istMotoFahr) {
+      A.motoHud = istMotoFahr;
+      for (let i = 2; i < 4; i++) {
+        if (u.reifen[i]) u.reifen[i].hidden = istMotoFahr;
+        if (u.ck && u.ck.reifen[i]) u.ck.reifen[i].hidden = istMotoFahr;
+      }
+    }
     txt(u.tempo, 'v', String(kmh));
     txt(u.rpm, 'r', String(Math.round(motorDrehzahl(st) / 10) * 10));
     // v1.5.158 GEMELDET: "erster Gang wird als N angezeigt, sollte aber 1 sein". currentGear zaehlt ab 0 (wie im
     // Cockpit, gearLabel in 50-drive.js); vorher stand im 1. Gang "N" und in jedem weiteren eine Zahl zu wenig.
     txt(u.gang, 'g', gearLabel(st));
     const t4 = st.tyreTemp4 || [st.tyreTempC];
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < (istMotoFahr ? 2 : 4); i++) {
       const T = Math.round(t4[i] !== undefined ? t4[i] : t4[0]);
       if (A['t' + i] !== T) { A['t' + i] = T; u.reifen[i].textContent = T + '°'; u.reifen[i].style.background = reifenFarbe(T); }
     }
@@ -15865,7 +15955,7 @@
     }
     // v1.8.273 / v2.1.24: Live TC-/ABS-Anzeige im Simulations-Modus (je Fahrzeug realistisch, Klick wechselt Stufe 0..10).
     if (u.lc && u.lc.box) {
-      const lcAn = typeof vfHandling === 'function' && vfHandling() === 'librecorsa' && !VF.hubschrauber;
+      const lcAn = typeof vfHandling === 'function' && vfHandling() === 'librecorsa' && !VF.hubschrauber && !istMxModus;
       if (A.lcAn !== lcAn) { A.lcAn = lcAn; u.lc.box.hidden = !lcAn; }
       if (lcAn) {
         const stf = typeof vfLcEffektivStufen === 'function' ? vfLcEffektivStufen(vfPhysikAutoWahl()) : Object.assign({ hatTc: true, hatAbs: true }, vfLcStufen()), dyn = VF.dyn || {};
@@ -15898,7 +15988,7 @@
       if (u.ck.tank) txt(u.ck.tank, 'ckf', fuelLiters(tank) + ' L');
       if (u.ck.tankBar && A.cktf !== tf) { A.cktf = tf; u.ck.tankBar.style.transform = 'scaleX(' + (tf / 100) + ')'; }
       if (u.ck.elek) {
-        const lcAn = typeof vfHandling === 'function' && vfHandling() === 'librecorsa' && !VF.hubschrauber;
+        const lcAn = typeof vfHandling === 'function' && vfHandling() === 'librecorsa' && !VF.hubschrauber && !istMxModus;
         if (A.ckLcAn !== lcAn) { A.ckLcAn = lcAn; u.ck.elek.hidden = !lcAn; }
         if (lcAn) {
           const stf = typeof vfLcEffektivStufen === 'function' ? vfLcEffektivStufen(vfPhysikAutoWahl()) : Object.assign({ hatTc: true, hatAbs: true }, vfLcStufen()), dyn = VF.dyn || {};

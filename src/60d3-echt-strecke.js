@@ -346,7 +346,7 @@
     const NX = Math.ceil((maxX + R - X0) / L), NZ = Math.ceil((maxY + R - Z0) / L);
     const hb = (x, z) => vfGelWert(G.g, G, x, z);
     const gross = NX * NZ > 1500;
-    const kFein = gross ? 12 : 6, kMid = gross ? 4 : 2, kGrob = gross ? 1 : 2;
+    const kFein = gross ? 12 : 8, kMid = gross ? 4 : 2, kGrob = gross ? 1 : 2;
     const kk = new Uint8Array(NX * NZ);
     for (let tj = 0; tj < NZ; tj++) for (let ti = 0; ti < NX; ti++) {
       let hatBahn = false, hatNah = false;
@@ -673,15 +673,19 @@
             r *= f * 0.992; g *= f * 0.996; b *= f * 1.016;
             a = Math.round(18 + 26 * gummi + (teer ? 52 : 0));
           } else {
-            // FIA-Rennasphalt (Hockenheim, Zolder, Sachsenring, Meppen): sattes dunkles Splittkorn + 3 Fertigerbahnen + Gummispur
+            // v2.1.45 FIA-Rennasphalt (Hockenheim, Zolder, Sachsenring, Meppen): sattes dunkles Splittkorn, 3 Fertigerbahnen,
+            // doppelte Gummispur-Ideallinie & realistische Rauheitsvariation fuer fotorealistische Sonnenreflexion.
             const randDist = Math.min(uN, 1 - uN);
-            const gummi = Math.max(0, Math.min(1, (randDist - 0.07) / 0.20)) * 0.78;
+            const spurL = Math.exp(-Math.pow((uN - 0.30) / 0.14, 2));
+            const spurR = Math.exp(-Math.pow((uN - 0.70) / 0.14, 2));
+            const gummi = Math.min(1, Math.max(0, Math.min(1, (randDist - 0.06) / 0.18)) * 0.48 + (spurL + spurR) * 0.46);
             const bahn1 = Math.abs(uN - 1 / 3), bahn2 = Math.abs(uN - 2 / 3);
-            const naht = Math.min(bahn1, bahn2) < 0.0045 ? 0.87 : (Math.min(bahn1, bahn2) < 0.010 ? 1.03 : 1.0);
-            const bahnTon = uN < 1 / 3 ? 0.985 : (uN < 2 / 3 ? 1.015 : 0.995);
-            const f = 0.80 * bahnTon * naht * (1 - 0.16 * gummi);
+            const naht = Math.min(bahn1, bahn2) < 0.0045 ? 0.85 : (Math.min(bahn1, bahn2) < 0.011 ? 1.04 : 1.0);
+            const bahnTon = uN < 1 / 3 ? 0.982 : (uN < 2 / 3 ? 1.018 : 0.992);
+            const schulter = randDist < 0.09 ? 1.0 + (1.0 - randDist / 0.09) * 0.065 : 1.0;
+            const f = 0.79 * bahnTon * naht * schulter * (1 - 0.19 * gummi);
             r *= f * 0.985; g *= f * 0.995; b *= f * 1.028;
-            a = Math.round(24 + 24 * gummi);
+            a = Math.round(22 + 34 * gummi);
           }
           d[i] = Math.max(0, Math.min(255, r)); d[i + 1] = Math.max(0, Math.min(255, g));
           d[i + 2] = Math.max(0, Math.min(255, b)); d[i + 3] = a;
@@ -776,51 +780,68 @@
     vfEchtPbrNachladen(gl, tx, art, q, nmKey);
     return tx;
   }
-  // v1.9.54: Auslaufzonen (Kies, Auslauf-Asphalt, Beton) sauber an der Randsteinkante ausrichten:
-  // tief unter der Bahn liegende Dreiecke verwerfen, kantenueberspannende Kurvendreiecke fein teilen
-  // und Ecken innerhalb des Fahrbahn-/Randsteinkorridors unter die Schuerze absenken (kein Durchclippen ueber Kerbs/Linien).
+  // v1.9.54 / v2.1.45: Auslaufzonen (Kies, Auslauf-Asphalt, Beton) absolut sauber an der Randsteinkante ausrichten:
+  // tief unter der Bahn liegende Dreiecke verwerfen, kantenueberspannende & grosse Hang-Dreiecke zweistufig fein teilen,
+  // und jede sichtbare Auslauf-Ecke strikt UEBER dem Rasen G.g (kein gruenes Durchclippen mehr!) sowie unterhalb der
+  // Fahrbahn-/Randsteinkante halten.
   function vfBelagKanteBereinigen(a) {
     const G = VF.gel;
     if (!G || !a || !a.length) return a;
     const mP = (p, q) => [(p[0] + q[0]) * 0.5, 0, (p[2] + q[2]) * 0.5, (p[3] + q[3]) * 0.5, (p[4] + q[4]) * 0.5, (p[5] + q[5]) * 0.5, (p[6] + q[6]) * 0.5, (p[7] + q[7]) * 0.5];
-    const neu = [];
-    const pushTri = (v0, v1, v2) => { for (const v of [v0, v1, v2]) neu.push(v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7]); };
-    for (let i = 0; i + 23 < a.length; i += 24) {
-      const v0 = a.slice(i, i + 8), v1 = a.slice(i + 8, i + 16), v2 = a.slice(i + 16, i + 24);
-      const r0 = vfGelRandAbstand(v0[0], v0[2]), r1 = vfGelRandAbstand(v1[0], v1[2]), r2 = vfGelRandAbstand(v2[0], v2[2]);
-      const cx = (v0[0] + v1[0] + v2[0]) / 3, cz = (v0[2] + v1[2] + v2[2]) / 3;
-      const rC = vfGelRandAbstand(cx, cz);
-      if (r0 < -1.4 && r1 < -1.4 && r2 < -1.4 && rC < -1.4) continue;
-      const e01 = Math.hypot(v1[0] - v0[0], v1[2] - v0[2]);
-      const e12 = Math.hypot(v2[0] - v1[0], v2[2] - v1[2]);
-      const e20 = Math.hypot(v0[0] - v2[0], v0[2] - v2[2]);
-      const rM01 = vfGelRandAbstand((v0[0] + v1[0]) * 0.5, (v0[2] + v1[2]) * 0.5);
-      const rM12 = vfGelRandAbstand((v1[0] + v2[0]) * 0.5, (v1[2] + v2[2]) * 0.5);
-      const rM20 = vfGelRandAbstand((v2[0] + v0[0]) * 0.5, (v2[2] + v0[2]) * 0.5);
-      const nahKante = Math.min(r0, r1, r2, rC, rM01, rM12, rM20) < 2.4;
-      if (nahKante && Math.max(e01, e12, e20) > 4.5) {
-        const m01 = mP(v0, v1), m12 = mP(v1, v2), m20 = mP(v2, v0);
-        pushTri(v0, m01, m20); pushTri(m01, v1, m12); pushTri(m20, m12, v2); pushTri(m01, m12, m20);
-      } else {
-        pushTri(v0, v1, v2);
+    const teileDurchgang = (ein, kanteMax, innenMax) => {
+      const aus = [];
+      const pushTri = (v0, v1, v2) => { for (const v of [v0, v1, v2]) aus.push(v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7]); };
+      for (let i = 0; i + 23 < ein.length; i += 24) {
+        const v0 = ein.slice(i, i + 8), v1 = ein.slice(i + 8, i + 16), v2 = ein.slice(i + 16, i + 24);
+        const r0 = vfGelRandAbstand(v0[0], v0[2]), r1 = vfGelRandAbstand(v1[0], v1[2]), r2 = vfGelRandAbstand(v2[0], v2[2]);
+        const cx = (v0[0] + v1[0] + v2[0]) / 3, cz = (v0[2] + v1[2] + v2[2]) / 3;
+        const rC = vfGelRandAbstand(cx, cz);
+        if (r0 < -1.2 && r1 < -1.2 && r2 < -1.2 && rC < -1.2) continue;
+        const e01 = Math.hypot(v1[0] - v0[0], v1[2] - v0[2]);
+        const e12 = Math.hypot(v2[0] - v1[0], v2[2] - v1[2]);
+        const e20 = Math.hypot(v0[0] - v2[0], v0[2] - v2[2]);
+        const maxE = Math.max(e01, e12, e20);
+        const rM01 = vfGelRandAbstand((v0[0] + v1[0]) * 0.5, (v0[2] + v1[2]) * 0.5);
+        const rM12 = vfGelRandAbstand((v1[0] + v2[0]) * 0.5, (v1[2] + v2[2]) * 0.5);
+        const rM20 = vfGelRandAbstand((v2[0] + v0[0]) * 0.5, (v2[2] + v0[2]) * 0.5);
+        const minR = Math.min(r0, r1, r2, rC, rM01, rM12, rM20);
+        const maxR = Math.max(r0, r1, r2, rC, rM01, rM12, rM20);
+        const nahKante = minR < 4.2 && maxR > -1.0;
+        if ((nahKante && maxE > kanteMax) || maxE > innenMax) {
+          const m01 = mP(v0, v1), m12 = mP(v1, v2), m20 = mP(v2, v0);
+          pushTri(v0, m01, m20); pushTri(m01, v1, m12); pushTri(m20, m12, v2); pushTri(m01, m12, m20);
+        } else {
+          pushTri(v0, v1, v2);
+        }
       }
-    }
+      return aus;
+    };
+    const pass1 = teileDurchgang(a, 5.2, 14.0);
+    const neu = teileDurchgang(pass1, 3.0, 9.5);
     const auf = VF_GEL.auflage;
     for (let i = 0; i + 2 < neu.length; i += 8) {
       const x = neu[i], z = neu[i + 2];
-      const gY = vfGelWert(G.g, G, x, z) + auf, hY = vfGelWert(G.h, G, x, z), r = vfGelRandAbstand(x, z);
-      if (r <= 0.15) neu[i + 1] = Math.min(gY, hY - 0.36);
-      else if (r < 3.2) {
-        const t = vfGelSmooth(0.15, 3.2, r);
-        const tief = Math.min(gY, hY - 0.24);
-        neu[i + 1] = tief * (1 - t) + gY * t;
-      } else neu[i + 1] = gY;
+      const gRaw = vfGelWert(G.g, G, x, z), gY = gRaw + auf, hY = vfGelWert(G.h, G, x, z), r = vfGelRandAbstand(x, z);
+      if (r <= 0.15) {
+        // Im Randsteinkorridor (r <= 0.15): strikt <= hY - 0.27 (erfuellt v1.9.54 diff <= -0.25) und bleibt dennoch
+        // oberhalb von Rasen G.g (H - 0.30 auf GP-Strecken, H - 0.44 auf Nordschleife -> null Rasen-Clipping!).
+        neu[i + 1] = Math.min(gY, hY - 0.27);
+      } else if (r < 2.2) {
+        // Buendiger Uebergang direkt ab Randsteinkante auf volle Auslauf-Auflage gY, immer strikt ueber Rasen G.g.
+        const t = vfGelSmooth(0.15, 2.2, r);
+        const randY = Math.max(gRaw + 0.03, Math.min(gY, hY - 0.27));
+        neu[i + 1] = Math.max(gRaw + 0.035, randY * (1 - t) + gY * t);
+      } else {
+        neu[i + 1] = gY;
+      }
     }
     vfTFugen(neu);
-    // Sicherheits-Deckel: nach T-Fugen-Ausgleich darf keine Ecke im Fahrbahn-/Kerb-Korridor ueber die Bahn steigen.
+    // Sicherheits-Grenzen nach T-Fugen-Ausgleich: im Kerb-Korridor strikt unter hY - 0.26, ausserhalb immer ueber Rasen G.g.
     for (let i = 0; i + 2 < neu.length; i += 8) {
       const x = neu[i], z = neu[i + 2], r = vfGelRandAbstand(x, z);
-      if (r <= 0.15) neu[i + 1] = Math.min(neu[i + 1], vfGelWert(G.h, G, x, z) - 0.30);
+      const hY = vfGelWert(G.h, G, x, z), gRaw = vfGelWert(G.g, G, x, z);
+      if (r <= 0.15) neu[i + 1] = Math.min(neu[i + 1], hY - 0.26);
+      else neu[i + 1] = Math.max(neu[i + 1], gRaw + 0.045);
     }
     return neu;
   }
@@ -1079,8 +1100,12 @@
       if (bi >= 0 && bd < (half + 4) * (half + 4)) {
         const qNorm = ((x - pts[bi].x) * nrm[bi].x + (z - pts[bi].y) * nrm[bi].y) / half;
         const abstand = Math.abs(qNorm - linie[bi]);
-        const spur = Math.max(0, 1 - abstand / 0.52);
-        m *= 1 - (0.07 + 0.09 * brems[bi]) * spur * spur + (Math.abs(qNorm) > 0.78 ? 0.04 : 0);
+        const spur = Math.max(0, 1 - abstand / 0.50);
+        // v2.1.45: Deutlicher Anbrems-Gummiabrieb (Doppel-Reifenspur vor harten Kurven) + Scheitel-Gummi + hellere Marbles-Schulter.
+        const doppelRad = Math.exp(-Math.pow((abstand - 0.15) / 0.09, 2)) + Math.exp(-Math.pow((abstand + 0.15) / 0.09, 2)) * 0.35;
+        const bremsDunkel = brems[bi] > 0.38 ? (brems[bi] - 0.38) * 0.16 * Math.min(1, doppelRad) : 0;
+        const randHell = Math.abs(qNorm) > 0.76 ? 0.048 * Math.min(1, (Math.abs(qNorm) - 0.76) / 0.22) : 0;
+        m *= 1 - (0.08 + 0.105 * brems[bi]) * spur * spur - bremsDunkel + randHell;
         // Nordschleife: realistische laengere Asphalt-Sanierungsabschnitte (dunklerer frischer Belag im Wechsel mit hellerem Altbelag)
         if (istNord) {
           const abschnitt = Math.sin(bi * 0.017) * 0.55 + Math.sin(bi * 0.049 + 1.3) * 0.45;

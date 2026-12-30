@@ -3,11 +3,11 @@
  "titel": "Circuit Zolder Szenerie",
  "texturen": [
   {
-   "datei": "img/tex/b_fassade.webp",
-   "wdh": true
+   "datei": "zolder_landmarks.webp",
+   "wdh": false
   },
   {
-   "datei": "img/tex/b_ziegel.webp",
+   "datei": "img/tex/b_fassade.webp",
    "wdh": true
   },
   {
@@ -23,10 +23,6 @@
    "wdh": true
   },
   {
-   "datei": "zolder_landmarks.webp",
-   "wdh": false
-  },
-  {
    "datei": "zolder_hero_v2145.webp",
    "wdh": false
   },
@@ -38,182 +34,162 @@
  "varianten": 1,
  "teile": [
   {
-   "name": "tex_1",
+   "name": "lm_hero_q",
    "variante": 0,
    "tex": 0,
    "ecke0": 0,
-   "ecken": 2648,
+   "ecken": 9796,
    "index0": 0,
-   "indizes": 3936,
-   "stufe": "q"
-  },
-  {
-   "name": "tex_2",
-   "variante": 0,
-   "tex": 1,
-   "ecke0": 2648,
-   "ecken": 112,
-   "index0": 3936,
-   "indizes": 168,
-   "stufe": "q"
-  },
-  {
-   "name": "tex_3",
-   "variante": 0,
-   "tex": 2,
-   "ecke0": 2760,
-   "ecken": 828,
-   "index0": 4104,
-   "indizes": 1218,
-   "stufe": "q"
-  },
-  {
-   "name": "tex_4",
-   "variante": 0,
-   "tex": 3,
-   "ecke0": 3588,
-   "ecken": 346,
-   "index0": 5322,
-   "indizes": 708,
-   "stufe": "q"
-  },
-  {
-   "name": "tex_5",
-   "variante": 0,
-   "tex": 4,
-   "ecke0": 3934,
-   "ecken": 466,
-   "index0": 6030,
-   "indizes": 1152,
-   "stufe": "q"
-  },
-  {
-   "name": "tex_1",
-   "variante": 0,
-   "tex": 0,
-   "ecke0": 4400,
-   "ecken": 2274,
-   "index0": 7182,
-   "indizes": 3390,
-   "stufe": "p"
-  },
-  {
-   "name": "tex_2",
-   "variante": 0,
-   "tex": 1,
-   "ecke0": 6674,
-   "ecken": 112,
-   "index0": 10572,
-   "indizes": 168,
-   "stufe": "p"
-  },
-  {
-   "name": "tex_3",
-   "variante": 0,
-   "tex": 2,
-   "ecke0": 6786,
-   "ecken": 612,
-   "index0": 10740,
-   "indizes": 894,
-   "stufe": "p"
-  },
-  {
-   "name": "tex_4",
-   "variante": 0,
-   "tex": 3,
-   "ecke0": 7398,
-   "ecken": 210,
-   "index0": 11634,
-   "indizes": 492,
-   "stufe": "p"
-  },
-  {
-   "name": "tex_5",
-   "variante": 0,
-   "tex": 4,
-   "ecke0": 7608,
-   "ecken": 457,
-   "index0": 12126,
-   "indizes": 1137,
-   "stufe": "p"
-  },
-  {
-   "name": "lm_hero_q",
-   "variante": 0,
-   "tex": 5,
-   "ecke0": 8065,
-   "ecken": 9797,
-   "index0": 13263,
    "indizes": 13788,
    "stufe": "q"
   },
   {
    "name": "lm_hero_p",
    "variante": 0,
-   "tex": 5,
-   "ecke0": 17862,
+   "tex": 0,
+   "ecke0": 9796,
    "ecken": 4968,
-   "index0": 27051,
+   "index0": 13788,
    "indizes": 6516,
+   "stufe": "p"
+  },
+  {
+   "name": "tex_1",
+   "variante": 0,
+   "tex": 1,
+   "ecke0": 14764,
+   "ecken": 1540,
+   "index0": 20304,
+   "indizes": 2292,
+   "stufe": "q"
+  },
+  {
+   "name": "tex_3",
+   "variante": 0,
+   "tex": 2,
+   "ecke0": 16304,
+   "ecken": 128,
+   "index0": 22596,
+   "indizes": 192,
+   "stufe": "q"
+  },
+  {
+   "name": "tex_4",
+   "variante": 0,
+   "tex": 3,
+   "ecke0": 16432,
+   "ecken": 107,
+   "index0": 22788,
+   "indizes": 231,
+   "stufe": "q"
+  },
+  {
+   "name": "tex_5",
+   "variante": 0,
+   "tex": 4,
+   "ecke0": 16539,
+   "ecken": 295,
+   "index0": 23019,
+   "indizes": 729,
+   "stufe": "q"
+  },
+  {
+   "name": "tex_1",
+   "variante": 0,
+   "tex": 1,
+   "ecke0": 16834,
+   "ecken": 1354,
+   "index0": 23748,
+   "indizes": 2028,
+   "stufe": "p"
+  },
+  {
+   "name": "tex_3",
+   "variante": 0,
+   "tex": 2,
+   "ecke0": 18188,
+   "ecken": 128,
+   "index0": 25776,
+   "indizes": 192,
+   "stufe": "p"
+  },
+  {
+   "name": "tex_4",
+   "variante": 0,
+   "tex": 3,
+   "ecke0": 18316,
+   "ecken": 67,
+   "index0": 25968,
+   "indizes": 165,
+   "stufe": "p"
+  },
+  {
+   "name": "tex_5",
+   "variante": 0,
+   "tex": 4,
+   "ecke0": 18383,
+   "ecken": 291,
+   "index0": 26133,
+   "indizes": 723,
    "stufe": "p"
   },
   {
    "name": "zold_hero_q",
    "variante": 0,
-   "tex": 6,
-   "ecke0": 22830,
-   "ecken": 45166,
-   "index0": 33567,
-   "indizes": 46989,
+   "tex": 5,
+   "ecke0": 18674,
+   "ecken": 31127,
+   "index0": 26856,
+   "indizes": 51120,
    "stufe": "q"
   },
   {
    "name": "zold_hero_q_1",
    "variante": 0,
-   "tex": 6,
-   "ecke0": 67996,
-   "ecken": 42613,
-   "index0": 80556,
-   "indizes": 46989,
+   "tex": 5,
+   "ecke0": 49801,
+   "ecken": 27875,
+   "index0": 77976,
+   "indizes": 55404,
    "stufe": "q"
   },
   {
    "name": "zold_hero_p",
    "variante": 0,
-   "tex": 6,
-   "ecke0": 110609,
-   "ecken": 26003,
-   "index0": 127545,
-   "indizes": 40554,
+   "tex": 5,
+   "ecke0": 77676,
+   "ecken": 31852,
+   "index0": 133380,
+   "indizes": 53166,
    "stufe": "p"
   },
   {
    "name": "zold_sign_q",
    "variante": 0,
-   "tex": 7,
-   "ecke0": 136612,
-   "ecken": 488,
-   "index0": 168099,
-   "indizes": 660,
+   "tex": 6,
+   "ecke0": 109528,
+   "ecken": 1796,
+   "index0": 186546,
+   "indizes": 2562,
    "stufe": "q"
   },
   {
    "name": "zold_sign_p",
    "variante": 0,
-   "tex": 7,
-   "ecke0": 137100,
-   "ecken": 396,
-   "index0": 168759,
-   "indizes": 534,
+   "tex": 6,
+   "ecke0": 111324,
+   "ecken": 1342,
+   "index0": 189108,
+   "indizes": 1902,
    "stufe": "p"
   },
   {
    "name": "wt_rotor_0_q",
    "variante": 0,
-   "tex": 7,
-   "ecke0": 137496,
+   "tex": 6,
+   "ecke0": 112666,
    "ecken": 3341,
-   "index0": 169293,
+   "index0": 191010,
    "indizes": 4848,
    "stufe": "q",
    "dreh": {
@@ -234,10 +210,10 @@
   {
    "name": "wt_rotor_1_q",
    "variante": 0,
-   "tex": 7,
-   "ecke0": 140837,
+   "tex": 6,
+   "ecke0": 116007,
    "ecken": 3331,
-   "index0": 174141,
+   "index0": 195858,
    "indizes": 4848,
    "stufe": "q",
    "dreh": {
@@ -258,10 +234,10 @@
   {
    "name": "wt_rotor_2_q",
    "variante": 0,
-   "tex": 7,
-   "ecke0": 144168,
+   "tex": 6,
+   "ecke0": 119338,
    "ecken": 3333,
-   "index0": 178989,
+   "index0": 200706,
    "indizes": 4848,
    "stufe": "q",
    "dreh": {
@@ -282,10 +258,10 @@
   {
    "name": "wt_rotor_3_q",
    "variante": 0,
-   "tex": 7,
-   "ecke0": 147501,
+   "tex": 6,
+   "ecke0": 122671,
    "ecken": 3341,
-   "index0": 183837,
+   "index0": 205554,
    "indizes": 4848,
    "stufe": "q",
    "dreh": {
@@ -306,10 +282,10 @@
   {
    "name": "wt_rotor_4_q",
    "variante": 0,
-   "tex": 7,
-   "ecke0": 150842,
+   "tex": 6,
+   "ecke0": 126012,
    "ecken": 3334,
-   "index0": 188685,
+   "index0": 210402,
    "indizes": 4848,
    "stufe": "q",
    "dreh": {
@@ -330,10 +306,10 @@
   {
    "name": "wt_rotor_0_p",
    "variante": 0,
-   "tex": 7,
-   "ecke0": 154176,
+   "tex": 6,
+   "ecke0": 129346,
    "ecken": 1145,
-   "index0": 193533,
+   "index0": 215250,
    "indizes": 1632,
    "stufe": "p",
    "dreh": {
@@ -354,10 +330,10 @@
   {
    "name": "wt_rotor_1_p",
    "variante": 0,
-   "tex": 7,
-   "ecke0": 155321,
+   "tex": 6,
+   "ecke0": 130491,
    "ecken": 1132,
-   "index0": 195165,
+   "index0": 216882,
    "indizes": 1632,
    "stufe": "p",
    "dreh": {
@@ -378,10 +354,10 @@
   {
    "name": "wt_rotor_2_p",
    "variante": 0,
-   "tex": 7,
-   "ecke0": 156453,
+   "tex": 6,
+   "ecke0": 131623,
    "ecken": 1142,
-   "index0": 196797,
+   "index0": 218514,
    "indizes": 1632,
    "stufe": "p",
    "dreh": {
@@ -402,10 +378,10 @@
   {
    "name": "wt_rotor_3_p",
    "variante": 0,
-   "tex": 7,
-   "ecke0": 157595,
+   "tex": 6,
+   "ecke0": 132765,
    "ecken": 1136,
-   "index0": 198429,
+   "index0": 220146,
    "indizes": 1632,
    "stufe": "p",
    "dreh": {
@@ -426,10 +402,10 @@
   {
    "name": "wt_rotor_4_p",
    "variante": 0,
-   "tex": 7,
-   "ecke0": 158731,
+   "tex": 6,
+   "ecke0": 133901,
    "ecken": 1141,
-   "index0": 200061,
+   "index0": 221778,
    "indizes": 1632,
    "stufe": "p",
    "dreh": {
@@ -448,8 +424,8 @@
    }
   }
  ],
- "ecken": 159872,
- "indizes": 201693,
+ "ecken": 135042,
+ "indizes": 223410,
  "groesse": {
   "breite": 1,
   "tiefe": 1,
@@ -459,7 +435,7 @@
  "autor": "OpenStreetMap contributors",
  "lizenz": "ODbL",
  "dreiecke": {
-  "q": 46616,
-  "p": 20615
+  "q": 50186,
+  "p": 24284
  }
 }

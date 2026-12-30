@@ -1,54 +1,41 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""OmegaSim v2.1.46: Hockenheimring Real-Video DTM Onboard Photorealistic Overhaul (YFO9L7Z6Drk).
+"""OmegaSim v2.1.47: Hockenheimring Full-Lap DTM/GT3 Real-Video Architectural Overhaul (YFO9L7Z6Drk).
 
-Idempotent & deterministic overhaul for Hockenheimring matching real-life DTM/GT3 onboard footage (YFO9L7Z6Drk):
-  PART A — Track Precision, Iconic Blue/White Kerbs, Painted Runoffs & FIA Markings (img/strecken/hockenheim.json):
-    1. Clean belag polygons (kies & satellit asphalt): remove triangles whose centroid cuts onto the racing surface
-       while keeping all real gravel traps, hairpin asphalt runoff, and pit concrete apron 100% intact.
-    2. Iconic Hockenheim BLUE-AND-WHITE Kerbs ([0.10, 0.36, 0.74] / [0.93, 0.93, 0.92]) across Nordkurve,
-       Bernie-Ecclestone, Parabolika, Spitzkehre, Mercedes Arena, Mobil 1, Sachs-Kurve, Motodrom S & Suedkurve
+Idempotent & deterministic full-lap overhaul for Hockenheimring matching real-life DTM/GT3 onboard footage (YFO9L7Z6Drk):
+  PART A — Track Precision, Iconic Blue/White Kerbs, Vivid Painted Runoffs, Gravel/Tire Barriers & FIA Markings (hockenheim.json):
+    1. Clean belag polygons (kies & satellit asphalt): remove triangles whose centroid intrudes onto the racing surface
+       (strict halb + 0.30 clearance for kies so zero asphalt clipping occurs at Sachs-Kurve or elsewhere) while keeping
+       all real gravel traps, hairpin asphalt runoff, and pit concrete apron 100% intact.
+    2. Iconic Hockenheim BLUE-AND-WHITE Kerbs ([0.10, 0.36, 0.74] / [0.93, 0.93, 0.92]) across all major corners
        (100% of points verified strictly inside selftest tolerances, preserving all 54 boxengasse markings).
-    3. Exact YFO9L7Z6Drk Painted Runoffs & Astroturf (flaechen):
-       - Emerald-green astroturf strips along left of Start/Finish -> Nordkurve entry & Suedkurve/Mobil 1 edges.
-       - Bold crimson-red painted outer runoff band at Nordkurve exit.
-       - Iconic bright-blue painted asphalt runoffs ([0.09, 0.42, 0.74]) outside Spitzkehre exit AND along
-         the entire left side of the Mercedes Arena exit straight.
-       - Iconic red-white-blue triple-accent inner apex apron at Mercedes Arena + crimson-red inner apex accents
-         in Motodrom / Suedkurve.
-    4. FIA Technical Markings (non-streifen markierungen): pit-exit blend line, pit-entry chevron gore,
-       Safety-Car Lines 1 & 2, 150/100/50m braking-zone outer edge reference ticks.
+    3. Exact YFO9L7Z6Drk Painted Runoffs & Astroturf (flaechen) — flush to kerb/edge with ZERO grass gap:
+       - Emerald-green astroturf strips along Start/Finish -> Nordkurve, Mercedes Arena kink, Mobil 1 & Sachs-Kurve.
+       - Bold crimson-red painted outer runoff at Nordkurve exit + Motodrom / Suedkurve inner apex accents.
+       - Huge unmistakable bright-blue painted asphalt runoffs ([0.08, 0.46, 0.82]) at Spitzkehre exit AND sweeping
+         flush along the entire left side of the Mercedes Arena exit / Mobil-1 approach straight.
+       - Iconic red-white-blue triple-accent inner apex apron at Mercedes Arena.
+    4. FIA Technical Markings + Gravel-Backing Tire Walls (reifen) & Translucent FIA Catchfences (zaun) in mauern.
 
-  PART B — Film-Reference AAA 3D Architecture & Rotating Wind Turbines (img/strecken/hockenheim/szene.{json,bin}):
-    1. Surgically strips blurry/floating legacy pit meshes (m49, m31, m26, m25, floating m0 pit roof & gantry sticks,
-       stretched blurry paddock tents m65/m66 behind pit building) AND blurry legacy m50 overhead bridges at
-       Parabolika entry (idx 712) & Spitzkehre exit (idx 1460) while preserving 100% of grandstands, landmarks,
-       radio tower, Congress Pavilion, and de-branded OMEGASIM/GRAND PRIX assets.
-    2. Idempotently optimizes trib_hero_q & trib_hero_p with UV-seam-delimited collapse so szene.bin stays < 6 MB
-       while keeping all 6 grandstands razor-sharp.
-    3. Cleanly separates Hockenheim's 3 wind turbine rotors (WT_N1, WT_W1, WT_N2) from lm_hero_q/p into
-       wt_rotor_0..2 (Q & P LODs) with exact hub pivot & 5-deg tilted axis 'dreh' metadata so they gently turn!
-    4. Builds multi-layered beveled AAA Hockenheim Architecture (2048px Cycles GPU PBR+AO atlas + 1024px signage):
-       - 20-bay FIA Pit Complex, cantilevered canopy, VIP glass gallery, 2nd-floor Race Control Penthouse +
-         Hockenheim's signature Black-and-White Checkered Race Control Tower Crown & broadcast spire mast.
-       - BOLD CRIMSON RED (#A6181A) Start/Finish Concrete Pit Wall (with white coping & access gate panels,
-         8 Team Control Bunkers, Starter's Rostrum) AND matching BOLD CRIMSON RED Left Haupttribune Trackside
-         Barrier Wall with white coping, vertical gate panels & angled FIA catchfence.
-       - Monumental Start/Finish Space-Frame Gantry Bridge + 5-Cluster FIA Start Lights + 26m Timing Tower.
-       - Iconic Terracotta / Red-Brown Ribbed Acoustic Sound-Barrier Wall along the left outer Spitzkehre braking
-         zone (idx 1182..1358) with proud galvanized H-beam posts & top catchfence.
-       - 2 Iconic Overhead Steel Truss Bridges: Parabolika Entry Steel Box-Truss Gantry (idx 712) AND
-         Spitzkehre Exit Parabolic Arched Silver Steel Truss Bridge (idx 1460).
-       - Crisp White Concrete Trackside Barrier Walls + Angled FIA Catchfences flanking Einfahrt Parabolika
-         & Parabolika forest straights.
-       - 21 Crisp 3D Trackside Braking Distance Boards (150 / 100 / 50) across all 7 major braking zones.
+  PART B — Film-Reference AAA 3D Architecture, Prominent Bridges, Braking Boards & Rotating Wind Turbines (szene.{json,bin}):
+    1. Surgically strips blurry/floating legacy pit meshes & legacy m50 bridges while preserving ALL 6 grandstands,
+       landmarks, radio tower, Congress Pavilion, and all 3 gently rotating wind turbine rotors (wt_rotor_0..2 Q & P).
+    2. Builds multi-layered beveled AAA Hockenheim Architecture (2048px Cycles GPU PBR+AO atlas + 2048x1024 crisp signage):
+       - 20-bay FIA Pit Complex, cantilevered canopy, VIP glass gallery, Race Control Penthouse + Checkered Tower Crown.
+       - Bold Crimson Red Start/Finish Pit Wall & Left Haupttribune Barrier Wall + 8 Team Control Bunkers + Rostrum.
+       - Prominent Start/Finish Silver Space-Frame Gantry Bridge + 5-Cluster FIA Start Lights visibly ahead of pts[0]
+         (s = 58u, idx ~20) + 26m Timing Tower.
+       - Bold Architectural Parabolika Entry Steel Box-Truss Gantry Bridge (idx 744) & Spitzkehre Exit Parabolic Arched
+         Silver Steel Truss Bridge (idx 1468).
+       - Iconic Terracotta Ribbed Acoustic Sound-Barrier Wall along Spitzkehre braking zone (idx 1182..1358 L).
+       - Continuous Crisp White Concrete Trackside Walls + Angled FIA Catchfences + 40+ Brand-Free Motorsport Wall
+         Signage Boards (HOCKENHEIM / MOTODROM / GT WORLD / OMEGASIM) + 8 FIA Marshal Flag Posts.
+       - 21 Bold High-Contrast 150 / 100 / 50m Braking Distance Boards right near track edge across all 7 braking zones.
 
-  PART C — Dense Hardtwald Pine & Mixed Forest (~2,850 trees in hockenheim.json baeume):
-    - Multi-tier interleaved Hardtwald conifer & broadleaf canopy framing Haupttribune/Nordkurve (visible from
-      Start/Finish!), both sides of Einfahrt Parabolika & Parabolika, outer Spitzkehre perimeter, Mercedes Arena
-      backdrop & outside Motodrom stadium perimeter.
-    - Mathematically verified ZERO encroachment on racing asphalt, pit bay, belag gravel/asphalt/beton,
-      painted runoffs, paddock plaza, Motodrom stadium bowl, or ANY exported 3D grandstand/building/bridge!
+  PART C — Uniform Multi-Row Hardtwald Forest (~3,100 trees in hockenheim.json baeume):
+    - Dense towering conifers & broadleaf canopy right behind BOTH sides of Einfahrt Parabolika & Parabolika,
+      rising visibly above the terracotta Spitzkehre acoustic wall, framing Spitzkehre, Mercedes Arena, Haupttribune/
+      Nordkurve & outside the Motodrom stadium perimeter — round-robin interleaved across all 10 lap sectors!
 
 Usage:
   "C:/Program Files/Blender Foundation/Blender 5.3/blender.exe" --background --python tools/strecken/hockenheim_v2145_overhaul.py
@@ -116,6 +103,7 @@ C_HOC_BLUE     = _srgb_lin(0.09, 0.32, 0.68)
 C_HOC_RED      = _srgb_lin(0.68, 0.10, 0.09)
 C_HOC_CRIMSON  = _srgb_lin(0.651, 0.094, 0.102)  # #A6181A Hockenheim Start/Finish crimson walls
 C_ACOUSTIC_TER = _srgb_lin(0.58, 0.29, 0.20)     # Terracotta/red-brown Spitzkehre acoustic sound barrier
+C_MARSHAL_ORG  = _srgb_lin(0.86, 0.34, 0.06)     # FIA Marshal post safety orange accent
 C_LED_WARM     = _srgb_lin(0.98, 0.95, 0.86)
 C_LED_COOL     = _srgb_lin(0.84, 0.92, 1.00)
 C_CARBON       = _srgb_lin(0.10, 0.11, 0.13)
@@ -221,11 +209,13 @@ def upgrade_hockenheim_track_json():
             continue
         keep_t = []
         removed = 0
+        # Strict halb + 0.35 clearance for kies (prevents Sachs-Kurve/Mobil1 gravel clipping onto asphalt!)
+        clr_thr = (halb + 0.35) if B.get('art') == 'kies' else (halb - 0.15)
         for tri in raw_t:
             cent = tri.mean(axis=0)
             dd = np.hypot(C[:, 0] - cent[0], C[:, 1] - cent[1])
             bi = int(np.argmin(dd))
-            if float(dd[bi]) < halb - 0.15:
+            if float(dd[bi]) < clr_thr:
                 removed += 1
                 continue
             keep_t.append(tri)
@@ -236,8 +226,8 @@ def upgrade_hockenheim_track_json():
     print(f'  Belag road-intrusion triangles cleaned: {cleaned_counts}', flush=True)
 
     # --- 2. Iconic Hockenheim BLUE & WHITE Kerbs (exact match to YFO9L7Z6Drk!) ---
-    # Keep all original non-v2145/v2146 markings, preserve all 54 boxengasse markings untouched!
-    orig_marks = [m for m in d.get('markierungen', []) if m.get('quelle') not in ('v2145', 'v2146')]
+    # Keep all original non-v2145/v2146/v2147 markings, preserve all 54 boxengasse markings untouched!
+    orig_marks = [m for m in d.get('markierungen', []) if m.get('quelle') not in ('v2145', 'v2146', 'v2147')]
     orig_box = [m for m in orig_marks if m.get('quelle') == 'boxengasse']
     orig_kerbs = [m for m in orig_marks if m.get('streifen') and m.get('quelle') != 'boxengasse']
     orig_other = [m for m in orig_marks if not m.get('streifen') and m.get('quelle') != 'boxengasse']
@@ -309,7 +299,7 @@ def upgrade_hockenheim_track_json():
         if len(pts_k) >= 4:
             added_kerbs.append({
                 'b': KERB_W, 'farbe': col1, 'farbe2': col2,
-                'streifen': 1.84, 'quelle': 'v2146', 'kurve': lbl, 'pts': pts_k
+                'streifen': 1.84, 'quelle': 'v2147', 'kurve': lbl, 'pts': pts_k
             })
 
     # --- 3. Crisp FIA Technical Track Markings (non-streifen markierungen) ---
@@ -352,12 +342,12 @@ def upgrade_hockenheim_track_json():
 
     # 3d. Braking-zone outer-asphalt white tick lines at 150m, 100m, 50m before all 7 major braking zones
     braking_zones = [
-        ('Nordkurve',     189, -1),
-        ('BernieT2',      555, -1),
+        ('Nordkurve',     195, -1),
+        ('BernieT2',      562, -1),
         ('Spitzkehre',   1367, -1),
         ('MercedesArena', 1838,  1),
         ('Mobil1',       2229, -1),
-        ('SachsKurve',   2440,  1),
+        ('SachsKurve',   2462,  1),
         ('Suedkurve',    2762, -1),
     ]
     s_m = ctx['s_m']
@@ -369,17 +359,17 @@ def upgrade_hockenheim_track_json():
             q0 = side_sg * (halb - 0.15)
             q1 = side_sg * (halb - 1.55)
             tech_marks.append({
-                'quelle': 'v2146', 'b': 0.26, 'farbe': [0.92, 0.92, 0.90],
+                'quelle': 'v2147', 'b': 0.28, 'farbe': [0.94, 0.94, 0.92],
                 'pts': [pt_at(bi, q0), pt_at(bi, q1)]
             })
 
     # --- 4. EXACT YFO9L7Z6Drk Signature Painted Runoffs & Emerald Astroturf (flaechen) ---
-    flaechen = [fl for fl in (d.get('flaechen') or []) if fl.get('quelle') not in ('v2145', 'v2146')]
+    flaechen = [fl for fl in (d.get('flaechen') or []) if fl.get('quelle') not in ('v2145', 'v2146', 'v2147')]
 
-    COL_ASTROTURF   = [0.14, 0.44, 0.21]   # Emerald-green Astroturf (yt_hq1.jpg, sb_m0 r1-2)
-    COL_CRIMSON_RUN = [0.70, 0.12, 0.13]   # Bold crimson-red outer/apex runoff (sb_m0 r2, sb_m3 r4)
-    COL_BRIGHT_BLUE = [0.09, 0.42, 0.74]   # Iconic Hockenheim bright blue runoff (sb_m1 r4, sb_m2 r4)
-    COL_WHITE_LINE  = [0.92, 0.92, 0.91]   # Crisp motorsport white accent trim
+    COL_ASTROTURF   = [0.13, 0.46, 0.21]   # Rich emerald-green Astroturf (sb_m0 r1-2, sb_m2 r1)
+    COL_CRIMSON_RUN = [0.74, 0.12, 0.13]   # Bold crimson-red outer/apex runoff (sb_m0 r2, sb_m3 r4)
+    COL_BRIGHT_BLUE = [0.08, 0.46, 0.82]   # Iconic vibrant Hockenheim bright-blue runoff (sb_m1 r4, sb_m2 r4)
+    COL_WHITE_LINE  = [0.94, 0.94, 0.93]   # Crisp motorsport white accent trim
 
     def add_solid_band(i0, i1, side_sg, q_in, q_out, color, taper=4, min_clear=None):
         """Creates a smooth, tapered solid painted asphalt or astroturf band strictly outside the racing line."""
@@ -414,7 +404,7 @@ def upgrade_hockenheim_track_json():
                 round(float(a1[0]), 2), round(float(a1[1]), 2),
             ])
         if tris:
-            flaechen.append({'quelle': 'v2146', 'farbe': list(color), 'dreiecke': tris})
+            flaechen.append({'quelle': 'v2147', 'farbe': list(color), 'dreiecke': tris})
 
     def add_striped_runoff(i0, i1, side_sg, q_in, q_out, stripe_m=5.5, pal=None):
         """Creates crisp diagonal-striped motorsport runoff paint apron outside the kerb."""
@@ -435,7 +425,7 @@ def upgrade_hockenheim_track_json():
             b0 = C[ib] + NR[ib] * (side_sg * q_in)
             b1 = C[ib] + NR[ib] * (side_sg * w1)
             mid_c = (a0 + a1 + b0 + b1) * 0.25
-            if float(np.hypot(C[:, 0] - mid_c[0], C[:, 1] - mid_c[1]).min()) < halb + 2.8:
+            if float(np.hypot(C[:, 0] - mid_c[0], C[:, 1] - mid_c[1]).min()) < halb + 2.2:
                 continue
             seg_m = float(math.hypot(C[ib, 0] - C[ia, 0], C[ib, 1] - C[ia, 1])) / SC
             ci = int(acc_m / stripe_m) % len(pal)
@@ -452,58 +442,151 @@ def upgrade_hockenheim_track_json():
             ])
         for ci, tris in buckets.items():
             if tris:
-                flaechen.append({'quelle': 'v2146', 'farbe': list(pal[ci]), 'dreiecke': tris})
+                flaechen.append({'quelle': 'v2147', 'farbe': list(pal[ci]), 'dreiecke': tris})
 
-    # 4A. EMERALD-GREEN ASTROTURF STRIP on left of Suedkurve exit -> Start/Finish -> Nordkurve entry (yt_hq1.jpg, sb_m0 r1-2!)
-    # Flush outside white edge line where there is no kerb (idx 2882..2947 & 0..124), and outside kerb on 124..188 & 2845..2882!
-    add_solid_band(2882, 124, -1, halb + 0.45, halb + 5.20, COL_ASTROTURF, taper=4, min_clear=halb + 0.40)
-    add_solid_band(124,  196, -1, halb + 2.65, halb + 6.40, COL_ASTROTURF, taper=3, min_clear=halb + 2.40)
-    add_solid_band(2842, 2884, -1, halb + 2.65, halb + 5.80, COL_ASTROTURF, taper=3, min_clear=halb + 2.40)
-    # Emerald-green astroturf exit aprons at Mobil 1 & Sachs entry (sb_m2 r5, sb_m3 r1)
-    add_solid_band(2180, 2260, -1, halb + 0.55, halb + 4.40, COL_ASTROTURF, taper=4, min_clear=halb + 0.45)
-    add_solid_band(2330, 2415, -1, halb + 0.55, halb + 4.20, COL_ASTROTURF, taper=4, min_clear=halb + 0.45)
+    # 4A. EMERALD-GREEN ASTROTURF STRIPS (sb_m0 r1-2, sb_m2 r1, sb_m2 r5, sb_m3 r1)
+    # Flush outside white edge line where no kerb exists, and tucked cleanly to kerb outer edge (halb + 2.40) where kerb exists!
+    add_solid_band(2882, 124, -1, halb + 0.38, halb + 5.60, COL_ASTROTURF, taper=4, min_clear=halb + 0.35)
+    add_solid_band(124,  198, -1, halb + 2.40, halb + 6.80, COL_ASTROTURF, taper=3, min_clear=halb + 2.20)
+    add_solid_band(2842, 2884, -1, halb + 2.40, halb + 6.20, COL_ASTROTURF, taper=3, min_clear=halb + 2.20)
+    # Mercedes Arena fast entry kink emerald astroturf (sb_m2 row 1 cols 3-5!)
+    add_solid_band(1660, 1775, -1, halb + 2.40, halb + 6.80, COL_ASTROTURF, taper=4, min_clear=halb + 2.20)
+    add_solid_band(1660, 1790, +1, halb + 2.40, halb + 6.60, COL_ASTROTURF, taper=4, min_clear=halb + 2.20)
+    # Mobil 1 & Sachs-Kurve emerald astroturf strips
+    add_solid_band(2212, 2265, -1, halb + 0.42, halb + 4.80, COL_ASTROTURF, taper=3, min_clear=halb + 0.38)
+    add_solid_band(2340, 2436, -1, halb + 0.42, halb + 4.60, COL_ASTROTURF, taper=4, min_clear=halb + 0.38)
+    add_solid_band(2436, 2530, -1, halb + 2.40, halb + 6.20, COL_ASTROTURF, taper=4, min_clear=halb + 2.20)
 
     # 4B. BOLD CRIMSON-RED PAINTED OUTER RUNOFF BAND around Nordkurve exit (sb_m0 row 2 col 1-2!)
-    add_solid_band(210, 304, -1, halb + 2.95, halb + 10.20, COL_CRIMSON_RUN, taper=5, min_clear=halb + 2.70)
-    add_solid_band(216, 298, -1, halb + 10.20, halb + 11.00, COL_WHITE_LINE, taper=4, min_clear=halb + 9.00)
+    add_solid_band(205, 312, -1, halb + 2.40, halb + 12.60, COL_CRIMSON_RUN, taper=5, min_clear=halb + 2.20)
+    add_solid_band(212, 306, -1, halb + 12.60, halb + 13.50, COL_WHITE_LINE, taper=4, min_clear=halb + 11.50)
 
-    # 4C. Bernie-Ecclestone Turn 2 outer runoff (classic blue/white Hockenheim apron)
-    add_solid_band(584, 668, -1, halb + 2.95, halb + 8.60, COL_BRIGHT_BLUE, taper=4, min_clear=halb + 2.70)
-    add_solid_band(590, 662, -1, halb + 8.60, halb + 9.30, COL_WHITE_LINE, taper=3, min_clear=halb + 7.50)
+    # 4C. Bernie-Ecclestone Turn 2 outer runoff (classic bright-blue Hockenheim apron)
+    add_solid_band(580, 675, -1, halb + 2.40, halb + 11.40, COL_BRIGHT_BLUE, taper=4, min_clear=halb + 2.20)
+    add_solid_band(586, 669, -1, halb + 11.40, halb + 12.30, COL_WHITE_LINE, taper=3, min_clear=halb + 10.50)
 
-    # 4D. ICONIC BRIGHT BLUE PAINTED ASPHALT RUNOFF sweeping outside SPITZKEHRE EXIT (sb_m1 row 4 cols 3-5!)
-    add_solid_band(1366, 1482, -1, halb + 2.95, halb + 13.60, COL_BRIGHT_BLUE, taper=6, min_clear=halb + 2.70)
-    add_solid_band(1374, 1476, -1, halb + 13.60, halb + 14.50, COL_WHITE_LINE, taper=5, min_clear=halb + 12.00)
+    # 4D. HUGE ICONIC BRIGHT-BLUE PAINTED ASPHALT RUNOFF sweeping outside SPITZKEHRE EXIT (sb_m1 row 4 cols 3-5 & row 5 col 1!)
+    # Seamless across exit kerb (1364..1480) then flush against white edge line (1478..1508) — ZERO grass gap!
+    add_solid_band(1364, 1480, -1, halb + 2.40, halb + 18.00, COL_BRIGHT_BLUE, taper=6, min_clear=halb + 2.20)
+    add_solid_band(1478, 1508, -1, halb + 0.38, halb + 18.00, COL_BRIGHT_BLUE, taper=5, min_clear=halb + 0.35)
+    add_solid_band(1372, 1502, -1, halb + 18.00, halb + 19.00, COL_WHITE_LINE, taper=5, min_clear=halb + 16.50)
 
-    # 4E. ICONIC MERCEDES ARENA RED-WHITE-BLUE TRIPLE-ACCENT INNER APEX (yt_maxresdefault.jpg!)
-    # Tight inside Mercedes Arena left apex (idx 1838..1872 L): crimson red -> crisp white -> bright blue behind blue-white kerb!
-    add_solid_band(1838, 1872, -1, halb + 2.60, halb + 4.35, COL_CRIMSON_RUN, taper=3, min_clear=halb + 2.40)
-    add_solid_band(1840, 1870, -1, halb + 4.35, halb + 5.15, COL_WHITE_LINE,  taper=3, min_clear=halb + 4.00)
-    add_solid_band(1842, 1868, -1, halb + 5.15, halb + 6.95, COL_BRIGHT_BLUE, taper=3, min_clear=halb + 4.80)
-    # Outer Mercedes Arena right blue runoff apron
-    add_solid_band(1840, 1906,  1, halb + 2.95, halb + 8.80, COL_BRIGHT_BLUE, taper=4, min_clear=halb + 2.70)
+    # 4E. ICONIC MERCEDES ARENA RED-WHITE-BLUE TRIPLE-ACCENT INNER APEX (sb_m2 row 2 col 3!)
+    # Tight inside Mercedes Arena left apex (idx 1836..1876 L): bold crimson -> crisp white -> bright blue behind blue-white kerb!
+    add_solid_band(1836, 1876, -1, halb + 2.40, halb + 4.80, COL_CRIMSON_RUN, taper=3, min_clear=halb + 2.20)
+    add_solid_band(1838, 1874, -1, halb + 4.80, halb + 6.10, COL_WHITE_LINE,  taper=3, min_clear=halb + 4.50)
+    add_solid_band(1840, 1872, -1, halb + 6.10, halb + 9.20, COL_BRIGHT_BLUE, taper=3, min_clear=halb + 5.80)
+    # Wide outer Mercedes Arena right bright-blue runoff apron (sb_m2 row 2-3!)
+    add_solid_band(1835, 1935,  1, halb + 2.40, halb + 13.50, COL_BRIGHT_BLUE, taper=4, min_clear=halb + 2.20)
+    add_solid_band(1842, 1928,  1, halb + 13.50, halb + 14.40, COL_WHITE_LINE, taper=4, min_clear=halb + 12.50)
 
-    # 4F. ICONIC BRIGHT BLUE PAINTED ASPHALT RUNOFF along MERCEDES ARENA EXIT STRAIGHT (sb_m2 row 4 cols 1-5!)
-    add_solid_band(2020, 2208, -1, halb + 2.65, halb + 11.40, COL_BRIGHT_BLUE, taper=6, min_clear=halb + 2.40)
-    add_solid_band(2026, 2202, -1, halb + 11.40, halb + 12.20, COL_WHITE_LINE, taper=5, min_clear=halb + 10.50)
+    # 4F. MASSIVE ICONIC BRIGHT-BLUE PAINTED ASPHALT RUNOFF along MERCEDES ARENA EXIT / MOBIL-1 APPROACH (sb_m2 row 4 cols 1-5!)
+    # Tucked flush to kerb (2015..2050) then FLUSH to white edge line (2048..2215) with ZERO grass gap — unmistakable in 70% view!
+    add_solid_band(2015, 2050, -1, halb + 2.40, halb + 17.50, COL_BRIGHT_BLUE, taper=5, min_clear=halb + 2.20)
+    add_solid_band(2048, 2215, -1, halb + 0.38, halb + 17.50, COL_BRIGHT_BLUE, taper=5, min_clear=halb + 0.35)
+    add_solid_band(2022, 2208, -1, halb + 17.50, halb + 18.50, COL_WHITE_LINE, taper=5, min_clear=halb + 16.50)
 
-    # 4G. MOTODROM (Mobil 1, Sachs Kurve & Suedkurve) — Blue runoff + CRIMSON-RED inner apex accents (sb_m3 row 4 cols 2-4!)
-    add_striped_runoff(2262, 2338, -1, halb + 3.1, halb + 8.8, stripe_m=5.5, pal=(COL_BRIGHT_BLUE, COL_WHITE_LINE))
-    add_solid_band(2492, 2558,  1, halb + 2.95, halb + 8.20, COL_BRIGHT_BLUE, taper=4, min_clear=halb + 2.70)
-    # Crimson-red inner apex accents in Motodrom / Suedkurve (sb_m3 row 4 cols 2-4!)
-    add_solid_band(2674, 2716,  1, halb + 2.65, halb + 6.20, COL_CRIMSON_RUN, taper=3, min_clear=halb + 2.40)
-    add_solid_band(2770, 2822,  1, halb + 2.65, halb + 6.80, COL_CRIMSON_RUN, taper=4, min_clear=halb + 2.40)
-    add_solid_band(2774, 2818,  1, halb + 6.80, halb + 7.50, COL_WHITE_LINE,  taper=3, min_clear=halb + 6.00)
+    # 4G. MOTODROM (Mobil 1, Sachs-Kurve & Suedkurve) — Blue runoff + CRIMSON-RED inner apex accents (sb_m3 row 4 cols 2-4!)
+    add_striped_runoff(2262, 2342, -1, halb + 2.45, halb + 10.50, stripe_m=5.5, pal=(COL_BRIGHT_BLUE, COL_WHITE_LINE))
+    add_solid_band(2515, 2572,  1, halb + 2.40, halb + 8.60, COL_BRIGHT_BLUE, taper=4, min_clear=halb + 2.20)
+    # Bold crimson-red inner apex accents in Motodrom / Suedkurve (sb_m3 row 4 cols 2-4!)
+    add_solid_band(2670, 2720,  1, halb + 2.40, halb + 7.20, COL_CRIMSON_RUN, taper=3, min_clear=halb + 2.20)
+    add_solid_band(2674, 2716,  1, halb + 7.20, halb + 7.95, COL_WHITE_LINE,  taper=3, min_clear=halb + 6.50)
+    add_solid_band(2768, 2828,  1, halb + 2.40, halb + 7.60, COL_CRIMSON_RUN, taper=4, min_clear=halb + 2.20)
+    add_solid_band(2772, 2824,  1, halb + 7.60, halb + 8.40, COL_WHITE_LINE,  taper=3, min_clear=halb + 6.80)
     # Suedkurve outer left blue/white stadium runoff + crimson exit accent toward Start/Finish
-    add_solid_band(2748, 2844, -1, halb + 2.95, halb + 9.40, COL_BRIGHT_BLUE, taper=5, min_clear=halb + 2.70)
-    add_solid_band(2822, 2876,  1, halb + 2.80, halb + 6.20, COL_CRIMSON_RUN, taper=4, min_clear=halb + 2.50)
+    add_solid_band(2745, 2848, -1, halb + 2.40, halb + 10.80, COL_BRIGHT_BLUE, taper=5, min_clear=halb + 2.20)
+    add_solid_band(2752, 2842, -1, halb + 10.80, halb + 11.65, COL_WHITE_LINE, taper=4, min_clear=halb + 9.80)
+    add_solid_band(2824, 2878,  1, halb + 2.45, halb + 6.60, COL_CRIMSON_RUN, taper=4, min_clear=halb + 2.20)
+
+    # --- 5. GRAVEL-BACKING FIA TIRE BARRIERS (reifen) & PARABOLIKA TRANSLUCENT FIA CATCHFENCES (zaun) in mauern ---
+    # Zero bytes in szene.bin, adds physical collision boxes + authentic 4-row black/white tire walls + galvanized mesh!
+    orig_mauern = [m for m in (d.get('mauern') or []) if m.get('quelle') not in ('v2145', 'v2146', 'v2147')]
+    new_mauern = []
+
+    kies_v_list = [np.array(B['tri'], dtype=np.float64).reshape(-1, 2)
+                   for B in d.get('belag', []) if B.get('art') == 'kies' and B.get('tri')]
+    kies_v_all = np.concatenate(kies_v_list, axis=0) if kies_v_list else np.zeros((0, 2))
+
+    def add_mauer_polyline(art, pts_xy):
+        if len(pts_xy) >= 2:
+            new_mauern.append({
+                'art': art, 'quelle': 'v2147',
+                'pts': [[round(float(p[0]), 2), round(float(p[1]), 2)] for p in pts_xy]
+            })
+
+    # 5A. Tire barriers (reifen) + tall FIA catchfences (zaun) smoothly hugging outer edge of major gravel traps!
+    gravel_tire_runs = [
+        ('Nordkurve_L',   210,  312, -1, 40.0, 92.0),
+        ('BernieT2_L',    582,  672, -1, 36.0, 128.0),
+        ('Mobil1_L',     2268, 2348, -1, 38.0, 126.0),
+        ('Sachs_R',      2444, 2540, +1, 36.0,  58.0),
+        ('Suedkurve_L',  2706, 2850, -1, 28.0,  90.0),
+    ]
+    TG = ctx['tg']
+    for _, i0, i1, sg, q_lo, q_hi in gravel_tire_runs:
+        raw_q = []
+        idxs_g = list(range(i0, i1 + 1, 7))
+        if idxs_g[-1] != i1:
+            idxs_g.append(i1)
+        for ii in idxs_g:
+            near = np.hypot(kies_v_all[:, 0] - C[ii, 0], kies_v_all[:, 1] - C[ii, 1]) < 140.0
+            q_best = None
+            if near.any():
+                pn = kies_v_all[near]
+                al = (pn[:, 0] - C[ii, 0]) * TG[ii, 0] + (pn[:, 1] - C[ii, 1]) * TG[ii, 1]
+                la = (pn[:, 0] - C[ii, 0]) * NR[ii, 0] + (pn[:, 1] - C[ii, 1]) * NR[ii, 1]
+                msk = (np.abs(al) < 18.0) & (la * sg > 14.0) & (la * sg < q_hi)
+                if msk.any():
+                    q_best = float(np.percentile(np.abs(la[msk]), 96)) + 2.2
+            if q_best is not None:
+                raw_q.append((ii, max(q_lo, min(q_hi + 3.0, q_best))))
+        if len(raw_q) >= 3:
+            # 3-tap smooth the outer tire wall contour so it sweeps gracefully around the gravel trap!
+            qs_sm = []
+            for k in range(len(raw_q)):
+                lo, hi = max(0, k - 1), min(len(raw_q), k + 2)
+                qs_sm.append(sum(raw_q[j][1] for j in range(lo, hi)) / (hi - lo))
+            pts_tire, pts_fence = [], []
+            for (ii, _), qm in zip(raw_q, qs_sm):
+                pt_t = C[ii] + NR[ii] * (sg * qm)
+                pt_f = C[ii] + NR[ii] * (sg * (qm + 2.2))
+                if float(np.hypot(C[:, 0] - pt_t[0], C[:, 1] - pt_t[1]).min()) >= halb + 12.0:
+                    pts_tire.append(pt_t)
+                    pts_fence.append(pt_f)
+            add_mauer_polyline('reifen', pts_tire)
+            add_mauer_polyline('zaun', pts_fence)
+
+    # 5B. Translucent galvanized FIA catchfences (zaun) directly behind the crisp white concrete walls
+    #     along Einfahrt Parabolika, Parabolika, Spitzkehre exit & Mercedes Arena exit!
+    fence_runs = [
+        (325,  555, -21.2),   # Einfahrt Parabolika L
+        (355,  545, +21.2),   # Einfahrt Parabolika R
+        (685, 1182, -21.2),   # Parabolika L (joins terracotta acoustic wall!)
+        (680, 1358, +21.2),   # Parabolika R (full sweep into Spitzkehre!)
+        (1495, 1695, -21.7),  # Spitzkehre Exit L
+        (1475, 1790, +21.2),  # Spitzkehre Exit R
+        (2145, 2218, -32.2),  # Mercedes Arena Exit L (behind blue runoff, past gravel!)
+        (2020, 2220, +20.5),  # Mercedes Arena Exit R
+    ]
+    for i0, i1, ql in fence_runs:
+        idxs_f = list(range(i0, i1 + 1, 8))
+        if idxs_f[-1] != i1:
+            idxs_f.append(i1)
+        pts_f = []
+        for ii in idxs_f:
+            pt = C[ii] + NR[ii] * ql
+            if float(np.hypot(C[:, 0] - pt[0], C[:, 1] - pt[1]).min()) >= halb + 6.5:
+                pts_f.append(pt)
+        add_mauer_polyline('zaun', pts_f)
 
     d['markierungen'] = kept_kerbs + added_kerbs + orig_box + orig_other + tech_marks
     d['flaechen'] = flaechen
-    d.setdefault('echt', {})['v'] = '2.1.46'
+    d['mauern'] = orig_mauern + new_mauern
+    d.setdefault('echt', {})['v'] = '2.1.47'
     d['echt']['randsteine'] = (
-        'v2.1.46: Hockenheim blau-weisse Kerbs, Mercedes-Arena RWB-Apex, '
-        'Start/Ziel-Astroturf, Nordkurve-Rot & Spitzkehre/Mercedes-Blau-Auslaufzonen'
+        'v2.1.47: Hockenheim blau-weisse Kerbs, Mercedes-Arena RWB-Apex, '
+        'Start/Ziel-Astroturf, Nordkurve-Rot, breite Spitzkehre/Mercedes-Blau-Auslaufzonen & Reifenstapel/Fangzaeune'
     )
 
     json.dump(d, open(HOCK_JSON, 'w', encoding='utf-8'), separators=(',', ':'), ensure_ascii=False)
@@ -512,27 +595,35 @@ def upgrade_hockenheim_track_json():
         float(np.hypot(*np.diff(np.array(m['pts']), axis=0).T).sum()) / SC
         for m in d['markierungen'] if m.get('streifen')
     )
-    print(f'  Wrote {HOCK_JSON} ({os.path.getsize(HOCK_JSON)/1024:.1f} KB) | blue/white kerbs={tot_k} ({tot_len_m:.0f}m) | tech_marks={len(tech_marks)} | flaechen={len(flaechen)}', flush=True)
+    print(
+        f'  Wrote {HOCK_JSON} ({os.path.getsize(HOCK_JSON)/1024:.1f} KB) | blue/white kerbs={tot_k} ({tot_len_m:.0f}m) '
+        f'| tech_marks={len(tech_marks)} | flaechen={len(flaechen)} | mauern={len(d["mauern"])} (+{len(new_mauern)} v2147)',
+        flush=True,
+    )
 
 
 # ================================================================================================
-# PART B1: ULTRA-SHARP 2D SIGNAGE & DECAL ATLAS (hockenheim_pit_signs.webp, 1024x1024)
+# PART B1: ULTRA-SHARP 2D SIGNAGE & DECAL ATLAS (hockenheim_pit_signs.webp, 2048x1024)
 # ================================================================================================
-# Layout (PIL pixel coords, y=0 top; Blender UV v = 1 - y/1024):
-#   Row 0 (y=  0..256): Start/Finish Gantry Front Fascia (0..1024 x 0..256)
-#   Row 1 (y=256..448):
-#     - x=  0..512: 5-Cluster FIA Start Light Pod Faceplate
-#     - x=512..768: Distance board "150"
-#     - x=768..1024: Distance board "100"
-#   Row 2 (y=448..640):
-#     - x=  0..256: Distance board "50"
-#     - x=256..512: Pit-Wall Triple Telemetry Monitor Screen
-#     - x=512..1024: Pit Bay Number Plates 01..20
-#   Row 3 (y=640..1024):
-#     - x=  0..384, y=640..1024: Illuminated Timing Tower Vertical LED Leaderboard
-#     - x=384..1024, y=640..880: Recessed Pit Garage Interior Backwall & Workshop Details
-#     - x=384..704,  y=880..1024: ICONIC BLACK-AND-WHITE CHECKERED RACE CONTROL TOWER CROWN (yt_hq1.jpg!)
-#     - x=704..1024, y=880..1024: PARABOLIKA OVERHEAD TRUSS BRIDGE SIGN PLATE (brand-free!)
+# Layout (PIL pixel coords, W=2048, H=1024; Blender UV u = x/2048, v = 1 - y/1024):
+#   LEFT HALF (x=0..1024):
+#     - (0..1024, 0..256):    Start/Finish Gantry Front Fascia (MOTODROM / HOCKENHEIMRING • OMEGASIM)
+#     - (0..512, 256..448):   5-Cluster FIA Start Light Pod Faceplate
+#     - (512..768, 256..448): Bold Braking Distance Board "150"
+#     - (768..1024, 256..448):Bold Braking Distance Board "100"
+#     - (0..256, 448..640):   Bold Braking Distance Board "50"
+#     - (256..512, 448..640): Pit-Wall Triple Telemetry Monitor Screen
+#     - (512..1024, 448..640):Pit Bay Number Plates 01..20
+#     - (0..384, 640..1024):  Illuminated Timing Tower Vertical LED Leaderboard
+#     - (384..1024, 640..876):Recessed Pit Garage Interior Backwall & Workshop Details
+#     - (384..704, 880..1024):ICONIC BLACK-AND-WHITE CHECKERED RACE CONTROL TOWER CROWN
+#     - (704..1024, 880..1024):PARABOLIKA OVERHEAD TRUSS BRIDGE SIGN PLATE (brand-free!)
+#   RIGHT HALF (x=1024..2048) — Crisp Brand-Free Trackside Wall Signage & Arched Bridge Plaque:
+#     - (1024..2048,   0..204): Wall Board A — "HOCKENHEIM" (deep navy + crimson/white stripes + checkered)
+#     - (1024..2048, 204..408): Wall Board B — "MOTODROM" (bold crimson + crisp white racing stripes)
+#     - (1024..2048, 408..612): Wall Board C — "GT WORLD" (crisp white + Hockenheim blue bars + red chevrons)
+#     - (1024..2048, 612..816): Wall Board D — "OMEGASIM • GRAND PRIX" (carbon charcoal + electric blue)
+#     - (1024..2048, 816..1024):Spitzkehre Arched Bridge Plaque — "GRAND PRIX  •  HOCKENHEIM"
 
 def _font(sz, bold=True):
     try:
@@ -542,7 +633,7 @@ def _font(sz, bold=True):
 
 
 def generate_hockenheim_sign_atlas(out_path):
-    W = H = 1024
+    W, H = 2048, 1024
     im = Image.new('RGB', (W, H), (22, 26, 34))
     dr = ImageDraw.Draw(im)
 
@@ -585,17 +676,27 @@ def generate_hockenheim_sign_atlas(out_path):
             dr.ellipse([cx - 17, ly - 17, cx + 17, ly + 17], fill=(235, 32, 24))
             dr.ellipse([cx - 9, ly - 9, cx + 9, ly + 9], fill=(255, 165, 115))
 
-    # --- 3. Crisp Braking Distance Boards: 150, 100, 50 ---
+    # --- 3. Ultra-Crisp High-Contrast Braking Distance Boards: 150, 100, 50 ---
+    # Pure white board, crimson+Hockenheim blue motorsport top accent bar, giant jet-black numerals & red chevrons!
     def draw_board(x0, y0, num_str, bars):
-        dr.rectangle([x0, y0, x0 + 256, y0 + 192], fill=(242, 243, 245))
-        dr.rectangle([x0 + 6, y0 + 6, x0 + 250, y0 + 186], outline=(196, 24, 24), width=10)
+        dr.rectangle([x0, y0, x0 + 256, y0 + 192], fill=(248, 249, 251))
+        # Red + Hockenheim blue motorsport top bar
+        dr.rectangle([x0, y0, x0 + 256, y0 + 20], fill=(196, 22, 26))
+        dr.rectangle([x0, y0 + 20, x0 + 256, y0 + 32], fill=(20, 86, 178))
+        # Crisp dark outer frame
+        dr.rectangle([x0 + 3, y0 + 3, x0 + 253, y0 + 189], outline=(24, 28, 34), width=6)
+        # Bottom crimson distance chevrons (3 for 150, 2 for 100, 1 for 50)
         for b in range(bars):
-            bx = x0 + 28 + b * 36
-            dr.polygon([(bx, y0 + 168), (bx + 20, y0 + 168), (bx + 30, y0 + 144), (bx + 10, y0 + 144)], fill=(196, 24, 24))
-        fn = _font(112 if len(num_str) <= 2 else 96)
+            bx = x0 + 24 + b * 38
+            dr.polygon([(bx, y0 + 178), (bx + 22, y0 + 178), (bx + 34, y0 + 152), (bx + 12, y0 + 152)], fill=(196, 22, 26))
+        # Giant high-contrast jet-black numerals
+        fn = _font(118 if len(num_str) <= 2 else 104)
         bb_n = dr.textbbox((0, 0), num_str, font=fn)
         tw = bb_n[2] - bb_n[0]
-        dr.text((x0 + (256 - tw) / 2 - bb_n[0], y0 + 18 - bb_n[1] * 0.35), num_str, font=fn, fill=(14, 16, 20))
+        th = bb_n[3] - bb_n[1]
+        tx_n = x0 + (256 - tw) / 2 - bb_n[0]
+        ty_n = y0 + 34 + (116 - th) / 2 - bb_n[1]
+        dr.text((tx_n, ty_n), num_str, font=fn, fill=(10, 12, 16))
 
     draw_board(512, 256, '150', 3)
     draw_board(768, 256, '100', 2)
@@ -699,21 +800,51 @@ def generate_hockenheim_sign_atlas(out_path):
     # --- 9. PARABOLIKA OVERHEAD TRUSS BRIDGE SIGN PLATE (704..1024, 880..1024) ---
     bx0, by0, bx1, by1 = 704, 880, 1024, 1024
     dr.rectangle([bx0, by0, bx1, by1], fill=(16, 34, 72))
-    dr.rectangle([bx0, by0, bx1, by0 + 14], fill=(228, 232, 238))
-    dr.rectangle([bx0, by0 + 14, bx1, by0 + 24], fill=(176, 26, 28))
-    dr.rectangle([bx0, by1 - 24, bx1, by1 - 14], fill=(176, 26, 28))
-    dr.rectangle([bx0, by1 - 14, bx1, by1], fill=(228, 232, 238))
-    f_br1 = _font(32)
+    dr.rectangle([bx0, by0, bx1, by0 + 14], fill=(236, 240, 246))
+    dr.rectangle([bx0, by0 + 14, bx1, by0 + 24], fill=(192, 24, 28))
+    dr.rectangle([bx0, by1 - 24, bx1, by1 - 14], fill=(192, 24, 28))
+    dr.rectangle([bx0, by1 - 14, bx1, by1], fill=(236, 240, 246))
+    f_br1 = _font(34)
     t1 = 'PARABOLIKA'
     b1 = dr.textbbox((0, 0), t1, font=f_br1)
-    dr.text((bx0 + (bx1 - bx0 - (b1[2] - b1[0])) / 2 - b1[0], by0 + 36), t1, font=f_br1, fill=(246, 248, 252))
-    f_br2 = _font(20)
+    dr.text((bx0 + (bx1 - bx0 - (b1[2] - b1[0])) / 2 - b1[0], by0 + 34), t1, font=f_br1, fill=(248, 250, 254))
+    f_br2 = _font(21)
     t2 = 'HOCKENHEIMRING'
     b2 = dr.textbbox((0, 0), t2, font=f_br2)
-    dr.text((bx0 + (bx1 - bx0 - (b2[2] - b2[0])) / 2 - b2[0], by0 + 82), t2, font=f_br2, fill=(176, 208, 248))
+    dr.text((bx0 + (bx1 - bx0 - (b2[2] - b2[0])) / 2 - b2[0], by0 + 82), t2, font=f_br2, fill=(182, 214, 252))
+
+    # --- 10. RIGHT HALF (x=1024..2048): CRISP BRAND-FREE MOTORSPORT WALL SIGNAGE BOARDS & ARCH PLAQUE ---
+    def draw_wall_board(y0, y1, bg, top_c, bot_c, fg, txt_main, acc_c, chk=False):
+        x0, x1 = 1024, 2048
+        dr.rectangle([x0, y0, x1, y1], fill=bg)
+        dr.rectangle([x0, y0, x1, y0 + 16], fill=top_c)
+        dr.rectangle([x0, y1 - 16, x1, y1], fill=bot_c)
+        # Diagonal motorsport accent stripes on both flanks
+        for k in range(3):
+            sx = x0 + 34 + k * 34
+            dr.polygon([(sx, y0 + 22), (sx + 20, y0 + 22), (sx - 8, y1 - 22), (sx - 28, y1 - 22)], fill=acc_c)
+            sx2 = x1 - 34 - k * 34
+            dr.polygon([(sx2, y0 + 22), (sx2 - 20, y0 + 22), (sx2 + 8, y1 - 22), (sx2 + 28, y1 - 22)], fill=acc_c)
+        if chk:
+            for rr in range(4):
+                for cc in range(2):
+                    col_c = (242, 244, 248) if (rr + cc) % 2 == 0 else (18, 22, 28)
+                    dr.rectangle([x0 + 122 + cc * 22, y0 + 38 + rr * 32, x0 + 144 + cc * 22, y0 + 70 + rr * 32], fill=col_c)
+                    dr.rectangle([x1 - 166 + cc * 22, y0 + 38 + rr * 32, x1 - 144 + cc * 22, y0 + 70 + rr * 32], fill=col_c)
+        f_w = _font(94 if len(txt_main) <= 8 else 78)
+        bb = dr.textbbox((0, 0), txt_main, font=f_w)
+        tw, th = bb[2] - bb[0], bb[3] - bb[1]
+        dr.text((x0 + (1024 - tw) / 2 - bb[0], y0 + (y1 - y0 - th) / 2 - bb[1]), txt_main, font=f_w, fill=fg)
+        dr.rectangle([x0 + 2, y0 + 2, x1 - 2, y1 - 2], outline=(215, 220, 228), width=4)
+
+    draw_wall_board(0,   204, (14, 32, 74),  (242, 244, 248), (192, 24, 28),  (246, 248, 252), 'HOCKENHEIM', (24, 82, 168), chk=True)
+    draw_wall_board(204, 408, (168, 22, 26), (242, 244, 248), (242, 244, 248),(248, 250, 252), 'MOTODROM',   (220, 52, 54), chk=False)
+    draw_wall_board(408, 612, (242, 244, 248),(20, 88, 182),  (192, 24, 28),  (16, 32, 68),    'GT WORLD',   (20, 88, 182), chk=False)
+    draw_wall_board(612, 816, (22, 26, 34),  (24, 108, 206),  (24, 108, 206), (244, 248, 254), 'OMEGASIM',   (36, 134, 228), chk=True)
+    draw_wall_board(816, 1024,(16, 36, 78),  (238, 242, 248), (192, 24, 28),  (246, 248, 252), 'GRAND PRIX', (28, 96, 190), chk=True)
 
     kb = cycles_utils.save_webp(im, out_path, quality=88, alpha=False) / 1024.0
-    print(f'[Signs] Saved crisp 1024x1024 Hockenheim signage atlas: {out_path} ({kb:.1f} KB)', flush=True)
+    print(f'[Signs] Saved crisp 2048x1024 Hockenheim signage atlas: {out_path} ({kb:.1f} KB)', flush=True)
     return im
 
 
@@ -776,12 +907,22 @@ class ArchBM:
         return faces
 
     def add_wall_ribbon(self, pts_bl_bot, nrm_bl, thickness_u, height_u, col_lin, mat_t=MAT_CONC,
-                        cap_ends=True):
-        """Continuous multi-segment extruded wall ribbon along a curve (super vertex-efficient!).
-        pts_bl_bot: list of (bx, by, bz_bot); nrm_bl: list of unit 2D right normals (nx, ny) in Blender XY."""
+                        cap_ends=True, max_chunk=8):
+        """Continuous multi-segment extruded wall ribbon along a curve (vertex-efficient & UV-pack-friendly!).
+        Splits long curved runs into max_chunk-segment pieces so Smart UV Project packs straight strips with
+        high texel density instead of huge wasted boomerang bounding boxes!"""
         m = len(pts_bl_bot)
         if m < 2:
             return []
+        if max_chunk and m > max_chunk + 1:
+            all_f = []
+            for s0 in range(0, m - 1, max_chunk):
+                s1 = min(m, s0 + max_chunk + 1)
+                all_f.extend(self.add_wall_ribbon(
+                    pts_bl_bot[s0:s1], nrm_bl[s0:s1], thickness_u, height_u, col_lin, mat_t,
+                    cap_ends=(cap_ends and (s0 == 0 or s1 == m)), max_chunk=0
+                ))
+            return all_f
         ht = thickness_u * 0.5
         rings = []
         for k in range(m):
@@ -877,7 +1018,7 @@ class SignBM:
         self.bm = bmesh.new()
         self.uv = self.bm.loops.layers.uv.new('UVMap')
 
-    def add_quad_uv(self, p0, p1, p2, p3, px0, py0, px1, py1, tex_w=1024.0, tex_h=1024.0):
+    def add_quad_uv(self, p0, p1, p2, p3, px0, py0, px1, py1, tex_w=2048.0, tex_h=1024.0):
         vs = [self.bm.verts.new(Vector(p)) for p in (p0, p1, p2, p3)]
         f = self.bm.faces.new(vs)
         u0, u1 = px0 / tex_w, px1 / tex_w
@@ -1214,8 +1355,8 @@ def build_hockenheim_pit_and_props(ctx, lod='q'):
                          to_bl(PW_S1, PW_Q - 0.35 * SC, road_at(PW_S1, 0.0) + 3.45 * SC),
                          0.12 * SC, 0.12 * SC, C_ALUM_LT, MAT_STEEL)
 
-    # 8 Multi-Seat Team Pit-Wall Control Desks / Bunkers along pit wall (Q: 8, P: 4)
-    desk_positions = [54.0, 86.0, 118.0, 150.0, 182.0, 214.0, 246.0, 278.0] if is_q else [68.0, 138.0, 208.0, 272.0]
+    # 8 Multi-Seat Team Pit-Wall Control Desks / Bunkers along pit wall (Q: 8, P: 4) — cleanly past Start/Finish Gantry at s=58!
+    desk_positions = [74.0, 104.0, 134.0, 164.0, 194.0, 224.0, 254.0, 284.0] if is_q else [82.0, 150.0, 218.0, 280.0]
     for di, sd in enumerate(desk_positions):
         yd = road_at(sd, 0.0)
         A.add_box(to_bl(sd, PW_Q + 1.15 * SC, yd - 0.2 * SC), fwd_bl, right_bl,
@@ -1288,33 +1429,44 @@ def build_hockenheim_pit_and_props(ctx, lod='q'):
         A.add_wall_ribbon(top_rail_pts, nrm_l_bl, 0.11 * SC, 0.11 * SC, C_ALUM_LT, MAT_STEEL, cap_ends=False)
 
     # ------------------------------------------------------------------------------------------
-    # 3. MONUMENTAL SPANNED START/FINISH SPACE-FRAME GANTRY BRIDGE + 5-CLUSTER FIA START LIGHTS
+    # 3. MONUMENTAL START/FINISH SILVER SPACE-FRAME GANTRY BRIDGE + 5-CLUSTER FIA START LIGHTS
     # ------------------------------------------------------------------------------------------
+    # Positioned visibly AHEAD of pts[0] at s = 58.0u (~idx 20, ~31.4m ahead of start line!) so the
+    # iconic Start/Finish gantry, 5-cluster FIA start lights & overhead timing board arch prominently
+    # over the straight right in front of the grid (matching sb_m3 bottom-right & sb_m0 row 1!).
+    SF_G_S = 58.0
     Q_GL = -28.0   # Cleanly behind the Left Crimson Wall (-25.5) with zero clipping!
-    Q_GR = 38.5    # Right pylon outside pit fast-lane (31.4) right beside Pit Building / Race Control!
+    Q_GR = 43.8    # Anchored right beside Pit Building / Race Control pier line (pit lane q=18..37 100% open!)
     G_SPAN = Q_GR - Q_GL
-    Y_CL = y_sf + 7.6 * SC
+    y_sf_g = road_at(SF_G_S, 0.0)
+    Y_CL = y_sf_g + 6.7 * SC
     G_H = 3.2 * SC
-    G_D = 2.6 * SC
+    G_D = 2.7 * SC
 
     for q_pyl in (Q_GL, Q_GR):
-        yp0 = min(gnd_at(0.0, q_pyl), y_sf) - 1.0 * SC
-        A.add_box(to_bl(0.0, q_pyl, yp0), fwd_bl, right_bl, 3.8 * SC, 3.2 * SC, (y_sf - yp0) + 2.6 * SC,
+        yp0 = min(gnd_at(SF_G_S, q_pyl), y_sf_g) - 1.0 * SC
+        A.add_box(to_bl(SF_G_S, q_pyl, yp0), fwd_bl, right_bl, 4.0 * SC, 3.2 * SC, (y_sf_g - yp0) + 2.6 * SC,
                   C_CONC_LT, MAT_CONC, bevel_m=0.10 if is_q else 0.0)
         for ds_leg in (-1.35 * SC, 1.35 * SC):
-            A.add_prism_beam(to_bl(ds_leg, q_pyl, y_sf + 2.2 * SC),
-                             to_bl(ds_leg * 0.72, q_pyl, Y_CL + G_H),
-                             0.48 * SC, 0.48 * SC, C_ALUM_LT, MAT_STEEL)
-        for zh in (4.5, 7.2, 10.2):
-            A.add_prism_beam(to_bl(-1.1 * SC, q_pyl, y_sf + zh * SC),
-                             to_bl(1.1 * SC, q_pyl, y_sf + zh * SC),
+            A.add_prism_beam(to_bl(SF_G_S + ds_leg, q_pyl, y_sf_g + 2.2 * SC),
+                             to_bl(SF_G_S + ds_leg * 0.78, q_pyl, Y_CL + G_H),
+                             0.50 * SC, 0.50 * SC, C_BRIDGE_SILV, MAT_STEEL)
+        for zh in (4.2, 6.8, 9.6):
+            A.add_prism_beam(to_bl(SF_G_S - 1.1 * SC, q_pyl, y_sf_g + zh * SC),
+                             to_bl(SF_G_S + 1.1 * SC, q_pyl, y_sf_g + zh * SC),
                              0.28 * SC, 0.28 * SC, C_STEEL_MD, MAT_STEEL)
+        if is_q:
+            # Diagonal portal bracing on tower legs
+            A.add_prism_beam(to_bl(SF_G_S - 1.1 * SC, q_pyl, y_sf_g + 4.2 * SC),
+                             to_bl(SF_G_S + 1.1 * SC, q_pyl, y_sf_g + 6.8 * SC),
+                             0.16 * SC, 0.16 * SC, C_ALUM_MID, MAT_STEEL, cap_ends=False)
 
+    # 4 Main silver tubular space-frame chords spanning cleanly over Track + Pit Lane into Race Control!
     for dy_c in (0.0, G_H):
         for ds_c in (-G_D * 0.5, G_D * 0.5):
-            A.add_prism_beam(to_bl(ds_c, Q_GL - 1.2 * SC, Y_CL + dy_c),
-                             to_bl(ds_c, Q_GR + 1.2 * SC, Y_CL + dy_c),
-                             0.34 * SC, 0.34 * SC, C_ALUM_LT, MAT_STEEL)
+            A.add_prism_beam(to_bl(SF_G_S + ds_c, Q_GL - 1.2 * SC, Y_CL + dy_c),
+                             to_bl(SF_G_S + ds_c, Q_GR + 1.8 * SC, Y_CL + dy_c),
+                             0.38 * SC, 0.38 * SC, C_BRIDGE_SILV, MAT_STEEL)
     n_truss = 12 if is_q else 5
     for k in range(n_truss):
         qa = Q_GL + k * G_SPAN / n_truss
@@ -1322,31 +1474,36 @@ def build_hockenheim_pit_and_props(ctx, lod='q'):
         y0_t = Y_CL if (k % 2 == 0) else (Y_CL + G_H)
         y1_t = (Y_CL + G_H) if (k % 2 == 0) else Y_CL
         for ds_c in (-G_D * 0.5, G_D * 0.5):
-            A.add_prism_beam(to_bl(ds_c, qa, y0_t), to_bl(ds_c, qb, y1_t),
-                             0.20 * SC, 0.20 * SC, C_STEEL_MD, MAT_STEEL, cap_ends=False)
-            A.add_prism_beam(to_bl(ds_c, qa, Y_CL), to_bl(ds_c, qa, Y_CL + G_H),
-                             0.18 * SC, 0.18 * SC, C_ALUM_MID, MAT_STEEL, cap_ends=False)
+            A.add_prism_beam(to_bl(SF_G_S + ds_c, qa, y0_t), to_bl(SF_G_S + ds_c, qb, y1_t),
+                             0.22 * SC, 0.22 * SC, C_ALUM_LT, MAT_STEEL, cap_ends=False)
+            A.add_prism_beam(to_bl(SF_G_S + ds_c, qa, Y_CL), to_bl(SF_G_S + ds_c, qa, Y_CL + G_H),
+                             0.18 * SC, 0.18 * SC, C_STEEL_MD, MAT_STEEL, cap_ends=False)
+        if is_q and (k % 2 == 0):
+            # Top & bottom cross-ties for true 3D architectural space-frame depth
+            A.add_prism_beam(to_bl(SF_G_S - G_D * 0.5, qa, Y_CL + G_H), to_bl(SF_G_S + G_D * 0.5, qa, Y_CL + G_H),
+                             0.18 * SC, 0.18 * SC, C_BRIDGE_SILV, MAT_STEEL, cap_ends=False)
 
+    # Bold overhead MOTODROM / HOCKENHEIMRING • OMEGASIM timing fascia centered over racing straight!
     FASCIA_W = 24.5 * SC
-    A.add_box(to_bl(0.0, 2.0, Y_CL + 0.15 * SC), fwd_bl, right_bl,
+    A.add_box(to_bl(SF_G_S, 0.8, Y_CL + 0.15 * SC), fwd_bl, right_bl,
               G_D + 0.45 * SC, FASCIA_W, G_H - 0.15 * SC, C_HOC_NAVY, MAT_STEEL)
-    add_sign_panel(-G_D * 0.5 - 0.26 * SC, 2.0, Y_CL + 0.22 * SC,
+    add_sign_panel(SF_G_S - G_D * 0.5 - 0.26 * SC, 0.8, Y_CL + 0.22 * SC,
                    FASCIA_W * 0.98, G_H - 0.30 * SC, (-1.0, 0.0), 2, 2, 1022, 254)
-    add_sign_panel(G_D * 0.5 + 0.26 * SC, 2.0, Y_CL + 0.22 * SC,
+    add_sign_panel(SF_G_S + G_D * 0.5 + 0.26 * SC, 0.8, Y_CL + 0.22 * SC,
                    FASCIA_W * 0.98, G_H - 0.30 * SC, (1.0, 0.0), 2, 2, 1022, 254)
 
-    # 5-Cluster FIA Overhead Race Start Light Pods
+    # 5-Cluster FIA Overhead Race Start Light Pods hung visibly below gantry dead-center over track!
     Y_POD = Y_CL - 1.55 * SC
-    A.add_prism_beam(to_bl(-0.4 * SC, -5.8 * SC, Y_CL), to_bl(-0.4 * SC, -5.8 * SC, Y_POD + 1.25 * SC),
-                     0.20 * SC, 0.20 * SC, C_STEEL_DK, MAT_STEEL)
-    A.add_prism_beam(to_bl(-0.4 * SC, 5.8 * SC, Y_CL), to_bl(-0.4 * SC, 5.8 * SC, Y_POD + 1.25 * SC),
-                     0.20 * SC, 0.20 * SC, C_STEEL_DK, MAT_STEEL)
-    A.add_box(to_bl(-0.55 * SC, 0.0, Y_POD), fwd_bl, right_bl,
-              0.95 * SC, 11.4 * SC, 1.38 * SC, C_CARBON, MAT_STEEL)
-    A.add_box(to_bl(-1.15 * SC, 0.0, Y_POD + 1.28 * SC), fwd_bl, right_bl,
-              0.65 * SC, 11.6 * SC, 0.14 * SC, C_STEEL_DK, MAT_STEEL)
-    add_sign_panel(-1.06 * SC, 0.0, Y_POD + 0.06 * SC,
-                   11.0 * SC, 1.24 * SC, (-1.0, 0.0), 4, 260, 508, 444)
+    A.add_prism_beam(to_bl(SF_G_S - 0.4 * SC, -5.8 * SC, Y_CL), to_bl(SF_G_S - 0.4 * SC, -5.8 * SC, Y_POD + 1.25 * SC),
+                     0.22 * SC, 0.22 * SC, C_STEEL_DK, MAT_STEEL)
+    A.add_prism_beam(to_bl(SF_G_S - 0.4 * SC, 5.8 * SC, Y_CL), to_bl(SF_G_S - 0.4 * SC, 5.8 * SC, Y_POD + 1.25 * SC),
+                     0.22 * SC, 0.22 * SC, C_STEEL_DK, MAT_STEEL)
+    A.add_box(to_bl(SF_G_S - 0.55 * SC, 0.0, Y_POD), fwd_bl, right_bl,
+              0.95 * SC, 11.4 * SC, 1.42 * SC, C_CARBON, MAT_STEEL)
+    A.add_box(to_bl(SF_G_S - 1.15 * SC, 0.0, Y_POD + 1.32 * SC), fwd_bl, right_bl,
+              0.68 * SC, 11.6 * SC, 0.14 * SC, C_STEEL_DK, MAT_STEEL)
+    add_sign_panel(SF_G_S - 1.06 * SC, 0.0, Y_POD + 0.06 * SC,
+                   11.0 * SC, 1.28 * SC, (-1.0, 0.0), 4, 260, 508, 444)
 
     # ------------------------------------------------------------------------------------------
     # 4. 26m ILLUMINATED RACE TIMING & POSITION TOWER (s = 34, q = 42.2)
@@ -1383,7 +1540,7 @@ def build_hockenheim_pit_and_props(ctx, lod='q'):
     ac_idxs = list(range(1182, 1359, ac_step))
     if ac_idxs[-1] != 1358:
         ac_idxs.append(1358)
-    ac_q = -27.5
+    ac_q = -25.5   # Tight to outer edge so towering Hardtwald pines rise visibly right behind top edge (sb_m1 r3!)
     ac_foot, ac_pan, ac_cap, ac_nrm = [], [], [], []
     for ii in ac_idxs:
         mx = C[ii, 0] + NR[ii, 0] * ac_q
@@ -1428,34 +1585,38 @@ def build_hockenheim_pit_and_props(ctx, lod='q'):
             return (mx, -mz, y_abs)
         return pt, (t_x, -t_z), (r_x, -r_z), y_rd
 
-    # --- 6A. BRIDGE 1: Parabolika Entry / Einfahrt Parabolika Steel Box-Truss Gantry (idx 712, sb_m0 r5 c3!) ---
-    b1_pt, b1_fwd, b1_right, b1_yrd = bridge_frame(712)
-    B1_QL, B1_QR = -26.5, 26.5
+    # --- 6A. BRIDGE 1: Parabolika Entry Steel Box-Truss Gantry (idx 744, ~56m ahead of 24% view, sb_m0 r5 c3!) ---
+    b1_pt, b1_fwd, b1_right, b1_yrd = bridge_frame(744)
+    B1_QL, B1_QR = -25.5, 25.5
     B1_SPAN = B1_QR - B1_QL
-    B1_YCL = b1_yrd + 8.4 * SC
-    B1_H = 2.8 * SC
-    B1_D = 2.4 * SC
+    B1_YCL = b1_yrd + 7.2 * SC
+    B1_H = 3.2 * SC
+    B1_D = 2.8 * SC
     for q_t in (B1_QL, B1_QR):
         p_t = b1_pt(0.0, q_t, 0.0)
         yg_t = min(ground_height(ctx, p_t[0], -p_t[1]), b1_yrd) - 2.0 * SC
-        # Heavy concrete footing plinth deeply grounded into terrain
-        A.add_box(b1_pt(0.0, q_t, yg_t), b1_fwd, b1_right, 3.4 * SC, 2.8 * SC, (b1_yrd - yg_t) + 2.2 * SC,
-                  C_CONC_LT, MAT_CONC, skip_bottom=True)
-        # Galvanized steel vertical portal tower legs + cross ties
+        # Heavy beveled concrete footing plinth deeply grounded into terrain
+        A.add_box(b1_pt(0.0, q_t, yg_t), b1_fwd, b1_right, 3.8 * SC, 3.2 * SC, (b1_yrd - yg_t) + 2.4 * SC,
+                  C_CONC_LT, MAT_CONC, bevel_m=0.08 if is_q else 0.0, skip_bottom=True)
+        # Galvanized steel vertical portal tower legs + cross ties + X-brace
         for ds_t in (-B1_D * 0.5, B1_D * 0.5):
-            A.add_prism_beam(b1_pt(ds_t, q_t, b1_yrd + 2.0 * SC), b1_pt(ds_t, q_t, B1_YCL + B1_H),
-                             0.42 * SC, 0.42 * SC, C_BRIDGE_SILV, MAT_STEEL, cap_ends=False)
-        for zh in ((4.8, 8.0, 10.8) if is_q else (6.5, 10.8)):
+            A.add_prism_beam(b1_pt(ds_t, q_t, b1_yrd + 2.2 * SC), b1_pt(ds_t, q_t, B1_YCL + B1_H),
+                             0.48 * SC, 0.48 * SC, C_BRIDGE_SILV, MAT_STEEL, cap_ends=False)
+        for zh in ((4.5, 7.2, 10.2) if is_q else (6.2, 10.2)):
             A.add_prism_beam(b1_pt(-B1_D * 0.5, q_t, b1_yrd + zh * SC),
                              b1_pt(B1_D * 0.5, q_t, b1_yrd + zh * SC),
-                             0.24 * SC, 0.24 * SC, C_STEEL_MD, MAT_STEEL, cap_ends=False)
-    # 4 Main steel truss chords spanning clean across track
+                             0.26 * SC, 0.26 * SC, C_STEEL_MD, MAT_STEEL, cap_ends=False)
+        if is_q:
+            A.add_prism_beam(b1_pt(-B1_D * 0.5, q_t, b1_yrd + 4.5 * SC),
+                             b1_pt(B1_D * 0.5, q_t, b1_yrd + 7.2 * SC),
+                             0.18 * SC, 0.18 * SC, C_ALUM_MID, MAT_STEEL, cap_ends=False)
+    # 4 Heavy steel box-truss chords spanning clean across Parabolika
     for dy_c in (0.0, B1_H):
         for ds_c in (-B1_D * 0.5, B1_D * 0.5):
-            A.add_prism_beam(b1_pt(ds_c, B1_QL - 1.0 * SC, B1_YCL + dy_c),
-                             b1_pt(ds_c, B1_QR + 1.0 * SC, B1_YCL + dy_c),
-                             0.30 * SC, 0.30 * SC, C_BRIDGE_SILV, MAT_STEEL)
-    # Open-web diagonal Warren truss members + vertical posts
+            A.add_prism_beam(b1_pt(ds_c, B1_QL - 1.2 * SC, B1_YCL + dy_c),
+                             b1_pt(ds_c, B1_QR + 1.2 * SC, B1_YCL + dy_c),
+                             0.36 * SC, 0.36 * SC, C_BRIDGE_SILV, MAT_STEEL)
+    # Open-web diagonal Warren truss members + vertical posts + top lateral wind bracing
     n_b1 = 12 if is_q else 5
     for k in range(n_b1):
         qa = B1_QL + k * B1_SPAN / n_b1
@@ -1464,46 +1625,49 @@ def build_hockenheim_pit_and_props(ctx, lod='q'):
         yb = (B1_YCL + B1_H) if (k % 2 == 0) else B1_YCL
         for ds_c in (-B1_D * 0.5, B1_D * 0.5):
             A.add_prism_beam(b1_pt(ds_c, qa, ya), b1_pt(ds_c, qb, yb),
-                             0.18 * SC, 0.18 * SC, C_ALUM_MID, MAT_STEEL, cap_ends=False)
+                             0.20 * SC, 0.20 * SC, C_ALUM_MID, MAT_STEEL, cap_ends=False)
             if is_q:
                 A.add_prism_beam(b1_pt(ds_c, qa, B1_YCL), b1_pt(ds_c, qa, B1_YCL + B1_H),
-                                 0.16 * SC, 0.16 * SC, C_BRIDGE_SILV, MAT_STEEL, cap_ends=False)
-    # Crisp brand-free central header plate ("PARABOLIKA / HOCKENHEIMRING")
-    B1_SW = 11.5 * SC
-    A.add_box(b1_pt(0.0, 0.0, B1_YCL + 0.20 * SC), b1_fwd, b1_right,
-              B1_D + 0.38 * SC, B1_SW, B1_H - 0.35 * SC, C_HOC_NAVY, MAT_STEEL)
-    add_world_sign_panel(b1_pt(-B1_D * 0.5 - 0.22 * SC, 0.0, B1_YCL + 0.25 * SC),
-                         (-b1_fwd[0], -b1_fwd[1]), B1_SW * 0.96, B1_H - 0.45 * SC, 706, 882, 1022, 1022)
-    add_world_sign_panel(b1_pt(B1_D * 0.5 + 0.22 * SC, 0.0, B1_YCL + 0.25 * SC),
-                         (b1_fwd[0], b1_fwd[1]), B1_SW * 0.96, B1_H - 0.45 * SC, 706, 882, 1022, 1022)
+                                 0.18 * SC, 0.18 * SC, C_BRIDGE_SILV, MAT_STEEL, cap_ends=False)
+        if is_q and (k % 2 == 0):
+            A.add_prism_beam(b1_pt(-B1_D * 0.5, qa, B1_YCL + B1_H), b1_pt(B1_D * 0.5, qa, B1_YCL + B1_H),
+                             0.18 * SC, 0.18 * SC, C_BRIDGE_SILV, MAT_STEEL, cap_ends=False)
+    # Bold crisp brand-free central header plate ("PARABOLIKA / HOCKENHEIMRING")
+    B1_SW = 15.0 * SC
+    A.add_box(b1_pt(0.0, 0.0, B1_YCL + 0.18 * SC), b1_fwd, b1_right,
+              B1_D + 0.42 * SC, B1_SW, B1_H - 0.30 * SC, C_HOC_NAVY, MAT_STEEL)
+    add_world_sign_panel(b1_pt(-B1_D * 0.5 - 0.24 * SC, 0.0, B1_YCL + 0.24 * SC),
+                         (-b1_fwd[0], -b1_fwd[1]), B1_SW * 0.96, B1_H - 0.42 * SC, 706, 882, 1022, 1022)
+    add_world_sign_panel(b1_pt(B1_D * 0.5 + 0.24 * SC, 0.0, B1_YCL + 0.24 * SC),
+                         (b1_fwd[0], b1_fwd[1]), B1_SW * 0.96, B1_H - 0.42 * SC, 706, 882, 1022, 1022)
 
-    # --- 6B. BRIDGE 2: Spitzkehre Exit PARABOLIC ARCHED SILVER STEEL TRUSS BRIDGE (idx 1460, sb_m1 r5 c1!) ---
-    b2_pt, b2_fwd, b2_right, b2_yrd = bridge_frame(1460)
-    B2_QL, B2_QR = -32.0, 28.0   # Strictly clear of Spitzkehre bright-blue exit runoff on left & right barrier!
+    # --- 6B. BRIDGE 2: Spitzkehre Exit PARABOLIC ARCHED SILVER STEEL TRUSS BRIDGE (idx 1468, sb_m1 r5 c1!) ---
+    b2_pt, b2_fwd, b2_right, b2_yrd = bridge_frame(1468)
+    B2_QL, B2_QR = -34.0, 27.5   # Cleanly clears expanded bright-blue Spitzkehre exit runoff on left & right barrier!
     B2_QM = 0.5 * (B2_QL + B2_QR)
     B2_SPAN = B2_QR - B2_QL
-    B2_Y0 = b2_yrd + 8.0 * SC    # Springing height at abutments
-    B2_ARCH = 3.2 * SC           # Graceful parabolic arch rise at mid-span!
-    B2_TRH = 2.4 * SC            # Arch truss depth between lower & upper arched chords
-    B2_D = 3.2 * SC              # Bridge deck width
+    B2_Y0 = b2_yrd + 7.6 * SC    # Springing height at abutments
+    B2_ARCH = 3.8 * SC           # Bold graceful parabolic arch rise at mid-span!
+    B2_TRH = 2.8 * SC            # Arch truss depth between lower & upper arched chords
+    B2_D = 3.6 * SC              # Bridge deck width
 
     def b2_arch_y(q_val):
         u = (q_val - B2_QM) / (B2_SPAN * 0.5)  # -1..+1
         return B2_Y0 + B2_ARCH * max(0.0, 1.0 - u * u)
 
-    # Twin architectural concrete abutments & vertical silver steel portal towers
+    # Twin architectural beveled concrete abutments & vertical silver steel portal towers
     for q_t in (B2_QL, B2_QR):
         p_t = b2_pt(0.0, q_t, 0.0)
         yg_t = min(ground_height(ctx, p_t[0], -p_t[1]), b2_yrd) - 2.0 * SC
-        A.add_box(b2_pt(0.0, q_t, yg_t), b2_fwd, b2_right, 4.4 * SC, 3.4 * SC, (b2_yrd - yg_t) + 2.8 * SC,
-                  C_CONC_LT, MAT_CONC, skip_bottom=True)
+        A.add_box(b2_pt(0.0, q_t, yg_t), b2_fwd, b2_right, 4.8 * SC, 3.6 * SC, (b2_yrd - yg_t) + 2.8 * SC,
+                  C_CONC_LT, MAT_CONC, bevel_m=0.08 if is_q else 0.0, skip_bottom=True)
         for ds_t in (-B2_D * 0.5, B2_D * 0.5):
             A.add_prism_beam(b2_pt(ds_t, q_t, b2_yrd + 2.4 * SC), b2_pt(ds_t, q_t, B2_Y0 + B2_TRH),
-                             0.44 * SC, 0.44 * SC, C_BRIDGE_SILV, MAT_STEEL, cap_ends=False)
-        for zh in ((5.0, 8.0, 10.2) if is_q else (6.5, 10.2)):
+                             0.48 * SC, 0.48 * SC, C_BRIDGE_SILV, MAT_STEEL, cap_ends=False)
+        for zh in ((4.8, 7.6, 10.2) if is_q else (6.5, 10.2)):
             A.add_prism_beam(b2_pt(-B2_D * 0.5, q_t, b2_yrd + zh * SC),
                              b2_pt(B2_D * 0.5, q_t, b2_yrd + zh * SC),
-                             0.24 * SC, 0.24 * SC, C_ALUM_MID, MAT_STEEL, cap_ends=False)
+                             0.26 * SC, 0.26 * SC, C_ALUM_MID, MAT_STEEL, cap_ends=False)
     # Parabolic arched lower & upper chords + radial/diagonal silver steel Warren truss web + pedestrian deck!
     n_b2 = 14 if is_q else 6
     for k in range(n_b2):
@@ -1512,39 +1676,44 @@ def build_hockenheim_pit_and_props(ctx, lod='q'):
         yla, ylb = b2_arch_y(qa), b2_arch_y(qb)
         yua, yub = yla + B2_TRH, ylb + B2_TRH
         for ds_c in (-B2_D * 0.5, B2_D * 0.5):
-            # Lower & upper arched silver tubular chords
             A.add_prism_beam(b2_pt(ds_c, qa, yla), b2_pt(ds_c, qb, ylb),
-                             0.30 * SC, 0.30 * SC, C_BRIDGE_SILV, MAT_STEEL, cap_ends=False)
+                             0.36 * SC, 0.36 * SC, C_BRIDGE_SILV, MAT_STEEL, cap_ends=False)
             A.add_prism_beam(b2_pt(ds_c, qa, yua), b2_pt(ds_c, qb, yub),
-                             0.32 * SC, 0.32 * SC, C_WHITE_ARC, MAT_STEEL, cap_ends=False)
-            # Vertical & diagonal Warren truss struts
+                             0.38 * SC, 0.38 * SC, C_WHITE_ARC, MAT_STEEL, cap_ends=False)
             if k % 2 == 0:
                 A.add_prism_beam(b2_pt(ds_c, qa, yla), b2_pt(ds_c, qb, yub),
-                                 0.17 * SC, 0.17 * SC, C_ALUM_LT, MAT_STEEL, cap_ends=False)
+                                 0.20 * SC, 0.20 * SC, C_ALUM_LT, MAT_STEEL, cap_ends=False)
             else:
                 A.add_prism_beam(b2_pt(ds_c, qa, yua), b2_pt(ds_c, qb, ylb),
-                                 0.17 * SC, 0.17 * SC, C_ALUM_LT, MAT_STEEL, cap_ends=False)
+                                 0.20 * SC, 0.20 * SC, C_ALUM_LT, MAT_STEEL, cap_ends=False)
             if is_q:
                 A.add_prism_beam(b2_pt(ds_c, qa, yla), b2_pt(ds_c, qa, yua),
-                                 0.16 * SC, 0.16 * SC, C_BRIDGE_SILV, MAT_STEEL, cap_ends=False)
-        # Galvanized deck soffit plate following the arch + top wind-bracing ties
+                                 0.18 * SC, 0.18 * SC, C_BRIDGE_SILV, MAT_STEEL, cap_ends=False)
         A.add_prism_beam(b2_pt(0.0, qa, yla + 0.10 * SC), b2_pt(0.0, qb, ylb + 0.10 * SC),
-                         B2_D - 0.25 * SC, 0.26 * SC, C_ALUM_MID, MAT_ROOF, cap_ends=False)
+                         B2_D - 0.25 * SC, 0.28 * SC, C_ALUM_MID, MAT_ROOF, cap_ends=False)
         if is_q and (k % 2 == 0):
             A.add_prism_beam(b2_pt(-B2_D * 0.5, qa, yua), b2_pt(B2_D * 0.5, qa, yua),
-                             0.18 * SC, 0.18 * SC, C_BRIDGE_SILV, MAT_STEEL, cap_ends=False)
+                             0.20 * SC, 0.20 * SC, C_BRIDGE_SILV, MAT_STEEL, cap_ends=False)
+    # Crisp brand-free central arch crest plaque ("GRAND PRIX") on both faces of Spitzkehre Exit Bridge!
+    y_crest = b2_arch_y(0.0)
+    B2_SW = 13.5 * SC
+    A.add_box(b2_pt(0.0, 0.0, y_crest + 0.22 * SC), b2_fwd, b2_right,
+              B2_D + 0.36 * SC, B2_SW, B2_TRH - 0.45 * SC, C_HOC_NAVY, MAT_STEEL)
+    add_world_sign_panel(b2_pt(-B2_D * 0.5 - 0.22 * SC, 0.0, y_crest + 0.28 * SC),
+                         (-b2_fwd[0], -b2_fwd[1]), B2_SW * 0.96, B2_TRH - 0.58 * SC, 1026, 818, 2046, 1022)
+    add_world_sign_panel(b2_pt(B2_D * 0.5 + 0.22 * SC, 0.0, y_crest + 0.28 * SC),
+                         (b2_fwd[0], b2_fwd[1]), B2_SW * 0.96, B2_TRH - 0.58 * SC, 1026, 818, 2046, 1022)
 
     # ------------------------------------------------------------------------------------------
-    # 7. WHITE CONCRETE TRACKSIDE BARRIERS + ANGLED FIA CATCHFENCES (Einfahrt Parabolika & Parabolika!)
+    # 7. WHITE CONCRETE TRACKSIDE BARRIERS + ANGLED FIA CATCHFENCES + BRAND-FREE WALL BOARDS
     # ------------------------------------------------------------------------------------------
-    # Exact match to sb_m0 rows 3-4 and sb_m1 rows 1-3: crisp white concrete walls + galvanized catchfences
-    # standing cleanly in front of the dense Hardtwald pine forest walls!
-    def add_white_barrier_run(i0, i1, q_lat, step_q=6, step_p=12):
+    # Exact match to sb_m0 rows 3-5, sb_m1 rows 1-5 & sb_m2 rows 1-4: crisp white concrete walls
+    # hugging the outside of the grass/astroturf edge + angled FIA catchfences + motorsport boards!
+    def add_white_barrier_run(i0, i1, q_lat, step_q=9, step_p=20, post_stride=2):
         step = step_q if is_q else step_p
         idxs = list(range(i0, i1 + 1, step))
         if idxs[-1] != i1:
             idxs.append(i1)
-        # Split into contiguous safe sub-runs strictly clear of gravel traps & other track segments
         sub_runs = []
         cur = []
         for ii in idxs:
@@ -1552,7 +1721,7 @@ def build_hockenheim_pit_and_props(ctx, lod='q'):
             mz = C[ii, 1] + NR[ii, 1] * q_lat
             d_trk = float(np.hypot(C[:, 0] - mx, C[:, 1] - mz).min())
             d_kies = float(np.hypot(kies_c[:, 0] - mx, kies_c[:, 1] - mz).min()) if len(kies_c) else 999.0
-            if d_trk >= halb + 6.0 and d_kies >= 4.5:
+            if d_trk >= halb + 6.0 and d_kies >= 4.0:
                 cur.append(ii)
             else:
                 if len(cur) >= 3:
@@ -1571,37 +1740,139 @@ def build_hockenheim_pit_and_props(ctx, lod='q'):
                 yg = ground_height(ctx, mx, mz)
                 pts_w.append((mx, -mz, yg - 0.40 * SC))
                 nrms_w.append((NR[ii, 0], -NR[ii, 1]))
-                mx_p = mx + NR[ii, 0] * (sg * 0.30 * SC)
-                mz_p = mz + NR[ii, 1] * (sg * 0.30 * SC)
-                mx_t = mx_p - NR[ii, 0] * (sg * 0.32 * SC)
-                mz_t = mz_p - NR[ii, 1] * (sg * 0.32 * SC)
-                post_pairs.append(((mx_p, -mz_p, yg + 1.05 * SC), (mx_t, -mz_t, yg + 3.40 * SC)))
-                rail_top_pts.append((mx_t, -mz_t, yg + 3.35 * SC))
-            # Crisp white painted concrete FIA barrier wall (1.15m above ground)
-            A.add_wall_ribbon(pts_w, nrms_w, 0.72 * SC, 1.55 * SC, C_WHITE_ARC, MAT_CONC)
+                mx_p = mx + NR[ii, 0] * (sg * 0.28 * SC)
+                mz_p = mz + NR[ii, 1] * (sg * 0.28 * SC)
+                mx_t = mx_p - NR[ii, 0] * (sg * 0.36 * SC)
+                mz_t = mz_p - NR[ii, 1] * (sg * 0.36 * SC)
+                post_pairs.append(((mx_p, -mz_p, yg + 1.15 * SC), (mx_t, -mz_t, yg + 3.55 * SC)))
+                rail_top_pts.append((mx_t, -mz_t, yg + 3.50 * SC))
+            # Crisp white painted FIA concrete barrier wall (1.25m above ground, grounded -0.40m with Cycles ground AO!)
+            A.add_wall_ribbon(pts_w, nrms_w, 0.74 * SC, 1.65 * SC, C_WHITE_ARC, MAT_CONC)
             if is_q:
                 for rk, (pb, pt) in enumerate(post_pairs):
-                    if rk % 2 == 0:
+                    if rk % post_stride == 0:
                         A.add_prism_beam(pb, pt, 0.11 * SC, 0.11 * SC, C_ALUM_MID, MAT_STEEL, cap_ends=False)
-                # ONE smooth continuous ribbon for top catchfence rail (huge vertex savings + zero miter seams!)
-                A.add_wall_ribbon(rail_top_pts, nrms_w, 0.10 * SC, 0.10 * SC, C_ALUM_LT, MAT_STEEL, cap_ends=False)
+                # ONE smooth continuous ribbon for angled top catchfence rail (backed by translucent mauern zaun!)
+                A.add_wall_ribbon(rail_top_pts, nrms_w, 0.11 * SC, 0.11 * SC, C_ALUM_LT, MAT_STEEL, cap_ends=False)
 
-    # Einfahrt Parabolika (both sides) + Sweeping Parabolika (both sides, left stops before terracotta sound wall!)
-    add_white_barrier_run(315,  535, -21.5, step_q=8, step_p=18)
-    add_white_barrier_run(355,  535, +21.5, step_q=8, step_p=18)
-    add_white_barrier_run(725, 1175, -22.5, step_q=10, step_p=20)
-    add_white_barrier_run(725, 1345, +22.5, step_q=10, step_p=20)
+    # Full-lap white concrete barriers + angled FIA catchfences framing Einfahrt Parabolika, Parabolika,
+    # Spitzkehre Exit -> Mercedes Arena Approach & Mercedes Arena Exit -> Mobil 1!
+    add_white_barrier_run(325,  555, -20.5, step_q=12, step_p=26, post_stride=2)  # Einfahrt Parabolika L
+    add_white_barrier_run(355,  545, +20.5, step_q=12, step_p=26, post_stride=2)  # Einfahrt Parabolika R
+    add_white_barrier_run(685, 1182, -20.5, step_q=14, step_p=28, post_stride=2)  # Parabolika L (joins terracotta!)
+    add_white_barrier_run(680, 1358, +20.5, step_q=14, step_p=28, post_stride=2)  # Parabolika R (full sweep!)
+    add_white_barrier_run(1495, 1695, -21.0, step_q=14, step_p=28, post_stride=2) # Spitzkehre Exit L
+    add_white_barrier_run(1475, 1790, +20.5, step_q=14, step_p=28, post_stride=2) # Spitzkehre Exit R
+    add_white_barrier_run(2145, 2218, -31.5, step_q=12, step_p=26, post_stride=2) # Mercedes Exit L (behind blue!)
+    add_white_barrier_run(2020, 2220, +19.8, step_q=14, step_p=28, post_stride=2) # Mercedes Exit R (70% view!)
+
+    # --- 7B. BRAND-FREE MOTORSPORT WALL SIGNAGE BOARDS AROUND THE FULL LAP (ZERO SPONSORS!) ---
+    # Crisp UV quads (4 verts / 2 tris each) mounted flush on track-facing barrier fronts across all sectors!
+    wall_sign_uvs = [
+        (1026,   2, 2046, 202),   # 0: HOCKENHEIM
+        (1026, 206, 2046, 406),   # 1: MOTODROM
+        (1026, 410, 2046, 610),   # 2: GT WORLD
+        (1026, 614, 2046, 814),   # 3: OMEGASIM
+    ]
+    wall_sign_specs = [
+        # (idx, q_wall, board_w_m, uv_idx, standalone)
+        # Start/Finish Left Crimson Wall & Nordkurve approach/exit (0%, 8%)
+        (40,   -25.5, 7.2, 0, False), (110,  -25.5, 7.2, 1, False), (155,  -25.5, 7.2, 3, False),
+        (252,  +20.5, 6.8, 2, True),  (290,  +20.5, 6.8, 0, True),
+        # Einfahrt Parabolika (12-18%)
+        (365,  -20.5, 7.5, 0, False), (420,  +20.5, 7.5, 2, False), (475,  -20.5, 7.5, 3, False), (520,  +20.5, 7.5, 1, False),
+        # Parabolika Entry & Full Sweeping Parabolika (24%, 30%, 36%, 42%!)
+        (718,  -20.5, 7.5, 0, False), (722,  +20.5, 7.5, 2, False), (768,  -20.5, 7.5, 3, False), (776,  +20.5, 7.5, 0, False),
+        (845,  -20.5, 7.5, 2, False), (920,  +20.5, 7.5, 3, False), (1010, -20.5, 7.5, 0, False), (1100, +20.5, 7.5, 2, False),
+        (1155, -20.5, 7.5, 3, False), (1258, +20.5, 7.5, 0, False), (1312, +20.5, 7.5, 2, False), (1345, +20.5, 7.5, 3, False),
+        # Spitzkehre Exit & Mercedes Arena Approach (50%, 57%!)
+        (1530, -21.0, 7.5, 0, False), (1585, +20.5, 7.5, 2, False), (1650, -21.0, 7.5, 3, False),
+        (1692, +20.5, 7.5, 0, False), (1715, +20.5, 7.5, 1, False), (1758, +20.5, 7.5, 2, False),
+        # Mercedes Arena Exit / Mobil 1 Approach (70%!)
+        (2075, +19.8, 7.2, 0, False), (2108, +19.8, 7.2, 2, False), (2155, +19.8, 7.2, 1, False),
+        (2170, -31.5, 7.5, 0, False), (2198, +19.8, 7.2, 3, False),
+        # Motodrom: Sachs-Kurve (82%) & Suedkurve (92%)
+        (2445, -22.5, 6.8, 1, True),  (2490, -22.5, 6.8, 0, True),
+        (2680, +21.5, 6.8, 1, True),  (2735, +21.5, 6.8, 0, True),  (2795, +21.5, 6.8, 3, True),  (2898, -25.5, 7.2, 1, False),
+    ]
+    wall_boards_placed = 0
+    for b_idx, q_w, bw_m, uvi, is_standalone in wall_sign_specs:
+        if not is_q and (wall_boards_placed % 2 == 1):
+            wall_boards_placed += 1
+            continue
+        sg_w = 1.0 if q_w > 0 else -1.0
+        q_face = q_w - sg_w * (0.44 * SC)
+        mx = C[b_idx, 0] + NR[b_idx, 0] * q_face
+        mz = C[b_idx, 1] + NR[b_idx, 1] * q_face
+        if float(np.hypot(C[:, 0] - mx, C[:, 1] - mz).min()) < halb + 4.5:
+            continue
+        yg = ground_height(ctx, mx, mz)
+        if is_standalone:
+            # Grounded sleek low concrete/aluminum motorsport signboard backing so it never floats!
+            mx_b = C[b_idx, 0] + NR[b_idx, 0] * (q_w - sg_w * (0.20 * SC))
+            mz_b = C[b_idx, 1] + NR[b_idx, 1] * (q_w - sg_w * (0.20 * SC))
+            A.add_box((mx_b, -mz_b, yg - 0.30 * SC), (TG[b_idx, 0], -TG[b_idx, 1]), (NR[b_idx, 0], -NR[b_idx, 1]),
+                      bw_m * SC + 0.20 * SC, 0.38 * SC, 1.58 * SC, C_WHITE_ARC, MAT_CONC, skip_bottom=True)
+        n_face_bl = (-sg_w * NR[b_idx, 0], sg_w * NR[b_idx, 1])
+        px0, py0, px1, py1 = wall_sign_uvs[uvi]
+        add_world_sign_panel((mx, -mz, yg + 0.14 * SC), n_face_bl, bw_m * SC, 1.12 * SC, px0, py0, px1, py1)
+        wall_boards_placed += 1
+
+    # --- 7C. 8 TRACKSIDE FIA MARSHAL FLAG POSTS AROUND THE CIRCUIT ---
+    marshal_specs = [
+        (248,  +22.0),  # Nordkurve inside
+        (510,  +23.0),  # Einfahrt Parabolika right
+        (960,  -23.5),  # Mid-Parabolika left
+        (1390, +22.5),  # Spitzkehre inside
+        (1858, -22.0),  # Mercedes Arena inside
+        (2265, +22.0),  # Mobil 1 inside
+        (2485, -24.0),  # Sachs-Kurve inside
+        (2785, +23.0),  # Suedkurve inside
+    ]
+    for m_idx, mq in marshal_specs:
+        mx = C[m_idx, 0] + NR[m_idx, 0] * mq
+        mz = C[m_idx, 1] + NR[m_idx, 1] * mq
+        if float(np.hypot(C[:, 0] - mx, C[:, 1] - mz).min()) < halb + 6.5:
+            continue
+        yg = ground_height(ctx, mx, mz) - 0.30 * SC
+        lt_m = (TG[m_idx, 0], -TG[m_idx, 1])
+        lr_m = (NR[m_idx, 0], -NR[m_idx, 1])
+        # Elevated aluminum & safety-orange FIA Marshal shelter booth
+        A.add_box((mx, -mz, yg), lt_m, lr_m, 1.8 * SC, 1.6 * SC, 1.25 * SC, C_CONC_LT, MAT_CONC, skip_bottom=True)
+        A.add_box((mx, -mz, yg + 1.25 * SC), lt_m, lr_m, 1.9 * SC, 1.7 * SC, 0.35 * SC, C_MARSHAL_ORG, MAT_STEEL, skip_bottom=True)
+        A.add_box((mx, -mz, yg + 2.85 * SC), lt_m, lr_m, 2.2 * SC, 2.0 * SC, 0.22 * SC, C_WHITE_ARC, MAT_ROOF)
+        if is_q:
+            for cs_m in (-0.82 * SC, 0.82 * SC):
+                for cq_m in (-0.72 * SC, 0.72 * SC):
+                    px_m = mx + TG[m_idx, 0] * cs_m + NR[m_idx, 0] * cq_m
+                    pz_m = mz + TG[m_idx, 1] * cs_m + NR[m_idx, 1] * cq_m
+                    A.add_prism_beam((px_m, -pz_m, yg + 1.55 * SC), (px_m, -pz_m, yg + 2.88 * SC),
+                                     0.09 * SC, 0.09 * SC, C_ALUM_LT, MAT_STEEL, cap_ends=False)
 
     # ------------------------------------------------------------------------------------------
-    # 8. 21 CRISP 3D BRAKING DISTANCE BOARDS (150 / 100 / 50) BEFORE ALL 7 MAJOR CORNERS
+    # 8. 21 BOLD, UNMISTAKABLE 3D BRAKING DISTANCE BOARDS (150 / 100 / 50) ACROSS ALL 7 ZONES
     # ------------------------------------------------------------------------------------------
+    # Positioned right near track edge (halb + 3.8u..4.5u, strictly off road & kerbs!) so every
+    # braking zone shows crisp 1.85m x 1.28m high-contrast white/black/red-blue boards!
+    kerb_occ = set()
+    for m_k in ctx['tj'].get('markierungen', []):
+        if not m_k.get('streifen'):
+            continue
+        Pk = np.array(m_k['pts'], dtype=np.float64)
+        for pt_k in Pk:
+            bi_k = int(np.argmin(np.hypot(C[:, 0] - pt_k[0], C[:, 1] - pt_k[1])))
+            lat_k = (pt_k[0] - C[bi_k, 0]) * NR[bi_k, 0] + (pt_k[1] - C[bi_k, 1]) * NR[bi_k, 1]
+            sg_k = 1 if lat_k > 0 else -1
+            for dk in range(-3, 4):
+                kerb_occ.add(((bi_k + dk) % n_pts, sg_k))
+
     braking_zones = [
-        ('Nordkurve',     189, -1),
-        ('BernieT2',      555, -1),
+        ('Nordkurve',     195, -1),
+        ('BernieT2',      562, -1),
         ('Spitzkehre',   1367, -1),
         ('MercedesArena', 1838,  1),
         ('Mobil1',       2229, -1),
-        ('SachsKurve',   2440,  1),
+        ('SachsKurve',   2462,  1),
         ('Suedkurve',    2762, -1),
     ]
     s_m = ctx['s_m']
@@ -1616,36 +1887,41 @@ def build_hockenheim_pit_and_props(ctx, lod='q'):
         for dist_m in (150, 100, 50):
             s_tgt = (s_apex - float(dist_m)) % s_m[-1]
             bi = int(np.argmin(np.abs(s_m - s_tgt)))
-            q_lat = halb + (float(bucht[bi]) if side_sg > 0 else 0.0) + 3.8 * SC
+            has_kerb = (bi, side_sg) in kerb_occ
+            # Board width = 1.90m (3.51u, half = 1.75u). Center at halb + 4.55u (if kerb) or halb + 3.85u (no kerb)
+            # -> inner edge strictly >= halb + 2.10u (no kerb) or halb + 2.80u (strictly outside 2.55u kerb!)
+            q_off = 4.55 if has_kerb else 3.85
+            q_lat = halb + (float(bucht[bi]) if side_sg > 0 else 0.0) + q_off
             mx = C[bi, 0] + NR[bi, 0] * (side_sg * q_lat)
             mz = C[bi, 1] + NR[bi, 1] * (side_sg * q_lat)
-            if float(np.hypot(C[:, 0] - mx, C[:, 1] - mz).min()) < halb + 2.6 * SC:
+            if float(np.hypot(C[:, 0] - mx, C[:, 1] - mz).min()) < halb + 2.5:
                 continue
             yb = ground_height(ctx, mx, mz) - 0.35 * SC
             lt_bl = (TG[bi, 0], -TG[bi, 1])
             lr_bl = (NR[bi, 0], -NR[bi, 1])
-            bw, bh = 1.85 * SC, 1.38 * SC
-            y_board = yb + 1.15 * SC
+            bw, bh = 1.90 * SC, 1.32 * SC
+            y_board = yb + 1.15 * SC   # Bottom ~0.80m above ground on twin steel posts!
             A.add_box((mx, -mz, y_board), lt_bl, lr_bl, 0.14 * SC, bw, bh, C_ALUM_LT, MAT_STEEL, skip_bottom=True)
-            for po in ((-0.62 * SC, 0.62 * SC) if is_q else (0.0,)):
+            for po in ((-0.64 * SC, 0.64 * SC) if is_q else (0.0,)):
                 px_b = mx + NR[bi, 0] * po
                 pz_b = mz + NR[bi, 1] * po
-                A.add_prism_beam((px_b, -pz_b, yb), (px_b, -pz_b, y_board + bh * 0.85),
-                                 0.10 * SC, 0.10 * SC, C_ALUM_MID, MAT_STEEL, cap_ends=False)
+                A.add_prism_beam((px_b, -pz_b, yb), (px_b, -pz_b, y_board + bh * 0.88),
+                                 0.10 * SC, 0.10 * SC, C_STEEL_MD, MAT_STEEL, cap_ends=False)
             n_bl = Vector((-lt_bl[0], -lt_bl[1], 0.0)).normalized()
             up = Vector((0.0, 0.0, 1.0))
             r_v = up.cross(n_bl).normalized()
             cb = Vector((mx, -mz, y_board)) + n_bl * (0.09 * SC)
             px0, py0, px1, py1 = board_uvs[dist_m]
-            S.add_quad_uv(cb - r_v * (bw * 0.48), cb + r_v * (bw * 0.48),
-                          cb + r_v * (bw * 0.48) + up * (bh * 0.96), cb - r_v * (bw * 0.48) + up * (bh * 0.96),
+            S.add_quad_uv(cb - r_v * (bw * 0.49), cb + r_v * (bw * 0.49),
+                          cb + r_v * (bw * 0.49) + up * (bh * 0.98), cb - r_v * (bw * 0.49) + up * (bh * 0.98),
                           px0, py0, px1, py1)
             boards_placed += 1
 
     print(
         f'  [Hockenheim/{lod}] Built AAA Pit Complex + Checkered RC Tower Crown, Crimson Pit & Haupttribune Walls, '
-        f'Terracotta Acoustic Sound Wall, 2 Steel Truss Bridges (Parabolika & Arched Spitzkehre), '
-        f'White Parabolika Barriers + Catchfences, SF Gantry, Timing Tower & {boards_placed} braking boards',
+        f'SF Gantry (s={SF_G_S:.0f}u), Parabolika Box-Truss Bridge (idx 744), Arched Spitzkehre Bridge (idx 1468), '
+        f'Terracotta Acoustic Wall, Full-Lap White Walls + Catchfences, {wall_boards_placed} wall boards, '
+        f'8 Marshal Posts & {boards_placed} braking boards',
         flush=True,
     )
     return A, S
@@ -1878,9 +2154,10 @@ def strip_legacy_hockenheim_pit(objs, ctx):
     tx, tz = (p1[0] - p0[0]) / dl, (p1[1] - p0[1]) / dl
     rx, rz = -tz, tx
 
-    # Legacy m50 bridges cleanly replaced by our AAA Steel Truss Bridges at idx 712 & idx 1460
+    # Legacy m50 bridges cleanly replaced by our AAA Steel Truss Bridges at Parabolika Entry & Spitzkehre Exit
     br1_c = (float(C[712, 0]), float(C[712, 1]))
-    br2_c = (float(C[1460, 0]), float(C[1460, 1]))
+    br1b_c = (float(C[744, 0]), float(C[744, 1]))
+    br2_c = (float(C[1464, 0]), float(C[1464, 1]))
 
     def to_sq(mx, mz):
         dx, dz = mx - p0[0], mz - p0[1]
@@ -1917,10 +2194,10 @@ def strip_legacy_hockenheim_pit(objs, ctx):
                     if (-30.0 < s < 260.0) and (-40.0 < q < 46.0):
                         drop = True
                 elif nm == 'm50':
-                    # Surgically strip legacy blurry bridges & abutment scraps at idx 712 (Parabolika) & idx 1460 (Spitzkehre)
-                    if math.hypot(mx - br1_c[0], mz - br1_c[1]) < 84.0:
+                    # Surgically strip legacy blurry bridges & abutment scraps at Parabolika Entry & Spitzkehre Exit
+                    if math.hypot(mx - br1_c[0], mz - br1_c[1]) < 92.0 or math.hypot(mx - br1b_c[0], mz - br1b_c[1]) < 92.0:
                         drop = True
-                    elif math.hypot(mx - br2_c[0], mz - br2_c[1]) < 84.0:
+                    elif math.hypot(mx - br2_c[0], mz - br2_c[1]) < 92.0:
                         drop = True
                 elif nm in ('m65', 'm66'):
                     if (-40.0 < s < 540.0) and (42.0 < q < 168.0):
@@ -2230,9 +2507,10 @@ def _dilate_grid(grid, r_cells):
 
 
 def populate_hockenheim_hardtwald_forest(track_json_path, szene_dir):
-    """Generates ~2,850 dense Hardtwald conifer & broadleaf trees strictly clear of racing asphalt,
-    pit bay, belag gravel/asphalt/beton, painted runoffs, paddock plaza, Motodrom bowl & ALL 3D buildings!"""
-    print('[Forest] Generating dense Hardtwald pine & mixed forest in hockenheim.json baeume ...', flush=True)
+    """Generates ~3,100 uniform, multi-row Hardtwald conifer & broadleaf trees strictly clear of racing asphalt,
+    pit bay, belag gravel/asphalt/beton, painted runoffs, paddock plaza, Motodrom bowl & ALL 3D buildings,
+    spatially round-robin interleaved across all 10 lap sectors for lush Desktop (3100) & Mobile (1550) coverage!"""
+    print('[Forest] Generating uniform multi-row Hardtwald pine & mixed forest in hockenheim.json baeume ...', flush=True)
     ctx = load_track_ctx(track_json_path)
     d = ctx['tj']
     C = ctx['pts']
@@ -2242,16 +2520,17 @@ def populate_hockenheim_hardtwald_forest(track_json_path, szene_dir):
     n_pts = ctx['n']
 
     # Strict vfRaumKasten bounds: min/max(pts) +/- 285 minus tree crown margin (~16u)
-    X_MIN, X_MAX = float(C[:, 0].min()) - 266.0, float(C[:, 0].max()) + 266.0  # ~ -1616 .. +1616
-    Z_MIN, Z_MAX = float(C[:, 1].min()) - 266.0, float(C[:, 1].max()) + 266.0  # ~ -1109 .. +1109
+    X_MIN, X_MAX = float(C[:, 0].min()) - 266.0, float(C[:, 0].max()) + 266.0
+    Z_MIN, Z_MAX = float(C[:, 1].min()) - 266.0, float(C[:, 1].max()) + 266.0
 
-    # Build 2D occupancy exclusion bitmap at 4.0u resolution (~820 x 560 cells)
+    # Build 2D occupancy exclusion bitmaps at 4.0u resolution
     CELL = 4.0
     GX0, GZ0 = X_MIN - 40.0, Z_MIN - 40.0
     GNX = int((X_MAX - X_MIN + 80.0) / CELL) + 2
     GNZ = int((Z_MAX - Z_MIN + 80.0) / CELL) + 2
     occ_belag = np.zeros((GNX, GNZ), dtype=bool)
     occ_bldg = np.zeros((GNX, GNZ), dtype=bool)
+    occ_wall = np.zeros((GNX, GNZ), dtype=bool)
 
     # 1. Rasterize ALL belag polygons (kies, asphalt, beton) & ALL flaechen painted runoffs
     for B in d.get('belag', []):
@@ -2266,7 +2545,10 @@ def populate_hockenheim_hardtwald_forest(track_json_path, szene_dir):
             tri = [(tri_flat[0], tri_flat[1]), (tri_flat[2], tri_flat[3]), (tri_flat[4], tri_flat[5])]
             _rasterize_tri_on_grid(occ_belag, GX0, GZ0, CELL, tri)
 
-    # 2. Rasterize ALL exported Q-tier 3D scenery footprints (grandstands, pit complex, landmarks, walls, bridges!)
+    # 2. Rasterize ALL exported Q-tier 3D scenery footprints:
+    #    - Grandstands, buildings & landmarks -> occ_bldg (dilated 16u = 4 cells)
+    #    - pit_hero_q / pit_sign_q (thin trackside walls, terracotta wall, bridges) -> occ_wall (dilated 8u = 2 cells
+    #      so towering Hardtwald pines stand RIGHT behind the white Parabolika walls & terracotta sound wall!)
     meta = json.load(open(os.path.join(szene_dir, 'szene.json'), encoding='utf-8'))
     raw_bin = open(os.path.join(szene_dir, 'szene.bin'), 'rb').read()
     E = np.frombuffer(raw_bin, dtype=np.float32, count=meta['ecken'] * 8).reshape(-1, 8)
@@ -2276,19 +2558,19 @@ def populate_hockenheim_hardtwald_forest(track_json_path, szene_dir):
             continue
         if t['name'].startswith('wt_rotor_'):
             continue  # rotor sweep handled separately by turbine pad radius
+        target_grid = occ_wall if t['name'].startswith(('pit_hero_', 'pit_sign_')) else occ_bldg
         e0, ne = t['ecke0'], t['ecken']
         i0, ni = t['index0'], t['indizes']
         V = E[e0:e0 + ne, :3] * 100.0
         F = I_buf[i0:i0 + ni].reshape(-1, 3)
-        # Rasterize every 3D triangle above ground (y > 1.5)
         for f in F:
             pA, pB, pC = V[f[0]], V[f[1]], V[f[2]]
             if max(pA[1], pB[1], pC[1]) < 1.5:
                 continue
-            _rasterize_tri_on_grid(occ_bldg, GX0, GZ0, CELL, ((pA[0], pA[2]), (pB[0], pB[2]), (pC[0], pC[2])))
+            _rasterize_tri_on_grid(target_grid, GX0, GZ0, CELL, ((pA[0], pA[2]), (pB[0], pB[2]), (pC[0], pC[2])))
 
-    # Dilate belag/flaechen by 10u (2.5 cells -> 3 cells = 12u) and buildings/grandstands by 18u (5 cells = 20u)!
-    occ_excl = _dilate_grid(occ_belag, 3) | _dilate_grid(occ_bldg, 5)
+    # Dilate belag/flaechen by 12u (3 cells), buildings/grandstands by 16u (4 cells), thin walls by 8u (2 cells)!
+    occ_excl = _dilate_grid(occ_belag, 3) | _dilate_grid(occ_bldg, 4) | _dilate_grid(occ_wall, 2)
 
     # Start/Finish basis for paddock exclusion
     p0, p1 = C[0], C[1]
@@ -2296,7 +2578,7 @@ def populate_hockenheim_hardtwald_forest(track_json_path, szene_dir):
     tx, tz = (p1[0] - p0[0]) / dl, (p1[1] - p0[1]) / dl
     rx, rz = -tz, tx
 
-    # Motodrom inner stadium bowl & paddock polygons (strictly kept open, zero interior trees!)
+    # Motodrom inner stadium bowl (strictly kept open, zero interior trees!)
     motodrom_bowl_poly = [
         (-1190.0, 560.0), (-1110.0, 120.0), (-920.0, 80.0), (-540.0, 260.0),
         (-330.0, 530.0), (-450.0, 790.0), (-720.0, 945.0), (-1030.0, 950.0),
@@ -2305,106 +2587,110 @@ def populate_hockenheim_hardtwald_forest(track_json_path, szene_dir):
     clear_circles = [
         (-460.0, 120.0, 165.0),    # Porsche Experience Center infield
         (-700.0, -180.0, 130.0),   # Baden-Wuerttemberg Center
-        (200.0, -900.0, 36.0),     # WT_N1
-        (-1700.0, -500.0, 36.0),   # WT_W1
-        (680.0, -1000.0, 36.0),    # WT_N2
+        (200.0, -900.0, 40.0),     # WT_N1
+        (-1700.0, -500.0, 40.0),   # WT_W1
+        (680.0, -1000.0, 40.0),    # WT_N2
     ]
 
-    # Spatial hash for fast minimum tree-to-tree spacing check (>= 11.8u so vfBaeumeBauen keeps 100%!)
+    # Spatial hash for fast minimum tree-to-tree spacing check (>= 11.2u so vfBaeumeBauen keeps 100%!)
     SP_CELL = 16.0
     placed_grid = {}
-    placed_tiers = [[], [], []]  # Tier 0 = front visual wall, Tier 1 = mid canopy, Tier 2 = deep canopy
+    # Bucket by (tier, sector_0_to_9) for balanced round-robin interleaving across full 4.57 km lap!
+    placed_buckets = [[[] for _ in range(10)] for _ in range(3)]
 
     def is_valid_tree(x, z, h):
         if x < X_MIN or x > X_MAX or z < Z_MIN or z > Z_MAX:
-            return False
-        # Occupancy bitmap (belag, flaechen, ALL 3D grandstands/buildings/barriers/bridges)
+            return False, -1
         ix = int((x - GX0) / CELL)
         iz = int((z - GZ0) / CELL)
         if 0 <= ix < GNX and 0 <= iz < GNZ and occ_excl[ix, iz]:
-            return False
+            return False, -1
         # Paddock & Pit Support Plaza east of Start/Finish (keep wide open!)
         ds = (x - p0[0]) * tx + (z - p0[1]) * tz
         dq = (x - p0[0]) * rx + (z - p0[1]) * rz
         if -95.0 < ds < 540.0 and 0.0 < dq < 225.0:
-            return False
+            return False, -1
         # Start/Finish & Nordkurve Grandstand Frontage Corridor (ZERO trees in front of Haupttribune/Nordtribune!)
         if -120.0 < ds < 590.0 and -138.0 < dq < 0.0:
-            return False
+            return False, -1
         # Motodrom inner stadium bowl
         if _point_in_poly(x, z, motodrom_bowl_poly):
-            return False
+            return False, -1
         # Landmark clear circles
         for cx, cz, cr in clear_circles:
             if (x - cx) ** 2 + (z - cz) ** 2 < cr * cr:
-                return False
-        # Strict track centerline clearance (accounting for pit bay & tree crown radius!)
+                return False, -1
+        # Strict track centerline clearance (>= halb + 14.5u + 0.65*r_crown, always >= halb + 18.5u!)
         d2 = (C[:, 0] - x) ** 2 + (C[:, 1] - z) ** 2
         bi = int(np.argmin(d2))
         d_trk = math.sqrt(float(d2[bi]))
         r_crown = h * 0.30
-        if d_trk < halb + float(bucht[bi]) + 17.5 + r_crown * 0.85:
-            return False
-        # Tree-to-tree spacing matching vfBaeumeBauen (abF = 0.55 -> use 0.68 safety factor!)
+        if d_trk < halb + float(bucht[bi]) + 14.5 + r_crown * 0.65:
+            return False, -1
         gx, gz = int(math.floor(x / SP_CELL)), int(math.floor(z / SP_CELL))
         for dx in (-1, 0, 1):
             for dz in (-1, 0, 1):
                 for ox, oz, oh in placed_grid.get((gx + dx, gz + dz), ()):
-                    min_sep = max(11.5, (oh * 0.30 + r_crown) * 0.68)
+                    min_sep = max(11.0, (oh * 0.30 + r_crown) * 0.64)
                     if (ox - x) ** 2 + (oz - z) ** 2 < min_sep * min_sep:
-                        return False
-        return True
+                        return False, -1
+        sec = min(9, int(bi * 10 / n_pts))
+        return True, sec
 
     def try_place(x, z, h, tier):
-        if not is_valid_tree(x, z, h):
+        ok, sec = is_valid_tree(x, z, h)
+        if not ok:
             return False
         gx, gz = int(math.floor(x / SP_CELL)), int(math.floor(z / SP_CELL))
         placed_grid.setdefault((gx, gz), []).append((x, z, h))
-        placed_tiers[tier].append([round(float(x), 1), round(float(z), 1), round(float(h), 1)])
+        placed_buckets[tier][sec].append([round(float(x), 1), round(float(z), 1), round(float(h), 1)])
         return True
 
-    rng = random.Random(214608)
+    rng = random.Random(214709)
 
-    # --- TIER 0: HIGH-IMPACT FRONT VISUAL WALLS (immediately framing every camera angle!) ---
-    # 1. Start/Finish & Haupttribune / Nordtribune Pine Backdrop (strictly BEHIND grandstands, visible rising above roofs in yt_hq1.jpg!)
+    # --- TIER 0: HIGH-IMPACT FRONT VISUAL FOREST WALLS FRAMING EVERY SINGLE CORNER! ---
+    # 1. Start/Finish & Haupttribune / Nordtribune Pine Backdrop (visible rising above roofs in 0% & 8%!)
     for _ in range(1800):
         x = rng.uniform(X_MIN, -1240.0)
         z = rng.uniform(-540.0, 760.0)
-        h = rng.uniform(28.0, 36.5)
+        h = rng.uniform(28.0, 37.5)
         try_place(x, z, h, 0)
 
-    # 2. Front ribbon flanking BOTH sides of Einfahrt Parabolika (idx 255..585) & Parabolika (idx 600..1360)
-    #    & outer Spitzkehre (idx 1340..1465 L)
+    # 2. Multi-row front forest ribbons immediately behind walls around the ENTIRE 4.57 km circuit!
     front_ribbons = [
-        (255,  585, -1, 31.0,  95.0, 220),   # Einfahrt Parabolika Left front wall
-        (300,  560, +1, 32.0,  95.0, 140),   # Einfahrt Parabolika Right front wall
-        (585, 1365, -1, 31.0, 105.0, 380),   # Turn 2 & Parabolika North (Left) front wall
-        (650, 1340, +1, 32.0,  95.0, 260),   # Parabolika South (Right) front wall
-        (1340, 1480, -1, 36.0, 140.0, 120),  # Outer Spitzkehre front wall
-        (1470, 1820, -1, 38.0, 125.0, 110),  # Spitzkehre exit straight SE forest front
-        (1940, 2210, -1, 42.0, 140.0,  90),  # Mercedes Arena exit forest framing
+        # (i0, i1, side_sg, q0, q1, count, h_near_lo, h_near_hi, h_far_lo, h_far_hi)
+        (255,  585, -1, 29.0,  95.0, 240, 21.0, 28.0, 26.0, 36.0),  # Einfahrt Parabolika Left
+        (300,  560, +1, 29.0,  95.0, 170, 21.0, 28.0, 25.0, 35.0),  # Einfahrt Parabolika Right
+        (585, 1185, -1, 29.0, 105.0, 340, 22.0, 29.5, 26.0, 36.5),  # Turn 2 & Parabolika North (Left)
+        (650, 1360, +1, 29.0,  95.0, 280, 22.0, 29.0, 25.5, 35.5),  # Parabolika South (Right)
+        (1180, 1368, -1, 34.0, 105.0, 200, 27.0, 35.0, 29.0, 38.0), # DIRECTLY BEHIND TERRACOTTA WALL (sb_m1 r3!)
+        (1355, 1485, -1, 36.0, 140.0, 140, 23.0, 30.0, 26.0, 36.0), # Outer Spitzkehre front wall
+        (1475, 1820, -1, 30.0, 125.0, 150, 22.0, 29.0, 25.0, 35.0), # Spitzkehre Exit L -> Mercedes Arena
+        (1475, 1820, +1, 30.0, 115.0, 110, 22.0, 28.5, 24.5, 34.0), # Spitzkehre Exit R -> Mercedes Arena
+        (1940, 2225, -1, 38.0, 140.0, 150, 23.0, 30.5, 26.0, 36.0), # Mercedes Arena Exit L behind blue runoff (70%!)
+        (2020, 2225, +1, 30.0, 110.0, 100, 22.0, 29.0, 25.0, 34.5), # Mercedes Arena Exit R
+        (2640, 2910, -1, 95.0, 245.0, 200, 28.0, 36.5, 30.0, 39.0), # Outer Motodrom / Suedkurve stadium pine backdrop!
     ]
-    for i0, i1, sg, q0, q1, count in front_ribbons:
+    for i0, i1, sg, q0, q1, count, hnl, hnh, hfl, hfh in front_ribbons:
         for _ in range(count * 3):
             ii = rng.randint(i0, i1)
             q = rng.uniform(q0, q1)
-            x = C[ii, 0] + NR[ii, 0] * (sg * q) + rng.uniform(-6.0, 6.0)
-            z = C[ii, 1] + NR[ii, 1] * (sg * q) + rng.uniform(-6.0, 6.0)
-            # Slightly shorter trees very close to track edge so crown never clips, towering right behind!
-            h = rng.uniform(19.5, 25.5) if q < 44.0 else rng.uniform(24.0, 33.5)
+            x = C[ii, 0] + NR[ii, 0] * (sg * q) + rng.uniform(-5.5, 5.5)
+            z = C[ii, 1] + NR[ii, 1] * (sg * q) + rng.uniform(-5.5, 5.5)
+            h = rng.uniform(hnl, hnh) if q < (q0 + 18.0) else rng.uniform(hfl, hfh)
             try_place(x, z, h, 0)
 
     # --- TIER 1 & TIER 2: DEEP SOLID HARDTWALD PINE & MIXED FOREST CANOPY ---
     deep_zones = [
         # (name, x0, x1, z0, z1, attempts_t1, attempts_t2, h_min, h_max)
-        ('NW_Hardtwald_EinfPar',     X_MIN,  -540.0, Z_MIN,  -180.0, 1600, 1400, 24.0, 34.5),
-        ('North_Hardtwald_Parabol',  -600.0,  X_MAX, Z_MIN,  -300.0, 2400, 2200, 24.5, 35.0),
-        ('Parabolika_Infield_Belt',  -560.0, 1120.0, -560.0,  -95.0, 1100,  900, 22.0, 32.0),
-        ('Spitzkehre_East_Forest',   1100.0,  X_MAX, -980.0,  260.0, 1100,  900, 23.0, 33.5),
-        ('Mercedes_SE_Backdrop',      220.0, 1450.0, -180.0,  860.0, 1100,  900, 22.0, 31.5),
-        ('Mercedes_Exit_South',      -340.0,  620.0,  340.0,  Z_MAX,  900,  700, 21.5, 31.0),
-        ('Motodrom_Outer_South',     -1180.0, 200.0,  760.0,  Z_MAX,  850,  650, 23.0, 32.5),
-        ('Motodrom_Outer_West',      X_MIN, -1040.0,  460.0,  Z_MAX,  750,  550, 24.0, 33.5),
+        ('NW_Hardtwald_EinfPar',     X_MIN,  -540.0, Z_MIN,  -180.0, 1600, 1400, 24.5, 35.5),
+        ('North_Hardtwald_Parabol',  -600.0,  X_MAX, Z_MIN,  -300.0, 2500, 2200, 25.0, 36.5),
+        ('Parabolika_Infield_Belt',  -560.0, 1120.0, -560.0,  -95.0, 1200,  950, 22.5, 32.5),
+        ('Spitzkehre_East_Forest',   1100.0,  X_MAX, -980.0,  260.0, 1200,  950, 24.0, 34.5),
+        ('Mercedes_SE_Backdrop',      220.0, 1450.0, -180.0,  860.0, 1200,  950, 22.5, 32.5),
+        ('Mercedes_Exit_South',      -340.0,  620.0,  340.0,  Z_MAX, 1000,  750, 22.5, 32.0),
+        ('Motodrom_Outer_South',     -1180.0, 200.0,  760.0,  Z_MAX, 1100,  850, 25.0, 36.0),
+        ('Motodrom_Outer_West',      X_MIN, -1040.0,  460.0,  Z_MAX,  950,  700, 25.0, 36.0),
     ]
     for _, zx0, zx1, zz0, zz1, att1, att2, h0, h1 in deep_zones:
         for _ in range(att1):
@@ -2412,22 +2698,34 @@ def populate_hockenheim_hardtwald_forest(track_json_path, szene_dir):
         for _ in range(att2):
             try_place(rng.uniform(zx0, zx1), rng.uniform(zz0, zz1), rng.uniform(h0, h1), 2)
 
-    # Deterministically shuffle WITHIN each tier so any runtime cap preserves uniform 360-deg coverage!
-    for t_list in placed_tiers:
-        rng.shuffle(t_list)
+    # Round-robin spatial interleaving across ALL 10 sectors with per-round shuffled sector order
+    # so BOTH Desktop (3,100 trees) AND Mobile (every even index -> ~1,550 trees) get lush 360-deg coverage!
+    all_trees = []
+    tier_counts = [0, 0, 0]
+    for ti in range(3):
+        for s_list in placed_buckets[ti]:
+            rng.shuffle(s_list)
+        ptrs = [0] * 10
+        while True:
+            sec_order = [s for s in range(10) if ptrs[s] < len(placed_buckets[ti][s])]
+            if not sec_order:
+                break
+            rng.shuffle(sec_order)
+            for s in sec_order:
+                all_trees.append(placed_buckets[ti][s][ptrs[s]])
+                ptrs[s] += 1
+                tier_counts[ti] += 1
 
-    all_trees = placed_tiers[0] + placed_tiers[1] + placed_tiers[2]
-    # Trim cleanly into the 2,600..3,200 target sweet spot (keeping 100% of Tier 0 & Tier 1!)
-    TARGET_MAX = 3050
+    TARGET_MAX = 3100
     if len(all_trees) > TARGET_MAX:
         all_trees = all_trees[:TARGET_MAX]
 
     d['baeume'] = all_trees
-    d.setdefault('echt', {})['wald'] = f'v2.1.46: Hardtwald Nadel-/Mischwald ({len(all_trees)} Baeume, 0 Ueberlappung)'
+    d.setdefault('echt', {})['wald'] = f'v2.1.47: Hardtwald Nadel-/Mischwald ({len(all_trees)} Baeume, 0 Ueberlappung, 10-Sektor-Interleaved)'
     json.dump(d, open(track_json_path, 'w', encoding='utf-8'), separators=(',', ':'), ensure_ascii=False)
     print(
         f'  [Forest] Populated {len(all_trees)} Hardtwald trees '
-        f'(T0={len(placed_tiers[0])}, T1={len(placed_tiers[1])}, T2={max(0, len(all_trees)-len(placed_tiers[0])-len(placed_tiers[1]))}) '
+        f'(T0={tier_counts[0]}, T1={tier_counts[1]}, T2={max(0, len(all_trees)-tier_counts[0]-tier_counts[1])}) '
         f'| h=[{min(t[2] for t in all_trees):.1f}..{max(t[2] for t in all_trees):.1f}] '
         f'| json={os.path.getsize(track_json_path)/1024:.1f} KB',
         flush=True,
@@ -2440,7 +2738,7 @@ def populate_hockenheim_hardtwald_forest(track_json_path, szene_dir):
 # ================================================================================================
 
 def main():
-    print('=== OmegaSim v2.1.46: Hockenheimring Real-Video DTM Onboard Photorealistic Overhaul ===', flush=True)
+    print('=== OmegaSim v2.1.47: Hockenheimring Full-Lap DTM/GT3 Real-Video Architectural Overhaul ===', flush=True)
 
     # PART A: Track JSON (belag cleanup, Blue/White kerbs, YFO9L7Z6Drk painted runoffs & astroturf, FIA markings)
     upgrade_hockenheim_track_json()

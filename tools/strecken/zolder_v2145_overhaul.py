@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""OmegaSim v2.1.46: Circuit Zolder Real-Video (ScfhIFG6Bs8) & Rotating Wind Turbines Overhaul.
+"""OmegaSim v2.1.47: Circuit Zolder Full-Lap Video Architect Overhaul (Real Onboard ScfhIFG6Bs8 + Rotating Wind Turbines).
 
 Idempotent & deterministic AAA overhaul for Circuit Zolder:
   PART A — Track Precision, Dense Belgian Limburg Forest (~2,750 trees), Kerbs, Pit Apron, Barriers & Markings
@@ -151,6 +151,9 @@ C_KERB_YEL    = _srgb_lin(0.90, 0.74, 0.10)
 C_HEDGE_DK    = _srgb_lin(0.11, 0.24, 0.08)
 C_HEDGE_MID   = _srgb_lin(0.16, 0.33, 0.11)
 C_HEDGE_LT    = _srgb_lin(0.22, 0.40, 0.13)
+C_FIA_ORANGE  = _srgb_lin(0.94, 0.36, 0.04)
+C_FIA_GREEN   = _srgb_lin(0.12, 0.68, 0.26)
+C_GAR_WARM    = _srgb_lin(0.96, 0.88, 0.68)
 
 
 # ================================================================================================
@@ -381,39 +384,41 @@ def generate_belgian_limburg_forest(ctx, d, kept_osm_pts=None):
             excl_circles.append((bx_, bz_, 14.0))
 
     # Track bbox limits matching vfRaumKasten(pts, 'rasen') so 100% of trees are rendered by vfBaeumeBauen
-    X_MIN, X_MAX = -1240.0, 1240.0
-    Z_MIN, Z_MAX = -1380.0, 1380.0
-    MIN_TRACK_DIST = halb + 1.0 + 12.0 * SC + 1.3  # 35.51u (strictly > selftest 34.21u!)
+    # (Track bbox x=[-1045,1045], z=[-1210,1210] + R=285 -> K=[-1330,1330] x [-1495,1495], minus r+3 <= 11.4u)
+    X_MIN, X_MAX = -1310.0, 1310.0
+    Z_MIN, Z_MAX = -1475.0, 1475.0
+    MIN_TRACK_DIST = halb + 1.0 + 12.0 * SC + 1.4  # 35.61u (strictly >= 35.6u > selftest 34.21u!)
 
     # Spatial grid for fast tree-to-tree spacing check
     tree_grid = {}
     T_CELL = 16.0
-    trees = []
+    # Store tuples (tier_id, sector_20, [x, z, h]) so we can spatially interleave around all 20 lap sectors!
+    tagged_trees = []
 
-    def is_valid_tree(x, z, min_sep=9.5):
+    def is_valid_tree(x, z, min_sep=9.2):
         if x < X_MIN or x > X_MAX or z < Z_MIN or z > Z_MAX:
-            return False
-        # 1. Track centerline + pit bay clearance (strictly > 34.21u everywhere!)
+            return False, 0
+        # 1. Track centerline + pit bay clearance (strictly >= 35.6u > selftest 34.21u everywhere!)
         d2 = (C[:, 0] - x) ** 2 + (C[:, 1] - z) ** 2
         bi = int(np.argmin(d2))
         dmin = math.sqrt(float(d2[bi]))
         req_d = MIN_TRACK_DIST + float(bucht[bi])
         if dmin < req_d:
-            return False
+            return False, bi
         # 2. Start/Finish Main Grandstand & Pit Complex + North Mezzanine Wing clearance
         s, q = to_sq(x, z)
         if (-290.0 < s < -10.0) and (-73.0 < q < 0.0):   # Main Grandstand footprint
-            return False
+            return False, bi
         if (-360.0 < s < 252.0) and (0.0 < q < 70.0):     # Pit Complex + North Wing + Pit Apron
-            return False
+            return False, bi
         # 3. Albert Canal water corridor (west of Kanaalbocht)
         if (-1365.0 < x < -1110.0) and (175.0 < z < 865.0):
-            return False
+            return False, bi
         # 4. Landmark, tower & chicane-stand exclusion circles
         for cx, cz, cr in excl_circles:
             if (x - cx) ** 2 + (z - cz) ** 2 < cr * cr:
-                return False
-        # 5. Remaining OSM buildings clearance (10u buffer around building vertices)
+                return False, bi
+        # 5. Remaining distant OSM buildings clearance (10u buffer around building vertices)
         if osm_grid:
             gx, gz = int(math.floor(x / OSM_CELL)), int(math.floor(z / OSM_CELL))
             for dx_g in (-1, 0, 1):
@@ -422,10 +427,10 @@ def generate_belgian_limburg_forest(ctx, d, kept_osm_pts=None):
                     if lst:
                         for ox, oz in lst:
                             if (x - ox) ** 2 + (z - oz) ** 2 < 100.0:  # 10u buffer
-                                return False
+                                return False, bi
         # 6. Gravel traps, concrete pit apron & painted runoffs clearance (5.5u margin)
         if _point_in_tris_2d(x, z, excl_tris, excl_bb, margin=5.5):
-            return False
+            return False, bi
         # 7. Minimum spacing from already-placed trees
         gx, gz = int(math.floor(x / T_CELL)), int(math.floor(z / T_CELL))
         ms2 = min_sep * min_sep
@@ -435,131 +440,134 @@ def generate_belgian_limburg_forest(ctx, d, kept_osm_pts=None):
                 if lst:
                     for tx_, tz_ in lst:
                         if (x - tx_) ** 2 + (z - tz_) ** 2 < ms2:
-                            return False
-        return True
+                            return False, bi
+        return True, bi
 
-    def try_add(x, z, h, min_sep=9.5):
-        if is_valid_tree(x, z, min_sep=min_sep):
+    def try_add(x, z, h, tier_id, min_sep=9.2):
+        ok, bi = is_valid_tree(x, z, min_sep=min_sep)
+        if ok:
             rx_ = round(float(x), 1)
             rz_ = round(float(z), 1)
             rh_ = round(float(h), 1)
-            trees.append([rx_, rz_, rh_])
+            sec20 = min(19, int(bi * 20 / n))
+            tagged_trees.append((tier_id, sec20, [rx_, rz_, rh_]))
             k = (int(math.floor(rx_ / T_CELL)), int(math.floor(rz_ / T_CELL)))
             tree_grid.setdefault(k, []).append((rx_, rz_))
             return True
         return False
 
-    rng = np.random.default_rng(214601)
+    rng = np.random.default_rng(214701)
 
-    # --- TIER 0A: PRIORITY START/FINISH STRAIGHT FRAMING TREELINES (sb_m0 row 1 & sb_m3 row 4!) ---
-    # Left embankment AHEAD of Main Grandstand (s = -8..+445) + dense backdrop behind Main Grandstand (s = -310..-12)
-    for s_val in np.arange(-12.0, 448.0, 13.5):
-        for q_off, h_lo, h_hi, sep in [(-38.0, 13.5, 19.5, 9.2), (-54.0, 17.5, 24.0, 10.5),
-                                       (-76.0, 20.0, 27.5, 12.0), (-104.0, 21.0, 28.0, 13.5)]:
-            sj = s_val + float(rng.uniform(-5.5, 5.5))
-            qj = q_off + float(rng.uniform(-5.5, 5.5))
-            mx = p0[0] + tx * sj + rx * qj
-            mz = p0[1] + tz * sj + rz * qj
-            try_add(mx, mz, float(rng.uniform(h_lo, h_hi)), min_sep=sep)
-    # Dense tall forest directly BEHIND Main Grandstand (s = -325..-12, q = -76..-145)
-    for s_val in np.arange(-325.0, -10.0, 14.0):
-        for q_off, h_lo, h_hi, sep in [(-77.0, 19.0, 25.5, 9.8), (-96.0, 21.5, 27.5, 11.5), (-122.0, 22.0, 28.0, 13.0)]:
-            sj = s_val + float(rng.uniform(-5.5, 5.5))
-            qj = q_off + float(rng.uniform(-6.0, 6.0))
-            mx = p0[0] + tx * sj + rx * qj
-            mz = p0[1] + tz * sj + rz * qj
-            try_add(mx, mz, float(rng.uniform(h_lo, h_hi)), min_sep=sep)
-    # Right side BEHIND Pit Complex (s = -320..+245, q = +74..+142) + closing in into T1 (s = +252..+445, q = +38..+135)
-    for s_val in np.arange(-320.0, 246.0, 14.5):
-        for q_off, h_lo, h_hi, sep in [(75.0, 19.5, 25.5, 10.0), (96.0, 21.5, 27.8, 12.0), (124.0, 22.0, 28.0, 13.5)]:
-            sj = s_val + float(rng.uniform(-6.0, 6.0))
-            qj = q_off + float(rng.uniform(-6.0, 6.0))
-            mx = p0[0] + tx * sj + rx * qj
-            mz = p0[1] + tz * sj + rz * qj
-            try_add(mx, mz, float(rng.uniform(h_lo, h_hi)), min_sep=sep)
-    for s_val in np.arange(252.0, 448.0, 13.5):
-        for q_off, h_lo, h_hi, sep in [(38.5, 14.5, 21.0, 9.2), (56.0, 18.5, 25.0, 10.8),
-                                       (80.0, 20.5, 27.5, 12.5), (110.0, 21.5, 28.0, 14.0)]:
-            sj = s_val + float(rng.uniform(-5.0, 5.0))
-            qj = q_off + float(rng.uniform(-5.5, 5.5))
-            mx = p0[0] + tx * sj + rx * qj
-            mz = p0[1] + tz * sj + rz * qj
-            try_add(mx, mz, float(rng.uniform(h_lo, h_hi)), min_sep=sep)
-
-    # --- TIER 0B: SIGNATURE HERO CORNERS FRONT TREELINE (Kleine Chicane, Bolderberg, Villeneuve, Jacky Ickx) ---
-    # Kleine Chicane left concrete-wall dense tree backdrop (yt_sddefault.jpg!) + Bolderberg Hairpin (yt_hq3.jpg!)
-    hero_bands = [
-        (1065, 1230, -1, 37.5, 15.0, 24.5, 4),   # Kleine Chicane left wall forest backdrop!
-        (1065, 1230,  1, 41.0, 14.5, 23.0, 5),   # Kleine Chicane right backdrop
-        (1815, 2020, -1, 37.5, 15.5, 25.5, 4),   # Bolderberg Hairpin left dense forest (yt_hq3.jpg!)
-        (1840, 2020,  1, 38.5, 15.0, 24.0, 5),   # Bolderberg inner forest
-        (1420, 1600, -1, 38.5, 15.0, 24.5, 5),   # Gilles Villeneuve left forest
-        (1420, 1600,  1, 39.0, 14.5, 23.5, 5),   # Gilles Villeneuve right forest
-        (2250, 2430, -1, 39.0, 15.0, 24.0, 5),   # Jacky Ickx left forest
-        (2250, 2430,  1, 38.5, 14.5, 23.5, 5),   # Jacky Ickx right forest
-    ]
-    for i0, i1, sg, q_base, h_lo, h_hi, step in hero_bands:
-        for k in range(i0, i1, step):
-            ii = k % n
-            for row_i, (dq, dsep) in enumerate([(0.0, 9.2), (16.0, 10.5), (34.0, 12.0)]):
-                qj = sg * (q_base + dq + float(rng.uniform(-2.5, 6.5)))
-                sj = float(rng.uniform(-4.0, 4.0))
-                mx = C[ii, 0] + NR[ii, 0] * qj + TG[ii, 0] * sj
-                mz = C[ii, 1] + NR[ii, 1] * qj + TG[ii, 1] * sj
-                hb = h_lo + row_i * 2.4
-                ht = min(28.0, h_hi + row_i * 1.6)
-                try_add(mx, mz, float(rng.uniform(hb, ht)), min_sep=dsep)
-
-    # --- TIER 1: CONTINUOUS FRONT-EDGE BELGIAN FOREST AROUND ENTIRE 4 KM CIRCUIT (BOTH SIDES!) ---
-    # Stratified loop around all 2570 centerline points so every corner, straight, and gravel-trap rim has lush framing
-    for step_idx in range(0, n, 6):
+    # --- TIER 0: CONTINUOUS FRONT-EDGE TRACKSIDE TREELINE AROUND 100% OF THE 4 KM CIRCUIT (BOTH SIDES!) ---
+    # Every 4 indices (~11.5u) around all 2,570 centerline points + right behind wide gravel traps (T1, Kanaalbocht,
+    # Bianchi, Sacramentsheuvel, Villeneuve, Terlamenbocht, Bolderberg, Jacky Ickx) so ZERO corners have bare horizons!
+    for step_idx in range(0, n, 4):
         ii = step_idx % n
         for sg in (-1.0, 1.0):
-            # Front edge row (37..52u from centerline, varied natural edge heights 11.5..21.5u)
-            q_off = float(rng.uniform(37.2, 51.0)) + (float(bucht[ii]) if sg > 0 else 0.0)
-            sj = float(rng.uniform(-6.0, 6.0))
+            placed_front = False
+            b_ext = float(bucht[ii]) if sg > 0 else 0.0
+            # Try close front edge first (37..49u), then step just outside gravel traps/grandstands (52..88u)!
+            for q_lo, q_hi, h_lo, h_hi in [
+                (37.2, 48.0, 12.5, 21.0),
+                (49.0, 66.0, 15.0, 23.5),
+                (67.0, 88.0, 17.5, 25.5),
+            ]:
+                q_off = float(rng.uniform(q_lo, q_hi)) + b_ext
+                sj = float(rng.uniform(-4.5, 4.5))
+                mx = C[ii, 0] + NR[ii, 0] * (sg * q_off) + TG[ii, 0] * sj
+                mz = C[ii, 1] + NR[ii, 1] * (sg * q_off) + TG[ii, 1] * sj
+                if try_add(mx, mz, float(rng.uniform(h_lo, h_hi)), tier_id=0, min_sep=9.2):
+                    placed_front = True
+                    break
+            # Dense Start/Finish embankment backdrop behind Main Grandstand & Pit Complex
+            if not placed_front:
+                q_off = float(rng.uniform(76.0, 96.0)) + b_ext
+                sj = float(rng.uniform(-5.5, 5.5))
+                mx = C[ii, 0] + NR[ii, 0] * (sg * q_off) + TG[ii, 0] * sj
+                mz = C[ii, 1] + NR[ii, 1] * (sg * q_off) + TG[ii, 1] * sj
+                try_add(mx, mz, float(rng.uniform(19.0, 26.5)), tier_id=0, min_sep=9.8)
+
+    # --- TIER 1: DENSE 2ND CANOPY ROW AROUND 100% OF CIRCUIT (52..88u DEPTH, CLOSES TRUNK GAPS!) ---
+    for step_idx in range(0, n, 5):
+        ii = (step_idx + int(rng.integers(0, 5))) % n
+        for sg in (-1.0, 1.0):
+            b_ext = float(bucht[ii]) if sg > 0 else 0.0
+            q_off = float(rng.uniform(53.0, 86.0)) + b_ext
+            sj = float(rng.uniform(-7.0, 7.0))
             mx = C[ii, 0] + NR[ii, 0] * (sg * q_off) + TG[ii, 0] * sj
             mz = C[ii, 1] + NR[ii, 1] * (sg * q_off) + TG[ii, 1] * sj
-            # Mix edge trees & fuller canopy trees (11..22u)
-            h = float(rng.uniform(11.5, 16.5)) if rng.random() < 0.28 else float(rng.uniform(15.5, 23.0))
-            try_add(mx, mz, h, min_sep=9.5)
+            try_add(mx, mz, float(rng.uniform(17.5, 25.8)), tier_id=1, min_sep=10.5)
 
-    # --- TIER 2: DENSE 2ND & 3RD CANOPY ROWS AROUND ENTIRE CIRCUIT (52..125u DEPTH) ---
+    # --- TIER 2: 3RD & 4TH LIMBURG HORIZON CANOPY LAYERS AROUND 100% OF CIRCUIT (86..175u DEPTH) ---
     depth_layers = [
-        (54.0,  78.0, 16.5, 25.5, 7, 11.0),
-        (78.0, 112.0, 19.0, 27.5, 8, 12.5),
-        (110.0, 155.0, 20.0, 28.0, 10, 14.5),
+        (86.0,  126.0, 19.5, 27.5, 6, 12.0),
+        (124.0, 175.0, 20.5, 28.0, 8, 13.8),
     ]
     for q0, q1, h_lo, h_hi, step, sep in depth_layers:
         for step_idx in range(0, n, step):
             ii = (step_idx + int(rng.integers(0, step))) % n
             for sg in (-1.0, 1.0):
-                q_off = float(rng.uniform(q0, q1)) + (float(bucht[ii]) if sg > 0 else 0.0)
-                sj = float(rng.uniform(-9.0, 9.0))
+                b_ext = float(bucht[ii]) if sg > 0 else 0.0
+                q_off = float(rng.uniform(q0, q1)) + b_ext
+                sj = float(rng.uniform(-10.0, 10.0))
                 mx = C[ii, 0] + NR[ii, 0] * (sg * q_off) + TG[ii, 0] * sj
                 mz = C[ii, 1] + NR[ii, 1] * (sg * q_off) + TG[ii, 1] * sj
-                try_add(mx, mz, float(rng.uniform(h_lo, h_hi)), min_sep=sep)
+                try_add(mx, mz, float(rng.uniform(h_lo, h_hi)), tier_id=2, min_sep=sep)
 
-    # --- TIER 3: DEEP BELGIAN FOREST POCKETS + VALID EXISTING OSM FOREST TREES ---
-    # Keep valid original OSM forest trees (farther background woods that clear every constraint)
-    for orig_b in d.get('baeume', []):
-        if len(orig_b) >= 3:
-            try_add(float(orig_b[0]), float(orig_b[1]), max(11.0, min(28.0, float(orig_b[2]))), min_sep=11.0)
-
-    # Fill outer Limburg wooded pockets (within 150..240u of track) up to ~2,850 trees
-    TARGET_TREES = 2850
+    # --- TIER 3: BALANCED HORIZON FILLER TO TARGET ~2,930 TREES (BOOSTS LOWER-DENSITY SECTORS FIRST!) ---
+    TARGET_TREES = 2930
+    sec_counts = [0] * 20
+    for _, sc20, _ in tagged_trees:
+        sec_counts[sc20] += 1
     attempts = 0
-    while len(trees) < TARGET_TREES and attempts < 4500:
+    while len(tagged_trees) < TARGET_TREES and attempts < 9000:
         attempts += 1
-        ii = int(rng.integers(0, n))
+        # Bias toward the sparsest of the 20 lap sectors so every single corner horizon is equally lush!
+        if attempts % 3 != 0:
+            min_sc = int(np.argmin(sec_counts))
+            lo_i = int(min_sc * n / 20)
+            hi_i = int((min_sc + 1) * n / 20)
+            ii = int(rng.integers(lo_i, max(lo_i + 1, hi_i))) % n
+        else:
+            ii = int(rng.integers(0, n))
         sg = -1.0 if rng.random() < 0.5 else 1.0
-        q_off = float(rng.uniform(135.0, 240.0))
-        sj = float(rng.uniform(-18.0, 18.0))
+        q_off = float(rng.uniform(65.0, 235.0))
+        sj = float(rng.uniform(-16.0, 16.0))
         mx = C[ii, 0] + NR[ii, 0] * (sg * q_off) + TG[ii, 0] * sj
         mz = C[ii, 1] + NR[ii, 1] * (sg * q_off) + TG[ii, 1] * sj
-        try_add(mx, mz, float(rng.uniform(18.5, 28.0)), min_sep=15.0)
+        if try_add(mx, mz, float(rng.uniform(18.5, 28.0)), tier_id=3, min_sep=13.0):
+            sec_counts[tagged_trees[-1][1]] += 1
 
-    print(f'  [Forest] Generated {len(trees)} Belgian Limburg forest trees (min track clearance >= {MIN_TRACK_DIST:.1f}u)', flush=True)
+    # --- SPATIAL ROUND-ROBIN INTERLEAVING ACROSS ALL 20 LAP SECTORS WITHIN EACH DEPTH TIER ---
+    # Guarantees that:
+    #   1) Desktop (baumMax=3000) renders ALL ~2,930 trees around 100% of the lap
+    #   2) Mobile (leicht: even indices i%2==0, maxB=1560) gets dense front+2nd-row forest at EVERY SINGLE CORNER!
+    #   3) Any prefix slice (e.g. first 1,500) is uniformly distributed across all 10% sectors!
+    trees = []
+    # Coprime stride 7 mod 20 spreads adjacent entries evenly around the loop
+    sec_order = [(k * 7) % 20 for k in range(20)]
+    for t_id in (0, 1, 2, 3):
+        buckets = {s_i: [] for s_i in range(20)}
+        for ti_, sc20, tr in tagged_trees:
+            if ti_ == t_id:
+                buckets[sc20].append(tr)
+        for s_i in range(20):
+            if buckets[s_i]:
+                perm = rng.permutation(len(buckets[s_i]))
+                buckets[s_i] = [buckets[s_i][idx_p] for idx_p in perm]
+        ptrs = {s_i: 0 for s_i in range(20)}
+        active = True
+        while active:
+            active = False
+            for s_i in sec_order:
+                p = ptrs[s_i]
+                if p < len(buckets[s_i]):
+                    trees.append(buckets[s_i][p])
+                    ptrs[s_i] = p + 1
+                    active = True
+
+    trees = trees[:TARGET_TREES]
+    print(f'  [Forest] Generated & spatially interleaved {len(trees)} Belgian Limburg forest trees (min track clearance >= {MIN_TRACK_DIST:.2f}u)', flush=True)
     return trees
 
 
@@ -644,32 +652,33 @@ def upgrade_zolder_track_json(kept_osm_pts=None):
         return None
 
     zolder_kerb_specs = [
-        ('T1',   128,  204, -1),
-        ('T1',   172,  244,  1),
-        ('T2',   322,  414,  1),
-        ('T2',   374,  444, -1),
-        ('T3',   456,  540,  1),
-        ('T3',   506,  576, -1),
-        ('T4',   654,  748,  1),
-        ('T4',   710,  786, -1),
-        ('T5',  1078,  1115, -1),
-        ('T6',  1112,  1144,  1),
-        ('T6',  1128,  1176, -1),
-        ('T7',  1338,  1376, -1),
-        ('T8',  1440,  1473,  1),
-        ('T9',  1469,  1501, -1),
-        ('T10', 1499,  1546,  1),
-        ('T10', 1524,  1572, -1),
-        ('T11', 1582,  1660,  1),
-        ('T11', 1634,  1704, -1),
-        ('T12', 1898,  1956,  1),
-        ('T12', 1930,  1986, -1),
-        ('T13', 1966,  2002, -1),
-        ('T14', 2004,  2046,  1),
-        ('T15', 2272,  2314, -1),
-        ('T16', 2310,  2360,  1),
-        ('T16', 2340,  2408, -1),
-        ('T16', 2418,  2472, -1),
+        ('T1',   124,  208, -1),
+        ('T1',   168,  248,  1),
+        ('T2',   322,  416,  1),
+        ('T2',   372,  446, -1),
+        ('T3',   456,  542,  1),
+        ('T3',   504,  578, -1),
+        ('T4',   652,  750,  1),
+        ('T4',   708,  788, -1),
+        ('T5',  1076,  1116, -1),
+        ('T6',  1110,  1146,  1),
+        ('T6',  1128,  1180, -1),
+        ('T7',  1298,  1382, -1),  # Sacramentsheuvel bold inner left kerb!
+        ('T7',  1344,  1410,  1),  # Sacramentsheuvel outer right crest/exit kerb!
+        ('T8',  1436,  1474,  1),  # Villeneuve Chicane R1
+        ('T9',  1468,  1504, -1),  # Villeneuve Chicane L
+        ('T10', 1496,  1548,  1),  # Villeneuve Chicane R2
+        ('T10', 1522,  1576, -1),  # Villeneuve Chicane exit L
+        ('T11', 1580,  1666,  1),  # Terlamenbocht inner R
+        ('T11', 1628,  1708, -1),  # Terlamenbocht outer L
+        ('T12', 1896,  1958,  1),
+        ('T12', 1928,  1988, -1),
+        ('T13', 1964,  2004, -1),
+        ('T14', 2002,  2048,  1),
+        ('T15', 2270,  2316, -1),  # Jacky Ickx L
+        ('T16', 2308,  2364,  1),  # Jacky Ickx R
+        ('T16', 2338,  2412, -1),  # Jacky Ickx exit L
+        ('T16', 2416,  2472, -1),
     ]
     mk_kerbs = []
     for lbl, i0, i1, sg in zolder_kerb_specs:
@@ -734,6 +743,7 @@ def upgrade_zolder_track_json(kept_osm_pts=None):
         ('Kanaalbocht',   460, -1),
         ('Bianchi',       661, -1),
         ('KleineChicane', 1090, 1),
+        ('Sacraments',    1335, 1),
         ('Villeneuve',    1448, -1),
         ('Bolderberg',    1904, -1),
         ('JackyIckx',     2282, 1),
@@ -784,46 +794,82 @@ def upgrade_zolder_track_json(kept_osm_pts=None):
             if tris:
                 flaechen.append({'quelle': 'v2145', 'farbe': list(pal[ci]), 'dreiecke': tris})
 
-    # Real-video Zolder painted green anti-cut aprons (sb_m1 row 3 col 4, sb_m2 row 1, sb_m3 row 2!)
+    # Real-video Zolder painted emerald-green anti-cut aprons (sb_m1..m3!)
     add_chicane_apron(174,  234,  1, halb + 3.4, halb + 7.2, solid_green=False, stripe_m=4.2)  # Eerste Linkse exit
-    add_chicane_apron(1082, 1114, -1, halb + 3.3, halb + 7.8, solid_green=True)                # Kleine Chicane inner L (vivid green!)
-    add_chicane_apron(1113, 1142,  1, halb + 3.3, halb + 7.8, solid_green=True)                # Kleine Chicane inner R (vivid green!)
-    add_chicane_apron(1445, 1472,  1, halb + 3.3, halb + 7.4, solid_green=True)                # Villeneuve Chicane R1
-    add_chicane_apron(1471, 1498, -1, halb + 3.3, halb + 7.4, solid_green=True)                # Villeneuve Chicane L
-    add_chicane_apron(2278, 2311, -1, halb + 3.3, halb + 7.6, solid_green=True)                # Jacky Ickx Chicane L
-    add_chicane_apron(2312, 2356,  1, halb + 3.3, halb + 7.6, solid_green=True)                # Jacky Ickx Chicane R
+    add_chicane_apron(1082, 1114, -1, halb + 3.3, halb + 7.8, solid_green=True)                # Kleine Chicane inner L
+    add_chicane_apron(1113, 1142,  1, halb + 3.3, halb + 7.8, solid_green=True)                # Kleine Chicane inner R
+    add_chicane_apron(1312, 1372, -1, halb + 3.3, halb + 7.2, solid_green=True)                # Sacramentsheuvel apex L
+    add_chicane_apron(1442, 1472,  1, halb + 3.3, halb + 7.6, solid_green=True)                # Villeneuve Chicane R1
+    add_chicane_apron(1471, 1500, -1, halb + 3.3, halb + 7.6, solid_green=True)                # Villeneuve Chicane L
+    add_chicane_apron(1501, 1542,  1, halb + 3.3, halb + 7.2, solid_green=True)                # Villeneuve Chicane R2 exit
+    add_chicane_apron(1590, 1656,  1, halb + 3.3, halb + 7.0, solid_green=True)                # Terlamenbocht inner R
+    add_chicane_apron(2276, 2312, -1, halb + 3.3, halb + 7.8, solid_green=True)                # Jacky Ickx Chicane L
+    add_chicane_apron(2312, 2358,  1, halb + 3.3, halb + 7.8, solid_green=True)                # Jacky Ickx Chicane R
 
-    # --- 5. Enrich Zolder mauern with FIA Catchfences ('zaun') in spectator & chicane zones ---
+    # --- 5. Enrich Zolder mauern with full-lap FIA Catchfences ('zaun') & Tire Walls ('reifen') ---
     mauern = [m for m in d.get('mauern', []) if m.get('quelle') != 'v2145']
     catch_spans = [
         (2460, 2568, -1, 15.5),  # Main Grandstand front catchfence
         (0,     125, -1, 14.5),  # Start straight -> Eerste Linkse left
+        (125,   248,  1, 18.0),  # T1 Eerste Linkse outer right spectator catchfence
+        (128,   244, -1, 15.0),  # T1 Eerste Linkse left exit catchfence
+        (335,   445, -1, 18.0),  # Sterrenwacht outer catchfence
+        (465,   575, -1, 18.5),  # Kanaalbocht outer catchfence
+        (485,   615,  1, 14.5),  # Kanaalbocht right catchfence
+        (665,   775, -1, 19.0),  # Bianchi outer catchfence
+        (940,  1075, -1, 14.5),  # Pre-Kleine approach left catchfence
+        (940,  1070,  1, 14.8),  # Pre-Kleine approach right catchfence
         (1070, 1185,  1, 15.0),  # Kleine Chicane right spectator catchfence
-        (1080, 1200, -1, 13.5),  # Kleine Chicane left retaining-wall fence (yt_sddefault.jpg!)
-        (1435, 1560, -1, 16.0),  # Villeneuve Chicane spectator catchfence
-        (1840, 1985, -1, 14.0),  # Bolderberg Hairpin concrete-wall & outer catchfence (yt_hq3.jpg!)
-        (2270, 2390, -1, 15.5),  # Jacky Ickx Chicane spectator catchfence
+        (1080, 1200, -1, 13.5),  # Kleine Chicane left retaining-wall fence
+        (1255, 1425, -1, 14.8),  # Sacramentsheuvel left catchfence
+        (1265, 1425,  1, 15.2),  # Sacramentsheuvel right catchfence
+        (1435, 1560, -1, 16.0),  # Villeneuve Chicane left spectator catchfence
+        (1440, 1565,  1, 15.2),  # Villeneuve Chicane right catchfence
+        (1575, 1715, -1, 19.8),  # Terlamenbocht outer left catchfence behind gravel trap
+        (1580, 1710,  1, 15.0),  # Terlamenbocht inner right catchfence
+        (1840, 1985, -1, 14.0),  # Bolderberg Hairpin concrete-wall & outer catchfence
+        (2030, 2265, -1, 15.2),  # Backstraight left spectator catchfence
+        (2030, 2265,  1, 15.2),  # Backstraight right spectator catchfence
+        (2270, 2455, -1, 15.5),  # Jacky Ickx Chicane left spectator catchfence
+        (2270, 2445,  1, 15.5),  # Jacky Ickx Chicane right catchfence
     ]
     for i0, i1, sg, off_m in catch_spans:
         z_pts = []
         for k in range(i0, i1 + 1, 4):
             ii = k % n
             q = C[ii] + NR[ii] * (sg * (halb + off_m * SC))
-            if float(np.hypot(C[:, 0] - q[0], C[:, 1] - q[1]).min()) < halb + 10.5 * SC:
+            if float(np.hypot(C[:, 0] - q[0], C[:, 1] - q[1]).min()) < halb + 10.0 * SC:
                 continue
             z_pts.append([round(float(q[0]), 2), round(float(q[1]), 2)])
         if len(z_pts) >= 3:
             mauern.append({'art': 'zaun', 'quelle': 'v2145', 'pts': z_pts})
 
+    # Additional FIA tire walls ('reifen') behind outer gravel traps where sparse
+    reifen_spans = [
+        (142,   226,  1, 15.8),  # T1 Eerste Linkse outer gravel-trap tire wall
+        (1290, 1378,  1, 12.8),  # Sacramentsheuvel outer tire wall
+        (1588, 1696, -1, 17.5),  # Terlamenbocht outer gravel-trap tire wall
+    ]
+    for i0, i1, sg, off_m in reifen_spans:
+        r_pts = []
+        for k in range(i0, i1 + 1, 4):
+            ii = k % n
+            q = C[ii] + NR[ii] * (sg * (halb + off_m * SC))
+            if float(np.hypot(C[:, 0] - q[0], C[:, 1] - q[1]).min()) < halb + 9.0 * SC:
+                continue
+            r_pts.append([round(float(q[0]), 2), round(float(q[1]), 2)])
+        if len(r_pts) >= 3:
+            mauern.append({'art': 'reifen', 'quelle': 'v2145', 'pts': r_pts})
+
     d['markierungen'] = mk_kerbs + mk_tech
     d['flaechen'] = flaechen
     d['mauern'] = mauern
 
-    # --- 6. Dense Enclosing Belgian Limburg Forest (~2,700–2,900 trees in zolder.json 'baeume') ---
+    # --- 6. Uniform Spatially-Interleaved Belgian Limburg Forest (~2,930 trees in zolder.json 'baeume') ---
     d['baeume'] = generate_belgian_limburg_forest(ctx, d, kept_osm_pts=kept_osm_pts)
 
-    d.setdefault('echt', {})['v'] = '2.1.46'
-    d['echt']['randsteine'] = 'v2.1.46: Praezisions-Kerbs, Gruene Schikanen-Auslaeufe, FIA-Boxenmarkierungen & dichter belgischer Limburg-Wald'
+    d.setdefault('echt', {})['v'] = '2.1.47'
+    d['echt']['randsteine'] = 'v2.1.47: Full-Lap Video Overhaul — Praezisions-Kerbs, Gruene Schikanen-Auslaeufe, Vollrunden-Catchfences & 2930 Limburg-Wald-Baeume'
 
     json.dump(d, open(ZOLD_JSON, 'w', encoding='utf-8'), separators=(',', ':'), ensure_ascii=False)
     print(f'  Wrote {ZOLD_JSON} ({os.path.getsize(ZOLD_JSON)/1024:.1f} KB) | trees={len(d["baeume"])} | kerbs={len(mk_kerbs)} | tech={len(mk_tech)} | flaechen={len(flaechen)} | mauern={len(mauern)}', flush=True)
@@ -853,48 +899,62 @@ def generate_zolder_sign_atlas(out_path):
     # LEFT HALF (x = 0..1024, y = 0..1024)
     # ==========================================================================================
 
-    # --- 1. Start/Finish Arched White/Silver Gantry Fascia + 5-Cluster FIA Start Lights (0..1024, 0..256) ---
-    # Matching sb_m3 row 4 col 5: crisp bright silver-white motorsport gantry header + Belgian accents + 5 FIA light pods!
-    dr.rectangle([0, 0, 1024, 256], fill=(232, 235, 240))
-    # Subtle arched truss header frame
-    dr.rectangle([0, 0, 1024, 12], fill=(22, 25, 30))
-    dr.rectangle([0, 12, 1024, 22], fill=(235, 188, 28))
-    dr.rectangle([0, 22, 1024, 34], fill=(176, 26, 24))
-    # Main crisp bright silver-white banner band (y=34..150)
-    dr.rectangle([0, 34, 1024, 150], fill=(236, 238, 242))
-    # Truss diagonal accents at ends
-    for sx in list(range(12, 150, 26)) + list(range(874, 1012, 26)):
-        dr.line([(sx, 38), (sx + 22, 146)], fill=(176, 184, 196), width=4)
-        dr.line([(sx + 22, 38), (sx, 146)], fill=(176, 184, 196), width=4)
+    # --- 1. Start/Finish Arched White/Silver Steel Truss Gantry + 5-Cluster FIA Start Lights (0..1024, 0..256) ---
+    # Matching sb_m3 row 4 col 5: crisp bright white/silver arched open steel truss + checkered accents + 5 FIA light pods!
+    dr.rectangle([0, 0, 1024, 256], fill=(234, 237, 242))
+    # Subtle arched open steel lattice truss header across top & shoulders
+    dr.rectangle([0, 0, 1024, 34], fill=(34, 40, 48))
+    dr.rectangle([0, 0, 1024, 10], fill=(238, 241, 246))
+    dr.rectangle([0, 26, 1024, 34], fill=(176, 26, 24))
+    for tx_s in range(0, 1024, 32):
+        dr.line([(tx_s, 10), (tx_s + 16, 26)], fill=(214, 220, 228), width=3)
+        dr.line([(tx_s + 16, 10), (tx_s + 32, 26)], fill=(214, 220, 228), width=3)
+    # Main crisp bright white/silver arch banner band (y=34..154)
+    dr.rectangle([0, 34, 1024, 154], fill=(244, 246, 249))
+    # Dark shadowed recessed open steel lattice truss wings at both ends (x=0..158, x=866..1024)
+    for lx0, lx1 in ((0, 158), (866, 1024)):
+        dr.rectangle([lx0, 34, lx1, 154], fill=(38, 44, 54))
+        dr.rectangle([lx0, 34, lx1, 46], fill=(234, 237, 242))
+        dr.rectangle([lx0, 142, lx1, 154], fill=(234, 237, 242))
+        for sx in range(lx0 + 6, lx1 - 14, 26):
+            dr.line([(sx, 46), (sx + 24, 142)], fill=(224, 228, 236), width=5)
+            dr.line([(sx + 24, 46), (sx, 142)], fill=(224, 228, 236), width=5)
+            dr.line([(sx, 46), (sx, 142)], fill=(196, 202, 212), width=3)
+    # Crisp checkered racing flag accent columns flanking the main title
+    for cx_chk in (160, 844):
+        for r_c in range(6):
+            for c_c in range(2):
+                col_c = (18, 20, 24) if ((r_c + c_c) % 2 == 0) else (244, 246, 249)
+                dr.rectangle([cx_chk + c_c * 10, 36 + r_c * 19, cx_chk + (c_c + 1) * 10, 36 + (r_c + 1) * 19], fill=col_c)
     # Twin dark digital race clock displays
-    for cx0 in (166, 774):
-        dr.rounded_rectangle([cx0, 46, cx0 + 84, 138], radius=5, fill=(12, 14, 18), outline=(72, 78, 88), width=3)
-        dr.text((cx0 + 16, 54), 'TIME', font=_font(15), fill=(190, 204, 224))
-        dr.text((cx0 + 7, 80), '1:28.4', font=_font(23), fill=(255, 72, 42))
-        dr.text((cx0 + 16, 112), 'RACE', font=_font(14), fill=(76, 232, 125))
-    # Crisp dark-charcoal & crimson CIRCUIT ZOLDER title (100% trademark-free!)
+    for cx0 in (186, 756):
+        dr.rounded_rectangle([cx0, 44, cx0 + 82, 142], radius=5, fill=(12, 14, 18), outline=(72, 78, 88), width=3)
+        dr.text((cx0 + 16, 52), 'TIME', font=_font(15), fill=(190, 204, 224))
+        dr.text((cx0 + 6, 80), '1:28.4', font=_font(23), fill=(255, 72, 42))
+        dr.text((cx0 + 16, 114), 'RACE', font=_font(14), fill=(76, 232, 125))
+    # Bold dark-charcoal & Belgian crimson CIRCUIT ZOLDER title (100% trademark-free!)
     f_big = _font(54)
     t1 = 'CIRCUIT ZOLDER'
     bb1 = dr.textbbox((0, 0), t1, font=f_big)
-    dr.text(((1024 - (bb1[2] - bb1[0])) / 2 - bb1[0], 42), t1, font=f_big, fill=(18, 22, 28))
-    f_sub = _font(22)
-    t2 = 'BELGIUM  •  OMEGASIM MOTORSPORT'
+    dr.text(((1024 - (bb1[2] - bb1[0])) / 2 - bb1[0], 40), t1, font=f_big, fill=(16, 20, 26))
+    f_sub = _font(21)
+    t2 = 'BELGIUM  •  GT WORLD  •  OMEGASIM'
     bb2 = dr.textbbox((0, 0), t2, font=f_sub)
-    dr.text(((1024 - (bb2[2] - bb2[0])) / 2 - bb2[0], 112), t2, font=f_sub, fill=(168, 26, 24))
+    dr.text(((1024 - (bb2[2] - bb2[0])) / 2 - bb2[0], 112), t2, font=f_sub, fill=(176, 24, 22))
 
-    # Lower band (y=150..256): Dark Start-Light Visor Bar with 5 Glowing Crimson FIA Start-Light Clusters
-    dr.rectangle([0, 150, 1024, 256], fill=(15, 17, 21))
-    dr.rectangle([0, 150, 1024, 158], fill=(176, 26, 24))
+    # Lower band (y=154..256): Dark Start-Light Visor Bar with 5 Glowing Crimson FIA Start-Light Clusters
+    dr.rectangle([0, 154, 1024, 256], fill=(14, 16, 20))
+    dr.rectangle([0, 154, 1024, 162], fill=(176, 26, 24))
     for k in range(5):
         bx0 = 266 + k * 102
         bx1 = bx0 + 84
-        dr.rounded_rectangle([bx0, 165, bx1, 248], radius=6, fill=(22, 24, 28), outline=(78, 82, 92), width=3)
+        dr.rounded_rectangle([bx0, 168, bx1, 248], radius=6, fill=(22, 24, 28), outline=(88, 94, 106), width=3)
         cx = (bx0 + bx1) // 2
-        dr.ellipse([cx - 10, 171, cx + 10, 189], fill=(22, 54, 28))
-        for ly in (206, 232):
-            dr.ellipse([cx - 14, ly - 12, cx + 14, ly + 12], fill=(155, 14, 14), outline=(48, 50, 56), width=2)
-            dr.ellipse([cx - 9, ly - 8, cx + 9, ly + 8], fill=(242, 32, 24))
-            dr.ellipse([cx - 4, ly - 4, cx + 4, ly + 4], fill=(255, 178, 128))
+        dr.ellipse([cx - 10, 174, cx + 10, 192], fill=(22, 54, 28))
+        for ly in (208, 232):
+            dr.ellipse([cx - 14, ly - 12, cx + 14, ly + 12], fill=(165, 14, 14), outline=(52, 56, 64), width=2)
+            dr.ellipse([cx - 10, ly - 8, cx + 10, ly + 8], fill=(248, 36, 24))
+            dr.ellipse([cx - 4, ly - 4, cx + 4, ly + 4], fill=(255, 196, 138))
 
     # --- 2. Post-Kleine Concrete/Glazed Pedestrian Footbridge Fascia (0..512, 256..448) ---
     dr.rectangle([0, 256, 512, 448], fill=(208, 210, 206))
@@ -909,17 +969,30 @@ def generate_zolder_sign_atlas(out_path):
     dr.rectangle([136, 320, 376, 392], fill=(236, 238, 242), outline=(34, 38, 44), width=3)
     dr.text((168, 336), 'ZOLDER', font=_font(40), fill=(22, 25, 30))
 
-    # --- 3. Crisp Braking Distance Boards: 150, 100, 50 ---
+    # --- 3. Ultra-Legible Braking Distance Boards: 150, 100, 50 (white bg + red/black diagonal top stripe + giant bold black numerals!) ---
     def draw_board(x0, y0, num_str, bars):
-        dr.rectangle([x0, y0, x0 + 256, y0 + 192], fill=(244, 244, 246))
-        dr.rectangle([x0 + 6, y0 + 6, x0 + 250, y0 + 186], outline=(194, 26, 24), width=10)
-        for b in range(bars):
-            bx = x0 + 28 + b * 36
-            dr.polygon([(bx, y0 + 168), (bx + 20, y0 + 168), (bx + 30, y0 + 144), (bx + 10, y0 + 144)], fill=(194, 26, 24))
-        fn = _font(112 if len(num_str) <= 2 else 96)
+        dr.rectangle([x0, y0, x0 + 256, y0 + 192], fill=(248, 249, 250))
+        # Red/black diagonal warning top stripe (y0+4 .. y0+34)
+        dr.rectangle([x0 + 4, y0 + 4, x0 + 252, y0 + 34], fill=(198, 24, 22))
+        for sx in range(-32, 256, 36):
+            poly = [
+                (max(x0 + 4, min(x0 + 252, x0 + sx)), y0 + 34),
+                (max(x0 + 4, min(x0 + 252, x0 + sx + 18)), y0 + 34),
+                (max(x0 + 4, min(x0 + 252, x0 + sx + 32)), y0 + 4),
+                (max(x0 + 4, min(x0 + 252, x0 + sx + 14)), y0 + 4),
+            ]
+            dr.polygon(poly, fill=(16, 18, 22))
+        # Crisp outer black frame
+        dr.rectangle([x0 + 2, y0 + 2, x0 + 254, y0 + 190], outline=(16, 18, 22), width=6)
+        # Giant bold black numerals centered cleanly in white field
+        fn = _font(124 if len(num_str) <= 2 else 112)
         bb_n = dr.textbbox((0, 0), num_str, font=fn)
-        tw = bb_n[2] - bb_n[0]
-        dr.text((x0 + (256 - tw) / 2 - bb_n[0], y0 + 18 - bb_n[1] * 0.35), num_str, font=fn, fill=(14, 16, 20))
+        tw, th = bb_n[2] - bb_n[0], bb_n[3] - bb_n[1]
+        dr.text((x0 + (256 - tw) / 2 - bb_n[0], y0 + 36 + (120 - th) / 2 - bb_n[1]), num_str, font=fn, fill=(10, 12, 16))
+        # Red FIA distance countdown slashes at bottom
+        for b in range(bars):
+            bx = x0 + 22 + b * 38
+            dr.polygon([(bx, y0 + 180), (bx + 22, y0 + 180), (bx + 32, y0 + 160), (bx + 10, y0 + 160)], fill=(198, 24, 22))
 
     draw_board(512, 256, '150', 3)
     draw_board(768, 256, '100', 2)
@@ -943,24 +1016,25 @@ def generate_zolder_sign_atlas(out_path):
             for ty_x, ty_y in [(sx0 + 14, 568), (sx0 + 44, 568), (sx0 + 14, 596), (sx0 + 44, 596)]:
                 dr.rounded_rectangle([ty_x, ty_y, ty_x + 18, ty_y + 20], radius=3, fill=(66, 222, 98))
 
-    # --- 5. Pit Bay Number Plates 01..22 (512..1024, 448..640) ---
-    f_bay = _font(28)
-    f_pit = _font(12)
-    cw = 512.0 / 11.0
-    for idx_b in range(22):
-        ci = idx_b % 11
-        ri = idx_b // 11
+    # --- 5. Pit Bay Number Plates 01..36 (512..1024, 448..640 — 3 rows x 12 cols for South 01..22 + North 23..36!) ---
+    f_bay = _font(23)
+    f_pit = _font(10)
+    cw = 512.0 / 12.0
+    ch = 192.0 / 3.0
+    for idx_b in range(36):
+        ci = idx_b % 12
+        ri = idx_b // 12
         bx0 = int(512 + ci * cw)
         bx1 = int(512 + (ci + 1) * cw)
-        by0 = 448 + ri * 96
-        by1 = by0 + 96
-        dr.rectangle([bx0, by0, bx1, by1], fill=(22, 25, 30), outline=(228, 230, 236), width=2)
-        dr.rectangle([bx0 + 2, by0 + 2, bx1 - 2, by0 + 16], fill=(176, 26, 24))
-        dr.rectangle([bx0 + 2, by0 + 16, bx1 - 2, by0 + 22], fill=(238, 192, 28))
-        dr.text((bx0 + 8, by0 + 26), 'PIT', font=f_pit, fill=(192, 206, 228))
+        by0 = int(448 + ri * ch)
+        by1 = int(448 + (ri + 1) * ch)
+        dr.rectangle([bx0, by0, bx1, by1], fill=(20, 23, 28), outline=(232, 234, 240), width=2)
+        dr.rectangle([bx0 + 2, by0 + 2, bx1 - 2, by0 + 12], fill=(176, 26, 24))
+        dr.rectangle([bx0 + 2, by0 + 12, bx1 - 2, by0 + 16], fill=(238, 192, 28))
+        dr.text((bx0 + 9, by0 + 18), 'PIT', font=f_pit, fill=(192, 206, 228))
         ns = f'{idx_b + 1:02d}'
         bb_b = dr.textbbox((0, 0), ns, font=f_bay)
-        dr.text((bx0 + (bx1 - bx0 - (bb_b[2] - bb_b[0])) / 2 - bb_b[0], by0 + 46), ns, font=f_bay, fill=(246, 248, 252))
+        dr.text((bx0 + (bx1 - bx0 - (bb_b[2] - bb_b[0])) / 2 - bb_b[0], by0 + 30), ns, font=f_bay, fill=(248, 250, 254))
 
     # --- 6. Illuminated VIP Tower Vertical LED Leaderboard (0..384, 640..1024) ---
     dr.rectangle([0, 640, 384, 1024], fill=(10, 12, 16))
@@ -981,20 +1055,55 @@ def generate_zolder_sign_atlas(out_path):
         dr.text((70, ry + 2), codes[r], font=f_row, fill=(242, 245, 250))
         dr.text((246, ry + 2), gaps[r], font=f_row, fill=(85, 235, 130) if r == 0 else (238, 198, 72))
 
-    # --- 7. Recessed Pit Garage Workshop Interior Backplate (384..1024, 640..1024) ---
-    dr.rectangle([384, 640, 1024, 1024], fill=(32, 35, 42))
-    dr.rectangle([404, 654, 1004, 678], fill=(245, 248, 255))
-    for px in range(384, 1024, 80):
-        dr.line([(px, 688), (px, 1024)], fill=(22, 24, 30), width=3)
-    dr.rectangle([384, 805, 1024, 820], fill=(176, 26, 24))
-    dr.rectangle([384, 820, 1024, 830], fill=(238, 192, 28))
-    for cx in (412, 565, 742, 882):
-        dr.rectangle([cx, 875, cx + 108, 1010], fill=(46, 50, 58), outline=(20, 22, 28), width=3)
-        for dy in range(890, 995, 22):
-            dr.rectangle([cx + 8, dy, cx + 100, dy + 14], fill=(68, 72, 82))
-    for sx in (455, 790):
-        dr.rectangle([sx, 725, sx + 145, 792], fill=(16, 36, 64), outline=(90, 100, 115), width=3)
-        dr.line([(sx + 10, 768), (sx + 48, 742), (sx + 88, 770), (sx + 132, 738)], fill=(70, 228, 145), width=3)
+    # --- 7A. Deep Recessed Pit Garage Workshop Interior Backplate (384..768, 640..1024) ---
+    # Warm recessed LED workshop lighting, dark interior cavity depth, tool chests, tire racks & glowing telemetry!
+    dr.rectangle([384, 640, 768, 1024], fill=(24, 26, 32))
+    # Subtle warm ceiling light spill gradient on upper rear wall
+    for gy_w in range(640, 810, 6):
+        f_w = max(0.0, 1.0 - (gy_w - 640) / 170.0)
+        c_r = int(28 + 68 * f_w); c_g = int(30 + 62 * f_w); c_b = int(36 + 44 * f_w)
+        dr.rectangle([384, gy_w, 768, gy_w + 6], fill=(c_r, c_g, c_b))
+    # Bright warm-white overhead garage LED light bars
+    dr.rectangle([404, 650, 566, 672], fill=(255, 244, 214))
+    dr.rectangle([586, 650, 748, 672], fill=(255, 244, 214))
+    # Structural wall panel joints + Belgian motorsport wall stripe
+    for px in range(384, 768, 64):
+        dr.line([(px, 682), (px, 956)], fill=(18, 20, 25), width=3)
+    dr.rectangle([384, 804, 768, 818], fill=(176, 26, 24))
+    dr.rectangle([384, 818, 768, 826], fill=(238, 192, 28))
+    # Workshop tool cabinets & stacked slick tire racks
+    for cx in (402, 514, 642):
+        dr.rectangle([cx, 856, cx + 96, 976], fill=(44, 48, 56), outline=(14, 16, 20), width=3)
+        dr.rectangle([cx + 4, 860, cx + 92, 876], fill=(168, 28, 26))
+        for dy in range(884, 968, 20):
+            dr.rectangle([cx + 8, dy, cx + 88, dy + 13], fill=(66, 72, 84))
+    # Glowing team telemetry displays mounted on back wall
+    for sx in (418, 616):
+        dr.rectangle([sx, 718, sx + 128, 784], fill=(14, 34, 62), outline=(92, 106, 124), width=3)
+        dr.line([(sx + 10, 762), (sx + 44, 736), (sx + 80, 764), (sx + 116, 732)], fill=(72, 232, 148), width=3)
+    # Epoxy checkered pit garage floor strip at bottom
+    dr.rectangle([384, 976, 768, 1024], fill=(48, 52, 58))
+    for fx_g in range(384, 768, 32):
+        dr.rectangle([fx_g, 984, fx_g + 16, 1004], fill=(32, 35, 40))
+
+    # --- 7B. Glazed Dark-Reflective VIP Upper Lounge Curtain Wall (768..1024, 640..1024) ---
+    # Drawn into isolated 256x384 sub-image and pasted cleanly so diagonal sky reflections NEVER bleed into 7A!
+    vip_im = Image.new('RGB', (256, 384), (14, 22, 34))
+    vdr = ImageDraw.Draw(vip_im)
+    vdr.rectangle([6, 14, 250, 66], fill=(34, 36, 44))
+    for lx_v in (22, 96, 170):
+        vdr.rectangle([lx_v, 28, lx_v + 56, 42], fill=(212, 178, 118))
+    vdr.rectangle([6, 240, 250, 378], fill=(10, 15, 22))
+    for rx_s in range(-40, 310, 72):
+        vdr.polygon([(rx_s, 4), (rx_s + 26, 4), (rx_s - 48, 380), (rx_s - 74, 380)], fill=(28, 44, 66))
+        vdr.polygon([(rx_s + 30, 4), (rx_s + 40, 4), (rx_s - 34, 380), (rx_s - 44, 380)], fill=(42, 62, 88))
+    for mx_v in (0, 64, 128, 192, 252):
+        vdr.rectangle([mx_v, 0, mx_v + 6, 384], fill=(24, 28, 34))
+        vdr.line([(mx_v + 6, 0), (mx_v + 6, 384)], fill=(68, 78, 92), width=1)
+    for my_v in (0, 90, 250, 374):
+        vdr.rectangle([0, my_v, 256, my_v + 8], fill=(24, 28, 34))
+        vdr.line([(0, my_v + 8), (256, my_v + 8)], fill=(78, 90, 106), width=1)
+    im.paste(vip_im, (768, 640))
 
     # ==========================================================================================
     # RIGHT HALF (x = 1024..2048, y = 0..1024): REAL-VIDEO WALLS, BRIDGES & WIND TURBINE ROTORS
@@ -1064,19 +1173,26 @@ def generate_zolder_sign_atlas(out_path):
     bb_bb = dr.textbbox((0, 0), t_bb, font=f_bb)
     dr.text((1536 - (bb_bb[2] - bb_bb[0]) / 2 - bb_bb[0], 696), t_bb, font=f_bb, fill=(248, 250, 254))
 
-    # --- 13. Kleine Chicane Concrete Retaining Wall Signage (1024..1536, 800..940) [yt_sddefault.jpg] ---
-    dr.rectangle([1024, 800, 1536, 940], fill=(168, 28, 26))
-    dr.rectangle([1024, 800, 1210, 940], fill=(176, 26, 24))
-    dr.rectangle([1210, 800, 1380, 940], fill=(238, 240, 242))
-    dr.rectangle([1380, 800, 1536, 940], fill=(24, 30, 40))
-    dr.rectangle([1024, 800, 1536, 810], fill=(235, 236, 238))
-    dr.rectangle([1024, 930, 1536, 940], fill=(235, 236, 238))
-    dr.text((1042, 838), 'ZOLDER', font=_font(36), fill=(248, 248, 250))
-    dr.text((1052, 882), 'RACING', font=_font(24), fill=(242, 198, 48))
-    dr.text((1224, 834), 'GT CUP', font=_font(36), fill=(174, 24, 24))
-    dr.text((1226, 880), 'BELGIUM', font=_font(24), fill=(24, 28, 36))
-    dr.text((1394, 838), 'OMEGA', font=_font(32), fill=(246, 248, 252))
-    dr.text((1404, 880), 'MOTOR', font=_font(22), fill=(236, 192, 38))
+    # --- 13. Full-Lap Brand-Free Trackside Motorsport Barrier Boards (1024..1536, 800..940) ---
+    # High-contrast alternating Crisp White & Crimson motorsport barrier panels with checkered accents (ZERO brand logos!)
+    dr.rectangle([1024, 800, 1536, 940], fill=(244, 245, 247))
+    dr.rectangle([1024, 800, 1200, 940], fill=(244, 245, 247))   # White panel: CIRCUIT ZOLDER
+    dr.rectangle([1200, 800, 1372, 940], fill=(176, 24, 22))    # Crimson panel: GT WORLD BELGIUM
+    dr.rectangle([1372, 800, 1536, 940], fill=(244, 245, 247))  # White panel: ENDURANCE OMEGASIM
+    dr.rectangle([1024, 800, 1536, 812], fill=(176, 24, 22))
+    dr.rectangle([1024, 928, 1536, 940], fill=(22, 26, 32))
+    # Subtle checkered vertical divider bands at panel joints
+    for jx in (1192, 1364):
+        for r_j in range(7):
+            for c_j in range(2):
+                col_j = (18, 20, 24) if ((r_j + c_j) % 2 == 0) else (244, 245, 247)
+                dr.rectangle([jx + c_j * 8, 812 + r_j * 16, jx + (c_j + 1) * 8, 812 + (r_j + 1) * 16], fill=col_j)
+    dr.text((1036, 830), 'CIRCUIT', font=_font(32), fill=(176, 24, 22))
+    dr.text((1038, 872), 'ZOLDER', font=_font(34), fill=(18, 22, 28))
+    dr.text((1214, 830), 'GT WORLD', font=_font(28), fill=(248, 249, 252))
+    dr.text((1224, 874), 'BELGIUM', font=_font(26), fill=(242, 198, 44))
+    dr.text((1388, 832), 'ENDURANCE', font=_font(21), fill=(18, 22, 28))
+    dr.text((1390, 874), 'OMEGASIM', font=_font(23), fill=(176, 24, 22))
 
     # --- 14. Race Control / Skylimit Tower Architectural Sign (1536..2048, 800..940) ---
     dr.rectangle([1536, 800, 2048, 940], fill=(24, 28, 34))
@@ -1313,9 +1429,34 @@ class ArchBM:
         # Feed horn tripod mast
         self.add_cyl_axis(c, c + d * (radius_u * 0.72), radius_u * 0.06, radius_u * 0.10, 8, C_STEEL_DK, MAT_STEEL)
 
+    def add_organic_bush_cluster(self, center_bl, fwd_bl, right_bl, rx_u, ry_u, rz_u, col_lin, rng, segs=8, rings_n=4):
+        """Natural smooth-shaded sculpted multi-lobe organic bush/hedge mound (replaces boxy retaining-wall cubes!)."""
+        f = Vector((fwd_bl[0], fwd_bl[1], 0.0)).normalized()
+        r = Vector((right_bl[0], right_bl[1], 0.0)).normalized()
+        u = Vector((0.0, 0.0, 1.0))
+        c = Vector(center_bl)
+        rings = []
+        for j in range(rings_n + 1):
+            phi = -0.15 * math.pi + (0.65 * math.pi) * (j / float(rings_n))
+            cp = math.cos(phi)
+            sp = math.sin(phi)
+            # Taper softly to rounded crown tip at top
+            rad_s = max(0.08, cp)
+            ring = []
+            for i in range(segs):
+                th = i * math.tau / segs + (j % 2) * (math.pi / segs)
+                jit = 0.84 + float(rng.uniform(0.0, 0.32)) if 0 < j < rings_n else 0.96
+                lx = math.cos(th) * rad_s * rx_u * jit
+                ly = math.sin(th) * rad_s * ry_u * jit
+                lz = max(0.0, (sp + 0.35) / 1.35) * rz_u * (0.90 + float(rng.uniform(0.0, 0.18)))
+                ring.append(c + f * lx + r * ly + u * lz)
+            rings.append(ring)
+        self.add_loft_rings(rings, lambda j, i: col_lin, mat_t=MAT_CONC, smooth=True, cap0=False, cap1=True)
+
     def to_object(self, name, os_name, stufe):
+        # Keep clean quads through smart_project & Cycles bake so partner triangles share vertices & UVs!
+        # (szene_io.export_szene triangulates cleanly via calc_loop_triangles while preserving 100% shared quad corners!)
         bmesh.ops.recalc_face_normals(self.bm, faces=self.bm.faces)
-        bmesh.ops.triangulate(self.bm, faces=self.bm.faces)
         me = bpy.data.meshes.new(name)
         self.bm.to_mesh(me)
         self.bm.free()
@@ -1754,8 +1895,9 @@ def build_zolder_hero_architecture(ctx, osm_mins, lod='q'):
     A.add_box(to_bl(0.5 * (PS0 + PS1), PQ_FR - 1.4 * SC, y_f1 - 0.22 * SC), fwd_bl, right_bl,
               P_LEN - 3.0 * SC, 0.30 * SC, 0.10 * SC, C_LED_WARM, MAT_CONC)
 
-    # 22 FIA Pit Garage Bays (piers, mullions, ribbed shutters, illuminated workshops, plates 01..22)
-    cw_px = 512.0 / 11.0
+    # 22 FIA Pit Garage Bays (piers, mullions, ribbed shutters, warm-lit workshops, glazed VIP curtain walls, plates 01..22)
+    cw_px = 512.0 / 12.0
+    ch_px = 192.0 / 3.0
     for bi in range(N_BAYS + 1):
         sb = PS0 + bi * BAY_L
         A.add_box(to_bl(sb, PQ_FR + REC * 0.45, y_p_base), fwd_bl, right_bl,
@@ -1771,33 +1913,35 @@ def build_zolder_hero_architecture(ctx, osm_mins, lod='q'):
             if is_q:
                 A.add_box(to_bl(sc_b, PQ_FR + 0.18 * SC, y_f1 + 0.08 * SC), fwd_bl, right_bl,
                           0.14 * SC, 0.24 * SC, H_F1 - 0.52 * SC, C_STEEL_MD, MAT_STEEL)
+            # Crisp glazed dark-reflective VIP lounge upper curtain wall panel
+            add_sign_panel(sc_b, PQ_FR + 0.42 * SC, y_f1 + 0.12 * SC,
+                           BAY_L - 0.38 * SC, H_F1 - 0.62 * SC, (0.0, -1.0), 772, 644, 1020, 1020)
             door_w = BAY_L - 1.05 * SC
             door_h = 4.10 * SC
             st_sh = bi % 3
             if st_sh == 0:
                 A.add_box(to_bl(sc_b, PQ_FR + 0.30 * SC, y_p_floor + door_h - 0.48 * SC), fwd_bl, right_bl,
                           door_w, 0.46 * SC, 0.60 * SC, C_GAR_SHU, MAT_SHUTTR)
-                if is_q:
-                    add_sign_panel(sc_b, PQ_FR + REC - 0.10 * SC, y_p_floor + 0.05 * SC,
-                                   door_w * 0.94, door_h * 0.92, (0.0, -1.0), 388, 644, 1020, 1020)
+                add_sign_panel(sc_b, PQ_FR + REC - 0.10 * SC, y_p_floor + 0.05 * SC,
+                               door_w * 0.94, door_h * 0.92, (0.0, -1.0), 388, 644, 764, 1020)
             elif st_sh == 1:
                 A.add_box(to_bl(sc_b, PQ_FR + 0.48 * SC, y_p_floor + door_h * 0.46), fwd_bl, right_bl,
                           door_w, 0.32 * SC, door_h * 0.54, C_GAR_SHU, MAT_SHUTTR)
-                if is_q:
-                    add_sign_panel(sc_b, PQ_FR + REC - 0.10 * SC, y_p_floor + 0.05 * SC,
-                                   door_w * 0.94, door_h * 0.46, (0.0, -1.0), 388, 820, 1020, 1020)
+                add_sign_panel(sc_b, PQ_FR + REC - 0.10 * SC, y_p_floor + 0.05 * SC,
+                               door_w * 0.94, door_h * 0.46, (0.0, -1.0), 388, 824, 764, 1020)
             else:
                 A.add_box(to_bl(sc_b, PQ_FR + 0.48 * SC, y_p_floor), fwd_bl, right_bl,
                           door_w, 0.32 * SC, door_h, C_GAR_SHU, MAT_SHUTTR)
-            ci = bi % 11
-            ri = bi // 11
+            ci = bi % 12
+            ri = bi // 12
             add_sign_panel(sc_b, PQ_CAN - 0.22 * SC, y_f1 - 0.42 * SC,
                            1.85 * SC, 0.88 * SC, (0.0, -1.0),
-                           512 + ci * cw_px + 1, 448 + ri * 96 + 1,
-                           512 + (ci + 1) * cw_px - 1, 448 + (ri + 1) * 96 - 1)
+                           512 + ci * cw_px + 1, 448 + ri * ch_px + 1,
+                           512 + (ci + 1) * cw_px - 1, 448 + (ri + 1) * ch_px - 1)
 
-    # 1B. Sleek Belgian North Hospitality, Paddock & Race Control Mezzanine Wing (s = -12..+234, q = 30.8..56.5)
-    # Replaces the ugly 312u blue-windowed OSM office block right in front of the Start/Finish camera!
+    # 1B. Authentic Recessed FIA Pit Garages & Glazed VIP Mezzanine North Wing (s = -12..+234, q = 30.8..56.5)
+    # Directly visible at 0% Start/Finish! Deeply recessed open/half-open garages with warm LED interiors,
+    # cantilevered steel pit canopy with bay plates 23..36, and dark-reflective glazed VIP lounge upper windows!
     # Hits EXACT ymin_box (23.80) foundation + EXACT y_box_target_roof (47.047) 12m roof slab inside Boxengebaeude circle!
     NW_S0, NW_S1 = -12.0, 234.0
     NW_LEN = NW_S1 - NW_S0
@@ -1806,60 +1950,107 @@ def build_zolder_hero_architecture(ctx, osm_mins, lod='q'):
     NW_DEP = NW_QBK - NW_QFR
     NW_N = 14
     NW_BAY = NW_LEN / NW_N
-    y_nw_f1 = y_box_target_roof - 4.4 * SC  # Sleek 2-story Belgian motorsport hospitality proportions!
+    NW_REC = 2.5 * SC
+    NW_QCAN = NW_QFR - 2.8 * SC   # q ~ 25.6, safely clear of road & crimson wall (q = 15.2)!
+    y_nw_f1 = y_box_target_roof - 4.4 * SC
+    H_NW_F1 = (y_box_target_roof - 0.54 * SC) - (y_nw_f1 + 0.06 * SC)
 
-    # Grounded concrete plinth & recessed paddock workshop/hospitality core (base at EXACT ymin_box!)
-    A.add_box(to_bl(0.5 * (NW_S0 + NW_S1), NW_QMID + 1.2 * SC, ymin_box), fwd_bl, right_bl,
-              NW_LEN, NW_DEP - 2.4 * SC, y_nw_f1 - ymin_box, C_GAR_INT, MAT_CONC)
-    # Mid-level cantilevered aluminum terrace deck + cantilevered paddock canopy overhang
+    # Deeply recessed dark garage interior core (base at EXACT ymin_box!)
+    A.add_box(to_bl(0.5 * (NW_S0 + NW_S1), 0.5 * (NW_QFR + NW_REC + NW_QBK), ymin_box), fwd_bl, right_bl,
+              NW_LEN, NW_QBK - (NW_QFR + NW_REC), y_nw_f1 - ymin_box, C_GAR_INT, MAT_CONC)
+    # Mid-level cantilevered aluminum terrace deck + cantilevered pit canopy overhang + warm LED soffit strip
     A.add_box(to_bl(0.5 * (NW_S0 + NW_S1), NW_QMID - 0.8 * SC, y_nw_f1 - 0.38 * SC), fwd_bl, right_bl,
               NW_LEN + 1.2 * SC, NW_DEP + 2.6 * SC, 0.44 * SC, C_SILVER_ARCH, MAT_STEEL, bevel_m=0.05 if is_q else 0.0)
-    # Upper recessed dark-tinted reflective smoked-glass hospitality curtain wall
-    A.add_box(to_bl(0.5 * (NW_S0 + NW_S1), NW_QMID + 0.5 * SC, y_nw_f1 + 0.06 * SC), fwd_bl, right_bl,
-              NW_LEN - 0.8 * SC, NW_DEP - 1.8 * SC, (y_box_target_roof - 0.54 * SC) - (y_nw_f1 + 0.06 * SC),
-              C_GLASS_RC, MAT_GLASS)
+    A.add_box(to_bl(0.5 * (NW_S0 + NW_S1), 0.5 * (NW_QFR + NW_QCAN), y_nw_f1 - 0.14 * SC), fwd_bl, right_bl,
+              NW_LEN + 1.4 * SC, 3.0 * SC, 0.32 * SC, C_SILVER_ARCH, MAT_STEEL)
+    A.add_box(to_bl(0.5 * (NW_S0 + NW_S1), NW_QCAN, y_nw_f1 - 0.48 * SC), fwd_bl, right_bl,
+              NW_LEN + 1.4 * SC, 0.32 * SC, 0.88 * SC, C_STEEL_DK, MAT_STEEL)
+    A.add_box(to_bl(0.5 * (NW_S0 + NW_S1), NW_QFR - 1.2 * SC, y_nw_f1 - 0.24 * SC), fwd_bl, right_bl,
+              NW_LEN - 2.0 * SC, 0.34 * SC, 0.12 * SC, C_GAR_WARM, MAT_CONC)
+    # Upper recessed dark-tinted reflective smoked-glass hospitality core backing
+    A.add_box(to_bl(0.5 * (NW_S0 + NW_S1), NW_QMID + 0.6 * SC, y_nw_f1 + 0.06 * SC), fwd_bl, right_bl,
+              NW_LEN - 0.8 * SC, NW_DEP - 1.8 * SC, H_NW_F1, C_GLASS_RC, MAT_GLASS)
     # Upper terrace glass balustrade & crisp steel handrail
     A.add_box(to_bl(0.5 * (NW_S0 + NW_S1), NW_QFR - 1.65 * SC, y_nw_f1 + 0.08 * SC), fwd_bl, right_bl,
-              NW_LEN, 0.12 * SC, 1.00 * SC, C_GLASS_VIP, MAT_GLASS)
-    A.add_box(to_bl(0.5 * (NW_S0 + NW_S1), NW_QFR - 1.65 * SC, y_nw_f1 + 1.08 * SC), fwd_bl, right_bl,
+              NW_LEN, 0.12 * SC, 0.96 * SC, C_GLASS_VIP, MAT_GLASS)
+    A.add_box(to_bl(0.5 * (NW_S0 + NW_S1), NW_QFR - 1.65 * SC, y_nw_f1 + 1.04 * SC), fwd_bl, right_bl,
               NW_LEN + 0.4 * SC, 0.18 * SC, 0.10 * SC, C_ALUM_LT, MAT_STEEL)
-    # Sleek roof canopy deck sitting at EXACT y_box_target_roof (12m OSM datum!) + thin crimson motorsport accent
+    # Sleek roof canopy deck sitting at EXACT y_box_target_roof (12m OSM datum!) + bold crimson/white cornice
     A.add_box(to_bl(0.5 * (NW_S0 + NW_S1), NW_QMID - 0.6 * SC, y_box_target_roof - 0.54 * SC), fwd_bl, right_bl,
               NW_LEN + 1.8 * SC, NW_DEP + 2.4 * SC, 0.54 * SC, C_WHITE_ARC, MAT_CONC, bevel_m=0.06 if is_q else 0.0)
     A.add_box(to_bl(0.5 * (NW_S0 + NW_S1), NW_QFR - 1.75 * SC, y_box_target_roof - 0.62 * SC), fwd_bl, right_bl,
               NW_LEN + 1.8 * SC, 0.34 * SC, 0.62 * SC, C_SILVER_ARCH, MAT_STEEL)
     A.add_box(to_bl(0.5 * (NW_S0 + NW_S1), NW_QFR - 1.92 * SC, y_box_target_roof - 0.24 * SC), fwd_bl, right_bl,
               NW_LEN + 1.8 * SC, 0.18 * SC, 0.22 * SC, C_ZOLD_RED, MAT_STEEL)
-    # Architectural concrete structural piers, recessed smoked-glass ground lounges & crisp dark vertical steel mullions
+    # Architectural concrete structural piers, recessed open/half-open garages with warm-lit interiors & glazed VIP bays!
     for bi in range(NW_N + 1):
         sb = NW_S0 + bi * NW_BAY
-        A.add_box(to_bl(sb, NW_QFR + 0.7 * SC, ymin_box), fwd_bl, right_bl,
-                  0.85 * SC, 2.2 * SC, y_nw_f1 - ymin_box, C_CONC_WETH, MAT_CONC)
-        A.add_box(to_bl(sb, NW_QFR - 0.1 * SC, y_nw_f1 + 0.06 * SC), fwd_bl, right_bl,
-                  0.32 * SC, 0.44 * SC, (y_box_target_roof - 0.54 * SC) - (y_nw_f1 + 0.06 * SC), C_STEEL_DK, MAT_STEEL)
-        if is_q and bi < NW_N:
+        A.add_box(to_bl(sb, NW_QFR + NW_REC * 0.48, ymin_box), fwd_bl, right_bl,
+                  0.85 * SC, NW_REC + 0.25 * SC, y_nw_f1 - ymin_box, C_CONC_WETH, MAT_CONC)
+        A.add_box(to_bl(sb, NW_QFR - 0.10 * SC, y_nw_f1 + 0.06 * SC), fwd_bl, right_bl,
+                  0.32 * SC, 0.44 * SC, H_NW_F1, C_STEEL_DK, MAT_STEEL)
+        if is_q or (bi % 2 == 0):
+            A.add_prism_beam(to_bl(sb, NW_QFR, y_nw_f1 - 0.26 * SC),
+                             to_bl(sb, NW_QCAN + 0.16 * SC, y_nw_f1 - 0.16 * SC),
+                             0.18 * SC, 0.24 * SC, C_STEEL_DK, MAT_STEEL)
+        if bi < NW_N:
             sc_n = sb + 0.5 * NW_BAY
-            # Intermediate slim vertical mullion
-            A.add_box(to_bl(sc_n, NW_QFR + 0.05 * SC, y_nw_f1 + 0.06 * SC), fwd_bl, right_bl,
-                      0.14 * SC, 0.22 * SC, (y_box_target_roof - 0.54 * SC) - (y_nw_f1 + 0.06 * SC), C_STEEL_MD, MAT_STEEL)
-            # Ground-floor glazed team lounge or shutter bay
-            if bi % 2 == 0:
-                A.add_box(to_bl(sc_n, NW_QFR + 1.3 * SC, ymin_box + 0.5 * SC), fwd_bl, right_bl,
-                          NW_BAY - 1.1 * SC, 0.28 * SC, (y_nw_f1 - ymin_box) - 0.8 * SC, C_GLASS_VIP, MAT_GLASS)
+            if is_q:
+                A.add_box(to_bl(sc_n, NW_QFR + 0.04 * SC, y_nw_f1 + 0.06 * SC), fwd_bl, right_bl,
+                          0.14 * SC, 0.22 * SC, H_NW_F1, C_STEEL_MD, MAT_STEEL)
+            # Crisp glazed dark-reflective VIP lounge upper curtain wall panel (replaces flat grey-blue strip!)
+            add_sign_panel(sc_n, NW_QFR + 0.34 * SC, y_nw_f1 + 0.10 * SC,
+                           NW_BAY - 0.38 * SC, H_NW_F1 - 0.12 * SC, (0.0, -1.0), 772, 644, 1020, 1020)
+            # Ground-floor deeply recessed FIA Pit Garage Opening with dark cavity, roller shutter & warm workshop lighting!
+            y_bay_fl = max(ymin_box + 0.25 * SC, road_at(sc_n, 0.0) - 0.12 * SC)
+            door_w = NW_BAY - 1.00 * SC
+            door_h = max(3.6 * SC, (y_nw_f1 - 0.48 * SC) - y_bay_fl)
+            # Dark steel garage door frame lintel + warm recessed overhead bay light bar
+            A.add_box(to_bl(sc_n, NW_QFR + 0.28 * SC, y_nw_f1 - 0.62 * SC), fwd_bl, right_bl,
+                      door_w, 0.52 * SC, 0.34 * SC, C_STEEL_DK, MAT_STEEL)
+            A.add_box(to_bl(sc_n, NW_QFR + 1.10 * SC, y_nw_f1 - 0.72 * SC), fwd_bl, right_bl,
+                      door_w * 0.78, 0.28 * SC, 0.12 * SC, C_GAR_WARM, MAT_CONC)
+            st_sh = bi % 3
+            if st_sh == 0:
+                # Open garage bay: coiled roller shutter box at top + full warm-lit workshop interior backplate!
+                A.add_box(to_bl(sc_n, NW_QFR + 0.42 * SC, y_bay_fl + door_h - 0.52 * SC), fwd_bl, right_bl,
+                          door_w, 0.48 * SC, 0.58 * SC, C_GAR_SHU, MAT_SHUTTR)
+                add_sign_panel(sc_n, NW_QFR + NW_REC - 0.10 * SC, y_bay_fl + 0.04 * SC,
+                               door_w * 0.96, door_h * 0.92, (0.0, -1.0), 388, 644, 764, 1020)
+            elif st_sh == 1:
+                # Half-open ribbed roller shutter + glowing lower garage interior!
+                A.add_box(to_bl(sc_n, NW_QFR + 0.56 * SC, y_bay_fl + door_h * 0.50), fwd_bl, right_bl,
+                          door_w, 0.32 * SC, door_h * 0.50, C_GAR_SHU, MAT_SHUTTR)
+                add_sign_panel(sc_n, NW_QFR + NW_REC - 0.10 * SC, y_bay_fl + 0.04 * SC,
+                               door_w * 0.96, door_h * 0.50, (0.0, -1.0), 388, 824, 764, 1020)
             else:
-                A.add_box(to_bl(sc_n, NW_QFR + 1.3 * SC, ymin_box + 0.5 * SC), fwd_bl, right_bl,
-                          NW_BAY - 1.1 * SC, 0.30 * SC, (y_nw_f1 - ymin_box) - 0.8 * SC, C_GAR_SHU, MAT_SHUTTR)
+                # 70%-open active garage bay: partial top shutter + wide warm workshop interior!
+                A.add_box(to_bl(sc_n, NW_QFR + 0.56 * SC, y_bay_fl + door_h * 0.72), fwd_bl, right_bl,
+                          door_w, 0.32 * SC, door_h * 0.28, C_GAR_SHU, MAT_SHUTTR)
+                add_sign_panel(sc_n, NW_QFR + NW_REC - 0.10 * SC, y_bay_fl + 0.04 * SC,
+                               door_w * 0.96, door_h * 0.72, (0.0, -1.0), 388, 720, 764, 1020)
+            # Crisp Pit Bay Number Plate 23..36 on cantilevered canopy fascia!
+            idx_plate = 22 + bi
+            ci = idx_plate % 12
+            ri = idx_plate // 12
+            add_sign_panel(sc_n, NW_QCAN - 0.20 * SC, y_nw_f1 - 0.44 * SC,
+                           1.85 * SC, 0.84 * SC, (0.0, -1.0),
+                           512 + ci * cw_px + 1, 448 + ri * ch_px + 1,
+                           512 + (ci + 1) * cw_px - 1, 448 + (ri + 1) * ch_px - 1)
+    # Crisp brand-free CIRCUIT ZOLDER / GT WORLD rooftop fascia boards along North Wing (visible right at 0%!)
+    for s_rf in (24.0, 96.0, 168.0):
+        add_sign_panel(s_rf, NW_QFR - 2.02 * SC, y_box_target_roof - 0.04 * SC,
+                       22.0 * SC, 1.45 * SC, (0.0, -1.0), 1026, 2, 2046, 158)
 
     # ------------------------------------------------------------------------------------------
     # 1C. BOLD CRIMSON-RED (#A81A18) START/FINISH PIT WALL & LEFT TRACKSIDE CONCRETE WALL
     #     [Matching real-video sb_m0 row 1 & sb_m3 row 4!]
     # ------------------------------------------------------------------------------------------
-    def build_crimson_wall_span(s0, s1, q_pos, n_segs, banner_side_q, banner_y0, banner_y1, color_main=C_ZOLD_RED, taper_start=False):
+    def build_crimson_wall_span(s0, s1, q_pos, n_segs, banner_side_q, banner_y0, banner_y1, color_main=C_ZOLD_RED, taper_start=False, alt_white=False):
         seg_l = (s1 - s0) / float(n_segs)
         for k in range(n_segs):
             sa = s0 + k * seg_l
             sb = s0 + (k + 1) * seg_l
-            sm = 0.5 * (sa + sb)
             ya = road_at(sa, 0.0)
             yb = road_at(sb, 0.0)
             ym_a = safe_base_sq(sa, q_pos, ya - 0.34 * SC)
@@ -1871,30 +2062,30 @@ def build_zolder_hero_architecture(ctx, osm_mins, lod='q'):
             # Seamless sloped crimson-red concrete wall body + continuous white top coping (ZERO stair-steps!)
             A.add_sloped_wall(pa_bl, pb_bl, right_bl, 0.86 * SC, ym_a, ym_b, top_a, top_b, color_main, MAT_CONC)
             A.add_sloped_wall(pa_bl, pb_bl, right_bl, 0.96 * SC, top_a, top_b, top_a + 0.18 * SC, top_b + 0.18 * SC, C_WHITE_ARC, MAT_CONC)
-            # Crisp track-facing sloped signage panels (brand-free CIRCUIT ZOLDER / GT WORLD / BELGIUM / OMEGASIM!)
-            if banner_side_q != 0 and (k % 2 == 0) and not (taper_start and k == 0):
+            # Crisp track-facing sloped motorsport signage panels on EVERY full segment (brand-free!)
+            if banner_side_q != 0 and not (taper_start and k == 0):
                 q_face = q_pos + banner_side_q * (0.47 * SC)
-                p0_s = Vector(to_bl(sa + seg_l * 0.03, q_face, ya + 0.05 * SC))
-                p1_s = Vector(to_bl(sb - seg_l * 0.03, q_face, yb + 0.05 * SC))
+                p0_s = Vector(to_bl(sa + seg_l * 0.02, q_face, ya + 0.04 * SC))
+                p1_s = Vector(to_bl(sb - seg_l * 0.02, q_face, yb + 0.04 * SC))
                 up_v = Vector((0.0, 0.0, 1.0))
-                h_s = 1.20 * SC
-                if banner_side_q > 0:
-                    # Facing +q (left wall, viewed looking -q from track): left-to-right is sa -> sb!
-                    S.add_quad_uv(p0_s, p1_s, p1_s + up_v * h_s, p0_s + up_v * h_s,
-                                  1026, banner_y0 + 2, 2046, banner_y1 - 2)
+                h_s = 1.22 * SC
+                if alt_white and (k % 2 == 1):
+                    ux0, uy0, ux1, uy1 = 1026, 802, 1534, 938
                 else:
-                    # Facing -q (right wall, viewed looking +q from track): left-to-right is sb -> sa!
-                    S.add_quad_uv(p1_s, p0_s, p0_s + up_v * h_s, p1_s + up_v * h_s,
-                                  1026, banner_y0 + 2, 2046, banner_y1 - 2)
+                    ux0, uy0, ux1, uy1 = 1026, banner_y0 + 2, 2046, banner_y1 - 2
+                if banner_side_q > 0:
+                    S.add_quad_uv(p0_s, p1_s, p1_s + up_v * h_s, p0_s + up_v * h_s, ux0, uy0, ux1, uy1)
+                else:
+                    S.add_quad_uv(p1_s, p0_s, p0_s + up_v * h_s, p1_s + up_v * h_s, ux0, uy0, ux1, uy1)
 
     # Right Pit Wall along Pit Bay (s = -260..-48, q = 14.9, banners face track -q!)
-    build_crimson_wall_span(-260.0, -48.0, 14.9, 12, -1, 0, 160)
-    # Right Trackside Crimson Wall PAST Pit Exit (s = +32..+275, q = 15.2, tapered FIA entry nose!)
-    build_crimson_wall_span(32.0, 276.0, 15.2, 12, -1, 0, 160, taper_start=True)
+    build_crimson_wall_span(-260.0, -48.0, 14.9, 12, -1, 0, 160, alt_white=True)
+    # Right Trackside Crimson Wall PAST Pit Exit (s = +32..+276, q = 15.2, tapered FIA entry nose + vivid red/white signage!)
+    build_crimson_wall_span(32.0, 276.0, 15.2, 12, -1, 0, 160, taper_start=True, alt_white=True)
     # Dark Slate/Charcoal transition barrier heading into T1 (s = +276..+336, q = 15.6, matching sb_m0 row 1 col 5!)
     build_crimson_wall_span(276.0, 336.0, 15.6, 4, 0, 0, 160, color_main=C_BRIDGE_DARK)
     # Left Trackside Crimson Concrete Wall along ENTIRE Start/Finish Straight (s = -278..+296, q = -15.2, faces +q!)
-    build_crimson_wall_span(-278.0, 296.0, -15.2, 24, 1, 160, 320)
+    build_crimson_wall_span(-278.0, 296.0, -15.2, 24, 1, 160, 320, alt_white=True)
 
     # 6 Team Pit-Wall Control Bunkers (cleanly at q = 15.8..17.4, clear of pit lane 23.2!)
     for di, sd in enumerate([-230.0, -198.0, -166.0, -134.0, -102.0, -70.0]):
@@ -2115,13 +2306,9 @@ def build_zolder_hero_architecture(ctx, osm_mins, lod='q'):
         n_aisles = 9
         for ai in range(n_aisles):
             sa = GS_S0 + (ai + 0.5) * (GS_LEN / n_aisles)
-            for ti in range(n_tiers):
-                qt = GS_Q_FR - 1.0 * SC - (ti + 0.5) * tier_d
-                yt = y_gs_apron + ti * tier_h
-                A.add_box(to_bl(sa, qt, yt), fwd_bl, right_bl,
-                          1.45 * SC, tier_d + 0.05 * SC, tier_h * 0.72, C_CONC_LT, MAT_CONC)
-                A.add_box(to_bl(sa, qt + tier_d * 0.42, yt + tier_h * 0.70), fwd_bl, right_bl,
-                          1.45 * SC, 0.18 * SC, 0.10 * SC, C_ZOLD_GOLD, MAT_STEEL)
+            A.add_prism_beam(to_bl(sa, GS_Q_FR - 1.2 * SC, y_gs_apron + 0.35 * SC),
+                             to_bl(sa, GS_Q_BK + 1.2 * SC, y_gs_top_seat + 0.20 * SC),
+                             1.45 * SC, 0.45 * SC, C_CONC_LT, MAT_CONC)
             if ai % 2 == 1:
                 A.add_box(to_bl(sa, GS_Q_FR - GS_DEP * 0.42, y_gs_apron + 3.2 * tier_h), fwd_bl, right_bl,
                           2.8 * SC, 1.8 * SC, 2.4 * SC, C_VOM_DARK, MAT_CONC)
@@ -2218,29 +2405,57 @@ def build_zolder_hero_architecture(ctx, osm_mins, lod='q'):
     # ------------------------------------------------------------------------------------------
     # 5. FIVE REAL-VIDEO ICONIC ZOLDER BRIDGES (STRICTLY ZERO VERTICES OVER ROAD mind < halb!)
     # ------------------------------------------------------------------------------------------
-    # 5A. Start/Finish Arched White/Silver Truss Gantry Bridge (s = 0, sb_m3 row 4 col 5!)
-    y_sf = road_at(0.0, 0.0)
-    Q_GL = -16.4
-    Q_GR =  27.8
+    # 5A. Start/Finish Arched White/Silver Steel Truss Bridge + Timing/Start-Light Banner (s = +56.0 ~ idx 20!)
+    # Placed visibly AHEAD of pts[0] so it frames the 0% Start/Finish view heroically like sb_m3 row 4 col 5!
+    # STRICT auf === 0: all spanning chords/quads have endpoints strictly at Q_GL=-16.8 & Q_GR=+18.6 (mind > halb=11.07)!
+    SF_S = 56.0
+    y_sf = road_at(SF_S, 0.0)
+    Q_GL = -16.8
+    Q_GR =  18.6
     Q_GM = 0.5 * (Q_GL + Q_GR)
     G_SPAN = Q_GR - Q_GL
-    Y_CL = y_sf + 6.9 * SC
-    G_H = 3.2 * SC
-    G_D = 1.9 * SC
+    Y_CL = y_sf + 6.4 * SC
+    G_H = 3.15 * SC
+    G_D = 1.95 * SC
 
-    for qp in (Q_GL, Q_GR):
-        yp0 = safe_base_sq(0.0, qp, min(gnd_at(0.0, qp), y_sf) - 0.6 * SC)
-        A.add_box(to_bl(0.0, qp, yp0), fwd_bl, right_bl, 2.5 * SC, 2.1 * SC, (Y_CL + G_H + 0.6 * SC) - yp0,
-                  C_CONC_LT, MAT_CONC, bevel_m=0.08 if is_q else 0.0)
-        # Sculpted steel knee portal haunch strictly outside track!
-        A.add_box(to_bl(0.0, qp, Y_CL - 0.45 * SC), fwd_bl, right_bl, 2.9 * SC, 2.5 * SC, 0.55 * SC,
-                  C_ZOLD_RED, MAT_STEEL)
-    # Single full-span structural beam + white architectural cap (endpoints strictly at Q_GL/Q_GR -> ZERO road verts!)
-    A.add_box(to_bl(0.0, Q_GM, Y_CL), fwd_bl, right_bl, G_D, G_SPAN + 0.8 * SC, G_H, C_SILVER_ARCH, MAT_STEEL)
-    A.add_box(to_bl(0.0, Q_GM, Y_CL + G_H), fwd_bl, right_bl, G_D + 0.28 * SC, G_SPAN + 1.0 * SC, 0.30 * SC,
-              C_WHITE_ARC, MAT_CONC)
-    add_sign_panel(-G_D * 0.5 - 0.05 * SC, Q_GM, Y_CL - 0.05 * SC, G_SPAN, G_H + 0.05 * SC, (-1.0, 0.0), 2, 2, 1022, 254)
-    add_sign_panel( G_D * 0.5 + 0.05 * SC, Q_GM, Y_CL - 0.05 * SC, G_SPAN, G_H + 0.05 * SC, ( 1.0, 0.0), 2, 2, 1022, 254)
+    for qp, s_in in ((Q_GL, 1.0), (Q_GR, -1.0)):
+        yp0 = safe_base_sq(SF_S, qp, min(gnd_at(SF_S, qp), y_sf) - 0.6 * SC)
+        # Architectural grounded concrete plinth + twin open-truss white/silver steel portal columns (strictly outside road!)
+        A.add_box(to_bl(SF_S, qp, yp0), fwd_bl, right_bl, 2.6 * SC, 2.2 * SC, (y_sf + 1.8 * SC) - yp0,
+                  C_CONC_LT, MAT_CONC, bevel_m=0.06 if is_q else 0.0)
+        for ds_leg in (-0.85 * SC, 0.85 * SC):
+            A.add_prism_beam(to_bl(SF_S + ds_leg, qp, y_sf + 1.6 * SC),
+                             to_bl(SF_S + ds_leg, qp, Y_CL + G_H + 0.5 * SC),
+                             0.34 * SC, 0.34 * SC, C_WHITE_ARC, MAT_STEEL)
+        # Steel portal cross-ties & diagonal X-bracing between twin portal legs
+        for zh_t in (y_sf + 3.4 * SC, y_sf + 5.6 * SC, Y_CL + G_H + 0.3 * SC):
+            A.add_prism_beam(to_bl(SF_S - 0.85 * SC, qp, zh_t),
+                             to_bl(SF_S + 0.85 * SC, qp, zh_t),
+                             0.22 * SC, 0.22 * SC, C_SILVER_ARCH, MAT_STEEL)
+        if is_q:
+            A.add_prism_beam(to_bl(SF_S - 0.85 * SC, qp, y_sf + 1.8 * SC),
+                             to_bl(SF_S + 0.85 * SC, qp, y_sf + 5.4 * SC),
+                             0.14 * SC, 0.14 * SC, C_ALUM_LT, MAT_STEEL)
+            A.add_prism_beam(to_bl(SF_S + 0.85 * SC, qp, y_sf + 1.8 * SC),
+                             to_bl(SF_S - 0.85 * SC, qp, y_sf + 5.4 * SC),
+                             0.14 * SC, 0.14 * SC, C_ALUM_LT, MAT_STEEL)
+        # Sculpted white/silver arched knee-brace haunch sweeping inward strictly outside road (|q_knee| >= 12.9 > 11.07!)
+        q_knee = qp + s_in * (3.7 * SC if qp > 0 else 2.1 * SC)
+        for ds_leg in (-0.80 * SC, 0.80 * SC):
+            A.add_prism_beam(to_bl(SF_S + ds_leg, qp + s_in * 0.35 * SC, Y_CL - 2.6 * SC),
+                             to_bl(SF_S + ds_leg, q_knee, Y_CL + 0.08 * SC),
+                             0.30 * SC, 0.36 * SC, C_WHITE_ARC, MAT_STEEL)
+        # Crimson portal cap accent collar
+        A.add_box(to_bl(SF_S, qp, Y_CL + G_H + 0.35 * SC), fwd_bl, right_bl,
+                  2.6 * SC, 2.4 * SC, 0.38 * SC, C_ZOLD_RED, MAT_STEEL)
+    # Single unsubdivided full-span white/silver steel truss body + arched coping cap + dark start-light visor (ZERO road verts!)
+    A.add_box(to_bl(SF_S, Q_GM, Y_CL), fwd_bl, right_bl, G_D, G_SPAN + 0.8 * SC, G_H, C_WHITE_ARC, MAT_STEEL)
+    A.add_box(to_bl(SF_S, Q_GM, Y_CL + G_H), fwd_bl, right_bl, G_D + 0.34 * SC, G_SPAN + 1.0 * SC, 0.34 * SC,
+              C_SILVER_ARCH, MAT_STEEL)
+    A.add_box(to_bl(SF_S, Q_GM, Y_CL - 0.14 * SC), fwd_bl, right_bl, G_D + 0.24 * SC, G_SPAN + 0.6 * SC, 0.20 * SC,
+              C_STEEL_DK, MAT_STEEL)
+    add_sign_panel(SF_S - G_D * 0.5 - 0.06 * SC, Q_GM, Y_CL - 0.06 * SC, G_SPAN, G_H + 0.08 * SC, (-1.0, 0.0), 2, 2, 1022, 254)
+    add_sign_panel(SF_S + G_D * 0.5 + 0.06 * SC, Q_GM, Y_CL - 0.06 * SC, G_SPAN, G_H + 0.08 * SC, ( 1.0, 0.0), 2, 2, 1022, 254)
 
     # Helper for vertex-free full-span real-video bridges across track
     def build_real_zolder_bridge(b_idx, body_col, trim_col, tower_col, uv_rect, deck_d_m=3.2, deck_h_m=3.1, sloped_ramps=False):
@@ -2370,19 +2585,61 @@ def build_zolder_hero_architecture(ctx, osm_mins, lod='q'):
                               cb - rv_w * (seg_len * 0.46) + up_v * (1.75 * SC),
                               1026, 802, 1534, 938)
             if with_hedges:
-                # Sculpted lush overhanging dark/olive-green hedge foliage draping over the concrete retaining wall (yt_sddefault.jpg!)
+                # Natural organic multi-tone Belgian bush/hedge mounds overhanging the concrete retaining wall (NOT boxy blocks!)
                 n_cl = 3 if is_q else 1
                 for ci in range(n_cl):
                     f_t = (ci + 0.5) / float(n_cl)
-                    hx = float(pa[0] + seg_vec[0] * f_t) + float(NR[ia, 0]) * (-side_sg * float(rng_h.uniform(0.15, 0.45)) * SC)
-                    hz = float(pa[1] + seg_vec[1] * f_t) + float(NR[ia, 1]) * (-side_sg * float(rng_h.uniform(0.15, 0.45)) * SC)
-                    hw = (seg_len / float(n_cl)) * float(rng_h.uniform(0.95, 1.25))
-                    hd = float(rng_h.uniform(1.45, 2.25)) * SC
-                    hh = float(rng_h.uniform(1.15, 2.05)) * SC
+                    hx = float(pa[0] + seg_vec[0] * f_t) + float(NR[ia, 0]) * (side_sg * float(rng_h.uniform(-0.15, 0.35)) * SC)
+                    hz = float(pa[1] + seg_vec[1] * f_t) + float(NR[ia, 1]) * (side_sg * float(rng_h.uniform(-0.15, 0.35)) * SC)
+                    rx_b = (seg_len / float(n_cl)) * float(rng_h.uniform(0.62, 0.82))
+                    ry_b = float(rng_h.uniform(1.05, 1.55)) * SC
+                    rz_b = float(rng_h.uniform(1.35, 2.25)) * SC
                     hc = (C_HEDGE_DK, C_HEDGE_MID, C_HEDGE_LT)[(seg_idx + ci) % 3]
-                    A.add_box((hx, -hz, yg + (h_m + 0.15) * SC), lt, lr,
-                              hw, hd, hh, hc, MAT_CONC, bevel_m=0.22 if is_q else 0.0)
+                    A.add_organic_bush_cluster((hx, -hz, yg + (h_m - 0.15) * SC), lt, lr,
+                                               rx_b, ry_b, rz_b, hc, rng_h,
+                                               segs=8 if is_q else 6, rings_n=4 if is_q else 3)
             seg_idx += 1
+
+    def build_trackside_ad_boards(i0, i1, side_sg, offset_m, step=8, h_m=1.18, crimson_mode=False):
+        """Crisp full-lap white/red brand-free motorsport trackside barrier signage boards (ZERO brand logos!)."""
+        span = (i1 - i0) % n
+        step_eff = step if is_q else step * 2
+        b_cnt = 0
+        for k in range(0, span, step_eff):
+            ia = (i0 + k) % n
+            ib = (i0 + min(span, k + step_eff - 1)) % n
+            im_i = (i0 + min(span, k + step_eff // 2)) % n
+            if side_sg > 0 and bucht[im_i] > 0.3:
+                continue
+            pa = C[ia] + NR[ia] * (side_sg * (halb + offset_m * SC))
+            pb = C[ib] + NR[ib] * (side_sg * (halb + offset_m * SC))
+            pm = 0.5 * (pa + pb)
+            if float(np.hypot(C[:, 0] - pm[0], C[:, 1] - pm[1]).min()) < halb + 2.8 * SC:
+                continue
+            seg_vec = pb - pa
+            seg_len = float(math.hypot(seg_vec[0], seg_vec[1]))
+            if seg_len < 3.0:
+                continue
+            lt = (float(seg_vec[0] / seg_len), -float(seg_vec[1] / seg_len))
+            lr = (-lt[1], lt[0])
+            yg = safe_base_y(float(pm[0]), float(pm[1]), ground_height(ctx, float(pm[0]), float(pm[1])) - 0.10 * SC)
+            # Slim dark steel frame backing (lightweight: 1 box per board!)
+            A.add_box((float(pm[0]), -float(pm[1]), yg + 0.12 * SC), lt, lr,
+                      seg_len, 0.16 * SC, h_m * SC, C_STEEL_DK, MAT_STEEL)
+            # Crisp track-facing SignBM front panel (alternating white/red CIRCUIT ZOLDER / GT WORLD / BELGIUM / ENDURANCE!)
+            n_bl = Vector((-NR[im_i, 0] * side_sg, NR[im_i, 1] * side_sg, 0.0)).normalized()
+            up_v = Vector((0.0, 0.0, 1.0))
+            rv_w = up_v.cross(n_bl).normalized()
+            cb = Vector((float(pm[0]), -float(pm[1]), yg + 0.14 * SC)) + n_bl * (0.11 * SC)
+            if crimson_mode and (b_cnt % 2 == 0):
+                ux0, uy0, ux1, uy1 = 1026, 2, 2046, 158
+            else:
+                ux0, uy0, ux1, uy1 = 1026, 802, 1534, 938
+            S.add_quad_uv(cb - rv_w * (seg_len * 0.49), cb + rv_w * (seg_len * 0.49),
+                          cb + rv_w * (seg_len * 0.49) + up_v * ((h_m - 0.02) * SC),
+                          cb - rv_w * (seg_len * 0.49) + up_v * ((h_m - 0.02) * SC),
+                          ux0, uy0, ux1, uy1)
+            b_cnt += 1
 
     def build_sausage_kerbs(i0, i1, side_sg, q_off_u=4.4, step=3):
         """3D low-profile red/white/yellow anti-cut sausage kerbs on chicane aprons (height 0.19m!)."""
@@ -2423,8 +2680,21 @@ def build_zolder_hero_architecture(ctx, osm_mins, lod='q'):
                 A.add_box((mx, -mz, yg), lt, lr, 2.2 * SC, 0.95 * SC, 1.15 * SC, col, MAT_CONC)
             ti_c += 1
 
-    # 6A. Kleine Chicane (yt_sddefault.jpg & sb_m1 row 3-4!):
-    # Bold red/white barrier right on left exit + tall concrete retaining wall + signage + overhanging hedges!
+    # 6A. T1 Eerste Linkse (8%) & Sterrenwacht / Kanaalbocht / Bianchi (21%):
+    # Trackside white/red motorsport barrier signage boards + exit red/white barriers + tire walls!
+    build_redwhite_barrier_run(188, 244, -1, 5.8, block_step=5)
+    build_trackside_ad_boards(136, 244,  1, 6.2, step=8, crimson_mode=True)    # T1 outer right boards (8%)
+    build_trackside_ad_boards(186, 250, -1, 7.2, step=9, crimson_mode=False)   # T1 exit left boards (8%)
+    build_trackside_ad_boards(336, 424, -1, 6.8, step=10, crimson_mode=False)  # Sterrenwacht boards
+    build_trackside_ad_boards(488, 608, -1, 7.2, step=9, crimson_mode=True)    # Kanaalbocht left boards (21%)
+    build_trackside_ad_boards(505, 610,  1, 6.2, step=10, crimson_mode=False)  # Kanaalbocht right boards (21%)
+    build_trackside_ad_boards(672, 764, -1, 7.8, step=10, crimson_mode=True)   # Bianchi outer boards
+
+    # 6B. Pre-Kleine (37%) & Kleine Chicane (42%):
+    # Trackside boards framing Pre-Kleine dark steel arch + bold red/white chicane walls + retaining wall + natural bushes!
+    build_trackside_ad_boards(944, 1014, -1, 6.0, step=8, crimson_mode=False)  # Pre-Kleine left approach (37%)
+    build_trackside_ad_boards(944, 1014,  1, 6.2, step=8, crimson_mode=True)   # Pre-Kleine right approach (37%)
+    build_trackside_ad_boards(1030, 1076, -1, 6.0, step=8, crimson_mode=True)
     build_redwhite_barrier_run(1078, 1188, -1, 5.4, block_step=4)
     build_redwhite_barrier_run(1078, 1152,  1, 5.8, block_step=4)
     build_concrete_retaining_wall(1118, 1196, -1, 8.2, h_m=2.95, with_hedges=True, with_signs=True)
@@ -2432,27 +2702,43 @@ def build_zolder_hero_architecture(ctx, osm_mins, lod='q'):
     build_sausage_kerbs(1086, 1112, -1, q_off_u=4.5, step=3)
     build_sausage_kerbs(1115, 1138,  1, q_off_u=4.5, step=3)
 
-    # 6B. Gilles Villeneuve Chicane (sb_m2 row 1!):
+    # 6C. Sacramentsheuvel (50%) & Gilles Villeneuve Chicane / Terlamenbocht (64%):
+    build_redwhite_barrier_run(1306, 1386, -1, 6.2, block_step=5)
+    build_redwhite_barrier_run(1316, 1392,  1, 6.4, block_step=5)
+    build_trackside_ad_boards(1272, 1408, -1, 7.6, step=9, crimson_mode=True)  # Sacramentsheuvel left (50%)
+    build_trackside_ad_boards(1280, 1408,  1, 7.8, step=9, crimson_mode=False) # Sacramentsheuvel right (50%)
     build_redwhite_barrier_run(1438, 1554,  1, 5.8, block_step=4)
     build_redwhite_barrier_run(1450, 1558, -1, 6.2, block_step=4)
     build_tire_wall_run(1434, 1468, -1, 8.5, step=4)
     build_sausage_kerbs(1447, 1470,  1, q_off_u=4.4, step=3)
     build_sausage_kerbs(1473, 1496, -1, q_off_u=4.4, step=3)
+    build_trackside_ad_boards(1440, 1552,  1, 7.6, step=9, crimson_mode=True)  # Villeneuve boards
+    build_trackside_ad_boards(1590, 1708,  1, 6.4, step=9, crimson_mode=False) # Terlamenbocht right boards (64%)
+    build_trackside_ad_boards(1600, 1706, -1, 15.2, step=10, crimson_mode=True)# Terlamenbocht outer left behind gravel (64%)
 
-    # 6C. Bolderberg Hairpin (yt_hq3.jpg!): Left weathered concrete retaining wall + outer tire wall!
+    # 6D. Bolderberg Hairpin & Backstraight (80%): Left retaining wall + tire wall + backstraight barrier boards!
     build_concrete_retaining_wall(1842, 1916, -1, 5.2, h_m=2.15, with_hedges=False, with_signs=False)
     build_redwhite_barrier_run(1902, 1972, -1, 9.2, block_step=5)
     build_tire_wall_run(1898, 1958, -1, 11.4, step=5)
+    build_trackside_ad_boards(2044, 2102, -1, 6.2, step=8, crimson_mode=False) # Backstraight pre-Red Bridge L (80%)
+    build_trackside_ad_boards(2044, 2102,  1, 6.2, step=8, crimson_mode=True)  # Backstraight pre-Red Bridge R (80%)
+    build_trackside_ad_boards(2120, 2202, -1, 6.4, step=9, crimson_mode=True)  # Between Red & Blue bridges L
+    build_trackside_ad_boards(2120, 2202,  1, 6.4, step=9, crimson_mode=False) # Between Red & Blue bridges R
 
-    # 6D. Jacky Ickx Chicane (sb_m3 row 2-3!): Bold red/white barriers + tire wall + 3D sausage kerbs!
+    # 6E. Jacky Ickx Chicane (91%): Braking-zone framing boards + bold red/white barriers + tire wall + sausage kerbs!
+    build_redwhite_barrier_run(2224, 2274,  1, 6.2, block_step=5)
+    build_trackside_ad_boards(2222, 2274, -1, 6.4, step=8, crimson_mode=True)  # Jacky Ickx braking L
+    build_trackside_ad_boards(2222, 2272,  1, 7.6, step=8, crimson_mode=False) # Jacky Ickx braking R
     build_redwhite_barrier_run(2274, 2386, -1, 5.8, block_step=4)
     build_redwhite_barrier_run(2278, 2382,  1, 6.0, block_step=4)
     build_tire_wall_run(2268, 2306, 1, 8.2, step=4)
     build_sausage_kerbs(2280, 2309, -1, q_off_u=4.5, step=3)
     build_sausage_kerbs(2314, 2352,  1, q_off_u=4.5, step=3)
+    build_trackside_ad_boards(2352, 2444, -1, 7.4, step=9, crimson_mode=False) # Jacky Ickx exit L (91%)
+    build_trackside_ad_boards(2358, 2436,  1, 7.2, step=9, crimson_mode=True)  # Jacky Ickx exit R (91%)
 
     # ------------------------------------------------------------------------------------------
-    # 7. 24 CRISP 3D BRAKING DISTANCE BOARDS (150 / 100 / 50) + 14 FIA MARSHAL POSTS
+    # 7. 27 BOLD TRACK-HUGGING 3D BRAKING DISTANCE BOARDS (150/100/50) + 14 FIA ORANGE/WHITE MARSHAL POSTS
     # ------------------------------------------------------------------------------------------
     z_braking = [
         ('EersteLinkse',  142,  1),
@@ -2460,66 +2746,98 @@ def build_zolder_hero_architecture(ctx, osm_mins, lod='q'):
         ('Kanaalbocht',   460, -1),
         ('Bianchi',       661, -1),
         ('KleineChicane', 1090, 1),
+        ('Sacraments',    1335, 1),
         ('Villeneuve',    1448, -1),
         ('Bolderberg',    1904, -1),
         ('JackyIckx',     2282, 1),
     ]
     board_uvs = {150: (514, 258, 766, 446), 100: (770, 258, 1022, 446), 50: (2, 450, 254, 638)}
     boards_ok = 0
-    for _, apex_i, side_sg in z_braking:
+    for zone_nm, apex_i, side_sg in z_braking:
         s_ap = s_m[apex_i]
         for dist_m in (150, 100, 50):
             s_tgt = (s_ap - float(dist_m)) % s_m[-1]
             bi = int(np.argmin(np.abs(s_m - s_tgt)))
-            q_lat = halb + (float(bucht[bi]) if side_sg > 0 else 0.0) + 4.0 * SC
+            # Track-hugging placement right outside track edge & kerbs (halb + 3.8u = 14.87u -> inner edge > halb + 2.0u!)
+            q_lat = halb + (float(bucht[bi]) if side_sg > 0 else 0.0) + 3.85
             mx = float(C[bi, 0] + NR[bi, 0] * (side_sg * q_lat))
             mz = float(C[bi, 1] + NR[bi, 1] * (side_sg * q_lat))
-            if float(np.hypot(C[:, 0] - mx, C[:, 1] - mz).min()) < halb + 2.5 * SC:
+            if float(np.hypot(C[:, 0] - mx, C[:, 1] - mz).min()) < halb + 2.6:
                 continue
             yb = safe_base_y(mx, mz, ground_height(ctx, mx, mz) - 0.30 * SC)
-            lt = (float(TG[bi, 0]), -float(TG[bi, 1]))
-            lr = (float(NR[bi, 0]), -float(NR[bi, 1]))
-            bw, bh = 1.80 * SC, 1.35 * SC
-            y_bd = yb + 1.15 * SC
-            A.add_box((mx, -mz, y_bd), lt, lr, 0.14 * SC, bw, bh, C_ALUM_LT, MAT_STEEL)
-            for po in (-0.60 * SC, 0.60 * SC):
-                px_b = mx + float(NR[bi, 0]) * po
-                pz_b = mz + float(NR[bi, 1]) * po
-                A.add_prism_beam((px_b, -pz_b, yb), (px_b, -pz_b, y_bd + bh * 0.85),
-                                 0.10 * SC, 0.10 * SC, C_ALUM_MID, MAT_STEEL)
+            # Angle board 12 deg inward toward oncoming drivers for maximum legibility!
+            ang_in = -side_sg * math.radians(12.0)
+            ca, sa_r = math.cos(ang_in), math.sin(ang_in)
+            t0x, t0y = float(TG[bi, 0]), -float(TG[bi, 1])
+            lt = (t0x * ca - t0y * sa_r, t0x * sa_r + t0y * ca)
+            lr = (-lt[1], lt[0])
+            bw, bh = 1.85 * SC, 1.25 * SC
+            # On Start/Finish straight right crimson wall (bi < 118, side_sg > 0), elevate cleanly above wall coping!
+            if zone_nm == 'EersteLinkse' and bi < 118:
+                y_bd = max(yb + 0.90 * SC, road_height(ctx, mx, mz) + 1.54 * SC)
+            else:
+                y_bd = max(yb + 0.85 * SC, ground_height(ctx, mx, mz) + 0.82 * SC)
+            # Crisp backing frame + twin steel mounting posts
+            A.add_box((mx, -mz, y_bd), lt, lr, 0.14 * SC, bw, bh, C_STEEL_DK, MAT_STEEL)
+            for po in (-0.58 * SC, 0.58 * SC):
+                px_b = mx + lr[0] * po
+                py_b = -mz + lr[1] * po
+                A.add_prism_beam((px_b, py_b, yb), (px_b, py_b, y_bd + bh * 0.90),
+                                 0.09 * SC, 0.09 * SC, C_ALUM_LT, MAT_STEEL)
+            # Crisp front sign quad facing oncoming drivers (-lt)
             n_bl = Vector((-lt[0], -lt[1], 0.0)).normalized()
             up_v = Vector((0.0, 0.0, 1.0))
             rv = up_v.cross(n_bl).normalized()
             cb = Vector((mx, -mz, y_bd)) + n_bl * (0.09 * SC)
             px0, py0, px1, py1 = board_uvs[dist_m]
-            S.add_quad_uv(cb - rv * (bw * 0.48), cb + rv * (bw * 0.48),
-                          cb + rv * (bw * 0.48) + up_v * (bh * 0.96), cb - rv * (bw * 0.48) + up_v * (bh * 0.96),
+            S.add_quad_uv(cb - rv * (bw * 0.49), cb + rv * (bw * 0.49),
+                          cb + rv * (bw * 0.49) + up_v * (bh * 0.98), cb - rv * (bw * 0.49) + up_v * (bh * 0.98),
                           px0, py0, px1, py1)
             boards_ok += 1
 
+    # 14 Vivid Orange/White FIA Marshal Posts at exact key corner apexes & exits!
+    marshal_specs = [
+        (152, -1), (346,  1), (472,  1), (668,  1),
+        (920, -1), (1082, 1), (1168, 1), (1340, -1),
+        (1456, 1), (1618, 1), (1912, 1), (2088, -1),
+        (2292, -1), (2405, 1),
+    ]
     posts_ok = 0
-    if is_q:
-        for mk in range(14):
-            mi = int((mk + 0.5) * n / 14) % n
-            sg = -1.0 if (mk % 2 == 0) else 1.0
-            dist_m = halb + float(bucht[mi]) + 9.8 * SC
-            mx = float(C[mi, 0] + NR[mi, 0] * (sg * dist_m))
-            mz = float(C[mi, 1] + NR[mi, 1] * (sg * dist_m))
-            if float(np.hypot(C[:, 0] - mx, C[:, 1] - mz).min()) < halb + 6.5 * SC:
-                continue
-            ym = safe_base_y(mx, mz, ground_height(ctx, mx, mz) - 0.5 * SC)
-            lt = (float(TG[mi, 0]), -float(TG[mi, 1]))
-            lr = (float(NR[mi, 0]), -float(NR[mi, 1]))
-            A.add_box((mx, -mz, ym), lt, lr, 2.8 * SC, 2.4 * SC, 1.55 * SC, C_CONC_LT, MAT_CONC)
-            A.add_box((mx, -mz, ym + 3.05 * SC), lt, lr, 3.3 * SC, 2.9 * SC, 0.25 * SC, C_WHITE_ARC, MAT_CONC)
-            A.add_box((mx, -mz, ym + 2.95 * SC), lt, lr, 3.35 * SC, 2.95 * SC, 0.16 * SC, C_ZOLD_RED, MAT_STEEL)
-            for ds_p in (-1.2 * SC, 1.2 * SC):
-                for dq_p in (-1.0 * SC, 1.0 * SC):
-                    px_p = mx + float(TG[mi, 0]) * ds_p + float(NR[mi, 0]) * dq_p
-                    pz_p = mz + float(TG[mi, 1]) * ds_p + float(NR[mi, 1]) * dq_p
-                    A.add_prism_beam((px_p, -pz_p, ym + 1.5 * SC), (px_p, -pz_p, ym + 3.05 * SC),
-                                     0.10 * SC, 0.10 * SC, C_STEEL_MD, MAT_STEEL)
-            posts_ok += 1
+    for mi_raw, sg in marshal_specs:
+        mi = mi_raw % n
+        dist_m = halb + (float(bucht[mi]) if sg > 0 else 0.0) + 7.2 * SC
+        mx = float(C[mi, 0] + NR[mi, 0] * (sg * dist_m))
+        mz = float(C[mi, 1] + NR[mi, 1] * (sg * dist_m))
+        if float(np.hypot(C[:, 0] - mx, C[:, 1] - mz).min()) < halb + 4.8 * SC:
+            continue
+        ym = safe_base_y(mx, mz, ground_height(ctx, mx, mz) - 0.40 * SC)
+        lt = (float(TG[mi, 0]), -float(TG[mi, 1]))
+        lr = (float(NR[mi, 0]) * sg, -float(NR[mi, 1]) * sg)
+        # Vivid FIA safety-orange & crisp white marshal booth base + cantilevered roof canopy
+        A.add_box((mx, -mz, ym), lt, lr, 2.7 * SC, 2.2 * SC, 1.30 * SC, C_WHITE_ARC, MAT_CONC)
+        A.add_box((mx, -mz, ym + 1.28 * SC), lt, lr, 2.8 * SC, 2.3 * SC, 0.36 * SC, C_FIA_ORANGE, MAT_STEEL)
+        A.add_box((mx, -mz, ym + 3.05 * SC), lt, lr, 3.2 * SC, 2.7 * SC, 0.24 * SC, C_WHITE_ARC, MAT_CONC)
+        A.add_box((mx, -mz, ym + 2.94 * SC), lt, lr, 3.28 * SC, 2.78 * SC, 0.16 * SC, C_FIA_ORANGE, MAT_STEEL)
+        # Protective steel front safety guardrail wing facing track
+        fx_g = mx - lr[0] * (1.45 * SC)
+        fy_g = -mz - lr[1] * (1.45 * SC)
+        A.add_box((fx_g, fy_g, ym + 0.55 * SC), lt, lr, 3.6 * SC, 0.16 * SC, 0.42 * SC, C_FIA_ORANGE, MAT_STEEL)
+        if is_q:
+            for ds_p in (-1.15 * SC, 1.15 * SC):
+                for dq_p in (-0.95 * SC, 0.95 * SC):
+                    px_p = mx + lt[0] * ds_p + lr[0] * dq_p
+                    py_p = -mz + lt[1] * ds_p + lr[1] * dq_p
+                    A.add_prism_beam((px_p, py_p, ym + 1.60 * SC), (px_p, py_p, ym + 3.05 * SC),
+                                     0.09 * SC, 0.09 * SC, C_STEEL_DK, MAT_STEEL)
+            # Twin FIA safety-flag masts with vivid yellow & green flag pennants
+            for ds_f, f_col in ((-1.32 * SC, C_KERB_YEL), (1.32 * SC, C_FIA_GREEN)):
+                fx_p = mx + lt[0] * ds_f - lr[0] * (1.15 * SC)
+                fy_p = -mz + lt[1] * ds_f - lr[1] * (1.15 * SC)
+                A.add_prism_beam((fx_p, fy_p, ym + 1.50 * SC), (fx_p, fy_p, ym + 4.35 * SC),
+                                 0.06 * SC, 0.06 * SC, C_ALUM_LT, MAT_STEEL)
+                A.add_box((fx_p + lt[0] * (0.38 * SC), fy_p + lt[1] * (0.38 * SC), ym + 3.72 * SC),
+                          lt, lr, 0.72 * SC, 0.05 * SC, 0.52 * SC, f_col, MAT_CONC)
+        posts_ok += 1
 
     # ------------------------------------------------------------------------------------------
     # 8. ALL 5 AAA 32-SEG WIND TURBINE STATIC TOWERS + FOUNDATIONS + NACELLES (BAKED IN CYCLES!)
@@ -2735,6 +3053,11 @@ def strip_legacy_zolder_blocks(objs, ctx):
     removed = []
     stripped = {}
 
+    # Pre-group all tex_1..5 faces per stufe into connected OSM buildings by shared XY vertex footprint
+    # so stripping any building within 185u of the circuit removes walls + roof cleanly together (ZERO floating roofs!)
+    NEAR_OSM_DIST = 185.0
+    tex_by_stufe = {'q': [], 'p': []}
+    other_objs = []
     for o in objs:
         nm = str(o.get('os_name', ''))
         st = str(o.get('os_stufe', ''))
@@ -2742,9 +3065,19 @@ def strip_legacy_zolder_blocks(objs, ctx):
             removed.append(f'{nm}/{st}')
             bpy.data.objects.remove(o, do_unlink=True)
             continue
+        if nm.startswith('tex_'):
+            if nm == 'tex_0':
+                removed.append(f'{nm}/{st}')
+                bpy.data.objects.remove(o, do_unlink=True)
+                continue
+            tex_by_stufe.setdefault(st, []).append(o)
+        else:
+            other_objs.append(o)
 
-        # Surgically strip the 5 static wind turbines & old blocky matte-blue Skylimit Tower from lm_hero_q/p!
-        # Preserves 100% of Velodroom, BMX hill, Solar Park, Bolderberg grandstand, Villeneuve Memorial & Albert Canal!
+    # 1. Process lm_hero & non-tex objects (strip 5 static wind turbines & old blocky blue Skylimit Tower)
+    for o in other_objs:
+        nm = str(o.get('os_name', ''))
+        st = str(o.get('os_stufe', ''))
         if nm.startswith('lm_hero'):
             me = o.data
             bm = bmesh.new()
@@ -2754,14 +3087,11 @@ def strip_legacy_zolder_blocks(objs, ctx):
                 fc = f.calc_center_median()
                 mx, mz, my = fc.x, -fc.y, fc.z
                 drop = False
-                # 1) 5 static wind turbines: base plinth/door/kiosk (d < 16u) OR upper tower/nacelle/blades (d < 98u & y > gnd + 16u)
-                #    Albert Canal water strip sits at y <= 10.5 and d > 22u, so ZERO Albert Canal faces are touched!
                 for wx, wz, wgnd in wt_grounds:
                     dw = math.hypot(mx - wx, mz - wz)
                     if dw < 16.0 or (dw < 98.0 and my > wgnd + 16.0):
                         drop = True
                         break
-                # 2) Old blocky 3-blue-box Skylimit Tower at (-445.0, 495.0) (verified 0 other landmarks within 60u!)
                 if not drop and math.hypot(mx - SKYLIMIT_POS[0], mz - SKYLIMIT_POS[1]) < 25.0:
                     drop = True
                 if drop:
@@ -2774,37 +3104,73 @@ def strip_legacy_zolder_blocks(objs, ctx):
                     bmesh.ops.delete(bm, geom=loose, context='VERTS')
                 bm.to_mesh(me); me.update()
             bm.free()
-            keep.append(o)
-            continue
+        keep.append(o)
 
-        # Surgically strip ALL boxy OSM facade/roof polygons in extended Start/Finish corridor (right & left!)
-        if nm.startswith('tex_'):
-            me = o.data
+    # 2. Connected-building strip for generic grey OSM tex_1..5 within 185u of the circuit
+    for st, tobjs in tex_by_stufe.items():
+        if not tobjs:
+            continue
+        bms = []
+        face_records = []  # (obj_idx, face, drop_direct)
+        vkey_to_fids = {}
+        for oi, o in enumerate(tobjs):
             bm = bmesh.new()
-            bm.from_mesh(me)
-            to_del = []
+            bm.from_mesh(o.data)
+            bms.append(bm)
             for f in bm.faces:
+                fid = len(face_records)
                 fc = f.calc_center_median()
                 mx, mz = fc.x, -fc.y
                 s, q = to_sq(mx, mz)
-                drop = False
-                # 1) Extended Right Start/Finish corridor (kills 312u blue-windowed OSM prison block!)
-                if (-360.0 < s < 425.0) and (15.0 < q < 105.0):
-                    drop = True
-                # 2) Extended Left Start/Finish corridor (kills both ugly boxy OSM office blocks on left!)
-                if (-360.0 < s < 300.0) and (-145.0 < q < -15.0):
-                    drop = True
-                # 3) Legacy Start/Finish Gantry
-                if (-14.0 < s < 14.0) and (abs(q) < 42.0):
-                    drop = True
-                # 4) Legacy 2 Pedestrian Bridges (idx 430 / 1490)
-                for bx, bz in br_pts:
-                    if math.hypot(mx - bx, mz - bz) < 48.0:
-                        drop = True
-                if nm == 'tex_0':
-                    drop = True
-                if drop:
-                    to_del.append(f)
+                d_track = math.sqrt(float(((C[:, 0] - mx) ** 2 + (C[:, 1] - mz) ** 2).min()))
+                drop_direct = (d_track < NEAR_OSM_DIST)
+                if not drop_direct:
+                    if (-360.0 < s < 425.0) and (15.0 < q < 105.0):
+                        drop_direct = True
+                    elif (-360.0 < s < 300.0) and (-145.0 < q < -15.0):
+                        drop_direct = True
+                    elif (-14.0 < s < 14.0) and (abs(q) < 42.0):
+                        drop_direct = True
+                    else:
+                        for bx, bz in br_pts:
+                            if math.hypot(mx - bx, mz - bz) < 48.0:
+                                drop_direct = True
+                                break
+                face_records.append((oi, f, drop_direct))
+                for v in f.verts:
+                    vk = (int(round(v.co.x * 2.0)), int(round(v.co.y * 2.0)))
+                    vkey_to_fids.setdefault(vk, []).append(fid)
+
+        # Union-Find across all faces sharing any XY vertex (links walls + roof of each exact OSM building!)
+        n_f = len(face_records)
+        parent = list(range(n_f))
+        def find_r(x):
+            while parent[x] != x:
+                parent[x] = parent[parent[x]]
+                x = parent[x]
+            return x
+        for fids in vkey_to_fids.values():
+            r0 = find_r(fids[0])
+            for fid in fids[1:]:
+                r1 = find_r(fid)
+                if r0 != r1:
+                    parent[r1] = r0
+
+        drop_roots = set()
+        for fid, (_, _, dd) in enumerate(face_records):
+            if dd:
+                drop_roots.add(find_r(fid))
+
+        del_per_obj = [[] for _ in tobjs]
+        for fid, (oi, f, _) in enumerate(face_records):
+            if find_r(fid) in drop_roots:
+                del_per_obj[oi].append(f)
+
+        for oi, o in enumerate(tobjs):
+            bm = bms[oi]
+            to_del = del_per_obj[oi]
+            nm = str(o.get('os_name', ''))
+            me = o.data
             if to_del:
                 stripped[f'{nm}/{st}'] = len(to_del)
                 bmesh.ops.delete(bm, geom=to_del, context='FACES')
@@ -2816,10 +3182,10 @@ def strip_legacy_zolder_blocks(objs, ctx):
             if len(me.polygons) == 0:
                 removed.append(f'{nm}/{st}(empty)')
                 bpy.data.objects.remove(o, do_unlink=True)
-                continue
-        keep.append(o)
+            else:
+                keep.append(o)
 
-    print(f'[Strip] Removed: {removed} | Stripped faces: {stripped}', flush=True)
+    print(f'[Strip] Removed: {removed} | Stripped near (<{NEAR_OSM_DIST:.0f}u) OSM faces: {stripped}', flush=True)
     return keep
 
 
@@ -2870,7 +3236,7 @@ def verify_zolder_strict(ctx):
     sj = json.load(open(os.path.join(ZOLD_DIR, 'szene.json'), encoding='utf-8'))
     sb = open(os.path.join(ZOLD_DIR, 'szene.bin'), 'rb').read()
     assert len(sb) == sj['ecken'] * 32 + sj['indizes'] * 2, 'szene.bin byte size mismatch!'
-    assert len(sb) <= 6 * 1048576, f'szene.bin > 6MB ({len(sb)})'
+    assert len(sb) <= int(5.8 * 1048576), f'szene.bin > 5.8 MB ({len(sb)/1048576:.3f} MB)'
     assert 2900 <= sj['dreiecke']['q'] <= 150000, f'dreiecke.q out of range: {sj["dreiecke"]["q"]}'
     assert 500 <= sj['dreiecke']['p'] <= 40000, f'dreiecke.p out of range: {sj["dreiecke"]["p"]}'
     assert len(sj['texturen']) >= 6, f'texturen < 6: {len(sj["texturen"])}'
@@ -2920,20 +3286,33 @@ def verify_zolder_strict(ctx):
             if stufe == 'q':
                 print(f'  [OK] Rotor {tname}: piv={piv}, ax={ax}, radS={dr["radS"]}, ph={dr["ph"]}, tris={matches[0]["indizes"]//3}', flush=True)
 
-    # 4. Verify zolder.json dense Belgian forest & kerb precision!
+    # 4. Verify zolder.json dense uniform Belgian forest, kerbs & mauern!
     tj = json.load(open(ZOLD_JSON, encoding='utf-8'))
     baeume = tj.get('baeume', [])
-    assert len(baeume) >= 2200, f'Forest too sparse: {len(baeume)} < 2200!'
+    assert 2850 <= len(baeume) <= 2980, f'Forest count outside [2850, 2980]: {len(baeume)}!'
     min_tree_d = 1e9
     nah_selftest = 0
     selftest_lim = halb + 1.0 + 12.0 * SC
-    for o in baeume:
-        dm = float(np.hypot(C[:, 0] - o[0], C[:, 1] - o[1]).min())
+    n_pts = len(C)
+    sec_all = [0] * 10
+    sec_1500 = [0] * 10
+    sec_even = [0] * 10
+    for ti, o in enumerate(baeume):
+        d2 = (C[:, 0] - o[0]) ** 2 + (C[:, 1] - o[1]) ** 2
+        bi = int(np.argmin(d2))
+        dm = math.sqrt(float(d2[bi]))
         if dm < min_tree_d:
             min_tree_d = dm
         if dm < selftest_lim:
             nah_selftest += 1
+        sc_i = min(9, int(bi * 10 / n_pts))
+        sec_all[sc_i] += 1
+        if ti < 1500:
+            sec_1500[sc_i] += 1
+        if ti % 2 == 0:
+            sec_even[sc_i] += 1
     assert nah_selftest == 0, f'Forest selftest FAIL: {nah_selftest} trees closer than {selftest_lim:.2f}u!'
+    assert min_tree_d >= 35.5, f'Forest min_tree_d too small: {min_tree_d:.2f}u < 35.5u!'
     ks = [m for m in tj.get('markierungen', []) if m.get('streifen')]
     ks_bad = 0
     for m in ks:
@@ -2942,13 +3321,21 @@ def verify_zolder_strict(ctx):
             if abs(dm - (halb + 0.95)) > 0.35:
                 ks_bad += 1
     assert ks_bad == 0, f'Kerb precision FAIL: {ks_bad} outlier points!'
-    print(f'  [OK] Forest: {len(baeume)} trees (min track dist={min_tree_d:.2f}u > {selftest_lim:.2f}u, 0 violations) | Kerbs: {len(ks)} lines, 0 outliers', flush=True)
+    m_counts = {}
+    for m in tj.get('mauern', []):
+        a_ = m.get('art', '?')
+        m_counts[a_] = m_counts.get(a_, 0) + 1
+    print(f'  [OK] Forest: {len(baeume)} trees (min_dist={min_tree_d:.2f}u >= 35.6u > {selftest_lim:.2f}u, 0 violations)', flush=True)
+    print(f'       10%-sector ALL:        {sec_all}', flush=True)
+    print(f'       10%-sector FIRST 1500: {sec_1500}', flush=True)
+    print(f'       10%-sector MOBILE(2n): {sec_even}', flush=True)
+    print(f'  [OK] Kerbs: {len(ks)} lines (0 outliers) | Flaechen: {len(tj.get("flaechen", []))} | Mauern: {len(tj.get("mauern", []))} ({m_counts})', flush=True)
     print(f'  [OK] Strict Zolder Verification PASSED: auf=0, q={sj["dreiecke"]["q"]}, p={sj["dreiecke"]["p"]}, '
-          f'bin={len(sb)/1048576:.2f} MB, tex={len(sj["texturen"])}', flush=True)
+          f'bin={len(sb)/1048576:.3f} MB (<= 5.8 MB), tex={len(sj["texturen"])}', flush=True)
 
 
 def main():
-    print('=== OmegaSim v2.1.46: Circuit Zolder Real-Video & Rotating Wind Turbines Overhaul ===', flush=True)
+    print('=== OmegaSim v2.1.47: Circuit Zolder Full-Lap Video Architect Overhaul ===', flush=True)
 
     # STEP 1: Import current 3D scene & surgically strip legacy OSM Start/Finish blocks, 5 static turbines & old blue Skylimit Tower
     ctx_init = load_track_ctx(ZOLD_JSON)
@@ -2983,8 +3370,8 @@ def main():
     smart_unwrap_and_bake(hero_q, hero_p, q_occ, os.path.join(ZOLD_DIR, HERO_ATLAS), size=2048, samples=64)
     bpy.data.objects.remove(ground_occ, do_unlink=True)
 
-    # Safeguard: ensure NO single exported mesh exceeds 52,000 loops (< 65,535 uint16 vertex cap in szene_io.py!)
-    def split_if_large(obj, max_loops=52000):
+    # Safeguard: keep quads intact and split only if unique loops exceed 58,000 (< 65,535 uint16 vertex cap in szene_io.py!)
+    def split_if_large(obj, max_loops=58000):
         me = obj.data
         if len(me.loops) <= max_loops:
             return [obj]

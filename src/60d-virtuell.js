@@ -4421,7 +4421,7 @@
     // v2.1.24: boxMass = Querlagen in der Boxengasse fuer die NPCs, an der Szenerie nachgemessen (Einheiten ab Bahnmitte): spur = Mitte der
     // Durchfahrtsspur (Hockenheim: neben dem Podest der 3D-Boxenmauer), platz = hoechstens so weit aussen halten (Zolder: der Turm steht in der Gasse),
     // davor = Laenge des Anpralldaempfers vor der Mauer (Nordschleife).
-    hockenheim: { name: 'Hockenheimring (WIP)', pfad: 'img/strecken/hockenheim.json', szene: 'hockszene', baeume: 'aus', himmel: 'baeume', fern: 7500, nebel: 2.5, massstab: 1.845, boxMass: { spur: 22.3 } },
+    hockenheim: { name: 'Hockenheimring (WIP)', pfad: 'img/strecken/hockenheim.json', szene: 'hockszene', baeume: 'osm', baumMax: 3200, himmel: 'baeume', fern: 7500, nebel: 2.5, massstab: 1.845, boxMass: { spur: 22.3 } },
     // v1.8.45 BESTELLT: "Rebuild Zolder from openstreetmap." Mittellinie aus den OSM-Wegen highway=raceway
     // (c) OpenStreetMap contributors, ODbL (img/strecken/LIZENZ.txt; tools/strecken/zolder_build_json.py), nur Streckenverlauf.
     // Himmel mit Baumring, Sichtweite und Nebel wie Hockenheim (grosse Strecke).
@@ -4431,7 +4431,7 @@
     // v1.8.70 BESTELLT: "Hockenheim und Zolder über openmaps so machen, dass die Strecke wie die echte aussieht (Belag, Steigung,
     // Schräglage, Randstreifen, Mauern)." Beide JSON tragen seitdem echt-Daten (Hoehe, Querneigung, Belag, Mauern;
     // tools/strecken/echt_bau.py), gezeichnet und gefahren ueber 60d3-echt-strecke.js.
-    zolder: { name: 'Circuit Zolder (WIP)', pfad: 'img/strecken/zolder.json', szene: 'zoldszene', baeume: 'osm', himmel: 'baeume', fern: 7500, nebel: 2.5, massstab: 1.845, boxMass: { platz: 23.2 } },
+    zolder: { name: 'Circuit Zolder (WIP)', pfad: 'img/strecken/zolder.json', szene: 'zoldszene', baeume: 'osm', baumMax: 3000, himmel: 'baeume', fern: 7500, nebel: 2.5, massstab: 1.845, boxMass: { platz: 23.2 } },
     // v1.8.261 BESTELLT: "Add the sachsenring via openmaps satellite pictures. It should look and drive as good as possible"
     // Mittellinie, Kiesbetten, Barrieren, Gebaeude und Waldorte aus OpenStreetMap (ODbL), Hoehenprofil aus EU-DEM 25 m
     // (Copernicus / Open Topo Data), Asphalt-Auslaufzonen aus Luftbildern (Esri World Imagery, nur waehrend der Erzeugung ausgewertet).

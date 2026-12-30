@@ -37869,7 +37869,7 @@
       // Leitplanken: Teile vorhanden fuer beide Stufen
       if (!sj.teile.some((t) => t.stufe === 'q') || !sj.teile.some((t) => t.stufe === 'p')) f.push('Stufen q/p fehlen');
       if (!VF_FREIE.zolder.szene || !VF_KMODELLE[VF_FREIE.zolder.szene]) f.push('szene nicht in VF_FREIE');
-      if (VF_FREIE.hockenheim.baeume === 'osm') f.push('Hockenheim darf kein baeume osm haben');
+      if (VF_FREIE.hockenheim.baeume !== 'osm' || !(VF_FREIE.hockenheim.baumMax >= 3000)) f.push('Hockenheim Hardtwald baeume/baumMax fehlt');
 
       return { ok: !f.length, mass: f.length ? f.join(' | ') : (d.baeumeOrte.length + ' OSM-Baeume, ' + B.orte.length + ' gebaut, ' + ks.length + ' Randstein-Linien, ' + raw.steg.pts.length + ' Mauerpunkte, Szene q ' + sj.dreiecke.q + ' / p ' + sj.dreiecke.p + ' Dreiecke, ' + Math.round(sb.byteLength / 1024) + ' KB') };
     } finally { VF.frei = frei0; }
@@ -43427,8 +43427,8 @@
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join(', ') };
   });
 
-  // v1.8.224 BESTELLT: "Remove the trees that are next to the track in hockenheim"
-  stAdd('Virtuell v1.8.224: Hockenheim ohne Streckenrand-Baeume (baeume aus, Szenerie und Horizont-Baumring bleiben)', async () => {
+  // v1.8.224 / v2.1.47: Hockenheim ohne zufaellige Streckenrand-Baeume (stattdessen gepruefter Hardtwald per baeume:'osm' mit Mindestabstand zur Bahn).
+  stAdd('Virtuell v1.8.224: Hockenheim ohne zufaellige Streckenrand-Baeume (Hardtwald baeume osm mit Abstand, Szenerie und Horizont-Baumring bleiben)', async () => {
     if (typeof virtuellStarten !== 'function' || typeof VF === 'undefined') return { skip: true, mass: 'kein virtuelles Fahren' };
     if (VF.aktiv) return { skip: true, mass: 'virtuelle Fahrt laeuft gerade' };
     const f = [], mass = [];
@@ -43438,16 +43438,22 @@
     try { merkBaum = localStorage.getItem(VF_BAEUME_STORE); } catch (e) { merkBaum = null; }
     try { merkBoden = localStorage.getItem(VF_BODEN_STORE); } catch (e) { merkBoden = null; }
     try {
-      if (!VF_FREIE.hockenheim || VF_FREIE.hockenheim.baeume !== 'aus') f.push('VF_FREIE.hockenheim.baeume: ' + (VF_FREIE.hockenheim && VF_FREIE.hockenheim.baeume));
+      if (!VF_FREIE.hockenheim || VF_FREIE.hockenheim.baeume !== 'osm' || !(VF_FREIE.hockenheim.baumMax >= 3000)) f.push('VF_FREIE.hockenheim baeume/baumMax: ' + (VF_FREIE.hockenheim && VF_FREIE.hockenheim.baeume) + '/' + (VF_FREIE.hockenheim && VF_FREIE.hockenheim.baumMax));
       if (!VF_FREIE.hockenheim || VF_FREIE.hockenheim.himmel !== 'baeume') f.push('Horizont-Himmel veraendert');
       const dH = await vfFreiLaden('hockenheim');
-      if (dH.baeume !== 'aus') f.push('vfFreiLaden baeume: ' + dH.baeume);
+      if (dH.baeume !== 'osm' || !(dH.baeumeOrte && dH.baeumeOrte.length >= 2200)) f.push('vfFreiLaden Hardtwald: ' + (dH.baeumeOrte && dH.baeumeOrte.length));
       VF.frei = dH;
-      const bMod = vfBaeumeBauen(dH.pts);
       const bOrt = vfBaeumeBauen(dH.pts, { nurOrte: true });
-      if (bMod.anzahl !== 0 || bMod.daten.length !== 0 || bMod.orte.length !== 0) f.push('Modellbaeume gebaut: ' + bMod.anzahl);
-      if (bOrt.anzahl !== 0 || bOrt.orte.length !== 0) f.push('Low-Poly-/Laub-Baumorte gebaut: ' + bOrt.orte.length);
-      mass.push('Hockenheim 0 Baeume');
+      if (!(bOrt.orte.length >= 2000)) f.push('Hockenheim Hardtwald-Orte zu klein: ' + bOrt.orte.length);
+      const hPts = dH.pts, hHalb = dH.halb || TRACK_HALF_W;
+      let zuNah = 0;
+      for (const o of bOrt.orte) {
+        let md = 1e9;
+        for (let i = 0; i < hPts.length; i += 2) { const d = Math.hypot(hPts[i].x - o[0], hPts[i].y - o[1]); if (d < md) md = d; }
+        if (md < hHalb + 10) zuNah++;
+      }
+      if (zuNah) f.push('Hockenheim Baeume zu nah an Bahn: ' + zuNah);
+      mass.push('Hockenheim ' + bOrt.orte.length + ' Hardtwald-Baeume (0 auf Bahn)');
 
       // Gebaute Bahn und Zolder behalten ihre Baeume unveraendert.
       VF.frei = null;
@@ -43457,27 +43463,24 @@
       const dZ = await vfFreiLaden('zolder');
       VF.frei = dZ;
       const bZol = vfBaeumeBauen(dZ.pts, { nurOrte: true });
-      if (!(bZol.orte.length > 0)) f.push('Zolder ohne OSM-Baeume');
+      if (!(bZol.orte.length >= 2000)) f.push('Zolder zu wenig OSM-Baeume: ' + bZol.orte.length);
       mass.push('Carrera ' + bCar.anzahl + ', Zolder ' + bZol.orte.length);
 
-      // Laufende Fahrt + Stilwechsel auf Hockenheim: keine Streckenrand-Baeume, aber Szenerie (hockszene) bleibt.
+      // Laufende Fahrt + Stilwechsel auf Hockenheim: Hardtwald + Szenerie (hockszene) aktiv.
       localStorage.setItem(VF_STRECKE_STORE, 'hockenheim');
       localStorage.setItem(VF_BODEN_STORE, 'rasen');
       localStorage.setItem(VF_BAEUME_STORE, 'modell');
       if (!virtuellStarten()) f.push('Hockenheim startet nicht');
       else {
         try {
-          if (VF.baeume !== null) f.push('VF.baeume gesetzt');
-          if (VF.baumOrte && VF.baumOrte.length) f.push('VF.baumOrte ' + VF.baumOrte.length);
-          if (VF.kbaumSzene && VF.kbaumSzene.length) f.push('VF.kbaumSzene ' + VF.kbaumSzene.length);
-          if (VF.weh && VF.weh.baeume) f.push('VF.weh.baeume gesetzt');
+          if (!(VF.baumOrte && VF.baumOrte.length >= 2000)) f.push('VF.baumOrte zu klein: ' + (VF.baumOrte && VF.baumOrte.length));
           if (!VF.kbaumDeko || !VF.kbaumDeko.some((o) => o[5] === 'hockszene')) f.push('hockszene fehlt');
-          localStorage.setItem(VF_BAEUME_STORE, 'laub');
+          localStorage.setItem(VF_BAEUME_STORE, 'aus');
           vfBaeumeUmschalten();
           if (VF.baeume !== null || (VF.baumOrte && VF.baumOrte.length) || (VF.kbaumSzene && VF.kbaumSzene.length)) {
-            f.push('vfBaeumeUmschalten baut Baeume auf Hockenheim');
+            f.push('vfBaeumeUmschalten(aus) laesst Baeume stehen');
           }
-          mass.push('Fahrt + Umschalten sauber, hockszene aktiv');
+          mass.push('Fahrt + Umschalten sauber, hockszene + Hardtwald aktiv');
         } finally {
           virtuellBeenden();
         }
@@ -56906,6 +56909,42 @@
       mass.push('Gnen54 2K-Lackierungen ok');
     } catch (e) {
       f.push('Ausnahme: ' + (e && e.message || e));
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  // ===== v2.1.47: Voller Rundum-Landschaftsabgleich fuer Circuit Zolder & Hockenheimring (freigeschaltete Waelder, Bruecken, Mauern, blaue Auslaeufe, Bremsschilder & Kiesbett-Barrieren) =====
+  stAdd('v2.1.47: Zolder & Hockenheim Rundum-Wald (baumMax>=3000), volle Sektor-Abdeckung, Bruecken, blaue Auslaeufe & Bremsschilder', async () => {
+    const f = [], mass = [];
+    const altFrei = VF.frei;
+    try {
+      if (!VF_FREIE.hockenheim || VF_FREIE.hockenheim.baeume !== 'osm' || !(VF_FREIE.hockenheim.baumMax >= 3000)) {
+        f.push('Hockenheim baeume/baumMax nicht freigeschaltet');
+      }
+      if (!VF_FREIE.zolder || VF_FREIE.zolder.baeume !== 'osm' || !(VF_FREIE.zolder.baumMax >= 3000)) {
+        f.push('Zolder baumMax nicht >= 3000');
+      }
+      const [dZ, dH, rZ, rH] = await Promise.all([
+        vfFreiLaden('zolder'),
+        vfFreiLaden('hockenheim'),
+        fetch('img/strecken/zolder.json', { cache: 'no-store' }).then((r) => r.json()),
+        fetch('img/strecken/hockenheim.json', { cache: 'no-store' }).then((r) => r.json()),
+      ]);
+      VF.frei = dZ;
+      const bZ = vfBaeumeBauen(dZ.pts, { nurOrte: true });
+      VF.frei = dH;
+      const bH = vfBaeumeBauen(dH.pts, { nurOrte: true });
+      if (!(bZ.orte.length >= 2500)) f.push('Zolder zu wenig gebaute Baeume: ' + bZ.orte.length);
+      if (!(bH.orte.length >= 2500)) f.push('Hockenheim zu wenig gebaute Baeume: ' + bH.orte.length);
+      if (!((rZ.mauern || []).length >= 45)) f.push('Zolder zu wenig mauern: ' + (rZ.mauern || []).length);
+      if (!((rH.mauern || []).length >= 170)) f.push('Hockenheim zu wenig mauern: ' + (rH.mauern || []).length);
+      if (!((rZ.flaechen || []).length >= 10)) f.push('Zolder zu wenig flaechen: ' + (rZ.flaechen || []).length);
+      if (!((rH.flaechen || []).length >= 30)) f.push('Hockenheim zu wenig flaechen: ' + (rH.flaechen || []).length);
+      mass.push('Zolder(' + bZ.orte.length + ' B,' + (rZ.mauern || []).length + ' M,' + (rZ.flaechen || []).length + ' Fl), Hock(' + bH.orte.length + ' B,' + (rH.mauern || []).length + ' M,' + (rH.flaechen || []).length + ' Fl)');
+    } catch (e) {
+      f.push('Ausnahme: ' + (e && e.message || e));
+    } finally {
+      VF.frei = altFrei;
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });

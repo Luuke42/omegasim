@@ -363,7 +363,7 @@
     if (zi) for (const [x, z] of vfU3PflanzenOrte(zi)) L.push({ x, z, y: 26 * TRACK_UNITS_PER_CM, h: (92 + rnd() * 40) * TRACK_UNITS_PER_CM, art: 6, hell: 0.95, gelb: -0.3, z0: rnd() });   // Zimmerpflanzen (60u)
     const ab = vfU3Bahnabstand(), rand = vfHalbW() + TRACK_KERB_W + 2.5;
     // Orte der Szene (Zufall an gebauten Strecken, Waelder aus den Karten an echten). Kronen ragen nie ueber die Bahn.
-    const istNordW = !!(VF.gel && VF.frei && VF.frei.echt && VF.frei.echt.info && VF.frei.echt.info.belagStil === 'nordschleife');
+    const istNordW = !!(VF.gel && VF.frei && ((VF.frei.echt && VF.frei.echt.info && VF.frei.echt.info.belagStil === 'nordschleife') || VF.frei.baumMax > 2500));
     const istFlugW = !!(VF.frei && VF.frei.flugplatz);
     const eifelArt = (x, z) => {
       const n = vfU3Feld(x / 185, z / 185, 1) * 0.74 + rnd() * 0.38, q = rnd();

@@ -101,6 +101,7 @@
   }
   function vfStreckenBildSvg(k) {
     if (k === 'rallye') return typeof vfRallyeVorschauSvg === 'function' ? vfRallyeVorschauSvg() : '';
+    if (k === 'mx_compound') return typeof vfMxVorschauSvg === 'function' ? vfMxVorschauSvg() : '';
     if (k === 'flugplatz') return typeof vfFlugplatzVorschauSvg === 'function' ? vfFlugplatzVorschauSvg() : '';
     if (k === 'mp_tag') {
       const mp = typeof vfMpAktuelleTiles === 'function' ? vfMpAktuelleTiles() : null;
@@ -142,9 +143,9 @@
   ];
   function vfStreckeKlasse(k) {
     if (!k || k === 'mp_tag') return 'ch';
-    if (k === 'rallye' || k === 'flugplatz') return 'sonstige';
+    if (k === 'rallye' || k === 'flugplatz' || k === 'mx_compound') return 'sonstige';
     const def = typeof VF_FREIE !== 'undefined' && VF_FREIE[k];
-    if (def && def.flugplatz) return 'sonstige';
+    if (def && (def.flugplatz || def.mxCompound)) return 'sonstige';
     if (def && def.massstab > 0) return 'echt';
     return 'roll';
   }

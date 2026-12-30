@@ -14,7 +14,7 @@
     const K = vfU3FlaechenKopf(gl), n3 = (v) => 'vec3(' + v.map((x) => x.toFixed(4)).join(', ') + ')', C = VF_U3_RALLYE;
     const vs = 'attribute vec3 p; attribute vec2 uv; attribute vec3 n; attribute vec3 c; attribute vec2 sp; attribute vec4 mt; attribute vec2 tg; uniform mat4 m; uniform mat4 schM; varying vec2 vuv; varying vec3 vc; varying vec3 vw; varying vec3 vsp; varying vec3 vn; varying vec4 vm; varying vec2 vs_;'
       + 'void main(){ gl_Position = m * vec4(p, 1.0); vuv = uv; vc = c; vw = p; vsp = (schM * vec4(p, 1.0)).xyz * 0.5 + 0.5; vn = n; vm = mt; vs_ = sp + tg * 0.0; }';
-    const fs = K.gem + VF_U3_WIESE_GLSL + 'varying vec3 vn; varying vec4 vm; varying vec2 vs_; uniform sampler2D korn; uniform sampler2D kies; uniform sampler2D gras; uniform sampler2D eis; uniform samplerCube umwU; uniform float umwAn; uniform float maske; uniform float nass; uniform float uLandMode; uniform vec2 art; uniform vec3 mittel;'
+    const fs = K.gem + VF_U3_WIESE_GLSL + 'varying vec3 vn; varying vec4 vm; varying vec2 vs_; uniform sampler2D korn; uniform sampler2D kies; uniform sampler2D gras; uniform sampler2D eis; uniform samplerCube umwU; uniform float umwAn; uniform float maske; uniform float nass; uniform float uLandMode; uniform vec2 art; uniform vec3 mittel; uniform vec3 uBiomeGrass; uniform vec3 uBiomeRock; uniform vec3 uBiomeRoadTint; uniform vec3 uBiomeFog;'
       + 'vec3 spiegel(vec3 r, float ra){ if (umwAn < 0.5) return mix(horF, himF, clamp(r.y * 1.4, 0.0, 1.0)); vec3 h = vonBild(' + (K.lod ? 'textureCubeLodEXT(umwU, r, clamp(log2(ra * ra * 330.0), 0.0, 6.0))' : 'textureCube(umwU, r, 3.0)') + '.rgb); return mix(vec3(dot(h, vec3(0.2126, 0.7152, 0.0722))), h, 0.7); }'
       // Ein Belag: 0 Asphalt, 1 Schotter, 2 Erde, 3 Schnee, 4 Eis, 5 Matsch. b: Farbe, Rauheit, Hoehe, Neigung, Grundglanz, Spiegelanteil, Schnee.
       + 'vec3 bA; float bR; float bH; vec2 bN; float bF; float bM; float bS;'
@@ -30,31 +30,33 @@
       + ' else if (id < 4.5) { float ri = texture2D(eis, P * 0.115).r, re = max(0.62 * smoothstep(0.60, 0.95, ri), 0.75 * smoothstep(0.50, 0.74, r2.b * 0.7 + r1.b * 0.3)) * (1.0 - 0.45 * rut); bA = mix(vec3(0.150, 0.215, 0.262), vec3(0.74, 0.79, 0.84), re); bR = mix(0.09, 0.55, re); bH = 0.4; bN = (r2.rg - 0.5) * 0.05; bF = 0.028; bM = 0.75 * (1.0 - re); bS = 0.6 * re; }'
       + ' else { float g = texture2D(rausch, P * 0.66, -0.8).a, g2 = texture2D(rausch, R * 0.23, -0.6).a, pf = smoothstep(0.50, 0.62, r2.g * 0.62 + 0.22 * rut + 0.24 * r1.r); bA = ' + n3(C.matsch) + ' * (0.60 + 0.40 * g + 0.46 * g2) * mix(1.0, 0.55, pf); bR = mix(0.58 + 0.2 * g, 0.06, pf); bH = g2 * (1.0 - pf); bN = ((r2.rg - 0.5) * 0.36 + (vec2(g, g2) - 0.5) * 0.18 * exp(-w * 0.02)) * (1.0 - pf); bF = 0.026; bM = 0.8 * pf; } }'
       + 'void main(){ vec3 V = auge - vw; float w = length(V); V /= w; vec2 P = vw.xz, R = vec2(P.x * 0.829 - P.y * 0.559, P.x * 0.559 + P.y * 0.829); vec4 r1 = texture2D(rausch, P * 0.0123), r2 = texture2D(rausch, P * 0.171 + 0.31), r3 = texture2D(rausch, P * 0.0031 + 0.17);'
-      + ' vec3 Ng = normalize(vn), k = karte(vw, 0.0); bool land = uLandMode > 0.5; float hang = 1.0 - clamp(Ng.y, 0.0, 1.0), str = land ? 0.0 : clamp(vm.x, 0.0, 1.0), sw = clamp(land ? vm.y : vm.w, 0.0, 1.0), mu = land ? clamp(vm.w, 0.70, 1.0) : clamp(vc.g, 0.55, 1.05);'
+      + ' vec3 Ng = normalize(vn), k = karte(vw, 0.0); bool land = uLandMode > 0.5; float hang = 1.0 - clamp(Ng.y, 0.0, 1.0), str = land ? 0.0 : clamp(vm.x, 0.0, 1.0), sw = clamp(land ? vm.y : vm.w, 0.0, 1.0), mu = land ? clamp(vm.w, 0.70, 1.0) : clamp(vc.g, 0.14, 1.05), tunSun = land ? 1.0 : smoothstep(0.22, 0.68, vc.g), fordW = land ? 0.0 : clamp(vs_.x - 1.0, 0.0, 1.0);'
       + ' vec3 al = vec3(0.2); float ra = 0.92, f0 = 0.03, mk = 0.0, sn = 0.0, hal = 0.0; vec2 nd = vec2(0.0); float e = land ? 0.0 : smoothstep(0.26, 0.66, str + (r2.b - 0.5) * 0.62 + (r2.a - 0.5) * 0.16);'
       // Gelaende: Wiese (wie an den anderen Strecken), an der Strasse und am Hang Erde, steil Fels, darueber Schnee.
       + ' if (e < 0.995) { float er, felsig = land ? step(1.5, vm.x) : 0.0, hk = hang + (r2.r - 0.5) * 0.11 + (r1.g - 0.5) * 0.07; vec3 to = wiese(P, clamp(max(k.b, smoothstep(0.02, 0.42, str)), 0.0, 1.0), er);'
       + '  vec4 g1 = texture2D(gras, P * ' + (1 / VF_U3_GRAS.kachel).toFixed(5) + ', -1.0), g2 = texture2D(gras, R * ' + (0.37 / VF_U3_GRAS.kachel).toFixed(5) + ', -0.8); vec3 q1 = g1.rgb / mittel; float s1 = dot(q1, vec3(0.3, 0.6, 0.1)), s2 = dot(g2.rgb / mittel, vec3(0.3, 0.6, 0.1)), st = mix(s1, sqrt(max(s1 * s2, 0.0)), 0.45);'
-      + '  vec3 gr = to * pow(max(st, 0.02), 1.25) * mix(vec3(1.0), clamp(q1 / max(s1, 0.05), 0.6, 1.5), 0.55); vec2 so2 = vec2(0.8137, 0.5812); float b1 = texture2D(rausch, P * 0.045).b - texture2D(rausch, P * 0.045 + so2 * 0.014).b, b2 = texture2D(rausch, R * 0.140).b - texture2D(rausch, R * 0.140 + vec2(0.350, 0.937) * 0.014).b;'
-      + '  gr *= 1.0 + clamp(b1 * 3.2 + b2 * 2.6, -0.45, 0.45); float g3 = texture2D(rausch, P * 0.62, -0.8).a, g4 = texture2D(rausch, R * 0.23, -0.8).a; vec3 erd = ERDE * (0.52 + 0.42 * g3 + 0.34 * g4 + 0.22 * s2);'
+      + '  vec3 gr = to * uBiomeGrass * pow(max(st, 0.02), 1.25) * mix(vec3(1.0), clamp(q1 / max(s1, 0.05), 0.6, 1.5), 0.55); vec2 so2 = vec2(0.8137, 0.5812); float b1 = texture2D(rausch, P * 0.045).b - texture2D(rausch, P * 0.045 + so2 * 0.014).b, b2 = texture2D(rausch, R * 0.140).b - texture2D(rausch, R * 0.140 + vec2(0.350, 0.937) * 0.014).b;'
+      + '  gr *= 1.0 + clamp(b1 * 3.2 + b2 * 2.6, -0.45, 0.45); float g3 = texture2D(rausch, P * 0.62, -0.8).a, g4 = texture2D(rausch, R * 0.23, -0.8).a; vec3 erd = ERDE * mix(vec3(1.0), uBiomeRock, 0.45) * (0.52 + 0.42 * g3 + 0.34 * g4 + 0.22 * s2);'
       + '  er = max(clamp(er * (1.25 - 0.8 * g1.a), 0.0, 1.0), smoothstep(0.055, 0.130, hk) * (1.05 - 0.5 * g1.a)); al = mix(gr, erd, clamp(er, 0.0, 1.0));'
       // Fels: Schichten entlang der Hoehe, Risse, oben Moos.
       + '  float fm = max(felsig, smoothstep(0.185, 0.285, hk)); if (fm > 0.01) { vec2 F1 = vec2((P.x + P.y) * 0.031, vw.y * 0.115), F2 = vec2((P.x - P.y) * 0.16, vw.y * 0.52 + P.x * 0.07); vec4 f1 = texture2D(rausch, F1, -0.8), f2 = texture2D(rausch, F2 + 0.3, -0.8); float ri = 1.0 - smoothstep(0.0, 0.055, abs(f1.b - 0.5)) * 1.0;'
-      + '   vec3 fe = mix(vec3(0.128, 0.120, 0.108), vec3(0.300, 0.283, 0.252), clamp(f1.b * 0.8 + f2.b * 0.4 - 0.1, 0.0, 1.0)) * (0.62 + 0.55 * f2.a) * (1.0 - 0.55 * ri); fe = mix(fe, gr * 0.8, smoothstep(0.80, 0.97, Ng.y + (r2.g - 0.5) * 0.4) * 0.7); al = mix(al, fe, fm); nd += (vec2(f2.b, f1.g) - 0.5) * 0.7 * fm; er = mix(er, 1.0, fm); }'
+      + '   vec3 fe = mix(vec3(0.128, 0.120, 0.108), vec3(0.300, 0.283, 0.252), clamp(f1.b * 0.8 + f2.b * 0.4 - 0.1, 0.0, 1.0)) * uBiomeRock * (0.62 + 0.55 * f2.a) * (1.0 - 0.55 * ri); fe = mix(fe, gr * 0.8, smoothstep(0.80, 0.97, Ng.y + (r2.g - 0.5) * 0.4) * 0.7); al = mix(al, fe, fm); nd += (vec2(f2.b, f1.g) - 0.5) * 0.7 * fm; er = mix(er, 1.0, fm); }'
       + '  hal = 1.0 - clamp(er, 0.0, 1.0); if (sw > 0.01) { float sM = smoothstep(0.34, 0.60, sw * 1.12 - max(hang - 0.10, 0.0) * 1.5 + (r2.b - 0.5) * 0.34 + (r1.r - 0.5) * 0.16 - 0.10 * g1.a * (1.0 - sw)); al = mix(al, ' + n3(C.schnee) + ' * (0.93 + 0.07 * g3), sM); ra = mix(ra, 0.72, sM); sn = sM; hal *= 1.0 - sM; nd = mix(nd, (r2.rg - 0.5) * 0.26 + (vec2(g4, g3) - 0.5) * 0.12 * exp(-w * 0.02), sM); } }'
       // Strasse: einer von zwei Belaegen, dazwischen ein unruhiger Uebergang; Radspuren laengs.
       + ' if (e > 0.005) { float tr = texture2D(rausch, vec2(vuv.x * 1.35, vuv.y * 0.035)).b, rut = clamp(vm.z + (tr - 0.5) * 1.5 * str, 0.0, 1.0), bT = clamp(vm.y, 0.0, 1.0); belag(art.x, P, R, w, rut, r1, r2, r3); vec3 a = bA; float r = bR, h = bH, f = bF, q = bM, s = bS; vec2 d = bN;'
       + '  if (abs(art.x - art.y) > 0.5 && bT > 0.003) { belag(art.y, P, R, w, rut, r1, r2, r3); float x = smoothstep(0.36, 0.64, bT + (r2.r - 0.5) * 0.62 + (bH - h) * 0.22); a = mix(a, bA, x); r = mix(r, bR, x); f = mix(f, bF, x); q = mix(q, bM, x); s = mix(s, bS, x); d = mix(d, bN, x); }'
+      + '  a *= uBiomeRoadTint;'
       + '  float li = smoothstep(0.925, 0.962, vs_.y) * smoothstep(0.30, 0.52, h) * (0.55 + 0.45 * r2.r); a = mix(a, vec3(0.62, 0.61, 0.57), li * 0.85); al = mix(al, a, e); ra = mix(ra, r, e); f0 = mix(f0, f, e); mk = q * e; sn = mix(sn, s, e); nd = mix(nd, d, e); hal *= 1.0 - e; }'
-      // Naesse: dunkler, glatt, Pfuetzen in den Spuren; nie auf Schnee.
-      + ' if (nass > 0.0) { float n = nass * (1.0 - sn), pf = smoothstep(0.52, 0.68, texture2D(rausch, P * 0.031 + 0.13).r + 0.10 * r2.r + 0.10 * vm.z * str) * n * (0.25 + 0.75 * str); al *= mix(1.0, 0.60, n * (0.4 + 0.6 * e)); ra = mix(mix(ra, ra * 0.62, n), 0.05, pf); nd *= 1.0 - 0.5 * n - 0.5 * pf; mk = max(mk, n * (0.15 * e + 0.7 * pf)); }'
+      // Naesse (Regen + Furt-Spritzwasser): dunkler, glatt, Pfuetzen in den Spuren; nie auf Schnee.
+      + ' float nEff = max(nass, fordW);'
+      + ' if (nEff > 0.0) { float n = nEff * (1.0 - sn), pf = smoothstep(0.52 - 0.22 * fordW, 0.68 - 0.16 * fordW, texture2D(rausch, P * 0.031 + 0.13).r + 0.10 * r2.r + 0.10 * vm.z * str) * n * (0.25 + 0.75 * str); al *= mix(1.0, 0.58, n * (0.4 + 0.6 * e)); ra = mix(mix(ra, ra * 0.58, n), 0.05, pf); nd *= 1.0 - 0.5 * n - 0.5 * pf; mk = max(mk, n * (0.15 * e + 0.75 * pf)); }'
       + ' vec3 N = normalize(Ng + vec3(nd.x, 0.0, nd.y) * max(Ng.y, 0.2)); ra = clamp(sqrt(ra * ra + min(w * 0.0006, 0.10)), 0.05, 1.0); float nv = max(dot(N, V), 0.03), nr = dot(N, SONNE), nl = mix(max(nr, 0.0), clamp((nr + 0.28) / 1.28, 0.0, 1.0), 0.55 * sn);'
-      + ' float ao = unterAuto(vw), so = k.r * (1.0 - autoSchatten(vsp)); vec3 H = normalize(V + SONNE); float nh = max(dot(N, H), 0.0); lampen(vw, N, V, nv, ra, f0); float fl = pow(1.0 - max(V.y, 0.0), 4.0) * hal, gegen = pow(max(dot(-V, SONNE), 0.0), 3.0) * hal; al = mix(al, vec3(al.g) * vec3(1.02, 1.0, 0.66), 0.34 * fl);'
-      + ' vec3 di = al * (sonF * (nl * so * (1.0 + 0.2 * fl)) + himF * ((0.55 + 0.45 * N.y) * k.g * ao * mu) + sonF * (0.05 * (1.0 - N.y)) + vec3(0.025) * sonF.g + lDif + strahl(vw, N, 0.30)) + al * vec3(1.25, 1.30, 0.50) * sonF * (gegen * so * 0.5);'
-      + ' vec3 Q = reflect(-V, N); Q.y = max(Q.y, 0.03); float F = fres(f0, nv, ra) * mix(1.0, 0.35, hal); vec3 sp = spiegel(Q, ra) * (F * mix(0.6, 1.0, k.g) * ao * (1.0 - 0.55 * ra)) + lSpe; sp += sonF * (3.14159 * nl * so * min(ggx(nh, ra) * sicht(max(nr, 0.02), nv, ra), 40.0) * fres(f0, max(dot(H, V), 0.0), 0.0)) * (1.0 - 0.7 * hal);'
+      + ' float ao = unterAuto(vw), so = k.r * (1.0 - autoSchatten(vsp)) * tunSun; vec3 H = normalize(V + SONNE); float nh = max(dot(N, H), 0.0); lampen(vw, N, V, nv, ra, f0); float fl = pow(1.0 - max(V.y, 0.0), 4.0) * hal, gegen = pow(max(dot(-V, SONNE), 0.0), 3.0) * hal; al = mix(al, vec3(al.g) * vec3(1.02, 1.0, 0.66), 0.34 * fl);'
+      + ' vec3 di = al * (sonF * (nl * so * (1.0 + 0.2 * fl)) + himF * ((0.55 + 0.45 * N.y) * k.g * ao * mu) + sonF * (0.05 * (1.0 - N.y) * tunSun) + vec3(0.025) * sonF.g * tunSun + lDif + strahl(vw, N, 0.30)) + al * vec3(1.25, 1.30, 0.50) * sonF * (gegen * so * 0.5);'
+      + ' vec3 Q = reflect(-V, N); Q.y = max(Q.y, 0.03); float F = fres(f0, nv, ra) * mix(1.0, 0.35, hal); vec3 sp = spiegel(Q, ra) * (F * mix(0.6, 1.0, k.g) * ao * mu * (1.0 - 0.55 * ra)) + lSpe; sp += sonF * (3.14159 * nl * so * min(ggx(nh, ra) * sicht(max(nr, 0.02), nv, ra), 40.0) * fres(f0, max(dot(H, V), 0.0), 0.0)) * (1.0 - 0.7 * hal);'
       // Schneekristalle glitzern nur nah und in der Sonne.
       + ' if (sn > 0.4 && w < 40.0) { vec2 z = floor(P * 26.0); float kr = fract(sin(dot(z, vec2(127.1, 311.7))) * 43758.5453), g = fract(kr * 57.0 + dot(floor(V * 23.0), vec3(0.37, 0.71, 0.53))); sp += sonF * (step(0.988, kr) * smoothstep(0.90, 1.0, g) * so * 3.0 * (1.0 - w / 40.0)) * smoothstep(0.5, 0.1, length(fract(P * 26.0) - 0.5)); }'
-      + ' vec3 c = dunst(di * (1.0 - F) + sp, -V, w); gl_FragColor = vec4(raus(c), maske > 0.5 ? 1.0 - clamp(mk, 0.0, 1.0) : 1.0); }';
+      + ' vec3 c = dunst(di * (1.0 - F) + sp, -V, w); c = mix(c, c * uBiomeFog, clamp(w * 0.0014, 0.0, 0.32)); gl_FragColor = vec4(raus(c), maske > 0.5 ? 1.0 - clamp(mk, 0.0, 1.0) : 1.0); }';
     const P = vfU3Prog(gl, vs, fs, K.kopf), a = P.a, da = (x) => (x === undefined ? -1 : x);
     return { p: P.p, u: P.u, u3: true, qual: false, ap: da(a.p), auv: da(a.uv), an: da(a.n), ac: da(a.c), asp: da(a.sp), amt: da(a.mt), atg: da(a.tg), pv: new Float32Array(16), schM16: new Float32Array(16) };
   }
@@ -74,20 +76,32 @@
     vfU3WieseSetzen(gl, u, VF_U3_RALLYE.wiese);
     if (u.mittel) gl.uniform3f(u.mittel, T.mittel[0], T.mittel[1], T.mittel[2]);
     if (u.maske) gl.uniform1f(u.maske, VF.zielFb && !VF.umwPass ? 1 : 0);
+    vfU3RallyeBiom(gl, P, null, null, null, null);
     gl.activeTexture(gl.TEXTURE0);
+  }
+  function vfU3RallyeBiom(gl, P, bg, br, brd, bf) {
+    const u = P && P.u; if (!u) return;
+    if (u.uBiomeGrass) gl.uniform3f(u.uBiomeGrass, bg ? bg[0] : 1, bg ? bg[1] : 1, bg ? bg[2] : 1);
+    if (u.uBiomeRock) gl.uniform3f(u.uBiomeRock, br ? br[0] : 1, br ? br[1] : 1, br ? br[2] : 1);
+    if (u.uBiomeRoadTint) gl.uniform3f(u.uBiomeRoadTint, brd ? brd[0] : 1, brd ? brd[1] : 1, brd ? brd[2] : 1);
+    if (u.uBiomeFog) gl.uniform3f(u.uBiomeFog, bf ? bf[0] : 1, bf ? bf[1] : 1, bf ? bf[2] : 1);
   }
   function vfU3RallyeEnde(gl) { for (const e of vfU3Leicht() ? [8, 7, 6, 5, 4, 3, 2, 1] : [7, 6, 5, 4, 3, 2, 1]) { gl.activeTexture(gl.TEXTURE0 + e); gl.bindTexture(e === 5 ? gl.TEXTURE_CUBE_MAP : gl.TEXTURE_2D, null); } gl.activeTexture(gl.TEXTURE0); }
 
   // ---- Baeume und Felsen der Etappe ----
   function vfU3RallyeFoto(R) { return !!(R && R.res && R.res.prog && R.res.prog.u3 && vfU3NaturDa() && !R.ohneFoto); }
-  // Ein Baum: Art aus Nadel/Laub und Ort; Kronen ragen nie ueber die Strasse (e = Abstand zur Fahrbahnkante).
-  function vfU3RallyeBaum(L, x, y, z, h, nadel, schnee, e, rnd) {
+  // Ein Baum: Art aus Nadel/Laub, Region-Mix und Ort; Kronen ragen nie ueber die Strasse (e = Abstand zur Fahrbahnkante).
+  function vfU3RallyeBaum(L, x, y, z, h, nadel, schnee, e, rnd, mix) {
     const A = VF_U3_NATUR.arten, q = rnd();
-    let art = nadel ? (q < 0.55 ? 3 : q < 0.82 ? 4 : 5) : (q < 0.34 ? 0 : q < 0.62 ? 1 : 2);
+    let art;
+    if (mix && mix.birke > 0.30 && !nadel) art = q < 0.78 ? 2 : (q < 0.90 ? 1 : 0);
+    else if (mix && mix.med > 0.45) art = nadel ? (q < 0.72 ? 5 : 4) : (q < 0.65 ? 0 : 1);
+    else art = nadel ? (q < 0.55 ? 3 : q < 0.82 ? 4 : 5) : (q < 0.34 ? 0 : q < 0.62 ? 1 : 2);
     h *= nadel ? 1.55 : 1.45;
     if (h * A[art].r > e - 1.5) art = nadel ? 4 : 2;
     h = Math.min(h, Math.max(5, (e - 1.5) / A[art].r));
-    L.push({ x, z, y: y - 0.12, h, art, hell: 0.84 + rnd() * 0.30, gelb: schnee > 0.3 ? 10 + schnee : (rnd() - 0.5) * 1.1 + (vfU3Feld(x / 90, z / 90, 5) - 0.5) * 0.9, z0: rnd() });
+    const gelbShift = mix && mix.warm ? mix.warm : 0;
+    L.push({ x, z, y: y - 0.12, h, art, hell: 0.84 + rnd() * 0.30, gelb: schnee > 0.3 ? 10 + schnee : (rnd() - 0.5) * 1.1 + (vfU3Feld(x / 90, z / 90, 5) - 0.5) * 0.9 + gelbShift, z0: rnd() });
   }
   function vfU3RallyeBusch(L, x, y, z, schnee, rnd) { const h = 1.8 + rnd() * 2.6; L.push({ x, z, y: y - h * 0.17, h, art: 6, hell: 0.84 + rnd() * 0.30, gelb: schnee > 0.3 ? 10 + schnee : (rnd() - 0.5) * 1.2, z0: rnd() }); }
   // Findling: zweimal geteiltes Ikosaeder, mit Rauschen verbeult, unten im Boden; 19 Zahlen je Ecke wie das Gelaende (Merkmal 2 = Fels).

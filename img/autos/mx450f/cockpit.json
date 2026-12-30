@@ -1,0 +1,88 @@
+{
+ "version": 2,
+ "style": "moto_mx450f",
+ "atlas": "img/autos/vr_cockpit_atlas.webp",
+ "vr_eye": [
+  0.0,
+  1.435,
+  -0.025
+ ],
+ "auge": [
+  0.0,
+  1.435,
+  -0.025
+ ],
+ "cockpitFov": 76,
+ "cockpitNeig": 13.0,
+ "cockpitAusblenden": [
+  "Rider_Head",
+  "Rider_Torso",
+  "Rider_Pelvis"
+ ],
+ "ausblenden": [
+  "Rider_Head",
+  "Rider_Torso",
+  "Rider_Pelvis"
+ ],
+ "vr_cut": [
+  0.0,
+  0.0,
+  0.0,
+  0.0
+ ],
+ "hide_old_interior": false,
+ "lenkrad": {
+  "pivot": [
+   0.0,
+   1.0119,
+   0.3459
+  ],
+  "tilt_deg": -116.64,
+  "faktor": -1.0
+ },
+ "ecken": 777,
+ "indizes": 1512,
+ "indexAb": 10878,
+ "teile": [
+  {
+   "name": "INT_MX_LapPod",
+   "gruppe": "lenkrad",
+   "rolle": "cockpit",
+   "ecke0": 0,
+   "ecken": 762,
+   "index0": 0,
+   "indizes": 1464,
+   "rough": 0.28,
+   "metal": 0.55,
+   "tex": "mx450f_metal.webp"
+  },
+  {
+   "name": "INT_LiveDash",
+   "gruppe": "lenkrad",
+   "rolle": "cockpit_emissive",
+   "ecke0": 762,
+   "ecken": 15,
+   "index0": 1464,
+   "indizes": 48,
+   "rough": 0.12,
+   "metal": 0.12
+  }
+ ],
+ "format": "k16",
+ "quant": {
+  "pos": [
+   0.0,
+   1.2491393685340881,
+   0.27764733135700226,
+   1.4038514386244382e-06,
+   1.0167933559601083e-06,
+   7.036670569035882e-07
+  ],
+  "uv": [
+   0.5000000069849193,
+   0.3804999887943268,
+   1.4801477319260092e-05,
+   1.115451530806731e-05
+  ]
+ }
+}

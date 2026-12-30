@@ -96,7 +96,7 @@
       horizontSperre: true,
       recenter: { x: 0, y: 0, z: 0, yaw: 0, bereit: false },
       letztePose: null,
-      chaseH: null, chaseX: null, chaseY: null,
+      chaseH: null, chaseX: null, chaseY: null, motoAirZ: 0,
       tischAnker: null,
       knopfAlt: { a: false, b: false, x: false, y: false, btY: false, btView: false, btR3: false },
       hbAktiv: false,
@@ -246,6 +246,7 @@
       try { if (typeof vfHandbremse === 'function') vfHandbremse(false); } catch (e) { /* egal */ }
     }
     try { if (typeof releaseInput === 'function' && typeof SRC !== 'undefined' && SRC.VR) releaseInput(SRC.VR); } catch (e) { /* egal */ }
+    if (typeof VF !== 'undefined' && VF) VF.vrMotoGrip = null;
     if (VF.zielFb) VF.zielFb = null;
     if (vr.mv && vr.gl) {
       try {
@@ -308,6 +309,7 @@
     vr.chaseH = null;
     vr.chaseX = null;
     vr.chaseY = null;
+    vr.motoAirZ = 0;
     vr.tischAnker = null;
     vfVrToast(vr, t(VF_VR_MODUS_NAMEN[VF_VR_MODI[vr.modus]]));
     return vr.modus;
@@ -325,7 +327,8 @@
     if (!vr || !vr.session || !vr.session.inputSources) return;
     let sources;
     try { sources = Array.from(vr.session.inputSources); } catch (e) { return; }
-    let steerRaw = 0, rightStickX = 0, gasRaw = 0, brakeRaw = 0, hbDown = false;
+    let steerRaw = 0, leftStickY = 0, rightStickX = 0, rightStickY = 0, gasRaw = 0, brakeRaw = 0;
+    let hbDown = false, rightGripDown = false, leftGripVal = 0, rightGripVal = 0;
     let btnA = false, btnB = false, btnX = false, btnY = false;
     let touchAktiv = false;
     for (let i = 0; i < sources.length; i++) {
@@ -333,34 +336,43 @@
       if (!src || !src.gamepad) continue;
       const gp = src.gamepad, ax = gp.axes || [], bt = gp.buttons || [];
       const stickX = ax.length >= 3 ? (ax[2] || 0) : (ax[0] || 0);
+      const stickY = ax.length >= 4 ? (ax[3] || 0) : (ax.length >= 2 ? (ax[1] || 0) : 0);
       const trig = bt[0] ? Math.max(0, Math.min(1, bt[0].value || (bt[0].pressed ? 1 : 0))) : 0;
+      const gripV = bt[1] ? Math.max(0, Math.min(1, bt[1].value || (bt[1].pressed ? 1 : 0))) : 0;
       const grip = !!(bt[1] && (bt[1].pressed || bt[1].value > 0.5));
-      if (Math.abs(stickX) > 0.12 || trig > 0.08 || grip || (bt[4] && bt[4].pressed) || (bt[5] && bt[5].pressed)) {
+      if (Math.abs(stickX) > 0.12 || Math.abs(stickY) > 0.12 || trig > 0.08 || grip || (bt[4] && bt[4].pressed) || (bt[5] && bt[5].pressed)) {
         touchAktiv = true;
       }
       if (src.handedness === 'left') {
         steerRaw = vfVrDeadzone(stickX, 0.08);
+        leftStickY = vfVrDeadzone(stickY, 0.08);
         brakeRaw = vfVrDeadzone(trig, 0.05);
         hbDown = hbDown || grip;
+        leftGripVal = Math.max(leftGripVal, gripV);
         btnX = !!(bt[4] && bt[4].pressed);
         btnY = !!(bt[5] && bt[5].pressed);
       } else if (src.handedness === 'right') {
         rightStickX = vfVrDeadzone(stickX, 0.08);
+        rightStickY = vfVrDeadzone(stickY, 0.08);
         gasRaw = vfVrDeadzone(trig, 0.05);
+        rightGripDown = rightGripDown || grip;
+        rightGripVal = Math.max(rightGripVal, gripV);
         btnA = !!(bt[4] && bt[4].pressed);
         btnB = !!(bt[5] && bt[5].pressed);
       } else {
         if (Math.abs(steerRaw) < 0.01) steerRaw = vfVrDeadzone(stickX, 0.08);
+        if (Math.abs(leftStickY) < 0.01) leftStickY = vfVrDeadzone(stickY, 0.08);
         if (gasRaw < 0.01) gasRaw = vfVrDeadzone(trig, 0.05);
       }
     }
-    if (Math.abs(steerRaw) < 0.01 && Math.abs(rightStickX) >= 0.01) steerRaw = rightStickX;
+    const istMoto = !!(VF.moto || (typeof vfIstMotorrad === 'function' && vfIstMotorrad()));
+    if (!istMoto && Math.abs(steerRaw) < 0.01 && Math.abs(rightStickX) >= 0.01) steerRaw = rightStickX;
     if (btnA && !vr.knopfAlt.a) vfVrModusWechseln(vr, 1);
     if (btnB && !vr.knopfAlt.b) vfVrHorizontToggle(vr);
     if (btnX && !vr.knopfAlt.x) vfVrRecenter(vr);
     if (btnY && !vr.knopfAlt.y) {
       if (typeof vfZuruecksetzen === 'function') vfZuruecksetzen();
-      vfVrToast(vr, t('Auto zurückgesetzt'));
+      vfVrToast(vr, t(istMoto ? 'Motorrad zurückgesetzt' : 'Auto zurückgesetzt'));
     }
     vr.knopfAlt.a = btnA;
     vr.knopfAlt.b = btnB;
@@ -390,6 +402,9 @@
     const nutzTouch = touchAktiv || (vr.touchAktivAt > 0 && jetzt - vr.touchAktivAt < 2000);
     if (nutzTouch) {
       vr.hadController = true;
+      VF.stickL = { x: steerRaw, y: leftStickY, t: jetzt };
+      VF.stick = { x: rightStickX, y: rightStickY, t: jetzt };
+      VF.vrMotoGrip = { left: leftGripVal, right: rightGripVal, leftDown: hbDown, rightDown: rightGripDown, t: jetzt };
       if (typeof SRC !== 'undefined' && SRC.VR) {
         if (typeof applySteerInput === 'function') applySteerInput(SRC.VR, steerRaw);
         const gbUeber = (typeof gasBremseRueckwaertsPruefen === 'function') ? gasBremseRueckwaertsPruefen(gasRaw, brakeRaw) : null;
@@ -402,6 +417,7 @@
       }
     } else if (vr.hadController) {
       vr.hadController = false;
+      VF.vrMotoGrip = null;
       if (typeof releaseInput === 'function' && typeof SRC !== 'undefined' && SRC.VR) releaseInput(SRC.VR);
       if (vr.hbAktiv) {
         vr.hbAktiv = false;
@@ -478,6 +494,53 @@
           tilt = vfMal(vfRx(pA), vfRz(rA));
           invTilt = vfMal(vfRz(-rA), vfRx(-pA));
         }
+      } else if (VF.moto && M && M.motoW) {
+        // Dedizierte Motorrad-VR-Kopfposition: folgt vr_eye, Schraeglage, Hanging-Off, Tuck, Attack-Pose, Wheelie & Sprunghoehe airZ!
+        // VR-Komfort: Horizont-Sperre haelt den Horizont stabil & Gier auf Flugbahn VF.h (nie 1:1 mit 60-Grad-Lean oder 82-Grad-Whip!).
+        const mo = VF.moto, P = mo.P || {};
+        const ex0 = ckEye ? ckEye[0] : 0;
+        const ey0 = ckEye ? ckEye[1] : 1.44;
+        const ez0 = ckEye ? ckEye[2] : 0.06;
+        const leanBack = Math.max(0, -(mo.leanY || 0));
+        const hangMax = P.riderHangMax || 0.16;
+        const standY = (mo.standPose || 0) * 0.13;
+        const baseX = ex0 - (mo.hangOff || 0) * hangMax * 1.15;
+        const baseY = Math.max(0.55, ey0 - (mo.tuck || 0) * 0.14 + leanBack * 0.065 + standY
+          - Math.abs(mo.hangOff || 0) * 0.035 - ((mo.forkDive || 0) * 0.25 + (mo.rearSquat || 0) * 0.25));
+        const baseZ = ez0 + (mo.tuck || 0) * 0.11 - leanBack * 0.075 - (mo.standPose || 0) * 0.04;
+        const cL = Math.cos(mo.lean || 0), sL = Math.sin(mo.lean || 0);
+        let xLoc = baseX * cL - baseY * sL;
+        let yLoc = Math.max(0.45, baseX * sL + baseY * cL);
+        let zLoc = baseZ;
+        const wh = mo.wheelie || 0;
+        if (Math.abs(wh) > 0.002) {
+          const rigM = M.meta && M.meta.moto;
+          const zPiv = wh > 0 ? ((rigM && rigM.rearAxle && rigM.rearAxle[2]) || -0.68)
+            : ((rigM && rigM.frontAxle && rigM.frontAxle[2]) || 0.70);
+          const cW = Math.cos(-wh), sW = Math.sin(-wh);
+          const dz = zLoc - zPiv, yPrev = yLoc;
+          yLoc = Math.max(0.45, yPrev * cW - dz * sW);
+          zLoc = yPrev * sW + dz * cW + zPiv;
+        }
+        const airZM = Math.max(0, mo.airZ || 0);
+        ax = VF.x + (lx * xLoc + fx * zLoc) * s;
+        ay = Hz.z + (yLoc + airZM) * s;
+        az = VF.y + (lz * xLoc + fz * zLoc) * s;
+        if (vr.horizontSperre) {
+          yaw = r;
+          tilt = VF_EINS;
+          invTilt = VF_EINS;
+        } else {
+          const maxRoll = 28 * Math.PI / 180;
+          const rawRoll = (mo.lean || 0) * 0.50 + (mo.whipRoll || 0) * 0.18;
+          const rClamp = Math.max(-maxRoll, Math.min(maxRoll, rawRoll));
+          const maxPitch = 20 * Math.PI / 180;
+          const rawPitch = (pEff || 0) * 0.50 + wh * 0.45 + (mo.airPitch || 0) * 0.22;
+          const pClamp = Math.max(-maxPitch, Math.min(maxPitch, rawPitch));
+          yaw = r + (mo.whipYaw || 0) * 0.15;
+          tilt = vfMal(vfRx(pClamp), vfRz(-rClamp));
+          invTilt = vfMal(vfRz(rClamp), vfRx(-pClamp));
+        }
       } else {
         const ex = ckEye ? ckEye[0] : 0.30;
         const ey = ckEye ? ckEye[1] : Math.max(0.82, ((hb && hb.hoch) || 0.96) - 0.06);
@@ -491,15 +554,36 @@
         }
       }
     } else if (modus === 'haube') {
-      const vor = hb ? hb.vor : 0.82;
-      const hoch = hb ? hb.hoch : 0.96;
-      const seite = (hb && typeof hb.seite === 'number') ? hb.seite : 0;
-      ax = VF.x + lx * seite * s + fx * vor * s;
-      ay = Hz.z + hoch * s + hubR;
-      az = VF.y + lz * seite * s + fz * vor * s;
-      if (!vr.horizontSperre && (pEff || rEff)) {
-        tilt = vfMal(vfRx(pEff), vfRz(rEff));
-        invTilt = vfMal(vfRz(-rEff), vfRx(-pEff));
+      if (VF.moto) {
+        const mo = VF.moto;
+        const vor = hb ? hb.vor : 0.28;
+        const hoch = hb ? hb.hoch : 1.18;
+        const cL = Math.cos(mo.lean || 0), sL = Math.sin(mo.lean || 0);
+        const xLoc = -hoch * sL;
+        const yLoc = Math.max(0.45, hoch * cL) + Math.max(0, mo.airZ || 0);
+        ax = VF.x + (lx * xLoc + fx * vor) * s;
+        ay = Hz.z + yLoc * s;
+        az = VF.y + (lz * xLoc + fz * vor) * s;
+        if (!vr.horizontSperre) {
+          const maxRoll = 28 * Math.PI / 180;
+          const rClamp = Math.max(-maxRoll, Math.min(maxRoll, (mo.lean || 0) * 0.50 + (mo.whipRoll || 0) * 0.18));
+          const maxPitch = 20 * Math.PI / 180;
+          const pClamp = Math.max(-maxPitch, Math.min(maxPitch, (pEff || 0) * 0.50 + (mo.wheelie || 0) * 0.45 + (mo.airPitch || 0) * 0.22));
+          yaw = r + (mo.whipYaw || 0) * 0.15;
+          tilt = vfMal(vfRx(pClamp), vfRz(-rClamp));
+          invTilt = vfMal(vfRz(rClamp), vfRx(-pClamp));
+        }
+      } else {
+        const vor = hb ? hb.vor : 0.82;
+        const hoch = hb ? hb.hoch : 0.96;
+        const seite = (hb && typeof hb.seite === 'number') ? hb.seite : 0;
+        ax = VF.x + lx * seite * s + fx * vor * s;
+        ay = Hz.z + hoch * s + hubR;
+        az = VF.y + lz * seite * s + fz * vor * s;
+        if (!vr.horizontSperre && (pEff || rEff)) {
+          tilt = vfMal(vfRx(pEff), vfRz(rEff));
+          invTilt = vfMal(vfRz(-rEff), vfRx(-pEff));
+        }
       }
     } else if (modus === 'verfolger') {
       const k = 1 - Math.exp(-Math.max(0.001, dt || 0.011) * 7);
@@ -507,13 +591,23 @@
       else vr.chaseH += vfVrWinkelDiff(vr.chaseH, VF.h || 0) * k;
       const cr = vr.chaseH * Math.PI / 180;
       const cfx = Math.sin(cr), cfz = -Math.cos(cr);
-      const carH = (d && d.hoehe) || 1.3;
-      const extraH = Math.max(0, carH - 1.45) * 0.65;
-      const dist = 5.4 * s;
-      ax = VF.x - cfx * dist;
-      ay = Hz.z + (2.15 + extraH) * s;
-      az = VF.y - cfz * dist;
-      yaw = cr;
+      if (VF.moto) {
+        const airZ = Math.max(0, VF.moto.airZ || 0);
+        vr.motoAirZ = (typeof vr.motoAirZ === 'number' && isFinite(vr.motoAirZ)) ? (vr.motoAirZ + (airZ - vr.motoAirZ) * k) : airZ;
+        const dist = 3.3 * s;
+        ax = VF.x - cfx * dist;
+        ay = Hz.z + (vr.motoAirZ + 1.55) * s;
+        az = VF.y - cfz * dist;
+        yaw = cr;
+      } else {
+        const carH = (d && d.hoehe) || 1.3;
+        const extraH = Math.max(0, carH - 1.45) * 0.65;
+        const dist = 5.4 * s;
+        ax = VF.x - cfx * dist;
+        ay = Hz.z + (2.15 + extraH) * s;
+        az = VF.y - cfz * dist;
+        yaw = cr;
+      }
     } else {
       // v2.0.24: Auf dem Modellflugplatz steht der VR-Pilot real (1:1, 1,65 m Augenhoehe) an der Pilotenlinie!
       if (VF.frei && VF.frei.flugplatz && (VF.flieger || VF.heliModell)) {
@@ -1087,9 +1181,10 @@
   }
 
   function vfVrCutoutFuer(M) {
+    if (!M || (M.meta && M.meta.motorrad)) return null;
     const ck = M && M.vrCockpit && typeof M.vrCockpit === 'object' && M.vrCockpit.meta;
     if (ck && Array.isArray(ck.vr_cut) && ck.vr_cut.length === 4) return ck.vr_cut;
-    if (!M || (M.glasTeile && M.glasTeile.length > 0)) return null;
+    if (M.glasTeile && M.glasTeile.length > 0) return null;
     const hb = M.meta && M.meta.haube;
     const eyeY = (ck && ck.vr_eye && ck.vr_eye[1]) || ((hb && hb.hoch) || 0.96);
     if (ck && ck.cutout_win && Array.isArray(ck.cutout_win.min) && Array.isArray(ck.cutout_win.max)) {
@@ -1115,7 +1210,16 @@
     if (!teile || !teile.length) return;
     const lr = C.meta && C.meta.lenkrad;
     let radM = aufbau;
-    if (lr && lr.pivot) {
+    if (M && M.meta && M.meta.motorrad) {
+      // 1:1 Synchronisation des VR-Motorradlenkers mit realer Lenkkopf-Drehung (forkSteer) + Gabeltauchen (forkDive)!
+      if (M.motoForkW) {
+        radM = M.motoForkW;
+      } else if (M.meta.moto && Array.isArray(M.meta.moto.steerHead)) {
+        const sh = M.meta.moto.steerHead, rake = (M.meta.moto.rakeDeg || 26) * Math.PI / 180;
+        const headA = (typeof VF !== 'undefined' && VF.moto) ? ((VF.moto.steerHead || 0) + (VF.moto.crossUp || 0)) : (lenkWinkel || 0);
+        radM = vfKette(aufbau, vfT(sh[0], sh[1], sh[2]), vfRx(-rake), vfRy(-headA), vfRx(rake), vfT(-sh[0], -sh[1], -sh[2]));
+      }
+    } else if (lr && lr.pivot) {
       const p = lr.pivot;
       const tilt = (lr.tilt_deg || 20) * Math.PI / 180;
       // v2.0.24 Vorzeichen-Fix: +lenkWinkel = Rechts = vfRz(+a) (12 Uhr [0,+r,0] -> [-r sin a, r cos a, 0]).
@@ -1393,6 +1497,9 @@
 
   function vfVrHudModel(vr) {
     const isTisch = VF_VR_MODI[vr.modus] === 'tisch';
+    if (!isTisch && VF.moto) {
+      return vfKette(vfT(0, 0.24, -1.25), vfRx(0.14));
+    }
     return isTisch
       ? vfKette(vfT(0, -0.46, -1.35), vfRx(-0.28))
       : vfKette(vfT(0, -0.34, -1.15), vfRx(-0.24));
@@ -1556,6 +1663,9 @@
     if (VF.rallye && (!VF.rallye.res || VF.rallye.res.gl !== gl) && typeof vfRallyeResInit === 'function') {
       VF.rallye.res = vfRallyeResInit(gl, !!VF.grafik);
     }
+    if (typeof vfMxAktiv === 'function' && vfMxAktiv() && (!VF.mx || VF.mx.gl !== gl) && typeof vfMxCompoundBauen === 'function') {
+      VF.mx = vfMxCompoundBauen(gl);
+    }
     if (((VF.frei && VF.frei.himmel === 'baeume') || VF.himmelRaum) && (!VF.himBaeume || VF.himBaeume.gl !== gl)) {
       try { VF.himBaeume = vfHimmelBaeumeBauen(gl); } catch (e) { VF.himBaeume = { gl, kaputt: true }; }
     }
@@ -1679,6 +1789,16 @@
         swapField(R, 'baumProg', mvRb);
       }
     }
+    if (VF.mx) {
+      if (VF.mx.prog && VF.mx.prog.p && typeof vfMxTerrainProg === 'function') {
+        const mvMx = getOr('mxter_' + vfGl2ProgId(VF.mx.prog.p), () => vfVrMvBuild(gl, () => vfMxTerrainProg(gl, !!VF.mx.prog.qual)));
+        swapField(VF.mx, 'prog', mvMx);
+      }
+      if (VF.mx.propProg && VF.mx.propProg.p && typeof vfMxPropProg === 'function') {
+        const mvMp = getOr('mxprp_' + vfGl2ProgId(VF.mx.propProg.p), () => vfVrMvBuild(gl, () => vfMxPropProg(gl)));
+        swapField(VF.mx, 'propProg', mvMp);
+      }
+    }
     if (VF.regen && VF.regen.p) {
       const rg = getOr('regen_' + vfGl2ProgId(VF.regen.p), () => vfVrMvProgLink(gl,
         'attribute vec4 a; uniform mat4 m; uniform vec3 auge; uniform vec3 kasten; uniform vec3 fall; uniform vec3 strich; uniform float t;'
@@ -1760,7 +1880,12 @@
     }
     if (ready && VF.flieger && VF.modell && typeof vfFlugModellMatrizen === 'function') vfFlugModellMatrizen(VF.modell);
     else if (ready && VF.heliModell && VF.modell && typeof vfHeliModellMatrizen === 'function') vfHeliModellMatrizen(VF.modell);
-    if (ready && vr.modus === 0 && !VF.flieger && !VF.heliModell && VF.modell && VF.tprog && typeof vfCockpitSpiegelPass === 'function') {
+    else if (ready && VF.modell && VF.modell.meta && VF.modell.meta.motorrad && typeof vfMotoBild === 'function') {
+      if (!VF.moto && typeof vfMotoNeu === 'function') VF.moto = vfMotoNeu(VF.modell.meta.kennung);
+      vfMotoBild(VF.dtBild || 0.011);
+    }
+    const hatMotoSpiegel = !VF.moto || !!(VF.modell && VF.modell.vrCockpit && typeof VF.modell.vrCockpit === 'object' && VF.modell.vrCockpit.meta && VF.modell.vrCockpit.meta.spiegel);
+    if (ready && vr.modus === 0 && !VF.flieger && !VF.heliModell && hatMotoSpiegel && VF.modell && VF.tprog && typeof vfCockpitSpiegelPass === 'function') {
       try { vfCockpitSpiegelPass(gl); } catch (e) { /* Spiegel optional */ }
     }
 
@@ -1776,7 +1901,8 @@
         }
         if (VF.grafik && VF.schatte && VF.schatteProg && vfWacheStufe() < 1) {
           try {
-            VF.schM = vfSchattenMatrix([VF.x, (VF.gel || VF.rallye) ? vfHzSpieler().z : 0, VF.y]);
+            const hatRelief = !!(VF.gel || VF.rallye || (typeof vfMxAktiv === 'function' && vfMxAktiv()));
+            VF.schM = vfSchattenMatrix([VF.x, hatRelief ? vfHzSpieler().z : 0, VF.y]);
             vfSchattenPass(gl);
           } catch (e) { /* Schatten optional */ }
         }

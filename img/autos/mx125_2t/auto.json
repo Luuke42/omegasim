@@ -1,0 +1,416 @@
+{
+ "name": "KuroCross 125 2T",
+ "kennung": "mx125_2t",
+ "motorrad": true,
+ "motocross": true,
+ "moto": {
+  "motocross": true,
+  "rakeDeg": 26.0,
+  "steerHead": [
+   0.0,
+   1.1279,
+   0.3106
+  ],
+  "frontAxle": [
+   0.0,
+   0.3456,
+   0.7222
+  ],
+  "rearAxle": [
+   0.0,
+   0.3334,
+   -0.7228
+  ],
+  "swingarmPivot": [
+   0.0,
+   0.4504,
+   -0.1474
+  ],
+  "forkTravel": 0.305,
+  "rearTravel": 0.3,
+  "pelvisPivot": [
+   0.0,
+   0.945,
+   -0.25
+  ],
+  "torsoPivot": [
+   -0.0,
+   1.0305,
+   -0.2157
+  ],
+  "neckPivot": [
+   -0.0,
+   1.336,
+   0.0063
+  ],
+  "hipL": [
+   0.0891,
+   0.9507,
+   -0.2511
+  ],
+  "hipR": [
+   -0.0891,
+   0.9507,
+   -0.2511
+  ],
+  "shoulderL": [
+   0.1524,
+   1.34,
+   0.0156
+  ],
+  "elbowL": [
+   0.4153,
+   1.371,
+   -0.0164
+  ],
+  "wristL": [
+   0.3525,
+   1.2096,
+   0.1433
+  ],
+  "shoulderR": [
+   -0.1524,
+   1.34,
+   0.0156
+  ],
+  "elbowR": [
+   -0.4148,
+   1.3728,
+   -0.0182
+  ],
+  "wristR": [
+   -0.3613,
+   1.2098,
+   0.1432
+  ],
+  "forkParts": [
+   "MX125_FrontFork_Paint",
+   "MX125_FrontFork_Lower",
+   "MX125_FrontFork_Upper"
+  ],
+  "swingarmParts": [
+   "MX125_Swingarm",
+   "MX125_Swingarm_Paint"
+  ],
+  "swingarmPart": "MX125_Swingarm",
+  "frontWheel": "MX125_Wheel_F",
+  "rearWheel": "MX125_Wheel_R",
+  "pelvisPart": "Rider_Pelvis",
+  "torsoPart": "Rider_Torso",
+  "headPart": "Rider_Head",
+  "legLPart": "Rider_Leg_L",
+  "legRPart": "Rider_Leg_R",
+  "upperArmLPart": "Rider_UpperArm_L",
+  "forearmLPart": "Rider_Forearm_L",
+  "upperArmRPart": "Rider_UpperArm_R",
+  "forearmRPart": "Rider_Forearm_R"
+ },
+ "quelle": "Markenfreier 125cc-2-Takt-Motocross-Umbau in Blender 5.3 (tools/mx_bikes/build_all_mx.py) auf Basis von Dorik (Sketchfab b20fbe158e134f059f28be8f3af93fb6, CC BY 4.0) & BELAZ / asset_for_games (Sketchfab e4e97df9865d466c8359fbb23e757308, CC BY 4.0)",
+ "lizenz": "CC BY 4.0 (siehe LIZENZ.txt)",
+ "koordinaten": "m; +x links, +y oben, +z vorn",
+ "schritt": 32,
+ "schatten": "shadow.png",
+ "haube": {
+  "vor": 0.22,
+  "hoch": 1.32
+ },
+ "physik": {
+  "masse": 170.0,
+  "schwerpunktHoehe": 0.62,
+  "radstand": 1.445,
+  "a": 0.7222,
+  "b": 0.7228,
+  "vorderachse": 0.7222,
+  "hinterachse": -0.7228,
+  "laenge": 2.1259,
+  "breite": 0.9392,
+  "hoehe": 1.6277,
+  "massenVerteilung": 0.48,
+  "lenkGrad": 26.0,
+  "bremsVorn": 0.72,
+  "cx": 0.64,
+  "stirnflaeche": 0.74,
+  "auftriebVorn": 0.0,
+  "auftriebHinten": 0.0,
+  "fluegelVorn": 0.0,
+  "fluegelHinten": 0.0,
+  "leerlauf": 2200.0,
+  "begrenzer": 13200.0,
+  "reifen": {
+   "vorn": {
+    "radius": 0.3455,
+    "breite": 0.1323,
+    "spur": 0.0,
+    "bodenfreiheit": 0.0,
+    "mu": 1.18
+   },
+   "hinten": {
+    "radius": 0.3334,
+    "breite": 0.1766,
+    "spur": 0.0,
+    "bodenfreiheit": 0.0,
+    "mu": 1.26
+   }
+  },
+  "gefedert": 146.0,
+  "feder": {
+   "vorn": {
+    "k": 9200.0,
+    "druck": 950.0,
+    "zug": 1450.0,
+    "weg": 0.305,
+    "stab": 0.0
+   },
+   "hinten": {
+    "k": 11500.0,
+    "druck": 1150.0,
+    "zug": 1750.0,
+    "weg": 0.3,
+    "stab": 0.0
+   }
+  }
+ },
+ "perf": "auto_perf",
+ "livree": {
+  "paint": "mx125_blau.webp",
+  "neutral": "mx125_blau.webp",
+  "list": [
+   {
+    "id": "blau",
+    "name": "Factory Blau / Weiß #27",
+    "tex": "mx125_blau.webp",
+    "vorschau": "vorschau.webp"
+   },
+   {
+    "id": "gelb",
+    "name": "Classic Gelb / Schwarz #84",
+    "tex": "mx125_gelb.webp",
+    "vorschau": "vorschau_gelb.webp"
+   }
+  ]
+ },
+ "steckbrief": {
+  "jahr": 2024,
+  "klasse": "Motocross / 125cc 2-Takt",
+  "motor": "125 cm³ Einzylinder 2-Takt Membran-Powervalve, 38 PS @ 11.500/min",
+  "antrieb": "Kette · 6-Gang · 95 kg",
+  "gewicht": "95 kg (+ Fahrer)",
+  "charakter": "Federleichte 125er 2-Takt-Drehorgel mit voluminöser Resonanzbirne, Alurahmen, 300 mm Fahrwerk & 9-teiligem MX-Fahrer"
+ },
+ "vr_eye": [
+  0.0,
+  1.4734,
+  0.1997
+ ],
+ "cockpitFov": 76,
+ "cockpitAusblenden": [
+  "Rider_Head",
+  "Rider_Torso",
+  "Rider_Pelvis"
+ ],
+ "ecken": 60202,
+ "indizes": 126396,
+ "indexAb": 1926464,
+ "teile": [
+  {
+   "name": "MX125_Paint",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "mx125_blau.webp",
+   "ecke0": 0,
+   "ecken": 6092,
+   "index0": 0,
+   "indizes": 14997
+  },
+  {
+   "name": "MX125_FrontFork_Paint",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "mx125_blau.webp",
+   "ecke0": 6092,
+   "ecken": 3183,
+   "index0": 14997,
+   "indizes": 7200
+  },
+  {
+   "name": "MX125_FrontFork_Lower",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "mx125_metal.webp",
+   "ecke0": 9275,
+   "ecken": 5136,
+   "index0": 22197,
+   "indizes": 7500
+  },
+  {
+   "name": "MX125_FrontFork_Upper",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "mx125_metal.webp",
+   "ecke0": 14411,
+   "ecken": 4100,
+   "index0": 29697,
+   "indizes": 6600
+  },
+  {
+   "name": "MX125_Swingarm",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "mx125_metal.webp",
+   "ecke0": 18511,
+   "ecken": 5112,
+   "index0": 36297,
+   "indizes": 7800
+  },
+  {
+   "name": "MX125_Swingarm_Paint",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "mx125_blau.webp",
+   "ecke0": 23623,
+   "ecken": 15,
+   "index0": 44097,
+   "indizes": 42
+  },
+  {
+   "name": "MX125_Wheel_F",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "mx125_metal.webp",
+   "ecke0": 23638,
+   "ecken": 8224,
+   "index0": 44139,
+   "indizes": 13800
+  },
+  {
+   "name": "MX125_Wheel_R",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "mx125_metal.webp",
+   "ecke0": 31862,
+   "ecken": 8618,
+   "index0": 57939,
+   "indizes": 14400
+  },
+  {
+   "name": "MX125_Body_Metal",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "mx125_metal.webp",
+   "ecke0": 40480,
+   "ecken": 6898,
+   "index0": 72339,
+   "indizes": 14706
+  },
+  {
+   "name": "MX125_Body_Dark",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "mx125_metal.webp",
+   "ecke0": 47378,
+   "ecken": 4472,
+   "index0": 87045,
+   "indizes": 7797
+  },
+  {
+   "name": "Rider_Pelvis",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "mx125_rider.webp",
+   "ecke0": 51850,
+   "ecken": 299,
+   "index0": 94842,
+   "indizes": 741
+  },
+  {
+   "name": "Rider_Torso",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "mx125_rider.webp",
+   "ecke0": 52149,
+   "ecken": 1239,
+   "index0": 95583,
+   "indizes": 5874
+  },
+  {
+   "name": "Rider_Head",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "mx125_rider.webp",
+   "ecke0": 53388,
+   "ecken": 2164,
+   "index0": 101457,
+   "indizes": 6600
+  },
+  {
+   "name": "Rider_Leg_L",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "mx125_rider.webp",
+   "ecke0": 55552,
+   "ecken": 1545,
+   "index0": 108057,
+   "indizes": 5700
+  },
+  {
+   "name": "Rider_Leg_R",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "mx125_rider.webp",
+   "ecke0": 57097,
+   "ecken": 1552,
+   "index0": 113757,
+   "indizes": 5697
+  },
+  {
+   "name": "Rider_UpperArm_L",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "mx125_rider.webp",
+   "ecke0": 58649,
+   "ecken": 291,
+   "index0": 119454,
+   "indizes": 1344
+  },
+  {
+   "name": "Rider_Forearm_L",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "mx125_rider.webp",
+   "ecke0": 58940,
+   "ecken": 492,
+   "index0": 120798,
+   "indizes": 2157
+  },
+  {
+   "name": "Rider_UpperArm_R",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "mx125_rider.webp",
+   "ecke0": 59432,
+   "ecken": 277,
+   "index0": 122955,
+   "indizes": 1284
+  },
+  {
+   "name": "Rider_Forearm_R",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "mx125_rider.webp",
+   "ecke0": 59709,
+   "ecken": 493,
+   "index0": 124239,
+   "indizes": 2157
+  }
+ ],
+ "pbr": {
+  "tex": "mx125_blau.webp",
+  "orm": "pbr_orm.webp",
+  "nrm": "pbr_nrm.webp"
+ },
+ "lichter": {
+  "front": [],
+  "rueck": [],
+  "brems": []
+ }
+}

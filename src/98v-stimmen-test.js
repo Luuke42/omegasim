@@ -3,7 +3,8 @@
   function stimmenAlleSaetze(spr) {
     const de = spr === 'de', S = { funk: new Set(), sprecher: new Set(), beifahrer: new Set() }, F = (s) => S.funk.add(s), N = (s) => S.sprecher.add(s), B = (s) => S.beifahrer.add(s);
     const m = { lang, einr: ansagenEinreihen, an: Object.assign({}, ansageAn), statusAn, statusFeld, statusAbstand, statusBestZeit, zustand: ansagenZustand, uhr: rennZeitJetzt, latch: Object.assign({}, ansageLatch), q: ansageWarteschlange, ev: rennEreignisAn.damage,
-      pakete: ST.pakete, rs: raceState, rm: raceMode, rl: raceLimit, rt: raceLapTimes, ab: raceStartedAt, dmg: damage, ty: tyres, fu: fuel, hud: showHudToast, batt: new Set(batteryLatchSet), krit: new Set(batteryKritLatchSet), blink: typeof blinkCar === 'function' ? blinkCar : null };
+      pakete: ST.pakete, rs: raceState, rm: raceMode, rl: raceLimit, rt: raceLapTimes, ab: raceStartedAt, dmg: damage, ty: tyres, fu: fuel, hud: showHudToast, batt: new Set(batteryLatchSet), krit: new Set(batteryKritLatchSet), blink: typeof blinkCar === 'function' ? blinkCar : null,
+      fm: fahrModusVirtuell, va: vfAktiv };
     try {
       lang = spr; ST.pakete = {};   // sonst stuende fuer eine Marke ohne Aufnahme schon "Wagen" im Satz (stimmeKennt), und der Test saehe sie nicht
       // Renningenieur: Runden, Sektoren, Warnungen, Status
@@ -22,11 +23,15 @@
       // Streckensprecher: Rennstand, Ergebnis, Intro, Ereignisse, Zufallsereignisse, gelbe Flagge, Meisterschaft, Startruf
       N(START_ANSAGE); N(RENNSTAND_PROBE[spr]);
       const autos = []; for (const f of CAR_COLORS.map((c) => c.id).concat('unbekannt')) for (const k of Object.keys(RENNSTAND_MODELLWORT.de)) for (const role of ['ghost', 'player', 'player2', 'player3', 'player4']) autos.push({ farbeId: f, modellId: k, role });
-      autos.forEach((x, k) => {
-        for (const erg of [false, true]) N(rennstandText([1, 2, 3].map((platz) => Object.assign({ platz, rundenZurueck: 0, msZurueck: (platz - 1) * 1200 }, autos[(k + platz * 101) % autos.length])), 5, erg, spr));
-        const nr = rennstandSpielerNr(x.role); N(rennEreignisText('damage', Object.assign({ nr }, x), 0, spr)); N(autoGelbText(Object.assign({ nr, sektor: k % 11 }, x), spr)); N(meisterAnsageSatz('sieger', { nr: k % 10 + 1, x: Object.assign({ rolle: x.role }, x) }, spr)); N(meisterAnsageSatz('abschluss', { x: Object.assign({ rolle: x.role }, x), pkt: k % 260 }, spr));
-        N(meisterAnsageSatz('ende', { nr: k % 10 + 1, x: Object.assign({ rolle: x.role }, x), von: k % 9 + 2, kg: k % 101, naechstes: { format: MEISTER_FORMATE[k % 4].id, umfang: 5 } }, spr));
-      });
+      for (const virt of [false, true]) {
+        fahrModusVirtuell = () => virt; vfAktiv = () => virt;
+        autos.forEach((x, k) => {
+          for (const erg of [false, true]) N(rennstandText([1, 2, 3].map((platz) => Object.assign({ platz, rundenZurueck: 0, msZurueck: (platz - 1) * 1200 }, autos[(k + platz * 101) % autos.length])), 5, erg, spr));
+          const nr = rennstandSpielerNr(x.role); N(rennEreignisText('damage', Object.assign({ nr }, x), 0, spr)); N(autoGelbText(Object.assign({ nr, sektor: k % 11 }, x), spr)); N(meisterAnsageSatz('sieger', { nr: k % 10 + 1, x: Object.assign({ rolle: x.role }, x) }, spr)); N(meisterAnsageSatz('abschluss', { x: Object.assign({ rolle: x.role }, x), pkt: k % 260 }, spr));
+          N(meisterAnsageSatz('ende', { nr: k % 10 + 1, x: Object.assign({ rolle: x.role }, x), von: k % 9 + 2, kg: k % 101, naechstes: { format: MEISTER_FORMATE[k % 4].id, umfang: 5 } }, spr));
+        });
+      }
+      fahrModusVirtuell = m.fm; vfAktiv = m.va;
       const x0 = { farbeId: 'rot', modellId: 'bmw', role: 'ghost' };
       for (let z = 0; z < 9000; z += z < 700 ? 1 : 13) N(rennstandText([1, 2, 3].map((platz) => Object.assign({ platz, rundenZurueck: 0, msZurueck: platz === 1 ? 0 : platz === 2 ? z * 100 : z * 170 }, x0)), 1 + z % 300, false, spr));
       for (let k = 0; k <= 130; k++) { N(rennstandText([{ platz: 2, rundenZurueck: k + 1 }, { platz: 3, rundenZurueck: 0, msZurueck: null }].map((q) => Object.assign(q, x0)), 5, k % 2 > 0, spr)); N(rennEreignisText('penalty', { nr: k % 4 + 1 }, k / (k % 3 ? 1 : 2) + 1, spr)); }
@@ -38,13 +43,14 @@
       // Beifahrer: alle Noten, die der Streckenbau schreiben kann (vfRallyeVorausBauen, 60d4), die Meter dahinter, und zwei echte Etappen
       const MOD = { 1: ['', 'eng'], 2: ['', 'lang', 'machtZu', 'machtAuf'], 3: ['', 'lang', 'machtZu', 'machtAuf', 'kuppe'], 4: ['', 'lang', 'machtZu', 'machtAuf', 'kuppe'], 5: ['', 'machtZu', 'machtAuf', 'kuppe'], 6: ['', 'kuppe'] };
       for (const dir of [-1, 1]) for (let grad = 1; grad <= 6; grad++) for (const mod of MOD[grad]) B(vfRallyeSprechText({ typ: 'kurve', dir, grad, mod }, spr) + ' ' + vfRallyeSprechText({ typ: 'kurve', dir: -dir, grad: (grad - 1) % 4 + 1, mod: 'in' }, spr));
-      for (const seed of [11, 4711]) { const R = vfRallyeStageNeu(seed); vfRallyeVorausBauen(R, 9000); for (const n of R.noten) B(vfRallyeSprechText(n, spr)); }
+      for (const seed of [11, 4711]) { const R = vfRallyeStageNeu(seed); vfRallyeVorausBauen(R, 9000); for (const n of R.noten) { const tx = vfRallyeSprechText(n, spr); if (tx) B(tx); } }
       for (const w of VF_RALLYE_WEITEN) B(w + '.'); for (const surf of Object.keys(VF_RALLYE_BELAGWORT)) B(vfRallyeSprechText({ typ: 'belag', surf }, spr)); for (const n of [{ typ: 'wetter', mod: 'schnee' }, { typ: 'wetter' }, { typ: 'kuppe' }]) B(vfRallyeSprechText(n, spr));
       for (const w of ['funk', 'beifahrer']) S[w].add(STIMME_PROBE[w][spr]);
     } finally {
       ST.pakete = m.pakete; lang = m.lang; ansagenEinreihen = m.einr; Object.assign(ansageAn, m.an); statusAn = m.statusAn; statusFeld = m.statusFeld; statusAbstand = m.statusAbstand; statusBestZeit = m.statusBestZeit; ansagenZustand = m.zustand; rennZeitJetzt = m.uhr; Object.assign(ansageLatch, m.latch); ansageWarteschlange = m.q; rennEreignisAn.damage = m.ev;
       raceState = m.rs; raceMode = m.rm; raceLimit = m.rl; raceLapTimes = m.rt; raceStartedAt = m.ab; damage = m.dmg; tyres = m.ty; fuel = m.fu; showHudToast = m.hud; if (m.blink) blinkCar = m.blink;
       batteryLatchSet.clear(); batteryKritLatchSet.clear(); for (const c of m.batt) batteryLatchSet.add(c); for (const c of m.krit) batteryKritLatchSet.add(c);
+      fahrModusVirtuell = m.fm; vfAktiv = m.va;
     }
     return S;
   }
@@ -108,16 +114,34 @@
   });
 
   stAdd('Stimmen v2.1.25: eine Marke ohne Aufnahme heißt „Wagen“, statt den ganzen Satz der Gerätestimme zu geben', () => {
-    const f = [], m = { p: ST.pakete, modus: rennstandStimmenModus, da: rennstandWebSpeechVerfuegbar }, x = { farbeId: 'rot', modellId: 'ferrari' }, marke = RENNSTAND_MODELLWORT.de.ferrari;
+    const f = [], m = { p: ST.pakete, modus: rennstandStimmenModus, da: rennstandWebSpeechVerfuegbar, fm: fahrModusVirtuell, va: vfAktiv }, x = { farbeId: 'rot', modellId: 'ferrari' }, marke = RENNSTAND_MODELLWORT.de.ferrari;
     const pruef = (was, soll) => { const ist = ansageAuto(x, 'de', true); if (ist !== soll) f.push(was + ': ' + ist + ' statt ' + soll); };
     try {
+      fahrModusVirtuell = () => true; vfAktiv = () => false;
       rennstandStimmenModus = 'auto'; rennstandWebSpeechVerfuegbar = () => true;
       ST.pakete = {}; pruef('Paket noch nicht da', 'der rote ' + marke);
       ST.pakete = { sprecher_de: stimmeTestPaket('der rote ' + marke.toLowerCase() + '.', 'der rote wagen.') }; pruef('mit Aufnahme', 'der rote ' + marke);
       ST.pakete = { sprecher_de: stimmeTestPaket('der rote ferrari.', 'der rote wagen.') }; pruef('umbenannt, nicht gesprochen', 'der rote Wagen');
       rennstandStimmenModus = 'browser'; pruef('nur Gerätestimme', 'der rote ' + marke);
-    } finally { ST.pakete = m.p; rennstandStimmenModus = m.modus; rennstandWebSpeechVerfuegbar = m.da; }
+    } finally { ST.pakete = m.p; rennstandStimmenModus = m.modus; rennstandWebSpeechVerfuegbar = m.da; fahrModusVirtuell = m.fm; vfAktiv = m.va; }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'mit Aufnahme, ohne Aufnahme, Paket fehlt noch, nur Gerätestimme' };
+  });
+
+  stAdd('Stimmen v2.1.42: echte Autos nutzen echte Markennamen (DE/EN), virtuelles Fahren bleibt neutral', () => {
+    const f = [], m = { p: ST.pakete, modus: rennstandStimmenModus, da: rennstandWebSpeechVerfuegbar, fm: fahrModusVirtuell, va: vfAktiv };
+    const x = { farbeId: 'gruen', modellId: 'bmw' }, k = { farbeId: 'rot', modellId: 'vwkaefer' };
+    try {
+      rennstandStimmenModus = 'auto'; rennstandWebSpeechVerfuegbar = () => true; ST.pakete = {};
+      fahrModusVirtuell = () => false; vfAktiv = () => false;
+      if (ansageAuto(x, 'de', true) !== 'der grüne BMW') f.push('echt DE bmw: ' + ansageAuto(x, 'de', true));
+      if (ansageAuto(x, 'en', true) !== 'the green BMW') f.push('echt EN bmw: ' + ansageAuto(x, 'en', true));
+      if (ansageAuto(k, 'de', true) !== 'der rote VW Käfer') f.push('echt DE kaefer: ' + ansageAuto(k, 'de', true));
+      if (ansageAuto(k, 'en', true) !== 'the red Volkswagen Beetle') f.push('echt EN kaefer: ' + ansageAuto(k, 'en', true));
+      fahrModusVirtuell = () => true; vfAktiv = () => false;
+      if (ansageAuto(x, 'de', true) !== 'der grüne Bavaria') f.push('virtuell DE bmw: ' + ansageAuto(x, 'de', true));
+      if (ansageAuto(x, 'en', true) !== 'the green Bavaria') f.push('virtuell EN bmw: ' + ansageAuto(x, 'en', true));
+    } finally { ST.pakete = m.p; rennstandStimmenModus = m.modus; rennstandWebSpeechVerfuegbar = m.da; fahrModusVirtuell = m.fm; vfAktiv = m.va; }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'echt: BMW/VW Käfer/Volkswagen Beetle, virtuell: Bavaria' };
   });
 
   stAdd('Stimmen v2.1.21: passt das Verzeichnis nicht zum Ton (Zwischenspeicher nach einem Update), wird beides frisch geholt', async () => {

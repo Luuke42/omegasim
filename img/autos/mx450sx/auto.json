@@ -1,0 +1,416 @@
+{
+ "name": "AlpenCross 450 SX",
+ "kennung": "mx450sx",
+ "motorrad": true,
+ "motocross": true,
+ "moto": {
+  "motocross": true,
+  "rakeDeg": 26.1,
+  "steerHead": [
+   0.0,
+   1.1582,
+   0.3177
+  ],
+  "frontAxle": [
+   0.0,
+   0.3445,
+   0.7463
+  ],
+  "rearAxle": [
+   0.0,
+   0.3378,
+   -0.7467
+  ],
+  "swingarmPivot": [
+   0.0,
+   0.4682,
+   -0.1656
+  ],
+  "forkTravel": 0.305,
+  "rearTravel": 0.3,
+  "pelvisPivot": [
+   -0.0,
+   0.9832,
+   -0.205
+  ],
+  "torsoPivot": [
+   -0.0,
+   1.0696,
+   -0.1704
+  ],
+  "neckPivot": [
+   -0.0,
+   1.3783,
+   0.054
+  ],
+  "hipL": [
+   0.0901,
+   0.9889,
+   -0.2061
+  ],
+  "hipR": [
+   -0.0901,
+   0.9889,
+   -0.2061
+  ],
+  "shoulderL": [
+   0.1541,
+   1.3824,
+   0.0634
+  ],
+  "elbowL": [
+   0.4121,
+   1.4319,
+   0.0039
+  ],
+  "wristL": [
+   0.3875,
+   1.2511,
+   0.1568
+  ],
+  "shoulderR": [
+   -0.1541,
+   1.3824,
+   0.0634
+  ],
+  "elbowR": [
+   -0.4121,
+   1.4321,
+   0.0037
+  ],
+  "wristR": [
+   -0.3882,
+   1.2511,
+   0.1566
+  ],
+  "forkParts": [
+   "MX450SX_FrontFork_Paint",
+   "MX450SX_FrontFork_Lower",
+   "MX450SX_FrontFork_Upper"
+  ],
+  "swingarmParts": [
+   "MX450SX_Swingarm",
+   "MX450SX_Swingarm_Paint"
+  ],
+  "swingarmPart": "MX450SX_Swingarm",
+  "frontWheel": "MX450SX_Wheel_F",
+  "rearWheel": "MX450SX_Wheel_R",
+  "pelvisPart": "Rider_Pelvis",
+  "torsoPart": "Rider_Torso",
+  "headPart": "Rider_Head",
+  "legLPart": "Rider_Leg_L",
+  "legRPart": "Rider_Leg_R",
+  "upperArmLPart": "Rider_UpperArm_L",
+  "forearmLPart": "Rider_Forearm_L",
+  "upperArmRPart": "Rider_UpperArm_R",
+  "forearmRPart": "Rider_Forearm_R"
+ },
+ "quelle": "Markenfreier 450cc-Factory-SX-Umbau in Blender 5.3 (tools/mx_bikes/build_all_mx.py) auf Basis von Dorik (Sketchfab eed38ea57cef4f96835ca13397823417, CC BY 4.0) & BELAZ / asset_for_games (Sketchfab e4e97df9865d466c8359fbb23e757308, CC BY 4.0)",
+ "lizenz": "CC BY 4.0 (siehe LIZENZ.txt)",
+ "koordinaten": "m; +x links, +y oben, +z vorn",
+ "schritt": 32,
+ "schatten": "shadow.png",
+ "haube": {
+  "vor": 0.22,
+  "hoch": 1.32
+ },
+ "physik": {
+  "masse": 182.5,
+  "schwerpunktHoehe": 0.62,
+  "radstand": 1.493,
+  "a": 0.7463,
+  "b": 0.7467,
+  "vorderachse": 0.7463,
+  "hinterachse": -0.7467,
+  "laenge": 2.1735,
+  "breite": 0.9807,
+  "hoehe": 1.6731,
+  "massenVerteilung": 0.48,
+  "lenkGrad": 26.1,
+  "bremsVorn": 0.72,
+  "cx": 0.64,
+  "stirnflaeche": 0.74,
+  "auftriebVorn": 0.0,
+  "auftriebHinten": 0.0,
+  "fluegelVorn": 0.0,
+  "fluegelHinten": 0.0,
+  "leerlauf": 1850.0,
+  "begrenzer": 11800.0,
+  "reifen": {
+   "vorn": {
+    "radius": 0.3445,
+    "breite": 0.172,
+    "spur": 0.0,
+    "bodenfreiheit": 0.0,
+    "mu": 1.18
+   },
+   "hinten": {
+    "radius": 0.3378,
+    "breite": 0.1737,
+    "spur": 0.0,
+    "bodenfreiheit": 0.0,
+    "mu": 1.26
+   }
+  },
+  "gefedert": 158.5,
+  "feder": {
+   "vorn": {
+    "k": 9200.0,
+    "druck": 950.0,
+    "zug": 1450.0,
+    "weg": 0.305,
+    "stab": 0.0
+   },
+   "hinten": {
+    "k": 11500.0,
+    "druck": 1150.0,
+    "zug": 1750.0,
+    "weg": 0.3,
+    "stab": 0.0
+   }
+  }
+ },
+ "perf": "auto_perf",
+ "livree": {
+  "paint": "mx450sx_orange.webp",
+  "neutral": "mx450sx_orange.webp",
+  "list": [
+   {
+    "id": "orange",
+    "name": "Factory Orange / Schwarz #18",
+    "tex": "mx450sx_orange.webp",
+    "vorschau": "vorschau.webp"
+   },
+   {
+    "id": "weiss",
+    "name": "Factory Weiß / Navy #07",
+    "tex": "mx450sx_weiss.webp",
+    "vorschau": "vorschau_weiss.webp"
+   }
+  ]
+ },
+ "steckbrief": {
+  "jahr": 2026,
+  "klasse": "Motocross / 450cc Factory SX",
+  "motor": "449,9 cm³ Einzylinder 4-Takt SOHC, 63 PS @ 9.800/min",
+  "antrieb": "Kette · 5-Gang · 107,5 kg",
+  "gewicht": "107,5 kg (+ Fahrer)",
+  "charakter": "2026er Factory-SX-Wettbewerbsmaschine mit Chromoly-Stahlrahmen, 310 mm Luft-USD-Gabel, 300 mm Umlenk-Schwinge & 9-teiligem MX-Fahrer"
+ },
+ "vr_eye": [
+  0.0,
+  1.5174,
+  0.2492
+ ],
+ "cockpitFov": 76,
+ "cockpitAusblenden": [
+  "Rider_Head",
+  "Rider_Torso",
+  "Rider_Pelvis"
+ ],
+ "ecken": 58780,
+ "indizes": 136383,
+ "indexAb": 1880960,
+ "teile": [
+  {
+   "name": "MX450SX_Paint",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "mx450sx_orange.webp",
+   "ecke0": 0,
+   "ecken": 4468,
+   "index0": 0,
+   "indizes": 14997
+  },
+  {
+   "name": "MX450SX_FrontFork_Paint",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "mx450sx_orange.webp",
+   "ecke0": 4468,
+   "ecken": 2650,
+   "index0": 14997,
+   "indizes": 7197
+  },
+  {
+   "name": "MX450SX_FrontFork_Lower",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "mx450sx_metal.webp",
+   "ecke0": 7118,
+   "ecken": 6000,
+   "index0": 22194,
+   "indizes": 15183
+  },
+  {
+   "name": "MX450SX_FrontFork_Upper",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "mx450sx_metal.webp",
+   "ecke0": 13118,
+   "ecken": 3278,
+   "index0": 37377,
+   "indizes": 6597
+  },
+  {
+   "name": "MX450SX_Swingarm",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "mx450sx_metal.webp",
+   "ecke0": 16396,
+   "ecken": 4692,
+   "index0": 43974,
+   "indizes": 7800
+  },
+  {
+   "name": "MX450SX_Swingarm_Paint",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "mx450sx_orange.webp",
+   "ecke0": 21088,
+   "ecken": 408,
+   "index0": 51774,
+   "indizes": 1350
+  },
+  {
+   "name": "MX450SX_Wheel_F",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "mx450sx_metal.webp",
+   "ecke0": 21496,
+   "ecken": 8406,
+   "index0": 53124,
+   "indizes": 13764
+  },
+  {
+   "name": "MX450SX_Wheel_R",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "mx450sx_metal.webp",
+   "ecke0": 29902,
+   "ecken": 8701,
+   "index0": 66888,
+   "indizes": 14277
+  },
+  {
+   "name": "MX450SX_Body_Metal",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "mx450sx_metal.webp",
+   "ecke0": 38603,
+   "ecken": 7501,
+   "index0": 81165,
+   "indizes": 13800
+  },
+  {
+   "name": "MX450SX_Body_Dark",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "mx450sx_metal.webp",
+   "ecke0": 46104,
+   "ecken": 4316,
+   "index0": 94965,
+   "indizes": 9870
+  },
+  {
+   "name": "Rider_Pelvis",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "mx450sx_rider.webp",
+   "ecke0": 50420,
+   "ecken": 299,
+   "index0": 104835,
+   "indizes": 741
+  },
+  {
+   "name": "Rider_Torso",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "mx450sx_rider.webp",
+   "ecke0": 50719,
+   "ecken": 1239,
+   "index0": 105576,
+   "indizes": 5874
+  },
+  {
+   "name": "Rider_Head",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "mx450sx_rider.webp",
+   "ecke0": 51958,
+   "ecken": 2171,
+   "index0": 111450,
+   "indizes": 6597
+  },
+  {
+   "name": "Rider_Leg_L",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "mx450sx_rider.webp",
+   "ecke0": 54129,
+   "ecken": 1543,
+   "index0": 118047,
+   "indizes": 5697
+  },
+  {
+   "name": "Rider_Leg_R",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "mx450sx_rider.webp",
+   "ecke0": 55672,
+   "ecken": 1555,
+   "index0": 123744,
+   "indizes": 5697
+  },
+  {
+   "name": "Rider_UpperArm_L",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "mx450sx_rider.webp",
+   "ecke0": 57227,
+   "ecken": 291,
+   "index0": 129441,
+   "indizes": 1344
+  },
+  {
+   "name": "Rider_Forearm_L",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "mx450sx_rider.webp",
+   "ecke0": 57518,
+   "ecken": 492,
+   "index0": 130785,
+   "indizes": 2157
+  },
+  {
+   "name": "Rider_UpperArm_R",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "mx450sx_rider.webp",
+   "ecke0": 58010,
+   "ecken": 277,
+   "index0": 132942,
+   "indizes": 1284
+  },
+  {
+   "name": "Rider_Forearm_R",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "mx450sx_rider.webp",
+   "ecke0": 58287,
+   "ecken": 493,
+   "index0": 134226,
+   "indizes": 2157
+  }
+ ],
+ "pbr": {
+  "tex": "mx450sx_orange.webp",
+  "orm": "pbr_orm.webp",
+  "nrm": "pbr_nrm.webp"
+ },
+ "lichter": {
+  "front": [],
+  "rueck": [],
+  "brems": []
+ }
+}

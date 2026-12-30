@@ -47185,8 +47185,8 @@
       if (typeof VF_RALLYE_NUR_AUTOS === 'undefined' || VF_RALLYE_NUR_AUTOS.length !== 19) {
         f.push('VF_RALLYE_NUR_AUTOS Laenge != 19');
       }
-      if (typeof VF_RALLYE_AUTOS === 'undefined' || VF_RALLYE_AUTOS.length !== 21) {
-        f.push('VF_RALLYE_AUTOS Laenge != 21');
+      if (typeof VF_RALLYE_AUTOS === 'undefined' || VF_RALLYE_AUTOS.length !== 24) {
+        f.push('VF_RALLYE_AUTOS Laenge != 24: ' + (VF_RALLYE_AUTOS && VF_RALLYE_AUTOS.length));
       }
       for (const a of (VF_RALLYE_NUR_AUTOS || [])) {
         if (Object.prototype.hasOwnProperty.call(VF_MODELL_PFADE, a.v)) f.push('Rallye-Auto in VF_MODELL_PFADE: ' + a.v);
@@ -47204,7 +47204,7 @@
       if (!vfIstRallyeModus()) f.push('vfIstRallyeModus() nach Wahl von rallye false');
       if (vfHandling() !== 'rallye') f.push('vfHandling() nicht auf rallye geschaltet: ' + vfHandling());
       const liste = vfAutoListe().map((a) => a.v);
-      if (liste.length !== 21 || liste.join(',') !== VF_RALLYE_AUTOS.join(',')) f.push('vfAutoListe Rallye-Filter falsch: ' + liste.length);
+      if (liste.length !== 24 || liste.join(',') !== VF_RALLYE_AUTOS.join(',')) f.push('vfAutoListe Rallye-Filter falsch: ' + liste.length);
       if (liste.indexOf('capri_gr5') >= 0) f.push('capri_gr5 faelschlich in Rallye waehlbar');
       for (const id of liste) {
         if (!vfModellPfad(id) || vfModellPfad(id) === 'img/autos/v5r/') f.push('Modellpfad fehlt fuer ' + id);
@@ -47382,8 +47382,9 @@
       if (!opt || !vor) {
         f.push('Garage DOM fehlt');
       } else {
-        if (vfZeilenWahl(opt, ['Lackfarbe', 'NPCs', 'Tageszeit', 'Himmel']).length !== 0) f.push('Verbotene Rallye-Zeilen sichtbar');
-        for (const sel of ['[data-ziel="opt-vnpc"]', '[data-vf-reifen]', '[data-feld="reifen-verschleiss"]', '[data-feld="tageszeit"]', '[data-feld="himmel"]', '[data-feld="wetter"]']) {
+        if (vfZeilenWahl(opt, ['Lackfarbe', 'NPCs', 'Himmel']).length !== 0) f.push('Verbotene Rallye-Zeilen sichtbar');
+        if (!opt.querySelector('[data-feld="tageszeit"]')) f.push('Tageszeit in Rallye-Garage fehlt');
+        for (const sel of ['[data-ziel="opt-vnpc"]', '[data-vf-reifen]', '[data-feld="reifen-verschleiss"]', '[data-feld="himmel"]', '[data-feld="wetter"]']) {
           if (opt.querySelector(sel)) f.push('Rallye-Garage zeigt unerlaubtes Feld: ' + sel);
         }
         if (!vor.querySelector('[data-vf="los"]')) f.push('Losfahren-Knopf in Rallye-Garage fehlt');
@@ -51900,7 +51901,7 @@
       localStorage.setItem(VF_STRECKE_STORE, 'rallye');
       vfAutoPopupOeffnen();
       const rHdrs = [...pop.querySelectorAll('.vf-gp-kat')].map((h) => h.dataset.kat);
-      if (rHdrs.join(',') !== 'groupB,groupA,histRwd,histFwd') f.push('Rallye-Unterklassen im Popup: ' + rHdrs.join(','));
+      if (rHdrs.join(',') !== 'groupB,groupA,histRwd,histFwd,motocross') f.push('Rallye-Unterklassen im Popup: ' + rHdrs.join(','));
       vfAutoPopupZu();
       localStorage.setItem(VF_STRECKE_STORE, '');
 
@@ -56444,6 +56445,101 @@
       mass.push('Wischer-Stichprobe=' + wOk + '/' + wChecks.length + ', Liveries=' + lOk + '/14, Quer-Pit-Gate=ok, LC-Echt-PWM(100/200)=' + Math.round(pwm100 * 100) + '%/' + Math.round(pwm200 * 100) + '%');
     } catch (e) {
       f.push('Ausnahme: ' + (e && e.message || e));
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  // ===== v2.1.42: Multiplayer Drohnen-Zuschauen, Kein-Auto-Hinweis, Host-BoP, Volumetrischer Staub, MX Compound & Infinite Rallye =====
+  stAdd('v2.1.42: Multiplayer Drohne & Kein-Auto-Hinweis, Host-BoP, Staub, MX Compound & Rallye', () => {
+    const f = [], mass = [];
+    const merk = {
+      imAn: im.an, imRaum: im.raum, imRennen: im.rennen, imPid: im.pid,
+      zwang: vfMpZwang, auto: localStorage.getItem(VF_AUTO_STORE),
+      fm: localStorage.getItem(FAHR_MODUS_STORE),
+      bopVor: $('im-zw-bop') ? $('im-zw-bop').checked : false,
+      bopIn: $('im-in-zw-bop') ? $('im-in-zw-bop').checked : false,
+    };
+    try {
+      // 1. Multiplayer Drohne + Kein-Auto-Hinweis + unbewertete Rangliste
+      if (!$('im-drohne-zuschauen')) f.push('#im-drohne-zuschauen fehlt');
+      if (!$('im-kein-auto-hinweis')) f.push('#im-kein-auto-hinweis fehlt');
+      if (typeof imDrohneZuschauenStarten !== 'function') f.push('imDrohneZuschauenStarten fehlt');
+      localStorage.setItem(FAHR_MODUS_STORE, 'virtuell');
+      localStorage.setItem(VF_AUTO_STORE, VF_DROHNE_SIGMA);
+      im.an = true;
+      im.pid = 'p_dr';
+      im.raum = {
+        code: 'DRN42', host: 'p_host', phase: 'rennen',
+        plan: { modus: 'laps', limit: 5, x: JSON.stringify({ st: { m: 'v', c: 'SBRLGR3LGHLGLJR4G3R2', n: 'Balkonia' }, fz: { m: 'v', fg: 'librecorsa', auto: 'p992gt3r', zwBop: 1 } }) },
+        spieler: [
+          { pid: 'p_host', name: 'Host', info: { m: 'v', a: 'p992gt3r', sk: 'sk1' }, s: { r: '1', n: 3, z: 32000, l: 10500, b: 10200, a: 'p992gt3r' } },
+          { pid: 'p_dr', name: 'Kamera', info: { m: 'v', a: VF_DROHNE_SIGMA, sk: 'sk1' }, s: { r: '1', n: 5, z: 12000, l: 2000, b: 2000, a: VF_DROHNE_SIGMA } }
+        ]
+      };
+      if (!vfHeliErlaubt()) f.push('vfHeliErlaubt im MP-Rundenrennen false');
+      if (vfAutoWahl() !== VF_DROHNE_SIGMA) f.push('Drohne im MP-Rundenrennen zurueckgesetzt: ' + vfAutoWahl());
+      imZeichnen();
+      if ($('im-drohne-zuschauen') && $('im-drohne-zuschauen').hidden) f.push('Drohne-Knopf in Lobby versteckt');
+      if ($('im-kein-auto-hinweis') && ($('im-kein-auto-hinweis').hidden || !/nicht gezählt|not be counted/i.test($('im-kein-auto-hinweis').textContent))) {
+        f.push('Kein-Auto-Hinweis in Lobby fehlt bei Drohne');
+      }
+      const z = imStandZeilen(im.raum.spieler, 'sk1', 'laps', 1, 'p_dr', []);
+      const rHost = z.find((x) => x.pid === 'p_host'), rDr = z.find((x) => x.pid === 'p_dr');
+      if (!rHost || rHost.rang !== 1) f.push('Host-Auto nicht Rang 1: ' + (rHost && rHost.rang));
+      if (!rDr || rDr.rang !== null || rDr.n !== 0 || rDr.b !== null) f.push('Drohne wurde gewertet: rang=' + (rDr && rDr.rang) + ' n=' + (rDr && rDr.n));
+      im.rennen = { nr: 1, drohne: true, zuschauer: true, ohneWertung: true, gestartet: true, pt: 'v' };
+      if (!imSendetPos()) f.push('imSendetPos false im Drohnen-Zuschauermodus');
+      const stDr = imStandJetzt();
+      if (!stDr || stDr.n !== 0 || stDr.z !== null || stDr.b !== null || stDr.f !== 0) f.push('imStandJetzt zaehlt im Drohnenmodus');
+
+      // 2. Multiplayer Host-BoP (Host-Handling-Modell fuer alle Autos)
+      if (!$('im-zw-bop') || !$('im-in-zw-bop')) f.push('BoP Checkboxen fehlen');
+      $('im-zw-bop').checked = true;
+      imZwangSyncVon('im-zw-bop');
+      if (!$('im-in-zw-bop').checked) f.push('BoP Checkbox-Sync fehlgeschlagen');
+      const zw = imPlanZwang(im.raum.plan);
+      if (!zw || zw.bopAuto !== 'p992gt3r' || zw.fg !== 'librecorsa') f.push('imPlanZwang BoP fehlerhaft: ' + JSON.stringify(zw));
+      const ov = imUeberblickDaten(im.raum.plan, im.raum);
+      if (!ov || !/BoP/.test(ov.auto)) f.push('Raumueberblick zeigt BoP nicht: ' + (ov && ov.auto));
+      localStorage.setItem(VF_AUTO_STORE, 'caravelle');
+      vfMpZwangSetzen(zw);
+      if (vfAutoWahl() !== 'caravelle') f.push('BoP ueberschrieb visuelles Auto: ' + vfAutoWahl());
+      if (vfPhysikAutoWahl() !== 'p992gt3r') f.push('BoP Physik-Auto nicht Host-Auto: ' + vfPhysikAutoWahl());
+      const pBop = vfLpProfil(VF_GT3, vfPhysikAutoWahl());
+      const pHost = vfLpProfil(VF_GT3, 'p992gt3r');
+      if (!pBop || !pHost || pBop.wagen.kW !== pHost.wagen.kW || pBop.wagen.m !== pHost.wagen.m) f.push('BoP Physikprofil weicht vom Host-Auto ab');
+      mass.push('MP-Drohne=ok, BoP(caravelle->p992gt3r kW=' + pBop.wagen.kW + ')=ok');
+
+      // 3. Volumetrischer Staub + MX Compound + Infinite Rallye Grundfunktionen
+      if (typeof vfVolRauchMalen !== 'function' || typeof vfVolRauchPhysik !== 'function') f.push('Volumetrischer Staub fehlt');
+      if (!VF_FREIE.mx_compound || typeof vfMxStreckenDaten !== 'function' || typeof vfMxBoden !== 'function') f.push('MX Compound fehlt');
+      else {
+        const md = vfMxStreckenDaten();
+        if (!md || !md.mxCompound || !md.offen || !Array.isArray(md.pts) || md.pts.length < 100) f.push('MX Compound Streckendaten unvollstaendig');
+        else mass.push('MX-Compound=' + md.pts.length + 'pts');
+      }
+      if (typeof VF_RALLYE_BIOMES === 'undefined' || VF_RALLYE_BIOMES.length < 6) f.push('Infinite Rallye Biome < 6');
+      else mass.push('Rallye-Biome=' + VF_RALLYE_BIOMES.length);
+
+      // 4. Alle 3 neuen MX-Bikes registriert, Rallye/Gravel-faehig & mit VR-Cockpit + Liveries
+      for (const mxId of ['mx450f', 'mx450sx', 'mx125_2t']) {
+        if (!VF_MODELL_PFADE[mxId]) f.push(mxId + ' fehlt in VF_MODELL_PFADE');
+        if (!VF_LIVREES[mxId] || VF_LIVREES[mxId].length < 2) f.push(mxId + ' hat < 2 Liveries');
+        if (!VF_AUTO_KLASSEN.motorrad || VF_AUTO_KLASSEN.motorrad.autos.indexOf(mxId) < 0) f.push(mxId + ' fehlt in VF_AUTO_KLASSEN.motorrad');
+        if (!vfIstMotorrad(mxId)) f.push(mxId + ' nicht als Motorrad erkannt');
+        if (!VF_RALLYE_AUTOS || VF_RALLYE_AUTOS.indexOf(mxId) < 0) f.push(mxId + ' fehlt in VF_RALLYE_AUTOS');
+      }
+      mass.push('MX-Bikes=3');
+    } catch (e) {
+      f.push('Ausnahme: ' + (e && e.message || e));
+    } finally {
+      im.an = merk.imAn; im.raum = merk.imRaum; im.rennen = merk.imRennen; im.pid = merk.imPid;
+      vfMpZwangSetzen(merk.zwang);
+      if (merk.auto === null) localStorage.removeItem(VF_AUTO_STORE); else localStorage.setItem(VF_AUTO_STORE, merk.auto);
+      if (merk.fm === null) localStorage.removeItem(FAHR_MODUS_STORE); else localStorage.setItem(FAHR_MODUS_STORE, merk.fm);
+      if ($('im-zw-bop')) $('im-zw-bop').checked = merk.bopVor;
+      if ($('im-in-zw-bop')) $('im-in-zw-bop').checked = merk.bopIn;
+      try { imZeichnen(); } catch (e) { /* egal */ }
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });

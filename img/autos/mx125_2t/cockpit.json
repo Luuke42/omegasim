@@ -1,0 +1,88 @@
+{
+ "version": 2,
+ "style": "moto_mx125_2t",
+ "atlas": "img/autos/vr_cockpit_atlas.webp",
+ "vr_eye": [
+  0.0,
+  1.395,
+  -0.025
+ ],
+ "auge": [
+  0.0,
+  1.395,
+  -0.025
+ ],
+ "cockpitFov": 76,
+ "cockpitNeig": 13.0,
+ "cockpitAusblenden": [
+  "Rider_Head",
+  "Rider_Torso",
+  "Rider_Pelvis"
+ ],
+ "ausblenden": [
+  "Rider_Head",
+  "Rider_Torso",
+  "Rider_Pelvis"
+ ],
+ "vr_cut": [
+  0.0,
+  0.0,
+  0.0,
+  0.0
+ ],
+ "hide_old_interior": false,
+ "lenkrad": {
+  "pivot": [
+   0.0,
+   1.1279,
+   0.3106
+  ],
+  "tilt_deg": -116.0,
+  "faktor": -1.0
+ },
+ "ecken": 777,
+ "indizes": 1512,
+ "indexAb": 10878,
+ "teile": [
+  {
+   "name": "INT_MX_LapPod",
+   "gruppe": "lenkrad",
+   "rolle": "cockpit",
+   "ecke0": 0,
+   "ecken": 762,
+   "index0": 0,
+   "indizes": 1464,
+   "rough": 0.28,
+   "metal": 0.55,
+   "tex": "mx125_metal.webp"
+  },
+  {
+   "name": "INT_LiveDash",
+   "gruppe": "lenkrad",
+   "rolle": "cockpit_emissive",
+   "ecke0": 762,
+   "ecken": 15,
+   "index0": 1464,
+   "indizes": 48,
+   "rough": 0.12,
+   "metal": 0.12
+  }
+ ],
+ "format": "k16",
+ "quant": {
+  "pos": [
+   0.0,
+   1.2094393968582153,
+   0.280447319149971,
+   1.4038514386244382e-06,
+   1.0167951750050247e-06,
+   7.036670569035882e-07
+  ],
+  "uv": [
+   0.5000000064610504,
+   0.75,
+   1.5228736424254674e-05,
+   7.599109252437003e-06
+  ]
+ }
+}

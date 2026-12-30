@@ -1,0 +1,4 @@
+Alle 6 Rallye-Deko-GLB-Dateien in diesem Verzeichnis (alpenhaus.glb, scheune.glb, mittelmeer.glb, bruecke_holz.glb, bogen_sektor.glb, zelt_service.glb) sowie ihre eingebetteten PBR-Texturen wurden vollstaendig selbst erzeugt (tools/rallye_deko/build_rallye_deko.py & textures.py, Blender 5.3.1, NumPy/Pillow).
+Keine externen Geometrien oder Texturen uebernommen.
+Autor: OmegaSim
+Lizenz: AGPL-3.0 (wie OmegaSim)

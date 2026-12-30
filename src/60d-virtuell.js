@@ -559,10 +559,24 @@
             || (typeof VF_FLUGZEUG !== 'undefined' && z.auto === VF_FLUGZEUG)));
       if (ok) o.auto = z.auto;
     }
+    if (typeof z.bopAuto === 'string' && z.bopAuto && typeof VF_MODELL_PFADE !== 'undefined' && Object.prototype.hasOwnProperty.call(VF_MODELL_PFADE, z.bopAuto)) {
+      o.bopAuto = z.bopAuto;
+    }
     return Object.keys(o).length ? o : null;
   }
   function vfMpZwangSetzen(z) { vfMpZwang = z ? vfMpZwangNorm(z) : null; return vfMpZwang; }
   function vfMpZwangWert(k) { return vfMpZwang && Object.prototype.hasOwnProperty.call(vfMpZwang, k) ? vfMpZwang[k] : undefined; }
+  // v2.1.42 BESTELLT: Multiplayer-BoP nutzt das Handling-/Physikmodell des Host-Autos bei eigener Optik & eigenem Sound.
+  function vfBopAutoId() { return (vfMpZwang && vfMpZwang.bopAuto) ? vfMpZwang.bopAuto : ''; }
+  function vfPhysikAutoWahl() {
+    const mein = vfAutoWahl();
+    const bop = vfBopAutoId();
+    if (!bop || vfIstLuftId(mein)) return mein;
+    const istMotoA = typeof vfIstMotorrad === 'function' && vfIstMotorrad(mein);
+    const istMotoB = typeof vfIstMotorrad === 'function' && vfIstMotorrad(bop);
+    if (istMotoA !== istMotoB) return mein;
+    return bop;
+  }
   function vfMpZwangAufraeumen() {
     vfMpZwangSetzen(null);
     if (typeof VF !== 'undefined' && VF) {
@@ -3569,7 +3583,7 @@
       catch (e) { if (VF.prog && VF.gl === gl) prog = vfProgrammFlaecheEinfach(gl, VF.prog); else throw e; }
     }
     const q = prog.qual;
-    const istFlugplatz = !!(VF.frei && VF.frei.flugplatz);
+    const istFlugplatz = !!(VF.frei && (VF.frei.flugplatz || VF.frei.mxCompound));
     const art = vfBodenArt(istFlugplatz ? 'rasen' : vfBodenWahl());
     const TB = vfBodenTexturDaten(art.id);
     const bahn = istFlugplatz ? { strasse: [], rand: [], bruecke: [], karussell: [] } : vfBahnGeometrie(pts, nrm, tiles, q ? VF_AO_INNEN : 1);
@@ -3606,6 +3620,7 @@
   // Je Bild: Boden (ohne Tiefe schreiben, liegt unter allem), Fahrbahn, Randsteine. Keine Allokation.
   function vfFlaechenMalen(gl, pv, auge) {
     if (VF.rallye && typeof vfRallyeMalen === 'function') { vfRallyeMalen(gl, pv, auge); return; }
+    if (typeof vfMxAktiv === 'function' && vfMxAktiv() && typeof vfMxCompoundMalen === 'function') { vfMxCompoundMalen(gl, pv, auge); return; }
     const F = VF.flaeche;
     if (!F) return;
     if (VF.u3 && vfU3FlaechenMalen(gl, pv, auge)) return;   // v2.0.8: Ultra-Werkstoffe
@@ -3942,7 +3957,7 @@
     }
     // v1.8.70: echte Strecke - keine Bruecke, aber VF.hoehe gesetzt (leer), damit alle Stellen mit "VF.hoehe ? vfHz(...)" die
     // Gelaendehoehe nehmen (vfHz und vfHzSpieler fragen dann das Raster).
-    VF.hoehe = seg.length ? seg : ((VF.gel || (VF.frei && VF.frei.relief)) ? [] : null);   // 23.12.2026: Gravel-Park-Relief
+    VF.hoehe = seg.length ? seg : ((VF.gel || (VF.frei && (VF.frei.relief || VF.frei.mxCompound))) ? [] : null);   // 23.12.2026: Gravel-Park-Relief / v2.1.42: MX Compound
   }
   const VF_HZ_NULL = { z: 0, p: 0 };
   function vfHzSeg(sg, x, y, vor) {
@@ -3952,6 +3967,7 @@
   }
   function vfHz(x, y, h) {
     if (VF.rallye && typeof vfRallyeHz === 'function') return vfRallyeHz(x, y, h);
+    if (typeof vfMxAktiv === 'function' && vfMxAktiv() && typeof vfMxHz === 'function') return vfMxHz(x, y, h);
     if (VF.frei && VF.frei.relief && typeof vfGpHz === 'function') return vfGpHz(x, y, h);   // 23.12.2026 Gravel Park
     if (VF.gel) return vfGelHz(x, y, h);   // v1.8.70: echte Strecke
     if (!VF.hoehe) return VF_HZ_NULL;
@@ -3969,6 +3985,7 @@
   // Eigenes Auto: ueber den Bahnpunkt (auch quer stehend auf der Bruecke eindeutig).
   function vfHzSpieler() {
     if (VF.rallye && typeof vfRallyeHz === 'function') return vfRallyeHz(VF.x, VF.y, VF.h);
+    if (typeof vfMxAktiv === 'function' && vfMxAktiv() && typeof vfMxHz === 'function') return vfMxHz(VF.x, VF.y, VF.h);
     if (VF.frei && VF.frei.relief && typeof vfGpHz === 'function') return vfGpFedern(vfGpHz(VF.x, VF.y, VF.h));
     if (VF.gel) return vfGelHz(VF.x, VF.y, VF.h);   // v1.8.70: echte Strecke
     if (!VF.hoehe || !VF.pts) return VF_HZ_NULL;
@@ -4179,9 +4196,10 @@
     // v2.1.18: 5 neue Sketchfab-Fahrzeuge (CC BY / CC BY-NC-SA) mit markenfreien Rennlackierungen, PBR & 6-DOF VR-Cockpits.
     vantagegte: 'img/autos/vantagegte/', corvettec7: 'img/autos/corvettec7/', audir8lms: 'img/autos/audir8lms/',
     countach89: 'img/autos/countach89/', huracangt3: 'img/autos/huracangt3/',
-    // v2.1.24-27: Eigenbau 2013 FMC B-Max + Motorraeder (Murasama CB400, Albion 900 Café Racer, Valenti Corse V4 RR).
+    // v2.1.24-27 & v2.1.42: Eigenbau 2013 FMC B-Max + Motorraeder (Strasse & 3 Sketchfab-MX-Bikes mit VR-Cockpit).
     fmc_bmax: 'img/autos/fmc_bmax/', cb400_84: 'img/autos/cb400_84/',
-    cafe_racer: 'img/autos/cafe_racer/', superbike_v4: 'img/autos/superbike_v4/' };
+    cafe_racer: 'img/autos/cafe_racer/', superbike_v4: 'img/autos/superbike_v4/',
+    mx450f: 'img/autos/mx450f/', mx450sx: 'img/autos/mx450sx/', mx125_2t: 'img/autos/mx125_2t/' };
   // v1.6.27 (Issue #15): der RC Stunt Copter in der Garage. Er ist KEIN Auto: er hat kein
   // auto.json/auto.bin (VF_MODELL_PFADE), sondern wird als eigener Hubschrauber gebaut und
   // mit zwei Sticks geflogen. Ueberall, wo ein Auto-Modell oder ein Fahrprofil gebraucht wird,
@@ -4316,6 +4334,8 @@
     // Eigene Matte aus OmegaSim-Texturen, Bau: tools/strecken/gravelpark_bau.py.
     gravelpark: { name: 'InDeQ Gravel Park', pfad: 'img/strecken/gravelpark.json', szene: 'gravelparkmatte', baeume: 'osm', baumMax: 260, keineBoxMauer: true, ohneLinien: true,
       stegCurb: true, npcDruck: { druck: [0, 0], tiefer: 0 }, npcFelder: [1, 0] },   // 23.12.: Fahrer in der Box vor der Nissenhalle
+    // v2.1.42: Offenes 650x650 m Motocross- & FMX-Freestyle-Gelaende (60d7-mx-compound.js) mit Outdoor-MX, SX-Infield, FMX-Rampen, Duenen & Hillclimb.
+    mx_compound: { name: 'MX Freestyle Compound', pfad: '', himmel: 'baeume', fern: 7800, nebel: 2.8, baeume: 'osm', baumMax: 360, keineBoxMauer: true, ohneLinien: true, massstab: 1.845, offen: true, mxCompound: true },
     // Modellflugplatz: Blender-Szenerie mit Asphaltbahn 09/27, Helipad, Windsack, Vereinshaus, Hangar; nur Flugzeuge & Helis, nur Training.
     flugplatz: { name: 'Modellflugplatz', pfad: 'img/strecken/flugplatz.json', szene: 'flugszene', baeume: 'osm', baumMax: 3600, himmel: 'baeume', fern: 32000, nebel: 4.0, keineBoxMauer: true, ohneLinien: true, flugplatz: true } };
   // v2.0.44: Aktuelle Carrera-Hybrid-Multiplayer-Strecke ermitteln (aktiver Raum oder taegliche MP-Strecke aus
@@ -4401,6 +4421,7 @@
   const vfFreiCache = {};
   function vfFreiLaden(k) {
     if (vfFreiCache[k]) return Promise.resolve(vfFreiCache[k]);
+    if (k === 'mx_compound' && typeof vfMxStreckenDaten === 'function') return Promise.resolve(vfFreiCache[k] = vfMxStreckenDaten());
     // 19.12.2026 GEMELDET (Gnen54): nach neuer Version noch alte Streckendaten (Felder weiss, Ampel ungedreht) - der
     // Browser nahm die JSON aus seinem HTTP-Cache. cache: 'no-cache' fragt jedes Mal beim Server nach (ETag, kaum Mehrlast).
     return fetch(VF_FREIE[k].pfad, { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(VF_FREIE[k].pfad + ' ' + r.status); return r.json(); }).then((d) => {
@@ -4571,6 +4592,9 @@
     cb400_84: [['rot', 'Monza Rot / Weiß'], ['schwarz', 'Jet Schwarz / Gold'], ['racing', 'Endurance #40 (Weiß / Blau / Rot)']],
     cafe_racer: [['teal', 'Classic Teal / Leder'], ['brg', 'British Racing Green / Gold'], ['silver', 'Raw Alloy / Schwarz']],
     superbike_v4: [['corse', 'Rosso Corse #74'], ['tricolore', 'Tricolore Carbon #11'], ['bianco', 'Bianco Corsa #21']],
+    mx450f: [['rosso', 'Factory Rot / Weiß #42'], ['cobalt', 'Cobalt Blau / Weiß #14'], ['lime', 'Racing Grün / Schwarz #21']],
+    mx450sx: [['orange', 'Factory Orange / Schwarz #18'], ['weiss', 'Factory Weiß / Navy #07']],
+    mx125_2t: [['blau', 'Factory Blau / Weiß #27'], ['gelb', 'Classic Gelb / Schwarz #84']],
     spirit300: [['GTR', 'GTR'], ['sport', 'Sport']],
     // v1.6.96: die elf Lackierungen des Archer R-9 (Namen aus Speed Dreams, die Texturen liegen
     // in auto.json unter "livree"; sie ersetzen die Karosserietextur).
@@ -4586,7 +4610,7 @@
   // fuer NPCs); vorschau.webp dieser Autos zeigt die Vorgabe, vorschau_<id>.webp die anderen Lackierungen und
   // vorschau_original.webp die Grundlackierung (tools/vorschau_bilder.py).
   // v1.8.105: beim Audi RS5 ist Weiss / Rot die Vorgabe (vorschau.webp).
-  const VF_LIVREE_VORGABE = { mustanggt3: 'indigo', p992gt3r: 'loewe', audirs5: 'weiss', mc12gt1: 'weissblau', lolat70: 'rot', capri_gr5: 'mampe', corvettec8r: 'gelbschwarz', ferrari412p: 'weissblau', amggt3evo: 'greenhell', amggt: 'greenhell', bmwm4gt3: 'omega15', porsche917k: 'fuji05', vantagegte: 'omega28', corvettec7: 'omega13', audir8lms: 'omega6', countach89: 'rosso', huracangt3: 'omega786', fmc_bmax: 'weiss', cb400_84: 'rot', cafe_racer: 'teal', superbike_v4: 'corse' };
+  const VF_LIVREE_VORGABE = { mustanggt3: 'indigo', p992gt3r: 'loewe', audirs5: 'weiss', mc12gt1: 'weissblau', lolat70: 'rot', capri_gr5: 'mampe', corvettec8r: 'gelbschwarz', ferrari412p: 'weissblau', amggt3evo: 'greenhell', amggt: 'greenhell', bmwm4gt3: 'omega15', porsche917k: 'fuji05', vantagegte: 'omega28', corvettec7: 'omega13', audir8lms: 'omega6', countach89: 'rosso', huracangt3: 'omega786', fmc_bmax: 'weiss', cb400_84: 'rot', cafe_racer: 'teal', superbike_v4: 'corse', mx450f: 'rosso', mx450sx: 'orange', mx125_2t: 'blau' };
   // v1.8.95 BESTELLT: "for each livery, you can replace a solid color." Bei diesen Autos ersetzt jede Lackierung im
   // Farbraster eine einfarbige Lackfarbe aehnlichen Tons (Lackierung -> Farbe-id in VF_LACK_FARBEN).
   const VF_LIVREE_STATT_FARBE = {
@@ -4601,7 +4625,7 @@
   // eintragen, dazu seine Lackierungen in VF_LIVREES und die Vorgabe in VF_LIVREE_VORGABE.
   // v1.8.105 BESTELLT: "Und füge für den Audi RS5 noch die Lackierungen aus den Bildern hinzu (alle anderen ausblenden)" -
   // der Audi zeigt nur seine vier Lackierungen (keine Lackfarben, kein Original mit der alten Grundtextur).
-  const VF_NUR_LIVREES = ['mustanggt3', 'p992gt3r', 'audirs5', 'mc12gt1', 'lolat70', 'capri_gr5', 'ferrari412p', 'amggt3evo', 'amggt', 'bmwm4gt3', 'porsche917k', 'vantagegte', 'corvettec7', 'audir8lms', 'countach89', 'huracangt3', 'fmc_bmax', 'cb400_84', 'cafe_racer', 'superbike_v4'];
+  const VF_NUR_LIVREES = ['mustanggt3', 'p992gt3r', 'audirs5', 'mc12gt1', 'lolat70', 'capri_gr5', 'ferrari412p', 'amggt3evo', 'amggt', 'bmwm4gt3', 'porsche917k', 'vantagegte', 'corvettec7', 'audir8lms', 'countach89', 'huracangt3', 'fmc_bmax', 'cb400_84', 'cafe_racer', 'superbike_v4', 'mx450f', 'mx450sx', 'mx125_2t'];
   function vfNurLivrees(auto) { return VF_NUR_LIVREES.indexOf(auto) >= 0 && !!(VF_LIVREES[auto] && VF_LIVREES[auto].length) && !!VF_LIVREE_VORGABE[auto]; }
   function vfOhneFarbe(auto) {
     if (typeof vfIstRallyeModus === 'function' && vfIstRallyeModus()) return true;
@@ -4711,8 +4735,8 @@
     if (vfIstFlugplatzModus()) return true;
     const rm = typeof $ === 'function' ? $('race-mode') : null;
     if (rm && rm.value === 'practice') return true;
-    // v1.8.265: Im Trainings-Raum des Internet-Mehrspielers duerfen Gaeste Heli/Flugzeug schon in der Lobby waehlen.
-    if (typeof im !== 'undefined' && im.an && im.raum && im.raum.plan && im.raum.plan.modus === 'practice') return true;
+    // v1.8.265 / v2.1.42: Im Internet-Mehrspieler duerfen Spieler jederzeit per Drohne/Heli/Flugzeug zuschauen (ohne Zeitwertung).
+    if (typeof im !== 'undefined' && im.an && im.raum) return true;
     return false;
   }
   function vfAutoListe() {
@@ -4755,6 +4779,9 @@
             { v: 'cb400_84', name: t('Murasama CB400 (1984)') },
             { v: 'cafe_racer', name: t('Albion 900 Café Racer') },
             { v: 'superbike_v4', name: t('Valenti Corse V4 RR') },
+            { v: 'mx450f', name: t('TerraCross 450F') },
+            { v: 'mx450sx', name: t('AlpenCross 450 SX') },
+            { v: 'mx125_2t', name: t('KuroCross 125 2T') },
             { v: 'v5r', name: 'Vulture V5.R (Speed Dreams)' }, { v: 'lynx220', name: 'Lynx 220 (Speed Dreams)' },
             { v: 'fmcgt4', name: 'FMC GT4 (Speed Dreams)' }, { v: 'boxer96', name: 'Boxer 96 (Speed Dreams)' },
             { v: 'cavallo360', name: 'Cavallo 360 (Speed Dreams)' },
@@ -4779,9 +4806,9 @@
         { v: VF_HELIKOPTER, name: t('RC Stunt Copter') + ' (WIP)' },
       ];
     }
-    if (((typeof vfIstRallyeModus === 'function' && vfIstRallyeModus()) || (typeof vfIstGravelModus === 'function' && vfIstGravelModus())) && typeof VF_RALLYE_AUTOS !== 'undefined') {   // 22.12.2026: Gravel Park wie Rallye
+    if (((typeof vfIstRallyeModus === 'function' && vfIstRallyeModus()) || (typeof vfIstGravelModus === 'function' && vfIstGravelModus())) && typeof VF_RALLYE_AUTOS !== 'undefined') {   // 22.12.2026: Gravel Park wie Rallye; v2.1.42: inkl. MX-Bikes
       const extra = typeof VF_RALLYE_NUR_AUTOS !== 'undefined' ? VF_RALLYE_NUR_AUTOS : [];
-      return extra.concat(voll.filter((a) => a.v === 'fmccentre04' || a.v === 'saxxon'));
+      return extra.concat(voll.filter((a) => a.v === 'mx450f' || a.v === 'mx450sx' || a.v === 'mx125_2t' || a.v === 'fmccentre04' || a.v === 'saxxon'));
     }
     return voll
       // v1.6.27 (Issue #15) und v1.7.132: RC Stunt Copter und RC Flugzeug, nur im Training, jetzt ganz am Ende.
@@ -4876,7 +4903,8 @@
     bmwm4gt3: 'm4gt3', ferrari296gt3: 'f296gt3', corvettec6r: 'c6r',
     ferrari499p: 'f499p', amggt3evo: 'amggt3', corvettec8r: 'z06gt3r', gtr_r34: 'rb26dett',
     vantagegte: 'vantagegt3', corvettec7: 'c6r', audir8lms: 'huracan', countach89: 'countach', huracangt3: 'huracan_gt3_evo',
-    fmc_bmax: 'fmc_ecoboost', cb400_84: 'cb400_twin', cafe_racer: 'cafe_twin900', superbike_v4: 'superbike_v4' };
+    fmc_bmax: 'fmc_ecoboost', cb400_84: 'cb400_twin', cafe_racer: 'cafe_twin900', superbike_v4: 'superbike_v4',
+    mx450f: 'mx_450_4t', mx450sx: 'mx_450_4t', mx125_2t: 'mx_125_2t' };
   // v2.0.9: live gerechnet haben auch die Rallyeautos und einige andere ihren eigenen Motor (MOTOR_SYNTH_AUTO, 80f2). v2.0.12: ein
   // neues Auto braucht hier nichts mehr, sein Motor steht mit `autos: ['<id>']` im Motorenkatalog 80f2-motorenkatalog.js.
   function vfMotorVon(id) {
@@ -4932,7 +4960,7 @@
     },
     motorrad: {
       id: 'motorrad', name: 'Motorräder', rang: 6,
-      autos: ['cb400_84', 'cafe_racer', 'superbike_v4'],
+      autos: ['cb400_84', 'cafe_racer', 'superbike_v4', 'mx450f', 'mx450sx', 'mx125_2t'],
     },
     rally: {
       id: 'rally', name: 'Rallye', rang: 7,
@@ -4955,6 +4983,7 @@
     { id: 'groupA', name: 'Rallye Gruppe A / WRC' },
     { id: 'histRwd', name: 'Rallye Historisch RWD' },
     { id: 'histFwd', name: 'Rallye Historisch FWD' },
+    { id: 'motocross', name: 'Motocross (MX)' },
   ];
   const VF_AUTO_KLASSE_MAP = (() => {
     const m = {};
@@ -4974,6 +5003,7 @@
     if (typeof VF_RALLYE_CAR_SPECS !== 'undefined' && VF_RALLYE_CAR_SPECS[id] && VF_RALLYE_CAR_SPECS[id].cls) {
       return VF_RALLYE_CAR_SPECS[id].cls;
     }
+    if (typeof vfIstMotorrad === 'function' && vfIstMotorrad(id)) return 'motocross';
     return '';
   }
   const VF_GEGNERFELD_STORE = 'omegasim-vf-gegnerfeld';
@@ -8350,7 +8380,8 @@
       const p = R[i];
       p.t += dt;
       if (p.t >= p.leben) { R.splice(i, 1); continue; }
-      p.y += p.steig * dt; p.x += p.vx * dt; p.z += p.vz * dt;
+      if (typeof vfVolRauchPhysik === 'function') vfVolRauchPhysik(p, dt);
+      else { p.y += p.steig * dt; p.x += p.vx * dt; p.z += p.vz * dt; }
     }
     vfStaubSchritt(dt, vMs);   // v1.7.95: Staub auf Rasen
     const aH = VF.dyn && VF.dyn.aH ? VF.dyn.aH : 0;
@@ -8376,7 +8407,7 @@
             leben: 0.75 + 0.65 * st + Math.random() * 0.3, steig: 0.9 + Math.random() * 0.6,
             vx: -fx * 1.2 + (Math.random() - 0.5) * 0.9, vz: -fz * 1.2 + (Math.random() - 0.5) * 0.9,
             s0: (0.5 + Math.random() * 0.25) / Math.sqrt(L), s1: (1.8 + 2.0 * st) / Math.pow(L, 0.25),
-            a0: Math.min(0.45, (0.10 + 0.26 * st) * Math.pow(L, 0.15)), dreh: Math.random() * 6.3, spin: (Math.random() - 0.5) * 2.5 });
+            a0: Math.min(0.45, (0.10 + 0.26 * st) * Math.pow(L, 0.15)), dreh: Math.random() * 6.3, spin: (Math.random() - 0.5) * 2.5, swirl: seite });
         }
       }
       return;
@@ -8394,7 +8425,7 @@
         leben: 1.2 + 0.9 * H + Math.random() * 0.4, steig: 1.2 + Math.random() * 0.8,
         vx: -fx * 1.5 + (Math.random() - 0.5) * 1.2, vz: -fz * 1.5 + (Math.random() - 0.5) * 1.2,
         s0: (0.7 + Math.random() * 0.3) / Math.sqrt(L), s1: (2.6 + 3.2 * H) / Math.pow(L, 0.25), a0: Math.min(0.6, (0.10 + 0.45 * H) * Math.pow(L, 0.15)), dreh: Math.random() * 6.3,
-        spin: (Math.random() - 0.5) * 3 });   // v1.7.17: Drehung der Ultra-Sprites
+        spin: (Math.random() - 0.5) * 3, swirl: seite });   // v1.7.17: Drehung der Ultra-Sprites
     }
   }
   // ---- STAUB AUF RASEN (v1.7.95) ----
@@ -8403,30 +8434,56 @@
   // mit Farbe (p.farbe), tief am Boden, kurzlebig, nach hinten und zur Seite geworfen. Menge mit dem Tempo (ab 1,5 m/s),
   // dichter beim Rutschen (Schraeglauf). Im Regen wenig (nasser Boden), dunkler (Schlamm). Mit der Rauch-Aufloesung skaliert.
   const VF_STAUB_FARBE = [0.62, 0.52, 0.38], VF_STAUB_NASS = [0.36, 0.30, 0.22];
+  const VF_MX_STAUB_FARBEN = [
+    [0.54, 0.46, 0.31], // 0: Wiese
+    [0.74, 0.48, 0.30], // 1: Lehm / MX Hardpack
+    [0.84, 0.72, 0.48], // 2: Duenensand
+    [0.44, 0.31, 0.21], // 3: Dunkler Waldboden
+    [0.64, 0.54, 0.40], // 4: FMX Rampe -> leichter Staub
+    [0.66, 0.62, 0.56], // 5: Schotter-Paddock
+  ];
   function vfStaubAufRasen() {
+    if (typeof vfMxAktiv === 'function' && vfMxAktiv()) return !VF.hubschrauber && !(VF.moto && VF.moto.airborne);
     return !!(VF.abseits && !VF.hubschrauber && VF.flaeche && VF.flaeche.art && VF.flaeche.art.art === 'rasen' && !(VF.hoehe && !VF.gel && !(VF.frei && VF.frei.relief) && vfHzSpieler && vfHzSpieler().z > 0.3));
   }
   function vfStaubSchritt(dt, vMs) {
     const R = VF.rauch || (VF.rauch = []);
-    if (!vfStaubAufRasen() || !(vMs > 1.5)) { VF.staubSoll = 0; return; }
+    const istMx = typeof vfMxAktiv === 'function' && vfMxAktiv();
+    const M = VF.moto || null;
+    if (!vfStaubAufRasen() || (!(vMs > 1.5) && !(istMx && M && ((M.rearSlip || 0) > 0.12 || (M.roostBurst || 0) > 0.05)))) { VF.staubSoll = 0; return; }
     const L = vfRauchStufe(), nass = vfRegenStaerke();
-    const rutsch = Math.min(1, Math.abs(VF.dyn && VF.dyn.aH ? VF.dyn.aH : 0) / 0.3);
-    VF.staubSoll = (VF.staubSoll || 0) + (3 + vMs * 1.1) * (1 + rutsch) * (1 - 0.7 * nass) * dt * L;
+    const rutsch = M
+      ? Math.min(1.6, (M.rearSlip || 0) * 1.4 + Math.abs(M.vy || 0) / 4.5 + ((M.roostBurst || 0) > 0 ? 0.9 : 0))
+      : Math.min(1, Math.abs(VF.dyn && VF.dyn.aH ? VF.dyn.aH : 0) / 0.3);
+    const rateBasis = istMx ? (6.5 + vMs * 2.1) * (1 + rutsch * 1.1) : (3 + vMs * 1.1) * (1 + rutsch);
+    VF.staubSoll = (VF.staubSoll || 0) + rateBasis * (1 - 0.55 * nass) * dt * L;
     const h = VF.h * Math.PI / 180, fx = Math.sin(h), fz = -Math.cos(h), rx = Math.cos(h), rz = Math.sin(h);
-    const farbe = [0, 1, 2].map((i) => VF_STAUB_FARBE[i] + (VF_STAUB_NASS[i] - VF_STAUB_FARBE[i]) * nass);
-    const wucht = Math.min(1, vMs / 18);
+    const basisCol = (istMx && M && M.surfMat >= 0 && VF_MX_STAUB_FARBEN[M.surfMat]) ? VF_MX_STAUB_FARBEN[M.surfMat] : VF_STAUB_FARBE;
+    const farbe = [0, 1, 2].map((i) => basisCol[i] + (VF_STAUB_NASS[i] - basisCol[i]) * nass);
+    const wucht = Math.min(1.2, vMs / 18);
+    const bodenY = (istMx && typeof vfHzSpieler === 'function') ? (vfHzSpieler().z || 0) : 0;
     while (VF.staubSoll >= 1) {
       VF.staubSoll -= 1;
       if (R.length >= VF_RAUCH_MAX * L * 1.5) R.shift();
-      const seite = Math.random() < 0.5 ? -1 : 1, hinten = VF_AUTO.L * (Math.random() < 0.7 ? 0.32 : -0.3), quer = VF_AUTO.B * 0.48 * seite;
+      const seite = Math.random() < 0.5 ? -1 : 1;
+      const hinten = M ? (VF_AUTO.L * 0.34) : (VF_AUTO.L * (Math.random() < 0.7 ? 0.32 : -0.3));
+      const quer = M ? ((Math.random() - 0.5) * 0.34) : (VF_AUTO.B * 0.48 * seite);
       const hell = 0.9 + Math.random() * 0.2;
-      R.push({ x: VF.x - fx * hinten + rx * quer, y: 0.25, z: VF.y - fz * hinten + rz * quer, t: 0,
-        leben: 0.7 + 0.6 * wucht + Math.random() * 0.4, steig: 0.5 + Math.random() * 0.7 + 0.6 * wucht,
-        vx: -fx * (1 + 2.5 * wucht) + rx * seite * (0.6 + Math.random()) + (Math.random() - 0.5),
-        vz: -fz * (1 + 2.5 * wucht) + rz * seite * (0.6 + Math.random()) + (Math.random() - 0.5),
-        s0: (0.4 + Math.random() * 0.3) / Math.sqrt(L), s1: (1.6 + 2.2 * wucht + Math.random()) / Math.pow(L, 0.25),
-        a0: Math.min(0.55, (0.22 + 0.25 * wucht + 0.1 * rutsch) * Math.pow(L, 0.15) * (1 - 0.5 * nass)), dreh: Math.random() * 6.3,
-        spin: (Math.random() - 0.5) * 2, farbe: farbe.map((c) => c * hell), staub: true });
+      R.push({ x: VF.x - fx * hinten + rx * quer, y: bodenY + 0.28, boden: bodenY, z: VF.y - fz * hinten + rz * quer, t: 0,
+        leben: (istMx ? 0.95 : 0.7) + 0.65 * wucht + Math.random() * 0.45,
+        steig: (istMx ? 0.85 : 0.5) + Math.random() * 0.85 + 0.75 * wucht,
+        vx: -fx * (1.4 + 3.2 * wucht) + rx * seite * (0.6 + Math.random()) + (Math.random() - 0.5),
+        vz: -fz * (1.4 + 3.2 * wucht) + rz * seite * (0.6 + Math.random()) + (Math.random() - 0.5),
+        s0: ((istMx ? 0.52 : 0.4) + Math.random() * 0.32) / Math.sqrt(L),
+        s1: ((istMx ? 2.2 : 1.6) + 2.4 * wucht + Math.random()) / Math.pow(L, 0.25),
+        a0: Math.min(0.62, ((istMx ? 0.30 : 0.22) + 0.26 * wucht + 0.12 * Math.min(1, rutsch)) * Math.pow(L, 0.15) * (1 - 0.45 * nass)),
+        dreh: Math.random() * 6.3,
+        spin: (Math.random() - 0.5) * 2.4, swirl: seite, farbe: farbe.map((c) => c * hell), staub: true });
+      if (wucht > 0.15 && Math.random() < (istMx ? 0.55 : 0.35) && typeof vfVolStaubKiesSpawn === 'function') {
+        vfVolStaubKiesSpawn(R, { x: VF.x - fx * hinten + rx * quer, y: bodenY + 0.24, z: VF.y - fz * hinten + rz * quer,
+          vx: -fx * (2.8 + 6.0 * wucht) + rx * seite * 1.4, vz: -fz * (2.8 + 6.0 * wucht) + rz * seite * 1.4,
+          boden: bodenY, farbe, n: istMx ? 2 : 1, maxCap: Math.round(VF_RAUCH_MAX * L * 1.5), wucht });
+      }
     }
   }
   // Ein Ikosaeder mit Radius 1, Flaechen grau abgestuft (oben heller), 6 Zahlen je Ecke wie die Farbmodelle.
@@ -9710,6 +9767,7 @@
     return null;
   }
   function vfRundeAnLinie(jetzt) {
+    if (VF.ohneWertung || VF.drohneZuschauer) return;
     if (VF.rundeAb) {
       const strafenAn = typeof raceStrafenAktiv === 'function' && raceStrafenAktiv();
       const strafeMs = strafenAn ? Math.round((VF.abseitsRundeMs || 0) * 2) : 0;
@@ -11097,6 +11155,7 @@
   }
   // Je Flugschritt: geht der Flug durch das naechste Tor (oder durch Start/Ziel)?
   function vfHubToreSchritt(vorX, vorY) {
+    if (VF.ohneWertung || VF.drohneZuschauer) return;
     const T = VF.hubTore;
     if (!T) return;
     const a = [vorX, vorY], b = [VF.x, VF.y], hoch = (VF.z || 0) <= vfTorH();
@@ -12303,7 +12362,7 @@
     const abGrenze = ek ? (vfHalbW() + bucht + (hatEk ? ekW : 0.35) + VF_AUTO.B * 0.35) : ((ohneKerb ? vfHalbW() : vfHalbW() * 1.19) + bucht + VF_AUTO.B * 0.3);
     // 22.12.2026 (Gravel Park): unterschiedlich breite Bahn - neben der Bahn heisst: Wagenmitte ausserhalb der DXF-Flaeche (Raster).
     const gpRaster = !!(VF.frei && VF.frei.raster);
-    const ab = gpRaster ? vfRasterBelag(VF.x, VF.y) === 0 : Math.abs(o.quer) > abGrenze;
+    const ab = (VF.frei && VF.frei.offen) ? false : (gpRaster ? vfRasterBelag(VF.x, VF.y) === 0 : Math.abs(o.quer) > abGrenze);
     if (ab && !VF.abseits) VF.abseitsSeit = rennZeitJetzt();
     VF.abseits = ab;
     if (VF.rundeAb && !VF.hubschrauber && !VF.rallye) {
@@ -12771,6 +12830,7 @@
     VF.dyn = { vy: 0, r: 0 };
     VF.dp = null; VF.handbremse = false;   // v1.6.54 Drift
     VF.feder = null; VF.haubeAx = 0;
+    if (VF.moto) { VF.moto.airborne = false; VF.moto.airZ = 0; VF.moto.vz = 0; VF.moto.whipYaw = 0; VF.moto.whipRoll = 0; VF.moto.airPitch = 0; VF.moto.vx = 0; VF.moto.groundZInit = false; }
     if (VF.modus === 'knockout') {
       VF.koLeben = Math.max(0, VF.koLeben - 1);
       showHudToast(t('Leben verloren') + ' · ' + VF.koLeben);
@@ -13374,6 +13434,7 @@
   }
   function vfCockpitSpiegelPass(gl) {
     if (!VF.aktiv || !VF.modell || !VF.tprog || VF.flieger || VF.heliModell || VF.zuschauer || VF.laedt) return;
+    if (VF.modell.meta && VF.modell.meta.motorrad && !(VF.modell.ck && VF.modell.ck.spiegel && VF.modell.ck.spiegel.length)) return;
     if (typeof vfWacheStufe === 'function' && vfWacheStufe() >= 2) return;
     if (VF.ckSpiegelKaputt) return;
     const M = VF.modell, ckMeta = (M.vrCockpit && typeof M.vrCockpit === 'object' && M.vrCockpit.meta) || null;
@@ -14152,8 +14213,8 @@
   window.addEventListener('blur', () => { VF.tasten = {}; });
   function vfDrehEingabe() {
     let x = 0, y = 0;
-    // Im Helikopter-Modus gehoert der rechte Stick dem Flug (pitch/roll), nicht der Kamera.
-    const s = VF.hubschrauber ? null : VF.stick;
+    // Im Helikopter-Modus und beim MX Dual-Stick MotoWhip gehoert der rechte Stick der Lage, nicht der Kamera.
+    const s = (VF.hubschrauber || (VF.moto && VF.moto.P && VF.moto.P.offroad)) ? null : VF.stick;
     if (s && performance.now() - s.t < VF_DREH_PAD_MS) { x = s.x; y = s.y; }
     const k = VF.tasten;
     if (k) { x += (k.rechts ? 1 : 0) - (k.links ? 1 : 0); y += (k.runter ? 1 : 0) - (k.hoch ? 1 : 0); }
@@ -14457,13 +14518,14 @@
     // Bruecke (aus PR 4 von gnen54): die Kamera faehrt mit hoch; im Auto (Haube, Fahrer) neigt sich der Blick mit
     // der Rampe.
     const H0 = vfHzSpieler();
+    const hatMx = typeof vfMxAktiv === 'function' && vfMxAktiv();
     // v1.8.274: Kamera neigt sich bergauf/bergab weich mit der Fahrbahnsteigung (Verfolger, Nah, Naeher & Haube).
-    const pZiel = ((VF.gel || VF.rallye) && VF.gelP !== undefined) ? VF.gelP : (H0.p || 0);
+    const pZiel = ((VF.gel || VF.rallye || hatMx) && VF.gelP !== undefined) ? VF.gelP : (H0.p || 0);
     if (dt > 0) VF.kamPitch = (VF.kamPitch === undefined ? pZiel : VF.kamPitch + (pZiel - VF.kamPitch) * (1 - Math.exp(-dt / 0.14)));
     else if (VF.kamPitch === undefined) VF.kamPitch = pZiel;
     const pK = VF.kamPitch || 0, tanP = Math.tan(pK);
-    if (VF.gel || VF.rallye) {
-      // v1.8.70 / v1.8.274 (echte Strecke & Infinite Rallye): Verfolger neigen sich bergauf/bergab weich mit, Motorhaube folgt Steigung und Querneigung.
+    if (VF.gel || VF.rallye || hatMx) {
+      // v1.8.70 / v1.8.274 (echte Strecke, Infinite Rallye & MX Compound): Verfolger neigen sich bergauf/bergab weich mit, Motorhaube folgt Steigung und Querneigung.
       if (id === 'fahrer' || id === 'fahrerzoom' || id === 'tv') return k;
       const innenE = id === 'haube' || id === 'cockpit', obenE = id === 'oben';
       // v2.0.15 Rallye: die Verfolger folgen dem Gelaende weich und nicht dem Aufbau (so sieht man das Auto federn und springen),
@@ -14475,10 +14537,10 @@
       const neigA = innenE ? Math.sin(H.p || 0) * dVorA : (obenE ? 0 : tanP * dVorA * 0.85);
       const neigZ = innenE ? Math.tan(H.p || 0) * weitE : (obenE ? 0 : tanP * dVorZ * 0.85);
       const auge = [k.auge[0], k.auge[1] + H.z + neigA, k.auge[2]];
-      const bodenY = VF.rallye && typeof vfRallyeBodenH === 'function' ? vfRallyeBodenH(VF.rallye, auge[0], auge[2]) : vfGelFlaeche(auge[0], auge[2]);
+      const bodenY = hatMx && typeof vfMxBoden === 'function' ? vfMxBoden(auge[0], auge[2]).z : (VF.rallye && typeof vfRallyeBodenH === 'function' ? vfRallyeBodenH(VF.rallye, auge[0], auge[2]) : vfGelFlaeche(auge[0], auge[2]));
       if (!innenE) auge[1] = Math.max(auge[1], bodenY + 1.35);
       const E = Object.assign({}, k, { auge, ziel: [k.ziel[0], k.ziel[1] + H.z + neigZ, k.ziel[2]] });
-      if (innenE && (H.r || k.oben)) {
+      if (innenE && !VF.moto && (H.r || k.oben)) {
         const w = VF.h * Math.PI / 180;
         const rEff = (H.r || 0) - (VF.rallye ? 0 : (VF.feder ? VF.feder.ph * vfFederSicht() : 0));
         E.oben = [Math.cos(w) * Math.sin(rEff) * -1, Math.cos(rEff), Math.sin(w) * Math.sin(rEff) * -1];
@@ -15424,7 +15486,7 @@
       if (vrCockpit && (t._fahrer || (ckAusbl && ckAusbl.indexOf(t.name) >= 0))) continue;
       if (spiegel && t._glasArt) continue;   // Lampenglas: die Lampe darunter genuegt dem Spiegelbild
       const gW0 = (M.wrackW && M.wrackW.get(t)) || (M.animW && M.animW.get(t)) || aufbau;
-      const gW = (vrCockpit && !t._glasArt) ? vfKette(gW0, vfT(0, 0.58, -0.08), vfS(1.022, 1.022, 1.022), vfT(0, -0.58, 0.08)) : gW0;
+      const gW = (vrCockpit && !t._glasArt && !(M.meta && M.meta.motorrad)) ? vfKette(gW0, vfT(0, 0.58, -0.08), vfS(1.022, 1.022, 1.022), vfT(0, -0.58, 0.08)) : gW0;
       const gIbo = t._ibo || Q.ibo;
       if (t._glasArt === 1) {
         const re = (M._hatRlMesh ? (bremst ? 1.15 : (lk > 0 ? 0.55 * lk : 0.02)) : (bremst ? 2.60 : (lk > 0 ? 1.20 * lk : 0.03))) * (arL ? arL.emis : 1);
@@ -15552,8 +15614,14 @@
       setze(VF_EINS, farbe, 0, staerke, 1, 0, 0, 0);
       flaeche(ecken, M.glanz);
     };
-    const hatFrontDef = !!(M.meta && M.meta.lichter && Array.isArray(M.meta.lichter.front));
-    const frontLichter = hatFrontDef ? M.meta.lichter.front : [[d.breite * 0.35, d.hoehe * 0.5, d.laenge / 2 - 0.15, 0.15], [-d.breite * 0.35, d.hoehe * 0.5, d.laenge / 2 - 0.15, 0.15]];
+    const lichtDef = (M.meta && M.meta.lichter) || null;
+    const istMxOhneLicht = !!(M.meta && M.meta.motocross);
+    const hatFrontDef = !!(lichtDef && Array.isArray(lichtDef.front));
+    const hatRueckDef = !!(lichtDef && Array.isArray(lichtDef.rueck));
+    const hatBremsDef = !!(lichtDef && Array.isArray(lichtDef.brems));
+    const frontLichter = hatFrontDef ? lichtDef.front : (istMxOhneLicht ? [] : [[d.breite * 0.35, d.hoehe * 0.5, d.laenge / 2 - 0.15, 0.15], [-d.breite * 0.35, d.hoehe * 0.5, d.laenge / 2 - 0.15, 0.15]]);
+    const rueckLichter = hatRueckDef ? lichtDef.rueck : (istMxOhneLicht ? [] : [[d.breite * 0.35, d.hoehe * 0.5, -d.laenge / 2 + 0.15, 0.14], [-d.breite * 0.35, d.hoehe * 0.5, -d.laenge / 2 + 0.15, 0.14]]);
+    const bremsLichter = hatBremsDef ? lichtDef.brems : (istMxOhneLicht ? [] : [[d.breite * 0.35, d.hoehe * 0.5, -d.laenge / 2 + 0.15, 0.15], [-d.breite * 0.35, d.hoehe * 0.5, -d.laenge / 2 + 0.15, 0.15]]);
     if (lk > 0) {
       const nl = vfNachtLicht(), nassK = typeof vfRegenStaerke === 'function' ? vfRegenStaerke() : 0;
       if (frontLichter.length && lk >= 0.95 && (nl > 0.05 || nassK > 0.2) && !(T.u3 && VF.u3P) && !spiegel) {
@@ -15566,13 +15634,13 @@
       if (vorSicht > 0.01 && frontLichter.length) {
         punkteGruppe(frontLichter, 1.05 + 0.42 * nl, swTint, (0.65 + 0.45 * nl) * lk * vorSicht);
       }
-      if (rueckSicht > 0.01) {
-        punkteGruppe(M.meta.lichter.rueck && M.meta.lichter.rueck.length ? M.meta.lichter.rueck : [[d.breite * 0.35, d.hoehe * 0.5, -d.laenge / 2 + 0.15, 0.14], [-d.breite * 0.35, d.hoehe * 0.5, -d.laenge / 2 + 0.15, 0.14]],
+      if (rueckSicht > 0.01 && rueckLichter.length) {
+        punkteGruppe(rueckLichter,
           1.05, VF_TINT_PUNKT_RL, 0.40 * lk * rueckSicht);
       }
     }
-    if (bremst && rueckSicht > 0.01) {
-      punkteGruppe(M.meta.lichter.brems && M.meta.lichter.brems.length ? M.meta.lichter.brems : [[d.breite * 0.35, d.hoehe * 0.5, -d.laenge / 2 + 0.15, 0.15], [-d.breite * 0.35, d.hoehe * 0.5, -d.laenge / 2 + 0.15, 0.15]],
+    if (bremst && rueckSicht > 0.01 && bremsLichter.length) {
+      punkteGruppe(bremsLichter,
         1.20, VF_TINT_PUNKT_BL, 0.52 * rueckSicht);
     }
     }
@@ -15646,7 +15714,7 @@
               alt: {} };
     const lcKlick = (art) => (e) => {
       e.stopPropagation();
-      const eff = typeof vfLcEffektivStufen === 'function' ? vfLcEffektivStufen(vfAutoWahl()) : { hatTc: true, hatAbs: true };
+      const eff = typeof vfLcEffektivStufen === 'function' ? vfLcEffektivStufen(vfPhysikAutoWahl()) : { hatTc: true, hatAbs: true };
       if ((art === 'tc' && !eff.hatTc) || (art === 'abs' && !eff.hatAbs)) {
         showHudToast(art === 'tc'
           ? t('Dieses Fahrzeug hat serienmäßig keine Traktionskontrolle (unter Optionen > Virtuell anpassbar).')
@@ -15721,6 +15789,8 @@
     // v1.9.14 BESTELLT: "Verbessere die Drivatars." Der Drivatar direkt vor dir (Name und Herkunft), in der Moduszeile.
     const dvVor = vfDvVorDirText();
     if (dvVor) modusTxt += (modusTxt ? ' · ' : '') + dvVor;
+    if (VF.ohneWertung || VF.drohneZuschauer) modusTxt += (modusTxt ? ' · ' : '') + t('Kein Auto: Zeiten werden nicht gezählt');
+    else if (vfBopAutoId() && !VF.hubschrauber && !VF.zuschauer && vfPhysikAutoWahl() === vfBopAutoId()) modusTxt += (modusTxt ? ' · ' : '') + t('BoP') + ': ' + vfAutoName(vfBopAutoId());
     txt(u.modus, 'm', modusTxt);
     // v1.8.175: dezente Verbindungs-Anzeige im virtuellen Mehrspieler (hoechstens 1 Hz, kein Layout).
     if (typeof imHudBadgeUpdate === 'function') imHudBadgeUpdate();
@@ -15798,7 +15868,7 @@
       const lcAn = typeof vfHandling === 'function' && vfHandling() === 'librecorsa' && !VF.hubschrauber;
       if (A.lcAn !== lcAn) { A.lcAn = lcAn; u.lc.box.hidden = !lcAn; }
       if (lcAn) {
-        const stf = typeof vfLcEffektivStufen === 'function' ? vfLcEffektivStufen(vfAutoWahl()) : Object.assign({ hatTc: true, hatAbs: true }, vfLcStufen()), dyn = VF.dyn || {};
+        const stf = typeof vfLcEffektivStufen === 'function' ? vfLcEffektivStufen(vfPhysikAutoWahl()) : Object.assign({ hatTc: true, hatAbs: true }, vfLcStufen()), dyn = VF.dyn || {};
         if (u.lc.tc) {
           txt(u.lc.tc, 'lct', stf.hatTc ? 'TC ' + stf.tc : 'TC —');
           const tcAus = !stf.hatTc;
@@ -15831,7 +15901,7 @@
         const lcAn = typeof vfHandling === 'function' && vfHandling() === 'librecorsa' && !VF.hubschrauber;
         if (A.ckLcAn !== lcAn) { A.ckLcAn = lcAn; u.ck.elek.hidden = !lcAn; }
         if (lcAn) {
-          const stf = typeof vfLcEffektivStufen === 'function' ? vfLcEffektivStufen(vfAutoWahl()) : Object.assign({ hatTc: true, hatAbs: true }, vfLcStufen()), dyn = VF.dyn || {};
+          const stf = typeof vfLcEffektivStufen === 'function' ? vfLcEffektivStufen(vfPhysikAutoWahl()) : Object.assign({ hatTc: true, hatAbs: true }, vfLcStufen()), dyn = VF.dyn || {};
           if (u.ck.tc) {
             txt(u.ck.tc, 'cklct', stf.hatTc ? 'TC ' + stf.tc : 'TC —');
             const tcAus = !stf.hatTc;
@@ -16583,9 +16653,11 @@
     // Fahrt fuehrt dann kein eigenes Rennen (Training, keine eigene Ampel) und endet mit dem Rennen.
     VF.extern = opts.extern || null;
     VF.zuschauer = !!opts.zuschauer;
+    VF.drohneZuschauer = !!opts.drohneZuschauer;
+    VF.ohneWertung = !!(opts.ohneWertung || opts.drohneZuschauer);
     VF.zuschauerPid = '';
     VF.zuschauerLeer = false;
-    VF.mpZeiten = !!opts.mpZeiten;   // v1.8.266: Rundenzeiten auch im virtuellen Mehrspieler / Taeglichen Training speichern
+    VF.mpZeiten = !!opts.mpZeiten && !VF.ohneWertung;   // v1.8.266 / v2.1.42: keine Zeiten speichern ohne Auto
     // v1.8.267: Laufzeit-Zwang (Fahrgefuehl, Spritverbrauch, Reifenverschleiss, Fahrzeug) nur fuer diese Fahrt.
     vfMpZwangSetzen(opts.zwang || null);
     VF.mpFuelVorher = null;
@@ -16651,6 +16723,7 @@
       + '<div class="vf-touch-heli vf-touch-heli-r"><div class="vf-touch-knauf"></div><span class="vf-touch-hinweis">' + t('Neigen / Rollen') + '</span></div></div>'
       + vfLadebildHtml((() => {
           if (istRallye && typeof vfRallyeVorschauSvg === 'function') return vfRallyeVorschauSvg();
+          if (frei && frei.mxCompound && typeof vfMxVorschauSvg === 'function') return vfMxVorschauSvg();
           if (frei && frei.flugplatz && typeof vfFlugplatzVorschauSvg === 'function') return vfFlugplatzVorschauSvg();
           try { return vfLadeKarteDrehen(vfLadeKarteSvg(tiles, frei ? frei.pts : null), window.innerWidth, window.innerHeight); } catch (e) { return ''; }
         })());
@@ -16747,10 +16820,10 @@
     VF.gl = gl; VF.cv = cv; VF.schicht = schicht; VF.hud = schicht.querySelector('.vf-hud');
     if (VF.u3) vfU3NaturStart(gl);   // v2.0.8: Baeume und Wolken laden im Hintergrund (60r-ultra-natur.js)
     VF.grafik = vfGrafikQual();   // v1.3.113: einmal je Fahrt, damit kein localStorage je Bild
-    VF.ultra = vfGrafikUltra(); VF.spuren = null; VF.spurLetzt = null; VF.ultraRauch = undefined;   // v1.7.17 (neuer Grafikkontext je Fahrt)
+    VF.ultra = vfGrafikUltra(); VF.spuren = null; VF.spurLetzt = null; VF.ultraRauch = undefined; VF.volRauch = null;   // v1.7.17 (neuer Grafikkontext je Fahrt)
     VF.wache = null; VF.letztRoh = 0;   // v1.5: Bildraten-Wache je Fahrt neu
     vfU3Vorab(gl, 0);   // v2.0.8: Shader nebenher uebersetzen (60q-ultra-werkstoff.js)
-    VF.tz = istRallye ? VF_TAGESZEITEN[0] : vfTzMitHimmel(vfTageszeit(), vfHimmelArt());   // v1.5: Tageszeit je Fahrt einmal; v1.7.70 mit Bewoelkung; v1.9.77 Rallye fest Mittag/Klar
+    VF.tz = vfTzMitHimmel(vfTageszeit(), istRallye ? 'klar' : vfHimmelArt());   // v1.5 / v2.1.42: Tageszeit auch in Infinite Rallye frei waehlbar
     VF.dunstF = vfDunstFarbe(vfTz());   // v1.5.94 (G3)
     VF.sichtAn = vfSichtTempoAn();      // v1.5.94 (G7)
     VF.fovPlus = 0; VF.kerbJetzt = false; VF.umw = null; VF.umwKaputt = false; VF.umwPrefProg = null; VF.bremsScheibe = null; VF.regenFluss = null;
@@ -16803,6 +16876,7 @@
     // v1.3.39: Flaechen mit Texturen (die Pixel entstehen nur beim ersten Mal) und der feste Platz der
     // Kamera "Fahrer am Rand".
     try { VF.flaeche = vfFlaechenBauen(gl, ptsVoll, ptsVoll === VF.pts ? VF.nrm : trackNormals(ptsVoll), tiles, VF.grafik); } catch (e) { vfMpUmgSetzen(null); schicht.remove(); document.body.classList.remove('vf-an'); showHudToast('WebGL: ' + e.message); return false; }
+    if (frei && frei.mxCompound && typeof vfMxCompoundBauen === 'function') { try { vfMxCompoundBauen(gl); } catch (e) { log('MX Compound: ' + e.message, 'warn'); } }
     // v2.0.8: im Zimmer spiegelt auch der Randstreifen den Raum (das Probeprogramm aus vfU3Bereit kannte ihn noch nicht).
     if (VF.u3P && vfU3Raum()) VF.u3P.hart = {};
     vfU3Vorab(gl, 1);
@@ -16959,7 +17033,7 @@
     if (VF.hubschrauber && !VF.flieger && !VF.heliModell) vfHubModellLaden(gl);   // TREX 700 nachladen (Kasten bleibt bis dahin)
     VF.geistAuto = vfAutoBauen(gl, [0.45, 0.75, 1.0]);
     VF.geist = { an: vfGeistAn() && !VF.hubschrauber, aufzeichnung: [], beste: null, aktiv: false, zeit: 0, t: 0, i: 0, x: 0, y: 0, h: 0 };
-    VF.modell = null; VF.modellFehl = false; VF.radModell = null; VF.radFehl = false; VF.P = vfHandlingProfil(VF_GT3); VF.feder = null; VF.haubeAx = 0; VF.raddreh = 0;
+    VF.modell = null; VF.modellFehl = false; VF.radModell = null; VF.radFehl = false; VF.P = vfHandlingProfil(VF_GT3, vfPhysikAutoWahl()); VF.feder = null; VF.haubeAx = 0; VF.raddreh = 0;
     VF.texOffen = 0; VF.texGesamt = 0;   // Ladebild: Bilder der Modelle dieser Fahrt
     VF.tyreTemp = 0;   // v1.3.5: jede Fahrt beginnt mit kalten Reifen (vorher blieb die alte Temperatur stehen)
     VF.rauch = []; VF.rauchPuffer = null; VF.driftHitze = 0; VF.rauchSoll = 0;   // v1.6.27 Drift-Rauch
@@ -17028,22 +17102,30 @@
           // Ausgaben mit festem Fahrverhalten (ManyLaps, BESTELLT: "say that they all drive the same") setzen
           // window.OMEGA_PHYSIK (Fahrdaten eines Autos); jedes Modell faehrt dann damit. OmegaSim: die Daten des Modells.
           // PR 24 (gnen54): Kasten (Kollision, Rand) aus den Massen des Modells; mit festen Fahrdaten aus diesen.
-          vfAutoMasseSetzen((typeof window !== 'undefined' && window.OMEGA_PHYSIK) || daten.meta.physik);
-          VF.P = vfHandlingProfil(vfPhysikAus((typeof window !== 'undefined' && window.OMEGA_PHYSIK) || daten.meta.physik), typeof window !== 'undefined' && window.OMEGA_PHYSIK ? '' : daten.meta.kennung);
-          // PR von gnen54 (06.12.2026): eigene Rueckschaltdrehzahl je Auto (physik.rueckschaltRpm), z. B. AMG GT
-          // schaltet frueher herunter. Hoechstens 5300 U/min (mindestens 1000 U/min unter der kleinsten Drehzahl nach dem
-          // Hochschalten, GT3-Getriebe 5585), sonst schaltet die Automatik hoch und sofort wieder herunter. Beim Beenden zurueck.
-          const phR = daten.meta.physik || {};
-          if (phR.rueckschaltRpm && physEngine && physEngine.config) {
-            if (VF.downshiftVorher === undefined) VF.downshiftVorher = physEngine.config.downshiftRpm;
-            physEngine.config.downshiftRpm = Math.min(phR.rueckschaltRpm, 5300);
+          const bopId = vfPhysikAutoWahl();
+          const bopAnders = bopId && bopId !== vfAutoWahl() && !(typeof window !== 'undefined' && window.OMEGA_PHYSIK);
+          const physAnwenden = (physMeta, physKennung) => {
+            if (!VF.aktiv || VF.gl !== gl) return;
+            vfAutoMasseSetzen((typeof window !== 'undefined' && window.OMEGA_PHYSIK) || physMeta.physik);
+            VF.P = vfHandlingProfil(vfPhysikAus((typeof window !== 'undefined' && window.OMEGA_PHYSIK) || physMeta.physik), typeof window !== 'undefined' && window.OMEGA_PHYSIK ? '' : physKennung);
+            const phR = physMeta.physik || {};
+            if (phR.rueckschaltRpm && physEngine && physEngine.config) {
+              if (VF.downshiftVorher === undefined) VF.downshiftVorher = physEngine.config.downshiftRpm;
+              physEngine.config.downshiftRpm = Math.min(phR.rueckschaltRpm, 5300);
+            }
+            vfGetriebeSetzen(phR.getriebe);
+            VF.leistungF = phR.leistungFaktor > 0 ? +phR.leistungFaktor : 1;
+            VF.vmaxF = phR.vmaxFaktor > 0 ? Math.min(1, +phR.vmaxFaktor) : 1;
+            VF.momentU = phR.drehmomentUnten > 0 ? Math.min(1, +phR.drehmomentUnten) : 0;
+          };
+          if (bopAnders) {
+            physAnwenden(daten.meta, bopId);
+            vfModellDaten(vfModellPfad(bopId)).then((bopDaten) => {
+              if (bopDaten && bopDaten.meta) physAnwenden(bopDaten.meta, bopId);
+            }).catch(() => {});
+          } else {
+            physAnwenden(daten.meta, daten.meta.kennung);
           }
-          vfGetriebeSetzen(phR.getriebe);   // eigene Gangabstufung je Auto (PR Gnen54, Baja-Kaefer)
-          // PR Gnen54 (14.12.2026): eigene Motorleistung je Auto (physik.leistungFaktor, physik.vmaxFaktor, physik.drehmomentUnten).
-          // Wirkt nur waehrend der virtuellen Fahrt, siehe vfLeistungHalten.
-          VF.leistungF = phR.leistungFaktor > 0 ? +phR.leistungFaktor : 1;
-          VF.vmaxF = phR.vmaxFaktor > 0 ? Math.min(1, +phR.vmaxFaktor) : 1;
-          VF.momentU = phR.drehmomentUnten > 0 ? Math.min(1, +phR.drehmomentUnten) : 0;
         }).catch(() => { if (VF.gl === gl) VF.modellFehl = true; showHudToast(t('Auto-Modell nicht ladbar – es fährt der Kasten')); });
       }
     }
@@ -17100,7 +17182,7 @@
     if (!VF.rallye && !VF.hubschrauber && !VF.zuschauer) vfNpcStarten(gl, start);
     VF.hubTorPuffer = null;
     VF.hubTore = null;
-    if (VF.hubschrauber) { try { VF.hubTore = vfHubToreBauen(); } catch (e) { VF.hubTore = null; } }
+    if (VF.hubschrauber && !VF.drohneZuschauer && !VF.ohneWertung) { try { VF.hubTore = vfHubToreBauen(); } catch (e) { VF.hubTore = null; } }
     try { vfTouchAktualisieren(); } catch (e) { /* egal */ }   // v1.6.37: Heli-Sticks erst jetzt bekannt (VF.hubschrauber)
     physEngine.state.speedKmh = 0;
     if (typeof pcBridgeStart === 'function') pcBridgeStart();
@@ -17536,7 +17618,7 @@
     // Strecke auf FAHREN); uebrige Punkte klar in Auto und Umgebung gruppieren und untereinander ordnen.
     const rallyeAn = typeof vfIstRallyeModus === 'function' && vfIstRallyeModus();
     const flugAn = typeof vfIstFlugplatzModus === 'function' && vfIstFlugplatzModus();
-    const auchGarage = rallyeAn ? [] : flugAn ? ['Tageszeit', 'Himmel'] : ['Tageszeit', 'Himmel', 'NPCs', 'Gegnerfeld'];
+    const auchGarage = rallyeAn ? ['Tageszeit'] : flugAn ? ['Tageszeit', 'Himmel'] : ['Tageszeit', 'Himmel', 'NPCs', 'Gegnerfeld'];
     vfZeilenWahl(host, VF_GARAGE_ENTFERNT.concat(
       VF_OPT_FAHRT, VF_OPT_DARSTELLUNG, VF_OPT_STRECKE, VF_OPT_HELI, VF_OPT_NPC,
     ).filter((x) => auchGarage.indexOf(x) < 0)).forEach((z) => z.remove());
@@ -17946,7 +18028,7 @@
         rechts.appendChild(zh);
       }
       // v1.8.13 / v1.8.45 / v2.1.24: ABS- und TC-Stufe nur im Simulations-Handling; zeigt pro Auto realistisch ob verbaut.
-      const effH = typeof vfLcEffektivStufen === 'function' ? vfLcEffektivStufen(vfAutoWahl()) : Object.assign({ hatTc: true, hatAbs: true }, vfLcStufen());
+      const effH = typeof vfLcEffektivStufen === 'function' ? vfLcEffektivStufen(vfPhysikAutoWahl()) : Object.assign({ hatTc: true, hatAbs: true }, vfLcStufen());
       for (const art of (vfHandling() === 'librecorsa' ? ['tc', 'abs'] : [])) {
         const hat = art === 'tc' ? effH.hatTc : effH.hatAbs;
         const n = vfLcStufen()[art];
@@ -17968,14 +18050,16 @@
       la.insertAdjacentHTML('beforeend', '<small>' + t('Zuschauer, Vorbeifahrten, Vögel und nachts Grillen während der virtuellen Fahrt (ab Werk aus). Regen, Donner und Wind hörst du immer. Beim echten Fahren gilt der Schalter unter Optionen > Ton.') + '</small>');
       rechts.appendChild(za);
     }
-    // v1.5 (WIP): Tageszeit (Farbstimmung), in Performance und Quality.
-    if (!rallyeAus) {
+    // v1.5 / v2.1.42 (WIP): Tageszeit (Farbstimmung) auch in Infinite Rallye waehlbar; Himmel bleibt bei Rallye wettergesteuert.
+    {
       const tzA = VF_TAGESZEITEN.indexOf(vfTageszeit());
       const tzWahl = (d) => { vfTageszeitSetzen(VF_TAGESZEITEN[(tzA + d + VF_TAGESZEITEN.length) % VF_TAGESZEITEN.length].id); vfGarageNeu(); };
       const tzZeile = garWertZeile(t('Tageszeit'), t(VF_TAGESZEITEN[tzA].name), () => tzWahl(-1), () => tzWahl(1));
       tzZeile.querySelector('.gk-l').insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span>');
       tzZeile.dataset.feld = 'tageszeit';
       rechts.appendChild(tzZeile);
+    }
+    if (!rallyeAus) {
       {
         const hA = VF_HIMMEL.findIndex((x) => x.id === vfHimmelArt());
         const hWahl = () => { vfHimmelSetzen(VF_HIMMEL[(hA + 1) % VF_HIMMEL.length].id); vfGarageNeu(); };
@@ -18480,17 +18564,21 @@
     if (VF.zeitFlushTimer) { clearTimeout(VF.zeitFlushTimer); VF.zeitFlushTimer = null; }
     const warAktiv = !!VF.aktiv;
     const warExtern = VF.extern;
-    const warZuschauer = !!VF.zuschauer;
-    if (VF.aktiv && !warZuschauer) vfZeitenAbschluss();
+    const warZuschauer = !!(VF.zuschauer || VF.drohneZuschauer);
+    const warOhneWertung = !!(VF.zuschauer || VF.drohneZuschauer || VF.ohneWertung);
+    if (VF.aktiv && !warOhneWertung) vfZeitenAbschluss();
     vfMpUmgSetzen(null);   // v1.8.265: Mehrspieler-Umgebung sauber zuruecknehmen (Solo-Wahl bleibt unberuehrt)
     vfMpZwangAufraeumen(); // v1.8.267: Mehrspieler-Zwang sauber zuruecknehmen (Solo-Wahl bleibt unberuehrt)
     if (VF.ar) { const ar = VF.ar; VF.ar = null; try { if (typeof vfArAufraeumen === 'function') vfArAufraeumen(ar); } catch (e) { /* egal */ } }
     if (VF.vr) { const vr = VF.vr; VF.vr = null; try { if (typeof vfVrAufraeumen === 'function') vfVrAufraeumen(vr); } catch (e) { /* egal */ } }
     if (VF.marker) { const mk = VF.marker; VF.marker = null; try { if (typeof vfMkAufraeumen === 'function') vfMkAufraeumen(mk); } catch (e) { /* egal */ } }
     if (typeof vfRallyeBeenden === 'function') { try { vfRallyeBeenden(VF.gl); } catch (e) { VF.rallye = null; VF.rp = null; } }
+    if (typeof vfMxCompoundWeg === 'function') { try { vfMxCompoundWeg(VF.gl); } catch (e) { VF.mx = null; } }
     VF.frei = undefined;
     VF.extern = null;   // v1.8.265: kein haengendes extern === 'rennen' nach Fahrtende
     VF.zuschauer = false;
+    VF.drohneZuschauer = false;
+    VF.ohneWertung = false;
     VF.zuschauerPid = '';
     VF.mpZeiten = false;
     VF.himmelRaum = false;   // v1.8.95

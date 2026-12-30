@@ -58,59 +58,15 @@
     gl.bindBuffer(gl.ARRAY_BUFFER, b);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1]), gl.STATIC_DRAW);
     const u = (n) => gl.getUniformLocation(p, n);
-    return { p, b, e: gl.getAttribLocation(p, 'e'), pv: u('pv'), mitte: u('mitte'), re: u('re'), ob: u('ob'), gr: u('gr'), dreh: u('dreh'),
+    return { gl, p, b, e: gl.getAttribLocation(p, 'e'), pv: u('pv'), mitte: u('mitte'), re: u('re'), ob: u('ob'), gr: u('gr'), dreh: u('dreh'),
       tx: u('tx'), alf: u('alf'), farbe: u('farbe'), textur: vfUltraRauchTextur(gl), f16: new Float32Array(16) };
   }
-  // Zeichnet VF.rauch als Sprites. true, wenn gezeichnet (sonst zeichnet vfSzeneMalen die Ikosaeder).
+  // Zeichnet VF.rauch ueber den gebuendelten volumetrischen 1-Draw-Call-Renderer (Performance, Quality, Ultra & VR).
+  // Liefert true, wenn gezeichnet (sonst greift der Ikosaeder-Rueckfall in vfSzeneMalen).
   function vfUltraRauchMalen(gl, pv, blick, auge) {
-    if (!vfUltraAn() || !VF.rauch || !VF.rauch.length) return false;
-    if (VF.ultraRauch === undefined) VF.ultraRauch = vfUltraRauchProg(gl);
-    const P = VF.ultraRauch;
-    if (!P) return false;
-    gl.useProgram(P.p);
-    for (let i = 0; i < 16; i++) P.f16[i] = pv[i];
-    gl.uniformMatrix4fv(P.pv, false, P.f16);
-    // Kamera-Achsen aus der Blickmatrix (Zeilen des Drehteils).
-    gl.uniform3f(P.re, blick[0], blick[4], blick[8]);
-    gl.uniform3f(P.ob, blick[1], blick[5], blick[9]);
-    gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, P.textur);
-    gl.uniform1i(P.tx, 0);
-    gl.bindBuffer(gl.ARRAY_BUFFER, P.b);
-    gl.enableVertexAttribArray(P.e);
-    gl.vertexAttribPointer(P.e, 2, gl.FLOAT, false, 8, 0);
-    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
-    const a = auge || [0, 0, 0];
-    // v1.7.32 (Leistung): von hinten nach vorn sortiert nur jedes dritte Bild (dazwischen die alte Reihenfolge plus neue Wolken).
-    VF.rauchTakt = ((VF.rauchTakt || 0) + 1) % 3;
-    let liste;
-    if (VF.rauchTakt === 0 || !VF.rauchReihe) {
-      liste = VF.rauch.slice().sort((p, q) => Math.hypot(q.x - a[0], q.y - a[1], q.z - a[2]) - Math.hypot(p.x - a[0], p.y - a[1], p.z - a[2]));
-      VF.rauchReihe = liste;
-    } else {
-      const lebt = new Set(VF.rauch);
-      liste = VF.rauchReihe.filter((p) => lebt.has(p));
-      const drin = new Set(liste);
-      for (const p of VF.rauch) if (!drin.has(p)) liste.push(p);
-      VF.rauchReihe = liste;
-    }
-    for (const p of liste) {
-      const u = p.t / p.leben, s = (p.s0 + (p.s1 - p.s0) * Math.sqrt(u)) * 1.15;
-      const ckVis = typeof vfRauchCockpitSicht === 'function' ? vfRauchCockpitSicht(p, s, a) : 1;
-      const alf = Math.min(0.42, p.a0 * 0.8) * (1 - u) * Math.min(1, u * 6) * vfRallyeStaubSicht(p, a) * ckVis;
-      if (alf <= 0.002) continue;
-      gl.uniform3f(P.mitte, p.x, p.boden === undefined ? p.y : Math.max(p.y, p.boden + s * 0.5), p.z);   // Rallye: die Wolke liegt auf dem Boden, statt hart von ihm abgeschnitten zu werden
-      gl.uniform1f(P.gr, s);
-      gl.uniform1f(P.dreh, p.dreh + u * (p.spin || 1.2));
-      gl.uniform1f(P.alf, alf);
-      const g = 0.86 - 0.12 * u;
-      if (p.farbe) gl.uniform3f(P.farbe, p.farbe[0] * (1.15 - 0.15 * u), p.farbe[1] * (1.15 - 0.15 * u), p.farbe[2] * (1.15 - 0.15 * u));   // v1.7.95: Staub
-      else gl.uniform3f(P.farbe, g, g, g * 1.02);
-      gl.drawArrays(gl.TRIANGLES, 0, 6);
-    }
-    gl.depthMask(true); gl.disable(gl.BLEND);
-    gl.disableVertexAttribArray(P.e);
-    return true;
+    if (!VF.rauch || !VF.rauch.length) return false;
+    if (typeof vfVolRauchMalen === 'function' && vfVolRauchMalen(gl, pv, blick, auge)) return true;
+    return false;
   }
 
   // ---- Reifenspuren ----

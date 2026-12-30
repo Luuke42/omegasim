@@ -1168,6 +1168,9 @@
       if (!gezeichnet && flugAn && typeof vfFlugplatzVorschauSvg === 'function') {
         try { bild.style.backgroundImage = 'none'; bild.innerHTML = vfFlugplatzVorschauSvg(); gezeichnet = true; } catch (e) { /* weiter */ }
       }
+      if (!gezeichnet && vfK === 'mx_compound' && typeof vfMxVorschauSvg === 'function') {
+        try { bild.style.backgroundImage = 'none'; bild.innerHTML = vfMxVorschauSvg(); gezeichnet = true; } catch (e) { /* weiter */ }
+      }
       if (!gezeichnet && vorschauAn) {
         try {
           const res = renderTrackPreview(vorschauTiles, null, { detailed: true });

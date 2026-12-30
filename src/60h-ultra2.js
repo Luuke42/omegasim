@@ -301,9 +301,7 @@
     if (!vfUltraAn()) return;
     const R = VF.fx || [];
     const U = vfUltra2Prog(gl);
-    if (VF.ultraRauch === undefined) VF.ultraRauch = vfUltraRauchProg(gl);
-    const P = VF.ultraRauch;
-    if (!U || !P) return;
+    if (!U) return;
     // Zusaetzliche Glut-Lichter: Bremsscheiben (eigenes Auto) und Bremslicht-Schein (alle Autos, wenn es dunkel ist).
     const glut = [];
     const daemmer = vfUltraDaemmer(), autos = vfUltraAutos();
@@ -315,47 +313,67 @@
         z: c.y + fz * VF_AUTO.L * 0.27 + rz * VF_AUTO.B * 0.4 * s, gr: 0.55, f: [1, 0.38, 0.06], a: 0.55 * VF.bremsGlut });
     }
     if (!R.length && !glut.length) return;
-    gl.useProgram(P.p);
-    for (let i = 0; i < 16; i++) P.f16[i] = pv[i];
-    gl.uniformMatrix4fv(P.pv, false, P.f16);
-    gl.uniform3f(P.re, blick[0], blick[4], blick[8]);
-    gl.uniform3f(P.ob, blick[1], blick[5], blick[9]);
-    gl.uniform1i(P.tx, 0);
-    gl.bindBuffer(gl.ARRAY_BUFFER, P.b);
-    gl.enableVertexAttribArray(P.e);
-    gl.vertexAttribPointer(P.e, 2, gl.FLOAT, false, 8, 0);
-    gl.enable(gl.BLEND); gl.depthMask(false);
-    gl.activeTexture(gl.TEXTURE0);
-    // Gischt: normal gemischt mit der Rauchtextur.
-    gl.bindTexture(gl.TEXTURE_2D, P.textur);
-    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-    for (const p of R) {
-      if (p.art !== 'gischt') continue;
-      const u = p.t / p.leben, gGr = p.gr * (1 + u * 1.5);
-      const ckVis = typeof vfRauchCockpitSicht === 'function' ? vfRauchCockpitSicht(p, gGr, auge) : 1;
-      const alf = 0.22 * (1 - u) * ckVis;
-      if (alf <= 0.002) continue;
-      gl.uniform3f(P.mitte, p.x, p.y, p.z); gl.uniform1f(P.gr, gGr); gl.uniform1f(P.dreh, u * 2);
-      gl.uniform1f(P.alf, alf); gl.uniform3f(P.farbe, 0.86, 0.89, 0.93);
-      gl.drawArrays(gl.TRIANGLES, 0, 6);
+    let hatGischt = false, hatFunke = false;
+    for (let i = 0; i < R.length; i++) {
+      if (R[i].art === 'gischt') hatGischt = true;
+      else if (R[i].art === 'funke') hatFunke = true;
     }
-    // Funken und Glut: addiert mit der runden Lichttextur.
-    gl.bindTexture(gl.TEXTURE_2D, U.glut);
-    gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
-    for (const p of R) {
-      if (p.art !== 'funke') continue;
-      const u = p.t / p.leben;
-      gl.uniform3f(P.mitte, p.x, p.y, p.z); gl.uniform1f(P.gr, p.gr * (1 - 0.5 * u)); gl.uniform1f(P.dreh, 0);
-      gl.uniform1f(P.alf, 1 - u); gl.uniform3f(P.farbe, 1.0, 0.75 - 0.35 * u, 0.3 - 0.25 * u);
-      gl.drawArrays(gl.TRIANGLES, 0, 6);
+    // Gischt: gebuendelt ueber den volumetrischen 4x2-Wolkenatlas (Zellen 4..5, 1 Draw-Call).
+    let gGezeichnet = false;
+    if (hatGischt && typeof vfVolRauchListeMalen === 'function') {
+      gGezeichnet = vfVolRauchListeMalen(gl, pv, blick, auge, R, 'gischt');
     }
-    for (const g of glut) {
-      gl.uniform3f(P.mitte, g.x, g.y, g.z); gl.uniform1f(P.gr, g.gr); gl.uniform1f(P.dreh, 0);
-      gl.uniform1f(P.alf, g.a); gl.uniform3f(P.farbe, g.f[0], g.f[1], g.f[2]);
-      gl.drawArrays(gl.TRIANGLES, 0, 6);
+    // Funken, Glut (additiv mit runder Lichttextur) und eventueller Gischt-Rueckfall.
+    if (hatFunke || glut.length || (hatGischt && !gGezeichnet)) {
+      if (VF.ultraRauch === undefined || (VF.ultraRauch && VF.ultraRauch.gl && VF.ultraRauch.gl !== gl)) VF.ultraRauch = vfUltraRauchProg(gl);
+      const P = VF.ultraRauch;
+      if (P) {
+        gl.useProgram(P.p);
+        for (let i = 0; i < 16; i++) P.f16[i] = pv[i];
+        gl.uniformMatrix4fv(P.pv, false, P.f16);
+        gl.uniform3f(P.re, blick[0], blick[4], blick[8]);
+        gl.uniform3f(P.ob, blick[1], blick[5], blick[9]);
+        gl.uniform1i(P.tx, 0);
+        gl.bindBuffer(gl.ARRAY_BUFFER, P.b);
+        gl.enableVertexAttribArray(P.e);
+        gl.vertexAttribPointer(P.e, 2, gl.FLOAT, false, 8, 0);
+        gl.enable(gl.BLEND); gl.depthMask(false);
+        gl.activeTexture(gl.TEXTURE0);
+        if (hatGischt && !gGezeichnet) {
+          gl.bindTexture(gl.TEXTURE_2D, P.textur);
+          gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+          for (const p of R) {
+            if (p.art !== 'gischt') continue;
+            const u = p.t / p.leben, gGr = p.gr * (1 + u * 1.5);
+            const ckVis = typeof vfRauchCockpitSicht === 'function' ? vfRauchCockpitSicht(p, gGr, auge) : 1;
+            const alf = 0.22 * (1 - u) * ckVis;
+            if (alf <= 0.002) continue;
+            gl.uniform3f(P.mitte, p.x, p.y, p.z); gl.uniform1f(P.gr, gGr); gl.uniform1f(P.dreh, u * 2);
+            gl.uniform1f(P.alf, alf); gl.uniform3f(P.farbe, 0.86, 0.89, 0.93);
+            gl.drawArrays(gl.TRIANGLES, 0, 6);
+          }
+        }
+        if (hatFunke || glut.length) {
+          // Funken und Glut: addiert mit der runden Lichttextur.
+          gl.bindTexture(gl.TEXTURE_2D, U.glut);
+          gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+          for (const p of R) {
+            if (p.art !== 'funke') continue;
+            const u = p.t / p.leben;
+            gl.uniform3f(P.mitte, p.x, p.y, p.z); gl.uniform1f(P.gr, p.gr * (1 - 0.5 * u)); gl.uniform1f(P.dreh, 0);
+            gl.uniform1f(P.alf, 1 - u); gl.uniform3f(P.farbe, 1.0, 0.75 - 0.35 * u, 0.3 - 0.25 * u);
+            gl.drawArrays(gl.TRIANGLES, 0, 6);
+          }
+          for (const g of glut) {
+            gl.uniform3f(P.mitte, g.x, g.y, g.z); gl.uniform1f(P.gr, g.gr); gl.uniform1f(P.dreh, 0);
+            gl.uniform1f(P.alf, g.a); gl.uniform3f(P.farbe, g.f[0], g.f[1], g.f[2]);
+            gl.drawArrays(gl.TRIANGLES, 0, 6);
+          }
+        }
+        gl.depthMask(true); gl.disable(gl.BLEND);
+        gl.disableVertexAttribArray(P.e);
+      }
     }
-    gl.depthMask(true); gl.disable(gl.BLEND);
-    gl.disableVertexAttribArray(P.e);
     gl.useProgram(VF.prog);
   }
 

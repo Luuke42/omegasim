@@ -1,0 +1,24 @@
+TerraCross 450F (mx450f) - Markenfreies 450cc 4-Takt Motocross-Motorrad + 3D-MX-Fahrer
+======================================================================================
+
+Dieses OmegaSim-Fahrzeug basiert auf zwei CC-BY-4.0-Modellen von Sketchfab,
+entmarktet, geriggt und fuer OmegaSim-Motocross-Physik & VR aufbereitet in Blender 5.3
+(tools/mx_bikes/build_all_mx.py):
+
+1. Motocross-Basis:
+   Titel:  (FREE) Honda CRF 450
+   Autor:  Jacobdesigns (Jacobdesigns)
+   Quelle: https://sketchfab.com/3d-models/free-honda-crf-450-c80f0e732e844580af412958c9d67315
+   Lizenz: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+   Aenderungen: Auf exakt 1,482 m Radstand & OmegaSim-Koordinaten normiert, alle Markenlogos
+   vollstaendig entfernt und durch 3 markenfreie 2048px Factory-MX-Lackierungen (#42/#14/#21)
+   ersetzt, in lenkbare USD-Gabel, animierte Hinterradschwinge & rotierende Stollenraeder getrennt.
+
+2. 3D-MX-Fahrer:
+   Titel:  race driver
+   Autor:  BELAZ (asset_for_games)
+   Quelle: https://sketchfab.com/3d-models/e4e97df9865d466c8359fbb23e757308
+   Lizenz: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+   Aenderungen: Mit 3D-MX-Helmschirm, Kinnbuegel, verspiegelter MX-Brille, Knieorthesen,
+   MX-Jersey, MX-Hose & 4-Schnallen-MX-Stiefeln umgestaltet, per 83-Knochen-IK in aufrechte
+   MX-Attack-Position posiert und in 9 animierte Koerperteile getrennt.

@@ -1,0 +1,22 @@
+KuroCross 125 2T (mx125_2t) - Markenfreies 125cc 2-Takt Motocross-Motorrad + 3D-MX-Fahrer
+======================================================================================
+
+Dieses OmegaSim-Fahrzeug basiert auf zwei CC-BY-4.0-Modellen von Sketchfab,
+entmarktet, geriggt und fuer OmegaSim-Motocross-Physik & VR aufbereitet in Blender 5.3
+(tools/mx_bikes/build_all_mx.py):
+
+1. Motocross-Basis:
+   Titel:  Yamaha YZ125 2024 (fan model)
+   Autor:  Dorik (Dorik153)
+   Quelle: https://sketchfab.com/3d-models/yamaha-yz125-2024-fan-model-b20fbe158e134f059f28be8f3af93fb6
+   Lizenz: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+   Aenderungen: Auf exakt 1,445 m Radstand & OmegaSim-Koordinaten normiert, alle Markenlogos (Yamaha/YZ/GYTR/KYB/Monster/Fox/Bridgestone/Renthal/Pro Circuit/DID/Twin Air/NGK) vollstaendig entfernt und durch 2 markenfreie 2048px 2-Takt-Rennlackierungen (#27/#84) ersetzt, in lenkbare USD-Gabel, animierte Schwinge & rotierende Stollenraeder getrennt.
+
+2. 3D-MX-Fahrer:
+   Titel:  race driver
+   Autor:  BELAZ (asset_for_games)
+   Quelle: https://sketchfab.com/3d-models/e4e97df9865d466c8359fbb23e757308
+   Lizenz: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+   Aenderungen: Mit 3D-MX-Helmschirm, Kinnbuegel, verspiegelter MX-Brille, Knieorthesen,
+   MX-Jersey, MX-Hose & 4-Schnallen-MX-Stiefeln umgestaltet, per 83-Knochen-IK in aufrechte
+   MX-Attack-Position posiert und in 9 animierte Koerperteile getrennt.

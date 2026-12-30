@@ -245,6 +245,20 @@
           ferrari: 'Cavallo', audi: 'Vektor', mclaren: 'Apex GT', mercedes: 'Mercora',
           redbull: 'Formula GP', vwkaefer: 'Hansa 1303' },
   };
+  // Echte Markennamen fuer das echte Fahren (Aufnahmen zusaetzlich im Sprecher-Paket).
+  const RENNSTAND_MODELLWORT_ECHT = {
+    de: { '': 'Wagen', bmw: 'BMW', porsche911: 'Porsche Neun Elf', fordmustang: 'Ford Mustang',
+          ferrari: 'Ferrari', audi: 'Audi', mclaren: 'McLaren', mercedes: 'Mercedes',
+          redbull: 'Red Bull', vwkaefer: 'VW Käfer' },
+    en: { '': 'car', bmw: 'BMW', porsche911: 'Porsche nine eleven', fordmustang: 'Ford Mustang',
+          ferrari: 'Ferrari', audi: 'Audi', mclaren: 'McLaren', mercedes: 'Mercedes',
+          redbull: 'Red Bull', vwkaefer: 'Volkswagen Beetle' },
+  };
+  function rennstandModellWort(spr) {
+    const L = spr === 'de' ? 'de' : 'en';
+    const virt = (typeof vfAktiv === 'function' && vfAktiv()) || (typeof fahrModusVirtuell === 'function' && fahrModusVirtuell());
+    return (virt ? RENNSTAND_MODELLWORT : RENNSTAND_MODELLWORT_ECHT)[L];
+  }
   // Das Auto, wie es angesagt wird. Fahrername: nur der Name, ohne Farbe und ohne "Spieler eins" - der Name sagt schon, wer es ist.
   // Autobezeichnung: der Name steht an der Stelle der Marke ("Spieler 2, der rote Porsche s42"). x: { farbeId | farbe, modellId, alias, nr | role }
   // Bis v2.1.x hiess es "der rote Porsche von Spieler 2"; die Aufnahmen betonen das Auto als Satzende, deshalb steht es jetzt dort.
@@ -252,9 +266,9 @@
     const de = spr === 'de', L = de ? 'de' : 'en', name = ohneNamen ? '' : rennstandNameVon(x);
     if (name && rennstandNamensart === 'fahrer') return name;
     const farbe = CAR_COLORS.find((c) => c.id === x.farbeId) || CAR_COLORS.find((c) => String(c.hex).toLowerCase() === String(x.farbe || '').toLowerCase());
-    const nr = x.nr || rennstandSpielerNr(x.role), der = ((farbe && RENNSTAND_FARBWORT[L][farbe.id]) || (de ? 'der' : 'the')) + ' ', marke = RENNSTAND_MODELLWORT[L][carModellWert(x.modellId)];
+    const nr = x.nr || rennstandSpielerNr(x.role), der = ((farbe && RENNSTAND_FARBWORT[L][farbe.id]) || (de ? 'der' : 'the')) + ' ', tab = rennstandModellWort(spr), marke = tab[carModellWert(x.modellId)];
     // Eine Marke ohne Aufnahme (umbenannt, noch nicht gesprochen) heisst "Wagen". Sonst laese die Geraetestimme den ganzen Satz, und in der Android-App bliebe er stumm.
-    return (nr ? (de ? 'Spieler ' : 'player ') + nr + ', ' : '') + der + (name || (marke && stimmeKennt(der + marke + '.', spr, 'sprecher') ? marke : RENNSTAND_MODELLWORT[L]['']));
+    return (nr ? (de ? 'Spieler ' : 'player ') + nr + ', ' : '') + der + (name || (marke && stimmeKennt(der + marke + '.', spr, 'sprecher') ? marke : tab['']));
   }
   // z in Zehntelsekunden: "3,4 Sekunden", "einer Sekunde" / "3.4 seconds", "one second"
   function ansageSekunden(z, de) {

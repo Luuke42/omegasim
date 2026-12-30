@@ -475,6 +475,9 @@
   function vfLpArt(id) { return VF_LP_AUTOS[id] ? VF_LP_AUTOS[id].art : 'grund'; }
   // v2.1.24: Serienmaessige Fahrhilfen je Fahrzeug (ABS / TC). Unbekannte / Standard-GT3 haben beides.
   function vfLpAutoHilfen(id) {
+    if (id && typeof VF_MOTO_DATEN !== 'undefined' && VF_MOTO_DATEN[id]) {
+      return { abs: !!VF_MOTO_DATEN[id].hatAbs, tc: !!VF_MOTO_DATEN[id].hatTc };
+    }
     const K = id ? VF_LP_AUTOS[id] : null;
     const A = K && K.art ? VF_LP_ART[K.art] : null;
     const hatAbs = K && K.hatAbs !== undefined ? !!K.hatAbs : (A && A.hatAbs !== undefined ? !!A.hatAbs : !!VF_LP_GRUND.hatAbs);

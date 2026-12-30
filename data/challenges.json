@@ -40,6 +40,35 @@
    "anzahl": 0,
    "zeiten": []
   },
+  "dauer-homington|hotlap|propacejka|v": {
+   "anzahl": 2,
+   "zeiten": [
+    {
+     "auto": "Porsche 992 GT3 R (vecarz, WIP)",
+     "fahrer": "Slam",
+     "geraet": "gq1v1txxm7b9a",
+     "runden": 2,
+     "runden_ms": [
+      20887,
+      15613
+     ],
+     "zeit_ms": 15613,
+     "zeitpunkt": "2026-12-23"
+    },
+    {
+     "auto": "Porsche 992 GT3 R (vecarz, WIP)",
+     "fahrer": "Slam",
+     "geraet": "gq1v1txxm7b9a",
+     "runden": 2,
+     "runden_ms": [
+      20887,
+      15613
+     ],
+     "zeit_ms": 15613,
+     "zeitpunkt": "2026-12-23"
+    }
+   ]
+  },
   "dauer-homington|hotlap|pro|v": {
    "anzahl": 1,
    "zeiten": [
@@ -55,7 +84,7 @@
       13498
      ],
      "zeit_ms": 13498,
-     "zeitpunkt": "2026-11-24T09:32:41.540Z"
+     "zeitpunkt": "2026-11-24"
     }
    ]
   },
@@ -135,7 +164,7 @@
       4724
      ],
      "zeit_ms": 4639,
-     "zeitpunkt": "2026-09-30T18:31:42.785Z"
+     "zeitpunkt": "2026-09-30"
     },
     {
      "auto": "Alpha",
@@ -148,7 +177,7 @@
       4996
      ],
      "zeit_ms": 4996,
-     "zeitpunkt": "2026-09-30T17:33:01.889Z"
+     "zeitpunkt": "2026-09-30"
     },
     {
      "auto": "Alpha",
@@ -161,7 +190,7 @@
       4996
      ],
      "zeit_ms": 4996,
-     "zeitpunkt": "2026-09-30T17:33:36.249Z"
+     "zeitpunkt": "2026-09-30"
     }
    ]
   },
@@ -327,7 +356,7 @@
       11159
      ],
      "zeit_ms": 9951,
-     "zeitpunkt": "2026-12-03T05:01:16.495Z"
+     "zeitpunkt": "2026-12-03"
     }
    ]
   },
@@ -378,6 +407,24 @@
   "wa13-zolderen|hotlap|pro": {
    "anzahl": 0,
    "zeiten": []
+  },
+  "wa13-zolderen|hotlap|propacejka|v": {
+   "anzahl": 1,
+   "zeiten": [
+    {
+     "auto": "Vulture V5.R (Speed Dreams)",
+     "fahrer": "Gotti",
+     "geraet": "gaf5nqan793d4",
+     "runden": 3,
+     "runden_ms": [
+      25865,
+      15223,
+      23429
+     ],
+     "zeit_ms": 15223,
+     "zeitpunkt": "2026-12-26"
+    }
+   ]
   },
   "wa13-zolderen|rennen|arcade": {
    "anzahl": 0,
@@ -808,7 +855,7 @@
       11477
      ],
      "zeit_ms": 11301,
-     "zeitpunkt": "2026-10-08T10:25:17.608Z"
+     "zeitpunkt": "2026-10-08"
     }
    ]
   },
@@ -838,7 +885,7 @@
       12053
      ],
      "zeit_ms": 95953,
-     "zeitpunkt": "2026-10-08T10:29:15.883Z"
+     "zeitpunkt": "2026-10-08"
     }
    ]
   },
@@ -962,6 +1009,23 @@
    "anzahl": 0,
    "zeiten": []
   },
+  "wc10-norisburg|hotlap|propacejka|v": {
+   "anzahl": 1,
+   "zeiten": [
+    {
+     "auto": "Mustang GT3 (toddeppe, WIP)",
+     "fahrer": "Luuke",
+     "geraet": "g02zamyri9c6l",
+     "runden": 2,
+     "runden_ms": [
+      16250,
+      10854
+     ],
+     "zeit_ms": 10854,
+     "zeitpunkt": "2026-12-05"
+    }
+   ]
+  },
   "wc10-norisburg|rennen|arcade": {
    "anzahl": 0,
    "zeiten": []
@@ -993,6 +1057,35 @@
   "wc12-surfers-parada|hotlap|pro": {
    "anzahl": 0,
    "zeiten": []
+  },
+  "wc12-surfers-parada|hotlap|propacejka|v": {
+   "anzahl": 2,
+   "zeiten": [
+    {
+     "auto": "Porsche 992 GT3 R (vecarz, WIP)",
+     "fahrer": "Luuke",
+     "geraet": "g02zamyri9c6l",
+     "runden": 2,
+     "runden_ms": [
+      24801,
+      18182
+     ],
+     "zeit_ms": 18182,
+     "zeitpunkt": "2026-12-21"
+    },
+    {
+     "auto": "Porsche 992 GT3 R (vecarz, WIP)",
+     "fahrer": "Luuke",
+     "geraet": "g02zamyri9c6l",
+     "runden": 2,
+     "runden_ms": [
+      24801,
+      18182
+     ],
+     "zeit_ms": 18182,
+     "zeitpunkt": "2026-12-21"
+    }
+   ]
   },
   "wc12-surfers-parada|rennen|arcade": {
    "anzahl": 0,
@@ -1262,7 +1355,7 @@
       17820
      ],
      "zeit_ms": 17820,
-     "zeitpunkt": "2026-11-30T17:17:07.330Z"
+     "zeitpunkt": "2026-11-30"
     },
     {
      "auto": "Lynx 220 (Jaguar XJ220, Speed Dreams)",
@@ -1279,7 +1372,7 @@
       19575
      ],
      "zeit_ms": 19575,
-     "zeitpunkt": "2026-12-01T22:37:28.141Z"
+     "zeitpunkt": "2026-12-01"
     }
    ]
   },
@@ -1484,5 +1577,5 @@
    "zeiten": []
   }
  },
- "stand": "2026-12-30T07:58:49Z"
+ "stand": "2026-12-30T12:38:02Z"
 }

@@ -27,8 +27,7 @@ import time
 import urllib.parse
 import urllib.request
 
-URL = os.environ.get('CH_URL') or ('https://script.google.com/macros/s/'
-      'AKfycbxCgxLcORkrqnp1QU_9d3r1x6HuBor2ZlB6vFQFf1cT_noiVm_ePWPMWcKfbDsB7G-C/exec')
+URL = os.environ.get('CH_URL') or 'https://omegasim-zeiten.omegasim.workers.dev'
 ALTE_IDS = ['oval', 'schlange', 'kehre', 'weitblick']
 NEU_NACH_S = 6 * 3600
 MODI = ['hotlap', 'rennen']
@@ -45,7 +44,11 @@ def holen(q):
     letzter = None
     for versuch in range(5):
         try:
-            with urllib.request.urlopen(URL + '?' + urllib.parse.urlencode(q), timeout=40) as r:
+            req = urllib.request.Request(
+                URL + '?' + urllib.parse.urlencode(q),
+                headers={'User-Agent': 'OmegaSim-ChallengesSync/1.0 (+https://github.com/Luuke42/omegasim)', 'Accept': 'application/json'},
+            )
+            with urllib.request.urlopen(req, timeout=40) as r:
                 j = json.load(r)
             if j.get('ok'):
                 return j

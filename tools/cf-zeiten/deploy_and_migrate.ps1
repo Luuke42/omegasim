@@ -3,7 +3,8 @@ param(
   [switch]$SwitchApp
 )
 
-$ErrorActionPreference = 'Stop'
+$ErrorActionPreference = 'Continue'
+$env:WRANGLER_HIDE_BANNER = 'true'
 $Here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Repo = Split-Path -Parent (Split-Path -Parent $Here)
 Set-Location $Here
@@ -17,6 +18,7 @@ if ($LASTEXITCODE -ne 0 -or $who -match 'not authenticated') {
   & npx.cmd wrangler login
   if ($LASTEXITCODE -ne 0) { throw "Cloudflare-Login abgebrochen." }
 }
+Write-Host "Cloudflare angemeldet." -ForegroundColor Green
 
 # 2. Frischen Komplett-Export aus Google Apps Script ziehen
 if (-not $SkipExport) {
@@ -28,10 +30,10 @@ $backup = Get-Content "$Here\migration\backup_google_export.json" -Raw | Convert
 
 # 3. D1-Datenbank 'omegasim-zeiten' finden oder anlegen + database_id eintragen
 Write-Host "`n[2/5] Pruefe Cloudflare D1-Datenbank 'omegasim-zeiten' ..." -ForegroundColor Cyan
-$listJson = & npx.cmd wrangler d1 list --json 2>&1 | Out-String
+$listRaw = & npx.cmd wrangler d1 list --json 2>$null | Out-String
 $dbId = $null
 try {
-  $dbs = $listJson | ConvertFrom-Json
+  $dbs = $listRaw | ConvertFrom-Json
   $found = $dbs | Where-Object { $_.name -eq 'omegasim-zeiten' } | Select-Object -First 1
   if ($found) { $dbId = $found.uuid }
 } catch {}
@@ -69,10 +71,20 @@ if (-not $urlMatch.Success) { throw "Konnte workers.dev-URL nicht aus Deploy-Aus
 $cfUrl = $urlMatch.Value
 Write-Host "Live Cloudflare-URL: $cfUrl" -ForegroundColor Green
 
-# 6. Live-Verifikation gegen Google-Export (Verlustfreiheit pruefen!)
+# 6. Live-Verifikation gegen Google-Export (Verlustfreiheit pruefen, inkl. Edge-Propagation-Retry!)
 Write-Host "`n[5/5] Pruefe Live-Datenbank gegen Google-Backup ..." -ForegroundColor Cyan
-$cap = Invoke-RestMethod -Uri "$cfUrl/?faehig=1"
-$dbg = Invoke-RestMethod -Uri "$cfUrl/?debug=1"
+function Get-CfJsonRetry([string]$Uri) {
+  for ($i = 0; $i -lt 8; $i++) {
+    try {
+      return Invoke-RestMethod -Uri $Uri -ErrorAction Stop
+    } catch {
+      if ($i -eq 7) { throw }
+      Start-Sleep -Seconds 3
+    }
+  }
+}
+$cap = Get-CfJsonRetry "$cfUrl/?faehig=1"
+$dbg = Get-CfJsonRetry "$cfUrl/?debug=1"
 Write-Host ("  faehig: backend={0} virtuell={1} vstrecken={2} tagAnonym={3}" -f $cap.backend, $cap.virtuell, $cap.vstrecken, $cap.tagAnonym)
 Write-Host ("  zeiten: {0} (Backup: {1})" -f $dbg.zeilen, $backup.counts.zeiten)
 Write-Host ("  community_strecken: {0} (Backup: {1})" -f $dbg.community_strecken, $backup.counts.community_strecken)

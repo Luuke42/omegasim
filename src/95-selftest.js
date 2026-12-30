@@ -56543,3 +56543,30 @@
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });
+
+  // ===== v2.1.43: Online-Zeitenmessung live auf Cloudflare D1 + automatische Client-Migration =====
+  stAdd('v2.1.43: Cloudflare D1 Zeitenmessung als Standard-URL & automatische Migration alter Google-URL', () => {
+    const f = [];
+    const merk = localStorage.getItem(CH_ONLINE_STORE);
+    try {
+      if (!/^https:\/\/omegasim-zeiten\.[a-z0-9-]+\.workers\.dev$/.test(CH_STANDARD_URL)) {
+        f.push('CH_STANDARD_URL kein Cloudflare Worker: ' + CH_STANDARD_URL);
+      }
+      // 1. Standard ohne Eintrag -> Cloudflare
+      localStorage.removeItem(CH_ONLINE_STORE);
+      if (chOnline().url !== CH_STANDARD_URL) f.push('Ohne Speicher nicht Cloudflare: ' + chOnline().url);
+      // 2. Gespeicherte alte Google-URL -> hebt automatisch auf Cloudflare
+      localStorage.setItem(CH_ONLINE_STORE, JSON.stringify({ url: CH_ALT_GOOGLE_URL, fahrer: 'AltNutzer', hochladen: true }));
+      const mig = chOnline();
+      if (mig.url !== CH_STANDARD_URL || mig.fahrer !== 'AltNutzer') f.push('Auto-Migration fehlgeschlagen: ' + JSON.stringify(mig));
+      // 3. Eigene Benutzer-URL bleibt unberuehrt
+      localStorage.setItem(CH_ONLINE_STORE, JSON.stringify({ url: 'https://mein-eigener-server.example/api', fahrer: 'Eigen', hochladen: true }));
+      if (chOnline().url !== 'https://mein-eigener-server.example/api') f.push('Eigene URL ueberschrieben');
+      // 4. Bewusst leeres Feld ("nur lokal") bleibt leer
+      localStorage.setItem(CH_ONLINE_STORE, JSON.stringify({ url: '', fahrer: 'Lokal', hochladen: false }));
+      if (chOnline().url !== '') f.push('Leere URL ueberschrieben');
+    } finally {
+      if (merk === null) localStorage.removeItem(CH_ONLINE_STORE); else localStorage.setItem(CH_ONLINE_STORE, merk);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : CH_STANDARD_URL + ' (Auto-Migration, Eigen-URL & Lokal-Modus ok)' };
+  });

@@ -44,6 +44,25 @@
     const C = window.Capacitor;
     const upd = (m, o) => C.nativePromise('OmegaUpdate', m, o || {});
     const hst = (m, o) => C.nativePromise('OmegaHost', m, o || {});
+    // v2.1.46: Primaere Update-Quelle ist luuke42.github.io/omegasim/ mit automatischem Rueckfall auf btsr.
+    // OmegaUpdatePlugin.java nimmt { quelle } auch in aelteren APKs (ab v0.8) entgegen!
+    const APP_UPDATE_QUELLEN = ['https://luuke42.github.io/omegasim/', 'https://lukasroeseler.github.io/btsr/'];
+    let aktiveQuelle = APP_UPDATE_QUELLEN[0];
+    async function updMitQuelle(methode, opts) {
+      const reihe = [aktiveQuelle].concat(APP_UPDATE_QUELLEN.filter((q) => q !== aktiveQuelle));
+      let letzterFehler = null;
+      for (const q of reihe) {
+        try {
+          const r = await upd(methode, Object.assign({ quelle: q }, opts || {}));
+          aktiveQuelle = q;
+          return r;
+        } catch (e) {
+          letzterFehler = e;
+          if (/abgebrochen|Abgebrochen|neuere APK/i.test(String(e && e.message || e))) throw e;
+        }
+      }
+      throw letzterFehler;
+    }
     const APP_STORE = 'chc.app.v1';
     let einstellung = { auto: true };
     try { einstellung = Object.assign(einstellung, JSON.parse(localStorage.getItem(APP_STORE) || '{}')); } catch (e) { /* privat */ }
@@ -111,7 +130,7 @@
       // v1.3.5: Ladeanimation unten links auf dem Startschirm, solange gefragt wird.
       if (typeof ladeAnzeigeSetzen === 'function') ladeAnzeigeSetzen('update', true);
       try {
-        const r = await upd('pruefen');
+        const r = await updMitQuelle('pruefen');
         if (!neuer(r.version, webVersion())) {
           if (!still) meldung(t('Aktuell.') + ' ' + webVersion());
           return null;
@@ -143,13 +162,36 @@
         const knopf = $('app-update-laden');
         knopf.disabled = true;
         $('app-update-text').textContent = t('Lade') + ' ' + angebot.version + ' …';
+        let wake = null;
+        try { if (navigator.wakeLock && navigator.wakeLock.request) wake = await navigator.wakeLock.request('screen'); } catch (e) { /* nicht unterstuetzt */ }
+        let geladen = false, letzterFehler = null;
+        const maxVersuche = 3;
         try {
-          await upd('laden');
-          $('app-update-text').textContent = t('Fertig, starte neu …');
-          // Die Seite laedt jetzt von selbst neu (setServerBasePath).
-        } catch (e) {
-          knopf.disabled = false;
-          $('app-update-text').textContent = String(e && e.message || e);
+          for (let versuch = 1; versuch <= maxVersuche; versuch++) {
+            try {
+              if (versuch > 1) {
+                $('app-update-text').textContent = t('Verbindung unterbrochen, neuer Versuch') + ' (' + versuch + '/' + maxVersuche + ') …';
+                await new Promise((res) => setTimeout(res, versuch * 1800));
+              }
+              await updMitQuelle('laden');
+              geladen = true;
+              break;
+            } catch (e) {
+              letzterFehler = e;
+              const msg = String(e && e.message || e);
+              if (/Vom Nutzer abgebrochen|neuere APK|laeuft schon/i.test(msg)) break;
+              // Beim naechsten Versuch den Spiegel zuerst probieren (DNS-/WLAN-Hickup umgehen)
+              aktiveQuelle = APP_UPDATE_QUELLEN.find((q) => q !== aktiveQuelle) || APP_UPDATE_QUELLEN[0];
+            }
+          }
+          if (geladen) {
+            $('app-update-text').textContent = t('Fertig, starte neu …');
+          } else {
+            knopf.disabled = false;
+            $('app-update-text').textContent = String(letzterFehler && letzterFehler.message || letzterFehler || 'Update fehlgeschlagen');
+          }
+        } finally {
+          if (wake) { try { wake.release(); } catch (e) { /* egal */ } }
         }
       });
     }
@@ -169,7 +211,7 @@
         if ($('app-stand-web')) $('app-stand-web').textContent = webVersion()
           + (s.eingebaut ? ' (' + t('mitgeliefert') + ')' : ' (' + t('geladen') + ')');
         if ($('app-stand-apk')) $('app-stand-apk').textContent = s.apkVersion + ' · Stufe ' + s.apkStufe;
-        if ($('app-stand-quelle')) $('app-stand-quelle').textContent = s.quelle;
+        if ($('app-stand-quelle')) $('app-stand-quelle').textContent = aktiveQuelle || s.quelle;
         if (s.zurueckgerollt) {
           // Nicht noch einmal anbieten, bis eine NOCH neuere Fassung da ist.
           einstellung.verworfen = s.zurueckgerollt;

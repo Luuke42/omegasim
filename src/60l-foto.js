@@ -65,16 +65,16 @@
     F.ao = vfFotoProg(gl, VF_FOTO_GLSL + 'uniform vec2 px; uniform float rad; uniform float fpx; uniform float bildNr;'
       + 'void main(){ float d0 = texture2D(tiefe, vuv).r; if (d0 > 0.99999) { gl_FragColor = vec4(1.0); return; }'
       // Weit weg ist der Umkreis kleiner als ein Pixel, und die Tiefe reicht fuer die Neigung nicht mehr (Streifen auf Waenden): dort aus.
-      + ' vec3 P = ort(vuv); float fe = 1.0 - smoothstep(170.0, 420.0, -P.z); if (fe <= 0.0) { gl_FragColor = vec4(1.0); return; }'
+      + ' vec3 P = ort(vuv); float fe = 1.0 - smoothstep(220.0, 520.0, -P.z); if (fe <= 0.0) { gl_FragColor = vec4(1.0); return; }'
       + ' vec3 pr = ort(vuv + vec2(px.x, 0.0)), pl = ort(vuv - vec2(px.x, 0.0)), pu = ort(vuv + vec2(0.0, px.y)), pd = ort(vuv - vec2(0.0, px.y));'
       + ' vec3 dx = abs(pr.z - P.z) < abs(P.z - pl.z) ? pr - P : P - pl; vec3 dy = abs(pu.z - P.z) < abs(P.z - pd.z) ? pu - P : P - pd;'
       + ' vec3 N = normalize(cross(dx, dy)); if (dot(N, P) > 0.0) N = -N;'
-      + ' float rpx = min(rad * fpx / -P.z, 90.0); float w = ign(gl_FragCoord.xy + 5.588238 * bildNr) * 6.2832; float j = ign(gl_FragCoord.yx + 7.0 + 3.1711 * bildNr); float s = 0.0;'
+      + ' float rpx = min(rad * fpx / -P.z, 96.0); float w = ign(gl_FragCoord.xy + 5.588238 * bildNr) * 6.2832; float j = ign(gl_FragCoord.yx + 7.0 + 3.1711 * bildNr); float s = 0.0;'
       // v1.8.220 (Leistung): 7 statt 10 IGN-gedrehte Spiralproben vor dem Tiefen-Weichzeichner (-30 % AO-Texturzugriffe bei gleicher Qualitaet)
       + ' for (int i = 0; i < 7; i++) { float fi = float(i); float r = (fi + j) * 0.142857; float an = w + fi * 2.39996;'
       + '  vec3 v = ort(vuv + vec2(cos(an), sin(an)) * r * rpx * px) - P; float vv = dot(v, v);'
-      + '  s += max(dot(v, N) * inversesqrt(vv + 1e-6) - 0.11, 0.0) * max(1.0 - vv / (rad * rad * 1.6), 0.0); }'
-      + ' gl_FragColor = vec4(vec3(clamp(1.0 - s * 0.29286 * fe, 0.0, 1.0)), 1.0); }');
+      + '  s += max(dot(v, N) * inversesqrt(vv + 1e-6) - 0.085, 0.0) * max(1.0 - vv / (rad * rad * 1.75), 0.0); }'
+      + ' gl_FragColor = vec4(vec3(clamp(1.0 - s * 0.365 * fe, 0.0, 1.0)), 1.0); }');
     // Spiegelungen (Viertelaufloesung): Strahl im Blickraum an der Senkrechten (alle spiegelnden Flaechen sind waagerecht).
     // v2.0.14: autos = 1: gespiegelte Autos kommen aus 60p-spiegelbild.js; Treffer auf Autos (Nummer im Alphakanal bzw. Kugel um das Auto) zaehlen nicht.
     F.ssr = vfFotoProg(gl, VF_FOTO_GLSL + 'uniform sampler2D szene; uniform vec3 oben; uniform float bildNr; uniform vec2 weit; uniform vec2 jit; uniform float autos; uniform vec4 kugel[' + VF_SPB.autos + '];'
@@ -118,7 +118,7 @@
       + ' c = c * (1.0 - ra * 0.42) + r.rgb * mix(1.0, o, aoK * 0.35) * ra; } if (spAn > 0.5 && q.a < 0.995) c = spiegelbild(c, 1.0 - q.a, vuv - 0.5); gl_FragColor = vec4(c, 1.0); }');
     // v1.7.116: Lichthof. hell: Licht ueber Weiss auf Viertelaufloesung (4 Proben), streu: breite Gauss-Unschaerfe.
     F.hell = vfFotoProg(gl, 'uniform sampler2D bild; uniform vec2 px;'
-      + 'vec3 ueber(vec2 uv){ vec3 c = texture2D(bild, uv).rgb; return max(c - vec3(1.0), vec3(0.0)) + max(c - vec3(0.92), vec3(0.0)) * 0.6; }'
+      + 'vec3 ueber(vec2 uv){ vec3 c = texture2D(bild, uv).rgb; return max(c - vec3(1.0), vec3(0.0)) + max(c - vec3(0.96), vec3(0.0)) * 0.45; }'
       + 'void main(){ vec3 c = ueber(vuv + px * vec2(-0.5, -0.5)) + ueber(vuv + px * vec2(0.5, -0.5)) + ueber(vuv + px * vec2(-0.5, 0.5)) + ueber(vuv + px * vec2(0.5, 0.5));'
       + ' gl_FragColor = vec4(min(c * 0.25, vec3(16.0)), 1.0); }');
     F.streu = vfFotoProg(gl, 'uniform sampler2D tx; uniform vec2 dir;'
@@ -156,12 +156,13 @@
     // dafuer quadratisch: Fugen und Reifen werden satt), Spiegelung ersetzt den Himmel, den der Werkstoff schon spiegelt.
     if (F.hdr) {
       F.mischL = vfFotoProg(gl, 'uniform sampler2D szene; uniform sampler2D ao; uniform sampler2D refl; uniform float aoK; uniform float reflAn;'
-        + 'void main(){ vec4 s = texture2D(szene, vuv); float o = texture2D(ao, vuv).r; vec3 c = s.rgb * mix(1.0, o * o, aoK);'
+        + 'void main(){ vec4 s = texture2D(szene, vuv); float o = texture2D(ao, vuv).r; float lumM = max(max(s.r, s.g), s.b);'
+        + ' vec3 c = s.rgb * mix(1.0, o * o, aoK * (1.0 - smoothstep(1.6, 4.5, lumM)));'
         + ' if (reflAn > 0.5) { vec4 r = texture2D(refl, vuv); float ra = clamp(r.a, 0.0, 0.6); c = c * (1.0 - ra * 0.55) + r.rgb * ra * mix(1.0, o, 0.4); }'
         // Alpha: Spiegelstaerke der Flaeche (Autos und alles Matte 0) fuer das Spiegelbild in der Ausgabe.
         + ' gl_FragColor = vec4(min(c, vec3(60.0)), s.a > 1.0 ? 0.0 : (1.0 - s.a) * mix(1.0, o, 0.4)); }');
       F.hellL = vfFotoProg(gl, 'uniform sampler2D bild; uniform vec2 px;'
-        + 'vec3 ueber(vec2 uv){ vec3 c = min(texture2D(bild, uv).rgb, vec3(24.0)); float m = max(max(c.r, c.g), c.b); return c * smoothstep(1.4, 5.0, m); }'
+        + 'vec3 ueber(vec2 uv){ vec3 c = min(texture2D(bild, uv).rgb, vec3(24.0)); float m = max(max(c.r, c.g), c.b); return c * smoothstep(2.05, 6.2, m); }'
         + 'void main(){ vec3 c = ueber(vuv + px * vec2(-0.5, -0.5)) + ueber(vuv + px * vec2(0.5, -0.5)) + ueber(vuv + px * vec2(-0.5, 0.5)) + ueber(vuv + px * vec2(0.5, 0.5));'
         + ' gl_FragColor = vec4(c * 0.25, 1.0); }');
       // Ausgabe: gestauchtes Licht der Kantenglaettung (gestaucht = 1) oder das Licht selbst, leicht geschaerft, Lichthof,
@@ -440,7 +441,8 @@
     const allg = (u) => { gl.uniform2f(u.nf, n, f); gl.uniform2f(u.tanH, tx, ty); };
     const T = ['tiefe', F.tz], hdr = !!(F.hdr && F.ausL), bildNr = hdr && VF.taa && VF.taa.an ? VF.taa.n : 0;
     // 1. Verdeckung, 2. Spiegelung (halbe Aufloesung), je zweimal weich.
-    vfFotoZug(gl, F, F.ao, F.A1, F.hw, F.hh, [T], (u) => { allg(u); gl.uniform2f(u.px, 1 / F.W, 1 / F.H); gl.uniform1f(u.rad, 1.6 * TRACK_UNITS_PER_CM); gl.uniform1f(u.fpx, fpx); gl.uniform1f(u.bildNr, bildNr); });
+    const aoRad = (VF.gel || VF.frei || (VF.flaeche && VF.flaeche.echt) ? 2.15 : 1.75) * TRACK_UNITS_PER_CM;
+    vfFotoZug(gl, F, F.ao, F.A1, F.hw, F.hh, [T], (u) => { allg(u); gl.uniform2f(u.px, 1 / F.W, 1 / F.H); gl.uniform1f(u.rad, aoRad); gl.uniform1f(u.fpx, fpx); gl.uniform1f(u.bildNr, bildNr); });
     // v2.0.14: Autos spiegeln sich als eigenes Bild (60p-spiegelbild.js). Die Suche im Bild laeuft nur noch, wenn die Fahrbahn nass ist (Baeume, Banden, Lichter
     // im Wasser) oder das Spiegelbild aus ist, und mit festem Muster: ein je Bild neues Muster liess die Flecken zucken.
     const b = K.blick, nassJ = vfRegenStaerke(), spb = !VF.spbKaputt && !VF.spbAus, suche = !spb || nassJ > 0.03, taaAn = !!(hdr && F.T && VF.taa && VF.taa.an);
@@ -453,7 +455,7 @@
       vfFotoZug(gl, F, F.weich, A, bw, bh, [T, ['tx', B.tex]], (u) => { allg(u); gl.uniform2f(u.dir, 0, d / bh); });
     }
     // 3. Zusammensetzen in C.
-    vfFotoZug(gl, F, hdr ? F.mischL : F.misch, F.C, F.W, F.H, [['szene', F.S.tex], ['ao', F.A1.tex], ['refl', F.R1.tex]].concat(hdr ? [] : [['spiegel', VF.spb && VF.spb.an ? VF.spb.C.tex : null]]), (u) => { gl.uniform1f(u.aoK, hdr ? 0.62 : 0.85); gl.uniform1f(u.reflAn, suche ? 1 : 0); if (!hdr) vfSpbSetzen(gl, u, K, w, h, true); });
+    vfFotoZug(gl, F, hdr ? F.mischL : F.misch, F.C, F.W, F.H, [['szene', F.S.tex], ['ao', F.A1.tex], ['refl', F.R1.tex]].concat(hdr ? [] : [['spiegel', VF.spb && VF.spb.an ? VF.spb.C.tex : null]]), (u) => { gl.uniform1f(u.aoK, hdr ? 0.78 : 0.90); gl.uniform1f(u.reflAn, suche ? 1 : 0); if (!hdr) vfSpbSetzen(gl, u, K, w, h, true); });
     // 3b. Zeitliche Kantenglaettung (60o-kamera.js): aus der kleineren, versetzten Szene wird das volle Bild.
     const taa = !!(hdr && F.T && VF.taa && VF.taa.an);
     if (taa) vfTaaMalen(gl, F, K);
@@ -473,7 +475,7 @@
     if (hdr) {
       vfFotoZug(gl, F, F.ausL, null, w, h, [['bild', taa ? F.T[F.ti].tex : F.C.tex], ['hof', F.H1.tex], ['spiegel', VF.spb && VF.spb.an ? VF.spb.C.tex : null]], (u) => {
         vfSpbSetzen(gl, u, K, w, h, false);
-        gl.uniform1f(u.hofK, VF_KAMERA.hof); gl.uniform2f(u.px, 1 / w, 1 / h); gl.uniform1f(u.gestaucht, taa ? 1 : 0); gl.uniform1f(u.scharf, taa ? VF_KAMERA.scharf : 0);
+        gl.uniform1f(u.hofK, VF_KAMERA.hof); gl.uniform2f(u.px, 1 / w, 1 / h); gl.uniform1f(u.gestaucht, taa ? 1 : 0); gl.uniform1f(u.scharf, taa ? VF_KAMERA.scharf : VF_KAMERA.scharf * 0.45);
         gl.uniform1f(u.asp, w / Math.max(1, h)); gl.uniform1f(u.zeit, (performance.now() / 1000) % 100); gl.uniform1f(u.korn, VF_KAMERA.korn);
         gl.uniform1f(u.vign, VF_KAMERA.vignette); gl.uniform1f(u.bel, (VF.belKam || 1) * vfBlitzLicht());   // v2.1.9: Blitz (80k)
       });

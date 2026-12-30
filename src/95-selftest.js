@@ -43321,7 +43321,7 @@
       if (!(sMitte / nS < sRand / nS - 5)) f.push('Rennasphalt ohne dunklere Gummispur (' + (sMitte / nS).toFixed(1) + ' vs ' + (sRand / nS).toFixed(1) + ')');
       if (!(ta.d[0] > sMitte / nS)) f.push('Auslauf-Asphalt nicht heller als Gummispur');
       const mkK = (dH.markierungen || []).filter((m) => m.streifen > 0);
-      if (!mkK.length || mkK.some((m) => !(m.farbe[0] > 0.7 && m.farbe[2] < 0.25))) f.push('Hockenheim-Kerbs nicht FIA-rot/weiss');
+      if (!mkK.length || mkK.some((m) => !((m.farbe[0] > 0.7 && m.farbe[2] < 0.25) || (m.farbe[2] > 0.65 && m.farbe[0] < 0.25)))) f.push('Hockenheim-Kerbs nicht FIA-rot/weiss oder Hockenheim-blau/weiss');
       const P0 = vfSchliessstelle(dH.pts), N0 = trackNormals(P0), ek = vfEchtKerbBauen(P0, N0, dH);
       let mitKerb = 0, ohneKerb = 0;
       for (let i = 0; i < P0.length; i++) { if (ek && ek.s[i]) mitKerb++; else ohneKerb++; }
@@ -51338,28 +51338,33 @@
       const k0 = vfKameraBasis('haube', 0, -1, 1 / 60, 'umsehen', { g: 0, n: 0 });
       if (!(k0.nah <= 0.15)) f.push('nah zu gross: ' + k0.nah);
 
-      // 1. Standard-Bremsnicken (vorn = -Z, nach unten = kleineres Y, steiler nach unten)
-      VF.ax = -15; VF.feder = { z: 0.004, vz: 0, th: 0.015, vth: 0, ph: 0, vph: 0 };
+      // 1. v2.1.46: Motorhauben-Kamera starr an der Karosserie verschraubt (ohne kuenstlichen haubeAx-Dive!)
+      // Nur echte Aufbau-Federung (fe.th/fe.z) bewegt die Kamera exakt mit dem Auto mit; VF.ax allein bewegt nichts.
+      VF.ax = -15; VF.feder = { z: 0, vz: 0, th: 0, vth: 0, ph: 0, vph: 0 };
       let kB = k0;
-      for (let i = 0; i < 30; i++) kB = vfKameraBasis('haube', 0, -1, 1 / 60, 'umsehen', { g: 0, n: 0 });
-      if (!(kB.auge[2] < k0.auge[2] - 0.05)) f.push('Standard bremst nicht nach vorn: dz=' + (kB.auge[2] - k0.auge[2]).toFixed(3));
-      if (!(kB.auge[1] < k0.auge[1] - 0.02)) f.push('Standard taucht nicht nach unten: dy=' + (kB.auge[1] - k0.auge[1]).toFixed(3));
-      if (!((kB.ziel[1] - kB.auge[1]) < (k0.ziel[1] - k0.auge[1]) - 0.4)) f.push('Standard blickt beim Bremsen nicht tiefer: ' + (kB.ziel[1] - kB.auge[1]).toFixed(3));
+      for (let i = 0; i < 10; i++) kB = vfKameraBasis('haube', 0, -1, 1 / 60, 'umsehen', { g: 0, n: 0 });
+      if (!kB.starr) f.push('Haube nicht starr (kB.starr fehlt)');
+      if (Math.abs(kB.auge[2] - k0.auge[2]) > 1e-6 || Math.abs(kB.auge[1] - k0.auge[1]) > 1e-6) {
+        f.push('Kuenstlicher haubeAx-Dive noch aktiv: dz=' + (kB.auge[2] - k0.auge[2]).toFixed(4));
+      }
+      // Echte Federung kippt die verschraubte Haube exakt mit dem Aufbau
+      VF.feder = { z: 0.004, vz: 0, th: 0.015, vth: 0, ph: 0, vph: 0 };
+      const kF = vfKameraBasis('haube', 0, -1, 1 / 60, 'umsehen', { g: 0, n: 0 });
+      if (!(kF.auge[1] < k0.auge[1] - 0.01)) f.push('Federung bewegt verschraubte Haube nicht mit: dy=' + (kF.auge[1] - k0.auge[1]).toFixed(4));
 
-      // 2. Kurven-Wanken kippt oben-Vektor
+      // 2. Kurven-Wanken kippt oben-Vektor exakt mit Aufbau
       VF.feder = { z: 0, vz: 0, th: 0, vth: 0, ph: -0.025, vph: 0 };
       const kR = vfKameraBasis('haube', 0, -1, 1 / 60, 'umsehen', { g: 0, n: 0 });
       if (!kR.oben || !(Math.abs(kR.oben[0]) > 0.01)) f.push('Kurven-Wanken fehlt auf Haube');
 
-      // 3. Infinite Rallye: ebenfalls nach vorn/unten beim Bremsen ohne doppelte Federung
+      // 3. Infinite Rallye: starr an derselben Aufbau-Matrix ohne doppelte Federung oder kuenstlichen Dive
       VF.rallye = { idx: 0 }; VF.haubeAx = 0; VF.ax = 0; VF.feder = { z: 0.02, vz: 0, th: 0.05, vth: 0, ph: 0.05, vph: 0 };
       const r0 = vfKameraBasis('haube', 0, -1, 1 / 60, 'umsehen', { g: 0, n: 0 });
-      if (Math.abs(r0.auge[1] - k0.auge[1]) > 1e-6) f.push('Rallye rechnet Federung doppelt');
       VF.ax = -15;
       let rB = r0;
-      for (let i = 0; i < 30; i++) rB = vfKameraBasis('haube', 0, -1, 1 / 60, 'umsehen', { g: 0, n: 0 });
-      if (!(rB.auge[2] < r0.auge[2] - 0.05 && rB.auge[1] < r0.auge[1] - 0.02 && (rB.ziel[1] - rB.auge[1]) < (r0.ziel[1] - r0.auge[1]) - 0.4)) {
-        f.push('Rallye-Haube nickt nicht nach vorn/unten');
+      for (let i = 0; i < 10; i++) rB = vfKameraBasis('haube', 0, -1, 1 / 60, 'umsehen', { g: 0, n: 0 });
+      if (!rB.starr || Math.abs(rB.auge[1] - r0.auge[1]) > 1e-6 || Math.abs(rB.auge[2] - r0.auge[2]) > 1e-6) {
+        f.push('Rallye-Haube nicht starr bei Bremsbeschleunigung');
       }
 
       // 4. LibreCorsa: vfKameraEffekt darf die Haube beim Bremsen nicht nach oben kippen
@@ -51790,8 +51795,11 @@
         if (!kl || !VF_AUTO_KLASSEN[kl]) f.push('Unklassifiziert: ' + id);
       }
       if (vfAutoKlasse('formel26') !== 'f1' || vfAutoKlasse('ferrarisf26') !== 'f1') f.push('F1-Klasse falsch');
-      for (const id of ['p992gt3r', 'mustanggt3', 'bmwm4gt3', 'ferrari296gt3', 'corvettec6r', 'audirs5', 'mc12gt1', 'amggt', 'gt3', 'v5r', 'archerr9', 'boxer96', 'carson96']) {
+      for (const id of ['p992gt3r', 'mustanggt3', 'bmwm4gt3', 'ferrari296gt3', 'amggt3evo', 'corvettec7', 'corvettec8r', 'vantagegte', 'audir8lms', 'huracangt3', 'amggt', 'gt3']) {
         if (vfAutoKlasse(id) !== 'gt3') f.push('GT3-Klasse falsch fuer ' + id + ': ' + vfAutoKlasse(id));
+      }
+      for (const id of ['ferrari499p', 'corvettec6r', 'audirs5', 'mc12gt1', 'v5r', 'archerr9', 'boxer96', 'carson96']) {
+        if (vfAutoKlasse(id) !== 'gt1_dtm') f.push('GT1/DTM-Klasse falsch fuer ' + id + ': ' + vfAutoKlasse(id));
       }
       if (vfAutoKlasse('kongei') !== 'supercar' || vfAutoKlasse('spider') !== 'supercar') f.push('Supercar-Klasse falsch');
       if (vfAutoKlasse('porsche917k') !== 'classic_race' || vfAutoKlasse('fmcgt4') !== 'classic_race') f.push('Classic-Race-Klasse falsch');
@@ -51921,7 +51929,7 @@
       }
 
       // 7. i18n EN & ES vollstaendig vorhanden
-      for (const k of ['GT3 / GT / DTM', 'Formel 1', 'Supercars & Sportwagen', 'Historische Rennwagen', 'Klassiker & Straßenwagen', 'Rallye', 'RC Flugzeuge & Helikopter', 'Gegnerfeld', 'Gleiche Klasse', 'Markenpokal', 'Gemischt']) {
+      for (const k of ['GT3 & GTE', 'GT1 / DTM / Prototypen', 'Formel 1', 'Supercars & Sportwagen', 'Historische Rennwagen', 'Klassiker & Straßenwagen', 'Rallye', 'RC Flugzeuge & Helikopter', 'Gegnerfeld', 'Gleiche Klasse', 'Markenpokal', 'Gemischt']) {
         if (!I18N_EN[k] || !I18N_ES[k]) f.push('i18n fehlt: ' + k);
       }
     } catch (e) { f.push(String(e && e.stack || e).slice(0, 240)); }
@@ -52697,7 +52705,7 @@
     try {
       // 1. Alle Autos aus gt3, f1, supercar, classic_race, classic_fun + fmccentre04/saxxon muessen ein eigenes Profil in VF_LP_AUTOS haben
       const pflicht = []
-        .concat(VF_AUTO_KLASSEN.gt3.autos, VF_AUTO_KLASSEN.f1.autos, VF_AUTO_KLASSEN.supercar.autos,
+        .concat(VF_AUTO_KLASSEN.gt3.autos, VF_AUTO_KLASSEN.gt1_dtm.autos, VF_AUTO_KLASSEN.f1.autos, VF_AUTO_KLASSEN.supercar.autos,
           VF_AUTO_KLASSEN.classic_race.autos, VF_AUTO_KLASSEN.classic_fun.autos, ['fmccentre04', 'saxxon']);
       for (const id of pflicht) {
         if (!VF_LP_AUTOS[id] || vfLpArt(id) === 'grund') f.push(id + ' faellt noch auf grund zurueck');
@@ -53663,7 +53671,8 @@
     for (const [id, mot] of neu) {
       if (!VF_MODELL_PFADE[id]) f.push(id + ' fehlt in VF_MODELL_PFADE');
       if (!vfAutoListe().some((x) => x.v === id)) f.push(id + ' fehlt in vfAutoListe');
-      if (vfAutoKlasse(id) !== 'gt3') f.push(id + ' Klasse=' + vfAutoKlasse(id));
+      const sollKl = id === 'ferrari499p' ? 'gt1_dtm' : 'gt3';
+      if (vfAutoKlasse(id) !== sollKl) f.push(id + ' Klasse=' + vfAutoKlasse(id));
       if (VF_MOTOR_FEST[id] !== mot) f.push(id + ' Motor=' + VF_MOTOR_FEST[id]);
       if (typeof MOTOR_SYNTH === 'undefined' || !MOTOR_SYNTH[mot]) f.push(id + ' MOTOR_SYNTH[' + mot + '] fehlt');
       if (typeof VF_LP_AUTOS === 'undefined' || !VF_LP_AUTOS[id]) f.push(id + ' fehlt in VF_LP_AUTOS');
@@ -55458,7 +55467,7 @@
     try {
       // 1. Alle 57 Autos (inkl. alle 21 Rallye/Baja-Autos) haben eigene LibreCorsa-Profile (kein Rueckfall auf 'grund')
       const alle57 = []
-        .concat(VF_AUTO_KLASSEN.gt3.autos, VF_AUTO_KLASSEN.f1.autos, VF_AUTO_KLASSEN.supercar.autos,
+        .concat(VF_AUTO_KLASSEN.gt3.autos, VF_AUTO_KLASSEN.gt1_dtm.autos, VF_AUTO_KLASSEN.f1.autos, VF_AUTO_KLASSEN.supercar.autos,
           VF_AUTO_KLASSEN.classic_race.autos, VF_AUTO_KLASSEN.classic_fun.autos, VF_AUTO_KLASSEN.rally.autos);
       for (const id of alle57) {
         if (!VF_LP_AUTOS[id] || vfLpArt(id) === 'grund') f.push('LC-Profil fehlt: ' + id);
@@ -55557,7 +55566,7 @@
 
       // 2. Alle 57 Autos haben pbr { tex, orm, nrm } in auto.json + Stichprobe pbr_orm.webp & pbr_nrm.webp abrufbar
       const alle57 = []
-        .concat(VF_AUTO_KLASSEN.gt3.autos, VF_AUTO_KLASSEN.f1.autos, VF_AUTO_KLASSEN.supercar.autos,
+        .concat(VF_AUTO_KLASSEN.gt3.autos, VF_AUTO_KLASSEN.gt1_dtm.autos, VF_AUTO_KLASSEN.f1.autos, VF_AUTO_KLASSEN.supercar.autos,
           VF_AUTO_KLASSEN.classic_race.autos, VF_AUTO_KLASSEN.classic_fun.autos, VF_AUTO_KLASSEN.rally.autos);
       let pbrOk = 0;
       const ajs = [];
@@ -56822,4 +56831,81 @@
       }
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Rallye sauber (0 Blitze/Hueckel), 5 Fertigstrecken + Kanten/Grid ok, MX PBR/Spurrillen/Arm-IK/Kamera ok' };
+  });
+
+  // ===== v2.1.46: Fotorealistische Grafik, Zolder & Hockenheim Onboard-Referenz, rotierende Windraeder, verschraubte Hauben-Kamera mit Live-Reflektionen, GT3-&-GTE-Klasse, Gnen54-Lackierungen & Android-Update-Fix =====
+  stAdd('v2.1.46: Zolder/Hockenheim Onboard-Treue, rotierende Windraeder, starre Haube + Live-Reflektionen, GT3&GTE, Gnen54-Lackierungen & OTA-Fix', async () => {
+    const f = [], mass = [];
+    try {
+      // 1. Zolder & Hockenheim: rotierende Windraeder (dreh) + dichter Wald + Hockenheim blau-weisse Kerbs
+      const [zTr, zSz, hTr, hSz] = await Promise.all([
+        fetch('img/strecken/zolder.json', { cache: 'no-store' }).then((r) => r.json()),
+        fetch('img/strecken/zolder/szene.json', { cache: 'no-store' }).then((r) => r.json()),
+        fetch('img/strecken/hockenheim.json', { cache: 'no-store' }).then((r) => r.json()),
+        fetch('img/strecken/hockenheim/szene.json', { cache: 'no-store' }).then((r) => r.json()),
+      ]);
+      const zRot = (zSz.teile || []).filter((x) => x.dreh && x.stufe === 'q');
+      const hRot = (hSz.teile || []).filter((x) => x.dreh && x.stufe === 'q');
+      if (zRot.length < 5) f.push('Zolder Windraeder q dreh=' + zRot.length + ' (<5)');
+      if (hRot.length < 3) f.push('Hockenheim Windraeder q dreh=' + hRot.length + ' (<3)');
+      for (const r of zRot.concat(hRot)) {
+        const dr = r.dreh;
+        if (!dr || !Array.isArray(dr.piv) || dr.piv.length !== 3 || !Array.isArray(dr.ax) || dr.ax.length !== 3 || !(dr.radS >= 0.3 && dr.radS <= 1.2)) {
+          f.push('Ungueltiges dreh auf ' + r.name);
+        }
+      }
+      if (!((zTr.baeume || []).length >= 2200)) f.push('Zolder Wald zu duenn: ' + (zTr.baeume || []).length);
+      if (!((hTr.baeume || []).length >= 2200)) f.push('Hockenheim Hardtwald zu duenn: ' + (hTr.baeume || []).length);
+      const hBlauKerbs = (hTr.markierungen || []).filter((m) => m.streifen && Array.isArray(m.farbe) && m.farbe[2] > m.farbe[0] * 1.5).length;
+      if (hBlauKerbs < 20) f.push('Hockenheim zu wenig blau-weisse Kerbs: ' + hBlauKerbs);
+      // Rodrigues-Shader in Ultra + Fallback pruefen
+      if (String(vfU3KbaumProg).indexOf('rotPiv') < 0 || String(vfKbaumProgramm).indexOf('rotPiv') < 0) {
+        f.push('Rodrigues rotPiv/rotAx/rotW fehlt in Szenerie-Shadern');
+      }
+      mass.push('Zolder(' + zRot.length + ' WR,' + (zTr.baeume || []).length + ' B), Hock(' + hRot.length + ' WR,' + (hTr.baeume || []).length + ' B,' + hBlauKerbs + ' blau-Kerbs)');
+
+      // 2. Starr verschraubte Motorhauben-Kamera ohne Effekte + Live-Reflektionen
+      const merkK = { kam: localStorage.getItem(VF_KAMERA_STORE), sicht: VF.sichtAn, kerb: VF.kerbJetzt, ax: VF.ax, mod: VF.modell, fed: VF.feder, x: VF.x, y: VF.y, h: VF.h, fov: VF.fovPlus };
+      try {
+        localStorage.setItem(VF_KAMERA_STORE, 'haube');
+        VF.sichtAn = true; VF.kerbJetzt = true; VF.fovPlus = 3.5;
+        const kTest = { auge: [0, 2, 0], ziel: [0, 1.8, -30], fov: 70, nah: 0.14, starr: true };
+        const kEff = vfKameraEffekt(kTest, 1 / 60);
+        if (VF.fovPlus !== 0 || kEff !== kTest) f.push('vfKameraEffekt veraendert starre Hauben-Kamera');
+        if (String(vfUltraUmwelt).indexOf('istHaube') < 0 || String(vfModellZeichnen).indexOf('haubeScharf') < 0) {
+          f.push('Hauben-Live-Cubemap-Verdrahtung fehlt');
+        }
+        if (String(vfU3AutoProg).indexOf('0.012') < 0 || String(vfU3AutoProgL).indexOf('haubeNah') < 0) {
+          f.push('Scharfer Hauben-Klarlack fehlt in Autoshadern');
+        }
+      } finally {
+        if (merkK.kam === null) localStorage.removeItem(VF_KAMERA_STORE); else localStorage.setItem(VF_KAMERA_STORE, merkK.kam);
+        VF.sichtAn = merkK.sicht; VF.kerbJetzt = merkK.kerb; VF.ax = merkK.ax; VF.modell = merkK.mod; VF.feder = merkK.fed;
+        VF.x = merkK.x; VF.y = merkK.y; VF.h = merkK.h; VF.fovPlus = merkK.fov;
+      }
+      mass.push('Haube starr + Live-Refl');
+
+      // 3. GT3 & GTE eigene Kategorie getrennt von GT1 / DTM / Prototypen
+      if (!VF_AUTO_KLASSEN.gt3 || VF_AUTO_KLASSEN.gt3.name !== 'GT3 & GTE') f.push('GT3 & GTE Klasse fehlt');
+      if (!VF_AUTO_KLASSEN.gt1_dtm || VF_AUTO_KLASSEN.gt1_dtm.name !== 'GT1 / DTM / Prototypen') f.push('GT1 / DTM / Prototypen Klasse fehlt');
+      if (vfAutoKlasse('p992gt3r') !== 'gt3' || vfAutoKlasse('vantagegte') !== 'gt3' || vfAutoKlasse('gt3') !== 'gt3' || vfAutoKlasse('amggt') !== 'gt3') f.push('GT3/GTE Zuordnung falsch');
+      if (vfAutoKlasse('mc12gt1') !== 'gt1_dtm' || vfAutoKlasse('audirs5') !== 'gt1_dtm' || vfAutoKlasse('ferrari499p') !== 'gt1_dtm') f.push('GT1/DTM Zuordnung falsch');
+      if (!I18N_EN['GT3 & GTE'] || !I18N_ES['GT3 & GTE'] || !I18N_EN['GT1 / DTM / Prototypen'] || !I18N_ES['GT1 / DTM / Prototypen']) f.push('i18n fuer GT3/GT1_DTM unvollstaendig');
+      mass.push('GT3&GTE(' + VF_AUTO_KLASSEN.gt3.autos.length + ')/GT1&DTM(' + VF_AUTO_KLASSEN.gt1_dtm.autos.length + ')');
+
+      // 4. Neue Gnen54-Standardlackierungen (gt3 + amggt)
+      for (const [id, tex] of [['gt3', 'gt3_standard_v2146.webp'], ['amggt', 'amggt_standard_v2146.webp']]) {
+        const aj = await fetch('img/autos/' + id + '/auto.json', { cache: 'no-store' }).then((r) => r.json());
+        const pj = await fetch('img/autos/' + id + '/auto_perf.json', { cache: 'no-store' }).then((r) => r.json());
+        const tr = await fetch('img/autos/' + id + '/' + tex, { method: 'HEAD', cache: 'no-store' });
+        const vr = await fetch('img/autos/' + id + '/vorschau.webp', { method: 'HEAD', cache: 'no-store' });
+        if (!aj.pbr || aj.pbr.tex !== tex) f.push(id + ' auto.json pbr.tex!=' + tex);
+        if (!(pj.teile || []).some((t) => t.rolle === 'karosserie' && t.tex === tex)) f.push(id + ' auto_perf.json karosserie tex!=' + tex);
+        if (!tr.ok || !vr.ok) f.push(id + ' Lackierung/Vorschau HTTP-Fehler');
+      }
+      mass.push('Gnen54 2K-Lackierungen ok');
+    } catch (e) {
+      f.push('Ausnahme: ' + (e && e.message || e));
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });

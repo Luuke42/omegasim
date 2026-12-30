@@ -253,7 +253,7 @@
       return gruppen;
     }
     const reihe = typeof VF_AUTO_KLASSE_REIHENFOLGE !== 'undefined'
-      ? VF_AUTO_KLASSE_REIHENFOLGE : ['gt3', 'f1', 'supercar', 'classic_race', 'classic_fun', 'rally', 'flug'];
+      ? VF_AUTO_KLASSE_REIHENFOLGE : ['gt3', 'gt1_dtm', 'f1', 'supercar', 'classic_race', 'classic_fun', 'motorrad', 'rally', 'flug'];
     const jeKl = new Map();
     reihe.forEach((k) => jeKl.set(k, []));
     const rest = [];

@@ -14406,8 +14406,14 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       // L3: Statusansage - der Stand (Bestzeit, Restzeit/-runden, Tank, Schaden, Reifen)
       // wird einmal gebaut und gesprochen (80-sound.js). Flanke wie alles hier: ein Druck,
       // eine Ansage, kein Nachplappern im Takt.
+      // v2.1.46: Schutz gegen versehentliche L3-Klicks beim starken Lenken (|Lenkachse| >= 0,45)
+      // und 2,5 s Sperrzeit gegen Mehrfachausloesung in der Kurve.
       const statusNow = readBindingValue(pad, bindings.status) > BUTTON_CAPTURE_THRESHOLD;
-      if (statusNow && !prevStatus && typeof statusAnsageAusloesen === 'function') {
+      const lenkAuslenk = Math.abs((pad.axes || [])[0] || 0);
+      const statusJetzt = performance.now();
+      if (statusNow && !prevStatus && lenkAuslenk < 0.45 && (statusJetzt - (pad._prevStatusAt || 0)) > 2500
+          && typeof statusAnsageAusloesen === 'function') {
+        pad._prevStatusAt = statusJetzt;
         statusAnsageAusloesen();
       }
       prevStatus = statusNow;

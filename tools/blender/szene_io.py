@@ -197,6 +197,8 @@ def import_szene(ordner, basis='szene', scale=100.0, clear=True):
         obj['os_tex'] = ti
         if 'radius' in t:
             obj['os_radius'] = float(t['radius'])
+        if 'dreh' in t:
+            obj['os_dreh'] = json.dumps(t['dreh'], ensure_ascii=False)
         tier_cols[col_key].objects.link(obj)
         objs.append(obj)
 
@@ -389,6 +391,9 @@ def export_szene(ordner, basis='szene', scale=None, objects=None, texturen_overr
                 teil_entry['stufe'] = stufe
             if 'os_radius' in obj:
                 teil_entry['radius'] = float(obj['os_radius'])
+            if 'os_dreh' in obj:
+                dr = obj['os_dreh']
+                teil_entry['dreh'] = json.loads(dr) if isinstance(dr, str) else dict(dr)
             # Format v=1 (lowpoly baum) kompakter halten, falls v==1 und keine stufe
             if meta.get('v') == 1 and not stufe:
                 teil_entry.pop('variante', None)

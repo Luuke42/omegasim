@@ -29,15 +29,15 @@
     const g = gl || (typeof VF !== 'undefined' && VF ? VF.gl : null);
     const lUbo = vfGl2UboAktiv(g) ? vfGl2LichtUboGlsl(g) : 'uniform vec3 sonF; uniform vec3 himF; uniform vec3 horF; uniform vec3 dunF; uniform float dunstK; ';
     return lUbo + 'const vec3 SONNE = ' + VF_U3_SONNE + ';'
-      + 'vec3 kamera(vec3 c){ c = mat3(1.684958, 0.084656, 0.084752, 0.156868, 1.756938, 0.156868, 0.158448, 0.158332, 1.758286) * max(c, vec3(0.0)); c = c * (11.62199 * c + 5.06704) / (c * (11.38769 * c + 10.63409) + 1.0);'
-      + ' return clamp(mat3(1.433115, -0.116619, -0.116712, -0.293165, 1.256704, -0.293231, -0.140122, -0.140040, 1.410003) * c, 0.0, 1.0); }'
+      + 'vec3 kamera(vec3 c){ c = mat3(1.836604, 0.092275, 0.092380, 0.170986, 1.915062, 0.170986, 0.172708, 0.172582, 1.916532) * max(c, vec3(0.0)); c = c * (5.02351 * c + 3.18155) / (c * (4.88748 * c + 6.00079) + 1.0);'
+      + ' return clamp(mat3(1.413428, -0.111308, -0.111401, -0.276903, 1.247971, -0.276966, -0.136698, -0.136617, 1.388425) * c, 0.0, 1.0); }'
       + 'vec3 raus(vec3 c){ return kamera(c); }'
       + 'vec3 lin(vec3 c){ return c * (c * (c * 0.305306 + 0.682171) + 0.012523); }'
       + (vfU3Raum() ? 'vec3 dunst(vec3 c, vec3 r, float w){ return c; }' : 'vec3 dunst(vec3 c, vec3 r, float w){ float x = w * dunstK, s = max(dot(r.xz, vec2(0.8137, 0.5812)), 0.0); return mix(c, mix(horF, dunF, s * s * 0.8), ' + VF_U3_DUNST_L + '); }')
-      + 'vec3 vonBild(vec3 d){ d = min(d, vec3(0.97)); vec3 a = 11.62199 - 11.38769 * d, b = 5.06704 - 10.63409 * d; return (sqrt(b * b + 4.0 * a * d) - b) / (4.0 * a); }';
+      + 'vec3 vonBild(vec3 d){ d = min(d, vec3(0.97)); vec3 a = 5.02351 - 4.88748 * d, b = 3.18155 - 6.00079 * d; return (sqrt(b * b + 4.0 * a * d) - b) / (4.36 * a); }';
   }
   // Dieselbe Naeherung fuer einen Grauwert (Selbsttest).
-  function vfU3GrauL(x) { const c = Math.max(0, x) * VF_KAMERA.ev; return Math.max(0, Math.min(1, c * (11.62199 * c + 5.06704) / (c * (11.38769 * c + 10.63409) + 1))); }
+  function vfU3GrauL(x) { const c = Math.max(0, x) * VF_KAMERA.ev; return Math.max(0, Math.min(1, c * (5.02351 * c + 3.18155) / (c * (4.88748 * c + 6.00079) + 1))); }
   // Bodenkarte mit einem Zugriff: nah oder weit, nicht beides. Im Zimmer steht nichts darin, was man sieht (vier Topfpflanzen in den Ecken).
   function vfU3KarteGlslL() {
     if (vfU3Raum()) return 'float klB; vec3 karte(vec3 p, float h){ klB = 0.0; return vec3(1.0, 1.0, 0.0); }';
@@ -272,17 +272,17 @@
           + 'float autoSchatten(vec3 s){ vec2 q = s.xy * schG.x, f = fract(q), t = vec2(1.0 / schG.x, 0.0); q = (floor(q) + 0.5) * t.x; s.z -= schG.y; vec3 g = vec3(1.0 - f.x, 1.0, f.x), h = vec3(1.0 - f.y, 1.0, f.y), z;'
           + ' z.x = dot(g, step(vec3(hol(q - t.xx), hol(q - t.yx), hol(q + vec2(t.x, -t.x))), s.zzz)); z.y = dot(g, step(vec3(hol(q - t.xy), hol(q), hol(q + t.xy)), s.zzz)); z.z = dot(g, step(vec3(hol(q + vec2(-t.x, t.x)), hol(q + t.yx), hol(q + t.xx)), s.zzz));'
           + ' return dot(h, z) * 0.25; }') : '')
-      + (zi ? vfU3ZimmerGlsl(vfU3Dunkel()) : vfU3RundumGlsl(gl) + 'vec3 matt(vec3 h){ return mix(vec3(dot(h, vec3(0.2126, 0.7152, 0.0722))), h, 0.55); }') + 'vec3 umgeb(vec3 r, float ra, vec3 un){ ' + (q ? 'if (umwAn > 0.5) { vec3 c = vonBild(' + (lod ? 'textureCubeLodEXT(umw, r, max(0.0, log2(ra * ra * 300.0)))' : 'textureCube(umw, r, max(0.0, log2(ra * ra * 300.0) - 1.0))') + '.rgb); return mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, 0.72); } ' : '')
+      + (zi ? vfU3ZimmerGlsl(vfU3Dunkel()) : vfU3RundumGlsl(gl) + 'vec3 matt(vec3 h){ return mix(vec3(dot(h, vec3(0.2126, 0.7152, 0.0722))), h, 0.68); }') + 'vec3 umgeb(vec3 r, float ra, vec3 un){ ' + (q ? 'if (umwAn > 0.5) { float lv = (haubeNah > 0.5 && ra < 0.03) ? 0.0 : max(0.0, log2(ra * ra * 300.0)); vec3 c = vonBild(' + (lod ? 'textureCubeLodEXT(umw, r, lv)' : 'textureCube(umw, r, ra < 0.04 ? -1.5 : max(0.0, lv - 1.0))') + '.rgb); float satR = mix(0.88, 1.04, haubeNah * (1.0 - smoothstep(0.02, 0.12, ra))); return mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, satR); } ' : '')
       + 'return mix(un * (1.0 - 0.85 * smoothstep(0.04, 0.35, -r.y)), ' + (zi ? 'zimmerIn(vw, r, ra, 1.0)' : 'matt(rundum(r.y, 1.5))') + ', smoothstep(-0.10, 0.10, r.y)); }'
       + 'void main(){ if (uVrCut.w > 0.5 && vlp.y > uVrCut.y && vlp.z > uVrCut.x && vlp.z < uVrCut.z) discard; vec4 t = texture2D(tx, vuv, haubeNah > 0.5 ? -0.55 : 0.0); vec3 V = auge - vw; float w = length(V); V /= w; float opak = step(1.5, am), amK = clamp(am * (1.0 - opak), 0.0, 1.0), a = mix(alpha, alpha * t.a, amK);'
       + ' if (licht < 0.5) { gl_FragColor = vec4(raus(lin(t.rgb) * tint * 1.6), a); return; }'
       + ' vec3 N = normalize(vn), gn = cross(dFdx(vw), dFdy(vw)); bool innenRueck = uInnenPass > 0.5 && ckPass < 0.5 && glas < 0.05 && opak < 0.5 && dot(N, V) < -0.05 && vlp.y > 0.45 && vlp.z > -1.45 && vlp.z < 1.15; if (dot(N, gn) * dot(gn, V) < 0.0) N = -N;'
       + ' vec3 tb = mix(t.rgb, vec3(min(dot(t.rgb, vec3(0.299, 0.587, 0.114)) * 1.7, 0.62)), lack); float gum = 1.0 - smoothstep(0.045, 0.07, klar), lk = smoothstep(0.30, 0.50, klar), gl2 = clamp((klar - 0.5) * 2.5, 0.0, 1.0);'
       + ' if (opak > 0.5) { float tm = max(t.r, max(t.g, t.b)), be = max(1.0 - smoothstep(0.05, 0.13, tm), smoothstep(0.14, 0.30, t.r - max(t.g, t.b))); tb = mix(vec3(0.395, 0.440, 0.505), t.rgb, be); lk = 1.0; gum = 0.0; }'
-      + ' vec3 al = lin(tb) * tint; al = min(al, vec3(0.80)) * 0.94 + 0.004; al = mix(vec3(dot(al, vec3(0.2126, 0.7152, 0.0722))), al, 0.93);'
-      + ' float ra = mix(0.44, mix(0.235, 0.11, gl2), lk), f0 = mix(0.040, mix(0.046, 0.075, gl2), lk); if (opak > 0.5) ra = 0.26;'
-      + ' float hPol = haubeNah * lk * (1.0 - opak) * (1.0 - gum); ra = mix(ra, min(ra, 0.145), hPol); f0 = mix(f0, max(f0, 0.058), hPol);'
-      + ' al = mix(al, min(al, vec3(0.030)) + vec3(0.0052, 0.0050, 0.0045), gum); ra = mix(ra, 0.72, gum); f0 = mix(f0, 0.030, gum);'
+      + ' vec3 al = lin(tb) * tint; al = min(al, vec3(0.76)) * 0.92 + 0.0015; al = mix(vec3(dot(al, vec3(0.2126, 0.7152, 0.0722))), al, 1.02);'
+      + ' float ra = mix(0.44, mix(0.20, 0.09, gl2), lk), f0 = mix(0.040, mix(0.048, 0.076, gl2), lk); if (opak > 0.5) ra = 0.24;'
+      + ' float hPol = haubeNah * lk * (1.0 - opak) * (1.0 - gum); ra = mix(ra, min(ra, 0.12), hPol); f0 = mix(f0, max(f0, 0.065), hPol);'
+      + ' al = mix(al, min(al, vec3(0.022)) + vec3(0.0038, 0.0036, 0.0034), gum); ra = mix(ra, 0.74, gum); f0 = mix(f0, 0.028, gum);'
       + ' float dz = dreck * (1.0 - smoothstep(0.12, 0.75, vlp.y)); al = mix(al, vec3(0.180, 0.143, 0.100), dz * 0.8); ra = mix(ra, 0.80, dz * 0.8); al *= 1.0 - 0.18 * nass; ra = mix(ra, min(ra, 0.13), nass * (1.0 - 0.6 * gum)); if (spbPass > 0.5) ra = max(ra, 0.30);'
       + ' float dropMask = 0.0; float dropRim = 0.0; float dropWet = 0.0; vec2 dropN = vec2(0.0); vec3 dropTr = vec3(1.0, 0.0, 0.0); vec3 dropBr = vec3(0.0, 1.0, 0.0);'
       + ' float klebeFolie = (uInnenPass > 0.5 && glas > 0.05 && opak < 0.5) ? (1.0 - smoothstep(0.045, 0.085, max(t.r, max(t.g, t.b)))) * smoothstep(0.72, 0.88, t.a) : 0.0;'
@@ -300,14 +300,14 @@
       + '  float ckS = 1.0 - 0.30 * smoothstep(0.35, 0.72, abs(vlp.x)) * (1.0 - smoothstep(0.35, 0.88, vlp.y)), ckR = 1.0 - 0.44 * ckDeck - 0.18 * smoothstep(0.88, 1.15, vlp.y);'
       + '  ckAo = clamp(mix(0.45, 1.0, ckF) * ckU * ckS * ckR, 0.26, 1.0); so *= (1.0 - 0.65 * ckDeck) * mix(0.40, 1.0, ckF); }'
       + ' if (innenRueck) { al = mix(al * 0.14, vec3(0.018, 0.019, 0.022), 0.72); ra = max(ra, 0.80); f0 = 0.032; lk = 0.0; so *= 0.12; ckAo *= 0.48; ckDeck = max(ckDeck, smoothstep(-0.15, -0.60, N.y)); }'
-      + ' float ob = 0.5 + 0.5 * N.y, ho = smoothstep(0.0, 1.6, h), ra2 = mix(1.0, 1.0 - 0.62 * smoothstep(0.75, 1.45, h), max(gum, step(0.505, klar) * step(klar, 0.535))) * ckAo;'
-      + ' vec3 himmel = himF * (ob * (0.62 + 0.38 * ob) * mix(0.70, 1.0, max(ho, ob)) * k.g) + mix(horF, himF, 0.5) * (0.26 * (1.0 - N.y * N.y) * k.g * mix(0.55, 1.0, ho)), un = bodF * (sonF * (0.85 * mix(0.30, 1.0, k.r)) + himF);'
-      + ' vec3 di = al * (sonF * (nl * so) + (himmel + un * ((1.0 - ob) * mix(mix(0.10, 0.75, ho), 1.0, clamp(1.0 + N.y, 0.0, 1.0) * 0.5))) * ra2' + (vfU3Dunkel() ? ' + strahl(vw, N, 0.06)' + vfStrLichtGlsl('ob') : '') + ');'
-      + ' vec3 R = reflect(-V, N); float F = fres(f0, nv, ra), oc = mix(mix(0.25, 0.85, ho), 1.0, smoothstep(-0.35, 0.12, R.y)) * mix(0.62, 1.0, k.g) * ra2 * (1.0 - 0.88 * ckDeck); vec3 sp = umgeb(R, ra, un) * (F * oc * (1.0 + 0.8 * nass * (1.0 - gum)));'
-      + ' float cc = lk * (1.0 - opak) * (1.0 - gum) * (1.0 - step(0.05, glas)) * (1.0 - ckPass) * (1.0 - dz * 0.85);'
-      + ' if (cc > 0.02) { float fc = (0.04 + 0.96 * pow(1.0 - nv, 5.0)) * cc * 0.55; sp += umgeb(R, 0.075, un) * (fc * oc); }'
-      + ' if (nl * so > 0.0) { vec3 H = normalize(V + SONNE); float nh = max(dot(N, H), 0.0), fh = fres(f0, max(dot(H, V), 0.0), 0.0), rk = max(ra * 0.5, 0.065); sp += sonF * (3.14159 * nl * so * fh * (0.68 * min(ggx(nh, ra) * sicht(nl, nv, ra), spbPass > 0.5 ? 10.0 : 40.0) + (0.32 + 0.20 * cc) * lk * min(ggx(nh, rk) * sicht(nl, nv, rk), spbPass > 0.5 ? 10.0 : 185.0))); }'
-      + ' vec3 c = di * (1.0 - F) + sp;'
+      + ' float ob = 0.5 + 0.5 * N.y, ho = smoothstep(0.0, 1.85, h), ra2 = mix(1.0, 1.0 - 0.68 * smoothstep(0.70, 1.45, h), max(gum, step(0.505, klar) * step(klar, 0.535))) * ckAo;'
+      + ' vec3 himmel = himF * (ob * (0.56 + 0.44 * ob) * mix(0.58, 1.0, max(ho, ob)) * k.g) + mix(horF, himF, 0.5) * (0.20 * (1.0 - N.y * N.y) * k.g * mix(0.50, 1.0, ho)), un = bodF * (sonF * (0.72 * mix(0.22, 1.0, k.r)) + himF * 0.85);'
+      + ' vec3 di = al * (sonF * (nl * so) + (himmel + un * ((1.0 - ob) * mix(mix(0.06, 0.68, ho), 1.0, clamp(1.0 + N.y, 0.0, 1.0) * 0.42))) * ra2' + (vfU3Dunkel() ? ' + strahl(vw, N, 0.06)' + vfStrLichtGlsl('ob') : '') + ');'
+      + ' vec3 R = reflect(-V, N); float F = fres(f0, nv, ra), oc = mix(mix(0.20, 0.84, ho), 1.0, smoothstep(-0.35, 0.12, R.y)) * mix(0.60, 1.0, k.g) * ra2 * (1.0 - 0.88 * ckDeck); vec3 sp = umgeb(R, ra, un) * (F * oc * (1.0 + 0.8 * nass * (1.0 - gum)));'
+      + ' float cc = lk * (1.0 - opak) * (1.0 - gum) * (1.0 - step(0.05, glas)) * (1.0 - ckPass) * (1.0 - dz * 0.85); float ccF = 0.0;'
+      + ' if (cc > 0.02) { float ccRa = mix(0.055, 0.012, haubeNah); float ccF0 = mix(0.045, 0.085, haubeNah); ccF = (ccF0 + (1.0 - ccF0) * pow(1.0 - nv, mix(4.6, 3.8, haubeNah))) * cc * mix(0.82, 1.0, haubeNah); float ccOc = mix(oc, max(oc, 0.82), haubeNah * 0.65); sp += umgeb(R, ccRa, un) * (ccF * ccOc * mix(1.0, 1.45, haubeNah)); }'
+      + ' if (nl * so > 0.0) { vec3 H = normalize(V + SONNE); float nh = max(dot(N, H), 0.0), fh = fres(f0, max(dot(H, V), 0.0), 0.0), rk = max(mix(ra * 0.45, 0.032, haubeNah), 0.030); sp += sonF * (3.14159 * nl * so * fh * (0.68 * min(ggx(nh, ra) * sicht(nl, nv, ra), spbPass > 0.5 ? 10.0 : 46.0) + (0.36 + 0.24 * cc) * lk * min(ggx(nh, rk) * sicht(nl, nv, rk), spbPass > 0.5 ? 10.0 : 220.0))); }'
+      + ' vec3 c = di * (1.0 - clamp(max(F, ccF * 0.90), 0.0, 0.76)) + sp;'
       + ' if (glas > 0.0 && opak < 0.5) {'
       + '  if (dropMask > 0.01 || dropWet > 0.08) {'
       + '   vec3 refrD = normalize(-V + (dropTr * dropN.x + dropBr * dropN.y) * 1.10);'

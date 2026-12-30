@@ -484,7 +484,7 @@
       return a0 + (a1 - a0) * sy;
     };
     const fGrob = feld(6, 6, 101), fMittel = feld(22, 22, 207), fFein = feld(84, 84, 311);
-    const fKorn = feld(210, 210, 419), fStreif = feld(28, 5, 523), fRiss = feld(12, 18, 631);
+    const fKorn = feld(210, 210, 419), fStreif = feld(28, 5, 523), fStreif2 = feld(64, 9, 577), fRiss = feld(12, 18, 631);
     for (let y = 0; y < W; y++) {
       const vN = y / W;
       for (let x = 0; x < W; x++) {
@@ -492,9 +492,9 @@
         const k = vfHash(x + 17, y + 911), k2 = vfHash(x + 5003, y + 77);
         let r, g, b, a;
         if (art === 'kies') {
-          const rille = Math.sin((uN * 26 + 0.08 * fGrob(x, y)) * Math.PI * 2);
-          const v = 0.64 + 0.11 * rille + 0.06 * fMittel(x, y) + 0.07 * (k - 0.5);
-          r = 148 * v; g = 136 * v; b = 116 * v; a = 8;
+          const rille = Math.sin((uN * 28 + 0.09 * fGrob(x, y)) * Math.PI * 2);
+          const v = 0.64 + 0.14 * rille + 0.06 * fMittel(x, y) + 0.08 * (k - 0.5);
+          r = 166 * v; g = 143 * v; b = 104 * v; a = 8;
         } else if (art === 'beton') {
           const fx = Math.min(uN * 2 - Math.floor(uN * 2), 1 - (uN * 2 - Math.floor(uN * 2)));
           const fy = Math.min(vN * 2 - Math.floor(vN * 2), 1 - (vN * 2 - Math.floor(vN * 2)));
@@ -505,7 +505,7 @@
           const naht = Math.min(Math.abs(uN - 0.5), Math.min(uN, 1 - uN)) < 0.005 ? -9 : 0;
           const splitt = 7.5 * fKorn(x, y) + 4.5 * fFein(x, y) + (k - 0.5) * 7 + (k2 > 0.986 ? 20 : 0) - (k2 < 0.018 ? 12 : 0);
           const v = 86 + naht + 4 * fGrob(x, y) + 3.5 * fMittel(x, y) + splitt;
-          r = v * 0.99; g = v * 1.0; b = v * 1.025; a = 24 + (k2 > 0.93 ? 12 : 0);
+          r = v * 0.985; g = v * 0.995; b = v * 1.03; a = 16;
         } else if (art === 'karussell') {
           // Beruehmte Nordschleife-Betonplatten (Caracciola-Karussell & Kleines Karussell):
           // u = 0..1 von der oberen Asphalt-Beton-Kante hinunter in die Betonrinne; 2 Betonplatten je Kachel mit Querfugen & Gummiabrieb.
@@ -540,32 +540,38 @@
           const splitt = (8.4 - 2.0 * gummi) * fKorn(x, y) + 4.8 * fFein(x, y) + (k - 0.5) * (7.8 - 1.8 * gummi)
             + (k2 > 0.980 ? 20 * (1 - 0.35 * gummi) : 0) - (k2 < 0.025 ? 12 : 0);
           const randH = randDist < 0.14 ? (1 - randDist / 0.14) * 11.5 : 0;
-          const v = 82 - 16.5 * gummi + naht + flicken + teer + kreide + randH + 4.4 * fGrob(x, y) + 3.0 * fMittel(x, y) + splitt;
-          r = v * 0.992; g = v * 0.996; b = v * 1.016;
-          a = Math.round(18 + 26 * gummi + (teer < 0 ? 52 : 0) + (k2 > 0.91 ? 12 : 0));
+          const v = 78 - 18.5 * gummi + naht + flicken + teer + kreide + randH + 4.4 * fGrob(x, y) + 3.0 * fMittel(x, y) + splitt;
+          r = v * 0.982; g = v * 0.994; b = v * 1.028;
+          a = Math.round(Math.min(240, 28 + 148 * gummi + (teer < 0 ? 78 : 0) + (naht < 0 ? 45 : 0)));
         } else {
+          // FIA-Rennasphalt (Hockenheim, Zolder, Sachsenring): tiefes Anthrazit-Splittkorn, Doppel-Reifenspur + Laengsabrieb,
+          // 3 Fertigerbahnen mit feinen Bitumen-Naehten, Teerflicken & staubiger Marbles-Schulter; Alpha = Gummi-/Teerglaette.
           const randDist = Math.min(uN, 1 - uN);
-          const gummiBand = Math.max(0, Math.min(1, (randDist - 0.07) / 0.20));
-          const gummi = gummiBand * (0.68 + 0.32 * (0.5 + 0.5 * fStreif(x, y)));
+          const spurL = Math.exp(-Math.pow((uN - 0.29) / 0.135, 2));
+          const spurR = Math.exp(-Math.pow((uN - 0.71) / 0.135, 2));
+          const kernBand = Math.max(0, Math.min(1, (randDist - 0.07) / 0.18));
+          const streif = 0.56 + 0.28 * (0.5 + 0.5 * fStreif(x, y)) + 0.16 * (0.5 + 0.5 * fStreif2(x, y));
+          const gummi = Math.min(1, (kernBand * 0.34 + (spurL + spurR) * 0.74) * streif);
           const bahn1 = Math.abs(uN - 1 / 3), bahn2 = Math.abs(uN - 2 / 3);
-          const naht = Math.min(bahn1, bahn2) < 0.0045 ? -7.5 : (Math.min(bahn1, bahn2) < 0.010 ? 2.5 : 0);
-          const bahnTon = uN < 1 / 3 ? -1.4 : (uN < 2 / 3 ? 1.2 : -0.4);
-          const teer = Math.abs(fRiss(x, y) + 0.12 * fMittel(x, y)) < 0.016 && fGrob(x, y) > 0.25 ? -9 : 0;
-          const splitt = (6.8 - 2.0 * gummi) * fKorn(x, y) + 3.8 * fFein(x, y) + (k - 0.5) * (6.5 - 1.8 * gummi)
-            + (k2 > 0.985 ? 19 * (1 - 0.45 * gummi) : 0) - (k2 < 0.022 ? 11 : 0);
-          const marbles = randDist < 0.11 && k2 < 0.055 ? -14 : 0;
-          const v = 64 - 11.5 * gummi + bahnTon + naht + teer + marbles + 2.6 * fGrob(x, y) + 2.4 * fMittel(x, y) + splitt;
-          r = v * 0.985; g = v * 0.995; b = v * 1.03;
-          a = Math.round(24 + 22 * gummi + (teer < 0 ? 24 : 0) + (k2 > 0.92 ? 12 : 0));
+          const naht = Math.min(bahn1, bahn2) < 0.0045 ? -9.5 : (Math.min(bahn1, bahn2) < 0.011 ? 2.8 : 0);
+          const bahnTon = uN < 1 / 3 ? -2.2 : (uN < 2 / 3 ? 1.8 : -0.6);
+          const teer = Math.abs(fRiss(x, y) + 0.14 * fMittel(x, y)) < 0.016 && fGrob(x, y) > 0.22 ? -12 : 0;
+          const splitt = (7.4 - 2.4 * gummi) * fKorn(x, y) + 4.0 * fFein(x, y) + (k - 0.5) * (6.8 - 2.0 * gummi)
+            + (k2 > 0.984 ? 21 * (1 - 0.45 * gummi) : 0) - (k2 < 0.024 ? 12 : 0);
+          const schulter = randDist < 0.10 ? (1 - randDist / 0.10) * 8.5 : 0;
+          const marbles = randDist < 0.11 && k2 < 0.062 ? -15 : 0;
+          const v = 64 - 19.5 * gummi + bahnTon + naht + teer + schulter + marbles + 2.8 * fGrob(x, y) + 2.4 * fMittel(x, y) + splitt;
+          r = v * 0.968; g = v * 0.992; b = v * 1.042;
+          a = Math.round(Math.min(242, 28 + 158 * gummi + (teer < 0 ? 74 : 0) + (naht < -4 ? 54 : 0)));
         }
         d[i] = Math.max(0, Math.min(255, r)); d[i + 1] = Math.max(0, Math.min(255, g)); d[i + 2] = Math.max(0, Math.min(255, b)); d[i + 3] = a;
       }
     }
     if (art === 'kies') {
-      const rnd = vfZufall(7717), farben = [[188, 176, 154], [164, 152, 132], [142, 133, 118], [178, 162, 138], [124, 116, 104], [202, 191, 170]];
+      const rnd = vfZufall(7717), farben = [[198, 174, 130], [178, 154, 114], [156, 134, 98], [188, 160, 116], [136, 118, 88], [212, 189, 146]];
       for (let s = 0; s < 11000; s++) {
         const cx = rnd() * W, cy = rnd() * W, rr = 1.3 + rnd() * 2.4, f = farben[Math.floor(rnd() * farben.length)], hv = 0.84 + rnd() * 0.32;
-        const rilleH = 1 + 0.08 * Math.sin((cx / W * 26) * Math.PI * 2);
+        const rilleH = 1 + 0.11 * Math.sin((cx / W * 28) * Math.PI * 2);
         for (let dy = -Math.ceil(rr); dy <= Math.ceil(rr); dy++) for (let dx = -Math.ceil(rr); dx <= Math.ceil(rr); dx++) {
           const q = (dx * dx + dy * dy) / (rr * rr);
           if (q > 1) continue;
@@ -640,7 +646,8 @@
           const i = (y * W + x) * 4, uN = x / W;
           let r = d[i], g = d[i + 1], b = d[i + 2], a = 24;
           if (art === 'kies') {
-            a = 14;
+            const rille = 1.0 + 0.13 * Math.sin((uN * 26 + 0.06 * Math.sin(vN * Math.PI * 4)) * Math.PI * 2);
+            r *= 1.12 * rille; g *= 1.02 * rille; b *= 0.80 * rille; a = 14;
           } else if (art === 'beton') {
             const fx = Math.min(uN * 2 - Math.floor(uN * 2), 1 - (uN * 2 - Math.floor(uN * 2)));
             const fy = Math.min(vN * 2 - Math.floor(vN * 2), 1 - (vN * 2 - Math.floor(vN * 2)));
@@ -659,33 +666,40 @@
             a = Math.round(14 + 22 * gummiK + (querFuge < 0.7 ? 6 : 0));
           } else if (art === 'asphalt') {
             const naht = Math.min(Math.abs(uN - 0.5), Math.min(uN, 1 - uN)) < 0.005 ? 0.88 : 1.0;
-            const f = 1.06 * naht;
-            r *= f * 0.99; g *= f; b *= f * 1.02; a = 24;
+            const f = 1.04 * naht;
+            r *= f * 0.985; g *= f * 0.995; b *= f * 1.03; a = 16;
           } else if (art === 'bahnNord') {
             const randDist = Math.min(uN, 1 - uN);
-            const spurL = Math.exp(-Math.pow((uN - 0.29) / 0.15, 2)), spurR = Math.exp(-Math.pow((uN - 0.71) / 0.15, 2));
-            const gummi = Math.min(1, (spurL + spurR) * 0.80);
-            const naht = Math.abs(uN - 0.36) < 0.004 ? 0.90 : 1.0;
+            const spurL = Math.exp(-Math.pow((uN - 0.29) / 0.145, 2)), spurR = Math.exp(-Math.pow((uN - 0.71) / 0.145, 2));
+            const streif = 0.76 + 0.14 * Math.sin((uN * 14 + Math.sin(vN * Math.PI * 2) * 0.4) * Math.PI * 2) + 0.10 * Math.cos((uN * 29 - vN * 2) * Math.PI * 2);
+            const gummi = Math.min(1, (spurL + spurR) * 0.82 * streif);
+            const naht = Math.abs(uN - 0.36) < 0.004 ? 0.88 : 1.0;
             const teerWave = Math.sin(uN * 25.1 + Math.sin(vN * 18.8) * 1.4) + Math.cos(vN * 31.4 + uN * 6.3) * 0.35;
             const teer = Math.abs(teerWave) < 0.028 && randDist > 0.12 && randDist < 0.42;
-            const randH = randDist < 0.14 ? 1 + (1 - randDist / 0.14) * 0.12 : 1.0;
-            const f = 0.96 * naht * randH * (1 - 0.20 * gummi) * (teer ? 0.76 : 1.0);
-            r *= f * 0.992; g *= f * 0.996; b *= f * 1.016;
-            a = Math.round(18 + 26 * gummi + (teer ? 52 : 0));
+            const randH = randDist < 0.14 ? 1 + (1 - randDist / 0.14) * 0.13 : 1.0;
+            const f = 0.90 * naht * randH * (1 - 0.24 * gummi) * (teer ? 0.74 : 1.0);
+            r *= f * 0.982; g *= f * 0.994; b *= f * 1.028;
+            a = Math.round(Math.min(242, 28 + 148 * gummi + (teer ? 82 : 0) + (naht < 0.95 ? 48 : 0)));
           } else {
-            // v2.1.45 FIA-Rennasphalt (Hockenheim, Zolder, Sachsenring, Meppen): sattes dunkles Splittkorn, 3 Fertigerbahnen,
-            // doppelte Gummispur-Ideallinie & realistische Rauheitsvariation fuer fotorealistische Sonnenreflexion.
+            // FIA-Rennasphalt (Hockenheim, Zolder, Sachsenring, Meppen): tiefes Anthrazit-Splittkorn, 3 Fertigerbahnen,
+            // doppelte Gummispur-Ideallinie mit Laengs-Abriebstreifen, feine Teernaehte & kalibrierter Glanzkanal (Alpha).
             const randDist = Math.min(uN, 1 - uN);
-            const spurL = Math.exp(-Math.pow((uN - 0.30) / 0.14, 2));
-            const spurR = Math.exp(-Math.pow((uN - 0.70) / 0.14, 2));
-            const gummi = Math.min(1, Math.max(0, Math.min(1, (randDist - 0.06) / 0.18)) * 0.48 + (spurL + spurR) * 0.46);
+            const spurL = Math.exp(-Math.pow((uN - 0.29) / 0.135, 2));
+            const spurR = Math.exp(-Math.pow((uN - 0.71) / 0.135, 2));
+            const kernBand = Math.max(0, Math.min(1, (randDist - 0.06) / 0.18));
+            const s1 = 0.5 + 0.5 * Math.sin((uN * 17.0 + Math.sin(vN * Math.PI * 2.0) * 0.35) * Math.PI * 2.0);
+            const s2 = 0.5 + 0.5 * Math.cos((uN * 37.0 + Math.sin(vN * Math.PI * 4.0 + 1.1) * 0.22) * Math.PI * 2.0);
+            const streif = 0.68 + 0.20 * s1 + 0.12 * s2;
+            const gummi = Math.min(1, (kernBand * 0.32 + (spurL + spurR) * 0.74) * streif);
             const bahn1 = Math.abs(uN - 1 / 3), bahn2 = Math.abs(uN - 2 / 3);
-            const naht = Math.min(bahn1, bahn2) < 0.0045 ? 0.85 : (Math.min(bahn1, bahn2) < 0.011 ? 1.04 : 1.0);
-            const bahnTon = uN < 1 / 3 ? 0.982 : (uN < 2 / 3 ? 1.018 : 0.992);
-            const schulter = randDist < 0.09 ? 1.0 + (1.0 - randDist / 0.09) * 0.065 : 1.0;
-            const f = 0.79 * bahnTon * naht * schulter * (1 - 0.19 * gummi);
-            r *= f * 0.985; g *= f * 0.995; b *= f * 1.028;
-            a = Math.round(22 + 34 * gummi);
+            const naht = Math.min(bahn1, bahn2) < 0.0045 ? 0.80 : (Math.min(bahn1, bahn2) < 0.011 ? 1.04 : 1.0);
+            const bahnTon = uN < 1 / 3 ? 0.968 : (uN < 2 / 3 ? 1.028 : 0.986);
+            const teerWave = Math.sin(uN * 18.85 + Math.sin(vN * Math.PI * 4.0) * 0.9) + Math.cos(vN * Math.PI * 6.0 + uN * 6.283) * 0.3;
+            const teer = Math.abs(teerWave) < 0.022 && randDist > 0.16 && randDist < 0.44;
+            const schulter = randDist < 0.10 ? 1.0 + (1.0 - randDist / 0.10) * 0.095 : 1.0;
+            const f = 0.74 * bahnTon * naht * schulter * (1 - 0.29 * gummi) * (teer ? 0.78 : 1.0);
+            r *= f * 0.968; g *= f * 0.992; b *= f * 1.042;
+            a = Math.round(Math.min(242, 28 + 158 * gummi + (naht < 0.92 ? 62 : 0) + (teer ? 76 : 0)));
           }
           d[i] = Math.max(0, Math.min(255, r)); d[i + 1] = Math.max(0, Math.min(255, g));
           d[i + 2] = Math.max(0, Math.min(255, b)); d[i + 3] = a;
@@ -1100,18 +1114,19 @@
       if (bi >= 0 && bd < (half + 4) * (half + 4)) {
         const qNorm = ((x - pts[bi].x) * nrm[bi].x + (z - pts[bi].y) * nrm[bi].y) / half;
         const abstand = Math.abs(qNorm - linie[bi]);
-        const spur = Math.max(0, 1 - abstand / 0.50);
-        // v2.1.45: Deutlicher Anbrems-Gummiabrieb (Doppel-Reifenspur vor harten Kurven) + Scheitel-Gummi + hellere Marbles-Schulter.
-        const doppelRad = Math.exp(-Math.pow((abstand - 0.15) / 0.09, 2)) + Math.exp(-Math.pow((abstand + 0.15) / 0.09, 2)) * 0.35;
-        const bremsDunkel = brems[bi] > 0.38 ? (brems[bi] - 0.38) * 0.16 * Math.min(1, doppelRad) : 0;
-        const randHell = Math.abs(qNorm) > 0.76 ? 0.048 * Math.min(1, (Math.abs(qNorm) - 0.76) / 0.22) : 0;
-        m *= 1 - (0.08 + 0.105 * brems[bi]) * spur * spur - bremsDunkel + randHell;
+        const spur = Math.max(0, 1 - abstand / 0.52);
+        // Deutlicher Ideallinien- & Anbrems-Gummiabrieb (Doppel-Reifenspur auf Geraden + Anbremszonen + Scheitel) & hellere Marbles-Schulter.
+        const doppelRad = Math.exp(-Math.pow((abstand - 0.14) / 0.085, 2)) + Math.exp(-Math.pow((abstand + 0.14) / 0.085, 2)) * 0.45;
+        const bremsDunkel = (0.045 + (brems[bi] > 0.30 ? (brems[bi] - 0.30) * 0.22 : 0)) * Math.min(1, doppelRad);
+        const randHell = Math.abs(qNorm) > 0.76 ? 0.068 * Math.min(1, (Math.abs(qNorm) - 0.76) / 0.22) : 0;
+        m *= 1 - (0.11 + 0.14 * brems[bi]) * spur * spur - bremsDunkel + randHell;
         // Nordschleife: realistische laengere Asphalt-Sanierungsabschnitte (dunklerer frischer Belag im Wechsel mit hellerem Altbelag)
         if (istNord) {
           const abschnitt = Math.sin(bi * 0.017) * 0.55 + Math.sin(bi * 0.049 + 1.3) * 0.45;
           m *= 1 + (abschnitt > 0.25 ? -0.11 : abschnitt < -0.30 ? 0.07 : 0);
         }
       }
+      m = Math.max(0.54, Math.min(1.14, m));
       S[i + 5] *= m; S[i + 6] *= m; S[i + 7] *= m;
     }
     const kw = TRACK_KERB_W, bucht = vfBoxBucht(pts, tiles).b;

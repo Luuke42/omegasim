@@ -1,15 +1,15 @@
 {
- "ecken": 92019,
+ "ecken": 98156,
  "indizes": 257802,
- "indexAb": 1288266,
+ "indexAb": 1374184,
  "teile": [
   {
    "name": "Karosserie 1",
    "rolle": "karosserie",
    "gruppe": "auto",
-   "tex": "gt3_weiss.png",
+   "tex": "gt3_standard_v2146.webp",
    "ecke0": 0,
-   "ecken": 10315,
+   "ecken": 11850,
    "index0": 0,
    "indizes": 27588
   },
@@ -17,9 +17,9 @@
    "name": "Karosserie 2",
    "rolle": "karosserie",
    "gruppe": "auto",
-   "tex": "gt3_weiss.png",
-   "ecke0": 10315,
-   "ecken": 28897,
+   "tex": "gt3_standard_v2146.webp",
+   "ecke0": 11850,
+   "ecken": 30861,
    "index0": 27588,
    "indizes": 69576
   },
@@ -27,19 +27,19 @@
    "name": "Karosserie 3",
    "rolle": "karosserie",
    "gruppe": "auto",
-   "tex": "gt3_weiss.png",
-   "ecke0": 39212,
-   "ecken": 14305,
+   "tex": "gt3_standard_v2146.webp",
+   "ecke0": 42711,
+   "ecken": 15813,
    "index0": 97164,
    "indizes": 36873
   },
   {
-   "name": "Rote Lackierung",
+   "name": "Karosserie 4",
    "rolle": "karosserie",
    "gruppe": "auto",
-   "tex": "gt3_rot.png",
-   "ecke0": 53517,
-   "ecken": 13787,
+   "tex": "gt3_standard_v2146.webp",
+   "ecke0": 58524,
+   "ecken": 14917,
    "index0": 134037,
    "indizes": 28212
   },
@@ -48,7 +48,7 @@
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "gt3_schwarz.png",
-   "ecke0": 67304,
+   "ecke0": 73441,
    "ecken": 2811,
    "index0": 162249,
    "indizes": 12951
@@ -58,7 +58,7 @@
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "gt3_schwarz.png",
-   "ecke0": 70115,
+   "ecke0": 76252,
    "ecken": 2642,
    "index0": 175200,
    "indizes": 11190
@@ -68,7 +68,7 @@
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "gt3_schwarz.png",
-   "ecke0": 72757,
+   "ecke0": 78894,
    "ecken": 611,
    "index0": 186390,
    "indizes": 1194
@@ -79,7 +79,7 @@
    "gruppe": "rad",
    "tex": "gt3_reifen.png",
    "achse": "vorn",
-   "ecke0": 73368,
+   "ecke0": 79505,
    "ecken": 4712,
    "index0": 187584,
    "indizes": 12930
@@ -90,7 +90,7 @@
    "gruppe": "rad",
    "tex": "gt3_felge.png",
    "achse": "vorn",
-   "ecke0": 78080,
+   "ecke0": 84217,
    "ecken": 2113,
    "index0": 200514,
    "indizes": 7080
@@ -101,7 +101,7 @@
    "gruppe": "rad",
    "tex": "gt3_reifen.png",
    "achse": "hinten",
-   "ecke0": 80193,
+   "ecke0": 86330,
    "ecken": 614,
    "index0": 207594,
    "indizes": 2610
@@ -112,7 +112,7 @@
    "gruppe": "rad",
    "tex": "gt3_felge.png",
    "achse": "hinten",
-   "ecke0": 80807,
+   "ecke0": 86944,
    "ecken": 2102,
    "index0": 210204,
    "indizes": 7098
@@ -122,7 +122,7 @@
    "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "gt3_ruecklicht.png",
-   "ecke0": 82909,
+   "ecke0": 89046,
    "ecken": 847,
    "index0": 217302,
    "indizes": 4419
@@ -132,7 +132,7 @@
    "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "gt3_reflektor.png",
-   "ecke0": 83756,
+   "ecke0": 89893,
    "ecken": 1837,
    "index0": 221721,
    "indizes": 7038
@@ -142,7 +142,7 @@
    "rolle": "scheinwerferglas",
    "gruppe": "auto",
    "tex": "gt3_scheinwerfer.png",
-   "ecke0": 85593,
+   "ecke0": 91730,
    "ecken": 1861,
    "index0": 228759,
    "indizes": 7071
@@ -152,7 +152,7 @@
    "rolle": "glas",
    "gruppe": "auto",
    "tex": "gt3_glas.png",
-   "ecke0": 87454,
+   "ecke0": 93591,
    "ecken": 1741,
    "index0": 235830,
    "indizes": 8076
@@ -160,42 +160,42 @@
   {
    "name": "WIPER_ARM_0",
    "tex": "wischer_aaa.webp",
-   "ecke0": 89195,
-   "index0": 243906,
-   "indizes": 3312,
    "rolle": "anbau",
    "gruppe": "auto",
-   "ecken": 740
+   "ecke0": 95332,
+   "ecken": 740,
+   "index0": 243906,
+   "indizes": 3312
   },
   {
    "name": "WIPER_BLATT_0",
    "tex": "wischer_aaa.webp",
-   "ecke0": 89935,
-   "index0": 247218,
-   "indizes": 3636,
    "rolle": "anbau",
    "gruppe": "auto",
-   "ecken": 672
+   "ecke0": 96072,
+   "ecken": 672,
+   "index0": 247218,
+   "indizes": 3636
   },
   {
    "name": "WIPER_ARM_1",
    "tex": "wischer_aaa.webp",
-   "ecke0": 90607,
-   "index0": 250854,
-   "indizes": 3312,
    "rolle": "anbau",
    "gruppe": "auto",
-   "ecken": 740
+   "ecke0": 96744,
+   "ecken": 740,
+   "index0": 250854,
+   "indizes": 3312
   },
   {
    "name": "WIPER_BLATT_1",
    "tex": "wischer_aaa.webp",
-   "ecke0": 91347,
-   "index0": 254166,
-   "indizes": 3636,
    "rolle": "anbau",
    "gruppe": "auto",
-   "ecken": 672
+   "ecke0": 97484,
+   "ecken": 672,
+   "index0": 254166,
+   "indizes": 3636
   }
  ],
  "name": "Boxer 911 GT3",
@@ -223,9 +223,9 @@
   ],
   "uv": [
    0.5,
-   0.4999999888241291,
+   0.5003055594861507,
    1.5259254737998596e-05,
-   1.4038514045173461e-05
+   1.4872977935125856e-05
   ]
  },
  "wischer": {

@@ -106,18 +106,18 @@
    "variante": 0,
    "tex": 2,
    "ecke0": 1873,
-   "ecken": 2166,
+   "ecken": 1264,
    "index0": 4392,
-   "indizes": 5847,
+   "indizes": 3456,
    "stufe": "p"
   },
   {
    "name": "m62",
    "variante": 0,
    "tex": 3,
-   "ecke0": 4039,
+   "ecke0": 3137,
    "ecken": 72,
-   "index0": 10239,
+   "index0": 7848,
    "indizes": 192,
    "stufe": "p"
   },
@@ -125,9 +125,9 @@
    "name": "m63",
    "variante": 0,
    "tex": 4,
-   "ecke0": 4111,
-   "ecken": 1496,
-   "index0": 10431,
+   "ecke0": 3209,
+   "ecken": 1498,
+   "index0": 8040,
    "indizes": 3081,
    "stufe": "p"
   },
@@ -135,9 +135,9 @@
    "name": "m64",
    "variante": 0,
    "tex": 5,
-   "ecke0": 5607,
-   "ecken": 1363,
-   "index0": 13512,
+   "ecke0": 4707,
+   "ecken": 1357,
+   "index0": 11121,
    "indizes": 3447,
    "stufe": "p"
   },
@@ -145,9 +145,9 @@
    "name": "m65",
    "variante": 0,
    "tex": 6,
-   "ecke0": 6970,
-   "ecken": 1475,
-   "index0": 16959,
+   "ecke0": 6064,
+   "ecken": 1467,
+   "index0": 14568,
    "indizes": 3915,
    "stufe": "p"
   },
@@ -155,9 +155,9 @@
    "name": "m0",
    "variante": 0,
    "tex": 0,
-   "ecke0": 8445,
-   "ecken": 6398,
-   "index0": 20874,
+   "ecke0": 7531,
+   "ecken": 6406,
+   "index0": 18483,
    "indizes": 10425,
    "stufe": "q"
   },
@@ -165,9 +165,9 @@
    "name": "m34",
    "variante": 0,
    "tex": 1,
-   "ecke0": 14843,
+   "ecke0": 13937,
    "ecken": 38,
-   "index0": 31299,
+   "index0": 28908,
    "indizes": 87,
    "stufe": "q"
   },
@@ -175,9 +175,9 @@
    "name": "m47",
    "variante": 0,
    "tex": 7,
-   "ecke0": 14881,
-   "ecken": 6052,
-   "index0": 31386,
+   "ecke0": 13975,
+   "ecken": 6059,
+   "index0": 28995,
    "indizes": 14652,
    "stufe": "q"
   },
@@ -185,9 +185,9 @@
    "name": "m48",
    "variante": 0,
    "tex": 8,
-   "ecke0": 20933,
+   "ecke0": 20034,
    "ecken": 1394,
-   "index0": 46038,
+   "index0": 43647,
    "indizes": 2229,
    "stufe": "q"
   },
@@ -195,19 +195,19 @@
    "name": "m50",
    "variante": 0,
    "tex": 2,
-   "ecke0": 22327,
-   "ecken": 2949,
-   "index0": 48267,
-   "indizes": 8136,
+   "ecke0": 21428,
+   "ecken": 1606,
+   "index0": 45876,
+   "indizes": 4470,
    "stufe": "q"
   },
   {
    "name": "m52",
    "variante": 0,
    "tex": 9,
-   "ecke0": 25276,
-   "ecken": 1100,
-   "index0": 56403,
+   "ecke0": 23034,
+   "ecken": 1101,
+   "index0": 50346,
    "indizes": 3000,
    "stufe": "q"
   },
@@ -215,9 +215,9 @@
    "name": "m54",
    "variante": 0,
    "tex": 10,
-   "ecke0": 26376,
-   "ecken": 875,
-   "index0": 59403,
+   "ecke0": 24135,
+   "ecken": 874,
+   "index0": 53346,
    "indizes": 2397,
    "stufe": "q"
   },
@@ -225,9 +225,9 @@
    "name": "m58",
    "variante": 0,
    "tex": 11,
-   "ecke0": 27251,
+   "ecke0": 25009,
    "ecken": 180,
-   "index0": 61800,
+   "index0": 55743,
    "indizes": 408,
    "stufe": "q"
   },
@@ -235,9 +235,9 @@
    "name": "m59",
    "variante": 0,
    "tex": 12,
-   "ecke0": 27431,
-   "ecken": 1462,
-   "index0": 62208,
+   "ecke0": 25189,
+   "ecken": 1464,
+   "index0": 56151,
    "indizes": 2802,
    "stufe": "q"
   },
@@ -245,9 +245,9 @@
    "name": "m62",
    "variante": 0,
    "tex": 3,
-   "ecke0": 28893,
+   "ecke0": 26653,
    "ecken": 72,
-   "index0": 65010,
+   "index0": 58953,
    "indizes": 192,
    "stufe": "q"
   },
@@ -255,9 +255,9 @@
    "name": "m63",
    "variante": 0,
    "tex": 4,
-   "ecke0": 28965,
-   "ecken": 2439,
-   "index0": 65202,
+   "ecke0": 26725,
+   "ecken": 2436,
+   "index0": 59145,
    "indizes": 4947,
    "stufe": "q"
   },
@@ -265,9 +265,9 @@
    "name": "m64",
    "variante": 0,
    "tex": 5,
-   "ecke0": 31404,
-   "ecken": 1931,
-   "index0": 70149,
+   "ecke0": 29161,
+   "ecken": 1937,
+   "index0": 64092,
    "indizes": 5097,
    "stufe": "q"
   },
@@ -275,9 +275,9 @@
    "name": "m65",
    "variante": 0,
    "tex": 6,
-   "ecke0": 33335,
-   "ecken": 2479,
-   "index0": 75246,
+   "ecke0": 31098,
+   "ecken": 2478,
+   "index0": 69189,
    "indizes": 6561,
    "stufe": "q"
   },
@@ -285,9 +285,9 @@
    "name": "m66",
    "variante": 0,
    "tex": 13,
-   "ecke0": 35814,
-   "ecken": 1642,
-   "index0": 81807,
+   "ecke0": 33576,
+   "ecken": 1640,
+   "index0": 75750,
    "indizes": 5115,
    "stufe": "q"
   },
@@ -295,9 +295,9 @@
    "name": "m83",
    "variante": 0,
    "tex": 14,
-   "ecke0": 37456,
+   "ecke0": 35216,
    "ecken": 1454,
-   "index0": 86922,
+   "index0": 80865,
    "indizes": 4350,
    "stufe": "q"
   },
@@ -305,115 +305,229 @@
    "name": "lm_hero_q",
    "variante": 0,
    "tex": 15,
-   "ecke0": 38910,
-   "ecken": 18924,
-   "index0": 91272,
-   "indizes": 39312,
+   "ecke0": 36670,
+   "ecken": 15584,
+   "index0": 85215,
+   "indizes": 29304,
    "stufe": "q"
   },
   {
    "name": "lm_hero_p",
    "variante": 0,
    "tex": 15,
-   "ecke0": 57834,
-   "ecken": 5922,
-   "index0": 130584,
-   "indizes": 11820,
+   "ecke0": 52254,
+   "ecken": 4676,
+   "index0": 114519,
+   "indizes": 8292,
    "stufe": "p"
   },
   {
-   "name": "trib_hero_q_0",
+   "name": "wt_rotor_0",
    "variante": 0,
-   "tex": 16,
-   "ecke0": 63756,
-   "ecken": 29955,
-   "index0": 142404,
-   "indizes": 72000,
-   "stufe": "q"
+   "tex": 15,
+   "ecke0": 56930,
+   "ecken": 1096,
+   "index0": 122811,
+   "indizes": 3336,
+   "stufe": "q",
+   "dreh": {
+    "piv": [
+     2.07571,
+     1.88951,
+     -9.01144
+    ],
+    "ax": [
+     0.98501,
+     0.08716,
+     -0.14887
+    ],
+    "radS": 0.62,
+    "ph": 0.0
+   }
   },
   {
-   "name": "trib_hero_q_1",
+   "name": "wt_rotor_1",
    "variante": 0,
-   "tex": 16,
-   "ecke0": 93711,
-   "ecken": 29730,
-   "index0": 214404,
-   "indizes": 72000,
-   "stufe": "q"
+   "tex": 15,
+   "ecke0": 58026,
+   "ecken": 1126,
+   "index0": 126147,
+   "indizes": 3336,
+   "stufe": "q",
+   "dreh": {
+    "piv": [
+     -16.92382,
+     1.78238,
+     -5.00764
+    ],
+    "ax": [
+     0.99122,
+     0.08716,
+     -0.09945
+    ],
+    "radS": 0.56,
+    "ph": 1.85
+   }
   },
   {
-   "name": "trib_hero_q_2",
+   "name": "wt_rotor_2",
    "variante": 0,
-   "tex": 16,
-   "ecke0": 123441,
-   "ecken": 29595,
-   "index0": 286404,
-   "indizes": 72000,
-   "stufe": "q"
+   "tex": 15,
+   "ecke0": 59152,
+   "ecken": 1117,
+   "index0": 129483,
+   "indizes": 3336,
+   "stufe": "q",
+   "dreh": {
+    "piv": [
+     6.87504,
+     1.81082,
+     -10.01521
+    ],
+    "ax": [
+     0.97634,
+     0.08716,
+     -0.19791
+    ],
+    "radS": 0.68,
+    "ph": 3.7
+   }
   },
   {
-   "name": "trib_hero_q_3",
+   "name": "wt_rotor_0",
+   "variante": 0,
+   "tex": 15,
+   "ecke0": 60269,
+   "ecken": 399,
+   "index0": 132819,
+   "indizes": 1176,
+   "stufe": "p",
+   "dreh": {
+    "piv": [
+     2.07571,
+     1.88951,
+     -9.01144
+    ],
+    "ax": [
+     0.98501,
+     0.08716,
+     -0.14887
+    ],
+    "radS": 0.62,
+    "ph": 0.0
+   }
+  },
+  {
+   "name": "wt_rotor_1",
+   "variante": 0,
+   "tex": 15,
+   "ecke0": 60668,
+   "ecken": 422,
+   "index0": 133995,
+   "indizes": 1176,
+   "stufe": "p",
+   "dreh": {
+    "piv": [
+     -16.92382,
+     1.78238,
+     -5.00764
+    ],
+    "ax": [
+     0.99122,
+     0.08716,
+     -0.09945
+    ],
+    "radS": 0.56,
+    "ph": 1.85
+   }
+  },
+  {
+   "name": "wt_rotor_2",
+   "variante": 0,
+   "tex": 15,
+   "ecke0": 61090,
+   "ecken": 425,
+   "index0": 135171,
+   "indizes": 1176,
+   "stufe": "p",
+   "dreh": {
+    "piv": [
+     6.87504,
+     1.81082,
+     -10.01521
+    ],
+    "ax": [
+     0.97634,
+     0.08716,
+     -0.19791
+    ],
+    "radS": 0.68,
+    "ph": 3.7
+   }
+  },
+  {
+   "name": "trib_hero_q",
    "variante": 0,
    "tex": 16,
-   "ecke0": 153036,
-   "ecken": 11746,
-   "index0": 358404,
-   "indizes": 29232,
+   "ecke0": 61515,
+   "ecken": 57769,
+   "index0": 136347,
+   "indizes": 117711,
    "stufe": "q"
   },
   {
    "name": "trib_hero_p",
    "variante": 0,
    "tex": 16,
-   "ecke0": 164782,
-   "ecken": 30244,
-   "index0": 387636,
-   "indizes": 32496,
+   "ecke0": 119284,
+   "ecken": 14412,
+   "index0": 254058,
+   "indizes": 16248,
    "stufe": "p"
   },
   {
    "name": "pit_hero_q",
    "variante": 0,
    "tex": 17,
-   "ecke0": 195026,
-   "ecken": 13794,
-   "index0": 420132,
-   "indizes": 18090,
+   "ecke0": 133696,
+   "ecken": 28227,
+   "index0": 270306,
+   "indizes": 37506,
    "stufe": "q"
   },
   {
    "name": "pit_hero_p",
    "variante": 0,
    "tex": 17,
-   "ecke0": 208820,
-   "ecken": 8188,
-   "index0": 438222,
-   "indizes": 11328,
+   "ecke0": 161923,
+   "ecken": 9188,
+   "index0": 307812,
+   "indizes": 12384,
    "stufe": "p"
   },
   {
    "name": "pit_sign_q",
    "variante": 0,
    "tex": 18,
-   "ecke0": 217008,
-   "ecken": 316,
-   "index0": 449550,
-   "indizes": 408,
+   "ecke0": 171111,
+   "ecken": 340,
+   "index0": 320196,
+   "indizes": 444,
    "stufe": "q"
   },
   {
    "name": "pit_sign_p",
    "variante": 0,
    "tex": 18,
-   "ecke0": 217324,
-   "ecken": 228,
-   "index0": 449958,
-   "indizes": 276,
+   "ecke0": 171451,
+   "ecken": 252,
+   "index0": 320640,
+   "indizes": 312,
    "stufe": "p"
   }
  ],
- "ecken": 217552,
- "indizes": 450234,
+ "ecken": 171703,
+ "indizes": 320952,
  "groesse": {
   "breite": 1,
   "tiefe": 1,
@@ -423,8 +537,8 @@
  "autor": "SidewalkNZ",
  "lizenz": "CC BY 4.0",
  "dreiecke": {
-  "p": 25598,
-  "q": 124480
+  "p": 19749,
+  "q": 87235
  },
  "marken": {
   "geprueft": [

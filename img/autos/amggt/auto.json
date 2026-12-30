@@ -1,501 +1,511 @@
 {
-  "name": "Mercora GT",
-  "kennung": "amggt",
-  "quelle": "Karosserie Body 1-24Scale.stl von Gnen54 (Mercedes-AMG GT 2021), 1:50 für das Carrera-HYBRID-Chassis, ×50 auf Originalgröße; Räder und Chassis vom GT3. Nur privat, keine Freigabe.",
-  "lizenz": "siehe LIZENZ.txt",
-  "koordinaten": "m; +x links, +y oben, +z vorn",
-  "ecken": 188804,
-  "indizes": 544542,
-  "indexAb": 6041728,
-  "schritt": 32,
-  "schatten": "shadow.png",
-  "lichter": {
-    "front": [
-      [
-        0.7000000000000001,
-        0.635,
-        1.5625,
-        0.16
-      ],
-      [
-        -0.7000000000000001,
-        0.635,
-        1.5625,
-        0.16
-      ]
-    ],
-    "rueck": [
-      [
-        0.42500000000000004,
-        0.71,
-        -2.2875,
-        0.045
-      ],
-      [
-        0.6000000000000001,
-        0.71,
-        -2.2875,
-        0.045
-      ],
-      [
-        0.775,
-        0.71,
-        -2.2875,
-        0.045
-      ],
-      [
-        -0.42500000000000004,
-        0.71,
-        -2.2875,
-        0.045
-      ],
-      [
-        -0.6000000000000001,
-        0.71,
-        -2.2875,
-        0.045
-      ],
-      [
-        -0.775,
-        0.71,
-        -2.2875,
-        0.045
-      ]
-    ],
-    "brems": [
-      [
-        0.42500000000000004,
-        0.71,
-        -2.2875,
-        0.05
-      ],
-      [
-        0.6000000000000001,
-        0.71,
-        -2.2875,
-        0.05
-      ],
-      [
-        0.775,
-        0.71,
-        -2.2875,
-        0.05
-      ],
-      [
-        -0.42500000000000004,
-        0.71,
-        -2.2875,
-        0.05
-      ],
-      [
-        -0.6000000000000001,
-        0.71,
-        -2.2875,
-        0.05
-      ],
-      [
-        -0.775,
-        0.71,
-        -2.2875,
-        0.05
-      ]
-    ]
-  },
-  "haube": {
-    "vor": 0.6,
-    "hoch": 1.12
-  },
-  "physik": {
-    "masse": 1280.0,
-    "schwerpunktHoehe": 0.3,
-    "radstand": 2.515,
-    "a": 1.333,
-    "b": 1.182,
-    "vorderachse": 1.0375,
-    "hinterachse": -1.4775,
-    "laenge": 4.393,
-    "breite": 2.011,
-    "hoehe": 1.235,
-    "massenVerteilung": 0.85,
-    "lenkGrad": 40.0,
-    "bremsVorn": 0.6,
-    "cx": 0.38,
-    "stirnflaeche": 2.05,
-    "auftriebVorn": 0.36,
-    "auftriebHinten": 0.44,
-    "fluegelVorn": 0.2,
-    "fluegelHinten": 0.5,
-    "leerlauf": 900.0,
-    "begrenzer": 7200.0,
-    "reifen": {
-      "vorn": {
-        "radius": 0.325,
-        "breite": 0.28,
-        "spur": 1.62,
-        "bodenfreiheit": 0.0,
-        "mu": 1.25
-      },
-      "hinten": {
-        "radius": 0.35000000000000003,
-        "breite": 0.405,
-        "spur": 1.525,
-        "bodenfreiheit": 0.0,
-        "mu": 1.25
-      }
-    },
-    "feder": {
-      "vorn": {
-        "k": 285000,
-        "druck": 18500,
-        "zug": 28000,
-        "weg": 0.06,
-        "stab": 120000
-      },
-      "hinten": {
-        "k": 260000,
-        "druck": 16500,
-        "zug": 25500,
-        "weg": 0.06,
-        "stab": 80000
-      }
-    },
-    "gefedert": 1180.0,
-    "rueckschaltRpm": 5200
-  },
-  "teile": [
-    {
-      "name": "Karosserie 1",
-      "rolle": "karosserie",
-      "gruppe": "auto",
-      "tex": "amggt_rot.png",
-      "ecke0": 0,
-      "ecken": 54198,
-      "index0": 0,
-      "indizes": 136479
-    },
-    {
-      "name": "Karosserie 2",
-      "rolle": "karosserie",
-      "gruppe": "auto",
-      "tex": "amggt_rot.png",
-      "ecke0": 54198,
-      "ecken": 55576,
-      "index0": 136479,
-      "indizes": 148197
-    },
-    {
-      "name": "Karosserie 3",
-      "rolle": "karosserie",
-      "gruppe": "auto",
-      "tex": "amggt_rot.png",
-      "ecke0": 109774,
-      "ecken": 19432,
-      "index0": 284676,
-      "indizes": 44787
-    },
-    {
-      "name": "Scheiben",
-      "rolle": "glas",
-      "gruppe": "auto",
-      "tex": "amggt_glas.png",
-      "ecke0": 129206,
-      "ecken": 10850,
-      "index0": 329463,
-      "indizes": 60699
-    },
-    {
-      "name": "Scheinwerfer",
-      "rolle": "scheinwerfer",
-      "gruppe": "auto",
-      "tex": "amggt_reflektor.png",
-      "ecke0": 140056,
-      "ecken": 6764,
-      "index0": 390162,
-      "indizes": 22728
-    },
-    {
-      "name": "Rücklichter",
-      "rolle": "ruecklicht",
-      "gruppe": "auto",
-      "tex": "amggt_ruecklicht.png",
-      "ecke0": 146820,
-      "ecken": 5221,
-      "index0": 412890,
-      "indizes": 10983
-    },
-    {
-      "name": "Chassis",
-      "rolle": "karosserie",
-      "gruppe": "auto",
-      "tex": "amggt_schwarz.png",
-      "ecke0": 152041,
-      "ecken": 1455,
-      "index0": 423873,
-      "indizes": 4605
-    },
-    {
-      "name": "Reifen vorn",
-      "rolle": "rad",
-      "gruppe": "rad",
-      "tex": "amggt_reifen.png",
-      "achse": "vorn",
-      "ecke0": 153496,
-      "ecken": 19167,
-      "index0": 428478,
-      "indizes": 46860
-    },
-    {
-      "name": "Felge vorn",
-      "rolle": "rad",
-      "gruppe": "rad",
-      "tex": "amggt_felge.png",
-      "achse": "vorn",
-      "ecke0": 172663,
-      "ecken": 6488,
-      "index0": 475338,
-      "indizes": 25746
-    },
-    {
-      "name": "Reifen hinten",
-      "rolle": "rad",
-      "gruppe": "rad",
-      "tex": "amggt_reifen.png",
-      "achse": "hinten",
-      "ecke0": 179151,
-      "ecken": 852,
-      "index0": 501084,
-      "indizes": 3768
-    },
-    {
-      "name": "Felge hinten",
-      "rolle": "rad",
-      "gruppe": "rad",
-      "tex": "amggt_felge.png",
-      "achse": "hinten",
-      "ecke0": 180003,
-      "ecken": 5977,
-      "index0": 504852,
-      "indizes": 25794
-    },
-    {
-      "name": "WIPER_ARM_0",
-      "tex": "wischer_aaa.webp",
-      "ecke0": 185980,
-      "index0": 530646,
-      "indizes": 3312,
-      "rolle": "anbau",
-      "gruppe": "auto",
-      "ecken": 740
-    },
-    {
-      "name": "WIPER_BLATT_0",
-      "tex": "wischer_aaa.webp",
-      "ecke0": 186720,
-      "index0": 533958,
-      "indizes": 3636,
-      "rolle": "anbau",
-      "gruppe": "auto",
-      "ecken": 672
-    },
-    {
-      "name": "WIPER_ARM_1",
-      "tex": "wischer_aaa.webp",
-      "ecke0": 187392,
-      "index0": 537594,
-      "indizes": 3312,
-      "rolle": "anbau",
-      "gruppe": "auto",
-      "ecken": 740
-    },
-    {
-      "name": "WIPER_BLATT_1",
-      "tex": "wischer_aaa.webp",
-      "ecke0": 188132,
-      "index0": 540906,
-      "indizes": 3636,
-      "rolle": "anbau",
-      "gruppe": "auto",
-      "ecken": 672
-    }
+ "name": "Mercora GT",
+ "kennung": "amggt",
+ "quelle": "Karosserie Body 1-24Scale.stl von Gnen54 (Mercedes-AMG GT 2021), 1:50 für das Carrera-HYBRID-Chassis, ×50 auf Originalgröße; Räder und Chassis vom GT3. Nur privat, keine Freigabe.",
+ "lizenz": "siehe LIZENZ.txt",
+ "koordinaten": "m; +x links, +y oben, +z vorn",
+ "ecken": 205888,
+ "indizes": 544542,
+ "indexAb": 6588416,
+ "schritt": 32,
+ "schatten": "shadow.png",
+ "lichter": {
+  "front": [
+   [
+    0.7000000000000001,
+    0.635,
+    1.5625,
+    0.16
+   ],
+   [
+    -0.7000000000000001,
+    0.635,
+    1.5625,
+    0.16
+   ]
   ],
-  "perf": "auto_perf",
-  "steckbrief": {
-    "charakter": {
-      "de": "Kraftvoller GT: stabil und satt, etwas schwerer als die Rennwagen.",
-      "en": "Powerful GT: stable and planted, a little heavier than the race cars.",
-      "es": "GT potente: estable y asentado, algo más pesado que los coches de carreras."
-    },
-    "motor": {
-      "de": "4,0-l-V8 Biturbo",
-      "en": "4.0 l twin-turbo V8",
-      "es": "V8 biturbo de 4,0 l"
-    }
-  },
-  "lodVoll": "v1.8.78: 249991 statt 499764 Dreiecke (tools/modell_klein.py)",
-  "vr_eye": [
-    0.35,
-    0.952,
-    -0.74
+  "rueck": [
+   [
+    0.42500000000000004,
+    0.71,
+    -2.2875,
+    0.045
+   ],
+   [
+    0.6000000000000001,
+    0.71,
+    -2.2875,
+    0.045
+   ],
+   [
+    0.775,
+    0.71,
+    -2.2875,
+    0.045
+   ],
+   [
+    -0.42500000000000004,
+    0.71,
+    -2.2875,
+    0.045
+   ],
+   [
+    -0.6000000000000001,
+    0.71,
+    -2.2875,
+    0.045
+   ],
+   [
+    -0.775,
+    0.71,
+    -2.2875,
+    0.045
+   ]
   ],
-  "cockpitFov": 66,
-  "cockpitNeig": 3.5,
-  "glas": {
-    "schwarz": true
+  "brems": [
+   [
+    0.42500000000000004,
+    0.71,
+    -2.2875,
+    0.05
+   ],
+   [
+    0.6000000000000001,
+    0.71,
+    -2.2875,
+    0.05
+   ],
+   [
+    0.775,
+    0.71,
+    -2.2875,
+    0.05
+   ],
+   [
+    -0.42500000000000004,
+    0.71,
+    -2.2875,
+    0.05
+   ],
+   [
+    -0.6000000000000001,
+    0.71,
+    -2.2875,
+    0.05
+   ],
+   [
+    -0.775,
+    0.71,
+    -2.2875,
+    0.05
+   ]
+  ]
+ },
+ "haube": {
+  "vor": 0.6,
+  "hoch": 1.12
+ },
+ "physik": {
+  "masse": 1280.0,
+  "schwerpunktHoehe": 0.3,
+  "radstand": 2.515,
+  "a": 1.333,
+  "b": 1.182,
+  "vorderachse": 1.0375,
+  "hinterachse": -1.4775,
+  "laenge": 4.393,
+  "breite": 2.011,
+  "hoehe": 1.235,
+  "massenVerteilung": 0.85,
+  "lenkGrad": 40.0,
+  "bremsVorn": 0.6,
+  "cx": 0.38,
+  "stirnflaeche": 2.05,
+  "auftriebVorn": 0.36,
+  "auftriebHinten": 0.44,
+  "fluegelVorn": 0.2,
+  "fluegelHinten": 0.5,
+  "leerlauf": 900.0,
+  "begrenzer": 7200.0,
+  "reifen": {
+   "vorn": {
+    "radius": 0.325,
+    "breite": 0.28,
+    "spur": 1.62,
+    "bodenfreiheit": 0.0,
+    "mu": 1.25
+   },
+   "hinten": {
+    "radius": 0.35000000000000003,
+    "breite": 0.405,
+    "spur": 1.525,
+    "bodenfreiheit": 0.0,
+    "mu": 1.25
+   }
   },
-  "pbr": {
-    "tex": "amggt_rot.png",
-    "orm": "pbr_orm.webp",
-    "nrm": "pbr_nrm.webp"
+  "feder": {
+   "vorn": {
+    "k": 285000,
+    "druck": 18500,
+    "zug": 28000,
+    "weg": 0.06,
+    "stab": 120000
+   },
+   "hinten": {
+    "k": 260000,
+    "druck": 16500,
+    "zug": 25500,
+    "weg": 0.06,
+    "stab": 80000
+   }
   },
-  "livree": {
-    "paint": "amggt_rot.png",
-    "list": [
-      {
-        "id": "greenhell",
-        "name": "Green Hell Magno",
-        "tex": "amggt_livree_greenhell.png",
-        "vorschau": "vorschau.webp",
-        "radTex": {
-          "amggt_felge.png": "amggt_felge_schwarz.png"
-        }
-      }
-    ]
+  "gefedert": 1180.0,
+  "rueckschaltRpm": 5200
+ },
+ "teile": [
+  {
+   "name": "Karosserie 1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "amggt_standard_v2146.webp",
+   "ecke0": 0,
+   "ecken": 61559,
+   "index0": 0,
+   "indizes": 136479
   },
-  "wischer": {
-    "art": "dual",
-    "glasZ0": -0.079,
-    "glasY": [
-      0.994536,
-      -0.65411,
-      0.247147,
-      -0.310863,
-      0.05862,
-      0.086658
-    ],
-    "paare": [
-      {
-        "pivot": [
-          0.3474,
-          0.7941,
-          0.1923
-        ],
-        "gelenk": [
-          0.1409,
-          0.8336,
-          0.2182
-        ],
-        "unten": [
-          0.3298,
-          0.8188,
-          0.1682
-        ],
-        "oben": [
-          -0.0493,
-          0.8046,
-          0.2556
-        ],
-        "achse": [
-          0.1152,
-          0.8848,
-          0.4516
-        ],
-        "winkel": [
-          -80.0,
-          0.0
-        ],
-        "park": 0.0,
-        "lippen": [
-          [
-            0.3298,
-            0.8188,
-            0.1682
-          ],
-          [
-            0.2349,
-            0.8224,
-            0.1901
-          ],
-          [
-            0.1399,
-            0.8214,
-            0.212
-          ],
-          [
-            0.0451,
-            0.8155,
-            0.2339
-          ],
-          [
-            -0.0493,
-            0.8046,
-            0.2556
-          ]
-        ],
-        "arm": "WIPER_ARM_0",
-        "blatt": "WIPER_BLATT_0"
-      },
-      {
-        "pivot": [
-          -0.0134,
-          0.8264,
-          0.1962
-        ],
-        "gelenk": [
-          -0.2051,
-          0.8648,
-          0.1469
-        ],
-        "unten": [
-          -0.0307,
-          0.8495,
-          0.1687
-        ],
-        "oben": [
-          -0.3764,
-          0.8399,
-          0.1121
-        ],
-        "achse": [
-          -0.0601,
-          0.8815,
-          0.4684
-        ],
-        "winkel": [
-          -76.0,
-          0.0
-        ],
-        "park": 0.0,
-        "lippen": [
-          [
-            -0.0307,
-            0.8495,
-            0.1687
-          ],
-          [
-            -0.1172,
-            0.8533,
-            0.1545
-          ],
-          [
-            -0.2037,
-            0.8528,
-            0.1403
-          ],
-          [
-            -0.2902,
-            0.8482,
-            0.1262
-          ],
-          [
-            -0.3764,
-            0.8399,
-            0.1121
-          ]
-        ],
-        "arm": "WIPER_ARM_1",
-        "blatt": "WIPER_BLATT_1"
-      }
-    ],
-    "neuGebaut": true
+  {
+   "name": "Karosserie 2_1",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "amggt_standard_v2146.webp",
+   "ecke0": 61559,
+   "ecken": 58020,
+   "index0": 136479,
+   "indizes": 138000
+  },
+  {
+   "name": "Karosserie 2_2",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "amggt_standard_v2146.webp",
+   "ecke0": 119579,
+   "ecken": 4868,
+   "index0": 274479,
+   "indizes": 10197
+  },
+  {
+   "name": "Karosserie 3",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "amggt_standard_v2146.webp",
+   "ecke0": 124447,
+   "ecken": 21843,
+   "index0": 284676,
+   "indizes": 44787
+  },
+  {
+   "name": "Scheiben",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "amggt_glas.png",
+   "ecke0": 146290,
+   "ecken": 10850,
+   "index0": 329463,
+   "indizes": 60699
+  },
+  {
+   "name": "Scheinwerfer",
+   "rolle": "scheinwerfer",
+   "gruppe": "auto",
+   "tex": "amggt_reflektor.png",
+   "ecke0": 157140,
+   "ecken": 6764,
+   "index0": 390162,
+   "indizes": 22728
+  },
+  {
+   "name": "Rücklichter",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "amggt_ruecklicht.png",
+   "ecke0": 163904,
+   "ecken": 5221,
+   "index0": 412890,
+   "indizes": 10983
+  },
+  {
+   "name": "Chassis",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "amggt_schwarz.png",
+   "ecke0": 169125,
+   "ecken": 1455,
+   "index0": 423873,
+   "indizes": 4605
+  },
+  {
+   "name": "Reifen vorn",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "amggt_reifen.png",
+   "achse": "vorn",
+   "ecke0": 170580,
+   "ecken": 19167,
+   "index0": 428478,
+   "indizes": 46860
+  },
+  {
+   "name": "Felge vorn",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "amggt_felge.png",
+   "achse": "vorn",
+   "ecke0": 189747,
+   "ecken": 6488,
+   "index0": 475338,
+   "indizes": 25746
+  },
+  {
+   "name": "Reifen hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "amggt_reifen.png",
+   "achse": "hinten",
+   "ecke0": 196235,
+   "ecken": 852,
+   "index0": 501084,
+   "indizes": 3768
+  },
+  {
+   "name": "Felge hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "amggt_felge.png",
+   "achse": "hinten",
+   "ecke0": 197087,
+   "ecken": 5977,
+   "index0": 504852,
+   "indizes": 25794
+  },
+  {
+   "name": "WIPER_ARM_0",
+   "tex": "wischer_aaa.webp",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "ecke0": 203064,
+   "ecken": 740,
+   "index0": 530646,
+   "indizes": 3312
+  },
+  {
+   "name": "WIPER_BLATT_0",
+   "tex": "wischer_aaa.webp",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "ecke0": 203804,
+   "ecken": 672,
+   "index0": 533958,
+   "indizes": 3636
+  },
+  {
+   "name": "WIPER_ARM_1",
+   "tex": "wischer_aaa.webp",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "ecke0": 204476,
+   "ecken": 740,
+   "index0": 537594,
+   "indizes": 3312
+  },
+  {
+   "name": "WIPER_BLATT_1",
+   "tex": "wischer_aaa.webp",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "ecke0": 205216,
+   "ecken": 672,
+   "index0": 540906,
+   "indizes": 3636
   }
+ ],
+ "perf": "auto_perf",
+ "steckbrief": {
+  "charakter": {
+   "de": "Kraftvoller GT: stabil und satt, etwas schwerer als die Rennwagen.",
+   "en": "Powerful GT: stable and planted, a little heavier than the race cars.",
+   "es": "GT potente: estable y asentado, algo más pesado que los coches de carreras."
+  },
+  "motor": {
+   "de": "4,0-l-V8 Biturbo",
+   "en": "4.0 l twin-turbo V8",
+   "es": "V8 biturbo de 4,0 l"
+  }
+ },
+ "lodVoll": "v1.8.78: 249991 statt 499764 Dreiecke (tools/modell_klein.py)",
+ "vr_eye": [
+  0.35,
+  0.952,
+  -0.74
+ ],
+ "cockpitFov": 66,
+ "cockpitNeig": 3.5,
+ "glas": {
+  "schwarz": true
+ },
+ "pbr": {
+  "tex": "amggt_standard_v2146.webp",
+  "orm": "pbr_orm.webp",
+  "nrm": "pbr_nrm.webp"
+ },
+ "livree": {
+  "paint": "amggt_standard_v2146.webp",
+  "list": [
+   {
+    "id": "greenhell",
+    "name": "Silber / Smaragd #42",
+    "tex": "amggt_standard_v2146.webp",
+    "vorschau": "vorschau.webp",
+    "radTex": {
+     "amggt_felge.png": "amggt_felge_schwarz.png"
+    }
+   }
+  ]
+ },
+ "wischer": {
+  "art": "dual",
+  "glasZ0": -0.079,
+  "glasY": [
+   0.994536,
+   -0.65411,
+   0.247147,
+   -0.310863,
+   0.05862,
+   0.086658
+  ],
+  "paare": [
+   {
+    "pivot": [
+     0.3474,
+     0.7941,
+     0.1923
+    ],
+    "gelenk": [
+     0.1409,
+     0.8336,
+     0.2182
+    ],
+    "unten": [
+     0.3298,
+     0.8188,
+     0.1682
+    ],
+    "oben": [
+     -0.0493,
+     0.8046,
+     0.2556
+    ],
+    "achse": [
+     0.1152,
+     0.8848,
+     0.4516
+    ],
+    "winkel": [
+     -80.0,
+     0.0
+    ],
+    "park": 0.0,
+    "lippen": [
+     [
+      0.3298,
+      0.8188,
+      0.1682
+     ],
+     [
+      0.2349,
+      0.8224,
+      0.1901
+     ],
+     [
+      0.1399,
+      0.8214,
+      0.212
+     ],
+     [
+      0.0451,
+      0.8155,
+      0.2339
+     ],
+     [
+      -0.0493,
+      0.8046,
+      0.2556
+     ]
+    ],
+    "arm": "WIPER_ARM_0",
+    "blatt": "WIPER_BLATT_0"
+   },
+   {
+    "pivot": [
+     -0.0134,
+     0.8264,
+     0.1962
+    ],
+    "gelenk": [
+     -0.2051,
+     0.8648,
+     0.1469
+    ],
+    "unten": [
+     -0.0307,
+     0.8495,
+     0.1687
+    ],
+    "oben": [
+     -0.3764,
+     0.8399,
+     0.1121
+    ],
+    "achse": [
+     -0.0601,
+     0.8815,
+     0.4684
+    ],
+    "winkel": [
+     -76.0,
+     0.0
+    ],
+    "park": 0.0,
+    "lippen": [
+     [
+      -0.0307,
+      0.8495,
+      0.1687
+     ],
+     [
+      -0.1172,
+      0.8533,
+      0.1545
+     ],
+     [
+      -0.2037,
+      0.8528,
+      0.1403
+     ],
+     [
+      -0.2902,
+      0.8482,
+      0.1262
+     ],
+     [
+      -0.3764,
+      0.8399,
+      0.1121
+     ]
+    ],
+    "arm": "WIPER_ARM_1",
+    "blatt": "WIPER_BLATT_1"
+   }
+  ],
+  "neuGebaut": true
+ }
 }

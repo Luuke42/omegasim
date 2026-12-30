@@ -1,15 +1,15 @@
 {
- "ecken": 124812,
+ "ecken": 132142,
  "indizes": 337404,
- "indexAb": 1747368,
+ "indexAb": 1849988,
  "teile": [
   {
    "name": "Karosserie 1",
    "rolle": "karosserie",
    "gruppe": "auto",
-   "tex": "amggt_rot.png",
+   "tex": "amggt_standard_v2146.webp",
    "ecke0": 0,
-   "ecken": 27871,
+   "ecken": 31290,
    "index0": 0,
    "indizes": 51861
   },
@@ -17,9 +17,9 @@
    "name": "Karosserie 2",
    "rolle": "karosserie",
    "gruppe": "auto",
-   "tex": "amggt_rot.png",
-   "ecke0": 27871,
-   "ecken": 28592,
+   "tex": "amggt_standard_v2146.webp",
+   "ecke0": 31290,
+   "ecken": 31476,
    "index0": 51861,
    "indizes": 56304
   },
@@ -27,9 +27,9 @@
    "name": "Karosserie 3",
    "rolle": "karosserie",
    "gruppe": "auto",
-   "tex": "amggt_rot.png",
-   "ecke0": 56463,
-   "ecken": 9444,
+   "tex": "amggt_standard_v2146.webp",
+   "ecke0": 62766,
+   "ecken": 10471,
    "index0": 108165,
    "indizes": 17019
   },
@@ -38,7 +38,7 @@
    "rolle": "glas",
    "gruppe": "auto",
    "tex": "amggt_glas.png",
-   "ecke0": 65907,
+   "ecke0": 73237,
    "ecken": 10850,
    "index0": 125184,
    "indizes": 60699
@@ -48,7 +48,7 @@
    "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "amggt_reflektor.png",
-   "ecke0": 76757,
+   "ecke0": 84087,
    "ecken": 6764,
    "index0": 185883,
    "indizes": 22728
@@ -58,7 +58,7 @@
    "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "amggt_ruecklicht.png",
-   "ecke0": 83521,
+   "ecke0": 90851,
    "ecken": 5221,
    "index0": 208611,
    "indizes": 10983
@@ -68,7 +68,7 @@
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "amggt_schwarz.png",
-   "ecke0": 88742,
+   "ecke0": 96072,
    "ecken": 762,
    "index0": 219594,
    "indizes": 1746
@@ -79,7 +79,7 @@
    "gruppe": "rad",
    "tex": "amggt_reifen.png",
    "achse": "vorn",
-   "ecke0": 89504,
+   "ecke0": 96834,
    "ecken": 19167,
    "index0": 221340,
    "indizes": 46860
@@ -90,7 +90,7 @@
    "gruppe": "rad",
    "tex": "amggt_felge.png",
    "achse": "vorn",
-   "ecke0": 108671,
+   "ecke0": 116001,
    "ecken": 6488,
    "index0": 268200,
    "indizes": 25746
@@ -101,7 +101,7 @@
    "gruppe": "rad",
    "tex": "amggt_reifen.png",
    "achse": "hinten",
-   "ecke0": 115159,
+   "ecke0": 122489,
    "ecken": 852,
    "index0": 293946,
    "indizes": 3768
@@ -112,7 +112,7 @@
    "gruppe": "rad",
    "tex": "amggt_felge.png",
    "achse": "hinten",
-   "ecke0": 116011,
+   "ecke0": 123341,
    "ecken": 5977,
    "index0": 297714,
    "indizes": 25794
@@ -120,52 +120,52 @@
   {
    "name": "WIPER_ARM_0",
    "tex": "wischer_aaa.webp",
-   "ecke0": 121988,
-   "index0": 323508,
-   "indizes": 3312,
    "rolle": "anbau",
    "gruppe": "auto",
-   "ecken": 740
+   "ecke0": 129318,
+   "ecken": 740,
+   "index0": 323508,
+   "indizes": 3312
   },
   {
    "name": "WIPER_BLATT_0",
    "tex": "wischer_aaa.webp",
-   "ecke0": 122728,
-   "index0": 326820,
-   "indizes": 3636,
    "rolle": "anbau",
    "gruppe": "auto",
-   "ecken": 672
+   "ecke0": 130058,
+   "ecken": 672,
+   "index0": 326820,
+   "indizes": 3636
   },
   {
    "name": "WIPER_ARM_1",
    "tex": "wischer_aaa.webp",
-   "ecke0": 123400,
-   "index0": 330456,
-   "indizes": 3312,
    "rolle": "anbau",
    "gruppe": "auto",
-   "ecken": 740
+   "ecke0": 130730,
+   "ecken": 740,
+   "index0": 330456,
+   "indizes": 3312
   },
   {
    "name": "WIPER_BLATT_1",
    "tex": "wischer_aaa.webp",
-   "ecke0": 124140,
-   "index0": 333768,
-   "indizes": 3636,
    "rolle": "anbau",
    "gruppe": "auto",
-   "ecken": 672
+   "ecke0": 131470,
+   "ecken": 672,
+   "index0": 333768,
+   "indizes": 3636
   }
  ],
  "name": "Mercora GT",
  "livree": {
-  "paint": "amggt_rot.png",
+  "paint": "amggt_standard_v2146.webp",
   "list": [
    {
     "id": "greenhell",
-    "name": "Green Hell Magno",
-    "tex": "amggt_livree_greenhell.png",
+    "name": "Silber / Smaragd #42",
+    "tex": "amggt_standard_v2146.webp",
     "vorschau": "vorschau.webp",
     "radTex": {
      "amggt_felge.png": "amggt_felge_schwarz.png"
@@ -197,9 +197,9 @@
   ],
   "uv": [
    0.5,
-   0.4999999888241291,
+   0.500597074162215,
    1.5259254737998596e-05,
-   1.4038514045173461e-05
+   1.4859309986906303e-05
   ]
  },
  "wischer": {

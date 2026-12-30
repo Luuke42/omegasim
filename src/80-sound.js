@@ -3109,9 +3109,16 @@
     xKnallAn(xs.add, staerke, verzoegerung);
   }
   // v1.1.3: derselbe Knall auf ein beliebiges Ziel (Panner von Spieler 2/3 oder eines NPC).
+  let _knallMobilZuletzt = 0;
   function xKnallAn(ziel, staerke, verzoegerung) {
     if (!audioCtx || !extrasOn || !(staerke > 0)) return;
     const t = audioCtx.currentTime + (verzoegerung || 0);
+    // v2.1.46: Mobil/Tablet-Schutz gegen Knacken/Kratzen beim Runterbremsen & Schalten:
+    // Ueberlappende Auspuffknaller auf max. 1 je 120 ms drosseln und weich ueber 3 ms einblenden.
+    if (typeof tonIstMobil === 'function' && tonIstMobil()) {
+      if (t - _knallMobilZuletzt < 0.12) return;
+      _knallMobilZuletzt = t;
+    }
     // v1.0.21 (WIP): mit geladenem Speed-Dreams-Knall die Aufnahme statt des Rauschstosses, je
     // Knaller leicht verstimmt (0,8-1,25), damit eine Serie nicht wie ein Echo klingt.
     if (fxBuffers.backfire.length) {
@@ -3119,8 +3126,11 @@
       q.buffer = fxBuffers.backfire[Math.floor(Math.random() * fxBuffers.backfire.length)];
       q.playbackRate.value = 0.8 + Math.random() * 0.45;
       const gq = audioCtx.createGain();
-      gq.gain.value = Math.min(1, staerke * KNALL_AUFNAHME);
+      const pegel = Math.min(0.88, staerke * KNALL_AUFNAHME);
+      gq.gain.setValueAtTime(0.0001, t);
+      gq.gain.linearRampToValueAtTime(pegel, t + 0.003);
       q.connect(gq).connect(ziel);
+      q.onended = () => { try { q.disconnect(); gq.disconnect(); } catch (e) { /* egal */ } };
       q.start(t);
       xs.knaller++;
       return;
@@ -3171,10 +3181,12 @@
     const g = audioCtx.createGain();
     // v1.2.24: der Metallteil ist die helle Haelfte des "Klack" - im neuen Schaltklang nur noch ein Hauch.
     const lautM = S.laut * kv * (runter ? 0.8 : 1) * (schaltKlangAlt ? 1 : SCHALT_METALL_NEU);
-    g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(lautM, t + 0.002);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(Math.max(0.0002, lautM), t + 0.004);
     g.gain.exponentialRampToValueAtTime(0.0006, t + S.metallMs / 1000);
+    g.gain.linearRampToValueAtTime(0.0001, t + S.metallMs / 1000 + 0.006);
     src.connect(bp).connect(g).connect(ziel);
+    src.onended = () => { try { src.disconnect(); bp.disconnect(); g.disconnect(); } catch (e) { /* egal */ } };
     src.start(t, Math.random() * 0.3, S.metallMs / 1000 + 0.02);
     // Stoss
     const o = audioCtx.createOscillator();
@@ -3182,10 +3194,12 @@
     o.frequency.setValueAtTime(S.stossVon, t);
     o.frequency.exponentialRampToValueAtTime(S.stossBis, t + S.stossMs / 1000);
     const go = audioCtx.createGain();
-    go.gain.setValueAtTime(0, t);
-    go.gain.linearRampToValueAtTime(S.laut * 1.4 * kv, t + 0.004);
+    go.gain.setValueAtTime(0.0001, t);
+    go.gain.linearRampToValueAtTime(S.laut * 1.25 * kv, t + 0.005);
     go.gain.exponentialRampToValueAtTime(0.0006, t + S.stossMs / 1000);
+    go.gain.linearRampToValueAtTime(0.0001, t + S.stossMs / 1000 + 0.006);
     o.connect(go).connect(ziel);
+    o.onended = () => { try { o.disconnect(); go.disconnect(); } catch (e) { /* egal */ } };
     o.start(t); o.stop(t + S.stossMs / 1000 + 0.02);
     // Zwischengas beim Runterschalten
     // v2.0.9: der live gerechnete Motor gibt selbst Zwischengas, der Saegezahn waere ein zweiter Motor.

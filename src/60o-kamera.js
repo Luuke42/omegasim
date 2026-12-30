@@ -12,7 +12,7 @@
   //    Verlauf der letzten Bilder (mit der Tiefe an die neue Stelle gerechnet, auch auf fahrenden Autos) ergibt daraus das volle Bild.
   //    Das glaettet Kanten, Zweige und Halme besser als FXAA und spart rund die Haelfte der Pixelarbeit. vfAufloesung passt die
   //    Pixelzahl an, bevor die Bildraten-Wache (VF_WACHE) Effekte abschalten muss.
-  const VF_KAMERA = { ev: 2.0, kraft: 1.34, satt: 1.24, vignette: 0.10, korn: 0.006, scharf: 0.55, hof: 0.10 };
+  const VF_KAMERA = { ev: 2.18, kraft: 1.58, satt: 1.22, vignette: 0.12, korn: 0.0045, scharf: 0.78, hof: 0.09 };
   const VF_KAMERA_KURVE = [15.5, -40.14, 31.96, -6.868, 0.4298, 0.1191, -0.00232];
   // Tonwertkurve AgX (Troy Sobotka, Naeherung Benjamin Wrensch, MIT): helle Farben laufen wie auf Film ins Weisse aus.
   function vfKameraGlsl() {

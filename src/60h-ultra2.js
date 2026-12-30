@@ -558,14 +558,17 @@
   function vfUltraUmwelt(gl, U) {
     // v1.7.32 / v1.8.220 (Leistung): erster Aufbau schnell (jedes 2. Bild eine Seite, fertig in ~0,2 s); danach nur jedes
     // 8. Bild eine Seite aktualisieren (Mip-LOD 3..5 der Umgebung ist weich verwischt; spart 75 % der Cubemap-Szenen-Draws + Mipmaps).
-    const teiler = U.fertig ? 8 : 2;
+    // In der Haubenansicht hoehere Taktrate (alle 2 Bilder eine Seite), damit Wolken, Tribuenen, Bruecken und Baeume scharf ueber den Lack gleiten.
+    const istHaube = typeof vfKameraId === 'function' && vfKameraId() === 'haube';
+    if (U.warHaube !== istHaube) { U.warHaube = istHaube; U.vt = 0; U.vx = 1e9; }
+    const teiler = istHaube ? (U.fertig ? 2 : 1) : (U.fertig ? 8 : 2);
     U.takt = ((U.takt || 0) + 1) % teiler;
     if (U.takt && U.fertig) return true;
-    // v1.8.12 / v1.8.220: die Karte ist fertig und das Auto hat sich kaum bewegt: hoechstens alle 3,5 s neu (Wolken, Regen).
+    // v1.8.12 / v1.8.220: die Karte ist fertig und das Auto hat sich kaum bewegt: hoechstens alle 3,5 s neu (Haube: 0,35 s / 0,05 Einheiten).
     if (U.fertig && U.seite % 6 === 0) {
       const jetzt = performance.now(), dx = VF.x - (U.vx === undefined ? 1e9 : U.vx), dz = VF.y - (U.vz === undefined ? 1e9 : U.vz);
-      const schwelle2 = VF.gel ? 196 : 16;   // auf 1:1-Strecken reicht alle ~7,5 m ein neuer Umgebungszyklus
-      if (dx * dx + dz * dz < schwelle2 && jetzt - (U.vt || 0) < 3500) return true;
+      const schwelle2 = istHaube ? 0.05 : (VF.gel ? 196 : 16);   // auf 1:1-Strecken reicht alle ~7,5 m ein neuer Umgebungszyklus
+      if (dx * dx + dz * dz < schwelle2 && jetzt - (U.vt || 0) < (istHaube ? 350 : 3500)) return true;
       U.vx = VF.x; U.vz = VF.y; U.vt = jetzt;
     }
     if (!U.tiefe) {
@@ -606,13 +609,13 @@
     gl.disableVertexAttribArray(H.ap);
     }
     gl.enable(gl.DEPTH_TEST);
-    // Szene vom Dach des Autos aus: Boden, Strecke, Kies, Baeume (ohne Autos).
-    const auge = [VF.x, (VF.hoehe ? vfHzSpieler().z : 0) + 2.2, VF.y];
+    // Szene vom Dach / der Haube des Autos aus: Boden, Strecke, Kies, Baeume, Mauern, Tribuenen & Gebaeude (ohne Autos).
+    const auge = [VF.x, (VF.hoehe ? vfHzSpieler().z : 0) + (istHaube ? 1.55 : 2.2), VF.y];
     const blick = vfBlick(auge, [auge[0] + f[0], auge[1] + f[1], auge[2] + f[2]], o);
     // v1.7.116: Sichtweite bis zur fernsten Zimmerecke (vorher fest 900: in grossen Zimmern fehlten die fernen Waende,
-    // dort stand in der Spiegelung der blaue Himmel).
-    const RB = VF.flaeche && VF.flaeche.raum, weit = RB ? Math.min(6000, Math.max(900, 1.1 * Math.hypot(RB.max[0] - RB.min[0], RB.max[2] - RB.min[2], RB.max[1] - RB.min[1]))) : 900;
-    const pv = vfMal(vfPerspektive(Math.PI / 2, 1, weit > 900 ? 1.0 : 0.3, weit), blick);
+    // dort stand in der Spiegelung der blaue Himmel). Auf echten/Aussenstrecken bzw. Haubenansicht 2800 fuer ferne Tribuenen, Windraeder & Wald.
+    const RB = VF.flaeche && VF.flaeche.raum, weit = RB ? Math.min(6000, Math.max(900, 1.1 * Math.hypot(RB.max[0] - RB.min[0], RB.max[2] - RB.min[2], RB.max[1] - RB.min[1]))) : ((VF.gel || VF.frei || istHaube) ? 2800 : 900);
+    const pv = vfMal(vfPerspektive(Math.PI / 2, 1, RB && weit > 900 ? 1.0 : (weit > 900 ? 0.6 : 0.3), weit), blick);
     U.ort = auge;   // v1.7.116: Aufnahmeort fuer die kastenkorrigierte Spiegelung (60m-material.js)
     VF.umwPass = true;   // die Flaechen lesen die Karte nicht, waehrend in sie gezeichnet wird; Grasbueschel entfallen im Mip-LOD
     try {
@@ -633,7 +636,41 @@
         else gl.drawArrays(gl.TRIANGLES, 0, VF.baeume.n);
         gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
       }
-      if (VF.kbaum && typeof vfKbaumMalen === 'function') vfKbaumMalen(gl, pv);   // v1.7.88: Low-Poly-Baeume spiegeln mit
+      if (VF.kbaum && typeof vfKbaumMalen === 'function') vfKbaumMalen(gl, pv);   // v1.7.88: Low-Poly-Baeume & Gebaeude spiegeln mit
+      if (VF.autoMauer) {   // Streckenmauern, rot-weisse Banden & Leitplanken spiegeln in der Haube mit
+        const cull = gl.isEnabled(gl.CULL_FACE); if (cull) gl.disable(gl.CULL_FACE);
+        if (!(typeof vfU3FarbeMalen === 'function' && vfU3FarbeMalen(gl, pv, auge, VF.autoMauer, 1)) && VF.loc) {
+          const L = VF.loc;
+          gl.useProgram(VF.prog);
+          for (let k = 0; k < 16; k++) { L.pv[k] = pv[k]; L.w16[k] = VF_EINS[k]; }
+          gl.uniformMatrix4fv(L.m, false, L.pv); gl.uniformMatrix4fv(L.w, false, L.w16);
+          vfTzSetzen(gl, L); gl.uniform1f(L.alf, 1.0);
+          gl.bindBuffer(gl.ARRAY_BUFFER, VF.autoMauer.b);
+          gl.enableVertexAttribArray(L.p); gl.enableVertexAttribArray(L.c);
+          gl.vertexAttribPointer(L.p, 3, gl.FLOAT, false, 24, 0); gl.vertexAttribPointer(L.c, 3, gl.FLOAT, false, 24, 12);
+          if (typeof vfZeichneTeile === 'function') vfZeichneTeile(gl, VF.autoMauer, typeof vfFrustumEbenen === 'function' ? vfFrustumEbenen(pv) : null, 0, null);
+          else gl.drawArrays(gl.TRIANGLES, 0, VF.autoMauer.n);
+          gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
+        }
+        if (cull) gl.enable(gl.CULL_FACE);
+      }
+      if (VF.deko) {   // Tribuenen, Boxengebaeude, Startbruecken & Tuerme spiegeln in der Haube mit
+        const cull = gl.isEnabled(gl.CULL_FACE); if (cull) gl.disable(gl.CULL_FACE);
+        if (!(typeof vfU3FarbeMalen === 'function' && vfU3FarbeMalen(gl, pv, auge, VF.deko, 1)) && VF.loc) {
+          const L = VF.loc;
+          gl.useProgram(VF.prog);
+          for (let k = 0; k < 16; k++) { L.pv[k] = pv[k]; L.w16[k] = VF_EINS[k]; }
+          gl.uniformMatrix4fv(L.m, false, L.pv); gl.uniformMatrix4fv(L.w, false, L.w16);
+          vfTzSetzen(gl, L); gl.uniform1f(L.alf, 1.0);
+          gl.bindBuffer(gl.ARRAY_BUFFER, VF.deko.b);
+          gl.enableVertexAttribArray(L.p); gl.enableVertexAttribArray(L.c);
+          gl.vertexAttribPointer(L.p, 3, gl.FLOAT, false, 24, 0); gl.vertexAttribPointer(L.c, 3, gl.FLOAT, false, 24, 12);
+          if (typeof vfZeichneTeile === 'function') vfZeichneTeile(gl, VF.deko, typeof vfFrustumEbenen === 'function' ? vfFrustumEbenen(pv) : null, 0, null);
+          else gl.drawArrays(gl.TRIANGLES, 0, VF.deko.n);
+          gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
+        }
+        if (cull) gl.enable(gl.CULL_FACE);
+      }
       if (VF.waende && VF.loc) {   // v1.7.34: Waende/Leitplanken spiegeln mit
         const L = VF.loc;
         gl.useProgram(VF.prog);
@@ -655,11 +692,11 @@
     gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, null);
     gl.bindFramebuffer(gl.FRAMEBUFFER, VF.zielFb || null);
     if (U.seite >= 6) U.fertig = true;
-    if (i === 5 || !U.mipFertig) {
+    if (i === 5 || !U.mipFertig || istHaube) {
       gl.bindTexture(gl.TEXTURE_CUBE_MAP, U.tex);
       gl.generateMipmap(gl.TEXTURE_CUBE_MAP);
       gl.texParameteri(gl.TEXTURE_CUBE_MAP, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-      if (U.prefTex && U.fertig) vfUmweltPrefilter(gl, U);
+      if (i === 5 && U.prefTex && U.fertig) vfUmweltPrefilter(gl, U);
       if (U.fertig) U.mipFertig = true;
     }
     return true;

@@ -9,8 +9,8 @@ signal update_progress(done_count: int, total_count: int, current_file: String)
 signal update_done(new_version: String, updated_files: int)
 signal update_error(message: String)
 
-const DEFAULT_MANIFEST_URL := "https://lukasroeseler.github.io/btsr/app-update.json"
-const DEFAULT_BASE_URL := "https://lukasroeseler.github.io/btsr/"
+const DEFAULT_MANIFEST_URL := "https://luuke42.github.io/omegasim/app-update.json"
+const DEFAULT_BASE_URL := "https://luuke42.github.io/omegasim/"
 const TEXT_EXTS := ["html", "json", "webmanifest", "svg", "js", "css", "txt", "md"]
 
 var manifest_url: String = DEFAULT_MANIFEST_URL

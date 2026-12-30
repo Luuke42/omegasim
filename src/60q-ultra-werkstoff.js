@@ -13,9 +13,9 @@
   // Licht je Tageszeit (linear, samt Belichtung): s Sonne (Flaeche senkrecht zur Sonne), h Himmel von oben, hz Horizont, z Zenit,
   // d Dunst zur Sonne. Bewoelkt und Regen nehmen die Sonne weg und machen den Himmel grau (vfU3Licht).
   const VF_U3_LICHT = {
-    mittag: { s: [1.10, 1.01, 0.88], h: [0.185, 0.245, 0.345], hz: [0.60, 0.72, 0.86], z: [0.066, 0.168, 0.445], d: [0.92, 0.90, 0.86] },
-    morgen: { s: [1.04, 0.81, 0.55], h: [0.180, 0.215, 0.285], hz: [0.88, 0.73, 0.60], z: [0.105, 0.20, 0.40], d: [1.20, 0.90, 0.62] },
-    abend: { s: [1.06, 0.575, 0.26], h: [0.172, 0.167, 0.218], hz: [1.05, 0.575, 0.335], z: [0.080, 0.113, 0.24], d: [1.55, 0.78, 0.345] },
+    mittag: { s: [1.24, 1.15, 1.00], h: [0.155, 0.228, 0.355], hz: [0.49, 0.69, 0.93], z: [0.030, 0.128, 0.492], d: [0.96, 0.94, 0.90] },
+    morgen: { s: [1.12, 0.86, 0.57], h: [0.158, 0.205, 0.295], hz: [0.84, 0.72, 0.64], z: [0.078, 0.175, 0.43], d: [1.22, 0.91, 0.63] },
+    abend: { s: [1.12, 0.60, 0.27], h: [0.152, 0.158, 0.225], hz: [1.02, 0.575, 0.355], z: [0.062, 0.102, 0.265], d: [1.55, 0.78, 0.35] },
     nacht: { s: [0.074, 0.094, 0.134], h: [0.0275, 0.0360, 0.0570], hz: [0.050, 0.063, 0.100], z: [0.0092, 0.0143, 0.0305], d: [0.060, 0.074, 0.114] },
   };
   function vfU3Licht() {
@@ -61,7 +61,7 @@
   }
   // Dunst: Anteil 1 - exp(-(Weg * dichte)^hoch); in 1000 Einheiten (500 m) rund ein Achtel, in 5000 zwei Drittel; im Regen das Sechsfache.
   // Im Garten um die Terrasse gilt der wirkliche Massstab (1 Einheit ~ 1 cm), auf dem Modellflugplatz fast (~ 10 cm): dort ist die Luft klar.
-  const VF_U3_DUNST = { dichte: 1 / 5400, hoch: 1.15, garten: 0.18, rallye: 1.7, flug: 0.15 };
+  const VF_U3_DUNST = { dichte: 1 / 4700, hoch: 1.18, garten: 0.18, rallye: 1.7, flug: 0.15 };
   const VF_U3_SONNE = 'vec3(0.350880, 0.902262, 0.250628)';
   // Gemeinsame GLSL-Teile: Ausgabe, Dunst, Schatten der Autos, Bodenkarte (feste Schatten), Glanz.
   function vfU3Glsl(gl) {
@@ -239,13 +239,13 @@
     const X = { gl };
     // Rauschen: r, g weiche Wolken (verschieden), b mittleres Rauschen, a feines Korn.
     X.rausch = vfU3Backen(gl, 512, 512, 'void main(){ gl_FragColor = vec4(fbm(uv, vec2(4.0), 1.0), fbm(uv, vec2(5.0), 7.0), fbm(uv, vec2(16.0), 13.0), 0.5 * vn(uv * 256.0, vec2(256.0), 21.0) + 0.5 * vn(uv * 128.0, vec2(128.0), 23.0)); }', 4);
-    // Asphalt: Splitt in zwei Koernungen im Bitumen. Erst Hoehe (a) und Helligkeit (r), dann r Helligkeit, gb Neigung, a Rauheit.
+    // Asphalt: Splitt in zwei Koernungen im Bitumen + feine Quarz-Glanzkoerner. Erst Hoehe (a) und Helligkeit (r), dann r Helligkeit, gb Neigung, a Rauheit.
     const roh = vfU3Backen(gl, N, N, VF_U3_STEIN_GLSL + 'void main(){ vec3 a = stein(uv, vec2(96.0)), b = stein(uv + 0.37, vec2(190.0)); float g = fbm(uv, vec2(48.0), 5.0);'
       + ' float ha = smoothstep(0.02, 0.42, a.x) * (0.55 + 0.45 * a.y), hb = smoothstep(0.02, 0.5, b.x) * (0.4 + 0.4 * b.y); float da = step(0.34, a.y);'
-      + ' float h = max(ha * da, hb * 0.82) * 0.85 + 0.15 * g; float k = ha * da > hb * 0.82 ? a.y * 1.35 : b.y;'
-      + ' float c = mix(0.30, 0.42 + 0.46 * fract(k * 7.31), smoothstep(0.18, 0.55, h)) * (0.86 + 0.28 * g); gl_FragColor = vec4(c, fract(k * 3.17), g, h); }', 1);
+      + ' float h = max(ha * da, hb * 0.82) * 0.85 + 0.15 * g; float k = ha * da > hb * 0.82 ? a.y * 1.35 : b.y; float qz = step(0.955, fract(k * 19.37)) * smoothstep(0.36, 0.68, h);'
+      + ' float c = mix(0.24, 0.38 + 0.52 * fract(k * 7.31), smoothstep(0.16, 0.54, h)) * (0.84 + 0.30 * g) + qz * 0.22; gl_FragColor = vec4(clamp(c, 0.0, 1.0), fract(k * 3.17), g, h); }', 1);
     X.asphalt = vfU3Backen(gl, N, N, 'void main(){ vec2 e = vec2(1.0 / ' + N + '.0, 0.0); vec4 c = texture2D(q, uv); float dx = texture2D(q, uv + e.xy).a - texture2D(q, uv - e.xy).a, dy = texture2D(q, uv + e.yx).a - texture2D(q, uv - e.yx).a;'
-      + ' gl_FragColor = vec4(c.r, clamp(vec2(dx, dy) * 0.75 + 0.5, 0.0, 1.0), 0.62 + 0.3 * (1.0 - c.a) + 0.1 * (c.g - 0.5)); }', AF, roh);
+      + ' gl_FragColor = vec4(c.r, clamp(vec2(dx, dy) * 0.92 + 0.5, 0.0, 1.0), clamp(0.56 + 0.34 * (1.0 - c.a) + 0.12 * (c.g - 0.5) - step(0.92, c.r) * 0.18, 0.34, 0.94)); }', AF, roh);
     gl.deleteTexture(roh);
     // Kies: runde Steine in drei Groessen, Farbe aus dem Zufall. rg Farbe (hell, warm), b Neigung zur Sonne, a Hoehe.
     const kr = vfU3Backen(gl, N, N, VF_U3_STEIN_GLSL + 'void main(){ vec3 a = stein(uv, vec2(26.0)), b = stein(uv + 0.21, vec2(44.0)), c = stein(uv + 0.63, vec2(80.0));'
@@ -253,8 +253,8 @@
       + ' float h = max(ha, max(hb, hc)); float k = h == ha ? a.y : h == hb ? b.y : c.y; gl_FragColor = vec4(fract(k * 11.3), fract(k * 5.7), fbm(uv, vec2(8.0), 3.0), h); }', 1);
     X.kies = vfU3Backen(gl, N, N, 'void main(){ vec2 e = vec2(1.0 / ' + N + '.0, 0.0); vec4 c = texture2D(q, uv); float dx = texture2D(q, uv + e.xy).a - texture2D(q, uv - e.xy).a, dy = texture2D(q, uv + e.yx).a - texture2D(q, uv - e.yx).a;'
       + ' float so = 0.0; for (int i = 1; i <= 6; i++) so = max(so, texture2D(q, uv + vec2(0.814, 0.581) * float(i) * e.x * 2.0).a - c.a - float(i) * 0.055);'
-      + ' vec3 n = normalize(vec3(-dx * 3.2, 1.0, -dy * 3.2)); float l = max(dot(n, vec3(0.3509, 0.9023, 0.2506)), 0.0) * (1.0 - smoothstep(0.02, 0.16, so));'
-      + ' gl_FragColor = vec4(0.45 + 0.55 * c.r, 0.4 + 0.6 * c.g, l * 0.9, 0.25 + 0.75 * smoothstep(0.0, 0.7, c.a)); }', AF, kr);
+      + ' vec3 n = normalize(vec3(-dx * 3.8, 1.0, -dy * 3.8)); float l = max(dot(n, vec3(0.3509, 0.9023, 0.2506)), 0.0) * (1.0 - smoothstep(0.02, 0.16, so));'
+      + ' gl_FragColor = vec4(0.45 + 0.55 * c.r, 0.4 + 0.6 * c.g, l * 0.94, 0.22 + 0.78 * smoothstep(0.0, 0.7, c.a)); }', AF, kr);
     gl.deleteTexture(kr);
     if (vfU3Leicht()) X.wies = vfU3WiesBacken(gl, N);
     X.gras = vfU3GrasBacken(gl, N);
@@ -277,8 +277,8 @@
       + 'void main(){ float t = e.y; float w = i0.z; vec2 d = vec2(cos(w), sin(w)), q = vec2(-d.y, d.x); float l = i1.x, b = i1.y * (1.0 - t * t * 0.92);'
       + ' float hz = sin(t * 1.35) * i1.z; vec2 p = i0.xy + d * (l * (1.0 - cos(t * 1.35)) * 0.95 + l * 0.18 * t) + q * (e.x * b + i0.w * l * t * t * 0.4);'
       + ' gl_Position = vec4(p * 2.0 - 1.0, 0.98 - hz * 1.7, 1.0); vh = hz / 0.95; vk = e.x;'
-      + ' float r = i1.w; vec3 g = mix(vec3(0.20, 0.33, 0.085), vec3(0.33, 0.45, 0.13), fract(r * 7.0)); if (r > 0.90) g = vec3(0.60, 0.53, 0.29); else if (r > 0.86) g = vec3(0.42, 0.40, 0.20); vf = g * (0.82 + 0.36 * fract(r * 13.0)); }',
-      'varying vec3 vf; varying float vh; varying float vk; void main(){ float k = 0.16 + 1.05 * smoothstep(0.0, 0.85, vh); k *= 1.0 - 0.22 * abs(vk) - 0.10 * step(vk, 0.0); gl_FragColor = vec4(vf * k * 1.18, clamp(vh, 0.0, 1.0)); }');
+      + ' float r = i1.w; vec3 g = mix(vec3(0.14, 0.29, 0.068), vec3(0.27, 0.41, 0.105), fract(r * 7.0)); if (r > 0.91) g = vec3(0.52, 0.44, 0.22); else if (r > 0.86) g = vec3(0.34, 0.35, 0.15); vf = g * (0.80 + 0.38 * fract(r * 13.0)); }',
+      'varying vec3 vf; varying float vh; varying float vk; void main(){ float k = 0.13 + 1.08 * smoothstep(0.0, 0.85, vh); k *= 1.0 - 0.24 * abs(vk) - 0.10 * step(vk, 0.0); gl_FragColor = vec4(vf * k * 1.18, clamp(vh, 0.0, 1.0)); }');
     if (!P.p) return {};
     let s = 4711; const z = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
     const n0 = VF_U3_GRAS.n, D = new Float32Array(n0 * 16); let n = 0;
@@ -293,7 +293,7 @@
     gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
     gl.bindRenderbuffer(gl.RENDERBUFFER, rb); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, N, N); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, rb);
     gl.viewport(0, 0, N, N); gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND);
-    gl.clearColor(0.050, 0.048, 0.022, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.clearColor(0.036, 0.032, 0.016, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.useProgram(P.p);
     gl.bindBuffer(gl.ARRAY_BUFFER, b0); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(eck), gl.STATIC_DRAW); gl.enableVertexAttribArray(P.a.e); gl.vertexAttribPointer(P.a.e, 2, gl.FLOAT, false, 8, 0);
     gl.bindBuffer(gl.ARRAY_BUFFER, b1); gl.bufferData(gl.ARRAY_BUFFER, D.subarray(0, n * 8), gl.STATIC_DRAW);
@@ -361,15 +361,34 @@
       + ' float ko = smoothstep(0.80, 0.86, n2.b * 0.55 + r2.a * 0.45) * exp(-w * 0.05); al += vec3(0.055, 0.053, 0.049) * ko;'
       // Staubfilm (60m-material.js): waechst mit der Fahrzeit, die Autos wischen die Ideallinie frei.
       + ' if (staubZeit > 0.0) { float sd = clamp(staubZeit * (1.0 - texture2D(staubTx, (P - staubBox.xy) * staubBox.zw).r) * (0.55 + 0.45 * r2.r + 0.45 * n.a), 0.0, 1.0); al += vec3(0.0300, 0.0285, 0.0255) * sd; ra += 0.13 * sd; mk *= 1.0 - 0.45 * sd; }',
-    // Asphalt: gebackener Splitt, zweimal verschieden gross gelegt (keine sichtbare Wiederholung), Flicken und hellere Raender aus dem Rauschen.
-    // Aufgemalte Linien stehen hell in der Textur (Start und Ziel) bzw. als reine Farbe (rein).
-    asphalt: 'vec4 a1 = texture2D(korn, P * 0.31, -0.8), a2 = texture2D(korn, vec2(P.x * 0.8 - P.y * 0.6, P.x * 0.6 + P.y * 0.8) * 0.077, -0.8);'
-      + ' float h = mix(a1.r, 0.5, 0.1) * 0.75 + a2.r * 0.35, ma = rein ? 1.0 : (1.0 - geo) * smoothstep(0.50, 0.66, dot(t.rgb, vec3(0.3, 0.6, 0.1)));'
-      + ' vec3 gr = vec3(0.128, 0.126, 0.124) * h * (0.72 + 0.40 * r1.r + 0.30 * r3.g) * mix(vec3(1.0), clamp(vc * 1.15, 0.0, 1.4), 0.7); al = mix(gr, (rein ? vc : pow(t.rgb, vec3(2.2))) * 0.62 * (0.72 + 0.5 * a1.r), ma); ra = mix(a1.a, 0.55, ma);'
-      + ' nd = (a1.gb - 0.5) * 0.9 * exp(-w * 0.03) + (a2.gb - 0.5) * 0.15; f0 = 0.035; mk = 0.0;',
-    // Kies: gebackene runde Steine mit eigenem Schatten.
-    kies: 'vec4 k1 = texture2D(korn, P * 0.23), k2 = texture2D(korn, vec2(P.x * 0.6 + P.y * 0.8, P.y * 0.6 - P.x * 0.8) * 0.071); vec3 st = mix(vec3(0.33, 0.29, 0.235), vec3(0.50, 0.475, 0.43), k1.r) * mix(vec3(1.0), vec3(1.10, 0.98, 0.84), k1.g);'
-      + ' al = st * k1.a * mix(0.55 + 0.75 * k1.b, 1.0, smoothstep(40.0, 260.0, w)) * (0.72 + 0.5 * k2.r) * (0.84 + 0.32 * r1.r) * clamp(vc * 1.1, 0.4, 1.3); ra = 0.9; f0 = 0.03;',
+    // Asphalt: dunkler Anthrazit-Rennasphalt mit 3-Skalen-Splittkorn, Quarzglitzern, Gummispur-Ideallinie (t.a + vc + laengs
+    // gezogene Abriebstreifen), Fertigerbahnen & Teernaehten (t.rgb) sowie realistischem Streiflicht-Himmelsschimmer.
+    asphalt: 'vec2 Qp = vec2(P.x * 0.8 - P.y * 0.6, P.x * 0.6 + P.y * 0.8), Rp = vec2(P.x * 0.6 + P.y * 0.8, P.y * 0.6 - P.x * 0.8);'
+      + ' vec4 a1 = texture2D(korn, P * 0.33, -0.8), a2 = texture2D(korn, Qp * 0.083, -0.8), a3 = texture2D(korn, Rp * 0.92, -0.6);'
+      + ' float h = a1.r * 0.56 + a2.r * 0.28 + a3.r * 0.22, ma = rein ? 1.0 : (1.0 - geo) * smoothstep(0.50, 0.66, dot(t.rgb, vec3(0.3, 0.6, 0.1)));'
+      + ' if (gel > 0.5 && !rein) {'
+      + '  float tl = dot(t.rgb, vec3(0.299, 0.587, 0.114)), isBahn = smoothstep(0.085, 0.155, t.a);'
+      + '  float st1 = texture2D(rausch, vec2(vuv.x * 2.8, vuv.y * 0.085)).b, st2 = texture2D(rausch, vec2(vuv.x * 8.6 + 0.17, vuv.y * 0.23)).a;'
+      + '  float skids = smoothstep(0.28, 0.78, st1 * 0.58 + st2 * 0.42);'
+      + '  float gum = clamp(smoothstep(0.15, 0.72, t.a) * (0.66 + 0.48 * skids) + clamp((0.96 - vc.r) * 2.15, 0.0, 0.68) * isBahn * (0.72 + 0.36 * st2), 0.0, 1.0);'
+      + '  float tar = smoothstep(0.76, 0.86, t.a) * isBahn;'
+      + '  vec3 gr = vec3(0.088, 0.090, 0.096) * h * (0.78 + 0.28 * r1.r + 0.20 * r3.g) * clamp(tl * 3.15, 0.56, 1.38) * clamp(vc, 0.50, 1.16);'
+      + '  gr *= mix(1.0, 0.68 + 0.08 * a1.r, gum) * (1.0 - 0.30 * tar);'
+      + '  float qz = smoothstep(0.86, 0.97, a3.r * 0.65 + a1.r * 0.35) * (1.0 - 0.55 * gum) * exp(-w * 0.028);'
+      + '  al = gr + vec3(0.018, 0.019, 0.021) * qz;'
+      + '  ra = mix(clamp(a1.a * 0.90 + 0.08, 0.54, 0.84), 0.48 + 0.08 * a3.r, gum * 0.76); ra = mix(ra, 0.40, tar * 0.85); ra = mix(ra, 0.24, qz * 0.65);'
+      + '  nd = ((a1.gb - 0.5) * 1.05 + (a3.gb - 0.5) * 0.44) * exp(-w * 0.026) * (1.0 - 0.38 * gum) + (a2.gb - 0.5) * 0.22;'
+      + '  f0 = 0.041 + 0.011 * gum + 0.012 * tar + 0.022 * qz; es = 0.85; mk = 0.0;'
+      + ' } else {'
+      + '  vec3 gr = vec3(0.096, 0.097, 0.100) * h * (0.74 + 0.38 * r1.r + 0.28 * r3.g) * mix(vec3(1.0), clamp(vc * 1.08, 0.0, 1.3), 0.7);'
+      + '  al = mix(gr, (rein ? vc : pow(t.rgb, vec3(2.2))) * 0.58 * (0.74 + 0.48 * a1.r), ma); ra = mix(clamp(a1.a * 0.92 + 0.06, 0.52, 0.86), 0.55, ma);'
+      + '  nd = (a1.gb - 0.5) * 0.95 * exp(-w * 0.028) + (a2.gb - 0.5) * 0.18; f0 = 0.040; es = 0.80; mk = 0.0; }',
+    // Kies: warm-goldener europaeischer geharkter Kies (Zolder-Referenz) mit parallelen Harkenrillen und plastischem Kiesel-Relief.
+    kies: 'vec4 k1 = texture2D(korn, P * 0.25, -0.6), k2 = texture2D(korn, vec2(P.x * 0.6 + P.y * 0.8, P.y * 0.6 - P.x * 0.8) * 0.075);'
+      + ' float rPh = (P.x * 1.65 + P.y * 0.82 + r1.r * 2.3 + r3.g * 1.4) * 6.283185, rS = sin(rPh), rC = cos(rPh), rF = 1.0 - smoothstep(45.0, 240.0, w);'
+      + ' vec3 st = mix(vec3(0.255, 0.192, 0.110), vec3(0.455, 0.372, 0.236), k1.r) * mix(vec3(0.95, 0.91, 0.82), vec3(1.13, 0.99, 0.78), k1.g);'
+      + ' al = st * k1.a * mix(0.50 + 0.82 * k1.b, 1.0, smoothstep(40.0, 260.0, w)) * (0.72 + 0.48 * k2.r) * (0.86 + 0.28 * r1.r) * (1.0 + 0.15 * rS * rF) * clamp(vc * 1.05, 0.45, 1.25);'
+      + ' nd = (vec2(k1.r - k2.r, k1.g - 0.5) * 0.74 + vec2(0.89, 0.45) * (rC * 0.44)) * rF; ra = 0.88 - 0.08 * k1.r; f0 = 0.032;',
     beton: 'vec4 b1 = texture2D(korn, P * 0.12); al = mix(al, vec3(0.36, 0.35, 0.33) * clamp(vc, 0.2, 1.2), 0.55) * (0.70 + 0.32 * r1.r + 0.22 * r2.g) * (0.86 + 0.24 * b1.r); ra = 0.78; nd = (b1.gb - 0.5) * 0.3 * exp(-w * 0.03);',
     matte: 'al = al * 0.92 + 0.010; ra = 0.58 + 0.08 * (r2.b - 0.5); vec4 n = texture2D(rausch, P * 1.1); nd = (n.rg - 0.5) * 0.03; mk = 0.10;',
     // Bedruckte Matte (Druckbild): das Foto darauf ist grob, aus der Naehe kommen Splitt (graue Stellen), Druckkorn und leichte Wellen des Stoffs dazu.
@@ -386,9 +405,11 @@
       + ' al = mix(al, mix(vec3(0.66, 0.66, 0.64), vec3(0.62, 0.40, 0.035), ge) * (0.66 + 0.40 * a1.r + 0.14 * r2.r), pa * 0.94); ra = mix(ra, 0.55, pa); f0 = 0.035; mk = 0.0;',
     // Waldposter der Modellanlage: matter Fotodruck an der Wand.
     poster: 'al = al * 0.80 + 0.004; ra = 0.55; f0 = 0.035; mk = 0.0;',
-    // Randstreifen: lackierter Kunststoff bzw. Beton, Farbe leicht gebrochen (nie reines Weiss), Reifenabrieb innen.
-    rand: 'al = min(al, vec3(0.78)); al = mix(vec3(dot(al, vec3(0.2126, 0.7152, 0.0722))), al, 0.90) * (0.86 + 0.18 * r2.r) + 0.006; ra = 0.40 + 0.14 * (r2.g - 0.5); mk = 0.55 * t.a;'
-      + ' if (gel > 0.5) { vec4 b1 = texture2D(korn, P * 0.2); al *= (0.62 + 0.5 * b1.r) * (0.80 + 0.36 * r1.g); ra = 0.68; mk = 0.04; }',
+    // Randstreifen: lackierter Kunststoff bzw. verwitterter FIA-Beton-Kerb mit Gummiabrieb & Koernung (nie wie Plastiksticker).
+    rand: 'al = min(al, vec3(gel > 0.5 ? 0.58 : 0.78)); al = mix(vec3(dot(al, vec3(0.2126, 0.7152, 0.0722))), al, gel > 0.5 ? 0.86 : 0.90) * (0.86 + 0.18 * r2.r) + 0.005; ra = 0.40 + 0.14 * (r2.g - 0.5); mk = 0.55 * t.a;'
+      + ' if (gel > 0.5) { vec4 b1 = texture2D(korn, P * 0.28, -0.7), b2 = texture2D(korn, P * 0.085, -0.5); float scuff = smoothstep(0.44, 0.80, r2.b * 0.50 + r1.g * 0.32 + b2.r * 0.18) * (0.55 + 0.45 * r2.r);'
+      + '  al *= (0.64 + 0.46 * b1.r) * (0.84 + 0.28 * r1.r); al = mix(al, vec3(0.036, 0.037, 0.040), scuff * 0.34);'
+      + '  nd = (b1.gb - 0.5) * 0.50 * exp(-w * 0.03) + (b2.gb - 0.5) * 0.12; ra = mix(0.66, 0.48, scuff * 0.55) + 0.10 * (b1.a - 0.5); f0 = 0.038; mk = 0.03; }',
     // Holzboden: jede Diele hat ihren Ton und ihre Maserung (Jahresringe laengs, bei manchen als Bogen), Fasern und Poren, Fuge und Stoss.
     holz: 'vec2 lo, id, br = mass.xy, fu = fwidth(P); float fw;'
       + ' if (mass.z < 0.5) { vec2 q = P.yx / br; float i = floor(q.x); q.y += h1(vec2(i, 3.0)) * 7.0; id = vec2(i, floor(q.y)); lo = fract(q) * br; }'
@@ -444,12 +465,15 @@
       + ' sp += sonF * (3.14159 * nl * so * min(ggx(nh, ra) * sicht(nl, nv, ra), 40.0) * fres(f0, max(dot(H, V), 0.0), 0.0));'
       + ' vec3 c = dunst(di * (1.0 - F) + sp, -V, w); gl_FragColor = vec4(raus(c), maske > 0.5 ? 1.0 - clamp(mk, 0.0, 1.0) : 1.0); }', K.kopf);
   }
-  // Wiese: Farbe in grossen Flecken (satt, trocken) und offene Erde; dieselbe Rechnung fuer Boden und Halme (60r-ultra-natur.js).
+  // Wiese: sattes europaeisches Wiesen- & Kleegruen mit organischer Moos-/Stroh-Marmorierung und dunklem Erd-Bankett am Streckenrand (Boden + Halme).
   const VF_U3_WIESE_GLSL = 'uniform vec3 tonA; uniform vec3 tonB; uniform float erdeK;'
     + 'vec3 wiese(vec2 P, float kb, out float er){ vec2 R = vec2(P.x * 0.829 - P.y * 0.559, P.x * 0.559 + P.y * 0.829); vec4 r1 = texture2D(rausch, P * 0.00185), r2 = texture2D(rausch, R * 0.0131), r3 = texture2D(rausch, P * 0.0730);'
-    + ' float gr = r1.r * 0.50 + r2.g * 0.32 + r3.b * 0.18; vec3 to = mix(tonA, tonB, smoothstep(0.44, 0.68, gr)) * (0.74 + 0.52 * r2.r) * vec3(0.94 + 0.12 * r3.r, 1.0, 0.92 + 0.16 * r1.g);'
-    + ' er = clamp(max(smoothstep(0.60, 0.80, r2.g * 0.55 + r3.r * 0.45) * 0.45, kb * (0.95 * smoothstep(0.43, 0.60, r3.r * 0.34 + r3.b * 0.42 + r2.b * 0.24) + 0.20 * kb)), 0.0, 1.0) * erdeK; return to; }'
-    + 'const vec3 ERDE = vec3(0.205, 0.158, 0.105);';
+    + ' float gr = r1.r * 0.48 + r2.g * 0.34 + r3.b * 0.18; float moos = smoothstep(0.58, 0.84, r1.g * 0.55 + r2.b * 0.45);'
+    + ' vec3 to = mix(tonA, tonB, smoothstep(0.42, 0.70, gr)) * (0.68 + 0.56 * r2.r) * vec3(0.92 + 0.14 * r3.r, 1.0, 0.90 + 0.18 * r1.g);'
+    + ' to *= mix(vec3(1.0), vec3(0.76, 0.84, 0.72), moos * 0.38);'
+    + ' float randE = kb * (0.98 * smoothstep(0.30, 0.58, r3.r * 0.36 + r3.b * 0.40 + r2.b * 0.24) + 0.48 * kb);'
+    + ' er = clamp(max(smoothstep(0.58, 0.80, r2.g * 0.55 + r3.r * 0.45) * 0.44 * erdeK, randE * max(erdeK, 0.58)), 0.0, 1.0); return to; }'
+    + 'const vec3 ERDE = vec3(0.095, 0.068, 0.042);';
   function vfU3GrasProg(gl) {
     if (vfU3Leicht()) return vfU3GrasProgL(gl);
     const K = vfU3FlaechenKopf(gl);
@@ -458,16 +482,17 @@
     return vfU3Prog(gl, VF_U3_FLAECHE_VS, K.gem + VF_U3_WIESE_GLSL + 'const vec3 WALD = vec3(' + VF_U3_NATUR.laub.map((x) => x.toFixed(4)).join(', ') + '); uniform sampler2D korn; uniform float mass; uniform float nass; uniform float gel; uniform float filz; uniform vec3 mittel;'
       + 'void main(){ vec3 V = auge - vw; float w = length(V); V /= w; vec2 P = vw.xz / mass, R = vec2(P.x * 0.829 - P.y * 0.559, P.x * 0.559 + P.y * 0.829); float wm = w / mass, er; vec3 k = karte(vw, 0.0), to = wiese(P, k.b, er);'
       + ' vec4 g1 = texture2D(korn, P * ' + (1 / VF_U3_GRAS.kachel).toFixed(5) + ', -1.0), g2 = texture2D(korn, R * ' + (0.37 / VF_U3_GRAS.kachel).toFixed(5) + ', -0.8); vec3 q1 = g1.rgb / mittel, q2 = g2.rgb / mittel;'
-      + ' float s1 = dot(q1, vec3(0.3, 0.6, 0.1)), s2 = dot(q2, vec3(0.3, 0.6, 0.1)), st = mix(s1, sqrt(max(s1 * s2, 0.0)), 0.45); vec3 al = to * pow(max(st, 0.02), 1.25) * mix(vec3(1.0), clamp(q1 / max(s1, 0.05), 0.6, 1.5), 0.55);'
-      + ' vec2 so2 = vec2(0.8137, 0.5812); float b1 = texture2D(rausch, P * 0.045).b - texture2D(rausch, P * 0.045 + so2 * 0.014).b, b2 = texture2D(rausch, R * 0.140).b - texture2D(rausch, R * 0.140 + vec2(0.350, 0.937) * 0.014).b, fern = 1.0 - smoothstep(60.0, 420.0, wm);'
-      + ' al *= 1.0 + clamp((b1 * 3.2 + b2 * 2.6) * fern, -0.45, 0.45);'
-      + ' er = clamp(er * (1.25 - 0.8 * g1.a), 0.0, 1.0); if (er > 0.02) { float g3 = texture2D(rausch, P * 0.62, -0.8).a, g4 = texture2D(rausch, R * 0.23, -0.8).a; al = mix(al, ERDE * (0.56 + 0.30 * s2 + 0.20 * s1) * (0.62 + 0.50 * g3 + 0.30 * g4) * mix(vec3(1.0), vec3(0.86, 0.90, 0.92), step(0.70, g4)), er); } al = mix(al, al * 0.66, nass);'
+      + ' float s1 = dot(q1, vec3(0.3, 0.6, 0.1)), s2 = dot(q2, vec3(0.3, 0.6, 0.1)), st = mix(s1, sqrt(max(s1 * s2, 0.0)), 0.45); vec3 al = to * pow(max(st, 0.02), 1.38) * mix(vec3(1.0), clamp(q1 / max(s1, 0.05), 0.58, 1.55), 0.60);'
+      + ' vec2 so2 = vec2(0.8137, 0.5812); float b1 = texture2D(rausch, P * 0.045).b - texture2D(rausch, P * 0.045 + so2 * 0.014).b, b2 = texture2D(rausch, R * 0.140).b - texture2D(rausch, R * 0.140 + vec2(0.350, 0.937) * 0.014).b, fern = 1.0 - smoothstep(60.0, 440.0, wm);'
+      + ' al *= 1.0 + clamp((b1 * 3.6 + b2 * 3.0) * fern, -0.48, 0.48);'
+      + ' if (gel > 0.5 && w < 380.0) { float maeh = sin((P.x * 0.68 + P.y * 0.73) * 0.52) * (1.0 - smoothstep(140.0, 380.0, w)); al *= 1.0 + 0.048 * maeh * (1.0 - er * 0.8); }'
+      + ' er = clamp(er * (1.28 - 0.78 * g1.a), 0.0, 1.0); if (er > 0.02) { float g3 = texture2D(rausch, P * 0.62, -0.8).a, g4 = texture2D(rausch, R * 0.23, -0.8).a; al = mix(al, ERDE * (0.50 + 0.34 * s2 + 0.22 * s1) * (0.58 + 0.52 * g3 + 0.32 * g4) * mix(vec3(1.0), vec3(0.84, 0.86, 0.88), step(0.72, g4)), er); } al = mix(al, al * 0.64, nass);'
       // Teppich: kurzer Flor statt Halme.
       + ' if (filz > 0.5) { float fl = texture2D(rausch, P * 0.93, -1.0).a, f2 = texture2D(rausch, R * 0.37, -0.8).a, fm = texture2D(rausch, R * 0.21).b, fg = texture2D(rausch, P * 0.023).b; al = to * (0.30 + 0.62 * fl + 0.42 * f2 + 0.22 * fm + 0.30 * fg) * (1.0 + clamp((b1 * 1.6 + b2 * 2.0) * fern, -0.3, 0.3)); }'
       + ' vec3 N = vec3(0.0, 1.0, 0.0); if (gel > 0.5) { vec3 g = cross(dFdy(vw), dFdx(vw)); g = normalize(g * (g.y < 0.0 ? -1.0 : 1.0) + vec3(0.0, 1e-7, 0.0)); if (g.y > 0.5) N = g; }'
       + ' float nl = max(dot(N, SONNE), 0.0), ao = 1.0, so = k.r, nv = max(V.y, 0.03), nq = nah2(vw.xz); if (nq < nR) { ao = unterAuto(vw); so *= 1.0 - autoSchatten(vsp); } lDif = lSpe = vec3(0.0); if (nq < ' + VF_U3_NAH.lampe.toFixed(1) + ') lampen(vw, N, V, nv, 0.9, 0.02);'
-      // Flach gesehen sieht man die trockenen Spitzen: heller und blasser. Halme gegen das Licht leuchten gelbgruen durch.
-      + ' float gegen = pow(max(dot(-V, SONNE), 0.0), 3.0), fl = pow(1.0 - max(V.y, 0.0), 4.0); al = mix(al, vec3(al.g) * vec3(1.02, 1.0, 0.66), 0.34 * fl * (1.0 - er));'
+      // Flach gesehen schimmern die Halmspitzen leicht; Halme gegen das Licht leuchten gruengold durch.
+      + ' float gegen = pow(max(dot(-V, SONNE), 0.0), 3.0), fl = pow(1.0 - max(V.y, 0.0), 4.0); al = mix(al, vec3(al.g) * vec3(0.90, 0.98, 0.62), 0.22 * fl * (1.0 - er));'
       // v2.0.37: Auf echten Huegelstrecken (gel > 0.5) entfernte Eifelhaenge als beleuchtete, mehrfarbige Waldkronen statt flacher grauer Flaeche.
       + ' float wFern = gel > 0.5 ? smoothstep(520.0, 2100.0, w) : 0.0;'
       + ' if (wFern > 0.002) { float n1 = texture2D(rausch, P * 0.0014).r, n2 = texture2D(rausch, R * 0.0062).g, n3 = texture2D(rausch, P * 0.024).b;'
@@ -492,12 +517,12 @@
       + ' float wD = gel > 0.5 ? min(w, 3400.0) : ((mass > 3.0 && mass < 10.0) ? min(54000.0, w + pow(max(w - 11000.0, 0.0) / 26000.0, 2.0) * 24000.0) : (mass > 1.5 ? w : min(w, 2000.0)));'
       + ' gl_FragColor = vec4(raus(dunst(c, -V, wD)), 1.0); }', K.kopf);
   }
-  // Farben des Rasens je Boden (linear): satt und trocken; erde = Anteil offener Erde.
+  // Farben des Rasens je Boden (linear): sattes europaeisches Wiesen-/Kleegruen; erde = Anteil offener Erde.
   const VF_U3_RASEN = {
-    rasen: { a: [0.088, 0.128, 0.036], b: [0.158, 0.160, 0.066], erde: 0.35 },
-    rore: { a: [0.094, 0.124, 0.042], b: [0.190, 0.172, 0.082], erde: 0.95 },
+    rasen: { a: [0.048, 0.098, 0.024], b: [0.094, 0.118, 0.036], erde: 0.42 },
+    rore: { a: [0.064, 0.100, 0.030], b: [0.145, 0.140, 0.060], erde: 0.95 },
     teppich: { a: [0.044, 0.098, 0.034], b: [0.056, 0.108, 0.040], erde: 0, filz: 1 },
-    garten: { a: [0.078, 0.122, 0.034], b: [0.128, 0.146, 0.055], erde: 0.15 },
+    garten: { a: [0.046, 0.096, 0.024], b: [0.088, 0.114, 0.036], erde: 0.16 },
   };
   const VF_U3_TERRASSE = { rand: 190, mass: 24, tief: -13 };
   // Holz- und Steinboden ohne Zimmer: eine Terrasse mit Kante, drumherum Garten (sonst liefe das Parkett bis zum Horizont).
@@ -770,16 +795,25 @@
     try {
       const NL = String.fromCharCode(10);
       gl.getExtension('OES_standard_derivatives');
-      const P = vfU3Prog(gl, 'attribute vec3 p; attribute vec3 n; attribute vec2 uv; attribute vec4 inst; attribute float ih; uniform mat4 m; uniform vec4 einzeln; uniform float einzelnH; uniform float instAn; uniform float wind; uniform float zeit; uniform float schatten; uniform vec2 schR; varying vec2 vuv; varying vec3 vn; varying vec3 vw; varying float vh;'
-        + 'void main(){ vec4 I = instAn > 0.5 ? inst : einzeln; float H0 = instAn > 0.5 ? ih : einzelnH, c = cos(I.z), s = sin(I.z); vec3 q = vec3(c * p.x + s * p.z, p.y, -s * p.x + c * p.z) * I.w + vec3(I.x, H0, I.y); float ph = I.x * 0.071 + I.y * 0.053;'
-        + ' q.xz += wind * I.w * p.y * p.y * vec2(sin(zeit * 1.3 + ph) + 0.35 * sin(zeit * 3.1 + ph * 1.7), 0.6 * cos(zeit * 1.1 + ph * 1.3)); vn = vec3(c * n.x + s * n.z, n.y, -s * n.x + c * n.z); vh = max(q.y - H0, 0.0);'
+      const P = vfU3Prog(gl, 'attribute vec3 p; attribute vec3 n; attribute vec2 uv; attribute vec4 inst; attribute float ih; uniform mat4 m; uniform vec4 einzeln; uniform float einzelnH; uniform float instAn; uniform float wind; uniform float zeit; uniform float schatten; uniform vec2 schR; uniform vec3 rotPiv; uniform vec3 rotAx; uniform float rotW; varying vec2 vuv; varying vec3 vn; varying vec3 vw; varying float vh;'
+        + 'void main(){ vec3 pL = p, nL = n; if (abs(rotW) > 1e-5) { float cr = cos(rotW), sr = sin(rotW); vec3 dR = p - rotPiv; pL = rotPiv + dR * cr + cross(rotAx, dR) * sr + rotAx * (dot(rotAx, dR) * (1.0 - cr)); nL = n * cr + cross(rotAx, n) * sr + rotAx * (dot(rotAx, n) * (1.0 - cr)); }'
+        + ' vec4 I = instAn > 0.5 ? inst : einzeln; float H0 = instAn > 0.5 ? ih : einzelnH, c = cos(I.z), s = sin(I.z); vec3 q = vec3(c * pL.x + s * pL.z, pL.y, -s * pL.x + c * pL.z) * I.w + vec3(I.x, H0, I.y); float ph = I.x * 0.071 + I.y * 0.053;'
+        + ' q.xz += wind * I.w * pL.y * pL.y * vec2(sin(zeit * 1.3 + ph) + 0.35 * sin(zeit * 3.1 + ph * 1.7), 0.6 * cos(zeit * 1.1 + ph * 1.3)); vn = vec3(c * nL.x + s * nL.z, nL.y, -s * nL.x + c * nL.z); vh = max(q.y - H0, 0.0);'
         + ' if (schatten > 0.5) { q.xz -= (q.y - H0) * schR; q.y = H0 + 0.04; } gl_Position = m * vec4(q, 1.0); vuv = uv; vw = q; }',
         'varying vec2 vuv; varying vec3 vn; varying vec3 vw; varying float vh; uniform sampler2D tx; uniform float schatten; uniform vec3 aug;' + vfU3Glsl(gl) + vfU3StrahlGlsl() + vfU3KarteGlsl()
         + 'void main(){ vec3 r = vw - aug; float w = length(r); r /= w; if (schatten > 0.5) { gl_FragColor = vec4(0.0, 0.0, 0.0, 0.78 * sonF.g / (sonF.g + himF.g + 1e-4) * exp(-w * dunstK)); return; }'
         + ' vec4 t = texture2D(tx, vuv); if (t.a < 0.45) discard; vec3 g = cross(dFdx(vw), dFdy(vw)); g = normalize(g * (dot(g, r) > 0.0 ? -1.0 : 1.0) + vec3(0.0, 1e-9, 0.0)); vec3 N = dot(vn, vn) > 0.25 ? normalize(vn) : g; if (dot(N, g) < 0.0) N = -N;'
-        + ' vec3 al = min(pow(t.rgb, vec3(2.2)), vec3(0.78)) * 0.94 + 0.004, k = karte(vw, vh); float nl = max(dot(N, SONNE), 0.0), ob = 0.5 + 0.5 * N.y, bo = smoothstep(0.0, 2.5, vh);'
-        + ' vec3 di = al * (sonF * (nl * k.r) + himF * ((0.30 + 0.70 * ob) * mix(0.55, 1.0, bo) * k.g) + (sonF * (0.85 * k.r) + himF) * vec3(0.110, 0.112, 0.080) * ((1.0 - ob) * mix(0.4, 1.0, bo))' + vfStrLichtGlsl('ob') + ' + strahl(vw, N, 0.06));'
-        + ' float x = 1.0 - max(dot(N, -r), 0.0), F = 0.03 + 0.30 * x * x * x * x * x; gl_FragColor = vec4(raus(dunst(mix(di, mix(horF, himF, 0.5) * k.g, F * 0.8), r, w)), 1.0); }', '#extension GL_OES_standard_derivatives : enable' + NL);
+        + ' vec3 al = min(pow(t.rgb, vec3(2.2)), vec3(0.86)) * 0.96 + 0.002, k = karte(vw, vh); float nl = max(dot(N, SONNE), 0.0), ob = 0.5 + 0.5 * N.y;'
+        + ' float bo = smoothstep(0.0, 3.2, vh), boT = smoothstep(0.0, 0.55, vh), gAO = mix(0.32, 1.0, boT) * mix(0.62, 1.0, bo);'
+        + ' float lum = dot(t.rgb, vec3(0.299, 0.587, 0.114)); float glas = smoothstep(0.025, 0.095, t.b - t.r) * (1.0 - smoothstep(0.22, 0.48, lum)) * (1.0 - abs(N.y) * 0.7);'
+        + ' float met = (1.0 - glas) * smoothstep(0.20, 0.65, lum) * (1.0 - smoothstep(0.05, 0.18, max(abs(t.r - t.g), abs(t.g - t.b))));'
+        + ' vec3 di = al * (sonF * (nl * k.r * mix(0.76, 1.0, boT)) + himF * ((0.18 + 0.82 * ob) * gAO * k.g) + (sonF * (0.85 * k.r) + himF) * vec3(0.095, 0.098, 0.072) * ((1.0 - ob) * mix(0.28, 1.0, bo))' + vfStrLichtGlsl('ob') + ' + strahl(vw, N, 0.06));'
+        + ' vec3 H = normalize(SONNE - r), Rf = reflect(r, N); float nv = max(dot(N, -r), 0.0), nh = max(dot(N, H), 0.0), x = 1.0 - nv, x5 = x * x * x * x * x;'
+        + ' float f0 = mix(0.024, 0.085, glas) + 0.032 * met, F = f0 + (mix(0.14, 0.85, glas) + 0.24 * met) * x5;'
+        + ' vec3 env = mix(horF * 0.85, himF * 1.15, clamp(Rf.y * 1.4, 0.0, 1.0)) * k.g * mix(0.65, 1.0, bo);'
+        + ' float spP = mix(mix(18.0, 48.0, met), 96.0, glas), spK = (mix(0.06, 0.24, met) + 0.72 * glas) * nl * k.r;'
+        + ' vec3 sp = env * F * (0.42 + 0.58 * max(glas, met)) + sonF * (pow(nh, spP) * spK);'
+        + ' gl_FragColor = vec4(raus(dunst(di * (1.0 - F * 0.55) + sp, r, w)), 1.0); }', '#extension GL_OES_standard_derivatives : enable' + NL);
       const a = P.a, da = (x) => (x === undefined ? -1 : x);
       return { p: P.p, u: P.u, u3: true, ap: da(a.p), an: da(a.n), auv: da(a.uv), ai: da(a.inst), aih: da(a.ih), pv: new Float32Array(16) };
     } catch (e) { VF.u3KbAus = true; log('Virtuell: neue Szenerie aus: ' + String(e && e.message || e).slice(0, 300), 'warn'); return null; }

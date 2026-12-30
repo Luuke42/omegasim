@@ -42,18 +42,18 @@
    "variante": 0,
    "tex": 0,
    "ecke0": 0,
-   "ecken": 2868,
+   "ecken": 2648,
    "index0": 0,
-   "indizes": 4260,
+   "indizes": 3936,
    "stufe": "q"
   },
   {
    "name": "tex_2",
    "variante": 0,
    "tex": 1,
-   "ecke0": 2868,
+   "ecke0": 2648,
    "ecken": 112,
-   "index0": 4260,
+   "index0": 3936,
    "indizes": 168,
    "stufe": "q"
   },
@@ -61,49 +61,49 @@
    "name": "tex_3",
    "variante": 0,
    "tex": 2,
-   "ecke0": 2980,
-   "ecken": 860,
-   "index0": 4428,
-   "indizes": 1266,
+   "ecke0": 2760,
+   "ecken": 828,
+   "index0": 4104,
+   "indizes": 1218,
    "stufe": "q"
   },
   {
    "name": "tex_4",
    "variante": 0,
    "tex": 3,
-   "ecke0": 3840,
-   "ecken": 387,
-   "index0": 5694,
-   "indizes": 795,
+   "ecke0": 3588,
+   "ecken": 346,
+   "index0": 5322,
+   "indizes": 708,
    "stufe": "q"
   },
   {
    "name": "tex_5",
    "variante": 0,
    "tex": 4,
-   "ecke0": 4227,
-   "ecken": 492,
-   "index0": 6489,
-   "indizes": 1212,
+   "ecke0": 3934,
+   "ecken": 466,
+   "index0": 6030,
+   "indizes": 1152,
    "stufe": "q"
   },
   {
    "name": "tex_1",
    "variante": 0,
    "tex": 0,
-   "ecke0": 4719,
-   "ecken": 2478,
-   "index0": 7701,
-   "indizes": 3690,
+   "ecke0": 4400,
+   "ecken": 2274,
+   "index0": 7182,
+   "indizes": 3390,
    "stufe": "p"
   },
   {
    "name": "tex_2",
    "variante": 0,
    "tex": 1,
-   "ecke0": 7197,
+   "ecke0": 6674,
    "ecken": 112,
-   "index0": 11391,
+   "index0": 10572,
    "indizes": 168,
    "stufe": "p"
   },
@@ -111,95 +111,345 @@
    "name": "tex_3",
    "variante": 0,
    "tex": 2,
-   "ecke0": 7309,
-   "ecken": 628,
-   "index0": 11559,
-   "indizes": 918,
+   "ecke0": 6786,
+   "ecken": 612,
+   "index0": 10740,
+   "indizes": 894,
    "stufe": "p"
   },
   {
    "name": "tex_4",
    "variante": 0,
    "tex": 3,
-   "ecke0": 7937,
-   "ecken": 243,
-   "index0": 12477,
-   "indizes": 567,
+   "ecke0": 7398,
+   "ecken": 210,
+   "index0": 11634,
+   "indizes": 492,
    "stufe": "p"
   },
   {
    "name": "tex_5",
    "variante": 0,
    "tex": 4,
-   "ecke0": 8180,
-   "ecken": 483,
-   "index0": 13044,
-   "indizes": 1197,
+   "ecke0": 7608,
+   "ecken": 457,
+   "index0": 12126,
+   "indizes": 1137,
    "stufe": "p"
   },
   {
    "name": "lm_hero_q",
    "variante": 0,
    "tex": 5,
-   "ecke0": 8663,
-   "ecken": 30501,
-   "index0": 14241,
-   "indizes": 63768,
+   "ecke0": 8065,
+   "ecken": 9797,
+   "index0": 13263,
+   "indizes": 13788,
    "stufe": "q"
   },
   {
    "name": "lm_hero_p",
    "variante": 0,
    "tex": 5,
-   "ecke0": 39164,
-   "ecken": 10919,
-   "index0": 78009,
-   "indizes": 20592,
+   "ecke0": 17862,
+   "ecken": 4968,
+   "index0": 27051,
+   "indizes": 6516,
    "stufe": "p"
   },
   {
    "name": "zold_hero_q",
    "variante": 0,
    "tex": 6,
-   "ecke0": 50083,
-   "ecken": 22463,
-   "index0": 98601,
-   "indizes": 30276,
+   "ecke0": 22830,
+   "ecken": 45166,
+   "index0": 33567,
+   "indizes": 46989,
+   "stufe": "q"
+  },
+  {
+   "name": "zold_hero_q_1",
+   "variante": 0,
+   "tex": 6,
+   "ecke0": 67996,
+   "ecken": 42613,
+   "index0": 80556,
+   "indizes": 46989,
    "stufe": "q"
   },
   {
    "name": "zold_hero_p",
    "variante": 0,
    "tex": 6,
-   "ecke0": 72546,
-   "ecken": 9174,
-   "index0": 128877,
-   "indizes": 12648,
+   "ecke0": 110609,
+   "ecken": 26003,
+   "index0": 127545,
+   "indizes": 40554,
    "stufe": "p"
   },
   {
    "name": "zold_sign_q",
    "variante": 0,
    "tex": 7,
-   "ecke0": 81720,
-   "ecken": 322,
-   "index0": 141525,
-   "indizes": 450,
+   "ecke0": 136612,
+   "ecken": 488,
+   "index0": 168099,
+   "indizes": 660,
    "stufe": "q"
   },
   {
    "name": "zold_sign_p",
    "variante": 0,
    "tex": 7,
-   "ecke0": 82042,
-   "ecken": 230,
-   "index0": 141975,
-   "indizes": 324,
+   "ecke0": 137100,
+   "ecken": 396,
+   "index0": 168759,
+   "indizes": 534,
    "stufe": "p"
+  },
+  {
+   "name": "wt_rotor_0_q",
+   "variante": 0,
+   "tex": 7,
+   "ecke0": 137496,
+   "ecken": 3341,
+   "index0": 169293,
+   "indizes": 4848,
+   "stufe": "q",
+   "dreh": {
+    "piv": [
+     -12.722854,
+     1.941852,
+     3.085962
+    ],
+    "ax": [
+     0.980811,
+     0.078459,
+     -0.178478
+    ],
+    "radS": 0.58,
+    "ph": 0.0
+   }
+  },
+  {
+   "name": "wt_rotor_1_q",
+   "variante": 0,
+   "tex": 7,
+   "ecke0": 140837,
+   "ecken": 3331,
+   "index0": 174141,
+   "indizes": 4848,
+   "stufe": "q",
+   "dreh": {
+    "piv": [
+     -11.721979,
+     1.905119,
+     -1.407828
+    ],
+    "ax": [
+     0.991937,
+     0.078459,
+     -0.099526
+    ],
+    "radS": 0.66,
+    "ph": 1.35
+   }
+  },
+  {
+   "name": "wt_rotor_2_q",
+   "variante": 0,
+   "tex": 7,
+   "ecke0": 144168,
+   "ecken": 3333,
+   "index0": 178989,
+   "indizes": 4848,
+   "stufe": "q",
+   "dreh": {
+    "piv": [
+     -14.723151,
+     1.751287,
+     11.384421
+    ],
+    "ax": [
+     0.977045,
+     0.078459,
+     -0.198057
+    ],
+    "radS": 0.52,
+    "ph": 2.7
+   }
+  },
+  {
+   "name": "wt_rotor_3_q",
+   "variante": 0,
+   "tex": 7,
+   "ecke0": 147501,
+   "ecken": 3341,
+   "index0": 183837,
+   "indizes": 4848,
+   "stufe": "q",
+   "dreh": {
+    "piv": [
+     -9.523477,
+     1.684352,
+     -6.817112
+    ],
+    "ax": [
+     0.972889,
+     0.078459,
+     -0.217557
+    ],
+    "radS": 0.71,
+    "ph": 4.1
+   }
+  },
+  {
+   "name": "wt_rotor_4_q",
+   "variante": 0,
+   "tex": 7,
+   "ecke0": 150842,
+   "ecken": 3334,
+   "index0": 188685,
+   "indizes": 4848,
+   "stufe": "q",
+   "dreh": {
+    "piv": [
+     -13.322151,
+     1.828201,
+     7.390613
+    ],
+    "ax": [
+     0.989748,
+     0.078459,
+     -0.119343
+    ],
+    "radS": 0.61,
+    "ph": 5.25
+   }
+  },
+  {
+   "name": "wt_rotor_0_p",
+   "variante": 0,
+   "tex": 7,
+   "ecke0": 154176,
+   "ecken": 1145,
+   "index0": 193533,
+   "indizes": 1632,
+   "stufe": "p",
+   "dreh": {
+    "piv": [
+     -12.722854,
+     1.941852,
+     3.085962
+    ],
+    "ax": [
+     0.980811,
+     0.078459,
+     -0.178478
+    ],
+    "radS": 0.58,
+    "ph": 0.0
+   }
+  },
+  {
+   "name": "wt_rotor_1_p",
+   "variante": 0,
+   "tex": 7,
+   "ecke0": 155321,
+   "ecken": 1132,
+   "index0": 195165,
+   "indizes": 1632,
+   "stufe": "p",
+   "dreh": {
+    "piv": [
+     -11.721979,
+     1.905119,
+     -1.407828
+    ],
+    "ax": [
+     0.991937,
+     0.078459,
+     -0.099526
+    ],
+    "radS": 0.66,
+    "ph": 1.35
+   }
+  },
+  {
+   "name": "wt_rotor_2_p",
+   "variante": 0,
+   "tex": 7,
+   "ecke0": 156453,
+   "ecken": 1142,
+   "index0": 196797,
+   "indizes": 1632,
+   "stufe": "p",
+   "dreh": {
+    "piv": [
+     -14.723151,
+     1.751287,
+     11.384421
+    ],
+    "ax": [
+     0.977045,
+     0.078459,
+     -0.198057
+    ],
+    "radS": 0.52,
+    "ph": 2.7
+   }
+  },
+  {
+   "name": "wt_rotor_3_p",
+   "variante": 0,
+   "tex": 7,
+   "ecke0": 157595,
+   "ecken": 1136,
+   "index0": 198429,
+   "indizes": 1632,
+   "stufe": "p",
+   "dreh": {
+    "piv": [
+     -9.523477,
+     1.684352,
+     -6.817112
+    ],
+    "ax": [
+     0.972889,
+     0.078459,
+     -0.217557
+    ],
+    "radS": 0.71,
+    "ph": 4.1
+   }
+  },
+  {
+   "name": "wt_rotor_4_p",
+   "variante": 0,
+   "tex": 7,
+   "ecke0": 158731,
+   "ecken": 1141,
+   "index0": 200061,
+   "indizes": 1632,
+   "stufe": "p",
+   "dreh": {
+    "piv": [
+     -13.322151,
+     1.828201,
+     7.390613
+    ],
+    "ax": [
+     0.989748,
+     0.078459,
+     -0.119343
+    ],
+    "radS": 0.61,
+    "ph": 5.25
+   }
   }
  ],
- "ecken": 82272,
- "indizes": 142299,
+ "ecken": 159872,
+ "indizes": 201693,
  "groesse": {
   "breite": 1,
   "tiefe": 1,
@@ -209,7 +459,7 @@
  "autor": "OpenStreetMap contributors",
  "lizenz": "ODbL",
  "dreiecke": {
-  "q": 34065,
-  "p": 13368
+  "q": 46616,
+  "p": 20615
  }
 }

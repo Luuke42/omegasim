@@ -628,10 +628,10 @@
   [hidden] { display: none !important; }
 
   /* ---- ANDROID-APP: Update-Hinweis und Info-Screen ------------------------------------ */
-  .app-update { max-width: 1052px; margin: 8px auto 0; padding: 7px 12px; box-sizing: border-box;
+  .app-update { max-width: min(760px, calc(100vw - 132px)); margin: 8px auto 0; padding: 7px 12px; box-sizing: border-box;
     display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
     background: rgba(61,220,132,.10); border-left: 3px solid var(--good); }
-  .app-update b { flex: 1 1 170px; font-size: 13.5px; line-height: 1.35; }
+  .app-update b { flex: 1 1 170px; font-size: 13.5px; line-height: 1.35; overflow-wrap: anywhere; word-break: break-word; }
   .app-update-aktion { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   /* Der Ladebalken liegt als Hintergrund im "Jetzt laden"-Knopf (BESTELLT): er braucht
      keine eigene volle Zeile mehr, die den Titelbildschirm auseinanderzieht. */
@@ -6967,7 +6967,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">2.1.45</span></span>
+        <span class="foot-ver">v<span id="app-version">2.1.46</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -8504,6 +8504,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>2.1</span></b></p>
       <ul class="muted" id="patchnotes-21" style="padding-left:20px; line-height:1.7">
+        <li>Fotorealistische Grafik, Circuit Zolder &amp; Hockenheimring nach echten GT3-Onboard-Videos, starr verschraubte Motorhauben-Kamera mit Live-Reflektionen, GT3-&amp;-GTE-Kategorie, neue Gnen54-Standardlackierungen &amp; robuste Android-Updates: Beleuchtung, AgX-Kontrast, SSAO, dunkler Rennasphalt mit Gummi-Ideallinie und Mikro-K&ouml;rnung, europ&auml;isches Gras, gold-sandiger geharkter Kies, Himmel mit feinen Wolken sowie Klarlack-Spiegelungen wurden stark verfeinert. Circuit Zolder wurde um 2.850 belgische Waldb&auml;ume, rote Start/Ziel-Mauern, überarbeitete Race-Control-/VIP-T&uuml;rme, f&uuml;nf Br&uuml;cken, Schikanen-W&auml;nde und f&uuml;nf sanft rotierende Windr&auml;der erweitert (ohne die alten OSM-B&uuml;robl&ouml;cke). Der Hockenheimring erhielt 3.050 Hardtwald-B&auml;ume, 31 ikonische blau-wei&szlig;e Kerbs, leuchtend blaue und rote Auslaufzonen, rote Start/Ziel-Mauern, den schwarz-wei&szlig; karierten Turm, die L&auml;rmschutzwand vor der Spitzkehre, Fachwerk- und Bogenbr&uuml;cken sowie drei rotierende Windr&auml;der. Die Motorhauben-Kamera sitzt nun v&ouml;llig starr auf der Karosserie ohne k&uuml;nstlichen Zoom, Dive oder Kerb-Wackeln und zeigt gestochen scharfe Echtzeit-Reflektionen von Himmel, B&auml;umen und Trib&uuml;nen auf der Haube. GT3- und GTE-Autos stehen in einer eigenen Fahrzeugkategorie getrennt von GT1, DTM und Prototypen; Boxer 911 GT3 und Mercora GT (Gnen54) erhielten komplett neu gebackene 2K-Motorsport-Standardlackierungen. Zudem wurden das Android-Selbstupdate (prim&auml;r luuke42.github.io/omegasim mit Spiegel-Fallback, Wiederholungen, Wake-Lock und sauberem Banner-Layout), die L3-Statusansage (kein versehentliches Ausl&ouml;sen beim starken Lenken) sowie Tablet-Schalt-/Knallger&auml;usche verbessert.</li>
         <li>Fotorealistische Fertigstrecken, Infinite-Rallye-Bereinigung &amp; Motocross-Komplett&uuml;berarbeitung: Alle f&uuml;nf echten Rennstrecken (Hockenheimring, Circuit Zolder, Sachsenring, Racepark Meppen und N&uuml;rburgring Nordschleife) wurden mit neuer FIA-Boxenarchitektur, korrekt ausgerichteten Trib&uuml;nen, Startbr&uuml;cken mit 5-Feld-Startampeln, Bremstafeln (150/100/50 m), Kilometertafeln (Nordschleife 1-20 km), dem detaillierten 131-m-K&uuml;hlturm (Meppen), 3D-S&auml;gezahn-Randsteinen, aufgemalten Startplatznummern (1-16), Bremszonen-Gummiabrieb und clip-freien Auslaufzonen &uuml;berarbeitet. In Infinite Rallye wurden die st&ouml;renden Stra&szlig;enrand-H&uuml;ckel und einfachen Randpersonen entfernt und durch ein glattes Bankettprofil ersetzt. Im Motocross-Modus bringt der MX Freestyle Compound echte kachelbare PBR- und Normal-Maps (Lehm, trockenes Kalifornien-Gras, triplanarer Canyon-Sandstein, D&uuml;nensand, FMX-Stahlrampen), drei ausgefahrene Spurrillen je Anlieger, Streckenpf&auml;hle, Flatterb&auml;nder, Tuff-Blocks, Stadion-Flutlichter, Holztrib&uuml;nen und Team-Trucks; dazu wurden Berm-Rail-Grip, Spurrillen-F&uuml;hrung, Whoops-Skimming, Tiefsand-Surfen, ballistische Tabletop-Abspr&uuml;nge, Single-/Dual-Stick-MotoWhips, 3-Zonen-300-mm-Fahrwerk, die Fahrer-Arm-IK sowie die dynamische Verfolgerkamera komplett &uuml;berarbeitet.</li>
         <li>Touch-Tastensteuerung (virtuell &amp; echtes Auto Spieler 1): Im virtuellen Fahren gibt es jetzt zus&auml;tzlich einen reinen Tasten-Modus mit reinen Pfeil-/Pedalsymbolen ohne Text (Links/Rechts am linken Rand, Bremse und Gas ganz rechts au&szlig;en), sodass beim Fahren kein Text versehentlich markiert werden kann. F&uuml;r Spieler 1 mit einem einzelnen verbundenen echten Auto und ohne Gamepad steht au&szlig;erdem ein eigener Cockpit-Schirm bereit, der das HUD mittig anzeigt und links/rechts beide Touch-Steuerungsmodi (Tasten und Regler) direkt umschaltbar anbietet.</li>
         <li>Online-Zeitenmessung komplett auf Cloudflare (EU-D1) umgestellt: Challenges, Community-Strecken, echte und virtuelle Streckenzeiten sowie Drivatar-Spuren laufen jetzt direkt &uuml;ber den schnellen, DSGVO-konformen Cloudflare-Worker in Westeuropa (mit tagesgenauer Anonymisierung ohne exakte Uhrzeit). Alle 488 historischen Zeiten und Spuren wurden verlustfrei aus Google Sheets &uuml;bernommen, und bestehende Ger&auml;te wechseln beim n&auml;chsten Start automatisch auf den neuen Dienst.</li>
@@ -23773,6 +23774,9 @@
     "Rennmodus-Popup: Die Auswahlkacheln zeigen jetzt für jeden Rennmodus dasselbe Foto wie die Rennoptionen-Kachel auf FAHREN statt der Piktogramme.": "Race mode popup: The selection tiles now show the same photo as the Race options tile on DRIVE for every race mode instead of the pictograms.",
     "Infinite Rallye (RBR-Fahrphysik, Getriebe & 5 Klassen, WIP): Fahrphysik und Schaltung wurden auf Richard-Burns-Rallye-Niveau (NGP6/RSF) gehoben und klar nach 5 Fahrzeugklassen getrennt (Rally1 Hybrid 5-Gang sequentiell 45 ms, Gruppe B 5-Gang Dogbox mit Turbo-Lag bzw. Delta-S4-Twincharger, Gruppe A 6-Gang, Historische RWD 5-Gang mit RR/MR/FR-Charakter sowie Historische FWD 4/5-Gang). Echte klassenspezifische Drehmomentkurven und Gangübersetzungen sorgen für spürbaren Drehmomentverlust im falschen Gang, ergänzt um Anfahr-Kupplungsschlupf, schnelle Mehrfach-Runterschaltfolgen beim Anbremsen und bei Handbrems-Haarnadeln, Drift-Ganghaltefunktion, sicheren Manuellmodus ohne Auto-Rückwärtsgang beim Bremsen, Überdrehschutz, automatisches Zwischengas (Rev-Match), Schaltwarteschlange und temporäre Paddel-Übersteuerung in der Automatik. Zudem bieten eine stetige progressive Lenkung, kontinuierlicher Nachlauf ohne Sprung, eine exakt konservative Reibellipse, getrennte Zug-/Schub-Sperren, klassenspezifische Federungen und feiner differenzierte Beläge deutlich direkteres Feedback.": "Infinite Rallye (RBR physics, gearbox & 5 classes, WIP): Handling and shifting have been upgraded to Richard Burns Rally (NGP6/RSF) simulation level with clear differentiation across 5 car classes (Rally1 Hybrid 5-speed sequential 45 ms, Group B 5-speed dogbox with turbo lag or Delta S4 twincharger, Group A 6-speed, Historic RWD 5-speed with RR/MR/FR balance, and Historic FWD 4/5-speed). Real per-class torque curves and gear ratios deliver authentic wrong-gear bogging, paired with launch clutch slip, rapid multi-gear braking and handbrake hairpin downshifts, mid-drift gear hold, safe manual mode without auto-reverse on brake, over-rev downshift protection, automatic rev-match throttle blips, input shift queueing, and temporary paddle override in auto mode. Smooth progressive steering, continuous caster self-alignment, a strictly conservative friction ellipse, power/coast limited-slip diffs, per-class suspension tuning, and sharper surface contrast further improve feedback.",
     "GT3 / GT / DTM": "GT3 / GT / DTM",
+    "GT3 & GTE": "GT3 & GTE",
+    "GT1 / DTM / Prototypen": "GT1 / DTM / Prototypes",
+    "Verbindung unterbrochen, neuer Versuch": "Connection interrupted, retrying",
     "Formel 1": "Formula 1",
     "Supercars & Sportwagen": "Supercars & Sports Cars",
     "Historische Rennwagen": "Historic Race Cars",
@@ -23930,6 +23934,7 @@
     "Steuerungsmodus wechseln": "Switch control mode",
     "Aktuell": "Current",
     "Touch-Tastensteuerung (virtuell & echtes Auto Spieler 1): Im virtuellen Fahren gibt es jetzt zusätzlich einen reinen Tasten-Modus mit reinen Pfeil-/Pedalsymbolen ohne Text (Links/Rechts am linken Rand, Bremse und Gas ganz rechts außen), sodass beim Fahren kein Text versehentlich markiert werden kann. Für Spieler 1 mit einem einzelnen verbundenen echten Auto und ohne Gamepad steht außerdem ein eigener Cockpit-Schirm bereit, der das HUD mittig anzeigt und links/rechts beide Touch-Steuerungsmodi (Tasten und Regler) direkt umschaltbar anbietet.": "Touch button controls (virtual & real car Player 1): Virtual driving now adds a buttons-only mode with pure arrow/pedal symbols and no text (Left/Right on the left edge, Brake and Throttle on the right edge with Throttle outermost right) so text can never be selected accidentally while driving. For Player 1 with a single connected real car and no gamepad, a dedicated cockpit screen now shows the HUD centered in the middle with both touch control modes (Buttons and Sliders) switchable directly on screen.",
+    "Fotorealistische Grafik, Circuit Zolder & Hockenheimring nach echten GT3-Onboard-Videos, starr verschraubte Motorhauben-Kamera mit Live-Reflektionen, GT3-&-GTE-Kategorie, neue Gnen54-Standardlackierungen & robuste Android-Updates: Beleuchtung, AgX-Kontrast, SSAO, dunkler Rennasphalt mit Gummi-Ideallinie und Mikro-Körnung, europäisches Gras, gold-sandiger geharkter Kies, Himmel mit feinen Wolken sowie Klarlack-Spiegelungen wurden stark verfeinert. Circuit Zolder wurde um 2.850 belgische Waldbäume, rote Start/Ziel-Mauern, überarbeitete Race-Control-/VIP-Türme, fünf Brücken, Schikanen-Wände und fünf sanft rotierende Windräder erweitert (ohne die alten OSM-Büroblöcke). Der Hockenheimring erhielt 3.050 Hardtwald-Bäume, 31 ikonische blau-weiße Kerbs, leuchtend blaue und rote Auslaufzonen, rote Start/Ziel-Mauern, den schwarz-weiß karierten Turm, die Lärmschutzwand vor der Spitzkehre, Fachwerk- und Bogenbrücken sowie drei rotierende Windräder. Die Motorhauben-Kamera sitzt nun völlig starr auf der Karosserie ohne künstlichen Zoom, Dive oder Kerb-Wackeln und zeigt gestochen scharfe Echtzeit-Reflektionen von Himmel, Bäumen und Tribünen auf der Haube. GT3- und GTE-Autos stehen in einer eigenen Fahrzeugkategorie getrennt von GT1, DTM und Prototypen; Boxer 911 GT3 und Mercora GT (Gnen54) erhielten komplett neu gebackene 2K-Motorsport-Standardlackierungen. Zudem wurden das Android-Selbstupdate (primär luuke42.github.io/omegasim mit Spiegel-Fallback, Wiederholungen, Wake-Lock und sauberem Banner-Layout), die L3-Statusansage (kein versehentliches Auslösen beim starken Lenken) sowie Tablet-Schalt-/Knallgeräusche verbessert.": "Photorealistic graphics, Circuit Zolder & Hockenheimring modeled after real GT3 onboard footage, rigidly bolted hood camera with live reflections, dedicated GT3 & GTE category, new Gnen54 default liveries & resilient Android updates: Lighting, AgX contrast, SSAO, dark racing tarmac with rubberized racing line and micro-grain, European meadow grass, warm raked gravel, layered cloud sky and clearcoat reflections were deeply upgraded. Circuit Zolder adds 2,850 Belgian forest trees, crimson start/finish walls, upgraded Race Control & VIP towers, five bridges, chicane retaining walls and five gently rotating wind turbines (with the old boxy OSM blocks removed). Hockenheimring adds 3,050 Hardtwald forest trees, 31 iconic blue-and-white kerbs, vivid blue and red runoff aprons, crimson start/finish walls, the checkered race control crown, Spitzkehre acoustic barrier wall, truss and arched bridges plus three rotating wind turbines. Hood camera is now rigidly bolted to the chassis with zero artificial speed-FOV zoom, dive or kerb jitter and showcases crisp real-time reflections of sky, trees and grandstands across the hood. GT3 and GTE cars now have their own category separate from GT1, DTM and prototypes; Boxer 911 GT3 and Mercora GT (Gnen54) received freshly baked 2K motorsport default liveries. Android self-updates (primary luuke42.github.io/omegasim with mirror fallback, retries, wake-lock and clean banner layout), L3 status announcements (no accidental triggers while steering hard) and tablet shift/backfire audio were also improved.",
     "Fotorealistische Fertigstrecken, Infinite-Rallye-Bereinigung & Motocross-Komplettüberarbeitung: Alle fünf echten Rennstrecken (Hockenheimring, Circuit Zolder, Sachsenring, Racepark Meppen und Nürburgring Nordschleife) wurden mit neuer FIA-Boxenarchitektur, korrekt ausgerichteten Tribünen, Startbrücken mit 5-Feld-Startampeln, Bremstafeln (150/100/50 m), Kilometertafeln (Nordschleife 1-20 km), dem detaillierten 131-m-Kühlturm (Meppen), 3D-Sägezahn-Randsteinen, aufgemalten Startplatznummern (1-16), Bremszonen-Gummiabrieb und clip-freien Auslaufzonen überarbeitet. In Infinite Rallye wurden die störenden Straßenrand-Hückel und einfachen Randpersonen entfernt und durch ein glattes Bankettprofil ersetzt. Im Motocross-Modus bringt der MX Freestyle Compound echte kachelbare PBR- und Normal-Maps (Lehm, trockenes Kalifornien-Gras, triplanarer Canyon-Sandstein, Dünensand, FMX-Stahlrampen), drei ausgefahrene Spurrillen je Anlieger, Streckenpfähle, Flatterbänder, Tuff-Blocks, Stadion-Flutlichter, Holztribünen und Team-Trucks; dazu wurden Berm-Rail-Grip, Spurrillen-Führung, Whoops-Skimming, Tiefsand-Surfen, ballistische Tabletop-Absprünge, Single-/Dual-Stick-MotoWhips, 3-Zonen-300-mm-Fahrwerk, die Fahrer-Arm-IK sowie die dynamische Verfolgerkamera komplett überarbeitet.": "Photorealistic real circuits, Infinite Rally cleanup & complete Motocross overhaul: All five real-world circuits (Hockenheimring, Circuit Zolder, Sachsenring, Racepark Meppen and Nürburgring Nordschleife) were overhauled with detailed FIA pit complexes, properly track-facing grandstands, overhead start gantries with 5-cluster FIA start lights, braking distance boards (150/100/50 m), Nordschleife km markers (1-20 km), the 131 m Meppen cooling tower, 3D beveled sawtooth kerbs, painted grid numbers (1-16), braking-zone rubber and clip-free runoff aprons. Infinite Rally removes the crude roadside mounds and primitive spectators in favor of a smooth seamless verge profile. In Motocross mode, MX Freestyle Compound introduces real tileable PBR albedo and normal maps (loam, dry California scrub grass, triplanar canyon sandstone, dune sand, perforated steel FMX ramps), three carved ruts per berm, trackside stakes, ribbon banners, tuff-blocks, stadium floodlights, bleachers and paddock haulers, paired with upgraded berm-rail grip, rut tracking, whoops skimming, deep sand surfing, ballistic tabletop launches, single/dual-stick MotoWhips, 3-zone 300 mm suspension, fixed rider arm IK and a dynamic chase camera.",
     "Motocross (3 MX-Bikes, MX Freestyle Compound & MotoWhips), Motorrad-VR, Infinite Rallye, volumetrischer Staub, echte Marken-Ansagen & Multiplayer-Updates: Drei neue markenfreie Motocross-Bikes (TerraCross 450F, AlpenCross 450 SX und KuroCross 125 2T) mit eigenen 4T-/2T-Motoren, 300-mm-Langhub-Fahrwerk, Pre-Load, Scrub, Dual-Stick-MotoWhips (+-82°), Rev-Tap und 6-DOF-VR-Cockpit fahren sowohl auf der neuen offenen 650x650-m-Karte MX Freestyle Compound (Outdoor-MX, SX-Infield, FMX-Rampen, Dünen & Hillclimb) als auch auf Infinite Rallye und InDeQ Gravel Park. Motorrad-VR unterstützt jetzt alle Straßen- und MX-Bikes mit Komfort-Horizontsperre, Quest-Dual-Stick-Steuerung und sichtbaren Fahrerarmen. Infinite Rallye bietet sechs wechselnde Biome, Brücken, Tunnel/Felsgalerien, Wasserdurchfahrten, Ortsdurchfahrten, Schikanen, Zeitkontrollen, frei wählbare Tageszeit und erweiterte Pacenotes. Staub, Reifenrauch, Gischt und Schnee laufen in einem einzigen Batched-Draw-Call mit sonnenbeleuchtetem Billow-Atlas, Gegenlicht-Mie-Streuung und Kiespartikeln. Beim echten Fahren nutzt der Streckensprecher standardmäßig wieder die echten Markennamen (DE/EN), während im virtuellen Fahren die neutralen Namen bleiben. Im Internet-Multiplayer kann man jetzt per Drohne über die Rennstrecke fliegen und den anderen Spielern zuschauen (mit klarem Hinweis, dass Zeiten ohne Auto nicht gezählt werden), und Hosts können BoP (Host-Handling) einschalten, sodass alle Autos das Physik- und Handling-Modell des Host-Autos bei eigener Optik und eigenem Sound nutzen.": "Motocross (3 MX bikes, MX Freestyle Compound & MotoWhips), motorcycle VR, Infinite Rally, volumetric dust, real-car brand callouts & multiplayer updates: Three new de-branded motocross bikes (TerraCross 450F, AlpenCross 450 SX and KuroCross 125 2T) with custom 4T/2T engines, 300 mm long-travel suspension, pre-load, scrub, dual-stick MotoWhips (+-82 deg), rev-tap and 6DOF VR cockpits ride on the new open 650x650 m MX Freestyle Compound (outdoor MX, SX infield, FMX ramps, dunes & hillclimb) as well as Infinite Rally and InDeQ Gravel Park. Motorcycle VR now supports all street and MX bikes with comfort horizon lock, Quest dual-stick controls and visible rider arms. Infinite Rally adds six rotating biomes, bridges, tunnels/rock galleries, water splashes, village pass-throughs, chicanes, sector gates, selectable time of day and expanded pacenotes. Dust, tyre smoke, rain spray and snow render in a single batched draw call with a sun-lit billow atlas, backlit Mie scatter and gravel grit. In real-car driving the race announcer defaults to real brand names again (DE/EN), while virtual driving keeps neutral names. In Internet Multiplayer you can now fly a drone over the track to watch other racers (with a clear notice that non-car times are not counted), and hosts can enable BoP (Host Handling) so all cars share the host car's physics and handling model while keeping their own bodywork and sound.",
   };
@@ -27127,6 +27132,9 @@
     "keine": "ninguna",
     "Infinite Rallye (RBR-Fahrphysik, Getriebe & 5 Klassen, WIP): Fahrphysik und Schaltung wurden auf Richard-Burns-Rallye-Niveau (NGP6/RSF) gehoben und klar nach 5 Fahrzeugklassen getrennt (Rally1 Hybrid 5-Gang sequentiell 45 ms, Gruppe B 5-Gang Dogbox mit Turbo-Lag bzw. Delta-S4-Twincharger, Gruppe A 6-Gang, Historische RWD 5-Gang mit RR/MR/FR-Charakter sowie Historische FWD 4/5-Gang). Echte klassenspezifische Drehmomentkurven und Gangübersetzungen sorgen für spürbaren Drehmomentverlust im falschen Gang, ergänzt um Anfahr-Kupplungsschlupf, schnelle Mehrfach-Runterschaltfolgen beim Anbremsen und bei Handbrems-Haarnadeln, Drift-Ganghaltefunktion, sicheren Manuellmodus ohne Auto-Rückwärtsgang beim Bremsen, Überdrehschutz, automatisches Zwischengas (Rev-Match), Schaltwarteschlange und temporäre Paddel-Übersteuerung in der Automatik. Zudem bieten eine stetige progressive Lenkung, kontinuierlicher Nachlauf ohne Sprung, eine exakt konservative Reibellipse, getrennte Zug-/Schub-Sperren, klassenspezifische Federungen und feiner differenzierte Beläge deutlich direkteres Feedback.": "Infinite Rallye (física RBR, caja de cambios y 5 clases, WIP): La física de conducción y el cambio se han elevado al nivel de Richard Burns Rally (NGP6/RSF) con una clara diferenciación entre 5 clases de vehículos (Rally1 híbrido secuencial de 5 marchas y 45 ms, Grupo B dogbox de 5 marchas con lag de turbo o twincharger del Delta S4, Grupo A de 6 marchas, RWD históricos de 5 marchas con carácter RR/MR/FR y FWD históricos de 4/5 marchas). Curvas de par y relaciones de cambio reales por clase provocan pérdida de empuje en marchas largas, junto con embrague de salida progresivo, reducciones rápidas múltiples al frenar y en horquillas con freno de mano, retención de marcha en derrape, modo manual seguro sin marcha atrás automática al frenar, protección contra sobrerrevoluciones, golpe de gas automático (rev-match), cola de cambios y anulación temporal con levas en modo automático. Además, una dirección progresiva continua, avance de pivote sin saltos, elipse de fricción estrictamente conservadora, diferenciales autoblocantes de tracción/retención, suspensiones por clase y superficies mejor diferenciadas ofrecen un tacto mucho más directo.",
     "GT3 / GT / DTM": "GT3 / GT / DTM",
+    "GT3 & GTE": "GT3 & GTE",
+    "GT1 / DTM / Prototypen": "GT1 / DTM / Prototipos",
+    "Verbindung unterbrochen, neuer Versuch": "Conexión interrumpida, reintentando",
     "Formel 1": "Fórmula 1",
     "Supercars & Sportwagen": "Superdeportivos y Deportivos",
     "Historische Rennwagen": "Coches de Carreras Históricos",
@@ -27310,6 +27318,7 @@
     "Steuerungsmodus wechseln": "Cambiar modo de control",
     "Aktuell": "Actual",
     "Touch-Tastensteuerung (virtuell & echtes Auto Spieler 1): Im virtuellen Fahren gibt es jetzt zusätzlich einen reinen Tasten-Modus mit reinen Pfeil-/Pedalsymbolen ohne Text (Links/Rechts am linken Rand, Bremse und Gas ganz rechts außen), sodass beim Fahren kein Text versehentlich markiert werden kann. Für Spieler 1 mit einem einzelnen verbundenen echten Auto und ohne Gamepad steht außerdem ein eigener Cockpit-Schirm bereit, der das HUD mittig anzeigt und links/rechts beide Touch-Steuerungsmodi (Tasten und Regler) direkt umschaltbar anbietet.": "Control táctil por botones (virtual y coche real Jugador 1): La conducción virtual añade ahora un modo solo con botones y símbolos puros de flechas y pedales sin texto (Izquierda/Derecha en el borde izquierdo, Freno y Gas en el borde derecho con Gas en el extremo derecho), evitando que se seleccione texto al conducir. Para el Jugador 1 con un único coche real conectado y sin mando hay además una pantalla dedicada en el cockpit que muestra el HUD en el centro y permite alternar directamente entre ambos modos táctiles (Botones y Deslizadores).",
+    "Fotorealistische Grafik, Circuit Zolder & Hockenheimring nach echten GT3-Onboard-Videos, starr verschraubte Motorhauben-Kamera mit Live-Reflektionen, GT3-&-GTE-Kategorie, neue Gnen54-Standardlackierungen & robuste Android-Updates: Beleuchtung, AgX-Kontrast, SSAO, dunkler Rennasphalt mit Gummi-Ideallinie und Mikro-Körnung, europäisches Gras, gold-sandiger geharkter Kies, Himmel mit feinen Wolken sowie Klarlack-Spiegelungen wurden stark verfeinert. Circuit Zolder wurde um 2.850 belgische Waldbäume, rote Start/Ziel-Mauern, überarbeitete Race-Control-/VIP-Türme, fünf Brücken, Schikanen-Wände und fünf sanft rotierende Windräder erweitert (ohne die alten OSM-Büroblöcke). Der Hockenheimring erhielt 3.050 Hardtwald-Bäume, 31 ikonische blau-weiße Kerbs, leuchtend blaue und rote Auslaufzonen, rote Start/Ziel-Mauern, den schwarz-weiß karierten Turm, die Lärmschutzwand vor der Spitzkehre, Fachwerk- und Bogenbrücken sowie drei rotierende Windräder. Die Motorhauben-Kamera sitzt nun völlig starr auf der Karosserie ohne künstlichen Zoom, Dive oder Kerb-Wackeln und zeigt gestochen scharfe Echtzeit-Reflektionen von Himmel, Bäumen und Tribünen auf der Haube. GT3- und GTE-Autos stehen in einer eigenen Fahrzeugkategorie getrennt von GT1, DTM und Prototypen; Boxer 911 GT3 und Mercora GT (Gnen54) erhielten komplett neu gebackene 2K-Motorsport-Standardlackierungen. Zudem wurden das Android-Selbstupdate (primär luuke42.github.io/omegasim mit Spiegel-Fallback, Wiederholungen, Wake-Lock und sauberem Banner-Layout), die L3-Statusansage (kein versehentliches Auslösen beim starken Lenken) sowie Tablet-Schalt-/Knallgeräusche verbessert.": "Gráficos fotorrealistas, Circuit Zolder y Hockenheimring basados en vídeos reales onboard GT3, cámara de capó rígida con reflejos en vivo, categoría GT3 y GTE, nuevas decoraciones Gnen54 y actualizaciones Android robustas: Se mejoraron la iluminación, contraste AgX, SSAO, asfalto oscuro con trazada engomada y micrograno, hierba europea, grava dorada rastrillada, cielo con nubes finas y reflejos de barniz. Circuit Zolder suma 2.850 árboles belgas, muros rojos de salida/meta, torres Race Control y VIP renovadas, cinco puentes, muros de chicana y cinco aerogeneradores girando suavemente (sin los antiguos bloques OSM). Hockenheimring añade 3.050 árboles del bosque Hardtwald, 31 pianos azul y blanco, escapatorias azules y rojas, muros rojos de meta, torre a cuadros blanco y negro, pantalla acústica antes de Spitzkehre, puentes de celosía y arco, y tres aerogeneradores giratorios. La cámara de capó va ahora totalmente atornillada a la carrocería sin zoom, cabeceo ni vibración artificiales y muestra reflejos nítidos en tiempo real sobre el capó. Los GT3 y GTE tienen ahora su propia categoría separada de GT1, DTM y prototipos; Boxer 911 GT3 y Mercora GT (Gnen54) estrenan decoraciones 2K de competición. También se mejoraron la autoactualización Android (fuente principal luuke42.github.io/omegasim con respaldo espejo, reintentos, wake-lock y diseño limpio), el aviso L3 (sin activaciones accidentales al girar fuerte) y el sonido de cambios en tablets.",
     "Fotorealistische Fertigstrecken, Infinite-Rallye-Bereinigung & Motocross-Komplettüberarbeitung: Alle fünf echten Rennstrecken (Hockenheimring, Circuit Zolder, Sachsenring, Racepark Meppen und Nürburgring Nordschleife) wurden mit neuer FIA-Boxenarchitektur, korrekt ausgerichteten Tribünen, Startbrücken mit 5-Feld-Startampeln, Bremstafeln (150/100/50 m), Kilometertafeln (Nordschleife 1-20 km), dem detaillierten 131-m-Kühlturm (Meppen), 3D-Sägezahn-Randsteinen, aufgemalten Startplatznummern (1-16), Bremszonen-Gummiabrieb und clip-freien Auslaufzonen überarbeitet. In Infinite Rallye wurden die störenden Straßenrand-Hückel und einfachen Randpersonen entfernt und durch ein glattes Bankettprofil ersetzt. Im Motocross-Modus bringt der MX Freestyle Compound echte kachelbare PBR- und Normal-Maps (Lehm, trockenes Kalifornien-Gras, triplanarer Canyon-Sandstein, Dünensand, FMX-Stahlrampen), drei ausgefahrene Spurrillen je Anlieger, Streckenpfähle, Flatterbänder, Tuff-Blocks, Stadion-Flutlichter, Holztribünen und Team-Trucks; dazu wurden Berm-Rail-Grip, Spurrillen-Führung, Whoops-Skimming, Tiefsand-Surfen, ballistische Tabletop-Absprünge, Single-/Dual-Stick-MotoWhips, 3-Zonen-300-mm-Fahrwerk, die Fahrer-Arm-IK sowie die dynamische Verfolgerkamera komplett überarbeitet.": "Circuitos reales fotorrealistas, limpieza de Infinite Rally y renovación completa de Motocross: Los cinco circuitos reales (Hockenheimring, Circuit Zolder, Sachsenring, Racepark Meppen y Nürburgring Nordschleife) se renovaron con arquitectura FIA de boxes, gradas correctamente orientadas a la pista, pórticos de salida con 5 semáforos FIA, carteles de frenada (150/100/50 m), hitos kilométricos de Nordschleife (1-20 km), la torre de refrigeración de 131 m en Meppen, pianos 3D en diente de sierra, números de parrilla pintados (1-16), goma en zonas de frenada y escapatorias sin cortes con el césped. Infinite Rally elimina los montículos y espectadores primitivos del arcén con un perfil de cuneta suave. En Motocross, el Parque MX Freestyle incorpora texturas PBR y mapas de normales reales (tierra, hierba seca de California, arenisca triplanar de cañón, arena de dunas y rampas FMX de acero), tres roderas talladas por peralte, estacas, cintas, bloques protectores, torres de focos, gradas y camiones de equipo, junto con agarre en peralte, seguimiento de rodera, skimming en whoops, surf en arena, saltos balísticos en tabletop, MotoWhips con uno o dos sticks, suspensión de 300 mm en 3 zonas, cinemática corregida de brazos del piloto y cámara dinámica.",
     "Motocross (3 MX-Bikes, MX Freestyle Compound & MotoWhips), Motorrad-VR, Infinite Rallye, volumetrischer Staub, echte Marken-Ansagen & Multiplayer-Updates: Drei neue markenfreie Motocross-Bikes (TerraCross 450F, AlpenCross 450 SX und KuroCross 125 2T) mit eigenen 4T-/2T-Motoren, 300-mm-Langhub-Fahrwerk, Pre-Load, Scrub, Dual-Stick-MotoWhips (+-82°), Rev-Tap und 6-DOF-VR-Cockpit fahren sowohl auf der neuen offenen 650x650-m-Karte MX Freestyle Compound (Outdoor-MX, SX-Infield, FMX-Rampen, Dünen & Hillclimb) als auch auf Infinite Rallye und InDeQ Gravel Park. Motorrad-VR unterstützt jetzt alle Straßen- und MX-Bikes mit Komfort-Horizontsperre, Quest-Dual-Stick-Steuerung und sichtbaren Fahrerarmen. Infinite Rallye bietet sechs wechselnde Biome, Brücken, Tunnel/Felsgalerien, Wasserdurchfahrten, Ortsdurchfahrten, Schikanen, Zeitkontrollen, frei wählbare Tageszeit und erweiterte Pacenotes. Staub, Reifenrauch, Gischt und Schnee laufen in einem einzigen Batched-Draw-Call mit sonnenbeleuchtetem Billow-Atlas, Gegenlicht-Mie-Streuung und Kiespartikeln. Beim echten Fahren nutzt der Streckensprecher standardmäßig wieder die echten Markennamen (DE/EN), während im virtuellen Fahren die neutralen Namen bleiben. Im Internet-Multiplayer kann man jetzt per Drohne über die Rennstrecke fliegen und den anderen Spielern zuschauen (mit klarem Hinweis, dass Zeiten ohne Auto nicht gezählt werden), und Hosts können BoP (Host-Handling) einschalten, sodass alle Autos das Physik- und Handling-Modell des Host-Autos bei eigener Optik und eigenem Sound nutzen.": "Motocross (3 motos MX, Parque MX Freestyle y MotoWhips), RV en moto, Infinite Rally, polvo volumétrico, avisos de marcas reales y novedades multijugador: Tres nuevas motos de motocross sin marcas (TerraCross 450F, AlpenCross 450 SX y KuroCross 125 2T) con motores 4T/2T propios, suspensión de 300 mm, pre-load, scrub, MotoWhips con doble stick (+-82°), rev-tap y cabina RV 6DOF disponibles tanto en el nuevo mapa abierto de 650x650 m Parque MX Freestyle (MX exterior, SX interior, rampas FMX, dunas y hillclimb) como en Infinite Rally e InDeQ Gravel Park. La RV en moto soporta todas las motos de carretera y MX con bloqueo de horizonte, mando Quest de doble stick y brazos visibles. Infinite Rally añade seis biomas rotativos, puentes, túneles y galerías, vados de agua, pueblos, chicanas, sectores, hora del día seleccionable y notas ampliadas. Polvo, humo, spray de lluvia y nieve se dibujan en una sola llamada agrupada con atlas volumétrico iluminado por el sol, dispersión Mie y gravilla. En conducción real el locutor usa de nuevo los nombres reales de marcas (DE/EN), mientras el modo virtual conserva nombres neutros. En el multijugador online ahora puedes volar un dron sobre la pista para observar a los demás pilotos (con aviso claro de que sin coche no se cuentan los tiempos) y los anfitriones pueden activar BoP (manejo del host) para que todos los coches compartan la física del coche del anfitrión manteniendo su propia carrocería y sonido.",
   };
@@ -54292,8 +54301,18 @@
     const teile = teileRoh.map((T) => Object.assign({}, T, { box: teilBox(T.ecke0 || 0, T.index0 || 0, T.indizes || 0) }));
     const varBox = Array.from({ length: nVar }, () => null);
     for (const T of teile) {
-      const b = T.box, v = T.variante | 0;
+      let b = T.box;
+      const v = T.variante | 0;
       if (!b || v < 0 || v >= nVar) continue;
+      if (T.dreh && Array.isArray(T.dreh.piv)) {
+        const pv = T.dreh.piv;
+        const r = Math.hypot(
+          Math.max(Math.abs(b[0] - pv[0]), Math.abs(b[3] - pv[0])),
+          Math.max(Math.abs(b[1] - pv[1]), Math.abs(b[4] - pv[1])),
+          Math.max(Math.abs(b[2] - pv[2]), Math.abs(b[5] - pv[2]))
+        );
+        b = [pv[0] - r, pv[1] - r, pv[2] - r, pv[0] + r, pv[1] + r, pv[2] + r];
+      }
       const vb = varBox[v];
       if (!vb) varBox[v] = b.slice();
       else {
@@ -54349,16 +54368,20 @@
     const p = gl.createProgram();
     gl.attachShader(p, vfShader(gl, gl.VERTEX_SHADER,
       'attribute vec3 p; attribute vec3 n; attribute vec2 uv; attribute vec4 inst; attribute float ih; uniform mat4 m; uniform vec3 aug; uniform vec4 einzeln; uniform float einzelnH; uniform float instAn;'
-      + ' uniform float wind; uniform float zeit; uniform float schatten; uniform vec2 schR;'
+      + ' uniform float wind; uniform float zeit; uniform float schatten; uniform vec2 schR; uniform vec3 rotPiv; uniform vec3 rotAx; uniform float rotW;'
       + 'varying vec2 vuv; varying float vl; varying float vd; varying float vsd;'
       + 'void main(){ vec4 I = instAn > 0.5 ? inst : einzeln; float H0 = instAn > 0.5 ? ih : einzelnH; float c = cos(I.z), s = sin(I.z);'
+      + ' vec3 pL = p, nL = n;'
+      + ' if (abs(rotW) > 1e-5) { vec3 ax = normalize(rotAx); float cr = cos(rotW), sr = sin(rotW); vec3 v = p - rotPiv;'
+      + '  pL = rotPiv + v * cr + cross(ax, v) * sr + ax * dot(ax, v) * (1.0 - cr);'
+      + '  nL = n * cr + cross(ax, n) * sr + ax * dot(ax, n) * (1.0 - cr); }'
       // v1.8.70: H0 = Gelaendehoehe der Instanz (echte Strecken), sonst 0
-      + ' vec3 q = vec3(c * p.x + s * p.z, p.y, -s * p.x + c * p.z) * I.w + vec3(I.x, H0, I.y);'
+      + ' vec3 q = vec3(c * pL.x + s * pL.z, pL.y, -s * pL.x + c * pL.z) * I.w + vec3(I.x, H0, I.y);'
       // v1.7.90: Krone schwankt (oben am meisten), Phase je Baum aus seinem Ort.
       + ' float ph = I.x * 0.071 + I.y * 0.053;'
-      + ' q.xz += wind * I.w * p.y * p.y * vec2(sin(zeit * 1.3 + ph) + 0.35 * sin(zeit * 3.1 + ph * 1.7), 0.6 * cos(zeit * 1.1 + ph * 1.3));'
-      + ' vec3 nn = vec3(c * n.x + s * n.z, n.y, -s * n.x + c * n.z);'
-      + ' vl = (0.5 + 0.55 * abs(dot(nn, vec3(0.35, 0.86, 0.36)))) * (0.7 + 0.35 * p.y);'
+      + ' q.xz += wind * I.w * pL.y * pL.y * vec2(sin(zeit * 1.3 + ph) + 0.35 * sin(zeit * 3.1 + ph * 1.7), 0.6 * cos(zeit * 1.1 + ph * 1.3));'
+      + ' vec3 nn = vec3(c * nL.x + s * nL.z, nL.y, -s * nL.x + c * nL.z);'
+      + ' vl = (0.5 + 0.55 * abs(dot(nn, vec3(0.35, 0.86, 0.36)))) * (0.7 + 0.35 * pL.y);'
       // v1.8.13: Bodenschatten: Punkt entlang der Sonnenrichtung (schR = Sonne xz / y) auf den Boden geklappt.
       + ' if (schatten > 0.5) { q.xz -= (q.y - H0) * schR; q.y = H0 + 0.04; }'
       + ' gl_Position = m * vec4(q, 1.0); vuv = uv; vd = gl_Position.w;'
@@ -54373,7 +54396,7 @@
     gl.linkProgram(p);
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
     const u = {};
-    ['m', 'aug', 'einzeln', 'einzelnH', 'instAn', 'tx', 'nebel', 'dunst', 'sonne', 'wind', 'zeit', 'schatten', 'schR'].forEach((x) => { u[x] = gl.getUniformLocation(p, x); });
+    ['m', 'aug', 'einzeln', 'einzelnH', 'instAn', 'tx', 'nebel', 'dunst', 'sonne', 'wind', 'zeit', 'schatten', 'schR', 'rotPiv', 'rotAx', 'rotW'].forEach((x) => { u[x] = gl.getUniformLocation(p, x); });
     return { p, u, ap: gl.getAttribLocation(p, 'p'), an: gl.getAttribLocation(p, 'n'), auv: gl.getAttribLocation(p, 'uv'), ai: gl.getAttribLocation(p, 'inst'), aih: gl.getAttribLocation(p, 'ih'), pv: new Float32Array(16) };
   }
   // Orte der Szene [x, z, hoch] -> Instanzen; Performance (Handy) nimmt jeden zweiten.
@@ -54457,14 +54480,17 @@
     gl.uniformMatrix4fv(u.m, false, P.pv);
     vfTzSetzen(gl, u);
     if (P.u3) { vfU3LichtSetzen(gl, u); vfU3KarteBinden(gl, u, 3); }   // v2.0.8 (Ultra)
-    gl.uniform1f(u.zeit, (performance.now() / 1000) % 3600);
+    const zeitS = (performance.now() / 1000) % 3600;
+    gl.uniform1f(u.zeit, zeitS);
+    let rotAktiv = false;
+    if (u.rotW) gl.uniform1f(u.rotW, 0);
     gl.activeTexture(gl.TEXTURE0); gl.uniform1i(u.tx, 0);
     const cull = gl.isEnabled(gl.CULL_FACE); if (cull) gl.disable(gl.CULL_FACE);
     const useVao = !!(vfGlIst2(gl) && ext && P.ai >= 0);
     const pidK = useVao ? vfGl2ProgId(P.p) : 0;
     if (!useVao) { gl.enableVertexAttribArray(P.ap); gl.enableVertexAttribArray(P.an); gl.enableVertexAttribArray(P.auv); }
     const sonne = vfSonne(), eb = vfFrustumEbenen(pv);
-    const auge = VF.augeJetzt, fernMax = (VF.umwPass ? 920 : vfFern()) + 25, fern2 = fernMax * fernMax;
+    const auge = VF.augeJetzt, fernMax = (VF.umwPass ? 2800 : vfFern()) + 25, fern2 = fernMax * fernMax;
     gl.uniform2f(u.schR, sonne[0] / sonne[1], sonne[2] / sonne[1]);
     const weltBox1 = (bx, A, schPad) => {
       const ix = A[0], iz = A[1], c = Math.cos(A[2]), s = Math.sin(A[2]), sc = A[3], h0 = A[4];
@@ -54520,11 +54546,37 @@
         L.teile.forEach((T) => {
           const I = L.inst[T.variante];
           if (!I || !I._nSicht || vfU3DruckTeil(T)) return;
-          if (I.n === 1 && T.box) {
+          if (I.n === 1 && T.box && (!T.dreh || Array.isArray(T.dreh.piv))) {
             if (!T._wbox || T._wboxX !== I.a[0] || T._wboxZ !== I.a[1] || T._wboxR !== I.a[2]) {
-              T._wbox = weltBox1(T.box, I.a, L.schatten); T._wboxX = I.a[0]; T._wboxZ = I.a[1]; T._wboxR = I.a[2];
+              let bx = T.box;
+              if (T.dreh && Array.isArray(T.dreh.piv)) {
+                const pv = T.dreh.piv;
+                const rad = Math.hypot(
+                  Math.max(Math.abs(bx[0] - pv[0]), Math.abs(bx[3] - pv[0])),
+                  Math.max(Math.abs(bx[1] - pv[1]), Math.abs(bx[4] - pv[1])),
+                  Math.max(Math.abs(bx[2] - pv[2]), Math.abs(bx[5] - pv[2]))
+                );
+                bx = [pv[0] - rad, pv[1] - rad, pv[2] - rad, pv[0] + rad, pv[1] + rad, pv[2] + rad];
+              }
+              T._wbox = weltBox1(bx, I.a, L.schatten); T._wboxX = I.a[0]; T._wboxZ = I.a[1]; T._wboxR = I.a[2];
             }
             if (!vfBoxImFrustum(eb, T._wbox)) return;
+          }
+          if (T.dreh && u.rotW) {
+            const dr = T.dreh, piv = dr.piv, ax = dr.ax;
+            const axL = (piv && ax) ? Math.hypot(ax[0], ax[1], ax[2]) : 0;
+            if (axL > 1e-6) {
+              const radS = typeof dr.radS === 'number' ? dr.radS : 0.6;
+              const wR = (zeitS * radS + (dr.ph || 0)) % (Math.PI * 2);
+              gl.uniform3f(u.rotPiv, piv[0], piv[1], piv[2]);
+              gl.uniform3f(u.rotAx, ax[0] / axL, ax[1] / axL, ax[2] / axL);
+              gl.uniform1f(u.rotW, wR);
+              rotAktiv = true;
+            } else if (rotAktiv) {
+              gl.uniform1f(u.rotW, 0); rotAktiv = false;
+            }
+          } else if (rotAktiv && u.rotW) {
+            gl.uniform1f(u.rotW, 0); rotAktiv = false;
           }
           const tx = L.tx[T.tex] || L.tx[0];
           if (cTex !== tx) { gl.bindTexture(gl.TEXTURE_2D, tx); cTex = tx; }
@@ -54586,6 +54638,7 @@
         gl.disable(gl.POLYGON_OFFSET_FILL); gl.depthMask(true); gl.disable(gl.BLEND); gl.uniform1f(u.schatten, 0);
       }
     });
+    if (rotAktiv && u.rotW) gl.uniform1f(u.rotW, 0);
     if (!useVao) { gl.disableVertexAttribArray(P.ap); gl.disableVertexAttribArray(P.an); gl.disableVertexAttribArray(P.auv); }
     if (cull) gl.enable(gl.CULL_FACE);
     gl.useProgram(VF.prog);
@@ -54693,7 +54746,7 @@
   function vfSichtTempoAn() { try { return localStorage.getItem(VF_SICHT_STORE) !== 'aus'; } catch (e) { return true; } }
   function vfKameraEffekt(k, dt) {
     const id = vfKameraId();
-    if (!VF.sichtAn || !(id === 'verfolger' || id === 'nah' || id === 'haube' || id === 'cockpit')) { VF.fovPlus = 0; return k; }
+    if (!VF.sichtAn || (k && k.starr) || !(id === 'verfolger' || id === 'nah' || id === 'cockpit')) { VF.fovPlus = 0; return k; }
     const kmh = vfAnzeigeKmh(physEngine.state.speedKmh);   // v1.8.80: angezeigtes Tempo, ohne Weg-Faktor
     // v1.8.12 GEMELDET: "Autos fuehlen sich auf dem Handy viel schneller an". In Pacejka (Tempofaktor 3,4) lag der Tacho
     // schon bei normaler Fahrt (~230) an der Sichtfeld-Grenze von 260, das Bild war ab dem Start voll geweitet.
@@ -54704,11 +54757,11 @@
     VF.fovPlus = (VF.fovPlus || 0) + (ziel - (VF.fovPlus || 0)) * Math.min(1, dt * 2.5);
     const E = VF.kEff || (VF.kEff = { auge: [0, 0, 0], ziel: [0, 0, 0] });
     let ruck = 0;
-    if (VF.kerbJetzt && kmh > 5) ruck = (Math.random() - 0.5) * VF_SICHT.wackeln * Math.min(1, kmh / 150) * (id === 'haube' ? 0.6 : 1);
-    // v1.8.273 (ACC): dezentes Nick-/Wank-Gefuehl im LibreCorsa-Modus (nur Verfolger; Haube hat eigene Federungs-/Bremsnick-Physik).
+    if (VF.kerbJetzt && kmh > 5) ruck = (Math.random() - 0.5) * VF_SICHT.wackeln * Math.min(1, kmh / 150);
+    // v1.8.273 (ACC): dezentes Nick-/Wank-Gefuehl im LibreCorsa-Modus (nur Verfolger; Haube ist starr am Aufbau verschraubt).
     let nickK = 0, rollK = 0;
-    if (id !== 'haube' && id !== 'cockpit' && typeof vfHandling === 'function' && vfHandling() === 'librecorsa' && VF.dyn) {
-      const sk = id === 'haube' ? 1 : (id === 'nah' ? 0.65 : 0.45);
+    if (id !== 'cockpit' && typeof vfHandling === 'function' && vfHandling() === 'librecorsa' && VF.dyn) {
+      const sk = id === 'nah' ? 0.65 : 0.45;
       const axZ = Math.max(-15, Math.min(10, VF.ax || 0)), ayZ = Math.max(-22, Math.min(22, VF.ay || 0));
       VF.lcKamAx = (VF.lcKamAx || 0) + (axZ - (VF.lcKamAx || 0)) * Math.min(1, dt * 8);
       VF.lcKamAy = (VF.lcKamAy || 0) + (ayZ - (VF.lcKamAy || 0)) * Math.min(1, dt * 7);
@@ -56096,31 +56149,35 @@
   // genutzt fuer klassengerechte NPC-Gegnerfelder (Gegnerfeld) und das kategorisierte Fahrzeugwahl-Popup.
   const VF_AUTO_KLASSEN = {
     gt3: {
-      id: 'gt3', name: 'GT3 / GT / DTM', rang: 1,
-      autos: ['p992gt3r', 'mustanggt3', 'bmwm4gt3', 'ferrari296gt3', 'corvettec6r', 'corvettec7', 'ferrari499p', 'amggt3evo', 'corvettec8r', 'vantagegte', 'audir8lms', 'huracangt3', 'audirs5', 'mc12gt1', 'amggt', 'gt3', 'v5r', 'archerr9', 'boxer96', 'carson96'],
+      id: 'gt3', name: 'GT3 & GTE', rang: 1,
+      autos: ['p992gt3r', 'mustanggt3', 'bmwm4gt3', 'ferrari296gt3', 'amggt3evo', 'corvettec7', 'corvettec8r', 'vantagegte', 'audir8lms', 'huracangt3', 'gt3', 'amggt'],
+    },
+    gt1_dtm: {
+      id: 'gt1_dtm', name: 'GT1 / DTM / Prototypen', rang: 2,
+      autos: ['ferrari499p', 'corvettec6r', 'mc12gt1', 'audirs5', 'v5r', 'archerr9', 'boxer96', 'carson96'],
     },
     f1: {
-      id: 'f1', name: 'Formel 1', rang: 2,
+      id: 'f1', name: 'Formel 1', rang: 3,
       autos: ['formel26', 'ferrarisf26'],
     },
     supercar: {
-      id: 'supercar', name: 'Supercars & Sportwagen', rang: 3,
+      id: 'supercar', name: 'Supercars & Sportwagen', rang: 4,
       autos: ['gtr_r34', 'countach89', 'kongei', 'lynx220', 'cavallo360', 'nsx', 'spirit300', 'vortexgt', 'morley900', 'spider'],
     },
     classic_race: {
-      id: 'classic_race', name: 'Historische Rennwagen', rang: 4,
+      id: 'classic_race', name: 'Historische Rennwagen', rang: 5,
       autos: ['ferrari412p', 'porsche917k', 'ferrari512bb', 'lolat70', 'capri_gr5', 'fmcgt4'],
     },
     classic_fun: {
-      id: 'classic_fun', name: 'Klassiker & Straßenwagen', rang: 5,
+      id: 'classic_fun', name: 'Klassiker & Straßenwagen', rang: 6,
       autos: ['fmc_bmax', 'kaefer', 'fusca', 'caravelle'],
     },
     motorrad: {
-      id: 'motorrad', name: 'Motorräder', rang: 6,
+      id: 'motorrad', name: 'Motorräder', rang: 7,
       autos: ['cb400_84', 'cafe_racer', 'superbike_v4', 'mx450f', 'mx450sx', 'mx125_2t'],
     },
     rally: {
-      id: 'rally', name: 'Rallye', rang: 7,
+      id: 'rally', name: 'Rallye', rang: 8,
       autos: [
         'rally_205t16', 'rally_alpine', 'rally_celica', 'rally_cosworth', 'rally_delta', 'rally_e30',
         'rally_escort1800', 'rally_evo6', 'rally_fiat131', 'rally_fulvia', 'rally_impreza', 'rally_mini',
@@ -56129,11 +56186,11 @@
       ],
     },
     flug: {
-      id: 'flug', name: 'RC Flugzeuge & Helikopter', rang: 8,
+      id: 'flug', name: 'RC Flugzeuge & Helikopter', rang: 9,
       autos: ['rcflug_p51', 'rcflug_jet', 'rcflug_stunt', 'rcflug', 'rcheli_ec135', 'rcdrohne', 'rcdrohne_sigma', 'hubschrauber'],
     },
   };
-  const VF_AUTO_KLASSE_REIHENFOLGE = ['gt3', 'f1', 'supercar', 'classic_race', 'classic_fun', 'motorrad', 'rally', 'flug'];
+  const VF_AUTO_KLASSE_REIHENFOLGE = ['gt3', 'gt1_dtm', 'f1', 'supercar', 'classic_race', 'classic_fun', 'motorrad', 'rally', 'flug'];
   const VF_RALLYE_UNTERKLASSEN = [
     { id: 'rally1', name: 'Rally1 Hybrid' },
     { id: 'groupB', name: 'Rallye Gruppe B' },
@@ -57016,6 +57073,7 @@
   // v2.0.24 (KI P0): klassenspezifische NPC-Leistungs-/Aero-/Griff-/Bremsprofile (gekoppelt an VF_AUTO_KLASSEN).
   const VF_NPC_KLASSE_PROFIL = {
     f1:           { tempoF: 1.18, querF: 1.48, bremsF: 1.52, aeroK: 0.75, antrittF: 1.24, gangZeit: 0.045 },
+    gt1_dtm:      { tempoF: 1.06, querF: 1.08, bremsF: 1.08, aeroK: 0.44, antrittF: 1.06, gangZeit: 0.075 },
     gt3:          { tempoF: 1.00, querF: 1.00, bremsF: 1.00, aeroK: 0.32, antrittF: 1.00, gangZeit: 0.085 },
     supercar:     { tempoF: 1.04, querF: 0.92, bremsF: 0.94, aeroK: 0.16, antrittF: 1.03, gangZeit: 0.110 },
     classic_race: { tempoF: 0.96, querF: 0.84, bremsF: 0.82, aeroK: 0.14, antrittF: 0.92, gangZeit: 0.180 },
@@ -64427,6 +64485,7 @@
   // v1.7.24: eine Ansicht (ganzes Bild oder eine Haelfte ab x0): Kamera, Himmel, Schatten, Szene, Regen. voll = ganzes
   // Bild (dann auch Leuchten und Spiegel), erste = erste Ansicht des Bildes (Umgebungskarte), schere = Scissor ist an.
   function vfAnsichtMalen(gl, x0, w, h, voll, erste, schere, foto) {
+    VF._boxAnimJetzt = (erste && !(VF.p2 && VF.p2.getauscht)) ? vfBoxAnim() : undefined;
     let k = vfKamera(VF.dtBild || 0.016);
     // v1.6.44 (gnen54, bb07959): waagerechter Bildwinkel (auto.json "haube": fovH) in den senkrechten fuer das aktuelle
     // Seitenverhaeltnis - so bleibt die Breite des Blicks auf jedem Schirm gleich.
@@ -64530,6 +64589,7 @@
       if (schere) { gl.enable(gl.SCISSOR_TEST); gl.scissor(x0, 0, w, h); }
     });
     vfSzeneMalen(gl, pv, blick, k.auge);
+    VF._boxAnimJetzt = undefined;
     if (!foto && VF.spbListe) vfPassZeit('spb', () => { const an = vfSpbVersuch(gl, { blick, pvOhne, fov: k.fov, asp: w / Math.max(1, h), auge: k.auge }, w, h, 0, false); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(x0, 0, w, h); if (an) vfSpbAuflegen(gl, pv, k.auge, w, h); });
     else if (!foto && VF.spb) VF.spb.an = false;
     if (foto) { vfPassZeit('regen', () => { try { vfRegenMalen(gl, pv, k.auge, VF.dtBild || 0.016); } catch (e) { VF.regen = null; } }); return; }   // Fotolook: Rest in vfMalen
@@ -65668,6 +65728,12 @@
     if (id === 'cockpit' && (VF.flieger || VF.heliModell)) {
       return vfDrehAnwenden(k0, art, D, k0.auge[0], k0.auge[1], k0.auge[2]);
     }
+    // Starr am Fahrzeugaufbau verschraubte Motorhaubenkamera: volle 4x4-Aufbaumatrix ohne Glaettung oder Neigungskorrekturen.
+    if (k0.starr) {
+      return (D && (Math.abs(D.g) > 1e-4 || Math.abs(D.n) > 1e-4))
+        ? vfDrehAnwenden(k0, art, D, k0.auge[0], k0.auge[1], k0.auge[2])
+        : k0;
+    }
     // Der Hubschrauber fliegt in der Hoehe: auch der Dreh-Mittelpunkt liegt dann auf der Flughoehe,
     // sonst schwenkt die Kamera beim Umsehen/Oben um den Boden (nur sichtbar, wenn VF.z > 0).
     const drehH = VF.hubschrauber ? (VF.z || 0) : 0;
@@ -65893,53 +65959,52 @@
       return kc;
     }
     if (id === 'haube') {
-      // Auf der Motorhaube (Speed Dreams: Bonnet 0,75 m vor, 0,95 m hoch), fest am Auto.
+      // Fest an der Motorhaube verschraubt: exakt dieselbe 4x4-Aufbaumatrix wie vfModellZeichnen, ohne kuenstliche Effekte.
+      VF.haubeAx = 0;
       const s = VF.modell ? VF_EINHEITEN_JE_M : 2;
-      // Ein Modell darf die Kamera selbst setzen (auto.json "haube": {vor, hoch} in m), wenn die
-      // Haube hoeher liegt als die Speed-Dreams-Werte (z. B. Kaefer: Kofferraumhaube ~1,1 m hoch).
+      // Ein Modell darf die Kamera selbst setzen (auto.json "haube": {vor, hoch, seite, neigung, fov, fovH}).
       const hb = VF.modell && VF.modell.meta && VF.modell.meta.haube;
       const baseVorM = hb ? hb.vor : 0.75;
       const baseHochM = hb ? hb.hoch : 0.95 + (VF.modell ? 0.07 : 0.25);
-      const hubH = VF.hubschrauber ? (VF.z || 0) : 0;
-      // v1.6.44 aus gnen54s PR 4 (bb07959): ein Modell darf die Kamera ganz setzen - "seite" in m (+ links), "neigung" in
-      // Grad nach unten, "fov" senkrecht, "fovH" waagerecht (hat Vorrang; VW Caravelle: Onboard-Kamera mit 100 Grad).
       const seiteM = (hb && hb.seite) || 0;
-      let vorM = baseVorM, hochM = baseHochM, thRot = 0, phRot = 0, divePitch = 0;
-      if (!VF.hubschrauber) {
-        const axZ = Math.max(-22, Math.min(12, VF.ax || 0));
-        if (dt > 0) {
-          const aF = 1 - Math.exp(-dt / 0.085);
-          VF.haubeAx = (VF.haubeAx === undefined ? axZ : VF.haubeAx + (axZ - VF.haubeAx) * aF);
-        } else if (VF.haubeAx === undefined) {
-          VF.haubeAx = axZ;
-        }
-        const dive = Math.max(-0.55, Math.min(1.35, -(VF.haubeAx || 0) / 15));
-        const diveVorM = dive * 0.055;
-        const diveHochM = -Math.max(0, dive) * 0.022 + Math.min(0, dive) * 0.010;
-        divePitch = dive * 0.032;
-        if (!VF.rallye) {
-          const d = VF.modell && VF.modell.d, fe = VF.feder, g = vfFederSicht();
-          thRot = fe ? (fe.th + (VF.pitch || 0)) * g * 0.55 : (VF.pitch || 0) * 0.55;
-          phRot = fe ? fe.ph * g : 0;
-          const zRot = fe ? fe.z * g : 0;
-          const cgH = (d && d.schwerpunktHoehe) || 0.35, zSp = d ? (d.vorderachse - d.a) : 0;
-          vorM = baseVorM + (baseHochM - cgH) * Math.sin(thRot) + diveVorM;
-          hochM = baseHochM - zRot - (baseVorM - zSp) * Math.sin(thRot) - seiteM * Math.sin(phRot) + diveHochM;
-        } else {
-          // Infinite Rallye: vfRallyeKamLage setzt bereits Aufbau-Hub/Nicken/Wanken -> nicht doppelt rechnen.
-          vorM = baseVorM + diveVorM;
-          hochM = baseHochM + diveHochM;
-        }
-      }
-      const vor = vorM * s, hoch = hochM * s, seite = seiteM * s;
-      const auge = [VF.x + fx * vor + fz * seite, hoch + hubH, VF.y + fz * vor - fx * seite];
       const baseNeig = hb && typeof hb.neigung === 'number' ? hb.neigung * Math.PI / 180 : Math.atan(1.2 / 30);
-      const sinkt = Math.tan(Math.max(-0.35, Math.min(0.45, baseNeig + thRot + divePitch))) * 30;
-      let kh = { auge, ziel: [auge[0] + fx * 30, hoch + hubH - sinkt, auge[2] + fz * 30], fov: (hb && hb.fov) || 70, fovH: (hb && hb.fovH) || 0, nah: 0.14 };
-      if (Math.abs(phRot) > 1e-4) {
-        const rx = -fz, rz = fx;
-        kh.oben = [rx * Math.sin(phRot), Math.cos(phRot), rz * Math.sin(phRot)];
+      if (!VF.hubschrauber && !VF.flieger && VF.modell) {
+        const boxA = VF._boxAnimJetzt !== undefined ? VF._boxAnimJetzt : (VF.boxHub > 0 ? { hub: VF.boxHub * VF_BOX_HUB } : null);
+        const { aufbau, s: sm, boden } = vfAutoAufbauMatrix(VF.modell, VF.x, VF.y, VF.h, VF.feder, vfFederSicht(), VF.pitch || 0, boxA);
+        const sitz = vfSitzMoeglich(id) ? vfSitzWerte(id) : VF_SITZ_NULL;
+        const hochM = Math.max(0.35, baseHochM + sitz.hoch);
+        const pL = [seiteM, hochM - boden, baseVorM + sitz.vor];
+        const neig = Math.max(-1.4, Math.min(1.4, baseNeig + sitz.neig * Math.PI / 180));
+        const distL = 30 / (sm || VF_EINHEITEN_JE_M);
+        const dirL = [0, -Math.sin(neig), Math.cos(neig)];
+        const tL = [pL[0], pL[1] + dirL[1] * distL, pL[2] + dirL[2] * distL];
+        const upL = [0, Math.cos(neig), Math.sin(neig)];
+        const pt = (p) => [
+          aufbau[0] * p[0] + aufbau[4] * p[1] + aufbau[8] * p[2] + aufbau[12],
+          aufbau[1] * p[0] + aufbau[5] * p[1] + aufbau[9] * p[2] + aufbau[13],
+          aufbau[2] * p[0] + aufbau[6] * p[1] + aufbau[10] * p[2] + aufbau[14],
+        ];
+        const ux = aufbau[0] * upL[0] + aufbau[4] * upL[1] + aufbau[8] * upL[2];
+        const uy = aufbau[1] * upL[0] + aufbau[5] * upL[1] + aufbau[9] * upL[2];
+        const uz = aufbau[2] * upL[0] + aufbau[6] * upL[1] + aufbau[10] * upL[2];
+        const uLen = Math.hypot(ux, uy, uz) || 1;
+        const kh = {
+          auge: pt(pL),
+          ziel: pt(tL),
+          oben: [ux / uLen, uy / uLen, uz / uLen],
+          fov: (hb && hb.fov) || 70,
+          fovH: (hb && hb.fovH) || 0,
+          nah: 0.14,
+          starr: true,
+        };
+        VF.kam = kh.auge;
+        return kh;
       }
+      const hubH = VF.hubschrauber ? (VF.z || 0) : 0;
+      const vor = baseVorM * s, hoch = baseHochM * s, seite = seiteM * s;
+      const auge = [VF.x + fx * vor + fz * seite, hoch + hubH, VF.y + fz * vor - fx * seite];
+      const sinkt = Math.tan(Math.max(-0.35, Math.min(0.45, baseNeig))) * 30;
+      let kh = { auge, ziel: [auge[0] + fx * 30, hoch + hubH - sinkt, auge[2] + fz * 30], fov: (hb && hb.fov) || 70, fovH: (hb && hb.fovH) || 0, nah: 0.14 };
       if (vfSitzMoeglich(id)) kh = vfSitzAnwenden(kh, vfSitzWerte(id), fx, fz, id);
       VF.kam = kh.auge;
       return kh;
@@ -66117,9 +66182,10 @@
     return (VF && VF.taglichtAus) ? 0 : 0.85;
   }
   function vfModellMalen(gl, pv, blick, auge) {
+    const boxA = VF._boxAnimJetzt !== undefined ? VF._boxAnimJetzt : vfBoxAnim();
     vfModellZeichnen(gl, pv, blick, VF.modell, VF.tprog, VF.x, VF.y, VF.h, VF.feder, VF.lenkWinkel, VF.raddreh, VF.radModell,
       vfAutoLicht(typeof headlightsOn === 'undefined' ? true : !!headlightsOn),
-      !!(physEngine.outputs && physEngine.outputs.lights && physEngine.outputs.lights.brake), vfFederSicht(), VF.pitch || 0, auge, vfLack(), vfBoxAnim(),
+      !!(physEngine.outputs && physEngine.outputs.lights && physEngine.outputs.lights.brake), vfFederSicht(), VF.pitch || 0, auge, vfLack(), boxA,
       physEngine && physEngine.state ? physEngine.state.brakeTemp4 : null);
   }
   // v1.7.6 BESTELLT: "beim Boxenstopp soll das Auto aufgebockt werden (wie ueblich bei einem GT3-Auto), erstelle dann
@@ -66247,6 +66313,28 @@
     const ibo = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
     return (VF.bremsScheibe = { gl, vbo, ibo, n: idx.length, tex });
   }
+  // Gemeinsame 4x4-Aufbaumatrix fuer vfModellZeichnen und die starr verschraubte Motorhaubenkamera ('haube').
+  function vfAutoAufbauMatrix(M, x, y, h, fe, fs, nick, boxAnim) {
+    const d = M && M.d;
+    const s = (M && M.parkSk > 0) ? M.parkSk : VF_EINHEITEN_JE_M;   // aus PR 24 von gnen54: echte 1:50-Groesse (oder 1:1 Parkplatz-Massstab)
+    // v1.7.132 / v2.0.38: das RC Flugzeug bringt seine Weltmatrix mit (M.flugW); geparkte Speed-Dreams-Autos nutzen M.parkSk/M.parkY.
+    const lage = (M && M.flugW) || vfMal(vfLage(x, y, h), (M && M.parkY) ? vfKette(vfT(0, M.parkY, 0), vfS(s, s, s)) : vfS(s, s, s));
+    const g = fs || 1, fez = fe || { z: 0, th: 0, ph: 0 };
+    const zSp = d ? ((d.vorderachse || 0) - (d.a || 0)) : 0;
+    const boden = (d && d.reifen) ? (((d.reifen.vorn && d.reifen.vorn.bodenfreiheit) || 0) + ((d.reifen.hinten && d.reifen.hinten.bodenfreiheit) || 0)) / 2 : 0;
+    const cgH = (d && typeof d.schwerpunktHoehe === 'number') ? d.schwerpunktHoehe : 0.35;
+    // Aufbau: um den Schwerpunkt genickt und gerollt, eingefedert nach unten.
+    const hub = boxAnim ? boxAnim.hub : 0;   // v1.7.6: aufgebockt beim Boxenstopp (vfBoxAnim)
+    const aufbau = (M && M.motoW) || ((M && M.flugW) ? lage : vfKette(
+      lage,
+      vfT(0, boden - fez.z * g + hub + (fez.rad4 ? fez.flug : 0), zSp),
+      vfT(0, cgH, 0),
+      vfRx((fez.th + (nick || 0)) * g * 0.55),
+      vfRz(fez.ph * g),
+      vfT(0, -cgH, -zSp)
+    ));
+    return { aufbau, lage, s, g, fez, zSp, boden, hub };
+  }
   function vfModellZeichnen(gl, pv, blick, M, T, x, y, h, fe, lenkWinkel, raddreh, radModell, licht, bremst, fs, nick, auge, lackHex, boxAnim, brems4) {
     if (VF.spbListe) vfSpbMerken(M, T, x, y, h, fe, lenkWinkel, raddreh, radModell, licht, bremst, fs, nick, lackHex, boxAnim);   // v2.0.14: Spiegelbild in der Fahrbahn (60p-spiegelbild.js)
     const spiegel = !!VF.spiegelPass;   // Durchgang fuer das Spiegelbild: leichte Fassung, nichts am Boden
@@ -66274,15 +66362,7 @@
     const vollInnen = istCockpit && M.meta && M.meta.perfFassung && !M.meta.haubeLod && M.haubeLod && typeof M.haubeLod === 'object';
     const Q = (vollInnen ? M.haubeLod : (istCockpit ? M : ((haubeAnsicht && M.haubeLod && typeof M.haubeLod === 'object') ? M.haubeLod
       : ((fern && M.lod) ? M.lod : M))));
-    const s = (M && M.parkSk > 0) ? M.parkSk : VF_EINHEITEN_JE_M;   // aus PR 24 von gnen54: echte 1:50-Groesse (oder 1:1 Parkplatz-Massstab)
-    // v1.7.132 / v2.0.38: das RC Flugzeug bringt seine Weltmatrix mit (M.flugW); geparkte Speed-Dreams-Autos nutzen M.parkSk/M.parkY.
-    const lage = M.flugW || vfMal(vfLage(x, y, h), M.parkY ? vfKette(vfT(0, M.parkY, 0), vfS(s, s, s)) : vfS(s, s, s));
-    const g = fs || 1, fez = fe || { z: 0, th: 0, ph: 0 };
-    const zSp = d.vorderachse - d.a, boden = (d.reifen.vorn.bodenfreiheit + d.reifen.hinten.bodenfreiheit) / 2;
-    // Aufbau: um den Schwerpunkt genickt und gerollt, eingefedert nach unten.
-    const hub = boxAnim ? boxAnim.hub : 0;   // v1.7.6: aufgebockt beim Boxenstopp (vfBoxAnim)
-    const aufbau = M.motoW || (M.flugW ? lage : vfKette(lage, vfT(0, boden - fez.z * g + hub + (fez.rad4 ? fez.flug : 0), zSp), vfT(0, d.schwerpunktHoehe, 0), vfRx((fez.th + (nick || 0)) * g * 0.55), vfRz(fez.ph * g),
-      vfT(0, -d.schwerpunktHoehe, -zSp)));
+    const { aufbau, lage, s, g, fez, zSp, hub } = vfAutoAufbauMatrix(M, x, y, h, fe, fs, nick, boxAnim);
     if (VF.hdrZiel && !spiegel) vfTaaObjekt(gl, M, aufbau);   // v2.0.8: Nummer und Weg des Autos fuer die Kantenglaettung
     gl.useProgram(T.p);
     for (let i = 0; i < 16; i++) T.pv[i] = pv[i];
@@ -66304,12 +66384,14 @@
       gl.uniform1i(u.sch, 1);
       gl.activeTexture(gl.TEXTURE1);
       gl.bindTexture(gl.TEXTURE_2D, VF.schatte ? VF.schatte.tex : vfGl2LeerSchatten(gl));
-      // v1.5.94 (G2) / v2.1.12 (HDR Split-Sum IBL): Umgebungskarte (bevorzugt GGX-vorgefilterte 256-px HDR-Karte) auf Einheit 2.
+      // v1.5.94 (G2) / v2.1.12 (HDR Split-Sum IBL): Umgebungskarte auf Einheit 2.
+      // In der Motorhaubenansicht die scharfe Live-Wuerfelkarte (U.tex, ohne GGX-Vorfilter-Unschaerfe) fuer den Klarlack binden.
       const umwObj = VF.umw && VF.umw.fertig ? VF.umw : null;
-      const umw = umwObj ? ((umwObj.prefFertig && umwObj.prefTex) || umwObj.tex) : null;
+      const haubeScharf = !!(haubeAnsicht && !istCockpit && umwObj && umwObj.tex);
+      const umw = umwObj ? (haubeScharf ? umwObj.tex : ((umwObj.prefFertig && umwObj.prefTex) || umwObj.tex)) : null;
       gl.uniform1i(u.umw, 2); gl.uniform1f(u.umwAn, umw ? 1 : 0);
       if (u.umwHdr) gl.uniform1f(u.umwHdr, (umwObj && umwObj.hdr) ? 1 : 0);
-      if (u.umwPref) gl.uniform1f(u.umwPref, (umwObj && umwObj.prefFertig && umwObj.prefTex) ? 1 : 0);
+      if (u.umwPref) gl.uniform1f(u.umwPref, (!haubeScharf && umwObj && umwObj.prefFertig && umwObj.prefTex) ? 1 : 0);
       gl.activeTexture(gl.TEXTURE2);
       gl.bindTexture(gl.TEXTURE_CUBE_MAP, umw);
       gl.activeTexture(gl.TEXTURE0);
@@ -70228,7 +70310,7 @@
       return gruppen;
     }
     const reihe = typeof VF_AUTO_KLASSE_REIHENFOLGE !== 'undefined'
-      ? VF_AUTO_KLASSE_REIHENFOLGE : ['gt3', 'f1', 'supercar', 'classic_race', 'classic_fun', 'rally', 'flug'];
+      ? VF_AUTO_KLASSE_REIHENFOLGE : ['gt3', 'gt1_dtm', 'f1', 'supercar', 'classic_race', 'classic_fun', 'motorrad', 'rally', 'flug'];
     const jeKl = new Map();
     reihe.forEach((k) => jeKl.set(k, []));
     const rest = [];
@@ -70816,7 +70898,7 @@
       return a0 + (a1 - a0) * sy;
     };
     const fGrob = feld(6, 6, 101), fMittel = feld(22, 22, 207), fFein = feld(84, 84, 311);
-    const fKorn = feld(210, 210, 419), fStreif = feld(28, 5, 523), fRiss = feld(12, 18, 631);
+    const fKorn = feld(210, 210, 419), fStreif = feld(28, 5, 523), fStreif2 = feld(64, 9, 577), fRiss = feld(12, 18, 631);
     for (let y = 0; y < W; y++) {
       const vN = y / W;
       for (let x = 0; x < W; x++) {
@@ -70824,9 +70906,9 @@
         const k = vfHash(x + 17, y + 911), k2 = vfHash(x + 5003, y + 77);
         let r, g, b, a;
         if (art === 'kies') {
-          const rille = Math.sin((uN * 26 + 0.08 * fGrob(x, y)) * Math.PI * 2);
-          const v = 0.64 + 0.11 * rille + 0.06 * fMittel(x, y) + 0.07 * (k - 0.5);
-          r = 148 * v; g = 136 * v; b = 116 * v; a = 8;
+          const rille = Math.sin((uN * 28 + 0.09 * fGrob(x, y)) * Math.PI * 2);
+          const v = 0.64 + 0.14 * rille + 0.06 * fMittel(x, y) + 0.08 * (k - 0.5);
+          r = 166 * v; g = 143 * v; b = 104 * v; a = 8;
         } else if (art === 'beton') {
           const fx = Math.min(uN * 2 - Math.floor(uN * 2), 1 - (uN * 2 - Math.floor(uN * 2)));
           const fy = Math.min(vN * 2 - Math.floor(vN * 2), 1 - (vN * 2 - Math.floor(vN * 2)));
@@ -70837,7 +70919,7 @@
           const naht = Math.min(Math.abs(uN - 0.5), Math.min(uN, 1 - uN)) < 0.005 ? -9 : 0;
           const splitt = 7.5 * fKorn(x, y) + 4.5 * fFein(x, y) + (k - 0.5) * 7 + (k2 > 0.986 ? 20 : 0) - (k2 < 0.018 ? 12 : 0);
           const v = 86 + naht + 4 * fGrob(x, y) + 3.5 * fMittel(x, y) + splitt;
-          r = v * 0.99; g = v * 1.0; b = v * 1.025; a = 24 + (k2 > 0.93 ? 12 : 0);
+          r = v * 0.985; g = v * 0.995; b = v * 1.03; a = 16;
         } else if (art === 'karussell') {
           // Beruehmte Nordschleife-Betonplatten (Caracciola-Karussell & Kleines Karussell):
           // u = 0..1 von der oberen Asphalt-Beton-Kante hinunter in die Betonrinne; 2 Betonplatten je Kachel mit Querfugen & Gummiabrieb.
@@ -70872,32 +70954,38 @@
           const splitt = (8.4 - 2.0 * gummi) * fKorn(x, y) + 4.8 * fFein(x, y) + (k - 0.5) * (7.8 - 1.8 * gummi)
             + (k2 > 0.980 ? 20 * (1 - 0.35 * gummi) : 0) - (k2 < 0.025 ? 12 : 0);
           const randH = randDist < 0.14 ? (1 - randDist / 0.14) * 11.5 : 0;
-          const v = 82 - 16.5 * gummi + naht + flicken + teer + kreide + randH + 4.4 * fGrob(x, y) + 3.0 * fMittel(x, y) + splitt;
-          r = v * 0.992; g = v * 0.996; b = v * 1.016;
-          a = Math.round(18 + 26 * gummi + (teer < 0 ? 52 : 0) + (k2 > 0.91 ? 12 : 0));
+          const v = 78 - 18.5 * gummi + naht + flicken + teer + kreide + randH + 4.4 * fGrob(x, y) + 3.0 * fMittel(x, y) + splitt;
+          r = v * 0.982; g = v * 0.994; b = v * 1.028;
+          a = Math.round(Math.min(240, 28 + 148 * gummi + (teer < 0 ? 78 : 0) + (naht < 0 ? 45 : 0)));
         } else {
+          // FIA-Rennasphalt (Hockenheim, Zolder, Sachsenring): tiefes Anthrazit-Splittkorn, Doppel-Reifenspur + Laengsabrieb,
+          // 3 Fertigerbahnen mit feinen Bitumen-Naehten, Teerflicken & staubiger Marbles-Schulter; Alpha = Gummi-/Teerglaette.
           const randDist = Math.min(uN, 1 - uN);
-          const gummiBand = Math.max(0, Math.min(1, (randDist - 0.07) / 0.20));
-          const gummi = gummiBand * (0.68 + 0.32 * (0.5 + 0.5 * fStreif(x, y)));
+          const spurL = Math.exp(-Math.pow((uN - 0.29) / 0.135, 2));
+          const spurR = Math.exp(-Math.pow((uN - 0.71) / 0.135, 2));
+          const kernBand = Math.max(0, Math.min(1, (randDist - 0.07) / 0.18));
+          const streif = 0.56 + 0.28 * (0.5 + 0.5 * fStreif(x, y)) + 0.16 * (0.5 + 0.5 * fStreif2(x, y));
+          const gummi = Math.min(1, (kernBand * 0.34 + (spurL + spurR) * 0.74) * streif);
           const bahn1 = Math.abs(uN - 1 / 3), bahn2 = Math.abs(uN - 2 / 3);
-          const naht = Math.min(bahn1, bahn2) < 0.0045 ? -7.5 : (Math.min(bahn1, bahn2) < 0.010 ? 2.5 : 0);
-          const bahnTon = uN < 1 / 3 ? -1.4 : (uN < 2 / 3 ? 1.2 : -0.4);
-          const teer = Math.abs(fRiss(x, y) + 0.12 * fMittel(x, y)) < 0.016 && fGrob(x, y) > 0.25 ? -9 : 0;
-          const splitt = (6.8 - 2.0 * gummi) * fKorn(x, y) + 3.8 * fFein(x, y) + (k - 0.5) * (6.5 - 1.8 * gummi)
-            + (k2 > 0.985 ? 19 * (1 - 0.45 * gummi) : 0) - (k2 < 0.022 ? 11 : 0);
-          const marbles = randDist < 0.11 && k2 < 0.055 ? -14 : 0;
-          const v = 64 - 11.5 * gummi + bahnTon + naht + teer + marbles + 2.6 * fGrob(x, y) + 2.4 * fMittel(x, y) + splitt;
-          r = v * 0.985; g = v * 0.995; b = v * 1.03;
-          a = Math.round(24 + 22 * gummi + (teer < 0 ? 24 : 0) + (k2 > 0.92 ? 12 : 0));
+          const naht = Math.min(bahn1, bahn2) < 0.0045 ? -9.5 : (Math.min(bahn1, bahn2) < 0.011 ? 2.8 : 0);
+          const bahnTon = uN < 1 / 3 ? -2.2 : (uN < 2 / 3 ? 1.8 : -0.6);
+          const teer = Math.abs(fRiss(x, y) + 0.14 * fMittel(x, y)) < 0.016 && fGrob(x, y) > 0.22 ? -12 : 0;
+          const splitt = (7.4 - 2.4 * gummi) * fKorn(x, y) + 4.0 * fFein(x, y) + (k - 0.5) * (6.8 - 2.0 * gummi)
+            + (k2 > 0.984 ? 21 * (1 - 0.45 * gummi) : 0) - (k2 < 0.024 ? 12 : 0);
+          const schulter = randDist < 0.10 ? (1 - randDist / 0.10) * 8.5 : 0;
+          const marbles = randDist < 0.11 && k2 < 0.062 ? -15 : 0;
+          const v = 64 - 19.5 * gummi + bahnTon + naht + teer + schulter + marbles + 2.8 * fGrob(x, y) + 2.4 * fMittel(x, y) + splitt;
+          r = v * 0.968; g = v * 0.992; b = v * 1.042;
+          a = Math.round(Math.min(242, 28 + 158 * gummi + (teer < 0 ? 74 : 0) + (naht < -4 ? 54 : 0)));
         }
         d[i] = Math.max(0, Math.min(255, r)); d[i + 1] = Math.max(0, Math.min(255, g)); d[i + 2] = Math.max(0, Math.min(255, b)); d[i + 3] = a;
       }
     }
     if (art === 'kies') {
-      const rnd = vfZufall(7717), farben = [[188, 176, 154], [164, 152, 132], [142, 133, 118], [178, 162, 138], [124, 116, 104], [202, 191, 170]];
+      const rnd = vfZufall(7717), farben = [[198, 174, 130], [178, 154, 114], [156, 134, 98], [188, 160, 116], [136, 118, 88], [212, 189, 146]];
       for (let s = 0; s < 11000; s++) {
         const cx = rnd() * W, cy = rnd() * W, rr = 1.3 + rnd() * 2.4, f = farben[Math.floor(rnd() * farben.length)], hv = 0.84 + rnd() * 0.32;
-        const rilleH = 1 + 0.08 * Math.sin((cx / W * 26) * Math.PI * 2);
+        const rilleH = 1 + 0.11 * Math.sin((cx / W * 28) * Math.PI * 2);
         for (let dy = -Math.ceil(rr); dy <= Math.ceil(rr); dy++) for (let dx = -Math.ceil(rr); dx <= Math.ceil(rr); dx++) {
           const q = (dx * dx + dy * dy) / (rr * rr);
           if (q > 1) continue;
@@ -70972,7 +71060,8 @@
           const i = (y * W + x) * 4, uN = x / W;
           let r = d[i], g = d[i + 1], b = d[i + 2], a = 24;
           if (art === 'kies') {
-            a = 14;
+            const rille = 1.0 + 0.13 * Math.sin((uN * 26 + 0.06 * Math.sin(vN * Math.PI * 4)) * Math.PI * 2);
+            r *= 1.12 * rille; g *= 1.02 * rille; b *= 0.80 * rille; a = 14;
           } else if (art === 'beton') {
             const fx = Math.min(uN * 2 - Math.floor(uN * 2), 1 - (uN * 2 - Math.floor(uN * 2)));
             const fy = Math.min(vN * 2 - Math.floor(vN * 2), 1 - (vN * 2 - Math.floor(vN * 2)));
@@ -70991,33 +71080,40 @@
             a = Math.round(14 + 22 * gummiK + (querFuge < 0.7 ? 6 : 0));
           } else if (art === 'asphalt') {
             const naht = Math.min(Math.abs(uN - 0.5), Math.min(uN, 1 - uN)) < 0.005 ? 0.88 : 1.0;
-            const f = 1.06 * naht;
-            r *= f * 0.99; g *= f; b *= f * 1.02; a = 24;
+            const f = 1.04 * naht;
+            r *= f * 0.985; g *= f * 0.995; b *= f * 1.03; a = 16;
           } else if (art === 'bahnNord') {
             const randDist = Math.min(uN, 1 - uN);
-            const spurL = Math.exp(-Math.pow((uN - 0.29) / 0.15, 2)), spurR = Math.exp(-Math.pow((uN - 0.71) / 0.15, 2));
-            const gummi = Math.min(1, (spurL + spurR) * 0.80);
-            const naht = Math.abs(uN - 0.36) < 0.004 ? 0.90 : 1.0;
+            const spurL = Math.exp(-Math.pow((uN - 0.29) / 0.145, 2)), spurR = Math.exp(-Math.pow((uN - 0.71) / 0.145, 2));
+            const streif = 0.76 + 0.14 * Math.sin((uN * 14 + Math.sin(vN * Math.PI * 2) * 0.4) * Math.PI * 2) + 0.10 * Math.cos((uN * 29 - vN * 2) * Math.PI * 2);
+            const gummi = Math.min(1, (spurL + spurR) * 0.82 * streif);
+            const naht = Math.abs(uN - 0.36) < 0.004 ? 0.88 : 1.0;
             const teerWave = Math.sin(uN * 25.1 + Math.sin(vN * 18.8) * 1.4) + Math.cos(vN * 31.4 + uN * 6.3) * 0.35;
             const teer = Math.abs(teerWave) < 0.028 && randDist > 0.12 && randDist < 0.42;
-            const randH = randDist < 0.14 ? 1 + (1 - randDist / 0.14) * 0.12 : 1.0;
-            const f = 0.96 * naht * randH * (1 - 0.20 * gummi) * (teer ? 0.76 : 1.0);
-            r *= f * 0.992; g *= f * 0.996; b *= f * 1.016;
-            a = Math.round(18 + 26 * gummi + (teer ? 52 : 0));
+            const randH = randDist < 0.14 ? 1 + (1 - randDist / 0.14) * 0.13 : 1.0;
+            const f = 0.90 * naht * randH * (1 - 0.24 * gummi) * (teer ? 0.74 : 1.0);
+            r *= f * 0.982; g *= f * 0.994; b *= f * 1.028;
+            a = Math.round(Math.min(242, 28 + 148 * gummi + (teer ? 82 : 0) + (naht < 0.95 ? 48 : 0)));
           } else {
-            // v2.1.45 FIA-Rennasphalt (Hockenheim, Zolder, Sachsenring, Meppen): sattes dunkles Splittkorn, 3 Fertigerbahnen,
-            // doppelte Gummispur-Ideallinie & realistische Rauheitsvariation fuer fotorealistische Sonnenreflexion.
+            // FIA-Rennasphalt (Hockenheim, Zolder, Sachsenring, Meppen): tiefes Anthrazit-Splittkorn, 3 Fertigerbahnen,
+            // doppelte Gummispur-Ideallinie mit Laengs-Abriebstreifen, feine Teernaehte & kalibrierter Glanzkanal (Alpha).
             const randDist = Math.min(uN, 1 - uN);
-            const spurL = Math.exp(-Math.pow((uN - 0.30) / 0.14, 2));
-            const spurR = Math.exp(-Math.pow((uN - 0.70) / 0.14, 2));
-            const gummi = Math.min(1, Math.max(0, Math.min(1, (randDist - 0.06) / 0.18)) * 0.48 + (spurL + spurR) * 0.46);
+            const spurL = Math.exp(-Math.pow((uN - 0.29) / 0.135, 2));
+            const spurR = Math.exp(-Math.pow((uN - 0.71) / 0.135, 2));
+            const kernBand = Math.max(0, Math.min(1, (randDist - 0.06) / 0.18));
+            const s1 = 0.5 + 0.5 * Math.sin((uN * 17.0 + Math.sin(vN * Math.PI * 2.0) * 0.35) * Math.PI * 2.0);
+            const s2 = 0.5 + 0.5 * Math.cos((uN * 37.0 + Math.sin(vN * Math.PI * 4.0 + 1.1) * 0.22) * Math.PI * 2.0);
+            const streif = 0.68 + 0.20 * s1 + 0.12 * s2;
+            const gummi = Math.min(1, (kernBand * 0.32 + (spurL + spurR) * 0.74) * streif);
             const bahn1 = Math.abs(uN - 1 / 3), bahn2 = Math.abs(uN - 2 / 3);
-            const naht = Math.min(bahn1, bahn2) < 0.0045 ? 0.85 : (Math.min(bahn1, bahn2) < 0.011 ? 1.04 : 1.0);
-            const bahnTon = uN < 1 / 3 ? 0.982 : (uN < 2 / 3 ? 1.018 : 0.992);
-            const schulter = randDist < 0.09 ? 1.0 + (1.0 - randDist / 0.09) * 0.065 : 1.0;
-            const f = 0.79 * bahnTon * naht * schulter * (1 - 0.19 * gummi);
-            r *= f * 0.985; g *= f * 0.995; b *= f * 1.028;
-            a = Math.round(22 + 34 * gummi);
+            const naht = Math.min(bahn1, bahn2) < 0.0045 ? 0.80 : (Math.min(bahn1, bahn2) < 0.011 ? 1.04 : 1.0);
+            const bahnTon = uN < 1 / 3 ? 0.968 : (uN < 2 / 3 ? 1.028 : 0.986);
+            const teerWave = Math.sin(uN * 18.85 + Math.sin(vN * Math.PI * 4.0) * 0.9) + Math.cos(vN * Math.PI * 6.0 + uN * 6.283) * 0.3;
+            const teer = Math.abs(teerWave) < 0.022 && randDist > 0.16 && randDist < 0.44;
+            const schulter = randDist < 0.10 ? 1.0 + (1.0 - randDist / 0.10) * 0.095 : 1.0;
+            const f = 0.74 * bahnTon * naht * schulter * (1 - 0.29 * gummi) * (teer ? 0.78 : 1.0);
+            r *= f * 0.968; g *= f * 0.992; b *= f * 1.042;
+            a = Math.round(Math.min(242, 28 + 158 * gummi + (naht < 0.92 ? 62 : 0) + (teer ? 76 : 0)));
           }
           d[i] = Math.max(0, Math.min(255, r)); d[i + 1] = Math.max(0, Math.min(255, g));
           d[i + 2] = Math.max(0, Math.min(255, b)); d[i + 3] = a;
@@ -71432,18 +71528,19 @@
       if (bi >= 0 && bd < (half + 4) * (half + 4)) {
         const qNorm = ((x - pts[bi].x) * nrm[bi].x + (z - pts[bi].y) * nrm[bi].y) / half;
         const abstand = Math.abs(qNorm - linie[bi]);
-        const spur = Math.max(0, 1 - abstand / 0.50);
-        // v2.1.45: Deutlicher Anbrems-Gummiabrieb (Doppel-Reifenspur vor harten Kurven) + Scheitel-Gummi + hellere Marbles-Schulter.
-        const doppelRad = Math.exp(-Math.pow((abstand - 0.15) / 0.09, 2)) + Math.exp(-Math.pow((abstand + 0.15) / 0.09, 2)) * 0.35;
-        const bremsDunkel = brems[bi] > 0.38 ? (brems[bi] - 0.38) * 0.16 * Math.min(1, doppelRad) : 0;
-        const randHell = Math.abs(qNorm) > 0.76 ? 0.048 * Math.min(1, (Math.abs(qNorm) - 0.76) / 0.22) : 0;
-        m *= 1 - (0.08 + 0.105 * brems[bi]) * spur * spur - bremsDunkel + randHell;
+        const spur = Math.max(0, 1 - abstand / 0.52);
+        // Deutlicher Ideallinien- & Anbrems-Gummiabrieb (Doppel-Reifenspur auf Geraden + Anbremszonen + Scheitel) & hellere Marbles-Schulter.
+        const doppelRad = Math.exp(-Math.pow((abstand - 0.14) / 0.085, 2)) + Math.exp(-Math.pow((abstand + 0.14) / 0.085, 2)) * 0.45;
+        const bremsDunkel = (0.045 + (brems[bi] > 0.30 ? (brems[bi] - 0.30) * 0.22 : 0)) * Math.min(1, doppelRad);
+        const randHell = Math.abs(qNorm) > 0.76 ? 0.068 * Math.min(1, (Math.abs(qNorm) - 0.76) / 0.22) : 0;
+        m *= 1 - (0.11 + 0.14 * brems[bi]) * spur * spur - bremsDunkel + randHell;
         // Nordschleife: realistische laengere Asphalt-Sanierungsabschnitte (dunklerer frischer Belag im Wechsel mit hellerem Altbelag)
         if (istNord) {
           const abschnitt = Math.sin(bi * 0.017) * 0.55 + Math.sin(bi * 0.049 + 1.3) * 0.45;
           m *= 1 + (abschnitt > 0.25 ? -0.11 : abschnitt < -0.30 ? 0.07 : 0);
         }
       }
+      m = Math.max(0.54, Math.min(1.14, m));
       S[i + 5] *= m; S[i + 6] *= m; S[i + 7] *= m;
     }
     const kw = TRACK_KERB_W, bucht = vfBoxBucht(pts, tiles).b;
@@ -89544,14 +89641,17 @@
   function vfUltraUmwelt(gl, U) {
     // v1.7.32 / v1.8.220 (Leistung): erster Aufbau schnell (jedes 2. Bild eine Seite, fertig in ~0,2 s); danach nur jedes
     // 8. Bild eine Seite aktualisieren (Mip-LOD 3..5 der Umgebung ist weich verwischt; spart 75 % der Cubemap-Szenen-Draws + Mipmaps).
-    const teiler = U.fertig ? 8 : 2;
+    // In der Haubenansicht hoehere Taktrate (alle 2 Bilder eine Seite), damit Wolken, Tribuenen, Bruecken und Baeume scharf ueber den Lack gleiten.
+    const istHaube = typeof vfKameraId === 'function' && vfKameraId() === 'haube';
+    if (U.warHaube !== istHaube) { U.warHaube = istHaube; U.vt = 0; U.vx = 1e9; }
+    const teiler = istHaube ? (U.fertig ? 2 : 1) : (U.fertig ? 8 : 2);
     U.takt = ((U.takt || 0) + 1) % teiler;
     if (U.takt && U.fertig) return true;
-    // v1.8.12 / v1.8.220: die Karte ist fertig und das Auto hat sich kaum bewegt: hoechstens alle 3,5 s neu (Wolken, Regen).
+    // v1.8.12 / v1.8.220: die Karte ist fertig und das Auto hat sich kaum bewegt: hoechstens alle 3,5 s neu (Haube: 0,35 s / 0,05 Einheiten).
     if (U.fertig && U.seite % 6 === 0) {
       const jetzt = performance.now(), dx = VF.x - (U.vx === undefined ? 1e9 : U.vx), dz = VF.y - (U.vz === undefined ? 1e9 : U.vz);
-      const schwelle2 = VF.gel ? 196 : 16;   // auf 1:1-Strecken reicht alle ~7,5 m ein neuer Umgebungszyklus
-      if (dx * dx + dz * dz < schwelle2 && jetzt - (U.vt || 0) < 3500) return true;
+      const schwelle2 = istHaube ? 0.05 : (VF.gel ? 196 : 16);   // auf 1:1-Strecken reicht alle ~7,5 m ein neuer Umgebungszyklus
+      if (dx * dx + dz * dz < schwelle2 && jetzt - (U.vt || 0) < (istHaube ? 350 : 3500)) return true;
       U.vx = VF.x; U.vz = VF.y; U.vt = jetzt;
     }
     if (!U.tiefe) {
@@ -89592,13 +89692,13 @@
     gl.disableVertexAttribArray(H.ap);
     }
     gl.enable(gl.DEPTH_TEST);
-    // Szene vom Dach des Autos aus: Boden, Strecke, Kies, Baeume (ohne Autos).
-    const auge = [VF.x, (VF.hoehe ? vfHzSpieler().z : 0) + 2.2, VF.y];
+    // Szene vom Dach / der Haube des Autos aus: Boden, Strecke, Kies, Baeume, Mauern, Tribuenen & Gebaeude (ohne Autos).
+    const auge = [VF.x, (VF.hoehe ? vfHzSpieler().z : 0) + (istHaube ? 1.55 : 2.2), VF.y];
     const blick = vfBlick(auge, [auge[0] + f[0], auge[1] + f[1], auge[2] + f[2]], o);
     // v1.7.116: Sichtweite bis zur fernsten Zimmerecke (vorher fest 900: in grossen Zimmern fehlten die fernen Waende,
-    // dort stand in der Spiegelung der blaue Himmel).
-    const RB = VF.flaeche && VF.flaeche.raum, weit = RB ? Math.min(6000, Math.max(900, 1.1 * Math.hypot(RB.max[0] - RB.min[0], RB.max[2] - RB.min[2], RB.max[1] - RB.min[1]))) : 900;
-    const pv = vfMal(vfPerspektive(Math.PI / 2, 1, weit > 900 ? 1.0 : 0.3, weit), blick);
+    // dort stand in der Spiegelung der blaue Himmel). Auf echten/Aussenstrecken bzw. Haubenansicht 2800 fuer ferne Tribuenen, Windraeder & Wald.
+    const RB = VF.flaeche && VF.flaeche.raum, weit = RB ? Math.min(6000, Math.max(900, 1.1 * Math.hypot(RB.max[0] - RB.min[0], RB.max[2] - RB.min[2], RB.max[1] - RB.min[1]))) : ((VF.gel || VF.frei || istHaube) ? 2800 : 900);
+    const pv = vfMal(vfPerspektive(Math.PI / 2, 1, RB && weit > 900 ? 1.0 : (weit > 900 ? 0.6 : 0.3), weit), blick);
     U.ort = auge;   // v1.7.116: Aufnahmeort fuer die kastenkorrigierte Spiegelung (60m-material.js)
     VF.umwPass = true;   // die Flaechen lesen die Karte nicht, waehrend in sie gezeichnet wird; Grasbueschel entfallen im Mip-LOD
     try {
@@ -89619,7 +89719,41 @@
         else gl.drawArrays(gl.TRIANGLES, 0, VF.baeume.n);
         gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
       }
-      if (VF.kbaum && typeof vfKbaumMalen === 'function') vfKbaumMalen(gl, pv);   // v1.7.88: Low-Poly-Baeume spiegeln mit
+      if (VF.kbaum && typeof vfKbaumMalen === 'function') vfKbaumMalen(gl, pv);   // v1.7.88: Low-Poly-Baeume & Gebaeude spiegeln mit
+      if (VF.autoMauer) {   // Streckenmauern, rot-weisse Banden & Leitplanken spiegeln in der Haube mit
+        const cull = gl.isEnabled(gl.CULL_FACE); if (cull) gl.disable(gl.CULL_FACE);
+        if (!(typeof vfU3FarbeMalen === 'function' && vfU3FarbeMalen(gl, pv, auge, VF.autoMauer, 1)) && VF.loc) {
+          const L = VF.loc;
+          gl.useProgram(VF.prog);
+          for (let k = 0; k < 16; k++) { L.pv[k] = pv[k]; L.w16[k] = VF_EINS[k]; }
+          gl.uniformMatrix4fv(L.m, false, L.pv); gl.uniformMatrix4fv(L.w, false, L.w16);
+          vfTzSetzen(gl, L); gl.uniform1f(L.alf, 1.0);
+          gl.bindBuffer(gl.ARRAY_BUFFER, VF.autoMauer.b);
+          gl.enableVertexAttribArray(L.p); gl.enableVertexAttribArray(L.c);
+          gl.vertexAttribPointer(L.p, 3, gl.FLOAT, false, 24, 0); gl.vertexAttribPointer(L.c, 3, gl.FLOAT, false, 24, 12);
+          if (typeof vfZeichneTeile === 'function') vfZeichneTeile(gl, VF.autoMauer, typeof vfFrustumEbenen === 'function' ? vfFrustumEbenen(pv) : null, 0, null);
+          else gl.drawArrays(gl.TRIANGLES, 0, VF.autoMauer.n);
+          gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
+        }
+        if (cull) gl.enable(gl.CULL_FACE);
+      }
+      if (VF.deko) {   // Tribuenen, Boxengebaeude, Startbruecken & Tuerme spiegeln in der Haube mit
+        const cull = gl.isEnabled(gl.CULL_FACE); if (cull) gl.disable(gl.CULL_FACE);
+        if (!(typeof vfU3FarbeMalen === 'function' && vfU3FarbeMalen(gl, pv, auge, VF.deko, 1)) && VF.loc) {
+          const L = VF.loc;
+          gl.useProgram(VF.prog);
+          for (let k = 0; k < 16; k++) { L.pv[k] = pv[k]; L.w16[k] = VF_EINS[k]; }
+          gl.uniformMatrix4fv(L.m, false, L.pv); gl.uniformMatrix4fv(L.w, false, L.w16);
+          vfTzSetzen(gl, L); gl.uniform1f(L.alf, 1.0);
+          gl.bindBuffer(gl.ARRAY_BUFFER, VF.deko.b);
+          gl.enableVertexAttribArray(L.p); gl.enableVertexAttribArray(L.c);
+          gl.vertexAttribPointer(L.p, 3, gl.FLOAT, false, 24, 0); gl.vertexAttribPointer(L.c, 3, gl.FLOAT, false, 24, 12);
+          if (typeof vfZeichneTeile === 'function') vfZeichneTeile(gl, VF.deko, typeof vfFrustumEbenen === 'function' ? vfFrustumEbenen(pv) : null, 0, null);
+          else gl.drawArrays(gl.TRIANGLES, 0, VF.deko.n);
+          gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
+        }
+        if (cull) gl.enable(gl.CULL_FACE);
+      }
       if (VF.waende && VF.loc) {   // v1.7.34: Waende/Leitplanken spiegeln mit
         const L = VF.loc;
         gl.useProgram(VF.prog);
@@ -89641,11 +89775,11 @@
     gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, null);
     gl.bindFramebuffer(gl.FRAMEBUFFER, VF.zielFb || null);
     if (U.seite >= 6) U.fertig = true;
-    if (i === 5 || !U.mipFertig) {
+    if (i === 5 || !U.mipFertig || istHaube) {
       gl.bindTexture(gl.TEXTURE_CUBE_MAP, U.tex);
       gl.generateMipmap(gl.TEXTURE_CUBE_MAP);
       gl.texParameteri(gl.TEXTURE_CUBE_MAP, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-      if (U.prefTex && U.fertig) vfUmweltPrefilter(gl, U);
+      if (i === 5 && U.prefTex && U.fertig) vfUmweltPrefilter(gl, U);
       if (U.fertig) U.mipFertig = true;
     }
     return true;
@@ -92910,16 +93044,16 @@
     F.ao = vfFotoProg(gl, VF_FOTO_GLSL + 'uniform vec2 px; uniform float rad; uniform float fpx; uniform float bildNr;'
       + 'void main(){ float d0 = texture2D(tiefe, vuv).r; if (d0 > 0.99999) { gl_FragColor = vec4(1.0); return; }'
       // Weit weg ist der Umkreis kleiner als ein Pixel, und die Tiefe reicht fuer die Neigung nicht mehr (Streifen auf Waenden): dort aus.
-      + ' vec3 P = ort(vuv); float fe = 1.0 - smoothstep(170.0, 420.0, -P.z); if (fe <= 0.0) { gl_FragColor = vec4(1.0); return; }'
+      + ' vec3 P = ort(vuv); float fe = 1.0 - smoothstep(220.0, 520.0, -P.z); if (fe <= 0.0) { gl_FragColor = vec4(1.0); return; }'
       + ' vec3 pr = ort(vuv + vec2(px.x, 0.0)), pl = ort(vuv - vec2(px.x, 0.0)), pu = ort(vuv + vec2(0.0, px.y)), pd = ort(vuv - vec2(0.0, px.y));'
       + ' vec3 dx = abs(pr.z - P.z) < abs(P.z - pl.z) ? pr - P : P - pl; vec3 dy = abs(pu.z - P.z) < abs(P.z - pd.z) ? pu - P : P - pd;'
       + ' vec3 N = normalize(cross(dx, dy)); if (dot(N, P) > 0.0) N = -N;'
-      + ' float rpx = min(rad * fpx / -P.z, 90.0); float w = ign(gl_FragCoord.xy + 5.588238 * bildNr) * 6.2832; float j = ign(gl_FragCoord.yx + 7.0 + 3.1711 * bildNr); float s = 0.0;'
+      + ' float rpx = min(rad * fpx / -P.z, 96.0); float w = ign(gl_FragCoord.xy + 5.588238 * bildNr) * 6.2832; float j = ign(gl_FragCoord.yx + 7.0 + 3.1711 * bildNr); float s = 0.0;'
       // v1.8.220 (Leistung): 7 statt 10 IGN-gedrehte Spiralproben vor dem Tiefen-Weichzeichner (-30 % AO-Texturzugriffe bei gleicher Qualitaet)
       + ' for (int i = 0; i < 7; i++) { float fi = float(i); float r = (fi + j) * 0.142857; float an = w + fi * 2.39996;'
       + '  vec3 v = ort(vuv + vec2(cos(an), sin(an)) * r * rpx * px) - P; float vv = dot(v, v);'
-      + '  s += max(dot(v, N) * inversesqrt(vv + 1e-6) - 0.11, 0.0) * max(1.0 - vv / (rad * rad * 1.6), 0.0); }'
-      + ' gl_FragColor = vec4(vec3(clamp(1.0 - s * 0.29286 * fe, 0.0, 1.0)), 1.0); }');
+      + '  s += max(dot(v, N) * inversesqrt(vv + 1e-6) - 0.085, 0.0) * max(1.0 - vv / (rad * rad * 1.75), 0.0); }'
+      + ' gl_FragColor = vec4(vec3(clamp(1.0 - s * 0.365 * fe, 0.0, 1.0)), 1.0); }');
     // Spiegelungen (Viertelaufloesung): Strahl im Blickraum an der Senkrechten (alle spiegelnden Flaechen sind waagerecht).
     // v2.0.14: autos = 1: gespiegelte Autos kommen aus 60p-spiegelbild.js; Treffer auf Autos (Nummer im Alphakanal bzw. Kugel um das Auto) zaehlen nicht.
     F.ssr = vfFotoProg(gl, VF_FOTO_GLSL + 'uniform sampler2D szene; uniform vec3 oben; uniform float bildNr; uniform vec2 weit; uniform vec2 jit; uniform float autos; uniform vec4 kugel[' + VF_SPB.autos + '];'
@@ -92963,7 +93097,7 @@
       + ' c = c * (1.0 - ra * 0.42) + r.rgb * mix(1.0, o, aoK * 0.35) * ra; } if (spAn > 0.5 && q.a < 0.995) c = spiegelbild(c, 1.0 - q.a, vuv - 0.5); gl_FragColor = vec4(c, 1.0); }');
     // v1.7.116: Lichthof. hell: Licht ueber Weiss auf Viertelaufloesung (4 Proben), streu: breite Gauss-Unschaerfe.
     F.hell = vfFotoProg(gl, 'uniform sampler2D bild; uniform vec2 px;'
-      + 'vec3 ueber(vec2 uv){ vec3 c = texture2D(bild, uv).rgb; return max(c - vec3(1.0), vec3(0.0)) + max(c - vec3(0.92), vec3(0.0)) * 0.6; }'
+      + 'vec3 ueber(vec2 uv){ vec3 c = texture2D(bild, uv).rgb; return max(c - vec3(1.0), vec3(0.0)) + max(c - vec3(0.96), vec3(0.0)) * 0.45; }'
       + 'void main(){ vec3 c = ueber(vuv + px * vec2(-0.5, -0.5)) + ueber(vuv + px * vec2(0.5, -0.5)) + ueber(vuv + px * vec2(-0.5, 0.5)) + ueber(vuv + px * vec2(0.5, 0.5));'
       + ' gl_FragColor = vec4(min(c * 0.25, vec3(16.0)), 1.0); }');
     F.streu = vfFotoProg(gl, 'uniform sampler2D tx; uniform vec2 dir;'
@@ -93001,12 +93135,13 @@
     // dafuer quadratisch: Fugen und Reifen werden satt), Spiegelung ersetzt den Himmel, den der Werkstoff schon spiegelt.
     if (F.hdr) {
       F.mischL = vfFotoProg(gl, 'uniform sampler2D szene; uniform sampler2D ao; uniform sampler2D refl; uniform float aoK; uniform float reflAn;'
-        + 'void main(){ vec4 s = texture2D(szene, vuv); float o = texture2D(ao, vuv).r; vec3 c = s.rgb * mix(1.0, o * o, aoK);'
+        + 'void main(){ vec4 s = texture2D(szene, vuv); float o = texture2D(ao, vuv).r; float lumM = max(max(s.r, s.g), s.b);'
+        + ' vec3 c = s.rgb * mix(1.0, o * o, aoK * (1.0 - smoothstep(1.6, 4.5, lumM)));'
         + ' if (reflAn > 0.5) { vec4 r = texture2D(refl, vuv); float ra = clamp(r.a, 0.0, 0.6); c = c * (1.0 - ra * 0.55) + r.rgb * ra * mix(1.0, o, 0.4); }'
         // Alpha: Spiegelstaerke der Flaeche (Autos und alles Matte 0) fuer das Spiegelbild in der Ausgabe.
         + ' gl_FragColor = vec4(min(c, vec3(60.0)), s.a > 1.0 ? 0.0 : (1.0 - s.a) * mix(1.0, o, 0.4)); }');
       F.hellL = vfFotoProg(gl, 'uniform sampler2D bild; uniform vec2 px;'
-        + 'vec3 ueber(vec2 uv){ vec3 c = min(texture2D(bild, uv).rgb, vec3(24.0)); float m = max(max(c.r, c.g), c.b); return c * smoothstep(1.4, 5.0, m); }'
+        + 'vec3 ueber(vec2 uv){ vec3 c = min(texture2D(bild, uv).rgb, vec3(24.0)); float m = max(max(c.r, c.g), c.b); return c * smoothstep(2.05, 6.2, m); }'
         + 'void main(){ vec3 c = ueber(vuv + px * vec2(-0.5, -0.5)) + ueber(vuv + px * vec2(0.5, -0.5)) + ueber(vuv + px * vec2(-0.5, 0.5)) + ueber(vuv + px * vec2(0.5, 0.5));'
         + ' gl_FragColor = vec4(c * 0.25, 1.0); }');
       // Ausgabe: gestauchtes Licht der Kantenglaettung (gestaucht = 1) oder das Licht selbst, leicht geschaerft, Lichthof,
@@ -93285,7 +93420,8 @@
     const allg = (u) => { gl.uniform2f(u.nf, n, f); gl.uniform2f(u.tanH, tx, ty); };
     const T = ['tiefe', F.tz], hdr = !!(F.hdr && F.ausL), bildNr = hdr && VF.taa && VF.taa.an ? VF.taa.n : 0;
     // 1. Verdeckung, 2. Spiegelung (halbe Aufloesung), je zweimal weich.
-    vfFotoZug(gl, F, F.ao, F.A1, F.hw, F.hh, [T], (u) => { allg(u); gl.uniform2f(u.px, 1 / F.W, 1 / F.H); gl.uniform1f(u.rad, 1.6 * TRACK_UNITS_PER_CM); gl.uniform1f(u.fpx, fpx); gl.uniform1f(u.bildNr, bildNr); });
+    const aoRad = (VF.gel || VF.frei || (VF.flaeche && VF.flaeche.echt) ? 2.15 : 1.75) * TRACK_UNITS_PER_CM;
+    vfFotoZug(gl, F, F.ao, F.A1, F.hw, F.hh, [T], (u) => { allg(u); gl.uniform2f(u.px, 1 / F.W, 1 / F.H); gl.uniform1f(u.rad, aoRad); gl.uniform1f(u.fpx, fpx); gl.uniform1f(u.bildNr, bildNr); });
     // v2.0.14: Autos spiegeln sich als eigenes Bild (60p-spiegelbild.js). Die Suche im Bild laeuft nur noch, wenn die Fahrbahn nass ist (Baeume, Banden, Lichter
     // im Wasser) oder das Spiegelbild aus ist, und mit festem Muster: ein je Bild neues Muster liess die Flecken zucken.
     const b = K.blick, nassJ = vfRegenStaerke(), spb = !VF.spbKaputt && !VF.spbAus, suche = !spb || nassJ > 0.03, taaAn = !!(hdr && F.T && VF.taa && VF.taa.an);
@@ -93298,7 +93434,7 @@
       vfFotoZug(gl, F, F.weich, A, bw, bh, [T, ['tx', B.tex]], (u) => { allg(u); gl.uniform2f(u.dir, 0, d / bh); });
     }
     // 3. Zusammensetzen in C.
-    vfFotoZug(gl, F, hdr ? F.mischL : F.misch, F.C, F.W, F.H, [['szene', F.S.tex], ['ao', F.A1.tex], ['refl', F.R1.tex]].concat(hdr ? [] : [['spiegel', VF.spb && VF.spb.an ? VF.spb.C.tex : null]]), (u) => { gl.uniform1f(u.aoK, hdr ? 0.62 : 0.85); gl.uniform1f(u.reflAn, suche ? 1 : 0); if (!hdr) vfSpbSetzen(gl, u, K, w, h, true); });
+    vfFotoZug(gl, F, hdr ? F.mischL : F.misch, F.C, F.W, F.H, [['szene', F.S.tex], ['ao', F.A1.tex], ['refl', F.R1.tex]].concat(hdr ? [] : [['spiegel', VF.spb && VF.spb.an ? VF.spb.C.tex : null]]), (u) => { gl.uniform1f(u.aoK, hdr ? 0.78 : 0.90); gl.uniform1f(u.reflAn, suche ? 1 : 0); if (!hdr) vfSpbSetzen(gl, u, K, w, h, true); });
     // 3b. Zeitliche Kantenglaettung (60o-kamera.js): aus der kleineren, versetzten Szene wird das volle Bild.
     const taa = !!(hdr && F.T && VF.taa && VF.taa.an);
     if (taa) vfTaaMalen(gl, F, K);
@@ -93318,7 +93454,7 @@
     if (hdr) {
       vfFotoZug(gl, F, F.ausL, null, w, h, [['bild', taa ? F.T[F.ti].tex : F.C.tex], ['hof', F.H1.tex], ['spiegel', VF.spb && VF.spb.an ? VF.spb.C.tex : null]], (u) => {
         vfSpbSetzen(gl, u, K, w, h, false);
-        gl.uniform1f(u.hofK, VF_KAMERA.hof); gl.uniform2f(u.px, 1 / w, 1 / h); gl.uniform1f(u.gestaucht, taa ? 1 : 0); gl.uniform1f(u.scharf, taa ? VF_KAMERA.scharf : 0);
+        gl.uniform1f(u.hofK, VF_KAMERA.hof); gl.uniform2f(u.px, 1 / w, 1 / h); gl.uniform1f(u.gestaucht, taa ? 1 : 0); gl.uniform1f(u.scharf, taa ? VF_KAMERA.scharf : VF_KAMERA.scharf * 0.45);
         gl.uniform1f(u.asp, w / Math.max(1, h)); gl.uniform1f(u.zeit, (performance.now() / 1000) % 100); gl.uniform1f(u.korn, VF_KAMERA.korn);
         gl.uniform1f(u.vign, VF_KAMERA.vignette); gl.uniform1f(u.bel, (VF.belKam || 1) * vfBlitzLicht());   // v2.1.9: Blitz (80k)
       });
@@ -94258,7 +94394,7 @@
   //    Verlauf der letzten Bilder (mit der Tiefe an die neue Stelle gerechnet, auch auf fahrenden Autos) ergibt daraus das volle Bild.
   //    Das glaettet Kanten, Zweige und Halme besser als FXAA und spart rund die Haelfte der Pixelarbeit. vfAufloesung passt die
   //    Pixelzahl an, bevor die Bildraten-Wache (VF_WACHE) Effekte abschalten muss.
-  const VF_KAMERA = { ev: 2.0, kraft: 1.34, satt: 1.24, vignette: 0.10, korn: 0.006, scharf: 0.55, hof: 0.10 };
+  const VF_KAMERA = { ev: 2.18, kraft: 1.58, satt: 1.22, vignette: 0.12, korn: 0.0045, scharf: 0.78, hof: 0.09 };
   const VF_KAMERA_KURVE = [15.5, -40.14, 31.96, -6.868, 0.4298, 0.1191, -0.00232];
   // Tonwertkurve AgX (Troy Sobotka, Naeherung Benjamin Wrensch, MIT): helle Farben laufen wie auf Film ins Weisse aus.
   function vfKameraGlsl() {
@@ -94862,9 +94998,9 @@
   // Licht je Tageszeit (linear, samt Belichtung): s Sonne (Flaeche senkrecht zur Sonne), h Himmel von oben, hz Horizont, z Zenit,
   // d Dunst zur Sonne. Bewoelkt und Regen nehmen die Sonne weg und machen den Himmel grau (vfU3Licht).
   const VF_U3_LICHT = {
-    mittag: { s: [1.10, 1.01, 0.88], h: [0.185, 0.245, 0.345], hz: [0.60, 0.72, 0.86], z: [0.066, 0.168, 0.445], d: [0.92, 0.90, 0.86] },
-    morgen: { s: [1.04, 0.81, 0.55], h: [0.180, 0.215, 0.285], hz: [0.88, 0.73, 0.60], z: [0.105, 0.20, 0.40], d: [1.20, 0.90, 0.62] },
-    abend: { s: [1.06, 0.575, 0.26], h: [0.172, 0.167, 0.218], hz: [1.05, 0.575, 0.335], z: [0.080, 0.113, 0.24], d: [1.55, 0.78, 0.345] },
+    mittag: { s: [1.24, 1.15, 1.00], h: [0.155, 0.228, 0.355], hz: [0.49, 0.69, 0.93], z: [0.030, 0.128, 0.492], d: [0.96, 0.94, 0.90] },
+    morgen: { s: [1.12, 0.86, 0.57], h: [0.158, 0.205, 0.295], hz: [0.84, 0.72, 0.64], z: [0.078, 0.175, 0.43], d: [1.22, 0.91, 0.63] },
+    abend: { s: [1.12, 0.60, 0.27], h: [0.152, 0.158, 0.225], hz: [1.02, 0.575, 0.355], z: [0.062, 0.102, 0.265], d: [1.55, 0.78, 0.35] },
     nacht: { s: [0.074, 0.094, 0.134], h: [0.0275, 0.0360, 0.0570], hz: [0.050, 0.063, 0.100], z: [0.0092, 0.0143, 0.0305], d: [0.060, 0.074, 0.114] },
   };
   function vfU3Licht() {
@@ -94910,7 +95046,7 @@
   }
   // Dunst: Anteil 1 - exp(-(Weg * dichte)^hoch); in 1000 Einheiten (500 m) rund ein Achtel, in 5000 zwei Drittel; im Regen das Sechsfache.
   // Im Garten um die Terrasse gilt der wirkliche Massstab (1 Einheit ~ 1 cm), auf dem Modellflugplatz fast (~ 10 cm): dort ist die Luft klar.
-  const VF_U3_DUNST = { dichte: 1 / 5400, hoch: 1.15, garten: 0.18, rallye: 1.7, flug: 0.15 };
+  const VF_U3_DUNST = { dichte: 1 / 4700, hoch: 1.18, garten: 0.18, rallye: 1.7, flug: 0.15 };
   const VF_U3_SONNE = 'vec3(0.350880, 0.902262, 0.250628)';
   // Gemeinsame GLSL-Teile: Ausgabe, Dunst, Schatten der Autos, Bodenkarte (feste Schatten), Glanz.
   function vfU3Glsl(gl) {
@@ -95088,13 +95224,13 @@
     const X = { gl };
     // Rauschen: r, g weiche Wolken (verschieden), b mittleres Rauschen, a feines Korn.
     X.rausch = vfU3Backen(gl, 512, 512, 'void main(){ gl_FragColor = vec4(fbm(uv, vec2(4.0), 1.0), fbm(uv, vec2(5.0), 7.0), fbm(uv, vec2(16.0), 13.0), 0.5 * vn(uv * 256.0, vec2(256.0), 21.0) + 0.5 * vn(uv * 128.0, vec2(128.0), 23.0)); }', 4);
-    // Asphalt: Splitt in zwei Koernungen im Bitumen. Erst Hoehe (a) und Helligkeit (r), dann r Helligkeit, gb Neigung, a Rauheit.
+    // Asphalt: Splitt in zwei Koernungen im Bitumen + feine Quarz-Glanzkoerner. Erst Hoehe (a) und Helligkeit (r), dann r Helligkeit, gb Neigung, a Rauheit.
     const roh = vfU3Backen(gl, N, N, VF_U3_STEIN_GLSL + 'void main(){ vec3 a = stein(uv, vec2(96.0)), b = stein(uv + 0.37, vec2(190.0)); float g = fbm(uv, vec2(48.0), 5.0);'
       + ' float ha = smoothstep(0.02, 0.42, a.x) * (0.55 + 0.45 * a.y), hb = smoothstep(0.02, 0.5, b.x) * (0.4 + 0.4 * b.y); float da = step(0.34, a.y);'
-      + ' float h = max(ha * da, hb * 0.82) * 0.85 + 0.15 * g; float k = ha * da > hb * 0.82 ? a.y * 1.35 : b.y;'
-      + ' float c = mix(0.30, 0.42 + 0.46 * fract(k * 7.31), smoothstep(0.18, 0.55, h)) * (0.86 + 0.28 * g); gl_FragColor = vec4(c, fract(k * 3.17), g, h); }', 1);
+      + ' float h = max(ha * da, hb * 0.82) * 0.85 + 0.15 * g; float k = ha * da > hb * 0.82 ? a.y * 1.35 : b.y; float qz = step(0.955, fract(k * 19.37)) * smoothstep(0.36, 0.68, h);'
+      + ' float c = mix(0.24, 0.38 + 0.52 * fract(k * 7.31), smoothstep(0.16, 0.54, h)) * (0.84 + 0.30 * g) + qz * 0.22; gl_FragColor = vec4(clamp(c, 0.0, 1.0), fract(k * 3.17), g, h); }', 1);
     X.asphalt = vfU3Backen(gl, N, N, 'void main(){ vec2 e = vec2(1.0 / ' + N + '.0, 0.0); vec4 c = texture2D(q, uv); float dx = texture2D(q, uv + e.xy).a - texture2D(q, uv - e.xy).a, dy = texture2D(q, uv + e.yx).a - texture2D(q, uv - e.yx).a;'
-      + ' gl_FragColor = vec4(c.r, clamp(vec2(dx, dy) * 0.75 + 0.5, 0.0, 1.0), 0.62 + 0.3 * (1.0 - c.a) + 0.1 * (c.g - 0.5)); }', AF, roh);
+      + ' gl_FragColor = vec4(c.r, clamp(vec2(dx, dy) * 0.92 + 0.5, 0.0, 1.0), clamp(0.56 + 0.34 * (1.0 - c.a) + 0.12 * (c.g - 0.5) - step(0.92, c.r) * 0.18, 0.34, 0.94)); }', AF, roh);
     gl.deleteTexture(roh);
     // Kies: runde Steine in drei Groessen, Farbe aus dem Zufall. rg Farbe (hell, warm), b Neigung zur Sonne, a Hoehe.
     const kr = vfU3Backen(gl, N, N, VF_U3_STEIN_GLSL + 'void main(){ vec3 a = stein(uv, vec2(26.0)), b = stein(uv + 0.21, vec2(44.0)), c = stein(uv + 0.63, vec2(80.0));'
@@ -95102,8 +95238,8 @@
       + ' float h = max(ha, max(hb, hc)); float k = h == ha ? a.y : h == hb ? b.y : c.y; gl_FragColor = vec4(fract(k * 11.3), fract(k * 5.7), fbm(uv, vec2(8.0), 3.0), h); }', 1);
     X.kies = vfU3Backen(gl, N, N, 'void main(){ vec2 e = vec2(1.0 / ' + N + '.0, 0.0); vec4 c = texture2D(q, uv); float dx = texture2D(q, uv + e.xy).a - texture2D(q, uv - e.xy).a, dy = texture2D(q, uv + e.yx).a - texture2D(q, uv - e.yx).a;'
       + ' float so = 0.0; for (int i = 1; i <= 6; i++) so = max(so, texture2D(q, uv + vec2(0.814, 0.581) * float(i) * e.x * 2.0).a - c.a - float(i) * 0.055);'
-      + ' vec3 n = normalize(vec3(-dx * 3.2, 1.0, -dy * 3.2)); float l = max(dot(n, vec3(0.3509, 0.9023, 0.2506)), 0.0) * (1.0 - smoothstep(0.02, 0.16, so));'
-      + ' gl_FragColor = vec4(0.45 + 0.55 * c.r, 0.4 + 0.6 * c.g, l * 0.9, 0.25 + 0.75 * smoothstep(0.0, 0.7, c.a)); }', AF, kr);
+      + ' vec3 n = normalize(vec3(-dx * 3.8, 1.0, -dy * 3.8)); float l = max(dot(n, vec3(0.3509, 0.9023, 0.2506)), 0.0) * (1.0 - smoothstep(0.02, 0.16, so));'
+      + ' gl_FragColor = vec4(0.45 + 0.55 * c.r, 0.4 + 0.6 * c.g, l * 0.94, 0.22 + 0.78 * smoothstep(0.0, 0.7, c.a)); }', AF, kr);
     gl.deleteTexture(kr);
     if (vfU3Leicht()) X.wies = vfU3WiesBacken(gl, N);
     X.gras = vfU3GrasBacken(gl, N);
@@ -95126,8 +95262,8 @@
       + 'void main(){ float t = e.y; float w = i0.z; vec2 d = vec2(cos(w), sin(w)), q = vec2(-d.y, d.x); float l = i1.x, b = i1.y * (1.0 - t * t * 0.92);'
       + ' float hz = sin(t * 1.35) * i1.z; vec2 p = i0.xy + d * (l * (1.0 - cos(t * 1.35)) * 0.95 + l * 0.18 * t) + q * (e.x * b + i0.w * l * t * t * 0.4);'
       + ' gl_Position = vec4(p * 2.0 - 1.0, 0.98 - hz * 1.7, 1.0); vh = hz / 0.95; vk = e.x;'
-      + ' float r = i1.w; vec3 g = mix(vec3(0.20, 0.33, 0.085), vec3(0.33, 0.45, 0.13), fract(r * 7.0)); if (r > 0.90) g = vec3(0.60, 0.53, 0.29); else if (r > 0.86) g = vec3(0.42, 0.40, 0.20); vf = g * (0.82 + 0.36 * fract(r * 13.0)); }',
-      'varying vec3 vf; varying float vh; varying float vk; void main(){ float k = 0.16 + 1.05 * smoothstep(0.0, 0.85, vh); k *= 1.0 - 0.22 * abs(vk) - 0.10 * step(vk, 0.0); gl_FragColor = vec4(vf * k * 1.18, clamp(vh, 0.0, 1.0)); }');
+      + ' float r = i1.w; vec3 g = mix(vec3(0.14, 0.29, 0.068), vec3(0.27, 0.41, 0.105), fract(r * 7.0)); if (r > 0.91) g = vec3(0.52, 0.44, 0.22); else if (r > 0.86) g = vec3(0.34, 0.35, 0.15); vf = g * (0.80 + 0.38 * fract(r * 13.0)); }',
+      'varying vec3 vf; varying float vh; varying float vk; void main(){ float k = 0.13 + 1.08 * smoothstep(0.0, 0.85, vh); k *= 1.0 - 0.24 * abs(vk) - 0.10 * step(vk, 0.0); gl_FragColor = vec4(vf * k * 1.18, clamp(vh, 0.0, 1.0)); }');
     if (!P.p) return {};
     let s = 4711; const z = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
     const n0 = VF_U3_GRAS.n, D = new Float32Array(n0 * 16); let n = 0;
@@ -95142,7 +95278,7 @@
     gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
     gl.bindRenderbuffer(gl.RENDERBUFFER, rb); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, N, N); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, rb);
     gl.viewport(0, 0, N, N); gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND);
-    gl.clearColor(0.050, 0.048, 0.022, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.clearColor(0.036, 0.032, 0.016, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.useProgram(P.p);
     gl.bindBuffer(gl.ARRAY_BUFFER, b0); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(eck), gl.STATIC_DRAW); gl.enableVertexAttribArray(P.a.e); gl.vertexAttribPointer(P.a.e, 2, gl.FLOAT, false, 8, 0);
     gl.bindBuffer(gl.ARRAY_BUFFER, b1); gl.bufferData(gl.ARRAY_BUFFER, D.subarray(0, n * 8), gl.STATIC_DRAW);
@@ -95210,15 +95346,34 @@
       + ' float ko = smoothstep(0.80, 0.86, n2.b * 0.55 + r2.a * 0.45) * exp(-w * 0.05); al += vec3(0.055, 0.053, 0.049) * ko;'
       // Staubfilm (60m-material.js): waechst mit der Fahrzeit, die Autos wischen die Ideallinie frei.
       + ' if (staubZeit > 0.0) { float sd = clamp(staubZeit * (1.0 - texture2D(staubTx, (P - staubBox.xy) * staubBox.zw).r) * (0.55 + 0.45 * r2.r + 0.45 * n.a), 0.0, 1.0); al += vec3(0.0300, 0.0285, 0.0255) * sd; ra += 0.13 * sd; mk *= 1.0 - 0.45 * sd; }',
-    // Asphalt: gebackener Splitt, zweimal verschieden gross gelegt (keine sichtbare Wiederholung), Flicken und hellere Raender aus dem Rauschen.
-    // Aufgemalte Linien stehen hell in der Textur (Start und Ziel) bzw. als reine Farbe (rein).
-    asphalt: 'vec4 a1 = texture2D(korn, P * 0.31, -0.8), a2 = texture2D(korn, vec2(P.x * 0.8 - P.y * 0.6, P.x * 0.6 + P.y * 0.8) * 0.077, -0.8);'
-      + ' float h = mix(a1.r, 0.5, 0.1) * 0.75 + a2.r * 0.35, ma = rein ? 1.0 : (1.0 - geo) * smoothstep(0.50, 0.66, dot(t.rgb, vec3(0.3, 0.6, 0.1)));'
-      + ' vec3 gr = vec3(0.128, 0.126, 0.124) * h * (0.72 + 0.40 * r1.r + 0.30 * r3.g) * mix(vec3(1.0), clamp(vc * 1.15, 0.0, 1.4), 0.7); al = mix(gr, (rein ? vc : pow(t.rgb, vec3(2.2))) * 0.62 * (0.72 + 0.5 * a1.r), ma); ra = mix(a1.a, 0.55, ma);'
-      + ' nd = (a1.gb - 0.5) * 0.9 * exp(-w * 0.03) + (a2.gb - 0.5) * 0.15; f0 = 0.035; mk = 0.0;',
-    // Kies: gebackene runde Steine mit eigenem Schatten.
-    kies: 'vec4 k1 = texture2D(korn, P * 0.23), k2 = texture2D(korn, vec2(P.x * 0.6 + P.y * 0.8, P.y * 0.6 - P.x * 0.8) * 0.071); vec3 st = mix(vec3(0.33, 0.29, 0.235), vec3(0.50, 0.475, 0.43), k1.r) * mix(vec3(1.0), vec3(1.10, 0.98, 0.84), k1.g);'
-      + ' al = st * k1.a * mix(0.55 + 0.75 * k1.b, 1.0, smoothstep(40.0, 260.0, w)) * (0.72 + 0.5 * k2.r) * (0.84 + 0.32 * r1.r) * clamp(vc * 1.1, 0.4, 1.3); ra = 0.9; f0 = 0.03;',
+    // Asphalt: dunkler Anthrazit-Rennasphalt mit 3-Skalen-Splittkorn, Quarzglitzern, Gummispur-Ideallinie (t.a + vc + laengs
+    // gezogene Abriebstreifen), Fertigerbahnen & Teernaehten (t.rgb) sowie realistischem Streiflicht-Himmelsschimmer.
+    asphalt: 'vec2 Qp = vec2(P.x * 0.8 - P.y * 0.6, P.x * 0.6 + P.y * 0.8), Rp = vec2(P.x * 0.6 + P.y * 0.8, P.y * 0.6 - P.x * 0.8);'
+      + ' vec4 a1 = texture2D(korn, P * 0.33, -0.8), a2 = texture2D(korn, Qp * 0.083, -0.8), a3 = texture2D(korn, Rp * 0.92, -0.6);'
+      + ' float h = a1.r * 0.56 + a2.r * 0.28 + a3.r * 0.22, ma = rein ? 1.0 : (1.0 - geo) * smoothstep(0.50, 0.66, dot(t.rgb, vec3(0.3, 0.6, 0.1)));'
+      + ' if (gel > 0.5 && !rein) {'
+      + '  float tl = dot(t.rgb, vec3(0.299, 0.587, 0.114)), isBahn = smoothstep(0.085, 0.155, t.a);'
+      + '  float st1 = texture2D(rausch, vec2(vuv.x * 2.8, vuv.y * 0.085)).b, st2 = texture2D(rausch, vec2(vuv.x * 8.6 + 0.17, vuv.y * 0.23)).a;'
+      + '  float skids = smoothstep(0.28, 0.78, st1 * 0.58 + st2 * 0.42);'
+      + '  float gum = clamp(smoothstep(0.15, 0.72, t.a) * (0.66 + 0.48 * skids) + clamp((0.96 - vc.r) * 2.15, 0.0, 0.68) * isBahn * (0.72 + 0.36 * st2), 0.0, 1.0);'
+      + '  float tar = smoothstep(0.76, 0.86, t.a) * isBahn;'
+      + '  vec3 gr = vec3(0.088, 0.090, 0.096) * h * (0.78 + 0.28 * r1.r + 0.20 * r3.g) * clamp(tl * 3.15, 0.56, 1.38) * clamp(vc, 0.50, 1.16);'
+      + '  gr *= mix(1.0, 0.68 + 0.08 * a1.r, gum) * (1.0 - 0.30 * tar);'
+      + '  float qz = smoothstep(0.86, 0.97, a3.r * 0.65 + a1.r * 0.35) * (1.0 - 0.55 * gum) * exp(-w * 0.028);'
+      + '  al = gr + vec3(0.018, 0.019, 0.021) * qz;'
+      + '  ra = mix(clamp(a1.a * 0.90 + 0.08, 0.54, 0.84), 0.48 + 0.08 * a3.r, gum * 0.76); ra = mix(ra, 0.40, tar * 0.85); ra = mix(ra, 0.24, qz * 0.65);'
+      + '  nd = ((a1.gb - 0.5) * 1.05 + (a3.gb - 0.5) * 0.44) * exp(-w * 0.026) * (1.0 - 0.38 * gum) + (a2.gb - 0.5) * 0.22;'
+      + '  f0 = 0.041 + 0.011 * gum + 0.012 * tar + 0.022 * qz; es = 0.85; mk = 0.0;'
+      + ' } else {'
+      + '  vec3 gr = vec3(0.096, 0.097, 0.100) * h * (0.74 + 0.38 * r1.r + 0.28 * r3.g) * mix(vec3(1.0), clamp(vc * 1.08, 0.0, 1.3), 0.7);'
+      + '  al = mix(gr, (rein ? vc : pow(t.rgb, vec3(2.2))) * 0.58 * (0.74 + 0.48 * a1.r), ma); ra = mix(clamp(a1.a * 0.92 + 0.06, 0.52, 0.86), 0.55, ma);'
+      + '  nd = (a1.gb - 0.5) * 0.95 * exp(-w * 0.028) + (a2.gb - 0.5) * 0.18; f0 = 0.040; es = 0.80; mk = 0.0; }',
+    // Kies: warm-goldener europaeischer geharkter Kies (Zolder-Referenz) mit parallelen Harkenrillen und plastischem Kiesel-Relief.
+    kies: 'vec4 k1 = texture2D(korn, P * 0.25, -0.6), k2 = texture2D(korn, vec2(P.x * 0.6 + P.y * 0.8, P.y * 0.6 - P.x * 0.8) * 0.075);'
+      + ' float rPh = (P.x * 1.65 + P.y * 0.82 + r1.r * 2.3 + r3.g * 1.4) * 6.283185, rS = sin(rPh), rC = cos(rPh), rF = 1.0 - smoothstep(45.0, 240.0, w);'
+      + ' vec3 st = mix(vec3(0.255, 0.192, 0.110), vec3(0.455, 0.372, 0.236), k1.r) * mix(vec3(0.95, 0.91, 0.82), vec3(1.13, 0.99, 0.78), k1.g);'
+      + ' al = st * k1.a * mix(0.50 + 0.82 * k1.b, 1.0, smoothstep(40.0, 260.0, w)) * (0.72 + 0.48 * k2.r) * (0.86 + 0.28 * r1.r) * (1.0 + 0.15 * rS * rF) * clamp(vc * 1.05, 0.45, 1.25);'
+      + ' nd = (vec2(k1.r - k2.r, k1.g - 0.5) * 0.74 + vec2(0.89, 0.45) * (rC * 0.44)) * rF; ra = 0.88 - 0.08 * k1.r; f0 = 0.032;',
     beton: 'vec4 b1 = texture2D(korn, P * 0.12); al = mix(al, vec3(0.36, 0.35, 0.33) * clamp(vc, 0.2, 1.2), 0.55) * (0.70 + 0.32 * r1.r + 0.22 * r2.g) * (0.86 + 0.24 * b1.r); ra = 0.78; nd = (b1.gb - 0.5) * 0.3 * exp(-w * 0.03);',
     matte: 'al = al * 0.92 + 0.010; ra = 0.58 + 0.08 * (r2.b - 0.5); vec4 n = texture2D(rausch, P * 1.1); nd = (n.rg - 0.5) * 0.03; mk = 0.10;',
     // Bedruckte Matte (Druckbild): das Foto darauf ist grob, aus der Naehe kommen Splitt (graue Stellen), Druckkorn und leichte Wellen des Stoffs dazu.
@@ -95235,9 +95390,11 @@
       + ' al = mix(al, mix(vec3(0.66, 0.66, 0.64), vec3(0.62, 0.40, 0.035), ge) * (0.66 + 0.40 * a1.r + 0.14 * r2.r), pa * 0.94); ra = mix(ra, 0.55, pa); f0 = 0.035; mk = 0.0;',
     // Waldposter der Modellanlage: matter Fotodruck an der Wand.
     poster: 'al = al * 0.80 + 0.004; ra = 0.55; f0 = 0.035; mk = 0.0;',
-    // Randstreifen: lackierter Kunststoff bzw. Beton, Farbe leicht gebrochen (nie reines Weiss), Reifenabrieb innen.
-    rand: 'al = min(al, vec3(0.78)); al = mix(vec3(dot(al, vec3(0.2126, 0.7152, 0.0722))), al, 0.90) * (0.86 + 0.18 * r2.r) + 0.006; ra = 0.40 + 0.14 * (r2.g - 0.5); mk = 0.55 * t.a;'
-      + ' if (gel > 0.5) { vec4 b1 = texture2D(korn, P * 0.2); al *= (0.62 + 0.5 * b1.r) * (0.80 + 0.36 * r1.g); ra = 0.68; mk = 0.04; }',
+    // Randstreifen: lackierter Kunststoff bzw. verwitterter FIA-Beton-Kerb mit Gummiabrieb & Koernung (nie wie Plastiksticker).
+    rand: 'al = min(al, vec3(gel > 0.5 ? 0.58 : 0.78)); al = mix(vec3(dot(al, vec3(0.2126, 0.7152, 0.0722))), al, gel > 0.5 ? 0.86 : 0.90) * (0.86 + 0.18 * r2.r) + 0.005; ra = 0.40 + 0.14 * (r2.g - 0.5); mk = 0.55 * t.a;'
+      + ' if (gel > 0.5) { vec4 b1 = texture2D(korn, P * 0.28, -0.7), b2 = texture2D(korn, P * 0.085, -0.5); float scuff = smoothstep(0.44, 0.80, r2.b * 0.50 + r1.g * 0.32 + b2.r * 0.18) * (0.55 + 0.45 * r2.r);'
+      + '  al *= (0.64 + 0.46 * b1.r) * (0.84 + 0.28 * r1.r); al = mix(al, vec3(0.036, 0.037, 0.040), scuff * 0.34);'
+      + '  nd = (b1.gb - 0.5) * 0.50 * exp(-w * 0.03) + (b2.gb - 0.5) * 0.12; ra = mix(0.66, 0.48, scuff * 0.55) + 0.10 * (b1.a - 0.5); f0 = 0.038; mk = 0.03; }',
     // Holzboden: jede Diele hat ihren Ton und ihre Maserung (Jahresringe laengs, bei manchen als Bogen), Fasern und Poren, Fuge und Stoss.
     holz: 'vec2 lo, id, br = mass.xy, fu = fwidth(P); float fw;'
       + ' if (mass.z < 0.5) { vec2 q = P.yx / br; float i = floor(q.x); q.y += h1(vec2(i, 3.0)) * 7.0; id = vec2(i, floor(q.y)); lo = fract(q) * br; }'
@@ -95293,12 +95450,15 @@
       + ' sp += sonF * (3.14159 * nl * so * min(ggx(nh, ra) * sicht(nl, nv, ra), 40.0) * fres(f0, max(dot(H, V), 0.0), 0.0));'
       + ' vec3 c = dunst(di * (1.0 - F) + sp, -V, w); gl_FragColor = vec4(raus(c), maske > 0.5 ? 1.0 - clamp(mk, 0.0, 1.0) : 1.0); }', K.kopf);
   }
-  // Wiese: Farbe in grossen Flecken (satt, trocken) und offene Erde; dieselbe Rechnung fuer Boden und Halme (60r-ultra-natur.js).
+  // Wiese: sattes europaeisches Wiesen- & Kleegruen mit organischer Moos-/Stroh-Marmorierung und dunklem Erd-Bankett am Streckenrand (Boden + Halme).
   const VF_U3_WIESE_GLSL = 'uniform vec3 tonA; uniform vec3 tonB; uniform float erdeK;'
     + 'vec3 wiese(vec2 P, float kb, out float er){ vec2 R = vec2(P.x * 0.829 - P.y * 0.559, P.x * 0.559 + P.y * 0.829); vec4 r1 = texture2D(rausch, P * 0.00185), r2 = texture2D(rausch, R * 0.0131), r3 = texture2D(rausch, P * 0.0730);'
-    + ' float gr = r1.r * 0.50 + r2.g * 0.32 + r3.b * 0.18; vec3 to = mix(tonA, tonB, smoothstep(0.44, 0.68, gr)) * (0.74 + 0.52 * r2.r) * vec3(0.94 + 0.12 * r3.r, 1.0, 0.92 + 0.16 * r1.g);'
-    + ' er = clamp(max(smoothstep(0.60, 0.80, r2.g * 0.55 + r3.r * 0.45) * 0.45, kb * (0.95 * smoothstep(0.43, 0.60, r3.r * 0.34 + r3.b * 0.42 + r2.b * 0.24) + 0.20 * kb)), 0.0, 1.0) * erdeK; return to; }'
-    + 'const vec3 ERDE = vec3(0.205, 0.158, 0.105);';
+    + ' float gr = r1.r * 0.48 + r2.g * 0.34 + r3.b * 0.18; float moos = smoothstep(0.58, 0.84, r1.g * 0.55 + r2.b * 0.45);'
+    + ' vec3 to = mix(tonA, tonB, smoothstep(0.42, 0.70, gr)) * (0.68 + 0.56 * r2.r) * vec3(0.92 + 0.14 * r3.r, 1.0, 0.90 + 0.18 * r1.g);'
+    + ' to *= mix(vec3(1.0), vec3(0.76, 0.84, 0.72), moos * 0.38);'
+    + ' float randE = kb * (0.98 * smoothstep(0.30, 0.58, r3.r * 0.36 + r3.b * 0.40 + r2.b * 0.24) + 0.48 * kb);'
+    + ' er = clamp(max(smoothstep(0.58, 0.80, r2.g * 0.55 + r3.r * 0.45) * 0.44 * erdeK, randE * max(erdeK, 0.58)), 0.0, 1.0); return to; }'
+    + 'const vec3 ERDE = vec3(0.095, 0.068, 0.042);';
   function vfU3GrasProg(gl) {
     if (vfU3Leicht()) return vfU3GrasProgL(gl);
     const K = vfU3FlaechenKopf(gl);
@@ -95307,16 +95467,17 @@
     return vfU3Prog(gl, VF_U3_FLAECHE_VS, K.gem + VF_U3_WIESE_GLSL + 'const vec3 WALD = vec3(' + VF_U3_NATUR.laub.map((x) => x.toFixed(4)).join(', ') + '); uniform sampler2D korn; uniform float mass; uniform float nass; uniform float gel; uniform float filz; uniform vec3 mittel;'
       + 'void main(){ vec3 V = auge - vw; float w = length(V); V /= w; vec2 P = vw.xz / mass, R = vec2(P.x * 0.829 - P.y * 0.559, P.x * 0.559 + P.y * 0.829); float wm = w / mass, er; vec3 k = karte(vw, 0.0), to = wiese(P, k.b, er);'
       + ' vec4 g1 = texture2D(korn, P * ' + (1 / VF_U3_GRAS.kachel).toFixed(5) + ', -1.0), g2 = texture2D(korn, R * ' + (0.37 / VF_U3_GRAS.kachel).toFixed(5) + ', -0.8); vec3 q1 = g1.rgb / mittel, q2 = g2.rgb / mittel;'
-      + ' float s1 = dot(q1, vec3(0.3, 0.6, 0.1)), s2 = dot(q2, vec3(0.3, 0.6, 0.1)), st = mix(s1, sqrt(max(s1 * s2, 0.0)), 0.45); vec3 al = to * pow(max(st, 0.02), 1.25) * mix(vec3(1.0), clamp(q1 / max(s1, 0.05), 0.6, 1.5), 0.55);'
-      + ' vec2 so2 = vec2(0.8137, 0.5812); float b1 = texture2D(rausch, P * 0.045).b - texture2D(rausch, P * 0.045 + so2 * 0.014).b, b2 = texture2D(rausch, R * 0.140).b - texture2D(rausch, R * 0.140 + vec2(0.350, 0.937) * 0.014).b, fern = 1.0 - smoothstep(60.0, 420.0, wm);'
-      + ' al *= 1.0 + clamp((b1 * 3.2 + b2 * 2.6) * fern, -0.45, 0.45);'
-      + ' er = clamp(er * (1.25 - 0.8 * g1.a), 0.0, 1.0); if (er > 0.02) { float g3 = texture2D(rausch, P * 0.62, -0.8).a, g4 = texture2D(rausch, R * 0.23, -0.8).a; al = mix(al, ERDE * (0.56 + 0.30 * s2 + 0.20 * s1) * (0.62 + 0.50 * g3 + 0.30 * g4) * mix(vec3(1.0), vec3(0.86, 0.90, 0.92), step(0.70, g4)), er); } al = mix(al, al * 0.66, nass);'
+      + ' float s1 = dot(q1, vec3(0.3, 0.6, 0.1)), s2 = dot(q2, vec3(0.3, 0.6, 0.1)), st = mix(s1, sqrt(max(s1 * s2, 0.0)), 0.45); vec3 al = to * pow(max(st, 0.02), 1.38) * mix(vec3(1.0), clamp(q1 / max(s1, 0.05), 0.58, 1.55), 0.60);'
+      + ' vec2 so2 = vec2(0.8137, 0.5812); float b1 = texture2D(rausch, P * 0.045).b - texture2D(rausch, P * 0.045 + so2 * 0.014).b, b2 = texture2D(rausch, R * 0.140).b - texture2D(rausch, R * 0.140 + vec2(0.350, 0.937) * 0.014).b, fern = 1.0 - smoothstep(60.0, 440.0, wm);'
+      + ' al *= 1.0 + clamp((b1 * 3.6 + b2 * 3.0) * fern, -0.48, 0.48);'
+      + ' if (gel > 0.5 && w < 380.0) { float maeh = sin((P.x * 0.68 + P.y * 0.73) * 0.52) * (1.0 - smoothstep(140.0, 380.0, w)); al *= 1.0 + 0.048 * maeh * (1.0 - er * 0.8); }'
+      + ' er = clamp(er * (1.28 - 0.78 * g1.a), 0.0, 1.0); if (er > 0.02) { float g3 = texture2D(rausch, P * 0.62, -0.8).a, g4 = texture2D(rausch, R * 0.23, -0.8).a; al = mix(al, ERDE * (0.50 + 0.34 * s2 + 0.22 * s1) * (0.58 + 0.52 * g3 + 0.32 * g4) * mix(vec3(1.0), vec3(0.84, 0.86, 0.88), step(0.72, g4)), er); } al = mix(al, al * 0.64, nass);'
       // Teppich: kurzer Flor statt Halme.
       + ' if (filz > 0.5) { float fl = texture2D(rausch, P * 0.93, -1.0).a, f2 = texture2D(rausch, R * 0.37, -0.8).a, fm = texture2D(rausch, R * 0.21).b, fg = texture2D(rausch, P * 0.023).b; al = to * (0.30 + 0.62 * fl + 0.42 * f2 + 0.22 * fm + 0.30 * fg) * (1.0 + clamp((b1 * 1.6 + b2 * 2.0) * fern, -0.3, 0.3)); }'
       + ' vec3 N = vec3(0.0, 1.0, 0.0); if (gel > 0.5) { vec3 g = cross(dFdy(vw), dFdx(vw)); g = normalize(g * (g.y < 0.0 ? -1.0 : 1.0) + vec3(0.0, 1e-7, 0.0)); if (g.y > 0.5) N = g; }'
       + ' float nl = max(dot(N, SONNE), 0.0), ao = 1.0, so = k.r, nv = max(V.y, 0.03), nq = nah2(vw.xz); if (nq < nR) { ao = unterAuto(vw); so *= 1.0 - autoSchatten(vsp); } lDif = lSpe = vec3(0.0); if (nq < ' + VF_U3_NAH.lampe.toFixed(1) + ') lampen(vw, N, V, nv, 0.9, 0.02);'
-      // Flach gesehen sieht man die trockenen Spitzen: heller und blasser. Halme gegen das Licht leuchten gelbgruen durch.
-      + ' float gegen = pow(max(dot(-V, SONNE), 0.0), 3.0), fl = pow(1.0 - max(V.y, 0.0), 4.0); al = mix(al, vec3(al.g) * vec3(1.02, 1.0, 0.66), 0.34 * fl * (1.0 - er));'
+      // Flach gesehen schimmern die Halmspitzen leicht; Halme gegen das Licht leuchten gruengold durch.
+      + ' float gegen = pow(max(dot(-V, SONNE), 0.0), 3.0), fl = pow(1.0 - max(V.y, 0.0), 4.0); al = mix(al, vec3(al.g) * vec3(0.90, 0.98, 0.62), 0.22 * fl * (1.0 - er));'
       // v2.0.37: Auf echten Huegelstrecken (gel > 0.5) entfernte Eifelhaenge als beleuchtete, mehrfarbige Waldkronen statt flacher grauer Flaeche.
       + ' float wFern = gel > 0.5 ? smoothstep(520.0, 2100.0, w) : 0.0;'
       + ' if (wFern > 0.002) { float n1 = texture2D(rausch, P * 0.0014).r, n2 = texture2D(rausch, R * 0.0062).g, n3 = texture2D(rausch, P * 0.024).b;'
@@ -95341,12 +95502,12 @@
       + ' float wD = gel > 0.5 ? min(w, 3400.0) : ((mass > 3.0 && mass < 10.0) ? min(54000.0, w + pow(max(w - 11000.0, 0.0) / 26000.0, 2.0) * 24000.0) : (mass > 1.5 ? w : min(w, 2000.0)));'
       + ' gl_FragColor = vec4(raus(dunst(c, -V, wD)), 1.0); }', K.kopf);
   }
-  // Farben des Rasens je Boden (linear): satt und trocken; erde = Anteil offener Erde.
+  // Farben des Rasens je Boden (linear): sattes europaeisches Wiesen-/Kleegruen; erde = Anteil offener Erde.
   const VF_U3_RASEN = {
-    rasen: { a: [0.088, 0.128, 0.036], b: [0.158, 0.160, 0.066], erde: 0.35 },
-    rore: { a: [0.094, 0.124, 0.042], b: [0.190, 0.172, 0.082], erde: 0.95 },
+    rasen: { a: [0.048, 0.098, 0.024], b: [0.094, 0.118, 0.036], erde: 0.42 },
+    rore: { a: [0.064, 0.100, 0.030], b: [0.145, 0.140, 0.060], erde: 0.95 },
     teppich: { a: [0.044, 0.098, 0.034], b: [0.056, 0.108, 0.040], erde: 0, filz: 1 },
-    garten: { a: [0.078, 0.122, 0.034], b: [0.128, 0.146, 0.055], erde: 0.15 },
+    garten: { a: [0.046, 0.096, 0.024], b: [0.088, 0.114, 0.036], erde: 0.16 },
   };
   const VF_U3_TERRASSE = { rand: 190, mass: 24, tief: -13 };
   // Holz- und Steinboden ohne Zimmer: eine Terrasse mit Kante, drumherum Garten (sonst liefe das Parkett bis zum Horizont).
@@ -95619,16 +95780,25 @@
     try {
       const NL = String.fromCharCode(10);
       gl.getExtension('OES_standard_derivatives');
-      const P = vfU3Prog(gl, 'attribute vec3 p; attribute vec3 n; attribute vec2 uv; attribute vec4 inst; attribute float ih; uniform mat4 m; uniform vec4 einzeln; uniform float einzelnH; uniform float instAn; uniform float wind; uniform float zeit; uniform float schatten; uniform vec2 schR; varying vec2 vuv; varying vec3 vn; varying vec3 vw; varying float vh;'
-        + 'void main(){ vec4 I = instAn > 0.5 ? inst : einzeln; float H0 = instAn > 0.5 ? ih : einzelnH, c = cos(I.z), s = sin(I.z); vec3 q = vec3(c * p.x + s * p.z, p.y, -s * p.x + c * p.z) * I.w + vec3(I.x, H0, I.y); float ph = I.x * 0.071 + I.y * 0.053;'
-        + ' q.xz += wind * I.w * p.y * p.y * vec2(sin(zeit * 1.3 + ph) + 0.35 * sin(zeit * 3.1 + ph * 1.7), 0.6 * cos(zeit * 1.1 + ph * 1.3)); vn = vec3(c * n.x + s * n.z, n.y, -s * n.x + c * n.z); vh = max(q.y - H0, 0.0);'
+      const P = vfU3Prog(gl, 'attribute vec3 p; attribute vec3 n; attribute vec2 uv; attribute vec4 inst; attribute float ih; uniform mat4 m; uniform vec4 einzeln; uniform float einzelnH; uniform float instAn; uniform float wind; uniform float zeit; uniform float schatten; uniform vec2 schR; uniform vec3 rotPiv; uniform vec3 rotAx; uniform float rotW; varying vec2 vuv; varying vec3 vn; varying vec3 vw; varying float vh;'
+        + 'void main(){ vec3 pL = p, nL = n; if (abs(rotW) > 1e-5) { float cr = cos(rotW), sr = sin(rotW); vec3 dR = p - rotPiv; pL = rotPiv + dR * cr + cross(rotAx, dR) * sr + rotAx * (dot(rotAx, dR) * (1.0 - cr)); nL = n * cr + cross(rotAx, n) * sr + rotAx * (dot(rotAx, n) * (1.0 - cr)); }'
+        + ' vec4 I = instAn > 0.5 ? inst : einzeln; float H0 = instAn > 0.5 ? ih : einzelnH, c = cos(I.z), s = sin(I.z); vec3 q = vec3(c * pL.x + s * pL.z, pL.y, -s * pL.x + c * pL.z) * I.w + vec3(I.x, H0, I.y); float ph = I.x * 0.071 + I.y * 0.053;'
+        + ' q.xz += wind * I.w * pL.y * pL.y * vec2(sin(zeit * 1.3 + ph) + 0.35 * sin(zeit * 3.1 + ph * 1.7), 0.6 * cos(zeit * 1.1 + ph * 1.3)); vn = vec3(c * nL.x + s * nL.z, nL.y, -s * nL.x + c * nL.z); vh = max(q.y - H0, 0.0);'
         + ' if (schatten > 0.5) { q.xz -= (q.y - H0) * schR; q.y = H0 + 0.04; } gl_Position = m * vec4(q, 1.0); vuv = uv; vw = q; }',
         'varying vec2 vuv; varying vec3 vn; varying vec3 vw; varying float vh; uniform sampler2D tx; uniform float schatten; uniform vec3 aug;' + vfU3Glsl(gl) + vfU3StrahlGlsl() + vfU3KarteGlsl()
         + 'void main(){ vec3 r = vw - aug; float w = length(r); r /= w; if (schatten > 0.5) { gl_FragColor = vec4(0.0, 0.0, 0.0, 0.78 * sonF.g / (sonF.g + himF.g + 1e-4) * exp(-w * dunstK)); return; }'
         + ' vec4 t = texture2D(tx, vuv); if (t.a < 0.45) discard; vec3 g = cross(dFdx(vw), dFdy(vw)); g = normalize(g * (dot(g, r) > 0.0 ? -1.0 : 1.0) + vec3(0.0, 1e-9, 0.0)); vec3 N = dot(vn, vn) > 0.25 ? normalize(vn) : g; if (dot(N, g) < 0.0) N = -N;'
-        + ' vec3 al = min(pow(t.rgb, vec3(2.2)), vec3(0.78)) * 0.94 + 0.004, k = karte(vw, vh); float nl = max(dot(N, SONNE), 0.0), ob = 0.5 + 0.5 * N.y, bo = smoothstep(0.0, 2.5, vh);'
-        + ' vec3 di = al * (sonF * (nl * k.r) + himF * ((0.30 + 0.70 * ob) * mix(0.55, 1.0, bo) * k.g) + (sonF * (0.85 * k.r) + himF) * vec3(0.110, 0.112, 0.080) * ((1.0 - ob) * mix(0.4, 1.0, bo))' + vfStrLichtGlsl('ob') + ' + strahl(vw, N, 0.06));'
-        + ' float x = 1.0 - max(dot(N, -r), 0.0), F = 0.03 + 0.30 * x * x * x * x * x; gl_FragColor = vec4(raus(dunst(mix(di, mix(horF, himF, 0.5) * k.g, F * 0.8), r, w)), 1.0); }', '#extension GL_OES_standard_derivatives : enable' + NL);
+        + ' vec3 al = min(pow(t.rgb, vec3(2.2)), vec3(0.86)) * 0.96 + 0.002, k = karte(vw, vh); float nl = max(dot(N, SONNE), 0.0), ob = 0.5 + 0.5 * N.y;'
+        + ' float bo = smoothstep(0.0, 3.2, vh), boT = smoothstep(0.0, 0.55, vh), gAO = mix(0.32, 1.0, boT) * mix(0.62, 1.0, bo);'
+        + ' float lum = dot(t.rgb, vec3(0.299, 0.587, 0.114)); float glas = smoothstep(0.025, 0.095, t.b - t.r) * (1.0 - smoothstep(0.22, 0.48, lum)) * (1.0 - abs(N.y) * 0.7);'
+        + ' float met = (1.0 - glas) * smoothstep(0.20, 0.65, lum) * (1.0 - smoothstep(0.05, 0.18, max(abs(t.r - t.g), abs(t.g - t.b))));'
+        + ' vec3 di = al * (sonF * (nl * k.r * mix(0.76, 1.0, boT)) + himF * ((0.18 + 0.82 * ob) * gAO * k.g) + (sonF * (0.85 * k.r) + himF) * vec3(0.095, 0.098, 0.072) * ((1.0 - ob) * mix(0.28, 1.0, bo))' + vfStrLichtGlsl('ob') + ' + strahl(vw, N, 0.06));'
+        + ' vec3 H = normalize(SONNE - r), Rf = reflect(r, N); float nv = max(dot(N, -r), 0.0), nh = max(dot(N, H), 0.0), x = 1.0 - nv, x5 = x * x * x * x * x;'
+        + ' float f0 = mix(0.024, 0.085, glas) + 0.032 * met, F = f0 + (mix(0.14, 0.85, glas) + 0.24 * met) * x5;'
+        + ' vec3 env = mix(horF * 0.85, himF * 1.15, clamp(Rf.y * 1.4, 0.0, 1.0)) * k.g * mix(0.65, 1.0, bo);'
+        + ' float spP = mix(mix(18.0, 48.0, met), 96.0, glas), spK = (mix(0.06, 0.24, met) + 0.72 * glas) * nl * k.r;'
+        + ' vec3 sp = env * F * (0.42 + 0.58 * max(glas, met)) + sonF * (pow(nh, spP) * spK);'
+        + ' gl_FragColor = vec4(raus(dunst(di * (1.0 - F * 0.55) + sp, r, w)), 1.0); }', '#extension GL_OES_standard_derivatives : enable' + NL);
       const a = P.a, da = (x) => (x === undefined ? -1 : x);
       return { p: P.p, u: P.u, u3: true, ap: da(a.p), an: da(a.n), auv: da(a.uv), ai: da(a.inst), aih: da(a.ih), pv: new Float32Array(16) };
     } catch (e) { VF.u3KbAus = true; log('Virtuell: neue Szenerie aus: ' + String(e && e.message || e).slice(0, 300), 'warn'); return null; }
@@ -95679,10 +95849,10 @@
       { id: 'kiefer', w: 288, h: 448, halb: 0.33, huelle: [0.13, 0.14, 1.0, 0.76], xy: [[1920, 448], [2208, 448], [2496, 448], [2784, 448], [3072, 448], [3360, 448], [3648, 448], [0, 896]], kasten: [-0.7409, -0.7409, 0.352, 0.352], r: 0.342 },
       { id: 'busch', w: 448, h: 256, halb: 0.9, huelle: [0.9, 1.0, 0.83, 0.26], xy: [[1568, 1344], [2016, 1344], [2464, 1344], [2912, 1344], [3360, 1344], [0, 1792], [448, 1792], [896, 1792]], kasten: [-1.2274, -1.2274, 0.8385, 0.8385], r: 0.829 },
     ],
-    // Farben (linear): Blatt im Auflicht, Blatt im Durchlicht, Rinde; Abweichung je Art.
-    laub: [0.092, 0.134, 0.038], durch: [0.150, 0.206, 0.034], rinde: [0.170, 0.143, 0.112],
-    ton: [[1, 1, 1], [1.10, 1.10, 0.95], [1.16, 1.10, 1.05], [0.70, 0.80, 1.05], [0.66, 0.78, 1.10], [0.86, 0.90, 1.10], [1.04, 1.06, 0.92]],
-    sicht: 1750, dicht: 2600,
+    // Farben (linear): sattes europaeisches Waldlaub im Auflicht, Durchlicht, Rinde; Abweichung je Art (dunkle Kiefern/Fichten).
+    laub: [0.062, 0.106, 0.029], durch: [0.128, 0.186, 0.032], rinde: [0.135, 0.112, 0.086],
+    ton: [[0.96, 1.02, 0.94], [1.06, 1.08, 0.92], [1.14, 1.08, 0.98], [0.62, 0.76, 0.92], [0.56, 0.72, 0.96], [0.76, 0.86, 0.96], [0.92, 1.02, 0.88]],
+    sicht: 1950, dicht: 2800,
   };
   function vfU3Mobil() { return vfHandy(); }   // Handy und Tablet: kleinere Bilder, weniger Halme
   const VF_U3_KLEIN = { baeume_s: 2048, baeume_h: 2048, baeume_r: 1024 };
@@ -95874,15 +96044,34 @@
       : 'attribute vec3 p; uniform vec3 right; uniform vec3 up; uniform vec3 fwd; uniform vec2 halb; uniform float ez; varying vec3 vdir; void main(){ gl_Position = vec4(p.xy, ez, 1.0); vdir = fwd + right * (p.x * halb.x) + up * (p.y * halb.y); }',
       (backen ? 'varying vec2 vq;' : 'varying vec3 vdir;') + vfU3Glsl(gl) + (vfGl2UboAktiv(gl) ? '' : 'uniform vec3 zenF; ') + 'uniform sampler2D wolk; uniform sampler2D wolkB; uniform sampler2D ring; uniform vec4 an; uniform vec4 ringE; uniform vec2 lodK; uniform float nachtK; uniform float umwelt; uniform vec3 unten;'
       + 'float hz1(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }'
-      // Wolkenbild: Sonnenanteil, Durchsicht, Himmelsanteil; zum Horizont im Dunst.
+      + 'float cHash(vec2 p){ vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }'
+      + 'float cNoise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(cHash(i), cHash(i + vec2(1.0, 0.0)), f.x), mix(cHash(i + vec2(0.0, 1.0)), cHash(i + vec2(1.0, 1.0)), f.x), f.y); }'
+      + 'float cFbm(vec2 p){ float v = 0.0, a = 0.52; mat2 m = mat2(0.80, -0.60, 0.60, 0.80); for (int i = 0; i < 4; i++) { v += a * cNoise(p); p = m * p * 2.06 + vec2(13.7, 7.3); a *= 0.48; } return v; }'
+      // Wolkenbild (bedeckt/Regen): Sonnenanteil, Durchsicht, Himmelsanteil; zum Horizont im Dunst.
       + 'vec3 wolken(vec3 c, vec4 k, float hz, float hb){ return c * k.g + mix(k.r * k.r * 2.8125 * sonF + k.b * hb * himF, horF * 0.98 * (1.0 - k.g), hz); }'
       + 'void main(){ vec3 d = ' + (backen ? 'vec3(sin(vq.x) * cos(vq.y), sin(vq.y), cos(vq.x) * cos(vq.y))' : 'normalize(vdir)') + '; float dipR = ringE.w * 0.0174533, yH = max(d.y + dipR * smoothstep(0.45, 0.0, max(d.y, 0.0)), 0.0), y = yH, g = max(dot(d, SONNE), 0.0); vec2 hd = d.xz * inversesqrt(dot(d.xz, d.xz) + 1e-5); float s = max(dot(hd, vec2(0.8137, 0.5812)), 0.0);'
-      + ' float f = 0.82 * exp(-5.2 * y) + 0.18 * exp(-26.0 * y); vec3 c = mix(zenF, horF, f) * mix(1.0, 0.86 + 0.30 * g * g, smoothstep(0.0, 0.3, y)); c = mix(c, dunF, s * s * 0.8 * exp(-9.0 * y));'
-      + ' c += dunF * (0.28 * pow(g, 32.0) + 1.5 * pow(g, 350.0)) * (1.0 - an.y); if (umwelt < 0.5) c += sonF * 30.0 * smoothstep(0.999984, 0.999992, g) * (1.0 - an.y);' + (vfU3Leicht() ? '' : ' else if (hdrAus_ > 0.5) c += sonF * (18.0 * smoothstep(0.9965, 0.9994, g) + 4.5 * pow(g, 96.0)) * (1.0 - an.y);')
+      + ' float f = 0.78 * exp(-4.4 * y) + 0.22 * exp(-20.0 * y); vec3 c = mix(zenF, horF, f) * mix(1.0, 0.88 + 0.28 * g * g, smoothstep(0.0, 0.35, y)); c = mix(c, dunF, s * s * 0.62 * exp(-7.5 * y));'
+      + ' c += dunF * (0.24 * pow(g, 24.0) + 0.55 * pow(g, 96.0) + 1.6 * pow(g, 360.0)) * (1.0 - an.y); if (umwelt < 0.5) c += sonF * 30.0 * smoothstep(0.999984, 0.999992, g) * (1.0 - an.y);' + (vfU3Leicht() ? '' : ' else if (hdrAus_ > 0.5) c += sonF * (18.0 * smoothstep(0.9965, 0.9994, g) + 4.5 * pow(g, 96.0)) * (1.0 - an.y);')
       // Sterne: ein runder Punkt in wenigen Zellen eines Gitters am Himmel.
       + ' if (nachtK > 0.0 && d.y > 0.02) { vec2 q = d.xz / (d.y + 0.25) * 170.0; float r = hz1(floor(q)); c += vec3(0.75, 0.83, 1.0) * (step(0.993, r) * smoothstep(0.42, 0.05, length(fract(q) - 0.5)) * smoothstep(0.02, 0.25, d.y) * nachtK * (0.05 + 0.40 * pow(fract(r * 977.0), 3.0))); }'
-      + ' float u = atan(d.x, d.z) * 0.15915494; if (y > 0.0) { vec2 q = vec2(u, 1.0 - sqrt(asin(min(y, 1.0)) * 0.63661977)); float hz = (1.0 - exp(-0.075 / max(y, 0.004))) * 0.85; vec3 b = c;'
-      + '  if (an.x > 0.5) c = wolken(b, ' + hol('wolk', 'q', 'lodK.x') + ', hz, 1.15); if (an.y > 0.0) c = mix(c, wolken(b, ' + hol('wolkB', 'q', 'max(lodK.x - 1.0, 0.0)') + ', hz, 3.6), an.y); }'
+      + ' float u = atan(d.x, d.z) * 0.15915494; if (y > 0.002) { vec2 q = vec2(u, 1.0 - sqrt(asin(min(y, 1.0)) * 0.63661977)); float hz = (1.0 - exp(-0.070 / max(y, 0.004))) * 0.85; vec3 b = c;'
+      + '  if (an.x > 0.5) {'
+      + '   float wk = ' + hol('wolk', 'q', 'lodK.x') + '.g;'
+      + '   vec2 cw = d.xz / (y + 0.24), cRot = vec2(cw.x * 0.82 - cw.y * 0.57, cw.x * 0.57 + cw.y * 0.82);'
+      + '   float cWarp = cFbm(cRot * 0.42 + vec2(1.7, 3.1));'
+      + '   float cir1 = cFbm(vec2(cRot.x * 0.55, cRot.y * 1.85) + cWarp * 1.15), cir2 = cNoise(vec2(cRot.x * 1.35, cRot.y * 4.2) + cWarp * 1.8);'
+      + '   float cirrus = smoothstep(0.45, 0.84, cir1 * 0.76 + cir2 * 0.24) * smoothstep(0.02, 0.17, y) * (1.0 - an.y * 0.85);'
+      + '   vec3 cirCol = mix(sonF * (0.94 + 0.34 * pow(g, 6.0)) + mix(himF, horF, 0.55) * 0.92, horF * 0.98, hz * 0.78);'
+      + '   c = mix(c, cirCol, cirrus * 0.56);'
+      + '   vec2 mp = d.xz / (y + 0.17); float mBase = cFbm(mp * 0.70 + vec2(4.2, -2.6)) + (1.0 - wk) * 0.06 * smoothstep(0.18, 0.42, y);'
+      + '   float mDet = cFbm(mp * 1.90 + vec2(-3.1, 5.4));'
+      + '   float mDen = smoothstep(0.57, 0.84, mBase * 0.74 + mDet * 0.26) * smoothstep(0.08, 0.28, y) * (1.0 - an.y);'
+      + '   if (mDen > 0.002) { float mSun = cFbm((mp + SONNE.xz * 0.18) * 0.70 + vec2(4.2, -2.6));'
+      + '    float lit = clamp(0.58 + (mBase - mSun) * 2.5 + y * 0.34, 0.10, 1.0), hg = 0.20 * pow(g, 8.0) + 0.34 * pow(g, 32.0);'
+      + '    vec3 cTop = sonF * (1.26 + hg) + himF * 0.80, cBot = sonF * 0.12 + himF * 1.15 + horF * 0.18;'
+      + '    vec3 cumCol = mix(mix(cBot, cTop, lit), horF * 0.96, hz * 0.72); c = mix(c, cumCol, mDen * 0.84); }'
+      + '  }'
+      + '  if (an.y > 0.0) c = mix(c, wolken(b, ' + hol('wolkB', 'q', 'max(lodK.x - 1.0, 0.0)') + ', hz, 3.6), an.y); }'
       // v2.0.41: Waldrand-Ring ohne vertikales Verschmieren unterhalb E0 (nahtloser Uebergang in fernen Erddunst erdHz) und mit Hoehenflug-Horizontabsenkung (ringE.w).
       + ' float deg = asin(clamp(d.y, -1.0, 1.0)) * 57.29578, e = (deg + ringE.w - ringE.x) * ringE.y;'
       + ' bool istFlug = ringE.z > 15000.0;'
@@ -95890,7 +96079,7 @@
       + ' if (istFlug) c = mix(c, erdHz, smoothstep(0.15, -0.35, deg + ringE.w));'
       + ' float bFade = istFlug ? smoothstep(0.02, 0.22, e) : smoothstep(-0.06, 0.02, e);'
       + ' if (an.z > 0.5 && bFade > 0.002 && e < 0.998) { vec4 r = ' + hol('ring', 'vec2(u + 0.5, clamp(e, 0.004, 0.996))', 'lodK.y') + '; if (r.a > 0.004) { r.rgb /= r.a;'
-      + '  vec3 w = ' + n3(VF_U3_NATUR.laub) + ' * vec3(1.02, 1.02, 1.1) * (sonF * (r.r * r.r * 1.35) + himF * (0.08 + 1.4 * r.g * r.g));'
+      + '  vec3 w = ' + n3(VF_U3_NATUR.laub) + ' * vec3(0.96, 1.02, 1.08) * (sonF * (r.r * r.r * 1.45) + himF * (0.05 + 1.32 * r.g * r.g));'
       + '  vec3 rc = dunst(w, d, r.b * r.b * ringE.z); if (istFlug) rc = mix(erdHz, rc, smoothstep(0.02, 0.28, e));'
       + '  c = mix(c, rc, r.a * bFade); } }'
       + ' if (umwelt > 0.5 && d.y < 0.0) c = mix(c, unten, smoothstep(0.0, 0.06, -d.y));'
@@ -96100,7 +96289,7 @@
       + ' float ri = clamp(1.0 - k.b * 3.3333, 0.0, 1.0), du = clamp((k.b - 0.3) * 1.42857, 0.0, 1.0); vec3 lb = ' + n3(V.laub) + ' * vton, ri3 = ' + n3(V.rinde) + ';'
       // Schnee liegt dort, wo der Himmel hinkommt (Oberseite der Aeste).
       + ' if (vsn > 0.0) { float sf = smoothstep(0.50, 0.78, k.g + max(vsn - 1.0, 0.0) * 0.8 + (' + hol('rausch', 'px * 0.011', 'lo + 2.5') + '.b - 0.5) * 0.5) * min(vsn, 1.0) * 0.85; lb = mix(lb, vec3(0.80, 0.83, 0.87), sf); ri3 = mix(ri3, vec3(0.80, 0.83, 0.87), sf); du *= 1.0 - sf; }'
-      + ' vec3 c = mix(mix(lb, ' + n3(V.durch) + ' * vton, du), ri3, ri) * sonF * (k.r * k.r * 1.25 * vl.x) + mix(lb * 1.18, ri3, ri) * (himF * ((0.07 + 1.44 * k.g * k.g) * vl.y)' + (leicht ? (vfU3Dunkel() ? ' + vstr * (0.15 + 0.95 * k.g)' : '') : ' + (slN > 0.5 ? strahl(vw, vec3(0.0, 1.0, 0.0), 1.0) * (0.15 + 0.95 * k.g) : vec3(0.0))') + ');'
+      + ' float krRim = smoothstep(0.45, 0.95, k.r) * (1.0 - ri); vec3 c = mix(mix(lb, ' + n3(V.durch) + ' * vton, du), ri3, ri) * sonF * (k.r * k.r * (1.42 + 0.22 * krRim) * vl.x) + mix(lb * 1.12, ri3, ri) * (himF * ((0.045 + 1.38 * k.g * k.g * (0.35 + 0.65 * k.g)) * vl.y)' + (leicht ? (vfU3Dunkel() ? ' + vstr * (0.15 + 0.95 * k.g)' : '') : ' + (slN > 0.5 ? strahl(vw, vec3(0.0, 1.0, 0.0), 1.0) * (0.15 + 0.95 * k.g) : vec3(0.0))') + ');'
       + (leicht ? ' gl_FragColor = vec4(raus(mix(c, vdu.rgb, vdu.a)), mix(1.0, al, zitter)); }' : ' vec3 r = vw - auge; float w = length(r); gl_FragColor = vec4(raus(dunst(c, r / w, w)), 1.0); }'), '#extension GL_OES_standard_derivatives : enable' + String.fromCharCode(10) + (lod ? '#extension GL_EXT_shader_texture_lod : enable' + String.fromCharCode(10) : ''));
   }
   // Liste und Puffer der Fahrt (nach dem Umschalten der Baeume neu).
@@ -96122,7 +96311,7 @@
     // v2.0.37: 65536 statt 16384 -> sicher fuer >20.000 mehrreihige Eifelwald-Baeume auf der Nordschleife ohne Index-Ueberlauf.
     for (let i = 0; i < B.n; i++) { const x = B.D[i * 12] - B.x, z = B.D[i * 12 + 2] - B.z, d = x * x + z * z; if (d < f2) K[n++] = Math.floor(d) * 65536 + i; }
     const istFlugS = !!(VF.frei && VF.frei.flugplatz);
-    const dichtMax = B.n > 8000 ? (vfU3Mobil() ? 1500 : (vfU3Leicht() ? 1850 : 3400)) : (istFlugS ? (vfU3Mobil() ? 1200 : (vfU3Leicht() ? 2000 : 2800)) : VF_U3_NATUR.dicht);
+    const dichtMax = B.n > 8000 ? (vfU3Mobil() ? 1500 : (vfU3Leicht() ? 1850 : 3400)) : (B.n > 1500 ? (vfU3Mobil() ? 1500 : (vfU3Leicht() ? 1850 : 3000)) : (istFlugS ? (vfU3Mobil() ? 1200 : (vfU3Leicht() ? 2000 : 2800)) : VF_U3_NATUR.dicht));
     const S = K.subarray(0, n).sort(), m = Math.min(n, dichtMax);
     for (let i = 0; i < m; i++) { const o = (S[i] % 65536) * 12; for (let j = 0; j < 12; j++) B.S[i * 12 + j] = B.D[o + j]; }
     B.zahl = m;
@@ -96155,7 +96344,7 @@
     }
     const P = N.P.baum, B = vfU3BaeumeBereit(gl, N);
     if (!B.n) return;
-    vfU3BaeumeSortieren(gl, B, auge, VF.flaeche && VF.flaeche.terr ? 5200 : ((VF.frei && VF.frei.flugplatz) ? 4800 : (B.n > 8000 ? 2250 : VF_U3_NATUR.sicht)));
+    vfU3BaeumeSortieren(gl, B, auge, VF.flaeche && VF.flaeche.terr ? 5200 : ((VF.frei && VF.frei.flugplatz) ? 4800 : (B.n > 8000 ? 2250 : (B.n > 1500 ? 2050 : VF_U3_NATUR.sicht))));
     if (!B.zahl) return;
     let R = null;
     try {
@@ -96218,12 +96407,16 @@
     gl.bindFramebuffer(gl.FRAMEBUFFER, VF.zielFb || null);
     K.fertig = true;
   }
-  // Streifen beidseits der Bahn (1 an der Kante, 0 nach VF_U3_KARTE.erde Einheiten).
+  // Streifen beidseits der Bahn (1 an der Kante, 0 nach VF_U3_KARTE.erde bzw. 4.2 E auf echten Strecken): natuerliches Erd-Bankett an Kerbs & Armco.
   function vfU3KarteRand(gl) {
-    const a = [], p = VF.rallye ? [] : VF.pts, m = VF.nrm, hw = vfHalbW() + 0.2, w = VF_U3_KARTE.erde;
-    if (!VF.gel && m && !(VF.flaeche && VF.flaeche.terr) && !(VF.frei && VF.frei.flugplatz)) for (let i = 0; i + 1 < p.length; i++) for (const s of [1, -1]) {
+    const a = [], p = VF.rallye ? [] : VF.pts, m = VF.nrm, gel = !!VF.gel, hw0 = vfHalbW() + (gel ? TRACK_KERB_W - 0.25 : 0.2), w = gel ? 4.2 : VF_U3_KARTE.erde;
+    const bucht = gel && VF.boxBucht && VF.boxBucht.b ? VF.boxBucht.b : null, gasse = gel && VF.tiles && (VF.tiles.find((x) => x && x.gasse) || {}).gasse;
+    const st = p && p.length > 3000 ? 2 : 1;
+    if (m && p && p.length > 2 && !(VF.flaeche && VF.flaeche.terr) && !(VF.frei && VF.frei.flugplatz)) for (let i = 0; i + st < p.length; i += st) for (const s of [1, -1]) {
+      const hw = (k) => hw0 + (bucht && !gasse && s === VF_BOX_SEITE ? (bucht[k] || 0) : 0);
       const e = (k, d, u) => [p[k].x + m[k].x * d * s, p[k].y + m[k].y * d * s, u, 0, 2];
-      a.push(...e(i, hw, 1), ...e(i + 1, hw, 1), ...e(i + 1, hw + w, 0), ...e(i, hw, 1), ...e(i + 1, hw + w, 0), ...e(i, hw + w, 0));
+      const h0 = hw(i), h1 = hw(i + st);
+      a.push(...e(i, h0, 1), ...e(i + st, h1, 1), ...e(i + st, h1 + w, 0), ...e(i, h0, 1), ...e(i + st, h1 + w, 0), ...e(i, h0 + w, 0));
     }
     const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(a), gl.STATIC_DRAW);
     return { b, n: a.length / 5 };
@@ -96273,14 +96466,14 @@
   // wie gemaeht, in der Wiese hoeher und fleckig. Farbe, Erde und Schatten rechnet der Eckenshader je Bueschel aus derselben Formel wie der
   // Boden (wiese()), daher stehen sie nicht als Fremdkoerper darauf und kosten je Pixel nur einen Texturzugriff.
   // Zellen entstehen beim Naeherkommen (hoechstens zwei je Bild) und werden nach VF_U3_HALME.sicht Einheiten weggelassen.
-  const VF_U3_HALME = { zelle: 12, sicht: 44, je: 900, rand: 12 };
+  const VF_U3_HALME = { zelle: 12, sicht: 50, je: 1080, rand: 10 };
   function vfU3HalmeBacken(gl) {
     const P = vfU3Prog(gl, 'attribute vec4 a; attribute vec2 b; varying vec4 v; void main(){ gl_Position = vec4(a.xy * 2.0 - 1.0, 0.0, 1.0); v = vec4(a.zw, b); }',
-      'varying vec4 v; void main(){ float t = v.x, s = v.y; gl_FragColor = vec4((0.20 + 0.80 * pow(t, 0.70)) * (1.0 - 0.26 * abs(s) - 0.10 * step(s, 0.0)) * v.w, v.z, t, 1.0); }');
+      'varying vec4 v; void main(){ float t = v.x, s = v.y; gl_FragColor = vec4((0.16 + 0.84 * pow(t, 0.75)) * (1.0 - 0.26 * abs(s) - 0.10 * step(s, 0.0)) * v.w, v.z, t, 1.0); }');
     const rnd = vfZufall(515), a = [], W = 1024, H = 512;
     // Vier Bilder 512 x 256 (zwei mal zwei), Seitenverhaeltnis im Spiel etwa 4 : 1 (Halme entsprechend schmal gemalt).
-    for (let k = 0; k < 4; k++) for (let i = 0; i < 84; i++) {
-      const vorn = i / 84, x0 = 0.04 + rnd() * 0.92, rand = Math.min(1, Math.min(x0, 1 - x0) / 0.16), l = (0.34 + 0.60 * Math.pow(rnd(), 1.3)) * (0.45 + 0.55 * rand), nei = (rnd() - 0.5) * 0.16, br = 0.0050 + 0.0045 * rnd(), dreh = rnd(), hell = 0.62 + 0.38 * vorn + 0.12 * (rnd() - 0.5);
+    for (let k = 0; k < 4; k++) for (let i = 0; i < 96; i++) {
+      const vorn = i / 96, x0 = 0.04 + rnd() * 0.92, rand = Math.min(1, Math.min(x0, 1 - x0) / 0.16), l = (0.34 + 0.62 * Math.pow(rnd(), 1.25)) * (0.45 + 0.55 * rand), nei = (rnd() - 0.5) * 0.16, br = 0.0052 + 0.0046 * rnd(), dreh = rnd(), hell = 0.60 + 0.40 * vorn + 0.12 * (rnd() - 0.5);
       const pt = (t) => [x0 + nei * (0.3 * t + 0.7 * t * t) * l, 0.008 + l * t * (1 - 1.2 * Math.abs(nei) * t)];
       const q = (p, s, t) => { const w = br * (1 - Math.pow(t, 1.8) * 0.92); a.push(((k & 1) + Math.max(0.004, Math.min(0.996, p[0] + s * w))) / 2, ((k >> 1) + Math.min(0.985, p[1])) / 2, t, s, dreh, hell); };
       for (let n = 0; n < 5; n++) { const t0 = n / 5, t1 = (n + 1) / 5, p0 = pt(t0), p1 = pt(t1); q(p0, -1, t0); q(p0, 1, t0); q(p1, 1, t1); q(p0, -1, t0); q(p1, 1, t1); q(p1, -1, t1); }
@@ -96304,13 +96497,13 @@
       + ' vec2 r = normalize(vec2(c.y, -c.x) + c * (i1.z - 0.5) * 1.1); vec3 p = i0.xyz + vec3(r.x, 0.0, r.y) * (e.x * i1.y) + vec3(0.0, e.y * h, 0.0);'
       + ' p.xz += vec2(sin(zeit * 1.3 + i0.x * 0.11 + i0.z * 0.07), cos(zeit * 0.9 + i0.x * 0.05)) * (e.y * e.y * h * 0.06); gl_Position = m * vec4(p, 1.0); vw = p;'
       + ' vt = vec2(mod(i1.x, 2.0) + 0.5 + e.x * 0.497, floor(i1.x * 0.5) + e.y * 0.985 + 0.004) * 0.5;'
-      + ' float er; vec3 k = karte(vec3(i0.x, 0.0, i0.z), 0.0), to = wiese(i0.xz, k.b, er); to = mix(to, vec3(to.g) * vec3(1.30, 1.10, 0.60), clamp(0.50 * er + 0.22 * i1.w, 0.0, 1.0)); to *= mix(1.0, 0.62, nass) * (0.90 + 0.22 * fract(i1.w * 7.0));'
-      + ' vec3 bl = normalize(p - auge); float gegen = pow(max(dot(bl, SONNE), 0.0), 2.0), fl = pow(1.0 - max(-bl.y, 0.0), 4.0); to = mix(to, vec3(to.g) * vec3(1.02, 1.0, 0.66), 0.30 * fl);'
-      + ' vf = to; vd = to * vec3(1.3, 1.35, 0.5) * sonF * (gegen * k.r * 0.45); vk = vec4(k.r, k.g, clamp(1.25 - 0.75 * er, 0.0, 1.0), i1.w); vs = strahl(vec3(i0.x, i0.y + 0.1, i0.z), vec3(0.0, 1.0, 0.0), 0.75)' + vfStrLichtGlsl() + '; }',
+      + ' float er; vec3 k = karte(vec3(i0.x, 0.0, i0.z), 0.0), to = wiese(i0.xz, k.b, er); to = mix(to, vec3(to.g) * vec3(1.16, 1.06, 0.56), clamp(0.46 * er + 0.20 * i1.w, 0.0, 1.0)); to *= mix(1.0, 0.62, nass) * (0.88 + 0.24 * fract(i1.w * 7.0));'
+      + ' vec3 bl = normalize(p - auge); float gegen = pow(max(dot(bl, SONNE), 0.0), 2.0), fl = pow(1.0 - max(-bl.y, 0.0), 4.0); to = mix(to, vec3(to.g) * vec3(0.92, 0.98, 0.60), 0.20 * fl);'
+      + ' vf = to; vd = to * vec3(1.22, 1.32, 0.48) * sonF * (gegen * k.r * 0.42); vk = vec4(k.r, k.g, clamp(1.25 - 0.80 * er, 0.0, 1.0), i1.w); vs = strahl(vec3(i0.x, i0.y + 0.1, i0.z), vec3(0.0, 1.0, 0.0), 0.75)' + vfStrLichtGlsl() + '; }',
       'varying vec2 vt; varying vec3 vw; varying vec3 vf; varying vec3 vd; varying vec4 vk; varying vec3 vs; uniform vec3 auge; uniform sampler2D halme; uniform float zitter; uniform float bildNr;' + vfU3Glsl(gl)
       + 'void main(){ vec4 a = texture2D(halme, vt, -0.7); float al = clamp((a.a - 0.40) / max(fwidth(a.a) * 1.1, 0.10) + 0.5, 0.0, 1.0) * vk.z;'
       + (leicht ? ' if (al <= mix(0.5, 0.10, zitter)) discard;' : ' if (al <= mix(0.5, fract(52.9829189 * fract(dot(gl_FragCoord.xy + 5.588238 * bildNr, vec2(0.06711056, 0.00583715)))) * 0.98 + 0.01, zitter)) discard;')
-      + ' vec3 r = vw - auge; float w = length(r); r /= w; vec3 g = mix(vf, vec3(vf.g) * vec3(1.45, 1.22, 0.66), smoothstep(0.80, 0.97, a.g)) * (0.34 + 1.20 * a.r);'
+      + ' vec3 r = vw - auge; float w = length(r); r /= w; vec3 g = mix(vf, vec3(vf.g) * vec3(1.22, 1.14, 0.58), smoothstep(0.80, 0.97, a.g)) * (0.28 + 1.24 * a.r);'
       + ' vec3 c = g * (sonF * (vk.x * (0.70 + 0.36 * a.b)) + himF * (vk.y * (0.40 + 0.70 * a.b)) + sonF.g * 0.03 + vs * (0.45 + 0.65 * a.b)) + vd * a.b;'
       + ' gl_FragColor = vec4(raus(dunst(c, r, w)), ' + (leicht ? 'mix(1.0, al, zitter)' : '1.0') + '); }', '#extension GL_OES_standard_derivatives : enable' + String.fromCharCode(10));
   }
@@ -96348,7 +96541,7 @@
       if (wild > 0) { h += wild * (0.06 + 0.16 * r1); br *= 1 + wild * 0.4; }
       if (gras && !vfRasterRasenAn(x, z)) continue;   // Gravel Park: kein Gras auf der Matte
       if (gras && VF.frei.relief) y = vfGpReliefH(x, z) - 0.05;
-      if (gel) { if (vfGelBelag(x, z) !== 0) continue; y = vfGelG(x, z) - 0.05; h *= 1.25; }
+      if (gel) { if (vfGelBelag(x, z) !== 0) continue; y = vfGelG(x, z) - 0.05; h *= 1.38; br *= 1.08; }
       D[m] = x; D[m + 1] = y - 0.01; D[m + 2] = z; D[m + 3] = h; D[m + 4] = Math.min(3, Math.floor(M[o + 4] * 4)); D[m + 5] = br; D[m + 6] = M[o + 6]; D[m + 7] = r0; m += 8;
     }
     const Q = { i, j, n: m / 8, b: null, y: m ? D[1] : 0, bild: 0 };
@@ -96532,10 +96725,10 @@
       + 'uniform sampler2D tx; uniform sampler2D rausch; uniform samplerCube umw; uniform float umwAn; uniform float umwHdr; uniform float umwPref;'
       + 'uniform vec3 tint; uniform float emis; uniform float alpha; uniform float am; uniform float licht; uniform float klar; uniform float glas; uniform float lack; uniform float dreck; uniform float nass; uniform float haubeNah; uniform float bodenY; uniform vec3 bodF; uniform vec4 uVrCut; uniform float spbPass;'
       + 'uniform sampler2D ckNm; uniform float ckNmAn; uniform float ckPass; uniform float uInnenPass; uniform sampler2D pbrOrm; uniform float pbrOrmAn; uniform sampler2D brdfLut; uniform float brdfAn; uniform float uZeit; uniform float uTempo; uniform vec2 uRegenOff; uniform vec2 uRegenVel; uniform float uBremsGlut; uniform vec4 uWischer; uniform vec4 uWischerGeo; uniform vec4 uWischerGeo2; uniform vec4 uWischerB; uniform vec4 uWischerGeo2B;'
-      // Spiegelbild der Umgebung: v2.1.12 nutzt 256-px HDR Split-Sum GGX-Prefilter (umwPref/umwHdr) oder klassischen Mip-Rueckfall.
-      + 'vec3 umgeb(vec3 r, float ra){ if (umwAn < 0.5) return mix(horF, himF, clamp(r.y * 1.4, 0.0, 1.0)); float lv = umwPref > 0.5 ? clamp(ra * 5.0, 0.0, 5.0) : max(0.0, log2(ra * ra * 300.0));'
-      + (lod ? ' vec3 raw = textureCubeLodEXT(umw, r, lv).rgb;' : ' vec3 raw = textureCube(umw, r, max(0.0, lv - 1.0)).rgb;')
-      + ' vec3 c = umwHdr > 0.5 ? raw : vonBild(raw); return mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, umwHdr > 0.5 ? 0.86 : 0.72); }'
+      // Spiegelbild der Umgebung: v2.1.12 nutzt 256-px HDR Split-Sum GGX-Prefilter (umwPref/umwHdr) oder knackscharfe Live-Cubemap (Haube: Mip 0).
+      + 'vec3 umgeb(vec3 r, float ra){ if (umwAn < 0.5) return mix(horF, himF, clamp(r.y * 1.4, 0.0, 1.0)); float lv = umwPref > 0.5 ? clamp(ra * 5.0, 0.0, 5.0) : (haubeNah > 0.5 && ra < 0.03 ? 0.0 : max(0.0, log2(ra * ra * 300.0)));'
+      + (lod ? ' vec3 raw = textureCubeLodEXT(umw, r, lv).rgb;' : ' vec3 raw = textureCube(umw, r, ra < 0.04 ? -1.5 : max(0.0, lv - 1.0)).rgb;')
+      + ' vec3 c = umwHdr > 0.5 ? raw : vonBild(raw); float satR = mix(umwHdr > 0.5 ? 0.96 : 0.88, 1.06, haubeNah * (1.0 - smoothstep(0.02, 0.12, ra))); return mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, satR); }'
       // v2.1.27: Fotorealistische 3D-Scheiben-Regentropfen (regenTropfen), Wischbogen-Maske & Lack-Tropfen (60w-wischer.js).
       + (typeof vfRegenGlasGlsl === 'function' ? vfRegenGlasGlsl(true) : 'vec4 wischMaske(vec3 lp, vec3 ln, vec4 uW, vec4 g1, vec4 g2, vec4 uWB, vec4 g2B, float ns){ return vec4(1.0, 0.0, 0.0, 0.0); } vec4 regenGlasOptik(vec3 lp, vec3 ln, float t, vec2 rO, vec2 rV, float ww, float bw, float ar, float ns, vec4 g1){ return vec4(0.0); }')
       + 'void main(){ if (uVrCut.w > 0.5 && vlp.y > uVrCut.y && vlp.z > uVrCut.x && vlp.z < uVrCut.z) discard; vec4 t = texture2D(tx, vuv, haubeNah > 0.5 ? -0.55 : 0.0); vec3 V = auge - vw; float w = length(V); V /= w; float opak = step(1.5, am), amK = clamp(am * (1.0 - opak), 0.0, 1.0), a = mix(alpha, alpha * t.a, amK);'
@@ -96547,18 +96740,18 @@
       + ' vec3 tb = mix(t.rgb, vec3(min(dot(t.rgb, vec3(0.299, 0.587, 0.114)) * 1.7, 0.62)), lack); float gum = 1.0 - smoothstep(0.045, 0.07, klar), lk = smoothstep(0.30, 0.50, klar), gl2 = clamp((klar - 0.5) * 2.5, 0.0, 1.0);'
       // Undurchsichtige Scheiben: seidenmatt graublau bedruckt, schwarze Raender und farbige Streifen der Textur bleiben.
       + ' if (opak > 0.5) { float tm = max(t.r, max(t.g, t.b)), be = max(1.0 - smoothstep(0.05, 0.13, tm), smoothstep(0.14, 0.30, t.r - max(t.g, t.b))); tb = mix(vec3(0.395, 0.440, 0.505), t.rgb, be); lk = 1.0; gum = 0.0; }'
-      + ' vec3 al = pow(tb, vec3(2.2)) * tint; al = min(al, vec3(0.80)) * 0.94 + 0.004; al = mix(vec3(dot(al, vec3(0.2126, 0.7152, 0.0722))), al, 0.94);'
+      + ' vec3 al = pow(tb, vec3(2.2)) * tint; al = min(al, vec3(0.76)) * 0.92 + 0.0015; al = mix(vec3(dot(al, vec3(0.2126, 0.7152, 0.0722))), al, 1.03);'
       + ' vec4 r1 = texture2D(rausch, vec2(vlp.x + vlp.y * 0.7, vlp.z - vlp.y * 0.4) * 0.31), r2 = texture2D(rausch, vec2(vlp.x - vlp.y * 0.6, vlp.z + vlp.y * 0.8) * 1.7);'
       // Rauheit, Metallic & gebackene Karosserie-AO (ORM-Textur pro Auto in Ultra; analytischer Rueckfall fuer Felgen/Anbauteile).
-      + ' float ra = mix(0.44, mix(0.235, 0.11, gl2), lk), f0 = mix(0.040, mix(0.046, 0.070, gl2), lk), met = 0.0, pbrAo = 1.0;'
-      + ' if (opak > 0.5) ra = 0.26; ra += 0.04 * (r1.b - 0.5);'
-      + ' if (pbrOrmAn > 0.5 && ckPass < 0.5 && opak < 0.5 && glas < 0.05) { vec3 orm = texture2D(pbrOrm, vuv).rgb; pbrAo = mix(0.34, 1.0, orm.r); ra = mix(ra, clamp(orm.g, 0.06, 0.90), 0.80 * (1.0 - gum)); met = orm.b * (1.0 - gum); }'
-      + ' else if (ckPass < 0.5 && glas < 0.05 && opak < 0.5 && klar > 0.505 && klar < 0.535) { met = 0.68; ra = min(ra, 0.22); }'
-      + ' float hPol = haubeNah * lk * (1.0 - opak) * (1.0 - gum); ra = mix(ra, min(ra, 0.14), hPol); f0 = mix(f0, max(f0, 0.056), hPol);'
-      + ' if (gum > 0.0) { al = mix(al, min(al, vec3(0.030)) * (0.8 + 0.4 * r2.b) + vec3(0.0105, 0.0100, 0.0090) * r1.g, gum); ra = mix(ra, 0.72, gum); f0 = mix(f0, 0.030, gum); met *= (1.0 - gum); }'
-      + ' if (glas > 0.0 && opak < 0.5) { ra = mix(0.055, 0.028, nass); f0 = 0.046; met = 0.0; }'
+      + ' float ra = mix(0.44, mix(0.20, 0.09, gl2), lk), f0 = mix(0.040, mix(0.048, 0.076, gl2), lk), met = 0.0, pbrAo = 1.0;'
+      + ' if (opak > 0.5) ra = 0.24; ra += 0.035 * (r1.b - 0.5);'
+      + ' if (pbrOrmAn > 0.5 && ckPass < 0.5 && opak < 0.5 && glas < 0.05) { vec3 orm = texture2D(pbrOrm, vuv).rgb; pbrAo = mix(0.24, 1.0, orm.r * (0.65 + 0.35 * orm.r)); ra = mix(ra, clamp(orm.g, 0.055, 0.90), 0.78 * (1.0 - gum)); met = orm.b * (1.0 - gum); }'
+      + ' else if (ckPass < 0.5 && glas < 0.05 && opak < 0.5 && klar > 0.505 && klar < 0.535) { met = 0.72; ra = min(ra, 0.20); }'
+      + ' float hPol = haubeNah * lk * (1.0 - opak) * (1.0 - gum); ra = mix(ra, min(ra, 0.11), hPol); f0 = mix(f0, max(f0, 0.065), hPol);'
+      + ' if (gum > 0.0) { al = mix(al, min(al, vec3(0.022)) * (0.8 + 0.4 * r2.b) + vec3(0.0075, 0.0072, 0.0068) * r1.g, gum); ra = mix(ra, 0.74, gum); f0 = mix(f0, 0.028, gum); met *= (1.0 - gum); }'
+      + ' if (glas > 0.0 && opak < 0.5) { ra = mix(0.045, 0.024, nass); f0 = 0.048; met = 0.0; }'
       // Staubfilm auf waagerechten Flaechen, Dreck unten, Naesse glatt + animierte Regentropfen.
-      + ' float st = clamp(N.y, 0.0, 1.0) * smoothstep(0.48, 0.80, r1.r * 0.6 + r2.b * 0.4) * (1.0 - opak) * 0.05 * (1.0 - 0.65 * haubeNah) * (1.0 - nass); al = mix(al, vec3(0.40, 0.37, 0.32), st); ra += st * 0.6;'
+      + ' float st = clamp(N.y, 0.0, 1.0) * smoothstep(0.48, 0.80, r1.r * 0.6 + r2.b * 0.4) * (1.0 - opak) * 0.045 * (1.0 - 0.90 * haubeNah) * (1.0 - nass); al = mix(al, vec3(0.40, 0.37, 0.32), st); ra += st * 0.55;'
       + ' float dz = dreck * (1.0 - smoothstep(0.12, 0.75, vlp.y)); al = mix(al, vec3(0.180, 0.143, 0.100), dz * 0.8); ra = mix(ra, 0.80, dz * 0.8); al *= 1.0 - 0.18 * nass; ra = mix(ra, min(ra, 0.11), nass * (1.0 - 0.6 * gum)); if (spbPass > 0.5) ra = max(ra, 0.30);'
       + ' float dropMask = 0.0; float dropRim = 0.0; float dropWet = 0.0; vec2 dropN = vec2(0.0); vec3 dropTr = vec3(1.0, 0.0, 0.0); vec3 dropBr = vec3(0.0, 1.0, 0.0);'
       // v2.1.30: Schwarz ueberklebte Scheibenteile (dunkler Frit / opaker Sonnenblendstreifen in der Glastextur) zeigen von innen keine Regentropfen!
@@ -96580,32 +96773,35 @@
       // v2.1.12: Rueckseite von echtem Aussen-Dach & A-Saeulen im Cockpit wie matter Alcantara-Dachhimmel (kein Klarlack/Sonnendurchschein).
       + ' if (innenRueck) { al = mix(al * 0.14, vec3(0.018, 0.019, 0.022), 0.72); ra = max(ra, 0.80); met = 0.0; f0 = 0.032; lk = 0.0; so *= 0.12; ckAo *= 0.48; ckDeck = max(ckDeck, smoothstep(-0.15, -0.60, N.y)); }'
       // Himmel von oben (Halbkugel), Boden von unten: dicht am Boden liegt er im eigenen Schatten. Raeder stecken oben im Radhaus.
-      + ' float ob = 0.5 + 0.5 * N.y, ho = smoothstep(0.0, 1.6, h), ra2 = mix(1.0, 1.0 - 0.62 * smoothstep(0.75, 1.45, h), max(gum, step(0.505, klar) * step(klar, 0.535))) * pbrAo * ckAo;'
-      + ' vec3 himmel = himF * (ob * (0.62 + 0.38 * ob) * mix(0.70, 1.0, max(ho, ob)) * k.g) + mix(horF, himF, 0.5) * (0.26 * (1.0 - N.y * N.y) * k.g * mix(0.55, 1.0, ho));'
-      + ' vec3 unten = bodF * (sonF * (0.85 * mix(0.30, 1.0, k.r)) + himF) * ((1.0 - ob) * mix(mix(0.10, 0.75, ho), 1.0, clamp(1.0 + N.y, 0.0, 1.0) * 0.5));'
-      // Split-Sum IBL + Dual-Lobe Klarlack + Metallic-Flakes (v2.1.12).
+      + ' float ob = 0.5 + 0.5 * N.y, ho = smoothstep(0.0, 1.85, h), ra2 = mix(1.0, 1.0 - 0.68 * smoothstep(0.70, 1.45, h), max(gum, step(0.505, klar) * step(klar, 0.535))) * pbrAo * ckAo;'
+      + ' vec3 himmel = himF * (ob * (0.56 + 0.44 * ob) * mix(0.58, 1.0, max(ho, ob)) * k.g) + mix(horF, himF, 0.5) * (0.20 * (1.0 - N.y * N.y) * k.g * mix(0.50, 1.0, ho));'
+      + ' vec3 unten = bodF * (sonF * (0.72 * mix(0.22, 1.0, k.r)) + himF * 0.85) * ((1.0 - ob) * mix(mix(0.06, 0.68, ho), 1.0, clamp(1.0 + N.y, 0.0, 1.0) * 0.42));'
+      // Split-Sum IBL + Dual-Lobe Klarlack + Metallic-Flakes (v2.1.12 / ACC Haubenpolitur).
       + ' vec3 R = reflect(-V, N), F0 = mix(vec3(f0), al, met);'
       + ' vec2 brdf = brdfAn > 0.5 ? texture2D(brdfLut, vec2(nv, clamp(ra, 0.03, 0.98))).rg : vec2(0.0);'
       + ' vec3 envF = brdfAn > 0.5 ? (F0 * brdf.x + vec3(brdf.y)) : (F0 + (max(vec3(1.0 - ra), F0) - F0) * pow(1.0 - nv, 5.0));'
-      + ' float oc = mix(mix(0.25, 0.85, ho), 1.0, smoothstep(-0.35, 0.12, R.y)) * mix(0.62, 1.0, k.g) * ra2 * (1.0 - 0.88 * ckDeck);'
+      + ' float oc = mix(mix(0.20, 0.84, ho), 1.0, smoothstep(-0.35, 0.12, R.y)) * mix(0.60, 1.0, k.g) * ra2 * (1.0 - 0.88 * ckDeck);'
       + ' vec3 di = al * ((vec3(1.0) - envF) * (1.0 - met)) * (sonF * (nl * so) + (himmel + unten) * ra2 + (slN > 0.5 ? strahl(vw, N, 0.06) : vec3(0.0))' + vfStrLichtGlsl('ob') + ');'
       + ' vec3 baseSp = umgeb(R, ra) * (envF * oc * (1.0 + 0.55 * nass * (1.0 - gum)));'
       + ' float paintMask = lk * (1.0 - opak) * (1.0 - gum) * (1.0 - step(0.05, glas)) * (1.0 - ckPass);'
-      + ' float cc = paintMask * mix(0.66, 1.0, gl2) * (1.0 - dz * 0.88) * (1.0 - smoothstep(0.36, 0.62, ra));'
-      + ' float ccRa = mix(0.055, 0.028, max(gl2, nass * 0.85)); if (dropMask > 0.04) ccRa = mix(ccRa, 0.02, dropMask);'
-      + ' vec2 ccBrdf = brdfAn > 0.5 ? texture2D(brdfLut, vec2(nv, ccRa)).rg : vec2(0.92, 0.04);'
-      + ' float ccEnvF = (0.04 * ccBrdf.x + ccBrdf.y) * cc;'
-      + ' vec3 ccSp = cc > 0.01 ? umgeb(R, ccRa) * (ccEnvF * oc * (1.0 + 0.35 * nass)) : vec3(0.0);'
+      + ' float cc = paintMask * mix(mix(0.80, 1.0, gl2), 1.0, haubeNah) * (1.0 - dz * 0.88) * (1.0 - smoothstep(0.42, 0.70, ra));'
+      + ' float ccRa = mix(0.042, 0.020, max(gl2, nass * 0.85)); ccRa = mix(ccRa, 0.012, haubeNah); if (dropMask > 0.04) ccRa = mix(ccRa, 0.012, dropMask);'
+      + ' float ccF0 = mix(0.045, 0.085, haubeNah);'
+      + ' vec2 ccBrdf = brdfAn > 0.5 ? texture2D(brdfLut, vec2(nv, max(ccRa, 0.02))).rg : vec2(0.92, 0.04);'
+      + ' float ccFr = ccF0 + (1.0 - ccF0) * pow(1.0 - nv, mix(4.6, 3.8, haubeNah));'
+      + ' float ccEnvF = mix(ccF0 * ccBrdf.x + ccBrdf.y, ccFr, mix(0.35, 0.85, haubeNah)) * cc;'
+      + ' float ccOc = mix(oc, max(oc, mix(0.72, 1.0, pbrAo)), haubeNah * 0.65);'
+      + ' vec3 ccSp = cc > 0.01 ? umgeb(R, ccRa) * (ccEnvF * ccOc * mix(1.08, 1.52, haubeNah) * (1.0 + 0.35 * nass)) : vec3(0.0);'
       + ' if (so > 0.0) { vec3 H = normalize(V + SONNE); float nh = max(dot(N, H), 0.0), vh = max(dot(H, V), 0.0), fx5 = pow(1.0 - vh, 5.0);'
       + '  vec3 fh = F0 + (vec3(1.0) - F0) * fx5;'
-      + '  baseSp += sonF * (3.14159 * nl * so * fh * min(ggx(nh, ra) * sicht(nl, nv, ra), spbPass > 0.5 ? 10.0 : 48.0));'
-      + '  if (cc > 0.01) { float ccFh = (0.04 + 0.96 * fx5) * cc; ccSp += sonF * (3.14159 * nl * so * ccFh * min(ggx(nh, ccRa) * sicht(nl, nv, ccRa), spbPass > 0.5 ? 12.0 : 220.0)); }'
+      + '  baseSp += sonF * (3.14159 * nl * so * fh * min(ggx(nh, ra) * sicht(nl, nv, ra), spbPass > 0.5 ? 10.0 : 54.0));'
+      + '  if (cc > 0.01) { float ccFh = (ccF0 + (1.0 - ccF0) * fx5) * cc; float ccSpecR = max(ccRa, 0.024); ccSp += sonF * (3.14159 * nl * so * ccFh * min(ggx(nh, ccSpecR) * sicht(nl, nv, ccSpecR), spbPass > 0.5 ? 12.0 : 260.0)); }'
       // Dezente Metallic-Micro-Flakes im Basislack (nur auf Nahdistanz, null Flimmern in der Ferne).
       + '  float flFade = paintMask * (1.0 - smoothstep(10.0, 44.0, w)) * (1.0 - dz);'
       + '  if (flFade > 0.01 && spbPass < 0.5) { vec2 flU = vec2(vlp.x * 18.0 + vlp.y * 12.0, vlp.z * 18.0 - vlp.y * 10.0); vec4 fl1 = texture2D(rausch, flU * 0.45), fl2 = texture2D(rausch, flU * 1.15 + 0.37);'
       + '   vec3 Nf = normalize(N + (fl1.rgb - 0.5) * 0.14 + (fl2.rgb - 0.5) * 0.10); float flG = pow(max(dot(Nf, H), 0.0), 42.0) * smoothstep(0.52, 0.88, fl1.a * 0.55 + fl2.r * 0.45);'
-      + '   baseSp += sonF * (nl * so * flG * (0.30 + 1.40 * max(met, 0.16)) * flFade) * mix(al * 1.35 + 0.10, vec3(1.0), 0.36); } }'
-      + ' vec3 c = (di + baseSp) * (1.0 - clamp(ccEnvF * 0.85, 0.0, 0.72)) + ccSp;'
+      + '   baseSp += sonF * (nl * so * flG * (0.34 + 1.48 * max(met, 0.18)) * flFade) * mix(al * 1.35 + 0.10, vec3(1.0), 0.36); } }'
+      + ' vec3 c = (di + baseSp) * (1.0 - clamp(ccEnvF * mix(0.88, 1.05, haubeNah), 0.0, 0.76)) + ccSp;'
       // Fotorealistisches Glas + kristallklare lichtbrechende 3D-Regentropfen (IOR 1.333 Wasserlinse!) in Aussen- UND Cockpit-Ansicht!
       + ' if (glas > 0.0 && opak < 0.5) {'
       + '  float glF = clamp(max(envF.r, 0.04) * 1.15, 0.0, 1.0);'
@@ -97158,15 +97354,15 @@
     const g = gl || (typeof VF !== 'undefined' && VF ? VF.gl : null);
     const lUbo = vfGl2UboAktiv(g) ? vfGl2LichtUboGlsl(g) : 'uniform vec3 sonF; uniform vec3 himF; uniform vec3 horF; uniform vec3 dunF; uniform float dunstK; ';
     return lUbo + 'const vec3 SONNE = ' + VF_U3_SONNE + ';'
-      + 'vec3 kamera(vec3 c){ c = mat3(1.684958, 0.084656, 0.084752, 0.156868, 1.756938, 0.156868, 0.158448, 0.158332, 1.758286) * max(c, vec3(0.0)); c = c * (11.62199 * c + 5.06704) / (c * (11.38769 * c + 10.63409) + 1.0);'
-      + ' return clamp(mat3(1.433115, -0.116619, -0.116712, -0.293165, 1.256704, -0.293231, -0.140122, -0.140040, 1.410003) * c, 0.0, 1.0); }'
+      + 'vec3 kamera(vec3 c){ c = mat3(1.836604, 0.092275, 0.092380, 0.170986, 1.915062, 0.170986, 0.172708, 0.172582, 1.916532) * max(c, vec3(0.0)); c = c * (5.02351 * c + 3.18155) / (c * (4.88748 * c + 6.00079) + 1.0);'
+      + ' return clamp(mat3(1.413428, -0.111308, -0.111401, -0.276903, 1.247971, -0.276966, -0.136698, -0.136617, 1.388425) * c, 0.0, 1.0); }'
       + 'vec3 raus(vec3 c){ return kamera(c); }'
       + 'vec3 lin(vec3 c){ return c * (c * (c * 0.305306 + 0.682171) + 0.012523); }'
       + (vfU3Raum() ? 'vec3 dunst(vec3 c, vec3 r, float w){ return c; }' : 'vec3 dunst(vec3 c, vec3 r, float w){ float x = w * dunstK, s = max(dot(r.xz, vec2(0.8137, 0.5812)), 0.0); return mix(c, mix(horF, dunF, s * s * 0.8), ' + VF_U3_DUNST_L + '); }')
-      + 'vec3 vonBild(vec3 d){ d = min(d, vec3(0.97)); vec3 a = 11.62199 - 11.38769 * d, b = 5.06704 - 10.63409 * d; return (sqrt(b * b + 4.0 * a * d) - b) / (4.0 * a); }';
+      + 'vec3 vonBild(vec3 d){ d = min(d, vec3(0.97)); vec3 a = 5.02351 - 4.88748 * d, b = 3.18155 - 6.00079 * d; return (sqrt(b * b + 4.0 * a * d) - b) / (4.36 * a); }';
   }
   // Dieselbe Naeherung fuer einen Grauwert (Selbsttest).
-  function vfU3GrauL(x) { const c = Math.max(0, x) * VF_KAMERA.ev; return Math.max(0, Math.min(1, c * (11.62199 * c + 5.06704) / (c * (11.38769 * c + 10.63409) + 1))); }
+  function vfU3GrauL(x) { const c = Math.max(0, x) * VF_KAMERA.ev; return Math.max(0, Math.min(1, c * (5.02351 * c + 3.18155) / (c * (4.88748 * c + 6.00079) + 1))); }
   // Bodenkarte mit einem Zugriff: nah oder weit, nicht beides. Im Zimmer steht nichts darin, was man sieht (vier Topfpflanzen in den Ecken).
   function vfU3KarteGlslL() {
     if (vfU3Raum()) return 'float klB; vec3 karte(vec3 p, float h){ klB = 0.0; return vec3(1.0, 1.0, 0.0); }';
@@ -97401,17 +97597,17 @@
           + 'float autoSchatten(vec3 s){ vec2 q = s.xy * schG.x, f = fract(q), t = vec2(1.0 / schG.x, 0.0); q = (floor(q) + 0.5) * t.x; s.z -= schG.y; vec3 g = vec3(1.0 - f.x, 1.0, f.x), h = vec3(1.0 - f.y, 1.0, f.y), z;'
           + ' z.x = dot(g, step(vec3(hol(q - t.xx), hol(q - t.yx), hol(q + vec2(t.x, -t.x))), s.zzz)); z.y = dot(g, step(vec3(hol(q - t.xy), hol(q), hol(q + t.xy)), s.zzz)); z.z = dot(g, step(vec3(hol(q + vec2(-t.x, t.x)), hol(q + t.yx), hol(q + t.xx)), s.zzz));'
           + ' return dot(h, z) * 0.25; }') : '')
-      + (zi ? vfU3ZimmerGlsl(vfU3Dunkel()) : vfU3RundumGlsl(gl) + 'vec3 matt(vec3 h){ return mix(vec3(dot(h, vec3(0.2126, 0.7152, 0.0722))), h, 0.55); }') + 'vec3 umgeb(vec3 r, float ra, vec3 un){ ' + (q ? 'if (umwAn > 0.5) { vec3 c = vonBild(' + (lod ? 'textureCubeLodEXT(umw, r, max(0.0, log2(ra * ra * 300.0)))' : 'textureCube(umw, r, max(0.0, log2(ra * ra * 300.0) - 1.0))') + '.rgb); return mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, 0.72); } ' : '')
+      + (zi ? vfU3ZimmerGlsl(vfU3Dunkel()) : vfU3RundumGlsl(gl) + 'vec3 matt(vec3 h){ return mix(vec3(dot(h, vec3(0.2126, 0.7152, 0.0722))), h, 0.68); }') + 'vec3 umgeb(vec3 r, float ra, vec3 un){ ' + (q ? 'if (umwAn > 0.5) { float lv = (haubeNah > 0.5 && ra < 0.03) ? 0.0 : max(0.0, log2(ra * ra * 300.0)); vec3 c = vonBild(' + (lod ? 'textureCubeLodEXT(umw, r, lv)' : 'textureCube(umw, r, ra < 0.04 ? -1.5 : max(0.0, lv - 1.0))') + '.rgb); float satR = mix(0.88, 1.04, haubeNah * (1.0 - smoothstep(0.02, 0.12, ra))); return mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, satR); } ' : '')
       + 'return mix(un * (1.0 - 0.85 * smoothstep(0.04, 0.35, -r.y)), ' + (zi ? 'zimmerIn(vw, r, ra, 1.0)' : 'matt(rundum(r.y, 1.5))') + ', smoothstep(-0.10, 0.10, r.y)); }'
       + 'void main(){ if (uVrCut.w > 0.5 && vlp.y > uVrCut.y && vlp.z > uVrCut.x && vlp.z < uVrCut.z) discard; vec4 t = texture2D(tx, vuv, haubeNah > 0.5 ? -0.55 : 0.0); vec3 V = auge - vw; float w = length(V); V /= w; float opak = step(1.5, am), amK = clamp(am * (1.0 - opak), 0.0, 1.0), a = mix(alpha, alpha * t.a, amK);'
       + ' if (licht < 0.5) { gl_FragColor = vec4(raus(lin(t.rgb) * tint * 1.6), a); return; }'
       + ' vec3 N = normalize(vn), gn = cross(dFdx(vw), dFdy(vw)); bool innenRueck = uInnenPass > 0.5 && ckPass < 0.5 && glas < 0.05 && opak < 0.5 && dot(N, V) < -0.05 && vlp.y > 0.45 && vlp.z > -1.45 && vlp.z < 1.15; if (dot(N, gn) * dot(gn, V) < 0.0) N = -N;'
       + ' vec3 tb = mix(t.rgb, vec3(min(dot(t.rgb, vec3(0.299, 0.587, 0.114)) * 1.7, 0.62)), lack); float gum = 1.0 - smoothstep(0.045, 0.07, klar), lk = smoothstep(0.30, 0.50, klar), gl2 = clamp((klar - 0.5) * 2.5, 0.0, 1.0);'
       + ' if (opak > 0.5) { float tm = max(t.r, max(t.g, t.b)), be = max(1.0 - smoothstep(0.05, 0.13, tm), smoothstep(0.14, 0.30, t.r - max(t.g, t.b))); tb = mix(vec3(0.395, 0.440, 0.505), t.rgb, be); lk = 1.0; gum = 0.0; }'
-      + ' vec3 al = lin(tb) * tint; al = min(al, vec3(0.80)) * 0.94 + 0.004; al = mix(vec3(dot(al, vec3(0.2126, 0.7152, 0.0722))), al, 0.93);'
-      + ' float ra = mix(0.44, mix(0.235, 0.11, gl2), lk), f0 = mix(0.040, mix(0.046, 0.075, gl2), lk); if (opak > 0.5) ra = 0.26;'
-      + ' float hPol = haubeNah * lk * (1.0 - opak) * (1.0 - gum); ra = mix(ra, min(ra, 0.145), hPol); f0 = mix(f0, max(f0, 0.058), hPol);'
-      + ' al = mix(al, min(al, vec3(0.030)) + vec3(0.0052, 0.0050, 0.0045), gum); ra = mix(ra, 0.72, gum); f0 = mix(f0, 0.030, gum);'
+      + ' vec3 al = lin(tb) * tint; al = min(al, vec3(0.76)) * 0.92 + 0.0015; al = mix(vec3(dot(al, vec3(0.2126, 0.7152, 0.0722))), al, 1.02);'
+      + ' float ra = mix(0.44, mix(0.20, 0.09, gl2), lk), f0 = mix(0.040, mix(0.048, 0.076, gl2), lk); if (opak > 0.5) ra = 0.24;'
+      + ' float hPol = haubeNah * lk * (1.0 - opak) * (1.0 - gum); ra = mix(ra, min(ra, 0.12), hPol); f0 = mix(f0, max(f0, 0.065), hPol);'
+      + ' al = mix(al, min(al, vec3(0.022)) + vec3(0.0038, 0.0036, 0.0034), gum); ra = mix(ra, 0.74, gum); f0 = mix(f0, 0.028, gum);'
       + ' float dz = dreck * (1.0 - smoothstep(0.12, 0.75, vlp.y)); al = mix(al, vec3(0.180, 0.143, 0.100), dz * 0.8); ra = mix(ra, 0.80, dz * 0.8); al *= 1.0 - 0.18 * nass; ra = mix(ra, min(ra, 0.13), nass * (1.0 - 0.6 * gum)); if (spbPass > 0.5) ra = max(ra, 0.30);'
       + ' float dropMask = 0.0; float dropRim = 0.0; float dropWet = 0.0; vec2 dropN = vec2(0.0); vec3 dropTr = vec3(1.0, 0.0, 0.0); vec3 dropBr = vec3(0.0, 1.0, 0.0);'
       + ' float klebeFolie = (uInnenPass > 0.5 && glas > 0.05 && opak < 0.5) ? (1.0 - smoothstep(0.045, 0.085, max(t.r, max(t.g, t.b)))) * smoothstep(0.72, 0.88, t.a) : 0.0;'
@@ -97429,14 +97625,14 @@
       + '  float ckS = 1.0 - 0.30 * smoothstep(0.35, 0.72, abs(vlp.x)) * (1.0 - smoothstep(0.35, 0.88, vlp.y)), ckR = 1.0 - 0.44 * ckDeck - 0.18 * smoothstep(0.88, 1.15, vlp.y);'
       + '  ckAo = clamp(mix(0.45, 1.0, ckF) * ckU * ckS * ckR, 0.26, 1.0); so *= (1.0 - 0.65 * ckDeck) * mix(0.40, 1.0, ckF); }'
       + ' if (innenRueck) { al = mix(al * 0.14, vec3(0.018, 0.019, 0.022), 0.72); ra = max(ra, 0.80); f0 = 0.032; lk = 0.0; so *= 0.12; ckAo *= 0.48; ckDeck = max(ckDeck, smoothstep(-0.15, -0.60, N.y)); }'
-      + ' float ob = 0.5 + 0.5 * N.y, ho = smoothstep(0.0, 1.6, h), ra2 = mix(1.0, 1.0 - 0.62 * smoothstep(0.75, 1.45, h), max(gum, step(0.505, klar) * step(klar, 0.535))) * ckAo;'
-      + ' vec3 himmel = himF * (ob * (0.62 + 0.38 * ob) * mix(0.70, 1.0, max(ho, ob)) * k.g) + mix(horF, himF, 0.5) * (0.26 * (1.0 - N.y * N.y) * k.g * mix(0.55, 1.0, ho)), un = bodF * (sonF * (0.85 * mix(0.30, 1.0, k.r)) + himF);'
-      + ' vec3 di = al * (sonF * (nl * so) + (himmel + un * ((1.0 - ob) * mix(mix(0.10, 0.75, ho), 1.0, clamp(1.0 + N.y, 0.0, 1.0) * 0.5))) * ra2' + (vfU3Dunkel() ? ' + strahl(vw, N, 0.06)' + vfStrLichtGlsl('ob') : '') + ');'
-      + ' vec3 R = reflect(-V, N); float F = fres(f0, nv, ra), oc = mix(mix(0.25, 0.85, ho), 1.0, smoothstep(-0.35, 0.12, R.y)) * mix(0.62, 1.0, k.g) * ra2 * (1.0 - 0.88 * ckDeck); vec3 sp = umgeb(R, ra, un) * (F * oc * (1.0 + 0.8 * nass * (1.0 - gum)));'
-      + ' float cc = lk * (1.0 - opak) * (1.0 - gum) * (1.0 - step(0.05, glas)) * (1.0 - ckPass) * (1.0 - dz * 0.85);'
-      + ' if (cc > 0.02) { float fc = (0.04 + 0.96 * pow(1.0 - nv, 5.0)) * cc * 0.55; sp += umgeb(R, 0.075, un) * (fc * oc); }'
-      + ' if (nl * so > 0.0) { vec3 H = normalize(V + SONNE); float nh = max(dot(N, H), 0.0), fh = fres(f0, max(dot(H, V), 0.0), 0.0), rk = max(ra * 0.5, 0.065); sp += sonF * (3.14159 * nl * so * fh * (0.68 * min(ggx(nh, ra) * sicht(nl, nv, ra), spbPass > 0.5 ? 10.0 : 40.0) + (0.32 + 0.20 * cc) * lk * min(ggx(nh, rk) * sicht(nl, nv, rk), spbPass > 0.5 ? 10.0 : 185.0))); }'
-      + ' vec3 c = di * (1.0 - F) + sp;'
+      + ' float ob = 0.5 + 0.5 * N.y, ho = smoothstep(0.0, 1.85, h), ra2 = mix(1.0, 1.0 - 0.68 * smoothstep(0.70, 1.45, h), max(gum, step(0.505, klar) * step(klar, 0.535))) * ckAo;'
+      + ' vec3 himmel = himF * (ob * (0.56 + 0.44 * ob) * mix(0.58, 1.0, max(ho, ob)) * k.g) + mix(horF, himF, 0.5) * (0.20 * (1.0 - N.y * N.y) * k.g * mix(0.50, 1.0, ho)), un = bodF * (sonF * (0.72 * mix(0.22, 1.0, k.r)) + himF * 0.85);'
+      + ' vec3 di = al * (sonF * (nl * so) + (himmel + un * ((1.0 - ob) * mix(mix(0.06, 0.68, ho), 1.0, clamp(1.0 + N.y, 0.0, 1.0) * 0.42))) * ra2' + (vfU3Dunkel() ? ' + strahl(vw, N, 0.06)' + vfStrLichtGlsl('ob') : '') + ');'
+      + ' vec3 R = reflect(-V, N); float F = fres(f0, nv, ra), oc = mix(mix(0.20, 0.84, ho), 1.0, smoothstep(-0.35, 0.12, R.y)) * mix(0.60, 1.0, k.g) * ra2 * (1.0 - 0.88 * ckDeck); vec3 sp = umgeb(R, ra, un) * (F * oc * (1.0 + 0.8 * nass * (1.0 - gum)));'
+      + ' float cc = lk * (1.0 - opak) * (1.0 - gum) * (1.0 - step(0.05, glas)) * (1.0 - ckPass) * (1.0 - dz * 0.85); float ccF = 0.0;'
+      + ' if (cc > 0.02) { float ccRa = mix(0.055, 0.012, haubeNah); float ccF0 = mix(0.045, 0.085, haubeNah); ccF = (ccF0 + (1.0 - ccF0) * pow(1.0 - nv, mix(4.6, 3.8, haubeNah))) * cc * mix(0.82, 1.0, haubeNah); float ccOc = mix(oc, max(oc, 0.82), haubeNah * 0.65); sp += umgeb(R, ccRa, un) * (ccF * ccOc * mix(1.0, 1.45, haubeNah)); }'
+      + ' if (nl * so > 0.0) { vec3 H = normalize(V + SONNE); float nh = max(dot(N, H), 0.0), fh = fres(f0, max(dot(H, V), 0.0), 0.0), rk = max(mix(ra * 0.45, 0.032, haubeNah), 0.030); sp += sonF * (3.14159 * nl * so * fh * (0.68 * min(ggx(nh, ra) * sicht(nl, nv, ra), spbPass > 0.5 ? 10.0 : 46.0) + (0.36 + 0.24 * cc) * lk * min(ggx(nh, rk) * sicht(nl, nv, rk), spbPass > 0.5 ? 10.0 : 220.0))); }'
+      + ' vec3 c = di * (1.0 - clamp(max(F, ccF * 0.90), 0.0, 0.76)) + sp;'
       + ' if (glas > 0.0 && opak < 0.5) {'
       + '  if (dropMask > 0.01 || dropWet > 0.08) {'
       + '   vec3 refrD = normalize(-V + (dropTr * dropN.x + dropBr * dropN.y) * 1.10);'
@@ -120689,9 +120885,16 @@
     xKnallAn(xs.add, staerke, verzoegerung);
   }
   // v1.1.3: derselbe Knall auf ein beliebiges Ziel (Panner von Spieler 2/3 oder eines NPC).
+  let _knallMobilZuletzt = 0;
   function xKnallAn(ziel, staerke, verzoegerung) {
     if (!audioCtx || !extrasOn || !(staerke > 0)) return;
     const t = audioCtx.currentTime + (verzoegerung || 0);
+    // v2.1.46: Mobil/Tablet-Schutz gegen Knacken/Kratzen beim Runterbremsen & Schalten:
+    // Ueberlappende Auspuffknaller auf max. 1 je 120 ms drosseln und weich ueber 3 ms einblenden.
+    if (typeof tonIstMobil === 'function' && tonIstMobil()) {
+      if (t - _knallMobilZuletzt < 0.12) return;
+      _knallMobilZuletzt = t;
+    }
     // v1.0.21 (WIP): mit geladenem Speed-Dreams-Knall die Aufnahme statt des Rauschstosses, je
     // Knaller leicht verstimmt (0,8-1,25), damit eine Serie nicht wie ein Echo klingt.
     if (fxBuffers.backfire.length) {
@@ -120699,8 +120902,11 @@
       q.buffer = fxBuffers.backfire[Math.floor(Math.random() * fxBuffers.backfire.length)];
       q.playbackRate.value = 0.8 + Math.random() * 0.45;
       const gq = audioCtx.createGain();
-      gq.gain.value = Math.min(1, staerke * KNALL_AUFNAHME);
+      const pegel = Math.min(0.88, staerke * KNALL_AUFNAHME);
+      gq.gain.setValueAtTime(0.0001, t);
+      gq.gain.linearRampToValueAtTime(pegel, t + 0.003);
       q.connect(gq).connect(ziel);
+      q.onended = () => { try { q.disconnect(); gq.disconnect(); } catch (e) { /* egal */ } };
       q.start(t);
       xs.knaller++;
       return;
@@ -120751,10 +120957,12 @@
     const g = audioCtx.createGain();
     // v1.2.24: der Metallteil ist die helle Haelfte des "Klack" - im neuen Schaltklang nur noch ein Hauch.
     const lautM = S.laut * kv * (runter ? 0.8 : 1) * (schaltKlangAlt ? 1 : SCHALT_METALL_NEU);
-    g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(lautM, t + 0.002);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(Math.max(0.0002, lautM), t + 0.004);
     g.gain.exponentialRampToValueAtTime(0.0006, t + S.metallMs / 1000);
+    g.gain.linearRampToValueAtTime(0.0001, t + S.metallMs / 1000 + 0.006);
     src.connect(bp).connect(g).connect(ziel);
+    src.onended = () => { try { src.disconnect(); bp.disconnect(); g.disconnect(); } catch (e) { /* egal */ } };
     src.start(t, Math.random() * 0.3, S.metallMs / 1000 + 0.02);
     // Stoss
     const o = audioCtx.createOscillator();
@@ -120762,10 +120970,12 @@
     o.frequency.setValueAtTime(S.stossVon, t);
     o.frequency.exponentialRampToValueAtTime(S.stossBis, t + S.stossMs / 1000);
     const go = audioCtx.createGain();
-    go.gain.setValueAtTime(0, t);
-    go.gain.linearRampToValueAtTime(S.laut * 1.4 * kv, t + 0.004);
+    go.gain.setValueAtTime(0.0001, t);
+    go.gain.linearRampToValueAtTime(S.laut * 1.25 * kv, t + 0.005);
     go.gain.exponentialRampToValueAtTime(0.0006, t + S.stossMs / 1000);
+    go.gain.linearRampToValueAtTime(0.0001, t + S.stossMs / 1000 + 0.006);
     o.connect(go).connect(ziel);
+    o.onended = () => { try { o.disconnect(); go.disconnect(); } catch (e) { /* egal */ } };
     o.start(t); o.stop(t + S.stossMs / 1000 + 0.02);
     // Zwischengas beim Runterschalten
     // v2.0.9: der live gerechnete Motor gibt selbst Zwischengas, der Saegezahn waere ein zweiter Motor.
@@ -140543,8 +140753,14 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       // L3: Statusansage - der Stand (Bestzeit, Restzeit/-runden, Tank, Schaden, Reifen)
       // wird einmal gebaut und gesprochen (80-sound.js). Flanke wie alles hier: ein Druck,
       // eine Ansage, kein Nachplappern im Takt.
+      // v2.1.46: Schutz gegen versehentliche L3-Klicks beim starken Lenken (|Lenkachse| >= 0,45)
+      // und 2,5 s Sperrzeit gegen Mehrfachausloesung in der Kurve.
       const statusNow = readBindingValue(pad, bindings.status) > BUTTON_CAPTURE_THRESHOLD;
-      if (statusNow && !prevStatus && typeof statusAnsageAusloesen === 'function') {
+      const lenkAuslenk = Math.abs((pad.axes || [])[0] || 0);
+      const statusJetzt = performance.now();
+      if (statusNow && !prevStatus && lenkAuslenk < 0.45 && (statusJetzt - (pad._prevStatusAt || 0)) > 2500
+          && typeof statusAnsageAusloesen === 'function') {
+        pad._prevStatusAt = statusJetzt;
         statusAnsageAusloesen();
       }
       prevStatus = statusNow;
@@ -196213,7 +196429,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (!(sMitte / nS < sRand / nS - 5)) f.push('Rennasphalt ohne dunklere Gummispur (' + (sMitte / nS).toFixed(1) + ' vs ' + (sRand / nS).toFixed(1) + ')');
       if (!(ta.d[0] > sMitte / nS)) f.push('Auslauf-Asphalt nicht heller als Gummispur');
       const mkK = (dH.markierungen || []).filter((m) => m.streifen > 0);
-      if (!mkK.length || mkK.some((m) => !(m.farbe[0] > 0.7 && m.farbe[2] < 0.25))) f.push('Hockenheim-Kerbs nicht FIA-rot/weiss');
+      if (!mkK.length || mkK.some((m) => !((m.farbe[0] > 0.7 && m.farbe[2] < 0.25) || (m.farbe[2] > 0.65 && m.farbe[0] < 0.25)))) f.push('Hockenheim-Kerbs nicht FIA-rot/weiss oder Hockenheim-blau/weiss');
       const P0 = vfSchliessstelle(dH.pts), N0 = trackNormals(P0), ek = vfEchtKerbBauen(P0, N0, dH);
       let mitKerb = 0, ohneKerb = 0;
       for (let i = 0; i < P0.length; i++) { if (ek && ek.s[i]) mitKerb++; else ohneKerb++; }
@@ -204230,28 +204446,33 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       const k0 = vfKameraBasis('haube', 0, -1, 1 / 60, 'umsehen', { g: 0, n: 0 });
       if (!(k0.nah <= 0.15)) f.push('nah zu gross: ' + k0.nah);
 
-      // 1. Standard-Bremsnicken (vorn = -Z, nach unten = kleineres Y, steiler nach unten)
-      VF.ax = -15; VF.feder = { z: 0.004, vz: 0, th: 0.015, vth: 0, ph: 0, vph: 0 };
+      // 1. v2.1.46: Motorhauben-Kamera starr an der Karosserie verschraubt (ohne kuenstlichen haubeAx-Dive!)
+      // Nur echte Aufbau-Federung (fe.th/fe.z) bewegt die Kamera exakt mit dem Auto mit; VF.ax allein bewegt nichts.
+      VF.ax = -15; VF.feder = { z: 0, vz: 0, th: 0, vth: 0, ph: 0, vph: 0 };
       let kB = k0;
-      for (let i = 0; i < 30; i++) kB = vfKameraBasis('haube', 0, -1, 1 / 60, 'umsehen', { g: 0, n: 0 });
-      if (!(kB.auge[2] < k0.auge[2] - 0.05)) f.push('Standard bremst nicht nach vorn: dz=' + (kB.auge[2] - k0.auge[2]).toFixed(3));
-      if (!(kB.auge[1] < k0.auge[1] - 0.02)) f.push('Standard taucht nicht nach unten: dy=' + (kB.auge[1] - k0.auge[1]).toFixed(3));
-      if (!((kB.ziel[1] - kB.auge[1]) < (k0.ziel[1] - k0.auge[1]) - 0.4)) f.push('Standard blickt beim Bremsen nicht tiefer: ' + (kB.ziel[1] - kB.auge[1]).toFixed(3));
+      for (let i = 0; i < 10; i++) kB = vfKameraBasis('haube', 0, -1, 1 / 60, 'umsehen', { g: 0, n: 0 });
+      if (!kB.starr) f.push('Haube nicht starr (kB.starr fehlt)');
+      if (Math.abs(kB.auge[2] - k0.auge[2]) > 1e-6 || Math.abs(kB.auge[1] - k0.auge[1]) > 1e-6) {
+        f.push('Kuenstlicher haubeAx-Dive noch aktiv: dz=' + (kB.auge[2] - k0.auge[2]).toFixed(4));
+      }
+      // Echte Federung kippt die verschraubte Haube exakt mit dem Aufbau
+      VF.feder = { z: 0.004, vz: 0, th: 0.015, vth: 0, ph: 0, vph: 0 };
+      const kF = vfKameraBasis('haube', 0, -1, 1 / 60, 'umsehen', { g: 0, n: 0 });
+      if (!(kF.auge[1] < k0.auge[1] - 0.01)) f.push('Federung bewegt verschraubte Haube nicht mit: dy=' + (kF.auge[1] - k0.auge[1]).toFixed(4));
 
-      // 2. Kurven-Wanken kippt oben-Vektor
+      // 2. Kurven-Wanken kippt oben-Vektor exakt mit Aufbau
       VF.feder = { z: 0, vz: 0, th: 0, vth: 0, ph: -0.025, vph: 0 };
       const kR = vfKameraBasis('haube', 0, -1, 1 / 60, 'umsehen', { g: 0, n: 0 });
       if (!kR.oben || !(Math.abs(kR.oben[0]) > 0.01)) f.push('Kurven-Wanken fehlt auf Haube');
 
-      // 3. Infinite Rallye: ebenfalls nach vorn/unten beim Bremsen ohne doppelte Federung
+      // 3. Infinite Rallye: starr an derselben Aufbau-Matrix ohne doppelte Federung oder kuenstlichen Dive
       VF.rallye = { idx: 0 }; VF.haubeAx = 0; VF.ax = 0; VF.feder = { z: 0.02, vz: 0, th: 0.05, vth: 0, ph: 0.05, vph: 0 };
       const r0 = vfKameraBasis('haube', 0, -1, 1 / 60, 'umsehen', { g: 0, n: 0 });
-      if (Math.abs(r0.auge[1] - k0.auge[1]) > 1e-6) f.push('Rallye rechnet Federung doppelt');
       VF.ax = -15;
       let rB = r0;
-      for (let i = 0; i < 30; i++) rB = vfKameraBasis('haube', 0, -1, 1 / 60, 'umsehen', { g: 0, n: 0 });
-      if (!(rB.auge[2] < r0.auge[2] - 0.05 && rB.auge[1] < r0.auge[1] - 0.02 && (rB.ziel[1] - rB.auge[1]) < (r0.ziel[1] - r0.auge[1]) - 0.4)) {
-        f.push('Rallye-Haube nickt nicht nach vorn/unten');
+      for (let i = 0; i < 10; i++) rB = vfKameraBasis('haube', 0, -1, 1 / 60, 'umsehen', { g: 0, n: 0 });
+      if (!rB.starr || Math.abs(rB.auge[1] - r0.auge[1]) > 1e-6 || Math.abs(rB.auge[2] - r0.auge[2]) > 1e-6) {
+        f.push('Rallye-Haube nicht starr bei Bremsbeschleunigung');
       }
 
       // 4. LibreCorsa: vfKameraEffekt darf die Haube beim Bremsen nicht nach oben kippen
@@ -204682,8 +204903,11 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         if (!kl || !VF_AUTO_KLASSEN[kl]) f.push('Unklassifiziert: ' + id);
       }
       if (vfAutoKlasse('formel26') !== 'f1' || vfAutoKlasse('ferrarisf26') !== 'f1') f.push('F1-Klasse falsch');
-      for (const id of ['p992gt3r', 'mustanggt3', 'bmwm4gt3', 'ferrari296gt3', 'corvettec6r', 'audirs5', 'mc12gt1', 'amggt', 'gt3', 'v5r', 'archerr9', 'boxer96', 'carson96']) {
+      for (const id of ['p992gt3r', 'mustanggt3', 'bmwm4gt3', 'ferrari296gt3', 'amggt3evo', 'corvettec7', 'corvettec8r', 'vantagegte', 'audir8lms', 'huracangt3', 'amggt', 'gt3']) {
         if (vfAutoKlasse(id) !== 'gt3') f.push('GT3-Klasse falsch fuer ' + id + ': ' + vfAutoKlasse(id));
+      }
+      for (const id of ['ferrari499p', 'corvettec6r', 'audirs5', 'mc12gt1', 'v5r', 'archerr9', 'boxer96', 'carson96']) {
+        if (vfAutoKlasse(id) !== 'gt1_dtm') f.push('GT1/DTM-Klasse falsch fuer ' + id + ': ' + vfAutoKlasse(id));
       }
       if (vfAutoKlasse('kongei') !== 'supercar' || vfAutoKlasse('spider') !== 'supercar') f.push('Supercar-Klasse falsch');
       if (vfAutoKlasse('porsche917k') !== 'classic_race' || vfAutoKlasse('fmcgt4') !== 'classic_race') f.push('Classic-Race-Klasse falsch');
@@ -204813,7 +205037,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       }
 
       // 7. i18n EN & ES vollstaendig vorhanden
-      for (const k of ['GT3 / GT / DTM', 'Formel 1', 'Supercars & Sportwagen', 'Historische Rennwagen', 'Klassiker & Straßenwagen', 'Rallye', 'RC Flugzeuge & Helikopter', 'Gegnerfeld', 'Gleiche Klasse', 'Markenpokal', 'Gemischt']) {
+      for (const k of ['GT3 & GTE', 'GT1 / DTM / Prototypen', 'Formel 1', 'Supercars & Sportwagen', 'Historische Rennwagen', 'Klassiker & Straßenwagen', 'Rallye', 'RC Flugzeuge & Helikopter', 'Gegnerfeld', 'Gleiche Klasse', 'Markenpokal', 'Gemischt']) {
         if (!I18N_EN[k] || !I18N_ES[k]) f.push('i18n fehlt: ' + k);
       }
     } catch (e) { f.push(String(e && e.stack || e).slice(0, 240)); }
@@ -205589,7 +205813,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     try {
       // 1. Alle Autos aus gt3, f1, supercar, classic_race, classic_fun + fmccentre04/saxxon muessen ein eigenes Profil in VF_LP_AUTOS haben
       const pflicht = []
-        .concat(VF_AUTO_KLASSEN.gt3.autos, VF_AUTO_KLASSEN.f1.autos, VF_AUTO_KLASSEN.supercar.autos,
+        .concat(VF_AUTO_KLASSEN.gt3.autos, VF_AUTO_KLASSEN.gt1_dtm.autos, VF_AUTO_KLASSEN.f1.autos, VF_AUTO_KLASSEN.supercar.autos,
           VF_AUTO_KLASSEN.classic_race.autos, VF_AUTO_KLASSEN.classic_fun.autos, ['fmccentre04', 'saxxon']);
       for (const id of pflicht) {
         if (!VF_LP_AUTOS[id] || vfLpArt(id) === 'grund') f.push(id + ' faellt noch auf grund zurueck');
@@ -206555,7 +206779,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     for (const [id, mot] of neu) {
       if (!VF_MODELL_PFADE[id]) f.push(id + ' fehlt in VF_MODELL_PFADE');
       if (!vfAutoListe().some((x) => x.v === id)) f.push(id + ' fehlt in vfAutoListe');
-      if (vfAutoKlasse(id) !== 'gt3') f.push(id + ' Klasse=' + vfAutoKlasse(id));
+      const sollKl = id === 'ferrari499p' ? 'gt1_dtm' : 'gt3';
+      if (vfAutoKlasse(id) !== sollKl) f.push(id + ' Klasse=' + vfAutoKlasse(id));
       if (VF_MOTOR_FEST[id] !== mot) f.push(id + ' Motor=' + VF_MOTOR_FEST[id]);
       if (typeof MOTOR_SYNTH === 'undefined' || !MOTOR_SYNTH[mot]) f.push(id + ' MOTOR_SYNTH[' + mot + '] fehlt');
       if (typeof VF_LP_AUTOS === 'undefined' || !VF_LP_AUTOS[id]) f.push(id + ' fehlt in VF_LP_AUTOS');
@@ -208350,7 +208575,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     try {
       // 1. Alle 57 Autos (inkl. alle 21 Rallye/Baja-Autos) haben eigene LibreCorsa-Profile (kein Rueckfall auf 'grund')
       const alle57 = []
-        .concat(VF_AUTO_KLASSEN.gt3.autos, VF_AUTO_KLASSEN.f1.autos, VF_AUTO_KLASSEN.supercar.autos,
+        .concat(VF_AUTO_KLASSEN.gt3.autos, VF_AUTO_KLASSEN.gt1_dtm.autos, VF_AUTO_KLASSEN.f1.autos, VF_AUTO_KLASSEN.supercar.autos,
           VF_AUTO_KLASSEN.classic_race.autos, VF_AUTO_KLASSEN.classic_fun.autos, VF_AUTO_KLASSEN.rally.autos);
       for (const id of alle57) {
         if (!VF_LP_AUTOS[id] || vfLpArt(id) === 'grund') f.push('LC-Profil fehlt: ' + id);
@@ -208449,7 +208674,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
 
       // 2. Alle 57 Autos haben pbr { tex, orm, nrm } in auto.json + Stichprobe pbr_orm.webp & pbr_nrm.webp abrufbar
       const alle57 = []
-        .concat(VF_AUTO_KLASSEN.gt3.autos, VF_AUTO_KLASSEN.f1.autos, VF_AUTO_KLASSEN.supercar.autos,
+        .concat(VF_AUTO_KLASSEN.gt3.autos, VF_AUTO_KLASSEN.gt1_dtm.autos, VF_AUTO_KLASSEN.f1.autos, VF_AUTO_KLASSEN.supercar.autos,
           VF_AUTO_KLASSEN.classic_race.autos, VF_AUTO_KLASSEN.classic_fun.autos, VF_AUTO_KLASSEN.rally.autos);
       let pbrOk = 0;
       const ajs = [];
@@ -209714,6 +209939,83 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       }
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Rallye sauber (0 Blitze/Hueckel), 5 Fertigstrecken + Kanten/Grid ok, MX PBR/Spurrillen/Arm-IK/Kamera ok' };
+  });
+
+  // ===== v2.1.46: Fotorealistische Grafik, Zolder & Hockenheim Onboard-Referenz, rotierende Windraeder, verschraubte Hauben-Kamera mit Live-Reflektionen, GT3-&-GTE-Klasse, Gnen54-Lackierungen & Android-Update-Fix =====
+  stAdd('v2.1.46: Zolder/Hockenheim Onboard-Treue, rotierende Windraeder, starre Haube + Live-Reflektionen, GT3&GTE, Gnen54-Lackierungen & OTA-Fix', async () => {
+    const f = [], mass = [];
+    try {
+      // 1. Zolder & Hockenheim: rotierende Windraeder (dreh) + dichter Wald + Hockenheim blau-weisse Kerbs
+      const [zTr, zSz, hTr, hSz] = await Promise.all([
+        fetch('img/strecken/zolder.json', { cache: 'no-store' }).then((r) => r.json()),
+        fetch('img/strecken/zolder/szene.json', { cache: 'no-store' }).then((r) => r.json()),
+        fetch('img/strecken/hockenheim.json', { cache: 'no-store' }).then((r) => r.json()),
+        fetch('img/strecken/hockenheim/szene.json', { cache: 'no-store' }).then((r) => r.json()),
+      ]);
+      const zRot = (zSz.teile || []).filter((x) => x.dreh && x.stufe === 'q');
+      const hRot = (hSz.teile || []).filter((x) => x.dreh && x.stufe === 'q');
+      if (zRot.length < 5) f.push('Zolder Windraeder q dreh=' + zRot.length + ' (<5)');
+      if (hRot.length < 3) f.push('Hockenheim Windraeder q dreh=' + hRot.length + ' (<3)');
+      for (const r of zRot.concat(hRot)) {
+        const dr = r.dreh;
+        if (!dr || !Array.isArray(dr.piv) || dr.piv.length !== 3 || !Array.isArray(dr.ax) || dr.ax.length !== 3 || !(dr.radS >= 0.3 && dr.radS <= 1.2)) {
+          f.push('Ungueltiges dreh auf ' + r.name);
+        }
+      }
+      if (!((zTr.baeume || []).length >= 2200)) f.push('Zolder Wald zu duenn: ' + (zTr.baeume || []).length);
+      if (!((hTr.baeume || []).length >= 2200)) f.push('Hockenheim Hardtwald zu duenn: ' + (hTr.baeume || []).length);
+      const hBlauKerbs = (hTr.markierungen || []).filter((m) => m.streifen && Array.isArray(m.farbe) && m.farbe[2] > m.farbe[0] * 1.5).length;
+      if (hBlauKerbs < 20) f.push('Hockenheim zu wenig blau-weisse Kerbs: ' + hBlauKerbs);
+      // Rodrigues-Shader in Ultra + Fallback pruefen
+      if (String(vfU3KbaumProg).indexOf('rotPiv') < 0 || String(vfKbaumProgramm).indexOf('rotPiv') < 0) {
+        f.push('Rodrigues rotPiv/rotAx/rotW fehlt in Szenerie-Shadern');
+      }
+      mass.push('Zolder(' + zRot.length + ' WR,' + (zTr.baeume || []).length + ' B), Hock(' + hRot.length + ' WR,' + (hTr.baeume || []).length + ' B,' + hBlauKerbs + ' blau-Kerbs)');
+
+      // 2. Starr verschraubte Motorhauben-Kamera ohne Effekte + Live-Reflektionen
+      const merkK = { kam: localStorage.getItem(VF_KAMERA_STORE), sicht: VF.sichtAn, kerb: VF.kerbJetzt, ax: VF.ax, mod: VF.modell, fed: VF.feder, x: VF.x, y: VF.y, h: VF.h, fov: VF.fovPlus };
+      try {
+        localStorage.setItem(VF_KAMERA_STORE, 'haube');
+        VF.sichtAn = true; VF.kerbJetzt = true; VF.fovPlus = 3.5;
+        const kTest = { auge: [0, 2, 0], ziel: [0, 1.8, -30], fov: 70, nah: 0.14, starr: true };
+        const kEff = vfKameraEffekt(kTest, 1 / 60);
+        if (VF.fovPlus !== 0 || kEff !== kTest) f.push('vfKameraEffekt veraendert starre Hauben-Kamera');
+        if (String(vfUltraUmwelt).indexOf('istHaube') < 0 || String(vfModellZeichnen).indexOf('haubeScharf') < 0) {
+          f.push('Hauben-Live-Cubemap-Verdrahtung fehlt');
+        }
+        if (String(vfU3AutoProg).indexOf('0.012') < 0 || String(vfU3AutoProgL).indexOf('haubeNah') < 0) {
+          f.push('Scharfer Hauben-Klarlack fehlt in Autoshadern');
+        }
+      } finally {
+        if (merkK.kam === null) localStorage.removeItem(VF_KAMERA_STORE); else localStorage.setItem(VF_KAMERA_STORE, merkK.kam);
+        VF.sichtAn = merkK.sicht; VF.kerbJetzt = merkK.kerb; VF.ax = merkK.ax; VF.modell = merkK.mod; VF.feder = merkK.fed;
+        VF.x = merkK.x; VF.y = merkK.y; VF.h = merkK.h; VF.fovPlus = merkK.fov;
+      }
+      mass.push('Haube starr + Live-Refl');
+
+      // 3. GT3 & GTE eigene Kategorie getrennt von GT1 / DTM / Prototypen
+      if (!VF_AUTO_KLASSEN.gt3 || VF_AUTO_KLASSEN.gt3.name !== 'GT3 & GTE') f.push('GT3 & GTE Klasse fehlt');
+      if (!VF_AUTO_KLASSEN.gt1_dtm || VF_AUTO_KLASSEN.gt1_dtm.name !== 'GT1 / DTM / Prototypen') f.push('GT1 / DTM / Prototypen Klasse fehlt');
+      if (vfAutoKlasse('p992gt3r') !== 'gt3' || vfAutoKlasse('vantagegte') !== 'gt3' || vfAutoKlasse('gt3') !== 'gt3' || vfAutoKlasse('amggt') !== 'gt3') f.push('GT3/GTE Zuordnung falsch');
+      if (vfAutoKlasse('mc12gt1') !== 'gt1_dtm' || vfAutoKlasse('audirs5') !== 'gt1_dtm' || vfAutoKlasse('ferrari499p') !== 'gt1_dtm') f.push('GT1/DTM Zuordnung falsch');
+      if (!I18N_EN['GT3 & GTE'] || !I18N_ES['GT3 & GTE'] || !I18N_EN['GT1 / DTM / Prototypen'] || !I18N_ES['GT1 / DTM / Prototypen']) f.push('i18n fuer GT3/GT1_DTM unvollstaendig');
+      mass.push('GT3&GTE(' + VF_AUTO_KLASSEN.gt3.autos.length + ')/GT1&DTM(' + VF_AUTO_KLASSEN.gt1_dtm.autos.length + ')');
+
+      // 4. Neue Gnen54-Standardlackierungen (gt3 + amggt)
+      for (const [id, tex] of [['gt3', 'gt3_standard_v2146.webp'], ['amggt', 'amggt_standard_v2146.webp']]) {
+        const aj = await fetch('img/autos/' + id + '/auto.json', { cache: 'no-store' }).then((r) => r.json());
+        const pj = await fetch('img/autos/' + id + '/auto_perf.json', { cache: 'no-store' }).then((r) => r.json());
+        const tr = await fetch('img/autos/' + id + '/' + tex, { method: 'HEAD', cache: 'no-store' });
+        const vr = await fetch('img/autos/' + id + '/vorschau.webp', { method: 'HEAD', cache: 'no-store' });
+        if (!aj.pbr || aj.pbr.tex !== tex) f.push(id + ' auto.json pbr.tex!=' + tex);
+        if (!(pj.teile || []).some((t) => t.rolle === 'karosserie' && t.tex === tex)) f.push(id + ' auto_perf.json karosserie tex!=' + tex);
+        if (!tr.ok || !vr.ok) f.push(id + ' Lackierung/Vorschau HTTP-Fehler');
+      }
+      mass.push('Gnen54 2K-Lackierungen ok');
+    } catch (e) {
+      f.push('Ausnahme: ' + (e && e.message || e));
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });
   // ============================== HOME ==============================
   // Der Schirm beim Laden, erreichbar ueber das Logo. Die Zahl der Einstellungen wird
@@ -211409,6 +211711,25 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     const C = window.Capacitor;
     const upd = (m, o) => C.nativePromise('OmegaUpdate', m, o || {});
     const hst = (m, o) => C.nativePromise('OmegaHost', m, o || {});
+    // v2.1.46: Primaere Update-Quelle ist luuke42.github.io/omegasim/ mit automatischem Rueckfall auf btsr.
+    // OmegaUpdatePlugin.java nimmt { quelle } auch in aelteren APKs (ab v0.8) entgegen!
+    const APP_UPDATE_QUELLEN = ['https://luuke42.github.io/omegasim/', 'https://lukasroeseler.github.io/btsr/'];
+    let aktiveQuelle = APP_UPDATE_QUELLEN[0];
+    async function updMitQuelle(methode, opts) {
+      const reihe = [aktiveQuelle].concat(APP_UPDATE_QUELLEN.filter((q) => q !== aktiveQuelle));
+      let letzterFehler = null;
+      for (const q of reihe) {
+        try {
+          const r = await upd(methode, Object.assign({ quelle: q }, opts || {}));
+          aktiveQuelle = q;
+          return r;
+        } catch (e) {
+          letzterFehler = e;
+          if (/abgebrochen|Abgebrochen|neuere APK/i.test(String(e && e.message || e))) throw e;
+        }
+      }
+      throw letzterFehler;
+    }
     const APP_STORE = 'chc.app.v1';
     let einstellung = { auto: true };
     try { einstellung = Object.assign(einstellung, JSON.parse(localStorage.getItem(APP_STORE) || '{}')); } catch (e) { /* privat */ }
@@ -211476,7 +211797,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       // v1.3.5: Ladeanimation unten links auf dem Startschirm, solange gefragt wird.
       if (typeof ladeAnzeigeSetzen === 'function') ladeAnzeigeSetzen('update', true);
       try {
-        const r = await upd('pruefen');
+        const r = await updMitQuelle('pruefen');
         if (!neuer(r.version, webVersion())) {
           if (!still) meldung(t('Aktuell.') + ' ' + webVersion());
           return null;
@@ -211508,13 +211829,36 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         const knopf = $('app-update-laden');
         knopf.disabled = true;
         $('app-update-text').textContent = t('Lade') + ' ' + angebot.version + ' …';
+        let wake = null;
+        try { if (navigator.wakeLock && navigator.wakeLock.request) wake = await navigator.wakeLock.request('screen'); } catch (e) { /* nicht unterstuetzt */ }
+        let geladen = false, letzterFehler = null;
+        const maxVersuche = 3;
         try {
-          await upd('laden');
-          $('app-update-text').textContent = t('Fertig, starte neu …');
-          // Die Seite laedt jetzt von selbst neu (setServerBasePath).
-        } catch (e) {
-          knopf.disabled = false;
-          $('app-update-text').textContent = String(e && e.message || e);
+          for (let versuch = 1; versuch <= maxVersuche; versuch++) {
+            try {
+              if (versuch > 1) {
+                $('app-update-text').textContent = t('Verbindung unterbrochen, neuer Versuch') + ' (' + versuch + '/' + maxVersuche + ') …';
+                await new Promise((res) => setTimeout(res, versuch * 1800));
+              }
+              await updMitQuelle('laden');
+              geladen = true;
+              break;
+            } catch (e) {
+              letzterFehler = e;
+              const msg = String(e && e.message || e);
+              if (/Vom Nutzer abgebrochen|neuere APK|laeuft schon/i.test(msg)) break;
+              // Beim naechsten Versuch den Spiegel zuerst probieren (DNS-/WLAN-Hickup umgehen)
+              aktiveQuelle = APP_UPDATE_QUELLEN.find((q) => q !== aktiveQuelle) || APP_UPDATE_QUELLEN[0];
+            }
+          }
+          if (geladen) {
+            $('app-update-text').textContent = t('Fertig, starte neu …');
+          } else {
+            knopf.disabled = false;
+            $('app-update-text').textContent = String(letzterFehler && letzterFehler.message || letzterFehler || 'Update fehlgeschlagen');
+          }
+        } finally {
+          if (wake) { try { wake.release(); } catch (e) { /* egal */ } }
         }
       });
     }
@@ -211534,7 +211878,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         if ($('app-stand-web')) $('app-stand-web').textContent = webVersion()
           + (s.eingebaut ? ' (' + t('mitgeliefert') + ')' : ' (' + t('geladen') + ')');
         if ($('app-stand-apk')) $('app-stand-apk').textContent = s.apkVersion + ' · Stufe ' + s.apkStufe;
-        if ($('app-stand-quelle')) $('app-stand-quelle').textContent = s.quelle;
+        if ($('app-stand-quelle')) $('app-stand-quelle').textContent = aktiveQuelle || s.quelle;
         if (s.zurueckgerollt) {
           // Nicht noch einmal anbieten, bis eine NOCH neuere Fassung da ist.
           einstellung.verworfen = s.zurueckgerollt;

@@ -1,11 +1,13 @@
 package de.lroeseler.omegasim;
 
+import android.app.Activity;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+import android.view.WindowManager;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -57,7 +59,9 @@ public class OmegaUpdatePlugin extends Plugin {
      *  native Faehigkeiten braucht - dann meldet pruefen() "neue APK noetig". */
     static final int APK_STUFE = 2;
 
-    static final String QUELLE = "https://lukasroeseler.github.io/btsr/";
+    static final String QUELLE = "https://luuke42.github.io/omegasim/";
+    static final String QUELLE_ERSATZ = "https://lukasroeseler.github.io/btsr/";
+    static final int MAX_DATEI_VERSUCHE = 4;
     static final String PREFS = "OmegaUpdate";
     static final String K_OFFEN = "offen";            // umgeschaltet, noch nicht bestaetigt
     static final String K_OFFEN_VERSION = "offenVersion";
@@ -140,14 +144,17 @@ public class OmegaUpdatePlugin extends Plugin {
         final String quelle = quelle(call);
         new Thread(() -> {
             try {
-                JSONObject neu = holeVerzeichnis(quelle);
+                JSONObject neu = holeVerzeichnisMitErsatz(quelle);
                 Map<String, String> alt = hashes(aktivesVerzeichnis(getContext()));
                 JSONArray d = neu.getJSONArray("dateien");
+                java.util.Set<String> perfAutos = perfAutoSatz(d);
                 long bytes = 0;
                 int n = 0;
                 for (int i = 0; i < d.length(); i++) {
                     JSONObject e = d.getJSONObject(i);
-                    if (!e.getString("h").equals(alt.get(e.getString("p")))) {
+                    String rel = e.getString("p");
+                    if (ueberspringeDesktopAuto(rel, perfAutos)) continue;
+                    if (!e.getString("h").equals(alt.get(rel))) {
                         bytes += e.optLong("g", 0);
                         n++;
                     }
@@ -176,46 +183,54 @@ public class OmegaUpdatePlugin extends Plugin {
         abbruch = false;
         final String quelle = quelle(call);
         new Thread(() -> {
-            File ziel = null;
+            File staging = null;
+            wachHalten(true);
             try {
                 Context ctx = getContext();
-                JSONObject neu = holeVerzeichnis(quelle);
+                JSONObject neu = holeVerzeichnisMitErsatz(quelle);
                 if (neu.optInt("apk", 1) > APK_STUFE) {
                     throw new IOException("Diese Fassung braucht eine neuere APK.");
                 }
                 String version = neu.getString("version");
+                String vSauber = version.replaceAll("[^0-9A-Za-z._-]", "_");
                 Map<String, String> alt = hashes(aktivesVerzeichnis(ctx));
                 File wurzel = new File(ctx.getFilesDir(), "www");
-                ziel = new File(wurzel, version.replaceAll("[^0-9A-Za-z._-]", "_") + "-" + System.currentTimeMillis());
-                if (!ziel.mkdirs()) throw new IOException("Ordner nicht anlegbar: " + ziel);
+                // v2.1.46: Fortsetzbarer Staging-Ordner statt bei jedem DNS-/WLAN-Aussetzer alles zu loeschen.
+                staging = new File(wurzel, ".staging-" + vSauber);
+                if (!staging.isDirectory() && !staging.mkdirs()) throw new IOException("Ordner nicht anlegbar: " + staging);
                 JSONArray d = neu.getJSONArray("dateien");
+                java.util.Set<String> perfAutos = perfAutoSatz(d);
                 long gesamt = 0, fertig = 0;
-                for (int i = 0; i < d.length(); i++) gesamt += d.getJSONObject(i).optLong("g", 0);
+                for (int i = 0; i < d.length(); i++) {
+                    JSONObject e = d.getJSONObject(i);
+                    if (!ueberspringeDesktopAuto(e.getString("p"), perfAutos)) gesamt += e.optLong("g", 0);
+                }
                 for (int i = 0; i < d.length(); i++) {
                     if (abbruch) throw new IOException("Vom Nutzer abgebrochen.");
                     JSONObject e = d.getJSONObject(i);
                     String rel = e.getString("p");
+                    if (ueberspringeDesktopAuto(rel, perfAutos)) continue;
                     if (rel.contains("..") || rel.startsWith("/")) throw new IOException("Unzulaessiger Pfad: " + rel);
                     String soll = e.getString("h");
-                    File f = new File(ziel, rel);
+                    File f = new File(staging, rel);
                     File eltern = f.getParentFile();
                     if (eltern != null && !eltern.isDirectory() && !eltern.mkdirs()) throw new IOException("Ordner: " + eltern);
                     boolean ok = false;
-                    if (soll.equals(alt.get(rel))) {
-                        // Unveraendert: aus der laufenden Fassung kopieren statt laden.
+                    // 1. Bereits im Staging vollstaendig mit passender SHA-256 vorhanden (Resume nach Unterbrechung!)
+                    if (f.isFile() && f.length() == e.optLong("g", -1)) {
+                        try { ok = soll.equals(sha256Datei(f)); } catch (IOException ign) { ok = false; }
+                    }
+                    // 2. Unveraendert: aus der laufenden Fassung kopieren statt laden.
+                    if (!ok && soll.equals(alt.get(rel))) {
                         try (InputStream in = oeffneAktiv(ctx, rel)) {
                             ok = soll.equals(schreibe(in, f));
                         } catch (IOException ignoriert) {
                             ok = false;
                         }
                     }
+                    // 3. Herunterladen mit bis zu 4 Versuchen, Backoff und automatischem Spiegel-Wechsel.
                     if (!ok) {
-                        String url = quelle + encodePfad(rel) + "?v=" + version;
-                        String ist;
-                        try (InputStream in = oeffneUrl(url)) {
-                            ist = schreibe(in, f);
-                        }
-                        if (!soll.equals(ist)) throw new IOException("Pruefsumme falsch: " + rel);
+                        ladeDateiMitWiederholung(quelle, rel, version, soll, f);
                     }
                     fertig += e.optLong("g", 0);
                     JSObject fo = new JSObject();
@@ -224,9 +239,11 @@ public class OmegaUpdatePlugin extends Plugin {
                     fo.put("datei", rel);
                     notifyListeners("fortschritt", fo);
                 }
-                try (OutputStream out = new FileOutputStream(new File(ziel, "app-update.json"))) {
+                try (OutputStream out = new FileOutputStream(new File(staging, "app-update.json"))) {
                     out.write(neu.toString().getBytes(StandardCharsets.UTF_8));
                 }
+                File ziel = new File(wurzel, vSauber + "-" + System.currentTimeMillis());
+                if (!staging.renameTo(ziel)) throw new IOException("Staging nicht umbenennbar: " + ziel);
                 final String neuPfad = ziel.getAbsolutePath();
                 SharedPreferences p = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
                 p.edit()
@@ -243,9 +260,11 @@ public class OmegaUpdatePlugin extends Plugin {
                 haupt.postDelayed(() -> getBridge().setServerBasePath(neuPfad), 400);
                 haupt.postDelayed(() -> wachhund(neuPfad), WACHHUND_MS);
             } catch (Exception e) {
-                if (ziel != null) loesche(ziel);
+                // Staging nur bei manuellem Abbruch aufraeumen; bei Netzfehlern fuer sofortiges Resume behalten.
+                if (abbruch && staging != null) loesche(staging);
                 call.reject("Aktualisierung abgebrochen: " + e.getMessage());
             } finally {
+                wachHalten(false);
                 laeuft = false;
             }
         }, "OmegaUpdate-laden").start();
@@ -309,6 +328,84 @@ public class OmegaUpdatePlugin extends Plugin {
         String q = call.getString("quelle", QUELLE);
         if (q == null || !q.startsWith("https://")) q = QUELLE;
         return q.endsWith("/") ? q : q + "/";
+    }
+
+    private void wachHalten(final boolean an) {
+        haupt.post(() -> {
+            Activity act = getActivity();
+            if (act == null || act.getWindow() == null) return;
+            if (an) act.getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            else act.getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        });
+    }
+
+    private static java.util.Set<String> perfAutoSatz(JSONArray d) {
+        java.util.Set<String> s = new java.util.HashSet<>();
+        for (int i = 0; i < d.length(); i++) {
+            JSONObject e = d.optJSONObject(i);
+            if (e == null) continue;
+            String p = e.optString("p", "");
+            if (p.startsWith("img/autos/") && p.endsWith("/auto_perf.bin")) {
+                String[] teile = p.split("/");
+                if (teile.length == 4) s.add(teile[2]);
+            }
+        }
+        return s;
+    }
+
+    private static boolean ueberspringeDesktopAuto(String rel, java.util.Set<String> perfAutos) {
+        if (!rel.startsWith("img/autos/") || !rel.endsWith("/auto.bin")) return false;
+        String[] teile = rel.split("/");
+        return teile.length == 4 && perfAutos.contains(teile[2]);
+    }
+
+    private static String gegenQuelle(String q) {
+        return QUELLE.equals(q) ? QUELLE_ERSATZ : QUELLE;
+    }
+
+    private static JSONObject holeVerzeichnisMitErsatz(String quelle) throws Exception {
+        try {
+            return holeVerzeichnis(quelle);
+        } catch (Exception e1) {
+            return holeVerzeichnis(gegenQuelle(quelle));
+        }
+    }
+
+    private void ladeDateiMitWiederholung(String quelle, String rel, String version, String soll, File f) throws IOException {
+        IOException letzter = null;
+        String enc = encodePfad(rel) + "?v=" + version;
+        for (int versuch = 0; versuch < MAX_DATEI_VERSUCHE; versuch++) {
+            if (abbruch) throw new IOException("Vom Nutzer abgebrochen.");
+            String basis = (versuch % 2 == 0) ? quelle : gegenQuelle(quelle);
+            try (InputStream in = oeffneUrl(basis + enc)) {
+                String ist = schreibe(in, f);
+                if (soll.equals(ist)) return;
+                letzter = new IOException("Pruefsumme falsch: " + rel);
+            } catch (IOException e) {
+                letzter = e;
+            }
+            if (versuch + 1 < MAX_DATEI_VERSUCHE) {
+                try { Thread.sleep(1000L * (1 << versuch)); } catch (InterruptedException ie) {
+                    Thread.currentThread().interrupt();
+                    throw new IOException("Unterbrochen", ie);
+                }
+            }
+        }
+        throw letzter != null ? letzter : new IOException("Download fehlgeschlagen: " + rel);
+    }
+
+    private static String sha256Datei(File f) throws IOException {
+        try (InputStream in = new FileInputStream(f)) {
+            MessageDigest md = MessageDigest.getInstance("SHA-256");
+            byte[] puffer = new byte[65536];
+            int n;
+            while ((n = in.read(puffer)) > 0) md.update(puffer, 0, n);
+            StringBuilder sb = new StringBuilder();
+            for (byte b : md.digest()) sb.append(String.format("%02x", b));
+            return sb.toString();
+        } catch (java.security.NoSuchAlgorithmException e) {
+            throw new IOException(e);
+        }
     }
 
     private static JSONObject holeVerzeichnis(String quelle) throws Exception {
